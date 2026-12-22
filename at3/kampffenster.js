@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='9b3c5a3c';
+var BUILD='8f03a0c8';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -68,13 +68,20 @@ var BUILD='9b3c5a3c';
   await bgP;EN.ms=Math.round(performance.now()-t0);}
  // KP6 (KAMPFPLATZ_FAHRPLAN.md): Trägt der Auftrag platz {klasse, stufe, stil, spiele, seed}, bekommt arena.js beim Laden die drei Anschlüsse aus kampfplatz.js, und die Kulisse wird schon gemalt, während 1.0 lädt.
  // Nur Bild: Feld, Zufall und Ausgang bleiben gleich. Ohne platz (Überfall, Hahn, alte Aufzeichnung), mit ?kp=0 oder bei jedem Fehler steht die Arena aus 1.0.
- let KP=null;
+ let KP=null,ARENA=null;
  async function kampfplatz(){await 0;const P=eltern&&eltern.AT3Kampf&&eltern.AT3Kampf.offen&&eltern.AT3Kampf.offen.platz;if(!P||P.biom!=null/* KF1: Fundort eines Fangkampfs (fangplatz.js), keine Arena */||/[?&]kp=0(?![0-9])/.test(location.search))return;
   await hole('kampfplatz');const K=window.AT3KAMPFPLATZ,w=K.wahl(P);if(K.aus(w,location.search))return;const vor=K.male(w,{v:'?v='+V});
-  const r=await fetch('../arena.js?v='+V),t=r.ok&&K.einsetzen(await r.text());if(!t)throw Error('Anschluss in arena.js fehlt');
+  const r=await fetch('../arena.js?v='+V),t=r.ok&&K.einsetzen(await r.text());if(!t)throw Error('Anschluss in arena.js fehlt');ARENA=t;
   blob.arena=URL.createObjectURL(new Blob([t+'\n//# sourceURL=kp/arena.js'],{type:'text/javascript'}));KP={w,vor};}
+ // RN3 (RENNEN_FAHRPLAN.md): natürliches Rennen, nur Bild. Aus bis zur Freigabe (RN_FREI in kampflauf.js), ?rn=1 an, ?rn=0 aus, ?rn3=0 bis ?rn11=0 je Schritt; gelesen auch von der Elternseite, weil L3AUS nur bekannte Schalter durchlässt.
+ // Hier werden die Teile geladen und ihre Stellen in arena.js eingesetzt, angeschlossen wird in bereit(), also nach koennen-spiel, kampfansturm und kampfankunft.
+ let RN=false;
+ async function kampflauf(kp){await 0;let q=location.search;try{q+='&'+(eltern?eltern.location.search.slice(1):'');}catch(e){}const aus=n=>new RegExp('[?&]rn'+n+'=0(?![0-9])').test(q);if(aus('')||aus(3))return;
+  await hole('kampflauf');const K=window.AT3LAUF;if(!K.RN_FREI&&!/[?&]rn=1(?![0-9])/.test(q))return;await Promise.all(K.TEILE.map((n,i)=>aus(i+4)?0:hole('kampflauf/'+n).catch(e=>console.warn('RN3',e))));RN=true;
+  await kp;if(!K.stellen())return;const r=ARENA?null:await fetch('../arena.js?v='+V);if(r&&!r.ok)throw Error('arena.js fehlt');const t=K.einsetzen(ARENA||await r.text());if(blob.arena)URL.revokeObjectURL(blob.arena);blob.arena=URL.createObjectURL(new Blob([t+'\n//# sourceURL=rn/arena.js'],{type:'text/javascript'}));}
  // WS7: Waffe des Tages (waffe-des-tages.js) samt Texten daneben laden; fehlt sie, bleibt die Karte von 1.0
- Promise.all([englisch(),kampfplatz().catch(e=>console.warn('KP6',e)),new Promise(ok=>{const s=document.createElement('script');s.src='waffe-des-tages.js?v='+V;s.onload=()=>ok(window.AT3WDT&&window.AT3WDT.bereit);s.onerror=ok;document.head.appendChild(s);})]).then(()=>DATEIEN.forEach((n,i)=>{if(n==='sim'){const r=document.createElement('script');r.async=false;r.src='ruestregel.js?v='+V;r.onerror=()=>fehler('ruestregel konnte nicht geladen werden');document.body.appendChild(r);}/* Rüstung schützt, vor sim.js wie im Kampfkern */const s=document.createElement('script');s.async=false;s.src=blob[n]||'../'+n+'.js?v='+V;
+ const kpLos=kampfplatz().catch(e=>console.warn('KP6',e));
+ Promise.all([englisch(),kpLos,kampflauf(kpLos).catch(e=>console.warn('RN3',e)),new Promise(ok=>{const s=document.createElement('script');s.src='waffe-des-tages.js?v='+V;s.onload=()=>ok(window.AT3WDT&&window.AT3WDT.bereit);s.onerror=ok;document.head.appendChild(s);})]).then(()=>DATEIEN.forEach((n,i)=>{if(n==='sim'){const r=document.createElement('script');r.async=false;r.src='ruestregel.js?v='+V;r.onerror=()=>fehler('ruestregel konnte nicht geladen werden');document.body.appendChild(r);}/* Rüstung schützt, vor sim.js wie im Kampfkern */const s=document.createElement('script');s.async=false;s.src=blob[n]||'../'+n+'.js?v='+V;
   s.onload=()=>{fertig++;balken();if(blob[n])URL.revokeObjectURL(blob[n]);if(i===DATEIEN.length-1)setTimeout(bereit,0);};s.onerror=()=>fehler(n+' konnte nicht geladen werden');document.body.appendChild(s);
   if(n==='hund'){const h=document.createElement('script');h.async=false;h.src='hundenamen.js?v='+V;document.body.appendChild(h);}/* HD1: englische Rassennamen */
   if(n==='schild-art'){const h=document.createElement('script');h.async=false;h.src='../guertel-art.js?v='+V;document.body.appendChild(h);}/* GU2: Gürtel; fehlt die Datei, bleibt das braune Band */
@@ -98,6 +105,7 @@ var BUILD='9b3c5a3c';
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   {const F=M.faceShot,m=F&&F.paint;if(m)F.paint=function(g,w,h,o,t){return m.call(this,g,w,h,o&&o.g&&o.g.dokCross&&!o.crossEyes?{...o,crossEyes:true}:o,t);};}      // KH5: Hirngeschädigte vom Behandlungsstuhl schielen auch in den Großaufnahmen
   if(KP)KP.steht=window.AT3KAMPFPLATZ.starte(M,KP.w,{vor:KP.vor}).catch(e=>console.warn('KP6',e));      // KP6: neue Kulisse, sobald sie gemalt ist
+  if(RN&&!window.AT3LAUF.anschluss(M))console.warn('RN3: Könnensstufen fehlen, Lauf bleibt aus');
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
  window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;if(window.AT3ANKUNFT)window.AT3ANKUNFT.soll=!!(d.auftrag&&d.auftrag.ankunft);if(d.auftrag&&d.auftrag.modus==='hahn'){hahnkampf(d.auftrag);return;}if(d.auftrag&&d.auftrag.modus==='fang'){fangkampf(d.auftrag);return;}if(d.auftrag&&d.auftrag.modus==='nacht'){fangkampf(d.auftrag,'nachtkampf','AT3NACHTKAMPF');return;}if(d.auftrag&&d.auftrag.modus==='raub'){fangkampf(d.auftrag,'raubkampf','AT3RAUBKAMPF');return;}if(d.auftrag&&d.auftrag.modus==='wegelager'){fangkampf(d.auftrag,'weglauf','AT3WEGLAUF');return;}if(d.auftrag&&d.auftrag.modus==='raubzug'){fangkampf(d.auftrag,'raublauf','AT3RAUBLAUF');return;}Promise.all([arsenal(d.auftrag),loewe(d.auftrag),hahn(d.auftrag),wegelager(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);}).catch(e=>fehler(e&&e.message||e));}});
  // WL7 (WEGELAGERER_FAHRPLAN.md): Auftrag mit Feld wl = Kampf auf der Kampfkarte mit Weg (KF19b): Karte, Karren und Ochsen vor dem Kampf malen (wegkampf.js); sonst wird nichts davon geladen

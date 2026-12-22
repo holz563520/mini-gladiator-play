@@ -1,5 +1,5 @@
 // WAS DIE DATEI TUT: Natürliches Rennen im Arena-Kampf, Schritt RN1 (RENNEN_FAHRPLAN.md): der Lauf des Taschendiebs (ludus/dieb-figur.js, LAUF und rennBild) als stufenlose Rechnung nach Tempo und Beinlänge, ohne Rutschen.
-// Reine Rechnung (self.AT3LAUF, in Node module.exports), noch NICHT im Spiel geladen; das macht RN3. Kein Zufall, keine Uhr, kein Feld am Kämpfer, nichts im Spielstand.
+// Reine Rechnung (self.AT3LAUF, in Node module.exports), dazu unten der Anschluss ans Bild (RN3, nur im Kampffenster, geladen von kampffenster.js). Bis zur Freigabe (RN_FREI) aus, ?rn=1 an, ?rn=0 aus. Kein Zufall, keine Uhr, kein Feld am Kämpfer, nichts im Spielstand.
 // RN15 Schwerkraft: Im Flug fällt der Körper mit fester Erdbeschleunigung (SCHWERE), beim Aufkommen sackt er schnell ein, danach drückt er sich langsamer ab. Brust, Kopf, Arme und Waffe folgen mit Verzögerung.
 // · Gewicht (überall letzte, freiwillige Angabe; Vorgabe GEWICHT): 0 = leicht (fliegt länger, federt) bis 1 = schwer (fliegt kürzer, kommt härter auf). RN6 setzt es je Mann in vor(L) mit L.gew.
 // · schritt(v, bein) → {weg, boden, flug}: Doppelschritt in Weltpunkten, Anteil am Boden je Fuß, Anteil ganz in der Luft.
@@ -9,6 +9,8 @@
 // · lage(a, w, zeit) → L oder null: eigener Takt je Kämpfer, darf je Bild beliebig oft gerufen werden (zählt einmal).
 //   Ändert sich die Schrittlänge, während ein Fuß steht, rückt p so nach, dass dieser Fuß liegen bleibt. Darum rutscht auch beim Anlaufen und Bremsen nichts.
 // · teil(name, {vor(L), nach(L), stellen}): vor läuft, bevor weitergezählt wird (L.p ist noch das letzte Bild, L.H fehlt), nach mit fertiger Haltung. Fehler: nur dieser Teil ist aus (AT3LAUF.aus[name]).
+// · anschluss(M): hängt den Lauf an KS.motion, KS.evade und KS.pose (koennen-stufen.js), für Einhandwaffe mit Schild. Alles andere zeichnet der heutige Zeichner.
+// · einsetzen(text): setzt die stellen der Teile in den Text von arena.js; fehlt eine Stelle, ist nur dieser Teil aus.
 (function(root){
 'use strict';
 var P2=Math.PI*2,EINHEIT={x:1.14*1.05,y:1.14},MITTE=.18,FLUG_VON=45,FLUG_BIS=75;
@@ -86,13 +88,90 @@ function lage(a,w,zeit){
  if(S&&dt>0){var g=1-Math.exp(-10*dt),dr=Math.atan2(Math.sin(ri-S.ri),Math.cos(ri-S.ri));N.acc+=((v-S.v)/dt-S.acc)*g;N.dreh+=(dr/dt-S.dreh)*g}
  merk.set(a,N);if(!(k>0))return null;
  var alt=S&&S.L?S:null,L;if(alt)N.von=alt.von;
- do{L={a:a,w:w,k:k,p:alt?alt.p:rund(zahl(a.phase,0)/P2),v:v,bein:(a.g.height||180)/180,gew:GEWICHT,H:null,seit:zeit-N.von,acc:N.acc,dreh:N.dreh,tiefe:klemm(zahl(a.gaitDepth,0),-1,1)};
+ do{L={a:a,w:w,k:k,p:alt?alt.p:rund(zahl(API.start?API.start(a,v,zeit):null,zahl(a.phase,0)/P2)),v:v,bein:(a.g.height||180)/180,gew:GEWICHT,H:null,seit:zeit-N.von,acc:N.acc,dreh:N.dreh,tiefe:klemm(zahl(a.gaitDepth,0),-1,1)};
   if(!rufe('vor',L))continue;
   if(alt)L.p=weiter(alt,d,v,L.bein,L.gew);L.H=haltung(L.p,v,L.bein,L.gew);
   if(rufe('nach',L))break}while(true);
  N.p=L.p;N.L=L;return L}
 
+// ── Stellen der Teile in arena.js: [[Text, Ersatz], …], jede muss genau einmal vorkommen ──
+function einsetzen(t){TEILE.forEach(function(n){var S=teile[n]&&!aus[n]&&teile[n].stellen,x=t,i,q;if(!S||!S.length)return;for(i=0;i<S.length;i++){q=x.split(S[i][0]);if(q.length!==2){aus[n]=Error('Stelle '+(i+1)+' fehlt in arena.js');ordnen();return}x=q.join(S[i][1])}t=x});return t}
+function stellen(){return reihe.some(function(n){return teile[n].stellen&&teile[n].stellen.length})}
+
+// ── Anschluss ans Bild (RN3) ──
+// Der Lauf liegt als äußerste Schicht über dem heutigen Bild (samt Kampfschritt und kampfansturm.js) und mischt sich mit der Stärke k dazu: k = 0 ist genau das heutige Bild.
+// EIN, AUS: Sekunden zum Ein- und Ausblenden. AN, AB: ab welcher Stärke L.k gelaufen wird und wann es endet. HEB: so hoch wird ein Fuß beim Wechsel höchstens umgesetzt. HALS: Abstand der Klinge vom Gesicht.
+// BEINE, OBEN: [Sekunden vor einem Schwung, ab denen alles wie heute steht, so lange blendet es davor aus, Anteil des eigenen Ausholens bis dahin]. Im Treffer stehen Waffe, Schild und Ziel wie heute (Regel 5).
+// Hände, Rumpf und Höhe gehen früher als die Beine: arena.js glättet sie über die letzten Bilder, der Unterschied bliebe sonst bis in den Treffer hängen.
+var BILD={EIN:.16,AUS:.12,AN:.5,AB:.3,BEINE:[.07,.14,.7],OBEN:[.22,.16,.3],HALS:13,HEB:7,fehler:null,an:false};
+function sanft(x){x=klemm(x,0,1);return x*x*(3-2*x)}
+function mix(a,b,k){return a+(b-a)*k}
+var HART=['swing','fallTimer','kneeTimer','netTimer','jumpTimer','dodgeTimer','kickTimer','postKickPose','shieldBashTimer','riseHold','wipeTimer','mercyTimer','warCry','sandKick','stun'],FEST=['down','grabbedBy','rearFinish','finishPush','finisher','stowed','lift','lieWarp','draggedBy','pinnedBy','pierceContact','bodyView','practice','_ksOff'];
+function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.pose||!M.stepPose||BILD.an)return false;BILD.an=true;
+ var LB=['lt','lsh','lf'],RB=['rt','rsh','rf'],Z=new WeakMap(),droh={t:null,b:null,M:new Map(),S:new Map()};
+ function uhr(b){var R=M.kinoReplay;return R&&R.active&&R.t!=null?R.t:b.time}
+ // Sekunden, bis ein Schwung beginnen kann, je Mann (für den, der schlägt, und für den, der getroffen wird; 9 = keiner in Sicht, 0 = läuft schon). Nah am Gegner holt mancher nur 0,08 s aus
+ // (kampfankunft.js), das ist zum Ausblenden zu kurz. Darum zählt auch, wann er in Schlagdistanz ist und ob er dann schlagen darf (cool)
+ function setze(id,T){if(id!=null&&!(droh.M.get(id)<=T))droh.M.set(id,T)}
+ function gleich(x){if(x.cool>.35||!x.g||x.target==null||!(x.moveSpeed>1.5)||x.block)return 9;var t=droh.S.get(x.target);if(!t)return 9;var d=Math.hypot(t.x-x.x,t.y-x.y);if(d>230)return 9;var w=M.weapon(x);if(!w||w.ammo)return 9;
+  return Math.max(0,x.cool||0,(d-(w.range+(x.g.arm||0)*.19)*1.03-(t.r||0))/((x.moveSpeed||0)+(t.moveSpeed||0)*.5+1)-.04)}
+ function bald(b,t,a){if(droh.t!==t||droh.b!==b){droh.t=t;droh.b=b;droh.M.clear();droh.S.clear();for(var i=0;i<b.actors.length;i++)droh.S.set(b.actors[i].id,b.actors[i]);
+   for(i=0;i<b.actors.length;i++){var x=b.actors[i],p=x.pendingStrike,c=x.pierceContact,T;if(x.g&&(x.g.dead||x.down)&&!c)continue;T=x.swing>0||x.finisher||p||c?0:x.wind>0?x.wind:gleich(x);
+    if(T<1){setze(x.id,T);setze(x.target,T);if(p)setze(p.target,T);if(c)setze(c.target,T)}}}
+  return droh.M.has(a.id)?droh.M.get(a.id):9}
+ function darf(a,w){if(!a.g||a.g.dead||a.lion||a.D||!w||w.twoHand||w.ammo||w.id==='fist'||w.hand==='l'||w.sprite===1||w.sprite===5||a._ksFade!=null||!(M.gait&&M.gait.active)||!KS.applies(a,w,'step')||!M.usableShield(a))return false;
+  for(var i=0;i<FEST.length;i++)if(a[FEST[i]])return false;for(i=0;i<HART.length;i++)if(a[HART[i]]>0)return false;
+  // Verletztes Bein: das heutige Hinken bleibt, bis RN6 einen eigenen Lauf dafür hat
+  var X={ql:M.limb(a.g,LB),qr:M.limb(a.g,RB),il:M.legImpairment(a.g,'l'),ir:M.legImpairment(a.g,'r')};return X.ql>.85&&X.qr>.85&&!(X.il>.15||X.ir>.15)&&X}
+ // Neuer Lauf: so einsteigen, dass der stehende Fuß dort bleibt, wo ihn der heutige Zeichner hat. Kurz unterbrochen: weiter, wo er war
+ API.start=function(a,v,zeit){var S=Z.get(a);if(S&&S.u>0&&zeit>=S.t&&zeit-S.t<.2)return rund(S.p+weit(a,S)/S.weg);
+  var G=M.gait&&M.gait.style&&M.gait.style(a);if(!G)return null;var rs=Math.max(.3,a.renderScale||1),bein=(a.g.height||180)/180,u=M.stepPose(a.phase||0,klemm((a.gaitSpeed||a.moveSpeed||0)/80,.2,1.25)/1.25,G.run).support,c=rund((a.phase||0)/P2-u/2+.25),n=c>=.5?.5:0,h=c-n-.25,
+   steht=u/2,ende=Math.min(.24,steht*(a.gaitStride||42*rs)/rs/schritt(v,bein).weg),q=Math.abs(h)<=steht?h/steht*ende:(h<0?-1:1)*(ende+(Math.abs(h)-steht)/Math.max(.01,.25-steht)*(.25-ende));return MITTE+n+q};
+ function weit(a,S){return Math.hypot(a.x-S.x,a.y-S.y)/Math.max(.3,a.renderScale||1)}
+ // Lauf dieses Bilds: {k: Stärke der Beine, o: Stärke von Rumpf und Armen, H, p} oder null. Je Bild einmal gerechnet, danach gemerkt
+ function hol(a,w){var b=M.s&&M.s.battle;if(!b||!a||!a.g||!BILD.an)return null;var t=uhr(b),S=Z.get(a);
+  if(S&&S.t===t&&S.x===a.x&&S.y===a.y&&S.wind===a.wind&&S.swing===a.swing&&S.state===a.state&&S.w===w.id)return S.q;
+  if(S&&(t<S.t||t-S.t>.5||weit(a,S)>40))S=null;
+  if(!(S&&S.u>0)&&!((a.gaitSpeed||a.moveSpeed||0)>FLUG_VON*.3)){if(S)Z.delete(a);return null}      // steht: nichts zu tun
+  var ok=darf(a,w),T=ok?bald(b,t,a):0,L=ok?lage(a,w,t):null,dt=S?t-S.t:0,an=!!L&&L.k>=(S&&S.an?BILD.AB:BILD.AN)&&!(a.stagger>0||a.block||a.guardTime>0)&&a.state!=='retreat',
+   u=stark(BILD.BEINE,S?S.u:0),o=Math.min(u,stark(BILD.OBEN,S?S.o:0)),N={t:t,x:a.x,y:a.y,wind:a.wind,swing:a.swing,state:a.state,w:w.id,an:an,u:u,o:o,p:0,weg:1,v:0,bein:1,gew:GEWICHT,q:null};
+  // Neue Stärke aus der alten: nach der Zeit hinauf oder hinab, nie über das, was bis zum Schwung noch bleibt; kein kurzes Aufflackern davor
+  function stark(P,vor){var h=ok?Math.min(klemm((T-P[0])/P[1],0,1),a.wind>0?1-((a.windMax||.3)-a.wind)/((a.windMax||.3)*P[2]):1):0;return klemm(Math.min(vor+(an&&!((h<.9||a.wind>0)&&vor<=.5)?dt/BILD.EIN:an?0:-dt/BILD.AUS),h),0,1)}
+  if(L){N.p=L.p;N.v=L.v;N.bein=L.bein;N.gew=L.gew;N.staerke=klemm(L.k/BILD.AB,0,1)}
+  else if(S&&u>0){N.p=rund(S.p+weit(a,S)/S.weg);N.v=S.v;N.bein=S.bein;N.gew=S.gew;N.staerke=S.staerke}      // Lauf zu Ende: Er klingt im eigenen Takt aus
+  else N.u=N.o=u=0;
+  if(u>0){N.weg=schritt(N.v,N.bein,N.gew).weg;var k=sanft(u)*N.staerke;if(k>.004)N.q={k:k,o:sanft(o)*N.staerke,p:N.p,B:ok,H:L?L.H:haltung(N.p,N.v,N.bein,N.gew)}}
+  Z.set(a,N);return N.q}
+ // Ansturm (kampfansturm.js): Seine Armhaltung bleibt, schwingt aber im Takt der neuen Beine
+ function sturm(a,w){var A=M.ansturm;return A&&A.an&&A.staerke&&A.haltung?A.staerke(a,w):0}
+ function rumpf(a,w,m,v,q){var H=q.H,k=q.o,G=M.gait.style(a),i;for(i in v)m[i]=mix(m[i],v[i],k);var geht=a.moveSpeed>1.5;
+  m.lean+=k*(H.lean+3*sturm(a,w)-(geht&&G?G.lean:0)-(a.state==='charge'?6:0));m.tilt+=k*H.tilt;m.breath+=k*H.brust;m.head+=k*H.nick;return m}
+ // Füße und Höhe als Versatz gegen das, was arena.js selbst rechnet. Das heutige Wippen (bob, depthDrop) muss heraus, sonst läge es über der Wurfbahn
+ function koerper(a,r,q){var g=a.g,H=q.H,k=q.k,rs=Math.max(.3,a.renderScale||1),geht=a.moveSpeed>1.5,G=geht&&M.gait.style(a)||{run:0,offset:Math.PI,stance:0,bob:1,drop:0},sc=g.height/180*1.14,breit=klemm(.85+g.weight/420,.98,1.18)*(g.statureWide||1),tempo=klemm((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/80,.2,1.25),vor=a.gaitForward!=null?a.gaitForward:1,td=a.gaitDepth||0,
+   ql=q.B.ql,qr=q.B.qr,il=q.B.il,ir=q.B.ir,hinkt=Math.max(0,1-Math.min(ql,qr)),run=G.run*(1-hinkt),ph=a.phase||0,sr=M.stepPose(ph,tempo/1.25,run),sl=M.stepPose(ph+G.offset,tempo/1.25,run),weg=a.gaitStride||42*rs,
+   bob=geht?((sr.landing+sl.landing)*.95-Math.abs(Math.sin(ph))*.35)*(1-hinkt*.55)*G.bob+G.drop:1.5,tief=geht?Math.max(0,sr.x*sr.load*td*(.24+.76*qr),sl.x*sl.load*td*(.24+.76*ql))*weg*sr.support/(2*sc*rs)*.85:0;
+  function fuss(v,st,qu,la,F){var ext=(.24+.76*qu)*(1-la*.3),bx=geht?6*v+st.x*weg*st.support/(2*sc*breit*rs)*ext*vor+G.stance*v:v>0?14:-13,by=geht?st.x*weg*st.support/(2*sc*rs)*ext*td-st.lift*(2.5+tempo*2.5+run*6)*ext*(1-la*.75):0,mitte=-1+SEITE*v,d=(F[0]-mitte)*1.05,f=r&&r.feet&&r.feet[v>0?'r':'l'];
+   // Beim Ein- und Ausblenden liegen alter und neuer Fuß auseinander: Er wird umgesetzt (angehoben), nicht über den Boden gezogen
+   var x0=f?f.x:0,y0=f?f.y:0,x1=mitte+d/breit*vor-bx,y1=F[1]+d*td-by,heb=Math.min(BILD.HEB,.45*Math.hypot(x1-x0,y1-y0))*(1-Math.pow(1-2*k,4));
+   return{x:mix(x0,x1,k),y:mix(y0,y1,k)-heb,toe:mix(f&&f.toe||0,F[2]*vor-(geht?st.toe*vor:0),k)}}
+  return Object.assign({},r,{lift:mix(r&&r.lift||0,H.t-bob-tief+Math.abs(td)*5,q.o),feet:{r:fuss(1,sr,qr,ir,H.r),l:fuss(-1,sl,ql,il,H.l)}})}
+ function arme(a,w,o,r,mh,oh,an,q){var H=q.H,k=q.o,c=o.chest||{x:0,y:-50},s=(2-H.m.x)/19,mt=H.m.y-4-9*s,ot=H.o.y-4+9*s,mx=14-9*s,my=13+3*s+mt,fx=8+5*s,fy=11-2*s+ot,wi=H.an,ka=sturm(a,w),d;
+  // Schwert neben dem Kopf statt davor: Die Klinge bleibt HALS Punkte vom Gesicht weg
+  {var kx=1-mx,ky=-16+H.nick-H.brust-my,e=Math.hypot(kx,ky);if(e>BILD.HALS)wi=Math.max(wi,Math.atan2(ky,kx)+Math.asin(BILD.HALS/e))}
+  if(ka>0){var S=M.ansturm.haltung(a,w,o.shield,-klemm(H.m.x<2?(2-H.m.x)/19:-(H.m.x-2)/19,-1,1),M.ansturm.naehe(a));// weiter vorgebeugt als heute: Arm hinten höher führen, sonst läge die Hand auf dem Rumpf und die Klinge dahinter
+   var dr=.4*klemm((9-S.m.x)/22,0,1),px=S.m.x-9,py=S.m.y-1,hx=9+px*Math.cos(dr)-py*Math.sin(dr),hy=1+px*Math.sin(dr)+py*Math.cos(dr);S.an+=dr*.5;mx=mix(mx,hx,ka);my=mix(my,hy+mt*.6,ka);if(S.o){fx=mix(fx,S.o.x,ka);fy=mix(fy,S.o.y+ot*.6,ka)}
+   d=S.an-wi;while(d>Math.PI)d-=P2;while(d<-1.5*Math.PI)d+=P2;wi+=d*ka;e=Math.hypot(mx-9,my-1);if(e>27){mx=9+(mx-9)/e*27;my=1+(my-1)/e*27}}
+  var m0=r?r.main:mh,o0=r?r.off:oh,a0=r?r.angle:an;d=wi-a0;while(d>Math.PI)d-=P2;while(d<-1.5*Math.PI)d+=P2;
+  return Object.assign({},r,{main:{x:mix(m0.x,c.x+mx,k),y:mix(m0.y,c.y+my,k)},off:{x:mix(o0.x,c.x+fx,k),y:mix(o0.y,c.y+fy,k)},angle:a0+d*k})}
+ function kaputt(e){BILD.fehler=e;BILD.an=false;if(root.console)root.console.error('Lauf abgeschaltet:',e)}
+ function holen(a,w){try{return hol(a,w)}catch(e){kaputt(e);return null}}
+ var motion=KS.motion,evade=KS.evade,pose=KS.pose;
+ KS.motion=function(a,w,m){var q=m&&m.enabled?holen(a,w):null;if(!q)return motion.apply(this,arguments);var v={lean:m.lean,tilt:m.tilt,head:m.head,breath:m.breath},n=motion.apply(this,arguments);try{return rumpf(a,w,n,v,q)}catch(e){kaputt(e);return n}};
+ KS.evade=function(a,w){var r=evade.apply(this,arguments),q=holen(a,w);if(!q)return r;try{return koerper(a,r,q)}catch(e){kaputt(e);return r}};
+ KS.pose=function(a,w,o,mh,oh,an){var r=pose.apply(this,arguments),q=holen(a,w);if(!q)return r;try{return arme(a,w,o,r,mh,oh,an,q)}catch(e){kaputt(e);return r}};
+ BILD.hol=hol;return true}
+
 // RN_FREI: erst nach der Freigabe von RN3 durch Thomas auf true
-var API={TEILE:TEILE,EINHEIT:EINHEIT,SCHWERE:SCHWERE,SEITE:SEITE,GEWICHT:GEWICHT,RN_FREI:false,teile:teile,aus:aus,teil:teil,schritt:schritt,haltung:haltung,lage:lage};
+var API={TEILE:TEILE,EINHEIT:EINHEIT,SCHWERE:SCHWERE,SEITE:SEITE,GEWICHT:GEWICHT,RN_FREI:false,teile:teile,aus:aus,teil:teil,schritt:schritt,haltung:haltung,lage:lage,start:null,bild:BILD,anschluss:anschluss,einsetzen:einsetzen,stellen:stellen};
 root.AT3LAUF=API;if(typeof module==='object'&&module.exports)module.exports=API;
 })(typeof self!=='undefined'?self:globalThis);
