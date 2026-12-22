@@ -1,0 +1,20 @@
+{
+ "_info": "Tafel und Klappzahlen am Beastrium (BESTIENTAFEL_FAHRPLAN.md, CE3): englische Texte für at3/ludus/tieralbum-tafel.js. Auf Schild und Tafel Kleinschrift, darum kurz. Vorschläge (Regel 11), schwarzer Humor. {n} = Prozent, {hat}/{alle} = Haken.",
+ "schild": "CAGED",
+ "frei": "{n}% STILL LOOSE",
+ "null": "BEASTS ARE WINNING.",
+ "voll": "NOW FEED THEM.",
+ "weniger": "ONE LESS. WELL DONE.",
+ "titel": "CAGE 'EM ALL",
+ "wolf": "WOLF",
+ "baer": "BEAR",
+ "katze": "CAT",
+ "rind": "BULL",
+ "hund": "DOG",
+ "zettel1": "WANTED",
+ "zettel2": "TED",
+ "name": "Cage 'Em All",
+ "unter": "A complete list of things that want you dead.",
+ "spruch": "Tick with chalk. The red ones are not chalk.",
+ "karte": "{n} % caged, {frei} % still loose. {hat} of {alle} ticks."
+}

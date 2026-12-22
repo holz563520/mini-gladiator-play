@@ -172,7 +172,8 @@ function teilVon(id){var T=G.teile();for(var i=0;i<T.length;i++)if(T[i].id==='gb
 function augen(g,x,y,s,t,f,b){var u=(t*.7+hs(s)*9)%(3.4+hs(s*3)*3);if(u<.16||hs(Math.floor(t/7+s*5)+s)<.22)return;var d=hs(Math.floor(t/1.9+s))>.6?1:0;b=b||4;g.fillStyle=f;g.fillRect(x+d,y,2,2);g.fillRect(x+b+d,y,2,2);g.fillStyle='#fff6c0';g.fillRect(x+d,y,1,1);g.fillRect(x+b+d,y,1,1)}
 var GELB=['#f2c230','#e8902c','#b8dc48','#f0d860'];
 
-function leben(h){H=h;var B1={x:974,y:376,w:94,h:66},ORT=[{x:1006,y:416,rx:16,ry:13},{x:1040,y:412,rx:15,ry:14}],N=8,bs=null,mv=null,mr=null,kv=null,kr=null,zb=null,fl=null,kl=null,lo=null,st=null,sn=-1,ba=null,i;
+var ORT=[{x:1006,y:416,rx:16,ry:13},{x:1040,y:412,rx:15,ry:14}];      // hier drückt es von innen
+function leben(h){H=h;var B1={x:974,y:376,w:94,h:66},N=8,bs=null,mv=null,mr=null,kv=null,kr=null,zb=null,fl=null,kl=null,lo=null,st=null,sn=-1,ba=null,i;
  var aus=function(q,S){var c=h.blatt(q.w,q.h);c.getContext('2d').drawImage(S,X-q.x,Y-q.y);return c};
  h.bau(function(){mv=aus(MAUL,FS)});h.bau(function(){mr=aus(MAUL,RS)});h.bau(function(){kv=aus(KAE,FS);kr=aus(KAE,RS)});h.bau(function(){RS.width=FS.width=0;RS=FS=null;bs=h.blatt(B1.w*N,B1.h*2);var g=bs.getContext('2d');g.imageSmoothingEnabled=false});
  for(i=0;i<N*2;i++)(function(i){[0,3,6].forEach(function(half){h.bau(function(){var g=bs.getContext('2d'),k=i%N,s=i>>1>=N/2?1:0;s=i>=N?1:0;g.save();g.beginPath();g.rect(k*B1.w,s*B1.h,B1.w,B1.h);g.clip();g.translate(k*B1.w-B1.x,s*B1.h-B1.y);
@@ -219,9 +220,14 @@ function leben(h){H=h;var B1={x:974,y:376,w:94,h:66},ORT=[{x:1006,y:416,rx:16,ry
   h.teil({id:'schindel',rang:2,fps:18,rect:{x:1040,y:436,w:28,h:158},male:function(g,t){var b=beule(t),u=b.nach;ruht('schindel',!(b.n%2)&&u>-.9&&u<2.7,16);if(u<0||u>2.6||b.n%2)return;var y=u<.7?440+u*u*78:478+(u-.7)*(u-.7)*330;if(y<580){var q=Math.floor(u*9)&1,x=1055-u*4;if(u<.7){R(g,x-1,y-1,9,8,O);R(g,x,y,7,6,ROSA)}else{R(g,x-1,y-1,q?9:6,q?5:9,O);R(g,x,y,q?7:4,q?3:7,q?ROSA:WEISS)}}else if(u<1.9){var v=u-1.27;for(var i=0;i<6;i++)R(g,1052+(i-2.5)*4*v*3,580-(18+i%3*7)*v+60*v*v,1,1,i&1?'#e8d8b0':'#a8382e')}}});
   h.teil({id:'staub',rang:2,fps:14,rect:{x:968,y:430,w:98,h:60},male:function(g,t){var b=beule(t),u=b.nach;ruht('staub',u>-.9&&u<1.4,12);if(u<0||u>1.3)return;var cx=ORT[b.k].x;for(var i=0;i<22;i++){var s=hs(i*3+b.n)-.5,x=cx+s*50+s*40*u,y=434+hs(i*5)*8+u*22*(.5+hs(i))+u*u*8;if(x<969||x>1063||y>487)continue;g.globalAlpha=Math.max(0,.85-u*.65);g.fillStyle=i%3?'#ead9ae':'#a88a68';var q=i%4?1:2;g.fillRect(Math.round(x),Math.round(y),q,q)}g.globalAlpha=1}});
   h.teil({id:'fliegen',rang:3,fps:7,rect:{x:1038,y:564,w:30,h:20},male:function(g,t){if(h.nacht())return;g.fillStyle='#15100c';for(var i=0;i<4;i++){var q=t*(2.6+i*.7)+i*2;g.fillRect(Math.round(1053+Math.sin(q)*10+Math.sin(q*2.7)*2),Math.round(574+Math.cos(q*1.3)*7),1,1)}}});
-  zaehlTakt()})}
+  zaehlTakt();tafel(h)})}
+// CE3: Klappzahlen auf dem Dach und Sammeltafel vor dem Haus (tieralbum-tafel.js). hub = wie weit die Beule den First bei x anhebt
+var SK=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
+function hub(x,t){var b=beule(t),k=Math.round(b.a*8)/8;return k?hoehe(x,398,Object.assign({a:k*17},ORT[b.k]))-hoehe(x,398):0}
+function tafel(h){if(/[?&]ce[13]?=0(?![0-9])/.test(root.location&&root.location.search||''))return;if(root.L4BEASTTAFEL)return root.L4BEASTTAFEL.bau(h);if(!SK)return;
+ var s=root.document.createElement('script');s.src=SK.replace(/geb-beastrium\.js/,'tieralbum-tafel.js');s.onload=function(){if(root.L4BEASTTAFEL)root.L4BEASTTAFEL.bau(h)};s.onerror=function(){s.remove();if(root.console)console.warn('CE3: tieralbum-tafel.js')};root.document.head.appendChild(s)}
 
 G.melde({id:'beastrium',masse:MASSE,raum:RAUM,vorn:VORN,leben:leben,schilder:['name','alt','schlange','zu3','auf3','dach2','mass4','tage4','finger2','frei','kinder2','matte2','eimer','tafel','hilfe'],
  bilder:function(h){H=h;return[{id:'zunge',x:1118,y:598,w:60,h:30,ebene:'boden',male:zunge}]}});
-root.L4BEASTHAUS={MASSE:MASSE,MAUL:MAUL,KAE:KAE,beule:beule,biss:biss,tiere:tiere,zaehle:zaehle,probe:function(n){PROBE=n}};      // Tests und Werkzeuge
+root.L4BEASTHAUS={MASSE:MASSE,MAUL:MAUL,KAE:KAE,beule:beule,hub:hub,biss:biss,tiere:tiere,zaehle:zaehle,probe:function(n){PROBE=n}};      // Tests und Werkzeuge
 })(typeof self!=='undefined'?self:this);
