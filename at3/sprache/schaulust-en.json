@@ -1,0 +1,480 @@
+{
+ "_info": "TD10 (TASCHENDIEB_FAHRPLAN.md): englische Texte der Schaulustigen am Markt (at3/ludus/schaulust.js). spruch = Zeilen je Beschäftigung, dialog = Gespräche (je Zeile ein anderer), tut = Lage auf der Karte. Vorschläge (Regel 11). {g} = Preis, {was} = Stück, {n} = Name.",
+ "schild": [
+  "Just looking: {n}",
+  "Helping: 0"
+ ],
+ "spruch": {
+  "gafft.arms": [
+   "“This one still has a finger on it. Is the finger extra?”",
+   "“I’ll take none, please. Wrapped.”",
+   "“Which end is for the customer?”",
+   "“My neighbour has this one. Had this neighbour.”",
+   "“It says barely used. It doesn’t say barely wiped.”",
+   "“Do you have one that has never been in anybody?”",
+   "“Lovely balance. I nearly dropped it on purpose.”"
+  ],
+  "gafft.souvenirs": [
+   "“A jar of someone’s last breath. It’s mostly onion.”",
+   "“I only want something that says I was brave from a distance.”",
+   "“Genuine tooth. Genuinely whose?”",
+   "“My aunt collects elbows. Don’t ask her about it.”",
+   "“Do you have this in alive?”",
+   "“It smells authentic. Regrettably.”"
+  ],
+  "gafft.goods": [
+   "“Is that wheat, or has something died in it?”",
+   "“The cheese moved. I respect that.”",
+   "“Half price if you don’t look inside.”",
+   "“I’m not buying. I’m warming my hands on the prices.”",
+   "“That barrel leaks. So did the last owner.”",
+   "“Everything must go. So must I, frankly.”"
+  ],
+  "gafft.fenced": [
+   "“That looks exactly like my lamp.”",
+   "“That IS my lamp.”",
+   "“No questions, it says. I have eleven.”",
+   "“It fell off a cart. Was anyone still on the cart?”",
+   "“I’d like to buy my own door back, please.”",
+   "“Closed, also open. Finally, honest hours.”"
+  ],
+  "gafft.stranger": [
+   "“He told my fortune. It was mine until he told it.”",
+   "“The kettle winked at me.”",
+   "“Back yesterday, it says. I’ll wait.”",
+   "“It cures everything. Mostly permanently.”",
+   "“I asked what’s in it. He asked what’s in me.”",
+   "“My cousin drank that. Now he’s two cousins.”"
+  ],
+  "gafft.heads": [
+   "“That one looks like my landlord. How much to keep him there?”",
+   "“They’re smaller than on the poster.”",
+   "“He looks peaceful. She said that about soup, too.”",
+   "“Do they come with a hat?”",
+   "“I came for the face, stayed for the hair.”"
+  ],
+  "preis": [
+   "“{g} gold? For {was}?”",
+   "“{g} gold! My house was cheaper. It also leaked less.”",
+   "“It says {g}. Is that the price or the body count?”",
+   "“{was}, {g} gold. I’ll just breathe near it.”",
+   "“{g} gold. I could be robbed for less.”",
+   "“‘{g}’, it says. I read it twice. It hurt twice.”",
+   "“{g} gold for {was}. Does the last owner get a share?”",
+   "“{g}. And that’s without the stains, I suppose.”"
+  ],
+  "allein": [
+   "“Nobody? Fine. I’m a better listener anyway.”",
+   "“I had such a good story about a goat.”",
+   "“I’ll talk to myself. At least he agrees.”",
+   "“Come closer! It’s only a rash.”"
+  ],
+  "barde": [
+   "“Is he in pain, or is that the chorus?”",
+   "“I came for the song. I’m staying for the chain.”",
+   "“He should be freed. Or muffled.”",
+   "“My ears have asked to go home.”",
+   "“He nearly hit a note. It ducked.”",
+   "“I know this one. I tried to forget it for years.”",
+   "“Is there a verse where he stops?”",
+   "“I’m crying. It’s not the lyrics.”",
+   "“Brave. Not good. Brave.”"
+  ],
+  "maler": [
+   "“The nose is wrong. On the model, I mean.”",
+   "“Did he pay to look like that?”",
+   "“I could paint that. I have a wall and a grudge.”",
+   "“He caught the fear perfectly.”",
+   "“More chin! He has several, use them.”",
+   "“Is it finished, or did you give up?”",
+   "“Paint the one on the left. The one on the left is dying.”"
+  ],
+  "zaun": [
+   "“They all look sorry. Is that the style?”",
+   "“Unsold. I can feel it looking back.”",
+   "“I’d hang it. In the cellar. Facing the wall.”",
+   "“The eyes follow you. So does the painter.”",
+   "“That one’s crooked. Oh. That’s the man.”"
+  ],
+  "koepfe": [
+   "“Four. Five. That one blinked. One. Two.”",
+   "“Nine heads. Nobody to talk to.”",
+   "“Seven, counting mine.”",
+   "“Twelve! No, that’s a coconut. No, it isn’t.”",
+   "“I lost count when one coughed.”",
+   "“Three rows of heads, and still quieter than home.”",
+   "“Is it bad luck to count them? Asking for eleven friends.”"
+  ],
+  "ochse": [
+   "“Who’s a good steak? You are.”",
+   "“Here, big fellow. It’s only slightly my lunch.”",
+   "“They say he’s gentle. They say it from over there.”",
+   "“Open wide. Not that wide.”",
+   "“Eat up. One of us should be happy.”"
+  ],
+  "ochse.hand": [
+   "“Now give me the hand back.”",
+   "“That was my good hand. I had plans with it.”",
+   "“Fingers are not part of the carrot.”",
+   "“He’s smiling. Why is he smiling?”",
+   "“Count with me. One, two, three. Four?”"
+  ],
+  "weiser": [
+   "“Away, away, regret. I came from regret.”",
+   "“The map says I’m in the sea.”",
+   "“I’ll follow the third one. It feels like family.”",
+   "“Which away is the good away?”",
+   "“I turned the map round. Now everything is upside down but me.”",
+   "“We passed this sign yesterday. It was laughing then, too.”"
+  ],
+  "picknick": [
+   "“Lovely spot. The screams hardly carry.”",
+   "“Don’t ask what’s in the sausage. Ask who.”",
+   "“The ants are welcome. They lost someone, too.”",
+   "“Sun, bread, distant violence. Perfect.”",
+   "“This grass is very green. Best not to dig.”",
+   "“One more bite and I’m a different size.”",
+   "“I brought enough for two. The other one was the bet.”"
+  ],
+  "hof": [
+   "“This is not the toilet.”",
+   "“Excuse me, is this where they keep the cheese?”",
+   "“I seem to have joined a school.”",
+   "“Nobody look at me. I’m a barrel.”",
+   "“If anyone hands me a sword, I’m leaving.”"
+  ],
+  "fan": [
+   "“{n}! Sign my cabbage!”",
+   "“Is it true, {n}? All of it? In one go?”",
+   "“{n}, bleed on something for me!”",
+   "“I bet my cow on you, {n}. Please be taller.”",
+   "“I have your nose at home, {n}. On a plate. Painted.”",
+   "“Look at the size of {n}. Look at the size of the shadow.”"
+  ],
+  "schlange": [
+   "“What are we queueing for?”",
+   "“I don’t know, but I was here first.”",
+   "“It must be good. Nobody has come back.”",
+   "“If it’s soup, I’m staying. If it’s taxes, I’m also stuck.”",
+   "“Stop pushing. There’s nothing up there to push for.”",
+   "“I’ve been here since the reign before last.”",
+   "“Someone said free. Nobody said what.”"
+  ],
+  "schlange1": [
+   "“Good. I’m first. For something.”",
+   "“A queue starts with one brave idiot.”",
+   "“I’ll wait. I’ve nothing else to be bad at.”"
+  ],
+  "schlange.vorn": [
+   "“Next what?”",
+   "“So this is the front. I imagined more.”",
+   "“I waited all this time for a closed tent.”",
+   "“Worth it. I shall tell everyone.”"
+  ],
+  "fass": [
+   "“Hello? It said hello back.”",
+   "“Empty. Like the promise it came with.”",
+   "“Somebody in there owes me a hat.”",
+   "“Honest, it says. Barrels always do.”"
+  ],
+  "stein": [
+   "“Rock bottom. I thought it would be deeper.”",
+   "“I’ve been here before. Spiritually.”",
+   "“Nice to finally have an address.”",
+   "“My wife always said I’d see it one day. My other wife, too.”"
+  ],
+  "pfuetze": [
+   "“I wished for a well.”",
+   "“That was my last coin. I wished for a coin.”",
+   "“It’s not a fountain. I’ve wished for worse things in worse places.”",
+   "“The puddle wants two.”",
+   "“I wished he’d stop singing. Any moment now.”"
+  ],
+  "stall": [
+   "“Employee of the month. It’s the ox again.”",
+   "“The ox has a better contract than I do.”",
+   "“No complainers, it says. That’s discrimination against me.”",
+   "“They sleep on straw. Luxury. I sleep on a brother.”"
+  ],
+  "fund": [
+   "“I lost a glove. It had a hand in it.”",
+   "“Has anyone handed in my youth?”",
+   "“That’s my key. What does it open? Rude question.”",
+   "“I’ve lost my way. Which shelf is that on?”",
+   "“Lost and found. Mostly lost, by the look of him.”",
+   "“I’d like to report a purse. It was fine this morning.”"
+  ],
+  "isst": [
+   "“It’s pie. Legally, that’s all they’d say.”",
+   "“There’s a button in it. Free button!”",
+   "“Chewy. The good kind of chewy, I’ve decided.”",
+   "“I asked for no bones. They laughed.”",
+   "“Tastes like chicken. Screamed like chicken.”"
+  ],
+  "bummelt": [
+   "“I’m only looking. It’s all I can afford to do.”",
+   "“I’ve touched everything. Twice.”",
+   "“Lovely market. You can hardly smell the arena.”",
+   "“I came for the culture. Where do they bury it?”",
+   "“Has anyone seen my group? They were running.”",
+   "“I’ve been told to enjoy myself by sundown.”",
+   "“Hold on to your purse, they said. What purse?”",
+   "“My feet hurt, my back hurts. Best day all year.”",
+   "“They charge nothing for standing. Yet.”",
+   "“I walked two days to do this at someone else’s place.”",
+   "“What a crowd. I counted three people with all their ears.”"
+  ],
+  "platzda": [
+   "“After you. I’m only dying to look.”",
+   "“Mind the toes! Both of them!”",
+   "“Sorry. I thought you were scenery.”",
+   "“Make way, somebody’s spending money!”",
+   "“That was my foot. Keep it.”",
+   "“I was standing there. I was good at it.”"
+  ],
+  "geht": [
+   "“Bought nothing. Saved a fortune.”",
+   "“Same time tomorrow? I’ve no idea why.”",
+   "“I’ll recommend it to people I dislike.”",
+   "“Home. If it’s still there.”",
+   "“Nobody died. I want half my time back.”",
+   "“Lovely day. I’ll never speak of it.”"
+  ]
+ },
+ "dialog": [
+  [
+   "“Did you see the fight yesterday?”",
+   "“Which half?”",
+   "“The half that was still standing.”"
+  ],
+  [
+   "“How’s your brother?”",
+   "“Shorter.”",
+   "“Since when?”"
+  ],
+  [
+   "“You look well.”",
+   "“I’m sober. It’ll pass.”"
+  ],
+  [
+   "“They say the ground here is very fertile.”",
+   "“They would.”"
+  ],
+  [
+   "“I never forget a face.”",
+   "“He’s hanging over there. Third from left.”"
+  ],
+  [
+   "“Is this seat taken?”",
+   "“It’s a grave.”"
+  ],
+  [
+   "“I’m thinking of becoming a gladiator.”",
+   "“What does your mother say?”",
+   "“She’s sharpening it.”"
+  ],
+  [
+   "“Nice cloak.”",
+   "“Thanks. He wasn’t using it.”"
+  ],
+  [
+   "“My doctor says I have a week.”",
+   "“That’s good news.”",
+   "“He said it last week.”"
+  ],
+  [
+   "“What’s that smell?”",
+   "“History.”"
+  ],
+  [
+   "“I lost my wife in the crowd.”",
+   "“Do you want help?”",
+   "“No. I’m only telling people.”"
+  ],
+  [
+   "“Have you eaten here?”",
+   "“Once.”",
+   "“And?”",
+   "“I’m still chewing.”"
+  ],
+  [
+   "“They have a two-for-one on swords.”",
+   "“Who’s the one?”"
+  ],
+  [
+   "“My son wants to be a poet.”",
+   "“Have you tried hitting him?”",
+   "“That’s how it started.”"
+  ],
+  [
+   "“Was that thunder?”",
+   "“That was Gaius. He had the beans.”"
+  ],
+  [
+   "“I heard the bard used to be good.”",
+   "“When?”",
+   "“Before the bard.”"
+  ],
+  [
+   "“How much is a gladiator?”",
+   "“Whole?”"
+  ],
+  [
+   "“You owe me three gold.”",
+   "“I thought you were dead.”",
+   "“That’s no excuse.”"
+  ],
+  [
+   "“My neighbour bought one of those heads.”",
+   "“For the mantelpiece?”",
+   "“For the company.”"
+  ],
+  [
+   "“Do you believe in the gods?”",
+   "“I believe they’re drunk.”"
+  ],
+  [
+   "“The guard smiled at me.”",
+   "“He was choking.”"
+  ],
+  [
+   "“Is the medicus any good?”",
+   "“He’s never had a complaint.”",
+   "“From whom?”",
+   "“Exactly.”"
+  ],
+  [
+   "“I’ve stopped gambling.”",
+   "“Since when?”",
+   "“Want to bet?”"
+  ],
+  [
+   "“What did you give your husband for his birthday?”",
+   "“An alibi.”"
+  ],
+  [
+   "“The bread’s gone up again.”",
+   "“The people haven’t.”"
+  ],
+  [
+   "“You’re standing on my foot.”",
+   "“It’s a nice foot.”",
+   "“It’s not mine either.”"
+  ],
+  [
+   "“I dreamed I was rich.”",
+   "“And?”",
+   "“Someone robbed me.”"
+  ],
+  [
+   "“They buried old Titus this morning.”",
+   "“I didn’t know he was dead.”",
+   "“Neither did he.”"
+  ],
+  [
+   "“Who won?”",
+   "“The sand.”"
+  ],
+  [
+   "“Is he single?”",
+   "“He’s in pieces. So, plural.”"
+  ],
+  [
+   "“My mule died.”",
+   "“I’m sorry. How?”",
+   "“It met my cooking.”"
+  ],
+  [
+   "“What do you do for a living?”",
+   "“I avoid it.”"
+  ],
+  [
+   "“I came here to forget.”",
+   "“Forget what?”",
+   "“See? It works.”"
+  ],
+  [
+   "“Any news from the capital?”",
+   "“Yes. It’s bad.”",
+   "“What is it?”",
+   "“It’s from the capital.”"
+  ],
+  [
+   "“Your hat’s on fire.”",
+   "“It’s the fashion.”",
+   "“It’s spreading.”"
+  ],
+  [
+   "“He said he’d be back in a moment.”",
+   "“When was that?”",
+   "“I was younger then.”"
+  ]
+ ],
+ "tut": {
+  "kommt": [
+   "Coming up the road. Already disappointed."
+  ],
+  "gafft": [
+   "Staring at a stall. The stall is staring back.",
+   "Inspecting the goods with both hands and no money."
+  ],
+  "redet": [
+   "Deep in conversation. Somebody will regret it.",
+   "Exchanging news. All of it wrong."
+  ],
+  "barde": [
+   "Listening to the bard. Bravely."
+  ],
+  "maler": [
+   "Watching art happen. Has opinions."
+  ],
+  "koepfe": [
+   "Counting heads. Has reached seven twice."
+  ],
+  "ochse": [
+   "Feeding the ox. So far only on purpose."
+  ],
+  "weiser": [
+   "Reading the signpost. The signpost is winning."
+  ],
+  "picknick": [
+   "Having a picnic. The ants have seconds."
+  ],
+  "hof": [
+   "Lost in your courtyard. Too proud to ask."
+  ],
+  "fan": [
+   "Following a gladiator at a respectful, sticky distance."
+  ],
+  "schlange": [
+   "Queueing. Nobody knows what for."
+  ],
+  "fass": [
+   "Talking to a barrel."
+  ],
+  "stein": [
+   "Visiting rock bottom. Nice stone."
+  ],
+  "pfuetze": [
+   "Making a wish. In a puddle."
+  ],
+  "stall": [
+   "Reading about the ox’s career."
+  ],
+  "fund": [
+   "Looking for something at Lost & Found. Won’t say what."
+  ],
+  "isst": [
+   "Eating a pie. The pie has a past."
+  ],
+  "bummelt": [
+   "Strolling about. Touching things."
+  ],
+  "geht": [
+   "Going home. Bought nothing, tells everyone."
+  ],
+  "leih": [
+   "Busy. Something is happening."
+  ]
+ }
+}

@@ -45,7 +45,8 @@ function person(k,pid){return Promise.all([texte(),O.kern().leute({frage:'person
   var x={p:a.person,name:root.AT3HERRSCHER.name(a.person),ort:a.ortName||'',punkt:a.punkt||null};MERK.set(k+':'+pid,x.p);if(MERK.size>80)MERK.delete(MERK.keys().next().value);return x})}
 // 1.0-Figur eines Kunden für kunden.js (immer dieselbe Figur wie im Porträt)
 function figur(k){var key=k.heim+':'+k.pid,g=FIG.get(key);if(g)return g;g=person(k.heim,k.pid).then(function(x){return root.AT3STADTFIGUR.figur(x.p,x.name)});FIG.set(key,g);if(FIG.size>40)FIG.delete(FIG.keys().next().value);g.catch(function(){FIG.delete(key)});return g}
-function besucher(w){return O.kern().marktBesucher().then(function(L){return L.filter(function(b){return w.nr!=null?b.nr===w.nr:b.ort===w.k&&b.pid===w.pid})[0]||null})}
+function besucher(w){var K=O.kern();return(w.sw&&K.schaulustige?K.schaulustige():K.marktBesucher()).then(function(L){      // TD10: w.sw = Schaulustiger
+ return L.filter(function(b){return w.nr!=null?b.nr===w.nr:b.ort===w.k&&b.pid===w.pid})[0]||null})}
 function wasText(L){var K=root.AT3KUNDEN,N=function(s){return K&&K.stueckName?K.stueckName(s):s.def};return L.length>3?L.slice(0,2).map(N).join(', ')+' +'+(L.length-2):L.map(N).join(', ')}
 function kurzStueck(s){var X=root.AT3KUNDEN&&root.AT3KUNDEN.texte&&root.AT3KUNDEN.texte();return X&&X.stueck&&X.stueck[s.def]||s.def}
 // Gruß eines Stammkunden am Stand (kunden.js, Sprechblase beim Schauen), sonst ''
@@ -68,7 +69,7 @@ function heute(b,k){return Math.floor((k?k.um:b?b.an:tick())/TAG)}
 function kartEl(){return D.querySelector('#ludus4 .l4rahmen > .l4karte')||D.querySelector('#ludus4 .l4karte')}
 function offen(){var e=kartEl();return !!(OFFEN&&e&&!e.hidden&&e.dataset.id==='mv3-gast')}
 function zu(){clearInterval(WACHT);WACHT=0;if(OFFEN){var N=root.AT3NAH,z=N&&N.zustand();if(z&&z.id===OFFEN.gid)N.stopp()}OFFEN=null}
-function figurVon(nr){var K=root.AT3KUNDEN,L=K&&K.leute?K.leute():[];for(var i=0;i<L.length;i++)if(L[i].k.mr===nr&&L[i].fig)return L[i];var M=root.L4MALERKUNDEN;return M?M.figur(nr):null}      // ML5: an der Staffelei
+function figurVon(nr){var K=root.AT3KUNDEN,L=K&&K.leute?K.leute():[];for(var i=0;i<L.length;i++)if(L[i].k.mr===nr&&L[i].fig)return L[i];var M=root.L4MALERKUNDEN,s=root.L4SCHAU&&root.L4SCHAU.figur(nr);return s||(M?M.figur(nr):null)}      // ML5: an der Staffelei
 // w = {nr (Besucher), k, pid, kunde (aus waffenstandDaten, wahlweise)}
 function karte(w){var e=kartEl();if(!e||!an())return false;stil();zu();var nr=++NR;OFFEN={w:w,gid:''};SEIT=Date.now();e.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(w.name||'')+'</b><p class="leise">'+ESC(t('laedt'))+'</p>';e.hidden=false;e.dataset.id='mv3-gast';
  return Promise.all([person(w.k,w.pid),besucher(w),O.skript('nahaufnahme.js','AT3NAH')]).then(function(r){if(nr!==NR||!offen())return false;var x=r[0],b=r[1],k=w.kunde||null,h=heute(b,k);OFFEN={w:w,x:x,b:b,k:k,gid:''};
@@ -92,7 +93,7 @@ function auffrischen(f){var e=kartEl(),o=OFFEN;if(!o||!o.x)return;if(f&&!f.ml5)o
  var gold=t('wert.gold',{g:Math.max(0,(o.x.p.gold|0)+vor-jetzt)});if(z&&z.textContent!==s)z.textContent=s;if(g&&g.textContent!==gold)g.textContent=gold}
 // MV6: Fans nennen ihren Liebling, Trauernde trauern
 function grund(b,k){if(b&&b.sw)return t('grund.schau');var a=b?b.art:k?k.art:'bauer',f=b&&b.fav||k&&k.fav;return t('grund.'+a+(a==='fan'&&f&&f.tot>=0?'.trauer':''),{fav:f?f.n:''})}
-function rede(w,x,b,k){var K=root.AT3KUNDEN,s='',m=root.L4MALERKUNDEN&&root.L4MALERKUNDEN.figur(w.nr);if(m&&m.rede)return m.rede.replace(/[“”]/g,'');      // ML5
+function rede(w,x,b,k){var K=root.AT3KUNDEN,s='',m=root.L4MALERKUNDEN&&root.L4MALERKUNDEN.figur(w.nr)||root.L4SCHAU&&root.L4SCHAU.figur(w.nr);if(m&&m.rede)return m.rede.replace(/[“”]/g,'');      // ML5
  if(k&&k.kam===1&&K&&K.spruch)s=K.spruch(k);if(!s&&k)s=gruss(k);if(!s&&k&&K&&K.texte())s=zeile(K.texte()['schau.'+k.art],w.nr);if(!s)s=zeile(TX[b&&b.stand===2?'rede.heim':'rede.hin'],w.nr);return s.replace(/[“”]/g,'')}
 function sprechen(e,x,text){var N=root.AT3NAH,g=root.AT3STADTFIGUR.figur(x.p,x.name),p=e.querySelector('.mgSatz'),cv=e.querySelector('.mgNah canvas');if(!N||!cv)return;OFFEN.gid=g.id;OFFEN.text=text;OFFEN.g=g;p.textContent='';
  N.zeige({cv:cv,satz:p,text:text,g:g,p:x.p,fehler:function(er){if(p.isConnected)p.textContent='“'+text+'”';if(root.console)console.warn('MV3:',er)},

@@ -199,7 +199,7 @@ function andere(ohne){var A=[];LEUTE.forEach(function(q){if(q===ohne||!q.fig)ret
 function npcAuf(p,d){var P=p.pt,n=P.length-1,i=1;if(d<=0)return{x:P[0].x,y:P[0].y};if(d>=p.len)return{x:P[n].x,y:P[n].y};while(p.l[i]<d)i++;var u=(d-p.l[i-1])/(p.l[i]-p.l[i-1]||1);return{x:P[i-1].x+(P[i].x-P[i-1].x)*u,y:P[i-1].y+(P[i].y-P[i-1].y)*u}}
 function huhn(Rn,u,hinten){var T=((u%Rn.T)+Rn.T)%Rn.T,S=Rn.segs,i=0;while(i<S.length-1&&T>=S[i].t2)i++;var s=S[i],d=T<s.t1?0:(T-s.t1)*Rn.v,w=d-hinten;if(w<0&&hinten){s=S[(i+S.length-1)%S.length];w=Math.max(0,s.pf.len+w)}return npcAuf(s.pf,Math.max(0,w))}
 function torBelegt(){if(MARKT)return false;var N=root.L4NPC,m=N&&N.modus?N.modus():'';return m==='einzug'||m==='auszug'}      // Zug des Sklavenhändlers: nicht auch noch ins Tor
-function los(q,pf,st,d){if(!wegFrei(pf,d||0,andere(q)))return false;q.pf=pf;q.d=d||0;q.st=st;q.t=0;still(q);return true}
+function los(q,pf,st,d){if(!wegFrei(pf,d||0,andere(q)))return false;q.shalt=0;q.pf=pf;q.d=d||0;q.st=st;q.t=0;still(q);return true}
 // Sprechblase über dem Kopf (L4.zeige aus tippen.js), immer nur eine zugleich; der Kaufspruch geht vor
 function still(q){if(q.blase&&L4.zeige){L4.zeige(q.blase,null);q.blase=null}}
 function sage(q,text,ms,vor){if(!text||!L4.zeige||!q.fig)return false;if((UHR<SPRICHT||FS&&FS.aktiv&&FS.aktiv())&&!vor)return false;if(vor)LEUTE.forEach(still);q.blase={x:Math.round(q.x),y:Math.round(q.fy-MASS-8)};L4.zeige(q.blase,text,{ms:ms});SPRICHT=UHR+ms/1000;return true}
@@ -217,6 +217,7 @@ function schritt(dt){var u=uhr(),i;UHR+=dt;if(FS&&FS.nebenher)FS.nebenher(dt);
    holeBild(q,false);if(k.kam===1)holeBild(q,true);if(!q.leer&&!q.ohne||k.kam<0&&b-u.tick>vorlauf(u.tempo,4)||imFeld().length>=MAXK||torBelegt())continue;
    var p=waehlePlatz(q);if(p==null)continue;if(los(q,wegRein(p),'kommt')){q.platz=p;q.x=REIN[0][0];q.fy=REIN[0][1];q.dir=0;zeigen(q,true);if(k.kam===1)tischNeu()}continue}
   if(q.st==='kommt'||q.st==='seit'||q.st==='geht'){if(root.L4KARREN&&q.fy>1780&&(q.halt||0)<20&&L4KARREN.imWeg(q.fy,auf(q.pf,q.d+1).y-q.fy)){q.halt=(q.halt||0)+dt;q.col=8;setze(q);continue}      // MV5: lässt einen Karren vorbei
+   if(root.L4SCHAU&&(q.shalt||0)<3){var sv=auf(q.pf,q.d+2);if(L4SCHAU.imWeg(q.x,q.fy,sv.x-q.x,sv.y-q.fy)){q.shalt=(q.shalt||0)+dt;q.col=8;setze(q);continue}}      // TD10: ein Schaulustiger geht gerade beiseite; zusammen höchstens 3 s, dann kommt der Kunde auf jeden Fall an
    q.d+=V*dt;q.weg+=V*dt;var a=auf(q.pf,q.d);if(Math.abs(a.dx)>.5)q.dir=a.dx<0?1:0;q.x=a.x;q.fy=a.y;q.col=Math.floor(q.weg/4.2)&7;
    if(q.d>=q.pf.len){if(q.st==='geht'){fort(q);continue}q.st=k.kam===1&&q.st==='seit'&&!redet(k)?'zahlt':'schaut';q.t=0;q.col=8;q.dir=q.platz>6?1:0}setze(q);continue}
   if(q.st==='schaut'){q.col=q.t%5>3.4?(q.t%5>4.2?11:10):8;if(!q.gesagt&&q.t>.8&&k.kam<0)q.gesagt=sage(q,gast(k)&&gast(k).gruss(k)||t('schau.'+k.art),4200)||q.t>4;

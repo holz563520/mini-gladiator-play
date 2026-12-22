@@ -43,10 +43,11 @@ function imBild(x,y,r){r=r||0;return x>KAM.x0-r&&x<KAM.x1+r&&y>KAM.y0-r&&y<KAM.y
 var HIND=[],HT=0;function hindernisse(){HIND.length=0;var K=root.AT3KUNDEN,A=[];try{A=K&&K.andere?K.andere(null):root.L4KARREN?L4KARREN.andere():[]}catch(e){}
  for(var i=0;i<A.length;i++){var p=A[i].pos(0);if(p)HIND.push({x:p.x,y:p.y,rx:A[i].rx||16,ry:A[i].ry||7,o:A[i].ochs})}
  var q=root.L4KOEPFE&&L4KOEPFE.kaeufer();if(q&&q.fig)HIND.push({x:q.x,y:q.fy,rx:16,ry:7});var F=ST.fremder&&ST.fremder();if(F&&F.fig)HIND.push({x:F.x,y:F.fy,rx:16,ry:7});
+ if(root.L4SCHAU)L4SCHAU.hindernisse().forEach(function(h){HIND.push(h)});      // TD10: Schaulustige; Tiere gehen um sie herum, Szenen warten nicht auf sie (sie gehen selbst beiseite)
  if(root.L4FUND&&L4FUND.mess.bereit){L4FUND.hindernisse.forEach(function(h){HIND.push(h)});if(BETT[0][0]===676){BETT[0]=[548,1644];BETT[3]=[714,1692]}}}      // TD3: Fundbüro und Glöckchenmantel stehen im Weg, Refund schläft davor statt dahinter
 function trifft(x,y,r){for(var i=0;i<HIND.length;i++){var h=HIND[i],a=(x-h.x)/(h.rx+r-4),b=(y-h.y)/(h.ry+1);if(a*a+b*b<1)return h}return null}
 // Steht oder geht dort jemand? (Kunden, der Fremde, Käufer, Karren; Rinder am Ring zählen nicht)
-function leer(x0,x1,y0,y1){y0=y0||1561;y1=y1||1652;return !HIND.some(function(h){return !(h.o>=0)&&h.x>x0-12&&h.x<x1+12&&h.y>y0&&h.y<y1})}
+function leer(x0,x1,y0,y1){y0=y0||1561;y1=y1||1652;return !HIND.some(function(h){return !(h.o>=0)&&!h.sw&&h.x>x0-12&&h.x<x1+12&&h.y>y0&&h.y<y1})}
 
 // ══════ Bildstreifen ══════
 var B={},bau=[],offen0,alles0;
