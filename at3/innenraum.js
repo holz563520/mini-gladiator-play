@@ -6,7 +6,7 @@
 // · Kampf: hintergrund(b, g) statt drawImage(M.bild), battle.obstacles=hindernisse(b), MG.drawSprite=zeichner(b), Plätze start(b, {team, gegner}). Möbel an der Wand liegen hinter einer glatten Kante, freistehende sind je ein Kreis:
 //   die Kämpfer aus 1.0 haben keine Wegsuche und blieben sonst in Nischen hängen.
 // · plaetze(b): tuer, weiter, betten (immer fünf: erst echte Betten, dann Matten, die nur daliegen, wenn jemand darauf schläft), truhen (drei), kerze. belege(b, [Bildstreifen|null, …]) legt echte Figuren
-//   (KK.ludusbild aus kampfkern.js) in die Betten; tot(b, i), kerze(b, 0|1), truhe(b, i, auf), toene(b, bild, x, fy) (fremde Figur ins Licht des Raums), witze(b), frei(b), speicher(b).
+//   (KK.ludusbild aus kampfkern.js) in die Betten (dritter Wert 1 = wer schon liegt, bleibt); tot(b, i), tief(b, i, 0|1) (wacht nicht auf), kerze(b, 0|1), truhe(b, i, auf), toene(b, bild, x, fy) (fremde Figur ins Licht des Raums), witze(b), frei(b), speicher(b).
 // · Licht: wird einmal je Raum gerechnet, nicht je Bild. Mond durchs Fenster oder über dem Hof, Lampen und Kerzen mit echten Schatten der Möbel; Kerzen, die ausgehen können, liegen als eigene Schicht darüber.
 // · Kosten: Vorzeichnen in Häppchen; danach je Bild rund zehn drawImage. Nichts wird gespeichert, nichts hängt an der Weltgröße. Menschen und Tiere sind nie gemalt (Regel 22).
 // Notausschalter ?na3=0 oder ?na=0 (AUS; wer einbindet, fragt AT3INNEN.AUS). Zahlen sind Vorschläge (Regel 11). Probeseite innenraum-probe.html, Werkzeug tools/na-raum.cjs.
@@ -198,7 +198,7 @@ function decke(g,f,q,x0,n,s,wulst){for(var x=x0;x<58;x++){var u=(x-x0)/(58-x0),o
 function schlaeferBacken(b,i){var r=lauf(b),s=r.leute[i];if(!s||r.frei)return;var e=plan(b).betten[i],q=e.q!=null?e.q:e.liege==='matte'||e.liege==='matte1'?0:guete(b.stand),n=b.seed*7+i*3,f=DECKEN[q][Math.floor(hs(n,3,12)*3)],ko=s.streifen?kopfBild(s.streifen):null,c=leinwand(SW*5,SH2*2),g=c.getContext('2d',{willReadFrequently:true}),T=[];g.imageSmoothingEnabled=false;s.haut=ko&&ko.haut?'rgb('+ko.haut.join(',')+')':'#b98d62';
  for(var v0=0;v0<10;v0++)(function(v,k){T.push(function(){if(r.leute[i]!==s)return;g.save();g.beginPath();g.rect(k*SW,v*SH2,SW,SH2);g.clip();g.translate(k*SW,v*SH2);if(e.blick<0){g.translate(SW,0);g.scale(-1,1)}
   if(e.liege==='matte'){R(g,0,24,60,3,'rgba(0,0,0,.35)');R(g,0,9,59,16,'#5a4a30');R(g,1,8,57,15,'#a08c5c');for(var m=0;m<14;m++)R(g,2+Math.floor(hs(m,1,n)*52),9+Math.floor(hs(m,2,n)*13),4,1,m&1?'#b8a470':'#7f6d44');R(g,2,9,15,14,'#8d8468')}
-  if(ko){g.save();g.beginPath();g.rect(1,2,26,24);g.clip();var dr=k===2||k===3;g.translate(3,dr?2:26);if(dr){g.scale(1,-1);g.translate(0,-0)}if(dr)g.translate(0,-24);g.rotate(-Math.PI/2);g.drawImage(ko.c,0,ko.top,24,24,0,0,24,24);g.restore()}
+  if(ko){g.save();g.beginPath();g.rect(1,2,26,24);g.clip();var dr=k===2||k===3;g.translate(3,dr?2:26);if(dr){g.scale(1,-1);g.translate(0,-0)}g.rotate(-Math.PI/2);g.drawImage(ko.c,0,ko.top,24,24,0,0,24,24);g.restore()}
   else{R(g,4,9,13,12,'#4a3424');R(g,6,10,10,10,'#b58a5e')}
   decke(g,f,q,k===2||k===3?21:19,k&1,n+(k>1?5:0),k===2||k===3);if(k===4){R(g,24,20,4,6,shade(f[0],.8))}g.restore();
   schattiere(r.LW,g,k*SW,v*SH2,SW,SH2,e.x,e.y-(e.liege==='matte'?26:39),e.y,ART.OBEN,b.kampf?'alle':v?null:'kerze',true)})})(v0/5|0,v0%5);
@@ -207,8 +207,10 @@ function aufBacken(b,i){var r=lauf(b),s=r.leute[i];if(!s||!s.streifen||r.frei||s
  var T=[];for(var n=0;n<6;n++)for(var y=0;y<ch;y+=24)(function(n,y){T.push(function(){if(r.leute[i]===s)schattiere(r.LW,g,(n%3)*cw,(n/3|0)*ch+y,cw,Math.min(24,ch-y),e.x+30-t.ax*k,e.y-t.ay*k+6+y,e.y+6,ART.OBEN,'alle',true)})})(n,y);
  T.push(function(){if(r.leute[i]===s)s.a={c:c,cw:cw,ch:ch,ax:t.ax*k,ay:t.ay*k};else c.width=0});r.ofen=T.concat(r.ofen)}
 // Echte Figuren in die Betten: L[i] = Bildstreifen {bild, cw, ch, ax, ay, k} aus KK.ludusbild oder null (leer); true = jemand ohne Bild (Ersatz, bis es da ist)
-function belege(b,L){var r=lauf(b);(L||[]).slice(0,5).forEach(function(s,i){var a=r.leute[i];if(!s){if(a&&a.c)a.c.width=0;if(a&&a.a)a.a.c.width=0;r.leute[i]=null;return}r.leute[i]={streifen:s===true?null:s,tot:0,c:null};r.ofen.push(function(){schlaeferBacken(b,i)},function(){aufBacken(b,i)})});var n=[];r.leute.forEach(function(s,i){if(s)n.push(i)});r.wach=n.length?n[Math.floor(hs(b.seed,8,3)*n.length)]:0;return n.length}
+function belege(b,L,halt){var r=lauf(b);(L||[]).slice(0,5).forEach(function(s,i){var a=r.leute[i];if(halt&&a&&s&&a.streifen===(s===true?null:s))return;if(!s){if(a&&a.c)a.c.width=0;if(a&&a.a)a.a.c.width=0;r.leute[i]=null;return}r.leute[i]={streifen:s===true?null:s,tot:0,c:null};r.ofen.push(function(){schlaeferBacken(b,i)},function(){aufBacken(b,i)})});var n=[],w;r.leute.forEach(function(s,i){if(s)n.push(i)});w=Math.floor(hs(b.seed,8,3)*n.length);if(halt)for(var j=0;j<n.length&&(r.leute[n[w]].tot||r.leute[n[w]].tief);j++)w=(w+1)%n.length;r.wach=n.length?n[w]:0;return n.length}
 function tot(b,i){var s=lauf(b).leute[i];if(s)s.tot=1;return !!s}
+// NA17: schläft bis zum Morgen (Sandsack), dreht sich nicht um und steht nicht auf
+function tief(b,i,an){var s=lauf(b).leute[i];if(s)s.tief=an?1:0}
 function kerze(b,an){b.kerze=an?1:0}
 function truhe(b,i,auf){var r=lauf(b);if(r.truhe[i]==null)return false;r.truhe[i]=auf?2:0;return true}
 // Fremde Figur (Streifen oder Bild) einmal ins Licht an ihrer Stelle setzen → neue Leinwand gleicher Größe
@@ -224,8 +226,8 @@ function ausschnitt(b,n){var r=lauf(b),t=stehend(b)[n],k=b.kampf?1:(r.kz>.5?1:0)
  a.k=k;var g=a.c.getContext('2d');g.imageSmoothingEnabled=false;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(r.bild,t.x*2,t.y0*2,t.w*2,t.h*2,0,0,t.w*2,t.h*2);g.globalCompositeOperation='lighter';(r.schicht||[]).forEach(function(s){if(s.k==='kerze'?!(k&1):!(k&2))return;g.globalAlpha=.92;g.drawImage(s.c,(s.x-t.x)*2,(s.y-t.y0)*2,s.w*2,s.h*2)});
  g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(a.m,0,0,t.w*2,t.h*2);return a}
 function zett(g,x,y,gr,c){R(g,x,y,gr,1,c);R(g,x+gr-2,y+1,1,1,c);for(var i=1;i<gr-1;i++)R(g,x+gr-1-i,y+i,1,1,c);R(g,x,y+gr-1,gr,1,c)}
-function schlaeferMalen(b,g,i,s){var r=lauf(b),e=plan(b).betten[i],t=r.t,st=b.stufe,wach=i===r.wach&&!s.tot,z=b.kampf||r.kz>.5?0:1,oy=e.liege==='matte'?26:39,y=e.y-oy;if(b.kampf)return;
- if(s.c&&!(st===3&&!s.tot)){var k=s.tot?4:(wach&&st===1?2:0)+(Math.floor(t*.75+i*.31)&1),dx=wach&&st===1&&r.t-(r.seit||0)<.5?Math.round(Math.sin(r.t*30)):0;
+function schlaeferMalen(b,g,i,s){var r=lauf(b),e=plan(b).betten[i],t=r.t,st=b.stufe,wach=i===r.wach&&!s.tot&&!s.tief,z=b.kampf||r.kz>.5?0:1,oy=e.liege==='matte'?26:39,y=e.y-oy;if(b.kampf)return;
+ if(s.c&&!(st===3&&!s.tot&&!s.tief)){var k=s.tot?4:(wach&&st===1?2:0)+(Math.floor(t*.75+i*.31)&1),dx=wach&&st===1&&r.t-(r.seit||0)<.5?Math.round(Math.sin(r.t*30)):0;
   if(wach&&st===2&&s.a){// sitzt im Bett: Oberkörper der echten Figur, Decke über den Beinen
    var a=s.a,seite=Math.floor(t*.8)&1,oh=Math.round(a.ay-24),bx=e.x+(e.blick>0?16:45);g.drawImage(s.c,0+(e.blick>0?22:0),z*SH2,SW-22,SH2,e.x+(e.blick>0?22:0),y,SW-22,SH2);g.drawImage(a.c,seite*a.cw,(e.blick>0?0:1)*a.ch,a.cw,oh,Math.round(bx-a.ax),y+14-oh,a.cw,oh);R(g,bx-9,y+12,20,11,s.f[0]);R(g,bx-9,y+12,20,2,s.f[1]);R(g,bx-9,y+21,20,2,s.f[2]);if(b.stufe===2&&t%2.4<1.2)frage(g,bx+2,y-7)}
   else g.drawImage(s.c,k*SW,z*SH2,SW,SH2,e.x+dx,y,SW,SH2);
@@ -241,7 +243,7 @@ function bewegtMalen(b,g,e){var r=lauf(b),d=e.d;if(!anBewegt(b,e))return;if(d.la
 function zeichne(b,g,o){var r=lauf(b);if(!r.bild)return false;o=o||{};g.save();g.imageSmoothingEnabled=false;if(b.kampf)g.scale(2,2);g.drawImage(r.bild,0,0,W,H);schichten(b,g);var L=[],P=plan(b),ST=stehend(b),F=[],m=b.mass,i;
  r.bew.forEach(function(e){L.push([e.fy,function(){bewegtMalen(b,g,e)}])});
  (r.tc||[]).forEach(function(e,i){if(e){L.push([e.fy,function(){g.drawImage(e.c,Math.round((r.truheZ||[0,0,0])[i])*e.d.w,0,e.d.w,e.d.h,e.x,e.y,e.d.w,e.d.h)}]);F.push([e.fy,e.x,e.y,e.d.w,e.d.h])}});
- r.leute.forEach(function(s,i){if(!s)return;var e=P.betten[i],st=b.stufe===3&&!s.tot&&!b.kampf;L.push([e.y+(st?8:.3),function(){schlaeferMalen(b,g,i,s)}]);F.push([e.y+(st?8:.3),e.x-2,e.y-(st||b.stufe===2?64:42),64,st||b.stufe===2?72:44])});
+ r.leute.forEach(function(s,i){if(!s)return;var e=P.betten[i],st=b.stufe===3&&!s.tot&&!s.tief&&!b.kampf;L.push([e.y+(st?8:.3),function(){schlaeferMalen(b,g,i,s)}]);F.push([e.y+(st?8:.3),e.x-2,e.y-(st||b.stufe===2?64:42),64,st||b.stufe===2?72:44])});
  (o.figuren||[]).forEach(function(f){var x=f.x/m,y=f.fy/m,w=(f.w||36*m)/m,h=(f.h||60*m)/m;F.push([y,x-w/2,y-h,w,h+2]);L.push([y,function(){g.save();if(b.kampf)g.scale(.5,.5);f.male(g);g.restore()}])});
  for(i=0;i<ST.length;i++){var t=ST[i];if(F.some(function(f){return f[0]<t.fy&&f[1]<t.x+t.w&&f[1]+f[3]>t.x&&f[2]<t.fy&&f[2]+f[4]>t.fy-t.h}))(function(i,t){L.push([t.fy-.01,function(){g.drawImage(ausschnitt(b,i).c,t.x,t.y0,t.w,t.h)}])})(i,t)}
  L.sort(function(a,c){return a[0]-c[0]});for(i=0;i<L.length;i++)L[i][1]();g.restore();return true}
@@ -253,12 +255,12 @@ function alleBilder(r){var L=[r.bild];(r.schicht||[]).forEach(function(s){L.push
 function speicher(b){return alleBilder(lauf(b)).reduce(function(s,c){return s+c.width*c.height*4},0)+(lauf(b).WE?W*H:0)}
 function frei(b){var r=lauf(b);alleBilder(r).forEach(function(c){c.width=c.height=0});r.bild=null;r.schicht=[];r.bew=[];r.tc=[];r.leute=[];r.aus={};r.WE=null;r.LW=null;r.ofen=[];r.frei=true}
 // ── Laden: Möbel, Stil und Schrift nachholen ──
-var BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'6a735539',DATEI={marble:'stil-marble.js'},LADT={};
+var BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'426bd9a0',DATEI={marble:'stil-marble.js'},LADT={};
 function hol(f){return LADT[f]||(LADT[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=BASIS+f+'?v='+V;s.onload=ja;s.onerror=function(){delete LADT[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function lade(name){var L=[MOEBEL.truhe?null:hol('innen/moebel.js')];if(!STILE.marble)L.push(hol('innen/stil-marble.js'));if(!RAEUME.stube)L.push((MOEBEL.truhe?Promise.resolve():L[0]).then(function(){return hol('innen/raeume.js')}));if(name&&DATEI[name]&&!STILE[name]&&name!=='marble')L.push(hol('innen/'+DATEI[name]));
  if(root.FontFace&&D.fonts&&!LADT.schrift){LADT.schrift=new root.FontFace('AT3 Text','url('+BASIS+'fonts/at3-text-vt323.woff)').load().then(function(f){D.fonts.add(f)}).catch(function(){});}L.push(LADT.schrift);return Promise.all(L)}
 
 var I={AUS:AUS,W:W,H:H,WF:WF,ART:ART,werk:Z,arten:function(){return Object.keys(RAEUME)},guete:guete,stil:stil,stilAnmelden:stilAnmelden,stilAbmelden:function(n){if(n!=='marble')delete STILE[n]},stilDatei:function(n,f){DATEI[n]=f},moebelAnmelden:function(o){for(var k in o)MOEBEL[k]=o[k]},bewegtAnmelden:function(o){for(var k in o)BEWEGT[k]=o[k]},moebel:MOEBEL,raumAnmelden:raumAnmelden,
- baue:baue,maler:maler,plaetze:plaetze,hindernisse:hindernisse,schieb:schieb,zeichner:zeichner,start:start,leben:leben,zeichne:zeichne,hintergrund:hintergrund,belege:belege,tot:tot,kerze:kerze,truhe:truhe,toene:toene,witze:witze,frei:frei,speicher:speicher,lade:lade,_teile:stehend};
+ baue:baue,maler:maler,plaetze:plaetze,hindernisse:hindernisse,schieb:schieb,zeichner:zeichner,start:start,leben:leben,zeichne:zeichne,hintergrund:hintergrund,belege:belege,tot:tot,tief:tief,kerze:kerze,truhe:truhe,toene:toene,witze:witze,frei:frei,speicher:speicher,lade:lade,_teile:stehend};
 root.AT3INNEN=I;if(typeof module!=='undefined'&&module.exports)module.exports=I;
 })(typeof self!=='undefined'?self:typeof globalThis!=='undefined'?globalThis:this);

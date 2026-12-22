@@ -3,6 +3,7 @@
 // · dach({seed}): First, Mond, Stadt, Spalt zwischen den Häusern. Flucht über das Dach.
 // Beide: S.schritt(ms) bis true (Häppchen), dann S.zeichne(g, {t, stufe, tuer 0–1, seil 0–1, sack, fackel 0–1, figuren:[{fy, male(g)}]}) in 520 × 360 Weltpunkten, S.speicher(), S.frei().
 //   S.tuer, S.fenster = Fußpunkt der Tür und Mitte des Fluchtfensters, S.boden = Fußlinie der Gasse, beim Dach S.first (Fußlinie) und S.spalt [x0, x1].
+// NA17: front.zeichne nimmt wach (1 Licht unter der Haustür, 1 oder 2 Licht in einem Fenster); ding(art) = Hocker, Tisch, Kerze, Laterne … der wachen Leute, schein(r, farbe) = weicher Lichtfleck.
 // Zeichenhelfer, Raster und Größe (Figur 52 Punkte) aus innenraum.js (NA3). Licht wird einmal gerechnet. Menschen und Tiere sind nie gemalt (Regel 22), Dachränder ausgefranst (Regel 23).
 (function(root){
 'use strict';
@@ -90,9 +91,10 @@ function front(o){Z=werk();var S0=STIL[o.stil]||PUTZ,st=STOCK[o.haus]||2,s=(o.se
  for(y=0;y<H;y+=4)(function(y){J.push(function(S){licht(S.g,y,4,kopf,[[214,184,175,1.05]],BO)})})(y);
  J.push(function(S){var g=S.g;Z.R(g,211,177,6,9,'#fff3c8');Z.R(g,210,176,8,11,'rgba(255,217,138,.6)')});
  return basis(J,function(g,q){var S=this,t=q.t||0,stufe=q.stufe||0,R=Z.R,L=[];g.imageSmoothingEnabled=false;g.drawImage(S.c,0,0,W,H);
-  var an=FE.map(function(f,n){return stufe>=3?1:stufe===2?n===(st>1?3:0)?.9:0:stufe===1?n===(st>1?3:0)?.35:0:0});
+  var an=FE.map(function(f,n){return q.wach&&stufe<3&&n===(st>1?2:1)?.8:stufe>=3?1:stufe===2?n===(st>1?3:0)?.9:0:stufe===1?n===(st>1?3:0)?.35:0:0});
   FE.forEach(function(f,n){if(n===FL&&q.seil)return;if(an[n])scheibe(g,f,an[n]*(.92+.08*Math.sin(t*9+n*2)),S0)});
   g.save();g.globalCompositeOperation='lighter';FE.forEach(function(f,n){if(!an[n])return;g.globalAlpha=an[n]*(.4+.05*Math.sin(t*9+n*2));g.drawImage(S.warm,f[0]+f[2]/2-48,f[1]+f[3]/2-44,96,96)});if(stufe<3)g.globalAlpha=.10+.05*Math.sin(t*7.3)*Math.sin(t*3.1);if(stufe<3)g.drawImage(S.warm,158,126,112,112);g.restore();
+  if(q.wach===1&&!(q.tuer>0)){R(g,TX,BO-3,TW,3,'#ffc45a');R(g,TX+2,BO-3,TW-4,1.5,'#fff0b8');g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.5;g.drawImage(S.warm,TX-14,BO-28,TW+28,64);g.restore()}      // NA17: Licht unter der Haustür
   if(q.tuer>0){var a=q.tuer,h=BO-142,hell=stufe>=3;R(g,TX,142,TW,h,hell?'#d08a3a':'#0e0a12');if(hell){R(g,TX+4,150,TW-8,h-8,'#e8ac54');R(g,TX+10,160,TW-20,h-18,'#f4cc7c');g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.55*a;g.drawImage(S.warm,TX-50,BO-50,TW+100,140);g.restore()}g.drawImage(S.c,TX*2,284,TW*2,h*2,TX,142,Math.max(4,TW*(1-a*.86)),h);R(g,TX+Math.max(4,TW*(1-a*.86)),142,2,h,'#1a100a')}
   if(q.seil){var f=FE[FL],x=f[0]+f[2]/2;R(g,f[0],f[1],f[2],f[3],stufe>=3?'#e0a050':'#0e0a12');if(stufe>=3)R(g,f[0]+6,f[1]+6,f[2]-12,f[3]-8,'#f4cc7c');var len=(BO+14-f[1]-f[3])*q.seil;for(var k=0;k<len;k+=3){var kn=k%27<3;R(g,x-(kn?3:2)+Math.sin(k/19+t*2)*1.6,f[1]+f[3]+k,kn?6:4,3,kn?'#a8a08c':(k/27&1)?'#d8d2c0':'#c8a0a0')}
    var v=Math.sin(t*3)*3;R(g,f[0]-1,f[1]-2,7,f[3]-4,'#b8a8c8');R(g,f[0]+4+v,f[1]+6,5,f[3]-14,'#cfc2dc');if(q.sack){Z.oval(g,f[0]+f[2]-7,f[1]+f[3]-5,8,7,'#6a5230');Z.oval(g,f[0]+f[2]-8,f[1]+f[3]-6,6,5,'#8a6c42');R(g,f[0]+f[2]-9,f[1]+f[3]-14,4,4,'#5a4426');R(g,f[0]+f[2]-3,f[1]+f[3]-5,2,2,'#f3d383')}}
@@ -120,5 +122,26 @@ function dach(o){Z=werk();var s=(o.seed|0)||1,S0=STIL[o.stil]||PUTZ,DF=S0.decke=
 // Dach: nur Ziegel und Aufbauten bekommen Mondlicht, der Himmel bleibt
 function dachlicht(g,y0,n,F,A,B){var im=g.getImageData(0,y0*2,W*2,n*2),d=im.data,x,y,k,i;for(y=y0;y<y0+n;y++)for(x=0;x<W;x++){if(y<F-5&&!((x>=48&&x<86)||(x>=96&&x<216)||x>=450))continue;var e=1-Math.hypot(x-372,(y-F)*1.6)/330,m=.44+.5*Math.max(0,e);if(y>H-30)m*=1-(y-H+30)*.014;m=Math.floor(m*26+BAY[(y&3)*4+(x&3)]/16)/26;
   for(k=0;k<4;k++){i=((y-y0)*2+(k>>1))*W*8+(x*2+(k&1))*4;if(y<F-5&&d[i+2]>d[i]+14&&d[i+2]<130)continue;d[i]*=m*.82;d[i+1]*=m*.92;d[i+2]*=Math.min(1.35,m*1.3)}}g.putImageData(im,0,y0*2)}
-root.AT3NACHTBILD={front:front,dach:dach,STIL:Object.keys(STIL)};
+// ── NA17: Dinge der wachen Leute ── ding(art) → {hinten, vorn, licht:[x, y, 1 = Laterne ohne Flamme]}: Bilder 192 × 144 (doppelt), Fußpunkt bei (48, 62), nach rechts gewandt. Einmal gemalt, winzig. Licht setzt innenraum.js toene
+var DINGE={},HZ=['#8a6338','#a47a46','#5a3a20'],RAND='#24160c';
+function ding(art){if(DINGE[art])return DINGE[art];Z=werk();var o={hinten:null,vorn:null,licht:null};function blatt(){var c=leinwand(192,144),g=c.getContext('2d');g.scale(2,2);g.translate(48,62);return[c,g]}
+ function kasten(g,x,y,w,h,c){Z.R(g,x-.5,y-.5,w+1,h+1,RAND);Z.R(g,x,y,w,h,c);Z.R(g,x,y,w,.5,Z.shade(c,1.3))}
+ function hocker(){var b=blatt(),g=b[1];Z.R(g,-10,-1,20,3,'rgba(6,4,12,.4)');[[-8,2],[5,2]].forEach(function(q){kasten(g,q[0],-9,q[1],10,HZ[2])});kasten(g,-9,-11,18,3,HZ[1]);return b[0]}
+ function tisch(g,x,w,y){Z.R(g,x-1,0,w+2,4,'rgba(6,4,12,.42)');kasten(g,x+2,-y,2.5,y+2,HZ[2]);kasten(g,x+w-4.5,-y,2.5,y+2,HZ[2]);kasten(g,x,-y-3,w,3.5,HZ[0]);Z.R(g,x+3,-y-2,w-9,.5,HZ[2])}
+ function kerze(g,x,y,h){kasten(g,x-3,y-1.5,6,1.5,'#a8742c');kasten(g,x-1.5,y-1.5-h,3,h,'#e8dcc0');o.licht=[x,y-2-h]}
+ function muenzen(g,x,y,n){for(var i=0;i<n;i++)kasten(g,x+(i&1?.5:0),y-1.5*(i+1),5,1.5,i&1?'#d9a840':'#f3d383')}
+ var b,g;if(/reader|books|letter|target|cards|nurse|wife|hocker/.test(art))o.hinten=hocker();
+ if(art==='reader'){b=blatt();g=b[1];tisch(g,13,28,17);kerze(g,35,-20,6);kasten(g,15,-24,8,4,'#8a3a2e');Z.R(g,16,-24,6,1.5,'#efe4c4');kasten(g,5,-31,6,8,'#8a3a2e');kasten(g,10.5,-32,7,8.5,'#efe4c4');[2,4,6].forEach(function(k){Z.R(g,11.5,-32+k,5,.5,'#8a7a5a')})}
+ else if(art==='books'){b=blatt();g=b[1];tisch(g,13,33,17);kerze(g,42,-20,5);muenzen(g,16,-20,6);muenzen(g,22.5,-20,9);muenzen(g,29,-20,4);kasten(g,34,-22,4,2,'#efe4c4');kasten(g,26,-7,15,9,'#7a4a28');kasten(g,25,-12,17,4,'#94603a');Z.R(g,27,-7.5,13,2,'#f3d383')}
+ else if(art==='letter'){b=blatt();g=b[1];tisch(g,12,31,17);kerze(g,38,-20,6);kasten(g,14,-21.5,14,1.5,'#efe4c4');kasten(g,30,-23,3,3,'#2a2438');for(var i=0;i<9;i++)Z.R(g,17+i*.7,-22-i*1.3,1.5,1.5,i>3?'#f4f0e4':'#c9c2b0');kasten(g,6,0,4,3,'#d8cda8');kasten(g,33,1,5,3,'#e4dab8')}
+ else if(art==='target'){b=blatt();g=b[1];tisch(g,14,27,16);kerze(g,28,-19,7);[17,35].forEach(function(x){kasten(g,x,-24,4,5,'#c9a24a');Z.R(g,x+.5,-24,3,1,'#6a1f2c')})}
+ else if(art==='cards'){b=blatt();g=b[1];g.translate(25,0);tisch(g,-15,30,15);kerze(g,0,-18,5);[[-12,-19],[-7,-19.5],[6,-19],[10,-19.5]].forEach(function(q,i){kasten(g,q[0],q[1],4,1.5,i&1?'#efe4c4':'#b0453a')});kasten(g,-3,-1,5,6,'#8a5a3a');kasten(g,5,2,7,3,'#7a4a30');o.licht=[25,-25]}
+ else if(art==='nurse'){b=blatt();g=b[1];tisch(g,13,16,12);kasten(g,15,-19,12,4,'#cfd4da');Z.R(g,17,-19,8,1,'#7fa0c0');kasten(g,14,-7,10,6,'#e4dcc6');kasten(g,-20,-8,8,9,'#a08050');kerze(g,-16,-8,4)}
+ else if(art==='wife'){b=blatt();g=b[1];Z.R(g,13,1,14,3,'rgba(6,4,12,.4)');kasten(g,14,-3,10,6,'#8f7a5a');Z.R(g,16,-5,2,3,'#efe4c4');Z.R(g,19,-5,2,3,'#efe4c4');kerze(g,29,3,6)}
+ else if(art==='prayer'){b=blatt();g=b[1];Z.R(g,14,0,20,4,'rgba(6,4,12,.4)');kasten(g,16,-9,16,11,'#8f8a80');kasten(g,14,-12,20,3.5,'#a9a498');kasten(g,20,-22,7,10,'#b8b2a2');Z.R(g,21.5,-19,1.5,1.5,RAND);Z.R(g,24.5,-19,1.5,1.5,RAND);Z.R(g,22,-15.5,3.5,1,RAND);kerze(g,31,-12,4);kerze(g,17,-12,3);kasten(g,-9,1,20,2,'#7a3a48')}
+ else if(art==='pantry'){b=blatt();g=b[1];Z.R(g,16,0,18,4,'rgba(6,4,12,.4)');kasten(g,17,-15,15,17,'#7a5630');Z.R(g,17,-11,15,1.5,'#3a3b41');Z.R(g,17,-3,15,1.5,'#3a3b41');kasten(g,20,-20,8,5,'#d8b04a');Z.R(g,21,-18,2,1.5,'#9a7a2a');Z.R(g,25,-17,1.5,1.5,'#9a7a2a');kerze(g,30,-15,3);kasten(g,5,-34,6,5,'#a8583c');kasten(g,10.5,-32.5,4,1.5,'#efe4c4');[[8,3],[11,1.5],[5,4],[14,3.5]].forEach(function(q){Z.R(g,q[0],q[1],1,1,'#d8c08a')})}
+ else if(art==='patrol'||art==='late'){b=blatt();g=b[1];Z.R(g,10.5,-27,1,4,'#2a2a30');kasten(g,8,-23,6,8,'#ffd98a');Z.R(g,9.5,-21,3,5,'#fff3c8');Z.R(g,7,-24,8,1.5,'#2a2a30');Z.R(g,7,-15,8,1.5,'#2a2a30');o.licht=[11,-19,1]}
+ else if(art==='walker'){b=blatt();g=b[1];kasten(g,6,-30,12,8,'#e4dcc6');Z.R(g,7,-24,10,1,'#b9b096');Z.R(g,17,-31,1.5,2,'#b9b096')}
+ if(b)o.vorn=b[0];return DINGE[art]=o}
+root.AT3NACHTBILD={front:front,dach:dach,ding:ding,schein:schein,STIL:Object.keys(STIL)};
 })(typeof self!=='undefined'?self:this);
