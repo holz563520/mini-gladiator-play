@@ -4,7 +4,7 @@
 //   (unter y 1505), Zeltdach (ab x 932) und die sechs Zuhörerplätze. Das zweite Schild, die höhere Stange und die Laterne am Schildende malt barde.js.
 // · Figuren: Bildbögen barde-gluttonius.png und barde-dormius.png (tools/bd-trio-bild.cjs bogen, Kopf aus dem 1.0-Figurenzeichner), Lage von Schelle, Mund und Scheitel in barde-trio.json.
 // · Es geht ihnen dreckig, aber komisch (Wunsch Thomas, 22.12.2026): normale Körper, nie Rippen, hohle Wangen, kahl geschorene Köpfe oder gestreifte Kleidung. G trägt ein Fass an Hosenträgern,
-//   volle gepunktete Unterhosen und eine alte Kochmütze. Beide sind verdreckt, stinken sichtbar und haben eigene Fliegen. D trägt Nachthemd, Schlafmütze und löchrige Decke.
+//   volle gepunktete Unterhosen und eine alte Kochmütze. Nur er hat die Hose voll, stinkt sichtbar und hat Fliegen. D ist nur schmutzig und trägt Nachthemd, Schlafmütze und löchrige Decke.
 // · Feste Schnittstelle je Figur wie L4BARDE: ort, haltung(name, ms, art), mund(0…1), schlag(staerke), blase(text, ms, {breit, bei}), lage(), tippen (ersetzbar, BD14).
 //   Haltungen: sitzen (Grundhaltung: G sitzt am Kessel, D lehnt am Pfahl), spielen, singen, schlafen, wecken, meckern. Ohne Dauer bleiben sitzen, spielen, singen und schlafen, wecken und meckern laufen einmal.
 // · schlafen: art 'angelehnt' (G auf dem Kessel, D im Stehen), 'sitzend', 'umgesunken' (G auf dem Rücken, D über der Harfe); ohne art der Reihe nach. Vorher nickt er mit dem Instrument in der Hand ein
@@ -85,9 +85,9 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  function schlagJetzt(t){var a=t-ST,h=HAND,p=SA;if(a>2200){p=600;a=(t-TAKT)%600;h=Math.floor((t-TAKT)/600)&1}return a<Math.min(170,p*.4)?h*2+1:(h^1)*2}      // getroffen, dann holt die andere Hand aus
  function bildNr(){var k=DATEN.col[E[0]];return k[0]+Math.min(k[1]-1,E[1])}
  function figurMalen(g,x,y){var d=DATEN[wer],s=DATEN.sk,i=bildNr(),w=d.cw,h=d.ch,sp=DATEN.spalten;g.drawImage(I.bogen,(i%sp)*w*s,Math.floor(i/sp)*h*s,w*s,h*s,x-d.ax,y-d.ay,w,h)}
- // Gestank steigt vom Hosenboden auf, Fliegen kreisen (G fünf, D drei), eine Runde alle 3,6 s
- function fliegen(g,x,y,u,p){for(var i=0;i<2;i++){var v=(u+i/2)%1;g.globalAlpha=v<.2?v*3.5:(1-v)*.87;g.drawImage(MB,x+(vorn?6+i*7:-9+i*5)-4,y-(vorn?8:20)-v*20-14,8,16)}g.globalAlpha=1;
-  for(var j=0;j<(vorn?5:3);j++){var w=(u*(1+j%3)+j/3)*6.2832,fx=x+p.h[0]+Math.cos(w)*(11+j%3*2),fy=y+(j>2||!vorn&&j?-(vorn?10:26):p.h[1]+7)+Math.sin(w*(j===1?1:2)+j)*(5+j%3*2),a=j&1?1:0;g.fillStyle='#1b1815';g.fillRect(fx,fy,1.5,1);g.fillStyle='#dfe6e4';g.fillRect(fx-.5+a,fy-.5-(Math.floor(u*36+j)&1)*.5,1,.5)}}
+ // Gestank steigt vom Hosenboden auf, fünf Fliegen kreisen, nur bei G, eine Runde alle 3,6 s
+ function fliegen(g,x,y,u,p){if(!vorn)return;for(var i=0;i<2;i++){var v=(u+i/2)%1;g.globalAlpha=v<.2?v*3.5:(1-v)*.87;g.drawImage(MB,x+2+i*7,y-22-v*20,8,16)}g.globalAlpha=1;
+  for(var j=0;j<5;j++){var w=(u*(1+j%3)+j/3)*6.2832,fx=x+p.h[0]+Math.cos(w)*(11+j%3*2),fy=y+(j>2?-10:p.h[1]+7)+Math.sin(w*(j===1?1:2)+j)*(5+j%3*2),a=j&1?1:0;g.fillStyle='#1b1815';g.fillRect(fx,fy,1.5,1);g.fillStyle='#dfe6e4';g.fillRect(fx-.5+a,fy-.5-(Math.floor(u*36+j)&1)*.5,1,.5)}}
  // Schnarchblase: wächst mit dem Atem und platzt; dazu zwei Z
  function schnarchen(g,x,y,u,p){var q=u<.62?Math.floor(u/.62*SB.length):-1,li=vorn?-1:1;if(q>=0)g.drawImage(SB[q],x+p.mund[0]-7+li*4,y+p.mund[1]-8,14,14);
   for(var j=0;j<2;j++){var v=(u+j/2)%1,a=v<.15?v/.15:v>.7?(1-v)/.3:1,z=6+v*5;g.globalAlpha=Math.max(0,a);g.drawImage(ZB,x+p.h[0]+li*(2+v*8)-z/2+Math.sin(v*7)*1.5,y+p.h[1]-3-v*16-z/2,z,z)}g.globalAlpha=1}
