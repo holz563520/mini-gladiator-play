@@ -44,5 +44,36 @@
   "Stand closer. The pot is deaf.",
   "I take coins. I also take criticism, but only in coins.",
   "Look all you like. Listening costs extra."
- ]
+ ],
+ "auftritt": {
+  "_info": "BD5: Sprüche rund ums Lied. frischTot nur, wenn im neuen Kampf jemand gestorben ist, frisch sonst. leererPlatz nur, wenn an seinen sechs Plätzen niemand steht.",
+  "frischTot": [
+   "Wait. Fresh corpse.",
+   "Stop. Somebody just died in a better key.",
+   "Hold that note. The cast just got smaller."
+  ],
+  "frisch": [
+   "Wait. Fresh news.",
+   "Stop. They have been at it again.",
+   "Hold on. This verse just expired."
+  ],
+  "danach": [
+   "That was art. You may recover now.",
+   "No refunds. No encores. No keys, apparently.",
+   "Thank you. The last line was true, sadly.",
+   "Applause goes in the helmet."
+  ],
+  "leererPlatz": [
+   "A full house. Of air.",
+   "Nobody came. Nobody left early, either.",
+   "I have played to worse. They were awake."
+  ],
+  "meckern": [
+   "Four strings, one chain, no manager.",
+   "At court they threw flowers. Still in the pot, but flowers.",
+   "They die once. I have to rhyme it three times.",
+   "The post gets more compliments than I do.",
+   "My contract ends when the chain does."
+  ]
+ }
 }

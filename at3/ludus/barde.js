@@ -16,8 +16,8 @@ var ORT={x:872,y:1490},TOPF={x:869,y:1511},ZUHOERER=[{x:846,y:1514},{x:846,y:153
 var DAUER={stehen:0,singen:0,schlafen:0,stimmen:3600,verbeugen:2600,meckern:5200,wischen:2600},VOR=-13;
 function stufe(h){h=+h||0;return h<=0?0:h<150?1:h<500?2:3}
 function mundBild(v){return v<.15?0:v<.55?1:2}
-// Bild einer Haltung nach u ms, D = Dauer: [Reihe im Bogen, Bild, Schritt nach vorn (Weltpunkte)]; reine Rechnung, schreibt in E
-function bildVon(n,u,D,m,s,E){E[0]=n;E[1]=0;E[2]=0;var p,i;
+// Bild einer Haltung nach u ms, D = Dauer: [Reihe im Bogen, Bild, Schritt nach vorn (Weltpunkte)]; reine Rechnung, schreibt in E. u kann um Bruchteile einer ms negativ sein (Haltung beginnt mitten im Zeichnen): zählt als 0
+function bildVon(n,u,D,m,s,E){if(!(u>0))u=0;E[0]=n;E[1]=0;E[2]=0;var p,i;
  if(n==='stehen'){E[1]=u%4300>4180?4:Math.floor(u/500)%4}
  else if(n==='stimmen'){i=Math.floor(u/230)%16;E[1]=i<12?i%4:4+(i>>1)%2}
  else if(n==='singen')E[1]=s*3+m;
@@ -92,8 +92,9 @@ function mund(v){AUSSEN=MT=jetzt();MUND=Math.max(0,Math.min(1,+v||0))}
 function klopf(s){var t=jetzt(),a=t-ST;if(a>220&&a<1600)SA=a;ST=t;SK=Math.max(0,Math.min(1,s==null?.6:+s||0));KSTOSS=.5+SK}
 function schlag(s){AUSSEN=jetzt();klopf(s)}
 function spruch(k){var L=TX&&TX[k];if(!L||!L.length)return'';var i=Math.floor(zf()*(L.length-1));if(i>=(spruch[k]==null?L.length:spruch[k]))i++;spruch[k]=i;return L[i]}
-function sage(s,ms){if(!s||!L4.zeige)return false;L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},null);SPRICHT=jetzt()+ms*.8;return L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},s,{ms:ms,breit:128,bei:.72})}
-function blase(s,ms){AUSSEN=jetzt();if(!s){SPRICHT=-1e9;return L4.zeige?L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},null):false}return sage(s,ms||2800)}
+function sage(s,ms,o){if(!s||!L4.zeige)return false;L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},null);SPRICHT=jetzt()+ms*.8;return L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},s,{ms:ms,breit:o&&o.breit||128,bei:o&&o.bei||.72})}
+function blase(s,ms,o){      // o (BD5, freiwillig): {breit, bei}, damit die Blase in einen schmalen Ausschnitt passt
+ AUSSEN=jetzt();if(!s){SPRICHT=-1e9;return L4.zeige?L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},null):false}return sage(s,ms||2800,o)}
 // Zeitvertreib, nur wenn ihn niemand führt und man ihn sieht
 function selbst(t){if(t-AUSSEN<60000){NAECHST=0;return}if(!NAECHST||NAECHST<t-20000){NAECHST=t+5000+zf()*8000;return}if(t<NAECHST||Z.d)return;var k;
  if(nacht()){NAECHST=t+25000+zf()*35000;if(Z.n==='schlafen')sage(spruch('schlafen'),3200);return}
