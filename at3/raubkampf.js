@@ -15,7 +15,7 @@
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',A={VERSION:1,an:!/[?&]rz5?=0(?![0-9])/.test(Q)};
 var Z={renn:235,hutRenn:265,geh:105,budget:4};
-var NODE=typeof module!=='undefined'&&!!module.exports&&!D,SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'9f2bf9a6',TX=null,LADT={},DATEN={};
+var NODE=typeof module!=='undefined'&&!!module.exports&&!D,SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'a5c008c4',TX=null,LADT={},DATEN={};
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -44,7 +44,8 @@ A.oeffne=function(a,o){if(!A.an)return Promise.reject(new Error('off'));return G
 A.nur=function(a,v,basis){if(!A.an)return Promise.reject(new Error('off'));return a.raub.leer?Promise.resolve(leer(a)):G.AT3Kampf.rechne(a,basis||'',v||V)};
 function leer(a){return{auftrag:a.id,seed:a.seed>>>0,raub:1,sieger:0,zeit:0,zeitAus:false,haengt:false,ausgang:'leer',lauf:null,einheiten:[]}}
 A.tote=function(a,e){return e.einheiten.filter(function(u){return u.team===1&&u.tot&&a.raub.nr[u.key]!=null}).map(function(u){return a.raub.nr[u.key]})};
-A.befehl=function(a,e,o){var KA=G.AT3Kampf,B=G.AT3BEUTE;return{q:o.q,k:o.k,sieger:e.sieger,wk:{kills:KA.kills(e)},
+A.befehl=function(a,e,o){var KA=G.AT3Kampf,B=G.AT3BEUTE;var bo=!a.raub.leer&&B&&B.bossAus?B.bossAus(e,a.spec.red.map(function(u){return{id:u.key,g:u.g}})):null;return{q:o.q,k:o.k,sieger:e.sieger,wk:{kills:KA.kills(e)},boss:bo||undefined,      // BG2
+ 
   beute:e.sieger===0&&!a.raub.leer&&B?B.aus(e,{sieger:e.sieger,seed:a.seed,q:a.id,ort:a.raub.name,tag:o.tag|0,gegner:a.spec.red.map(function(u){return{id:u.key,g:u.g}})}):[],
   einheiten:e.einheiten.filter(function(u){return u.team===0}).map(function(u){return{key:String(u.key),g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache,toeter:String(u.toeter||'').slice(0,80),waffe:KA.tod(e,u).waffe,taten:u.taten}})}};
 

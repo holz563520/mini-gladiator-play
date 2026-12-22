@@ -89,6 +89,8 @@ function NAZ(){if(root.AT3NACHTZUG)return root.AT3NACHTZUG;if(typeof module!=='u
 var BRD_V=false;function BRD(){if(root.AT3BARDE)return root.AT3BARDE;if(typeof module!=='undefined'&&module.exports)return require('./barde.js');if(!BRD_V&&typeof root.importScripts==='function'){BRD_V=true;try{root.importScripts('barde.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3BARDE||null}      // BD1: Meldungen für den Barden (z.bd)
 var BRD_ARTEN={bardeTopf:1,bardeStill:1};
 function RZG(){if(root.AT3RAUBZUG)return root.AT3RAUBZUG;if(typeof module!=='undefined'&&module.exports)return require('./raubzug.js');if(typeof root.importScripts==='function'){try{root.importScripts('raubzug.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3RAUBZUG||null}      // RZ1: Raubzug (z.gla.rz), erst mit dem ersten Befehl
+function KER(){if(root.AT3KERKER)return root.AT3KERKER;if(typeof module!=='undefined'&&module.exports)return require('./kerker.js');if(!KER_V&&typeof root.importScripts==='function'){KER_V=true;try{root.importScripts('kerker.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3KERKER||null}var KER_V=false;      // BG2: Kerkerbuch (z.bg), erst mit dem ersten besiegten Berüchtigten
+var KER_ARTEN={kerkerPfahl:1,kerkerZelle:1};
 var RZ_ARTEN={rzLos:1,rzWahl:1,rzErgebnis:1,rzLaden:1,rzMarkt:1,rzFehlt:1};
 var NAZ_ARTEN={naLos:1,naTu:1,naErgebnis:1,naHeim:1};
 var WLG_ARTEN={wlLos:1,wlFuer:1,wlWahl:1,wlErgebnis:1,wlUmzug:1,wlSchicken:1,wlHeim:1,wlKisten:1};
@@ -179,6 +181,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.smi=null;
  z.wv=null;                           // WK1: Marktstand für Waffen, erst mit der ersten Ware                          // WS2: Schmied, erst nach der Waffenkammer
  z.mr=null;                           // MV1: Reisende zum Markt am Ludus, erst mit der ersten Ware am Stand
+ z.bg=null;                           // BG2: Kerkerbuch, erst mit dem ersten Insassen
  z.fu=null;                           // MV2: Fuhren, erst mit dem ersten Befehl fuhreLos
  z.kh=null;                           // KH0, KH2, KH3: Krankenhaus und Assessment Center, erst bei Bedarf
  z.kpf=null;                          // MV13a: Köpfe, erst mit den Gladiatoren
@@ -211,7 +214,7 @@ var ARTEN={
 // Eine gemeinsame Prüfung für Annehmen (befehl) und Laden (ausStand): was angenommen wird, muss sich wartend speichern und wieder laden lassen.
 // Neue Befehlsarten nur hier eintragen: [Arten, Modul, Name der Prüfliste im Modul].
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],
- [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[RZ_ARTEN,RZG],[HUH_ARTEN,HUH],[ALB_ARTEN,ALB],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[MAL_ARTEN,MAL],[DIE_ARTEN,DIE],[ATR_ARTEN,ATR],[OST_ARTEN,OST],[BRD_ARTEN,BRD]];
+ [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[RZ_ARTEN,RZG],[KER_ARTEN,KER],[HUH_ARTEN,HUH],[ALB_ARTEN,ALB],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[MAL_ARTEN,MAL],[DIE_ARTEN,DIE],[ATR_ARTEN,ATR],[OST_ARTEN,OST],[BRD_ARTEN,BRD]];
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -232,7 +235,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.kh=null;z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.mr=null;z.fu=null;z.tb=null;z.kpf=null;z.ml=null;z.tr=null;z.ost=null;z.bd=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.kh=null;z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.mr=null;z.fu=null;z.tb=null;z.kpf=null;z.ml=null;z.tr=null;z.ost=null;z.bd=null;z.bg=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art]){BAU().befehl(z,b.art,b.wert,b.nr);if(z.ges)GES().merk(z,b.art,b.wert)}      // N12ga: eigene Gestaltung schützen
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -254,6 +257,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(HUH_ARTEN[b.art]){if(z.gla&&HUH())HUH().befehl(z,b.art,b.wert)}      // HU2
   else if(SUT_ARTEN[b.art]){if(z.gla&&SUT())SUT().befehl(z,b.art,b.wert)}      // TF3a
   else if(FUH_ARTEN[b.art]){if(FUH())FUH().befehl(z,b.art,b.wert)}      // MV2
+  else if(KER_ARTEN[b.art]){if(KER())KER().befehl(z,b.art,b.wert)}      // BG2
   else if(KPF_ARTEN[b.art]){if(KPF())KPF().befehl(z,b.art,b.wert)}      // MV13a
   else if(ATR_ARTEN[b.art]){if(ATR())ATR().befehl(z,b.art,b.wert)}      // TR1
   else if(MAL_ARTEN[b.art]){if(MAL())MAL().befehl(z,b.art,b.wert)}      // ML1
@@ -368,6 +372,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.wv&&STD())STD().abdruck(z.wv,f);      // WK1
  if(z.mr&&MRM())MRM().abdruck(z.mr,f);      // MV1
  if(z.fu&&FUH())FUH().abdruck(z.fu,f);      // MV2
+ if(z.bg&&KER())KER().abdruck(z.bg,f);      // BG2
  if(z.tb&&TOB())TOB().abdruck(z.tb,f);      // TH0
  if(z.kh&&KRH())KRH().abdruck(z.kh,f);      // KH0
  if(z.kh&&ASS())ASS().abdruck(z.kh,f);      // KH2
@@ -391,7 +396,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{tr:z.tr?ATR()?ATR().stand(z.tr):z.tr:undefined,bd:z.bd?BRD()?BRD().stand(z.bd):z.bd:undefined,kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,ml:z.ml?MAL()?MAL().stand(z.ml):z.ml:undefined,td:z.td?DIE()?DIE().stand(z.td):z.td:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{bg:z.bg?KER()?KER().stand(z.bg):z.bg:undefined,tr:z.tr?ATR()?ATR().stand(z.tr):z.tr:undefined,bd:z.bd?BRD()?BRD().stand(z.bd):z.bd:undefined,kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,ml:z.ml?MAL()?MAL().stand(z.ml):z.ml:undefined,td:z.td?DIE()?DIE().stand(z.td):z.td:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined,smi:z.smi&&SMI()?SMI().stand(z.smi):undefined,wv:z.wv&&STD()?STD().stand(z.wv):undefined,tb:z.tb?TOB()?TOB().stand(z.tb):z.tb:undefined}}
@@ -436,6 +441,7 @@ function ausStand(d,version){
  if(d.kh&&d.gla)z.kh=KRH()?KRH().ausStand(d.kh):d.kh;      // KH0: ohne kh werden die Betten beim ersten Tick vergeben
  if(z.kh&&ASS())z.kh=ASS().ausStand(z.kh);      // KH2: kaputte Fragezeichen fallen allein weg (dann gilt er als geprüft)
  if(d.fan)z.fan=SOU()?SOU().ausStand(d.fan):d.fan;      // MV6: unlesbar: beginnt leer
+ if(d.gla)z.bg=KER()?KER().ausStand(d.bg,z,d):d.bg||null;      // BG2: früher Besiegte ziehen mit ein; Unlesbares fällt einzeln weg
  if(d.tr&&d.gla)z.tr=ATR()?ATR().ausStand(d.tr):d.tr;      // TR1: unlesbar beginnt leer
  if(d.ml&&d.gla)z.ml=MAL()?MAL().ausStand(d.ml):d.ml;      // ML1: unlesbar: leere Staffeleien; ließ sich die Datei nicht laden, bleibt alles unberührt
  if(d.td&&d.gla)z.td=DIE()?DIE().ausStand(d.td):d.td;      // TD1: unlesbar: leere Plätze; ließ sich die Datei nicht laden, bleibt alles unberührt

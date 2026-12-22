@@ -6,6 +6,7 @@
 // zählt die Waffe dieses Treffers (Bogen und Dolch werden unterschieden), sonst die in seiner Hand. Nennt 1.0 keinen Täter, sondern nur den letzten Angreifer (Urteil der Menge ohne
 // Bildschirm), gilt dieser mit der Waffe seines letzten Treffers, nach einem Tritt oder Fausthieb mit der in seiner Hand. Das Urteilsschwert des Kampffensters ist kein eigenes Stück: es zählt die Waffe, die der Vollstrecker trägt. Tiere haben kein worldDeath: letzter Angreifer.
 // eintragen(b, einheiten): schreibt toeterKey (Kennung der Einheit) und toeterWaffe (Kennung des Gegenstands) zu jedem Toten ins Ergebnis; '' = niemand oder Fäuste.
+// BG2: Liegt ein Berüchtigter (g.notorious) lebend am Boden, stehen bei ihm bezwinger und bezwingerWaffe: der Letzte, der ihn traf (danach trifft ihn niemand mehr). Alle anderen Einheiten bleiben unverändert.
 // Kosten: ein Aufruf je Tod, nichts je Bild. Verbraucht keinen Zufall, ändert keinen Kampf.
 (function(root){
 'use strict';
@@ -20,7 +21,8 @@ function an(M){if(!M||M.at3Toeter)return;M.at3Toeter=true;var alt=M.worldDeath;
 function eintragen(M,b,einheiten){var T={};b.actors.forEach(function(a){if(!(a.g&&a.g.dead)&&!(a.hahn&&a.hahn.dead))return;var t=a.at3Toeter;
   if(!t&&!mensch(a)){var k=wer(b,a.lastAttackerId)||wer(b,a.lastAttacker);if(k&&k!==a)t={key:k.unitKey,waffe:hand(M,k)}}
   if(t)T[a.unitKey]=t});
- einheiten.forEach(function(u){var t=u.tot&&T[u.key];u.toeterKey=t?String(t.key):'';u.toeterWaffe=t?String(t.waffe):''});return einheiten}
+ einheiten.forEach(function(u){var t=u.tot&&T[u.key];u.toeterKey=t?String(t.key):'';u.toeterWaffe=t?String(t.waffe):''});
+ b.actors.forEach(function(a){if(!mensch(a)||!a.g.notorious||a.g.dead)return;var u=einheiten.find(function(x){return x.key===a.unitKey}),k=wer(b,a.lastAttackerId);if(u&&u.unten&&k&&k!==a){u.bezwinger=String(k.unitKey);u.bezwingerWaffe=String(a.lastDamageWeaponId||hand(M,k))}});return einheiten}
 var P={an:an,eintragen:eintragen};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3TOETER=P;
 })(typeof self!=='undefined'?self:this);

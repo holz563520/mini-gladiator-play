@@ -34,6 +34,7 @@ function OST(){return mod('AT3OCHSENSTALL','ochsenstall.js')}
 function MR(){return mod('AT3MARKTREISE','marktreise.js')}
 function LAG(){return mod('AT3LAGER','lagerhaus.js')}
 function SMI(){return mod('AT3SCHMIED','schmied.js')}
+function KER(){return mod('AT3KERKER','kerker.js')}      // BG2: Kerkerbuch
 var STAND=1,TAG=12000,WX=614400,A_ARENA=11,A_FORT=14,M31=2147483647,MAXM=1000000,MAXG=10000000,MAXW=8,BUCH=32,MAX_GEF=60,MAX_BER=24,MAX_Q=24,MAX_MKT=8,PLATZ=-101,TRUPPE=5,EIGEN=1<<27;
 var HIN=1,SCHAUT=2,NACHT=3,KAMPF=4,LAEDT=5,STADT=6,HEIMWEG=7;
 var DAT=null;
@@ -125,7 +126,8 @@ function liefern(z){var W=rz(z),v=W.voll,L=LAG(),n=v.w.length;if(v.gold){if(!z.b
  if(v.stk.length&&BEU()&&WAF()){var A=z.gla.ang||(z.gla.ang=AZ().neu());A.beute=(A.beute||[]).concat(BEU().einraeumen(z,v.stk,v.ort||'')).slice(-3);v.stk=[];z.gla.zaehler++}      // Bericht und Verzeichnis der Berüchtigten wie beim Angriff
  if(L)v.w=v.w.filter(function(e){var x=L.zugang(z,e[0],e[3],e[1],e[2],'ein');if(x){var b=z.lag.b||(z.lag.b={});b[e[0]]=Math.min(z.lag.w[e[0]][0],(b[e[0]]|0)+x)}return !x});
  if(!v.w.length&&!v.stk.length&&!v.gold)W.voll=null;if(!W.voll||v.w.length!==n){karrenNeu(z);anders(z)}}
-function ende(z,b){var W=rz(z),v=vorraum(W,b.karren[0].nr);if(b.ids.length)freigeben(z,b.ids);ochsenHeim(z,b);v.ort=b.ziel.name;v.w=v.w.concat(b.w);v.stk=v.stk.concat(b.stue);v.gold+=b.gold;
+function ende(z,b){if((b.boss||b.stue.length)&&KER())KER().heim(z,b,b.stue);      // BG2
+ var W=rz(z),v=vorraum(W,b.karren[0].nr);if(b.ids.length)freigeben(z,b.ids);ochsenHeim(z,b);v.ort=b.ziel.name;v.w=v.w.concat(b.w);v.stk=v.stk.concat(b.stue);v.gold+=b.gold;
  W.letzt={q:b.q,schl:b.ziel.schl,k:b.ziel.k,name:b.ziel.name,grund:b.grund,sieg:b.sieg,gold:b.gold,waren:b.w.map(function(e){return[e[0],e[1]]}),verkauft:b.vk,lief:b.lief,stuecke:b.stue.length,nach:b.nach,tote:b.tote,heim:b.ids.length,wer:b.ids.map(function(i){var r=z.gla.per[i];return String(r&&r.g&&r.g.name||'?').slice(0,80)}),wert:b.w.reduce(function(n,e){return n+e[2]},0),ort:b.ort||'',tag0:Math.floor(b.los/TAG),tag:tagVon(z)};
  W.b=null;liefern(z);karrenNeu(z);anders(z)}
 function berichte(z,L){var W=rz(z),t=tagVon(z),k;L.forEach(function(e){delete W.ber[e.schl];W.ber[e.schl]=e});for(k in W.ber)if(t-W.ber[k].tag>D().bericht)delete W.ber[k];var ks=Object.keys(W.ber);ks.slice(0,Math.max(0,ks.length-MAX_BER)).forEach(function(x){delete W.ber[x]})}
@@ -199,6 +201,7 @@ function ergebnis(z,W,b,w){var a=z.gla,P=PERS(),k={},id='rz'+b.kampf.k,kampf='Ra
   if(!e.g)return;var hp=Math.round(e.leben);p.hp=hp>=0&&hp<=100?hp:100;p.ruht=e.schwer?1:0});
  b.ids=b.ids.filter(function(i){return lebt(z,i)});b.kampf=null;b.sieg=sieg?1:0;
  if(!b.ids.length){heim(z,b,'dead');return}if(!sieg){heim(z,b,'beaten');return}
+ if(w.boss&&KER())KER().nimm(z,b,w,b.ziel.name);      // BG2: der besiegte Berüchtigte geht gefesselt mit (b.boss)
  var t=tagVon(z);W.raub[b.ziel.schl]=t;for(var s in W.raub)if(t-W.raub[s]>D().hut)delete W.raub[s];
  b.st=LAEDT;b.stk=w.beute&&WAF()&&!WAF().AUS&&BEU()&&!BEU().AUS?kopie(w.beute):[];anders(z)}
 

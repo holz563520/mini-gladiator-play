@@ -23,6 +23,7 @@ function DWM(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&
 function TOB(){return root.AT3TOTENBUCH||(typeof module!=='undefined'&&module.exports?require('./totenbuch.js'):null)}      // TH0: Totenbuch, im Weltkern lädt es kern.js mit den Gladiatoren
 function WAF(){return root.AT3WAFFEN||(typeof module!=='undefined'&&module.exports?require('./waffen.js'):null)}      // WS4; im Weltkern lädt ihn kern.js mit dem Spielstand
 function BEU(){if(root.AT3BEUTE)return root.AT3BEUTE;if(typeof module!=='undefined'&&module.exports)return require('./beute.js');if(typeof root.importScripts==='function'){try{root.importScripts('beute.js'+(root.location&&root.location.search||''))}catch(x){return null}}return root.AT3BEUTE||null}      // WS3, lädt wie KA() schon bei der Prüfung
+function KER(){if(root.AT3KERKER)return root.AT3KERKER;if(typeof module!=='undefined'&&module.exports)return require('./kerker.js');if(!KER_V&&typeof root.importScripts==='function'){KER_V=true;try{root.importScripts('kerker.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3KERKER||null}var KER_V=false;      // BG2: Kerkerbuch (z.bg), erst mit dem ersten besiegten Berüchtigten
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length<=n}
 function istG(g){return !!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.name==='string'&&!!g.stats&&typeof g.stats==='object'}
@@ -81,6 +82,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.ang||(a
   var D=DWM();if(D){if(w.dwi){var dw=JSON.parse(JSON.stringify(w.dwi));dw.k=t.k;dw.preis=0;D.befehl(z,'dwi',dw,null)}}   // Tote bucht der dwi-Befehl (N10c2: tot = Personennummern, Tote bleiben tot)
   t.zu=2;t.heim=z.tick+t.t;t.snap='';t.erg={sieger:w.sieger,tote:tote,gtot:w.gtot|0};if(wb)t.erg.wk=wb;
   var bl=w.wk&&w.wk.beute,BT=bl&&bl.length&&w.sieger===0&&t.ids.length&&z.wk&&WAF()&&!WAF().AUS?BEU():null;if(BT&&!BT.AUS)t.beute=JSON.parse(JSON.stringify(bl));      // WS3: nur nach einem Sieg und nur, wenn jemand sie tragen kann
+  if(w.boss&&KER())KER().nimm(z,t,w,t.ort);      // BG2: der besiegte Berüchtigte geht gefesselt mit
   melde(a,{tick:z.tick,ok:1,q:t.q,ende:1});return}}
 // ── N10b2b2: Karawane abfangen. id = 'k'+Platz+'.'+Kennung (angriffziel.js); Ziel ist die Lage der Reise zum Tick der Ankunft (reisen.js lage, nach der Ankunft
 // am Zielort stehend), einige Runden nachgerechnet, weil die Reisezeit von der Lage abhängt. Ohne Reise (schon fort, neu geladen) bleibt die angetippte Stelle.
@@ -117,6 +119,7 @@ function schritt(z){var a=z.gla,A=a&&a.ang;if(AUS||!A||!A.zug.length||z.tick%20)
  A.zug.slice().forEach(function(t){
   if(t.zu===0&&z.tick>=t.an){t.zu=1;a.zaehler++}
   else if(t.zu===2&&z.tick>=t.heim){los(z,t.ids);A.zug.splice(A.zug.indexOf(t),1);
+   if((t.boss||t.beute&&t.beute.length)&&KER())KER().heim(z,t,t.beute);      // BG2
    if(t.beute&&t.beute.length&&z.wk&&BEU()){A.beute=(A.beute||[]).concat(BEU().einraeumen(z,t.beute,t.ort)).slice(-MAXZ)}
    A.letzt={q:t.q,ort:t.ort,ziel:t.ziel.name,sieger:t.erg?t.erg.sieger:-1,tote:t.erg?t.erg.tote:[],gtot:t.erg?t.erg.gtot:0,heim:t.ids.length,tag:tagVon(z.tick)};a.zaehler++}})}
 // Kurzbild für die Gladiatorenmeldung (ohne Abzug)
@@ -126,7 +129,7 @@ function kurz(z){var A=z.gla&&z.gla.ang;if(!A)return null;
 function daten(z,q){var a=z.gla,A=a&&a.ang;if(!A)return null;var t=null;A.zug.forEach(function(x){if(x.q===q&&x.zu===1)t=x});if(!t)return null;
  return JSON.parse(JSON.stringify({zug:{q:t.q,k:t.k,ort:t.ort,ziel:t.ziel,seed:t.seed,snap:t.snap,tage:t.tage,tag:tagVon(z.tick),ids:t.ids},
   kader:t.ids.map(function(id){var p=a.per[id];return p&&p.g?{pid:id,g:p.g,her:p.her,geb:p.geb}:null}).filter(Boolean)}))}
-function abdruck(A,f){f(A.n);f(A.zug.length);A.zug.forEach(function(t){f(t.k);f(t.an);f(t.zu);f(t.heim);f(t.ids.length);t.ids.forEach(f);if(t.beute)f(t.beute.length)});f(Object.keys(A.buch.erledigt).length)}
+function abdruck(A,f){f(A.n);f(A.zug.length);A.zug.forEach(function(t){f(t.k);f(t.an);f(t.zu);f(t.heim);f(t.ids.length);t.ids.forEach(f);if(t.beute)f(t.beute.length);if(t.boss)f(-7873)});f(Object.keys(A.buch.erledigt).length)}
 function stand(A){return A?JSON.parse(JSON.stringify({format:STAND,n:A.n,zug:A.zug,buch:A.buch,letzt:A.letzt,beute:A.beute})):null}
 function ausStand(d){if(d==null)return null;if(!d||d.format!==STAND||!Array.isArray(d.zug)||d.zug.length>MAXZ||!d.buch||typeof d.buch.erledigt!=='object')return false;
  var ok=d.zug.every(function(t){return !!t&&txt(t.q,40)&&ganz(t.k,0,1048575)&&Array.isArray(t.ids)&&t.ids.every(function(i){return ganz(i,1,2147483647)})&&ganz(t.an,0,4e15)&&ganz(t.t,0,4e15)&&
@@ -162,9 +165,10 @@ function ergebnisBefehl(H,K,W,D,erg,CTX){var HD=root.AT3HANDLUNG,DW=root.AT3DWI,
  if(R.ok){w=DW.befehlAus(W,R.welt,auf,Z.k,0,Z.q);w.h='angreifen';var P={};W.personen.forEach(function(p){P[p.id]=p});
   R.folgen.forEach(function(f){if(f.art==='nachfolger'&&f.alt&&f.wert&&P[f.wert])nach[f.alt]=P[f.wert].nr});
   R.folgen.forEach(function(f){if(f.art==='tod'&&P[f.ziel])tot.push([P[f.ziel].nr,nach[f.ziel]!=null?nach[f.ziel]:-1])})}
- var BT=root.AT3BEUTE,bl=BT?BT.aus(erg,{sieger:erg.sieger,seed:Z.seed,q:Z.q,ort:Z.ort,tag:Z.tag,gegner:root.AT3ANGRIFF.kampfTeams(H,W,{ziel:Z.ziel},[]).rot.map(function(x){return x.kaempfer})}):[],wk={kills:KA().kills(erg)};if(bl.length)wk.beute=bl;      // WS3
+ var rot=root.AT3BEUTE?root.AT3ANGRIFF.kampfTeams(H,W,{ziel:Z.ziel},[]).rot.map(function(x){return x.kaempfer}):[],BT=root.AT3BEUTE,bl=BT?BT.aus(erg,{sieger:erg.sieger,seed:Z.seed,q:Z.q,ort:Z.ort,tag:Z.tag,gegner:rot}):[],wk={kills:KA().kills(erg)};if(bl.length)wk.beute=bl;      // WS3
+ var bo=BT&&BT.bossAus?BT.bossAus(erg,rot):null;      // BG2
  var meine={};Z.ids.forEach(function(id){meine[id]=1});
- return{w:{q:Z.q,sieger:erg.sieger==null?-1:erg.sieger|0,gtot:Math.min(64,gtot),dwi:w,tot:tot.slice(0,12),wk:wk,
+ return{w:{q:Z.q,sieger:erg.sieger==null?-1:erg.sieger|0,gtot:Math.min(64,gtot),dwi:w,tot:tot.slice(0,12),wk:wk,boss:bo||undefined,
   einheiten:erg.einheiten.filter(function(u){return u.team===0||!/^r:/.test(u.key)}).slice(0,MAXT).map(function(u){return{key:String(u.key),g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache,toeter:String(u.toeter||'').slice(0,80),waffe:KA().tod(erg,u).waffe,taten:u.taten}})},
   satz:R.ok?R.satz:'',ok:R.ok}}
 // Kampf eines fälligen Trupps: o = {kern, anschluss(), json, V, pause, weiter, info(text), sprich(text), CTX}

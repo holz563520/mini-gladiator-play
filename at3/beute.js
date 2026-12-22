@@ -47,18 +47,34 @@ function okS(s){if(!s||typeof s!=='object'||Array.isArray(s)||!Object.keys(s).ev
   (s.rolls==null||typeof s.rolls==='object'&&Object.keys(s.rolls).every(function(k){return s.def==='belt'&&(k==='hold'||k==='glance')?zahl(s.rolls[k],-10,10):zahl(s.rolls[k],.5,1.5)}))}
 function ok(wk){return !wk||wk.beute==null||Array.isArray(wk.beute)&&wk.beute.length<=MAX&&wk.beute.every(okS)&&wk.beute.filter(function(s){return s.src==='boss'}).length<=1}
 // WS8: wer schon fiel (Einträge für den Tagesbericht, höchstens drei, jeder mit der ganzen Liste); unterwegs = auch, wessen Waffe noch heimgetragen wird
-function verzeichnis(z,unterwegs){var A=z.gla&&z.gla.ang,L=[];function dazu(b){if(L.indexOf(b)<0)L.push(b)}if(!A)return L;(A.beute||[]).forEach(function(e){(e.boss||[]).forEach(dazu)});
+function waffen(z,unterwegs){var A=z.gla&&z.gla.ang||{zug:[]},L=[];function dazu(b){if(L.indexOf(b)<0)L.push(b)}(A.beute||[]).forEach(function(e){(e.boss||[]).forEach(dazu)});
  if(unterwegs)A.zug.forEach(function(t){(t.beute||[]).forEach(function(s){if(s.src==='boss')dazu(s.boss)})});var r=unterwegs&&z.gla.rz&&z.gla.rz.b;if(r)r.stue.forEach(function(s){if(s.src==='boss')dazu(s.boss)});return L}      /* RZ1 */
+// BG2: dazu die Insassen des Kerkers und wer gefesselt unterwegs ist, auch wenn seine Waffe nicht mitkam. waffen() allein entscheidet, ob ein Stück die erste Boss-Waffe ist
+function verzeichnis(z,unterwegs){var L=waffen(z,unterwegs),a=z.gla;function dazu(b){if(b&&L.indexOf(b.id)<0)L.push(b.id)}if(z.bg)z.bg.L.forEach(dazu);
+ if(unterwegs&&a){(a.ang?a.ang.zug:[]).concat(a.rz&&a.rz.b||[]).forEach(function(t){if(t.ids.length)dazu(t.boss)})}return L}
+// BG2 (Hauptkern): Feld boss {id, wer, waffe, wunden} für den Weltkern, nur nach einem Sieg. gegner = Kämpfer der Aufstellung [{id, g}]. wer nur, wenn es feststeht: der vermerkte Täter (kampftoeter.js), sonst der
+// Einzige, von dem er in diesem Kampf Wunden hat; waffe = Waffenart des Täters. Wunden aus dem Ergebnis (arena-core.js, deutsch) als Kennungen; was ihm schon vorher fehlte, ist keine Wunde.
+var TEILE={'Kopf':'head','Hals':'neck','Brust':'chest','Bauch':'belly','Linke Schulter':'ls','Rechte Schulter':'rs','Linker Oberarm':'lua','Rechter Oberarm':'rua','Linker Unterarm':'lfa','Rechter Unterarm':'rfa','Linke Hand':'lh','Rechte Hand':'rh',
+ 'Linker Oberschenkel':'lt','Rechter Oberschenkel':'rt','Linker Unterschenkel':'lsh','Rechter Unterschenkel':'rsh','Linker Fuß':'lf','Rechter Fuß':'rf'};
+function wundart(s){return/stich|stoch|bauchwunde|bauchverletzung|innere/i.test(s)?'stab':/schnitt|schürf|sehnen|abgetrennt|durchtrenn|ausgeweidet/i.test(s)?'cut':/bruch|zertrümmert|crushed|broken/i.test(s)?'break':/prell|quetsch|bluterguss|erschütterung|gelenk/i.test(s)?'bruise':'wound'}
+function bossAus(erg,gegner){if(!erg||erg.sieger!==0)return null;var G={},E={},KA=root.AT3Kampf,r=null;(gegner||[]).forEach(function(k){G[k.id]=k.g});erg.einheiten.forEach(function(u){E[u.key]=u});
+ erg.einheiten.forEach(function(u){var g=G[u.key]||u.g||{},id=g.notorious;if(r||u.team!==1||!id||!(u.tot||u.unten||!erg.zeitAus))return;var wer='',waffe='',v=u.tot?u:Object.assign({},u,{tot:true,toeterKey:u.bezwinger||'',toeterWaffe:u.bezwingerWaffe||''}),t=v.toeterKey?E[v.toeterKey]:null;
+  function eigen(n){return erg.einheiten.some(function(x){return x.team===0&&x.name===n})}
+  if(t){if(t.team===0){wer=t.name;waffe=KA&&KA.tod?KA.tod(erg,v).waffe:''}}
+  else if(u.toeter&&eigen(u.toeter))wer=u.toeter;
+  else{var T={},b=u.g&&u.g.body||{},k;for(k in b)(b[k].wounds||[]).forEach(function(w){if(w.fight==='at3:'+erg.auftrag&&w.attacker)T[w.attacker]=1});k=Object.keys(T);if(k.length===1&&eigen(k[0]))wer=k[0]}
+  r={id:String(id),wer:String(wer||'').slice(0,80),waffe:String(waffe||''),wunden:(u.verletzungen||[]).map(function(s){var i=String(s).indexOf(': '),p=TEILE[String(s).slice(0,i)],a=String(s).slice(i+2);
+   return p&&!(g.body&&g.body[p]&&g.body[p].missing)?[p,wundart(a)]:null}).filter(Boolean).slice(0,4)}});return r}
 (function(){var A=root.AT3ANGRIFFZUG||(typeof module!=='undefined'&&module.exports?require('./angriffzug.js'):null),alt=A&&A.kurz;if(!alt||alt.ws8)return;
- A.kurz=function(z){var R=alt(z),V=R?verzeichnis(z,true):[];if(V.length)R.boss=V;return R};A.kurz.ws8=1})();
+ A.kurz=function(z){var R=alt(z),V=verzeichnis(z,true);if(V.length){if(!R)R={zug:[],letzt:null};R.boss=V}return R};A.kurz.ws8=1})();
 // Daheim: jedes Stück in die Kammer, der Schmied sieht es an (wenn er da ist). Rückgabe für den Tagesbericht: {tick, ort, n, teile:[[Sorte, Zahl]], rez:[Rezeptkennung]}
-function einraeumen(z,L,ort){var W=WAF(),S=z.smi?SMI():null,Z={},R={tick:z.tick,ort:ort,n:L.length,teile:[],rez:[]},V=verzeichnis(z);
+function einraeumen(z,L,ort){var W=WAF(),S=z.smi?SMI():null,Z={},R={tick:z.tick,ort:ort,n:L.length,teile:[],rez:[]},V=waffen(z);
  L.forEach(function(s){if(s.src==='boss'){if(V.indexOf(s.boss)>=0){s.src='loot';s.forgeQuality=QUALITAET;delete s.boss;delete s.story}else V.push(s.boss)}
   if(S)R.rez=R.rez.concat(S.lerne(z,s));W.rein(z,s);if(!Z[s.def]){Z[s.def]=[s.def,0];R.teile.push(Z[s.def])}Z[s.def][1]++});if(V.length)R.boss=V;return R}
 // Spielstand: Kaputtes fällt einzeln weg
 function ausStand(L){return Array.isArray(L)?L.slice(0,MAX).filter(okS):[]}
 function okEintrag(e){return !!e&&ganz(e.tick,0,4e15)&&txt(e.ort,80)&&ganz(e.n,1,MAX)&&Array.isArray(e.teile)&&e.teile.length<=MAX&&e.teile.every(function(t){return Array.isArray(t)&&t.length===2&&txt(t[0],20)&&ganz(t[1],1,MAX)})&&Array.isArray(e.rez)&&e.rez.length<=MAX&&e.rez.every(function(r){return txt(r,60)})&&(e.boss==null||Array.isArray(e.boss)&&e.boss.length<=200&&e.boss.every(function(b){return txt(b,20)}))}
 
-var B={MAX:MAX,aus:aus,ok:ok,einraeumen:einraeumen,ausStand:ausStand,okEintrag:okEintrag,verzeichnis:verzeichnis,get AUS(){return AUS},schalter:function(v){AUS=!!v},schalter8:function(v){AUS8=!!v}};
+var B={MAX:MAX,aus:aus,ok:ok,einraeumen:einraeumen,ausStand:ausStand,okEintrag:okEintrag,verzeichnis:verzeichnis,bossAus:bossAus,get AUS(){return AUS},schalter:function(v){AUS=!!v},schalter8:function(v){AUS8=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=B;else root.AT3BEUTE=B;
 })(typeof self!=='undefined'?self:this);
