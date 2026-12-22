@@ -16,6 +16,8 @@
 // fertiges Netz der Erde mitbenutzt). Gleich bei 0–6 Helfern und nach Laden, nichts im Spielstand. Notausschalter ?n7e2b=0 (auch ?n7e1=0, ?n5d=0: keine Plätze).
 // AP3b (16.12.2026): dazu die Arena-Parks (arenaplatz.js, dieselbe Lage wie im Bildkern) im Fenster samt Hang, je Arena eine Karte mit Grundfläche, Rand und Torfeld
 // (k ab AK, nach den Rastplätzen). Ob eine Arena wegen Ludus oder Gebautem weicht, entscheidet der Weltkern je Wegauftrag. Notausschalter ?ap3b=0 (auch ?ap=0, ?ap0=0, ?ap3=0).
+// SD4 (22.12.2026): Anfrage „stadtbild“ des Hauptkerns (nur mit eigenem Ortskern): die ganze Stadt als ein Bild (stadt/speicher.js). Gemerkte Bilder kommen von hier, neue malt
+// ein eigener Druckkern, damit Ortspläne und Wegsuche nicht warten. Noch von niemandem gerufen (SD5b). Notausschalter ?sd=0.
 (function(){
 'use strict';
 var Q=self.location.search, eingebettet=!!self.AT3_ORTSKERN_EINGEBETTET;
@@ -196,6 +198,7 @@ function nachricht(d){
  else if(d.art==='mini'){if(d.gen!==gen||!N7A3C1)return;for(var i2=0;i2<schlange.length;i2++)if(schlange[i2].mini&&schlange[i2].k===d.k)return;schlange.push({k:d.k,gen:d.gen,mini:true,ep:d.ep|0});weiter()}   // N7a3c1: ganz hinten
  else if(d.art==='vergiss'){var s=new Set(d.liste||[]);schlange=schlange.filter(function(a){return a.mini||!s.has(a.k)})}
  else if(d.art==='port'){port=d.port;port.onmessage=function(e){nachricht(e.data)}}
+ else if(d.art==='stadtbild')stadtbild(d);else if(d.art==='stadtbildLass'){if(DRU)DRU.lass(d.id)}   // SD4
  else if(d.art==='stadtwege')stadtwege(d)}   // LW6: Stadtplan, Sperrkarte und Ziele für die Stadtbewohner (Hauptkern, stadtleben.js)
 // LW6 (10.12.2026): Anfrage „stadtwege“ des Hauptkerns (nur mit eigenem Ortskern): Sperrkarte (ortssperre.js maske, dieselbe gemerkte Karte wie für die Wegsuche) und Ziele
 // (stadtwege.js ziele) des Plans, den auch der Bildkern zeigt (Epoche aus der letzten Plan-Anfrage des Bildkerns für diesen Ort). Einmal je Ort und Stand. Notausschalter ?lw6=0.
@@ -206,6 +209,18 @@ function stadtwege(d){if(!LW6||eingebettet)return;var k=d.k|0;if(!A||(d.gen!=nul
    if(!self.AT3STADTWEGE)importScripts('stadtwege.js'+Q);var Z=self.AT3STADTWEGE.ziele(q.r.P,e.m);
    m={art:'stadtwege',id:d.id,k:k,gen:gen,sig:zs?zs.sig:null,x0:e.x0,y0:e.y0,W:e.W,m:e.m.slice(),Z:Z,name:q.w.name,ms:performance.now()-t}}
   catch(x){m={art:'stadtwege',id:d.id,k:k,fehler:String(x&&x.message||x)}}self.postMessage(m,m.m?[m.m.buffer]:[])},function(x){self.postMessage({art:'stadtwege',id:d.id,k:k,fehler:String(x&&x.message||x)})})}
-self.AT3ORTSKERN={nachricht:nachricht,planRoh:planRoh,planen:planen,miniPlanen:miniPlanen,postenPlanen:postenPlanen,postenOpt:postenOpt,PK:PK,daten:daten,sperre:sperre,kol:kol,stand:function(){return{karten:SP.size,bytes:SPB,ms:SPST.ms,maxMs:SPST.maxMs,gebaut:SPST.karten,anfragen:SPST.anfragen,masken:MST.n,maskeMs:MST.ms,maskeMaxMs:MST.maxMs,maskeStuecke:MST.stuecke,maskeBytes:MST.bytes,anschluss:AST.n,anschlussMs:AST.ms,anschlussMaxMs:AST.maxMs,anschlussFehler:AST.fehler,postenMasken:PMST.n,postenMaskeMs:PMST.ms,postenMaskeMaxMs:PMST.maxMs,postenSuchen:PMST.suchen,postenStuecke:PMST.stuecke,hang:HST.n,hangMs:HST.ms,hangMaxMs:HST.maxMs,hangGewachsen:HST.gewachsen,hangFels:HST.fels,hangMaxR:HST.maxR,rast:N7E2B?{plaetze:RST.plaetze,ms:RST.ms,maxMs:RST.maxMs,netzMs:RST.netzMs,netzSchritte:RST.netzSchritte,netz:!!(RPJ&&RPJ.fertig)}:null,arena:AP3B?APST:null}},rastPlaetze:rastPlaetze,RK:RK,AK:AK,hangR:hangR,RMAX:RMAX};
+// ── SD4: Stadt als ein Bild ── Dateien erst bei der ersten Anfrage: hier nur stadt/grund.js und stadt/speicher.js (Speicher), den Rest lädt der Druckkern (alle=true: ohne ihn hier)
+// Anfrage {art:'stadtbild', id, k, ep, gen, neu}. Antworten {art:'stadtbild', was:'beginn'|'plan'|'bild'|'abgelegt'|'gehalten'|'fehler', id, k, …} (Kopf von stadt/speicher.js)
+var SD=!/[?&]sd=0/.test(Q),DRU=null,SDALLE=false;
+function stadtDateien(alle){if(!self.AT3STADT)importScripts('stadt/grund.js'+Q,'stadt/speicher.js'+Q);var ST=self.AT3STADT;
+ if(alle&&!SDALLE){importScripts.apply(self,ST.DATEIEN.filter(function(f){return f!=='speicher.js'}).map(function(f){return 'stadt/'+f+Q}));SDALLE=true}return ST}
+function stadtAuftrag(k,ep){var ST=stadtDateien(),zs=zstand(k,ep),w0=OB.wahl(seed,A,k,D,ON),w=zs?OB.wahl(seed,A,k,D,ON,zs):w0,z=w0.roh.zonen,b=D.DD.zon[z[0]&&z[0][0]];
+ return ST.auftragAus(k,b==='snow'||b==='ice'?'snow':OB.biomVon(z,D.DD.zon,false),w,zs?w0:null)}
+function stadtbild(d){if(!SD||eingebettet)return;var k=d.k|0,nr=d.id;
+ function s(m,t){m.was=m.art;m.art='stadtbild';m.id=nr;m.k=k;self.postMessage(m,t||[])}
+ function f(x){s({art:'fehler',text:String(x&&x.message||x)})}
+ if(!A||(d.gen!=null&&d.gen!==gen))return f('welt');
+ daten().then(function(){var ST=stadtDateien();if(!DRU)DRU=ST.druckerei('stadt/speicher.js'+Q,function(){stadtDateien(true)});return DRU.frage(stadtAuftrag(k,d.ep|0),seed,nr,s,!!d.neu)}).catch(f)}
+self.AT3ORTSKERN={stadtDateien:stadtDateien,stadtAuftrag:stadtAuftrag,nachricht:nachricht,planRoh:planRoh,planen:planen,miniPlanen:miniPlanen,postenPlanen:postenPlanen,postenOpt:postenOpt,PK:PK,daten:daten,sperre:sperre,kol:kol,stand:function(){return{karten:SP.size,bytes:SPB,ms:SPST.ms,maxMs:SPST.maxMs,gebaut:SPST.karten,anfragen:SPST.anfragen,masken:MST.n,maskeMs:MST.ms,maskeMaxMs:MST.maxMs,maskeStuecke:MST.stuecke,maskeBytes:MST.bytes,anschluss:AST.n,anschlussMs:AST.ms,anschlussMaxMs:AST.maxMs,anschlussFehler:AST.fehler,postenMasken:PMST.n,postenMaskeMs:PMST.ms,postenMaskeMaxMs:PMST.maxMs,postenSuchen:PMST.suchen,postenStuecke:PMST.stuecke,hang:HST.n,hangMs:HST.ms,hangMaxMs:HST.maxMs,hangGewachsen:HST.gewachsen,hangFels:HST.fels,hangMaxR:HST.maxR,rast:N7E2B?{plaetze:RST.plaetze,ms:RST.ms,maxMs:RST.maxMs,netzMs:RST.netzMs,netzSchritte:RST.netzSchritte,netz:!!(RPJ&&RPJ.fertig)}:null,arena:AP3B?APST:null}},rastPlaetze:rastPlaetze,RK:RK,AK:AK,hangR:hangR,RMAX:RMAX};
 if(!eingebettet)self.onmessage=function(e){nachricht(e.data)};
 })();
