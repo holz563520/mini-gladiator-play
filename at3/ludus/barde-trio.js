@@ -67,6 +67,8 @@ function ersatzMalen(weg,nur){return bild(TUCH.w,TUCH.h,2,function(g){var i,a;
 })}
 var ERSATZ=null,WEG='',EINZELN={};
 function ersatzBild(n){return EINZELN[n]||(EINZELN[n]=ersatzMalen({drehleier:n!=='drehleier',leier:n!=='leier',rahmentrommel:n!=='rahmentrommel',floete:n!=='floete'},true))}      // ein Instrument allein, gleicher Ausschnitt wie das Tuch
+// Von außen heißt ersatz({drehleier:true, …}) dasselbe wie spielt(…): wer das Instrument vom Tuch nimmt, hat es auch in der Hand (BD20). Nur ohne barde-haende.js ändert sich allein das Tuch
+function ersatzAussen(w){var H=root.L4BARDEHAENDE;if(!H||!ERSATZ)return ersatz(w);H.ausTuch(w);return true}
 function spielt(w){var H=root.L4BARDEHAENDE,o={};if(H)return H.spielt(w);for(var k in w||{})o[w[k]]=true;ersatz(o);return Promise.resolve(false)}
 function ersatz(w){w=w||{};var k=['drehleier','leier','rahmentrommel','floete'].filter(function(n){return w[n]}).join();if(!ERSATZ)return false;if(k!==WEG){WEG=k;ERSATZ.img=ersatzMalen(w);ERSATZ._zi=null;ERSATZ._zq=null;L4.neuStelle('bd11-ersatz');L4.neuStelle({x:TUCH.x,y:TUCH.y,w:TUCH.w,h:TUCH.h})}return true}
 function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-ort.y,vorn=wer==='G',I=this;
@@ -137,7 +139,7 @@ function aufstellen(){KB=gliederMalen();ZB=zMalen();MB=miefMalen();SB=[1,1.6,2.3
  L4.gehkarte.setze({x:893,y:1476,w:38,h:26},2);
  ERSATZ=L4.bild({id:'bd11-ersatz',x:TUCH.x,y:TUCH.y,w:TUCH.w,h:TUCH.h,fy:TUCH.fy,img:ersatzMalen({})});
  MESS.bytes=(G.bogen.width*G.bogen.height+DO.bogen.width*DO.bogen.height+2*96*96+(66*68+60*96)*4*18+80*20+24*24+6*28*28+4*TUCH.w*TUCH.h)*4;MESS.bereit=true}
-var API=root.L4BARDETRIO={AUSSEHEN:AUSSEHEN,ARTEN:ARTEN,G:G,D:DO,ersatz:ersatz,ersatzBild:ersatzBild,spielt:spielt,TUCH:TUCH,jetzt:jetzt,texte:function(){return TX},mess:MESS,_zeit:function(t){ZEIT=t;return ZEIT},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT}};
+var API=root.L4BARDETRIO={AUSSEHEN:AUSSEHEN,ARTEN:ARTEN,G:G,D:DO,ersatz:ersatzAussen,_tuch:ersatz,ersatzBild:ersatzBild,spielt:spielt,TUCH:TUCH,jetzt:jetzt,texte:function(){return TX},mess:MESS,_zeit:function(t){ZEIT=t;return ZEIT},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT}};
 function json(u){return root.fetch(u+Q).then(function(r){if(!r.ok)throw Error(u+' '+r.status);return r.json()})}
 function blatt(n){return new Promise(function(ok,nein){var im=new root.Image();im.onload=function(){var c=L4._leinwand(im.width,im.height);c.getContext('2d').drawImage(im,0,0);ok(c)};im.onerror=function(){nein(Error(n))};im.src=BASIS+n+Q})}
 API.bereit=Promise.all([json(BASIS+'../sprache/barde-trio-en.json'),json(BASIS+'barde-trio.json'),blatt('barde-gluttonius.png'),blatt('barde-dormius.png')])

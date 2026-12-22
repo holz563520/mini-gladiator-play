@@ -1,6 +1,6 @@
 // WAS DIE DATEI TUT: Spielfeld 4.0, Phase BD „The Skeleton Crew“ (BARDE_FAHRPLAN.md, Schritt BD20): die neuen Instrumente in den Händen der drei. self.L4BARDEHAENDE, reine Darstellung.
 // · L4BARDETRIO.spielt({T:'drehleier'|'leier', G:'rahmentrommel', D:'floete'}) wechselt die Instrumente, spielt() stellt alles zurück; wer nicht genannt ist, nimmt sein gewohntes Instrument. Die Namen stehen in
-//   barde/melodien.json unter band.spieler. Antwort: Promise, true sobald alle fertig sind, false, wenn ein Bild fehlt (dann bleibt das alte Instrument in der Hand). ersatz() (Tuch) läuft von selbst mit.
+//   barde/melodien.json unter band.spieler. Antwort: Promise, true sobald alle fertig sind, false, wenn ein Bild fehlt (dann bleibt das alte Instrument in der Hand). ersatz() (Tuch) läuft von selbst mit, und wer nur L4BARDETRIO.ersatz({drehleier:true, …}) ruft, bekommt denselben Wechsel.
 // · Haltungen, Mund und Schlag bleiben wie bisher (L4BARDE und L4BARDETRIO); hier wechselt nur der Bildbogen. Dormius bläst in „spielen“, in „singen“ hält er die Flöte in der Hand.
 // · Handgriff (1,1 s, die drei leicht versetzt): altes Instrument hinlegen, zum Tuch greifen, mit dem neuen hochkommen. Solange lehnt die Laute am Pfahl, steht der Kessel auf dem Platz der Trommel und die Harfe
 //   rechts hinter Gluttonius. Kommt mittendrin ein neuer Wunsch, macht er den Griff fertig und wechselt dann noch einmal.
@@ -14,9 +14,11 @@ var WER={drehleier:'T',leier:'T',rahmentrommel:'G',floete:'D'},FIG=['T','G','D']
 var ABLAGE={T:{x:890,y:1491,fy:1489.5},G:{x:907,y:1513.5,fy:1515.5},D:{x:923,y:1483,fy:1482.5}},HAND={T:{x:872,y:1467},G:{x:904,y:1487},D:{x:916,y:1457}},GRIFF={T:{x:887,y:1482},G:{x:900,y:1492},D:{x:916,y:1467}};
 var TUCH={drehleier:{x:898,y:1508},leier:{x:887.5,y:1506},rahmentrommel:{x:907.5,y:1506.5},floete:{x:899,y:1513}};
 function wunsch(w){var o={T:null,G:null,D:null};if(w)FIG.forEach(function(k){if(WER.hasOwnProperty(w[k])&&WER[w[k]]===k)o[k]=w[k]});return o}
+// {drehleier:true, …} vom Tuch genommen → wer es spielt
+function vomTuch(w){var o={};for(var n in WER)if(w&&w[n]&&!o[WER[n]])o[WER[n]]=n;return o}
 // Bild der Reihe „greifen“ nach u ms: 0 mit dem gewohnten Instrument, 1 leere Hände, 2 mit dem neuen
 function griffBild(u,von,zu){return u<ZEITEN.ab?(von?2:0):u<ZEITEN.hoch?1:zu?2:0}
-if(typeof module!=='undefined'&&module.exports){module.exports={WER:WER,ZEITEN:ZEITEN,VERSATZ:VERSATZ,ABLAGE:ABLAGE,TUCH:TUCH,wunsch:wunsch,griffBild:griffBild};return}
+if(typeof module!=='undefined'&&module.exports){module.exports={WER:WER,ZEITEN:ZEITEN,VERSATZ:VERSATZ,ABLAGE:ABLAGE,TUCH:TUCH,wunsch:wunsch,vomTuch:vomTuch,griffBild:griffBild};return}
 var L4=root.L4,LOC=root.location&&root.location.search||'';if(!L4||!L4.MV||/[?&](bd|bd3|bd11|bd20)=0(?![0-9])/.test(LOC))return;
 var D=root.document,SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',Q=V?'?v='+V:'';
 var DATEN=null,BL={},LADT={},ABL=null,WEG={},WARTEN=[],FLUG=false,UHR=0,MESS={fehler:'',geladen:0,bytes:0},S={};
@@ -34,7 +36,7 @@ function lade(w){var o=wunsch(w);return Promise.all([root.L4BARDE.bereit,trio().
 function aufraeumen(){for(var n in BL){var s=S[WER[n]];if(s.ist!==n&&s.soll!==n&&!(s.w&&(s.w.von===n||s.w.zu===n))&&root.performance.now()-s.seit>=FREI-500){MESS.bytes-=BL[n].bogen.width*BL[n].bogen.height*4;delete BL[n];delete LADT[n]}}}
 // ── Daneben legen und zurück aufs Tuch ──
 function ablegen(k,hin){var id='bd20-'+k,a=ABLAGE[k],c=ABL[k];if(!hin){L4.entferne(id);return}L4.bild({id:id,x:a.x-c.width/4,y:a.y-c.height/2,w:c.width/2,h:c.height/2,fy:a.fy,img:c})}
-function tuch(n,weg){if(weg)WEG[n]=true;else delete WEG[n];trio().ersatz(WEG)}
+function tuch(n,weg){if(weg)WEG[n]=true;else delete WEG[n];trio()._tuch(WEG)}
 // ── Der Griff ── tick treibt eine Figur weiter und gibt das Bild der Reihe „greifen“ zurück oder null. Jede Stufe läuft genau einmal, auch wenn dazwischen niemand hingesehen hat
 function tick(k,t){var s=S[k],w=s.w,u;
  if(!w){if(s.ist===s.soll||s.soll&&!BL[s.soll])return null;w=s.w={t:Math.max(t,s.ab),von:s.ist,zu:s.soll,p:0};flugAn()}
@@ -64,5 +66,7 @@ function spielt(w){var o=ALT=wunsch(w),t;return lade(o).then(function(ok){
  t=jetzt();FIG.forEach(function(k){S[k].soll=o[k];S[k].ab=t+VERSATZ[k]});
  return new Promise(function(f){if(ruhig())return f(true);WARTEN.push(f);FIG.forEach(function(k){tick(k,t)});stelle();L4.neuZeichnen()})})}
 var ALT=null;
-root.L4BARDEHAENDE={spielt:spielt,lade:lade,griff:tick,mess:MESS,lage:function(){return{T:S.T.ist,G:S.G.ist,D:S.D.ist,wechselt:!ruhig(),geladen:Object.keys(BL)}}};
+// L4BARDETRIO.ersatz(…) landet hier; derselbe Wunsch noch einmal kostet nichts
+function ausTuch(w){var o=wunsch(vomTuch(w));if(ALT?FIG.every(function(k){return ALT[k]===o[k]}):FIG.every(function(k){return!o[k]}))return;spielt(o)}
+root.L4BARDEHAENDE={spielt:spielt,ausTuch:ausTuch,lade:lade,griff:tick,mess:MESS,lage:function(){return{T:S.T.ist,G:S.G.ist,D:S.D.ist,wechselt:!ruhig(),geladen:Object.keys(BL)}}};
 })(typeof self!=='undefined'?self:this);
