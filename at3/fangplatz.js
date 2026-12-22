@@ -311,7 +311,7 @@ function zeichnerFremd(b){var D=dinge(b).filter(function(o){return o.hp>0&&o.r})
 
 // ── Laden: fehlende Zeichner nachholen (im Kampffenster fehlt nur welt-natur.js) ──
 // b dazu: auch die Kampfkarte dieses Schauplatzes (kampfkarte.js, kampfkarte/<id>.js)
-function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=5bbca3a9';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
+function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=04284581';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
  var p=Promise.resolve();if(!root.WeltNatur)p=p.then(function(){return hol('welt-natur.js')});if(!root.DebtArt)p=p.then(function(){root.MG=root.MG||{};if(!root.Debt)root.Debt={ART:2,rng32:function(s){return wuerfel(s,0)}};return hol('outside-art.js')});
  if(!KFAUS){if(!root.AT3KAMPFKARTE)p=p.then(function(){return hol('at3/kampfkarte.js').catch(function(){})});if(b)p=p.then(function(){return root.AT3KAMPFKARTE&&b.g>1&&b.k!==0&&root.AT3KAMPFKARTE.lade(datei(b))});
  if(b&&b.betrieb&&b.g>1){if(!root.AT3BETRIEBPLATZ)p=p.then(function(){return hol('at3/betriebplatz.js').catch(function(){})});p=p.then(function(){return root.AT3BETRIEBPLATZ&&root.AT3BETRIEBPLATZ.ladeBild(b)})}}return p}

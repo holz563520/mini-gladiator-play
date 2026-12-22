@@ -12,6 +12,8 @@
 //   Tier = L4-Leben 'sortiert' (eigene Bildrate: 10 beim Gehen, sonst fast 0), Gitter = vorderer Teil des Käfigs mit späterer Fußlinie: das Gitter liegt immer vor dem Tier.
 // · Antippen eines Käfigs: Tierkarte (Name, Art, Stufe, Herkunft, Kampfbilanz, Wert) und die vorhandenen Knöpfe: Verkaufen für Wildfang (Befehl wfVerkauf wie das Fallenbrett),
 //   Hunde nur am Zwinger (Septimus); Tierkämpfe wählt die Kampfgrube selbst, es gibt keinen Knopf dafür. Leere Käfige: Kreidezahl und welche Arten passen.
+// · CE5: Die Tierkarte nennt Rasse und Geschlecht (Album: Namen, tieralbum.js: Rasse eines Zwingerhunds) und einen Fakt (tierfakten.js); „More“ blättert, „Show on the list“ öffnet die
+//   Liste beim Tier (L4ALBUM). Geladen beim ersten Antippen eines Tiers. Notausschalter ?ce=0, ?ce5=0. Gezeichnet wird das Tier weiter wie in SL8.
 // · HU6b: Hahnenkisten an der freien Wand neben der Treppe kommen aus hahn/kaefige.js (anmelden/abmelden), Notausschalter ?hu=0, ?hu6=0.
 // · Gruft der Tiere: AT3 führt keine gefallenen Tiere, darum leere Nischen, leere Täfelchen und „Waiting list: long“ (ehrlich gemeldet).
 // · Kosten: Boden, Wände, Käfige einmal vorgezeichnet, je Bild nur drawImage; Tierbilder im Worker; Daten alle 5 s nur solange die Karte offen ist; alles beim Verlassen frei.
@@ -156,7 +158,7 @@ function sorteVon(t){var n=String(t.waName||'').toLowerCase();if(t.art==='baer')
 function liste(wf){var L=[],G0=root.AT3SPIEL&&root.AT3SPIEL.glad,zw=G0&&Array.isArray(G0.zw)?G0.zw:[];
  zw.forEach(function(e){if(Array.isArray(e)&&typeof e[0]==='string'&&e[0])L.push({id:e[0],art:'hund',name:String(e[1]||'').slice(0,40),seed:e[2]>>>0,stufe:e[3]|0,hatz:e[4]|0,biss:e[5]|0,quelle:'zwinger',waName:'Dog'})});
  ((wf&&wf.tiere)||[]).forEach(function(t){if(!t||typeof t.id!=='string'||t.wo)return;      // MV7a: Rinder im Stall oder auf einer Fuhre wohnen nicht hier
-  var x=ZUSATZ[t.id]||{};L.push({id:t.id,art:t.art,wa:t.wa,waName:t.waName,rasse:t.rasse||null,name:String(t.name||'').slice(0,40),seed:x.seed!=null?x.seed>>>0:hh(t.id),stufe:t.stufe|0,preis:t.preis|0,quelle:'fang',leit:x.leit?1:0,kb:x.kb||null})});
+  var x=ZUSATZ[t.id]||{};L.push({id:t.id,art:t.art,gw:t.weib,wa:t.wa,waName:t.waName,rasse:t.rasse||null,name:String(t.name||'').slice(0,40),seed:x.seed!=null?x.seed>>>0:hh(t.id),stufe:t.stufe|0,preis:t.preis|0,quelle:'fang',leit:x.leit?1:0,kb:x.kb||null})});
  L.forEach(function(t){t.sorte=sorteVon(t);t.weib=t.art==='katze'?(t.leit?0:1):0});return L}
 function holen(){if(PROBE||HOLT)return;var k=spielKern();if(!k){neuBelegen([]);return}HOLT=true;M.daten++;
  var z=k.leute?k.leute({frage:'tierschau'}).then(function(d){var S=d&&d.tierschau;if(S&&S.L)S.L.forEach(function(e){for(var c in e.p){var t=e.p[c];ZUSATZ[t.id]={seed:t.seed,leit:t.leit,kb:t.kb}}})},function(){}):Promise.resolve();
@@ -205,16 +207,36 @@ function kartEl(){return D.querySelector('#ludus4 .l4u .l4karte')||(K&&K._cv&&K.
 var OFFEN_KARTE=null;
 function zeigen(id,h){var k=kartEl();if(!k)return null;k.className='l4karte';k.innerHTML='<button class="l4zu" aria-label="Close">×</button>'+h;k.hidden=false;k.dataset.id=id;k.scrollTop=0;OFFEN_KARTE=id;return k}
 function artName(t){if(t.art==='katze')return t.weib?'Lioness':'Lion';return t.waName||({hund:'Dog',baer:'Bear',stier:'Bull'})[t.art]||t.art}
+// CE5: Rasse, Geschlecht und Fakt. NAMEN = {id:{Schlüssel:Name}, art:{Artname:Schlüssel}, wolf:{Rasse:Schlüssel}}
+var CE5=!/[?&]ce5?=0(?![0-9])/.test(root.location&&root.location.search||''),NAMEN=null,CE5L=null,BLATT={};
+function ce5Laden(){var k=spielKern();if(!CE5||CE5L||!k||!k.album)return;var A3=BASIS+'../../',q=V?'?v='+V:'',json=function(n){return root.fetch(A3+n+q).then(function(r){if(!r.ok)throw new Error(n+' '+r.status);return r.json()})},
+  skript=function(n,g){return root[g]?Promise.resolve():new Promise(function(ok){var s=D.createElement('script');s.src=A3+n+q;s.onload=ok;s.onerror=function(){s.remove();ok()};D.head.appendChild(s)})};
+ CE5L=Promise.all([k.album(),json('daten/tiere.json'),json('daten/tierkatalog.json'),skript('tieralbum.js','AT3TIERALBUM').then(function(){return json('daten/hunderassen.json')}).then(function(j){if(root.AT3TIERALBUM)root.AT3TIERALBUM.setzeRassen(j.rassen)}),
+   skript('ludus/tierfakten.js','L4TIERFAKTEN').then(function(){return root.L4TIERFAKTEN&&root.L4TIERFAKTEN.laden()})]).then(function(r){if(!r[0])throw new Error('no album');var N={id:{},art:{},wolf:{}};
+   r[0].arten.forEach(function(a){N.id[a.id]=a.name;if(!/^hund\./.test(a.id))N.art[a.name]=a.id});[r[1],r[2]].forEach(function(d){d.arten.forEach(function(a){if(a.quelle&&a.quelle.rasse)N.wolf[a.quelle.rasse]=a.id})});NAMEN=N;karteNeu()})
+  .catch(function(e){M.fehler='CE5 '+e;root.setTimeout(function(){CE5L=null},4000)})}
+// {k: Schlüssel der Liste, name, g: 'm' | 'w' | 'bulle' | ''} oder null, solange die Namen fehlen oder die Rasse nicht feststeht (alte Tiere)
+function steckbrief(t){if(!CE5||!NAMEN)return null;var g=t.gw,k=NAMEN.art[t.waName];
+ if(t.quelle==='zwinger'){var A=root.AT3TIERALBUM,h=A&&A.hund?A.hund(t.seed,t.stufe):null;if(!h)return null;g=h.weib;k=NAMEN.wolf[h.rasse]||'hund.'+h.rasse}else if(!k&&t.art==='hund'&&t.rasse)k='hund.'+t.rasse;
+ return k&&NAMEN.id[k]?{k:k,name:NAMEN.id[k],g:t.art==='stier'?'bulle':g===0?'m':g===1?'w':''}:null}
+function faktBlock(t,s){var A=root.L4ALBUM,F=root.L4TIERFAKTEN;if(!NAMEN||!F)return '';if(!s)return '<div class="ce5"><p>'+ESC(T('ce5.unbekannt'))+'</p></div>';
+ var L=F.fakten(s.k),n=L.length,i=BLATT[t.id];if(i==null)i=BLATT[t.id]=n?hh(t.id)%n:0;if(n)i%=n;
+ return '<div class="ce5"><b>'+ESC(T('ce5.fakten'))+(n>1?' <span class="leise">'+(i+1)+'/'+n+'</span>':'')+'</b><p>'+ESC(n?L[i]:T('ce5.leer'))+'</p>'+(n>1?'<button class="knopf klein" data-ce5="mehr">'+ESC(T('ce5.mehr'))+'</button> ':'')+
+  (A&&A.bereit()?'<button class="knopf klein" data-ce5="liste">'+ESC(T('ce5.liste'))+'</button>':'')+'</div>'}
+function ce5Stil(){if(D.getElementById('ce5Css'))return;var c=D.createElement('style');c.id='ce5Css';c.textContent='#ludus4 .ce5{margin:6px 0;padding:5px 0 7px;border-top:1px dotted var(--rand);border-bottom:1px dotted var(--rand)}#ludus4 .ce5 b{font-weight:normal;color:var(--blut)}#ludus4 .ce5 p{margin:2px 0 6px}#ludus4 .ce5 .knopf{min-height:44px}';D.head.appendChild(c)}
 function kaefigKarte(c){var t=BELEG[c.id],h='<b>'+ESC(fuell(T('kaefig.name'),{nr:c.nr}))+'</b> <span class="leise">'+ESC(T('kaefig.'+c.klasse))+'</span><br>';
  if(!t){h+=ESC(fuell(T('kaefig.leer'),{nr:c.nr}))+'<br><span class="leise">'+ESC(fuell(T('kaefig.leer2'),{arten:c.arten.map(function(a){return T('art.'+a)}).join(', ')}))+'</span>';zeigen(c.id,h);return true}
- h='<b>'+ESC(t.name||artName(t))+'</b> <span class="leise">'+ESC(fuell(T('tier.kurz'),{art:artName(t),stufe:t.stufe|0,kaefig:fuell(T('kaefig.name'),{nr:c.nr})}))+'</span><br>';
- var tun=T('tun.'+t.st);h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>';
+ ce5Laden();ce5Stil();var s=steckbrief(t),kv=kartEl(),alt=kv&&!kv.hidden&&kv.dataset.id===c.id&&kv.dataset.tier===t.id,oben=alt?kv.scrollTop:0,fo=alt&&D.activeElement&&kv.contains(D.activeElement)?D.activeElement.getAttribute('data-ce5'):null;
+ h='<b>'+ESC(t.name||artName(t))+'</b> <span class="leise">'+ESC(fuell(T('tier.kurz'),{art:s?s.name+(s.g?', '+T('ce5.g.'+s.g):''):artName(t),stufe:t.stufe|0,kaefig:fuell(T('kaefig.name'),{nr:c.nr})}))+'</span><br>';
+ var tun=T('tun.'+t.st);h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>'+faktBlock(t,s);
  if(t.kb)h+=ESC(fuell(T('tier.kb'),{s:t.kb[0]|0,n:t.kb[1]|0}))+'<br>';
  if(t.quelle==='zwinger'){h+=ESC(fuell(T('tier.hatz'),{h:t.hatz|0,b:t.biss|0}))+'<br><span class="leise">'+ESC(T('tier.zwinger'))+'</span><br><span class="leise">'+ESC(T('tier.hundVerkauf'))+'</span><br>'}
  else{h+='<span class="leise">'+ESC(T('tier.fang'))+'</span><br>'+ESC(fuell(T('tier.wert'),{p:t.preis|0}))+' ';
   if(!PROBE&&spielKern())h+='<button class="knopf klein'+(ARMIERT===t.id?' an':'')+'" data-sl8-vk="'+ESC(t.id)+'">'+ESC(ARMIERT===t.id?T('tier.wirklich'):fuell(T('tier.verkaufen'),{p:t.preis|0}))+'</button>';h+='<br>'}
  h+='<span class="leise">'+ESC(T('tier.kampf'))+'</span>';if(!t.streifen&&!t.bildFehler)h+='<br><span class="leise">'+ESC(T('tier.bild'))+'</span>';if(MELD)h+='<br><span class="leise">'+ESC(MELD)+'</span>';
- var k=zeigen(c.id,h);if(!k)return true;var b=k.querySelector('[data-sl8-vk]');
+ var k=zeigen(c.id,h);if(!k)return true;k.dataset.tier=t.id;k.scrollTop=oben;      // dieselbe Karte neu (alle 5 s): Stelle und Knopf bleiben
+ [].forEach.call(k.querySelectorAll('[data-ce5]'),function(x){var w=x.getAttribute('data-ce5');if(w===fo)x.focus({preventScroll:true});x.onclick=function(){if(w==='liste'){root.L4ALBUM.auf({art:s.k});return}BLATT[t.id]++;x.focus({preventScroll:true});kaefigKarte(c)}});
+ var b=k.querySelector('[data-sl8-vk]');
  if(b)b.onclick=function(){var id=b.getAttribute('data-sl8-vk');if(ARMIERT!==id){ARMIERT=id;kaefigKarte(c);return}ARMIERT='';var kk=spielKern();if(!kk)return;kk.befehl('wfVerkauf',{id:id});MELD=T('tier.verkauft');
   LETZT_DATEN=0;setTimeout(function(){MELD=''},6000);kaefigKarte(c)};
  return true}
