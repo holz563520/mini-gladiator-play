@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2e7f0cfa', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='9dd4dc2c', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -530,16 +530,23 @@ function leuteOeffnen(o){if(!FA_AUS&&GLAD&&GLAD.fa&&!GLAD.fa.aus)o.fa={laden:faL
  if(!AK_AUS&&!/[?&]ap0=0/.test(location.search))o.arena=arenaOeffnen;      // AP5
  (LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
  .then(function(){return /[?&]n9c=0/.test(location.search)?null:skript('stadtfigur.js','AT3STADTFIGUR').catch(function(e){console.warn('Stadtfiguren:',e)})})      // N9c: Figuren und Profile
- .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.seed=WSEED;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;if(!VBUI_AUS&&KARTE&&KARTE.markt)o.verbote=function(k,el,still,herr){return verboteUi().then(function(U){return U?U.stadt(el,KARTE.markt(k),still,herr):false})};   /* N15e2b */o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};o.nah=function(){return skript('nahaufnahme.js','AT3NAH').then(function(){return window.AT3NAH})};o.nahBild=function(w){return anschluss().then(function(KA){return KA.nahbild(w,'',V)})};   /* GS3a */return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
+ .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.seed=WSEED;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.schild=function(L){if(KARTE){KARTE.hausText(L);hausFrei()}};o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;if(!VBUI_AUS&&KARTE&&KARTE.markt)o.verbote=function(k,el,still,herr){return verboteUi().then(function(U){return U?U.stadt(el,KARTE.markt(k),still,herr):false})};   /* N15e2b */o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};o.nah=function(){return skript('nahaufnahme.js','AT3NAH').then(function(){return window.AT3NAH})};o.nahBild=function(w){return anschluss().then(function(KA){return KA.nahbild(w,'',V)})};   /* GS3a */return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
  // N9a2: „Show home“: Karte zum Ort (nah), dann beim Bildkern nach Haus q fragen, bis der Stadtplan da ist; hinschauen und das Haus mit einer Raute hervorheben
 var HEIM_NR=0;
-function heimZeigen(k,w,punkt){if(!KARTE||!w||(w.art!=='haus'&&w.art!=='bau'))return Promise.resolve(false);var fr=w.art==='bau'?'bau':'haus';   // N9c2: auch der frühere Arbeitsplatz (Frage bau)
+// SD6: Im Stadtbild leuchtet genau dieses Haus (stadt/karte.js marke), auch Werkstatt (bau) und Schlafplatz (strasse, platz); text = Zeilen auf dem Schild. Ohne Ortspunkt (Ort aus einer Herrschaft) zuerst nachfragen.
+function hausFrei(n){var L=KARTE&&KARTE.hausLage(),cv=$('weltCv');if(!L){if((n|0)<20)setTimeout(function(){hausFrei((n|0)+1)},100);return}      // liegt das Haus unter einem Kasten: in die Mitte des freien Teils der Karte schieben
+ var r=cv.getBoundingClientRect(),f=(r.width||1)/cv.width,x=r.left+(L.x+L.w/2)*f,y=r.top+(L.y+L.h/2)*f,X=0,Y=0,m=0;if(document.elementFromPoint(x,y)===cv)return;
+ for(var i=1;i<16;i++)for(var j=1;j<16;j++){var u=innerWidth*i/16,v=innerHeight*j/16;if(document.elementFromPoint(u,v)===cv){X+=u;Y+=v;m++}}if(m>12)KARTE.schieben(X/m-x,Y/m-y)}
+function heimZeigen(k,w,punkt,text){if(!KARTE||!w||(w.art!=='haus'&&w.art!=='bau'&&w.art!=='strasse'))return Promise.resolve(false);
+ if(!punkt)return KARTE.frage('stadt',{k:k}).then(function(a){return heimHin(k,w,a&&a.ort&&a.ort.punkt||null,text)});return heimHin(k,w,punkt,text)}
+function heimHin(k,w,punkt,text){var fr=w.art==='bau'?'bau':'haus',H6={k:k,id:w.id,q:w.q,text:text};if(w.art==='strasse')H6={k:k,platz:w.platz|0,text:text};   // N9c2: auch der frühere Arbeitsplatz (Frage bau)
  var nr=++HEIM_NR;KARTE.hausMarke(null);
  for(var i=0;i<24;i++){var c=KARTE.kamera();if(!c.globus&&c.lod<=1)break;KARTE.zoom(-1)}if(punkt)KARTE.zeigeAuf(punkt[0],punkt[1]);
- try{$('weltCv').scrollIntoView({block:'center'})}catch(x){}window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,sucht:true};
+ try{(window.AT3VB&&AT3VB.an&&AT3VB.vb2?$('welt'):$('weltCv')).scrollIntoView({block:'center'})}catch(x){}window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,sucht:true};KARTE.hausMarke(H6);
  return new Promise(function(ok){var n=0;(function suche(){if(nr!==HEIM_NR)return ok(false);KARTE.frage(fr,{k:k,hid:w.id,q:w.q,n:w.n}).then(function(a){if(nr!==HEIM_NR)return ok(false);
-  if(a&&a.haus){var h=a.haus;KARTE.zeigeAuf(h.x+h.w/2,h.y+h.h/2);KARTE.hausMarke(h);window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,x:h.x,y:h.y,w:h.w,h:h.h,m:h.m,M:h.M};return ok(true)}
-  if(a&&a.da||++n>60){window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,fehlt:true,ohne:!!(a&&a.ohne)};return ok(false)}setTimeout(suche,500)})})()})}
+  if(a&&a.haus){var h=a.haus;KARTE.zeigeAuf(h.x+h.w/2,h.y+h.h/2);KARTE.hausMarke(Object.assign({},h,{q:w.q,text:text}));window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,x:h.x,y:h.y,w:h.w,h:h.h,m:h.m,M:h.M};return ok(true)}
+  var p6=KARTE.hausWo(H6);if(p6&&p6.x!=null){KARTE.zeigeAuf(p6.x,p6.y);window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,platz:H6.platz,x:p6.x,y:p6.y,w:0,h:0};return ok(true)}      // SD6: Markt, Forum, Schlafplatz stehen nur im Bild
+  if(a&&a.da&&p6||++n>60){KARTE.hausMarke(null);window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,fehlt:true,ohne:!!(a&&a.ohne)};return ok(false)}setTimeout(suche,500)})})()})}
 // N9c2: Herkunft eines Gladiators (herkunft.js, erst beim ersten Antippen geladen): Geschichte, früheres Wohnhaus und Arbeitsplatz im Herkunftsort. Notausschalter ?n9c2=0
 var HER_AUS=/[?&]n9c2=0/.test(location.search);
 function herkunftOeffnen(k,gl){skript('herkunft.js','AT3HERKUNFT').then(function(){return window.AT3HERKUNFT.oeffnen({el:$('karte'),kern:KERN,json:holeJson,esc:esc,zelle:gl.her.ortId,pid:k.id,zeige:heimZeigen,

@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='2e7f0cfa', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='9dd4dc2c', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -294,7 +294,8 @@ var t0=performance.now(),WG=0;
   if(N7A3C2&&!(lod>=STUFEN&&lod<=NAMEN_BIS&&!glob))M.namen=0;
   if(N7A3C2&&lod>=STUFEN&&lod<=NAMEN_BIS&&!glob){var tn=performance.now();namenMalen(CX,CY,Z,W,H,lod,ruht);M.namenMs=performance.now()-tn;if(M.namenMs>(M.maxNamenMs||0))M.maxNamenMs=M.namenMs}      // N7a3c2: Ortsnamen
   if(marke){var mx=marke.x+Math.round((cam.x-marke.x)/WX)*WX,mh=lod<STUFEN?hoeheBei(marke.x,marke.y):0;kreuz(((mx-marke.y)*32-CX)/Z+W/2,((mx+marke.y)*16-(mh==null?cam.z:mh)*8-CY)/Z+H/2)}
-  if(hmarke&&lod<STUFEN)hausRahmen(CX,CY,Z,W,H);   // N9a2: „Show home“
+  if(SDK&&lod<STUFEN&&SDK.schild(W,H))weiter=true;      // SD6: Schild über dem gezeigten Haus
+  if(hmarke&&lod<STUFEN&&!(SDK&&SDK.markeDa()))hausRahmen(CX,CY,Z,W,H);   // N9a2: „Show home“
   if(GA)GA.nach(ersatz,LISTE.length,bekannt.size);
   M.sichtbar=LISTE.length;M.ersatz=ersatz;M.veraltet=veraltet;M.offen=OFFEN.slice();M.rand=randN;M.bilder=bilder.size;M.bytes=bytes;if(bytes>M.maxBytes)M.maxBytes=bytes;M.fertig=gen>=0&&hatKam&&LISTE.length>0&&!ersatz&&!veraltet&&!weiter;
   M.sb19.weiter=WG;if(M.fertig&&M.sb19.fertigMs==null)M.sb19.fertigMs=Math.round(t0);if(SB19&&!M.bereit&&gen>=0&&hatKam&&LISTE.length>0&&!ersatz&&!veraltet&&!(WG&1)){M.bereit=true;M.sb19.bereitMs=Math.round(t0)}   // SB19
@@ -1171,7 +1172,9 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(o.beiWild&&!WZ_AKTIV()){var wt=wildBei(cx,cy);if(wt&&o.beiWild(wt)!==false)return}      // T1b: Wildtier → Tierprofil
   if(o.beiFest&&!WZ_AKTIV()){var fe=festBei(cx,cy);if(fe&&o.beiFest(fe)!==false)return}      // G9c1: Marktstand
   if(o.beiLudus&&!WZ_AKTIV()&&ludusBei(cx,cy)&&o.beiLudus(LUD)!==false)return;      // LB6: Ludusbild → Spielfeld
-  feldBei(cx,cy).then(function(fd){var r=fd&&fd.bau&&fd.bau.raum;                              // G5b: Gebäude antippen schaltet in 1× sein Dach auf/zu (wie 2.0)
+  var hb6=null;if(SDK&&!WZ_AKTIV()){var r6=cv.getBoundingClientRect(),f6=cv.width/(r6.width||1);hb6=SDK.tippe((cx-r6.left)*f6,(cy-r6.top)*f6,7*f6)}      // SD6: Haus im Stadtbild, punktgenau
+  feldBei(cx,cy).then(function(fd){if(hb6===null||!fd||fd.bau||fd.arena)return fd;if(hb6||fd.stadt)fd.obj=null;fd.haus=hb6||null;if(!hb6||fd.stadt&&fd.stadt.k===hb6.k)return fd;return frage('stadt',{k:hb6.k}).then(function(a){if(a&&a.ort)fd.stadt=a.ort;else fd.haus=null;return fd})})
+  .then(function(fd){if(SDK&&!WZ_AKTIV()&&!(fd&&fd.haus)){hmarke=null;SDK.marke(null)}var r=fd&&fd.bau&&fd.bau.raum;                              // G5b: Gebäude antippen schaltet in 1× sein Dach auf/zu (wie 2.0)
    if(r&&cam.lod===0&&!WZ_AKTIV()){if(fest.has(r))fest.delete(r);else fest.add(r);if(fd)fd.dachOffen=fest.has(r);plan()}
    if(o.beiFeld)o.beiFeld(fd);if(fd&&fd.arena&&!WZ_AKTIV()&&!(o.beiArena&&o.beiArena(fd.arena)!==false))arenaKarte(fd.arena)})}
  // AP3a: Arena-Park angetippt (arenaplatz.js im Bildkern, feld.arena): Name, Klasse, Besitzer, Eigenart in die Karte unter der Welt. AP5 setzt o.beiArena und zeigt die Arenakarte.
@@ -1286,7 +1289,9 @@ pfad:function(P){wzPfad=P||null;plan()},rahmen:function(R,ok,fx,fy){wzRahmen=R?{
   wahlEnde:function(){wahl=null;marke=null;plan()},
   marke:function(x,y){marke=x==null?null:{x:x+.5,y:y+.5};plan()},
   einflussRand:function(d){ERAND=d&&(d.eigen||d.fremd)?{eigen:d.eigen||null,fremd:d.fremd||null}:null;plan()},einflussRandIst:function(){return ERAND},      // N17b
-  hausMarke:function(h){hmarke=h&&h.w>0?{x:h.x,y:h.y,w:h.w,h:h.h}:null;plan()},hausMarkeIst:function(){return hmarke},   // N9a2
+  hausMarke:function(h){hmarke=h&&h.w>0?{x:h.x,y:h.y,w:h.w,h:h.h}:null;if(SDK)SDK.marke(h&&h.k!=null?{k:h.k,id:h.id,q:h.q!=null?h.q:h.m,platz:h.platz,text:h.text}:null);plan()},
+  hausText:function(L){if(SDK)SDK.text(L)},hausWo:function(h){return SDK?SDK.wo(h):{fehlt:true}},hausLage:function(){return SDK?SDK.lage():null},stadtTippe:function(X,Y,r){return SDK?SDK.tippe(X,Y,r):null},   // SD6
+hausMarkeIst:function(){return hmarke},   // N9a2
   zeigeAuf:function(x,y){if(glob){glob.lon=modu(x/WX*ZP,ZP);glob.lat=Math.max(-1.35,Math.min(1.35,(.5-y/WY)*Math.PI))}else{cam.x=umX(x);cam.y=halteY(y);zFest=false;blick()}plan()}}}
 
 // N7c2 (Thomas 28.11.2026): Spieltag an den Bildkern (nur beim Wechsel; der zählt die Epochen). Notausschalter ?n7c2=0: nichts gemeldet.
