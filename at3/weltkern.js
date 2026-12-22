@@ -82,6 +82,8 @@ var suLetzt='';function suSenden(){var S=self.AT3SUCHTRUPP,m=z.gla&&z.gla.su&&S?
 var wlLetzt='';function wlSenden(){var S=self.AT3WEGELAGER,W=z.gla&&z.gla.wl,k=W&&S?W.n+':'+z.version+':'+(W.b?W.b.q+W.b.st:''):'';if(k===wlLetzt)return;wlLetzt=k;self.postMessage({art:'wegelager',meld:k?S.kurz(z):null,tick:z.tick})}
 // HU2: Hahnenhof (hahn/hahnhof.js), Meldung bei jeder Änderung, Quittung und jedem neuen Tag; ohne geladene Datei (nie gefragt, kein Hahn) nichts
 var huLetzt='';function huSenden(){var S=self.AT3HAHNHOF,k=S&&z.gla?S.kennung(z):'';if(k===huLetzt)return;huLetzt=k;self.postMessage({art:'haehne',meld:k?S.kurz(z):null,tick:z.tick})}
+// BT2: Tiertraining (tiertraining.js), Meldung bei Tageswechsel, Befehl und jedem Wechsel im Ablauf der Kämpfe; ohne geladene Datei nichts
+var btLetzt='';function btSenden(){var S=self.AT3TIERTRAINING,k=S&&z.gla?S.kennung(z):'';if(k===btLetzt)return;btLetzt=k;self.postMessage({art:'tiertraining',meld:k?S.daten(z):null,tick:z.tick})}
 // CE1: Tieralbum (tieralbum.js), Meldung nur bei einem neuen Haken
 function ceSenden(){var S=self.AT3TIERALBUM,m=S&&z.gla&&z.gla.ceM?S.meldung(z):null;if(m)self.postMessage({art:'tieralbum',meld:m})}
 // NA2: Einsatz der Nachtarbeit (nachtzug.js), Meldung nur, wenn sich sein Stand ändert
@@ -90,7 +92,7 @@ var naLetzt='';function naSenden(){var S=self.AT3NACHTZUG,W=z.gla&&z.gla.na,k=W&
 var rzLetzt='';function rzSenden(){var S=self.AT3RAUBZUG,W=z.gla&&z.gla.rz,k=W&&S?W.n+':'+z.version+':'+(W.b?W.b.q+W.b.st:''):'';if(k===rzLetzt)return;rzLetzt=k;self.postMessage({art:'raubzug',meld:k?S.kurz(z):null,tick:z.tick})}
 // BG2: Kerkerbuch (kerker.js), Meldung nur bei einer Änderung oder einem neuen Spieltag
 var kerLetzt='';function kerSenden(){var S=self.AT3KERKER,k=S?S.schluessel(z):'';if(k===kerLetzt)return;kerLetzt=k;self.postMessage({art:'kerker',meld:k?S.daten(z):null,tick:z.tick})}
-var glaLetzt='';function glaSenden(){kerSenden();suSenden();wlSenden();naSenden();rzSenden();huSenden();ceSenden();smiSenden();stdSenden();fuSenden();kpfSenden();malSenden();diebSenden();trSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
+var glaLetzt='';function glaSenden(){kerSenden();suSenden();wlSenden();naSenden();rzSenden();huSenden();btSenden();ceSenden();smiSenden();stdSenden();fuSenden();kpfSenden();malSenden();diebSenden();trSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
  var gm=self.AT3GLAD.meld(z);self.postMessage({art:'gladiatoren',meld:self.AT3KH?self.AT3KH.meld(z,gm):gm})}      // KH0: Betten dazu
 function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
  if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}
@@ -196,7 +198,8 @@ function mrBereit(){if(!z.wv||!z.rei)return true;if(!self.AT3MARKTREISE)try{impo
 function fuBereit(){return !z.fu||!self.AT3FUHREN||self.AT3FUHREN.vorab(z,owWach)}      // MV2: ebenso für die Karren
 function kpfBereit(){return !z.kpf||!self.AT3KOEPFE||self.AT3KOEPFE.vorab(z,owWach)}      // MV13a: ebenso für die Köpfe
 function malBereit(){return !z.ml||!self.AT3MALER||self.AT3MALER.vorab(z,owWach)}      // ML1: ebenso für die Maler
-function einTick(){anw();version();if(!bereit()||!mrBereit()||!fuBereit()||!kpfBereit()||!malBereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
+function btBereit(){return !z.gla||!z.gla.bt||!self.AT3TIERTRAINING||self.AT3TIERTRAINING.vorab(z,owWach)}      // BT2: ebenso, wenn ein Übungskampf zu Ende ist und sein Ergebnis noch gerechnet wird
+function einTick(){anw();version();if(!bereit()||!btBereit()||!mrBereit()||!fuBereit()||!kpfBereit()||!malBereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
  var t=performance.now(),neu=K.schritt(z,V.nimm);version();for(var i=0;i<neu.length;i++){V.auf(neu[i]);if(!OW_AUS&&neu[i].art in OW_ARTEN)ow().vormerken(z,neu[i])}   // N7a4a2: Fenster gleich bestellen
  if(!OW_AUS&&z.war&&z.wg&&z.wg.ans)ow().vorab(z);
  trbSchritt();berichtSchritt();

@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='5e764ef1', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='5ca20585', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -34,6 +34,7 @@ function starten(opt){opt=opt||{};
   nacht:function(){return H.glaDaten({nacht:1})},      // NA2: Einsatz der Nachtarbeit mit Haus, Nacht N, Kampf und Kämpfern (null = noch nie einer)
   album:function(){return H.glaDaten({album:1})},      // CE1: Tieralbum mit allen Arten und Haken; nur die Prozentzahl: glaDaten({album:2})
   haehne:function(){return H.glaDaten({haehne:1})},      // HU2: Hahnenhof: Tagesangebot, eigene Hähne (schlank), Gefallene, letzte Quittung (null = abgeschaltet)
+  tiertraining:function(){return H.glaDaten({tiertraining:1})},      // BT2: Tiere mit Freigabe, Gesundheit und Gelerntem, Paare des Tages, letzter Trainingstag (null = abgeschaltet)
   suche:function(o){return H.glaDaten(Object.assign({suche:1},o||{}))},      // TF3a: Suchtrupp mit Fund, Tieren und Kämpfern ({stueck:1} = dazu das Kartenstück des Fundorts)
   suchGebiete:function(klasse,von,bis){return H.glaDaten({gebiete:{klasse:klasse,von:von,bis:bis}})},      // TF3a: bis sechs Vorschläge, der beste zuerst
   lagerDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'lagerDaten',id:id})})},      // LB3
@@ -87,7 +88,7 @@ function starten(opt){opt=opt||{};
  if(typeof Worker==='undefined'||typeof MessageChannel==='undefined'){setTimeout(function(){ausfall('no background cores')},0);return H}
  try{
   var n=opt.helfer==null?helferZahl(navigator.hardwareConcurrency||1):opt.helfer, ports=[];
-  welt=new Worker(BASIS+'weltkern.js?v='+V+(/[?&]nosave/.test(location.search)&&/[?&]n18gold=1/.test(location.search)?'&nosave&n18gold=1':'')+(/[?&]nosave/.test(location.search)&&/[?&]n18klon=1/.test(location.search)?'&n18klon=1':'')+(location.search.match(/[?&]((sd|tr|ce1?|kh0?|n17b|n15d3|n18a|n18c1|n18b2|n18b|n10c2b2c|n10c2b2|n10c2b|n10c2|hundeHetzen|n10b2|n10b|n15b2c|n2[bcd]|n4b|ar1b|n7a4a2|n7a4b1|n7a5a0|n7a5a2b|n7a5a3a|n7a5a3b|n7a5a3b2|n7a5a3b0|n7a5a3c1|n7a5a3c2|n7a5b1|n7a5d|n7a5e2?|n7a5f|t1a|t1b|n12cb|n12e|n12e2|n12e2b|n5d|n7d2b|n7e1|n7e2a|n7e2b|n11a3|n7d3b|n7e3|sb25|sb26|sb27|ug5b|ug2b|ug4b|ug4a|ug4|ug2a|ug5a|ug|lb1a|lb2|ap|ap0|ap3|ap3a|ap3b|lb4|lb6|lb7a|lb7|ludus4|lb)=0)/g)||[]).join('').replace(/\?/g,'&')+(location.search.match(/[?&](n15e3b?=0|n15e4c=0|b4=0|b8=0|b10=0|b19=0|apoFrei=1)/g)||[]).join('').replace(/\?/g,'&')+(/[?&]park=1\b/.test(location.search)?'&park=1':'')+(location.search.match(/[?&]kh[1-9]\d?[ab]?=0\b/g)||[]).join('').replace(/\?/g,'&')/* KH2: ?kh1=0 bis ?kh11=0 */+TFAUS()+HUAUS()+WLAUS()+NAAUS()+MLAUS()+TDAUS()+RZAUS()+BWAUS()+(/[?&]lw3a=0/.test(location.search)?'&lw3a=0':'')+LWAUS()+WSAUS());      // N15e3b: Apotheke-Schalter auch im Weltkern · LB1a: ?lb1a=0, ?lb=0 · B8, B10   // N10c2b1: auch ?n10c2b/n10c2/hundeHetzen=0 (Meute) · N11a3: auch ?n11a3=0 · N7e2b: auch ?n5d/n7d2b/n7e1/n7e2a/n7e2b=0 (Rastplätze in der Sperrkarte des eingebetteten Ortskerns) · Notausschalter ?n2b=0, ?n2c=0, ?n2d=0, ?n4b=0 an die Kerne (N2d: vorher nur n2b; T1a: ?t1a=0)
+  welt=new Worker(BASIS+'weltkern.js?v='+V+(/[?&]nosave/.test(location.search)&&/[?&]n18gold=1/.test(location.search)?'&nosave&n18gold=1':'')+(/[?&]nosave/.test(location.search)&&/[?&]n18klon=1/.test(location.search)?'&n18klon=1':'')+(location.search.match(/[?&]((sd|tr|ce1?|kh0?|n17b|n15d3|n18a|n18c1|n18b2|n18b|n10c2b2c|n10c2b2|n10c2b|n10c2|hundeHetzen|n10b2|n10b|n15b2c|n2[bcd]|n4b|ar1b|n7a4a2|n7a4b1|n7a5a0|n7a5a2b|n7a5a3a|n7a5a3b|n7a5a3b2|n7a5a3b0|n7a5a3c1|n7a5a3c2|n7a5b1|n7a5d|n7a5e2?|n7a5f|t1a|t1b|n12cb|n12e|n12e2|n12e2b|n5d|n7d2b|n7e1|n7e2a|n7e2b|n11a3|n7d3b|n7e3|sb25|sb26|sb27|ug5b|ug2b|ug4b|ug4a|ug4|ug2a|ug5a|ug|lb1a|lb2|ap|ap0|ap3|ap3a|ap3b|lb4|lb6|lb7a|lb7|ludus4|lb)=0)/g)||[]).join('').replace(/\?/g,'&')+(location.search.match(/[?&](n15e3b?=0|n15e4c=0|b4=0|b8=0|b10=0|b19=0|apoFrei=1)/g)||[]).join('').replace(/\?/g,'&')+(/[?&]park=1\b/.test(location.search)?'&park=1':'')+(location.search.match(/[?&]kh[1-9]\d?[ab]?=0\b/g)||[]).join('').replace(/\?/g,'&')/* KH2: ?kh1=0 bis ?kh11=0 */+TFAUS()+HUAUS()+BTAUS()+WLAUS()+NAAUS()+MLAUS()+TDAUS()+RZAUS()+BWAUS()+(/[?&]lw3a=0/.test(location.search)?'&lw3a=0':'')+LWAUS()+WSAUS());      // N15e3b: Apotheke-Schalter auch im Weltkern · LB1a: ?lb1a=0, ?lb=0 · B8, B10   // N10c2b1: auch ?n10c2b/n10c2/hundeHetzen=0 (Meute) · N11a3: auch ?n11a3=0 · N7e2b: auch ?n5d/n7d2b/n7e1/n7e2a/n7e2b=0 (Rastplätze in der Sperrkarte des eingebetteten Ortskerns) · Notausschalter ?n2b=0, ?n2c=0, ?n2d=0, ?n4b=0 an die Kerne (N2d: vorher nur n2b; T1a: ?t1a=0)
   welt.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ausfall('world core failed')};
   for(var i=0;i<n;i++){var h=new Worker(BASIS+'helfer.js?v='+V+(location.search.match(/[?&](n2[bcd]|n4b|n7a5a0|n7a5a3b0|n7d3b)=0/g)||[]).join('').replace(/\?/g,'&')),k=new MessageChannel();
    h.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ausfall('helper core failed')};
@@ -120,6 +121,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='kerker'){Z.kerker=d.meld;try{window.dispatchEvent(new CustomEvent('at3:kerker',{detail:d.meld}))}catch(x){}}   // BG2: Kerkerbuch, nur bei Änderung (zustand.kerker)
    else if(d.art==='nacht'){Z.nacht=d.meld;try{window.dispatchEvent(new CustomEvent('at3:nacht',{detail:d.meld}))}catch(x){}}   // NA2: Nachtarbeit, nur bei Änderung
    else if(d.art==='haehne'){Z.haehne=d.meld;try{window.dispatchEvent(new CustomEvent('at3:haehne',{detail:d.meld}))}catch(x){}}   // HU2: Hahnenhof, nur bei Änderung
+   else if(d.art==='tiertraining'){Z.tiertraining=d.meld;try{window.dispatchEvent(new CustomEvent('at3:tiertraining',{detail:d.meld}))}catch(x){}}   // BT2: Tiertraining, nur bei Änderung (zustand.tiertraining)
    else if(d.art==='tieralbum'){try{window.dispatchEvent(new CustomEvent('at3:tieralbum',{detail:d.meld}))}catch(x){}}   // CE1: neuer Haken im Tieralbum
    else if(d.art==='suche'){Z.suche=d.meld;suchMeldung(d.meld)}   // TF3a: Suchtrupp, nur bei Änderung (zustand.suche)
    else if(d.art==='schmied'){Z.schmied=d.meld;try{window.dispatchEvent(new CustomEvent('at3:schmied',{detail:d.meld}))}catch(x){}}   // WS2: Schmied, nur bei Änderung (zustand.schmied)
@@ -156,6 +158,8 @@ function MLAUS(){return ((location.search||'').match(/[?&]ml([0-9]+[a-z]?)?=0(?!
 function TDAUS(){return ((location.search||'').match(/[?&]td([0-9]+[a-z]?)?=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}
 // HU2: Notausschalter der Phase HU (?hu=0, ?hu2=0, ?hu8a=0 …) an den Weltkern
 function HUAUS(){return ((location.search||'').match(/[?&]hu([0-9]+[a-z]?)?=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}
+// BT2: Notausschalter der Phase BT (?bt=0, ?bt1=0, ?bt2=0 …) an den Weltkern
+function BTAUS(){return ((location.search||'').match(/[?&]bt([0-9]+[a-z]?)?=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}
 // TF3a: Notausschalter der Phase TF (?tf=0, ?tf0=0, ?tf3a=0 …) an den Weltkern
 function TFAUS(){return ((location.search||'').match(/[?&]tf([0-9]+[a-z]?)?=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}
 // WS0: Notausschalter der Phase WS (?ws=0, ?ws0=0, ?ws3=0 …) an den Weltkern (waffen.js und die folgenden Schritte lesen dort self.location)

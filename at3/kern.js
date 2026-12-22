@@ -85,6 +85,8 @@ function HUH(){if(root.AT3HAHNHOF)return root.AT3HAHNHOF;if(typeof module!=='und
 function ALB(){if(root.AT3TIERALBUM)return root.AT3TIERALBUM;if(typeof module!=='undefined'&&module.exports)return require('./tieralbum.js');if(!ALB_V&&typeof root.importScripts==='function'){ALB_V=true;try{root.importScripts('tieralbum.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3TIERALBUM||null}var ALB_V=false;      // CE1: Tieralbum (z.gla.ce)
 var ALB_ARTEN={ceGesehen:1};
 var HUH_ARTEN={huKauf:1,huVerkauf:1,huSchlacht:1,huErgebnis:1};
+function BTT(){if(root.AT3TIERTRAINING)return root.AT3TIERTRAINING;if(typeof module!=='undefined'&&module.exports)return require('./tiertraining.js');if(typeof root.importScripts==='function'){try{root.importScripts('tiertraining.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3TIERTRAINING||null}      // BT2: Tiertraining (z.gla.bt)
+var BTT_ARTEN={btFrei:1,btFreiSorte:1};
 function NAZ(){if(root.AT3NACHTZUG)return root.AT3NACHTZUG;if(typeof module!=='undefined'&&module.exports)return require('./nachtzug.js');if(typeof root.importScripts==='function'){try{root.importScripts('nachtzug.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3NACHTZUG||null}      // NA2: Einsatz der Nachtarbeit (z.gla.na), erst mit dem ersten Befehl
 var BRD_V=false;function BRD(){if(root.AT3BARDE)return root.AT3BARDE;if(typeof module!=='undefined'&&module.exports)return require('./barde.js');if(!BRD_V&&typeof root.importScripts==='function'){BRD_V=true;try{root.importScripts('barde.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3BARDE||null}      // BD1: Meldungen für den Barden (z.bd)
 var BRD_ARTEN={bardeTopf:1,bardeStill:1};
@@ -214,7 +216,7 @@ var ARTEN={
 // Eine gemeinsame Prüfung für Annehmen (befehl) und Laden (ausStand): was angenommen wird, muss sich wartend speichern und wieder laden lassen.
 // Neue Befehlsarten nur hier eintragen: [Arten, Modul, Name der Prüfliste im Modul].
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],
- [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[RZ_ARTEN,RZG],[KER_ARTEN,KER],[HUH_ARTEN,HUH],[ALB_ARTEN,ALB],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[MAL_ARTEN,MAL],[DIE_ARTEN,DIE],[ATR_ARTEN,ATR],[OST_ARTEN,OST],[BRD_ARTEN,BRD]];
+ [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[RZ_ARTEN,RZG],[KER_ARTEN,KER],[HUH_ARTEN,HUH],[BTT_ARTEN,BTT],[ALB_ARTEN,ALB],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[MAL_ARTEN,MAL],[DIE_ARTEN,DIE],[ATR_ARTEN,ATR],[OST_ARTEN,OST],[BRD_ARTEN,BRD]];
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -255,6 +257,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(NAZ_ARTEN[b.art]){if(z.gla&&NAZ())NAZ().befehl(z,b.art,b.wert)}      // NA2
   else if(ALB_ARTEN[b.art]){if(z.gla&&ALB())ALB().befehl(z,b.art,b.wert)}      // CE1
   else if(HUH_ARTEN[b.art]){if(z.gla&&HUH())HUH().befehl(z,b.art,b.wert)}      // HU2
+  else if(BTT_ARTEN[b.art]){if(z.gla&&BTT())BTT().befehl(z,b.art,b.wert)}      // BT2
   else if(SUT_ARTEN[b.art]){if(z.gla&&SUT())SUT().befehl(z,b.art,b.wert)}      // TF3a
   else if(FUH_ARTEN[b.art]){if(FUH())FUH().befehl(z,b.art,b.wert)}      // MV2
   else if(KER_ARTEN[b.art]){if(KER())KER().befehl(z,b.art,b.wert)}      // BG2
