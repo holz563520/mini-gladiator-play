@@ -69,7 +69,7 @@ var API={AUS:AUS,sicht:sicht,gruende:gruende,truhen:truhen,wache:wache,folgeText
 if(NODE){module.exports=API;return}
 
 // ══════ Laden ══════
-var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),VS=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'81c4dd2c',GEH={};
+var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),VS=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'cdb623e4',GEH={};
 function hol(f){return GEH[f]||(GEH[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=BASIS+f+'?v='+VS;s.onload=ja;s.onerror=function(){delete GEH[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(da,f){return da()?Promise.resolve():hol(f)}
 function reihe(L){return L.reduce(function(p,e){return p.then(function(){return wenn(e[0],e[1])})},Promise.resolve())}
@@ -163,7 +163,7 @@ function bauen(o,ja){
  function raeume(){if(!S)return;if(S.b)root.AT3INNEN.frei(S.b);else if(S.f)S.f.frei();S=null;F.forEach(function(f){if(f.c)f.c.width=0;f.c=null})}
  function schl(typ,r){return typ+(typ==='raum'?r:'')}
  function zeig(typ,r){if(S&&S.key===schl(typ,r))return;raeume();TUER=SEIL=FACKEL=SACK=DUNKEL=0;BLENDE=1;var hh=o.haus,sd=mix((hh.k|0)*7919+(hh.q|0)*31+(r+2))%100000+1;S={key:schl(typ,r),typ:typ,r:r,da:false};
-  if(typ==='raum'){var I=root.AT3INNEN,q=N.h.raeume[r];S.b=I.baue({art:q.art,stil:hh.stil,stand:hh.stand,seed:sd,stufe:0,truhen:q.truhen});S.m=I.maler(S.b);S.P=I.plaetze(S.b);S.b.stufe=Math.min(3,DISP.g);raumStand(true)}
+  if(typ==='raum'){var I=root.AT3INNEN,q=N.h.raeume[r];S.b=I.baue({art:q.art,stil:hh.stil,stand:I.raumVon?I.raumVon(hh,r).stand:hh.stand/* NA6: Güte passt zum Haus */,seed:sd,stufe:0,truhen:q.truhen});S.m=I.maler(S.b);S.P=I.plaetze(S.b);S.b.stufe=Math.min(3,DISP.g);raumStand(true)}
   else{S.f=typ==='front'?root.AT3NACHTBILD.front({haus:hh.id,stil:hh.stil,seed:mix((hh.k|0)*7919+(hh.q|0))%100000+1}):root.AT3NACHTBILD.dach({stil:hh.stil,seed:mix(hh.q|0)%100000+1});S.m=S.f}}
  // Alles im Raum, was aus N folgt: Schläfer, Toter, Kerze, offene Truhen
  function raumStand(neu,M){if(!S||!S.b)return;var I=root.AT3INNEN,b=S.b,L=(o.haus.raeume[S.r].schlaefer||[]).slice(0,5),z=(M||N).z;if(neu)I.belege(b,L.map(function(nr){return SCHLAF[nr]||true}));if(z.tot&&S.r===N.h.ziel){var i=L.indexOf(o.haus.nr);if(i>=0)I.tot(b,i);I.kerze(b,0)}if(neu)truhen(M||N).forEach(function(q){if(q.raum===S.r&&q.auf)I.truhe(b,q.nr,1)})}
