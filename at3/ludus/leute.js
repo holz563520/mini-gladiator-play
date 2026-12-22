@@ -266,7 +266,7 @@ function ausweichen(dt){var A=SA,i;A.length=0;for(i=0;i<FA.length;i++)if(FA[i].s
   f.seitZiel=z;f.seite+=(z-f.seite)*Math.min(1,dt*5)}}
 
 // ── Karte beim Antippen ──
-function tun(f){var l=f.l;if(!l)return 'is around.';return (f.mode==='weg'?HIN:HIER)[l.tat]||'is around.'}
+function tun(f){var l=f.l;if(!l)return 'is around.';if(l.tat==='schmied'&&f.z&&f.z.hilft)return f.mode==='weg'?'is on his way to the forge. Grom is waiting. Grom hates waiting.':'is helping Grom at the forge. Still has both eyebrows.';return (f.mode==='weg'?HIN:HIER)[l.tat]||'is around.'}
 function karte(f){var el=D.querySelector('#ludus4 .l4karte');if(!el)return;var z=f.z||{},hp=z.hp==null?100:z.hp,vn=String(f.name).split(' ')[0];
  el.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+esc(f.name)+'</b><br><span class="leise">'+(z.alter?'Age '+(z.alter|0)+' · ':'')+'Health '+Math.round(hp)+'%'+(z.ruht?' · bedridden':'')+'</span>'+
   '<p>'+esc(vn)+' '+esc(tun(f))+'</p>';el.hidden=false;el.dataset.id='';M.karte=f.id;
@@ -291,7 +291,7 @@ setTimeout(wecken,0);
 // ── Drillglocke (UG7) ──
 var RUF={nr:0,an:false,uhr:0,t:0,seed:0},RUF_DAUER=45,RUF_MIN=90000,rufAlt=0,azAlt=0;
 function rufNr(){if(!RUF.an)return 0;var q=quelle(),um=q?q.uhr-RUF.uhr:-1;if(!q||(q.seed|0)!==RUF.seed||um<0||um>=RUF_DAUER&&jetzt()-RUF.t>=GLOCKE.MIN)RUF.an=false;return RUF.an?RUF.nr:0}
-function ruft(z){return !(z&&(z.ruht||z.hp!=null&&z.hp<50))}
+function ruft(z){return !(z&&(z.ruht||z.hilft||z.hp!=null&&z.hp<50))}
 var GLOCKE={DAUER:RUF_DAUER,MIN:RUF_MIN,nr:rufNr,ruft:ruft,slot:function(){return Math.floor(RUF.uhr/45)},aus:function(){RUF.an=false},
  laeuten:function(){var q=quelle(),n=0,id;if(!q||rufNr())return 0;for(id in q.per)if(ruft(q.per[id]))n++;if(n){RUF.nr++;RUF.an=true;RUF.uhr=q.uhr;RUF.t=jetzt();RUF.seed=q.seed|0}return n}};
 function rufen(R){for(var i=0;i<liste.length;i++){var l=R[liste[i].id];if(l&&l.tat!=='keller'&&ruft(liste[i].z))R[liste[i].id]={tat:'keller',ziel:'training-cellar',drinnen:true,ga:l.ga,pz:l.pz,gm:l.gm,bis:l.bis,slot:l.slot,ruf:true}}}

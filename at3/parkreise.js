@@ -13,6 +13,7 @@
 // Knotensuche wie einkauf.js (N12b2b), Ortsliste aus gladiatoren.js orteUm, Person anlegen und entfernen aus personen.js (dazu, weg).
 (function(root){
 'use strict';
+function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // WS9b: wer Grom in der Schmiede hilft, ist nicht frei
 var STAND=1, TAG=12000, WX=614400, MAX=8, MAXZ=8, MAXT=8, MAX_BEI=4096, UMWEG=13, TEMPO=20, MIN_T=200, M31=2147483647;
 var A_ARENA=11, A_FORT=14;
 var KEEP=['darf','f0','f1','f2','f3','f4','f5','f6','e0','e1','e2','e3','e4','e5','e6','n0','n1','n2','n3','n4','n5','n6'];      // Fähigkeiten und Erfahrung der Person
@@ -33,7 +34,7 @@ function gr(z){var P=z.prk;return P.gr||(P.gr=neu())}
 function park(z,i){var P=z.prk;return P&&P.n[i]||null}
 function imZug(R,id){for(var k=0;k<R.zug.length;k++)if(R.zug[k].L.some(function(e){return e.id===id}))return true;return false}
 // Darf dieser Gladiator aus Park 0 fort? Lebt, nicht schwer verletzt, nicht zur Arena gerufen, auf keinem Angriff, keinem Fang, nicht im Termin
-function frei0(z,id){var a=z.gla,P=PERS(),r=a&&a.per[id],c=z.per&&P.finde(z.per,id);if(!r||!c||!r.g||r.g.dead||(r.zustand&&r.zustand.tot)||r.ruht)return false;
+function frei0(z,id){var a=z.gla,P=PERS(),r=a&&a.per[id],c=z.per&&P.finde(z.per,id);if(SMH(z,id)||!r||!c||!r.g||r.g.dead||(r.zustand&&r.zustand.tot)||r.ruht)return false;
  if(c.auf===A_ARENA||c.auf===A_FORT)return false;var T=a.ar&&a.ar.termin;if(T&&T.ids.indexOf(id)>=0)return false;
  var A=a.ang;if(A&&A.zug.some(function(t){return t.ids.indexOf(id)>=0}))return false;
  if(a.fa&&root.AT3FREMDARENA&&root.AT3FREMDARENA.weg(z,id))return false;      // N18c5a: unterwegs zur fremden Arena

@@ -15,6 +15,7 @@
 // Notausschalter ?mv=0 und ?mv2=0: niemand fährt mehr los; wer unterwegs ist, handelt zu Ende und kommt heim. z.fu bleibt gespeichert.
 (function(root){
 'use strict';
+function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // WS9b: wer Grom in der Schmiede hilft, ist nicht frei
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',GEH={};
 function mod(g,f){if(root[g])return root[g];if(NODE)return require('./'+f);if(!GEH[g]&&typeof root.importScripts==='function'){GEH[g]=1;try{root.importScripts(f+Q)}catch(e){}}return root[g]||null}
 function RS(){return root.AT3REISEN||(NODE?require('./reisen.js'):null)}      // nur, wenn die Reisen schon laufen
@@ -49,7 +50,7 @@ function vorab(z,fertig){if(D||FEHL>2||!z.fu)return true;if(LADEN)return false;v
 // ── Zieher ──
 function karreVon(z,id){var F=z.fu?z.fu.f:[];for(var i=0;i<F.length;i++)if(!F[i].za&&F[i].ids.indexOf(id)>=0)return F[i].nr;return 0}      // MV7a: Ochsen sind keine Gladiatoren
 function weg(z,id){return karreVon(z,+id)>0}
-function frei(z,id){var a=z.gla,r=a&&a.per[id],c=z.per&&PERS().finde(z.per,id),T=a&&a.ar&&a.ar.termin;if(!r||!c||!r.g||r.g.dead||r.zustand&&r.zustand.tot||r.ruht||weg(z,id))return false;
+function frei(z,id){var a=z.gla,r=a&&a.per[id],c=z.per&&PERS().finde(z.per,id),T=a&&a.ar&&a.ar.termin;if(SMH(z,id)||!r||!c||!r.g||r.g.dead||r.zustand&&r.zustand.tot||r.ruht||weg(z,id))return false;
  if(c.auf===A_FORT||c.auf===A_ARENA||T&&T.ids.indexOf(id)>=0)return false;      // A_FORT: Angriff, fremde Arena, Turnier
  return !['ang','fa'].some(function(k){var A=a[k];return A&&A.zug&&A.zug.some(function(t){return t.ids&&t.ids.indexOf(id)>=0})})}
 function fortSchicken(z,ids){var P=PERS();ids.forEach(function(id){var c=P.finde(z.per,id);P.los(z.per,c);c.auf=A_FORT;P.geh(z,c,z.gla.sx,z.gla.sy);z.gla.per[id].fut=tagVon(z)});z.gla.zaehler++}

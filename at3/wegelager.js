@@ -11,6 +11,7 @@
 // Notausschalter ?wl=0 oder ?wl3=0: niemand zieht los, eine Bande draußen geht mit ihrer Beute heim.
 (function(root){
 'use strict';
+function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // WS9b: wer Grom in der Schmiede hilft, ist nicht frei
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',GEH={};
 var AUS=/[?&]wl3?=0(?![0-9])/.test(Q);
 function mod(g,f){if(root[g])return root[g];if(GEH[g])return null;if(NODE){try{return require('./'+f)}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e;GEH[g]=1;return null}}
@@ -85,7 +86,7 @@ function notiz(z,m){var W=z.gla.wl;m.tick=z.tick;W.log.push(m);while(W.log.lengt
 // ── Wer ist fort? ──
 function weg(z,id){var W=wl(z);id=+id;return !!W&&(!!W.b&&W.b.ids.indexOf(id)>=0||W.tr.some(function(t){return t.ids.indexOf(id)>=0}))}
 function gesund(z,id){var r=z.gla.per[id];return !!r&&!!r.g&&!r.g.dead&&!(r.zustand&&r.zustand.tot)&&!r.ruht}
-function frei(z,id){var a=z.gla,c=z.per&&PERS().finde(z.per,id),T=a.ar&&a.ar.termin;if(!c||!gesund(z,id)||c.auf===A_FORT||c.auf===A_ARENA||T&&T.ids.indexOf(id)>=0)return false;return !weg(z,id)&&!GLA().unterwegs(z,id)}
+function frei(z,id){var a=z.gla,c=z.per&&PERS().finde(z.per,id),T=a.ar&&a.ar.termin;if(SMH(z,id)||!c||!gesund(z,id)||c.auf===A_FORT||c.auf===A_ARENA||T&&T.ids.indexOf(id)>=0)return false;return !weg(z,id)&&!GLA().unterwegs(z,id)}
 function haken(){var A=root.AT3ANGRIFFZUG||(NODE?require('./angriffzug.js'):null);if(!A||A._wl)return;var alt=A.weg;A._wl=1;A.weg=function(z,id){return weg(z,id)||alt(z,id)}}
 // Befehle, die selbst nicht nachsehen (Arena, Angriff): ja = hier abgelehnt
 function sperrt(z,art,w){if(art!=='arenaTermin'&&art!=='angriff'||!w.ids.some(function(id){return weg(z,id)}))return false;var a=z.gla,m={tick:z.tick,ok:0,grund:'nobody'};

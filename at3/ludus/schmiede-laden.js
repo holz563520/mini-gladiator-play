@@ -3,6 +3,7 @@
 // Power, Vergleich mit dem stärksten getragenen Stück derselben Sorte, Buy und Not that one; dazu die Werkbank mit Repair und Refine.
 // WS9a: Grom schmiedet von selbst, zu kaufen gibt es nichts mehr. Statt Weapons und Armour zeigt das Blatt Fresh from the anvil (Material von heute, Schalter fürs Feuer, die Stücke der letzten
 // zehn Tage mit Vergleich, Material und To the stall) und Recipes; die Werkbank nennt keine Preise mehr. Entscheidet die Meldung des Weltkerns (Feld ws9); mit ?ws9=0 der Laden wie nach WS5.
+// WS9b: Reiter Helpers: bis zu drei eigene Gladiatoren zuteilen (To the forge) und zurückholen (Send him back), Befehl schmiedHelfer; was es kostet, steht über der Auswahl. ?ws9b=0: ohne diesen Reiter.
 // Gerechnet wird im Weltkern (schmied.js: schmiedDaten, Befehle schmiedKauf, schmiedNein, schmiedRep, schmiedVerfeinern; waffenkammer.js: glaDaten kammer), hier nur gezeigt.
 // Wiederverwendet: Großaufnahme (nahaufnahme.js, Originalfigur Grom aus dist/grom.js), Waffenbilder (waffenliste.js _.malen), Namen aus waffenbrief-en.json. Zahlen aus 1.0 data.js itemStats,
 // itemPrice, repairCost und forge.js refineCost als Abschrift in R (waffen.js ist im Hauptkern nicht geladen), verglichen in tests/at3-ws5.cjs.
@@ -53,8 +54,8 @@ function glad(){return PROBE?PROBE.glad&&PROBE.glad():root.AT3SPIEL&&AT3SPIEL.gl
 function gold(){var K=kern();return K&&K.zustand?K.zustand.gold|0:0}
 function frage(w){var K=kern();return K&&K.glaDaten?K.glaDaten({kammer:w}):Promise.resolve(null)}
 // Befehl schicken und auf seine Quittung warten: {ok, grund, gold}
-function tu(art,id){var K=kern(),markt=art==='standHin',m=quelle(),n=m&&m.q?m.q.n:0,bis=jetzt()+8000;function quelle(){return markt?K&&K.zustand&&K.zustand.waffenstand:meldung()}
- if(!K)return Promise.resolve({ok:0,grund:'zeit'});K.befehl(art,markt?{ids:[id]}:art==='schmiedFeuer'?{an:+id}:{id:id});
+function tu(art,id,an){var K=kern(),markt=art==='standHin',m=quelle(),n=m&&m.q?m.q.n:0,bis=jetzt()+8000;function quelle(){return markt?K&&K.zustand&&K.zustand.waffenstand:meldung()}
+ if(!K)return Promise.resolve({ok:0,grund:'zeit'});K.befehl(art,markt?{ids:[id]}:art==='schmiedFeuer'?{an:+id}:art==='schmiedHelfer'?{pid:+id,an:an}:{id:id});
  return new Promise(function(ok){(function wart(){var a=quelle(),q=a&&a.q;if(q&&q.n!==n&&q.art===art&&(markt||art==='schmiedFeuer'||q.id===id))return ok(q);if(jetzt()>bis)return ok({ok:0,grund:'zeit'});setTimeout(wart,40)})()})}
 function name(s){var n=(WT.guete[s.q|0]||'')+' '+(WT.stueck[s.def]||s.def);return n.charAt(0).toUpperCase()+n.slice(1)}
 
@@ -62,7 +63,8 @@ function name(s){var n=(WT.guete[s.q|0]||'')+' '+(WT.stueck[s.def]||s.def);retur
 var P=null,OFFEN=false,DAT=null,NR=0,S={reiter:'weapon',auf:'',n:0},WARTE='',MELD='',UHR=0,BUHR=0,VERSUCH=0,GOLD=-1,SEIT=0,KZ='',GLAD=null;
 var VERGL={},BANK=null,stat={offen:0,bauMs:0,bauMax:0,zeilen:0,kaeufe:0,nah:0};
 function neun(){var m=meldung();return !!(m&&m.ws9)}      // WS9a: Schmiede statt Laden
-function reiter(){return neun()?['frisch','bank','rezepte']:['weapon','armor','bank']}
+function helferDa(){var m=meldung();return !!(m&&m.ws9b)}
+function reiter(){return neun()?helferDa()?['frisch','helfer','bank','rezepte']:['frisch','bank','rezepte']:['weapon','armor','bank']}
 function sprueche(){return neun()?'sprueche9':'sprueche'}
 function el(q){return P&&P.querySelector(q)}
 function bauen(){if(P)return;stil();P=D.createElement('div');P.id='ws5';P.hidden=true;P.setAttribute('role','dialog');P.setAttribute('aria-label',t('titel'));
@@ -78,9 +80,9 @@ function zu(){if(!OFFEN)return false;OFFEN=false;NR++;P.hidden=true;D.documentEl
  var k=karte();if(k&&k.dataset.id==='forge')k.hidden=true;if(L4.ruhe&&!(root.L4U&&L4U.offen&&L4U.offen()))L4.ruhe(false);return true}
 // Neu holen, wenn der Schmied etwas meldet (neuer Tag, Kauf); das Alte bleibt stehen, bis das Neue da ist
 function hole(){var K=kern(),nr=++NR,m=meldung();KZ=m?m.z+':'+m.tag:'';if(!K||!K.schmiedDaten)return Promise.resolve();return K.schmiedDaten().then(function(d){if(nr!==NR||!OFFEN)return;DAT=d;zeichne()})}
-function blick(){if(!OFFEN)return;goldNeu();var m=meldung();if(m&&!WARTE&&m.z+':'+m.tag!==KZ)hole();var g=glad();if(g!==GLAD){GLAD=g;if(neun()){if(S.reiter==='frisch'&&!WARTE)hole()}else if(S.auf&&S.reiter!=='bank')vergleichHolen(S.auf)}}
+function blick(){if(!OFFEN)return;goldNeu();var m=meldung();if(m&&!WARTE&&m.z+':'+m.tag!==KZ)hole();var g=glad();if(g!==GLAD){GLAD=g;if(neun()){if((S.reiter==='frisch'||S.reiter==='helfer')&&!WARTE)hole()}else if(S.auf&&S.reiter!=='bank')vergleichHolen(S.auf)}}
 function goldNeu(){var g=gold();if(g===GOLD)return;GOLD=g;el('.ws5gold').textContent=t('gold',{g:zahl(g)});knoepfe()}
-function knoepfe(){[].forEach.call(P.querySelectorAll('[data-preis]'),function(b){b.disabled=!!WARTE||GOLD<+b.dataset.preis||!!b.dataset.zu});[].forEach.call(P.querySelectorAll('[data-ws5="nein"],[data-ws5="stand"],[data-ws5="feuer"]'),function(b){b.disabled=!!WARTE})}
+function knoepfe(){[].forEach.call(P.querySelectorAll('[data-preis]'),function(b){b.disabled=!!WARTE||GOLD<+b.dataset.preis||!!b.dataset.zu});[].forEach.call(P.querySelectorAll('[data-ws5="nein"],[data-ws5="stand"],[data-ws5="feuer"],[data-ws5="hilf"],[data-ws5="zurueck"]'),function(b){b.disabled=!!WARTE||!!b.dataset.zu})}
 var MUHR=0;function melde(m){MELD=m||'';clearTimeout(MUHR);var e=el('.ws5meld');if(!e)return;e.textContent=MELD;e.hidden=!MELD;if(MELD)MUHR=setTimeout(function(){melde('')},9000)}
 
 // ══════ Grom spricht ══════
@@ -99,10 +101,10 @@ function schatten(cv){var g=cv.getContext('2d');g.fillStyle='#15110e';g.fillRect
 // ══════ Auslage ══════
 function zeichne(){if(!OFFEN)return;var t0=jetzt(),n={weapon:0,armor:0},H,e=el('.ws5inhalt');
  if(DAT)DAT.auslage.forEach(function(o){n[o.stueck.kind==='weapon'?'weapon':'armor']++});
- if(DAT&&DAT.frisch)n.frisch=DAT.frisch.length;
+ if(DAT&&DAT.frisch)n.frisch=DAT.frisch.length;if(DAT&&DAT.helfer)n.helfer=DAT.helfer.length;
  var rh=reiter().map(function(r){return '<button role="tab" class="knopf" data-ws5="reiter" data-id="'+r+'" aria-selected="'+(S.reiter===r)+'">'+ESC(t('reiter.'+r))+(n[r]!=null&&DAT?' <small>'+n[r]+'</small>':'')+'</button>'}).join('');
  var re=el('.ws5reiter');if(re._h!==rh){re._h=rh;re.innerHTML=rh}
- if(!DAT)H=[leise(t('laedt'))];else if(S.reiter==='bank')H=bankHtml();else if(neun())H=!DAT.frisch?[leise(t('laedt'))]:S.reiter==='rezepte'?rezepteHtml():frischHtml();else H=ladenHtml();
+ if(!DAT)H=[leise(t('laedt'))];else if(S.reiter==='bank')H=bankHtml();else if(neun())H=!DAT.frisch?[leise(t('laedt'))]:S.reiter==='rezepte'?rezepteHtml():S.reiter==='helfer'?helferHtml():frischHtml();else H=ladenHtml();
  if(setze(e,H))bilderBald();knoepfe();
  var ms=jetzt()-t0;stat.zeilen=e.querySelectorAll('.ws5z').length;if(ms>stat.bauMax)stat.bauMax=ms}
 function leise(s){return '<p class="leise">'+ESC(s)+'</p>'}
@@ -133,7 +135,7 @@ function liste9(L){return L.map(function(x){return t(x[2]?x[2]<x[1]?'ware.teil':
 function heuteHtml(){var L=DAT.frisch.filter(function(e){return e.tag===DAT.tag&&!e.g}),M={},g=0,A=[],h='<div class="ws9karte"><b>'+ESC(t('heute.titel'))+'</b>';
  L.forEach(function(e){g+=e.gold;e.mat.forEach(function(x){var m=M[x[0]];if(!m)A.push(m=M[x[0]]=[x[0],0,0]);m[1]+=x[1];m[2]+=x[2]})});
  h+=L.length?'<span>'+ESC(liste9(A))+'</span><span>'+ESC(tz('heute.gold',L.length,{g:zahl(g)}))+'</span>':'<span>'+ESC(t('kalt.'+(DAT.kalt||3)))+'</span>';
- h+='<span class="leise">'+ESC(!DAT.feuer?t('morgen.aus'):DAT.grenze>0?t('morgen',{g:zahl(DAT.grenze)}):t('morgen.leer'))+'</span>';
+ h+='<span class="leise">'+ESC(!DAT.feuer?t('morgen.aus'):DAT.grenze>0?t('morgen',{g:zahl(DAT.grenze),a:DAT.anteil||10}):t('morgen.leer'))+'</span>';
  return h+'<button class="knopf" data-ws5="feuer" data-id="'+(DAT.feuer?0:1)+'">'+ESC(t(DAT.feuer?'feuer.aus':'feuer.an'))+'</button></div>'}
 function vergleich9(e,p){if(e.wo==='mann')return '<em class="gut">'+ESC(t('wo.mann',{wer:e.wer||t('jemand')}))+'</em>';if(e.wo!=='kammer')return '<em>'+ESC(t('wo.'+e.wo))+'</em>';
  var b=DAT.best[e.def];if(!b)return '<em>'+ESC(t('keiner'))+'</em>';var q=power({q:b.q,forgeQuality:b.f,zustand:b.zustand,sharp:b.sharp,fein:b.fein}),d=p-q,w={d:Math.abs(d),p:q,wer:b.wer||t('jemand')};
@@ -143,7 +145,7 @@ function frischZeile(e){var s={kind:e.kind,def:e.def,q:e.q,material:e.material,f
   '<span>'+ESC(s.def==='net'?t('wert.net'):t('wert.'+s.kind,{w:wirkung(s).toFixed(1)}))+' · '+ESC(t('power',{p:p}))+'</span>'+vergleich9(e,p)+
   '<small>'+ESC(e.g?t('geschenk'):(e.tag===DAT.tag?t('alt.heute'):t('alt.tag',{n:e.tag}))+' · '+t(e.gold?'material':'material.lager',{was:liste9(e.mat),g:zahl(e.gold)}))+'</small></div>'+
   (e.wo==='kammer'&&MARKT?'<div class="ws5kn"><button class="knopf" data-ws5="stand" data-id="'+ESC(e.id)+'">'+ESC(t('stand',{p:zahl(standPreis(s))}))+'</button></div>':'')+'</div>'}
-function frischHtml(){var L=DAT.frisch.slice().sort(function(a,b){return b.tag-a.tag||(a.g|0)-(b.g|0)}),A=[heuteHtml(),leise(t('frisch.text'))];if(!L.length)A.push('<p>'+ESC(t('frisch.leer'))+'</p>');
+function frischHtml(){var L=DAT.frisch.slice().sort(function(a,b){return b.tag-a.tag||(a.g|0)-(b.g|0)}),A=[heuteHtml(),leise(t('frisch.text',{n:DAT.stuecke||2}))];if(!L.length)A.push('<p>'+ESC(t('frisch.leer'))+'</p>');
  L.slice(0,S.n).forEach(function(e){A.push(frischZeile(e))});if(L.length>S.n)A.push('<button class="knopf ws5mehr" data-ws5="mehr">'+ESC(t('mehr'))+'</button>');A.push(leise(t('werkzeug')));return A}
 // Je Sorte (Rüstung je Stoff): was Grom kann, was als Nächstes fehlt und woher es kommt
 function rezepteHtml(){var da={},B={},A=[leise(t('rez.text'))];DAT.rezepte.forEach(function(i){da[i]=1});Object.keys(DAT.koennen).forEach(function(k){var r=regal(k.split('/')[1]);(B[r]=B[r]||[]).push(k)});
@@ -152,6 +154,19 @@ function rezepteHtml(){var da={},B={},A=[leise(t('rez.text'))];DAT.rezepte.forEa
     var n=WT.stueck[k.split('/')[1]];h+='<div class="ws9rez"><b>'+ESC(n.charAt(0).toUpperCase()+n.slice(1)+(m?', '+WT.mat[m]:''))+'</b><span>'+ESC(K.length?t('rez.kann',{l:K.map(function(q){return WT.guete[q]}).join(', ')}):t('rez.nichts'))+'</span><span class="leise">'+ESC(nx<7?t('rez.fehlt',{q:WT.guete[nx]}):t('rez.alles'))+'</span></div>'});
    if(S.auf===r)h+=koennenHtml([{stueck:{kind:k.split('/')[0],def:k.split('/')[1]}}])+(k==='weapon/net'?'':leise(t(DAT.verfeinern.indexOf(k)>=0?'rez.fein':'rez.feinNicht')))});
   A.push(kopfHtml(r,WT.regal[r],best<0?t('rez.nichts'):t('rez.bis',{q:WT.guete[best]}))+(S.auf===r?'<div class="ws5liste">'+h+'</div>':''))});return A}
+
+// ══════ WS9b: Helpers ══════
+function tageHtml(n){var L=DAT.lehrzeit;return n>=L?t('helfer.gelehrt'):tz('helfer.rest',L-n)}
+function kannText(e){return e.tage>=DAT.lehrzeit?t('helfer.fertig'):e.kann==null?t('helfer.fremd'):e.kann?tz('helfer.kann',e.kann):t('helfer.nichts')}
+function mannHtml(e,h,kn){return '<div class="ws9mann" data-id="'+e.pid+'"><div class="ws5tx"><b>'+ESC(e.name)+'</b>'+h+'</div>'+kn+'</div>'}
+function helferHtml(){if(!DAT.helfer)return [leise(t('laedt'))];var H=DAT.helfer,frei=DAT.helferMax-H.length,l=DAT.lehre,A=['<div class="ws9karte"><b>'+ESC(t('helfer.titel',{n:H.length,m:DAT.helferMax}))+'</b><span>'+ESC(t('helfer.preis'))+'</span><span>'+ESC(t('helfer.gewinn',{l:DAT.lehrzeit}))+'</span>'+
+   '<span class="leise">'+ESC(t(!DAT.feuer?'helfer.aus':DAT.grenze>0?'helfer.morgen':'morgen.leer',{n:DAT.stuecke,g:zahl(DAT.grenze)}))+'</span></div>'];
+ if(l)A.push(leise(tz('helfer.lehre',l.n,{wer:l.name,tag:l.tag})));
+ H.forEach(function(e){A.push(mannHtml(e,'<span>'+ESC(t(e.liegt?'helfer.liegt':e.neu?'helfer.neu':'helfer.da'))+'</span><small>'+ESC(tageHtml(e.tage)+' '+kannText(e))+'</small>','<div class="ws5kn"><button class="knopf" data-ws5="zurueck" data-id="'+e.pid+'">'+ESC(t('helfer.zurueck'))+'</button></div>'))});
+ A.push('<p><b>'+ESC(t(!frei?'helfer.voll':DAT.leute.length?'helfer.wahl':'helfer.keiner'))+'</b></p>');
+ DAT.leute.slice(0,S.n).forEach(function(e){A.push(mannHtml(e,'<span>'+ESC(e.grund?t('helfer.grund.'+e.grund):t('helfer.hp',{n:e.hp}))+'</span><small>'+ESC((e.tage&&e.tage<DAT.lehrzeit?tageHtml(e.tage)+' ':'')+kannText(e))+'</small>',
+  e.grund?'':'<div class="ws5kn"><button class="knopf" data-ws5="hilf" data-id="'+e.pid+'"'+(frei?'':' data-zu="1" disabled')+'>'+ESC(t('helfer.hin'))+'</button></div>'))});
+ if(DAT.leute.length>S.n)A.push('<button class="knopf ws5mehr" data-ws5="mehr">'+ESC(t('mehr'))+'</button>');return A}
 
 // ══════ Werkbank ══════
 // BANK = {u: Übersicht, L: {id: {z: Zeilen, fertig, laedt, holt()}}, n: gezeigte Zeilen}; id „mann“ = alles Getragene, sonst ein Regal
@@ -186,12 +201,13 @@ function bilder(){clearTimeout(BUHR);BUHR=0;var W=root.AT3WAFFENLISTE,offen=0,t0
 // Der Klick desselben Fingertippens, das die Forge getroffen hat, landet auf dem frischen Blatt: erst nach 400 ms zählen
 function klick(e){if(Date.now()-SEIT<400)return;if(e.target===P){zu();return}var b=e.target.closest?e.target.closest('[data-ws5]'):null;if(!b||b.disabled)return;var a=b.dataset.ws5,id=b.dataset.id;
  if(a==='zu')zu();else if(a==='rede')rede(wahl(sprueche()));
- else if(a==='reiter'){if(S.reiter===id)return;S.reiter=id;S.auf='';melde('');if(id==='bank'){BANK=null;bankHolen()}zeichne();if(neun()){var le=el('.ws5leib'),oben=el('.ws5grom').offsetHeight+16;if(le.scrollTop>oben)le.scrollTop=oben}}
+ else if(a==='reiter'){if(S.reiter===id)return;S.reiter=id;S.auf='';S.n=FRISCH;melde('');if(id==='bank'){BANK=null;bankHolen()}zeichne();if(neun()){var le=el('.ws5leib'),oben=el('.ws5grom').offsetHeight+16;if(le.scrollTop>oben)le.scrollTop=oben}}
  else if(a==='art'){S.auf=S.auf===id?'':id;if(S.auf){if(S.reiter==='bank'){BANK.n=ZEILEN;nachladen(id)}else if(!neun())vergleichHolen(id)}zeichne()}
  else if(a==='mehr'&&S.reiter==='frisch'){S.n=1e3;zeichne()}
+ else if(a==='mehr'&&S.reiter==='helfer'){S.n+=ZEILEN;zeichne()}
  else if(a==='mehr'){BANK.n+=ZEILEN;nachladen(S.auf);zeichne()}
- else if(!WARTE){if(a==='kauf')tun('schmiedKauf',id,'danke',t('kauf.danach'));else if(a==='stand')tun('standHin',id,'markt',t('stand.danach'));else if(a==='feuer')tun('schmiedFeuer',id,id==='1'?'feuerAn':'feuerAus','');else if(a==='nein')tun('schmiedNein',id,'beleidigt','');else if(a==='rep')tun('schmiedRep',id,'repariert','');else if(a==='fein')tun('schmiedVerfeinern',id,'verfeinert','')}}
-function tun(art,id,lob,text){WARTE=id;melde(t(neun()?'wartet9':'wartet'));knoepfe();return tu(art,id).then(function(q){var bank=art==='schmiedRep'||art==='schmiedVerfeinern';if(!OFFEN){WARTE='';return}
+ else if(!WARTE){if(a==='kauf')tun('schmiedKauf',id,'danke',t('kauf.danach'));else if(a==='stand')tun('standHin',id,'markt',t('stand.danach'));else if(a==='feuer')tun('schmiedFeuer',id,id==='1'?'feuerAn':'feuerAus','');else if(a==='hilf')tun('schmiedHelfer',id,'helferHin','',1);else if(a==='zurueck')tun('schmiedHelfer',id,'helferZurueck','',0);else if(a==='nein')tun('schmiedNein',id,'beleidigt','');else if(a==='rep')tun('schmiedRep',id,'repariert','');else if(a==='fein')tun('schmiedVerfeinern',id,'verfeinert','')}}
+function tun(art,id,lob,text,an){WARTE=id;melde(t(neun()?'wartet9':'wartet'));knoepfe();return tu(art,id,an).then(function(q){var bank=art==='schmiedRep'||art==='schmiedVerfeinern',lehr=art==='schmiedHelfer'&&!an&&q.ok&&DAT&&DAT.helfer&&DAT.helfer.some(function(e){return e.pid===+id&&e.tage>=DAT.lehrzeit});if(lehr)lob='helferGelehrt';if(!OFFEN){WARTE='';return}
   return (bank?stueckNeu(id):Promise.resolve()).catch(function(){}).then(function(){WARTE='';if(!OFFEN)return;if(q.ok&&art==='schmiedKauf')stat.kaeufe++;var s=q.ok?wahl(lob):t((art==='standHin'?'stand.nein.':'nein.')+q.grund)||t('nein.zeit'),weg=el('.ws5leib').scrollTop>90;melde([weg?'“'+s+'”':'',q.ok?text:''].filter(Boolean).join(' '));rede(s);goldNeu();knoepfe();return hole()})})}
 
 // ── Groms eigene Karte (grom.js) bleibt, wie sie ist, und bekommt oben einen Knopf in den Laden ──
@@ -211,7 +227,7 @@ function stil(){if(D.getElementById('ws5Css'))return;var c=D.createElement('styl
  '#ws5 .ws5fest{position:sticky;top:0;background:var(--papier);padding:4px 0;z-index:1}#ws5 .ws5reiter{display:flex;gap:5px}#ws5 .ws5reiter .knopf{flex:1 1 auto;min-height:46px;padding:6px 4px;font-size:19px}#ws5 .ws5reiter [aria-selected=true]{background:var(--knopf-an);box-shadow:inset 3px 3px 0 var(--tinte2)}#ws5 .ws5reiter small{color:var(--tinte2);font-size:17px}'+
  '#ws5 .ws5meld{margin:6px 0 0;background:var(--knopf-an);border:2px solid var(--rand);padding:6px 8px}#ws5 .ws5art{display:grid;grid-template-columns:20px 1fr auto;align-items:center;width:100%;text-align:left;min-height:48px;margin-top:5px;padding:6px 10px 6px 6px;background:var(--knopf);border:0;box-shadow:inset -3px -3px 0 var(--tinte2),inset 3px 3px 0 var(--knopf-an);color:var(--tinte);font-size:21px;line-height:1.1;cursor:pointer}#ws5 .ws5art b{font-weight:normal}#ws5 .ws5art i{font-style:normal}#ws5 .ws5art span{font-size:17px;text-align:right}'+
  '#ws5 .ws5liste{padding:2px 2px 6px;border-left:3px solid var(--papier2);padding-left:7px}#ws5 .ws5z{display:grid;grid-template-columns:56px 1fr;gap:4px 10px;padding:9px 0;border-bottom:1px dotted var(--rand);content-visibility:auto;contain-intrinsic-size:auto 170px}#ws5 .ws5z canvas{width:56px;height:64px;align-self:start}#ws5 .ws5tx{min-width:0}#ws5 .ws5tx>*{display:block;font-style:normal}#ws5 .ws5tx b{font-weight:normal;font-size:22px}#ws5 .ws5tx small{font-size:17px;color:var(--tinte2)}#ws5 .ws5tx em{font-size:18px}'+
- '#ws5 .ws5g0,#ws5 .ws5g1{color:var(--blut)}#ws5 .ws5g3,#ws5 .ws5g4{color:var(--gut)}#ws5 .ws5kn{grid-column:1/3;display:flex;gap:6px}#ws5 .ws5kn .knopf{flex:1 1 50%;min-height:46px;padding:6px 4px;font-size:19px;line-height:1}#ws5 .knopf[disabled]{opacity:.45;cursor:default}#ws5 .ws5mehr{width:100%;min-height:46px;margin-top:8px}#ws5 .ws9karte{border:2px solid var(--rand);background:var(--papier2);padding:8px;margin-top:4px}#ws5 .ws9karte>*{display:block;margin:0 0 5px}#ws5 .ws9karte b,#ws5 .ws9rez b{font-weight:normal;font-size:22px}#ws5 .ws9karte .knopf{width:100%;min-height:46px;margin:4px 0 0}#ws5 .ws9rez{padding:6px 0;border-bottom:1px dotted var(--rand)}#ws5 .ws9rez>*{display:block}@media(max-height:520px){#ws5 .ws5nah{width:170px}}';
+ '#ws5 .ws5g0,#ws5 .ws5g1{color:var(--blut)}#ws5 .ws5g3,#ws5 .ws5g4{color:var(--gut)}#ws5 .ws5kn{grid-column:1/3;display:flex;gap:6px}#ws5 .ws5kn .knopf{flex:1 1 50%;min-height:46px;padding:6px 4px;font-size:19px;line-height:1}#ws5 .knopf[disabled]{opacity:.45;cursor:default}#ws5 .ws5mehr{width:100%;min-height:46px;margin-top:8px}#ws5 .ws9karte{border:2px solid var(--rand);background:var(--papier2);padding:8px;margin-top:4px}#ws5 .ws9karte>*{display:block;margin:0 0 5px}#ws5 .ws9karte b,#ws5 .ws9rez b{font-weight:normal;font-size:22px}#ws5 .ws9karte .knopf{width:100%;min-height:46px;margin:4px 0 0}#ws5 .ws9rez{padding:6px 0;border-bottom:1px dotted var(--rand)}#ws5 .ws9rez>*{display:block}#ws5 .ws9mann{padding:7px 0;border-bottom:1px dotted var(--rand)}#ws5 .ws9mann .ws5tx>*{display:block}#ws5 .ws9mann .ws5kn{margin-top:5px}@media(max-height:520px){#ws5 .ws5nah{width:170px}}';
  D.head.appendChild(c)}
 
 root.L4SCHMIEDLADEN={R:R,bereit:bereit,laden:BEREIT,zeige:zeige,zu:zu,offen:function(){return OFFEN},lage:function(){return{reiter:S.reiter,auf:S.auf,warte:WARTE,meld:MELD,satz:SATZ,tag:DAT&&DAT.tag,n:DAT?DAT.auslage.length:0,frisch:DAT&&DAT.frisch?DAT.frisch.length:0,feuer:DAT?DAT.feuer:null,bank:BANK&&BANK.u?Object.keys(BANK.L).map(function(k){var l=BANK.L[k];return[k,l.z.length,l.fertig,l.laedt]}):null}},

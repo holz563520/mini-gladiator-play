@@ -485,6 +485,7 @@ var UEB=KK.UEBUNGEN={
  klettern:{treffer:6,dauer:[140,110,90,90,100,130,140,110,90,90,100,130]},
  balancieren:{treffer:6,dauer:[140,130,130,120,140,60,150,100,110,120,120,140]},
  boxen:{treffer:7,dauer:[120,90,90,90,110,120,120,70,90,90,130,110]},
+ pruefling:{treffer:9,dauer:[90,90,90,90,90,90,90,90,200,200,120,120]},      // KH7: Stationen im Assessment Center, mit hand
  ziehen:{treffer:6,dauer:[110,90,90,90,100,120,170,110,90,90,90,110]},      // UG4a: am Seil ziehen und nachgreifen; Klimmzug (Hände an der Stange, wer zeichnet, hebt die Figur)
  klimmzug:{treffer:6,dauer:[220,130,110,110,120,150,240,170,100,100,130,200]},
  deichsel:{treffer:3,dauer:[90,80,80,90,80,80,90,80,80,90,80,80]},      // MV5 (MARKT_FAHRPLAN.md): Karren an der Deichsel ziehen (Hände hinter dem Leib am Querholz); Last auf dem Kopf tragen (0–7 gehen, 8–11 abwerfen);
@@ -526,6 +527,10 @@ var HALT={
   [7,-6,3,-48,16,-57,7,0,-9,0,-.09],[3,11,38,-60,6,-54,10,0,-6,-1,.1],[3,10,36,-59,6,-54,10,0,-6,-1,.09],[3,4,22,-56,10,-55,8,0,-7,0,.03],[10,4,16,-54,12,-52,7,0,-8,0,.05],[5,2,17,-57,11,-54,7,0,-7,0,.01]],
  ziehen:[[0,4,15,-78,15,-67,7,0,-8,0,.02],[1,3,15,-74,15,-63,7,0,-8,0,0],[3,1,15,-67,15,-56,7,0,-8,0,-.03],[6,-2,15,-58,15,-47,8,0,-9,0,-.07],[9,-5,15,-48,15,-38,9,0,-10,0,-.11],[11,-7,15,-41,15,-31,9,0,-10,0,-.14],
   [11,-7,15,-40,15,-30,9,0,-10,0,-.14],[10,-5,15,-41,15,-40,9,0,-10,0,-.1],[7,-2,15,-42,15,-58,8,0,-9,0,-.05],[4,1,15,-50,15,-69,8,0,-9,0,-.01],[2,3,15,-64,15,-70,7,0,-8,0,.01],[0,4,15,-76,15,-68,7,0,-8,0,.02]],
+ // KH7 (MEDICUS_FAHRPLAN.md): ein Streifen für die Stationen 1 bis 4 im Assessment Center: 0–3 Last über dem Kopf tragen, 4–7 Last hinter sich herziehen, 8 am Haken hängen, 9 hochgezogen, 10 Arme hoch vor Schreck, 11 Hände schützend am Kopf
+ pruefling:[[3.7,1,11,-80.8,-7,-80.8,10,0,-10,0,.02],[1.3,1,11,-83.2,-7,-83.2,0,0,0,-5,.02],[3.7,1,11,-80.8,-7,-80.8,-10,0,10,0,.02],[1.3,1,11,-83.2,-7,-83.2,0,-5,0,0,.02],
+  [6.6,13.2,-25,-36,-19,-35,14,0,-12,0,.17],[3.4,10.8,-25,-36,-19,-35,1,0,1,-5,.17],[6.6,13.2,-25,-36,-19,-35,-12,0,14,0,.17],[3.4,10.8,-25,-36,-19,-35,1,-5,1,0,.17],
+  [0,0,12,-79,-4,-79,3,-3,-3,-2,0],[0,-1,12,-54,-4,-54,4,-11,-2,-12,0],[-3,-3,24,-80,-19,-78,9,-5,-9,-2,-.05],[7,6,13,-68,2,-66,7,0,-8,0,.14]],
  klimmzug:[[0,0,12,-79,-4,-79,3,-3,-3,-2,0],[0,0,12,-78,-4,-78,4,-4,-3,-3,0],[0,1,12,-74,-4,-74,5,-7,-2,-6,.02],[0,1,12,-68,-4,-68,6,-10,-1,-9,.03],[0,1,12,-62,-4,-62,6,-12,-1,-11,.03],[0,0,12,-57,-4,-57,5,-12,-2,-12,.02],
   [0,-1,12,-54,-4,-54,4,-11,-2,-12,0],[0,-1,12,-54,-4,-54,3,-10,-3,-11,-.02],[0,0,12,-60,-4,-60,4,-7,-3,-9,-.01],[0,0,12,-69,-4,-69,5,-4,-4,-6,0],[0,0,12,-77,-4,-77,4,-2,-4,-3,.02],[0,0,12,-79,-4,-79,2,-2,-4,-2,-.01]]};
 // ARM1: Hier halten beide Hände etwas vor dem Körper: Unterarm und Hand des hinteren Arms liegen vor dem Rumpf (arena.js a.armFront). Über Schulterhöhe (Stein gestemmt) und in allen
@@ -618,9 +623,9 @@ KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performanc
     bild=function(i){f=i;senk=T[i][0];return {state:'guard',practice:true,armFront:ARMVORN.indexOf(u)>=0&&(T[i][5]>-60||u==='feilschen'&&(i===6||i===7))}};
     M.skillMoves={active:true,motion:function(a,x,r){r.lean+=T[f][1];r.tilt+=T[f][10];return r},evade:function(){var t=T[f],fu=u==='boxen'||u==='druecken'?8:u==='balancieren'?7:9;return {lift:t[0],feet:{r:{x:t[6]-fu,y:t[7],toe:t[7]<-5?.25:0},l:{x:t[8]+fu,y:t[9],toe:t[9]<-5?.25:0}}}},
      pose:function(){var t=T[f];return {main:{x:t[2],y:t[3]},off:{x:t[4],y:t[5]},angle:0}}};
-    var eine=u==='feilschen'||u==='handeln'||u==='kaemmen';if(eine||u==='deichsel'||u==='tragen'||u==='werfen'||u==='schieben')HD=[];M.figureDecor=function(a,p){if(HD&&p.layer==='front'&&p.mainHand&&p.offHand){var m4=p.ctx.getTransform(),hx=eine?p.mainHand.x:(p.mainHand.x+p.offHand.x)/2,hy=eine?p.mainHand.y:(p.mainHand.y+p.offHand.y)/2;HD[f]=[Math.round((m4.a*hx+m4.c*hy+m4.e-hd0[0])*10)/10,Math.round((m4.b*hx+m4.d*hy+m4.f-hd0[1])*10)/10]}if(p.layer==='front')geraet(p,u,f,art2,haut,sk,senk);else if(alt.fd)alt.fd(a,p)}}
+    var eine=u==='feilschen'||u==='handeln'||u==='kaemmen';if(eine||u==='deichsel'||u==='tragen'||u==='werfen'||u==='schieben'||u==='pruefling')HD=[];M.figureDecor=function(a,p){if(HD&&p.layer==='front'&&p.mainHand&&p.offHand){var m4=p.ctx.getTransform(),hx=eine?p.mainHand.x:(p.mainHand.x+p.offHand.x)/2,hy=eine?p.mainHand.y:(p.mainHand.y+p.offHand.y)/2;HD[f]=[Math.round((m4.a*hx+m4.c*hy+m4.e-hd0[0])*10)/10,Math.round((m4.b*hx+m4.d*hy+m4.f-hd0[1])*10)/10]}if(p.layer==='front')geraet(p,u,f,art2,haut,sk,senk);else if(alt.fd)alt.fd(a,p)}}
    var c=new G.OffscreenCanvas(ZC.W*12,ZC.H),k=c.getContext('2d');
-   for(var i=0;i<12;i++){k.save();k.beginPath();k.rect(i*ZC.W,0,ZC.W,ZC.H);k.clip();k.translate(i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY);hd0=[i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY];try{M.renderLudusActors(k,[Object.assign({},base,bild(i))]);if(u==='klettern'||u==='klimmzug')k.clearRect(-60,-2,120,40)}finally{k.restore()}}      // am Seil kein Schatten unter den Füßen
+   for(var i=0;i<12;i++){k.save();k.beginPath();k.rect(i*ZC.W,0,ZC.W,ZC.H);k.clip();k.translate(i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY);hd0=[i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY];try{M.renderLudusActors(k,[Object.assign({},base,bild(i))]);if(u==='klettern'||u==='klimmzug'||u==='pruefling'&&(i===8||i===9))k.clearRect(-60,-2,120,40)}finally{k.restore()}}      // am Seil kein Schatten unter den Füßen
    var z=zuschnitt(c,12,1,ZC.W,ZC.H,d?ZC.W-ZC.AX:ZC.AX,ZC.AY,!!w.halb);z.id=e.id;z.uebung=u;z.dir=d;z.treffer=U.treffer;z.dauer=U.dauer;if(lk&&lk.kleid)z.kleid=lk.kleid;if(HD)z.hand=HD;aus.push(z);}
   catch(err){aus.push(null);KK.uebFehler=String(err&&err.stack||err)}
   finally{M.shieldNearOff=alt.sn;M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}});}

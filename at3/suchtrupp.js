@@ -14,6 +14,7 @@
 //   Biomprobe wie fernbild.js (weltgen.js zonenV, punkt, klasse). Notausschalter ?tf=0, ?tf3=0, ?tf3a=0: niemand zieht mehr los, wer unterwegs ist, kommt heim.
 (function(root){
 'use strict';
+function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // WS9b: wer Grom in der Schmiede hilft, ist nicht frei
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',GEH={};
 var AUS=/[?&]tf(3a?)?=0(?![0-9])/.test(Q);
 function mod(g,f){if(root[g])return root[g];if(NODE)return require('./'+f);if(!GEH[g]&&typeof root.importScripts==='function'){GEH[g]=1;try{root.importScripts(f+Q)}catch(e){}}return root[g]||null}
@@ -127,7 +128,7 @@ function melde(z,m){var S=z.gla.su||(z.gla.su=neu());m.tick=z.tick;S.meld=m;z.gl
 function notiz(z,m){var S=z.gla.su;m.tag=tagVon(z);S.log.push(m);while(S.log.length>MAX_LOG)S.log.shift();S.n++;z.gla.zaehler++}
 function trupp(z){var S=z&&z.gla&&z.gla.su;return S&&S.t||null}
 function weg(z,id){var t=trupp(z);return !!t&&t.ids.indexOf(+id)>=0}
-function frei(z,id){var a=z.gla,r=a.per[id],c=z.per&&PERS().finde(z.per,id),T=a.ar&&a.ar.termin;if(!r||!c||!r.g||r.g.dead||r.zustand&&r.zustand.tot||r.ruht)return false;
+function frei(z,id){var a=z.gla,r=a.per[id],c=z.per&&PERS().finde(z.per,id),T=a.ar&&a.ar.termin;if(SMH(z,id)||!r||!c||!r.g||r.g.dead||r.zustand&&r.zustand.tot||r.ruht)return false;
  if(c.auf===A_FORT||c.auf===A_ARENA||T&&T.ids.indexOf(id)>=0)return false;return !(GLA()&&GLA().unterwegs&&GLA().unterwegs(z,id))}
 // Alle Stellen des Spiels fragen angriffzug.js weg(), ob jemand fort ist (Hundefang, Beastmaster, Waffen, Krankenhaus …): der Suchtrupp hängt sich dort ein
 function haken(){var A=root.AT3ANGRIFFZUG||(NODE?require('./angriffzug.js'):null);if(!A||A._su)return;var alt=A.weg;A._su=1;A.weg=function(z,id){return weg(z,id)||alt(z,id)}}

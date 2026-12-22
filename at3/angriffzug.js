@@ -137,7 +137,7 @@ function laden(json){if(UI.L)return UI.L;return UI.L=Promise.all([json('sprache/
 // eigene Gladiatoren für die Auswahl: frei, ruhend (verletzt), in der Arena eingeplant, schon unterwegs
 function kader(G){if(!G||!G.per)return[];var A=G.arena&&G.arena.termin,Z=(G.ang&&G.ang.zug)||[],L=[];
  Object.keys(G.per).map(Number).sort(function(a,b){return a-b}).forEach(function(id){var p=G.per[id],g='';
-  if(Z.some(function(t){return t.ids.indexOf(id)>=0}))g=tx('ang.g.weg');else if(A&&A.ids.indexOf(id)>=0)g=tx('ang.g.arena');else if(p.ruht)g=tx('ang.g.ruht');
+  if(Z.some(function(t){return t.ids.indexOf(id)>=0}))g=tx('ang.g.weg');else if(A&&A.ids.indexOf(id)>=0)g=tx('ang.g.arena');else if(p.ruht)g=tx('ang.g.ruht');else if(p.hilft)g=tx('ang.g.schmied');
   L.push({id:id,name:p.name,grund:g,kurz:tx('ang.g.frei',{hp:p.hp==null?100:p.hp})})});return L}
 // Abzug der kleinen Welt mit den Profilwerten der Stadtleute (Gegner aus dem Profil, N10b1) und der echten Reisezeit
 function welt(DW,v){var W=DW.welt(v),G=(v.ORT&&v.ORT.geb)||[];W.personen.forEach(function(q){var p=q.p;if(!p)return;

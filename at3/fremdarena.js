@@ -18,6 +18,7 @@
 // Wiederverwendet: angriffzug.js (Befehl, Zurückschreiben, Halle, Heimkehr, Schätzung), parkreise.js (knoten, lebt, meile, Verkehrsauskunft), reisen.js, personen.js.
 (function(root){
 'use strict';
+function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // WS9b: wer Grom in der Schmiede hilft, ist nicht frei
 var AUS=!!(root.location&&/[?&]n18c5=0/.test(root.location.search||''));
 var STAND=1, TAG=12000, WX=614400, A_ARENA=11, A_FORT=14, MAXZ=3, MAXT=3, KADER=6, BUCH=32, UMWEG=13, TEMPO=20, MIN_T=1200, MAX_GEF=60, RUHM_SIEG=3, MAX_RUF=64, M31=2147483647, BLOCK=4096, SCHULEN=3, MAX_LOG=12, LOG_TAGE=8;
 function lade(g,f){if(root[g])return root[g];if(typeof module!=='undefined'&&module.exports)return require('./'+f);if(typeof root.importScripts==='function'){try{root.importScripts(f+((root.location&&root.location.search)||''))}catch(e){return null}return root[g]}return null}
@@ -58,7 +59,7 @@ function imZug(F,id){return !!F&&F.zug.some(function(t){return t.ids.indexOf(id)
 function weg(z,id){var a=z.gla;return !!a&&imZug(a.fa,id)}
 function imTermin(a,id){var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
 function aufAngriff(a,id){var A=a.ang;return !!A&&A.zug.some(function(t){return t.ids.indexOf(id)>=0})}
-function frei(z,a,id){var P=PERS(),r=a.per[id],c=z.per&&P.finde(z.per,id);if(!r||!c||!r.g||r.g.dead||(r.zustand&&r.zustand.tot)||r.ruht)return false;
+function frei(z,a,id){var P=PERS(),r=a.per[id],c=z.per&&P.finde(z.per,id);if(SMH(z,id)||!r||!c||!r.g||r.g.dead||(r.zustand&&r.zustand.tot)||r.ruht)return false;
  if(c.auf===A_FORT||c.auf===A_ARENA)return false;return !imTermin(a,id)&&!aufAngriff(a,id)&&!imZug(a.fa,id)}
 // Stadt in Ruf und Totenliste vorn halten; ältere fallen heraus (höchstens MAX_RUF Städte)
 function stadt(F,k){var s=String(k),i=F.ro.indexOf(k);if(i>=0)F.ro.splice(i,1);F.ro.push(k);if(!F.ruf[s])F.ruf[s]=[0,0];

@@ -12,6 +12,7 @@
 // Notausschalter ?n10c2b2c=0 (kein Karren, kein Befehl); ?n10c2b2=0 schaltet mit dem Zwinger auch den Fang ab.
 (function(root){
 'use strict';
+function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // WS9b: wer Grom in der Schmiede hilft, ist nicht frei
 var AUS=!!(root.location&&/[?&](n10c2b2c|n10c2b2|n10c2b|n10c2|hundeHetzen)=0/.test(root.location.search||''));
 var STAND=1, TAG=12000, MAXH=6, JOBS=5, MANN=2, BUCH=20, GERUECHTE=4, MAXTXT=8;
 // Totenköpfe → Stufe des Hunds (Kampfkern: Kampfwert 33 + 14 × Stufe). Grenzen aus 1.0 DOG.SKULLS (Soll 38/50/60/70 → Stufe 0,1 / 1,8 / 3,1 / 4,5)
@@ -50,7 +51,7 @@ var ARTEN={fangErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&!!w.q&&ganz(w
  Array.isArray(w.text)&&w.text.length<=MAXTXT&&w.text.every(function(s){return txt(s,240)})}};
 function neu(){return{used:-1,n:0,buch:{erledigt:{}},letzt:null}}
 function melde(a,m){if(!a.meld)a.meld=[];m.hf=1;a.meld.push(m);if(a.meld.length>8)a.meld.shift();a.zaehler++}
-function weg(z,a,id){if((ANG()&&ANG().weg(z,id))||RUHT(z,id))return true;var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
+function weg(z,a,id){if(SMH(z,id)||(ANG()&&ANG().weg(z,id))||RUHT(z,id))return true;var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
 function RUHT(z,id){var k=root.AT3KH||(typeof module!=='undefined'&&module.exports?require('./krankenhaus.js'):null);return !!k&&k.bettruhe(z,id)>0}      // KH3: Bettruhe nach einem Eingriff, auch nicht als Köder
 function zwinger(z){return z.dwi&&z.dwi.zw?z.dwi.zw:null}
 function grundVon(z,a,F,tag){if(!a.zg)return 'no_kennels';if(F.used===tag)return 'used';if(a.hz&&a.hz.zug&&a.hz.zug.length)return 'pack';return ''}

@@ -15,6 +15,7 @@
 // Käfigart und Tierschau aus wildfang.js, Tiere aus tiere.js, Kampf und Zurückschreiben aus kampfanschluss.js. Notausschalter ?t3c=0 (auch ?t3a=0).
 (function(root){
 'use strict';
+function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // WS9b: wer Grom in der Schmiede hilft, ist nicht frei
 var AUS=!!(root.location&&/[?&](t3c|t3a)=0/.test(root.location.search||''));
 var STAND=1, TAG=12000, JOBS=5, MANN=2, BUCH=20, GERUECHTE=4, MAXTXT=8, ST=64, WX=64*9600;
 var KAMPF={dog:1,lion:1};                                        // Kampfmodelle im Kampfkern (tiere.json quelle.kampf); Arten ohne werden nicht angeboten
@@ -66,7 +67,7 @@ var ARTEN={bmErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&!!w.q&&ganz(w.t
  Array.isArray(w.gv)&&w.gv.length===w.ids.length&&w.gv.every(function(v){return ganz(v,0,1e9)})&&
  Array.isArray(w.einheiten)&&w.einheiten.length===w.ids.length&&w.einheiten.every(function(e){return !!e&&txt(e.key,24)&&istG(e.g)})&&
  Array.isArray(w.text)&&w.text.length<=MAXTXT&&w.text.every(function(s){return txt(s,240)})}};
-function weg(z,a,id){if((ANG()&&ANG().weg(z,id))||RUHT(z,id))return true;var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
+function weg(z,a,id){if(SMH(z,id)||(ANG()&&ANG().weg(z,id))||RUHT(z,id))return true;var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
 function RUHT(z,id){var k=root.AT3KH||(typeof module!=='undefined'&&module.exports?require('./krankenhaus.js'):null);return !!k&&k.bettruhe(z,id)>0}      // KH3: Bettruhe nach einem Eingriff, auch nicht als Köder
 function frei(a){var W=WF();return W?W.D().maxGefangen-(a.wf?a.wf.tiere.length:0):0}
 function grundVon(z,a,B,tag){if(!a.zg)return 'no_kennels';if(B.used===tag)return 'used';return ''}

@@ -1,0 +1,41 @@
+{
+ "_info": "KH7 Assessment Center, Stationen 1 bis 4 (MEDICUS_FAHRPLAN.md, at3/ludus/unten/kh-stationen.js). Vorschläge (Regel 11), schwarzer Humor wie 1.0. Die Urteile je Station stehen in assessment-en.json.",
+ "titel": "The Assessment Center",
+ "leer": "Nobody to assess. Buy a man. He will find his own way down.",
+ "kommt": "Somebody is on the stairs. You can hear him changing his mind.",
+ "schlange": "In the queue, number {n}",
+ "draussen": "{n} more upstairs",
+ "wartet": "He can see everything from here. That is the point of the queue.",
+ "schon": "He has done this one before. He is allowed to watch.",
+ "laeuft": [
+  "Hang on the hook. No, he does not get the hook back out for you.",
+  "One coffin, once around the pillar. Do not wake him.",
+  "Walk to the other end. The beams have the right of way.",
+  "Sit. Stay. Until she has finished her tea."
+ ],
+ "koerper": ["Power", "Agility", "Toughness"],
+ "werte": {
+  "stats:strength": "Strength", "stats:stamina": "Stamina", "stats:condition": "Condition",
+  "stats:agility": "Agility", "stats:reflex": "Reflexes", "stats:balance": "Balance",
+  "stats:toughness": "Toughness", "stats:pain": "Pain", "stats:will": "Will"
+ },
+ "knopf": {"folge": "Follow", "bleib": "Stay here", "naechster": "Next man", "skip": "Skip", "sehen": "Watch his assessment"},
+ "ergebnis": "The Assessment Center, stations 1 to 4. Now → limit.",
+ "rest": "The rest is written down after an hour. The doctor writes slowly. He says it is the hammer.",
+ "orte": [
+  "The butcher’s old meat scale. It still charges by the pound. Nobody has asked who pays.",
+  "Once around the pillar with the man who had the job before. If you drop him, he finds his own way back.",
+  "Five beams. The last one hangs lower on purpose. The purpose is laughter.",
+  "A stool of nails. Valeria drinks her tea first. She takes sugar. She takes her time."
+ ],
+ "sarg": [
+  "Your predecessor. Quiet, punctual, no longer growing.",
+  "He passed every station. Then he passed.",
+  "It says he tried. It does not say what."
+ ],
+ "valeria": {
+  "gut": ["Look at him. He hasn’t even spilled.", "Finally, a man who can sit still."],
+  "maessig": ["Stop wriggling. You’re shaking my cup.", "Almost done. Just one more biscuit."],
+  "peinlich": ["I haven’t even poured yet.", "Sit, dear. The nails don’t bite. They only go in."]
+ }
+}

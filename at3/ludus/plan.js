@@ -38,6 +38,7 @@ function lage(seed,id,z,uhr){z=z||{};seed|=0;id|=0;uhr=Math.max(0,Math.floor(zah
  if(z.ruht||z.bett){tat='medicus';ziel='medicus'}
  else if(min<wach||min>=bett){tat='schlafen';ziel=heim}
  else if(hp<70&&((min>=420&&min<510)||(min>=780&&min<825))){tat='medicus';ziel='medicus'}
+ else if(z.hilft)tat='schmied';      // WS9b: wer Grom hilft, steht den ganzen Tag am Amboss
  else{var W=null;for(var i=0;i<ZEITEN.length;i++)if(min<ZEITEN[i][0]){W=ZEITEN[i][1];break}
   var s=0,k;for(k in W)if(!(hp<50&&(k==='keller'||k==='sparren')))s+=W[k];var r=h%s;
   for(k in W){if(hp<50&&(k==='keller'||k==='sparren'))continue;if(r<W[k]){tat=k;break}r-=W[k]}
@@ -55,7 +56,7 @@ function alle(seed,liste,uhr){var aus={},slot=Math.floor(Math.max(0,uhr|0)/SLOT)
   for(i=0;i+1<W.length&&i/2<P.length;i+=2){var p=P[(o+i/2)%P.length];W[i].l.platz=p[0].slice();W[i].l.seite=0;W[i+1].l.platz=p[1].slice();W[i+1].l.seite=1;
    W[i].l.partner=W[i+1].id;W[i+1].l.partner=W[i].id;W[i].l.paar=W[i+1].l.paar=t+':'+((o+i/2)%P.length)}
   for(;i<W.length;i++){W[i].l.tat=t==='sparren'?'schmied':'sitzen';W[i].l.ziel=null}});
- ['schmied','sitzen','olive'].forEach(function(t){var W=L.filter(function(e){return e.l.tat===t&&!e.l.platz}),P=PLAETZE[t==='sitzen'?'bank':t],o=rot(P.length,t.length);
+ ['schmied','sitzen','olive'].forEach(function(t){var W=L.filter(function(e){return e.l.tat===t&&!e.l.platz}).sort(function(a,b){return t==='schmied'?(b.z.hilft|0)-(a.z.hilft|0):0}),P=PLAETZE[t==='sitzen'?'bank':t],o=rot(P.length,t.length);
   for(i=0;i<W.length;i++){if(i<P.length){var p=P[(o+i)%P.length];W[i].l.platz=p.slice();belegt[t==='sitzen'?'bank':t][(o+i)%P.length]=W[i];
     W[i].l.seite=t==='schmied'?(p[0]<PLAETZE.schmiedX?0:1):t==='olive'?(p[0]<905?0:1):streu(seed,W[i].id,slot)&1}
    else{W[i].l.tat='schlendern';W[i].l.ziel='schlendern'}}});

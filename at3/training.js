@@ -31,6 +31,7 @@
 // einmal, verteilt nach den Bereichen des jeweiligen Tags, ohne blaue Flecken (nachgeholt(z) → Ergebnisse je Tag für den Bericht). Notausschalter ?ug8=0 (oder ?ug=0): wie vorher.
 (function(root){
 'use strict';
+function SMH(z,id,d){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilfAm(z,id,d)}      // WS9b: wer Grom in der Schmiede hilft, trainiert an diesem Tag nicht
 var Q=(root.location&&root.location.search)||'',AUS=/[?&](lb|lb1a)=0\b/.test(Q),SAUS=/[?&]lb1b=0\b/.test(Q),BAUS=/[?&](ug|ug2a)=0\b/.test(Q),WAUS=/[?&](ug|ug2b)=0\b/.test(Q),U8AUS=/[?&](ug|ug8)=0\b/.test(Q),TAG=12000,MTAG=1440,SLOT=45;
 var UEB={faktor:.5,sek:60,budget:2000,pause:3000,alle:100,viele:16,kurz:800,abKerne:6,nach:7};
 var BLAU={frei:20,je:8,max:8,mehr:1,grenze:75,teil:8,ab:90};      // Vorschläge (Regel 11): bis 20 Treffer 1 Punkt, je 8 weitere ein Punkt mehr, der Verlierer einen dazu
@@ -47,7 +48,7 @@ function RUHE(z,id,d){var k=root.AT3KH||(typeof module!=='undefined'&&module.exp
 function FUH(){return root.AT3FUHREN||(typeof module!=='undefined'&&module.exports?require('./fuhren.js'):null)}      // MV2: wer an diesem Tag einen Karren gezogen hat (fut = letzter solcher Tag), trainiert nicht
 // Wer hat am Spieltag d trainiert? Tagesplan wie auf dem Spielfeld (L4PLAN.alle über alle 32 Abschnitte): Keller oder Sparren mit Partner, nicht schwer verletzt.
 function wer(z,d){var a=z.gla,P=PLAN();if(!a||!P)return[];var L=[],id;
- for(id in a.per){var r=a.per[id];if(!r||!r.g||r.g.dead||(r.zustand&&r.zustand.tot))continue;L.push({id:+id,z:zustand(r)})}
+ for(id in a.per){var r=a.per[id];if(!r||!r.g||r.g.dead||(r.zustand&&r.zustand.tot)||SMH(z,+id,d))continue;L.push({id:+id,z:zustand(r)})}
  if(!L.length)return[];var n={},s,i,seed=seedVon(z);
  for(s=0;s<MTAG/SLOT;s++){var R=P.alle(seed,L,d*MTAG+s*SLOT);for(i=0;i<L.length;i++){var l=R[L[i].id];if(l&&(l.tat==='keller'||l.tat==='sparren'))n[L[i].id]=(n[L[i].id]|0)+1}}
  return L.filter(function(e){var r=a.per[e.id];return n[e.id]&&!e.z.ruht&&!RUHE(z,e.id,d)&&!(r.trt>=d)&&!(r.fut>=d)&&!(z.fu&&FUH()&&FUH().weg(z,e.id))}).map(function(e){return e.id}).sort(function(x,y){return x-y})}
