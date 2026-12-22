@@ -16,7 +16,7 @@
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',A={VERSION:1,an:!/[?&]na(11)?=0(?![0-9])/.test(Q)};
 var Z={wege:1,ueberrascht:2.2,jeMann:.12,sturzLiegt:2.4,sturzBein:25,muede:18};
-var TX=null,HJ=null,BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'7749daec';
+var TX=null,HJ=null,BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'5e941ac1';
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
@@ -138,7 +138,7 @@ function runde(X,w){var M=G.MG,b=X.b,id=X.a.id,o=G.AN.outcome(b,w),A1={};b.actor
  var vor={};a0(X).forEach(function(u){vor[u.key]=u.g});e.einheiten.forEach(function(u){var g=vor[u.key];if(!g)return;['stimmlage','startVals'].forEach(function(k){if(g[k]===undefined)delete u.g[k]});
   // Wem im Kampf die Waffe aus der Hand fiel, der hebt sie danach wieder auf (wie 1.0 nach einer Mission)
   if(g.enemyGear&&u.g.enemyGear)['weapon','secondary','shield'].forEach(function(k){if(g.enemyGear[k]&&!u.g.enemyGear[k])u.g.enemyGear[k]=kopie(g.enemyGear[k])})});X.teile.push(e);return e}
-function a0(X){return X.a.spec.blue.concat(X.a.spec.red,X.a.nacht.rot2)}
+function a0(X){return X.a.spec.blue.concat(X.a.spec.red,X.a.nacht?X.a.nacht.rot2:[])}
 // Run for it → {gut, p}. Danach steht entweder das Ergebnis fest oder die nächste Runde ist gebaut (X.runde 1)
 function laufen(X){if(X.runde||X.ort!=='raum'||X.lauf!=null||X.b.ende)return null;var a=X.a,b=X.b,da=lebt(b,0),c=A.chance(a,da.map(function(x){return x.unitKey})),gut=A.wurf(a)<c.p;if(!da.length)return null;X.lauf=b.time-b.startTime;X.p=c.p;
  b.ende={winner:-1,at:b.time,timeout:false};var weg={},e;da.forEach(function(x){weg[x.unitKey]=1});e=runde(X,-1);X.zurueck=e.einheiten.filter(function(u){return u.team===0&&!u.tot&&!weg[u.key]}).map(function(u){return u.key});
@@ -234,7 +234,7 @@ function sparen(M){if(M.skillFrames)return;var E=new Map(),kosten=0,teuer=false,
   // Kosten eines Bilds, als würden alle neu gemalt: Summe der gemerkten Malzeiten
   kosten=0;L=[];b.actors.forEach(function(a){var e=E.get(a.id);if(e&&!e.liegt){kosten+=e.ms;L.push(e)}});if(kosten>KNAPP){teuer=true;luft=0}else if(kosten<KNAPP*.6&&++luft>90)teuer=false;
   rest=FRIST;dran={};if(teuer){L.sort(function(x,y){return(n-y.at)*y.g-(n-x.at)*x.g});L.forEach(function(e,i){if(!i||rest>=e.ms){dran[e.id]=1;rest-=e.ms}})}};
- var S=M.skillFrames={on:true,stand:function(){return{teuer:teuer,kosten:kosten,n:E.size,gemalt:gemalt}},draw:function(a,ctx,time,live){var b=M.s.battle,e=E.get(a.id),n,m,s;if(!b||!b.nacht)return false;if(!e){e={id:a.id,ms:0,at:0,g:1,bmp:null,liegt:false};E.set(a.id,e)}
+ var S=M.skillFrames={on:true,stand:function(){return{teuer:teuer,kosten:kosten,n:E.size,gemalt:gemalt}},draw:function(a,ctx,time,live){var b=M.s.battle,e=E.get(a.id),n,m,s;if(!b||!b.nacht&&!b.raub)return false;if(!e){e={id:a.id,ms:0,at:0,g:1,bmp:null,liegt:false};E.set(a.id,e)}
    e.liegt=!!(a.down||a.g.dead);e.g=a.swing>0||a.wind>0||FAST[a.state]?3:1;
    m=ctx.getTransform();s=m.a;if(e.liegt||b.cinematic||b.verdictCamera||M.kinoCam&&M.kinoCam.on||ctx.globalAlpha!==1||m.b||m.c||!(s>0)||s>1.6||a.fallTimer>0||a.grabbedBy||a.rearFinish||a.lift||a.splitPiece||typeof OffscreenCanvas==='undefined'){n=performance.now();live(ctx,a);takte(e,performance.now()-n);e.key='';return true}
    var key=(a.team+(Math.cos(a.a||0)>=0?'r':'l')+(Math.sin(a.a||0)<-.42?'h':'v')+(a.kneeTimer>0?'k':''));
@@ -278,5 +278,7 @@ function ratBild(n,blut){var s=blut>.66?2:blut>.2?1:0,k=n+s,b=RB[k],c,g;if(b)ret
  return RB[k]={canvas:c,ox:16,oy:15,dripPoints:[[24,0]],def:'club'}}
 A._ratBild=ratBild;A.RAT=RAT;A.Z=Z;
 
+// Dieselben Bausteine benutzt der Raubzug (raubkampf.js, RZ5): Kampfschluss, Ergebnis und Buchung einer Runde, Sparmaler, Tonkerne
+A.teile={eckig:eckig,lebt:lebt,aus:aus,runde:runde,buchen:buchen,sparen:sparen,tonkerne:tonkerne};
 G.AT3NACHTKAMPF=A;if(typeof module!=='undefined'&&module.exports)module.exports=A;
 })(typeof self!=='undefined'?self:globalThis);

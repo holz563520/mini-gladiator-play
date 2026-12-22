@@ -1,0 +1,33 @@
+{
+ "hinweis": "RZ5 Kampf am Betrieb (raubkampf.js). Spiel nur Englisch. {name} Betrieb, {wer} der Mann mit dem Hut, {s} Sekunden, {tot} {unten} {steht} Zahlen der Gegner. szene.* sind die Zeilen unter dem Bild, wenn niemand Wache steht.",
+ "titel": "Raid on {name}",
+ "laedt": {"kampf": "The guards are putting down their dice …", "leer": "Nobody is guarding this. Somebody will hear about it …"},
+ "gegner": {"wachen": "The guards", "alle": "The guards"},
+ "rueckzug": "Retreat",
+ "rueckfrage": "Everyone who can walk goes home and drags the rest along. The goods stay here.",
+ "bleiben": "Keep fighting",
+ "szene": {
+  "ruhe": ["A quiet day at work. The last quiet minute of it.", "They work, they sweat, they have no idea.", "No guards. The owner called it a saving."],
+  "merken": ["Somebody looks up. Somebody drops a bucket.", "One of them counts you, and does not like the number.", "They have seen you. It is not going well for morale."],
+  "rennen": ["Everybody remembers an appointment.", "Nobody here is paid enough to stay.", "Fastest work they have done all year."],
+  "hut": ["{wer} stops. {wer} feels his head.", "{wer} has forgotten something important.", "{wer} is doing the sums: life, or hat."],
+  "zurueck": ["He is coming back. For the hat.", "It is a good hat, to be fair.", "Your men are too surprised to hit him."],
+  "nimmt": ["“Don't mind me.”", "“My wife made it. You don't know my wife.”", "“Carry on. Lovely weather.”"],
+  "weg": ["And off he goes. Better dressed than the rest of them.", "Bravest man in the whole business. Also the last one in it.", "The hat got away. So did the head."],
+  "niemand": ["Nobody here at night. Only the smell of work.", "All gone home. They left you everything, more or less."]
+ },
+ "tippen": "Tap to skip",
+ "aus": {
+  "sieg": ["The place is yours", ["The guards have retired. Some of them for good.", "Somebody should have paid them more.", "It is very quiet now. Quiet enough to load a cart."]],
+  "verloren": ["Thrown out", ["The guards keep the goods, and one of your boots.", "They were better than they looked. You were not.", "The cart goes home empty. It is the lucky one."]],
+  "rueckzug": ["Called off", ["You left quickly and in good order. Mostly quickly.", "The guards wave. It is not a friendly wave.", "Everybody agrees it was somebody else's idea."]],
+  "leer": ["Nobody home", ["No fight, no blood, no wounds. Almost disappointing.", "They ran. The goods did not.", "One hat richer than they would have been."]],
+  "nachtleer": ["Nobody home", ["No fight, no blood, no wounds. Almost disappointing.", "Not a soul. The goods are lying there like an apology."]]
+ },
+ "mann": {"tot": "dead", "unten": "carried home", "schwer": "badly hurt", "verletzt": "hurt", "heil": "not a scratch"},
+ "feind": {"tot": "dead", "unten": "down", "steht": "still standing"},
+ "zaehl": "{tot} dead, {unten} down, {steht} standing",
+ "dauer": "{s} seconds",
+ "alle": "Your men: all of them, all well",
+ "weiter": {"sieg": "To the goods ▸", "sonst": "Back to the world ▸"}
+}
