@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Löwen-Probekampf AT3</title>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Löwen-Probekampf AT3</title>
 <!-- WAS DIE DATEI TUT: Löwen-Probekampf (LOEWE_FAHRPLAN.md L3b1, Master-Editor → Kampf): Gladiatoren gegen Löwen im echten Kampffenster von AT3 ansehen oder im Kampfkern rechnen; neue Katze oder Löwe aus 1.0 (?l3b=0). Schreibt nichts in einen Spielstand. -->
 <style>body{margin:0;padding:18px;background:#17110c;color:#e8d9b5;font:16px/1.45 'Courier New',monospace}main{max-width:620px;margin:auto}h1{font-size:22px;margin:0 0 6px;color:#e0b565}p{margin:6px 0 14px}label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #3a2c1e}select,input{font:inherit;background:#2a1d14;color:#e8d9b5;border:2px solid #6b5537;padding:6px;min-width:150px;box-sizing:border-box}button{font:bold 16px 'Courier New',monospace;margin:14px 10px 0 0;padding:12px 16px;min-height:46px;border:2px solid #6b5537;background:#3a2817;color:#f2dfb3;cursor:pointer}button:disabled{opacity:.5}#aus{white-space:pre-wrap;margin-top:16px;min-height:60px}</style></head><body><main>
 <h1>Löwen-Probekampf</h1><p>Gladiatoren gegen Löwen im Kampffenster von Arena Theory 3.0. Der Löwe ist die neue Katze (Berberlöwe).</p>
@@ -9,8 +9,8 @@
 <label>Löwe<select id="wer"><option value="neu">neue Katze<option value="alt">aus 1.0 (zum Vergleich)</select></label>
 <label>Zufallszahl (gleich = gleiche Kämpfer)<input id="s" type="number" value="1" min="1" max="99999"></label>
 <button id="los">▶ Kampf ansehen</button><button id="re">Nur Ergebnis</button><div id="aus" role="status"></div></main>
-<script src="kampfanschluss.js?v=895b5db9"></script><script>
-(()=>{const KA=window.AT3Kampf,$=i=>document.getElementById(i),V='895b5db9',aus=$('aus'),alt=/[?&]l3b=0/.test(location.search);$('wer').value=alt?'alt':'neu';
+<script src="kampfanschluss.js?v=4f2f3203"></script><script>
+(()=>{const KA=window.AT3Kampf,$=i=>document.getElementById(i),V='4f2f3203',aus=$('aus'),alt=/[?&]l3b=0/.test(location.search);$('wer').value=alt?'alt':'neu';
  const W=new URLSearchParams(location.search);for(const k of ['n','q','nl','ql','s'])if(W.get(k))$(k).value=W.get(k);
  $('wer').onchange=()=>{const q=new URLSearchParams();for(const k of ['n','q','nl','ql','s'])q.set(k,$(k).value);if($('wer').value==='alt')q.set('l3b','0');location.search=q;};
  const lauf=async sehen=>{$('los').disabled=$('re').disabled=true;aus.textContent='Kämpfer werden gewürfelt …';try{const s=Math.max(1,$('s').value|0);

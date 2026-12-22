@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<!-- ALTERSABFRAGE: steht vor allen Seiten des Spiels (Wunsch Thomas 22.12.2026). Wer noch nicht bestätigt hat, wird vom kurzen Skript im Kopf jeder Seite hierher geschickt, bevor das Spiel lädt. Das Geburtsdatum bleibt auf dieser Seite und wird weder gespeichert noch gesendet; gemerkt wird nur „18“. AT3 englisch, sonst deutsch. Neue Seiten: node tools/altersabfrage.cjs --schreiben -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#151d20">
+<title>Arena Theory</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#151d20;color:#e8dfc8;font:17px/1.5 Georgia,serif}
+main{width:100%;max-width:440px;padding:26px 22px;background:#1d282b;border:3px solid #52625b;box-shadow:5px 5px 0 #0008}
+h1{margin:0 0 4px;font-size:28px;letter-spacing:1px;color:#f4d37a}h2{margin:0 0 14px;font-size:19px;font-weight:normal}
+p{margin:0 0 14px}fieldset{border:0;margin:0 0 16px;padding:0}legend{padding:0;margin-bottom:6px;font-weight:bold}
+.reihe{display:grid;grid-template-columns:1fr 1.7fr 1.3fr;gap:8px}
+select,button{width:100%;min-height:48px;font:inherit;border:2px solid #52625b;background:#101719;color:#f3ead2;padding:6px 8px;border-radius:0}
+button{background:#8f2f22;border-color:#d08a4a;color:#fff;font-weight:bold;cursor:pointer}
+select:focus-visible,button:focus-visible{outline:3px solid #f4d37a;outline-offset:2px}
+#meldung{color:#ffb59c;min-height:1.5em;margin:0 0 8px}.klein{font-size:14px;color:#b7c0b4;margin:14px 0 0}
+</style></head><body><main>
+<h1>ARENA THEORY</h1><h2 id="titel"></h2><p id="warnung"></p>
+<form id="f"><fieldset><legend id="frage"></legend><div class="reihe"><select id="t"></select><select id="m"></select><select id="j"></select></div></fieldset>
+<p id="meldung" role="alert"></p><button id="los"></button></form>
+<p class="klein" id="daten"></p><p class="klein"><a href="datenschutz.html" id="ds" style="color:#f4d37a"></a></p></main>
+<script>
+(function(){
+var K='arena-theory-alter',S='arena-theory-alter-nein',MIN=18,$=function(i){return document.getElementById(i)};
+// Ziel nur innerhalb des Spielordners, sonst Startseite
+var ordner=location.pathname.replace(/[^\/]*$/,''),ziel=ordner+'index.html';
+try{var z=new URL(new URLSearchParams(location.search).get('z')||ziel,location.origin);
+ if(z.origin===location.origin&&z.pathname.indexOf(ordner)===0&&!/\/alter\.html$/.test(z.pathname))ziel=z.pathname+z.search+z.hash;}catch(e){}
+var en=ziel.indexOf(ordner+'at3/')===0,T=en?{
+ titel:'Before you enter',warnung:'This game shows blood, severe injuries and death.',frage:'When were you born?',t:'Day',m:'Month',j:'Year',los:'Enter',
+ falsch:'Please choose your full date of birth.',jung:'You are not old enough for this game.',speicher:'Your browser blocks storage for this page. Please allow it, otherwise the game cannot remember your answer.',
+ daten:'Your date of birth stays on this device. It is not stored or sent. The browser only remembers that you are old enough.'}:{
+ titel:'Bevor es losgeht',warnung:'Dieses Spiel zeigt Blut, schwere Verletzungen und Tod.',frage:'Wann bist du geboren?',t:'Tag',m:'Monat',j:'Jahr',los:'Weiter',
+ falsch:'Bitte wähle dein vollständiges Geburtsdatum.',jung:'Du bist noch nicht alt genug für dieses Spiel.',speicher:'Dein Browser blockiert den Speicher für diese Seite. Bitte erlaube ihn, sonst kann sich das Spiel deine Antwort nicht merken.',
+ daten:'Dein Geburtsdatum bleibt auf diesem Gerät. Es wird nicht gespeichert und nicht gesendet. Der Browser merkt sich nur, dass du alt genug bist.'};
+$('ds').textContent=en?'Privacy':'Datenschutz';if(en)$('ds').href='datenschutz.html#en';
+document.documentElement.lang=en?'en':'de';
+['titel','warnung','frage','los','daten'].forEach(function(i){$(i).textContent=T[i]});
+function fuelle(id,a){var s=$(id);s.setAttribute('aria-label',T[id]);s.add(new Option(T[id],''));a.forEach(function(x){s.add(new Option(x[1],x[0]))})}
+var i,A=[];for(i=1;i<=31;i++)A.push([i,i]);fuelle('t',A);
+A=[];for(i=0;i<12;i++)A.push([i+1,new Date(2000,i,1).toLocaleDateString(en?'en':'de',{month:'long'})]);fuelle('m',A);
+A=[];for(i=new Date().getFullYear();i>=1900;i--)A.push([i,i]);fuelle('j',A);
+function zu(){$('f').hidden=true;$('warnung').textContent=T.jung;$('titel').textContent='';$('daten').hidden=true}
+try{if(sessionStorage.getItem(S))zu()}catch(e){}
+$('f').onsubmit=function(ev){ev.preventDefault();
+ var t=+$('t').value,m=+$('m').value,j=+$('j').value,d=new Date(j,m-1,t),h=new Date();
+ if(!t||!m||!j||d.getMonth()!==m-1||d>h){$('meldung').textContent=T.falsch;return}
+ var alt=h.getFullYear()-j-(h.getMonth()+1<m||h.getMonth()+1===m&&h.getDate()<t?1:0);
+ if(alt<MIN){try{sessionStorage.setItem(S,'1')}catch(e){}zu();return}
+ try{localStorage.setItem(K,'18');if(localStorage.getItem(K)!=='18')throw 0}catch(e){$('meldung').textContent=T.speicher;return}
+ location.replace(ziel)};
+})();
+</script></body></html>

@@ -18,7 +18,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='895b5db9', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='4f2f3203', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 // ── Prüfsumme (FNV-1a über den gespeicherten Text) ──
 function pruefsumme(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return('0000000'+(h>>>0).toString(16)).slice(-8)}
@@ -88,7 +88,7 @@ function start(opt){T=opt.t||T;
     if(frage&&frage.n===n)info+='<div class="s-frage">'+esc(T(frage.art==='loesch'?'start.frageLoeschen':'start.frageNeu'))+'<div><button class="knopf klein" data-ja="'+n+'">'+esc(T(frage.art==='loesch'?'start.jaLoeschen':'start.jaNeu'))+'</button><button class="knopf klein weg" data-nein>'+esc(T('start.nein'))+'</button></div></div>';
     if(neu&&neu.n===n)info+=formular(n,i);
     h+='<div class="s-platz"><span class="s-nr">'+ROEM[i]+'</span><div class="s-info">'+info+'</div>'+(neu&&neu.n===n?'':'<div class="s-knoepfe">'+kn+'</div>')+'</div>'});
-   el.innerHTML=h+'</div>';var f=el.querySelector('#sName');if(f&&neu&&!neu.fokus){neu.fokus=1;f.focus()}}
+   el.innerHTML=h+'<p style="text-align:center;font-size:13px;margin:14px 0 0"><a href="../datenschutz.html#en" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p></div>';var f=el.querySelector('#sName');if(f&&neu&&!neu.fokus){neu.fokus=1;f.focus()}}
   function formular(n,i){return'<div class="s-neu"><label>'+esc(T('neu.name'))+'<input id="sName" maxlength="24" value="'+esc(neu.name)+'" autocomplete="off"></label>'+
    '<div class="s-wahl" role="radiogroup" aria-label="'+esc(T('neu.dichte'))+'"><span>'+esc(T('neu.dichte'))+'</span>'+DICHTEN.map(function(d,j){return'<button class="knopf klein" role="radio" data-dichte="'+j+'" aria-checked="'+(neu.dichte===j)+'">'+esc(T('dichte.'+d))+'</button>'}).join('')+'</div>'+
    '<p class="leise">'+esc(T('neu.dichteInfo.'+DICHTEN[neu.dichte]))+'</p>'+
