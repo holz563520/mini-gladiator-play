@@ -76,6 +76,11 @@ function hautSauber(t,schatt,haut,glied,brust){const hr=haut&255,hg=haut>>8&255,
 const dunkel=c=>(c&255)+(c>>8&255)+(c>>16&255)<190;
 // Tropfen neben der Schläfe suchen (kühle, helle Punkte), wegnehmen und das Haar darunter aus der Nachbarschaft ergänzen
 function trocknen(t){let x0=CW,x1=-1,y0=CH,y1=-1;for(let k=0;k<t.length;k++){const c=t[k];if((c>>>24)>43&&(c>>16&255)>=(c&255)&&(c>>8&255)>90){const x=k%CW,y=k/CW|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}if(x1<0||x1-x0>14||y0<4)return;let l=0;while(l<CW&&(t[(y0-4)*CW+l]>>>24)<200)l++;for(let y=y0-2;y<=y1+2;y++){const o=y*CW,f=t[o+x1+3];for(let x=x0-3;x<=x1+2;x++)t[o+x]=x<l?0:f;}}
+// Kamm auf dem Legendenhelm: Farben aus dem alten Aufsatz (oben Busch, darunter Bügel), Punkte als stehende Scheibe über der Glocke
+function kammFarben(d,ob){if(!d)return null;const zahl=[new Map(),new Map()];let oben=-1;for(let r=0;r<CH;r++){const y=(OY-r-.5)/TS;if(y<=ob+.5)break;for(let i=0;i<CW;i++){const c=d[r*CW+i];if((c>>>24)<200)continue;if(oben<0)oben=y;if(dunkel(c))continue;const m=zahl[y>mix(ob,oben,.62)?0:1];m.set(c,(m.get(c)||0)+1);}}if(oben<ob+2)return null;const erst=m=>[...m].sort((a,b)=>b[1]-a[1]).map(e=>e[0]),a=erst(zahl[0]),b=erst(zahl[1]);if(!a.length)return null;return {busch:a[0],rand:b[0]||a[0]};}
+function kammPunkte(ku,F2,hx,n,Px,Py,Pz,Nx,Nz,Pc,Pq){const yu=ku.ob-ku.ku,b=ku.ku+.4,hz=11.6,W=2.1,N=9e4,setz=(x,y,z,nx,c)=>{Px[n]=hx+x;Py[n]=y;Pz[n]=z+.8;Nx[n]=nx;Nz[n]=0;Pc[n]=c|0xff000000;Pq[n]=0;if(++n>=N)n--;};
+ for(let a=.2;a<2.72;a+=.045){/* a = Winkel in der Seitenansicht: vorn über der Stirn, hinten den Nacken hinunter */const hin=a>Math.PI,c=Math.cos(a),s=Math.sin(a),pz=hin?-hz-(a-Math.PI)*.9:c*Math.pow(Math.abs(c),-.16)*hz,py=hin?yu-(a-Math.PI)*12:yu+Math.pow(s,.84)*b,nz=hin?-1:c,ny=hin?0:s,h=5.4*sm((a-.1)/.55)*(1-.55*sm((a-1.9)/.8)),st=.74+.42*hsh(Math.floor(a*13)*3.7);
+  for(let r=-.6;r<=h;r+=.55){const f=r<1.5?F2.rand:mal(F2.busch,st*mix(.8,1.12,r/h),st*mix(.8,1.12,r/h),st*mix(.8,1.12,r/h)),w=r<1.5?W+.7:W;for(const s2 of [-1,1])setz(s2*w,py+ny*r,pz+nz*r,s2,f);if(r>=1.5&&r<2.05||r+.55>h||a<.25)for(let x=-w;x<=w;x+=.6)setz(x,py+ny*r,pz+nz*r,0,f);}}return n;}
 // trocken = Schweiß- und Tränentropfen am Kopf nicht mitnehmen (räumlich würden sie zu Schuppen)
 function koerper(g,a,{nackt=false,rest=false,trocken=false}={}){g={...g,fame:0};/* ohne den flachen Mantel, der kommt als Tuch */const quelle=a;a={...a,g,x:0,y:0};
  // Jede Ebene malt in ihre eigene Kachel eines hohen Bilds (Kachel 0 = Schatten und Übriges, wird nicht gebraucht): ein einziges Auslesen je Ansicht
@@ -92,21 +97,24 @@ function koerper(g,a,{nackt=false,rest=false,trocken=false}={}){g={...g,fame:0};
  K.fassen=winkel=>{Object.assign(a,quelle,{g,x:0,y:0});K.n++;const h=winkel==null||!BILD[1].length||Math.abs(Math.cos(winkel))<.5?-1:Math.cos(winkel)>=0?0:1,wer=h<0?-1:K.n%4===0?1-h:h;if(wer!==1)abnehmen(0,0);if(wer!==0)abnehmen(1,-Math.PI/4);const O=ort0,zh=9.5*(1-sm((O.hr.y-O.sr.y-2)/18));let n=0;von.fill(0);// zh: wie weit die Waffenhand vor dem Körper ist; hoch erhoben ist sie daneben
 
   /* Schädelkuppe (VB5-11): 1.0 malt den Kopf flach, Zeile für Zeile gerundet ergab das einen Eimer. Über der Stirn läuft er jetzt wie eine Kugel zu, hinten wird der Nacken schmaler. ob = oberste breite Zeile (Helmbüsche darüber bleiben) */
-  let ob=0,un=0,ku=0,helm=!!(g.enemyGear?.armor?.helm||g.equipment?.armor?.helm);{const d=BILD[0][2]||BILD[1][2];if(d){let max=0;const br=new Float32Array(CH);for(let r=0;r<CH;r++){let a=0,b=CW-1;while(a<CW&&(d[r*CW+a]>>>24)<44)a++;if(a<CW)while((d[r*CW+b]>>>24)<44)b--;br[r]=a<CW?(b-a+1)/TS:0;if(br[r]>max)max=br[r];if(!br[r]&&max>8&&(r+1)*CW<d.length&&!d[(r+1)*CW+(CW>>1)])break;}for(let r=0;r<CH;r++)if(br[r]>max*.62){if(!ob)ob=(OY-r-.5)/TS;un=(OY-r-.5)/TS;}ku=Math.min(max*.62,(ob-un)*(helm?.4:.52));}}
-  K.kuppe={ob,un,ku,helm};const glatze=!helm&&g.appearance.style===7;const HK=O.kopf.x;
+  let ob=0,un=0,ku=0,helm=!!(g.enemyGear?.armor?.helm||g.equipment?.armor?.helm);{const d=BILD[0][2]||BILD[1][2];if(d){let max=0;const br=new Float32Array(CH);for(let r=0;r<CH;r++){let a=0,b=CW-1;while(a<CW&&(d[r*CW+a]>>>24)<44)a++;if(a<CW)while((d[r*CW+b]>>>24)<44)b--;br[r]=a<CW?(b-a+1)/TS:0;if(br[r]>max)max=br[r];if(!br[r]&&max>8&&(r+1)*CW<d.length&&!d[(r+1)*CW+(CW>>1)])break;}for(let r=0;r<CH;r++)if(br[r]>max*.62){if(!ob)ob=(OY-r-.5)/TS;un=(OY-r-.5)/TS;}ku=Math.min(max*.62,(ob-un)*(helm?.46:.52));}}
+  /* Legendenhelm (VB5-12): In 1.0 schweben Bügel und Busch flach über dem Kopf, im Raum ergab das einen offenen Turm. Der Aufsatz fällt weg, die Glocke wird niedriger und schließt sich, darauf sitzt ein Kamm von der Stirn bis in den Nacken in den Farben des alten Buschs */
+  const KA=helm?kammFarben(BILD[0][2],ob):null,KH=KA?un+(ob-un)*.56:0,KS=.7,hoch=y=>KA&&y>KH?KH+(y-KH)*KS:y;if(KA){KA.ob=ob;}
+  K.kuppe={ob:hoch(ob),un,ku:KA?ku*.86:ku,helm:helm&&!KA,zu:!!KA};if(KA){/* Farbe der Glocke für den Scheitel */const d=BILD[0][2],o=(Math.round(OY-(ob-7.4)*TS)|0)*CW,m=new Map();for(let i=0;i<CW;i++)if((d[o+i]>>>24)>200&&(d[o+i]&255)+(d[o+i]>>8&255)+(d[o+i]>>16&255)>96)m.set(d[o+i],(m.get(d[o+i])||0)+1);K.kuppe.farbe=[...m].sort((a,b)=>b[1]-a[1])[0]?.[0];}const glatze=!helm&&g.appearance.style===7;const HK=O.kopf.x;
   for(let li=0;li<EBENEN.length;li++){von[li]=n;von[li+1]=n;const name=EBENEN[li],df=BILD[0][li]||BILD[1][li],db=BILD[1][li]||df;if(!df)continue;const arm=name==='armR'?[O.sr,O.hr,zh]:name==='armL'?[O.sl,O.hl,O.hl.x>O.brust.x-4?8:-2]:null,wf=name==='weapon'||name==='grip';
-   for(let r=0;r<CH;r++){const o=r*CW,y=(OY-r-.5)/TS;let i=0;while(i<CW){while(i<CW&&(df[o+i]>>>24)<44)i++;if(i>=CW)break;const i0=i;while(i<CW&&(df[o+i]>>>24)>=44)i++;const i1=i,hw=(i1-i0)/2/TS,cx=((i0+i1)/2-OX)/TS;
-     let hd,cz=0,eck=1;// halbe Tiefe, Mitte, eckig (kleiner = kastiger)
+   let tO=0;if(name==='torso')for(let r=0;r<CH&&!tO;r++){let a=0;for(let i=0;i<CW;i++)if((df[r*CW+i]>>>24)>=44)a++;if(a>9)tO=(OY-r-.5)/TS;}
+   for(let r=0;r<CH;r++){const o=r*CW,yR=(OY-r-.5)/TS,y=name==='head'?hoch(yR):yR;if(KA&&name==='head'&&yR>ob+.01)continue;let i=0;while(i<CW){while(i<CW&&(df[o+i]>>>24)<44)i++;if(i>=CW)break;const i0=i;while(i<CW&&(df[o+i]>>>24)>=44)i++;const zug=KA&&name==='head'&&yR>ob-6.4;/* Glocke geschlossen: Lücken zwischen den alten Bügeln überspringen, Farbe aus der Zeile darunter */if(zug)for(let q=CW-1;q>i;q--)if((df[o+q]>>>24)>=44){i=q+1;break;}const i1=i,hw=(i1-i0)/2/TS,cx=((i0+i1)/2-OX)/TS;
+     let hd,cz=0,eck=1,rs=1,rz=1;// halbe Tiefe, Mitte, eckig (kleiner = kastiger)
      if(name==='legs'){hd=y<5?Math.min(hw*.8,5):Math.min(hw,5.2);}
-     else if(name==='torso'){hd=cl(hw*.68,2,8);eck=.75;}
-     else if(name==='head'){const oben=y>O.kopf.y+10;hd=oben?Math.max(hw,7.5):hw*.95;cz=.8;eck=.7;}
+     else if(name==='torso'){/* Rumpf (VB5-12): Brustkorb gewölbt, Taille schmaler, oben laufen die Schultern zum Hals hin zu statt als Kante zu enden */const s0=O.sr.y/57.6;hd=cl(hw*.7,2,8.2)*(1+.1*Math.exp(-(((y/s0-51)/7)**2))-.1*Math.exp(-(((y/s0-37)/5)**2)));eck=.88;const t=cl((y-tO+7*s0)/(7*s0));rs=1-.36*Math.pow(t,2.4);rz=1-.3*t*t;}
+     else if(name==='head'){const oben=y>O.kopf.y+10;hd=oben?Math.max(hw,7.5):hw*.95;if(y<un+2.4)hd=Math.min(hd,8.6);/* Halstuch: steht vorn und hinten nicht mehr als Brett heraus */cz=.8;eck=.7;}
      else if(name==='shield'){hd=1.6;cz=10;eck=.4;}
      else if(wf){hd=Math.min(hw,name==='grip'?3:1);cz=zh;}
      else{hd=Math.min(hw,4.4);}
-     let mehr=1,nack=1;const SK=[1,1,1,1];if(name==='head'){if(y<=ob+.01)for(let q=0;q<4;q++){const t=(y+q/4/TS-ob+ku)/ku;SK[q]=t>0?Math.pow(1-Math.pow(Math.min(.988,t),2.7),1/2.7):1;if(q===3&&t>.5)mehr=4;/* nahe am Scheitel liegen die Zeilen zu weit auseinander: Zwischenzeilen */}const v=cl(((un+(ob-un)*.3)-y)/((ob-un)*.3));nack=1-.2*sm(v);}
+     let mehr=1,nack=1;const SK=[1,1,1,1];if(name==='head'){if(yR<=ob+.01)for(let q=0;q<4;q++){const t=(yR+q/4/TS-ob+ku)/ku;SK[q]=t>0?Math.pow(1-Math.pow(Math.min(.988,t),2.7),1/2.7):1;if(q===3&&t>.5)mehr=4;/* nahe am Scheitel liegen die Zeilen zu weit auseinander: Zwischenzeilen */}const v=cl(((un+(ob-un)*.3)-yR)/((ob-un)*.3));nack=1-.2*sm(v);}
      // Vorder- und Rückseite Spalte für Spalte, dazwischen an steilen Stellen die Seitenwand aufgefüllt: keine Löcher, keine Streifen
      const TF=rund(2/eck),mitte=(i0+i1)/2,halb=(i1-i0)/2;
-     for(let s=0;s<2;s++){const t=s?db:df,vz=s?-1:1,/* die Umrisslinie am Scheitel wäre von oben ein dunkler Ring */o2=name==='head'&&!helm&&y>ob-2.4&&y<=ob+.01?o+4*CW:o;let zv=0;for(let ti=i0;ti<=i1;ti++){const letzte=ti===i1,u=letzte?1:(ti+.5-mitte)/halb,ui=Math.min(256,Math.abs(u)*256|0),z0=letzte?0:hd*TF[0][ui],q=letzte?ti-1:ti;let col=t[o2+(nackt&&name!=='head'&&Math.abs(u)>.5?cl(Math.round(mitte+halb*.5*(u<0?-1:1)-.5),i0,i1-1):q)];if(!wf&&hw>3&&dunkel(col)&&(ti<i0+2||ti>=i1-2)){const e=t[o+(ti<i0+2?i0+3:i1-4)];if(!dunkel(e)&&(e>>>24)>=44)col=e;}// die gemalte Umrisslinie gehört nur ins flache Bild
+     for(let s=0;s<2;s++){const t=s?db:df,vz=s?-1:1,zo=zug?(Math.round(OY-(ob-7.4)*TS)|0)*CW:0,/* die Umrisslinie am Scheitel wäre von oben ein dunkler Ring */o2=name==='head'&&!helm&&y>ob-2.4&&y<=ob+.01?o+4*CW:o;let zv=0;for(let ti=i0;ti<=i1;ti++){const letzte=ti===i1,u=letzte?1:(ti+.5-mitte)/halb,ui=Math.min(256,Math.abs(u)*256|0),z0=letzte?0:hd*TF[0][ui],q=letzte?ti-1:ti;let col=t[(zug?zo:o2)+(nackt&&name!=='head'&&Math.abs(u)>.5?cl(Math.round(mitte+halb*.5*(u<0?-1:1)-.5),i0,i1-1):q)];if(zug&&K.kuppe.farbe)col=K.kuppe.farbe;else if(!wf&&hw>3&&dunkel(col)&&(ti<i0+2||ti>=i1-2)){const e=t[o+(ti<i0+2?i0+3:i1-4)];if(!dunkel(e)&&(e>>>24)>=44)col=e;}// die gemalte Umrisslinie gehört nur ins flache Bild
        if((col>>>24)<44){// Rückbild ist hier schmaler: nächster gemalter Punkt derselben Zeile, sonst Vorderseite
         let g2=0;for(let k=1;k<14;k++){const e=(t[o+q-k]>>>24)>=44?t[o+q-k]:(t[o+q+k]>>>24)>=44?t[o+q+k]:0;if(e&&(!g2||dunkel(g2)))g2=e;if(g2&&!dunkel(g2)||g2&&k>6)break;}col=g2||df[o+q];}
        if(name==='head'&&glatze&&y>ob-ku*.9&&(col&255)<HU[0]*.8)col=haut;/* Glatze: keine gemalten Umrisslinien quer über den Schädel */
@@ -117,9 +125,10 @@ function koerper(g,a,{nackt=false,rest=false,trocken=false}={}){g={...g,fame:0};
         if(name==='head'){if(s&&nack<1&&!helm){X=HK+(X-HK)*mix(1,nack,cl(-Z/4));Z=.8+(Z-.8)*nack;}}
         if(wf){const d=X-O.hr.x;X=O.hr.x+d*.8;Z+=d*.55;}// die Waffe zeigt nach vorn, nicht nur zur Seite
         for(let q2=1;q2<mehr;q2++){Px[n]=HK+(X-HK)*SK[q2];Py[n]=y+q2/4/TS;Pz[n]=.8+(Z-.8)*SK[q2];Nx[n]=nx;Nz[n]=nz*vz;Pc[n]=col|0xff000000;Pq[n]=0;if(++n>=9e4)n--;}
-        if(SK[0]<1){X=HK+(X-HK)*SK[0];Z=.8+(Z-.8)*SK[0];}
+        if(SK[0]<1){X=HK+(X-HK)*SK[0];Z=.8+(Z-.8)*SK[0];}else if(rs<1){X*=rs;Z*=rz;}
         Px[n]=X;Py[n]=y;Pz[n]=Z;Nx[n]=nx;Nz[n]=nz*vz;Pc[n]=col|0xff000000;Pq[n]=wf?1:0;if(++n>=9e4)n--;}
-       zv=z0;}}}}}
+       zv=z0;}}}}
+   if(name==='head'&&KA)n=kammPunkte(K.kuppe,KA,HK,n,Px,Py,Pz,Nx,Nz,Pc,Pq);von[li+1]=n;}
   von[EBENEN.length]=n;K.punkte=n;K.ort=O;return K;};
  // Haltung aufheben und wieder einsetzen: ein Laufkreis lässt sich so vorab abnehmen und kostet im Film nichts mehr
  K.merken=()=>({kuppe:K.kuppe,Px:Px.slice(0,K.punkte),Py:Py.slice(0,K.punkte),Pz:Pz.slice(0,K.punkte),Nx:Nx.slice(0,K.punkte),Nz:Nz.slice(0,K.punkte),Pc:Pc.slice(0,K.punkte),Pq:Pq.slice(0,K.punkte),n:K.punkte,von:von.slice(),ort:K.ort});let eig=null;K.setzen=q=>{if(q){eig??={Px,Py,Pz,Nx,Nz,Pc,Pq};({Px,Py,Pz,Nx,Nz,Pc,Pq}=q);K.punkte=q.n;von.set(q.von);K.ort=q.ort;}else if(eig){({Px,Py,Pz,Nx,Nz,Pc,Pq}=eig);eig=null;}return K;};
@@ -175,7 +184,7 @@ function mantel(stufe,{laenge=0,anker=null,stoss=null,saeulen=null,runden=7}={})
      ZB[j]=Z;c[j]=0xff000000|(B3>255?255:B3)<<16|(G3>255?255:G3)<<8|(R3>255?255:R3);}}};
   for(let j=0;j<TNY-1;j++)for(let i=0;i<TNX-1;i++){const a=I(i,j),b=a+1,d=a+TNX,e=d+1,u0=i/(TNX-1),u1=(i+1)/(TNX-1),v0=j/(TNY-1),v1=(j+1)/(TNY-1);drei(a,b,d,u0,v0,u1,v0,u0,v1);drei(b,e,d,u1,v0,u1,v1,u0,v1);}
   // Quasten am Saum
-  if(m.pattern>=4)for(let i=0;i<TNX;i+=1){const k=I(i,TNY-1),q=P.f/sz[k],b=Math.max(1,Math.round(q*1.1)),l=Math.max(1,Math.round(q*4));const col=mal(packHex(m.trim),G0[0]+S0[0]*.6,G0[1]+S0[1]*.6,G0[2]+S0[2]*.6);for(let v=0;v<l;v++)for(let u=0;u<b;u++){const X=(sx[k]+u)|0,Y=(sy[k]+v)|0;if(X>=0&&Y>=0&&X<w&&Y<h&&sz[k]<ZB[Y*w+X]){ZB[Y*w+X]=sz[k];c[Y*w+X]=col;}}}};
+  if(m.pattern>=4)for(let i=0;i<TNX;i+=1){const k=I(i,TNY-1);if(sz[k]<9)continue;/* dicht vor der Linse: Tausende Punkte neben dem Bild (VB5-12) */const q=P.f/sz[k],b=Math.max(1,Math.round(q*1.1)),l=Math.max(1,Math.round(q*4));const col=mal(packHex(m.trim),G0[0]+S0[0]*.6,G0[1]+S0[1]*.6,G0[2]+S0[2]*.6);for(let v=0;v<l;v++)for(let u=0;u<b;u++){const X=(sx[k]+u)|0,Y=(sy[k]+v)|0;if(X>=0&&Y>=0&&X<w&&Y<h&&sz[k]<ZB[Y*w+X]){ZB[Y*w+X]=sz[k];c[Y*w+X]=col;}}}};
  return W;}
 
 // ---------- Dinge im Raum: aufrechte Bilder (Speere, Standarten), Punkte (Staub, Funken) ----------

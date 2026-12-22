@@ -54,23 +54,35 @@ function zimmerBild(){const {W:w,H}=B,k=w+'x'+H;if(zimmer?.fuer===k)return zimme
  // Strichliste an der Wand, ganz nebenbei
  const h=VG.hoch(),x0=h?c.width*.05:c.width*.03,y0=c.height*(h?.2:.16);for(let i=0;i<4;i++)for(let j=0;j<5;j++){const x=x0+i*13,y=y0;if(j<4)F(g,Math.round(x+j*2),Math.round(y+hsh(i*5+j)*2),1,8,'#120a07');else for(let q=0;q<10;q++)F(g,Math.round(x-1+q),Math.round(y+7-q*.7),1,1,'#120a07');}
  return zimmer=c;}
-function kerze(x,y,s,t,k,wind){// Fuß bei x,y; k Flamme 0–1
- flachS();G.translate(Math.round(x),Math.round(y));G.scale(s,s);F(G,-7,-2,15,2,'#6a5030');F(G,-5,-3,11,1,'#b08848');F(G,-3,-19,7,16,'#d9c9a2');F(G,-3,-19,2,16,'#f2e7c8');F(G,3,-17,1,14,'#a8946a');F(G,-4,-14,1,5,'#d9c9a2');F(G,4,-18,1,8,'#c8b688');F(G,0,-21,1,2,'#1a100b');
- if(k>.02){const fl=Math.sin(t*11)*Math.sin(t*7.3);for(let i=0;i<11*k;i++){const u=i/11,b=Math.sin(Math.min(1,u*1.5+.25)*Math.PI*.9)*2.6*k,o=wind*u*u*9+fl*u*u*1.4;F(G,.5+o-b,-22-i,Math.max(1,b*2),1.1,i<2?'#5a78c8':u<.35?'#fff0b0':u<.7?'#ffc04a':'#e8762a');}}
- else F(G,0,-22,1,1,t%1<.5?'#c8461e':'#7a2a14');flachS();}
+// Die Kerze steckt in einem alten Schädel (VB5-12). 27 × 29 Punkte, linke Hälfte gezeichnet und gespiegelt: O Rand, B/b Knochen, S Augenhöhle, N Nase, T Zahn, t Lücke. Dazu Wachs (W/w), ein Sprung (c) und ein Schneidezahn aus Gold (G/g)
+const SCHAEDEL=['.........OOOOO','......OOObbbbB','....OObBBBBBBB','...ObBBBBBBBBB','..ObBBBBBBBBBB','..OBBBBBBBBBBB','.ObBBBBBBBBBBB','.ObBBBBBBBBBBB','.ObBBBBBBBBBBB','.ObBBbbbbbBBBB','.ObBbSSSSSbBBB','.ObbSSSSSSSbBB','..ObSSSSSSSbBB','..ObSSSSSSSbBN','..OBbSSSSSbBNN','..OBBbbbbbBBNN','...ObBBBBBBNNN','...OObBBBBBbNb','.....OObBBBBbb','......OObbbbbb','......OtTTtTTt','......OtTTtTTt','......OtTTtTTt','......Ottttttt','.....ObtTTtTTt','.....ObtTTtTTt','.....ObBBBBBBB','......ObBBBBBB','.......OOOObbb'],
+ WACHS=[[8,18,0,1],[7,19,1,2],[6,7,2,9],[9,10,2,17],[12,13,2,6],[16,16,2,5],[18,19,2,13],[20,20,2,21],[21,21,4,8]],KFARBE={O:'#4e3a22',B:'#dcc48a',b:'#b3965e',S:'#150b09',N:'#1a0e0b',T:'#eadbaa',t:'#352416',W:'#f4e8c6',w:'#cdb98a',c:'#6b5230',G:'#ffc83c',g:'#c8841a'};
+let SK0=null;const SKB=[];function schaedelBild(n){if(SKB[n])return SKB[n];if(!SK0){SK0=SCHAEDEL.map(z=>[...z,...[...z].reverse().slice(1)]);for(const [x0,x1,y0,y1] of WACHS)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(SK0[y][x]!=='.'||y<3)SK0[y][x]=x===x1&&x1>x0||y===y1?'w':'W';for(const [x,y] of [[22,5],[22,6],[23,7],[22,8],[23,9]])SK0[y][x]='c';for(const y of [20,21,22]){SK0[y][14]='G';SK0[y][15]=y===22?'g':'G';}}
+ /* dieselben sieben Lichtstufen wie im Gesicht, das Licht sitzt über dem Scheitel; die Höhlen bleiben immer dunkel */const c=mk(27,29),g=c.getContext('2d'),zu=[-.35,0,.35,2.2,4.2,6.1][n];for(let y=0;y<29;y++)for(let x=0;x<27;x++){const k=SK0[y][x];if(k==='.')continue;const nx=(x-13)/13,ny=(y-13)/15,hell='SN'.includes(k)?0:Math.max(0,Math.min(6,Math.round(6.7-Math.hypot(x-13,(y+8)*.85)*.09-ny*.8-Math.pow(Math.abs(nx),2)*1.9+(k==='G'?1.2:'Ww'.includes(k)?.5:0)+BAY[(y&3)*4+(x&3)]*.7-zu))),L=WARM[hell],q=VG.rgb(KFARBE[k]).map((v,i)=>Math.min(255,v*L[i])|0);F(g,x,y,1,1,'SN'.includes(k)?(n>3?'#060404':KFARBE[k]):`rgb(${q})`);}
+ return SKB[n]=c;}
+const ZAHN=[1,-8.5];// Mitte des Goldzahns, vom Fuß aus
+// Fuß (Kinn) bei x,y; k Flamme 0–1; die Kerze steckt oben in der Schädeldecke
+function kerze(x,y,s,t,k,wind){flachS();G.translate(Math.round(x),Math.round(y));G.scale(s,s);const f0=flackern(t);
+ G.drawImage(schaedelBild(k<=.02?5:k<.4?4:k<.8?3:1+Math.round(-f0)),-13.5,-29);
+ const O=-29;F(G,-4,O-8,8,10,k>.02?'#d9c9a2':'#2a2018');if(k>.02){F(G,-4,O-8,2,10,'#f2e7c8');F(G,3,O-7,1,9,'#a8946a');F(G,-5,O-5,1,6,'#d9c9a2');F(G,4,O-6,1,5,'#c8b688');F(G,-2,O-8,4,1,'#fff6d8');}F(G,0,O-10,1,2,'#1a100b');
+ if(k>.02){const fl=f0;for(let i=0;i<11*k;i++){const u=i/11,b=Math.sin(Math.min(1,u*1.5+.25)*Math.PI*.9)*2.6*k,o=wind*u*u*9+fl*u*u*1.4;F(G,.5+o-b,O-11-i,Math.max(1,b*2),1.1,i<2?'#5a78c8':u<.35?'#fff0b0':u<.7?'#ffc04a':'#e8762a');}
+  /* ab und zu fängt der Goldzahn das Flackern: ein kleiner Stern, zwei Größen */const z=(t+1.2)%2.9;if(z<.34){const r=z<.09||z>.25?1:2;F(G,ZAHN[0],ZAHN[1]-r,1,r*2+1,'#ffe9a0');F(G,ZAHN[0]-r,ZAHN[1],r*2+1,1,'#ffe9a0');F(G,ZAHN[0],ZAHN[1],1,1,'#ffffff');if(r>1)for(const q of [-1,1]){F(G,ZAHN[0]+q,ZAHN[1]+q,1,1,'#ffb43a');F(G,ZAHN[0]+q,ZAHN[1]-q,1,1,'#ffb43a');}}}
+ else if(k>=0)F(G,0,O-11,1,1,t%1<.5?'#c8461e':'#7a2a14');flachS();}
+// Nachglimmen: Das Licht ist aus, der Goldzahn glüht als Letztes, in vier festen Stufen. k 1 … 0
+function zahnGlut(x,y,s,k){const n=Math.ceil(k*4);if(n<=0)return;flachS();G.translate(Math.round(x),Math.round(y));G.scale(s,s);const C=[['#3a1c08','#241004'],['#8a4a10','#4a2408'],['#d88a20','#7a4410'],['#ffd45a','#b8701a']][n-1];F(G,.5,-9,2,2,C[0]);F(G,.5,-7,2,1,C[1]);if(n>2){F(G,-.5,-8,1,1,C[1]);F(G,2.5,-8,1,1,C[1]);F(G,.5,-10,2,1,C[1]);}if(n>3)F(G,.5,-9,1,1,'#fff6d0');flachS();}
 const flachS=()=>VG.flach();
-let rauch=[];
+let rauch=[];const KX=L=>L.h?107.5:117,KYL=L=>L.h?102:97.5;// Fuß des Schädels im Gesichtsbild
 // Licht in festen Stufen wie in vorgeschichte-10.js (belichten), nie ein weicher Verlauf (VB5-11, Wunsch Thomas: alles Pixelgrafik): je Bildpunkt eine von sieben Helligkeiten, an den Grenzen gerastert.
 // WARM = Kerze rechts unten, KALT = Licht des Herzschlags links oben. Flackert die Kerze, wandern nur die Grenzen der Stufen
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),flackern=t=>Math.sin(t*11)*Math.sin(t*7.3);
 const WARM=[[.05,.035,.04],[.17,.10,.075],[.34,.215,.14],[.54,.36,.23],[.76,.54,.35],[.95,.74,.50],[1.12,.95,.70]],KALT=[[.03,.032,.045],[.09,.11,.16],[.19,.23,.31],[.33,.39,.50],[.49,.57,.69],[.66,.75,.87],[.84,.92,1.04]];
-let LB=null,LBI=null,FELD=null;function beleuchten(c,warm,kalt,t){if(!LB){LB=mk(FW,FH);LBI=LB.getContext('2d').createImageData(FW,FH);FELD=[new Float32Array(FW*FH),new Float32Array(FW*FH)];for(let y=0,i=0;y<FH;y++)for(let x=0;x<FW;x++,i++){const b=BAY[(y&3)*4+(x&3)]*.5,/* zu den Schultern hin versinkt er im Dunkeln */u=cl((y-74)/24)*6.4;FELD[0][i]=(1.34-Math.hypot(x-114,(y-82)*.9)/90)*6+b-u;FELD[1][i]=(1.2-Math.hypot(x-66,(y-22)*.95)/78)*6+b-u;}}
+let LB=null,LBI=null,FELD=null;function beleuchten(c,warm,kalt,t){if(!LB){LB=mk(FW,FH);LBI=LB.getContext('2d').createImageData(FW,FH);FELD=[new Float32Array(FW*FH),new Float32Array(FW*FH)];for(let y=0,i=0;y<FH;y++)for(let x=0;x<FW;x++,i++){const b=BAY[(y&3)*4+(x&3)]*.5,/* zu den Schultern hin versinkt er im Dunkeln */u=cl((y-74)/24)*6.4;FELD[0][i]=(1.34-Math.hypot(x-110,(y-76)*.9)/90)*6+b-u;FELD[1][i]=(1.2-Math.hypot(x-66,(y-22)*.95)/78)*6+b-u;}}
  const D=new Uint32Array(c.getContext('2d').getImageData(0,0,FW,FH).data.buffer),O=new Uint32Array(LBI.data.buffer),kt=kalt>warm,L=kt?KALT:WARM,A=FELD[kt?1:0],st=kt?kalt:warm,zu=(1-st)*6.4-(kt?0:flackern(t)*.22);
  for(let i=0;i<O.length;i++){const v=D[i];if((v>>>24)<120){O[i]=0;continue;}let n=Math.round(A[i]-zu);n=n<0?0:n>6?6:n;const k=L[n],r=(v&255)*k[0],g=(v>>8&255)*k[1],b=(v>>16&255)*k[2];O[i]=st<=0?0xff060407:0xff000000|(b>255?255:b)<<16|(g>255?255:g)<<8|(r>255?255:r);}
  LB.getContext('2d').putImageData(LBI,0,0);return LB;}
 // Das Zimmer in denselben Stufen, für jede Flamme (drei Größen im Flackern, zwei im Verlöschen) einmal gerechnet
 let ZL=null;function zimmerLicht(L,stufe){const Z=zimmerBild(),{W:w,H}=B,k=Z.fuer;if(ZL?.fuer!==k){ZL=[];ZL.fuer=k;ZL.roh=new Uint32Array(Z.getContext('2d').getImageData(0,0,Z.width,Z.height).data.buffer.slice(0));}if(ZL[stufe])return ZL[stufe];
- const c=mk(Z.width,Z.height),g=c.getContext('2d'),im=g.createImageData(c.width,c.height),O=new Uint32Array(im.data.buffer),kx=(L.x+(L.h?113:122)*L.s)/Z.p,ky=(L.y+78*L.s)/Z.p,R0=L.s*105/Z.p,y0=(L.y+74*L.s)/Z.p,y1=(L.y+101*L.s)/Z.p,zu=[-.2,0,.2,2.2,4.2][stufe],rechts=L.h?1e9:(L.x+FW*L.s)/Z.p,LW=[[.05,.04,.045],[.14,.085,.065],[.27,.165,.11],[.45,.28,.17],[.68,.44,.27],[.92,.64,.4],[1.2,.9,.58]];
+ const c=mk(Z.width,Z.height),g=c.getContext('2d'),im=g.createImageData(c.width,c.height),O=new Uint32Array(im.data.buffer),kx=(L.x+KX(L)*L.s)/Z.p,ky=(L.y+70*L.s)/Z.p,R0=L.s*105/Z.p,y0=(L.y+74*L.s)/Z.p,y1=(L.y+101*L.s)/Z.p,zu=[-.2,0,.2,2.2,4.2][stufe],rechts=L.h?1e9:(L.x+FW*L.s)/Z.p,LW=[[.05,.04,.045],[.14,.085,.065],[.27,.165,.11],[.45,.28,.17],[.68,.44,.27],[.92,.64,.4],[1.2,.9,.58]];
  for(let y=0,i=0;y<c.height;y++)for(let x=0;x<c.width;x++,i++){const v=ZL.roh[i],b=BAY[(y&3)*4+(x&3)]*.55,q=Math.max(0,1.14-Math.hypot(x-kx,y-ky)/R0),u=x<rechts?cl((y-y0)/(y1-y0))*6.4:0,n=Math.max(0,Math.min(6,Math.round(q*6+b-zu-u))),m=LW[n];O[i]=n===0&&u>5?0xff060407:0xff000000|Math.min(255,(v>>16&255)*m[2])<<16|Math.min(255,(v>>8&255)*m[1])<<8|Math.min(255,(v&255)*m[0]);}
  g.putImageData(im,0,0);return ZL[stufe]=c;}
 
@@ -95,7 +107,7 @@ function buehne(o){const L=ort(o.zug),{W:w,H}=B,t=o.t;flachS();F(G,0,0,w,H,'#070
  const dy=Math.round(Math.sin(t*1.5)*L.s*.55+(o.nick||0)*L.s*4);G.drawImage(beleuchten(o.c,o.warm,o.kalt||0,t),Math.round(L.x),Math.round(L.y)+dy,Math.round(FW*L.s),Math.round(FH*L.s));
  return {...L,dy};}
 function wahlMalen(){const c=gesicht(bildA,A,{haut:1,narbe:1,grau:1,yaw:Math.round(yaw*20)/20,blick,mood:laune,sink:0},uhr+5),L=buehne({t:uhr,warm:1,c,zug:1,nick:Math.sin(nick*Math.PI)*.5});
- kerze(L.x+(L.h?113:122)*L.s,L.y+96*L.s,L.s*.8,uhr,1,Math.sin(uhr*1.3)*.15);VG.rand(.6,false,180);}
+ kerze(L.x+KX(L)*L.s,L.y+KYL(L)*L.s,L.s*.8,uhr,1,Math.sin(uhr*1.3)*.15);VG.rand(.6,false,180);}
 
 // ---------- „This is me“ ----------
 function los(){const n=$('vgName');W.name=(n?.value||W.name||'').trim().slice(0,32)||NAMEN[zufall(NAMEN.length)];n?.blur();fertig();const e=$('vgWahl');e.classList.add('weg');setTimeout(()=>{e.hidden=true;},500);removeEventListener('pointermove',folgen);removeEventListener('pointerdown',folgen);VG.eigen('tick',.5);VG.start(VG.reihe());}
@@ -133,9 +145,9 @@ VG.sequenz({id:'jung',klang:['breath'],bauen(){if(!A)neu();AB=null;stufen();},sz
   else if(t<7.35){let i=SCHLAG.findIndex((s,j)=>t<(SCHLAG[j+1]??99));if(t<SCHLAG[0])i=-1;c=i<0?misch(0,0):misch(i,sm((t-SCHLAG[i]-.1)/LANG[i]*1.05));if(i>=0){const u=t-SCHLAG[i];kalt=(.85+.05*i)*sm(u/.07)*(1-sm((u-.55)/.55));}}
   else{// er ist achtzehn: atmet, blinzelt einmal, sieht sich um
    c=gesicht(bildA,VG.held.jung,{yaw:0,blick:[0,0],mood:t>7.9?'nervous':'calm'},t<7.62&&t>7.5?4.41:t+.2>8.7?6:6);kalt=.92*sm(rampe(t,7.35,7.8));}
-  auge=t<1.05?0:.85*sm(rampe(t,1.1,1.6))*(1-kalt*.4);const L=buehne({t:uhr,warm,kalt,c,zug});
+  auge=t<2?0:.85*sm(rampe(t,2.05,2.5))*(1-kalt*.4);/* erst wenn auch der Goldzahn erloschen ist */const L=buehne({t:uhr,warm,kalt,c,zug});
   // Kamera zieht zuletzt in sein Auge: das Bild wird so groß, dass nur die Pupille bleibt
-  augenLicht(L,c,auge);const kx=L.x+(L.h?113:122)*L.s,ky=L.y+96*L.s;if(t<2.48){kerze(kx,ky,L.s*.8,uhr,1-sm(rampe(t,1.02,1.14)),-sm(rampe(t,.95,1.02))*1.3);if(t>1.02){VG.ton2('#070406',.84*Math.round(aus*3)/3);augenLicht(L,c,auge);}}
-  flachS();for(const p of rauch){const n=Math.ceil(4*p.l*Math.min(1,(1-p.l)*8)),r=Math.round(L.s*(1+Math.floor((1-p.l)*2.6))),o=v=>Math.round(v/L.s)*L.s;if(n>0)F(G,Math.round(o(kx+p.x*L.s*.55)),Math.round(o(ky-17*L.s+p.y*L.s*.55)),r,r,['#15151a','#23252c','#33363f','#454954'][n-1]);}flachS();
+  augenLicht(L,c,auge);const kx=L.x+KX(L)*L.s,ky=L.y+KYL(L)*L.s;if(t<2.48){kerze(kx,ky,L.s*.8,uhr,t>1.42?-1:1-sm(rampe(t,1.02,1.14)),-sm(rampe(t,.95,1.02))*1.3);if(t>1.02){VG.ton2('#070406',.84*Math.round(aus*3)/3);augenLicht(L,c,auge);if(t>1.1)zahnGlut(kx,ky,L.s*.8,1-rampe(t,1.38,2.12));}}
+  flachS();for(const p of rauch){const n=Math.ceil(4*p.l*Math.min(1,(1-p.l)*8)),r=Math.round(L.s*(1+Math.floor((1-p.l)*2.6))),o=v=>Math.round(v/L.s)*L.s;if(n>0)F(G,Math.round(o(kx+p.x*L.s*.55)),Math.round(o(ky-31*L.s+p.y*L.s*.55)),r,r,['#15151a','#23252c','#33363f','#454954'][n-1]);}flachS();
   VG.rand(.8,false,180);VG.ton2('#000000',Math.floor(sm(rampe(t,9.05,9.5))*5+.01)/5);}}]});
 })();

@@ -170,6 +170,16 @@ function tigerStellen(u,h){const W=FI.t;let p;
  if(!TL1){const q={...TS0,x:TS0.x+56,y:-30,nei:.02,rol:1.45,bn:0,hn:.1,kn:.2,ki:.3,tn:.1,td:0};TL1=vorn(W,q,[[0,-4,14,.2],[0,-2,18,.2],[0,-6,-12,0],[0,-6,-14,0]]);}
  const e=sm(rampe(u,Z.RUTSCH+.1,14.95)),k=1-sm(rampe(u,14.4,14.8));p=U.mischp(TS0,TL1,e);if(k>0){const q=tigerImSchwert(u,h),t=aufKlinge(h,mix(KL_IN,34,sm(rampe(u,Z.RUTSCH,14.6))));V.halte(W,p,'herz',t,k*.9);void q;}
  W.maul(false);W.stelle(p);anwenden(W,gruppe(u));return W;}
+// ---------- Nahaufnahme: die Hinterpranke reißt den Schenkel auf (VB5-12) ----------
+// Vom Schlag (Z.RISS) an ein halber Augenblick ganz nah: Beide liegen dafür schon in der Endlage (NP), die Pranke fährt zweimal vom Becken zum Knie, vier Krallen ziehen Furchen, aus denen es blutet. Der Schnitt zurück fällt in den Aufprall
+const NB=Z.RISS+.54,NP=12.86,imRiss=u=>u>=Z.RISS&&u<NB,ZUG1=.19,ZUG2=[.32,.47];
+const zug=u=>{const t=u-Z.RISS;return t<ZUG1?[rampe(t,0,ZUG1),1,1]:t<ZUG2[0]?[1-sm(rampe(t,ZUG1,ZUG2[0])),1-Math.sin(rampe(t,ZUG1,ZUG2[0])*PI),1]:t<ZUG2[1]?[rampe(t,...ZUG2),1,2]:[1,1-.5*rampe(t,ZUG2[1],.54),2];};// [Ort Becken 0 … Knie 1, Druck, wievielter Zug]
+const haut7=(h,e,w,rr)=>{const a=h.J.hueL,b=h.J.knL,q=[0,1,2].map(i=>mix(a[i],b[i],e));return U.pkt(h.M[7],q[0]-Math.sin(w)*rr,q[1],q[2]+Math.cos(w)*rr);},KW=k=>.18+k*.36;
+function rissStellen(u){const h=heldStellen(NP),W=FI.t,p=tigerImSchwert(NP,h),G=gruppe(NP),[e,d]=zug(u),z=haut7(h,mix(.05,.98,e),.75,9.5+(1-d)*7),v=[z[0]-G[9],z[1]-G[10],z[2]-G[11]],q=[0,1,2].map(i=>G[i]*v[0]+G[3+i]*v[1]+G[6+i]*v[2]);p.fx2=q[0];p.fy2=q[1];p.fz2=q[2];p.fn2=-.9+e*.7;W.maul(true);W.stelle(p);anwenden(W,G);return h;}
+function rissKam(u){const h=heldStellen(NP),t=rampe(u,Z.RISS,NB),m=haut7(h,.55,.6,2),n=U.ri(h.M[7],-Math.sin(.95),.12,Math.cos(.95)),d=mix(52,40,sm(t));return {x:m[0]+n[0]*d+6,y:Math.max(10,m[1]+n[1]*d+10),z:m[2]+n[2]*d,tx:m[0],ty:m[1]+2,tz:m[2],brenn:.93};}
+function furchenMalen(P,u,h){const [e,d,nr]=zug(u),weit=nr>1?1:e,S7=h.S;for(let k=0;k<4;k++){const w0=KW(k),ri2=x=>w0+(x-.5)*.3+Math.sin(x*9+k)*.03,dick=(nr>1?(e*.45+.62):.6)*(k===0||k===3?.85:1);for(let x=.06;x<weit*.94-.05;x+=.055){const spitz=Math.sin(PI*cl((x+.05)/1.02)),a=haut7(h,x,ri2(x),5.5*S7),b=haut7(h,x+.07,ri2(x+.07),5.5*S7);R.glied(P,a,b,dick*spitz+.55,dick*spitz+.55,TO.riss,LS);const c=haut7(h,x,ri2(x),6.1*S7+dick*.4);D.punkt(P,...c,.5+dick*.35,pack(70,6,10));if(hsh(x*91+k)<.4){const f=haut7(h,x,ri2(x)+.13,6.2*S7);D.punkt(P,...f,.7,pack(228,70,56));}
+   /* Blut läuft heraus */const l=(u-Z.RISS-x*ZUG1)*(6+hsh(x*37+k*5)*16);if(l>0&&hsh(x*53+k*3)<.5)for(let j=0;j<Math.min(7,l);j+=.6)D.punkt(P,c[0]+.3,c[1]-j,c[2],.75,j%2<1?pack(168,20,20):pack(132,12,16));}
+  /* Kralle: krumm, hell, steckt in der Haut */if(d>.6){const x=mix(.05,.94,e),i=haut7(h,x,ri2(x),4.8*S7),m=haut7(h,x-.1,ri2(x)-.02,9.4*S7),o=haut7(h,x-.24,ri2(x)*.8+.12,12.5*S7);R.glied(P,m,i,.72,.22,TO.kralle,LS,{glanz:1});R.glied(P,o,m,1.05,.72,TO.kralle,LS,{glanz:1});}}}
 function besitzerStellen(u){const o=FI.o;if(u<Z.GANG)return o.stelle(HW.besitzer(u));/* Loge, ganz am Ende */return o.stelle({...HW.besitzer(0),x:0,z:RM-18,y:40+96,dreh:PI,fLx:-9,fLy:96,fLz:RM-10,fRx:9,fRy:96,fRz:RM-12,hLx:-10,hLy:140,hLz:RM-30,hRx:10,hRy:140,hRz:RM-30});}
 
 // ---------- Kamera ----------
@@ -190,9 +200,9 @@ function kameras(){const SK=MU.schattenKopf||[0,120];
 // Gang: hinter ihm her; erst füllt der Mantel das Bild, dann wächst der Abstand. Draußen tiefer, Blick hinauf in die Sonne
 function gangKam(u){const h=FI.h.jetzt,zb=zWeg(u)+2,d=mix(20,150,sm(rampe(u,Z.GANG,9.6))),aus=sm(rampe(u,9.9,10.75)),y=mix(mix(62,72,sm(rampe(u,Z.GANG,9.2))),40,aus),x=mix(2,16,sm(rampe(u,Z.GANG,9.5)))+12*aus;
  return {x:h.becken[0]+x,y,z:zb-d-10*aus,tx:h.becken[0],ty:mix(mix(60,52,sm(rampe(u,Z.GANG,9.3))),70,aus),tz:zb+300};}
-function kamera(u){if(u>=Z.GANG&&u<Z.STOSS){if(u>=Z.UNTER)return untenKam(u);return gangKam(u);}for(const [bis,f] of KA)if(u<bis&&f)return f(u);return KA[KA.length-1][1](u);}
+function kamera(u){if(imRiss(u)&&!VG.RUHIG)return rissKam(u);if(u>=Z.GANG&&u<Z.STOSS){if(u>=Z.UNTER)return untenKam(u);return gangKam(u);}for(const [bis,f] of KA)if(u<bis&&f)return f(u);return KA[KA.length-1][1](u);}
 function untenKam(u){const e=rampe(u,Z.UNTER,Z.STOSS);const e2=1-(1-e)*(1-e);return {x:mix(26,18,e2),y:mix(12,8,e2),z:mix(ZSTOSS+140,ZSTOSS+60,e2),tx:0,ty:mix(60,52,e),tz:ZSTOSS-10,brenn:.52};}
-const SCHNITT=[Z.URK,Z.HAND,Z.GANG,Z.UNTER,Z.LIEGT,Z.STEHT];
+const SCHNITT=[Z.URK,Z.HAND,Z.GANG,Z.UNTER,Z.RISS,NB,Z.LIEGT,Z.STEHT];
 
 // ---------- Malen: Zimmer ----------
 const T0=[0,0,0],T3=[0,0,0];
@@ -255,11 +265,11 @@ function nahDunkel(P){const {w,h,c,z}=P,BY=U.BAY;for(let y=0,j=0;y<h;y++)for(let
 const WEISS=[255,250,236];
 function torWeiss(P,k){if(k<=0)return;const {w,h,c,z,f,cx,cy,ca,sa,cp,sp,C}=P,BY=U.BAY;for(let y=0,j=0;y<h;y++){const b=(cy-y-.5)/f,vz=cp+b*sp;for(let x=0;x<w;x++,j++){const t=z[j];if(t<1e7){const a=(x+.5-cx)/f,Z1=C[2]+t*(-a*sa-vz*ca);if(Z1<GZ1+1)continue;}let n=k*4+BY[(y&3)*4+(x&3)]*.9+.5|0;if(n<=0)continue;if(n>4)n=4;const m=n/4,v=c[j];c[j]=pack((v&255)+(WEISS[0]-(v&255))*m|0,(v>>8&255)+(WEISS[1]-(v>>8&255))*m|0,(v>>16&255)+(WEISS[2]-(v>>16&255))*m|0);}}}
 const weissStufe=u=>u<10.2?1:u<10.85?mix(1,.45,rampe(u,10.2,10.85)):mix(.45,0,rampe(u,10.85,11.0));
-function weltMalen(P,u){const h=heldStellen(u),T=tigerStellen(u,h),HJ=h.jetzt,innen=P.C[2]<GZ1-2&&u<Z.UNTER,bl=LN([LS[0]*.5,1,LS[2]*.5]);P.c.fill(pack(12,10,10));
+function weltMalen(P,u0){const nah=imRiss(u0)&&!VG.RUHIG,u=nah?NP:u0,h=nah?rissStellen(u0):heldStellen(u),T=nah?FI.t:tigerStellen(u,h),HJ=h.jetzt,innen=P.C[2]<GZ1-2&&u<Z.UNTER,bl=LN([LS[0]*.5,1,LS[2]*.5]);P.c.fill(pack(12,10,10));
  const blick=-(P.sa*P.cp*LS[0]+P.ca*P.cp*LS[2]),gegen=blick>.55&&u<Z.UNTER;// Kamera schaut ins Licht: der Tiger ist ein Schattenriss
  const lt=innen?LN([0,.35,1]):LS,dt=cl(1.1-(GZ1-HJ.becken[2])/140,0,1),heH=HJ.becken[2]<GZ1?mix(-.9,.4,dt):.1,stH=HJ.becken[2]<GZ1?'s7gang':'s7sonne';
  SF.d.fill(0);SF.x=HJ.becken[0];SF.z=HJ.becken[2];if(HJ.becken[2]>GZ1)h.schatten(SF,bl);if(u>10.15&&P.ort(...T.jetzt.brust,T3)[2]<260)T.schatten(SF,bl);
- const nahH=P.ort(...HJ.brust,T0)[2],G=[[HJ.becken,()=>{if(nahH<12)return;mantelMalen(P,FI.tuch,stH==='s7gang'?ST7.gang:ST7.sonne,lt);h.malen(P,{licht:lt,stufen:stH,hell:heH,dicht:1.02,schritt:nahH>95?2:1});}]];
+ const nahH=P.ort(...HJ.brust,T0)[2],G=[[HJ.becken,()=>{if(nahH<12)return;if(!nah)mantelMalen(P,FI.tuch,stH==='s7gang'?ST7.gang:ST7.sonne,lt);h.malen(P,{licht:lt,stufen:stH,hell:heH,dicht:1.02,schritt:nahH>95?2:1,/* der Arm hinge davor */ohne:nah?MU.ohneArm??=U.menge('oaL','uaL'):null});}]];
  if(u>10.15)G.push([T.jetzt.brust,()=>{const zt=P.ort(...T.jetzt.brust,T3)[2];if(zt<8)return;T.malen(P,{licht:LS,stufen:gegen?'s7gegen':'s7sonne',hell:gegen?0:u>=Z.UNTER&&u<Z.STOSS?1.2:.15,dicht:1.0,schritt:zt>90?3:zt>36?2:1,dicht:zt>90?1.1:1});}]);
  if(u>18.4){const o=besitzerStellen(u);G.push([o.jetzt.brust,()=>o.malen(P,{licht:LS,stufen:'s7sonne',hell:-.3,dicht:1,schritt:3})]);}
  tunnelMalen(P);
@@ -267,7 +277,7 @@ function weltMalen(P,u){const h=heldStellen(u),T=tigerStellen(u,h),HJ=h.jetzt,in
  U.boden(P,ORT,{schatten:SF,radius:RM+4});const laut=u<Z.HART?.12:u<Z.STOSS?.5:u<Z.LIEGT?.8:u<Z.JUBEL?.02:u<Z.AUF?1:.85;ringMalen(P,laut,1);sonneMalen(P);U.himmel(P,ORT.himmel);
  if(innen)torWeiss(P,weissStufe(u));
  G.sort((a,b)=>P.ort(...a[0],T0)[2]-P.ort(...b[0],T3)[2]);for(const g of G)g[1]();
- ST.malen(P);sterneMalen(P);}
+ if(nah)furchenMalen(P,u0,h);ST.malen(P);sterneMalen(P);}
 
 // ---------- Bild ----------
 const zeig=()=>{const s=VG.RUHIG?0:B.wackel;BI.zeig(VG.rnd(-9,9)*s,VG.rnd(-9,9)*s);};
@@ -288,7 +298,7 @@ Object.assign(VG.EIGEN,{
  gleit7(A,z,t,v){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=VG.rauschen(A,1);f.type='lowpass';f.frequency.setValueAtTime(700,t);f.frequency.linearRampToValueAtTime(260,t+.7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*1.6,t+.1);g.gain.linearRampToValueAtTime(v*.8,t+.5);g.gain.linearRampToValueAtTime(0,t+.8);s.connect(f);f.connect(g);g.connect(z);s.start(t);}});
 let BAU=null;const vorab=()=>BAU??=(async()=>{D=window.VGDREH;R=window.VGRAUM;U=window.VGPUPPE;V=window.VGTIER;BA=window.VGPREIS.bau;BA.an();const l=VG.luft;BI=U.bild();SF=U.schattenFeld(240,2);for(const n in ST7)U.STUFEN['s7'+n]=ST7[n];
  ST=U.staubfeld({korn:[pack(206,170,120),pack(170,134,92),pack(230,206,160)],ballen:[pack(196,164,120),pack(150,120,88),pack(222,196,156)],rot:[pack(150,22,18),pack(104,14,14),pack(190,44,30)]});
- for(const [n,f,m] of [['eisen','#7e868e',8],['legende','#a88a48',8],['gold','#e0b848',7],['gold2','#a87a22',7],['gold3','#7a5418',6],['holz','#6a4a30',6],['wachs','#e6dcc0',6],['docht','#2a2018',3],['papier','#e0cfa4',6]])TO[n]=R.toene(f,m);TO.haut=R.toene('#d2a27a',9,.2);TO.handschuh=R.toene('#8a7448',8);TO.aermel=R.toene('#6e2028',9);TO.borte=R.toene('#d8a838');
+ for(const [n,f,m] of [['eisen','#7e868e',8],['legende','#a88a48',8],['gold','#e0b848',7],['gold2','#a87a22',7],['gold3','#7a5418',6],['holz','#6a4a30',6],['wachs','#e6dcc0',6],['docht','#2a2018',3],['papier','#e0cfa4',6]])TO[n]=R.toene(f,m);TO.riss=R.toene('#a81c1c',8);TO.kralle=R.toene('#f0e2c0',7);TO.haut=R.toene('#d2a27a',9,.2);TO.handschuh=R.toene('#8a7448',8);TO.aermel=R.toene('#6e2028',9);TO.borte=R.toene('#d8a838');
  zimmerBau();await l();urkundeBau();await l();tunnelBau();await l();ORT.bo=platz(1024);ORT.N=1024;await l();ORT.himmel=himmelBild();ORT.sonne=BA.sonnenBild('#fff4d0');ORT.sitz=rang(false);await l();ORT.steh=rang(true);await l();
  {const c=mk(64,64,{willReadFrequently:true}),g=X(c);F(g,0,0,64,64,'#a89070');for(let r=0;r<4;r++)for(let x=-(r&1)*8;x<64;x+=16)F(g,x+1,r*16+1,14,14,hsh(x+r*3)<.5?'#b8a080':'#9a8262');MU.stein=R.bild(c);}
  FI.t=V.tiger({gr:1.1});await l();})();
@@ -316,7 +326,7 @@ VG.sequenz({id:'07',lied:132,laden:['../sturz-fx.js','../gangarten.js','../koenn
    e1('hart',u,Z.HART,()=>{VG.eigen('tigerBruell',1.4);B.wackel=.5;VG.raumLaut('menge',.6,.1);VG.spiel('ooh2',.5);});e1('sprung',u,Z.HART+.05,()=>{const f=TJ.fu2;ST.wirf(f[0],f[2],40,1.2,[0,-60]);stampf(.8,.4);});e1('schwirr',u,Z.UNTER+.1,()=>VG.eigen('schwirr',1.4));
    e1('stoss',u,Z.STOSS,()=>{const p=TJ.herz;stampf(2,2.2);VG.spiel('tr_stich',1);VG.spiel('hitStab',1);VG.spiel('boneCrack',.8,.02,.8);stern(p,1.6);ST.blut(p,90,[0,60,-40],50);VG.eigen('tigerSchmerz',1.2);});e1('st2',u,Z.STOSS+.1,()=>VG.spiel('effort',.8));
    e1('boden',u,11.85,()=>{stampf(1.8,1.6);VG.spiel('fall',1);ST.wirf(J.becken[0],J.becken[2],70,1.5,[0,-40]);VG.spiel('ooh1',.6);});
-   e1('riss',u,Z.RISS,()=>{const k=J.knL,q=J.hueL,m=[(k[0]+q[0])/2,(k[1]+q[1])/2,(k[2]+q[2])/2];FI.h.wund(true);VG.spiel('hitBlade',1);VG.eigen('tigerFauch',1);stampf(1,1);ST.blut(m,70,[0,50,0],44);stern(m,1.1);});e1('au',u,Z.RISS+.08,()=>VG.spiel('painScream',1));
+   e1('riss',u,Z.RISS,()=>{const k=J.knL,q=J.hueL,m=[(k[0]+q[0])/2,(k[1]+q[1])/2,(k[2]+q[2])/2];FI.h.wund(true);VG.spiel('hitBlade',1);VG.eigen('tigerFauch',1);stampf(1,1);if(VG.RUHIG){ST.blut(m,70,[0,50,0],44);stern(m,1.1);}});e1('riss2',u,Z.RISS+ZUG2[0],()=>{VG.spiel('hitBlade',.9);VG.eigen('gleit7',1.3);B.wackel=Math.max(B.wackel,.6);});if(imRiss(u)&&!VG.RUHIG){const h2=heldStellen(NP),[e,d]=zug(u);if(d>.8)for(let k=0;k<4;k++){const a=haut7(h2,e,KW(k),6.5),b=haut7(h2,e+.2,KW(k),11);ST.blut(a,2,[(b[0]-a[0])*7,(b[1]-a[1])*7+26,(b[2]-a[2])*7],13);}}e1('au',u,Z.RISS+.08,()=>VG.spiel('painScream',1));
    e1('roll',u,12.5,()=>{stampf(1.3,1.2);ST.wirf(TJ.becken[0],TJ.becken[2],60,1.3);VG.spiel('fall',.8);});
    e1('still',u,Z.LIEGT,()=>{stampf(1.6,1.4);ST.wirf(J.becken[0],J.becken[2],50,1.2);VG.raumLaut('menge',0,.04);VG.raumLaut('wind',.12,.3);VG.eigen('tigerTod',.9);});
    for(let j=0;j<5;j++)e1('tr'+j,u,13.0+j*.24,()=>{const p=aufKlinge(FI.h,30);ST.blut(p,2,[0,-10,0],3);});

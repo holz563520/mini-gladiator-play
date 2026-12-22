@@ -26,7 +26,7 @@ function kleid(art){const {st,bo}=ST0[art],f=(q,l)=>pack(...[0,1,2].map(i=>mix(q
   if(li===1)return y<33&&y>30.5?f(bo,l):f(st,l);if(li===4)return f(st,l*.92);if(li===3)return y>39?f(st,l):y>37?f(bo,l):c;
   if(li===0){if(y>17)return f(st,l);if(y>15.4)return f(bo,l);if(art==='frei'&&x<0&&y>5&&y<14.5)/* Schiene am gebrochenen Schienbein */return (y*1.1|0)%3===0?pack(120,84,50):f([[150,140,120],[236,228,204]],l);if(y<5.2)return f([[40,26,18],[120,82,50]],l);}return c;};}
 // Leerer Ärmel: der rechte Arm bleibt bis zum Ellbogen, wird flach und endet offen
-function aermel(W){const s=W.J.schR,h=W.J.haR,vx=h[0]-s[0],vy=h[1]-s[1],q=vx*vx+vy*vy,ort=(x,y)=>((x-s[0])*vx+(y-s[1])*vy)/q;for(const e of A8.trenne(W,(a,x,y)=>a===13||a===5&&ort(x,y)>.6)){const i=W.GR.indexOf(e);if(i>=0)W.GR.splice(i,1);}
+function aermel(W){const s=W.J.schR,h=W.J.haR,vx=h[0]-s[0],vy=h[1]-s[1],q=vx*vx+vy*vy,ort=(x,y)=>((x-s[0])*vx+(y-s[1])*vy)/q;for(const e of A8.trenne(W,(a,x,y)=>a===13||a===16||a===5&&ort(x,y)>.6)){const i=W.GR.indexOf(e);if(i>=0)W.GR.splice(i,1);}
  for(const e of W.GR)if(e.a===5)for(let i=0;i<e.k;i++){const t=cl((ort(e.x[i],e.y[i])-.12)/.3),m=mix(0,9.5,sm(cl(ort(e.x[i],e.y[i]))*1.15))*-1;e.z[i]=mix(e.z[i],e.z[i]*.42+m*0,t);}
  const c=[s[0]+vx*.6,s[1]+vy*.6,0];W.GR.push((()=>{const k=A8.scheibe(5,c,LN([vx,vy,0]),4,1.7,0);for(let i=0;i<k.k;i++)k.c[i]=pack(30,24,22);return k;})());}
 
@@ -113,7 +113,7 @@ function gesicht(u){if(MU.hgFuer!==B.W+'x'+B.H)hintergrundBau();const {W,H}=B,h=
  const e=rampe(u,Z.AUGE,Z.MARKT-.02),zug=mix(1,1.14,sm(rampe(u,Z.GES,Z.AUGE)))*Math.exp(5.2*Math.pow(e,2.1)),fo=sm(rampe(u,Z.AUGE,Z.AUGE+.62)),s=(h?Math.min(W/84,H*.5/92):Math.min(H/98,W*.5/92))*zug,fx=mix(80,GLINT[0],fo),fy=mix(51,GLINT[1],fo),x0=W*.5-fx*s,y0=(h?H*mix(.42,.5,fo):H*.5)-fy*s,wip=e>0?0:Math.round(Math.sin(u*1.7)*.5)*s*0;
  VG.flach();{const q=1+(zug-1)*.35;G.drawImage(MU.hgC,W/2-W/2*q,H/2-H/2*q,W*q,H*q);}G.drawImage(GS.cv,Math.round(x0),Math.round(y0+wip),Math.round(FW*s),Math.round(FH*s));
  /* darunter wird es in Stufen dunkel, nur der Kopf zählt */for(let j=0;j<6;j++){const y=Math.round(y0+(76+j*4)*s);if(y<H){G.globalAlpha=[.18,.3,.42,.6,.8,1][j];F(G,0,y,W,j<5?Math.ceil(4*s):H-y,'#08060a');}}VG.flach();
- if(u>=Z.KERZE&&e<.5){const kx=x0+113*s,ky=y0+(h?100:97)*s;VG.wahl.kerze(kx,ky,s*.8,u,sm(rampe(u,Z.KERZE,Z.KERZE+.12)),Math.sin(u*1.3)*.15);}
+ if(u>=Z.KERZE&&e<.5){const kx=x0+(h?107:113)*s,ky=y0+(h?100:97)*s;VG.wahl.kerze(kx,ky,s*.8,u,sm(rampe(u,Z.KERZE,Z.KERZE+.12)),Math.sin(u*1.3)*.15);}
  if(u<Z.GES+.12)VG.ton2('#070506',1-Math.floor(rampe(u,Z.GES,Z.GES+.12)*3)/3);const bl=rampe(u,Z.MARKT-.28,Z.MARKT-.02);if(bl>0)VG.ton2('#fff6dc',Math.floor(bl*5)/5);VG.rand(.5*(1-e),true,BI.w||180);}
 
 // ---------- Markt ----------
