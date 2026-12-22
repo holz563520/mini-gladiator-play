@@ -96,21 +96,22 @@ function wege({ st, g, X, Y, ax, bx, ay, by }) { if (!st) return; const W = G.W;
     if (see ? W.land[i] > 0 : (st === 1 && klasse < 2)) continue;
     const m = mitte(x, y), E = []; for (let r = 0; r < 4; r++) if (wg >> r & 1) { const p = mitte(x + DX[r], y + DY[r]); E.push([(m[0] + p[0]) / 2, (m[1] + p[1]) / 2]) }
     const weg = () => { g.beginPath(); if (E.length === 2) { g.moveTo(X(E[0][0]), Y(E[0][1])); g.quadraticCurveTo(X(m[0]), Y(m[1]), X(E[1][0]), Y(E[1][1])) } else for (const e of E) { g.moveTo(X(m[0]), Y(m[1])); g.lineTo(X(e[0]), Y(e[1])) } g.stroke() };
-    if (see) { g.setLineDash([1, [0, 3, 4, 5][st]]); g.strokeStyle = 'rgba(226,240,240,.5)'; g.lineWidth = [0, 1, 1, 1.4][st]; weg(); g.setLineDash([]) }
+    if (see) { g.setLineDash(SK.WICHTIG ? [0, 3, 4, 6].map((v, k) => [v, [0, 3, 4, 5][k]])[Math.min(st, 3)] : [1, [0, 3, 4, 5][st]]); g.strokeStyle = SK.WICHTIG ? 'rgba(236,244,236,.85)' : 'rgba(226,240,240,.5)'; g.lineWidth = (SK.WICHTIG ? [0, 1, 1.4, 2] : [0, 1, 1, 1.4])[Math.min(st, 3)]; weg(); g.setLineDash([]) }
+    else if (SK.WICHTIG) { const h = klasse > 1, b = (h ? [0, 1.6, 2.4, 3.6] : [0, .8, 1.2, 1.9])[Math.min(st, 3)]; g.strokeStyle = lage ? (h ? '#f6ecd0' : '#e8d3a0') : h ? '#5f3d23' : '#7e5836'; g.lineWidth = lage ? b : b + (h ? 2 : 1.2); if (lage || h || st > 1) weg() }
     else { const b = [0, .8, 1, 2][st] * (klasse > 1 ? 1.35 : 1); if (!lage) { g.strokeStyle = '#a08050'; g.lineWidth = b + [0, .2, .8, 1.4][st]; weg() } else if (st > 1) { g.strokeStyle = '#d8b984'; g.lineWidth = b; weg() } } } }
 
 // Orte, Wahrzeichen, Berge: sammeln, gemalt wird zum Schluss von hinten nach vorn. Eintrag: [Tiefe, Bild, x, y, Breite, Höhe, Fuß x, Fuß y, Art, Ton]; Art 1 Berg, 2 Baum, 3 Ort und Ding, 4 Biomstempel
 function orte(K, L, sperren) { const { st, Z, g, x0, y0, ax, bx, ay, by, X, Y, eigen, fassung } = K, W = G.W, { S, STADT, KERN, MAL, KULTUR } = SK;
   for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) {
     const i = y * GW + um(x), k = W.anZelle.get(i);
-    if (k != null) { const o = W.orte[k], gr = o[1], ab = [7, 4, 3, 2][st]; if (gr >= ab) { const zo = o[5], stil = zo === 9 || zo === 10 || zo === 8 ? 'sand' : zo >= 1 && zo <= 4 ? 'nord' : 'rot', b = [16, 24, 40, 80][st] * [0, 0, .34, .4, .56, .66, .9, 1.15][gr], px = x + (o[3] - Math.floor(o[3])); sperren.push([px, o[4], b, gr]);
+    if (k != null) { const o = W.orte[k], gr = o[1], ab = SK.ORTAB[st]; if (gr >= ab) { const zo = o[5], stil = zo === 9 || zo === 10 || zo === 8 ? 'sand' : zo >= 1 && zo <= 4 ? 'nord' : 'rot', b = [16, 24, 40, 80][st] * SK.ORTMASS[gr], px = x + (o[3] - Math.floor(o[3])); sperren.push([px, o[4], b, gr]);
       const name = KULTUR[o[6]]?.[3], T = GK.orte[name], id = T && T.groessen && T.groessen[gr], eig = id && ausschnitt(name, typeof id === 'string' ? id : kennungen(id, fassung)[0], 2);
       if (eig) { const w = T.breite?.[gr] ? T.breite[gr] * Z : b * 1.2; L.push([o[4] + .02, eig, px, o[4], w, w * eig.height / eig.width, .5, .62, 4]) }
       else { const sb = gr > 2 && (st > 1 && gr > 5 ? STADT : KERN)[o[6]]; L.push([o[4] + .02, sb || S.ort[stil + gr], px, o[4], sb ? b * 1.2 : b, sb ? b * 1.2 * sb.height / sb.width : b * 130 / 170, .5, .62, 3]) }
-      if (st === 1 && gr >= 4 && [5, 6, 7, 8, 10].includes(zo)) SK.felder(g, X(px), Y(o[4]), b, gr, um(x), y, (u, v) => lw(x0 + u / Z, y0 + v / Z) > .25) } }
+      if (!SK.WICHTIG && st === 1 && gr >= 4 && [5, 6, 7, 8, 10].includes(zo)) SK.felder(g, X(px), Y(o[4]), b, gr, um(x), y, (u, v) => lw(x0 + u / Z, y0 + v / Z) > .25) } }
     if (st > 1 && k == null) {
       const w = h2(um(x), y, 201), zo = W.zon[i], m = mitte(x, y), E = eigen[W.land[i] < 0 ? 0 : zo]; let e = null, gr = .8, nah = false, lm = 0, feld = false;
-      if (W.land[i] > 0) { for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (W.anZelle.has(kl(y + dy, 0, GH - 1) * GW + um(x + dx))) nah = true; lm = lw(m[0], m[1]); feld = nah && w < .7 && [5, 6, 7, 8, 10].includes(zo) }
+      if (W.land[i] > 0) { for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (W.anZelle.has(kl(y + dy, 0, GH - 1) * GW + um(x + dx))) nah = true; lm = lw(m[0], m[1]); feld = !SK.WICHTIG && nah && w < .7 && [5, 6, 7, 8, 10].includes(zo) }
       if (E && E.wahrzeichen && !feld) { const q = nah || (W.land[i] < 0 ? lw(m[0], m[1]) > -.35 : lm < .3) ? null : waehle(E.wahrzeichen, w); if (q) { const b = stelle(K, L, E, q.id, m[0], m[1], h2(um(x), y, 202)); if (b) sperren.push([m[0], m[1], b * .8, 0]) } }
       else if (W.land[i] < 0) { if (W.bio[i] === 1 && w < .07 && lw(m[0], m[1]) < -.35) { e = S.wrack; gr = .75 } }
       else { const P = feld ? (zo === 8 ? MAL[8] : MAL.feld) : !nah && w < .17 ? (h2(um(x), y, 203) < .4 ? MAL.alle : MAL[zo]) : null;
