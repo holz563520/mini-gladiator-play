@@ -309,6 +309,8 @@ root.AT3KUNDEN=Object.assign({platz:platz,gezeichnet:gezeichnet,hatWare:hatWare,
  kunde:function(nr){return STAND&&(STAND.kunden||[]).filter(function(k){return k.mr===nr})[0]||null},halt:function(an){if(HALT===!!an)return;HALT=PAUSE=!!an;if(!an){LETZT=0;if(NACH){NACH=false;if(L4.laeuft())hole();else FRISCH=true}planen(0)}},
  // TD5: Wer mit seinem Kauf schon auf dem Heimweg ist, lässt sich kurz ausleihen
  leih:function(nr){var q=LEUTE.filter(function(q){return q.k.mr===nr&&q.st==='geht'&&q.fig&&!q.leih})[0];if(!q)return null;q.leih=true;q.col=8;return{f:q.fig,x:q.x,y:q.fy,li:!!q.dir,setz:function(x,y,li,col){q.x=x;q.fy=y;q.dir=li?1:0;q.col=col;setze(q)},gib:function(){q.leih=false}}},
+ // BD7: Wer mit leeren Händen heimgeht, bleibt noch beim Barden stehen: seine Figur verschwindet hier, barde-publikum.js führt ihn von dort weiter. null = nicht hier, noch am Tisch oder er trägt etwas
+ gibAb:function(nr){var q=LEUTE.filter(function(q){return q.k.mr===nr&&q.st==='geht'&&q.fig&&!q.leih&&!q.hat&&!q.goldId})[0];if(!q)return null;var p={x:q.x,y:q.fy};fort(q);return p},
  bereit:function(){return !!TX&&!WBlaeuft},andere:andere,torBelegt:torBelegt,personVon:personVon,kleiden:kleiden,warenbild:function(s){return WB[wbKey(s)]||null},angehalten:function(){return HALT},      // MV13b: dieselbe Person mit denselben Gesten am Stand Headquarters
  
  probe:function(k){PROBE=k?{kern:k}:null;KAp=null;FRISCH=true;ERSTE=true;takt.n=0},pause:function(an){PAUSE=!!an;if(!an)planen(0)},schritt:schritt,hole:hole,frisch:function(){FRISCH=true;hole()}},RE);

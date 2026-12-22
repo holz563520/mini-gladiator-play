@@ -5,7 +5,7 @@
 // · Kette: 14 Glieder als kleine Seilrechnung, liegt mit Spielraum am Boden, schleift, spannt sich, wenn er nach vorn will, und hüpft beim Klopfen. Sie läuft vom Ring am Pfahl zur Schelle am
 //   vorderen Bein und liegt darum über der Figur.
 // · Feste Schnittstelle: ort, zuhoerer (6), topf, haltung(name, ms), mund(0…1), schlag(staerke), blase(text, ms), fuellung(hundertstel). Haltungen: stehen, stimmen, singen, verbeugen, meckern,
-//   wischen, schlafen. Ohne Dauer: stehen, singen und schlafen bleiben, die übrigen laufen einmal; danach steht er, nachts schläft er.
+//   wischen, schlafen, angeln (BD7). Ohne Dauer: stehen, singen und schlafen bleiben, die übrigen laufen einmal; danach steht er, nachts schläft er.
 // · Solange niemand die Schnittstelle benutzt (60 s Ruhe), vertreibt er sich selbst die Zeit: stimmen, meckern, verbeugen, ein Spruch. Gesungen wird erst mit BD5.
 // · Leistung: je Bild ein drawImage für ihn und eines je Kettenglied (ein eigenes Kettenbild war gemessen doppelt so teuer), liegt die Kette still, ruht auch ihre Rechnung, keine Objekte je Bild; außerhalb des Bildausschnitts wird nichts gerechnet (alles läuft in male). Rund 5 MB, einmal geladen.
 // Nichts im Spielstand. Notausschalter ?bd3=0, ?bd=0. Texte: sprache/barde-en.json.
@@ -13,7 +13,7 @@
 'use strict';
 var AUSSEHEN={height:190,weight:60,age:47,ap:{skin:'#d0a07a',shade:'#93664a',hair:'#6d5a48',style:3,beard:0,cloth:'#8d8361',voice:1}};
 var ORT={x:872,y:1490},TOPF={x:869,y:1511},ZUHOERER=[{x:846,y:1514},{x:846,y:1538},{x:858,y:1557},{x:882,y:1560},{x:895,y:1542},{x:907,y:1519}],PFAHL={x:17,ring:-21},KETTE=14,GLIED=3.4;
-var DAUER={stehen:0,singen:0,schlafen:0,stimmen:3600,verbeugen:2600,meckern:5200,wischen:2600},VOR=-13;
+var DAUER={stehen:0,singen:0,schlafen:0,stimmen:3600,verbeugen:2600,meckern:5200,wischen:2600,angeln:2600},VOR=-13;
 function stufe(h){h=+h||0;return h<=0?0:h<150?1:h<500?2:3}
 function mundBild(v){return v<.15?0:v<.55?1:2}
 // Bild einer Haltung nach u ms, D = Dauer: [Reihe im Bogen, Bild, Schritt nach vorn (Weltpunkte)]; reine Rechnung, schreibt in E. u kann um Bruchteile einer ms negativ sein (Haltung beginnt mitten im Zeichnen): zählt als 0
@@ -23,6 +23,7 @@ function bildVon(n,u,D,m,s,E){if(!(u>0))u=0;E[0]=n;E[1]=0;E[2]=0;var p,i;
  else if(n==='singen')E[1]=s*3+m;
  else if(n==='verbeugen'){p=D?u/D:1;E[1]=p<.08?0:p<.16?1:p<.24?2:p<.72?(p<.5?3:4):p<.82?2:p<.92?1:0}
  else if(n==='wischen')E[1]=[0,1,2,3][Math.floor(u/170)%4];
+ else if(n==='angeln'){p=D?u/D:1;E[0]='schritt';E[1]=Math.floor(u/150)%4;E[2]=VOR*(p<.18?p/.18:p>.85?(1-p)/.15:1)+(p>.18&&p<.85?Math.abs(Math.sin(u/90))*2.4:0)}      // BD7: holt eine danebengefallene Münze mit dem Fuß heran
  else if(n==='schlafen')E[1]=[0,1,2,1][Math.floor(u/900)%4];
  else if(n==='meckern'){var g=700,r=D-700;if(u<g||u>r){p=u<g?u/g:Math.max(0,(D-u)/700);E[0]='schritt';E[1]=Math.floor(u/115)%4;E[2]=VOR*p}
   else{i=Math.floor((u-g)/760)%3;E[1]=i*2+(m?1:0);E[2]=VOR+((u-g)%1520<150?2.5:0)}}
@@ -89,9 +90,10 @@ function gliederMalen(){return bild(40,5,2,function(g){for(var q=0;q<4;q++)for(v
 
 // ── Haltung, Mund, Schlag ──
 var Z={n:'stehen',t:0,d:0},E=['stehen',0,0],MUND=0,MT=-1e9,ST=-1e9,SA=600,SK=0,AUSSEN=-1e9,NAECHST=0,SPRICHT=-1e9,TAKT=0;
+// BD7: h = Haltung statt „meckern“, o = {breit, bei} der Sprechblase.
 // TD6 (diebleben.js): Er reißt mitten im Lied ab. Der Auftritt (BD5) läuft im Stillen weiter; was er in dieser Zeit verlangt, gilt erst danach. Mit Ton oder nachts: false, dann lässt er sich nicht stören
 var RISS=0,RN='stehen',RD=0;
-function reisst(ms,s){var t=jetzt(),A=root.AT3AUFTRITT,l=A&&A.lage&&A.lage();if(!BOGEN||RISS||nacht()||l&&l.ton)return false;RN=Z.n==='schlafen'?'stehen':Z.n;RD=0;ms=Math.max(2200,ms||5200);AUSSEN=MT=t;MUND=0;setze('meckern',ms);if(s)sage(s,ms-900);RISS=t+ms;return true}
+function reisst(ms,s,h,o){var t=jetzt(),A=root.AT3AUFTRITT,l=A&&A.lage&&A.lage();if(!BOGEN||RISS||nacht()||l&&l.ton)return false;RN=Z.n==='schlafen'?'stehen':Z.n;RD=0;ms=Math.max(2200,ms||5200);AUSSEN=MT=t;MUND=0;setze(h&&DAUER[h]?h:'meckern',ms);if(s)sage(s,h?ms-150:ms-900,o);RISS=t+ms;return true}
 function rissEnde(t){if(t<RISS&&t>RISS-60000)return;RISS=0;AUSSEN=t;setze(RN,RD||null)}
 function setze(n,d){var t=jetzt();if(n==='meckern'||Z.n!==n)KSTOSS=Math.max(KSTOSS,.4);Z.n=n;Z.t=t;Z.d=d==null?DAUER[n]:Math.max(0,+d||0);if(n==='meckern'&&Z.d<2000)Z.d=2000;TAKT=t;L4.neuZeichnen()}
 function grund(){return nacht()?'schlafen':'stehen'}

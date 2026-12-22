@@ -68,7 +68,7 @@ var ZW=140,ZH=124,AX=70,AY=102,SS=3;
 function hell(c,k){var z=k<0?0:255,h=/^#[0-9a-f]{6}$/i.test(c||'')?c:'#7e5836';k=Math.abs(k);return'#'+[1,3,5].map(function(i){var v=parseInt(h.slice(i,i+2),16);return Math.round(v+(z-v)*k).toString(16).padStart(2,'0')}).join('')}
 
 function eine(M,e,verf,K){
- var lk=e.leute&&K.leute?K.leute(e.g,M):null,g=lk?lk.g:JSON.parse(JSON.stringify(e.g)),b=g.body||{},bk,kl=verf?-1:Math.max(0,Math.min(5,e.stufe|0)),T=verf?VPOSEN:POSEN,META=verf?VERF:HALT;
+ var lk=e.leute&&K.leute?K.leute(e.g,M):e.kleid?{g:JSON.parse(JSON.stringify(e.g)),kleid:e.kleid}:null,g=lk?lk.g:JSON.parse(JSON.stringify(e.g)),b=g.body||{},bk,kl=verf?-1:Math.max(0,Math.min(5,e.stufe|0)),T=verf?VPOSEN:POSEN,META=verf?VERF:HALT;
  for(bk in b)if(b[bk]){b[bk].fracture=false}
  var weg=function(k){return!!(b[k]&&b[k].missing)},ohneR=weg('rs')||weg('rua')||weg('rfa')||weg('rh'),ohneL=weg('ls')||weg('lua')||weg('lfa')||weg('lh'),hand=!ohneR?'r':!ohneL?'l':'m';
  var ruest=verf&&g.enemyGear&&g.enemyGear.armor||{};g.equipment={weapon:null,secondary:null,shield:null,armor:{}};g.enemyGear={weapon:null,secondary:null,shield:null,armor:ruest};
@@ -204,7 +204,9 @@ function eine(M,e,verf,K){
 function zuschnitt(c,d,N,Z){var W=N*ZW,l=AX-1,r=AX+1,t=AY-1,u=AY,x,y,q,z;for(z=0;z<Z;z++)for(y=0;y<ZH;y++)for(x=0;x<W;x++)if(d[(z*ZH+y)*W+x]){q=x%ZW;if(z)q=2*AX-1-q;if(q<l)l=q;if(q>r)r=q;if(y<t)t=y;if(y>u)u=y}
  l=Math.max(0,l);r=Math.min(ZW-1,r);var w=r-l+1,h=u-t+1,o=new root.OffscreenCanvas(w*N,h*Z),g=o.getContext('2d');for(z=0;z<Z;z++)for(x=0;x<N;x++)g.drawImage(c,x*ZW+(z?2*AX-1-r:l),z*ZH+t,w,h,x*w,z*h,w,h);
  return{bild:o.transferToImageBitmap(),cw:w,ch:h,ax:AX-l,ay:AY-t,bytes:w*N*h*Z*4}}
-function kern(M,w,verf,K){var L=Array.isArray(w&&w.gs)?w.gs:[w],mr=Math.random,s=7;try{Math.random=function(){s=s*16807%2147483647;return s/2147483647};return{bilder:L.slice(0,4).map(function(e){return e&&e.g?eine(M,e,verf,K||{}):null})}}finally{Math.random=mr}}
+// BD7: Auftrag mit platz:'gast' braucht die Haltungen aus platzleben/figur.js (spucken, knopf, meckern …); erst dann geladen. Hier statt in kampfkern.js, damit die Prüfsumme der aufgezeichneten Kämpfe (KK.stand) gleich bleibt
+function kern(M,w,verf,K){if(w&&w.platz==='gast'&&!VPOSEN.spucken&&root.importScripts){root.importScripts('ludus/platzleben/figur.js?v='+((String(root.location&&root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||''));if(API.kern!==kern)return API.kern(M,w,verf,K)}
+ var L=Array.isArray(w&&w.gs)?w.gs:[w],mr=Math.random,s=7;try{Math.random=function(){s=s*16807%2147483647;return s/2147483647};return{bilder:L.slice(0,4).map(function(e){return e&&e.g?eine(M,e,verf,K||{}):null})}}finally{Math.random=mr}}
 API.kern=kern;API.POSEN=POSEN;API.VPOSEN=VPOSEN;
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return}
 if(!root.document||!root.L4){root.L4DIEBKERN=API;return}
