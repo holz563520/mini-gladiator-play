@@ -71,6 +71,24 @@
     {"toene": [[55,57,58,55],[53,55,53,53]], "akkorde": ["C","F"]}],
    "refrain": [
     {"toene": [[62,60,58,62],[60,57,57,57]], "akkorde": ["Bb","F"]},
-    {"toene": [[55,57,58,57],[57,55,53,53]], "akkorde": ["C","F"]}]}
+    {"toene": [[55,57,58,57],[57,55,53,53]], "akkorde": ["C","F"]}]},
+  "seemann": {"name": "Shanty", "stil": "shanty", "schwung": 640, "bpm": 152, "vorspiel": "G", "hoechstens": 58, "band": {"laute": 1},
+   "strophe": [
+    {"toene": [[55,50,55,59],[60,62,57,57]], "akkorde": ["G","F"]},
+    {"toene": [[59,57,55,52],[54,55,50,50]], "akkorde": ["Em","D"]},
+    {"toene": [[52,55,60,60],[62,60,59,59]], "akkorde": ["C","G"]},
+    {"toene": [[60,57,53,57],[55,57,55,55]], "akkorde": ["F","G"]}],
+   "refrain": [
+    {"toene": [[64,64,60,64],[62,60,59,59]], "akkorde": ["C","G"]},
+    {"toene": [[57,60,62,60],[59,57,55,55]], "akkorde": ["F","G"]}]},
+  "seemann-blau": {"name": "Shanty, Drunk", "stil": "shanty", "schwung": 640, "bpm": 106, "vorspiel": "G", "hoechstens": 58, "band": {"laute": 1, "blau": 1},
+   "strophe": [
+    {"toene": [[55,50,55,59],[60,62,57,57]], "akkorde": ["G","F"]},
+    {"toene": [[59,57,55,52],[54,55,50,50]], "akkorde": ["Em","D"]},
+    {"toene": [[52,55,60,60],[62,60,59,59]], "akkorde": ["C","G"]},
+    {"toene": [[60,57,53,57],[55,57,55,55]], "akkorde": ["F","G"]}],
+   "refrain": [
+    {"toene": [[64,64,60,64],[62,60,59,59]], "akkorde": ["C","G"]},
+    {"toene": [[57,60,62,60],[59,57,55,55]], "akkorde": ["F","G"]}]}
  }
 }

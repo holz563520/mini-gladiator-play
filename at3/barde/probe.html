@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hörprobe: The Skeleton Crew</title>
-<!-- WAS DIE DATEI TUT: Hörprobe für den Barden (BD4): drei Stimmen, vier Melodien, Musterstrophen; zeigt lage() und misst die Rechenzeit auf diesem Gerät. Seit BD12 dazu je drei Stimmen für Gluttonius und Dormius im Duett, die acht Musterlieder zu dritt, Instrumente und Schnarchen, Rechenzeit für eine, zwei und drei Stimmen. Nicht im Spiel verlinkt. -->
+<!-- WAS DIE DATEI TUT: Hörprobe für den Barden (BD4): drei Stimmen, vier Melodien, Musterstrophen; zeigt lage() und misst die Rechenzeit auf diesem Gerät. Seit BD12 dazu je drei Stimmen für Gluttonius und Dormius im Duett, die acht Musterlieder zu dritt, Instrumente und Schnarchen, Rechenzeit für eine, zwei und drei Stimmen. Lieder mit eigenem Klangstil (stil/) in eigenen Abschnitten: Shanty. Nicht im Spiel verlinkt. -->
 <style>
 body{margin:0;background:#2b2118;color:#2b1d10;font:17px/1.45 Georgia,serif}main{max-width:620px;margin:0 auto;padding:18px 16px 40px;background:#e2cfa4;min-height:100vh;box-sizing:border-box}
 h1{font-size:23px;margin:0 0 4px}p{margin:6px 0}fieldset{border:1px solid #8d6b3c;margin:14px 0;padding:8px 10px}label{display:flex;align-items:center;min-height:44px;gap:10px}input{width:20px;height:20px}
@@ -19,6 +19,7 @@ h1{font-size:23px;margin:0 0 4px}p{margin:6px 0}fieldset{border:1px solid #8d6b3
 <label for="wahl">Ganzes Lied</label><select id="wahl"></select><button id="ganz">Singen</button><button id="halt2">Aufhören</button>
 <div class="mund"><span>Tullius</span><b><i id="mT"></i></b><span>Gluttonius</span><b><i id="mG"></i></b><span>Dormius</span><b><i id="mD"></i></b></div>
 <p id="zeile2" aria-live="off"></p>
+<h2>Shanty: The Good Ship Pole</h2><p>Sie singen vom weiten Meer. Keiner hat je ein Schiff gesehen.</p><button id="shanty" data-stil="seemann">Flott</button><button id="shantyBlau" data-stil="seemann-blau">Betrunken</button><button id="halt3">Aufhören</button><p id="zeile3" aria-live="off"></p>
 <h2>Kurze Töne</h2><button data-ton="stimmen-T">Laute</button><button data-ton="stimmen-G">Kessel</button><button data-ton="stimmen-D">Harfe</button><button data-ton="schnarchen">Schnarchen</button>
 <h2>Rechenzeit auf diesem Gerät</h2><p>Rechnet dasselbe Lied mit einer, zwei und drei Stimmen, ohne es zu spielen.</p><button id="messen">Messen</button><p id="zeit"></p></main>
 <script type="application/json" id="lieder">
@@ -35,7 +36,7 @@ h1{font-size:23px;margin:0 0 4px}p{margin:6px 0}fieldset{border:1px solid #8d6b3
   {"titel":"Hush, the Master Counts His Gold","melodie":"wiege","zeilen":[{"text":"Hush, the master counts his gold,","wer":["D"],"art":"solo","teil":"strophe"},{"text":"One by one, till he is old.","wer":["D"],"art":"solo","teil":"strophe"},{"text":"Moon is out and asks no fee,","wer":["T"],"art":"solo","teil":"strophe"},{"text":"Shines on him and shines on me.","wer":["T"],"art":"solo","teil":"strophe"},{"text":"Sleep, my belly. Do not growl.","wer":["G"],"art":"solo","teil":"strophe"},{"text":"Dream we caught a slower owl.","wer":["G"],"art":"solo","teil":"strophe"},{"text":"Morning has a key, they say.","wer":["T","G","D"],"art":"zusammen","teil":"refrain"},{"text":"Morning always walks away.","wer":["T","G","D"],"art":"zusammen","teil":"refrain"}]},
   {"titel":"Dear Management","melodie":"spott","zeilen":[{"text":"Dear lanista, hear my plea:","wer":["T"],"art":"solo","teil":"strophe"},{"text":"Raise my wage from none to three.","wer":["T"],"art":"solo","teil":"strophe"},{"text":"Three of what? he'd like to know.","wer":["G"],"art":"ruf","teil":"strophe"},{"text":"Anything that's not a blow.","wer":["T"],"art":"ruf","teil":"strophe"},{"text":"Seal it, sign it, make it fair.","wer":["T"],"art":"solo","teil":"strophe"},{"text":"Look, he's used it. Don't ask where.","wer":["D"],"art":"ruf","teil":"strophe"},{"text":"Long live he who pays us naught!","wer":["T","G","D"],"art":"zusammen","teil":"refrain"},{"text":"Longer still the things we thought.","wer":["T","G","D"],"art":"zusammen","teil":"refrain"}]}]}
 </script>
-<script src="gesang.js?v=f4abad71"></script>
+<script src="gesang.js?v=aee0c2dc"></script><script src="repertoire.js?v=aee0c2dc"></script>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),G=AT3GESANG;let ctx=null,lied=null;
@@ -45,17 +46,19 @@ const S={spott:['Varro came to lose his fear.','Now his head is over here.','Bru
  freiheit:['Past the hill the rivers run,','Owing nothing, owned by none.'],wiege:['Moon is out and asks no fee,','Shines on him and shines on me.']},R=['Drop a coin and hear the tale.','Heads next door are all for sale.'];
 const DE={spott:'Spottlied',trauer:'Trauerlied',marsch:'Siegesmarsch',klage:'Klage',freiheit:'Freiheitslied',wiege:'Schlaflied'};
 const wahl=(ziel,name,liste,an)=>{for(const [v,t] of liste){const l=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name=name;i.value=v;i.checked=v===an;l.append(i,t);$(ziel).append(l)}};
-fetch('melodien.json?v=f4abad71').then(r=>r.json()).then(M=>{wahl('st','st',Object.entries(M.stimmen).map(([k,s],i)=>[k,'ABC'[i]+' · '+s.name]),M.stimme);for(const w of ['G','D'])wahl('v'+w,'v'+w,Object.entries(M.trio[w].stimmen).map(([k,s],i)=>[k,'ABC'[i]+' · '+s.name+(k===M.trio[w].wahl?' (Empfehlung)':'')]),M.trio[w].wahl);wahl('me','me',Object.keys(M.melodien).filter(k=>!M.melodien[k].stil).map(k=>[k,DE[k]]),'spott')});
+fetch('melodien.json?v=aee0c2dc').then(r=>r.json()).then(M=>{wahl('st','st',Object.entries(M.stimmen).map(([k,s],i)=>[k,'ABC'[i]+' · '+s.name]),M.stimme);for(const w of ['G','D'])wahl('v'+w,'v'+w,Object.entries(M.trio[w].stimmen).map(([k,s],i)=>[k,'ABC'[i]+' · '+s.name+(k===M.trio[w].wahl?' (Empfehlung)':'')]),M.trio[w].wahl);wahl('me','me',Object.keys(M.melodien).filter(k=>!M.melodien[k].stil).map(k=>[k,DE[k]]),'spott')});
 const w=n=>document.querySelector('input[name='+n+']:checked').value;
 $('los').onclick=async()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();G.ein(ctx);const m=w('me');$('los').disabled=true;$('mass').textContent='rechnet …';
  lied={titel:'Probe',melodie:m,zeilen:[...S[m].map(text=>({text,teil:'strophe'})),...R.map(text=>({text,teil:'refrain'}))]};
  try{await G.bereite(lied,7,{stimme:w('st')});G.spiele(0)}catch(e){$('mass').textContent='Kein Gesang: '+e.message}$('los').disabled=false};
-$('halt').onclick=$('halt2').onclick=()=>G.stopp();
-const X=JSON.parse($('lieder').textContent),knoepfe=['dG','dD','ganz','messen'],an=x=>knoepfe.forEach(k=>$(k).disabled=!x);X.lieder.forEach((l,i)=>$('wahl').add(new Option(l.titel,i)));
+$('halt').onclick=$('halt2').onclick=$('halt3').onclick=()=>G.stopp();
+const X=JSON.parse($('lieder').textContent),knoepfe=['dG','dD','ganz','messen','shanty','shantyBlau'],an=x=>knoepfe.forEach(k=>$(k).disabled=!x);X.lieder.forEach((l,i)=>$('wahl').add(new Option(l.titel,i)));
 const ton=()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();G.ein(ctx)},stimmen=()=>({G:w('vG'),D:w('vD')});
 async function mehr(l){ton();an(false);G.stopp();$('zeile2').textContent='rechnet …';lied={...l,mehr:true};
  try{const I=await G.bereite(lied,7,stimmen());G.spiele(0);const Z=G.zustand();$('zeit').textContent='Bis zum Singen: '+(Z.startMs/1000).toFixed(1)+' s für '+I.dauer.toFixed(0)+' s Lied'+(Z.nurTullius?'\nGerät zu langsam für drei Stimmen, Tullius singt allein.':'')}catch(e){$('zeile2').textContent='Kein Gesang: '+e.message}an(true)}
 $('dG').onclick=()=>mehr(X.duette[0]);$('dD').onclick=()=>mehr(X.duette[1]);$('ganz').onclick=()=>mehr(X.lieder[$('wahl').value]);
+// Shanty: Text aus dem Liederbuch, die Melodie entscheidet über den Klang (flott oder betrunken)
+for(const k of ['shanty','shantyBlau'])$(k).onclick=async()=>{await AT3REPERTOIRE.lade('../');await mehr({...AT3REPERTOIRE.lied('shanty',7),melodie:$(k).dataset.stil,unten:'zeile3'})};
 document.querySelectorAll('[data-ton]').forEach(b=>b.onclick=()=>{ton();G.ton(b.dataset.ton)});
 $('messen').onclick=async()=>{ton();G.stopp(true);an(false);const aus=[];$('zeit').textContent='misst …';lied=null;
  try{for(const wer of [['T'],['T','G'],['T','G','D']]){const l={...X.lieder[0],zeilen:X.lieder[0].zeilen.map(z=>({...z,wer,art:wer.length>1?'zusammen':'solo'}))};
@@ -63,6 +66,6 @@ $('messen').onclick=async()=>{ton();G.stopp(true);an(false);const aus=[];$('zeit
    const Z=G.zustand();if(Z.nurTullius&&wer.length>1){aus.push(wer.length+' Stimmen: zu langsam, Tullius singt allein');break}
    aus.push(wer.length+(wer.length>1?' Stimmen: ':' Stimme: ')+(Z.ganzMs/1000).toFixed(1)+' s für '+I.dauer.toFixed(0)+' s Lied ('+Math.round(Z.ganzMs/10/I.dauer)+' %)');$('zeit').textContent=aus.join('\n')}}
  catch(e){aus.push('Abgebrochen: '+e.message)}$('zeit').textContent=aus.join('\n');an(true)};
-(function bild(){requestAnimationFrame(bild);const L=G.lage(),Z=G.zustand();if(!L||!lied)return;const T=L.ende||L.zeile<0?'':lied.zeilen[L.zeile].text;$('zeile').textContent=lied.mehr?'':T;$('zeile2').textContent=lied.mehr?T:'';for(const w of ['T','G','D'])$('m'+w).style.width=100*L.stimmen[w]+'%';$('balken').firstChild.style.width=100*L.mund+'%';
+(function bild(){requestAnimationFrame(bild);const L=G.lage(),Z=G.zustand();if(!L||!lied)return;const T=L.ende||L.zeile<0?'':lied.zeilen[L.zeile].text;$('zeile').textContent=lied.mehr?'':T;$('zeile2').textContent=lied.mehr&&!lied.unten?T:'';if(lied.unten)$(lied.unten).textContent=T;for(const w of ['T','G','D'])$('m'+w).style.width=100*L.stimmen[w]+'%';$('balken').firstChild.style.width=100*L.mund+'%';
  if(Z.startMs)$('mass').textContent='Bis zum Singen: '+(Z.startMs/1000).toFixed(1)+' s\nJe Zeile: '+(Z.zeilenMs/1000).toFixed(2)+' s ('+Math.round(100*Z.verhaeltnis)+' % der Singzeit)\nAussetzer: '+Z.aussetzer})();
 </script></body></html>
