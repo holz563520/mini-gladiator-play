@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='375aa0c0', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='cae6cef5', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -483,6 +483,10 @@ function fangOeffnen(){window.AT3HUNDFANG._ui.sel=-1;window.AT3HUNDFANG.karren({
 function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(function(t){return t.zu===1}))return;
  DWI_O.laden().then(function(){return skript('stadtfigur.js','AT3STADTFIGUR')}).then(function(){if(!window.AT3ANGRIFFZUG)return;ANG_O=ANG_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,
   info:function(s){$('weltInfo').textContent=s},CTX:window.AT3DWI.CTX};window.AT3ANGRIFFZUG.melden(GLAD,ANG_O)},function(e){console.warn('Angriff:',e)})}
+// TF8 Suchtrupp (suchlauf.js, TIERFANG_FAHRPLAN.md): Fund → Fernrohr → Kampf → Buchung → Heimkehr. Geladen erst mit dem ersten Trupp. Notausschalter ?tf8=0, ?tf=0
+var SUL_AUS=/[?&]tf(8|3a?)?=0(?![0-9])/.test(location.search),SUL_O=null,SUL_M=null;
+if(!SUL_AUS)window.addEventListener('at3:suche',function(ev){SUL_M=ev.detail;if(!window.AT3SUCHLAUF&&!(SUL_M&&SUL_M.trupp))return;
+ skript('suchlauf.js','AT3SUCHLAUF').then(function(){SUL_O=SUL_O||{kern:KERN,anschluss:anschluss,json:holeJson,skript:skript,V:V,esc:esc,sprich:sprich,info:function(s){$('weltInfo').textContent=s}};window.AT3SUCHLAUF.meld(SUL_M,SUL_O)},function(e){console.warn('Search party:',e)})});
 // N18c5 Teil B: Antreten in fremden Arenen (fremdarena-ui.js, Weltkern fremdarena.js): Knopf in der Stadtansicht (o.fa), Frage bei der Ankunft, Ruhm +3 nach Sieg. Notausschalter ?n18c5=0
 var FA_AUS=/[?&]n18c5=0/.test(location.search), FA_O=null, FA_L=null;
 function faLaden(){if(FA_AUS)return Promise.reject(new Error('aus'));return FA_L||(FA_L=skript('fremdarena.js','AT3FREMDARENA').then(function(){return skript('fremdarena-ui.js','AT3FREMDARENAUI')}).then(function(){return window.AT3FREMDARENAUI.laden(holeJson)}).catch(function(e){FA_L=null;throw e}))}
@@ -1140,6 +1144,7 @@ function ludus4Laden(){if(/[?&]ludus4=0\b/.test(location.search))return;skript('
 var SL2_AUS=/[?&]sl2=0\b/.test(location.search);
 function l4Lage(){var G=GLAD,per=G&&G.per||{},n=0,weg={},w=0,id;for(id in per)if(per[id])n++;
  [G&&G.ang,G&&G.fa].forEach(function(A){(A&&A.zug||[]).forEach(function(z){(z.ids||[]).forEach(function(i){if(per[i]&&!weg[i]){weg[i]=1;w++}})})});
+ (G&&G.su&&G.su.trupp?G.su.trupp.ids:[]).forEach(function(i){if(per[i]&&!weg[i]){weg[i]=1;w++}});      // TF8: mit Rabies' Suchtrupp unterwegs
  for(id in per)if(per[id]&&per[id].fuhre&&!weg[id]){weg[id]=1;w++}      // MV2: zieht gerade einen Karren
  var fa=G&&G.fa&&!G.fa.aus?{zug:(G.fa.zug||[]).length,max:G.fa.maxz|0}:null;
  return{karte:!!(KARTE&&KERN&&!SL2_AUS),glad:n,frei:Math.max(0,n-w),weg:w,hunde:G&&G.zw?G.zw.length:null,fa:fa,
