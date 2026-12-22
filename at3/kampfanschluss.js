@@ -60,7 +60,7 @@ function frage0(art,feld,wert,basis,v){
  var k=KA.starteKern(basis,v),nr=++KA.nr;
  return k.bereit.then(function(){return new Promise(function(ok,nein){KA.warte[nr]={ok:ok,nein:nein};var m={art:art,nr:nr};m[feld]=wert;k.w.postMessage(m);});});}
 // TH5 (TOTENHALLE_FAHRPLAN.md): Wer Kämpfe aufzeichnen will, setzt KA.merker(art 'kern'|'fenster', auftrag, ergebnis) (kampfarchiv.js). Nur mitlesen, nie warten, Fehler bleiben dort. WL7: Kämpfe auf dem Kartenstück (wl) noch nicht, das Bild gehört nicht in die Ablage.
-function gemerkt(art,auftrag,p){return p.then(function(erg){if(KA.merker&&!auftrag.wieder&&!auftrag.wl&&!(auftrag.spec&&auftrag.spec.wild)/* TF2a: Kämpfe der Wildnis kann das Kampffenster erst mit TF4b zeigen */)try{KA.merker(art,auftrag,erg);}catch(e){if(G.console)console.warn('TH5',e);}return erg;});}
+function gemerkt(art,auftrag,p){return p.then(function(erg){if(KA.merker&&!auftrag.wieder&&!auftrag.wl&&!(auftrag.spec&&(auftrag.spec.wild||auftrag.spec.nacht))/* TF2a: Kämpfe der Wildnis kann das Kampffenster erst mit TF4b zeigen */)try{KA.merker(art,auftrag,erg);}catch(e){if(G.console)console.warn('TH5',e);}return erg;});}
 KA.rechne=function(auftrag,basis,v){return gemerkt('kern',auftrag,frage('kampf','auftrag',auftrag,basis,v));};
 KA.stand=function(basis,v){return frage('stand','wunsch',{},basis,v);};      // Prüfsumme über die Kampfdateien
 // Zweiter Kampfkern, der wie das Kampffenster rechnet (kampfkern.js ?probe=1): nur zum Nachrechnen angesehener Kämpfe, danach gleich wieder weg

@@ -147,7 +147,7 @@ function mann(g,m,x,y,res){var M=root.MG;g.fillStyle='rgba(20,12,4,.3)';g.beginP
  if(!M||!M.renderLudusActors||!m.g)return;g.save();g.imageSmoothingEnabled=true;g.translate(x,y);g.scale(res/.6,res/.6);try{M.renderLudusActors(g,[{g:m.g,x:0,y:0,a:0,state:'idle',phase:m.id*2.4,energy:100,ammo:0,moveSpeed:0,team:0,bloodMarks:{}}])}catch(e){if(!mann.laut){mann.laut=1;console.warn('RZ6 Zieher',e)}}g.restore()}
 
 // ══════ Laden der Bausteine ══════
-var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',basis=SKRIPT.replace(/[^/]*$/,''),V='3f8d7464',geholt={},TX=null;
+var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',basis=SKRIPT.replace(/[^/]*$/,''),V='5589a739',geholt={},TX=null;
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(da,f){return da()?Promise.resolve():hol(f)}
 var NOT={'best':'Fill with the best','heim':'Haul it home','stadt':'Sell it in …','zurueck':'Back','titel':'LOAD THE CART'};

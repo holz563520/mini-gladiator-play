@@ -53,6 +53,9 @@ KK.fang=function(auftrag){vorbereiten();var M=G.MG,t0=(G.performance||Date).now(
  try{r=F.rechne(auftrag);}finally{Math.random=altZufall;M.s.rng=altRng;KK.letzteSpec=KK.letzteKennung=KK.letzterKampf=null;}
  if(G.AT3TOETER)G.AT3TOETER.eintragen(M,r.kampf,r.erg.einheiten);if(G.AT3CHRONIK)G.AT3CHRONIK.eintragen(M,r.kampf,r.erg.einheiten);
  r.erg.rechenMs=Math.round(((G.performance||Date).now()-t0)*10)/10;return r.erg;};
+// NA11 (NACHTARBEIT_FAHRPLAN.md): Kampf im Zimmer und in der Gasse „nur Ergebnis“ (nachtkampf.js). Erst beim ersten Nachtkampf geladen; in Node lädt der Test die Datei vorher.
+KK.nacht=function(auftrag){vorbereiten();if(!G.AT3NACHTKAMPF&&imWorker)importScripts('nachtkampf.js?v='+v);l3Null();var M=G.MG,t0=(G.performance||Date).now(),z=Math.random,r=M.s.rng,e;
+ try{e=G.AT3NACHTKAMPF.rechne(auftrag);}finally{Math.random=z;M.s.rng=r;KK.letzteSpec=KK.letzteKennung=KK.letzterKampf=null;}e.rechenMs=Math.round(((G.performance||Date).now()-t0)*10)/10;return e;};
 // HU3 (HUEHNER_FAHRPLAN.md): kämpft ein Hahn mit, bucht hahn/anschluss.js Wunden, Siege und Gelerntes wie im Kampffenster, und der Hahn (u.R) kommt im Ergebnis zurück. Erst beim ersten
 // Hahnenkampf geladen; Notausschalter ?hu3=0, ?hu=0. In Node lädt der Test über KK.ladeHahn. Rückgabe: Funktion, die den Kalender der Hähne zurückstellt, oder null ohne Hahn.
 KK.hu3=!/[?&]hu3?=0(?![0-9])/.test(G.location&&G.location.search||'');
@@ -82,6 +85,7 @@ function wegelager(a){if(!a.wl)return null;if(!G.AT3WEGKAMPF&&imWorker)importScr
 // Auftrag aus kampfanschluss.js → Ergebnis {auftrag, sieger:0 blau|1 rot|-1 keiner, zeit, zeitAus, haengt, rechenMs, einheiten:[…]}
 KK.rechne=function(auftrag){
  if(auftrag.spec&&auftrag.spec.wild)return KK.fang(auftrag);      // TF2a
+ if(auftrag.spec&&auftrag.spec.nacht)return KK.nacht(auftrag);      // NA11
  vorbereiten();
  var M=G.MG,AN=G.AN,t0=(G.performance||Date).now();
  loewe([auftrag.spec.blue,auftrag.spec.red]);var HU=hahn([auftrag.spec.blue,auftrag.spec.red],auftrag.tag);

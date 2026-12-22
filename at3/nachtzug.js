@@ -162,7 +162,7 @@ var ARTEN={
  naLos:function(w){return okQ(w)&&ganz(w.k,0,1048575)&&ganz(w.nr,0,NRMAX)&&okIds(w.ids)&&WIE.indexOf(w.wie)>=0},
  naTu:function(w){return okQ(w)&&ganz(w.i,0,1000)&&WAHL.indexOf(w.id)>=0&&(w.wer==null||ganz(w.wer,1,M31))},
  naErgebnis:function(w){return okQ(w)&&ganz(w.i,0,1000)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=5&&w.einheiten.every(function(e){return obj(e)&&txt(e.key,40)&&(e.g===null||istG(e.g))})&&
-  (w.tote==null||Array.isArray(w.tote)&&w.tote.length<=24&&w.tote.every(function(i){return ganz(i,0,NRMAX)}))&&KA().killsOk(w.wk)},
+  (w.tote==null||Array.isArray(w.tote)&&w.tote.length<=24&&w.tote.every(function(i){return ganz(i,0,NRMAX)}))&&(w.flucht==null||w.flucht===0||w.flucht===1&&w.sieger!==0)&&KA().killsOk(w.wk)},
  naHeim:function(w){return okQ(w)}};
 function befehl(z,art,w){var a=z.gla;if(!a||!a.platz||!ARTEN[art])return;var W=a.na;if(!W){if(art!=='naLos')return;W=a.na=neu()}haken();
  if(art==='naLos'){melde(z,art,w.q,losziehen(z,W,w));return}
@@ -188,8 +188,8 @@ function ergebnis(z,W,b,w){var a=z.gla,P=PERS(),K=b.kampf,k={},id='na'+W.k+'.'+K
   if(e.tot||p.g.dead){p.g.dead=true;var nm=String(p.g.name||'?').slice(0,80),r=a.ar;if(TOB())TOB().eintragen(z,{g:p.g,r:p,pid:i,e:e,ursache:e.ursache,ort:ort,kampf:name,skulls:skulls});
    if(P.finde(z.per,i))P.weg(z,i);delete a.per[i];b.tote.push(nm);if(r&&r.gef){r.gef.push({name:nm,ursache:e.ursache,tag:tagVon(z),kampf:name,skulls:skulls});if(r.gef.length>MAX_GEF)r.gef.shift()}return}
   if(!e.g)return;var hp=Math.round(e.leben);p.hp=hp>=0&&hp<=100?hp:100;p.ruht=e.schwer?1:0});
- b.ids=lebende(z,b.ids);sieg=sieg&&b.ids.length>0;var alt=b.N.z.tot;b.N=NR().nachKampf(b.N,{sieg:sieg,ids:b.ids})||b.N;totBuchen(z,b,(b.N.z.tot&&!alt?[b.nr]:[]).concat(w.tote||[]));
- if(!b.ids.length){aufloesen(z,b);return}heim(z,b,sieg?'won':'beaten')}
+ b.ids=lebende(z,b.ids);sieg=sieg&&b.ids.length>0;var alt=b.N.z.tot;b.N=NR().nachKampf(b.N,{sieg:sieg,ids:b.ids,flucht:!sieg&&w.flucht===1})||b.N;totBuchen(z,b,(b.N.z.tot&&!alt?[b.nr]:[]).concat(w.tote||[]));
+ if(!b.ids.length){aufloesen(z,b);return}heim(z,b,sieg?'won':w.flucht===1?'escaped':'beaten')}
 
 // ── Auskunft ──
 // kurz: Meldung bei jeder Änderung (Ereignis at3:nacht), null = noch nie ein Einsatz, st 0 = niemand draußen. x0, y0, ab, x, y, an = laufende Strecke (lage(t, tick)); zur Stadt oder heim

@@ -6,7 +6,7 @@
 //   tu(N, id[, wer]) → {N, folge:[{was, raum, wer, stufe}], gut, wurf} oder null, wenn die Wahl gerade nicht geht. N wird nie verändert. N.n zählt die Entscheidungen.
 //     was: offen, laut, wach, tot, beute, alarm, gestellt, entwischt, morgen, dazu weiter (nächster Raum), ruhig, klemmt (Truhe bleibt zu), verloren (Beute zurückgelassen), sturz (vom Dach), raus
 //   vorschau(haus, team, wie) → {unbemerkt, entwischt, gestellt, ziel, truhen} in Prozent (truhen = Zahl im Mittel), genau gerechnet, nicht gewürfelt · allein(N, wie) → Wahl der Automatik, wie ziel|vorsichtig|gierig
-//   nachKampf(N, {sieg, ids}) → N nach einem Kampf (aus „sieg“ oder „verloren“) · beute(N) → mitgenommene Einträge aus haus.beute · lerne(N) → {id: {s, l, k, f}} Zuwachs in Punkten, schon gebremst, auf Zehntel
+//   nachKampf(N, {sieg, ids, flucht}) → N nach einem Kampf (aus „sieg“, „verloren“ oder mit flucht „entwischt“: mitten im Kampf davongekommen, NA11, sie behalten, was sie tragen) · beute(N) → mitgenommene Einträge aus haus.beute · lerne(N) → {id: {s, l, k, f}} Zuwachs in Punkten, schon gebremst, auf Zehntel
 //   zweige, rechne: dieselbe Rechnung als Baum, für vorschau, tools/na-wuerfel.cjs und den Test.
 // Regeln: Chance = 65 + 0,8 × (Können − Schwere) + Umstände, 5 bis 95. Misslingt etwas, steigt das Gehör um 1, im schlimmsten Fünftel um 2 (0 still, 1 dreht sich um, 2 horcht, 3 wach, 4 Glocke).
 //   N.z: r Raum (−1 vor der Haustür), q 1 = an der nächsten Tür, g Gehör, u Uhr in Minuten seit Mitternacht, kl Versuche am Bett, fe mit dem Bett fertig, tot, tn Truhen versucht, tb welche offen (Bits), tw je Raum versucht,
@@ -95,7 +95,7 @@ function tu(N,id,wer){if(!N||liste(N,N.z).indexOf(id)<0)return null;var p=probe(
  return{N:M,folge:F.map(function(f){return{was:f[0],raum:f[1],wer:p?p.m.id:null,stufe:z.g}}),gut:teil===0,wurf:w}}
 
 // ── Nach dem Kampf. Sieg im Haus: das Ziel ist tot und alle Truhen gehören uns; in der Gasse bleibt es bei dem, was sie tragen ──
-function nachKampf(N,e){if(!N||!e||(N.z.aus!=='kampf'&&N.z.aus!=='gestellt'))return null;var z=kop(N.z),n=0,M={};if(e.sieg){if(z.aus==='kampf'){z.tot=1;z.vb=0;N.h.raeume.forEach(function(r){n+=r.truhen});z.tn=n;z.tb=(1<<n)-1}z.aus='sieg'}else{z.aus='verloren';z.vb=1}
+function nachKampf(N,e){if(!N||!e||(N.z.aus!=='kampf'&&N.z.aus!=='gestellt'))return null;var z=kop(N.z),n=0,M={};if(e.sieg){if(z.aus==='kampf'){z.tot=1;z.vb=0;N.h.raeume.forEach(function(r){n+=r.truhen});z.tn=n;z.tb=(1<<n)-1}z.aus='sieg'}else if(e.flucht)z.aus='entwischt';else{z.aus='verloren';z.vb=1}
  for(var k in N)M[k]=N[k];M.z=z;M.heim=(e.ids||[]).slice();return M}
 function beute(N){var L=[],z=N.z;if(z.vb)return L;for(var i=0;i<z.tn;i++)if(z.tb&1<<i&&N.h.beute[i])L.push(N.h.beute[i]);return L}
 

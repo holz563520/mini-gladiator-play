@@ -1,0 +1,25 @@
+{
+ "hinweis": "NA11 Kampf der Nachtarbeit (nachtkampf.js). Spiel nur Englisch. {name}, {namen} Namen, {s} Sekunden, {tot} {unten} {steht} Zahlen der Gegner. laufText steht im Fenster Run for it.",
+ "titel": "The house of {name}",
+ "laedt": {"raum": "Everybody is awake. Somebody is looking for his slippers …", "gasse": "Out of the house. Into the lantern light …"},
+ "gegner": {"raum": "The household", "gasse": "The town watch", "alle": "The other side"},
+ "namen": {"haus": "Somebody's cousin", "wache": "House guard", "stadtwache": "Watchman"},
+ "lauf": "Run for it",
+ "laufText": "One try. If it goes wrong, the watch is standing in the alley.",
+ "grund": {"grund": "Everybody can run", "schwer": "How bad the alley is", "koennen": "Slowest on his feet: {name}", "alarm": "The bell is ringing"},
+ "bleibt": "{namen} is on the floor and stays there.",
+ "bleiben": "{namen} are on the floor and stay there.",
+ "kaempfen": "Keep fighting",
+ "gasse": {"titel": "The alley", "text": ["The watch is already here. For once in its life it was early.", "Four doors, three lanterns, no way round. The watch says good evening.", "Out of the window, into the arms of the law."], "knopf": "Fight them"},
+ "aus": {
+  "sieg": ["The house is quiet", ["Quieter than when you arrived. Take what you came for.", "Nobody is left to complain about the noise.", "They fought well for people without trousers."]],
+  "entwischt": ["Got away", ["Over the wall, through a hen house, home. Nobody mentions the hens.", "Professionals call it a tactical withdrawal. They were screaming.", "The dog of the house gave up last."]],
+  "gasse": ["Through the watch", ["The lanterns are out. So is the watch.", "The town will write a stern letter as soon as it finds somebody who can stand.", "Nobody saw your faces. Mostly because of what you did to theirs."]],
+  "verloren": ["That was that", ["Beaten by people in nightshirts. Nobody will ever tell the others.", "The household goes back to bed. There is a queue for the bucket.", "They came like shadows and stayed like furniture."]]
+ },
+ "mann": {"tot": "dead", "zurueck": "left behind", "unten": "carried home", "schwer": "badly hurt", "verletzt": "hurt", "heil": "not a scratch"},
+ "zaehl": "{tot} dead, {unten} down, {steht} standing",
+ "dauer": "{s} seconds",
+ "welt": "Back to the world ▸",
+ "rat": {"pan": "Frying pan", "poker": "Fire poker", "candlestick": "Candlestick", "knife": "Bread knife", "rollingpin": "Rolling pin", "broom": "Broom", "stool": "Stool"}
+}
