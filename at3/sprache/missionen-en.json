@@ -7,6 +7,7 @@
  "arten": {
   "raid-caravan": {"name": "Rob a Caravan", "text": "Merchants carry goods. Briefly. Turns on Traffic and points you at the nearest caravan."},
   "raid-outpost": {"name": "Raid an Outpost", "text": "Farms, mines and lonely huts near home. Lonely is the point."},
+  "plunder": {"name": "Plunder", "text": "Pick a farm or mine, pick men and a cart, take what is not nailed down. Then the nails."},
   "raid-house": {"name": "Break into a House", "text": "Every town has doors. Opens the nearest town: pick a house or a person, then Deal with it."},
   "catch-dogs": {"name": "Catch Stray Dogs", "text": "Septimus Rabies rents you the cart. The bites are free."},
   "set-traps": {"name": "Set Traps", "text": "Mamercus Snare’s traps. Whatever steps in is yours, legally speaking."},

@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='2a79fe20', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='7ce7240a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -1107,7 +1107,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(cam.lod>=STUFEN&&MAERKTE&&o.beiMarktSchild&&SRECHT.length){var rs=cv.getBoundingClientRect(),fq=cv.width/(rs.width||1),sk=schildBei((cx-rs.left)*fq,(cy-rs.top)*fq);if(sk>=0){var so=NAMEN.get(sk),se=SCHILD.get(sk);o.beiMarktSchild(sk,so?so.name:'',se?{id:se.id,ampel:se.amp,p:se.p,ban:se.ban|0}:null);return}}   // N7f3: Marktschild unter dem Finger
   if(cam.lod>=STUFEN&&ARZ&&o.beiArena&&!ohneAr){var wa=weltBei(cx,cy);frage('',{art:'arenaBei',x:wa.x,y:wa.y,lod:cam.lod,T:tippT(cv.width/(cv.getBoundingClientRect().width||1))}).then(function(a){if(!(a&&a.arena&&arenaAuf(a.arena.k)))tipp(cx,cy,pt,true)});return}   // AP9: Arenazeichen unter dem Finger → Arenakarte, sonst weiter wie bisher
   if(cam.lod>=STUFEN&&N7B2&&o.beiStadt){var ws=weltBei(cx,cy),fs=cv.width/(cv.getBoundingClientRect().width||1);if(ws)frage('stadt',{x:ws.x,y:ws.y,Z:zf(),T:tippT(fs),mini:cam.lod<=9}).then(function(a){if(a&&a.ort)o.beiStadt(a.ort)})}   // N7b2: Ortssymbol unter dem Finger → Stadtkarte
-  if(cam.lod>=STUFEN){var wr=o.beiReich?weltBei(cx,cy):null;if(wr){frage('reich',{x:wr.x,y:wr.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse)});return}if(o.beiFeld)o.beiFeld(null);return}   // N4c1: Fernansicht: wem gehört das Land
+  if(cam.lod>=STUFEN){var wr=o.beiReich?weltBei(cx,cy):null;if(wr){frage('reich',{x:wr.x,y:wr.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse,wr.x,wr.y,cam.lod<=6?Math.max(10,Math.pow(2,cam.lod)*.9):0)});return}if(o.beiFeld)o.beiFeld(null);return}   // N4c1: Fernansicht: wem gehört das Land
   if(o.beiPerson&&!WZ_AKTIV()){var pp=personBei(cx,cy);if(pp&&o.beiPerson(pp)!==false)return}      // G7: Arbeiter zuerst (stehen vor dem Karren)
   if(o.beiBesucher&&!WZ_AKTIV()){var bb=besucherBei(cx,cy);if(bb&&o.beiBesucher(bb)!==false)return}      // AR2b: Zuschauer
   if(SLEB&&!WZ_AKTIV()&&SLEB.bei(RHAPI,cx,cy))return;      // LW6: Stadtbewohner → Profil

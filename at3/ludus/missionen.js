@@ -73,11 +73,12 @@ function gladGrund(L){if(!L.glad)return{ja:false,warum:tx('warum.keineGlad')};if
 function grund(art,L){if(!L||!L.karte)return{ja:false,warum:tx('warum.karte')};if(L.aus&&L.aus[art])return{ja:false,warum:tx('warum.aus')};return null}
 var ARTEN=[],AMAP={};
 function art(d){if(!d||!d.id)return null;if(AMAP[d.id])ARTEN.splice(ARTEN.indexOf(AMAP[d.id]),1);AMAP[d.id]=d;ARTEN.push(d);return d}
+function raub(id){var s=S(),b=s&&s.ludus4;return id==='raid-outpost'&&!!(b&&b.raub&&b.raub())}      // RZ4: aus Raid an Outpost wird Plunder (raubwahl.js)
 function oeffneArt(id){return function(){var s=S(),b=s&&s.ludus4;return b&&b.mission?b.mission(id):Promise.resolve({ok:false,warum:'karte'})}}
 [['raid-caravan','raids','glad'],['raid-outpost','raids','glad'],['raid-house','raids','glad'],
  ['catch-dogs','beasts','hunde'],['set-traps','beasts','hunde'],['hunt-beasts','beasts','glad'],
  ['foreign-arena','arenas','fa'],['visit-town','arenas','']].forEach(function(e){var id=e[0],was=e[2];
- art({id:id,gruppe:e[1],name:function(){return tx('arten.'+id+'.name')},text:function(){return tx('arten.'+id+'.text')},
+ art({id:id,gruppe:e[1],name:function(){return tx('arten.'+(raub(id)?'plunder':id)+'.name')},text:function(){return tx('arten.'+(raub(id)?'plunder':id)+'.text')},
   bereit:function(){var L=lage(),g=grund(id,L);if(g)return g;
    if(was==='glad')return gladGrund(L);
    if(was==='fa'){var a=gladGrund(L);if(!a.ja)return a;var F=L.fa||{};if(F.max&&F.zug>=F.max)return{ja:false,warum:tx('warum.faVoll',{n:F.zug})};return{ja:true,warum:tx('jaFa',{n:F.zug|0,max:F.max|0})}}

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2a79fe20', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='7ce7240a', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -416,7 +416,7 @@ function n16c2Anschliessen(){if(N16C2_AUS)return;var W=$('weltInfo');W.addEventL
    window.AT3HEBEL16CUI.karaOeffnen({a:k.a,e:k.e,wachen:window.AT3UEBERFALL.wachen(k.a),karte:KARTE.hebel16c,befehl:function(w){return KERN.befehl('dwi',w)},gold:medGold,meld:function(){return HEB_M},esc:esc,zeige:function(h){if(ORT_LETZT!==k.tip)return;ORT_HTML=basis2+h;infoZeigen()}})},function(err){console.warn('Bribe the carter:',err)});return}
  if(U&&x.closest){var b=x.closest('[data-n16c]');if(b&&b.tagName!=='SELECT'){U.ortKlick(b);return}b=x.closest('[data-n16u]');if(b)U.karaKlick(b)}});
  W.addEventListener('change',function(e){var U=window.AT3HEBEL16CUI;if(U&&e.target&&e.target.dataset&&e.target.dataset.n16c==='g')U.ortWahl(e.target)})}
-function zielAnschliessen(){if(ZIEL_AUS)return;$('weltInfo').addEventListener('click',function(e){if(!e.target||e.target.id!=='zielKnopf'||!ZIEL_TIP)return;var x=ZIEL_TIP;
+function zielAnschliessen(){if(ZIEL_AUS)return;$('weltInfo').addEventListener('click',function(e){if(e.target&&e.target.id==='raubKnopf'&&RZ4_TIP&&raubAn())raubOrt(RZ4_TIP).then(function(O){if(O)return raubOeffnen({ort:O})}).catch(function(x){console.warn('Plunder:',x)})});      /* RZ4 */$('weltInfo').addEventListener('click',function(e){if(!e.target||e.target.id!=='zielKnopf'||!ZIEL_TIP)return;var x=ZIEL_TIP;
  skript('angriffziel.js','AT3ANGRIFFZIEL').then(function(){var Z=window.AT3ANGRIFFZIEL;return x.art==='karawane'?Z.oeffneKarawane(zielO(),x.x):Z.oeffnePosten(zielO(),x.x)},function(err){console.warn('Deal with it:',err)})})}
 // N10c2b1: Meute am Ziel → im Kampfkern kämpfen (ohne Frage, wie N10c2a), Folgen mit hatzErgebnis in den Weltkern (hatzzug.js); Hunde auf der Karte. Notausschalter ?n10c2b=0
 var HZ_AUS=/[?&](n10c2b|n10c2|hundeHetzen)=0/.test(location.search);
@@ -537,7 +537,7 @@ function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
   b.posten=PO||[];
   window.AT3SPIEL.ort={name:O.voll(b,t),g:r.g,einwohner:b.einwohner,leit:b.leit.map(function(l){return l.id}),posten:PO?PO.map(function(p){return p.id}):null};
   ORT_HTML='<br><b>'+esc(O.zeile(b,t))+'</b>'+(PO?'<br>'+esc(AP.kurzListe(PO,t)):'');
-  if(!ZIEL_AUS&&PO&&PO.length&&r.k!=null){var onm=b.roh&&b.roh.name||'';ZIEL_TIP={art:'posten',x:{k:r.k,ort:onm,liste:PO,namen:PO.map(function(p){return AP.name(p,onm,t)})}};ORT_HTML+='<br><button type="button" class="knopf klein" id="zielKnopf">Deal with an outpost</button>'}   // N10b2b1: Außenposten als Ziel
+  if(!ZIEL_AUS&&PO&&PO.length&&r.k!=null){var onm=b.roh&&b.roh.name||'';ZIEL_TIP={art:'posten',x:{k:r.k,ort:onm,liste:PO,namen:PO.map(function(p){return AP.name(p,onm,t)})}};RZ4_TIP=r;ORT_HTML+='<br>'+(raubAn()?'<button type="button" class="knopf klein" id="raubKnopf">Plunder a place here</button> ':'')+'<button type="button" class="knopf klein" id="zielKnopf">Deal with an outpost</button>'}   // N10b2b1: Außenposten als Ziel
   infoZeigen();
   // N6b4b2: Ortsbilanz der Landwirtschaft (Bedarf, Ernte, Zukauf, Überschuss je Ware; landwirtschaft.js, 10–30 µs je Ort; Notausschalter ?flur=0)
   if(!/[?&]flur=0/.test(location.search))landwLaden().then(function(LD){if(tip!==ORT_LETZT)return;var o=window.AT3LANDW.ausBilanz(LD,b);
@@ -667,7 +667,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
   beiNahFehlt:function(){figurenNahPflegen()},
   beiZoom:function(l,z){$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4);var hk=$('hwegeKnopf');if(hk)hk.hidden=!(l>=4);var sk=$('suchtKnopf');if(sk)sk.hidden=$('maerkteKnopf').hidden;if(window.AT3PREISE)window.AT3PREISE.sicht($('maerkteKnopf').hidden);var vk=$('verkehrKnopf');if(vk)vk.hidden=!!vk.dataset.aus||l<0||l>(KARTE&&KARTE.VK_BIS!=null?KARTE.VK_BIS:9)},   // N13d1: „Traffic“ bis ⅟512, nicht am Globus   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
     // N4c1: Knopf „Realms“ nur in den Fernstufen und am Globus
-  beiReich:reichTipp,
+  beiReich:function(L,hat,ort,str,x,y,r){reichTipp(L,hat,ort,str);if(raubAn()&&!BAUW)raubTipp(x,y,r)},      // RZ4: Betrieb unter dem Finger
   beiStadt:function(r){if(BAUW&&!fpAn)return;stadtKarte(r)},
   beiMarktSchild:function(k,n,s){if(BAUW&&!fpAn)return;marktSchild(k,n,s)},
   strassenRang:srAlle,      // N15d3
@@ -684,7 +684,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
   beiPostenLeben:function(){postenLebenLaden()},beiPostenFehlt:function(){postenPflegen()},      // N8b: Arbeiter der Außenposten
   beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},beiArena:function(a){if(AK_AUS||BAUW||fpAn)return false;window.AT3SPIEL.angetippt='arena:'+a.k;window.AT3SPIEL.arena=a;$('karte').textContent='';arenaOeffnen(a.k);return true},      // AP5: Arena-Park antippen → Arenakarte
   beiLudus:function(){var L=mpLudus();if(!L||BAUW||fpAn)return false;window.AT3SPIEL.angetippt='ludus';L.oeffne();return true},      // LB6: Ludusbild antippen → Spielfeld      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
-  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='bruecke'){if(BRW)BRW.tipp(f)}else if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(BAUW==='versetzen')gesTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else if(BAUW==='lupanar')lupTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.hafen)hafenZeile(f.hafen);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus,f.hafen);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
+  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='bruecke'){if(BRW)BRW.tipp(f)}else if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(BAUW==='versetzen')gesTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else if(BAUW==='lupanar')lupTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.x!=null&&!fpAn&&raubAn())raubTipp(f.x,f.y,10);      /* RZ4 */if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.hafen)hafenZeile(f.hafen);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus,f.hafen);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
    $('weltInfo').textContent=f&&f.bio!=null?t('welt.feld',{b:t('welt.bio.'+f.bio),w:f.bweg?', '+t('welt.bweg.'+f.bweg[0])+(f.bweg[1]<3?' ('+t('bau.zustand.'+f.bweg[1])+')':''):f.weg?', '+t('welt.weg.'+f.weg):'',h:f.hoehe,x:f.x,y:f.y}):t('welt.leer')}});
  if(mess.objekteMs)KARTE.natur(geladen.objekte);      // G4b: Naturbilder an den Bildkern (sonst, sobald die Objekte geladen sind)
  bauAnschliessen();warenAnschliessen();faustAn();      // N14b2
@@ -1140,7 +1140,19 @@ function l4Lage(){var G=GLAD,per=G&&G.per||{},n=0,weg={},w=0,id;for(id in per)if
 function l4Orte(h,lod,gmin){var R=8192;return KARTE.frage('namen',{lod:lod,x0:h.x-R,x1:h.x+R,y0:Math.max(0,h.y-R),y1:h.y+R}).then(function(a){var L=(a&&a.namen||[]).filter(function(e){return e[3]>=gmin});
  L.sort(function(p,q){return Math.hypot(p[1]-h.x,p[2]-h.y)-Math.hypot(q[1]-h.x,q[2]-h.y)});return L})}
 function l4Stadt(k){return KARTE.frage('stadt',{k:k}).then(function(a){return a&&a.ort||null})}
-function l4Mission(art){var L=l4Lage(),M=window.AT3SPIEL,info=function(s){$('weltInfo').textContent=s},T=function(k){var X=window.L4MISSION&&window.L4MISSION.texte();return X&&X.unterwegs&&X.unterwegs[k]||k},
+// RZ4 Plunder (raubwahl.js, RAUBZUG_FAHRPLAN.md): Ziel, Trupp und Karren wählen, von der Missionstafel, aus der Ortsinfo und beim Antippen eines Betriebs auf der Karte. An, sobald raublauf.js (RZ8)
+// geladen ist, zur Probe mit ?rz4=1 (es geht dann niemand los). Vorher bleibt alles wie bisher. Notausschalter ?rz4=0, ?rz=0
+var RZ4_AUS=/[?&]rz4?=0(?![0-9])/.test(location.search),RZ4_PROBE=/[?&]rz4=1(?![0-9])/.test(location.search),RZ4_TIP=null;
+function raubAn(){return !RZ4_AUS&&!ZIEL_AUS&&!!(KARTE&&KERN)&&(RZ4_PROBE||!!window.AT3RAUBLAUF)}
+function raubOrt(r){return ortLaden().then(function(OD){var O=window.AT3ORTE,AP=window.AT3POSTEN;if(!r||!O||!AP||AP.AUS||!r.umg)return null;var b0=O.bilanz(WSEED,r.g0!=null&&r.g0!==r.g?Object.assign({},r,{g:r.g0}):r,OD),PO=AP.posten(WSEED,b0,r.umg,OD,r.punkt,r.fremd)||[],onm=b0.roh&&b0.roh.name||'';
+ return{k:r.k,name:onm,posten:PO,namen:PO.map(function(q){return AP.name(q,onm,t)})}})}
+function raubOeffnen(opt){return skript('raubwahl.js','AT3RAUBWAHL').then(function(){return window.AT3RAUBWAHL.spiel({kern:KERN,json:holeJson,v:V,anschluss:anschluss,info:function(s){$('weltInfo').textContent=s},glad:function(){return GLAD},heim:function(){return mpParks()[0]||null},
+ lauf:function(){return !!window.AT3RAUBLAUF},orte:function(h){return l4Orte(h,4,2)},ort:function(k){return l4Stadt(k).then(raubOrt)}},opt)})}
+// Karte angetippt (x, y Weltfeld, r Umkreis): Liegt dort ein Betrieb, geht gleich Trupp und Karren auf → Versprechen wahr
+function raubTipp(x,y,r){if(!raubAn()||x==null||!r)return Promise.resolve(false);var P={x:Math.floor(x),y:Math.floor(y)};return Promise.all([l4Orte(P,4,2),skript('raubwahl.js','AT3RAUBWAHL')]).then(function(a){return Promise.all(a[0].slice(0,3).map(function(e){return l4Stadt(e[0]).then(raubOrt)}))}).then(function(L){
+ var g=null;L.forEach(function(O){var b=window.AT3RAUBWAHL.bei(O,P.x,P.y,g?g.b.d:r);if(b)g={O:O,b:b}});if(!g)return false;raubOeffnen({ort:g.O,schl:g.b.schl});return true}).catch(function(e){console.warn('Plunder:',e);return false})}
+function l4Mission(art){if(art==='raid-outpost'&&raubAn()&&!l4Lage().aus[art])return raubOeffnen({}).then(function(r){r.art=art;window.AT3SPIEL.mission=r;return r},function(e){console.warn('Plunder:',e);return{ok:false,warum:String(e&&e.message||e)}});
+ var L=l4Lage(),M=window.AT3SPIEL,info=function(s){$('weltInfo').textContent=s},T=function(k){var X=window.L4MISSION&&window.L4MISSION.texte();return X&&X.unterwegs&&X.unterwegs[k]||k},
   ende=function(r){r.art=art;M.mission=r;if(r.ok){if($('weltInfo').textContent===T('sucht'))info(T('los'))}else if(r.warum&&T(r.warum)!==r.warum)info(T(r.warum));return r};
  if(!L.karte||L.aus[art])return Promise.resolve(ende({ok:false,warum:L.karte?'aus':'karte'}));
  var h=mpParks()[0]||null;M.mission={art:art,phase:'sucht'};info(T('sucht'));if(art!=='foreign-arena'||AK_AUS){try{$('welt').scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}if(h)KARTE.zeigeAuf(h.x,h.y)}      // AP5: die Arenaliste braucht die Karte nicht
@@ -1792,7 +1804,7 @@ window.AT3SPIEL={sprich:sprich,stimme:stimmeAn,ton:function(){return tonCtx},uhr
  arena:function(m){arenaFenster(m)},arenaFrage:function(){arenaFrage()},      // G9d3: Prüfhaken
  gesicht:gesicht,GS4:GS4,      // GS4: lebendes Gesicht auf einer Einzelkarte (assessment.js)
  kandidat:{laden:handel,texte:function(){return HANDEL},kopf:kopfHtml,wort:hw,analyse:analyseText,odds:oddsText},      // KH2: Kandidatenkarte aus G9c2 für die Ergebniskarte
- ludus4:{markt:function(){marktKarte()},medicus:function(){medicusKarte()},mission:function(a){return l4Mission(a)},missionLage:function(){return l4Lage()}},      // SL2: Missionstafel am Tor (ludus/missionen.js)
+ ludus4:{markt:function(){marktKarte()},medicus:function(){medicusKarte()},mission:function(a){return l4Mission(a)},raub:raubAn,missionLage:function(){return l4Lage()}},      // SL2: Missionstafel am Tor (ludus/missionen.js)
       // SF8: Spielfeld 4.0 öffnet Sklavenmarkt und Medicus (ludus/tippen.js)
  tempo:function(){return KERN&&KERN.zustand?KERN.zustand.tempo:null},fpUmschalten:fpUmschalten,karte:function(){return KARTE},spielstand:function(){return SPIELSTAND},wahl:function(){return WAHL},stimme:function(){return STIMME},kern:function(){return KERN},mess:mess,budgetListe:budgetListe,messText:messText,geladen:function(){return geladen},gezeichnet:function(){return gezeichnet},angetippt:null};
 

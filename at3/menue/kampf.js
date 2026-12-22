@@ -34,6 +34,7 @@ AT3ED.menue('kampf',function(el){
    ['at3/innenraum-probe.html','Innenräume bei Nacht (Nachtarbeit)','Musterhaus: Domus in Marble mit Vorhalle, Innenhof, Schlafzimmer und Schreibzimmer; vier Gehörstufen, echte Schläfer, Kerzen, Truhen, derselbe Raum als Kampffeld (NA3)'],
    ['at3/nachthaus-probe.html','Im Haus (Nachtarbeit)','Eine ganze Nacht spielen: Haus, Trupp und Können wählen, Gehör des Hauses, Uhr, Knöpfe mit Prozentzahl, Schloss nah, Schattenriss, Truhen, Flucht; Neuladen geht in jedem Raum (NA10)'],
    ['at3/fangplatz-probe.html','Fangplätze (Tierfang)','Kampffeld nach Untergrund: 13 Gelände und fünf Stadtplätze bei Tag, Abend und Nacht, mit echten Kämpfern, Tieren und Sperrkreisen (TF1)'],
+   ['at3/raubwahl-probe.html','Ziel, Trupp und Karren (Raubzug)','Liste Plunder mit allen 28 Betrieben, dann Trupp und Karren mit Vorschlag; dazu keine Leute, kein Karren, Raubzug läuft schon, Späher (RZ4)'],
    ['at3/raubladen-probe.html','Aufladen nach dem Raub (Raubzug)','Haufen antippen oder halten, der Karren füllt sich: alle 28 Betriebe mit ihrer Ware, ein oder zwei Karren, Zieher oder Ochse, Waffen, Tiere, jedes Gelände (RZ6)'],
    ['at3/fernrohr-probe.html','Fernrohr des Suchtrupps (Tierfang)','Anschleichen, Blick durchs Fernrohr, Tierbuch des Rabies und drei Knöpfe: alle 53 Arten, Rudel, 1 bis 10 Mann, jedes Gelände (TF4a)'],
    ['at3/loewe-probe.html','Löwen-Probekampf (AT3)','Gladiatoren gegen Löwen im Kampffenster von AT3: Löwe als neue Katze, zum Vergleich der aus 1.0 (L3b1)'],
