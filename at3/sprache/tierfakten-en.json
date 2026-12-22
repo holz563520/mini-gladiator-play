@@ -98,5 +98,115 @@
   {"t": "One was dug up with the tip of a stone point still stuck in its neck bone. It would like to return it.", "q": "https://katalog.lib.cas.cz/KNAV/EdsRecord/edo,ejs780361"},
   {"t": "Its fossil horns span about 3 metres, and in life they were probably longer. Please widen the gate. And the coffin.", "q": "https://www.scienceblogs.com/tetrapodzoology/2011/04/28/great-bubalus-rock-art"},
   {"t": "It once shared parts of Africa with the Cape buffalo. Only one of the two is left. It has questions.", "q": "https://doi.org/10.1017/9781009006828.005"}
- ]}
+ ]},
+ "hund.owtscharka": {"fakten": [
+  {"t": "Bred to keep wolves and thieves away from sheep. It sorts visitors into the same two groups.", "q": "https://www.dogster.com/dog-breeds/caucasian-ovcharka/"},
+  {"t": "Has guarded prisons in Russia. It has looked at our cells and has notes.", "q": "https://www.dogster.com/dog-breeds/caucasian-ovcharka/"},
+  {"t": "Chain it up in a yard and it turns aggressive and destructive. It is chained up in our yard.", "q": "https://www.vetstreet.com/dogs/caucasian-ovcharka"}
+ ]},
+ "hund.tosa": {"fakten": [
+  {"t": "Bred to fight in complete silence. The screaming you hear is somebody else.", "q": "https://dogbreedinfo.com/tosa.htm"},
+  {"t": "The baseball team in its home town is called the Fighting Dogs. The dogs were not asked. Nobody dared.", "q": "https://www.newsweek.com/2016/09/09/japanese-dogfighting-494843.html"},
+  {"t": "Mixed from local dogs, bulldog, mastiff, Saint Bernard and pointer. The pointer part shows you who is next.", "q": "https://basepaws.com/dog-breeds/tosa-inu"}
+ ]},
+ "hund.molosser": {"fakten": [
+  {"t": "Aristophanes joked about how hard it is to get past a door with one behind it. The audience had scars.", "q": "https://dome.mit.edu/handle/1721.3/98224?show=full"},
+  {"t": "When King Pyrrhus was cremated, his hound is said to have jumped onto the pyre. Ours would push you first.", "q": "https://penelope.uchicago.edu/encyclopaedia_romana/miscellanea/canes/jennings.html"},
+  {"t": "Alcibiades famously had one without a tail. He was the one with the knife. All Athens talked about the dog.", "q": "https://penelope.uchicago.edu/encyclopaedia_romana/miscellanea/canes/jennings.html"}
+ ]},
+ "hund.fila": {"fakten": [
+  {"t": "Walks like a camel, both legs of one side together. By the time you find it funny, it has arrived.", "q": "https://dev.fci.be/Nomenclature/Standards/225g02-en.pdf"},
+  {"t": "Dislikes strangers so much that show judges are told not to touch it. You are a stranger.", "q": "https://www.modernmolosser.com/judging-fila-brasileiro-from-pacing-to-ojeriza-most-important-do-not-touch-them"},
+  {"t": "Has been used to hunt jaguars. A man with a wooden sword is a day off.", "q": "https://davidhancockondogs.com/archives/archive_240_309/280.html"}
+ ]},
+ "hund.dogo": {"fakten": [
+  {"t": "Invented by a teenager in the 1920s who wanted a dog for hunting boar and puma. Other boys collected stamps.", "q": "https://www.akc.org/expert-advice/dog-breeds/dogo-argentino-history/"},
+  {"t": "The white coat is deliberate: hunters wanted to see their dog. It also shows exactly how your fight went.", "q": "https://dogster.com/dog-breeds/dogo-argentino"},
+  {"t": "In one study up to a quarter were deaf in one or both ears. Begging for mercy works about as well on the rest.", "q": "https://be.chewy.com/?p=76693"}
+ ]},
+ "hund.alaunt": {"fakten": [
+  {"t": "A hunting book from around 1410 warns that alaunts have been seen killing their own masters. The keeper cannot read.", "q": "https://www.gutenberg.org/ebooks/43452.txt.utf-8"},
+  {"t": "Said to run as fast as a greyhound and to hold on harder than three of them. You only need to lose to one.", "q": "https://www.gutenberg.org/ebooks/43452.txt.utf-8"},
+  {"t": "Medieval butchers kept them because they lived on scraps from the stalls. We run on the same system.", "q": "https://www.gutenberg.org/ebooks/43452.txt.utf-8"}
+ ]},
+ "hund.presa": {"fakten": [
+  {"t": "Since 1991 it has been an official symbol of Gran Canaria, by law. Hitting it is practically treason.", "q": "https://www.gobiernodecanarias.org/boc/1991/061/boc-1991-061-001.pdf"},
+  {"t": "In 2018 the dog federation officially changed its name. It did not come when called by the old one either.", "q": "https://www.fci.be/en/New-name-for-Dogo-Canario-346-3455.html"},
+  {"t": "Half of them live past 7.7 years. That is several careers longer than a gladiator.", "q": "https://link.springer.com/article/10.1038/s41598-023-50458-w"}
+ ]},
+ "hund.boerboel": {"fakten": [
+  {"t": "In 1909 a farming journal praised its kind as the best dogs for hunting leopards. You have fewer spots.", "q": "https://journals.co.za/doi/epdf/10.10520/AJA0000018_1086"},
+  {"t": "Its breed society is registered with a department of agriculture, forestry and fisheries. It is not a fish. Tell the cook.", "q": "https://www.kusa.co.za/images/Gallery/MARCH%20NL%20CBC%20for%20pdf%202.pdf"},
+  {"t": "In 2011 Denmark banned it together with twelve other breeds. We took the opposite approach.", "q": "https://ekstrabladet.dk/nyheder/samfund/article1356690.ece"}
+ ]},
+ "hund.baerenbeisser": {"name": "Bear Biter", "fakten": [
+  {"t": "Its job was to catch a bear and hold it until the noblemen arrived. The noblemen were never in a hurry.", "q": "https://www.akc.org/expert-advice/dog-breeds/boxer-history/"},
+  {"t": "Bull Biter or Bear Biter, depending on what it was sent to bite. We are still deciding on yours.", "q": "https://worldlydogs.com/bullenbeisser.html"},
+  {"t": "The breed shrank because hardly anyone could afford to feed the big ones. Our accountant finds this very moving.", "q": "https://dogbreedinfo.com/b/bullenbeisser.htm"}
+ ]},
+ "hund.corso": {"fakten": [
+  {"t": "To be registered it must stay calm under gunfire and calm with strangers, but not with attackers. Guess which you are.", "q": "https://web.archive.org/web/20210813100912/http://www.fci.be/Nomenclature/Standards/343g02-en.pdf"},
+  {"t": "Rebuilt from a handful of survivors around 1980. It knows what being nearly finished feels like. Soon you will too.", "q": "https://www.tandfonline.com/doi/pdf/10.4081/ijas.2003.11675924?needAccess=true"},
+  {"t": "Black brindle ones live longest, 10.3 years on average. No colour of gladiator comes close.", "q": "https://web.archive.org/web/20170808154506/http://www.openveterinaryjournal.com/2017/Volume%207%20No%202/OVJ-2017-02-036%20E.%20Korec%20et%20al.pdf"}
+ ]},
+ "hund.leonberger": {"name": "Leonberger", "fakten": [
+  {"t": "Legend says it was bred to look like the lion on a town's coat of arms. Cheaper than a lion. Same laundry.", "q": "https://leonbergerlife.com/tag/leonberger-origin"},
+  {"t": "Its inventor refused to write a breed standard or hand out pedigrees. We would have hired him on the spot.", "q": "https://showsightmagazine.com/leonberger-an-inadvertent-modern-day-companion/"},
+  {"t": "Pulled ammunition carts in the First World War. Being shouted at by you will not impress it.", "q": "https://www.PetFinder.com/dog-breeds/leonberger/"}
+ ]},
+ "hund.mastino": {"fakten": [
+  {"t": "Rediscovered in 1946 at a show in Naples. Nobody knows how you overlook 70 kilos of dog.", "q": "https://www.enci.it/libro-genealogico/razze/mastino-napoletano"},
+  {"t": "The breed standard demands loose skin in heavy folds. Things have gone missing in there. So have keepers.", "q": "https://www.enci.it/media/2464/197.pdf"},
+  {"t": "Its typical lifespan is 9.3 years, for dogs in general 12.5. It has no time for your warm-up.", "q": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10834484/"}
+ ]},
+ "hund.tibet": {"name": "Tibetan Mastiff", "fakten": [
+  {"t": "Got its gene for thin mountain air from an unknown wolf relative. It breathes easily up there. You will not, down here.", "q": "https://doi.org/10.1093/molbev/msaa113"},
+  {"t": "Once a luxury craze. By 2015 even the best sold for about 2,000 dollars. It has not forgiven the market.", "q": "https://www.nytimes.com/2015/04/18/world/asia/once-prized-tibetan-mastiffs-are-discarded-as-fad-ends-in-china.html"},
+  {"t": "Comes into heat once a year, like a wolf. The rest of the year it is simply in a mood.", "q": "https://www.akc.org/dog-breeds/tibetan-mastiff/"}
+ ]},
+ "hund.bernhardiner": {"name": "Saint Bernard", "fakten": [
+  {"t": "The monks say it never carried a barrel of brandy. Of everything on this list, that hurt the gladiators most.", "q": "https://web.archive.org/web/20140218022414/http://itsthedogslife.com/2009/01/legend-of-the-saint-bernard-barrel"},
+  {"t": "The most famous one, Barry, is said to have saved at least 40 people. Ours is working on evening out the statistics.", "q": "https://web.archive.org/web/20100907194857/http://www.nmbe.ch/deutsch/531_5_1_9.html"},
+  {"t": "From 1816 to 1818 avalanches killed many of the dogs sent out to rescue people from avalanches. No good deed.", "q": "https://www.smithsonianmag.com/history/a-brief-history-of-the-st-bernard-rescue-dog-13787665/"}
+ ]},
+ "hund.malamute": {"name": "Alaskan Malamute", "fakten": [
+  {"t": "In 1947 only about 30 registered ones were left. We have lost more than that before lunch.", "q": "https://images.akc.org/pdf/study_guides/alaskan_malamute.pdf"},
+  {"t": "Shares an ancestor with a sled dog that lived 9,500 years ago. That one was tired of humans too.", "q": "https://www.sciencedaily.com/releases/2020/06/200625144816.htm"},
+  {"t": "Its genes are close to those of the Siberian husky. At family dinners, somebody always gets dragged across the ice.", "q": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4806895"}
+ ]},
+ "hund.bordeaux": {"name": "Dogue de Bordeaux", "fakten": [
+  {"t": "At the Paris dog show of 1863 a lady called Magenta won the class. The other entrants still have the marks.", "q": "https://www.google.ca/books/edition/Bulletin_de_la_Soci%C3%A9t%C3%A9_imp%C3%A9riale_zool/ZPwXAAAAYAAJ?hl=en&gbpv=1"},
+  {"t": "That Paris show was held in a garden for getting foreign animals used to France. The garden got used to the dog.", "q": "https://www.google.ca/books/edition/Bulletin_de_la_Soci%C3%A9t%C3%A9_imp%C3%A9riale_zool/ZPwXAAAAYAAJ?hl=en&gbpv=1"},
+  {"t": "Lives about 11 years, a little less than most pedigree dogs. It puts this down to work. The work is you.", "q": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10834484"}
+ ]},
+ "hund.mastiff": {"fakten": [
+  {"t": "The record holder of 1987 weighed 343 pounds. That is two gladiators, and usually was.", "q": "https://sites.nd.edu/manuscript-studies/tag/alaunt"},
+  {"t": "The Romans found them in Britain and took some home to fight in the Colosseum. Nothing here is a new idea.", "q": "https://sites.nd.edu/manuscript-studies/tag/alaunt"},
+  {"t": "The Normans used them for bull baiting. The bulls would like it noted that they never asked for a hobby.", "q": "https://sites.nd.edu/manuscript-studies/tag/alaunt"}
+ ]},
+ "hund.bullmastiff": {"name": "Bullmastiff"},
+ "hund.wolfshund": {"name": "Irish Wolfhound"},
+ "hund.neufundlaender": {"name": "Newfoundland"},
+ "hund.akita": {"name": "Akita"},
+ "hund.dobermann": {"name": "Doberman"},
+ "hund.sharpei": {"name": "Shar-Pei"},
+ "hund.chow": {"name": "Chow Chow"},
+ "hund.malinois": {"name": "Malinois"},
+ "hund.husky": {"name": "Siberian Husky"},
+ "hund.boxer": {"name": "Boxer"},
+ "hund.amstaff": {"name": "American Staffordshire Terrier"},
+ "hund.bulldogge": {"name": "English Bulldog"},
+ "hund.dalmatiner": {"name": "Dalmatian"},
+ "hund.greyhound": {"name": "Greyhound"},
+ "hund.afghane": {"name": "Afghan Hound"},
+ "hund.saluki": {"name": "Saluki"},
+ "hund.whippet": {"name": "Whippet"},
+ "hund.podenco": {"name": "Ibizan Hound"},
+ "hund.galgo": {"name": "Spanish Greyhound"},
+ "hund.pharao": {"name": "Pharaoh Hound"},
+ "hund.sloughi": {"name": "Sloughi"},
+ "hund.azawakh": {"name": "Azawakh"},
+ "hund.cirneco": {"name": "Cirneco dell'Etna"},
+ "hund.windspiel": {"name": "Italian Greyhound"},
+ "hund.bluthund": {"name": "Bloodhound"}
 }
