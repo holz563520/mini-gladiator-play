@@ -1,0 +1,97 @@
+// WAS DIE DATEI TUT: Verbindet die Globuskarte mit dem Spiel (Phase GK, GK5, nur mit ?gk=1 geladen): Vom Globus bis 1/16 zeichnet GK, ab 1/8 wie immer weltkarte.js. Hier liegt alles, was dafür nötig ist; in weltkarte.js stehen nur Haken.
+// Aufruf (nur weltkarte.js): AT3GKAN.starten(A) → Promise(Anschluss). A = Zugriff auf die alte Karte: { cv, g, cam, M, glob(), setzeGlob(g), globNach(), umX, halteY, alt(), malen(…), tipp(…), nah(), melden(), plan(), gezogen(), ausfall(g), seed, welt, ludus, reiche }.
+// Eine Kamera für alle: cam und glob in weltkarte.js bleiben die Wahrheit für das Spiel (kamera, kam, geh, zoom, zeigeAuf, Spielstand). Hat das Spiel sie geändert, fliegt GK dorthin; hat der Finger GK bewegt, zieht cam nach.
+// Zustände: sicht = GK ist die Karte (weltCv liegt durchsichtig darüber und trägt Kreuz und Reisende) · unter = 1/8 und näher, GK steht als Untergrund, bis die Kartenstücke da sind · sonst unsichtbar und ohne Arbeit.
+// Übergabe 1/16 ↔ 1/8: Rad und Doppeltipp am Anschlag oder weiteres Spreizen; liegende Finger wandern mit (abmelden auf der einen, anmelden auf der anderen Zeichenfläche). Ausfall der Grafik: Die alte Karte steht sofort wieder da.
+// Schichten, die GK noch nicht kann (Einfluss, Marktschilder, Handelswege), zeigt solange die alte Ansicht: A.alt(). Hauptkern, keine Rechnung außer der Kamera. Besitzer: GK5.
+(() => {
+'use strict';
+const lade = u => new Promise((ok, nein) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => nein(Error(u.replace(/\?.*/, '') + ' lädt nicht')); document.head.append(s) });
+const F = 1024, NAH = 4, NAHT = 32768, GLEIT = 220, jetzt = () => performance.now();       // F Felder je Erdzelle · NAH = erste Stufe von GK (1/16) · NAHT = CSS-Punkte je Erdzelle bei 1×
+
+const starten = async A => {
+  if (!window.GK) await lade(A.basis + 'gk/gk.js?v=' + A.v); if (!GK.teile.kugel) await GK.laden(A.basis + 'gk/', A.v);
+  const { cv, cam, M } = A, voll = !!(window.AT3VB && AT3VB.an && AT3VB.vb2), kasten = document.createElement('div'), gcv = document.createElement('canvas'), warCv = cv.style.cssText;
+  kasten.id = 'gkWelt'; kasten.style.cssText = `position:${voll ? 'fixed;inset:0' : 'absolute'};z-index:0;overflow:hidden;visibility:hidden`; gcv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:grab'; gcv.setAttribute('aria-label', 'World map'); kasten.append(gcv);
+  // randlos: außerhalb von <main>, dort öffnet jede neue Zeile das Textblatt (vollbild.js); im alten Kasten genau hinter der Karte
+  if (voll) document.body.prepend(kasten); else { cv.before(kasten); cv.style.position = 'relative'; cv.style.zIndex = 1 } cv.style.background = 'transparent';
+  const lege = () => { if (voll) return; const s = kasten.style, r = [cv.offsetLeft + cv.clientLeft, cv.offsetTop + cv.clientTop, cv.clientWidth, cv.clientHeight]; if (r.join() !== lege.r) { lege.r = r.join(); [s.left, s.top, s.width, s.height] = r.map(v => v + 'px') } }; lege();
+
+  let k, L, B, da = false, sicht = false, unter = false, frisch = false, tot = false, letzt = null, flug = false, gleit = null, zVor = 0, einT = 0, still0 = false, warm = '', warNah = false, legeT = 0, ruheT = 0, ruheS = '', stufe = '', ludus = A.ludus || null, reicheAn = A.reiche !== false, rad = 0, radOrt = null;
+  const finger = new Map(), verborgen = () => cv.hidden || !!(window.AT3VB && AT3VB.an && (AT3VB.vb2 ? AT3VB.ansicht !== 'welt' : !cv.offsetParent));
+  const globus = () => { const g = L.zGlobus(), a = []; if (L.rast[0] / g > 2) a.push(L.zHalb()); a.push(g); return a };
+  const fern = () => !!A.glob() || cam.lod >= NAH, will = () => da && fern() && !A.alt();
+  const ziel = () => { const G = A.glob(); if (!G) return { x: cam.x, y: cam.y, l: cam.lod, z: L.rast[12 - cam.lod] }; const S = globus(), n = Math.min(G.g, S.length - 1), p = A.globNach(); if (sicht) G.g = n; return { x: p.x, y: p.y, l: 13 + n, z: S[n] } };
+  const weite = (a, b) => Math.hypot(GK.um((a.x - b.x) / F + 300) - 300, (a.y - b.y) / F) * L.k.z;                      // Abstand in CSS-Punkten
+  const stelle = (x, y, z) => { L.k.x = x / F; L.k.y = y / F; L.k.z = z; L.halt(); k.neu = true };
+  const eben = () => sicht && !flug && L.schraeg() === 1 && L.morph() === 1;                                            // liegt genau wie weltkarte.js (ab 1/128)
+
+  // Kamera abgleichen, einmal je Bild
+  const abgleich = () => { const n = ziel();
+    if (!letzt || n.x !== letzt.x || n.y !== letzt.y || n.l !== letzt.l) { const w = letzt && weite(n, letzt), stufig = letzt && n.l !== letzt.l; if (!letzt || !stufig && w < 200) stelle(n.x, n.y, n.z); else { B.fliege(n.x / F, n.y / F, n.z, w < 2 ? 240 : undefined); flug = true } letzt = n; stufe = '' + n.l; zVor = L.k.z; return }
+    if (flug) { if (B.unterwegs()) return; flug = false }
+    const z = L.k.z, max = L.rast[L.rast.length - 1]; if (z > max * 1.15 && z > zVor * 1.0005 && jetzt() - einT > 300) return hinein(...mitte()); zVor = z;
+    const s = L.stufe(), x = GK.um(L.k.x) * F, y = L.k.y * F; if (s) { if (A.glob()) A.setzeGlob(null); cam.lod = 13 - s; cam.nah = false; cam.x = A.umX(x); cam.y = A.halteY(y) }
+    else { const S = globus(), g = S.length > 1 && z > Math.sqrt(S[0] * S[1]) ? 0 : S.length - 1, G = A.glob() || {}; G.g = g; G.lon = L.k.x / 600 * 2 * Math.PI; G.lat = GK.kl((150 - L.k.y) / 300 * Math.PI, -1.35, 1.35); A.setzeGlob(G) }
+    letzt = ziel(); if (stufe !== '' + letzt.l) { stufe = '' + letzt.l; A.melden() } };
+  const mitte = () => { const P = [...finger.values()], r = gcv.getBoundingClientRect(); return P.length ? [P.reduce((s, p) => s + p.x, 0) / P.length - r.left, P.reduce((s, p) => s + p.y, 0) / P.length - r.top] : radOrt || [] };
+  // Über 1/16 hinaus: weiter in 1/8, die Stelle unter dem Finger bleibt stehen
+  const hinein = (px, py) => { const c = { x: L.k.x * F, y: L.k.y * F }, w = px == null ? null : L.zu(px, py), q = L.k.z / zNah(8); A.setzeGlob(null); cam.lod = NAH - 1; cam.nah = false; if (w) { cam.x = A.umX(w.x + (GK.um((c.x - w.x) / F + 300) - 300) * F * q); cam.y = A.halteY(w.y + (c.y - w.y) * q) } else { cam.x = A.umX(c.x); cam.y = A.halteY(c.y) } A.nah(); pflege() };
+
+  // Zustände wechseln
+  const zeige = () => { const v = (sicht || unter) && !verborgen(); const s = v ? 'visible' : 'hidden'; if (kasten.style.visibility !== s) { kasten.style.visibility = s; if (v) k.neu = true } k.still = v && sicht ? still0 : true };
+  // liegende Finger umziehen lassen, damit Spreizen über die Grenze hinweg weitergeht
+  const umzug = (von, nach) => { if (!finger.size) return; const f = (el, art, id, p) => el.dispatchEvent(new PointerEvent(art, { pointerId: id, pointerType: p.art, clientX: p.x, clientY: p.y, bubbles: false })), L0 = [...finger]; for (const [id, p] of L0) f(von, 'pointercancel', id, p); for (const [id, p] of L0) f(nach, 'pointerdown', id, p) };
+  const ein = () => { const nah = warNah; warNah = false; sicht = true; unter = frisch = false; gleit = null; cam.z = 0; cv.style.opacity = ''; cv.style.pointerEvents = 'none'; k.ob.style.visibility = ''; k.wolken.staerke?.(1); einT = jetzt(); lege();
+    if (nah && cam.lod === NAH && !A.glob()) { stelle(cam.x, cam.y, finger.size ? L.rast[8] : L.zMax()); letzt = { x: cam.x, y: cam.y, l: -1 } } else letzt = null; flug = false; zeige(); umzug(cv, gcv); if (finger.size && letzt) letzt = ziel() };
+  const aus = () => { const nah = !fern(), zS = L.k.z, a = { x: L.k.x * F, y: L.k.y * F }; sicht = flug = false; cv.style.pointerEvents = ''; umzug(gcv, cv);
+    k.still = true; B.stufeWeiter(1); stelle(a.x, a.y, zS);       // hält Flug, Schwung und Einrasten an, dann genau hier weiter
+     k.ob.style.visibility = 'hidden'; k.wolken.staerke?.(0); unter = frisch = nah; letzt = null;
+    if (nah) { const zE = zNah(); if (!still0 && cam.lod === NAH - 1 && zS > L.rast[8] * .7 && weite(a, cam) < Math.max(k.B, k.H)) { gleit = { t: jetzt(), zS, zE, dx: (GK.um((a.x - cam.x) / F + 300) - 300) * F, dy: a.y - cam.y, x: cam.x, y: cam.y }; cv.style.opacity = 0 } else untergrund() }
+    zeige(); A.plan() };
+  const pflege = () => { if (tot || !da) return; const w = will(); if (w && !sicht) ein(); else if (!w && sicht) aus() };
+  const teiler = () => cv.width ? (cv.clientWidth || cv.width) / cv.width : 1, zNah = q => NAHT / (q || A.zfNah()) * teiler();
+  const untergrund = () => { const z = zNah(), x = cam.x / F, y = cam.y / F; if (L.k.x !== x || L.k.y !== y || L.k.z !== z) stelle(cam.x, cam.y, z) };
+
+  GK.teil('spiel', K => { k = K; L = K.lage; B = K.bedienung; still0 = K.still;
+    return {
+      welt() { K.ludus = ludus && [ludus.x / F, ludus.y / F] },
+      bild(t) { if (tot) return;
+        if (!da) { if (!K.erde || K.kugel.verloren()) return; if (fern()) { const n = ziel(); if (L.k.x !== n.x / F || Math.abs(L.k.y - n.y / F) > 1e-9 || L.k.z !== n.z) stelle(n.x, n.y, n.z) } K.still = true;
+          if (K.mess.kacheln.length && !K.mess.fehlt && K.kugel.fertig() && !finger.size) { da = true; K.ob.style.visibility = 'hidden'; if (!fern()) K.wolken.staerke?.(0); A.plan() } return }
+        zeige(); if (verborgen()) return; if (!voll && (sicht || unter) && t - legeT > 200) { legeT = t; lege() } pflege();
+        if (sicht) { abgleich(); if (sicht) { M.fertig = !flug && K.kugel.fertig(); if (M.fertig) A.fertig() } return }
+        if (gleit) { const f = gleit, a = Math.min(1, (jetzt() - f.t) / GLEIT); if (cam.lod !== NAH - 1 || a >= 1) { gleit = null; cv.style.opacity = ''; A.plan() } else { const z = f.zS * (f.zE / f.zS) ** (1 - (1 - a) ** 2), q = (1 / z - 1 / f.zE) / (1 / f.zS - 1 / f.zE || 1); stelle(f.x + f.dx * q, f.y + f.dy * q, z) } return }
+        // Vorrat: Ruht 1/8, werden die Kacheln von 1/16 schon gemalt, dann steht das Bild beim Herauszoomen sofort
+        if (!unter && cam.lod === NAH - 1 && !A.alt()) { const s = Math.round(cam.x) + ':' + Math.round(cam.y); if (s !== ruheS) { ruheS = s; ruheT = t } else if (t - ruheT > 600 && warm !== s && !M.ersatz && !M.veraltet) { warm = s; stelle(cam.x, cam.y, L.rast[8]) } } },
+      beschriften() { if (sicht && !verborgen()) schicht() } } });
+  // Tipp: alles geht an das Spiel (Stadtkarte, wem gehört das Land, Startplatz-Wahl). GK34, GK41 und GK44 melden Eigenes mit GK.tipp an; dafür rufen sie hier vorher.
+  GK.tipp('spiel', 100, (K, px, py, w) => { const r = gcv.getBoundingClientRect(), t = K.schilder.nahe(px, py); A.tipp(px + r.left, py + r.top, w && { x: Math.floor(w[0] * F), y: Math.floor(w[1] * F) }, t ? t[3] ? { ort: K.erde.orte.indexOf(t[3]) } : { ludus: true } : null); return true });
+  // weltCv über GK: Reisende, Suchtrupp und Bande, solange die Lage übereinstimmt, dazu das Kreuz
+  const schicht = () => { const { g } = A, W = cv.width, H = cv.height, V = k.kugel.sicht(); g.clearRect(0, 0, W, H); M.sichtbar = V.length; M.ersatz = k.mess.fehlt; M.rand = M.veraltet = 0; M.zeichnen++; A.malen(eben(), W, H, (x, y) => { const p = L.auf(x, y), f = teiler(); return p.sichtbar ? [p.x / f, p.y / f] : null }) };
+
+  const ab = [], hoere = (z, art, fn, o) => { z.addEventListener(art, fn, o); ab.push(() => z.removeEventListener(art, fn, o)) };
+  const meins = e => e.isTrusted && (e.target === cv || e.target === gcv), weg = e => { if (e.isTrusted) finger.delete(e.pointerId) };
+  hoere(window, 'pointerdown', e => { if (meins(e) && !(e.pointerType === 'mouse' && e.button)) finger.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, art: e.pointerType }) }, true);
+  hoere(window, 'pointermove', e => { const p = e.isTrusted && finger.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; if (sicht && Math.abs(p.x - p.x0) + Math.abs(p.y - p.y0) > 8) A.gezogen() }, true);
+  hoere(window, 'pointerup', weg); hoere(window, 'pointercancel', weg); hoere(window, 'blur', () => finger.clear());
+  const anschlag = () => sicht && !flug && L.k.z >= L.rast[8] * .97, ort = e => { const r = gcv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
+  hoere(kasten, 'wheel', e => { radOrt = ort(e); const t = jetzt(); if (e.ctrlKey || e.deltaY * (e.deltaMode ? 33 : 1) > -60 || !anschlag()) { rad = t; return } e.preventDefault(); e.stopPropagation(); if (t - rad < 160) return; rad = t; hinein(...radOrt) }, { capture: true, passive: false });
+  hoere(kasten, 'dblclick', e => { if (anschlag()) hinein(...ort(e)) });
+
+  const ende = grund => { if (tot) return; tot = true; sicht = unter = da = false; for (const f of ab) f(); try { api.aus() } catch { } kasten.remove(); cv.style.cssText = warCv; if (grund) A.ausfall(grund) };
+  let api; try { const n = A.glob() ? A.globNach() : cam; api = GK.starten(gcv, { seed: A.seed, welt: A.welt, ludus, ort: { x: n.x, y: n.y, stufe: !A.glob() && cam.lod >= NAH ? 13 - cam.lod : 0 }, kerne: (navigator.hardwareConcurrency || 2) > 4 ? 2 : 1, ausfall: ende }) } catch (e) { tot = true; for (const f of ab) f(); kasten.remove(); cv.style.cssText = warCv; throw e }
+  k.reiche.an?.(reicheAn);
+  return { api, k, ende, eben, zf: () => NAHT * teiler() / L.k.z, get sicht() { return sicht }, get unter() { return unter }, get da() { return da },
+    stufen: () => globus().map(z => z * L.RAD), flug: () => flug || !!gleit,
+    // Vor jedem Bild der alten Karte. true: GK zeigt alles, die alte Karte malt nichts.
+    bild() { pflege(); if (sicht) { if (!verborgen()) schicht(); return true } if (da && !fern()) warNah = true; if (!da || !frisch && !unter && fern()) return false;
+      unter = !fern() && (frisch || M.ersatz > 0 || M.rand > 0 || cam.lod === 3 && cv.width / 8 + cv.height / 4 > 384); if (unter && !gleit) { lege(); untergrund() } zeige(); return false },
+    // Nach jedem Bild der alten Karte: Sind alle Stücke da, geht der Untergrund schlafen
+    nach(ersatz, zahl, stuecke) { if (frisch && !gleit && !ersatz && zahl && stuecke >= 49) { frisch = false; A.plan() } },
+    weltBei(cx, cy) { const r = gcv.getBoundingClientRect(), w = L.zu(cx - r.left, cy - r.top); return w && { x: Math.floor(w.x), y: Math.min(F * 300 - 1, Math.floor(w.y)) } },
+    satz() { const e = document.getElementById('weltInfo'); if (e) e.textContent = 'The whole world. Drag to spin it, pinch or scroll to zoom, tap land to see who owns it.' },      // der alte Satz verspricht einen Sprung
+    ludus(q) { ludus = q; if (k.erde) { k.ludus = q && [q.x / F, q.y / F]; k.neu = true } },
+    reiche(an) { reicheAn = an; k.reiche.an?.(an) } } };
+window.AT3GKAN = { starten };
+})();

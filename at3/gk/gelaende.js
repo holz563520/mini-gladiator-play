@@ -119,9 +119,9 @@ G.setze = (erde, farbeJeBiom) => {
   for (let i = 0; i < N; i++) { if (!W.flu[i]) continue; if (W.flu[i] > W.lauf[i]) W.lauf[i] = W.flu[i]; const d = W.dir[i] & 7, y = ((i / GW) | 0) + (d < 4 ? G.DY[d] : 0); if (d < 4 && y >= 0 && y < GH) { const j = y * GW + um(i % GW + G.DX[d]); if (W.flu[i] > W.lauf[j]) W.lauf[j] = W.flu[i] } }
   W.nah = new Uint8Array(N); for (const i of W.anZelle.keys()) for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) W.nah[kl(((i / GW) | 0) + dy, 0, GH - 1) * GW + um(i % GW + dx)] = 1; return W };
 
-// Alles aus dem Seed (rund 1 s in Node ohne Drossel). M = { G: weltgen, O: orte, ON: ortsnamen, SP: startplatz }. A = Ansicht der Erde, bleibt für die Reichsdaten im Kern.
-G.erzeugen = (seed, M) => { eigenesWG = M.G;
-  const A = M.G.ansicht(M.G.erde(seed, 1).buffer), H = new Uint8Array(N), orte = []; for (let i = 0; i < N; i++) H[i] = A.E[i] <= 0 ? 0 : Math.min(255, A.E[i] / 40);
+// Alles aus dem Seed (rund 1 s in Node ohne Drossel), oder aus dem fertigen Erdraster des Spiels (welt, GK5: gilt auch bei dünner und dichter Welt). M = { G: weltgen, O: orte, ON: ortsnamen, SP: startplatz }. A = Ansicht der Erde, bleibt für die Reichsdaten im Kern.
+G.erzeugen = (seed, M, welt) => { eigenesWG = M.G;
+  const A = M.G.ansicht(welt ? welt.slice().buffer : M.G.erde(seed, 1).buffer), H = new Uint8Array(N), orte = []; for (let i = 0; i < N; i++) H[i] = A.E[i] <= 0 ? 0 : Math.min(255, A.E[i] / 40);
   for (let k = 0; k < A.kopf[0]; k++) { const r = M.O.roh(seed, A, k, M.ON), p = M.G.ortPunkt(seed, A, r.zelle % GW, (r.zelle / GW) | 0); orte.push([r.name, r.g, r.art, p[0] / GK.ZF, p[1] / GK.ZF, r.zonen[0] ? r.zonen[0][0] : -1, r.kultur]) }
   const roh = new Uint8Array(N * 7); [A.bio, H, A.flu, A.dir, A.weg, A.ort, A.zon].forEach((q, i) => roh.set(q, i * N));
   const p = M.SP ? M.SP.zufall(M.G, seed, A, GK.mix(seed), GK.mix(seed + 1)) : null; 

@@ -1,17 +1,17 @@
 // WAS DIE DATEI TUT: Helferkern der Globuskarte (Phase GK): nimmt Aufträge an und liefert fertige Kacheln als ImageBitmap (Alpha: Land 255, Wasser 128). Hier läuft alles Teure, nie im Hauptkern.
-// Aufträge: start {seed, rechne, probe} → erst Bilder und Farbtafel, dann (nur ein Kern, rechne) die Welt → erde · erde {erde} → bereit {lut} · kachel {key, st, x, y} → kachel {key, st, b, ms}
+// Aufträge: start {seed, rechne, welt, probe} → erst Bilder und Farbtafel, dann (nur ein Kern, rechne) die Welt → erde · erde {erde} → bereit {lut} · kachel {key, st, x, y} → kachel {key, st, b, ms}
 //           reiche → reiche {daten} (Rechnung in reichdaten.js, nur der Kern, der die Welt gerechnet hat). Biome und ihre Bilder lädt der Kern erst, wenn eine Kachel sie braucht.
 // Jeder Kern bekommt mit erde auch das Erdraster des Spiels (welt, seed) und lädt dafür weltgen.js (Regel: echte Spielfunktionen, GK2).
 // Schalter: Die Adresszeile der Seite kommt über die eigene Adresse mit (?gk11=0 usw.). Besitzer: GK2.
 'use strict';
 const V = self.location.search, laden = (...d) => importScripts(...d.map(f => f + V)), hole = async f => { const r = await fetch(f + V); if (!r.ok) throw Error(f + ' fehlt (' + r.status + ')'); return r }, bild = async f => createImageBitmap(await (await hole(f)).blob());
 laden('gk.js', 'gelaende.js', 'relief.js', 'skizze/skizze.js', 'streu.js', 'maler.js', 'nah.js');
-let start = null, A = null, seed = 0; const biome = new Map(), stile = new Map();
+let start0 = null, start = null, A = null, seed = 0; const biome = new Map(), stile = new Map();
 
 async function anfangen(d) {
   seed = d.seed; const [stil, farben, staedte, dinge] = await Promise.all([hole('skizze/stil.json').then(r => r.json()), hole('farben.json').then(r => r.json()), /[?&]gk(1f|3[012])=0/.test(V) ? bild('skizze/staedte.webp') : null, bild('skizze/dinge.webp')]);
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); if (d.probe?.mp) GK.maler.mp = d.probe.mp; GK.maler.farbtafel(d.probe?.pal || [...farben.spielfeld, ...farben.at3].map(hex)); GK.skizze.laden(stil, staedte, dinge) }
-function weltRechnen() { if (!self.AT3WG) laden('../weltgen.js', '../ortsnamen.js', '../orte.js', '../startplatz.js'); self.ON = self.AT3ORTSNAMEN; const e = GK.gelaende.erzeugen(seed, { G: AT3WG, O: AT3ORTE, ON: AT3ORTSNAMEN, SP: AT3STARTPLATZ }); A = e.A; return e.erde }
+function weltRechnen() { if (!self.AT3WG) laden('../weltgen.js', '../ortsnamen.js', '../orte.js', '../startplatz.js'); self.ON = self.AT3ORTSNAMEN; const e = GK.gelaende.erzeugen(seed, { G: AT3WG, O: AT3ORTE, ON: AT3ORTSNAMEN, SP: AT3STARTPLATZ }, start0?.welt); A = e.A; return e.erde }
 function erde(e) { if (e.welt && !self.AT3WG && GK.schalter(2, V)) laden('../weltgen.js'); GK.gelaende.setze(e, GK.skizze.FARBE); postMessage({ art: 'bereit', lut: GK.maler.LUT }) }
 
 // Ein Biom oder Baustil bei Bedarf: Datei ausführen, Bildtafel holen. Fehler dort legen nie die Karte lahm, es gilt dann die Skizze.
@@ -22,7 +22,7 @@ const ortstil = s => { if (!stile.has(s)) stile.set(s, (async () => { if (GK.sch
 const kanal = new MessageChannel(), pause = () => new Promise(g => { kanal.port1.onmessage = g; kanal.port2.postMessage(0) });
 let gemeldet = 0, letzter = Promise.resolve();
 async function auftrag(d) {
-  if (d.art === 'start') { start = anfangen(d); await start; if (d.rechne) { const e = weltRechnen(); postMessage({ art: 'erde', erde: e }); erde(e) } }
+  if (d.art === 'start') { start0 = d; start = anfangen(d); await start; if (d.rechne) { const e = weltRechnen(); postMessage({ art: 'erde', erde: e }); erde(e) } }
   else if (d.art === 'erde') { await start; erde(d.erde) }
   else if (d.art === 'reiche') { if (!A) { weltRechnen() } laden('reichdaten.js'); const e = await (await hole('../sprache/en.json')).json(); postMessage({ art: 'reiche', daten: GK.reichdaten.rechne(A, seed, e.texte || e, laden) }) }
   else if (d.art === 'kachel') {

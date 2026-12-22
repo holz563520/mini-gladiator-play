@@ -71,7 +71,7 @@ GK.DATEIEN = ['nah', 'lage', 'kugel', 'wolken', 'licht', 'bedienung', 'schilder'
 if (/[?&]hi=0\b/.test(ORTSZEILE)) GK.DATEIEN.pop();               // ?hi=0: Himmel genau wie vor Phase HI (HIMMEL_FAHRPLAN.md)
 GK.laden = async (basis = '', v = '') => { GK.basis = basis; GK.v = v; for (const d of GK.DATEIEN) await new Promise((ok, nein) => { const s = document.createElement('script'); s.src = basis + d + '.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = () => nein(new Error('GK: ' + d + '.js lädt nicht')); document.head.append(s) }); return GK };
 
-// o: { seed, erde (fertiges Raster aus gelaende.js, sonst rechnet es der Helferkern), ort: {x, y, stufe}, ludus: {x, y}, rahmen (Element für Leiste und Knöpfe; ohne: nur Karte),
+// o: { seed, erde (fertiges Raster aus gelaende.js, sonst rechnet es der Helferkern), welt (Erdraster des Spiels, Uint8Array, statt es aus dem Seed neu zu rechnen: gleiche Ortsdichte, GK5), ort: {x, y, stufe}, ludus: {x, y}, rahmen (Element für Leiste und Knöpfe; ohne: nur Karte),
 //      schrift, kerne, still (keine Eigenbewegung), hinweis(text), ohneReiche, ohneLeiste, ohneKoepfe, frei ([x0, y0, x1, y1] ohne Schrift), probe: { mp, pal, orte } nur für Tests }
 GK.starten = (cv, o = {}) => {
   if (!TEILE.kugel) fehler('erst GK.laden(), dann GK.starten()');
@@ -91,7 +91,7 @@ GK.starten = (cv, o = {}) => {
   kerne.auf('bereit', (d, w) => { k.kugel.farbtafel(d.lut); kerne.frei.push(w); k.neu = true });
   kerne.auf('biom', d => { k.signs[d.zone] = d.schilder; k.neu = true });
   for (let i = 0; i < zahl; i++) { const w = new Worker(GK.basis + 'kern.js?v=' + GK.v + zeile); kerne.alle.push(w); w.onerror = e => kerne.hoerer.fehler({ text: e.message || 'Helferkern lädt nicht' }); w.onmessage = e => { if (!k.tot) (kerne.hoerer[e.data.art] || (() => {}))(e.data, w) };
-    w.postMessage({ art: 'start', seed: o.seed >>> 0, rechne: i === 0 && !o.erde, probe: o.probe && { mp: o.probe.mp, pal: o.probe.pal } }) }
+    w.postMessage({ art: 'start', seed: o.seed >>> 0, rechne: i === 0 && !o.erde, welt: i === 0 && !o.erde ? o.welt : undefined, probe: o.probe && { mp: o.probe.mp, pal: o.probe.pal } }) }
   for (const [n, bauen] of Object.entries(TEILE)) { const t = bauen(k) || {}; k[n] = t; k.teile.push(t) }
   if (o.erde) kerne.hoerer.erde({ erde: o.erde }, null);
   const groesse = () => { const r = cv.parentElement.getBoundingClientRect(); k.B = Math.max(1, r.width); k.H = Math.max(1, r.height); k.dpr = Math.min(2, devicePixelRatio || 1); ob.width = Math.round(k.B * k.dpr); ob.height = Math.round(k.H * k.dpr); cv.width = Math.round(k.B / GK.PIX); cv.height = Math.round(k.H / GK.PIX); k.rufe('groesse'); k.neu = true };
