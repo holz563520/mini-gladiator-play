@@ -7,7 +7,7 @@
 // Spielregeln: keine Wirkung. Feld bleibt das Oval aus sim.js; M.missionBackdrop bleibt leer (sonst würde das Feld eckig). Publikum: Bildchen, Haltungen und eigener Kern aus 1.0, nur die Sitzplätze sind neu.
 // Angeschlossen in kampffenster.js (KP6): der Auftrag trägt platz {klasse, stufe, stil, spiele, seed}, ohne platz bleibt die Arena aus 1.0. Gemalt wird schon, während 1.0 noch lädt (male).
 // Ansehen: node tools/kp-bild.cjs <id> alles. Zahlen sind Vorschläge (Regel 11). Notausschalter ?kp=0 (alle) und ?kp1=0 bis ?kp5=0 (aus).
-// KP7 (Versuch, wartet auf Abnahme): Zuschauer als Spielfiguren, kampfplatz/publikum.js. Im Spiel aus, bis Thomas sie abnimmt (KP7_FREI); ansehen mit ?kp7=1, danach Notausschalter ?kp7=0.
+// KP7: Zuschauer als Spielfiguren, kampfplatz/publikum.js. Abgenommen und an seit 22.12.2026 (KP7_FREI), Notausschalter ?kp7=0.
 (function(G){
 'use strict';
 var ARBEITER=typeof G.importScripts==='function'&&typeof G.document==='undefined';
@@ -87,7 +87,7 @@ if(ARBEITER)G.onmessage=function(e){var w=e.data;Promise.resolve().then(function
 // ── Kampffenster ──
 // o: {basis (Pfad zu dist/at3/), v ('?v=…'), schrift}. Ergebnis: Versprechen auf {ms,mb,leute,teile} oder null (alte Arena bleibt)
 // KP7 an? Erst der Auftrag (w.kp7), dann die Adresse, sonst der Stand der Abnahme
-var KP7_FREI=false;
+var KP7_FREI=true;
 function figurenAn(w){if(w&&w.kp7!=null)return!!w.kp7;var q=G.location&&G.location.search||'',a=/[?&]kp7=([01])(?![0-9])/.exec(q);return a?a[1]==='1':KP7_FREI}
 // male: nur zeichnen lassen (geht vor dem Laden von 1.0) → {kern, bilder: Versprechen auf die Bilder oder null}. starte nimmt es als o.vor entgegen oder malt selbst.
 function male(w,o){o=o||{};var basis=new URL(o.basis||'.',G.location.href).href,v=o.v||'',R={kern:null,basis:basis,v:v};w=Object.assign({},w,{kp7:figurenAn(w)?1:0});
