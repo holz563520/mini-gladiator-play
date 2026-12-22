@@ -16,7 +16,7 @@
 "target":{"los":1,"wer":["ziel"],"raeume":["ziel"],"sonst":"expected-you","gruende":[["paranoid",{"laster":[7]},3]]}},
 "zahl":{"shack":[0,1],"cottage":[0,1],"tenement":[1,2],"townhouse":[1,2],"domus":[1,3],"villa":[2,3],"palazzo":[2,4]},
 "erste":2,"gemerkt":20,"besuch":30,"hund":1,
-"wer_im_trupp":{"needle":["dexterity",1],"fell-asleep":["stamina",-1],"the-hero":["will",1],"hungry":["condition",-1],"will-not-do-it":["aggression",-1],"new-shoes":["balance",-1],"good-night":["morale",1],"souvenir":["tactics",-1],"been-counting":["tactics",1],"onions":["pain",-1]},
+"wer_im_trupp":{"needle":["dexterity",1],"fell-asleep":["stamina",-1],"the-hero":["will",1],"hungry":["condition",-1],"will-not-do-it":["aggression",-1],"new-shoes":["balance",-1],"good-night":["morale",1],"souvenir":["tactics",-1],"been-counting":["tactics",1],"onions":["pain",-1],"man-in-the-mirror":["will",1],"holes-at-the-back":["tactics",-1],"he-does-the-floor":["dexterity",1]},
 "wetter":{"sonst":{"klar":45,"wind":20,"regen":15,"nebel":12,"gewitter":8},
 "desert":{"klar":70,"wind":26,"nebel":1,"regen":1,"gewitter":2},
 "savanna":{"klar":55,"wind":20,"regen":8,"nebel":4,"gewitter":13},

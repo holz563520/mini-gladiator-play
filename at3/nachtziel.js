@@ -18,7 +18,7 @@
 //     nachtzug.js, sobald der Trupp an der Tür steht; das Zielblatt erfährt nichts davon. N = Nacht aus nachtregeln.js ohne Überraschungen (für passt), naechte = Nächte bisher, zuletzt = die letzten 20 gesehenen.
 //   wenn.welt nur mit echten Daten: mayor = Vorsteher des Orts lebt und ist nicht das Ziel · friend = einer aus dem Trupp stammt von hier (her, geb), gemeint ist ein Schläfer des Raums · old-wound = Narben aus 1.0 · bandits = zwei Leute aus der
 //     Unterwelt des Orts, heute nicht verreist · dog = ein lebender Streuner aus tiere.js am Ort (tier = seine Kennung) · arena-guest = war als Besucher am Ludus (marktreise.js da) · bet = Spieler (Laster), der am Ludus war oder dessen Stadt
-//     uns kämpfen sah (fremdarena.js ruf) · heir = jüngerer Erwachsener im selben Haus mit demselben Familiennamen, sonst der erste Vorarbeiter des Ziels. Fehlt etwas, kommt die Überraschung nicht dran.
+//     uns kämpfen sah (fremdarena.js ruf) · heir = jüngerer Erwachsener im selben Haus mit demselben Familiennamen, sonst der erste Vorarbeiter des Ziels. undertaker = Bestatter oder Sargtischler des Orts, nrs = [Schläfer, Bestatter] · lover = Erwachsener aus einem anderen Haus (beide NA18c). Fehlt etwas, kommt die Überraschung nicht dran.
 // Von NA2 (AT3NACHTZUG, wahlweise): wachsam(z, k, tag) → 1 = Stadt nach Alarm wachsam · geholt(z) → {Kennung des Stücks: Spieltag}, was der Trupp geholt hat (ein späterer Kauf zählt wieder).
 // Widersacher: Ruf je Schule und je Stadt aus fremdarena.js (genauer als die Kampfchronik, sie kennt die Schule), Schulen und Besitzer aus schulen.js; Alarme aus wegalarm.js. Herrscher wohnen in keiner Stadt, für sie
 //  steht der Vorsteher der Stadt. Der Hauptmann führt die Soldaten des Orts, die eine Bande gejagt haben; solange sie marschieren, suchen und wachen, sind sie nicht daheim.
@@ -162,7 +162,11 @@ function weltVon(X,H,leute){var z=X.z,O=X.O,k=O.k,C={},F=z.gla&&z.gla.fa,ruf=F&&
   heir:function(){var p=person(X,H.nr),L=WO().bewohner(O,LE(),H.id,H.q).nr.filter(function(n){if(n===H.nr||wach[n]||H.wache.indexOf(n)>=0)return false;var q=person(X,n);return q&&q.fam===p.fam&&q.kultur===p.kultur&&q.alter>=D().alter&&q.alter<p.alter&&!grundVon(X,n,true)});
    if(!L.length&&p.rolle==='kopf'&&p.geb>=0){var g=O.geb[p.geb];for(var n=g.f0;n<g.f0+g.vor&&!L.length;n++)if(!(n in H.namen)&&!grundVon(X,n,true))L.push(n)}
    // Er sitzt im Flur: Wer auf dem Weg im Bett liegt oder Wache steht, kann es nicht sein
-   L=L.filter(function(n){return !H.raeume.some(function(r){return r.schlaefer.indexOf(n)>=0})});return L.length?[{nr:L[0]}]:[]}};
+   L=L.filter(function(n){return !H.raeume.some(function(r){return r.schlaefer.indexOf(n)>=0})});return L.length?[{nr:L[0]}]:[]},
+  // NA18c: Bestatter oder Sargtischler des Orts, der heute da ist, dazu ein Schlafender, an dem er schon Maß nimmt (nrs = [Schläfer, Bestatter])
+  undertaker:function(){var L=[],n;O.geb.forEach(function(g){if(g.id!=='undertaker'&&g.id!=='coffin-maker')return;L.push(g.kopf);for(n=0;n<Math.min(4,g.arb);n++)L.push(g.ab+n)});L=L.filter(function(n){return n!==H.nr&&!(n in H.namen)&&dienst(X,n)===''});return L.length?schlaefer(function(){return true}).map(function(e){e.nrs=[e.nr,L[0]];return e}):[]},
+  // Ein Erwachsener aus einem anderen Haus, der heute nicht verreist ist
+  lover:function(){var i,n,p,s=mix(O.ps^Math.imul(X.tag+3,0x9e3779b1)^H.nr);for(i=0;i<40&&O.n>1;i++){s=mix(s+i+1);n=s%O.n;p=person(X,n);if(!p||n===H.nr||n in H.namen||p.alter<D().alter||p.alter>60||dienst(X,n)!=='')continue;var w=WO().heim(O,LE(),n);if(w.id===H.id&&w.q===H.q)continue;return[{nr:n}]}return[]}};
  return function(id,raum){if(!R[id])return[];if(!C[id])C[id]=R[id]();return C[id].filter(function(e){return e.raum==null||e.raum===raum})}}
 function imTrupp(id,leute){var w=WD().wer_im_trupp[id],b=null,bw=0;if(!w)return null;leute.forEach(function(l){var v=(+(l.g&&l.g.stats||{})[w[0]]||0)*w[1];if(!b||v>bw){b=l;bw=v}});return b&&b.id}
 function ueberraschungen(z,H,o){var leer={ue:[],wach:[],namen:{}},W=WD(),R=NR();if(AUS16||!weltDa(z)||!fertig(z)||!H||!H.beutel||!o||!o.N||!o.N.h.ganz)return leer;var O=ortVon(z,H.k);if(!O)return leer;

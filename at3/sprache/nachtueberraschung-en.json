@@ -84,6 +84,11 @@
   "the-heir": {"t":"The Heir","s":"The heir sits in the corridor and holds the next door open for you. He has been waiting for years.","e1":"Thank him","e2":"Ask for the key as well"},
   "moving-day": {"t":"Moving Day","s":"Everything is packed in crates. They are moving out tomorrow. Some of them.","e1":"Open the crates","e2":"Stick to the job"},
   "party-next-door": {"t":"The Party Next Door","s":"The neighbour has a party. Flutes, drums, and a man who thinks he can sing.","e1":"Work to the music","e2":"Wait for the chorus"},
-  "wrong-house": {"t":"Wrong House","s":"The house number hung crooked. This is number 9. {name} lives next door.","e1":"Next door, then","e2":"Run next door"}
+  "wrong-house": {"t":"Wrong House","s":"The house number hung crooked. This is number 9. {name} lives next door.","e1":"Next door, then","e2":"Run next door"},
+  "man-in-the-mirror": {"t":"The Other Man in the Mirror","s":"{wer} has met an armed man who does everything {wer} does. Neither will give way.","e1":"Tell him who won","e2":"Cover the mirror"},
+  "holes-at-the-back": {"t":"Holes at the Back","s":"{wer} put his sack on the wrong way round. He says it is very dark in here.","e1":"Turn the sack round","e2":"Lead him by the hand"},
+  "he-does-the-floor": {"t":"He Does the Floor","s":"{wer} cannot work in a mess. He has found a broom. He has also found a finger.","e1":"Let him finish","e2":"Take the broom away"},
+  "early-undertaker": {"t":"The Undertaker Is Early","s":"The undertaker is measuring {nr}. He was told tomorrow, but he likes to be early.","e1":"Hold the other end","e2":"Tell him to come back later"},
+  "man-in-the-wardrobe": {"t":"The Man in the Wardrobe","s":"{nr} stands in the wardrobe without trousers. He does not live here. He asks you not to tell.","e1":"Nobody saw anybody","e2":"Close the door again"}
  }
 }
