@@ -62,5 +62,9 @@
 {"id":"kangal","name":"Kangal","q":5,"skulls":5},
 {"id":"rottweiler","name":"Rottweiler","q":4.040540540540541,"skulls":4},
 {"id":"sarplaninac","name":"Sarplaninac","q":3.9594594594594588,"skulls":4},
-{"id":"amerbulldog","name":"American Bulldog","q":3.7162162162162162,"skulls":4}
+{"id":"amerbulldog","name":"American Bulldog","q":3.7162162162162162,"skulls":4},
+{"id":"airedale","name":"Airedale Terrier","q":1.648648648648649,"skulls":2},
+{"id":"hovawart","name":"Hovawart","q":2.486486486486486,"skulls":3},
+{"id":"bernese","name":"Bernese Mountain Dog","q":1.932432432432432,"skulls":3},
+{"id":"giantschnauzer","name":"Giant Schnauzer","q":3.486486486486486,"skulls":4}
 ]}

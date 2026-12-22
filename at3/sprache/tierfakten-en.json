@@ -309,7 +309,7 @@
   {"t": "Its breed society is registered with a department of agriculture, forestry and fisheries. It is not a fish. Tell the cook.", "q": "https://www.kusa.co.za/images/Gallery/MARCH%20NL%20CBC%20for%20pdf%202.pdf"},
   {"t": "In 2011 Denmark banned it together with twelve other breeds. We took the opposite approach.", "q": "https://ekstrabladet.dk/nyheder/samfund/article1356690.ece"}
  ]},
- "hund.baerenbeisser": {"name": "Bear Biter", "fakten": [
+ "hund.baerenbeisser": {"fakten": [
   {"t": "Its job was to catch a bear and hold it until the noblemen arrived. The noblemen were never in a hurry.", "q": "https://www.akc.org/expert-advice/dog-breeds/boxer-history/"},
   {"t": "Bull Biter or Bear Biter, depending on what it was sent to bite. We are still deciding on yours.", "q": "https://worldlydogs.com/bullenbeisser.html"},
   {"t": "The breed shrank because hardly anyone could afford to feed the big ones. Our accountant finds this very moving.", "q": "https://dogbreedinfo.com/b/bullenbeisser.htm"}
@@ -424,7 +424,7 @@
   {"t": "In 1901 its breeder said he would rather have one of these in a night fight than three men. We tested it. Three was generous.", "q": "https://www.akc.org/expert-advice/dog-breeds/bullmastiff-history/"},
   {"t": "Bred to knock poachers down and hold them, not to maul them. Ours was off sick for the second half of the lesson.", "q": "https://www.akc.org/expert-advice/dog-breeds/bullmastiff-history/"}
  ]},
- "hund.wolfshund": {"name": "Irish Wolfhound", "fakten": [
+ "hund.wolfshund": {"fakten": [
   {"t": "In 391 a Roman thanked his brother for seven of them. All Rome stared in wonder, he wrote. The front row stared briefly.", "q": "https://akc.org/expert-advice/dog-breeds/irish-wolfhound-history-behind-the-breed"},
   {"t": "In 1652 Cromwell banned exporting them, that is how badly everyone wanted one. We manage it with a padlock.", "q": "https://akc.org/expert-advice/dog-breeds/irish-wolfhound-history-behind-the-breed"},
   {"t": "Its rescuer had his ideal dog built life-size in painted cardboard. We train new gladiators against that one. It is ahead.", "q": "https://akc.org/expert-advice/dog-breeds/irish-wolfhound-history-behind-the-breed"}
@@ -476,5 +476,25 @@
   {"t": "Nearly gone by the end of the Second World War. One returning soldier bred it back. The pigs never forgave him.", "q": "https://ebkc.org/dog-breeds/american-bulldog/breed-history/"},
   {"t": "Farmers used it to catch loose hogs and cattle and hold on until help came. Here, help is on its lunch break.", "q": "https://basepaws.com/dog-breeds/american-bulldog"},
   {"t": "Comes in two makes: Johnson, heavier, and Scott, longer in the nose. The surgeon cannot tell the bites apart.", "q": "https://www.hillspet.com/dog-breeds/american-bulldog"}
+ ]},
+ "hund.airedale": {"fakten": [
+  {"t": "Carried messages through the trenches of the First World War. It still delivers. Lately it is mostly bad news.", "q": "https://www.akc.org/expert-advice/lifestyle/airedale-terrier-facts/"},
+  {"t": "Bred by mill hands and factory workers who wanted a dog for ducks and rats. You are neither. It has been told.", "q": "https://www.purina.com/dogs/dog-breeds/airedale-terrier-dog-breed"},
+  {"t": "John Wayne got the nickname Duke from the Airedale he had as a boy. The dog did its own stunts.", "q": "https://www.akc.org/expert-advice/lifestyle/airedale-terrier-facts/"}
+ ]},
+ "hund.hovawart": {"fakten": [
+  {"t": "A medieval law book made you replace or pay for one you had killed or stolen. Ask the price before you swing.", "q": "https://purina.co.uk/find-a-pet/dog-breeds/hovawart"},
+  {"t": "Its name is old German for yard watchman. This is its yard now, and you came in without knocking.", "q": "https://www.zooplus.co.uk/magazine/dog/dog-breeds/hovawart"},
+  {"t": "Nearly died out, then a zoologist bred it back until it matched the old drawings. The teeth are not to scale.", "q": "https://purina.co.uk/find-a-pet/dog-breeds/hovawart"}
+ ]},
+ "hund.bernese": {"fakten": [
+  {"t": "Hauled milk and cheese for Swiss farmers and was called the Cheese Dog. It can haul you as well. One way only.", "q": "https://www.dogster.com/dog-breeds/Bernese-Mountain-Dog"},
+  {"t": "Two of them are said to have saved their owner from a buck of 160 kilos. You weigh less and have no antlers.", "q": "https://www.akc.org/expert-advice/dog-breeds/bernese-mountain-dog-history/"},
+  {"t": "Almost gone by 1900, until a Swiss professor and his club took up its cause. It thanks people by leaning on them. Ribs heal.", "q": "https://purina.com/dogs/dog-breeds/bernese-mountain-dog"}
+ ]},
+ "hund.giantschnauzer": {"fakten": [
+  {"t": "Breweries hired it to guard the beer. It cannot tell a thief from a thirsty man, and has never seen the need.", "q": "https://www.akc.org/expert-advice/dog-breeds/giant-schnauzer-history/"},
+  {"t": "Drove cattle to market until the railway took its job. It has been looking for something slow to chase ever since.", "q": "https://www.akc.org/expert-advice/dog-breeds/giant-schnauzer-history/"},
+  {"t": "Once called the Munich Schnauzer, later a police dog. Witnesses describe a beard, then stop describing.", "q": "https://thekennelclub.org.uk/services/public/breed/display.aspx?id=5089"}
  ]}
 }
