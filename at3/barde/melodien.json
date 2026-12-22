@@ -1,0 +1,48 @@
+{
+ "v": 1,
+ "hinweis": "Vier eigene Melodien für den Barden (BD4). Je Takt vier Schläge, je Schlag ein Ton (MIDI). Strophe: vier Zeilen im Wechsel, refrain: zwei Zeilen. Lange Namen wiederholen den ersten Takt der Zeile. akkorde: ein Akkord je Takt.",
+ "stimmen": {
+  "medicus": {"name": "The Offended Tenor", "role": "medicus", "accent": "us", "power": "normal", "tief": 47, "hoch": 63, "laut": 0.65},
+  "orontes": {"name": "The Grand Tragedian", "role": "orontes", "accent": "us", "power": "normal", "tief": 49, "hoch": 65, "laut": 0.65},
+  "wirt": {"name": "The Tavern Baritone", "role": "wirt", "accent": "us", "power": "normal", "tief": 44, "hoch": 60, "laut": 0.65}
+ },
+ "stimme": "medicus",
+ "melodien": {
+  "spott": {"name": "Mocking Song", "bpm": 112, "vorspiel": "Dm",
+   "strophe": [
+    {"toene": [[50,53,57,55],[53,52,50,50]], "akkorde": ["Dm","Dm"]},
+    {"toene": [[53,55,57,60],[57,55,57,57]], "akkorde": ["F","Am"]},
+    {"toene": [[57,57,60,57],[55,53,52,52]], "akkorde": ["Dm","C"]},
+    {"toene": [[53,55,57,55],[53,52,50,50]], "akkorde": ["F","Dm"]}],
+   "refrain": [
+    {"toene": [[62,60,57,60],[62,60,57,57]], "akkorde": ["Dm","F"]},
+    {"toene": [[55,57,55,53],[52,48,50,50]], "akkorde": ["C","Dm"]}]},
+  "trauer": {"name": "Funeral Song", "bpm": 88, "vorspiel": "Am",
+   "strophe": [
+    {"toene": [[57,57,56,57],[59,60,59,59]], "akkorde": ["Am","E"]},
+    {"toene": [[57,55,53,55],[53,52,50,50]], "akkorde": ["F","Dm"]},
+    {"toene": [[50,53,57,57],[55,53,52,52]], "akkorde": ["Dm","C"]},
+    {"toene": [[52,53,52,50],[52,56,57,57]], "akkorde": ["E","Am"]}],
+   "refrain": [
+    {"toene": [[60,60,59,57],[59,57,56,56]], "akkorde": ["Am","E"]},
+    {"toene": [[57,55,53,52],[52,55,57,57]], "akkorde": ["Dm","Am"]}]},
+  "marsch": {"name": "Victory March", "bpm": 120, "vorspiel": "G",
+   "strophe": [
+    {"toene": [[50,55,55,59],[57,55,57,57]], "akkorde": ["G","D"]},
+    {"toene": [[59,59,57,55],[59,57,55,55]], "akkorde": ["G","Em"]},
+    {"toene": [[60,60,59,57],[59,57,55,55]], "akkorde": ["C","G"]},
+    {"toene": [[57,57,59,57],[54,52,50,50]], "akkorde": ["D","D"]}],
+   "refrain": [
+    {"toene": [[62,59,55,59],[60,60,57,57]], "akkorde": ["G","Am"]},
+    {"toene": [[57,59,57,54],[55,57,55,55]], "akkorde": ["D","G"]}]},
+  "klage": {"name": "Complaint", "bpm": 100, "vorspiel": "Em",
+   "strophe": [
+    {"toene": [[59,59,57,55],[57,55,52,52]], "akkorde": ["Em","Am"]},
+    {"toene": [[52,55,57,55],[54,52,51,51]], "akkorde": ["Em","B"]},
+    {"toene": [[55,55,57,59],[60,59,57,57]], "akkorde": ["C","Am"]},
+    {"toene": [[59,57,55,54],[52,51,52,52]], "akkorde": ["B","Em"]}],
+   "refrain": [
+    {"toene": [[64,62,59,62],[60,59,57,57]], "akkorde": ["Em","Am"]},
+    {"toene": [[55,54,52,54],[55,54,52,52]], "akkorde": ["C","Em"]}]}
+ }
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hörprobe: Tullius Offkey</title>
+<!-- WAS DIE DATEI TUT: Hörprobe für den Barden (BD4): drei Stimmen, vier Melodien, Musterstrophen; zeigt lage() und misst die Rechenzeit auf diesem Gerät. Nicht im Spiel verlinkt. -->
+<style>
+body{margin:0;background:#2b2118;color:#2b1d10;font:17px/1.45 Georgia,serif}main{max-width:620px;margin:0 auto;padding:18px 16px 40px;background:#e2cfa4;min-height:100vh;box-sizing:border-box}
+h1{font-size:23px;margin:0 0 4px}p{margin:6px 0}fieldset{border:1px solid #8d6b3c;margin:14px 0;padding:8px 10px}label{display:flex;align-items:center;min-height:44px;gap:10px}input{width:20px;height:20px}
+.zwei{display:grid;grid-template-columns:1fr 1fr}button{font:inherit;min-height:48px;padding:0 20px;background:#5c2c18;color:#f5e6c4;border:0;border-radius:4px;margin:0 8px 8px 0}button:disabled{opacity:.5}
+#zeile{min-height:3em;font-size:20px}#balken{height:14px;background:#b99b66}#balken i{display:block;height:100%;width:0;background:#5c2c18}#mass{font-size:15px;white-space:pre-line}
+</style></head><body><main>
+<h1>Tullius Offkey singt vor</h1><p>Stimme und Melodie wählen, dann „Singen“. Beim ersten Mal lädt das Wörterbuch (rund 2 MB).</p>
+<fieldset><legend>Stimme</legend><div id="st"></div></fieldset>
+<fieldset><legend>Melodie</legend><div id="me" class="zwei"></div></fieldset>
+<button id="los">Singen</button><button id="halt">Am Taktende aufhören</button>
+<p id="zeile" aria-live="off"></p><div id="balken"><i></i></div><p id="mass"></p></main>
+<script src="gesang.js?v=240b66f9"></script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),G=AT3GESANG;let ctx=null,lied=null;
+const S={spott:['Varro came to lose his fear.','Now his head is over here.','Brutus swung the axe just right.','Hats are half the price tonight.'],
+ trauer:['Varro came to lose his fear.','Now his head is over here.'],marsch:['Finn went in with all his pride.','Most of it is still inside.','Rook has won, and Finn can walk.','Give him time, and he may talk.'],
+ klage:['Gold is gone, the chest is bare.','Only moths are living there.']},R=['Drop a coin and hear the tale.','Heads next door are all for sale.'];
+const DE={spott:'Spottlied',trauer:'Trauerlied',marsch:'Siegesmarsch',klage:'Klage'};
+const wahl=(ziel,name,liste,an)=>{for(const [v,t] of liste){const l=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name=name;i.value=v;i.checked=v===an;l.append(i,t);$(ziel).append(l)}};
+fetch('melodien.json?v=240b66f9').then(r=>r.json()).then(M=>{wahl('st','st',Object.entries(M.stimmen).map(([k,s],i)=>[k,'ABC'[i]+' · '+s.name]),M.stimme);wahl('me','me',Object.keys(M.melodien).map(k=>[k,DE[k]]),'spott')});
+const w=n=>document.querySelector('input[name='+n+']:checked').value;
+$('los').onclick=async()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();G.ein(ctx);const m=w('me');$('los').disabled=true;$('mass').textContent='rechnet …';
+ lied={titel:'Probe',melodie:m,zeilen:[...S[m].map(text=>({text,teil:'strophe'})),...R.map(text=>({text,teil:'refrain'}))]};
+ try{await G.bereite(lied,7,{stimme:w('st')});G.spiele(0)}catch(e){$('mass').textContent='Kein Gesang: '+e.message}$('los').disabled=false};
+$('halt').onclick=()=>G.stopp();
+(function bild(){requestAnimationFrame(bild);const L=G.lage(),Z=G.zustand();if(!L||!lied)return;$('zeile').textContent=L.ende||L.zeile<0?'':lied.zeilen[L.zeile].text;$('balken').firstChild.style.width=100*L.mund+'%';
+ if(Z.startMs)$('mass').textContent='Bis zum Singen: '+(Z.startMs/1000).toFixed(1)+' s\nJe Zeile: '+(Z.zeilenMs/1000).toFixed(2)+' s ('+Math.round(100*Z.verhaeltnis)+' % der Singzeit)\nAussetzer: '+Z.aussetzer})();
+</script></body></html>
