@@ -19,21 +19,9 @@ ST.boden = (Z, { FE, NF, hoch, hell }) => { const { P, W, H, N, A, BH, ox, oy, B
   let g = 0, l = 0; // Bodenart und Helligkeit der Probe, gesetzt von den beiden Stücken unten
 
   /* ===== WEGSTÜCK (SD2) ===== */
-  // Wegränder weich statt als Treppe: Anteil Weg der vier nächsten Felder. c = Feldart mit unruhigem Rand, c1 = echte Feldart
-  const wegrand = (i, j, a, b, c, c1) => {
-    if (c1 === T.BAU || c1 === T.ACKER || c1 === T.WASSER || c1 === T.BRUECKE || c1 === T.PLATZ || c1 === T.KAI) return c;
-    const p = i - .5, q = j - .5, p0 = p | 0, q0 = q | 0, fp = p - p0, fq = q - q0, k0 = q0 * N + p0; if (FE_[k0] !== c1 || FE_[k0 + 1] !== c1 || FE_[k0 + N] !== c1 || FE_[k0 + N + 1] !== c1) { let s = 0, wt = 0, lt = -1, bw = 0, bl = 0; for (let m = 0; m < 4; m++) { const an = (m & 1 ? fp : 1 - fp) * (m & 2 ? fq : 1 - fq), t = FE_[k0 + (m & 1) + (m & 2 ? N : 0)]; if (WEG[t] || t === T.BAU) { s += an; if (t !== T.BAU && an > bw) { bw = an; wt = t } } else if (an > bl && t !== T.ACKER && t !== T.WASSER) { bl = an; lt = t } }
-      if (s + (n2(a * 2, b * 2) - .5) * .22 > .5) { if (wt) c = wt } else if (lt >= 0) c = lt; return c }
-    return c1 };
-  // Belag. Gibt false zurück, wenn c kein Weg ist
-  const wegbelag = (c, nb) => {
-    if (c === T.HAUPT) { g = 3; l = 3.5 + (nb - .5) * .7 }
-    else if (c === T.GASSE) { g = 2; l = 2.9 + (nb - .5) * .7 }
-    else if (c === T.PLATZ || c === T.KAI) { g = 4; l = 4 }
-    else if (c === T.BRUECKE) { g = 16; l = 3 }
-    else if (c === T.FELDWEG) { g = 7; l = 2.9 + (nb - .5) }
-    else return false;
-    return true };
+  // Hier nur, was UNTER einem Weg liegt: in der Stadt Hof, draußen Land. Die Wege selbst malt wegebild danach je Bildpunkt weich darüber
+  const wegschatten = new Float32Array(NF * NF); for (let k = NF; k < NF * NF; k++) wegschatten[k] = hell[k] > 1.5 ? 1.25 : hoch[k - NF] > 5 || hoch[k - 1] > 5 ? .45 : 0;
+  const wegrand = (i, j, a, b, c, c1) => { const k = (j | 0) * N + (i | 0); if (c1 === T.ACKER || c1 === T.WASSER) return c1; if (c1 === T.BRUECKE) return T.WASSER; if (c1 === T.BAU || WEG[c1]) return P.rho[k] < 1 ? T.HOF : T.LAND; return WEG[c] || c === T.BRUECKE ? c1 : c };
 
   /* ===== FLÄCHENSTÜCK (SD8) ===== */
   const nx2 = (a, b, p, q) => (n2((a >> 1) + p, (b >> 1) + q) + n2((a + 1 >> 1) + p, (b >> 1) + q) + n2((a >> 1) + p, (b + 1 >> 1) + q) + n2((a + 1 >> 1) + p, (b + 1 >> 1) + q)) / 4 + (n2(a * 3, b * 3) - .5) * .13;
@@ -48,12 +36,39 @@ ST.boden = (Z, { FE, NF, hoch, hell }) => { const { P, W, H, N, A, BH, ox, oy, B
   for (let b = 0; b < NF; b++) for (let j = (b + .5) / FE, a = Math.max(0, Math.floor(Math.max(Q.u0 - 1 + j, Q.v0 - 5 - j) * FE)), ae = Math.min(NF, Math.ceil(Math.min(Q.u1 + 1 + j, Q.v1 + 3 - j) * FE)); a < ae; a++) { const i = (a + .5) / FE; const k = b * NF + a, sch = hell[k], x = Math.max(0, Math.min(N - 1, i + (n2(a + off, b) - .5) * .62 | 0)), y = Math.max(0, Math.min(N - 1, j + (n2(a + 60, b + off) - .5) * .62 | 0)), c0 = (j | 0) * N + (i | 0); let c = FE_[y * N + x]; const c1 = FE_[c0];
       if (c1 === T.BAU || c1 === T.ACKER || c === T.BAU || c === T.ACKER) c = c1;
       c = wegrand(i, j, a, b, c, c1); g = 0; l = 2.5; const nb = n2((a >> 1) + off, b >> 1);
-      // Ufer genau nach der Wasserlinie des Plans
-      if (P.nassFern && P.nassFern[c0] < 2 || c === T.WASSER) { const w = P.nass(i, j); if (w < 0 && c !== T.BRUECKE && c1 !== T.BAU && c1 !== T.ACKER && c1 !== T.KAI) c = T.WASSER; else if (c === T.WASSER) c = c1 === T.WASSER ? T.LAND : c1; if (c === T.WASSER) { g = 5; l = w > -.5 ? 3.9 : w > -1.1 ? 3 : 2.3; } else if (w < .55 && c === T.LAND) g = 6 }
-      if (c === T.WASSER) { if (g !== 5) { g = 5; l = 2.4 } } else if (g === 6) l = 3.3; else if (!wegbelag(c, nb)) flaeche(i, j, a, b, c, c0, nb);
+      // Ufer genau nach der Wasserlinie des Plans, der Rand selbst (Sand, Kaikante) kommt weich aus wegebild
+      if (P.nassFern && P.nassFern[c0] < 2 || c === T.WASSER) { const w = P.nass(i, j); if (w < 0 && c !== T.BRUECKE && c1 !== T.BAU && c1 !== T.ACKER && c1 !== T.KAI) c = T.WASSER; else if (c === T.WASSER) c = c1 === T.WASSER ? T.LAND : c1; if (c === T.WASSER) { g = 5; l = w > -.5 ? 3.9 : w > -1.1 ? 3 : 2.3; } }
+      if (c === T.WASSER) { if (g !== 5) { g = 5; l = 2.4 } } else { flaeche(i, j, a, b, c, c0, nb); if (g === 15 && c === T.LAND && P.nassFern && P.nass(i, j) + (nb - .5) * 1.6 > 3.1) { g = 0; l = 2.5 + (nb - .5) * 1.7 } } // Schilf der Oase endet weich statt in Feldtreppen
       // Schatten: voll, sonst schmaler Saum am Fuß
       if (sch > 1.5) l -= g === 5 ? .7 : 1.25; else if (hoch[k - NF] > 5 || hoch[k - 1] > 5) l -= .45; art[k] = g; hell[k] = Math.round(l * 5) / 5 }
-  inBildpunkte({ W, H, A, BH, ox, oy, FE, NF, N, px, tief, id, art, hell, RAMP, PAT, WEM, gr, nass: M.wasser || M.auchFluss ? P.nass : null }) };
+  inBildpunkte({ W, H, A, BH, ox, oy, FE, NF, N, px, tief, id, art, hell, RAMP, PAT, WEM, gr, nass: M.wasser || M.auchFluss ? P.nass : null });
+  wegebild(Z, wegschatten, FE, NF, RAMP[5]) };
+
+/* ===== WEGSTÜCK (SD2): Wege, Plätze, Kai und Ufer weich über den fertigen Boden ===== */
+// Abstände kommen aus wege.js (wegfelder), dazwischen geradlinig gerechnet. Rand unruhig aus der Zufallstafel, Schatten ebenso weich
+function wegebild(Z, dunkel, FE, NF, wasserR) { const { P, W, H, N, A, BH, ox, oy, S, st, o, BI, eisig, px, M } = Z, D = ST.wegfelder(P), { G, V, was, strasse, pfad, gasse, platz, kai, nass } = D, inv = 1 / A, ib = 1 / BH, NT = ST.NT, PM = MUSTER, art = st.pflaster;
+  // Belag je Baustil: Stein, Holzbohlen oder, bei Zelten, Hütten und in kleinen Orten, heller festgetretener Boden
+  const bohlen = art === 'holz', stein = !bohlen && (art !== 'erde' || P.g >= 5 && o.stil !== 'tents' && o.stil !== 'style-11'), haupt = F[bohlen ? 'holz' : art === 'stein' ? 'stein' : stein ? (st.wall === 'stein' ? st.wr === 'kalk' ? 'kalk' : 'stein' : art === 'pflaster' ? 'kalk' : 'pflaster') : 'erde'], hell1 = haupt === F.pflaster ? 3.9 : haupt === F.erde || bohlen ? 3.6 : 2.9, erde = F.erde, sand = F[eisig ? 'schnee' : 'sand'], platzR = F[art === 'erde' ? 'pflaster' : art], kerb = F[st.wall === 'stein' && st.wr !== 'kalk' ? 'grau' : 'pflaster'], gruen = !BI.duene && !eisig, hauptM = bohlen ? PM.holz : stein ? PM.pflaster : PM.erde, platzM = bohlen ? PM.holz : PM.platz, breit = P.g >= 5 ? .5 : .3, wand = 4.5 * S * ib / 2;
+  const holeK = (T_, m, p, q) => (T_[m] * (1 - p) + T_[m + 1] * p) * (1 - q) + (T_[m + V] * (1 - p) + T_[m + V + 1] * p) * q, nassBei = (i, j) => { if (i < 0 || j < 0 || i >= N || j >= N) return 9; const x = i * G, y = j * G, a = x | 0, b = y | 0; return holeK(nass, b * V + a, x - a, y - b) };
+  const rho = P.rho;
+  for (let y = 0; y < H; y++) { const v = (y + .5 - oy) * ib, by4 = (y & 3) << 2, my = (y & 63) << 6; let k = y * W, u = (.5 - ox) * inv;
+    for (let x = 0; x < W; x++, k++, u += inv) { const i = (v + u) * .5, j = (v - u) * .5; if (i < 0 || j < 0 || i >= N || j >= N) continue; const zelle = (j | 0) * N + (i | 0), w = was[zelle]; if (!w) continue;
+      const gx = i * G, gy = j * G, a = gx | 0, b = gy | 0, p = gx - a, q = gy - b, m = b * V + a, r = NT[(y * 2 & 127) << 7 | x & 127] - .5, r2 = NT[(y + 40 & 127) << 7 | (x >> 1) + 70 & 127] - .5, bay = BAY[by4 | x & 3], mi = my | x & 63; let R = null, l = 0, nas = 9, imWasser = false;
+      if (w & 16) { nas = holeK(nass, m, p, q); if (nas < 0) { imWasser = true; R = wasserR; const e = nas + r2 * .25; l = (e > -.28 ? 4.1 : e > -.8 ? 3.1 : 2.4) + PM.welle[mi];
+          if (nas > -.9 && nassBei(i - wand, j - wand) > 0) { const ks = kai && holeK(kai, m, p, q) > .45; R = ks ? bohlen ? F.teer : F.stein : erde; l = ks ? 2.1 + ((x >> 2) + (y >> 1) & 3 ? 0 : -.8) : 1.2 } } }
+      if (!R) { const e1 = w & 1 ? holeK(strasse, m, p, q) + r * .1 : 9, pl = w & 8 ? holeK(platz, m, p, q) : 0;
+        if (e1 < .1 && !(pl > .6)) { const drin = (rho[zelle] - 1) * P.R + r2 * 5 < (M.mauer ? 3.2 : 1.6), fest = stein && drin || bohlen && drin; // Pflaster endet draußen allmählich, dann Schotter
+          if (fest) { if (e1 > .02) { R = kerb; l = bohlen ? 2 : 4.4 } else if (e1 > -.08) { R = bohlen ? F.teer : haupt; l = haupt === F.pflaster ? 1.3 : 1.1 } else { R = haupt; l = hell1 + r2 * .8 + hauptM[mi] * (stein ? 1.5 : 1) } }
+          else if (e1 < .04 + r2 * .2) { R = erde; l = 3.7 + r2 * 1.1 + PM.erde[mi] }
+          if (R && e1 < -.1) { const s = e1 + breit; if (s > -.055 && s < .055 && r2 > -.24) l -= fest ? .8 : 1.1; else if (!fest && gruen && P.g < 5 && e1 < -.48 && r > .1) { R = F[BI.gras]; l = 2.4 } } }
+        if (!R && pl > .5 + r * .12) { R = platzR; l = pl < .56 ? 2.6 : (bohlen ? 3 : 4) + platzM[mi] + r2 * .5 }
+        if (!R && w & 4) { const g = holeK(gasse, m, p, q), s = .47 + r * .16 + r2 * .14; if (g > s) { R = erde; l = 2.75 + (g - .6) * 1.1 + r2 * 1.5 + PM.erde[mi]; if (g < s + .05) l -= .5 } else if (g > s - .07 && bay > .5) { R = erde; l = 2 } }
+        if (!R && w & 2) { const e = holeK(pfad, m, p, q) + r * .13 + r2 * .06; if (e < 0) { R = erde; l = 3.1 + r2 * 1.2 + PM.erde[mi] * .7; if (rho[zelle] > 1) { if (e < -.1 && e > -.19) l -= .9; else if (e < -.23 && gruen && r > -.02) { R = F[BI.gras]; l = 2.3 + r2 } } } else if (e < .05 && bay > .5) { R = erde; l = 2 } }
+        // Ufer: Kaikante, sonst Sand mit unruhigem Rand
+        if (nas < 1) { const ks = kai && holeK(kai, m, p, q) > .45; if (ks && nas < .16) { R = bohlen ? F.holz : kerb; l = nas < .13 ? 4.2 : 2.2 } else if (!ks && nas < (R && e1 < .1 ? .1 : .34) + r * .3 + r2 * .3) { R = sand; l = nas < .1 ? 2.4 : 3.2 + r2 } else if (!R && nas < .22) { R = sand; l = 3 } } }
+      if (!R) continue;
+      { const x1 = i * FE - .5, y1 = j * FE - .5, a1 = x1 < 0 ? 0 : x1 | 0, b1 = y1 < 0 ? 0 : y1 | 0, p1 = x1 - a1, q1 = y1 - b1, m1 = b1 * NF + a1, sch = (dunkel[m1] * (1 - p1) + (dunkel[m1 + 1] || 0) * p1) * (1 - q1) + ((dunkel[m1 + NF] || 0) * (1 - p1) + (dunkel[m1 + NF + 1] || 0) * p1) * q1; l -= imWasser ? sch > .62 ? .7 : 0 : sch > .8 ? 1.25 : sch > .25 ? .45 : 0 }
+      const n = R.length - 1; let f = l + bay | 0; px[k] = R[f < 0 ? 0 : f > n ? n : f] } } }
 
 // Boden in Bildpunkte: je Punkt nur Tafeln nachschlagen
 function inBildpunkte(b) { const { W, H, A, BH, ox, oy, FE, NF, N, px, tief, id, art, hell, PAT, WEM, gr, nass } = b, inv = 1 / A, ib = 1 / BH, FH = FE / 2, RF = new Uint8Array(32 * 8), RN = new Uint8Array(32), PF = new Float32Array(32 * 4096), bay = BAY; b.RAMP.forEach((r, g) => { RN[g] = r.length - 1; r.forEach((f, i) => RF[g << 3 | i] = f); PF.set(PAT[g], g << 12) });
