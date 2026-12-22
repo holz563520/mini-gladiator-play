@@ -10,13 +10,14 @@
 //   der Uhr. Wer am Boden liegt, bleibt zurück. Misslingt es, geht es mit denselben Wunden in der Gasse gegen die Stadtwache weiter (ohne Garnison gegen alle aus dem Haus, die noch stehen); dort gibt es keine Flucht mehr.
 //   Wer vom Dach stürzte (NA0 „sturz“), beginnt in der Gasse am Boden mit wehen Beinen. Kein Urteil der Menge: Wer unten liegt, lebt.
 // Niemand bleibt an Möbeln hängen: gleiten(b) gibt den Kämpfern aus 1.0, die nur geradeaus laufen, hier eine Wegsuche um alles herum, was im Weg steht. Auch enge Ecken und Buchten fremder Raumpläne (NA6) halten niemanden fest.
+// NA16: Wer in dieser Nacht schon tot ist (N.z.tote) oder aus dem Spiel (z.fort: Sandsack, weggelaufen), steht nicht im Zimmer, auch wenn ihn jemand mitschickt; wer hier wach war, kämpft von Anfang an im Raum mit.
 // Läuft auch im Kampfkern (kampfkern.js KK.nacht → rechne) und im Kampffenster (kampffenster.js, Modus „nacht“ → start). Beide rechnen mit fester Mitschrift (kampfmitschrift.js). Arena und Tierfang laden nichts davon.
 // Kosten: ohne Aufruf nichts, nichts je Tick, nichts je Weltgröße. Zahlen in Z sind Vorschläge (Regel 11). Wiederverwendet: 1.0-Kampf, innenraum.js, fangplatz.js (Gasse), angriff.js, stadtfigur.js, nachtregeln.js.
 (function(G){
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',A={VERSION:1,an:!/[?&]na(11)?=0(?![0-9])/.test(Q)};
 var Z={wege:1,ueberrascht:2.2,jeMann:.12,sturzLiegt:2.4,sturzBein:25,muede:18};
-var TX=null,HJ=null,BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'af1805d2';
+var TX=null,HJ=null,BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'375aa0c0';
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
@@ -55,10 +56,10 @@ A._gassenplatz=gassenplatz;
 // Ist der Trupp vom Dach gefallen? Nur das Dach hat genau diese Prozentzahl (nachtregeln.js: Glocke −15 am Boden, −5 übers Dach)
 function gestuerzt(N){var z=N&&N.z,l=N&&N.p&&N.p[N.p.length-1],W,f={};if(!z||z.aus!=='gestellt'||z.vb||z.g<4||!l||l[1]!=='f')return null;W=G.AT3NACHTREGELN.wege(Object.assign({},N,{z:Object.assign({},z,{aus:'',ort:''})}));W.forEach(function(w){f[w.id]=w.p});return f.dach!=null&&f.dach===l[2]&&f.dach!==f.flucht?l[0]:null}
 A.auftrag=function(o){var R=o.nacht,K=R&&R.kampf;if(!A.an)return Promise.reject(new Error('off'));if(!K||!R.haus||!R.kader||!R.kader.length)return Promise.reject(new Error('no fight'));
- return lade(o.raum&&o.raum.stil||R.haus.stil||'marble').then(function(){var ri=Object.assign(A.raum(R.haus,K.raum),o.raum||{}),I=G.AT3INNEN,F=G.AT3FANGPLATZ,NR=G.AT3NACHTREGELN,h=R.haus,ort={id:R.k,name:R.ort||'?'},h0=mix(K.seed)%RAT.length,hier=h.raeume[Math.min(K.raum,h.raeume.length-1)].schlaefer||[],raum=K.ort==='raum';
-  var L=K.gegner.map(function(e,i){return{e:e,i:i,v:hier.indexOf(e.nr)>=0||e.art==='ziel'&&h.ziel===K.raum?0:e.art==='haus'||e.art==='ziel'?1:2}});if(raum)L.sort(function(a,b){return a.v-b.v||a.i-b.i});      // wer hier schläft, zuerst: Platz vor dem eigenen Bett
+ return lade(o.raum&&o.raum.stil||R.haus.stil||'marble').then(function(){var ri=Object.assign(A.raum(R.haus,K.raum),o.raum||{}),I=G.AT3INNEN,F=G.AT3FANGPLATZ,NR=G.AT3NACHTREGELN,h=R.haus,ort={id:R.k,name:R.ort||'?'},h0=mix(K.seed)%RAT.length,RM=h.raeume[Math.min(K.raum,h.raeume.length-1)],hier=RM.schlaefer||[],wach=(RM.wach||[]).map(function(w){return w.nr}),raum=K.ort==='raum',Z=R.N&&R.N.z,fehlt=Z&&Z.tote?Z.tote.concat(raum?Z.fort:[]):[];
+  var L=K.gegner.filter(function(e){return e.nr==null||fehlt.indexOf(e.nr)<0}).map(function(e,i){return{e:e,i:i,v:hier.indexOf(e.nr)>=0||e.art==='ziel'&&h.ziel===K.raum?0:wach.indexOf(e.nr)>=0?.5:e.art==='haus'||e.art==='ziel'?1:2}});if(raum)L.sort(function(a,b){return a.v-b.v||a.i-b.i});      // wer hier schläft, zuerst: Platz vor dem eigenen Bett
   var rot=L.map(function(x){return gegner(R,x.e,x.i,o.leute,ort,h0)}).filter(Boolean),da={},rot2=[];if(!rot.length)throw new Error('nobody');rot.forEach(function(k){da[k.nr]=1});
-  if(raum)(h.stadt||[]).slice(0,h.stadtwache|0).forEach(function(nr,i){if(da[nr])return;var k=gegner(R,{art:'stadtwache',nr:nr},20+i,o.leute,ort,h0);if(k)rot2.push(k)});
+  if(raum)(h.stadt||[]).slice(0,h.stadtwache|0).forEach(function(nr,i){if(da[nr]||fehlt.indexOf(nr)>=0)return;var k=gegner(R,{art:'stadtwache',nr:nr},20+i,o.leute,ort,h0);if(k)rot2.push(k)});
   var blau=eigene(R.kader),b=I.baue(Object.assign({kampf:1,stufe:3},ri)),g=F.ort('gasse',1000,mix((h.k|0)*7919+(h.q|0)+1)),gh=(delete g.g,F.hindernisse(g)),d=NR.D(),alarm=R.N&&R.N.z.g>=4,w={};
   R.kader.forEach(function(k){var m=R.N&&R.N.t.filter(function(t){return t.id===k.pid})[0];w[String(k.g.id)]=m?m.w.f:NR.werte(k.g).f});
   var a=G.AT3Kampf.auftrag('na:'+R.q+':'+K.i,K.seed,{blau:blau.map(function(k){return{kaempfer:k,reihe:'front'}}),rot:rot.map(function(k){return{kaempfer:k,reihe:'front'}})},fuell(TX.titel,{name:h.name||R.name||'?'})),st=gestuerzt(R.N),

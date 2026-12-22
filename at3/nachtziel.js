@@ -11,17 +11,27 @@
 // Wachen: erst erwachsene Mitbewohner, die auf dem Weg kein Bett haben, sonst Soldaten des Orts. Stadtwache: Soldaten des Orts, reichen sie nicht, eingezogene Bauern wie in wegalarm.js (soldaten.js leute), nie mehr als die Garnison.
 // Gekauftes: was am Stand verkauft wurde (marktreise.js gek und waffenstand.js log), beim letzten Käufer, solange es nicht wieder in der Kammer oder am Stand liegt. Je Truhe ein Stück, das teuerste vorn; in der Bude
 //  ohne Truhe steht dann eine Kiste.
+// ── NA16: wer wach ist, Geldbeutel, Wetter, Überraschungen (Zahlen in daten/nachtwach.json) ──
+//   haus() gibt dazu raeume[i].wach [{nr, art, warum}], beutel {nr: Gold}, wetter. Alles fest aus Welt, Haus und Nacht: gleiche Nacht, gleiche Leute. Wach ist nur, wer heute Nacht wirklich in diesem Haus ist: Schläfer auf dem Weg,
+//     Mitbewohner ohne Bett auf dem Weg, Hauswachen, in 5 von 100 Nächten das Ziel selbst (und immer, wenn sonst niemand da ist). Welche der zwölf Arten, folgt aus Laster, Zug, Beruf, Alter und Lebenslage; warum = der Grund als Schlüssel.
+//   ueberraschungen(z, haus, {N, leute:[{id, g, her, geb}], sd, tag, naechte, zuletzt:[id…]}) → {ue:[{id, raum[, wer, nr, nrs, nach, tier]}], wach:[{raum, nr, art, nach, warum}], namen:{nr: Name}}: was in dieser Nacht dazwischenkommt. Ruft nur
+//     nachtzug.js, sobald der Trupp an der Tür steht; das Zielblatt erfährt nichts davon. N = Nacht aus nachtregeln.js ohne Überraschungen (für passt), naechte = Nächte bisher, zuletzt = die letzten 20 gesehenen.
+//   wenn.welt nur mit echten Daten: mayor = Vorsteher des Orts lebt und ist nicht das Ziel · friend = einer aus dem Trupp stammt von hier (her, geb), gemeint ist ein Schläfer des Raums · old-wound = Narben aus 1.0 · bandits = zwei Leute aus der
+//     Unterwelt des Orts, heute nicht verreist · dog = ein lebender Streuner aus tiere.js am Ort (tier = seine Kennung) · arena-guest = war als Besucher am Ludus (marktreise.js da) · bet = Spieler (Laster), der am Ludus war oder dessen Stadt
+//     uns kämpfen sah (fremdarena.js ruf) · heir = jüngerer Erwachsener im selben Haus mit demselben Familiennamen, sonst der erste Vorarbeiter des Ziels. Fehlt etwas, kommt die Überraschung nicht dran.
 // Von NA2 (AT3NACHTZUG, wahlweise): wachsam(z, k, tag) → 1 = Stadt nach Alarm wachsam · geholt(z) → {Kennung des Stücks: Spieltag}, was der Trupp geholt hat (ein späterer Kauf zählt wieder).
 // Widersacher: Ruf je Schule und je Stadt aus fremdarena.js (genauer als die Kampfchronik, sie kennt die Schule), Schulen und Besitzer aus schulen.js; Alarme aus wegalarm.js. Herrscher wohnen in keiner Stadt, für sie
 //  steht der Vorsteher der Stadt. Der Hauptmann führt die Soldaten des Orts, die eine Bande gejagt haben; solange sie marschieren, suchen und wachen, sind sie nicht daheim.
 // Kerne: nur Weltkern, auch Node. Kosten (Regel 14): nur beim Fragen, ein Haus höchstens ein Ort mit seinen Reisenden, Reiche nur Orte in Reichweite (je Ort einmal gerechnet). Nichts im Spielstand, kein Zufall, z bleibt gleich.
-// Zahlen in daten/nachtziel.json sind Vorschläge (Regel 11). Notausschalter ?na=0 oder ?na1=0.
+// Zahlen in daten/nachtziel.json sind Vorschläge (Regel 11). Notausschalter ?na=0 oder ?na1=0, ?na16=0: niemand wach, keine Beutel, kein Wetter, keine Überraschungen (Datensatz wie vor NA16).
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',GEH={},DAT=null;
-var AUS=/[?&]na1?=0(?![0-9])/.test(Q),TAG=12000,ERS0=4192000,MAX_REICH=400;
+var AUS=/[?&]na1?=0(?![0-9])/.test(Q),AUS16=/[?&]na16=0(?![0-9])/.test(Q),WDAT=null,TAG=12000,ERS0=4192000,MAX_REICH=400;
 function D(){if(DAT)return DAT;if(NODE)return DAT=require('./daten/nachtziel.json');var x=new XMLHttpRequest();x.open('GET','daten/nachtziel.json'+Q,false);x.send();return DAT=JSON.parse(x.responseText)}
-function mod(g,f){if(root[g])return root[g];if(NODE)return require('./'+f);if(!GEH[g]&&typeof root.importScripts==='function'){GEH[g]=1;try{root.importScripts(f+Q)}catch(e){}}return root[g]||null}
+function WD(){if(WDAT)return WDAT;if(NODE)return WDAT=require('./daten/nachtwach.json');var x=new XMLHttpRequest();x.open('GET','daten/nachtwach.json'+Q,false);x.send();return WDAT=JSON.parse(x.responseText)}
+var NC={};
+function mod(g,f){if(root[g])return root[g];if(NODE)return NC[f]||(NC[f]=require('./'+f));if(!GEH[g]&&typeof root.importScripts==='function'){GEH[g]=1;try{root.importScripts(f+Q)}catch(e){}}return root[g]||null}
 function LE(){return mod('AT3LEUTE','stadtleute.js')}
 function WO(){return mod('AT3WOHNORT','wohnort.js')}
 function HE(){return mod('AT3HERRSCHER','herrscher.js')}
@@ -37,6 +47,8 @@ function AZ(){return mod('AT3ANGRIFFZUG','angriffzug.js')}
 function WG(){return mod('AT3WG','weltgen.js')}
 function SU(){return mod('AT3SCHULE','schulen.js')}
 function AL(){return mod('AT3WEGALARM','wegalarm.js')}
+function NR(){return mod('AT3NACHTREGELN','nachtregeln.js')}
+function TI(){if(!root.AT3TIERE&&!NODE)mod('AT3TIERKAT','tierkatalog.js');var t=mod('AT3TIERE','tiere.js');return t&&!t.AUS?t:null}
 function NZG(f){var n=root.AT3NACHTZUG;return n&&typeof n[f]==='function'?n:null}      // NA2
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 function txt(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);return h>>>0}
@@ -103,8 +115,70 @@ function bauen(X,nr){var z=X.z,O=X.O,p=person(X,nr),w=WO().heim(O,LE(),nr),M=D()
  var K=stueckeVon(verkauft(z),O.k,nr),B=[],T=0;R.forEach(function(r){T+=r.truhen});if(!T&&K.length)T=R[M.ziel].truhen=1;
  for(i=0;i<T;i++){var b={gold:Math.floor((p.gold|0)/(i?D().beute.weitere:D().beute.erste)),waren:[],stueck:K[i]?stueck(K[i]):null},L=M.waren.slice(),s=mix(h^(i+1)*0x2545f491);
   for(var j=0;j<M.sorten&&L.length;j++){var e=L.splice(s%L.length,1)[0];s=mix(s+j+1);b.waren.push([e[0],e[1]+s%(e[2]-e[1]+1)]);s=mix(s)}B.push(b)}
- return{k:O.k,nr:nr,name:name[nr],stand:p.stand,id:w.id,q:w.q,n:w.n,stil:stilVon(O),biom:O.biom,ort:O.name,skulls:skullsVon(z,O.k,w.id,X.tag),wachsam:wachsam(z,O.k,X.tag),
-  schloss:M.schloss.slice(),ohren:M.ohren,gasse:M.gasse,raeume:R,ziel:M.ziel,wachen:wache.length,stadtwache:stadt.length,beute:B,wache:wache,stadt:stadt,namen:name}}
+ var H={k:O.k,nr:nr,name:name[nr],stand:p.stand,id:w.id,q:w.q,n:w.n,stil:stilVon(O),biom:O.biom,ort:O.name,skulls:skullsVon(z,O.k,w.id,X.tag),wachsam:wachsam(z,O.k,X.tag),
+  schloss:M.schloss.slice(),ohren:M.ohren,gasse:M.gasse,raeume:R,ziel:M.ziel,wachen:wache.length,stadtwache:stadt.length,beute:B,wache:wache,stadt:stadt,namen:name};if(!AUS16)nachts(X,H,h,rest,merk);return H}
+// ══ NA16: diese Nacht in diesem Haus ══
+function strom(s){var n=0;return function(){return mix((s>>>0)^Math.imul(++n,0x9e3779b1))/4294967296}}
+function los(L,r,gew){var s=0,i,x;L.forEach(function(e){s+=gew(e)});if(!(s>0))return null;x=r()*s;for(i=0;i<L.length;i++){x-=gew(L[i]);if(x<0)return L[i]}return L[L.length-1]}
+function wetterVon(X){var W=WD().wetter,G=W[X.O.biom]||W.sonst,r=strom(mix((X.z.wg.seed>>>0)^mix(Math.imul(X.O.k+1,0x85ebca6b)^Math.imul(X.tag+1,0x632be5ab))^0x3e77));return los(Object.keys(G),r,function(a){return G[a]})}
+function warum(X,nr,A){var p=person(X,nr),g=p.geb>=0?X.O.geb[p.geb]:null,b=[A.sonst,1];A.gruende.forEach(function(e){var c=e[1],ja=c.laster?c.laster.indexOf(p.laster)>=0:c.zug?c.zug.indexOf(p.zug)>=0:c.t?!!g&&c.t.indexOf(p.t||g.t)>=0:c.ab?p.alter>=c.ab:c.lage?!!MR()&&!!MR().daten()&&c.lage.indexOf(MR().lage(X.O,p))>=0:false;if(ja&&e[2]>b[1])b=[e[0],e[2]]});return b}
+// rest = Mitbewohner ohne Bett auf dem Weg (in der festen Reihe des Hauses)
+function nachts(X,H,h,rest,merk){var W=WD(),C=NR().D().wach.chance[H.id]|0,r=strom(mix(h^Math.imul(X.tag+1,0x6c62272e)^0x4e16)),u=r()*100,R=H.raeume,K=[],da={},BT={};
+ H.wetter=wetterVon(X);function dazu(nr,rolle,bett){if(da[nr])return;da[nr]=1;K.push({nr:nr,rolle:rolle,bett:bett})}
+ dazu(H.nr,'ziel',H.ziel);R.forEach(function(x,i){x.schlaefer.forEach(function(n){dazu(n,'haus',i)})});H.wache.forEach(function(n){dazu(n,'wache',-1)});
+ rest.filter(function(n){return !da[n]}).slice(0,W.mit).forEach(function(n){dazu(n,'haus',-1)});
+ // Alle Paare aus Art, Person und Räumen, die zusammenpassen; ziel 1 = nur das Ziel, frei = Räume ohne Gruppe
+ function paare(ziel,max,belegt,schon){var L=[],a;for(a in W.arten)K.forEach(function(p){var A=W.arten[a],G,e;if(schon[p.nr]||(p.rolle==='ziel')!==ziel||A.wer.indexOf(p.rolle)<0)return;
+   G=R.map(function(x,i){return i}).filter(function(i){if(i>max||belegt[i]||A.bis!=null&&i>A.bis)return false;var q=A.raeume[0];if(q==='*')return true;if(q==='ziel')return i===H.ziel;if(q==='bett')return p.bett===i&&R[i].schlaefer.some(function(n){return n!==p.nr&&!schon[n]});return A.raeume.indexOf(R[i].art)>=0});
+   if(!G.length||A.gruppe&&K.filter(function(q){return q.rolle!=='ziel'&&!schon[q.nr]}).length<A.gruppe[0])return;e=warum(X,p.nr,A);L.push({art:a,p:p,G:G,g:A.los*e[1],w:e[0]})});
+  // Jede Art zählt gleich viel, egal wie viele Leute sie sein könnten: Gewicht durch deren Zahl
+  var n={};L.forEach(function(e){n[e.art]=(n[e.art]|0)+1});L.forEach(function(e){e.g/=n[e.art]});return L}
+ function wecke(ziel,max,belegt,schon){var e=los(paare(ziel,max,belegt,schon),r,function(e){return e.g}),A,i,L;if(!e)return false;A=W.arten[e.art];i=e.G[Math.floor(r()*e.G.length)];L=[e.p];
+  if(A.gruppe){var n=A.gruppe[0]+Math.floor(r()*(A.gruppe[1]-A.gruppe[0]+1)),M=K.filter(function(q){return q!==e.p&&q.rolle!=='ziel'&&!schon[q.nr]});while(L.length<n&&M.length)L.push(M.splice(Math.floor(r()*M.length),1)[0])}
+  R[i].wach=(R[i].wach||[]).concat(L.map(function(q){return{nr:q.nr,art:e.art,warum:q===e.p?e.w:warum(X,q.nr,A)[0]}}));L.forEach(function(q){schon[q.nr]=1;merk(q.nr)});belegt[i]=1;return true}
+ if(u<C){var belegt={},schon={},ziel=u<W.ziel;if(!wecke(ziel,H.ziel,belegt,schon)&&!ziel)wecke(true,H.ziel,belegt,schon);if(r()*100<(W.zweite[H.id]|0))wecke(false,R.length-1,belegt,schon)}
+ Object.keys(H.namen).forEach(function(n){if(H.stadt.indexOf(+n)<0)BT[n]=Math.floor((person(X,+n).gold|0)*W.beutel)});H.beutel=BT}
+
+// ── Überraschungen dieser Nacht ──
+var STK={s:'',m:new Map()};      // Kartenstücke für die Streuner, höchstens neun gemerkt
+function streuner(z,k){var T=TI(),G=WG(),w=z.wg,c=w.ans.orte[k]&0xffffff,q=G.ortPunkt(w.seed>>>0,w.ans,c%G.GW,(c/G.GW)|0),n=WD().hund,s=w.gen+':'+(w.seed>>>0),L=[],x,y,X,Y,p,i;if(!T||!G.stueck)return null;if(STK.s!==s)STK={s:s,m:new Map()};
+ for(y=-n;y<=n;y++)for(x=-n;x<=n;x++)L.push([x,y]);L.sort(function(a,b){return a[0]*a[0]+a[1]*a[1]-b[0]*b[0]-b[1]*b[1]||a[1]-b[1]||a[0]-b[0]});
+ for(i=0;i<L.length;i++){X=(Math.floor(q[0]/64)+L[i][0]+9600)%9600;Y=Math.floor(q[1]/64)+L[i][1];if(Y<0||Y>=4800)continue;s=X*8192+Y;p=w.stuecke&&w.stuecke.get&&w.stuecke.get(s)||STK.m.get(s);
+  if(!p){p=G.stueck(w.seed>>>0,w.ans,X,Y);if(!p)continue;if(STK.m.size>=9)STK.m.delete(STK.m.keys().next().value);STK.m.set(s,p)}
+  var A=T.D().arten,g=T.lebend(z,w.seed>>>0,X,Y,p).filter(function(g){return A[g.a].id==='hund'&&g.t.length})[0];if(g)return{tier:T.kennung(X,Y,g.g,g.t[0].m,g.a)}}return null}
+// Was die Welt für wenn.welt hergibt, jedes höchstens einmal je Nacht gerechnet. Antwort: [{nr, wer, nrs, tier, raum}…], raum fehlt = egal
+function weltVon(X,H,leute){var z=X.z,O=X.O,k=O.k,C={},F=z.gla&&z.gla.fa,ruf=F&&F.ruf&&F.ruf[k],wach={};H.raeume.forEach(function(r){(r.wach||[]).forEach(function(w){wach[w.nr]=1})});
+ function schlaefer(f){var L=[];H.raeume.forEach(function(r,i){r.schlaefer.forEach(function(n){if(n!==H.nr&&!wach[n]&&f(n))L.push({nr:n,raum:i})})});return L}
+ function gast(n){var m=z.mr,s=k+':'+n,d=WD().besuch;return !!m&&[m.da,m.sw&&m.sw.da].some(function(o){return o&&o[s]!=null&&o[s]<X.tag&&o[s]>=X.tag-d})}
+ var R={
+  mayor:function(){var n=heutiger(z,k,0),g;if(n===H.nr)return[];g=grundVon(X,n);return g===''||g==='away'?[{nr:n}]:[]},
+  friend:function(){var m=leute.filter(function(l){return l.her&&l.her.ortId===k&&l.her.name||l.geb&&l.geb.ortId===k&&l.geb.name});return m.length?schlaefer(function(){return true}).map(function(e){e.wer=m[0].id;return e}):[]},
+  'old-wound':function(){return leute.filter(function(l){return l.g&&Array.isArray(l.g.scars)&&l.g.scars.length}).map(function(l){return{wer:l.id}})},
+  bandits:function(){var L=[],i,g,n,s=mix(O.ps^X.tag);O.geb.forEach(function(g){if(g.zweig.indexOf('underworld')===0)for(n=g.f0;n<g.f0+g.vor;n++)L.push(n);if(g.zweig.indexOf('underworld')===0){L.push(g.kopf);for(n=0;n<Math.min(6,g.arb);n++)L.push(g.ab+n)}});
+   L=L.filter(function(n,j){return L.indexOf(n)===j&&!(n in H.namen)}).sort(function(a,b){return mix(s^a)-mix(s^b)||a-b});var D2=[];for(i=0;i<L.length&&i<24&&D2.length<2;i++)if(dienst(X,L[i])==='')D2.push(L[i]);return D2.length===2?[{nr:D2[0],nrs:D2}]:[]},
+  dog:function(){var t=streuner(z,k);return t?[t]:[]},
+  'arena-guest':function(){return schlaefer(gast)},
+  bet:function(){return schlaefer(function(n){return person(X,n).laster===1&&(gast(n)||!!ruf&&ruf[0]+ruf[1]>0)})},
+  heir:function(){var p=person(X,H.nr),L=WO().bewohner(O,LE(),H.id,H.q).nr.filter(function(n){if(n===H.nr||wach[n]||H.wache.indexOf(n)>=0)return false;var q=person(X,n);return q&&q.fam===p.fam&&q.kultur===p.kultur&&q.alter>=D().alter&&q.alter<p.alter&&!grundVon(X,n,true)});
+   if(!L.length&&p.rolle==='kopf'&&p.geb>=0){var g=O.geb[p.geb];for(var n=g.f0;n<g.f0+g.vor&&!L.length;n++)if(!(n in H.namen)&&!grundVon(X,n,true))L.push(n)}
+   // Er sitzt im Flur: Wer auf dem Weg im Bett liegt oder Wache steht, kann es nicht sein
+   L=L.filter(function(n){return !H.raeume.some(function(r){return r.schlaefer.indexOf(n)>=0})});return L.length?[{nr:L[0]}]:[]}};
+ return function(id,raum){if(!R[id])return[];if(!C[id])C[id]=R[id]();return C[id].filter(function(e){return e.raum==null||e.raum===raum})}}
+function imTrupp(id,leute){var w=WD().wer_im_trupp[id],b=null,bw=0;if(!w)return null;leute.forEach(function(l){var v=(+(l.g&&l.g.stats||{})[w[0]]||0)*w[1];if(!b||v>bw){b=l;bw=v}});return b&&b.id}
+function ueberraschungen(z,H,o){var leer={ue:[],wach:[],namen:{}},W=WD(),R=NR();if(AUS16||!weltDa(z)||!fertig(z)||!H||!H.beutel||!o||!o.N||!o.N.h.ganz)return leer;var O=ortVon(z,H.k);if(!O)return leer;
+ var X=lage(z,O,o.tag|0),r=strom(mix((o.sd>>>0)^0x55e5)),K=R.katalog(),welt=weltVon(X,H,o.leute),zu={},A=leer,neuling=o.naechte<W.erste,Z=W.zahl[H.id]||[0,1],n=neuling?1:Z[0]+Math.floor(r()*(Z[1]-Z[0]+1)),P=[],voll={},i;(o.zuletzt||[]).forEach(function(id){zu[id]=1});
+ for(i=-1;i<=H.ziel;i++)P.push({r:i,s:(i>=0&&(H.raeume[i].wach||[]).length?1:i<0?.3:0)+r()*.99});P.sort(function(a,b){return a.s-b.s});      // erst Räume, in denen niemand wach ist, vor der Haustür seltener (dort passen nur wenige)
+ if(neuling)P.sort(function(a,b){return(a.r===0?0:1)-(b.r===0?0:1)});      // die ersten Nächte gleich hinter der Haustür, damit man sie sicher sieht
+ function name(nr){A.namen[nr]=HE().name(person(X,nr))}
+ function moegl(e,raum){if(zu[e.id])return null;var M={h:o.N.h,t:o.N.t,z:Object.assign({},o.N.z,{u:o.N.z.u+15*(raum+1)})},L;if(!R.passt(M,e.id,raum))return null;L=(e.wenn.welt||[]).map(function(w){return welt(w,raum)});return L.every(function(x){return x.length})?{e:e,w:L[0]||null}:null}
+ function rein(m,raum,nach){var e=m.e,u={id:e.id,raum:raum},w=m.w&&m.w[Math.floor(r()*m.w.length)],t;zu[e.id]=1;voll[raum]=1;if(nach)u.nach=nach;if(w)['nr','wer','nrs','tier'].forEach(function(f){if(w[f]!=null)u[f]=w[f]});if(u.wer==null&&(t=imTrupp(e.id,o.leute))!=null)u.wer=t;
+  (u.nrs||(u.nr!=null?[u.nr]:[])).forEach(name);A.ue.push(u);return u}
+ for(i=0;i<P.length&&A.ue.length<n;i++){var raum=P[i].r,je={},L;if(voll[raum])continue;K.forEach(function(e){if(neuling&&!o.naechte&&e.art!=='gut')return;var m=moegl(e,raum);if(m)(je[e.art]=je[e.art]||[]).push(m)});
+  L=je[los(Object.keys(je),r,function(){return 1})];if(!L)continue;var u=rein(L[Math.floor(r()*L.length)],raum),d=u&&K.filter(function(e){return e.id===u.id})[0].danach;if(!d||neuling)continue;
+  // ↷ die eine zieht die andere nach sich: weiter hinten im Haus, oder er kommt in sein warmes Bett zurück
+  if(d==='late'){A.wach.push({raum:H.ziel,nr:H.nr,art:'late',nach:u.id,warum:'warm-bed'});continue}
+  if(A.ue.length>=Z[1])continue;for(var q=Math.max(0,raum+1);q<=H.ziel;q++){if(voll[q])continue;var f=K.filter(function(e){return e.id===d})[0],m2=f&&moegl(f,q);if(m2){rein(m2,q,u.id);break}}}
+ A.ue.sort(function(a,b){return a.raum-b.raum});return A}
 // Kann jemand heute Nacht Wache stehen? Nachtwächter sind wach, darum zählt der Tagesplan hier nicht
 function dienst(X,nr){var p=person(X,nr),o=X.od,r=X.AB.get(nr);if(!p||p.alter<D().alter)return'child';if(o&&(o.tot&&o.tot[nr]!=null||o.weg&&o.weg[nr]))return'dead';return r&&r.zu!=='bald'||X.sold&&X.sold[nr]?'away':''}
 function haus(z,k,nr,tag){if(!weltDa(z))return{grund:'off'};if(!fertig(z)){bereit();return{grund:'loading'}}
@@ -159,6 +233,6 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage};if(!weltDa(z)){a
   var O=d.ziele==='reiche'?reichOrte(z):[],i=0;return new Promise(function(gut,schlecht){(function weiter(){try{var t=Date.now();while(i<O.length&&Date.now()-t<4)reichOrt(z,O[i++]);if(i<O.length)return root.setTimeout(weiter,0);
    var b=blatt(z,{art:d.ziele,seite:d.seite});a.ziele=b.L;a.mehr=b.mehr;a.seite=Math.max(0,d.seite|0);gut(a)}catch(e){schlecht(e)}})()})}).then(null,function(e){a.fehler=String(e&&e.message||e);return a})}
 
-var NZ={AUS:AUS,D:D,bereit:bereit,nacht:nacht,haus:haus,liste:liste,anfrage:anfrage};
+var NZ={AUS:AUS,D:D,bereit:bereit,nacht:nacht,haus:haus,ueberraschungen:ueberraschungen,W:WD,get AUS16(){return AUS16},liste:liste,anfrage:anfrage};
 if(NODE)module.exports=NZ;else root.AT3NACHTZIEL=NZ;
 })(typeof self!=='undefined'?self:globalThis);
