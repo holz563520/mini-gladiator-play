@@ -1,0 +1,14 @@
+{
+ "format": 1,
+ "hinweis": "HU2 Hahnenhof (hahnhof.js). Preise, Angebot und Mitleidspreis wie 1.0 (huehnerschule.js), Grenzen sind Vorschläge (Regel 11).",
+ "preis": 8,
+ "ersterTag": 1,
+ "angebot": 3,
+ "platz": 40,
+ "gefallene": 60,
+ "jeKampf": 3,
+ "maxPreis": 1000000,
+ "wundenJeTeil": 6,
+ "verlauf": 40,
+ "gelernt": 5
+}

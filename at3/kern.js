@@ -75,6 +75,8 @@ function hatRinder(z){var w=z.gla&&z.gla.wf;return !!w&&Array.isArray(w.tiere)&&
 function FUH(){if(root.AT3FUHREN)return root.AT3FUHREN;if(typeof module!=='undefined'&&module.exports)return require('./fuhren.js');if(typeof root.importScripts==='function'){try{root.importScripts('fuhren.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3FUHREN||null}      // MV2: fünf Karren (z.fu), erst mit dem ersten Befehl fuhreLos
 function SUT(){if(root.AT3SUCHTRUPP)return root.AT3SUCHTRUPP;if(typeof module!=='undefined'&&module.exports)return require('./suchtrupp.js');if(typeof root.importScripts==='function'){try{root.importScripts('suchtrupp.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3SUCHTRUPP||null}      // TF3a: Suchtrupp (z.gla.su), erst mit dem ersten Befehl
 function WLG(){if(root.AT3WEGELAGER)return root.AT3WEGELAGER;if(typeof module!=='undefined'&&module.exports)return require('./wegelager.js');if(typeof root.importScripts==='function'){try{root.importScripts('wegelager.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3WEGELAGER||null}      // WL3: Bande an der Straße (z.gla.wl), erst mit dem ersten Befehl
+function HUH(){if(root.AT3HAHNHOF)return root.AT3HAHNHOF;if(typeof module!=='undefined'&&module.exports)return require('./hahn/hahnhof.js');if(typeof root.importScripts==='function'){try{root.importScripts('hahn/hahnhof.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3HAHNHOF||null}      // HU2: Hahnenhof (z.gla.hu), erst mit dem ersten Befehl
+var HUH_ARTEN={huKauf:1,huVerkauf:1,huSchlacht:1,huErgebnis:1};
 var WLG_ARTEN={wlLos:1,wlFuer:1,wlWahl:1,wlErgebnis:1,wlUmzug:1,wlSchicken:1,wlHeim:1};
 var SUT_ARTEN={suchLos:1,suchWahl:1,suchErgebnis:1,suchZurueck:1};
 var FUH_ARTEN={fuhreLos:1,fuhreZurueck:1,fuhreMarkt:1};
@@ -191,7 +193,7 @@ var ARTEN={
 // Eine gemeinsame Prüfung für Annehmen (befehl) und Laden (ausStand): was angenommen wird, muss sich wartend speichern und wieder laden lassen.
 // Neue Befehlsarten nur hier eintragen: [Arten, Modul, Name der Prüfliste im Modul].
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],
- [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[OST_ARTEN,OST]];
+ [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[HUH_ARTEN,HUH],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[OST_ARTEN,OST]];
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -227,6 +229,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(STD_ARTEN[b.art]){if(STD())STD().befehl(z,b.art,b.wert)}      // WK1
   else if(TOF_ARTEN[b.art]){if(TOF())TOF().befehl(z,b.art,b.wert)}      // TH8
   else if(WLG_ARTEN[b.art]){if(z.gla&&WLG())WLG().befehl(z,b.art,b.wert)}      // WL3
+  else if(HUH_ARTEN[b.art]){if(z.gla&&HUH())HUH().befehl(z,b.art,b.wert)}      // HU2
   else if(SUT_ARTEN[b.art]){if(z.gla&&SUT())SUT().befehl(z,b.art,b.wert)}      // TF3a
   else if(FUH_ARTEN[b.art]){if(FUH())FUH().befehl(z,b.art,b.wert)}      // MV2
   else if(KPF_ARTEN[b.art]){if(KPF())KPF().befehl(z,b.art,b.wert)}      // MV13a
