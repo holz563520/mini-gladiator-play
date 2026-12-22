@@ -2,6 +2,7 @@
 // und HS.art.seller), Käfig antippen = kaufen (Befehl huKauf), danach die Nahansicht aus HU3. Neu: Die Hähne stehen fein gezeichnet in ihren Käfigen und darunter noch einmal groß, damit man
 // die Rasse am Aussehen erkennen kann. Rasse, ☠, Werte und Talent stehen vor dem Kauf nirgends.
 // oeffnen(original): original() → Promise mit dem Fensterersatz aus ludus/npc.js (HS.art). Texte sprache/hahn-markt-en.json. Kosten: 12 Bilder je Sekunde nur solange der Markt offen ist.
+// · HU10a: Knopf „Fight“ neben „Back“, sobald ein kampffähiger Hahn im Hof ist (hahn/lauf.js); die Auswahl kommt im Kampffenster. ?hu10=0 ohne Knopf.
 (function(G){
 'use strict';
 var D=G.document,H=G.AT3HAHNHANDEL,N='hahn-markt',M=null;if(!H)return;
@@ -27,7 +28,7 @@ function zeige(){var m=M,d=m.d,h='<p class="e">'+H.esc(H.t(N,'wo',{d:d.tag+1}))+
   '<div class="hum-b"><div style="position:relative"><canvas data-markt width="660" height="420"></canvas>'+
   d.angebot.map(function(e,i){var b=box(i);return '<button type="button" class="hum-k" data-huh="k:'+i+'" aria-label="'+H.esc(H.t(N,'kaefig',{n:i+1}))+'"'+(e.weg?' disabled':'')+' style="left:'+((b.x-X0)/VW*100)+'%;top:'+((b.y-Y0)/VH*100)+'%;width:'+(20/VW*100)+'%;height:'+(20/VH*100)+'%"></button>'}).join('')+'</div><p class="hum-s" aria-live="polite">'+H.esc(m.spruch)+'</p></div><div class="hum-l">'+
   d.angebot.map(function(e,i){var R=e.R;return '<button type="button" data-huh="k:'+i+'"'+(e.weg?' disabled':'')+'><canvas width="220" height="190" data-ang="'+i+'"></canvas><b>'+H.esc(H.t(N,'kaefig',{n:i+1}))+'</b>'+(e.weg?'':'<span>'+H.esc(R.name)+'</span><span class="l">'+H.esc(H.t(N,'mass',{h:R.height,w:H.f1(R.weight),m:R.ageMonths}))+'</span>')+'<em>'+H.esc(e.weg?H.t(N,'weg'):H.t(N,'preis',{p:e.preis}))+'</em></button>'}).join('')+
-  '</div><p class="l">'+H.esc(H.t(N,'hinweis'))+'</p><div class="huh-a"><button type="button" class="haupt" data-huh="zu">'+H.esc(H.t(N,'zurueck'))+'</button></div>';
+  '</div><p class="l">'+H.esc(H.t(N,'hinweis'))+'</p><div class="huh-a">'+(G.AT3HAHNLAUF&&G.AT3HAHNLAUF.darf()&&d.haehne.length?'<button type="button" data-huh="kampf"'+(d.haehne.some(function(e){return e.fit})?'':' disabled')+'>'+H.esc(H.t(N,d.haehne.some(function(e){return e.fit})?'kampf':'kampf.krank'))+'</button>':'')+'<button type="button" class="haupt" data-huh="zu">'+H.esc(H.t(N,'zurueck'))+'</button></div>';
  m.F.setze(h);d.angebot.forEach(function(e,i){var c=m.F.$('canvas[data-ang="'+i+'"]');H.kaefig(c.getContext('2d'),0,0,220,190,e.weg?null:e.R,{p:4,stab:26,fein:2,offen:!!e.weg,face:-1})});
  [].forEach.call(m.F.v.querySelectorAll('[data-huh^="k:"]'),function(b){var i=+b.getAttribute('data-huh').slice(2);b.addEventListener('pointerenter',function(){if(M)M.hell=i});b.addEventListener('pointerleave',function(){if(M)M.hell=-1})})}
 function neu(){return H.holt().then(function(d){if(!M)return;if(!d)throw new Error('kein Hahnenhof');M.d=d;zeige()})}
@@ -37,11 +38,13 @@ function kaufen(i){var m=M;if(!m||m.laeuft||!m.d)return;var e=m.d.angebot[i];if(
   H.klang();m.pose='hug';if(M===m)sage(H.t(N,'verkauft'));
   return(M===m?neu():Promise.resolve()).then(function(){return G.AT3HAHNAN.vorstellen(e.R,{ecke:H.t(N,'ecke',{p:q.preis})})}).then(function(){m.laeuft=false;m.pose='sell';if(M===m){m.sagt=(G.performance.now()-m.start)/1000;if(m.d.angebot.every(function(x){return x.weg}))sage(H.t(N,'leer'))}})})
  .catch(function(x){m.laeuft=false;console.warn('HU6 Kauf:',x);if(M===m)sage(H.grund({grund:'slow'}))})}
+function kaempfen(){var m=M;if(!m||m.laeuft||!m.d)return;m.laeuft=true;G.AT3HAHNLAUF.kaempfen([]).then(function(k){m.laeuft=false;if(M!==m)return;
+  return neu().then(function(){if(k.ok)sage(H.t(N,k.sieg?'kampf.sieg':'kampf.verloren',{p:k.preis}));else if(k.grund!=='closed')sage(k.grund==='fehler'?H.t(N,'kampf.fehler'):H.grund(k))})}).catch(function(x){m.laeuft=false;console.warn('HU10',x)})}
 function tagwechsel(e){var d=e.detail;if(M&&M.d&&d&&d.tag!==M.d.tag&&!M.laeuft)neu().then(function(){sage(H.t(N,'neu'))},function(){})}
 function oeffnen(original){if(M)return Promise.resolve(false);if(!D.getElementById('humCss')){var st=D.createElement('style');st.id='humCss';D.head.appendChild(st);
   st.textContent='.hum-b{position:relative;border:3px solid #412614;background:#0e0c0b}.huh .hum-s{margin:0;background:var(--knopf-an);border-top:3px solid var(--rand);padding:4px 8px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:19px;text-align:center}.huh .hum-k{position:absolute;min-height:0;padding:0;background:none;box-shadow:none}.huh .hum-k:active{background:none}.hum-l{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.huh .hum-l button{padding:7px;display:flex;flex-direction:column;gap:2px;font-size:17px;min-width:0;text-align:left}.hum-l b{font-weight:normal;color:var(--blut)}.hum-l span{overflow-wrap:anywhere}.huh .hum-l .l{color:var(--tinte)}.hum-l em{font-style:normal;font-size:22px;color:var(--blut);margin-top:auto}'}
- return Promise.all([original(),H.bereit(),H.texte(N)]).then(function(x){if(M)return false;var F=H.fenster(H.t(N,'titel'),function(){if(!M)return;G.cancelAnimationFrame(M.raf);G.removeEventListener('at3:haehne',tagwechsel);M=null});
-  M={F:F,w:x[0],d:null,start:G.performance.now(),alt:0,hell:-1,pose:'sell',sagt:0,spruch:H.t(N,'hallo'),laeuft:false,raf:0};F.tipp=function(a){if(a.slice(0,2)==='k:')kaufen(+a.slice(2))};
+ return Promise.all([original(),H.bereit(),H.texte(N),H.skript('lauf.js','AT3HAHNLAUF').catch(function(x){console.warn('HU10',x)})]).then(function(x){if(M)return false;var F=H.fenster(H.t(N,'titel'),function(){if(!M)return;G.cancelAnimationFrame(M.raf);G.removeEventListener('at3:haehne',tagwechsel);M=null});
+  M={F:F,w:x[0],d:null,start:G.performance.now(),alt:0,hell:-1,pose:'sell',sagt:0,spruch:H.t(N,'hallo'),laeuft:false,raf:0};F.tipp=function(a){if(a.slice(0,2)==='k:')kaufen(+a.slice(2));else if(a==='kampf')kaempfen()};
   G.addEventListener('at3:haehne',tagwechsel);
   return neu().then(function(){if(M)M.raf=G.requestAnimationFrame(malen);return true},function(e){F.zu();throw e})})}
 G.AT3HAHNMARKT={oeffnen:oeffnen,offen:function(){return M},kaufen:kaufen};

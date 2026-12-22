@@ -307,6 +307,7 @@ function maleSeite(P, R, pose, e, frei) {
   var A = R.appearance, F = e.S.form, C = e.C, fr = {}, k = e.kS, sd = A.markSeed, art = F.feder, hart = art === 'hart', h3 = CF().hash3;
   var ru = F.rumpf, be = F.bein, L0 = ru.l, Hh = ru.h, ll = be.l, dk = be.dick, g = F.kopf, neig = ru.neigung;
   var lean = (pose.lean || 0) + A.posture, bodyY = (pose.crouch || 0) * 1.8 * Math.min(1, 0.4 + ll * 0.6) + (pose.bob || 0) / k;
+  if (ll < 0.5 && lean > 0) lean *= 0.35 + ll;      // HU10: Kurzbeinige (Krüper, Dumpy) kippen beim Picken weniger, sonst taucht die Brust unter den Boden
   var hoch = 6.8 * (ll - 1) + 3.4 * (be.schenkel - 1), hy = -10 - hoch, cl = Math.cos(lean), sl = Math.sin(lean), cn = Math.cos(neig), sn = Math.sin(neig);
   var hub = 0.55 * (Math.hypot(7.2 * Hh * cn, 10 * L0 * sn) - 7.2 * Hh);
   var dreh = function (x, y) { var dy = y - hy; return { x: x * cl - dy * sl, y: hy + x * sl + dy * cl + bodyY }; };
