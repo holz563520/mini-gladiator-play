@@ -8,12 +8,15 @@
 // Jeder fällt nur einmal je Welt: einraeumen() führt das Verzeichnis im neuesten Eintrag weiter (Feld boss, reist mit A.beute im Spielstand); kam er doch ein zweites Mal, ist die Waffe gewöhnliche
 // Beute. Das Spiel erfährt es über die Gladiatorenmeldung: Diese Datei hängt die Liste an AT3ANGRIFFZUG.kurz an (glad.ang.boss, auch was noch auf dem Heimweg ist).
 // GU4: Gürtel kommen nach allem anderen dran und haben eigene Plätze (MAXGU, höchstens 12 Gegner). So bleibt die übrige Beute Stück für Stück, wie sie ohne Gürtel wäre.
+// NG5: Trug der Besiegte ein Arsenal-Modell (angriff.js, schulen.js: nur das Bild), bekommt das Stück hier dessen Werte. Wer nicht gewürfelt wurde (Straße, Wegelagerer), wird hier gewürfelt; es ist überall
+// derselbe Wurf aus Stück und Träger, darum bekommt niemand eine zweite Chance. Boss-Waffen und Gürtel nie. Notausschalter ?ng5=0, ?ng=0.
 // Notausschalter ?gu=0 (keine Gürtel), ?ws8=0 (Boss-Waffen werden gewöhnliche Beute), ?ws3=0, ?ws=0 (keine neue Beute; was schon unterwegs ist, kommt noch an).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](ws[03]?=0|park=1)\b/.test(root.location.search||''));
 var AUS8=!!(root.location&&/[?&]ws8=0\b/.test(root.location.search||''));
 var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU1: keine neuen Gürtel
+var AUS5=!!(root.location&&/[?&]ng5?=0(?![0-9])/.test(root.location.search||''));      // NG5: keine neuen Arsenal-Stücke
 var MAX=24,MAXGU=12,QUALITAET=-.1,ZU=[.35,.82],MAT=['leather','medium','metal'];
 // Alle Sorten wie waffen.js DEF, hier eigens, weil der Hauptkern waffen.js nicht lädt
 var SORTEN={weapon:'dagger short gladius long axe doubleaxe club mace hammer spear trident halberd greatsword javelin throwaxe net bow crossbow'.split(' '),shield:'buckler smallshield roundshield scutum tower'.split(' '),
@@ -22,6 +25,7 @@ var FELDER=['id','kind','def','q','material','lb','rolls','durability','maxDurab
 var FELDER8=FELDER.concat(['boss','story']),GESCH=['acquired','owners','owner','fights','wins','kills','stage','name','events','vor'];
 function WAF(){return root.AT3WAFFEN||(typeof module!=='undefined'&&module.exports?require('./waffen.js'):null)}
 function SMI(){return root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null)}
+function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG5
 function hash(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function zahl(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b}
@@ -38,8 +42,11 @@ function aus(erg,o){var L=[],G={};if(AUS||o.sieger!==0)return L;(o.gegner||[]).f
  function nimm(u,i,am){var m=i.maxDurability,z=Math.min(i.durability,am[i.id]?am[i.id].durability:m),r=hash((o.seed>>>0)+':'+o.q+':'+L.length)/4294967296;
    var s={id:'b'+hash(String(o.q)).toString(36)+'.'+L.length,kind:i.kind,def:i.def,q:i.q,durability:Math.max(1,Math.round(Math.min(z,m*(ZU[0]+(ZU[1]-ZU[0])*r)))),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0},
     forgeQuality:QUALITAET,src:'loot',von:String(u.name||'').slice(0,80),ort:String(o.ort||'').slice(0,80),forgedDay:o.tag|0};
-   if(i.kind==='armor')s.material=i.material||'leather';if(i.lb!=null)s.lb=i.lb;if(okM(i))s.modell=i.modell;if(i.rolls)s.rolls=JSON.parse(JSON.stringify(i.rolls));if(i.src==='boss'&&!AUS8){s.src='boss';s.boss=i.boss;s.forgeQuality=i.forgeQuality;s.story=JSON.parse(JSON.stringify(i.story));s.story.acquired=o.tag|0}if(okS(s))L.push(s)}}
+   if(i.kind==='armor')s.material=i.material||'leather';if(i.lb!=null)s.lb=i.lb;if(i.rolls){s.rolls=JSON.parse(JSON.stringify(i.rolls));if(okM(i))s.modell=i.modell}if(!s.modell)arsenal(s,i,G[u.key]||u.g);if(i.src==='boss'&&!AUS8){s.src='boss';s.boss=i.boss;s.forgeQuality=i.forgeQuality;s.story=JSON.parse(JSON.stringify(i.story));s.story.acquired=o.tag|0}if(okS(s))L.push(s)}}
 
+// NG5: ohne rolls ist das Modell nur ein Bild, die Werte kommen jetzt dazu. Kein Spielzufall
+function arsenal(s,i,g){var A=AUS5||i.src==='boss'||i.def==='belt'||i.hausrat?null:ARS();if(!A)return;
+ var nr=okM(i)?i.modell:A.wuerfle({id:i.id+'|'+(g&&g.name),kind:i.kind,def:i.def,q:i.q,material:i.material},0,g&&g.notorious?'boss':'beute');if(nr)A.setze(s,nr)}
 // WS8: Vorgeschichte eines Bosses: nur Name und Tote vor unserer Zeit, sonst leer. Mehr als eine Boss-Waffe je Überfall gibt es nicht
 function okBoss(s){var h=s.story;return s.kind==='weapon'&&zahl(s.forgeQuality,0,.1)&&txt(s.boss,20)&&/^[a-z]+$/.test(s.boss)&&!!h&&typeof h==='object'&&Object.keys(h).every(function(k){return GESCH.indexOf(k)>=0})&&txt(h.name,40)&&!!h.name&&ganz(h.vor,1,999)&&ganz(h.acquired,0,1e9)&&
   Array.isArray(h.owners)&&!h.owners.length&&Array.isArray(h.events)&&!h.events.length&&h.owner===null&&['fights','wins','kills','stage'].every(function(k){return h[k]===0})}

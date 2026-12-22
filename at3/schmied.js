@@ -11,16 +11,20 @@
 // WS9b (Thomas 21.12.2026): bis zu drei eigene Gladiatoren helfen Grom (Befehl schmiedHelfer {pid, an}): je Helfer ein Stück und 5 % Tagesgeld mehr, ab dem nächsten Spieltag. Nach zehn Tagen am
 // Feuer steigt Groms Obergrenze je Sorte auf die des Helfers (1.0 forge.js day, Schmiedetalent g.smith), ohne die tödliche Prüfung. Wer hilft, kämpft, reist und trainiert nicht: alle Stellen
 // fragen hilft (jetzt) oder hilfAm (Training, tagesgenau). z.smi.n9.helfer = [{p, ab (Tag), t (Tage am Feuer)}], am Mann smh (Tage) und smt [von, bis] nach dem Zurückholen. ?ws9b=0: keine Helfer.
+// NG5: Was Grom in die Kammer legt, ist manchmal ein Modell aus dem Arsenal (arsenal.js, Quelle grom: gleiche Stufe und bis 3+, nie 4+ und höher). Gewürfelt aus Welt-Seed und Stück, sein eigener Zufall
+// läuft unverändert weiter. Preis und Material wie bisher, Gürtel erst mit GU9. Nicht im alten Laden (?ws9=0). Notausschalter ?ng5=0, ?ng=0.
 // Kerne: nur Weltkern. Kosten: ein Vergleich je Spielstunde, Arbeit einmal je Spieltag, höchstens 100 Stücke in der Auslage. Notausschalter ?ws2=0, ?ws=0 (ruht, Stand bleibt).
 (function(root){
 'use strict';
 function mod(g,f){return root[g]||(typeof module!=='undefined'&&module.exports?require('./'+f):null)}
 function WAF(){var w=mod('AT3WAFFEN','waffen.js');return w&&!w.AUS?w:null}
+function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG5
 function BAU(){return mod('AT3BAU','bau.js')}
 var AUS=!!(root.location&&/[?&](ws[02]?=0|park=1)\b/.test(root.location.search||''));
 var AUS9=!!(root.location&&/[?&]ws9a?=0(?![0-9])/.test(root.location.search||''));
 var AUS9B=!!(root.location&&/[?&]ws9b=0(?![0-9])/.test(root.location.search||''));
 var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU4: keine neuen Gürtel
+var AUS5=!!(root.location&&/[?&]ng5?=0(?![0-9])/.test(root.location.search||''));      // NG5: keine neuen Arsenal-Stücke
 var STAND=1,TAG=12000,M31=2147483647,DAILY=10,SHELF=10,MAX_AUS=400,NAME='Grom Ironeye';
 var MAT=['leather','medium','metal'];
 var SORTEN=['dagger','short','gladius','long','axe','doubleaxe','club','mace','hammer','spear','trident','halberd','greatsword','javelin','throwaxe','net'].map(function(d){return 'weapon/'+d})
@@ -119,9 +123,10 @@ function sperrt(z,art,w){if(art!=='arenaTermin'&&art!=='angriff'||!w.ids.some(fu
 function tragbar(L,s){return s.kind!=='armor'||!L.length||L.some(function(g){return WAF().passt(g,s)})}
 // In die Kammer, genau einmal: eine belegte Kennung wird übersprungen, und eine volle Kammer gibt ein altes Stück her, nie das neue (waffen.js rein schützt Festgehaltenes)
 function einraeumen(z,m,s){var W=WAF(),F=z.wk.fest,H=[];if(!s.id||W.stueck(z,s.id)){while(W.stueck(z,'f'+m.nr))m.nr++;s.id='f'+m.nr++}
+ var A=AUS5||s.def==='belt'?null:ARS(),nr=A?A.wuerfle(s,(z.wg?z.wg.seed:z.seed)|0,'grom'):'';if(nr)A.setze(s,nr);      // NG5
  function halt(id){if(!F[id]){F[id]=1;H.push(id)}}halt(s.id);m.n9.frisch.forEach(function(e){if(e.tag===tagVon(z)&&W.stueck(z,e.id))halt(e.id)});      // auch die anderen Stücke von heute
  var id=W.rein(z,s);H.forEach(function(x){delete F[x]});return id}
-function merken(m,s,o){var e={id:s.id,tag:o.tag,kind:s.kind,def:s.def,q:s.q,f:s.forgeQuality,mat:o.mat||[],gold:o.gold||0};if(s.material)e.material=s.material;if(o.g)e.g=1;m.n9.frisch.push(e)}
+function merken(m,s,o){var e={id:s.id,tag:o.tag,kind:s.kind,def:s.def,q:s.q,f:s.forgeQuality,mat:o.mat||[],gold:o.gold||0};if(s.material)e.material=s.material;if(s.modell)e.modell=s.modell;if(o.g)e.g=1;m.n9.frisch.push(e)}
 // Ein Stück: Sorte zufällig, Rüstung im Stoff eines zufälligen Mannes, beste bekannte Güte, die ins Tagesgeld passt. Rückgabe: Gold oder −1 (für nichts reicht es)
 function selbst(z,m,d,n,geld){var r=strom(z,d,1000+n),da={},L=maenner(z),W=WAF(),erst=m.gemacht%2;m.rezepte.forEach(function(id){da[id]=1});
  for(var i=0;i<2;i++){var waffe=(erst+i)%2===0,K=SORTEN.filter(function(k){return(k.indexOf('weapon/')===0)===waffe&&schmiedet(k)});
@@ -180,7 +185,7 @@ function ansicht9(z,N,r){var W=WAF(),T={},ST={},best={},p,k;function wer(pid){va
  for(p in z.wk.trag)for(k in z.wk.trag[p]){var s=W.stueck(z,z.wk.trag[p][k]);if(!s)continue;T[s.id]=+p;var w=W.wert(s),b=best[s.def];if(!b||w>b.w)best[s.def]=Object.assign(kurz(s),{w:w,id:s.id,wer:wer(p)})}
  (z.wv&&z.wv.teile||[]).forEach(function(o){ST[o.s.id]=1});
  r.feuer=N.feuer;r.kalt=N.kalt;r.grenze=grenze(z,amFeuer(z).length);if(!AUS9B)ansichtHelfer(z,N,r);r.feinFrei=N.fein===tagVon(z)?0:1;r.best=best;
- r.frisch=N.frisch.map(function(e){var s=W.stueck(z,e.id),o=Object.assign({},e,s?kurz(s):{});o.wo=s?T[e.id]?'mann':'kammer':ST[e.id]?'stand':'fort';if(T[e.id])o.wer=wer(T[e.id]);if(s&&s.modell){o.modell=s.modell;o.ng=W.schild(s);var KM=root.AT3KAMMER,ro=s.rolls||{};if(KM&&o.ng){o.pw=KM.power(s);o.wf=ro[s.kind==='weapon'?'damage':'protection']||1}}return o})}      // ng (NG8): Name, Stufe, Satz
+ r.frisch=N.frisch.map(function(e){var s=W.stueck(z,e.id),o=Object.assign({},e,s?kurz(s):{});o.wo=s?T[e.id]?'mann':'kammer':ST[e.id]?'stand':'fort';if(T[e.id])o.wer=wer(T[e.id]);if(s&&s.modell){o.modell=s.modell;o.ng=W.schild(s);var KM=root.AT3KAMMER,ro=s.rolls||{};if(KM&&o.ng){o.pw=KM.power(s);o.wf=ro[s.kind==='weapon'?'damage':'protection']||1}}else if(!s&&e.modell)o.ng=W.schild(e);return o})}      // ng (NG8): Name, Stufe, Satz
 
 // WS9b: Helfer, was sie morgen bringen, und alle Männer mit Grund, warum einer nicht kann. kann = Sorten, in denen er Grom etwas zeigen könnte (null: noch nicht untersucht oder schon gelehrt)
 function ansichtHelfer(z,N,r){var m=z.smi,A=mod('AT3ASSESS','assessment.js'),H=helfer(z),n=amFeuer(z).length,p;r.helferMax=HELFER;r.lehrzeit=LEHRE;r.stuecke=STUECKE+n;r.anteil=ANTEIL+JE_HELFER*n;r.lehre=N.lehre;r.leute=[];
@@ -192,11 +197,11 @@ function ansichtHelfer(z,N,r){var m=z.smi,A=mod('AT3ASSESS','assessment.js'),H=h
 // ── Fingerabdruck und Spielstand ──
 function abdruck(m,f){function t(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}f(-5502);f(m.tag);f(m.nr);f(m.gemacht);SORTEN.forEach(function(k){f(m.koennen[k][0]*2);f(m.koennen[k][1]*2)});
  f(m.rezepte.length);m.rezepte.forEach(t);f(m.verfeinern.length);m.verfeinern.forEach(t);f(m.auslage.length);m.auslage.forEach(function(o){t(o.stueck.id+sorte(o.stueck));f(o.stueck.q);f(Math.round(o.stueck.forgeQuality*100));f(o.preis);f(o.bis)});
- var N=m.n9;if(N){f(-5503);f(N.feuer);f(N.fein);f(N.kalt);f(N.frisch.length);N.frisch.forEach(function(e){t(e.id+sorte(e));f(e.tag);f(e.q);f(e.gold)});if(N.helfer.length){f(-5504);N.helfer.forEach(function(e){f(e.p);f(e.ab);f(e.t)})}}}
+ var N=m.n9;if(N){f(-5503);f(N.feuer);f(N.fein);f(N.kalt);f(N.frisch.length);N.frisch.forEach(function(e){t(e.id+sorte(e));f(e.tag);f(e.q);f(e.gold);if(e.modell)t(e.modell)});if(N.helfer.length){f(-5504);N.helfer.forEach(function(e){f(e.p);f(e.ab);f(e.t)})}}}
 function stand(m){return kopie({n9:m.n9,format:STAND,name:m.name,koennen:m.koennen,rezepte:m.rezepte,verfeinern:m.verfeinern,auslage:m.auslage,tag:m.tag,gemacht:m.gemacht,nr:m.nr})}
 // Kaputte Einträge fallen einzeln weg, das Spiel lädt immer; ein unlesbarer Abschnitt beginnt neu
 function okS(s){return !!s&&typeof s==='object'&&okId(s)&&SORTEN.indexOf(sorte(s))>=0&&G(s.q,0,6)&&Z(s.forgeQuality,-.1,.1)&&Z(s.maxDurability,1,1000)&&Z(s.durability,0,s.maxDurability)&&!!s.up&&(s.kind!=='armor'||MAT.indexOf(s.material)>=0)}
-function okFrisch(e){return !!e&&typeof e==='object'&&okId(e)&&SORTEN.indexOf(sorte(e))>=0&&G(e.q,0,6)&&G(e.tag,-M31,M31)&&Z(e.f,-.1,.1)&&G(e.gold,0,M31)&&(e.kind!=='armor'||MAT.indexOf(e.material)>=0)&&Array.isArray(e.mat)&&e.mat.length<=12&&
+function okFrisch(e){return !!e&&typeof e==='object'&&okId(e)&&SORTEN.indexOf(sorte(e))>=0&&G(e.q,0,6)&&G(e.tag,-M31,M31)&&Z(e.f,-.1,.1)&&G(e.gold,0,M31)&&(e.modell==null||typeof e.modell==='string'&&/^n[wsrb]\d{3}$/.test(e.modell))&&(e.kind!=='armor'||MAT.indexOf(e.material)>=0)&&Array.isArray(e.mat)&&e.mat.length<=12&&
  e.mat.every(function(x){return Array.isArray(x)&&Object.prototype.hasOwnProperty.call(WARE,x[0])&&G(x[1],0,M31)&&G(x[2],0,x[1])})}
 function neunAus(d){var N=neun();if(!d||typeof d!=='object')return N;if(d.feuer===0)N.feuer=0;if(G(d.fein,-1,M31))N.fein=d.fein;if(G(d.kalt,0,3))N.kalt=d.kalt;if(Array.isArray(d.frisch))d.frisch.slice(-MAX_FRISCH).forEach(function(e){if(okFrisch(e))N.frisch.push(kopie(e))});
  if(Array.isArray(d.helfer))d.helfer.forEach(function(e){if(e&&G(e.p,1,M31)&&G(e.ab,-M31,M31)&&G(e.t,0,M31)&&N.helfer.length<HELFER&&!N.helfer.some(function(x){return x.p===e.p}))N.helfer.push({p:e.p,ab:e.ab,t:e.t})});

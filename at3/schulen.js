@@ -7,12 +7,15 @@
 // Vorschläge (Regel 11): G4/G5 1 Schule, G6 2, G7 3; im Herrschersitz gehört Schule 0 dem Herrscher, sonst der Stadt, jede dritte einem reichen Bürger (PRIVAT); Schule 1 der Stadt
 // (im G6 jede zweite privat), Schule 2 privat. G4: Grundwert 32 (wie G5 minus 8), Güte 0, Leder. Geburtsort: ein Ort der Kultur, aus der sein Name stammt, der nächste von
 // WURF zufälligen. Schule s zählt ihre Figuren ab s × 4096, die Kennung „f:<nummer>“ trägt darum die Schule mit (schuleVon), für Schule 0 ist sie wie bisher.
+// NG5: Ihre Kämpfer tragen Arsenal-Modelle (nur das Feld modell, also nur das Bild; Werte wie bisher), derselbe Wurf wie in angriff.js und beute.js. In der Arena baut arenastufe.js die Ausrüstung neu, dort
+// fällt das Modell noch weg. Notausschalter ?ng5=0, ?ng=0.
 // Kerne: reine Rechnung ohne Bildschirm, auf jedem Kern gleich, sobald die Texte geladen sind (laden: Beinamen stehen in der Sprachdatei). Kosten: ein Verzeichnis je Welt beim ersten
 // Aufruf (Sitze und Orte je Kultur, ein Durchlauf), danach wenige Mikrosekunden je Schule und Kämpfer, nie eine Schleife über alle Orte (Regel 14).
 // Braucht vorher geladen: orte, ortsnamen, herrschaften, herrscher, stadtleute, stadtfigur, fremdarena, fremdarena-ui. Notausschalter ?ap=0 oder ?ap2=0 (keine Schulen).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]ap2?=0/.test(root.location.search||''));
+var AUS5=!!(root.location&&/[?&]ng5?=0(?![0-9])/.test(root.location.search||''));      // NG5: keine neuen Arsenal-Stücke
 var MIN_G=4, ZAHL=[0,0,0,0,1,1,2,3], BLOCK=4096, PRIVAT=3, WURF=8, GW=600, KULTUREN=24, G4_AB=8, SALZ=0x5c4a7e;
 var NAMEN={herrscher:6,stadt:10,privat:8}, WITZ=12;   // Zahl der Texte sch.name.<art>.<n> und sch.witz.<n> in sprache/schulen-en.json
 function req(f){if(typeof module!=='undefined'&&module.exports&&typeof require==='function')return require(f);return null}
@@ -80,11 +83,14 @@ function kultur(seed,k,n){var h=mix(mix(((k|0)+1)*0x9e3779b1^(seed>>>0))^mix(n+0
 function geburt(w,k,s,nr,c){var V=verzeichnis(w),A=w.A,a=V.za[c],n=V.za[c+1]-a,z0=A.orte[k]&0xffffff,x0=z0%GW,y0=(z0/GW)|0,best=k,bd=1e9;if(!n){a=0;n=A.kopf[0]}
  for(var i=0;i<WURF;i++){var o=V.ol[a+zz(w.seed,k,s*BLOCK+nr+8,i)%n],z=A.orte[o]&0xffffff,dx=Math.abs(z%GW-x0),d=Math.max(Math.min(dx,GW-dx),Math.abs(((z/GW)|0)-y0));if(d<bd){bd=d;best=o}}
  return best}
+function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG5
+function modelle(k){var A=AUS5?null:ARS(),g=k&&k.g,e=g&&g.enemyGear;if(!A||!e)return k;[e.weapon,e.secondary,e.shield].concat(Object.keys(e.armor||{}).map(function(n){return e.armor[n]})).forEach(function(i){if(!i||i.modell||i.rolls||i.def==='belt'||i.src==='boss')return;
+ var nr=A.wuerfle({id:i.id+'|'+g.name,kind:i.kind,def:i.def,q:i.q,material:i.material},0,'gegner');if(nr)i.modell=nr});return k}
 // S (wahlweise) = schon gerechnete Schule aus liste
 function kaempfer(w,k,s,nr,S){S=S&&S.k===k&&S.s===s?S:schule(w,k,s);if(!S||nr!==(nr|0)||nr<0||nr>=BLOCK)return null;
  var g=groesse(w,k),n=s*BLOCK+nr,K=FU().kaempfer(k,S.ort,g,n,w.seed>>>0),o=geburt(w,k,s,nr,kultur(w.seed,k,n)),on=ortName(w,o);
  if(g===4)leichter(K);
- K.nr=nr;K.s=s;K.herkunft.k=k;K.herkunft.ort=S.ort;K.geburt={k:o,ort:on};K.geburtsort={ortId:o,name:on};K.schule={k:k,s:s,name:S.name,art:S.art};K.besitzer=S.besitzer;return K}
+ K.nr=nr;K.s=s;K.herkunft.k=k;K.herkunft.ort=S.ort;K.geburt={k:o,ort:on};K.geburtsort={ortId:o,name:on};K.schule={k:k,s:s,name:S.name,art:S.art};K.besitzer=S.besitzer;return modelle(K)}
 // G4 (Sand Pit): fremdarena-ui.js rechnet kleinere Orte wie G5; hier Grundwert 8 niedriger (32 statt 40) und Ausrüstung der Güte 0
 function leichter(K){var W=FU().WERTE,E=K.g.enemyGear,su=0;W.forEach(function(x){K.g.stats[x]-=G4_AB;su+=K.g.stats[x]});K.staerke=Math.round(su/W.length);
  [E.weapon,E.shield].concat(Object.keys(E.armor).map(function(x){return E.armor[x]})).forEach(function(i){if(i){i.q=0;i.durability=i.maxDurability=100}})}

@@ -13,6 +13,7 @@
 // über die eigenen Gladiatoren, je Spieltag höchstens 3 Orte; nichts hängt an der Weltgröße (Regel 14). Alle Zahlen sind Vorschläge (Regel 11). Notausschalter ?b6=0.
 (function(root){
 'use strict';
+var AUS5=!!(root.location&&/[?&]ng5?=0(?![0-9])/.test(root.location.search||''));      // NG5: keine neuen Arsenal-Stücke
 function EK(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function ANG(){var a=root.AT3ANGRIFFZUG||(typeof module!=='undefined'&&module.exports?require('./angriffzug.js'):null);return a&&!a.AUS?a:null}
@@ -147,11 +148,13 @@ function bogWurf(h){var v=h.rolls&&h.rolls.damage||1,e=h.modell&&ARS()?ARS().ein
 function mitM(k,m){if(m)k.push(m);return k}
 function bogZurueck(r,h){bogRein(r,mitM([BOG.indexOf(h.def),h.q,h.lb,zustand(h),bogWurf(h)],h.modell))}
 function bogItem(r,k){var m=100+k[1]*10,s={id:'at3b'+r.nr++,kind:'weapon',def:BOG[k[0]],q:k[1],lb:k[2],rolls:{damage:k[4]/1000},durability:Math.round(m*k[3]/100),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0}};return k[5]&&ARS()?ARS().setze(s,k[5]):s}
+// NG5: Manchmal liegt statt des bestellten Bogens ein Modell aus dem Arsenal da (gleiche Art und Güte, gleicher Preis), gewürfelt aus Welt-Seed, Befehlsnummer und Tick. ?ng5=0, ?ng=0 aus.
+function bogModell(z,w,nr){var A=AUS5?null:ARS();return A?A.wuerfle({id:'o'+nr+'.'+z.tick,kind:'weapon',def:w.art,q:w.q},(z.wg?z.wg.seed:z.seed)|0,'orontes'):''}
 // Kauf (nur Weltkern): Preis kommt aus bogner-laden.js, Wurf aus Befehlsnummer und Tick (kein Spielzufall). Rückgabe '' oder Grund; Quittung r.bq für die Ladenansicht.
 function bogKauf(z,a,w,p,roll,nr){var r=a&&a.rue,W=wsAn();if(AUS)return 'b6=0';if(!r||!z.bau)return 'no_armoury';if(!r.bo)r.bo=[];
  var g=!(p>0)?'bad':(W&&z.wk?z.wk.teile.length>=W.MAX:(r.bo||[]).length>=BOG_MAX)?'full':z.bau.gold<p?'no_gold':'';
  r.bq={nr:nr,ok:g?0:1,grund:g,art:w.art,q:w.q,lb:w.lb,p:p,roll:roll};a.zaehler++;if(g)return g;
- z.bau.gold-=p;z.bau.zaehler++;var k=[BOG.indexOf(w.art),w.q,w.lb,100,roll];if(W)W.ausBogen(z,k,'bowyer','Orontes Arrowhead',tag(z));else bogRein(r,k);return ''}
+ z.bau.gold-=p;z.bau.zaehler++;var k=mitM([BOG.indexOf(w.art),w.q,w.lb,100,roll],bogModell(z,w,nr));if(W)W.ausBogen(z,k,'bowyer','Orontes Arrowhead',tag(z));else bogRein(r,k);return ''}
 function bogAus(z,a,r,sperr){var neuG=false,id;if(!r.bt)r.bt={};
  for(id in r.bt)if(!a.per[id]){var e=r.bt[id];bogRein(r,mitM([e[0],e[1],e[2],ALT,e[3]],e[4]));delete r.bt[id];neuG=true}
  if(z.tick%TAG>=MORGEN&&r.bo.length)leute(z,a).forEach(function(l){if(sperr.indexOf(l.id)>=0||!r.bo.length)return;var g=l.p.g;if(satz(g)[0]!==7)return;

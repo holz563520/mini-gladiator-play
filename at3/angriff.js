@@ -7,12 +7,15 @@
 // der Ort ist eine Weile verstimmt. Spielerschutz (E15): nie gegen eigene Personen oder Spielerbesitz, keine Feindschaft gegen den Spieler, niemand schlägt zurück.
 // Eigene Gladiatoren tragen ihr Risiko wie in der Arena: ihre Daten schreibt KA.zurueckschreiben genau einmal zurück, nicht diese Datei.
 // WS8: Manche Außenposten und Karawanen führt ein Berüchtigter aus 1.0 (beruechtigte.js): beim Vorschlag als obj.boss ans Ziel gehängt, angekündigt, im Kampf vorn dabei. Notausschalter ?ws8=0.
+// NG5: Gegner tragen Arsenal-Modelle (arsenal.js wuerfle, je Stück und Träger fest): nur das Feld modell, also nur das Bild. Die Werte bleiben die der bisherigen Waffe, der Kampf geht gleich aus;
+// erst als Beute bekommt das Stück seine Werte (beute.js, dort derselbe Wurf). Die eigene Waffe eines Berüchtigten nie, Gürtel erst mit GU9. Notausschalter ?ng5=0, ?ng=0.
 // Kerne: reine Rechnung ohne Bildschirm und ohne Zufall (gleiche Daten = gleiche Gegner); Kosten je Ziel und seinen Gegnern (höchstens gegnerMax), nie je Weltgröße.
 // Jetzt im Master-Editor (Menü „Deal with it“, echter Kampf im Kampfkern) und in Tests; im Spiel mit N10b2 (Reise und Kampf im Weltkern). Notausschalter ?n10b=0.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]n10b=0/.test(root.location.search||''));
 var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU4: keine neuen Gürtel
+var AUS5=!!(root.location&&/[?&]ng5?=0(?![0-9])/.test(root.location.search||''));      // NG5: keine neuen Arsenal-Stücke
 function SF(){return root.AT3STADTFIGUR||(typeof module!=='undefined'&&module.exports?require('./stadtfigur.js'):null)}
 function BR(){return root.AT3BERUECHTIGT||(typeof module!=='undefined'&&module.exports?require('./beruechtigte.js'):null)}      // WS8
 function liste(x){return Array.isArray(x)?x:[]}
@@ -32,7 +35,11 @@ function zweigVon(W,p){if(p.wache)return 'wache';if(p.zweig)return String(p.zwei
 
 // ---------- Gegner als 1.0-Gladiator. p: Person, ort: {id, name}. Ergebnis: Kämpfer für KA.auftrag
 function item(kind,def,q,mat,id){var o={id:id,kind:kind,def:def,q:q,durability:100+q*10,maxDurability:100+q*10,up:{sharp:0,durable:0,balance:0,penetration:0}};if(kind==='armor')o.material=mat||'leather';return o}
-function kaempfer(H,W,p,ort){if(p.boss){if(!BR())throw new Error('beruechtigte.js');return BR().kaempfer(p.boss,p,ort,SF())}      // WS8: lieber die Meldung „could not be fought“ als ein Kampf ohne den Angekündigten
+function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG5
+function modelle(k){var A=AUS5?null:ARS(),g=k&&k.g,e=g&&g.enemyGear;if(!A||!e)return k;[e.weapon,e.secondary,e.shield].concat(Object.keys(e.armor||{}).map(function(n){return e.armor[n]})).forEach(function(i){if(!i||i.modell||i.rolls||i.def==='belt'||i.src==='boss')return;
+ var nr=A.wuerfle({id:i.id+'|'+g.name,kind:i.kind,def:i.def,q:i.q,material:i.material},0,'gegner');if(nr)i.modell=nr});return k}
+function kaempfer(H,W,p,ort){return modelle(roh(H,W,p,ort))}
+function roh(H,W,p,ort){if(p.boss){if(!BR())throw new Error('beruechtigte.js');return BR().kaempfer(p.boss,p,ort,SF())}      // WS8: lieber die Meldung „could not be fought“ als ein Kampf ohne den Angekündigten
  var C=A(H),Wt=C.werte||{},st=standVon(W,p),zw=zweigVon(W,p),h=hash(p.id),f=SF();
  var shim={k:p.k!=null?p.k|0:hash(ort.id)%100000,nr:p.nr!=null?p.nr|0:h%1000000,alter:p.alter|0||30,stand:st,kultur:p.kultur|0||1,vor:p.vor|0,fam:p.fam|0,zug:p.zug|0,laster:p.laster|0};
  var g=f.gladiator(shim,p.name||'');
@@ -117,5 +124,8 @@ var AG={AUS:AUS,X:X,kaempfer:kaempfer,gegner:gegner,reise:reise,plan:plan,kampfT
  anmelden:function(HD){HDR=HD;if(HD&&!AUS)HD.erweitere('angreifen',X);return HD}};
 if(root.AT3HANDLUNG&&root.AT3HANDLUNG.erweitere&&!AUS)AG.anmelden(root.AT3HANDLUNG);
 if(!AUS&&root.document&&root.document.currentScript&&!root.AT3BERUECHTIGT){var sw=root.document.createElement('script');sw.src=root.document.currentScript.src.replace(/angriff\.js/,'beruechtigte.js');root.document.head.appendChild(sw)}      // WS8
+// NG5: Im Hauptkern das Arsenal gleich mitladen; Katalog und Verzeichnis liegen dann schon im Browserspeicher, wenn arsenal.js sie holt
+if(!AUS&&!AUS5&&root.document&&root.document.currentScript&&!root.AT3ARSENAL){var sa=root.document.createElement('script'),ba=root.document.currentScript.src.replace(/angriff\.js.*$/,'');sa.src=root.document.currentScript.src.replace(/angriff\.js/,'arsenal.js');root.document.head.appendChild(sa);
+ if(root.fetch)['katalog','index'].forEach(function(f){root.fetch(ba+'arsenal/'+f+'.json'+(root.location.search||'')).catch(function(){})})}
 if(typeof module!=='undefined'&&module.exports)module.exports=AG;else root.AT3ANGRIFF=AG;
 })(typeof self!=='undefined'?self:this);
