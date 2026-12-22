@@ -91,7 +91,7 @@ function auffrischen(f){var e=kartEl(),o=OFFEN;if(!o||!o.x)return;if(f&&!f.ml5)o
  var EK=einkauf(o.x.p,heute(o.b,o.k)),vor=EK.gold,gem=EK.L.reduce(function(s,g){return s+(g.def==='painting'?g.gold|0:0)},0),MK=root.L4MALERKUNDEN,mb=MK?MK.bezahlt(o.w.nr):null,jetzt=(f&&!f.hat?0:o.k&&o.k.kam===1?o.k.gold|0:vor-gem)+(mb==null?gem:mb);if(MK)MK.einkaeufe(e.querySelector('.mgBilder'),o.w);      // ML5: das Bild zählt, sobald er es unter dem Arm hat
  var gold=t('wert.gold',{g:Math.max(0,(o.x.p.gold|0)+vor-jetzt)});if(z&&z.textContent!==s)z.textContent=s;if(g&&g.textContent!==gold)g.textContent=gold}
 // MV6: Fans nennen ihren Liebling, Trauernde trauern
-function grund(b,k){var a=b?b.art:k?k.art:'bauer',f=b&&b.fav||k&&k.fav;return t('grund.'+a+(a==='fan'&&f&&f.tot>=0?'.trauer':''),{fav:f?f.n:''})}
+function grund(b,k){if(b&&b.sw)return t('grund.schau');var a=b?b.art:k?k.art:'bauer',f=b&&b.fav||k&&k.fav;return t('grund.'+a+(a==='fan'&&f&&f.tot>=0?'.trauer':''),{fav:f?f.n:''})}
 function rede(w,x,b,k){var K=root.AT3KUNDEN,s='',m=root.L4MALERKUNDEN&&root.L4MALERKUNDEN.figur(w.nr);if(m&&m.rede)return m.rede.replace(/[“”]/g,'');      // ML5
  if(k&&k.kam===1&&K&&K.spruch)s=K.spruch(k);if(!s&&k)s=gruss(k);if(!s&&k&&K&&K.texte())s=zeile(K.texte()['schau.'+k.art],w.nr);if(!s)s=zeile(TX[b&&b.stand===2?'rede.heim':'rede.hin'],w.nr);return s.replace(/[“”]/g,'')}
 function sprechen(e,x,text){var N=root.AT3NAH,g=root.AT3STADTFIGUR.figur(x.p,x.name),p=e.querySelector('.mgSatz'),cv=e.querySelector('.mgNah canvas');if(!N||!cv)return;OFFEN.gid=g.id;OFFEN.text=text;OFFEN.g=g;p.textContent='';

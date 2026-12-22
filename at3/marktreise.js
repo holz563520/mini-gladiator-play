@@ -11,6 +11,10 @@
 // dieselbe Welt immer dasselbe rechnet. Lassen sie sich nicht laden, kommt niemand. Kerne: nur Weltkern. Kosten: ein Blick je Spielstunde, Arbeit nur beim Aufbruch.
 // ML1 (maler.js): Mit besetzter Staffelei brechen auch ohne Ware am Stand Leute auf. Art 'goenner' steht nur im Tagesplan: ein wohlhabender Bewohner (e.gn), sonst eine Person wie alle. warten(z, nr, bis, gold)
 // verschiebt die Heimreise eines Besuchers bis zum fertigen Bild und legt das Gold dafür zurück (e.mb, fehlt so lange in seinem Beutel).
+// TD9 (TASCHENDIEB_FAHRPLAN.md): Schaulustige, rund 40 am Tag, mit Ruhm bis 60. Echte Leute mit echter Reise wie die Käufer, aber sie kaufen nichts und kommen auch bei leerem Stand. Eigener Abschnitt
+// z.mr.sw (optional: Tagesplan, Reisen, letzte Besuche, Zähler), Nummern ab 1.000.000.001. Käufer gehen immer vor: Erst brechen sie auf, dann rechnet vorlauf() voraus, wen die Käufersuche bis zur
+// Heimkehr ansprechen könnte, und lässt genau diese Leute daheim. marktBesucher() liefert nur Käufer, schaulustige() nur Schaulustige (sw:1), alleBesucher() beide. Zahlen: daten/marktreise.json schau.
+// Notausschalter ?td9=0 (und ?td=0): es brechen keine Schaulustigen mehr auf, wer unterwegs ist, kommt heim.
 // Notausschalter ?mv=0 und ?mv1=0: niemand bricht mehr auf, der Stand rechnet mit den Kunden aus WK1; wer unterwegs ist, kommt heim. z.mr bleibt gespeichert.
 (function(root){
 'use strict';
@@ -27,8 +31,8 @@ function STD(){return mod('AT3STAND','waffenstand.js')}
 function MG(){return AUS?null:mod('AT3MARKTGEREDE','marktgerede.js')}      // MV8: Bestellungen und Ruf
 function SOU(){if(AUS)return null;if(!root.AT3SOUVENIRS&&!NODE&&!SOU.v&&root.importScripts){SOU.v=1;try{root.importScripts('souvenirs.js'+Q)}catch(e){}}var s=mod('AT3SOUVENIRS','souvenirs.js');return s&&!s.AUS?s:null}      // MV6: Fans mit Lieblingskämpfer (im Weltkern einmal nachladen)
 function MAL(z){var m=z.ml&&mod('AT3MALER','maler.js');return m&&!m.AUS?m:null}      // ML1
-var AUS=/[?&]mv1?=0\b/.test(Q);
-var STAND=1,TAG=12000,STUNDE=500,M31=2147483647,UMWEG=13,MAX_L=48,MAX_GEK=600,VERSUCHE=90,ORTE_JE=5,ARTEN=['bauer','soeldner','ehemann','witwe','schule','sammler','lump','fan','goenner'],LUMP=6,FAN=7,GOENNER=8;      // MV6: 'fan' hinten, alte Tagespläne behalten ihre Nummern
+var AUS=/[?&]mv1?=0\b/.test(Q),SW_AUS=/[?&]td9?=0\b/.test(Q);
+var STAND=1,TAG=12000,STUNDE=500,M31=2147483647,UMWEG=13,MAX_L=48,MAX_GEK=600,VERSUCHE=90,ORTE_JE=5,ARTEN=['bauer','soeldner','ehemann','witwe','schule','sammler','lump','fan','goenner'],LUMP=6,FAN=7,GOENNER=8,SW0=1000000000,VORAUS=2;      // MV6: 'fan' hinten, alte Tagespläne behalten ihre Nummern
 
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
@@ -101,9 +105,10 @@ function aufenthalt(e,an){var h=mix(zz(0x5ca1e,e.k,e.pid)^an),S=D.schauen,B=D.bl
  if(t<auf)um+=auf-t+h%STUNDE;else if(t>=zu)um+=TAG-t+auf+h%STUNDE;var b=Math.ceil(um/STUNDE)*STUNDE;return{um:um,ab:b+B[0]+mix(h)%(B[1]-B[0])}}
 
 // ── Aufbruch ──
+// m = z.mr oder für die Vorausschau (vorlauf) ein leeres Blatt {lt}; schreibt nur m.tag und m.plan
 function tagesplan(z,m,d){var N=nah(z),r=strom(z,d,1),P=[],a=z.gla.ar&&z.gla.ar.auf,f=a&&typeof a.fame==='number'&&isFinite(a.fame)?Math.max(0,a.fame):0,n=0;m.tag=d;m.plan=P;if(!N||!N.L.length)return;
  var naehe=Math.max(D.naheMin/100,Math.min(1,N.summe/D.voll)),ruf=1+Math.min(1,f/D.ruhm),x=(D.je[0]+r()*(D.je[1]-D.je[0]+1))*naehe*ruf;n=Math.min(D.max,Math.max(1,Math.floor(x)));
- var V=D.aufbruch[0]*STUNDE,B=D.aufbruch[1]*STUNDE,S=0,W=ARTEN.map(function(q){return q==='goenner'?0:q==='fan'?SOU()&&D.arten.fan?SOU().fanLos(z):0:D.arten[q].los});W.forEach(function(w){S+=w});      // MV6: Fans nur, wenn es einen Liebling gibt
+ var V=D.aufbruch[0]*STUNDE,B=D.aufbruch[1]*STUNDE,S=0,W=ARTEN.map(function(q){return q==='goenner'?0:q==='fan'?SOU()&&D.arten.fan?SOU().fanLos(z):0:D.arten[q].los});W.forEach(function(w){S+=w});if(m.mehr)n+=m.mehr;      // MV6: Fans nur, wenn es einen Liebling gibt
  for(var i=0;i<n;i++){var u=V+Math.floor(r()*r()*(B-V)),y=r()*S,j=0;while(j<FAN&&(y>=W[j]||!W[j]))y-=W[j++];P.push([d*TAG+u,j])}
  if(d-m.lt>=D.lump.tage)P.push([d*TAG+V+Math.floor(r()*3)*STUNDE,LUMP]);
  if(SOU()&&D.arten.fan){var tr=SOU().trauerPlan(z,d),rt=strom(z,d,3);for(i=0;i<tr;i++)P.push([d*TAG+V+Math.floor(rt()*(B-V)),FAN])}      // MV6: Trauernde um frisch Gefallene
@@ -144,24 +149,67 @@ function wiederkommen(z,o){var m=z.mr,R=RG(),S=RS(),g=z.rei;if(AUS||!D||!LD||!m|
  return los_(z,m,e,N.k)?e.nr:0}
 function los_(z,m,e,nach){var R=RG();e.nr=m.nr++;var i=RS().anlegen(z,e.k,nach,e.p,e.auf,R.wer(e.k,R.MARKT,0,e.los),false,R.GRUND_BIT);if(i<0)return false;binde(z,e,i);m.L.push(e);m.da[e.k+':'+e.pid]=m.tag;if(e.art==='lump')m.lt=m.tag;m.zahl.los++;return true}
 
+// ── TD9: Schaulustige ──
+function swNeu(){return{nr:SW0+1,kn:SW0+1,ep:-1,frei:[],tag:-1,plan:[],L:[],da:{},zahl:{los:0,da:0,heim:0,ohne:0}}}
+// Reise für Schaulustige anlegen, ohne die übrige Welt zu verschieben: Aus Kennung und Platz einer Reise folgen Rastzeiten und Reihenfolge aller anderen Reisenden, damit auch, welche Käufer gerade daheim
+// sind. Darum eigene Kennungen (kn) und eigene Plätze (frei), die allgemeinen Zähler bleiben stehen
+function schauReise(z,w,von,nach,p,ab,wer){var g=z.rei,F=g.frei,E=[],nr=g.nr,i;if(w.ep!==g.ep){w.ep=g.ep;w.frei=[]}
+ while(w.frei.length&&!E.length){i=w.frei.pop();if(i<g.hoch&&!g.info[i]&&F.indexOf(i)<0)E.push(i)}
+ g.frei=E;try{i=RS().anlegen(z,von,nach,p,ab,wer,false,RG().GRUND_BIT)}finally{g.frei=F}if(i<0)return i;g.nr=nr;g.kenn[i]=w.kn++;return i}
+// Eine Reise ist eben zu Ende: ihr Platz geht zurück zu den Schaulustigen
+function schauPlatz(z,w,e){var F=z.rei.frei;if(w.ep===z.rei.ep&&F.length&&F[F.length-1]===e.ri)w.frei.push(F.pop())}
+// Tagesplan: kleine Gruppen [Tick, Köpfe], gleichmäßig über die Aufbruchszeit verteilt, damit keine Stunde viel zu rechnen hat
+function schauplan(z,w,d){var N=nah(z),C=D.schau,r=strom(z,d,11),a=z.gla.ar&&z.gla.ar.auf,f=a&&typeof a.fame==='number'&&isFinite(a.fame)?Math.max(0,a.fame):0,P=[],K=[];w.tag=d;w.plan=P;if(!N||!N.L.length)return;
+ var n=Math.min(C.max,Math.max(1,Math.round((C.je[0]+r()*(C.je[1]-C.je[0]))*Math.max(D.naheMin/100,Math.min(1,N.summe/D.voll))*(1+Math.min(1,f/D.ruhm)*C.ruhm/100))));
+ while(n>0){var g=Math.min(n,1+Math.floor(r()*C.gruppe));K.push(g);n-=g}
+ var V=C.aufbruch[0]*STUNDE,B=C.aufbruch[1]*STUNDE;K.forEach(function(g,i){P.push([d*TAG+V+Math.floor((i+r())*(B-V)/K.length),g])})}
+// Wen könnte die Käufersuche von jetzt bis Tag bis ansprechen? Spielt aufbruch() mit denselben Zufallsströmen durch, ohne Orte zu laden: Map Ort → [[Art, Lose]].
+// Der Ruf verschiebt laufend, welcher Ort zuerst dran ist. Die ersten Lose eines Aufbruchs hängen nicht am Ort und gelten darum überall (Schlüssel −1); wächst der Ruhm, kommt morgen einer mehr (mehr)
+function vorlauf(z,m,N,bis){var M=new Map([[-1,[]]]),d0=Math.floor(z.tick/TAG),G0=MG()?MG().gewichte(z,N.L):N.L;
+ for(var d=d0;d<=bis;d++){var b=m;if(d>d0){b={lt:m.lt,mehr:1};tagesplan(z,b,d)}
+  b.plan.forEach(function(p){var T=G0.slice(),r=strom(z,p[0],7+p[1]),e=[],q;for(q=0;q<VERSUCHE+4;q++)e.push(Math.floor(r()*8192));M.get(-1).push([p[1],e]);r=strom(z,p[0],7+p[1]);
+   for(var o=0;o<ORTE_JE&&T.length;o++){var s=0,i;T.forEach(function(t){s+=t[2]});var x=r()*s;for(i=0;i<T.length-1&&x>=T[i][2];i++)x-=T[i][2];var k=T.splice(i,1)[0][0];if(haelt(z,k,N.k,d)){o--;continue}
+    var los=[];for(q=0;q<VERSUCHE;q++)los.push(Math.floor(r()*8192));if(!M.has(k))M.set(k,[]);M.get(k).push([p[1],los])}})}
+ return M}
+// Eine Gruppe aus einem Ort bricht auf. V = Vorlauf der Käufersuche
+function schauAufbruch(z,m,ab,zahl,V){var w=m.sw,N=nah(z),R=RG(),S=RS(),g=z.rei,C=D.schau,tag=Math.floor(z.tick/TAG),r=strom(z,ab,12),T=MG()?MG().gewichte(z,N.L):N.L.slice();
+ for(var o=0;o<ORTE_JE&&T.length&&zahl>0;o++){var s=0,i;T.forEach(function(t){s+=t[2]});var x=r()*s;for(i=0;i<T.length-1&&x>=T[i][2];i++)x-=T[i][2];var k=T.splice(i,1)[0][0];
+  if(haelt(z,k,N.k,tag)){o--;continue}var O=ortVon(z,k);if(!O||O.n<2)continue;
+  var AB=R.abwesend(z,O),P=S.netz().pkt,VP=null,seen={},RES=(V.get(k)||[]).concat(V.get(-1)).map(function(e){return[e[0],new Set(e[1].map(function(l){return R.person(O,R.MARKT,l)}))]}),best=z.mg&&z.mg.B||[];if(g.so&&SOL())SOL().abwesend(z,O,AB);
+  var GS=new Set();for(var gt=tag-1;gt<=tag+VORAUS+5;gt++)for(var gs=0;gs<3;gs++)GS.add(R.person(O,3,gs|(gt&2047)<<2));      // Gastschulen (reisegruende.js gaesteLos) stehen nicht in erzeuge(): wer dort mitreisen könnte, bleibt daheim
+  for(var q=0;q<VERSUCHE&&zahl>0;q++){if(w.L.length>=C.zugleich||g.n>=R.MAX_N)return;var los=Math.floor(r()*8192),nr=R.person(O,R.MARKT,los);if(seen[nr])continue;seen[nr]=1;
+   if(!frei(z,O,nr,AB)||GS.has(nr)||w.da[k+':'+nr]>tag-D.pause||best.some(function(b){return b.k===k&&b.pid===nr&&(b.st===0||b.st===3)}))continue;      // wer bestellt hat, kommt als Käufer wieder
+   var p=LEU().person(O,nr,null);if(!p||p.alter<16)continue;var art=artVon(O,p);
+   if(RES.some(function(e){return e[1].has(nr)&&(e[0]===GOENNER||(e[0]===FAN?!!SOU()&&SOU().istFan(O,p):ARTEN[e[0]]===art))}))continue;      // die Käufersuche könnte ihn brauchen
+   var ra=art==='lump'?1:p.stand>=5?2:0,d=S.dauer(k,N.k,ra);if(!d)continue;
+   var e={nr:0,k:k,pid:nr,los:los,p:d.p,art:art,name:HER().name(p),ort:O.name,beruf:p.t||(p.geb>=0?O.geb[p.geb].id:''),haus:p.geb>=0?O.geb[p.geb].id:'',beutel:beutel(z,k,p),gold:0,auf:ab,an:0,um:0,ab:0,ri:-1,rk:0,ep:0,sw:1},me=meile(z,P[N.k*2],P[N.k*2+1],d.p);
+   e.an=ab+d.t+me;var heim=Math.floor((aufenthalt(e,e.an).ab+d.t+me+2*STUNDE)/TAG);if(heim>tag+VORAUS)continue;if(!VP||VP.bis<heim){VP=verplant(z,O,tag,heim);VP.bis=heim}if(VP.has(nr))continue;      // so weit reicht der Vorlauf
+   e.nr=w.nr++;var j=schauReise(z,w,k,N.k,e.p,ab,R.wer(k,R.MARKT,0,los));if(j<0)return;binde(z,e,j);w.L.push(e);w.da[k+':'+nr]=tag;w.zahl.los++;zahl--;ab+=6+Math.floor(r()*14)}}}      // hintereinander her, nicht aufeinander
+function schauSchritt(z,m,d){var w=m.sw,G=[];if(!D.schau)return;if(!w)w=m.sw=swNeu();
+ if(w.tag!==d){for(var k in w.da)if(w.da[k]<=d-D.pause)delete w.da[k];schauplan(z,w,d);w.plan=w.plan.filter(function(p){return p[0]>=z.tick})}
+ while(w.plan.length&&w.plan[0][0]<z.tick+STUNDE)G.push(w.plan.shift());if(!G.length)return;
+ var V=vorlauf(z,m,nah(z),d+VORAUS);G.forEach(function(p){schauAufbruch(z,m,p[0],p[1],V)})}
+
 // ── Aus reisegruende.js: Ankunft und fehlende Route ──
-function finde(z,w0,rueck){var d=RG().dekod(w0),L=z.mr?z.mr.L:[];for(var i=0;i<L.length;i++)if(L[i].k===d.heim&&L[i].los===d.los&&(rueck?L[i].um>0:!L[i].um))return L[i];return null}
+function alle(z){var m=z.mr;return !m?[]:m.sw&&m.sw.L.length?m.L.concat(m.sw.L):m.L}      // Käufer und Schaulustige
+function finde(z,w0,rueck){var d=RG().dekod(w0),L=alle(z);for(var i=0;i<L.length;i++)if(L[i].k===d.heim&&L[i].los===d.los&&(rueck?L[i].um>0:!L[i].um))return L[i];return null}
 // Hinreise zu Ende: er steht vor dem Tor, die Heimreise wartet dort auf ihre Zeit. Rückreise zu Ende: wieder daheim
-function ankunft(z,nach,w0,p){var R=RG(),d=R.dekod(w0),e=finde(z,w0,d.rueck),m=z.mr;if(d.rueck){if(e){m.L.splice(m.L.indexOf(e),1);m.zahl.heim++}return}
- var ab=z.tick+4*STUNDE;if(e){var A=aufenthalt_(e,z.tick);e.an=z.tick;e.um=A.um;e.ab=ab=A.ab;m.zahl.da++;if(!AUS&&z.wv&&STD())STD().kommt(z,kundeAus(e,z.wv))}
- var i=RS().anlegen(z,nach,d.heim,p,ab,w0|R.RUECK,false,R.GRUND_BIT);if(e)binde(z,e,i)}
+function ankunft(z,nach,w0,p){var R=RG(),d=R.dekod(w0),e=finde(z,w0,d.rueck),m=e&&e.sw?z.mr.sw:z.mr;if(e&&e.sw)schauPlatz(z,m,e);if(d.rueck){if(e){m.L.splice(m.L.indexOf(e),1);m.zahl.heim++}return}
+ var ab=z.tick+4*STUNDE;if(e){var A=aufenthalt_(e,z.tick);e.an=z.tick;e.um=A.um;e.ab=ab=A.ab;m.zahl.da++;if(!AUS&&!e.sw&&z.wv&&STD())STD().kommt(z,kundeAus(e,z.wv))}
+ var i=e&&e.sw?schauReise(z,m,nach,d.heim,p,ab,w0|R.RUECK):RS().anlegen(z,nach,d.heim,p,ab,w0|R.RUECK,false,R.GRUND_BIT);if(e)binde(z,e,i)}
 function aufenthalt_(e,an){return D?aufenthalt(e,an):{um:an+2*STUNDE,ab:an+4*STUNDE}}      // ohne Daten (Notausschalter, alter Besucher im Spielstand)
-function ohneRoute(z,von,nach,w0,ab){var e=finde(z,w0,!!(w0&RG().RUECK)),i=RS().anlegen(z,von,nach,0,ab,w0,false,RG().GRUND_BIT);if(e){e.p=0;binde(z,e,i)}}
+function ohneRoute(z,von,nach,w0,ab){var e=finde(z,w0,!!(w0&RG().RUECK)),i;if(e&&e.sw){schauPlatz(z,z.mr.sw,e);i=schauReise(z,z.mr.sw,von,nach,0,ab,w0)}else i=RS().anlegen(z,von,nach,0,ab,w0,false,RG().GRUND_BIT);if(e){e.p=0;binde(z,e,i)}}
 
 // ── Einmal je Spielstunde (kern.js, vor dem Stand) ──
 function schritt(z){var m=z.mr,d=Math.floor(z.tick/TAG);
- if(m)m.L=m.L.filter(function(e){if(lebt(z,e))return true;m.zahl.ohne++;return false});      // Reise ausgefallen (keine Straße, Reisen neu gestartet): er ist daheim
+ if(m)m.L=m.L.filter(function(e){if(lebt(z,e))return true;m.zahl.ohne++;return false});if(m&&m.sw)m.sw.L=m.sw.L.filter(function(e){if(lebt(z,e))return true;m.sw.zahl.ohne++;return false});      // Reise ausgefallen (keine Straße, Reisen neu gestartet): er ist daheim
  if(AUS||!D||!LD||!z.wv||!an(z))return;if(!m)m=z.mr=neu();
  if(m.tag!==d){for(var k in m.da)if(m.da[k]<=d-D.pause)delete m.da[k];tagesplan(z,m,d);m.plan=m.plan.filter(function(p){return p[0]>=z.tick})}
- while(m.plan.length&&m.plan[0][0]<z.tick+STUNDE){var p=m.plan.shift();if(z.wv.teile.length||MAL(z)&&MAL(z).offen(z))aufbruch(z,m,p[0],p[1])}}      // ML1: für ein Bild kommt man auch ohne Ware am Stand
+ while(m.plan.length&&m.plan[0][0]<z.tick+STUNDE){var p=m.plan.shift();if(z.wv.teile.length||MAL(z)&&MAL(z).offen(z))aufbruch(z,m,p[0],p[1])}
+ if(!SW_AUS)schauSchritt(z,m,d)}      // ML1: für ein Bild kommt man auch ohne Ware am Stand
 
 // ── Für waffenstand.js ──
-function eintrag(z,nr){var L=z.mr?z.mr.L:[];for(var i=0;i<L.length;i++)if(L[i].nr===nr)return L[i];return null}
+function eintrag(z,nr){var L=nr>SW0?z.mr&&z.mr.sw?z.mr.sw.L:[]:z.mr?z.mr.L:[];for(var i=0;i<L.length;i++)if(L[i].nr===nr)return L[i];return null}
 // Steht der Besucher wirklich noch am Markt?
 function amMarkt(z,nr){var e=eintrag(z,nr),T=z.dwi&&DWI();return !!e&&standVon(z,e)===1&&!(T&&T.istTot(z,e.k,e.pid))}
 // Kauf: daheim vermerkt [Ort, Nummer, Tag, Stück, Sorte, Güte, Gold, Name des Stücks]
@@ -176,11 +224,13 @@ function ruecklage(z,nr,gold){var e=eintrag(z,nr);if(!e)return;if(gold>0)e.mb=go
 function nurRuecklagen(z,N){if(z.mr)z.mr.L.forEach(function(e){if(e.mb&&N.indexOf(e.nr)<0)delete e.mb})}      // verwaiste Rücklagen (Auftrag beim Laden weggefallen, Schalter ?ml=0)
 
 // ── Auskunft ──
-function kurz(z,e){var s=standVon(z,e),an_=ankunftZeit(z,e);return{nr:e.nr,ort:e.k,pid:e.pid,name:e.name,beruf:e.beruf,an:an_,ab:e.um?e.ab:aufenthalt_(e,an_).ab,beutel:e.beutel-(e.mb|0),art:e.art,gn:e.gn,sucht:D?D.arten[e.art].sucht:'',stand:s,
+function kurz(z,e){var s=standVon(z,e),an_=ankunftZeit(z,e);return{nr:e.nr,ort:e.k,pid:e.pid,name:e.name,beruf:e.beruf,an:an_,ab:e.um?e.ab:aufenthalt_(e,an_).ab,beutel:e.beutel-(e.mb|0),art:e.art,gn:e.gn,sucht:e.sw?'':D?D.arten[e.art].sucht:'',stand:s,sw:e.sw,
  ortName:e.ort,haus:e.haus,gold:e.gold,p:e.p,los:e.auf,platz:e.ri,kenn:e.rk,bst:e.bst?e.bst.id:0,fav:e.fav?{id:e.fav.id,n:e.fav.n,tot:e.fav.tot}:undefined}}
 function marktBesucher(z){return z&&z.mr&&z.rei?z.mr.L.filter(function(e){return lebt(z,e)}).map(function(e){return kurz(z,e)}):[]}
-function besucher(z,i){var L=z.mr?z.mr.L:[];for(var j=0;j<L.length;j++)if(L[j].ri===i&&lebt(z,L[j]))return kurz(z,L[j]);return null}
-function reisen(z){var L=[];if(z.mr)z.mr.L.forEach(function(e){if(lebt(z,e))L.push(e.ri)});return L}
+function schaulustige(z){return z&&z.mr&&z.mr.sw&&z.rei?z.mr.sw.L.filter(function(e){return lebt(z,e)}).map(function(e){return kurz(z,e)}):[]}      // TD9: Form wie marktBesucher, dazu sw:1
+function alleBesucher(z){return marktBesucher(z).concat(schaulustige(z))}
+function besucher(z,i){var L=alle(z);for(var j=0;j<L.length;j++)if(L[j].ri===i&&lebt(z,L[j]))return kurz(z,L[j]);return null}
+function reisen(z){var L=[];alle(z).forEach(function(e){if(lebt(z,e))L.push(e.ri)});return L}
 // stadtleute.js: was die Person am Markt gekauft hat, und ihr Gold danach
 function person(z,p){var k=p.k,L=z.mr.gek.filter(function(e){return e[0]===k&&e[1]===p.nr});if(!L.length)return p;
  p.gekauft=L.map(function(e){return{tag:e[2],id:e[3],def:e[4],q:e[5],gold:e[6],name:e[7]}});p.gold=Math.max(0,(p.gold|0)-L.reduce(function(s,e){return s+e[6]},0));return p}
@@ -188,19 +238,25 @@ function person(z,p){var k=p.k,L=z.mr.gek.filter(function(e){return e[0]===k&&e[
 // ── Fingerabdruck und Spielstand ──
 function txt(f,s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}
 function abdruck(m,f){f(-7701);f(m.nr);f(m.tag);f(m.lt);f(m.plan.length);m.plan.forEach(function(p){f(p[0]);f(p[1])});f(m.L.length);m.L.forEach(function(e){f(e.nr);f(e.k);f(e.pid);f(e.los);f(e.an);f(e.um);f(e.ab);f(e.ri);f(e.rk);f(e.beutel);txt(f,e.art);if(e.bst)f(e.bst.id);if(e.fav)f(e.fav.id);if(e.gn)f(-7702);if(e.mb)f(e.mb)});
- f(m.gek.length);m.gek.forEach(function(e){f(e[0]);f(e[1]);f(e[6]);txt(f,e[3])});f(Object.keys(m.da).length);f(m.zahl.los);f(m.zahl.da);f(m.zahl.heim);f(m.zahl.kauf)}
-function stand(m){return JSON.parse(JSON.stringify({format:STAND,nr:m.nr,tag:m.tag,lt:m.lt,plan:m.plan,L:m.L,gek:m.gek,da:m.da,zahl:m.zahl}))}
+ f(m.gek.length);m.gek.forEach(function(e){f(e[0]);f(e[1]);f(e[6]);txt(f,e[3])});f(Object.keys(m.da).length);f(m.zahl.los);f(m.zahl.da);f(m.zahl.heim);f(m.zahl.kauf);
+ var w=m.sw;if(w){f(-7709);f(w.nr);f(w.kn);f(w.tag);w.frei.forEach(f);w.plan.forEach(function(p){f(p[0]);f(p[1])});f(w.L.length);w.L.forEach(function(e){f(e.nr);f(e.k);f(e.pid);f(e.los);f(e.an);f(e.um);f(e.ab);f(e.ri);f(e.rk);f(e.beutel)});f(Object.keys(w.da).length);f(w.zahl.los);f(w.zahl.da);f(w.zahl.heim)}}
+function stand(m){return JSON.parse(JSON.stringify({format:STAND,nr:m.nr,tag:m.tag,lt:m.lt,plan:m.plan,L:m.L,gek:m.gek,da:m.da,zahl:m.zahl,sw:m.sw}))}
 // Kaputte Einträge fallen einzeln weg; unlesbar = null, dann beginnt der Abschnitt leer und Reisende gehen einfach heim
 function okFav(f){return G(f&&f.id,1,M31)&&typeof f.n==='string'&&G(f.tot,-1,M31)?{id:f.id,n:f.n.slice(0,80),tot:f.tot}:undefined}      // MV6
 function okBst(b){return b&&G(b.id,1,M31)&&['weapon','shield','armor'].indexOf(b.kind)>=0&&typeof b.def==='string'&&G(b.gold,1,M31)?{id:b.id,kind:b.kind,def:b.def.slice(0,30),gold:b.gold}:undefined}      // MV8
+function okL(L,max,von,bis){var R=[];L.slice(0,max).forEach(function(e){if(e&&G(e.nr,von,bis)&&G(e.k,0,32767)&&G(e.pid,1,M31)&&G(e.los,0,8191)&&G(e.p,0,3)&&ARTEN.indexOf(e.art)>=0&&G(e.an,0,M31)&&G(e.um,0,M31)&&G(e.ab,0,M31)&&G(e.auf,0,M31)&&G(e.ri,-1,M31)&&G(e.rk,0,M31)&&G(e.ep,0,M31)&&G(e.beutel,0,M31)&&G(e.gold,0,M31))
+  R.push({gn:e.gn===1?1:undefined,mb:G(e.mb,1,e.beutel)?e.mb:undefined,nr:e.nr,k:e.k,pid:e.pid,los:e.los,p:e.p,art:e.art,name:String(e.name||'?').slice(0,80),ort:String(e.ort||'?').slice(0,80),beruf:String(e.beruf||'').slice(0,40),haus:String(e.haus||'').slice(0,40),beutel:e.beutel,gold:e.gold,auf:e.auf,an:e.an,um:e.um,ab:e.ab,ri:e.ri,rk:e.rk,ep:e.ep,bst:okBst(e.bst),fav:okFav(e.fav),sw:von>SW0?1:undefined})});return R}
+// TD9: fehlt der Abschnitt oder ist er unlesbar, beginnt er zur nächsten Spielstunde neu; wer unterwegs war, geht einfach heim
+function okSw(d){if(!d||!G(d.nr,SW0+1,M31)||!G(d.tag,-1,M31)||!Array.isArray(d.L)||!Array.isArray(d.plan))return undefined;var w=swNeu(),k;w.nr=d.nr;w.kn=G(d.kn,SW0+1,M31)?d.kn:SW0+1;w.ep=G(d.ep,-1,M31)?d.ep:-1;if(Array.isArray(d.frei))w.frei=d.frei.filter(function(i){return G(i,0,M31)}).slice(0,1000);w.tag=d.tag;w.L=okL(d.L,512,SW0+1,d.nr-1);
+ d.plan.slice(0,100).forEach(function(p){if(Array.isArray(p)&&G(p[0],0,M31)&&G(p[1],1,20))w.plan.push([p[0],p[1]])});
+ if(d.da&&typeof d.da==='object')for(k in d.da)if(/^\d+:\d+$/.test(k)&&G(d.da[k],0,M31))w.da[k]=d.da[k];if(d.zahl)for(k in w.zahl)if(G(d.zahl[k],0,M31))w.zahl[k]=d.zahl[k];return w}
 function ausStand(d){if(!d||d.format!==STAND||!G(d.nr,1,M31)||!G(d.tag,-1,M31)||!Array.isArray(d.L)||!Array.isArray(d.plan)||!Array.isArray(d.gek))return null;var m=neu();m.nr=d.nr;m.tag=d.tag;m.lt=G(d.lt,-M31,M31)?d.lt:-99;
  d.plan.slice(0,40).forEach(function(p){if(Array.isArray(p)&&G(p[0],0,M31)&&G(p[1],0,ARTEN.length-1))m.plan.push([p[0],p[1]])});
- d.L.slice(0,MAX_L).forEach(function(e){if(e&&G(e.nr,1,d.nr-1)&&G(e.k,0,32767)&&G(e.pid,1,M31)&&G(e.los,0,8191)&&G(e.p,0,3)&&ARTEN.indexOf(e.art)>=0&&G(e.an,0,M31)&&G(e.um,0,M31)&&G(e.ab,0,M31)&&G(e.auf,0,M31)&&G(e.ri,-1,M31)&&G(e.rk,0,M31)&&G(e.ep,0,M31)&&G(e.beutel,0,M31)&&G(e.gold,0,M31))
-  m.L.push({gn:e.gn===1?1:undefined,mb:G(e.mb,1,e.beutel)?e.mb:undefined,nr:e.nr,k:e.k,pid:e.pid,los:e.los,p:e.p,art:e.art,name:String(e.name||'?').slice(0,80),ort:String(e.ort||'?').slice(0,80),beruf:String(e.beruf||'').slice(0,40),haus:String(e.haus||'').slice(0,40),beutel:e.beutel,gold:e.gold,auf:e.auf,an:e.an,um:e.um,ab:e.ab,ri:e.ri,rk:e.rk,ep:e.ep,bst:okBst(e.bst),fav:okFav(e.fav)})});
+ m.L=okL(d.L,MAX_L,1,d.nr-1);m.sw=okSw(d.sw);
  d.gek.slice(-MAX_GEK).forEach(function(e){if(Array.isArray(e)&&e.length===8&&G(e[0],0,32767)&&G(e[1],1,M31)&&G(e[2],0,M31)&&G(e[6],0,M31))m.gek.push([e[0],e[1],e[2],String(e[3]).slice(0,60),String(e[4]).slice(0,40),e[5]|0,e[6],String(e[7]||'').slice(0,80)])});
  if(d.da&&typeof d.da==='object')for(var k in d.da)if(/^\d+:\d+$/.test(k)&&G(d.da[k],0,M31))m.da[k]=d.da[k];if(d.zahl)for(var q in m.zahl)if(G(d.zahl[q],0,M31))m.zahl[q]=d.zahl[q];return m}
 
-var MR={ARTEN:ARTEN,neu:neu,laden:laden,setzeDaten:setzeDaten,vorab:vorab,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,ziel:ziel,meile:meile,reisen:reisen,besucher:besucher,marktBesucher:marktBesucher,amMarkt:amMarkt,
- gekauft:gekauft,warten:warten,ruecklage:ruecklage,nurRuecklagen:nurRuecklagen,an:person,wiederkommen:wiederkommen,reich:reich,artVon:artVon,lage:lage,fehde:fehde,haelt:haelt,nah:nah,ortVon:ortVon,standVon:standVon,aufenthalt:aufenthalt,abdruck:abdruck,stand:stand,ausStand:ausStand,daten:function(){return D},get AUS(){return AUS},aus:function(v){AUS=!!v}};
+var MR={ARTEN:ARTEN,neu:neu,laden:laden,setzeDaten:setzeDaten,vorab:vorab,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,ziel:ziel,meile:meile,reisen:reisen,besucher:besucher,marktBesucher:marktBesucher,schaulustige:schaulustige,alleBesucher:alleBesucher,amMarkt:amMarkt,
+ gekauft:gekauft,warten:warten,ruecklage:ruecklage,nurRuecklagen:nurRuecklagen,an:person,wiederkommen:wiederkommen,reich:reich,artVon:artVon,lage:lage,fehde:fehde,haelt:haelt,nah:nah,ortVon:ortVon,standVon:standVon,aufenthalt:aufenthalt,abdruck:abdruck,stand:stand,ausStand:ausStand,daten:function(){return D},get AUS(){return AUS},aus:function(v){AUS=!!v},get SW_AUS(){return SW_AUS},swAus:function(v){SW_AUS=!!v}};
 if(NODE)module.exports=MR;else root.AT3MARKTREISE=MR;
 })(typeof self!=='undefined'?self:this);
