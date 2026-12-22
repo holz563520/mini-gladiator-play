@@ -91,7 +91,7 @@ function tafel(cx,y,w,h,n,s,k,r){for(var i=0;i<n;i++){var Y=y+(i+.5)*h/n,l=(hs(k
 
 // ── Wo alles steht (reine Rechnung) ──
 function lage(b,H){var r=H.zufall(1),L=[],w=b.wald|0,f=b.fels|0,i,s=b.wasser===4?1:b.wasser===2?-1:r()<.5?-1:1,hoch=b.wasser===1;      // s = −1: der Riese liegt links
- function nah(x,y,m){return b.strasse&&Math.abs(y-H.wegY(x))<(b.strasse===2?40:26)+m}
+ function nah(x,y,m){return H.lauf?!H.lauf.frei(x,y,m,m===44?430:0):b.strasse&&Math.abs(y-H.wegY(x))<(b.strasse===2?40:26)+m}
  function trocken(x,y,m){return H.nass(x,y)<-m}
  function platz(art,n,R0,ys,o){for(var i=0;i<n;i++)for(var t=0;t<40;t++){var x=Math.round(290+r()*1500),y=Math.round(ys[0]+r()*(ys[1]-ys[0]));
    if(x>620&&x<1440&&y>620&&y<960||nah(x,y,R0+16)||y-R0<864&&y+R0>738||!trocken(x,y,50)||Math.abs(x-L.pfad(y))<R0+44&&y<700||L.some(function(q){return art!=='fels'&&art!=='stumpf'&&q.mh>400&&Math.abs(q.x-x)<118||Math.hypot(q.x-x,q.y-y)<q.r+R0+(q.r+R0>70?150:112)}))continue;
@@ -236,6 +236,7 @@ function boden(g){var L=LA,z=H.zufall(3),i,j,o=0,x,y,n,q;hoch=new Float32Array(G
    if(schnee&&art!==8&&n2(i,j)*.5+n1(i,j)*.3+fr*.5>(p<20||w<br?.56:.27)){q=n2(i,j)*.5+n1(i,j)*.3+fr*.5-(p<20||w<br?.56:.27);c=T(C.schnee,.5+d*.075+(n1(i,j)-.5)*.3+(n3(i,j)-.5)*.16-(k>1?.12:0)-(q<.035?.2:0),x,y);art=0}
    ART[o]=art}
   var a=o*4-(i*2);a=j*2*2080+x;Z.d[a]=Z.d[a+1]=Z.d[a+2080]=Z.d[a+2081]=c}
+ if(H.lauf)H.malWeg(Z.d,2080,Z.y,{setz:function(x,y,a){x>>=1;y=(y-OY)>>1;if(y>=0&&y<GH)ART[y*GB+x]=a===6?9:5}});
  function artBei(x,y){x=x>>1;y=(y-OY)>>1;return x<0||y<0||x>=GB||y>=GH?9:ART[y*GB+x]}
  for(n=0;n<22000;n++)ton(z()*2080,OY+z()*1248,z()<.5?.82:1.15);
  // Wurzeln: laufen von den Bäumen weg, tauchen unter und wieder auf, greifen über Pfad und Weg

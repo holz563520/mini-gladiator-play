@@ -88,7 +88,7 @@ function pfahl(x,y,h,k){brett(x,-h,x+hs(k,1,1)*3-1,y,6,C.holz,{rund:1,k:k,v:.46,
 
 // ── Wo alles steht (reine Rechnung) ──
 function lage(b,H){var r=H.zufall(1),L=[],w=b.wald|0,f=b.fels|0,i,x,y,s=b.wasser===2?1:b.wasser===4?-1:r()<.5?-1:1,hoch=b.wasser===1,pa=r()*6;      // s: dorthin lief die Herde
- function nah(x,y,m){return b.strasse&&Math.abs(y-H.wegY(x))<(b.strasse===2?40:26)+m}
+ function nah(x,y,m){return H.lauf?!H.lauf.frei(x,y,m):b.strasse&&Math.abs(y-H.wegY(x))<(b.strasse===2?40:26)+m}
  function trocken(x,y,m){return H.nass(x,y)<-m}
  L.s=s;L.spur=function(x){return 806+(x-1040)*s*.21+Math.sin(x/250+pa)*40};
  // hinten in der Mitte: der Wegweiser, daneben das Tor ohne Zaun
@@ -239,6 +239,7 @@ function boden(g){var L=LA,z=H.zufall(3),i,j,o=0,x,y,n,q;hoch=new Float32Array(G
    else{art=2;c=T(C.erde,v+.02+(dr(x,ty,7,4,40)-.5)*.24,x,y)}
    if(schnee&&n2(i,j)*.5+n1(i,j)*.3+fr*.5>(art===8||w1<br?.55:.3)){c=T(C.schnee,.5+d*.075+(n1(i,j)-.5)*.3+(n3(i,j)-.5)*.16,x,y);art=0}}
   ART[o]=art;var a=j*2*2080+x;Z.d[a]=Z.d[a+1]=Z.d[a+2080]=Z.d[a+2081]=c}
+ if(H.lauf)H.malWeg(Z.d,2080,Z.y,{setz:function(x,y,a){x>>=1;y=(y-OY)>>1;if(y>=0&&y<GH)ART[y*GB+x]=a===6?9:7}});
  function artBei(x,y){x=x>>1;y=(y-OY)>>1;return x<0||y<0||x>=GB||y>=GH?9:ART[y*GB+x]}
  for(n=0;n<16000;n++)ton(z()*2080,OY+z()*1288,z()<.5?.86:1.12);
  // Trockenrisse und Salzkanten: verschobenes Wabennetz, Kanten im feinsten Punkt

@@ -15,6 +15,9 @@
 //    leben(b,H) → [{x,y,b,h,n,fps,pause,vorn,hell,male(g,i)}]   höchstens 12 bewegte Teile, liegen auf dem Boden (vorn:true vor den Figuren); hell:true leuchtet nachts selbst });
 // Nie Math.random, nur H.zufall(nr), H.hs, H.rau: gleicher Fundort = gleiche Karte. Schilder: H.t(schlüssel) aus sprache/kampfkarte-<id>-en.json. Fehler in einer Karte: Meldung in der Konsole, der Ersatz bleibt stehen.
 // Kosten: im Hauptkern nur fertige Bilder. Nah das feine Bild, weiter weg eine einmal verkleinerte Fassung (wie kampfplatz.js). Prüfen: tools/kf-bild.cjs. Notausschalter ?kf=0 (alles wie vorher), ?kf1=0 bis ?kf18=0.
+// Weg (KF19a): trägt b ein Feld lauf (fangplatz.js ueberfall, mitWeg), läuft ein richtiger Weg durch die Karte. H.lauf = lauf(b) kennt Verlauf, Abstand und Richtung an jeder Stelle (unten), H.malWeg malt ihn (kampfweg.js).
+//   Eine Karte braucht dafür: 1. H.lauf.frei(x,y,r,höhe) beim Aufstellen, 2. H.malWeg(punkte,2080,ersteZeile,{licht,setz}) nach dem Boden und vor Laub, Wurzeln, Schatten (sonst legt ihn das Gerüst auf den fertigen Boden),
+//   3. freiwillig weg:{farbe:['rrggbb' × 8, dunkel → hell]}, sonst die Wegfarbe des Geländes. b.strasse ist dann 0. Fehlt die Karte, läuft der Weg durch die alte Machart (altkarte). Aus: ?kf19=0.
 // Betriebe (RZ2): trägt b ein Feld betrieb, kommt die Karte aus betriebplatz.js (malkarte): dieselbe Schnittstelle, dazu haufen(H) (drei Füllstände je Ware), der Boden unter den Haufen (leer) und himmel (Himmel bleibt hell gemalt).
 (function(G){
 'use strict';
@@ -26,7 +29,9 @@ var KARTEN={},an={};
 function stamm(id){return String(id).replace(/2$/,'')}      // „wald2“ = zweite Fassung von „wald“ (KF1b), gleiche Schnittstelle, eigene Datei und eigene Schilder; welche kommt, steht in b.f (fangplatz.js datei)
 function aus(id){var n=LISTE.indexOf(stamm(id))+1;return n<1||new RegExp('[?&]kf'+n+'=0(?![0-9])').test(Q)}
 function melde(A){if(!A||LISTE.indexOf(stamm(A.id))<0||typeof A.dinge!=='function'||typeof A.boden!=='function'||typeof A.male!=='function')throw new Error('Kampfkarte unvollständig: '+(A&&A.id));KARTEN[A.id]=A}
-function karte(id){var A=KARTEN[id];return A&&!aus(id)?{id:id,dinge:function(b){return A.dinge(b,rechner(b))||[]}}:null}
+function karte(id){var A=KARTEN[id];return A&&!aus(id)?{id:id,dinge:function(b){return alle(A,b)}}:null}
+// Dinge der Karte; mit Weg zuerst die Dinge des Wegs, und nichts von der Karte steht darauf
+function alle(A,b){var L=A.dinge(b,rechner(b))||[],W=lauf(b);return W?W.dinge.concat(L.filter(function(o){return W.rand(o.x,o.y)>(o.r||16)*.5&&W.nass(o.x,o.y)<-4&&!W.dinge.some(function(d){return Math.hypot(d.x-o.x,d.y-o.y)<d.r+(o.r||10)+20})})):L}
 
 // ── Rechnen ohne Zeichenfläche (gleiche Formeln wie fangplatz.js und kampfplatz.js) ──
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
@@ -34,12 +39,45 @@ function hs(x,y,s){return mix(Math.imul(x|0,0x27d4eb2d)^Math.imul(y|0,0x165667b1
 function rau(x,y,s){var i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);var a=hs(i,j,s),b=hs(i+1,j,s),c=hs(i,j+1,s),d=hs(i+1,j+1,s);return a+(b-a)*u+(c-a+(a-b-c+d)*u)*v}
 function zufall(seed){return function(k){var s=mix((seed>>>0)^Math.imul((k|0)+1,0x9e3779b9));return function(){s=(s+0x9e3779b9)>>>0;return mix(s)/4294967296}}}
 function FP(){return G.AT3FANGPLATZ}
-function rechner(b){return{MASS:MASS,TAU:Math.PI*2,hs:hs,rau:rau,zufall:zufall(b.seed),wegY:function(x){return FP().wegY(b,x)},nass:function(x,y){return FP().nass(b,x,y)}}}      // wegY: Mitte des Wegs, nass > 0: Punkt liegt im Wasser
+function rechner(b){return{MASS:MASS,TAU:Math.PI*2,hs:hs,rau:rau,zufall:zufall(b.seed),lauf:lauf(b),wegY:function(x){return FP().wegY(b,x)},nass:function(x,y){return FP().nass(b,x,y)}}}      // wegY: Mitte des Wegs, nass > 0: Punkt liegt im Wasser
+
+// ── Der Weg (KF19a): reine Rechnung, gleich im Bild, im Kampfkern und in Node ──
+// b.lauf = {l:Verlauf 0–4, q:0 nichts · 1 Kreuzung · 2 Brücke · 3 Furt, b:1 Erde · 2 Pflaster}. lauf(b) → null oder
+//  {bahnen:[{P:[[x,y,s]…], halb, laenge}], laenge, punkt(s) → {x,y,rx,ry,halb} auf dem Hauptweg (s = Schritt vom linken Ende), naechst(x,y) → {bahn,d,s,seite}, rand(x,y) Abstand zum Wegrand (< 0 = auf dem Weg),
+//   nass(x,y) (> 0 = im Fluss), frei(x,y,r,höhe) Platz für ein Ding, ohne den Weg zu verstellen oder zu verdecken, dinge (großer Stein, Wegweiser), plaetze (zwei freie Stellen für hohe Schilder an den Enden), fluss (Bahn oder null), ausgang:[x…] wo es am Horizont verschwindet}
+// Verlauf: 0 sanfter Bogen · 1 S-Kurve · 2 schräg nach oben zum Horizont · 3 vom Horizont schräg nach unten · 4 um einen großen Stein herum. In der Tiefe (Zeilen mehr als Spalten) zählt ein Punkt 1,1-fach.
+var HALB=82,KURZ=1.1,LAUF=[];
+function fern(y){return y>=430?1:Math.max(.3,.3+.7*(y-196)/234)}      // zum Horizont hin schmaler
+function bahn(K,halb){var P=[],i,n,t,s=0;for(i=0;i<K.length-1;i++)for(n=0;n<9;n++){t=n/9;var a=K[Math.max(0,i-1)],p=K[i],q=K[i+1],c=K[Math.min(K.length-1,i+2)],f=function(k){return.5*(2*p[k]+(q[k]-a[k])*t+(2*a[k]-5*p[k]+4*q[k]-c[k])*t*t+(3*p[k]-a[k]-3*q[k]+c[k])*t*t*t)};P.push([f(0),f(1),0])}
+ P.push([K[K.length-1][0],K[K.length-1][1],0]);for(i=1;i<P.length;i++)P[i][2]=s+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return{P:P,halb:halb,laenge:s}}
+function auf(B,x,y){var P=B.P,m=1e18,k=1,w=0;for(var i=1;i<P.length;i++){var p=P[i-1],dx=P[i][0]-p[0],dy=(P[i][1]-p[1])*KURZ,u=x-p[0],v=(y-p[1])*KURZ,t=(u*dx+v*dy)/(dx*dx+dy*dy);t=t<0?0:t>1?1:t;u-=dx*t;v-=dy*t;var d=u*u+v*v;if(d<m){m=d;k=i;w=t}}
+ var a=P[k-1],e=P[k];return{bahn:B,d:Math.sqrt(m)/fern(y),s:a[2]+(e[2]-a[2])*w,seite:(e[0]-a[0])*(y-a[1])-(e[1]-a[1])*(x-a[0])<0?-1:1}}      // seite −1: links der Laufrichtung (oben), 1: rechts (unten)
+function lauf(b){var g=b&&b.lauf;if(!g||!(b.g>1))return null;var k=b.seed+'|'+g.l+'|'+g.q+'|'+g.b,i;for(i=0;i<LAUF.length;i++)if(LAUF[i].k===k)return LAUF[i];
+ var z=zufall(b.seed^0x19a)(1),s=z()<.5?-1:1,l=g.q?g.l&1:g.l,q=g.q|0,K=[],xi=0,x,j=function(n){return(z()*2-1)*n},a=j(24),c=1.1+z()*.35,e=j(40);
+ if(l===2||l===3){K=[[-90,1090+a],[330,1030+a],[720,905],[1040,800],[1310,690],[1520,560],[1630+e,430],[1690+e,310],[1712+e,225],[1722+e,150]];if(l===3)K=K.map(function(p){return[2080-p[0],p[1]]}).reverse()}
+ else{xi=Math.round(1040+j(80));for(x=-100;x<=2180;x+=190){var t=(x-1040)/1040;K.push([x,l===0?800+a+s*(t*t*165*c-10)+Math.sin(x/170+a)*7:l===1?800+a*.6+s*Math.sin(t*Math.PI*(.86+c*.12))*142*c+t*e:566+a+e*t*.6+214*Math.exp(-Math.pow((x-xi)/265,2))+Math.sin(x/150+e)*6])}}
+ var H=bahn(K,HALB),B=[H],F=null,D=[],aus=[],R=[];
+ function hoch(x){return H.P.reduce(function(m,p){return Math.abs(p[0]-x)<Math.abs(m[0]-x)?p:m})[1]}
+ if(q){x=Math.round(1040+s*(q===1?150+z()*90:230+z()*150));var y=hoch(x),r=z()<.5?-1:1;if(q===1){B.push(bahn([[x-r*250,1540],[x-r*170,1330],[x-r*70,1080],[x,y+40],[x+r*52,y-120],[x+r*120,480],[x+r*146,330],[x+r*158,230],[x+r*160,150]],HALB*.8));aus.push(x+r*160)}
+  else{F=bahn([[x+r*190,1540],[x+r*90,1340],[x-r*60,1120],[x-r*30,y+130],[x,y],[x-r*10,y-130],[x+r*90,480],[x+r*60,340],[x+r*110,240],[x+r*120,150]],q===2?70:88);aus.push(x+r*120)}}
+ if(l===2)aus.push(1722+e);if(l===3)aus.push(358-e);
+ var W={k:k,l:l,q:q,belag:g.b===2?2:1,bahnen:B,laenge:H.laenge,fluss:F,quer:q?[x,hoch(x)]:null,ausgang:aus,dinge:D,
+  fern:fern,auf:auf,hoch:hoch,rand0:function(x,y){var n=auf(H,x,y);return(n.d-HALB)*fern(y)},
+  naechst:function(x,y){return B.map(function(o){return auf(o,x,y)}).sort(function(p,q){return p.d-p.bahn.halb-q.d+q.bahn.halb})[0]},
+  rand:function(x,y){var n=W.naechst(x,y);return(n.d-n.bahn.halb)*fern(y)},
+  nass:function(x,y){if(!F)return-99;return Math.max(-99,(F.halb-auf(F,x,y).d)*fern(y))},
+  punkt:function(s){var P=H.P,i=1;s=Math.max(0,Math.min(H.laenge,s));while(i<P.length-1&&P[i][2]<s)i++;var a=P[i-1],e=P[i],n=e[2]-a[2]||1,t=(s-a[2])/n,y=a[1]+(e[1]-a[1])*t;return{x:a[0]+(e[0]-a[0])*t,y:y,rx:(e[0]-a[0])/n,ry:(e[1]-a[1])/n,halb:HALB*fern(y)}},
+  plaetze:R,frei:function(x,y,r,h){if(W.rand(x,y)<r||W.nass(x,y)>-r||R.some(function(p){return Math.abs(p.x-x)<r+84&&y>p.y-150-r&&y<p.y+30+r||h&&y>p.y&&y-h<p.y&&Math.abs(p.x-x)<(h>330?210:120)})||(y<350||h&&y-h<300)&&aus.some(function(e){return Math.abs(e-x)<(h?h*.36+30:112)}))return false;if(h)for(var i=.35;i<1;i+=.2)if(W.rand(x,y-h*i)<24)return false;return!D.some(function(d){return Math.hypot(d.x-x,d.y-y)<d.r+r+80||h&&y>d.y&&y-h<d.y&&Math.abs(d.x-x)<150})}};
+ // zwei Plätze für hohe Schilder an den Enden des Wegs, außerhalb der Kampffläche
+ [-1,1].forEach(function(e){var o=l===2&&e>0||l===3&&e<0,x=o?1040+e*(e*(aus[aus.length-1]-1040)-196):1040+e*924,y=o?374:Math.round(hoch(x)-HALB-30);R.push({x:Math.round(x),y:y,e:e})});
+ if(l===4)D.push({x:xi,y:Math.round(574+a),r:58,hp:9999,typ:'stein',lauf:1,mb:330,mh:330});
+ if(q===1)for(i=0;i<8;i++){x=Math.round(W.quer[0]+[-1,1][i&1]*(118+(i>>1)*16));y=Math.round(Math.min(720,W.quer[1]-132)-(i>>1)*8);if(W.rand(x,y)>10&&y<725&&y>400&&Math.hypot(x-1280,y-798)>70&&Math.hypot(x-1350,y-728)>70){D.push({x:x,y:y,r:10,hp:9999,typ:'wegweiser',lauf:1,mb:260,mh:260});break}}
+ LAUF.unshift(W);LAUF.length=Math.min(6,LAUF.length);return W}
 
 // ── Laden der Kartendatei auf der Seite ──
 function lade(id){if(LISTE.indexOf(stamm(id))<0||aus(id)||KARTEN[id]||!G.document)return Promise.resolve();return an[id]||(an[id]=new Promise(function(ja){var s=document.createElement('script');s.src=basis+'kampfkarte/'+id+'.js'+version;s.onload=ja;
  s.onerror=function(){an[id]=null;console.warn('Kampfkarte fehlt: '+id);ja()};document.head.appendChild(s)}))}
-var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,'')||'',version=(hier.match(/\?.*$/)||['?v=c5b20583'])[0];
+var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,'')||'',version=(hier.match(/\?.*$/)||['?v=9491b959'])[0];
 
 // ── Werkzeugkasten zum Malen (Hintergrundkern): alles aus kampfplatz.js, dazu Umriss, Schlagschatten, ausgefranste Übergänge ──
 function hilfe(b,tx){var H=Object.assign(G.AT3KAMPFPLATZ.hilfe({seed:b.seed},tx),rechner(b));H.b=b;delete H.ringpunkt;delete H.reihen;delete H.oval;
@@ -71,14 +109,17 @@ function belichte(H,c,x0,y0,L,deckend){var f=L.farbe;if(f[0]>=1&&f[1]>=1&&f[2]>=
 function rand(c){var w=c.width,h=c.height,d=new Uint32Array(c.getContext('2d').getImageData(0,0,w,h).data.buffer),x0=w,x1=-1,y0=h,y1=-1;for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(d[y*w+x]>>>24>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y}return x1<0?null:[x0,y0,x1-x0+1,y1-y0+1]}
 function halbiere(H,c){var h=H.leinwand(c.width/2,c.height/2),g=h.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,h.width,h.height);return h.transferToImageBitmap()}
 function teil(H,c,r){var k=H.leinwand(r[2],r[3]);k.getContext('2d').drawImage(c,-r[0],-r[1]);return k}
-async function male(A,b,w){var t0=performance.now(),tx={};for(var tn of A.texte||['kampfkarte-'+A.id])if(tn)try{var a=await fetch('sprache/'+tn+'-en.json'+w.v);if(a.ok){a=await a.json();tx=Object.assign({},a.texte||a,tx)}}catch(e){}
+async function male(A,b,w){var t0=performance.now(),tx={},WE=lauf(b)&&G.AT3KAMPFWEG;for(var tn of(A.texte||['kampfkarte-'+A.id]).concat(WE?['kampfweg']:[]))if(tn)try{var a=await fetch('sprache/'+tn+'-en.json'+w.v);if(a.ok){a=await a.json();tx=Object.assign({},a.texte||a,tx)}}catch(e){}
  try{var ff=new FontFace('AT3 Text','url(fonts/at3-text-vt323.woff)');G.fonts.add(await ff.load())}catch(e){}
  var H=hilfe(b,tx);if(A.werkzeug)A.werkzeug(H);var L=licht(A,b),c=H.leinwand(MASS.W,MASS.H),g=c.getContext('2d',{alpha:false});g.imageSmoothingEnabled=false;
- ['ferne','boden'].forEach(function(n){if(A[n]){g.save();A[n](g,b,H);g.restore()}});
+ var da=false;if(WE)H.malWeg=function(d,w,y0,o){da=true;WE.boden(d,w,y0,b,H,Object.assign({},A.weg,o))};
+ ['ferne','boden'].forEach(function(n){if(A[n]){g.save();A[n](g,b,H);g.restore()}if(WE&&n==='ferne')WE.ferne(g,b,H,L)});
+ if(WE&&!da){var WI=g.getImageData(0,190,MASS.W,MASS.H-190);H.malWeg(new Uint32Array(WI.data.buffer),MASS.W,190);g.putImageData(WI,0,190)}
  // Hohes und Kleinigkeiten von hinten nach vorn; erst alle Schatten, damit keiner über ein Nachbarding fällt
  var steht={};FP().hindernisse(b).forEach(function(o){steht[o.nr]=1});
- var D=A.dinge(b,rechner(b)).map(function(o,nr){if(o.r&&o.hp>0&&!steht[nr])return null;var mb=o.mb||640,mh=o.mh||720;return{x:o.x,y:o.y,nr:nr,o:o,B:H.bild(mb,mh,mb>>1,mh-Math.min(160,mh>>2),function(q){A.male(q,o,b,H)})}}).filter(Boolean),
-  K=(A.kram?A.kram(b,H):[]).slice(0,KRAM).map(function(k){return{x:k.x,y:k.y,k:k}});
+ var D=alle(A,b).map(function(o,nr){if(o.r&&o.hp>0&&!steht[nr])return null;var mb=o.mb||640,mh=o.mh||720;return{x:o.x,y:o.y,nr:nr,o:o,B:H.bild(mb,mh,mb>>1,mh-Math.min(160,mh>>2),function(q){(o.lauf?WE:A).male(q,o,b,H)})}}).filter(Boolean),
+  K=(A.kram?A.kram(b,H):[]).slice(0,KRAM);
+ if(WE)K=WE.kram(b,H,K,D);K=K.map(function(k){return{x:k.x,y:k.y,k:k}});
  var HA=D.filter(function(d){return d.o.art==='haufen'&&d.o.geruest}),leer=[];
  if(HA.length){var cl=H.leinwand(MASS.W,MASS.H),gl=cl.getContext('2d',{alpha:false});gl.imageSmoothingEnabled=false;gl.drawImage(c,0,0);stelle(gl,D.filter(function(d){return HA.indexOf(d)<0}));belichte(H,cl,0,0,L,true);leer=HA.map(function(d){var r=[d.x-70,d.y-90,230,130];return{x:r[0],y:r[1],bild:teil(H,cl,r).transferToImageBitmap()}});cl.width=1}
  stelle(g,D);
@@ -90,18 +131,24 @@ async function male(A,b,w){var t0=performance.now(),tx={};for(var tn of A.texte|
  // Ausschnitte der Dinge, die jemanden verdecken können; werden es zu viele, in halber Größe
  var hoch=[],punkte=0;D.forEach(function(d){if(!steht[d.nr])return;var r=rand(d.B.c);if(!r||r[3]<(d.o.geruest?20:40))return;punkte+=r[2]*r[3];hoch.push({nr:d.nr,r:r,d:d})});var eng=punkte>1.4e6?.5:1;
  hoch=hoch.map(function(e){var x=Math.round(e.d.x-e.d.B.ax)+e.r[0],y=Math.round(e.d.y-e.d.B.ay)+e.r[1],k=belichte(H,teil(H,e.d.B.c,e.r),x,y,L);if(eng<1){var q=H.leinwand(k.width*eng,k.height*eng);q.getContext('2d').drawImage(k,0,0,q.width,q.height);k=q}return{nr:e.nr,x:x,y:y,b:e.r[2],h:e.r[3],bild:k.transferToImageBitmap()}});
- var leben=(A.leben?A.leben(b,H):[]).slice(0,TEILE).map(function(T){var n=T.n||1,s=H.leinwand(T.b*n,T.h),q=s.getContext('2d');q.imageSmoothingEnabled=false;for(var i=0;i<n;i++){q.save();q.beginPath();q.rect(i*T.b,0,T.b,T.h);q.clip();q.translate(i*T.b,0);T.male(q,i);q.restore()}
+ var LE=A.leben?A.leben(b,H):[];if(WE)LE=LE.filter(function(T){return WE.lebt(T,b,H)});var leben=LE.slice(0,TEILE).map(function(T){var n=T.n||1,s=H.leinwand(T.b*n,T.h),q=s.getContext('2d');q.imageSmoothingEnabled=false;for(var i=0;i<n;i++){q.save();q.beginPath();q.rect(i*T.b,0,T.b,T.h);q.clip();q.translate(i*T.b,0);T.male(q,i);q.restore()}
   if(!T.hell){var l1={richtung:L.richtung,farbe:L.farbe,quellen:[]};L.quellen.forEach(function(z){for(var i=0;i<n;i++)l1.quellen.push(Object.assign({},z,{x:z.x-T.x+i*T.b,y:z.y-T.y}))});belichte(H,s,0,0,l1)}
   return{x:T.x,y:T.y,b:T.b,h:T.h,n:n,fps:T.fps||6,pause:T.pause||0,vorn:!!T.vorn,bild:s.transferToImageBitmap()}});
  var stapel=(A.haufen?A.haufen(H):[]).map(function(e){return{w:e.w,bilder:e.bilder.map(function(q){return q.c.transferToImageBitmap()}),ax:e.bilder[0].ax,ay:e.bilder[0].ay}});
  return{art:'karte',leer:leer,stapel:stapel,grund:c.transferToImageBitmap(),klein:halb,vorn:vorn,vornK:vornK,hoch:hoch,leben:leben,ms:Math.round(performance.now()-t0)}}
+// Weg durch ein Gelände, das noch keine neue Karte hat: Boden der alten Machart, darauf der Weg, darauf die alten Pflanzen (nur Zierde, was sperrt, malt fangplatz.js halb durchsichtig)
+function altkarte(b){var F=FP(),m=F.groesse(b),n=Object.assign({},b,{ohneLicht:1,nurBoden:1}),V=F.lichtVon(b),B={};
+ return{id:'alt',texte:[],dinge:function(){return F.plan(b).hoch.filter(function(e){return!e.lauf}).map(function(e){var k=e.bild+e.v,s=B[k]||(B[k]=F.ding(e.bild,e.v,b.schnee)),h=Math.max(s.ay,3*(s.h-s.ay))+3;return{x:e.x*2,y:e.y*2,s:s,schatten:false,mb:4*Math.max(s.ax,s.w-s.ax)+8,mh:Math.ceil(h*2/.75)+4}})},
+  boden:function(g){var P=F.punkte(n),c=new OffscreenCanvas(m.B,m.Z);c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(P.buffer),m.B,m.Z),0,0);g.drawImage(c,0,0,m.W,m.H)},
+  male:function(g,o){var s=o.s,c=new OffscreenCanvas(s.w,s.h),T=s.T.slice();for(var i=0;i<T.length;i++)if(T[i]>>>24===254)T[i]=(T[i]|0xff000000)>>>0;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(T.buffer),s.w,s.h),0,0);g.drawImage(c,-2*s.ax,-2*s.ay,2*s.w,2*s.h)},
+  licht:function(){return{farbe:[V[0],V[1],V[2]].map(function(v){return Math.min(1,v)}),himmel:1}}}}
 var tagbild=null;      // Punkte des Ersatzbilds bei Tag: betriebzeichner.js nimmt sie als Boden, statt noch einmal zu rechnen
 function ersatz(b){var t0=performance.now(),m=FP().groesse(b),P=FP().punkte(b);if(b.betrieb&&b.zeit==='tag'&&!b.notbild)tagbild=P;var c=new OffscreenCanvas(m.B,m.Z);c.getContext('2d',{alpha:false}).putImageData(new ImageData(new Uint8ClampedArray(P.buffer),m.B,m.Z),0,0);return{art:'ersatz',bild:c.transferToImageBitmap(),ms:Math.round(performance.now()-t0)}}
 async function arbeit(e){var w=e.data,b=w.b,v=w.v,ich=G.onmessage;Q=w.suche||'';G.window=G;
  G.importScripts('fangplatz.js'+v,'../welt-natur.js'+v);G.MG=G.MG||{};G.Debt=G.Debt||{ART:2,rng32:function(s){return zufall(s)(0)}};G.importScripts('../outside-art.js'+v);
  var id=FP().datei(b);if(b.k!==0&&b.g===2&&!aus(id))try{G.importScripts('kampfkarte/'+id+'.js'+v)}catch(x){G.postMessage({art:'fehler',text:String(x&&x.stack||x)})}
  var BP=null;if(b.betrieb&&b.g>1){G.importScripts('betriebplatz.js'+v,'betriebzeichner.js'+v,'raubladen.js'+v);BP=G.AT3BETRIEBPLATZ;BP.suche(Q);if(BP.gilt(b)&&b.k!==0)try{G.importScripts('betrieb/'+b.betrieb+'.js'+v)}catch(x){G.postMessage({art:'fehler',text:String(x&&x.stack||x)})}if(!BP.gilt(b))BP=null}
- var A=BP?BP.malkarte(b):karte(id)&&KARTEN[id],r=ersatz(b);r.ende=!A;G.postMessage(r,[r.bild]);if(!A)return;
+ var A=BP?BP.malkarte(b):karte(id)&&KARTEN[id],W=lauf(b),r=ersatz(b);if(W){G.importScripts('kampfweg.js'+v);if(!A)A=altkarte(b)}r.ende=!A;G.postMessage(r,[r.bild]);if(!A)return;
  G.importScripts('kampfplatz.js'+v);G.onmessage=ich;
  if(BP)try{r=await male(A,b,w)}catch(x){G.postMessage({art:'fehler',text:String(x&&x.stack||x)});r=ersatz(Object.assign({},b,{notbild:1}));r.ende=true;return G.postMessage(r,[r.bild])}else r=await male(A,b,w);
  G.postMessage(r,[r.grund,r.klein].concat(r.vorn?[r.vorn,r.vornK]:[],r.hoch.map(function(x){return x.bild}),r.leben.map(function(x){return x.bild}),r.leer.map(function(x){return x.bild}),r.stapel.reduce(function(l,x){return l.concat(x.bilder)},[])))}
@@ -145,6 +192,6 @@ function maler(b){var k=schluessel(b);if(letzter&&letzter.k===k&&!letzter.weg)re
 function zeichner(b){var k=schluessel(b),nr=null;return function(c,o,figuren){if(!letzter||letzter.k!==k||!letzter.karte||o.type!=='sprite')return null;if(!nr)nr=FP().hindernisse(b).map(function(x){return x.nr});if(nr[o.sid]===-1)return null;      // -1: steht im Bild der alten Machart, das malt fangplatz.js
  return letzter.ueber(c,nr[o.sid],o.y,figuren||G.MG&&G.MG.s&&G.MG.s.battle&&G.MG.s.battle.actors||[])}}
 
-var API={MASS:MASS,LISTE:LISTE,TEILE:TEILE,melde:melde,karte:karte,lade:lade,rechner:rechner,licht:licht,zeichner:zeichner,eintrag:function(id){return karte(id)?KARTEN[id]:null},stand:function(){return letzter},tagbild:function(){return tagbild}};if(!ARBEITER&&typeof G.Worker==='function'&&G.document)API.maler=maler;
+var API={MASS:MASS,LISTE:LISTE,TEILE:TEILE,melde:melde,karte:karte,lauf:lauf,lade:lade,rechner:rechner,licht:licht,zeichner:zeichner,eintrag:function(id){return karte(id)?KARTEN[id]:null},stand:function(){return letzter},tagbild:function(){return tagbild}};if(!ARBEITER&&typeof G.Worker==='function'&&G.document)API.maler=maler;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;G.AT3KAMPFKARTE=API;
 })(typeof self!=='undefined'?self:globalThis);

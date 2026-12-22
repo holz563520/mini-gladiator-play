@@ -89,9 +89,9 @@ function tafel(cx,y,w,h,n,s,k,r){for(var i=0;i<n;i++){var Y=y+(i+.5)*h/n,l=(hs(k
 // ── Wo alles steht (reine Rechnung) ──
 function klemm(v){return v<0?0:v>1?1:v}
 function lage(b,H){var r=H.zufall(1),L=[],w=b.wald|0,f=b.fels|0,i,x,y,s=b.wasser===4?-1:b.wasser===2?1:r()<.5?-1:1,p1=r()*6,Fb=[];L.s=s;      // s: auf dieser Seite läuft der Bach
- L.bach=function(y){return 1040+s*(520+klemm((y-200)/800)*330+Math.max(0,y-1000)*.42)+Math.sin(y/88+p1)*34+Math.sin(y/37+p1*2)*8};
+ L.bach=function(y){return 1040+s*((H.lauf&&H.lauf.fluss?5e3:520)+klemm((y-200)/800)*330+Math.max(0,y-1000)*.42)+Math.sin(y/88+p1)*34+Math.sin(y/37+p1*2)*8};
  L.bw=function(y){return 17+Math.min(13,Math.max(0,(y-180)/50))+Math.sin(y/53+p1)*4};
- function nah(x,y,m){return b.strasse&&Math.abs(y-H.wegY(x))<(b.strasse===2?40:26)+m}
+ function nah(x,y,m){return H.lauf?!H.lauf.frei(x,y,m):b.strasse&&Math.abs(y-H.wegY(x))<(b.strasse===2?40:26)+m}
  function trocken(x,y,m){return H.nass(x,y)<-m&&Math.abs(x-L.bach(y))>L.bw(y)+m*.7}
  var gx=Math.round(1040+s*(70+r()*230)),um=r()<.5?-1:1,ufer=b.wasser===1,ty=ufer?378:345;L.gx=gx;
  // Pfad vom Tor zur Mitte: alle gehen außen herum
@@ -258,6 +258,7 @@ function boden(g){var L=LA,z=H.zufall(3),i,j,o=0,x,y,n,q,k,s=L.s;hoch=new Float3
    else{art=1;c=T(C.wiese,v+(dr(x,y,3.4,7,38)-.5)*.34,x,y)}
    if(schnee&&art!==11){q=n2(i,j)*.5+n1(i,j)*.3+fr*.5-(p<13||w<br?.56:art===10?.4:.27);if(q>0){c=T(C.schnee,.5+d*.075+(n1(i,j)-.5)*.3+(n3(i,j)-.5)*.16-(q<.035?.2:0),x,y);art=0}}}
   ART[o]=art;var a=(j*2+16)*2080+x;Z.d[a]=Z.d[a+1]=Z.d[a+2080]=Z.d[a+2081]=c}
+ if(H.lauf)H.malWeg(Z.d,2080,Z.y,{bach:function(x,y){return L.bw(y)-Math.abs(x-L.bach(y))},setz:function(x,y,a){x>>=1;y=(y-OY)>>1;if(y>=0&&y<GH)ART[y*GB+x]=a===6?9:7}});
  function artBei(x,y){x=x>>1;y=(y-OY)>>1;return x<0||y<0||x>=GB||y>=GH?9:ART[y*GB+x]}
  for(n=0;n<16000;n++)ton(z()*2080,OY+z()*1248,z()<.5?.84:1.14);
  // Trittsteine; der mittlere war einmal ein anderer Stein
