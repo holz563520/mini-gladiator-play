@@ -69,7 +69,7 @@ var API={AUS:AUS,sicht:sicht,gruende:gruende,truhen:truhen,wache:wache,folgeText
 if(NODE){module.exports=API;return}
 
 // ══════ Laden ══════
-var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),VS=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'5dadd0e7',GEH={};
+var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),VS=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'606083da',GEH={};
 function hol(f){return GEH[f]||(GEH[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=BASIS+f+'?v='+VS;s.onload=ja;s.onerror=function(){delete GEH[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(da,f){return da()?Promise.resolve():hol(f)}
 function reihe(L){return L.reduce(function(p,e){return p.then(function(){return wenn(e[0],e[1])})},Promise.resolve())}
@@ -175,10 +175,14 @@ function bauen(o,ja){
   else{L=[];[[58,200],[30,212],[4,202],[34,234],[6,232]].forEach(function(q){L.push([P.tuer[0]+q[0],q[1],0])})}
   return L.slice(0,n).map(function(p){return[kl(p[0],22,498),p[1],p[2]]})}
  function trupp(){F=N.t.map(function(m,i){return{id:m.id,i:i,x:0,y:0,di:0,p:[],col:8,ph:i*.21,auf:0,c:null,bx:-1}})}
- function stell(M,eintritt){var L=plan(M);F.forEach(function(f,i){f.p=[];f.col=null;f.weg=0;f.auf=0;f.hinter=0;if(eintritt&&S.typ==='raum'){f.x=S.P.tuer[0];f.y=116;f.warte=i*.16;geh(f,L[i][0],L[i][1],L[i][2])}else{f.x=L[i][0];f.y=L[i][1];f.di=L[i][2];f.warte=0}})}
- function geh(f,x,y,di,v){f.v=v||185;f.p=[];if(f.y<186&&Math.abs(f.x-x)>30)f.p.push([f.x,S&&S.typ==='raum'?200:f.y]);if(y<186&&Math.abs(f.x-x)>30&&S&&S.typ==='raum')f.p.push([x,200]);f.p.push([x,y]);f.zdi=di}
- function alleGeh(M,v){var L=plan(M);F.forEach(function(f,i){f.warte=i*.14;geh(f,L[i][0],L[i][1],L[i][2],v)})}
- function bewege(f){if(f.warte>0){f.warte-=dt;return}var r=(f.v||185)*dt;while(f.p.length&&r>0){var q=f.p[0],dx=q[0]-f.x,dy=q[1]-f.y,d=Math.hypot(dx,dy);if(d<=r){f.x=q[0];f.y=q[1];f.p.shift();r-=d;if(!f.p.length&&f.zdi!=null)f.di=f.zdi}else{f.x+=dx/d*r;f.y+=dy/d*r;if(Math.abs(dx)>4)f.di=dx<0?1:0;f.ph+=r/46;r=0}}}
+ function stell(M,eintritt){var L=plan(M);F.forEach(function(f,i){f.p=[];f.col=null;f.weg=0;f.auf=0;f.hinter=0;if(eintritt&&S.typ==='raum'){f.x=S.P.tuer[0];f.y=116;f.warte=i*(N.z.w?.16:.42);geh(f,L[i][0],L[i][1],L[i][2])}else{f.x=L[i][0];f.y=L[i][1];f.di=L[i][2];f.warte=0}})}
+ // Gangart (Thomas, 22.12.2026: nicht rennen): leise schleichen, solange alles schläft; sind sie wach, eilig. Flucht hat eigene, schnelle Werte
+ var RUHIG_V=90,EILIG_V=185,VORBEI_V=75;
+ function geh(f,x,y,di,v){f.v=v||(N.z.w?EILIG_V:RUHIG_V);f.p=[];if(f.y<186&&Math.abs(f.x-x)>30)f.p.push([f.x,S&&S.typ==='raum'?200:f.y]);if(y<186&&Math.abs(f.x-x)>30&&S&&S.typ==='raum')f.p.push([x,200]);f.p.push([x,y]);f.zdi=di}
+ function alleGeh(M,v){var L=plan(M);F.forEach(function(f,i){f.warte=i*(N.z.w?.14:.3);geh(f,L[i][0],L[i][1],L[i][2],v)})}
+ function bewege(f){if(f.warte>0){f.warte-=dt;return}if(!f.p.length){f.an=0;return}
+  // weich anlaufen und vor dem letzten Punkt weich anhalten; die Schritte (ph) folgen immer dem Weg, die Füße rutschen nicht
+  f.an=Math.min(1,(f.an||0)+dt/.3);var L=f.p[0],r=(f.v||RUHIG_V)*dt*(.3+.7*f.an)*(f.p.length>1?1:Math.min(1,.35+Math.hypot(L[0]-f.x,L[1]-f.y)/40));while(f.p.length&&r>0){var q=f.p[0],dx=q[0]-f.x,dy=q[1]-f.y,d=Math.hypot(dx,dy);if(d<=r){f.x=q[0];f.y=q[1];f.p.shift();r-=d;if(!f.p.length&&f.zdi!=null)f.di=f.zdi}else{f.x+=dx/d*r;f.y+=dy/d*r;if(Math.abs(dx)>4)f.di=dx<0?1:0;f.ph+=r/46;r=0}}}
  function szeneFuer(M,fest){var z=M.z,typ,r=z.r;if(z.aus==='raus'||z.aus==='entwischt'||z.aus==='gestellt'){typ=S&&(S.typ==='front'||S.typ==='dach')?S.typ:'front'}else typ=r<0?'front':'raum';if(!bereit)return;var neu=!S||S.key!==schl(typ,r);if(neu)zeig(typ,r);
   if(S.b){root.AT3INNEN.leben(S.b,0,Math.min(3,z.g));raumStand(false,M);truhen(M).forEach(function(q){if(q.raum===S.r&&q.auf)root.AT3INNEN.truhe(S.b,q.nr,1)})}
   if(fest){CZ=null;DUNKEL=0;RUCK=0;if(S.typ==='raum'){SEIL=0;FACKEL=0;TUER=0}else if(!z.aus){TUER=0;SEIL=0;FACKEL=0}stell(M,false);if(z.aus&&z.aus!=='kampf'){FACKEL=z.aus==='gestellt'?1:0;if(z.aus==='gestellt')F.forEach(function(f,i){if(S.typ==='dach'){f.x=250-i*28;f.y=S.f.first}else{f.x=300-i*30;f.y=262+(i&1)*12}f.di=0;f.col=10});else F.forEach(function(f){f.weg=1})}}}
@@ -202,11 +206,11 @@ function bauen(o,ja){
    if(e.gut){yield* warte(.16,function(q){NAH.w=.8+.2*q});ruf('klick',260,70,'#a9f29c',40);yield* warte(.75)}else{var w0=NAH.w;ruf('knack',260,70,'#ff8a70',40);laut(260,180,z.g,1);yield* warte(.75,function(q){NAH.k=1-q;NAH.w=w0*(1-glatt(q*1.6))})}
    sag();yield* warte(.22,function(q){NAH.z=1-glatt(q)});NAH=null;E.wurf.hidden=true;yield* weckruf(M,e);if(z.r!==z0.r){if(S.typ==='front')yield* warte(.35,function(q){TUER=q});yield* wechsel('raum',z.r,M);yield* bisDa()}return}
   if(id==='treten'){F[0].col=8;x=ruecken();yield* warte(.35,function(q){F[0].x+=(x[0]-F[0].x)*q*.3});ruf('bumm',x[0],80,'#ff7a5a',52);laut(x[0],110,z.g,1);TUER=1;RUCK=.8;uh(1);yield* warte(.7);sag();yield* wechsel('raum',z.r,M);yield* bisDa();ruf('wach',260,90,'#ff7a5a',38);yield* warte(.7);return}
-  if(id==='schleichen'){var Q=JSON.parse(JSON.stringify(M));Q.z.q=1;Q.z.r=z0.r;alleGeh(e.gut?Q:Q,120);var kn=false;yield* wuerfeln(p,e,2.1,function(q){uh(q);if(!e.gut&&q>.96&&!kn){kn=true;F.forEach(function(f){f.halt=1})}});if(!e.gut){x=F[0].x;y=F[0].y;ruf('knarr',x,y-66,'#ffb060',38);laut(x,y,z.g,0);sag();yield* warte(.9);F.forEach(function(f){f.halt=0});yield* weckruf(M,e)}else sag();
+  if(id==='schleichen'){var Q=JSON.parse(JSON.stringify(M));Q.z.q=1;Q.z.r=z0.r;alleGeh(Q,VORBEI_V);var kn=false;yield* wuerfeln(p,e,2.1,function(q){uh(q);if(!e.gut&&q>.96&&!kn){kn=true;F.forEach(function(f){f.halt=1})}});if(!e.gut){x=F[0].x;y=F[0].y;ruf('knarr',x,y-66,'#ffb060',38);laut(x,y,z.g,0);sag();yield* warte(.9);F.forEach(function(f){f.halt=0});yield* weckruf(M,e)}else sag();
    if(!z.w){yield* bisDa();yield* warte(.25)}E.wurf.hidden=true;if(z.r!==z0.r&&!z.w){yield* wechsel('raum',z.r,M);yield* bisDa()}return}
   if(id==='still'){F.forEach(function(f){f.col=9});ruf('pst',F[0].x+20,F[0].y-64,'#cfe0ff',34);yield* warte(1.8,uh);DISP.g=z.g;sag();yield* warte(.5);F.forEach(function(f){f.col=null});yield* weckruf(M,e);return}
   if(id==='klinge'){var bi=Math.max(0,(o.haus.raeume[S.r].schlaefer||[]).indexOf(o.haus.nr)),be=P.betten[bi],re=be.blick>0?1:-1,wer=e.folge.length&&e.folge[0].wer!=null?e.folge[0].wer:M.p[M.p.length-1][0],m=F.filter(function(f){return f.id===wer})[0]||F[0];
-   if(m!==F[0]){var vx=F[0].x,vy=F[0].y,vd=F[0].di;geh(F[0],m.x,m.y,m.di,150);geh(m,vx,vy,vd,150);yield* bisDa()}CZ={x:be.x,y:be.y-46,z:1.75};SCH={id:wer,x:be.x+re*150,re:re,f:'steh',y:be.y,a:0,g:.86};
+   if(m!==F[0]){var vx=F[0].x,vy=F[0].y,vd=F[0].di;geh(F[0],m.x,m.y,m.di);geh(m,vx,vy,vd);yield* bisDa()}CZ={x:be.x,y:be.y-46,z:1.75};SCH={id:wer,x:be.x+re*150,re:re,f:'steh',y:be.y,a:0,g:.86};
    yield* wuerfeln(p,e,2.4,function(q){uh(q);SCH.a=Math.min(1,q*4);SCH.x=be.x+re*(150-126*glatt(q/.62));SCH.g=.86+.2*glatt(q/.7);SCH.gehn=q<.62;SCH.f=q<.62?'geh':q<.7?'guard':'hoch'});
    if(e.gut){SCH.f='stich';DUNKEL=.72;root.AT3INNEN.kerze(S.b,0);ruf('leise',be.x,be.y-62,'#cfe0ff',22);E.wurf.hidden=true;yield* warte(.5);root.AT3INNEN.tot(S.b,bi);SCH.a=0;yield* warte(1.1,function(q){DUNKEL=.72*(1-glatt(q))});sag()}
    else{ruf('quietsch',be.x,be.y-62,'#ffb060',24);laut(be.x,be.y,z.g,0);sag();yield* warte(.5);yield* warte(.5,function(q){SCH.a=1-q});E.wurf.hidden=true}SCH=null;CZ=null;yield* warte(.45);yield* weckruf(M,e);if(!z.w){alleGeh(M);yield* bisDa()}return}
@@ -217,8 +221,8 @@ function bauen(o,ja){
    if(e.gut){yield* warte(.16,function(q){NAH.w=.8+.2*q});yield* warte(.3);NAH=null;root.AT3INNEN.truhe(S.b,nr,1);CZ={x:c.x,y:c.y-24,z:1.6};for(i=0;i<16;i++)GOLD.push({x:c.x+(i%8-3.5)*3,y:c.y-16,vx:(i%8-3.5)*13+(i>7?4:-4),vy:-88-(i*37%50),t:-(i%4)*.05,b:c.y+6+(i*7%12)});var be2=o.haus.beute[z0.tn];sag();if(be2&&be2.gold)RUFE.push({s:'+'+t('gold',{n:be2.gold}),x:kl(c.x,70,450),y:c.y-54,c:'#ffe07a',t:0,gr:24,lang:1.3});yield* warte(1.2);CZ=null;yield* warte(.3)}
    else{ruf('klemmt',260,90,'#ff8a70',40);laut(c.x,c.y,z.g,0);sag();yield* warte(.8,function(q){NAH.k=1-q;NAH.w=.4*(1-q)});NAH=null}E.wurf.hidden=true;yield* weckruf(M,e);if(!z.w){alleGeh(M);yield* bisDa()}return}
   if(id==='raus'){if(p!=null){yield* wuerfeln(p,e,1.5,uh);if(!e.gut){ruf('knarr',F[0].x,F[0].y-66,'#ffb060',38);laut(F[0].x,F[0].y,z.g,0)}yield* warte(.5);E.wurf.hidden=true}else uh(1);if(!z.aus){sag();yield* weckruf(M,e);return}
-   if(S.typ!=='front'){yield* wechsel('front',-1,M);TUER=0;F.forEach(function(f,n){f.x=113;f.y=219;f.weg=1;f.p=[]});yield* warte(.3,function(q){TUER=q});F.forEach(function(f,n){f.weg=0;f.warte=n*.3;f.p=[[113+(n&1)*6,240],[-60,264]];f.v=120;f.zdi=1});yield* warte(.4+F.length*.3);yield* warte(.5,function(q){TUER=1-q})}
-   else F.forEach(function(f,n){f.warte=n*.2;f.p=[[-60,262]];f.v=130;f.zdi=1});yield* bisDa();return}
+   if(S.typ!=='front'){yield* wechsel('front',-1,M);TUER=0;F.forEach(function(f,n){f.x=113;f.y=219;f.weg=1;f.p=[]});yield* warte(.3,function(q){TUER=q});F.forEach(function(f,n){f.weg=0;f.warte=n*.45;f.p=[[113+(n&1)*6,240],[-60,264]];f.v=95;f.zdi=1});yield* warte(.5+F.length*.45);yield* warte(.5,function(q){TUER=1-q})}
+   else F.forEach(function(f,n){f.warte=n*.35;f.p=[[-60,262]];f.v=95;f.zdi=1});yield* bisDa();return}
   if(id==='kampf'){F.forEach(function(f){f.col='guard'});RUCK=.3;yield* warte(.9);return}
   // Flucht: Tür, Fenster oder Dach. Gelingt es, sind sie weg; sonst kommen die Fackeln
   yield* wuerfeln(p,e,1.5,uh,true);yield* warte(.35);E.wurf.hidden=true;yield* wechsel(id==='dach'?'dach':'front',-1,M);
