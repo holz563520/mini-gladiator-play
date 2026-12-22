@@ -67,6 +67,10 @@ function frei(z,a,id){var P=PERS(),r=a.per[id],c=z.per&&P.finde(z.per,id);if(SMH
 function stadt(F,k){var s=String(k),i=F.ro.indexOf(k);if(i>=0)F.ro.splice(i,1);F.ro.push(k);if(!F.ruf[s])F.ruf[s]=[0,0];
  while(F.ro.length>MAX_RUF){var o=String(F.ro.shift());delete F.ruf[o];delete F.tot[o];if(F.td)delete F.td[o];if(F.rs)for(var j=0;j<SCHULEN;j++)delete F.rs[o+'.'+j]}return s}
 
+// WL10: Gladiatoren einer Gastschule, die auf der Straße gefallen sind ([[Stadt, Nummer]] aus wegbeute.js zeugen().schule): eintragen wie nach einem Gastspiel, jeden nur einmal
+function gefallen(z,L){var F=z.gla.fa||(z.gla.fa=neu());L.forEach(function(e){var h=stadt(F,e[0]),T=F.tot[h]||(F.tot[h]=[]),TD=F.td||(F.td={}),D=TD[h]||(TD[h]=T.map(function(){return -1})),sn=Math.floor(e[1]/BLOCK),i;if(T.indexOf(e[1])>=0)return;T.push(e[1]);D.push(tagVon(z.tick));
+ if(T.filter(function(v){return Math.floor(v/BLOCK)===sn}).length>KADER*4)for(i=0;i<T.length;i++)if(Math.floor(T[i]/BLOCK)===sn){T.splice(i,1);D.splice(i,1);break}})}
+
 // ── Knoten: parknächster Ort (parkreise.js knoten, ohne Parkliste wie dort um den Startplatz gesucht, gemerkt) und Ort der Stadt (k = Knotenindex) ──
 var KN={};
 function parkKn(z,a){var P=PR();if(z.prk&&P&&P.knoten)return P.knoten(z,0);var A=z.wg&&z.wg.ans;if(!A||!A.kopf||!A.orte)return null;
@@ -206,7 +210,7 @@ function ausStand(d){if(d==null)return null;if(!d||d.format!==STAND||!Array.isAr
  return dazu({n:d.n|0||1,zug:JSON.parse(JSON.stringify(d.zug)),buch:{erledigt:Object.assign({},d.buch.erledigt)},letzt:d.letzt&&typeof d.letzt==='object'?JSON.parse(JSON.stringify(d.letzt)):null,
   ruf:JSON.parse(JSON.stringify(d.ruf)),ro:d.ro.slice(),tot:JSON.parse(JSON.stringify(d.tot)),meld:null},d)}
 
-var FA={STAND:STAND,MAXZ:MAXZ,MAXT:MAXT,KADER:KADER,TAG:TAG,RUHM_SIEG:RUHM_SIEG,A_FORT:A_FORT,ARTEN:ARTEN,neu:neu,befehl:befehl,schritt:schritt,kurz:kurz,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand,
+var FA={gefallen:gefallen,STAND:STAND,MAXZ:MAXZ,MAXT:MAXT,KADER:KADER,TAG:TAG,RUHM_SIEG:RUHM_SIEG,A_FORT:A_FORT,ARTEN:ARTEN,neu:neu,befehl:befehl,schritt:schritt,kurz:kurz,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand,
  weg:weg,verkehr:verkehr,preis:preis,kaderNr:kaderNr,gegnerNr:gegnerNr,totVon:totVon,preisZug:preisZug,satz:satz,zugLos:zugLos,zugHeim:zugHeim,buchen:buchen,meile:meile,frei:frei,_parkKn:parkKn,BLOCK:BLOCK,
  aus:function(v){if(v!=null)AUS=!!v;FA.AUS=AUS;return AUS}};
 FA.AUS=AUS;

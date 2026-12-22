@@ -114,8 +114,8 @@ function beenden(z,i){var g=z.rei,s=g.info[i]&SOLD_BIT;if(RS().abbrechen(z,i)&&s
 function zurLauer(z,b){b.st=LAUERT;b.fund=null;b.kampf=null;b.frist=0;b.kommt=[];b.blick=z.tick;if(b.sold)soldatenDa(z,b)}
 function soldatenDa(z,b){var s=b.sold;b.sold=null;b.st=FUND;b.kommt=[];b.fund={platz:-1,kenn:s.nr,t:z.tick,klasse:'soldaten',art:'',n:s.n,rueck:0,soldaten:1};b.frist=z.tick+D().warten;notiz(z,{was:'soldiers',n:s.n})}
 function blicken(z,b){var P=WPO(),L=[];if(!P||!z.rei)return[];try{L=P.passanten(z,b.e,b.f,z.tick,z.tick+D().blick)||[]}catch(e){if(root.console)console.warn('Ambush:',e)}
- return L.filter(function(p){return !!BIT[p.klasse]&&ganz(p.platz,0,M31)&&ganz(p.t,z.tick,M31)}).slice(0,MAX_KOMMT).map(function(p){return{platz:p.platz,kenn:p.kenn|0,t:p.t,klasse:p.klasse,art:String(p.art==null?'':p.art).slice(0,30),n:p.n|0,rueck:p.rueck?1:0,soldaten:0}})}
-function verlust(z,b,grund){b.verloren=kurzV(b.v);b.v=leer();b.grund=grund}
+ return L.filter(function(p){return !!BIT[p.klasse]&&ganz(p.platz,0,M31)&&ganz(p.t,z.tick,M31)}).slice(0,MAX_KOMMT).map(function(p){return{platz:p.platz,kenn:p.kenn|0,t:p.t,klasse:p.klasse,art:String(p.art==null?'':p.art).slice(0,30),n:p.n|0,rueck:p.rueck?1:0,ri:p.ri===-1?-1:1,soldaten:0}})}
+function verlust(z,b,grund){offen(z.gla.wl).forEach(function(o){if(o.q===b.q&&o.sieg)o.sieg=0});b.verloren=kurzV(b.v);b.v=leer();b.grund=grund}
 function heim(z,b,grund){var h=start(z);if(grund)b.grund=grund;b.st=HEIMWEG;b.fund=null;b.kampf=null;b.kommt=[];b.sold=null;b.frist=0;gehe(z,b,h[0],h[1]);notiz(z,{was:'home',grund:b.grund})}
 function fliehen(z,b){verlust(z,b,'ran');heim(z,b,'ran')}
 function ende(z,b){var W=z.gla.wl;W.letzt={q:b.q,grund:b.grund,heim:b.ids.length,tote:b.tote,kaempfe:b.kaempfe,siege:b.siege,verloren:b.verloren,tag0:Math.floor(b.los/TAG),tag:tagVon(z)};W.b=null;notiz(z,{was:'end',grund:b.grund})}
@@ -131,6 +131,7 @@ function schritt(z){var W=wl(z);if(!W)return;var b=W.b;if(z.tick%20&&!(b&&b.st==
   if(b){var L=lebende(z,b.ids);if(L.length<b.ids.length){b.ids=L;anders(z)}if(!L.length&&b.st!==KAMPF){aufloesen(z,b);b=null}}
   var d=tagVon(z);(b?b.ids:[]).concat.apply(b?b.ids:[],W.tr.map(function(t){return t.ids})).forEach(function(id){var r=z.gla.per[id];if(r&&r.fut!==d)r.fut=d});      // wer fort ist, trainiert nicht (training.js, wie fuhren.js)
   if(W.depot&&z.tick%500===0)einraeumen(z,W);
+  if(W.offen&&W.offen.length&&z.tick-W.offen[0].tick>OFFEN_TAGE*TAG&&W.offen[0].sieg>=0){W.offen.shift();anders(z)}
   traeger(z,W);alarm(z,W)}
  b=W.b;if(!b)return;
  if(!VOR){VOR=true;var G=AUS?null:WBE();if(G&&G.laden&&!G.AUS)G.laden().then(null,function(){})}      // WL2: Leute und Zahlen laden, solange die Bande noch läuft; der erste Fund braucht sie sofort
@@ -138,10 +139,10 @@ function schritt(z){var W=wl(z);if(!W)return;var b=W.b;if(z.tick%20&&!(b&&b.st==
  if(b.st===HIN||b.st===ZIEHT){if(z.tick>=b.an){notiz(z,{was:b.st===HIN?'there':'moved'});zurLauer(z,b)}else return}
  if(b.st===HEIMWEG){if(z.tick>=b.an){freigeben(z,b.ids);insDepot(z,W,b.v);ende(z,b)}return}
  if(b.st===FUND){if(b.fund.soldaten){if(z.tick>=b.frist)fliehen(z,b)}else if(!reise(z,b.fund)){notiz(z,{was:'gone',klasse:b.fund.klasse});zurLauer(z,b)}else if(z.tick>=b.frist){notiz(z,{was:'passed',klasse:b.fund.klasse});b.ruhe=z.tick+D().ruhe;zurLauer(z,b)}return}
- if(b.st===KAMPF){if(z.tick>=b.frist){var s=b.kampf.soldaten;notiz(z,{was:'scattered',klasse:b.kampf.klasse});if(s)fliehen(z,b);else zurLauer(z,b)}return}
+ if(b.st===KAMPF){if(z.tick>=b.frist){var s=b.kampf.soldaten;notiz(z,{was:'scattered',klasse:b.kampf.klasse});kistenSieg(z.gla.wl,b.kampf.k,0);if(s)fliehen(z,b);else zurLauer(z,b)}return}
  if(b.sold){soldatenDa(z,b);return}
  if(z.tick>=b.blick&&z.tick%20===0){b.kommt=blicken(z,b);b.blick=z.tick+D().blick}
- while(b.kommt.length&&b.kommt[0].t<=z.tick){var p=b.kommt.shift();if(p.t<b.ruhe||!(BIT[p.klasse]&b.fuer)||!reise(z,p)||eigene(z,p)||!b.ids.some(function(id){return gesund(z,id)}))continue;
+ while(b.kommt.length&&b.kommt[0].t<=z.tick){var p=b.kommt.shift();if(p.t<b.ruhe||!(BIT[p.klasse]&b.fuer)||!reise(z,p)||eigene(z,p)||!b.ids.some(function(id){return gesund(z,id)})||keinZiel(z,p))continue;
   b.st=FUND;b.fund=p;b.kommt=[];b.frist=z.tick+D().warten;notiz(z,{was:'find',klasse:p.klasse,n:p.n});return}}
 // niemand mehr da: das Versteck ist verloren
 function aufloesen(z,b){verlust(z,b,'dead');b.ids=[];ende(z,b)}
@@ -160,27 +161,43 @@ function traeger(z,W){W.tr.slice().forEach(function(t){var L=lebende(z,t.ids),b=
  if(b.st===HIN||b.st===ZIEHT||b.st===KAMPF){t.x0=t.x;t.y0=t.y;t.an=z.tick+20;return}      // wartet am Treffpunkt
  b.ids=b.ids.concat(t.ids);raus()})}
 
+// ── WL10: Ladung überfallener Wagen, die der Marktkern noch wegnehmen muss ──
+// Der Marktkern legt die Ladung einer Reise erst am Ende ihres Abfahrtstags fest; bis dahin sind die Kisten „zugenagelt“. Je Überfall ein Eintrag {k, q, schl, da, sieg, tick}: da 0 = Ladung noch unbekannt, 1 = entschieden
+// (steht in kampf.ladung oder ist schon im Versteck), im Marktkern aber vielleicht noch nicht weggenommen; sieg −1 = Kampf läuft, 0 = nichts für die Bande, 1 = gehört der Bande. weglauf.js fragt den Marktkern und schickt
+// wlKisten {k, waren} (genau einmal, dann da 1), nimmt sie dort weg und meldet {k, ab:1}: Eintrag erledigt. Neu geladen geht es an genau dieser Stelle weiter
+var MAX_OFFEN=40,OFFEN_TAGE=5;
+function offen(W){return W.offen||(W.offen=[])}
+function kistenSieg(W,k,s){offen(W).forEach(function(o){if(o.k===k)o.sieg=s})}
+function kisten(z,W,w){var L=offen(W),o=L.filter(function(o){return o.k===w.k})[0];if(!o)return;if(w.ab){if(o.da){L.splice(L.indexOf(o),1);anders(z)}return}
+ if(o.da||o.sieg<0||!w.waren)return;o.da=1;if(!o.sieg){anders(z);return}var v=sauber({waren:w.waren.map(function(e){return[e[0],e[1],Math.max(1,e[2]),e[3]]})}),b=W.b,n=last(v);if(b&&b.q===o.q)rein(b.v,v);else insDepot(z,W,v);
+ notiz(z,{was:'crates',n:n,name:v.waren.length?v.waren.slice().sort(function(a,c){return c[3]-a[3]})[0][1]:'',daheim:b&&b.q===o.q?0:1})}
+function okOffen(o){return obj(o)&&ganz(o.k,1,M31)&&txt(o.q,40)&&Array.isArray(o.schl)&&o.schl.length===7&&o.schl.every(function(v){return ganz(v,-M31,M31)})&&(o.da===0||o.da===1)&&ganz(o.sieg,-1,1)&&ganz(o.tick,0,M31)}
+
 // ── Befehle ──
 function okIds(L){return Array.isArray(L)&&L.length>=1&&L.length<=D().mann&&L.every(function(i,j){return ganz(i,1,M31)&&L.indexOf(i)===j})}
+// WL10: Ladung der Karren, wie sie beim Angriff war (Marktkern „ladung“), als [[Ware, Name, Menge, Wert]]. Sie steht im selben Befehl wie der Angriff: Kein Stand kennt den Angriff ohne seine Ladung
+function okLadung(L){return L==null||Array.isArray(L)&&L.length<=64&&L.every(okWare)}
 function okQ(w){return obj(w)&&txt(w.q,40)&&!!w.q}
 function okXY(w){return ganz(w.x,0,WX-1)&&ganz(w.y,0,M31)}
 function okWas(u){return u==null||u==='alles'||obj(u)&&(u.waren==null||Array.isArray(u.waren)&&u.waren.length<=64&&u.waren.every(function(e,i){return Array.isArray(e)&&e.length===2&&txt(e[0],40)&&ganz(e[1],1,1e9)&&!u.waren.some(function(f,j){return j<i&&f[0]===e[0]})}))&&
  ['gold','stuecke','ochsen','karren'].every(function(k){return u[k]==null||ganz(u[k],0,1e9)})}
-function okZeugen(s){var N=function(v){return v==null||ganz(v,0,1000)||Array.isArray(v)&&v.length<=1000};return s==null||obj(s)&&N(s.sofort)&&N(s.spaeter)&&(s.tote==null||Array.isArray(s.tote)&&s.tote.length<=64&&s.tote.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],0,1048575)&&ganz(e[1],0,4194303)}))}
+function okZeugen(s){var N=function(v){return v==null||ganz(v,0,1000)||Array.isArray(v)&&v.length<=1000};return s==null||obj(s)&&N(s.sofort)&&N(s.spaeter)&&(s.tote==null||Array.isArray(s.tote)&&s.tote.length<=64&&s.tote.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],0,1048575)&&ganz(e[1],0,4194303)}))&&(s.schule==null||Array.isArray(s.schule)&&s.schule.length<=12&&s.schule.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],0,1048575)&&ganz(e[1],0,4194303)}))}
 var ARTEN={
  wlLos:function(w){return okQ(w)&&okXY(w)&&okIds(w.ids)&&ganz(w.fuer,1,15)},
  wlFuer:function(w){return okQ(w)&&ganz(w.fuer,1,15)},
- wlWahl:function(w){return okQ(w)&&['angriff','weiter','flucht'].indexOf(w.wahl)>=0},
+ wlWahl:function(w){return okQ(w)&&['angriff','weiter','flucht'].indexOf(w.wahl)>=0&&okLadung(w.ladung)},
  wlErgebnis:function(w){return okQ(w)&&ganz(w.k,1,M31)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=D().mann&&w.einheiten.every(function(e){return obj(e)&&txt(e.key,40)&&(e.g===null||istG(e.g))})&&okBeute(w.beute)&&okZeugen(w.zeugen)&&KA().killsOk(w.wk)},
  wlUmzug:function(w){return okQ(w)&&okXY(w)},
  wlSchicken:function(w){return okQ(w)&&okIds(w.ids)&&okWas(w.was)},
- wlHeim:function(w){return okQ(w)}};
+ wlHeim:function(w){return okQ(w)},
+ wlKisten:function(w){return obj(w)&&ganz(w.k,1,M31)&&(w.ab===1||Array.isArray(w.waren)&&okLadung(w.waren))}};
 function befehl(z,art,w){var a=z.gla;if(!a||!a.platz||!ARTEN[art])return;var W=a.wl;if(!W){if(art!=='wlLos')return;W=a.wl=neu()}haken();
  if(art==='wlLos'){melde(z,art,w.q,losziehen(z,W,w));return}
+ if(art==='wlKisten'){kisten(z,W,w);return}
  var b=W.b;if(!b||b.q!==w.q)return;
  if(art==='wlErgebnis'){if(b.st===KAMPF&&b.kampf.k===w.k)ergebnis(z,W,b,w);return}
  if(art==='wlFuer'){b.fuer=w.fuer;if(b.st===FUND&&!b.fund.soldaten&&!(BIT[b.fund.klasse]&w.fuer))zurLauer(z,b);melde(z,art,w.q);return}
- if(art==='wlWahl'){if(b.st===FUND)melde(z,art,w.q,wahl(z,W,b,w.wahl));return}
+ if(art==='wlWahl'){if(b.st===FUND)melde(z,art,w.q,wahl(z,W,b,w.wahl,w.ladung));return}
  melde(z,art,w.q,art==='wlUmzug'?umzug(z,W,b,w):art==='wlSchicken'?schicken(z,W,b,w):heimgehen(z,b))}
 // Straße unter dem Finger und ob dort gerade Soldaten wachen: {p} oder {grund}
 function posten(z,W,w){var P=WPO(),A=WAL();if(!P||!RS()||!z.rei||!z.wg||!RS().netzWeltkern(z))return{grund:'not_ready'};var p=P.finde(z,w.x,w.y);if(!p||p.grund||!ganz(p.e,0,M31))return{grund:p&&p.grund||'no_road'};
@@ -189,14 +206,17 @@ function losziehen(z,W,w){if(AUS)return'off';if(W.b||W.tr.length)return'busy';if
  var o=posten(z,W,w);if(o.grund)return o.grund;var h=start(z),p=o.p;fortSchicken(z,w.ids);
  var b=W.b={q:w.q,st:HIN,e:p.e,f:p.f|0,x:h[0],y:h[1],x0:h[0],y0:h[1],ab:z.tick,an:z.tick,los:z.tick,ids:w.ids.slice(),fuer:w.fuer,ruhe:0,blick:0,frist:0,kommt:[],fund:null,kampf:null,sold:null,v:leer(),grund:'',tote:[],kaempfe:0,siege:0,verloren:null};
  gehe(z,b,p.x|0,p.y|0,D().mindestens);notiz(z,{was:'out',n:b.ids.length});return''}
-function gruppeVon(z,W,f){try{var G=f.soldaten?WAL()&&WAL().soldaten?WAL().soldaten(z,W.al,f.kenn):null:WBE()?WBE().gruppe(z,f.platz,f.kenn):null;return G?kopie(G):null}catch(e){if(root.console)console.warn('Ambush group:',e);return null}}
-function wahl(z,W,b,w){var f=b.fund;
+// WL10: Wen wegbeute.js grundsätzlich nicht hergibt (nur Kinder, eigene Leute, schon weg), meldet die Bande gar nicht erst. 'loading' heißt nur „gleich“
+function keinZiel(z,f){var B=f.soldaten?null:WBE();if(!B||!B.grund)return'';try{var g=B.grund(z,f.platz,f.kenn);return g&&g!=='loading'&&g!=='off'?g:''}catch(e){return''}}
+function gruppeVon(z,W,f){try{var G=f.soldaten?WAL()&&WAL().soldaten?WAL().soldaten(z,W.al,f.kenn):null:WBE()?WBE().gruppe(z,f.platz,f.kenn):null;if(G)G=kopie(G);if(G&&f.soldaten&&WBE()&&WBE().fuelle)WBE().fuelle(z,G)/* WL10: Alter, Statur, Heimat der Soldaten */;return G}catch(e){if(root.console)console.warn('Ambush group:',e);return null}}
+function wahl(z,W,b,w,ladung){var f=b.fund;
  if(w!=='angriff'){if(f.soldaten)fliehen(z,b);else{b.ruhe=z.tick+D().ruhe;zurLauer(z,b)}return''}
  if(!f.soldaten&&!reise(z,f)){zurLauer(z,b);return'gone'}
  var ids=b.ids.filter(function(id){return gesund(z,id)});if(!ids.length)return'nobody';
  var G=gruppeVon(z,W,f);if(!G||JSON.stringify(G).length>MAX_GRUPPE)return'not_ready';
  if(!f.soldaten){var j=partner(z,f.platz);beenden(z,f.platz);if(j>=0)beenden(z,j)}
- var k=++W.k;b.st=KAMPF;b.fund=null;b.frist=z.tick+D().kampf;b.kampf={k:k,platz:f.platz,kenn:f.kenn,klasse:f.klasse,soldaten:f.soldaten,seed:mix((z.wg.seed>>>0)^Math.imul(f.kenn+1,0x9e3779b1)^f.soldaten)||1,ids:ids,gruppe:G};return''}
+ var k=++W.k;b.st=KAMPF;b.fund=null;b.frist=z.tick+D().kampf;b.kampf={k:k,platz:f.platz,kenn:f.kenn,klasse:f.klasse,soldaten:f.soldaten,seed:mix((z.wg.seed>>>0)^Math.imul(f.kenn+1,0x9e3779b1)^f.soldaten)||1,ids:ids,gruppe:G,ri:f.ri===-1?-1:1,ladung:f.soldaten||!ladung?null:kopie(ladung)};
+ if(!f.soldaten&&G.wagen&&Array.isArray(G.schl)){var N={k:k,q:b.q,schl:G.schl.slice(0,7),da:ladung?1:0,sieg:-1,tick:z.tick},OF=offen(W);if(okOffen(N)){OF.push(N);while(OF.length>MAX_OFFEN)OF.shift()}}return''}
 function stoert(b){return b.st===KAMPF?'fight':b.st===HEIMWEG?'going_home':b.st===FUND&&b.fund.soldaten||b.sold?'soldiers':''}
 function umzug(z,W,b,w){if(AUS)return'off';var g=stoert(b);if(g)return g;if(b.st===HIN||b.st===ZIEHT)return'moving';var o=posten(z,W,w);if(o.grund)return o.grund;var p=o.p;if(p.e===b.e&&weit(b.x,b.y,p.x,p.y)<1)return'same';
  b.st=ZIEHT;b.fund=null;b.kommt=[];b.frist=0;b.ruhe=0;b.e=p.e;b.f=p.f|0;gehe(z,b,p.x|0,p.y|0,D().mindestens);return''}
@@ -217,7 +237,7 @@ function ergebnis(z,W,b,w){var a=z.gla,P=PERS(),K=b.kampf,k={},id='wl'+K.k,name=
   if(zs.tot||p.g.dead){var nm=String(p.g.name||'?').slice(0,80),r=a.ar;if(TOB())TOB().eintragen(z,{g:p.g,r:p,pid:i,e:e,ursache:zs.ursache,ort:ort,kampf:name,skulls:skulls});
    if(P.finde(z.per,i))P.weg(z,i);delete a.per[i];b.tote.push(nm);if(r&&r.gef){r.gef.push({name:nm,ursache:String(zs.ursache||'').slice(0,120),tag:tagVon(z),kampf:name,skulls:skulls});if(r.gef.length>MAX_GEF)r.gef.shift()}return}
   var hp=Math.round(+zs.leben);p.hp=hp>=0&&hp<=100?hp:100;p.ruht=zs.schwer?1:0});
- b.ids=lebende(z,b.ids);b.kaempfe++;var sieg=w.sieger===0&&b.ids.length>0;if(sieg)b.siege++;
+ b.ids=lebende(z,b.ids);b.kaempfe++;var sieg=w.sieger===0&&b.ids.length>0;if(sieg)b.siege++;kistenSieg(W,K.k,sieg?1:0);
  totBuchen(z,id,w.zeugen);if(sieg&&w.beute)rein(b.v,sauber(w.beute));
  var s=w.zeugen||{},A=WAL(),N=function(v){return Array.isArray(v)?v.length:v|0};if(A&&A.melde&&(N(s.sofort)+N(s.spaeter)>0||K.soldaten&&sieg)){if(!W.al)W.al=A.neu();try{A.melde(z,W.al,{e:b.e,x:b.x,y:b.y,sofort:s.sofort||0,spaeter:s.spaeter||0,gruppe:K.gruppe,sieger:sieg?0:1})}catch(e){if(root.console)console.warn('Alarm:',e)}}
  notiz(z,{was:sieg?'won':'lost',klasse:K.klasse,k:K.k});
@@ -225,18 +245,22 @@ function ergebnis(z,W,b,w){var a=z.gla,P=PERS(),K=b.kampf,k={},id='wl'+K.k,name=
  if(K.soldaten&&!sieg){fliehen(z,b);return}
  b.ruhe=z.tick+D().ruhe;zurLauer(z,b)}
 // Tote fehlen in ihrem Ort und werden ersetzt wie nach einem Angriff (dealwithit.js, Preis 0), je Ort höchstens 12 auf einmal
-function totBuchen(z,q,s){var X=DWM(),O={};if(!X||!s||!s.tote||!s.tote.length)return;s.tote.forEach(function(e){(O[e[0]]=O[e[0]]||[]).push(e[1])});if(!z.bau&&BAU())z.bau=BAU().neu();
+function totBuchen(z,q,s){var FAR=s&&s.schule&&s.schule.length?mod('AT3FREMDARENA','fremdarena.js'):null;if(FAR&&FAR.gefallen)FAR.gefallen(z,s.schule);      // WL10: tote Gladiatoren einer Gastschule treten nie wieder an
+ var X=DWM(),O={};if(!X||!s||!s.tote||!s.tote.length)return;s.tote.forEach(function(e){(O[e[0]]=O[e[0]]||[]).push(e[1])});if(!z.bau&&BAU())z.bau=BAU().neu();
  Object.keys(O).forEach(function(k){for(var i=0;i<O[k].length;i+=12){var T=O[k].slice(i,i+12);X.befehl(z,'dwi',{k:+k,h:'angreifen',a:'',q:q,ziel:{art:'gruppe',id:q},preis:0,per:[],gef:[],ein:[],ger:[],bez:[],kon:[],pat:[],tot:T,nf:T.map(function(n){return[n,-1]})},null)}})}
 
 // ── Auskunft ──
 // kurz: Meldung bei jeder Änderung. st 0 = keine Bande draußen. x0, y0, ab, x, y, an = laufende Strecke (Lage zu jeder Zeit: lage(). Nur beim Heimweg ist x, y der Ludus)
 function versteck(v,n){return{waren:v.waren,gold:v.gold,stuecke:v.stuecke,ochsen:v.ochsen,karren:v.karren,last:last(v),platz:traglast(n,v)}}
 function kurz(z){var W=wl(z);if(!W)return null;var b=W.b,A=WAL(),al=[];if(W.al&&A&&A.lage)try{al=A.lage(z,W.al)||[]}catch(e){}
- var R={n:W.n,st:b?b.st:0,traeger:W.tr.map(function(t){return{ids:t.ids,an:t.an,st:t.st,ab:t.ab,x0:t.x0,y0:t.y0,x:t.x,y:t.y,last:last(t.v),karren:t.v.karren,ochsen:t.v.ochsen.length}}),alarm:al,depot:W.depot,letzt:W.letzt,log:W.log,meld:W.meld};
+ var R={n:W.n,st:b?b.st:0,traeger:W.tr.map(function(t){return{ids:t.ids,an:t.an,st:t.st,ab:t.ab,x0:t.x0,y0:t.y0,x:t.x,y:t.y,last:last(t.v),karren:t.v.karren,ochsen:t.v.ochsen.length}}),alarm:al,depot:W.depot,letzt:W.letzt,log:W.log,meld:W.meld,offen:W.offen||[]};
  if(b){['q','x','y','e','f','an','ab','x0','y0','ids','fuer','frist','grund','tote','kaempfe','siege'].forEach(function(k){R[k]=b[k]});R.fund=b.fund;R.kampf=b.kampf?{k:b.kampf.k,klasse:b.kampf.klasse,soldaten:b.kampf.soldaten,seed:b.kampf.seed,ids:b.kampf.ids}:null;R.versteck=versteck(b.v,b.ids.length)}
  return kopie(R)}
 // Frage „wegelager“: wie oben, bei einem Fund oder Kampf dazu die Gruppe (WL2, WL4) und die 1.0-Daten der Kämpfer
-function daten(z){var R=kurz(z);if(!R||!R.st||!R.fund&&!R.kampf)return R;var W=wl(z),b=W.b;R.gruppe=b.kampf?kopie(b.kampf.gruppe):gruppeVon(z,W,b.fund);
+// WL10: bei Kampf dazu ladung und tick (Angriff, für die Tageszeit), richtung = Laufrichtung der Opfer; o.stueck = auch das Kartenstück unter dem Versteck (fangplatz.js ueberfall)
+function stueck(z,x,y){var w=z.wg,G=mod('AT3WG','weltgen.js'),cx=x>>6,cy=y>>6,p=w&&w.stuecke&&w.stuecke.get(cx*8192+cy);if(!p&&G&&w&&w.ans&&w.ans.E&&w.ans.bio)try{p=G.stueck(w.seed>>>0,w.ans,cx,cy)}catch(e){}return p?new Uint8Array(p.subarray(0,16384)):null}
+function daten(z,o){var R=kurz(z);if(!R||!R.st||!R.fund&&!R.kampf)return R;var W=wl(z),b=W.b,P=WPO(),ri=(b.kampf||b.fund).ri===-1?-1:1,O=null;try{O=P&&P.ort?P.ort(z,b.e,b.f):null}catch(e){}R.richtung=O?[O.rx*ri,O.ry*ri]:null;
+ if(b.kampf){R.kampf.ladung=b.kampf.ladung?kopie(b.kampf.ladung):null;R.kampf.tick=b.frist-D().kampf}if(o&&o.stueck)R.stueck=stueck(z,b.x,b.y);R.gruppe=b.kampf?kopie(b.kampf.gruppe):gruppeVon(z,W,b.fund);if(!R.gruppe&&b.fund)R.keinZiel=keinZiel(z,b.fund);
  R.kader=(b.kampf?b.kampf.ids:b.ids.filter(function(id){return gesund(z,id)})).map(function(id){var p=z.gla.per[id];return p&&p.g?kopie({pid:id,gv:p.gv|0,g:p.g,her:p.her,geb:p.geb,hp:p.hp==null?100:p.hp}):null}).filter(Boolean);return R}
 
 // ── Fingerabdruck und Spielstand ──
@@ -245,10 +269,10 @@ function nichts(W){return !W||!W.b&&!W.tr.length&&!W.depot&&!(W.al&&alStand(W.al
 function abdruck(W,f){if(nichts(W))return;f(-7403);f(W.n);f(W.k);f(Object.keys(W.buch.erledigt).length);
  var T=function(s){s=String(s);var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)},V=function(v){if(!v){f(-1);return}v.waren.forEach(function(e){T(e[0]);f(e[2]);f(Math.round(e[3]))});f(v.gold);f(v.karren);f(v.ochsen.length);v.stuecke.forEach(function(s){T(s.id)})},
   X=function(t){f(t.st);[t.x,t.y,t.x0,t.y0,t.ab,t.an].forEach(f);t.ids.forEach(f);V(t.v)},b=W.b;f(b?1:0);
- if(b){T(b.q);X(b);[b.e,b.f,b.los,b.fuer,b.ruhe,b.blick,b.frist,b.kommt.length,b.tote.length,b.kaempfe,b.siege,b.sold?b.sold.nr+1:0].forEach(f);b.kommt.concat(b.fund||[]).forEach(function(p){f(p.platz);f(p.kenn);f(p.t);f(p.soldaten)});if(b.kampf){f(b.kampf.k);f(b.kampf.kenn);f(b.kampf.seed);b.kampf.ids.forEach(f)}}
- f(W.tr.length);W.tr.forEach(X);V(W.depot);var s=W.al&&alStand(W.al);if(s)T(JSON.stringify(s))}
+ if(b){T(b.q);X(b);[b.e,b.f,b.los,b.fuer,b.ruhe,b.blick,b.frist,b.kommt.length,b.tote.length,b.kaempfe,b.siege,b.sold?b.sold.nr+1:0].forEach(f);b.kommt.concat(b.fund||[]).forEach(function(p){f(p.platz);f(p.kenn);f(p.t);f(p.soldaten)});if(b.kampf){f(b.kampf.k);f(b.kampf.kenn);f(b.kampf.seed);b.kampf.ids.forEach(f);if(b.kampf.ladung)b.kampf.ladung.forEach(function(e){T(e[0]);f(e[2])})}}
+ f(W.tr.length);W.tr.forEach(X);V(W.depot);if(W.offen&&W.offen.length)T(JSON.stringify(W.offen));var s=W.al&&alStand(W.al);if(s)T(JSON.stringify(s))}
 function alStand(al){var A=WAL();return A&&A.stand?A.stand(al):al}
-function stand(W){if(nichts(W))return null;var r=kopie({format:STAND,n:W.n,k:W.k,b:W.b,tr:W.tr,depot:W.depot,buch:W.buch,letzt:W.letzt,log:W.log});var s=W.al&&alStand(W.al);if(s)r.al=kopie(s);if(W.los)r.los=1;return r}
+function stand(W){if(nichts(W))return null;var r=kopie({format:STAND,n:W.n,k:W.k,b:W.b,tr:W.tr,depot:W.depot,buch:W.buch,letzt:W.letzt,log:W.log});var s=W.al&&alStand(W.al);if(s)r.al=kopie(s);if(W.los)r.los=1;if(W.offen&&W.offen.length)r.offen=kopie(W.offen);return r}
 function okStrecke(t){return ganz(t.x,0,WX-1)&&ganz(t.x0,0,WX-1)&&['y','y0','ab','an'].every(function(k){return ganz(t[k],0,M31)})}
 function okLeute(L,min){return Array.isArray(L)&&L.length>=min&&L.length<=D().mann&&L.every(function(i,j){return ganz(i,1,M31)&&L.indexOf(i)===j})}
 function okPass(p){return obj(p)&&ganz(p.platz,-1,M31)&&ganz(p.kenn,-M31-1,M31)&&ganz(p.t,0,M31)&&!!BIT[p.klasse]&&txt(p.art,30)&&ganz(p.n,-M31,M31)&&(p.soldaten===0||p.soldaten===1)}
@@ -259,8 +283,9 @@ function okTraeger(t){return okQ(t)&&(t.st===1||t.st===2)&&okStrecke(t)&&okLeute
 // Nie ein Grund, das Spiel nicht zu laden: Was unlesbar ist, fällt weg. los = beim nächsten Blick ist jeder wieder daheim, der als fort gilt, ohne irgendwo dabei zu sein
 function ausStand(d){if(d==null)return null;var W=neu(),los=!obj(d)||!!d.los;if(!obj(d)){W.los=1;return W}
  var ok=d.format===STAND&&obj(d.buch)&&obj(d.buch.erledigt);W.n=ganz(d.n,0,M31)?d.n:0;W.k=ganz(d.k,0,M31)?d.k:0;if(ok)W.buch.erledigt=kopie(d.buch.erledigt);
- if(ok&&d.b!=null&&okBande(d.b)&&(!d.b.kampf||d.b.kampf.k<=W.k)){W.b=kopie(d.b);W.b.v=ausV(d.b.v)}else if(d.b!=null)los=true;
+ if(ok&&d.b!=null&&okBande(d.b)&&(!d.b.kampf||d.b.kampf.k<=W.k)){W.b=kopie(d.b);W.b.v=ausV(d.b.v);if(W.b.kampf&&!okLadung(W.b.kampf.ladung))W.b.kampf.ladung=null}else if(d.b!=null)los=true;
  (Array.isArray(d.tr)?d.tr:[]).forEach(function(t){if(ok&&W.tr.length<D().mann&&okTraeger(t)){t=kopie(t);t.v=ausV(t.v);W.tr.push(t)}else los=true});
+ if(Array.isArray(d.offen))W.offen=kopie(d.offen.filter(okOffen).slice(-MAX_OFFEN));
  if(d.depot)W.depot=ausV(d.depot);if(obj(d.letzt)&&txt(d.letzt.q,40))W.letzt=kopie(d.letzt);if(Array.isArray(d.log))W.log=kopie(d.log.slice(-MAX_LOG));
  if(d.al!=null){var A=WAL(),al=null;try{al=A&&A.ausStand?A.ausStand(d.al):kopie(d.al)}catch(e){}W.al=al||null}
  if(los||!ok)W.los=1;return W}

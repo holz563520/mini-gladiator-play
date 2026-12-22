@@ -205,7 +205,8 @@ function tipp(cx,cy){if(!A||A.glob())return false;var s=skala(),px=(cx-s.r.left)
  if(b.art==='lager')versteckAuf();else if(b.art==='bande')karteBande();else if(b.art==='traeger')karteTraeger(B.traeger[b.i]);else karteAlarm(b.nr);return true}
 // Fenster von WL8 (wegversteck.js, erst beim ersten Antippen geladen); ohne es die kleine Karte hier. Move camp wählt die Straße wieder auf dieser Karte
 var VL=null;
-function versteckAuf(){function zeig(){var W=root.AT3WEGVERSTECK;tafelWeg();return !!(W&&W.zeige&&W.zeige({kern:A.kern,glad:root.AT3SPIEL&&root.AT3SPIEL.glad,umzug:function(){return platzieren({umzug:1})}}))}
+function versteckAuf(){if(root.AT3WEGLAUF&&root.AT3WEGLAUF.oeffne()){tafelWeg();return}      // WL10: jemand kommt oder der Kampf wartet
+ function zeig(){var W=root.AT3WEGVERSTECK;tafelWeg();return !!(W&&W.zeige&&W.zeige({kern:A.kern,glad:root.AT3SPIEL&&root.AT3SPIEL.glad,umzug:function(){return platzieren({umzug:1})}}))}
  if(root.AT3WEGVERSTECK){if(!zeig())karteBande();return}if(VL)return;VL=document.createElement('script');VL.src=BASIS+'wegversteck.js?v='+A.V;VL.onload=function(){if(!zeig())karteBande()};VL.onerror=function(){VL=null;karteBande()};document.head.appendChild(VL)}
 function tippPlatz(px,py,f,cx,cy){var c=A.cam();if(P.stufe==='sendet'||P.stufe==='wer')return;if(c.lod>LOD_MAX){var w=A.weltBei(cx,cy);if(w)springe(w.x,w.y,LOD_START);kasten=null;wecken(0);return}
  var h=schnapp(px,py,f),q=h?{x:h.x,y:h.y,e:h.k.e}:null;if(!q&&c.lod<2){var b=A.bodenPos(cx,cy);q={x:Math.floor(b.x),y:Math.floor(b.y),e:-1}}

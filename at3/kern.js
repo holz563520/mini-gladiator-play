@@ -91,7 +91,7 @@ var BRD_ARTEN={bardeTopf:1,bardeStill:1};
 function RZG(){if(root.AT3RAUBZUG)return root.AT3RAUBZUG;if(typeof module!=='undefined'&&module.exports)return require('./raubzug.js');if(typeof root.importScripts==='function'){try{root.importScripts('raubzug.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3RAUBZUG||null}      // RZ1: Raubzug (z.gla.rz), erst mit dem ersten Befehl
 var RZ_ARTEN={rzLos:1,rzWahl:1,rzErgebnis:1,rzLaden:1,rzMarkt:1,rzFehlt:1};
 var NAZ_ARTEN={naLos:1,naTu:1,naErgebnis:1,naHeim:1};
-var WLG_ARTEN={wlLos:1,wlFuer:1,wlWahl:1,wlErgebnis:1,wlUmzug:1,wlSchicken:1,wlHeim:1};
+var WLG_ARTEN={wlLos:1,wlFuer:1,wlWahl:1,wlErgebnis:1,wlUmzug:1,wlSchicken:1,wlHeim:1,wlKisten:1};
 var SUT_ARTEN={suchLos:1,suchWahl:1,suchErgebnis:1,suchZurueck:1};
 var FUH_ARTEN={fuhreLos:1,fuhreZurueck:1,fuhreMarkt:1};
 var TBF_ARTEN={totenFreiwilliger:1};      // TH6: der Freiwillige aus dem Intro der Halle der Toten (totenbuch.js freiwilligerBefehl), genau einmal je Spielstand
