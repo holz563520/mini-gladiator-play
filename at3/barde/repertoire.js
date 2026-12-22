@@ -5,14 +5,16 @@
 // besetze(lied, wer) → Kopie mit wer und art; wer = 'TGD' oder ['T','G']. Kampflied: Strophe der Erste (Tullius, wenn er dabei ist), zweite Strophe mit Zwischenruf der anderen, Refrain gemeinsam. Eigenes Lied: Zeilen eines Fehlenden (schläft) übernimmt der Erste. Der Wortlaut ändert sich nie.
 // kampfshanty(lied, meldung, seed, immer?) → Shanty über genau diesen Kampf oder null. lied = AT3DICHTER.lied(meldung, …): seine vier Tatsachenzeilen bleiben Wort für Wort (Tullius ruft, die anderen antworten), dazu Seemannsgarn und Refrain zu dritt.
 //   Ohne immer nur bei etwa jedem fünften Kampf, sonst null; nie bei Trauerliedern (eigener Toter im Mittelpunkt) und Ereignissen ohne Kampf. Sieg und Unentschieden flott (seemann), Niederlage betrunken (seemann-blau). Gleicher Seed, gleiche Meldung, gleiches Lied.
+// wechsel(lied, seed, immer?) → Kopie mit den Ersatzinstrumenten (Melodie im Klangstil spielleute) oder null; ohne immer etwa jedes sechste Lied. Der Wortlaut bleibt. Shantys und Lieder, die schon wechseln, geben null.
 // liste() → [{id, titel, thema, melodie, wer:[…], bed, ernst}] für Liederbuch und Regie. teil und reim wie in dichter.js, silben auf den Schlägen 0 bis 6, immer 2 Takte. Tempo je Melodie wie melodien.json; freiheit und wiege kommen mit BD12.
 // Texte: sprache/barde-repertoire-en.json, im Browser zuerst texte(json) oder lade(). Lied: bed (Bedingungen), ein (Zeile, vor der ein Einschub stehen darf), kehr (Nummer des Refrainpaars oder Liste davon, sonst das letzte), selten (kommt nur ab und zu dran, höchstens ein Viertel so oft wie ein gewöhnliches Lied, mit 2 noch seltener), ernst (kein Witz dazwischen, nur Einschübe für Gefallene).
 // Freie Lieder (frei, Techno und Rock mit Melodie wild-…): z = [wer, Zeile, teil, reim], beliebig lange Zeilen, eigene Schlagzahl, Noten und Ablauf in wild.json, nie ein Einschub. waehle nimmt sie selten: jedes SELTEN-te Mal, nur wenn alle drei singen dürfen und keines in zuletzt steht.
+// Lateinische Zeile: [wer, Text, Trennung mit betonten Silben groß, englischer Sinn], im Lied dann laut (Lautschrift je Wort für den Gesang) und sinn.
 // Bedingungen: leer (gold ≤ 0 wie barde.js), reich (gold ab REICH), serie (≥ 3), pech (≤ −3), gefallen, mann, schwer (sk ab 4), rekrut, abend; ! davor = darf nicht gelten.
 // Notausschalter ?bd=0, ?bd10=0: lied und waehle geben null, besetze gibt das Lied unverändert zurück.
 (function(root){
 'use strict';
-var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,seemann:152,'seemann-blau':106,western:86,choral:72},ALLE=['T','G','D'];
+var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,tausch:130,vinum:138,quid:112,via:88,seemann:152,'seemann-blau':106,western:86,choral:72},ALLE=['T','G','D'];
 function aus(){return /[?&]bd(10)?=0(?![0-9])/.test(root.location&&root.location.search||'')}
 function texte(t){if(!t||!t.lieder||!t.einschuebe||!t.silben)throw new Error('barde-repertoire-en.json passt nicht');TX=t;return t}
 function lade(basis){if(TX)return Promise.resolve(TX);return LADT||(LADT=fetch((basis||'')+'sprache/barde-repertoire-en.json').then(function(r){if(!r.ok)throw new Error('barde-repertoire-en.json: '+r.status);return r.json()}).then(texte).catch(function(e){LADT=null;throw e}))}
@@ -31,11 +33,22 @@ function einschuebe(l,f){      // was in dieses Lied passt: Sänger dabei, Bedin
  if(l.frei||l.ein==null||l.z.length+2>MAXZEILEN)return[];var da=saenger(l),enden=l.z.map(function(z){return letztes(z[1])});
  return TX.einschuebe.filter(function(e){return gilt(e[1],f)&&(!l.ernst||/gefallen/.test(e[1]))&&(e[2]+e[4]).split('').every(function(k){return da.indexOf(k)>=0})&&enden.indexOf(letztes(e[3]))<0&&enden.indexOf(letztes(e[5]))<0})}
 
+// Latein für Astra: Lautschrift aus der Trennung, betonte Silbe groß. Aussprache schlicht: c = k, qu = kw, i vor Vokal am Wortanfang = j, au = Doppellaut
+function lautschrift(t){var L={};t.split(' ').forEach(function(w){var S=w.split('-'),st=S.length>1?Math.max(0,S.map(function(x){return x===x.toUpperCase()}).lastIndexOf(true)):0;
+ L[S.join('').toLowerCase()]=S.map(function(x,i){var k=x.toLowerCase(),end=i===S.length-1;if(!i)k=k.replace(/^i(?=[aeou])/,'j');
+  k=k.replace(/qu/g,'kw').replace(/x/g,'ks').replace(/c/g,'k').replace(/au/g,'W').replace(/n(?=[kg])/g,'N').replace(/([lr])$/,function(x){return !end&&S[i+1][0].toLowerCase()===x?'':x}).replace(/a/g,'A');
+  k=k.replace(/o(?=s$)/,'%').replace(/o$/,'%').replace(/o/g,'O').replace(/%/g,'o');
+  k=k.replace(/e$/,end?'%':'E').replace(/e/g,'E').replace(/%/g,'e');
+  k=k.replace(/i(?=[a-zA-Z])/g,'I').replace(/u(?=[a-zA-Z])/g,'U');
+  return i===st?k.replace(/([AEIOUWeiou])/,"'$1"):k}).join('')});return L}
+function lateinisch(z,t,sinn){var T=t.split(' ');z.silben=[];z.betont=[];T.forEach(function(w){w.split('-').forEach(function(s){z.silben.push(s.toLowerCase());z.betont.push(z.silben.length%2)})});
+ z.schlag=z.silben.map(function(s,i){return i});z.teilung=t.toLowerCase();z.gesungen=z.teilung.replace(/-/g,'');z.laut=lautschrift(t);z.sinn=sinn;return z}
 function zeile(wer,v,teil,reim){
  var silben=[],betont=[],gesungen=[],teilung=[];
  (v.match(/[A-Za-z']+/g)||[]).forEach(function(w){var d=TX.silben[w.toLowerCase()],t=d?d.split('-'):[w];gesungen.push(w.toLowerCase());teilung.push(t.join('-').toLowerCase());
   t.forEach(function(s){betont.push(t.length>1?(s===s.toUpperCase()?1:0):silben.length%2?0:1);silben.push(s.toLowerCase())})});
  return{text:v,silben:silben,schlag:silben.map(function(s,i){return i}),teil:teil,reim:reim,takte:2,betont:betont,gesungen:gesungen.join(' '),teilung:teilung.join(' '),wer:wer.split(''),art:''}}
+function mach(z,teil,reim){var y=zeile(z[0],z[1],teil,reim);return z[2]?lateinisch(y,z[2],z[3]):y}
 function arten(Z){Z.forEach(function(z,i){var v=Z[i-1];z.art=z.wer.length>1?'zusammen':v&&v.reim===z.reim&&v.wer.join()!==z.wer.join()?'ruf':'solo'});return Z}
 
 function lied(id,seed,lage){
@@ -47,7 +60,7 @@ function lied(id,seed,lage){
  if(E.length&&rnd(3)){alt=Array.isArray(lage.paare)?lage.paare:[];
   var min=Math.min.apply(null,E.map(function(e){return alt.lastIndexOf(e[0])}));E=E.filter(function(e){return alt.lastIndexOf(e[0])===min});      // zuerst nie gesungene, sonst der älteste
   var e=E[rnd(E.length)];P.splice(l.ein/2,0,[[e[2],e[3]],[e[4],e[5]],'wit']);paare.push(e[0])}
- var Z=[];P.forEach(function(p,n){var r='ABCDEFG'[n];Z.push(zeile(p[0][0],p[0][1],p[2],r),zeile(p[1][0],p[1][1],p[2],r))});
+ var Z=[];P.forEach(function(p,n){var r='ABCDEFG'[n];Z.push(mach(p[0],p[2],r),mach(p[1],p[2],r))});
  return{format:'astra-lyrics/1',id:l.id,thema:l.thema,ernst:!!l.ernst,titel:l.titel,zeilen:arten(Z),paare:paare,melodie:l.melodie,bpm:BPM[l.melodie]||100,warnungen:[]}}
 
 function waehle(lage,seed){
@@ -94,7 +107,10 @@ function kampfshanty(l,m,seed,immer){
  var mel=blau?'seemann-blau':'seemann';
  return{format:'astra-lyrics/1',titel:K.titel.replace('$',function(){return l.titel}),stil:'shanty',zeilen:arten(Z),paare:l.paare.slice(0,2).concat(ids),melodie:mel,bpm:BPM[mel],warnungen:(l.warnungen||[]).slice()}}
 
+function wechsel(l,seed,immer){if(aus()||!l||l.stil)return null;var W={spott:['tausch','vinum'],marsch:['quid','tausch'],klage:['via','vinum'],trauer:['via'],freiheit:['via'],wiege:['via']}[l.melodie],r=wuerfel(String(seed)+'|wechsel|'+l.titel),k,n={};
+ if(!W||r(6)&&!immer)return null;for(k in l)n[k]=l[k];n.melodie=W[r(W.length)];n.bpm=BPM[n.melodie];n.stil='spielleute';return n}
+
 function liste(){return daten().lieder.map(function(l){return{id:l.id,titel:l.titel,thema:l.thema,melodie:l.melodie,wer:saenger(l),bed:l.bed||'',ernst:!!l.ernst,frei:!!l.frei}})}
-var R={lied:lied,waehle:waehle,besetze:besetze,kampfshanty:kampfshanty,liste:liste,texte:texte,lade:lade,aus:aus,SPERRE:SPERRE,SELTEN:SELTEN,REICH:REICH};
+var R={lied:lied,waehle:waehle,besetze:besetze,kampfshanty:kampfshanty,wechsel:wechsel,liste:liste,texte:texte,lade:lade,aus:aus,SPERRE:SPERRE,SELTEN:SELTEN,REICH:REICH};
 root.AT3REPERTOIRE=R;if(NODE)module.exports=R;
 })(typeof self!=='undefined'?self:globalThis);

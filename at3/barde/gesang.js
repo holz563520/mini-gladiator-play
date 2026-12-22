@@ -20,7 +20,7 @@
 // Zu langsam: rechnet das Gerät länger als es singt, lehnt bereite() ab und bleibt für diese Sitzung dabei. Notausschalter ?bd=0, ?bd4=0.
 (function(){
 'use strict';
-var V='9859337a', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
+var V='d0c1ef5b', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
 var hier=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
 var AUS=/[?&]bd4?=0(&|$)/.test(location.search||'');
 var worker=null, ctx=null, regler=null, pegel=1, seq=0, lieder=[], jetzt=null, neu=null, takt=0, ruhe=0, toene={}, klingt=[];
@@ -67,7 +67,7 @@ function pruefeMehr(L){var K=L.kopf,f=L.ms.length,i,z=0,m=0,rest=0,bis=performan
  if(f<2||(K.bandMs+m+L.ms[0]+rest*m/z)/1000<K.dauer)return;
  Z.nurTullius=true;worker.postMessage({weg:L.id});L.id=++seq;L.kopf=null;L.stuecke=[];L.ms=[];L.fertig=false;schicke(L)}
 function schicke(L){var l=L.lied,o=L.o;
- starte().postMessage({id:L.id,lied:{melodie:l.melodie,spielt:l.spielt,zeilen:l.zeilen.map(function(z){return{text:z.text,teil:z.teil,schlag:z.schlag,teilung:z.teilung,wer:z.wer,art:z.art}})},
+ starte().postMessage({id:L.id,lied:{melodie:l.melodie,spielt:l.spielt,zeilen:l.zeilen.map(function(z){return{text:z.text,teil:z.teil,schlag:z.schlag,teilung:z.teilung,wer:z.wer,art:z.art,laut:z.laut}})},
   seed:L.seed,stimme:o.stimme,melodie:o.melodie,G:o.G,D:o.D,nurT:Z.nurTullius})}
 function info(L){return{titel:L.lied.titel||'',dauer:L.kopf.dauer,melodie:L.kopf.melodie,stimme:L.kopf.stimme,zeilen:L.kopf.start.length}}
 

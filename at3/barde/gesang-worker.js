@@ -9,7 +9,7 @@
 // Hinaus: {id, kopf} mit Zeiten, Schlägen und Takten, dann je Zeile {id, stueck}, am Ende {id, fertig}, für Töne {id, tonstueck}, bei Fehlern {id, fehler}.
 'use strict';
 self.window=self;
-const V='9859337a', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
+const V='d0c1ef5b', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
 importScripts(...['stimme-en-lex','stimme-en','partitur','ausdruck','singen','instrumente','ensemble'].map(n=>'astra/'+n+'.js?v='+V));
 let MEL=null;
 const holeMelodien=()=>MEL?Promise.resolve(MEL):fetch('melodien.json?v='+V).then(r=>{if(!r.ok)throw Error('melodien.json '+r.status);return r.json();}).then(j=>MEL=j);
@@ -48,6 +48,9 @@ function zerlege(text,z,singer){
 // Mehrere Takte Vorspiel oder Instrumente nach einer Zeile (danach): je Takt ein Akkord, z. B. "Am F"
 const akkorde=a=>String(a??'').trim().split(/\s+/).filter(Boolean);
 const pausen=a=>a.map(()=>({kind:'rest',midi:50,ticks:1920}));
+// Andere Sprache (Latein): Zeilen mit laut {wort: Lautschrift} bekommen für die Dauer der Zeile ein eigenes Wörterbuch. Zeilen ohne laut rühren nichts an.
+let fremd=false;
+function sprache(z){if(z&&z.laut){StimmeEN.setLexicon(z.laut);fremd=true;}else if(fremd){StimmeEN.setLexicon({});fremd=false;}}
 function noten(form,sch,schwung=480){
  const takte=Math.max(2,Math.ceil((sch.at(-1)+1)/4)),takt=i=>i===takte-1?1:0;
  if(takte>8)throw Error('Line too long');
@@ -78,11 +81,12 @@ function bauen(M,{lied,seed,stimme,melodie}){
  let nS=0,nR=0;
  const plaene=zeilen.map(z=>{
   const refrain=/^(refrain|chorus)$/i.test(z.teil||''),form=refrain?m.refrain[nR++%2]:m.strophe[nS++%m.strophe.length];
-  const text=singbar(z.text),p=zerlege(text,z,singer);
+  const text=singbar(z.text);sprache(z);const p=zerlege(text,z,singer);
   const n=noten(form,schlaege(p.groups,z.schlag),m.schwung);
   score.lines.push({text,split:'',chords:n.chords,events:n.events});
   return p;
  });
+ sprache();
  const vor=akkorde(m.vorspiel),hoechstens=m.hoechstens||(mehrere(lied)?58:0);            // Sekunden; lange Lieder laufen lieber etwas schneller als zu lang
  if(hoechstens)score.bpm=bpm=Math.min(160,Math.max(bpm,Math.ceil((1920*vor.length+score.lines.reduce((n,l)=>n+Partitur.ticks(l),0))/8/hoechstens)));
  Partitur.validate(score);
@@ -270,6 +274,7 @@ async function singeMehr(d,M,L,t){
   if(weg.delete(id))return;
   const t1=performance.now(),letzte=k===zeilen.length-1,von=grenze[k],bis=letzte?n:grenze[k+1]+BLENDE,b=base[k],wer=werZ[k];
   const summe=new Float32Array(bis-von),muender={},mundN=Math.ceil(((letzte?n:base[k+1]+VOR)-b)/SR/.02)+1,mund=new Uint8Array(mundN);let silben=null;const lage={};
+  sprache(zeilen[k]);
   for(const {w,p,haupt} of lagen(s,clock,k+1,k,wer,stimmen,/^(refrain|chorus)$/i.test(zeilen[k].teil||'')?null:m.strophenlage)){
    s.ensemble=[p];s.singer.power=stimmen[w].power;
    const a=AstraEnsemble.render(s,{},null,false,WER.indexOf(w),{line:k+1,start:von,end:bis,limit:1,active:[0]}),q=a.singers[0];
@@ -282,7 +287,7 @@ async function singeMehr(d,M,L,t){
    const y=q.rows.filter(r=>r.kind==='note').map(r=>[r.t0,r.t1,r.txt,r.note]);
    lage[w]=y.map(x=>x[3]);if(haupt)silben=y;
   }
-  delete s.ensemble;
+  delete s.ensemble;sprache();
   if(hall){                                                 // jeder Wert geht genau einmal durch den Hall, die Überblendung kommt aus der vorigen Zeile
    const ab=k?BLENDE:0;summe.set(hall(summe.slice(ab)),ab);if(k)summe.set(hallRest,0);hallRest=summe.slice(-BLENDE);
   }
