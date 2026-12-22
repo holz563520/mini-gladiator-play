@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='dab56d7d', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='b892a06b', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -558,7 +558,7 @@ var t0=performance.now(),WG=0;
   WEGK=window.AT3WEGKARTE.start({g:g,cv:cv,S:S,kern:kern,BASIS:BASIS,V:V,cam:function(){return cam},gesetzt:function(){return hatKam},glob:function(){return !!glob},zf:function(){return zf()},hand:function(){return zeiger.size},plan:plan,tick:function(){return plTick()},laeuft:function(){return PLZ.v>0},
    hoeheAn:function(x,y){return hoeheAn(x,y)},bodenPos:function(x,y){return bodenPos(x,y)},weltBei:function(x,y){return weltBei(x,y)},werkzeug:function(){return WZ_AKTIV()},schieben:function(dx,dy){schieben(dx,dy)},frage:function(f,w){return frage(f,w)},
    geh:function(x,y,l){folgen(null);if(SUK)SUK.folgen(false);glob=null;cam.nah=false;cam.x=umX(x);cam.y=halteY(y);cam.lod=l;hatKam=true;zFest=false;blickK=-1;blick();zoomZeit=performance.now();plan();setTimeout(plan,RUHE_MS+20);melden()},
-   figur:function(id,dir,i){var F=FIGB&&FIGB[id];return F?F[i%F.length][dir]:null},objekt:function(id){return festBild(id,0)}})};document.head.appendChild(s)},0);
+   figur:function(id,dir,i){var F=FIGB&&FIGB[id];return F?F[i%F.length][dir]:null},karre:function(dir){return KBILD&&KBILD[dir]||null},objekt:function(id){return festBild(id,0)}})};document.head.appendChild(s)},0);
  function schiffFarbe(r,gg,b){var P=S.PALETTEN[S.PALETTE].farben;return P[S.naechste(r,gg,b,S.PALETTE)]}
  var BW0=!/[?&]bw0=0/.test(location.search), gangL=false;
  function gang(){if(!BW0||window.AT3_BW0_AUS)return null;if(window.AT3GANG)return window.AT3GANG;if(!gangL){gangL=true;setTimeout(function(){var s=document.createElement('script'),q=document.querySelector('script[src*="weltkarte.js"]'),v=q&&q.src.indexOf('?')>=0?q.src.slice(q.src.indexOf('?')):'';s.src='gang.js'+v;s.onload=function(){plan()};document.head.appendChild(s)},0)}return null}

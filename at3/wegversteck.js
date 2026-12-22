@@ -106,7 +106,10 @@ function beuteHtml(v){var L=[],S={};if(istLeer(v))return'<p class="leise">'+esc(
  if(v.ochsen.length)L.push([zahl(v.ochsen.length)+' × '+t(v.ochsen.length>1?'beute.ochse.n':'beute.ochse'),v.ochsen.map(function(o){return o.name}).filter(function(n,i,A){return n&&A.indexOf(n)===i}).join(', ')]);
  if(v.karren)L.push([zahl(v.karren)+' × '+t(v.karren>1?'beute.karren.n':'beute.karren'),'']);
  return'<ul class="liste">'+L.map(function(e){return'<li><span>'+esc(e[0])+'</span><em>'+esc(e[1])+'</em></li>'}).join('')+'</ul>'+(v.last?'<p class="leise">'+esc(t('beute.last',{n:zahl(v.last),p:zahl(v.platz)}))+(v.karren&&v.ochsen.length?' '+esc(t('beute.geschirr',{n:Z.jeKarren})):'')+'</p>':'')}
-function depotHtml(){var d=R&&R.depot;if(!d)return'';var n=d.waren.reduce(function(s,e){return s+e[2]},0)+d.stuecke.length;return'<section><h3>'+esc(t('depot'))+'</h3><p>'+esc(t('depot.satz',{n:zahl(n),g:zahl(d.gold),o:d.ochsen.length,k:d.karren}))+'</p></section>'}
+// WL9: was zuletzt daheim eingeräumt wurde (Eintrag stored im Protokoll)
+function daheimHtml(){var e=(R&&R.log||[]).filter(function(x){return x.was==='stored'}).pop(),L=[],P=function(k,n,w){if(n)L.push(t('daheim.'+k,Object.assign({n:zahl(n)},w)))};if(!e)return'';
+ P('waren',e.waren,{w:zahl(e.wert)});P('stuecke',e.stuecke);P('gold',e.gold);P('karren',e.karren);P('stall',e.stall);P('beast',e.beast);P('rabies',e.rabies,{g:zahl(e.erloes)});return L.length?'<section><h3>'+esc(t('daheim'))+'</h3><ul class="liste">'+L.map(function(s){return'<li><span>'+esc(s)+'</span></li>'}).join('')+'</ul></section>':''}
+function depotHtml(){var d=R&&R.depot;if(!d)return daheimHtml();var n=d.waren.reduce(function(s,e){return s+e[2]},0)+d.stuecke.length;return'<section><h3>'+esc(t('depot'))+'</h3><p>'+esc(t('depot.satz',{n:zahl(n),g:zahl(d.gold),o:d.ochsen.length,k:d.karren}))+'</p></section>'+daheimHtml()}
 function traegerAlle(){return R&&R.traeger&&R.traeger.length?R.traeger.map(traegerHtml).join(''):''}
 
 // ── Sichten ──

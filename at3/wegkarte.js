@@ -12,7 +12,7 @@
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',GEH={};
-var AUS=/[?&]wl6?=0(?![0-9])/.test(Q),WX=614400,TAG=12000;
+var AUS=/[?&]wl6?=0(?![0-9])/.test(Q),WL9_AUS=/[?&]wl9=0(?![0-9])/.test(Q),WX=614400,TAG=12000;
 var HAPPEN=6,MAX_KANTEN=260,GENAU=.35,RUTSCH=600,VORAUS=240,SCHRITT=10;      // ms je Ruf; Straßen je Antwort; Vereinfachung der Läufe (Felder); so weit rutscht ein Platz vom Ort weg; Ticks Vorausschau
 function um(x){x%=WX;return x<0?x+WX:x}
 function dw(d){d%=WX;return d>WX/2?d-WX:d<-WX/2?d+WX:d}
@@ -151,7 +151,8 @@ var REIHE=[[0,0],[-.42,.24],[-.42,-.24],[-.84,.24],[-.84,-.24],[-1.26,0]];
 function trupp(V,x,y,vx,vy,n,id){var dir=Math.abs(vx)>=Math.abs(vy)?(vx<0?3:0):(vy<0?2:1),L=Math.hypot(vx,vy)||1,ux=vx/L,uy=vy/L,G=REIHE.slice(0,Math.min(6,n)).map(function(p,i){return[x+ux*p[0]-uy*p[1],y+uy*p[0]+ux*p[1],i]}).sort(function(a,b){return a[0]+a[1]-b[0]-b[1]}),ok=true;
  G.forEach(function(p){var o=ort(V,p[0],p[1]);ok=figur(id,dir,p[2],o[0],o[1],V.Z)&&ok});return ok}
 function drin(V,o){return o[0]>-60&&o[1]>-60&&o[0]<V.W+60&&o[1]<V.H+60}
-function bandeLage(tk){var d=Math.max(1,B.an-B.ab),e=Math.max(0,Math.min(d,tk-B.ab));if(tk>=B.an)return[B.x,B.y];return[um(B.x0+Math.trunc(dw(B.x-B.x0)*e/d)),B.y0+Math.trunc((B.y-B.y0)*e/d)]}
+function laufLage(t,tk){var d=Math.max(1,t.an-t.ab),e=Math.max(0,Math.min(d,tk-t.ab));if(tk>=t.an)return[t.x,t.y];return[um(t.x0+Math.trunc(dw(t.x-t.x0)*e/d)),t.y0+Math.trunc((t.y-t.y0)*e/d)]}
+function bandeLage(tk){return laufLage(B,tk)}
 function alarmLage(a,tk){var i=(tk-LAGE.tick)/LAGE.schritt,n=a.p.length/2-1;i=Math.max(0,Math.min(n,i));var j=Math.min(n,Math.floor(i)),k=Math.min(n,j+1),f=i-j;return[um(a.p[j*2]+dw(a.p[k*2]-a.p[j*2])*f),a.p[j*2+1]+(a.p[k*2+1]-a.p[j*2+1])*f,dw(a.p[k*2]-a.p[j*2]),a.p[k*2+1]-a.p[j*2+1]]}
 // Platz des Verstecks am Straßenrand: Seite und Abstand, an denen auf dem Kartenstück (WL1) kein Baum, Fels und Wasser steht. Bis die Antwort da ist, die Seite zum Betrachter
 var SEITEN=[56,-56,70,-70,86,-86,104,-104];
@@ -170,15 +171,21 @@ function bandeMalen(V,phase,ruht,tk){var st=B.st;if(!st)return false;
   [[-48,10,0],[-10,14,3],[-16,22,2],[-41,-4,1]].slice(0,Math.min(4,B.ids.length)).sort(function(a,c){return a[1]-c[1]}).forEach(function(p,i){figur('truppe-gang',p[2],i,x+p[0]/z,y+p[1]/z,z)})}
  else zeichen('zelt',q[0],q[1]);
  schild(q[0],q[1]+(nah?24/V.Z+4:6),t(st===3?'marke.fund':st===4?'marke.kampf':'marke.lager'),st===3);return false}
+// WL9 Träger: einer vorn, dahinter die Ochsenkarren (dieselben wie bei der Karawane), neben jedem Ochsen einer, der Rest hinterdrein; nach Tiefe sortiert, hinten zuerst
+function zugMalen(V,x,y,vx,vy,n,karren){var L=Math.hypot(vx,vy),ux=L?vx/L:1,uy=L?vy/L:0,qx=-uy,qy=ux,dir=Math.abs(ux)>=Math.abs(uy)?(ux<0?3:0):(uy<0?2:1),K=A.karre&&A.karre(dir),T=[[0,0,0]],i,b,ok=true;if(!karren||!K)return trupp(V,x,y,ux,uy,n,'truppe-gang');
+ if(qx+qy<0){qx=-qx;qy=-qy}for(i=0;i<karren;i++){b=1+i*.95;T.push([-ux*b,-uy*b,-1]);if(i+1<n)T.push([-ux*(b-.55)+qx*.42,-uy*(b-.55)+qy*.42,i+1])}for(i=karren+1;i<Math.min(n,karren+4);i++){b=1.2+karren*.95+(i-karren-1)*.42;T.push([-ux*b,-uy*b,i])}
+ T.sort(function(a,c){return a[0]+a[1]-c[0]-c[1]}).forEach(function(p){var o=ort(V,x+p[0],y+p[1]);if(p[2]<0)A.g.drawImage(K.c,Math.round(o[0]-K.ax/V.Z),Math.round(o[1]-K.ay/V.Z),Math.max(1,Math.round(K.w/V.Z)),Math.max(1,Math.round(K.h/V.Z)));else ok=figur('truppe-gang',dir,p[2],o[0],o[1],V.Z)&&ok});return ok}
+function traegerMalen(V,tk){var lauf=false;if(WL9_AUS||!B.traeger)return false;B.traeger.forEach(function(t9,i){var p=laufLage(t9,tk),o=ort(V,p[0]+.5,p[1]+.5);if(tk<t9.an)lauf=true;ZIELE.push({art:'traeger',i:i,x:o[0],y:o[1]});if(!drin(V,o))return;mess.zuSehen.push('traeger');
+  if(V.lod>=LOD_MIN||!zugMalen(V,p[0]+.5,p[1]+.5,dw(t9.x-t9.x0),t9.y-t9.y0,t9.ids.length,t9.karren|0))zeichen('bande',o[0],o[1]);schild(o[0],o[1]+6+(t9.karren&&V.lod<LOD_MIN?16/V.Z:0),t(t9.st===1?'marke.traeger':'marke.rueck',{h:dauer(t9.an-tk)}))});return lauf}
 function alarmMalen(V,tk){var lauf=false;if(!LAGE)return false;LAGE.l.forEach(function(a){var p=alarmLage(a,tk),geht=a.st===1||a.st===3,o=ort(V,p[0]+.5,p[1]+.5),n=a.n;if(geht)lauf=true;ZIELE.push({art:'alarm',nr:a.nr,x:o[0],y:o[1]-4});if(!drin(V,o))return;mess.zuSehen.push('alarm'+a.st);
   var W=a.st<2,nah=V.lod<LOD_MIN;if(!nah||!trupp(V,p[0]+.5,p[1]+.5,geht?p[2]:1,geht?p[3]:0,W?1:n,W?'reise-village':'truppe-'+a.truppe))zeichen(W?'zeuge':'soldaten',o[0],o[1]);
   schild(o[0],o[1]+6,t(['marke.zeuge0','marke.zeuge','marke.sammeln','marke.marsch','marke.suche','marke.wache'][a.st],{n:n,o:a.ort,h:dauer((a.st===5?a.frei:a.bis)-tk)}),a.st===3||a.st===4)});return lauf}
 // weltkarte.js ruft vor dem Verkehr (phase 0) und danach (phase 1). true gibt es nie: wer läuft, bekommt einen eigenen Takt, „fertig“ der Karte bleibt unberührt
 var takt=0;
-function malen(phase,CX,CY,Z,W,H,lod,ruht){if(!P&&!(B&&(B.st||LAGE&&LAGE.l.length)))return;var t0=performance.now(),V={CX:CX,CY:CY,Z:Z,W:W,H:H,lod:lod},tk=A.tick(),lauf=false;
+function malen(phase,CX,CY,Z,W,H,lod,ruht){if(!P&&!(B&&(B.st||LAGE&&LAGE.l.length||B.traeger&&B.traeger.length)))return;var t0=performance.now(),V={CX:CX,CY:CY,Z:Z,W:W,H:H,lod:lod},tk=A.tick(),lauf=false;
  if(!phase){ZIELE=[];CHIPS=[];mess.zuSehen=[];mess.teil=0}
  if(phase&&P&&lod<=LOD_MAX){strassenMalen(V);wecken()}
- if(B){lauf=bandeMalen(V,phase,ruht,tk);if(phase)lauf=alarmMalen(V,tk)||lauf}
+ if(B){lauf=bandeMalen(V,phase,ruht,tk);if(phase){lauf=traegerMalen(V,tk)||lauf;lauf=alarmMalen(V,tk)||lauf}}
  if(phase&&P&&P.punkt)nadel(V,P.punkt,!P.grund);
  if(phase&&lauf&&!takt&&A.laeuft())takt=setTimeout(function(){takt=0;A.plan()},TAKT_MS);
  var ms=performance.now()-t0;mess.teil+=ms;if(phase){mess.ms=mess.teil;if(mess.ms>mess.maxMs)mess.maxMs=mess.ms}}
@@ -195,7 +202,7 @@ function schnapp(px,py,f){var c=A.cam(),Z=A.zf(),CX=(c.x-c.y)*32,CY=(c.x+c.y)*16
 function tipp(cx,cy){if(!A||A.glob())return false;var s=skala(),px=(cx-s.r.left)*s.f,py=(cy-s.r.top)*s.f;
  if(P){tippPlatz(px,py,s.f,cx,cy);return true}
  if(!B||A.werkzeug())return false;var b=null,bd=26*s.f;ZIELE.forEach(function(z){var d=Math.hypot(z.x-px,z.y-py);if(d<bd){bd=d;b=z}});if(!b)return false;
- if(b.art==='lager')versteckAuf();else if(b.art==='bande')karteBande();else karteAlarm(b.nr);return true}
+ if(b.art==='lager')versteckAuf();else if(b.art==='bande')karteBande();else if(b.art==='traeger')karteTraeger(B.traeger[b.i]);else karteAlarm(b.nr);return true}
 // Fenster von WL8 (wegversteck.js, erst beim ersten Antippen geladen); ohne es die kleine Karte hier. Move camp wählt die Straße wieder auf dieser Karte
 var VL=null;
 function versteckAuf(){function zeig(){var W=root.AT3WEGVERSTECK;tafelWeg();return !!(W&&W.zeige&&W.zeige({kern:A.kern,glad:root.AT3SPIEL&&root.AT3SPIEL.glad,umzug:function(){return platzieren({umzug:1})}}))}
@@ -274,6 +281,7 @@ function lageHolen(){clearTimeout(lageT);if(!B||!B.alarm||!B.alarm.length){if(LA
  frage({was:'lage'}).then(function(a){lageLaeuft=false;if(a&&a.l){LAGE=a;LAGEN++;A.plan()}if(B&&B.n!==n){lageHolen();return}lageT=setTimeout(lageHolen,LAGE&&LAGE.l.some(function(q){return q.st===1||q.st===3})?1500:10000)},function(){lageLaeuft=false;lageT=setTimeout(lageHolen,3000)})}
 function hinzeigen(){tafelWeg();var st=B.st,p=st===1||st===5||st===6?bandeLage(A.tick()):[B.x,B.y],c=A.cam();springe(p[0],p[1],A.glob()||c.lod>LOD_MAX?LOD_START:c.lod);A.plan()}
 function karteBande(){var h=dauer(B.an-A.tick()),v=B.versteck||{},L=[t('karte.'+B.st,{n:B.ids.length,h:h})];if(v.last||v.gold||v.ochsen&&v.ochsen.length)L.push(t('karte.beute',{w:v.last|0,g:v.gold|0,o:v.ochsen?v.ochsen.length:0}));if(LAGE)LAGE.l.forEach(function(a){if(a.st<4)L.push(alarmText(a))});meldung(t('karte.titel'),L,[kn(t('karte.hin'),hinzeigen,'an')])}
+function karteTraeger(q){if(q)meldung('',[t(q.st===2?'karte.rueck':q.karren?'karte.traeger.karren':'karte.traeger',{n:q.ids.length,h:dauer(q.an-A.tick()),k:q.karren|0,w:q.last|0})])}      // WL9
 function alarmText(a){var tk=A.tick(),h=dauer((a.st===5?a.frei:a.bis)-tk);if(a.st===0)return t('karte.zeuge0',{h:h});if(a.st===1)return t('karte.zeuge',{o:a.ort,h:h});return t('karte.soldaten',{n:a.n,o:a.ort})+' '+t('karte.soldaten.'+a.st,{h:h})}
 function karteAlarm(nr){var a=LAGE&&LAGE.l.filter(function(q){return q.nr===nr})[0];if(a)meldung('',[alarmText(a)])}
 function knopfNeu(){if(!KN)return;var G=root.AT3SPIEL&&root.AT3SPIEL.glad,st=B&&B.st||0,da=!!(G&&G.platz)&&!A.werkzeug();if(KN.hidden===da)KN.hidden=!da;var sold=st===2&&LAGE?LAGE.l.filter(function(a){return a.e===B.e&&(a.st===2||a.st===3)})[0]:null,s=sold?t('knopf.alarm',{h:dauer(sold.an-A.tick())}):st?t('knopf.'+st,{h:dauer(B.an-A.tick())}):t('knopf');if(KN.textContent!==s)KN.textContent=s;KN.classList.toggle('an',st===3||!!sold)}

@@ -67,6 +67,8 @@ function platz(z,t){var S=stall(z);return riese(t)?S.pferch.length<Z.pferch:S.bo
 // TF3b: frisch gefangenes Rind gleich in den Stall (heimbringen.js). Wer unterwegs ist, behält seinen Platz. false = voll
 function einstallen(z,id){var t=tierVon(z,id);if(AUS||!t||!rasseVon(t))return false;var r=riese(t),n=0;rinder(z).forEach(function(u){if(u.id!==id&&ist(z,u.id).o===1&&riese(u)===r)n++});if(n>=(r?Z.pferch:Z.boxen))return false;
  var o=eintrag(z,id);o.o=1;z.ost.q++;logDazu(z,{tag:tagVon(z),id:id,name:t.name,was:'stall'});return true}
+// WL9: erbeuteter Zugochse (wegheim.js) ist schon verschnitten
+function verschnitten(z,id){if(!tierVon(z,id))return false;eintrag(z,id).f=1;z.ost.q++;return true}
 function melde(z,art,id,grund){var u=z.ost||(z.ost=neu(z));u.meld={n:((u.meld&&u.meld.n)|0)+1,tick:z.tick,art:art,id:id,ok:grund?0:1,grund:grund||''};u.q++}
 function logDazu(z,e){var u=z.ost;u.log.unshift(e);if(u.log.length>MAX_LOG)u.log.pop()}
 function parkLos(t){if(t.joch!=null){delete t.joch;delete t.jh}}      // aus dem Park-Joch (zugtier.js) lösen
@@ -129,7 +131,7 @@ function ausStand(d){if(!d||d.format!==STAND||!d.t||typeof d.t!=='object')return
  if(Array.isArray(d.log))u.log=JSON.parse(JSON.stringify(d.log.slice(0,MAX_LOG)));if(d.meld&&typeof d.meld==='object')u.meld=JSON.parse(JSON.stringify(d.meld));return u}
 function abdruck(u,f){if(!u)return;f(-7707);f(u.tag);var K=Object.keys(u.t).sort();f(K.length);K.forEach(function(id){f(nrVon(id));FELD.forEach(function(k){f(u.t[id][k]|0)})})}
 
-var OS={ARTEN:ARTEN,Z:Z,SUCHE:SUCHE,einstallen:einstallen,neu:neu,befehl:befehl,tag:tag,frei:frei,team:team,los:los,heim:heim,lebt:lebt,name:name,ochsen:ochsen,meld:meld,nichtImPark:nichtImPark,
+var OS={ARTEN:ARTEN,Z:Z,SUCHE:SUCHE,einstallen:einstallen,verschnitten:verschnitten,neu:neu,befehl:befehl,tag:tag,frei:frei,team:team,los:los,heim:heim,lebt:lebt,name:name,ochsen:ochsen,meld:meld,nichtImPark:nichtImPark,
  stand:stand,ausStand:ausStand,abdruck:abdruck,daten:D,setzeDaten:setzeDaten,rasseVon:rasseVon,get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(NODE)module.exports=OS;else root.AT3OCHSENSTALL=OS;
 })(typeof self!=='undefined'?self:this);

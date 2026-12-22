@@ -1,5 +1,5 @@
 {
-  "_info": "Wegelagerer an der Straße (AT3 Schritt WL3, wegelager.js, WEGELAGERER_FAHRPLAN.md). Alle Zahlen sind Vorschläge (Regel 11). 1 Spieltag = 12.000 Ticks, 500 = 1 Stunde. mann = höchstens so viele Leute; tempo = zu Fuß wie reisen.js (10 Tempo = 1 Feld je Tick); umweg = Straße gegen Luftlinie in Zehnteln (wie angriffzug.js); mindestens = kürzester Hinweg oder Umzug in Ticks; blick = so oft wird nachgesehen, wer vorbeikommt; warten = so lange wartet ein Fund, danach zieht die Gruppe weiter (bei Soldaten: weglaufen); ruhe = Pause nach Let them pass; kampf = so lange gilt ein Angriff ohne Ergebnis; jeMann = Einheiten Beute je Träger (wie fuhren.json); jeKarren = Einheiten je Karren mit Ochse.",
+  "_info": "Wegelagerer an der Straße (AT3 Schritt WL3, wegelager.js, WEGELAGERER_FAHRPLAN.md). Alle Zahlen sind Vorschläge (Regel 11). 1 Spieltag = 12.000 Ticks, 500 = 1 Stunde. mann = höchstens so viele Leute; tempo = zu Fuß wie reisen.js (10 Tempo = 1 Feld je Tick); umweg = Straße gegen Luftlinie in Zehnteln (wie angriffzug.js); mindestens = kürzester Hinweg oder Umzug in Ticks; blick = so oft wird nachgesehen, wer vorbeikommt; warten = so lange wartet ein Fund, danach zieht die Gruppe weiter (bei Soldaten: weglaufen); ruhe = Pause nach Let them pass; kampf = so lange gilt ein Angriff ohne Ergebnis; jeMann = Einheiten Beute je Träger (wie fuhren.json); jeKarren = Einheiten je Karren mit Ochse; hehlerProzent = so viel vom Marktwert ist erbeutete Ware daheim bei Fenced Goods wert (wie n10d2.ueberfall.hehlerProzent); karrenWert = Marktwert eines erbeuteten Karrens (wie waren.json carts).",
   "fassung": 1,
   "mann": 10,
   "tempo": 20,
@@ -10,5 +10,7 @@
   "ruhe": 300,
   "kampf": 12000,
   "jeMann": 15,
-  "jeKarren": 120
+  "jeKarren": 120,
+  "hehlerProzent": 25,
+  "karrenWert": 16
 }

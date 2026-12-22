@@ -43,6 +43,8 @@ function befehl(z,art,w){if(AUS||!z||!ARTEN[art]||!ARTEN[art](w))return 'bad';va
 // Protokoll: 'los' auf den Karren, 'zur' unverkauft zurück, 'her' unterwegs eingekauft. Gilt auch bei ?lb3=0, damit nichts verloren geht
 function abgang(z,id,n){var x=z.lag.w[id],g=n===x[0]?x[1]:Math.floor(x[1]*n/x[0]),R=[g,x[2]],be=beuteAn(z.lag)[id]|0,eh=x[0]-be;x[0]-=n;x[1]-=g;if(x[0]<=0)delete z.lag.w[id];beuteSetzen(z.lag,id,be-Math.max(0,n-eh));logDazu(z.lag,[tagVon(z),'los',id,n,g,x[2]]);return R}
 function zugang(z,id,name,n,g,art){var L=z.lag||(z.lag=neu()),x=L.w[id];if(!x&&Object.keys(L.w).length>=MAXW||x&&(x[0]+n>MAXM||x[1]+g>MAXG))return 0;beuteAn(L);if(!x)x=L.w[id]=[0,0,name];x[0]+=n;x[1]+=g;logDazu(L,[tagVon(z),art,id,n,g,x[2]]);return n}
+// WL9 (wegheim.js): Beute der Wegelagerer, ganz oder gar nicht (0 = kein Platz), liegt bei Fenced Goods. Gilt auch bei ?lb3=0, damit nichts verloren geht
+function beuteRein(z,id,name,n,g){if(!zugang(z,id,name,n,g,'ein'))return 0;var L=z.lag;beuteSetzen(L,id,(L.b[id]|0)+n);return n}
 function stand(L){var s={w:JSON.parse(JSON.stringify(L.w)),log:L.log.map(function(e){return e.slice()}),q:L.q.slice()};if(L.b)s.b=JSON.parse(JSON.stringify(L.b));return s}
 // alter oder kaputter Teil fällt allein weg, der Rest bleibt (Spielstände schützen)
 function ausStand(d){if(!d||typeof d!=='object')return null;var L=neu(),k;
@@ -116,7 +118,7 @@ if(D&&D.head&&!D.getElementById('lb3Css')){var cs=D.createElement('style');cs.id
  D.head.appendChild(cs)}
 if(D)textLaden();
 
-var N={AUS:AUS,TAG:TAG,ARTEN:ARTEN,neu:neu,befehl:befehl,stand:stand,ausStand:ausStand,daten:daten,neueWaren:neueWaren,raubDa:raubDa,abgang:abgang,zugang:zugang,verteilen:verteilen,huebsch:huebsch,
+var N={AUS:AUS,TAG:TAG,ARTEN:ARTEN,neu:neu,befehl:befehl,stand:stand,ausStand:ausStand,daten:daten,neueWaren:neueWaren,raubDa:raubDa,abgang:abgang,zugang:zugang,beuteRein:beuteRein,verteilen:verteilen,huebsch:huebsch,
  t:t,texte:function(j){if(j)TX=j;return TX},bereit:bereit,knoepfe:knoepfe,zweiKnoepfe:zweiKnoepfe,einlagern:einlagern,beuteVon:beuteVon,lotsText:lotsText,losKnopf:losKnopf,vorBefehl:vorBefehl,zeige:zeige,stat:stat};
 if(typeof module!=='undefined'&&module.exports)module.exports=N;else root.AT3LAGER=N;
 })(typeof window!=='undefined'?window:typeof self!=='undefined'?self:this);

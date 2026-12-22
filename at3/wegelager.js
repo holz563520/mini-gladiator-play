@@ -4,7 +4,7 @@
 // weiter (Absage not_ready) oder ohne Alarm. Niemand wird erfunden: Jeder Fund ist eine echte Reise aus reisen.js.
 // Stand der Bande st: 1 Hinweg, 2 lauert, 3 jemand kommt (wartet auf wlWahl), 4 kämpft, 5 zieht um, 6 Heimweg. Mit dem Angriff ist die Reise von der Karte weg (samt Begleitschutz),
 // die Gruppe steht solange in kampf.gruppe. So kann sie nicht zugleich ankommen und überfallen sein, und der Kampf überlebt das Laden. Kampfnummer k läuft über alle Banden durch.
-// Beute liegt immer an genau einer Stelle: b.v (Versteck, zieht mit um), tr[].v (Träger) oder depot (daheim am Tor, bis WL9 sie einräumt).
+// Beute liegt immer an genau einer Stelle: b.v (Versteck, zieht mit um), tr[].v (Träger) oder depot (daheim am Tor). Von dort räumt wegheim.js (WL9) sie im selben Tick ein; was keinen Platz hat, bleibt liegen.
 // Spielstand z.gla.wl, erst mit dem ersten wlLos. Ohne ihn ist nichts anders. Kaputter Stand: Die Bande fällt weg, ihre Leute sind wieder daheim, das Spiel lädt.
 // Wer dabei ist, ist fort (personen.js A_FORT) wie beim Angriff; alle Stellen, die angriffzug.js weg() fragen, erfahren es über den Haken (wie suchtrupp.js).
 // Kosten: ein Blick alle 20 Ticks, Vorbeikommende alle 200 Ticks nur für die eine Straße. Zahlen in daten/wegelager.json (Vorschläge, Regel 11).
@@ -27,6 +27,7 @@ function DWM(){return mod('AT3DWI','dealwithit.js')}
 function BAU(){return mod('AT3BAU','bau.js')}
 function WPO(){var m=mod('AT3WEGPOSTEN','wegposten.js');return m&&m.finde&&m.passanten?m:null}      // WL0
 function WBE(){var m=mod('AT3WEGBEUTE','wegbeute.js');return m&&m.gruppe?m:null}      // WL2
+function WHE(){return mod('AT3WEGHEIM','wegheim.js')}      // WL9
 function WAL(){var m=mod('AT3WEGALARM','wegalarm.js');return m&&m.schritt?m:null}      // WL4
 var STAND=1,TAG=12000,WX=614400,A_ARENA=11,A_FORT=14,M31=2147483647,GRUND_BIT=32,SOLD_BIT=64,BUCH=32,MAX_GEF=60,MAX_LOG=12,MAX_KOMMT=64,MAX_GRUPPE=60000;
 var HIN=1,LAUERT=2,FUND=3,KAMPF=4,ZIEHT=5,HEIMWEG=6;
@@ -118,7 +119,9 @@ function verlust(z,b,grund){b.verloren=kurzV(b.v);b.v=leer();b.grund=grund}
 function heim(z,b,grund){var h=start(z);if(grund)b.grund=grund;b.st=HEIMWEG;b.fund=null;b.kampf=null;b.kommt=[];b.sold=null;b.frist=0;gehe(z,b,h[0],h[1]);notiz(z,{was:'home',grund:b.grund})}
 function fliehen(z,b){verlust(z,b,'ran');heim(z,b,'ran')}
 function ende(z,b){var W=z.gla.wl;W.letzt={q:b.q,grund:b.grund,heim:b.ids.length,tote:b.tote,kaempfe:b.kaempfe,siege:b.siege,verloren:b.verloren,tag0:Math.floor(b.los/TAG),tag:tagVon(z)};W.b=null;notiz(z,{was:'end',grund:b.grund})}
-function insDepot(W,v){if(istLeer(v))return;W.depot=rein(W.depot||leer(),v)}
+function insDepot(z,W,v){if(istLeer(v))return;W.depot=rein(W.depot||leer(),v);einraeumen(z,W)}
+// WL9: vom Tor an ihren Platz, gleich bei der Ankunft und für den Rest jede Spielstunde
+function einraeumen(z,W){var H=W.depot&&WHE(),R=H?H.raeume(z,W):null;if(R){R.was='stored';notiz(z,R)}}
 function lebende(z,ids){return ids.filter(function(id){return !!z.gla.per[id]})}
 
 var VOR=false;
@@ -127,12 +130,13 @@ function schritt(z){var W=wl(z);if(!W)return;var b=W.b;if(z.tick%20&&!(b&&b.st==
  if(z.tick%20===0){
   if(b){var L=lebende(z,b.ids);if(L.length<b.ids.length){b.ids=L;anders(z)}if(!L.length&&b.st!==KAMPF){aufloesen(z,b);b=null}}
   var d=tagVon(z);(b?b.ids:[]).concat.apply(b?b.ids:[],W.tr.map(function(t){return t.ids})).forEach(function(id){var r=z.gla.per[id];if(r&&r.fut!==d)r.fut=d});      // wer fort ist, trainiert nicht (training.js, wie fuhren.js)
+  if(W.depot&&z.tick%500===0)einraeumen(z,W);
   traeger(z,W);alarm(z,W)}
  b=W.b;if(!b)return;
  if(!VOR){VOR=true;var G=AUS?null:WBE();if(G&&G.laden&&!G.AUS)G.laden().then(null,function(){})}      // WL2: Leute und Zahlen laden, solange die Bande noch läuft; der erste Fund braucht sie sofort
  if(AUS&&b.st<HEIMWEG){heim(z,b,'recalled');return}
  if(b.st===HIN||b.st===ZIEHT){if(z.tick>=b.an){notiz(z,{was:b.st===HIN?'there':'moved'});zurLauer(z,b)}else return}
- if(b.st===HEIMWEG){if(z.tick>=b.an){freigeben(z,b.ids);insDepot(W,b.v);ende(z,b)}return}
+ if(b.st===HEIMWEG){if(z.tick>=b.an){freigeben(z,b.ids);insDepot(z,W,b.v);ende(z,b)}return}
  if(b.st===FUND){if(b.fund.soldaten){if(z.tick>=b.frist)fliehen(z,b)}else if(!reise(z,b.fund)){notiz(z,{was:'gone',klasse:b.fund.klasse});zurLauer(z,b)}else if(z.tick>=b.frist){notiz(z,{was:'passed',klasse:b.fund.klasse});b.ruhe=z.tick+D().ruhe;zurLauer(z,b)}return}
  if(b.st===KAMPF){if(z.tick>=b.frist){var s=b.kampf.soldaten;notiz(z,{was:'scattered',klasse:b.kampf.klasse});if(s)fliehen(z,b);else zurLauer(z,b)}return}
  if(b.sold){soldatenDa(z,b);return}
@@ -147,10 +151,10 @@ function alarm(z,W){var A=WAL(),b=W.b,E;if(!W.al||!A)return;var da=!!b&&b.st>=LA
  E.forEach(function(e){if(!e||typeof e.was!=='string')return;if(e.was==='da'){if(da&&!b.sold&&!(b.st===FUND&&b.fund.soldaten))b.sold={nr:ganz(e.nr,0,M31)?e.nr:0,n:ganz(e.n,0,999)?e.n:0};if(da&&b.st===FUND&&!b.fund.soldaten)zurLauer(z,b)}else notiz(z,{was:'alarm',stufe:e.was.slice(0,20)})})}
 // Träger: heim mit der Last, abliefern, zurück zur Bande (auch an ihren neuen Ort). Gibt es sie nicht mehr, bleiben sie daheim
 function traeger(z,W){W.tr.slice().forEach(function(t){var L=lebende(z,t.ids),b=W.b,h=start(z),raus=function(){W.tr.splice(W.tr.indexOf(t),1);anders(z)};if(L.length<t.ids.length){t.ids=L;anders(z)}
- var dabei=!!b&&b.q===t.q&&b.st<HEIMWEG&&!AUS;if(!L.length){insDepot(W,t.v);raus();return}
+ var dabei=!!b&&b.q===t.q&&b.st<HEIMWEG&&!AUS;if(!L.length){insDepot(z,W,t.v);raus();return}
  if(t.st===2&&!dabei){t.st=1;gehe(z,t,h[0],h[1]);anders(z)}
  if(z.tick<t.an)return;
- if(t.st===1){insDepot(W,t.v);t.v=leer();var krank=L.filter(function(id){return !gesund(z,id)});if(!dabei)krank=L;if(krank.length)freigeben(z,krank);t.ids=L.filter(function(id){return krank.indexOf(id)<0});      // schwer Verletzte bleiben daheim
+ if(t.st===1){var u=t.v;t.v=leer();insDepot(z,W,u);var krank=L.filter(function(id){return !gesund(z,id)});if(!dabei)krank=L;if(krank.length)freigeben(z,krank);t.ids=L.filter(function(id){return krank.indexOf(id)<0});      // schwer Verletzte bleiben daheim
   if(!t.ids.length){raus();return}t.st=2;gehe(z,t,b.x,b.y);anders(z);return}
  if(t.x!==b.x||t.y!==b.y){gehe(z,t,b.x,b.y);anders(z);return}
  if(b.st===HIN||b.st===ZIEHT||b.st===KAMPF){t.x0=t.x;t.y0=t.y;t.an=z.tick+20;return}      // wartet am Treffpunkt
@@ -228,7 +232,7 @@ function totBuchen(z,q,s){var X=DWM(),O={};if(!X||!s||!s.tote||!s.tote.length)re
 // kurz: Meldung bei jeder Änderung. st 0 = keine Bande draußen. x0, y0, ab, x, y, an = laufende Strecke (Lage zu jeder Zeit: lage(). Nur beim Heimweg ist x, y der Ludus)
 function versteck(v,n){return{waren:v.waren,gold:v.gold,stuecke:v.stuecke,ochsen:v.ochsen,karren:v.karren,last:last(v),platz:traglast(n,v)}}
 function kurz(z){var W=wl(z);if(!W)return null;var b=W.b,A=WAL(),al=[];if(W.al&&A&&A.lage)try{al=A.lage(z,W.al)||[]}catch(e){}
- var R={n:W.n,st:b?b.st:0,traeger:W.tr.map(function(t){return{ids:t.ids,an:t.an,st:t.st,ab:t.ab,x0:t.x0,y0:t.y0,x:t.x,y:t.y,last:last(t.v)}}),alarm:al,depot:W.depot,letzt:W.letzt,log:W.log,meld:W.meld};
+ var R={n:W.n,st:b?b.st:0,traeger:W.tr.map(function(t){return{ids:t.ids,an:t.an,st:t.st,ab:t.ab,x0:t.x0,y0:t.y0,x:t.x,y:t.y,last:last(t.v),karren:t.v.karren,ochsen:t.v.ochsen.length}}),alarm:al,depot:W.depot,letzt:W.letzt,log:W.log,meld:W.meld};
  if(b){['q','x','y','e','f','an','ab','x0','y0','ids','fuer','frist','grund','tote','kaempfe','siege'].forEach(function(k){R[k]=b[k]});R.fund=b.fund;R.kampf=b.kampf?{k:b.kampf.k,klasse:b.kampf.klasse,soldaten:b.kampf.soldaten,seed:b.kampf.seed,ids:b.kampf.ids}:null;R.versteck=versteck(b.v,b.ids.length)}
  return kopie(R)}
 // Frage „wegelager“: wie oben, bei einem Fund oder Kampf dazu die Gruppe (WL2, WL4) und die 1.0-Daten der Kämpfer
