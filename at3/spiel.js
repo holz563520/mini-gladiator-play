@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='d14c5298', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='edbb69ff', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1122,6 +1122,11 @@ var BESL=null, BESW=false, AR2B_AUS=/[?&]ar2b=0/.test(location.search);
 // AR2c1: die Blätter kommen gleich mit den Bildern von vorn und hinten (für First Person, figurbild.js vornHinten). Notausschalter ?ar2c=0
 var AR2C_AUS=/[?&]ar2c=0/.test(location.search);
 function skript(src,glob){return new Promise(function(ok,no){if(window[glob])return ok();var s=document.createElement('script');s.src=src+'?v='+V;s.onload=ok;s.onerror=function(){no(new Error(src))};document.head.appendChild(s)})}
+// TR2 Turniere (arenaturnier-ui.js, TURNIER_FAHRPLAN.md): Schild am Tor, Anmeldung, Turnierbaum. Nur Laden, erst wenn ein Turnier ansteht. Notausschalter ?tr=0 (auch ?ap=0)
+var TR_O=null;
+if(!/[?&](tr|ap)=0(&|$)/.test(location.search))window.addEventListener('at3:arenaturnier',function(ev){var m=ev.detail;if(!window.AT3ARENATURNIERUI&&!(m&&(m.plan||m.t)))return;skript('arenaturnier-ui.js','AT3ARENATURNIERUI').then(function(){var a=akO();
+ TR_O=TR_O||{json:holeJson,v:V,bereit:function(){return !!KARTE&&!!GLAD&&!!GLAD.platz},glad:a.glad,kern:KERN,frage:a.frage,heim:a.heim,fa:a.fa,skript:skript,anschluss:anschluss,pause:arenaPause,weiter:arenaWeiter,sprich:sprich,info:function(x){$('weltInfo').textContent=x},ruhm:function(n){if(!SB17_AUS)RUHM.s+=n}};
+ return window.AT3ARENATURNIERUI.meld(KERN.zustand.arenaturnier,TR_O)}).catch(function(e){console.warn('Tournament:',e)})});
 // SF0 Spielfeld 4.0 (SPIELFELD_FAHRPLAN.md), seit SF9 (Freigabe Thomas 14.12.2026) die Startansicht von AT3: ohne Schalter werden ludus/kern.js und ludus/orte.js geladen, danach (SF2) die Teile boden, haeuser-ost, haeuser-west (SF5: plan, leute), soweit vorhanden (fehlt einer, wird er übersprungen); das Feld steht vor der Weltkarte, das Tor zur Welt führt zu ihr. Mit ?ludus4=0 bleibt AT3 wie vorher (ohne Spielfeld).
 // GB0 Neue Häuser (ludus/gebaeude.js, GEBAEUDE_FAHRPLAN.md): lädt selbst alle Gebäudedateien geb-*.js, bevor die alten Häuser kommen; was sich anmeldet, ersetzt sein altes Haus. Notausschalter ?gb=0, ?gb1=0 bis ?gb12=0
 // WK4 Listen, Waffenbrief und Ausmisten (ludus/waffenliste.js, ludus/waffenbrief.js, WAFFENKAMMER_FAHRPLAN.md): nur Laden, öffnet sich an der Armoury (tippen.js). Notausschalter ?wk4=0, ?wk=0
