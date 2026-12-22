@@ -1,57 +1,122 @@
-// WAS DIE DATEI TUT: Zeichner der Globuskarte (Phase GK, WebGL2): Jede Kachel ist ein Netz, dessen Punkte im Vertex-Shader zwischen Kugel und Ebene überblendet werden. Dazu Kachelspeicher,
-// Hochladen (höchstens 2 Kacheln je Bild), grobe Stufe als Ersatzbild, Auflagen (GK.auflage: Reiche, Licht, Wolken) und die feste Farbtafel als letzter Schritt.
-// Schnittstelle: textur(name, {breite, hoehe, daten, art, wdh, glatt}) füllt einen Sampler einer Auflage · farbtafel(lut) · malen(t) · fertig() (alles Sichtbare steht scharf). Hauptkern: nur Zeichenbefehle.
-// Noch offen für GK1: Polkacheln, Kontextverlust, Drehen in die Schräge, Himmel. Vorlage: zweite Skizze (karte.js). Besitzer: GK1, später GK51.
+// WAS DIE DATEI TUT: Zeichner der Globuskarte (Phase GK, GK1, WebGL2): Jede Kachel ist ein Netz, dessen Punkte im Vertex-Shader zwischen Kugel und Ebene überblendet und dann in die Schräge gedreht werden.
+// Dazu Himmel, Polkappen in Polarlage, Kachelspeicher, Hochladen (höchstens 2 Kacheln je Bild, in Bewegung 1), Ersatzbilder, Auflagen (GK.auflage: Reiche, Licht, Wolken), feste Farbtafel als letzter Schritt, Kontextverlust.
+// Nie eine Lücke: Fehlt eine Kachel, liegt darunter der passende Ausschnitt der nächstgröberen (oder die vier feineren), ganz am Anfang das Erdraster in Zonenfarben. Gemalt wird jede Stelle nur einmal, nicht in allen Stufen.
+// Schnittstelle: textur(name, {breite, hoehe, daten, art, wdh, glatt}) füllt einen Sampler einer Auflage · farbtafel(lut) · malen(t) · fertig() (alles Sichtbare steht scharf) · verloren()
+//   Im Shader einer Auflage gibt es: px (Erdzellen je Kartenpunkt), mo (0 Kugel … 1 Ebene), al, bay() (Punktraster), amBild(vec2 d) = d Kartenpunkte auf dem Bildschirm (rechts, unten) in Erdzellen, auch in der Schräge.
+// Ausfall: ohne WebGL2 wirft GK.starten einen Fehler; geht der Grafikkontext verloren, baut sich alles von selbst neu auf, nach 4 s ohne Grafik ruft die Karte o.ausfall(grund) (GK5: alte Karte einspringen lassen).
+// Hauptkern: nur Zeichenbefehle. Notausschalter ?gk1p=0 (Polkappen). Besitzer: GK1, später GK51.
 GK.teil('kugel', K => {
-  const { GW, GH, KACHEL, PIX, kl } = GK, RAD = GW / (2 * Math.PI), gl = K.cv.getContext('webgl2', { antialias: false }); if (!gl) throw new Error('GK: kein WebGL2, die alte Karte muss einspringen');
-  const NZ = 32, SPEICHER = 48 * 1048576, KOSTEN = KACHEL * KACHEL * 4 * 1.334, HOECHST = Math.floor(SPEICHER / KOSTEN), M = K.kerne, T = new Map();
+  const { GW, GH, KACHEL, PIX, kl } = GK, L = K.lage, RAD = L.RAD, gl = K.cv.getContext('webgl2', { antialias: false });
+  if (!gl) { for (const w of K.kerne.alle) w.terminate(); K.tot = true; throw new Error('GK: kein WebGL2, die alte Karte muss einspringen') }
+  const NZ = 32, SPEICHER = 48 * 1048576, KOSTEN = KACHEL * KACHEL * 4 * 1.334, HOECHST = Math.floor(SPEICHER / KOSTEN), M = K.kerne, T = new Map(), KAPPEN = !/[?&]gk1p=0\b/.test(location.search), RADG = RAD.toFixed(8), HOCH = K.mp.length - 1;
+  // r = Lage gegen die Kamera und Größe (Erdzellen, im Hauptkern gerechnet: genau auch in 1/16), wo = Lage in der Welt, q = Ausschnitt der Textur, D = Drehung in die Schräge
   const VERTEX = `#version 300 es
-in vec2 p;uniform vec4 r;uniform vec2 m,s;uniform float R,mo,sch;out vec2 u;out vec3 n;out vec2 wl;
-void main(){u=p;wl=r.xy+p*r.zw;float a=(r.x+p.x*r.z-m.x),b=-(r.y+p.y*r.w-150.)*${(1 / RAD).toFixed(8)},b0=-(m.y-150.)*${(1 / RAD).toFixed(8)};float l=a*${(1 / RAD).toFixed(8)};
-vec3 q=vec3(cos(b)*sin(l),sin(b),cos(b)*cos(l));n=vec3(q.x,q.y*cos(b0)-q.z*sin(b0),q.y*sin(b0)+q.z*cos(b0));
-vec2 e=mix(n.xy*sch,vec2(l,b-b0),mo)*R;gl_Position=vec4(e/s,0.,1.);}`;
+in vec2 p;uniform vec4 r,q;uniform vec2 wo,s,mi,pol;uniform vec4 D;uniform float z,mo,sch;out vec2 u;out vec3 n;out vec2 wl;
+void main(){u=q.xy+p*q.zw;wl=wo+p*r.zw;vec2 e=r.xy+p*r.zw;float l=e.x/${RADG},b=(150.-wl.y)/${RADG};
+vec3 k=vec3(cos(b)*sin(l),sin(b),cos(b)*cos(l));n=vec3(k.x,k.y*pol.y-k.z*pol.x,k.y*pol.x+k.z*pol.y);
+vec2 f=mix(vec2(n.x,-n.y)*sch*${RADG},e,mo)*z;f=vec2(dot(D.xy,f),dot(D.zw,f))+mi;gl_Position=vec4(f.x/s.x,-f.y/s.y,0.,1.);}`;
+  const VOLL = `#version 300 es
+in vec2 p;void main(){gl_Position=vec4(p*2.-1.,0.,1.);}`;
   const KOPF = `#version 300 es
-precision highp float;precision highp int;precision highp usampler2D;in vec2 u;in vec3 n;in vec2 wl;uniform sampler2D t;uniform highp sampler3D pal;uniform float px,mo,al;out vec4 c;
+precision highp float;precision highp int;precision highp usampler2D;in vec2 u;in vec3 n;in vec2 wl;uniform sampler2D t;uniform highp sampler3D pal;uniform float px,mo,al;uniform vec4 Di;out vec4 c;
 float bay(){ivec2 q=ivec2(gl_FragCoord.xy)&3;int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return(float(m[q.y*4+q.x])+.5)/16.;}
+vec2 amBild(vec2 d){return vec2(dot(Di.xy,d),dot(Di.zw,d))*px;}
 `, LICHT = `if(mo<1.&&n.z<0.)discard;vec3 w=normalize(n);float d=clamp(dot(w,normalize(vec3(-.45,.5,.75))),0.,1.);float s=mix(.5+.62*d,1.,mo);float rand=pow(1.-clamp(w.z,0.,1.),3.)*(1.-mo);`;
-  const S = (t, q) => { const s = gl.createShader(t); gl.shaderSource(s, q); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error('GK Shader: ' + gl.getShaderInfoLog(s)); return s };
+  // Polkappe: Im Kachelbild ist jede Zeile gleich breit, auf der Kugel laufen die Zeilen am Pol zusammen: Alles würde zu Strahlen. Darum gilt dort eine eigene Karte in Polarlage (Eis, Land, Schelf aus dem Erdraster),
+  // Rand und Oberfläche kommen aus Rauschen in derselben Lage. kapR = Halbmesser in Erdzellen, wird beim Hineinzoomen kleiner (Orte bleiben sichtbar).
+  const KAPPE = `
+uniform sampler2D kappen;uniform float kapR;
+float kh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float kn(vec2 p){p+=97.;vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(kh(i),kh(i+vec2(1,0)),f.x),mix(kh(i+vec2(0,1)),kh(i+1.),f.x),f.y);}
+vec3 kap(vec2 p,float s){return textureLod(kappen,vec2((clamp(p.x/84.+.5,.01,.99)+s)*.5,p.y/84.+.5),0.).rgb;}
+bool kappe(inout vec3 g,inout float wasser){float s=wl.y<150.?0.:1.,d=s>.5?300.-wl.y:wl.y;if(d>kapR+5.)return false;float a=wl.x*.010471976;vec2 p=d*vec2(cos(a),sin(a));if(d>kapR+(kn(p*.45+9.)-.5)*9.)return false;
+float f=smoothstep(.3,.1,px);vec2 v=(vec2(kn(p*.3),kn(p*.3+31.))-.5)*4.+(vec2(kn(p),kn(p+57.))-.5)*1.7+(vec2(kn(p*3.),kn(p*3.+83.))-.5)*.7*f;
+vec3 k=kap(p+v,s);float eis=k.r,land=k.g,meer=1.-eis-land,b=bay();float o=kn(p*.7+5.),fein=kn(p*vec2(2.6,5.2)+3.);
+if(eis>.34&&eis>=land){wasser=0.;g=vec3(.9,.935,.94);if(o+fein*.5>.86)g=vec3(1.);else if(o+fein*.35<.42)g=vec3(.77,.863,.863);
+float r=abs(kn(p*.55+vec2(kn(p*1.7)*.8))-.5),r2=abs(kn(p*1.3+41.)-.5);if(r<.028)g=vec3(.525,.71,.74);else if(r2<.03&&fein>.5)g=vec3(.725,.8,.84);if(eis<.44)g=vec3(.56,.66,.72);}
+else if(land>.3){wasser=0.;float q=o*.6+fein*.4;g=q>.62?vec3(.64,.56,.37):q>.42?vec3(.52,.48,.34):vec3(.435,.5,.29);if(eis>.2&&b<.6)g=vec3(.9,.935,.94);}
+else{wasser=1.;float n=eis+land+k.b*.35;g=n>.3?vec3(.157,.349,.478):n>.13+b*.05?vec3(.114,.271,.376):vec3(.086,.196,.29);
+if(eis>.07&&kn(p*1.5+71.)+eis*.55>.86)g=vec3(.9,.935,.94);}
+return true;}`;
+  const alle = GK.auflagen.slice(), S = (t, q) => { const s = gl.createShader(t); gl.shaderSource(s, q); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error('GK Shader: ' + gl.getShaderInfoLog(s)); return s };
   // Ein Programm mit allen Werten als u.<name>(…); Sampler bekommen feste Plätze (0 Kachel, 1 Farbtafel, ab 2 die Auflagen)
   const einheit = new Map([['t', 0], ['pal', 1]]), platz = n => { if (!einheit.has(n)) einheit.set(n, einheit.size); return einheit.get(n) };
-  const programm = frag => { const p = gl.createProgram(); gl.attachShader(p, S(gl.VERTEX_SHADER, VERTEX)); gl.attachShader(p, S(gl.FRAGMENT_SHADER, frag)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error('GK Shader: ' + gl.getProgramInfoLog(p)); gl.useProgram(p); const u = {};
-    for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const { name, type } = gl.getActiveUniform(p, i), l = gl.getUniformLocation(p, name);
+  const programm = (vert, frag) => { const p = gl.createProgram(); gl.attachShader(p, S(gl.VERTEX_SHADER, vert)); gl.attachShader(p, S(gl.FRAGMENT_SHADER, frag)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw Error('GK Shader: ' + gl.getProgramInfoLog(p)); gl.useProgram(p); const u = {};
+    for (let i = 0; i < (gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0); i++) { const { name, type } = gl.getActiveUniform(p, i), l = gl.getUniformLocation(p, name);
       if ([gl.SAMPLER_2D, gl.SAMPLER_3D, gl.UNSIGNED_INT_SAMPLER_2D].includes(type)) gl.uniform1i(l, platz(name)); else u[name] = type === gl.FLOAT ? v => gl.uniform1f(l, v) : type === gl.FLOAT_VEC2 ? v => gl.uniform2f(l, ...v) : type === gl.FLOAT_VEC4 ? v => gl.uniform4f(l, ...v) : type === gl.UNSIGNED_INT ? v => gl.uniform1ui(l, v) : v => gl.uniform1i(l, v) } return { p, u } };
-  const alle = GK.auflagen.slice(), boden = programm(KOPF + alle.map(a => a.glsl).join('\n') + `
-void main(){${LICHT}vec4 f=texture(t,u);float wasser=f.a<.75?1.:0.;vec3 g=f.rgb;${alle.map(a => `g=${a.name}(g,wl,wasser);`).join('')}
-g*=s;g=mix(g,vec3(.42,.68,.92),rand*.6);g+=(bay()-.5)*.07*(1.-mo);if(al<bay())discard;c=vec4(texture(pal,clamp(g,0.,1.)).rgb,1.);}`);
-  const huellen = alle.filter(a => a.huelle).map(a => ({ a, h: a.huelle, ...programm(KOPF + a.huelle.glsl + `
-void main(){${LICHT}vec4 h=${a.name}Huelle(wl,s,rand);if(h.a<=0.)discard;c=vec4(texture(pal,clamp(h.rgb,0.,1.)).rgb,1.);}`) }));
-  const ecken = [], idx = []; for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NZ; i++) ecken.push(i / NZ, j / NZ);
-  for (let j = 0; j < NZ; j++) for (let i = 0; i < NZ; i++) { const a = j * (NZ + 1) + i; idx.push(a, a + 1, a + NZ + 1, a + 1, a + NZ + 2, a + NZ + 1) }
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ecken), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const netz = () => gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
-
-  const ART = { rgba8: [gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE], rgba16ui: [gl.RGBA16UI, gl.RGBA_INTEGER, gl.UNSIGNED_SHORT] }, eigene = new Map();
-  const textur = (name, { breite, hoehe, daten, art = 'rgba8', wdh = false, glatt = false }) => { const [i, f, y] = ART[art]; gl.activeTexture(gl.TEXTURE0 + platz(name)); let x = eigene.get(name); if (!x) eigene.set(name, x = gl.createTexture()); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, i, breite, hoehe, 0, f, y, daten);
-    for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, glatt ? gl.LINEAR : gl.NEAREST); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, wdh ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.activeTexture(gl.TEXTURE0); K.neu = true };
-  let palDa = false, ganz = false;
-  const farbtafel = lut => { if (palDa) return; palDa = true; const P = new Uint8Array(32768 * 4); for (let r = 0; r < 32; r++) for (let g = 0; g < 32; g++) for (let b = 0; b < 32; b++) { const c = lut[r << 10 | g << 5 | b]; P.set([c >> 16 & 255, c >> 8 & 255, c & 255, 255], (b * 1024 + g * 32 + r) * 4) }
+  let boden, himmel, huellen, idxN = 0;
+  const ART = { rgba8: [gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE], rgba16ui: [gl.RGBA16UI, gl.RGBA_INTEGER, gl.UNSIGNED_SHORT] }, eigene = new Map();       // eigene: Inhalt bleibt gemerkt, damit er nach einem Kontextverlust wieder da ist
+  const lade = (name, e) => { const [i, f, y] = ART[e.art || 'rgba8'], w = e.wdh ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.activeTexture(gl.TEXTURE0 + platz(name)); e.tex ||= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, e.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, i, e.breite, e.hoehe, 0, f, y, e.daten);
+    for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, e.glatt ? gl.LINEAR : gl.NEAREST); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, w); gl.activeTexture(gl.TEXTURE0); K.neu = true };
+  const textur = (name, e) => { e = { ...e, tex: eigene.get(name)?.tex }; eigene.set(name, e); if (!weg) lade(name, e) };
+  let lut = null, ganz = false, weg = false, wegUhr = 0, erdbild = null;
+  const palette = () => { const P = new Uint8Array(32768 * 4); for (let r = 0; r < 32; r++) for (let g = 0; g < 32; g++) for (let b = 0; b < 32; b++) { const c = lut[r << 10 | g << 5 | b]; P.set([c >> 16 & 255, c >> 8 & 255, c & 255, 255], (b * 1024 + g * 32 + r) * 4) }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, gl.createTexture()); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA, 32, 32, 32, 0, gl.RGBA, gl.UNSIGNED_BYTE, P); for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, f, gl.NEAREST); for (const f of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, f, gl.CLAMP_TO_EDGE); gl.activeTexture(gl.TEXTURE0) };
+  const farbtafel = l => { if (lut) return; lut = l; if (!weg) palette() };
+  const aufbau = () => {
+    boden = programm(VERTEX, KOPF + KAPPE + alle.map(a => a.glsl).join('\n') + `
+void main(){${LICHT}if(al<bay())discard;vec4 f=texture(t,u);float wasser=f.a<.75?1.:0.;vec3 g=f.rgb;if(mo<1.&&kapR>0.)kappe(g,wasser);${alle.map(a => `g=${a.name}(g,wl,wasser);`).join('')}
+g*=s;g=mix(g,vec3(.42,.68,.92),rand*.6);g+=(bay()-.5)*.07*(1.-mo);c=vec4(texture(pal,clamp(g,0.,1.)).rgb,1.);}`);
+    huellen = alle.filter(a => a.huelle).map(a => ({ a, h: a.huelle, ...programm(VERTEX, KOPF + a.huelle.glsl + `
+void main(){${LICHT}vec4 h=${a.name}Huelle(wl,s,rand);if(h.a<=0.)discard;c=vec4(texture(pal,clamp(h.rgb,0.,1.)).rgb,1.);}`) }));
+    // Himmel: gepunktete Lufthülle, auf der Lichtseite heller, dahinter Sterne, die beim Drehen mitwandern (Muster schließt sich nach einer Umdrehung ohne Sprung)
+    himmel = programm(VOLL, `#version 300 es
+precision highp float;uniform vec2 mitte,dreh;uniform float rad;out vec4 c;
+float bay(){ivec2 q=ivec2(gl_FragCoord.xy)&3;int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return(float(m[q.y*4+q.x])+.5)/16.;}
+float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+void main(){vec2 e=floor(gl_FragCoord.xy),p=gl_FragCoord.xy-mitte;float d=length(p)-rad,b=bay();c=vec4(.027,.051,.086,1.);
+vec2 q=e+floor(dreh),z=floor(q/24.);z=vec2(mod(z.x,30.),z.y+50.);float a=h(z);if(a>.45){vec2 o=mod(q,24.)-floor(vec2(h(z+7.),h(z+13.))*22.)-1.;float r=abs(o.x)+abs(o.y);if(r<.5)c.rgb=a>.86?vec3(.99,.965,.86):a>.7?vec3(.56,.66,.72):vec3(.34,.376,.416);else if(a>.965&&r<1.5)c.rgb=vec3(.34,.376,.416);}
+float l=.62+.38*dot(normalize(p),vec2(-.67,.74)),g=exp(-max(d,0.)/(3.+rad*.028))*l;if(g>.62+b*.3)c.rgb=vec3(.325,.565,.66);else if(g>.3+b*.32)c.rgb=vec3(.157,.349,.478);else if(g>.05+b*.25)c.rgb=vec3(.086,.196,.29);}`);
+    const ecken = [], idx = []; for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NZ; i++) ecken.push(i / NZ, j / NZ);
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NZ; i++) { const a = j * (NZ + 1) + i; idx.push(a, a + 1, a + NZ + 1, a + 1, a + NZ + 2, a + NZ + 1) } idxN = idx.length;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ecken), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    if (lut) palette(); for (const [n, e] of eigene) { e.tex = null; lade(n, e) } if (erdbild) erdbild.tex = null };
+  const netz = () => gl.drawElements(gl.TRIANGLES, idxN, gl.UNSIGNED_SHORT, 0);
 
-  // Kacheln: bestellen (Mitte zuerst), höchstens zwei je Bild hochladen, am längsten Ungenutztes fliegt zuerst
-  const offen = new Set(), post = []; let wunsch = [], globus = 0;
-  const holen = () => { while (M.frei.length && wunsch.length) { const w = wunsch.shift(); if (T.has(w.key) || offen.has(w.key)) continue; offen.add(w.key); M.frei.pop().postMessage({ art: 'kachel', ...w }) } };
+  // Erdraster als erstes Ersatzbild (Zonenfarben) und die beiden Polkarten: einmal je Welt, wenige Millisekunden
+  const FARBE = [[22, 50, 74], [230, 238, 240], [214, 222, 222], [139, 133, 110], [63, 86, 53], [84, 120, 64], [134, 140, 70], [163, 143, 94], [150, 140, 72], [217, 183, 122], [183, 164, 92], [47, 84, 44], [82, 98, 60], [64, 92, 60], [122, 112, 96]];
+  const erdeLesen = () => { const D = new Uint8Array(GW * GH * 4), nass = b => b < 2 || b === 11; for (let i = 0; i < GK.N; i++) { const b = K.bio[i], w = nass(b), f = w ? (b === 1 ? [40, 89, 122] : b === 11 ? [55, 113, 145] : FARBE[0]) : FARBE[K.zonen[i]] || FARBE[6]; D[i * 4] = f[0]; D[i * 4 + 1] = f[1]; D[i * 4 + 2] = f[2]; D[i * 4 + 3] = w ? 128 : 255 } erdbild = { daten: D, tex: null };
+    if (!KAPPEN) return; const n = 112, P = new Uint8Array(n * 2 * n * 4); for (let s = 0; s < 2; s++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let e = 0, l = 0, f = 0; for (let j = 0; j < 9; j++) { const X = ((x + .5) / n - .5) * 84 + (j % 3 - 1) * .9, Y = ((y + .5) / n - .5) * 84 + ((j / 3 | 0) - 1) * .9, d = Math.min(149, Math.hypot(X, Y)) | 0, i = (s ? 299 - d : d) * GW + Math.floor(GK.um(Math.atan2(Y, X) * RAD)), b = K.bio[i], z = K.zonen[i]; if (nass(b)) f += b === 1 ? 1 : 0; else if (z === 1 || z === 2) e++; else l++ }
+      const o = (y * n * 2 + s * n + x) * 4; P[o] = e * 28.3; P[o + 1] = l * 28.3; P[o + 2] = f * 28.3; P[o + 3] = 255 } textur('kappen', { breite: n * 2, hoehe: n, daten: P, glatt: true }) };
+  const erdTextur = () => { if (!erdbild.tex) { erdbild.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, erdbild.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GW, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, erdbild.daten); for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, gl.NEAREST) } return erdbild.tex };
+
+  // Was ist im Bild? Von der gröbsten Stufe abwärts geviertelt und jede Kachel mit derselben Rechnung wie im Shader geprüft: nichts auf der Rückseite, nichts neben dem Bild. Mitte zuerst.
+  const nSt = st => KACHEL / K.mp[st];
+  const imBild = (A, x, y, n) => { const g = n >= 25 ? 4 : 2, tief = A.m < 1 ? -n / RAD / 8 : -1; const dx = GK.um(x + n / 2 - A.x + 300) - 300 - n / 2; let a = 1e9, b = 1e9, c = -1e9, d = -1e9, vorn = false; for (let j = 0; j <= g; j++) for (let i = 0; i <= g; i++) { const p = L.bildeD(A, dx + n * i / g, y + n * j / g); if (p[2] < tief) continue; vorn = true; if (p[0] < a) a = p[0]; if (p[0] > c) c = p[0]; if (p[1] < b) b = p[1]; if (p[1] > d) d = p[1] }
+    if (!vorn) return false; const r = A.m < 1 ? (c - a + d - b) * .04 + 2 : 1; return c > -r && a < K.B + r && d > -r && b < K.H + r };
+  const suche = (A, st) => { const aus = [], geh = (s, x, y) => { const n = nSt(s), X = x * n, Y = y * n; if (Y >= GH || !imBild(A, X, Y, n)) return; if (s === st) { const dx = GK.um(X + n / 2 - A.x + 300) - 300 - n / 2; aus.push({ st, x, y, n, dx, dy: Y - A.y, wx: X, wy: Y, key: st + '/' + x + '/' + y, d: Math.hypot(dx + n / 2, Y + n / 2 - A.y) }); return } for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) geh(s + 1, x * 2 + i, y * 2 + j) };
+    const n = nSt(0); for (let y = 0; y < GH / n; y++) for (let x = 0; x < GW / n; x++) geh(0, x, y); return aus.sort((a, b) => a.d - b.d) };
+  let fern = null, fernA = null, fernSt = -1; const sicht = (st = L.st()) => { const A = L.ansicht(); if (A !== fernA || st !== fernSt) { fern = suche(A, st); fernA = A; fernSt = st } return fern };
+
+  // Kacheln: bestellen, höchstens zwei je Bild hochladen, am längsten Ungenutztes fliegt zuerst
+  const offen = new Set(), post = []; let bewegt = -1e9, bewegtA = null, wunsch = [], globus = 0, flug = null, flugL = [];
+  const holen = () => { while (M.frei.length && wunsch.length) { const w = wunsch.shift(); if (T.has(w.key) || offen.has(w.key)) continue; offen.add(w.key); M.frei.pop().postMessage({ art: 'kachel', key: w.key, st: w.st, x: w.x, y: w.y }) } };
   M.auf('kachel', (d, w) => { M.frei.push(w); K.mess.kacheln.push([d.st, d.ms]); if (K.mess.kacheln.length > 2000) K.mess.kacheln.shift(); post.push(d); K.neu = true; holen() });
-  const hoch = t => { for (let i = 0; i < 2 && post.length; i++) { const d = post.shift(), x = gl.createTexture(); offen.delete(d.key); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, d.b); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); T.set(d.key, { tex: x, a: 0, t, st: d.st }); d.b.close(); if (d.st === 0) globus++ } if (post.length) K.neu = true; K.mess.texturen = T.size };
-  const sicht = st => { const { k, morph } = K.lage, n = KACHEL / K.mp[st], b0 = Math.abs(k.y - 150) / RAD, m = morph(), dehn = m < 1 ? 1.5 / Math.max(.16, Math.cos(Math.min(1.5, b0 + K.H / 2 / k.z / RAD))) : 1.02, hx = Math.min(GW / 2, K.B / 2 / k.z * dehn), hy = Math.min(150, K.H / 2 / k.z * (m < 1 ? 1.5 : 1.02)), L = [], N = GW / n, Y = GH / n;
-    for (let y = Math.max(0, Math.floor((k.y - hy) / n)); y <= Math.min(Math.ceil(Y) - 1, Math.floor((k.y + hy) / n)); y++) { const a = Math.floor((k.x - hx) / n), b = Math.min(a + N - 1, Math.floor((k.x + hx) / n)); for (let x = a; x <= b; x++) L.push({ st, x: ((x % N) + N) % N, X: x, y, n, d: Math.hypot((x + .5) * n - k.x, (y + .5) * n - k.y) }) } return L.sort((a, b) => a.d - b.d) };
+  const hoch = t => { const je = K.bedienung?.unterwegs?.() || K.bedienung?.zieht?.() || t - bewegt < 200 ? 1 : 2; for (let i = 0; i < je && post.length; i++) { const d = post.shift(), x = gl.createTexture(); offen.delete(d.key); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, d.b); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); T.set(d.key, { tex: x, a: 0, seit: 0, t, st: d.st }); d.b.close(); if (d.st === 0) globus++ } if (post.length) K.neu = true; K.mess.texturen = T.size };
 
-  const allgemein = ({ p, u }, m, sch) => { const { k } = K.lage, zr = k.z / PIX, runde = v => m === 1 ? Math.round(v * zr) / zr : v; gl.useProgram(p); u.m?.([runde(k.x), runde(k.y)]); u.s?.([K.B / 2, K.H / 2]); u.R?.(k.z * RAD); u.mo?.(m); u.sch?.(sch); u.px?.(PIX / k.z) };
+  const allgemein = ({ p, u }, A, sch) => { gl.useProgram(p); u.s?.([K.B / 2, K.H / 2]); u.mi?.([A.ox - K.B / 2, A.oy - K.H / 2]); u.pol?.([A.sb, A.cb]); u.D?.([A.a, A.b, A.c, A.d]); u.Di?.([A.ia, A.ib, A.ic, A.id]); u.z?.(A.z); u.mo?.(A.m); u.sch?.(sch); u.px?.(PIX / A.z) };
   const setze = (u, w) => { for (const n in w) u[n]?.(w[n]) };
-  const malen = t => { hoch(t); const m = K.lage.morph(), st = K.lage.st(), um0 = 1 - m, wl = []; gl.viewport(0, 0, K.cv.width, K.cv.height); gl.clearColor(.027 * um0 + .04 * m, .051 * um0 + .18 * m, .086 * um0 + .33 * m, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-    if (!palDa) return; allgemein(boden, m, 1); for (const a of alle) if (a.werte) setze(boden.u, a.werte(K)); let fehlt = 0, blende = false;
-    for (let s = 0; s <= st; s++) for (const q of sicht(s)) { const key = s + '/' + q.x + '/' + q.y, e = T.get(key); if (e) { e.t = t; if (e.a < 1) { e.a = Math.min(1, e.a + .07); K.neu = blende = true } boden.u.r([q.X * q.n, q.y * q.n, q.n, q.n]); boden.u.al(GK.weich(0, 1, e.a)); gl.bindTexture(gl.TEXTURE_2D, e.tex); netz() } else if (s === st || s === 0) { fehlt++; wl.push({ key, st: s, x: q.x, y: q.y }) } }
-    wunsch = wl; holen(); K.mess.fehlt = fehlt; ganz = !fehlt && !blende && !!K.erde; if (!K.mess.globus && st === 0 && !fehlt) K.mess.globus = performance.now() - K.mess.start - K.mess.erde; if (globus >= 8 || !fehlt) K.reichdaten?.holen?.();
-    for (const { a, h, ...P } of huellen) if (!h.da || h.da(K)) { allgemein(P, m, h.hoehe || 1); setze(P.u, (h.werte || a.werte || (() => ({})))(K)); P.u.al?.(1); P.u.r?.([K.lage.k.x - 300, 0, GW, GH]); gl.bindTexture(gl.TEXTURE_2D, null); netz() }
+  const stueck = (u, dx, dy, wx, wy, n, q) => { u.r([dx, dy, n, n]); u.wo?.([wx, wy]); u.q?.(q); netz() }, EINS = [0, 0, 1, 1];
+  // Unterlage einer fehlenden Kachel: Ausschnitt der nächstgröberen fertigen Kachel oder des Erdrasters, darüber die schon fertigen feineren
+  const unterlage = (u, q, t) => { u.al(1); let e = null, s = q.st, x = q.x, y = q.y, f = 1; while (--s >= 0) { x >>= 1; y >>= 1; f /= 2; const v = T.get(s + '/' + x + '/' + y); if (v && v.a >= 1) { e = v; break } }
+    if (e) { e.t = t; gl.bindTexture(gl.TEXTURE_2D, e.tex); const m = 1 / f; stueck(u, q.dx, q.dy, q.wx, q.wy, q.n, [(q.x % m) * f, (q.y % m) * f, f, f]) } else { gl.bindTexture(gl.TEXTURE_2D, erdTextur()); stueck(u, q.dx, q.dy, q.wx, q.wy, q.n, [q.wx / GW, q.wy / GH, q.n / GW, q.n / GH]) }
+    if (q.st < HOCH) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const v = T.get((q.st + 1) + '/' + (q.x * 2 + i) + '/' + (q.y * 2 + j)), n = q.n / 2; if (v && v.a >= 1) { v.t = t; gl.bindTexture(gl.TEXTURE_2D, v.tex); stueck(u, q.dx + i * n, q.dy + j * n, q.wx + i * n, q.wy + j * n, n, EINS) } } };
+  const malen = t => { if (weg) return; const A = L.ansicht(); if (A !== bewegtA) { bewegtA = A; bewegt = t } hoch(t); const st = L.st(), m = A.m; gl.viewport(0, 0, K.cv.width, K.cv.height);
+    if (m < 1 && A.R < L.zM0() * RAD) { const sx = K.cv.width / K.B, sy = K.cv.height / K.H; gl.useProgram(himmel.p); himmel.u.mitte([A.ox * sx, K.cv.height - A.oy * sy]); himmel.u.rad(A.R * sx); himmel.u.dreh([A.x * 1.2, -A.y * 1.2]); netz() } else { gl.clearColor(.086, .196, .29, 1); gl.clear(gl.COLOR_BUFFER_BIT) }
+    if (!lut || !K.erde || !erdbild) return; allgemein(boden, A, 1); const u = boden.u; u.kapR?.(KAPPEN ? 32 - 20 * GK.weich(3.6, 5.2, Math.log2(A.z)) : 0); for (const a of alle) if (a.werte) setze(u, a.werte(K));
+    const V = sicht(st), wl = []; let fehlt = 0, blende = false;
+    for (const q of V) { const e = T.get(q.key); if (e) { e.t = t; e.seit ||= t; e.a = K.still ? 1 : Math.min(1, (t - e.seit) / 230) } if (!e || e.a < 1) unterlage(u, q, t); if (!e) { fehlt++; wl.push(q); continue } if (e.a < 1) K.neu = blende = true; u.al(GK.weich(0, 1, e.a)); gl.bindTexture(gl.TEXTURE_2D, e.tex); stueck(u, q.dx, q.dy, q.wx, q.wy, q.n, EINS) }
+    // Im Flug nur bestellen, was am Ziel zu sehen ist; danach das Sichtbare; in Ruhe die Rückseite der Kugel als Vorrat
+    const z = K.bedienung?.ziel?.() || null; if (z !== flug) { flug = z; flugL = z ? suche(L.baue(z.x, z.y, z.z, L.ziel), L.stBei(z.z)) : [] }
+    wunsch = flug ? flugL.filter(q => !T.has(q.key)) : wl; if (!wunsch.length && !flug) { const n = nSt(0); for (let y = 0; y < GH / n; y++) for (let x = 0; x < GW / n; x++) { const key = '0/' + x + '/' + y; if (!T.has(key)) wunsch.push({ key, st: 0, x, y }) } } holen();
+    K.mess.fehlt = fehlt; ganz = !fehlt && !blende; if (!K.mess.globus && st === 0 && !fehlt) K.mess.globus = performance.now() - K.mess.start - K.mess.erde; if (globus >= 8 || !fehlt) K.reichdaten?.holen?.();
+    for (const { a, h, ...H } of huellen) if (!h.da || h.da(K)) { allgemein(H, A, h.hoehe || 1); setze(H.u, (h.werte || a.werte || (() => ({})))(K)); H.u.al?.(1); for (const q of st ? sichtGrob() : V) stueck(H.u, q.dx, q.dy, q.wx, q.wy, q.n, EINS) }
     if (T.size > HOECHST) { const alt = [...T].filter(([, e]) => e.st && e.t < t).sort((a, b) => a[1].t - b[1].t).slice(0, T.size - HOECHST); for (const [q, e] of alt) { gl.deleteTexture(e.tex); T.delete(q) } } };
-  return { gl, textur, farbtafel, malen, sicht, offen: () => offen.size + post.length + wunsch.length, fertig: () => ganz && !K.neu && !post.length, aus: () => { for (const e of T.values()) gl.deleteTexture(e.tex); T.clear(); gl.getExtension('WEBGL_lose_context')?.loseContext() } } });
+  let grob = null, grobA = null; const sichtGrob = () => { const A = L.ansicht(); if (A !== grobA) { grob = suche(A, 0); grobA = A } return grob };
+
+  // Kontextverlust: alles, was auf der Grafikkarte lag, ist weg. Programme und Texturen neu, Kacheln neu bestellen; bis dahin gilt das Erdraster als Ersatz.
+  K.hoere(K.cv, 'webglcontextlost', e => { e.preventDefault(); if (K.tot) return; weg = true; ganz = false; clearTimeout(wegUhr); wegUhr = setTimeout(() => { if (weg && !K.tot) { K.mess.hinweise.push('Grafikkontext verloren'); K.o.ausfall?.('Grafikkontext verloren') } }, 4000) });
+  K.hoere(K.cv, 'webglcontextrestored', () => { if (K.tot) return; clearTimeout(wegUhr); T.clear(); globus = 0; aufbau(); weg = false; K.neu = true });
+  aufbau();
+  return { gl, textur, farbtafel, malen, sicht, welt: erdeLesen, verloren: () => weg, offen: () => offen.size + post.length + wunsch.length, fertig: () => ganz && !weg && !K.neu && !post.length && !K.bedienung?.unterwegs?.(), aus: () => { clearTimeout(wegUhr); for (const e of T.values()) gl.deleteTexture(e.tex); T.clear(); gl.getExtension('WEBGL_lose_context')?.loseContext() } } });
