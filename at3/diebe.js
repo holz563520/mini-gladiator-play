@@ -74,8 +74,8 @@ function lernt(r,was,u){var R=DR(),g=r.g,x;g.dieb=R.lerne(g.dieb>=10?g.dieb:R.st
 function vorrat(b){return b.sw?b.beutel:Math.max(0,b.beutel-1)}      // eine Münze für den Topf des Barden (BD6, nur Käufer)
 function bestellt(z,b){return !!z.mg&&z.mg.B.some(function(o){return o.k===b.ort&&o.pid===b.pid&&(o.st===0||o.st===3)})}
 function opfer(z,L,wie){var T=z.td,m=MR(),R=DR();return L.filter(function(b){return b.stand===1&&b.ab-30>z.tick+Z0.vor[0]&&(b.sw||b.ab<z.tick+STUNDE)&&T.b.indexOf(b.nr)<0&&R.nimmt(b,wie)&&m.amMarkt(z,b.nr)&&!bestellt(z,b)})}
-function lage(z,r){var L=[],d=tagVon(z);if(r()*100>=Z0.abgelenkt)return '';if(z.bd&&z.bd.L&&z.bd.L.length&&z.bd.still!==d)L.push('barde');if(z.ml&&z.ml.S.some(function(s){return !!s.auf}))L.push('maler');if(z.kpf&&z.kpf.L&&z.kpf.L.length)L.push('kopf');
- return L.length?L[Math.floor(r()*L.length)]:''}
+function ablenkung(z){var L=[],d=tagVon(z);if(z.bd&&z.bd.L&&z.bd.L.length&&z.bd.still!==d)L.push('barde');if(z.ml&&z.ml.S.some(function(s){return !!s.auf}))L.push('maler');if(z.kpf&&z.kpf.L&&z.kpf.L.length)L.push('kopf');return L}
+function lage(z,r){if(r()*100>=Z0.abgelenkt)return '';var L=ablenkung(z);return L.length?L[Math.floor(r()*L.length)]:''}
 var Z0=null;
 function plane(z,s,i,d,L){var T=z.td,O=opfer(z,L,s.wie);if(!O.length)return;var nr=T.n,r=strom(z,nr,1),b=O[Math.floor(r()*O.length)],la=lage(z,r),sd=Math.floor(r()*M31),bs=kopie(b);bs.beutel=vorrat(b);
  var e=DR().griff({werte:DR().werte(z.gla.per[s.pid].g),besucher:bs,lage:la,wie:s.wie,seed:sd});if(!e)return;
@@ -126,9 +126,12 @@ function punkte(k){return Math.max(1,Math.min(100,Math.floor(k/10)))}
 function platz(z,s,i){var r=s.pid&&mann(z,s.pid);if(!r)return{platz:i,pid:0,ab:0,wie:'anyone'};var k=Math.round(DR().werte(r.g).k*10);return{platz:i,pid:s.pid,ab:s.ab,wie:s.wie,name:txt(r.g.name,80),k:punkte(k),stufe:DR().stufe(k),n:s.d===tagVon(z)?s.n:0,ruht:liegt(z,s.pid)?1:0}}
 // Kurze Meldung (at3:diebe) bei jeder Änderung: Plätze, Griffe (auch der nächste, b: 0), Regal, heute und gestern
 function meld(z){var T=z&&z.td;if(AUS||!T||!z.gla)return null;return{z:T.z,P:T.P.map(function(s,i){return platz(z,s,i)}),G:T.G,R:T.R,tag:T.tag,vor:T.vor,alb:Object.keys(T.alb).length,erl:T.erl,q:T.q||null}}
+// TD7: Aussicht je Anweisung {easy|anyone|big: [Chance, Prügelgefahr] in Prozent}: Mittel über alle, die er damit angeht (Wachsamkeit gleich verteilt), mit der Ablenkung, die es gerade wirklich gibt. Dieselbe Rechnung wie beim Griff
+function aussicht(z,g){var R=DR(),D=R.D(),x=Z(),q=x&&ablenkung(z).length?x.abgelenkt/100:0,w=R.werte(g),o={};WIE.forEach(function(wie){var p=0,e=0,n=0;for(var a=D.wach.von;a<=Math.min(D.wach.bis,D.wie[wie].bis);a++){var u=R.chance(w,a,wie),v=R.chance(w,a-D.wach.abgelenkt,wie,'barde');p+=u.p*(1-q)+v.p*q;e+=u.erwischt*(1-q)+v.erwischt*q;n++}o[wie]=[p/n,e/n]});return o}
 // Alles, auch vor dem ersten Dieb: dazu Sammelbuch und alle Männer, die Besten oben, Ungeprüfte unten ohne Zahlen, Grund falls gesperrt ('stealing' = ist schon einer)
 function daten(z){if(AUS||!z||!z.gla||!DR())return null;var T=z.td,r=T?meld(z):{z:0,P:[platz(z,platzNeu(),0),platz(z,platzNeu(),1)],G:[],R:[],tag:tagNeu(tagVon(z)),vor:null,erl:0,q:null},A=ASS();r.alb=T?T.alb:{};r.zahl=T?T.zahl:zahlNeu();r.leute=[];
  for(var p in z.gla.per){var e=mann(z,+p);if(!e)continue;var w=DR().werte(e.g),b=!A||!A.bekannt||A.bekannt(+p,'stats:dexterity',z);r.leute.push({pid:+p,name:txt(e.g.name,80),bekannt:b?1:0,k:b?punkte(Math.round(w.k*10)):null,geschick:b?Math.round(e.g.stats&&e.g.stats.dexterity||0):null,hp:e.hp==null?100:e.hp,grund:z.smi?hindert(z,+p):'closed'})}
+ r.griffe=Z()?Z().griffe:0;r.P.forEach(function(s){var l=s.pid&&r.leute.filter(function(l){return l.pid===s.pid})[0];if(l&&l.bekannt)s.aus=aussicht(z,z.gla.per[s.pid].g)});      // Ungeprüfte ohne Zahlen
  r.leute.sort(function(a,b){return b.bekannt-a.bekannt||(b.k|0)-(a.k|0)||(b.geschick|0)-(a.geschick|0)||a.pid-b.pid});return kopie(r)}
 
 // ── Fingerabdruck und Spielstand ──

@@ -274,7 +274,7 @@ VER.forEach(function(v,i){v.nr=i;v.p=null;VMAP[v.id]=v});
 // Was Tiere auf dem Markt umgehen müssen (marktleben.js, hindernisse)
 var HIND=[{x:643,y:1698,rx:46,ry:9},{x:576,y:1699,rx:26,ry:9},{x:697,y:1655,rx:16,ry:5},{x:MANTEL.x,y:MANTEL.y,rx:15,ry:5}];
 var API=root.L4FUND={PLAETZE:PLAETZE,theke:THEKE,mantel:MANTEL,regal:regal,besetzt:besetzt,verstecke:VER.map(function(v){return{id:v.id,x:v.x,y:v.y,fy:v.fy,vor:v.vor,rein:function(p){return rein(v.id,p)},raus:function(p){return raus(v.id,p)},frei:function(){return!v.p}}}),
- leben:function(an){if(an!=null)LEBT=!!an;return LEBT},frei:function(id){return!voll(id)},lage:function(id){var v=vor(id);return v&&{voll:!!v.p,hoehe:v.m&&v.m.h||0,seit:v.p?jetzt()-v.t0:0}},hindernisse:HIND,formVon:formVon,formen:Object.keys(FORM),mess:M,texte:function(){return TX},
+ leben:function(an){if(an!=null)LEBT=!!an;return LEBT},frei:function(id){return!voll(id)},lage:function(id){var v=vor(id);return v&&{voll:!!v.p,hoehe:v.m&&v.m.h||0,seit:v.p?jetzt()-v.t0:0}},hindernisse:HIND,formVon:formVon,malDing:function(g,ding,x,b){FORM[formVon(ding)](g,x,b)},formen:Object.keys(FORM),mess:M,texte:function(){return TX},
  _zeit:function(t){ZEIT=t;return t},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT}};
 API.bereit=root.fetch(BASIS+'../sprache/diebe-en.json'+(VS?'?v='+VS:'')).then(function(r){if(!r.ok)throw Error('diebe-en.json '+r.status);return r.json()}).then(function(j){TX=j.platz;aufstellen();var K=root.AT3SPIEL&&root.AT3SPIEL.kern&&root.AT3SPIEL.kern();vonMeldung(API._spaeter||K&&K.zustand&&K.zustand.diebe);return true}).catch(function(e){M.fehler=String(e&&e.message||e);if(root.console)console.warn('TD3 Fundbüro:',e);return false});
 })(typeof self!=='undefined'?self:this);

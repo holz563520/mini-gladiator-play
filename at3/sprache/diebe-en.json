@@ -133,6 +133,76 @@
    "I will wait here. He must come out and apologise."
   ]
  },
+ "td7": {
+  "titel": "Lost & Found",
+  "unter": "Mostly found. Often early.",
+  "zu": "Close",
+  "laedt": "Counting the spoons …",
+  "platz": [
+   "Left hand",
+   "Right hand"
+  ],
+  "frei": "Vacant. Fingers essential.",
+  "suche": "Hire",
+  "waehlen": "Who has never been here before?",
+  "regel": "Whoever steals does not fight, travel, paint, forge or train.",
+  "leer": "Nobody left. Even your honest men are busy.",
+  "zurueck": "Back",
+  "wert": "Light Fingers {k}",
+  "wertU": "Light Fingers ?",
+  "geschick": "Dexterity {n}",
+  "geheim": "Nobody has counted his fingers yet. Ask the Assessment Center.",
+  "gib": "Hire him, quietly",
+  "danke": "{n} works here now. {n} has never heard of us.",
+  "fort": "{n} was fired loudly. The whole market knows. That was the point.",
+  "neu": "{n} has new orders. He never got them.",
+  "zeit": "No answer from the counter. Try again.",
+  "weg": "Fire him, loudly",
+  "heute": "{n}/{m}",
+  "ruht": "In bed. Stairs.",
+  "auftrag": "Orders for {n}",
+  "klappt": "works",
+  "pruegel": "beaten",
+  "prozent": "{p}%",
+  "unter1": "<1%",
+  "unbek": "?",
+  "hinweis": "Five tries a day at most. Beaten means one to three days in bed.",
+  "reiter": {
+   "regal": "Shelf",
+   "alb": "Lost Property",
+   "griffe": "Pockets"
+  },
+  "karteHin": "Lost & Found",
+  "dieb": "Works at Lost & Found. Denies it.",
+  "regal": {
+   "kopf": "{n} of 12 shelves in use",
+   "leer": "The shelf is empty. So far, everybody still has everything.",
+   "tippen": "Tap a thing. It is not yours either.",
+   "fach": "Empty shelf",
+   "von": "{n} has not missed it yet. Found on day {d}.",
+   "heute": "Fenced Goods pays {g} gold this evening, unless somebody asks for it first.",
+   "morgen": "Fenced Goods pays {g} gold tomorrow evening, unless somebody asks for it first."
+  },
+  "alb": {
+   "kopf": "{n} of {m} found",
+   "tippen": "Tap a thing to read its label.",
+   "voll": "Everything has been lost. The world is empty. Well done.",
+   "von": "First missed by {n}, day {d}.",
+   "offen": "Not found yet",
+   "offenZ": "Somebody still has it. For now.",
+   "nr": "No. {n}"
+  },
+  "griffe": {
+   "leer": "No pockets yet. Everybody is still complete.",
+   "kopf": "Today: {ok} of {n} pockets, {g} gold",
+   "zeile": "{d} · {w}",
+   "chance": "{p}% chance",
+   "bett1": "1 day in bed",
+   "bett": "{n} days in bed",
+   "gold": "+{g}",
+   "ehemals": "A former colleague"
+  }
+ },
  "platz": {
   "name": "LOST & FOUND",
   "unter": [

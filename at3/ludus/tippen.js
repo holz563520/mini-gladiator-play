@@ -116,7 +116,7 @@ function beiUnten(e){var id=e.detail&&e.detail.id;if(!id||e.defaultPrevented||!T
 
 // ── Sperre für geführte Tutorials: nur diese Orte und Figuren antippbar ──
 var trefferAlt=L4.treffer;
-L4.treffer=function(x,y){var t=trefferAlt(x,y),mk=root.L4MALERKARTE;if(mk)t=mk.treffer(x,y,t)||t;if(!SPERRE||!t)return t;var id=t.ort?t.ort.id:t.figur.id;if(SPERRE.has(id))return t;
+L4.treffer=function(x,y){var t=trefferAlt(x,y),mk=root.L4MALERKARTE,fk=root.L4FUNDKARTE;if(mk)t=mk.treffer(x,y,t)||t;if(fk)t=fk.treffer(x,y,t)||t;if(!SPERRE||!t)return t;var id=t.ort?t.ort.id:t.figur.id;if(SPERRE.has(id))return t;
  setTimeout(function(){karteText(tx('gesperrt','Not now.'))},0);return null};
 L4.sperre=function(ids){SPERRE=ids&&ids.length?new Set(ids):null;return SPERRE?Array.from(SPERRE):null};
 
@@ -170,13 +170,16 @@ function nachtZeile(id,karte){var K=S()&&S().kern&&S().kern();if(NAK_AUS||!karte
 // ── ML4: Karte der Maler, Großansicht der Bilder und Zeile „Painting“ (maler-karte.js, wartet selbst auf die Staffeleien). Notausschalter ?ml4=0, ?ml=0 ──
 function malerKarte(){if(root.L4MALERKARTE||!SKRIPT||/[?&](ml[134]?|mv|mv0)=0(?![0-9])/.test(root.location&&root.location.search||''))return;var s=D.createElement('script'),v=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1];
  s.src=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'maler-karte.js'+(v?'?v='+v:'');s.onerror=function(){s.remove();if(root.console)console.warn('ML4: maler-karte.js')};D.head.appendChild(s)}
+// ── TD7: Karte des Fundbüros, Regal, Sammelbuch und Zeile „Light Fingers“ (fund-karte.js, wartet selbst auf das Fundbüro). Notausschalter ?td7=0, ?td=0 ──
+function fundKarte(){if(root.L4FUNDKARTE||!SKRIPT||/[?&](td[0137]?|mv|mv0)=0(?![0-9])/.test(root.location&&root.location.search||''))return;var s=D.createElement('script'),v=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1];
+ s.src=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'fund-karte.js'+(v?'?v='+v:'');s.onerror=function(){s.remove();if(root.console)console.warn('TD7: fund-karte.js')};D.head.appendChild(s)}
 function beiGladiator(e){var d=e.detail;if(!d||!S()||!S().glad)return;
  (KLW_AUS?Promise.resolve():klassenwahl().then(function(W){if(W)return W.zeile(d.id,d.karte)}).catch(function(x){if(root.console)console.warn('UG5a:',x)}))
   .then(einteilung).then(function(W){if(W)return W.zeile(d.id,d.karte)}).catch(function(x){if(root.console)console.warn('UG5b:',x)}).then(function(){return nachtZeile(d.id,d.karte)}).catch(function(x){if(root.console)console.warn('NA5:',x)})
-  .then(function(){return root.L4MALERKARTE&&root.L4MALERKARTE.zeile(d.id,d.karte)})}
+  .then(function(){return root.L4MALERKARTE&&root.L4MALERKARTE.zeile(d.id,d.karte)}).then(function(){return root.L4FUNDKARTE&&root.L4FUNDKARTE.zeile(d.id,d.karte)})}
 
 if(root.addEventListener){root.addEventListener('ludus4:gladiator',beiGladiator);root.addEventListener('ludus4:tap',beiTap);root.addEventListener('ludus4:unten',beiUnten)}
-laden();malerKarte();
+laden();malerKarte();fundKarte();
 root.L4TIPPEN={einteilung:einteilung,TUTORIALS:TUTORIALS,texte:function(j){if(j)TX=j;return TX},teileVon:teileVon,leuchten:leuchten,karte:karte,oeffner:oeffner,gladiatoren:gladiatoren,
  blasen:function(){var a=[];for(var k in BLASEN)a.push({wo:k,rect:BLASEN[k].rect,text:BLASEN[k].text});return a},glanz:function(){return GLANZ.slice()},stat:stat};
 })(typeof self!=='undefined'?self:this);
