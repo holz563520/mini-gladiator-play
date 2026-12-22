@@ -1,0 +1,233 @@
+// WAS DIE DATEI TUT: Die zwei lauten Lieder der Skeleton Crew, Techno (zwei Fassungen: hart, albern) und Rock. Teil des Hintergrundkerns: gesang-worker.js lädt diese Datei
+// und wild.json erst, wenn ein Lied mit der Melodie „wild-…“ kommt; alle anderen Lieder gehen ihren alten Weg. Nie im Hauptkern laden.
+// Techno: Kessel = harte Bassdrum, Kette und Löffel = Hi-Hat, Laute = pumpender Bass, Harfe = schnelle Tonfolge, Dormius schnarcht die Pause vor dem Drop.
+// Rock: Laute verzerrt mit Quintakkorden und Solo, Harfe = Bass, Kessel und Kette = Schlagzeug. Es spielen immer alle drei, auch wenn einer nicht singt.
+// Benutzt aus dem Kern: SR, VOR, BLENDE, WER, werVon, singbar, zerlege, lagen, deckel, luft, weg, kesselschlag, kette, schnarche, pegle. Gleicher Seed, gleicher Ton. Höchstens 60 s, 32.000 Hz, 16 Bit.
+'use strict';
+self.AstraWild=(()=>{
+ const TAU=2*Math.PI,hz=m=>440*2**((m-69)/12);
+ const zufall=seed=>{let s=seed>>>0;return()=>((s=Math.imul(s,1664525)+1013904223)>>>0)/4294967296;};
+ let W=null;
+ const hole=()=>W?Promise.resolve(W):fetch('wild.json?v='+V).then(r=>{if(!r.ok)throw Error('wild.json '+r.status);return r.json();}).then(j=>W=j);
+ // Moll wird Dur: C, F und G werden Cis, Fis und Gis, dazu die passenden Akkorde
+ const DUR={Am:'A',F:'D',G:'E'},hell=m=>[0,5,7].includes(m%12)?m+1:m;
+ function stueck(j,name){
+  const roh=Object.hasOwn(j.lieder,name)&&j.lieder[name];if(!roh)throw Error('Unknown tune: '+name);
+  const S=roh.wie?{...j.lieder[roh.wie],...roh}:{...roh};
+  S.zeilen=S.zeilen.map(z=>({...z,noten:z.noten.split(' ').map(n=>{const [m,b]=n.split(':');return{midi:m==='r'?0:S.dur?hell(+m):+m,b:+b};})}));
+  if(S.dur)S.akkorde=S.akkorde.map(a=>DUR[a]||a);
+  return S;
+ }
+ const akkordBei=(S,b)=>{const a=(S.akkorde[Math.floor(b/4)]||S.akkorde.at(-1)).split('/');return a[Math.min(a.length-1,Math.floor(b%4/4*a.length))];};
+ const grund=n=>({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]+(n[1]==='#'?1:n[1]==='b'?-1:0)),moll=n=>/m$/.test(n);
+ const teilBei=(S,b)=>{let t=S.teile[0][0];for(const [n,k] of S.teile)if(k*4<=b)t=n;return t;};
+
+ // ---------- Klänge ----------
+ // Filter mit Resonanz (Chamberlin), f in Hz, q klein = pfeift
+ function filter(q){let l=0,b=0;return(x,f)=>{const w=Math.PI*Math.min(f,5200)/SR,k=2*w*(1-w*w/6);l+=k*b;const h=x-l-q*b;b+=k*h;return{l,b,h};};}
+ function tief(f){const a=1-Math.exp(-TAU*f/SR);let y=0;return x=>y+=a*(x-y);}
+ function hoch(f){const t=tief(f);return x=>x-t(x);}
+ // Harte Bassdrum: fallender Ton, Anschlag, dazu das Blech des Kessels
+ function bumm(out,at,v,hart,seed){
+  const n=Math.min(out.length-at,SR*.34|0);let p=0;
+  for(let i=0;i<n;i++){const t=i/SR,f=(hart?47:54)+(hart?250:150)*Math.exp(-t/.02)+30*Math.exp(-t/.09);p+=f/SR;
+   const e=Math.exp(-t/(hart?.15:.1))*Math.min(1,(n-i)/400);out[at+i]+=v*.62*Math.tanh((hart?2.6:1.4)*Math.sin(TAU*p)*e)*Math.min(1,i/20);}
+  const k=new Float32Array(Math.min(out.length-at,SR*.3|0));kesselschlag(k,0,.9,seed,true);for(let i=0;i<k.length;i++)out[at+i]+=v*(hart?.2:.42)*k[i]*Math.min(1,(k.length-i)/200);
+ }
+ // Kette und Löffel als Becken: hohes Rauschen und ein paar schiefe Blechtöne
+ function becken(out,at,v,tau,seed){
+  const r=zufall(seed),n=Math.min(out.length-at,Math.ceil(SR*tau*6)),a=hoch(6200),b=hoch(6200),F=[5230,6870,8410,10350,12100].map(f=>TAU*f*(1+.03*(r()-.5))/SR);
+  for(let i=0;i<n;i++){let y=b(a(r()*2-1))*1.5;for(const w of F)y+=.13*Math.sin(w*i);out[at+i]+=v*y*Math.exp(-i/SR/tau)*Math.min(1,i/8,(n-i)/60);}
+ }
+ // Kettenschlag auf dem Kesselrand: klingt wie eine Snare
+ function klatsch(out,at,v,seed,tau=.075){
+  const r=zufall(seed),n=Math.min(out.length-at,Math.ceil(SR*tau*6)),a=hoch(900),b=tief(7500);
+  for(let i=0;i<n;i++){const t=i/SR;out[at+i]+=v*(b(a(r()*2-1))*.75*Math.exp(-t/tau)+.55*Math.sin(TAU*(188*t+.6*(1-Math.exp(-t/.012))))*Math.exp(-t/.05))*Math.min(1,i/10);}
+  kette(out,at,v*1.6,seed);
+ }
+ // Gezupfte Saite. tau: wie lange sie klingt, dumpf 0–.5
+ function saite(out,at,n,midi,v,tau,dumpf,seed){
+  const r=zufall(seed),per=SR/hz(midi),d=Math.floor(per),fr=per-d,ring=new Float32Array(d+2),pos=.13+.08*r();let m=0;n=Math.min(n,out.length-at);if(n<=0)return;
+  for(let i=0;i<d;i++){const u=i/per;m+=ring[i]=Math.min(u/pos,(1-u)/(1-pos))-.5+.22*(r()-.5);}for(let i=0;i<d;i++)ring[i]-=m/d;
+  const dec=Math.exp(-per/(SR*tau));let prev=ring[d-1],last=prev;
+  for(let i=0,j=0;i<n;i++){const x=ring[j],nx=ring[j+1===d?0:j+1],y=x+dumpf*(prev+nx-2*x);ring[j]=dec*(y+fr*(last-y));prev=x;last=y;if(++j===d)j=0;out[at+i]+=v*x*Math.min(1,i/20,(n-i)/260);}
+ }
+ // Verstärker: zweimal übersteuern, dann ein Lautsprecher, der oben und unten zumacht
+ function amp(x,vor,von=0,bis=x.length){
+  const a=hoch(110),b=tief(5200),c=tief(3900),d=tief(3900),e=hoch(75),m=filter(.9);
+  for(let i=von;i<bis;i++){let y=a(x[i])*vor;y=Math.tanh(y+.18)-.178;y=Math.tanh(b(y)*2.6);y=e(d(c(y)));x[i]=y+.55*m(y,1900).b;}
+ }
+ // Sägezahn ohne scharfe Kante (polyBLEP)
+ const saege=(p,dt)=>{let y=2*p-1;if(p<dt){const t=p/dt;y-=t+t-t*t-1;}else if(p>1-dt){const t=(p-1)/dt;y-=t*t+t+t+1;}return y;};
+
+ // Vorrat: jeder Schlagzeugklang wird in vier Spielarten einmal gerechnet und danach nur noch kopiert (spart zwei Drittel der Rechenzeit)
+ const lager=new Map();
+ function schlagzeug(name,laenge,mache){return(out,at,v,seed)=>{const k=name+(seed>>>3)%4;let x=lager.get(k);if(!x){x=new Float32Array(SR*laenge|0);mache(x,1000+97*((seed>>>3)%4));lager.set(k,x);}const n=Math.min(x.length,out.length-at);for(let i=0;i<n;i++)out[at+i]+=v*x[i];};}
+ const bummH=schlagzeug('bh',.36,(x,s)=>bumm(x,0,1,true,s)),bummW=schlagzeug('bw',.36,(x,s)=>bumm(x,0,1,false,s)),kettchen=schlagzeug('k',.1,(x,s)=>kette(x,0,1,s)),loeffel=schlagzeug('l',.36,(x,s)=>kesselschlag(x,0,1,s,true)),topf=schlagzeug('t',.6,(x,s)=>kesselschlag(x,0,.9,s,false));
+ const HAT={},hat=(out,at,v,tau,s)=>(HAT[tau]=HAT[tau]||schlagzeug('h'+tau,Math.min(3,tau*6),(x,q)=>becken(x,0,1.7,tau,q)))(out,at,v,s),KL={},hand=(out,at,v,s,tau=.075)=>(KL[tau]=KL[tau]||schlagzeug('c'+tau,Math.max(.4,tau*6),(x,q)=>klatsch(x,0,1,q,tau)))(out,at,v,s);
+
+ // ---------- Techno ----------
+ function techno(S,B,seed){
+  const {n,at,mix,spiel,kettenT}=B,hart=S.fassung==='hart',ton=new Float32Array(n),tr=new Float32Array(n),ende=S.takte*4,kicks=[];
+  const s0=seed>>>0;let nr=0;const sd=()=>(s0+Math.imul(++nr,7919))>>>0;
+  // Schlagzeug
+  for(let b=0;b<ende;b++){
+   const t=teilBei(S,b),im=b%4;
+   if(t==='pause'||t==='stille'||(t==='aufbau'&&b>=54)||(t==='schluss'&&b>=115))continue;
+   kicks.push(at(b));(hart?bummH:bummW)(tr,at(b),t==='drop'?1.12:.86,sd());spiel.G.push([at(b)/SR,1]);
+   if(t!=='intro'||b>=4){
+    hat(tr,at(b+.5),hart?.3:.24,.055,sd());kettenT.push([at(b+.5),.8]);kettchen(tr,at(b+.5),.9,sd());
+    for(const q of [.25,.75])hat(tr,at(b+q+(hart?0:.07)),hart?.13:.1,.016,sd());
+   }
+   if((t==='drop'||t==='strophe'||t==='schluss')&&im%2){hand(tr,at(b),t==='drop'?.55:.26,sd());}
+   if(!hart&&(t==='drop'||t==='strophe'))for(const q of im===3?[.5,.75]:im===1?[.75]:[])loeffel(tr,at(b+q),.34,sd());   // Löffel klappern dazwischen
+  }
+  // Aufbau: Wirbel wird dichter, Rauschen steigt
+  for(let b=40;b<54;){hand(tr,at(b),.1+.2*(b-40)/14,sd(),.045);spiel.G.push([at(b)/SR,.6]);b+=b<48?1:b<52?.5:.25;}
+  {const f=filter(.35),r=zufall(s0+5),a=at(44),e=at(54.5);for(let i=a;i<e;i++){const u=(i-a)/(e-a);tr[i]+=.16*u*u*f(r()*2-1,300+4600*u*u).b*Math.min(1,(e-i)/300);}}
+  // Nach dem Drop und am Schluss: Kette fliegt aufs Brett
+  for(const b of [72,88,104]){hat(tr,at(b),.3,.42,sd());kettchen(tr,at(b),2,sd());kettenT.push([at(b),1]);}
+  // Bass (Laute, tiefe Saiten): pumpt zwischen den Schlägen
+  {const f=filter(hart?.38:.6),lp=tief(3000);let p=0;
+   const spielt=(b,len,m,v,zug)=>{const a=at(b),z=Math.min(n-a,at(b+len)-a);for(let i=0;i<z;i++){const t=i/SR,u=zug?hz(m)*2**(zug*Math.exp(-t/.045)/12):hz(m),e=Math.min(1,i/60,(z-i)/200);
+     p=(p+u/SR)%1;const x=(hart?saege(p,u/SR):.7*saege(p,u/SR)+.3*Math.sin(TAU*p)),c=hart?140+1500*Math.exp(-t/.055):220+900*Math.exp(-t/.09);
+     ton[a+i]+=v*e*(lp(Math.tanh((hart?1.9:1.2)*f(x,c).l))*.42+.3*Math.sin(TAU*p));}
+    spiel.T.push([a/SR,v]);};
+   for(let b=0;b<ende;b++){const t=teilBei(S,b);if(t==='pause'||t==='stille'||(t==='intro'&&b<4)||(t==='aufbau'&&b>=48)||(t==='schluss'&&b>=115))continue;
+    const g=grund(akkordBei(S,b)),m=g>=8?24+g:g<4?36+g:24+g,tieff=m<28?m+12:m;
+    if(hart)for(const q of [.25,.5,.75])spielt(b+q,.235,tieff+(q===.75&&b%4===3?12:0),q===.5?1:.78);
+    else{spielt(b,.3,tieff,.62);spielt(b+.5,.42,tieff+(b%2?7:12),1,9);}}}
+  // Harfe: Sechzehntel über den Akkord, in der Pause langsam und schön
+  {const ev=[],muster=hart?[0,12,7,15,12,7,19,12,0,15,7,12,24,19,15,7]:[0,7,12,16,19,16,12,7,0,12,7,16,24,16,19,12];
+   for(let i=0;i<ende*4;i++){const b=i/4,t=teilBei(S,b);if(t==='stille'||t==='intro'&&b<4||(t==='aufbau'&&b>=54)||(t==='schluss'&&b>=115))continue;
+    if(t==='pause'&&(i%2||b>=68))continue;
+    const c=akkordBei(S,b),g=57+(grund(c)+3)%12-12,k=muster[t==='pause'?(i/2)%16:i%16],terz=k%12===3||k%12===4?(k-k%12)+(moll(c)?3:4):k;
+    const v=t==='pause'?.7:i%4===0?.55:i%4===2?.85:.7;ev.push({track:1,at:at(b),end:at(b+(t==='pause'?1.5:.25)),midi:g+terz+(t==='drop'?12:0),velocity:v,seed:sd()});
+    if(i%4===2||t==='pause')spiel.D.push([at(b)/SR,v]);}
+   const h=AstraBand.render({length:n,events:ev},1),f=filter(hart?.22:.7),v=filter(.5);
+   // Klappe auf, Klappe zu: im Aufbau öffnet sich der Klang, im Drop ist er offen
+   let c=900,t='intro';for(let i=0;i<n;i++){if(i%64===0){const b=(i-VOR)/SR*S.bpm/60;t=teilBei(S,Math.max(0,b));c=t==='drop'?2300+1500*Math.sin(TAU*b/16):t==='aufbau'?600+3600*Math.min(1,(b-40)/14)**2:t==='pause'?5000:t==='schluss'?3000-150*(b-104):900+600*Math.sin(TAU*b/32);if(!hart)c=Math.max(c,2600);}
+    const y=f(h[i]*(t==='pause'?1:hart?6:3),c).l;ton[i]+=t==='pause'?1.9*h[i]:hart?.27*Math.tanh(1.5*y):.34*Math.tanh(y);}}
+  // Fassungen: hart = kurze verzerrte Harfenakkorde, albern = Kamm mit Pergament (trötet die Melodie mit)
+  if(hart)for(let b=72;b<104;b++){const c=akkordBei(S,b),g=57+(grund(c)+3)%12-12;if(b%4!==1&&b%4!==2)continue;const a=at(b+(b%4===1?.5:.75)),x=new Float32Array(SR*.2|0);
+    for(const k of [0,7,12,moll(c)?15:16])saite(x,0,x.length,g+k,.5,.3,.05,sd());for(let i=0;i<x.length&&a+i<n;i++)ton[a+i]+=.2*Math.tanh(4*x[i])*Math.min(1,(x.length-i)/900);}
+  else{
+   const L=[];for(const k of [12,13,14,15,17,18])if(S.zeilen[k]){let b=S.zeilen[k].ab;for(const t of S.zeilen[k].noten){L.push([b,t.b,t.midi+12]);b+=t.b;}}
+   for(const [b,l,m] of [[88,.5,69],[88.5,.5,73],[89,.5,76],[89.5,.25,73],[89.75,.25,76],[93.5,.5,76],[94,.5,74],[94.5,.5,71],[95,.5,68],[95.5,.5,71]])L.push([b,l,m]);
+   const f1=filter(.28),f2=filter(.3),d=hoch(300);let p=0;
+   for(const [b,l,m] of L){const a=at(b),z=Math.min(n-a,at(b+l*.92)-a);for(let i=0;i<z;i++){const t=i/SR,u=hz(m)*2**((-1.6*Math.exp(-t/.035)+.35*Math.sin(TAU*6.2*t)*Math.min(1,t/.2))/12);p=(p+u/SR)%1;
+     const x=Math.tanh(3*saege(p,u/SR)+.8*Math.sin(TAU*p*2));ton[a+i]+=.17*d(f1(x,1150).b+.7*f2(x,2500).b)*Math.min(1,i/160,(z-i)/240);}}
+   for(const b of [6,22,38])schnarch(tr,at(b),at(b+2)-at(b),1.1);
+  }
+  // Das Schnarchen: leise zur ersten Trommel, laut in der Pause vor dem Drop (bis ihn die anderen wecken)
+  schnarch(tr,at(0),at(7.3)-at(0),1.1);schnarch(tr,at(63.3),at(69)-at(63.3),2.4);schnarch(tr,at(125.4),n-at(125.4),1.5);
+  // Ganz am Schluss ein Löffel an den Kessel
+  topf(tr,at(125),.8,sd());spiel.G.push([at(125)/SR,.8]);
+  // Pumpen: jeder Schlag drückt Bass und Harfe weg
+  const tiefe=hart?.82:.6;let k=0,lt=1,zl=1;
+  for(let i=0;i<n;i++){while(k+1<kicks.length&&kicks[k+1]<=i)k++;const t=(i-kicks[k])/SR,g=t>=0&&t<.6?1-tiefe*Math.exp(-((t/.13)**2)):1;{if(i%64===0){const t=teilBei(S,Math.max(0,(i-VOR)/SR*S.bpm/60));zl=t==='drop'?1.4:t==='strophe'?.85:1.05;}lt+=(zl-lt)*.002;}ton[i]*=g*lt*B.platz(i);mix[i]+=.62*ton[i]+.5*tr[i];}
+ }
+ function schnarch(out,at,len,v){const x=schnarche(),n=Math.min(len,x.length,out.length-at);for(let i=0;i<n;i++)out[at+i]+=v*x[i]*Math.min(1,(n-i)/500);}
+
+ // ---------- Rock ----------
+ function rock(S,B,seed){
+  const {n,at,mix,spiel,kettenT}=B,tr=new Float32Array(n),git=new Float32Array(n),bass=new Float32Array(n),s0=seed>>>0;let nr=0;const sd=()=>(s0+Math.imul(++nr,7919))>>>0;
+  const wurzel=c=>{const g=grund(c);return g>=4?36+g:48+g;};            // E2 bis Es3
+  // Laute: Quintakkord, zweimal gespielt (breiter), offen oder mit der Hand gedämpft
+  const griff=(b,len,c,zu)=>{const r=wurzel(c),a=at(b),z=at(b+len)-a,v=zu?.8:1;for(let k=0;k<2;k++)[0,7,12].forEach((q,j)=>{if(zu&&j===2)return;saite(git,a+j*(zu?18:45)+k*260,z-(zu?120:40),r+q+(k?.06:-.03),v*[1,.8,.7][j],zu?.07:1.7,zu?.2:.05,sd());});spiel.T.push([a/SR,zu?.55:1]);};
+  const riff=(t0,c)=>{const R=c==='Em'?['Em','G','D']:c==='C'?['C','C','D']:c==='D'?['D','G','D']:[c,c,'D'];griff(t0,.75,R[0]);griff(t0+.75,.25,R[0],1);griff(t0+1,.5,R[0],1);griff(t0+1.5,.5,R[1]);griff(t0+2,.5,R[0],1);griff(t0+2.5,.5,R[2]);griff(t0+3,1,R[0]);};
+  const T=S.takte;
+  for(let k=1;k<T;k++){
+   const b=k*4,t=teilBei(S,b),c=akkordBei(S,b),c2=akkordBei(S,b+2),l=k+1<T?teilBei(S,b+4)!==t:false;
+   // Laute
+   if(t==='riff')riff(b,'Em');
+   else if(t==='strophe'){if((k-3)%2===0)for(let i=0;i<8;i++)griff(b+i/2,.5,c,!(i===0));else riff(b,c);}
+   else if(t==='refrain'){griff(b,1.5,c);griff(b+1.5,.5,c);griff(b+2,1,c2);griff(b+3,.5,c2);griff(b+3.5,.5,c2);}
+   else if(t==='solo'){griff(b,2,c);griff(b+2,1.5,c);griff(b+3.5,.5,c);}
+   else if(t==='ende'&&k===T-2)griff(b,4.2,c);
+   // Bass: die tiefen Harfensaiten, durchgehende Achtel
+   if(t==='ende'){if(k===T-2){saite(bass,at(b),at(b+4)-at(b),wurzel(c)-12,1,1.6,.16,sd());spiel.D.push([at(b)/SR,1]);}}
+   else for(let i=0;i<8;i++){const x=i<4?c:c2,q=t==='refrain'&&i===7?7:0;saite(bass,at(b+i/2),at(b+i/2+.48)-at(b+i/2),wurzel(x)-12+q,i%2?.8:1,.7,.16,sd());spiel.D.push([at(b+i/2)/SR,i%2?.6:1]);}
+   // Schlagzeug
+   if(t==='ende'){if(k===T-2){bummW(tr,at(b),1,sd());hat(tr,at(b),.42,.75,sd());kettchen(tr,at(b),2.4,sd());spiel.G.push([at(b)/SR,1]);kettenT.push([at(b),1]);}continue;}
+   for(const [q,v] of t==='refrain'?[[0,1],[1.5,.8],[2,1],[3.5,.7]]:[[0,1],[2,1],[2.5,.75]]){bummW(tr,at(b+q),v*.95,sd());spiel.G.push([at(b+q)/SR,v]);}
+   for(const q of [1,3]){hand(tr,at(b+q),.62,sd(),.1);topf(tr,at(b+q),.5,sd());spiel.G.push([at(b+q)/SR,.9]);kettenT.push([at(b+q),.9]);}
+   for(let i=0;i<8;i++)hat(tr,at(b+i/2),i%2?.13:.2,t==='refrain'||t==='solo'?.07:.022,sd());
+   if(k===S.teile.find(x=>x[0]===t&&x[1]<=k&&k<x[1]+4&&k===x[1])?.[1]){hat(tr,at(b),.36,.5,sd());kettchen(tr,at(b),2.2,sd());kettenT.push([at(b),1]);}
+   if(l)for(let i=0;i<4;i++){hand(tr,at(b+3+i/4),.34+.09*i,sd(),.06);topf(tr,at(b+3+i/4),.7,sd());}   // Überleitung auf dem Kessel
+  }
+  for(let i=0;i<4;i++){loeffel(tr,at(i),.75,sd());loeffel(tr,at(i)+40,.5,sd());spiel.G.push([at(i)/SR,.8]);}   // Einzählen mit den Löffeln
+  loeffel(tr,at(T*4-1),.7,sd());spiel.G.push([at(T*4-1)/SR,.7]);
+  amp(git,3.4);
+  // Solo: eine lang klingende Saite, die sich ziehen lässt
+  const so=new Float32Array(n);let p=0;
+  for(const [b,len,m,von] of S.solo){const a=at(b),z=Math.min(n-a,at(b+len)-a+200);for(let i=0;i<z;i++){const t=i/SR,zug=von?(von-m)*(1-Math.min(1,t/.13)**2*(3-2*Math.min(1,t/.13))):0,vib=len>=1?.32*Math.sin(TAU*5.6*t)*Math.min(1,Math.max(0,(t-.18)/.2)):0,u=hz(m)*2**((zug+vib)/12);
+    p=(p+u/SR)%1;so[a+i]+=(saege(p,u/SR)*.6+.4*Math.sin(TAU*p))*(.55+.45*Math.exp(-t/.25))*Math.min(1,i/50,(z-i)/200);}
+   spiel.T.push([a/SR,1]);}
+  amp(so,3,at(S.solo[0][0]),Math.min(n,at(S.solo.at(-1)[0]+S.solo.at(-1)[1])+2000));
+  {const d=Math.round(SR*.375);for(let i=n-1;i>=d;i--)so[i]+=.3*so[i-d]+(i>=2*d?.12*so[i-2*d]:0);}
+  const lp=tief(900);
+  for(let i=0;i<n;i++)mix[i]+=(.22*git[i]+.2*so[i])*B.platz(i)+.42*Math.tanh(1.6*lp(bass[i]))+.46*tr[i];
+ }
+
+ // ---------- Singen ----------
+ // Eine Zeile einer Stimme, für sich gerechnet. Kommt sie noch einmal vor, wird sie nur kopiert.
+ function vorbereite(S,lied,st,stimmen,nurT){
+  if(lied.zeilen.length!==S.zeilen.length)throw Error('This tune needs '+S.zeilen.length+' lines');
+  StimmeEN.setAccent(st.accent);
+  return S.zeilen.map((q,i)=>{
+   const z=lied.zeilen[i],text=singbar(z.text),p=zerlege(text,{},{role:st.role,accent:st.accent,power:'normal'}),wer=nurT?['T']:werVon(z);
+   if(p.groups.length!==q.noten.filter(x=>x.midi).length)throw Error('Notes do not fit: '+z.text);
+   const summe=q.noten.reduce((a,x)=>a+x.b,0),rest=Math.ceil(summe)-summe,events=q.noten.map(x=>({kind:x.midi?'note':'rest',midi:x.midi||50,ticks:Math.round(480*x.b)}));
+   if(rest>.2)events.push({kind:'rest',midi:50,ticks:Math.round(480*rest)});else if(rest)events.at(-1).ticks+=Math.round(480*rest);
+   const laenge=Math.ceil(summe),chords=Array.from({length:laenge},(_,b)=>akkordBei(S,q.ab+b)).join(' ');
+   return{wer,art:z.art==='ruf'?'ruf':wer.length>1?'zusammen':'solo',ab:q.ab,laenge,fx:q.fx||'',kraft:q.kraft,
+    s:{title:'Skeleton Crew',version:1,ppq:480,meter:4,unit:4,bpm:S.bpm,transpose:0,singer:{role:st.role,accent:st.accent,power:'normal'},lines:[{text,split:p.split,chords,events}]}};
+  });
+ }
+ function stimmeVon(P,w,p,stimmen,vorrat){
+  const kraft=P.kraft||stimmen[w].power,k=JSON.stringify([w,p.mode,p.octave,kraft,P.s.lines]);if(vorrat.has(k))return vorrat.get(k);
+  const s={...P.s,singer:{...P.s.singer,power:kraft},ensemble:[p]},a=AstraEnsemble.render(s,{},null,false,WER.indexOf(w)),x={data:a.data,rows:a.singers[0].rows,mouth:a.singers[0].mouth,kraft};
+  // Kräftige und leise Stimmen kommen verschieden laut heraus: auf gleiche mittlere Lautheit bringen
+  let e=0,c=0;for(const y of x.data)if(Math.abs(y)>.01){e+=y*y;c++;}x.g=c?.125/Math.sqrt(e/c):1;
+  vorrat.set(k,x);return x;
+ }
+ async function singe(d,M,t0){
+  const {id,lied,seed}=d,nurT=!!d.nurT,name=String(d.melodie||lied.melodie),S=stueck(await hole(),name),st=M.stimmen[d.stimme]||M.stimmen[M.stimme],cast=AstraGesang.cast(),stimmen={};
+  for(const w of WER){const q=w==='T'?st:M.trio[w].stimmen[d[w]]||M.trio[w].stimmen[M.trio[w].wahl];stimmen[w]={...cast.find(c=>c.role===q.role),power:q.power};}
+  const Z=vorbereite(S,lied,st,stimmen,nurT),at=b=>VOR+Math.round(b*60/S.bpm*SR),n=at(S.takte*4)+3200,mix=new Float32Array(n),spiel={T:[],G:[],D:[]},kettenT=[];
+  if(n>SR*60)throw Error('Song longer than 60 s');
+  // Platz für die Worte: solange gesungen wird, treten Laute und Harfe etwas zurück
+  const fenster=Z.map(z=>[at(z.ab),at(z.ab+z.laenge)]);let fi=0,pl=1;
+  const platz=i=>{if(!i){fi=0;pl=1;}while(fi<fenster.length-1&&i>=fenster[fi][1])fi++;const ziel=i>=fenster[fi][0]-900&&i<fenster[fi][1]?.66:1;return pl+=(ziel-pl)*.0009;};
+  await luft();if(weg.delete(id))return;
+  (S.stil==='rock'?rock:techno)(S,{n,at,mix,spiel,kettenT,platz},(seed>>>0)+17);
+  await luft();if(weg.delete(id))return;
+  const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.05);
+  for(const w of WER)spiel[w]=ordne(spiel[w]);
+  const schlag=ordne([...spiel.T.map(([a,v])=>[a,v,0]),...kettenT.map(([a,v])=>[a/SR,0,v])]);
+  const base=Z.map(z=>at(z.ab)-VOR),grenze=[0,...base.slice(1).map(b=>b+VOR-BLENDE),n];
+  self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.bpm,melodie:name,stimme:st.role,vor:VOR/SR,taktS:240/S.bpm,schlag,start:grenze.slice(0,-1).map(x=>x/SR),zeile0:base.map(b=>(b+VOR)/SR),bandMs:performance.now()-t0,
+   mehr:!nurT,nurT,spiel,wer:Z.map(z=>z.wer),teile:S.teile.map(([k,b])=>[k,at(b*4)/SR]),rollen:{T:stimmen.T.role,G:stimmen.G.role,D:stimmen.D.role}}});
+  const vorrat=new Map(),dazu=(x,g,a,schritt=1)=>{const m=Math.min(Math.floor((x.length-2)/schritt),n-a);for(let i=0;i<m;i++){const p=i*schritt,j=p|0;mix[a+i]+=g*(schritt===1?x[j]:x[j]+(x[j+1]-x[j])*(p-j));}};
+  for(let k=0;k<Z.length;k++){
+   await luft();if(weg.delete(id))return;
+   const t1=performance.now(),z=Z[k],b=base[k],letzte=k===Z.length-1,von=grenze[k],bis=letzte?n:grenze[k+1]+BLENDE,muender={},lage={};let silben=null;
+   const mundN=Math.ceil(((letzte?n:base[k+1]+VOR)-b)/SR/.02)+1,mund=new Uint8Array(mundN);
+   StimmeEN.setAccent(st.accent);
+   for(const {w,p,haupt} of lagen(z.s,AstraEnsemble.timeline(z.s),0,0,z.wer,stimmen)){
+    const a=stimmeVon(z,w,p,stimmen,vorrat),m=z.wer.length,g=1.38*a.g*[1,.8,.68][m-1]*(m>1?(haupt?1.12:.88):1)*({T:1,G:1.08,D:1}[w]);
+    dazu(a.data,g,b);
+    if(z.fx==='menge'){dazu(a.data,g*.36,b+560,1.007);dazu(a.data,g*.3,b+930,.9935);}                                          // klingt nach einer ganzen Kneipe
+    if(z.fx==='echo'){const e=at(.75)-VOR;for(let j=1;j<4;j++)dazu(a.data,g*.36**j,b+e*j);}
+    const mu=muender[w]=new Uint8Array(mundN);for(const x of a.mouth){const j=Math.round(x.t/.02);if(j>=0&&j<mundN){mu[j]=Math.round(255*Math.max(0,Math.min(1,x.o)));if(mu[j]>mund[j])mund[j]=mu[j];}}
+    const y=a.rows.filter(r=>r.kind==='note').map(r=>[r.t0+b/SR,r.t1+b/SR,r.txt,r.note]);lage[w]=y.map(x=>x[3]);if(haupt)silben=y;
+   }
+   const aus=new Int16Array(bis-von),G=S.laut;
+   for(let i=0;i<aus.length;i++){let x=deckel(G*mix[von+i]);if(k&&i<BLENDE)x*=(i+.5)/BLENDE;if(!letzte&&aus.length-i<=BLENDE)x*=(aus.length-i-.5)/BLENDE;if(letzte)x*=Math.min(1,(aus.length-1-i)/1600);aus[i]=Math.round(x*32767);}
+   self.postMessage({id,stueck:{k,pcm:aus,mund,stimmen:muender,mund0:b/SR,silben,lage,ms:performance.now()-t1}},[aus.buffer,mund.buffer,...Object.values(muender).map(x=>x.buffer)]);
+  }
+  self.postMessage({id,fertig:true,ms:performance.now()-t0});
+ }
+ return{singe};
+})();

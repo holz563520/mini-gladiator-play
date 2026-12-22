@@ -3,12 +3,13 @@
 // Zu zweit und zu dritt (BD12): Zeilen mit wer:['T','G','D'] und art, jeder mit eigener Stimme, Lage und eigenem Mund, dazu Harfe (Dormius) und Kessel (Gluttonius).
 // Lieder ohne wer (oder nur mit Tullius) laufen unverändert durch singe().
 // Eigener Stil: Melodien mit "stil":"name" in melodien.json holen ihre Begleitung aus stil/name.js statt von Laute, Harfe und Kessel (Anschluss siehe holeStil). Nur dann wird die Datei geladen.
+// Die zwei lauten Lieder (Melodie „wild-…“, Techno und Rock) rechnet wild.js, erst bei Bedarf geladen.
 // Rechnet mit der Kopie von Astra in astra/ (G01 bis G06, 32.000 Hz). Gleiches Lied und gleicher Seed ergeben genau denselben Ton.
 // Hinein: {id, lied, seed, stimme?, melodie?, G?, D?, nurT?}, {weg:id} (Rechnung nach der laufenden Zeile abbrechen) oder {id, ton:Name} (kurzer Ton, sofort).
 // Hinaus: {id, kopf} mit Zeiten, Schlägen und Takten, dann je Zeile {id, stueck}, am Ende {id, fertig}, für Töne {id, tonstueck}, bei Fehlern {id, fehler}.
 'use strict';
 self.window=self;
-const V='44f2b184', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
+const V='06cf4a28', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
 importScripts(...['stimme-en-lex','stimme-en','partitur','ausdruck','singen','instrumente','ensemble'].map(n=>'astra/'+n+'.js?v='+V));
 let MEL=null;
 const holeMelodien=()=>MEL?Promise.resolve(MEL):fetch('melodien.json?v='+V).then(r=>{if(!r.ok)throw Error('melodien.json '+r.status);return r.json();}).then(j=>MEL=j);
@@ -103,6 +104,7 @@ const weg=new Set();
 const luft=()=>new Promise(ja=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();ja();};c.port2.postMessage(0);});
 async function singe(d){
  const {id}=d,M=await holeMelodien(),t=performance.now();
+ if(/^wild-/.test(d.melodie||d.lied?.melodie||'')){if(!self.AstraWild)importScripts('wild.js?v='+V);return AstraWild.singe(d,M,t);}   // Techno und Rock: eigener Weg
  const L=bauen(M,d),{score,band,plaene,st}=L;
  if(mehrere(d.lied)||L.m.stil)return singeMehr(d,M,L,t);
  const bd=L.m.band||{},gL=2.6*(bd.laute??1),gT=1.85*(bd.trommel??1);

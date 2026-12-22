@@ -325,7 +325,48 @@
   ["D","Quiet falls on all the town."],
   ["T","Slowly, slowly, hands go down."],
   ["TGD","Reach, my heroes! Draw, my lords!"],
-  ["TGD","Both of them forgot their swords."]]}
+  ["TGD","Both of them forgot their swords."]]},
+{"id":"playagain","titel":"Play Again, Said the Master","thema":"schlaf","melodie":"wild-techno","bpm":130,"frei":1,"bed":"!gefallen !abend","z":[
+  ["T","Master wants a song all night.","verse","A"],
+  ["G","Hit the kettle. Hit it right.","verse","A"],
+  ["D","Let me sleep.","verse","X"],
+  ["T","Master says the night is young.","verse","B"],
+  ["G","So was Marcus. He got hung.","verse","B"],
+  ["D","Let me sleep.","verse","X"],
+  ["D","Play again!","build","C"],
+  ["TG","Louder! Faster!","build","C"],
+  ["D","Play again!","build","C"],
+  ["TG","Louder! Faster!","build","C"],
+  ["D","I was sleeping, soft and deep.","break","X"],
+  ["TG","Wake him up!","break","X"],
+  ["TGD","No bed! No bread!","chorus","D"],
+  ["TGD","Play until we all drop dead!","chorus","D"],
+  ["TGD","No bed! No bread!","chorus","D"],
+  ["TGD","Play until we all drop dead!","chorus","D"],
+  ["D","Let me sleep.","break","X"],
+  ["TGD","No bed! No bread!","chorus","D"],
+  ["TGD","Play until we all drop dead!","chorus","D"],
+  ["T","Master went to bed at ten.","wit","E"],
+  ["G","Who keeps shouting: Play again?","wit","E"],
+  ["D","That was me. I talk in sleep.","wit","X"]]},
+{"id":"maybejune","titel":"Maybe June","thema":"freiheit","melodie":"wild-rock","bpm":120,"frei":1,"bed":"!gefallen !abend","z":[
+  ["G","One! Two! Three! Soup!","intro","D"],
+  ["T","Born to wander, born to roam.","verse","A"],
+  ["T","Six foot chain and I am home.","verse","A"],
+  ["G","Found a finger in my stew.","verse","B"],
+  ["G","Shook it. It was one I knew.","verse","B"],
+  ["TGD","We want freedom! We want soup!","chorus","D"],
+  ["TGD","Round the pole, another loop!","chorus","D"],
+  ["TGD","Shake the chain and raise the spoon!","chorus","E"],
+  ["TGD","Freedom's coming! Maybe June!","chorus","E"],
+  ["D","Sawed all night and got it through.","verse","C"],
+  ["D","Wrong chain. Now the bear's loose, too.","verse","C"],
+  ["TGD","We want freedom! We want soup!","chorus","D"],
+  ["TGD","Round the pole, another loop!","chorus","D"],
+  ["TGD","Shake the chain and raise the spoon!","chorus","E"],
+  ["TGD","Freedom's coming! Maybe June!","chorus","E"],
+  ["TGD","Soup!","chorus","D"],
+  ["D","Is it June?","wit","E"]]}
 ],
 "einschuebe":[
  ["le01","leer","G","Master's purse is thin like me.","TGD","Welcome to the company."],
@@ -403,5 +444,5 @@
  ["rn1","niederlage","Heave and ho, we lost the fight!","Pass the bucket. Hold it tight."],
  ["ru1","unentschieden","Heave and ho, and no one won!","Count the legs before you run."]
 ]},
-"silben":{"aboard":"a-BOARD","about":"a-BOUT","after":"AF-ter","again":"a-GAIN","ahead":"a-HEAD","alive":"a-LIVE","alone":"a-LONE","along":"a-LONG","always":"AL-ways","anchor":"AN-chor","anchor's":"AN-chor's","ankle":"AN-kle","another's":"a-NOTH-er's","answer's":"AN-swer's","anything":"AN-y-thing","around":"a-ROUND","asleep":"a-SLEEP","awake":"a-WAKE","away":"a-WAY","awful":"AW-ful","before":"be-FORE","beggars":"BEG-gars","begin":"be-GIN","behind":"be-HIND","belly":"BEL-ly","beneath":"be-NEATH","beyond":"be-YOND","blanket":"BLAN-ket","bony":"BO-ny","bowing":"BOW-ing","breathing":"BREATH-ing","brightest":"BRIGHT-est","brother":"BROTH-er","brothers":"BROTH-ers","bucket":"BUCK-et","buckets":"BUCK-ets","burning":"BURN-ing","button":"BUT-ton","captain":"CAP-tain","carry":"CAR-ry","certainly":"CER-tain-ly","cheaper":"CHEAP-er","cheerful":"CHEER-ful","chicken":"CHICK-en","children":"CHIL-dren","closer":"CLOS-er","coming":"COM-ing","company":"COM-pa-ny","counting":"COUNT-ing","crunchy":"CRUNCH-y","danger":"DAN-ger","darling":"DAR-ling","defeat":"de-FEAT","didn't":"DID-n't","display":"dis-PLAY","doesn't":"DOES-n't","dormius":"DOR-mi-us","dreaming":"DREAM-ing","eating":"EAT-ing","edible":"ED-i-ble","empty":"EM-pty","equals":"E-quals","even":"EV-en","evening":"EVE-ning","ever":"EV-er","every":"EV-ery","everyone":"EV-ery-one","eyelids":"EYE-lids","faded":"FAD-ed","family":"FAM-i-ly","father":"FA-ther","feathers":"FEATH-ers","fellow":"FEL-low","fewer":"FEW-er","fingers":"FIN-gers","forgot":"for-GOT","fortune":"FOR-tune","gentle":"GEN-tle","gently":"GEN-tly","getting":"GET-ting","glory":"GLO-ry","going":"GO-ing","gravy":"GRA-vy","haggle":"HAG-gle","hearing":"HEAR-ing","honeyed":"HON-eyed","hugging":"HUG-ging","hundred":"HUN-dred","hungry":"HUN-gry","incomplete":"in-com-PLETE","inside":"in-SIDE","instead":"in-STEAD","isn't":"IS-n't","keeping":"KEEP-ing","kindness":"KIND-ness","kitchen":"KITCH-en","ladder":"LAD-der","lady":"LA-dy","lanista":"la-NIS-ta","little":"LIT-tle","living":"LIV-ing","longer":"LONG-er","lookout":"LOOK-out","louder":"LOUD-er","lower":"LOW-er","many":"MAN-y","master":"MAS-ter","master's":"MAS-ter's","midnight":"MID-night","money":"MON-ey","morning":"MOR-ning","mostly":"MOST-ly","musicians":"mu-SI-cians","myself":"my-SELF","nearly":"NEAR-ly","neighbor":"NEIGH-bor","neither":"NEI-ther","never":"NEV-er","nobody":"NO-bod-y","notches":"NOTCH-es","nothing":"NO-thing","nothing's":"NOTH-ing's","ocean":"O-cean","only":"ON-ly","open":"O-pen","opened":"O-pened","other":"OTH-er","outlast":"out-LAST","outside":"out-SIDE","over":"O-ver","owing":"OW-ing","painting":"PAINT-ing","pardon":"PAR-don","partly":"PART-ly","payday":"PAY-day","people":"PEO-ple","perfect":"PER-fect","pity":"PIT-y","plenty":"PLEN-ty","pockets":"POCK-ets","puddle":"PUD-dle","quiet":"QUI-et","rather":"RA-ther","rivers":"RIV-ers","roasted":"ROAST-ed","salted":"SALT-ed","second":"SE-cond","seeing":"SEE-ing","seven":"SEV-en","shadow":"SHAD-ow","singing":"SING-ing","standing":"STAND-ing","heroes":"HE-roes","single":"SIN-gle","sitting":"SIT-ting","slightly":"SLIGHT-ly","slower":"SLOW-er","slowly":"SLOW-ly","smelling":"SMELL-ing","snoring":"SNOR-ing","softly":"SOFT-ly","someone":"SOME-one","someone's":"SOME-one's","something":"SOME-thing","stranger":"STRAN-ger","suffer":"SUF-fer","suffering":"SUF-fer-ing","sunny":"SUN-ny","surprise":"sur-PRISE","swallow":"SWAL-low","talking":"TALK-ing","thirty":"THIR-ty","tonight":"to-NIGHT","tower":"TOW-er","tuesday":"TUES-day","turnips":"TUR-nips","twenty":"TWEN-ty","under":"UN-der","until":"un-TIL","upon":"u-PON","very":"VER-y","victory":"VIC-to-ry","water":"WA-ter","wearing":"WEAR-ing","welcome":"WEL-come","whistles":"WHIS-tles","whoever":"who-EV-er","window":"WIN-dow","winners":"WIN-ners","winning":"WIN-ning","wisdom":"WIS-dom","without":"with-OUT","yesterday":"YES-ter-day"}
+"silben":{"aboard":"a-BOARD","about":"a-BOUT","after":"AF-ter","again":"a-GAIN","ahead":"a-HEAD","alive":"a-LIVE","alone":"a-LONE","along":"a-LONG","always":"AL-ways","anchor":"AN-chor","anchor's":"AN-chor's","ankle":"AN-kle","another's":"a-NOTH-er's","answer's":"AN-swer's","anything":"AN-y-thing","around":"a-ROUND","asleep":"a-SLEEP","awake":"a-WAKE","away":"a-WAY","awful":"AW-ful","before":"be-FORE","beggars":"BEG-gars","begin":"be-GIN","behind":"be-HIND","belly":"BEL-ly","beneath":"be-NEATH","beyond":"be-YOND","blanket":"BLAN-ket","bony":"BO-ny","bowing":"BOW-ing","breathing":"BREATH-ing","brightest":"BRIGHT-est","brother":"BROTH-er","brothers":"BROTH-ers","bucket":"BUCK-et","buckets":"BUCK-ets","burning":"BURN-ing","button":"BUT-ton","captain":"CAP-tain","carry":"CAR-ry","certainly":"CER-tain-ly","cheaper":"CHEAP-er","cheerful":"CHEER-ful","chicken":"CHICK-en","children":"CHIL-dren","closer":"CLOS-er","coming":"COM-ing","company":"COM-pa-ny","counting":"COUNT-ing","crunchy":"CRUNCH-y","danger":"DAN-ger","darling":"DAR-ling","defeat":"de-FEAT","didn't":"DID-n't","display":"dis-PLAY","doesn't":"DOES-n't","dormius":"DOR-mi-us","dreaming":"DREAM-ing","eating":"EAT-ing","edible":"ED-i-ble","empty":"EM-pty","equals":"E-quals","even":"EV-en","evening":"EVE-ning","ever":"EV-er","every":"EV-ery","everyone":"EV-ery-one","eyelids":"EYE-lids","faded":"FAD-ed","family":"FAM-i-ly","father":"FA-ther","feathers":"FEATH-ers","fellow":"FEL-low","fewer":"FEW-er","fingers":"FIN-gers","forgot":"for-GOT","fortune":"FOR-tune","gentle":"GEN-tle","gently":"GEN-tly","getting":"GET-ting","glory":"GLO-ry","going":"GO-ing","gravy":"GRA-vy","haggle":"HAG-gle","hearing":"HEAR-ing","honeyed":"HON-eyed","hugging":"HUG-ging","hundred":"HUN-dred","hungry":"HUN-gry","incomplete":"in-com-PLETE","inside":"in-SIDE","instead":"in-STEAD","isn't":"IS-n't","keeping":"KEEP-ing","kindness":"KIND-ness","kitchen":"KITCH-en","ladder":"LAD-der","lady":"LA-dy","lanista":"la-NIS-ta","little":"LIT-tle","living":"LIV-ing","longer":"LONG-er","lookout":"LOOK-out","louder":"LOUD-er","lower":"LOW-er","many":"MAN-y","master":"MAS-ter","master's":"MAS-ter's","midnight":"MID-night","money":"MON-ey","morning":"MOR-ning","mostly":"MOST-ly","musicians":"mu-SI-cians","myself":"my-SELF","nearly":"NEAR-ly","neighbor":"NEIGH-bor","neither":"NEI-ther","never":"NEV-er","nobody":"NO-bod-y","notches":"NOTCH-es","nothing":"NO-thing","nothing's":"NOTH-ing's","ocean":"O-cean","only":"ON-ly","open":"O-pen","opened":"O-pened","other":"OTH-er","outlast":"out-LAST","outside":"out-SIDE","over":"O-ver","owing":"OW-ing","painting":"PAINT-ing","pardon":"PAR-don","partly":"PART-ly","payday":"PAY-day","people":"PEO-ple","perfect":"PER-fect","pity":"PIT-y","plenty":"PLEN-ty","pockets":"POCK-ets","puddle":"PUD-dle","quiet":"QUI-et","rather":"RA-ther","rivers":"RIV-ers","roasted":"ROAST-ed","salted":"SALT-ed","second":"SE-cond","seeing":"SEE-ing","seven":"SEV-en","shadow":"SHAD-ow","singing":"SING-ing","standing":"STAND-ing","heroes":"HE-roes","single":"SIN-gle","sitting":"SIT-ting","slightly":"SLIGHT-ly","slower":"SLOW-er","slowly":"SLOW-ly","smelling":"SMELL-ing","snoring":"SNOR-ing","softly":"SOFT-ly","someone":"SOME-one","someone's":"SOME-one's","something":"SOME-thing","stranger":"STRAN-ger","suffer":"SUF-fer","suffering":"SUF-fer-ing","sunny":"SUN-ny","surprise":"sur-PRISE","swallow":"SWAL-low","talking":"TALK-ing","thirty":"THIR-ty","tonight":"to-NIGHT","tower":"TOW-er","tuesday":"TUES-day","turnips":"TUR-nips","twenty":"TWEN-ty","under":"UN-der","until":"un-TIL","upon":"u-PON","very":"VER-y","victory":"VIC-to-ry","water":"WA-ter","wearing":"WEAR-ing","welcome":"WEL-come","whistles":"WHIS-tles","whoever":"who-EV-er","window":"WIN-dow","winners":"WIN-ners","winning":"WIN-ning","wisdom":"WIS-dom","without":"with-OUT","yesterday":"YES-ter-day","another":"an-OTH-er","faster":"FAST-er","finger":"FIN-ger","freedom":"FREE-dom","freedom's":"FREE-dom's","kettle":"KET-tle","marcus":"MAR-cus","maybe":"MAY-be","shouting":"SHOUT-ing","sleeping":"SLEEP-ing","wander":"WAN-der"}
 }

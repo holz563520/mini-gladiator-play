@@ -7,11 +7,12 @@
 //   Ohne immer nur bei etwa jedem fünften Kampf, sonst null; nie bei Trauerliedern (eigener Toter im Mittelpunkt) und Ereignissen ohne Kampf. Sieg und Unentschieden flott (seemann), Niederlage betrunken (seemann-blau). Gleicher Seed, gleiche Meldung, gleiches Lied.
 // liste() → [{id, titel, thema, melodie, wer:[…], bed, ernst}] für Liederbuch und Regie. teil und reim wie in dichter.js, silben auf den Schlägen 0 bis 6, immer 2 Takte. Tempo je Melodie wie melodien.json; freiheit und wiege kommen mit BD12.
 // Texte: sprache/barde-repertoire-en.json, im Browser zuerst texte(json) oder lade(). Lied: bed (Bedingungen), ein (Zeile, vor der ein Einschub stehen darf), kehr (Nummer des Refrainpaars oder Liste davon, sonst das letzte), selten (kommt nur ab und zu dran, höchstens ein Viertel so oft wie ein gewöhnliches Lied), ernst (kein Witz dazwischen, nur Einschübe für Gefallene).
+// Freie Lieder (frei, Techno und Rock mit Melodie wild-…): z = [wer, Zeile, teil, reim], beliebig lange Zeilen, eigene Schlagzahl, Noten und Ablauf in wild.json, nie ein Einschub. waehle nimmt sie selten: jedes SELTEN-te Mal, nur wenn alle drei singen dürfen und keines in zuletzt steht.
 // Bedingungen: leer (gold ≤ 0 wie barde.js), reich (gold ab REICH), serie (≥ 3), pech (≤ −3), gefallen, mann, schwer (sk ab 4), rekrut, abend; ! davor = darf nicht gelten.
 // Notausschalter ?bd=0, ?bd10=0: lied und waehle geben null, besetze gibt das Lied unverändert zurück.
 (function(root){
 'use strict';
-var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,seemann:152,'seemann-blau':106,western:86},ALLE=['T','G','D'];
+var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,seemann:152,'seemann-blau':106,western:86},ALLE=['T','G','D'];
 function aus(){return /[?&]bd(10)?=0(?![0-9])/.test(root.location&&root.location.search||'')}
 function texte(t){if(!t||!t.lieder||!t.einschuebe||!t.silben)throw new Error('barde-repertoire-en.json passt nicht');TX=t;return t}
 function lade(basis){if(TX)return Promise.resolve(TX);return LADT||(LADT=fetch((basis||'')+'sprache/barde-repertoire-en.json').then(function(r){if(!r.ok)throw new Error('barde-repertoire-en.json: '+r.status);return r.json()}).then(texte).catch(function(e){LADT=null;throw e}))}
@@ -27,7 +28,7 @@ function saenger(l){return ALLE.filter(function(k){return l.z.some(function(z){r
 function finde(id){return daten().lieder.filter(function(l){return l.id===id})[0]||null}
 function letztes(v){return v.match(/[A-Za-z']+/g).pop().toLowerCase()}
 function einschuebe(l,f){      // was in dieses Lied passt: Sänger dabei, Bedingung gilt, kein Reimwort doppelt
- if(l.ein==null||l.z.length+2>MAXZEILEN)return[];var da=saenger(l),enden=l.z.map(function(z){return letztes(z[1])});
+ if(l.frei||l.ein==null||l.z.length+2>MAXZEILEN)return[];var da=saenger(l),enden=l.z.map(function(z){return letztes(z[1])});
  return TX.einschuebe.filter(function(e){return gilt(e[1],f)&&(!l.ernst||/gefallen/.test(e[1]))&&(e[2]+e[4]).split('').every(function(k){return da.indexOf(k)>=0})&&enden.indexOf(letztes(e[3]))<0&&enden.indexOf(letztes(e[5]))<0})}
 
 function zeile(wer,v,teil,reim){
@@ -39,6 +40,7 @@ function arten(Z){Z.forEach(function(z,i){var v=Z[i-1];z.art=z.wer.length>1?'zus
 
 function lied(id,seed,lage){
  if(aus())return null;daten();var l=finde(id);if(!l)return null;
+ if(l.frei)return{format:'astra-lyrics/1',id:l.id,thema:l.thema,ernst:false,frei:true,titel:l.titel,zeilen:arten(l.z.map(function(z){return zeile(z[0],z[1],z[2],z[3])})),paare:[],melodie:l.melodie,bpm:l.bpm,warnungen:[]};
  var P=[],kehr=[].concat(l.kehr==null?l.z.length/2-1:l.kehr),rnd=wuerfel(String(seed)+'|'+id),paare=[],i,E,alt;
  for(i=0;i<l.z.length;i+=2)P.push([l.z[i],l.z[i+1],kehr.indexOf(i/2)>=0?'chorus':'verse']);
  E=lage?einschuebe(l,flaggen(lage)):[];
@@ -52,7 +54,9 @@ function waehle(lage,seed){
  if(aus())return null;daten();lage=lage||{};
  var f=flaggen(lage),alt=(Array.isArray(lage.zuletzt)?lage.zuletzt:[]).filter(finde),gesperrt=[],i;
  for(i=alt.length-1;i>=0&&gesperrt.length<SPERRE;i--)if(gesperrt.indexOf(alt[i])<0)gesperrt.push(alt[i]);
- var L=TX.lieder.filter(function(l){return gilt(l.bed,f)&&gesperrt.indexOf(l.id)<0}),n=+lage.stimmen,B=n?L.filter(function(l){return saenger(l).length===n}):[];
+ var n=+lage.stimmen,F=!n||n===3?TX.lieder.filter(function(l){return l.frei&&gilt(l.bed,f)}):[];
+ if(F.length&&!alt.some(function(id){return finde(id).frei})&&wuerfel(String(seed)+'|frei|'+alt.slice(-12).join())(SELTEN)===0)return F[wuerfel(String(seed)+'|welches')(F.length)].id;
+ var L=TX.lieder.filter(function(l){return !l.frei&&gilt(l.bed,f)&&gesperrt.indexOf(l.id)<0}),B=n?L.filter(function(l){return saenger(l).length===n}):[];
  if(B.length)L=B;if(!L.length)return null;
  var summe=0,G=L.map(function(l){var g=4;
   if(f.leer||f.pech||f.reich)g+=l.thema==='lanista'?4:0;if(f.leer&&l.thema==='hunger')g+=4;
@@ -90,7 +94,7 @@ function kampfshanty(l,m,seed,immer){
  var mel=blau?'seemann-blau':'seemann';
  return{format:'astra-lyrics/1',titel:K.titel.replace('$',function(){return l.titel}),stil:'shanty',zeilen:arten(Z),paare:l.paare.slice(0,2).concat(ids),melodie:mel,bpm:BPM[mel],warnungen:(l.warnungen||[]).slice()}}
 
-function liste(){return daten().lieder.map(function(l){return{id:l.id,titel:l.titel,thema:l.thema,melodie:l.melodie,wer:saenger(l),bed:l.bed||'',ernst:!!l.ernst}})}
-var R={lied:lied,waehle:waehle,besetze:besetze,kampfshanty:kampfshanty,liste:liste,texte:texte,lade:lade,aus:aus,SPERRE:SPERRE,REICH:REICH};
+function liste(){return daten().lieder.map(function(l){return{id:l.id,titel:l.titel,thema:l.thema,melodie:l.melodie,wer:saenger(l),bed:l.bed||'',ernst:!!l.ernst,frei:!!l.frei}})}
+var R={lied:lied,waehle:waehle,besetze:besetze,kampfshanty:kampfshanty,liste:liste,texte:texte,lade:lade,aus:aus,SPERRE:SPERRE,SELTEN:SELTEN,REICH:REICH};
 root.AT3REPERTOIRE=R;if(NODE)module.exports=R;
 })(typeof self!=='undefined'?self:globalThis);

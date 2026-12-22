@@ -1,0 +1,460 @@
+{
+ "_info": "KH9b (MEDICUS_FAHRPLAN.md): Leben im Haus. klage = Patienten nach ihrer echten Verletzung, visite = Doktor zu seinem Hammer. Platzhalter, alle echt: {t} Körperteil, {h} Gesundheit, {d} Resttage, {n} Bettnummer, {k} Patienten auf der Etage, {a} alle anderen, {m} fehlende Stücke, {f} Finger, {r} gesehene Ratten, {s} Umzüge des Eimers. Ein Satz mit Platzhalter fällt nur, wenn die Zahl da ist (kh-leben.js werte).",
+ "teil": {
+  "head": "head",
+  "neck": "neck",
+  "chest": "chest",
+  "belly": "belly",
+  "ls": "left shoulder",
+  "rs": "right shoulder",
+  "lua": "left upper arm",
+  "rua": "right upper arm",
+  "lfa": "left forearm",
+  "rfa": "right forearm",
+  "lh": "left hand",
+  "rh": "right hand",
+  "lt": "left thigh",
+  "rt": "right thigh",
+  "lsh": "left shin",
+  "rsh": "right shin",
+  "lf": "left foot",
+  "rf": "right foot"
+ },
+ "stueck": {
+  "lua": "left arm",
+  "rua": "right arm",
+  "lfa": "left forearm",
+  "rfa": "right forearm",
+  "lh": "left hand",
+  "rh": "right hand",
+  "lt": "left leg",
+  "rt": "right leg",
+  "lsh": "left lower leg",
+  "rsh": "right lower leg",
+  "lf": "left foot",
+  "rf": "right foot"
+ },
+ "klage": {
+  "fehlt.arm": [
+   "My {t} itches. Where is it, so I can scratch it?",
+   "Has anybody seen a {t}? It answers to me.",
+   "I waved at the nurse. With the {t}. That’s why she missed it.",
+   "They asked me to roll up my sleeve. It went all the way.",
+   "I’d applaud the doctor. I’m short of equipment.",
+   "My {t} is in better hands now. Somebody else’s."
+  ],
+  "fehlt.hand": [
+   "I can count to {f} now. It’s enough for down here.",
+   "My {t} is gone. It had my ring on.",
+   "Rock, paper, scissors? I always play nothing.",
+   "Somebody shook my {t}. It stayed with him.",
+   "I miss my {t}. It used to feed me."
+  ],
+  "fehlt.bein": [
+   "My {t} left without me.",
+   "One boot for sale. Hardly walked in.",
+   "My {t} hurts. It isn’t even here!",
+   "I got a discount on socks.",
+   "They said I’d be back on my feet. They said it in the plural.",
+   "Last week I ran away. My {t} got away."
+  ],
+  "fehlt.fuss": [
+   "Cold {t}? Not anymore. Wherever it is.",
+   "My {t} is gone. The toenail had it coming, not the foot.",
+   "I put my {t} in the wrong place. A lion.",
+   "I’m looking for my {t}. It can’t have walked far."
+  ],
+  "mehr": [
+   "{m} pieces short. I used to be a set.",
+   "If you find {m} bits of me, keep them together.",
+   "I came in one piece. I’m {m} pieces short of that now."
+  ],
+  "schaedel": [
+   "There’s a draught in my skull.",
+   "My head is open. Please don’t put anything in it.",
+   "I can hear my own ears.",
+   "Every thought I have comes out the side.",
+   "Don’t slam the door. My skull isn’t shut either.",
+   "I had a brilliant idea. It leaked."
+  ],
+  "bruch.arm": [
+   "My {t} bends in a new place.",
+   "They splinted my {t} with a chair leg. The chair was still in use.",
+   "My {t} clicks when it rains. It’s been clicking all day.",
+   "The splint on my {t} has woodworm.",
+   "My {t} is broken. So is the stick they tied to it."
+  ],
+  "bruch.bein": [
+   "My {t} points at the door. The rest of me can’t follow.",
+   "My {t} snapped. The crowd clapped.",
+   "He set my {t} by ear.",
+   "I can hear my {t} grinding. It sounds like breakfast.",
+   "My {t} is in two minds about me."
+  ],
+  "bruch.rumpf": [
+   "It only hurts when I breathe. I’m cutting down.",
+   "Something in my {t} rattles. I’d like it back in place.",
+   "I sneezed. Never again.",
+   "My {t} is broken and he bandaged my ego."
+  ],
+  "innen": [
+   "Something is sloshing. It’s me.",
+   "I’m bleeding on the inside. The doctor calls it tidy.",
+   "I swallowed nothing and I’m still full.",
+   "Nothing to see, he says. Exactly what worries me.",
+   "I gurgle when I turn over. So I don’t turn over."
+  ],
+  "blutet": [
+   "I’m still leaking. Is there a cork?",
+   "Is that my blood? It looks healthier than me.",
+   "My {t} is dripping on the rat.",
+   "The mattress has more of my blood than I do.",
+   "It’s only a small leak, he said. So is a sinking ship’s.",
+   "My {t} is still bleeding. I’ve started naming the puddles."
+  ],
+  "wunde.kopf": [
+   "My head! Not so loud. Whoever is thinking, stop.",
+   "Hold still, all of you. How many of you are there?",
+   "He bandaged my head. Including the mouth hole, at first.",
+   "I forgot my name. Somebody chalked it under my bed.",
+   "My face hurts. I’m told it shows."
+  ],
+  "wunde.hals": [
+   "I can’t turn my neck. What’s crawling there?",
+   "Swallowing hurts. The soup solves that by not coming.",
+   "My neck was nearly shorter. By a head."
+  ],
+  "wunde.brust": [
+   "There’s a hole in my chest. Don’t tell the flies.",
+   "My chest whistles. I take requests.",
+   "I’m opening up to people. It’s the stitches.",
+   "He listened to my chest. Then he apologised to it."
+  ],
+  "wunde.bauch": [
+   "My belly has a second button now.",
+   "I can’t laugh. Thank heaven for this place.",
+   "Whatever I eat, the bandage gets half.",
+   "He closed my belly. I think his lunch was in there."
+  ],
+  "wunde.arm": [
+   "My {t} looks like supper. Tell the rat it’s not.",
+   "My {t} is going green. It suits the wall.",
+   "Can’t lift my {t}. Can’t pay, either. What a shame.",
+   "I’d raise my {t} for help. That’s the one that needs it."
+  ],
+  "wunde.bein": [
+   "My {t} smells. No, the other smell.",
+   "There’s a tooth in my {t}. It isn’t mine.",
+   "My {t} is on fire. The draught helps. The candle doesn’t.",
+   "I’d kick him if my {t} would join in."
+  ],
+  "dauer": [
+   "My {t} will never be the same, he says. He sounded proud.",
+   "This {t} is permanent damage. So is the doctor.",
+   "They offered to open my {t} again. For symmetry.",
+   "My {t} healed. Just not as a {t}."
+  ],
+  "schwach": [
+   "I’m not sick. I’m just very, very finished.",
+   "Weak? I lost an argument with this blanket.",
+   "I had porridge. In spring.",
+   "Nothing’s broken. It all just gave up at once.",
+   "I could get up. I could also lie."
+  ],
+  "op": [
+   "He operated on me. I came in to ask the way.",
+   "I woke up during it. So did he.",
+   "They took something out. Nobody will say what.",
+   "It went well, he says. He won’t say for whom.",
+   "I’m resting. The doctor had an idea."
+  ],
+  "sterbend": [
+   "…mother?…",
+   "…who put the torch out?…",
+   "…it’s so quiet over there…",
+   "…is that… a boat?…",
+   "…tell them I won…",
+   "…nice… warm… straw…",
+   "…don’t… let him… measure me…"
+  ],
+  "bett.0": [
+   "This straw is moving. I’m not.",
+   "It’s not a bed. It’s a compost with a guest.",
+   "The sack bit me.",
+   "The sign says pre-warmed. By whom?"
+  ],
+  "bett.1": [
+   "Somebody’s outline is in my plank. It’s a better fit than me.",
+   "The plank has splinters. Now so have I.",
+   "It’s my turn with the bucket. It has been since Tuesday.",
+   "I asked for a softer plank. He sanded me."
+  ],
+  "bett.2": [
+   "The mattress has hair. It’s growing.",
+   "There’s an ear on my pillow. We talk.",
+   "Something in this mattress is breathing out of time.",
+   "I turned the mattress. It turned back."
+  ],
+  "bett.3": [
+   "Clean on one side. I know which side I got.",
+   "My bell has no clapper. My hope has no bell.",
+   "A curtain! Now nobody has to watch.",
+   "A real sheet. I must be going home. Or further."
+  ],
+  "tage": [
+   "{d} more days. He said it like a threat.",
+   "Another {d} days of this ceiling.",
+   "{d} days left. I’d mark them on the wall, but it’s wet.",
+   "Up again in {d} days. If the soup comes. So, up again in {d} days, hungry."
+  ],
+  "morgen": [
+   "Tomorrow I’m out! Nobody tell him. He’ll find something.",
+   "One more night. I’ll sleep with one eye open and both shoes on."
+  ],
+  "nie": [
+   "He stopped counting my days. I didn’t like how he stopped.",
+   "I asked when I’d get out. He asked who I was.",
+   "I live here now. I should hang a picture."
+  ],
+  "zahlen": [
+   "I’m {h} percent alive. The rest is paperwork.",
+   "{h} percent, he says. I got less than that in school.",
+   "Bed {n}. Nobody ever asks about bed {n}.",
+   "{k} of us down here. I snore the least.",
+   "{a} others in here and not one of them brought cards.",
+   "Bed {n} would like to complain. Bed {n} is told to wait."
+  ],
+  "allgemein": [
+   "Is it day or night? Is it still this year?",
+   "Somebody is screaming. Oh. Sorry.",
+   "I can hear the man upstairs getting into the chair.",
+   "I came in with a cough and a purse. I still have the cough.",
+   "The ceiling dripped on me. It’s the only thing that got washed.",
+   "Nurse? … Anybody? … Rat?"
+  ]
+ },
+ "ratte": {
+  "alle": [
+   "That one has a name. It’s mine.",
+   "Don’t feed them. They’re eating better than us.",
+   "That’s rat number {r}. I count them to fall asleep.",
+   "He’s doing his rounds. More often than the doctor.",
+   "At least somebody visits."
+  ],
+  "knochen": [
+   "That’s not from the kitchen.",
+   "Whose bone is that? Everybody count!"
+  ],
+  "verband": [
+   "That’s my bandage! It was on me!",
+   "They’re opening their own hospital."
+  ],
+  "parade": [
+   "They have a flag now.",
+   "They’re organised. We should be worried. Or join."
+  ],
+  "muenze": [
+   "That rat just robbed me.",
+   "She even pays her way. More than we do."
+  ],
+  "zahn": [
+   "It’s got my tooth. It smiled with it.",
+   "Leave the tooth! I’m saving it for the jar upstairs."
+  ],
+  "brief": [
+   "It’s taking the post. Finally somebody does.",
+   "Read it to us, at least!"
+  ],
+  "kaese": [
+   "Cheese. There’s cheese in this house?",
+   "I’ve never envied a rat before Tuesday."
+  ],
+  "hinkt": [
+   "Even the rat got splinted by him.",
+   "Poor thing. Same doctor."
+  ],
+  "starrt": [
+   "It’s looking at you. Yes, you, up there.",
+   "It’s choosing."
+  ],
+  "jagd": [
+   "Two coins on the fat one!",
+   "A sausage! After it! …You go."
+  ],
+  "bett": [
+   "It went under my bed. It lives there. I’m the guest.",
+   "Something’s nibbling. Under the bed. And in it."
+  ]
+ },
+ "fliege": [
+  "They like me. Somebody does.",
+  "A fly went in. I’m waiting for it to come out.",
+  "They were on him before. I don’t like what that means.",
+  "Shoo. I’m not ready yet.",
+  "The flies know something."
+ ],
+ "tropfen": [
+  "It’s raining. We’re under the ground.",
+  "Drip. Drip. I’ve started to dance to it. Inside.",
+  "I opened my mouth. That was a mistake."
+ ],
+ "tropfen.rot": [
+  "It drips red. Isn’t the saw right above us?",
+  "That drop was still warm."
+ ],
+ "eimer": [
+  "The bucket moved.",
+  "That bucket was over there. I swear.",
+  "It has moved {s} times now. Nobody believes me.",
+  "The bucket gets out more than I do.",
+  "I needed that bucket. It knew.",
+  "Don’t follow the bucket. The last one followed the bucket."
+ ],
+ "visite": {
+  "ankunft": [
+   "Rounds, my dear! Let’s see what the night left us.",
+   "Careful on the steps, sweetheart. You’ve had a long day of heads.",
+   "Shh, they’re asleep. Shall we knock?",
+   "Smell that, my dear? Recovery. Or feet.",
+   "Come, old friend. They need us. They just don’t know it."
+  ],
+  "fehlt": [
+   "He’s missing a {t}, my dear. No, I didn’t take it. Did you?",
+   "No {t}. Less to go wrong. I like him.",
+   "You’d have hit that {t} anyway, wouldn’t you? Yes you would.",
+   "He’s lost his {t}. We’ll look in the baskets. One of them.",
+   "We have a spare {t}, haven’t we? In the soup, you say?"
+  ],
+  "schaedel": [
+   "Look, my dear. A skull. Already open. For us!",
+   "Somebody was here before you. Don’t be jealous.",
+   "You’d have done that crack much straighter.",
+   "It lets the light in. Say hello to the walnut."
+  ],
+  "bruch": [
+   "A broken {t}. It wasn’t us. This time it wasn’t us.",
+   "His {t} is in two pieces. Shall we make it an even four?",
+   "A lovely clean break, my dear. You’re blushing.",
+   "The {t}, broken. He says it hurts. Did you ask him? Me neither."
+  ],
+  "innen": [
+   "Bleeding inside. So considerate. Nothing to mop.",
+   "I hear a brook, my dear. We should bring a picnic.",
+   "It’s all still in there. Just not where it was."
+  ],
+  "blutet": [
+   "He’s leaking at the {t}. You’re a hammer, not a cork. I know, I know.",
+   "Red. Good colour. Somebody should catch it.",
+   "The {t} is still dripping. We’ll call him “moist”."
+  ],
+  "wunde": [
+   "The {t}. A deep one. You could fit your handle in. No. Later.",
+   "That {t} looks angry. Don’t look back at it.",
+   "I’d say leeches. You’d say hammer. You always say hammer.",
+   "A hole in the {t}. We did not bring a lid."
+  ],
+  "dauer": [
+   "His {t} healed wrong. Everything can be undone, my dear.",
+   "Permanent damage on the {t}. I remember it. Nice afternoon."
+  ],
+  "schwach": [
+   "Nothing broken. How rude.",
+   "He’s only weak. We can’t hit weak, can we? Can we?",
+   "Healthy, nearly. Where did we go wrong, my dear?"
+  ],
+  "op": [
+   "Our own work, my dear. Look, he’s still warm.",
+   "We were good that day. You were good. I held you."
+  ],
+  "sterbend": [
+   "Shh, my dear. He’s nearly quiet.",
+   "Straw or sheet? Straw. You’re right, the sheet was washed once.",
+   "Don’t say anything. He’s started without us."
+  ],
+  "zahlen": [
+   "{h} percent, my dear. We have sewn up less.",
+   "Bed {n}. Remind me, did we like bed {n}?",
+   "{d} more days, I say. You say one tap. We’ll see.",
+   "{k} patients, my dear, and only one of you.",
+   "Write down {h} percent. You can’t write? Neither can he."
+  ],
+  "antwort": [
+   "I’m over here.",
+   "Is he asking the hammer?",
+   "Ask it if I can have water.",
+   "What did the hammer say?",
+   "I’d like a second opinion. From a human.",
+   "It hurts, Doctor. Doctor? Down here!",
+   "Does the hammer have a degree?",
+   "Please don’t let it answer.",
+   "Tell the hammer I feel better. Much better!",
+   "I can hear you, you know.",
+   "Which one of you is the doctor?",
+   "He winked at it.",
+   "Can somebody else hold the hammer?",
+   "I’m not asleep! Look! Not asleep!",
+   "Was that a yes from the hammer?",
+   "It’s the other side, Doctor.",
+   "Whatever it says, no.",
+   "I only came for a splinter."
+  ],
+  "schluss": [
+   "He’s talking, my dear. Ignore it. It passes.",
+   "Did you hear something? No. Me neither.",
+   "You want to? Not in front of the others.",
+   "Good. He’s lying down. Our work here is done.",
+   "Next one, my dear. This one’s got opinions.",
+   "I agree with you entirely. You put it so bluntly.",
+   "Of course you may. After supper.",
+   "He’ll live. Don’t sulk.",
+   "You’re right, he does look like a nail.",
+   "Such a dry sense of humour, my dear.",
+   "We’ll tell his mother. You do it. You’re softer.",
+   "Yes, I washed you. Tuesday. A Tuesday.",
+   "No, my dear, we don’t do refunds.",
+   "Shh. He mustn’t know we’re guessing.",
+   "Same treatment as yesterday, then. None.",
+   "You never liked him. I could tell."
+  ],
+  "gehen": [
+   "All done, my dear. Nobody thanked you. They never do.",
+   "Up we go. The chair misses you.",
+   "A good round. Same number of heads as before.",
+   "Goodnight, everyone! Not you, my dear. You sleep with me."
+  ],
+  "leer": [
+   "Nobody here, my dear. We must have cured somebody.",
+   "An empty bed. I can’t look at it. Hold me.",
+   "All gone. Was it something you said?",
+   "So quiet. Shall we hit something?"
+  ],
+  "eimer": [
+   "Good evening, colleague.",
+   "Our colleague is on his rounds as well.",
+   "Don’t stare, my dear. He’s sensitive about the legs."
+  ]
+ },
+ "doktor": {
+  "name": "Doctor Hippolytus Hirnhammer",
+  "sub": "On his rounds. He is consulting a specialist. The specialist is a hammer.",
+  "zeilen": [
+   "Shh. She’s thinking.",
+   "Patients? I have one patient. The rest are noise.",
+   "She says you look pale. She says that about everyone. Beforehand.",
+   "We discuss every case in private. Then we don’t tell anyone."
+  ]
+ },
+ "eimerkarte": {
+  "name": "The Bucket",
+  "sub": "An ordinary bucket. It was somewhere else a moment ago.",
+  "zeilen": [
+   "It smells of everybody.",
+   "You lift the rim. Eight small eyes look back. You put it down again.",
+   "It is warm underneath.",
+   "There is a tail under it. The tail is pulled in."
+  ],
+  "zuege": "Times it has moved since you came in: {s}. Officially, nobody has seen a thing.",
+  "still": "It hasn’t moved. It is waiting for you to look away."
+ },
+ "loch": "HOME"
+}
