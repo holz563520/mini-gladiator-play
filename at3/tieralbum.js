@@ -1,11 +1,12 @@
 // WAS DIE DATEI TUT: Das Tieralbum (AT3 Schritt CE1, BESTIENTAFEL_FAHRPLAN.md „Cage 'Em All“): welche Tierarten und Rassen schon einmal im Beastrium waren, nach Männchen und Weibchen.
 // Nur Rechnung im Weltkern, geladen von gladiatoren.js, sobald Zwinger oder Hahnenhof stehen. Anzeige: Tafel (CE3), Liste (CE4), Käfigkarte (CE5), Hähne (CE6).
 //   eintragen(z,{klasse, art, rasse, weib})  true, wenn der Haken neu ist. art = Kennung aus tiere.json/tierkatalog.json, rasse = Kennung aus hund.js oder rassen.js
-//   liste(z)      {prozent, hat, alle, klassen:[{id, hat, alle}], coop, arten:[{id, klasse, name, gefahr, biome, neu, haken:[{g, st, tag, name, tot}]}]}   st 0 nie, 1 war da, 2 ist da
+//   liste(z)      {prozent, hat, alle, klassen:[{id, hat, alle}], coop, arten:[{id, klasse, name, gefahr, biome, neu, haken:[{g, st, tag, name, bis}]}]}   st 0 leer, 1 verkauft (blass), 2 ist da
 //   kurz(z)       {prozent, hat, alle} für das Schild am Haus · hund(seed, stufe) {rasse, weib} eines Zwingerhunds aus Rabies' Gerüchten, genau wie im Kampf
-//   fort(z, t, tot)  ein Tier verlässt den Spieler für immer (tot 1 = gestorben), damit der blasse Haken den Grund kennt. Befehl ceGesehen {}: alle Zettel „New“ sind gelesen.
+//   fort(z, t, tot)  ein Tier verlässt den Spieler für immer. tot 1 = gestorben oder geschlachtet: der Haken ist weg, außer es ist noch ein gleiches da oder es wurde früher eins verkauft
+//                 (Wunsch von Thomas, 22.12.2026); sonst verkauft: der Haken bleibt blass. t = Eintrag der Tierschau, des Zwingers oder {klasse:'hahn', rasse}. Befehl ceGesehen {}: alle Zettel „New“ sind gelesen.
 // Schlüssel: '<Art>:m' '<Art>:w' · Rinder '<Art>' · Hunde 'hund.<Rasse>' · ein Wolf ohne eigene Art (Schwarzer Wolf) 'hund.<Rasse>:m|w' · Hähne 'hahn.<Rasse>'.
-// Spielstand z.gla.ce (optional): {f:1, a:{Schlüssel:[erster Tag, letzter Tag, 1 = gestorben]}, k:[bekannte Arten]}. Unbekannte Schlüssel bleiben und zählen nicht. Kaputtes fällt einzeln weg.
+// Spielstand z.gla.ce (optional): {f:1, a:{Schlüssel:[erster Tag, letzter Tag, 2 = schon einmal eins verkauft]}, k:[bekannte Arten]}. Unbekannte Schlüssel bleiben und zählen nicht. Kaputtes fällt einzeln weg.
 // Keine eigene Tierliste: Arten mit Käfig aus tiere.js, tierkatalog.js und wildfang.js, Hunderassen aus daten/hunderassen.json (erzeugt aus hund.js) und den Arten.
 // Alte Spielstände: Haken für alles, was da ist. Geschlecht und Rasse alter Wildtiere stehen im Kartenstück, aus dem sie stammen (gleicher Seed = gleiches Tier); findet es sich dort
 // nicht, zählt es, wie es gezeichnet wird (Katzen: Leittier Männchen, sonst Weibchen).
@@ -80,12 +81,14 @@ function da(z){var a=z.gla,L=[],F=z.prk&&z.prk.fr;function T(t){var e=t&&angaben
 // ── Buch ──
 function neuesBuch(){return{f:STAND,a:{},k:katalog().L.map(function(a){return a.id})}}
 function buch(z){var a=z.gla;return a.ce||(a.ce=neuesBuch())}
-function haken(z,k,still){var a=z.gla,B=buch(z),d=tagVon(z),e=eigen(B.a,k)?B.a[k]:null;if(e){if(e[1]!==d||e.length>2)B.a[k]=[e[0],d];return false}
+function haken(z,k,still){var a=z.gla,B=buch(z),d=tagVon(z),e=eigen(B.a,k)?B.a[k]:null;if(e){e[1]=d;return false}
  if(Object.keys(B.a).length>=MAX)return false;B.a[k]=[d,d];if(!still){var M=a.ceM||(a.ceM={n:0,neu:[]});M.n++;M.neu.push(k);if(M.neu.length>16)M.neu.shift();a.zaehler++}return true}
 function eintragen(z,e){if(AUS||!z||!z.gla)return false;var k=schluessel(e);return !!k&&haken(z,k)}
-// tot = 1: gestorben. Nur wenn kein zweites Tier mit demselben Haken mehr da ist (gerufen, nachdem es aus der Liste ist)
-function fort(z,t,tot){if(AUS||!z||!z.gla||!z.gla.ce||!t)return;var e=Array.isArray(t)?hund(t[2],t[3]):angaben(t),k=e&&schluessel(e),B=z.gla.ce.a;
- if(k&&eigen(B,k)&&!da(z).some(function(x){return x[0]===k}))B[k]=tot?[B[k][0],tagVon(z),1]:[B[k][0],tagVon(z)]}
+// gerufen, nachdem das Tier aus seiner Liste ist
+function fort(z,t,tot){if(AUS||!z||!z.gla||!z.gla.ce||!t)return;var a=z.gla,e=Array.isArray(t)?hund(t[2],t[3]):t.klasse==='hahn'?t:angaben(t),k=e&&schluessel(e),B=a.ce.a,M;
+ if(!k||!eigen(B,k))return;if(!tot){B[k]=[B[k][0],tagVon(z),2];return}
+ if(B[k][2]===2||da(z).some(function(x){return x[0]===k}))return;
+ delete B[k];M=a.ceM||(a.ceM={n:0,neu:[]});M.n++;(M.weg||(M.weg=[])).push(k);if(M.weg.length>16)M.weg.shift();a.zaehler++}
 // Alle 20 Ticks: neue Tiere bekommen ihren Haken, egal auf welchem Weg sie kamen; je Mal höchstens ein altes Tier nachsehen
 function schritt(z){var a=z.gla;if(AUS||!a||!a.platz||z.tick%TAKT||!a.zg&&!a.hu&&!a.wf)return;if(!TI()||!WF()||WF().AUS)return;var still=!a.ce;buch(z);
  var L=[],F=z.prk&&z.prk.fr,i;if(a.wf)L=L.concat(a.wf.tiere);if(F){(F.zug||[]).forEach(function(x){L=L.concat(x.t||[])});for(i in F.bei||{})L=L.concat(F.bei[i].t||[])}
@@ -101,19 +104,19 @@ function liste(z){if(AUS||!z||!z.gla)return null;var K=katalog(),C=z.gla.ce,B=C?
  da(z).forEach(function(x){if(!eigen(D,x[0]))D[x[0]]=x[1]||''});
  R.klassen=K.klassen.map(function(id){var n=zahl(K.L.filter(function(A){return A.klasse===id}),B);return{id:id,hat:n.hat,alle:n.alle}});R.coop=coop(B);
  R.arten=K.L.map(function(A){return{id:A.id,klasse:A.klasse,name:A.name,gefahr:A.gefahr,biome:A.biome.slice(),neu:!!kn&&!kn[A.id],haken:A.g.map(function(g){var k=A.id+(g?':'+g:''),e=eigen(B,k)?B[k]:null,o={g:g,st:e?eigen(D,k)?2:1:0,tag:e?e[0]:-1,name:e&&eigen(D,k)?D[k]:''};
-  if(o.st===1){o.bis=e[1];o.tot=e[2]?1:0}return o})}});return R}
-// Meldung at3:tieralbum bei jedem neuen Haken: {neu:[Schlüssel], prozent, hat, alle}
-function meldung(z){var M=z.gla&&z.gla.ceM;if(AUS||!M||!M.neu.length)return null;var m=kurz(z);m.neu=M.neu.splice(0);return m}
+  if(o.st===1)o.bis=e[1];return o})}});return R}
+// Meldung at3:tieralbum bei jedem neuen und jedem verlorenen Haken: {neu:[Schlüssel], weg:[Schlüssel], prozent, hat, alle}
+function meldung(z){var M=z.gla&&z.gla.ceM;if(AUS||!M||!M.neu.length&&!(M.weg&&M.weg.length))return null;var m=kurz(z);m.neu=M.neu.splice(0);m.weg=M.weg?M.weg.splice(0):[];return m}
 var ARTEN={ceGesehen:function(w){return !AUS&&!!w&&typeof w==='object'}};
 function befehl(z,art){if(AUS||art!=='ceGesehen'||!z.gla||!z.gla.ce)return;var B=z.gla.ce,da={};B.k.forEach(function(i){da[i]=1});katalog().L.forEach(function(A){if(!da[A.id])B.k.push(A.id)})}
 
 // ── Spielstand ──
 function stand(B){return B?JSON.parse(JSON.stringify({f:STAND,a:B.a,k:B.k})):null}
 function ausStand(d){if(!d||typeof d!=='object'||!d.a||typeof d.a!=='object')return null;var B={f:STAND,a:{},k:[]},n=0;
- for(var k in d.a){var e=d.a[k];if(n>=MAX||!/^[\w.-]{1,40}(:[mw])?$/.test(k)||k==='__proto__'||!Array.isArray(e)||!tagOk(e[0])||!tagOk(e[1]))continue;B.a[k]=e[2]===1?[e[0],e[1],1]:[e[0],e[1]];n++}
+ for(var k in d.a){var e=d.a[k];if(n>=MAX||!/^[\w.-]{1,40}(:[mw])?$/.test(k)||k==='__proto__'||!Array.isArray(e)||!tagOk(e[0])||!tagOk(e[1])||e[2]===1)continue;B.a[k]=e[2]===2?[e[0],e[1],2]:[e[0],e[1]];n++}      // 1 = gestorben nach der alten Regel: Haken weg
  if(Array.isArray(d.k))B.k=d.k.filter(function(s){return typeof s==='string'&&/^[\w.-]{1,40}$/.test(s)}).slice(0,MAX);return B}
 function tagOk(v){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=1e9}
-function abdruck(B,f){if(!B)return;f(-4301);var K=Object.keys(B.a).sort();f(K.length);K.forEach(function(k){var h=0;for(var i=0;i<k.length;i++)h=Math.imul(h,31)+k.charCodeAt(i)|0;f(h);f(B.a[k][0]);f(B.a[k][1])});f(B.k.length)}
+function abdruck(B,f){if(!B)return;f(-4301);var K=Object.keys(B.a).sort();f(K.length);K.forEach(function(k){var h=0;for(var i=0;i<k.length;i++)h=Math.imul(h,31)+k.charCodeAt(i)|0;f(h);f(B.a[k][0]);f(B.a[k][1]);f(B.a[k][2]|0)});f(B.k.length)}
 
 var AL={AUS:AUS,ARTEN:ARTEN,befehl:befehl,schritt:schritt,eintragen:eintragen,fort:fort,liste:liste,kurz:kurz,hund:hund,schluessel:schluessel,katalog:katalog,meldung:meldung,stand:stand,ausStand:ausStand,abdruck:abdruck,setzeRassen:setzeRassen};
 if(NODE)module.exports=AL;else root.AT3TIERALBUM=AL;

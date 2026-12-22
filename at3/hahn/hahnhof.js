@@ -70,7 +70,8 @@ function befehl(z,art,w){var a=z.gla;if(!a||!eigen(ARTEN,art))return;if(AUS||!a.
  var tag=tagVon(z);
  if(art==='huKauf')kauf(z,w,tag);else if(art==='huErgebnis')ergebnis(z,w,tag);
  else{var h=hof(z),i=finde(h,w.id);if(i<0){melde(z,art,w,'gone');return}
-  var R=heute(h.r[i],tag),p=art==='huVerkauf'?HA().wert(R):0;h.r.splice(i,1);if(art==='huVerkauf')notiere(h,tag,'v',R.name,p);if(p)kasse(z,p);melde(z,art,w,'',{id:w.id,name:R.name,preis:p})}}
+  var R=heute(h.r[i],tag),p=art==='huVerkauf'?HA().wert(R):0;h.r.splice(i,1);if(ALB())ALB().fort(z,{klasse:'hahn',rasse:R.rasse},art==='huVerkauf'?0:1);if(art==='huVerkauf')notiere(h,tag,'v',R.name,p);if(p)kasse(z,p);melde(z,art,w,'',{id:w.id,name:R.name,preis:p})}}
+function ALB(){return root.AT3TIERALBUM||(typeof module!=='undefined'&&module.exports?require('../tieralbum.js'):null)}      // CE1: Tieralbum, im Weltkern lädt es gladiatoren.js
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function kauf(z,w,tag){var h=hof(z);if(w.tag!=null&&w.tag!==tag){melde(z,'huKauf',w,'gone');return}
  if(wegBits(h,tag)>>w.i&1){melde(z,'huKauf',w,'sold');return}if(h&&h.r.length>=D().platz){melde(z,'huKauf',w,'full');return}
@@ -88,7 +89,7 @@ function ergebnis(z,w,tag){var h=hof(z),N=[],i;if(h&&h.buch.indexOf(w.k)>=0){mel
   if(!werteOk(R)||R.id!==alt.id||R.seed!==alt.seed||(R.rasse||'')!==(alt.rasse||'')){melde(z,'huErgebnis',w,'invalid',{id:x.id});return}
   R.fights=(alt.fights|0)+1;R.wins=(alt.wins|0)+(w.sieg?1:0);R.losses=(alt.losses|0)+(w.sieg?0:1);R.kills=(alt.kills|0)+(x.kills|0);N.push([h.r[j],R])}
  var t=w.tag!=null&&w.tag<=tag&&w.tag>=tag-30?w.tag:tag,tote=[];
- N.forEach(function(n){var e=n[0],R=n[1];if(R.dead){h.r.splice(h.r.indexOf(e),1);tote.push(e.id);
+ N.forEach(function(n){var e=n[0],R=n[1];if(R.dead){h.r.splice(h.r.indexOf(e),1);tote.push(e.id);if(ALB())ALB().fort(z,{klasse:'hahn',rasse:R.rasse},1);
    h.tot.push({name:String(R.name||'?').slice(0,80),rasse:String(R.rasse||''),tag:tag,ursache:String(R.cause||'').slice(0,120),toeter:String(R.killer||'').slice(0,80)});return}
   e.s=HA().schlank(kuerze(R));e.b=t;if(t<h.tag)h.tag=t});
  while(h.tot.length>D().gefallene)h.tot.shift();h.buch.push(w.k);while(h.buch.length>BUCH)h.buch.shift();

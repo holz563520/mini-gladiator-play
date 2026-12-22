@@ -57,6 +57,7 @@ function preisAm(z,t,o){var d=D(),A=arten(),s=A[t.wa],W=WF(),basis=W?W.preis(t,A
 function punkte(z,t,o){var d=D(),P=preisAm(z,t,o),p=Math.max(1,Math.min(d.geschenkMax,Math.floor(P.roh/d.geschenkGold)));return p+(P.pracht?d.prachtGunst:0)}
 function dauer(z,o){var h=heim(z),d=D();if(!h)return d.minT;var w=Math.max(ab(h[0],o[2]),Math.abs(h[1]-o[3]));return Math.max(d.minT,Math.ceil(w*d.umweg/d.tempo))}
 function log(R,m){R.log.push(m);if(R.log.length>MAXLOG)R.log.splice(0,R.log.length-MAXLOG);R.n++}
+function ALB(){return root.AT3TIERALBUM||(typeof module!=='undefined'&&module.exports?require('./tieralbum.js'):null)}      // CE1: Tieralbum, im Weltkern lädt es gladiatoren.js
 function finde(L,id){for(var j=0;j<L.length;j++)if(L[j].id===id)return j;return -1}
 
 var ARTEN={
@@ -75,7 +76,7 @@ function senden(z,R,id,ort,g,m){var L=tiere(z),o=ortVon(z,ort),tag=tagVon(z),d=D
  var O=R.o[ort];if(!O&&Object.keys(R.o).length>=d.maxOrte){m.grund='full';return log(R,m)}
  if(g&&warte(O,tag)){m.grund='too_soon';return log(R,m)}
  var t=L[finde(L,id)],P=preisAm(z,t,o),pk=g?punkte(z,t,o):0;
- L.splice(finde(L,id),1);if(z.gla)z.gla.zaehler++;      // an Ort und Stelle, die Verknüpfung mit z.tsc.tiere bleibt
+ L.splice(finde(L,id),1);if(ALB())ALB().fort(z,t);if(z.gla)z.gla.zaehler++;      // an Ort und Stelle, die Verknüpfung mit z.tsc.tiere bleibt
  if(!O)O=R.o[ort]=ortNeu();if(g)O.ab=tag;
  var e={nr:R.nr++,t:kopie(t),ort:ort,g:g,preis:g?0:P.preis,p:pk,ab:z.tick,an:z.tick+dauer(z,o)};R.zug.push(e);
  m.ok=1;m.name=t.name;m.preis=e.preis;m.p=pk;log(R,m)}
