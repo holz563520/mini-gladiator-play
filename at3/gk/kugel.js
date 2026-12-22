@@ -59,18 +59,19 @@ void main(){${LICHT}if(al<bay())discard;vec4 f=texture(t,u);float wasser=f.a<.75
 g*=s;g=mix(g,vec3(.42,.68,.92),rand*.6);g+=(bay()-.5)*.07*(1.-mo);c=vec4(texture(pal,clamp(g,0.,1.)).rgb,1.);}`);
     huellen = alle.filter(a => a.huelle).map(a => ({ a, h: a.huelle, ...programm(VERTEX, KOPF + a.huelle.glsl + `
 void main(){${LICHT}vec4 h=${a.name}Huelle(wl,s,rand);if(h.a<=0.)discard;c=vec4(texture(pal,clamp(h.rgb,0.,1.)).rgb,1.);}`) }));
-    // Himmel: gepunktete Lufthülle, auf der Lichtseite heller, dahinter Sterne, die beim Drehen mitwandern (Muster schließt sich nach einer Umdrehung ohne Sprung)
+    // Himmel: gepunktete Lufthülle, auf der Lichtseite heller, dahinter Sterne, die beim Drehen mitwandern (Muster schließt sich nach einer Umdrehung ohne Sprung). funkel = Uhr aus himmel.js, 0 = ruhige Sterne wie immer
     himmel = programm(VOLL, `#version 300 es
-precision highp float;uniform vec2 mitte,dreh;uniform float rad;out vec4 c;
+precision highp float;uniform vec2 mitte,dreh;uniform float rad,funkel;out vec4 c;
 float bay(){ivec2 q=ivec2(gl_FragCoord.xy)&3;int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return(float(m[q.y*4+q.x])+.5)/16.;}
 float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 void main(){vec2 e=floor(gl_FragCoord.xy),p=gl_FragCoord.xy-mitte;float d=length(p)-rad,b=bay();c=vec4(.027,.051,.086,1.);
-vec2 q=e+floor(dreh),z=floor(q/24.);z=vec2(mod(z.x,30.),z.y+50.);float a=h(z);if(a>.45){vec2 o=mod(q,24.)-floor(vec2(h(z+7.),h(z+13.))*22.)-1.;float r=abs(o.x)+abs(o.y);if(r<.5)c.rgb=a>.86?vec3(.99,.965,.86):a>.7?vec3(.56,.66,.72):vec3(.34,.376,.416);else if(a>.965&&r<1.5)c.rgb=vec3(.34,.376,.416);}
+vec2 q=e+floor(dreh),z=floor(q/24.);z=vec2(mod(z.x,30.),z.y+50.);float a=h(z);if(a>.45){vec2 o=mod(q,24.)-floor(vec2(h(z+7.),h(z+13.))*22.)-1.;float r=abs(o.x)+abs(o.y);if(r<.5)c.rgb=a>.86?vec3(.99,.965,.86):a>.7?vec3(.56,.66,.72):vec3(.34,.376,.416);else if(a>.965&&r<1.5)c.rgb=vec3(.34,.376,.416);
+if(funkel>0.&&r<1.5&&h(z+31.)<.083){float w=fract(funkel*(.09+.13*h(z+43.))+h(z+57.));bool hell=w<.09;if(r<.5)c.rgb=hell?vec3(.99,.965,.86):w<.5?vec3(.56,.66,.72):vec3(.34,.376,.416);else c.rgb=hell&&h(z+71.)<.4?vec3(.34,.376,.416):vec3(.027,.051,.086);}}
 float l=.62+.38*dot(normalize(p),vec2(-.67,.74)),g=exp(-max(d,0.)/(3.+rad*.028))*l;if(g>.62+b*.3)c.rgb=vec3(.325,.565,.66);else if(g>.3+b*.32)c.rgb=vec3(.157,.349,.478);else if(g>.05+b*.25)c.rgb=vec3(.086,.196,.29);}`);
     const ecken = [], idx = []; for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NZ; i++) ecken.push(i / NZ, j / NZ);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NZ; i++) { const a = j * (NZ + 1) + i; idx.push(a, a + 1, a + NZ + 1, a + 1, a + NZ + 2, a + NZ + 1) } idxN = idx.length;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ecken), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    if (lut) palette(); for (const [n, e] of eigene) { e.tex = null; lade(n, e) } if (erdbild) erdbild.tex = null };
+    if (lut) palette(); for (const [n, e] of eigene) { e.tex = null; lade(n, e) } if (erdbild) erdbild.tex = null; K.himmel?.neu?.() };
   const netz = () => gl.drawElements(gl.TRIANGLES, idxN, gl.UNSIGNED_SHORT, 0);
 
   // Erdraster als erstes Ersatzbild (Zonenfarben) und die beiden Polkarten: einmal je Welt, wenige Millisekunden
@@ -103,7 +104,7 @@ float l=.62+.38*dot(normalize(p),vec2(-.67,.74)),g=exp(-max(d,0.)/(3.+rad*.028))
     if (e) { e.t = t; gl.bindTexture(gl.TEXTURE_2D, e.tex); const m = 1 / f; stueck(u, q.dx, q.dy, q.wx, q.wy, q.n, [(q.x % m) * f, (q.y % m) * f, f, f]) } else { gl.bindTexture(gl.TEXTURE_2D, erdTextur()); stueck(u, q.dx, q.dy, q.wx, q.wy, q.n, [q.wx / GW, q.wy / GH, q.n / GW, q.n / GH]) }
     if (q.st < HOCH) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const v = T.get((q.st + 1) + '/' + (q.x * 2 + i) + '/' + (q.y * 2 + j)), n = q.n / 2; if (v && v.a >= 1) { v.t = t; gl.bindTexture(gl.TEXTURE_2D, v.tex); stueck(u, q.dx + i * n, q.dy + j * n, q.wx + i * n, q.wy + j * n, n, EINS) } } };
   const malen = t => { if (weg) return; const A = L.ansicht(); if (A !== bewegtA) { bewegtA = A; bewegt = t } hoch(t); const st = L.st(), m = A.m; gl.viewport(0, 0, K.cv.width, K.cv.height);
-    if (m < 1 && A.R < L.zM0() * RAD) { const sx = K.cv.width / K.B, sy = K.cv.height / K.H; gl.useProgram(himmel.p); himmel.u.mitte([A.ox * sx, K.cv.height - A.oy * sy]); himmel.u.rad(A.R * sx); himmel.u.dreh([A.x * 1.2, -A.y * 1.2]); netz() } else { gl.clearColor(.086, .196, .29, 1); gl.clear(gl.COLOR_BUFFER_BIT) }
+    if (m < 1 && A.R < L.zM0() * RAD) { const sx = K.cv.width / K.B, sy = K.cv.height / K.H; gl.useProgram(himmel.p); himmel.u.mitte([A.ox * sx, K.cv.height - A.oy * sy]); himmel.u.rad(A.R * sx); himmel.u.dreh([A.x * 1.2, -A.y * 1.2]); himmel.u.funkel(K.himmel?.funkel?.() || 0); netz(); K.himmel?.malen?.(gl, A, sx, sy) } else { gl.clearColor(.086, .196, .29, 1); gl.clear(gl.COLOR_BUFFER_BIT) }
     if (!lut || !K.erde || !erdbild) return; allgemein(boden, A, 1); const u = boden.u; u.kapR?.(KAPPEN ? 32 - 20 * GK.weich(3.6, 5.2, Math.log2(A.z)) : 0); for (const a of alle) if (a.werte) setze(u, a.werte(K));
     const V = sicht(st), wl = []; let fehlt = 0, blende = false;
     for (const q of V) { const e = T.get(q.key); if (e) { e.t = t; e.seit ||= t; e.a = K.still ? 1 : Math.min(1, (t - e.seit) / 230) } if (!e || e.a < 1) unterlage(u, q, t); if (!e) { fehlt++; wl.push(q); continue } if (e.a < 1) K.neu = blende = true; u.al(GK.weich(0, 1, e.a)); gl.bindTexture(gl.TEXTURE_2D, e.tex); stueck(u, q.dx, q.dy, q.wx, q.wy, q.n, EINS) }
