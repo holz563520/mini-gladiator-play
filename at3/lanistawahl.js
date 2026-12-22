@@ -99,7 +99,7 @@ function wahlMalen(){const c=gesicht(bildA,A,{haut:1,narbe:1,grau:1,yaw:Math.rou
 // ---------- „This is me“ ----------
 function los(){const n=$('vgName');W.name=(n?.value||W.name||'').trim().slice(0,32)||NAMEN[zufall(NAMEN.length)];n?.blur();fertig();const e=$('vgWahl');e.classList.add('weg');setTimeout(()=>{e.hidden=true;},500);removeEventListener('pointermove',folgen);removeEventListener('pointerdown',folgen);VG.eigen('tick',.5);VG.start(VG.reihe());}
 function fertig(){VG.held={wahl:{...W,appearance:{...person(false).appearance}},alt:person(false),jung:person(true),name:W.name};VG.melde('lanista',{wahl:VG.held.wahl});}
-VG.wahl={zeigen,los,W:()=>({...W}),setzen(o){Object.assign(W,o);neu();if($('vgLkopf'))zeile();},vorgabe(){W={haut:2,haar:1,frisur:2,bart:2,kopf:0,name:'Marcus'};neu();fertig();},person,gesicht,FRISUR,BART,GESICHTER,NAMEN,
+VG.wahl={zimmerBild,kerze,zeigen,los,W:()=>({...W}),setzen(o){Object.assign(W,o);neu();if($('vgLkopf'))zeile();},vorgabe(){W={haut:2,haar:1,frisur:2,bart:2,kopf:0,name:'Marcus'};neu();fertig();},person,gesicht,FRISUR,BART,GESICHTER,NAMEN,
  schritt(dt){VG.figurenUhr(dt);wahlSchritt(dt);},malen:wahlMalen,ziel(x,y){ziel=[x,y];zeiger=uhr;}};
 
 // ---------- Verjüngung ----------

@@ -9,7 +9,7 @@
 // Sequenz 3 übernimmt das letzte Bild mit VGFALL.bild(P,t) (t in Sekunden seit 28,45; Ende 3,55).
 (()=>{
 const VG=window.VG,{cl,sm,mix,rampe,hsh,mk,F,bahn,TAU,B,G,rnd}=VG,M=window.MG;
-let D,R,K,P,HP,KAEUFER,HAUTK,HAUTH,AERMEL,BORTE,PURPUR;
+let JUNG=null,D,R,K,P,HP,KAEUFER,HAUTK,HAUTH,AERMEL,BORTE,PURPUR;
 const puffer=()=>{const h=VG.hoch();P.groesse(h?180:Math.round(180*B.W/B.H),h?Math.round(180*B.H/B.W):180);};
 const zeigen=()=>{VG.flach();const s=VG.RUHIG?0:B.wackel;P.fertig(G,Math.round(rnd(-1,1)*s*5),Math.round(rnd(-1,1)*s*5),B.W,B.H);};
 const roll=(w,z=1)=>{VG.flach();if(VG.RUHIG||Math.abs(w)<.002){P.fertig(G,0,0,B.W,B.H);return;}const c=Math.cos(w),s=Math.sin(w),k=z*(Math.abs(c)+Math.abs(s)*Math.max(B.H/B.W,B.W/B.H));G.setTransform(c*k,s*k,-s*k,c*k,B.W/2,B.H/2);P.fertig(G,-B.W/2,-B.H/2,B.W,B.H);VG.flach();};
@@ -117,7 +117,7 @@ VG.seq02={kamera,RUFE};window.VGFALL={ENDE:FALL_LANG,LAGE:LIEGT,AUF,kamera:t=>FK
 VG.sequenz({id:'02',lied:0,laden:['../sturz-fx.js','../gangarten.js','../koennen-stufen.js','vorgeschichte-dreh.js','vorgeschichte-bewegung.js','vorgeschichte-raum.js','vorgeschichte-markt.js'],klang:['crowd','cheer1','ooh2','laugh2','step','hitBlunt','cheer3'],
  saetze:['Long before you owned a ludus, the arena owned you.','You were eighteen. They sold you for forty silver. The mule cost more.'],
  vorab:()=>window.VGMARKT.bauen(),
- async bauen(){D=window.VGDREH;R=window.VGRAUM;K=window.VGMARKT;P=D.Puffer();HP=D.Puffer();await R.praegungVorab();await K.bauen();K.aufs(VG.held.jung);bieterWaehlen();await VG.luft();
+ async bauen(){D=window.VGDREH;R=window.VGRAUM;K=window.VGMARKT;P=D.Puffer();HP=D.Puffer();await R.praegungVorab();await K.bauen();JUNG=K.aufs(VG.held.jung);bieterWaehlen();await VG.luft();
   HAUTK=R.toene('#c8966c',9,.2);HAUTH=R.toene(K.haendler.haut||'#b98660',9,.25);AERMEL=R.toene('#6e2028',9);BORTE=R.toene('#d8a838');PURPUR=R.toene('#6d3f86');GES=mk(160,104);GF=mk(160,104);
   {const f=K.kerl({look:{skin:'#d2a27a',shade:'#9a6c4c',hair:'#8d8a86',style:1,beard:0}},{saat:21}),k=D.koerper(f.a.g,f.a,{nackt:true});k.fassen();const tuch=D.mantel(33);for(let i=0;i<140;i++)tuch.schritt(1/60,[10,0,-60]);KAEUFER={k,tuch,f};}await VG.luft();
   for(let i=0;i<130;i++)KORN.push({w:hsh(i*3.7)*TAU,r:3+hsh(i*5)*15,v:7+hsh(i*9)*17,l:.4+hsh(i)*.55,g:.16+hsh(i*2)*.3,c:[0xff6e889e,0xff8ca8c0,0xff4e6276][i%3]});
@@ -127,7 +127,7 @@ VG.sequenz({id:'02',lied:0,laden:['../sturz-fx.js','../gangarten.js','../koennen
   const q=D.Puffer();q.groesse(120,260);K.schritt(1/60);K.malen(q,{...kreis(16.6),brenn:1.1},{junge:false});HINTER=mk(60,130);/* grobe Pixel statt Unschärfe */const g=HINTER.getContext('2d');g.imageSmoothingEnabled=true;q.g.putImageData(q.im,0,0);g.drawImage(q.cv,0,0,60,130);},
  szenen:[
  {id:'muenze',len:8,an(){VG.raumLaut('menge',0,.1);VG.eigen('muenze',.55,.02);},schritt(t){mal('s1',t,.5,()=>VG.eigen('surren',.9));mal('s2',t,2.9,()=>VG.eigen('surren',1));mal('s3',t,5.2,()=>VG.eigen('surren',1.3));mal('satz',t,2.3,()=>VG.sag('Long before you owned a ludus, the arena owned you.',4.5));mal('blitz',t,7.5,()=>{VG.eigen('rueck',.3);VG.eigen('muenze',.4,.35);});mal('menge',t,7.4,()=>VG.raumLaut('menge',.75,.5));},malen:muenzeBild},
- {id:'fahrt',len:6.2,an(){VG.raumLaut('menge',.8,.4);VG.raumLaut('wind',.35,.3);VG.spiel('crowd',.5,.8);},schritt(t,dt){marktUhr(t+8,dt);for(const [i,a] of [3.2,3.72,4.16,4.62,5.0].entries())mal('t'+i,t,a-.1,()=>VG.eigen('tuch',.5));mal('w',t,4.6,()=>{VG.raumLaut('wind',.05,.5);VG.raumLaut('menge',1.05,.5);});},malen:t=>markt(t+8)},
+ {id:'fahrt',len:6.2,an(){/* Sequenz 10 stellt einen anderen aufs Podest */K.hinstellen(JUNG);K.spruch(2);K.spruch(3);VG.raumLaut('menge',.8,.4);VG.raumLaut('wind',.35,.3);VG.spiel('crowd',.5,.8);},schritt(t,dt){marktUhr(t+8,dt);for(const [i,a] of [3.2,3.72,4.16,4.62,5.0].entries())mal('t'+i,t,a-.1,()=>VG.eigen('tuch',.5));mal('w',t,4.6,()=>{VG.raumLaut('wind',.05,.5);VG.raumLaut('menge',1.05,.5);});},malen:t=>markt(t+8)},
  {id:'kreis',len:2.4,schritt(t,dt){marktUhr(t+14.2,dt);mal('lach',t,.9,()=>VG.spiel('laugh2',.4));},malen:t=>markt(t+14.2)},
  {id:'zaehne',len:2,an(){VG.raumLaut('menge',.55,.1);},schritt(t,dt){marktUhr(t+16.6,dt);mal('satz',t,.32,()=>VG.sag('You were eighteen. They sold you for forty silver. The mule cost more.',5.6));ZT.forEach((z,i)=>mal('z'+i,t,z,()=>VG.eigen('tick',.55)));},malen:zaehneBild},
  {id:'handel',len:9.85,an(){VG.raumLaut('menge',1.1,.1);},schritt(t0,dt){const t=t0+18.6;marktUhr(t,dt);RUFE.forEach(([a],i)=>mal('r'+i,t,a,()=>VG.eigen('tick',.3)));mal('sold',t,20.38,()=>{VG.spiel('hitBlunt',.9);VG.spiel('cheer1',.6,.1);B.wackel=.5;K.junge.f.haltung({m:{x:10,y:-29},o:{x:4,y:-28}});});mal('mc',t,20.95,()=>VG.spiel('cheer3',.8));

@@ -44,7 +44,7 @@ function zimmerBau(){// Wand: Putz, dunkle Holzleiste, Regal mit Schriftrollen; 
  const v=mk(64,32,{willReadFrequently:true}),vg=X(v);F(vg,0,0,64,32,'#3c2518');F(vg,0,0,64,3,'#6a4a32');for(let x=4;x<64;x+=16)F(vg,x,6,10,22,'#341f14');MU.front=R.bild(v);}
 // Urkunde: 128 × 256 für 40 × 80 Einheiten. Oben Titel, dann Kleingedrucktes, Siegel, ganz unten die Fußnote
 function urkundeBau(){const c=mk(128,256,{willReadFrequently:true}),g=X(c);F(g,0,0,128,256,'#e6d6ae');for(let i=0;i<500;i++)F(g,hsh(i*3.3)*128|0,hsh(i*5.7)*256|0,2,1,i%2?'#d8c69a':'#eee0bc');F(g,0,0,128,3,'#b89a66');F(g,0,253,128,3,'#b89a66');F(g,0,0,3,256,'#c8ac78');F(g,125,0,3,256,'#c8ac78');
- g.textAlign='center';g.fillStyle='#2a1a10';g.font='15px "AT3 Text",monospace';g.fillText('CERTIFICATE',64,26);g.fillText('OF FREEDOM',64,44);F(g,24,52,80,2,'#6a3a22');
+ g.textAlign='center';g.fillStyle='#2a1a10';g.font='15px "AT3 Text",monospace';g.font='11px "AT3 Text",monospace';g.fillText('CERTIFICATE OF',64,18);g.font='29px "AT3 Text",monospace';g.fillText('FREEDOM',64,44);F(g,14,52,100,2,'#6a3a22');
  for(let r=0;r<11;r++){const y=66+r*9;for(let x=12;x<116;){const l=4+hsh(r*17+x)*14|0;if(x+l>116)break;F(g,x,y,l,2,'#5a4632');x+=l+3;}}
  // Siegel und Unterschrift
  for(let y=-10;y<=10;y++){const b=Math.sqrt(100-y*y)|0;F(g,90-b,178+y,b*2,1,'#9a2420');}for(let y=-6;y<=6;y++){const b=Math.sqrt(36-y*y)|0;F(g,90-b,178+y,b*2,1,'#b8342c');}F(g,88,172,4,12,'#7a1a16');
@@ -68,9 +68,9 @@ function schattenBau(){const W=512,H=256,e=W/(WX1-WX0),ey=H/WY1,mk2=new Uint8Arr
    if(!licht){const v=d[i];d[i]=pack((v&255)*.2|0,(v>>8&255)*.17|0,(v>>16&255)*.22|0);}}q.putImageData(im,0,0);return R.bild(c);});}
 
 // ---------- Arena am Nachmittag ----------
-function rang(steh){const W=2048,H=256,c=mk(W,H,{willReadFrequently:true}),g=X(c),wa=Math.round(GH/RHO*H)+4,rh=17,RE=Math.floor((H-wa-10)/rh),y0=H-wa-RE*rh;
+function rang(steh,leer){/* leer (ab VB5-10): niemand sitzt da */const W=2048,H=256,c=mk(W,H,{willReadFrequently:true}),g=X(c),wa=Math.round(GH/RHO*H)+4,rh=17,RE=Math.floor((H-wa-10)/rh),y0=H-wa-RE*rh;
  F(g,0,0,W,y0,'#d8b07a');for(let x=0;x<W;x+=9)F(g,x,0,8,y0-4,x%27?'#c89a66':'#b8885a');F(g,0,y0-5,W,5,'#8a6a48');/* Sonnensegel */for(let x=0;x<W;x+=128){F(g,x,0,64,y0-6,'#a8402e');F(g,x+64,0,64,y0-6,'#d8c49a');}
- for(let r=0;r<RE;r++){const y=y0+r*rh;F(g,0,y,W,rh,r&1?'#b89a74':'#c4a680');F(g,0,y+rh-3,W,3,'#e0c8a0');for(let x=1+(r&1)*4;x<W-7;x+=8){if(x%256<12){F(g,x,y,8,rh,'#a8885e');continue;}const n=hsh(x*1.7+r*57);if(n>.86)continue;BA.mensch(g,x,y+rh-11,hsh(x*2.1+r*13),steh||hsh(x*5+r)>.9);}}
+ for(let r=0;r<RE;r++){const y=y0+r*rh;F(g,0,y,W,rh,r&1?'#b89a74':'#c4a680');F(g,0,y+rh-3,W,3,'#e0c8a0');for(let x=1+(r&1)*4;x<W-7;x+=8){if(x%256<12){F(g,x,y,8,rh,'#a8885e');continue;}const n=hsh(x*1.7+r*57);if(n>.86||leer)continue;BA.mensch(g,x,y+rh-11,hsh(x*2.1+r*13),steh||hsh(x*5+r)>.9);}}
  // Wand mit Bogen und Steinen; das große Tor bei −z (Bildmitte 1024) bleibt offen, gemalt wird nur sein Bogen
  F(g,0,H-wa,W,wa,'#b49a7a');for(let y=0;y<Math.floor(wa/18);y++)for(let x=-(y&1)*22;x<W;x+=44){const n=hsh(x+y*71);F(g,x+1,H-wa+4+y*18,42,16,n<.4?'#b8a080':n<.7?'#c0a888':'#a89070');F(g,x+1,H-wa+4+y*18,42,1,'#d8c4a4');}F(g,0,H-wa-4,W,6,'#e0ccaa');F(g,0,H-wa+2,W,2,'#7a6448');
  const S=(L,x)=>BA.schildMalen(g,{schild:L},x,H-wa+16,true);S(['NO REFUNDS','IF IT WINS'],520);S(['FINAL FIGHT','EVERY WEEK'],1530);
@@ -237,7 +237,7 @@ function tunnelMalen(P){const W=[[GZ0,0],[GZ1,511.9]];for(const x of [-44,44])R.
  R.flaeche(P,[[-44,0,GZ0],[44,0,GZ0],[44,0,GZ1],[-44,0,GZ1]],[[0,127.9],[0,0],[511.9,0],[511.9,127.9]],MU.tBoden,{beid:1});R.flaeche(P,[[-44,112,GZ0],[44,112,GZ0],[44,112,GZ1],[-44,112,GZ1]],[[0,63.9],[0,0],[511.9,0],[511.9,63.9]],MU.tDecke,{beid:1});
  R.flaeche(P,[[-44,0,GZ0],[44,0,GZ0],[44,112,GZ0],[-44,112,GZ0]],[[0,63.9],[63.9,63.9],[63.9,0],[0,0]],MU.tDecke,{beid:1,hell:.4});}
 // welle(a) 0…1 (ab VB5-8): wie viele am Winkel a stehen, statt laut
-function ringMalen(P,laut,hell,welle){const N=64,{sa,ca}=P;for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,xa=Math.sin(a)*RM,za=Math.cos(a)*RM,xb=Math.sin(b)*RM,zb=Math.cos(b)*RM;if((P.C[0]-xa)*sa+(P.C[2]-za)*ca<0&&(P.C[0]-xb)*sa+(P.C[2]-zb)*ca<0)continue;const u=2048-i*32,m=hsh(i*3.7+Math.floor(VG.T()*4.2+hsh(i)*4)*1.9)<(welle?welle(a):laut)?ORT.steh:ORT.sitz,tor=GTOR.includes(i),y0=tor?GH:0,v0=tor?255.9*(1-GH/RHO):255.9;
+function ringMalen(P,laut,hell,welle,rund){/* rund (ab VB5-10): eigenes Rundbild statt der zwei mit Publikum */const N=64,{sa,ca}=P;for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,xa=Math.sin(a)*RM,za=Math.cos(a)*RM,xb=Math.sin(b)*RM,zb=Math.cos(b)*RM;if((P.C[0]-xa)*sa+(P.C[2]-za)*ca<0&&(P.C[0]-xb)*sa+(P.C[2]-zb)*ca<0)continue;const u=2048-i*32,m=rund||(hsh(i*3.7+Math.floor(VG.T()*4.2+hsh(i)*4)*1.9)<(welle?welle(a):laut)?ORT.steh:ORT.sitz),tor=GTOR.includes(i),y0=tor?GH:0,v0=tor?255.9*(1-GH/RHO):255.9;
   R.flaeche(P,[[xa,y0,za],[xb,y0,zb],[xb,RHO,zb],[xa,RHO,za]],[[u-.01,v0],[u-32,v0],[u-32,0],[u-.01,0]],m,{beid:1,hell:typeof hell==='function'?hell(a):hell});}
  /* Torbogen */for(const x of [-50,50])R.kasten(P,x,0,GZ1+2,10,GH,16,MU.stein,{L:LS,k:2,hell:.95});R.kasten(P,0,GH-12,GZ1+2,110,14,18,MU.stein,{L:LS,k:2,hell:1});}
 function sonneMalen(P,r=64,hub=0){const d=900,x=P.C[0]+LS[0]*d,y=P.C[1]+LS[1]*d+hub,z=P.C[2]+LS[2]*d,w=Math.atan2(LS[0],LS[2]),c=Math.cos(w)*r,s=Math.sin(w)*r;R.flaeche(P,[[x-c,y-r,z+s],[x+c,y-r,z-s],[x+c,y+r,z-s],[x-c,y+r,z+s]],[[0,31.9],[31.9,31.9],[31.9,0],[0,0]],ORT.sonne,{beid:1,fest:8e8});}
@@ -320,5 +320,5 @@ VG.sequenz({id:'07',lied:132,laden:['../sturz-fx.js','../gangarten.js','../koenn
    for(const [j,t] of [17.1,17.9,18.3].entries())e1('as'+j,u,t,()=>VG.spiel('step',.6));e1('heb',u,Z.HEBT+.3,()=>{VG.spiel('jubel3',.7);VG.raumLaut('menge',1,.2);});
   },malen:bild}]});
 // Bausteine für Sequenz 8 und später: dieselbe Arena, derselbe Mann, derselbe Besitzer
-window.VG7={bau:{ST7,LS,LZ,RM,GH,GZ1,TO,heldMach,schenkel,anwenden,gesichtBild,besitzerStellen,tunnelMalen,ringMalen,sonneMalen,lache,stern,sterneMalen,sterne,mantelMalen},Z,ENDE,SCHNITT,kamera,heldStellen,tigerStellen,gruppe,szene,teile:()=>({FI,HW,TP,MU,ORT,ST}),get UEX(){return UEX;},proben(u){const P=BI.nimm(kamera(u));ALT=-1;tuchUhr(u,1/60);szene(P,u);return P;}};
+window.VG7={bau:{rang,ST7,LS,LZ,RM,GH,GZ1,TO,heldMach,schenkel,anwenden,gesichtBild,besitzerStellen,tunnelMalen,ringMalen,sonneMalen,lache,stern,sterneMalen,sterne,mantelMalen},Z,ENDE,SCHNITT,kamera,heldStellen,tigerStellen,gruppe,szene,teile:()=>({FI,HW,TP,MU,ORT,ST}),get UEX(){return UEX;},proben(u){const P=BI.nimm(kamera(u));ALT=-1;tuchUhr(u,1/60);szene(P,u);return P;}};
 })();
