@@ -45,8 +45,8 @@ function anschluss(){if(KAp)return KAp;var S=root.AT3SPIEL,A=S&&(S.anschluss||S.
  if(root.AT3Kampf)return KAp=Promise.resolve({k:root.AT3Kampf,b:BASIS+'../'});if(!PROBE)return Promise.reject(new Error('no game'));
  return KAp=new Promise(function(ok,no){var s=D.createElement('script');s.src=BASIS+'../kampfanschluss.js'+(V?'?v='+V:'');s.onload=function(){ok({k:root.AT3Kampf,b:BASIS+'../'})};s.onerror=function(){KAp=null;no(new Error('kampfanschluss.js'))};D.head.appendChild(s)})}
 function bildFrage(L,hoch){return anschluss().then(function(a){var k=a.k.starteKern(a.b,V);return k.bereit.then(function(){return new Promise(function(ok,no){var nr=++a.k.nr;a.k.warte[nr]={ok:ok,nein:no};
- k.w.postMessage({art:'waffenbild',nr:nr,wunsch:{stuecke:L.map(function(s){return{kind:s.kind,def:s.def,q:s.q|0,mat:s.mat||'metal',zustand:s.zustand/100,stufe:s.stufe|0}}),hoch:hoch}})})})})}
-function wbKey(s){return[s.kind,s.def,s.q|0,s.mat||'metal',s.zustand>=60?0:s.zustand>=25?1:2,Math.min(5,s.stufe|0)].join('|')}      // wie KK.waffenSchluessel
+ k.w.postMessage({art:'waffenbild',nr:nr,wunsch:{stuecke:L.map(function(s){return{kind:s.kind,def:s.def,q:s.q|0,mat:s.mat||'metal',zustand:s.zustand/100,stufe:s.stufe|0,modell:s.modell}}),hoch:hoch}})})})})}
+function wbKey(s){return[s.kind,s.def,s.q|0,s.mat||'metal',s.zustand>=60?0:s.zustand>=25?1:2,Math.min(5,s.stufe|0)].join('|')+(s.modell?'|'+s.modell:'')}      // wie KK.waffenSchluessel
 function wbHole(s,hoch){var k=wbKey(s)+'@'+hoch;if(WB[k]!==undefined)return WB[k];if(!WBoffen[k]){WBoffen[k]={s:s,h:hoch};if(!WBuhr)WBuhr=setTimeout(wbLos,70)}return null}
 function wbLos(){WBuhr=0;if(WBlauf)return;var K=Object.keys(WBoffen);if(!K.length)return;var h=WBoffen[K[K.length-1]].h;K=K.filter(function(k){return WBoffen[k].h===h}).slice(-24);      // zuletzt Gesehenes zuerst
  var L=K.map(function(k){return WBoffen[k].s});WBlauf=true;if(WBn>360){WB={};WBn=0}

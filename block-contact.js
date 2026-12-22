@@ -78,7 +78,7 @@ const actor=id=>{const b=S.battle;if(!b)return null;if(b!==amapB||b.time!==amapT
 BC.actor=actor;
 const now=()=>S.battle?.time||0;
 const human=a=>a&&!a.hahn&&!a.lion&&!a.rex&&!a.beast&&!a.dog;
-function tipOf(w){return M.bladeSurface?.(w.id,w.item?.q??1)?.tip||({hammer:33,mace:32,club:27}[w.id]||38);}
+function tipOf(w){return M.bladeSurface?.(w.id,w.item?.q??1,w.item)?.tip||({hammer:33,mace:32,club:27}[w.id]||38);}
 const plans=new Map(),strikes=new Map(),binds=new Map(),drawn=new Map(),flags=new Map();
 
 // ---------------------------------------------------------------- 1. Schlagbeginn: Blockwurf vorziehen

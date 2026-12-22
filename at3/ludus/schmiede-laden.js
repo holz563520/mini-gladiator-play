@@ -119,7 +119,7 @@ function ladenHtml(){var B=sorten(),A=[leise(t('auslage'))],da=0;
 // Können je Sorte; bei Paaren (links und rechts) beide, wenn sie sich unterscheiden
 function koennenHtml(L){var da={},h='';L.forEach(function(o){var k=o.stueck.kind+'/'+o.stueck.def,v=DAT.koennen[k];if(!v)return;var s=t(v[0]>=v[1]?'koennen.voll':'koennen',{i:Math.floor(v[0]),m:Math.round(v[1])});if(da[k])return;da[k]=1;
   h+='<p class="leise">'+(SEITEN[o.stueck.def]?ESC(WT.stueck[o.stueck.def].charAt(0).toUpperCase()+WT.stueck[o.stueck.def].slice(1))+': ':'')+ESC(s)+'</p>'});return h}
-function bildHtml(s){return '<canvas width="112" height="128" data-b="'+ESC([s.kind,s.def,s.q,s.material||s.mat||'',s.zustand==null?100:s.zustand,s.stufe|0].join('|'))+'"></canvas>'}
+function bildHtml(s){return '<canvas width="112" height="128" data-b="'+ESC([s.kind,s.def,s.q,s.material||s.mat||'',s.zustand==null?100:s.zustand,s.stufe|0,s.modell||''].join('|'))+'"></canvas>'}
 function vergleich(s,p){var v=VERGL[regal(s.def)];if(v===undefined)return '<em>&nbsp;</em>';if(v===null)return '';var b=v[s.def];if(!b)return '<em>'+ESC(t('keiner'))+'</em>';var d=p-b.power,w={d:Math.abs(d),p:b.power,wer:b.wer||t('jemand')};
  return d>0?'<em class="gut">▲ '+ESC(t('besser',w))+'</em>':d<0?'<em class="schlecht">▼ '+ESC(t('schlechter',w))+'</em>':'<em>'+ESC(t('gleich',w))+'</em>'}
 function stueckHtml(o){var s=o.stueck,p=power(s),f=Math.round((s.forgeQuality||0)*100),w=wort(s.forgeQuality),r=Math.max(1,o.bis-DAT.tag);
@@ -140,7 +140,7 @@ function heuteHtml(){var L=DAT.frisch.filter(function(e){return e.tag===DAT.tag&
 function vergleich9(e,p){if(e.wo==='mann')return '<em class="gut">'+ESC(t('wo.mann',{wer:e.wer||t('jemand')}))+'</em>';if(e.wo!=='kammer')return '<em>'+ESC(t('wo.'+e.wo))+'</em>';
  var b=DAT.best[e.def];if(!b)return '<em>'+ESC(t('keiner'))+'</em>';var q=power({q:b.q,forgeQuality:b.f,zustand:b.zustand,sharp:b.sharp,fein:b.fein}),d=p-q,w={d:Math.abs(d),p:q,wer:b.wer||t('jemand')};
  return d>0?'<em class="gut">▲ '+ESC(t('besser',w))+'</em>':d<0?'<em class="schlecht">▼ '+ESC(t('schlechter',w))+'</em>':'<em>'+ESC(t('gleich',w))+'</em>'}
-function frischZeile(e){var s={kind:e.kind,def:e.def,q:e.q,material:e.material,forgeQuality:e.f,zustand:e.zustand==null?100:e.zustand,sharp:e.sharp,fein:e.fein},p=power(s),f=Math.round(e.f*100),w=wort(e.f);
+function frischZeile(e){var s={kind:e.kind,def:e.def,modell:e.modell,q:e.q,material:e.material,forgeQuality:e.f,zustand:e.zustand==null?100:e.zustand,sharp:e.sharp,fein:e.fein},p=power(s),f=Math.round(e.f*100),w=wort(e.f);
  return '<div class="ws5z" data-id="'+ESC(e.id)+'">'+bildHtml(s)+'<div class="ws5tx"><b>'+ESC(name(s))+'</b><span class="ws5g'+w+'">'+ESC(TX.arbeit[w])+' ('+(f>0?'+':f<0?'−':'±')+Math.abs(f)+' %)'+(s.kind==='armor'?' · '+ESC(WT.mat[s.material]||s.material):'')+'</span>'+
   '<span>'+ESC(s.def==='net'?t('wert.net'):t('wert.'+s.kind,{w:wirkung(s).toFixed(1)}))+' · '+ESC(t('power',{p:p}))+'</span>'+vergleich9(e,p)+
   '<small>'+ESC(e.g?t('geschenk'):(e.tag===DAT.tag?t('alt.heute'):t('alt.tag',{n:e.tag}))+' · '+t(e.gold?'material':'material.lager',{was:liste9(e.mat),g:zahl(e.gold)}))+'</small></div>'+
@@ -195,7 +195,7 @@ function stueckNeu(id){var B=BANK;return frage({was:'brief',id:id}).then(functio
 // ══════ Bilder (Kampfkern über waffenliste.js; ohne sie bleibt die Zeile ohne Bild) ══════
 function bilderBald(){clearTimeout(BUHR);VERSUCH=0;BUHR=setTimeout(bilder,30)}      // ein Bild später als die Zeilen
 function bilder(){clearTimeout(BUHR);BUHR=0;var W=root.AT3WAFFENLISTE,offen=0,t0=jetzt(),rest=0;if(!OFFEN)return;[].forEach.call(P.querySelectorAll('canvas[data-b]'),function(c){if(!W){c.style.visibility='hidden';return}if(c._da)return;if(jetzt()-t0>5){rest=1;return}var a=c.dataset.b.split('|');
-  if(W._.malen(c,{kind:a[0],def:a[1],q:+a[2],mat:a[3]||'metal',zustand:+a[4],stufe:+a[5]},1.5))c._da=1;else offen++});if(rest)BUHR=setTimeout(bilder,20);else if(offen&&VERSUCH++<80)BUHR=setTimeout(bilder,150)}      // höchstens 5 ms am Stück, der Rest im nächsten Bild
+  if(W._.malen(c,{kind:a[0],def:a[1],q:+a[2],mat:a[3]||'metal',zustand:+a[4],stufe:+a[5],modell:a[6]||undefined},1.5))c._da=1;else offen++});if(rest)BUHR=setTimeout(bilder,20);else if(offen&&VERSUCH++<80)BUHR=setTimeout(bilder,150)}      // höchstens 5 ms am Stück, der Rest im nächsten Bild
 
 // ══════ Antippen ══════
 // Der Klick desselben Fingertippens, das die Forge getroffen hat, landet auf dem frischen Blatt: erst nach 400 ms zählen

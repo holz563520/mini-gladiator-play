@@ -7,11 +7,11 @@ const bladeWidths={dagger:1,short:2,gladius:2,long:2,greatsword:2};
 const pole=['spear','trident','halberd','javelin'],axes=['axe','doubleaxe','throwaxe'],blunts=['club','mace','hammer'];
 const seed=s=>[...s].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,17);
 const noise=(x,y,k)=>{let v=Math.imul(x+139,k+73)^Math.imul(y+631,2246822519);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295};
-function sprite(item,blood,age){const q=clamp(item.q||0,0,6),id=item.def,practice=!!item.trainingWood,b=practice?0:Math.round(clamp(blood,0,1)*12),dry=practice?false:age>.65,stage=practice?0:item.story?.stage||0,key=[id,q,b,dry,stage,practice?'wood':'metal'].join(':');if(cache.has(key)){const v=cache.get(key);cache.delete(key);cache.set(key,v);hits++;return v;}misses++;
+function sprite(item,blood,age){const mo=item.modell&&M.modellBild?.(item)||null/* NG2: Zeichnung eines Arsenal-Stücks (at3/arsenalbild.js), sonst die Grundwaffe */,q=clamp(item.q||0,0,6),id=item.def,practice=!!item.trainingWood,b=practice?0:Math.round(clamp(blood,0,1)*12),dry=practice?false:age>.65,stage=practice?0:item.story?.stage||0,key=[id,q,b,dry,stage,practice?'wood':'metal'].join(':')+(mo?':'+item.modell:'');if(cache.has(key)){const v=cache.get(key);cache.delete(key);cache.set(key,v);hits++;return v;}misses++;
  const c=document.createElement('canvas');c.width=112;c.height=88;const g=c.getContext('2d');g.imageSmoothingEnabled=false;let minX=112,minY=88,maxX=-1,maxY=-1;const ox=29,oy=43,look=M.itemLook(item),mask=new Set(),metal=look.metal,edge=look.edge,dark='#34434a',mid='#617078',gold=q>=4?look.trim:'#a28b62',wood=q===0?'#776044':'#694a36';
- const woodColors=new Map();let axeEdge=10;
+ const woodColors=new Map(),alle=mo?new Set():null;let axeEdge=10;
  const woodTone=color=>{if(woodColors.has(color))return woodColors.get(color);const n=parseInt(color.slice(1,7),16),l=((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11),v=['#39291d','#604127','#895d32','#b5864e','#dbb477'][Math.min(4,Math.floor(l/52))];woodColors.set(color,v);return v;};
- const pix=(x,y,color,hit=false)=>{if(practice)color=woodTone(color);x=Math.round(x);y=Math.round(y);g.fillStyle=color;g.fillRect(x+ox,y+oy,1,1);minX=Math.min(minX,x+ox);minY=Math.min(minY,y+oy);maxX=Math.max(maxX,x+ox);maxY=Math.max(maxY,y+oy);if(hit)mask.add(x+','+y)};
+ const pix=(x,y,color,hit=false)=>{if(practice)color=woodTone(color);x=Math.round(x);y=Math.round(y);g.fillStyle=color;g.fillRect(x+ox,y+oy,1,1);minX=Math.min(minX,x+ox);minY=Math.min(minY,y+oy);maxX=Math.max(maxX,x+ox);maxY=Math.max(maxY,y+oy);if(hit)mask.add(x+','+y);if(alle)alle.add(x+','+y)};
  const rect=(x,y,w,h,color,hit=false)=>{for(let yy=Math.ceil(y);yy<y+h;yy++)for(let xx=Math.ceil(x);xx<x+w;xx++)pix(xx,yy,color,hit)};
  const poly=(pts,color,hit=false)=>{const ys=pts.map(p=>p[1]),xs=pts.map(p=>p[0]);for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++)for(let x=Math.floor(Math.min(...xs));x<=Math.max(...xs);x++){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],z=pts[j];if((a[1]>y+.5)!==(z[1]>y+.5)&&x+.5<(z[0]-a[0])*(y+.5-a[1])/(z[1]-a[1])+a[0])inside=!inside}if(inside)pix(x,y,color,hit)}};
  const line=(x0,y0,x1,y1,color,hit=false)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)));for(let i=0;i<=n;i++)pix(x0+(x1-x0)*i/(n||1),y0+(y1-y0)*i/(n||1),color,hit)};
@@ -43,7 +43,10 @@ function sprite(item,blood,age){const q=clamp(item.q||0,0,6),id=item.def,practic
    else if(q===5){/* Meisterarmbrust: lackierter Schaft mit Wangenstück, Goldbänder, gebläuter Stahlbogen, Edelstein */bar([[-16,3],[-6,1],[24,0]],6,'#2a1010','#7a2a22','#a5463a');bar([[-15,-2],[-8,-2]],4,'#2a1010','#7a2a22');for(const x of [-10,0,12,20])rect(x,-3,1,6,'#e0b860');rect(-4,-1,2,2,look.gem||'#c66e4c');pix(-4,-1,'#ffe0a0');limb([[18,0],[21,6],[19,14],[12,22]],4,2,dark,'#8fb3c9','#dfeff8');stir('#e0b860');trig(dark);}
    else{/* Scorpio – Präzision Roms: schwarzer Schaft mit Goldfiligran, Skorpionschwanz als Kolben, Scheren als Bogen, roter Stein */bar([[-13,1],[-4,0],[22,0]],6,'#141114','#2a2328','#4a3f48');for(const x of [-10,-4,2,8,14,20]){pix(x,-1,'#f4d37a');pix(x+1,0,'#f4d37a')}const T=[[-13,1],[-17,-2],[-18,-7],[-15,-11],[-11,-10]];stamp(T,4,2,'#141114');stamp(T,2,1,'#7b1f24');poly([[-12,-13],[-7,-10],[-12,-8]],'#f4d37a');pix(-10,-10,'#fff0bc');limb([[17,0],[20,7],[18,15],[12,21],[10,24],[13,26]],4,2,'#1a0d0f','#7b1f24','#b23a3f');both(s=>{pix(13,s*26,'#f4d37a');pix(18,s*8,'#f4d37a')});line(23,-4,27,-2,'#f4d37a');line(23,4,27,2,'#f4d37a');rect(2,-2,3,3,'#c8321f');pix(2,-2,'#ffb0a0');trig('#f4d37a');}
   }}
- if(lengths[id]){const n=lengths[id],t=bladeWidths[id],end=12+n;
+ if(mo){try{mo.male({pix,rect,poly,line,grip,shaft,loch(x,y,w,h){g.clearRect(Math.round(x)+ox,Math.round(y)+oy,w,h);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)alle.delete((Math.round(x)+xx)+','+(Math.round(y)+yy))},farben:{metall:metal,kante:edge,dunkel:dark,mittel:mid,gold,holz:wood,stoff:look.cloth,stein:look.gem||'#c66e4c'}},q);if(maxX<0)throw Error('leeres Bild');}
+  catch(e){mo.kaputt=true;console.warn('NG2 '+item.modell,e);return sprite(item,blood,age);}
+  mask.clear();for(const p of alle){const [x,y]=p.split(',').map(Number);if(mo.flaechen.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h))mask.add(p);}alle.clear();axeEdge=Math.max(4,...[...mask].map(p=>Math.abs(+p.split(',')[1])))-3;
+ }else if(lengths[id]){const n=lengths[id],t=bladeWidths[id],end=12+n;
  grip(id==='greatsword'?-14:-7,7);rect(6,-(id==='greatsword'?9:5),3,id==='greatsword'?19:11,dark);rect(7,-(id==='greatsword'?9:5),1,id==='greatsword'?19:11,gold);
  poly([[9,-t],[end-6,-t],[end,0],[end-6,t+1],[9,t+1]],dark,true);poly([[10,-t+1],[end-6,-t+1],[end-1,0],[end-6,t],[10,t]],metal,true);
  line(10,-t+1,end-7,-t+1,edge,true);line(12,0,end-4,0,mid,true);line(end-7,-t+1,end-1,0,edge,true);line(10,t,end-7,t,'#4e5b60',true);
@@ -100,7 +103,7 @@ function sprite(item,blood,age){const q=clamp(item.q||0,0,6),id=item.def,practic
  const wetPoints=[];if(b>0&&mask.size){const points=[...mask].map(p=>p.split(',').map(Number)),xs=points.map(p=>p[0]),min=Math.min(...xs),max=Math.max(...xs),level=b/12;
  for(const [x,y]of points){const u=(x-min)/Math.max(1,max-min),n=noise(Math.floor(x/3),Math.floor(y/2),k),fine=noise(x,y,k+37),edgeBias=(Math.sin(x*.37+k)*.5+.5)*.16;
  // Swords keep a readable metal edge and a patchy stain near the tip.
- const ax=axes.includes(id)?clamp((Math.abs(y)-3)/Math.max(1,axeEdge),0,1):0,pr=axes.includes(id)?ax:id==='hammer'?clamp(Math.max((-y-5)/6,(y-4)/12,(x-32)/7),0,1):u;
+ const ax=axes.includes(id)?clamp((Math.abs(y)-3)/Math.max(1,axeEdge),0,1):0,pr=axes.includes(id)?ax:id==='hammer'?mo?clamp((Math.abs(y)-3)/Math.max(1,axeEdge),0,1):clamp(Math.max((-y-5)/6,(y-4)/12,(x-32)/7),0,1):u;
  // Dezent: Blut nur an Spitze bzw. Schneide, nie geschlossen. Stufe 1 = ein paar Spritzer, volle Stufe = etwa ein Drittel der
  // Schneidenzone gesprenkelt, dazu einzelne Tropfenspuren. Schwerter weniger als Äxte und Hämmer.
  const reach=lengths[id]?.3:id==='hammer'?.62:.42,band=pr>1-level*reach+edgeBias*.5,dens=fine>.62-level*.22,streak=n<level*.06&&pr>.35&&fine>.55;
@@ -111,13 +114,13 @@ function sprite(item,blood,age){const q=clamp(item.q||0,0,6),id=item.def,practic
  const points=[...mask].map(p=>p.split(',').map(Number)),maxContactX=points.length?Math.max(...points.map(p=>p[0])):0;
  const image=document.createElement('canvas');image.width=Math.max(1,maxX-minX+1);image.height=Math.max(1,maxY-minY+1);
  image.getContext('2d').drawImage(c,minX,minY,image.width,image.height,0,0,image.width,image.height);
- const result={canvas:image,ox:ox-minX,oy:oy-minY,dripPoints:axes.includes(id)?wetPoints.filter(p=>Math.abs(p[1])>=axeEdge):id==='hammer'?wetPoints.filter(p=>p[1]>=12||p[1]<=-10||p[0]>=36):wetPoints.filter(p=>p[0]>maxContactX-12),def:id};
+ const result={canvas:image,ox:ox-minX,oy:oy-minY,dripPoints:axes.includes(id)||mo&&id==='hammer'?wetPoints.filter(p=>Math.abs(p[1])>=axeEdge):id==='hammer'?wetPoints.filter(p=>p[1]>=12||p[1]<=-10||p[0]>=36):wetPoints.filter(p=>p[0]>maxContactX-12),def:id};if(mo)result.modell=mo;
  cache.set(key,result);cachePixels+=image.width*image.height;
  while(cache.size>MAX_CACHE||cachePixels*4>MAX_BYTES){const first=cache.keys().next().value,old=cache.get(first);cachePixels-=old.canvas.width*old.canvas.height;cache.delete(first);}return result;
 }
 function draw(ctx,item,opt={}){const blood=item.trainingWood?0:clamp(opt.blood??item.blood??0,0,1),angle=opt.angle||0,scale=opt.scale??1,x=opt.x||0,y=opt.y||0,t=opt.time||0,s=sprite(item,blood,opt.age||0);
 ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.imageSmoothingEnabled=false;ctx.drawImage(s.canvas,-s.ox,-s.oy);
-if(item.def==='bow'||item.def==='crossbow'){const bow=item.def==='bow',pose=opt.pose||{},nock=bow?-4-18*(pose.tension||0):12-17*(pose.tension??1),ax=bow?-4:11;ctx.strokeStyle='#dccdab';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,-22);ctx.lineTo(nock,0);ctx.lineTo(ax,22);ctx.stroke();if(pose.loaded){ctx.fillStyle='#ac9069';ctx.fillRect(nock,-1,34,2);ctx.fillStyle='#d7e1cc';ctx.fillRect(nock+31,-2,5,4)}}ctx.restore();
+if(item.def==='bow'||item.def==='crossbow'){const bow=item.def==='bow',pose=opt.pose||{},nock=bow?-4-18*(pose.tension||0):12-17*(pose.tension??1),ax=bow?-4:11;ctx.strokeStyle='#dccdab';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,-22);ctx.lineTo(nock,0);ctx.lineTo(ax,22);ctx.stroke();if(pose.loaded){ctx.fillStyle='#ac9069';ctx.fillRect(nock,-1,34,2);ctx.fillStyle='#d7e1cc';ctx.fillRect(nock+31,-2,5,4)}}if(s.modell?.lebt){try{ctx.save();s.modell.lebt(ctx,opt.time??M.s?.battle?.time??0,{...opt.pose,angle});}catch(e){s.modell.lebt=null;console.warn('NG2 '+item.modell,e);}finally{ctx.restore();}}ctx.restore();
 if(opt.drips===false||blood<.5||(opt.age||0)>.65||!s.dripPoints.length||['javelin','throwaxe'].includes(item.def))return;
 // Pick the actual lowest blood-bearing point after rotation, so gravity stays vertical.
 const eligible=s.dripPoints,cs=Math.cos(angle),sn=Math.sin(angle);let tip=eligible[0];if(!tip)return;for(const p of eligible)if(p[0]*sn+p[1]*cs>tip[0]*sn+tip[1]*cs)tip=p;if(!tip)return;

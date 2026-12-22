@@ -421,11 +421,11 @@ function zuschnitt(c,cols,rows,cw,ch,ax,ay,halb,von){von=von||0;var d=c.getConte
 // wunsch {stuecke:[kurz] (höchstens 400), hoch} → {bild (ein Bogen), teile:{schluessel:{x, y, w, h, ax, ay}}, n, ms, bytes}. ax, ay = Griff (Haken) im Bild. Kein Spielzufall.
 var WB_DREH=Math.PI/2+.35,WB={weapon:.6/1.25,shield:.6/1.65,armor:.6/1.65},WB_GRUND='#172327';
 function wbStufeZ(s){var z=s&&s.zustand!=null?s.zustand:1;return z>=.6?0:z>=.25?1:2}
-KK.waffenSchluessel=function(s){return [s.kind,s.def,s.q|0,s.mat||s.material||'metal',wbStufeZ(s),Math.min(5,s.stufe|0)].join('|')};
+KK.waffenSchluessel=function(s){return [s.kind,s.def,s.q|0,s.mat||s.material||'metal',wbStufeZ(s),Math.min(5,s.stufe|0)].join('|')+(s.modell?'|'+s.modell:'')};
 KK.waffenbild=function(w){vorbereiten();var M=G.MG,t0=(G.performance||Date).now(),hoch=Math.max(.5,Math.min(3,+(w&&w.hoch)||1)),S=Math.round(160*hoch),teile={},liste=[],sa=M.shieldArt;
  function hs(a,b){var x=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)|0;x=Math.imul(x^(x>>>13),1274126177);x^=x>>>16;return (x>>>0)/4294967296}
  try{M.shieldArt={on:function(){return false}};(w&&w.stuecke||[]).slice(0,400).forEach(function(s){if(!s||typeof G.OffscreenCanvas!=='function')return;var key=KK.waffenSchluessel(s);if(teile[key])return;
-  var item={id:'wk-'+key,kind:s.kind,def:s.def,q:Math.max(0,Math.min(6,s.q|0)),material:s.mat||s.material||'metal',durability:100,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},blood:0};
+  var item={id:'wk-'+key,kind:s.kind,def:s.def,q:Math.max(0,Math.min(6,s.q|0)),material:s.mat||s.material||'metal',durability:100,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},blood:0};if(s.modell)item.modell=s.modell;
   var c=new G.OffscreenCanvas(S,S),k=c.getContext('2d',{willReadFrequently:true}),fr=k.fillRect,tr=k.translate,sc=k.scale,erst=0,zw=0;
   k.fillRect=function(x,y,ww,hh){if(!x&&!y&&ww===120&&hh===76&&String(this.fillStyle).toLowerCase()===WB_GRUND)return;return fr.call(this,x,y,ww,hh)};
   k.translate=function(x,y){if(!erst++){tr.call(this,S/2,S/2);if(s.kind==='weapon')k.rotate(WB_DREH);return}return tr.call(this,x,y)};
@@ -511,6 +511,9 @@ var ZC={W:176,H:164,AX:78,AY:132},ART={};
 function mitBild(A){if(!A)return null;var o=Object.assign({},A);['draw','sprite','dripPoint'].forEach(function(n){if(A[n])o[n]=function(){var d=G.document,ce=d&&d.createElement;if(!imWorker||!d)return A[n].apply(A,arguments);
  d.createElement=function(x){return x==='canvas'?new G.OffscreenCanvas(1,1):ce.apply(d,arguments)};try{return A[n].apply(A,arguments)}finally{d.createElement=ce}}});return o}
 function holzart(M){if(!ART.w){var sw=M.weaponArt,ss=M.shieldArt;if(!sw&&imWorker)importScripts('../weapon-art.js?v='+v);if(!ss&&imWorker)importScripts('../schild-art.js?v='+v);ART.w=mitBild(M.weaponArt);ART.s=mitBild(M.shieldArt);M.weaponArt=sw;M.shieldArt=ss}return ART}
+// NG2 (ARSENAL_FAHRPLAN.md): Arsenal-Stücke (Feld modell). Der Kern malt Grundwaffen weiter ohne weapon-art.js; erst das erste Stück mit Modell lädt arsenalbild.js und den abgehängten Waffenzeichner
+G.MG&&imWorker&&(function(M){var aus=/[?&]ng2?=0(?![0-9])/.test(G.location.search);M.modellKunst=function(){return holzart(M).w};
+ M.modellBild=function(it){if(aus||!it||!it.modell)return null;try{importScripts('arsenalbild.js?v='+v)}catch(e){aus=true;return null}return M.modellBild(it)}})(G.MG);
 function leih(def,kind){return {id:'ug-leih-'+def,kind:kind||'weapon',def:def,q:0,durability:100,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},blood:0,trainingWood:true}}
 // Haltung je Bild: [Körper tiefer, Vorlage, Hand rechts x, y, Hand links x, y, Fuß rechts x, y, Fuß links x, y, Neigung]; Figurenkoordinaten von 1.0 (Boden 0, Schulter −49, Blick nach +x)
 var HALT={

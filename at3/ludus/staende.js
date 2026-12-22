@@ -238,10 +238,10 @@ function rang(s){return(s.name?1000:0)+(s.stufe|0)*100+Math.min(99,s.kills|0)}
 function nimmt(ware,frei){var L=ware.filter(function(s){return geschichte(s)&&frei.indexOf(s.id)<0}).sort(function(a,b){return rang(b)-rang(a)||(a.id<b.id?-1:1)}).slice(0,3),da={},M={},alt=SOUV.map(function(s){return s?s.id+':'+s.kills:''}).join(),i;
  L.forEach(function(s){da[s.id]=s;M[s.id]=1});var neu=SOUV.map(function(s){var q=s&&da[s.id]||null;if(q)delete da[s.id];return q});L.forEach(function(s){if(!da[s.id])return;for(i=0;i<3;i++)if(!neu[i]){neu[i]=s;break}});SOUV=neu;
  if(alt!==SOUV.map(function(s){return s?s.id+':'+s.kills:''}).join()){souvMalen();souvHolen()}return M}
-function sKey(s){var z=s.zustand==null?100:s.zustand;return[s.kind,s.def,s.q|0,s.mat||'metal',z>=60?0:z>=25?1:2,Math.min(5,s.stufe|0)].join('|')}
+function sKey(s){var z=s.zustand==null?100:s.zustand;return[s.kind,s.def,s.q|0,s.mat||'metal',z>=60?0:z>=25?1:2,Math.min(5,s.stufe|0)].join('|')+(s.modell?'|'+s.modell:'')}
 function frage(a,w){return WZ.frage(a,w)}
 function souvHolen(){if(SLAEUFT)return;var L=SOUV.filter(function(s){return s&&SB[sKey(s)]===undefined});if(!L.length)return;SLAEUFT=true;if(Object.keys(SB).length>40)SB={};
- frage('waffenbild',{stuecke:L.map(function(s){return{kind:s.kind,def:s.def,q:s.q|0,mat:s.mat||'metal',zustand:(s.zustand==null?100:s.zustand)/100,stufe:s.stufe|0}}),hoch:1}).then(function(r){L.forEach(function(s){var q=r.teile[sKey(s)];if(!q){SB[sKey(s)]=null;return}var c=leinwand(q.w,q.h);c.getContext('2d').drawImage(r.bild,q.x,q.y,q.w,q.h,0,0,q.w,q.h);SB[sKey(s)]=c});if(r.bild.close)r.bild.close()},
+ frage('waffenbild',{stuecke:L.map(function(s){return{kind:s.kind,def:s.def,q:s.q|0,mat:s.mat||'metal',zustand:(s.zustand==null?100:s.zustand)/100,stufe:s.stufe|0,modell:s.modell}}),hoch:1}).then(function(r){L.forEach(function(s){var q=r.teile[sKey(s)];if(!q){SB[sKey(s)]=null;return}var c=leinwand(q.w,q.h);c.getContext('2d').drawImage(r.bild,q.x,q.y,q.w,q.h,0,0,q.w,q.h);SB[sKey(s)]=c});if(r.bild.close)r.bild.close()},
   function(e){L.forEach(function(s){SB[sKey(s)]=null});E.fehler=String(e&&e.message||e)}).then(function(){SLAEUFT=false;souvMalen();souvHolen()})}
 function souvMalen(){if(!SOUV.some(Boolean)){L4.entferne('mv4-souv-ware');return}var x0=214,y0=FY-100,c=leinwand(154,100),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(-x0,-y0);
  SOUV.forEach(function(s,i){if(!s)return;var b=SB[sKey(s)],x=[234,348,312][i];

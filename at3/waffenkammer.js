@@ -43,7 +43,7 @@ function lage(z){var W=WAF(),wk=z.wk,T=W.traeger(z),K=[],i,s;for(i=0;i<wk.teile.
 // marke: f = festgehalten, r = in Rente, v = in der Vitrine, s = geschützt (Sammelknöpfe lassen es aus)
 function marke(z,s,lg){var W=WAF(),m='';if(z.wk.fest[s.id])m+='f';if(W.ruht(z,s.id))m+='r';if(lg.V[s.id])m+='v';if(lg.V[s.id]||W.geschuetzt(z,s))m+='s';return m}
 function kurz(z,s,lg){var t=lg.T[s.id],r={id:s.id,def:s.def,kind:s.kind,q:s.q,mat:s.kind==='armor'?s.material||'leather':'',power:power(s),zustand:Math.round(WAF().zustand(s)*100),
- kills:kills(s),stufe:stufe(s),name:s.story&&s.story.name||'',src:s.src||'',pid:t?t[0]:0,marke:marke(z,s,lg)};if(s.lb!=null)r.lb=s.lb;return r}
+ kills:kills(s),stufe:stufe(s),name:s.story&&s.story.name||'',src:s.src||'',pid:t?t[0]:0,marke:marke(z,s,lg)};if(s.lb!=null)r.lb=s.lb;if(s.modell)r.modell=s.modell;return r}
 // Stärkste zuerst, bei Gleichstand die kleinere Kennung (wie die Automatik). Für schnelles Sortieren bekommt jede Kennung einmal ihren Rang (r), neu nur, wenn Stücke kommen oder gehen
 var RANG=typeof WeakMap==='function'?new WeakMap():null;
 function raenge(wk){var c=RANG&&RANG.get(wk),k=wk.nr+':'+wk.teile.length;if(c&&c.k===k)return c.m;var I=wk.teile.map(function(s){return s.id}).sort(),m=new Map();

@@ -91,8 +91,8 @@ var FY=O.rect.y+O.rect.h,TISCHY=FY-Math.round(MASS*.5),PLANE=FY-Math.round(MASS*
 var STAND=null,TISCH=[],TISCHBILD=false,DEKO=null,WB={},WBn=0,WBlaeuft=false,PREIS={},M={tisch:0,tischMs:0,schritt:0,schrittMax:0,n:0,fehler:'',kunden:0};
 for(var pi=0;pi<PLAETZE;pi++)TISCH.push(null);
 function zst(z){return z>=60?0:z>=25?1:2}      // wie KK.waffenSchluessel, hier Zustand in Prozent
-function wbKey(s){return[s.kind,s.def,s.q|0,s.mat||'metal',zst(s.zustand==null?100:s.zustand),Math.min(5,s.stufe|0)].join('|')}
-function fuerKern(s){return{kind:s.kind,def:s.def,q:s.q|0,mat:s.mat||'metal',zustand:(s.zustand==null?100:s.zustand)/100,stufe:s.stufe|0}}
+function wbKey(s){return[s.kind,s.def,s.q|0,s.mat||'metal',zst(s.zustand==null?100:s.zustand),Math.min(5,s.stufe|0)].join('|')+(s.modell?'|'+s.modell:'')}
+function fuerKern(s){return{kind:s.kind,def:s.def,q:s.q|0,mat:s.mat||'metal',zustand:(s.zustand==null?100:s.zustand)/100,stufe:s.stufe|0,modell:s.modell}}
 function bilderHolen(){if(WBlaeuft)return;var L=TISCH.filter(function(s){return s&&WB[wbKey(s)]===undefined});if(!L.length)return;WBlaeuft=true;if(WBn>120){var b={};TISCH.forEach(function(s){if(s&&WB[wbKey(s)])b[wbKey(s)]=WB[wbKey(s)]});WB=b;WBn=Object.keys(b).length}
  frage('waffenbild',{stuecke:L.map(fuerKern),hoch:1}).then(function(r){L.forEach(function(s){var k=wbKey(s),q=r.teile[k];if(WB[k]!==undefined)return;WB[k]=null;if(!q)return;var c=leinwand(q.w,q.h);c.getContext('2d').drawImage(r.bild,q.x,q.y,q.w,q.h,0,0,q.w,q.h);WB[k]=c;WBn++});if(r.bild.close)r.bild.close()},
   function(e){M.fehler=String(e&&e.message||e);L.forEach(function(s){if(WB[wbKey(s)]===undefined)WB[wbKey(s)]=null})}).then(function(){WBlaeuft=false;tischMalen();bilderHolen()})}

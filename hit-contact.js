@@ -63,7 +63,7 @@ if(R?.impact){const orig=R.impact;R.impact=(a,b,dmg,projectile,w,part)=>{orig(a,
  if(!(old&&old.t===now()&&prim!=null&&old.target===prim&&b.id!==prim))stops.set(a.id,{t:now(),target:b.id,part,cls,dmg,off:(HALF[part]??5)-(DEPTH[cls]??2)*(.7+cl(dmg/30,0,1)*.6)});HC.stats.stops++;
  markWound(a,b,w,part,dmg,cls);};}
 /* gleiche Länge wie beim Zeichnen (arena.js): Zweihänder ×1,22, Stangenwaffen ×1,1 – sonst stach die Spitze von Speer/Dreizack/Zweihänder durch den Körper hindurch (Thomas 10.11.) */
-const tipOf=w=>(M.bladeSurface?.(w.id,w.item?.q??0)?.tip||({mace:32,hammer:33,club:30}[w.id]??30))*(w.id==='greatsword'?1.22:w.sprite===1?1.1:1);
+const tipOf=w=>(M.bladeSurface?.(w.id,w.item?.q??0,w.item)?.tip||({mace:32,hammer:33,club:30}[w.id]??30))*(w.id==='greatsword'?1.22:w.sprite===1?1.1:1);
 HC.pose=(a,main,off,angle,c)=>{if(!HC.active||!S.battle||!stops.size)return null;const st=stops.get(a.id);if(!st)return null;
  const t=now()-st.t,hold=HOLD[st.cls]??.07,pull=.2;if(t<0||t>hold+pull){stops.delete(a.id);return null;}
  const b=M.blockContact?.actor?M.blockContact.actor(st.target):S.battle.actors.find(x=>x.id===st.target);if(!b||b.g.dead&&t>hold)return null;

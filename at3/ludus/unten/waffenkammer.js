@@ -106,7 +106,7 @@ var KAp=null;function anschluss(){if(KAp)return KAp;var S=root.AT3SPIEL,A=S&&(S.
  if(root.AT3Kampf)return KAp=Promise.resolve({k:root.AT3Kampf,b:BASIS+'../../'});return KAp=new Promise(function(ok,no){var s=D.createElement('script');s.src=BASIS+'../../kampfanschluss.js'+(V?'?v='+V:'');s.onload=function(){ok({k:root.AT3Kampf,b:BASIS+'../../'})};s.onerror=function(){KAp=null;no(new Error('kampfanschluss.js'))};D.head.appendChild(s)})}
 function frage(stuecke,hoch){return anschluss().then(function(a){var k=a.k.starteKern(a.b,V);return k.bereit.then(function(){return new Promise(function(ok,no){var nr=++a.k.nr;a.k.warte[nr]={ok:ok,nein:no};k.w.postMessage({art:'waffenbild',nr:nr,wunsch:{stuecke:stuecke,hoch:hoch||1}})})})})}
 function zst(s){var z=s&&s.zustand!=null?s.zustand:1;return z>=.6?0:z>=.25?1:2}
-function schluessel(s){return [s.kind,s.def,s.q|0,s.mat||s.material||'metal',zst(s),Math.min(5,s.stufe|0)].join('|')}      // wie KK.waffenSchluessel
+function schluessel(s){return [s.kind,s.def,s.q|0,s.mat||s.material||'metal',zst(s),Math.min(5,s.stufe|0)].join('|')+(s.modell?'|'+s.modell:'')}      // wie KK.waffenSchluessel
 var WB=null,M={kernMs:0,fehler:'',bilder:0,bytes:0,leer:false};
 var BLATT=[],REGL=null,VITR=null;      // VITR: vitrinen.js (WK6), malt die fünf Kästen      // BLATT: alle gelieferten Waffenbögen (der erste beim Öffnen, WK3 holt einzelne nach)
 function bogenWeg(){BLATT.forEach(function(b){if(b&&b.close)try{b.close()}catch(x){}});BLATT=[]}

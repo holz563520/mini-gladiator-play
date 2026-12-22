@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='7aa4061b';
+var BUILD='ee511820';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -96,10 +96,13 @@ var BUILD='7aa4061b';
   {const F=M.faceShot,m=F&&F.paint;if(m)F.paint=function(g,w,h,o,t){return m.call(this,g,w,h,o&&o.g&&o.g.dokCross&&!o.crossEyes?{...o,crossEyes:true}:o,t);};}      // KH5: Hirngeschädigte vom Behandlungsstuhl schielen auch in den Großaufnahmen
   if(KP)KP.steht=window.AT3KAMPFPLATZ.starte(M,KP.w,{vor:KP.vor}).catch(e=>console.warn('KP6',e));      // KP6: neue Kulisse, sobald sie gemalt ist
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
- window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;if(d.auftrag&&d.auftrag.modus==='hahn'){hahnkampf(d.auftrag);return;}if(d.auftrag&&d.auftrag.modus==='fang'){fangkampf(d.auftrag);return;}if(d.auftrag&&d.auftrag.modus==='nacht'){fangkampf(d.auftrag,'nachtkampf','AT3NACHTKAMPF');return;}if(d.auftrag&&d.auftrag.modus==='raub'){fangkampf(d.auftrag,'raubkampf','AT3RAUBKAMPF');return;}Promise.all([loewe(d.auftrag),hahn(d.auftrag),wegelager(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);}).catch(e=>fehler(e&&e.message||e));}});
+ window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;if(d.auftrag&&d.auftrag.modus==='hahn'){hahnkampf(d.auftrag);return;}if(d.auftrag&&d.auftrag.modus==='fang'){fangkampf(d.auftrag);return;}if(d.auftrag&&d.auftrag.modus==='nacht'){fangkampf(d.auftrag,'nachtkampf','AT3NACHTKAMPF');return;}if(d.auftrag&&d.auftrag.modus==='raub'){fangkampf(d.auftrag,'raubkampf','AT3RAUBKAMPF');return;}Promise.all([arsenal(d.auftrag),loewe(d.auftrag),hahn(d.auftrag),wegelager(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);}).catch(e=>fehler(e&&e.message||e));}});
  // WL7 (WEGELAGERER_FAHRPLAN.md): Auftrag mit Feld wl = Kampf auf dem Kartenstück: Boden, Karren und Ochsen vor dem Kampf malen (wegkampf.js); sonst wird nichts davon geladen
  let WL=null;async function wegelager(a){if(!a||!a.wl)return;await hole('wegplatz');await hole('wegkampf');WL=await window.AT3WEGKAMPF.bilder(a.wl,a.spec);}
  // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, vor dem Kampf die neue Katze laden (loewe-katze.js). Ohne Löwen, bei der Auswahl und mit ?l3b=0 nichts; fehlt eine Datei, kämpft der Löwe wie in L3a.
+ // NG2 (ARSENAL_FAHRPLAN.md): Arsenal-Stücke im Auftrag (Feld modell) vor dem Kampf laden; tauchen später welche auf, lädt das erste arsenalbild.js nach. Ohne Modell wird nichts geladen; ?ng=0, ?ng2=0 aus.
+ async function arsenal(a){const M=window.MG;if(!M||/[?&]ng2?=0(?![0-9])/.test(location.search))return;let los=0;if(!window.AT3ARSENALBILD)M.modellBild=it=>{if(it&&it.modell&&!los){los=1;hole('arsenalbild').then(()=>window.AT3ARSENALBILD.frisch()).catch(e=>console.warn('NG2',e));}return null;};
+  const L=[...new Set((JSON.stringify(a||0).match(/"modell":"nw\d{3}"/g)||[]).map(s=>s.slice(10,15)))];if(!L.length)return;try{los=1;await hole('arsenalbild');await window.AT3ARSENALBILD.lade(L);}catch(e){console.warn('NG2',e);}}
  let angenommen=false;
  const GS4=!/[?&]gs4=0(?![0-9])/.test(location.search);
  const geholt={},hole=src=>geholt[src]||(geholt[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js?v='+V;s.onload=ok;s.onerror=()=>no(Error(src+' fehlt'));document.head.appendChild(s);}));
@@ -119,13 +122,13 @@ var BUILD='7aa4061b';
  // „Nur Ergebnis“ rechnet der Kampfkern der Hauptseite.
  async function hahnkampf(a){try{await hole('hahn/anschluss');await hole('hahn/dorfplatz');await hole('hahn/arena');hahnTag=window.AT3HAHNAN.tag(a.tag);
    await window.AT3HAHNARENA.start(a,{v:V,melde,rechne:x=>eltern.AT3Kampf.rechne(x,new URL('.',location.href).href,V),
-    starte:async x=>{await Promise.all([loewe(x),hahn(x),hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]);starte(x);}});}
+    starte:async x=>{await Promise.all([arsenal(x),loewe(x),hahn(x),hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]);starte(x);}});}
   catch(e){console.error(e);fehler(e&&e.message||e);}}
 
  // TF4b (TIERFANG_FAHRPLAN.md): Modus „fang“, wilde Tiere: Fernrohr, Kampf auf dem Platz des Funds und Tafel in fangkampf.js; hier nur der Aufruf.
  // NA11 (NACHTARBEIT_FAHRPLAN.md): Modus „nacht“, Kampf im Zimmer und in der Gasse, derselbe Aufruf mit nachtkampf.js.
  // RZ5 (RAUBZUG_FAHRPLAN.md): Modus „raub“, Kampf auf dem Kampfbild eines Betriebs oder die Szene ohne Wachen, derselbe Aufruf mit raubkampf.js.
- async function fangkampf(a,datei='fangkampf',name='AT3FANGKAMPF'){auftrag=a;try{await hole(datei);await window[name].start(a,{v:V,melde,hole,vor:async()=>{try{await hole('kampftoeter');await hole('kampfchronik');await hole('kampfmitschrift');}catch(e){console.warn(datei,e);}unbekannt(a);}});}
+ async function fangkampf(a,datei='fangkampf',name='AT3FANGKAMPF'){auftrag=a;await arsenal(a);try{await hole(datei);await window[name].start(a,{v:V,melde,hole,vor:async()=>{try{await hole('kampftoeter');await hole('kampfchronik');await hole('kampfmitschrift');}catch(e){console.warn(datei,e);}unbekannt(a);}});}
   catch(e){console.error(e);const b=document.getElementById('kfBoot');if(b)b.style.display='';fehler(e&&e.message||e);}}
 
  // ---------- TH5 (TOTENHALLE_FAHRPLAN.md): fester Zufall und Wiederholung ----------

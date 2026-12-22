@@ -37,7 +37,7 @@ function kit(g,fresh=false){if(!g)return null;const c=KC.get(g);if(!fresh&&c&&c.
  if(!off){let items=[];try{items=M.armorItems(g)||[];}catch{}
   for(const i of items){const sl=i.def||i.id,s=Object.hasOwn(SLOT,sl)?SLOT[sl]:null;if(!s)continue;const p=piece(i);if(!p)continue;if(Array.isArray(s))k[s[0]][s[1]]=p;else k[s]=p;}
   try{const sh=M.gear?.(g,'shield');if(sh){let lk={};try{lk=M.itemLook(sh)||{};}catch{}k.shield={def:sh.def||'roundshield',wood:hx(lk.wood)||'#7b5a38',metal:hx(lk.metal)||'#9aa3a8',edge:hx(lk.edge)||'#c9d2d6',trim:hx(lk.trim)||'#59432f',cloth:hx(lk.cloth)||'#695c46'};}}catch{}
-  try{const w=M.gear?.(g,'secondary')||M.gear?.(g,'weapon');if(w){let lk={};try{lk=M.itemLook(w)||{};}catch{}k.weapon={def:w.def||'gladius',metal:hx(lk.metal)||'#a9b2b6',edge:hx(lk.edge)||'#e6ecee',trim:hx(lk.trim)||'#59432f'};}}catch{}}
+  try{const w=M.gear?.(g,'secondary')||M.gear?.(g,'weapon');if(w){let lk={};try{lk=M.itemLook(w)||{};}catch{}k.weapon={def:w.def||'gladius',metal:hx(lk.metal)||'#a9b2b6',edge:hx(lk.edge)||'#e6ecee',trim:hx(lk.trim)||'#59432f'};if(w.modell)k.weapon.stueck=w;}}catch{}}
  // Gürtel und Schurz aus dem Gegenstand: Farben des Brustpanzers (Besatz, Nieten, Stoff), sonst Tunika in der Farbe der Figur
  const A=g.appearance||{},ch=k.chest;
  k.belt={col:ch?(ch.mat==='metal'?ch.trim:ch.dark):'#3a2a22',stud:ch?ch.stud:'#8c7861',plates:!!ch&&ch.mat!=='leather',straps:!!ch&&ch.q>=1};
@@ -77,7 +77,7 @@ function skirt(put,mid,hw,y,h,k,seed=0){const col=k?.skirt?.col||'#665748',b=k?.
 // Waffe: Griff in der Faust (Knauf hinter der Faust), Parierstange, Klinge bzw. Schaft mit Kopf in Richtung ang. Maße in cm × 2,05 (Gladius 50 cm Klinge, Speer 2 m)
 const WF={dagger:['blade',22,2.2],short:['blade',42,2.8],gladius:['blade',50,3],long:['blade',75,2.6],greatsword:['blade',100,3.2],axe:['axe',58,0],doubleaxe:['axe2',80,0],throwaxe:['axe',40,0],
  club:['club',60,0],mace:['mace',62,0],hammer:['hammer',75,0],spear:['pole',200,0],trident:['tri',180,0],halberd:['hal',210,0],javelin:['pole',160,0],net:['net',0,0],bow:['bow',110,0],crossbow:['xbow',70,0]};
-function weapon(put,H,ang,k,opt={}){const w=k?.weapon;if(!w)return;const f=WF[w.def]||WF.gladius,dx=Math.cos(ang),dy=Math.sin(ang),nx=-dy,ny=dx,S=PXCM,L=Math.min(f[1]*S,opt.len??1e9);
+function weapon(put,H,ang,k,opt={}){const w=k?.weapon;if(!w)return;const f=WF[w.def]||WF.gladius,dx=Math.cos(ang),dy=Math.sin(ang),nx=-dy,ny=dx,S=PXCM,L=Math.min(f[1]*S,opt.len??1e9);if(w.stueck&&M.modellBild?.(w.stueck)&&window.AT3ARSENALBILD?.faust(put,H,ang,w.stueck,f[0]==='blade'?L+8:L||30))return;/* NG2 */
  const M2=[mix(w.metal,'#000000',.55),mix(w.metal,'#000000',.25),w.metal,mix(w.metal,'#ffffff',.25),w.edge],wood=['#2f2015','#4a3322','#6a4a30','#8a6642'],grip=[mix(w.trim,'#000000',.5),w.trim,mix(w.trim,'#ffffff',.2)];
  const dot=(s,q,c)=>put(Math.round(H[0]+dx*s+nx*q),Math.round(H[1]+dy*s+ny*q),c);
  const bar=(s0,s1,hw,pal,ridge=false,o=0)=>{for(let s=s0;s<=s1;s+=.5)for(let q=-hw;q<=hw;q+=.5){const u=q/Math.max(.5,hw),i=Math.abs(u)>.8?0:ridge&&Math.abs(u)<.2?pal.length-1:u<0?pal.length-2:1;dot(s,q+o,pal[cl(i,0,pal.length-1)]);}};
