@@ -131,6 +131,8 @@
    else if(t.i===1&&!refrain(t))pf(t,ECHO[t.nr%4]);
   }
   pfeife(pfiff,N,1,seed+17);
+  const mund={T:[],G:[],D:[]};      // nur fürs Bild: Dormius pfeift mit spitzem Mund, bei „Hey!“ und „Ho!“ machen alle ihn auf
+  if(spielt.has('D'))for(const [a,b] of N)mund.D.push([a/SR,b/SR,.4]);
   await h.luft();if(h.weg())return {mix:laute,spiel};
 
   // Peitsche: im Vorspiel, in der großen Stille, vor dem Refrain und mit dem letzten Wort
@@ -142,7 +144,7 @@
   }
   // Rufe, nur von denen, die mitsingen oder spielen
   const wer=['T','G','D'].filter(w=>spielt.has(w)),hey=ruf('Hey!',stimmen,wer,1);await h.luft();const ho=ruf('Ho!',stimmen,wer,1);
-  const rufe=(t,b,welcher,v)=>{const at=round(t.at+b*S)-900,a=welcher?ho:hey;for(let i=0;i<a.length&&at+i<n;i++)if(at+i>=0)chor[at+i]+=v*a[i];};
+  const rufe=(t,b,welcher,v)=>{const at=round(t.at+b*S)-900,a=welcher?ho:hey;for(let i=0;i<a.length&&at+i<n;i++)if(at+i>=0)chor[at+i]+=v*a[i];for(const w of wer)mund[w].push([at/SR+.03,at/SR+.42,welcher?.7:.95]);};
   for(const t of T){
    if(ruhe(t)||ende(t))continue;
    if(t.teil==='danach'){rufe(t,0,0,1);if(t.von<2)rufe(t,2,1,1);else if(t.i%2)rufe(t,2,1,1);}
@@ -166,7 +168,8 @@
    mix[i]=(platz[i]*(laute[i]+pfiff[i]+harfe[i]+kessel[i]+.8*echo+g*raum[i])+knall[i]+chor[i])*(i>aus?((n-i)/(n-aus))**1.5:1);
   }
   for(const w of ['T','G','D'])spiel[w].sort((a,b)=>a[0]-b[0]);
-  return {mix,spiel};
+  for(const w of ['T','G','D'])mund[w].sort((a,b)=>a[0]-b[0]);
+  return {mix,spiel,mund};
  }
  self.AT3STIL=self.AT3STIL||{};
  self.AT3STIL.western={band};

@@ -321,7 +321,7 @@ L4.start=function(o){if(gestartet)return L4;opt=o||{};var d=root.document,basis=
  if(root.ResizeObserver){var ro=new root.ResizeObserver(groesse);ro.observe(cv);beob.push(ro)}else root.addEventListener('resize',groesse);
  if(root.IntersectionObserver){var io=new root.IntersectionObserver(function(es){sichtbar=es[es.length-1].isIntersecting;if(sichtbar)neu()});io.observe(cv);beob.push(io)}
  d.addEventListener('visibilitychange',sichtWechsel);
- gestartet=true;groesse();cam.z=opt.zoom||Math.max(zmin,Math.min(zmax,.55));if(opt.fokus)L4.fokus(opt.fokus);else{grenzen()}
+ gestartet=true;if(opt.zmax>0)zmax=opt.zmax;groesse();cam.z=opt.zoom||Math.max(zmin,Math.min(zmax,.55));if(opt.fokus)L4.fokus(opt.fokus);else{grenzen()}
  if(/[?&]sf=mess\b/.test(root.location&&root.location.search||''))messAnzeige();
  neu();return L4};
 function sichtWechsel(){if(!root.document.hidden)neu()}

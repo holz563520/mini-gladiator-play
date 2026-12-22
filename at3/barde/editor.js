@@ -1,0 +1,107 @@
+// WAS DIE DATEI TUT: Bedienung des Lieder-Editors (editor.html, BARDE_FAHRPLAN.md): Liederliste, Abspielen, Nahaufnahme, Text zum Antippen. Die drei spielen mit derselben Regie wie im Spiel
+// (AT3AUFTRITT.vorfuehren), auf dem echten Spielfeld mit Boden und Markt. Neue Lieder im Liederbuch (barde-repertoire-en.json) stehen von selbst in der Liste, zweite Fassungen in FASSUNG, Kampflieder entstehen aus MELDUNG.
+// Gerechnet wird vor dem Auftritt (AT3GESANG.bereite), solange warten die drei. Kein Spielstand, kein Weltkern.
+(function(){
+'use strict';
+var V='66c332a6',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius'};
+var THEMA={lanista:'Über den Lanista',freiheit:'Freiheit',hunger:'Hunger',schlaf:'Schlaf',pfahl:'Der Pfahl',arena:'Arena'};
+var KLANG={spott:'Spottlied',trauer:'Trauerlied',marsch:'Siegesmarsch',klage:'Klage',freiheit:'Freiheitslied',wiege:'Schlaflied',seemann:'Shanty, flott','seemann-blau':'Shanty, betrunken',western:'Western, langsam',westerngalopp:'Western, Galopp',choral:'Mönchsgesang mit Beat','choral-still':'Mönchsgesang ohne Beat',
+ 'wild-techno':'Techno, hart','wild-techno-albern':'Techno, albern','wild-rock':'Rock',tausch:'Tauschtanz',vinum:'Tavernenlied, lateinisch',quid:'Pompöser Marsch, lateinisch',via:'Ballade, lateinisch','satz-luna':'Nachtlied, voller Klang','satz-luna-still':'Nachtlied, schlicht','satz-vox':'Chor, nur Stimmen','satz-vox-bordun':'Chor mit Bordun','satz-cras':'Tanzlied, sanfter Beginn','satz-cras-tanz':'Tanzlied, gleich voller Tanz'};
+// Zweite Fassungen: Lied → weitere Melodien
+var FASSUNG={shanty:['seemann-blau'],longstare:['westerngalopp'],playagain:['wild-techno-albern'],turnip:['choral-still'],luna:['satz-luna-still'],voxmuro:['satz-vox-bordun'],saltabimus:['satz-cras-tanz']};
+var INSTR={drehleier:'Drehleier',leier:'Leier',rahmentrommel:'Rahmentrommel',floete:'Knochenflöte'};
+// Beispielmeldungen in der Form des Weltkerns (barde.js), daraus dichten die Spielregeln dieselben Lieder wie im Spiel
+var MELDUNG=[
+  {"name":"Sieg","bericht":"Brutus besiegt Varro im Zweikampf (3 Totenköpfe) und schlägt ihm mit dem Schwert den Kopf ab.","seed":13,"m":{"nr":1,"id":"t-sieg","tag":1,"art":"arena","rang":1,"titel":"The Games","sieg":1,"sk":3,"wir":[["a","Brutus Ferox",0]],"die":[["b","Varro Lupus",1]],"taten":[["a","b","kopf","gladius"]],"w":{}}},
+  {"name":"Großer Sieg","bericht":"Crixus und Felix gewinnen gegen drei Gegner, der Kampf hatte 5 Totenköpfe. Crixus erschlägt Drusus mit der Axt, auch die anderen beiden sterben.","seed":25,"m":{"nr":1,"id":"t-gross","tag":1,"art":"arena","rang":1,"titel":"The Games","sieg":1,"sk":5,"wir":[["a","Crixus Gallus",0],["c","Felix Rutilus",0]],"die":[["b","Drusus Macer",1],["d","Cato Nerva",1],["e","Titus Corvus",1]],"taten":[["a","b","kill","axe"]],"w":{}}},
+  {"name":"Sieg mit Wunden","bericht":"Felix gewinnt gegen Crixus und schlägt ihm mit der Axt ein Glied ab. Crixus überlebt.","seed":5,"m":{"nr":1,"id":"c-wunden","tag":1,"art":"arena","rang":1,"titel":"The Games","sieg":1,"sk":3,"wir":[["a","Felix Rutilus",0]],"die":[["b","Crixus Gallus",0]],"taten":[["a","b","glied","axe"]],"w":{}}},
+  {"name":"Niederlage","bericht":"Marcellus verliert gegen Aquila (2 Totenköpfe). Ein Speer kostet ihn ein Glied, er überlebt.","seed":8,"m":{"nr":1,"id":"t-nieder","tag":1,"art":"arena","rang":1,"titel":"The Games","sieg":0,"sk":2,"wir":[["a","Marcellus Nerva",0]],"die":[["b","Aquila Vindex",0]],"taten":[["b","a","glied","spear"]],"w":{}}},
+  {"name":"Unentschieden","bericht":"Unentschieden: Flavius Varrus gegen Aelius Nerva.","seed":7,"m":{"nr":39,"id":"k39","tag":39,"art":"arena","rang":1,"titel":"","sieg":2,"sk":4,"wir":[["a0","Flavius Varrus",0]],"die":[["b0","Aelius Nerva",0]],"taten":[["b0","a0","umgehauen","club"]],"w":{"serie":0}}},
+  {"name":"Eigener Gefallener","bericht":"Titus verliert gegen Drusus und stirbt.","seed":15,"m":{"nr":1,"id":"c-tot","tag":1,"art":"arena","rang":1,"titel":"The Games","sieg":0,"sk":3,"wir":[["a","Titus Gallus",1]],"die":[["b","Drusus Macer",0]],"taten":[["b","a","kill","spear"]],"w":{}}},
+  {"name":"Tierfang geht schief","bericht":"Beim Tierfang verloren: Gaius Ferox (tot), Rufus Aurelius gegen zwei Grauwölfe.","seed":7,"m":{"nr":22,"id":"k22","tag":22,"art":"tierfang","rang":1,"titel":"","sieg":0,"sk":1,"wir":[["a0","Gaius Ferox",1],["a1","Rufus Aurelius",0]],"die":[["b0","Grey Wolf",0],["b1","Grey Wolf",0]],"taten":[["b1","a0","geteilt",""],["a1","b1","schaedel","long"]],"w":{"haushoch":1,"serie":-6}}},
+  {"name":"Neuer Gladiator","bericht":"Kein Kampf: Ein neuer Gladiator kommt ins Haus, er heißt Rufus.","seed":1,"m":{"nr":1,"id":"t-neu","tag":1,"art":"rekrut","rang":1,"titel":"Rufus Fortis","sieg":null,"sk":0,"wir":[["a","Rufus Fortis",0]],"die":[],"taten":[],"w":{}}},
+  {"name":"Waffe bekommt einen Namen","bericht":"Kein Kampf: Eine Waffe im Ludus bekommt ihren Namen.","seed":1,"m":{"nr":1,"id":"c-name","tag":1,"art":"waffenname","rang":1,"titel":"","sieg":null,"sk":0,"wir":[],"die":[],"taten":[],"w":{}}},
+  {"name":"Nichts passiert","bericht":"Kein Kampf, keine Neuigkeit: Es ist nichts passiert.","seed":13,"m":{"nr":1,"id":"t-leer","tag":1,"art":"leer","rang":1,"titel":"","sieg":null,"sk":0,"wir":[],"die":[],"taten":[],"w":{}}}];
+var STIL=[['lied','Lied des Dichters',function(l){return AT3REPERTOIRE.besetze(l,'TGD')}],['shanty','Shanty',function(l,m,s){return AT3REPERTOIRE.kampfshanty(l,m,s,true)}],['latein','Latein',function(l,m,s){return self.AT3KAMPFLATEIN&&AT3KAMPFLATEIN.lied(l,m,s)}],
+ ['techno','Techno',function(l,m,s){return self.AT3KAMPFTECHNO&&AT3KAMPFTECHNO.lied(l,m,s)}],['moench','Mönchsgesang',function(l,m,s){return self.AT3KAMPFCHORAL&&AT3KAMPFCHORAL.lied(l,m,s)}]];
+var AN=false,ctx=null,L=[],AKT=-1,LIED=null,MEL=null,LAUFT=0,NR=0,ZEILE=-9,WUERFEL={},KAM='alle',FEHLER='';
+
+// ── Laden ──
+function skript(u){return new Promise(function(ok,nein){var s=document.createElement('script');s.src=u+Q;s.onload=ok;s.onerror=function(){nein(new Error(u))};document.head.appendChild(s)})}
+function reihe(a){return a.reduce(function(p,u){return p.then(function(){return skript(u)})},Promise.resolve())}
+self.AT3SPIEL={kern:function(){return null},wahl:function(){return{seed:SEED}},stimme:function(){return{istAn:function(){return AN}}},ton:function(){return ctx}};
+function sag(s){$('stand').textContent=s;$('stand').hidden=!s}
+
+// ── Kamera ── alle: so nah, dass die drei samt Pfahl in die Bühne passen
+var NAH={alle:{x:891,y:1450,b:118,h:138},T:{x:872,y:1458,b:66,h:84},G:{x:915,y:1476,b:62,h:70},D:{x:905,y:1446,b:62,h:94}};
+function kamera(k){if(k)KAM=k;var n=NAH[KAM],c=L4.kamera(),z;if(!c.cw)return;z=Math.min(c.zmax,c.cw/n.b,(c.ch-46)/n.h);L4.kamera({x:n.x,y:n.y+23/z,z:z});blasen();      // 46: Knopfleiste unten in der Bühne
+ document.querySelectorAll('[data-nah]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.nah===KAM)})}
+
+// In der Nahaufnahme passt keine Sprechblase ins Bild, der Text steht darunter
+function blasen(){if(self.AT3AUFTRITT)AT3AUFTRITT.karte(!$('blasen').checked||KAM!=='alle')}
+
+// ── Liste ──
+function bauen(){var R=AT3REPERTOIRE.liste(),G={};
+ R.forEach(function(x){var g=THEMA[x.thema]||x.thema,f=[x.melodie].concat(FASSUNG[x.id]||[]);f.forEach(function(m){(G[g]=G[g]||[]).push({id:x.id,titel:x.titel,mel:m,erst:m===x.melodie,wer:x.wer,unter:KLANG[m]||MEL[m]&&MEL[m].name||m})})});
+ L=[];Object.keys(G).forEach(function(g){G[g].forEach(function(e){e.gruppe=g;L.push(e)})});
+ MELDUNG.forEach(function(k,i){var l=AT3DICHTER.lied(k.m,k.seed,[]);if(l)STIL.forEach(function(s){var x=s[2](l,k.m,k.seed);if(x)L.push({gruppe:'Über Kämpfe und Ereignisse: '+k.name,bericht:k.bericht,kampf:i,stil:s,titel:x.titel,wer:saenger(x),unter:s[1]})})});
+ var g='';L.forEach(function(e){if(e.gruppe!==g){g=e.gruppe;$('gruppe').add(new Option(g.replace('Über Kämpfe und Ereignisse: ','Kampf: '),g))}});malen()}
+function saenger(l){return['T','G','D'].filter(function(k){return l.zeilen.some(function(z){return z.wer.indexOf(k)>=0})})}
+function malen(){var el=$('liste'),s=$('suche').value.trim().toLowerCase(),g='',nur=$('gruppe').value;el.textContent='';L.forEach(function(e,i){if(nur&&e.gruppe!==nur||s&&(e.titel+' '+e.unter+' '+e.gruppe).toLowerCase().indexOf(s)<0)return;
+ if(e.gruppe!==g){g=e.gruppe;var h=document.createElement('h2');h.textContent=g;el.append(h);if(e.bericht){var p=document.createElement('p');p.className='leise';p.textContent=e.bericht;el.append(p);var w=document.createElement('button');w.textContent='Neu würfeln';w.style.marginBottom='6px';w.onclick=(function(k){return function(){wuerfeln(k)}})(e.kampf);el.append(w)}}
+ var b=document.createElement('button'),k=document.createElement('small');b.className='lied'+(i===AKT?' an':'');b.dataset.nr=i;b.textContent=e.titel;k.textContent=e.unter+' · '+e.wer.map(function(x){return W[x]}).join(', ');b.append(k);b.onclick=function(){waehle(i);start()};el.append(b)});
+ if(!el.firstChild)el.textContent='Kein Lied mit diesem Namen.'}
+// Andere Worte über denselben Kampf
+function wuerfeln(k){WUERFEL[k]=(WUERFEL[k]||0)+1;var m=MELDUNG[k],seed=m.seed+WUERFEL[k]*101,l=AT3DICHTER.lied(m.m,seed,[]);L.forEach(function(e){if(e.kampf!==k)return;var x=e.stil[2](l,m.m,seed);if(x){e.titel=x.titel;e.seed=seed;e.wer=saenger(x)}});malen();if(AKT>=0&&L[AKT].kampf===k&&!LAUFT)waehle(AKT)}
+
+// ── Das gewählte Lied mit den Einstellungen ──
+function kopie(l){var n={},k;for(k in l)n[k]=l[k];return n}
+function lied(e){var l,m,s;if(e.kampf!=null){m=MELDUNG[e.kampf];s=e.seed||m.seed;l=e.stil[2](AT3DICHTER.lied(m.m,s,[]),m.m,s)}else{l=AT3REPERTOIRE.lied(e.id,SEED);if(l&&!e.erst){l=kopie(l);l.melodie=e.mel;l.bpm=MEL[e.mel]&&MEL[e.mel].bpm||l.bpm}}
+ if(!l)return null;var fest=/^(satz|wild)-/.test(l.melodie),h=[];
+ if($('band').value){if(fest)h.push('Dieses Lied ist fest für seine Sänger geschrieben, die Besetzung bleibt.');else{if(l.id)l=AT3REPERTOIRE.besetze(l,$('band').value);else l=besetze(l,$('band').value);if(saenger(l).join('')!==$('band').value)h.push('In diesem Lied hat nicht jeder Gewählte eine Zeile.')}}
+ if($('instrumente').checked){m=AT3REPERTOIRE.wechsel(l,SEED,true);if(m)l=m;else h.push('Dieses Lied hat schon seinen eigenen Klang, die Instrumente bleiben.')}
+ $('hinweis').textContent=h.join(' ');return l}
+// Kampflieder haben schon Sänger: Zeilen eines Fehlenden übernimmt der Erste
+function besetze(l,w){l=kopie(l);l.zeilen=l.zeilen.map(function(z){z=kopie(z);z.wer=z.wer.filter(function(k){return w.indexOf(k)>=0});if(!z.wer.length)z.wer=[w[0]];if(z.wer.length<2&&z.art==='zusammen')z.art='solo';return z});return l}
+function waehle(i){AKT=i;LIED=lied(L[i]);ZEILE=-9;$('titel').textContent=LIED?LIED.titel+' · '+L[i].unter:'Dieses Lied gibt es gerade nicht.';$('jetzt').textContent='';$('lauf').firstChild.style.width=0;var T=$('text');T.textContent='';
+ if(LIED)LIED.zeilen.forEach(function(z,n){var b=document.createElement('button'),k=document.createElement('b');k.textContent=z.wer.join('+');b.append(k,z.text);if(z.sinn){var s=document.createElement('i');s.textContent=z.sinn;b.append(s)}b.onclick=function(){start(n)};T.append(b)});
+ document.querySelectorAll('.lied').forEach(function(b){b.classList.toggle('an',+b.dataset.nr===i)});knopf()}
+function knopf(){var b=$('spielen');b.disabled=!self.AT3AUFTRITT||!LIED;b.textContent=LAUFT?'■ Aufhören':'▶ Abspielen'}
+
+// ── Abspielen ── LAUFT: 0 still, 1 rechnet, 2 auf der Bühne
+function still(){NR++;LAUFT=0;AT3AUFTRITT.schweig();sag('');knopf()}
+function warte(ms){return new Promise(function(f){setTimeout(f,ms)})}
+function start(ab){if(!LIED||!self.AT3AUFTRITT)return;ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();AN=true;
+ var nr=++NR,l=LIED,t0=performance.now(),G=self.AT3GESANG;if(LAUFT===2)AT3AUFTRITT.schweig();LAUFT=1;FEHLER='';knopf();
+ (G?Promise.resolve():skript('gesang.js')).then(function(){G=self.AT3GESANG;G.ein(ctx);
+  var u=setInterval(function(){if(nr!==NR){clearInterval(u);return}sag('Das Lied wird gerechnet … '+Math.round((performance.now()-t0)/1000)+' s')},250);
+  return G.bereite(l,SEED).then(function(){clearInterval(u)},function(e){clearInterval(u);if(e.grund==='ersetzt')throw e;FEHLER='Ohne Ton: '+({langsam:'Dieses Gerät rechnet zu langsam.',aus:'Der Gesang ist ausgeschaltet.'}[e.grund]||e.message)})}).then(function(){
+  if(nr!==NR)return;blasen();
+  var zu={};['T','G','D'].forEach(function(k){zu[k]=99});      // wer nicht singt, hört zu
+  return(function los(){if(nr!==NR)return;if(!AT3AUFTRITT.vorfuehren(l,{ab:ab|0,sofort:ab>0,verschlafen:$('schlaf').checked,zu:zu}))return warte(200).then(los);LAUFT=2;sag(FEHLER||(G.zustand().nurTullius&&saenger(l).length>1?'Dieses Gerät ist zu langsam für alle drei: Tullius singt allein.':''));knopf()})()
+ }).catch(function(e){if(nr!==NR)return;LAUFT=0;sag('Das ging nicht: '+(e&&e.message||e));knopf()})}
+function weiter(d){var B=Array.prototype.map.call(document.querySelectorAll('.lied'),function(b){return+b.dataset.nr}),i=B.indexOf(AKT);if(!B.length)return;waehle(B[(i+d+B.length)%B.length]);start()}
+// Anzeige: läuft nur mit, gespielt wird in auftritt.js
+function anzeige(){if(LAUFT===2){var z=AT3AUFTRITT.zustand(),l=AT3AUFTRITT.lage(),i;
+  if(l){if(l.zeile!==ZEILE){ZEILE=l.zeile;$('jetzt').textContent='';if(ZEILE>=0){var q=l.lied.zeilen[ZEILE],b=document.createElement('b');b.textContent=(l.wer||q.wer).map(function(k){return W[k]}).join(', ')+': ';$('jetzt').append(b,q.text)}
+    Array.prototype.forEach.call($('text').children,function(b,n){b.classList.toggle('an',n===ZEILE)})}
+   i=z.ton&&AT3GESANG.lage();$('lauf').firstChild.style.width=(i?100*i.t/i.dauer:100*(ZEILE+1)/l.lied.zeilen.length)+'%'}
+  else if(z.phase==='stimmen')$('jetzt').textContent='Sie stimmen die Instrumente …';
+  else if(z.phase==='bogen'){$('jetzt').textContent='Applaus, bitte.';$('lauf').firstChild.style.width='100%'}
+  else if(z.phase==='pause'){still();$('jetzt').textContent='';if($('folge').checked)weiter(1)}}
+ requestAnimationFrame(anzeige)}
+
+// ── Bedienung ──
+$('spielen').onclick=function(){if(LAUFT)still();else start()};$('vor').onclick=function(){weiter(1)};$('zurueck').onclick=function(){weiter(-1)};$('suche').oninput=malen;
+document.querySelectorAll('[data-nah]').forEach(function(b){b.onclick=function(){kamera(b.dataset.nah)}});
+$('blasen').onchange=blasen;$('gruppe').onchange=malen;
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){$('unten').dataset.tab=b.dataset.tab;document.querySelectorAll('#tabs button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+['band','instrumente','schlaf'].forEach(function(n){$(n).onchange=function(){if(AKT<0)return;var war=LAUFT;waehle(AKT);if(war)start()}});
+window.addEventListener('resize',function(){if(self.L4)kamera()});
+
+var H='../ludus/';
+reihe([H+'kern.js',H+'orte.js',H+'boden.js',H+'markt.js',H+'grund.js',H+'gespraeche.js',H+'tippen.js']).then(function(){L4.start({el:$('buehne'),titel:'Die Skeleton Crew am Pfahl',zmax:6});$('buehne').append($('stand'));kamera();
+ return reihe([H+'barde.js',H+'barde-trio.js',H+'barde-haende.js','dichter.js','repertoire.js'])}).then(function(){return Promise.all([L4BARDE.bereit,L4BARDETRIO.bereit,AT3REPERTOIRE.lade('../'),AT3DICHTER.lade('../'),fetch('melodien.json'+Q).then(function(r){return r.json()}).then(function(j){MEL=j.melodien})])}).then(function(a){
+ if(!a[0]||!a[1])throw new Error('Die Figuren fehlen.');L4BARDE._nacht(false);L4BARDETRIO._nacht(false);L4BARDE.fuellung(80);return skript('auftritt.js')}).then(function(){AT3AUFTRITT.schweig();bauen();kamera();sag('');waehle(0);anzeige();
+ self.AT3LIEDEREDITOR={liste:function(){return L},waehle:waehle,lied:function(){return LIED},start:start,still:still,zustand:function(){return{lauft:LAUFT,nr:AKT,fehler:FEHLER}}}}).catch(function(e){console.error(e);sag('Der Editor konnte nicht laden: '+(e&&e.message||e))});
+})();

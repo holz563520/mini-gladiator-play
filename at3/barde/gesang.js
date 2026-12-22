@@ -20,7 +20,7 @@
 // Zu langsam: rechnet das Gerät länger als es singt, lehnt bereite() ab und bleibt für diese Sitzung dabei. Notausschalter ?bd=0, ?bd4=0.
 (function(){
 'use strict';
-var V='0807e0ee', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
+var V='66c332a6', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
 var hier=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
 var AUS=/[?&]bd4?=0(&|$)/.test(location.search||'');
 var worker=null, ctx=null, regler=null, pegel=1, seq=0, lieder=[], jetzt=null, neu=null, takt=0, ruhe=0, toene={}, klingt=[];
@@ -149,6 +149,8 @@ function lage(){var A=jetzt;if(!A)return null;if(A.davor&&!A.davor.vorbei&&ctx.c
   for(i=0;i<s.silben.length&&s.silben[i][0]<=z;i++){R.silbe=i;R.text=s.silben[i][2]}}
  a=bisher(K.schlag,z);R.schlagNr=a;if(a){var h=K.schlag[a-1],f=Math.exp(-(z-h[0])/.12);R.schlag=h[1]*f;R.kette=h[2]*f}
  if(K.spiel)for(n in K.spiel){a=bisher(K.spiel[n],z);if(a){h=K.spiel[n][a-1];R.schlaege[n]=h[1]*Math.exp(-(z-h[0])/.12)}}else R.schlaege.T=R.schlag;
+ // Pfiffe und Zwischenrufe des Klangstils: nur der Mund im Bild, mund und silbe bleiben bei der gesungenen Zeile
+ if(K.rufe)for(n in K.rufe){a=bisher(K.rufe[n],z);if(a&&(h=K.rufe[n][a-1])[1]>z)R.stimmen[n]=Math.max(R.stimmen[n],h[2]*Math.min(1,(z-h[0])/.05,(h[1]-z)/.05))}
  return R}
 
 document.addEventListener('visibilitychange',function(){if(document.hidden)stopp(true)});

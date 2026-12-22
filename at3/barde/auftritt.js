@@ -150,6 +150,9 @@ var WZ='';
 function abbau(){var A=Z.auf;if(!A||A.weg)return;A.weg=true;if(Z.ph!=='bogen')werkzeug(null);stumm();['G','D'].forEach(function(k){if(A.band.indexOf(k)>=0&&!schlaeft(k))stelleHin(k,'sitzen')})}
 // Vorher schon wählen und rechnen lassen, damit niemand minutenlang stimmt
 function vorbereiten(wunsch){VOR=auftritt(null,wunsch)||null;if(VOR&&VOR.auf.werkzeug&&root.L4BARDEHAENDE)root.L4BARDEHAENDE.lade(werkzeugVon(VOR.auf));if(!VOR||VOR.auf.band.join()==='T'&&!wunsch||!stimme())return null;var v=VOR;return skript('gesang.js','AT3GESANG').then(function(G){if(v===VOR&&G&&G.ein(spiel().ton()))return G.bereite(v.lied,seed())}).catch(function(){})}
+// Für den Lieder-Editor (editor.html): genau dieses Lied, dieselbe Regie. o = {ab: Zeile, sofort: ohne langes Stimmen, verschlafen: Dormius darf Einsätze verpassen, zu: {G: -1}} (Nebenrollen wie in nebenrollen). false = noch nicht geladen. Danach schweig(), sonst singt er nach der Pause selbst weiter
+function vorfuehren(l,o){o=o||{};laden();if(DA!==2||!REP||!l)return false;var t=jetzt(),V=o.verschlafen?verschlafe(l,zufall):{lied:l,aus:{},n:0},A=nebenrollen(V,saenger(l)),k,m={nr:-(++LEER),id:'editor-'+LEER,tag:heute(),art:'eigen',eigen:l.id||'editor',rang:5,titel:l.titel,sieg:null,sk:0,wir:[],die:[],taten:[],w:{}};
+ for(k in o.zu||{})if(A.zu[k]!=null)A.zu[k]=o.zu[k];if(Z.ph==='singen'||Z.ph==='ende'||Z.ph==='stimmen')unterbrich(t);STUMM=null;DOCH=heute();STILL='';WUNSCH=null;REST=o.ab>0?{m:m,zeile:o.ab,t:t,lied:V.lied,auf:A}:null;VOR=REST?null:{m:m,lied:V.lied,auf:A,neu:true};stimmen(t);if(o.sofort)Z.runde=t-STIMMEN+550;return true}
 function stimmen(t){var m,ab=0,r=REST,l,A=null,F=null,neu=false;REST=null;
  if(REP&&!ALLEIN){
   if(r&&!WUNSCH&&t-r.t<120000&&r.lied){m=r.m;l=r.lied;A=r.auf;ab=r.zeile}
@@ -225,6 +228,7 @@ root.AT3AUFTRITT={
  lage:function(){if(Z.ph!=='singen'&&Z.ph!=='ende')return null;var l=stand(jetzt());if(!l||l.ende)return null;var v=Z.ab&&l.zeile<Z.ab;var R={lied:Z.lied,zeile:v?-1:l.zeile,silbe:v?-1:l.silbe,singt:true,ton:Z.ton,nr:Z.m.nr};if(Z.auf)R.wer=R.zeile<0?[]:werJetzt(R.zeile).slice();return R},
  karte:function(an){KARTE=!!an;if(an)stumm();return KARTE},
  singe:function(nr){var m=nr==null?Z.m:vonNr(nr);if(!m)return false;STUMM=null;DOCH=heute();REST=null;VOR=null;var t=jetzt();if(Z.ph==='singen'||Z.ph==='stimmen')unterbrich(t);REST=null;WUNSCH=m;NAECHST=t;if(Z.ph!=='bogen')phase('pause',t);return true},
+ vorfuehren:vorfuehren,
  schweig:function(){STUMM=heute();DOCH=null;if(Z.ph!=='pause')unterbrich(jetzt());REST=null;VOR=null;return true},
  lieder:function(){return(DAT&&DAT.L||[]).slice().sort(function(a,b){return b.nr-a.nr}).map(function(m){return{nr:m.nr,tag:m.tag,art:m.art,lied:GEDICHT[m.id]||null,mal:MAL_[m.id]||0}})},
  zustand:function(){return{phase:Z.ph,grund:M.grund,ton:Z.ton,naechst:NAECHST==null?null:NAECHST-jetzt(),meldung:Z.m,titel:Z.lied&&Z.lied.titel,mess:M,bd1:!!DAT,geladen:DA===2,rest:REST&&REST.zeile,auf:Z.auf,trio:!!REP,zahl:ZAHL.slice(),eigene:EIGENE.slice()}},

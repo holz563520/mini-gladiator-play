@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Lieder-Editor: The Skeleton Crew</title>
+<!-- WAS DIE DATEI TUT: Lieder-Editor (BARDE_FAHRPLAN.md): alle Lieder von Tullius, Gluttonius und Dormius abspielen und ihnen dabei zusehen. Echte Figuren, echtes Spielfeld (nur Boden und Markt), echte Regie aus auftritt.js, Bedienung in editor.js.
+     Im Master-Editor unter „Ton“ verlinkt. Schreibt nichts in einen Spielstand. -->
+<style>
+@font-face{font-family:'AT3 Text';src:url(../fonts/at3-text-vt323.woff) format('woff');font-display:swap}
+:root{--papier:#17110c;--tinte:#e8d9b5;--gold:#e0b565;--rand:#6b5537;--dunkel:#2a1d14;--nacht:#241910;--blut:#c8553d}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--papier);color:var(--tinte);font:16px/1.4 'Courier New',monospace}
+main{max-width:1240px;margin:auto;padding:0 10px 30px}h1{font-size:16px;margin:6px 0;white-space:nowrap;color:var(--gold)}h2{font-size:16px;margin:18px 0 6px;color:var(--gold)}p{margin:6px 0}
+#oben{position:sticky;top:0;z-index:5;background:var(--papier);padding-bottom:6px;border-bottom:3px solid var(--rand)}
+#buehne{position:relative;height:46vh;height:46dvh;min-height:240px;border:3px solid var(--rand);background:var(--nacht);overflow:hidden}
+#buehne .l4rahmen{position:absolute;inset:0}#buehne canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:grab}
+#stand{position:absolute;left:0;right:0;top:0;padding:5px 8px;background:rgba(23,17,12,.82);font-size:14px;pointer-events:none}
+#titel{font-weight:bold;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:6px 0 0}#jetzt{min-height:2.8em;margin:2px 0}#jetzt b{color:var(--gold)}
+#lauf{height:8px;background:var(--dunkel);margin:2px 0 6px}#lauf i{display:block;height:100%;width:0;background:var(--gold)}
+button,select,input[type=search]{font:inherit;min-height:44px;color:#f2dfb3;background:#3a2817;border:2px solid var(--rand);padding:6px 10px;border-radius:0}button{cursor:pointer;font-weight:bold}button:disabled{opacity:.45}button[aria-pressed=true]{background:var(--gold);color:#17110c}
+.reihe{display:flex;gap:6px;flex-wrap:wrap}.reihe>button{flex:1 1 auto}#spielen{background:#7a2a1e}
+.nah,#stand{z-index:2}.nah{position:absolute;left:0;right:0;bottom:0;gap:0!important;flex-wrap:nowrap!important}.nah button{min-height:44px;font-size:14px;padding:4px 2px;background:rgba(42,29,20,.88);border-width:2px 1px 0}.nah button[aria-pressed=true]{background:var(--gold)}
+#tabs{margin-top:6px}#tabs button{min-height:44px;padding:4px;background:var(--dunkel)}#tabs button[aria-pressed=true]{background:var(--gold)}.filter{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.filter select{width:100%;min-width:0}
+@media(max-width:899px){#unten[data-tab=lieder] #rechts,#unten[data-tab=text] #sLieder,#unten[data-tab=text] #sOpt,#unten[data-tab=opt] #sLieder,#unten[data-tab=opt] #sText{display:none}}
+.wahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 14px}.wahl label{display:flex;align-items:center;gap:9px;min-height:44px}.wahl input{width:22px;height:22px;accent-color:var(--gold)}.wahl select{flex:1;min-width:0}
+input[type=search]{width:100%;background:var(--dunkel)}
+.lied{display:block;width:100%;text-align:left;margin:0 0 5px;background:var(--dunkel);font-weight:normal}.lied small{display:block;color:#b9a67c;font-size:13px}.lied.an{border-color:var(--gold);background:#3a2817}
+#text button{display:block;width:100%;text-align:left;border:0;background:none;font-weight:normal;padding:5px 8px;min-height:44px;border-left:4px solid transparent}#text button.an{border-color:var(--gold);background:#3a2817}#text button b{color:var(--gold);display:inline-block;min-width:3.4em}#text i{display:block;color:#b9a67c;font-size:14px}
+.leise{color:#b9a67c;font-size:14px}a{color:var(--gold)}
+@media(min-width:900px){#tabs{display:none}#oben{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:start}#buehne{height:56vh}#unten{display:grid;grid-template-columns:3fr 2fr;gap:18px;align-items:start}}
+@media(max-height:560px) and (orientation:landscape){#oben{display:grid;grid-template-columns:3fr 2fr;gap:10px}#buehne{height:78vh;min-height:180px}}
+</style></head><body><main>
+<h1>Lieder-Editor · The Skeleton Crew</h1>
+<div id="oben"><div id="buehne"><div id="stand" role="status">Der Hof wird aufgebaut …</div>
+<div class="reihe nah"><button data-nah="alle" aria-pressed="true">Alle drei</button><button data-nah="T">Tullius</button><button data-nah="G">Gluttonius</button><button data-nah="D">Dormius</button></div></div>
+<div><p id="titel">Such dir unten ein Lied aus</p><p id="jetzt"></p><div id="lauf"><i></i></div>
+<div class="reihe"><button id="spielen" disabled>▶ Abspielen</button><button id="zurueck" aria-label="Voriges Lied">⏮</button><button id="vor" aria-label="Nächstes Lied">⏭</button></div>
+<div class="reihe" id="tabs"><button data-tab="lieder" aria-pressed="true">Lieder</button><button data-tab="text" aria-pressed="false">Text</button><button data-tab="opt" aria-pressed="false">Einstellungen</button></div></div></div>
+<div id="unten" data-tab="lieder"><div id="sLieder">
+<h2>Lieder</h2><div class="filter"><input type="search" id="suche" placeholder="Suchen" aria-label="Titel suchen"><select id="gruppe" aria-label="Gruppe"><option value="">Alle Lieder</option></select></div><div id="liste"></div></div>
+<div id="rechts"><div id="sOpt"><h2>Einstellungen</h2><div class="wahl">
+<label>Es singen<select id="band"><option value="">wie im Lied</option><option value="T">nur Tullius</option><option value="TG">Tullius, Gluttonius</option><option value="TD">Tullius, Dormius</option><option value="GD">Gluttonius, Dormius</option><option value="TGD">alle drei</option></select></label>
+<label><input type="checkbox" id="folge">danach das nächste Lied</label><label><input type="checkbox" id="blasen" checked>Sprechblasen</label>
+<label><input type="checkbox" id="instrumente">Instrumente tauschen</label><label><input type="checkbox" id="schlaf">Dormius verschläft Einsätze</label></div>
+<p id="hinweis" class="leise"></p><p class="leise"><a href="probe.html">Zur Hörprobe</a> (Stimmen vergleichen, Rechenzeit messen)</p></div>
+<div id="sText"><h2>Text</h2><p class="leise">Zeile antippen: ab dort singen.</p><div id="text"></div></div></div></div>
+</main>
+<script src="editor.js?v=66c332a6"></script></body></html>
