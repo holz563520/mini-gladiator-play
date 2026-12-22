@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='b8d1d617';
+var BUILD='e75d6579';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -78,6 +78,7 @@ var BUILD='b8d1d617';
   s.onload=()=>{fertig++;balken();if(blob[n])URL.revokeObjectURL(blob[n]);if(i===DATEIEN.length-1)setTimeout(bereit,0);};s.onerror=()=>fehler(n+' konnte nicht geladen werden');document.body.appendChild(s);
   if(n==='hund'){const h=document.createElement('script');h.async=false;h.src='hundenamen.js?v='+V;document.body.appendChild(h);}/* HD1: englische Rassennamen */
   if(n==='schild-art'){const h=document.createElement('script');h.async=false;h.src='../guertel-art.js?v='+V;document.body.appendChild(h);}/* GU2: Gürtel; fehlt die Datei, bleibt das braune Band */
+  if(n==='injury-shots'){const h=document.createElement('script');h.async=false;h.src='../guertel-nah.js?v='+V;h.onerror=()=>console.warn('guertel-nah');document.body.appendChild(h);}/* GU5: Gürtel in den Nahaufnahmen */
   if(n==='koennen-spiel'){const h=document.createElement('script');h.async=false;h.src='kampfansturm.js?v='+V;document.body.appendChild(h);}/* Ansturm: Waffe schwingt nach hinten, Gebrüll; ?ansturm=0 */
   if(n==='koennen-spiel'&&!/[?&]ankunft=0(?![0-9])/.test(location.search)){const h=document.createElement('script');h.async=false;h.src='kampfankunft.js?v='+V;document.body.appendChild(h);}/* Schlag bei der Ankunft; ?ankunft=0 */}));
 

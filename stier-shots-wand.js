@@ -30,7 +30,7 @@ const act=id=>M.s.battle?.actors.find(a=>a.id===id);
 T.WAND_KEYS={wallPin:['impact','press','ribs','release','slide','down','rise'],hornSnap:['crack','spin','stagger'],groundGore:['lower','drive','toss','drop','after']};
 
 // ---------------------------------------------------------------- Rüstung an einer Stelle (aus den Gegenständen)
-function armorAt(g,part){try{for(const i of M.armorItems(g)||[]){const d=M.definition?.(i);if(d?.parts?.includes(part)){const lk=M.itemLook?.(i)||{},mat=['leather','medium'].includes(i.material)?i.material:'metal';
+function armorAt(g,part){try{const L=M.armorItems(g)||[],GU=L.some(i=>i.def==='belt')?[...L.filter(i=>i.def!=='belt'),...L.filter(i=>i.def==='belt')]:L;/* GU5: Brustpanzer vor Gürtel */for(const i of GU){const d=M.definition?.(i);if(d?.parts?.includes(part)){const lk=M.itemLook?.(i)||{},mat=['leather','medium'].includes(i.material)?i.material:'metal';
   return {mat,col:mat==='metal'?(lk.metal||'#9aa3a8'):(lk.leather||'#7b5a38'),def:i.def};}}}catch{}return null;}
 T.wandArmorAt=armorAt;
 // alle getragenen Teile (für Test und Anzeige): Rüstungsteile, Schild, Waffe

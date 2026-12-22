@@ -33,8 +33,9 @@ function piece(i,haut=null){if(!i)return null;const NG=i.modell&&M.modellRuestun
 const SLOT={helm:'helm',chestplate:'chest',leftshoulder:['sh',1],rightshoulder:['sh',0],leftarm:['arm',1],rightarm:['arm',0],leftleg:['leg',1],rightleg:['leg',0]};
 const KC=new WeakMap();
 function kit(g,fresh=false){if(!g)return null;const c=KC.get(g);if(!fresh&&c&&c.when>performance.now()-500)return c.k;// kurz gemerkt: die Ausrüstung ändert sich mitten in einer Nahaufnahme nicht
- const k={helm:null,chest:null,sh:[null,null],arm:[null,null],leg:[null,null],shield:null,weapon:null,belt:null,skirt:null};
+ const k={helm:null,chest:null,sh:[null,null],arm:[null,null],leg:[null,null],shield:null,weapon:null,belt:null,skirt:null};let gu=null;
  if(!off){let items=[];try{items=M.armorItems(g)||[];}catch{}
+  if(M.beltNah)gu=M.beltNah.von(g);
   for(const i of items){const sl=i.def||i.id,s=Object.hasOwn(SLOT,sl)?SLOT[sl]:null;if(!s)continue;const p=piece(i,g.appearance?.skin);if(!p)continue;if(Array.isArray(s))k[s[0]][s[1]]=p;else k[s]=p;}
   try{const sh=M.gear?.(g,'shield');if(sh){let lk={};try{lk=M.itemLook(sh)||{};}catch{}k.shield={def:sh.def||'roundshield',wood:hx(lk.wood)||'#7b5a38',metal:hx(lk.metal)||'#9aa3a8',edge:hx(lk.edge)||'#c9d2d6',trim:hx(lk.trim)||'#59432f',cloth:hx(lk.cloth)||'#695c46'};if(sh.modell)k.shield.stueck=sh;}}catch{}
   try{const w=M.gear?.(g,'secondary')||M.gear?.(g,'weapon');if(w){let lk={};try{lk=M.itemLook(w)||{};}catch{}k.weapon={def:w.def||'gladius',metal:hx(lk.metal)||'#a9b2b6',edge:hx(lk.edge)||'#e6ecee',trim:hx(lk.trim)||'#59432f'};if(w.modell)k.weapon.stueck=w;}}catch{}}
@@ -42,10 +43,11 @@ function kit(g,fresh=false){if(!g)return null;const c=KC.get(g);if(!fresh&&c&&c.
  const A=g.appearance||{},ch=k.chest;
  k.belt={col:ch?(ch.mat==='metal'?ch.trim:ch.dark):'#3a2a22',stud:ch?ch.stud:'#8c7861',plates:!!ch&&ch.mat!=='leather',straps:!!ch&&ch.q>=1};
  k.skirt={col:hx(ch?.cloth)||hx(A.cloth)||'#665748'};
+ if(gu){k.belt.stueck=gu;k.gurt=piece(gu,A.skin);}/* GU5: der getragene Gürtel (guertel-nah.js); ohne ihn der vom Brustpanzer abgeleitete */
  KC.set(g,{k,when:performance.now()});return k;}
 // Körperstelle des Spiels → Teil
 function at(k,part){if(!k)return null;const p=String(part||'');
- if(p==='chest'||p==='belly'||p==='back'||p==='groin')return p==='groin'?null:k.chest;
+ if(p==='chest'||p==='belly'||p==='back'||p==='groin')return p==='groin'?null:k.chest||(p==='belly'&&k.gurt||null);
  if(p==='head'||p==='neck')return k.helm;if(p==='ls')return k.sh[1];if(p==='rs')return k.sh[0];
  if(/^l(ua|fa|h)$/.test(p))return k.arm[1];if(/^r(ua|fa|h)$/.test(p))return k.arm[0];if(/^l(t|sh|f)$/.test(p))return k.leg[1];if(/^r(t|sh|f)$/.test(p))return k.leg[0];return null;}
 function ramp(t){if(t.rp)return t.rp;const b=t.base,m=t.mat==='metal';return t.rp=[mix(b,'#000000',.62),mix(b,'#000000',.38),mix(b,'#000000',.17),b,mix(b,'#ffffff',m?.22:.12),m?mix(t.edge,'#ffffff',.25):mix(b,'#ffffff',.26)];}
@@ -65,14 +67,16 @@ function pauldron(put,cx,y0,w,sd,t){if(!t)return;if(t.ng){t.ng.schulterNah(put,t
    let c=(Math.abs(u)>.92||y>=top+h)?L[0]:y<arc+1.2?(j===0?t.edge:L[Math.min(5,ti+1)]):L[cl(ti,1,5)];
    if(t.mat==='leather'&&j===0&&y>=top+h-1)c=t.trim;if(t.q>=2&&Math.abs(x-cx-sd*hw*.55)<1.2&&Math.abs(y-(top+3))<1.2)c=t.stud;put(x,y,c);}}}
 // Gürtel (rows Zeilen ab y) mit Beschlägen, Schnalle in der Mitte; mid, hw: Mitte und halbe Breite der Hüfte
-function belt(put,mid,hw,y,k,seed=0,rows=8){const b=k?.belt||{col:'#3a2a22',stud:'#8c7861'},R=[mix(b.col,'#000000',.45),b.col,mix(b.col,'#ffffff',.14)];
+// GU5: Zeilenmaler des getragenen Gürtels für Männer, deren Arme zeilenweise darüberkommen; null ohne Gürtel
+const guertel=(mid,hw,y,k,bis,schnitt)=>k?.belt?.stueck?M.beltNah?.zeilen(k.belt.stueck,mid,hw,y,bis,schnitt)||null:null;
+function belt(put,mid,hw,y,k,seed=0,rows=8){const b=k?.belt||{col:'#3a2a22',stud:'#8c7861'};if(b.stueck)return;/* GU5: malt guertel() */const R=[mix(b.col,'#000000',.45),b.col,mix(b.col,'#ffffff',.14)];
  for(let r=0;r<rows;r++)for(let x=Math.round(mid-hw);x<=Math.round(mid+hw);x++){const u=(x-mid)/hw;let c=r===0||r===rows-1?R[0]:u<-.6?R[2]:R[1];
   if(b.plates&&r>0&&r<rows-1){const m=((x-mid)%12+12)%12;if(m>=2&&m<10){c=r===1?mix(b.stud,'#ffffff',.25):r===rows-2?mix(b.stud,'#000000',.35):b.stud;if(m===5&&r===rows>>1)c=mix(b.stud,'#000000',.5);}}
   if(Math.abs(x-mid)<4&&r>0&&r<rows-1)c=r===1||Math.abs(x-mid)<1?'#e0c27a':'#b89a5a';if(Math.abs(u)>.97)c=R[0];put(x,y+r,c);}}
 // Schurz ab Zeile y bis y+h (unten ausgefranst), darüber Riemen mit Nieten (Baltea), wenn der Brustpanzer welche hat
-function skirt(put,mid,hw,y,h,k,seed=0){const col=k?.skirt?.col||'#665748',b=k?.belt;
+function skirt(put,mid,hw,y,h,k,seed=0){const col=k?.skirt?.col||'#665748',b=k?.belt;if(b?.stueck){y-=8;h+=8;}/* GU5: Stoff auch hinter dem Gürtel, sonst klafft der Schnitt schwarz */
  for(let x=Math.round(mid-hw);x<=Math.round(mid+hw);x++){const u=(x-mid)/hw,l=h-Math.round(hsh(seed+x*.37)*5);for(let j=0;j<l;j++){let c=Math.abs(u)>.92?mix(col,'#000000',.4):u>.3||(x-mid)%17===0?mix(col,'#000000',.22):u<-.5?mix(col,'#ffffff',.1):col;if(j===l-1)c=mix(col,'#000000',.45);put(x,y+j,c);}}
- if(!b?.straps)return;const n=7,sp=hw*1.1/n;for(let i=0;i<n;i++){const sx=Math.round(mid-hw*.55+i*sp),L=Math.round(h*.72+hsh(seed+i)*6);
+ if(!b?.straps||b.stueck)return;/* GU5: der echte Gürtel bringt seine Riemen mit */const n=7,sp=hw*1.1/n;for(let i=0;i<n;i++){const sx=Math.round(mid-hw*.55+i*sp),L=Math.round(h*.72+hsh(seed+i)*6);
   for(let j=0;j<L;j++)for(let d=-2;d<=2;d++){let c=Math.abs(d)===2?mix(b.col,'#000000',.4):d<0?mix(b.col,'#ffffff',.12):b.col;if(j%9===4&&Math.abs(d)<2)c=d<0?mix(b.stud,'#ffffff',.3):b.stud;if(j>=L-4&&Math.abs(d)<2)c=j===L-1?mix(b.stud,'#000000',.4):b.stud;put(sx+d,y+j,c);}}}
 // Waffe: Griff in der Faust (Knauf hinter der Faust), Parierstange, Klinge bzw. Schaft mit Kopf in Richtung ang. Maße in cm × 2,05 (Gladius 50 cm Klinge, Speer 2 m)
 const WF={dagger:['blade',22,2.2],short:['blade',42,2.8],gladius:['blade',50,3],long:['blade',75,2.6],greatsword:['blade',100,3.2],axe:['axe',58,0],doubleaxe:['axe2',80,0],throwaxe:['axe',40,0],
@@ -121,5 +125,5 @@ function shieldFlat(put,c,k,flach=.55){const s=k?.shield;if(!s)return;const W=26
 const platzhalter=()=>{let n=0;return Object.defineProperty({def:'__proto__',id:'ohneHelm'},'helm',{get:()=>n++%2===0});};
 function nackt(g,was='alles'){if(!g)return g;let items=[];try{items=M.armorItems(g)||[];}catch{}const helm=items.some(i=>i.def==='helm'),armor=was==='alles'?(helm?{helm:platzhalter()}:{}):Object.fromEntries(items.map((i,k)=>[k,i]));
  return {...g,enemyGear:{weapon:null,secondary:null,shield:null,armor}};}
-window.NAH_RUESTUNG={PXCM,off,kit,at,ramp,px,pauldron,belt,skirt,weapon,shield,knee,foot,shieldFlat,nackt,WF,mix};
+window.NAH_RUESTUNG={PXCM,off,kit,at,ramp,px,pauldron,belt,guertel,skirt,weapon,shield,knee,foot,shieldFlat,nackt,WF,mix};
 })();

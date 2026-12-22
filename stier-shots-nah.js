@@ -94,7 +94,9 @@ function paintNah(cv,e){layers();const ctx=cv.getContext('2d'),W=cv.width,H=cv.h
  try{M.faceShot.records?.().delete(gF);}catch{}
  if(!e.bodyCv){const c=mk(RW,MH),q=c.getContext('2d'),dd=fq.getImageData(0,FH-1,FW,1).data;let l=-1,r=-1;for(let x=0;x<FW;x++)if(dd[x*4+3]>200){if(l<0)l=x;r=x;}
   e.ext=l>=0?[MXF+l,MXF+r]:null;impLegs(q,e,e.ext);manBody(q,e,e.ext,MH);e.bodyCv=c;}
- if(ev(e,'mann')){mq.drawImage(e.bodyCv,0,0);mq.drawImage(gF,MXF,MYF);}
+ // GU5: beim Aufschlitzen reißt das Horn den getragenen Gürtel durch (zweites Rumpfbild, einmal gemalt)
+ const auf=e.kind==='gut'&&e.kit?.belt?.stueck&&S.rip>.45;if(auf&&!e.bodyAuf){const c=mk(RW,MH),q=c.getContext('2d');e.gurtSchnitt={x:e.A.x*RS};impLegs(q,e,e.ext);manBody(q,e,e.ext,MH);e.gurtSchnitt=null;e.bodyAuf=c;}
+ if(ev(e,'mann')){mq.drawImage(auf?e.bodyAuf:e.bodyCv,0,0);mq.drawImage(gF,MXF,MYF);}
  const mark=ev(e,'spuren');if(mark&&!ARMP(e.part))e.marks(mq,e,S);if(ev(e,'arme'))paintArms(mq,e,S.hands||[null,null],S.hk||[0,0]);if(mark&&ARMP(e.part))e.marks(mq,e,S);
  const rq=gR.getContext('2d');rq.setTransform(1,0,0,1,0,0);rq.imageSmoothingEnabled=false;if(e.roh)rq.clearRect(0,0,RW,RH);else{rq.fillStyle='#000';rq.fillRect(0,0,RW,RH);}
  const cam=Math.round(((e.cam||0)-(S.camUp||0)+(e.kind==='swing'?0:.7*cl(m.y,0,70)))*RS)/* die Kamera geht mit, wenn er in die Knie geht oder sich hinsetzt (die Wunde bleibt im Bild) */,shx=e.roh?0:Math.round(rnd(-1,1)*e.shake*.6),shy=e.roh?0:Math.round(rnd(-1,1)*e.shake*.6);rq.translate(shx,shy-cam);e.camR=cam;

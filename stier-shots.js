@@ -288,6 +288,7 @@ function manBody(o,e,ext,yEnd=RH+8){const A=e.g?.appearance||{},skin=A.skin||'#c
  const hwB=half*.8-74*.12-1;
  if(KIT){if(!e.noArms){const [fx]=arm(-1,104);NR.weapon(p,[fx,y0+104],-Math.PI/2-.62,KIT);}// Waffe in seiner rechten Faust (Bildseite links), Spitze schräg nach oben außen gegen den Stier; die Faust malt darüber
   NR.skirt(p,mid,hwB,y0+82,Math.max(4,(e.hem||yEnd-y0)-82),KIT,e.seed||0);NR.belt(p,mid,hwB+1,y0+74,KIT,e.seed||0,8);}
+ const GZ=KIT?NR.guertel?.(mid,hwB+1,y0+74,KIT,e.hem?y0+e.hem:Math.min(yEnd,y0+128),e.gurtSchnitt||null):null;/* GU5: der getragene Gürtel, über dem Rumpf und unter den Armen */
  for(let y=y0;y<yEnd;y++){const dy=y-y0;
   const hw=dy<74?half*.8-dy*.12:half*.8-74*.12-1,bl=dy>=74&&dy<82,lo=dy>=82;if(e.hem&&dy>=e.hem){/* ST7b: unter dem Saum malt stier-shots die Beine */}else 
   if(!(KIT&&(bl||lo)))for(let x=Math.round(mid-hw);x<=Math.round(mid+hw);x++){const u=(x-mid)/hw;let c;
@@ -298,6 +299,7 @@ function manBody(o,e,ext,yEnd=RH+8){const A=e.g?.appearance||{},skin=A.skin||'#c
     else if(ar){if((dy%10===0&&Math.abs(u)<.85&&x%3===0)||(Math.abs(u)<.04))c=T.line;}
     else{const pec=Math.abs(dy-(20+Math.abs(u)*12))<1&&Math.abs(u)>.08&&Math.abs(u)<.78,ab=dy>34&&dy<72&&(Math.abs(u)<.03||((dy-34)%11===0&&Math.abs(u)<.28));if(pec||ab)c=shd;}}
    p(x,y,c);}
+  if(GZ)GZ(y,p);
   // Arme über dem Rumpf: rund schattiert wie ein Zylinder (Licht von links oben, Stufen mit Raster), Kante dunkel, Unterkante des Bizeps, Ellbogenfalte,
   // Muskelfurche am Unterarm, Fingerrillen an der Faust, Faust unten rund
   const TON=[line,shd,mixHex(skin,shd,.5),skin,mixHex(lit,skin,.5),lit],BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
@@ -375,7 +377,7 @@ function impMake(o){const V=o.victim,g=V?.g||o.g,b=o.bull,D=b?.stier||o.D||C.cre
  const spot=SPOT[o.spot]?o.spot:'belly',sp=SPOT[spot],back=spot==='back',hb=b?.fig?.hornBr||b?.hornBr||null;
  const e={kind:'impale',g,team:V?.team??1,victim:V,bull:b,D,spot,sp,back,lead,side,toss:o.toss==='fling'?'fling':'toss',below:!!o.below,kill:!!o.kill,ok:o.ok!==false,armor:armorMat(g),preview:!!o.preview,onEnd:o.onEnd||null,
   t:0,parts:[],stains:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,hb,hem:112,beast:{name:b?.g?.name||D.name||'The bull'}};
- e.wArm=['chest','belly','back'].includes(spot)?e.armor:null;// an der Wunde zählt die Rüstung nur am Rumpf (Oberschenkel und Leiste sind frei)
+ e.wArm=['chest','belly','back'].includes(spot)?e.armor||(spot==='belly'?markOf(g,'belly'):null):null;// an der Wunde zählt die Rüstung nur am Rumpf (Oberschenkel und Leiste sind frei)
  e.A={x:MCX+side*sp.dx,y:sp.y};e.T=impTimes(e);e.len=e.T.end;e.mark=spot==='thigh'?markOf(g,side>0?'lt':'rt'):null;// ST7e1: Beinschiene reißt am Oberschenkel (die Arena zählt dort keine Rüstung)
  {const c=document.createElement('canvas');try{M.renderPortrait(c,g,{unarmored:true});e.portrait=c;}catch{}}
  const N=window.STIER_NAH;if(N&&!N.off){try{e.opts=impOpts(D,lead,back,hb);e.H=hornLine(D,lead,hb);

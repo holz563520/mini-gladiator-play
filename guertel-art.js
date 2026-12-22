@@ -9,7 +9,9 @@
 // · Schwingen: gedämpftes Pendel, angestoßen von Schrittphase und Schlag der Figur, höchstens 2 Bildpunkte. Kein eigener Zeitgeber, kein Spielzufall, nichts im Spielstand.
 // · Modelle NB001–NB027 (GU6 bis GU8): AT3ARSENALBILD.neu('nb001', {guertel(z, q, back)}) mit demselben Pinsel z: z.r(x,y,b,h,farbe), z.f (Farben), z.teil(name, nr, anschlag), dazu z.p (Werkzeuge unten).
 //   Fehlt die Zeichnung noch, steht dort der Grundgürtel derselben Güte.
-// Notausschalter ?gu=0: kein Gürtelbild, überall das braune Band. zustand (Risse) übernimmt GU5.
+// · Schaden (GU5): zustand unter 0,6 = Riss im Band, unter 0,3 zweiter Riss und ein Riemen oder eine Hüftplatte abgerissen; o.durch = beim Ausweiden durchtrennt, beide Enden hängen herab.
+//   Wird mit vorgemalt (eigenes Bild je Stufe), kostet im Bild nichts. Nahaufnahmen: guertel-nah.js.
+// Notausschalter ?gu=0: kein Gürtelbild, überall das braune Band.
 (function(root){
 var M=root.MG;if(!M||M.beltArt)return;
 var AUS=/[?&]gu=0(?![0-9])/.test(String(root.location&&root.location.search||''));
@@ -74,11 +76,26 @@ function(z){var f=z.f;reifen(z,3,-35,4,f.met,f.kan,1);z.r(-10,-35,20,1,f.bes);hu
 // ── Vormalen: Rechtecke je Teil sammeln, einmal in ein Bild legen ──
 var TEILE=['h0','h1','h2','band','p0','p1'];      // Reihenfolge = drunter nach drüber
 function modell(item){if(!item.modell||!root.AT3ARSENALBILD)return null;var B=root.AT3ARSENALBILD,d=B.eintrag(item.modell);if(!d&&B.hole)B.hole(item.modell);return d&&typeof d.guertel==='function'?d:null}
-function sammle(item,back){var m=G[item.material]?item.material:'metal',q=Math.max(0,Math.min(6,item.q||0)),T={},akt=null;
+function stufe(zustand,durch){return(zustand<.3?2:zustand<.6?1:0)+(durch?4:0)}
+// Schaden (GU5): S&3 = Verschleiß, S&4 = durchtrennt. Arbeitet auf den gesammelten Rechtecken, darum gilt es auch für die Modelle
+function schaden(T,item,back,S){var B=T.band,led=item.material==='leather',v=S&3,s=back?-1:1;
+ if(v>1){// ein Riemen oder eine Platte fehlt, ein Stumpf bleibt
+  var P=T[back?'p0':'p1'],H=['h0','h1','h2'].filter(function(k){return T[k]&&T[k].r.length}),R=[];H.forEach(function(k){(T[k].m||[]).forEach(function(a,i,m){R.push([k,a,i+1<m.length?m[i+1]:T[k].r.length])})});R=R.filter(function(e){return e[2]>e[1]});
+  if(P&&P.r.length)stutze(P,0,P.r.length,P.a+3);else if(R.length){var e=R[back?Math.max(0,R.length-2):Math.min(1,R.length-1)],t=T[e[0]];stutze(t,e[1],e[2],R.length>1?t.a+2:t.a+Math.ceil((t.y1-t.a)*.45))}}
+ if(v&&B&&B.r.length){var y0=Math.max(B.y0,-35)+1,y1=Math.min(B.y1,-24)-1,riss=function(x,von,bis,ri){for(var y=von,j=0;y<bis;y++,j++){var X=x+[0,1,1,0,-1,0][j%6]*ri;B.r.push(X,y,1,1,'#120d0b');if(!(j%2))B.r.push(X+1,y,1,1,led?'#c79a6a':'#eef0e6')}B.r.push(x+1,von,1,1,'#120d0b')};
+  riss(6*s,y0-1,v>1?y1+1:y0+Math.ceil((y1-y0)*.75),1);if(v>1)riss(-7*s,y0+Math.floor((y1-y0)*.35),y1+1,-1)}
+ if(S&4&&!back)Object.keys(T).forEach(function(k){if(k[0]!=='p')trenne(T[k],k==='band')})}
+function mass(t){t.x0=t.y0=99;t.x1=t.y1=-99;for(var i=0,r=t.r;i<r.length;i+=5){t.x0=Math.min(t.x0,r[i]);t.y0=Math.min(t.y0,r[i+1]);t.x1=Math.max(t.x1,r[i]+r[i+2]);t.y1=Math.max(t.y1,r[i+1]+r[i+3])}}
+function stutze(t,von,bis,y){var o=[];for(var i=0,r=t.r;i<r.length;i+=5){var h=r[i+3];if(i>=von&&i<bis){if(r[i+1]>=y)continue;h=Math.min(h,y-r[i+1]+(r[i]&1))}o.push(r[i],r[i+1],r[i+2],h,r[i+4])}t.r=o;t.m=null;mass(t)}
+// Schnitt neben der Mitte: vier Punkte Lücke, die Enden sinken zum Schnitt hin bis fünf Punkte ab, Schnittkante blutig
+function trenne(t,band){var o=[],r=t.r,X=5,u=[];for(var i=0;i<r.length;i+=5)for(var x=r[i];x<r[i]+r[i+2];x++){var d=x<X?X-1-x:x-X;if(d<2)continue;var f=Math.max(0,1-(d-2)/9),y=r[i+1]+Math.round(5*f*f);o.push(x,y,1,r[i+3],r[i+4]);if(band&&d===2){var k=x<X?0:1;u[k]=u[k]?[x,Math.min(u[k][1],y),Math.max(u[k][2],y+r[i+3])]:[x,y,y+r[i+3]]}}
+ u.forEach(function(e){if(e)for(var y=e[1]+1;y<e[2]-1;y++)o.push(e[0],y,1,1,y%3?'#7a1f1a':'#c9584a')});t.r=o;t.m=null;mass(t)}
+function sammle(item,back,S){var m=G[item.material]?item.material:'metal',q=Math.max(0,Math.min(6,item.q||0)),T={},akt=null;
  var z={f:farben(M.itemLook({kind:'armor',material:m,q:q}),m),back:!!back,p:P,
-  teil:function(n,i,y){var k=n==='band'?'band':(n==='platte'?'p':'h')+(i||0);akt=T[k]||(T[k]={k:k,r:[],x0:99,y0:99,x1:-99,y1:-99,a:y==null?-26:y});},
+  teil:function(n,i,y){var k=n==='band'?'band':(n==='platte'?'p':'h')+(i||0);akt=T[k]||(T[k]={k:k,r:[],m:[],x0:99,y0:99,x1:-99,y1:-99,a:y==null?-26:y});akt.m.push(akt.r.length);},
   r:function(x,y,b,h,c){if(!(b>0&&h>0))return;akt.r.push(x,y,b,h,c);akt.x0=Math.min(akt.x0,x);akt.y0=Math.min(akt.y0,y);akt.x1=Math.max(akt.x1,x+b);akt.y1=Math.max(akt.y1,y+h)}};
  z.teil('band');var d=modell(item);if(d)try{d.guertel(z,q,!!back)}catch(e){d.guertel=null;T={};z.teil('band');G[m][q](z)}else G[m][q](z);
+ if(S)schaden(T,item,!!back,S);
  return TEILE.map(function(k){var t=T[k];if(!t||!t.r.length)return null;t.mx=k==='p0'?-9:k==='p1'?9:(t.x0+t.x1)/2;t.l=t.y1-t.a+(t.x1-t.x0)/8;return t}).filter(Boolean)}
 function flaeche(w,h){if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);if(!root.document||!root.document.createElement)return null;var c=root.document.createElement('canvas');c.width=w;c.height=h;return c}
 // Rundung und Schlagschatten: einmal beim Vormalen, kostet im Bild nichts
@@ -90,9 +107,9 @@ function tusche(g,t,dx){var i,r=t.r;for(i=0;i<r.length;i+=5){g.fillStyle=r[i+4];
  g.globalCompositeOperation='source-over'}
 var MERK=new Map(),GRENZE=48,gemalt=0,gebaut=0;
 function frei(e){if(e.c&&e.c.close)e.c.close();e.c=null;e.posen.forEach(function(p){if(p.c.close)p.c.close()});e.posen.clear()}
-function schluessel(item,back,R){return item.material+'|'+(item.q||0)+'|'+(back?1:0)+'|'+R+(item.modell&&modell(item)?'|'+item.modell:'')}
-function bild(item,back,R){var k=schluessel(item,back,R),e=MERK.get(k);if(e){MERK.delete(k);MERK.set(k,e);return e}
- var T=sammle(item,back),x0=99,y0=99,x1=-99,y1=-99,b=1;T.forEach(function(t){x0=Math.min(x0,t.x0);y0=Math.min(y0,t.y0);x1=Math.max(x1,t.x1);y1=Math.max(y1,t.y1)});
+function schluessel(item,back,R,S){return item.material+'|'+(item.q||0)+'|'+(back?1:0)+'|'+R+(S?'|s'+S:'')+(item.modell&&modell(item)?'|'+item.modell:'')}
+function bild(item,back,R,S){var k=schluessel(item,back,R,S),e=MERK.get(k);if(e){MERK.delete(k);MERK.set(k,e);return e}
+ var T=sammle(item,back,S),x0=99,y0=99,x1=-99,y1=-99,b=1;T.forEach(function(t){x0=Math.min(x0,t.x0);y0=Math.min(y0,t.y0);x1=Math.max(x1,t.x1);y1=Math.max(y1,t.y1)});
  var GZ={x0:x0,x1:x1,y0:y0,y1:y1,sx:b};b+=x1-x0+2;T.forEach(function(t){t.sx=b;b+=t.x1-t.x0+2});e={T:T,band:T.filter(function(t){return t.k==='band'})[0],posen:new Map(),ganz:GZ,y0:y0-1,R:R,c:null};
  var c=flaeche(Math.ceil(b*R),Math.ceil((y1-y0+2)*R)),g=c&&c.getContext('2d');if(g){g.setTransform(R,0,0,R,0,-e.y0*R);T.forEach(function(t){tusche(g,t,t.sx-t.x0)});
   // fertiges Gesamtbild für stille Figuren aus den Teilen zusammensetzen
@@ -117,8 +134,8 @@ function schenkel(b,s){var h=b&&b[s+'_hp'],k=b&&b[s+'_kn'];return h&&k?Math.atan
 
 // Fertiges Bild direkt am Stück merken: spart je Figur den Schlüssel. Ein Modell, dessen Zeichnung noch lädt, wird nicht gemerkt
 var AMSTUECK=new WeakMap();
-function holBild(item,back,R){var s=AMSTUECK.get(item),i=back?1:0;if(s&&s.q===item.q&&s.m===item.material&&s.n===item.modell){var e=s.e[i];if(e&&e.c&&e.R===R)return e}else s=null;
- e=bild(item,back,R);if(item.modell&&!modell(item))return e;if(!s)AMSTUECK.set(item,s={q:item.q,m:item.material,n:item.modell,e:[null,null]});s.e[i]=e;return e}
+function holBild(item,back,R,S){var s=AMSTUECK.get(item),i=back?1:0;if(s&&s.q===item.q&&s.m===item.material&&s.n===item.modell&&s.z===S){var e=s.e[i];if(e&&e.c&&e.R===R)return e}else s=null;
+ e=bild(item,back,R,S);if(item.modell&&!modell(item))return e;if(!s)AMSTUECK.set(item,s={q:item.q,m:item.material,n:item.modell,z:S,e:[null,null]});s.e[i]=e;return e}
 // Lage aller Teile: je Teil Winkel, Drehung der Oberkante und Hub (Reihenfolge wie e.T)
 var STUFE=.07,LAGE=[];
 function lage(e,o,neig,hub,fein){var liegt=Math.abs(Math.sin(neig)),boden=o.boden==null?-1.6+liegt*liegt*liegt*11.6:o.boden,L={hub:hub,boden:boden},LP={hub:hub,boden:boden-1.5},tl=schenkel(o.beine,'l'),tr=schenkel(o.beine,'r'),s=o.still?[0,0,0]:pendel(o),G=e.band,eng=1;
@@ -140,20 +157,22 @@ function pose(e,t){var k=0,i;for(i=0;i<e.T.length;i++)k=k*64+(LAGE[i].eng<1?Math
  var x0=99,y0=99,x1=-99,y1=-99;for(i=0;i<e.T.length;i++){var T=e.T[i],P=LAGE[i],cu=Math.cos(P.u),su=-Math.sin(P.u),sw=Math.sin(P.w),cw=Math.cos(P.w);for(var j=0;j<4;j++){var x=(j&1?T.x1:T.x0)-T.mx,y=(j&2?T.y1:T.y0)-T.a,X=T.mx+cu*x+sw*y,Y=T.a+P.rauf+su*x+cw*y;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}}
  x0=Math.floor(x0-.5);y0=Math.floor(y0-.5);x1=Math.ceil(x1+.5);y1=Math.ceil(y1+.5);var R=e.R,c=flaeche((x1-x0)*R,(y1-y0)*R),g=c&&c.getContext('2d');if(!g)return null;g.imageSmoothingEnabled=true;g.setTransform(R,0,0,R,-x0*R,-y0*R);einzeln(g,e,R,0,0,R,-x0*R,-y0*R);
  p={x:x0,y:y0,w:x1-x0,h:y1-y0,n:c.width*c.height*4,c:c.transferToImageBitmap?c.transferToImageBitmap():c};if(e.posen.size>=POSEN){var alt=e.posen.keys().next().value,q=e.posen.get(alt);if(q.c.close)q.c.close();e.posen.delete(alt)}e.posen.set(k,p);return p}
-function draw(rect,item,o){if(AUS||!item)return false;o=o||{};var ctx=o.ctx,back=!!o.back;
- if(!ctx||!ctx.getTransform||!ctx.drawImage){roh(rect,item,back);return true}
- var m=ctx.getTransform(),px=Math.sqrt(Math.max(m.a*m.a+m.b*m.b,m.c*m.c+m.d*m.d));if(!(px>0)){roh(rect,item,back);return true}
- var e=holBild(item,back,px<=1?1:px<=2?2:px<=4?4:8);if(!e.c){roh(rect,item,back);return true}
+function draw(rect,item,o){if(AUS||!item)return false;o=o||{};var ctx=o.ctx,back=!!o.back,S=stufe(o.zustand==null?1:o.zustand,o.durch);
+ if(!ctx||!ctx.getTransform||!ctx.drawImage){roh(rect,item,back,S);return true}
+ var m=ctx.getTransform(),px=Math.sqrt(Math.max(m.a*m.a+m.b*m.b,m.c*m.c+m.d*m.d));if(!(px>0)){roh(rect,item,back,S);return true}
+ var e=holBild(item,back,px<=1?1:px<=2?2:px<=4?4:8,S);if(!e.c){roh(rect,item,back,S);return true}
  var glatt=ctx.imageSmoothingEnabled,neig=o.neigung||0,hub=o.hub||0,p=null;if(!glatt)ctx.imageSmoothingEnabled=true;
  if(o.still&&neig<.3&&neig>-.3&&hub<6)kopie(ctx,e,e.ganz);
  else{lage(e,o,neig,hub,e.R>2);if(e.R<=2&&!o.probe)p=pose(e,o.t||0);if(p)ctx.drawImage(p.c,p.x,p.y,p.w,p.h);else einzeln(ctx,e,m.a,m.b,m.c,m.d,m.e,m.f,o.probe)}
  if(!glatt)ctx.imageSmoothingEnabled=false;return true}
 // ohne Zeichenfläche zum Vormalen (Kopflos, fremde Zeichenflächen, Warenbild): dieselben Rechtecke direkt
-function roh(rect,item,back){sammle(item,back).forEach(function(t){for(var i=0,r=t.r;i<r.length;i+=5)rect(r[i],r[i+1],r[i+2],r[i+3],r[i+4])})}
+function roh(rect,item,back,S){sammle(item,back,S).forEach(function(t){for(var i=0,r=t.r;i<r.length;i+=5)rect(r[i],r[i+1],r[i+2],r[i+3],r[i+4])})}
 // Warenbild wie die übrige Rüstung in renderGear: Mitte bei 0/0, rund 44 × 40 Einheiten Platz
 function icon(ctx,item){if(AUS||!ctx||!item)return false;var x0=99,x1=-99,y0=99,y1=-99;sammle(item,false).forEach(function(t){x0=Math.min(x0,t.x0);x1=Math.max(x1,t.x1);y0=Math.min(y0,t.y0);y1=Math.max(y1,t.y1)});var k=Math.min(1.7,38/(y1-y0),56/(x1-x0));
  ctx.save();ctx.translate(4,-3);ctx.scale(k,k);ctx.translate(-(x0+x1)/2,-(y0+y1)/2);roh(function(x,y,b,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,b,h)},item,false);ctx.restore();return true}
 // Gürtel mit vollem Schurz ersetzt die steifen Stoffstreifen der Tunika (arena.js): sonst stünden sie beim Laufen und Knien darunter hervor
 function deckt(item){return !AUS&&!!item&&!item.modell&&(item.material==='leather'?item.q>=4:item.material==='medium'?item.q>=2:item.q===3||item.q===5)}
-M.beltArt={draw:draw,deckt:deckt,icon:icon,von:function(L){if(!L)return null;for(var i=0;i<L.length;i++)if(L[i]&&L[i].def==='belt')return AUS?null:L[i];return null},pinsel:P,teile:function(item,back){return sammle(item,back)},reset:function(){MERK.forEach(frei);MERK.clear()},stats:function(){var n=0,k=0;MERK.forEach(function(e){n+=(e.b||0)*(e.h||0)*4;e.posen.forEach(function(p){n+=p.n;k++})});return{bilder:MERK.size,posen:k,bytes:n,gemalt:gemalt,gebaut:gebaut}},get aus(){return AUS}};
+// Kennung des sichtbaren Schadens für gemerkte Figurenbilder: leer ohne Gürtel oder ohne Schaden
+function sig(g){var i=AUS||!M.wornBelt?null:M.wornBelt(g),b=g.body&&g.body.belly;if(!i)return'';var S=stufe(i.maxDurability>0?i.durability/i.maxDurability:1,!!(b&&b.gutted&&b.internal));return S?'|gu'+S:''}
+M.beltArt={draw:draw,sig:sig,deckt:deckt,icon:icon,von:function(L){if(!L)return null;for(var i=0;i<L.length;i++)if(L[i]&&L[i].def==='belt')return AUS?null:L[i];return null},pinsel:P,stufe:stufe,farben:function(item){var m=G[item.material]?item.material:'metal';return farben(M.itemLook({kind:'armor',material:m,q:Math.max(0,Math.min(6,item.q||0))}),m)},teile:function(item,back,S){return sammle(item,back,S)},reset:function(){MERK.forEach(frei);MERK.clear()},stats:function(){var n=0,k=0;MERK.forEach(function(e){n+=(e.b||0)*(e.h||0)*4;e.posen.forEach(function(p){n+=p.n;k++})});return{bilder:MERK.size,posen:k,bytes:n,gemalt:gemalt,gebaut:gebaut}},get aus(){return AUS}};
 })(typeof self!=='undefined'?self:this);

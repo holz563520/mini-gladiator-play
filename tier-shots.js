@@ -424,7 +424,7 @@ function paintBack(o,e,B){const A=e.g?.appearance||{},sk=hexOk(A.skin)||'#c19169
  if(arm){const L=M.injuryShots.helmLook?.(arm)||{metal:'#8d969b',edge:'#c3cbce',dark:'#4a4f52',trim:'#6a5a3a'};
   for(let y=36;y<94;y++){const hw=(y<42?11+52*ease((y-26)/16):63-(y-42)*.2)-3;for(let x=-Math.ceil(hw);x<=Math.ceil(hw);x++){const band=arm.mat==='leather'?(y-36)%14===0:(y-36)%8===0;B(80+x,y,1,1,band||Math.abs(x)>hw-1.5?L.dark:x/hw>.5?mixC(L.metal,'#000000',.2):x/hw<-.6?L.edge:L.metal);}
    if(arm.mat!=='metal'&&(y-36)%14===7)for(const sx of [-1,1])B(80+sx*30,y,2,2,L.stud||L.edge);}}
- for(let y=94;y<104;y++)for(let x=-50;x<=50;x++)B(80+x,y,1,1,y<98?'#5a3a22':Math.abs(x)>40?mixC(cloth,'#000000',.25):cloth);}
+ for(let y=94;y<104;y++)for(let x=-50;x<=50;x++)B(80+x,y,1,1,y<98?'#5a3a22':Math.abs(x)>40?mixC(cloth,'#000000',.25):cloth);M.beltNah?.ruecken(B,e.g);/* GU5 */}
 function paintClaw(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,a=tt-IMP,o=layers(W,H),bg=gBase.getContext('2d');bg.imageSmoothingEnabled=false;
  const d={x:Math.cos(2.16),y:Math.sin(2.16)},u=a<0?0:ease(a/SW.sw),sw=e.sloth?18:10;
  // Lage der Krallenspitzen: holt rechts oben aus, fährt schnell durch die Furchen, schwingt nach links unten aus dem Bild
@@ -446,7 +446,7 @@ function paintClaw(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt
  if(back){if(!e.backCv){const c=document.createElement('canvas');c.width=FW;c.height=FH;const q=c.getContext('2d');paintBack(q,e,Bx(q));e.backCv=c;}o.drawImage(e.backCv,0,0);}// einmal vorgezeichnet
  const pc=arm?3.2:3,L=(arm?({hand:8,forearm:11,upperarm:14,shoulder:16})[e.view]||14:24)*pc,F=furrows(e,'B',e.C.x,e.C.y,L,pawCm(e)*.2*pc,e.sloth?5:4,2.16);
  for(const st of e.stains)B(st.x,st.y,st.w,1,'#8a2a22');
- paintFurrows(Bm(B,back?bodyMask(e.backCv,W,H,0,0,1,false,true):bodyMask(gBase,W,H,x0,y0,s,e.right)),F,u,a,(e.armored?.6:1)*(arm?.8:1),arm?20:34);
+ paintFurrows(Bm(B,back?bodyMask(e.backCv,W,H,0,0,1,false,true):bodyMask(gBase,W,H,x0,y0,s,e.right)),F,u,a,(e.armored?.6:1)*(arm?.8:1),arm?20:34);if(e.view==='belly')M.beltNah?.krallen(Bm(B,MK2),F,u,e.g);/* GU5: auf Blech nur Kratzer */
  if(a<SW.sw+.5)pawArt(o,e,tip(e.C,L),2.16,pc,a>0);
  drops(o,e);const shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.2);
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#120c09';ctx.fillRect(0,0,W,H);ctx.drawImage(gBase,shx,shy);
@@ -538,7 +538,7 @@ function sandOver(e,o,flip){if(!e.sandCv){const c=document.createElement('canvas
   for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const k=y*FW+x;if(MK[k])continue;const sh=(x>2&&y>2&&MK[k-2*FW-2])||(x>1&&y>1&&MK[k-FW-1]),n=hsh(x*12.9898+y*78.233);B(x,y,1,1,sh?SAND[3]:n>.82?SAND[1]:n<.12?SAND[2]:SAND[0]);}
   e.sandCv=c;}o.drawImage(e.sandCv,0,0);}
 function paintBite(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,S=biteState(e),a=S.a,o=layers(W,H),bg=gBase.getContext('2d');bg.imageSmoothingEnabled=false;
- const pin=isPin(e),jaw=jawCm(e),hard=e.armored,cm=e.beast.cm||2.2;
+ const pin=isPin(e),jaw=jawCm(e),hard=e.armored||e.part==='belly'&&!!M.beltNah&&(M.beltNah.von(e.g)?.material||'leather')!=='leather',cm=e.beast.cm||2.2;
  if(e.face||e.top){// Gesicht des Spiels: Kopf (Biss am Stehenden) oder liegend von oben (Niederdrücken)
   const G=e.geo,TZ=(pin?.9:.84)*Math.max(.6,(W/160)/(Math.max(W/160,H/104)*1.12)),lie=-.22,kill=e.nape?a>NP.crack:e.kill&&a>(pin?PN.sh1:BI.sh1),
    sink=a<0?0:e.nape?2+S.sy*.5+S.limp*3+S.rel*7:(pin?2:3)+S.sy*(pin?.5:1)+(kill?ease((a-(pin?PN.sh1:BI.sh1))/1)*8:0),

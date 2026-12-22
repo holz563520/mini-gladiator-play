@@ -31,15 +31,17 @@ function strikeClass(wid,attackKey){const thrust=/thrust|stab|pierce/.test(attac
  if(wid==='hammer')return 'hammer';
  return 'keule';}// Keule, Faust, Tritt, Schildstoß
 const BLUNTISH=new Set(['keule','kolben','hammer','axt']);
-function armorAt(g,part){try{for(const i of M.armorItems(g)){const d=M.definition(i);if(d?.parts?.includes(part))return i.material||'metal';}}catch{}return null;}
-HC.strikeClass=strikeClass;HC.armorAt=armorAt;
+function armorAt(g,part){let gu=null;try{for(const i of M.armorItems(g)){const d=M.definition(i);if(d?.parts?.includes(part)){if(i.def==='belt'){gu=i;continue;}/* GU5: Gürtel nur, wenn kein Brustpanzer da ist */return i.material||'metal';}}}catch{}return gu?gu.material||'metal':null;}
+HC.strikeClass=strikeClass;HC.armorAt=armorAt;HC.ton=play;
+const glitt=new WeakMap();/* GU5: wie oft der Gürtel schon abgelenkt hat (b.beltSlides) */
 
 // ---------------------------------------------------------------- 1. Klang (sim.js hit(): statt des allgemeinen Treffergeräuschs)
 HC.sound=(a,b,w,projectile,part,localArmor,dmg,attackKey,crit)=>{
  if(!HC.active||projectile||!w||w.ammo)return false;// Pfeile behalten ihr eigenes Geräusch
- const cls=strikeClass(w.id,attackKey||a?.swingKind),mat=localArmor>8?(armorAt(b.g,part)||'metal'):localArmor>2?(armorAt(b.g,part)||null):null;
+ const cls=strikeClass(w.id,attackKey||a?.swingKind),gu=part==='belly'&&M.wornBelt?M.wornBelt(b.g):null,/* GU5: am Bauch klingt der Gürtel, er liegt außen */mat=gu?gu.material||'metal':localArmor>8?(armorAt(b.g,part)||'metal'):localArmor>2?(armorAt(b.g,part)||null):null;
  const v=cl(.55+dmg/40,.55,1.1),p=crit?.93:1,soft=w.id==='fist'||a?.swingKind==='kick'?.55:1;
  let core=1;
+ if(gu&&(b.beltSlides||0)>(glitt.get(b)||0)){/* abgeglitten: hell und kurz, kaum Fleisch */glitt.set(b,b.beltSlides);play(mat==='leather'?'tr_leder':'tr_metallKlinge',v*(mat==='leather'?.8:.6),p*1.05);play('tr_'+cls,v*.2*soft,p);HC.stats.sounds++;fire({kind:'hitSound',cls,mat,part,dmg,att:a,def:b,glitt:true});return true;}
  if(mat==='metal'){core=.35;play(BLUNTISH.has(cls)?'tr_metallStumpf':'tr_metallKlinge',v,p);}
  else if(mat==='medium'){core=.6;play('tr_leder',v*.8,p);play(BLUNTISH.has(cls)?'tr_metallStumpf':'tr_metallKlinge',v*.45,p*1.05);}
  else if(mat==='leather'){core=.75;play('tr_leder',v*.85,p);}

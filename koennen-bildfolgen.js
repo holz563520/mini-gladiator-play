@@ -105,7 +105,7 @@ const limitPx=()=>P.limitMB*1048576/4;
 function room(n){while(pixels+n>limitPx()&&lru.size){const seq=lru.keys().next().value;freeSeq(seq);seq.dead=true;st.evicted++;}return pixels+n<=limitPx();}
 
 // Aussehen, das ein Bild ungültig macht (wie die Zwischenspeicher in arena.js, dazu Erscheinung und Figurenart)
-function sigOf(a){const g=a.g,w=M.weapon(a),it=w?.item,ap=g.appearance||{};let s=a.team+'|'+(g.height||180)+'|'+(g.weight||0)+'|'+(g.statureWide||1)+'|'+(w?.id||'')+(it?':'+(it.id||it.def)+':'+(it.q||0)+':'+Math.round((it.blood||0)*4):'')+'|'+(M.usableShield?.(a)?.id||'')+'|'+(a.unarmored?'u':'')+M.armorItems(g).map(i=>(i.id||i.def)+(i.q||0)).join(',')+'|'+(ap.skin||'')+(ap.hair||'')+(ap.style??'')+(ap.cloth||'')+'|'+(g.champion?1:0)+(a.leader?1:0)+'|'+((g.fatigue||0)>=50?1:0);
+function sigOf(a){const g=a.g,w=M.weapon(a),it=w?.item,ap=g.appearance||{};let s=a.team+'|'+(g.height||180)+'|'+(g.weight||0)+'|'+(g.statureWide||1)+'|'+(w?.id||'')+(it?':'+(it.id||it.def)+':'+(it.q||0)+':'+Math.round((it.blood||0)*4):'')+'|'+(M.usableShield?.(a)?.id||'')+'|'+(a.unarmored?'u':'')+M.armorItems(g).map(i=>(i.id||i.def)+(i.q||0)).join(',')+(M.beltArt?.sig?.(g)||'')+'|'+(ap.skin||'')+(ap.hair||'')+(ap.style??'')+(ap.cloth||'')+'|'+(g.champion?1:0)+(a.leader?1:0)+'|'+((g.fatigue||0)>=50?1:0);
  for(const id in g.body)if(g.body[id].missing)s+=id+',';
  const b=S.battle;s+='|'+((b?.actors.length||0)>60||S.options?.figures==='simple'?'e':'v');return s;}
 
