@@ -20,7 +20,7 @@
 // Zu langsam: rechnet das Gerät länger als es singt, lehnt bereite() ab und bleibt für diese Sitzung dabei. Notausschalter ?bd=0, ?bd4=0.
 (function(){
 'use strict';
-var V='b3661415', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
+var V='aa615d19', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
 var hier=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
 var AUS=/[?&]bd4?=0(&|$)/.test(location.search||'');
 var worker=null, ctx=null, regler=null, pegel=1, seq=0, lieder=[], jetzt=null, neu=null, takt=0, ruhe=0, toene={}, klingt=[];

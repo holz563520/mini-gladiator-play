@@ -5,6 +5,9 @@
 // besetze(lied, wer) → Kopie mit wer und art; wer = 'TGD' oder ['T','G']. Kampflied: Strophe der Erste (Tullius, wenn er dabei ist), zweite Strophe mit Zwischenruf der anderen, Refrain gemeinsam. Eigenes Lied: Zeilen eines Fehlenden (schläft) übernimmt der Erste. Der Wortlaut ändert sich nie.
 // kampfshanty(lied, meldung, seed, immer?) → Shanty über genau diesen Kampf oder null. lied = AT3DICHTER.lied(meldung, …): seine vier Tatsachenzeilen bleiben Wort für Wort (Tullius ruft, die anderen antworten), dazu Seemannsgarn und Refrain zu dritt.
 //   Ohne immer nur bei etwa jedem fünften Kampf, sonst null; nie bei Trauerliedern (eigener Toter im Mittelpunkt) und Ereignissen ohne Kampf. Sieg und Unentschieden flott (seemann), Niederlage betrunken (seemann-blau). Gleicher Seed, gleiche Meldung, gleiches Lied.
+// kampflied(lied, meldung, seed, zuletzt) → Lied über diese Meldung in einem besonderen Stil oder null (dann besetze). Entscheidet als einzige Stelle, wer drankommt, damit sich nie zwei um denselben Kampf streiten.
+//   Neuer Stil: Eintrag in KAMPFSTILE mit teil (wie viele von 24 Meldungen, auch 0 je nach Meldung) und mach; eigene Datei in MODULE, dann lädt lade() sie mit. Frei sind noch 17 von 24, nach einem eigenen Toten 14.
+//   Shanty 4 von 24 (nur Kämpfe ohne Trauer), Latein (BD19, kampflatein.js) 3 von 24, Grabinschrift 6 von 24. zuletzt = [{stil, melodie, paare}], das neueste am Ende.
 // wechsel(lied, seed, immer?) → Kopie mit den Ersatzinstrumenten (Melodie im Klangstil spielleute) oder null; ohne immer etwa jedes sechste Lied. Der Wortlaut bleibt. Shantys und Lieder, die schon wechseln, geben null.
 // liste() → [{id, titel, thema, melodie, wer:[…], bed, ernst}] für Liederbuch und Regie. teil und reim wie in dichter.js, silben auf den Schlägen 0 bis 6, immer 2 Takte. Tempo je Melodie wie melodien.json; freiheit und wiege kommen mit BD12.
 // Texte: sprache/barde-repertoire-en.json, im Browser zuerst texte(json) oder lade(). Lied: bed (Bedingungen), ein (Zeile, vor der ein Einschub stehen darf), kehr (Nummer des Refrainpaars oder Liste davon, sonst das letzte), selten (kommt nur ab und zu dran, höchstens ein Viertel so oft wie ein gewöhnliches Lied, mit 2 noch seltener), ernst (kein Witz dazwischen, nur Einschübe für Gefallene).
@@ -18,7 +21,11 @@
 var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,tausch:130,vinum:138,quid:112,via:88,seemann:152,'seemann-blau':106,western:86,choral:72,'satz-luna':111,'satz-vox':69,'satz-cras':132},ALLE=['T','G','D'];
 function aus(){return /[?&]bd(10)?=0(?![0-9])/.test(root.location&&root.location.search||'')}
 function texte(t){if(!t||!t.lieder||!t.einschuebe||!t.silben)throw new Error('barde-repertoire-en.json passt nicht');TX=t;return t}
-function lade(basis){if(TX)return Promise.resolve(TX);return LADT||(LADT=fetch((basis||'')+'sprache/barde-repertoire-en.json').then(function(r){if(!r.ok)throw new Error('barde-repertoire-en.json: '+r.status);return r.json()}).then(texte).catch(function(e){LADT=null;throw e}))}
+// Dateien der Kampfstile: lädt lade() mit, fehlt eine, gibt es nur diesen Stil nicht
+var MODULE=[['kampflatein.js','AT3KAMPFLATEIN']],SKRIPT=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
+function modul(n,g,basis){return(root[g]?Promise.resolve():new Promise(function(ok,no){if(!SKRIPT)return no(new Error(n));var s=root.document.createElement('script');s.src=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+n+(SKRIPT.match(/\?v=[^&#]+/)||[''])[0];s.onload=ok;s.onerror=function(){s.remove();no(new Error(n))};root.document.head.appendChild(s)})).then(function(){return root[g].lade(basis)}).catch(function(e){root[g]=null;if(root.console)console.warn('Barde, Kampfstil:',e)})}
+function lade(basis){if(TX)return LADT||Promise.resolve(TX);return LADT||(LADT=Promise.all([buch(basis)].concat(MODULE.map(function(m){return modul(m[0],m[1],basis)}))).then(function(a){return a[0]}).catch(function(e){LADT=null;throw e}))}
+function buch(basis){return fetch((basis||'')+'sprache/barde-repertoire-en.json').then(function(r){if(!r.ok)throw new Error('barde-repertoire-en.json: '+r.status);return r.json()}).then(texte)}
 function daten(){if(!TX&&NODE)texte(require('../sprache/barde-repertoire-en.json'));if(!TX)throw new Error('AT3REPERTOIRE: erst texte() oder lade()');return TX}
 // Zufall aus Text, wie dichter.js: auf jedem Gerät gleich
 function wuerfel(s){var x=2166136261;for(var i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),16777619);return function(n){x=(Math.imul(x,1664525)+1013904223)>>>0;return Math.floor(x/4294967296*n)}}
@@ -109,10 +116,16 @@ function kampfshanty(l,m,seed,immer){
  var mel=blau?'seemann-blau':'seemann';
  return{format:'astra-lyrics/1',titel:K.titel.replace('$',function(){return l.titel}),stil:'shanty',zeilen:arten(Z),paare:l.paare.slice(0,2).concat(ids),melodie:mel,bpm:BPM[mel],warnungen:(l.warnungen||[]).slice()}}
 
+var KAMPFSTILE=[
+ {stil:'shanty',teil:function(){return 4},mach:function(l,m,seed){return kampfshanty(l,m,seed,true)}},
+ {stil:'latein',teil:function(l,m){return(m.wir||[]).some(function(p){return p[2]})?6:3},mach:function(l,m,seed,zuletzt){var K=root.AT3KAMPFLATEIN||(NODE?require('./kampflatein.js'):null);return K?K.lied(l,m,seed,zuletzt):null}}];
+function kampflied(l,m,seed,zuletzt){if(aus()||!l||!m)return null;daten();var x=wuerfel(String(seed)+'|kampflied|'+(m.id!=null?m.id:m.nr))(24),i;
+ for(i=0;i<KAMPFSTILE.length;i++){x-=KAMPFSTILE[i].teil(l,m);if(x<0)return KAMPFSTILE[i].mach(l,m,seed,zuletzt)||null}return null}
+
 function wechsel(l,seed,immer){if(aus()||!l||l.stil)return null;var W={spott:['tausch','vinum'],marsch:['quid','tausch'],klage:['via','vinum'],trauer:['via'],freiheit:['via'],wiege:['via']}[l.melodie],r=wuerfel(String(seed)+'|wechsel|'+l.titel),k,n={};
  if(!W||r(6)&&!immer)return null;for(k in l)n[k]=l[k];n.melodie=W[r(W.length)];n.bpm=BPM[n.melodie];n.stil='spielleute';return n}
 
 function liste(){return daten().lieder.map(function(l){return{id:l.id,titel:l.titel,thema:l.thema,melodie:l.melodie,wer:saenger(l),bed:l.bed||'',ernst:!!l.ernst,frei:!!l.frei}})}
-var R={lied:lied,waehle:waehle,besetze:besetze,kampfshanty:kampfshanty,wechsel:wechsel,liste:liste,texte:texte,lade:lade,aus:aus,SPERRE:SPERRE,SELTEN:SELTEN,REICH:REICH};
+var R={lied:lied,waehle:waehle,besetze:besetze,kampfshanty:kampfshanty,kampflied:kampflied,wechsel:wechsel,liste:liste,texte:texte,lade:lade,aus:aus,SPERRE:SPERRE,SELTEN:SELTEN,REICH:REICH};
 root.AT3REPERTOIRE=R;if(NODE)module.exports=R;
 })(typeof self!=='undefined'?self:globalThis);

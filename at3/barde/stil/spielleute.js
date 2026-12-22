@@ -1,6 +1,6 @@
 // WAS DIE DATEI TUT: Klangstil „Spielleute“ für die Skeleton Crew: die Ersatzinstrumente neben dem Pfahl. Tullius mit Drehleier („The Complainer“) oder tiefer Leier, Gluttonius mit Rahmentrommel, Dormius mit Knochenflöte.
 // Nur im Hintergrundkern, geladen bei "stil":"spielleute" in melodien.json; Anschluss siehe holeStil in gesang-worker.js. Gleicher Seed, gleicher Ton, alles gerechnet.
-// In melodien.json unter band: "spieler":{"T":"drehleier"|"leier","G":"rahmentrommel","D":"floete"}, "takt":"tanz"|"schenke"|"marsch"|"still", dazu Anteile drehleier, leier, trommel, floete (sonst 1).
+// In melodien.json unter band: "spieler":{"T":"drehleier"|"leier","G":"rahmentrommel","D":"floete"} (ohne "G" schweigt die Trommel), "takt":"tanz"|"schenke"|"marsch"|"still", dazu Anteile drehleier, leier, trommel, floete (sonst 1).
 // Die Flöte schweigt, solange Dormius singt (er hat nur einen Mund). Sie bleibt tief und weich, damit nichts nach Vogelzwitschern klingt (Thomas, 22.12.2026).
 'use strict';
 (()=>{
@@ -49,7 +49,7 @@
    }
    dazu(tiefpass(AstraBand.render({length:n,events:E},1),4200,SR),3*(b.leier??1));
   }
-  if(spielt.has('G')){
+  if(spielt.has('G')&&wer.G){
    // Rahmentrommel: tiefer Schlag in die Mitte, trockener am Rand, leise Finger dazwischen
    const x=new Float32Array(n);
    const dum=(t,v)=>{const p=wann(t),d=1+.03*(z()-.5);for(const [f,tau,g] of [[92,.13,1],[147,.08,.4],[196,.05,.18]])schwinge(x,p,f*d,tau,v*g);let y=0;for(let i=0;i<500&&p+i<n;i++){y+=.12*(z()-.5-y);x[p+i]+=v*1.2*y*(1-i/500)**2;}spiel.G.push([p/SR,v]);};

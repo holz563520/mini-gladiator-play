@@ -146,7 +146,7 @@ function szene(o,L,G,ARB,TR,ruf,css){var M=root.MG,F0=root.AT3FANGPLATZ,B=root.A
  return szn}
 
 // ══════ Laden ══════
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V='b3661415',geholt={},merk={},TX=null;
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V='aa615d19',geholt={},merk={},TX=null;
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(n,f){return root[n]?Promise.resolve():hol(f)}
 function json(f){return merk[f]||(merk[f]=root.fetch(basis+f+'?v='+V).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).catch(function(e){delete merk[f];throw e}))}

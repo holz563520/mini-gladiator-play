@@ -171,6 +171,7 @@ function lied(m,seed,alt){
  [slots.A,slots.B].forEach(function(n){if(n&&!silbenVon(n).sicher&&plan.some(function(z){return z.text.indexOf(n)>=0}))warn.push('Aussprache geschätzt: '+n)});
  return{format:'astra-lyrics/1',titel:titel,zeilen:plan,paare:[s1,s2,s3].filter(Boolean).map(function(k){return k.id}),melodie:melodie,bpm:BPM,warnungen:warn}}
 
-var D={lied:lied,texte:texte,lade:lade,aus:aus,BPM:BPM,MAXTAKTE:MAXTAKTE};
+// hilfe: Meldung lesen und Namen zerlegen auch für andere Lieder über Kämpfe (kampflatein.js, BD19); erst nach texte() oder lade()
+var D={lied:lied,texte:texte,lade:lade,aus:aus,BPM:BPM,MAXTAKTE:MAXTAKTE,hilfe:{lies:lies,rufname:function(p,b){daten();return rufname(p,b)},silbenVon:function(n){daten();return silbenVon(n)},namen:function(){return daten().namen},WERT:WERT,GRUPPE:GRUPPE}};
 root.AT3DICHTER=D;if(NODE)module.exports=D;
 })(typeof self!=='undefined'?self:globalThis);
