@@ -2,7 +2,9 @@
 // auf den Spieler, kämpft, lädt auf, fährt in eine Stadt oder heim. Dazu ein einzelner Späher für bis zu drei Betriebe. Nur Rechnung; Bilder und Bedienung RZ3 bis RZ8.
 // Stand st: 0 niemand draußen, 1 Hinweg, 2 am Fernrohr, 3 wartet auf die Nacht, 4 kämpft, 5 lädt, 6 zur Stadt (da 1 = steht am Markt), 7 Heimweg. In 2, 4 und 5 wartet der Trupp ohne Frist.
 // Befehle: rzLos {q, ziel, ids, karren:[{nr, zieher:{art:'mensch'} | {art:'ochse', ids}}], art:'raub'|'schau'}, rzWahl {q, wahl:'angriff'|'nacht'|'heim'}, rzErgebnis {q, k, sieger, einheiten, beute, wk},
-//   rzLaden {q, l:[[Ware, Menge]], stuecke:[Kennung], tiere:[[Ware, Menge]], nach:'heim'|Ort}, rzMarkt {q, l:[[Ware, Menge, Gold]]} (Antwort des Marktes auf „frage“, für RZ7).
+//   rzLaden {q, l:[[Ware, Menge]], stuecke:[Kennung], tiere:[[Ware, Menge]], nach:'heim'|Ort}, rzMarkt {q, l:[[Ware, Menge, Gold]]} (Antwort des Marktes auf „frage“, raubmarkt.js), rzFehlt {q} (Quittung für „fehlt“).
+// RZ7: Beim Aufladen nennt daten() die orte: drei offene in der Nähe mit wirklicher Fahrzeit, dazu höchstens ein gesperrter mit Grund. Wer in den letzten D.hut Tagen beraubt wurde, kauft nichts vom Karren ('robbed'),
+//   gesperrte Straßen und Fehden wie bei den Fuhren ('blocked'); schließt das Tor unterwegs, dreht der Trupp dort um. W.mkt = Merkzettel, was dem Markt des beraubten Orts noch wegzunehmen ist, bis er quittiert. Notausschalter ?rz7=0.
 // ziel = Datensatz aus betriebe.js ziel() mit vollem Bestand (voll ist Pflicht, die Fassung mit „?“ aus sicht() gilt nicht); beim Späher auch eine Liste von bis zu drei.
 // Genau einmal: jeder Befehl gilt nur für seine Kennung q und nur in seinem Stand; danach ist der Stand ein anderer. Der Kampf hat dazu die Nummer k und steht im Buch. Abgelehntes ändert nichts.
 // Nie verloren: Ware liegt im Betrieb, auf dem Karren (b.w, b.t), im Vorraum W.voll oder im Lagerhaus. Alles, was heimkommt, geht durch W.voll und liefern(); ist das Lager voll, bleibt der Rest auf dem
@@ -15,7 +17,7 @@
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',GEH={};
-var AUS=/[?&]rz1?=0(?![0-9])/.test(Q);
+var AUS=/[?&]rz1?=0(?![0-9])/.test(Q),AUS7=/[?&]rz7=0(?![0-9])/.test(Q);
 function mod(g,f){if(root[g])return root[g];if(NODE)return require('./'+f);if(!GEH[g]&&typeof root.importScripts==='function'){GEH[g]=1;try{root.importScripts(f+Q)}catch(e){}}return root[g]||null}
 function PERS(){return mod('AT3PERS','personen.js')}
 function KA(){return mod('AT3Kampf','kampfanschluss.js')}
@@ -29,9 +31,10 @@ function BAU(){return mod('AT3BAU','bau.js')}
 function FU(){return mod('AT3FUHREN','fuhren.js')}
 function BZ(){return mod('AT3BEUTEZUG','beutezug.js')}
 function OST(){return mod('AT3OCHSENSTALL','ochsenstall.js')}
+function MR(){return mod('AT3MARKTREISE','marktreise.js')}
 function LAG(){return mod('AT3LAGER','lagerhaus.js')}
 function SMI(){return mod('AT3SCHMIED','schmied.js')}
-var STAND=1,TAG=12000,WX=614400,A_ARENA=11,A_FORT=14,M31=2147483647,MAXM=1000000,MAXG=10000000,MAXW=8,BUCH=32,MAX_GEF=60,MAX_BER=24,MAX_Q=24,PLATZ=-101,TRUPPE=5,EIGEN=1<<27;
+var STAND=1,TAG=12000,WX=614400,A_ARENA=11,A_FORT=14,M31=2147483647,MAXM=1000000,MAXG=10000000,MAXW=8,BUCH=32,MAX_GEF=60,MAX_BER=24,MAX_Q=24,MAX_MKT=8,PLATZ=-101,TRUPPE=5,EIGEN=1<<27;
 var HIN=1,SCHAUT=2,NACHT=3,KAMPF=4,LAEDT=5,STADT=6,HEIMWEG=7;
 var DAT=null;
 function lade(){if(NODE)return require('./daten/raubzug.json');var x=new XMLHttpRequest();x.open('GET','daten/raubzug.json'+Q,false);x.send();return JSON.parse(x.responseText)}
@@ -64,7 +67,7 @@ function wert(Z,e,m){var roh=0,h=D().hehler/100;Z.waren.forEach(function(w){roh+
 function vonZiel(L,id){return L.filter(function(e){return e.w===id})[0]||null}
 
 // ── Stand, Meldungen ──
-function neu(){return{n:0,k:0,b:null,s:null,ber:{},raub:{},voll:null,qs:[],buch:{erledigt:{}},letzt:null,meld:null}}
+function neu(){return{n:0,k:0,b:null,s:null,ber:{},raub:{},voll:null,mkt:[],qs:[],buch:{erledigt:{}},letzt:null,meld:null}}
 function rz(z){return z&&z.gla&&z.gla.rz||null}
 function anders(z){z.gla.rz.n++;z.gla.zaehler++}
 function melde(z,art,q,grund){z.gla.rz.meld={tick:z.tick,art:art,q:q,ok:grund?0:1,grund:grund||''};anders(z)}
@@ -86,6 +89,16 @@ function freigeben(z,ids){var P=PERS();ids.forEach(function(id){var c=z.per&&P.f
 // ── Wege: gerade Linie von (x0, y0) nach (x, y) zwischen den Ticks ab und an ──
 function lage(t,tk){var T=Math.max(1,t.an-t.ab),e=Math.max(0,Math.min(T,tk-t.ab));return tk>=t.an?[t.x,t.y]:[um(t.x0+Math.trunc(dxW(t.x0,t.x)*e/T)),t.y0+Math.trunc((t.y-t.y0)*e/T)]}
 function ort(z,k){if(!RS()||!RS().netzWeltkern(z))return null;var P=RS().netz().pkt;return k*2+1<P.length?[um(P[k*2]),P[k*2+1]]:null}
+// ── RZ7: Orte, die kaufen ──
+// Warum kauft Ort k nichts? '' = er kauft. robbed: in den letzten D.hut Tagen von uns beraubt (irgendein Betrieb des Orts), blocked: Straße gesperrt oder Fehde
+function beraubt(z,k){var R=rz(z).raub,t=tagVon(z),r=-1;for(var s in R)if(parseInt(s,10)===k&&t-R[s]<D().hut&&(r<0||t-R[s]<r))r=t-R[s];return r}
+function zuTor(z,k){if(!FU().daten()||!MR())return false;var N=MR().nah(z);return !!N&&N.k>=0&&!!MR().haelt(z,N.k,k,tagVon(z))}
+function sperre(z,k){return AUS7?'':beraubt(z,k)>=0?'robbed':zuTor(z,k)?'blocked':''}
+// Nächste Orte vom Betrieb aus, nächster zuerst: [{k, name, t (Ticks), grund, tage (seit dem Raub, sonst -1)}]. Gerechnet nur auf Nachfrage; ein Gang durch die Ortsliste, sonst nur Nachbarzellen
+function orte(z){var b=rz(z)&&rz(z).b;if(AUS||AUS7||!b||b.st!==LAEDT)return[];var L=GLA().orteUm(z,b.x,b.y,D().ortWeite,D().ortSuche),A=z.wg&&z.wg.ans,K={},weit=FU().daten()?FU().daten().weit:24000,auf=[],zu=[];if(!L.length)return[];
+ L.forEach(function(o){K[o[0]]=-1});for(var i=0;i<A.kopf[0];i++){var c=A.orte[i]&0xFFFFFF;if(K[c]===-1)K[c]=i}
+ L.forEach(function(o){var k=K[o[0]],p=k>=0?ort(z,k):null,T;if(!p||(T=dauer(b,[b.x,b.y],p))>weit)return;var g=sperre(z,k);(g?zu:auf).push({k:k,name:o[4],t:T,grund:g,tage:g==='robbed'?beraubt(z,k):-1})});
+ var R=auf.slice(0,D().orte).concat(zu.slice(0,auf.length?1:D().orte));return R.sort(function(a,c){return a.t-c.t||a.k-c.k})}
 // zu Fuß wie beim Angriff; ein Ochse, der langsamer ist als Menschen, hält alle auf
 function dauer(t,p,q){return Math.ceil(AZ().ticks(AZ().weit(p,q))*1000/(t.tf||1000))}
 function ziehe(z,t,st,p,T){var L=lage(t,z.tick);if(t.fahr!=null)t.fahr+=Math.max(0,Math.min(z.tick,t.an)-t.ab);t.st=st;t.x0=L[0];t.y0=L[1];t.x=p[0];t.y=p[1];t.ab=z.tick;t.an=z.tick+(T==null?dauer(t,L,p):T)}
@@ -122,7 +135,7 @@ function schritt(z){var W=rz(z);if(!W||z.tick%20)return;haken();if(W.los)aufraeu
  var L=b.ids.filter(function(id){return lebt(z,id)}),d=tagVon(z);if(L.length<b.ids.length){b.ids=L;anders(z);if(!L.length){if(b.st<STADT){heim(z,b,'dead');return}if(!b.da)b.an+=D().verwaist}}
  b.ids.forEach(function(id){z.gla.per[id].fut=d});      // wer fort ist, trainiert nicht (training.js, wie fuhren.js)
  if(b.st===HEIMWEG){if(z.tick>=b.an)ende(z,b);return}
- if(b.st===STADT){if(!b.da){if(z.tick>=b.an){b.da=1;b.frist=z.tick+D().warten;anders(z)}}else if(z.tick>=b.frist)ausStadt(z,b,'no_market');return}
+ if(b.st===STADT){if(!b.da){if(z.tick>=b.an){if(!AUS7&&zuTor(z,b.nach)){ausStadt(z,b,'blocked');return}b.da=1;b.frist=z.tick+D().warten;anders(z)}}else if(z.tick>=b.frist)ausStadt(z,b,'no_market');return}
  if(AUS){heim(z,b,'off');return}
  if(b.st===HIN){if(z.tick<b.an)return;b.st=SCHAUT;b.nacht=istNacht(z);berichte(z,[gesehen(z,b.ziel)]);anders(z);return}
  if(b.st===SCHAUT||b.st===NACHT){var n=istNacht(z);if(n!==b.nacht){b.nacht=n;if(n)b.st=SCHAUT;anders(z)}}}
@@ -149,9 +162,11 @@ var ARTEN={
  rzErgebnis:function(w){return okQ(w)&&ganz(w.k,1,M31)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=D().mann&&w.einheiten.every(function(e){return obj(e)&&txt(e.key,40)&&(e.g===null||istG(e.g))})&&
   (w.beute==null||!!BEU()&&BEU().ok({beute:w.beute}))&&KA().killsOk(w.wk)},
  rzLaden:function(w){return okQ(w)&&Array.isArray(w.l)&&okMengen(w.l,2)&&okMengen(w.tiere,2)&&(w.stuecke==null||Array.isArray(w.stuecke)&&w.stuecke.length<=64&&kennungen(w.stuecke).every(function(s,i,L){return name(s,60)&&L.indexOf(s)===i}))&&(w.nach==='heim'||ganz(w.nach,0,1048575))},
- rzMarkt:function(w){return okQ(w)&&Array.isArray(w.l)&&okMengen(w.l,3)}};
+ rzMarkt:function(w){return okQ(w)&&Array.isArray(w.l)&&okMengen(w.l,3)},
+ rzFehlt:function(w){return okQ(w)}};
 function befehl(z,art,w){var a=z.gla;if(!a||!a.platz||!ARTEN[art])return;var W=a.rz;if(!W){if(art!=='rzLos')return;W=a.rz=neu()}haken();
  if(art==='rzLos'){melde(z,art,w.q,w.art==='schau'?schauen(z,W,w):losziehen(z,W,w));return}
+ if(art==='rzFehlt'){var n0=W.mkt.length;W.mkt=W.mkt.filter(function(e){return e.q!==w.q});if(W.mkt.length!==n0)anders(z);return}
  var s=W.s,b=W.b;if(s&&s.q===w.q){if(art==='rzWahl'){if(w.wahl==='heim'&&s.st===HIN){rueck(z,s);melde(z,art,w.q,'')}else melde(z,art,w.q,'invalid')}return}
  if(!b||b.q!==w.q)return;
  if(art==='rzErgebnis'){if(b.st===KAMPF&&b.kampf.k===w.k)ergebnis(z,W,b,w);return}
@@ -191,8 +206,10 @@ function ergebnis(z,W,b,w){var a=z.gla,P=PERS(),k={},id='rz'+b.kampf.k,kampf='Ra
 function aufladen(z,W,b,w){var Z=b.ziel,V=vorrat(z,Z),l=w.l.filter(function(e){return e[1]>0}),t=(w.tiere||[]).filter(function(e){return e[1]>0}),S=kennungen(w.stuecke),g=S.length,ok=true,p=null;
  l.forEach(function(e){if(!vonZiel(Z.waren,e[0])||e[1]>V[e[0]])ok=false;g+=e[1]});t.forEach(function(e){if(!vonZiel(Z.tiere,e[0])||e[1]>V[e[0]])ok=false;g+=e[1]*D().tier});
  if(!ok||!S.every(function(s){return b.stk.some(function(x){return x.id===s})}))return'not_there';if(g>platz(z,b))return'too_heavy';if(t.length&&w.nach==='heim')return'sell_animals';if(w.nach!=='heim'&&!(p=ort(z,w.nach)))return'no_town';
+ var zu=p?sperre(z,w.nach):'';if(zu)return zu;
  var N=function(L,e){var x=vonZiel(L,e[0]);return[e[0],e[1],wert(Z,x,e[1]),String(x.name||LAG()&&LAG().huebsch(e[0])||e[0]).slice(0,40)]};b.w=l.map(function(e){return N(Z.waren,e)});b.t=t.map(function(e){return N(Z.tiere,e)});
- b.stue=b.stk.filter(function(x){return S.indexOf(x.id)>=0});b.stk=[];if(l.length||t.length){if(!z.fu)z.fu=FU().neu();BZ().buchen(z.fu,{art:'aussenposten',k:Z.k,id:Z.id,name:Z.name},l.concat(t),z.tick,b.karren[0].nr)}
+ b.stue=b.stk.filter(function(x){return S.indexOf(x.id)>=0});b.stk=[];if(l.length||t.length){if(!z.fu)z.fu=FU().neu();BZ().buchen(z.fu,{art:'aussenposten',k:Z.k,id:Z.id,name:Z.name},l.concat(t),z.tick,b.karren[0].nr);
+  if(!AUS7){W.mkt.push({q:b.q,ort:Z.k,l:kopie(l.concat(t))});if(W.mkt.length>MAX_MKT)W.mkt.shift()}}
  if(p&&(l.length||t.length)){b.nach=w.nach;ziehe(z,b,STADT,p);if(!b.ids.length)b.an+=D().verwaist}else heim(z,b,g?'loaded':'empty');karrenNeu(z);return''}
 
 // ── Am Markt: l = wirklich verkauft (RZ7). Gilt einmal, der Rest fährt mit heim, Tiere laufen davon ──
@@ -205,19 +222,20 @@ function verkehr(z,x0,w,y0,y1,tk){var W=rz(z),R=[];if(W)[W.b,W.s].forEach(functi
 
 // ── Auskunft ──
 // kurz: Meldung bei jeder Änderung (Ereignis at3:raubzug), null = noch nie ein Raubzug. ziel.waren[].jetzt = was jetzt da liegt, platz = Einheiten auf alle Karren, stuecke = Waffen am Boden
-function kurz(z){var W=rz(z);if(!W)return null;var b=W.b,t=tagVon(z),R={n:W.n,st:b?b.st:0,ziel:null,ids:[],karren:[],an:0,kampf:null,platz:0,berichte:[],raub:W.raub,spaeher:W.s,voll:W.voll,letzt:W.letzt,meld:W.meld};
+function kurz(z){var W=rz(z);if(!W)return null;var b=W.b,t=tagVon(z),R={n:W.n,st:b?b.st:0,ziel:null,ids:[],karren:[],an:0,kampf:null,platz:0,berichte:[],raub:W.raub,spaeher:W.s,voll:W.voll,letzt:W.letzt,meld:W.meld,fehlt:W.mkt};
  for(var k in W.ber)if(t-W.ber[k].tag<=D().bericht)R.berichte.push(W.ber[k]);
  if(b){['q','ids','ab','an','x0','y0','x','y','weg','los','nacht','kampf','nach','da','frist','gold','lief','grund','tote'].forEach(function(f){R[f]=b[f]});R.ziel=mitVorrat(z,b.ziel);R.platz=platz(z,b);R.stuecke=b.stk;R.ladung={waren:b.w,tiere:b.t,stuecke:b.stue};
   var PL=plaetze(z,b);R.karren=b.karren.map(function(x,i){return{nr:x.nr,zieher:x.ox.length?{art:'ochse',ids:x.ox}:{art:'mensch'},platz:PL[i]}});
   R.frage=b.st===STADT&&b.da?{q:b.q,ort:b.nach,l:b.w.concat(b.t).map(function(e){return[e[0],e[1]]})}:null}return kopie(R)}
 // Frage „raubzug“: wie oben, im Kampf dazu die 1.0-Daten der Kämpfer
-function daten(z){var R=kurz(z);if(R&&R.st===KAMPF)R.kader=R.ids.map(function(id){var p=z.gla.per[id];return p&&p.g?kopie({pid:id,gv:p.gv|0,g:p.g,her:p.her,geb:p.geb,hp:p.hp==null?100:p.hp}):null}).filter(Boolean);return R}
+function daten(z){var R=kurz(z);if(R&&R.st===LAEDT)R.orte=orte(z);if(R&&R.st===KAMPF)R.kader=R.ids.map(function(id){var p=z.gla.per[id];return p&&p.g?kopie({pid:id,gv:p.gv|0,g:p.g,her:p.her,geb:p.geb,hp:p.hp==null?100:p.hp}):null}).filter(Boolean);return R}
 
 // ── Fingerabdruck und Spielstand ──
 function nichts(W){return !W||!W.k&&!W.b&&!W.s&&!W.voll&&!W.los&&!W.qs.length}      // nur Absagen: nichts zu speichern, Fingerabdruck wie ohne
 function abdruck(W,f){if(nichts(W))return;f(-7871);f(streu(JSON.stringify(stand(W))))}
-function stand(W){if(nichts(W))return null;var r=kopie({format:STAND,n:W.n,k:W.k,b:W.b,s:W.s,ber:W.ber,raub:W.raub,voll:W.voll,qs:W.qs,buch:W.buch,letzt:W.letzt});if(W.los)r.los=1;return r}
+function stand(W){if(nichts(W))return null;var r=kopie({format:STAND,n:W.n,k:W.k,b:W.b,s:W.s,ber:W.ber,raub:W.raub,voll:W.voll,qs:W.qs,buch:W.buch,letzt:W.letzt});if(W.los)r.los=1;if(W.mkt.length)r.mkt=kopie(W.mkt);return r}
 function okW(e){return Array.isArray(e)&&e.length===4&&name(e[0],40)&&ganz(e[1],1,MAXM)&&ganz(e[2],0,MAXG)&&name(e[3],40)}
+function okMkt(e){return okQ(e)&&ganz(e.ort,0,65535)&&Array.isArray(e.l)&&e.l.length>0&&okMengen(e.l,2)}
 function okStk(s){return !!BEU()&&BEU().ok({beute:[s]})}
 function okWeg(t){return ['x','x0'].every(function(k){return ganz(t[k],0,WX-1)})&&['y','y0','ab','an','los'].every(function(k){return ganz(t[k],0,M31)})}
 function okTrupp(b){return obj(b)&&okQ(b)&&ganz(b.st,HIN,HEIMWEG)&&okWeg(b)&&okZiel(b.ziel)&&Array.isArray(b.ziel.tiere)&&!!b.ziel.schl&&Array.isArray(b.ids)&&(!b.ids.length&&b.st>=STADT||okIds(b.ids,D().mann))&&
@@ -234,9 +252,9 @@ function ausStand(d){if(d==null)return null;var W=neu(),k;if(!obj(d)){W.los=1;re
  if(obj(d.voll))rette(W,d.voll,ganz(d.voll.nr,1,FU().KARREN)?d.voll.nr:1);
  if(d.b!=null){if(ok&&okTrupp(d.b))W.b=kopie(d.b);else{W.los=1;if(obj(d.b))rette(W,{w:d.b.w,stk:d.b.stue,gold:d.b.gold},1)}}
  if(d.s!=null){if(ok&&okSpaeher(d.s))W.s=kopie(d.s);else W.los=1}if(!ok||d.los)W.los=1;
- if(obj(d.ber))for(k in d.ber)if(okBericht(d.ber[k])&&d.ber[k].schl===k)W.ber[k]=kopie(d.ber[k]);if(obj(d.raub))for(k in d.raub)if(ganz(d.raub[k],0,M31))W.raub[k]=d.raub[k];if(obj(d.letzt)&&txt(d.letzt.q,40))W.letzt=kopie(d.letzt);return W}
+ if(obj(d.ber))for(k in d.ber)if(okBericht(d.ber[k])&&d.ber[k].schl===k)W.ber[k]=kopie(d.ber[k]);if(obj(d.raub))for(k in d.raub)if(ganz(d.raub[k],0,M31))W.raub[k]=d.raub[k];if(obj(d.letzt)&&txt(d.letzt.q,40))W.letzt=kopie(d.letzt);if(Array.isArray(d.mkt))W.mkt=kopie(d.mkt.filter(okMkt).slice(-MAX_MKT));return W}
 
 haken();
-var API={get AUS(){return AUS},schalter:function(v){AUS=!!v},STAND:STAND,ARTEN:ARTEN,D:D,neu:neu,befehl:befehl,schritt:schritt,weg:weg,frei:frei,sperrt:sperrt,karre:karre,platz:platz,lage:lage,verkehr:verkehr,kurz:kurz,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand};
+var API={get AUS(){return AUS},schalter:function(v){AUS=!!v},schalter7:function(v){AUS7=!!v},orte:orte,STAND:STAND,ARTEN:ARTEN,D:D,neu:neu,befehl:befehl,schritt:schritt,weg:weg,frei:frei,sperrt:sperrt,karre:karre,platz:platz,lage:lage,verkehr:verkehr,kurz:kurz,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand};
 if(NODE)module.exports=API;else root.AT3RAUBZUG=API;
 })(typeof self!=='undefined'?self:this);

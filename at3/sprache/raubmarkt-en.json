@@ -1,0 +1,9 @@
+{
+ "hinweis": "RZ7 Beute selbst verkaufen (raubmarkt.js): warum ein Ort nicht kauft. Spiel nur Englisch. {w} Ware, {n} Tage seit dem Raub.",
+ "ort.eigen": "{w}? They know it. By name.",
+ "ort.heute": "Robbed today. They remember.",
+ "ort.gestern": "Robbed yesterday. They remember.",
+ "ort.beraubt": "Robbed {n} days ago. They remember.",
+ "ort.zu": "Road closed. Politics.",
+ "ort.still": "Nobody at the market answers."
+}

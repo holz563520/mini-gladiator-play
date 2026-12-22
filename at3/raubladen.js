@@ -6,7 +6,8 @@
 //   ziel     aus betriebe.js: {schl, name, waren:[{w, name, voll, jetzt, preis}], tiere:[genauso]}. Es zählt nur jetzt.
 //   stuecke  Waffen der Besiegten (beute.js aus()): jedes Stück 1 Platz, zurück kommen die Kennungen.
 //   karren   1–2 Karren [{nr, zieher:[{id, name, hp, tot, g}], ochse:{name, last, sorte, seed}, platz}]. platz (vom Weltkern) geht vor, sonst rechnet platzVon: Gesunde × 15, höchstens 4, oder der Ochse.
-//   orte     bis 3 Städte [{k, name, t (Ticks), preise:{Ware: Gold je Einheit}, grund (Satz, warum gesperrt)}] (RZ7); fehlt ein Preis, gilt der Grundpreis.
+//   orte     bis 4 Orte [{k, name, t (Ticks), preise:{Ware: Gold je Einheit}, grund (Satz, warum gesperrt), erloes(l) → Gold}] (RZ7, raubmarkt.js orte). erloes rechnet die ganze Ladung zum heutigen Marktpreis
+//            und geht vor; ohne erloes zählt preise, fehlt ein Preis, der Grundpreis.
 //   freiwillig: kennung (unterscheidet Raubzüge am selben Betrieb für den Entwurf), hof (Element, sonst body).
 // Tiere: je 10 Platz, nur zum Verkauf; nach Hause kommen sie nie mit. Sie stehen im Pferch und werden nicht gemalt (Regel 22), am Karren sieht man den Strick mit Schild.
 // Wiederverwendet: Boden aus fangplatz.js (TF1), die fünf Karren vom Karrenplatz (ludus/karrenbau.js), Ochse aus stier.js, Zieher als 1.0-Figuren (MG im Fenster oder KK.uebungsbild aus dem Kampfkern), Preise und Vorrat vom Aufrufer.
@@ -49,6 +50,7 @@ function beste(S){S.karren.forEach(function(k){k.st=[]});var P=S.karren.reduce(f
  T.slice(0,wie).forEach(function(e){lade(S,'t',e.w,1)});if(nS)lade(S,'s','',nS);W.forEach(function(e){lade(S,'w',e.w,Infinity)});return S}
 function wert(S,preise){var g=0;['w','t'].forEach(function(a){(a==='t'?S.tiere:S.waren).forEach(function(e){var n=geladen(S,a,e.w);if(n)g+=n*(preise&&preise[e.w]!=null?+preise[e.w]:e.preis)})});return Math.round(g)}
 function leer(S){return S.karren.every(function(k){return!k.st.length})}
+function erloes(S,e){if(!e.erloes)return wert(S,e.preise);var E=ergebnis(S,e.k);return e.erloes(E.l.concat(E.tiere))}      // RZ7
 function ergebnis(S,nach){function L(a,E){return E.map(function(e){return[e.w,geladen(S,a,e.w)]}).filter(function(e){return e[1]>0})}
  return{l:L('w',S.waren),stuecke:S.stuecke.filter(function(s){return geladen(S,'s',s.id)}).map(function(s){return s.id}),tiere:nach==='heim'?[]:L('t',S.tiere),nach:nach}}
 function stufe(m,platz){return platz>0?Math.min(4,Math.ceil(m/platz*4)):0}
@@ -370,7 +372,7 @@ function notkarren(g,x,y,res){g.fillStyle='#6e4723';g.fillRect(x-80*res,y-48*res
 function wegDamit(k){k.sig='';['c','lad','vor','zier','oxc'].forEach(function(n){if(k[n])k[n].width=k[n].height=0;k[n]=null});(k.rad||[]).forEach(function(c){c.width=c.height=0});k.rad=null;if(k.bau){[k.bau.bild.h,k.bau.bild.v].forEach(function(c){c.width=c.height=0});k.bau=null}}
 
 // ══════ Laden der Bausteine ══════
-var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',basis=SKRIPT.replace(/[^/]*$/,''),V='2647e17a',geholt={},TX=null;
+var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',basis=SKRIPT.replace(/[^/]*$/,''),V='7aa4061b',geholt={},TX=null;
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(da,f){return da()?Promise.resolve():hol(f)}
 var NOT={'best':'Fill with the best','heim':'Haul it home','stadt':'Sell it in …','zurueck':'Back','titel':'LOAD THE CART'};
@@ -414,7 +416,7 @@ var CSS="@font-face{font-family:'AT3 Text';src:url("+basis+"fonts/at3-text-vt323
  "#rlF p{margin:6px 0 0}@media (max-width:360px){#rlF .wert,#rlF .satz{min-height:46px}}#rlF .wert b{font-weight:normal;color:var(--b);font-size:24px}#rlF .satz{color:var(--i2);min-height:23px;font-size:19px}#rlF .wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#rlF .kn{min-height:50px;padding:4px 8px;background:var(--k);border:0;box-shadow:inset -3px -3px 0 #41261480,inset 3px 3px 0 #f6ecd090;font-size:22px;line-height:1.02}"+
  "#rlF .kn small{display:block;font-size:17px;color:var(--i2);line-height:1}#rlF .kn.breit{grid-column:1/3}#rlF .kn.haupt{background:var(--b);color:#f6ecd0;box-shadow:inset -3px -3px 0 #0007,inset 3px 3px 0 #ff8c7840}#rlF .kn.haupt small{color:#e6cfa2}#rlF .kn[aria-disabled=true]{background:#b7a27a;color:#5f4a34;box-shadow:inset 0 0 0 2px #8a744e;cursor:default}#rlF .kn[aria-disabled=true] small{color:#5f3d23}#rlF .kn.stadt{display:grid;grid-template-columns:1fr auto;text-align:left;align-items:center}#rlF .kn.stadt strong{font-weight:normal;font-size:24px}"+
  "#rlF.quer{flex-direction:row}#rlF.quer .tafel{width:min(46%,390px);border-top:0;border-left:4px solid var(--r);box-shadow:inset 3px 0 0 var(--p2);display:flex;flex-direction:column;overflow:auto;padding-right:max(12px,env(safe-area-inset-right))}#rlF.quer .wahl{margin-top:auto;padding-top:6px}#rlF.quer .kopf{flex-wrap:wrap;gap:0 10px}"+
- "@media (max-height:620px){#rlF .kn{min-height:46px;font-size:20px}#rlF .kn small{font-size:16px}#rlF .tafel{padding-top:5px}#rlF p{margin-top:3px}#rlF .wahl{margin-top:5px;gap:6px}}@media (prefers-reduced-motion:reduce){#rlF *{transition-duration:.01s!important}}";
+ "@media (max-height:620px){#rlF .kn{min-height:46px;font-size:20px}#rlF .kn small{font-size:16px}#rlF .tafel{padding-top:5px}#rlF p{margin-top:3px}#rlF .wahl{margin-top:5px;gap:6px}}@media (max-height:620px){#rlF .viele .wert{display:none}#rlF .viele .kn{min-height:44px;padding:2px 8px}#rlF .viele .wahl{gap:4px}#rlF .viele .kar{margin-top:2px}}@media (prefers-reduced-motion:reduce){#rlF *{transition-duration:.01s!important}}";
 var SP='at3-rz6',offen=null;
 function merkeLies(k){try{var j=JSON.parse(root.localStorage.getItem(SP)||'null');return j&&j.k===k?j.e:null}catch(e){return null}}
 function merkeSchreib(k,S){try{if(!S||leer(S))root.localStorage.removeItem(SP);else root.localStorage.setItem(SP,JSON.stringify({k:k,e:entwurf(S)}))}catch(e){}}
@@ -464,10 +466,10 @@ function zeige(o){if(offen)offen.schluss(null);if(AUS||!D)return Promise.resolve
   function stand(){K.forEach(function(k,i){var n=genutzt(S,i),p=S.karren[i].platz,e=el.kar[i];e.querySelector('i').style.transform='scaleX('+(p?n/p:0)+')';e.querySelector('strong').textContent=n+' / '+p;e.classList.toggle('voll',p>0&&n>=p);if(k.el){k.el.querySelector('span').textContent=n?n+' / '+p:t('karren.leer');k.el.setAttribute('aria-label',t('griff.karren',{nr:k.k.nr,n:n,p:p}));k.el.setAttribute('aria-disabled',n?'false':'true')}});
    Q.forEach(function(q){if(!q.el)return;var r=rest(S,q.a,q.id);q.el.innerHTML='<i></i><span>'+esc(name(q))+'<br><b>'+(r||esc(t('weg')))+'</b></span>';q.el.setAttribute('aria-label',t('griff.haufen',{w:name(q),n:r}));q.el.setAttribute('aria-disabled',r?'false':'true');q.el.dataset.rest=r});
    var ns=geladen(S,'s','');el.wert.innerHTML=esc(zieher())+' '+t('wert',{g:'\u0001'}).split('\u0001').map(esc).join('<b>'+wert(S)+'</b>')+(ns?' '+esc(t(ns===1?'wert.waffe':'wert.waffen',{n:ns})):'');knoepfe()}
-  function knoepfe(){var alt=D.activeElement&&el.wahl.contains(D.activeElement);el.wahl.innerHTML='';var L0=leer(S),orte=(o.orte||[]).slice(0,3),tn=S.tiere.reduce(function(a,e){return a+geladen(S,'t',e.w)},0);
+  function knoepfe(){taf.classList.toggle('viele',ansicht==='stadt'&&(o.orte||[]).length>3);var alt=D.activeElement&&el.wahl.contains(D.activeElement);el.wahl.innerHTML='';var L0=leer(S),orte=(o.orte||[]).slice(0,4),tn=S.tiere.reduce(function(a,e){return a+geladen(S,'t',e.w)},0);
    if(ansicht==='leer'){kn('breit haupt',t('leer.ja'),t('leer.frage'),0,function(){schluss(ergebnis(S,'heim'))});kn('breit',t('weiterladen'),'',0,zurueck)}
    else if(ansicht==='tiere'){kn('breit haupt',t('tiere.ja'),t('tiere.frage'),0,function(){schluss(ergebnis(S,'heim'))});kn('breit',t('weiterladen'),'',0,zurueck)}
-   else if(ansicht==='stadt'){orte.forEach(function(e){var x=kn('breit stadt',e.name,e.grund||t('stadt.weg',{t:dauer(e.t)}),!!e.grund,function(){schluss(ergebnis(S,e.k))});if(!e.grund)x.insertAdjacentHTML('beforeend','<strong>'+esc(t('gold',{g:wert(S,e.preise)}))+'</strong>')});kn('breit',t('weiterladen'),'',0,zurueck)}
+   else if(ansicht==='stadt'){orte.forEach(function(e){var g=e.grund?0:erloes(S,e),zu=e.grund||(g>0?'':t('stadt.nichts')),x=kn('breit stadt',e.name,zu||t(e.erloes?'stadt.heute':'stadt.weg',{t:dauer(e.t)}),!!zu,function(){schluss(ergebnis(S,e.k))});if(!zu)x.insertAdjacentHTML('beforeend','<strong>'+esc(t('gold',{g:g}))+'</strong>')});kn('breit',t('weiterladen'),'',0,zurueck)}
    else{var da=Q.some(function(q){return rest(S,q.a,q.id)>0}),voll=S.karren.every(function(k,i){return genutzt(S,i)>=k.platz});
     kn('breit'+(L0&&DP&&da?' haupt':''),t('best'),!DP?t('f.niemand'):!Q.length?t('f.nichts'):'',!DP||!Q.length,function(){beste(S);Q.forEach(function(q){q.neu=true;K.forEach(function(k){var n=S.karren[k.i].st.some(function(e){return e[0]===q.a&&(q.a==='s'||e[1]===q.id)});if(n)flug(q,k,4,false)})});nach(t('bestes'))});
     kn(L0?'':'haupt',t('heim'),L0?t('heim.leer'):t('heim.klein'),0,function(){if(L0){ansicht='leer';knoepfe()}else if(tn){ansicht='tiere';knoepfe()}else schluss(ergebnis(S,'heim'))});
@@ -517,6 +519,6 @@ function zeige(o){if(offen)offen.schluss(null);if(AUS||!D)return Promise.resolve
      hind=P.hindernisse(b).filter(function(h){return h.type==='sprite'&&!h.haufen});zeichner=P.zeichner(b);masse();if(boden.ganz&&P!==root.AT3FANGPLATZ)return boden.ganz().then(function(){if(fertig)return;Q.forEach(function(q){q.neu=true});masse()})}).catch(warne);
    Promise.all([a,c]).then(function(){if(fertig)return;K.forEach(function(k){k.werk=k.neu=true;Q.forEach(function(q){if(q.a!=='t')VORRAT.push(function(){var A=ladung({stuecke:S.stuecke,karren:[{nr:S.karren[k.i].nr,platz:S.karren[k.i].platz,st:q.a==='s'?S.stuecke.map(function(s){return['s',s.id,1]}):[['w',q.id,Math.min(rest(S,q.a,q.id),S.karren[k.i].platz)]]}]},0);return A.L.concat(A.vor)})})});wach()});Promise.all([a,c,d]).then(function(){ZS.bereit=true})})})}
 
-var L={AUS:AUS,Z:Z0,BILD:BILD,FORM:FORM,gesunde:gesunde,platzVon:platzVon,neu:neu,entwurf:entwurf,lade:lade,ablade:ablade,beste:beste,rest:rest,genutzt:genutzt,geladen:geladen,wert:wert,leer:leer,ergebnis:ergebnis,stufe:stufe,viertel:viertel,haufen:haufen,ladeplaetze:ladeplaetze,ladung:ladung,stueck:function(B,v,res){return stueck(B,v,res)},plan:plan,ware:ware,malHaufen:malHaufen,zeige:zeige,schliessen:function(){if(offen)offen.schluss(null)},zustand:null};
+var L={AUS:AUS,Z:Z0,BILD:BILD,FORM:FORM,gesunde:gesunde,platzVon:platzVon,neu:neu,entwurf:entwurf,lade:lade,ablade:ablade,beste:beste,rest:rest,genutzt:genutzt,geladen:geladen,wert:wert,erloes:erloes,leer:leer,ergebnis:ergebnis,stufe:stufe,viertel:viertel,haufen:haufen,ladeplaetze:ladeplaetze,ladung:ladung,stueck:function(B,v,res){return stueck(B,v,res)},plan:plan,ware:ware,malHaufen:malHaufen,zeige:zeige,schliessen:function(){if(offen)offen.schluss(null)},zustand:null};
 if(typeof module!=='undefined'&&module.exports)module.exports=L;else root.AT3RAUBLADEN=L;
 })(typeof self!=='undefined'?self:globalThis);

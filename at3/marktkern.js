@@ -115,6 +115,7 @@ function hebelInfo(k){var r=O.roh(seed,A,k,ON),b=O.bilanz(seed,r,PD),fl=MK.fluss
 function gid(o){var r={};Object.keys(o).forEach(function(g){r[MD.GR[+g].id]=o[g]});return r}
 function hebelAn(d){var k=d.k|0,op=d.op;if(!M||k<0||k>=n)return null;if(!H)vor(k);if(!M.hat[k]||(H&&PH===0))return null;
  if(op==='info')return hebelInfo(k);
+ if(op==='angebot'){var AG={k:k,tag:M.tag[k],mj:{sollTage:MD.MJ.sollTage,elast:MD.MJ.elast,pMin:MD.MJ.pMin,pMax:MD.MJ.pMax},w:{}};(Array.isArray(d.l)?d.l.slice(0,16):[]).forEach(function(w){var y=wPreis(k,String(w));if(y)AG.w[String(w)]=y});return AG}   // RZ7 (raubmarkt.js): was op verkauf heute zahlen würde, ändert nichts
  if(HB16&&HB16.OPS[op]){if(H)H.r16M=M;return HB16.an({M:M,MK:MK,MD:MD,H:H,HA:HA,A:A,n:n,wPreis:wPreis,fluss:fl16,name:nameVon},d)}   // N16b
  var x=d.w!=null?wPreis(k,String(d.w)):null,m=Math.max(0,+d.m||0),t=M.tag[k];
  if(op==='kauf'){if(!x||!(m>0))return null;var mm=Math.min(m,Math.max(0,Math.floor(x.v)));if(!(mm>0))return{m:0,gold:0};var rb=HB16?HB16.rabatt(M,k,x.g):0,kost=function(q){return Math.ceil(q*x.b*(x.p+Math.max(x.p,zielNach(x,-q)))/2*(1-rb))};   // N16b: bestochene Gilde verkauft billiger

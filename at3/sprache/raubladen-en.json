@@ -46,6 +46,8 @@
  "stadt.keine": "No town in reach",
  "stadt.waffen": "Weapons sell at home",
  "stadt.weg": "{t} by cart",
+ "stadt.heute": "{t} by cart, today's price",
+ "stadt.nichts": "They want none of this",
  "gold": "{g} gold",
  "stunden": "{h} h",
  "tage": "{d} d {h} h",
