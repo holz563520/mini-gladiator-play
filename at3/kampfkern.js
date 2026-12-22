@@ -300,6 +300,7 @@ if(imWorker)KK.ladeEingriff=function(){importScripts('../doktor.js?v='+v,'../ann
 function eingriffe(){vorbereiten();if(!G.AT3EINGRIFF&&imWorker)importScripts('eingriff.js?v='+v);return G.AT3EINGRIFF;}
 KK.eingriff=function(w){return eingriffe().kern(KK,G,w);};
 KK.eingriffInfo=function(w){return eingriffe().auskunft(KK,G,w);};
+KK.liegebild=function(w){vorbereiten();if(imWorker&&!G.AT3LIEGE)importScripts('liegebild.js?v='+v);return G.AT3LIEGE.male(G.MG,w);};      // KH6a: liegende Figur und abgetrenntes Glied fürs Krankenhaus
 
 // F1a (Thomas 18.11.2026): Kartenfiguren wie 2.0 für das Musterblatt im Master-Editor. figurbild.js und at3-64.js erst beim ersten Auftrag laden.
 // wunsch {seed, n, besucher, palette} → siehe figurbild.js. Verbraucht keinen Spielzufall (MG.s.rng wird zurückgesetzt).
@@ -756,6 +757,7 @@ if(imWorker){
   if(d.art==='wblatt'){try{var rw=KK.wblatt(d.wunsch),tw=[];rw.blaetter.forEach(function(x){(x.bilder||[]).forEach(function(b){tw.push(b.p64.buffer)})});G.postMessage({nr:d.nr,ergebnis:rw},tw);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // T4
   if(d.art==='eingriff'||d.art==='eingriffInfo'){try{G.postMessage({nr:d.nr,ergebnis:KK[d.art](d.wunsch)});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // KH3
+  if(d.art==='liegebild'){try{var rk=KK.liegebild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rk},[rk.bild].concat(rk.glied?[rk.glied.bild]:[]));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // KH6a
   if(d.art==='lanista'){try{var rn=KK.lanista(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rn},[rn.bild]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // NF5
   if(d.art==='nahbild'){try{var r=KK.nahbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:r},r.bild?[r.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS3a
   if(d.art==='gesichter'){try{var rg=KK.gesichter(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rg},rg.bilder.filter(Boolean));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS4
