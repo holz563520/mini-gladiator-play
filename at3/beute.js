@@ -46,7 +46,7 @@ function okS(s){if(!s||typeof s!=='object'||Array.isArray(s)||!Object.keys(s).ev
 function ok(wk){return !wk||wk.beute==null||Array.isArray(wk.beute)&&wk.beute.length<=MAX&&wk.beute.every(okS)&&wk.beute.filter(function(s){return s.src==='boss'}).length<=1}
 // WS8: wer schon fiel (Einträge für den Tagesbericht, höchstens drei, jeder mit der ganzen Liste); unterwegs = auch, wessen Waffe noch heimgetragen wird
 function verzeichnis(z,unterwegs){var A=z.gla&&z.gla.ang,L=[];function dazu(b){if(L.indexOf(b)<0)L.push(b)}if(!A)return L;(A.beute||[]).forEach(function(e){(e.boss||[]).forEach(dazu)});
- if(unterwegs)A.zug.forEach(function(t){(t.beute||[]).forEach(function(s){if(s.src==='boss')dazu(s.boss)})});return L}
+ if(unterwegs)A.zug.forEach(function(t){(t.beute||[]).forEach(function(s){if(s.src==='boss')dazu(s.boss)})});var r=unterwegs&&z.gla.rz&&z.gla.rz.b;if(r)r.stue.forEach(function(s){if(s.src==='boss')dazu(s.boss)});return L}      /* RZ1 */
 (function(){var A=root.AT3ANGRIFFZUG||(typeof module!=='undefined'&&module.exports?require('./angriffzug.js'):null),alt=A&&A.kurz;if(!alt||alt.ws8)return;
  A.kurz=function(z){var R=alt(z),V=R?verzeichnis(z,true):[];if(V.length)R.boss=V;return R};A.kurz.ws8=1})();
 // Daheim: jedes Stück in die Kammer, der Schmied sieht es an (wenn er da ist). Rückgabe für den Tagesbericht: {tick, ort, n, teile:[[Sorte, Zahl]], rez:[Rezeptkennung]}

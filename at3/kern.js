@@ -80,6 +80,8 @@ var HUH_ARTEN={huKauf:1,huVerkauf:1,huSchlacht:1,huErgebnis:1};
 function NAZ(){if(root.AT3NACHTZUG)return root.AT3NACHTZUG;if(typeof module!=='undefined'&&module.exports)return require('./nachtzug.js');if(typeof root.importScripts==='function'){try{root.importScripts('nachtzug.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3NACHTZUG||null}      // NA2: Einsatz der Nachtarbeit (z.gla.na), erst mit dem ersten Befehl
 var BRD_V=false;function BRD(){if(root.AT3BARDE)return root.AT3BARDE;if(typeof module!=='undefined'&&module.exports)return require('./barde.js');if(!BRD_V&&typeof root.importScripts==='function'){BRD_V=true;try{root.importScripts('barde.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3BARDE||null}      // BD1: Meldungen für den Barden (z.bd)
 var BRD_ARTEN={bardeTopf:1,bardeStill:1};
+function RZG(){if(root.AT3RAUBZUG)return root.AT3RAUBZUG;if(typeof module!=='undefined'&&module.exports)return require('./raubzug.js');if(typeof root.importScripts==='function'){try{root.importScripts('raubzug.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3RAUBZUG||null}      // RZ1: Raubzug (z.gla.rz), erst mit dem ersten Befehl
+var RZ_ARTEN={rzLos:1,rzWahl:1,rzErgebnis:1,rzLaden:1,rzMarkt:1};
 var NAZ_ARTEN={naLos:1,naTu:1,naErgebnis:1,naHeim:1};
 var WLG_ARTEN={wlLos:1,wlFuer:1,wlWahl:1,wlErgebnis:1,wlUmzug:1,wlSchicken:1,wlHeim:1};
 var SUT_ARTEN={suchLos:1,suchWahl:1,suchErgebnis:1,suchZurueck:1};
@@ -198,7 +200,7 @@ var ARTEN={
 // Eine gemeinsame Prüfung für Annehmen (befehl) und Laden (ausStand): was angenommen wird, muss sich wartend speichern und wieder laden lassen.
 // Neue Befehlsarten nur hier eintragen: [Arten, Modul, Name der Prüfliste im Modul].
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],
- [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[HUH_ARTEN,HUH],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[OST_ARTEN,OST],[BRD_ARTEN,BRD]];
+ [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[RZ_ARTEN,RZG],[HUH_ARTEN,HUH],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[OST_ARTEN,OST],[BRD_ARTEN,BRD]];
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -235,6 +237,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(TOF_ARTEN[b.art]){if(TOF())TOF().befehl(z,b.art,b.wert)}      // TH8
   else if(WLG_ARTEN[b.art]){if(z.gla&&WLG())WLG().befehl(z,b.art,b.wert)}      // WL3
   else if(BRD_ARTEN[b.art]){if(BRD())BRD().befehl(z,b.art,b.wert)}      // BD1
+  else if(RZ_ARTEN[b.art]){if(z.gla&&RZG())RZG().befehl(z,b.art,b.wert)}      // RZ1
   else if(NAZ_ARTEN[b.art]){if(z.gla&&NAZ())NAZ().befehl(z,b.art,b.wert)}      // NA2
   else if(HUH_ARTEN[b.art]){if(z.gla&&HUH())HUH().befehl(z,b.art,b.wert)}      // HU2
   else if(SUT_ARTEN[b.art]){if(z.gla&&SUT())SUT().befehl(z,b.art,b.wert)}      // TF3a

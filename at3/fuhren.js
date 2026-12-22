@@ -26,6 +26,7 @@ function STD(){return mod('AT3STAND','waffenstand.js')}
 function PERS(){return mod('AT3PERS','personen.js')}
 function BAU(){return mod('AT3BAU','bau.js')}
 function OST(){return mod('AT3OCHSENSTALL','ochsenstall.js')}      // MV7a
+function raubKarre(z,nr){var R=z&&z.gla&&z.gla.rz?mod('AT3RAUBZUG','raubzug.js'):null;return R?R.karre(z,nr):null}      // RZ1: Karren beim Raubzug (Eintrag wie fuhren(z)) oder null
 function BZ(){return mod('AT3BEUTEZUG','beutezug.js')}      // MV9: Beute mit dem eigenen Karren
 var AUS=/[?&]mv2?=0\b/.test(Q);
 var STAND=1,TAG=12000,KARREN=5,A_FORT=14,A_ARENA=11,EK_BIT=128,HIN=1,HEIM=2,M31=2147483647,MAXG=10000000,MAXM=1000000,MAXL=24,MAXS=240,MAXZ=8,MAX_LOG=20,MAX_WART=20;
@@ -108,7 +109,7 @@ function ausfuehren(z,art,w){
  else markt(z,w)}
 // Warum geht es nicht? '' = fährt. Erst alles prüfen, dann alles auf einmal umbuchen
 function los(z,w){if(AUS)return 'off';if(!D)return 'not_ready';var bt=w.art==='beute';if(bt&&BZ().AUS)return 'off';      // MV9
- if(!z.gla||!z.gla.platz||!z.per)return 'no_ludus';if(karre(z,w.karre))return 'busy';
+ if(!z.gla||!z.gla.platz||!z.per)return 'no_ludus';if(karre(z,w.karre)||raubKarre(z,w.karre))return 'busy';
  var ids=w.zieher.ids,ox=w.zieher.art==='ochse',T=null,g0='';
  if(ox){var O=OST();if(!O||O.AUS)return 'later';if(ids.length>2)return 'too_many';ids.some(function(id){return !!(g0=O.frei(z,id))});if(g0)return g0;      // MV7a: ein oder zwei Rinder aus dem Stall
   T=O.team(z,ids);if(!T)return 'gone';if(!T.tf)return 'too_weak'}
@@ -159,7 +160,7 @@ function schritt(z){var u=z.fu;if(u.wart.length&&(D||FEHL>2)){var L=u.wart;u.war
 function ladungKurz(f){var H=function(id){return LAG().huebsch(id)};return f.w.map(function(e){return{id:e[0],name:e[3],m:e[1]}}).concat(f.s.map(function(p){return{stueck:p.s.id,def:p.s.def,q:p.s.q|0,name:p.s.story&&p.s.story.name||''}}),
  f.st<RUECK?f.wu.map(function(e){return{id:e[0],name:H(e[0]),m:e[1],wunsch:1}}):[])}
 // Fünf Einträge, einer je Karren. an und zurueck mit Verspätung, ab = Abfahrt, gold = Erlös (minus = ausgegeben)
-function fuhren(z){var R=[];for(var nr=1;nr<=KARREN;nr++){var f=z&&karre(z,nr);if(!f){R.push({nr:nr,stand:FREI,art:'',ort:-1,ortName:'',ladung:[],zieher:null,ab:0,an:0,zurueck:0,gold:0,grund:'',tot:0,voll:0,platz:-1,kenn:0});continue}
+function fuhren(z){var R=[];for(var nr=1;nr<=KARREN;nr++){var f=z&&karre(z,nr);if(!f){R.push(raubKarre(z,nr)||{nr:nr,stand:FREI,art:'',ort:-1,ortName:'',ladung:[],zieher:null,ab:0,an:0,zurueck:0,gold:0,grund:'',tot:0,voll:0,platz:-1,kenn:0});continue}
   var A=D?D.aufenthalt:0,hin=f.st<ZIEL,an=f.an+(hin?f.vz:0);
   R.push({nr:nr,stand:f.st,art:f.art,ort:f.k,ortName:f.ort,ladung:ladungKurz(f),zieher:{art:f.za?'ochse':'mensch',ids:f.ids.slice(),namen:f.ids.map(function(id){if(f.za)return OST()?OST().name(z,id):'?';var r=z.gla&&z.gla.per[id];return String(r&&r.g&&r.g.name||'?').slice(0,60)})},tempo:f.tf||1000,
    ab:f.ab,an:an,zurueck:f.st===RUECK?f.zu+f.vz:f.um?f.um+Math.max(1,f.um-f.ab):an+A+f.weg,gold:f.gold,grund:GRUND[f.gr],tot:f.tot,voll:f.voll?1:0,platz:lebt(z,f)?f.ri:-1,kenn:f.rk,bz:f.bz?{art:f.bz.art,id:f.bz.id,name:f.bz.name,platz:f.cap|0}:null})}return R}

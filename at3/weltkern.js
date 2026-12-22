@@ -78,7 +78,9 @@ var wlLetzt='';function wlSenden(){var S=self.AT3WEGELAGER,W=z.gla&&z.gla.wl,k=W
 var huLetzt='';function huSenden(){var S=self.AT3HAHNHOF,k=S&&z.gla?S.kennung(z):'';if(k===huLetzt)return;huLetzt=k;self.postMessage({art:'haehne',meld:k?S.kurz(z):null,tick:z.tick})}
 // NA2: Einsatz der Nachtarbeit (nachtzug.js), Meldung nur, wenn sich sein Stand ändert
 var naLetzt='';function naSenden(){var S=self.AT3NACHTZUG,W=z.gla&&z.gla.na,k=W&&S?W.n+':'+z.version+':'+(W.b?W.b.q+W.b.st:''):'';if(k===naLetzt)return;naLetzt=k;self.postMessage({art:'nacht',meld:k?S.kurz(z):null,tick:z.tick})}
-var glaLetzt='';function glaSenden(){suSenden();wlSenden();naSenden();huSenden();smiSenden();stdSenden();fuSenden();kpfSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
+// RZ1: Raubzug (raubzug.js), Meldung nur, wenn sich sein Stand ändert
+var rzLetzt='';function rzSenden(){var S=self.AT3RAUBZUG,W=z.gla&&z.gla.rz,k=W&&S?W.n+':'+z.version+':'+(W.b?W.b.q+W.b.st:''):'';if(k===rzLetzt)return;rzLetzt=k;self.postMessage({art:'raubzug',meld:k?S.kurz(z):null,tick:z.tick})}
+var glaLetzt='';function glaSenden(){suSenden();wlSenden();naSenden();rzSenden();huSenden();smiSenden();stdSenden();fuSenden();kpfSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
  var gm=self.AT3GLAD.meld(z);self.postMessage({art:'gladiatoren',meld:self.AT3KH?self.AT3KH.meld(z,gm):gm})}      // KH0: Betten dazu
 function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
  if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}

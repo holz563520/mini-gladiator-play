@@ -31,13 +31,14 @@ function abziehen(L,bz,key,tag,tage){var F=fehlt(bz,key,tag,tage);return (L||[])
 function rest(bz,b,tick){var W=fehlt(bz,schluessel(b),Math.floor(tick/TAG),Z.tage);
  return b.w.map(function(e){var m=Math.max(0,e[1]-(W[e[0]]|0));return[e[0],m,m===e[1]?e[2]:Math.floor(e[2]*m/e[1])]}).filter(function(e){return e[1]>0})}
 // Ankunft: Karren füllen, wertvollste Einheit zuerst, höchstens platz Einheiten. → [[Ware, Menge, Gold, Name]]; bucht die Wegnahme
-function nehmen(u,f,tick,platz,name){var bz=u.bz||(u.bz=neu()),b=f.bz,R=rest(bz,b,tick),frei=Math.max(0,platz|0),L=[],tag=Math.floor(tick/TAG);
+function nehmen(u,f,tick,platz,name){var bz=u.bz||(u.bz=neu()),b=f.bz,R=rest(bz,b,tick),frei=Math.max(0,platz|0),L=[];
  R.sort(function(a,c){return c[2]/c[1]-a[2]/a[1]||(a[0]<c[0]?-1:1)}).forEach(function(e){if(frei<=0)return;var m=Math.min(frei,e[1]),g=m===e[1]?e[2]:Math.floor(e[2]*m/e[1]);frei-=m;
   L.push([e[0],m,g,String(name?name(e[0]):e[0]).slice(0,40)])});
- bz.t=bz.t.filter(function(e){return tag-e.tag<Z.tage});
+ buchen(u,b,L,tick,f.nr);return L}
+// Wegnahme eintragen (auch für raubzug.js, RZ1): L = [[Ware, Menge, …]], b = {art, k, id, name}
+function buchen(u,b,L,tick,karre){var bz=u.bz||(u.bz=neu()),tag=Math.floor(tick/TAG);bz.t=bz.t.filter(function(e){return tag-e.tag<Z.tage});
  if(L.length){bz.t.push({z:schluessel(b),tick:tick,tag:tag,w:L.map(function(e){return[e[0],e[1]]})});if(bz.t.length>MAXT)bz.t.splice(0,bz.t.length-MAXT);
-  bz.n++;bz.log.unshift({tag:tag,k:b.k,art:b.art,id:b.id,name:b.name,karre:f.nr,w:L.map(function(e){return[e[0],e[1]]})});if(bz.log.length>MAXLOG)bz.log.length=MAXLOG}
- return L}
+  bz.n++;bz.log.unshift({tag:tag,k:b.k,art:b.art,id:b.id,name:b.name,karre:karre,w:L.map(function(e){return[e[0],e[1]]})});if(bz.log.length>MAXLOG)bz.log.length=MAXLOG}}
 function meld(u,tick){var bz=u&&u.bz;if(!bz)return null;var tag=Math.floor(tick/TAG);return{n:bz.n,t:bz.t.filter(function(e){return tag-e.tag<Z.tage}).map(function(e){return{z:e.z,tag:e.tag,w:e.w.map(function(x){return x.slice()})}}),
  log:bz.log.filter(function(e){return tag-e.tag<=Z.logTage}).map(function(e){return JSON.parse(JSON.stringify(e))})}}
 function stand(bz){return JSON.parse(JSON.stringify({t:bz.t,log:bz.log,n:bz.n}))}
@@ -48,7 +49,7 @@ function ausStand(d){if(!d||typeof d!=='object')return null;var bz=neu();bz.n=G(
  return bz}
 function abdruck(bz,f){if(!bz)return;f(-7709);f(bz.n);f(bz.t.length);bz.t.forEach(function(e){f(e.tick);f(e.w.length);e.w.forEach(function(x){f(x[1])})});f(bz.log.length)}
 
-var BZ={Z:Z,okZiel:okZiel,schluessel:schluessel,neu:neu,kopieZiel:kopieZiel,fehlt:fehlt,abziehen:abziehen,rest:rest,nehmen:nehmen,meld:meld,stand:stand,ausStand:ausStand,abdruck:abdruck,
+var BZ={Z:Z,okZiel:okZiel,schluessel:schluessel,neu:neu,kopieZiel:kopieZiel,fehlt:fehlt,abziehen:abziehen,rest:rest,nehmen:nehmen,buchen:buchen,meld:meld,stand:stand,ausStand:ausStand,abdruck:abdruck,
  get AUS(){return AUS},aus:function(v){AUS=!!v}};
 
 // ── Hauptkern (Browser) ──

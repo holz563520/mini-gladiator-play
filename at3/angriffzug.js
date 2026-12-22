@@ -103,8 +103,12 @@ function verkehr(z,x0,w,y0,y1,tk){var a=z.gla,A=a&&a.ang,R=[];if(AUS2||!A||!A.zu
  A.zug.forEach(function(t,j){var L=lage(t,tk,a.sx,a.sy);if(!L)return;var dx=L[0]-x0;if(dx<0)dx+=WX;if(dx>w||L[1]<y0||L[1]>y1)return;
   var m=4|(Math.min(127,t.ids.length)<<8)|(t.zu===2?64:0)|(TRUPPE<<24)|EIGEN;R.push(-1-j,kenn(t.q),L[0],L[1],L[2],L[3],L[4],m,t.zu===2?t.heim:t.an)});return R}
 function kenn(q){var h=0x811c9dc5;q=String(q);for(var i=0;i<q.length;i++){h^=q.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>1)|0}
+// RZ1: Trupp (Platz −101) oder Späher (−102) des Raubzugs, aus der Meldung zustand.raubzug
+function raubKarte(v,tick){var S=root.AT3SPIEL,K=S&&S.kern&&S.kern(),R=K&&K.zustand&&K.zustand.raubzug,sp=v.platz===-102,t=R&&(sp?R.spaeher:R.st?R:null);if(!t||kenn(t.q)!==v.kenn||!UI.T)return null;
+ var h=Math.max(0,Math.round((t.an-tick)/500)),wann=tx(h<1?'ang.v.an0':'ang.v.an',{h:h}),st=t.st===6&&t.da?'6da':t.st,Z=sp?t.ziele[Math.min(t.i,t.ziele.length-1)]:t.ziel,s=tx('rz.v.'+st,{name:Z.name});if(tick<t.an)s+=' '+wann;
+ return{q:t.q,zu:t.st,n:t.ids.length,ort:Z.name,ziel:Z.name,fang:0,zeilen:[tx(sp?'rz.v.schau':t.ids.length?'rz.v.titel':'rz.v.waise',{n:t.ids.length}),s,tx(sp?'rz.v.witzs':'rz.v.witz')]}}
 // Antippen im Verkehr (Hauptkern): Trupp aus der Gladiatorenmeldung, Zeilen für die Infoleiste
-function karte(G,v,tick){var Z=G&&G.ang&&G.ang.zug||[],j=-1-(v.platz|0),t=Z[j];if(!t||kenn(t.q)!==v.kenn||!UI.T)return null;
+function karte(G,v,tick){if(v.platz<=-101)return raubKarte(v,tick);var Z=G&&G.ang&&G.ang.zug||[],j=-1-(v.platz|0),t=Z[j];if(!t||kenn(t.q)!==v.kenn||!UI.T)return null;
  var h=Math.max(0,Math.round(((t.zu===2?t.heim:t.an)-tick)/500)),wann=tx(h<1?'ang.v.an0':'ang.v.an',{h:h}),L=[tx('ang.v.titel',{n:t.ids.length})];
  L.push(t.zu===0?tx(t.ziel.art==='karawane'?'ang.v.fang':t.ziel.name===t.ort?'ang.v.hin1':'ang.v.hin',{ort:t.ort,name:t.ziel.name})+' '+wann:t.zu===1?tx('ang.v.da',{ort:t.ort}):tx('ang.v.heim')+' '+wann);
  L.push(tx('ang.v.witz'));return{q:t.q,zu:t.zu,n:t.ids.length,ort:t.ort,ziel:t.ziel.name,fang:t.fang|0,zeilen:L}}
