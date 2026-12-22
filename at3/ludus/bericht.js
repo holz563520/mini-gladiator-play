@@ -149,6 +149,13 @@ if(!AUS&&!(root.location&&/[?&]na(2|13)?=0(?![0-9])/.test(root.location.search||
  html=function(R){var h=h0(R);return(R.na||R.ns)&&NB()?NB().html(h,R,nm):h};
  var d=root.document,c=d&&d.currentScript&&d.currentScript.src;if(c){var s=d.createElement('script');s.src=c.replace(/ludus\/bericht\.js/,'nachtbericht.js');s.onerror=function(){console.warn('NA13: nachtbericht.js')};d.head.appendChild(s)}})()}
 
+// ── NG8: benannte Stücke des Tages (arsenalbuch.js, Feld ng). Gleiches Muster wie RZ9. ?ng8=0 und ?ng=0 aus ──
+if(!AUS&&!(root.location&&/[?&]ng8?=0(?![0-9])/.test(root.location.search||''))){(function(){var b0=baue,g0=gutBericht,h0=html,V=0;
+ function NB(){if(!root.AT3ARSENALBUCH&&!V){V=1;if(typeof module!=='undefined'&&module.exports)root.AT3ARSENALBUCH=require('./arsenalbuch.js');else if(typeof root.importScripts==='function')try{root.importScripts('ludus/arsenalbuch.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENALBUCH||null}
+ baue=function(z,a,p,E){var R=b0(z,a,p,E),n=z.wk&&z.wk.ng&&NB()&&NB().fuerBericht(z,p.t);if(n)R.ng=n;return R};
+ gutBericht=function(R){if(R&&R.ng!=null&&NB())NB().putz(R);return g0(R)};
+ html=function(R){var h=h0(R);return R.ng&&NB()?NB().berichtHtml(h,R,ESC(t('teil.lern'))):h}})()}
+
 // ── Hauptkern: Karte und Anschlagtafel ──
 var D=root.document,L4=root.L4,TX=null,stat={karten:0,tafel:0,baueMs:0},WARTE=null,UHR=0,ALLE=[];
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'';

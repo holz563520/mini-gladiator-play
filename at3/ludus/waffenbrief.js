@@ -23,8 +23,9 @@ function boni(b){var A=[],o=b.boni||{},sch=(o.up&&o.up.sharp||0)*.5+(b.stufe===5
 function opfer(b){var T=_.tx(),A=[],n=0;(b.story&&b.story.events||[]).forEach(function(e){var w=e.w||{};if(['first','kill','beast','many'].indexOf(e.key)<0)return;var o=e.key==='many'?t('opfer.viele',{n:w.n}):w.o||(w.a?T['opfer.tier'][w.a]||T['opfer.tier'].beast:t('opfer.fremd'));n+=e.key==='many'?w.n|0:1;A.push(w.ort?t('opfer.ort',{o:o,ort:w.ort}):o)});
  return{L:A,rest:Math.max(0,b.kills-n)}}
 function zeichne(){var e=leib(),b=B,T=_.tx(),h='',y=e.scrollTop;if(!b)return;if(GEBEN){geben(e);return}
- _.titel(_.name(b),b.name?_.grundName(b):T.raum[b.raum][0]);
+ _.titel(_.name(b),b.name?_.unter(b):T.raum[b.raum][0]);
  h+='<div class="wk4tuch"><canvas width="640" height="'+(b.kind==='weapon'?200:300)+'"></canvas></div>';
+ if(b.ng&&root.AT3ARSENALBUCH)h+='<div class="ng8brief">'+root.AT3ARSENALBUCH.satzHtml(b)+'</div>';      // NG8: Seltenheit und Satz
  if(b.ruhe)h+='<p class="wk4schild">'+ESC(t('brief.ruheText'))+'</p>';else if(b.vitrine)h+='<p class="wk4schild">'+ESC(t('brief.vitrine'))+'</p>';
  h+='<dl>'+dl(t('brief.power'),'<b class="wk4gross">'+b.power+'</b>'+(b.lb?' · '+ESC(t('brief.pfund',{n:b.lb})):'')+(b.mat?' · '+ESC(T.mat[b.mat]||b.mat):''))+
   (b.guertel?dl(t('guertel.schutz'),'<b>'+_.eine(b.guertel.schutz)+'</b> · '+ESC(t('guertel.schutz.text')))+dl(t('guertel.glance'),'<b>'+_.eine(b.guertel.glance)+' %</b> · '+ESC(t('guertel.glance.text')))+dl(t('guertel.hold'),'<b>'+_.eine(b.guertel.hold)+' %</b> · '+ESC(t('guertel.hold.text'))):'')+

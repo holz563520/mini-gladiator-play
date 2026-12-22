@@ -77,6 +77,7 @@ function kern(){var S=root.AT3SPIEL;return PROBE?PROBE.kern:S&&S.kern?S.kern():n
 function uhr(){var K=kern(),Z=K&&K.zustand;return{tick:Z?Z.tick|0:0,tempo:Z&&Z.tempo!=null?Z.tempo:1}}
 var PROBE=null;
 function stueckName(s){if(s.def==='painting')return t('gemaelde',{n:s.name});      // ML5
+ if(s.ng)return s.name?'“'+s.name+'” ('+s.ng[0]+')':s.ng[0];      // NG8
  var G=TX&&TX.guete||[],N=TX&&TX.stueck||{},n=(G[s.q|0]||'')+' '+(N[s.def]||s.def);return s.name?'“'+s.name+'” ('+n+')':n.charAt(0).toUpperCase()+n.slice(1)}
 
 // ── Bilder aus dem Kampfkern (Waffenbogen und Figurenstreifen) ──

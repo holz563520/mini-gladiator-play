@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='1a864641';
+var BUILD='3d6dfbe1';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -115,7 +115,7 @@ var BUILD='1a864641';
  async function arsenal(a){const M=window.MG;if(!M||/[?&]ng2?=0(?![0-9])/.test(location.search))return;let los=0;if(!window.AT3ARSENALBILD)M.modellBild=it=>{if(it&&it.modell&&!los){los=1;hole('arsenalbild').then(()=>window.AT3ARSENALBILD.frisch()).catch(e=>console.warn('NG2',e));}return null;};
   // NG3: Schilde (ns…) und Rüstungen (nr…) ebenso, sie malt arsenalruestung.js; ?ng3=0 aus
   const drei=!/[?&]ng3=0(?![0-9])/.test(location.search);let los3=0;if(drei&&!window.AT3ARSENALRUESTUNG)M.modellSchild=M.modellRuestung=it=>{if(!los3&&it&&/^n[sr]\d{3}$/.test(it.modell)){los3=1;los=1;hole('arsenalbild').then(()=>hole('arsenalruestung')).catch(e=>console.warn('NG3',e));}return null;};
-  const L=[...new Set((JSON.stringify(a||0).match(drei?/"modell":"n[wsrb]\d{3}"/g:/"modell":"nw\d{3}"/g)||[]).map(s=>s.slice(10,15)))];if(!L.length)return;try{los=1;await hole('arsenalbild');if(L.some(n=>n[1]!=='w')){los3=1;await hole('arsenalruestung');}await window.AT3ARSENALBILD.lade(L);}catch(e){console.warn('NG2',e);}}
+  const L=[...new Set((JSON.stringify(a||0).match(drei?/"modell":"n[wsrb]\d{3}"/g:/"modell":"nw\d{3}"/g)||[]).map(s=>s.slice(10,15)))];if(!L.length)return;try{los=1;await hole('arsenalbild');if(L.some(n=>n[1]!=='w')){los3=1;await hole('arsenalruestung');}await window.AT3ARSENALBILD.lade(L);if(window.AT3WDT&&!/[?&]ng8=0(?![0-9])/.test(location.search)){await hole('ludus/arsenalbuch');await window.AT3WDT.arsenal(L);}/* NG8: der Ansager nennt sie beim Namen */}catch(e){console.warn('NG2',e);}}
  let angenommen=false;
  const GS4=!/[?&]gs4=0(?![0-9])/.test(location.search);
  const geholt={},hole=src=>geholt[src]||(geholt[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js?v='+V;s.onload=ok;s.onerror=()=>no(Error(src+' fehlt'));document.head.appendChild(s);}));

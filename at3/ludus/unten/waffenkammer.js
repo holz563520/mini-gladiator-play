@@ -257,7 +257,8 @@ function figurAn(){var L=root.L4LEUTE&&root.L4LEUTE.liste?root.L4LEUTE.liste():[
 function anmelden(k){K=k;FERN=false;REGL=root.L4REGALE||null;if(REGL)REGL.mit(WERKZEUG);VITR=root.L4VITRINEN||null;if(VITR)VITR.mit(WERKZEUG,K);WD=[];M.fehler='';M.bilder=0;M.bytes=0;ABDR={};RB={};VB={};DATEN=datenHolen();
  B.gehkarte(K,G,[{x:TX0+18,y:rect('stairs').y-58,w:28,h:66}]);
  Object.keys(BOGEN).forEach(function(id){var o=rect(BOGEN[id]),y=o.y+o.h-10,h=rect(id).y+4-y;K.gehkarte.setze({x:BX-8,y:y,w:24,h:h},2);K.gehkarte.setze({x:BX+BW-16,y:y,w:24,h:h},2)});
- dingeAn();waende(K);regaleAn();vitrinenAn();K.wegnetz(NETZ);if(PROBE&&PROBE.figur)figurAn();
+ dingeAn();waende(K);regaleAn();vitrinenAn();if(root.AT3ARSENALBUCH)root.AT3ARSENALBUCH.mit(WERKZEUG,K);      // NG8: Ehrenplatz neben dem Pult
+ K.wegnetz(NETZ);if(PROBE&&PROBE.figur)figurAn();
  var namen=namenAn(),seit=9;namen();bilderLaden();if(REGL)REGL.auf(K,U.takt);U.takt(function(dt){if(!K)return;seit+=dt;if(seit>.4){seit=0;namen()}})}
 function frei(){AUFZ++;M.bilder=0;M.bytes=0;M.leer=false;if(REGL)REGL.zu();if(VITR)VITR.zu();bogenWeg();WB=null;K=null;ABDR={};RB={};VB={};FIG=null}
 if(root.addEventListener)root.addEventListener('ludus4u:zu',function(ev){if(ev.detail&&ev.detail.id==='waffenkammer')frei()});

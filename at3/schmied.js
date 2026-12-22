@@ -179,7 +179,7 @@ function ansicht9(z,N,r){var W=WAF(),T={},ST={},best={},p,k;function wer(pid){va
  for(p in z.wk.trag)for(k in z.wk.trag[p]){var s=W.stueck(z,z.wk.trag[p][k]);if(!s)continue;T[s.id]=+p;var w=W.wert(s),b=best[s.def];if(!b||w>b.w)best[s.def]=Object.assign(kurz(s),{w:w,id:s.id,wer:wer(p)})}
  (z.wv&&z.wv.teile||[]).forEach(function(o){ST[o.s.id]=1});
  r.feuer=N.feuer;r.kalt=N.kalt;r.grenze=grenze(z,amFeuer(z).length);if(!AUS9B)ansichtHelfer(z,N,r);r.feinFrei=N.fein===tagVon(z)?0:1;r.best=best;
- r.frisch=N.frisch.map(function(e){var s=W.stueck(z,e.id),o=Object.assign({},e,s?kurz(s):{});o.wo=s?T[e.id]?'mann':'kammer':ST[e.id]?'stand':'fort';if(T[e.id])o.wer=wer(T[e.id]);return o})}
+ r.frisch=N.frisch.map(function(e){var s=W.stueck(z,e.id),o=Object.assign({},e,s?kurz(s):{});o.wo=s?T[e.id]?'mann':'kammer':ST[e.id]?'stand':'fort';if(T[e.id])o.wer=wer(T[e.id]);if(s&&s.modell){o.modell=s.modell;o.ng=W.schild(s);var KM=root.AT3KAMMER,ro=s.rolls||{};if(KM&&o.ng){o.pw=KM.power(s);o.wf=ro[s.kind==='weapon'?'damage':'protection']||1}}return o})}      // ng (NG8): Name, Stufe, Satz
 
 // WS9b: Helfer, was sie morgen bringen, und alle Männer mit Grund, warum einer nicht kann. kann = Sorten, in denen er Grom etwas zeigen könnte (null: noch nicht untersucht oder schon gelehrt)
 function ansichtHelfer(z,N,r){var m=z.smi,A=mod('AT3ASSESS','assessment.js'),H=helfer(z),n=amFeuer(z).length,p;r.helferMax=HELFER;r.lehrzeit=LEHRE;r.stuecke=STUECKE+n;r.anteil=ANTEIL+JE_HELFER*n;r.lehre=N.lehre;r.leute=[];

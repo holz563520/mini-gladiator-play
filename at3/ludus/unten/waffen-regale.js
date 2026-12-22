@@ -140,8 +140,8 @@ var STAND=null,VIT={},KENN={},VKENN=[],LKENN="",MAL=[],LAUF=0,UNTERWEGS=false,SE
 function kern(){var S=root.AT3SPIEL,k=S&&typeof S.kern==='function'&&S.kern();return k&&k.glaDaten?k:null}
 function imSpiel(){return !!root.AT3SPIEL}
 function norm(s){if(!s)return null;var o={};for(var k in s)o[k]=s[k];o.zustand=(s.zustand==null?100:s.zustand)/100;o.pid=s.pid||null;return o}      // Weltkern: Zustand in Prozent, KK.waffenbild: 0 bis 1
-function umformen(u){var o={regale:{},vitrinen:(u&&u.vitrinen||[]).map(norm),verloren:(u&&u.verloren||[]).slice(0,2),muster:false};(u&&u.regale||[]).forEach(function(r){o.regale[r.id]={n:r.n|0,frei:r.frei|0,getragen:r.getragen|0,wand:(r.wand||[]).map(norm),raus:(r.raus||[]).map(norm)}});return o}
-function vitZahl(D2){var v={};(D2.vitrinen||[]).forEach(function(s){if(s&&!s.pid){var id=H.regalVon(s);if(id)v[id]=(v[id]||0)+1}});return v}      // liegt in der Vitrine, also nicht in der Kiste
+function umformen(u){var o={regale:{},vitrinen:(u&&u.vitrinen||[]).map(norm),verloren:(u&&u.verloren||[]).slice(0,2),ehre:(u&&u.ehre||[]).map(norm),muster:false};(u&&u.regale||[]).forEach(function(r){o.regale[r.id]={n:r.n|0,frei:r.frei|0,getragen:r.getragen|0,ehre:r.ehre|0,wand:(r.wand||[]).map(norm),raus:(r.raus||[]).map(norm)}});return o}
+function vitZahl(D2){var v={};(D2.vitrinen||[]).forEach(function(s){if(s&&!s.pid){var id=H.regalVon(s);if(id)v[id]=(v[id]||0)+1}});for(var k in D2.regale)if(D2.regale[k].ehre)v[k]=(v[k]||0)+D2.regale[k].ehre;return v}      // liegt in der Vitrine, also nicht in der Kiste; ehre (NG8): steht auf dem Ehrenplatz
 function kennTeil(s){return s?[H.schluessel(s),s.id,s.pid||'',s.pid?name1(s.pid):'',s.src==='loot'?1:0,Math.min(11,s.kills|0),s.power|0].join(','):''}
 function kennung(id,d,v){return [d.n|0,d.frei|0,d.getragen|0,v|0].concat((d.wand||[]).map(kennTeil),'/',(d.raus||[]).map(kennTeil)).join(';')}
 function vKenn(s){return s?kennTeil(s)+','+(s.kills|0)+','+(s.name||'')+','+(s.marke||'')+','+(s.stufe|0):''}
@@ -151,6 +151,7 @@ function merken(){var D2=H.daten();VIT=vitZahl(D2);KENN={};H.REGALE.forEach(func
 function anwenden(N){if(!K||!H.offen())return Promise.resolve([]);var D2=H.daten(),v=vitZahl(N),neu=[],vit=[],zahl=false;
  H.REGALE.forEach(function(q){var d=N.regale[q.id]||{n:0,wand:[]},k=kennung(q.id,d,v[q.id]);if(k!==KENN[q.id]||D2.muster)neu.push(q.id)});
  H.VITRINEN.forEach(function(p){if(vKenn(N.vitrinen[p.nr])!==VKENN[p.nr]||D2.muster)vit.push(p.nr)});if(!vit.length&&lKenn(N)!==LKENN)vit.push(0);
+ D2.ehre=N.ehre||[];if(root.AT3ARSENALBUCH)root.AT3ARSENALBUCH.setzen(D2.ehre);
  if(!neu.length&&!vit.length){M.letzte=[];return Promise.resolve([])}
  var stk=[];neu.forEach(function(id){var d=N.regale[id]||{};stk=stk.concat(d.wand||[],d.raus||[])});vit.forEach(function(nr){stk.push(N.vitrinen[nr])});
  var lauf=++LAUF,kk=K;return H.bilderHolen(stk.filter(Boolean)).catch(function(e){if(root.console)console.warn('WK3 pictures:',e)}).then(function(){if(lauf!==LAUF||K!==kk||!K)return [];

@@ -21,7 +21,7 @@ function zeichne(){var e=leib(),T=_.tx(),y=e.scrollTop,h;if(!B||!B.pid){_.titel(
  if(PLATZ){waehlen(e,T,y);return}_.titel(B.name,T.rolle[B.rolle]||B.rolle);
  h=B.weg?'<p class="wk4schild">'+ESC(t('puppe.weg',{wer:B.name}))+'</p>':'';h+='<div class="gu3puppe"><div class="gu3figur"><canvas width="46" height="90" aria-hidden="true"></canvas></div>';
  ORT.forEach(function(o){var p=B.plaetze.filter(function(x){return x.p===o[0]})[0],s=p&&p.hat;if(!p)return;
-  h+='<button class="gu3platz'+(s?' voll':'')+'" data-wk4="mannplatz" data-id="'+o[0]+'" style="grid-column:'+o[1]+';grid-row:'+o[2]+'"><i>'+ESC(T['puppe.platz'][o[0]])+'</i><canvas width="112" height="80"></canvas><b>'+ESC(s?s.name||T.guete[s.q|0]:p.leer?t('puppe.nackt'):p.frei?t('puppe.frei',{n:_.zahl(p.frei)}):t('puppe.nichts'))+'</b></button>'});
+  h+='<button class="gu3platz'+(s?' voll':'')+'" data-wk4="mannplatz" data-id="'+o[0]+'" style="grid-column:'+o[1]+';grid-row:'+o[2]+'"><i>'+ESC(T['puppe.platz'][o[0]])+'</i><canvas width="112" height="80"></canvas><b>'+ESC(s?s.name||s.ng&&s.ng[0]||T.guete[s.q|0]:p.leer?t('puppe.nackt'):p.frei?t('puppe.frei',{n:_.zahl(p.frei)}):t('puppe.nichts'))+'</b></button>'});
  h+='</div>';if(B.leute.length>1)h+='<div class="gu3blatt"><button class="knopf" data-wk4="mannvor">‹ '+ESC(t('puppe.vor'))+'</button><button class="knopf" data-wk4="mannnach">'+ESC(t('puppe.nach'))+' ›</button></div>';
  h+='<p class="leise">'+ESC(t('puppe.hilfe'))+'</p>';e.innerHTML=h;e.scrollTop=y;bild();figur()}
 function knopf(a,id,text,kl,aus){return '<button class="knopf'+(kl?' '+kl:'')+'" data-wk4="'+a+'"'+(id?' data-id="'+ESC(id)+'"':'')+(aus||WARTE?' disabled':'')+'>'+ESC(text)+'</button>'}

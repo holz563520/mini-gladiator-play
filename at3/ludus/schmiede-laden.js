@@ -57,7 +57,8 @@ function frage(w){var K=kern();return K&&K.glaDaten?K.glaDaten({kammer:w}):Promi
 function tu(art,id,an){var K=kern(),markt=art==='standHin',m=quelle(),n=m&&m.q?m.q.n:0,bis=jetzt()+8000;function quelle(){return markt?K&&K.zustand&&K.zustand.waffenstand:meldung()}
  if(!K)return Promise.resolve({ok:0,grund:'zeit'});K.befehl(art,markt?{ids:[id]}:art==='schmiedFeuer'?{an:+id}:art==='schmiedHelfer'?{pid:+id,an:an}:{id:id});
  return new Promise(function(ok){(function wart(){var a=quelle(),q=a&&a.q;if(q&&q.n!==n&&q.art===art&&(markt||art==='schmiedFeuer'||q.id===id))return ok(q);if(jetzt()>bis)return ok({ok:0,grund:'zeit'});setTimeout(wart,40)})()})}
-function name(s){var n=(WT.guete[s.q|0]||'')+' '+(WT.stueck[s.def]||s.def);return n.charAt(0).toUpperCase()+n.slice(1)}
+function ng8(s){var b=s.ng&&root.AT3ARSENALBUCH;return b?b.satzHtml(s):''}      // NG8: Seltenheit und Satz eines Arsenal-Stücks
+function name(s){if(s.ng)return s.ng[0];var n=(WT.guete[s.q|0]||'')+' '+(WT.stueck[s.def]||s.def);return n.charAt(0).toUpperCase()+n.slice(1)}
 
 // ══════ Zustand des Blatts ══════
 var P=null,OFFEN=false,DAT=null,NR=0,S={reiter:'weapon',auf:'',n:0},WARTE='',MELD='',UHR=0,BUHR=0,VERSUCH=0,GOLD=-1,SEIT=0,KZ='',GLAD=null;
@@ -141,9 +142,9 @@ function heuteHtml(){var L=DAT.frisch.filter(function(e){return e.tag===DAT.tag&
 function vergleich9(e,p){if(e.wo==='mann')return '<em class="gut">'+ESC(t('wo.mann',{wer:e.wer||t('jemand')}))+'</em>';if(e.wo!=='kammer')return '<em>'+ESC(t('wo.'+e.wo))+'</em>';
  var b=DAT.best[e.def];if(!b)return '<em>'+ESC(t('keiner'))+'</em>';var q=power({q:b.q,forgeQuality:b.f,zustand:b.zustand,sharp:b.sharp,fein:b.fein}),d=p-q,w={d:Math.abs(d),p:q,wer:b.wer||t('jemand')};
  return d>0?'<em class="gut">▲ '+ESC(t('besser',w))+'</em>':d<0?'<em class="schlecht">▼ '+ESC(t('schlechter',w))+'</em>':'<em>'+ESC(t('gleich',w))+'</em>'}
-function frischZeile(e){var s={kind:e.kind,def:e.def,modell:e.modell,q:e.q,material:e.material,forgeQuality:e.f,zustand:e.zustand==null?100:e.zustand,sharp:e.sharp,fein:e.fein},p=power(s),f=Math.round(e.f*100),w=wort(e.f);
- return '<div class="ws5z" data-id="'+ESC(e.id)+'">'+bildHtml(s)+'<div class="ws5tx"><b>'+ESC(name(s))+'</b><span class="ws5g'+w+'">'+ESC(TX.arbeit[w])+' ('+(f>0?'+':f<0?'−':'±')+Math.abs(f)+' %)'+(s.kind==='armor'?' · '+ESC(WT.mat[s.material]||s.material):'')+'</span>'+
-  '<span>'+ESC(s.def==='net'?t('wert.net'):t('wert.'+s.kind,{w:wirkung(s).toFixed(1)}))+' · '+ESC(t('power',{p:p}))+'</span>'+vergleich9(e,p)+
+function frischZeile(e){var s={kind:e.kind,def:e.def,modell:e.modell,ng:e.ng,q:e.q,material:e.material,forgeQuality:e.f,zustand:e.zustand==null?100:e.zustand,sharp:e.sharp,fein:e.fein},p=e.pw||power(s),f=Math.round(e.f*100),w=wort(e.f);
+ return '<div class="ws5z" data-id="'+ESC(e.id)+'">'+bildHtml(s)+'<div class="ws5tx"><b>'+ESC(name(s))+'</b>'+ng8(s)+'<span class="ws5g'+w+'">'+ESC(TX.arbeit[w])+' ('+(f>0?'+':f<0?'−':'±')+Math.abs(f)+' %)'+(s.kind==='armor'?' · '+ESC(WT.mat[s.material]||s.material):'')+'</span>'+
+  '<span>'+ESC(s.def==='net'?t('wert.net'):t('wert.'+s.kind,{w:(wirkung(s)*(e.wf||1)).toFixed(1)}))+' · '+ESC(t('power',{p:p}))+'</span>'+vergleich9(e,p)+
   '<small>'+ESC(e.g?t('geschenk'):(e.tag===DAT.tag?t('alt.heute'):t('alt.tag',{n:e.tag}))+' · '+t(e.gold?'material':'material.lager',{was:liste9(e.mat),g:zahl(e.gold)}))+'</small></div>'+
   (e.wo==='kammer'&&MARKT?'<div class="ws5kn"><button class="knopf" data-ws5="stand" data-id="'+ESC(e.id)+'">'+ESC(t('stand',{p:zahl(standPreis(s))}))+'</button></div>':'')+'</div>'}
 function frischHtml(){var L=DAT.frisch.slice().sort(function(a,b){return b.tag-a.tag||(a.g|0)-(b.g|0)}),A=[heuteHtml(),leise(t('frisch.text',{n:DAT.stuecke||2}))];if(!L.length)A.push('<p>'+ESC(t('frisch.leer'))+'</p>');
@@ -187,7 +188,7 @@ function bankHtml(){if(!BANK||BANK.u===undefined)return [leise(t('laedt'))];if(!
  if(g)A.push(kopfHtml('mann',t('bank.maenner'),tz('bank.maenner.sub',g))+(S.auf==='mann'?bankListe('mann'):''));
  u.regale.forEach(function(r){if(r.n)A.push(kopfHtml(r.id,WT.regal[r.id],tz('bank.sub',r.n))+(S.auf===r.id?bankListe(r.id):''))});return A}
 function bankListe(id){var l=liste(id),Z=l.z.slice(0,BANK.n),h='<div class="ws5liste">';if(l.laedt&&(id==='mann'||!Z.length))return h+'<p class="leise">'+ESC(t('laedt'))+'</p></div>';if(!Z.length)return h+'<p class="leise">'+ESC(t('bank.ganz'))+'</p></div>';
- h+=Z.map(function(z){return '<div class="ws5z" data-id="'+ESC(z.id)+'">'+bildHtml(z)+'<div class="ws5tx"><b>'+ESC(z.name?'“'+z.name+'”':name(z))+'</b>'+(z.name?'<span>'+ESC(name(z))+'</span>':'')+'<span>'+ESC(t('bank.zeile',{p:z.power,z:z.zustand}))+'</span><em>'+ESC(z.pid?t('bank.bei',{wer:z.wer||t('jemand')}):t('bank.frei'))+'</em></div><div class="ws5kn">'+
+ h+=Z.map(function(z){return '<div class="ws5z" data-id="'+ESC(z.id)+'">'+bildHtml(z)+'<div class="ws5tx"><b>'+ESC(z.name?'“'+z.name+'”':name(z))+'</b>'+(z.name?'<span>'+ESC(name(z))+'</span>':'')+ng8(z)+'<span>'+ESC(t('bank.zeile',{p:z.power,z:z.zustand}))+'</span><em>'+ESC(z.pid?t('bank.bei',{wer:z.wer||t('jemand')}):t('bank.frei'))+'</em></div><div class="ws5kn">'+
   (z.zustand<100?'<button class="knopf" data-ws5="rep" data-id="'+ESC(z.id)+'" data-preis="'+(neun()?0:Math.max(1,repPreis(z)-1))+'">'+ESC(neun()?t('rep9'):t('rep',{p:zahl(repPreis(z))}))+'</button>':'')+(z.offen?'<button class="knopf" data-ws5="fein" data-id="'+ESC(z.id)+'" data-preis="'+(neun()?0:verfPreis(z))+'"'+(neun()&&!DAT.feinFrei?' data-zu="1"':'')+'>'+ESC(neun()?t('verf9'):t('verf',{p:zahl(verfPreis(z))}))+'</button>':'')+'</div></div>'}).join('');
  if(l.z.length>BANK.n||!l.fertig)h+='<button class="knopf ws5mehr" data-ws5="mehr">'+ESC(t('mehr'))+'</button>';return h+'</div>'}
 // Nach Repair oder Refine nur dieses eine Stück neu ansehen

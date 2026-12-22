@@ -80,7 +80,7 @@ function kurz(s,wk){var K=KAM();if(K&&K.kurz)try{return K.kurz(s,wk)}catch(e){}
 
 // ── Was in der Kammer geschützt ist (Sammelknöpfe lassen es aus) ──
 function traegerVon(wk){var T={};for(var p in wk.trag)for(var k in wk.trag[p])T[wk.trag[p][k]]=[+p,k];return T}
-function geschuetzt(wk,s){return s.src==='boss'||!!wk.fest[s.id]||!!(wk.ruhe&&wk.ruhe[s.id])||stufe(s)>=1||kills(s)>=(WAF()&&WAF().STUFE1||5)}
+function geschuetzt(wk,s){return s.src==='boss'||!!(WAF()&&WAF().ehre&&WAF().ehre(s))||!!wk.fest[s.id]||!!(wk.ruhe&&wk.ruhe[s.id])||stufe(s)>=1||kills(s)>=(WAF()&&WAF().STUFE1||5)}
 // Sammelauswahl, dieselbe Regel für Vorschau (auswahl) und Befehl (standHin). art: 'schwaecher' (alles freie, schwächer als id), 'beste' (alles außer den n besten), 'beute' (alles Erbeutete)
 // Rückgabe {ids, n, gold}: gold = geschätzter Erlös bei 45 %
 function auswahl(z,w){var W=WAF(),wk=z.wk,R={ids:[],n:0,gold:0};if(AUS||!W||!wk||!w)return R;var T=traegerVon(wk),L=[],ref=null;
