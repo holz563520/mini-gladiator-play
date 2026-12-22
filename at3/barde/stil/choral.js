@@ -1,6 +1,9 @@
 // WAS DIE DATEI TUT: Klang „Mönchsgesang“ für die Skeleton Crew (BARDE_FAHRPLAN.md): tiefer Chor mit langen Tönen, Gewölbehall, nach der ersten Strophe schwerer Kesselbeat, Bass und Harfe.
 // Trägt sich als self.AT3STIL.choral = {band(plan, n, hilfe)} ein und gibt {mix, spiel:{T,G,D}, hall} zurück (Vertrag bei holeStil in gesang-worker.js). Nur im Hintergrundkern laden.
 // Schalter in melodien.json: "band":{"beat":0} lässt den Kesselbeat weg, der Bass hält dann lange Töne. Alles gerechnet, keine Tonaufnahmen, kein Math.random.
+// Klangbilder für die Gesänge über echte Meldungen (BD18a), nur mit "band":{"bild":…}, sonst bleibt alles wie zuvor: feierlich (Chor, Bass, Harfe, Kessel), pracht (Dur-Chor mit Terzen, Drehleier wie eine Orgel, Paukenwirbel),
+//   duester (tiefer Bordun der Drehleier, Knochenflöte, Kessel wie ein Herzschlag), messe (leiser Chor, einzelne Leiertöne, Knochenflöte, nie ein Beat), schrein (Leier und Rahmentrommel im Schritt einer Prozession, Harfe).
+//   Dazu "einsatz":[2,4] = nach wie vielen Zeilen der Beat kommen kann (der Seed wählt) und "leise" = Anteil des Kessels. Leier, Drehleier, Flöte und Rahmentrommel klingen mit denselben Klängen wie in stil/spielleute.js, erst dann geladen.
 'use strict';
 (()=>{
  const AUSKLANG=2.4;                                             // Sekunden Nachhall hinter dem letzten Ton
@@ -79,7 +82,105 @@
   for(let i=0;i<n;i++){const t=i/SR;p+=2*Math.PI*(t<.03?430-4600*t:292+1500*(t-.03))/SR;out[at+i]+=v*Math.sin(p)*(t<.03?Math.min(1,i/60):Math.exp(-(t-.03)/.055))*weich((n-i)/900);}
  }
 
+ // ── Klangbilder (BD18a) ──
+ // Chor je Bild: [Halbtöne über dem Grundton, Lautstärke ohne Beat, mit Beat]; 't' = Terz des Akkords, voll = nur im Refrain dazu, laut = Begleitung insgesamt, damit der Text vorn bleibt
+ const BILD={
+  feierlich:{laut:.86,chor:[[0,1,.8],[7,.75,.55],[12,.55,.4]],voll:[[19,.34]],bass:1},
+  pracht:{laut:.76,chor:[[0,.9,.8],[7,.7,.6],[12,.6,.5],['t',.34,.34]],voll:[[19,.36],[24,.2]],bass:1},
+  duester:{laut:.86,chor:[[0,1,.95],[7,.4,.45],[12,.3,.35]],voll:[[12,.3]],bass:.9},
+  messe:{laut:.72,chor:[[0,.6,.6],[7,.5,.5],[12,.42,.42]],voll:[['t',.24],[19,.26]],bass:.45},
+  schrein:{laut:.88,chor:[[0,.9,.7],[7,.7,.55],[12,.4,.35]],voll:[[19,.3]],bass:.8}};
+ async function bandBild(plan,n,H){
+  const {SR,seed,spielt}=H,b=H.m.band,B=BILD[b.bild],Z=H.zeilen,wer=b.spieler||{},rand=wuerfel(seed^0x5ac3),N=n+Math.round(AUSKLANG*SR);
+  if(!B)throw Error('Unknown choir picture: '+b.bild);
+  const K=wer.T||wer.G||wer.D?holeStil('spielleute').klang:null,istRef=k=>/^(refrain|chorus)$/i.test(Z[k-1]?.teil||'');
+  const takte=plan.events.filter(e=>e.track===0&&e.velocity===1).map(e=>({at:e.at,bis:e.end,grund:e.midi,moll:/m$/.test(e.name),zeile:e.line}));
+  const E=b.einsatz||[4],einsatz=Math.min(E[(seed>>>5)%E.length],Z.length-2),beatAn=b.beat!==0;
+  takte.forEach((t,i)=>{t.beat=beatAn&&t.zeile>einsatz;t.schluss=i===takte.length-1;t.voll=istRef(t.zeile);t.ende=t.schluss||takte[i+1].zeile!==t.zeile;t.s=(t.bis-t.at)/4;t.tief=t.grund>50?t.grund-12:t.grund;t.terz=t.moll?3:4;});
+  const spiel={T:[],G:[],D:[]},mix=new Float32Array(N),raum=new Float32Array(N),merke=(w,at,v)=>spiel[w].push([at/SR,Math.max(.05,Math.min(1,v))]);
+  const dazu=(x,g,r)=>{for(let i=0;i<N;i++){mix[i]+=g*x[i];raum[i]+=r*x[i];}},daempfe=(x,f)=>{const c=1-Math.exp(-2*Math.PI*f/SR);let p=0,q=0;for(let i=0;i<N;i++){p+=c*(x[i]-p);q+=c*(p-q);x[i]=q;}return x;};
+  const pause=async()=>{await H.luft();return H.weg();},halb={mix,spiel};
+
+  // 1. Chor
+  const chor=new Float32Array(N),lang=b.bild==='messe'?1.1:.5;
+  for(const [d,ohne,mit] of B.chor){for(const l of lege(takte,t=>t.tief+(d==='t'?12+t.terz:d)))halte(chor,SR,l.at,l.bis,l.m,l.beat?mit:ohne,rand,lang,.6);if(await pause())return halb;}
+  for(const [d,v] of B.voll)for(const t of takte)if(t.voll)halte(chor,SR,t.at,t.bis,t.tief+(d==='t'?12+t.terz:d),v,rand,lang,.6);
+  H.pegle(chor,b.bild==='messe'?.13:b.bild==='pracht'?.18:.17);dazu(chor,.85,1);
+  if(await pause())return halb;
+
+  // 2. Bass: Tullius' tiefste Saite, bei anderem Instrument trägt er den Chor allein weiter
+  const tiefe=new Float32Array(N),mitT=spielt.has('T'),laute=mitT&&!wer.T;
+  for(const t of takte)if(t.beat||b.bild==='messe'&&t.zeile>0){
+   const m=t.grund-12>=36?t.grund-24:t.grund-12,schlag=(ab,bis,ton,v,l)=>{const at=Math.round(t.at+ab*t.s);bass(tiefe,SR,at,Math.round(t.at+bis*t.s),ton,v,l);if(laute)merke('T',at,v);};
+   if(t.schluss||b.bild==='messe'||b.bild==='duester')schlag(0,4,m,.8,true);
+   else if(b.bild==='schrein'){schlag(0,1.9,m,.9);schlag(2,3.9,m+7,.65);}
+   else{schlag(0,2.4,m,1);schlag(2.5,2.95,m,.6);schlag(3,3.9,t.zeile%2?m+7:m+12,.7);}
+  }
+  H.pegle(tiefe,.2*B.bass);dazu(tiefe,.95,0);
+  if(await pause())return halb;
+
+  // 3. Saiten: Harfe (Dormius) mit dem Beat, Leier (Tullius) von Anfang an, einzeln gezupft
+  const harfe=[],leier=[],zupf=(L,at,bis,midi,v)=>L.push({track:1,at,end:Math.min(N,bis),midi,velocity:v,seed:(seed+at+midi*31)&0x7fffffff});
+  for(const t of takte){
+   if(spielt.has('D')&&!wer.D&&t.beat)(t.schluss?[0,7,12,12+t.terz,19,24]:b.bild==='pracht'?[0,7,12,12+t.terz,19,24,19,12+t.terz]:[0,7,12,12+t.terz,19,12+t.terz,12,7]).forEach((d,i)=>{const at=Math.round(t.at+i*(t.schluss?.22:.5)*t.s),v=i?.5+.12*(i%2):.8;zupf(harfe,at,t.schluss?t.bis+SR:t.bis,t.grund+d,v);merke('D',at,v);});
+   if(mitT&&wer.T==='leier'){const g=t.tief,F=b.bild==='messe'?[[0,0,.8],[1,7,.45],[2,12,.55],[3,12+t.terz,.42]]:[[0,0,.85],[1.5,12,.45],[2,7,.65],[3,12+t.terz,.4]];
+    for(const [ab,d,v] of t.schluss?[[0,0,.8],[.3,7,.5],[.6,12,.5],[.9,12+t.terz,.45],[1.2,19,.4]]:F){const at=Math.round(t.at+ab*t.s);zupf(leier,at,t.schluss?t.bis+SR:t.bis+t.s,g+d,v);merke('T',at,v);}}
+  }
+  if(harfe.length)dazu(AstraBand.render({length:N,events:harfe},1),2.1,1.26);
+  if(leier.length)dazu(K.tiefpass(AstraBand.render({length:N,events:leier},1),3200,SR),b.bild==='messe'?3:2.6,2);
+  if(await pause())return halb;
+
+  // 4. Drehleier (Tullius): zwei Bordunsaiten, die je Takt an- und abschwellen; prächtig dazu Terz und Oktave wie eine Orgel
+  if(mitT&&wer.T==='drehleier'){
+   const x=new Float32Array(N),P=b.bild==='pracht';
+   for(const t of takte){if(P&&!t.beat&&t.zeile)continue;const v=t.zeile&&!t.beat?.6:1,L=t.bis-t.at,schwell=i=>.72+.28*Math.sin(Math.PI*Math.min(1,Math.max(0,(i-t.at)/L)));
+    for(const [d,g] of P?[[0,.45],[7,.3],[12,.3],[12+t.terz,.2],[19,.16]]:[[0,.55],[7,.3],[12,.2]])K.halte(x,K.SAITE,t.at-500,t.bis+500,hz(t.tief+d)*(1+.0012*(d%5)),v*g,1600,1600,SR,4,schwell);
+    for(const i of [0,2])merke('T',Math.round(t.at+i*t.s),i?.5:.8);}
+   H.pegle(K.tiefpass(x,P?1900:1100,SR),P?.13:.15);dazu(x,1,.6);
+   if(await pause())return halb;
+  }
+
+  // 5. Knochenflöte (Dormius): tief und weich, nur im Vorspiel und in Zeilen, die er nicht singt
+  if(spielt.has('D')&&wer.D==='floete'){
+   const x=new Float32Array(N),hoch=m=>{while(m<62)m+=12;while(m>73)m-=12;return m;};let letzter=67;
+   const ton=(t,ab,bis,m,v)=>{K.halte(x,K.ROHR,Math.round(t.at+ab*t.s),Math.round(t.at+bis*t.s)-300,hz(m),v,SR*.09,SR*.12,SR,12);merke('D',Math.round(t.at+ab*t.s),v);letzter=m;};
+   for(const t of takte){if(t.zeile&&Z[t.zeile-1].wer.includes('D'))continue;const nah=[0,t.terz,7].map(d=>hoch(t.grund+d)).sort((a,c)=>Math.abs(a-letzter)-Math.abs(c-letzter)),v=t.zeile?.65:.95;
+    if(t.ende&&t.zeile){ton(t,0,2,nah[0],v);ton(t,2,4,nah[1],v*.9);}else{ton(t,0,3,nah[1],v);ton(t,3,4,nah[0],v*.8);}}
+   H.pegle(K.tiefpass(x,1900,SR),.075);dazu(x,1,1.1);
+   if(await pause())return halb;
+  }
+
+  // 6. Schläge: Kessel als Beat, Wirbel oder Herzschlag; Rahmentrommel im Schritt. Alles oberhalb von rund 900 Hz gedämpft, nichts klirrt oder klickt
+  if(beatAn&&(spielt.has('G')||!spielt.has('D'))){
+   const x=new Float32Array(N),hau=(t,ab,v,blech,w)=>{const at=Math.round(t.at+ab*t.s);if(at>=N-SR*.1)return;if(w)wucht(x,SR,at,1.15*w);H.kesselschlag(x,at,v,seed+at*7,false);if(blech)H.kesselschlag(x,at+90,blech,seed+at*13,true);merke('G',at,v);};
+   const fell=(t,ab,v)=>{const at=Math.round(t.at+ab*t.s);for(const [f,tau,g] of [[88,.15,1],[141,.09,.4],[190,.05,.16]])H.schwinge(x,at,f*(1+.03*(rand()-.5)),tau,v*g);merke('G',at,v);};
+   for(const [i,t] of takte.entries()){
+    if(!t.beat){if(b.bild==='pracht'&&takte[i+1]?.beat)for(let k=0;k<8;k++)hau(t,2+k/4,.25+.08*k,0,.12+.06*k);continue;}      // Paukenwirbel vor dem Einsatz
+    if(wer.G==='rahmentrommel'){fell(t,0,1);if(!t.schluss){fell(t,2,.7);fell(t,3,.35);if(t.ende)fell(t,3.5,.45);}continue;}
+    if(b.bild==='duester'){hau(t,0,.95,0,.9);if(!t.schluss){hau(t,.5,.5,0,.35);if(t.voll)hau(t,2,.7,.3,.5);}continue;}
+    hau(t,0,1,0,1);if(t.schluss)continue;
+    hau(t,2,.85,b.bild==='pracht'?.5:.9,.5);
+    if(b.bild==='pracht'&&takte[i+1]?.voll&&!t.voll)for(let k=0;k<8;k++)hau(t,2+k/4,.3+.07*k,0,.15+.06*k);
+    else{hau(t,2.75,.35,0,0);if(t.zeile%2===0&&t.ende)hau(t,3.5,.6,b.bild==='pracht'?.3:.7,.3);}
+   }
+   if(spiel.G.length){daempfe(x,wer.G?700:900);H.pegle(x,(wer.G?.4:b.bild==='duester'?.5:.6)*(b.leise??1));dazu(x,1,.14);}
+  }
+
+  // 7. Die Rübe: ein Tropfen in der Stille vor dem Einsatz, in der Totenmesse keiner
+  const vor=takte.filter(t=>!t.beat).at(-1);
+  if(beatAn&&vor&&b.bild!=='pracht'){const x=new Float32Array(N);plumps(x,SR,Math.round(vor.at+(vor.bis-vor.at)*.84),.13);dazu(x,.5,1.6);}
+
+  if(await pause())return halb;
+  const messe=b.bild==='messe',nass=gewoelbe(SR,messe?3.9:3.6,.6,.028)(raum),blende=i=>weich((N-1-i)/(SR*.7));
+  for(let i=0;i<N;i++)mix[i]=B.laut*(mix[i]+(messe?.7:.55)*nass[i])*blende(i);
+  const stimmraum=gewoelbe(SR,messe?3.9:3.6,.62,.034);let ort=0;
+  const hall=x=>{const w=stimmraum(x);for(let i=0;i<x.length;i++,ort++)w[i]=((messe?.64:.78)*x[i]+.4*w[i])*blende(ort);return w;};
+  for(const w of 'TGD')spiel[w]=spiel[w].filter(h=>h[0]<(N-1)/SR);
+  return {mix,spiel,hall};
+ }
+
  function band(plan,n,H){
+  if(H.m.band?.bild)return bandBild(plan,n,H);
   const {SR,seed,spielt}=H,rand=wuerfel(seed^0x5ac3),beatAn=H.m.band?.beat!==0,N=n+Math.round(AUSKLANG*SR),Z=H.zeilen;
   // Takte: der betonte Grundton der Laute im Plan nennt Anfang, Ende, Akkord und Zeile (0 = Vorspiel)
   const takte=plan.events.filter(e=>e.track===0&&e.velocity===1).map(e=>({at:e.at,bis:e.end,grund:e.midi,moll:/m$/.test(e.name),zeile:e.line}));

@@ -201,6 +201,82 @@
     {"toene": [[57,60,59,54],[55,54,52,52]], "akkorde": ["Am","Em"]}],
    "refrain": [
     {"toene": [[60,62,64,64],[62,59,62,62]], "akkorde": ["C","G"]},
-    {"toene": [[64,62,60,57],[59,57,55,55]], "akkorde": ["Am","Em"]}]}
+    {"toene": [[64,62,60,57],[59,57,55,55]], "akkorde": ["Am","Em"]}]},
+  "choral-lob": {"name": "Praise, Solemn", "bpm": 76, "vorspiel": "F", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "feierlich", "einsatz": [2, 4]},
+   "strophe": [
+    {"toene": [[53,53,57,57],[55,57,55,55]], "akkorde": ["F","C"]},
+    {"toene": [[58,58,57,55],[57,55,53,53]], "akkorde": ["Bb","F"]},
+    {"toene": [[57,57,60,60],[60,58,57,57]], "akkorde": ["Dm","Am"]},
+    {"toene": [[55,58,57,55],[57,55,53,53]], "akkorde": ["C","F"]},
+    {"toene": [[62,62,60,58],[60,58,57,57]], "akkorde": ["Bb","F"]},
+    {"toene": [[57,60,58,57],[55,53,55,55]], "akkorde": ["Dm","C"]},
+    {"toene": [[60,60,62,60],[58,57,55,55]], "akkorde": ["F","Gm"]},
+    {"toene": [[55,60,58,55],[57,55,53,53]], "akkorde": ["C","F"]}],
+   "refrain": [
+    {"toene": [[62,62,60,57],[58,60,62,62]], "akkorde": ["Dm","Bb"]},
+    {"toene": [[60,58,57,55],[57,55,53,53]], "akkorde": ["C","F"]}]},
+  "choral-pracht": {"name": "Praise, Far Too Splendid", "bpm": 84, "vorspiel": "G F", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "pracht", "einsatz": [0, 2], "spieler": {"T": "drehleier"}},
+   "strophe": [
+    {"toene": [[55,59,62,62],[60,59,57,57]], "akkorde": ["G","F"]},
+    {"toene": [[60,60,59,57],[59,57,55,55]], "akkorde": ["C","G"]},
+    {"toene": [[59,59,62,59],[57,59,57,57]], "akkorde": ["Em","D"]},
+    {"toene": [[60,62,64,62],[62,60,59,59]], "akkorde": ["C","G"]},
+    {"toene": [[60,60,57,60],[59,57,55,55]], "akkorde": ["Am","Em"]},
+    {"toene": [[57,60,62,60],[62,60,57,57]], "akkorde": ["F","D"]},
+    {"toene": [[62,62,59,62],[64,62,60,60]], "akkorde": ["G","C"]},
+    {"toene": [[62,60,57,54],[55,57,55,55]], "akkorde": ["D","G"]}],
+   "refrain": [
+    {"toene": [[64,64,62,60],[62,64,62,62]], "akkorde": ["C","G"]},
+    {"toene": [[60,60,57,60],[59,57,55,55]], "akkorde": ["F","G"]}]},
+  "choral-busse": {"name": "Penance", "bpm": 72, "vorspiel": "Em", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "duester", "einsatz": [4, 6], "spieler": {"T": "drehleier", "D": "floete"}},
+   "strophe": [
+    {"toene": [[52,52,53,52],[53,55,57,57]], "akkorde": ["Em","F"]},
+    {"toene": [[57,57,55,53],[55,53,52,52]], "akkorde": ["Dm","Em"]},
+    {"toene": [[55,55,59,57],[57,55,53,53]], "akkorde": ["Em","F"]},
+    {"toene": [[57,59,60,57],[55,53,52,52]], "akkorde": ["Am","Em"]},
+    {"toene": [[60,60,59,57],[59,57,55,55]], "akkorde": ["C","G"]},
+    {"toene": [[57,57,55,53],[55,53,52,52]], "akkorde": ["F","Em"]},
+    {"toene": [[57,60,60,59],[59,57,55,55]], "akkorde": ["Am","G"]},
+    {"toene": [[53,57,55,53],[52,53,52,52]], "akkorde": ["F","Em"]}],
+   "refrain": [
+    {"toene": [[60,60,59,57],[60,59,57,57]], "akkorde": ["Am","F"]},
+    {"toene": [[57,57,55,53],[55,53,52,52]], "akkorde": ["Dm","Em"]}]},
+  "choral-messe": {"name": "Mass for One of Ours", "bpm": 70, "vorspiel": "Em", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "messe", "beat": 0, "spieler": {"T": "leier", "D": "floete"}},
+   "strophe": [
+    {"toene": [[52,55,59,59],[57,59,57,57]], "akkorde": ["Em","Am"]},
+    {"toene": [[55,55,60,59],[59,57,55,55]], "akkorde": ["C","G"]},
+    {"toene": [[57,60,60,59],[59,57,55,55]], "akkorde": ["Am","Em"]},
+    {"toene": [[60,59,57,55],[57,55,54,54]], "akkorde": ["C","D"]},
+    {"toene": [[59,59,62,62],[60,62,60,60]], "akkorde": ["G","C"]},
+    {"toene": [[60,59,57,57],[55,54,52,52]], "akkorde": ["Am","Em"]}],
+   "refrain": [
+    {"toene": [[60,60,64,62],[62,60,59,59]], "akkorde": ["C","G"]},
+    {"toene": [[57,60,59,57],[59,57,55,55]], "akkorde": ["Am","G"]}]},
+  "choral-reliquien": {"name": "Litany of Relics", "bpm": 80, "vorspiel": "Dm", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "schrein", "einsatz": [2, 4], "spieler": {"T": "leier", "G": "rahmentrommel"}},
+   "strophe": [
+    {"toene": [[57,57,57,57],[59,57,55,55]], "akkorde": ["Dm","G"]},
+    {"toene": [[55,55,57,55],[53,52,50,50]], "akkorde": ["C","Dm"]},
+    {"toene": [[50,53,57,57],[60,59,57,57]], "akkorde": ["Dm","F"]},
+    {"toene": [[59,59,57,55],[57,53,50,50]], "akkorde": ["G","Dm"]},
+    {"toene": [[60,60,60,60],[60,59,55,55]], "akkorde": ["F","C"]},
+    {"toene": [[55,57,59,57],[57,55,53,53]], "akkorde": ["G","Dm"]},
+    {"toene": [[62,62,62,60],[59,60,62,62]], "akkorde": ["Dm","G"]},
+    {"toene": [[60,59,57,55],[57,53,50,50]], "akkorde": ["C","Dm"]}],
+   "refrain": [
+    {"toene": [[57,60,62,60],[60,57,55,55]], "akkorde": ["F","C"]},
+    {"toene": [[59,59,57,55],[53,52,50,50]], "akkorde": ["G","Dm"]}]},
+  "choral-chronik": {"name": "Chronicle of the House", "bpm": 78, "vorspiel": "C", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "feierlich", "einsatz": [2, 4, 6], "leise": 0.7},
+   "strophe": [
+    {"toene": [[55,60,60,59],[60,59,57,57]], "akkorde": ["C","Am"]},
+    {"toene": [[57,57,60,57],[59,57,55,55]], "akkorde": ["F","G"]},
+    {"toene": [[60,60,64,62],[62,60,59,59]], "akkorde": ["C","G"]},
+    {"toene": [[57,57,53,57],[55,53,52,52]], "akkorde": ["Dm","C"]},
+    {"toene": [[57,60,64,62],[59,60,59,59]], "akkorde": ["Am","Em"]},
+    {"toene": [[60,60,57,57],[55,59,60,60]], "akkorde": ["F","C"]},
+    {"toene": [[60,62,60,57],[59,57,55,55]], "akkorde": ["F","G"]},
+    {"toene": [[57,60,57,53],[55,59,60,60]], "akkorde": ["Dm","C"]}],
+   "refrain": [
+    {"toene": [[60,60,57,60],[64,62,60,60]], "akkorde": ["F","C"]},
+    {"toene": [[62,60,57,57],[55,59,60,60]], "akkorde": ["Dm","C"]}]}
  }
 }
