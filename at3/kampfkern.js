@@ -15,6 +15,7 @@ var KK={DATEIEN:DATEIEN,bereit:false};G.AT3Kampfkern=KK;
 // mit 540 Gladiatoren (rund 10 s), die AT3 nie braucht: AT3-Kämpfer kommen aus der AT3-Welt. Die Kampfrechnung selbst bleibt unverändert.
 KK.lade=function(laufe){DATEIEN.forEach(function(n){if(n==='world'){var S=G.MG.s;
   S.world={version:1,schools:[{id:'at3-leer',name:'',roster:[],teams:[],history:[],strength:1,rankPoints:0,fame:0,wins:0,losses:0}],people:{},teams:{},weapons:{},names:{},lastDay:S.day,log:[],spyReports:[]};}
+ if(n==='sim')laufe('at3/ruestregel');      // Rüstung schützt (nur AT3), Notausschalter ?ruest=0
  laufe(n);if(n==='hund')laufe('at3/hundenamen');      // HD1: englische Rassennamen
  // G9d3: der Tageswechsel aus data.js, bevor andere 1.0-Teile ihn umhüllen (Welt, Händler, Haushalt …). Er enthält die Heilung von 1.0 (Erschöpfung, Blut,
  // Körperteile, Brüche, innere Verletzungen, Behandlung, Moral, Alter). AT3 nutzt ihn unverändert für die tägliche Heilung (KK.heile).
@@ -242,7 +243,8 @@ KK.lernBau=function(alt,lern){var b={};for(var k in alt)b[k]=alt[k];if(lern)['tr
 // wunsch {seed, faktor, budget (ms), gs:[{pid, g}], paare (aus dem ersten Aufruf), ab, bis (UG8: nur Paare vor dieser Nummer, für zwei Kerne)} → {paare:[[pidA, pidB, nurA]], kw:{pid}, ab (nächstes Paar), erg:[…], ms}
 // erg je Paar: {a, b, nur, sieger (pid oder 0), zeit, haengt, treffer:{pid: eingesteckte Treffer} (UG2a, für die blauen Flecken in training.js), lern:{pid:{pfad:[vorher, nachher, obergrenze]}}, caps:{pid: caps, nur wenn dem Original fehlend}}
 KK.uebung=function(w){
- vorbereiten();var M=G.MG,S=M.s,AN=G.AN,now=function(){return (G.performance||Date).now();},t0=now(),alt={rng:S.rng,battle:S.battle},altZufall=Math.random;
+ vorbereiten();var RR=G.MG.ruestregel;G.MG.ruestregel=null;      // Übungskämpfe zählen nur fürs Lernen und rechnen wie bisher, damit das Training gleich schnell bleibt
+ var M=G.MG,S=M.s,AN=G.AN,now=function(){return (G.performance||Date).now();},t0=now(),alt={rng:S.rng,battle:S.battle},altZufall=Math.random;
  var gs=(w&&w.gs)||[],nach={},kw={},f=Math.max(0,Math.min(1,w.faktor==null?.5:+w.faktor)),budget=Math.max(0,w.budget==null?2000:+w.budget),sek=Math.max(5,Math.min(G.AN.TMAX,w.sek==null?KK.UEB_SEK:+w.sek)),erg=[];
  gs.forEach(function(e){if(e&&e.g)nach[e.pid]=e.g;});
  try{
@@ -251,7 +253,7 @@ KK.uebung=function(w){
   var ab=Math.max(0,w.ab|0);
   for(var bis=w.bis==null?paare.length:Math.min(paare.length,w.bis|0);ab<bis;ab++){if(erg.length&&now()-t0>budget)break;erg.push(uebKampf(paare[ab],nach,f,((w.seed>>>0)^Math.imul(ab+1,0x9e3779b1))>>>0,M,S,AN,sek));}
   return {paare:paare,kw:kw,ab:ab,erg:erg,ms:Math.round((now()-t0)*10)/10};}
- finally{Math.random=altZufall;S.rng=alt.rng;S.battle=alt.battle;S.records=[];S.inventory=[];KK.letzteSpec=null;KK.letzteKennung=null;}};
+ finally{G.MG.ruestregel=RR;Math.random=altZufall;S.rng=alt.rng;S.battle=alt.battle;S.records=[];S.inventory=[];KK.letzteSpec=null;KK.letzteKennung=null;}};
 KK.UEB_SEK=60;
 function uebKampf(p,nach,f,seed,M,S,AN,sek){
  var ga=nach[p[0]],gb=nach[p[1]],r={a:p[0],b:p[1],nur:p[2]|0,sieger:0,punkte:0,zeit:0,treffer:{},lern:{},caps:{}};if(!ga||!gb)return r;
@@ -774,9 +776,9 @@ KK.diebbild=function(w){return diebFigur(w,false)};KK.verfolgerbild=function(w){
 
 // TH5: Prüfsumme über alles, was einen Kampf rechnet. Ist sie gleich geblieben, geht ein aufgezeichneter Kampf beim Wiederansehen genauso aus.
 // Die Baukennung zählt nicht mit, sonst gälte nach jeder Veröffentlichung alles als neu.
-KK.stand=function(){var L=DATEIEN.concat(KK.ZUSATZ_ARENA,KK.PROBE,KK.PROBE_LOEWE,['katze','katze-koepfe','katze-kampf','katze-beinzug','arena-leader-ui','at3/kampfkern','at3/kampffenster','at3/kampfmitschrift','at3/wegkampf','at3/loewe-katze','at3/loewe-arena']).map(function(n){return '../'+n+'.js?v='+v;});
+KK.stand=function(){var L=DATEIEN.concat(KK.ZUSATZ_ARENA,KK.PROBE,KK.PROBE_LOEWE,['katze','katze-koepfe','katze-kampf','katze-beinzug','arena-leader-ui','at3/kampfkern','at3/kampffenster','at3/ruestregel','at3/kampfmitschrift','at3/wegkampf','at3/loewe-katze','at3/loewe-arena']).map(function(n){return '../'+n+'.js?v='+v;});
  return Promise.all(L.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text();}).then(function(t){t=t.replace(/\bBUILD='[^']*'/g,'');var h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;});})).then(function(H){
-  var t=H.join(',')+(KK.th5b?'':'|th5b0')+'|'+((G.navigator&&navigator.userAgent.match(/(Chrome|Version|Firefox)\/\d+/)||[''])[0]),h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return('0000000'+(h>>>0).toString(16)).slice(-8);});};
+  var t=H.join(',')+(KK.th5b?'':'|th5b0')+(G.MG.ruestregel?'':'|ruest0')+'|'+((G.navigator&&navigator.userAgent.match(/(Chrome|Version|Firefox)\/\d+/)||[''])[0]),h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return('0000000'+(h>>>0).toString(16)).slice(-8);});};
 
 if(imWorker){
  G.onmessage=function(e){var d=e.data;if(d.art==='stand'){KK.stand().then(function(x){G.postMessage({nr:d.nr,ergebnis:x});},function(err){G.postMessage({nr:d.nr,fehler:String(err&&err.message||err)});});return;}
