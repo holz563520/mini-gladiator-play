@@ -166,7 +166,7 @@ const HAUS={x:-170,z:-190};// Ort der letzten Schritte in der Arena; Kamera davo
 // ---------- Kamera ----------
 let KA=null;function kameras(){const K=(t,x,y,z,tx,ty,tz,brenn=.93)=>[t,{x,y,z,tx,ty,tz,brenn}];KA=[
  [Z.BRUELL+.64,bahn([K(Z.PLATSCH,-13,4,-150,-19,26,60),K(1.8,-13,5,-147,-20,40,60),K(2.3,-13,7,-142,-21,52,60),K(Z.DURCH,-14,10,-134,-22,56,60)])],
- [Z.HIEB,bahn([K(Z.DURCH,3,5,236,0,74,0,.52),K(3.74,2,5,196,0,72,0,.52),K(4.3,0,6,148,0,62,0,.52),K(4.7,-1,10,104,-1,54,0,.52),K(Z.HIEB,-4,20,64,-3,50,-6,.56)])],
+ [Z.HIEB,bahn([K(Z.DURCH,3,5,236,0,74,0,.52),K(3.74,2,5,196,0,72,0,.52),K(4.3,0,6,148,0,62,0,.52),K(4.62,-1,10,106,-1,54,0,.52),K(Z.HIEB,-6,12,97,-3,44,0,.6)])],
  [Z.HOCHK,bahn([K(Z.HIEB,46,30,-128,-8,58,30),K(5.3,40,26,-122,-14,48,30),K(Z.SCHLAG,30,24,-112,-26,40,34),K(Z.HOCHK,2,26,-86,-48,38,56)])],
  [Z.KRALLEN,bahn([K(Z.HOCHK,-206,24,104,-70,50,72),K(Z.RUTSCH,-212,17,98,-80,50,72),K(7.4,-206,13,92,-80,56,74),K(Z.KRALLEN,-190,12,88,-82,62,75)])],
  [Z.AUFPRALL,bahn([K(Z.KRALLEN,-30,84,14,-98,54,76),K(8.36,-32,82,12,-99,52,76),K(8.6,-46,68,-4,-118,38,78),K(Z.AUFPRALL,-66,50,-24,-148,18,80)])],
@@ -195,7 +195,7 @@ function licht(u){const b=blitz(u),r=riss(u);return {b,r,st:b===2?'s6blitz':r>1?
 // In der Nahaufnahme verdeckt der Bär alles: nur der schlagende Vorderlauf bleibt im Bild
 const NURARM=()=>MU.nurArm??=new Set(V.KN.map((k,i)=>/^vr/.test(k)?-1:i).filter(i=>i>=0));
 function malRegen(P,u){const li=licht(u),{b,r,st,L,S}=li,B1=u<Z.GEHT+9?baerStellen(u):null,h=heldStellen(u),HJ=h.jetzt;if(u>=11&&u<Z.FALL+.06){/* er haftet am Bären: der steht schon */}SF.d.fill(0);SF.x=P.k.tx*.4+HJ.becken[0]*.6;SF.z=P.k.tz*.4+HJ.becken[2]*.6;
- const LB=LN([L[0]*.4,1,L[2]*.4]),hoch=u<Z.PLATSCH,geht=u>=Z.GEHT,schm=u>8.24&&u<8.95||u>9.9&&u<10.5,o={licht:L,stufen:st,dicht:1.02,schritt:P.ort(...HJ.brust,T0)[2]>146?2:1},ow=u>Z.KRALLEN+.06&&u<Z.GRIFF+.02||u>=Z.FALL+.06&&u<Z.GEHT?OHNE():null;h.gesicht(schm?'schmerz':'ruhig');h.wund(u>Z.KRALLEN+.05);
+ const LB=LN([L[0]*.4,1,L[2]*.4]),hoch=u<Z.PLATSCH,geht=u>=Z.GEHT,schm=u>8.24&&u<8.95||u>9.9&&u<10.5,o={licht:L,stufen:st,dicht:1.02,hell:u>11.7&&u<Z.FALL?1.1:0,/* am dunklen Bären hebt er sich sonst nicht ab */schritt:P.ort(...HJ.brust,T0)[2]>146?2:1},ow=u>Z.KRALLEN+.06&&u<Z.GRIFF+.02||u>=Z.FALL+.06&&u<Z.GEHT?OHNE():null;h.gesicht(schm?'schmerz':'ruhig');h.wund(u>Z.KRALLEN+.05);
  const bo={licht:L,stufen:st,hell:r>1?.9:b?0:1.25,dicht:.98,schritt:P.ort(...B1.jetzt.brust,T0)[2]>185?3:2};
  const G=[[HJ.becken,()=>{if(P.ort(...HJ.becken,T0)[2]<12)return;mantelMalen(P,FI.tuch,S,L);h.malen(P,{...o,ohne:ow});h.schatten(SF,LB,ow);}],[B1.jetzt.brust,()=>{B1.malen(P,u>=Z.KRALLEN&&u<Z.AUFPRALL?{...bo,ohne:NURARM()}:bo);B1.schatten(SF,LB);}]];
  // Spiegelbilder nur, wo eine Pfütze vor den beiden liegt

@@ -32,7 +32,7 @@ VG.sequenz({id:'probe',lied:32,laden:['vorgeschichte-dreh.js','../sturz-fx.js','
    for(const q of STAUB)D.punkt(P,Math.sin(q.w)*q.r,q.y,Math.cos(q.w)*q.r,q.f?.7:.55,q.f?0xff6ab4ff:0xff9cc8e6,q.f?.9:.5);
    VG.flach();P.fertig(G,0,0,B.W,B.H);
    // Sonne blendet, wenn sie im Bild steht
-   const o=P.ort(Math.sin(SONNE)*430,305,Math.cos(SONNE)*430,[0,0,0]);if(o[2]>0){const x=o[0]/P.w*B.W,y=o[1]/P.h*B.H,a=cl(1-Math.abs(x/B.W-.5)*1.5);if(a>0){const r=Math.max(B.W,B.H)*.6,q=G.createRadialGradient(x,y,2,x,y,r);q.addColorStop(0,'#ffcf86');q.addColorStop(.25,'#8a4a20');q.addColorStop(1,'#000');G.globalCompositeOperation='screen';G.globalAlpha=.55*a;G.fillStyle=q;G.fillRect(0,0,B.W,B.H);VG.flach();}}
+   const o=P.ort(Math.sin(SONNE)*430,305,Math.cos(SONNE)*430,[0,0,0]);if(o[2]>0){const x=o[0]/P.w*B.W,y=o[1]/P.h*B.H,a=cl(1-Math.abs(x/B.W-.5)*1.5);if(a>0){VG.licht({schein:[Math.round(x/B.W*30)/30,Math.round(y/B.H*30)/30,.6,'#c98a4a',.55*a],rand:0});VG.flach();}}
    VG.rand(.62);},ab:.35}]});let K1=false,tF=-1,lF='';
 
 // ---------- Bewegungsprobe ----------

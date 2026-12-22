@@ -9,7 +9,7 @@
 (()=>{
 // ---------- Reihenfolge ----------
 const DA=['heim','02','03','04','05','06','07','08','09','10'];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
-const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'28723de5',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
+const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'a284c82b',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({vg:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 const TX={laden:'Finding a chair for you. You will not need it for long.',zu:'Skip',tonAn:'Sound on',tonAus:'Sound off',fehler:'The memory would not open. Probably for the best.',zurueck:'Back',nochmal:'Watch again',neu:'Choose again'};
@@ -94,7 +94,8 @@ async function saetzeVor(L){const S=window.AT3STIMME;if(!S||TEST)return;for(cons
 // ---------- Bühne ----------
 const CV=$('vgBild'),G=CV.getContext('2d',{alpha:false});const RUHIG=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const B={W:0,H:0,GUETE:1,wackel:0,blitz:0};// Bildgröße in Punkten, Auflösungsstufe, Erschütterung (klingt ab), Aufblitzen
-function messen(){const r=Math.min(2,window.devicePixelRatio||1),w=innerWidth,h=innerHeight,k=Math.min(r,Math.sqrt(1.45e6/(w*h)))*B.GUETE;B.W=Math.round(w*k);B.H=Math.round(h*k);B.k=k;if(CV.width!==B.W||CV.height!==B.H){CV.width=B.W;CV.height=B.H;}G.imageSmoothingEnabled=false;}
+/* Die räumlichen Bilder sind 180 Punkte schmal: die Bühne ist genau das Dreifache (auf langsamen Geräten das Doppelte), den Rest vergrößert der Bildschirm selbst (image-rendering: pixelated). Vorher rund 820 breit, das Auftragen kostete zwei Fünftel der Zeit (VB5-11) */
+function messen(){const w=innerWidth,h=innerHeight,k=180*(B.GUETE<.9?2:3)/Math.min(w,h);B.W=Math.round(w*k);B.H=Math.round(h*k);B.k=k;if(CV.width!==B.W||CV.height!==B.H){CV.width=B.W;CV.height=B.H;}G.imageSmoothingEnabled=false;}
 addEventListener('resize',messen);
 const hoch=()=>B.H>B.W;
 // Kamera für flache Bilder: x,y Blickpunkt (auf 54 % der Höhe), b sichere Breite (hoch) bzw. h sichere Höhe (quer), dreh Kippen in Bogenmaß
@@ -105,10 +106,12 @@ const flach=(g=G)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalComposit
 function ton2(farbe,a,art='source-over'){if(a<=0)return;flach();G.globalCompositeOperation=art;G.globalAlpha=a;F(G,0,0,B.W,B.H,farbe);flach();}
 // Licht je Sequenz: mal = Grundfarbe über allem, schein = [x,y,Reichweite,Farbe,Stärke] in Anteilen des Bilds, rand = dunkle Ecken. Werte sind Vorschläge für die späteren Schritte
 const LICHT={mittag:{mal:'#fff0cf',schein:[.5,-.1,1,'#ffe6a8',.35],rand:.45},grau:{mal:'#a9b4c4',schein:[.5,0,1,'#cfd8e6',.12],rand:.75},gold:{mal:'#ffd7a0',schein:[.8,.2,1,'#ffb45a',.4],rand:.6},fackel:{mal:'#6d5a78',schein:[.5,.6,.55,'#ff9a45',.5],rand:.95},grell:{mal:'#fff6e2',schein:[.5,-.2,1.2,'#fff2cc',.45],rand:.35},regen:{mal:'#7f8ea4',schein:[.85,.15,.6,'#ffae6a',.22],rand:.85},kerze:{mal:'#c08a5c',schein:[.3,.6,.6,'#ffac50',.35],rand:1},brennend:{mal:'#ffc489',schein:[.5,.1,1,'#ff8f3c',.45],rand:.6},abend:{mal:'#e08a5a',schein:[.5,.4,.9,'#ff7a3a',.45],rand:.8},kalt:{mal:'#b8c6da',schein:[.2,0,1,'#dce8f6',.2],rand:.5}};
-let randBild=null,randPixel=null;
-function licht(l){l=typeof l==='string'?LICHT[l]:l;flach();const {W,H}=B;if(l.mal){G.globalCompositeOperation='multiply';F(G,0,0,W,H,l.mal);}if(l.schein){const [x,y,r,c,a]=l.schein,q=G.createRadialGradient(x*W,y*H,2,x*W,y*H,r*Math.max(W,H));q.addColorStop(0,c);q.addColorStop(1,'#000');G.globalCompositeOperation='screen';G.globalAlpha=a;G.fillStyle=q;G.fillRect(0,0,W,H);}flach();rand(l.rand??.7);}
-// pixel = Punkte des kleinen Bilds in der Breite: dann dunkeln die Ecken in gerasterten Stufen ab statt als weicher Verlauf (Wunsch Thomas: alles Pixelgrafik)
-function rand(a=.7,balken=true,pixel=0){if(pixel){flach();const {W,H}=B,w=pixel,h=Math.round(pixel*H/W);if(!randPixel||randPixel.fuer!==w+'x'+h){randPixel=mk(w,h);randPixel.fuer=w+'x'+h;const g=randPixel.getContext('2d'),im=g.createImageData(w,h),d=new Uint32Array(im.data.buffer),r0=Math.min(w,h)*.45,r1=Math.max(w,h)*.72,BA=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=cl((Math.hypot(x-w/2,y-h/2)-r0)/(r1-r0)),n=Math.floor(u*6+BA[(y&3)*4+(x&3)]/16)/6;d[y*w+x]=(Math.round(Math.min(1,n)*255)<<24|0x06070b)>>>0;}g.putImageData(im,0,0);}G.globalAlpha=a;G.drawImage(randPixel,0,0,W,H);flach();a=0;}flach();const {W,H}=B;if(a>0){if(!randBild||randBild.fuer!==W+'x'+H){randBild=mk(W/4,H/4);randBild.fuer=W+'x'+H;const g=randBild.getContext('2d'),w=W/4,h=H/4,q=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.45,w/2,h/2,Math.max(w,h)*.72);q.addColorStop(0,'#0b070600');q.addColorStop(1,'#0b0706');g.fillStyle=q;g.fillRect(0,0,w,h);}G.globalAlpha=a;G.imageSmoothingEnabled=true;G.drawImage(randBild,0,0,W,H);flach();}if(balken){const b=Math.round(H*(H>W?.055:.04));F(G,0,0,W,b,'#0b0706');F(G,0,H-b,W,b,'#0b0706');}}
+let randPixel=null;const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],SCHEIN=new Map();
+// Schein in sechs gerasterten Stufen statt als weicher Verlauf (VB5-11)
+function scheinBild(x,y,r,c){const w=180,h=Math.round(180*B.H/B.W),k=[w,h,x,y,r,c].join();let b=SCHEIN.get(k);if(!b){b=mk(w,h);const g=b.getContext('2d'),im=g.createImageData(w,h),d=new Uint32Array(im.data.buffer),[R0,G0,B0]=rgb(c);for(let v=0;v<h;v++)for(let u=0;u<w;u++){const n=Math.floor(cl(1-Math.hypot(u-x*w,v-y*h)/(r*Math.max(w,h)))*6+BAY[(v&3)*4+(u&3)]/16)/6;d[v*w+u]=(0xff000000|(B0*n)<<16|(G0*n)<<8|(R0*n))>>>0;}g.putImageData(im,0,0);if(SCHEIN.size>12)SCHEIN.clear();SCHEIN.set(k,b);}return b;}
+function licht(l){l=typeof l==='string'?LICHT[l]:l;flach();const {W,H}=B;if(l.mal){G.globalCompositeOperation='multiply';F(G,0,0,W,H,l.mal);}if(l.schein){const [x,y,r,c,a]=l.schein;G.globalCompositeOperation='screen';G.globalAlpha=a;G.drawImage(scheinBild(x,y,r,c),0,0,W,H);}flach();rand(l.rand??.7);}
+// Dunkle Ecken in gerasterten Stufen, nie als weicher Verlauf (Wunsch Thomas: alles Pixelgrafik). pixel = Punkte des kleinen Bilds in der Breite, balken = schwarze Streifen oben und unten
+function rand(a=.7,balken=true,pixel=0){flach();const {W,H}=B;if(a>0){const w=pixel||180,h=Math.round(w*H/W);if(!randPixel||randPixel.fuer!==w+'x'+h){randPixel=mk(w,h);randPixel.fuer=w+'x'+h;const g=randPixel.getContext('2d'),im=g.createImageData(w,h),d=new Uint32Array(im.data.buffer),r0=Math.min(w,h)*.45,r1=Math.max(w,h)*.72;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=cl((Math.hypot(x-w/2,y-h/2)-r0)/(r1-r0)),n=Math.floor(u*6+BAY[(y&3)*4+(x&3)]/16)/6;d[y*w+x]=(Math.round(Math.min(1,n)*255)<<24|0x06070b)>>>0;}g.putImageData(im,0,0);}G.globalAlpha=a;G.drawImage(randPixel,0,0,W,H);flach();}if(balken){const b=Math.round(H*(H>W?.055:.04));F(G,0,0,W,b,'#0b0706');F(G,0,H-b,W,b,'#0b0706');}}
 
 // ---------- Figuren ----------
 // Maßstab k = 1: ein Mann ist rund 90 Einheiten hoch (wie in grom-intro.js)
@@ -165,7 +168,7 @@ VG.stelle=(sek,bild=true)=>{let ok=true;while(ok&&T<sek-1e-6)ok=schritt(Math.min
 VG.ganz=async ids=>{await VG.start(ids);for(let i=1;i<ids.length;i++)await vorladen(i);return PLAN.reduce((a,id)=>a+SEQS[id].dauer,0);};
 (async()=>{const a=performance.now(),balken=k=>{const b=$('vgLaden').querySelector('b');if(b)b.style.width=Math.round(k*100)+'%';};let n=0;const alle=KERN.length+2;
  await Promise.all(KERN.map(f=>skript('../'+f+'.js',()=>{if(f==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};balken(++n/alle);})));
- await skript('lanistawahl.js');messen();try{await document.fonts.load('25px "AT3 Text"');}catch(e){}
+ await skript('vorgeschichte-kern.js');await window.VGKERN.bereit;await skript('lanistawahl.js');messen();try{await document.fonts.load('25px "AT3 Text"');}catch(e){}
  (async()=>{try{if(TEST)return;await skript('stimme.js');while(!AC&&!aus)await new Promise(o=>setTimeout(o,400));if(ton&&!aus)AT3STIMME.ein(ACF);}catch(e){console.warn('Forty Silver voice:',e);}})();
  VG.ladeMs=performance.now()-a;balken(1);const weg=()=>{$('vgLaden').style.opacity=0;setTimeout(()=>{$('vgLaden').style.display='none';},420);};
  if(SEQ){VG.wahl.vorgabe();const id=/^\d$/.test(SEQ)?'0'+SEQ:SEQ,ab=DA.indexOf(id);if(!TEST)await VG.start(ab>=0?DA.slice(ab):[id]);}else if(!TEST){VG.wahl.zeigen();setTimeout(vorab,900);}

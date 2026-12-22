@@ -60,26 +60,29 @@ function kerze(x,y,s,t,k,wind){// Fuß bei x,y; k Flamme 0–1
  else F(G,0,-22,1,1,t%1<.5?'#c8461e':'#7a2a14');flachS();}
 const flachS=()=>VG.flach();
 let rauch=[];
-// Licht: 0 dunkel … 1 volle Kerze. Das Gesicht wird mit einem Lichtbild malgenommen, das von der Kerze kommt
-let LB=null;function beleuchten(c,warm,kalt,t){LB??=mk(FW,FH);const g=LB.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,FW,FH);g.drawImage(c,0,0);g.globalCompositeOperation='source-atop';
- const fl=.93+.07*Math.sin(t*11)*Math.sin(t*7.3),D=[[mix(0,1,warm)*fl]];void D;
- const m=mk1(),q=m.getContext('2d');q.globalCompositeOperation='source-over';F(q,0,0,FW,FH,mixHex('#040305',kalt>0?'#26303f':'#2a1a14',Math.max(warm*.9,kalt)));q.globalCompositeOperation='lighter';
- if(warm>0){const r=q.createRadialGradient(114,84,4,98,58,104);r.addColorStop(0,`rgba(255,226,172,${warm*fl})`);r.addColorStop(.45,`rgba(236,176,116,${.92*warm*fl})`);r.addColorStop(1,'rgba(40,20,12,0)');q.fillStyle=r;q.fillRect(0,0,FW,FH);}
- if(kalt>0){const r=q.createRadialGradient(62,18,4,76,46,70);r.addColorStop(0,`rgba(196,214,240,${kalt})`);r.addColorStop(.5,`rgba(120,140,172,${.8*kalt})`);r.addColorStop(1,'rgba(20,24,34,0)');q.fillStyle=r;q.fillRect(0,0,FW,FH);}
- g.globalCompositeOperation='multiply';g.drawImage(m,0,0);
- // malnehmen füllt auch das Durchsichtige: Umriss wieder ausstanzen
- g.globalCompositeOperation='destination-in';g.drawImage(c,0,0);return LB;}
-let M1=null;const mk1=()=>M1??=mk(FW,FH);
+// Licht in festen Stufen wie in vorgeschichte-10.js (belichten), nie ein weicher Verlauf (VB5-11, Wunsch Thomas: alles Pixelgrafik): je Bildpunkt eine von sieben Helligkeiten, an den Grenzen gerastert.
+// WARM = Kerze rechts unten, KALT = Licht des Herzschlags links oben. Flackert die Kerze, wandern nur die Grenzen der Stufen
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),flackern=t=>Math.sin(t*11)*Math.sin(t*7.3);
+const WARM=[[.05,.035,.04],[.17,.10,.075],[.34,.215,.14],[.54,.36,.23],[.76,.54,.35],[.95,.74,.50],[1.12,.95,.70]],KALT=[[.03,.032,.045],[.09,.11,.16],[.19,.23,.31],[.33,.39,.50],[.49,.57,.69],[.66,.75,.87],[.84,.92,1.04]];
+let LB=null,LBI=null,FELD=null;function beleuchten(c,warm,kalt,t){if(!LB){LB=mk(FW,FH);LBI=LB.getContext('2d').createImageData(FW,FH);FELD=[new Float32Array(FW*FH),new Float32Array(FW*FH)];for(let y=0,i=0;y<FH;y++)for(let x=0;x<FW;x++,i++){const b=BAY[(y&3)*4+(x&3)]*.5,/* zu den Schultern hin versinkt er im Dunkeln */u=cl((y-74)/24)*6.4;FELD[0][i]=(1.34-Math.hypot(x-114,(y-82)*.9)/90)*6+b-u;FELD[1][i]=(1.2-Math.hypot(x-66,(y-22)*.95)/78)*6+b-u;}}
+ const D=new Uint32Array(c.getContext('2d').getImageData(0,0,FW,FH).data.buffer),O=new Uint32Array(LBI.data.buffer),kt=kalt>warm,L=kt?KALT:WARM,A=FELD[kt?1:0],st=kt?kalt:warm,zu=(1-st)*6.4-(kt?0:flackern(t)*.22);
+ for(let i=0;i<O.length;i++){const v=D[i];if((v>>>24)<120){O[i]=0;continue;}let n=Math.round(A[i]-zu);n=n<0?0:n>6?6:n;const k=L[n],r=(v&255)*k[0],g=(v>>8&255)*k[1],b=(v>>16&255)*k[2];O[i]=st<=0?0xff060407:0xff000000|(b>255?255:b)<<16|(g>255?255:g)<<8|(r>255?255:r);}
+ LB.getContext('2d').putImageData(LBI,0,0);return LB;}
+// Das Zimmer in denselben Stufen, für jede Flamme (drei Größen im Flackern, zwei im Verlöschen) einmal gerechnet
+let ZL=null;function zimmerLicht(L,stufe){const Z=zimmerBild(),{W:w,H}=B,k=Z.fuer;if(ZL?.fuer!==k){ZL=[];ZL.fuer=k;ZL.roh=new Uint32Array(Z.getContext('2d').getImageData(0,0,Z.width,Z.height).data.buffer.slice(0));}if(ZL[stufe])return ZL[stufe];
+ const c=mk(Z.width,Z.height),g=c.getContext('2d'),im=g.createImageData(c.width,c.height),O=new Uint32Array(im.data.buffer),kx=(L.x+(L.h?113:122)*L.s)/Z.p,ky=(L.y+78*L.s)/Z.p,R0=L.s*105/Z.p,y0=(L.y+74*L.s)/Z.p,y1=(L.y+101*L.s)/Z.p,zu=[-.2,0,.2,2.2,4.2][stufe],rechts=L.h?1e9:(L.x+FW*L.s)/Z.p,LW=[[.05,.04,.045],[.14,.085,.065],[.27,.165,.11],[.45,.28,.17],[.68,.44,.27],[.92,.64,.4],[1.2,.9,.58]];
+ for(let y=0,i=0;y<c.height;y++)for(let x=0;x<c.width;x++,i++){const v=ZL.roh[i],b=BAY[(y&3)*4+(x&3)]*.55,q=Math.max(0,1.14-Math.hypot(x-kx,y-ky)/R0),u=x<rechts?cl((y-y0)/(y1-y0))*6.4:0,n=Math.max(0,Math.min(6,Math.round(q*6+b-zu-u))),m=LW[n];O[i]=n===0&&u>5?0xff060407:0xff000000|Math.min(255,(v>>16&255)*m[2])<<16|Math.min(255,(v>>8&255)*m[1])<<8|Math.min(255,(v&255)*m[0]);}
+ g.putImageData(im,0,0);return ZL[stufe]=c;}
 
 // ---------- Auswahl ----------
-let A=null,uhr=0,ziel=[0,0],blick=[0,0],yaw=0,laune='calm',launeBis=0,bildA=mk(FW,FH),zeiger=0,nick=0;
+let A=null,uhr=0,ziel=[0,0],blick=[0,0],yaw=0,laune='calm',launeBis=0,bildA=mk(FW,FH,{willReadFrequently:true}),zeiger=0,nick=0;
 const neu=()=>{A=person(false);};
 function zeigen(){wuerfeln();neu();const e=$('vgWahl');e.hidden=false;const K=(n,k)=>`<div class="vgStep"><small id="vgL${k}"></small><div><button type="button" data-k="${k}" data-d="-1" aria-label="${n}, ${TX.vor}">‹</button><button type="button" data-k="${k}" data-d="1" aria-label="${n}, ${TX.nach}">›</button></div></div>`,P=(k,L,n)=>`<div class="vgFarben" role="group" aria-label="${n}">${L.map((f,i)=>`<button type="button" data-k="${k}" data-v="${i}" style="--f:${f}" aria-label="${n} ${i+1}"></button>`).join('')}</div>`;
  e.innerHTML=`<h1>${TX.titel}</h1>${P('haut',M.skinPalette.map(s=>s[0]),TX.haut)}${P('haar',M.hairPalette,TX.haar)}<div class="vgDrei">${K(TX.haar,'frisur')}${K(TX.bart,'bart')}${K(TX.gesicht,'kopf')}</div><div class="vgName"><input id="vgName" maxlength="32" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="${TX.name}" placeholder="${TX.name}"><button type="button" data-k="wurf">${TX.wurf}</button></div><button type="button" class="vgLos" data-k="los">${TX.los}</button>`;
  const n=$('vgName');n.oninput=()=>{W.name=n.value;};n.onkeydown=v=>{if(v.key==='Enter')n.blur();v.stopPropagation();};
  e.onclick=v=>{const b=v.target.closest('[data-k]');if(!b||e.classList.contains('weg'))return;const k=b.dataset.k;if(k==='los')return los();VG.eigen('tick',.3);if(k==='wurf'){wuerfeln();n.value=W.name;stimmung(['confident','determined','grin'][zufall(3)],1.1);nick=1;}else if(b.dataset.v!=null)W[k]=+b.dataset.v;else{const L={frisur:FRISUR,bart:BART,kopf:GESICHTER}[k].length;W[k]=(W[k]+ +b.dataset.d+L)%L;if(k==='kopf')stimmung('determined',.8);}neu();zeile();};
  n.value=W.name;zeile();addEventListener('pointermove',folgen);addEventListener('pointerdown',folgen);
- VG.raumLaut('knistern',.5,.8);VG.schleife=dt=>{wahlSchritt(dt);wahlMalen();};}
+ VG.raumLaut('knistern',1,.8);VG.schleife=dt=>{wahlSchritt(dt);wahlMalen();};}
 const stimmung=(m,d)=>{laune=m;launeBis=uhr+d;};
 function folgen(v){const o=ort(),k=B.k||1;ziel=[cl((v.clientX*k-(o.x+80*o.s))/(46*o.s),-1.2,1.2),cl((v.clientY*k-(o.y+47*o.s))/(60*o.s),-1,1)];zeiger=uhr;}
 function zeile(){for(const b of $('vgWahl').querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',W[b.dataset.k]===+b.dataset.v);$('vgLfrisur').textContent=TX.haar+': '+FRISUR[W.frisur];$('vgLbart').textContent=TX.bart+': '+BART[W.bart];$('vgLkopf').textContent=TX.gesicht+': '+GESICHTER[W.kopf].n;}
@@ -87,14 +90,12 @@ function wahlSchritt(dt){uhr+=dt;if(uhr-zeiger>2.5){// niemand da: er sieht sich
   const n=Math.floor(uhr/1.9);ziel=[(hsh(n)-.5)*1.5,(hsh(n*3)-.5)*.9];}
  const e=1-Math.exp(-dt*14),h=1-Math.exp(-dt*3.6);blick[0]+=(ziel[0]-yaw*.7-blick[0])*e;blick[1]+=(ziel[1]-blick[1])*e;yaw+=(cl(ziel[0]*.62,-.7,.7)-yaw)*h;nick=Math.max(0,nick-dt*2.2);if(uhr>launeBis)laune='calm';}
 // ganzes Bild: Zimmer, Gesicht, Kerze. o = {warm, kalt, zug, c: fertiges Gesicht, flamme, wind}
-function buehne(o){const L=ort(o.zug),{W:w,H}=B,t=o.t,Z=zimmerBild();flachS();F(G,0,0,w,H,'#070406');
- if(o.warm>0){const fl=.93+.07*Math.sin(t*11)*Math.sin(t*7.3);G.drawImage(Z,0,0,Z.width*Z.p,Z.height*Z.p);const kx=L.x+(L.h?113:122)*L.s,ky=L.y+78*L.s,q=G.createRadialGradient(kx,ky,L.s*4,kx,ky,L.s*105);q.addColorStop(0,`rgba(255,186,110,${.95*fl})`);q.addColorStop(.35,`rgba(150,84,46,${.8*fl})`);q.addColorStop(1,'rgba(14,8,8,1)');G.globalCompositeOperation='multiply';G.fillStyle=q;G.fillRect(0,0,w,H);flachS();if(o.warm<1)VG.ton2('#070406',1-o.warm);}
+function buehne(o){const L=ort(o.zug),{W:w,H}=B,t=o.t;flachS();F(G,0,0,w,H,'#070406');
+ if(o.warm>0){const Z=zimmerLicht(L,o.warm<.4?4:o.warm<.8?3:1+Math.round(-flackern(t)));G.drawImage(Z,0,0,Z.width*zimmer.p,Z.height*zimmer.p);}
  const dy=Math.round(Math.sin(t*1.5)*L.s*.55+(o.nick||0)*L.s*4);G.drawImage(beleuchten(o.c,o.warm,o.kalt||0,t),Math.round(L.x),Math.round(L.y)+dy,Math.round(FW*L.s),Math.round(FH*L.s));
- // Schultern versinken im Dunkeln, nur der Kopf zählt
- {const y0=L.y+72*L.s,y1=L.y+101*L.s,q=G.createLinearGradient(0,y0,0,y1);q.addColorStop(0,'#07040600');q.addColorStop(1,'#070406');G.fillStyle=q;G.fillRect(0,y0,L.h?w:L.x+FW*L.s,H-y0);}
  return {...L,dy};}
 function wahlMalen(){const c=gesicht(bildA,A,{haut:1,narbe:1,grau:1,yaw:Math.round(yaw*20)/20,blick,mood:laune,sink:0},uhr+5),L=buehne({t:uhr,warm:1,c,zug:1,nick:Math.sin(nick*Math.PI)*.5});
- kerze(L.x+(L.h?113:122)*L.s,L.y+96*L.s,L.s*.8,uhr,1,Math.sin(uhr*1.3)*.15);VG.rand(.6,false);}
+ kerze(L.x+(L.h?113:122)*L.s,L.y+96*L.s,L.s*.8,uhr,1,Math.sin(uhr*1.3)*.15);VG.rand(.6,false,180);}
 
 // ---------- „This is me“ ----------
 function los(){const n=$('vgName');W.name=(n?.value||W.name||'').trim().slice(0,32)||NAMEN[zufall(NAMEN.length)];n?.blur();fertig();const e=$('vgWahl');e.classList.add('weg');setTimeout(()=>{e.hidden=true;},500);removeEventListener('pointermove',folgen);removeEventListener('pointerdown',folgen);VG.eigen('tick',.5);VG.start(VG.reihe());}
@@ -107,7 +108,7 @@ VG.wahl={zimmerBild,kerze,zeigen,los,W:()=>({...W}),setzen(o){Object.assign(W,o)
 let ST=null,mischB=null,start=null;const SCHLAG=[2.5,3.75,5,6.25],LANG=[.95,.95,.95,1.05];
 function stufen(){const t=6,Bl={yaw:0,blick:[0,0],mood:'calm'},P=[[person(false),{haut:1,narbe:1,grau:1}],[person(false,{grau:false}),{haut:1,narbe:1}],[person(false,{grau:false,bart:W.bart?1:0}),{haut:1,narbe:1}],[person(false,{grau:false,bart:0}),{haut:0,narbe:0}],[person(true),{}]];
  // Narben schließen sich eigens: dafür Zwischenbilder mit schrumpfenden Narben
- ST=P.map(([g,o])=>gesicht(mk(FW,FH,{willReadFrequently:true}),g,{...Bl,...o},t).getContext('2d').getImageData(0,0,FW,FH));ST.narbe=[.75,.5,.25].map(n=>gesicht(mk(FW,FH,{willReadFrequently:true}),person(false,{grau:false,bart:W.bart?1:0}),{...Bl,haut:n,narbe:n},t).getContext('2d').getImageData(0,0,FW,FH));mischB=mk(FW,FH);}
+ ST=P.map(([g,o])=>gesicht(mk(FW,FH,{willReadFrequently:true}),g,{...Bl,...o},t).getContext('2d').getImageData(0,0,FW,FH));ST.narbe=[.75,.5,.25].map(n=>gesicht(mk(FW,FH,{willReadFrequently:true}),person(false,{grau:false,bart:W.bart?1:0}),{...Bl,haut:n,narbe:n},t).getContext('2d').getImageData(0,0,FW,FH));mischB=mk(FW,FH,{willReadFrequently:true});}
 // Wer wann umspringt: Grau von den Schläfen nach oben, Bart vom Kinn herauf zu den Ohren, der Rest als feines Korn
 function wann(i,x,y){const n=hsh(x*1.7+y*57.3+i*11);if(i===0)return cl(.75*(1-y/70)+n*.3);if(i===1)return cl(.8*(1-(y-52)/44)+n*.22);return n;}
 let WANN=null;
@@ -115,12 +116,13 @@ function misch(i,k){WANN??=[0,1,2,3].map(j=>{const w=new Float32Array(FW*FH);for
  const g=mischB.getContext('2d');let a=ST[i],b=ST[Math.min(4,i+1)];if(i===2&&k<.75){const q=Math.floor(k*4);a=q?ST.narbe[q-1]:ST[2];b=ST.narbe[q];k=k*4-q;}else if(i===2){a=ST.narbe[2];k=k*4-3;}
  if(k<=0){g.putImageData(a,0,0);return mischB;}if(k>=1){g.putImageData(b,0,0);return mischB;}
  const o=misch.o??=g.createImageData(FW,FH),A=new Uint32Array(a.data.buffer),C=new Uint32Array(b.data.buffer),O=new Uint32Array(o.data.buffer),w=WANN[i];for(let j=0;j<O.length;j++)O[j]=w[j]<k?C[j]:A[j];g.putImageData(o,0,0);return mischB;}
-let AB=null;function augenLicht(L,c,k){if(k<=0)return;AB??=mk(FW,FH);const g=AB.getContext('2d'),[sx,sy]=mass(GESICHTER[W.kopf].seed);g.globalCompositeOperation='source-over';g.clearRect(0,0,FW,FH);
- // Lage wie im kleinen Bild von face-shots.js: Kopf liegt dort 20 tiefer und wird um (80,70)−(80,90) versetzt; Augenhöhe 27 bis 31
- const y=10+28.5*sy,m=g.createRadialGradient(0,0,1,0,0,8.5);m.addColorStop(0,'#fff');m.addColorStop(.62,'#fff');m.addColorStop(1,'#fff0');for(const x of [80-16*sx,80+14*sx]){g.save();g.translate(x,y);g.scale(1,.42);g.fillStyle=m;g.fillRect(-10,-10,20,20);g.restore();}
- g.globalCompositeOperation='source-in';g.drawImage(c,0,0);g.globalCompositeOperation='source-over';flachS();G.globalAlpha=k;G.drawImage(AB,Math.round(L.x),Math.round(L.y)+L.dy,Math.round(FW*L.s),Math.round(FH*L.s));flachS();}
-VG.sequenz({id:'jung',klang:['breath'],bauen(){if(!A)neu();stufen();},szenen:[{id:'jung',len:9.6,
- an(){FOK=0;HOEHE=.358;start={yaw,blick:[...blick]};rauch=[];if(!A)neu();VG.raumLaut('knistern',.5,.2);},
+let AB=null,ABI=null,AM=null;function augenLicht(L,c,k){k=Math.round(k*6)/6;if(k<=0)return;if(!AB){AB=mk(FW,FH);ABI=AB.getContext('2d').createImageData(FW,FH);AM=new Uint8Array(FW*FH);const [sx,sy]=mass(GESICHTER[W.kopf].seed);
+  // Lage wie im kleinen Bild von face-shots.js: Kopf liegt dort 20 tiefer und wird um (80,70)−(80,90) versetzt; Augenhöhe 27 bis 31. Rand gerastert statt weich
+  const y0=10+28.5*sy;for(const x0 of [80-16*sx,80+14*sx])for(let y=0,i=0;y<FH;y++)for(let x=0;x<FW;x++,i++){const r=Math.hypot(x+.5-x0,(y+.5-y0)/.42)/8.5;if(r<.8+BAY[(y&3)*4+(x&3)]*.35)AM[i]=1;}}
+ const D=new Uint32Array(c.getContext('2d').getImageData(0,0,FW,FH).data.buffer),O=new Uint32Array(ABI.data.buffer);for(let i=0;i<O.length;i++){const v=D[i];O[i]=AM[i]&&(v>>>24)>120?0xff000000|(v>>16&255)*k<<16|(v>>8&255)*k<<8|(v&255)*k:0;}AB.getContext('2d').putImageData(ABI,0,0);
+ flachS();G.drawImage(AB,Math.round(L.x),Math.round(L.y)+L.dy,Math.round(FW*L.s),Math.round(FH*L.s));flachS();}
+VG.sequenz({id:'jung',klang:['breath'],bauen(){if(!A)neu();AB=null;stufen();},szenen:[{id:'jung',len:9.6,
+ an(){FOK=0;HOEHE=.358;start={yaw,blick:[...blick]};rauch=[];if(!A)neu();VG.raumLaut('knistern',1,.2);},
  schritt(t,dt){uhr+=dt;VG.einmal('hauch',t,.95,()=>{VG.eigen('hauch',.8);});VG.einmal('still',t,1.2,()=>VG.raumLaut('knistern',0,.05));VG.einmal('groll',t,1.6,()=>VG.eigen('grollen',.5));
   SCHLAG.forEach((s,i)=>{VG.einmal('h'+i,t,s-.02,()=>{VG.eigen('herz',1);});VG.einmal('r'+i,t,s+.12,()=>VG.eigen('rueck',.16+.04*i));});
   VG.einmal('h5',t,7.75,()=>VG.eigen('herz',.8));VG.einmal('h6',t,8.45,()=>VG.eigen('herz',1));VG.einmal('h7',t,8.95,()=>VG.eigen('herz',1.1));
@@ -133,7 +135,7 @@ VG.sequenz({id:'jung',klang:['breath'],bauen(){if(!A)neu();stufen();},szenen:[{i
    c=gesicht(bildA,VG.held.jung,{yaw:0,blick:[0,0],mood:t>7.9?'nervous':'calm'},t<7.62&&t>7.5?4.41:t+.2>8.7?6:6);kalt=.92*sm(rampe(t,7.35,7.8));}
   auge=t<1.05?0:.85*sm(rampe(t,1.1,1.6))*(1-kalt*.4);const L=buehne({t:uhr,warm,kalt,c,zug});
   // Kamera zieht zuletzt in sein Auge: das Bild wird so groß, dass nur die Pupille bleibt
-  augenLicht(L,c,auge);const kx=L.x+(L.h?113:122)*L.s,ky=L.y+96*L.s;if(t<2.6){kerze(kx,ky,L.s*.8,uhr,1-sm(rampe(t,1.02,1.14)),-sm(rampe(t,.95,1.02))*1.3);if(t>1.1)VG.ton2('#070406',.86*aus);if(t>1.1){augenLicht(L,c,auge);}}
-  flachS();for(const p of rauch){G.globalAlpha=.32*p.l*Math.min(1,(1-p.l)*8);const r=L.s*(.7+(1-p.l)*2.2);F(G,Math.round(kx+p.x*L.s*.55),Math.round(ky-17*L.s+p.y*L.s*.55),r,r,'#8f98a8');}flachS();
-  VG.rand(.8,false);VG.ton2('#000000',sm(rampe(t,9.05,9.5)));}}]});
+  augenLicht(L,c,auge);const kx=L.x+(L.h?113:122)*L.s,ky=L.y+96*L.s;if(t<2.48){kerze(kx,ky,L.s*.8,uhr,1-sm(rampe(t,1.02,1.14)),-sm(rampe(t,.95,1.02))*1.3);if(t>1.02){VG.ton2('#070406',.84*Math.round(aus*3)/3);augenLicht(L,c,auge);}}
+  flachS();for(const p of rauch){const n=Math.ceil(4*p.l*Math.min(1,(1-p.l)*8)),r=Math.round(L.s*(1+Math.floor((1-p.l)*2.6))),o=v=>Math.round(v/L.s)*L.s;if(n>0)F(G,Math.round(o(kx+p.x*L.s*.55)),Math.round(o(ky-17*L.s+p.y*L.s*.55)),r,r,['#15151a','#23252c','#33363f','#454954'][n-1]);}flachS();
+  VG.rand(.8,false,180);VG.ton2('#000000',Math.floor(sm(rampe(t,9.05,9.5))*5+.01)/5);}}]});
 })();

@@ -9,11 +9,11 @@
 const VG=window.VG,{cl,sm,mix,hsh,mk,F,rgb,TAU}=VG,M=window.MG,D=window.VGDREH,{pack,packHex}=D;
 // ---------- Muster ----------
 const log2=v=>31-Math.clz32(v);
-function bild(c){let w=c.width,h=c.height;if(w&(w-1)||h&(h-1))throw new Error('Muster braucht Zweierpotenzen '+w+'×'+h);let d=new Uint32Array(c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data.buffer.slice(0));const S=[{w,h,d,s:log2(w)}];
- while(w>4&&h>4&&S.length<6){const W=w>>1,H=h>>1,n=new Uint32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let r=0,g=0,b=0,k=0;for(const j of [2*y*w+2*x,2*y*w+2*x+1,(2*y+1)*w+2*x,(2*y+1)*w+2*x+1]){const q=d[j];if((q>>>24)<120)continue;k++;r+=q&255;g+=q>>8&255;b+=q>>16&255;}n[y*W+x]=k>1?pack(r/k|0,g/k|0,b/k|0):0;}S.push({w:W,h:H,d:n,s:log2(W)});w=W;h=H;d=n;}
+function bild(c){let w=c.width,h=c.height;if(w&(w-1)||h&(h-1))throw new Error('Muster braucht Zweierpotenzen '+w+'×'+h);let d=new Uint32Array(c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data.buffer.slice(0));d=window.VGKERN.u32(d);const S=[{w,h,d,s:log2(w)}];
+ while(w>4&&h>4&&S.length<6){const W=w>>1,H=h>>1,n=window.VGKERN.u32(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let r=0,g=0,b=0,k=0;for(const j of [2*y*w+2*x,2*y*w+2*x+1,(2*y+1)*w+2*x,(2*y+1)*w+2*x+1]){const q=d[j];if((q>>>24)<120)continue;k++;r+=q&255;g+=q>>8&255;b+=q>>16&255;}n[y*W+x]=k>1?pack(r/k|0,g/k|0,b/k|0):0;}S.push({w:W,h:H,d:n,s:log2(W)});w=W;h=H;d=n;}
  return {w:c.width,h:c.height,S,c};}
 // ---------- Ebene Flächen ----------
-const NAH=3,EV=[],AU=[];for(let i=0;i<12;i++){EV.push(new Float64Array(5));AU.push(new Float64Array(5));}
+const NAH=3,EV=[],AU=[];for(let i=0;i<24;i++){EV.push(new Float64Array(5));AU.push(new Float64Array(5));}
 // o: hell 0…1.3, beid (beide Seiten sichtbar), dunst [r,g,b,Stärke je 1000 Einheiten], fest (Tiefe ganz hinten)
 function flaeche(P,E,UV,m,o={}){const n=E.length,{w,h,c,z}=P;let vorn=0;
  for(let i=0;i<n;i++){const e=E[i],v=EV[i],xr=e[0]*P.ca-e[2]*P.sa-P.E,d=P.D-(e[0]*P.sa+e[2]*P.ca),y=e[1]-P.H;v[0]=xr;v[1]=y*P.cp+d*P.sp;v[2]=d*P.cp-y*P.sp;v[3]=UV[i][0];v[4]=UV[i][1];if(v[2]>NAH)vorn++;}
@@ -27,9 +27,9 @@ function flaeche(P,E,UV,m,o={}){const n=E.length,{w,h,c,z}=P;let vorn=0;
  const p=AU[bi],q=AU[bi+1],X1=p[0]-a[0],Y1=p[1]-a[1],X2=q[0]-a[0],Y2=q[1]-a[1],dt=1/(X1*Y2-X2*Y1),gr=j=>{const d1=p[j]-a[j],d2=q[j]-a[j];return [(d1*Y2-d2*Y1)*dt,(d2*X1-d1*X2)*dt];},[zx,zy]=gr(2),[ux,uy]=gr(3),[vx,vy]=gr(4);
  mz/=k;const e0=E[0],e1=E[1],tl=Math.hypot(UV[1][0]-UV[0][0],UV[1][1]-UV[0][1])/(Math.hypot(e1[0]-e0[0],e1[1]-e0[1],e1[2]-e0[2])||1),st=Math.max(0,Math.min(m.S.length-1,Math.round(Math.log2(Math.max(.01,tl*mz/P.f))+.1))),S=m.S[st],T=S.d,mu=S.w-1,mv=S.h-1,sh=S.s,fk=1/(1<<st);
  let hell=o.hell??1;const du=o.dunst,dk=du?1-Math.exp(-mz*du[3]/1000):0,k8=Math.round(hell*(1-dk)*256),fr=du?Math.round(du[0]*dk):0,fg=du?Math.round(du[1]*dk):0,fb=du?Math.round(du[2]*dk):0,rb=fb<<16|fr,gg=fg<<8,ueber=hell>1&&hell*(1-dk)+dk>.99;
- const Y0=Math.max(0,Math.ceil(y0-.5)),Y1e=Math.min(h-1,Math.floor(y1-.5)),fern=o.fest;
+ const Y0=Math.max(0,Math.ceil(y0-.5)),Y1e=Math.min(h-1,Math.floor(y1-.5)),fern=o.fest,KE=window.VGKERN,kern=KE.da(T,z,c),KP=KE.P;if(kern){KP[41]=zx;KP[43]=ux;KP[45]=vx;KP[46]=fk;KP[47]=hell;}
  for(let Y=Y0;Y<=Y1e;Y++){const yc=Y+.5;let l=1e9,r=-1e9;for(let i=0;i<k;i++){const s=AU[i],t=AU[(i+1)%k];if((s[1]<=yc)===(t[1]<=yc))continue;const x=s[0]+(yc-s[1])/(t[1]-s[1])*(t[0]-s[0]);if(x<l)l=x;if(x>r)r=x;}
-  const xa=Math.max(0,Math.ceil(l-.5)),xb=Math.min(w-1,Math.ceil(r-.5)-1);if(xa>xb)continue;const dx=xa+.5-a[0],dy=yc-a[1];let iz=a[2]+zx*dx+zy*dy,u=a[3]+ux*dx+uy*dy,v=a[4]+vx*dx+vy*dy,j=Y*w+xa;
+  const xa=Math.max(0,Math.ceil(l-.5)),xb=Math.min(w-1,Math.ceil(r-.5)-1);if(xa>xb)continue;const dx=xa+.5-a[0],dy=yc-a[1];let iz=a[2]+zx*dx+zy*dy,u=a[3]+ux*dx+uy*dy,v=a[4]+vx*dx+vy*dy,j=Y*w+xa;if(kern){KP[40]=iz;KP[42]=u;KP[44]=v;KE.E.zeile(z.byteOffset+j*4,c.byteOffset+j*4,xb-xa+1,T.byteOffset,mu,mv,sh,fern||0,ueber?1:0,k8,rb,gg,fr,fg,fb);continue;}
   for(let X=xa;X<=xb;X++,j++,iz+=zx,u+=ux,v+=vx){const Z=fern||1/iz;if(Z>=z[j])continue;const zz=fern?1/iz:Z,s=T[((v*zz*fk&mv)<<sh)+(u*zz*fk&mu)];if((s>>>24)<120)continue;z[j]=Z;
    if(ueber){const r1=Math.min(255,(s&255)*hell+fr),g1=Math.min(255,(s>>8&255)*hell+fg),b1=Math.min(255,(s>>16&255)*hell+fb);c[j]=0xff000000|b1<<16|g1<<8|r1;}
    else c[j]=0xff000000|((Math.imul(s&0xff00ff,k8)>>>8)&0xff00ff)+rb|((Math.imul(s>>>8&255,k8)&0xff00))+gg;}}}

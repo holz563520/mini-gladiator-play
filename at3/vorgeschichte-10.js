@@ -88,7 +88,7 @@ function urkundeOben(P,u){P.c.fill(pack(14,14,18));const L=LN([-.5,.8,.35]),s=sp
  const Y=.5;R.flaeche(P,[[-20,Y,40],[20,Y,40],[20,Y,-40],[-20,Y,-40]],[[0,255.9],[127.9,255.9],[127.9,0],[0,0]],MU.urk[urkBild(u)],{beid:1,hell:1.08});
  for(let i=0;i<70;i++){const a=hsh(i*3.1),x=(hsh(i*5.3)<.5?-1:1)*(20-hsh(i)*hsh(i*2)*5),z=-40+a*80;D.punkt(P,x,.7,z,.35+hsh(i*7)*.4,[pack(150,128,100),pack(176,150,118),pack(120,100,78)][i%3]);}
  SF.d.fill(0);U.boden(P,Q7.teile().ORT,{schatten:null,radius:Q7.bau.RM,nah:(x,z,q)=>x>20&&x<22.6&&z>-39&&z<41?q*.55|0:q});
- {/* sein Schatten liegt über der unteren Hälfte */const {w,h,c,z:zb}=P;for(let y=0,j=0;y<h;y++)for(let x=0;x<w;x++,j++){const dy=(y-h*(.80-.05*sm(rampe(u,Z.URK,Z.URK+.7))))/w,dx=(x-w*.56)/w,e=Math.max(Math.min(.15-Math.abs(dx),dy+.17),dy>.12?Math.min(.38-Math.abs(dx),(dy-.12)*2-Math.max(0,Math.abs(dx)-.2)*1.2):-1);if(e>0&&zb[j]>30){const v=c[j],k=168;c[j]=0xff000000|((Math.imul(v&0xff00ff,k)>>>8)&0xff00ff)|(Math.imul(v>>>8&255,k)&0xff00);}}}
+ {/* sein Schatten liegt über der unteren Hälfte */const {w,h,c,z:zb}=P;for(let y=0,j=0;y<h;y++)for(let x=0;x<w;x++,j++){const dy=(y-h*(.80-.05*sm(rampe(u,Z.URK,Z.URK+.7))))/w,dx=(x-w*.56)/w,e=Math.max(dy<-.02?.15-Math.hypot(dx,dy+.02):Math.min(.15-Math.abs(dx),.2-dy),/* runder Kopf */dy>.12?Math.min(.38-Math.abs(dx),(dy-.12)*2-Math.max(0,Math.abs(dx)-.2)*1.2):-1);if(e>0&&zb[j]>30){const v=c[j],k=168;c[j]=0xff000000|((Math.imul(v&0xff00ff,k)>>>8)&0xff00ff)|(Math.imul(v>>>8&255,k)&0xff00);}}}
  morgenlicht(P);ST.malen(P);}
 
 // ---------- Sein Gesicht: aus dem Freigelassenen wird der Mann aus der Auswahl ----------
@@ -183,7 +183,7 @@ VG.sequenz({id:'10',laden:['vorgeschichte-08.js'],klang:['step','crowd','laugh2'
   FI.f=U.puppe(frei,{stufe:10,saat:11,farbe:kleid('frei'),ohneWaffe:true});aermel(FI.f);await l();FI.l=U.puppe({...al,equipment:VG.leer(),enemyGear:VG.leer(),scars:[]},{stufe:6,saat:12,farbe:kleid('lanista'),ohneWaffe:true});aermel(FI.l);await l();
   const W=FI.l,y=0,ri=[Math.cos(KL.dreh),-Math.sin(KL.dreh)];W0.l=U.spur(W,[[30,{x:KL.x,y:y+W.HY-1,z:KL.z,dreh:KL.dreh,nei:.02,b:[.03,0,0],k:[-.08,0,0],hL:[-8,-26,5],hR:[7,-25,2],fL:[KL.x-ri[0]*9,y,KL.z-ri[1]*9,true],fR:[KL.x+ri[0]*9,y,KL.z+ri[1]*9,true],fn:[0,0]}],[33,{b:[.01,0,.05],k:[-.14,0,0]}],[36,{}]]);W.stelle(W0.l(31));FI.lt=U.umhang(W,38);MU.ohneL=U.menge('oaL','uaL');MU.maul=K.schild('SOLD','80','#e6d29a');
   choreo();kameras();await l();await gesichterBau();hintergrundBau();await l();const alt=K.junge;NEU=K.aufs(neuerJunge());NEU.f.haltung({m:{x:10,y:-29},o:{x:4,y:-28}});if(alt)K.hinstellen(alt);await l();},
- szenen:[{id:'forty',len:ENDE,an(){ruecksetzen();VG.raumLaut('menge',0,.1);VG.raumLaut('knistern',0,.1);VG.raumLaut('wind',.22,.6);},
+ szenen:[{id:'forty',len:ENDE,an(){ruecksetzen();VG.raumLaut('menge',0,.1);VG.raumLaut('knistern',0,.1);VG.raumLaut('wind',.42,.6);},
   schritt(u,dt){if(u<Z.URK)stellen(u);tuchUhr(u,dt);ST.uhr(dt);if(u>=Z.MARKT-.2&&u<Z.SCHWARZ){K.schritt(dt);K.haendler.pose=u>22.5&&u<24.3?'ruf':u>24.3&&u<25.6?'zeig':u>30?'muenz':'ruhe';for(const q of K.leute)q.huepf=u>Z.SOLD&&u<29?sm(rampe(u,Z.SOLD,Z.SOLD+.2))*(1-sm(rampe(u,25.6,26.4)))*(q.ph%3<1.4?1:0):0;for(const b of K.bieter)b.soll=0;}
    for(const [i,[t,s,d]] of SATZ.entries())e1('satz'+i,u,t,()=>VG.sag(s,d));
    // --- Morgen
@@ -193,7 +193,7 @@ VG.sequenz({id:'10',laden:['vorgeschichte-08.js'],klang:['step','crowd','laugh2'
    e1('strich',u,Z.STRICH,()=>{VG.eigen('kratz10',.9);B.wackel=.15;});for(let i=0;i<6;i++)e1('p'+i,u,Z.PROFIT+i*.15,()=>{VG.eigen('ritz10',.8);});
    // --- Gesicht
    HERZ.forEach((t,i)=>{e1('h'+i,u,t-.02,()=>VG.eigen('herz',i<4?.9:.6));e1('hr'+i,u,t-.5,()=>VG.eigen('rueck',.12+.03*i,-.0));});e1('ernst',u,Z.H1,()=>VG.raumLaut('menge',.12,.5));e1('nacht',u,Z.H4,()=>{VG.raumLaut('menge',0,.4);VG.raumLaut('wind',.05,.5);});e1('kerze',u,Z.KERZE,()=>{VG.eigen('zuend7',.7);VG.raumLaut('knistern',.45,.2);});e1('grins',u,Z.GRINS+.2,()=>VG.eigen('tick',.6));
-   e1('auge',u,Z.AUGE+.15,()=>{VG.eigen('grollen',.4);VG.raumLaut('knistern',0,.4);});e1('blitz',u,Z.MARKT-.5,()=>{VG.eigen('muenze',.4,.4);VG.raumLaut('menge',.8,.4);VG.raumLaut('wind',.3,.3);});
+   e1('auge',u,Z.AUGE+.15,()=>{VG.eigen('grollen',.4);VG.raumLaut('knistern',0,.4);});e1('blitz',u,Z.MARKT-.5,()=>{VG.eigen('muenze',.4,.4);VG.raumLaut('menge',.8,.4);VG.raumLaut('wind',.42,.3);});
    // --- Markt
    e1('volk',u,Z.MARKT+.3,()=>VG.spiel('crowd',.5));for(const [i,a] of [3.2,3.72,4.16,4.62,5.0].entries())e1('t'+i,u,Z.MARKT+a-.1,()=>VG.eigen('tuch',.5));e1('w',u,Z.MARKT+4.6,()=>VG.raumLaut('wind',.05,.5));e1('sold',u,Z.SOLD+.1,()=>{VG.spiel('hitBlunt',.9);VG.spiel('cheer1',.5,.1);VG.spiel('laugh2',.35,.5);B.wackel=.35;});
    e1('still',u,29.2,()=>VG.raumLaut('menge',.3,.15));e1('zwi',u,Z.ZWINK+.04,()=>VG.eigen('tick',.6));e1('schn2',u,28.2,()=>VG.eigen('schnauben',.45));e1('laut',u,Z.HINTER+.2,()=>VG.raumLaut('menge',.6,.3));e1('kl2',u,31.5,()=>VG.eigen('muenze',.16));e1('ruh2',u,33.9,()=>VG.raumLaut('menge',.15,.25));

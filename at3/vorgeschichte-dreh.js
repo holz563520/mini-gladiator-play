@@ -13,7 +13,7 @@ const mal=(c,r,g,b)=>{const x=(c&255)*r,y=(c>>8&255)*g,z=(c>>16&255)*b;return (2
 const dunk=(c,k)=>0xff000000|((Math.imul(c&0xff00ff,k)>>>8)&0xff00ff)|(Math.imul(c>>>8&255,k)&0xff00);
 // ---------- Puffer ----------
 function Puffer(){const P={w:0,h:0,c:null,z:null,cv:null,
- groesse(w,h){if(P.w===w&&P.h===h)return;P.w=w;P.h=h;P.cv=mk(w,h);P.g=P.cv.getContext('2d');P.im=P.g.createImageData(w,h);P.c=new Uint32Array(P.im.data.buffer);P.z=new Float32Array(w*h);},
+ groesse(w,h){if(P.w===w&&P.h===h)return;P.w=w;P.h=h;P.cv=mk(w,h);P.g=P.cv.getContext('2d');/* Farbe und Tiefe liegen im Speicher des Rechenkerns (VB5-11); wird das Bild größer, mit Reserve neu */if(!P.c0||P.c0.length<w*h){const n=P.c0?Math.ceil(w*h*1.35):w*h;P.c0=window.VGKERN.u32(n);P.z0=window.VGKERN.f32(n);}P.c=P.c0.subarray(0,w*h);P.z=P.z0.subarray(0,w*h);P.c.fill(0);P.im=new ImageData(new Uint8ClampedArray(P.c.buffer,P.c.byteOffset,w*h*4),w,h);},
  // Kamera: winkel um den Mann, hoehe, abstand, ziel (Höhe, auf die sie sieht), brenn (Brennweite in Bildhöhen), mitte (Lage des Ziels im Bild, 0 oben … 1 unten), seit (Versatz zur Seite)
  kamera(o){P.k=o;P.ca=Math.cos(o.winkel);P.sa=Math.sin(o.winkel);const n=Math.atan2(o.hoehe-o.ziel,o.abstand);P.cp=Math.cos(n);P.sp=Math.sin(n);P.f=o.brenn*(P.h>P.w?P.h:P.h*1.22);P.cx=P.w*(.5+(o.seit||0));P.cy=P.h*(o.mitte??.5);P.D=o.abstand;P.H=o.hoehe;P.E=0;P.winkel=o.winkel;P.C=[P.sa*P.D,P.H,P.ca*P.D];},
  // Freie Kamera (ab VB5-2): Standort x,y,z, Blickpunkt tx,ty,tz. E = seitlicher Versatz zum Ursprung
@@ -80,7 +80,7 @@ function trocknen(t){let x0=CW,x1=-1,y0=CH,y1=-1;for(let k=0;k<t.length;k++){con
 function koerper(g,a,{nackt=false,rest=false,trocken=false}={}){g={...g,fame:0};/* ohne den flachen Mantel, der kommt als Tuch */const quelle=a;a={...a,g,x:0,y:0};
  // Jede Ebene malt in ihre eigene Kachel eines hohen Bilds (Kachel 0 = Schatten und Übriges, wird nicht gebraucht): ein einziges Auslesen je Ansicht
  const KN=EBENEN.length+1,cv=mk(CW,CH*KN,{willReadFrequently:true}),x=cv.getContext('2d',{willReadFrequently:true}),BILD=[[],[]],LEER=new Uint32Array(CW*CH);
- const haut=packHex(g.appearance.skin),schatt=packHex(g.appearance.shade);let ort0=null;const K={a,g,n:0,punkte:0};
+ const haut=packHex(g.appearance.skin),schatt=packHex(g.appearance.shade);const HA=rgb(g.appearance.hair||'#3a2a1e'),HS=HA[0]+HA[1]+HA[2],HU=[haut&255,haut>>8&255,haut>>16&255],haarig=c=>{const r=c&255,g2=c>>8&255,b=c>>16&255,k=(r+g2+b)/(HS||1);/* gleicher Farbton wie sein Haar, egal wie hell */return Math.abs(r-HA[0]*k)+Math.abs(g2-HA[1]*k)+Math.abs(b-HA[2]*k)<Math.abs(r-HU[0])+Math.abs(g2-HU[1])+Math.abs(b-HU[2]);};let ort0=null;const K={a,g,n:0,punkte:0};
  function abnehmen(s,winkel){const stapel=[0],da=new Set(),hin=(v,n)=>{if(v===n)return;const m=x.getTransform();x.setTransform(m.a,m.b,m.c,m.d,m.e,m.f+(n-v)*CH);},tap=M.layerTap,deko=M.figureDecor;
   M.layerTap=n=>{const v=stapel[stapel.length-1];if(n){const z=n in ZU?ZU[n]:n,i=z?EBENEN.indexOf(z)+1:v;stapel.push(i||v);if(i)da.add(i);hin(v,i||v);}else if(stapel.length>1){stapel.pop();hin(v,stapel[stapel.length-1]);}};
   M.figureDecor=(b,p)=>{if(p.layer==='front'&&s===0){const m=p.ctx.getTransform(),q=v=>v&&{x:(m.a*v.x+m.c*v.y+m.e-OX)/TS,y:(OY-(m.b*v.x+m.d*v.y+m.f))/TS};ort0={kopf:q(p.head),brust:q(p.chest),sl:q(p.shoulders.l),sr:q(p.shoulders.r),hr:q(p.mainHand),hl:q(p.offHand)};}};
@@ -91,6 +91,9 @@ function koerper(g,a,{nackt=false,rest=false,trocken=false}={}){g={...g,fame:0};
  // winkel = Kamera: dann wird je Aufruf nur die Seite neu gemalt, die man gerade sieht, die andere jedes vierte Mal; von der Seite immer beide
  K.fassen=winkel=>{Object.assign(a,quelle,{g,x:0,y:0});K.n++;const h=winkel==null||!BILD[1].length||Math.abs(Math.cos(winkel))<.5?-1:Math.cos(winkel)>=0?0:1,wer=h<0?-1:K.n%4===0?1-h:h;if(wer!==1)abnehmen(0,0);if(wer!==0)abnehmen(1,-Math.PI/4);const O=ort0,zh=9.5*(1-sm((O.hr.y-O.sr.y-2)/18));let n=0;von.fill(0);// zh: wie weit die Waffenhand vor dem Körper ist; hoch erhoben ist sie daneben
 
+  /* Schädelkuppe (VB5-11): 1.0 malt den Kopf flach, Zeile für Zeile gerundet ergab das einen Eimer. Über der Stirn läuft er jetzt wie eine Kugel zu, hinten wird der Nacken schmaler. ob = oberste breite Zeile (Helmbüsche darüber bleiben) */
+  let ob=0,un=0,ku=0,helm=!!(g.enemyGear?.armor?.helm||g.equipment?.armor?.helm);{const d=BILD[0][2]||BILD[1][2];if(d){let max=0;const br=new Float32Array(CH);for(let r=0;r<CH;r++){let a=0,b=CW-1;while(a<CW&&(d[r*CW+a]>>>24)<44)a++;if(a<CW)while((d[r*CW+b]>>>24)<44)b--;br[r]=a<CW?(b-a+1)/TS:0;if(br[r]>max)max=br[r];if(!br[r]&&max>8&&(r+1)*CW<d.length&&!d[(r+1)*CW+(CW>>1)])break;}for(let r=0;r<CH;r++)if(br[r]>max*.62){if(!ob)ob=(OY-r-.5)/TS;un=(OY-r-.5)/TS;}ku=Math.min(max*.62,(ob-un)*(helm?.4:.52));}}
+  K.kuppe={ob,un,ku,helm};const glatze=!helm&&g.appearance.style===7;const HK=O.kopf.x;
   for(let li=0;li<EBENEN.length;li++){von[li]=n;von[li+1]=n;const name=EBENEN[li],df=BILD[0][li]||BILD[1][li],db=BILD[1][li]||df;if(!df)continue;const arm=name==='armR'?[O.sr,O.hr,zh]:name==='armL'?[O.sl,O.hl,O.hl.x>O.brust.x-4?8:-2]:null,wf=name==='weapon'||name==='grip';
    for(let r=0;r<CH;r++){const o=r*CW,y=(OY-r-.5)/TS;let i=0;while(i<CW){while(i<CW&&(df[o+i]>>>24)<44)i++;if(i>=CW)break;const i0=i;while(i<CW&&(df[o+i]>>>24)>=44)i++;const i1=i,hw=(i1-i0)/2/TS,cx=((i0+i1)/2-OX)/TS;
      let hd,cz=0,eck=1;// halbe Tiefe, Mitte, eckig (kleiner = kastiger)
@@ -100,20 +103,26 @@ function koerper(g,a,{nackt=false,rest=false,trocken=false}={}){g={...g,fame:0};
      else if(name==='shield'){hd=1.6;cz=10;eck=.4;}
      else if(wf){hd=Math.min(hw,name==='grip'?3:1);cz=zh;}
      else{hd=Math.min(hw,4.4);}
+     let mehr=1,nack=1;const SK=[1,1,1,1];if(name==='head'){if(y<=ob+.01)for(let q=0;q<4;q++){const t=(y+q/4/TS-ob+ku)/ku;SK[q]=t>0?Math.pow(1-Math.pow(Math.min(.988,t),2.7),1/2.7):1;if(q===3&&t>.5)mehr=4;/* nahe am Scheitel liegen die Zeilen zu weit auseinander: Zwischenzeilen */}const v=cl(((un+(ob-un)*.3)-y)/((ob-un)*.3));nack=1-.2*sm(v);}
      // Vorder- und Rückseite Spalte für Spalte, dazwischen an steilen Stellen die Seitenwand aufgefüllt: keine Löcher, keine Streifen
      const TF=rund(2/eck),mitte=(i0+i1)/2,halb=(i1-i0)/2;
-     for(let s=0;s<2;s++){const t=s?db:df,vz=s?-1:1;let zv=0;for(let ti=i0;ti<=i1;ti++){const letzte=ti===i1,u=letzte?1:(ti+.5-mitte)/halb,ui=Math.min(256,Math.abs(u)*256|0),z0=letzte?0:hd*TF[0][ui],q=letzte?ti-1:ti;let col=t[o+(nackt&&name!=='head'&&Math.abs(u)>.5?cl(Math.round(mitte+halb*.5*(u<0?-1:1)-.5),i0,i1-1):q)];if(!wf&&hw>3&&dunkel(col)&&(ti<i0+2||ti>=i1-2)){const e=t[o+(ti<i0+2?i0+3:i1-4)];if(!dunkel(e)&&(e>>>24)>=44)col=e;}// die gemalte Umrisslinie gehört nur ins flache Bild
+     for(let s=0;s<2;s++){const t=s?db:df,vz=s?-1:1,/* die Umrisslinie am Scheitel wäre von oben ein dunkler Ring */o2=name==='head'&&!helm&&y>ob-2.4&&y<=ob+.01?o+4*CW:o;let zv=0;for(let ti=i0;ti<=i1;ti++){const letzte=ti===i1,u=letzte?1:(ti+.5-mitte)/halb,ui=Math.min(256,Math.abs(u)*256|0),z0=letzte?0:hd*TF[0][ui],q=letzte?ti-1:ti;let col=t[o2+(nackt&&name!=='head'&&Math.abs(u)>.5?cl(Math.round(mitte+halb*.5*(u<0?-1:1)-.5),i0,i1-1):q)];if(!wf&&hw>3&&dunkel(col)&&(ti<i0+2||ti>=i1-2)){const e=t[o+(ti<i0+2?i0+3:i1-4)];if(!dunkel(e)&&(e>>>24)>=44)col=e;}// die gemalte Umrisslinie gehört nur ins flache Bild
        if((col>>>24)<44){// Rückbild ist hier schmaler: nächster gemalter Punkt derselben Zeile, sonst Vorderseite
         let g2=0;for(let k=1;k<14;k++){const e=(t[o+q-k]>>>24)>=44?t[o+q-k]:(t[o+q+k]>>>24)>=44?t[o+q+k]:0;if(e&&(!g2||dunkel(g2)))g2=e;if(g2&&!dunkel(g2)||g2&&k>6)break;}col=g2||df[o+q];}
+       if(name==='head'&&glatze&&y>ob-ku*.9&&(col&255)<HU[0]*.8)col=haut;/* Glatze: keine gemalten Umrisslinien quer über den Schädel */
+       if(s&&name==='head'&&!helm&&!glatze&&(haarig(col))){/* Haar von hinten: Strähnen statt einer glatten Fläche */const q2=.8+.42*hsh((ti>>1)*3.7+(r+(hsh(ti>>1)*9|0)>>3)*17);col=mal(col,q2,q2,q2);}
        const schr=Math.max(1,Math.ceil(Math.abs(z0-zv)*TS));let nx=(u<0?-1:1)*TF[1][ui]/Math.max(hw,.5),nz=letzte?0:TF[2][ui]/hd;const nl=Math.sqrt(nx*nx+nz*nz)||1;nx/=nl;nz/=nl;
        for(let k=ti===i0?0:1;k<=schr;k++){let X=(ti+(letzte?-.25:.5)-OX)/TS,Z=vz*mix(zv,z0,k/schr)+cz;
         if(arm){const vx=arm[1].x-arm[0].x,vy=arm[1].y-arm[0].y,u2=cl(((cx-arm[0].x)*vx+(y-arm[0].y)*vy)/(vx*vx+vy*vy+.01));Z+=mix(0,arm[2],sm(u2*1.15));}
+        if(name==='head'){if(s&&nack<1&&!helm){X=HK+(X-HK)*mix(1,nack,cl(-Z/4));Z=.8+(Z-.8)*nack;}}
         if(wf){const d=X-O.hr.x;X=O.hr.x+d*.8;Z+=d*.55;}// die Waffe zeigt nach vorn, nicht nur zur Seite
+        for(let q2=1;q2<mehr;q2++){Px[n]=HK+(X-HK)*SK[q2];Py[n]=y+q2/4/TS;Pz[n]=.8+(Z-.8)*SK[q2];Nx[n]=nx;Nz[n]=nz*vz;Pc[n]=col|0xff000000;Pq[n]=0;if(++n>=9e4)n--;}
+        if(SK[0]<1){X=HK+(X-HK)*SK[0];Z=.8+(Z-.8)*SK[0];}
         Px[n]=X;Py[n]=y;Pz[n]=Z;Nx[n]=nx;Nz[n]=nz*vz;Pc[n]=col|0xff000000;Pq[n]=wf?1:0;if(++n>=9e4)n--;}
        zv=z0;}}}}}
   von[EBENEN.length]=n;K.punkte=n;K.ort=O;return K;};
  // Haltung aufheben und wieder einsetzen: ein Laufkreis lässt sich so vorab abnehmen und kostet im Film nichts mehr
- K.merken=()=>({Px:Px.slice(0,K.punkte),Py:Py.slice(0,K.punkte),Pz:Pz.slice(0,K.punkte),Nx:Nx.slice(0,K.punkte),Nz:Nz.slice(0,K.punkte),Pc:Pc.slice(0,K.punkte),Pq:Pq.slice(0,K.punkte),n:K.punkte,von:von.slice(),ort:K.ort});let eig=null;K.setzen=q=>{if(q){eig??={Px,Py,Pz,Nx,Nz,Pc,Pq};({Px,Py,Pz,Nx,Nz,Pc,Pq}=q);K.punkte=q.n;von.set(q.von);K.ort=q.ort;}else if(eig){({Px,Py,Pz,Nx,Nz,Pc,Pq}=eig);eig=null;}return K;};
+ K.merken=()=>({kuppe:K.kuppe,Px:Px.slice(0,K.punkte),Py:Py.slice(0,K.punkte),Pz:Pz.slice(0,K.punkte),Nx:Nx.slice(0,K.punkte),Nz:Nz.slice(0,K.punkte),Pc:Pc.slice(0,K.punkte),Pq:Pq.slice(0,K.punkte),n:K.punkte,von:von.slice(),ort:K.ort});let eig=null;K.setzen=q=>{if(q){eig??={Px,Py,Pz,Nx,Nz,Pc,Pq};({Px,Py,Pz,Nx,Nz,Pc,Pq}=q);K.punkte=q.n;von.set(q.von);K.ort=q.ort;}else if(eig){({Px,Py,Pz,Nx,Nz,Pc,Pq}=eig);eig=null;}return K;};
  K.von=von;K.schatten=(f,L)=>{for(let i=0;i<K.punkte;i+=3)schattenPunkt(f,Px[i],Py[i],Pz[i],L);};
  // o.neig = um die Füße nach hinten geneigt (Bogenmaß), für einen, der gezerrt wird (ab VB5-2b)
  // L = Richtung zur Sonne, o.grund Grundlicht [r,g,b], o.sonne Sonnenlicht [r,g,b], o.saum Farbe des Rands im Gegenlicht
@@ -127,21 +136,26 @@ function koerper(g,a,{nackt=false,rest=false,trocken=false}={}){g={...g,fame:0};
 // ---------- Mantel als Tuch ----------
 const TNX=15,TNY=17;
 // anker(i,n) = Kragenpunkt i von n in der Welt, stoss(x,y,z) = Ort außerhalb des Körpers oder null: für Gliederpuppen (VGPUPPE.umhang). Ohne beides wie bisher um die Mitte
-function mantel(stufe,{laenge=0,anker=null,stoss=null,runden=7}={}){const m=M.mantles[stufe-1],LG=laenge||(m.length+5)*1.17,n=TNX*TNY,x=new Float32Array(n),y=new Float32Array(n),z=new Float32Array(n),px=new Float32Array(n),py=new Float32Array(n),pz=new Float32Array(n),sx=new Float32Array(n),sy=new Float32Array(n),sz=new Float32Array(n),nl=new Float32Array(n);
+function mantel(stufe,{laenge=0,anker=null,stoss=null,saeulen=null,runden=7}={}){const m=M.mantles[stufe-1],LG=laenge||(m.length+5)*1.17,n=TNX*TNY,x=new Float32Array(n),y=new Float32Array(n),z=new Float32Array(n),px=new Float32Array(n),py=new Float32Array(n),pz=new Float32Array(n),sx=new Float32Array(n),sy=new Float32Array(n),sz=new Float32Array(n),nl=new Float32Array(n);
  // Stoffbild: Farbe, Borte, Punkte, Kreuz und Kragen wie drawMantle in arena.js
  const TW=56,TH=72,c=mk(TW,TH,{willReadFrequently:true}),g=c.getContext('2d');F(g,0,0,TW,TH,m.color);for(let i=0;i<7;i++)F(g,4+i*8,0,1,TH,VG.mixHex(m.color,'#101b20',.22));const bo=stufe>25?3:2;F(g,0,0,bo,TH,m.trim);F(g,TW-bo,0,bo,TH,m.trim);F(g,0,TH-bo-1,TW,bo+1,m.trim);if(m.pattern>=1){F(g,6,0,1,TH-4,m.trim);F(g,TW-7,0,1,TH-4,m.trim);}
  if(m.pattern>=2)for(let j=14;j<TH-8;j+=11){F(g,15,j,4,4,m.trim);F(g,TW-19,j+5,4,4,m.trim);F(g,TW/2-1,j+2,2,2,m.trim);}if(m.pattern>=4)for(let i=0;i<20;i++){F(g,18+i,16+i*.8,3,2,m.trim);F(g,TW-20-i,16+i*.8,3,2,m.trim);}if(m.pattern>=3){F(g,0,0,TW,7,'#e0d9bd');for(let i=0;i<14;i++)F(g,1+i*4,2+(i&1)*2,2,2,'#fff2cf');F(g,0,6,TW,1,'#a89f80');}
  const tex=new Uint32Array(g.getImageData(0,0,TW,TH).data.buffer.slice(0)),I=(i,j)=>j*TNX+i,oben=i=>{if(anker)return anker(i,TNX);const w=mix(-1.42,1.42,i/(TNX-1));return [Math.sin(w)*12.5,60-Math.abs(Math.sin(w))*1.8,-Math.cos(w)*8.4+1.4];};
- const ruheX=j=>mix(27,76,Math.pow(j/(TNY-1),.85))/(TNX-1),ruheY=LG/(TNY-1);
+ const RX=Array.from({length:TNY},(_,j)=>mix(27,76,Math.pow(j/(TNY-1),.85))/(TNX-1)),ruheX=j=>RX[j],ruheY=LG/(TNY-1);
  for(let j=0;j<TNY;j++)for(let i=0;i<TNX;i++){const [a,b,d]=oben(i),k=I(i,j);x[k]=px[k]=a*(1+j*.05);y[k]=py[k]=b-j*ruheY;z[k]=pz[k]=d-j*.4;}
  const W={m,x,y,z,tex,quer:[1,0]};/* quer = wohin der Wind ihn spreizt (Schulterachse des Trägers) */let zeit=0;
  // wind = [x,y,z] in Einheiten je s²; der Stoff bekommt Böen und Flattern dazu
  W.schritt=(dt,wind,hub=0)=>{zeit+=dt;let r=dt;while(r>1e-5){const d=Math.min(1/60,r);r-=d;const d2=d*d,boe=.62+.38*Math.sin(zeit*1.7)+.3*Math.sin(zeit*3.9+1);
-  for(let j=1;j<TNY;j++)for(let i=0;i<TNX;i++){const k=I(i,j),v=j/(TNY-1),fl=Math.sin(zeit*7.2-j*.62+i*.38)*.5+Math.sin(zeit*4.3-j*.35-i*.55)*.5,vx=(x[k]-px[k])*.985,vy=(y[k]-py[k])*.985,vz=(z[k]-pz[k])*.985;px[k]=x[k];py[k]=y[k];pz[k]=z[k];x[k]+=vx+(wind[0]*boe+fl*170*v+(i/(TNX-1)-.5)*460*v*W.quer[0])*d2;/* der Wind fährt hinein und spreizt ihn */y[k]+=vy+(-330+wind[1]*boe*v+fl*60*v)*d2;z[k]+=vz+(wind[2]*boe+fl*110*v+(i/(TNX-1)-.5)*460*v*W.quer[1])*d2;}
+  const qx=W.quer[0]*460,qz=W.quer[1]*460;for(let j=1,k=TNX;j<TNY;j++)for(let i=0;i<TNX;i++,k++){const v=j/(TNY-1),fl=Math.sin(zeit*7.2-j*.62+i*.38)*.5+Math.sin(zeit*4.3-j*.35-i*.55)*.5,vx=(x[k]-px[k])*.985,vy=(y[k]-py[k])*.985,vz=(z[k]-pz[k])*.985;px[k]=x[k];py[k]=y[k];pz[k]=z[k];x[k]+=vx+(wind[0]*boe+fl*170*v+(i/(TNX-1)-.5)*v*qx)*d2;/* der Wind fährt hinein und spreizt ihn */y[k]+=vy+(-330+wind[1]*boe*v+fl*60*v)*d2;z[k]+=vz+(wind[2]*boe+fl*110*v+(i/(TNX-1)-.5)*v*qz)*d2;}
   for(let i=0;i<TNX;i++){const [a,b,e]=oben(i);x[i]=a;y[i]=b+hub;z[i]=e;}
-  for(let it=0;it<runden;it++){for(let j=0;j<TNY;j++)for(let i=0;i<TNX;i++){const k=I(i,j);for(let q=0;q<2;q++){let o;if(q===0){if(i===TNX-1)continue;o=k+1;}else{if(j===TNY-1)continue;o=k+TNX;}const L0=q?ruheY:ruheX(j);let dx=x[o]-x[k],dy=y[o]-y[k],dz=z[o]-z[k];const l=Math.sqrt(dx*dx+dy*dy+dz*dz)||.01;if(q===0&&l<L0&&l>L0*.62)continue;/* seitlich darf er Falten werfen, aber nicht zum Strick werden */const s=(l-(q===0&&l<L0?L0*.62:L0))/l,wa=j===0?0:.5,wb=(q?j+1:j)===0?0:(j===0?1:.5);x[k]+=dx*s*wa;y[k]+=dy*s*wa;z[k]+=dz*s*wa;x[o]-=dx*s*wb;y[o]-=dy*s*wb;z[o]-=dz*s*wb;}}
-   if(!stoss||it>runden-3)for(let k=TNX;k<n;k++){// Körper: oben Rumpf mit Armen, unten Beine; nie durch den Boden
-    const h=y[k];if(stoss){const q=stoss(x[k],h,z[k]);if(q){x[k]=q[0];y[k]=q[1];z[k]=q[2];}}else if(h<63&&h>-2){const a=h>28?13.2:12.2,b=h>28?9.6:8.2,q=(x[k]*x[k])/(a*a)+(z[k]*z[k])/(b*b);if(q<1){const s=1/Math.sqrt(q+.001);x[k]*=s;z[k]*=s;}}if(h<.8){y[k]=.8;px[k]=mix(px[k],x[k],.4);pz[k]=mix(pz[k],z[k],.4);}}}}};
+  // saeulen = Körper als Säulen [ax,ay,az, vx,vy,vz, 1/Länge², Halbmesser unten, oben] in einem Zug: rechnet dasselbe wie stoss, ohne je Knoten Listen anzulegen (VB5-11)
+  const SL=saeulen&&saeulen(),sn=SL?SL.length:0;
+  for(let it=0;it<runden;it++){for(let j=0,k=0;j<TNY;j++){const L0=RX[j],L1=L0*.62,w0=j===0?0:.5,w1=j===0?1:.5;for(let i=0;i<TNX;i++,k++){
+    if(i<TNX-1&&j>0){const o=k+1,dx=x[o]-x[k],dy=y[o]-y[k],dz=z[o]-z[k],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||.01;/* seitlich darf er Falten werfen, aber nicht zum Strick werden */if(l>=L0||l<=L1){const e=(l-(l<L0?L1:L0))/l*.5,a=dx*e,b=dy*e,d=dz*e;x[k]+=a;y[k]+=b;z[k]+=d;x[o]-=a;y[o]-=b;z[o]-=d;}}
+    if(j<TNY-1){const o=k+TNX,dx=x[o]-x[k],dy=y[o]-y[k],dz=z[o]-z[k],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||.01,e=(l-ruheY)/l,a=e*w0,b=e*w1;x[k]+=dx*a;y[k]+=dy*a;z[k]+=dz*a;x[o]-=dx*b;y[o]-=dy*b;z[o]-=dz*b;}}}
+   if(!stoss&&!SL||it>runden-3)for(let k=TNX;k<n;k++){// Körper: oben Rumpf mit Armen, unten Beine; nie durch den Boden
+    const h=y[k];if(SL){let X=x[k],Y=h,Z=z[k],da=false;for(let q=0;q<sn;q+=9){const ax=SL[q],ay=SL[q+1],az=SL[q+2],vx=SL[q+3],vy=SL[q+4],vz=SL[q+5];let u=((X-ax)*vx+(Y-ay)*vy+(Z-az)*vz)*SL[q+6];u=u<0?0:u>1?1:u;const mx=ax+vx*u,my=ay+vy*u,mz=az+vz*u,dx=X-mx,dy=Y-my,dz=Z-mz,r=SL[q+7]+(SL[q+8]-SL[q+7])*u,l=dx*dx+dy*dy+dz*dz;if(l<r*r){const e=r/Math.sqrt(l+.001);X=mx+dx*e;Y=my+dy*e;Z=mz+dz*e;da=true;}}if(da){x[k]=X;y[k]=Y;z[k]=Z;}}
+    else if(stoss){const q=stoss(x[k],h,z[k]);if(q){x[k]=q[0];y[k]=q[1];z[k]=q[2];}}else if(h<63&&h>-2){const a=h>28?13.2:12.2,b=h>28?9.6:8.2,q=(x[k]*x[k])/(a*a)+(z[k]*z[k])/(b*b);if(q<1){const s=1/Math.sqrt(q+.001);x[k]*=s;z[k]*=s;}}if(h<.8){y[k]=.8;px[k]=mix(px[k],x[k],.4);pz[k]=mix(pz[k],z[k],.4);}}}}};
  // neu aufhängen (nach einem versteckten Schnitt): hängt sofort glatt vom Kragen, hinten heraus
  W.haengen=(vx=0,vz=0)=>{for(let i=0;i<TNX;i++){const [a,b,e]=oben(i),mx=(oben(0)[0]+oben(TNX-1)[0])/2,mz=(oben(0)[2]+oben(TNX-1)[2])/2;for(let j=0;j<TNY;j++){const k=I(i,j),s=1+j*.045;x[k]=px[k]=mx+(a-mx)*s;y[k]=py[k]=Math.max(.8,b-j*ruheY);z[k]=pz[k]=mz+(e-mz)*s;px[k]-=vx*j/TNY/60;pz[k]-=vz*j/TNY/60;}}};
  W.schatten=(f,L)=>{for(let j=0;j<TNY-1;j++)for(let i=0;i<TNX-1;i++){const a=I(i,j),b=a+1,d=a+TNX,e=d+1;for(let u=0;u<3;u++)for(let v=0;v<3;v++){const p=u/3,q=v/3,X=mix(mix(x[a],x[b],p),mix(x[d],x[e],p),q),Y=mix(mix(y[a],y[b],p),mix(y[d],y[e],p),q),Z=mix(mix(z[a],z[b],p),mix(z[d],z[e],p),q);schattenPunkt(f,X,Y,Z,L);}}};
@@ -150,12 +164,15 @@ function mantel(stufe,{laenge=0,anker=null,stoss=null,runden=7}={}){const m=M.ma
   // Licht je Knoten aus der Stoffrichtung; von hinten scheint die Sonne durch
   for(let j=0;j<TNY;j++)for(let i=0;i<TNX;i++){const a=I(Math.max(0,i-1),j),b=I(Math.min(TNX-1,i+1),j),d=I(i,Math.max(0,j-1)),e=I(i,Math.min(TNY-1,j+1)),ux=x[b]-x[a],uy=y[b]-y[a],uz=z[b]-z[a],vx=x[e]-x[d],vy=y[e]-y[d],vz=z[e]-z[d];let qx=uy*vz-uz*vy,qy=uz*vx-ux*vz,qz=ux*vy-uy*vx;const l=Math.hypot(qx,qy,qz)||1;nl[I(i,j)]=(qx*L[0]+qy*L[1]+qz*L[2])/l;}
   const kx=P.sa*P.D+P.ca*(P.E||0),kz=P.ca*P.D-P.sa*(P.E||0);
+  const LA=[],LN=[];for(let i=0;i<7;i++)for(let q=0;q<3;q++){const v=G0[q]+S0[q]*i/6;LA.push(v);LN.push(v*.62);}
   const drei=(a,b,d,ua,va,ub,vb,ud,vd)=>{const x0=sx[a],y0=sy[a],x1=sx[b],y1=sy[b],x2=sx[d],y2=sy[d],ar=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(Math.abs(ar)<.01||sz[a]<4||sz[b]<4||sz[d]<4)return;
    // welche Seite sieht die Kamera? Innenseite ist dunkler Stoff ohne Muster
    const ux=x[b]-x[a],uy=y[b]-y[a],uz=z[b]-z[a],vx=x[d]-x[a],vy=y[d]-y[a],vz=z[d]-z[a],qx=uy*vz-uz*vy,qy=uz*vx-ux*vz,qz=ux*vy-uy*vx,aussen=qx*(kx-x[a])+qy*(P.H-y[a])+qz*(kz-z[a])<0;
    const X0=Math.max(0,Math.floor(Math.min(x0,x1,x2))),X1=Math.min(w-1,Math.ceil(Math.max(x0,x1,x2))),Y0=Math.max(0,Math.floor(Math.min(y0,y1,y2))),Y1=Math.min(h-1,Math.ceil(Math.max(y0,y1,y2))),ia=1/ar;
-   for(let Y=Y0;Y<=Y1;Y++)for(let X=X0;X<=X1;X++){const fx=X+.5,fy=Y+.5,p=((x1-fx)*(y2-fy)-(x2-fx)*(y1-fy))*ia,q=((x2-fx)*(y0-fy)-(x0-fx)*(y2-fy))*ia,r=1-p-q;if(p<-.001||q<-.001||r<-.001)continue;const Z=p*sz[a]+q*sz[b]+r*sz[d],j=Y*w+X;if(Z>=ZB[j])continue;const lt=(p*nl[a]+q*nl[b]+r*nl[d])*(aussen?-1:1);let u=p*ua+q*ub+r*ud,v=p*va+q*vb+r*vd,ti=Math.min(TW-1,Math.max(0,u*TW|0)),tj=Math.min(TH-1,Math.max(0,v*TH|0)),col=tex[tj*TW+ti];if(!(col>>>24))continue;/* Riss im Stoff (VB5-6) */let l=lt>0?Math.min(1,.15+lt*1.1):-lt*.42;const s=aussen?1:.62;l=Math.round(l*6)/6;
-     ZB[j]=Z;c[j]=mal(col,(G0[0]+S0[0]*l)*s,(G0[1]+S0[1]*l)*s,(G0[2]+S0[2]*l)*s);}};
+   /* zeilenweise mit festen Schritten, Licht in sieben Stufen aus einer Tafel */const dp=(y1-y2)*ia,dq=(y2-y0)*ia,za=sz[a],zb=sz[b],zd=sz[d],na=nl[a],nb=nl[b],nd=nl[d],vz2=aussen?-1:1,LT=aussen?LA:LN;
+   for(let Y=Y0;Y<=Y1;Y++){const fx=X0+.5,fy=Y+.5;let p=((x1-fx)*(y2-fy)-(x2-fx)*(y1-fy))*ia,q=((x2-fx)*(y0-fy)-(x0-fx)*(y2-fy))*ia,j=Y*w+X0,in1=false;for(let X=X0;X<=X1;X++,j++,p+=dp,q+=dq){const r=1-p-q;if(p<-.001||q<-.001||r<-.001){if(in1)break;continue;}in1=true;const Z=p*za+q*zb+r*zd;if(Z>=ZB[j])continue;
+     const u=p*ua+q*ub+r*ud,v=p*va+q*vb+r*vd,ti=u<=0?0:u*TW>=TW-1?TW-1:u*TW|0,tj=v<=0?0:v*TH>=TH-1?TH-1:v*TH|0,col=tex[tj*TW+ti];if(!(col>>>24))continue;/* Riss im Stoff (VB5-6) */const lt=(p*na+q*nb+r*nd)*vz2;let l=lt>0?.15+lt*1.1:-lt*.42;const k=(l>1?6:l*6+.5|0)*3,R3=(col&255)*LT[k],G3=(col>>8&255)*LT[k+1],B3=(col>>16&255)*LT[k+2];
+     ZB[j]=Z;c[j]=0xff000000|(B3>255?255:B3)<<16|(G3>255?255:G3)<<8|(R3>255?255:R3);}}};
   for(let j=0;j<TNY-1;j++)for(let i=0;i<TNX-1;i++){const a=I(i,j),b=a+1,d=a+TNX,e=d+1,u0=i/(TNX-1),u1=(i+1)/(TNX-1),v0=j/(TNY-1),v1=(j+1)/(TNY-1);drei(a,b,d,u0,v0,u1,v0,u0,v1);drei(b,e,d,u1,v0,u1,v1,u0,v1);}
   // Quasten am Saum
   if(m.pattern>=4)for(let i=0;i<TNX;i+=1){const k=I(i,TNY-1),q=P.f/sz[k],b=Math.max(1,Math.round(q*1.1)),l=Math.max(1,Math.round(q*4));const col=mal(packHex(m.trim),G0[0]+S0[0]*.6,G0[1]+S0[1]*.6,G0[2]+S0[2]*.6);for(let v=0;v<l;v++)for(let u=0;u<b;u++){const X=(sx[k]+u)|0,Y=(sy[k]+v)|0;if(X>=0&&Y>=0&&X<w&&Y<h&&sz[k]<ZB[Y*w+X]){ZB[Y*w+X]=sz[k];c[Y*w+X]=col;}}}};
