@@ -144,7 +144,7 @@ function goldFlug(s){if(!(s.b.preis>0))return;var tx=fuell(X.karte.gold,{g:s.b.p
 
 // ── Ablauf ──
 // Hindernisse für andere (kunden.js andere): meine Kunden, wo sie in t Sekunden sind
-function andere(){var A=[];PL.forEach(function(p){var s=p.s;if(!s||!s.fig)return;var o={rx:17,ry:8,ml5:s};if(s.pf&&(s.st==='kommt'||s.st==='geht')){var d0=s.d,pf=s.pf,g=s.st==='geht';o.pos=function(t){var d=d0+t*V*schnell();return g&&d>pf.len?null:root.AT3KUNDEN.auf(pf,d)}}else o.pos=function(){return{x:s.x,y:s.fy}};A.push(o)});return A}
+function andere(){var A=[];PL.forEach(function(p){var s=p.s;if(!s||!s.fig)return;var o={rx:17,ry:8,ml5:s};if(s.pf&&!s.leih&&(s.st==='kommt'||s.st==='geht')){var d0=s.d,pf=s.pf,g=s.st==='geht';o.pos=function(t){var d=d0+t*V*schnell();return g&&d>pf.len?null:root.AT3KUNDEN.auf(pf,d)}}else o.pos=function(){return{x:s.x,y:s.fy}};A.push(o)});return A}
 function frei(s,pf){var K=KU(),N=root.L4NPC,m=N&&N.modus?N.modus():'';return m!=='einzug'&&m!=='auszug'&&K.wegFrei(pf,0,K.andere(null).filter(function(o){return o.ml5!==s}))}
 function los(s,pf,st){s.pf=pf;s.d=0;s.st=st;s.t=0;s.nah=0}
 // Erst ein Wort zum Bild (oder zum Abendessen), dann los
@@ -155,7 +155,7 @@ function schnell(){return 1+.35*(Math.max(1,Math.min(3,uhr().tempo||1))-1)}
 function lauf(s,dt){var K=KU();if(root.L4KARREN&&s.fy>1780&&(s.halt||0)<20&&root.L4KARREN.imWeg(s.fy,K.auf(s.pf,s.d+1).y-s.fy)){s.halt=(s.halt||0)+dt;s.col=8;return false}
  var v=V*schnell()*dt;s.d+=v;s.weg+=v;var a=K.auf(s.pf,s.d);if(Math.abs(a.dx)>.5)s.dir=a.dx<0?1:0;s.x=a.x;s.fy=a.y;s.col=Math.floor(s.weg/4.2)&7;return s.d>=s.pf.len}
 function drueben(s){s.col=8;s.dir=ORT[s.p.i].li}
-function szeneSchritt(p,dt,u){var s=p.s,o=ORT[p.i],F=FS(),c;if(!s)return;s.t+=dt;if(s.gold&&UHR>s.gold.bis){L4.entferne(s.gold.id);s.gold=null}
+function szeneSchritt(p,dt,u){var s=p.s,o=ORT[p.i],F=FS(),c;if(!s||s.leih)return;s.t+=dt;if(s.gold&&UHR>s.gold.bis){L4.entferne(s.gold.id);s.gold=null}
  var eil=1+.2*(Math.max(1,Math.min(3,u.tempo||1))-1),draengt=p.auf&&p.auf.bild.nr!==s.b.nr;      // der Nächste ist schon dran: kürzer fassen
  if(s.st==='wartet'){bilder(s);
   if(s.erg==='abbruch'||s.erg==='fort'){ende(s);return}if(woanders(s)){s.nah=0;if(draengt&&s.t>45||s.t>150)ende(s);return}      // noch am Waffenstand: der Kauf dort geht vor
@@ -229,6 +229,9 @@ function bezahlt(n){var s=szene(n);return s&&s.fig?(s.hat?s.b.preis:0):null}
 function einkauf(el,w){if(!X||!el)return;var s=szene(w.nr),L=ALB.filter(function(b){return b.kunde&&b.kunde.ort===w.k&&b.kunde.pid===w.pid&&!(s&&s.b.nr===b.nr&&!s.hat)&&!PL.some(function(p){return p.w.some(nr({b:b}))})}).slice(0,3),key=L.map(function(b){return b.nr}).join();if(el.dataset.ml5===key)return;el.dataset.ml5=key;el.innerHTML='';
  L.forEach(function(b){var d=D.createElement('div'),c=D.createElement('canvas'),t=D.createElement('span');d.style.cssText='display:flex;gap:10px;align-items:center;margin:6px 0';c.width=20;c.height=26;c.style.cssText='width:60px;height:78px;image-rendering:pixelated;border:2px solid #3b2a1e;flex:none';d.appendChild(c);d.appendChild(t);el.appendChild(d);
   root.L4MARKT.werk.frage('malbild',{bild:b,gross:0,fort:1}).then(function(r){if(r&&r.img){c.getContext('2d').drawImage(r.img,0,0,20,26);if(r.img.close)r.img.close()}t.textContent=fuell(b.halb?X.karte.kaufZaun:X.karte.kauf,{titel:r&&r.titel||b.wen.name,g:b.preis})},fehler('card'))})}
-root.L4MALERKUNDEN=Object.assign({nimm:nimm,andere:andere,istDa:istDa,steht:wo,figur:figur,bezahlt:bezahlt,einkaeufe:einkauf,karte:karte,satz:function(b){return X?urteil(X,b):''},mess:M,texte:function(){return X},verlauf:function(){return VERLAUF},plaetze:function(){return PL},zaunKaeufer:function(){return ZAUNW},schritt:schritt,hole:hole,
+root.L4MALERKUNDEN=Object.assign({
+ // TD5: wie leih in kunden.js, nur auf dem Heimweg
+ leih:function(nr){var s=szene(nr);if(!s||!s.fig||s.st!=='geht'||s.leih)return null;s.leih=true;s.col=8;return{f:s.fig,x:s.x,y:s.fy,li:!!s.dir,setz:function(x,y,li,col){s.x=x;s.fy=y;s.dir=li?1:0;s.col=col;setze(s)},gib:function(){s.leih=false}}},
+ nimm:nimm,andere:andere,istDa:istDa,steht:wo,figur:figur,bezahlt:bezahlt,einkaeufe:einkauf,karte:karte,satz:function(b){return X?urteil(X,b):''},mess:M,texte:function(){return X},verlauf:function(){return VERLAUF},plaetze:function(){return PL},zaunKaeufer:function(){return ZAUNW},schritt:schritt,hole:hole,
  frisch:function(){FRISCH=true},pause:function(an){AUS_=!!an;if(!an){LETZT=0;planen(0)}},probe:function(k){PROBE=k?{kern:k}:null;FRISCH=true}},RE);
 })(typeof self!=='undefined'?self:this);

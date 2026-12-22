@@ -9,6 +9,7 @@
 //   renne([nr, …], weg): figuren[0] = Dieb (0 oder 1), danach Verfolger: der andere Dieb (0 oder 1) oder {id, g, leute, stock, x, y} (echter Reisender, Figur aus KK.verfolgerbild).
 //   weg = 'markt' | 'gasse' | 'hof' | 'mauer' oder {id, rueck, versteck, ende:'versteck'|'fang'|'frei', danach:'weiter'|'bleibt', punkte}. → {bereit, fertig (Promise mit {was, versteck, dieb, jaeger}), laeuft(), beende()}.
 //   Mit danach:'bleibt' stehen Dieb (auch im Versteck) und Verfolger am Ende still, bis frei(nr) bzw. beende() gerufen wird.
+// · TD5 (diebszenen.js): regie = Baukasten für Szenen mit derselben Uhr (takt, sprung) und demselben Laufen. Am Dieb: halte = bleibt im Bild, auch wenn er schon ein Bett hat; fest = die Szene bewegt ihn selbst; aus = Ausgang für bildVon.
 // · Daten: at3:diebe bzw. zustand.diebe (TD1: P = [{pid, …}, …]). Ohne TD1 gibt es keine Diebe; ?td4=probe zeigt im Spiel zwei eigene Gladiatoren als Diebe (nur Anzeige).
 // · Leistung: je Dieb ein drawImage je Bild, Haltungen einzeln geladen und nach 25 s ohne Gebrauch freigegeben. Ohne Diebe keine Bildschleife (nur ein Blick je Sekunde).
 // Nichts im Spielstand, kein Spielzufall. Notausschalter ?td4=0, ?td=0. Texte: sprache/diebe-en.json, Abschnitt td4. Werkzeug tools/td-lauf.cjs, Test tests/at3-td4.cjs.
@@ -137,9 +138,10 @@ function haltung(p){if(p.rutsch>0)return'rutschen';if(p.v>4)return p.gang;return
 function malen(p,g){var f=p.fig,b=p.b,h=f._td3?'verstecken':haltung(p),s=b&&b.halt,i,n;if(!s)return;p.hZeig=h;if(p.verf&&!f._td3&&!F.VERF[h])h='schnaufen';if(!s[h]){p.fehlt=h;h=h==='rutschen'&&s.rennen?'rennen':s.gehen?'gehen':s.stehen?'stehen':s.schnaufen?'schnaufen':s.rennen?'rennen':null;if(!h)return}
  var q=s[h];n=q.n;q.zuletzt=UHR;
  if(p.staub.length&&!f._td3){for(i=0;i<p.staub.length;i++){var z=p.staub[i],u=(UHR-z[2])/.5;if(u<0||u>=1)continue;var r=2+Math.round(u*3),x=Math.round(z[0]-p.x+f.x),y=Math.round(z[1]-p.y+f.y-1-u*7);if(Math.abs(x-f.x)>50)continue;g.globalAlpha=.7*(1-u);g.fillStyle='#d9bd84';g.fillRect(x-r,y-r+1,r*2,r);g.fillRect(x-r+1,y-r,r*2-2,r+1);g.fillStyle='#b8965c';g.fillRect(x-r+1,y,r*2-2,1)}g.globalAlpha=1}
- if(q.weg&&p.v>1)i=Math.floor(p.weg/q.weg*n)%n;else if(q.weg&&!f._td3)i=0;else i=F.bildVon(h,(UHR-p.hT)*1000,null,p.verf);
+ if(q.weg&&p.v>1)i=Math.floor(p.weg/q.weg*n)%n;else if(q.weg&&!f._td3)i=0;else i=F.bildVon(h,(UHR-p.hT)*1000,p.aus||null,p.verf);
  F.male(g,b,h,i,f.x,f.y,p.li)}
-function anlegen(id,x,y,o){var p=Object.assign({x:x,y:y,a:0,v:0,li:false,liT:0,W:null,wi:0,da:true,soll:GEH,gang:'gehen',tat:'stehen',hT:0,weg:zf()*20,rutsch:0,tR:-9,tS:-9,tL:zf()*.1,tSicht:0,seit:0,fT:0,fx:0,fy:0,fN:0,weichT:0,staub:[],nah:[],b:null,holt:{},warte:0,ab:null,tut:'',tutT:0},o||{});
+function roh(x,y,o){return Object.assign({x:x,y:y,a:0,v:0,li:false,liT:0,W:null,wi:0,da:true,soll:GEH,gang:'gehen',tat:'stehen',hT:0,weg:zf()*20,rutsch:0,tR:-9,tS:-9,tL:zf()*.1,tSicht:0,seit:0,fT:0,fx:0,fy:0,fN:0,weichT:0,staub:[],nah:[],b:null,holt:{},warte:0,ab:null,tut:'',tutT:0},o||{})}
+function anlegen(id,x,y,o){var p=roh(x,y,o);
  p.fig={id:id,x:-9999,y:-9999,fy:-9999,bw:34,bh:84,tw:14,th:62,male:function(g){malen(p,g)},tippen:p.verf?null:function(){return sag(p,'tippen',1)}};p.maleS=p.fig.male;L4.figur(p.fig);return p}
 function ablegen(p){if(p.weg0)return;var f=p.fig;if(f._td3){if(p.drin||UHR<p.rausT)return;f.male=p.maleS;delete f._td3;f.unten=undefined;f.bh=84}      // außer Sicht malt niemand den Sprung heraus zu Ende
  var an=p.sicht&&p.b&&p.b.halt&&Object.keys(p.b.halt).length;if(!an){if(f.x!==-9999)f.x=f.y=f.fy=-9999;return}
@@ -199,7 +201,7 @@ function* leben(p){for(;;){if(nacht(p)){if(p.sicht)yield* heim(p);else{tut(p,'sc
   w=zf()*K.reduce(function(a,k){return a+k[1]},0);for(var i=0;i<K.length-1&&w>=K[i][1];i++)w-=K[i][1];yield* K[i][2](p);p.letzt[K[i][0]]=UHR;yield .2}}
 function starte(p,ab){p.ab=ab;p.warte=0}
 // zurück in den eigenen Tag
-function weiter(p){if(!p||p.weg0)return;heraus(p);p.leihe=false;p.jagd=null;p.griff=0;p.W=null;p.da=true;p.gang='gehen';p.fliegend=0;p.streng=0;p.nahe=0;p.spurT=0;p.sicht=!!(p.b&&p.b.halt.gehen);setzeTat(p,'stehen');starte(p,leben(p));p.warte=.6}
+function weiter(p){if(!p||p.weg0)return;heraus(p);p.leihe=false;p.jagd=null;p.griff=0;p.fest=0;p.aus=null;p.W=null;p.da=true;p.gang='gehen';p.fliegend=0;p.streng=0;p.nahe=0;p.spurT=0;p.sicht=!!(p.b&&p.b.halt.gehen);setzeTat(p,'stehen');starte(p,leben(p));p.warte=.6}
 
 // ══════ Rennen ══════
 function uebungsflucht(p,q){var N=Object.keys(WEGE).filter(function(n){return n!==M.letzterWeg}),b=null,bd=1e18;N.forEach(function(n){[false,true].forEach(function(r){var P0=fluchtPunkte(n,r,p.x,p.y)[0],d=Math.hypot(P0[0]-p.x,P0[1]-p.y)*(.6+zf()*.8);if(d<bd){bd=d;b={id:n,rueck:r}}})});
@@ -243,7 +245,7 @@ function quelle(){if(PROBE&&PROBE.leute)return PROBE.leute;var G=root.AT3SPIEL&&
  var K=kern(),d=MELD||K&&K.zustand&&K.zustand.diebe;return d&&Array.isArray(d.P)?d.P.slice(0,2).map(function(e){var q=e&&e.pid&&per[e.pid];return q&&!q.ruht&&!q.bett?{pid:e.pid}:null}):[]}
 var MELD=null;if(root.addEventListener)root.addEventListener('at3:diebe',function(e){MELD=e.detail;tQ=0});
 var UEBER={};
-function abgleich(){var Q=quelle();if(!Q)return;for(var n=0;n<2;n++){var q=Q[n]||null,p=P[n];if(p&&(!q||q.pid!==p.pid)){if(p.jagd)ende(p.jagd);heraus(p);if(p.sicht)UEBER[p.pid]={x:p.x,y:p.y,t:jetzt()};p.gen0++;p.weg0=1;L4.entferne(p.fig.id);if(p.b)F.frei(p.b);P[n]=null;ST++;bytes()}
+function abgleich(){var Q=quelle();if(!Q)return;for(var n=0;n<2;n++){var q=Q[n]||null,p=P[n];if(p&&p.halte)continue;if(p&&(!q||q.pid!==p.pid)){if(p.jagd)ende(p.jagd);heraus(p);if(p.sicht)UEBER[p.pid]={x:p.x,y:p.y,t:jetzt()};p.gen0++;p.weg0=1;L4.entferne(p.fig.id);if(p.b)F.frei(p.b);P[n]=null;ST++;bytes()}
   if(q&&!P[n]){P[n]=neuerDieb(n,q);ST++}}}
 function neuerDieb(n,q){var id=q.pid,heim=root.L4PLAN&&root.AT3SPIEL&&AT3SPIEL.glad&&L4PLAN.streu(AT3SPIEL.glad.wseed|0,id,77)%3===0?'ludus':'barracks',o=L4.ortVon(heim).tuer,x=o.x,y=o.y,neu=1,sofort=0;
  if(UHR<12||q.sofort){var G=gute(),e=G[Math.floor(zf()*G.length)];x=e[0];y=e[1];neu=0;sofort=1}      // Spiel gerade geladen: Er ist längst unterwegs
@@ -252,21 +254,27 @@ function neuerDieb(n,q){var id=q.pid,heim=root.L4PLAN&&root.AT3SPIEL&&AT3SPIEL.g
 
 // ══════ Takt ══════
 function schritt(dt){var t0=jetzt(),i,p;if(!(dt>0))return;dt=Math.min(.1,dt);UHR+=dt;tQ-=dt;if(tQ<=0){tQ=1;abgleich();P.concat(JAG).forEach(function(p){if(p){aufraeumen(p);if(p.fehlt&&!(p.sperrT>UHR)){hole(p,[p.fehlt]);p.fehlt=null}}})}
- var A=JAG.length?P.concat(JAG):P;if(!P[0]&&!P[1])return;tLeib+=dt;if(tLeib>=.1){leiber(tLeib);tLeib=0}
+ if(REGIE.takt)REGIE.takt(dt);var A=JAG.length?P.concat(JAG):P;if(!P[0]&&!P[1]&&!REGIE.aktiv)return;tLeib+=dt;if(tLeib>=.1){leiber(tLeib);tLeib=0}
  for(i=0;i<A.length;i++){p=A[i];if(!p||p.weg0)continue;
+  if(p.fest&&p.staub.length&&UHR-p.tS>1)p.staub.length=0;
   if(p.ab){p.warte-=dt;if(p.warte<=0)try{var ab=p.ab,r=ab.next();if(p.ab===ab){if(r.done){p.ab=null;if(!p.verf&&!p.leihe)starte(p,leben(p))}else p.warte=r.value||0}}catch(e){fehl(e);if(p.jagd)ende(p.jagd);else if(!p.verf)weiter(p)}}
-  if(p.sicht&&!p.drin){if(p.W||p.v>0||p.rutsch>0||p.tat!=='ueben')laufe(p,dt)}ablegen(p)}
+  if(p.sicht&&!p.drin&&!p.fest){if(p.W||p.v>0||p.rutsch>0||p.tat!=='ueben')laufe(p,dt)}ablegen(p)}
  var d=jetzt()-t0;M.n++;M.ms+=(d-M.ms)/Math.min(M.n,200);if(d>M.max)M.max=d}
 // Lange nicht hingeschaut (Seite verborgen, unter Tage): nicht nachholen, einfach woanders weitermachen
-function springe(){P.forEach(function(p){if(!p||p.leihe)return;heraus(p);var G=gute(),o=G[Math.floor(zf()*G.length)];if(!nacht(p)&&p.sicht){p.x=o[0];p.y=o[1]}else p.sicht=false;p.neu=0;weiter(p)})}
-var LETZT=0;function schleife(ts){raf=0;if(HAND||!L4.laeuft()||!(P[0]||P[1])){setTimeout(wecken,HAND?1000:500);return}var dt=(ts-LETZT)/1000;if(dt>.028){LETZT=ts;if(dt>6&&UHR>1)springe();try{schritt(dt)}catch(e){fehl(e)}}raf=root.requestAnimationFrame(schleife)}
-function wecken(){if(raf)return;if(!HAND&&M.bereit&&L4.laeuft&&L4.laeuft()){if(!P[0]&&!P[1]){UHR+=.5;try{abgleich()}catch(e){fehl(e)}}if(P[0]||P[1]){raf=root.requestAnimationFrame(schleife);return}}setTimeout(wecken,1000)}
+function springe(){if(REGIE.sprung)REGIE.sprung();P.forEach(function(p){if(!p||p.leihe)return;heraus(p);var G=gute(),o=G[Math.floor(zf()*G.length)];if(!nacht(p)&&p.sicht){p.x=o[0];p.y=o[1]}else p.sicht=false;p.neu=0;weiter(p)})}
+var LETZT=0;function schleife(ts){raf=0;if(HAND||!L4.laeuft()||!(P[0]||P[1]||REGIE.aktiv)){setTimeout(wecken,HAND?1000:500);return}var dt=(ts-LETZT)/1000;if(dt>.028){LETZT=ts;if(dt>6&&UHR>1)springe();try{schritt(dt)}catch(e){fehl(e)}}raf=root.requestAnimationFrame(schleife)}
+function wecken(){if(raf)return;if(!HAND&&M.bereit&&L4.laeuft&&L4.laeuft()){if(!P[0]&&!P[1]){UHR+=.5;try{abgleich();if(REGIE.takt)REGIE.takt(0)}catch(e){fehl(e)}}if(P[0]||P[1]||REGIE.aktiv){raf=root.requestAnimationFrame(schleife);return}}setTimeout(wecken,1000)}
 
+// ══════ Baukasten für TD5 ══════ zeige(nr, pid): Dieb sofort ins Bild, auch wenn er schon Bettruhe hat (Einstieg mitten in einer Szene)
+function ablegenH(p,H){if(!p.b)return;H.forEach(function(h){var q=p.b.halt[h];if(!q)return;if(q.bild&&q.bild.close)q.bild.close();delete p.b.halt[h]});bytes()}
+var REGIE={aktiv:false,leg:ablegenH,takt:null,sprung:null,P:P,roh:roh,laufe:laufe,hole:hole,geh:geh,tat:setzeTat,tut:tut,weg:weg,route:route,linie:linie,frei:frei,imBild:imBild,koerper:function(){return LEIB},uhr:function(){return UHR},wege:function(){return Object.keys(WEGE)},
+ leerDort:function(x,y,p){return leer(x,y,p||{fig:null})},zeige:function(nr,pid){var p=P[nr];if(p&&p.pid!==pid)return null;if(!p){p=P[nr]=neuerDieb(nr,{pid:pid});ST++}p.neu=0;p.halte=1;return p}};
 function lage(nr){var p=P[nr];return p&&p.sicht?{x:Math.round(p.x),y:Math.round(p.y),tut:p.tut,griff:p.griff||null,versteck:p.drin?p.drin.id:null,li:p.li,v:Math.round(p.v)}:null}
 function nimm(nr,griff){var p=P[nr];if(!p||!p.sicht||p.jagd)return false;heraus(p);p.leihe=true;p.griff=griff||0;p.W=null;p.da=true;p.v=0;p.gang='gehen';p.fliegend=0;p.nahe=0;starte(p,null);setzeTat(p,'stehen');p.tut='geliehen';return true}
 // figur: L4-Figur (bewegt sich selbst) oder null = anhalten
 function folge(nr,figur){var p=P[nr];if(!nimm(nr,p&&p.griff))return false;if(!figur)return true;var id=figur.id,b=LM.get(id)||{id:id,f:figur,x:figur.x,y:figur.y==null?figur.fy:figur.y,vx:0,vy:0};b.f=figur;hole(p,['schleichen']);tut(p,'folgen');starte(p,hinterher(p,b,1e9));return true}
 root.L4DIEBE=Object.assign(GEO,{lage:lage,folge:folge,renne:renne,frei:function(nr){var p=P[nr];if(!p||!p.leihe)return false;if(p.jagd)ende(p.jagd);else weiter(p);return true},figur:function(nr){return P[nr]?P[nr].fig:null},nimm:nimm,
+ regie:REGIE,
  // für leute.js: Wer hier zu sehen ist, fehlt im Hof; wer entlassen wurde, geht dort weiter, wo er zuletzt stand
  zeigt:function(pid){return !!(P[0]&&P[0].pid===pid||P[1]&&P[1].pid===pid)},stempel:function(){return ST},uebergabe:function(pid){var u=UEBER[pid];delete UEBER[pid];return u&&jetzt()-u.t<4000?u:null},
  bild:function(nr){return P[nr]&&P[nr].b},hole:function(nr,H){return P[nr]?hole(P[nr],H):Promise.resolve()},mess:M,texte:function(){return TX},

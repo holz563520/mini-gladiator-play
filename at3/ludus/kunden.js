@@ -190,7 +190,7 @@ var MAG={bauer:function(s){return s.def==='club'||s.def==='axe'},soeldner:functi
 function waehlePlatz(q){var b=null,bw=-1;var sid=q.k.kam===1?stueckId(q.k):null;if(sid)for(var j=0;j<PLAETZE;j++)if(TISCH[j]&&TISCH[j].id===sid&&!belegt(j,q))return j;
  for(var i=0;i<PLAETZE;i++){if(belegt(i,q))continue;var s=TISCH[i],w=s?(MAG[q.k.art]&&MAG[q.k.art](s)?20:2):0;w-=i*.1;if(w>bw||b==null){bw=w;b=i}}return b}
 // Wer sonst unterwegs ist, als Funktion der Zeit ab jetzt
-function andere(ohne){var A=[];LEUTE.forEach(function(q){if(q===ohne||!q.fig)return;if(q.pf&&(q.st==='kommt'||q.st==='geht'||q.st==='seit')){var d0=q.d,p=q.pf,ende=q.st==='geht';A.push({rx:17,ry:8,pos:function(t){var d=d0+t*V;return ende&&d>p.len?null:auf(p,d)}})}else A.push({rx:17,ry:8,pos:function(){return{x:q.x,y:q.fy}}})});
+function andere(ohne){var A=[];LEUTE.forEach(function(q){if(q===ohne||!q.fig)return;if(q.pf&&!q.leih&&(q.st==='kommt'||q.st==='geht'||q.st==='seit')){var d0=q.d,p=q.pf,ende=q.st==='geht';A.push({rx:17,ry:8,pos:function(t){var d=d0+t*V;return ende&&d>p.len?null:auf(p,d)}})}else A.push({rx:17,ry:8,pos:function(){return{x:q.x,y:q.fy}}})});
  var N=root.L4NPC,H;try{H=N&&N.runde&&N.wagen&&N.wagen().an?N.runde():null}catch(e){}if(H){var u0=N.uhr()+40;A.push({rx:20,ry:10,pos:function(t){return huhn(H,u0+t,0)}});A.push({rx:58,ry:10,pos:function(t){return huhn(H,u0+t,40)}})}
  if(root.L4MALERKUNDEN)A=A.concat(L4MALERKUNDEN.andere());      // ML5
  if(root.L4KARREN)A=A.concat(L4KARREN.andere());      // MV5: rollende Karren und ihre Leute
@@ -210,6 +210,7 @@ function goldFlug(q){var s=t('gold',{g:q.k.gold});if(!s)return;var c=leinwand(16
 var UHR=0;
 function schritt(dt){var u=uhr(),i;UHR+=dt;if(FS&&FS.nebenher)FS.nebenher(dt);
  for(i=LEUTE.length-1;i>=0;i--){var q=LEUTE[i],k=q.k,b=buchung(k);q.t+=dt;if(q.goldId&&UHR>q.gold){L4.entferne(q.goldId);q.goldId=null}
+  if(q.leih)continue;      // TD5: steht gerade in einer Szene der Diebe, danach geht er genau hier weiter
   if(q.st==='draussen'){
    if(k.kam===0||k.kam===1&&!k.kauft.length||k.kam<0&&u.tick>b+2*STUNDE){LEUTE.splice(i,1);continue}      // kam gar nicht oder fand nichts, bevor ihn jemand sah
    if(k.mr&&root.L4STAENDE&&L4STAENDE.istDa(k.mr))continue;      // MV4: steht noch als The Stranger am Zelt
@@ -305,6 +306,8 @@ if(D.head&&!D.getElementById('wk5Css')){var cs=D.createElement('style');cs.id='w
 root.AT3KUNDEN=Object.assign({platz:platz,gezeichnet:gezeichnet,hatWare:hatWare,leute:function(){return LEUTE},tisch:function(){return TISCH},stand:function(){return STAND},mess:M,anzahl:anzahl,texte:function(){return TX},streifen:streifen,LOOK:LOOK,karte:karte,stueckName:stueckName,spruch:spruch,
  // MV3: kunde(nr) = Kunde des Besuchers nr aus der letzten Meldung; halt(an) = Platz anhalten und genau dort weiterlaufen lassen
  kunde:function(nr){return STAND&&(STAND.kunden||[]).filter(function(k){return k.mr===nr})[0]||null},halt:function(an){if(HALT===!!an)return;HALT=PAUSE=!!an;if(!an){LETZT=0;if(NACH){NACH=false;if(L4.laeuft())hole();else FRISCH=true}planen(0)}},
+ // TD5: Wer mit seinem Kauf schon auf dem Heimweg ist, lässt sich kurz ausleihen
+ leih:function(nr){var q=LEUTE.filter(function(q){return q.k.mr===nr&&q.st==='geht'&&q.fig&&!q.leih})[0];if(!q)return null;q.leih=true;q.col=8;return{f:q.fig,x:q.x,y:q.fy,li:!!q.dir,setz:function(x,y,li,col){q.x=x;q.fy=y;q.dir=li?1:0;q.col=col;setze(q)},gib:function(){q.leih=false}}},
  bereit:function(){return !!TX&&!WBlaeuft},andere:andere,torBelegt:torBelegt,personVon:personVon,kleiden:kleiden,warenbild:function(s){return WB[wbKey(s)]||null},angehalten:function(){return HALT},      // MV13b: dieselbe Person mit denselben Gesten am Stand Headquarters
  
  probe:function(k){PROBE=k?{kern:k}:null;KAp=null;FRISCH=true;ERSTE=true;takt.n=0},pause:function(an){PAUSE=!!an;if(!an)planen(0)},schritt:schritt,hole:hole,frisch:function(){FRISCH=true;hole()}},RE);

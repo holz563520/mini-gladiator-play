@@ -1,6 +1,202 @@
 {
  "format": "at3-diebe-en",
  "hinweis": "Texte der Phase TD (TASCHENDIEB_FAHRPLAN.md). Je Schritt ein eigener Abschnitt. td0: Können, Stufen, Anweisungen, Gründe der Chance und die 40 Gegenstände [Name, Zeile], Schlüssel wie in daten/diebe.json. Alles Vorschläge (Regel 11).",
+ "td5": {
+  "trick": {
+   "rempel": [
+    "Pardon! My fault. My hand's fault, mostly.",
+    "Oh! So sorry. Did I touch anything valuable?",
+    "Crowded today. You, me and your purse.",
+    "Excuse me. I was looking where you were going."
+   ],
+   "schuh": [
+    "Just tying my shoe. Then yours.",
+    "Dropped something. Not yet, but soon.",
+    "Do not mind me. I live down here.",
+    "Lovely sandals. Lovely everything above them."
+   ],
+   "taube": [
+    "Look! A pigeon with a hat!",
+    "Up there! No, further. Keep looking.",
+    "Is that your house on fire? No? My mistake.",
+    "See that cloud? It looks like a man not checking his purse."
+   ],
+   "umarmung": [
+    "Cousin! You have grown! So has your purse!",
+    "Old friend! It is me! What was your name?",
+    "Come here, you! It has been, how long, never?",
+    "You look just like a man I am about to know."
+   ],
+   "staub": [
+    "You have dust here. And here. And gold here.",
+    "Hold still. A spider. A rich one.",
+    "May I? This coat deserves better hands.",
+    "Let me brush that off. All of it."
+   ],
+   "schatten": [
+    "...",
+    "(He is not here. He was never here.)",
+    "Do not turn round. It would spoil it.",
+    "Closer. Closer. Good evening, purse."
+   ]
+  },
+  "warten": [
+   "Any moment now. He looks so trusting.",
+   "Patience. A purse ripens slowly.",
+   "I will just stand here. Casually. With warm fingers.",
+   "One more breath. His. Mine I am holding."
+  ],
+  "abgeblasen": [
+   "Not today. He smells of poverty.",
+   "Changed my mind. It happens to artists.",
+   "He got away. He will never know how rich he stays."
+  ],
+  "beute": [
+   "{g} gold and {ding}. He will miss one of them.",
+   "{g} gold. And {ding}. Why would anyone carry this?",
+   "{g} gold, plus {ding}. A good day for bad people.",
+   "{ding}, and {g} gold to forget it."
+  ],
+  "gold": [
+   "{g} gold. My mother would be proud. She taught me.",
+   "{g} gold. Counted twice. It does not grow.",
+   "{g} gold. He walks lighter now. I did him a favour.",
+   "{g} gold. Honest work, if you squint."
+  ],
+  "ding": [
+   "{ding}. No gold. Just this.",
+   "{ding}. I risked my hands for this.",
+   "{ding}. Put it back? No. He might notice.",
+   "{ding}. Somebody loved this. Not me."
+  ],
+  "leer": [
+   "Nothing but fingers. Mine.",
+   "Empty. There is a note: Too slow.",
+   "A mousetrap. Who keeps a mousetrap in there?",
+   "A hole. I stole the inside of a hole.",
+   "He has been robbed already. By professionals.",
+   "Moths. One of them waved."
+  ],
+  "dieb": [
+   "THIEF!",
+   "THIEF! That was my purse! And my leg!",
+   "STOP HIM! He has cold hands!",
+   "THIEF! I felt that! I was enjoying it!",
+   "MY PURSE! It has my name in it! And my food!",
+   "THIEF! In broad daylight! Again!"
+  ],
+  "ertappt": [
+   "This is not my hand.",
+   "I can explain. Later. From far away.",
+   "Wrong pocket! They all look alike!",
+   "I was putting it back in advance."
+  ],
+  "gaffer": [
+   "Run! Whoever you are!",
+   "Two on the thin one!",
+   "Left! He went left! My left!",
+   "I saw nothing. Twice.",
+   "Is this part of the show?",
+   "Finally. I came all this way.",
+   "He runs like a man with experience.",
+   "Check your purses! No, not mine!"
+  ],
+  "sicher": [
+   "Nobody saw me. Except everyone.",
+   "New rule: only rob the slow ones.",
+   "I was never fast. They were just worse.",
+   "That man should be in the arena."
+  ],
+  "zurueck": [
+   "He had good shoes. Were they mine?",
+   "He is gone. My purse is not. I win.",
+   "I nearly had him. By nearly I mean no.",
+   "Next time I bring my wife. She is faster."
+  ],
+  "pruegel": [
+   "This is for my purse!",
+   "And this is for my cousin's purse!",
+   "I paid for an arena. This is better!",
+   "Hold still! I am new at this!",
+   "That was for the hand. This is for the other hand!"
+  ],
+  "schlange": [
+   "Is this the queue?",
+   "One each, please. Leave some for the back.",
+   "I do not know him. May I still?",
+   "Sorry. Just passing. Kick.",
+   "My turn. I have been waiting since the last one."
+  ],
+  "au": [
+   "Not the face! I need that for lying!",
+   "I want to speak to the manager!",
+   "Ow! That one was free!",
+   "Careful! I am stolen property!",
+   "I surrender! In all languages!"
+  ],
+  "satt": [
+   "That felt better than shopping.",
+   "Good day to you. And sleep well.",
+   "I came for the market. I stayed for this.",
+   "I will tell my children. Slowly."
+  ],
+  "humpeln": [
+   "I fell. Down some people.",
+   "It is nothing. It is everything. Ow.",
+   "Left leg, then the other left leg.",
+   "You should see their knuckles.",
+   "I am fine. Which way is up?",
+   "Tell the Lanista I resisted. Briefly."
+  ],
+  "medicus": [
+   "Fell down the stairs. Eleven times.",
+   "We have no stairs. Bed three.",
+   "Which stairs? These have fists.",
+   "Again the stairs. They are getting stronger."
+  ],
+  "merkt": [
+   "Odd. I feel lighter.",
+   "My purse was heavier this morning. Or I was stronger.",
+   "I had {g} gold more. Must have eaten it.",
+   "Did I tip somebody? I never tip."
+  ],
+  "merktDing": [
+   "Where is my {ding}? Who would take that?",
+   "I had {ein}. I am nothing without it.",
+   "Somebody has my {ding}. I pity him."
+  ],
+  "theke": [
+   "I lost {ding}. It must be here somewhere.",
+   "Has anyone handed in {ding}?",
+   "You will laugh. I lost {ding}."
+  ],
+  "lohn": [
+   "{ding}? Just found. Finder's fee: {g} gold.",
+   "What luck. {g} gold and it was never gone.",
+   "Here it is. {g} gold. We suffer with you."
+  ],
+  "dank": [
+   "Such honest people. I shall tell everyone.",
+   "Bless you. There are good men left.",
+   "Only {g} gold! You are too kind.",
+   "I could kiss you. Where is my purse?"
+  ],
+  "umsonst": [
+   "Nothing? Then it was my wife.",
+   "Never mind. I will lose something else.",
+   "I see. I will describe it louder tomorrow."
+  ],
+  "karte": {
+   "ok": "Missing: {was}. He has not noticed.",
+   "merkt": "Missing: {was}. He blames himself.",
+   "leer": "Somebody searched his pockets. He took it as affection.",
+   "entwischt": "Missing: nothing. He caught a hand in his pocket, but not the rest of it.",
+   "erwischt": "Missing: nothing. His knuckles hurt. He is very happy.",
+   "lohn": "Bought back: {ding}, for {g} gold. He praises the honest finder.",
+   "g": "{g} gold",
+   "und": " and "
+  }
+ },
  "td1": {
   "grund": {
    "gone": "He is no longer available. Not even to steal.",
