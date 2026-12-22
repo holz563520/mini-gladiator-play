@@ -9,7 +9,7 @@
 (()=>{
 // ---------- Reihenfolge ----------
 const DA=['heim','02','03','04','05','06','07','08','09','10'];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
-const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'a233f221',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
+const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'979a192c',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({vg:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 const TX={laden:'Finding a chair for you. You will not need it for long.',zu:'Skip',tonAn:'Sound on',tonAus:'Sound off',fehler:'The memory would not open. Probably for the best.',zurueck:'Back',nochmal:'Watch again',neu:'Choose again'};
@@ -41,12 +41,15 @@ function bahn(P){const K=Object.keys(P[0][1]),n=P.length,M=P.map(()=>({}));for(c
  return t=>{let i=0;while(i<n-2&&t>P[i+1][0])i++;const [t0,a]=P[i],[t1,b]=P[i+1],h=t1-t0,u=cl((t-t0)/h),u2=u*u,u3=u2*u,o={};for(const k of K)o[k]=(2*u3-3*u2+1)*a[k]+(u3-2*u2+u)*h*(M[i][k]||0)+(3*u2-2*u3)*b[k]+(u3-u2)*h*(M[i+1][k]||0);return o;};}
 
 // ---------- Ton ----------
-// AUS: gemeinsamer Ausgang (nie übersteuert), ORT: Geräusche mit Kompressor. Stimme bekommt ACF, denselben AudioContext mit AUS als Ziel (stimme.js bleibt unverändert). Alles wie in grom-intro.js
+// AUS: gemeinsamer Ausgang (nie übersteuert), ORT: Geräusche mit Kompressor. Stimme bekommt ACF, denselben AudioContext mit STIMMZIEL als Ziel (am BETT vorbei) (stimme.js bleibt unverändert). Alles wie in grom-intro.js
 let AUS=null,ACF=null,AC=null,ORT=null,ton=true;
+// BETT (Thomas, 22.12.2026): alles außer dem Erzähler läuft über BETT und geht auf UNTER_REDE zurück, solange er spricht, damit man ihn immer versteht. Ziel: Stimme mindestens 10 dB über dem Rest (500–4000 Hz), Prüfung mit tools/at3-stimme-abstand.cjs
+const BETT={UNTER_REDE:.26,ab:.06,auf:.35};let STIMMZIEL=null,bettSpr=false;function bettBauen(A,ziel){const g=A.createGain();g.connect(ziel);return g;}
+function bettSchritt(){if(!AUS||!AC)return;const s=spricht();if(s!==bettSpr){bettSpr=s;AUS.gain.setTargetAtTime(s?BETT.UNTER_REDE:1,AC.currentTime,s?BETT.ab:BETT.auf);}}
 function ausgang(A){const n=2049,c=new Float32Array(n),ein=A.createGain(),w=A.createWaveShaper();for(let i=0;i<n;i++){const v=(i/(n-1)*2-1)*4,a=Math.abs(v);c[i]=a<=.85?v:Math.sign(v)*(.85+.13*Math.tanh((a-.85)/.13));}ein.gain.value=.25;w.curve=c;ein.connect(w);w.connect(A.destination);return ein;}
 const mitZiel=(A,ziel)=>new Proxy(A,{get(o,k){if(k==='destination')return ziel;const v=o[k];return typeof v==='function'?v.bind(o):v;},set(o,k,v){o[k]=v;return true;}});
 const LOG=[],merk=(art,...a)=>{if(TEST)LOG.push([+T.toFixed(3),art,...a]);};// Ereignisliste nur für das Prüfvideo
-function tonAn(){if(TEST||AC)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{AC=new A();AUS=ausgang(AC);ACF=mitZiel(AC,AUS);ORT=AC.createGain();ORT.gain.value=.55;const k=AC.createDynamicsCompressor();ORT.connect(k);k.connect(AUS);}catch(e){AC=null;}}
+function tonAn(){if(TEST||AC)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{AC=new A();STIMMZIEL=ausgang(AC);AUS=bettBauen(AC,STIMMZIEL);ACF=mitZiel(AC,STIMMZIEL);ORT=AC.createGain();ORT.gain.value=.55;const k=AC.createDynamicsCompressor();ORT.connect(k);k.connect(AUS);}catch(e){AC=null;}}
 const wecken=()=>{tonAn();const p=AC?.resume?.();p?.then?.(()=>{raumAn();liedAn();},()=>{});};addEventListener('pointerdown',wecken);addEventListener('keydown',wecken);
 const laut=()=>AC&&ton&&AC.state==='running';
 const spiel=(k,vol=1,ab=0,pitch=1)=>{merk('klang',k,vol,ab,pitch);if(laut())try{window.KampfSound.play(AC,ORT,k,{vol,at:AC.currentTime+ab,pitch,sync:true,max:1});}catch(e){}};
@@ -127,7 +130,7 @@ let T=0,zl=1,EV={},lage=null;// lage = {s: Sequenz, i: Szene, t0}
 const SEQS={},PLAN=[];const DAUER=s=>s.len/(s.tempo||1);
 const einmal=(k,t,ab,f)=>{if(t>=ab&&!EV[k]){EV[k]=1;f();}};
 const VG=window.VG={T:()=>T,TEST,RUHIG,SEQ,TAU,cl,sm,mix,rampe,hsh,R,rnd,mk,F,rgb,mixHex,bahn,$,G,B,K,hoch,kamera,welt,flach,ton2,licht,LICHT,rand,figur,mensch,ruesten,akteur,PANZER,leer,einmal,
- schlagNach(z){const T0=LIED.TAKT,a=T0.ab.filter(x=>x<=z).pop()??T0.ab[0];return a+Math.ceil((z-a)/T0.schlag-1e-6)*T0.schlag;},spiel,eigen,EIGEN,raumLaut,raumBauen,liedStart,liedLaut,liedSchluss,LIED,liedKette,ausgang,rauschen,sag,textWeg,LOG,gesagt,ms:[],zeitlupe:v=>{zl=v;},figurenUhr,melde,held:null,eingabe:null,
+ schlagNach(z){const T0=LIED.TAKT,a=T0.ab.filter(x=>x<=z).pop()??T0.ab[0];return a+Math.ceil((z-a)/T0.schlag-1e-6)*T0.schlag;},spiel,eigen,EIGEN,raumLaut,raumBauen,liedStart,liedLaut,liedSchluss,LIED,liedKette,ausgang,BETT,bettBauen,rauschen,sag,textWeg,LOG,gesagt,ms:[],zeitlupe:v=>{zl=v;},figurenUhr,melde,held:null,eingabe:null,
  sequenz(s){SEQS[s.id]=s;s.szenen.forEach(z=>z.dauer=DAUER(z));s.dauer=s.szenen.reduce((a,z)=>a+z.dauer,0);return s;},
  schleife:null,// Auswahl: eigenes Malen ohne Filmuhr
  lauf:()=>({T,seq:lage?.s.id||'',szene:lage?lage.s.szenen[lage.i].id:'',t:lage?(T-lage.t0)*(lage.s.szenen[lage.i].tempo||1):0,lied:!!lied,guete:B.GUETE,W:B.W,H:B.H}),
@@ -136,7 +139,7 @@ function schritt(dt){// true = Film läuft weiter
  T+=dt;while(!lage||T-lage.t0>=lage.s.szenen[lage.i].dauer-1e-9){let s,i,t0;if(!lage){s=SEQS[PLAN[0]];i=0;t0=T-dt;}else{t0=lage.t0+lage.s.szenen[lage.i].dauer;if(lage.i+1<lage.s.szenen.length){s=lage.s;i=lage.i+1;}else{s=SEQS[PLAN[lage.p+1]];i=0;if(!s)return false;}}
   const p=lage?(i?lage.p:lage.p+1):0,neu=!lage||lage.s!==s;if(neu&&!s.fertig){if(TEST)throw new Error('sequence not built '+s.id);T-=dt;return true;}/* Sequenz noch nicht fertig geladen: das Bild wartet */
   lage={s,i,t0,p};EV={};zl=1;if(neu){vorladen(p+1).then(()=>vorholen(PLAN[p+2]));if(s.lied!=null&&!(liedLage&&Math.abs(liedOrt()-s.lied)<.25))liedStart(s.lied);/* läuft das Lied an dieser Stelle schon, spielt es einfach weiter */}s.szenen[i].an?.();}
- const z=lage.s.szenen[lage.i],d=dt*zl*(z.tempo||1);figurenUhr(d);z.schritt?.((T-lage.t0)*(z.tempo||1),d);liedSchritt();B.wackel*=Math.exp(-dt*5);if(B.wackel<.02)B.wackel=0;B.blitz=Math.max(0,B.blitz-dt*5);if(textUhr&&T>textUhr)textWeg();return true;}
+ const z=lage.s.szenen[lage.i],d=dt*zl*(z.tempo||1);figurenUhr(d);z.schritt?.((T-lage.t0)*(z.tempo||1),d);bettSchritt();liedSchritt();B.wackel*=Math.exp(-dt*5);if(B.wackel<.02)B.wackel=0;B.blitz=Math.max(0,B.blitz-dt*5);if(textUhr&&T>textUhr)textWeg();return true;}
 function malen(){if(!lage)return;const z=lage.s.szenen[lage.i],t=(T-lage.t0)*(z.tempo||1);flach();z.malen(t);if(B.blitz>0)ton2('#fff2d8',B.blitz*.85);const ein=z.ein??0,ab=z.ab??0;if(ein)ton2('#0b0706',1-sm(t/ein));if(ab)ton2('#0b0706',sm((t-z.len+ab)/ab));}
 let letzt=0,langsam=0,bilder=0,schwer=0,gerade=false;
 function schleife(z){if(aus)return;const roh=(z-letzt)/1000;letzt=z;if(roh>0&&!document.hidden){const a=performance.now();

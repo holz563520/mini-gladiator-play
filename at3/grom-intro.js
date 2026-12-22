@@ -9,7 +9,7 @@
 // · Leistung: Ränge und Schlachtfeld einmal vorgezeichnet, je Bild nur Ausschnitte, Bär und höchstens zwei Figuren. Auf langsamen Geräten sinkt die Auflösung von selbst.
 // Nachricht an die Seite: {gi:1, art:'bereit'|'ende'|'fehler'}. Nur für Tests: ?gitest=1 (Uhr von Hand, GI.stelle(sek)).
 (()=>{
-const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||'a233f221',TEST=/[?&]gitest=1/.test(location.search);
+const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||'979a192c',TEST=/[?&]gitest=1/.test(location.search);
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({gi:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 // ---------- Texte (Spielinhalt, englisch) ----------
@@ -23,7 +23,7 @@ const LEX='mg-voice-en-lex-v1',AUSSPRACHE={mutter:"m'UthV"},mitLex=t=>{let o=nul
 const fake={getItem:k=>{k=String(k);if(mem.has(k))return mem.get(k);let v=null;try{v=lesbar(k)&&echt?echt.getItem(k):null;}catch(e){}return k===LEX?mitLex(v):v;},setItem:(k,v)=>{mem.set(String(k),String(v));},removeItem:k=>{mem.delete(String(k));},clear:()=>mem.clear(),key:i=>[...mem.keys()][i]??null,get length(){return mem.size;}};
 try{Object.defineProperty(window,'localStorage',{configurable:true,get:()=>fake});}catch(e){}
 let aus=false;
-function schluss(art){if(aus)return;aus=true;liedHalt();chorStumm();schreiStumm();try{window.AT3STIMME?.aus();}catch(e){}try{ORT?.disconnect();AUS?.disconnect();if(eigen)AC?.close();}catch(e){}melde(art||'ende',{ganz:T>=ENDE-.1});}
+function schluss(art){if(aus)return;aus=true;liedHalt();chorStumm();schreiStumm();try{window.AT3STIMME?.aus();}catch(e){}try{ORT?.disconnect();AUS?.disconnect();STIMMZIEL?.disconnect();if(eigen)AC?.close();}catch(e){}melde(art||'ende',{ganz:T>=ENDE-.1});}
 $('giZu').textContent=TX.zu;$('giZu').onclick=()=>schluss();addEventListener('keydown',e=>{if(e.key==='Escape')schluss();});$('giLaden').firstElementChild.textContent=TX.laden;
 function fehler(e){console.warn('Grom intro:',e);const L=$('giLaden');L.style.opacity=1;L.hidden=false;L.innerHTML='<span></span>';L.firstChild.textContent=TX.fehler;$('giZu').textContent=TX.zurueck;}
 if(window.localStorage!==fake){fehler('storage');return;}
@@ -37,13 +37,16 @@ const F=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
 
 // ---------- Ton ----------
 // AUS = gemeinsamer Ausgang des Films für alles (Geräusche, Bär, Lied, Chor, Schrei, Stimme): bis .85 unverändert, darüber weich abgerundet, nie über .98, also nie übersteuert.
-// Stimme und Bärenlaute gehen sonst selbst an den Geräteausgang; sie bekommen deshalb ACF, denselben AudioContext mit AUS als Ziel (stimme.js und baer-sound.js bleiben unverändert)
-let AUS=null,ACF=null;function ausgang(A){const n=2049,c=new Float32Array(n),ein=A.createGain(),w=A.createWaveShaper();for(let i=0;i<n;i++){const v=(i/(n-1)*2-1)*4,a=Math.abs(v);c[i]=a<=.85?v:Math.sign(v)*(.85+.13*Math.tanh((a-.85)/.13));}ein.gain.value=.25;w.curve=c;ein.connect(w);w.connect(A.destination);return ein;}
+// Stimme und Bärenlaute gehen sonst selbst an den Geräteausgang; die Stimme bekommt deshalb ACF (Ziel STIMMZIEL, am BETT vorbei), der Bär ACB (Ziel AUS), beides derselbe AudioContext (stimme.js und baer-sound.js bleiben unverändert)
+// BETT (Thomas, 22.12.2026): alles außer dem Erzähler läuft über BETT und geht auf UNTER_REDE zurück, solange er spricht, damit man ihn immer versteht. Ziel: Stimme mindestens 10 dB über dem Rest (500–4000 Hz), Prüfung mit tools/at3-stimme-abstand.cjs
+const BETT={UNTER_REDE:.26,ab:.06,auf:.35};let STIMMZIEL=null,bettSpr=false;function bettBauen(A,ziel){const g=A.createGain();g.connect(ziel);return g;}
+function bettSchritt(){if(!AUS||!AC)return;const s=spricht();if(s!==bettSpr){bettSpr=s;AUS.gain.setTargetAtTime(s?BETT.UNTER_REDE:1,AC.currentTime,s?BETT.ab:BETT.auf);}}
+let AUS=null,ACF=null,ACB=null;function ausgang(A){const n=2049,c=new Float32Array(n),ein=A.createGain(),w=A.createWaveShaper();for(let i=0;i<n;i++){const v=(i/(n-1)*2-1)*4,a=Math.abs(v);c[i]=a<=.85?v:Math.sign(v)*(.85+.13*Math.tanh((a-.85)/.13));}ein.gain.value=.25;w.curve=c;ein.connect(w);w.connect(A.destination);return ein;}
 const mitZiel=(A,ziel)=>new Proxy(A,{get(o,k){if(k==='destination')return ziel;const v=o[k];return typeof v==='function'?v.bind(o):v;},set(o,k,v){o[k]=v;return true;}});
 let AC=null,eigen=true,ton=true,ORT=null,menge=null;const LOG=[],merk=(art,...a)=>{if(TEST)LOG.push([+T.toFixed(3),art,...a]);};// Ereignisliste nur für Prüfvideos
 addEventListener('pointerdown',()=>{AC?.resume?.().catch?.(()=>{});});
 const KLANG=['ooh1','ooh2','crowd','cheer1','hurt02','hurt07','hitBlunt','boneCrack','skullCrack','sever','hitStab','tr_hammer','fall','rise','sand','step','dying','effort','bruell06','bk_holz','bk_schildSchwer','bk_durch','swingHeavy','tr_klinge','bk_klinge','tr_metallStumpf','armorHit','ooh3','pain05','pain09'];
-function tonAn(){if(AC||TEST)return;const A=window.AudioContext||window.webkitAudioContext;try{AC=eltern&&eltern.L4GROM&&eltern.L4GROM.filmLaeuft()?.ton||null;}catch(e){AC=null;}eigen=!AC;if(!AC&&!A)return;try{AC=AC||new A();ORT=AC.createGain();ORT.gain.value=.55;const k=AC.createDynamicsCompressor();ORT.connect(k);AUS=ausgang(AC);ACF=mitZiel(AC,AUS);k.connect(AUS);AC.resume?.().catch?.(()=>{});}catch(e){AC=null;}}
+function tonAn(){if(AC||TEST)return;const A=window.AudioContext||window.webkitAudioContext;try{AC=eltern&&eltern.L4GROM&&eltern.L4GROM.filmLaeuft()?.ton||null;}catch(e){AC=null;}eigen=!AC;if(!AC&&!A)return;try{AC=AC||new A();ORT=AC.createGain();ORT.gain.value=.55;const k=AC.createDynamicsCompressor();ORT.connect(k);STIMMZIEL=ausgang(AC);AUS=bettBauen(AC,STIMMZIEL);ACF=mitZiel(AC,STIMMZIEL);ACB=mitZiel(AC,AUS);k.connect(AUS);AC.resume?.().catch?.(()=>{});}catch(e){AC=null;}}
 const spiel=(k,vol=1,ab=0,pitch=1)=>{merk('klang',k,vol,ab,pitch);if(AC&&ton&&AC.state==='running')try{window.KampfSound.play(AC,ORT,k,{vol,at:AC.currentTime+ab,pitch,sync:true,max:1});}catch(e){}};
 const baer=(k,vol=1)=>{merk('baer',k,vol);if(AC&&ton&&AC.state==='running')try{BAER.audio.playFor(k,DB,vol);}catch(e){}};
 function rausch(d,A=AC){const b=A.createBuffer(1,A.sampleRate*d,A.sampleRate),x=b.getChannelData(0);let l=0;for(let i=0;i<x.length;i++){l=(l+.03*(Math.random()*2-1))/1.02;x[i]=l*3+(Math.random()*2-1)*.12;}return b;}
@@ -580,7 +583,7 @@ function enthuellung(t){const N=nahFeld(),yaw=mix(-.95,.15,sm(rampe(t,.9,2.6))),
 // ---------- Uhr ----------
 let t0=0;// Beginn der laufenden Szene
 function schritt(dt){T+=dt;if(SZ<0||T-t0>=DAUER(SZENEN[SZ])){if(SZ>=0)t0+=DAUER(SZENEN[SZ]);if(SZ+1>=SZENEN.length){T=ENDE;return false;}SZ++;EV={};ZL=1;SZENEN[SZ].an();}
- BEBEN=0; const s=SZENEN[SZ],d=dt*ZL*(s.tempo||1);s.schritt((T-t0)*(s.tempo||1),d);liedSchritt();chorSchritt();teilSchritt(d);WACKEL*=Math.exp(-dt*5);BLITZ=Math.max(0,BLITZ-dt*5);if(textUhr&&T>textUhr){textUhr=0;$('giText').classList.remove('an');}return true;}
+ BEBEN=0; const s=SZENEN[SZ],d=dt*ZL*(s.tempo||1);s.schritt((T-t0)*(s.tempo||1),d);bettSchritt();liedSchritt();chorSchritt();teilSchritt(d);WACKEL*=Math.exp(-dt*5);BLITZ=Math.max(0,BLITZ-dt*5);if(textUhr&&T>textUhr){textUhr=0;$('giText').classList.remove('an');}return true;}
 function malen(){const s=SZENEN[SZ],t=(T-t0)*(s.tempo||1);G.setTransform(1,0,0,1,0,0);G.globalAlpha=1;G.globalCompositeOperation='source-over';s.malen(t);rand();if(BLITZ>0)ton2('#fff2d8',BLITZ*.85);const bl=Math.max(1-rampe(t,0,SZ===0?1:.22),SZ===SZENEN.length-1?rampe(t,s.len-.7,s.len-.05):s.id==='schmiede'?0:rampe(t,s.len-.18,s.len));if(!(s.id==='name'&&t<.22))ton2('#0b0706',bl);}
 let letzt=0,langsam=0,bilder=0;
 function lauf(z){if(aus)return;const roh=(z-letzt)/1000;letzt=z;if(roh>0&&!document.hidden){let dt=Math.min(.1,roh);while(dt>0){const d=Math.min(1/30,dt);if(!schritt(d)){schluss();return;}dt-=d;}const a=performance.now();malen();const ms=performance.now()-a;GI.ms.push(ms);
@@ -590,7 +593,7 @@ function lauf(z){if(aus)return;const roh=(z-letzt)/1000;letzt=z;if(roh>0&&!docum
 const TEILE=['data','household','management','scout','sim','benchmark','school','world','kampfsound','weapon-art','schild-art','arena','skalp','face-shots','injury-shots','sturz-fx','tier-shots','baer','baer-koepfe','baer-nahkopf','baer-sound','stier','nah-ruestung','stier-shots','stier-shots-nah','stier-shots-stampf','grom'];
 const balken=k=>{const b=$('giLaden').querySelector('b');if(b)b.style.width=Math.round(k*100)+'%';},luft=()=>new Promise(o=>setTimeout(o,0));
 const skript=(u,danach)=>new Promise((ok,nein)=>{const s=document.createElement('script');s.async=false;s.src=u+'?v='+V;s.onload=()=>{danach?.();ok();};s.onerror=()=>nein(new Error(u));document.head.appendChild(s);});
-const GI=window.GI={LOG,ausgang,schrei:{bauen:schreiBauen,kraft:schreiKraft,da:()=>!!schreiBuf,an:()=>!!schreiQ},chor:{...CHOR,CHORE,da:false,stimmen:0,gerufen:[],worte:chorWorte,bauen:chorBauen,plan:chorPlan,kette:chorKette,lage:()=>({an:!!chor,name:chorLage?chorLage.P.name:'',g:chor?chor.g.gain.value:0,d:chor?chor.d.gain.value:0})},klangIn:{zischen:zischenIn,klirr:klirrIn,rausch},lied:{...LIED,da:false,stueck:liedStueck,kette:liedKette,lage:()=>({an:!!lied,teil:liedLage?liedLage.teil:-1,g:lied?lied.g.gain.value:0,d:lied?lied.d.gain.value:0})},SZENEN:SZENEN.map(s=>({id:s.id,len:s.len,dauer:DAUER(s),tempo:s.tempo||1})),ENDE,SATZ,TOTE,PFEILE,ms:[],gesagt:[],ladeMs:0,stand:()=>({T,sz:SZ<0?'':SZENEN[SZ].id,t:SZ<0?0:(T-t0)*(SZENEN[SZ].tempo||1),guete:GUETE,W,H,beben:BEBEN,ruck:beben(),teile:TEIL.length}),
+const GI=window.GI={LOG,ausgang,BETT,bettBauen,schrei:{bauen:schreiBauen,kraft:schreiKraft,da:()=>!!schreiBuf,an:()=>!!schreiQ},chor:{...CHOR,CHORE,da:false,stimmen:0,gerufen:[],worte:chorWorte,bauen:chorBauen,plan:chorPlan,kette:chorKette,lage:()=>({an:!!chor,name:chorLage?chorLage.P.name:'',g:chor?chor.g.gain.value:0,d:chor?chor.d.gain.value:0})},klangIn:{zischen:zischenIn,klirr:klirrIn,rausch},lied:{...LIED,da:false,stueck:liedStueck,kette:liedKette,lage:()=>({an:!!lied,teil:liedLage?liedLage.teil:-1,g:lied?lied.g.gain.value:0,d:lied?lied.d.gain.value:0})},SZENEN:SZENEN.map(s=>({id:s.id,len:s.len,dauer:DAUER(s),tempo:s.tempo||1})),ENDE,SATZ,TOTE,PFEILE,ms:[],gesagt:[],ladeMs:0,stand:()=>({T,sz:SZ<0?'':SZENEN[SZ].id,t:SZ<0?0:(T-t0)*(SZENEN[SZ].tempo||1),guete:GUETE,W,H,beben:BEBEN,ruck:beben(),teile:TEIL.length}),
  // Nur Tests: rechnet mit festen Schritten bis zur Sekunde sek vor und malt das Bild (Zeit läuft nur vorwärts)
  stelle(sek){while(T<sek-1e-6)if(!schritt(Math.min(1/30,sek-T)))break;malen();return GI.stand();}};
 (async()=>{const a=performance.now();tonAn();if(AC)mengeAn();liedLaden();
@@ -598,7 +601,7 @@ const GI=window.GI={LOG,ausgang,schrei:{bauen:schreiBauen,kraft:schreiKraft,da:(
  if(aus)return;besetzen();AUGE.L=BAER_NAH.look(DB);messen();await luft();RAENGE=[raengeMalen(false),raengeMalen(true)];balken((n+2)/alle);await luft();await vorbereiten();balken((n+3)/alle);await luft();if(aus)return;
  const S=Math.min(4,Math.max(1.5,Math.min(W/235,H/190)),Math.sqrt(3.2e6/(BREIT*TIEF)));FELD={S,c:feldMalen(S)};balken((n+4)/alle);await luft();if(aus)return;
  try{await document.fonts.load('25px "AT3 Text"');}catch(e){}
- if(AC&&!TEST){try{schreiBuf=await schreiBauen();}catch(e){console.warn('Flashback roar:',e);}if(aus)return;try{BAER.audio.useContext(ACF);}catch(e){}for(const k of KLANG){try{/* beim Laden fertig rechnen, eine Fassung je Klang: in der Szene wird nichts mehr gerechnet */window.KampfSound.buffer(AC,k,{sync:true,max:1});}catch(e){}await luft();if(aus)return;}
+ if(AC&&!TEST){try{schreiBuf=await schreiBauen();}catch(e){console.warn('Flashback roar:',e);}if(aus)return;try{BAER.audio.useContext(ACB);}catch(e){}for(const k of KLANG){try{/* beim Laden fertig rechnen, eine Fassung je Klang: in der Szene wird nichts mehr gerechnet */window.KampfSound.buffer(AC,k,{sync:true,max:1});}catch(e){}await luft();if(aus)return;}
   try{await skript('stimme.js');const S2=window.AT3STIMME;if(ton)S2.ein(ACF);const erste=S2.rechne(SATZ.feld).catch(()=>{});(async()=>{await erste;const satz=async k=>{if(!aus)try{await S2.rechne(SATZ[k]);}catch(e){}};await satz('mutter');/* dann der Chor, er setzt nach dem Schrei ein; danach die übrigen Sätze in ihrer Reihenfolge */const W8=await chorWorte(S2);const chorFertig=chorBauen(W8).then(K=>{if(aus)return;chorBuf=K;GI.chor.da=true;GI.chor.stimmen=W8.length;chorAn();}).catch(e=>console.warn('Flashback crowd:',e));for(const k in SATZ)await satz(k);await chorFertig;})();await Promise.race([erste,new Promise(o=>setTimeout(o,3500))]);}catch(e){console.warn('Grom intro voice:',e);}}
  if(aus)return;GI.ladeMs=performance.now()-a;GI.bereit=true;balken(1);$('giLaden').style.opacity=0;setTimeout(()=>{if(GI.bereit)$('giLaden').hidden=true;$('giLaden').style.display='none';},420);melde('bereit');
  if(!TEST)requestAnimationFrame(z=>{letzt=z;lauf(z);});})().catch(fehler);
