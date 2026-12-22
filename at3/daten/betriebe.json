@@ -1,0 +1,80 @@
+{
+ "format": 1,
+ "hinweis": "AT3 RZ0 (betriebe.js, RAUBZUG_FAHRPLAN.md): Bewachung und voller Vorrat der 28 Betriebe außerhalb der Städte. Alle Zahlen sind Vorschläge (Regel 11). anteile: Prozent je Stufe 0 bis 3 (Unguarded, Watched, Guarded, Locked down). waren und tiere: [Ware, Name, voller Vorrat, Grundpreis], der Ertrag von vorratTage Tagen aus rezepte.json und waren.json; tests/at3-rz0.cjs prüft, dass das gleich bleibt.",
+ "frei": false,
+ "vorratTage": 3,
+ "stufen": [
+  [
+   0,
+   0
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   3,
+   5
+  ],
+  [
+   6,
+   8
+  ]
+ ],
+ "anteile": {
+  "arm": [
+   60,
+   28,
+   10,
+   2
+  ],
+  "mittel": [
+   40,
+   33,
+   20,
+   7
+  ],
+  "reich": [
+   15,
+   35,
+   35,
+   15
+  ]
+ },
+ "wachenMax": 8,
+ "hutTage": 7,
+ "berichtTage": 5,
+ "bossJe": 8,
+ "vorarbeiterHilft": 50,
+ "tierPlatz": 10,
+ "betriebe":[
+ {"id": "iron-mine", "klasse": "mittel", "waren": [["iron-ore", "Iron Ore", 120, 2]]},
+ {"id": "copper-mine", "klasse": "mittel", "waren": [["copper-ore", "Copper Ore", 120, 2]]},
+ {"id": "tin-mine", "klasse": "mittel", "waren": [["tin-ore", "Tin Ore", 120, 2]]},
+ {"id": "silver-mine", "klasse": "reich", "waren": [["silver-ore", "Silver Ore", 60, 5]]},
+ {"id": "gold-wash", "klasse": "reich", "waren": [["gold-dust", "Gold Dust", 30, 10]]},
+ {"id": "sulphur-pit", "klasse": "reich", "waren": [["sulphur", "Sulphur", 120, 2], ["volcanic-ash", "Volcanic Ash", 60, 2]]},
+ {"id": "quarry", "klasse": "arm", "waren": [["fieldstone", "Fieldstone", 180, 1], ["rubble", "Rubble", 60, 1], ["limestone", "Limestone", 120, 1], ["chalk", "Chalk", 120, 1], ["ochre", "Ochre", 120, 1]]},
+ {"id": "marble-quarry", "klasse": "reich", "waren": [["marble", "Marble", 60, 5]]},
+ {"id": "woodcutter", "klasse": "arm", "waren": [["logs", "Logs", 120, 1], ["bark", "Bark", 60, 1]]},
+ {"id": "resin-tapper", "klasse": "mittel", "waren": [["resin", "Resin", 120, 2]]},
+ {"id": "charcoal", "klasse": "reich", "waren": [["charcoal", "Charcoal", 60, 3], ["wood-ash", "Wood Ash", 30, 1]]},
+ {"id": "fisher", "klasse": "arm", "waren": [["fish", "Fish", 180, 1]]},
+ {"id": "sea-fishery", "klasse": "arm", "waren": [["mackerel", "Mackerel", 180, 1], ["fish", "Fish", 120, 1]]},
+ {"id": "reed-cutter", "klasse": "arm", "waren": [["reed", "Reed", 180, 1]]},
+ {"id": "peat-cut", "klasse": "arm", "waren": [["peat", "Peat", 180, 1]]},
+ {"id": "salt-pan", "klasse": "reich", "waren": [["salt", "Salt", 90, 2], ["natron", "Natron", 60, 3]]},
+ {"id": "hunter", "klasse": "arm", "waren": [["meat", "Meat", 240, 1], ["hides", "Hides", 30, 1], ["furs", "Furs", 30, 1]]},
+ {"id": "trapper", "klasse": "arm", "waren": [["furs", "Furs", 60, 1], ["meat", "Meat", 30, 1]]},
+ {"id": "wheat-farm", "klasse": "mittel", "waren": [["wheat", "Wheat", 90, 2]]},
+ {"id": "barley-farm", "klasse": "arm", "waren": [["barley", "Barley", 90, 1]]},
+ {"id": "oat-farm", "klasse": "arm", "waren": [["oats", "Oats", 90, 1]]},
+ {"id": "sheep-farm", "klasse": "mittel", "waren": [["wool", "Wool", 30, 3]], "tiere": [["sheep", "Sheep", 15, 3]]},
+ {"id": "cattle-ranch", "klasse": "reich", "waren": [["milk", "Milk", 30, 5]], "tiere": [["cattle", "Cattle", 15, 5]]},
+ {"id": "pig-farm", "klasse": "reich", "waren": [], "tiere": [["pigs", "Pigs", 15, 14]]},
+ {"id": "goat-pen", "klasse": "mittel", "waren": [["goat-milk", "Goat Milk", 30, 3], ["goat-hide", "Goat Hide", 15, 3]]},
+ {"id": "olive-grove", "klasse": "mittel", "waren": [["olives", "Olives", 75, 3]]},
+ {"id": "vineyard", "klasse": "reich", "waren": [["grapes", "Grapes", 90, 3]]},
+ {"id": "orchard", "klasse": "mittel", "waren": [["fruit", "Figs and Apples", 75, 2]]}
+ ]
+}

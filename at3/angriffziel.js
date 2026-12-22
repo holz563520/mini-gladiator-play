@@ -7,6 +7,8 @@
 // Eigener Abschnitt fürs Menü: HANDLUNGEN nennt, was an diesen Zielen angeboten wird (jetzt nur Angreifen). Andere Teile (N10c2b Hunde, N10d2b Überfall) hängen ihre
 // Handlung selbst an (AT3ANGRIFFZIEL.HANDLUNGEN.push('ueberfall')), ohne diese Datei zu ändern.
 // Kosten: nur je Antippen (eine Frage an den Weltkern, eine kleine Welt mit höchstens 1 + arbeiter Personen), nie je Weltgröße. Kerne: Rechnung überall, Anzeige im Hauptkern.
+// RZ0 (RAUBZUG_FAHRPLAN.md): Die Zahl der Wachen am Außenposten kommt aus betriebe.js (hier nachgeladen), manche sind unbewacht, andere verrammelt. Vor dem Aufbruch steht sie nirgends (Liste „?“,
+// Vorschau ohne Zahl über obj.verdeckt, angriff.js). Mit ?rz0=0 oder ?rz=0, oder wenn betriebe.js nicht lädt, gilt die alte Rechnung.
 // Notausschalter ?n10b2b=0 (kein Knopf, nichts geladen; ?n10b2=0 schaltet Angreifen ganz aus).
 (function(root){
 'use strict';
@@ -24,16 +26,17 @@ function karawane(C,a,leiter){var c=C.karawane||{},id='k'+a.platz+'.'+a.kenn,nam
  return{art:'karawane',k:a.heim|0,heimName:a.heimName||'',name:name,punkt:[Math.round(a.x)|0,Math.round(a.y)|0],ziel:{art:'karawane',id:id},extra:extra,
   obj:{id:id,name:name,wachen:(c.wachen|0)+(a.grund==='trade'?c.handel|0:0),leute:extra.map(function(p){return p.nr})}}}
 // ── Ziel aus einem Außenposten p (aussenposten.js posten) des Orts k; pname = Anzeigename (aussenposten.js name)
-function wachenPosten(C,p){var c=C.posten||{};return p.hof?c.hof|0:Math.min(c.wachenMax|0||3,(c.wachen|0)+Math.floor((p.arb|0)/Math.max(1,c.jeArbeiter|0||99)))}
+function rz(seed,p,o){var B=root.AT3BETRIEBE;return B&&seed!=null?B.wachen(seed,p,o):null}
+function wachenPosten(C,p,seed,o){var c=C.posten||{},w=rz(seed,p,o);return w?w.n: p.hof?c.hof|0:Math.min(c.wachenMax|0||3,(c.wachen|0)+Math.floor((p.arb|0)/Math.max(1,c.jeArbeiter|0||99)))}
 function leutePosten(C,seed,p){var c=C.posten||{},N=C.namen||['?'],A=c.alter||[20,50],h0=hash((seed>>>0)+':'+p.id+':'+p.zelle+':'+p.nr),base=NR0+(h0%SLOTS)*JE,n=1+Math.min(p.arb|0,c.arbeiter|0),L=[];
  for(var i=0;i<n&&i<JE;i++){var h=mix(h0^Math.imul(i+1,0x9e3779b1)),nm=N[h%N.length];
   L.push({nr:base+i,k:p.zelle|0,name:tx(C,i?'z.arbeiter':'z.vorarbeiter',{name:nm}),rolle:i?'arbeiter':'vorarbeiter',alter:A[0]+(h>>>8)%(A[1]-A[0]+1),stand:i?1:2,kultur:1,gold:i?5:20})}
  return L}
-function posten(C,seed,p,k,pname){var id='a'+p.zelle+'.'+p.nr,extra=leutePosten(C,seed,p);
- return{art:'aussenposten',k:k|0,name:pname,punkt:[p.x|0,p.y|0],ziel:{art:'aussenposten',id:id},extra:extra,obj:{id:id,name:pname,wachen:wachenPosten(C,p),leute:extra.map(function(q){return q.nr}),typ:p.id,leiter:extra.length?pid(extra[0].nr):null}}}   // N10d2b2: Gebäudeart (Ware, Vorrat) und Vorarbeiter als Leiter (Schuld)
+function posten(C,seed,p,k,pname,o){var id='a'+p.zelle+'.'+p.nr,extra=leutePosten(C,seed,p);
+ return{art:'aussenposten',k:k|0,name:pname,punkt:[p.x|0,p.y|0],ziel:{art:'aussenposten',id:id},extra:extra,obj:{id:id,name:pname,wachen:wachenPosten(C,p,seed,o),verdeckt:!!rz(seed,p,o),leute:extra.map(function(q){return q.nr}),typ:p.id,leiter:extra.length?pid(extra[0].nr):null}}}   // N10d2b2: Gebäudeart (Ware, Vorrat) und Vorarbeiter als Leiter (Schuld)
 // ── Eintrag für die kleine Welt (Haken v.dazu in dealwithit.js welt): Tote fehlen schon in W.personen, also auch hier
 function dazu(Z){return function(W,D,oid){var da={};W.personen.forEach(function(q){da[q.id]=1});
- var o={id:Z.obj.id,name:Z.obj.name,ort:oid,wachen:Z.obj.wachen|0,leute:Z.obj.leute.map(pid).filter(function(x){return da[x]})};if(Z.obj.typ)o.typ=Z.obj.typ;if(Z.obj.leiter&&da[Z.obj.leiter])o.leiter=Z.obj.leiter;
+ var o={id:Z.obj.id,name:Z.obj.name,ort:oid,wachen:Z.obj.wachen|0,leute:Z.obj.leute.map(pid).filter(function(x){return da[x]})};if(Z.obj.typ)o.typ=Z.obj.typ;if(Z.obj.verdeckt)o.verdeckt=true;if(Z.obj.leiter&&da[Z.obj.leiter])o.leiter=Z.obj.leiter;
  var f=Z.art==='karawane'?'karawanen':'aussenposten';W[f]=(W[f]||[]).concat([o]);return W}}
 // ── v für dealwithit.js zeigen: Ort ohne Gebäude, nur die Leute des Ziels. o: {gold, esc, befehl, angriff, nachher}
 function v(Z,D,o){o=o||{};return{k:Z.k,ortName:Z.name,ORT:{geb:[],chef:null,einw:Z.einw|0,dwi:D},GEB:{},extra:Z.extra,gold:o.gold!=null?o.gold:0,
@@ -56,12 +59,19 @@ function warten(o){var el=fenster(o);el.innerHTML='<p class="leise">'+o.esc(tx(U
 // Karawane: a = Auskunft aus verkehr.js
 function oeffneKarawane(o,a){return Promise.all([json(o),o.laden()]).then(function(){warten(o);return stand(o,a.heim,a.platz)}).then(function(r){
   var Z=karawane(UI.C,a,r.person);Z.platz=a.platz;zeigen(o,Z,r)}).catch(function(e){fehler(o,e)})}
+// RZ0: betriebe.js mit Daten; scheitert es, bleibt die alte Rechnung. Wann zuletzt geraubt wurde, sagen die eigenen Karren (Meldung) und das Protokoll des Orts
+var SRC=root.document&&root.document.currentScript&&root.document.currentScript.src||'',RZ=null;
+function betriebe(){if(!SRC||/[?&]rz0?=0\b/.test(root.location&&root.location.search||''))return Promise.resolve();if(RZ)return RZ;
+ return RZ=(root.AT3BETRIEBE?Promise.resolve():new Promise(function(ok,nein){var s=document.createElement('script');s.src=SRC.replace('angriffziel.js','betriebe.js');s.onload=ok;s.onerror=function(){nein(new Error('betriebe.js'))};document.head.appendChild(s)}))
+  .then(function(){return root.AT3BETRIEBE.bereit}).catch(function(e){RZ=null;console.warn('RZ0:',e)})}
+function raubzug(o){return o.kern.raubzug&&root.AT3BETRIEBE&&!root.AT3BETRIEBE.AUS?Promise.resolve(o.kern.raubzug()).catch(function(){return null}):Promise.resolve(null)}      // RZ1: eigene Raubzüge
+function lage(o,k,p,D,R){var B=root.AT3BETRIEBE,f=o.kern.zustand&&o.kern.zustand.fuhren;if(!B||!D)return null;return{tag:D.tag|0,raub:B.letzterRaub(f&&f.bz,D.log,B.schluessel(k,B.idVon(p)),R&&R.raub)}}
 // Außenposten eines Orts: P = {k, ort (Name), liste: Posten (aussenposten.js), namen: Anzeigenamen}; erst wählen, dann Deal with it
-function oeffnePosten(o,P){return Promise.all([json(o),o.laden()]).then(function(){var el=fenster(o),e=o.esc,C=UI.C,h='<h3>'+e(tx(C,'z.posten.knopf'))+'</h3><p>'+e(tx(C,'z.posten.wer'))+'</p>';
-  P.liste.forEach(function(p,i){h+='<button class="knopf reihe" data-z="p" data-i="'+i+'">'+e(P.namen[i])+'<small>'+e(tx(C,'z.posten.zeile',{n:1+(p.arb|0),w:wachenPosten(C,p)}))+'</small></button>'});
+function oeffnePosten(o,P){return Promise.all([json(o),o.laden(),betriebe()]).then(function(){var el=fenster(o),e=o.esc,C=UI.C,h='<h3>'+e(tx(C,'z.posten.knopf'))+'</h3><p>'+e(tx(C,P.liste.some(function(p){return rz(o.seed,p)})?'z.posten.wer.rz':'z.posten.wer'))+'</p>';
+  P.liste.forEach(function(p,i){h+='<button class="knopf reihe" data-z="p" data-i="'+i+'">'+e(P.namen[i])+(rz(o.seed,p)?'<br>':'')+'<small>'+e(rz(o.seed,p)?tx(C,'z.posten.zeile.rz',{n:1+(p.arb|0)}):tx(C,'z.posten.zeile',{n:1+(p.arb|0),w:wachenPosten(C,p)}))+'</small></button>'});
   h+='<div class="seiten"><span></span><button class="knopf klein" data-z="zu">'+e(tx(C,'z.zu'))+'</button></div>';el.innerHTML=h;if(root.AT3SPIEL)root.AT3SPIEL.ziel={art:'postenwahl',n:P.liste.length};
   el.addEventListener('click',function wahl(ev){var b=ev.target.closest('[data-z="p"]');if(!b)return;el.removeEventListener('click',wahl);var p=P.liste[+b.dataset.i];
-   el.innerHTML='<p class="leise">'+e(tx(C,'z.laedt'))+'</p>';stand(o,P.k).then(function(r){zeigen(o,posten(C,o.seed,p,P.k,P.namen[+b.dataset.i]),r)}).catch(function(x){fehler(o,x)})})}).catch(function(x){fehler(o,x)})}
+   el.innerHTML='<p class="leise">'+e(tx(C,'z.laedt'))+'</p>';Promise.all([stand(o,P.k),raubzug(o)]).then(function(a){var r=a[0];zeigen(o,posten(C,o.seed,p,P.k,P.namen[+b.dataset.i],lage(o,P.k,p,r.ort&&r.ort.dwi,a[1])),r)}).catch(function(x){fehler(o,x)})})}).catch(function(x){fehler(o,x)})}
 
 var AZI={AUS:AUS,NR0:NR0,HANDLUNGEN:HANDLUNGEN,POSTEN:POSTEN,karawane:karawane,posten:posten,leutePosten:leutePosten,wachenPosten:wachenPosten,dazu:dazu,v:v,oeffneKarawane:oeffneKarawane,oeffnePosten:oeffnePosten,zu:zu,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=AZI;else root.AT3ANGRIFFZIEL=AZI;

@@ -69,10 +69,11 @@ function grund(H,K,W,ctx,auf,r){if(AUS||!(ctx&&ctx.kampf))return 'kommt';var n=a
 var GRUND={trupp:'Pick between one and five gladiators. Heroes travel in small numbers.','keine Gegner':'Nobody left to hit. Somebody got there first.',
  kampf:'The fight has not happened yet. Patience, then blood.'};
 function bereit(H,auf){var e=auf.ergebnis;return e&&Array.isArray(e.einheiten)?'':'kampf'}
-function gegnerText(G){var w=G.filter(function(x){return x.wache&&!x.boss}).length,p=G.filter(function(x){return !x.wache||x.boss}).map(function(x){return x.name});
+function gegnerText(G,verdeckt){var w=G.filter(function(x){return x.wache&&!x.boss}).length,p=G.filter(function(x){return !x.wache||x.boss}).map(function(x){return x.name});
+ if(verdeckt)return p.concat('possibly guards').join(', ');      // RZ0: Wachen zählt man erst vor Ort
  return p.join(', ')+(w?(p.length?' and ':'')+w+' guard'+(w>1?'s':''):'')}
 // Satz für die Vorschau: eigene Platzhalter hier gefüllt, {name} und {preis} füllt der Handlungskern
-function vorschauSatz(H,K,W,ctx,auf,r,hilfe,p){var C=A(H),G=gegner(H,W,r),e=auf.ergebnis,t=C.en,w={n:anzahl(H,auf),tage:reise(H,W,r),ort:ortVon(W,r).name,gegner:gegnerText(G)};
+function vorschauSatz(H,K,W,ctx,auf,r,hilfe,p){var C=A(H),G=gegner(H,W,r),e=auf.ergebnis,t=C.en,w={n:anzahl(H,auf),tage:reise(H,W,r),ort:ortVon(W,r).name,gegner:gegnerText(G,r.obj&&r.obj.verdeckt)};
  if(e&&Array.isArray(e.einheiten)){t=e.sieger===0?C.en_sieg:e.sieger===1?C.en_niederlage:C.en_offen;w.tote=e.einheiten.filter(function(u){return u.team===1&&u.tot}).length}
  else if(r.obj&&r.obj.boss)t=String(t||'')+' '+BR().satz(r.obj.boss);      // WS8: Ankündigung
  return{dauer:w.tage,text:String(t||'').replace(/\{(n|tage|ort|gegner|tote)\}/g,function(m,k){return w[k]})}}
