@@ -7,13 +7,14 @@
 // WS8 Boss-Waffe: Die Hauptwaffe eines Berüchtigten (beruechtigte.js) behält 0 bis +10 %, Namen und Vorgeschichte (story.vor, zählt nie für Boni), src 'boss'; der Rest von ihm ist normale Beute.
 // Jeder fällt nur einmal je Welt: einraeumen() führt das Verzeichnis im neuesten Eintrag weiter (Feld boss, reist mit A.beute im Spielstand); kam er doch ein zweites Mal, ist die Waffe gewöhnliche
 // Beute. Das Spiel erfährt es über die Gladiatorenmeldung: Diese Datei hängt die Liste an AT3ANGRIFFZUG.kurz an (glad.ang.boss, auch was noch auf dem Heimweg ist).
-// Notausschalter ?ws8=0 (Boss-Waffen werden gewöhnliche Beute), ?ws3=0, ?ws=0 (keine neue Beute; was schon unterwegs ist, kommt noch an).
+// GU4: Gürtel kommen nach allem anderen dran und haben eigene Plätze (MAXGU, höchstens 12 Gegner). So bleibt die übrige Beute Stück für Stück, wie sie ohne Gürtel wäre.
+// Notausschalter ?gu=0 (keine Gürtel), ?ws8=0 (Boss-Waffen werden gewöhnliche Beute), ?ws3=0, ?ws=0 (keine neue Beute; was schon unterwegs ist, kommt noch an).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](ws[03]?=0|park=1)\b/.test(root.location.search||''));
 var AUS8=!!(root.location&&/[?&]ws8=0\b/.test(root.location.search||''));
 var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU1: keine neuen Gürtel
-var MAX=24,QUALITAET=-.1,ZU=[.35,.82],MAT=['leather','medium','metal'];
+var MAX=24,MAXGU=12,QUALITAET=-.1,ZU=[.35,.82],MAT=['leather','medium','metal'];
 // Alle Sorten wie waffen.js DEF, hier eigens, weil der Hauptkern waffen.js nicht lädt
 var SORTEN={weapon:'dagger short gladius long axe doubleaxe club mace hammer spear trident halberd greatsword javelin throwaxe net bow crossbow'.split(' '),shield:'buckler smallshield roundshield scutum tower'.split(' '),
  armor:'helm chestplate leftarm rightarm leftleg rightleg leftshoulder rightshoulder belt'.split(' ')};
@@ -30,11 +31,14 @@ function stuecke(g){var e=g&&g.enemyGear;return e?[e.weapon,e.secondary,e.shield
 // Hauptkern: Ergebnis (kampfanschluss.js) → Stücke. o = {sieger, seed, q: Kampfkennung, ort, tag, gegner: Kämpfer der Aufstellung [{id, g}]}; ohne gegner zählt, was sie am Ende tragen
 function aus(erg,o){var L=[],G={};if(AUS||o.sieger!==0)return L;(o.gegner||[]).forEach(function(k){G[k.id]=k.g});
  function chef(u){var e=(G[u.key]||u.g||{}).enemyGear;return e&&e.weapon&&e.weapon.src==='boss'?0:1}      // WS8: seine Waffe zuerst, damit die Grenze MAX sie nie trifft
+ var GU=[];
  erg.einheiten.slice().sort(function(a,b){return chef(a)-chef(b)}).forEach(function(u){if(u.team!==1||!(u.tot||u.unten||!erg.zeitAus))return;var am={};stuecke(u.g).forEach(function(i){am[i.id]=i});
-  stuecke(G[u.key]||u.g).forEach(function(i){if(L.length>=MAX||AUSGU&&i.def==='belt')return;var m=i.maxDurability,z=Math.min(i.durability,am[i.id]?am[i.id].durability:m),r=hash((o.seed>>>0)+':'+o.q+':'+L.length)/4294967296;
+  stuecke(G[u.key]||u.g).forEach(function(i){if(i.def==='belt'){if(!AUSGU&&GU.length<MAXGU)GU.push([u,i,am])}else if(L.length<MAX)nimm(u,i,am)})});
+ GU.forEach(function(e){nimm(e[0],e[1],e[2])});return L;      // GU4: Gürtel zuletzt
+ function nimm(u,i,am){var m=i.maxDurability,z=Math.min(i.durability,am[i.id]?am[i.id].durability:m),r=hash((o.seed>>>0)+':'+o.q+':'+L.length)/4294967296;
    var s={id:'b'+hash(String(o.q)).toString(36)+'.'+L.length,kind:i.kind,def:i.def,q:i.q,durability:Math.max(1,Math.round(Math.min(z,m*(ZU[0]+(ZU[1]-ZU[0])*r)))),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0},
     forgeQuality:QUALITAET,src:'loot',von:String(u.name||'').slice(0,80),ort:String(o.ort||'').slice(0,80),forgedDay:o.tag|0};
-   if(i.kind==='armor')s.material=i.material||'leather';if(i.lb!=null)s.lb=i.lb;if(okM(i))s.modell=i.modell;if(i.rolls)s.rolls=JSON.parse(JSON.stringify(i.rolls));if(i.src==='boss'&&!AUS8){s.src='boss';s.boss=i.boss;s.forgeQuality=i.forgeQuality;s.story=JSON.parse(JSON.stringify(i.story));s.story.acquired=o.tag|0}if(okS(s))L.push(s)})});return L}
+   if(i.kind==='armor')s.material=i.material||'leather';if(i.lb!=null)s.lb=i.lb;if(okM(i))s.modell=i.modell;if(i.rolls)s.rolls=JSON.parse(JSON.stringify(i.rolls));if(i.src==='boss'&&!AUS8){s.src='boss';s.boss=i.boss;s.forgeQuality=i.forgeQuality;s.story=JSON.parse(JSON.stringify(i.story));s.story.acquired=o.tag|0}if(okS(s))L.push(s)}}
 
 // WS8: Vorgeschichte eines Bosses: nur Name und Tote vor unserer Zeit, sonst leer. Mehr als eine Boss-Waffe je Überfall gibt es nicht
 function okBoss(s){var h=s.story;return s.kind==='weapon'&&zahl(s.forgeQuality,0,.1)&&txt(s.boss,20)&&/^[a-z]+$/.test(s.boss)&&!!h&&typeof h==='object'&&Object.keys(h).every(function(k){return GESCH.indexOf(k)>=0})&&txt(h.name,40)&&!!h.name&&ganz(h.vor,1,999)&&ganz(h.acquired,0,1e9)&&
@@ -45,7 +49,7 @@ function okS(s){if(!s||typeof s!=='object'||Array.isArray(s)||!Object.keys(s).ev
  return txt(s.id,60)&&!!s.id&&Object.prototype.hasOwnProperty.call(SORTEN,s.kind)&&SORTEN[s.kind].indexOf(s.def)>=0&&ganz(s.q,0,6)&&zahl(s.maxDurability,1,1000)&&zahl(s.durability,1,s.maxDurability)&&(s.src==='boss'?okBoss(s):s.forgeQuality===QUALITAET&&s.src==='loot')&&txt(s.von,80)&&txt(s.ort,80)&&ganz(s.forgedDay,0,1e9)&&
   (s.kind==='armor'?MAT.indexOf(s.material)>=0:s.material==null)&&(s.lb==null||zahl(s.lb,1,400))&&(s.modell==null||okM(s))&&!!s.up&&Object.keys(s.up).every(function(k){return s.up[k]===0})&&
   (s.rolls==null||typeof s.rolls==='object'&&Object.keys(s.rolls).every(function(k){return s.def==='belt'&&(k==='hold'||k==='glance')?zahl(s.rolls[k],-10,10):zahl(s.rolls[k],.5,1.5)}))}
-function ok(wk){return !wk||wk.beute==null||Array.isArray(wk.beute)&&wk.beute.length<=MAX&&wk.beute.every(okS)&&wk.beute.filter(function(s){return s.src==='boss'}).length<=1}
+function ok(wk){return !wk||wk.beute==null||Array.isArray(wk.beute)&&wk.beute.length<=MAX+MAXGU&&wk.beute.every(okS)&&wk.beute.filter(function(s){return s.src==='boss'}).length<=1}
 // WS8: wer schon fiel (Einträge für den Tagesbericht, höchstens drei, jeder mit der ganzen Liste); unterwegs = auch, wessen Waffe noch heimgetragen wird
 function waffen(z,unterwegs){var A=z.gla&&z.gla.ang||{zug:[]},L=[];function dazu(b){if(L.indexOf(b)<0)L.push(b)}(A.beute||[]).forEach(function(e){(e.boss||[]).forEach(dazu)});
  if(unterwegs)A.zug.forEach(function(t){(t.beute||[]).forEach(function(s){if(s.src==='boss')dazu(s.boss)})});var r=unterwegs&&z.gla.rz&&z.gla.rz.b;if(r)r.stue.forEach(function(s){if(s.src==='boss')dazu(s.boss)});return L}      /* RZ1 */
@@ -72,9 +76,9 @@ function einraeumen(z,L,ort){var W=WAF(),S=z.smi?SMI():null,Z={},R={tick:z.tick,
  L.forEach(function(s){if(s.src==='boss'){if(V.indexOf(s.boss)>=0){s.src='loot';s.forgeQuality=QUALITAET;delete s.boss;delete s.story}else V.push(s.boss)}
   if(S)R.rez=R.rez.concat(S.lerne(z,s));W.rein(z,s);if(!Z[s.def]){Z[s.def]=[s.def,0];R.teile.push(Z[s.def])}Z[s.def][1]++});if(V.length)R.boss=V;return R}
 // Spielstand: Kaputtes fällt einzeln weg
-function ausStand(L){return Array.isArray(L)?L.slice(0,MAX).filter(okS):[]}
-function okEintrag(e){return !!e&&ganz(e.tick,0,4e15)&&txt(e.ort,80)&&ganz(e.n,1,MAX)&&Array.isArray(e.teile)&&e.teile.length<=MAX&&e.teile.every(function(t){return Array.isArray(t)&&t.length===2&&txt(t[0],20)&&ganz(t[1],1,MAX)})&&Array.isArray(e.rez)&&e.rez.length<=MAX&&e.rez.every(function(r){return txt(r,60)})&&(e.boss==null||Array.isArray(e.boss)&&e.boss.length<=200&&e.boss.every(function(b){return txt(b,20)}))}
+function ausStand(L){return Array.isArray(L)?L.slice(0,MAX+MAXGU).filter(okS):[]}
+function okEintrag(e){return !!e&&ganz(e.tick,0,4e15)&&txt(e.ort,80)&&ganz(e.n,1,MAX+MAXGU)&&Array.isArray(e.teile)&&e.teile.length<=MAX&&e.teile.every(function(t){return Array.isArray(t)&&t.length===2&&txt(t[0],20)&&ganz(t[1],1,MAX+MAXGU)})&&Array.isArray(e.rez)&&e.rez.length<=MAX&&e.rez.every(function(r){return txt(r,60)})&&(e.boss==null||Array.isArray(e.boss)&&e.boss.length<=200&&e.boss.every(function(b){return txt(b,20)}))}
 
-var B={MAX:MAX,aus:aus,ok:ok,einraeumen:einraeumen,ausStand:ausStand,okEintrag:okEintrag,verzeichnis:verzeichnis,bossAus:bossAus,get AUS(){return AUS},schalter:function(v){AUS=!!v},schalter8:function(v){AUS8=!!v}};
+var B={MAX:MAX,MAXGU:MAXGU,aus:aus,ok:ok,einraeumen:einraeumen,ausStand:ausStand,okEintrag:okEintrag,verzeichnis:verzeichnis,bossAus:bossAus,get AUS(){return AUS},schalter:function(v){AUS=!!v},schalter8:function(v){AUS8=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=B;else root.AT3BEUTE=B;
 })(typeof self!=='undefined'?self:this);

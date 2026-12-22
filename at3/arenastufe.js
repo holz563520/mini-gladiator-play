@@ -41,14 +41,14 @@ function preis(s,n){return gueltig(s)?STUFEN[s].preis*Math.max(0,n|0):0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
 function stueck(id,kind,def,q,stoff){var o={id:id,kind:kind,def:def,q:q,durability:100+q*10,maxDurability:100+q*10,up:{sharp:0,durable:0,balance:0,penetration:0}};if(stoff)o.material=stoff;return o}
 function anwenden(K,stufe){if(AUS||!gueltig(stufe)||!K||!K.g||!K.g.stats||!K.g.enemyGear)return K;
- var T=STUFEN[stufe],g=JSON.parse(JSON.stringify(K.g)),E=g.enemyGear,st=g.stats,namen=Object.keys(st),ab=K.abstand,R={},su=0,x;
+ var T=STUFEN[stufe],gurt=!!(K.g.enemyGear.armor&&K.g.enemyGear.armor.belt),g=JSON.parse(JSON.stringify(K.g)),E=g.enemyGear,st=g.stats,namen=Object.keys(st),ab=K.abstand,R={},su=0,x;
  if(!ab){var b=ROH[kl(E.weapon?E.weapon.q|0:0,0,3)];ab={};namen.forEach(function(n){ab[n]=kl(st[n]-b,-SPANNE,SPANNE)})}
  namen.forEach(function(n){st[n]=kl(T.basis+(ab[n]||0),5,95);su+=st[n]});
  for(x in g.body){var B=g.body[x];B.strength=B.agility=B.robust=T.koerper}
  if(E.weapon){g.mastery=g.mastery||{};g.mastery[E.weapon.def]=T.kunst;E.weapon=stueck(E.weapon.id,'weapon',E.weapon.def,T.q)}
  if(E.shield)E.shield=stueck(E.shield.id,'shield',E.shield.def,T.q);
  g.moves=g.moves||{};ZUEGE.forEach(function(n){g.moves[n]=T.zuege});
- E.armor={};T.teile.forEach(function(n){E.armor[n]=stueck(g.id+':'+n,'armor',n,T.q,T.stoff)});
+ E.armor={};T.teile.forEach(function(n){E.armor[n]=stueck(g.id+':'+n,'armor',n,T.q,T.stoff)});if(gurt)E.armor.belt=stueck(g.id+':belt','armor','belt',T.q,T.stoff);      // GU4: wer schon einen Gürtel trägt, behält ihn, in Güte und Stoff der Stufe
  for(x in K)R[x]=K[x];R.g=g;R.staerke=Math.round(su/namen.length);R.stufe=stufe;R.abstand=ab;return R}
 
 var P={STUFEN:STUFEN,VERTEILUNG:VERTEILUNG,ROH:ROH,von:von,preis:preis,anwenden:anwenden,aus:function(v){if(v!=null)AUS=!!v;P.AUS=AUS;return AUS}};

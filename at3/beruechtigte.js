@@ -13,6 +13,7 @@
 'use strict';
 var AUS=!!(root.location&&/[?&](ws[038]?=0|park=1)\b/.test(root.location.search||''));
 var AUS1=!!(root.location&&/[?&]bg1?=0(?![0-9])/.test(root.location.search||''));      // BG1
+var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU4: keine neuen Gürtel
 var GW=600,SCHRITT=9,DA=null,TX=null,letzter=null;
 var FERN={bow:['Fernkämpfer','dagger'],crossbow:['Fernkämpfer','dagger'],javelin:['Assassine','gladius'],throwaxe:['Assassine','axe'],net:['Soldat','trident']},STOFF={'Fernkämpfer':'leather','Assassine':'medium','Soldat':'metal'};      // 1.0 LEADER_KIT
 var ZWEI=['hammer','doubleaxe','halberd','greatsword','bow','crossbow','net'];
@@ -46,7 +47,7 @@ function kaempfer(B,p,ort,SF){var T=B.T,h=hash(B.id),f=B.figur,kit=FERN[B.def]||
  if(B.lb){w.lb=B.lb;w.rolls={damage:1}}
  w.forgeQuality=B.fq;w.src='boss';w.boss=B.id;w.story={acquired:0,owners:[],owner:null,fights:0,wins:0,kills:0,stage:0,name:B.waffe,events:[],vor:B.vor};
  if(kit[0]==='Soldat'&&ZWEI.indexOf(B.def)<0&&!B.einhand)E.shield=st('shield',h&1?'roundshield':'smallshield',Math.max(0,T.guete-1),'s');
- T.teile.forEach(function(n){if(n==='helm'&&B.ohneHelm)return;var r=st('armor',n,Math.max(0,T.guete-1),n);r.material=STOFF[kit[0]];E.armor[n]=r});
+ T.teile.forEach(function(n){if(n==='helm'&&B.ohneHelm||n==='belt'&&AUSGU)return;var r=st('armor',n,Math.max(0,T.guete-1),n);r.material=STOFF[kit[0]];E.armor[n]=r});
  if(!AUS1)g.lebt3=1;      // BG1
  letzter=g;
  return{id:'r:'+p.id,name:B.name,art:'human',person:'',wache:true,boss:B.id,stand:B.stufe,zweig:'underworld',waffe:B.def,reihe:kit[0]==='Soldat'?'front':'back',

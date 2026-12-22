@@ -12,6 +12,7 @@
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]n10b=0/.test(root.location.search||''));
+var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU4: keine neuen Gürtel
 function SF(){return root.AT3STADTFIGUR||(typeof module!=='undefined'&&module.exports?require('./stadtfigur.js'):null)}
 function BR(){return root.AT3BERUECHTIGT||(typeof module!=='undefined'&&module.exports?require('./beruechtigte.js'):null)}      // WS8
 function liste(x){return Array.isArray(x)?x:[]}
@@ -41,6 +42,7 @@ function kaempfer(H,W,p,ort){if(p.boss){if(!BR())throw new Error('beruechtigte.j
   ru=(C.ruestung||{})[zw];
  g.enemyGear={weapon:w[0]?item('weapon',w[0],q,'',g.id+':w'):null,secondary:null,shield:w[1]?item('shield',w[1],q,'',g.id+':s'):null,armor:{}};
  if(ru)g.enemyGear.armor.chestplate=item('armor','chestplate',q,ru,g.id+':a');
+ if(ru&&!AUSGU&&(zw==='military'||zw==='wache'))g.enemyGear.armor.belt=item('armor','belt',q,ru,g.id+':b');      // GU4: Soldaten und Wachen immer, im Stoff ihrer Rüstung
  g.role='Soldat';
  return{id:'r:'+p.id,name:p.name||'',art:'human',person:p.wache?'':p.id,wache:!!p.wache,stand:st,zweig:zw,waffe:w[0]||'',
   herkunft:{art:'stadt',ortId:ort.id,name:ort.name},geburtsort:{ortId:ort.id,name:ort.name},g:g}}

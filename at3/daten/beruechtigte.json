@@ -5,9 +5,9 @@
  "stufen": {
   "1": {"wort": "a stroll", "basis": 34, "koerper": 36, "kunst": 32, "zuege": 20, "guete": 1, "teile": ["chestplate", "leftshoulder", "rightshoulder", "helm"]},
   "2": {"wort": "a scuffle", "basis": 44, "koerper": 45, "kunst": 44, "zuege": 30, "guete": 2, "teile": ["chestplate", "leftshoulder", "rightshoulder", "helm"]},
-  "3": {"wort": "serious", "basis": 54, "koerper": 56, "kunst": 56, "zuege": 42, "guete": 2, "teile": ["chestplate", "leftshoulder", "rightshoulder", "helm", "leftarm", "rightarm"]},
-  "4": {"wort": "a slaughter", "basis": 65, "koerper": 67, "kunst": 68, "zuege": 55, "guete": 3, "teile": ["chestplate", "leftshoulder", "rightshoulder", "helm", "leftarm", "rightarm", "leftleg", "rightleg"]},
-  "5": {"wort": "madness", "basis": 77, "koerper": 80, "kunst": 82, "zuege": 70, "guete": 4, "teile": ["chestplate", "leftshoulder", "rightshoulder", "helm", "leftarm", "rightarm", "leftleg", "rightleg"]}
+  "3": {"wort": "serious", "basis": 54, "koerper": 56, "kunst": 56, "zuege": 42, "guete": 2, "teile": ["chestplate", "leftshoulder", "rightshoulder", "helm", "leftarm", "rightarm", "belt"]},
+  "4": {"wort": "a slaughter", "basis": 65, "koerper": 67, "kunst": 68, "zuege": 55, "guete": 3, "teile": ["chestplate", "leftshoulder", "rightshoulder", "helm", "leftarm", "rightarm", "leftleg", "rightleg", "belt"]},
+  "5": {"wort": "madness", "basis": 77, "koerper": 80, "kunst": 82, "zuege": 70, "guete": 4, "teile": ["chestplate", "leftshoulder", "rightshoulder", "helm", "leftarm", "rightarm", "leftleg", "rightleg", "belt"]}
  },
  "kills": [[9,24],[18,46],[35,90],[70,160],[140,330]],
  "zug": {"bow": [50, 60, 70, 80, 90], "crossbow": [150, 200, 250, 300, 350]},

@@ -17,7 +17,7 @@
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'';
-var AUS=/[?&]wl2?=0\b/.test(Q);
+var AUS=/[?&]wl2?=0\b/.test(Q),AUSGU=/[?&]gu=0(?![0-9])/.test(Q);      // AUSGU: GU4, keine neuen Gürtel
 function mod(n,f){return root[n]||(NODE?require('./'+f):null)}
 function VK(){return mod('AT3VERKEHR','verkehr.js')}
 function RS(){return mod('AT3REISEN','reisen.js')}
@@ -111,15 +111,15 @@ function grund(z,platz,kenn){return gruppe(z,platz,kenn)?'':WARUM}
 // ── Gegner ──
 function stueck(id,kind,def,q,stoff){var o={id:id,kind:kind,def:def,q:q,durability:100+q*10,maxDurability:100+q*10,up:{sharp:0,durable:0,balance:0,penetration:0}};if(kind==='armor')o.material=stoff;return o}
 function kleiden(k,R,q,stoff){var id=k.g.id,e=k.g.enemyGear={weapon:R.waffe?stueck(id+':w','weapon',R.waffe,q):null,secondary:null,shield:R.schild?stueck(id+':s','shield',R.schild,q):null,armor:{}};
- (R.ruestung||[]).forEach(function(t){e.armor[t]=stueck(id+':'+t,'armor',t,q,stoff)});if(R.tuch)k.g.tuch=R.tuch;k.waffe=R.waffe||''}
+ (R.ruestung||[]).forEach(function(t){e.armor[t]=stueck(id+':'+t,'armor',t,q,stoff)});if(R.guertel&&!AUSGU)e.armor.belt=stueck(id+':belt','armor','belt',q,stoff);if(R.tuch)k.g.tuch=R.tuch;k.waffe=R.waffe||''}
 function schluessel(m){return m.rolle==='gladiator'?'f:'+m.nr:'r:'+m.ort+'.'+m.nr}
 function kaempfer(gr){if(!D||!HJ||!gr)return[];return gr.leute.map(function(m){if(m.fertig)return{kaempfer:Object.assign({rolle:m.rolle},JSON.parse(JSON.stringify(m.fertig))),reihe:'front'};
   var tr=m.truppe||(gr.klasse==='soldaten'?gr.truppe:''),ru=(m.ruest!=null?m.ruest:gr.ruest)|0,s=!!tr,wache=m.rolle==='wache',p=Object.assign({k:m.ort,nr:m.nr,alter:30,stand:2},m.p,{id:m.ort+'.'+m.nr,name:m.name});if(s)p.zweig=tr==='recruit'?'economy':'military';if(wache)p.wache=true;
   var k=AG().kaempfer(HJ,{},p,{id:m.ort,name:m.ortName||gr.heimName||'?'}),T=(D.gruende[gr.art]||{});k.person=p.id;k.rolle=m.rolle;
   if(s)kleiden(k,D.truppen[tr]||D.truppen.levy,ru,D.stoff[ru]);else if(wache)k.g.tuch=T.tuch||k.g.tuch;else kleiden(k,T,Math.max(0,Math.min(6,(p.stand|0)-2)));
   return{kaempfer:k,reihe:'front'}})}
-// Kampfkraft: Werte gegen einen durchschnittlichen Mann (40), dazu Waffe, Schild und Rüstung
-function kraft(gr){return kaempfer(gr).reduce(function(s,e){var g=e.kaempfer.g,w=0,n=0,x=g.enemyGear;for(var k in g.stats){w+=g.stats[k];n++}return s+w/n/40*(1+(x.weapon?.25:0)+(x.shield?.2:0)+.08*Object.keys(x.armor).length)},0)}
+// Kampfkraft: Werte gegen einen durchschnittlichen Mann (40), dazu Waffe, Schild und Rüstung (GU4: ohne Gürtel, die Totenköpfe bleiben wie vorher)
+function kraft(gr){return kaempfer(gr).reduce(function(s,e){var g=e.kaempfer.g,w=0,n=0,x=g.enemyGear;for(var k in g.stats){w+=g.stats[k];n++}return s+w/n/40*(1+(x.weapon?.25:0)+(x.shield?.2:0)+.08*Object.keys(x.armor).filter(function(a){return a!=='belt'}).length)},0)}
 function schaedel(gr){var k=kraft(gr),s=1;D.skulls.forEach(function(v){if(k>=v)s++});return s}
 
 // ── Beute und Zeugen ──

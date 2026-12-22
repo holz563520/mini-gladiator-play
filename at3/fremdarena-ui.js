@@ -17,6 +17,7 @@
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]n18c5=0/.test(root.location.search||''));
+var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU4: keine neuen Gürtel
 var SIEG_RUHM=3, BEI=12, KULTUREN=24, TAG=12000, NR0=900000;   // Vorschläge (Regel 11); NR0: Figurennummern der Stadtgladiatoren, abseits der Stadtleute
 var WERTE=['strength','stamina','condition','agility','dexterity','reflex','precision','block','balance','toughness','pain','will','aggression','tactics','teamwork','experience','morale'];
 var WAFFEN=[['gladius','smallshield'],['gladius','scutum'],['spear','roundshield'],['trident',''],['short','buckler'],['axe','smallshield'],['mace','roundshield'],['long','']];   // Gladiatorenwaffen, keine Zivilknüppel
@@ -72,6 +73,7 @@ function kaempfer(k,ort,gr,nr,ws){var h=kenn(ws,k,nr),f=SF();gr=kl(gr|0,5,7);
  var q=kl(gr-4,0,6),W=WAFFEN[mix(h^0x51)%WAFFEN.length],m=STOFF[gr-5];
  g.enemyGear={weapon:item('weapon',W[0],q,'',g.id+':w'),secondary:null,shield:W[1]?item('shield',W[1],q,'',g.id+':s'):null,armor:{chestplate:item('armor','chestplate',q,m,g.id+':a')}};
  if(gr>=6)g.enemyGear.armor.helm=item('armor','helm',q,m,g.id+':h');
+ if(gr>=6&&!AUSGU)g.enemyGear.armor.belt=item('armor','belt',q,m,g.id+':b');      // GU4: Schulen ab Ortsgröße G6; arenastufe.js bringt ihn auf die Stufe der Arena
  g.role='Soldat';   // 1.0 kennt nur Soldat, Assassine, Fernkämpfer
  return{id:'f:'+nr,nr:nr|0,name:nm,art:'human',waffe:W[0],staerke:Math.round(s/WERTE.length),herkunft:{art:'stadt',ortId:k|0,name:String(ort||'')},geburtsort:{ortId:k|0,name:String(ort||'')},g:g}}
 // ── AP6: Gegner einer Schule auf der Stufe der Arena ──

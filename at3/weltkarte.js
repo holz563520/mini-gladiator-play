@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='1a6137bb', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='87f68b0e', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -104,7 +104,14 @@ function starten(o){
    sende:function(m){var w=okern||bk;if(!w)return false;w.postMessage(m);return true}});SDQ.splice(0).forEach(function(q){if(q[1]==null||q[1].gen==null||q[1].gen===gen)SDK[q[0]](q[1])});plan()};
   if(window.AT3STADTKARTE){setTimeout(los,0);return}var s=document.createElement('script');s.src=BASIS+'stadt/karte.js?v='+V;s.onload=los;document.head.appendChild(s)})();
  function sdGrenze(){if(!SDK||glob||wahl||cam.lod>=SDK.GRENZE||zeiger.size||WZ_AKTIV())return;var l=SDK.grenze(cam.x,cam.y);if(cam.lod<l){cam.nah=false;cam.lod=l;zoomZeit=performance.now();setTimeout(plan,RUHE_MS+20);melden()}}
- function gkAlt(){return gkEi||MAERKTE||!!(HWEG&&HWEG.an&&HWEG.an())}      // Schichten, die GK noch nicht zeichnet (GK40, GK42, GK49): solange sie an sind, die alte Ansicht
+ function gkAlt(){return gkEi||MAERKTE||!!(HWEG&&HWEG.an&&HWEG.an()&&!gkReis())}      // Schichten, die GK noch nicht zeichnet (GK40, GK49; GK42 nur mit ?gk42=0): solange sie an sind, die alte Ansicht
+ // GK42: Reisende, Schiffe, Handelswege und Suchtrupp auf den Straßen und Seewegen der neuen Karte (gk/reisende.js). null: ?gk42=0 oder GK nicht da
+ function gkReis(){var r=GA&&GA.k&&GA.k.reisende;return r&&r.malen?r:null}
+ function gkReisende(R){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}if(vkTimer){clearTimeout(vkTimer);vkTimer=0}
+  var ms=R.malen({liste:VKL,zeit:vkT,tempo:vkTempo,frage:o.verkehrFrage,daten:vkDaten,blatt:vkBlatt,banner:function(m){return N13D2?vkBanner(m,true):null},fahne:function(m){return N13D2?vkZugFahne(m,true):null},bannerNr:function(m){return N13D2?(m>>16)&255:0},
+   karren:function(d){return KBILD&&KBILD[d]},schiff:function(d){var s=schiff();return s&&s.bild(d,schiffFarbe)},folge:FOLGE,ring:vkRing,plan:plan,ruht:performance.now()-zoomZeit>RUHE_MS});M.verkehrSichtbar=R.mess.imBild;M.verkehrSchiffe=R.mess.schiffe;
+  vkTimer=setTimeout(function(){vkTimer=0;plan()},ms||VK_NEU)}
+ function gkFolge(R){if(!FOLGE)return;var p=R.ort(FOLGE.platz,FOLGE.kenn,vkTempo);if(p){cam.x=umX(p[0]);cam.y=halteY(p[1]);M.folgeX=cam.x;M.folgeY=cam.y}}
  function gkErde(b){var nr=++gkNr,w=b.slice(),s0=seed;if(GA){GA.ende();GA=null}      // erst laden, wenn die Welt zu sehen ist und die Karte steht (oder gleich in den Fernstufen)
   (function warte(){if(tot||nr!==gkNr)return;var VB=window.AT3VB;if(document.hidden||cv.hidden||(VB&&VB.an&&VB.ansicht!=='welt')||!(M.bereit||glob||cam.lod>=STUFEN)){setTimeout(warte,300);return}
    var p=window.AT3GKAN?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src=BASIS+'gk/anschluss.js?v='+V;s.onload=ok;s.onerror=function(){no(new Error('gk/anschluss.js'))};document.head.appendChild(s)});
@@ -115,14 +122,16 @@ function starten(o){
      ausfall:function(w){GA=null;console.warn('GK:',w);zFest=false;blickK=-1;blick();melden();plan()}})})
    .then(function(a){if(!a)return;if(tot||nr!==gkNr)a.ende();else{GA=a;GA.ludus(LUDQ);GA.reiche(gkRe);plan()}},function(e){console.warn('GK:',e&&e.message||e)})})()}
  // Auf die durchsichtige Karte über GK: was GK noch nicht selbst zeichnet, solange die Lage übereinstimmt (⅟16 bis ⅟128), dazu das Kreuz der Startplatz-Wahl
- function gkMalen(eben,W,H,bei){g.imageSmoothingEnabled=false;var lod=cam.lod;if(SUK)SUK.folge();if(NWEG)NWEG.folge();if(FOLGE)folgeKamera();M.verkehrSichtbar=0;
-  if(eben){var Z=zf(),CX=(cam.x-cam.y)*32,CY=(cam.x+cam.y)*16,ruht=performance.now()-zoomZeit>RUHE_MS;if(SUK)SUK.malen(CX,CY,Z,W,H,lod,false);if(WEGK)WEGK.malen(0,CX,CY,Z,W,H,lod,ruht);
-   if(VERKEHR&&lod<=VK_BIS){verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,W/2*Z,H/2*Z,ruht)}if(WEGK)WEGK.malen(1,CX,CY,Z,W,H,lod,ruht);if(NWEG)NWEG.malen(CX,CY,Z,W,H,lod,false)}
+ function gkMalen(eben,W,H,bei){g.imageSmoothingEnabled=false;var lod=cam.lod;var R=gkReis();if(SUK)SUK.folge();if(NWEG)NWEG.folge();if(FOLGE&&R)gkFolge(R);else if(FOLGE)folgeKamera();M.verkehrSichtbar=0;
+  if(R){if(!glob&&HWEG&&HWEG.malenGK&&HWEG.an())HWEG.malenGK(HWAPI,GA.k,lod,performance.now()-zoomZeit>RUHE_MS);else R.leer(0);if(!glob&&VERKEHR&&lod<=VK_BIS)gkReisende(R);else R.leer(1)}if(R&&!glob){if(SUK&&lod<=VK_BIS)SUK.malenGK(GA.k,W,H)}
+  if(eben){var Z=zf(),CX=(cam.x-cam.y)*32,CY=(cam.x+cam.y)*16,ruht=performance.now()-zoomZeit>RUHE_MS;if(SUK&&!R)SUK.malen(CX,CY,Z,W,H,lod,false);if(WEGK)WEGK.malen(0,CX,CY,Z,W,H,lod,ruht);
+   if(VERKEHR&&!R&&lod<=VK_BIS){verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,W/2*Z,H/2*Z,ruht)}if(WEGK)WEGK.malen(1,CX,CY,Z,W,H,lod,ruht);if(NWEG)NWEG.malen(CX,CY,Z,W,H,lod,false)}
   if(marke){var p=bei(marke.x,marke.y);if(p)kreuz(p[0],p[1])}}
  // Antippen auf GK: gleiche Antworten wie bisher in den Fernstufen, auf dem Globus ebenso (kein Sprung mehr). w = Feld der Welt oder null, t = Schild oder Stadt unter dem Finger
- function gkTipp(cx,cy,w,t){var eben=GA.eben();if(eben&&WEGK&&!wahl&&WEGK.tipp(cx,cy))return;if(wahl){if(w)wahl.beiTipp(w.x,w.y);return}
-  if(eben&&SUK&&!WZ_AKTIV()&&SUK.bei(cx,cy))return;if(eben&&NWEG&&!WZ_AKTIV()&&NWEG.bei(cx,cy))return;if(eben&&VERKEHR&&o.beiVerkehr&&!WZ_AKTIV()){var v=verkehrBei(cx,cy);if(v&&o.beiVerkehr(v)!==false)return}
+ function gkTipp(cx,cy,w,t){var eben=GA.eben(),R=gkReis(),q=cv.getBoundingClientRect();if(eben&&WEGK&&!wahl&&WEGK.tipp(cx,cy))return;if(wahl){if(w)wahl.beiTipp(w.x,w.y);return}
+  if((eben||R&&!glob&&cam.lod<=VK_BIS)&&SUK&&!WZ_AKTIV()&&SUK.bei(cx,cy))return;if(eben&&NWEG&&!WZ_AKTIV()&&NWEG.bei(cx,cy))return;if((eben||R&&!glob&&cam.lod<=VK_BIS)&&VERKEHR&&o.beiVerkehr&&!WZ_AKTIV()){var v=R?R.bei(cx-q.left,cy-q.top):verkehrBei(cx,cy);if(v&&o.beiVerkehr(v)!==false)return}
   if(t&&t.ludus&&o.beiLudus&&o.beiLudus()!==false)return;if(t&&t.ort>=0&&N7B2&&o.beiStadt){frage('stadt',{k:t.ort}).then(function(a){if(a&&a.ort)o.beiStadt(a.ort)});return}
+  if(R&&!glob&&HWEG&&HWEG.tippGK&&HWEG.tippGK(cx-q.left,cy-q.top))return;      // GK42: Handelsweg unter dem Finger
   if(GA.strasse(cx,cy))return;      // GK33
   if(w&&o.beiReich)frage('reich',{x:w.x,y:w.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse,w.x,w.y,!glob&&cam.lod<=6?Math.max(10,Math.pow(2,cam.lod)*.9):0)})}
 
@@ -749,7 +758,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var SUK=null, SUM=null, SUL=false;
  function suche(m){if(tot||/[?&]tf5?=0(?![0-9])/.test(location.search))return;SUM=m;if(SUK){SUK.meld(m);return}if(!m||!m.trupp||SUL||!kern||!kern.suche)return;SUL=true;var s=document.createElement('script');s.src=BASIS+'suchkarte.js?v='+V;
   s.onload=function(){if(tot||!window.AT3SUCHKARTE)return;SUK=window.AT3SUCHKARTE.start({g:g,cv:cv,S:S,V:V,BASIS:BASIS,WX:WX,umX:umX,kern:kern,FK:FK,hoeheBei:RHAPI.hoeheBei,cam:RHAPI.cam,tick:RHAPI.tick,pal:RHAPI.pal,verdeckt:RHAPI.verdeckt,zf:RHAPI.zf,plan:RHAPI.plan,punkt:punktBild,wildBlatt:wildBlatt,
-    laeuft:function(){return PLZ.fest!=null||PLZ.v>0&&performance.now()-PLZ.at<1000},meerBei:function(x,y){return meerBei(x,y)},globus:function(){return !!glob},objekte:function(){return FOBJ||NOBJ||{}},arten:function(){return WART},blatt:function(id){return WBL[id]||null},fig:function(id){return FIG.get(id)||null},pbild:function(){return PBILD},
+    laeuft:function(){return PLZ.fest!=null||PLZ.v>0&&performance.now()-PLZ.at<1000},strassen:gkReis,gkSicht:function(){return !!(GA&&GA.sicht&&gkReis())},meerBei:function(x,y){return meerBei(x,y)},globus:function(){return !!glob},objekte:function(){return FOBJ||NOBJ||{}},arten:function(){return WART},blatt:function(id){return WBL[id]||null},fig:function(id){return FIG.get(id)||null},pbild:function(){return PBILD},
     folgeAus:function(){if(NWEG)NWEG.folgen(false);if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},blick:function(x,y){if(glob||wahl)return;cam.x=umX(x);cam.y=halteY(y);blick()}});SUK.meld(SUM)};
   s.onerror=function(){setTimeout(function(){SUL=false;suche(SUM)},5000)};document.head.appendChild(s)}
  addEventListener('at3:suche',function(e){suche(e.detail)});setTimeout(function(){if(!SUM&&kern&&kern.zustand&&kern.zustand.suche)suche(kern.zustand.suche)},0);

@@ -20,12 +20,13 @@ function BAU(){return mod('AT3BAU','bau.js')}
 var AUS=!!(root.location&&/[?&](ws[02]?=0|park=1)\b/.test(root.location.search||''));
 var AUS9=!!(root.location&&/[?&]ws9a?=0(?![0-9])/.test(root.location.search||''));
 var AUS9B=!!(root.location&&/[?&]ws9b=0(?![0-9])/.test(root.location.search||''));
+var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU4: keine neuen Gürtel
 var STAND=1,TAG=12000,M31=2147483647,DAILY=10,SHELF=10,MAX_AUS=400,NAME='Grom Ironeye';
 var MAT=['leather','medium','metal'];
 var SORTEN=['dagger','short','gladius','long','axe','doubleaxe','club','mace','hammer','spear','trident','halberd','greatsword','javelin','throwaxe','net'].map(function(d){return 'weapon/'+d})
  .concat(['helm','chestplate','leftarm','rightarm','leftleg','rightleg','leftshoulder','rightshoulder'].map(function(d){return 'armor/'+d}),['buckler','smallshield','roundshield','scutum','tower'].map(function(d){return 'shield/'+d}),['armor/belt']);      // GU1: der Gürtel steht am Ende, sonst verschöbe sich Groms gewürfeltes Können
-// GU1: Grom kennt Gürtel der Güte 0 in jedem Material, schmiedet aber noch keine (seine Stücke bleiben genau die alten). GU4 schaltet sie frei, dann mit ?gu=0 als Notausschalter
-function schmiedet(k){return k!=='armor/belt'}
+// GU4: Grom schmiedet Gürtel wie jede andere Rüstung (einer von neun Plätzen). Mit ?gu=0 keine, dann sind seine Stücke genau die von vor GU4
+function schmiedet(k){return !AUSGU||k!=='armor/belt'}
 // Alle Rezepte, Kennung wie 1.0 recipeId: Art/Sorte/Güte, bei Rüstung dazu das Material
 var REZ=Object.create(null);SORTEN.forEach(function(k){var t=k.split('/');for(var q=0;q<7;q++)(t[0]==='armor'?MAT:['']).forEach(function(m){REZ[k+'/'+q+(m?'/'+m:'')]={kind:t[0],def:t[1],q:q,m:m,sorte:k}})});
 

@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='1a6137bb', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='87f68b0e', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -159,6 +159,6 @@ function HUAUS(){return ((location.search||'').match(/[?&]hu([0-9]+[a-z]?)?=0(?!
 // TF3a: Notausschalter der Phase TF (?tf=0, ?tf0=0, ?tf3a=0 …) an den Weltkern
 function TFAUS(){return ((location.search||'').match(/[?&]tf([0-9]+[a-z]?)?=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}
 // WS0: Notausschalter der Phase WS (?ws=0, ?ws0=0, ?ws3=0 …) an den Weltkern (waffen.js und die folgenden Schritte lesen dort self.location)
-function WSAUS(){return ((location.search||'').match(/[?&]((ws|wk|mv|bd|ng)[0-9]*[ab]?|th8?)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}      // WK0, WK1: ?wk=0, ?wk0=0, ?wk1=0 …, TH8: ?th=0, ?th8=0 gleich mit · BD1: ?bd=0, ?bd1=0 · NG1: ?ng=0, ?ng1=0
+function WSAUS(){return ((location.search||'').match(/[?&]((ws|wk|mv|bd|ng|gu)[0-9]*[ab]?|th8?)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}      // WK0, WK1: ?wk=0, ?wk0=0, ?wk1=0 …, TH8: ?th=0, ?th8=0 gleich mit · BD1: ?bd=0, ?bd1=0 · NG1: ?ng=0, ?ng1=0 · GU4: ?gu=0, ?gu3=0
 // LW3b: Notausschalter der Phase LW (?lw1a=0, ?lw3b=0 …) auch an den Weltkern (verkehr.js, strassenlinie.js lesen dort self.location; vorher kamen sie nicht an)
 function LWAUS(){return ((location.search||'').match(/[?&]lw[0-9][a-z0-9]*=0/g)||[]).filter(function(x){return !/lw3a=/.test(x)}).join('').replace(/\?/g,'&')}
