@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<!-- WAS DIE DATEI TUT: LUDUS-LEISTUNGSTEST (Master-Editor → Prüfen & Kosten, Wunsch Thomas 22.12.2026). Lädt das echte Spiel ohne Spielstand (index.html?nosave=1&vb=1) in einen Rahmen, zeigt also immer
+den aktuellen Ludus, und setzt über L4.figur zusätzliche Besucher hinein: Regler 0 bis 2.000, Messlauf in Stufen (ruhig und beim Wischen), Ergebnis kopieren, teilen, als Datei oder Bild. Die Testbesucher
+sind die Originalfiguren vom Markt (AT3KUNDEN.streifen) und laufen nur über das Wegnetz des Ludus. Sie kaufen nichts, reden nicht und weichen nicht aus: gemessen wird das Zeichnen, nicht die Wirtschaft.
+Das Spiel weiß nichts von dieser Seite, nichts wird gespeichert. Kosten im Spiel: keine. Werkzeug tests/at3-ludus-leistung.cjs. -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>AT3 · Ludus-Leistungstest</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="editor.css?v=76dfff15">
+<style>
+html,body{height:100%;overflow:hidden}body{display:block;padding:0;min-height:0}
+#spiel{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--nacht)}
+#tafel{position:fixed;left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:5;padding:8px 10px;max-height:72dvh;overflow:auto;overscroll-behavior:contain}
+#tafel .zeile{display:flex;gap:6px;align-items:center;margin-top:6px}
+#tafel .knopf{min-height:44px;padding:8px 10px;font-size:18px;text-align:center}
+#tafel .knopf:disabled{opacity:.5}
+#tafel .knopf:focus-visible,#regler:focus-visible{outline:3px solid var(--blut);outline-offset:1px}
+.breit{flex:1}.kopfz{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#live{font-size:17px;flex:1;min-width:0}#live b{font-weight:normal;color:var(--blut);font-size:22px}
+#regler{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--blut)}
+#anzahl{font-size:24px;color:var(--blut);min-width:3.2em;text-align:right}
+#stufen{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px}#stufen .knopf{padding:6px 0;font-size:17px}
+#gitter{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+#tafel.zu .auf{display:none}
+#fortschritt{height:8px;background:var(--papier2);margin-top:6px}#fortschritt i{display:block;height:100%;width:0;background:var(--blut)}
+#ergebnis table{margin-top:4px}#ergebnis .gruen{color:var(--gut)}#ergebnis .gelb{color:#7a4a00}#ergebnis .rot{color:var(--blut)}
+#ergebnis td,#ergebnis th{font-variant-numeric:tabular-nums;white-space:nowrap}
+#text{width:100%;height:130px;font:15px var(--schrift);margin-top:6px;background:#f6ecd0;color:var(--tinte);border:2px solid var(--rand)}
+label.w{display:flex;align-items:center;gap:6px;min-height:44px}select{font:inherit;min-height:44px;background:var(--knopf);color:var(--tinte);border:2px solid var(--rand)}
+</style></head>
+<body>
+<iframe id="spiel" title="Aktueller Ludus ohne Spielstand"></iframe>
+<section id="tafel" class="papier" aria-label="Leistungstest">
+ <div class="kopfz"><div id="live">Der Ludus wird geladen …</div><button class="knopf" id="klapp" aria-expanded="true" aria-controls="tafel">Zuklappen</button></div>
+ <div class="zeile"><button class="knopf" id="weniger" aria-label="10 Besucher weniger" disabled>−</button><input type="range" id="regler" min="0" max="2000" step="10" value="0" aria-label="Zusätzliche Besucher" disabled><button class="knopf" id="mehr" aria-label="10 Besucher mehr" disabled>+</button><span id="anzahl">0</span></div>
+ <div id="fortschritt" hidden><i></i></div>
+ <div class="auf">
+  <div id="stufen"></div>
+  <div class="zeile"><label class="w">Blick <select id="blick"><option value="alles">ganzer Ludus</option><option value="mitte" selected>normal</option><option value="nah">nah</option></select></label>
+   <label class="w">Figuren <select id="arten"><option value="14" selected>14 Bilder</option><option value="56">56 Bilder</option></select></label></div>
+  <div class="zeile"><button class="knopf breit" id="lauf" disabled>Messlauf starten</button><button class="knopf breit" id="jetzt" disabled>Nur diese Zahl messen</button></div>
+  <p class="leise" id="meldung" aria-live="polite">Das Handy bitte nicht sperren, solange gemessen wird.</p>
+  <div id="ergebnis"></div>
+  <div id="export" hidden><div id="gitter"><button class="knopf" id="kopieren">Für den Chat kopieren</button><button class="knopf" id="teilen">Teilen</button><button class="knopf" id="datei">Als Datei (JSON)</button><button class="knopf" id="bild">Bild mit Werten</button></div>
+   <textarea id="text" readonly aria-label="Ergebnis als Text" hidden></textarea></div>
+ </div>
+</section>
+<script>
+(function(){'use strict';
+var V='76dfff15',$=function(id){return document.getElementById(id)},Q=new URLSearchParams(location.search);
+var MAX=2000,STUFEN=[0,50,100,250,500,1000,2000],LAUF=[0,50,100,200,400,700,1000,1500,2000];
+if(Q.has('lauf'))LAUF=Q.get('lauf').split(',').map(Number).filter(function(n){return n>=0&&n<=MAX});      // für den Test: kurzer Lauf
+var RUHE_S=1,MESS_S=+Q.get('sek')||3,ABBRUCH_FPS=8,TEMPO=34,GRUEN={fps:50,p95:25},GELB={fps:28,p95:50};      // Vorschläge (Regel 11)
+var F=$('spiel'),W=null,L4=null,bereit=false,messung=false,stopp=false,warnung='';
+var B=[],BILDER=[],laedt=null,gewuenscht=0,rechenMs=0,rechenN=0,ERG=null;
+F.src='index.html?nosave=1&vb=1'+(V.charAt(0)==='_'?'':'&b='+V);
+
+// ── Figuren: Originalkunden des Marktes, verschiedene Namen ergeben verschiedene Leute ──
+function bilderLaden(soll){if(laedt)return laedt.then(function(){return bilderLaden(soll)});if(BILDER.length>=soll)return Promise.resolve();
+ var A=Object.keys(W.AT3KUNDEN.LOOK);laedt=(function weiter(){if(BILDER.length>=soll)return Promise.resolve();var i=BILDER.length;
+  return W.AT3KUNDEN.streifen({art:A[i%A.length],name:'Testbesucher '+i,kauft:[]},null).then(function(b){BILDER.push(b);return new Promise(function(ok){setTimeout(ok,15)})}).then(weiter)})();
+ return laedt.then(function(){laedt=null},function(e){laedt=null;throw e})}
+function bilderMB(){var n=0;BILDER.forEach(function(b){n+=b.bild.width*b.bild.height*4});return n/1048576}
+
+// ── Besucher: laufen von Wegknoten zu Wegknoten, jeder mit eigener Spur und eigenem Tempo ──
+var KANTEN=[],LAENGE=0;
+function netzLesen(){var N=L4.netz();KANTEN=[];LAENGE=0;N.knoten.forEach(function(k){(N.nach[k.id]||[]).forEach(function(e){if(k.id<e[0]){var z=N.map[e[0]],l=Math.hypot(z.x-k.x,z.y-k.y);if(l>1){LAENGE+=l;KANTEN.push({a:k,b:z,bis:LAENGE})}}})})}
+function strecke(v,a,b,s){v.a=a;v.b=b;v.l=Math.hypot(b.x-a.x,b.y-a.y)||1;v.s=s;v.nx=-(b.y-a.y)/v.l;v.ny=(b.x-a.x)/v.l;if(Math.abs(b.x-a.x)>4)v.dir=b.x<a.x?1:0}
+function neuer(i){var r=Math.random()*LAENGE,k=KANTEN[0];for(var j=0;j<KANTEN.length;j++)if(KANTEN[j].bis>=r){k=KANTEN[j];break}
+ var v={tempo:TEMPO*(.75+Math.random()*.5),spur:(Math.random()*2-1)*13,weg:Math.random()*60,steht:0,dir:0,nr:i,bild:i};if(Math.random()<.5)strecke(v,k.a,k.b,0);else strecke(v,k.b,k.a,0);v.s=Math.random()*v.l;
+ var f=v.f={id:'test-besucher-'+i,art:'testbesucher',x:0,y:0,fy:0,bw:36,bh:96,male:function(g){var b=BILDER[v.bild%BILDER.length],c=v.steht>0?8:(v.weg/6|0)%8;g.drawImage(b.bild,c*b.cw,v.dir*b.ch,b.cw,b.ch,f.x-b.ax,f.fy-b.ay,b.cw,b.ch)}};
+ lage(v);L4.figur(f);return v}
+function lage(v){var u=v.s/v.l,rand=Math.min(1,v.s/20,(v.l-v.s)/20),t=(v.a.id.slice(0,2)==='t-'||v.b.id.slice(0,2)==='t-')?rand:1;      // vor Türen auf die Wegmitte
+ v.f.x=Math.round(v.a.x+(v.b.x-v.a.x)*u+v.nx*v.spur*t);v.f.y=v.f.fy=Math.round(v.a.y+(v.b.y-v.a.y)*u+v.ny*v.spur*t)}
+function naechste(v){var N=L4.netz(),L=N.nach[v.b.id]||[],z=v.b,her=v.a,A=L.filter(function(e){return e[0]!==her.id}),e=A.length?A[Math.random()*A.length|0]:null;strecke(v,z,e?N.map[e[0]]:her,0)}
+function schritt(dt){var t0=performance.now();for(var i=0;i<B.length;i++){var v=B[i];if(v.steht>0){v.steht-=dt;continue}var d=v.tempo*dt;v.weg+=d;v.s+=d;
+  if(v.s>=v.l){v.spur=-v.spur;naechste(v);if(Math.random()<.18)v.steht=1+Math.random()*3}lage(v)}rechenMs+=performance.now()-t0;rechenN++}
+function setzen(n){n=Math.max(0,Math.min(MAX,Math.round(n)));gewuenscht=n;$('regler').value=n;$('anzahl').textContent=n.toLocaleString('de-DE');if(!L4||!BILDER.length)return;
+ while(B.length>n)L4.entferne(B.pop().f.id);while(B.length<n)B.push(neuer(B.length))}
+
+// ── Blick ──
+function blick(art){if(!L4)return;var k=L4.kamera();L4.kamera(art==='alles'?{x:800,y:1024,z:k.zmin}:{x:800,y:1050,z:art==='nah'?1.6:.55})}
+
+// ── Bildtakt ──
+var zeiten=null,letzt=0,offenDt=0,wisch=0,wischT=0,anzeige=0,ring=[];
+function takt(t){requestAnimationFrame(takt);var d=letzt?t-letzt:0;letzt=t;if(!d||!L4)return;
+ if(document.hidden){return}
+ if(zeiten)zeiten.push(d);ring.push(d);if(ring.length>90)ring.shift();
+ if(wisch){wischT+=Math.min(d,100)/1000;L4.kamera({x:800+520*Math.sin(wischT*.9),y:1024+620*Math.sin(wischT*.63)})}
+ if(L4.laeuft()){offenDt+=Math.min(d,250);if(offenDt>=30){schritt(offenDt/1000);offenDt=0}}
+ if(t-anzeige>500){anzeige=t;live()}}
+requestAnimationFrame(takt);
+function live(){if(!bereit)return;var s=0;ring.forEach(function(x){s+=x});var fps=s?Math.round(ring.length*1000/s):0;
+ $('live').innerHTML='<b>'+fps+'</b> Bilder/s · Zeichnen '+zahl(L4.mess.gesamt)+' ms<br>'+B.length.toLocaleString('de-DE')+' Testbesucher + '+(L4.figuren().length-B.length)+' vom Ludus'}
+function zahl(x,k){return(+x||0).toFixed(k==null?1:k).replace('.',',')}
+function warte(s){return new Promise(function(ok){setTimeout(ok,s*1000)})}
+
+// ── Messen ──
+function ampel(m){return m.fps>=GRUEN.fps&&m.p95<=GRUEN.p95?'grün':m.fps>=GELB.fps&&m.p95<=GELB.p95?'gelb':'rot'}
+function messe(art){L4.messNeu();rechenMs=rechenN=0;zeiten=[];wisch=art==='wischen'?1:0;var t0=performance.now();
+ return warte(MESS_S).then(function(){var z=zeiten,M=L4.mess,sek=(performance.now()-t0)/1000;zeiten=null;wisch=0;var s=z.slice().sort(function(a,b){return a-b}),sum=z.reduce(function(a,b){return a+b},0),q=function(p){return s.length?s[Math.min(s.length-1,Math.floor(s.length*p))]:0};
+  var r={art:art,fps:sum?z.length*1000/sum:0,p95:q(.95),max:s.length?s[s.length-1]:0,ruckler:z.filter(function(x){return x>50}).length,ludusBilder:M.n/sek,zeichnen:M.gesamt,zeichnenMax:M.max,figuren:M.figuren,haeuser:M.bilder,leben:M.leben,boden:M.boden,flaeche:M.flaeche,rechnen:rechenN?rechenMs/rechenN:0};
+  r.ampel=ampel(r);return r})}
+function stufe(n,arten){setzen(n);blick($('blick').value);return warte(RUHE_S).then(function(){var E={besucher:n,figurenGesamt:L4.figuren().length};
+  return arten.reduce(function(p,a){return p.then(function(){if(stopp)return;if(a==='wischen')return messe(a).then(function(m){E[a]=m;blick($('blick').value)});return messe(a).then(function(m){E[a]=m})})},Promise.resolve()).then(function(){return E})})}
+function geraet(){var n=navigator,f=W;return{browser:n.userAgent,bildschirm:innerWidth+' × '+innerHeight,pixeldichte:devicePixelRatio||1,kerne:n.hardwareConcurrency||null,speicherGB:n.deviceMemory||null,karte:L4._cv().width+' × '+L4._cv().height,maxBeruehrung:n.maxTouchPoints||0}}
+function sperren(an){messung=an;['regler','weniger','mehr','jetzt','blick','arten'].forEach(function(i){$(i).disabled=an});[].forEach.call($('stufen').children,function(b){b.disabled=an});$('lauf').textContent=an?'Abbrechen':'Messlauf starten';$('fortschritt').hidden=!an;
+ $('tafel').classList.toggle('zu',an);klappText();if(!an)$('lauf').disabled=!bereit}
+function start(zahlen){if(messung){stopp=true;return}stopp=false;warnung='';sperren(true);var vorher=gewuenscht,i=0,lock=null;
+ ERG={werkzeug:'Ludus-Leistungstest',stand:V,zeit:new Date().toISOString(),blick:$('blick').options[$('blick').selectedIndex].text,messSekunden:MESS_S,geraet:geraet(),stufen:[],ende:'vollständig'};
+ var wach=navigator.wakeLock?navigator.wakeLock.request('screen').then(function(l){lock=l},function(){}):Promise.resolve();
+ return wach.then(function(){return bilderLaden(+$('arten').value)}).then(function weiter(){if(stopp){ERG.ende=warnung||'abgebrochen';return}if(i>=zahlen.length)return;$('fortschritt').firstChild.style.width=Math.round(i/zahlen.length*100)+'%';
+   return stufe(zahlen[i++],['ruhig','wischen']).then(function(E){if(!stopp&&E.wischen){ERG.stufen.push(E);if(Math.min(E.ruhig.fps,E.wischen.fps)<ABBRUCH_FPS){ERG.ende='früh beendet, unter '+ABBRUCH_FPS+' Bilder/s';return}}return weiter()})})
+  .catch(function(e){ERG.ende='Fehler: '+(e&&e.message||e);console.error(e)}).then(function(){wisch=0;zeiten=null;if(lock)lock.release().catch(function(){});ERG.figurenBilder=BILDER.length;ERG.speicherMB={ludus:L4.speicher()/1048576,besucher:bilderMB()};
+   setzen(vorher);blick($('blick').value);sperren(false);zeigen()})}
+function grenze(art){var g=null;for(var i=0;i<ERG.stufen.length;i++){if(ERG.stufen[i][art].ampel!=='grün')return g;g=ERG.stufen[i].besucher}return g}
+function grenzeText(art){var g=grenze(art),l=ERG.stufen[ERG.stufen.length-1];return g==null?'schon bei '+ERG.stufen[0].besucher+' Besuchern nicht flüssig':g===l.besucher?'flüssig bis '+g+' (mehr nicht gemessen)':'flüssig bis '+g}
+function sparsam(){var e=ERG.stufen[0];return e&&e.besucher===0&&e.ruhig.fps<40?'Hinweis: Schon der leere Ludus läuft mit '+Math.round(e.ruhig.fps)+' Bildern/s. Bitte prüfen, ob der Energiesparmodus an ist.':''}
+function zeigen(){if(!ERG)return;var h='';if(ERG.stufen.length){h='<table class="tabelle"><tr><th>Besucher</th><th>Ruhig</th><th>Wischen</th><th>Zeichnen</th></tr>'+ERG.stufen.map(function(E){var z=function(m){return'<td class="'+m.ampel.replace('ü','ue')+'">'+Math.round(m.fps)+' · '+m.ampel+'</td>'};
+   return'<tr><td>'+E.besucher+'</td>'+z(E.ruhig)+z(E.wischen)+'<td>'+zahl(E.ruhig.zeichnen)+' / '+zahl(E.wischen.zeichnen)+' ms</td></tr>'}).join('')+'</table><p>Ruhig: '+grenzeText('ruhig')+'.<br>Beim Wischen: '+grenzeText('wischen')+'.</p>'+(sparsam()?'<p class="witz">'+sparsam()+'</p>':'')}
+ $('ergebnis').innerHTML=h;$('meldung').textContent=ERG.ende==='vollständig'?'Fertig. Zahlen sind Bilder pro Sekunde.':'Messung '+ERG.ende+'.';$('export').hidden=!ERG.stufen.length;$('text').hidden=true}
+function text(){var g=ERG.geraet,Z=['LUDUS-LEISTUNGSTEST · Arena Theory III','Stand '+ERG.stand+' · '+ERG.zeit+' · '+ERG.ende,'Gerät: '+g.browser,'Bildschirm '+g.bildschirm+' · Dichte '+g.pixeldichte+' · Karte '+g.karte+' · Kerne '+(g.kerne||'?')+' · Speicher '+(g.speicherGB?g.speicherGB+' GB':'unbekannt'),
+  'Blick: '+ERG.blick+' · '+ERG.figurenBilder+' Figurenbilder · Bilder im Speicher: Ludus '+zahl(ERG.speicherMB.ludus)+' MB, Besucher '+zahl(ERG.speicherMB.besucher)+' MB','','Besucher | Lage | Bilder/s | 95 % unter ms | längstes ms | Ruckler >50 ms | Ludus-Bilder/s | Zeichnen Ø ms | Zeichnen max ms | davon Figuren ms | Laufen rechnen ms | Ampel'];
+ ERG.stufen.forEach(function(E){['ruhig','wischen'].forEach(function(a){var m=E[a];Z.push([E.besucher,a,Math.round(m.fps),zahl(m.p95),zahl(m.max),m.ruckler,Math.round(m.ludusBilder),zahl(m.zeichnen,2),zahl(m.zeichnenMax),zahl(m.figuren,2),zahl(m.rechnen,2),m.ampel].join(' | '))})});
+ Z.push('','Ruhig: '+grenzeText('ruhig')+'. Wischen: '+grenzeText('wischen')+'.');if(sparsam())Z.push(sparsam());Z.push('Testbesucher laufen nur, sie kaufen und reden nicht. Ampel: grün ab '+GRUEN.fps+' Bildern/s, gelb ab '+GELB.fps+'.');return Z.join('\n')}
+
+// ── Export ──
+function sage(s){$('meldung').textContent=s}
+function textZeigen(){var t=$('text');t.value=text();t.hidden=false;t.focus();t.select();return t}
+function kopieren(){var p=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text()):Promise.reject();return p.then(function(){sage('Kopiert. Jetzt im Chat einfügen.')},function(){textZeigen();var ok=false;try{ok=document.execCommand('copy')}catch(e){}sage(ok?'Kopiert. Jetzt im Chat einfügen.':'Kopieren ging nicht von selbst. Der Text ist markiert, bitte von Hand kopieren.')})}
+function name(e){return'ludus-leistung-'+ERG.zeit.slice(0,16).replace(/[:T]/g,'-')+'.'+e}
+function laden(blob,n){var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},20000);sage('Gespeichert als '+n+'. Die Datei kann in den Chat.')}
+function bild(){var Q=L4._cv(),b=900,zh=30,Z=ERG.stufen,h0=Math.round(b*Math.min(1.1,Q.height/Q.width)),c=document.createElement('canvas');c.width=b;c.height=h0+150+zh*(Z.length+1);var g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ g.fillStyle='#e2cc9a';g.fillRect(0,0,c.width,c.height);L4._render(g,{cam:L4.kamera(),bw:b,bh:h0,dpr:b/L4.kamera().cw,t:performance.now()/1000});g.setTransform(1,0,0,1,0,0);g.fillStyle='#e2cc9a';g.fillRect(0,h0,b,c.height-h0);
+ g.textBaseline='top';g.textAlign='left';g.fillStyle='#6a0c06';g.font='30px "AT3 Text",monospace';g.fillText('Ludus-Leistungstest · Stand '+ERG.stand,20,h0+12);g.fillStyle='#2a1608';g.font='22px "AT3 Text",monospace';g.fillText('Ruhig: '+grenzeText('ruhig'),20,h0+50);g.fillText('Wischen: '+grenzeText('wischen'),20,h0+76);
+ var y=h0+116,X=[20,200,430,660];['Besucher','Ruhig','Wischen','Zeichnen'].forEach(function(s,i){g.fillText(s,X[i],y)});Z.forEach(function(E,k){y=h0+116+zh*(k+1);g.fillStyle='#2a1608';g.fillText(String(E.besucher),X[0],y);g.fillText(zahl(E.ruhig.zeichnen)+' / '+zahl(E.wischen.zeichnen)+' ms',X[3],y);[E.ruhig,E.wischen].forEach(function(m,i){g.fillStyle={'grün':'#3c5a1e',gelb:'#7a4a00',rot:'#6a0c06'}[m.ampel];g.fillText(Math.round(m.fps)+'/s · '+m.ampel,X[i+1],y)})});
+ c.toBlob(function(x){if(x)laden(x,name('png'));else sage('Das Bild ging nicht.')},'image/png')}
+$('kopieren').onclick=kopieren;
+$('teilen').onclick=function(){if(!navigator.share)return kopieren();navigator.share({title:'Ludus-Leistungstest',text:text()}).catch(function(e){if(e&&e.name!=='AbortError')kopieren()})};
+$('datei').onclick=function(){laden(new Blob([JSON.stringify(ERG,null,1)],{type:'application/json'}),name('json'))};
+$('bild').onclick=bild;
+
+// ── Bedienung ──
+STUFEN.forEach(function(n){var b=document.createElement('button');b.className='knopf';b.textContent=n;b.disabled=true;b.setAttribute('aria-label',n+' Besucher');b.onclick=function(){setzen(n)};$('stufen').appendChild(b)});
+$('regler').oninput=function(){$('anzahl').textContent=(+this.value).toLocaleString('de-DE')};$('regler').onchange=function(){setzen(+this.value)};
+$('weniger').onclick=function(){setzen(gewuenscht-10)};$('mehr').onclick=function(){setzen(gewuenscht+10)};
+$('blick').onchange=function(){blick(this.value)};
+$('arten').onchange=function(){var n=+this.value;if(n<BILDER.length)BILDER.length=n;sage('Figuren werden gezeichnet …');bilderLaden(n).then(function(){sage(BILDER.length+' verschiedene Figuren, '+zahl(bilderMB())+' MB.')},function(e){sage('Figuren gingen nicht: '+e.message)})};
+$('lauf').onclick=function(){start(LAUF)};$('jetzt').onclick=function(){start([gewuenscht])};
+function klappText(){var zu=$('tafel').classList.contains('zu');$('klapp').textContent=messung?'Abbrechen':zu?'Aufklappen':'Zuklappen';$('klapp').setAttribute('aria-expanded',String(!zu))}
+$('klapp').onclick=function(){if(messung){stopp=true;return}$('tafel').classList.toggle('zu');klappText()};
+document.addEventListener('visibilitychange',function(){letzt=0;ring=[];if(document.hidden&&messung){warnung='abgebrochen, weil die Seite verdeckt war';stopp=true}});
+
+// ── Warten, bis der aktuelle Ludus steht (alles vorgezeichnet, Marktfiguren da) ──
+var seit=0,t0=performance.now(),uhr=setInterval(function(){try{W=F.contentWindow;var l=W&&W.L4;if(l&&l._cv&&l._cv()&&W.AT3KUNDEN&&W.AT3SPIEL&&W.AT3SPIEL.kern&&W.AT3SPIEL.kern()){
+   var o=l._offen();if(o){seit=0;$('live').textContent='Der Ludus wird gezeichnet … noch '+o+' Teile';return}if(!seit)seit=performance.now();if(performance.now()-seit<3000)return;
+   clearInterval(uhr);L4=l;netzLesen();$('live').textContent='Besucher ziehen sich an …';bilderLaden(+$('arten').value).then(function(){bereit=true;sperren(false);blick('mitte');setzen(0);window.TEST_BEREIT=true},function(e){$('live').textContent='Die Besucherfiguren gingen nicht: '+(e&&e.message||e)});return}}catch(e){console.error(e)}
+  if(performance.now()-t0>120000){clearInterval(uhr);$('live').textContent='Der Ludus kam nach zwei Minuten nicht. Bitte die Seite neu laden.'}},300);
+window.LUDUS_TEST={setzen:setzen,start:start,ergebnis:function(){return ERG},text:function(){return text()},ludus:function(){return L4},besucher:function(){return B}};
+})();
+</script>
+</body></html>
