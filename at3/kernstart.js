@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='00efc84e', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='2174b1bb', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -30,7 +30,7 @@ function starten(opt){opt=opt||{};
   // G5b: Bauvorschau (bau.js pruefen im Weltkern, ändert nichts): {ok, grund, kosten, felder, …}
   glaDaten:function(wo){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'glaDaten',id:id,wo:wo})})},      // G9c1
   wegelager:function(){return H.glaDaten({wegelager:1})},      // WL3: Bande an der Straße mit Fund, Gruppe, Kämpfern, Versteck (null = noch nie eine)
-  raubzug:function(){return H.glaDaten({raubzug:1})},      // RZ1: Raubzug mit Ziel, Trupp, Karren, Platz, Berichten, im Kampf mit Kämpfern (null = noch nie einer)
+  raubzug:function(o){return H.glaDaten(Object.assign({raubzug:1},o||{}))},      // RZ1 (RZ8: {stueck:1} = dazu das Kartenstück): Raubzug mit Ziel, Trupp, Karren, Platz, Berichten, im Kampf mit Kämpfern (null = noch nie einer)
   nacht:function(){return H.glaDaten({nacht:1})},      // NA2: Einsatz der Nachtarbeit mit Haus, Nacht N, Kampf und Kämpfern (null = noch nie einer)
   album:function(){return H.glaDaten({album:1})},      // CE1: Tieralbum mit allen Arten und Haken; nur die Prozentzahl: glaDaten({album:2})
   haehne:function(){return H.glaDaten({haehne:1})},      // HU2: Hahnenhof: Tagesangebot, eigene Hähne (schlank), Gefallene, letzte Quittung (null = abgeschaltet)

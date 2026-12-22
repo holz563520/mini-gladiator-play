@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='00efc84e', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='2174b1bb', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1157,9 +1157,12 @@ function l4Stadt(k){return KARTE.frage('stadt',{k:k}).then(function(a){return a&
 // geladen ist, zur Probe mit ?rz4=1 (es geht dann niemand los). Vorher bleibt alles wie bisher. Notausschalter ?rz4=0, ?rz=0
 var RZ4_AUS=/[?&]rz4?=0(?![0-9])/.test(location.search),RZ4_PROBE=/[?&]rz4=1(?![0-9])/.test(location.search),RZ4_TIP=null;
 function raubAn(){return !RZ4_AUS&&!ZIEL_AUS&&!!(KARTE&&KERN)&&(RZ4_PROBE||!!window.AT3RAUBLAUF)}
+// RZ8 (raublauf.js): vom Fernrohr bis zur Heimkehr. Gleich geladen, denn mit der Datei ist Plunder an; rechnet erst mit dem ersten Trupp. Notausschalter ?rz8=0, ?rz=0
+if(!/[?&]rz[1358]?=0(?![0-9])/.test(location.search)&&!RZ4_AUS&&!ZIEL_AUS)(function(){var meld=function(){if(KERN&&window.AT3RAUBLAUF)window.AT3RAUBLAUF.meld(KERN.zustand&&KERN.zustand.raubzug,{kern:KERN,seed:WSEED,json:holeJson,skript:skript,V:V,esc:esc,sprich:sprich,info:function(s){$('weltInfo').textContent=s}})};
+ window.addEventListener('at3:raubzug',meld);skript('raublauf.js','AT3RAUBLAUF').then(meld,function(e){console.warn('Raid:',e)})})();
 function raubOrt(r){return ortLaden().then(function(OD){var O=window.AT3ORTE,AP=window.AT3POSTEN;if(!r||!O||!AP||AP.AUS||!r.umg)return null;var b0=O.bilanz(WSEED,r.g0!=null&&r.g0!==r.g?Object.assign({},r,{g:r.g0}):r,OD),PO=AP.posten(WSEED,b0,r.umg,OD,r.punkt,r.fremd)||[],onm=b0.roh&&b0.roh.name||'';
  return{k:r.k,name:onm,posten:PO,namen:PO.map(function(q){return AP.name(q,onm,t)})}})}
-function raubOeffnen(opt){return skript('raubwahl.js','AT3RAUBWAHL').then(function(){return window.AT3RAUBWAHL.spiel({kern:KERN,json:holeJson,v:V,anschluss:anschluss,info:function(s){$('weltInfo').textContent=s},glad:function(){return GLAD},heim:function(){return mpParks()[0]||null},
+function raubOeffnen(opt){return skript('raubwahl.js','AT3RAUBWAHL').then(function(){return window.AT3RAUBWAHL.spiel({kern:KERN,seed:WSEED,json:holeJson,v:V,anschluss:anschluss,info:function(s){$('weltInfo').textContent=s},glad:function(){return GLAD},heim:function(){return mpParks()[0]||null},
  lauf:function(){return !!window.AT3RAUBLAUF},orte:function(h){return l4Orte(h,4,2)},ort:function(k){return l4Stadt(k).then(raubOrt)}},opt)})}
 // Karte angetippt (x, y Weltfeld, r Umkreis): Liegt dort ein Betrieb, geht gleich Trupp und Karren auf → Versprechen wahr
 function raubTipp(x,y,r){if(!raubAn()||x==null||!r)return Promise.resolve(false);var P={x:Math.floor(x),y:Math.floor(y)};return Promise.all([l4Orte(P,4,2),skript('raubwahl.js','AT3RAUBWAHL')]).then(function(a){return Promise.all(a[0].slice(0,3).map(function(e){return l4Stadt(e[0]).then(raubOrt)}))}).then(function(L){

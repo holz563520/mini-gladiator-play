@@ -23,6 +23,7 @@
  "ware.fremd": "Goods: ?",
  "wert.kurz": "{g} gold",
  "wert": "{g} gold a cart",
+ "wert.bis": "up to {g} gold a cart",
  "mehr": "+{n}",
  "heute": "scouted today",
  "gestern": "scouted yesterday",

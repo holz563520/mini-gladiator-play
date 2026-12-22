@@ -39,9 +39,11 @@ function dazu(Z){return function(W,D,oid){var da={};W.personen.forEach(function(
  var o={id:Z.obj.id,name:Z.obj.name,ort:oid,wachen:Z.obj.wachen|0,leute:Z.obj.leute.map(pid).filter(function(x){return da[x]})};if(Z.obj.typ)o.typ=Z.obj.typ;if(Z.obj.verdeckt)o.verdeckt=true;if(Z.obj.leiter&&da[Z.obj.leiter])o.leiter=Z.obj.leiter;
  var f=Z.art==='karawane'?'karawanen':'aussenposten';W[f]=(W[f]||[]).concat([o]);return W}}
 // ── v für dealwithit.js zeigen: Ort ohne Gebäude, nur die Leute des Ziels. o: {gold, esc, befehl, angriff, nachher}
+// RZ8: Angreifen am Außenposten läuft jetzt über Plunder (raublauf.js), hier bleiben Sabotage und bezahlte Räuber
+function ohneAlt(L){var N=root.AT3RAUBLAUF?L.filter(function(h){return h!=='angreifen'}):L;return N.length?N:L}
 function v(Z,D,o){o=o||{};return{k:Z.k,ortName:Z.name,ORT:{geb:[],chef:null,einw:Z.einw|0,dwi:D},GEB:{},extra:Z.extra,gold:o.gold!=null?o.gold:0,
  name:function(p){return p.name||pid(p.nr)},esc:o.esc||function(s){return String(s)},ziel:Z.ziel,gebName:function(){return ''},unterName:function(x){return x},
- befehl:o.befehl,nachher:o.nachher,angriff:o.angriff,punkt:Z.punkt,nur:Z.art==='aussenposten'?HANDLUNGEN.concat(POSTEN):HANDLUNGEN,dazu:dazu(Z)}}
+ befehl:o.befehl,nachher:o.nachher,angriff:o.angriff,punkt:Z.punkt,nur:Z.art==='aussenposten'?ohneAlt(HANDLUNGEN.concat(POSTEN)):HANDLUNGEN,dazu:dazu(Z)}}
 
 // ── Anzeige (nur im Browser): eigenes Fenster über der Karte. o: {kern, esc, json, laden (Deal with it laden), gold(), befehl, angriff}
 var UI={C:null,box:null};

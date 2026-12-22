@@ -82,7 +82,7 @@ function zielVon(art,id,nie){var DW=root.AT3DWI,SF=root.AT3SABFOLGEN,v=CAP.v;if(
  var zl={art:art,k:v.k|0,id:id,name:String(o.name||huebsch(o.typ||id)).slice(0,60),w:L.slice(0,MAXW).map(function(l){return[l.ware,Math.min(MAXM,l.menge|0),Math.round(l.menge*(PREIS[l.ware]||1)*hp*f)]})};
  zl.da=abziehen(L,(meldung()||{}).bz,schluessel(zl),tagJetzt(),Z.tage);return zl}      // w = voller Bestand (der Weltkern zieht die Beute selbst ab), da = was heute noch da ist
 // Knopf in der Vorschau (über lagerhaus.js losKnopf): Platzhalter, der sich füllt, sobald Ziele, Karren und Ochsen bekannt sind
-function passt(h,auf){var a=auf&&auf.ziel&&auf.ziel.art;return !AUS&&!!kern()&&(h==='ueberfall'&&a==='aussenposten'||h==='sabotage'&&a==='gebaeude')}
+function passt(h,auf){var a=auf&&auf.ziel&&auf.ziel.art;return !AUS&&!!kern()&&(h==='ueberfall'&&a==='aussenposten'&&!root.AT3RAUBLAUF/* RZ8: der eigene Karren fährt mit dem Raubzug, nicht mehr ohne Kampf */||h==='sabotage'&&a==='gebaeude')}
 function knopfHtml(h,auf){if(!passt(h,auf))return '';var key=auf.ziel.art+':'+auf.ziel.id;stat.knopf++;
  (root.setTimeout||function(f){f()})(function(){fuellen(key,auf.ziel.art,auf.ziel.id)},0);return '<div class="bz9" data-bz="'+ESC(key)+'"><p class="leise">'+ESC(t('pruefe'))+'</p></div>'}
 function box(key){var el=CAP.el;return el&&el.querySelector('[data-bz="'+key.replace(/"/g,'')+'"]')}

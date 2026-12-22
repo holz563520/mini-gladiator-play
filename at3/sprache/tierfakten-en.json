@@ -449,14 +449,96 @@
   {"t": "In the army it may get body armour and night-vision gear. You get a loincloth, and we want that back.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-belgian-malinois/"},
   {"t": "Named after Malines, the Belgian town it was bred in. You will be named on a small list, by the exit.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-belgian-malinois/"}
  ]},
- "hund.boxer": {"name": "Boxer"},
- "hund.amstaff": {"name": "American Staffordshire Terrier"},
- "hund.bulldogge": {"name": "English Bulldog"},
- "hund.greyhound": {"name": "Greyhound"},
- "hund.whippet": {"name": "Whippet"},
- "hund.galgo": {"name": "Spanish Greyhound"},
- "hund.windspiel": {"name": "Italian Greyhound"},
- "hund.bluthund": {"name": "Bloodhound"},
+ "hund.boxer": {"name": "Boxer", "fakten": [
+  {"t": "May be named after the way it fights with its front paws. Ours has never needed a second round.", "q": "https://www.akc.org/expert-advice/dog-breeds/boxer-history/"},
+  {"t": "In 1904 it was among the first breeds picked for police training in Germany. It still likes to search people. Thoroughly.", "q": "https://www.akc.org/expert-advice/dog-breeds/boxer-history/"},
+  {"t": "One named Rocky set a record in 2023: his tongue reached almost 14 cm past his nose. You are being tasted from over there.", "q": "https://www.dogster.com/dog-breeds/boxer-dog-facts/"}
+ ]},
+ "hund.amstaff": {"name": "American Staffordshire Terrier", "fakten": [
+  {"t": "One called Stubby is said to have caught a spy in the First World War and made sergeant. Yours expects a salute.", "q": "https://www.akc.org/expert-advice/dog-breeds/american-staffordshire-terrier-fun-facts/"},
+  {"t": "One called Sallie would not leave her wounded regiment at Gettysburg. Ours will not leave the wounded either. Different reasons.", "q": "https://www.akc.org/expert-advice/dog-breeds/american-staffordshire-terrier-fun-facts/"},
+  {"t": "One called Bud rode along on the first car trip across America in 1903. Ours goes as far as the chain. So far.", "q": "https://purina.com/dogs/dog-breeds/american-staffordshire-terrier"}
+ ]},
+ "hund.bulldogge": {"name": "English Bulldog", "fakten": [
+  {"t": "In 2015 one called Otto rode a skateboard between the legs of 30 people. Keep yours together.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-bulldog/"},
+  {"t": "Short legs, huge head: it swims about as well as an anvil. If it corners you, find a pond. We drained ours.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-bulldog/"},
+  {"t": "England banned bullbaiting in 1835 and it lost its only trade. We were hiring.", "q": "https://www.akc.org/expert-advice/dog-breeds/bulldog-history-a-wrinkle-in-time/"}
+ ]},
+ "hund.greyhound": {"name": "Greyhound", "fakten": [
+  {"t": "At full speed it spends up to three quarters of the time in the air. It comes down when it reaches you.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-greyhound/"},
+  {"t": "Does 48 km/h after three strides. You will still be on your first idea.", "q": "https://www.mentalfloss.com/animals/dogs/13-fast-facts-about-greyhounds"},
+  {"t": "Elizabeth I had a rule that the prey must get a head start. We read the rule out loud. That is your head start.", "q": "https://www.mentalfloss.com/animals/dogs/13-fast-facts-about-greyhounds"}
+ ]},
+ "hund.whippet": {"name": "Whippet", "fakten": [
+  {"t": "Raced by miners, who threw it at the track by collar and tail. It has wanted to throw a man ever since.", "q": "https://www.akc.org/expert-advice/dog-breeds/whippet-history-behind-the-small-racing-breed/"},
+  {"t": "One reportedly raced a pigeon and lost by two yards. It does not talk about the pigeon. Nor should you.", "q": "https://www.akc.org/expert-advice/dog-breeds/whippet-history-behind-the-small-racing-breed/"},
+  {"t": "Trained from a puppy to run flat out and bite a waving cloth. Nice tunic.", "q": "https://www.akc.org/expert-advice/dog-breeds/whippet-history-behind-the-small-racing-breed/"}
+ ]},
+ "hund.galgo": {"name": "Spanish Greyhound", "fakten": [
+  {"t": "A Spanish nobleman left his to another man in a will of 1081. Bring a will. You have less to leave.", "q": "https://europetnet.org/?p=2456"},
+  {"t": "Several medieval town laws in Spain punished anyone who killed one. There is no such law about you.", "q": "https://europetnet.org/?p=2456"},
+  {"t": "Can lie almost still for more than 15 hours a day. Your fight is booked for one of the others.", "q": "https://www.consumer.es/mascotas/galgo-espanol.html"}
+ ]},
+ "hund.windspiel": {"name": "Italian Greyhound", "fakten": [
+  {"t": "Frederick the Great took one to war and buried it himself. In 1991 he was finally laid beside it. You get the pit.", "q": "https://dogbreedinfo.com/italiangreyhound.htm"},
+  {"t": "Catherine the Great had hers buried in a palace park and copied in porcelain. We do not do that for staff.", "q": "https://dogsqueensland.org.au/Breeds/browse-all-breeds/51/Italian-Greyhound/"},
+  {"t": "In the 1800s a chieftain is said to have offered 200 cattle for a single one. Nobody has made an offer for you.", "q": "https://dogbreedinfo.com/italiangreyhound.htm"}
+ ]},
+ "hund.bluthund": {"name": "Bloodhound", "fakten": [
+  {"t": "In 1903 the nose of one called Nick Carter helped put 126 criminals in jail. It knows where you were last night.", "q": "https://www.akc.org/expert-advice/news/prison-break-calling-most-famous-canine-detective-nick-carter/"},
+  {"t": "Its ears drag along the ground and sweep smells up to the nose. Whatever is left of you, it will find.", "q": "https://www.pbs.org/wnet/nature/underdogs-the-bloodhounds-amazing-sense-of-smell/350/"},
+  {"t": "Has followed trails more than 300 hours old. Running away only makes it a longer walk.", "q": "https://www.pbs.org/wnet/nature/underdogs-the-bloodhounds-amazing-sense-of-smell/350/"}
+ ]},
+ "hund.metzgerhund": {"fakten": [
+  {"t": "In 1811 being like a butcher's dog meant lying next to the beef and not touching it. This one never read the book.", "q": "https://www.phrases.org.uk/meanings/as-fit-as-a-butchers-dog.html"},
+  {"t": "Pulled the carts that took fresh beef to the customers. Today the meat comes in on its own feet.", "q": "https://www.dogster.com/dog-breeds/what-were-rottweilers-bred-for/"},
+  {"t": "The English say fit as a butcher's dog, and nobody is sure why. Look at who supplies the kennel.", "q": "https://www.phrases.org.uk/meanings/as-fit-as-a-butchers-dog.html"}
+ ]},
+ "hund.hirtenhund": {"fakten": [
+  {"t": "Roman writers wanted it white, so nobody mistook it for the wolf at night. Ours is sandy. Mistakes happen.", "q": "https://brewminate.com/dogs-and-their-collars-in-ancient-rome/"},
+  {"t": "In Australia sheepdogs of this trade guard an island of little penguins from foxes. You are not on the list of penguins.", "q": "https://www.contiki.com/six-two/article/maremma-dogs-middle-island"},
+  {"t": "Its kind guards sheep from wolves, bears, big cats and people. It puts you in the last group, but not far from the first.", "q": "https://www.ucanr.edu/blog/ranching-sierra-foothills/article/genetics-livestock-guardian-dogs-past-and-present"}
+ ]},
+ "hund.dalmatiner": {"fakten": [
+  {"t": "Born pure white. The spots come later. So do ours, mostly on fight days.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-dalmation/"},
+  {"t": "Ran beside coaches in England to warn of highwaymen. It knows a man with a weapon and bad plans when it sees one.", "q": "https://www.akc.org/expert-advice/lifestyle/Dalmatian-breed-facts/"},
+  {"t": "Used to run ahead of the horse-drawn fire engine and clear the street. It still clears a street in seconds.", "q": "https://www.akc.org/expert-advice/lifestyle/Dalmatian-breed-facts/"}
+ ]},
+ "hund.afghane": {"fakten": [
+  {"t": "One caused such a stir at a show in 1909 that the Queen asked it to the palace. Nobody has asked for you.", "q": "https://www.akc.org/expert-advice/dog-breeds/afghan-hound-history-ancient-breed-afghanistan/"},
+  {"t": "The first dog ever cloned, in 2005, was one of these. We can replace it. We never looked into replacing you.", "q": "https://www.akc.org/expert-advice/dog-breeds/afghan-hound-history-ancient-breed-afghanistan/"},
+  {"t": "Legend puts it on Noah's Ark. Two went in, and nobody checked what the others were missing afterwards.", "q": "https://www.webmd.com/pets/dogs/what-to-know-about-afghan-hounds"}
+ ]},
+ "hund.saluki": {"fakten": [
+  {"t": "Bedouin let it into the tent, an honour ordinary dogs did not get. Ours has your bunk. Do not wake it.", "q": "https://salukiclub.org/history/"},
+  {"t": "Taught to hold its prey until the master arrives to finish it. The master is having lunch.", "q": "https://salukiclub.org/history/"},
+  {"t": "Eats dates with the stones still in. Your knuckles will not slow it down.", "q": "https://archive.aramcoworld.com/issue/196105/greyhound.of.the.desert.htm"}
+ ]},
+ "hund.podenco": {"fakten": [
+  {"t": "Hunts rabbits with its ears as well as its eyes and nose. It can hear you being brave.", "q": "https://vcahospitals.com/know-your-pet/ibizan-hound"},
+  {"t": "Jumps as high as 1.8 metres. Our fence is 1.7. The builder has stopped answering letters.", "q": "https://www.dogster.com/dog-breeds/ibizan-hound/"},
+  {"t": "Dogs with its outline and huge ears are drawn in Egyptian tombs. It has been next to dead men for a very long time.", "q": "https://www.royalkennelclub.com/search/breeds-a-to-z/breeds/hound/ibizan-hound"}
+ ]},
+ "hund.pharao": {"fakten": [
+  {"t": "Hunts at night with a ferret that wears a little bell. If you hear a little bell, you are the rabbit.", "q": "https://www.akc.org/expert-advice/dog-breeds/pharaoh-hound-history-rabbit-dog/"},
+  {"t": "Blushes when it is happy: nose and ears turn pink. It turned pink when they read out your name.", "q": "https://www.akc.org/expert-advice/dog-breeds/pharaoh-hound-history-rabbit-dog/"},
+  {"t": "Some of them smile and show every tooth. Count them. It passes the time.", "q": "https://www.akc.org/expert-advice/lifestyle/did-you-know/meet-pharaoh-hound/"}
+ ]},
+ "hund.sloughi": {"fakten": [
+  {"t": "Some run straight through an electric fence once they have seen something to chase. You are something to chase.", "q": "https://www.vetstreet.com/dogs/sloughi"},
+  {"t": "Hunted gazelles, jackals, wild pigs and even ostriches in the desert. You are slower than all four and taste of soap.", "q": "https://www.akc.org/expert-advice/lifestyle/sloughi-cherished-dog-north-africa/"},
+  {"t": "In 2025 it came 201st of 202 breeds in the American register. It would like a word with whoever counted.", "q": "https://www.akc.org/expert-advice/lifestyle/sloughi-cherished-dog-north-africa/"}
+ ]},
+ "hund.azawakh": {"fakten": [
+  {"t": "In Mali it sleeps on the straw roof. If the ceiling growls, that is only the night watch.", "q": "https://dogbreedinfo.com/azawakh.htm"},
+  {"t": "When a hyena comes, the first to notice jumps off the roof and all the others follow. You smell a bit like hyena.", "q": "https://dogbreedinfo.com/azawakh.htm"},
+  {"t": "The Tuareg call it the sighthound of the free people. It looked at your contract and does not think that means you.", "q": "https://www.mentalfloss.com/animals/dogs/azawakh-dog-facts"}
+ ]},
+ "hund.cirneco": {"fakten": [
+  {"t": "Legend says a thousand of them guarded a temple on Mount Etna and could tell a thief on sight. Empty your pockets.", "q": "https://www.akc.org/expert-advice/lifestyle/cirneco-delletna/"},
+  {"t": "Shaped less by breeders than by heat, drought and lava. The arena sand is a holiday. You are the buffet.", "q": "https://www.akc.org/expert-advice/lifestyle/cirneco-delletna/"},
+  {"t": "Almost died out unnoticed, until a vet raised the alarm in 1932. Our vet has never raised anything but his fee.", "q": "https://www.akc.org/expert-advice/dog-breeds/cirneco-delletna-history-ancient-egyptians/"}
+ ]},
  "hund.kangal": {"fakten": [
   {"t": "Shown a wolf's pelt at five months, so it knows its enemy for life. Ours was shown your team photo.", "q": "https://www.pbs.org/wnet/nature/blog/kangal-soldier-of-the-steppe"},
   {"t": "Wears a collar of iron spikes to work, so nothing gets at its throat. That includes the keeper with the leash.", "q": "https://worlddogfinder.com/blog/dog-breeds/working-history-of-the-kangal"},

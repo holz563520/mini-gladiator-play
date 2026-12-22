@@ -227,8 +227,10 @@ function kurz(z){var W=rz(z);if(!W)return null;var b=W.b,t=tagVon(z),R={n:W.n,st
  if(b){['q','ids','ab','an','x0','y0','x','y','weg','los','nacht','kampf','nach','da','frist','gold','lief','grund','tote'].forEach(function(f){R[f]=b[f]});R.ziel=mitVorrat(z,b.ziel);R.platz=platz(z,b);R.stuecke=b.stk;R.ladung={waren:b.w,tiere:b.t,stuecke:b.stue};
   var PL=plaetze(z,b);R.karren=b.karren.map(function(x,i){return{nr:x.nr,zieher:x.ox.length?{art:'ochse',ids:x.ox}:{art:'mensch'},platz:PL[i]}});
   R.frage=b.st===STADT&&b.da?{q:b.q,ort:b.nach,l:b.w.concat(b.t).map(function(e){return[e[0],e[1]]})}:null}return kopie(R)}
-// Frage „raubzug“: wie oben, im Kampf dazu die 1.0-Daten der Kämpfer
-function daten(z){var R=kurz(z);if(R&&R.st===LAEDT)R.orte=orte(z);if(R&&R.st===KAMPF)R.kader=R.ids.map(function(id){var p=z.gla.per[id];return p&&p.g?kopie({pid:id,gv:p.gv|0,g:p.g,her:p.her,geb:p.geb,hp:p.hp==null?100:p.hp}):null}).filter(Boolean);return R}
+// Frage „raubzug“: wie oben, vor Ort dazu die 1.0-Daten der Leute
+// RZ8: Leute auch am Fernrohr und beim Aufladen; {stueck:1} dazu das Kartenstück des Betriebs (fangplatz.js lesen)
+function stueck(z,Z){var w=z.wg,G=mod('AT3WG','weltgen.js'),cx=Z.x>>6,cy=Z.y>>6,p=w&&w.stuecke&&w.stuecke.get(cx*8192+cy);if(!p&&G&&w&&w.ans&&w.ans.E&&w.ans.bio)try{p=G.stueck(w.seed>>>0,w.ans,cx,cy)}catch(e){}return p?new Uint8Array(p.subarray(0,16384)):null}
+function daten(z,o){var R=kurz(z);if(R&&R.st===LAEDT)R.orte=orte(z);if(R&&o&&o.stueck&&R.st>=SCHAUT&&R.st<=LAEDT)R.stueck=stueck(z,R.ziel);if(R&&R.st>=SCHAUT&&R.st<=LAEDT)R.kader=R.ids.map(function(id){var p=z.gla.per[id];return p&&p.g?kopie({pid:id,gv:p.gv|0,g:p.g,her:p.her,geb:p.geb,hp:p.hp==null?100:p.hp,ruht:p.ruht?1:0}):null}).filter(Boolean);return R}
 
 // ── Fingerabdruck und Spielstand ──
 function nichts(W){return !W||!W.k&&!W.b&&!W.s&&!W.voll&&!W.los&&!W.qs.length}      // nur Absagen: nichts zu speichern, Fingerabdruck wie ohne
