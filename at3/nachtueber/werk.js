@@ -52,7 +52,7 @@ function laden(d,q){q.fig={};q.weg=0;var gs=[],W=[],h=index(q),namen=d.trupp||['
  if(d.held)dazu('held',q.leute[h].g,d.held.kleid,Object.assign({_kopf:[{k:[0,0,0]}]},d.held.posen));else dazu('held',q.leute[h].g,{},mp);
  Promise.all(ld.map(function(e){return(e.nr!=null?q.figur(e.nr):e.nr===null?Promise.resolve(null):fremd(e.saat)).then(function(g){return g||fremd(77)}).catch(function(){return null}).then(function(g){if(g)dazu(e.key,g,e.kleid,e.posen)})})).then(function(){
   q.leute.forEach(function(m,i){if(i!==h)dazu('m'+i,m.g,{},mp)});return schub()}).then(function(){if(d.hund&&!q.weg)return q.kern('nachtbild',{gs:[],hund:d.hund(q)}).then(function(r){var b=r.bilder[0];if(b&&q.weg)b.bild.close&&b.bild.close();else if(b)q.fig.hund=b})}).catch(function(e){console.warn('NA18 Figuren:',e)}).then(function(){q.fertigLaden=1})}
-function fremd(s){var K=root.AT3Kampf;return K.wuerfle({seed:s,n:1},'','413bec6c').then(function(r){var L=r.kandidaten||r.leute||r;return JSON.parse(JSON.stringify(L[0].g||L[0]))})}
+function fremd(s){var K=root.AT3Kampf;return K.wuerfle({seed:s,n:1},'','f095764b').then(function(r){var L=r.kandidaten||r.leute||r;return JSON.parse(JSON.stringify(L[0].g||L[0]))})}
 function frei(q){q.weg=1;for(var k in q.fig||{}){var b=q.fig[k];if(b.bild.close)b.bild.close();if(b.t)b.t.width=0}for(k in q.dg||{})q.dg[k].width=0;q.fig={};q.dg={}}
 
 function zeile(q,B,key,b,i,x,y,di,o){o=o||{};var kz=q.S.b?q.S.b.kerze:1;if(!b.t||b.kz!==kz){if(b.t)b.t.width=0;b.t=licht(q,b.bild,x,y);b.kz=kz}
