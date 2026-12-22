@@ -15,6 +15,7 @@
 // · CE5: Die Tierkarte nennt Rasse und Geschlecht (Album: Namen, tieralbum.js: Rasse eines Zwingerhunds) und einen Fakt (tierfakten.js); „More“ blättert, „Show on the list“ öffnet die
 //   Liste beim Tier (L4ALBUM). Geladen beim ersten Antippen eines Tiers. Notausschalter ?ce=0, ?ce5=0. Gezeichnet wird das Tier weiter wie in SL8.
 // · HU6b: Hahnenkisten an der freien Wand neben der Treppe kommen aus hahn/kaefige.js (anmelden/abmelden), Notausschalter ?hu=0, ?hu6=0.
+// · BT3: Das Tor am Ende des unteren Gangs (Sandgrube The Nursery) kommt aus unten/tiergrube.js, Notausschalter ?bt=0, ?bt3=0.
 // · Gruft der Tiere: AT3 führt keine gefallenen Tiere, darum leere Nischen, leere Täfelchen und „Waiting list: long“ (ehrlich gemeldet).
 // · Kosten: Boden, Wände, Käfige einmal vorgezeichnet, je Bild nur drawImage; Tierbilder im Worker; Daten alle 5 s nur solange die Karte offen ist; alles beim Verlassen frei.
 // Texte sprache/unten-beastrium-en.json. Notausschalter ?sl8=0 (Abgang zeigt wieder den Spruch aus SF8). Werkzeug tools/sl8-beastrium.cjs.
@@ -274,12 +275,14 @@ function anmelden(Kk){K=Kk;GEN++;UHR=0;TIERE=[];BELEG={};OHNE=[];ERSATZ={};OFFEN
  K.bild({id:'sl8-gruft-wand',x:GRUFT.x,y:FC-120,w:GRUFT.w,h:120,fy:FC+1,ebene:'sortiert',male:gruftWand});
  K.bild({id:'sl8-knochen',x:840,y:FC+16,w:100,h:36,fy:FC+50,ebene:'sortiert',fuss:{x:844,y:FC+40,w:92,h:10},male:knochen});K.gehkarte.setze({x:840-L4.RAND-6,y:FC+30,w:100+2*L4.RAND+12,h:24},2);
  K.ort({id:'sl8-gruft',name:T('gruft.name'),sub:T('gruft.sub'),rect:{x:GRUFT.x,y:FC-110,w:GRUFT.w,h:110},tuer:{x:GRUFT.x+40,y:FC+56},platzhalter:false,flach:false});
+ if(root.L4TIERGRUBE)root.L4TIERGRUBE.tor(K);      // BT3
  B.ratte(K,{id:'sl8-ratte-a',x0:30,x1:250,fy:FA+1,seed:9});B.ratte(K,{id:'sl8-ratte-c',x0:770,x1:1000,fy:FC+1,seed:4,periode:17});
  U.takt(takt);
  if(PROBE)neuBelegen(PROBE.slice());else{neuBelegen([]);LETZT_DATEN=0;holen()}}
 function frei(){if(root.AT3HAHNKAEFIG)root.AT3HAHNKAEFIG.abmelden();GEN++;for(var i=0;i<STREIFEN.length;i++){var b=STREIFEN[i];if(b&&b.close)try{b.close()}catch(x){}}STREIFEN=[];WARTE=[];AUFTRAG={};LAUF=0;
  TIERE.forEach(function(t){t.streifen=null;t.bestellt=0;t.leben=null});TIERE=[];BELEG={};K=null;if(WK){try{WK.terminate()}catch(x){}WK=null}}
 if(root.addEventListener)root.addEventListener('ludus4u:zu',function(e){if(e.detail&&e.detail.id===ID)frei()});
+if(root.addEventListener)root.addEventListener('ludus4u:auf',function(e){if(K&&e.detail&&e.detail.id!==ID)frei()});      // BT3: durchs Tor hinunter statt hinauf
 
 function bodenMaler(){var platten=B.bodenMaler(G,{pfuetzen:[[470,300,8],[320,600,7],[860,612,9],[640,872,6]],licht:[[255,FA+18,44],[890,FA+18,40],[660,FB+18,40],[994,FB+18,34],[760,FC+18,40],[1000,FC+18,34]],
   stufen:{x:TX0,w:TW,y:FA,n:3},knochen:[[980,884],[600,620],[180,320]]});
