@@ -50,34 +50,37 @@ var huellen={},drin=false,LEER=function(){};
 function artVon(spec){var A={};[].concat(spec.blue||[],spec.red||[]).forEach(function(u){if(u.kind!=='human')A[u.kind]=1});var K=Object.keys(A);
  if(K.length!==1||!VONART[K[0]])throw new Error('fangtier: genau eine Tierart je Kampf, nicht '+(K.join('+')||'keine'));return VONART[K[0]]}
 // Solange ein Kampf in der Wildnis gebaut oder gerechnet wird: eckiges Feld (1.0: M.missionBackdrop gesetzt) und die Schalter der Klasse. Danach steht alles wieder wie vorher.
-function wildnis(A,f){var M=root.MG,alt=M.missionBackdrop;if(typeof alt!=='function')M.missionBackdrop=LEER;try{return A.um?A.um(f):f()}finally{if(M.missionBackdrop===LEER)M.missionBackdrop=alt}}
+function wildnis(A,f,b){var M=root.MG,alt=M.missionBackdrop;if(typeof alt!=='function')M.missionBackdrop=LEER;try{return A.um?A.um(f,b):f()}finally{if(M.missionBackdrop===LEER)M.missionBackdrop=alt}}
 // Je nachgeladener Klasse einmal: deren Kampfdatei legt sich außen um M.fixedStep, die Regeln der Wildnis müssen darüber liegen
 function start(){var M=root.MG,n=['BAER','STIER','KATZE'].map(function(k){return root[k]&&root[k].K?1:0}).join('');if(!M)throw new Error('fangtier: Spielkern fehlt');
  if(huellen[n])return;huellen[n]=1;
  var innen=M.fixedStep;M.fixedStep=function(dt){var b=M.s.battle,s=this,w=arguments;if(!b||!b.wild||drin)return innen.apply(s,w);if(b.paused)return;
   var A=klasse(b.wild);if(A.haltAmEnde&&b.ende)return;
-  drin=true;try{return wildnis(A,function(){var r=innen.apply(s,w);if(A.schritt)A.schritt(b);hindern(b);return r})}finally{drin=false}}}
+  drin=true;try{return wildnis(A,function(){var r=innen.apply(s,w);if(A.schritt)A.schritt(b);hindern(b);return r},b)}finally{drin=false}}}
 // Die Tierkerne kennen keine Hindernisse. Nach jedem Schritt: aus Baum oder Fels hinaus und um denselben Weg seitlich daran vorbei, zur Platzmitte hin (dort ist nach fangplatz.js immer frei).
 // Ohne das Vorbeigleiten rennt ein Rind sekundenlang auf der Stelle gegen den Stamm. Wer ein Opfer festhält, bleibt bei ihm und wird nur hinausgeschoben. Zum Schluss schieb aus fangplatz.js, damit niemand in zwei engen Hindernissen steckt.
-var MITTE=402;
 function istTier(a){return !!(a.dog||a.bear||a.stier||a.katze)}
-function hindern(b){var P=root.AT3FANGPLATZ,L=b.obstacles;if(!P||!L.length)return;b.actors.forEach(function(a){if(!istTier(a)||a.g.dead||b.time<(a.durch||0))return;
+function hindern(b){var P=root.AT3FANGPLATZ,L=b.obstacles,G=b.view||1,MITTE=402*G,QUER=520*G;if(!P||!L.length)return;b.actors.forEach(function(a){if(!istTier(a)||a.g.dead||b.time<(a.durch||0))return;
  if(!a.victim)L.forEach(function(o){if(!(o.hp>0))return;var dx=a.x-o.x,dy=a.y-o.y,d=Math.hypot(dx,dy)||1,m=o.r+a.r;if(d>=m)return;var nx=dx/d,ny=dy/d,t=m-d,U=a.umweg;
-  if(!U||U.o!==o||b.time>U.bis)U=a.umweg={o:o,s:(Math.abs(nx)>.15?nx*(MITTE-o.y):ny*(520-o.x))<0?-1:1,seit:b.time,an:b.time,x:a.x,y:a.y};U.bis=b.time+.6;
+  if(!U||U.o!==o||b.time>U.bis)U=a.umweg={o:o,s:(Math.abs(nx)>.15?nx*(MITTE-o.y):ny*(QUER-o.x))<0?-1:1,seit:b.time,an:b.time,x:a.x,y:a.y};U.bis=b.time+.6;
   if(b.time-U.seit>.6){if(Math.hypot(a.x-U.x,a.y-U.y)<12)U.s=-U.s;U.seit=b.time;U.x=a.x;U.y=a.y}      // kommt es auf dieser Seite nicht voran, die andere versuchen
   // Der Gegner steht genau am Stamm und der Platz daneben ist versperrt: nach 1,5 s bricht es für einen Moment durchs Gehölz, sonst käme es nie heran
   if(b.time-U.an>1.5){a.durch=b.time+1.5;a.umweg=null;return}
   var w=Math.min(4,t)*U.s;a.x+=nx*t-ny*w;a.y+=ny*t+nx*w});
  P.schieb(L,a,a.r);P.schieb(L,a,a.r)})}
+// Große Karten (KF0): platz.g wie groesse(b) in fangplatz.js. Das Feld wächst wie die Arena (b.width, b.height, b.view): Menschen und Hunde rechnen damit, der Bär über b.bx und b.by, Rind und Katze in um(f, b)
+function weite(b,spec){var g=spec.platz&&spec.platz.g||1;if(g===1)return;b.view=g;b.width=Math.round(1040*g);b.height=Math.round(720*g);if(b.bx){b.bx=b.bx.map(function(v){return v*g});b.by=b.by.map(function(v){return v*g})}}
+// Laufbereich einer Klasse mit festen Grenzen für die Dauer von f auf das Feld dieses Kampfs stellen. X, Y = die Felder der Kampfdatei (1040 × 720)
+function grenzen(X,Y,b,f){var g=b&&b.view||1;if(g===1)return f();var x=X.slice(),y=Y.slice();function setz(a,c){a[0]=c[0];a[1]=c[1]}setz(X,[x[0]*g,x[1]*g]);setz(Y,[y[0]*g,y[1]*g]);try{return f()}finally{setz(X,x);setz(Y,y)}}
 // Startplätze von fangplatz.js (dort steht nie ein Hindernis): der Erste im Trupp ist der Lockvogel und steht vorn, bis 10 Mann und 3 Tiere
-function stelle(b,spec){var P=root.AT3FANGPLATZ;if(!P)return;var S=P.start();[[spec.blue,0],[spec.red,1]].forEach(function(t){t[0].forEach(function(u,i){var a=b.actors.find(function(x){return x.unitKey===u.key&&x.team===t[1]}),n=u.kind==='human'?S.trupp:S.tiere,p=n[i];
- if(!a||!p)return;a.x=t[1]===(u.kind==='human'?0:1)?p.x:1040-p.x;a.y=p.y;if(a._px!=null){a._px=a.x;a._py=a.y}})})}
-// spec wie AN.build ({blue, red, title}), dazu platz:{hindernisse:[{x, y, r, type, hp}]} (fangplatz.js). Die Daten in spec werden benutzt, nicht kopiert. S.battle setzt der Aufrufer
+function stelle(b,spec){var P=root.AT3FANGPLATZ;if(!P)return;var S=P.start(spec.platz),W=b.width||1040;[[spec.blue,0],[spec.red,1]].forEach(function(t){t[0].forEach(function(u,i){var a=b.actors.find(function(x){return x.unitKey===u.key&&x.team===t[1]}),n=u.kind==='human'?S.trupp:S.tiere,p=n[i];
+ if(!a||!p)return;a.x=t[1]===(u.kind==='human'?0:1)?p.x:W-p.x;a.y=p.y;if(a._px!=null){a._px=a.x;a._py=a.y}})})}
+// spec wie AN.build ({blue, red, title}), dazu platz:{hindernisse:[{x, y, r, type, hp}], g: Größe der Karte, ohne = 1} (fangplatz.js). Die Daten in spec werden benutzt, nicht kopiert. S.battle setzt der Aufrufer
 function bau(spec,seed){var n=artVon(spec),A=klasse(n),M=root.MG,MS=root.AT3MITSCHRIFT;if(A.fertig&&!A.fertig())throw new Error('fangtier: Kampfdateien für '+n+' fehlen');start();
  var b,f=function(){return wildnis(A,function(){return A.bau({blue:spec.blue,red:spec.red,title:spec.title||'The wilds',small:true})})};
  b=MS&&seed!=null?MS.bau(M,seed>>>0,f):f();b.wild=n;b.spec=spec;
  b.obstacles=((spec.platz&&spec.platz.hindernisse)||[]).map(function(o){return{x:+o.x,y:+o.y,r:+o.r||17,type:o.type||'rock',hp:o.hp==null?60:+o.hp}});
- stelle(b,spec);if(MS&&seed!=null)MS.start(M,b,{seed:seed>>>0,stoss:true});
+ weite(b,spec);stelle(b,spec);if(MS&&seed!=null)MS.start(M,b,{seed:seed>>>0,stoss:true});
  return b}
 
 // ---------- Ergebnis je Einheit (Form wie kampfkern.js KK.rechne, dazu aufgabe, weg und fang bei Tieren) ----------
@@ -111,6 +114,6 @@ function ausgang(erg,o){var r=rng(hash(o.q)),T=erg.einheiten.filter(function(u){
  return{a:hat('fang')?'fang':hat('flucht')?'flucht':'tot',tiere:L}}
 
 var FT={AUS:AUS,NAME:NAME,DATEI:DATEI,VONART:VONART,KO:KO,AUSGANG:AUSGANG,vonTier:vonTier,erzeuge:erzeuge,artVon:artVon,bau:bau,ergebnis:ergebnis,rechne:rechne,ausgang:ausgang,
- _wuerfle:wuerfle,_reife:reife,_tier:tier};      // Bausteine für die Klassendateien
+ _wuerfle:wuerfle,_reife:reife,_tier:tier,_grenzen:grenzen};      // Bausteine für die Klassendateien
 root.AT3FANGTIER=FT;if(typeof module!=='undefined'&&module.exports)module.exports=FT;
 })(typeof self!=='undefined'?self:globalThis);

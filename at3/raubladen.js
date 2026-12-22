@@ -147,7 +147,7 @@ function mann(g,m,x,y,res){var M=root.MG;g.fillStyle='rgba(20,12,4,.3)';g.beginP
  if(!M||!M.renderLudusActors||!m.g)return;g.save();g.imageSmoothingEnabled=true;g.translate(x,y);g.scale(res/.6,res/.6);try{M.renderLudusActors(g,[{g:m.g,x:0,y:0,a:0,state:'idle',phase:m.id*2.4,energy:100,ammo:0,moveSpeed:0,team:0,bloodMarks:{}}])}catch(e){if(!mann.laut){mann.laut=1;console.warn('RZ6 Zieher',e)}}g.restore()}
 
 // ══════ Laden der Bausteine ══════
-var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',basis=SKRIPT.replace(/[^/]*$/,''),V='5589a739',geholt={},TX=null;
+var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',basis=SKRIPT.replace(/[^/]*$/,''),V='28723de5',geholt={},TX=null;
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(da,f){return da()?Promise.resolve():hol(f)}
 var NOT={'best':'Fill with the best','heim':'Haul it home','stadt':'Sell it in …','zurueck':'Back','titel':'LOAD THE CART'};
@@ -283,7 +283,8 @@ function zeige(o){if(offen)offen.schluss(null);if(AUS||!D)return Promise.resolve
    function warne(e){console.warn('RZ6',e)}
    var a=karrenwerk().then(function(){if(fertig)return;var X=root.STIER;K.forEach(function(k){var w=k.k.ochse;k.neu=true;if(!w)return;var s=X.BREEDS.some(function(e){return e.id===w.sorte})?w.sorte:'maremmana',g=X.Z.gespann([X.create(s,(w.seed>>>0)||hash(w.name||k.k.nr),'ox')],{seed:1});k.ox=g;k.vorn=g.cf-g.slack*.6});wach()}).catch(warne),
     c=figuren(K.reduce(function(l,k){return l.concat(k.leute.filter(function(m){return m.g}))},[])).then(function(){K.forEach(function(k){k.neu=true});wach()}).catch(warne),
-    d=bausteine().then(function(){if(fertig)return;P=platzwerk();if(!b)b=P.lesen(null,0,0,0);boden=P.maler(b);hind=P.hindernisse(b).filter(function(h){return h.type==='sprite'});zeichner=P.zeichner(b);masse()}).catch(warne);
+    d=bausteine().then(function(){if(fertig)return;P=platzwerk();if(!b)b=P.lesen(null,0,0,0);if(P===root.AT3FANGPLATZ&&b.g){b=Object.assign({},b);delete b.g}boden=P.maler(b);      // KF0: geladen wird auf dem kleinen Ausschnitt (1040 × 720), darauf sind Haufen und Karren gerechnet
+     hind=P.hindernisse(b).filter(function(h){return h.type==='sprite'});zeichner=P.zeichner(b);masse()}).catch(warne);
    Promise.all([a,c,d]).then(function(){ZS.bereit=true})})})}
 
 var L={AUS:AUS,Z:Z0,BILD:BILD,FORM:FORM,gesunde:gesunde,platzVon:platzVon,neu:neu,entwurf:entwurf,lade:lade,ablade:ablade,beste:beste,rest:rest,genutzt:genutzt,geladen:geladen,wert:wert,leer:leer,ergebnis:ergebnis,stufe:stufe,viertel:viertel,haufen:haufen,ladeplaetze:ladeplaetze,stueck:stueck,zeige:zeige,schliessen:function(){if(offen)offen.schluss(null)},zustand:null};

@@ -4,13 +4,15 @@
 (function(root){
 'use strict';
 var F=function(){return root.AT3FANGTIER};
+// stier-kampf.js zeigt nur BX nach außen; BY gibt es beim Zeichnen eines Zertrampelten an gladiator-boden.js weiter, dort wird es einmal abgeholt
+function tiefe(){var K=root.STIER.K,B=root.GLADI_BODEN,alt;if(K._by)return K._by;alt=B.blow;B.blow=function(V,dt,E){K._by=E.BY};try{K.stampPose({},0)}finally{B.blow=alt}return K._by}
 var A=(root.AT3FANGART=root.AT3FANGART||{}).rind={art:'bull',
  dateien:{kern:['gladiator-boden','stier','stier-koepfe','stier-kampf'],bild:['tier-shots','tier-kino','loewe-shots','stier-nahkopf','nah-ruestung','stier-shots','stier-shots-nah','stier-shots-stampf','stier-wunde','stier-mini']},      // bild: nur Kampffenster (fangkampf.js); loewe-shots zeigt die Nahaufnahmen im Kinobild
  sorten:{ungarnrind:'hungrey',maremmana:'maremmana',wisent:'wisent',bison:'bison',wasserbueffel:'waterbuffalo',camargue:'camargue',yak:'yak',kaffernbueffel:'cape',kangayam:'kangayam',kampfstier:'lidia',
   chianina:'chianina',watussi:'watusi',langhorn:'longhorn',zwergzebu:'minizebu',brahman:'brahman',hochlandrind:'highland',gaur:'gaur',auerochse:'aurochs',riesenbison:'latifrons',pelorovis:'pelorovis'},
  fang:{netz:.7,ohne:.25},
  fertig:function(){return !!(root.STIER&&root.STIER.K)},
- um:function(f){var o=root.STIER.K.OPT,w=o.wand,q=o.quetsch;o.wand=o.quetsch=0;try{return f()}finally{o.wand=w;o.quetsch=q}},
+ um:function(f,b){var o=root.STIER.K.OPT,w=o.wand,q=o.quetsch;o.wand=o.quetsch=0;try{return F()._grenzen(root.STIER.K.BX,tiefe(),b,f)}finally{o.wand=w;o.quetsch=q}},
  erzeuge:function(w){return F()._reife(F()._wuerfle(root.STIER,w.sorte,w.seed),w.stufe)},
  bau:function(spec){return root.STIER.K.build(spec)},
  schritt:function(b){b.actors.forEach(function(a){if(!a.stier||a.g.dead)return;

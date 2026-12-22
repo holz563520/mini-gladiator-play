@@ -35,11 +35,11 @@ function aufstellung(gr,masse){var n=(gr.leute||[]).length+(gr.mehr|0),w=gr.wage
 
 // ── Straße im Bild als Linie: P(s) → Ort und Richtung, s = 0 in der Bildmitte, an beiden Enden gerade verlängert ──
 function weg(P,b,richtung){var L=P&&P.length>1?P.map(function(p){return[+p[0],+p[1]]}):null,i;
- if(!L){L=[];for(i=0;i<=WB;i+=40){var u=i/2,s=b&&b.seed||0;L.push([i,2*(b?200+Math.sin(u*.011+s%7)*6+Math.sin(u*.031+s%5)*2.5:200)])}}      // fangplatz.js wegY
+ if(!L){L=[];for(i=0;i<=WB;i+=40){var u=i/2,s=b&&b.seed||0;L.push([i,b&&root.AT3FANGPLATZ?root.AT3FANGPLATZ.wegY(b,i):2*(b?200+Math.sin(u*.011+s%7)*6+Math.sin(u*.031+s%5)*2.5:200)])}}      // fangplatz.js wegY
  var ri=richtung,rx=Array.isArray(ri)?ri[0]:ri&&ri.rx||0,ry=Array.isArray(ri)?ri[1]:ri&&ri.ry||0;if(ri<0||(L[L.length-1][0]-L[0][0])*(rx-ry)*2+(L[L.length-1][1]-L[0][1])*(rx+ry)<0)L.reverse();      // Weltrichtung → Bild wie auf der Karte
  L=L.filter(function(p,i){return!i||Math.hypot(p[0]-L[i-1][0],p[1]-L[i-1][1])>.5});
  var S=[0],m=0,best=1e9;for(i=1;i<L.length;i++)S.push(S[i-1]+Math.hypot(L[i][0]-L[i-1][0],(L[i][1]-L[i-1][1])/TIEF));
- for(i=1;i<L.length;i++)for(var q=0;q<=10;q++){var x=L[i-1][0]+(L[i][0]-L[i-1][0])*q/10,y=L[i-1][1]+(L[i][1]-L[i-1][1])*q/10,d=Math.hypot(x-WB/2,(y-390)*1.4);if(d<best){best=d;m=S[i-1]+(S[i]-S[i-1])*q/10}}
+ for(i=1;i<L.length;i++)for(var q=0;q<=10;q++){var x=L[i-1][0]+(L[i][0]-L[i-1][0])*q/10,y=L[i-1][1]+(L[i][1]-L[i-1][1])*q/10,d=Math.hypot(x-WB/2,(y-390*HB/720)*1.4);if(d<best){best=d;m=S[i-1]+(S[i]-S[i-1])*q/10}}
  function roh(s){s+=m;var i=1;while(i<L.length-1&&S[i]<s)i++;var k=(s-S[i-1])/(S[i]-S[i-1]);return[L[i-1][0]+(L[i][0]-L[i-1][0])*k,L[i-1][1]+(L[i][1]-L[i-1][1])*k]}
  return function(s){var a=roh(s-30),c=roh(s+30),p=roh(s);return{x:(a[0]+c[0]+2*p[0])/4,y:(a[1]+c[1]+2*p[1])/4,th:Math.atan2(c[1]-a[1],c[0]-a[0])}}}
 // Zwei Linsen wie im Fernglas von 1.0; am Handy hochkant dieselbe Maske auf kleinerer Fläche
@@ -74,7 +74,7 @@ function texter(TX){TX=TX||NOT;function t(k,w){return String(TX[k]!=null?TX[k]:N
  return t}
 
 // ── Laden: Texte, Zeichner des Bodens, Ochsen nur, wenn welche dabei sind ──
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),TXP=null,geholt={},V='5589a739';
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),TXP=null,geholt={},V='28723de5';
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function texte(){return TXP||(TXP=root.fetch(basis+'sprache/wegfernrohr-en.json?v='+V).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){TXP=null;console.warn('WL5 texts:',e);return null}))}
 function lade(gr,b){var p=Promise.resolve(),eigen=b&&b.weg;
@@ -98,14 +98,15 @@ function maske(L){var k=L.w+'x'+L.h;if(MASKE[k])return MASKE[k];var c=MASKE[k]=l
  [-r*.62,r*.62].forEach(function(dx){var q=g.createRadialGradient(cx+dx,cy,r*.9,cx+dx,cy,r);q.addColorStop(0,'#000');q.addColorStop(1,'#0000');g.fillStyle=q;g.beginPath();g.arc(cx+dx,cy,r,0,TAU);g.fill()});
  g.globalCompositeOperation='source-over';g.globalAlpha=.08;g.fillStyle='#bfe0ff';g.beginPath();g.ellipse(cx-r*.9,cy-r*.45,r*.25,r*.1,0,0,TAU);g.fill();g.globalAlpha=1;
  g.strokeStyle='#ffffff22';g.lineWidth=2;g.beginPath();g.moveTo(cx-r*.62-10,cy);g.lineTo(cx-r*.62+10,cy);g.moveTo(cx-r*.62,cy-10);g.lineTo(cx-r*.62,cy+10);g.stroke();return c}
-function szene(o,L){var M=root.MG,S=root.STIER,Z=S&&S.Z,gr=o.gruppe,G=figuren(o),OX=(gr.wagen|0)?ochsen(gr):[],b=o.platz,P=b&&b.weg?root.AT3WEGPLATZ:root.AT3FANGPLATZ,boden=P.maler(b),voll=waren(o.ladung).reduce(function(a,e){return a+e.m},0)/Math.max(1,gr.wagen|0);
+function szene(o,L){var GR0=o.platz&&!o.platz.weg&&root.AT3FANGPLATZ?root.AT3FANGPLATZ.groesse(o.platz):null;WB=GR0?GR0.W:1040;HB=GR0?GR0.H:720;      // Größe der Karte (KF0)
+ var M=root.MG,S=root.STIER,Z=S&&S.Z,gr=o.gruppe,G=figuren(o),OX=(gr.wagen|0)?ochsen(gr):[],b=o.platz,P=b&&b.weg?root.AT3WEGPLATZ:root.AT3FANGPLATZ,boden=P.maler(b),voll=waren(o.ladung).reduce(function(a,e){return a+e.m},0)/Math.max(1,gr.wagen|0);
  // Gespanne wie stier-zug.js Z.gespann; ein Karren ohne Ochsen steht mit abgelegter Deichsel
  var ZUG=OX.map(function(D1,i){if(!D1)return{ox:null,mass:{v:10,h:Z.CART.len+30},rot:0};var g=Z.gespann([D1],{seed:i+1}),a=g.acts[0],R=S.rig(a,0),vor=(R.hcx||45)*a.sz+34;return{ox:a,g:g,cf:g.cf-g.slack*.6,mass:{v:Math.max(70,vor),h:-g.cf+Z.CART.len+8},rot:0}});
  var A=aufstellung(gr,ZUG.map(function(z){return z.mass})),W=weg(b&&b.weg,b,o.richtung),St=stellen(A,W,L,b&&b.weg?0:104),k=St.k,GR=Math.min(4,2.5*L.r/300/k),vMax=((gr.wagen|0)?46:58)*k,hind=P.hindernisse(b),zeichner=P.zeichner(b);
  var tSuch=1.5,tFund=.7,lang=St.ganz.z<GR*.8,tLang=lang?kl(A.len/330,1.4,5):1,tAus=lang?1:.3,ENDE=tSuch+tFund+tLang+tAus,BREMS=.9;
  function rest(t){var r=ENDE-t;return r<=0?0:r<BREMS?vMax*r*r/(2*BREMS):vMax*(r-BREMS/2)}
  var F=A.teile.map(function(e){var f=Object.assign({},e,{alt:-9,res:0,c:null});
-  if(e.t==='mensch')f.a={g:G[e.i],x:0,y:0,a:0,state:'idle',phase:(gr.klasse==='soldaten'?0:e.i*2.4),energy:100,ammo:0,moveSpeed:0,team:1,bloodMarks:{}};else f.z=ZUG[e.i];return f}),sort=F.slice(),t=0,letzt=0,cam={x:WB/2,y:390,z:GR*.8},ziel=null,such=W(St.s0+260*k),pause=0,kosten=[1,2],st={bilder:0,ms:0,max:0,zeichnen:0};
+  if(e.t==='mensch')f.a={g:G[e.i],x:0,y:0,a:0,state:'idle',phase:(gr.klasse==='soldaten'?0:e.i*2.4),energy:100,ammo:0,moveSpeed:0,team:1,bloodMarks:{}};else f.z=ZUG[e.i];return f}),sort=F.slice(),t=0,letzt=0,cam={x:WB/2,y:390*HB/720,z:GR*.8},ziel=null,such=W(St.s0+260*k),pause=0,kosten=[1,2],st={bilder:0,ms:0,max:0,zeichnen:0};
  function schritt(dt){var alt=t;t+=dt;var r=rest(t),v=dt>0?Math.min(vMax*1.2,Math.max(0,(rest(alt)-r)/dt)):0;if(dt>.3)v=0;
   F.forEach(function(f){var p=lage(f,W,St.s0-r,k);f.x=p.x;f.y=p.y;f.th=p.th;
    if(f.a){var a=f.a,x=a.x,y=a.y,ph=a.phase,d=v/k*.6*dt;a.a=p.th;a.state=v>1?'move':'idle';a.x+=Math.cos(p.th)*d;a.y+=Math.sin(p.th)*d;if(dt>0&&dt<=.3&&M.updateLocomotion)M.updateLocomotion(a,x,y,ph,dt,.6);if(v<=1)a.moveSpeed=0}
@@ -142,12 +143,12 @@ function szene(o,L){var M=root.MG,S=root.STIER,Z=S&&S.Z,gr=o.gruppe,G=figuren(o)
   for(var i=0;i<Q.length;i++){var u=performance.now(),art=Q[i].a?0:1;if(dt<=.3&&i&&u-t1+kosten[art]>BUDGET)break;male(Q[i],soll(Q[i]));var e=performance.now();kosten[art]+=(e-u-kosten[art])*.3;Q[i].alt=e/1000}
   if(performance.now()-t1>BUDGET*1.5)pause=1;
   c.setTransform(1,0,0,1,0,0);c.fillStyle='#040302';c.fillRect(0,0,L.w,L.h);c.save();c.translate(L.w/2,L.h/2);c.scale(cam.z,cam.z);c.translate(-cam.x+(t>=ENDE?Math.sin(t*.9)*1.2:Math.sin(t*1.3)*3)/cam.z,-cam.y+(t>=ENDE?Math.sin(t*1.3):Math.sin(t*1.9)*2.5)/cam.z);
-  c.imageSmoothingEnabled=false;if(boden.bild)c.drawImage(boden.bild,0,0);
+  c.imageSmoothingEnabled=false;if(P.grund)P.grund(c,boden,b);else if(boden.bild)c.drawImage(boden.bild,0,0);
   // von hinten nach vorn; Bäume und Felsen vor einer Figur liegen halb durchsichtig darüber (wie im Kampf)
   sort.forEach(function(f){if(!f.sicht)return;var q=k/f.res;c.imageSmoothingEnabled=!!f.a||q*cam.z<1;if(f.c)c.drawImage(f.c,f.x-f.ax*q,f.y-f.ay*q,f.c.width*q,f.c.height*q);else{c.fillStyle='#0005';c.beginPath();c.ellipse(f.x,f.y,14*k,4*k,0,0,TAU);c.fill()}});
   c.imageSmoothingEnabled=false;if(boden.fertig){var PU=[];sort.forEach(function(f){if(f.sicht)(f.a?[0]:[f.z.mass.v*.8,f.z.mass.v*.4,0,-f.z.mass.h*.4,-f.z.mass.h*.85]).forEach(function(d){PU.push({x:f.x+Math.cos(f.th)*d*k,y:f.y+Math.sin(f.th)*d*k*.5})})});hind.forEach(function(h){zeichner(c,h,PU)})}c.restore();c.drawImage(maske(L),0,0);
   var ms=performance.now()-t0;if(dt<=.3){st.bilder++;st.ms+=ms;if(ms>st.max)st.max=ms}return t}
- function vor(){while(!boden.schritt(1e9));t=Math.max(t,ENDE-.001);}
+ function vor(){if(boden.zeichne)boden.schritt(3);else while(!boden.schritt(1e9));t=Math.max(t,ENDE-.001);}
  return{bild:bild,vor:vor,ENDE:ENDE,st:st,cam:cam,F:F,G:G,A:A,St:St,boden:boden,zeit:function(){return t},ziel:function(z){ziel=z},hatZiel:function(){return ziel},nah:function(){return t>ENDE&&cam.z>St.ganz.z*1.15},GR:GR,
   zuWelt:function(px,py){return{x:cam.x+(px-L.w/2)/cam.z,y:cam.y+(py-L.h/2)/cam.z}},
   portrait:function(f,w,h){var c=leinwand(w,h),g=c.getContext('2d'),s=h/128;g.translate(w/2,h*.88);g.scale(s/.6,s/.6);M.renderLudusActors(g,[Object.assign({},f.a,{x:0,y:0,a:0,state:'idle',moveSpeed:0,phase:0})]);return c}}}

@@ -16,7 +16,7 @@
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',A={VERSION:1,an:!/[?&]na(11)?=0(?![0-9])/.test(Q)};
 var Z={wege:1,ueberrascht:2.2,jeMann:.12,sturzLiegt:2.4,sturzBein:25,muede:18};
-var TX=null,HJ=null,BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'5589a739';
+var TX=null,HJ=null,BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'28723de5';
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
@@ -46,6 +46,7 @@ function gegner(R,e,i,leute,ort,h0){var nr=e.nr,h=R.haus,p=leute&&leute[nr]||{},
 function eigene(L){return L.map(function(k){var h=k.her&&k.her.name&&k.her.ortId!=null?k.her:{art:'schule',ortId:0,name:'The Ludus'},b=k.geb&&k.geb.name&&k.geb.ortId!=null?k.geb:{ortId:h.ortId,name:h.name};
  return{id:String(k.g.id),name:k.g.name,art:'human',herkunft:{art:h.art||'stadt',ortId:h.ortId,name:h.name},geburtsort:b,g:k.g}})}
 // Startplätze der Gasse: Trupp links, Wache rechts, nie in einem Hindernis, die Mitte des Bildes ist immer frei
+// Gasse in der kleinen Größe (1040 × 720, ohne b.g, KF0): darauf sind die Startplätze gerechnet
 function gassenplatz(H,nT,nG){var K=[],T=[],W=[],x,y;for(y=250;y<=580;y+=10)for(x=130;x<=910;x+=10)if(H.every(function(h){return Math.hypot(h.x-x,h.y-y)>=h.r+20}))K.push([x,y]);
  function setz(L,wx,wy,ab){var bd=1e9,b=null;K.forEach(function(p){var d=Math.hypot(p[0]-wx,p[1]-wy);if(d<bd&&!T.concat(W).some(function(q){return Math.hypot(q.x-p[0],q.y-p[1])<ab})){bd=d;b=p}});if(b)L.push({x:b[0],y:b[1],a:L===T?0:Math.PI});return !!b}
  function reihe(L,n,x0,dx){for(var i=0;i<n;i++){var sp=Math.floor(i/4),r=i%4,m=Math.min(4,n-sp*4);setz(L,x0+dx*sp,402+(r-(m-1)/2)*62,46)||setz(L,x0+dx*sp,402,38)}}
@@ -58,7 +59,7 @@ A.auftrag=function(o){var R=o.nacht,K=R&&R.kampf;if(!A.an)return Promise.reject(
   var L=K.gegner.map(function(e,i){return{e:e,i:i,v:hier.indexOf(e.nr)>=0||e.art==='ziel'&&h.ziel===K.raum?0:e.art==='haus'||e.art==='ziel'?1:2}});if(raum)L.sort(function(a,b){return a.v-b.v||a.i-b.i});      // wer hier schläft, zuerst: Platz vor dem eigenen Bett
   var rot=L.map(function(x){return gegner(R,x.e,x.i,o.leute,ort,h0)}).filter(Boolean),da={},rot2=[];if(!rot.length)throw new Error('nobody');rot.forEach(function(k){da[k.nr]=1});
   if(raum)(h.stadt||[]).slice(0,h.stadtwache|0).forEach(function(nr,i){if(da[nr])return;var k=gegner(R,{art:'stadtwache',nr:nr},20+i,o.leute,ort,h0);if(k)rot2.push(k)});
-  var blau=eigene(R.kader),b=I.baue(Object.assign({kampf:1,stufe:3},ri)),g=F.ort('gasse',1000,mix((h.k|0)*7919+(h.q|0)+1)),gh=F.hindernisse(g),d=NR.D(),alarm=R.N&&R.N.z.g>=4,w={};
+  var blau=eigene(R.kader),b=I.baue(Object.assign({kampf:1,stufe:3},ri)),g=F.ort('gasse',1000,mix((h.k|0)*7919+(h.q|0)+1)),gh=(delete g.g,F.hindernisse(g)),d=NR.D(),alarm=R.N&&R.N.z.g>=4,w={};
   R.kader.forEach(function(k){var m=R.N&&R.N.t.filter(function(t){return t.id===k.pid})[0];w[String(k.g.id)]=m?m.w.f:NR.werte(k.g).f});
   var a=G.AT3Kampf.auftrag('na:'+R.q+':'+K.i,K.seed,{blau:blau.map(function(k){return{kaempfer:k,reihe:'front'}}),rot:rot.map(function(k){return{kaempfer:k,reihe:'front'}})},fuell(TX.titel,{name:h.name||R.name||'?'})),st=gestuerzt(R.N),
    sk=st!=null&&R.kader.filter(function(k){return k.pid===st})[0];

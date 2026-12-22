@@ -24,8 +24,8 @@ var A=(root.AT3FANGART=root.AT3FANGART||{}).katze={art:'cat',
   schneeleopard:'snow',nebelparder:'clouded',jaguar:'pantanal',urwaldjaguar:'jaguar',tiger:'bengal',schneetiger:'siberian',saebelzahn:'smilodon'},
  fang:{netz:.5,ohne:.15},
  fertig:function(){if(!da())return false;zusatz();return true},
- um:function(f){var K=KK(),T=zusatz(),tear=K.OPT.tear,alt=ZUSATZ.map(function(n){return K[n]});ZUSATZ.forEach(function(n){K[n]=T[n]});K.OPT.tear=1;      // loewe-katze.js stellt das Abreißen für die Arena höher
-  try{return f()}finally{ZUSATZ.forEach(function(n,i){K[n]=alt[i]});K.OPT.tear=tear}},
+ um:function(f,b){var K=KK(),T=zusatz(),tear=K.OPT.tear,alt=ZUSATZ.map(function(n){return K[n]});ZUSATZ.forEach(function(n){K[n]=T[n]});K.OPT.tear=1;      // loewe-katze.js stellt das Abreißen für die Arena höher
+  try{return F()._grenzen(K.I.BX,K.I.BY,b,f)}finally{ZUSATZ.forEach(function(n,i){K[n]=alt[i]});K.OPT.tear=tear}},
  erzeuge:function(w){if(da())zusatz();return F()._reife(F()._wuerfle(root.KATZE,w.sorte,w.seed),w.stufe)},
  bau:function(spec){var b=KK().build(spec);b.actors.forEach(function(a){if(a.katze)a.catHitAt=1e9});return b},      // zuletzt von einer Katze getroffen = immer: die Aufgabeschwelle gilt
  schritt:function(b){b.actors.forEach(function(a){if(!a.katze||a.g.dead)return;

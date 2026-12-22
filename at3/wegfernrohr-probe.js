@@ -2,7 +2,7 @@
 // (stadtfigur.js, Ausrüstung wie angriff.js), ruft AT3WEGFERNROHR.zeige und zeigt die Antwort. Die Leute sind Prüffälle, nicht aus der Weltrechnung; im Spiel liefert WL2 die echten.
 'use strict';
 (function(){
-var FR=window.AT3WEGFERNROHR,$=function(i){return document.getElementById(i)},V='5589a739',H=null,ORTE=['Dump','Mudwick','Lower Regret','Saint Elsewhere'],NAMEN=['Otho Brack','Vibia Tull','Marcus Pail','Sextus Mole','Galla Finch','Rufus Dregs','Titus Crumb','Hanno Reed','Cotta Wick','Piso Lard','Drusus Hob','Nerva Stitch'];
+var FR=window.AT3WEGFERNROHR,$=function(i){return document.getElementById(i)},V='28723de5',H=null,ORTE=['Dump','Mudwick','Lower Regret','Saint Elsewhere'],NAMEN=['Otho Brack','Vibia Tull','Marcus Pail','Sextus Mole','Galla Finch','Rufus Dregs','Titus Crumb','Hanno Reed','Cotta Wick','Piso Lard','Drusus Hob','Nerva Stitch'];
 var FAELLE={wanderer:['Wanderer','wanderer',1,0],kunde:['Wanderer zum eigenen Markt','wanderer',1,0,{kunde:true}],reiter:['Reiter mit Wache','reiter',2,0,{skulls:2}],karren:['Karren','karren',2,1,{skulls:2}],karawane:['Karawane, 3 Wagen','karawane',3,3,{skulls:3}],karawane7:['Karawane, 7 Wagen','karawane',5,7,{skulls:4}],begleit:['Karawane mit Begleitschutz','karawane',9,4,{skulls:4}],
  soldaten:['Soldaten, 5 Mann','soldaten',5,0,{skulls:4}],soldaten40:['Soldaten, 40 Mann','soldaten',12,0,{skulls:5,mehr:28}],lager:['Soldaten am Versteck','soldaten',7,0,{skulls:4},'soldaten']};
 var MODULE=['data','household','management','scout','sim','benchmark','school','world','weapon-art','schild-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core'];
@@ -13,7 +13,7 @@ function gruppe(art){var f=FAELLE[art],kl=f[1],i,L=[];for(i=0;i<f[2];i++)L.push(
 function team(g){return g.leute.map(function(l,i){var sold=g.klasse==='soldaten',w=l.rolle==='wache',p={id:'probe-'+l.ort+'-'+l.nr,k:l.ort,nr:l.nr,name:l.name,alter:24+(l.nr*5)%30,stand:sold?3:w?2:g.klasse==='karawane'?4:g.klasse==='reiter'?5:2,zweig:sold?'military':'economy',wache:w,kultur:1},k=window.AT3ANGRIFF.kaempfer(H,{},p,{id:'o'+l.ort,name:g.heim});
  if(sold){var A=k.g.enemyGear.armor;['chestplate','helm','greaves'].forEach(function(s){if(window.MG.armorDefs.some(function(d){return d.id===s}))A[s]=window.MG.makeItem('armor',s,2,'metal')});k.g.enemyGear.weapon=window.MG.makeItem('weapon','spear',2);k.g.enemyGear.shield=window.MG.makeItem('shield','scutum',2)}
  return{kaempfer:k,reihe:'front'}})}
-function platz(){var b={biom:+$('biom').value,wasser:0,strasse:2,wald:2,fels:1,schnee:0,zeit:$('zeit').value,seed:7919,neben:0};if(b.biom===9)b.schnee=1;return b}
+function platz(){var b={biom:+$('biom').value,wasser:0,strasse:2,wald:2,fels:1,schnee:0,zeit:$('zeit').value,seed:7919,neben:0};if(b.biom===9)b.schnee=1;if(!$('weg').value&&!/[?&]kf=0/.test(location.search))b.g=window.AT3FANGPLATZ.GROSS;return b}
 function ladung(){var a=$('ladung').value,n={voll:90,halb:30,wenig:5}[a];return a==='zu'?null:a==='leer'?{st:1,waren:[],menge:0}:{st:0,menge:n*4,waren:[{id:'salt',name:'Salt',m:n*2,wert:9},{id:'wine',name:'Wine',m:n,wert:5},{id:'cloth',name:'Cloth',m:n,wert:5}]}}
 function auftrag(art){var g=gruppe(art),o={platz:platz(),gruppe:g,ladung:g.wagen?ladung():null,bande:[{name:'Bruna'},{name:'Kaeso'},{name:'Lurco'}],grund:FAELLE[art][5]||'fund',kaempfer:team(g)};return o}
 // Straße in beliebiger Richtung, wie sie wegplatz.js (WL1) liefert: bis WL1 fertig ist, malt fangplatz.js den Boden und die Probe zieht den Weg darüber

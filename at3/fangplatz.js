@@ -10,7 +10,14 @@
 // Nacht wie am Markt, Dichten wie natur.js. Keine Menschen und Tiere im Bild (Regel 22). Notausschalter ?tf1=0 oder ?tf=0 (AUS; TF4 nimmt dann den alten Schauplatz).
 (function(root){
 'use strict';
-var W=1040,H=720,B=520,Z=360,FF=4096,HZ=48,TAU=Math.PI*2;                  // Bild im Kampf, gerechnete Größe, Felder je Stück, Horizontzeile
+var FF=4096,TAU=Math.PI*2;
+// ── Größe (KF0, KAMPFKARTEN_FAHRPLAN.md): b.g = 2 → Karte 2080 × 1440 wie die Arena; ohne b.g (alte Aufträge, ?kf=0) wie bisher 1040 × 720 ──
+// W, H = Feld in Kampf-Bildpunkten, B, Z = gerechnete Bildpunkte der alten Machart (doppelt gezeigt), HZ = Horizontzeile, feld = Kampffläche [x0,y0,x1,y1], cx, cy = Platzmitte
+var GROSS=2,KFAUS=!!(root.location&&/[?&]kf=0(?![0-9])/.test(root.location.search||'')),GR={};
+function groesse(b){var g=b&&b.g||1;return GR[g]||(GR[g]={g:g,W:Math.round(1040*g),H:Math.round(720*g),B:Math.round(520*g),Z:Math.round(360*g),HZ:Math.round(48*g),feld:[110*g,190*g,930*g,605*g],cx:520*g,cy:398*g})}
+function mitGroesse(b){if(!KFAUS)b.g=GROSS;return b}
+// Kampfkarte der Phase KF (kampfkarte/<id>.js); b.k===0: beim Auftrag war sie nicht da, dann bleibt es überall bei der alten
+function karte(b){var K=root.AT3KAMPFKARTE;return b.g>1&&b.k!==0&&K?K.karte(name(b)):null}
 var AUS=!!(root.location&&/[?&](tf|tf1)=0/.test(root.location.search||''));
 var BIOME=[2,3,4,5,6,7,8,9,13,14,15,16,17],ORTE=['gasse','markt','dorf','hof','friedhof'];
 
@@ -26,7 +33,7 @@ function zeit(uhr){var h=(((+uhr||0)%12000+12000)%12000)/500;return h>=19.6||h<6
 var BAUMDICHTE={2:0,3:0,4:18,5:330,6:50,7:40,8:10,9:0,13:5,14:15,15:53,16:190,17:220},FELSDICHTE={2:4,3:15,4:0,5:0,6:0,7:20,8:120,9:5,13:0,14:4,15:20,16:0,17:0};   // Promille der Felder wie natur.js
 function istWasser(b){return b===0||b===1||b===10||b===11}
 function lesen(p,x,y,uhr){var WX=614400,X=((Math.floor(x)%WX)+WX)%WX,Y=Math.floor(y),fx=X&63,fy=Y&63,aus={biom:13,wasser:0,strasse:0,wald:0,fels:0,schnee:0,zeit:zeit(uhr),seed:mix(Math.imul(X,0x27d4eb2d)^Math.imul(Y,0x165667b1))},i,j,q,d,b;
- if(!p||p.length<FF*4)return aus;
+ if(!p||p.length<FF*4)return mitGroesse(aus);
  function bi(i,j){return p[FF*2+(j<<6|i)]}function ho(i,j){q=(j<<6|i)*2;return p[q]|p[q+1]<<8}
  var best=1e9,hist={},wx=0,wy=0,nah=1e9,weg=0,wn=1e9,bz=0,fz=0,n=0,sn=0,lo=1e9,hi=-1;
  for(j=0;j<64;j++)for(i=0;i<64;i++){b=bi(i,j);if(b===12)b=9;d=(i-fx)*(i-fx)+(j-fy)*(j-fy);
@@ -41,8 +48,8 @@ function lesen(p,x,y,uhr){var WX=614400,X=((Math.floor(x)%WX)+WX)%WX,Y=Math.floo
  aus.schnee=aus.biom===9||sn>=12&&[5,7,8,13,4].indexOf(aus.biom)>=0?1:0;aus.seed=mix(aus.seed^ho(fx,fy));
  n=mix(aus.seed^0x51ed);if(aus.wald>1&&n%4===0)aus.wald-=n%8===0?2:1;else if(aus.biom===13&&!aus.wald&&n%3===0)aus.wald=1;n=n>>>8;if(aus.fels<3&&n%5===0)aus.fels++;else if(aus.fels>1&&n%5===1)aus.fels--;   // jeder vierte Fund im Wald auf einer Lichtung, sonst sähe ein Wald aus wie der andere
  
- var nb=0,m=0;for(b in hist)if(+b!==aus.biom&&hist[b]>m){m=hist[b];nb=+b}aus.neben=nb;return aus}                                   // neben: häufigstes anderes Gelände im Stück (Palmen oder Kiefern am Strand)
-function ort(art,uhr,seed,biom){if(ORTE.indexOf(art)<0)art='gasse';return{biom:BIOME.indexOf(biom)>=0?biom:13,wasser:0,strasse:art==='dorf'||art==='hof'?1:0,wald:0,fels:0,schnee:biom===9?1:0,zeit:zeit(uhr),seed:seed>>>0,ort:art}}
+ var nb=0,m=0;for(b in hist)if(+b!==aus.biom&&hist[b]>m){m=hist[b];nb=+b}aus.neben=nb;return mitGroesse(aus)}                                   // neben: häufigstes anderes Gelände im Stück (Palmen oder Kiefern am Strand)
+function ort(art,uhr,seed,biom){if(ORTE.indexOf(art)<0)art='gasse';return mitGroesse({biom:BIOME.indexOf(biom)>=0?biom:13,wasser:0,strasse:art==='dorf'||art==='hof'?1:0,wald:0,fels:0,schnee:biom===9?1:0,zeit:zeit(uhr),seed:seed>>>0,ort:art})}
 
 // ── Gelände: f vier Bodentöne dunkel → hell, p Flecken, ps Schwelle der Flecken (klein = viele), art = Muster, w Wasser, hz Horizont, fern seine Farben ──
 var G={
@@ -93,37 +100,40 @@ function pflanzen(biom){var P=PF[biom],s={};P.T.concat(P.U,P.K,P.S.map(function(
 var NAMEN={2:'strand',3:'wueste',4:'steppe',5:'wald',6:'sumpf',7:'tundra',8:'gebirge',9:'schnee',13:'grasland',14:'savanne',15:'busch',16:'regenwald',17:'mangroven'};
 function name(b){return b.ort||NAMEN[b.biom]}
 function fremd(b){var A=root.AT3FANGGELAENDE;return A&&A[name(b)]||null}
-function dinge(b){var A=fremd(b),L=[];(A.dinge?A.dinge(b,wuerfel(b.seed,11)):[]).forEach(function(o){if(!(o.hp>0)||!o.r){L.push(o);return}                     // ohne Sperrkreis: nur Zierde
-  if(o.x>=110+o.r&&o.x<=930-o.r&&o.y>=190&&o.y<=605&&frei(L.filter(function(q){return q.hp>0&&q.r}),o.x,o.y,o.r))L.push(o)});return L}   // was Startplätze oder den freien Weg versperrt, fällt weg
+function dinge(b){var A=fremd(b),L=[],F=groesse(b).feld;(A.dinge?A.dinge(b,wuerfel(b.seed,11)):[]).forEach(function(o){if(!(o.hp>0)||!o.r){L.push(o);return}                     // ohne Sperrkreis: nur Zierde
+  if(o.x>=F[0]+o.r&&o.x<=F[2]-o.r&&o.y>=F[1]&&o.y<=F[3]&&frei(b,L.filter(function(q){return q.hp>0&&q.r}),o.x,o.y,o.r))L.push(o)});return L}   // was Startplätze oder den freien Weg versperrt, fällt weg
 
 // ── Plan: Startplätze, Hindernisse (Kampf-Bildpunkte), Randbewuchs (gerechnete Größe) ──
-function start(){return{trupp:[{x:470,y:410},{x:330,y:370},{x:330,y:450},{x:250,y:330},{x:250,y:410},{x:250,y:490},{x:170,y:300},{x:170,y:370},{x:170,y:450},{x:170,y:520}],tiere:[{x:760,y:400},{x:830,y:330},{x:830,y:470}]}}   // trupp[0] = Lockvogel, dahinter bis 9 Mann; feste Plätze
-function frei(L,x,y,r){if(y-r<460&&y+r>345)return false;var S=start();if(S.trupp.concat(S.tiere).some(function(p){return Math.hypot(p.x-x,p.y-y)<r+48}))return false;     // der Streifen in der Mitte bleibt offen
+function start(b){var m=groesse(b),dx=m.cx-520,dy=m.cy-398,S={trupp:[{x:470,y:410},{x:330,y:370},{x:330,y:450},{x:250,y:330},{x:250,y:410},{x:250,y:490},{x:170,y:300},{x:170,y:370},{x:170,y:450},{x:170,y:520}],tiere:[{x:760,y:400},{x:830,y:330},{x:830,y:470}]};if(dx)S.trupp.concat(S.tiere).forEach(function(p){p.x+=dx;p.y+=dy});return S}   // Aufstellung überall gleich, in der Mitte des Platzes (wie growArena); trupp[0] = Lockvogel, dahinter bis 9 Mann; feste Plätze
+function frei(b,L,x,y,r){var cy=groesse(b).cy;if(y-r<cy+62&&y+r>cy-53)return false;var S=start(b);if(S.trupp.concat(S.tiere).some(function(p){return Math.hypot(p.x-x,p.y-y)<r+48}))return false;     // der Streifen in der Mitte bleibt offen
  return !L.some(function(o){return Math.hypot(o.x-x,o.y-y)<r+o.r+92})}
-function hindernisse(b){if(fremd(b))return dinge(b).filter(function(o){return o.hp>0&&o.r}).map(function(o,i){return{x:o.x,y:o.y,r:o.r,type:'sprite',hp:o.hp,sid:i,bild:name(b)+i,v:0}});
+// Hindernisse einer neuen Karte: was Startplätze oder den freien Weg versperrt, fällt weg. bild = ähnlich großes Ding der alten Machart für das Ersatzbild
+function kartendinge(b,K){var m=groesse(b),F=m.feld,L=[],P=satz(b),A=P.S.concat(P.F);K.dinge(b).forEach(function(o,i){if(!(o.hp>0)||!o.r||L.length>=14||o.x<F[0]+o.r||o.x>F[2]-o.r||o.y<F[1]||o.y>F[3]||!frei(b,L,o.x,o.y,o.r))return;
+  var e=A.slice().sort(function(a,c){return Math.abs(a[1]-o.r)-Math.abs(c[1]-o.r)})[0];L.push({x:o.x,y:o.y,r:o.r,type:'sprite',hp:o.hp,sid:L.length,bild:e[0],v:Math.floor(hs(i,3,b.seed)*12),nr:i})});return L}
+function hindernisse(b){var KA=karte(b),m=groesse(b),q=m.g;if(KA)return kartendinge(b,KA);if(fremd(b))return dinge(b).filter(function(o){return o.hp>0&&o.r}).map(function(o,i){return{x:o.x,y:o.y,r:o.r,type:'sprite',hp:o.hp,sid:i,bild:name(b)+i,v:0}});
  var P=satz(b),r=wuerfel(b.seed,1),L=[],liste=[],i,k,nT,nF;
- if(b.ort)for(i=0;i<P.n;i++)liste.push(b.ort==='friedhof'&&i>2?P.S[i%2]:P.S[i%P.S.length]);
- else{nT=[0,2,3,5][b.wald|0]+(b.biom===3?2:0);nF=[0,1,2,3][b.fels|0];for(i=0;i<nT;i++)liste.push(i===0?P.S[0]:nimm(r,P.S));for(i=0;i<nF;i++)liste.push(i===0?P.F[0]:nimm(r,P.F))}
- for(i=0;i<liste.length&&L.length<8;i++){var e=liste[i],R=e[1],hoch=(masse(e[0])||[0,0,0,40])[3]>48;
-  for(k=0;k<40;k++){var unten=hoch?r()<.15:r()<.6,x=Math.round((140+r()*760)/2)*2,y=Math.round((unten?498+r()*80:212+r()*96)/2)*2,v=Math.floor(r()*12);
-   if(x<112+R||x>928-R||y>598||!frei(L,x,y,R))continue;L.push({x:x,y:y,r:R,type:'sprite',hp:9999,sid:L.length,bild:e[0],v:v});break}}
+ if(b.ort)for(i=0;i<Math.round(P.n*(.25+.75*q));i++){var d=b.ort==='friedhof'&&i>2?P.S[i%2]:P.S[i%P.S.length];liste.push(q>1&&i&&d[0]==='Brunnen'?P.S[1]:d)}      // ein Ort hat einen Brunnen
+ else{nT=[0,2,3,5][b.wald|0]+(b.biom===3?2:0);nF=[0,1,2,3][b.fels|0];nT=Math.round(nT*(.25+.75*q));nF=Math.round(nF*(.25+.75*q));for(i=0;i<nT;i++)liste.push(i===0?P.S[0]:nimm(r,P.S));for(i=0;i<nF;i++)liste.push(i===0?P.F[0]:nimm(r,P.F))}
+ for(i=0;i<liste.length&&L.length<(q>1?14:8);i++){var e=liste[i],R=e[1],hoch=(masse(e[0])||[0,0,0,40])[3]>48;
+  for(k=0;k<40;k++){var unten=hoch?r()<.15:r()<.6,x=Math.round((110*q+30+r()*(820*q-60))/2)*2,y=Math.round((unten?m.cy+100+r()*(207*q-127):190*q+22+r()*(208*q-112))/2)*2,v=Math.floor(r()*12);
+   if(x<110*q+2+R||x>930*q-2-R||y>605*q-7||!frei(b,L,x,y,R))continue;L.push({x:x,y:y,r:R,type:'sprite',hp:9999,sid:L.length,bild:e[0],v:v});break}}
  return L}
 // Tiere mit eigenem Kampfkern (Hund, Bär, Rind, Katze) laufen sonst durch Hindernisse: aus dem Sperrkreis hinausschieben
 function schieb(liste,a,rad){for(var i=0;i<liste.length;i++){var o=liste[i];if(!(o.hp>0)||!o.r)continue;var dx=a.x-o.x,dy=a.y-o.y,d=Math.hypot(dx,dy),m=o.r+(rad||a.r||12);if(d<m){if(d<.01){dx=1;dy=0;d=1}a.x=o.x+dx/d*m;a.y=o.y+dy/d*m}}return a}
 var SELTEN={'Kamelschädel':1,Rippenknochen:1,Moorknochen:1,'Verlorene Sandale':1,Hufeisen:1,Pilzring:1,Mohn:.5};               // Fundstücke bleiben Fundstücke
-function wegY(b,x){return 200+Math.sin(x*.011+b.seed%7)*6+Math.sin(x*.031+b.seed%5)*2.5}
-function plan(b){var P=satz(b),r=wuerfel(b.seed,2),D=[],Fl=[],i,x,y,n,m,wald=b.ort?0:b.wald,W=b.wasser,kahl=!b.ort&&wald===0&&[5,16,17].indexOf(b.biom)<0;
+function wegY(b,x){return 200*(b.g||1)+Math.sin(x*.011+b.seed%7)*6+Math.sin(x*.031+b.seed%5)*2.5}
+function plan(b){var P=satz(b),r=wuerfel(b.seed,2),D=[],Fl=[],i,x,y,n,m,M=groesse(b),q=M.g,B=M.B,Z=M.Z,R1=B-65,wald=b.ort?0:b.wald,W=b.wasser,kahl=!b.ort&&wald===0&&[5,16,17].indexOf(b.biom)<0;
  function an(name,x,y,v){var m=masse(name);if(!m)return;D.push({bild:name,x:Math.round(x),y:Math.round(y),v:v==null?Math.floor(r()*12):v})}
  var dicht=Math.max(wald,[5,16,17].indexOf(b.biom)>=0?2:0)/3,holz=function(p){return r()<p?nimm(r,P.T):nimm(r,P.U)};
  // hinten: drei Reihen, die vorderste steht knapp vor dem Kampfplatz. Am Wasser oben bleibt der Blick frei.
- if(!b.ort)for(i=0;i<3;i++){n=[17,14,12][i]*(kahl?.5:.45+.55*dicht);for(var k=0;k<n;k++){x=(k+r()*.9)*B/n;y=[57,70,84][i]+r()*7;if(W===1&&(x>70&&x<450||i<2))continue;if(W===2&&x>455||W===4&&x<65)continue;an(holz(kahl?.22:.42+.5*dicht),x,y)}}
+ if(!b.ort)for(i=0;i<3;i++){n=[17,14,12][i]*q*(kahl?.5:.45+.55*dicht);for(var k=0;k<n;k++){x=(k+r()*.9)*B/n;y=(q>1?[M.HZ+10,190*q/2-46,190*q/2-14][i]+r()*(12*q):[57,70,84][i]+r()*7);if(W===1&&(x>70&&x<B-70||i<2))continue;if(W===2&&x>R1||W===4&&x<65)continue;an(holz(kahl?.22:.42+.5*dicht),x,y)}}
  // Seiten: höchstens bis zum Rand des Kampfplatzes, Weg bleibt frei
- for(i=0;i<2;i++){if(W===(i?2:4))continue;for(y=102;y<(W===3?312:350);y+=13+r()*(kahl||b.ort?26:20-10*dicht)){if(b.strasse&&Math.abs(y-wegY(b,i?B:0))<26)continue;var name=b.ort?nimm(r,P.U):holz(kahl?.12:.25+.5*dicht);m=masse(name);if(!m)continue;
-   var hb=Math.max(m[2],m[0]-m[2]),in_=Math.max(-6,47-hb)-r()*12;an(name,i?B-in_:in_,y)}}
+ for(i=0;i<2;i++){if(W===(i?2:4))continue;for(y=102*q;y<(W===3?312*q:Z-10);y+=13+r()*(kahl||b.ort?26:20-10*dicht)){if(b.strasse&&Math.abs(y-wegY(b,i?B:0))<26)continue;var name=b.ort?nimm(r,P.U):holz(kahl?.12:.25+.5*dicht);m=masse(name);if(!m)continue;
+   var hb=Math.max(m[2],m[0]-m[2]),in_=q>1?r()*Math.max(8,55*q-6-hb):Math.max(-6,47-hb)-r()*12;an(name,i?B-in_:in_,y)}}
  // vorn: nur, was unter dem Kampfplatz bleibt (Oberkante ab Zeile 314), sonst läge es unter den Füßen
- if(W!==3)for(x=-4;x<B+6;x+=(b.ort?34:kahl?46:30-13*dicht)*(.6+r()*.8)){if(W===2&&x>455||W===4&&x<65)continue;name=b.ort?nimm(r,P.U):holz(dicht>.6?.4*dicht:0);m=masse(name);if(!m)continue;an(name,x,Math.max(338+r()*16,314+m[3]))}
+ if(W!==3)for(var ze=q>1?0:1;ze<2;ze++)for(x=-4;x<B+6;x+=(b.ort?34:kahl?46:30-13*dicht)*(.6+r()*.8)){if(W===2&&x>R1||W===4&&x<65)continue;name=b.ort?nimm(r,P.U):holz(dicht>.6?.4*dicht:0);m=masse(name);if(!m)continue;y=ze?Math.max(Z-22+r()*16,302*q+12+m[3]):302*q+14+m[3]+r()*14;if(ze||y<Z-26)an(name,x,y)}
  // flach auf dem Boden
- n=b.ort==='gasse'||b.ort==='markt'?34:b.biom===9?26:58;for(i=0;i<n;i++){x=8+r()*(B-16);y=96+r()*216;name=nimm(r,P.K);if(SELTEN[name]&&r()>.12)name=P.K[0];m=masse(name);if(!m||m[1]>16)continue;if(b.strasse&&Math.abs(y-wegY(b,x))<20||naesse(b,x,y)>-6)continue;Fl.push({bild:name,x:Math.round(x),y:Math.round(y),v:Math.floor(r()*12)})}
+ n=(b.ort==='gasse'||b.ort==='markt'?34:b.biom===9?26:58)*q*q;for(i=0;i<n;i++){x=8+r()*(B-16);y=96*q+r()*216*q;name=nimm(r,P.K);if(SELTEN[name]&&r()>.12)name=P.K[0];m=masse(name);if(!m||m[1]>16)continue;if(b.strasse&&Math.abs(y-wegY(b,x))<20||naesse(b,x,y)>-6)continue;Fl.push({bild:name,x:Math.round(x),y:Math.round(y),v:Math.floor(r()*12)})}
  var S=hindernisse(b);S.forEach(function(o){D.push({bild:o.bild,x:o.x/2,y:o.y/2,v:o.v,sid:o.sid})});
  D.sort(function(a,c){return a.y-c.y||a.x-c.x});Fl.sort(function(a,c){return a.y-c.y||a.x-c.x});return{hoch:D,flach:Fl,sperren:S}}
 
@@ -149,7 +159,7 @@ function tafel(w,h,licht){var T=new Uint32Array(w*h),tx=0,ty=0,sx=1,sy=1,stapel=
    (form||[]).forEach(function(e){if(e[0]==='p')for(var i=1;i<e[1].length;i++)strich(e[1][i-1][0],e[1][i-1][1],e[1][i][0],e[1][i][1]);else{var n=Math.max(8,Math.ceil((e[3]+e[4])*2)),a=e[5]||0,s=((e[6]==null?TAU:e[6])-a)/n;for(i=0;i<n;i++)strich(e[1]+Math.cos(a+i*s)*e[3],e[2]+Math.sin(a+i*s)*e[4],e[1]+Math.cos(a+(i+1)*s)*e[3],e[2]+Math.sin(a+(i+1)*s)*e[4])}})},
   strokeRect:function(x,y,b,h2){var d=Math.max(1,g.lineWidth|0);reck(x,y,b,d,ss);reck(x,y+h2-d,b,d,ss);reck(x,y,d,h2,ss);reck(x+b-d,y,d,h2,ss)},
   getImageData:function(){return{data:new Uint8ClampedArray(T.buffer),width:w,height:h}},putImageData:function(im){T.set(new Uint32Array(im.data.buffer,im.data.byteOffset,w*h))}};return g}
-function kopiere(T,s,x,y){var S=s.T,x0=Math.max(0,-x),x1=Math.min(s.w,B-x),y0=Math.max(0,-y),y1=Math.min(s.h,Z-y);for(var j=y0;j<y1;j++){var q=(y+j)*B+x+x0,p=j*s.w+x0;for(var i=x0;i<x1;i++,q++,p++){var c=S[p];if(c)setze(T,q,c,c>>>24)}}}
+function kopiere(T,s,x,y,m){var B=m.B,Z=m.Z,S=s.T,x0=Math.max(0,-x),x1=Math.min(s.w,B-x),y0=Math.max(0,-y),y1=Math.min(s.h,Z-y);for(var j=y0;j<y1;j++){var q=(y+j)*B+x+x0,p=j*s.w+x0;for(var i=x0;i<x1;i++,q++,p++){var c=S[p];if(c)setze(T,q,c,c>>>24)}}}
 
 // ── Eigene Bilder: was es in 1.0 und 2.0 nicht gibt ([Breite, Höhe, Fuß x, Fuß y, Maler]) ──
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -194,7 +204,7 @@ function ding(name,v,kappe){var m=masse(name),s=v%6,g=tafel(m[0],m[1]),w=werksta
  if(v>=6){for(y=0;y<m[1];y++)T.subarray(y*m[0],(y+1)*m[0]).reverse();g.ax=m[0]-m[2]}else g.ax=m[2];g.ay=m[3];return g}
 
 // ── Boden, Wasser, Weg: ein Bildpunkt ──
-function naesse(b,x,y){var n=(rau(x/19,y/19,b.seed^77)-.5)*13+Math.sin(x*.05+y*.07+b.seed%9)*2;return b.wasser===1?84-y+n*.5:b.wasser===2?x-478+n:b.wasser===3?y-322+n*.6:b.wasser===4?42-x+n:-99}      // > 0 = im Wasser
+function naesse(b,x,y){var G=groesse(b),g=G.g,n=(rau(x/19,y/19,b.seed^77)-.5)*13+Math.sin(x*.05+y*.07+b.seed%9)*2;return b.wasser===1?84*g-y+n*.5:b.wasser===2?x-(G.B-42*g)+n:b.wasser===3?y-(G.Z-38*g)+n*.6:b.wasser===4?42*g-x+n:-99}      // > 0 = im Wasser
 function vor(f){var o={};for(var k in f)o[k]=Array.isArray(f[k])?f[k].map(farbe):f[k];return o}
 var GV={},PV=null;function gelaende(b){if(b.ort==='gasse'||b.ort==='markt')return PV||(PV=vor(PFLASTER));return GV[b.biom]||(GV[b.biom]=vor(G[b.biom]))}
 var SCHNEE=['#b5c4d2','#c1cfdb','#cfdbe5','#dbe5ec'].map(farbe),GISCHT=farbe('#e4eee8'),NASS=farbe('#2a241c');
@@ -213,62 +223,64 @@ function boden(b,g,x,y){var s=b.seed,n=rau(x/27,y/12,s)*.6+rau(x/7,y/4,s+1)*.4,h
   if(d<0){t=y-wegY(b,x);c=g.weg?g.weg[h>.72?1:0]:c;if(b.strasse===2){ze=Math.floor((t+40)/6);sp=x+(ze&1)*5;if(hs(Math.floor(sp/10),ze,s)>.3)c=((((t+40)%6)|0)===0||sp%10===0)?ueber(c,NASS,70):ueber(c,0xff9aa2a6,95)}else if(Math.abs(Math.abs(t)-5)<1.2&&h>.25)c=ueber(c,NASS,46)}
   else if(d<2)c=ueber(c,NASS,34)}
  if(b.wasser&&!b.ort){d=naesse(b,x,y);if(d>0){var eis=b.schnee;t=Math.sin(y*.9+Math.sin(x*.06+y*.21)*2.2+rau(x/14,y/5,s+3)*5);c=g.w[t>.55?1:0];if(d>11)c=ueber(c,0xff000000,28);if(eis){c=farbe(t>.9?'#c4dfea':i>1?'#8fbccf':'#83b0c5');if(Math.abs(rau(x/24,y/12,s+5)-.5)<.012)c=farbe('#5f8ea6')}else if(d<1.6)c=GISCHT}else if(d>-6)c=ueber(c,NASS,b.schnee?24:58)}
- if(y<96)c=ueber(c,g.fern[1],Math.round((96-y)/48*80));return c}
+ t=2*(b.HZ||48);if(y<t)c=ueber(c,g.fern[1],Math.round((t-y)/t*160));return c}
 
 // ── Himmel und Ferne ──
 var HIM={tag:['#8db4cc','#cfe0e0'],abend:['#5e4a72','#f0a060'],nacht:['#0c1426','#2a3c5c']};
-function himmel(b,x,y){var h=HIM[b.zeit],t=Math.min(1,y/HZ),c=ueber(farbe(h[0]),farbe(h[1]),Math.round(t*255)),s=b.seed;if(b.zeit==='nacht'){if(hs(x,y,s+20)>.9965)c=farbe('#d8e2f0');var mx=90+s%340,d=Math.hypot(x-mx,y-14);if(d<7)c=d<6&&Math.hypot(x-mx-3,y-12)<6?c:farbe('#f0ead0')}
+function himmel(b,x,y){var h=HIM[b.zeit],t=Math.min(1,y/groesse(b).HZ),c=ueber(farbe(h[0]),farbe(h[1]),Math.round(t*255)),s=b.seed;if(b.zeit==='nacht'){if(hs(x,y,s+20)>.9965)c=farbe('#d8e2f0');var mx=90+s%340,d=Math.hypot(x-mx,y-14);if(d<7)c=d<6&&Math.hypot(x-mx-3,y-12)<6?c:farbe('#f0ead0')}
  else if(rau(x/46,y/5,s+21)>.68)c=ueber(c,b.zeit==='abend'?0xff8890f0:0xffffffff,b.zeit==='abend'?80:95);return((c&0xffffff)|0xfe000000)>>>0}
 function ferne(b,g,x){var s=b.seed,k=b.biom===2||b.wasser===1&&!b.ort?'meer':g.hz,n=rau(x/60,1,s+30),m=rau(x/16,2,s+31),f=rau(x/5,3,s+32);
  if(k==='berge')return[8+Math.abs(1-2*Math.abs(n-.5)*2)*26+m*8+f*3,1];if(k==='huegel')return[5+n*11+m*2,0];if(k==='duene')return[5+n*14,0];if(k==='wald')return[12+n*7+m*5+f*7,0];if(k==='dschungel')return[17+n*11+m*9+f*4,0];
  if(k==='sumpf')return[7+n*7+f*6,0];if(k==='savanne')return[n>.6?4+Math.min(14,(n-.6)*170):3+m*2,0];return[k==='meer'?7:0,2]}
 
 // ── Licht der Tageszeit: dunkle Böden nachts weniger dunkel, damit man jede Figur sieht; zum Rand hin leicht dunkler ──
-function lichtVon(b){var g=gelaende(b);if(b.zeit==='tag')return[1,1,1,.16];if(b.zeit==='abend')return[1.02,.85,.72,.26];var c=g.f[1],l=.299*(c&255)+.587*(c>>8&255)+.114*(c>>16&255),k=Math.max(.6,Math.min(.92,84/l));return[k*.8,k*.95,k*(l>150?1.1:1.28),.32]}
-function belichte(c,x,y,L){if(c>>>24===254)return((c&0xffffff)|0xff000000)>>>0;var u=(x-260)/300,v=(y-195)/215,d=u*u+v*v,f=d>.55?1-L[3]*Math.min(1,(d-.55)*1.1):1,r=(c&255)*L[0]*f,g=(c>>8&255)*L[1]*f,l=(c>>16&255)*L[2]*f;return(0xff000000|((l>255?255:l|0)<<16)|((g>255?255:g|0)<<8)|(r>255?255:r|0))>>>0}
+function lichtVon(b){var L=licht0(b);L[4]=b.g||1;return L}
+function licht0(b){var g=gelaende(b);if(b.zeit==='tag')return[1,1,1,.16];if(b.zeit==='abend')return[1.02,.85,.72,.26];var c=g.f[1],l=.299*(c&255)+.587*(c>>8&255)+.114*(c>>16&255),k=Math.max(.6,Math.min(.92,84/l));return[k*.8,k*.95,k*(l>150?1.1:1.28),.32]}
+function belichte(c,x,y,L){if(c>>>24===254)return((c&0xffffff)|0xff000000)>>>0;var g0=L[4]||1,u=(x/g0-260)/300,v=(y/g0-195)/215,d=u*u+v*v,f=d>.55?1-L[3]*Math.min(1,(d-.55)*1.1):1,r=(c&255)*L[0]*f,g=(c>>8&255)*L[1]*f,l=(c>>16&255)*L[2]*f;return(0xff000000|((l>255?255:l|0)<<16)|((g>255?255:g|0)<<8)|(r>255?255:r|0))>>>0}
 
 // ── Stadt: Häuserzeile aus 1.0 ──
-function haeuser(b){var A=werkstatt().A;if(!A)throw new Error('AT3FANGPLATZ: outside-art.js fehlt');var r=wuerfel(b.seed,7),o=b.ort,L=[],x,w;
+function haeuser(b){var M=groesse(b),B=M.B,A=werkstatt().A;if(!A)throw new Error('AT3FANGPLATZ: outside-art.js fehlt');var r=wuerfel(b.seed,7),o=b.ort,L=[],x,w;
  function an(kind,x,w,h){L.push({kind:kind,x:Math.round(x),w:Math.round(w),h:Math.round(h),v:r(),v2:r(),roof:Math.floor(r()*5),wall:Math.floor(r()*4),door:r()<.75?{x:x+w*(.3+r()*.4)}:null,chimney:r()<.5?{x:x+w*.7}:null})}
  if(o==='gasse')for(x=-10;x<B;x+=w){w=110+r()*50;an(nimm(r,['stadthaus','stein','fachwerk','stadthaus']),x,w,92+r()*20)}
  else if(o==='markt'){for(x=-10;x<B;x+=w){w=120+r()*50;an(nimm(r,['kontor','stadthaus','stein']),x,w,88+r()*18)}for(x=24;x<B-60;x+=118+r()*40)an('stand',x,84,64)}
  else if(o==='dorf')for(x=-24;x<B+10;x+=w+6+r()*16){var k=nimm(r,['fachwerk','kate','fachwerk','scheune','kate','baeume']);w=k==='baeume'?60:112+r()*46;an(k,x,w,k==='baeume'?60:62+r()*16)}
- else if(o==='hof'){an('bauernhof',-8,176,70);an('scheune',182,150,70);an('heu',342,66,44);an('stall',414,120,58)}
- else{an('friedhofsmauer',-10,540,40);an('kapelle',180+r()*60,104,58)}
+ else if(o==='hof'){an('bauernhof',-8,176,70);an('scheune',182,150,70);an('heu',342,66,44);an('stall',414,120,58);if(M.g>1){an('heu',548,66,44);an('scheune',628,150,70);an('stall',792,120,58);an('heu',926,66,44)}}
+ else{for(x=-10;x<B;x+=536)an('friedhofsmauer',x,540,40);an('kapelle',180*M.g+r()*60,104,58)}
  var P=A.palette({season:b.schnee?'winter':'sommer',time:b.zeit==='tag'?'mittag':'abend',weather:'klar'},'grasland');var R=[];L.forEach(function(h){var g,x0=h.x-44,br=h.w+88;       // je Haus: eigene schmale Tafel malen, dann einsetzen
-  R.push(function(){g=tafel(br,172,b.zeit!=='tag');g.translate(-x0,0);A.building(g,h,P,wuerfel(b.seed^h.x*77,8))},function(T){kopiere(T,g,x0,92-A.BASE);g=null})});return R}
+  R.push(function(){g=tafel(br,172,b.zeit!=='tag');g.translate(-x0,0);A.building(g,h,P,wuerfel(b.seed^h.x*77,8))},function(T){kopiere(T,g,x0,92*M.g-A.BASE,M);g=null})});return R}
 
 // ── Maler: Liste kleiner Schritte; punkte = fertige Farbtafel 520 × 360, bild = Leinwand 1040 × 720 ──
-function maler(b,ohneBild){if(!ohneBild&&fremd(b))return malerFremd(b);var T=new Uint32Array(B*Z),g=gelaende(b),L=lichtVon(b),J=[],i=0,dinge={},P=null,bild=null,halb=null;if(!werkstatt())throw new Error('AT3FANGPLATZ: welt-natur.js fehlt, erst lade()');
+function maler(b,ohneBild,hier){var K=root.AT3KAMPFKARTE;if(!ohneBild&&!hier&&b.g>1&&K&&K.maler&&!fremd(b))return K.maler(b);if(!ohneBild&&fremd(b))return malerFremd(b);var G0=groesse(b),W=G0.W,H=G0.H,B=G0.B,Z=G0.Z,HZ=G0.HZ,BW=G0.g>1?B:W,BH=G0.g>1?Z:H,T=new Uint32Array(B*Z),g=gelaende(b),L=lichtVon(b),J=[],i=0,dinge={},P=null,bild=null,halb=null;if(!werkstatt())throw new Error('AT3FANGPLATZ: welt-natur.js fehlt, erst lade()');
  function hol(e){var k=e.bild+'|'+e.v;return dinge[k]||(dinge[k]=ding(e.bild,e.v,b.schnee))}
  function streifen(y0,y1,f){for(var y=y0;y<y1;y+=2)(function(y){J.push(function(){for(var j=y;j<Math.min(y1,y+2);j++)for(var x=0;x<B;x++)T[j*B+x]=f(T[j*B+x],x,j)})})(y)}
- var FE=[];for(var x=0;x<B;x+=130)(function(x){J.push(function(){for(var q=x;q<x+130;q++)FE.push(ferne(b,g,q))})})(x);
+ var FE=[];for(var x=0;x<B;x+=130)(function(x){J.push(function(){for(var q=x;q<x+130;q++){var fe=ferne(b,g,q);if(G0.g>1)fe[0]*=1+(G0.g-1)*.8;FE.push(fe)}})})(x);
  streifen(0,HZ,function(c,x,y){var f=FE[x],o=HZ-f[0];if(y<o)return himmel(b,x,y);if(f[1]===2&&!f[0])return himmel(b,x,y);var h=hs(x,y,b.seed+40),hoch=f[1]===1&&y-o<4+hs(x>>1,0,b.seed)*5&&f[0]>16;return hoch?farbe(h>.5?'#dde6ec':'#c6d2dc'):f[1]===2?g.w?g.w[Math.sin(y*2.4+x*.03)>.7?1:0]:g.fern[0]:h+(y-o)*.05>.78?g.fern[1]:g.fern[0]});
- streifen(HZ,Z,function(c,x,y){return boden(b,g,x,y)});
+ var bb=mitHZ(b,HZ);streifen(HZ,Z,function(c,x,y){return boden(bb,g,x,y)});
  if(b.ort)J=J.concat(haeuser(b).map(function(f){return function(){f(T)}}));
- J.push(function(){P=plan(b);var N=[];P.flach.concat(P.hoch).forEach(function(e){N.push(function(){hol(e)},function(){var s=hol(e);kopiere(T,s,e.x-s.ax,e.y-s.ay)})});
+ J.push(function(){P=plan(b);var N=[];P.flach.concat(P.hoch).forEach(function(e){N.push(function(){hol(e)},function(){var s=hol(e);kopiere(T,s,e.x-s.ax,e.y-s.ay,G0)})});
   var a=J.length,y;streifen(0,Z,function(c,x,y){return belichte(c,x,y,L)});var licht=J.splice(a);J=J.concat(N,licht);
-  if(!ohneBild)J.push(function(){halb=leinwand(B,24);halb.getContext('2d')},function(){bild=leinwand(W,H);bild.getContext('2d',{alpha:false})},function(){bild.getContext('2d').fillRect(0,0,1,1)});
-  if(!ohneBild)for(y=0;y<Z;y+=24)(function(y){J.push(function(){M.bild=bild;var im=new ImageData(new Uint8ClampedArray(T.buffer,y*B*4,24*B*4),B,24);halb.getContext('2d').putImageData(im,0,0);var c=bild.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(halb,0,0,B,24,0,y*2,W,48)})})(y)});
+  if(!ohneBild)J.push(function(){halb=leinwand(B,24);halb.getContext('2d')},function(){bild=leinwand(BW,BH);bild.getContext('2d',{alpha:false})},function(){bild.getContext('2d').fillRect(0,0,1,1)});
+  if(!ohneBild)for(y=0;y<Z;y+=24)(function(y){J.push(function(){M.bild=bild;var im=new ImageData(new Uint8ClampedArray(T.buffer,y*B*4,24*B*4),B,24);halb.getContext('2d').putImageData(im,0,0);var c=bild.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(halb,0,0,B,24,0,y*BH/Z,BW,24*BH/Z)})})(y)});
  var M={punkte:T,bild:null,fertig:false,laengster:0,anteil:function(){return J.length?i/J.length:0},plan:function(){return P},
   schritt:function(ms){var t0=jetzt(),t=t0,u;while(i<J.length){J[i++]();u=jetzt();if(u-t>M.laengster)M.laengster=u-t;t=u;if(t-t0>=(ms==null?3:ms))break}return M.fertig=i>=J.length}};return M}
 // Angemeldetes Gelände auf der großen Zeichenfläche: Boden → Wasser und Weg vom Kern → Rand → Dinge von hinten nach vorn → Licht
-function malerFremd(b){var A=fremd(b),g0=gelaende(b),L=lichtVon(b),c=null,g=null,J=[],i=0,wet=(b.wasser||b.strasse)&&!b.ort;
+function malerFremd(b){var A=fremd(b),G0=groesse(b),W=G0.W,H=G0.H,B=G0.B,Z=G0.Z,HZ=G0.HZ,g0=gelaende(b),L=lichtVon(b),c=null,g=null,J=[],i=0,wet=(b.wasser||b.strasse)&&!b.ort;
  J.push(function(){c=leinwand(W,H);g=c.getContext('2d');g.imageSmoothingEnabled=false},function(){A.boden(g,b,wuerfel(b.seed,12))});
  if(wet)for(var y=0;y<Z;y+=3)(function(y){J.push(function(){var T=new Uint32Array(B*3),ohne={};for(var k in b)ohne[k]=b[k];ohne.wasser=0;ohne.strasse=0;if(y>=HZ)for(var j=0;j<3;j++)for(var x=0;x<B;x++){var q=boden(b,g0,x,y+j);if(q!==boden(ohne,g0,x,y+j))T[j*B+x]=q}
    var h=leinwand(B,3);h.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(T.buffer),B,3),0,0);g.drawImage(h,0,0,B,3,0,y*2,W,6)})})(y);
  J.push(function(){if(A.rand)A.rand(g,b,wuerfel(b.seed,13))});dinge(b).slice().sort(function(a,c){return a.y-c.y}).forEach(function(o){J.push(function(){if(o.male)o.male(g)})});
  J.push(function(){licht(g,L);M.bild=c});
  var M={punkte:null,bild:null,fertig:false,laengster:0,anteil:function(){return i/J.length},plan:function(){return null},schritt:function(ms){var t0=jetzt(),t=t0,u;while(i<J.length){J[i++]();u=jetzt();if(u-t>M.laengster)M.laengster=u-t;t=u;if(t-t0>=(ms==null?3:ms))break}return M.fertig=i>=J.length}};return M}
-function licht(g,L){if(L[0]===1&&L[2]===1)return;function k(v){return Math.min(255,Math.round(v*255))}g.save();g.globalCompositeOperation='multiply';g.fillStyle='rgb('+k(L[0])+','+k(L[1])+','+k(L[2])+')';g.fillRect(0,0,W,H);g.restore()}
+function mitHZ(b,h){var o={};for(var k in b)o[k]=b[k];o.HZ=h;return o}
+function licht(g,L){var W=g.canvas.width,H=g.canvas.height;if(L[0]===1&&L[2]===1)return;function k(v){return Math.min(255,Math.round(v*255))}g.save();g.globalCompositeOperation='multiply';g.fillStyle='rgb('+k(L[0])+','+k(L[1])+','+k(L[2])+')';g.fillRect(0,0,W,H);g.restore()}
 function jetzt(){return root.performance?root.performance.now():Date.now()}
 function leinwand(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function punkte(b){var M=maler(b,true);while(!M.schritt(1e9));return M.punkte}
 var BILD=[];function male(b){var k=JSON.stringify(b),i;for(i=0;i<BILD.length;i++)if(BILD[i][0]===k)return BILD[i][1];var M=maler(b);while(!M.schritt(1e9));BILD.unshift([k,M.bild]);BILD.length=Math.min(2,BILD.length);return M.bild}
 
 // ── Im Kampf: steht jemand hinter einem Hindernis, dieses halb durchsichtig darüber. MG.drawSprite=zeichner(b); figuren sonst aus dem laufenden Kampf ──
-function zeichner(b){if(fremd(b))return zeichnerFremd(b);var S=hindernisse(b),L=lichtVon(b),C=[];
- return function(ctx,o,figuren){var e=S[o.sid];if(!e||o.type!=='sprite')return false;var m=masse(e.bild),ax=e.v>=6?m[0]-m[2]:m[2],x=e.x-ax*2,y=e.y-m[3]*2,w=m[0]*2,h=m[1]*2,A=figuren||root.MG&&root.MG.s&&root.MG.s.battle&&root.MG.s.battle.actors||[];
+function zeichner(b){if(fremd(b))return zeichnerFremd(b);var KA=karte(b)&&root.AT3KAMPFKARTE.zeichner,neu=KA&&KA(b);var S=hindernisse(b),L=lichtVon(b),C=[];
+ return function(ctx,o,figuren){var fertig=neu&&neu(ctx,o,figuren);if(fertig!=null&&neu)return fertig;var e=S[o.sid];if(!e||o.type!=='sprite')return false;var m=masse(e.bild),ax=e.v>=6?m[0]-m[2]:m[2],x=e.x-ax*2,y=e.y-m[3]*2,w=m[0]*2,h=m[1]*2,A=figuren||root.MG&&root.MG.s&&root.MG.s.battle&&root.MG.s.battle.actors||[];
   if(!A.some(function(a){var hoch=a.dog||a.bear||a.stier||a.katze?26:14;return a.y<e.y&&a.x>x-hoch&&a.x<x+w+hoch&&a.y>y+8}))return false;
   if(!C[o.sid]){var s=ding(e.bild,e.v,b.schnee),T=s.T,c=C[o.sid]=leinwand(s.w,s.h),q,i,j;for(j=0;j<s.h;j++)for(i=0;i<s.w;i++){q=j*s.w+i;T[q]=T[q]>>>24>=254?belichte(T[q],x/2+i,y/2+j,L):0}c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(T.buffer),s.w,s.h),0,0)}
   ctx.save();ctx.globalAlpha*=.5;ctx.imageSmoothingEnabled=false;ctx.drawImage(C[o.sid],x,y,w,h);ctx.restore();return true}}
@@ -280,12 +292,19 @@ function zeichnerFremd(b){var D=dinge(b).filter(function(o){return o.hp>0&&o.r})
   var k=C[o.sid].k;if(!A.some(function(a){return a.y<e.y&&a.x>k[0]-14&&a.x<k[1]+14&&a.y>k[2]+8}))return false;ctx.save();ctx.globalAlpha*=.5;ctx.drawImage(C[o.sid],x,y);ctx.restore();return true}}
 
 // ── Laden: fehlende Zeichner nachholen (im Kampffenster fehlt nur welt-natur.js) ──
-function lade(){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=5589a739';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
- var p=Promise.resolve();if(!root.WeltNatur)p=p.then(function(){return hol('welt-natur.js')});if(!root.DebtArt)p=p.then(function(){root.MG=root.MG||{};if(!root.Debt)root.Debt={ART:2,rng32:function(s){return wuerfel(s,0)}};return hol('outside-art.js')});return p}
+// b dazu: auch die Kampfkarte dieses Schauplatzes (kampfkarte.js, kampfkarte/<id>.js)
+function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=28723de5';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
+ var p=Promise.resolve();if(!root.WeltNatur)p=p.then(function(){return hol('welt-natur.js')});if(!root.DebtArt)p=p.then(function(){root.MG=root.MG||{};if(!root.Debt)root.Debt={ART:2,rng32:function(s){return wuerfel(s,0)}};return hol('outside-art.js')});
+ if(!KFAUS){if(!root.AT3KAMPFKARTE)p=p.then(function(){return hol('at3/kampfkarte.js').catch(function(){})});if(b)p=p.then(function(){return root.AT3KAMPFKARTE&&b.g>1&&b.k!==0&&root.AT3KAMPFKARTE.lade(name(b))})}return p}
 var basis=(root.document&&root.document.currentScript&&root.document.currentScript.src||'').replace(/at3\/[^/]*$/,'')||'../';
 // Für Tests und Werkzeuge ohne Browser: dieselben Zeichner aus den Dateien
 function laborZeichner(lies,vm){var w={MG:{},Debt:{ART:2,rng32:function(s){return wuerfel(s,0)}}},c=vm.createContext({window:w,console:console,Math:Math});vm.runInContext(lies('welt-natur.js'),c);vm.runInContext(lies('outside-art.js'),c);return{WN:w.WeltNatur,A:w.DebtArt}}
 
-var FP={AUS:AUS,W:W,H:H,BIOME:BIOME,ORTE:ORTE,MASS:MASS,zeit:zeit,lesen:lesen,ort:ort,hindernisse:hindernisse,start:start,schieb:schieb,plan:plan,pflanzen:pflanzen,maler:maler,male:male,punkte:punkte,zeichner:zeichner,lade:lade,name:name,bereit:bereit,werkstatt:werkstatt,laborZeichner:laborZeichner};
+// Boden in Feldpunkten malen, egal welche Machart (Maler von hier, kampfkarte.js oder wegplatz.js)
+function grund(c,M,b){if(M.zeichne)return M.zeichne(c);if(M.bild){var m=groesse(b);c.drawImage(M.bild,0,0,m.W,m.H)}}
+// Schauplatz in den Kampf hängen: Hintergrund, halb durchsichtige Bäume, Vordergrund und bewegte Teile. MG = Spielkern, M = maler(b)
+function imKampf(MG,M,b){var m=groesse(b),alt=MG.battleOverlay;MG.missionBackdrop=function(c){c.save();c.scale(1040/m.W,720/m.H);grund(c,M,b);c.restore()};MG.drawSprite=zeichner(b);
+ if(M.vorn)MG.battleOverlay=function(c){M.vorn(c);return alt&&alt.apply(this,arguments)}}
+var FP={AUS:AUS,imKampf:imKampf,W:1040,H:720,GROSS:GROSS,groesse:groesse,grund:grund,wegY:function(b,x){return 2*wegY(b,x/2)},nass:function(b,x,y){return 2*naesse(b,x/2,y/2)},lichtVon:lichtVon,karte:karte,basis:function(){return basis},BIOME:BIOME,ORTE:ORTE,MASS:MASS,zeit:zeit,lesen:lesen,ort:ort,hindernisse:hindernisse,start:start,schieb:schieb,plan:plan,pflanzen:pflanzen,maler:maler,male:male,punkte:punkte,zeichner:zeichner,lade:lade,name:name,bereit:bereit,werkstatt:werkstatt,laborZeichner:laborZeichner};
 root.AT3FANGPLATZ=FP;if(typeof module!=='undefined'&&module.exports)module.exports=FP;
 })(typeof self!=='undefined'?self:typeof globalThis!=='undefined'?globalThis:this);

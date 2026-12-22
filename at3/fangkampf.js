@@ -19,10 +19,11 @@ function waffe(g,slot){var i=g&&g.enemyGear?g.enemyGear[slot]:null;return i&&(i.
 function bewaffnung(men){return{stumpf:!men.length||men.some(function(g){var w=waffe(g,'secondary')||waffe(g,'weapon');return !w||STUMPF.indexOf(w)>=0}),net:men.some(function(g){return waffe(g,'weapon')==='net'||waffe(g,'secondary')==='net'})}}
 
 // ---------- Spielseite ----------
-A.auftrag=function(o){var T=o.trupp||[],W=o.tiere||[];if(!T.length||T.length>10)throw new Error('fangkampf: 1 bis 10 Mann, nicht '+T.length);if(!W.length||W.length>3)throw new Error('fangkampf: 1 bis 3 Tiere, nicht '+W.length);
+A.auftrag=function(o){var T=o.trupp||[],W=o.tiere||[],platz=kopie(o.platz);if(platz.g>1&&!G.AT3FANGPLATZ.karte(platz))platz.k=0;      // Kartendatei hier nicht geladen (FP.lade(platz)): Hindernisse der alten Machart, dann überall auch deren Bild
+ if(!T.length||T.length>10)throw new Error('fangkampf: 1 bis 10 Mann, nicht '+T.length);if(!W.length||W.length>3)throw new Error('fangkampf: 1 bis 3 Tiere, nicht '+W.length);
  var b=bewaffnung(T.slice(1).map(function(k){return k.g})),blau=T.map(function(k,i){if(i)return{kaempfer:k,reihe:'front'};var c=Object.assign({},k,{g:kopie(k.g)});c.g.enemyGear=kopie(LEER);c.g.hfBait=true;return{kaempfer:c,reihe:'front'}}),
-  a=G.AT3Kampf.auftrag(o.id,o.seed==null?hash(o.id):o.seed,{blau:blau,rot:W.map(function(k){return{kaempfer:k,reihe:'front'}})},o.titel||'The wilds',{hindernisse:G.AT3FANGPLATZ.hindernisse(o.platz)});
- a.modus='fang';a.platz=kopie(o.platz);a.fang={net:b.net,stumpf:b.stumpf,q:a.id};a.lock={key:String(T[0].id),gear:T[0].g.enemyGear?kopie(T[0].g.enemyGear):null};
+  a=G.AT3Kampf.auftrag(o.id,o.seed==null?hash(o.id):o.seed,{blau:blau,rot:W.map(function(k){return{kaempfer:k,reihe:'front'}})},o.titel||'The wilds',{hindernisse:G.AT3FANGPLATZ.hindernisse(platz),g:platz.g});
+ a.modus='fang';a.platz=platz;a.fang={net:b.net,stumpf:b.stumpf,q:a.id};a.lock={key:String(T[0].id),gear:T[0].g.enemyGear?kopie(T[0].g.enemyGear):null};
  a.tiere=W.map(function(k){var t={id:k.id,name:k.name,art:k.art,klasse:k.klasse,sorte:k.sorte,skulls:k.skulls||0};['kennung','w','hp','alter','weib'].forEach(function(n){if(k[n]!=null)t[n]=k[n]});return t});if(o.rabies)a.rabies=o.rabies;if(o.fernrohr===false)a.ohneFernrohr=1;return a};
 A.oeffne=function(a,o){if(!A.an)return Promise.reject(new Error('off'));return G.AT3Kampf.fenster(a,{basis:'',v:o&&o.v||'',pause:o&&o.pause,weiter:o&&o.weiter})};
 A.nur=function(a,v){if(!A.an)return Promise.reject(new Error('off'));return G.AT3Kampf.rechne(a,'',v||'').then(function(e){return fertig(a,e)})};
@@ -47,7 +48,7 @@ function nacheinander(L,f){return L.reduce(function(p,n){return p.then(function(
 A.start=function(a,K){var M=G.MG,hole=K.hole,boot=D.getElementById('kfBoot'),malt,bilder,da={},TX,FP,FT,art;X={a:a,K:K,erg:null,gesendet:false};
  var em=boot&&boot.querySelector('em');
  return Promise.all([fetch('sprache/fangkampf-en.json?v='+K.v).then(function(r){return r.json()}),hole('fangplatz'),hole('fangtier')]).then(function(x){TX=X.TX=x[0];if(em)em.textContent=TX.laedt;FP=G.AT3FANGPLATZ;FT=G.AT3FANGTIER;
-   if(FP.AUS||FT.AUS)throw new Error('switched off');var n=FT.artVon(a.spec);return Promise.all([hole('fangtier/'+FT.DATEI[n]),FP.lade()]).then(function(){art=G.AT3FANGART[n];return nacheinander(art.dateien.kern.concat(art.dateien.bild.filter(laut)),function(d){return hole('../'+d)})})})
+   if(FP.AUS||FT.AUS)throw new Error('switched off');var n=FT.artVon(a.spec);return Promise.all([hole('fangtier/'+FT.DATEI[n]),FP.lade(a.platz)]).then(function(){art=G.AT3FANGART[n];return nacheinander(art.dateien.kern.concat(art.dateien.bild.filter(laut)),function(d){return hole('../'+d)})})})
  .then(function(){var maler=FP.maler(a.platz);malt=bildlauf(function(){return maler.schritt(3)}).then(function(){X.maler=maler;return maler.bild});
    // Bilder und Laute: fehlt eines, läuft der Kampf ohne Nahaufnahmen
    bilder=nacheinander(art.dateien.bild.filter(function(d){return !laut(d)}),function(d){return G[{'tier-shots':'TIER_SHOTS','loewe-shots':'LOEWE_SHOTS'}[d]]?null:hole('../'+d)}).catch(function(e){console.warn('TF4b',e)});malt.catch(function(){});
@@ -62,14 +63,16 @@ A.start=function(a,K){var M=G.MG,hole=K.hole,boot=D.getElementById('kfBoot'),mal
    if(w==='weiter'||w==='heim'){X.gesendet=true;K.melde({art:'ergebnis',ergebnis:{auftrag:a.id,wahl:w}});return}
    if(boot)boot.style.display='';return Promise.all([malt,bilder,K.vor(a)]).then(function(x){kampf(a,x[0])})})};
 
+// Großes Feld (b.view = 2): arena.js rückt den Blick dann für die Ränge nach oben. Draußen gibt es keine: dieselbe Liga ohne Arenabild
+function liga(M,b){if(!(b.view>1))return 0;if(!M.leagues[-1])M.leagues[-1]=Object.assign({},M.leagues[0],{arena:5});return -1}
 function kampf(a,bild){var M=G.MG,S=M.s,FT=G.AT3FANGTIER,FP=G.AT3FANGPLATZ,TX=X.TX,spec=kopie(a.spec),b;
  S.roster=spec.blue.filter(function(u){return u.kind==='human'}).map(function(u){u.g.enemy=false;return u.g});
  S.battle=null;try{M.ui.click('nav:home')}catch(e){console.warn(e)}
  M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;[].concat(M.fx||[],M.shots||[]).forEach(function(p){p.active=false});
  if(G.AT3TOETER)G.AT3TOETER.an(M);if(G.AT3CHRONIK)G.AT3CHRONIK.an(M);
  umhuelle(M,S);nahaufnahmen(M,S);
- S.options.speed=1;M.missionBackdrop=function(c){c.drawImage(bild,0,0)};M.drawSprite=FP.zeichner(a.platz);
- b=FT.bau(spec,a.seed>>>0);b.league=0;b.opponent=TX.gegner;b.lesson=true;      // lesson: der Moderator schweigt
+ S.options.speed=1;FP.imKampf(M,X.maler,a.platz);
+ b=FT.bau(spec,a.seed>>>0);b.league=liga(M,b);b.opponent=TX.gegner;b.lesson=true;      // lesson: der Moderator schweigt
  b.obstacles.forEach(function(o,i){o.sid=i});      // zeichner() sucht Hindernisse nach ihrer Nummer
  schluss(M,S,b);
  S.battle=X.b=b;X.t0=performance.now();var boot=D.getElementById('kfBoot');if(boot)boot.remove();M.ui.render();X.K.melde({art:'laeuft'})}

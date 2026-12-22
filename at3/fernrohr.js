@@ -18,7 +18,7 @@
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](tf|tf4a)=0(?![0-9])/.test(root.location.search||'')),D=root.document,TAU=Math.PI*2;
-var WAHL=['angriff','weiter','heim'],WB=1040,HB=720,BUDGET=4,MERKT=4;                   // ab MERKT ☠ merkt das Tier etwas
+var WAHL=['angriff','weiter','heim'],WB=1040,HB=720,BUDGET=4,MERKT=4;                   // WB, HB: Größe der Karte, szene() stellt sie auf den Schauplatz ein; ab MERKT ☠ merkt das Tier etwas
 var ZEIT={schleich:3.4,such:2.2,ruhig:2,wild:3.2,ganz:.7};                              // Sekunden je Abschnitt
 var LIB={hund:'DOG',wolf:'DOG',baer:'BAER',rind:'STIER',katze:'KATZE'},DATEI={hund:'wolf',wolf:'wolf',baer:'baer',rind:'rind',katze:'katze'};
 function kl(x,a,b){return x<a?a:x>b?b:x}
@@ -38,7 +38,7 @@ function schaedel(t){return kl((t.skulls|0)||1,1,5)}
 // ── Urteil: Kampfkraft des Trupps gegen das, was die Art im Kampf wirklich braucht ──
 // kraft: viele zählen mehr als ihre Summe (n^1,5), Kampfwert 61 (Stufe 2) = 1 je Mann. BEDARF = Kraft, bei der es gegen ein mittleres Tier der Art halbe-halbe steht, gemessen mit
 // tools/tf4a-urteil.cjs (echte Kämpfe im Kampfkern). Nur eine Einschätzung in Worten: Der Kampf rechnet ohne sie.
-var BEDARF={wolf:1.3,polarwolf:1.3,baer:5.3,grizzly:9.9,gobibaer:2.2,kragenbaer:2.5,malaienbaer:1.6,geisterbaer:2.5,maremmana:7,bison:7,camargue:3.4,kaffernbueffel:9.9,kampfstier:5.3,watussi:2.5,zwergzebu:0.2,hochlandrind:2.2,auerochse:8.6,pelorovis:14.6,weissloewe:2.9,rotluchs:0.2,serval:0.2,gepard:0.2,leopard:1,schneeleopard:0.2,jaguar:1.6,tiger:3.4,saebelzahn:3.9,apenninwolf:1,hochlandwolf:0.2,schwarzbaer:2.2,kuestenbaer:9.9,tundrabaer:9.9,eisbaer:9.9,lippenbaer:2.9,ungarnrind:3.9,wisent:7,wasserbueffel:6.1,yak:2.9,kangayam:3.9,chianina:7,langhorn:3.9,brahman:6.1,gaur:9.9,riesenbison:17.8,loewe:3.4,luchs:0.2,karakal:0.2,puma:1.3,koenigsgepard:0.2,schwarzpanther:0.2,nebelparder:0.2,urwaldjaguar:1.3,schneetiger:3.4},
+var BEDARF={wolf:1.6,polarwolf:1.3,baer:6.1,grizzly:12,gobibaer:2.5,kragenbaer:2.9,malaienbaer:1.6,geisterbaer:2.5,maremmana:4.5,bison:5.3,camargue:2.9,kaffernbueffel:8.6,kampfstier:3.4,watussi:2.5,zwergzebu:1,hochlandrind:2.5,auerochse:7,pelorovis:12,weissloewe:3.4,rotluchs:0.2,serval:0.2,gepard:1,leopard:1.3,schneeleopard:0.2,jaguar:1.6,tiger:3.4,saebelzahn:3.9,apenninwolf:1,hochlandwolf:0.2,schwarzbaer:2.2,kuestenbaer:9.9,tundrabaer:12,eisbaer:12,lippenbaer:3.4,ungarnrind:3.9,wisent:5.3,wasserbueffel:5.3,yak:2.5,kangayam:3.4,chianina:5.3,langhorn:4.5,brahman:5.3,gaur:8.6,riesenbison:20.6,loewe:2.9,luchs:0.2,karakal:0.2,puma:1.6,koenigsgepard:1,schwarzpanther:1,nebelparder:0.2,urwaldjaguar:1.3,schneetiger:3.9},
  STEIL=3,JE_KLASSE={hund:2,wolf:2,baer:6,rind:6,katze:3};
 function kraft(kw){var s=0,n=0;kw.forEach(function(k){var x=Math.pow(Math.max(5,k)/61,2.5);s+=x;n+=Math.min(1,x*2)});return s*Math.sqrt(Math.max(1,n))}
 function chance(k,b){return 1/(1+Math.pow(b/Math.max(.01,k),STEIL))}
@@ -59,7 +59,7 @@ function texter(TX){TX=TX||NOT;var t=function(k,w){return String(TX[k]!=null?TX[
  t.notiz=function(x){return t(t.hat('notiz.'+x.kennung)?'notiz.'+x.kennung:'notiz.klasse.'+x.klasse)};return t}
 
 // ── Laden: nur die Zeichner der Klasse, jede Datei einmal ──
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),geholt={},merk={},V='5589a739';
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),geholt={},merk={},V='28723de5';
 function voll(o){return!!o&&Object.keys(o).length>0}
 var DA={hund:function(){return root.DOG&&root.DOG.draw},baer:function(){return root.BAER&&root.BAER.draw},'baer-koepfe':function(){return voll(root.BAER&&root.BAER.HEADS)},stier:function(){return root.STIER&&root.STIER.draw},'stier-koepfe':function(){return voll(root.STIER&&root.STIER.HEADS)},
  'stier-zug':function(){return root.STIER&&root.STIER.Z&&root.STIER.Z.drawCart},katze:function(){return root.KATZE&&root.KATZE.draw},'katze-koepfe':function(){return voll(root.KATZE&&root.KATZE.HEADS)},'baer-sound':function(){return root.BAER&&root.BAER.audio},'stier-sound':function(){return root.STIER&&root.STIER.audio},'katze-sound':function(){return root.KATZE&&root.KATZE.audio},'hund-sound':function(){return root.DOG&&root.DOG.audio}};
@@ -71,7 +71,7 @@ var KLASSENDATEI={hund:['hund'],wolf:['hund'],baer:['baer','baer-koepfe'],rind:[
 function lade(o){var kls={},p=Promise.resolve();(o.tiere||[]).forEach(function(t){var k=klasseVon(o,t);if(!k)throw new Error('TF4a: Tierklasse fehlt');kls[k]=1});
  if(!root.AT3FANGTIER)p=p.then(function(){return hol('fangtier.js')});
  Object.keys(kls).forEach(function(k){p=p.then(function(){return(root.AT3FANGART||{})[k]?0:hol('fangtier/'+DATEI[k]+'.js')}).then(function(){return reihe(KLASSENDATEI[k])})});
- p=p.then(function(){return root.AT3FANGPLATZ||hol('fangplatz.js')}).then(function(){return root.AT3FANGPLATZ.lade()});
+ p=p.then(function(){return root.AT3FANGPLATZ||hol('fangplatz.js')}).then(function(){return root.AT3FANGPLATZ.lade(o.platz)});
  return p.then(function(){return reihe(['stier','stier-koepfe','stier-zug']).catch(function(e){console.warn('TF4a Karren',e)})})}
 function ton(kl0,art,D0){var M=root.MG;if(!M||!M.s||!M.s.options||M.s.options.sound===false||D.hidden)return;var n={hund:'hund-sound',wolf:'hund-sound',baer:'baer-sound',rind:'stier-sound',katze:'katze-sound'}[kl0];
  reihe([n]).then(function(){var W=root[LIB[kl0]],k={hund:art?'growl':'bark',wolf:'growl',baer:art?'roar':'huff',rind:art?'bellow':'snort',katze:art?'roar':'growl'}[kl0];if(W.playSound)W.playSound(k,D0);else if(W.audio&&W.audio.playFor)W.audio.playFor(k,D0,.8)}).catch(function(e){console.warn('TF4a Ton',e)})}
@@ -115,13 +115,13 @@ function gespann(o,mitKaefig){var S=root.STIER,Z=S&&S.Z;if(!Z||!Z.drawCart)retur
    [xa,xb].forEach(function(X){I.push({d:39,f:function(){Z.line(c,Z.P(v,X,T,-W),Z.P(v,X,T,W),B.holz,Math.max(1,k*4))}})})}
   Z.paint(I)}}}
 function gross(c,txt,x,y,size,alpha){c.save();c.globalAlpha=alpha;c.font='900 '+size+'px "Courier Prime","Courier New",monospace';c.textAlign='center';c.textBaseline='middle';c.lineWidth=Math.max(4,size/7);c.strokeStyle='#120806';c.strokeText(txt,x,y);c.fillStyle='#ff6a4a';c.fillText(txt,x,y);c.restore()}
-function szene(o,L,TIERE,t9,ruf){var M=root.MG,P=root.AT3FANGPLATZ,b=o.platz,boden=P.maler(b),hind=P.hindernisse(b),zeichner=P.zeichner(b),ST=P.start(b),MA=mannschaft(o),F=[],t=0,wild=Math.max.apply(null,TIERE.map(function(x){return x.skulls})),big=wild>=MERKT;
+function szene(o,L,TIERE,t9,ruf){var M=root.MG,P=root.AT3FANGPLATZ,b=o.platz,boden=P.maler(b),hind=P.hindernisse(b),zeichner=P.zeichner(b),ST=P.start(b),MA=mannschaft(o),F=[],t=0,wild=Math.max.apply(null,TIERE.map(function(x){return x.skulls})),big=wild>=MERKT,GR=P.groesse(b),DX=GR.cx-520,DY=GR.cy-398;WB=GR.W;HB=GR.H;      // DX, DY: Trupp, Tiere und Karren stehen wie auf der kleinen Karte, in der Mitte der großen
  MA.forEach(function(e,i){var g=kopie(e.g),p=ST.trupp[i];if(i===0&&MA.length>1)g.enemyGear=Object.assign({armor:{}},g.enemyGear||{},{weapon:null,secondary:null,shield:null}),g.equipment=Object.assign({armor:{}},g.equipment||{},{weapon:null,secondary:null,shield:null});if(M.ensureIdentity)M.ensureIdentity(g);
   F.push({t:'mann',i:i,g:g,zx:p.x,x:p.x,y:p.y,rohr:MA.length>1?i===1:true,k:[-18,-94*(g.height||180)/180,18,6],a:{g:g,x:0,y:0,a:0,state:'idle',phase:i*2.4,energy:100,ammo:0,moveSpeed:0,team:0,bloodMarks:{}}})});
  TIERE.forEach(function(x,i){var p=ST.tiere[i];F.push({t:'tier',i:i,x:p.x,y:p.y,s:x,f:tierfigur(x,i),k:platzbedarf(x,i)})});
- var G=gespann(o,!TIERE.some(function(x){return x.klasse==='rind'})),R=rabiesFigur(o);if(G)F.push({t:'karren',x:262,y:632,k:[G.hinten-8,-100,100,40],G:G,fest:1});if(R)F.push({t:'rabies',x:G?398:120,y:648,k:[-32,-106,32,10],g:R});
+ var G=gespann(o,!TIERE.some(function(x){return x.klasse==='rind'})),R=rabiesFigur(o);if(G)F.push({t:'karren',x:262+DX,y:632+DY,k:[G.hinten-8,-100,100,40],G:G,fest:1});if(R)F.push({t:'rabies',x:(G?398:120)+DX,y:648+DY,k:[-32,-106,32,10],g:R});
  F.forEach(function(f){f.alt=-9;f.res=0;f.c=null;f.sicht=false});
- var T=F.filter(function(f){return f.t==='tier'}),ziel0=T.slice().sort(function(a,c){return c.s.skulls-a.s.skulls||a.i-c.i})[0],recht=function(f){return[f.x+f.k[0],f.y+f.k[1],f.x+f.k[2],f.y+f.k[3]]},ZN=4.4*L.r/300,ganz=rahmen(T.map(recht),L,ZN),nahe=rahmen([recht(ziel0)],L,ZN),weit={x:WB/2,y:HB-L.h/(L.w/WB)/2,z:L.w/WB};
+ var T=F.filter(function(f){return f.t==='tier'}),ziel0=T.slice().sort(function(a,c){return c.s.skulls-a.s.skulls||a.i-c.i})[0],recht=function(f){return[f.x+f.k[0],f.y+f.k[1],f.x+f.k[2],f.y+f.k[3]]},ZN=4.4*L.r/300,ganz=rahmen(T.map(recht),L,ZN),nahe=rahmen([recht(ziel0)],L,ZN),weit={x:GR.cx,y:720+DY-L.h/(L.w/1040)/2,z:L.w/1040};
  var t1=ZEIT.schleich,t2=t1+ZEIT.such,ENDE=t2+(big?ZEIT.wild:ZEIT.ruhig)+(T.length>1?ZEIT.ganz:0),chef=F.find(function(f){return f.rohr}),cam={x:weit.x,y:weit.y,z:weit.z},ziel=null,phase='',ruck=0,blitz=0,gemerkt=0,pause=0,kosten={},st={bilder:0,ms:0,max:0},WEG=170,sort=F.slice().sort(function(a,c){return a.y-c.y});
  function merke(){if(gemerkt)return;gemerkt=t;T.forEach(function(f){if(f.s.skulls>=MERKT)f.f.merke(t)})}
  function schritt(dt){var da=glattlauf(t/(t1-.9));t+=dt;var u=glattlauf(t/(t1-.9)),v=dt>0&&t<t1?(u-da)*WEG/dt:0;
@@ -129,7 +129,7 @@ function szene(o,L,TIERE,t9,ruf){var M=root.MG,P=root.AT3FANGPLATZ,b=o.platz,bod
   if(phase!=='glas'&&t>=t1){phase='glas';ruf('suchen')}if(phase==='glas'&&!szene1.gefunden&&t>=t2){szene1.gefunden=t;ruf('fund');ton(ziel0.s.klasse,0,ziel0.s.D)}
   if(big&&szene1.gefunden&&!gemerkt&&t>=t2+.8){merke();ruck=.7;blitz=1;ruf('gemerkt');ton(ziel0.s.klasse,1,ziel0.s.D)}ruck=Math.max(0,ruck-dt);blitz=Math.max(0,blitz-dt*1.8)}
  function kamera(dt){var c,sofort=0;if(t<t1){var u=glatt((t-(t1-1))/1),q=chef||F[0];c={z:weit.z*Math.pow(1.9,u)};var hw=L.w/2/c.z,hh=L.h/2/c.z;c.x=kl(weit.x+(q.x-weit.x)*u,hw,WB-hw);c.y=kl(weit.y+(q.y-50-weit.y)*u,hh,HB-hh);cam.x=c.x;cam.y=c.y;cam.z=c.z;return}
-  if(t<t2){var s=(t-t1)/ZEIT.such,e=glatt((s-.62)/.38);c={x:640+Math.sin(s*7)*150,y:350+Math.sin(s*10)*70,z:ZN*.72};c.x+=(ziel0.x-c.x)*e;c.y+=(nahe.y-c.y)*e;if(t-dt<t1)sofort=1}
+  if(t<t2){var s=(t-t1)/ZEIT.such,e=glatt((s-.62)/.38);c={x:640+DX+Math.sin(s*7)*150,y:350+DY+Math.sin(s*10)*70,z:ZN*.72};c.x+=(ziel0.x-c.x)*e;c.y+=(nahe.y-c.y)*e;if(t-dt<t1)sofort=1}
   else if(t<ENDE-(T.length>1?ZEIT.ganz:0))c=nahe;else c=ziel?ziel.f?rahmen([recht(ziel.f)],L,ZN):ziel.alles?ganz:{x:ziel.x,y:ziel.y,z:ZN*.9}:ganz;
   c=klemme(c,L);var k=sofort||dt>.3?1:1-Math.exp(-dt*7);cam.x+=(c.x-cam.x)*k;cam.y+=(c.y-cam.y)*k;cam.z*=Math.pow(c.z/cam.z,k);var m=klemme(cam,L);cam.x=m.x;cam.y=m.y}
  // ein Bild je Figur, in Einheiten × Auflösung; Ränder aus dem gemessenen Platzbedarf, mit Luft für Bewegung (Wenden, Tatze, Schwanz)
@@ -147,16 +147,16 @@ function szene(o,L,TIERE,t9,ruf){var M=root.MG,P=root.AT3FANGPLATZ,b=o.platz,bod
   for(var i=0;i<Q.length;i++){var f=Q[i],u=performance.now();if(dt<=.3&&i&&u-t3+(kosten[f.t]||2)>BUDGET)break;male(f,soll(f));var e=performance.now();kosten[f.t]=(kosten[f.t]||e-u)*.7+(e-u)*.3;f.alt=e/1000}
   if(performance.now()-t3>BUDGET*1.5)pause=1;
   var wx=Math.sin(t*1.3)*2.5,wy=Math.sin(t*1.9)*2;if(phase!=='glas')wx=wy=0;if(ruck>0){wx+=Math.sin(t*61)*ruck*22;wy+=Math.sin(t*47)*ruck*18}
-  c.setTransform(1,0,0,1,0,0);c.fillStyle='#040302';c.fillRect(0,0,L.w,L.h);c.save();c.translate(L.w/2,L.h/2);c.scale(cam.z,cam.z);c.translate(-cam.x+wx/cam.z,-cam.y+wy/cam.z);c.imageSmoothingEnabled=false;if(boden.bild)c.drawImage(boden.bild,0,0);
+  c.setTransform(1,0,0,1,0,0);c.fillStyle='#040302';c.fillRect(0,0,L.w,L.h);c.save();c.translate(L.w/2,L.h/2);c.scale(cam.z,cam.z);c.translate(-cam.x+wx/cam.z,-cam.y+wy/cam.z);c.imageSmoothingEnabled=false;P.grund(c,boden,b);
   // von hinten nach vorn; Bäume und Felsen vor einer Figur liegen halb durchsichtig darüber (wie im Kampf)
   sort.forEach(function(f){if(!f.sicht||!f.c)return;var q=1/f.res;c.imageSmoothingEnabled=q*cam.z<1||f.t==='mann';c.drawImage(f.c,f.x-f.ax*q,f.y-f.ay*q,f.c.width*q,f.c.height*q)});c.imageSmoothingEnabled=false;
-  if(boden.fertig){var PU=[];F.forEach(function(f){if(!f.sicht)return;if(f.t!=='tier'){PU.push({x:f.x,y:f.y});return}for(var x=f.k[0]+20;x<f.k[2];x+=24)PU.push({x:f.x+x,y:f.y})});hind.forEach(function(h){zeichner(c,h,PU)})}c.restore();
+  if(boden.fertig){var PU=[];F.forEach(function(f){if(!f.sicht)return;if(f.t!=='tier'){PU.push({x:f.x,y:f.y});return}for(var x=f.k[0]+20;x<f.k[2];x+=24)PU.push({x:f.x+x,y:f.y})});hind.forEach(function(h){zeichner(c,h,PU)})}if(boden.vorn)boden.vorn(c);c.restore();
   if(phase==='glas')c.drawImage(maske(L),0,0);var zu=phase==='glas'?1-(t-t1)/.3:(t-t1+.12)/.12;if(zu>0){c.globalAlpha=Math.min(1,zu);c.fillStyle='#040302';c.fillRect(0,0,L.w,L.h);c.globalAlpha=1}
   if(blitz>0){c.globalAlpha=Math.min(.5,blitz*.5);c.fillStyle='#7a0a04';c.fillRect(0,0,L.w,L.h);c.globalAlpha=1}
   if(gemerkt&&t-gemerkt<2.3&&!szene1.uebersprungen){var g=t-gemerkt;gross(c,t9(wild>=5?'gemerkt.kurz.5':'gemerkt.kurz'),L.w/2,L.h*.84,Math.round((90-28*glatt(g*2))*L.r/300),kl((2.3-g)*1.5,0,1))}
   var ms=performance.now()-t0;if(dt<=.3){st.bilder++;st.ms+=ms;if(ms>st.max)st.max=ms;(st.alle=st.alle||[]).push(ms);if(st.alle.length>900)st.alle.shift()}return t}
  // Überspringen: Boden fertig malen, Tiere in ihre Endhaltung, dann steht alles still
- function vor(){while(!boden.schritt(1e9));if(t>=ENDE)return;szene1.uebersprungen=true;szene1.gefunden=szene1.gefunden||t2;phase='glas';if(t<t2)t=t2;if(big)merke();while(t<ENDE+(big?3:0)){t+=.05;T.forEach(function(f){f.f.schritt(.05,t)})}F.forEach(function(f){if(f.t==='mann'){f.x=f.zx;f.a.state='idle';f.a.moveSpeed=0}});ruck=blitz=0}
+ function vor(){boden.schritt(boden.zeichne?3:1e9);if(t>=ENDE)return;szene1.uebersprungen=true;szene1.gefunden=szene1.gefunden||t2;phase='glas';if(t<t2)t=t2;if(big)merke();while(t<ENDE+(big?3:0)){t+=.05;T.forEach(function(f){f.f.schritt(.05,t)})}F.forEach(function(f){if(f.t==='mann'){f.x=f.zx;f.a.state='idle';f.a.moveSpeed=0}});ruck=blitz=0}
  var szene1={bild:bild,vor:vor,ENDE:ENDE,st:st,cam:cam,F:F,T:T,boden:boden,ganz:ganz,big:big,recht:recht,L:L,zeit:function(){return t},phase:function(){return phase||'schleich'},gemerkt:function(){return!!gemerkt},ziel:function(z){ziel=z},nah:function(){return t>ENDE&&(Math.abs(cam.z/ganz.z-1)>.08||Math.hypot(cam.x-ganz.x,cam.y-ganz.y)>40)},ZN:ZN,
   zuWelt:function(px,py){return{x:cam.x+(px-L.w/2)/cam.z,y:cam.y+(py-L.h/2)/cam.z}},
   portrait:function(f,w,h){var c=leinwand(w,h),g=c.getContext('2d');if(f.t==='mann'){mann(g,{g:f.g,a:Object.assign({},f.a,{a:0,state:'idle',moveSpeed:0,phase:0})},w/2,h*.88,h/128);return c}

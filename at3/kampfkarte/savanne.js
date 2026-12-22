@@ -1,0 +1,1 @@
+// WAS DIE DATEI TUT: Platz für die Kampfkarte „Savanne“ (KF5, KAMPFKARTEN_FAHRPLAN.md). Noch leer: Solange sich hier nichts anmeldet, zeigt kampfkarte.js die alte Machart in der neuen Größe. Aufbau siehe Kopf von kampfkarte.js.
