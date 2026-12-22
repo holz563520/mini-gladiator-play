@@ -66,7 +66,7 @@ function befehl(z,art,w){if(art==='hundVerkauf'){verkauf(z,w);return}      // N1
   k['g:'+id]=p}
  var erg={auftrag:w.q,sieger:w.ausgang==='fang'||w.ausgang==='tot'?0:1,zeit:0,einheiten:w.einheiten.map(function(e){var g=JSON.parse(JSON.stringify(e.g));delete g.enemyGear;delete g.hfBait;
   return{key:e.key,g:g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,verletzt:!!e.verletzt,schwer:!!e.schwer,verletzungen:Array.isArray(e.verletzungen)?e.verletzungen.slice(0,40):[],ursache:txt(e.ursache,120)?e.ursache:''}})};
- if(!KA().zurueckschreiben(F.buch,{id:w.q,ch:{w:w.einheiten,tag:tag,kampf:'Dog catching'+(J.ort?' near '+J.ort.name:''),skulls:J.skulls,sieg:erg.sieger===0}},erg,k))return;
+ if(!KA().zurueckschreiben(F.buch,{id:w.q,ch:{z:z,art:'hundefang',aus:w.ausgang,tier:'Stray Dog',gg:w.hund?[w.hund[1]]:null,w:w.einheiten,tag:tag,kampf:'Dog catching'+(J.ort?' near '+J.ort.name:''),skulls:J.skulls,sieg:erg.sieger===0}},erg,k))return;
  var ks=Object.keys(F.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete F.buch.erledigt[x]});
  // Folgen wie arena.js folgen: Tote verlassen den Ludus, Lebende bekommen Gesundheit und „ruht“ (schwer verletzt)
  var tote=[];w.ids.forEach(function(id){var p=a.per[id],zs=p.zustand||{};p.gv=(p.gv|0)+1;

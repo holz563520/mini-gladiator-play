@@ -94,7 +94,7 @@ function befehl(z,art,w){if(AUS||!z.prk||!PR())return;var P=z.prk,N=P.n.length,T
   var A=t.L[t.a],B=t.L[t.b],k={},ab={};[A,B].forEach(function(x){var r=rec(z,x);if(r&&r.g&&r.g.id!=null){k[String(r.g.id)]=r;ab[String(r.g.id)]=x}});
   var erg={auftrag:t.q+'#'+t.n,sieger:w.sieger,zeit:0,einheiten:w.einheiten.filter(function(e){return k[e.key]}).map(function(e){return{key:e.key,g:e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,
    verletzt:!!e.verletzt,schwer:!!e.schwer,verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:txt(e.ursache,120)?e.ursache:''}})};
-  if(!KA().zurueckschreiben(T.buch,{id:erg.auftrag,ch:{w:w.einheiten,tag:tagVon(z.tick),kampf:'Tournament at '+pName(park(z,t.gast)),skulls:0,sieg:function(key){return w.sieger>=0&&ab[key]===(w.sieger===1?B:A)}}},erg,k))return;
+  if(!KA().zurueckschreiben(T.buch,{id:erg.auftrag,ch:{z:z,art:'turnier',sg:w.sieger,w:w.einheiten,tag:tagVon(z.tick),kampf:'Tournament at '+pName(park(z,t.gast)),skulls:0,sieg:function(key){return w.sieger>=0&&ab[key]===(w.sieger===1?B:A)}}},erg,k))return;
   if(KPF())KPF().kampf(z,{id:erg.auftrag,ort:pName(park(z,t.gast)),kampf:'Tournament at '+pName(park(z,t.gast)),skulls:0,sieger:w.sieger,e:w.einheiten,leute:[A,B].map(function(x){return{pid:x.id,r:rec(z,x)}})});      // MV13a: beide sind eigene Leute
   var ks=Object.keys(T.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete T.buch.erledigt[x]});
   var a=z.gla,Pe=PERS(),hal=a&&a.ar&&a.ar.gef,gp=park(z,t.gast);

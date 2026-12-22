@@ -165,6 +165,9 @@ KA.killsOk=function(wk){if(wk==null)return true;if(typeof wk!=='object'||Array.i
 // TH2: auftrag.ch = {w: Einheiten aus dem Befehl mit taten, tag, kampf, skulls, sieg (0|1 oder Funktion der Kennung)} schreibt die Kampfchronik an den Gladiator (kampfchronik.js), ebenfalls genau einmal.
 function CHR(){if(G.AT3CHRONIK)return G.AT3CHRONIK;if(typeof module!=='undefined'&&module.exports)return require('./kampfchronik.js');
  if(typeof G.importScripts==='function'){try{G.importScripts('kampfchronik.js'+(G.location&&G.location.search||''));}catch(e){}}return G.AT3CHRONIK||null;}
+// BD1: steht in auftrag.ch auch z (Weltkern), wird derselbe Kampf eine Meldung für den Barden (barde.js), ebenfalls genau einmal. Ein Fehler dort hält keinen Kampf auf.
+var BRD_V=false;function BRD(){if(G.AT3BARDE)return G.AT3BARDE;if(typeof module!=='undefined'&&module.exports)return require('./barde.js');
+ if(!BRD_V&&typeof G.importScripts==='function'){BRD_V=true;try{G.importScripts('barde.js'+(G.location&&G.location.search||''));}catch(e){}}return G.AT3BARDE||null;}
 KA.zurueckschreiben=function(buch,auftrag,ergebnis,kaempfer){
  if(!buch||!auftrag||!ergebnis)throw new Error('Zurückschreiben braucht Buch, Auftrag und Ergebnis');
  if(ergebnis.auftrag!==auftrag.id)throw new Error('Ergebnis gehört zu einem anderen Auftrag');
@@ -176,6 +179,7 @@ KA.zurueckschreiben=function(buch,auftrag,ergebnis,kaempfer){
   if(C)C.buchen(k.g,alt,T[e.key],{tag:o.tag,kampf:o.kampf,skulls:o.skulls,id:auftrag.id,sieg:typeof o.sieg==='function'?o.sieg(e.key):o.sieg});
   k.zustand={tot:e.tot,unten:e.unten,leben:e.leben,verletzt:e.verletzt,schwer:e.schwer,verletzungen:e.verletzungen,ursache:e.ursache||'',kampf:auftrag.id};});
  buch.erledigt[auftrag.id]={sieger:ergebnis.sieger,zeit:ergebnis.zeit};
+ if(o&&o.z&&BRD()){try{BRD().kampf(o.z,auftrag,ergebnis,kaempfer);}catch(e){if(G.console)G.console.warn('BD1',e);}}
  return true;};
 
 G.AT3Kampf=KA;

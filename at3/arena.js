@@ -115,7 +115,7 @@ function befehl(z,art,w){var a=z.gla;if(!a||!a.platz)return;var r=a.ar||(a.ar=ne
   var k={};t.ids.forEach(function(id){var p=a.per[id];if(p&&p.g&&p.g.id!=null)k[String(p.g.id)]=p});
   var erg={auftrag:t.id,sieger:w.gewonnen,zeit:0,einheiten:w.einheiten.map(function(e){return{key:e.key,g:VZM()&&k[e.key]?VZM().zurueck(z,k[e.key],e.g):e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,verletzt:!!e.verletzt,schwer:!!e.schwer,
    verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:typeof e.ursache==='string'?e.ursache:''}})};
-  if(!KA().zurueckschreiben(r.buch,{id:t.id,ch:{w:w.einheiten,tag:d,kampf:t.label,skulls:t.skulls,sieg:w.gewonnen===1}},erg,k))return;
+  if(!KA().zurueckschreiben(r.buch,{id:t.id,ch:{z:z,art:'arena',sg:w.sieger,gg:t.offer.enemy,w:w.einheiten,tag:d,kampf:t.label,skulls:t.skulls,sieg:w.gewonnen===1}},erg,k))return;
   if(KPF())KPF().kampf(z,{id:t.id,ort:'The Arena',kampf:t.label,skulls:t.skulls,sieger:w.sieger===undefined?w.gewonnen===1?0:1:w.sieger,e:w.einheiten,leute:t.ids.map(function(id){return{pid:id,r:a.per[id]}}),gegner:kopfGegner(t)});      // MV13a: vor folgen, solange die Toten noch da sind
   var ks=Object.keys(r.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete r.buch.erledigt[x]});
   var zu=zuschauer(t.skulls,w.spekt,w.ruhm),tk=zu*TICKET,bo=-1,ohne=0;

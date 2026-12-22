@@ -205,7 +205,7 @@ function ergebnis(z,a,S,t,w){var P=PERS(),k={},art=TI().D().arten[t.fund.art],ka
  t.ids.forEach(function(id){var p=a.per[id];if(p&&p.g&&p.g.id!=null)k[String(p.g.id)]=p});
  var sieg=w.ausgang==='fang'||w.ausgang==='tot',erg={auftrag:t.q,sieger:sieg?0:1,zeit:0,einheiten:w.einheiten.filter(function(e){return k[e.key]}).map(function(e){return{key:e.key,g:e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,
   verletzt:!!e.verletzt,schwer:!!e.schwer,verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:txt(e.ursache,120)?e.ursache:''}})};
- if(!KA().zurueckschreiben(S.buch,{id:t.q,ch:{w:w.einheiten,tag:tagVon(z),kampf:kampf,skulls:t.fund.skulls,sieg:sieg}},erg,k))return;
+ if(!KA().zurueckschreiben(S.buch,{id:t.q,ch:{z:z,art:'suchtrupp',aus:w.ausgang,tier:art&&art.name,w:w.einheiten,tag:tagVon(z),kampf:kampf,skulls:t.fund.skulls,sieg:sieg}},erg,k))return;
  var ks=Object.keys(S.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete S.buch.erledigt[x]});
  var da={};erg.einheiten.forEach(function(e){da[e.key]=1});
  if(WAF()&&w.wk){var wb=WAF().ausErgebnis(z,t.ids,Object.assign({sieger:erg.sieger},w),{ort:'the wilds'});if(wb)t.wk=wb}

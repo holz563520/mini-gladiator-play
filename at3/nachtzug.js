@@ -179,7 +179,7 @@ function ergebnis(z,W,b,w){var a=z.gla,P=PERS(),K=b.kampf,k={},id='na'+W.k+'.'+K
  K.ids.forEach(function(i){var p=a.per[i];if(p&&p.g&&p.g.id!=null)k[String(p.g.id)]=p});
  var E=w.einheiten.filter(function(e){return k[e.key]}).map(function(e){var da=!sieg&&!!e.unten&&!e.tot;return{key:e.key,g:e.g,tot:!!e.tot||da,unten:!!e.unten,leben:+e.leben||0,verletzt:!!e.verletzt,schwer:!!e.schwer,
   verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:da?'Left behind':txt(e.ursache,120)?e.ursache:'',toeter:e.toeter,waffe:e.waffe}});
- if(!KA().zurueckschreiben(W.buch,{id:id,ch:{w:w.einheiten,tag:tagVon(z),kampf:name,skulls:skulls,sieg:sieg}},{auftrag:id,sieger:w.sieger,zeit:0,einheiten:E},k))return;
+ if(!KA().zurueckschreiben(W.buch,{id:id,ch:{z:z,art:'nacht',sg:w.sieger,w:w.einheiten,tag:tagVon(z),kampf:name,skulls:skulls,sieg:sieg}},{auftrag:id,sieger:w.sieger,zeit:0,einheiten:E},k))return;
  var ks=Object.keys(W.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete W.buch.erledigt[x]});
  if(WAF()&&w.wk)WAF().ausErgebnis(z,K.ids,w,{ort:ort});      // Kills und Träger je Waffe, vor dem Streichen der Toten
  var da={};E.forEach(function(e){da[e.key]=e});
