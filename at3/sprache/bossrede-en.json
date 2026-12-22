@@ -1,0 +1,82 @@
+{
+ "_info": "BG5 (GEFAENGNIS_FAHRPLAN.md): was die gefangenen Bosse sagen, gelesen von bossrede.js. Gemeinsame Sätze für alle 90, ohne eigene Redeweise. Jedes Thema braucht mindestens einen Satz ohne Platzhalter, sonst könnte einer verstummen. Platzhalter und Längen wie in bossrede-1-en.json. teile: Körperteile von 1.0 für {wunde}. tage: Einzahl und Mehrzahl für {tage}.",
+ "tage": ["one day", "{n} days"],
+ "teile": {"head":"head","neck":"neck","chest":"chest","belly":"belly","ls":"left shoulder","rs":"right shoulder","lua":"left arm","rua":"right arm","lfa":"left forearm","rfa":"right forearm","lh":"left hand","rh":"right hand","lt":"left thigh","rt":"right thigh","lsh":"left shin","rsh":"right shin","lf":"left foot","rf":"right foot"},
+ "alle": {
+  "ankunft": [
+   "So this is the Encore Wing. I expected more stairs and less laughing.",
+   "I’ve broken out of better places. I’ve broken into them, too.",
+   "All the way from {ort}, on foot, in chains. And nobody brought a snack.",
+   "{wer} came in through the same gate as me. Only one of us gets a key.",
+   "Is there a form for complaints? … The drain. I see."
+  ],
+  "reden": [
+   "I used to have a gang. Now I have a bowl. The bowl is more loyal.",
+   "They say nobody has ever tried to escape. It’s hard to be first at anything these days.",
+   "{tage} in here. My reputation is going soft. So is the bread. It started harder.",
+   "You come down here a lot. People will start saying we’re friends.",
+   "Three valleys used to fear me. Now it’s one spoon.",
+   "Everyone says I’m finished. That’s how all my best stories start."
+  ],
+  "kampf": [
+   "{wer} won. I’ve had time to look at it from every side. It’s still {wer}.",
+   "I had a plan at {ort}. It was a good plan. It just hadn’t met you people yet.",
+   "My {wunde} remembers that fight better than I do. Especially when it rains.",
+   "My {wunde} says good morning. Every morning. Loudly.",
+   "You should’ve seen the other side. Oh. You are the other side.",
+   "It was a fair fight. That’s the worst part. I’d prepared excuses for everything else.",
+   "I’m told I went down like a legend. Slowly, and people added things."
+  ],
+  "waffe": [
+   "Look after {waffe}. We’ve been through thick and thin. Mostly through thick.",
+   "I gave {waffe} a name. That’s more than I did for most of my men.",
+   "Wherever my weapon is now, I hope it’s misbehaving.",
+   "They took my weapon and gave me a spoon. I’ve named the spoon. Don’t come any closer.",
+   "Does anybody oil it? At least lie to me and say somebody oils it."
+  ],
+  "nachbar": [
+   "{nachbar} snores. I can’t prove it’s on purpose. But I’m keeping notes.",
+   "{nachbar} and I don’t talk. We sigh at each other. It’s mostly vowels.",
+   "If {nachbar} gets a bigger bowl than me, there’ll be questions.",
+   "I asked {nachbar} to keep it down. We’ve since agreed on hatred.",
+   "My enemies used to be all over the country. Now they’re all in one place. Very practical.",
+   "Good neighbours are like good walls. Thick, and quiet."
+  ],
+  "zelle": [
+   "The bed’s hard, the wall’s hard, the bread’s hard. At least there’s a theme.",
+   "I asked about the view. They said it costs extra. I asked what it was. They said a wall.",
+   "The sign says “No Refunds”. I’d settle for an exchange.",
+   "{tage}, and I know every stone by name. That one’s called Stone.",
+   "It’s small, but I’ve made it my own. Nobody gave me a choice."
+  ],
+  "pfahl": [
+   "Chained up, stared at and pelted. I believe the word is “fame”.",
+   "So Tullius plays and I sing. Which of us is being punished?",
+   "I’ve drawn crowds before. They used to run the other way.",
+   "If anyone from my old gang walks past, I’m a statue."
+  ],
+  "zurueck": [
+   "Back already? I was only just getting worse.",
+   "Take me home. I can’t believe I said that.",
+   "Fine. My public can wait. It has no taste, but it has time.",
+   "Did I do well? No, don’t answer. Just close the door."
+  ],
+  "zwischenruf": [
+   "He’s flat. I’d know, I flattened people for a living.",
+   "Tullius, was that a note or an injury?",
+   "I used to kill for applause. This is slower.",
+   "Keep the cabbage. Throw meat.",
+   "Who’s next? I mean the song. Old habit.",
+   "Is Dormius asleep, or is that the tempo?",
+   "Stop humming along. This is my punishment.",
+   "I’ve heard men scream in better time."
+  ],
+  "eigenlied": [
+   "That is NOT how it went.",
+   "I was there. I remember it taller.",
+   "All those verses about me losing, and not one about my good side.",
+   "Fine, sing it. But sing it sadly. Somebody got hurt. Me.",
+   "That’s not what happened. And {wer} doesn’t even rhyme with that."
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+{
+ "_info": "BG5 (GEFAENGNIS_FAHRPLAN.md): was die gefangenen Bosse sagen, gelesen von bossrede.js. Stufe 2 (noch leer, bis dahin reden diese Bosse mit bossrede-en.json). bosse: je Kennung art (Redeweise, nur zum Schreiben), lispel:1 (gemeinsame Sätze werden gelispelt), allein:1 (gemeinsame Sätze nur, wenn er keine zwei eigenen hat, weil sie nicht zu seiner Redeweise passen) und je Thema eine Satzliste. paare: Bosse, die sich kennen; rede = Wortwechsel der Reihe nach, für die Zelle, ohne Ortsangaben. Platzhalter {wer} {ort} {waffe} {tage} {wunde} {nachbar}; {wer} und {nachbar} können Frauen sein, also nie he oder she dazu. Höchstens 110 Zeichen, Zwischenrufe 60. Streichen ist jederzeit erlaubt.",
+ "bosse": {},
+ "paare": []
+}
