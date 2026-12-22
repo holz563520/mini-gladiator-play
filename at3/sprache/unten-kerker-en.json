@@ -1,0 +1,457 @@
+{
+ "_info": "Der Kerker „The Encore Wing“ (GEFAENGNIS_FAHRPLAN.md, BG3): englische Texte für at3/ludus/unten/kerker.js. Vorschläge (Regel 11), schwarzer Humor. kram = Gegenstand je Boss, Kennung wie in daten/beruechtigte.json.",
+ "karte": "The Encore Wing",
+ "spruch": "No Refunds.",
+ "tuer.schild": [
+  "THE ENCORE WING.",
+  "No Refunds."
+ ],
+ "tuer.name": "The Encore Wing",
+ "tuer.sub": "For performers we could not let go.",
+ "tuer.leer": "Ninety beds, no guests. The staff is on edge.",
+ "tuer.einer": "One guest downstairs. He has the choice of neighbours.",
+ "tuer.zahl": "{n} guests downstairs. None of them booked.",
+ "tuer.knopf": "Go down",
+ "fluegel": [
+  {
+   "kurz": "Shallow End",
+   "name": "The Shallow End",
+   "witz": "Petty villains, loud snorers."
+  },
+  {
+   "kurz": "Regulars",
+   "name": "The Regulars",
+   "witz": "They have been in worse. They say so."
+  },
+  {
+   "kurz": "No Spoons",
+   "name": "No Sharp Objects",
+   "witz": "Spoons were discussed. Spoons were refused."
+  },
+  {
+   "kurz": "Long Stick",
+   "name": "Feed With a Long Stick",
+   "witz": "The stick has been replaced four times."
+  },
+  {
+   "kurz": "Please No",
+   "name": "Please Do Not",
+   "witz": "Whatever you were going to do."
+  }
+ ],
+ "tor.zahl": "Occupied: {n} of 18.",
+ "tor.leer": "Nobody in yet. Open for viewing.",
+ "zu.zettel": "SHUT",
+ "zu.text": "Nailed shut until the first guest moves in. The boards are not for decoration.",
+ "tafel": [
+  "Days Since Last Escape:",
+  "0",
+  "Nobody Has Tried."
+ ],
+ "pult": "RECEPTION",
+ "abfluss.kreide": "Suggestions",
+ "wand": [
+  "HELP",
+  "not me",
+  "day 1",
+  "it was",
+  "mum",
+  "exit?"
+ ],
+ "leer.schild": [
+  "Vacant",
+  "Reserved",
+  "Aired out",
+  "Yours?",
+  "Quiet side",
+  "Rat included"
+ ],
+ "leer.name": "Cell {n}, vacant",
+ "leer.text": [
+  "Freshly swept. Once.",
+  "The door is open. Nobody has ever taken that as an invitation.",
+  "Good light, if you bring some.",
+  "The last guest left scratches and no tip.",
+  "Quiet neighbours. For now.",
+  "Straw changed yearly."
+ ],
+ "zelle.kram": "On the shelf: {ding}. {witz}",
+ "ort.tafel": {
+  "name": "The Escape Board",
+  "sub": "Updated daily by a man with very little to do."
+ },
+ "ort.pult": {
+  "name": "Reception",
+  "sub": "Sign the guest book. An X is fine. Most of them bring their own."
+ },
+ "ort.abfluss": {
+  "name": "Suggestions",
+  "sub": "All suggestions are read by the rats and dealt with downstream."
+ },
+ "ort.treppe": {
+  "name": "Stairs",
+  "sub": "Back up to the barracks. You may leave. That is the difference."
+ },
+ "kram": {
+  "zahnlos": [
+   "A jar of teeth",
+   "He knows every one by name. The names are all the previous owners."
+  ],
+  "nasenlos": [
+   "A wooden nose",
+   "For Sundays. He sneezed it across the room twice."
+  ],
+  "ohren": [
+   "A strap of ears",
+   "He says the walls have them too. He checked."
+  ],
+  "bemalt": [
+   "A pot of blue paint",
+   "The cell was grey when he moved in. Parts of it still are."
+  ],
+  "deserteur": [
+   "A legionary's scarf",
+   "Folded, packed, and nearest to the door."
+  ],
+  "nirgendritter": [
+   "A plume of chicken feathers",
+   "The chicken has filed a claim."
+  ],
+  "erbe": [
+   "The family crest",
+   "Glass. Father had the real one buried with him, out of spite."
+  ],
+  "holzfaeller": [
+   "A woodcutter's cap",
+   "We gave him an iron bunk after the first one became firewood."
+  ],
+  "nordmann": [
+   "A pair of goat horns",
+   "From the terrible sea goat, he says. It answered to Daisy."
+  ],
+  "wirtin": [
+   "A stained apron",
+   "She has started charging the rats for bed and breakfast."
+  ],
+  "bettelkoenig": [
+   "A tin crown",
+   "Bent from a soup bowl. He has asked for the soup back."
+  ],
+  "geselle": [
+   "A horseshoe",
+   "His masterpiece. It fits no horse we know of."
+  ],
+  "fischkopf": [
+   "A shell necklace",
+   "You smell the sea. It has been dead for some time."
+  ],
+  "nachtwaechter": [
+   "A watch horn",
+   "He blew it once. In his sleep. Nobody else has slept since."
+  ],
+  "hirte": [
+   "A shepherd's flute",
+   "Every morning he counts the bars and dozes off."
+  ],
+  "vogelfaenger": [
+   "A peacock feather",
+   "The peacock got away. It is the only one he respects."
+  ],
+  "wilderer": [
+   "A fox pelt",
+   "He says it was like that when he found it. It was still running."
+  ],
+  "zoellner": [
+   "The key to a toll gate",
+   "He has put a line of straw across the floor. Crossing costs two coins."
+  ],
+  "glasauge": [
+   "A glass eye",
+   "It watches the door while the other one sleeps."
+  ],
+  "halbe": [
+   "A braided beard with gold rings",
+   "A spare. The top shelf was a mistake, he says. He says it loudly."
+  ],
+  "grinse": [
+   "A jester's bell",
+   "It rings whenever something awful happens. It has hardly stopped."
+  ],
+  "gehaengt": [
+   "His old noose",
+   "Sentimental value. The branch is in storage."
+  ],
+  "haken": [
+   "An iron hook",
+   "He may keep it. Nobody volunteered to take it off him."
+  ],
+  "giftmischerin": [
+   "A green vial",
+   "Labelled COUGH SYRUP. The spelling mistakes are what worries us."
+  ],
+  "falschspieler": [
+   "A pair of loaded dice",
+   "He won the shelf from the guard. Also the guard's boots."
+  ],
+  "landsknecht": [
+   "A sellsword's feather",
+   "He offered to guard himself. Double rate."
+  ],
+  "frostbart": [
+   "A frosty beard",
+   "Trimmed, and still not melted. He keeps his ham in it."
+  ],
+  "jongleur": [
+   "A juggler's bandana",
+   "He asked for five of anything. He was given one turnip."
+  ],
+  "bruderhieb": [
+   "A monk's hood",
+   "He has not complained once. It is unsettling."
+  ],
+  "glockengiesser": [
+   "A small death bell",
+   "Cracked. He says it is tuned that way."
+  ],
+  "saujaeger": [
+   "A boar's head mask",
+   "It gets the second blanket. It asked nicer."
+  ],
+  "aalkoenig": [
+   "An eel-skin cloak",
+   "The bars on this cell are closer together. And greased less."
+  ],
+  "fahnentraeger": [
+   "A torn standard",
+   "More hole than flag. He salutes the holes."
+  ],
+  "rattenfaenger": [
+   "A tame rat",
+   "She has her own bowl, her own name and her own opinion of you."
+  ],
+  "fuechsin": [
+   "A vixen's mask",
+   "She has dug three holes so far. All of them lead to the kitchen."
+  ],
+  "tueftler": [
+   "A tinkerer's goggles",
+   "He improved the lock. Now we need him to open it."
+  ],
+  "verbrannt": [
+   "An ember in an amulet",
+   "Still warm. He gets the cell without a candle permit."
+  ],
+  "gehoernt": [
+   "A pair of bull's horns",
+   "The door frame was wider yesterday."
+  ],
+  "schnabel": [
+   "A beaked mask",
+   "He offers free check-ups through the bars. Decline."
+  ],
+  "schlachter": [
+   "A butcher's apron",
+   "He keeps asking what is in the stew. Then he nods."
+  ],
+  "bleich": [
+   "A burial shroud",
+   "He says it breathes well. He does not say what does."
+  ],
+  "kraehe": [
+   "A tame crow",
+   "It visits daily. It brings shiny things and one finger, once."
+  ],
+  "meuchler": [
+   "A black face cloth",
+   "The bunk is empty. Look again. Behind you, usually."
+  ],
+  "gefallener": [
+   "A withered laurel wreath",
+   "He waters it. It was gilded tin all along."
+  ],
+  "scharfrichter": [
+   "A headsman's hood",
+   "He measures visitors by the collar. Habit."
+  ],
+  "kopfjaeger": [
+   "A shrunken head",
+   "Introduces it as his lawyer."
+  ],
+  "hoehlenmensch": [
+   "A nose bone",
+   "Finds the cell roomy, modern and a bit overdone."
+  ],
+  "kerkermeister": [
+   "A ring of dungeon keys",
+   "None of them fit. He tried them all, twice, and took notes on our locks."
+  ],
+  "zyklop": [
+   "An eyepatch",
+   "A spare. He has only the one use for it, and would rather not."
+  ],
+  "ertrunkener": [
+   "A beard of seaweed",
+   "The puddle is his. It follows him."
+  ],
+  "landvogt": [
+   "The feather from his hat",
+   "The hat hangs on a pole. Nobody greets it. He keeps a list."
+  ],
+  "wuestenreiter": [
+   "A desert turban",
+   "He asked for sand. There was some in the bread."
+  ],
+  "retiarius": [
+   "A chained bracer",
+   "He has mended the hammock, the curtain and one of the guards."
+  ],
+  "kopfgeldjaeger": [
+   "A bounty hunter's hat",
+   "He asks every morning whether the reward has gone up."
+  ],
+  "riese": [
+   "An iron collar and chain",
+   "From the quarry. We borrowed the wall from there as well."
+  ],
+  "witwe": [
+   "Seven wedding rings",
+   "She has complimented the guard on his hands."
+  ],
+  "rotbart": [
+   "A beard with bones in it",
+   "His own is still attached. This is the starter beard."
+  ],
+  "baer": [
+   "A bear pelt",
+   "It has its own bunk. It looks more rested than he does."
+  ],
+  "puppenmacher": [
+   "A porcelain mask",
+   "It was facing the wall this morning. He denies it."
+  ],
+  "pirat": [
+   "A pirate's headscarf",
+   "He says the floor is rocking. For him it is."
+  ],
+  "tribun": [
+   "A tribune's cloak",
+   "He has organised the rats. They have demands."
+  ],
+  "schwarzritter": [
+   "A plume of raven feathers",
+   "None shall pass. He says it from the inside."
+  ],
+  "wolfsfuerst": [
+   "A wolf pelt",
+   "He howls at the moon. There is no window. He guesses."
+  ],
+  "menschenfresser": [
+   "A necklace of fingers",
+   "Please count yours before and after the visit."
+  ],
+  "haeuptling": [
+   "A pot of war paint",
+   "He has united the first three cells. The fourth is negotiating."
+  ],
+  "knochenmann": [
+   "His brother's skull",
+   "They share the pillow. They have always been close."
+  ],
+  "hirschkoenig": [
+   "A stag's antlers",
+   "He will not sleep under a roof. He sleeps under the bunk."
+  ],
+  "seehexe": [
+   "A small sea serpent",
+   "Lives in the water jug. Do not drink from the water jug."
+  ],
+  "gardehauptmann": [
+   "A medal on a chain",
+   "For loyal service. He looted it with the rest."
+  ],
+  "amazone": [
+   "A golden snake bracer",
+   "She can hit the bowl from any cell in the wing. She has."
+  ],
+  "gruenermann": [
+   "A wreath of leaves",
+   "There is moss on the bunk. The moss was not there before him."
+  ],
+  "belagerer": [
+   "A flask of fire oil",
+   "Empty. We checked. Then we checked where it went."
+  ],
+  "eisenmaske": [
+   "The iron mask",
+   "He has a second one on. We did not ask what is under that."
+  ],
+  "gesichtslos": [
+   "A mirror mask",
+   "You look tired."
+  ],
+  "nachtigall": [
+   "The nightingale",
+   "The bird only joins in for the chorus. It knows better."
+  ],
+  "unbesiegt": [
+   "The champion's golden mask",
+   "Officially he is not here. Officially it was a draw."
+  ],
+  "koenigohneland": [
+   "An iron crown",
+   "He has annexed the bunk and declared war on the bucket."
+  ],
+  "berserker": [
+   "A pot of red paint",
+   "We hope it is paint."
+  ],
+  "minotaurus": [
+   "A golden nose ring",
+   "One straight corridor, one door. He finds it insulting."
+  ],
+  "teufel": [
+   "A devil's grimace",
+   "He is polite, tidy and asks after your family. By name."
+  ],
+  "troll": [
+   "A troll's tusk",
+   "He is under the bunk. Stepping over it costs one coin."
+  ],
+  "vogelscheuche": [
+   "A sackcloth mask",
+   "He has not moved since Tuesday. No crows either."
+  ],
+  "donnergott": [
+   "A lightning amulet",
+   "He prayed to himself for release. No answer so far."
+  ],
+  "drachentoeter": [
+   "A dragon-scale cloak",
+   "Genuine lizard. Do not say lizard."
+  ],
+  "seekoenig": [
+   "A coral crown",
+   "He has forbidden the tide to enter. So far it obeys."
+  ],
+  "eisernejungfrau": [
+   "A spiked bracer",
+   "She found the bunk too soft and hammered a few nails in."
+  ],
+  "sonnenkoenig": [
+   "A bowl of gold dust",
+   "Requested a window. Received a candle. Gave it orders."
+  ],
+  "seelenfischer": [
+   "A soul lantern",
+   "It flickers when somebody lies. It never stops."
+  ],
+  "nebelgeist": [
+   "A cloak of mist",
+   "Occupied. Probably."
+  ],
+  "eisenbaron": [
+   "A monocle",
+   "He has raised the rent on the cell. We pay it."
+  ]
+ }
+}

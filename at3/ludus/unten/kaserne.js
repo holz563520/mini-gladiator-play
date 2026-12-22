@@ -251,8 +251,9 @@ function ende(){K=null;PLAETZE=[];RAUMREF=[];BEW={};LAUF=[];SCHLANGE=[];TAFEL=nu
 function anmelden(K0){ende();K=K0;uhr=naechster=seitPlan=0;B.gehkarte(K,G,[{x:TX0+18,y:FA-58,w:28,h:66}]);
  K.gehkarte.setze({x:416,y:344,w:176,h:120},1);                                                          // Strohlager: Boden zum Schlafen, kein Platz für Räume
  STROHPLATZ.forEach(function(q){K.gehkarte.setze({x:q[0],y:q[1]-26,w:58,h:24},2)});
+ var KE=root.L4KERKER&&root.L4KERKER.bereitDa();
  B.gewoelbe(K,{id:'ks-wand-a',x:16,w:576,fy:FA,seed:31,treppe:{x:TX0,w:TW,hoehe:Math.round(MASS*1.55),stufen:9},fackeln:[272,470],schild:{x:142,text:T('spruch')},kreide:[520],loecher:[30,580]});
- B.gewoelbe(K,{id:'ks-wand-b',x:656,w:352,fy:FA,seed:32,fackeln:[696,964],loecher:[668]});
+ B.gewoelbe(K,{id:'ks-wand-b',x:656,w:352,fy:FA,seed:32,fackeln:[696,KE?905:964],loecher:[668]});if(KE)root.L4KERKER.tuer(K);      // BG3: Eisentür zum Kerker rechts neben den Holding Cells
  B.gewoelbe(K,{id:'ks-wand-c',x:176,w:832,fy:FC,seed:33,fackeln:[236,520,800],kreide:[360,880],loecher:[190,700,996]});
  B.ratte(K,{id:'ks-ratte-a',x0:200,x1:576,fy:FA+1,seed:4});B.ratte(K,{id:'ks-ratte-c',x0:196,x1:990,fy:FC+1,seed:9,periode:17});
  K.wegnetz(NETZ);tafelAn();
