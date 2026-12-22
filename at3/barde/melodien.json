@@ -1,12 +1,22 @@
 {
  "v": 1,
- "hinweis": "Vier eigene Melodien für den Barden (BD4). Je Takt vier Schläge, je Schlag ein Ton (MIDI). Strophe: vier Zeilen im Wechsel, refrain: zwei Zeilen. Lange Namen wiederholen den ersten Takt der Zeile. akkorde: ein Akkord je Takt.",
+ "hinweis": "Sechs eigene Melodien für den Barden (vier aus BD4, freiheit und wiege aus BD12). Je Takt vier Schläge, je Schlag ein Ton (MIDI). Strophe: vier Zeilen im Wechsel, refrain: zwei Zeilen. Lange Namen wiederholen den ersten Takt der Zeile. akkorde: ein Akkord je Takt. band: Anteil von Laute, Harfe und Trommel oder Kessel. hoechstens: Sekunden, lange Lieder laufen dafür schneller. trio: Stimmen für Gluttonius (G) und Dormius (D), wahl ist die benutzte.",
  "stimmen": {
   "medicus": {"name": "The Offended Tenor", "role": "medicus", "accent": "us", "power": "normal", "tief": 47, "hoch": 63, "laut": 0.65},
   "orontes": {"name": "The Grand Tragedian", "role": "orontes", "accent": "us", "power": "normal", "tief": 49, "hoch": 65, "laut": 0.65},
   "wirt": {"name": "The Tavern Baritone", "role": "wirt", "accent": "us", "power": "normal", "tief": 44, "hoch": 60, "laut": 0.65}
  },
  "stimme": "medicus",
+ "trio": {
+  "G": {"wahl": "krassus", "stimmen": {
+   "krassus": {"name": "The Empty Cellar", "role": "krassus", "power": "normal", "laut": 0.68},
+   "schmied": {"name": "The Hollow Bass", "role": "schmied", "power": "normal", "laut": 0.68},
+   "erzaehler": {"name": "The Soup Pilgrim", "role": "erzaehler", "power": "normal", "laut": 0.66}}},
+  "D": {"wahl": "bote", "stimmen": {
+   "bote": {"name": "The Floating Dreamer", "role": "bote", "power": "soft", "laut": 1.02},
+   "spaeher": {"name": "The Drowsy Tenor", "role": "spaeher", "power": "soft", "laut": 1.02},
+   "priester": {"name": "The Evening Prayer", "role": "priester", "power": "soft", "laut": 1.02}}}
+ },
  "melodien": {
   "spott": {"name": "Mocking Song", "bpm": 112, "vorspiel": "Dm",
    "strophe": [
@@ -43,6 +53,24 @@
     {"toene": [[59,57,55,54],[52,51,52,52]], "akkorde": ["B","Em"]}],
    "refrain": [
     {"toene": [[64,62,59,62],[60,59,57,57]], "akkorde": ["Em","Am"]},
-    {"toene": [[55,54,52,54],[55,54,52,52]], "akkorde": ["C","Em"]}]}
+    {"toene": [[55,54,52,54],[55,54,52,52]], "akkorde": ["C","Em"]}]},
+  "freiheit": {"name": "Freedom Song", "bpm": 88, "vorspiel": "G", "hoechstens": 58, "band": {"laute": 0.6, "harfe": 1.35, "trommel": 0.55},
+   "strophe": [
+    {"toene": [[55,59,62,62],[60,59,57,57]], "akkorde": ["G","Am"]},
+    {"toene": [[60,60,59,57],[55,57,59,59]], "akkorde": ["C","G"]},
+    {"toene": [[59,59,62,64],[64,62,60,60]], "akkorde": ["Em","C"]},
+    {"toene": [[57,60,59,54],[55,57,55,55]], "akkorde": ["D","G"]}],
+   "refrain": [
+    {"toene": [[60,64,64,62],[62,60,57,57]], "akkorde": ["C","D"]},
+    {"toene": [[59,62,64,62],[59,57,55,55]], "akkorde": ["Em","G"]}]},
+  "wiege": {"name": "Lullaby", "bpm": 88, "vorspiel": "F", "hoechstens": 58, "band": {"laute": 0.55, "harfe": 1.2, "trommel": 0.35},
+   "strophe": [
+    {"toene": [[57,60,57,60],[58,57,55,55]], "akkorde": ["F","Gm"]},
+    {"toene": [[55,58,55,58],[57,55,53,53]], "akkorde": ["C","F"]},
+    {"toene": [[58,62,58,62],[60,57,60,60]], "akkorde": ["Bb","F"]},
+    {"toene": [[55,57,58,55],[53,55,53,53]], "akkorde": ["C","F"]}],
+   "refrain": [
+    {"toene": [[62,60,58,62],[60,57,57,57]], "akkorde": ["Bb","F"]},
+    {"toene": [[55,57,58,57],[57,55,53,53]], "akkorde": ["C","F"]}]}
  }
 }
