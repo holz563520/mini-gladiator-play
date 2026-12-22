@@ -1,5 +1,6 @@
 // WAS DIE DATEI TUT: Baustil „style-09“ der Orte auf der Globuskarte (Schritt GK31, aus mit ?gk31=0). Kulturen: skarn, vostrel, ilvar.
 // Erzeugt von tools/gk-orte.cjs, nicht von Hand ändern. Aussehen: tools/gk-modelle/_orte.cjs. groessen: G2 Weiler … G7 Hauptstadt, je Fassung in Originalpunkten; globus: eigene kleine Bilder für den ganzen Globus.
+// hafen: Kai und Schiffe je Ortsgröße, Variante = Richtung zum Wasser, Fuß = Wasserkante · nacht: Vorsilbe der Lichtbilder (gleicher Rahmen wie das Tagbild, nur erleuchtete Fenster). Beides aus mit ?gk30b=0.
 GK.ort({ stil: 'style-09', bild: true,
   groessen: {
     2: { id: 'g2', nah: 'g2-n', varianten: 4, breite: [0.9375, 0.9375, 0.9375, 0.9375], fuss: [.5, 0.714] },
@@ -10,4 +11,10 @@ GK.ort({ stil: 'style-09', bild: true,
     7: { id: 'g7', fern: 'g7-f', mittel: 'g7-m', nah: 'g7-n', breite: [4.5, 3.5, 2.8125, 2.8125], fuss: [.5, 0.704] } },
   globus: {
     6: { id: 'w6', fern: 'w6-f', breite: [2, 2, 2, 2], fuss: [.5, 0.75] },
-    7: { id: 'w7', fern: 'w7-f', breite: [2.5, 2.5, 2.5, 2.5], fuss: [.5, 0.733] } } });
+    7: { id: 'w7', fern: 'w7-f', breite: [2.5, 2.5, 2.5, 2.5], fuss: [.5, 0.733] } },
+  hafen: {
+    3: { id: 'h3', mittel: 'h3-m', nah: 'h3-n', varianten: 8, breite: [1.375, 1.375, 1.0625, 1.0625], fuss: [.5, 0.545] },
+    4: { id: 'h3', mittel: 'h3-m', nah: 'h3-n', varianten: 8, breite: [1.375, 1.375, 1.0625, 1.0625], fuss: [.5, 0.545] },
+    5: { id: 'h5', fern: 'h5-f', mittel: 'h5-m', nah: 'h5-n', varianten: 8, breite: [2.5, 1.875, 1.3125, 1.3125], fuss: [.5, 0.563] },
+    6: { id: 'h7', fern: 'h7-f', mittel: 'h7-m', nah: 'h7-n', varianten: 8, breite: [4, 3, 2.25, 2.25], fuss: [.5, 0.48] },
+    7: { id: 'h7', fern: 'h7-f', mittel: 'h7-m', nah: 'h7-n', varianten: 8, breite: [4, 3, 2.25, 2.25], fuss: [.5, 0.48] } }, nacht: 'l' });

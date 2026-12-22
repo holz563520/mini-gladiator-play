@@ -55,7 +55,7 @@ GK.biom = b => {
   if (b.boden && b.boden.muster && !(b.boden.toene || []).length) fehler(`Biom ${b.name}: Muster ohne Töne`);
   B[b.zone] = b; return b };
 GK.name = zone => (GK.BIOME.find(q => q.zone === zone) || {}).name;
-// Ein Baustil: groessen { 2 … 7: Bildkennung oder { fern, mittel, nah, massstab } }, breite je Größe in Erdzellen, hafen und nacht wie groessen. Fehlt etwas: Skizze.
+// Ein Baustil: groessen { 2 … 7: Bildkennung oder { fern, mittel, nah, massstab } }, breite je Größe in Erdzellen, hafen { 3 … 7 } wie groessen mit 8 Varianten = Richtung zum Wasser (0 Ost, 2 Süd …), nacht = Vorsilbe der Lichtbilder ('l': zu 'g7-n' gehört 'lg7-n'). Fehlt etwas: Skizze.
 GK.ort = o => { if (!GK.STILE.includes(o.stil)) fehler('unbekannter Baustil ' + o.stil); O[o.stil] = o; return o };
 // Eine Auflage: Stück Shader nach dem Boden und vor der Farbtafel. glsl muss „vec3 <name>(vec3 farbe, vec2 ort, float wasser)“ enthalten (ort in Erdzellen, wasser 0/1).
 //  texturen: ['name', …] (Sampler im glsl; Inhalt mit k.kugel.textur(name, …)) · werte(k) → { uniform: Zahl | [x, y] } je Bild · rang: Reihenfolge, klein zuerst (Reiche 10, Wolken 30)
