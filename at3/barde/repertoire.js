@@ -1,0 +1,81 @@
+// WAS DIE DATEI TUT: Das eigene Liederbuch der Skeleton Crew (AT3 Schritt BD10, BARDE_FAHRPLAN.md): fertige Lieder über Lanista, Freiheit, Hunger, Schlaf und den Pfahl, verteilt auf T (Tullius), G (Gluttonius), D (Dormius). Reine Rechnung, auch in Node.
+// lied(id, seed, lage?) → wie AT3DICHTER.lied, dazu id, thema, ernst und je Zeile wer:['T','G','D'], art:'solo'|'ruf'|'zusammen' (ruf = antwortet dem Sänger davor). Nur mit lage kommt manchmal ein Einschub dazu, seine Kennung steht in paare. Unbekannte id → null.
+// waehle(lage, seed) → id oder null. lage = {gold, serie, gefallen, abend, zuletzt:[id, das neueste am Ende]}, alles freiwillig: was fehlt, wird nicht behauptet. Fremde Kennungen in zuletzt zählen nicht mit.
+//   Die letzten fünf verschiedenen eigenen Lieder sind gesperrt, länger nicht gesungene kommen eher. Freiwillig dazu: sk (Totenköpfe des letzten Kampfs), rekrut, frau (die Gefallene ist eine Frau), paare ([zuletzt gesungene Einschübe]), stimmen: 1|2|3 (Besetzung, wenn eine frei ist).
+// besetze(lied, wer) → Kopie mit wer und art; wer = 'TGD' oder ['T','G']. Kampflied: Strophe der Erste (Tullius, wenn er dabei ist), zweite Strophe mit Zwischenruf der anderen, Refrain gemeinsam. Eigenes Lied: Zeilen eines Fehlenden (schläft) übernimmt der Erste. Der Wortlaut ändert sich nie.
+// liste() → [{id, titel, thema, melodie, wer:[…], bed, ernst}] für Liederbuch und Regie. teil und reim wie in dichter.js, silben auf den Schlägen 0 bis 6, immer 2 Takte. Tempo je Melodie wie melodien.json; freiheit und wiege kommen mit BD12.
+// Texte: sprache/barde-repertoire-en.json, im Browser zuerst texte(json) oder lade(). Lied: bed (Bedingungen), ein (Zeile, vor der ein Einschub stehen darf), kehr (Nummer des Refrainpaars, sonst das letzte), ernst (kein Witz dazwischen, nur Einschübe für Gefallene).
+// Bedingungen: leer (gold ≤ 0 wie barde.js), reich (gold ab REICH), serie (≥ 3), pech (≤ −3), gefallen, mann, schwer (sk ab 4), rekrut, abend; ! davor = darf nicht gelten.
+// Notausschalter ?bd=0, ?bd10=0: lied und waehle geben null, besetze gibt das Lied unverändert zurück.
+(function(root){
+'use strict';
+var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88},ALLE=['T','G','D'];
+function aus(){return /[?&]bd(10)?=0(?![0-9])/.test(root.location&&root.location.search||'')}
+function texte(t){if(!t||!t.lieder||!t.einschuebe||!t.silben)throw new Error('barde-repertoire-en.json passt nicht');TX=t;return t}
+function lade(basis){if(TX)return Promise.resolve(TX);return LADT||(LADT=fetch((basis||'')+'sprache/barde-repertoire-en.json').then(function(r){if(!r.ok)throw new Error('barde-repertoire-en.json: '+r.status);return r.json()}).then(texte).catch(function(e){LADT=null;throw e}))}
+function daten(){if(!TX&&NODE)texte(require('../sprache/barde-repertoire-en.json'));if(!TX)throw new Error('AT3REPERTOIRE: erst texte() oder lade()');return TX}
+// Zufall aus Text, wie dichter.js: auf jedem Gerät gleich
+function wuerfel(s){var x=2166136261;for(var i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),16777619);return function(n){x=(Math.imul(x,1664525)+1013904223)>>>0;return Math.floor(x/4294967296*n)}}
+
+function flaggen(l){l=l||{};var f={},g=typeof l.gold==='number'&&l.gold===l.gold,s=+l.serie||0;
+ if(g&&l.gold<=0)f.leer=1;if(g&&l.gold>=REICH)f.reich=1;if(s>=3)f.serie=1;if(s<=-3)f.pech=1;
+ if(l.gefallen){f.gefallen=1;if(!l.frau)f.mann=1}if(+l.sk>=4)f.schwer=1;if(l.rekrut)f.rekrut=1;if(l.abend)f.abend=1;return f}
+function gilt(bed,f){return !bed||bed.split(' ').every(function(b){return b[0]==='!'?!f[b.slice(1)]:!!f[b]})}
+function saenger(l){return ALLE.filter(function(k){return l.z.some(function(z){return z[0].indexOf(k)>=0})})}
+function finde(id){return daten().lieder.filter(function(l){return l.id===id})[0]||null}
+function letztes(v){return v.match(/[A-Za-z']+/g).pop().toLowerCase()}
+function einschuebe(l,f){      // was in dieses Lied passt: Sänger dabei, Bedingung gilt, kein Reimwort doppelt
+ if(l.ein==null||l.z.length+2>MAXZEILEN)return[];var da=saenger(l),enden=l.z.map(function(z){return letztes(z[1])});
+ return TX.einschuebe.filter(function(e){return gilt(e[1],f)&&(!l.ernst||/gefallen/.test(e[1]))&&(e[2]+e[4]).split('').every(function(k){return da.indexOf(k)>=0})&&enden.indexOf(letztes(e[3]))<0&&enden.indexOf(letztes(e[5]))<0})}
+
+function zeile(wer,v,teil,reim){
+ var silben=[],betont=[],gesungen=[],teilung=[];
+ (v.match(/[A-Za-z']+/g)||[]).forEach(function(w){var d=TX.silben[w.toLowerCase()],t=d?d.split('-'):[w];gesungen.push(w.toLowerCase());teilung.push(t.join('-').toLowerCase());
+  t.forEach(function(s){betont.push(t.length>1?(s===s.toUpperCase()?1:0):silben.length%2?0:1);silben.push(s.toLowerCase())})});
+ return{text:v,silben:silben,schlag:silben.map(function(s,i){return i}),teil:teil,reim:reim,takte:2,betont:betont,gesungen:gesungen.join(' '),teilung:teilung.join(' '),wer:wer.split(''),art:''}}
+function arten(Z){Z.forEach(function(z,i){var v=Z[i-1];z.art=z.wer.length>1?'zusammen':v&&v.reim===z.reim&&v.wer.join()!==z.wer.join()?'ruf':'solo'});return Z}
+
+function lied(id,seed,lage){
+ if(aus())return null;daten();var l=finde(id);if(!l)return null;
+ var P=[],kehr=l.kehr==null?l.z.length/2-1:l.kehr,rnd=wuerfel(String(seed)+'|'+id),paare=[],i,E,alt;
+ for(i=0;i<l.z.length;i+=2)P.push([l.z[i],l.z[i+1],i/2===kehr?'chorus':'verse']);
+ E=lage?einschuebe(l,flaggen(lage)):[];
+ if(E.length&&rnd(3)){alt=Array.isArray(lage.paare)?lage.paare:[];
+  var min=Math.min.apply(null,E.map(function(e){return alt.lastIndexOf(e[0])}));E=E.filter(function(e){return alt.lastIndexOf(e[0])===min});      // zuerst nie gesungene, sonst der älteste
+  var e=E[rnd(E.length)];P.splice(l.ein/2,0,[[e[2],e[3]],[e[4],e[5]],'wit']);paare.push(e[0])}
+ var Z=[];P.forEach(function(p,n){var r='ABCDE'[n];Z.push(zeile(p[0][0],p[0][1],p[2],r),zeile(p[1][0],p[1][1],p[2],r))});
+ return{format:'astra-lyrics/1',id:l.id,thema:l.thema,ernst:!!l.ernst,titel:l.titel,zeilen:arten(Z),paare:paare,melodie:l.melodie,bpm:BPM[l.melodie]||100,warnungen:[]}}
+
+function waehle(lage,seed){
+ if(aus())return null;daten();lage=lage||{};
+ var f=flaggen(lage),alt=(Array.isArray(lage.zuletzt)?lage.zuletzt:[]).filter(finde),gesperrt=[],i;
+ for(i=alt.length-1;i>=0&&gesperrt.length<SPERRE;i--)if(gesperrt.indexOf(alt[i])<0)gesperrt.push(alt[i]);
+ var L=TX.lieder.filter(function(l){return gilt(l.bed,f)&&gesperrt.indexOf(l.id)<0}),n=+lage.stimmen,B=n?L.filter(function(l){return saenger(l).length===n}):[];
+ if(B.length)L=B;if(!L.length)return null;
+ var summe=0,G=L.map(function(l){var g=4;
+  if(f.leer||f.pech||f.reich)g+=l.thema==='lanista'?4:0;if(f.leer&&l.thema==='hunger')g+=4;
+  if(f.gefallen)g+=l.ernst?10:0;if(f.abend)g+=/abend/.test(l.bed||'')?8:l.thema==='schlaf'||l.melodie==='wiege'?3:0;
+  if(einschuebe(l,f).length)g+=2;if(alt.indexOf(l.id)>=0)g=Math.ceil(g/4);summe+=g;return g});
+ var w=wuerfel(String(seed)+'|'+alt.slice(-12).join())(summe);for(i=0;w>=G[i];i++)w-=G[i];return L[i].id}
+
+function besetze(l,wer){
+ if(!l||!Array.isArray(l.zeilen)||aus())return l;
+ var W=ALLE.filter(function(k){return(wer||'T').indexOf(k)>=0});if(!W.length)W=['T'];
+ var andere=W.slice(1),Z=l.zeilen.map(function(z){var y={},k;for(k in z)y[k]=z[k];return y}),eigen=Z.every(function(z){return Array.isArray(z.wer)&&z.wer.length})&&l.id,paar=0;
+ Z.forEach(function(z,i){
+  if(i&&Z[i-1].reim!==z.reim)paar=0;
+  if(eigen){z.wer=z.wer.filter(function(k){return W.indexOf(k)>=0});if(!z.wer.length)z.wer=[W[0]]}
+  else if(z.teil==='chorus')z.wer=W.slice();
+  else if(z.teil==='wit'&&andere.length)z.wer=[andere.length>1?andere[paar%2]:paar%2?andere[0]:W[0]];
+  else z.wer=[W[0]];
+  paar++});
+ // Lied ohne zweite Strophe (kleine Ereignisse): der Zwischenruf ist die letzte Zeile vor dem Refrain
+ if(!eigen&&andere.length&&!Z.some(function(z){return z.teil==='wit'}))for(var i=Z.length-1;i>0;i--)if(Z[i].teil!=='chorus'){Z[i].wer=[andere[Z[i].silben.length%andere.length]];break}
+ arten(Z);
+ if(!eigen)Z.forEach(function(z){if(z.art==='solo'&&z.wer[0]!==W[0])z.art='ruf'});
+ var neu={};for(var k in l)neu[k]=l[k];neu.zeilen=Z;return neu}
+
+function liste(){return daten().lieder.map(function(l){return{id:l.id,titel:l.titel,thema:l.thema,melodie:l.melodie,wer:saenger(l),bed:l.bed||'',ernst:!!l.ernst}})}
+var R={lied:lied,waehle:waehle,besetze:besetze,liste:liste,texte:texte,lade:lade,aus:aus,SPERRE:SPERRE,REICH:REICH};
+root.AT3REPERTOIRE=R;if(NODE)module.exports=R;
+})(typeof self!=='undefined'?self:globalThis);
