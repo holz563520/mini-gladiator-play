@@ -292,7 +292,7 @@ setTimeout(wecken,0);
 // ── Drillglocke (UG7) ──
 var RUF={nr:0,an:false,uhr:0,t:0,seed:0},RUF_DAUER=45,RUF_MIN=90000,rufAlt=0,azAlt=0;
 function rufNr(){if(!RUF.an)return 0;var q=quelle(),um=q?q.uhr-RUF.uhr:-1;if(!q||(q.seed|0)!==RUF.seed||um<0||um>=RUF_DAUER&&jetzt()-RUF.t>=GLOCKE.MIN)RUF.an=false;return RUF.an?RUF.nr:0}
-function ruft(z){return !(z&&(z.ruht||z.hilft||z.malt||z.hp!=null&&z.hp<50))}
+function ruft(z){return !(z&&(z.ruht||z.hilft||z.malt||z.stiehlt||z.hp!=null&&z.hp<50))}
 var GLOCKE={DAUER:RUF_DAUER,MIN:RUF_MIN,nr:rufNr,ruft:ruft,slot:function(){return Math.floor(RUF.uhr/45)},aus:function(){RUF.an=false},
  laeuten:function(){var q=quelle(),n=0,id;if(!q||rufNr())return 0;for(id in q.per)if(ruft(q.per[id]))n++;if(n){RUF.nr++;RUF.an=true;RUF.uhr=q.uhr;RUF.t=jetzt();RUF.seed=q.seed|0}return n}};
 function rufen(R){for(var i=0;i<liste.length;i++){var l=R[liste[i].id];if(l&&l.tat!=='keller'&&ruft(liste[i].z))R[liste[i].id]={tat:'keller',ziel:'training-cellar',drinnen:true,ga:l.ga,pz:l.pz,gm:l.gm,bis:l.bis,slot:l.slot,ruf:true}}}

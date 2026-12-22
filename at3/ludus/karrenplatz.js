@@ -401,7 +401,7 @@ var OFFEN=null,WAHL={},ZIELE=null,GRENZ=null,KLICK=false;
 function kartEl(){return D.querySelector('#ludus4 .l4rahmen > .l4karte')||D.querySelector('#ludus4 .l4karte')}
 function dauer(tk){var h=Math.max(0,tk)/500;return h>=24?t('tage',{d:Math.floor(h/24),h:Math.round(h%24)}):h<1?t('minuten',{m:Math.max(5,Math.round(h*12)*5)}):t('stunden',{h:Math.round(h)})}
 function freie(){var S=root.AT3SPIEL,G=S&&S.glad,L=[],id,fort={};if(!G||!G.per)return L;[G.ang,G.fa].forEach(function(A){(A&&A.zug||[]).forEach(function(z){(z.ids||[]).forEach(function(i){fort[i]=1})})});((G.ar&&G.ar.termin&&G.ar.termin.ids)||[]).forEach(function(i){fort[i]=1});
- for(id in G.per){var e=G.per[id];if(!e||e.ruht||e.fuhre||e.hilft||e.malt||fort[id]||e.tot||HATK(+id))continue;L.push({id:+id,name:e.name||('#'+id),hp:e.hp==null?100:e.hp})}return L.sort(function(a,b){return b.hp-a.hp||a.id-b.id})}
+ for(id in G.per){var e=G.per[id];if(!e||e.ruht||e.fuhre||e.hilft||e.malt||e.stiehlt||fort[id]||e.tot||HATK(+id))continue;L.push({id:+id,name:e.name||('#'+id),hp:e.hp==null?100:e.hp})}return L.sort(function(a,b){return b.hp-a.hp||a.id-b.id})}
 function HATK(id){return ZUG.some(function(Z){return Z.ph!=='gehen'&&Z.leute.some(function(q){return q.id===id&&!q.aus})})}
 function oeffne(nr,id){var e=kartEl();if(!e||!TX)return;klickAn(e);WAHL={nr:nr,art:WAHL.art||'bringen',ort:WAHL.ort,ids:null,za:null,ochsen:WAHL.ochsen,lad:null,hand:false,meld:'',wer:id};OFFEN={nr:nr,neu:UHR+1,st:-1};e.innerHTML='<button class="l4zu" aria-label="Close">×</button><p class="leise">'+ESC(t('laedt'))+'</p>';e.hidden=false;e.dataset.id='mv5-karren';holen()}
 function offen(){var e=kartEl();return OFFEN&&e&&!e.hidden&&e.dataset.id==='mv5-karren'?e:null}

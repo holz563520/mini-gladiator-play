@@ -10,6 +10,7 @@
 "wie":{"easy":{"bis":40,"nimmt":0.6,"wach":0},"anyone":{"bis":99,"nimmt":1,"wach":0},"big":{"bis":99,"nimmt":1.8,"wach":15}},
 "lernen":{"ok":0.7,"leer":0.35,"entwischt":0.85,"erwischt":1,"mantel":0.4,"grund":0.6,"hoch":0.65,"geschick":0.04},
 "stufen":[20,40,60,80,95],
+"td1":{"griffe":5,"offen":[7,19],"vor":[60,390],"abgelenkt":40,"helfer":3,"blau":3,"ruf":-3,"lohn":{"pct":20,"nach":[80,900]}},
 "tasche":{"von":1,"bis":3,"passt":6,"alle":2},
 "sippe":{"hafen":["haul","carpentry","drive","fish","ride","rope"],"wache":["guard","barracks"],"land":["farm","herd","plant","fell","chop","tap","water","hunt","trap","gather","beekeep","tame","burn"],"werk":["dig","mine","quarry","smelt","smith","glass","kiln","masonry","mill","pottery","mix","render","saw","sculpt","dye","tan","weave","sew","jewel","paint","cure","press","clean"],"kueche":["bake","cook","butcher","brew","serve"],"amt":["govern","scribe","teach","trade"],"seele":["pray","bury","heal","bathe","shrine","cemetery"],"halb":["entertain","rookery-court"],"reich":["villa","palazzo","senate","royal-palace"]},
 "halbHaus":["fence","pawnshop","smuggler","pit-club","vice-den","lupanar","beggar-guild","vice-tent"],

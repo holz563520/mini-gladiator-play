@@ -40,6 +40,7 @@ function lage(seed,id,z,uhr){z=z||{};seed|=0;id|=0;uhr=Math.max(0,Math.floor(zah
  else if(hp<70&&((min>=420&&min<510)||(min>=780&&min<825))){tat='medicus';ziel='medicus'}
  else if(z.hilft)tat='schmied';      // WS9b: wer Grom hilft, steht den ganzen Tag am Amboss
  else if(z.malt&&min>=420&&min<1140){tat='malen';ziel='gate'}      // ML1: wer malt, steht von 7 bis 19 Uhr am Markt, abends hat er frei
+ else if(z.stiehlt&&min>=420&&min<1140){tat='schlendern';ziel='schlendern'}      // TD1: wer stiehlt, trainiert nicht und schlendert von 7 bis 19 Uhr unauffällig herum (verkleidet und draußen erst mit TD4)
  else{var W=null;for(var i=0;i<ZEITEN.length;i++)if(min<ZEITEN[i][0]){W=ZEITEN[i][1];break}
   var s=0,k;for(k in W)if(!(hp<50&&(k==='keller'||k==='sparren')))s+=W[k];var r=h%s;
   for(k in W){if(hp<50&&(k==='keller'||k==='sparren'))continue;if(r<W[k]){tat=k;break}r-=W[k]}

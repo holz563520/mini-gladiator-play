@@ -21,7 +21,7 @@
   "fa.g.arena": "booked at home",
   "fa.g.ruht": "injured",
   "fa.g.schmied": "at the forge",
-  "fa.g.malt": "at the easel",
+  "fa.g.malt": "at the easel", "fa.g.stiehlt": "helping people lose things",
   "fa.gegner": "Waiting on the sand:",
   "fa.gegner0": "Pick your fighters to see who the town puts up against them.",
   "fa.gegner.zeile": "{name}, {st} (about {w})",

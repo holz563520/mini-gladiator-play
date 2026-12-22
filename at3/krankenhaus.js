@@ -5,7 +5,7 @@
 // · patienten(z) → [{pid, hp, ruht, guete 0–3, tage, grund, bett, ruhe}], Schwerste zuerst. bett = fester Platz ab 0 (Etage −3 − (bett ÷ 24), Platz bett mod 24), bleibt bis
 //   zum Aufstehen; frei wird zuerst das oberste vergeben, an die Schwersten zuerst. guete = Bettqualität (reine Grafik) nach Gesundheit: 0 Floor, 1 Plank, 2 Mattress, 3 Clean One.
 //   tage = Tageswechsel bis zum Aufstehen (Vorausrechnung mit den Regeln aus data.js advanceDay), −1 = nicht absehbar (Glied verloren, zu viel Dauerschaden).
-//   grund: op, limb, skull, fracture, internal, bleed, wound, weak.
+//   grund: op, beaten (Bettruhe nach einer Tracht Prügel, TD1), limb, skull, fracture, internal, bleed, wound, weak.
 // · etagen(z) → offene Bettenetagen (mindestens 1, wird nie kleiner). imBett(z, pid) → Bett oder −1. bettruhe(z, pid[, am]) → Resttage nach einem Eingriff (KH3), am = anderer Spieltag statt heute.
 // · buche(z, {art, pids, tage}) trägt einen Eingriff ein: e = [{a, p:[pid], t:Spieltag, d:Tage}], höchstens 60, laufende fallen nie heraus. bettruhe() liest außerdem die Marke
 //   dokUntil aus 1.0 an den Körperteilen (doktor.js, annaehen.js), sofern dort der AT3-Spieltag steht.
@@ -34,6 +34,8 @@ function bettruhe(z,pid,am){var r=z.gla&&z.gla.per[pid],d=am==null?tag(z):am,n=0
  for(i=0;i<E.length;i++){e=E[i];if(e&&e.p&&e.p.indexOf(pid)>=0)n=Math.max(n,e.t+e.d-d)}
  for(k in B)if(B[k]&&B[k].dokUntil>d)n=Math.max(n,B[k].dokUntil-d);
  return Math.min(MAXRUHE,n)}
+// Kommt die laufende Bettruhe von einer Tracht Prügel (diebe.js) und nicht von einem Eingriff?
+function verpruegelt(z,pid,ru){var E=z.kh&&z.kh.e||[],d=tag(z);pid=+pid;return E.some(function(e){return e&&e.a==='beating'&&e.p&&e.p.indexOf(pid)>=0&&e.t+e.d-d>=ru})}
 function buche(z,w){if(AUS||!z.gla||!w||!Array.isArray(w.pids)||!w.pids.length||!ganz(w.tage,0,MAXRUHE))return false;var H=kh(z),d=tag(z);
  H.e.push({a:String(w.art||''),p:w.pids.map(Number),t:d,d:w.tage});for(var i=0;H.e.length>MAXE&&i<H.e.length;)if(H.e[i].t+H.e[i].d<=d)H.e.splice(i,1);else i++;
  z.gla.zaehler++;return true}
@@ -72,7 +74,7 @@ function pruefe(z,a){A.mess.pruefungen++;var H=z.kh,b=H&&H.b||[],drin={},neue=[]
 
 // ── Auskunft ──
 function eintrag(z,pid,bett,sp){var r=z.gla.per[pid],hp=hpVon(r),v=vorschau(pid,r,sp),ru=bettruhe(z,pid);
- return{pid:pid,hp:hp,ruht:r.ruht|0,guete:ru>0||hp>=55?3:hp>=40?2:hp>=20?1:0,tage:!r.ruht&&hp>=RAUS&&ru>0?ru:v.t<0?-1:Math.max(v.t,ru),grund:ru>0?'op':v.gr,bett:bett,ruhe:ru}}
+ return{pid:pid,hp:hp,ruht:r.ruht|0,guete:ru>0||hp>=55?3:hp>=40?2:hp>=20?1:0,tage:!r.ruht&&hp>=RAUS&&ru>0?ru:v.t<0?-1:Math.max(v.t,ru),grund:ru>0?verpruegelt(z,pid,ru)?'beaten':'op':v.gr,bett:bett,ruhe:ru}}
 function spital(z){var L=(z.kb||z.prk)&&LB();return !!(L&&L.heilung(z))}
 function patienten(z){var H=z.kh,L=[],i,sp;if(AUS||!H||!H.b||!z.gla)return L;sp=spital(z);for(i=0;i<H.b.length;i++)if(H.b[i]&&z.gla.per[H.b[i]])L.push(eintrag(z,H.b[i],i,sp));
  return L.sort(function(x,y){return x.hp-y.hp||x.pid-y.pid})}

@@ -14,6 +14,7 @@
 // TD9 (TASCHENDIEB_FAHRPLAN.md): Schaulustige, rund 40 am Tag, mit Ruhm bis 60. Echte Leute mit echter Reise wie die Käufer, aber sie kaufen nichts und kommen auch bei leerem Stand. Eigener Abschnitt
 // z.mr.sw (optional: Tagesplan, Reisen, letzte Besuche, Zähler), Nummern ab 1.000.000.001. Käufer gehen immer vor: Erst brechen sie auf, dann rechnet vorlauf() voraus, wen die Käufersuche bis zur
 // Heimkehr ansprechen könnte, und lässt genau diese Leute daheim. marktBesucher() liefert nur Käufer, schaulustige() nur Schaulustige (sw:1), alleBesucher() beide. Zahlen: daten/marktreise.json schau.
+// TD1 (diebe.js): bestohlen(z, nr, gold) nimmt einem Besucher am Markt Gold aus dem Beutel (nie zurückgelegtes). Daheim fehlt es über z.td.weg (diebeFehlt), an der Person p.bestohlen.
 // Notausschalter ?td9=0 (und ?td=0): es brechen keine Schaulustigen mehr auf, wer unterwegs ist, kommt heim.
 // Notausschalter ?mv=0 und ?mv1=0: niemand bricht mehr auf, der Stand rechnet mit den Kunden aus WK1; wer unterwegs ist, kommt heim. z.mr bleibt gespeichert.
 (function(root){
@@ -30,6 +31,7 @@ function DWI(){return mod('AT3DWI','dealwithit.js')}
 function STD(){return mod('AT3STAND','waffenstand.js')}
 function MG(){return AUS?null:mod('AT3MARKTGEREDE','marktgerede.js')}      // MV8: Bestellungen und Ruf
 function SOU(){if(AUS)return null;if(!root.AT3SOUVENIRS&&!NODE&&!SOU.v&&root.importScripts){SOU.v=1;try{root.importScripts('souvenirs.js'+Q)}catch(e){}}var s=mod('AT3SOUVENIRS','souvenirs.js');return s&&!s.AUS?s:null}      // MV6: Fans mit Lieblingskämpfer (im Weltkern einmal nachladen)
+function diebeFehlt(z,k,nr){var m=z.td&&mod('AT3DIEBE','diebe.js');return m?m.fehlt(z,k,nr):0}      // TD1: was Taschendiebe der Person abgenommen haben
 function MAL(z){var m=z.ml&&mod('AT3MALER','maler.js');return m&&!m.AUS?m:null}      // ML1
 var AUS=/[?&]mv1?=0\b/.test(Q),SW_AUS=/[?&]td9?=0\b/.test(Q);
 var STAND=1,TAG=12000,STUNDE=500,M31=2147483647,UMWEG=13,MAX_L=48,MAX_GEK=600,VERSUCHE=90,ORTE_JE=5,ARTEN=['bauer','soeldner','ehemann','witwe','schule','sammler','lump','fan','goenner'],LUMP=6,FAN=7,GOENNER=8,SW0=1000000000,VORAUS=2;      // MV6: 'fan' hinten, alte Tagespläne behalten ihre Nummern
@@ -91,7 +93,7 @@ function artVon(O,p){var g=p.geb>=0?O.geb[p.geb]:null,zw=g?g.zweig:'',id=g?g.id:
  if(D.lumpen.indexOf(id)>=0&&p.stand<=4)L.push('lump');if(!L.length)return 'bauer';
  var s=0,i;L.forEach(function(a){s+=D.arten[a].los||8});var x=zz(O.ps^0x2a47,p.nr,5)%s;for(i=0;i<L.length;i++){x-=D.arten[L[i]].los||8;if(x<0)return L[i]}return L[0]}
 // Gold, das die Person heute hat: ihr Vermögen weniger das, was sie am Markt gelassen hat
-function ausgegeben(z,k,nr){var s=0;if(z.mr)z.mr.gek.forEach(function(e){if(e[0]===k&&e[1]===nr)s+=e[6]});return s}
+function ausgegeben(z,k,nr){var s=diebeFehlt(z,k,nr);if(z.mr)z.mr.gek.forEach(function(e){if(e[0]===k&&e[1]===nr)s+=e[6]});return s}
 function beutel(z,k,p){return Math.max(0,(p.gold|0)-ausgegeben(z,k,p.nr))}
 
 // ── Lebende Reise eines Besuchers ──
@@ -172,7 +174,7 @@ function vorlauf(z,m,N,bis){var M=new Map([[-1,[]]]),d0=Math.floor(z.tick/TAG),G
     var los=[];for(q=0;q<VERSUCHE;q++)los.push(Math.floor(r()*8192));if(!M.has(k))M.set(k,[]);M.get(k).push([p[1],los])}})}
  return M}
 // Eine Gruppe aus einem Ort bricht auf. V = Vorlauf der Käufersuche
-function schauAufbruch(z,m,ab,zahl,V){var w=m.sw,N=nah(z),R=RG(),S=RS(),g=z.rei,C=D.schau,tag=Math.floor(z.tick/TAG),r=strom(z,ab,12),T=MG()?MG().gewichte(z,N.L):N.L.slice();
+function schauAufbruch(z,m,ab,zahl,V){var w=m.sw,N=nah(z),R=RG(),S=RS(),g=z.rei,C=D.schau,tag=Math.floor(z.tick/TAG),r=strom(z,ab,12),T=MG()?MG().gewichte(z,N.L,1):N.L.slice();
  for(var o=0;o<ORTE_JE&&T.length&&zahl>0;o++){var s=0,i;T.forEach(function(t){s+=t[2]});var x=r()*s;for(i=0;i<T.length-1&&x>=T[i][2];i++)x-=T[i][2];var k=T.splice(i,1)[0][0];
   if(haelt(z,k,N.k,tag)){o--;continue}var O=ortVon(z,k);if(!O||O.n<2)continue;
   var AB=R.abwesend(z,O),P=S.netz().pkt,VP=null,seen={},RES=(V.get(k)||[]).concat(V.get(-1)).map(function(e){return[e[0],new Set(e[1].map(function(l){return R.person(O,R.MARKT,l)}))]}),best=z.mg&&z.mg.B||[];if(g.so&&SOL())SOL().abwesend(z,O,AB);
@@ -215,6 +217,9 @@ function amMarkt(z,nr){var e=eintrag(z,nr),T=z.dwi&&DWI();return !!e&&standVon(z
 // Kauf: daheim vermerkt [Ort, Nummer, Tag, Stück, Sorte, Güte, Gold, Name des Stücks]
 function gekauft(z,nr,L){var e=eintrag(z,nr),m=z.mr,d=Math.floor(z.tick/TAG);if(!e)return;L.forEach(function(x){m.gek.push([e.k,e.pid,d,x.id,x.def,x.q|0,x.gold,x.name||'']);e.gold+=x.gold;e.beutel-=x.gold;m.zahl.kauf++});while(m.gek.length>MAX_GEK)m.gek.shift()}
 
+// TD1: false = nicht am Markt oder so viel hat er nicht frei bei sich (nichts geändert)
+function bestohlen(z,nr,gold){var e=eintrag(z,nr);if(!e||!G(gold,0,M31)||!amMarkt(z,nr)||gold>e.beutel-(e.mb|0))return false;e.beutel-=gold;return true}
+
 // ── Für maler.js (ML1) ──
 // Der Besucher bleibt mindestens bis Tick bis, gold ist so lange zurückgelegt. Die Heimreise wird neu angelegt und die alte erst danach gestrichen, damit die Route bleibt. false = geht gerade nicht (nichts geändert)
 function warten(z,nr,bis,gold){var e=eintrag(z,nr),S=RS(),g=z.rei;if(!e||standVon(z,e)!==1||gold>e.beutel)return false;
@@ -232,7 +237,7 @@ function alleBesucher(z){return marktBesucher(z).concat(schaulustige(z))}
 function besucher(z,i){var L=alle(z);for(var j=0;j<L.length;j++)if(L[j].ri===i&&lebt(z,L[j]))return kurz(z,L[j]);return null}
 function reisen(z){var L=[];alle(z).forEach(function(e){if(lebt(z,e))L.push(e.ri)});return L}
 // stadtleute.js: was die Person am Markt gekauft hat, und ihr Gold danach
-function person(z,p){var k=p.k,L=z.mr.gek.filter(function(e){return e[0]===k&&e[1]===p.nr});if(!L.length)return p;
+function person(z,p){var k=p.k,td=diebeFehlt(z,k,p.nr);if(td){p.bestohlen=td;p.gold=Math.max(0,(p.gold|0)-td)}var L=z.mr.gek.filter(function(e){return e[0]===k&&e[1]===p.nr});if(!L.length)return p;
  p.gekauft=L.map(function(e){return{tag:e[2],id:e[3],def:e[4],q:e[5],gold:e[6],name:e[7]}});p.gold=Math.max(0,(p.gold|0)-L.reduce(function(s,e){return s+e[6]},0));return p}
 
 // ── Fingerabdruck und Spielstand ──
@@ -257,6 +262,6 @@ function ausStand(d){if(!d||d.format!==STAND||!G(d.nr,1,M31)||!G(d.tag,-1,M31)||
  if(d.da&&typeof d.da==='object')for(var k in d.da)if(/^\d+:\d+$/.test(k)&&G(d.da[k],0,M31))m.da[k]=d.da[k];if(d.zahl)for(var q in m.zahl)if(G(d.zahl[q],0,M31))m.zahl[q]=d.zahl[q];return m}
 
 var MR={ARTEN:ARTEN,neu:neu,laden:laden,setzeDaten:setzeDaten,vorab:vorab,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,ziel:ziel,meile:meile,reisen:reisen,besucher:besucher,marktBesucher:marktBesucher,schaulustige:schaulustige,alleBesucher:alleBesucher,amMarkt:amMarkt,
- gekauft:gekauft,warten:warten,ruecklage:ruecklage,nurRuecklagen:nurRuecklagen,an:person,wiederkommen:wiederkommen,reich:reich,artVon:artVon,lage:lage,fehde:fehde,haelt:haelt,nah:nah,ortVon:ortVon,standVon:standVon,aufenthalt:aufenthalt,abdruck:abdruck,stand:stand,ausStand:ausStand,daten:function(){return D},get AUS(){return AUS},aus:function(v){AUS=!!v},get SW_AUS(){return SW_AUS},swAus:function(v){SW_AUS=!!v}};
+ gekauft:gekauft,bestohlen:bestohlen,warten:warten,ruecklage:ruecklage,nurRuecklagen:nurRuecklagen,an:person,wiederkommen:wiederkommen,reich:reich,artVon:artVon,lage:lage,fehde:fehde,haelt:haelt,nah:nah,ortVon:ortVon,standVon:standVon,aufenthalt:aufenthalt,abdruck:abdruck,stand:stand,ausStand:ausStand,daten:function(){return D},get AUS(){return AUS},aus:function(v){AUS=!!v},get SW_AUS(){return SW_AUS},swAus:function(v){SW_AUS=!!v}};
 if(NODE)module.exports=MR;else root.AT3MARKTREISE=MR;
 })(typeof self!=='undefined'?self:this);

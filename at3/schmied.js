@@ -91,16 +91,17 @@ function maenner(z){var L=[];for(var p in z.gla.per){var g=z.gla.per[p]&&z.gla.p
 // Nur wer noch lebt und im Ludus ist, zählt: ein Verkauf oder Tod gibt den Platz sofort frei
 function helfer(z){var N=z.smi&&z.smi.n9;if(AUS||AUS9||AUS9B||!N||!z.gla)return[];return N.helfer.filter(function(e){var r=z.gla.per[e.p];return !!r&&!!r.g&&!r.g.dead})}
 function MAL(z){return z&&z.ml?mod('AT3MALER','maler.js'):null}      // ML1: Wer malt, ist genauso vergeben. hilft und hilfAm fragen ihn mit, hilftGrom meint nur den Amboss
-function hilft(z,pid){var M=MAL(z);return !!M&&M.malt(z,pid)||hilftGrom(z,pid)}
+function DIE(z){return z&&z.td?mod('AT3DIEBE','diebe.js'):null}      // TD1: Taschendiebe sind ebenso vergeben
+function hilft(z,pid){var M=MAL(z),T=DIE(z);return !!M&&M.malt(z,pid)||!!T&&T.stiehlt(z,pid)||hilftGrom(z,pid)}
 function hilftGrom(z,pid){var N=z.smi&&z.smi.n9;if(!N||!N.helfer.length)return false;pid=+pid;return helfer(z).some(function(e){return e.p===pid})}
 // Stand er am Spieltag d am Amboss? (training.js rechnet den Vortag nach)
-function hilfAm(z,pid,d){var M=MAL(z);if(M&&M.maltAm(z,pid,d))return true;if(AUS||AUS9||AUS9B||!z.gla)return false;pid=+pid;var r=z.gla.per[pid],t=r&&r.smt;return !!t&&d>=t[0]&&d<=t[1]||helfer(z).some(function(e){return e.p===pid&&e.ab<=d})}
+function hilfAm(z,pid,d){var M=MAL(z),T=DIE(z);if(M&&M.maltAm(z,pid,d)||T&&T.stiehltAm(z,pid,d))return true;if(AUS||AUS9||AUS9B||!z.gla)return false;pid=+pid;var r=z.gla.per[pid],t=r&&r.smt;return !!t&&d>=t[0]&&d<=t[1]||helfer(z).some(function(e){return e.p===pid&&e.ab<=d})}
 function liegt(z,pid){var r=z.gla.per[pid],k=mod('AT3KH','krankenhaus.js');return !!r.ruht||!!k&&k.bettruhe(z,pid)>0}
 function amFeuer(z){return helfer(z).filter(function(e){return !liegt(z,e.p)})}
 // Warum kann er nicht helfen? '' = er kann. 11 und 14 = A_ARENA und A_FORT aus personen.js
 function hindert(z,pid){var r=z.gla.per[pid],T=z.gla.ar&&z.gla.ar.termin,P=mod('AT3PERS','personen.js'),G=mod('AT3GLAD','gladiatoren.js'),c=z.per&&P?P.finde(z.per,pid):null;
  if(!r||!r.g||r.g.dead||r.zustand&&r.zustand.tot)return 'gone';if(hilftGrom(z,pid))return 'helping';if(liegt(z,pid))return 'hurt';if(T&&T.ids.indexOf(pid)>=0||c&&c.auf===11)return 'fight';
- return c&&c.auf===14||G&&G.unterwegs(z,pid)?'away':hilft(z,pid)?'painting':''}
+ return c&&c.auf===14||G&&G.unterwegs(z,pid)?'away':DIE(z)&&DIE(z).stiehlt(z,pid)?'stealing':hilft(z,pid)?'painting':''}
 // Sorten, in denen seine Obergrenze über der von Grom liegt (1.0 g.smith)
 function lehrt(m,g){var T=g.smith||{};return SORTEN.filter(function(k){return T[k]&&T[k].potential>m.koennen[k][1]})}
 function helferBefehl(z,m,w){var N=m.n9,d=tagVon(z),e,r=z.gla.per[w.pid];if(AUS9||AUS9B)return 'gone';N.helfer=helfer(z);

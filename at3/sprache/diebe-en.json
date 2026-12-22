@@ -1,6 +1,19 @@
 {
  "format": "at3-diebe-en",
  "hinweis": "Texte der Phase TD (TASCHENDIEB_FAHRPLAN.md). Je Schritt ein eigener Abschnitt. td0: Können, Stufen, Anweisungen, Gründe der Chance und die 40 Gegenstände [Name, Zeile], Schlüssel wie in daten/diebe.json. Alles Vorschläge (Regel 11).",
+ "td1": {
+  "grund": {
+   "gone": "He is no longer available. Not even to steal.",
+   "helping": "Helping Grom at the forge. Grom counts his tools at night.",
+   "painting": "He holds a brush. One suspicious hobby at a time.",
+   "stealing": "He already works here. He denies it.",
+   "hurt": "Badly hurt. He could only steal bandages.",
+   "fight": "Booked for the arena",
+   "away": "Not at home. Allegedly.",
+   "closed": "Nothing to lose here yet. The forge has to open first.",
+   "empty": "Nobody is standing there. That is what they all say."
+  }
+ },
  "td0": {
   "koennen": "Light Fingers",
   "stufe": ["Not a Thief", "The Beard", "The Leg", "The Pilgrim", "The Nobleman", "Nobody"],

@@ -55,11 +55,15 @@ function kopie(x){return JSON.parse(JSON.stringify(x))}
 // ══════ Ruf ══════
 // r = [Wert, Tag der letzten Änderung]; verblasst zur Null hin
 function eff(r,tag){if(!r)return 0;var a=Math.abs(r[0])-Math.floor(Math.max(0,tag-r[1])/Z.ruf.halt);return a>0?(r[0]<0?-a:a):0}
-function rufVon(z,k){return z&&z.mg?eff(z.mg.ruf[k],tagVon(z)):0}
+// TD1 (diebe.js): Wer einen Taschendieb bemerkt, erzählt es daheim. Eigener Anteil z.td.ruf, gleiche Form und gleiches Verblassen. Er zählt beim angezeigten Ruf und dafür, woher Schaulustige kommen. Käufer brechen
+// ohne ihn auf (gewichte ohne alle): Diebe sollen den eigenen Ständen nichts wegnehmen.
+function klemm(w){return Math.max(-Z.ruf.max,Math.min(Z.ruf.max,w))}
+function rufVon(z,k){if(!z)return 0;var t=tagVon(z),r=z.mg?eff(z.mg.ruf[k],t):0;return z.td&&z.td.ruf?klemm(r+eff(z.td.ruf[k],t)):r}
+function rufDieb(z,k,v){var R=z.td.ruf,t=tagVon(z),w=klemm(eff(R[k],t)+v);if(w)R[k]=[w,t];else delete R[k]}
 function rufDazu(z,k,v){var m=z.mg,t=tagVon(z),w=Math.max(-Z.ruf.max,Math.min(Z.ruf.max,eff(m.ruf[k],t)+v));if(w)m.ruf[k]=[w,t];else delete m.ruf[k]}
 // marktreise.js aufbruch: Gewichte der Orte ringsum. Ohne Ruf dieselbe Liste wie vorher
-function gewichte(z,L){if(AUS||!z.mg)return L.slice();var R=z.mg.ruf,t=tagVon(z),n=0;for(var k in R)n++;if(!n)return L.slice();
- return L.map(function(e){var r=eff(R[e[0]],t);return r?[e[0],e[1],e[2]*Math.max(.2,1+r/Z.ruf.zug)]:e})}
+function gewichte(z,L,alle){var D=alle&&z.td&&z.td.ruf;if(AUS||!z.mg&&!D)return L.slice();var R=z.mg?z.mg.ruf:{},t=tagVon(z),n=0,k;for(k in R)n++;if(D)for(k in D)n++;if(!n)return L.slice();
+ return L.map(function(e){var r=D?rufVon(z,e[0]):eff(R[e[0]],t);return r?[e[0],e[1],e[2]*Math.max(.2,1+r/Z.ruf.zug)]:e})}
 
 // ══════ Bestellungen ══════
 function probe(kind,def){var s={id:'probe',kind:kind,def:def,q:0,durability:100,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},src:'loot'};if(kind==='armor')s.material='metal';return s}
@@ -169,7 +173,7 @@ function rede(F,Mk,TX){if(!F||!TX)return[];var h=mix(hash('mv8:'+F.k+':'+F.pid)^
 function bestSatz(o,tag,stueck){var w={ort:o.ort,name:o.name,gold:o.gold,bis:o.bis+1,tage:Math.max(0,o.bis-tag),was:o.art==='stand'?stueck(o):o.m+' '+o.wn.toLowerCase()};
  return[o.st===1?'best.erfuellt':o.st===2?'best.verpasst':o.st===3?'best.unterwegs':o.art==='stand'?'best.stand':'best.karren',w]}
 
-var RE={Z:Z,ARTEN:ARTEN,neu:neu,schritt:schritt,bestellen:bestellen,liefern:liefern,gewichte:gewichte,rufVon:rufVon,eff:eff,gerede:gerede,bestellungen:bestellungen,abdruck:abdruck,stand:stand,ausStand:ausStand,
+var RE={Z:Z,ARTEN:ARTEN,neu:neu,schritt:schritt,bestellen:bestellen,liefern:liefern,gewichte:gewichte,rufVon:rufVon,rufDieb:rufDieb,eff:eff,gerede:gerede,bestellungen:bestellungen,abdruck:abdruck,stand:stand,ausStand:ausStand,
  rede:rede,bestSatz:bestSatz,hash:hash,probe:probe,get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(NODE){module.exports=RE;return}
 if(!root.document){root.AT3MARKTGEREDE=RE;return}      // Weltkern: nur die Rechnung

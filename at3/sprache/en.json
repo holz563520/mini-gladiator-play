@@ -469,7 +469,7 @@
   "kh.leer": "Every bed is empty. The Doctor is inconsolable.", "kh.leicht": "{n} more are only scratched and walk it off.", "kh.leicht1": "One more is only scratched and walks it off.",
   "kh.tage": "Up again in {d} days.", "kh.morgen": "Up again tomorrow. The Doctor is disappointed.", "kh.nie.limb": "He stays until somebody finds him a spare.", "kh.nie.rest": "The Doctor has stopped counting the days.",
   "kh.bett": "{b}, bed {n}, floor −{e}", "kh.guete.0": "The Floor", "kh.guete.1": "The Plank", "kh.guete.2": "The Mattress", "kh.guete.3": "The Clean One",
-  "kh.grund.op": "Resting after the Doctor had an idea.", "kh.grund.limb": "Arrived incomplete.", "kh.grund.skull": "Cracked skull. It lets the light in.", "kh.grund.fracture": "Broken bone. Several opinions on which one.",
+  "kh.grund.op": "Resting after the Doctor had an idea.", "kh.grund.beaten": "Fell down the stairs. Eleven times.", "kh.grund.limb": "Arrived incomplete.", "kh.grund.skull": "Cracked skull. It lets the light in.", "kh.grund.fracture": "Broken bone. Several opinions on which one.",
   "kh.grund.internal": "Bleeding on the inside, which the Doctor finds tidy.", "kh.grund.bleed": "Still leaking.", "kh.grund.wound": "Deep wound. Mind the fingers.", "kh.grund.weak": "Weak, pale and out of excuses.",
   "med.titel": "Medicus", "med.zu": "The medicus is still unpacking his saws.", "med.gold": "Purse: {g} gold.", "med.keiner": "Nobody needs stitching. Enjoy it; it never lasts.",
   "med.laedt": "The medicus is looking them over…", "med.hp": "Health {h}%", "med.ruht": "badly hurt", "med.laeuft": "{s}: {d} more days", "med.tier.1": "Medicus", "med.tier.2": "Premium", "med.tier.3": "Special care",
