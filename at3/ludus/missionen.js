@@ -1,6 +1,6 @@
 // WAS DIE DATEI TUT: Spielfeld 4.0, zweiter Teil, Schritt SL2 (SPIELFELD2_FAHRPLAN.md): Missionstafel am Tor zur Welt. Vorgezeichnetes Bild links neben dem Torbau
 // (Pfosten 1,3 Figurenhöhen, Tafel ab 0,6, ausgefranstes Brettdach, angenagelte Zettel, Kreide), flacher Ort 'mission-board' zum Antippen. Antippen von Tor oder Tafel
-// öffnet die Tafel in der Spielfeldkarte (Rattenpergament, englisch): zehn Missionsarten (TF6: Search the Wilds, WL11: Set an ambush) in den Gruppen Raids, Beasts, Arenas & Towns, je mit Text, ob gerade möglich
+// öffnet die Tafel in der Spielfeldkarte (Rattenpergament, englisch): elf Missionsarten (TF6: Search the Wilds, WL11: Set an ambush, NA13: Night Work) in den Gruppen Raids, Beasts, Arenas & Towns, je mit Text, ob gerade möglich
 // und warum nicht, Knopf Go → AT3SPIEL.ludus4.mission(art) (spiel.js: Weltkarte, nächstes passendes Ziel, vorhandener Ablauf). Knopf „To the world map“ bleibt.
 // Keine neuen Regeln oder Preise: „möglich“ liest nur vorhandene Meldungen (AT3SPIEL.ludus4.missionLage). Ereignis at3:mission {art, phase 'aus'|'heim', ids, fang,
 // beute, q} aus den vorhandenen Zügen der Gladiatoren-Meldung (glad.ang, glad.fa, glad.hz), geprüft einmal je Sekunde, nie je Bild. Schnittstelle: self.L4MISSION.
@@ -95,6 +95,13 @@ if(!(root.location&&/[?&]wl(3|6|11)?=0(?![0-9])/.test(root.location.search||''))
  bereit:function(){var L=lage(),g=grund('set-ambush',L),W=root.AT3WEGKARTE,B=bande(),n=0;if(g)return g;if(!W||!W.bereit)return{ja:false,warum:tx('warum.karte')};if(B&&B.st)return{ja:false,warum:tx('warum.bande')};
   (B&&B.traeger||[]).forEach(function(q){n+=q.ids.length});return gladGrund(n?{glad:L.glad,frei:Math.max(0,L.frei-n)}:L)},
  oeffne:function(){var V=root.AT3VB,e=D&&D.getElementById('welt');if(!(V&&V.an)&&e&&e.scrollIntoView)e.scrollIntoView({block:'start'});return Promise.resolve({ok:!!root.AT3WEGKARTE.platzieren()})}});
+// NA13 Night Work: öffnet das Buch aus NA8 (nachtbuch.js), losgeschickt geht es auf der Weltkarte weiter (nachtlauf.js NA12). Ein Trupp zugleich. Notausschalter ?na13=0, ?na=0 (auch ohne NA0, NA1, NA2, NA8, NA10 oder NA12 keine Zeile)
+function hol(f,glob){return root[glob]?Promise.resolve(root[glob]):new Promise(function(ja,nein){var s=D.createElement('script'),v=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';s.src=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'../'+f+(v?'?v='+v:'');s.onload=function(){ja(root[glob])};s.onerror=function(){nein(new Error(f))};D.head.appendChild(s)})}
+if(!(root.location&&/[?&]na(0|1|2|8|10|12|13)?=0(?![0-9])/.test(root.location.search||'')))art({id:'night-work',gruppe:'raids',name:function(){return tx('arten.night-work.name')},text:function(){return tx('arten.night-work.text')},
+ bereit:function(){var L=lage(),g=grund('night-work',L),s=S(),k=s&&typeof s.kern==='function'&&s.kern(),N=k&&k.zustand&&k.zustand.nacht,B=bande(),n=B&&B.st&&B.ids?B.ids.length:0;if(g)return g;if(!k||!root.AT3NACHTLAUF)return{ja:false,warum:tx('warum.karte')};
+  if(N&&N.st)return{ja:false,warum:tx('warum.nachttrupp',{name:N.name||'?'})};(B&&B.traeger||[]).forEach(function(q){n+=q.ids.length});return gladGrund(n?{glad:L.glad,frei:Math.max(0,L.frei-n)}:L)},
+ oeffne:function(){var s=S();return Promise.all([hol('herrscher.js','AT3HERRSCHER'),hol('stadtfigur.js','AT3STADTFIGUR').catch(function(){}),hol('nachtbuch.js','AT3NACHTBUCH')]).then(function(a){return a[2].spiel({kern:s.kern(),glad:function(){return s.glad}})}).then(function(w){if(!w)return{ok:false,warum:'zu'};
+  var V=root.AT3VB,e=D.getElementById('welt');if(V&&V.an){if(V.ansicht!=='welt')V.zeige('welt')}else if(e&&e.scrollIntoView)e.scrollIntoView({block:'start'});return{ok:true,ziel:w}},function(e){if(root.console)console.warn('Night work:',e);throw e})}});
 var GRUPPEN=['raids','beasts','arenas'];
 
 // ── Tafel-Ansicht in der Spielfeldkarte ──

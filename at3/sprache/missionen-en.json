@@ -10,6 +10,7 @@
   "plunder": {"name": "Plunder", "text": "Pick a farm or mine, pick men and a cart, take what is not nailed down. Then the nails."},
   "raid-house": {"name": "Break into a House", "text": "Every town has doors. Opens the nearest town: pick a house or a person, then Deal with it."},
   "set-ambush": {"name": "Set an ambush", "text": "Pick a road, pick up to ten men, pick a ditch. Whoever comes along pays the toll. There was no toll."},
+  "night-work": {"name": "Night Work", "text": "Pick a name, pick up to five men, pick a lock. Everybody in that house is asleep. For now."},
   "catch-dogs": {"name": "Catch Stray Dogs", "text": "Septimus Rabies rents you the cart. The bites are free."},
   "set-traps": {"name": "Set Traps", "text": "Mamercus Snare’s traps. Whatever steps in is yours, legally speaking."},
   "hunt-beasts": {"name": "Hunt Beasts", "text": "Varro Fang leads the hunt: wolves, strays, lions. Bring spare gladiators."},
@@ -30,6 +31,7 @@
   "alleWeg": "No free gladiators. All {n} are already out there. Try patience.",
   "suchtrupp": "Your search party is already out there. Rabies has only one cart.",
   "bande": "Your gang is already in a ditch somewhere. One ditch at a time.",
+  "nachttrupp": "Your night shift is already out, about {name}. One house at a time.",
   "keinZwinger": "No kennels yet. Rabies refuses to tie a bear to your furniture.",
   "faVoll": "{n} away fixtures already on the road. The roads are full of your debts."
  },

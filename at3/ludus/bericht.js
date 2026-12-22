@@ -15,6 +15,7 @@
 // TD7: Zahlen der Taschendiebe (diebe.js z.td: tag und vor) → optionales Feld di = [geklappt, leer, entwischt, verprügelt, Gegenstände, Gold, Finderlohn, vom Hehler], höchstens zwei Zeilen. ?td=0 und ?td7=0 aus.
 // TF8: Suchtrupp von Septimus Rabies (suchtrupp.js z.gla.su): Heimkehr des Tages → optionales Feld su = [{k: Klasse, g: Grund, f: [[Tierart, ☠, Platz, Gold]], n: Heimgekehrte}], noch unterwegs → sd = [Klasse, Tage]. ?tf=0 und ?tf8=0 aus.
 // WL11: Überfälle der Wegelagerer (z.gla.wl.log) → optionales Feld wl, Zahlen, Text und Prüfung in wegbericht.js. ?wl=0 und ?wl11=0 aus.
+// NA13: Nachtarbeit (z.gla.na.letzt) und Nachtschule (training.js letzter(z).nacht) → optionale Felder na und ns, alles in nachtbericht.js. ?na=0 und ?na13=0 aus.
 // CE5: neue und verlorene Haken der Liste „Cage 'Em All“ (tieralbum.js z.gla.ce) → optionales Feld al = {n:[[Name, 0–3]], w:[[Name, 0–3]]} (1 Männchen, 2 Weibchen, 3 Hahn), je Haken eine Zeile.
 //   Verglichen wird mit dem gemerkten Stand der Haken im laufenden Tag (h.ak, im Spielstand, höchstens rund 4 KB). Alte Spielstände melden nichts, was schon da war. ?ce=0, ?ce1=0 und ?ce5=0 aus.
 // UG8: Kam das Training erst nach dem Bericht seines Tags an (langsames Gerät, viele Gladiatoren), wird es dort nachgetragen (nachtrag), damit Tafel und Anschlagtafel nichts auslassen.
@@ -135,6 +136,18 @@ if(!AUS&&!(root.location&&/[?&]wl(3|11)?=0(?![0-9])/.test(root.location.search||
  satz=function(R){return R.wl&&lage(R)==='ruhe'&&WB()&&WB().kopf(R)||z0(R)};
  html=function(R){var h=h0(R);return R.wl&&WB()?WB().html(h,R):h};
  var d=root.document,c=d&&d.currentScript&&d.currentScript.src;if(c){var s=d.createElement('script');s.src=c.replace(/ludus\/bericht\.js/,'wegbericht.js');s.onerror=function(){console.warn('WL11: wegbericht.js')};d.head.appendChild(s)}})()}
+
+// ── NA13: Nachtarbeit im Bericht (nachtbericht.js, Felder na und ns). Gleiches Muster wie WL11. ?na=0, ?na2=0 und ?na13=0 aus ──
+if(!AUS&&!(root.location&&/[?&]na(2|13)?=0(?![0-9])/.test(root.location.search||''))){(function(){var s0=sammle,b0=baue,n0=nachtrag,t0=gutTag,g0=gutBericht,h0=html,z0=satz,V=0;
+ function NB(){if(!root.AT3NACHTBERICHT&&!V){V=1;if(typeof module!=='undefined'&&module.exports)root.AT3NACHTBERICHT=require('../nachtbericht.js');else if(typeof root.importScripts==='function')try{root.importScripts('nachtbericht.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3NACHTBERICHT||null}
+ sammle=function(z,a,h,bis){var ab=h.ab;s0(z,a,h,bis);if(a.na&&NB())NB().sammle(a.na,h,ab,bis)};
+ baue=function(z,a,p,E){var R=b0(z,a,p,E);if((p.na||E&&E.nacht)&&NB())NB().baue(a,p,R,E);return R};
+ nachtrag=function(z,a,T){var W=T.L.filter(function(R){return R.f===2});n0(z,a,T);W.forEach(function(R){if(R.f===2)return;var G=training(),E=(G.nachgeholt?G.nachgeholt(z):[]).concat(G.letzter(z)||[]).filter(function(e){return e&&e.tag===R.t})[0];if(E&&E.nacht&&NB())NB().schule(a,R,E)})};
+ gutTag=function(h){if(h&&h.na!=null&&NB())NB().putz(h);return t0(h)};
+ gutBericht=function(R){if(R&&(R.na!=null||R.ns!=null)&&NB())NB().putz(R);return g0(R)};
+ satz=function(R){return(R.na||R.ns)&&lage(R)==='ruhe'&&NB()&&NB().kopf(R)||z0(R)};
+ html=function(R){var h=h0(R);return(R.na||R.ns)&&NB()?NB().html(h,R,nm):h};
+ var d=root.document,c=d&&d.currentScript&&d.currentScript.src;if(c){var s=d.createElement('script');s.src=c.replace(/ludus\/bericht\.js/,'nachtbericht.js');s.onerror=function(){console.warn('NA13: nachtbericht.js')};d.head.appendChild(s)}})()}
 
 // ── Hauptkern: Karte und Anschlagtafel ──
 var D=root.document,L4=root.L4,TX=null,stat={karten:0,tafel:0,baueMs:0},WARTE=null,UHR=0,ALLE=[];

@@ -12,6 +12,7 @@
 // Genau einmal: naTu gilt nur für i = N.n, naErgebnis nur für i = kampf.i. Der Seed hängt an Welt, Ziel und Zahl der Einsätze, nicht an Zeit, Leuten oder Kennung: neu laden ändert keinen Wurf.
 // Beute liegt immer an genau einer Stelle: im Haus, b.v (Trupp, ab dem Heimweg) oder depot (daheim, bis NA12 sie mit nimmDepot(z) abholt). raub und stk merken, was schon geholt wurde (geholt(z) fragt nachtziel.js).
 // NA12: Bei der Heimkehr räumt nachtlauf.js das depot im selben Tick ein (Kasse, Lagerhaus, Waffenkammer), letzt.daheim sagt, was wohin kam. Was keinen Platz hat, bleibt liegen, jede Spielstunde ein neuer Versuch (meld.art 'post', dazu daheim).
+// NA13 (nachtbericht.js): letzt dazu leute [Kennung der Heimgekehrten], hausart, bewohner [davon tot, alle] (nur, wenn sie an der Tür waren).
 // Warum sie heimgehen (grund): recalled, dead (Ziel tot; im Bericht auch: keiner übrig), away, child, street, own, loading, off, not_ready, dawn (niemand hat entschieden), quiet, escaped, won, beaten, scattered (Kampf ohne Ergebnis).
 // Spielstand z.gla.na, erst mit dem ersten naLos. Ohne ihn ist nichts anders. Kaputter Stand: Der Trupp fällt weg, seine Leute sind wieder daheim, das Spiel lädt.
 // W.wach[k] = Tick, bis zu dem Stadt k nach einem Alarm wachsam ist (auch wachsam(z, k, tag)). Wiederverwendet: Aufbau und Buchungen von wegelager.js (WL3), Reisezeit aus angriffzug.js.
@@ -124,10 +125,12 @@ function lebende(z,ids){return ids.filter(function(id){return !!z.gla.per[id]})}
 function heim(z,b,grund){var h=start(z),L=lage(b,z.tick),t=b.st===HIN?Math.min(b.weg,Math.max(20,z.tick-b.ab)):b.weg;
  if(b.N){var P=packen(NR().beute(b.N),b.ids.length);b.v=P.v;b.rest=P.rest;if(P.v)merkeRaub(z,b,nurSeins(b,P.v));nachDerNacht(z,b)}
  b.grund=grund;b.st=HEIMWEG;b.kampf=null;b.frist=0;b.x0=L[0];b.y0=L[1];b.x=um(h[0]);b.y=h[1];b.ab=z.tick;b.an=z.tick+t;anders(z)}
+// NA13, für den Tagesbericht: [Tote, die hier wohnten oder wachten, alle Bewohner samt Hauswachen]
+function bewohner(b){var h=b.haus,da={},n=0;function w(nr){if(ganz(nr,0,NRMAX)&&!da[nr]){da[nr]=1;n++}}w(b.nr);(Array.isArray(h.wache)?h.wache:[]).forEach(w);h.raeume.forEach(function(r){r.schlaefer.forEach(w);(r.wach||[]).forEach(function(e){w(e.nr)})});return[(b.opfer||(b.tot?[b.nr]:[])).filter(function(nr){return da[nr]}).length,n]}
 function ende(z,b){var W=z.gla.na,N=b.N,zu={},v=b.v;if(N&&b.ids.length){var A=NR().lerne(N);b.ids.forEach(function(id){if(A[id]&&Object.keys(A[id]).length)zu[id]=A[id]})}
  if(Object.keys(zu).length){if(!W.lern)W.lern={};for(var id in zu){var e=W.lern[id]||(W.lern[id]={});for(var f in zu[id])e[f]=Math.round(((e[f]||0)+zu[id][f])*10)/10}}
  if(b.ids.length){freigeben(z,b.ids);if(v)W.depot=rein(W.depot||leer(),v)}else v=null;
- W.letzt={q:b.q,k:b.k,nr:b.nr,name:b.name,ort:b.ort,grund:b.grund,tot:b.tot,laut:b.laut,wahlen:N?N.n:0,beute:v?{gold:v.gold,waren:kopie(v.waren),stuecke:v.stuecke.length}:null,rest:b.rest,gelernt:kopie(zu),tote:b.tote,heim:b.ids.length,tag0:Math.floor(b.los/TAG),tag:tagVon(z)};
+ W.letzt={q:b.q,k:b.k,nr:b.nr,name:b.name,ort:b.ort,grund:b.grund,tot:b.tot,laut:b.laut,wahlen:N?N.n:0,beute:v?{gold:v.gold,waren:kopie(v.waren),stuecke:v.stuecke.length}:null,rest:b.rest,gelernt:kopie(zu),tote:b.tote,heim:b.ids.length,tag0:Math.floor(b.los/TAG),tag:tagVon(z),leute:b.ids.slice(),hausart:b.haus?String(b.haus.id||'').slice(0,20):''};if(N)W.letzt.bewohner=bewohner(b);
  if(ganzesHaus(b)){W.letzt.opfer=(b.opfer||[]).map(function(nr){return{nr:nr,name:String(b.haus.namen&&b.haus.namen[nr]||'').slice(0,80)}});W.letzt.ueberraschungen=N.z.ug.slice();W.letzt.ruhm=b.tot&&!N.z.nat&&N.z.nh.indexOf('no-glory')<0?1:0;if(b.brief&&b.ids.length){W.letzt.brief=b.brief;W.brief=(W.brief||[]).concat([[z.tick+TAG,b.brief]]).slice(-MAX_UE)}}
  W.b=null;var D12=v&&LAUF()?LAUF().raeume(z,W):null;if(D12)W.letzt.daheim=D12;anders(z);lernen(z,W)}
 function lernen(z,W){var L=W.lern&&LERN(),o={},n=0;if(!L)return;for(var id in W.lern)if(z.gla.per[id]){o[id]=W.lern[id];n++}W.lern=null;if(n)L.bucht(z,o);anders(z)}
