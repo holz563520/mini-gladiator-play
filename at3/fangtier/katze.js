@@ -19,7 +19,7 @@ function ziehe(b,a){var X=KK().I.BX,V=b.actors.find(function(v){return v.id===a.
  if(s&&!b.obstacles.some(function(q){return q.hp>0&&Math.hypot(x-q.x,V.y-q.y)<Math.min(q.r+(V.r||14),Math.hypot(V.x-q.x,V.y-q.y))}))V.x=x}
 var A=(root.AT3FANGART=root.AT3FANGART||{}).katze={art:'cat',
  dateien:{kern:['gladiator-boden','katze','katze-koepfe','katze-kampf','katze-beinzug','katze-beinschlag','katze-gesicht','katze-saebel','katze-boden'],
-  bild:['tier-shots','tier-kino','katze-sound','katze-nahkopf','katze-shots','katze-vorstellung','katze-tod']},      // bild: Liste aus katze-kampf.html, im Kampffenster erst mit TF4b geprüft
+  bild:['tier-shots','tier-kino','katze-sound','katze-nahkopf','katze-shots','katze-tod','loewe-shots','katze-mini']},      // bild: nur Kampffenster (fangkampf.js); loewe-shots zeigt die Nahaufnahmen im Kinobild
  sorten:{loewe:'masai',weissloewe:'whitelion',luchs:'lynx',rotluchs:'bobcat',karakal:'caracal',serval:'serval',puma:'patagonian',gepard:'cheetah',koenigsgepard:'kingcheetah',leopard:'leopard',schwarzpanther:'blackpanther',
   schneeleopard:'snow',nebelparder:'clouded',jaguar:'pantanal',urwaldjaguar:'jaguar',tiger:'bengal',schneetiger:'siberian',saebelzahn:'smilodon'},
  fang:{netz:.5,ohne:.15},

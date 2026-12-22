@@ -5,7 +5,7 @@
 'use strict';
 var F=function(){return root.AT3FANGTIER};
 var A=(root.AT3FANGART=root.AT3FANGART||{}).baer={art:'bear',
- dateien:{kern:['gladiator-boden','baer','baer-koepfe','baer-kampf'],bild:['tier-shots','tier-kino','baer-nahkopf','baer-mini','baer-shots','baer-sound']},      // bild: Liste aus baer-kampf.html, im Kampffenster erst mit TF4b geprüft
+ dateien:{kern:['gladiator-boden','baer','baer-koepfe','baer-kampf'],bild:['tier-shots','tier-kino','loewe-shots','baer-nahkopf','baer-mini','baer-shots','baer-sound']},      // bild: nur Kampffenster (fangkampf.js); loewe-shots zeigt die Nahaufnahmen im Kinobild
  sorten:{baer:'brown',schwarzbaer:'black',grizzly:'grizzly',kuestenbaer:'kamchatka',gobibaer:'gobi',tundrabaer:'siberian',kragenbaer:'moon',eisbaer:'polar',malaienbaer:'sun',lippenbaer:'sloth',geisterbaer:'kermode'},
  fang:{netz:.6,ohne:.2},
  fertig:function(){return !!(root.BAER&&root.BAER.K)},

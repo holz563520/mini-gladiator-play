@@ -5,7 +5,7 @@
 'use strict';
 var F=function(){return root.AT3FANGTIER};
 var A=(root.AT3FANGART=root.AT3FANGART||{}).rind={art:'bull',
- dateien:{kern:['gladiator-boden','stier','stier-koepfe','stier-kampf'],bild:['tier-shots','tier-kino','stier-nahkopf','nah-ruestung','stier-shots','stier-shots-nah','stier-shots-stampf','stier-ebenen','stier-wunde','stier-sound']},      // bild: Auswahl aus stier-kampf.html, im Kampffenster erst mit TF4b geprüft
+ dateien:{kern:['gladiator-boden','stier','stier-koepfe','stier-kampf'],bild:['tier-shots','tier-kino','loewe-shots','stier-nahkopf','nah-ruestung','stier-shots','stier-shots-nah','stier-shots-stampf','stier-wunde','stier-mini']},      // bild: nur Kampffenster (fangkampf.js); loewe-shots zeigt die Nahaufnahmen im Kinobild
  sorten:{ungarnrind:'hungrey',maremmana:'maremmana',wisent:'wisent',bison:'bison',wasserbueffel:'waterbuffalo',camargue:'camargue',yak:'yak',kaffernbueffel:'cape',kangayam:'kangayam',kampfstier:'lidia',
   chianina:'chianina',watussi:'watusi',langhorn:'longhorn',zwergzebu:'minizebu',brahman:'brahman',hochlandrind:'highland',gaur:'gaur',auerochse:'aurochs',riesenbison:'latifrons',pelorovis:'pelorovis'},
  fang:{netz:.7,ohne:.25},

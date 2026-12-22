@@ -1,0 +1,25 @@
+{
+ "hinweis": "TF4b Kampf mit wilden Tieren im Kampffenster (fangkampf.js). Spiel nur Englisch. {tier} Name des Tiers, {n} Zahl, {s} Sekunden.",
+ "titel": "The wilds",
+ "laedt": "Sneaking closer … somebody stepped on something that was alive.",
+ "rueckruf": "Call them off",
+ "rueckfrage": "Nothing gets caught, everybody walks home. Those who can.",
+ "bleiben": "Keep fighting",
+ "genug": "Has had enough",
+ "gegner": "The wild",
+ "welt": "Back to the world ▸",
+ "dauer": "{s} seconds",
+ "a": {
+  "fang": ["Caught!", ["In the cage, all legs accounted for. Not all of them are attached to our people.", "It is ours now. It has not been told.", "Rabies counts the teeth, then his fingers. Both sums come out lower than hoped."]],
+  "tot": ["It is dead", ["A little too much enthusiasm. Rabies pays nothing for rugs.", "It will not bite again. It will not earn anything either.", "The cart goes home with soup."]],
+  "flucht": ["Got away", ["It tore loose and left. It took a sleeve, and what was in the sleeve.", "Without a net you are only hugging it.", "Gone. The bushes are still laughing."]],
+  "niederlage": ["The animal wins", ["It walks off without looking back. That hurts the most.", "Our people lie down. The animal considers this a good idea and does not join in.", "Nobody is caught except the hunters."]],
+  "totmann": ["Nobody left", ["Rabies waits a while out of politeness. Then he turns the cart around.", "The search party has been found. By the animal."]],
+  "zeit": ["Nobody wins", ["Three minutes, then both sides walk off panting. Rabies calls it diplomacy.", "Everybody is tired and nobody will admit it."]],
+  "rueckzug": ["Called off", ["They come back faster than they went in. Rabies says something about grandmothers.", "A tactical retreat. The tactic was screaming."]]
+ },
+ "tier": {
+  "fang": "caught", "ko": "out cold, caught", "tot": "dead", "flucht": "got away", "niederlage": "still in charge", "totmann": "still in charge", "zeit": "walked off"
+ },
+ "mann": { "tot": "† dead", "unten": "down, but breathing", "schwer": "badly hurt", "verletzt": "hurt", "heil": "fine, he says", "lock": "bait" }
+}
