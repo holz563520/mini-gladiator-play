@@ -44,7 +44,8 @@ function ziele(P,M){var W=P.W,c=[],karte=[],art=[],bau=[],V={},G={tor:[],markt:[
   var best=L[0],bd=1e9;L.forEach(function(k){var dx=k%W-sx,dy=((k/W)|0)-sy,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=k}});neu(best,1,'platz',-1,'platz')});
  // Schlafplätze auf der Straße (wohnort.js SCHLAF = 8) und Felder (Arbeit draußen ohne eigenes Gebäude im Plan): feste Gassen- bzw. Feldzellen aus dem Plan-Seed
  var gs=[],ff=[];for(p=0;p<W*W;p++){ch=P.zellen.charAt(p);if(!frei(p))continue;if(ch==='s')gs.push(p);else if(ch==='f')ff.push(p)}
- var ps=(P.seed>>>0)^0x51ad;for(var s=0;s<8&&gs.length;s++)neu(gs[mix(ps+s*0x9e37)%gs.length],1,'schlaf',-1,'schlaf');
+ var ps=(P.seed>>>0)^0x51ad,s;if(P.schlaf&&P.schlaf.length)P.schlaf.forEach(function(q){neu(anlauf(q.i,q.j),1,'schlaf',-1,'schlaf')});   // SD5a: Plan mit eigenen Schlafplätzen (stadt/plan.js spielplan)
+ else for(s=0;s<8&&gs.length;s++)neu(gs[mix(ps+s*0x9e37)%gs.length],1,'schlaf',-1,'schlaf');
  for(s=0;s<6&&ff.length;s++)neu(ff[mix(ps+0x7777+s*0x85eb)%ff.length],1,'feld',-1,'feld');
  if(!G.platz.length&&gs.length)neu(gs[gs.length>>1],1,'platz',-1,'platz');
  return{W:W,c:c,karte:karte,art:art,bau:bau,V:V,gruppen:G}}

@@ -12,10 +12,11 @@
 'use strict';
 var AUS=!!(root.location&&/[?&](ws[03]?=0|park=1)\b/.test(root.location.search||''));
 var AUS8=!!(root.location&&/[?&]ws8=0\b/.test(root.location.search||''));
+var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU1: keine neuen Gürtel
 var MAX=24,QUALITAET=-.1,ZU=[.35,.82],MAT=['leather','medium','metal'];
 // Alle Sorten wie waffen.js DEF, hier eigens, weil der Hauptkern waffen.js nicht lädt
 var SORTEN={weapon:'dagger short gladius long axe doubleaxe club mace hammer spear trident halberd greatsword javelin throwaxe net bow crossbow'.split(' '),shield:'buckler smallshield roundshield scutum tower'.split(' '),
- armor:'helm chestplate leftarm rightarm leftleg rightleg leftshoulder rightshoulder'.split(' ')};
+ armor:'helm chestplate leftarm rightarm leftleg rightleg leftshoulder rightshoulder belt'.split(' ')};
 var FELDER=['id','kind','def','q','material','lb','rolls','durability','maxDurability','up','forgeQuality','src','von','ort','forgedDay','modell'];      // modell: NG1, arsenal.js
 var FELDER8=FELDER.concat(['boss','story']),GESCH=['acquired','owners','owner','fights','wins','kills','stage','name','events','vor'];
 function WAF(){return root.AT3WAFFEN||(typeof module!=='undefined'&&module.exports?require('./waffen.js'):null)}
@@ -30,7 +31,7 @@ function stuecke(g){var e=g&&g.enemyGear;return e?[e.weapon,e.secondary,e.shield
 function aus(erg,o){var L=[],G={};if(AUS||o.sieger!==0)return L;(o.gegner||[]).forEach(function(k){G[k.id]=k.g});
  function chef(u){var e=(G[u.key]||u.g||{}).enemyGear;return e&&e.weapon&&e.weapon.src==='boss'?0:1}      // WS8: seine Waffe zuerst, damit die Grenze MAX sie nie trifft
  erg.einheiten.slice().sort(function(a,b){return chef(a)-chef(b)}).forEach(function(u){if(u.team!==1||!(u.tot||u.unten||!erg.zeitAus))return;var am={};stuecke(u.g).forEach(function(i){am[i.id]=i});
-  stuecke(G[u.key]||u.g).forEach(function(i){if(L.length>=MAX)return;var m=i.maxDurability,z=Math.min(i.durability,am[i.id]?am[i.id].durability:m),r=hash((o.seed>>>0)+':'+o.q+':'+L.length)/4294967296;
+  stuecke(G[u.key]||u.g).forEach(function(i){if(L.length>=MAX||AUSGU&&i.def==='belt')return;var m=i.maxDurability,z=Math.min(i.durability,am[i.id]?am[i.id].durability:m),r=hash((o.seed>>>0)+':'+o.q+':'+L.length)/4294967296;
    var s={id:'b'+hash(String(o.q)).toString(36)+'.'+L.length,kind:i.kind,def:i.def,q:i.q,durability:Math.max(1,Math.round(Math.min(z,m*(ZU[0]+(ZU[1]-ZU[0])*r)))),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0},
     forgeQuality:QUALITAET,src:'loot',von:String(u.name||'').slice(0,80),ort:String(o.ort||'').slice(0,80),forgedDay:o.tag|0};
    if(i.kind==='armor')s.material=i.material||'leather';if(i.lb!=null)s.lb=i.lb;if(okM(i))s.modell=i.modell;if(i.rolls)s.rolls=JSON.parse(JSON.stringify(i.rolls));if(i.src==='boss'&&!AUS8){s.src='boss';s.boss=i.boss;s.forgeQuality=i.forgeQuality;s.story=JSON.parse(JSON.stringify(i.story));s.story.acquired=o.tag|0}if(okS(s))L.push(s)})});return L}
@@ -38,12 +39,12 @@ function aus(erg,o){var L=[],G={};if(AUS||o.sieger!==0)return L;(o.gegner||[]).f
 // WS8: Vorgeschichte eines Bosses: nur Name und Tote vor unserer Zeit, sonst leer. Mehr als eine Boss-Waffe je Überfall gibt es nicht
 function okBoss(s){var h=s.story;return s.kind==='weapon'&&zahl(s.forgeQuality,0,.1)&&txt(s.boss,20)&&/^[a-z]+$/.test(s.boss)&&!!h&&typeof h==='object'&&Object.keys(h).every(function(k){return GESCH.indexOf(k)>=0})&&txt(h.name,40)&&!!h.name&&ganz(h.vor,1,999)&&ganz(h.acquired,0,1e9)&&
   Array.isArray(h.owners)&&!h.owners.length&&Array.isArray(h.events)&&!h.events.length&&h.owner===null&&['fights','wins','kills','stage'].every(function(k){return h[k]===0})}
-function okM(s){return typeof s.modell==='string'&&/^n[wsr]\d{3}$/.test(s.modell)&&s.modell[1]==={weapon:'w',shield:'s',armor:'r'}[s.kind]}
+function okM(s){return typeof s.modell==='string'&&/^n[wsrb]\d{3}$/.test(s.modell)&&s.modell[1]===(s.def==='belt'?'b':{weapon:'w',shield:'s',armor:'r'}[s.kind])}
 // Weltkern: Form prüfen. Ein Stück hat nur bekannte Felder, genau −10 % und keine Vorteile
 function okS(s){if(!s||typeof s!=='object'||Array.isArray(s)||!Object.keys(s).every(function(k){return (s.src==='boss'?FELDER8:FELDER).indexOf(k)>=0}))return false;
  return txt(s.id,60)&&!!s.id&&Object.prototype.hasOwnProperty.call(SORTEN,s.kind)&&SORTEN[s.kind].indexOf(s.def)>=0&&ganz(s.q,0,6)&&zahl(s.maxDurability,1,1000)&&zahl(s.durability,1,s.maxDurability)&&(s.src==='boss'?okBoss(s):s.forgeQuality===QUALITAET&&s.src==='loot')&&txt(s.von,80)&&txt(s.ort,80)&&ganz(s.forgedDay,0,1e9)&&
   (s.kind==='armor'?MAT.indexOf(s.material)>=0:s.material==null)&&(s.lb==null||zahl(s.lb,1,400))&&(s.modell==null||okM(s))&&!!s.up&&Object.keys(s.up).every(function(k){return s.up[k]===0})&&
-  (s.rolls==null||typeof s.rolls==='object'&&Object.keys(s.rolls).every(function(k){return zahl(s.rolls[k],.5,1.5)}))}
+  (s.rolls==null||typeof s.rolls==='object'&&Object.keys(s.rolls).every(function(k){return s.def==='belt'&&(k==='hold'||k==='glance')?zahl(s.rolls[k],-10,10):zahl(s.rolls[k],.5,1.5)}))}
 function ok(wk){return !wk||wk.beute==null||Array.isArray(wk.beute)&&wk.beute.length<=MAX&&wk.beute.every(okS)&&wk.beute.filter(function(s){return s.src==='boss'}).length<=1}
 // WS8: wer schon fiel (Einträge für den Tagesbericht, höchstens drei, jeder mit der ganzen Liste); unterwegs = auch, wessen Waffe noch heimgetragen wird
 function verzeichnis(z,unterwegs){var A=z.gla&&z.gla.ang,L=[];function dazu(b){if(L.indexOf(b)<0)L.push(b)}if(!A)return L;(A.beute||[]).forEach(function(e){(e.boss||[]).forEach(dazu)});

@@ -7,7 +7,7 @@
   "art.dog": "dog", "art.lion": "lion", "art.bear": "bear", "art.bull": "bull", "art.cat": "cat", "art.rooster": "rooster", "art.beast": "beast",
   "def.dagger": "dagger", "def.short": "short sword", "def.gladius": "gladius", "def.long": "long sword", "def.axe": "axe", "def.doubleaxe": "double axe", "def.club": "club", "def.mace": "mace", "def.hammer": "war hammer",
   "def.spear": "spear", "def.trident": "trident", "def.halberd": "halberd", "def.greatsword": "greatsword", "def.javelin": "javelin", "def.throwaxe": "throwing axe", "def.net": "net", "def.bow": "bow", "def.crossbow": "crossbow",
-  "def.helm": "helmet", "def.chestplate": "chestplate", "def.leftarm": "left arm guard", "def.rightarm": "right arm guard", "def.leftleg": "left greave", "def.rightleg": "right greave", "def.leftshoulder": "left shoulder guard", "def.rightshoulder": "right shoulder guard",
+  "def.helm": "helmet", "def.chestplate": "chestplate", "def.leftarm": "left arm guard", "def.rightarm": "right arm guard", "def.leftleg": "left greave", "def.rightleg": "right greave", "def.leftshoulder": "left shoulder guard", "def.rightshoulder": "right shoulder guard", "def.belt": "belt",
   "def.buckler": "buckler", "def.smallshield": "small shield", "def.roundshield": "round shield", "def.scutum": "scutum", "def.tower": "tower shield", "def.x": "thing",
 
   "z.forge.1": "{wer} pulled {w} out of the fire and called it finished.",

@@ -16,7 +16,7 @@ function mod(g,f){return root[g]||(typeof module!=='undefined'&&module.exports?r
 function RU(){return mod('AT3RUEST','ausruestung.js')}
 function GES(){if(!root.AT3GESCHICHTE&&typeof module!=='undefined'&&module.exports)return require('./waffengeschichte.js');if(!root.AT3GESCHICHTE&&typeof root.importScripts==='function'){try{root.importScripts('waffengeschichte.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3GESCHICHTE||null}      // WS1, erst beim ersten Kampf geladen
 function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG1
-function modellOk(s){if(s.modell!==undefined&&(typeof s.modell!=='string'||!/^n[wsr]\d{3}$/.test(s.modell)))delete s.modell;return s}
+function modellOk(s){if(s.modell!==undefined&&(typeof s.modell!=='string'||!/^n[wsrb]\d{3}$/.test(s.modell)))delete s.modell;return s}
 function ANG(){var a=mod('AT3ANGRIFFZUG','angriffzug.js');return a&&!a.AUS?a:null}
 var AUS=!!(root.location&&/[?&](ws0?=0|park=1)\b/.test(root.location.search||''));
 var AUS4=!!(root.location&&/[?&]ws4=0\b/.test(root.location.search||''));
@@ -26,7 +26,7 @@ var ANKAUF=42,KAPUTT=60,TOT=50,STUFE1=5,SCHWELLE=1020;      // STUFE1: ab so vie
 // 1.0 weaponDefs [Schaden, –, Fernwaffe], shieldDefs [Schutz, Gewicht], armorDefs [Schutz, Gewicht]
 var DEF={weapon:{dagger:[13],short:[16],gladius:[18],long:[20],axe:[24],doubleaxe:[33],club:[23],mace:[28],hammer:[39],spear:[18],trident:[20],halberd:[30],greatsword:[32],javelin:[25,0,1],throwaxe:[23,0,1],net:[0,0,1],bow:[19,0,1],crossbow:[40,0,1]},
  shield:{buckler:[8,1.5],smallshield:[12,2.5],roundshield:[18,4],scutum:[26,7],tower:[33,11]},
- armor:{helm:[10,2.5],chestplate:[15,7],leftarm:[9,2],rightarm:[9,2],leftleg:[11,3],rightleg:[11,3],leftshoulder:[10,1.5],rightshoulder:[10,1.5]}};
+ armor:{helm:[10,2.5],chestplate:[15,7],leftarm:[9,2],rightarm:[9,2],leftleg:[11,3],rightleg:[11,3],leftshoulder:[10,1.5],rightshoulder:[10,1.5],belt:[5,1]}};      // belt: GU1, der neunte Platz (GUERTEL_FAHRPLAN.md)
 var GEAR=[35,100,300,900,3000,12000,60000],GUETE=[780,1000,1320,1741,2297,3031,4000];
 var FERN={'Fernkämpfer':['bow','crossbow'],'Soldat':['net'],'Assassine':['javelin','throwaxe']},NAH={'Fernkämpfer':['dagger'],'Assassine':['short','gladius','axe']},MAT={'Fernkämpfer':'leather','Assassine':'medium','Soldat':'metal'};
 var PLATZ=['secondary','weapon','shield'].concat(Object.keys(DEF.armor));

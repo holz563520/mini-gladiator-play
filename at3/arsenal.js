@@ -13,7 +13,7 @@
 'use strict';
 var NODE=typeof module!=='undefined'&&!!module.exports,ORT=root.location||{},AUS=/[?&]ng1?=0(?![0-9])/.test(ORT.search||'');
 var DOK=root.document,BASIS=DOK&&DOK.currentScript&&DOK.currentScript.src?DOK.currentScript.src.replace(/[^\/]*$/,''):'';      // im Kern: neben dem Kern (at3/)
-var KAT=null,DA=null,TOPF=null,FORM=/^n[wsr]\d{3}$/,KIND={weapon:'w',shield:'s',armor:'r'};
+var KAT=null,DA=null,TOPF=null,FORM=/^n[wsrb]\d{3}$/,KIND={weapon:'w',shield:'s',armor:'r'};
 // [gleiche Stufe 0–3, Zwischenstufe 0+–3+, gleiche Stufe 4–5, Zwischenstufe 4+–5+]
 var ANTEIL={grom:[.17,.03,.10,0],orontes:[.17,.03,.10,0],beute:[.17,.03,.10,.01],gegner:[.17,.03,.10,.01],boss:[.17,.03,.10,.01]};
 
@@ -21,16 +21,17 @@ function hole(f){if(NODE)return require('./arsenal/'+f);try{var x=new XMLHttpReq
 function kat(){if(!KAT)KAT=hole('katalog.json')||{};return KAT}
 function gebaut(){if(!DA){DA={};var L=hole('index.json');(L&&L.da||[]).forEach(function(n){DA[n]=1})}return DA}
 function hat(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
-function gueltig(nr,kind){return typeof nr==='string'&&FORM.test(nr)&&(kind==null||nr[1]===KIND[kind])}
+function gueltig(nr,kind){return typeof nr==='string'&&FORM.test(nr)&&(kind==null||nr[1]===KIND[kind]||kind==='armor'&&nr[1]==='b')}
 function eintrag(nr){return gueltig(nr)&&hat(kat(),nr)?kat()[nr]:null}
 function da(nr){return gueltig(nr)&&hat(gebaut(),nr)}
 function hash(t){for(var h=2166136261,i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function rund(x){return Math.round(x*1e6)/1e6}
 
 function rolls(e,def){return e.teile?e.teile[def]||e.rolls:e.rolls}
-function mal(r,f,hin){r=Object.assign({},r);for(var k in f){r[k]=rund((r[k]==null?1:r[k])*(hin?f[k]:1/f[k]));if(!hin&&Math.abs(r[k]-1)<2e-6)delete r[k]}return r}
+function mal(r,f,hin){r=Object.assign({},r);for(var k in f){if(k==='hold'||k==='glance'){r[k]=rund((r[k]||0)+(hin?f[k]:-f[k]));if(!r[k])delete r[k];continue}      // GU1, Gürtel: Zuschläge in Prozentpunkten
+ r[k]=rund((r[k]==null?1:r[k])*(hin?f[k]:1/f[k]));if(!hin&&Math.abs(r[k]-1)<2e-6)delete r[k]}return r}
 function rechne(s,e,hin){var f=rolls(e,s.def),g=s.grund;function neu(o){var r=mal(o.rolls,f,hin);if(Object.keys(r).length)o.rolls=r;else delete o.rolls}neu(s);if(g)neu(g)}
-function passt(s,e){return s.kind===e.kind&&(e.def?s.def===e.def:!!e.teile[s.def]&&(s.material||'leather')===e.material)&&(s.q|0)===e.q}
+function passt(s,e){return s.kind===e.kind&&(e.def?s.def===e.def&&(s.kind!=='armor'||(s.material||'leather')===e.material):!!e.teile[s.def]&&(s.material||'leather')===e.material)&&(s.q|0)===e.q}
 function setze(s,nr){if(!s||s.modell===nr)return s;var e=nr?eintrag(nr):null,alt;if(nr&&(!e||!passt(s,e)))return s;
  if(s.modell){alt=eintrag(s.modell);if(alt)rechne(s,alt,false);delete s.modell}
  if(!e)return s;rechne(s,e,true);s.modell=nr;if(e.voll){s.forgeQuality=.1;s.refinement=Object.assign({},s.refinement,{bonus:.1})}return s}

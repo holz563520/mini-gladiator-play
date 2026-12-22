@@ -23,7 +23,9 @@ var AUS9B=!!(root.location&&/[?&]ws9b=0(?![0-9])/.test(root.location.search||'')
 var STAND=1,TAG=12000,M31=2147483647,DAILY=10,SHELF=10,MAX_AUS=400,NAME='Grom Ironeye';
 var MAT=['leather','medium','metal'];
 var SORTEN=['dagger','short','gladius','long','axe','doubleaxe','club','mace','hammer','spear','trident','halberd','greatsword','javelin','throwaxe','net'].map(function(d){return 'weapon/'+d})
- .concat(['helm','chestplate','leftarm','rightarm','leftleg','rightleg','leftshoulder','rightshoulder'].map(function(d){return 'armor/'+d}),['buckler','smallshield','roundshield','scutum','tower'].map(function(d){return 'shield/'+d}));
+ .concat(['helm','chestplate','leftarm','rightarm','leftleg','rightleg','leftshoulder','rightshoulder'].map(function(d){return 'armor/'+d}),['buckler','smallshield','roundshield','scutum','tower'].map(function(d){return 'shield/'+d}),['armor/belt']);      // GU1: der Gürtel steht am Ende, sonst verschöbe sich Groms gewürfeltes Können
+// GU1: Grom kennt Gürtel der Güte 0 in jedem Material, schmiedet aber noch keine (seine Stücke bleiben genau die alten). GU4 schaltet sie frei, dann mit ?gu=0 als Notausschalter
+function schmiedet(k){return k!=='armor/belt'}
 // Alle Rezepte, Kennung wie 1.0 recipeId: Art/Sorte/Güte, bei Rüstung dazu das Material
 var REZ=Object.create(null);SORTEN.forEach(function(k){var t=k.split('/');for(var q=0;q<7;q++)(t[0]==='armor'?MAT:['']).forEach(function(m){REZ[k+'/'+q+(m?'/'+m:'')]={kind:t[0],def:t[1],q:q,m:m,sorte:k}})});
 
@@ -57,7 +59,7 @@ function verfeinernPreis(s){return Math.round(30+grundpreis(s)*.04)}
 function neu(z){var m={name:NAME,koennen:{},rezepte:[],verfeinern:[],auslage:[],tag:-1,gemacht:0,nr:1,z:0},r=strom(z,-1,0);
  SORTEN.forEach(function(k){var n=0;for(var i=0;i<24;i++)if(r()<.58)n++;m.koennen[k]=[0,Math.round(20+80*n/24)]});      // 1.0 smithPotential
  for(var id in REZ)if(REZ[id].q===0)m.rezepte.push(id);return m}
-function schmieden(z,m,gruppe,tag,n,ueben){var L=m.rezepte.filter(function(id){return(REZ[id].kind==='weapon')===(gruppe==='weapon')});if(!L.length)return false;
+function schmieden(z,m,gruppe,tag,n,ueben){var L=m.rezepte.filter(function(id){return(REZ[id].kind==='weapon')===(gruppe==='weapon')&&schmiedet(REZ[id].sorte)});if(!L.length)return false;
  var r=strom(z,tag,n),R=REZ[L[Math.floor(r()*L.length)]],K=m.koennen[R.sorte],h=100+R.q*10;
  var s={id:'f'+m.nr++,kind:R.kind,def:R.def,q:R.q,durability:h,maxDurability:h,up:{sharp:0,durable:0,balance:0,penetration:0},forgeQuality:guete(K[0],r())/100,src:'forge',maker:m.name,forgedDay:tag};if(R.m)s.material=R.m;
  m.auslage.push({stueck:s,preis:preis(s),bis:tag+SHELF});
@@ -121,7 +123,7 @@ function einraeumen(z,m,s){var W=WAF(),F=z.wk.fest,H=[];if(!s.id||W.stueck(z,s.i
 function merken(m,s,o){var e={id:s.id,tag:o.tag,kind:s.kind,def:s.def,q:s.q,f:s.forgeQuality,mat:o.mat||[],gold:o.gold||0};if(s.material)e.material=s.material;if(o.g)e.g=1;m.n9.frisch.push(e)}
 // Ein Stück: Sorte zufällig, Rüstung im Stoff eines zufälligen Mannes, beste bekannte Güte, die ins Tagesgeld passt. Rückgabe: Gold oder −1 (für nichts reicht es)
 function selbst(z,m,d,n,geld){var r=strom(z,d,1000+n),da={},L=maenner(z),W=WAF(),erst=m.gemacht%2;m.rezepte.forEach(function(id){da[id]=1});
- for(var i=0;i<2;i++){var waffe=(erst+i)%2===0,K=SORTEN.filter(function(k){return(k.indexOf('weapon/')===0)===waffe});
+ for(var i=0;i<2;i++){var waffe=(erst+i)%2===0,K=SORTEN.filter(function(k){return(k.indexOf('weapon/')===0)===waffe&&schmiedet(k)});
   while(K.length){var k=K.splice(Math.floor(r()*K.length),1)[0],t=k.split('/'),stoff='';
    if(t[0]==='armor'){var g=L.length?L[Math.floor(r()*L.length)]:null,M=MAT.filter(function(x){return !g||W.passt(g,{kind:t[0],def:t[1],material:x})});stoff=M[Math.floor(r()*M.length)]}
    for(var q=6;q>=0;q--){if(!da[k+'/'+q+(stoff?'/'+stoff:'')])continue;var h=100+q*10,s={kind:t[0],def:t[1],q:q,durability:h,maxDurability:h,up:{sharp:0,durable:0,balance:0,penetration:0},forgeQuality:0,src:'forge',maker:m.name,forgedDay:d};if(stoff)s.material=stoff;
@@ -202,6 +204,7 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.auslage)||d.ausla
  var m={name:NAME,koennen:{},rezepte:[],verfeinern:[],auslage:[],tag:d.tag,gemacht:G(d.gemacht,0,M31)?d.gemacht:0,nr:d.nr,z:0},da=Object.create(null);
  SORTEN.forEach(function(k){var v=d.koennen&&d.koennen[k];m.koennen[k]=Array.isArray(v)&&Z(v[0],0,100)&&Z(v[1],0,100)?[v[0],v[1]]:[0,66]});      // 66 = Mittel der Obergrenze
  d.rezepte.forEach(function(id){if(typeof id==='string'&&REZ[id]&&m.rezepte.indexOf(id)<0)m.rezepte.push(id)});
+ MAT.forEach(function(x){var id='armor/belt/0/'+x;if(m.rezepte.indexOf(id)<0)m.rezepte.push(id)});      // GU1: Anfangsrezept für Spielstände von vorher
  (Array.isArray(d.verfeinern)?d.verfeinern:[]).forEach(function(k){if(SORTEN.indexOf(k)>=0&&m.verfeinern.indexOf(k)<0)m.verfeinern.push(k)});
  d.auslage.forEach(function(o){if(o&&okS(o.stueck)&&G(o.preis,1,M31)&&G(o.bis,-M31,M31)&&!da[o.stueck.id]){da[o.stueck.id]=1;m.auslage.push({stueck:kopie(o.stueck),preis:o.preis,bis:o.bis})}});if(d.n9!==undefined)m.n9=neunAus(d.n9);return m}
 

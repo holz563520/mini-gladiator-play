@@ -784,7 +784,7 @@ KK.nachtbild=function(w){vorbereiten();if(!G.AT3NACHTFIGUR)importScripts('nachtu
 // Die Baukennung zählt nicht mit, sonst gälte nach jeder Veröffentlichung alles als neu.
 KK.stand=function(){var L=DATEIEN.concat(KK.ZUSATZ_ARENA,KK.PROBE,KK.PROBE_LOEWE,['katze','katze-koepfe','katze-kampf','katze-beinzug','arena-leader-ui','at3/kampfkern','at3/kampffenster','at3/ruestregel','at3/kampfmitschrift','at3/kampfankunft','at3/wegkampf','at3/loewe-katze','at3/loewe-arena']).map(function(n){return '../'+n+'.js?v='+v;});
  return Promise.all(L.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text();}).then(function(t){t=t.replace(/\bBUILD='[^']*'/g,'');var h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;});})).then(function(H){
-  var t=H.join(',')+(KK.th5b?'':'|th5b0')+(G.MG.ruestregel?'':'|ruest0')+'|'+((G.navigator&&navigator.userAgent.match(/(Chrome|Version|Firefox)\/\d+/)||[''])[0]),h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return('0000000'+(h>>>0).toString(16)).slice(-8);});};
+  var t=H.join(',')+(KK.th5b?'':'|th5b0')+(G.MG.ruestregel?'':'|ruest0')+(G.MG.belts&&G.MG.belts.off?'|gu0':'')+'|'+((G.navigator&&navigator.userAgent.match(/(Chrome|Version|Firefox)\/\d+/)||[''])[0]),h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return('0000000'+(h>>>0).toString(16)).slice(-8);});};
 
 // Merker ankunft im Auftrag (Rückmeldung Thomas 22.12.2026): Schlag bei der Ankunft (kampfankunft.js) für genau diesen Kampf. Aufträge ohne Merker (alte Aufzeichnungen) laufen wie damals; Notausschalter ?ankunft=0.
 KK.ankunft=!/[?&]ankunft=0(?![0-9])/.test(G.location&&G.location.search||'');

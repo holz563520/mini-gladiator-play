@@ -14,9 +14,9 @@
 // ── Reine Rechnung (auch in Node) ──
 var DEF={weapon:{dagger:[13],short:[16],gladius:[18],long:[20],axe:[24],doubleaxe:[33],club:[23],mace:[28],hammer:[39],spear:[18],trident:[20],halberd:[30],greatsword:[32],javelin:[25],throwaxe:[23],net:[0],bow:[19],crossbow:[40]},
  shield:{buckler:[8,1.5],smallshield:[12,2.5],roundshield:[18,4],scutum:[26,7],tower:[33,11]},
- armor:{helm:[10,2.5],chestplate:[15,7],leftarm:[9,2],rightarm:[9,2],leftleg:[11,3],rightleg:[11,3],leftshoulder:[10,1.5],rightshoulder:[10,1.5]}};
+ armor:{helm:[10,2.5],chestplate:[15,7],leftarm:[9,2],rightarm:[9,2],leftleg:[11,3],rightleg:[11,3],leftshoulder:[10,1.5],rightshoulder:[10,1.5],belt:[5,1]}};
 var GEAR=[35,100,300,900,3000,12000,60000],GUETE=[780,1000,1320,1741,2297,3031,4000],STOFF={leather:.65,medium:.82},SEITEN={leftarm:'arms',rightarm:'arms',leftleg:'legs',rightleg:'legs',leftshoulder:'shoulders',rightshoulder:'shoulders'};
-var WAFFEN=['dagger','short','gladius','long','greatsword','axe','doubleaxe','throwaxe','club','mace','hammer','spear','trident','halberd','javelin','net'],RUEST=['buckler','smallshield','roundshield','scutum','tower','helm','chestplate','arms','legs','shoulders'];
+var WAFFEN=['dagger','short','gladius','long','greatsword','axe','doubleaxe','throwaxe','club','mace','hammer','spear','trident','halberd','javelin','net'],RUEST=['buckler','smallshield','roundshield','scutum','tower','helm','chestplate','arms','legs','shoulders','belt'];
 function regal(def){return SEITEN[def]||def}
 // Power wie waffenkammer.js power(): „Simple“ ohne Auf- und Abschlag = 100, Zustand zählt erst unter 60 %
 function power(s){var v=s.zustand==null?1:s.zustand/100;return Math.round(GUETE[s.q]*(1+(s.forgeQuality||0)+(s.fein?.1:0))*(1+(s.sharp||0)*.005)*(v>=.6?1:.55+.45*v)/10)}
