@@ -4,10 +4,12 @@
 //       pause(), weiter() Weltuhr, info(text), sprich(text), ruhm(n)}
 // Seiten: Anmeldung (Kämpferwahl wie kampfwahl.js, bis zwei Mann, rechts dasselbe Turnier eine Stufe höher), unterwegs, Turnierbaum aus Gesichtern mit FIGHT, Patch him up und Take, Siegerbild.
 //  Im Baum: Blau = eigen, Rot = Fremde, grau mit Kreuz = raus, mit Totenkopf = tot, Fragezeichen = noch offen, Balken am eigenen Gesicht = Gesundheit. Solange er offen ist, steht die Weltuhr.
+// TR3 Stay on the Sand: statt des Baums oben eigener Mann gegen den Nächsten, darunter die fünf Gegner auf einer Treppe, auf jeder Stufe das Gold für den Sieg (golden = schon gewonnen).
+//  Nach jedem Sieg ONE MORE (darunter, was dazukommt und was eine Niederlage kostet) oder Take the gold. Ist er am Ende, bleibt nur das Gold. Texte dazu in TEXTE, alle anderen in sprache/arenaturnier-en.json.
 // Keine eigene Regel: Ablauf, Preise und Baum arenaturnier.js (TR1, Befehle trMeld, trErgebnis, trPflege, trAuf), Chancen kampfchance.js, Gegner fremdarena-ui.js kaempfer und arenastufe.js, Heilung KA.heile (1.0).
-// Totenköpfe: bei der Anmeldung für das ganze Turnier (Chance je Kampf hoch Rundenzahl), im Baum für den nächsten Kampf. Fremde ohne Weltdaten: Der Hauptkern hat sie nicht, Schule und Ort nennt der Bildkern.
+// Totenköpfe: bei der Anmeldung für das ganze Turnier (Chance je Kampf hoch Rundenzahl), im Baum für den nächsten Kampf. Stay on the Sand: immer für den nächsten Kampf, weil man nach jedem gehen darf. Fremde ohne Weltdaten: Der Hauptkern hat sie nicht, Schule und Ort nennt der Bildkern.
 // Kosten: geschlossen alle 3 s ein Blick auf den Tag, solange ein Turnier ansteht; offen nichts je Bild. Arenabilder einmal klein vorgezeichnet, Gesichter einmal und einzeln, beim Schließen alles frei.
-// Nichts im Spielstand. Notausschalter ?tr=0 (auch ?ap=0). Ohne Start am Tor (?aw3=0, ?aw=0) hängt kein Schild.
+// Nichts im Spielstand. Notausschalter ?tr=0 (auch ?ap=0), nur Stay on the Sand ?tr3=0 (ohneSand). Ohne Start am Tor (?aw3=0, ?aw=0) hängt kein Schild.
 (function(root){
 'use strict';
 var D=root.document, TAG=12000, WX=614400, BW=780, BH=744, MITTE=366, GB=248, GH=208, SIEG_RUHM=3;
@@ -28,12 +30,20 @@ function befehl(K,p,hoch,ids,seed,q){var l=K.lage,b={q:q,tag:p.tag,k:p.k,hoch:ho
 var HAUT=[['#edc9a4','#b88b69'],['#d9ac82','#9c7353'],['#c19169','#875e43'],['#a97851','#735036'],['#8d5b3f','#593d2e'],['#d3a08a','#a17561']],HAAR=['#201c1b','#443025','#6d4930','#a86e39','#d3b76e','#943f27','#b1a592','#d5d0ba','#2e2a33','#5a3b2b','#c4804a','#8f8a86'];
 function aussehen(g){if(g.appearance)return g;var s=2166136261,id=String(g.id),i;for(i=0;i<id.length;i++)s=Math.imul(s^id.charCodeAt(i),16777619);function r(){s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}
  var h=HAUT[Math.floor(r()*HAUT.length)];g.appearance={skin:h[0],shade:h[1],hair:HAAR[Math.floor(r()*HAAR.length)],style:Math.floor(r()*12),beard:Math.floor(r()*8),voice:.82+r()*.4};if(g.tuch)g.appearance.cloth=g.tuch;return g}
-var P={aussehen:aussehen,plaetze:plaetze,ganz:ganz,text:text,befehl:befehl};
+// Texte je Turnierart: '<art>.<schlüssel>' geht dem allgemeinen Schlüssel vor (ta)
+var TEXTE={'name.sand':'Stay on the Sand','sand.mehr':'{n} in line','sand.wann.0':'Today. Up to {n} fights.','sand.wann.1':'Tomorrow. Up to {n} fights.','sand.wann.n':'In {t} days. Up to {n} fights.','sand.weiter':'ONE MORE','sand.nimm':'Take the gold','sand.nimm.gross':'TAKE THE GOLD',
+ 'sand.gewinn':'Win','sand.verlust':'Lose','sand.sieger.satz':'Five men disagree. Quietly.','sand.reich':'RICH ENOUGH','sand.reich.satz':'He left on his own feet. Rare.','sand.ende':'{name} stays on','sand.halb':'So does half the gold.','sand.ende.heim':'Yours limps home. Slowly.','sand.kalt':'{name} went home','sand.kalt.satz':'The crowd had turnips.'};
+// Stay on the Sand: der Gegner, um den es gerade geht (am Ende der letzte)
+function gegner(z){if(z.b>0)return z.b;if(z.sieger>0)return z.sieger;var i=1;z.F.forEach(function(F,j){if(j&&F.raus)i=j});return i}
+// ?tr3=0: kernstart.js reicht diesen Schalter nicht an den Weltkern weiter, darum hier: Schild und Seite gibt es nicht, und wer schon in der Arena steht, nimmt sein Gold und geht heim. schick(art, wert) = Befehl an den Kern
+function ohneSand(m,schick){if(!m)return m;var r=Object.assign({},m);if(r.plan&&r.plan.art==='sand')r.plan=null;if(r.t&&r.t.art==='sand'){if(r.t.st===1)schick('trAuf',{q:r.t.q,n:r.t.n,alle:1});r.t=null}return r}
+var P={TEXTE:TEXTE,ohneSand:ohneSand,gegner:gegner,aussehen:aussehen,plaetze:plaetze,ganz:ganz,text:text,befehl:befehl};
 if(typeof module!=='undefined'&&module.exports){module.exports=P;return}
 
 // ══ Anzeige ══
 var SKRIPT=D.currentScript&&D.currentScript.src||'',basis=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',T=null,S=null,O=null,M=null,LADE=null,uhr=0,schildText='',gezeigt={},modus={},gemerkt={};
 function t(k,w){var s=T&&T[k]!=null?T[k]:k;return s.replace(/\{(\w+)\}/g,function(_,n){return w&&w[n]!=null?w[n]:''})}
+function ta(k,w){var x=(S?S.art:'')+'.'+k;return t(T&&T[x]!=null?x:k,w)}
 function el(tag,cls,txt){var e=D.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(tag==='button')e.type='button';return e}
 function dazu(e){for(var i=1;i<arguments.length;i++)if(arguments[i])e.appendChild(arguments[i]);return e}
 function wort(s){return D.createTextNode(s)}
@@ -44,7 +54,7 @@ function U(){return root.AT3FREMDARENAUI}
 function KW(){return root.AT3KAMPFWAHL}
 function kurz(n){return KW().kurz(n)}
 function heute(){var G=O&&O.glad(),tk=root.AT3SPIEL&&root.AT3SPIEL.tick;return typeof tk==='number'?Math.max(Math.floor(tk/TAG),G&&G.heute|0):G&&G.heute|0}
-function laden(){return LADE||(LADE=Promise.all([O.json('sprache/arenaturnier-en.json').then(function(d){T=d.texte}),O.skript('stadtfigur.js','AT3STADTFIGUR').then(function(){return O.skript('herrscher.js','AT3HERRSCHER')}).then(O.fa),
+function laden(){return LADE||(LADE=Promise.all([O.json('sprache/arenaturnier-en.json').then(function(d){T=Object.assign({},TEXTE,d.texte)}),O.skript('stadtfigur.js','AT3STADTFIGUR').then(function(){return O.skript('herrscher.js','AT3HERRSCHER')}).then(O.fa),
  O.skript('kampfwahl.js','AT3KAMPFWAHL'),O.skript('kampfchance.js','AT3CHANCE'),O.skript('gesicht.js','AT3GESICHT'),O.skript('at3-64.js','AT3_64'),O.skript('arenaturnier.js','AT3ARENATURNIER')]).catch(function(e){LADE=null;throw e}))}
 var CSS="#trF{position:fixed;inset:0;z-index:9660;background:#170c07;color:#fbeecb;font:24px/1.1 'AT3 Text',ui-monospace,monospace;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#trF *{box-sizing:border-box}#trF:focus{outline:0}"+
  "#trF button{font:inherit;color:inherit;margin:0;padding:0;border-radius:0;cursor:pointer;touch-action:manipulation}#trF button:focus-visible{outline:3px solid #fff3d2;outline-offset:-3px}#trF img{image-rendering:pixelated}#trF canvas{display:block}"+
@@ -74,10 +84,14 @@ var CSS="#trF{position:fixed;inset:0;z-index:9660;background:#170c07;color:#fbee
  "#trF .zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#trF .neben{height:56px;display:flex;align-items:center;justify-content:center;gap:6px;background:#e2cc9a!important;border:3px solid #a5804f;color:#2a1710!important;font-size:28px!important;white-space:nowrap;overflow:hidden}#trF .neben img{width:18px;height:18px}#trF .neben[aria-disabled=true]{background:#8d7c60!important;border-color:#6d5a3e;color:#4a3a28!important;cursor:default}#trF .neben.frag{background:#c22a18!important;border-color:#f2c14e;color:#fff3d2!important}#trF .breit{grid-column:1/3}"+
  // Siegerbild
  "#trF .sieg{flex:none;height:344px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#e2cc9a;border-top:4px solid #f2c14e;border-bottom:4px solid #a5804f;color:#2a1710;text-align:center}#trF .sieg .kopf{width:236px;border:6px solid #f2c14e;outline:4px solid #2a1710}#trF .sieg .kopf span{font-size:32px;line-height:38px;height:38px}#trF .sieg b{font-weight:normal;font-size:46px;line-height:46px;color:#6a0c06}"+
+ // Stay on the Sand
+ "#trF .leiter{--g:132px;--n2:26px;--fuss:32px;--st:15px;justify-content:space-between;padding:12px 9px 0}#trF .duo{display:flex;justify-content:center;align-items:center;gap:16px}#trF .duo>img{width:52px;height:52px}#trF .duo .platz{width:var(--g)}#trF .duo .platz canvas{height:auto;aspect-ratio:124/104}#trF .duo .platz span{font-size:24px}#trF .duo .platz>svg{height:calc(100% - var(--n2))}#trF .duo .platz>img{width:55px;top:24%}#trF .duo .hp{bottom:calc(var(--n2) + 3px)}"+
+ "#trF .treppe{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end}#trF .treppe .platz{margin:0 3px;border-width:3px}#trF .treppe .platz canvas{height:auto;aspect-ratio:124/104}#trF .treppe .platz>svg{height:100%}#trF .treppe .platz>img{width:33px;top:18%}#trF .treppe .dran{border-color:#f2c14e;outline:2px solid #2a1710}"+
+ "#trF .tritt{display:flex;align-items:flex-start;justify-content:center;gap:3px;padding-top:5px;background:#a5804f;border-top:4px solid #6d4a30;border-right:3px solid #7d6446;color:#2a1710;font-size:21px;line-height:20px;white-space:nowrap}#trF .tritt img{width:15px;height:15px;margin-top:2px}#trF .tritt.hat{background:#f2c14e}#trF .haupt small img{width:18px;height:18px;vertical-align:-3px;margin:0 1px 0 5px}#trF .haupt small i{font-style:normal;margin:0 9px}"+
  "@media (max-width:374px){#trF .leute span{font-size:19px!important}#trF .platz span{font-size:18px}#trF .neben{font-size:25px!important}}"+
- "@media (max-height:740px){#trF .baum{--b1:84px;--h1:66px;--b2:78px;--h2:50px;--n2:20px;--q3:36px;--l:8px;height:258px}#trF .sieg{height:258px}#trF .sieg .kopf{width:166px}#trF .sieg b{font-size:36px;line-height:36px}#trF .preis{font-size:36px;line-height:36px;padding:4px 12px;bottom:8px}#trF .preis img{width:27px;height:27px}#trF .streif{height:64px}#trF .wort{font-size:28px;line-height:28px}#trF .gold{font-size:36px}#trF .unten{gap:8px;padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}#trF .leute{min-height:90px}#trF .leute canvas{height:58px}#trF .leute span{line-height:24px}#trF .arenen{min-height:98px}#trF .arenen canvas{height:64px}#trF .arenen span{line-height:26px}"+
+ "@media (max-height:740px){#trF .baum{--b1:84px;--h1:66px;--b2:78px;--h2:50px;--n2:20px;--q3:36px;--l:8px;height:258px}#trF .leiter{--g:100px;--n2:22px;--fuss:31px;--st:8px;padding:8px 9px 0}#trF .duo .platz span{font-size:20px}#trF .duo>img{width:39px;height:39px}#trF .sieg{height:258px}#trF .sieg .kopf{width:166px}#trF .sieg b{font-size:36px;line-height:36px}#trF .preis{font-size:36px;line-height:36px;padding:4px 12px;bottom:8px}#trF .preis img{width:27px;height:27px}#trF .streif{height:64px}#trF .wort{font-size:28px;line-height:28px}#trF .gold{font-size:36px}#trF .unten{gap:8px;padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}#trF .leute{min-height:90px}#trF .leute canvas{height:58px}#trF .leute span{line-height:24px}#trF .arenen{min-height:98px}#trF .arenen canvas{height:64px}#trF .arenen span{line-height:26px}"+
   "#trF .haupt{height:64px;font-size:38px}#trF .haupt.lang{font-size:32px}#trF .haupt img{width:26px;height:26px}#trF .haupt small{font-size:19px;line-height:20px}#trF .satz{font-size:26px;line-height:28px;min-height:28px}#trF .neben{height:46px;font-size:25px!important}#trF .n1 .kopf{width:112px}#trF .fort{padding-top:12px;min-height:230px;gap:10px}}"+
- "@media (orientation:landscape) and (max-height:560px){#trF .blatt{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}#trF .oben{grid-area:1/1}#trF .streif{grid-area:2/1}#trF .unten{grid-area:1/2/3/3;min-height:0;justify-content:center}#trF .fort{justify-content:center}#trF .baum,#trF .sieg{grid-area:1/2/3/3;height:auto;border:0;border-left:4px solid #f2c14e}#trF .baum~.unten,#trF .sieg~.unten{grid-area:2/1}#trF .baum~.unten .haupt{height:52px;font-size:32px}}"+
+ "@media (orientation:landscape) and (max-height:560px){#trF .blatt{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}#trF .oben{grid-area:1/1}#trF .streif{grid-area:2/1}#trF .unten{grid-area:1/2/3/3;min-height:0;justify-content:center}#trF .fort{justify-content:center}#trF .baum,#trF .sieg{grid-area:1/2/3/3;height:auto;border:0;border-left:4px solid #f2c14e}#trF .baum~.unten,#trF .sieg~.unten{grid-area:2/1}#trF .baum~.unten .haupt{height:52px;font-size:32px}#trF .leiter{--g:clamp(100px,15vw,132px)}#trF .leiter~.unten .haupt{font-size:25px}#trF .leiter~.unten .haupt img{width:22px;height:22px}#trF .leiter~.unten .haupt small{font-size:17px;line-height:16px}#trF .leiter~.unten .haupt small img{width:15px;height:15px}}"+
  "@media (orientation:landscape) and (max-height:380px){#trF h2{font-size:22px;line-height:22px}#trF h2 small{font-size:17px;line-height:17px}#trF .n1 .kopf{width:92px}#trF .n2 .kopf,#trF .n2 .rot .kopf{width:78px}#trF .n1 .kreuz{width:39px;height:39px;margin-bottom:34px}#trF .leute{min-height:78px}#trF .leute canvas{height:46px}#trF .arenen{min-height:84px}#trF .arenen canvas{height:50px}#trF .haupt{height:54px;font-size:30px}}";
 var KREUZ='<svg viewBox="0 0 38 38" preserveAspectRatio="none" aria-hidden="true"><path d="M5 5L33 33M33 5L5 33" stroke="#d0261a" stroke-width="5"/></svg>';
 
@@ -86,7 +100,7 @@ function schild(){var A=root.AT3KAMPFSTART,k,s;if(!A||!T)return;k=O&&text(M,heut
 function frei(){return O.bereit()&&!['awF','at3Kampffenster','fremdFrage','turnierFrage','angriffFrage','arenaFrage'].some(function(i){return D.getElementById(i)})&&!U()._ui.laeuft}
 // Alle 3 s, solange etwas ansteht: neuer Tag → neuer Text; ein Kampf steht an → einmal von selbst öffnen, sobald nichts anderes offen ist
 function blick(){clearTimeout(uhr);uhr=0;if(!M||!(M.plan||M.t)){schild();return}schild();var x=M.t;if(x&&x.st===1&&!S&&!gezeigt[x.q]&&frei()){gezeigt[x.q]=1;auf().catch(function(){delete gezeigt[x.q]})}uhr=root.setTimeout(blick,3000)}
-function meld(m,o){O=o;M=m&&!m.aus?m:null;return laden().then(function(){blick();if(S&&S.bereit)neu()})}
+function meld(m,o){O=o;if(/[?&]tr3=0(&|$)/.test(root.location.search))m=ohneSand(m,function(a,w){O.kern.befehl(a,w)});M=m&&!m.aus?m:null;return laden().then(function(){blick();if(S&&S.bereit)neu()})}
 
 // ── Bilder: Arena einmal klein vorgezeichnet, Gesichter eines nach dem anderen (wie kampfwahl.js) ──
 var BODEN={stein:['#8aab4a','#7b9b3d','#9cbd58'],lehm:['#c4a56c','#b7975f','#cfb27c'],holz:['#66863e','#5b7a36','#729249']};
@@ -120,7 +134,7 @@ function tot(F){return F.e?!F.ids.length:!F.nr.length}
 function klick(b,f){b.onclick=function(){if(S&&Date.now()>=S.sperre&&b.getAttribute('aria-disabled')!=='true')f()};return b}
 function haupt(s,klein,f,bild){var b=el('button','haupt'+(s.length>12?' lang':''));if(bild)b.appendChild(zeichen('schwerter'));b.appendChild(wort(s));if(klein)b.appendChild(el('small','',klein));return klick(b,f)}
 function sperren(b,ja){if(ja)b.setAttribute('aria-disabled','true');return b}
-function bau(){var F=el('div'),E=S.E={},z=el('button','zur');F.id='trF';F.tabIndex=-1;F.setAttribute('role','dialog');F.setAttribute('aria-modal','true');F.setAttribute('aria-label',t('name.lastman'));
+function bau(){var F=el('div'),E=S.E={},z=el('button','zur');F.id='trF';F.tabIndex=-1;F.setAttribute('role','dialog');F.setAttribute('aria-modal','true');F.setAttribute('aria-label',t('name.'+S.art));
  E.blatt=el('div','blatt');E.oben=el('div','oben');E.arena=el('canvas','arena');E.arena.width=BW;E.arena.height=BH;E.arena.setAttribute('aria-hidden','true');boden(E.arena,'stein');E.titel=el('h2','',t('laedt'));E.vorn=el('div');E.mitte=el('div');E.unten=el('div','unten');
  z.setAttribute('aria-label',t('zurueck'));z.innerHTML='<svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M5 1h2v2H5v1h4v2H5v1h2v2H5V8H4V7H3V6H2V4h1V3h1V2h1z" fill="#2a1710"/></svg>';klick(z,zurueck);
  dazu(F,dazu(E.blatt,dazu(E.oben,E.arena,dazu(el('div','leiste'),z,E.titel),E.vorn),E.mitte,E.unten));if(!D.getElementById('trCss')){var s=el('style');s.id='trCss';s.textContent=CSS;D.head.appendChild(s)}
@@ -131,27 +145,30 @@ function tausche(n,e){S.E.blatt.replaceChild(e,S.E[n]);S.E[n]=e}
 function vorn(e){S.E.oben.replaceChild(e,S.E.vorn);S.E.vorn=e}
 function sage(k){clearTimeout(S.wortUhr);S.wort=k;stand();S.wortUhr=root.setTimeout(function(){if(S){S.wort='';stand()}},2200)}
 function schaedel(n,voll){var k=el('div','toten'),i;k.setAttribute('role','img');if(n==null){for(i=0;i<5;i++)k.appendChild(el('b','','?'));k.setAttribute('aria-label',root.AT3CHANCE.WORT_UNBEKANNT);return k}for(i=1;i<=(voll?5:n);i++)k.appendChild(zeichen(i<=n?'schaedel':'schaedel-leer'));k.setAttribute('aria-label',t('gefahr',{n:n}));return k}
-function goldTeil(n,cls){return dazu(el('div',cls||'gold'),zeichen('muenze','',t('gold')),wort(zahl(n)))}
+function goldTeil(n,cls,mehr){return dazu(el('div',cls||'gold'),zeichen('muenze','',t('gold')),wort(zahl(n)+(mehr||'')))}
+function leiter(z){return z.art==='sand'}
+function reich(z){return leiter(z)&&!!z.F[0].auf&&z.gold>0}
+function seite(z,ende){return leiter(z)?sandSeite(z,ende):baumSeite(z,ende)}
 function titel(klein){S.E.titel.textContent=t('name.'+S.art);if(klein)S.E.titel.appendChild(el('small','',klein))}
 function preisSchild(n){var p=goldTeil(n,'preis');p.setAttribute('role','img');p.setAttribute('aria-label',t('preis',{n:zahl(n)}));return p}
 function stand(){if(!S||!S.bereit)return;S.will=[];if(S.a){arenaBild(S.a);arenaZeigen(S.a)}var roll=S.E.unten.querySelector('.leute'),x=roll&&roll.scrollLeft,A=D.activeElement,wo=A&&S.F.contains(A)?[].indexOf.call(S.F.querySelectorAll('button'),A):-1;
- if(S.phase==='melden')meldeSeite();else if(S.phase==='weg')wegSeite();else if(S.phase==='baum')baumSeite(S.z,false);else if(S.z.eigen)siegSeite(S.z);else baumSeite(S.z,true);
+ if(S.phase==='melden')meldeSeite();else if(S.phase==='weg')wegSeite();else if(S.phase==='baum')seite(S.z,false);else if(S.z.eigen||reich(S.z))siegSeite(S.z);else seite(S.z,true);
  if(x&&(roll=S.E.unten.querySelector('.leute')))roll.scrollLeft=x;if(wo>=0){var B=S.F.querySelectorAll('button');(B[Math.min(wo,B.length-1)]||S.F).focus({preventScroll:true})}holen()}
 function unten(){var u=el('div','unten');tausche('unten',u);return u}
 
 // Anmeldung
 function plakette(m){return dazu(el('span','kopf'),gesicht(m),el('span','',kurz(m.name)))}
-function chance(p){var L=gewaehlt(),C=root.AT3CHANCE,W=[],i;for(i=0;i<L.length;i++){var c=C.schaetze([{g:L[i].g,id:L[i].id,u:L[i].u}],p.stufe);if(c.unbekannt)return{wort:C.WORT_UNBEKANNT,skulls:null};W.push(c.sieg)}if(!W.length)return null;var r=C.reihe(ganz(W,p.preis.length));return{wort:r[2],skulls:r[1]}}
+function chance(p){var L=gewaehlt(),C=root.AT3CHANCE,W=[],i;for(i=0;i<L.length;i++){var c=C.schaetze([{g:L[i].g,id:L[i].id,u:L[i].u}],p.stufe);if(c.unbekannt)return{wort:C.WORT_UNBEKANNT,skulls:null};W.push(c.sieg)}if(!W.length)return null;var r=C.reihe(ganz(W,leiter(p)?1:p.preis.length));return{wort:r[2],skulls:r[1]}}
 function geht(p){var tk=root.AT3SPIEL&&root.AT3SPIEL.tick;return p.geht&&(typeof tk!=='number'||tk+p.weg<(p.tag+1)*TAG)}
 function meldeSeite(){var X=S,a=X.a,p=a.p,G=O.glad(),L=gewaehlt(),n=L.length,c=chance(p),voll=(G.fa.zug||[]).length>=(G.fa.maxz||3),spaet=!geht(p),tage=Math.max(0,p.tag-heute()),d=el('div','duell n'+Math.max(1,n)),b=el('div','seite'),r=el('div','seite rot'),s=el('div','streif'),u=unten();
- titel(a.K.name);L.forEach(function(m){b.appendChild(plakette(m))});if(!n)b.appendChild(dazu(el('span','kopf'),el('i','','?'),el('span','','?')));r.appendChild(dazu(el('span','kopf'),el('i','','?'),el('span','',t('mehr',{n:p.plaetze-Math.max(1,n)}))));vorn(dazu(d,b,zeichen('schwerter','kreuz',t('gegen')),r));
- s.setAttribute('aria-live','polite');dazu(s,dazu(el('div'),el('div','wort',X.wort?t(X.wort):c?c.wort:t('keiner.wort')),schaedel(c?c.skulls:0,true)),goldTeil(summe(p.preis)));tausche('mitte',s);
+ titel(a.K.name);L.forEach(function(m){b.appendChild(plakette(m))});if(!n)b.appendChild(dazu(el('span','kopf'),el('i','','?'),el('span','','?')));r.appendChild(dazu(el('span','kopf'),el('i','','?'),el('span','',ta('mehr',{n:p.plaetze-Math.max(1,n)}))));vorn(dazu(d,b,zeichen('schwerter','kreuz',t('gegen')),r));
+ s.setAttribute('aria-live','polite');dazu(s,dazu(el('div'),el('div','wort',X.wort?t(X.wort):c?c.wort:t('keiner.wort')),schaedel(c?c.skulls:0,true)),leiter(p)?goldTeil(p.preis[0],'','+'):goldTeil(summe(p.preis)));tausche('mitte',s);
  var le=el('div','leute'+(X.leute.length>4?' viele':'')),ar=el('div','arenen');X.leute.forEach(function(m){var k=dazu(el('button'),gesicht(m),el('span','',m.grund?t(m.grund):kurz(m.name)));k.dataset.id=m.id;k.setAttribute('aria-label',m.name+(m.grund?', '+t(m.grund):''));k.setAttribute('aria-pressed',String(X.sel.indexOf(m.id)>=0));sperren(k,m.grund||!m.g);le.appendChild(klick(k,function(){mann(m)}))});
  X.A.forEach(function(A){var k=el('button'),cv=el('canvas');cv.width=234;cv.height=192;k.dataset.k=A.K.k;k.setAttribute('aria-label',A.K.name+', '+t('stufe',{n:A.p.stufe})+', '+zahl(summe(A.p.preis))+' '+t('gold'));k.setAttribute('aria-pressed',String(A===a));arenaBild(A);dazu(k,cv,dazu(el('span'),zeichen('muenze'),wort(zahl(summe(A.p.preis)))));ar.appendChild(klick(k,function(){X.a=A;X.frag=false;stand()}))});
  var h=voll?haupt(t('voll'),t('voll.satz'),los):spaet?haupt(t('spaet'),t('spaet.satz'),los):!n?haupt(t('keiner'),t(X.leute.length?'keiner.satz':'leer.satz'),los):X.frag?haupt(t('sicher'),t(n>1?'sicher.n':'sicher.1'),los):
-  haupt(n>1?t('los.n',{n:n}):t('los.1',{name:kurz(L[0].name).toUpperCase()}),t(tage<2?'wann.'+tage:'wann.n',{t:tage,n:p.preis.length}),los);
+  haupt(n>1?t('los.n',{n:n}):t('los.1',{name:kurz(L[0].name).toUpperCase()}),ta(tage<2?'wann.'+tage:'wann.n',{t:tage,n:p.preis.length}),los);
  sperren(h,voll||spaet||!n||X.wartet);h.classList.toggle('frag',!!X.frag);dazu(u,le,ar,h);X.A.forEach(arenaZeigen)}
-function mann(m){var X=S,i=X.sel.indexOf(m.id);if(i>=0){if(X.sel.length<2)return sage('einer');X.sel.splice(i,1)}else if(X.sel.length>=X.a.p.eigene)return sage('zwei');else X.sel.push(m.id);X.frag=false;X.wort='';stand()}
+function mann(m){var X=S,i=X.sel.indexOf(m.id);if(i<0&&X.a.p.eigene===1){X.sel=[m.id];X.frag=false;X.wort='';return stand()}if(i>=0){if(X.sel.length<2)return sage('einer');X.sel.splice(i,1)}else if(X.sel.length>=X.a.p.eigene)return sage('zwei');else X.sel.push(m.id);X.frag=false;X.wort='';stand()}
 function los(){var X=S,a=X.a,c=chance(a.p),q='tr'+Date.now().toString(36);if(!X.sel.length||X.wartet)return;if(c&&c.skulls===5&&!X.frag){X.frag=true;X.sperre=Date.now()+300;return stand()}X.wartet=q;X.namen=gewaehlt().map(function(m){return m.name});
  O.kern.befehl('trMeld',befehl(a.K,a.p,a.hoch,X.sel,X.seed,q));stand()}
 function wegText(L){return L.length>1?t('weg.n',{n:L.length}):t('weg.1',{name:kurz(L[0])})}
@@ -164,7 +181,25 @@ function platz(i,stufe,z,oberste){var e=el('div','platz');if(i==null||i<0){e.app
 function baumBild(z){var B=plaetze(z.F,z.baum),w=el('div','baum'),l,hoch={};B.forEach(function(R,l){if(R.length>1)R.forEach(function(i){if(i!=null&&i>=0)hoch[i]=l})});
  for(l=B.length-2;l>=0;l--){var R=B[l],st=Math.min(3,B.length-1-l),li=el('div','linie'),re=el('div','reihe s'+st),j;for(j=0;j<R.length/2;j++)li.appendChild(el('i'));
   R.forEach(function(i){var e=platz(i,l,z,l===B.length-2);if(i!=null&&i>=0){if(st===2)e.appendChild(el('span','',kurz(wer(i,z).name)));var F=z.F[i],p=F.e&&!F.raus&&hoch[i]===l&&(z.leute||[]).filter(function(x){return x.pid===F.ids[0]})[0];
-    if(p){var h=el('div','hp'+(p.hp<35?' arg':p.hp<70?' halb':'')),b=el('b');b.style.width=Math.max(4,p.hp)+'%';e.appendChild(dazu(h,b))}}re.appendChild(e)});dazu(w,li,re)}return w}
+    if(p)e.appendChild(balken(p.hp))}re.appendChild(e)});dazu(w,li,re)}return w}
+function balken(hp){var h=el('div','hp'+(hp<35?' arg':hp<70?' halb':'')),b=el('b');b.style.width=Math.max(4,hp)+'%';return dazu(h,b)}
+// Stay on the Sand: oben das nächste Duell, unten die Treppe der fünf
+function sandBild(z,ende){var w=el('div','baum leiter'),duo=el('div','duo'),tr=el('div','treppe'),g=gegner(z),p=(z.leute||[])[0],gross=function(i){var e=platz(i,Math.max(0,z.F[i].raus-1),z,false);e.appendChild(el('span','',kurz(wer(i,z).name)));return e},ich=gross(0);
+ if(!ende&&p)ich.appendChild(balken(p.hp));dazu(duo,ich,zeichen('schwerter','',t('gegen')),gross(g));
+ for(var i=1;i<z.F.length;i++){var F=z.F[i],e=platz(i,Math.max(0,F.raus-1),z,false),f=dazu(el('div','tritt'+(F.raus&&F.raus<=z.schon?' hat':'')),zeichen('muenze'),wort(zahl(z.preis[i-1]||0)));if(!ende&&i===g)e.classList.add('dran');f.style.height='calc(var(--fuss) + '+(i-1)+'*var(--st))';tr.appendChild(dazu(el('div'),e,f))}return dazu(w,duo,tr)}
+function sandSeite(z,ende){var X=S,u,sz=el('div','satz'),zw=el('div','zwei'),b=wer(gegner(z),z),a=wer(0,z);z.schon=ende?z.siege:z.runde;titel();vorn(preisSchild(summe(z.preis)));tausche('mitte',sandBild(z,ende));u=unten();sz.setAttribute('aria-live','polite');
+ if(ende){var kalt=!!z.F[0].auf,k=z.sieger>0;dazu(u,dazu(sz,el('span','',kalt?ta('kalt',{name:kurz(a.name)}):k?ta('ende',{name:kurz(b.name)}):t('ende.keiner')),z.gold?goldTeil(z.gold):null),el('div','satz',kalt?ta('kalt.satz'):z.tote.length?t('ende.tot',{name:z.tote.map(kurz).join(' and ')}):ta(z.siege?'halb':'ende.heim')),haupt(t('ludus'),'',zu));return}
+ var da=X.dat[z.F[0].ids[0]],c=da?root.AT3CHANCE.schaetze([{g:da.g,id:da.id,u:da.u}],z.stufe):null,fin=z.runde===z.preis.length-1,krank=!z.kann,nehmen=function(){schick('trAuf',{alle:1})};
+ dazu(sz,el('span','',X.wort?t(X.wort):krank?t('verletzt',{name:kurz(a.name)}):t('naechster',{name:kurz(b.name)})),c&&!krank?schaedel(c.unbekannt?null:c.skulls,false):null);u.appendChild(sz);
+ if(X.wahl&&!X.kaempft){dazu(u,haupt(t('ansehen'),'',function(){kampf('kampf')},true),dazu(zw,klick(el('button','neben breit',t('ergebnis')),function(){kampf('ergebnis')})));return}
+ var tk=el('button','neben breit'+(X.ab?' frag':'')),h;if(z.gold)dazu(tk,wort(ta('nimm')),zeichen('muenze','',t('gold')),wort(zahl(z.gold)));else tk.textContent=t(X.ab?'auf.sicher':'auf');
+ // Gold nehmen ist die halbe Frage, kein Aufgeben: ohne Nachfrage. Ohne Gold wie im Baum einmal nachfragen
+ klick(tk,function(){if(!z.gold&&!X.ab){X.ab=true;X.sperre=Date.now()+300;return stand()}nehmen()});
+ if(X.kaempft){dazu(u,sperren(haupt(t('kaempfen'),'',zu,true),true),dazu(zw,sperren(tk,true)));return}
+ // Kann er nicht mehr stehen, ist das Gold der einzige Weg
+ if(krank){h=haupt(z.gold?ta('nimm.gross'):t('auf.gross'),'',nehmen);if(z.gold)h.appendChild(dazu(el('small'),zeichen('muenze','',t('gold')),wort(zahl(z.gold))));u.appendChild(h);return}
+ h=haupt(z.runde?ta('weiter'):t('kampf'),'',function(){var m=modus[z.q];if(m&&!fin)kampf(m);else{X.wahl=true;X.sperre=Date.now()+300;stand()}},true);var ein=el('small');dazu(ein,dazu(el('i'),wort(ta('gewinn')),zeichen('muenze','',t('gold')),wort('+'+zahl(z.preis[z.runde]))));
+ if(z.gold)dazu(ein,dazu(el('i'),wort(ta('verlust')),zeichen('muenze','',t('gold')),wort('−'+zahl(z.gold-z.halb))));dazu(u,dazu(h,ein),dazu(zw,tk))}
 function baumSeite(z,ende){var X=S,u,sz=el('div','satz'),zw=el('div','zwei');titel();vorn(preisSchild(summe(z.preis)));tausche('mitte',baumBild(z));u=unten();sz.setAttribute('aria-live','polite');
  if(ende){var g=z.sieger>=0?wer(z.sieger,z).name:'';dazu(u,dazu(sz,el('span','',g?t('ende',{name:kurz(g)}):t('ende.keiner')),z.gold?goldTeil(z.gold):null),el('div','satz',z.tote.length?t(z.tote.length>1?'ende.tote':'ende.tot',{name:z.tote.map(kurz).join(' and ')}):t('ende.heim')),haupt(t('ludus'),'',zu));return}
  var A=z.F[z.a],B=z.F[z.b],a=wer(z.a,z),b=wer(z.b,z),fin=z.runde===z.preis.length-1,da=X.dat[A.ids[0]],c=!B.e&&da?root.AT3CHANCE.schaetze([{g:da.g,id:da.id,u:da.u}],z.stufe):null,le=function(F){return z.leute.filter(function(p){return p.pid===F.ids[0]})[0]||{pid:0,hp:100,ruht:0}},
@@ -178,7 +213,7 @@ function baumSeite(z,ende){var X=S,u,sz=el('div','satz'),zw=el('div','zwei');tit
  else u.appendChild(haupt(andere?t('auf.einer',{name:kurz(krank.name).toUpperCase()}):t('auf.gross'),'',function(){schick('trAuf',andere?{alle:0,pid:kpid}:{alle:1})}));
  var pf=klick(el('button','neben',t(z.pflege?'flicken':'geflickt')),function(){pflegen(schwach)}),ab=el('button','neben'+(X.ab?' frag':''));sperren(pf,!z.pflege);if(X.ab)ab.textContent=t('auf.sicher');else if(z.gold)dazu(ab,wort(t('nimm')),zeichen('muenze','',t('gold')),wort(zahl(z.gold)));else ab.textContent=t('auf');
  klick(ab,function(){if(!X.ab){X.ab=true;X.sperre=Date.now()+300;stand();return}schick('trAuf',{alle:1})});dazu(u,dazu(zw,pf,ab))}
-function siegSeite(z){var m=wer(z.sieger,z),s=el('div','sieg'),u;titel();vorn(preisSchild(z.gold));dazu(s,el('b','',t('sieger')),plakette(m));tausche('mitte',s);u=unten();dazu(u,el('div','satz',z.tote.length?t('sieger.tot',{name:z.tote.map(kurz).join(' and ')}):t('sieger.satz')),haupt(t('ludus'),'',zu))}
+function siegSeite(z){var rei=reich(z),m=wer(rei?0:z.sieger,z),s=el('div','sieg'),u;titel();vorn(preisSchild(z.gold));dazu(s,el('b','',rei?ta('reich'):t('sieger')),plakette(m));tausche('mitte',s);u=unten();dazu(u,el('div','satz',z.tote.length?t('sieger.tot',{name:z.tote.map(kurz).join(' and ')}):ta(rei?'reich.satz':'sieger.satz')),haupt(t('ludus'),'',zu))}
 
 // ── Handeln: Befehl schicken und warten, bis der Weltkern antwortet ──
 function warten(ja){S.kaempft=ja;S.wahl=S.ab=false;clearTimeout(S.warteUhr);if(ja===2)S.warteUhr=root.setTimeout(function(){if(S&&S.kaempft===2){S.kaempft=0;sage('fehler')}},15000);stand()}
@@ -203,7 +238,7 @@ function auf(){if(!O||!D)return Promise.resolve(false);zu();if(!M||!(M.t||M.plan
 // Stand der Meldung M auf die Seite bringen (erst = beim Öffnen, dann zeichnet auf())
 function neu(erst){var X=S,m=M&&M.meld,x=M&&M.t,l=M&&M.letzt,p=Promise.resolve();
  if(X.wartet&&m&&m.q===X.wartet){if(m.ok){X.wartet=null;O.info(wegText(X.namen))}else{X.wartet=null;X.frag=false;return leuteLaden().then(function(){if(S===X)sage(T['nein.'+m.grund]?'nein.'+m.grund:'nein')})}}
- if(x&&x.st===1){var alt=X.z&&X.z.n;X.z=x;X.q=x.q;X.phase='baum';X.art=x.art;gezeigt[x.q]=1;uhrHalt(true);if(alt!==x.n)X.ab=X.wahl=false;
+ if(x&&x.st===1){var alt=X.z&&X.z.n;X.z=x;X.q=x.q;X.phase='baum';X.art=x.art;gezeigt[x.q]=1;uhrHalt(true);if(alt!==x.n){X.ab=X.wahl=false;if(alt)X.sperre=Date.now()+350}
   p=Promise.all(x.leute.map(function(e){return person(e.pid)}).concat(X.a&&X.a.K.k===x.k?[]:karte(x.k,x.tag).then(function(K){if(S===X)X.a={K:K}})))}
  else if(x){X.z=x;X.q=x.q;X.phase='weg';X.art=x.art;var G=O.glad(),zug=(G.fa.zug||[]).filter(function(y){return y.q===x.q})[0];if(zug)X.namen=zug.ids.map(function(id){return(G.per[id]||{}).name||'?'});if(!X.namen.length)X.namen=['?'];if(!X.a||X.a.K.k!==x.k)p=karte(x.k,x.tag).then(function(K){if(S===X)X.a={K:K}})}
  else if(X.q&&l&&l.q===X.q){if(X.phase!=='ende'){var pr=X.z&&X.z.preis||[];X.z=Object.assign({},l,{preis:pr});X.phase='ende';ansage(X.z)}}
@@ -211,7 +246,7 @@ function neu(erst){var X=S,m=M&&M.meld,x=M&&M.t,l=M&&M.letzt,p=Promise.resolve()
   p=Promise.all([leuteLaden(),sig===X.sig?null:Promise.all(L.map(function(a){return karte(a.p.k,a.p.tag).then(function(K){a.K=K;return a},function(e){if(a.hoch)return null;throw e})})).then(function(R){if(S!==X)return;var w=X.a&&X.a.hoch;X.A=R.filter(Boolean);X.a=X.A[w&&X.A[1]?1:0];X.sig=sig})])}
  else if(!X.wartet){if(!erst)zu();return p}
  return p.then(function(){if(S!==X||erst)return;clearTimeout(X.warteUhr);if(X.kaempft===2)X.kaempft=0;stand()}).catch(function(e){if(erst)throw e;console.warn('TR2:',e)})}
-function ansage(z){var s=z.eigen?t('sieger')+'! '+kurz(z.F[z.sieger].nm[0])+'.':z.sieger>=0?t('ende',{name:kurz(wer(z.sieger,z).name)})+'.':t('ende.keiner')+'.';O.info(s);if(O.sprich)O.sprich(s)}
+function ansage(z){var s=reich(z)?ta('reich')+'! '+kurz(z.F[0].nm[0])+'.':leiter(z)&&!z.eigen?(z.F[0].auf?ta('kalt',{name:kurz(z.F[0].nm[0])}):z.sieger>0?ta('ende',{name:kurz(wer(z.sieger,z).name)}):t('ende.keiner'))+'.':z.eigen?t('sieger')+'! '+kurz(z.F[z.sieger].nm[0])+'.':z.sieger>=0?t('ende',{name:kurz(wer(z.sieger,z).name)})+'.':t('ende.keiner')+'.';O.info(s);if(O.sprich)O.sprich(s)}
 function zu(){var X=S;if(!X||X.kaempft)return;uhrHalt(false);S=null;clearTimeout(X.uhr);clearTimeout(X.wortUhr);clearTimeout(X.warteUhr);D.removeEventListener('keydown',taste,true);if(X.F){[].forEach.call(X.F.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.remove()}
  X.A.concat(X.a||[]).forEach(function(a){if(a.bild)a.bild.width=a.bild.height=0});for(var k in X.bild)X.bild[k].width=X.bild[k].height=0;if(X.ka&&X.ka.nahbild)X.ka.nahbild({id:'tr2',weg:1},'',O.v).catch(function(){});if(X.vorher&&X.vorher.focus)try{X.vorher.focus({preventScroll:true})}catch(e){}blick()}
 

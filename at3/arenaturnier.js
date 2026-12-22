@@ -10,21 +10,24 @@
 // (Güte und Seed, wie arenaprogramm.js, nie Tote) und hält beim nächsten Kampf mit eigenen Leuten an. Freilos: der Erste einer ungeraden Runde. Unentschieden: der Eigene (bei zwei Eigenen der erste) kommt weiter.
 // Ist der Sieger tot, kommt der lebende Verlierer weiter, sind beide tot, keiner. Wer weiterkommt, bekommt den Preis der Runde, ausgezahlt wird am Ende des Turniers.
 // Wunden bleiben: kern.js lässt die nächtliche Heilung für Teilnehmer aus, solange gekämpft wird (heilung). Schwerverletzte treten nicht an: pflegen oder aufgeben.
-// Neue Turnierart (TR3 bis TR5): Eintrag in ARTEN_T mit an=1, bei anderer Form dazu ein eigener Ablauf in weiter(). Arten ohne an hängen nicht aus.
+// Form 'leiter' (TR3 Stay on the Sand): Platz 0 ist der eigene Mann, 1 bis 5 die Gegner in der Reihenfolge des Kalenders (schwächster zuerst). Nach jedem Sieg steht der nächste Kampf offen:
+//  trErgebnis = „One more“, trAuf = „Take the gold“ (alles bleibt, F[0].auf=1 ohne raus). Verliert oder stirbt er, bleibt die Hälfte des bisher Gewonnenen. Keine Pflege.
+// Neue Turnierart (TR4, TR5): Eintrag in ARTEN_T mit an=1, bei anderer Form dazu ein eigener Ablauf in weiter(). Arten ohne an hängen nicht aus.
 // Spielstand z.tr (optional): {v, n Zähler, d Tag der letzten Planung, aus letzter Turniertag mit Anmeldung, plan {tag, stufe}, t laufendes Turnier, letzt, meld}. Unlesbar = leer, die Männer gehen heim.
 // Kerne: nur Weltkern, kein Zufall. Kosten: alle 20 Ticks ein Blick, der Kalender einmal je Spieltag; nichts wächst mit der Weltgröße (Regel 14).
-// Vorschläge (Regel 11): AB_KAEMPFE 3, NAHE (Einstufung des besten Manns), Preise in ARTEN_T. Notausschalter ?tr=0 (auch ?ap=0): kein Turnier, wer unterwegs ist, kommt heim.
+// Vorschläge (Regel 11): AB_KAEMPFE 3, NAHE (Einstufung des besten Manns), Preise in ARTEN_T. Notausschalter ?tr=0 (auch ?ap=0): kein Turnier, wer unterwegs ist, kommt heim; ?tr3=0 dasselbe nur für Stay on the Sand (im Spiel macht das die Oberfläche, weil kernstart.js den Schalter nicht durchreicht).
 // Wiederverwendet: turnierkalender.js, fremdarena.js (Reise, Buchen), parkturnier.js (mischen, Regeln des Baums), arenastufe.js (Preis), fremdarena-ui.js (Trupp, Ergebnis).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](tr|ap)=0(&|$)/.test(root.location.search||''));
+var AUS3=!!(root.location&&/[?&]tr3=0(&|$)/.test(root.location.search||''));
 var V=1, TAG=12000, WX=614400, AB_KAEMPFE=3, NAHE=2, SCHAERFE=4, P_MIN=120, SALZ=0x51c0de, MAX_S=16, M31=2147483647;
 // eigene = so viele schickt man höchstens, je = Kämpfer je Platz, plaetze = Plätze im Baum, preis = Vielfache des Stufenpreises je Runde
 var ARTEN_T={
  lastman:{an:1,form:'baum',plaetze:8,je:1,eigene:2,preis:[1,2,5],pflege:1},
  coffins:{an:0,form:'baum',plaetze:4,je:3,eigene:3,preis:[3,9],pflege:1},
  leftovers:{an:0,form:'baum',plaetze:16,je:1,eigene:2,preis:[1,2,4,10],pflege:1},
- sand:{an:0},funeral:{an:0}};
+ sand:{an:AUS3?0:1,form:'leiter',plaetze:6,je:1,eigene:1,preis:[1,1,2,3,5],pflege:0},funeral:{an:0}};
 var MOD={};
 function lade(g,f){if(root[g])return root[g];if(typeof module!=='undefined'&&module.exports)return MOD[g]||(MOD[g]=require('./'+f));
  if(typeof root.importScripts==='function'){try{root.importScripts(f+((root.location&&root.location.search)||''))}catch(e){return null}}return root[g]||null}
@@ -74,7 +77,9 @@ function fremdSieg(z,t,a,b){var w=welt(z),K=KAL(),q=function(x){var s=0;x.nr.for
   c=w&&K?500+SCHAERFE*(q(A)-q(B)):500;c=Math.max(P_MIN,Math.min(1000-P_MIN,Math.round(c)));return mix(mix(t.seed^SALZ^Math.imul(t.r+1,0x9e3779b1))^Math.imul(a*MAX_S+b+1,0x85ebca77))%1000<c?a:b}
 function kommt(t,i){t.nx.push(i);if(t.F[i].e)t.gold+=preis(t,t.r)}
 function fliegt(t,i){t.F[i].raus=t.r+1}
-function weiter(z,t){t.a=t.b=-1;for(;;){
+// Leiter: der Nächste, bitte. Keiner mehr da oder „Take the gold“ = Ende
+function leiter(z,t){if(t.F[0].auf||t.r+1>=t.F.length){t.rd=[0];return ende(z,t)}t.rd=[0,t.r+1];t.pos=0;t.a=0;t.b=t.r+1;t.n++}
+function weiter(z,t){t.a=t.b=-1;if(ARTEN_T[t.art].form==='leiter')return leiter(z,t);for(;;){
   if(t.pos>=t.rd.length){t.rd=t.nx;t.nx=[];t.pos=0;t.r++;t.baum.push(t.rd.slice());if(t.rd.length<=1)return ende(z,t)}
   var a=t.rd[t.pos],b=t.pos===0&&t.rd.length%2?-1:t.rd[t.pos+1],A=t.F[a],B=sWer(t,b),x=!!A.auf,y=!!(B&&B.auf);
   if(!B){if(x)fliegt(t,a);else kommt(t,a);t.pos++;continue}      // Freilos
@@ -85,8 +90,8 @@ function starte(z,M,t,zug){var A=ARTEN_T[t.art],K=kalender(z,t.tag,t.ws),L=[],i;
  var nm=function(id){return String(z.gla.per[id].g.name||'?').slice(0,60)};
  if(A.je>1)L.push({e:1,ids:zug.ids.slice(),nm:zug.ids.map(nm),raus:0});else zug.ids.forEach(function(id){L.push({e:1,ids:[id],nm:[nm(id)],raus:0})});
  for(i=0;i+A.je<=K.teilnehmer.length&&L.length<A.plaetze;i+=A.je){var f=K.teilnehmer[i];L.push({k:f.k,s:f.s,nr:K.teilnehmer.slice(i,i+A.je).map(function(x){return x.nr}),raus:0})}
- t.F=L;t.rd=PT().mischen(t.seed,L.length);t.baum=[t.rd.slice()];t.nx=[];t.pos=0;t.r=0;t.n=0;t.st=1;M.n++;weiter(z,t);return true}
-function ende(z,t){var M=z.tr,zug=zugVon(z,t.q),i=t.rd.length?t.rd[0]:-1,w=sWer(t,i),R=ARTEN_T[t.art].preis.length,gold=0;if(w&&w.auf){fliegt(t,i);w=null;i=-1}
+ if(A.form==='leiter'&&L.length<2)return false;t.F=L;t.rd=A.form==='leiter'?L.map(function(_,j){return j}):PT().mischen(t.seed,L.length);t.baum=[t.rd.slice()];t.nx=[];t.pos=0;t.r=0;t.n=0;t.st=1;M.n++;weiter(z,t);return true}
+function ende(z,t){var M=z.tr,zug=zugVon(z,t.q),i=t.rd.length?t.rd[0]:-1,w=sWer(t,i),R=ARTEN_T[t.art].preis.length,gold=0;if(w&&w.auf){if(ARTEN_T[t.art].form!=='leiter')fliegt(t,i);w=null;i=-1}
  if(w&&w.e)for(;t.r<R;t.r++)t.gold+=preis(t,t.r);      // die Gegner sind ausgegangen: kampflos Sieger, voller Preis
  if(t.gold){if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){gold=t.gold;z.bau.gold=(z.bau.gold|0)+gold;z.bau.zaehler=(z.bau.zaehler|0)+1}}
  M.letzt={q:t.q,art:t.art,tag:t.tag,k:t.k,stufe:t.stufe,sieger:i,eigen:w&&w.e?1:0,gold:gold,tote:t.tote.slice(),gtot:t.gtot,siege:t.siege,F:t.F,baum:t.baum};M.t=null;M.n++;
@@ -126,14 +131,16 @@ function kampf(z,M,t,A,B,w){var a=z.gla,zug=zugVon(z,t.q);if(!zug||!kann(z,t))re
  var b=FA().buchen(z,a,a.fa,zz,w,{id:t.q+'#'+t.n,kampf:'Tournament at '+ort,art:e?'turnier':'fremd',eigen:e,sieg:e?function(key){return w.sieger===(vonB[key]?1:0)}:null});if(!b)return;
  var da=function(id){return !!a.per[id]};zug.ids=zug.ids.filter(da);A.ids=A.ids.filter(da);if(e)B.ids=B.ids.filter(da);else B.nr=B.nr.filter(function(nr){return b.gt.indexOf(B.s*FA().BLOCK+nr)<0});
  t.tote=t.tote.concat(b.tote);t.gtot+=b.gt.length;var la=A.ids.length>0,lb=e?B.ids.length>0:B.nr.length>0,s=w.sieger===1?(lb?t.b:la?t.a:-1):(la?t.a:lb?t.b:-1);
+ if(ARTEN_T[t.art].form==='leiter'){M.n++;a.zaehler++;if(s===t.a){t.gold+=preis(t,t.r);t.siege++;fliegt(t,t.b);t.r++;return weiter(z,t)}
+  fliegt(t,t.a);if(s<0)fliegt(t,t.b);t.gold=t.gold>>1;t.rd=s<0?[]:[s];return ende(z,t)}      // verloren: die Hälfte bleibt
  if(s>=0){kommt(t,s);if(t.F[s].e)t.siege++}if(s!==t.a)fliegt(t,t.a);if(s!==t.b)fliegt(t,t.b);t.pos+=2;M.n++;a.zaehler++;weiter(z,t)}
 // kern.js vor glaHeil: Wer gerade im Turnier steht, heilt über Nacht nicht
 function heilung(z,w){var t=z.tr&&z.tr.t;if(AUS||!t||t.st!==1||!w||!w.liste)return w;var x=zugVon(z,t.q);return x?Object.assign({},w,{liste:w.liste.filter(function(e){return x.ids.indexOf(e.pid)<0})}):w}
 
 // ── alle 20 Ticks: Ankunft, einmal je Spieltag das Schild ──
 function schritt(z){var a=z.gla,F=a&&a.fa,M=z.tr;if(!a||!a.platz||z.tick%20)return;
- if(F)F.zug.forEach(function(x){if(x.tr&&x.zu===1&&(AUS||!M||!M.t||M.t.q!==x.q)){FA().zugHeim(z,a,x,{sieger:-1,tote:[],gtot:0,preis:0});a.zaehler++}});      // Turnier abgeschaltet oder verloren: heim
- if(AUS)return;if(!M){if(!bekannt(z))return;M=z.tr=neu()}
+ if(F)F.zug.forEach(function(x){if(x.tr&&x.zu===1&&(AUS||!M||!M.t||M.t.q!==x.q||!ARTEN_T[M.t.art].an)){FA().zugHeim(z,a,x,{sieger:-1,tote:[],gtot:0,preis:0});a.zaehler++}});      // Turnier abgeschaltet oder verloren: heim
+ if(AUS)return;if(M&&M.t&&!ARTEN_T[M.t.art].an){M.t=null;M.n++}if(!M){if(!bekannt(z))return;M=z.tr=neu()}
  if(M.t){var x=zugVon(z,M.t.q);if(!x||x.zu===2){M.t=null;M.n++}else if(x.zu===1&&M.t.st===0&&welt(z)&&!starte(z,M,M.t,x)){M.t=null;melde(z,0,'invalid',x.q)}}
  if(M.d!==tagVon(z))plane(z)}
 
@@ -141,8 +148,8 @@ function schritt(z){var a=z.gla,F=a&&a.fa,M=z.tr;if(!a||!a.platz||z.tick%20)retu
 function kPlan(z,K){return K?{art:K.art,tag:K.tag,k:K.k,stufe:K.stufe,weg:K.weg,sitz:K.sitz,plaetze:K.plaetze,eigene:ARTEN_T[K.art].eigene,preis:ARTEN_T[K.art].preis.map(function(p){return p*AS().STUFEN[K.stufe].preis}),geht:z.tick+K.weg<(K.tag+1)*TAG?1:0}:null}
 // plan = Schild am Tor (null = keins), plan.hoch = dasselbe Turnier eine Stufe höher (null = gibt es hier nicht); t = laufendes Turnier; letzt = Ergebnis des vorigen
 function kurz(z){if(AUS)return{aus:true};var M=z.tr;if(!M)return null;var r={n:M.n,plan:null,t:null,letzt:M.letzt?kopie(M.letzt):null,meld:M.meld},t=M.t,x;
- if(M.plan&&M.plan.tag>=tagVon(z)&&(x=kPlan(z,kalender(z,M.plan.tag,M.plan.stufe)))){r.plan=x;var h=M.plan.stufe<5?kPlan(z,kalender(z,M.plan.tag,M.plan.stufe+1)):null;x.hoch=h&&h.stufe>x.stufe?h:null}
- if(t){x=zugVon(z,t.q);r.t={q:t.q,art:t.art,tag:t.tag,k:t.k,stufe:t.stufe,st:t.st,an:x?x.an:0,F:kopie(t.F),baum:kopie(t.baum),runde:t.r,n:t.n,a:t.a,b:t.b,gold:t.gold,pflege:!t.pfl&&ARTEN_T[t.art].pflege?1:0,kann:t.st===1&&t.a>=0&&kann(z,t)?1:0,
+ if(M.plan&&M.plan.tag>=tagVon(z)&&(x=kPlan(z,kalender(z,M.plan.tag,M.plan.stufe)))&&ARTEN_T[x.art].an){r.plan=x;var h=M.plan.stufe<5?kPlan(z,kalender(z,M.plan.tag,M.plan.stufe+1)):null;x.hoch=h&&h.stufe>x.stufe?h:null}
+ if(t){x=zugVon(z,t.q);r.t={q:t.q,art:t.art,tag:t.tag,k:t.k,stufe:t.stufe,st:t.st,an:x?x.an:0,F:kopie(t.F),baum:kopie(t.baum),runde:t.r,n:t.n,a:t.a,b:t.b,gold:t.gold,halb:ARTEN_T[t.art].form==='leiter'?t.gold>>1:null,pflege:!t.pfl&&ARTEN_T[t.art].pflege?1:0,kann:t.st===1&&t.a>=0&&kann(z,t)?1:0,
   preis:ARTEN_T[t.art].preis.map(function(p,i){return preis(t,i)}),leute:x?x.ids.map(function(id){var p=z.gla.per[id];return{pid:id,hp:p&&p.hp!=null?p.hp:100,ruht:p?p.ruht|0:0}}):[]}}
  return r}
 // volle Daten des offenen Kampfs (nur auf Nachfrage): kader = Seite a, gegen = Seite b, wenn es Eigene sind, sonst gegner = [{k, s, nr}]
