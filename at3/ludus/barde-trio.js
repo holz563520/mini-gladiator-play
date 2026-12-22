@@ -4,7 +4,7 @@
 //   (unter y 1505), Zeltdach (ab x 932) und die sechs Zuhörerplätze. Das zweite Schild, die höhere Stange und die Laterne am Schildende malt barde.js.
 // · Figuren: Bildbögen barde-gluttonius.png und barde-dormius.png (tools/bd-trio-bild.cjs bogen, Kopf aus dem 1.0-Figurenzeichner), Lage von Schelle, Mund und Scheitel in barde-trio.json.
 // · Es geht ihnen dreckig, aber komisch (Wunsch Thomas, 22.12.2026): normale Körper, nie Rippen, hohle Wangen, kahl geschorene Köpfe oder gestreifte Kleidung. G trägt ein Fass an Hosenträgern,
-//   gepunktete Unterhosen und eine alte Kochmütze, drei Fliegen kreisen um ihn. D trägt Nachthemd, Schlafmütze und löchrige Decke.
+//   volle gepunktete Unterhosen und eine alte Kochmütze. Beide sind verdreckt, stinken sichtbar und haben eigene Fliegen. D trägt Nachthemd, Schlafmütze und löchrige Decke.
 // · Feste Schnittstelle je Figur wie L4BARDE: ort, haltung(name, ms, art), mund(0…1), schlag(staerke), blase(text, ms, {breit, bei}), lage(), tippen (ersetzbar, BD14).
 //   Haltungen: sitzen (Grundhaltung: G sitzt am Kessel, D lehnt am Pfahl), spielen, singen, schlafen, wecken, meckern. Ohne Dauer bleiben sitzen, spielen, singen und schlafen, wecken und meckern laufen einmal.
 // · schlafen: art 'angelehnt' (G auf dem Kessel, D im Stehen), 'sitzend', 'umgesunken' (G auf dem Rücken, D über der Harfe); ohne art der Reihe nach. Vorher nickt er mit dem Instrument in der Hand ein
@@ -32,7 +32,7 @@ function bildVon(n,u,D,m,s,art,E){if(!(u>0))u=0;E[0]=n;E[1]=0;
 if(typeof module!=='undefined'&&module.exports){module.exports={AUSSEHEN:AUSSEHEN,ORT:ORT,RING:RING,DAUER:DAUER,ARTEN:ARTEN,NICK:NICK,GLIEDER:GLIEDER,GLIED:GLIED,bildVon:bildVon,mundBild:mundBild};return}
 var L4=root.L4,LOC=root.location&&root.location.search||'';if(!L4||!L4.MV||/[?&](bd|bd3|bd11)=0(?![0-9])/.test(LOC))return;
 var D=root.document,SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',Q=V?'?v='+V:'',O='#22150c';
-var ZEIT=null,NACHT=null,TX=null,DATEN=null,KB=null,ZB=null,SB=[],REDET=-1e9,MESS={bereit:false,fehler:'',bytes:0};
+var ZEIT=null,NACHT=null,TX=null,DATEN=null,KB=null,ZB=null,MB=null,SB=[],REDET=-1e9,MESS={bereit:false,fehler:'',bytes:0};
 function jetzt(){return ZEIT!=null?ZEIT:root.performance.now()}
 function nacht(){if(NACHT!=null)return NACHT;var G=root.L4GEB;return!!(G&&G.nacht&&G.nacht())}
 var zn=(Math.random()*1e6)|1;function zf(){zn=(zn*16807)%2147483647;return zn/2147483647}      // nur Darstellung, kein Spielzufall
@@ -43,6 +43,7 @@ function bild(w,h,s,f){var c=L4._leinwand(w*s,h*s),g=c.getContext('2d');g.imageS
 function gliederMalen(){return bild(40,10,2,function(g){for(var r=0;r<2;r++)for(var q=0;q<4;q++)for(var a=0;a<2;a++){g.save();g.translate((q*2+a)*5+2.5,r*5+2.5);g.rotate([0,Math.PI/2,Math.PI/4,-Math.PI/4][q]);var h=r?'#f1efe6':'#a5a298',d=r?'#b4b6b2':'#6f6a5e';
  if(a){R(g,-2.4,-.8,4.8,1.6,'#1b1815');R(g,-2,-.4,4,.8,h)}else{R(g,-2.4,-1.5,4.8,3,'#1b1815');R(g,-2,-1.1,4,2.2,d);R(g,-2,-1.1,4,.8,h);R(g,-1,-.5,2,1,'#1b1815')}g.restore()}})}
 function zMalen(){var Z=[0,0,5,3,1,1,2,2,1,1,3,1,0,4,5];return bild(8,8,3,function(g){for(var o=0;o<2;o++)for(var i=0;i<Z.length;i+=3){var e=o?0:.6;R(g,1+Z[i]-e,1+Z[i+1]-e,Z[i+2]+2*e,1+2*e,o?'#f3ead0':O)}})}
+function miefMalen(){return bild(8,16,2,function(g){[['#8f9a3a',.95]].forEach(function(c){g.strokeStyle=c[0];g.lineWidth=c[1];g.lineCap='round';g.beginPath();for(var i=0;i<=14;i++)g[i?'lineTo':'moveTo'](4+Math.sin(i*.8)*1.5,1+i);g.stroke()})})}
 function blaseMalen(r){return bild(14,14,2,function(g){g.beginPath();g.arc(7,7,r,0,7);g.fillStyle='rgba(214,236,240,.55)';g.fill();g.lineWidth=.8;g.strokeStyle='#4d6b78';g.stroke();g.beginPath();g.arc(7,7,r*.62,3.5,4.6);g.strokeStyle='#ffffff';g.lineWidth=.9;g.stroke()})}
 
 function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-ort.y,vorn=wer==='G',I=this;
@@ -84,8 +85,9 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  function schlagJetzt(t){var a=t-ST,h=HAND,p=SA;if(a>2200){p=600;a=(t-TAKT)%600;h=Math.floor((t-TAKT)/600)&1}return a<Math.min(170,p*.4)?h*2+1:(h^1)*2}      // getroffen, dann holt die andere Hand aus
  function bildNr(){var k=DATEN.col[E[0]];return k[0]+Math.min(k[1]-1,E[1])}
  function figurMalen(g,x,y){var d=DATEN[wer],s=DATEN.sk,i=bildNr(),w=d.cw,h=d.ch,sp=DATEN.spalten;g.drawImage(I.bogen,(i%sp)*w*s,Math.floor(i/sp)*h*s,w*s,h*s,x-d.ax,y-d.ay,w,h)}
- // Drei Fliegen um G, eine Runde alle 3,6 s
- function fliegen(g,x,y,u,p){if(!vorn)return;for(var j=0;j<3;j++){var w=(u*(j+1)+j/3)*6.2832,fx=x+p.h[0]+Math.cos(w)*(11+j*2),fy=y+p.h[1]+7+Math.sin(w*(j===1?1:2)+j)*(5+j*2),a=j&1?1:0;g.fillStyle='#1b1815';g.fillRect(fx,fy,1.5,1);g.fillStyle='#dfe6e4';g.fillRect(fx-.5+a,fy-.5-(Math.floor(u*36+j)&1)*.5,1,.5)}}
+ // Gestank steigt vom Hosenboden auf, Fliegen kreisen (G fünf, D drei), eine Runde alle 3,6 s
+ function fliegen(g,x,y,u,p){for(var i=0;i<2;i++){var v=(u+i/2)%1;g.globalAlpha=v<.2?v*3.5:(1-v)*.87;g.drawImage(MB,x+(vorn?6+i*7:-9+i*5)-4,y-(vorn?8:20)-v*20-14,8,16)}g.globalAlpha=1;
+  for(var j=0;j<(vorn?5:3);j++){var w=(u*(1+j%3)+j/3)*6.2832,fx=x+p.h[0]+Math.cos(w)*(11+j%3*2),fy=y+(j>2||!vorn&&j?-(vorn?10:26):p.h[1]+7)+Math.sin(w*(j===1?1:2)+j)*(5+j%3*2),a=j&1?1:0;g.fillStyle='#1b1815';g.fillRect(fx,fy,1.5,1);g.fillStyle='#dfe6e4';g.fillRect(fx-.5+a,fy-.5-(Math.floor(u*36+j)&1)*.5,1,.5)}}
  // Schnarchblase: wächst mit dem Atem und platzt; dazu zwei Z
  function schnarchen(g,x,y,u,p){var q=u<.62?Math.floor(u/.62*SB.length):-1,li=vorn?-1:1;if(q>=0)g.drawImage(SB[q],x+p.mund[0]-7+li*4,y+p.mund[1]-8,14,14);
   for(var j=0;j<2;j++){var v=(u+j/2)%1,a=v<.15?v/.15:v>.7?(1-v)/.3:1,z=6+v*5;g.globalAlpha=Math.max(0,a);g.drawImage(ZB,x+p.h[0]+li*(2+v*8)-z/2+Math.sin(v*7)*1.5,y+p.h[1]-3-v*16-z/2,z,z)}g.globalAlpha=1}
@@ -105,7 +107,7 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  this.start=function(){setze(grund(),0);AUSSEN=-1e9}}
 
 var G=new Figur('G'),DO=new Figur('D');
-function aufstellen(){KB=gliederMalen();ZB=zMalen();SB=[1,1.6,2.3,3,3.7,4.3].map(blaseMalen);
+function aufstellen(){KB=gliederMalen();ZB=zMalen();MB=miefMalen();SB=[1,1.6,2.3,3,3.7,4.3].map(blaseMalen);
  [[G,'bd11-gluttonius',30,48,14,34],[DO,'bd11-dormius',34,76,9,58]].forEach(function(a){var f=a[0];L4.figur({id:a[1],name:AUSSEHEN[f.wer].name,x:f.ort.x,y:f.ort.y,fy:f.ort.y,bw:a[2],bh:a[3],unten:6,tw:a[4],th:a[5],male:f.male,tippen:function(){return f.tippen()}});f.start()});
  L4.gehkarte.setze({x:893,y:1476,w:38,h:26},2);
  MESS.bytes=(G.bogen.width*G.bogen.height+DO.bogen.width*DO.bogen.height+2*96*96+(66*68+60*96)*4*18+80*20+24*24+6*28*28)*4;MESS.bereit=true}
