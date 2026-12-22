@@ -217,7 +217,9 @@ function takt(){if(modus==='lauf'){laufen();return}
  while(schuld>=1){if(!einTick())break;schuld-=1;if(performance.now()>ende)break}
  if(schuld<1)ueber=false;
  senden();rwSenden();wsSenden();bauSenden();gelSenden();wegSenden();karSenden();warSenden();glaSenden();wildSenden();owSenden();reiSenden();if(OW)OW.pruefen();
- if(wartet)return;                                                              // ein Helferergebnis weckt den Takt
+ // Die Welt wartet: offene Aufträge verteilen (nach dem Laden hat sie noch kein Helfer), ein Ergebnis weckt den Takt sofort. Sonst einmal je Sekunde nachsehen, falls ein anderer
+ // die Daten geladen hat (koepfeFrage) und niemand weckt; nicht öfter, sonst wären die drei Ladeversuche (500 ms, 1 s) sofort verbraucht. schuld<1 (nach Pause, Hintergrund): normal weiter
+ if(wartet&&schuld>=1){verteilen();if(z.tempo===0)neuesBild=true;plane(z.tempo===0?0:1000);return}
  if(!helfer.length&&schuld<1){var a=V.naechster(owOk);if(a)selbstRechnen(a)}        // ohne Helfer: Aufträge in freien Scheiben vorrechnen
  plane(schuld>=1?0:Math.max(1,(1-schuld)*1000/(z.tempo*K.TICKS)))}
 

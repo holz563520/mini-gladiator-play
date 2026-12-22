@@ -1,4 +1,4 @@
-{"da":["nr044","ns050","nw003","nw023","nw043","nw049","nw063","nw080","nw083"],
+{"da":["nr044","ns050","nw003","nw023","nw043","nw049","nw063","nw080","nw083","nw103","nw123"],
 "satz":{
 "nr044":"Dressed as a fish. Sold as one, too.",
 "ns050":"Known only from vases. The vases lost.",
@@ -8,5 +8,7 @@
 "nw049":"Bent on purpose. The blacksmith insists.",
 "nw063":"Made for horsemen. Horse not included.",
 "nw080":"Two edges, one thumb, no appeal.",
-"nw083":"Three thousand years old. The owner was shot in the back."
+"nw083":"Three thousand years old. The owner was shot in the back.",
+"nw103":"Found in a maze. So was the previous owner.",
+"nw123":"A walking stick. For walking over people."
 }}
