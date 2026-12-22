@@ -10,10 +10,13 @@
 // 2) Hauptkern: Karren am Zwinger (Auftragsbrett, Hundebuch, Trupp, Kampf „nur Ergebnis“, Bericht). Texte englisch (sprache/hundefang-en.json).
 // Kosten: nur auf Knopfdruck (ein Kampf mit höchstens 3 Menschen und 1 Hund), Weltkern rechnet die fünf Aufträge in µs; nichts je Tick, nichts je Weltgröße.
 // Notausschalter ?n10c2b2c=0 (kein Karren, kein Befehl); ?n10c2b2=0 schaltet mit dem Zwinger auch den Fang ab.
+// TF9 (TIERFANG_FAHRPLAN.md): „Take a look first“ öffnet das Kampffenster mit Fernrohr und Kampf (fangkampf.js) auf dem Platz des Gerüchts (Gasse, Markt, Dorf, Hof, Friedhof). Wer den Hund laufen
+// lässt, behält den Tagesfang. „Just the result“ rechnet wie vorher. Geladen wird erst beim Antippen. Notausschalter ?tf9=0 (auch ?tf=0, ?tf1=0, ?tf2=0, ?tf4=0, ?tf4b=0): nur Ergebnis.
 (function(root){
 'use strict';
 function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // WS9b: wer Grom in der Schmiede hilft, ist nicht frei
 var AUS=!!(root.location&&/[?&](n10c2b2c|n10c2b2|n10c2b|n10c2|hundeHetzen)=0/.test(root.location.search||''));
+var TF9=!!root.location&&!/[?&]tf([129]|4b?)?=0(?![0-9])/.test(root.location.search||'');
 var STAND=1, TAG=12000, MAXH=6, JOBS=5, MANN=2, BUCH=20, GERUECHTE=4, MAXTXT=8;
 // Totenköpfe → Stufe des Hunds (Kampfkern: Kampfwert 33 + 14 × Stufe). Grenzen aus 1.0 DOG.SKULLS (Soll 38/50/60/70 → Stufe 0,1 / 1,8 / 3,1 / 4,5)
 var STUFE=[[0],[1],[2,3],[4],[5,6]];
@@ -121,9 +124,11 @@ function bewaffnung(men){var stumpf=!men.length||men.some(function(g){var w=waff
 // ── 2) Hauptkern ──
 var UI={T:null,G:null,L:null,laeuft:false,sel:-1,bait:0,men:[],buch:{},D:null};
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
-function laden(json){if(UI.L)return UI.L;return UI.L=json('sprache/hundefang-en.json').then(function(d){UI.T=d.texte;UI.G=d.geruechte;UI.X=d.ausgang;UI.V2=d.verkauf||[];return true},function(x){UI.L=null;throw x})}
+function laden(json){if(UI.L)return UI.L;return UI.L=json('sprache/hundefang-en.json').then(function(d){UI.T=d.texte;UI.G=d.geruechte;UI.X=d.ausgang;UI.P=d.plaetze;UI.V2=d.verkauf||[];return true},function(x){UI.L=null;throw x})}
 function zeile(L,salt){return L&&L.length?L[(salt>>>0)%L.length]:''}
 function geruecht(J){var L=UI.G&&UI.G[String(J.skulls)]||[];return String(L[J.t%Math.max(1,L.length)]||'').split('{ort}').join(J.ort?J.ort.name:tx('hf.wildnis'))}
+// TF9: Schauplatz des Gerüchts, das Rabies gerade erzählt (sprache/hundefang-en.json plaetze, gleiche Reihenfolge wie geruechte)
+function platzArt(J){var L=UI.P&&UI.P[String(J.skulls)]||[];return L[J.t%Math.max(1,L.length)]||'gasse'}
 function totenkoepfe(n){return new Array(n+1).join('☠')}
 // Lockvogel-Auswahl wie 1.0: Schwerverletzte und Schwache stehen oben
 function kandidaten(D){var K=D.kader.filter(function(k){return !k.weg});
@@ -153,7 +158,7 @@ function malen(o){var e=o.el,esc=o.esc,D=UI.D,zw=o.zwinger(),gr=grundText(D,zw.l
   h+='<span class="leise">'+esc(tx('hf.regel'))+'</span><br><button class="knopf klein" id="hfZu">'+esc(tx('hf.zurueck'))+'</button>';e.innerHTML=h;
   Array.prototype.forEach.call(e.querySelectorAll('[data-hf]'),function(b){b.onclick=function(){UI.sel=+b.getAttribute('data-hf');UI.bait=0;UI.men=[];malen(o)}});
   e.querySelector('#hfZu').onclick=function(){UI.sel=-1;o.zurueck()};suchKnopf(o);return}
- var J=D.jobs[UI.sel];h+='<b>'+esc(totenkoepfe(J.skulls)+' · '+(J.ort?J.ort.name:tx('hf.wildnis')))+'</b><br>'+esc(geruecht(J))+'<br><span id="hfBuch"><span class="leise">'+esc(tx('hf.buch.rechnet'))+'</span></span><br>';
+ var J=D.jobs[UI.sel];h+='<b>'+esc(totenkoepfe(J.skulls)+' · '+(J.ort?J.ort.name:tx('hf.wildnis')))+'</b><br>'+esc(geruecht(J))+(TF9?'<br><span class="leise">'+esc(tx('hf.platz.'+platzArt(J)))+'</span>':'')+'<br><span id="hfBuch"><span class="leise">'+esc(tx('hf.buch.rechnet'))+'</span></span><br>';
  if(!UI.bait||!C.bait.some(function(k){return k.pid===UI.bait}))UI.bait=C.bait.length?C.bait[0].pid:0;
  UI.men=UI.men.filter(function(p){return p!==UI.bait&&C.men.some(function(k){return k.pid===p})});
  h+='<b>'+esc(tx('hf.lockvogel'))+'</b> <span class="leise">'+esc(tx('hf.lockvogel.info'))+'</span><br>';
@@ -162,27 +167,35 @@ function malen(o){var e=o.el,esc=o.esc,D=UI.D,zw=o.zwinger(),gr=grundText(D,zw.l
  h+='<br><b>'+esc(tx('hf.kaempfer',{n:D.mann}))+'</b><br>';
  C.men.filter(function(k){return k.pid!==UI.bait}).forEach(function(k){var an=UI.men.indexOf(k.pid)>=0;h+='<button class="knopf klein'+(an?' an':'')+'" data-mann="'+k.pid+'">'+(an?'⚔ ':'')+esc(tx('hf.mann',{name:gName(k.g),hp:k.hp}))+'</button> '});
  var los=!gr&&UI.bait&&zw.length<D.max&&!UI.laeuft;
- h+='<br><span class="leise">'+esc(UI.men.length?tx('hf.urteil.mit'):tx('hf.urteil.ohne'))+'</span><br><button class="knopf" id="hfLos"'+(los?'':' disabled')+'>'+esc(tx(UI.laeuft?'hf.laeuft':'hf.los'))+'</button> <button class="knopf klein" id="hfBrett">'+esc(tx('hf.brett'))+'</button>';
+ h+='<br><span class="leise">'+esc(UI.men.length?tx('hf.urteil.mit'):tx('hf.urteil.ohne'))+'</span><br>'+(TF9?'<button class="knopf" id="hfSehen"'+(los?'':' disabled')+'>'+esc(tx(UI.laeuft?'hf.laeuft':'hf.sehen'))+'</button> <button class="knopf klein" id="hfLos"'+(los?'':' disabled')+'>'+esc(tx('hf.nur'))+'</button><br><span class="leise">'+esc(tx('hf.sehen.info'))+'</span><br>':
+  '<button class="knopf" id="hfLos"'+(los?'':' disabled')+'>'+esc(tx(UI.laeuft?'hf.laeuft':'hf.los'))+'</button> ')+'<button class="knopf klein" id="hfBrett">'+esc(tx('hf.brett'))+'</button>';
  e.innerHTML=h;
  Array.prototype.forEach.call(e.querySelectorAll('[data-bait]'),function(b){b.onclick=function(){UI.bait=+b.getAttribute('data-bait');malen(o)}});
  Array.prototype.forEach.call(e.querySelectorAll('[data-mann]'),function(b){b.onclick=function(){var p=+b.getAttribute('data-mann'),i=UI.men.indexOf(p);if(i>=0)UI.men.splice(i,1);else if(UI.men.length<D.mann)UI.men.push(p);malen(o)}});
  e.querySelector('#hfBrett').onclick=function(){UI.sel=-1;malen(o)};
- e.querySelector('#hfLos').onclick=function(){if(los)jagd(o,J)};
+ e.querySelector('#hfLos').onclick=function(){if(los)jagd(o,J)};if(TF9)e.querySelector('#hfSehen').onclick=function(){if(los)jagd(o,J,true)};
  hundVon(o,J).then(function(k){var b=o.el.querySelector('#hfBuch');if(b&&UI.D===D&&UI.sel===J.j)b.innerHTML=buchHtml(k,esc)},function(x){console.warn('Hundebuch:',x)})}
 function zwTupel(L){return L.slice(0,MAXH).map(function(d){return[String(d.id).slice(0,24),String(d.name).slice(0,40),d.seed>>>0||1,Math.max(0,Math.min(6,d.stufe|0)),d.hatz|0,d.biss|0]})}
-// Kampf „nur Ergebnis“ im Kampfkern, Ausgang, Befehl fangErgebnis, Bericht
-function jagd(o,J){var D=UI.D,KA=null,dog=null,bait=UI.bait,men=UI.men.slice(),q='hf:'+D.tag+':'+J.j,P={};D.kader.forEach(function(k){P[k.pid]=k});
- if(UI.laeuft||!P[bait])return Promise.resolve(null);UI.laeuft=true;malen(o);o.info(tx('hf.laeuft'));
+// TF9: Fernrohr und Kampf ansehen. Liefert das Ergebnis samt ausgang (fangkampf.js) oder nur wahl 'weiter'|'heim'. Die Kampfkarte muss vor dem Auftrag da sein, sonst nimmt fangkampf.js die alte
+function hol(src,glob){if(root[glob])return Promise.resolve();return new Promise(function(ja,nein){var s=root.document.createElement('script');s.src=HSRC.replace(/[^\/]*$/,src)+(HSRC.match(/\?.*$/)||[''])[0];s.onload=ja;s.onerror=function(){nein(new Error(src))};root.document.head.appendChild(s)})}
+function ansehen(o,J,q,blau,dog){return Promise.all([hol('fangplatz.js','AT3FANGPLATZ'),hol('fangtier.js','AT3FANGTIER'),hol('fangkampf.js','AT3FANGKAMPF'),hol('kampfkarte.js','AT3KAMPFKARTE').catch(function(){})]).then(function(){
+  var FP=root.AT3FANGPLATZ,b=FP.ort(platzArt(J),root.AT3SPIEL&&root.AT3SPIEL.tick||0,J.seed),K=root.AT3KAMPFKARTE;return Promise.resolve(b.g>1&&K?K.lade(FP.datei(b)):0).catch(function(){}).then(function(){
+   dog.klasse='hund';dog.skulls=J.skulls;var F=root.AT3FANGKAMPF;return F.oeffne(F.auftrag({id:q,seed:hash(q),trupp:blau.map(function(x){return x.kaempfer}),tiere:[dog],platz:b,titel:'Dog catching'}),{v:o.V,pause:o.pause,weiter:o.weiter})})})}
+// Kampf (sehen: Fernrohr und Kampffenster, sonst „nur Ergebnis“ im Kampfkern), Ausgang, Befehl fangErgebnis, Bericht
+function jagd(o,J,sehen){var D=UI.D,KA=null,dog=null,bait=UI.bait,men=UI.men.slice(),q='hf:'+D.tag+':'+J.j,P={};D.kader.forEach(function(k){P[k.pid]=k});
+ if(UI.laeuft||!P[bait])return Promise.resolve(null);UI.laeuft=true;malen(o);o.info(tx(sehen?'hf.schleicht':'hf.laeuft'));
  return o.anschluss().then(function(x){KA=x;return hundVon(o,J)}).then(function(k){if(!k)throw new Error('no dog');var W=wildnis(J);
   dog=JSON.parse(JSON.stringify(k));dog.id='d:'+J.j;dog.name=dog.g.name||dog.name;dog.herkunft=W.h;dog.geburtsort=W.b;
   var mk=function(pid,lock){var K=P[pid],g=JSON.parse(JSON.stringify(K.g));if(lock){g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};g.hfBait=true}
    return{kaempfer:{id:'g:'+pid,name:gName(g),art:'human',herkunft:K.her,geburtsort:K.geb,g:g},reihe:'front'}};
+  if(sehen)return ansehen(o,J,q,[mk(bait,0)].concat(men.map(function(p){return mk(p,0)})),dog);      // den Lockvogel entwaffnet fangkampf.js
   var blau=[mk(bait,1)].concat(men.map(function(p){return mk(p,0)})),A=KA.auftrag(q,hash(q),{blau:blau,rot:[{kaempfer:dog,reihe:'front'}]},'Dog catching');
   UI.bw=bewaffnung(men.map(function(p){return P[p].g}));return KA.rechne(A,'',o.V)})
- .then(function(erg){var ids=[bait].concat(men),keys=ids.map(function(p){return 'g:'+p}),X=ausgang(erg,'d:'+J.j,keys,{q:q,stumpf:UI.bw.stumpf,net:UI.bw.net}),
+ .then(function(erg){if(sehen&&erg.wahl!=='angriff'){UI.laeuft=false;UI.sel=-1;o.info(tx('hf.gelassen'));o.sprich(tx('hf.gelassen'));if(o.angetippt()==='fang'){if(erg.wahl==='heim')o.zurueck();else malen(o)}return null}      // laufen gelassen: nichts gebucht, der Tagesfang bleibt
+  var ids=[bait].concat(men),keys=ids.map(function(p){return 'g:'+p}),X=sehen?{a:erg.ausgang.a,ko:(erg.ausgang.tiere[0]||{}).ko|0}:ausgang(erg,'d:'+J.j,keys,{q:q,stumpf:UI.bw.stumpf,net:UI.bw.net}),
    E={};erg.einheiten.forEach(function(u){E[u.key]=u});var du=E['d:'+J.j]||{},name=String(dog.name||'?').slice(0,40),zw=o.zwinger();
    var hund=X.a==='fang'?[('f'+D.tag+'-'+J.j).slice(0,24),name,J.seed>>>0||1,J.stufe,0,0]:null,salt=hash(q),bt=E['g:'+bait]||{};
-   var text=[tx('hf.a.'+X.a)+': '+zeile(UI.X&&UI.X[X.a],salt).split('{hund}').join(name)];
+   var text=[tx('hf.a.'+X.a)+': '+zeile(UI.X&&UI.X[erg.rueckzug?'rueckzug':X.a],salt).split('{hund}').join(name)];
    if(X.a==='fang'&&X.ko)text.push(zeile(UI.X&&UI.X.ko,salt>>>3).split('{hund}').join(name));
    if(X.a==='fang'&&zw.length>=D.max)text.push(tx('hf.voll'));
    if(bt.tot&&X.a!=='totmann')text.push(zeile(UI.X&&UI.X.lockTot,salt>>>5).split('{name}').join(gName(P[bait].g)));else if(!bt.tot&&(X.a==='fang'||X.a==='tot'))text.push(zeile(UI.X&&UI.X.lockLebt,salt>>>5).split('{name}').join(gName(P[bait].g)));
@@ -192,7 +205,7 @@ function jagd(o,J){var D=UI.D,KA=null,dog=null,bait=UI.bait,men=UI.men.slice(),q
    o.kern.befehl('fangErgebnis',B);UI.laeuft=false;UI.sel=-1;
    var R={J:J,X:X,name:name,du:du,men:keys.map(function(k,i){var u=E[k]||{};return{name:gName(P[ids[i]].g),lock:i===0,tot:!!u.tot,schwer:!!u.schwer,verletzt:!!u.verletzt,leben:Math.round(+u.leben||0),kills:u.kills|0}}),text:text,zeit:Math.round(+erg.zeit||0)};
    bericht(o,R);o.info(text[0]);o.sprich(text[0]);return R},
-  function(x){UI.laeuft=false;console.warn('Hundefang:',x);o.info(tx('hf.fehler'));if(o.angetippt()==='fang')malen(o);return null})}
+  function(x){UI.laeuft=false;if(sehen&&x&&/^(closed|abgebrochen)$/.test(x.message))o.info(tx('hf.gelassen'));else{console.warn('Hundefang:',x);o.info(tx('hf.fehler'))}if(o.angetippt()==='fang')malen(o);return null})}
 function bericht(o,R){var e=o.el,esc=o.esc;if(o.angetippt()!=='fang')return;
  var h='<b>'+esc(tx('hf.bericht',{s:totenkoepfe(R.J.skulls),ort:R.J.ort?R.J.ort.name:tx('hf.wildnis')}))+'</b><br>';
  R.text.forEach(function(s){h+=esc(s)+'<br>'});
@@ -220,7 +233,7 @@ function verkaufen(o){var e=o.el,esc=o.esc;if(AUS||HV_AUS)return Promise.resolve
    o.kern.befehl('hundVerkauf',{id:id,start:o.gespeichert()?null:zwTupel(zw)});HVU.letzt=tx('hv.verkauft',{name:d.name,p:p})+(s?' “'+s+'”':'');o.info(HVU.letzt);o.sprich(HVU.letzt);
    o.weiter(function(){if(o.angetippt()==='verkauf')verkaufen(o)})}});
   return true})}
-var HF={AUS:AUS,HV_AUS:HV_AUS,hvPreis:hvPreis,verkaufen:verkaufen,_hv:HVU,STAND:STAND,MAXH:MAXH,JOBS:JOBS,MANN:MANN,STUFE:STUFE,KO_BLUT:KO_BLUT,KO_STUMPF:KO_STUMPF,KO_SONST:KO_SONST,LOS:LOS,ARTEN:ARTEN,auftraege:auftraege,neu:neu,befehl:befehl,daten:daten,
+var HF={AUS:AUS,TF9:TF9,platzArt:platzArt,HV_AUS:HV_AUS,hvPreis:hvPreis,verkaufen:verkaufen,_hv:HVU,STAND:STAND,MAXH:MAXH,JOBS:JOBS,MANN:MANN,STUFE:STUFE,KO_BLUT:KO_BLUT,KO_STUMPF:KO_STUMPF,KO_SONST:KO_SONST,LOS:LOS,ARTEN:ARTEN,auftraege:auftraege,neu:neu,befehl:befehl,daten:daten,
  abdruck:abdruck,stand:stand,ausStand:ausStand,ausgang:ausgang,bewaffnung:bewaffnung,hash:hash,laden:laden,tx:tx,geruecht:geruecht,kandidaten:kandidaten,hundWunsch:hundWunsch,
  karren:karren,jagd:jagd,zwTupel:zwTupel,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=HF;else root.AT3HUNDFANG=HF;

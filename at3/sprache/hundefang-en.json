@@ -1,5 +1,5 @@
 {
- "hinweis": "N10c2b2c: Texte für den Hundefang am Zwinger (hundfang.js). Nach 1.0 hundefang.js / hundefang-texte.js (Septimus Rabies, der Hundsgraf), englisch neu geschrieben, schwarzer Humor, Entwurf (Regel 11). {ort} = Ort des Gerüchts, {hund} = Name des Hunds, {name} = Lockvogel. N10c2b2b: hv.* und verkauf = Rabies kauft Hunde an (Regel 24).",
+ "hinweis": "N10c2b2c: Texte für den Hundefang am Zwinger (hundfang.js). Nach 1.0 hundefang.js / hundefang-texte.js (Septimus Rabies, der Hundsgraf), englisch neu geschrieben, schwarzer Humor, Entwurf (Regel 11). {ort} = Ort des Gerüchts, {hund} = Name des Hunds, {name} = Lockvogel. N10c2b2b: TF9: plaetze = Schauplatz je Gerücht (gleiche Reihenfolge wie geruechte). hv.* und verkauf = Rabies kauft Hunde an (Regel 24).",
  "texte": {
   "hf.titel": "Septimus Rabies, the Dog Count",
   "hf.gruss": "His cart stands by your kennels. He smells of wet fur and foam. \"Five rumours a day, one hunt a day. You catch them, I keep the book.\"",
@@ -18,6 +18,16 @@
   "hf.ruht": "laid up",
   "hf.urteil.mit": "Rabies: \"Two sticks and a sausage on legs. Could work.\"",
   "hf.urteil.ohne": "Rabies: \"Only the bait? Bold. The dog will appreciate the gesture.\"",
+  "hf.platz.gasse": "Last seen in a back alley. One way in, one way out, the dog is in both.",
+  "hf.platz.markt": "Last seen at the market. Mind the stalls, somebody will want them back.",
+  "hf.platz.dorf": "Last seen on the village road. The village is watching from behind its shutters.",
+  "hf.platz.hof": "Last seen at a farm. The farmer moved in with his sister.",
+  "hf.platz.friedhof": "Last seen at the graveyard. Convenient, says Rabies.",
+  "hf.sehen": "Take a look first (spyglass)",
+  "hf.sehen.info": "Look, then attack or let it be. If you let it be, today's hunt is still yours.",
+  "hf.nur": "Just the result",
+  "hf.schleicht": "Your people sneak closer …",
+  "hf.gelassen": "You let it be. The dog never knew. Today's hunt is still yours.",
   "hf.los": "Send them (bait goes first)",
   "hf.laeuft": "The hunt is on …",
   "hf.fehler": "Rabies lost the trail. Try again later.",
@@ -73,6 +83,13 @@
   "hv.verkauft": "{name} belongs to Rabies now. +{p} gold.",
   "hv.regel": "Price by level, plus 8 gold for every hunt survived. Rabies buys, never sells: dogs are caught, not bought."
  },
+ "plaetze": {
+  "1": ["markt", "dorf", "friedhof", "hof"],
+  "2": ["hof", "markt", "dorf", "gasse"],
+  "3": ["gasse", "hof", "dorf", "friedhof"],
+  "4": ["dorf", "hof", "friedhof", "dorf"],
+  "5": ["dorf", "friedhof", "hof", "hof"]
+ },
  "geruechte": {
   "1": ["A mangy stray is stealing sausages in {ort}. The butcher wants it gone, the children want it kept.", "Something small keeps biting ankles at the well of {ort}. Mostly the tax collector's.", "A stray sleeps on the temple steps of {ort} and growls at the priests. Some say it is a prophet.", "Chickens are going missing in {ort}. The fox has an alibi."],
   "2": ["A dog in {ort} has learned to open gates. The sheep are not amused.", "A hound haunts the market of {ort}, steals whole hams and leaves the bones as receipts.", "Farmers near {ort} say a dog chases carts and wins.", "A guard dog in {ort} fired its owner. It now guards the tavern and takes tips."],
@@ -88,6 +105,10 @@
   "niederlage": ["The dog wins and leaves the field at a trot. Rabies applauds, quietly.", "Your people limp home. The dog does not follow; it is not that interested."],
   "totmann": ["Nobody came back. Rabies brings the boots. He keeps the laces.", "The dog had a good day. You did not."],
   "zeit": ["After three minutes both sides walk away, panting. Rabies calls it diplomacy.", "Nobody wins, everybody bleeds a little. Rabies calls it a draw and a lesson."],
+  "rueckzug": [
+   "You call them off. Rabies closes the book on {hund} and says something about grandmothers.",
+   "Everybody runs, {hund} watches. Rabies marks the page: \"Fast. The people, I mean.\""
+  ],
   "lockTot": ["{name} went first and did not come back. Rabies calls that a perfect bait.", "{name} kept the dog busy. Permanently."],
   "lockLebt": ["{name} survived being bait. Rabies is visibly disappointed.", "{name} ran faster than the dog. Nobody knew {name} could run."]
  },

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='03a0ec7f', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='cde01c37', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -478,7 +478,7 @@ function bmKnopf(){if(BM_AUS)return;skript('hundfang.js','AT3HUNDFANG').then(fun
  var b=document.createElement('button');b.className='knopf klein';b.id='zwBm';b.textContent=window.AT3BEAST.tx('bm.knopf');zu.parentNode.insertBefore(b,zu);zu.parentNode.insertBefore(document.createElement('br'),zu);
  b.onclick=function(){window.AT3BEAST._ui.sel=-1;window.AT3BEAST.brett({el:$('karte'),kern:KERN,anschluss:anschluss,V:V,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},zurueck:zwingerKarte,
   angetippt:function(t){if(t!==undefined)window.AT3SPIEL.angetippt=t;return window.AT3SPIEL.angetippt}}).catch(function(x){console.warn('Beastmaster:',x)})}},function(x){console.warn('Beastmaster:',x)})}
-function fangOeffnen(){window.AT3HUNDFANG._ui.sel=-1;window.AT3HUNDFANG.karren({el:$('karte'),kern:KERN,anschluss:anschluss,V:V,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},
+function fangOeffnen(){window.AT3HUNDFANG._ui.sel=-1;window.AT3HUNDFANG.karren({el:$('karte'),kern:KERN,anschluss:anschluss,V:V,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},pause:arenaPause,weiter:arenaWeiter,      // TF9
  zwinger:zwListe,zurueck:zwingerKarte,angetippt:function(t){if(t!==undefined)window.AT3SPIEL.angetippt=t;return window.AT3SPIEL.angetippt}}).catch(function(x){console.warn('Hundefang:',x)})}
 function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(function(t){return t.zu===1}))return;
  DWI_O.laden().then(function(){return skript('stadtfigur.js','AT3STADTFIGUR')}).then(function(){if(!window.AT3ANGRIFFZUG)return;ANG_O=ANG_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,
@@ -1807,7 +1807,7 @@ function texteSetzen(){document.title=t('spiel.titel');$('titel').textContent=t(
  $('weltTitel').textContent=t('welt.titel');$('bodenTitel').textContent=t('spiel.boden');$('bodenInfo').textContent=t('spiel.bodenInfo');$('karte').textContent=t('spiel.tippen');
  $('messTitel').textContent=t('mess.titel');$('messZu').textContent=t('mess.schliessen');$('messKopie').textContent=t('mess.kopieren');$('messAuf').textContent=t('mess.oeffnen');$('stimmeKnopf').textContent=t('stimme.aus');$('fpKnopf').textContent=t('fp.knopf');
  $('status').textContent=t('spiel.laedt');uhrKnoepfe()[0].textContent=t('uhr.pause');$('uhrZeit').textContent=t('uhr.zeit',{t:'–'})}
-window.AT3SPIEL={sprich:sprich,stimme:stimmeAn,ton:function(){return tonCtx},uhrHalt:function(an){if(!KERN||!KERN.zustand)return;if(an)arenaPause();else{arenaWeiter();setTimeout(function(){if(SPIELSTAND&&SPIELSTAND.platz&&KERN.zustand.tempo)SPIELSTAND.speichern()},400)}},      // danach gleich sichern: ein Stand aus der Pause lüde sonst mit stehender Uhr
+window.AT3SPIEL={sprich:sprich,stimme:stimmeAn,ton:function(){return tonCtx},gold:function(){return bauStand&&bauStand.gold!=null?bauStand.gold|0:null},uhrHalt:function(an){if(!KERN||!KERN.zustand)return;if(an)arenaPause();else{arenaWeiter();setTimeout(function(){if(SPIELSTAND&&SPIELSTAND.platz&&KERN.zustand.tempo)SPIELSTAND.speichern()},400)}},      // danach gleich sichern: ein Stand aus der Pause lüde sonst mit stehender Uhr
        // Groms Rückblende (ludus/grom.js): Weltuhr steht wie beim Ansehen eines Kampfs
  lb4:function(){return{an:LB4,park:hatPark()}},lb5:function(){return{an:LB5,wahl:lb5Wahl}},lwWild:function(d){lwWild(d)},t4Wild:function(d){t4Wild(d)},t4:function(){return{blaetter:T4B,fertig:T4L,gefragt:Object.keys(T4F)}},      // L3b3: nur für Tests (eingespielte Wildtiere)
  lf:{anschluss:function(){return anschluss()},V:V},      // L3b4: Kampfkern für die Käfigbilder gefangener Löwen (loewe-kaefig.js)
