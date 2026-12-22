@@ -11,6 +11,7 @@
   "catch-dogs": {"name": "Catch Stray Dogs", "text": "Septimus Rabies rents you the cart. The bites are free."},
   "set-traps": {"name": "Set Traps", "text": "Mamercus Snare’s traps. Whatever steps in is yours, legally speaking."},
   "hunt-beasts": {"name": "Hunt Beasts", "text": "Varro Fang leads the hunt: wolves, strays, lions. Bring spare gladiators."},
+  "search-wilds": {"name": "Search the Wilds", "text": "Rabies takes up to ten people and an ox cart into the wilderness: wolves, wild dogs, bears, cattle. Return tickets sold separately."},
   "foreign-arena": {"name": "Away Fixture", "text": "Fight in someone else’s arena (towns of size 5 and up). Their sand, your blood."},
   "visit-town": {"name": "Visit a Town", "text": "See who rules, who works and who might be worth kidnapping. Looking is free."}
  },
@@ -25,6 +26,8 @@
   "aus": "Closed by order of somebody important (switched off).",
   "keineGlad": "No gladiators. Try buying some. Or patience.",
   "alleWeg": "No free gladiators. All {n} are already out there. Try patience.",
+  "suchtrupp": "Your search party is already out there. Rabies has only one cart.",
+  "keinZwinger": "No kennels yet. Rabies refuses to tie a bear to your furniture.",
   "faVoll": "{n} away fixtures already on the road. The roads are full of your debts."
  },
  "unterwegs": {

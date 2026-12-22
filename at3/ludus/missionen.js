@@ -1,6 +1,6 @@
 // WAS DIE DATEI TUT: Spielfeld 4.0, zweiter Teil, Schritt SL2 (SPIELFELD2_FAHRPLAN.md): Missionstafel am Tor zur Welt. Vorgezeichnetes Bild links neben dem Torbau
 // (Pfosten 1,3 Figurenhöhen, Tafel ab 0,6, ausgefranstes Brettdach, angenagelte Zettel, Kreide), flacher Ort 'mission-board' zum Antippen. Antippen von Tor oder Tafel
-// öffnet die Tafel in der Spielfeldkarte (Rattenpergament, englisch): acht Missionsarten in den Gruppen Raids, Beasts, Arenas & Towns, je mit Text, ob gerade möglich
+// öffnet die Tafel in der Spielfeldkarte (Rattenpergament, englisch): neun Missionsarten (TF6: Search the Wilds) in den Gruppen Raids, Beasts, Arenas & Towns, je mit Text, ob gerade möglich
 // und warum nicht, Knopf Go → AT3SPIEL.ludus4.mission(art) (spiel.js: Weltkarte, nächstes passendes Ziel, vorhandener Ablauf). Knopf „To the world map“ bleibt.
 // Keine neuen Regeln oder Preise: „möglich“ liest nur vorhandene Meldungen (AT3SPIEL.ludus4.missionLage). Ereignis at3:mission {art, phase 'aus'|'heim', ids, fang,
 // beute, q} aus den vorhandenen Zügen der Gladiatoren-Meldung (glad.ang, glad.fa, glad.hz), geprüft einmal je Sekunde, nie je Bild. Schnittstelle: self.L4MISSION.
@@ -84,6 +84,10 @@ function oeffneArt(id){return function(){var s=S(),b=s&&s.ludus4;return b&&b.mis
    if(was==='hunde'&&L.hunde!=null)return{ja:true,warum:tx('jaHunde',{n:L.hunde})};
    return{ja:true,warum:tx('ja')}},
   oeffne:oeffneArt(id)})});
+// TF6 Search the Wilds: öffnet Rabies' Karren wie catch-dogs, fangbrett.js macht dort gleich das Brett auf (Merker L4MISSION.wild). Notausschalter ?tf6=0, ?tf=0
+if(!(root.location&&/[?&]tf(6|3a?)?=0(?![0-9])/.test(root.location.search||'')))art({id:'search-wilds',gruppe:'beasts',name:function(){return tx('arten.search-wilds.name')},text:function(){return tx('arten.search-wilds.text')},
+ bereit:function(){var L=lage(),g=grund('catch-dogs',L),G=S()&&S().glad;if(g)return g;if(G&&G.su&&G.su.trupp)return{ja:false,warum:tx('warum.suchtrupp')};if(!G||!G.zwinger)return{ja:false,warum:tx('warum.keinZwinger')};return gladGrund(L)},
+ oeffne:function(){root.L4MISSION.wild=Date.now();return Promise.resolve(oeffneArt('catch-dogs')()).then(function(r){if(!r||!r.ok)root.L4MISSION.wild=0;return r})}});
 var GRUPPEN=['raids','beasts','arenas'];
 
 // ── Tafel-Ansicht in der Spielfeldkarte ──

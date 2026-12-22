@@ -141,6 +141,9 @@ function karren(o){var e=o.el,esc=o.esc;if(AUS)return Promise.resolve(false);o.a
  return laden(o.json).then(function(){return o.kern.glaDaten({fang:1})}).then(function(D){if(!o.angetippt()||o.angetippt()!=='fang')return false;if(!D){e.textContent=tx('hf.fehler');return false}
   UI.D=D;if(UI.sel<0||UI.sel>=D.jobs.length)UI.sel=-1;malen(o);o.sprich(tx('hf.titel')+'. '+tx('hf.gruss'));return true})}
 function grundText(D,zwN){if(D.grund)return tx('hf.grund.'+D.grund);if(zwN>=D.max)return tx('hf.grund.full',{max:D.max});return ''}
+// TF6: Knopf „Send a search party“ über den Gerüchten, alles Weitere in fangbrett.js. Notausschalter ?tf6=0, ?tf=0
+function suchKnopf(o){if(!root.document||/[?&]tf(6|3a?)?=0(?![0-9])/.test(root.location.search))return;var F=function(){if(root.AT3FANGBRETT)root.AT3FANGBRETT.knopf(o,function(){karren(o)})};if(root.AT3FANGBRETT){F();return}
+ var s=document.createElement('script');s.src='fangbrett.js?v='+(o.V||'');s.onload=F;document.head.appendChild(s)}
 function malen(o){var e=o.el,esc=o.esc,D=UI.D,zw=o.zwinger(),gr=grundText(D,zw.length),C=kandidaten(D),h='<b>'+esc(tx('hf.titel'))+'</b><br><span class="leise">'+esc(tx('hf.gruss'))+'</span><br>';
  h+=esc(tx('hf.zwinger',{n:zw.length,max:D.max}))+'<br>';
  if(D.letzt&&D.letzt.tag===D.tag)h+='<span class="leise">'+esc(tx('hf.heute',{s:totenkoepfe(D.letzt.skulls),ort:D.letzt.ort||tx('hf.wildnis'),a:tx('hf.a.'+D.letzt.ausgang)}))+'</span><br>';
@@ -148,7 +151,7 @@ function malen(o){var e=o.el,esc=o.esc,D=UI.D,zw=o.zwinger(),gr=grundText(D,zw.l
  if(UI.sel<0){D.jobs.forEach(function(J,i){h+='<button class="knopf klein" data-hf="'+i+'">'+esc(totenkoepfe(J.skulls)+' · '+(J.ort?J.ort.name:tx('hf.wildnis')))+'</button> <span class="leise">'+esc(geruecht(J))+'</span><br>'});
   h+='<span class="leise">'+esc(tx('hf.regel'))+'</span><br><button class="knopf klein" id="hfZu">'+esc(tx('hf.zurueck'))+'</button>';e.innerHTML=h;
   Array.prototype.forEach.call(e.querySelectorAll('[data-hf]'),function(b){b.onclick=function(){UI.sel=+b.getAttribute('data-hf');UI.bait=0;UI.men=[];malen(o)}});
-  e.querySelector('#hfZu').onclick=function(){UI.sel=-1;o.zurueck()};return}
+  e.querySelector('#hfZu').onclick=function(){UI.sel=-1;o.zurueck()};suchKnopf(o);return}
  var J=D.jobs[UI.sel];h+='<b>'+esc(totenkoepfe(J.skulls)+' · '+(J.ort?J.ort.name:tx('hf.wildnis')))+'</b><br>'+esc(geruecht(J))+'<br><span id="hfBuch"><span class="leise">'+esc(tx('hf.buch.rechnet'))+'</span></span><br>';
  if(!UI.bait||!C.bait.some(function(k){return k.pid===UI.bait}))UI.bait=C.bait.length?C.bait[0].pid:0;
  UI.men=UI.men.filter(function(p){return p!==UI.bait&&C.men.some(function(k){return k.pid===p})});
