@@ -2,7 +2,8 @@
 // Regeln und Zahlen sind die aus 1.0. Stuhl (DOK.treat), Annähen und Nachnähen (M.graft) rechnet das unveränderte 1.0 (doktor.js, annaehen.js, ohne Bildschirm, erst beim ersten Eingriff geladen);
 // die Operation und das Risiko auf dem Stuhl gibt doktor.js nicht heraus, sie stehen hier nach (OP, risiko) und werden in tests/at3-kh3.cjs mit 1.0 verglichen.
 // · ARTEN = {id: {ort, tage, kosten, leute, bekannt, info, rechne}}: Eine spätere Operation wird nur hier eingetragen. Weltkern, Krankenakte und Bettruhe kennen keine Art mit Namen.
-//   ort = Platz in L4KRANKENHAUS (stuhl, other, table), leute 1 oder 2 (gs[1] = Spender), bekannt = nur ohne Fragezeichen.
+//   ort = Platz in L4KRANKENHAUS (stuhl, other, table, frei1, frei2), leute 1 oder 2 (gs[1] = Spender), bekannt = nur ohne Fragezeichen.
+//   Nur für die Anzeige (KH6b, ludus/unten/kh-op.js): passt(g) → Liste der Stellen oder true (wer kommt in Frage; fehlt es: jeder), text = Texte, szene = Abschnitte. Anleitung im Fahrplan, „Neue Operation eintragen“.
 // · Kampfkern: kern(KK, G, w) = KK.eingriff({art, gs, wahl, tag, seed, spital}) → {art, gs, hp, ruht, ausgang, vorher, nachher, tage, kosten, melden, erbt}, wahl = Wert (will), Körperteil (chest) oder
 //   Wurzel (lfa); key, teil, wurzel gelten auch. auskunft(KK, G, w) = KK.eingriffInfo({art, gs, tag}) → Chancen, mögliche Stücke, Spender, ändert nichts.
 //   melden[i] = Pfade, die bei gs[i] neu gewürfelt sind (1 = alles, 0 = nichts), erbt = {pfade}: Werte, die das Glied vom Spender mitbringt (unbekannt nur, wenn sie es beim Spender waren).
@@ -30,7 +31,7 @@ var ARTEN={
    var aus=Math.random()<risiko(g)?'fail':'ok',va=aus==='fail'?'skull':SAUBER[Math.floor(Math.random()*SAUBER.length)],r=q.DOK.treat(g,key,aus,false,va);      // Fehlschlag ohne Wahl ist in 1.0 immer der Schädelbruch (newProc)
    return{ausgang:aus,variante:va,vorher:aus==='ok'?{key:key,ist:r.val0,soll:r.old,talent:r.talent0}:{key:key,talent:r.talent0,werte:r.rows.map(function(x){return[x.k,x.a,x.c]})},
     nachher:aus==='ok'?{key:key,ist:r.val,soll:r.nv,talent:r.talent1}:{key:key,talent:r.talent1,werte:r.rows.map(function(x){return[x.k,x.b,x.d]})},melden:[aus==='ok'?['stats:'+key]:1]}}},
- operation:{ort:'other',tage:10,kosten:0,leute:1,
+ operation:{ort:'other',tage:10,kosten:0,leute:1,passt:dauer,
   info:function(q,gs){var g=gs[0];return{chance:{ok:OP.ok,same:OP.same,worse:1-OP.ok-OP.same},teile:dauer(g).map(function(k){return{teil:k,dauer:g.body[k].chronic}}).sort(function(a,b){return b.dauer-a.dauer})}},
   rechne:function(q,gs,id){var g=gs[0],p=g.body[id],M=q.M;if(!p||p.missing||!(p.chronic>0))fehler('Körperteil '+id);      // doktor.js operate(), Zeile für Zeile
    var alt=p.chronic,r=Math.random(),k=r<OP.ok?'ok':r<OP.ok+OP.same?'same':'worse',nv=alt;

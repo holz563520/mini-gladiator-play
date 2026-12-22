@@ -7,7 +7,7 @@
 // · Vor den Augen des Spielers: Neue kommen die Treppe herab, Gesunde gehen, bei Besserung steht er auf, das Bett wird in einer Staubwolke getauscht, er legt sich wieder hin (Platz bleibt, KH0).
 //   Öffnet sich darunter eine Etage, reißen auf der Etage darüber die Bretter ab (einmal, gemerkt).
 // · Bett antippen: Krankenakte. Tafel an der Wand: Liste aller Patienten mit Filter und Sortierung wie kader-filter.js und medic.js aus 1.0.
-// · Schnittstelle: akte(pid), liste(), ziel(art, fn(pid)) mit art 'table' | 'other' (Knopf der Akte ruft fn, KH6b; ohne fn 'table' → L4KHTISCH.oeffne(pid) aus KH6a, sonst nur in den Operationssaal), wunsch() = zuletzt geschickter {art, pid},
+// · Schnittstelle: akte(pid), liste(), ziel(art, fn(pid)) mit art 'table' | 'other' (Knopf der Akte ruft fn, KH6b; ohne fn 'table' → L4KHTISCH.oeffne(pid) aus KH6a, 'other' → L4KHOP.oeffne(pid) aus KH6b), wunsch() = zuletzt geschickter {art, pid},
 //   schmutz(nr), umriss(nr), probe(P) für Werkzeuge: P = {per, g:{pid: 1.0-Gladiator}, kh:{n}, heute}, plaetze(), mess.
 // · Speicher: AT3SPIELSTAND.untenLage('kh-betten') = [['b', Bett, Tage, letzter pid] | ['t', Bett, Todestag, pid] | ['x', gesehene Etagen, Spieltag, 0]], optional, nur Anzeige. Filter im Browser ('at3-kh-filter').
 // · Kosten: je Bild je Patient ein drawImage, 4 Bilder je Sekunde; geprüft wird nur, wenn der Weltkern neu gemeldet hat. Texte sprache/kh-betten-en.json. Notausschalter ?kh4=0. Werkzeug tools/kh-betten.cjs.
@@ -226,6 +226,7 @@ function akte(pid,fokus,still){var e=eintrag(pid),k,s,g,lauf=++akte.nr;if(!e||!K
  s=S[e.b.nr%JE];if(fokus)K.fokus({x:s.b.x+30,y:s.b.y+40},Math.max(1.1,K.kamera().z));
  function zeig(g){if(lauf!==akte.nr||!K)return;var F=g?befund(g):null,kn=[],roll=still&&offeneKarte()?offeneKarte().scrollTop:0;
   if(F&&F.some(function(x){return x.fehlt}))kn.push([T('knopf.tisch'),function(){schicke('table',pid)}]);if(F&&F.some(function(x){return x.dauer}))kn.push([T('knopf.op'),function(){schicke('other',pid)}]);
+  if(g&&root.L4KHOP)L4KHOP.angebote(g).forEach(function(a){kn.push([a.name,function(){L4KHOP.oeffne(+pid,a.art)}])});      // KH6b: spätere Operationen auf den freien Plätzen
   kn.push([T('knopf.weiter'),function(){naechster(pid)}],[T('knopf.liste'),liste]);
   k=X.karte('kh4-akte-'+pid,'<div class="kh4Akte"><b>'+ESC(e.p.name)+'</b><br><span class="leise">'+ESC(bettText(e.b))+' · '+ESC(TX.schmutz[schmutz(e.b.nr)])+'</span><canvas class="kh4Bild" width="108" height="60" aria-hidden="true"></canvas><p>'+ESC(T('hp',{h:e.p.hp}))+'</p><div class="kh4Hp"><i style="width:'+Math.max(2,Math.min(100,e.p.hp|0))+'%"></i></div><p>'+ESC(T('grund.'+e.b.grund))+' <b>'+ESC(tageText(e.b))+'</b></p>'+
    (F?'<ul>'+(F.map(function(x){return'<li><b>'+ESC(TX.koerper[x.id])+'</b>: '+ESC(x.t.join(' '))+'</li>'}).join('')||'<li>'+ESC(T('heil'))+'</li>')+'</ul>':'<p class="leise">'+ESC(T('laedt'))+'</p>')+'<p class="l4schild">'+ESC(wahl('doktor.'+(e.b.guete),pid+heute(glad())))+'</p></div>',kn);
@@ -237,7 +238,7 @@ function karteNeu(){var k=offeneKarte();if(!k||!OFFEN)return;if(OFFEN==='akte'){
 function sortiert(){return alle().sort(function(a,b){return a.b.nr-b.b.nr})}
 function naechster(pid){var L=sortiert(),i;for(i=0;i<L.length;i++)if(L[i].pid===+pid)break;var x=L[(i+1)%L.length];if(x)akte(x.pid,true)}
 var ZIEL={},WUNSCH=null;
-function schicke(art,pid){WUNSCH={art:art,pid:+pid};if(!ZIEL[art]&&art==='table'&&root.L4KHTISCH&&L4KHTISCH.oeffne(+pid))return;X.gehe('hall');if(ZIEL[art])root.setTimeout(function(){ZIEL[art](+pid)},400)}
+function schicke(art,pid){WUNSCH={art:art,pid:+pid};if(!ZIEL[art]&&art==='table'&&root.L4KHTISCH&&L4KHTISCH.oeffne(+pid))return;if(!ZIEL[art]&&art==='other'&&root.L4KHOP&&L4KHOP.oeffne(+pid))return;X.gehe('hall');if(ZIEL[art])root.setTimeout(function(){ZIEL[art](+pid)},400)}
 function bettKarte(s){var nr=s.nr,t=buch().t[nr],q=s.guete;X.karte('kh4-leer-'+nr,'<div class="kh4Akte"><b>'+ESC(T('bett',{b:TX.guete[q],n:s.i+1,e:3+STAT}))+'</b><br><span class="leise">'+ESC(TX.schmutz[schmutz(nr)])+'</span><p class="l4schild">'+ESC(t?T('umriss.schild'):wahl('leer.schild',nr))+'</p><p>'+ESC(t?T('umriss',{d:t[0]}):wahl('leer.'+q,nr))+'</p></div>',[[T('knopf.liste'),liste]]);OFFEN=''}
 
 // ══════ Liste ══════ Filter und Sortierung wie 1.0 (kader-filter.js: Einordnung, Wuchs, Talent, Kampfwert; medic.js WARD_F: Tage im Bett, nur mit Dauerschaden)
