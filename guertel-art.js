@@ -43,7 +43,11 @@ function huefte(z,y,l,c,kante,d){[-12,6].forEach(function(x,i){z.teil('platte',i
 // Kette im Bogen von x0 nach x1, Anfang bei y, tiefster Punkt y+tiefe: Glieder von drei Punkten, dazwischen ein dunkler Ring; die Linie bleibt auch im Steilen geschlossen
 function kette(z,x0,x1,y,tiefe,c){var L=[],u,i,px=null,py=null;for(i=0;i<=120;i++){u=i/120;var X=Math.round(x0+(x1-x0)*u),Y=Math.round(y+tiefe*4*u*(1-u));if(X!==px||Y!==py){L.push([X,Y]);px=X;py=Y}}
  L.forEach(function(p){z.r(p[0]-1,p[1],3,3,z.f.k)});L.forEach(function(p,i){var m=i%4;if(m===3)z.r(p[0],p[1],1,2,tief(c,.4));else{z.r(p[0],p[1],1,2,tief(c,.12));z.r(p[0],p[1],1,1,hell(c,m===1?.4:.15))}})}
-var P={kette:kette,mix:mix,hell:hell,tief:tief,band:band,riemen:riemen,schnalle:schnalle,kreis:kreis,scheibe:scheibe,sonne:sonne,nieten:nieten,platten:platten,reifen:reifen,huefte:huefte};
+// Bild aus Textzeilen: ein Zeichen = ein Bildpunkt, F = {zeichen: farbe}, Leerzeichen und Punkt bleiben frei. rand = Farbe eines Umrisses um die ganze Form (GU8)
+function karte(z,x,y,Z,F,rand){function da(i,j){var c=Z[j]&&Z[j][i];return !!c&&c!==' '&&c!=='.'}var i,j,k;
+ if(rand)for(j=-1;j<=Z.length;j++)for(i=-1;i<=40;i++){k=i;while(k<=40&&!da(k,j)&&(da(k-1,j)||da(k+1,j)||da(k,j-1)||da(k,j+1)))k++;if(k>i){z.r(x+i,y+j,k-i,1,rand);i=k}}
+ for(j=0;j<Z.length;j++)for(i=0;i<Z[j].length;i=k){k=i+1;if(!da(i,j))continue;while(Z[j][k]===Z[j][i])k++;z.r(x+i,y+j,k-i,1,F[Z[j][i]])}}
+var P={karte:karte,kette:kette,mix:mix,hell:hell,tief:tief,band:band,riemen:riemen,schnalle:schnalle,kreis:kreis,scheibe:scheibe,sonne:sonne,nieten:nieten,platten:platten,reifen:reifen,huefte:huefte};
 
 // ── Die 21 Grundgürtel (Entwurf: prototypes/guertel/entwurf.js), Reihenfolge = Güte 0 bis 6 ──
 var G={
