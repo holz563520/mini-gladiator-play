@@ -141,5 +141,5 @@
   const hall=x=>{const w=stimmraum(x);for(let i=0;i<x.length;i++,ort++)w[i]=(.78*x[i]+.4*w[i])*ende(ort);return w;};
   return {mix,spiel,hall};
  }
- (self.AT3STIL=self.AT3STIL||{}).choral={band};
+ (self.AT3STIL=self.AT3STIL||{}).choral={band,gewoelbe};   // gewoelbe: derselbe Hall für satz.js
 })();

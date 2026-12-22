@@ -423,7 +423,20 @@
   ["G","Venter, tace. Dormi iam.","VEN-ter TA-ce DOR-mi IAM","Belly, hush. Sleep now."],
   ["G","Cras videbo patriam.","CRAS vi-DE-bo PA-tri-am","Tomorrow I will see my homeland."],
   ["TGD","Porta dura, audi nos.","POR-ta DU-ra AU-di NOS","Hard gate, hear us."],
-  ["TGD","Crescit inter saxa flos.","CRES-cit IN-ter SA-xa FLOS","A flower grows among the stones."]]}
+  ["TGD","Crescit inter saxa flos.","CRES-cit IN-ter SA-xa FLOS","A flower grows among the stones."]]},
+{"id":"luna","titel":"Luna, Mane (Moon, Stay)","thema":"schlaf","melodie":"satz-luna","satz":[6,9,6,9,9,9,6,9,9,9,6,9],"bed":"abend","selten":1,"kehr":[2,4],"ernst":1,"z":[
+  ["D","Luna, sola nos requiris,","LU-na SO-la NOS re-QUI-ris","Moon, you alone come looking for us,"],
+  ["D","Lenis lucens fessis viris.","LE-nis LU-cens FES-sis VI-ris","shining gently on weary men."],
+  ["D","Omnes eunt, nemo manet:","OM-nes E-unt NE-mo MA-net","Everyone leaves, no one stays:"],
+  ["D","Tua lux nos sola sanet.","TU-a LUX nos SO-la SA-net","may your light alone heal us."],
+  ["TGD","Luna, mane, Luna pia,","LU-na MA-ne LU-na PI-a","Moon, stay, faithful moon,"],
+  ["TGD","Dum patescat nobis via.","DUM pa-TES-cat NO-bis VI-a","until the road opens for us."],
+  ["T","Ferrum tacet, dormit murus,","FER-rum TA-cet DOR-mit MU-rus","The iron is silent, the wall sleeps,"],
+  ["TD","Sub te somnus est securus.","SUB te SOM-nus EST se-CU-rus","beneath you sleep is safe."],
+  ["TGD","Luna, mane, Luna pia,","LU-na MA-ne LU-na PI-a","Moon, stay, faithful moon,"],
+  ["TGD","Dum patescat nobis via.","DUM pa-TES-cat NO-bis VI-a","until the road opens for us."],
+  ["D","Nubes transit, transit fumus:","NU-bes TRAN-sit TRAN-sit FU-mus","Clouds pass, smoke passes:"],
+  ["TGD","Cras redibis. Nos hic sumus.","CRAS re-DI-bis NOS hic SU-mus","Tomorrow you will be back. We are here."]]}
 ],
 "einschuebe":[
  ["le01","leer","G","Master's purse is thin like me.","TGD","Welcome to the company."],

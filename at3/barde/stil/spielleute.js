@@ -74,5 +74,5 @@
   }
   return {mix,spiel,kette:spielt.has('G')?[]:null};
  }
- (self.AT3STIL=self.AT3STIL||{}).spielleute={band};
+ (self.AT3STIL=self.AT3STIL||{}).spielleute={band,klang:{halte,tiefpass,SAITE,ROHR}};   // klang: dieselben Klänge für satz.js
 })();

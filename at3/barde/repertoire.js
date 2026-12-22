@@ -9,12 +9,13 @@
 // liste() → [{id, titel, thema, melodie, wer:[…], bed, ernst}] für Liederbuch und Regie. teil und reim wie in dichter.js, silben auf den Schlägen 0 bis 6, immer 2 Takte. Tempo je Melodie wie melodien.json; freiheit und wiege kommen mit BD12.
 // Texte: sprache/barde-repertoire-en.json, im Browser zuerst texte(json) oder lade(). Lied: bed (Bedingungen), ein (Zeile, vor der ein Einschub stehen darf), kehr (Nummer des Refrainpaars oder Liste davon, sonst das letzte), selten (kommt nur ab und zu dran, höchstens ein Viertel so oft wie ein gewöhnliches Lied, mit 2 noch seltener), ernst (kein Witz dazwischen, nur Einschübe für Gefallene).
 // Freie Lieder (frei, Techno und Rock mit Melodie wild-…): z = [wer, Zeile, teil, reim], beliebig lange Zeilen, eigene Schlagzahl, Noten und Ablauf in wild.json, nie ein Einschub. waehle nimmt sie selten: jedes SELTEN-te Mal, nur wenn alle drei singen dürfen und keines in zuletzt steht.
+// Ausgeschriebene mehrstimmige Lieder (BD22 bis BD24, Melodie satz-…): satz = Länge jeder Zeile in Viertelschlägen, beliebig viele Silben je Zeile, Noten in satz.json, nie ein Einschub, nie andere Instrumente.
 // Lateinische Zeile: [wer, Text, Trennung mit betonten Silben groß, englischer Sinn], im Lied dann laut (Lautschrift je Wort für den Gesang) und sinn.
 // Bedingungen: leer (gold ≤ 0 wie barde.js), reich (gold ab REICH), serie (≥ 3), pech (≤ −3), gefallen, mann, schwer (sk ab 4), rekrut, abend; ! davor = darf nicht gelten.
 // Notausschalter ?bd=0, ?bd10=0: lied und waehle geben null, besetze gibt das Lied unverändert zurück.
 (function(root){
 'use strict';
-var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,tausch:130,vinum:138,quid:112,via:88,seemann:152,'seemann-blau':106,western:86,choral:72},ALLE=['T','G','D'];
+var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,tausch:130,vinum:138,quid:112,via:88,seemann:152,'seemann-blau':106,western:86,choral:72,'satz-luna':111},ALLE=['T','G','D'];
 function aus(){return /[?&]bd(10)?=0(?![0-9])/.test(root.location&&root.location.search||'')}
 function texte(t){if(!t||!t.lieder||!t.einschuebe||!t.silben)throw new Error('barde-repertoire-en.json passt nicht');TX=t;return t}
 function lade(basis){if(TX)return Promise.resolve(TX);return LADT||(LADT=fetch((basis||'')+'sprache/barde-repertoire-en.json').then(function(r){if(!r.ok)throw new Error('barde-repertoire-en.json: '+r.status);return r.json()}).then(texte).catch(function(e){LADT=null;throw e}))}
@@ -61,6 +62,7 @@ function lied(id,seed,lage){
   var min=Math.min.apply(null,E.map(function(e){return alt.lastIndexOf(e[0])}));E=E.filter(function(e){return alt.lastIndexOf(e[0])===min});      // zuerst nie gesungene, sonst der älteste
   var e=E[rnd(E.length)];P.splice(l.ein/2,0,[[e[2],e[3]],[e[4],e[5]],'wit']);paare.push(e[0])}
  var Z=[];P.forEach(function(p,n){var r='ABCDEFG'[n];Z.push(mach(p[0],p[2],r),mach(p[1],p[2],r))});
+ if(l.satz)Z.forEach(function(z,i){var b=l.satz[i],n=z.silben.length;z.takte=b/4;z.schlag=z.silben.map(function(s,j){return Math.round(100*j*(b-1.5)/n)/100})});      // ohne Ton: Silben gleichmäßig über die Zeile
  return{format:'astra-lyrics/1',id:l.id,thema:l.thema,ernst:!!l.ernst,titel:l.titel,zeilen:arten(Z),paare:paare,melodie:l.melodie,bpm:BPM[l.melodie]||100,warnungen:[]}}
 
 function waehle(lage,seed){
@@ -74,7 +76,7 @@ function waehle(lage,seed){
  var summe=0,G=L.map(function(l){var g=4;
   if(f.leer||f.pech||f.reich)g+=l.thema==='lanista'?4:0;if(f.leer&&l.thema==='hunger')g+=4;
   if(f.gefallen)g+=l.ernst?10:0;if(f.abend)g+=/abend/.test(l.bed||'')?8:l.thema==='schlaf'||l.melodie==='wiege'?3:0;
-  if(einschuebe(l,f).length)g+=2;if(alt.indexOf(l.id)>=0)g=Math.ceil(g/4);if(l.selten)g=1;summe+=g;return g});
+  if(einschuebe(l,f).length)g+=2;if(alt.indexOf(l.id)>=0)g=Math.ceil(g/4);if(l.selten)g=l.satz&&f.abend&&/abend/.test(l.bed||'')?4:1;summe+=g;return g});
  var w=wuerfel(String(seed)+'|'+alt.slice(-12).join())(summe);for(i=0;w>=G[i];i++)w-=G[i];return L[i].id}
 
 function besetze(l,wer){
