@@ -121,7 +121,7 @@ function laeufeEcht(K) { const { st, ax, bx, ay, by, eigen, P, WM, RL } = K, W =
 const SK4 = new Map(), seekante = (x, y, r) => { const k = (y * GW + x) * 4 + r; let p = SK4.get(k); if (!p) { const q = root.AT3WG ? root.AT3WG.kanteW(G.W.seed, x, y, r) : [512 + DX[r] * 512, 512 + DY[r] * 512]; SK4.set(k, p = [q[0] / GK.ZF, q[1] / GK.ZF]) } return p };
 
 function auflegenEcht(K, L, n) { const { st, P, WM, X, Y } = K, ende = Math.min(L.length, K.n + n);
-  for (; K.n < ende; K.n++) { const [, im, x, y, w, h, ox, oy, art, ton] = L[K.n], q = st < 2 ? Math.min(3.5, Math.pow(1 / Math.max(.2, Math.cos((y / GH - .5) * Math.PI)), st ? .4 : 1)) : 1, m = punktbild(im, w * q, h, art !== 1 && art !== 4 && !(art === 2 && h < 9), ton), xm = Math.round(X(x) - m.w * ox), ym = Math.round(Y(y) - m.h * oy);
+  for (; K.n < ende; K.n++) { const [, im, x, y, w, h, ox, oy, art, ton] = L[K.n], q = st < 2 && !(st && art === 5) ? Math.min(3.5, Math.pow(1 / Math.max(.2, Math.cos((y / GH - .5) * Math.PI)), st ? .4 : 1)) : 1, m = punktbild(im, w * q, h, art !== 1 && art < 4 && !(art === 2 && h < 9), ton), xm = Math.round(X(x) - m.w * ox), ym = Math.round(Y(y) - m.h * oy);
     if (art === 2 && st > 1) { const a = Math.round(X(x) - m.w * .3), b = a + Math.round(m.w * .8), c = Math.round(Y(y)) - 1; for (let v = Math.max(0, c); v < Math.min(KACHEL, c + (st > 2 ? 2 : 1)); v++) for (let u = Math.max(0, a); u < Math.min(KACHEL, b); u++) { const o = v * KACHEL + u, f = P[o]; P[o] = (255 << 24 | ((f >> 16 & 255) * .62 + 9) << 16 | ((f >> 8 & 255) * .62 + 17) << 8 | ((f & 255) * .62 + 15)) >>> 0 } }
     for (let v = Math.max(0, -ym); v < m.h && ym + v < KACHEL; v++) for (let u = Math.max(0, -xm), i = v * m.w + u, o = (ym + v) * KACHEL + xm + u; u < m.w && xm + u < KACHEL; u++, i++, o++) { const f = m.d[i]; if (f) { P[o] = f; WM[o] = 0 } } }
   return K.n >= L.length }
@@ -189,15 +189,17 @@ function wege({ st, g, X, Y, ax, bx, ay, by }) { if (!st) return; const W = G.W;
     else if (SK.WICHTIG) { const h = klasse > 1, b = (h ? [0, 1.6, 2.4, 3.6] : [0, .8, 1.2, 1.9])[Math.min(st, 3)]; g.strokeStyle = lage ? (h ? '#f6ecd0' : '#e8d3a0') : h ? '#5f3d23' : '#7e5836'; g.lineWidth = lage ? b : b + (h ? 2 : 1.2); if (lage || h || st > 1) weg() }
     else { const b = [0, .8, 1, 2][st] * (klasse > 1 ? 1.35 : 1); if (!lage) { g.strokeStyle = '#a08050'; g.lineWidth = b + [0, .2, .8, 1.4][st]; weg() } else if (st > 1) { g.strokeStyle = '#d8b984'; g.lineWidth = b; weg() } } } }
 
-// Orte, Wahrzeichen, Berge: sammeln, gemalt wird zum Schluss von hinten nach vorn. Eintrag: [Tiefe, Bild, x, y, Breite, Höhe, Fuß x, Fuß y, Art, Ton]; Art 1 Berg, 2 Baum, 3 Ort und Ding, 4 Biomstempel
+// Orte, Wahrzeichen, Berge: sammeln, gemalt wird zum Schluss von hinten nach vorn. Eintrag: [Tiefe, Bild, x, y, Breite, Höhe, Fuß x, Fuß y, Art, Ton]; Art 1 Berg, 2 Baum, 3 Ort und Ding der Skizze, 4 Biomstempel, 5 Stadtsymbol
 function orte(K, L, sperren) { const { st, Z, g, x0, y0, ax, bx, ay, by, X, Y, eigen, fassung } = K, W = G.W, { S, STADT, KERN, MAL, KULTUR } = SK, echt = W.echt, aecker = [];
-  for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) {
-    const i = y * GW + um(x), k = W.anZelle.get(i);
+  const mehr = SK.WICHTIG ? SK.ORTRAND[Math.min(st, 3)] : 0;                                                          // Stadtsymbole ragen weit in die Nachbarkachel: dort eigens danach suchen, sonst wären sie an der Kachelgrenze abgeschnitten
+  for (let y = Math.max(0, ay - mehr); y <= Math.min(GH - 1, by + mehr); y++) for (let x = ax - mehr; x <= bx + mehr; x++) {
+    const i = y * GW + um(x), k = W.anZelle.get(i), aussen = y < ay || y > by || x < ax || x > bx; if (aussen && k == null) continue;
     if (k != null) { const o = W.orte[k], gr = o[1], ab = SK.ORTAB[st];
       if (echt && gr < ab) { const s = SK.ORTAB.findIndex(v => gr >= v); sperren.push([x + (o[3] - Math.floor(o[3])), o[4], [16, 24, 40, 80][s] / M.mp[s] * Z * SK.ORTMASS[gr], gr]) }      // Platz für Orte, die erst näher erscheinen, bleibt schon hier frei: kein Baum muss beim Zoomen weichen
       if (gr >= ab) { const zo = o[5], stil = zo === 9 || zo === 10 || zo === 8 ? 'sand' : zo >= 1 && zo <= 4 ? 'nord' : 'rot', b = [16, 24, 40, 80][st] * SK.ORTMASS[gr], px = x + (o[3] - Math.floor(o[3])); sperren.push([px, o[4], b, gr]);
-      const name = KULTUR[o[6]]?.[3], T = GK.orte[name], id = T && T.groessen && T.groessen[gr], eig = id && ausschnitt(name, typeof id === 'string' ? id : kennungen(id, fassung)[0], 2);
-      if (eig) { const w = T.breite?.[gr] ? T.breite[gr] * Z : b * 1.2; L.push([o[4] + .02, eig, px, o[4], w, w * eig.height / eig.width, .5, .62, 4]) }
+      // Stadtsymbol des Baustils (GK30 bis GK32) Punkt für Punkt in Originalgröße, Fuß = Stadtmitte; auf dem ganzen Globus eigene, vereinfachte Bilder
+      const name = KULTUR[o[6]]?.[3], T = GK.orte[name], e = T && (!st && T.globus?.[gr] || T.groessen?.[gr]), ids = !e ? [] : typeof e === 'string' ? [e] : kennungen(e, fassung), eig = ids.length ? ausschnitt(name, ids[Math.floor(h2(um(x), y, 207) * ids.length)], 2) : null;
+      if (eig) { const bz = [8, 8, 16, 32, 128][Math.min(st, 4)], w = e.breite ? st ? eig.width / bz * Z : eig.width : b * 1.2; L.push([o[4] + .02, eig, px, o[4], w, w * eig.height / eig.width, ...(e.fuss || [.5, .62]), 5]) }
       else { const sb = gr > 2 && (st > 1 && gr > 5 ? STADT : KERN)[o[6]]; L.push([o[4] + .02, sb || S.ort[stil + gr], px, o[4], sb ? b * 1.2 : b, sb ? b * 1.2 * sb.height / sb.width : b * 130 / 170, .5, .62, 3]) }
       if (!SK.WICHTIG && st === 1 && gr >= 4 && [5, 6, 7, 8, 10].includes(zo)) { const mal = g => SK.felder(g, X(px), Y(o[4]), b, gr, um(x), y, (u, v) => lw(x0 + u / Z, y0 + v / Z) > .25); if (echt) aecker.push(mal); else mal(g) } } }
     if ((st > 1 || echt) && k == null) {                   // auf den fernen Stufen nur die Sperrfläche des Wahrzeichens
@@ -208,8 +210,11 @@ function orte(K, L, sperren) { const { st, Z, g, x0, y0, ax, bx, ay, by, X, Y, e
       else if (W.land[i] < 0) { if (W.bio[i] === 1 && w < .07 && lw(m[0], m[1]) < -.35) { e = S.wrack; gr = .75 } }
       else { const P = feld ? (zo === 8 ? MAL[8] : MAL.feld) : !nah && w < .17 ? (h2(um(x), y, 203) < .4 ? MAL.alle : MAL[zo]) : null;
         if (P && P.length && lm > .3 && W.H[i] < 80) { e = P[Math.floor(h2(um(x), y, 202) * P.length)]; gr = nah ? .95 : 1.25 } else if (!nah && lm > .06 && lm < .3 && w > .9) { e = MAL.kueste[w > .95 ? 0 : 1]; gr = w > .95 ? .62 : .5 } }
-      if (e) { const b = Z * gr * (e.breit ? kl(e.breit / 190, .45, 1.1) : 1); if (!nur) L.push([m[1], e, m[0], m[1], b, b * e.height / e.width, .5, .72, 3]); sperren.push([m[0], m[1], b * .8, 0]) } }
+      if (e && e.klein) { const N = { ruine: 4, muehle: 2, mine: 2, leuchtturm: 1 }[e.klein], nr = Math.floor(h2(um(x), y, 208) * N), im = ausschnitt('kleinbauten', e.klein + (st > 2 ? '-n' : '-m') + (N > 1 ? '-' + nr : ''), 2), f = Z / (st > 2 ? 32 : 16);      // eigene Kleinbauten statt der Bodenplatten der Skizze
+        if (im) { if (!nur) L.push([m[1], im, m[0], m[1], im.width * f, im.height * f, .5, .74, 5]); sperren.push([m[0], m[1], Z * .8, 0]) } }
+      else if (e) { const b = Z * gr * (e.breit ? kl(e.breit / 190, .45, 1.1) : 1); if (!nur) L.push([m[1], e, m[0], m[1], b, b * e.height / e.width, .5, .72, 3]); sperren.push([m[0], m[1], b * .8, 0]) } }
     }
+    if (aussen) continue;
     const H = W.H[i], b0 = W.bio[i], hoch = H > 84 || b0 === 8;
     if (W.land[i] > 0 && b0 !== 12 && (hoch || W.zon[i] === 14)) {
       const r = h2(um(x), y, 71); if (r < (hoch ? kl((H - 100) / 160, 0, .42) : 0)) { const zo = W.zon[i], kalt = b0 === 9 || b0 === 7 || H > 170, art = !hoch ? 'huegel' : kalt ? 'schnee' : zo === 9 || zo === 10 || b0 === 3 ? 'braun' : 'fels';
@@ -229,7 +234,7 @@ function baeume(K, L, sperren) { const { st, eigen, RL } = K, W = G.W, { S, BAUM
 
 function auflegen({ st, g, X, Y }, L) { L.sort((a, b) => a[0] - b[0]); g.imageSmoothingEnabled = false;
   for (const [, im, x, y, w, h, ox, oy, art, ton] of L) {
-    const br = (y / GH - .5) * Math.PI, q = st < 2 ? Math.min(3.5, Math.pow(1 / Math.max(.2, Math.cos(br)), st ? .4 : 1)) : 1, m = klar(im, w * q, h, art !== 1 && art !== 4 && !(art === 2 && h < 9), ton);
+    const br = (y / GH - .5) * Math.PI, q = st < 2 && !(st && art === 5) ? Math.min(3.5, Math.pow(1 / Math.max(.2, Math.cos(br)), st ? .4 : 1)) : 1, m = klar(im, w * q, h, art !== 1 && art < 4 && !(art === 2 && h < 9), ton);
     if (art === 2 && st > 1) { g.fillStyle = 'rgba(40,44,24,.38)'; g.fillRect(Math.round(X(x) - m.width * .3), Math.round(Y(y)) - 1, Math.round(m.width * .8), st > 2 ? 2 : 1) }
     g.drawImage(m, Math.round(X(x) - m.width * ox), Math.round(Y(y) - m.height * oy)) } }
 

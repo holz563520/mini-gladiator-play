@@ -9,7 +9,7 @@ laden('gk.js', 'gelaende.js', 'relief.js', 'skizze/skizze.js', 'streu.js', 'male
 let start = null, A = null, seed = 0; const biome = new Map(), stile = new Map();
 
 async function anfangen(d) {
-  seed = d.seed; const [stil, farben, staedte, dinge] = await Promise.all([hole('skizze/stil.json').then(r => r.json()), hole('farben.json').then(r => r.json()), bild('skizze/staedte.webp'), bild('skizze/dinge.webp')]);
+  seed = d.seed; const [stil, farben, staedte, dinge] = await Promise.all([hole('skizze/stil.json').then(r => r.json()), hole('farben.json').then(r => r.json()), /[?&]gk(1f|3[012])=0/.test(V) ? bild('skizze/staedte.webp') : null, bild('skizze/dinge.webp')]);
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); if (d.probe?.mp) GK.maler.mp = d.probe.mp; GK.maler.farbtafel(d.probe?.pal || [...farben.spielfeld, ...farben.at3].map(hex)); GK.skizze.laden(stil, staedte, dinge) }
 function weltRechnen() { if (!self.AT3WG) laden('../weltgen.js', '../ortsnamen.js', '../orte.js', '../startplatz.js'); self.ON = self.AT3ORTSNAMEN; const e = GK.gelaende.erzeugen(seed, { G: AT3WG, O: AT3ORTE, ON: AT3ORTSNAMEN, SP: AT3STARTPLATZ }); A = e.A; return e.erde }
 function erde(e) { if (e.welt && !self.AT3WG && GK.schalter(2, V)) laden('../weltgen.js'); GK.gelaende.setze(e, GK.skizze.FARBE); postMessage({ art: 'bereit', lut: GK.maler.LUT }) }
@@ -26,7 +26,7 @@ async function auftrag(d) {
   else if (d.art === 'erde') { await start; erde(d.erde) }
   else if (d.art === 'reiche') { if (!A) { weltRechnen() } laden('reichdaten.js'); const e = await (await hole('../sprache/en.json')).json(); postMessage({ art: 'reiche', daten: GK.reichdaten.rechne(A, seed, e.texte || e, laden) }) }
   else if (d.art === 'kachel') {
-    await Promise.all([...GK.maler.zonen(d.st, d.x, d.y)].map(biom)); await Promise.all(GK.STILE.map(ortstil));
+    await Promise.all([...GK.maler.zonen(d.st, d.x, d.y)].map(biom)); await Promise.all([...GK.STILE.map(ortstil), GK.maler.tafeln.kleinbauten || tafel('kleinbauten').catch(() => { })]);
     // in Zeitanteilen von 12 ms: Dazwischen kommt der Kern an die Reihe, auf Handys mit zwei Kernen bleibt der Hauptkern flüssig
     let ms = 0, im; try { const a = GK.maler.auftrag(d.st, d.x, d.y); for (;;) { const t0 = performance.now(), fertig = a.schritt(12); ms += performance.now() - t0; if (fertig) break; await pause() } im = a.bild() } catch (x) { postMessage({ art: 'fehler', text: `Kachel ${d.key}: ${x.message || x}` }); im = GK.maler.not(d.st, d.x, d.y) }      // ein Fehler im Maler darf die Karte nicht anhalten
     const b = await createImageBitmap(im, { premultiplyAlpha: 'none' }); postMessage({ art: 'kachel', key: d.key, st: d.st, b, ms }, [b]);

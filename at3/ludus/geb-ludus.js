@@ -5,7 +5,7 @@
 //   Der Turm (großes Teil, auch in der Übersicht) ist EIN Bild, das in waagrechten Streifen versetzt wird; NEIGE ist die zuletzt gemalte Neigung, alles am Turm hängt daran (vers).
 //   Bis er angemeldet ist, steht er als festes Bild gb8-turm da. Nachts ruht der Korb, dafür wird oben der Nachttopf geleert (Do Not Look Up).
 // · Der Lanista ist nur die Originalfigur auf dem Feld: oben sieht man nie jemanden, nur was herausfliegt.
-// · Auf dem Dach über dem Namensschild dreht sich groß die Titelmünze aus dem Intro (vorn ARENA THEORY III, hinten der Schädel), auch in der Übersicht. Bildstreifen ludus-muenze.png, vom Film selbst gezeichnet (tools/gb8-muenze.cjs). Aus mit ?gb8m=0.
+// · Auf dem Dach über dem Namensschild dreht sich groß die erste Münze aus dem Intro (vorn der Sieger, ADHVC VIVIT · VICTOR, hinten der Schädel, VIXIT), langsam, auch in der Übersicht. Bildstreifen ludus-muenze.png aus der Prägung des Films (tools/gb8-muenze.cjs). Aus mit ?gb8m=0.
 // Texte sprache/geb-ludus-en.json. Nichts im Spielstand. Notausschalter ?gb8=0. Werkzeug tools/gb-haus.cjs gb8, Test tests/at3-gb8.cjs.
 (function(root){
 'use strict';
@@ -172,9 +172,9 @@ var LAUBENTEILE=[
 ];
 LAUBENTEILE[3]=function(g,H){tafel(g,1451,756,38,[H.t('schritt1'),H.t('schritt2')],{f:'#c8503a',c:'#fff0d0',s:19,k:.03})};
 
-// ══════ Münze ══════ s Seite und n Bilder des Streifens, x Mitte, y oben; UM Sekunden je Drehung. Wo man Schrift oder Schädel sieht, dreht sie sich langsamer
-var MUENZE={s:72,n:36,x:1355,y:631,um:7,an:!/[?&]gb8m=0(?![0-9])/.test(root.location&&root.location.search||''),bild:null};
-function muenzBild(t){var w=((t/MUENZE.um)%1+1)%1;w-=.6*Math.sin(w*4*PI)/(4*PI);return Math.round(w*MUENZE.n)%MUENZE.n}
+// ══════ Münze ══════ s Seite und n Bilder des Streifens, x Mitte, y oben; UM Sekunden je Drehung. Von vorn und hinten dreht sie sich langsamer. Neu gemalt wird nur so oft, wie das Bild wechselt
+var MUENZE={s:72,n:36,x:1355,y:631,um:12,an:!/[?&]gb8m=0(?![0-9])/.test(root.location&&root.location.search||''),bild:null};
+function muenzBild(t){var w=((t/MUENZE.um)%1+1)%1;w-=.35*Math.sin(w*4*PI)/(4*PI);return Math.round(w*MUENZE.n)%MUENZE.n}
 if(MUENZE.an&&root.Image)MUENZE.bild=(function(){var q=root.document&&root.document.currentScript&&root.document.currentScript.src||'';return new Promise(function(ok){var im=new root.Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=q.replace(/geb-ludus\.js/,'ludus-muenze.png')})})();else MUENZE.an=false;
 
 // ══════ Bewegtes ══════
@@ -263,7 +263,7 @@ function leben(H){HX=H;TEILE.forEach(function(T){streifen(H,T)});
    for(var i=0;i<n;i++){var v=a/(1.7+hs(i)*1.2)-hs(i*4)*.15;if(v<0||v>1)continue;var x=1306+hs(i*3+n)*72+Math.sin(v*9+i)*4,y=766+v*88,f=Math.floor(t*4+i)&1;R(g,x,y,f?5:3,1,STROH[i%3]);if(!f)R(g,x+2,y+1,2,1,'#8a6624')}}});
  // Die Münze aus dem Intro steht auf einer Spindel über dem Namensschild, vor der Wäscheleine
  if(MUENZE.an)MUENZE.bild.then(function(im){if(!im)return;var S=MUENZE.s,c=null;HT.bau(function(){c=HT.blatt(S*MUENZE.n,S);c.getContext('2d').drawImage(im,0,0)});
-  teil({id:'muenze',gross:true,rang:0,fps:12,fy:829.08,rect:{x:MUENZE.x-S/2,y:MUENZE.y,w:S,h:S+7},male:function(g,t){var v=T1.vorhang||(T1.vorhang=teilVon('vorhang')),x=MUENZE.x,u=MUENZE.y+S;tempo('muenze',v&&v.zu?12:4);
+  teil({id:'muenze',gross:true,rang:0,fps:4,fy:829.08,rect:{x:MUENZE.x-S/2,y:MUENZE.y,w:S,h:S+7},male:function(g,t){var v=T1.vorhang||(T1.vorhang=teilVon('vorhang')),x=MUENZE.x,u=MUENZE.y+S;tempo('muenze',v&&v.zu?4:2);
    linie(g,x-22,u+1,x-5,u+4,O,3);linie(g,x+20,u+1,x+4,u+4,O,3);linie(g,x-21,u+2,x-5,u+5,HOLZ,1);linie(g,x+21,u+2,x+5,u+5,HOLZ,1);R(g,x-7,u+1,14,6,O);R(g,x-6,u+2,12,4,GOLD);R(g,x-6,u+2,12,1,'#fff2a8');R(g,x-6,u+5,12,1,'#a8741c');R(g,x-3,u-2,6,4,O);R(g,x-2,u-2,4,4,EISEN[1]);
    g.drawImage(c,muenzBild(t)*S,0,S,S,x-S/2,MUENZE.y,S,S)}})});
  // Nacht: Stall dunkel, oben brennt jede Kerze, die unten fehlt
