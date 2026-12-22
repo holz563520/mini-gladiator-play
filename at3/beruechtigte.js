@@ -22,7 +22,9 @@ function kl(x,a,b){return Math.max(a,Math.min(b,x))}
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function setzeDaten(D,T){DA=D;TX=T}
 function an(){return !AUS&&!!DA&&!!TX}
-function gefallene(){var G=root.AT3SPIEL&&root.AT3SPIEL.glad;return G&&G.ang&&G.ang.boss||[]}
+function gefallene(){var G=root.AT3SPIEL&&root.AT3SPIEL.glad,L=G&&G.ang&&G.ang.boss||[],Z=vergeben();return Z.length?L.concat(Z.filter(function(id){return L.indexOf(id)<0})):L}
+// BO0: Solange die Geschichte der zehn Bosse läuft, führt keiner von ihnen einen Posten oder eine Karawane (Liste sperre aus bossquest.js)
+function vergeben(){try{var S=root.AT3SPIEL,K=S&&S.kern&&S.kern(),q=K&&K.zustand&&K.zustand.bossquest;return q&&Array.isArray(q.sperre)?q.sperre:[]}catch(e){return[]}}
 
 // ── Wer führt? id wie in angriffziel.js: 'a'+Zelle+'.'+Art (Außenposten), 'k'+Platz+'.'+Kennung (Karawane) ──
 function fuer(seed,art,id,weg){var je=an()&&DA.je[art],m=/^[ak](\d+)\.(\d+)$/.exec(String(id));if(!je||!m||typeof seed!=='number')return null;
