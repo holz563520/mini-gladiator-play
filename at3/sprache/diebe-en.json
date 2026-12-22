@@ -84,6 +84,55 @@
    "other-purse": ["Somebody else’s purse", "Small world. Smaller purse."]
   }
  },
+ "td4": {
+  "tippen": [
+   "Never seen him before. He sleeps in my barracks by accident.",
+   "I am admiring the architecture. Of that purse.",
+   "Working? Me? I am strolling. Professionally.",
+   "Those are my hands. I know where they are. You should not.",
+   "I only came to return something. Later.",
+   "My disguise is perfect. My own mother picked my pocket.",
+   "Nice weather. Nice coat. Nice lining.",
+   "I am with the other fellow. What other fellow? I am alone."
+  ],
+  "beobachten": [
+   "Left pocket. Always the left pocket.",
+   "He counts it in public. Bless him.",
+   "That one owes money. Look how he walks.",
+   "Heavy purse, light head. Lovely."
+  ],
+  "folgen": [
+   "Do not mind me. I also walk.",
+   "What a coincidence. I also stop here.",
+   "Lovely wall. I have always liked walls.",
+   "I am not following you. I am ahead of you, but behind."
+  ],
+  "schreck": [
+   "He looked at me! He LOOKED at me!",
+   "That was the guard! Or a post!",
+   "They know! What do they know?",
+   "Run first. Find out why later."
+  ],
+  "uebung": [
+   "Practice run. Chase me. Be angrier.",
+   "Pretend I took your purse. Where is your purse?",
+   "Ready? If I trip, it was planned.",
+   "Last time you caught me. That was not the idea."
+  ],
+  "uebungJ": [
+   "Thief! Was that convincing?",
+   "Give it back! Give what back?",
+   "I should be the one running. I have the purse.",
+   "Stop! No, wait. Do not stop."
+  ],
+  "verloren": [
+   "Gone. And so is my breath.",
+   "Excuse me, barrel. Seen anyone?",
+   "He was fat, thin, tall and had a beard. Possibly.",
+   "He went that way. Or he is that statue.",
+   "I will wait here. He must come out and apologise."
+  ]
+ },
  "platz": {
   "name": "LOST & FOUND",
   "unter": [
