@@ -446,7 +446,7 @@ function offen(){var e=kartEl();return KA&&e&&!e.hidden&&e.dataset.id==='mv7b-oc
 function narben(d){var h=hh(d.id||d.nr),L=[],F=TX&&TX.narbe||{};function n(k,p){var s=F[k];if(Array.isArray(s))s=s[h%s.length];if(s)L.push(String(s).replace(/\{(\w+)\}/g,function(m,q){return p&&p[q]!=null?p[q]:m}))}
  n('fang');if((d.fuhren|0)>=1)n('joch');if((d.fuhren|0)>=4)n('weg');if((d.gebockt|0)>0)n('bock',{n:d.gebockt});if(d.form==='ox'){var s2=null;LOG.forEach(function(x){if(x&&x.was==='snip'&&x.id===d.id&&s2==null)s2=x.tag});n('schnitt',{tag:s2!=null?s2+1:'?'})}
  if((d.hunger|0)>0)n('hunger');return L}
-function ort(d,o){if(d.wohnt==='road')return t('ort.road',{n:d.karre||'?'});if(d.wohnt==='beastrium')return t('ort.beast');if(o&&o.st==='ring')return t('ort.ring',{n:o.ring+1});if(o&&o.heim)return t(o.heim.art==='pen'?'ort.pen':'ort.box',{n:o.heim.nr});return t('ort.stall')}
+function ort(d,o){if(d.suche)return t('ort.suche');if(d.wohnt==='road')return t('ort.road',{n:d.karre||'?'});if(d.wohnt==='beastrium')return t('ort.beast');if(o&&o.st==='ring')return t('ort.ring',{n:o.ring+1});if(o&&o.heim)return t(o.heim.art==='pen'?'ort.pen':'ort.box',{n:o.heim.nr});return t('ort.stall')}
 function wert(k,v){return '<dt>'+ESC(t(k))+'</dt><dd>'+v+'</dd>'}
 function kartNeu(){var e=kartEl();if(!e||!TX||!KA)return;if(!e.hidden&&e.dataset.id&&e.dataset.id!=='mv7b-ochse'){KA=null;return}
  if(KA.liste){var L=ALLE.slice().sort(function(a,b){return a.nr-b.nr}),h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(t('stall.titel'))+'</b><br><span class="leise">'+ESC(t('stall.sub',{n:L.length}))+'</span>';
@@ -454,7 +454,7 @@ function kartNeu(){var e=kartEl();if(!e||!TX||!KA)return;if(!e.hidden&&e.dataset
   e.innerHTML=h;e.hidden=false;e.dataset.id='mv7b-ochse';zuKnopf(e);klicks(e);return}
  var d=null;ALLE.forEach(function(x){if(x.nr===KA.nr)d=x});var o=OCHS[KA.nr];if(!d&&o)d=o.daten;if(!d){e.hidden=true;KA=null;return}
  var weg=d.wohnt==='road'||o&&!!o.job,h='<button class="l4zu" aria-label="Close">×</button><div class="mv7bkopf"><canvas class="mv7bbild" width="120" height="84"></canvas><div><b>'+ESC(d.name)+'</b><br><span class="leise">'+ESC(d.rasseName+' · '+d.formName)+'</span><br><span class="leise">'+ESC(d.gruppe||'')+'</span></div></div>';
- h+='<p class="satz">'+ESC(o?t('st.'+zustand(o),{n:o.job?o.job.nr:d.karre||'?'}):t(d.wohnt==='road'?'st.fort':'st.beast',{n:d.karre||'?'}))+'</p>';
+ h+='<p class="satz">'+ESC(d.suche?t('st.suche'):o?t('st.'+zustand(o),{n:o.job?o.job.nr:d.karre||'?'}):t(d.wohnt==='road'?'st.fort':'st.beast',{n:d.karre||'?'}))+'</p>';
  h+='<dl class="mv5dl">'+wert('k.ort',ESC(ort(d,o)))+wert('k.kampf',ESC(t('k.schaedel',{n:d.skulls})+' · '+t('k.joch',{n:d.yokes})))+wert('last',ESC(t('einheiten',{n:d.last})))+wert('k.weit',ESC(t('k.km2',{a:d.kmAllein,p:d.kmTag})))+
   wert('k.bock',ESC(t('k.jestunde',{n:d.bock})))+wert('k.erf',ESC(d.erf+' %'))+wert('muede',ESC(t(d.muede>=50?'m.hoch':d.muede>=20?'m.mittel':'m.niedrig')+' ('+d.muede+')'))+wert('k.heu',ESC(t('k.heuN',{n:d.heu})+(d.hunger?' · '+t('k.hungerN',{n:d.hunger}):'')))+
   wert('k.fuhren',ESC(t('k.fuhrenN',{n:d.fuhren|0,b:d.gebockt|0})))+wert('k.fang',ESC(t('k.tag',{n:(d.tag|0)+1})))+'</dl>';

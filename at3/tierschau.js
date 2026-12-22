@@ -29,6 +29,7 @@ function P(){if(root.AT3TIERSCHAU_PLAETZE)return root.AT3TIERSCHAU_PLAETZE;if(ty
  if(typeof importScripts==='function'){try{importScripts('tierschau-plaetze.js'+((root.location&&root.location.search)||''))}catch(e){return null}return root.AT3TIERSCHAU_PLAETZE||null}return null}      // N12k3c: auch im Weltkern
 function lage(bau,dreh){var p=P();if(!p||BAUTEN.indexOf(bau)<0)return null;return p[bau+'-'+DREH[(dreh|0)&3]]||null}
 function istTier(t){return !!t&&typeof t==='object'&&typeof t.id==='string'&&t.id.length>0&&t.id.length<=40&&ARTEN.hasOwnProperty(t.art)}
+function tierart(t){var T=root.AT3TIERE||(typeof module!=='undefined'&&module.exports?require('./tiere.js'):null);return T&&t.wa!=null&&T.D().arten[t.wa]||null}      // TF3b
 // Gefangene Tiere des Spielstands (nur gefangen, Regel 24): Hunde aus dem Zwinger (z.dwi.zw: [Kennung, Name, Seed, Stufe, …]), andere aus z.tsc.tiere.
 function gefangene(z){var L=[];if(AUS||!z)return L;
  var zw=z.dwi&&Array.isArray(z.dwi.zw)?z.dwi.zw:[];
@@ -36,7 +37,8 @@ function gefangene(z){var L=[];if(AUS||!z)return L;
  var ts=z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:[];
  var ost=z.ost&&z.ost.t||{};      // MV7a: Rinder im Stall oder auf einer Fuhre wohnen nicht im Beastrium
  ts.forEach(function(t){var o=ost[t.id];if(istTier(t)&&t.gefangen===1&&!(t.joch>0&&!/[?&]t6b=0/.test(loc))&&!(o&&(o.o===1||o.k>0))){L.push({id:t.id,art:t.art,name:String(t.name||'').slice(0,40),seed:t.seed>>>0,stufe:t.stufe|0,quelle:'fang',kb:Array.isArray(t.kb)?[t.kb[0]|0,t.kb[1]|0]:null});      // T6a: Kampfbilanz
-  if(t.leit===1)L[L.length-1].leit=1}});                                       // L3b: Leittier (wildfang.js) weitergeben, Mähnenlöwe in loewe-kaefig.js
+  if(t.leit===1)L[L.length-1].leit=1;var s=t.art==='katze'||t.art==='baer'?tierart(t):null;if(s&&s.quelle&&s.quelle.datei===t.art+'.js'&&s.id!=='loewe'&&s.id!=='baer'){L[L.length-1].sorte=s.id;L[L.length-1].an=s.name}}});      // TF3b: Art mitgeben, sonst gälte jede Katze als Löwe
+                                       // L3b: Leittier (wildfang.js) weitergeben, Mähnenlöwe in loewe-kaefig.js
  return L}
 // Belegung: je Käfig höchstens ein Tier; jedes Tier in den kleinsten freien Käfig, der seine Art nimmt (gleiche Klasse zuerst), in fester Reihenfolge
 // (Tiere nach Kennung). Ein Tier steht in höchstens einem Bau: vergeben = Kennungen, die schon woanders stehen. Ergebnis {käfig: tier}, Rest in „ohne“.
@@ -154,7 +156,7 @@ var GAESTE={ist:istBau,start:gStart,schritt:gSchritt,lage:gLage,sicht:function(v
  zaehlen:function(a){return{drin:DRIN[a]|0,besuche:BESUCHE[a]|0}},neu:function(){DRIN={};BESUCHE={};SEEN=new Map();BC={t:-1,z:null,R:null}},an:function(x){AUS_C=!x}};
 // Kurzfassung für Karte und Objektkarte (Frage „tierschau“ an den Weltkern)
 function kurz(z){if(AUS_C||!z)return null;var k=z.kb,PB=root.AT3PARKBETRIEB,T=gefangene(z),L=alleBelegt(z).map(function(e){var p={};
-  for(var cid in e.bel){var t=e.bel[cid];p[cid]={id:t.id,art:t.art,name:t.name,seed:t.seed,stufe:t.stufe};if(t.kb)p[cid].kb=t.kb;if(t.leit)p[cid].leit=1}    // L3b: Leittier mitgeben
+  for(var cid in e.bel){var t=e.bel[cid];p[cid]={id:t.id,art:t.art,name:t.name,seed:t.seed,stufe:t.stufe};if(t.kb)p[cid].kb=t.kb;if(t.leit)p[cid].leit=1;if(t.sorte){p[cid].sorte=t.sorte;p[cid].an=t.an}}    // L3b: Leittier mitgeben
   return{a:e.a,bau:e.b.id,x:um(k.x0+e.b.x),y:k.y0+e.b.y,dreh:e.b.dreh&3,p:p,kaefige:e.L.kaefige.length,drin:DRIN[e.a]|0,besuche:BESUCHE[e.a]|0,pfleger:pflegerLage(e.L,e.bel,e.a,z.tick).was}});
  return{tick:z.tick,L:L,gefangen:T.length,preis:PB&&PB.ATTR_PREIS!=null?PB.ATTR_PREIS:1}}
 // ── Karte (Hauptkern): Tiere zeichnen, Tier antippen, Objektkarte von Menagerie und Beastrium. spiel.js lädt diese Datei, sobald ein Bau fertig ist, und ruft
@@ -197,7 +199,7 @@ var LWK_AUS=/[?&]l3b4=0/.test((root.location&&root.location.search)||''),LWK_LAD
 function lwkBild(A,t,links){if(LWK_AUS||t.art!=='katze')return null;if(root.AT3LOEWEKAEFIG)return root.AT3LOEWEKAEFIG.kaefigBild(A,t,links);if(LWK_LADE||!root.document)return null;LWK_LADE=true;
  var s=document.createElement('script');s.src='loewe-kaefig.js'+(root.location.search||'');s.onload=function(){if(KLA)KLA.plan()};document.head.appendChild(s);return null}
 // L3b: Artname für Tierkarte und Bauliste: gefangener Löwe „Lion“/„Lioness“ aus loewe-kaefig.js (geladen, sobald ein Löwe im Bild war), sonst wie bisher
-function artText(t){var n=!LWK_AUS&&t.art==='katze'&&root.AT3LOEWEKAEFIG&&root.AT3LOEWEKAEFIG.artName?root.AT3LOEWEKAEFIG.artName(t):null;return n||tx('art.'+t.art)}
+function artText(t){var n=!LWK_AUS&&t.art==='katze'&&root.AT3LOEWEKAEFIG&&root.AT3LOEWEKAEFIG.artName?root.AT3LOEWEKAEFIG.artName(t):null;return n||t.an||tx('art.'+t.art)}
 // Zeichnen (weltkarte.js ruft je Bild): true = ein Tier im Bild geht (weiter zeichnen)
 function malen(A,CX,CY,Z,W,H){KLA=A;KTIERE=[];KSICHT=false;if(AUS_C||!KD||!KD.L)return false;var cam=A.cam(),tk=A.tick(),g=A.g,geht=false,t=performance.now();
  for(var a=0;a<KD.L.length;a++){var e=KD.L[a],L=lage(e.bau,e.dreh);if(!L)continue;var mx=e.x+L.w/2,my=e.y+L.h/2;mx+=Math.round((cam.x-mx)/A.WX)*A.WX;

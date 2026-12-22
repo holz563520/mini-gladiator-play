@@ -24,7 +24,9 @@ function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.export
 function h32(seed,a,s){var h=2166136261,i,t=seed+':'+a+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function tagVon(z){return Math.floor((z.tick|0)/TAG)}
 function liste(z){return z&&z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:null}
-function kann(t){return !!t&&t.gefangen===1&&typeof t.id==='string'&&D().kampfart.hasOwnProperty(t.art)}
+function kann(t){return !!t&&t.gefangen===1&&typeof t.id==='string'&&D().kampfart.hasOwnProperty(t.art)&&(t.art!=='katze'||istLoewe(t))}
+// TF3b: Der Kampfkern kennt als Katze nur den Löwen; andere gefangene Raubkatzen kämpfen nicht in der Grube (ohne Artnummer: alter Eintrag, Löwe)
+function istLoewe(t){var T=t.wa==null?null:TI(),s=T&&T.D().arten[t.wa];return !s||s.id==='loewe'||!s.quelle||s.quelle.datei!=='katze.js'}
 function fit(z,t){return kann(t)&&tagVon(z)>=(t.wund|0)}
 function stufe(t){var s=t.stufe|0;return s<0?0:s>6?6:s}
 // Kampffähige eigene Tiere (Reihenfolge wie in z.tsc.tiere)

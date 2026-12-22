@@ -17,6 +17,7 @@
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'';
 var AUS=/[?&](mv|mv7a)=0\b/.test(Q);
+var SUCHE=6;      // TF3b: o.k = 1–5 Karre einer Fuhre, 6 = zieht den Karren des Suchtrupps (heimbringen.js)
 var STAND=1,TAG=12000,M31=2147483647,MAX_T=64,MAX_LOG=12,HAY='hay';
 var DAT=null;
 function lade(){if(NODE)return require('./daten/ochsen.json');var x=new XMLHttpRequest();x.open('GET','daten/ochsen.json'+Q,false);x.send();return JSON.parse(x.responseText)}
@@ -63,6 +64,9 @@ function zug(t,o){var r=D().R[rasseVon(t)];if(!r)return null;var F=r[form(o)],a=
  var mud=1-Z.mudeTempo*Math.min(100,o.m)/100;return{r:r,F:F,a:a,km:E.km*a*mud,kmPaar:P.km*a*mud,bock:E.bock,Fz:E.F*a,heu:F.einzeln.fertig.heu}}
 function stall(z){var B=[],P=[];rinder(z).forEach(function(t){var o=ist(z,t.id);if(o.o===1&&!o.k)(riese(t)?P:B).push(t.id)});return{boxen:B,pferch:P}}
 function platz(z,t){var S=stall(z);return riese(t)?S.pferch.length<Z.pferch:S.boxen.length<Z.boxen}
+// TF3b: frisch gefangenes Rind gleich in den Stall (heimbringen.js). Wer unterwegs ist, behält seinen Platz. false = voll
+function einstallen(z,id){var t=tierVon(z,id);if(AUS||!t||!rasseVon(t))return false;var r=riese(t),n=0;rinder(z).forEach(function(u){if(u.id!==id&&ist(z,u.id).o===1&&riese(u)===r)n++});if(n>=(r?Z.pferch:Z.boxen))return false;
+ var o=eintrag(z,id);o.o=1;z.ost.q++;logDazu(z,{tag:tagVon(z),id:id,name:t.name,was:'stall'});return true}
 function melde(z,art,id,grund){var u=z.ost||(z.ost=neu(z));u.meld={n:((u.meld&&u.meld.n)|0)+1,tick:z.tick,art:art,id:id,ok:grund?0:1,grund:grund||''};u.q++}
 function logDazu(z,e){var u=z.ost;u.log.unshift(e);if(u.log.length>MAX_LOG)u.log.pop()}
 function parkLos(t){if(t.joch!=null){delete t.joch;delete t.jh}}      // aus dem Park-Joch (zugtier.js) lösen
@@ -108,7 +112,7 @@ function tag(z){if(AUS)return;var R=rinder(z);if(!R.length&&!z.ost)return;var u=
 // ── Auskunft ──
 function eins(z,t){var o=ist(z,t.id),r=rasseVon(t),w=zug(t,o),R=D().R[r],F=R[form(o)],T=team(z,[nrVon(t.id)]);
  return{id:t.id,nr:nrVon(t.id),name:String(t.name||'?').slice(0,40),rasse:r,rasseName:R.name,gruppe:R.gruppe,form:form(o),formName:o.f?'Ox':'Bull',
-  wohnt:o.k?'road':o.o===1?(R.riese?'pen':'stall'):'beastrium',zug:o.a,karre:o.k,muede:o.m,liegt:o.m>=Z.liegt?1:0,hunger:o.h,erf:o.e,fuhren:o.n,gebockt:o.b,
+  wohnt:o.k?'road':o.o===1?(R.riese?'pen':'stall'):'beastrium',zug:o.a,karre:o.k===SUCHE?0:o.k,suche:o.k===SUCHE?1:0,muede:o.m,liegt:o.m>=Z.liegt?1:0,hunger:o.h,erf:o.e,fuhren:o.n,gebockt:o.b,
   skulls:F.skulls,yokes:F.yokes,kmTag:Math.round(w.kmPaar*10)/10,kmAllein:Math.round(w.km*10)/10,bock:Math.round(w.bock*100)/100,heu:Math.max(1,Math.ceil(w.heu/Z.heuKg)),
   last:T?T.last:0,tempo:T?T.tf:0,riese:R.riese,park:t.joch>0?t.joch:0,frei:frei(z,nrVon(t.id)),tag:t.tag|0}}
 function ochsen(z){if(!z)return{tiere:[],stall:{boxen:[],pferch:[],max:[Z.boxen,Z.pferch]}};var L=rinder(z).filter(function(t){return !!rasseVon(t)}).map(function(t){return eins(z,t)}),S=stall(z);
@@ -118,14 +122,14 @@ function meld(z){var u=z&&z.ost;if(!u)return null;return{q:u.q,n:Object.keys(u.t
 function nichtImPark(z,id){var o=z&&z.ost&&z.ost.t[id];return !!o&&(o.o===1||o.k>0)}
 
 // ── Spielstand ──
-var FELD=['o','f','a','m','e','h','k','n','b'],GR={o:1,f:1,a:1,m:100,e:100,h:99,k:5,n:M31,b:M31};
+var FELD=['o','f','a','m','e','h','k','n','b'],GR={o:1,f:1,a:1,m:100,e:100,h:99,k:SUCHE,n:M31,b:M31};
 function stand(u){return u?JSON.parse(JSON.stringify({format:STAND,tag:u.tag,q:u.q,t:u.t,meld:u.meld,log:u.log})):null}
 function ausStand(d){if(!d||d.format!==STAND||!d.t||typeof d.t!=='object')return null;var u=neu();u.tag=G(d.tag,-1,M31)?d.tag:-1;u.q=G(d.q,0,M31)?d.q:0;var n=0;
  for(var id in d.t){if(n>=MAX_T||!/^w\d{1,9}$/.test(id))continue;var x=d.t[id],o={};if(!x||typeof x!=='object')continue;FELD.forEach(function(k){o[k]=G(x[k],0,GR[k])?x[k]:k==='e'?Z.frisch:0});u.t[id]=o;n++}
  if(Array.isArray(d.log))u.log=JSON.parse(JSON.stringify(d.log.slice(0,MAX_LOG)));if(d.meld&&typeof d.meld==='object')u.meld=JSON.parse(JSON.stringify(d.meld));return u}
 function abdruck(u,f){if(!u)return;f(-7707);f(u.tag);var K=Object.keys(u.t).sort();f(K.length);K.forEach(function(id){f(nrVon(id));FELD.forEach(function(k){f(u.t[id][k]|0)})})}
 
-var OS={ARTEN:ARTEN,Z:Z,neu:neu,befehl:befehl,tag:tag,frei:frei,team:team,los:los,heim:heim,lebt:lebt,name:name,ochsen:ochsen,meld:meld,nichtImPark:nichtImPark,
+var OS={ARTEN:ARTEN,Z:Z,SUCHE:SUCHE,einstallen:einstallen,neu:neu,befehl:befehl,tag:tag,frei:frei,team:team,los:los,heim:heim,lebt:lebt,name:name,ochsen:ochsen,meld:meld,nichtImPark:nichtImPark,
  stand:stand,ausStand:ausStand,abdruck:abdruck,daten:D,setzeDaten:setzeDaten,rasseVon:rasseVon,get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(NODE)module.exports=OS;else root.AT3OCHSENSTALL=OS;
 })(typeof self!=='undefined'?self:this);

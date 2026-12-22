@@ -22,8 +22,11 @@ var STAND=1, TAG=12000, ST=64, SX=9600, SY=4800, GEBIET=1, CACHE=9, MAX_FALLEN=4
 var DAT=null;
 function lade(){if(typeof module!=='undefined'&&module.exports)return require('./daten/wildfang.json');
  var x=new XMLHttpRequest();x.open('GET','daten/wildfang.json'+(root.location&&root.location.search||''),false);x.send();return JSON.parse(x.responseText)}
-function D(){if(!DAT)DAT=lade();return DAT}
-function setzeDaten(j){DAT=j;return DAT}
+// TF3b: Käfige für alle übrigen Bären und Raubkatzen (daten kaefigTF3b), Notausschalter ?tf=0, ?tf3=0, ?tf3b=0
+var TF3B=!(root.location&&/[?&]tf(3b?)?=0(?![0-9])/.test(root.location.search||''));
+function mitKaefigen(j){return j&&j.kaefigTF3b&&TF3B?Object.assign({},j,{kaefig:Object.assign({},j.kaefig,j.kaefigTF3b)}):j}
+function D(){if(!DAT)DAT=mitKaefigen(lade());return DAT}
+function setzeDaten(j){DAT=mitKaefigen(j);return DAT}
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length<=n}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
@@ -175,6 +178,6 @@ function malen(o){var e=o.el,esc=o.esc,D0=UI.D,h='<b>'+esc(tx('wf.titel'))+'</b>
  e.querySelector('#wfZu').onclick=function(){UI.arm='';o.zurueck()}}
 
 var WF={AUS:AUS,ARTEN:ARTEN,neu:neu,schritt:schritt,befehl:befehl,abdruck:abdruck,stand:stand,ausStand:ausStand,kurz:kurz,daten:daten,bestand:bestand,gebiet:gebiet,chance:chance,stufe:stufe,
- preis:preis,einsperren:einsperren,setzeDaten:setzeDaten,D:D,laden:laden,tx:tx,brett:brett,zeile:zeile,_ui:UI,_cache:C,MAX_FALLEN:MAX_FALLEN};
+ preis:preis,kaefigArt:kaefigArt,einsperren:einsperren,setzeDaten:setzeDaten,D:D,laden:laden,tx:tx,brett:brett,zeile:zeile,_ui:UI,_cache:C,MAX_FALLEN:MAX_FALLEN};
 if(typeof module!=='undefined'&&module.exports)module.exports=WF;else root.AT3WILDFANG=WF;
 })(typeof self!=='undefined'?self:this);

@@ -9,6 +9,8 @@
   "max": 80,
   "schon": 3,
   "kaefig": {"wolf": "hund", "hund": "hund", "loewe": "katze", "baer": "baer"},
+  "_kaefigTF3b": "TF3b (TIERFANG_FAHRPLAN.md): alle übrigen Bären und Raubkatzen kommen lebend heim, vom Suchtrupp, aus der Falle und mit dem Netz. Käfigart wie kaefig; wildfang.js legt sie beim Laden dazu, nicht mit ?tf=0 oder ?tf3b=0.",
+  "kaefigTF3b": {"schwarzbaer": "baer", "grizzly": "baer", "kuestenbaer": "baer", "gobibaer": "baer", "tundrabaer": "baer", "kragenbaer": "baer", "eisbaer": "baer", "malaienbaer": "baer", "lippenbaer": "baer", "geisterbaer": "baer", "luchs": "katze", "rotluchs": "katze", "puma": "katze", "jaguar": "katze", "tiger": "katze", "karakal": "katze", "gepard": "katze", "schneeleopard": "katze", "schneetiger": "katze", "leopard": "katze", "urwaldjaguar": "katze", "nebelparder": "katze", "serval": "katze", "weissloewe": "katze", "schwarzpanther": "katze", "koenigsgepard": "katze", "saebelzahn": "katze"},
   "_kaefigT6b": "T6b (Zugtiere und Rennen), seit MV7a alle 20 Rinderrassen aus stier.js: Rinder kommen lebend in den Stall (Käfig stier der Tierschau) und können ins Joch, die Wölfe aus T4/T5 in den Hundekäfig und auf die Rennbahn. Gilt nicht mit ?t6b=0.",
   "kaefigT6b": {"wisent": "stier", "bison": "stier", "wasserbueffel": "stier", "camargue": "stier", "yak": "stier", "kaffernbueffel": "stier", "ungarnrind": "stier", "maremmana": "stier", "kangayam": "stier", "kampfstier": "stier", "chianina": "stier", "watussi": "stier", "langhorn": "stier", "zwergzebu": "stier", "brahman": "stier", "hochlandrind": "stier", "gaur": "stier", "auerochse": "stier", "riesenbison": "stier", "pelorovis": "stier", "apenninwolf": "hund", "polarwolf": "hund", "hochlandwolf": "hund"},
   "lebendGold": 5,
