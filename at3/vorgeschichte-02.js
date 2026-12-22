@@ -117,7 +117,7 @@ VG.seq02={kamera,RUFE};window.VGFALL={ENDE:FALL_LANG,LAGE:LIEGT,AUF,kamera:t=>FK
 VG.sequenz({id:'02',lied:0,laden:['../sturz-fx.js','../gangarten.js','../koennen-stufen.js','vorgeschichte-dreh.js','vorgeschichte-bewegung.js','vorgeschichte-raum.js','vorgeschichte-markt.js'],klang:['crowd','cheer1','ooh2','laugh2','step','hitBlunt','cheer3'],
  saetze:['Long before you owned a ludus, the arena owned you.','You were eighteen. They sold you for forty silver. The mule cost more.'],
  vorab:()=>window.VGMARKT.bauen(),
- async bauen(){D=window.VGDREH;R=window.VGRAUM;K=window.VGMARKT;P=D.Puffer();HP=D.Puffer();R.praegung();await VG.luft();await K.bauen();K.aufs(VG.held.jung);bieterWaehlen();await VG.luft();
+ async bauen(){D=window.VGDREH;R=window.VGRAUM;K=window.VGMARKT;P=D.Puffer();HP=D.Puffer();await R.praegungVorab();await K.bauen();K.aufs(VG.held.jung);bieterWaehlen();await VG.luft();
   HAUTK=R.toene('#c8966c',9,.2);HAUTH=R.toene(K.haendler.haut||'#b98660',9,.25);AERMEL=R.toene('#6e2028',9);BORTE=R.toene('#d8a838');PURPUR=R.toene('#6d3f86');GES=mk(160,104);GF=mk(160,104);
   {const f=K.kerl({look:{skin:'#d2a27a',shade:'#9a6c4c',hair:'#8d8a86',style:1,beard:0}},{saat:21}),k=D.koerper(f.a.g,f.a,{nackt:true});k.fassen();const tuch=D.mantel(33);for(let i=0;i<140;i++)tuch.schritt(1/60,[10,0,-60]);KAEUFER={k,tuch,f};}await VG.luft();
   for(let i=0;i<130;i++)KORN.push({w:hsh(i*3.7)*TAU,r:3+hsh(i*5)*15,v:7+hsh(i*9)*17,l:.4+hsh(i)*.55,g:.16+hsh(i*2)*.3,c:[0xff6e889e,0xff8ca8c0,0xff4e6276][i%3]});
