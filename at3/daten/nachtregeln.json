@@ -1,0 +1,10 @@
+{"wer":"NA0 Nachtarbeit, Zahlen sind Vorschläge (Regel 11), Bedeutung im Kopf von nachtregeln.js",
+"chance":{"grund":65,"jePunkt":0.8,"min":5,"max":95,"schwerMisslungen":0.2},
+"plus":{"langsam":10,"horcht":-10,"jeMann":-4,"alarm":-15,"fenster":20,"dach":-5},
+"schwerer":{"wachsam":15,"bett":5,"truhe":15,"jeTruhe":15},
+"minuten":{"langsam":20,"schnell":5,"treten":1,"schleichen":10,"still":30,"klinge":5,"vorbei":1,"truhe":20,"raus":5,"kampf":0,"flucht":2,"fenster":1,"dach":4},
+"uhr":120,"morgen":300,"bettVersuche":2,"maxLeute":5,
+"start":{"s":["dexterity","precision"],"l":["agility","balance"],"k":["precision","will"],"f":["stamina","reflex"]},
+"assassine":10,"metall":-15,
+"lernen":{"mitte":65,"teiler":20,"min":0.2,"misslungen":0.5},
+"dachArten":["treppe","galerie"]}
