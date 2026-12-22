@@ -295,19 +295,29 @@
    "Left pocket. Always the left pocket.",
    "He counts it in public. Bless him.",
    "That one owes money. Look how he walks.",
-   "Heavy purse, light head. Lovely."
+   "Heavy purse, light head. Lovely.",
+   "He walks like a man with two purses.",
+   "Do not look at him. He looks back.",
+   "That is a wig. That is also a wig.",
+   "Belt on the outside. An invitation."
   ],
   "folgen": [
    "Do not mind me. I also walk.",
    "What a coincidence. I also stop here.",
    "Lovely wall. I have always liked walls.",
-   "I am not following you. I am ahead of you, but behind."
+   "I am not following you. I am ahead of you, but behind.",
+   "We are both going nowhere. What are the odds?",
+   "Your shadow asked me to walk behind it.",
+   "Ignore me. Everyone does. It is my trade."
   ],
   "schreck": [
    "He looked at me! He LOOKED at me!",
    "That was the guard! Or a post!",
    "They know! What do they know?",
-   "Run first. Find out why later."
+   "Run first. Find out why later.",
+   "That cloud had a badge!",
+   "My conscience! It is BEHIND me!",
+   "Somebody said my name! It was me!"
   ],
   "uebung": [
    "Practice run. Chase me. Be angrier.",
@@ -491,6 +501,144 @@
     "Lost: one owner. Answers to nothing.",
     "He guards the counter. From honest people."
    ]
+  }
+ },
+ "td6": {
+  "gesucht": "WANTED",
+  "blatt": ["HIM.", "ALSO HIM.", "STILL HIM.", "YES, HIM.", "GUESS."],
+  "arbeit": ["He is at work. I shall pretend to be a bush.", "Off he goes. Without a word. Or my purse.", "Work. It ruins every conversation.", "Go on. I will finish this argument alone."],
+  "anfeuern": ["Run! You owe me four gold!", "Knees up! Use the good leg!", "I bet on the other one!", "Left! No! The other left!", "He never runs like that at training!", "Go on, my fast little disgrace!", "That is my sandal! He is wearing my sandal!", "Faster! He has a stick!"],
+  "bardeRuf": ["A thief! That rhymes with grief! Nobody move!", "Stop! I had nearly found the note!", "Chased out mid-verse. As usual, not me."],
+  "haendlerRuf": ["Cloth down! Smile! Count the spoons!", "Everything is closed! Everything was never here!", "Thief about! Prices up!"],
+  "falsch": ["Not me! I overcharge! That is legal!", "Wrong one, dog. Again.", "He is after the thief! Why is he after me?", "Good dog. Bad nose."],
+  "beutel": {
+   "gruss": [["Evening, stranger.", "Evening. I have never seen you before."], ["Lovely purse.", "Thank you. I found it on you."], ["Shall we do honest work today?", "You first."]],
+   "fehlt": ["Hm. Lighter.", "Wait. Again?", "Where is my... oh, very good.", "That was in my hand!", "I felt that. I felt nothing. Hm."],
+   "meins": ["Mine! I stole it first!", "Let go! I stole that honestly!", "It was mine twice!"],
+   "leer": [["Empty.", "Somebody has robbed us."], ["Nothing in it. There never was.", "Then we are even. Finally."], ["Whose purse is this, anyway?", "The Lanista's. Put it back. Slowly."]]
+  },
+  "scheuche": {
+   "plan": ["No eyes. No arms. My favourite customer.", "Seven bells. I shall take an eighth of one.", "He never moves. Perfect. Or patient."],
+   "ruf": ["THIEF! In my pocket! I have a pocket!", "Is that your hand, dear?", "CAUGHT YOU! Eleven bells!"],
+   "redet": ["It talks! The turnip talks!", "I surrender! To a coat!", "Forgive me, sir! Madam! Vegetable!"],
+   "antwort": ["Put your hands up. I cannot. It is unfair.", "I saw everything. I have no eyes. Still.", "Confess. The crows already have."],
+   "flucht": ["Never again! Not vegetables!", "It knows my name!", "Tell nobody! Tell no salad!"],
+   "ende": ["Every time. Every single time.", "He once apologised to it for an hour.", "The coat is itchy. The joy is worth it."]
+  },
+  "ohnmacht": {
+   "vor": ["Ready? I shall faint. Tastefully.", "Watch this. I died at three weddings.", "My head... my legs... your cue..."],
+   "hilfe": ["Help! Is anyone a doctor? Is anyone rich?", "Make room! Hold his hand! Hold all your hands up!", "He is fading! Quick, everyone look down here!"],
+   "leute": ["Is he dead? May I have his spot?", "Give him air. Not mine.", "He did the same yesterday. Better."],
+   "publikum": ["They are looking. Nobody is weeping.", "Good crowd. Stay dead.", "One of them is applauding."],
+   "niemand": ["Nobody is here. Not one.", "You have fainted for a wall.", "The only witness is a stone. It is unmoved."],
+   "leise": ["Then I stay down. It is comfortable.", "Is my good side up?", "There is an ant. It has opinions."],
+   "schluss": ["Get up. Somebody took MY purse.", "Up. The ant is winning.", "Come on. We shall die again tomorrow."]
+  },
+  "streit": {
+   "wort": [["You stole my wife!", "You have no wife!", "EXACTLY!"], ["You called my mother a goat!", "I called your goat a mother!"], ["Fifty gold you owe me!", "We agreed on five!", "We are ACTING!"], ["You there! Villain!", "Me? I was going to say that!"]],
+   "leute": ["Two gold on the ugly one. The other ugly one.", "Hit him with something! I have things!", "Lovers, I think."],
+   "echt": ["That was a real slap!", "We said PRETEND!", "My tooth! That was my own tooth!"],
+   "ende": [["Sorry. Same time tomorrow?", "Of course. You hit me first, then."], ["Did anyone drop a purse?", "Only us."], ["You really hurt me.", "It is called theatre."]]
+  },
+  "ochsefrage": {
+   "wort": [["Excuse me, is this your ox?", "That is a bell."], ["Did you lose an ox?", "Not that I noticed.", "Would you like to?"], ["This ox says it knows you.", "We are no longer speaking."], ["Your ox has been in an accident.", "I have no ox.", "That was the accident."]],
+   "schluss": ["It works better on people who own things.", "Ask it louder. It is a very deaf bell.", "I nearly gave you gold for it. Well done."]
+  },
+  "fass": {
+   "stolz": ["A full purse, and not a soul around.", "Safest spot on the field. Just me and a barrel.", "Nobody here. I can finally trust everyone."],
+   "weg": ["It was here. It was on ME.", "I have been robbed by the wind!", "Impossible. I am the only thief here. Nearly."],
+   "frage": [["Barrel! Did you see anyone?", "No."], ["Is somebody in there?", "Only pickles.", "Thank you, pickles."], ["You, barrel. Turn out your pockets.", "I am a barrel."]],
+   "ende": ["Barrels are paid better than I thought.", "He thanked me. They always thank me.", "Smells of fish. Pays like a bank."]
+  },
+  "statue": {
+   "lob": [["What a statue! Ugly. But so lifelike.", "..."], ["It has his nose. Poor marble.", "..."], ["To the great unknown. Known to the guards.", "..."]],
+   "niest": ["A-CHOO!", "Ha... ha... TSCHUM!", "ATCHOO! ...I am marble."],
+   "schreck": ["It is alive! And it has a cold!", "Bless you. WHAT?", "The gods have catarrh!"],
+   "ende": ["Three hours of dignity. One feather.", "I was very nearly art.", "He dusted me. He took my ring."]
+  },
+  "gruss": {
+   "wort": [["Good day. We have never met.", "Never. See you at supper."], ["You look like nobody I know.", "And you like nobody's brother."], ["Lovely weather for not knowing you.", "The best."], ["Are you a thief, sir?", "Certainly not. And you?", "Off duty."], ["I do not know this man!", "Nobody asked!"]],
+   "nach": ["He seemed nice. I checked. My purse is gone.", "A stranger. With my belt.", "I shook his hand. Four fingers left. Good."]
+  },
+  "faden": {
+   "sieht": ["A coin! All alone! Poor little thing.", "Gold on the ground. The gods pay late, but they pay.", "Finders keepers. Losers, also me."],
+   "schnell": ["It is shy.", "Come here! I am your owner now!", "A quick one. Must be a silver."],
+   "ende": [["Third time today.", "I was testing the string."], ["Good morning, fish.", "It was a very good coin."], ["You fell for it.", "I fell on it. That is different."]]
+  },
+  "ochse": {
+   "lehnt": ["Ah. A warm wall. With breath.", "Nobody suspects a man leaning on beef.", "Solid. Reliable. Unlike my friends."],
+   "fort": ["He has work. Even the beef has work.", "Off he goes. I was only holding him up."],
+   "faellt": ["The wall left.", "He did that on purpose. Look at that face.", "Moved by an ox. My career in one picture."],
+   "frisst": ["Hey! That was my lunch! And my alibi!", "A thief! That ox is a THIEF!", "He took it from my hand. I am almost proud."]
+  },
+  "refund": {
+   "weg": ["Evidence. It has to go. Far away.", "If nobody finds it, I never had it.", "Out of my pocket, out of my trial."],
+   "allein": ["Actually, I keep it. It is a good one.", "Too heavy to throw. Too odd to sell.", "Later. First I need a dog-free field."],
+   "fort": ["Gone for ever.", "No dog in the world... oh.", "And stay there!"],
+   "fort2": ["Further this time. Much further.", "Goodbye! Mean it!", "Fetch... NO. Do not fetch."],
+   "zurueck": ["No. Bad. Give it to someone else.", "He is so honest. It is disgusting.", "Thank you. I hate it. Thank you."],
+   "nochmal": ["Again?! Whose side are you on?", "The guards should hire you.", "I have never been this loved. Go away."],
+   "mehr": ["And that one is not even mine.", "Now he brings me other people's crimes.", "Refund. They named you well."]
+  },
+  "steckbrief": {
+   "sieht": ["WANTED. Hm. Handsome fellow.", "Nobody will recognise me from that.", "Who draws these? A horse?"],
+   "weg": ["There. Never existed.", "One poster less, one honest man more.", "I shall keep it. For my mother."],
+   "neu": ["ANOTHER one? Already?", "That was behind it the whole time?", "Oh come ON!"],
+   "urteil": ["This one even has my eyes.", "They got the nose right. Rude.", "The reward went down. I am insulted.", "At least use my good side."]
+  },
+  "barde": {
+   "lauscht": ["Beautiful. I hardly hear it. Is that your pot?", "Such feeling. Such volume. Such coins.", "I came for the music. Honestly. Honestly?"],
+   "ruf": ["STOP! That hand has no ticket!", "And the hero died and... TAKE YOUR HAND OUT!", "I am chained, not blind!"],
+   "zahlt": ["I was putting something IN. Look. In.", "There. A gift. It hurts already.", "One gold. To make it stop."],
+   "nach": ["I paid. For music. What is happening to me?", "I leave poorer than I came. He is good.", "Robbed by a man on a chain."],
+   "taub": ["He sings with his eyes shut. So do we listen.", "He did not even notice. Artists."]
+  },
+  "kraehe": {
+   "zaehlt": ["One. And one. That makes one.", "Shiny. Mine. All mine.", "My whole fortune. It fits on a thumb."],
+   "weg": ["HEY!", "My coin! My only coin!", "THIEF! Feathered THIEF!"],
+   "ohne": ["Nobody robs me. I am almost offended.", "Counted twice. Still one. Good.", "No thief in sight. Except the obvious."],
+   "unten": ["Come down! We can share! We cannot share!", "I know your mother! She was an egg!", "Give it back! I will tell the scarecrow!"],
+   "achtung": ["No disguise. No running. Respect.", "In and out in one second. Professional.", "That is how it is done. I am taking notes."]
+  },
+  "glocke": {
+   "plan": ["Silent as a shadow. Watch.", "Nobody hears me coming. Nobody.", "Tonight I am the wind."],
+   "leute": ["Is there a cow behind him?", "Dinner is walking past.", "He tiptoes very loudly."],
+   "leise": ["Shhh! Who IS that?", "Quiet, whoever you are!", "Somebody is following me. With a bell."],
+   "fund": ["Oh. It was me.", "A cowbell. In MY pocket. Since Tuesday.", "So that is why they always wave."],
+   "ende": ["No wonder the oxen write to me.", "Eleven arrests. Now it makes sense.", "I shall wear it openly. Like a cow."]
+  },
+  "selbst": {
+   "opfer": ["This one looks careless. Easy.", "No guard, no brain, open pocket. Mine.", "What a trusting fool. Come here, purse."],
+   "beute": ["Heavy! The idiot noticed nothing!", "Same purse as mine. Good taste.", "Look at that. Like taking gold from myself."],
+   "merkt": ["MY PURSE! THIEF!", "I HAVE BEEN ROBBED!", "STOP ME!"],
+   "gefasst": ["Got you! ...Got me.", "Caught him! He has my face!", "There! Give it back! Thank you!"],
+   "urteil": ["I let myself go with a warning.", "I will not press charges. This time.", "Shameful. I expected better of me."]
+  },
+  "haendler": {
+   "schaut": ["Just looking. With my eyes. Both hands here.", "Do not mind me. I admire tables.", "What a lovely stall. So... reachable."],
+   "wort": ["We are closed. Since you arrived.", "Look with your eyes. From over there.", "That is glued down! That too!", "I counted everything. Twice. While you blinked.", "My hand is on my purse. Whose is that?", "Oh look. Sudden nightfall."],
+   "ende": ["I have never felt so noticed.", "Three tables, no trust. What a world.", "And I even had money today."],
+   "ruhig": ["Nobody covered anything. I feel old.", "They trust me. Revolting."]
+  },
+  "loch": {
+   "reich": ["A full purse. Life is simple.", "Hear that? That is the sound of me being rich.", "I am loaded. I jingle when I breathe."],
+   "findet": ["Look! Money! Some fool is losing money!", "Coins! On the ground! In a LINE!", "It is raining gold. Backwards."],
+   "trottel": ["What an idiot! Who loses this much?", "Keep dropping it, you fool!", "I hope he never notices!"],
+   "mehr": ["Best day of my life. Six gold! Exactly six.", "Same number I had this morning. What luck.", "In you go, little ones. Safe now."]
+  },
+  "humpeln": {
+   "plan": ["I practise limping. I will need it.", "The left leg today. Pity pays double.", "Next time they catch me, I am prepared."],
+   "ruf": ["Yesterday it was the other leg!", "Very sad. Now do the cough.", "You limp on both sides, friend!"],
+   "antwort": ["Both legs have feelings.", "It wanders. The doctor is baffled.", "It is a travelling injury."],
+   "note": ["More pain in the knee. Less in the hat.", "Hm. Too cheerful for a beating.", "That was a seven. Medicus wants an eight."],
+   "ende": ["The bed by the window, please. As usual.", "Fell down the stairs. We own no stairs.", "Healed! It is a miracle! Nobody saw it."]
+  },
+  "aufstieg": {
+   "vor": ["I am too good for this disguise.", "One moment. I have outgrown myself.", "Do not look. I am becoming someone."],
+   "neu": ["A sack. A classic. Smells of turnips.", "A beard! It is mine! I paid for it! Nearly!", "A wooden leg. The other two are resting.", "Bless you, child. Bless your deep pockets.", "One is nobility now. One wears three rings.", "I look like anybody. Even I lost me."],
+   "anderer": ["Who are you? And where is my friend?", "I would rob you at once. Congratulations.", "Never seen you before. This time I mean it."],
+   "leute": ["Was that not the other one just now?", "He went in poor and came out worse.", "I never saw anything. It was very convincing."],
+   "ende": ["New face, same fingers.", "Mother would not recognise me. Again.", "The old me still owes you money. I do not."]
   }
  }
 }

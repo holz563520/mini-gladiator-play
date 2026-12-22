@@ -145,7 +145,7 @@ function anlegen(id,x,y,o){var p=roh(x,y,o);
  p.fig={id:id,x:-9999,y:-9999,fy:-9999,bw:34,bh:84,tw:14,th:62,male:function(g){malen(p,g)},tippen:p.verf?null:function(){return sag(p,'tippen',1)}};p.maleS=p.fig.male;L4.figur(p.fig);return p}
 function ablegen(p){if(p.weg0)return;var f=p.fig;if(f._td3){if(p.drin||UHR<p.rausT)return;f.male=p.maleS;delete f._td3;f.unten=undefined;f.bh=84}      // außer Sicht malt niemand den Sprung heraus zu Ende
  var an=p.sicht&&p.b&&p.b.halt&&Object.keys(p.b.halt).length;if(!an){if(f.x!==-9999)f.x=f.y=f.fy=-9999;return}
- f.x=Math.round(p.x);f.y=f.fy=Math.round(p.y);f.bw=p.gang==='rennen'?58:34}
+ f.x=Math.round(p.x);f.y=f.fy=Math.round(p.y);f.bw=p.breit||(p.gang==='rennen'?58:34)}
 function setzeTat(p,t){if(p.tat!==t){p.tat=t;p.hT=UHR}}
 // Haltungen einzeln holen; p.b.halt wächst, nicht Gebrauchtes wird freigegeben
 function hole(p,H){H=H.filter(function(h){return !(p.b&&p.b.halt[h])&&!p.holt[h]});if(!H.length)return p.laeuft||Promise.resolve();H.forEach(function(h){p.holt[h]=1});
@@ -194,10 +194,12 @@ function* schreck(p){var V=verstecke().filter(function(v){return v.frei()&&v.id!
 function* heim(p){tut(p,'heim');var o=L4.ortVon(p.heim);p.eile=1.25;yield* hin(p,o.tuer.x,o.tuer.y,{nahe:8});p.eile=1;p.sicht=false;tut(p,'schlafen');while(nacht(p))yield 2;p.x=o.tuer.x;p.y=o.tuer.y;p.gen0++;if(p.b){F.frei(p.b);p.b=null}p.holt={};yield zw(0,6);p.neu=1}
 function nacht(p){var h=stunde();return h<AUF+p.nr*.35||h>=ZU-p.nr*.3}
 function* kommen(p){hole(p,['gehen','stehen']);var n=0;while(!(p.b&&p.b.halt.gehen)&&n++<200)yield .1;p.sicht=true;if(p.neu){p.neu=0;tut(p,'kommen');var t=root.L4FUND.theke;p.eile=1.2;yield* hin(p,800,1429);p.eile=1;yield* hin(p,t.x+40+p.nr*26,t.y+14);setzeTat(p,'stehen');p.li=true;yield zw(2,4)}}
+// TD6 (REGIE.ruhe): Üben und Erschrecken wiederholen sich auch nicht beim anderen
+function letztes(p,k){var q=P[1-p.nr],a=p.letzt[k]==null?-1e9:p.letzt[k];return REGIE.ruhe&&k!=='folgen'&&q&&q.letzt&&q.letzt[k]>a?q.letzt[k]:a}
 function* leben(p){for(;;){if(nacht(p)){if(p.sicht)yield* heim(p);else{tut(p,'schlafen');var o=L4.ortVon(p.heim);p.x=o.tuer.x;p.y=o.tuer.y;while(nacht(p))yield 2;p.neu=1}}
   if(!p.sicht||p.neu)yield* kommen(p);var q=P[1-p.nr],w;
-  if(UHR>drillT&&q&&q.sicht&&!q.leihe&&!q.jagd&&!q.drin&&!nacht(q)&&Math.hypot(q.x-p.x,q.y-p.y)<700){drillT=UHR+zw(80,120);p.ab=null;uebungsflucht(p,q);return}
-  var K=[['bummeln',4,bummeln],['beobachten',3,beobachten],['folgen',4,folgen],['ueben',1.6,ueben],['schreck',1.5,schreck]].filter(function(k){return p.letzt[k[0]]==null||UHR-p.letzt[k[0]]>({schreck:55,ueben:45,folgen:12}[k[0]]||0)});
+  if(UHR>drillT&&q&&q.sicht&&!q.leihe&&!q.jagd&&!q.drin&&!nacht(q)&&Math.hypot(q.x-p.x,q.y-p.y)<700){drillT=UHR+(REGIE.ruhe?zw(240,300):zw(80,120));p.ab=null;uebungsflucht(p,q);return}
+  var K=[['bummeln',4,bummeln],['beobachten',3,beobachten],['folgen',4,folgen],['ueben',1.6,ueben],['schreck',1.5,schreck]].filter(function(k){return UHR-letztes(p,k[0])>((REGIE.ruhe||{schreck:55,ueben:45,folgen:12})[k[0]]||0)});
   w=zf()*K.reduce(function(a,k){return a+k[1]},0);for(var i=0;i<K.length-1&&w>=K[i][1];i++)w-=K[i][1];yield* K[i][2](p);p.letzt[K[i][0]]=UHR;yield .2}}
 function starte(p,ab){p.ab=ab;p.warte=0}
 // zurück in den eigenen Tag
@@ -267,7 +269,7 @@ function wecken(){if(raf)return;if(!HAND&&M.bereit&&L4.laeuft&&L4.laeuft()){if(!
 
 // ══════ Baukasten für TD5 ══════ zeige(nr, pid): Dieb sofort ins Bild, auch wenn er schon Bettruhe hat (Einstieg mitten in einer Szene)
 function ablegenH(p,H){if(!p.b)return;H.forEach(function(h){var q=p.b.halt[h];if(!q)return;if(q.bild&&q.bild.close)q.bild.close();delete p.b.halt[h]});bytes()}
-var REGIE={aktiv:false,leg:ablegenH,takt:null,sprung:null,P:P,roh:roh,laufe:laufe,hole:hole,geh:geh,tat:setzeTat,tut:tut,weg:weg,route:route,linie:linie,frei:frei,imBild:imBild,koerper:function(){return LEIB},uhr:function(){return UHR},wege:function(){return Object.keys(WEGE)},
+var REGIE={aktiv:false,ruhe:null,leg:ablegenH,takt:null,sprung:null,P:P,roh:roh,laufe:laufe,hole:hole,geh:geh,tat:setzeTat,tut:tut,weg:weg,route:route,linie:linie,frei:frei,imBild:imBild,nacht:nacht,koerper:function(){return LEIB},uhr:function(){return UHR},wege:function(){return Object.keys(WEGE)},
  leerDort:function(x,y,p){return leer(x,y,p||{fig:null})},zeige:function(nr,pid){var p=P[nr];if(p&&p.pid!==pid)return null;if(!p){p=P[nr]=neuerDieb(nr,{pid:pid});ST++}p.neu=0;p.halte=1;return p}};
 function lage(nr){var p=P[nr];return p&&p.sicht?{x:Math.round(p.x),y:Math.round(p.y),tut:p.tut,griff:p.griff||null,versteck:p.drin?p.drin.id:null,li:p.li,v:Math.round(p.v)}:null}
 function nimm(nr,griff){var p=P[nr];if(!p||!p.sicht||p.jagd)return false;heraus(p);p.leihe=true;p.griff=griff||0;p.W=null;p.da=true;p.v=0;p.gang='gehen';p.fliegend=0;p.nahe=0;starte(p,null);setzeTat(p,'stehen');p.tut='geliehen';return true}
