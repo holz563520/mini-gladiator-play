@@ -1,18 +1,19 @@
 // WAS DIE DATEI TUT: Fernrohr am Straßenrand (WEGELAGERER_FAHRPLAN.md WL5, window.AT3WEGFERNROHR): Blick durchs Fernrohr, eine Gruppe Reisender zieht mit Wagen und Ochsen über die Straße,
 // danach Einschätzung (wer, wie viele, Wachen, Wagen, Ochsen, Ladung grob, Totenköpfe) und die Frage *Attack* / *Let them pass*, bei Soldaten am Versteck *Fight them* / *Run for it*.
 // AT3WEGFERNROHR.zeige({platz, gruppe, ladung, bande, grund:'fund'|'soldaten'}) → Versprechen 'angriff'|'weiter'|'flucht', erfüllt sich genau einmal; Schließen ohne Wahl = 'weiter' bzw. 'flucht'.
-//   platz    Beschreibung b aus wegplatz.js (WL1) oder fangplatz.js. Den Maler wählt das Fernrohr selbst: b.weg (Straße als Punkte im Bild) → wegplatz.js, sonst fangplatz.js.
+//   platz    Beschreibung aus fangplatz.js ueberfall(p,x,y,uhr), dieselbe wie im Kampf (wegkampf.js): Kampfkarte mit dem Weg aus KF19a (b.lauf). Nie ein Ausschnitt der Weltkarte (KF19b).
 //   gruppe   aus wegbeute.js gruppe() (WL2). Die Figuren sind genau die Kämpfer aus wegbeute.js kaempfer(gruppe, seed): dieselben Daten, dasselbe Aussehen wie gleich im Kampf.
-//   freiwillig dazu: seed (derselbe wie im Kampf), kaempfer (fertiges Gegnerteam, dann wird nichts gerechnet), richtung wie bei wegplatz.js start ([rx, ry], {rx, ry} oder ±1 entlang weg), hof (Element, sonst body),
+//   freiwillig dazu: seed (derselbe wie im Kampf), kaempfer (fertiges Gegnerteam, dann wird nichts gerechnet), richtung wie bei wegkampf.js auftrag ([rx, ry], {rx, ry} oder ±1 entlang des Wegs), hof (Element, sonst body),
 //            orte {heim, nach} (Namen; gruppe.heim und .nach sind bei WL2 und WL4 Nummern, ohne Namen zeigt das Fernrohr nur den Reisenden).
 // Läuft, wo 1.0 geladen ist (Kampffenster, Probeseite wegfernrohr-probe.html). Fehlt etwas, bleibt die Frage ohne Bild stehen: Der Spieler verliert nie seine Wahl.
 // Wiederverwendet: Doppelmaske und Ablauf aus 1.0 (hundefang.js binoMask), Figuren aus 1.0 (renderLudusActors), Ochsen, Joch und Karren aus stier.js, stier-koepfe.js, stier-zug.js, Boden aus
-// fangplatz.js/wegplatz.js. Keine neuen Figuren. Pferde gibt es als eigene Figur nicht: Reiter gehen zu Fuß wie auf der Weltkarte und im Kampf.
+// fangplatz.js. Keine neuen Figuren. Pferde gibt es als eigene Figur nicht: Reiter gehen zu Fuß wie auf der Weltkarte und im Kampf.
 // Kosten: jede Figur und jedes Gespann hat ein eigenes kleines Bild; je Bild werden höchstens BUDGET ms davon neu gezeichnet, Sichtbares zuerst (Regel 20). Zahlen sind Vorschläge (Regel 11).
 // Nichts im Spielstand. Notausschalter ?wl5=0 oder ?wl=0: nur die Frage, ohne Bild.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](wl|wl5)=0(?![0-9])/.test(root.location.search||'')),D=root.document,TAU=Math.PI*2;
+var NEIG=.45;function tief(th){return Math.atan2(Math.sin(th)/NEIG,Math.cos(th))}      // Gespanne liegen im Bild genau in Richtung des Wegs, wie im Kampf (wegkampf.js achse)
 var KLASSEN=['wanderer','reiter','karren','karawane','soldaten'],WB=1040,HB=720,BUDGET=4;
 var TIEF=.6,ABST=42,REIHE=52,WAGEN={v:88,h:150},LUECKE=24;                      // Abstände in Einheiten (81 = 180 cm); TIEF: Wege in die Tiefe erscheinen kürzer (Blick schräg von oben)
 function kl(x,a,b){return x<a?a:x>b?b:x}
@@ -34,7 +35,7 @@ function aufstellung(gr,masse){var n=(gr.leute||[]).length+(gr.mehr|0),w=gr.wage
  return{teile:T,len:c+20}}
 
 // ── Straße im Bild als Linie: P(s) → Ort und Richtung, s = 0 in der Bildmitte, an beiden Enden gerade verlängert ──
-function weg(P,b,richtung){var L=P&&P.length>1?P.map(function(p){return[+p[0],+p[1]]}):null,i;
+function weg(P,b,richtung){var W0=!P&&b&&root.AT3FANGPLATZ&&root.AT3FANGPLATZ.lauf(b),L,i;if(W0){P=[];for(L=0;L<W0.laenge+30;L+=30){var p0=W0.punkt(L);P.push([p0.x,p0.y])}}L=P&&P.length>1?P.map(function(p){return[+p[0],+p[1]]}):null;
  if(!L){L=[];for(i=0;i<=WB;i+=40){var u=i/2,s=b&&b.seed||0;L.push([i,b&&root.AT3FANGPLATZ?root.AT3FANGPLATZ.wegY(b,i):2*(b?200+Math.sin(u*.011+s%7)*6+Math.sin(u*.031+s%5)*2.5:200)])}}      // fangplatz.js wegY
  var ri=richtung,rx=Array.isArray(ri)?ri[0]:ri&&ri.rx||0,ry=Array.isArray(ri)?ri[1]:ri&&ri.ry||0;if(ri<0||(L[L.length-1][0]-L[0][0])*(rx-ry)*2+(L[L.length-1][1]-L[0][1])*(rx+ry)<0)L.reverse();      // Weltrichtung → Bild wie auf der Karte
  L=L.filter(function(p,i){return!i||Math.hypot(p[0]-L[i-1][0],p[1]-L[i-1][1])>.5});
@@ -47,11 +48,12 @@ function linse(hoch){return hoch?{w:720,h:476,r:220}:{w:1000,h:620,r:300}}
 function inLinse(L,dx,dy){var a=L.r*.62;var r=L.r*.945;return Math.hypot(dx-a,dy)<=r||Math.hypot(dx+a,dy)<=r}
 function lage(e,W,s0,k){var p=W(s0-e.d*k);return{x:p.x-Math.sin(p.th)*e.q*k,y:p.y+Math.cos(p.th)*e.q*k,th:p.th}}
 // Größe k so, dass die ganze Gruppe zugleich in die Linse passt, ohne dass sie über den Rand des Bodenbilds schaut
-function stellen(A,W,L,rand){var zmin=Math.max(L.r*1.62/(WB/2),L.r/(HB/2))*1.002,k=1.04,o;
+function stellen(A,W,L,rand,oben){var zmin=Math.max(L.r*1.62/(WB/2),L.r/(HB/2))*1.002,k=1.04,o;
  for(;;){k*=.96;var s0=A.len/2*k,T=A.teile.map(function(e){var p=lage(e,W,s0,k);return Object.assign({},e,p)}),X=[],Y=[],R=[];
   T.forEach(function(e){var a=[[0,0]];if(e.t==='wagen')a=[[e.v,0],[-e.h,0]];a.forEach(function(q){var x=e.x+Math.cos(e.th)*q[0]*k,y=e.y+Math.sin(e.th)*q[0]*k*.5;R.push([x-20*k,y+6*k],[x+20*k,y+6*k],[x-13*k,y-94*k],[x+13*k,y-94*k])})});
   R.forEach(function(p){X.push(p[0]);Y.push(p[1])});
   if(rand&&k>.12&&(Math.min.apply(null,X)<rand||Math.max.apply(null,X)>WB-rand))continue;                    // Randbäume von fangplatz.js stehen vor der Straße: niemand soll darauf laufen
+  if(oben&&k>.12&&T.some(function(e){return e.y<oben||e.t==='wagen'&&e.y-Math.abs(Math.sin(e.th))*Math.max(e.v,e.h)*k*.5<oben}))continue;                    // zum Horizont hin wird der Weg schmaler, die Leute nicht
   var cx=(Math.min.apply(null,X)+Math.max.apply(null,X))/2,cy=(Math.min.apply(null,Y)+Math.max.apply(null,Y))/2;
   for(var z=Math.max(zmin,2.5*L.r/300/k);;z=Math.max(zmin,z*.97)){var c=klemme({x:cx,y:cy,z:z},L);if(R.every(function(p){return inLinse(L,(p[0]-c.x)*z,(p[1]-c.y)*z)})){o={k:k,s0:s0,teile:T,ganz:c};break}if(z<=zmin)break}
   if(o||k<.12)return o||{k:k,s0:s0,teile:T,ganz:klemme({x:cx,y:cy,z:zmin},L)}}}
@@ -74,12 +76,11 @@ function texter(TX){TX=TX||NOT;function t(k,w){return String(TX[k]!=null?TX[k]:N
  return t}
 
 // ── Laden: Texte, Zeichner des Bodens, Ochsen nur, wenn welche dabei sind ──
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),TXP=null,geholt={},V='426bd9a0';
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),TXP=null,geholt={},V='00efc84e';
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function texte(){return TXP||(TXP=root.fetch(basis+'sprache/wegfernrohr-en.json?v='+V).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){TXP=null;console.warn('WL5 texts:',e);return null}))}
-function lade(gr,b){var p=Promise.resolve(),eigen=b&&b.weg;
- if(eigen)p=p.then(function(){return root.AT3WEGPLATZ||hol('wegplatz.js')}).then(function(){return root.AT3WEGPLATZ.lade&&root.AT3WEGPLATZ.lade()});
- if(!eigen)p=p.then(function(){return root.AT3FANGPLATZ||hol('fangplatz.js')}).then(function(){return root.AT3FANGPLATZ.lade()});
+function lade(gr,b){var p=Promise.resolve();if(!b||!b.biom&&!b.ort)return Promise.reject(new Error('KF19b: platz ist keine Beschreibung aus fangplatz.js'));
+ p=p.then(function(){return root.AT3FANGPLATZ||hol('fangplatz.js')}).then(function(){return root.AT3FANGPLATZ.lade(b)});
  if(gr.wagen|0)['stier','stier-koepfe','stier-zug'].forEach(function(f,i){p=p.then(function(){var S=root.STIER;if(i===0?S:i===1?S&&S.COATS&&(geholt['../'+f+'.js']||D.querySelector('script[src*="'+f+'.js"]')):S&&S.Z&&S.Z.drawCart)return;return hol('../'+f+'.js')})});
  return p}
 
@@ -98,11 +99,11 @@ function maske(L){var k=L.w+'x'+L.h;if(MASKE[k])return MASKE[k];var c=MASKE[k]=l
  [-r*.62,r*.62].forEach(function(dx){var q=g.createRadialGradient(cx+dx,cy,r*.9,cx+dx,cy,r);q.addColorStop(0,'#000');q.addColorStop(1,'#0000');g.fillStyle=q;g.beginPath();g.arc(cx+dx,cy,r,0,TAU);g.fill()});
  g.globalCompositeOperation='source-over';g.globalAlpha=.08;g.fillStyle='#bfe0ff';g.beginPath();g.ellipse(cx-r*.9,cy-r*.45,r*.25,r*.1,0,0,TAU);g.fill();g.globalAlpha=1;
  g.strokeStyle='#ffffff22';g.lineWidth=2;g.beginPath();g.moveTo(cx-r*.62-10,cy);g.lineTo(cx-r*.62+10,cy);g.moveTo(cx-r*.62,cy-10);g.lineTo(cx-r*.62,cy+10);g.stroke();return c}
-function szene(o,L){var GR0=o.platz&&!o.platz.weg&&root.AT3FANGPLATZ?root.AT3FANGPLATZ.groesse(o.platz):null;WB=GR0?GR0.W:1040;HB=GR0?GR0.H:720;      // Größe der Karte (KF0)
- var M=root.MG,S=root.STIER,Z=S&&S.Z,gr=o.gruppe,G=figuren(o),OX=(gr.wagen|0)?ochsen(gr):[],b=o.platz,P=b&&b.weg?root.AT3WEGPLATZ:root.AT3FANGPLATZ,boden=P.maler(b),voll=waren(o.ladung).reduce(function(a,e){return a+e.m},0)/Math.max(1,gr.wagen|0);
+function szene(o,L){var P=root.AT3FANGPLATZ,b=P.fest(o.platz),GR0=P.groesse(b);WB=GR0.W;HB=GR0.H;      // Größe der Karte (KF0)
+ var M=root.MG,S=root.STIER,Z=S&&S.Z,gr=o.gruppe,G=figuren(o),OX=(gr.wagen|0)?ochsen(gr):[],boden=P.maler(b),voll=waren(o.ladung).reduce(function(a,e){return a+e.m},0)/Math.max(1,gr.wagen|0);
  // Gespanne wie stier-zug.js Z.gespann; ein Karren ohne Ochsen steht mit abgelegter Deichsel
  var ZUG=OX.map(function(D1,i){if(!D1)return{ox:null,mass:{v:10,h:Z.CART.len+30},rot:0};var g=Z.gespann([D1],{seed:i+1}),a=g.acts[0],R=S.rig(a,0),vor=(R.hcx||45)*a.sz+34;return{ox:a,g:g,cf:g.cf-g.slack*.6,mass:{v:Math.max(70,vor),h:-g.cf+Z.CART.len+8},rot:0}});
- var A=aufstellung(gr,ZUG.map(function(z){return z.mass})),W=weg(b&&b.weg,b,o.richtung),St=stellen(A,W,L,b&&b.weg?0:104),k=St.k,GR=Math.min(4,2.5*L.r/300/k),vMax=((gr.wagen|0)?46:58)*k,hind=P.hindernisse(b),zeichner=P.zeichner(b);
+ var A=aufstellung(gr,ZUG.map(function(z){return z.mass})),W=weg(null,b,o.richtung),St=stellen(A,W,L,b.lauf?24:104,b.lauf?440:0),k=St.k,GR=Math.min(4,2.5*L.r/300/k),vMax=((gr.wagen|0)?46:58)*k,hind=P.hindernisse(b),zeichner=P.zeichner(b);
  var tSuch=1.5,tFund=.7,lang=St.ganz.z<GR*.8,tLang=lang?kl(A.len/330,1.4,5):1,tAus=lang?1:.3,ENDE=tSuch+tFund+tLang+tAus,BREMS=.9;
  function rest(t){var r=ENDE-t;return r<=0?0:r<BREMS?vMax*r*r/(2*BREMS):vMax*(r-BREMS/2)}
  var F=A.teile.map(function(e){var f=Object.assign({},e,{alt:-9,res:0,c:null});
@@ -110,16 +111,16 @@ function szene(o,L){var GR0=o.platz&&!o.platz.weg&&root.AT3FANGPLATZ?root.AT3FAN
  function schritt(dt){var alt=t;t+=dt;var r=rest(t),v=dt>0?Math.min(vMax*1.2,Math.max(0,(rest(alt)-r)/dt)):0;if(dt>.3)v=0;
   F.forEach(function(f){var p=lage(f,W,St.s0-r,k);f.x=p.x;f.y=p.y;f.th=p.th;
    if(f.a){var a=f.a,x=a.x,y=a.y,ph=a.phase,d=v/k*.6*dt;a.a=p.th;a.state=v>1?'move':'idle';a.x+=Math.cos(p.th)*d;a.y+=Math.sin(p.th)*d;if(dt>0&&dt<=.3&&M.updateLocomotion)M.updateLocomotion(a,x,y,ph,dt,.6);if(v<=1)a.moveSpeed=0}
-   else if(f.z.ox){var q=f.z.ox;q.th=p.th;if(v>1){q.pace=Math.max(.05,v/k/(S.GAITS.walk.v*q.sz));if(q.go!=='walk')S.go(q,'walk')}else if(q.go)S.go(q,null);S.step(q,Math.min(dt,.05),t);q.hl=Z.HALTUNG.hl;f.z.rot+=v/k*dt/Z.CART.wheelR}
+   else if(f.z.ox){var q=f.z.ox;q.th=tief(p.th);if(v>1){q.pace=Math.max(.05,v/k/(S.GAITS.walk.v*q.sz));if(q.go!=='walk')S.go(q,'walk')}else if(q.go)S.go(q,null);S.step(q,Math.min(dt,.05),t);q.hl=Z.HALTUNG.hl;f.z.rot+=v/k*dt/Z.CART.wheelR}
    else f.z.rot+=v/k*dt/Z.CART.wheelR});
   sort.sort(function(a,b){return a.y-b.y});return v}
  // ein Bild je Figur und je Gespann, in Einheiten × Auflösung
- function male(f,res){var w,h,ax,ay;if(f.a){w=170;h=170;ax=85;ay=140}else{var R=Math.ceil(Math.max(f.z.mass.v,f.z.mass.h)+30);w=2*R;ax=R;ay=Math.min(R+40,190);h=ay+Math.min(R,Math.ceil(60+R*Math.abs(Math.sin(f.th))))}
+ function male(f,res){var w,h,ax,ay;if(f.a){w=170;h=170;ax=85;ay=140}else{var R=Math.ceil(Math.max(f.z.mass.v,f.z.mass.h)+30);w=2*R;ax=R;ay=Math.min(R+40,215);h=ay+Math.min(R,Math.ceil(60+R*Math.abs(Math.sin(f.th))))}
   w=Math.ceil(w*res);h=Math.ceil(h*res);if(!f.c||f.c.width!==w||f.c.height!==h)f.c=leinwand(w,h);var c=f.c.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);f.ax=ax*res;f.ay=ay*res;f.res=res;
   if(f.a){c.translate(f.ax,f.ay);c.scale(res/.6,res/.6);M.renderLudusActors(c,[Object.assign({},f.a,{x:0,y:0})])}
   else gespann(c,f,Math.round(f.ax),Math.round(f.ay),res)}
  // wie stier-zug.js Z.drawTeam (Einzeltier), dazu die Ladung zwischen den Bordwänden
- function gespann(c,f,x,y,s){var v=Z.view(x,y,s,f.th,.2),a=f.z.ox,I=[],C=Z.CART,x0;c.imageSmoothingEnabled=false;
+ function gespann(c,f,x,y,s){var v=Z.view(x,y,s,tief(f.th),NEIG),a=f.z.ox,I=[],C=Z.CART,x0;c.imageSmoothingEnabled=false;
   if(a){x0=f.z.cf;var bD=Z.depth(v,S.rig(a,t).cx*a.sz,0);I.push({d:bD,f:function(){S.draw(c,a,x,y,s,1,{time:t,dk:v.dk})}});I=I.concat(Z.drawCart(c,v,x0,{shaftEnd:Z.shaftEnd(a,t),bullD:bD,rot:f.z.rot}));
    Z.drawYoke(c,a,v,t,{items:true}).forEach(function(it){it.d=bD+(Math.sin(v.th)<-.002?-1:1)+it.d*1e-3;I.push(it)})}
   else{x0=0;I=Z.drawCart(c,v,x0,{rot:f.z.rot})}
@@ -143,10 +144,10 @@ function szene(o,L){var GR0=o.platz&&!o.platz.weg&&root.AT3FANGPLATZ?root.AT3FAN
   for(var i=0;i<Q.length;i++){var u=performance.now(),art=Q[i].a?0:1;if(dt<=.3&&i&&u-t1+kosten[art]>BUDGET)break;male(Q[i],soll(Q[i]));var e=performance.now();kosten[art]+=(e-u-kosten[art])*.3;Q[i].alt=e/1000}
   if(performance.now()-t1>BUDGET*1.5)pause=1;
   c.setTransform(1,0,0,1,0,0);c.fillStyle='#040302';c.fillRect(0,0,L.w,L.h);c.save();c.translate(L.w/2,L.h/2);c.scale(cam.z,cam.z);c.translate(-cam.x+(t>=ENDE?Math.sin(t*.9)*1.2:Math.sin(t*1.3)*3)/cam.z,-cam.y+(t>=ENDE?Math.sin(t*1.3):Math.sin(t*1.9)*2.5)/cam.z);
-  c.imageSmoothingEnabled=false;if(P.grund)P.grund(c,boden,b);else if(boden.bild)c.drawImage(boden.bild,0,0);
+  c.imageSmoothingEnabled=false;P.grund(c,boden,b);
   // von hinten nach vorn; Bäume und Felsen vor einer Figur liegen halb durchsichtig darüber (wie im Kampf)
   sort.forEach(function(f){if(!f.sicht)return;var q=k/f.res;c.imageSmoothingEnabled=!!f.a||q*cam.z<1;if(f.c)c.drawImage(f.c,f.x-f.ax*q,f.y-f.ay*q,f.c.width*q,f.c.height*q);else{c.fillStyle='#0005';c.beginPath();c.ellipse(f.x,f.y,14*k,4*k,0,0,TAU);c.fill()}});
-  c.imageSmoothingEnabled=false;if(boden.fertig){var PU=[];sort.forEach(function(f){if(f.sicht)(f.a?[0]:[f.z.mass.v*.8,f.z.mass.v*.4,0,-f.z.mass.h*.4,-f.z.mass.h*.85]).forEach(function(d){PU.push({x:f.x+Math.cos(f.th)*d*k,y:f.y+Math.sin(f.th)*d*k*.5})})});hind.forEach(function(h){zeichner(c,h,PU)})}c.restore();c.drawImage(maske(L),0,0);
+  c.imageSmoothingEnabled=false;if(boden.fertig){var PU=[];sort.forEach(function(f){if(f.sicht)(f.a?[0]:[f.z.mass.v*.8,f.z.mass.v*.4,0,-f.z.mass.h*.4,-f.z.mass.h*.85]).forEach(function(d){PU.push({x:f.x+Math.cos(f.th)*d*k,y:f.y+Math.sin(f.th)*d*k*.5})})});hind.forEach(function(h){zeichner(c,h,PU)});if(boden.vorn)boden.vorn(c)}c.restore();c.drawImage(maske(L),0,0);
   var ms=performance.now()-t0;if(dt<=.3){st.bilder++;st.ms+=ms;if(ms>st.max)st.max=ms}return t}
  function vor(){if(boden.zeichne)boden.schritt(3);else while(!boden.schritt(1e9));t=Math.max(t,ENDE-.001);}
  return{bild:bild,vor:vor,ENDE:ENDE,st:st,cam:cam,F:F,G:G,A:A,St:St,boden:boden,zeit:function(){return t},ziel:function(z){ziel=z},hatZiel:function(){return ziel},nah:function(){return t>ENDE&&cam.z>St.ganz.z*1.15},GR:GR,
@@ -198,6 +199,6 @@ function zeige(o){if(offen)offen.schluss(ohneWahl(offen.grund));
    F.szene=sz;ruf.textContent=grund==='soldaten'?t('suchen.s'):t('suchen.'+(gr.klasse==='soldaten'?'s':saat%3));ruf.appendChild(el('small','',t('tippen')));
    var c=cv.getContext('2d',{alpha:false});if(root.matchMedia&&root.matchMedia('(prefers-reduced-motion:reduce)').matches)sz.vor();
    (function takt(j){if(fertig)return;try{var vorher=sz.zeit(),dt=letzt?Math.min(.05,Math.max(0,(j-letzt)/1000)):0;letzt=j;if(j===undefined)letzt=0;if(vorher>=sz.ENDE-.002&&!frage)dt=.4;sz.bild(c,dt||0);if(sz.zeit()>=sz.ENDE)frageZeigen();if(portraits.length)portraits.shift()();alle.hidden=!sz.nah()}catch(e){return ohneBild(e)}raf=requestAnimationFrame(takt)})()}).catch(ohneBild)})}
-var F={AUS:AUS,KLASSEN:KLASSEN,aufstellung:aufstellung,weg:weg,linse:linse,stellen:stellen,einschaetzung:einschaetzung,texter:texter,knoepfe:knoepfe,ohneWahl:ohneWahl,zeige:zeige,schliessen:function(){if(offen)offen.schluss(ohneWahl(offen.grund))},szene:null};
+var F={AUS:AUS,KLASSEN:KLASSEN,aufstellung:aufstellung,weg:weg,masse:function(w,h){WB=w;HB=h}/* Test: Größe der Karte */,linse:linse,stellen:stellen,einschaetzung:einschaetzung,texter:texter,knoepfe:knoepfe,ohneWahl:ohneWahl,zeige:zeige,schliessen:function(){if(offen)offen.schluss(ohneWahl(offen.grund))},szene:null};
 if(typeof module!=='undefined'&&module.exports)module.exports=F;else root.AT3WEGFERNROHR=F;
 })(typeof self!=='undefined'?self:this);

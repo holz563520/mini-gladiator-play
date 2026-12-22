@@ -83,8 +83,8 @@ function vorbereiten(){
  if(!G.AT3CHRONIK&&imWorker)importScripts('kampfchronik.js?v='+v);if(G.AT3CHRONIK)G.AT3CHRONIK.an(M);      // TH2: Taten je Kämpfer (nach WS4)
  KK.bereit=true;}
 
-// WL7 (WEGELAGERER_FAHRPLAN.md): Auftrag mit Feld wl = Kampf auf dem Kartenstück (wegkampf.js), erst beim ersten solchen Kampf geladen; danach ist alles wieder wie vorher
-function wegelager(a){if(!a.wl)return null;if(!G.AT3WEGKAMPF&&imWorker)importScripts('wegplatz.js?v='+v,'wegkampf.js?v='+v);if(!G.AT3WEGKAMPF)throw new Error('wegkampf.js fehlt');return G.AT3WEGKAMPF;}
+// WL7 (WEGELAGERER_FAHRPLAN.md): Auftrag mit Feld wl = Kampf auf der Kampfkarte mit Weg (wegkampf.js, KF19b), erst beim ersten solchen Kampf geladen; danach ist alles wieder wie vorher
+function wegelager(a){if(!a.wl)return null;if(!G.AT3WEGKAMPF&&imWorker)importScripts('wegkampf.js?v='+v);if(!G.AT3WEGKAMPF)throw new Error('wegkampf.js fehlt');return G.AT3WEGKAMPF;}
 // Auftrag aus kampfanschluss.js → Ergebnis {auftrag, sieger:0 blau|1 rot|-1 keiner, zeit, zeitAus, haengt, rechenMs, einheiten:[…]}
 KK.rechne=function(auftrag){
  if(auftrag.spec&&auftrag.spec.wild)return KK.fang(auftrag);      // TF2a
@@ -774,7 +774,7 @@ KK.diebbild=function(w){return diebFigur(w,false)};KK.verfolgerbild=function(w){
 
 // TH5: Prüfsumme über alles, was einen Kampf rechnet. Ist sie gleich geblieben, geht ein aufgezeichneter Kampf beim Wiederansehen genauso aus.
 // Die Baukennung zählt nicht mit, sonst gälte nach jeder Veröffentlichung alles als neu.
-KK.stand=function(){var L=DATEIEN.concat(KK.ZUSATZ_ARENA,KK.PROBE,KK.PROBE_LOEWE,['katze','katze-koepfe','katze-kampf','katze-beinzug','arena-leader-ui','at3/kampfkern','at3/kampffenster','at3/kampfmitschrift','at3/loewe-katze','at3/loewe-arena']).map(function(n){return '../'+n+'.js?v='+v;});
+KK.stand=function(){var L=DATEIEN.concat(KK.ZUSATZ_ARENA,KK.PROBE,KK.PROBE_LOEWE,['katze','katze-koepfe','katze-kampf','katze-beinzug','arena-leader-ui','at3/kampfkern','at3/kampffenster','at3/kampfmitschrift','at3/wegkampf','at3/loewe-katze','at3/loewe-arena']).map(function(n){return '../'+n+'.js?v='+v;});
  return Promise.all(L.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text();}).then(function(t){t=t.replace(/\bBUILD='[^']*'/g,'');var h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;});})).then(function(H){
   var t=H.join(',')+(KK.th5b?'':'|th5b0')+'|'+((G.navigator&&navigator.userAgent.match(/(Chrome|Version|Firefox)\/\d+/)||[''])[0]),h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return('0000000'+(h>>>0).toString(16)).slice(-8);});};
 

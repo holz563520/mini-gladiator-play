@@ -28,6 +28,8 @@ function ueberfall(p,x,y,uhr){var b=lesen(p,x,y,uhr),i,j,w,q=0,s=0,nah=1e9,WX=61
  if(!q&&nah<=16){var R=[],k,n=0;for(k=-5;k<5;k++)R.push([k,-5]);for(k=-5;k<5;k++)R.push([5,k]);for(k=5;k>-5;k--)R.push([k,5]);for(k=5;k>-5;k--)R.push([-5,k]);R=R.map(function(e){w=we(fx+e[0],fy+e[1]);return w===1||w===2||w===6?1:0});for(k=0;k<40;k++)if(R[k]&&!R[(k+39)%40])n++;if(n>=3)q=1}
  return mitWeg(b,{q:q,b:s===2||s===3||s===6?2:1})}
 function lauf(b){var K=root.AT3KAMPFKARTE;return b&&b.lauf&&K&&K.lauf?K.lauf(b):null}
+// Vor einem Auftrag festlegen, was hier geladen ist (vorher lade(b)): fehlt die Kartendatei, überall die alte Machart; fehlt das Gerüst mit dem Weg, der alte gerade Weg. Kopie, b bleibt
+function fest(b){b=JSON.parse(JSON.stringify(b));if(b.g>1&&!karte(b))b.k=0;if(b.lauf&&!lauf(b)){b.strasse=b.lauf.b;delete b.lauf}return b}
 function datei(b){return name(b)+(b.f===2&&!b.betrieb?2:'')}      // Betriebe (RZ2) bauen auf der ersten Fassung
 // Kampfkarte der Phase KF (kampfkarte/<id>.js); b.k===0: beim Auftrag war sie nicht da, dann bleibt es überall bei der alten
 function betrieb(b){var B=root.AT3BETRIEBPLATZ;return b.betrieb&&B&&B.gilt(b)?B:null}      // RZ2: Betrieb mit Haufen, Wachposten und Karrenplatz (betriebplatz.js)
@@ -311,7 +313,7 @@ function zeichnerFremd(b){var D=dinge(b).filter(function(o){return o.hp>0&&o.r})
 
 // ── Laden: fehlende Zeichner nachholen (im Kampffenster fehlt nur welt-natur.js) ──
 // b dazu: auch die Kampfkarte dieses Schauplatzes (kampfkarte.js, kampfkarte/<id>.js)
-function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=426bd9a0';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
+function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=00efc84e';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
  var p=Promise.resolve();if(!root.WeltNatur)p=p.then(function(){return hol('welt-natur.js')});if(!root.DebtArt)p=p.then(function(){root.MG=root.MG||{};if(!root.Debt)root.Debt={ART:2,rng32:function(s){return wuerfel(s,0)}};return hol('outside-art.js')});
  if(!KFAUS){if(!root.AT3KAMPFKARTE)p=p.then(function(){return hol('at3/kampfkarte.js').catch(function(){})});if(b)p=p.then(function(){return root.AT3KAMPFKARTE&&b.g>1&&b.k!==0&&root.AT3KAMPFKARTE.lade(datei(b))});
  if(b&&b.betrieb&&b.g>1){if(!root.AT3BETRIEBPLATZ)p=p.then(function(){return hol('at3/betriebplatz.js').catch(function(){})});p=p.then(function(){return root.AT3BETRIEBPLATZ&&root.AT3BETRIEBPLATZ.ladeBild(b)})}}return p}
@@ -324,6 +326,6 @@ function grund(c,M,b){if(M.zeichne)return M.zeichne(c);if(M.bild){var m=groesse(
 // Schauplatz in den Kampf hängen: Hintergrund, halb durchsichtige Bäume, Vordergrund und bewegte Teile. MG = Spielkern, M = maler(b)
 function imKampf(MG,M,b){var m=groesse(b),alt=MG.battleOverlay;MG.missionBackdrop=function(c){c.save();c.scale(1040/m.W,720/m.H);grund(c,M,b);c.restore()};MG.drawSprite=zeichner(b);
  if(M.vorn)MG.battleOverlay=function(c){M.vorn(c);return alt&&alt.apply(this,arguments)}}
-var FP={AUS:AUS,imKampf:imKampf,W:1040,H:720,GROSS:GROSS,groesse:groesse,grund:grund,wegY:function(b,x){return 2*wegY(b,x/2)},nass:function(b,x,y){var n=2*naesse(b,x/2,y/2),W=lauf(b);return W&&W.fluss?Math.max(n,W.nass(x,y)):n},mitWeg:mitWeg,ueberfall:ueberfall,lauf:lauf,ding:ding,wegfarben:function(b){return G[b.biom]},lichtVon:lichtVon,karte:karte,basis:function(){return basis},BIOME:BIOME,ORTE:ORTE,MASS:MASS,zeit:zeit,lesen:lesen,ort:ort,hindernisse:hindernisse,start:start,schieb:schieb,plan:plan,pflanzen:pflanzen,maler:maler,male:male,punkte:punkte,zeichner:zeichner,lade:lade,name:name,datei:datei,bereit:bereit,werkstatt:werkstatt,laborZeichner:laborZeichner};
+var FP={AUS:AUS,imKampf:imKampf,W:1040,H:720,GROSS:GROSS,groesse:groesse,grund:grund,wegY:function(b,x){return 2*wegY(b,x/2)},nass:function(b,x,y){var n=2*naesse(b,x/2,y/2),W=lauf(b);return W&&W.fluss?Math.max(n,W.nass(x,y)):n},mitWeg:mitWeg,ueberfall:ueberfall,lauf:lauf,fest:fest,ding:ding,wegfarben:function(b){return G[b.biom]},lichtVon:lichtVon,karte:karte,basis:function(){return basis},BIOME:BIOME,ORTE:ORTE,MASS:MASS,zeit:zeit,lesen:lesen,ort:ort,hindernisse:hindernisse,start:start,schieb:schieb,plan:plan,pflanzen:pflanzen,maler:maler,male:male,punkte:punkte,zeichner:zeichner,lade:lade,name:name,datei:datei,bereit:bereit,werkstatt:werkstatt,laborZeichner:laborZeichner};
 root.AT3FANGPLATZ=FP;if(typeof module!=='undefined'&&module.exports)module.exports=FP;
 })(typeof self!=='undefined'?self:typeof globalThis!=='undefined'?globalThis:this);

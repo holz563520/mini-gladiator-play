@@ -18,7 +18,7 @@ function streu(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.ch
 
 // ══════ Kopf aus Auftrag und Ergebnis (reine Rechnung, auch in Node) ══════
 // Auftrag auf eine Form bringen: arena {kader:[g], auf, offer, heute, lern}, frei {spec}; beide mit platz (KP6: die gesehene Arena, damit die Wiederholung in derselben läuft)
-function form(a){if(a.spec)return{art:'frei',id:a.id,seed:a.seed>>>0,titel:a.titel||'',spec:a.spec,platz:a.platz};var t=a.termin;
+function form(a){if(a.spec)return{art:'frei',id:a.id,seed:a.seed>>>0,titel:a.titel||'',spec:a.spec,platz:a.platz,wl:a.wl};var t=a.termin;
  return{art:'arena',id:a.id,seed:a.seed>>>0,kader:(a.kader||[]).map(function(k){return k.g&&k.g.body?k.g:k}),auf:t?t.auf||a.auf:a.auf,offer:t?t.offer:a.offer,heute:a.heute|0,lern:a.lern||null,platz:a.platz}}
 function stufe(z,hs){var k=z[2],w=z[1];return k>=30||hs>=5?5:k>=15||w>=25||hs>=4?4:k>=6||w>=10||hs>=2?3:w>=1||k>=1?2:1}      // wie totenbuch.js grabstufe
 function leute(f,erg,sieg,sk){var G={},turnier=/#/.test(String(f.id));if(f.art==='arena')f.kader.forEach(function(g){G[String(g.id)]=g});else f.spec.blue.concat(turnier?f.spec.red:[]).forEach(function(u){if(u.g&&u.kind==='human')G[String(u.key)]=u.g});
@@ -62,13 +62,13 @@ function gleich(k,erg){return !!erg&&!erg.fehler&&erg.sieger===k.sieger&&tote(er
 function holeAuftrag(id){return tx('readonly',function(s,d,o){var r=d.get(id);r.onsuccess=function(){o.r=r.result}}).then(entpacken)}
 var pruefK=Promise.resolve(),PR={};
 function pruefe(id){var k=KOPF[id];if(!k)return Promise.resolve('weg');if(PR[id])return PR[id];var p=PR[id]=(laeuft||Promise.resolve()).then(stand).then(function(fp){if(k.fp===fp)return k.stand;
-  pruefK=pruefK.catch(function(){}).then(function(){return Promise.all([ANS(),holeAuftrag(id)])}).then(function(x){var KA=x[0],f=x[1],arena=f.art==='arena',w=arena?{id:f.id,seed:f.seed,kader:f.kader,auf:f.auf,offer:f.offer,heute:f.heute,lern:f.lern}:{id:f.id,seed:f.seed,spec:f.spec};
+  pruefK=pruefK.catch(function(){}).then(function(){return Promise.all([ANS(),holeAuftrag(id)])}).then(function(x){var KA=x[0],f=x[1],arena=f.art==='arena',w=arena?{id:f.id,seed:f.seed,kader:f.kader,auf:f.auf,offer:f.offer,heute:f.heute,lern:f.lern}:{id:f.id,seed:f.seed,spec:f.spec};if(f.wl)w.wl=f.wl;
    w.wieder={};w.mitAuf=k.auf;w.fuehrer=k.fuehrer;M.gerechnet++;return k.kern?arena?KA.arena(w,'',V):KA.rechne(w,'',V):KA.probe(arena?'arena':'kampf',w,'',V)}).then(function(erg){k.stand=gleich(k,erg)?'ok':'alt';k.fp=fp;sichern(k);return k.stand});return pruefK});
  p.then(function(){M.geprueft++},function(){delete PR[id]});return p}
 function sichern(k){return tx('readwrite',function(s){s.put(k,k.id)}).catch(function(e){M.fehler=String(e&&e.message||e)})}
 function zeige(id){var k=KOPF[id];if(!k)return Promise.reject(new Error('no record'));return Promise.all([ANS(),holeAuftrag(id)]).then(function(x){var KA=x[0],f=x[1],S=root.AT3SPIEL,uhr=function(an){try{S&&S.uhrHalt&&S.uhrHalt(an)}catch(e){}};
   var a={id:'wieder-'+f.id,seed:f.seed,wieder:{kern:k.kern,auf:k.auf,fuehrer:k.fuehrer,tag:k.tag+1,soll:{sieger:k.sieger,zeit:k.zeit,tot:k.einheiten.filter(function(u){return u.tot}).map(function(u){return u.key})}}};
-  if(f.art==='arena'){a.modus='kampf';a.kader=f.kader.map(function(g){return{g:g}});a.auf=f.auf;a.heute=f.heute;a.lern=f.lern;a.gold=0;a.orte=null;a.termin={id:f.id,seed:f.seed,offer:f.offer,auf:f.auf,label:f.offer.label,skulls:f.offer.skulls}}else a.spec=f.spec;if(f.platz)a.platz=f.platz;
+  if(f.art==='arena'){a.modus='kampf';a.kader=f.kader.map(function(g){return{g:g}});a.auf=f.auf;a.heute=f.heute;a.lern=f.lern;a.gold=0;a.orte=null;a.termin={id:f.id,seed:f.seed,offer:f.offer,auf:f.auf,label:f.offer.label,skulls:f.offer.skulls}}else a.spec=f.spec;if(f.platz)a.platz=f.platz;if(f.wl)a.wl=f.wl;
   return KA.fenster(a,{basis:'',v:V,pause:function(){uhr(true)},weiter:function(){uhr(false)}})}).then(function(r){if(r&&r.wieder&&!r.gleich){k.stand='alt';PR[id]=Promise.resolve('alt');sichern(k)}return r})}
 
 // ══════ Zum Toten finden ══════
