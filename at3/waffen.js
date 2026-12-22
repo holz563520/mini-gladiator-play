@@ -171,9 +171,9 @@ function verteilen(z){var wk=z.wk,a=z.gla;if(!wk||!a||z.tick%TAG<MORGEN)return f
   for(var k in DEF.armor)best(k);
   if(pid>wk.np&&!hat(g.role==='Fernkämpfer'?'weapon':'secondary')){var s=einfach(['gladius','spear','trident','','','','','bow'][RU().satz(g)[0]]);s.mit=1;anlegen(z,pid,idx(wk).get(hinzu(wk,s)));ge=true}});
  L.forEach(function(l){if(l.id>wk.np)wk.np=l.id});wk.neu=ge?1:0;return ge}      // getauscht: nächste Stunde noch einmal, bis nichts mehr besser geht
-// Unter 60 % Zustand repariert der Schmied zum Preis aus 1.0, bis zur Rücklage des Verwalters (wie B6)
-function reparieren(z,a,r,ruecklage){if(!z.bau)return;var n=0,k=0,geld=z.bau.gold-ruecklage;RU().leute(z,a).forEach(function(l){var T=wkVon(z).trag[l.id];if(!T||gesperrt(z,l.id))return;var ge=false;
-  for(var p in T){var s=idx(z.wk).get(T[p]);if(zustand(s)*100>=KAPUTT)continue;var c=Math.max(1,Math.ceil((s.maxDurability-s.durability)*(.3+s.q*.6)*.25));if(k+c>geld)continue;k+=c;n++;s.durability=s.maxDurability;setze(l.p.g,p,s);ge=true}if(ge)l.p.gv=(l.p.gv|0)+1});
+// Unter 60 % Zustand repariert der Schmied zum Preis aus 1.0, bis zur Rücklage des Verwalters (wie B6); seit WS9a umsonst, solange Grom selbst schmiedet
+function reparieren(z,a,r,ruecklage){if(!z.bau)return;var S=mod('AT3SCHMIED','schmied.js'),frei=!!S&&!S.AUS&&!S.AUS9,n=0,k=0,geld=z.bau.gold-ruecklage;RU().leute(z,a).forEach(function(l){var T=wkVon(z).trag[l.id];if(!T||gesperrt(z,l.id))return;var ge=false;
+  for(var p in T){var s=idx(z.wk).get(T[p]);if(zustand(s)*100>=KAPUTT)continue;var c=frei?0:Math.max(1,Math.ceil((s.maxDurability-s.durability)*(.3+s.q*.6)*.25));if(!frei&&k+c>geld)continue;k+=c;n++;s.durability=s.maxDurability;setze(l.p.g,p,s);ge=true}if(ge)l.p.gv=(l.p.gv|0)+1});
  if(n){z.bau.gold-=k;z.bau.zaehler++;r.gold+=k;r.rep+=n;a.zaehler++}}
 // Einmal je Spielstunde
 function schritt(z,a,ruecklage){if(AUS)return;var ge=false,wo=null,id;if(!z.wk||z.wk.alt){uebernehmen(z,a);ge=true}var wk=z.wk;
