@@ -135,31 +135,34 @@ function schritt(z,a){if(AUS)return;var W=wsAn();if(W)return wsSchritt(z,a,W);if
 
 // ── SL3 Bogner-Laden (SPIELFELD2_FAHRPLAN.md; Laden und Preise in ludus/bogner-laden.js, Kauf im Weltkern, Befehl bognerKauf) ──
 // Gekaufte Bögen und Armbrüste liegen als eigener Vorrat r.bo neben der Waffenkammer (dort gibt es nur Güte 0–2 und keine Pfundzahl):
-// [Art 0 Bogen/1 Armbrust, Güte 0–6, Pfund, Zustand %, Wurf ‰ (1.0 rolls.damage ±10 %)], die besten vorn. Ausgabe mit den anderen Waren einmal je Spielstunde:
+// [Art 0 Bogen/1 Armbrust, Güte 0–6, Pfund, Zustand %, Wurf ‰ (1.0 rolls.damage ±10 %, ohne das Modell)[, Modell (NG1)]], die besten vorn. Ausgabe mit den anderen Waren einmal je Spielstunde:
 // ein Fernkämpfer nimmt das beste Stück, wenn es besser ist als seine Waffe (bei gleicher Güte das Bogner-Stück). Das Stück ist ein 1.0-Gegenstand mit lb und rolls
 // (wie makeItem), darum rechnet der unveränderte 1.0-Kampf im Kampfkern mit der Pfundzahl (drawWeight, drawDamage, drawAim, drawReload, drawRange).
 // Abgelöste Bogner-Stücke gehen zurück in r.bo, die der Toten mit halbem Zustand (r.bt merkt, wer welches trägt). Gespeichert nur, wenn vorhanden. Zahlen: Vorschläge (Regel 11).
 var BOG=['bow','crossbow'], BOG_MAX=64;
 function istBog(i){return !!i&&i.lb!=null&&BOG.indexOf(i.def)>=0}
 function bogRein(r,k){(r.bo||(r.bo=[])).push(k);r.bo.sort(function(x,y){return y[1]-x[1]||y[3]-x[3]||x[0]-y[0]||y[2]-x[2]})}
-function bogZurueck(r,h){bogRein(r,[BOG.indexOf(h.def),h.q,h.lb,zustand(h),Math.round(((h.rolls&&h.rolls.damage)||1)*1000)])}
-function bogItem(r,k){var m=100+k[1]*10;return{id:'at3b'+r.nr++,kind:'weapon',def:BOG[k[0]],q:k[1],lb:k[2],rolls:{damage:k[4]/1000},durability:Math.round(m*k[3]/100),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0}}}
+function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG1
+function bogWurf(h){var v=h.rolls&&h.rolls.damage||1,e=h.modell&&ARS()?ARS().eintrag(h.modell):null;v=Math.round((e?v/e.rolls.damage:v)*1000);return h.modell?Math.max(900,Math.min(1100,v)):v}
+function mitM(k,m){if(m)k.push(m);return k}
+function bogZurueck(r,h){bogRein(r,mitM([BOG.indexOf(h.def),h.q,h.lb,zustand(h),bogWurf(h)],h.modell))}
+function bogItem(r,k){var m=100+k[1]*10,s={id:'at3b'+r.nr++,kind:'weapon',def:BOG[k[0]],q:k[1],lb:k[2],rolls:{damage:k[4]/1000},durability:Math.round(m*k[3]/100),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0}};return k[5]&&ARS()?ARS().setze(s,k[5]):s}
 // Kauf (nur Weltkern): Preis kommt aus bogner-laden.js, Wurf aus Befehlsnummer und Tick (kein Spielzufall). Rückgabe '' oder Grund; Quittung r.bq für die Ladenansicht.
 function bogKauf(z,a,w,p,roll,nr){var r=a&&a.rue,W=wsAn();if(AUS)return 'b6=0';if(!r||!z.bau)return 'no_armoury';if(!r.bo)r.bo=[];
  var g=!(p>0)?'bad':(W&&z.wk?z.wk.teile.length>=W.MAX:(r.bo||[]).length>=BOG_MAX)?'full':z.bau.gold<p?'no_gold':'';
  r.bq={nr:nr,ok:g?0:1,grund:g,art:w.art,q:w.q,lb:w.lb,p:p,roll:roll};a.zaehler++;if(g)return g;
  z.bau.gold-=p;z.bau.zaehler++;var k=[BOG.indexOf(w.art),w.q,w.lb,100,roll];if(W)W.ausBogen(z,k,'bowyer','Orontes Arrowhead',tag(z));else bogRein(r,k);return ''}
 function bogAus(z,a,r,sperr){var neuG=false,id;if(!r.bt)r.bt={};
- for(id in r.bt)if(!a.per[id]){var e=r.bt[id];bogRein(r,[e[0],e[1],e[2],ALT,e[3]]);delete r.bt[id];neuG=true}
+ for(id in r.bt)if(!a.per[id]){var e=r.bt[id];bogRein(r,mitM([e[0],e[1],e[2],ALT,e[3]],e[4]));delete r.bt[id];neuG=true}
  if(z.tick%TAG>=MORGEN&&r.bo.length)leute(z,a).forEach(function(l){if(sperr.indexOf(l.id)>=0||!r.bo.length)return;var g=l.p.g;if(satz(g)[0]!==7)return;
   var h=hat(g,7),k=r.bo[0];if(h&&(h.q>k[1]||(h.q===k[1]&&istBog(h))))return;
   r.bo.shift();if(h){if(istBog(h))bogZurueck(r,h);else if(h.def==='bow'&&h.q<=2)einlagern(r,[7,h.q,zustand(h)])}
   var e2=g.enemyGear||(g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}});e2.weapon=bogItem(r,k);l.p.gv=(l.p.gv|0)+1;neuG=true});
  return neuG}
-function bogMerk(a,r){r.bt={};for(var id in a.per){var g=a.per[id]&&a.per[id].g,h=g&&g.enemyGear&&g.enemyGear.weapon;if(istBog(h))r.bt[id]=[BOG.indexOf(h.def),h.q,h.lb,Math.round(((h.rolls&&h.rolls.damage)||1)*1000)]}}
-function okB(k){return Array.isArray(k)&&k.length===5&&G(k[0],0,1)&&G(k[1],0,6)&&G(k[2],30,400)&&G(k[3],0,100)&&G(k[4],900,1100)}
+function bogMerk(a,r){r.bt={};for(var id in a.per){var g=a.per[id]&&a.per[id].g,h=g&&g.enemyGear&&g.enemyGear.weapon;if(istBog(h))r.bt[id]=mitM([BOG.indexOf(h.def),h.q,h.lb,bogWurf(h)],h.modell)}}
+function okB(k){return Array.isArray(k)&&(k.length===5||k.length===6&&typeof k[5]==='string'&&/^nw\d{3}$/.test(k[5]))&&G(k[0],0,1)&&G(k[1],0,6)&&G(k[2],30,400)&&G(k[3],0,100)&&G(k[4],900,1100)}
 function bogStand(d,r){if(Array.isArray(d.bo)&&d.bo.length<=4096&&d.bo.every(okB))r.bo=d.bo.map(function(k){return k.slice()});      // kaputt: nur dieser Vorrat fällt weg
- if(d.bt&&typeof d.bt==='object'){r.bt={};for(var id in d.bt){var e=d.bt[id];if(Array.isArray(e)&&e.length===4&&okB([e[0],e[1],e[2],100,e[3]]))r.bt[id]=e.slice()}}}
+ if(d.bt&&typeof d.bt==='object'){r.bt={};for(var id in d.bt){var e=d.bt[id];if(Array.isArray(e)&&(e.length===4||e.length===5)&&okB(mitM([e[0],e[1],e[2],100,e[3]],e[4])))r.bt[id]=e.slice()}}}
 
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function Z(v){return typeof v==='number'&&isFinite(v)&&v>=-1&&v<=1e9}
@@ -178,7 +181,7 @@ function meld(z,a){var r=a.rue,W=wsAn(),F=W?W.alteForm(z,true):null;if(AUS||!r)r
  return{s:r.s,hin:r.hin,voll:V,leute:N,tag:d,gold:r.gold,n:r.n,rep:r.rep,erl:r.erl,ws:W?1:0,kz:F?F.kz:null,ka:F?[]:r.ka.map(function(k){return k.slice()}),f:r.f.map(function(f){return{name:nm(f.o),an:f.an,k:f.k,n:f.l.length}}),
   stadt:orte(z,r).some(function(o){return qMax(o)>0})?1:0,waren:WAREN,frage:r.s&&!W?orte(z,r).filter(function(o){var p=r.pr[o[0]];return !p||p.tag<d}).map(function(o){return o[0]}):[],kauf:r.kq.map(function(q){return q.slice()}),bo:F?F.bo:r.bo?r.bo.map(function(k){return k.slice()}):[],bq:r.bq||null}}
 
-function abdruck(r,f){f(r.s);f(r.tag);f(r.nr);f(r.gold);f(r.n);f(r.rep);f(r.erl);f(r.ka.length);r.ka.forEach(function(k){f(k[0]);f(k[1]);f(k[2])});f(r.f.length);r.f.forEach(function(x){f(x.o);f(x.an);f(x.k);f(x.l.length)});if(r.bo&&r.bo.length){f(r.bo.length);r.bo.forEach(function(k){k.forEach(f)})}}
+function abdruck(r,f){f(r.s);f(r.tag);f(r.nr);f(r.gold);f(r.n);f(r.rep);f(r.erl);f(r.ka.length);r.ka.forEach(function(k){f(k[0]);f(k[1]);f(k[2])});f(r.f.length);r.f.forEach(function(x){f(x.o);f(x.an);f(x.k);f(x.l.length)});if(r.bo&&r.bo.length){f(r.bo.length);r.bo.forEach(function(k){k.forEach(function(v){f(typeof v==='string'?+v.slice(2):v)})})}}
 function stand(r){return JSON.parse(JSON.stringify({format:STAND,seit:r.seit,s:r.s,tag:r.tag,nr:r.nr,ka:r.ka,f:r.f,per:r.per,gold:r.gold,n:r.n,rep:r.rep,erl:r.erl,hin:r.hin,log:r.log,pr:r.pr,kq:r.kq,knr:r.knr,bo:r.bo&&r.bo.length?r.bo:undefined,bt:r.bt&&Object.keys(r.bt).length?r.bt:undefined}))}
 function okK(k){return Array.isArray(k)&&k.length===3&&G(k[0],0,NW-1)&&G(k[1],0,2)&&G(k[2],0,100)}
 // Kaputter Abschnitt: verworfen (die Waffenkammer beginnt leer, das Spiel lädt; was die Gladiatoren tragen, steht in ihren Daten)

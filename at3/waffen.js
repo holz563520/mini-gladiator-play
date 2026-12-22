@@ -8,12 +8,15 @@
 // Ablauf einmal je Spielstunde (ausruestung.js schritt): Tote, Abgleich (nur wo der Datensatz neu ist), Verteilung (nur wenn sich etwas geändert hat, sonst einmal je Tag).
 // Kerne: nur Weltkern (Regel 13), kein Zufall (Regel 4 des Fahrplans). Kosten hängen nur an den eigenen Leuten und höchstens MAX Stücken (Regel 14).
 // WS4: ausErgebnis bucht nach Missionen und fremden Arenen Träger, Kämpfe und Kills (Rechnung: waffengeschichte.js), Notausschalter ?ws4=0.
+// NG1: Feld modell (arsenal.js, erst geladen, wenn ein Stück eins hat) läuft überall mit; wert() rechnet dann mit der Stärke seiner Stufe.
 // Notausschalter ?ws=0 und ?ws0=0 (alles wie B6, die Stücke bleiben im Spielstand liegen); ?park=1 (alte Parks) behält den Markteinkauf.
 (function(root){
 'use strict';
 function mod(g,f){return root[g]||(typeof module!=='undefined'&&module.exports?require('./'+f):null)}
 function RU(){return mod('AT3RUEST','ausruestung.js')}
 function GES(){if(!root.AT3GESCHICHTE&&typeof module!=='undefined'&&module.exports)return require('./waffengeschichte.js');if(!root.AT3GESCHICHTE&&typeof root.importScripts==='function'){try{root.importScripts('waffengeschichte.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3GESCHICHTE||null}      // WS1, erst beim ersten Kampf geladen
+function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG1
+function modellOk(s){if(s.modell!==undefined&&(typeof s.modell!=='string'||!/^n[wsr]\d{3}$/.test(s.modell)))delete s.modell;return s}
 function ANG(){var a=mod('AT3ANGRIFFZUG','angriffzug.js');return a&&!a.AUS?a:null}
 var AUS=!!(root.location&&/[?&](ws0?=0|park=1)\b/.test(root.location.search||''));
 var AUS4=!!(root.location&&/[?&]ws4=0\b/.test(root.location.search||''));
@@ -49,7 +52,7 @@ function preis(s){var d=def(s);return d?Math.round(GEAR[s.q]*(s.kind==='weapon'?
 function zustand(s){return Math.max(0,Math.min(1,s.durability/(s.maxDurability||1)))}
 // Rang für die Automatik: Güte × Arbeitsqualität × Wurf × Schliff × Zustand (ab 60 % zählt er nicht: so weit repariert der Schmied von selbst). Alle Waffenarten gelten
 // gleich viel, welche zu wem passt, sagt sein Talent; Schilde und Rüstung nach Schutz.
-function wert(s){var d=def(s),v=zustand(s),u=s.up||{};return (s.kind==='weapon'?10:d[0])*GUETE[s.q]*(1+(s.forgeQuality||0)+(s.refinement&&s.refinement.bonus||0))*(s.rolls&&(s.kind==='weapon'?s.rolls.damage:s.rolls.protection)||1)*(1+(u.sharp||0)*.005)*(v*100>=KAPUTT?1:.55+.45*v)}
+function wert(s){var d=def(s),v=zustand(s),u=s.up||{};return (s.kind==='weapon'?10:d[0])*GUETE[s.q]*(1+(s.forgeQuality||0)+(s.refinement&&s.refinement.bonus||0))*(s.modell&&ARS()?ARS().rang(s):s.rolls&&(s.kind==='weapon'?s.rolls.damage:s.rolls.protection)||1)*(1+(u.sharp||0)*.005)*(v*100>=KAPUTT?1:.55+.45*v)}
 function talent(g,s){if(s.kind!=='weapon')return 1;var c=g.caps&&g.caps.weapons;return .6+.004*Math.max(0,Math.min(100,c&&+c[s.def]||0))}
 function geschuetzt(wk,s){return s.src==='boss'||!!wk.fest[s.id]||!!(wk.ruhe&&wk.ruhe[s.id])||!!s.story&&(s.story.kills|0)>=STUFE1}
 
@@ -62,7 +65,7 @@ function traeger(wk){var T={};for(var p in wk.trag)for(var k in wk.trag[p])T[wk.
 function liste(z){var wk=z.wk;if(!wk)return[];var T=traeger(wk);return wk.teile.map(function(s){var r=tief(s),t=T[s.id];if(t){r.pid=t[0];r.platz=t[1]}if(wk.fest[s.id])r.fest=wk.fest[s.id];if(ruht(wk,s.id))r.ruhe=1;return r})}
 function okS(s){if(!s||typeof s!=='object'||!def(s)||!G(s.q,0,6)||!Z(s.maxDurability,1,10000)||!Z(s.durability,0,s.maxDurability)||(s.forgeQuality!=null&&!Z(s.forgeQuality,-.1,.1))||(s.id!=null&&(typeof s.id!=='string'||s.id.length>60)))return false;
  return s.kind!=='armor'||['leather','medium','metal'].indexOf(s.material||'leather')>=0}
-function hinzu(wk,s){var m=idx(wk),r=kopie(s);['pid','platz','fest'].forEach(function(k){delete r[k]});if(!r.up)r.up={sharp:0,durable:0,balance:0,penetration:0};while(!r.id||m.has(r.id))r.id='w'+wk.nr++;wk.teile.push(r);m.set(r.id,r);wk.neu=1;return r.id}
+function hinzu(wk,s){var m=idx(wk),r=modellOk(kopie(s));['pid','platz','fest'].forEach(function(k){delete r[k]});if(!r.up)r.up={sharp:0,durable:0,balance:0,penetration:0};while(!r.id||m.has(r.id))r.id='w'+wk.nr++;wk.teile.push(r);m.set(r.id,r);wk.neu=1;return r.id}
 function streichen(wk,id){var m=idx(wk),i=wk.teile.indexOf(m.get(id));if(i<0)return null;var s=wk.teile.splice(i,1)[0];m.delete(id);delete wk.fest[id];if(wk.ruhe)delete wk.ruhe[id];wk.neu=1;return s}
 // Neues Stück in die Kammer. Rückgabe: Kennung, '' = abgelehnt oder gleich wieder verkauft. Volle Kammer: das schlechteste freie Stück ohne Geschichte geht zu 42 % weg.
 function rein(z,s){if(!okS(s))return '';var wk=wkVon(z),id=hinzu(wk,s);if(wk.teile.length<=MAX)return id;
@@ -134,12 +137,12 @@ function ausWare(z,k,src){var wk=z.wk,a=z.gla;WARE[k[0]].forEach(function(t){var
   if(t[0]==='armor'){s.material='metal';var offen=[],da={};for(var id in a.per){var g=a.per[id].g;if(g&&!g.dead&&!(wk.trag[id]&&wk.trag[id][t[1]]))offen.push(MAT[g.role]||'metal')}      // B6 merkte sich das Material nicht: nach dem, wer noch keins hat
    var T=traeger(wk);wk.teile.forEach(function(x){if(x.def===t[1]&&!T[x.id])da[x.material]=(da[x.material]|0)+1});for(var i=0;i<offen.length;i++){if(da[offen[i]]>0){da[offen[i]]--;continue}s.material=offen[i];break}}
   if(t[1]==='bow'){s.lb=50;s.rolls={damage:1}}hinzu(wk,s)})}
-function ausBogen(z,k,src,wer,d){var m=100+k[1]*10,s={kind:'weapon',def:['bow','crossbow'][k[0]],q:k[1],lb:k[2],rolls:{damage:k[4]/1000},durability:Math.round(m*k[3]/100),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0},src:src};if(wer){s.maker=wer;s.forgedDay=d}return rein(z,s)}
+function ausBogen(z,k,src,wer,d){var m=100+k[1]*10,s={kind:'weapon',def:['bow','crossbow'][k[0]],q:k[1],lb:k[2],rolls:{damage:k[4]/1000},durability:Math.round(m*k[3]/100),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0},src:src};if(wer){s.maker=wer;s.forgedDay=d}if(k[5]&&ARS())ARS().setze(s,k[5]);return rein(z,s)}
 function uebernehmen(z,a){var wk=wkVon(z),r=a.rue,wo=woanders(z),id,p,T,alle={};for(id in a.per)alle[id]=a.per[id];for(id in wo)if(!alle[id])alle[id]=wo[id];
  if(wk.alt)for(id in wk.trag){T=wk.trag[id];var g=alle[id]&&alle[id].g,am={};if(g)RU().stuecke(g).forEach(function(i){am[i.id]=1});      // ?ws=0 lief: was er nicht mehr trägt, hat die alte Rechnung schon in ihre Kammer gebucht
   for(p in T)if(!am[T[p]]){streichen(wk,T[p]);delete T[p]}if(!Object.keys(T).length)delete wk.trag[id]}
  for(id in alle)abgleich(z,id,alle[id],true);
- if(r){for(id in r.per)if(!alle[id])r.per[id].forEach(function(e){ausWare(z,[e[0],e[1],TOT],'old')});for(id in r.bt||{})if(!alle[id]){var b=r.bt[id];ausBogen(z,[b[0],b[1],b[2],TOT,b[3]],'old')}
+ if(r){for(id in r.per)if(!alle[id])r.per[id].forEach(function(e){ausWare(z,[e[0],e[1],TOT],'old')});for(id in r.bt||{})if(!alle[id]){var b=r.bt[id];ausBogen(z,[b[0],b[1],b[2],TOT,b[3],b[4]],'old')}
   r.ka.forEach(function(k){ausWare(z,k,'old')});r.ka=[];(r.bo||[]).forEach(function(k){ausBogen(z,k,'old')});r.bo=[];r.per={};r.bt={}}
  wk.alt=0;wk.neu=1;
  if(!wk.teile.some(function(s){return s.kind==='weapon'}))GRUND.forEach(function(d){hinzu(wk,einfach(d));hinzu(wk,einfach('roundshield'))})}
@@ -194,17 +197,17 @@ function meld(z){var wk=z.wk;if(AUS||!wk)return null;var n=0,nackt=0,a=z.gla;for
  return{n:wk.teile.length,frei:wk.teile.length-n,nackt:nackt,q:wk.q||null}}
 // Freie Stücke im Format der B6-Anzeige: ka = [Ware, Güte, Zustand %], bo = Bögen und Armbrüste mit Pfundzahl
 // kurz = wahr (Meldung an das Spiel, geht bei jeder Änderung hinaus): statt ka nur die Zahl je Ware (kz), von Orontes höchstens 64 Stücke
-function alteForm(z,kurz){var R={ka:[],bo:[],kz:{}},wk=z.wk;if(!wk)return R;var T=traeger(wk);wk.teile.forEach(function(s){if(T[s.id]||s.def==='rightleg')return;var v=Math.round(zustand(s)*100);if(s.lb!=null&&s.src!=='old'){if(!kurz||R.bo.length<64)R.bo.push([s.def==='bow'?0:1,s.q,s.lb,v,Math.round((s.rolls&&s.rolls.damage||1)*1000)]);return}
+function alteForm(z,kurz){var R={ka:[],bo:[],kz:{}},wk=z.wk;if(!wk)return R;var T=traeger(wk);wk.teile.forEach(function(s){if(T[s.id]||s.def==='rightleg')return;var v=Math.round(zustand(s)*100);if(s.lb!=null&&s.src!=='old'){if(!kurz||R.bo.length<64){var e=s.modell&&ARS()?ARS().eintrag(s.modell):null,b=[s.def==='bow'?0:1,s.q,s.lb,v,Math.round((s.rolls&&s.rolls.damage||1)/(e?e.rolls.damage:1)*1000)];if(s.modell)b.push(s.modell);R.bo.push(b)}return}
   for(var w=0;w<WARE.length;w++)if(WARE[w][0][1]===s.def){if(kurz)R.kz[w]=(R.kz[w]|0)+1;else R.ka.push([w,s.q,v]);break}});return R}
 
 // ── Fingerabdruck und Spielstand ──
 function txt(f,s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}
-function abdruck(wk,f){f(-5500);f(wk.nr);f(wk.np);f(wk.h);f(wk.t);f(wk.neu);f(wk.alt);f(wk.teile.length);wk.teile.forEach(function(s){txt(f,s.id+s.def);f(s.q);f(Math.round(s.durability*100));f(Math.round((s.forgeQuality||0)*1000));f(s.story?s.story.kills|0:-1)});
+function abdruck(wk,f){f(-5500);f(wk.nr);f(wk.np);f(wk.h);f(wk.t);f(wk.neu);f(wk.alt);f(wk.teile.length);wk.teile.forEach(function(s){txt(f,s.id+s.def);f(s.q);f(Math.round(s.durability*100));f(Math.round((s.forgeQuality||0)*1000));f(s.story?s.story.kills|0:-1);if(s.modell)txt(f,s.modell)});
  Object.keys(wk.trag).sort().forEach(function(p){f(+p);Object.keys(wk.trag[p]).sort().forEach(function(k){txt(f,k+wk.trag[p][k])})});Object.keys(wk.fest).sort().forEach(function(k){txt(f,k);f(wk.fest[k])});if(wk.ruhe){f(-5501);Object.keys(wk.ruhe).sort().forEach(function(k){txt(f,k)})}if(wk.leg&&wk.leg.length){f(-5502);wk.leg.forEach(function(e){txt(f,e.id+'|'+e.name+'|'+e.wer);f(e.kills);f(e.tag)})}}
 function stand(wk){var d=tief({format:STAND,nr:wk.nr,teile:wk.teile,trag:wk.trag,fest:wk.fest,np:wk.np,h:wk.h,t:wk.t,neu:wk.neu,alt:wk.alt});if(wk.ruhe&&Object.keys(wk.ruhe).length)d.ruhe=tief(wk.ruhe);if(wk.leg&&wk.leg.length)d.leg=tief(wk.leg);return d}
 // Kaputte Einträge fallen einzeln weg, das Spiel lädt immer; ein kaputter Abschnitt beginnt neu (was die Gladiatoren tragen, steht in ihren Daten und wird übernommen)
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.length>MAX_STAND||!G(d.nr,1,M31))return null;var wk=neu(),da={},ge={},p,k;wk.nr=d.nr;
- d.teile.forEach(function(s){if(okS(s)&&s.id&&!da[s.id]){da[s.id]=s;wk.teile.push(kopie(s))}});
+ d.teile.forEach(function(s){if(okS(s)&&s.id&&!da[s.id]){da[s.id]=s;wk.teile.push(modellOk(kopie(s)))}});
  for(p in d.trag||{})if(G(+p,1,M31)&&d.trag[p]&&typeof d.trag[p]==='object'){var T={};for(k in d.trag[p]){var id=d.trag[p][k];if(da[id]&&!ge[id]&&platzVon(da[id])===k){T[k]=id;ge[id]=1}}if(Object.keys(T).length)wk.trag[p]=T}
  for(k in d.fest||{})if(da[k]&&G(d.fest[k],1,M31))wk.fest[k]=d.fest[k];
  if(d.ruhe&&typeof d.ruhe==='object')for(k in d.ruhe)if(da[k]){(wk.ruhe||(wk.ruhe={}))[k]=1;delete wk.fest[k]}
