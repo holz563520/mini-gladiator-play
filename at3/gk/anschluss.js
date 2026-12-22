@@ -81,7 +81,7 @@ const starten = async A => {
 
   const ende = grund => { if (tot) return; tot = true; sicht = unter = da = false; for (const f of ab) f(); try { api.aus() } catch { } kasten.remove(); cv.style.cssText = warCv; if (grund) A.ausfall(grund) };
   // HI4 Himmel: Anlässe aus dem Spiel, Knopf „Sky“ (himmelanlass.js), Knöpfe und Textblatt über der Karte bleiben frei
-  const himmelAn = () => { try { return localStorage.getItem('at3.himmel') !== '0' } catch { return true } }, knoepfe = () => [...document.querySelectorAll('body>button,#vbMenu,html.vb2.vbBlatt main>.papier,html.vb2.vbWahl #welt>.kopf,#at3Wahl')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
+  const himmelAn = () => { try { return localStorage.getItem('at3.himmel') !== '0' } catch { return true } }, knoepfe = () => [...document.querySelectorAll('body>button,#vbMenu,html.vb2.vbBlatt main>.papier,html.vb2.vbBlatt #vbBlattKopf,html.vb2.vbWahl #welt>.kopf,#at3Wahl')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
   let api; try { const n = A.glob() ? A.globNach() : cam; api = GK.starten(gcv, { seed: A.seed, welt: A.welt, rang: A.rang?.(), ludus, ort: { x: n.x, y: n.y, stufe: !A.glob() && cam.lod >= NAH ? 13 - cam.lod : 0 }, kerne: (navigator.hardwareConcurrency || 2) > 4 ? 2 : 1, ausfall: ende, himmelAn: himmelAn(), anlass: () => window.AT3HIMMELANLASS?.liste(), knoepfe }) } catch (e) { tot = true; for (const f of ab) f(); kasten.remove(); cv.style.cssText = warCv; throw e }
   k.reiche.an?.(reicheAn);
   return { api, k, ende, eben, zf: () => NAHT * teiler() / L.k.z, get sicht() { return sicht }, get unter() { return unter }, get da() { return da },
