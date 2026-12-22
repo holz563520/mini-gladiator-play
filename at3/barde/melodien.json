@@ -1,6 +1,6 @@
 {
  "v": 1,
- "hinweis": "Sechs eigene Melodien für den Barden (vier aus BD4, freiheit und wiege aus BD12). Je Takt vier Schläge, je Schlag ein Ton (MIDI). Strophe: vier Zeilen im Wechsel, refrain: zwei Zeilen. Lange Namen wiederholen den ersten Takt der Zeile. akkorde: ein Akkord je Takt. band: Anteil von Laute, Harfe und Trommel oder Kessel. hoechstens: Sekunden, lange Lieder laufen dafür schneller. trio: Stimmen für Gluttonius (G) und Dormius (D), wahl ist die benutzte.",
+ "hinweis": "Sechs eigene Melodien für den Barden (vier aus BD4, freiheit und wiege aus BD12). Je Takt vier Schläge, je Schlag ein Ton (MIDI). Strophe: vier Zeilen im Wechsel, refrain: zwei Zeilen. Lange Namen wiederholen den ersten Takt der Zeile. akkorde: ein Akkord je Takt. band: Anteil von Laute, Harfe und Trommel oder Kessel. hoechstens: Sekunden, lange Lieder laufen dafür schneller. stil: eigener Klang aus stil/<name>.js statt der üblichen Begleitung (freiwillig). strophenlage: feste Lage einer Nebenstimme in der Strophe, [Melodie, Oberstimme oder Unterstimme, Oktave] (freiwillig). trio: Stimmen für Gluttonius (G) und Dormius (D), wahl ist die benutzte.",
  "stimmen": {
   "medicus": {"name": "The Offended Tenor", "role": "medicus", "accent": "us", "power": "normal", "tief": 47, "hoch": 63, "laut": 0.65},
   "orontes": {"name": "The Grand Tragedian", "role": "orontes", "accent": "us", "power": "normal", "tief": 49, "hoch": 65, "laut": 0.65},
@@ -111,6 +111,24 @@
     {"toene": [[57,60,62,60],[59,57,59,59]], "akkorde": ["Am","E"], "danach": "E"}],
    "refrain": [
     {"toene": [[64,64,62,60],[62,60,59,59]], "akkorde": ["Am","G"]},
-    {"toene": [[59,59,60,56],[57,52,57,57]], "akkorde": ["E","Am"], "danach": "Am Am"}]}
+    {"toene": [[59,59,60,56],[57,52,57,57]], "akkorde": ["E","Am"], "danach": "Am Am"}]},
+  "choral": {"name": "Solemn Chant", "bpm": 72, "vorspiel": "Dm", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]},
+   "strophe": [
+    {"toene": [[50,50,52,53],[52,50,48,48]], "akkorde": ["Dm","C"]},
+    {"toene": [[50,53,55,55],[57,55,53,53]], "akkorde": ["Dm","F"]},
+    {"toene": [[57,57,58,57],[55,53,55,55]], "akkorde": ["Dm","Gm"]},
+    {"toene": [[55,53,52,50],[53,52,50,50]], "akkorde": ["C","Dm"]}],
+   "refrain": [
+    {"toene": [[57,60,60,58],[57,55,57,57]], "akkorde": ["F","Dm"]},
+    {"toene": [[58,57,55,53],[53,52,50,50]], "akkorde": ["Gm","Dm"]}]},
+  "choral-still": {"name": "Solemn Chant, no beat", "bpm": 72, "vorspiel": "Dm", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"beat": 0},
+   "strophe": [
+    {"toene": [[50,50,52,53],[52,50,48,48]], "akkorde": ["Dm","C"]},
+    {"toene": [[50,53,55,55],[57,55,53,53]], "akkorde": ["Dm","F"]},
+    {"toene": [[57,57,58,57],[55,53,55,55]], "akkorde": ["Dm","Gm"]},
+    {"toene": [[55,53,52,50],[53,52,50,50]], "akkorde": ["C","Dm"]}],
+   "refrain": [
+    {"toene": [[57,60,60,58],[57,55,57,57]], "akkorde": ["F","Dm"]},
+    {"toene": [[58,57,55,53],[53,52,50,50]], "akkorde": ["Gm","Dm"]}]}
  }
 }

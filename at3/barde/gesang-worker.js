@@ -9,7 +9,7 @@
 // Hinaus: {id, kopf} mit Zeiten, Schlägen und Takten, dann je Zeile {id, stueck}, am Ende {id, fertig}, für Töne {id, tonstueck}, bei Fehlern {id, fehler}.
 'use strict';
 self.window=self;
-const V='4d210055', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
+const V='7749daec', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
 importScripts(...['stimme-en-lex','stimme-en','partitur','ausdruck','singen','instrumente','ensemble'].map(n=>'astra/'+n+'.js?v='+V));
 let MEL=null;
 const holeMelodien=()=>MEL?Promise.resolve(MEL):fetch('melodien.json?v='+V).then(r=>{if(!r.ok)throw Error('melodien.json '+r.status);return r.json();}).then(j=>MEL=j);
@@ -176,13 +176,15 @@ function pegle(out,ziel){let p=0;for(const x of out)p=Math.max(p,Math.abs(x));if
 // ---------- Eigene Stile ----------
 // Anschluss für alle Stile: stil/<name>.js trägt sich als self.AT3STIL.<name> = {band(plan, n, hilfe)} ein und gibt {mix, spiel:{T,G,D}} zurück (auch als Promise).
 //   plan = AstraBand.plan (Anschläge der gewöhnlichen Begleitung, brauchbar oder nicht), n = Länge in Abtastwerten.
-//   mix = Float32Array(n), fertig abgemischt (Stimme kommt danach dazu). spiel = je Musiker [[Sekunde, Stärke 0–1], …] für die Bewegung im Bild.
+//   mix = Float32Array(n), fertig abgemischt (Stimme kommt danach dazu); länger als n = Ausklang nach dem letzten Ton. spiel = je Musiker [[Sekunde, Stärke 0–1], …] für die Bewegung im Bild.
+//   hall (freiwillig, sonst kein Hall) = Funktion(Float32Array Stimmen) → gleich lange Stimmen mit Hall. Bekommt das ganze Lied ab Wert 0 der Reihe nach und lückenlos, darf sich also etwas merken.
 //   hilfe = {SR, seed, bpm, takt (Abtastwerte je Takt), at(ticks) → Abtastwert, m (Melodie aus melodien.json), zeilen:[{at, ende, text, teil, wer, art}] (ohne Vorspiel, ende mit danach),
 //            spielt:Set, stimmen:{T,G,D}, luft() (nach jeder längeren Rechnung abwarten), weg() (true = abgebrochen, dann aufhören), kette, kesselschlag, schwinge, pegle,
 //            partitur (Astra-Partitur mit chords, transpose, Zeile 0 = Vorspiel)}. AstraBand, AstraGesang und StimmeEN sind im Kern global da.
 //   In melodien.json gehen mit und ohne Stil: vorspiel mit mehreren Akkorden (je einer ein Takt) und je Zeile danach:"Am F" (Takte ohne Gesang). Lieder mit Stil kommen immer durch singeMehr.
 //   Freiwillig zurück: kette [[Sekunde, Stärke]] für die Kette im Bild, stimme(ton, wer, von) verändert die gesungene Zeile eines Sängers an Ort und Stelle (von = Abtastwert im Lied).
 //   Freiwillig in melodien.json "schwung":640 (Ticks des ersten von zwei Schlägen, sonst 480): wiegender Takt, dann auch Tempo bis 160.
+//   Freiwillig in melodien.json "strophenlage":{"D":["Melodie",0]}: feste Lage einer Nebenstimme außerhalb des Refrains.
 function holeStil(name){
  if(!/^[a-z][a-z0-9]{1,23}$/.test(name))throw Error('Bad style name: '+name);
  self.AT3STIL=self.AT3STIL||{};
@@ -192,12 +194,12 @@ function holeStil(name){
 }
 
 // Wer singt in welcher Lage? Die Hauptstimme behält die Melodie, die anderen suchen sich eine Lage, die ihrer Stimme liegt.
-function lagen(s,clock,line,k,wer,stimmen){
+function lagen(s,clock,line,k,wer,stimmen,fest){
  const zusammen=wer.length>1,haupt=wer.includes('T')?'T':wer.includes('D')?'D':'G';
  const maske=s.lines.map((_,i)=>i===line?'1':'0').join('');
  return wer.map(w=>{
   const v=stimmen[w],neben=zusammen&&w!==haupt;
-  const wahl=w==='G'?[['Melodie',-1],...(neben?[['Unterstimme',0]]:[]),['Melodie',0]]:w==='D'&&neben?[['Oberstimme',0],['Unterstimme',0],['Melodie',0]]:[['Melodie',0],['Melodie',-1]];
+  const wahl=neben&&fest?.[w]?[fest[w]]:w==='G'?[['Melodie',-1],...(neben?[['Unterstimme',0]]:[]),['Melodie',0]]:w==='D'&&neben?[['Oberstimme',0],['Unterstimme',0],['Melodie',0]]:[['Melodie',0],['Melodie',-1]];
   let best=null,kosten=Infinity;
   wahl.forEach(([mode,octave],i)=>{
    const p={name:w,voice:v.role,enslaved:false,role:'Vorsang',mask:maske,bar:1,mode,octave};
@@ -218,7 +220,7 @@ async function singeMehr(d,M,L,t){
  for(const w of WER){const q=w==='T'?st:M.trio[w].stimmen[d[w]]||M.trio[w].stimmen[M.trio[w].wahl];stimmen[w]={...cast.find(c=>c.role===q.role),laut:q.laut,power:q.power};}
  s.lines.forEach((l,i)=>{if(i)l.split=plaene[i-1].split;});
  s.singer={...score.singer};
- const plan=AstraBand.plan(s),n=plan.length,clock=AstraEnsemble.timeline(s),bd=m.band||{},mix=new Float32Array(n);
+ const plan=AstraBand.plan(s),clock=AstraEnsemble.timeline(s),bd=m.band||{};let n=plan.length,mix=new Float32Array(n),hall=null,hallRest=null;
  const dazu=(a,g)=>{for(let i=0;i<n;i++)mix[i]+=g*a[i];};
  const ruf=e=>e.line>0&&art[e.line-1]==='ruf',schlagT=new Map(),spiel={T:[],G:[],D:[]};
  const merke=(at,j,v)=>{const h=schlagT.get(at)||[at/SR,0,0];h[j]=Math.max(h[j],v);schlagT.set(at,h);};
@@ -229,6 +231,7 @@ async function singeMehr(d,M,L,t){
    zeilen:zeilen.map((z,i)=>({at:VOR+base[i],ende:VOR+(base[i+1]??Partitur.samples(clock[i+1].start+clock[i+1].span,s.bpm)),text:z.text,teil:z.teil,wer:werZ[i],art:art[i]})),
    luft,weg:()=>weg.has(id),kette,kesselschlag,schwinge,pegle});
   if(weg.delete(id))return;
+  if(r.mix.length>n){n=r.mix.length;mix=new Float32Array(n);}hall=r.hall||null;
   dazu(r.mix,1);for(const w of WER)spiel[w]=(r.spiel&&r.spiel[w]||[]).slice();
   for(const [t,v] of spiel.T)schlagT.set(t,[t,v,0]);
   for(const [t,v] of r.kette||[])schlagT.set(t,[t,schlagT.get(t)?.[1]||0,v]);
@@ -267,7 +270,7 @@ async function singeMehr(d,M,L,t){
   if(weg.delete(id))return;
   const t1=performance.now(),letzte=k===zeilen.length-1,von=grenze[k],bis=letzte?n:grenze[k+1]+BLENDE,b=base[k],wer=werZ[k];
   const summe=new Float32Array(bis-von),muender={},mundN=Math.ceil(((letzte?n:base[k+1]+VOR)-b)/SR/.02)+1,mund=new Uint8Array(mundN);let silben=null;const lage={};
-  for(const {w,p,haupt} of lagen(s,clock,k+1,k,wer,stimmen)){
+  for(const {w,p,haupt} of lagen(s,clock,k+1,k,wer,stimmen,/^(refrain|chorus)$/i.test(zeilen[k].teil||'')?null:m.strophenlage)){
    s.ensemble=[p];s.singer.power=stimmen[w].power;
    const a=AstraEnsemble.render(s,{},null,false,WER.indexOf(w),{line:k+1,start:von,end:bis,limit:1,active:[0]}),q=a.singers[0];
    // Zu mehreren etwas leiser je Stimme, die Melodie bleibt vorn; ein Zwischenruf darf lauter sein
@@ -280,6 +283,9 @@ async function singeMehr(d,M,L,t){
    lage[w]=y.map(x=>x[3]);if(haupt)silben=y;
   }
   delete s.ensemble;
+  if(hall){                                                 // jeder Wert geht genau einmal durch den Hall, die Überblendung kommt aus der vorigen Zeile
+   const ab=k?BLENDE:0;summe.set(hall(summe.slice(ab)),ab);if(k)summe.set(hallRest,0);hallRest=summe.slice(-BLENDE);
+  }
   const aus=new Int16Array(bis-von);
   for(let i=0;i<aus.length;i++){
    let x=deckel(mix[von+i]+summe[i]);
