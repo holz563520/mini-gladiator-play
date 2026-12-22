@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='ce078713', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='b8d1d617', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -250,6 +250,8 @@ function verkehrAnschliessen(){var k=$('verkehrKnopf');if(!k)return;$('weltInfo'
  VERKEHR=!/[?&]lw2a=0/.test(location.search);try{var vkG=localStorage.getItem('at3.verkehr');if(vkG==='1'||vkG==='0')VERKEHR=vkG==='1'}catch(x){}   // LW2a: ab Werk an, gemerkte Wahl gilt weiter
  VERKEHR=KARTE.verkehr(VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');if(VERKEHR)figurenHolen();
  k.onclick=function(){VERKEHR=KARTE.verkehr(!VERKEHR);if(VERKEHR)figurenHolen();k.setAttribute('aria-pressed',VERKEHR?'true':'false');try{localStorage.setItem('at3.verkehr',VERKEHR?'1':'0')}catch(x){}}}
+// HI4: Knopf „Sky“ und Anlässe für den Himmel hinter dem Globus, alles Weitere in himmelanlass.js (nur mit ?gk=1, aus mit ?hi=0)
+function himmelAnschliessen(){if(!/[?&]gk=1\b/.test(location.search)||/[?&]hi=0\b/.test(location.search))return;skript('himmelanlass.js','AT3HIMMELANLASS').then(function(){AT3HIMMELANLASS.starten({knopf:$('himmelKnopf'),text:t('himmel.knopf'),karte:function(){return KARTE},kern:function(){return KERN},json:holeJson,spiel:function(){return [WAHL.seed,WAHL.name,START]}})}).catch(function(e){console.warn('Sky:',e)})}
 function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // N10b2b2: eigener Trupp
  var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='verkehr:'+v.platz;window.AT3SPIEL.verkehr=null;ORT_HTML='<span class="leise">'+esc(t('verkehr.laedt'))+'</span>';infoZeigen();
  Promise.all([KERN.verkehrInfo(v.platz,v.kenn),redeLaden()]).then(function(r){var a=r[0];if(ORT_LETZT!==tip)return;window.AT3SPIEL.verkehr=a;      // N14a: Sätze mit nachladenif(!a){ORT_HTML='<span class="leise">'+esc(t('verkehr.fort'))+'</span>';infoZeigen();return}
@@ -704,7 +706,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  if(sp&&sp.start&&!/[?&]n12b=0/.test(location.search)&&!(w.daten.kern&&w.daten.kern.ek))KERN.befehl('einkauf',{an:1});
  if(sp&&sp.start&&GES_AN&&!(w.daten.kern&&w.daten.kern.ges))KERN.befehl('gestAn',{an:1});      // N12ga: eigene Gestaltung schützen (auch rückwirkend ab jetzt)      // N12b1: Verwalter kauft in den nächsten Orten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
- $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();einflussAnschliessen();maerkteAnschliessen();hwegeAnschliessen();suchtAnschliessen();preiseAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();n16c2Anschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
+ $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();einflussAnschliessen();maerkteAnschliessen();hwegeAnschliessen();suchtAnschliessen();preiseAnschliessen();verkehrAnschliessen();himmelAnschliessen();zielAnschliessen();hebelAnschliessen();n16c2Anschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten

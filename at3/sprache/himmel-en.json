@@ -1,5 +1,5 @@
 {
-"_": "Sprüche der Himmelserscheinungen hinter dem Globus (Phase HI, HIMMEL_FAHRPLAN.md). Je Erscheinung drei Sprüche, jeder ein oder zwei Zeilen, nur Großbuchstaben, höchstens 14 Zeichen je Zeile und 62 Punkte breit (tests/at3-hi2.cjs misst nach). Die Reihenfolge ist die Nummer im Gedächtnis. Besitzer: Phase HI.",
+"_": "Sprüche der Himmelserscheinungen hinter dem Globus (Phase HI, HIMMEL_FAHRPLAN.md). Je Erscheinung drei Sprüche, jeder ein oder zwei Zeilen, nur Großbuchstaben, höchstens 14 Zeichen je Zeile und 62 Punkte breit (tests/at3-hi2.cjs misst nach). {NAME}, {FEAST} und {N} setzt das Spiel ein, zu Langes ersetzt der Eintrag aus ersatz (HI4). Die Reihenfolge ist die Nummer im Gedächtnis. Besitzer: Phase HI.",
 "sprueche": {
 "sarg": [["RETURN TO", "SENDER"], ["OCCUPIED"], ["NO FORWARDING", "ADDRESS"]],
 "helm": [["OWNER", "MOVED ON"], ["ONE CAREFUL", "OWNER"], ["SLIGHTLY", "USED"]],
@@ -21,6 +21,13 @@
 "schmied": [["STILL NOT", "ROUND"], ["DENTS", "INCLUDED"], []],
 "medicus": [["HOLD STILL,", "SKY"], ["IT WILL", "SCAR"], ["BILL", "FOLLOWS"]],
 "barde": [["FLAT.", "ALL OF THEM."], ["REQUESTS:", "NO"], ["ONE STRING", "ON LOAN"]],
-"buchhalter": [["ONE TOO", "MANY"], ["ROUNDED", "DOWN"], ["THAT ONE", "OWES US"]]
-}
+"buchhalter": [["ONE TOO", "MANY"], ["ROUNDED", "DOWN"], ["THAT ONE", "OWES US"]],
+"lorbeer": [["ALMOST"], ["KEEP THE", "RECEIPT"], ["SECOND.", "OF TWO."]],
+"neuerstern": [["{NAME}.", "NEW HERE."], ["{NAME}.", "NO REFUNDS."], ["{NAME}.", "GOOD SEAT."]],
+"feuerwerk": [["HOORAY.", "(BUDGET)"], ["ONE EACH"], ["PLEASE", "DISPERSE"]],
+"girlande": [["{FEAST}"], ["CLOSED FOR", "{FEAST}"], ["MANDATORY", "JOY"]],
+"pfand": [["SEIZED"], ["PROPERTY OF", "THE BANK"], ["PAY OR", "GO DARK"]],
+"kalender": [["DAY {N}.", "STILL HERE."], ["DAY {N}.", "WHY?"], ["DAY {N}.", "NO CAKE."]]
+},
+"ersatz": { "NAME": "OUR HERO", "FEAST": "MANDATORY JOY" }
 }

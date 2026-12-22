@@ -28,7 +28,7 @@ const starten = async A => {
 
   // Kamera abgleichen, einmal je Bild
   const abgleich = () => { const n = ziel();
-    if (!letzt || n.x !== letzt.x || n.y !== letzt.y || n.l !== letzt.l) { const w = letzt && weite(n, letzt), stufig = letzt && n.l !== letzt.l; if (!letzt || !stufig && w < 200) stelle(n.x, n.y, n.z); else { B.fliege(n.x / F, n.y / F, n.z, w < 2 ? 240 : undefined); flug = true } letzt = n; stufe = '' + n.l; zVor = L.k.z; return }
+    if (!letzt || n.x !== letzt.x || n.y !== letzt.y || n.l !== letzt.l) { const w = letzt && weite(n, letzt), stufig = letzt && n.l !== letzt.l; if (!letzt || !stufig && w < 200) stelle(n.x, n.y, n.z); else { B.fliege(n.x / F, n.y / F, n.z, w < 2 ? 240 : undefined); flug = true } letzt = n; stufe = '' + n.l; zVor = L.k.z; window.AT3HIMMELANLASS?.sicht(); return }
     if (flug) { if (B.unterwegs()) return; flug = false }
     const z = L.k.z, max = L.rast[L.rast.length - 1]; if (z > max * 1.15 && z > zVor * 1.0005 && jetzt() - einT > 300) return hinein(...mitte()); zVor = z;
     const s = L.stufe(), x = GK.um(L.k.x) * F, y = L.k.y * F; if (s) { if (A.glob()) A.setzeGlob(null); cam.lod = 13 - s; cam.nah = false; cam.x = A.umX(x); cam.y = A.halteY(y) }
@@ -48,7 +48,7 @@ const starten = async A => {
     k.still = true; B.stufeWeiter(1); stelle(a.x, a.y, zS);       // hält Flug, Schwung und Einrasten an, dann genau hier weiter
      k.ob.style.visibility = 'hidden'; k.wolken.staerke?.(0); unter = frisch = nah; letzt = null;
     if (nah) { const zE = zNah(); if (!still0 && cam.lod === NAH - 1 && zS > L.rast[8] * .7 && weite(a, cam) < Math.max(k.B, k.H)) { gleit = { t: jetzt(), zS, zE, dx: (GK.um((a.x - cam.x) / F + 300) - 300) * F, dy: a.y - cam.y, x: cam.x, y: cam.y }; cv.style.opacity = 0 } else untergrund() }
-    zeige(); A.plan() };
+    zeige(); A.plan(); window.AT3HIMMELANLASS?.sicht() };
   const pflege = () => { if (tot || !da) return; const w = will(); if (w && !sicht) ein(); else if (!w && sicht) aus() };
   const teiler = () => cv.width ? (cv.clientWidth || cv.width) / cv.width : 1, zNah = q => NAHT / (q || A.zfNah()) * teiler();
   const untergrund = () => { const z = zNah(), x = cam.x / F, y = cam.y / F; if (L.k.x !== x || L.k.y !== y || L.k.z !== z) stelle(cam.x, cam.y, z) };
@@ -80,7 +80,9 @@ const starten = async A => {
   hoere(kasten, 'dblclick', e => { if (anschlag()) hinein(...ort(e)) });
 
   const ende = grund => { if (tot) return; tot = true; sicht = unter = da = false; for (const f of ab) f(); try { api.aus() } catch { } kasten.remove(); cv.style.cssText = warCv; if (grund) A.ausfall(grund) };
-  let api; try { const n = A.glob() ? A.globNach() : cam; api = GK.starten(gcv, { seed: A.seed, welt: A.welt, ludus, ort: { x: n.x, y: n.y, stufe: !A.glob() && cam.lod >= NAH ? 13 - cam.lod : 0 }, kerne: (navigator.hardwareConcurrency || 2) > 4 ? 2 : 1, ausfall: ende }) } catch (e) { tot = true; for (const f of ab) f(); kasten.remove(); cv.style.cssText = warCv; throw e }
+  // HI4 Himmel: Anlässe aus dem Spiel, Knopf „Sky“ (himmelanlass.js), Knöpfe und Textblatt über der Karte bleiben frei
+  const himmelAn = () => { try { return localStorage.getItem('at3.himmel') !== '0' } catch { return true } }, knoepfe = () => [...document.querySelectorAll('body>button,#vbMenu,html.vb2.vbBlatt main>.papier,html.vb2.vbWahl #welt>.kopf,#at3Wahl')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
+  let api; try { const n = A.glob() ? A.globNach() : cam; api = GK.starten(gcv, { seed: A.seed, welt: A.welt, ludus, ort: { x: n.x, y: n.y, stufe: !A.glob() && cam.lod >= NAH ? 13 - cam.lod : 0 }, kerne: (navigator.hardwareConcurrency || 2) > 4 ? 2 : 1, ausfall: ende, himmelAn: himmelAn(), anlass: () => window.AT3HIMMELANLASS?.liste(), knoepfe }) } catch (e) { tot = true; for (const f of ab) f(); kasten.remove(); cv.style.cssText = warCv; throw e }
   k.reiche.an?.(reicheAn);
   return { api, k, ende, eben, zf: () => NAHT * teiler() / L.k.z, get sicht() { return sicht }, get unter() { return unter }, get da() { return da },
     stufen: () => globus().map(z => z * L.RAD), flug: () => flug || !!gleit,
