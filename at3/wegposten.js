@@ -7,6 +7,7 @@
 //                                rueck = auf dem Heimweg; ri 1 = in Richtung ort().rx/ry, −1 = dagegen. Jede Reise einmal (ihr erstes Vorbeikommen im Fenster).
 //  verkehr(z, e, f)            → {jeTag, wanderer, reiter, karren, karawane, soldaten}: Gruppen je Spieltag im Mittel, beide Richtungen. Mit f zählt auch, wer auf einer anderen Verbindung
 //                                dasselbe Stück Straße benutzt; ohne f nur die Verbindung e.
+//  verkehrTeil(z, e, f, ms)    → dasselbe in Häppchen: null, bis es fertig ist (WL6)
 //  ort(z, e, f)                → {x, y, rx, ry} Punkt und Laufrichtung (Länge 1), null ohne Straße.
 // Lage: genau die der Karte (reisen.lage mit fein): Straßenlinie (LW1a), Anfang und Ende am Stadttor (LW1b), Nachtrast (LW2c), letzte Meile der Marktbesucher (MV1). Die Umkehrung davon
 //   liefert die Zeit; jeder Treffer wird mit reisen.lage nachgeprüft (Nachbarticks). Teilen sich mehrere Verbindungen ein Stück Straße, zählen alle, die dort laufen.
@@ -153,11 +154,18 @@ function gruppen(z,F,k){var L=F.O.get(k);if(L)return L;L=[];var nO=RG().weltFuer
 // Orte, deren Reisende hierher kommen können: bis 5 Schritte jeder, bis 8 große Städte (Fernhandel), bis 12 Herrschaftssitze (täglicher Bote zum Oberherrn)
 function umkreis(z,N,e){var w=RG().weltFuer(z.wg.seed>>>0,z.wg.ans),H=new Map([[N.kanten[e*4],0],[N.kanten[e*4+1],0]]),q=Array.from(H.keys()),L=[];
  for(var i=0;i<q.length;i++){var u=q[i],h=H.get(u);if(u<w.nO&&(h<5||w.sitzU[u]>=0||h<=8&&RG().groesse(w,u)>=5))L.push(u);if(h<12)for(var j=N.ab[u];j<N.ab[u+1];j++)if(!H.has(N.zu[j])){H.set(N.zu[j],h+1);q.push(N.zu[j])}}return L}
-function verkehr(z,e,f){var R={jeTag:0,wanderer:0,reiter:0,karren:0,karawane:0,soldaten:0},c=[0,0,0,0,0];if(!z||!z.rei||!welt(z)||!kanteOk(e))return R;var F=fluss(z),s=f==null?null:stelle(z,e,+f||0);
+// verkehrTeil: dasselbe in Häppchen (WL6: der Weltkern darf dafür nicht stehen bleiben). null = noch nicht fertig, einfach noch einmal rufen; ms = Zeitanteil, wenigstens ein Ort je Ruf
+var TEILE=new Map(),MAX_TEILE=8,uhr=typeof performance!=='undefined'?function(){return performance.now()}:function(){return Date.now()};
+function verkehrTeil(z,e,f,ms){var R={jeTag:0,wanderer:0,reiter:0,karren:0,karawane:0,soldaten:0};if(!z||!z.rei||!welt(z)||!kanteOk(e))return R;var F=fluss(z),s=f==null?null:stelle(z,e,+f||0),key=e+':'+(f==null?'':+f||0),J=TEILE.get(key),t0=uhr();
+ if(!J||J.F!==F){J={F:F,K:umkreis(z,F.N,e),i:0,c:[0,0,0,0,0]};TEILE.delete(key);if(TEILE.size>=MAX_TEILE)TEILE.delete(TEILE.keys().next().value);TEILE.set(key,J)}var c=J.c;
  function hier(E){for(var j=0;j<E.length;j++)if(E[j]===e||s&&E[j]>=0&&treffer(z,s,E[j])>=0)return true;return false}
- umkreis(z,F.N,e).forEach(function(k){var G=gruppen(z,F,k);for(var i=0;i<G.length;i+=5){var w=wege(F,G[i+2],G[i+3],G[i+1]),kl=G[i]===4?4:VON_P[w[0]];if(hier(w[1]))c[kl]++;if(G[i+4]&&hier(wege(F,G[i+3],G[i+2],w[0])[1]))c[kl]++}});
- KLASSEN.forEach(function(n,i){R[n]=Math.round(c[i]*10/MITTEL)/10;R.jeTag+=c[i]});R.jeTag=Math.round(R.jeTag*10/MITTEL)/10;return R}
+ while(J.i<J.K.length){var G=gruppen(z,F,J.K[J.i++]);for(var i=0;i<G.length;i+=5){var w=wege(F,G[i+2],G[i+3],G[i+1]),kl=G[i]===4?4:VON_P[w[0]];if(hier(w[1]))c[kl]++;if(G[i+4]&&hier(wege(F,G[i+3],G[i+2],w[0])[1]))c[kl]++}
+  if(J.i<J.K.length&&uhr()-t0>=ms)return null}
+ TEILE.delete(key);KLASSEN.forEach(function(n,i){R[n]=Math.round(c[i]*10/MITTEL)/10;R.jeTag+=c[i]});R.jeTag=Math.round(R.jeTag*10/MITTEL)/10;return R}
+function verkehr(z,e,f){return verkehrTeil(z,e,f,Infinity)}
 
-var WP={AUS:AUS,FANG:FANG,ORT_AB:ORT_AB,NAH:NAH,KLASSEN:KLASSEN,finde:finde,passanten:passanten,verkehr:verkehr,ort:ort};
+var WP={AUS:AUS,FANG:FANG,ORT_AB:ORT_AB,NAH:NAH,KLASSEN:KLASSEN,finde:finde,passanten:passanten,verkehr:verkehr,verkehrTeil:verkehrTeil,ort:ort,
+ linie:linie,naechster:naechster,ortNah:function(z,x,y){return ortNah(z,z.wg.ans,x,y,ORT_AB)},nass:function(z,x,y){return !!nass(z,z.wg.ans,x,y)},
+ biom:function(z,x,y){var G=WG();return G.stueck(z.wg.seed,z.wg.ans,Math.floor(x/64),Math.floor(y/64))[G.FELDER*2+(y&63)*64+(x&63)]}};      // WL6
 if(NODE)module.exports=WP;else root.AT3WEGPOSTEN=WP;
 })(typeof self!=='undefined'?self:this);

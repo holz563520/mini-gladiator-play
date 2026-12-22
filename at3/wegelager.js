@@ -261,6 +261,6 @@ function ausStand(d){if(d==null)return null;var W=neu(),los=!obj(d)||!!d.los;if(
  if(los||!ok)W.los=1;return W}
 
 haken();
-var WLG={get AUS(){return AUS},schalter:function(v){AUS=!!v},STAND:STAND,ARTEN:ARTEN,BIT:BIT,D:D,neu:neu,befehl:befehl,schritt:schritt,weg:weg,sperrt:sperrt,lage:lage,kurz:kurz,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand,ticks:ticks,leer:leer,rein:rein,last:last,traglast:traglast};
+var WLG={get AUS(){return AUS},schalter:function(v){AUS=!!v},STAND:STAND,ARTEN:ARTEN,BIT:BIT,D:D,neu:neu,befehl:befehl,schritt:schritt,weg:weg,frei:frei,sperrt:sperrt,lage:lage,kurz:kurz,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand,ticks:ticks,leer:leer,rein:rein,last:last,traglast:traglast};
 if(NODE)module.exports=WLG;else root.AT3WEGELAGER=WLG;
 })(typeof self!=='undefined'?self:this);
