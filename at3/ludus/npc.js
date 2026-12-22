@@ -449,18 +449,25 @@ function graeberAbend(dt){var T=root.L4TOTFANS,s=T&&T.abend?T.abend():0,p=GRAB,a
  if((s===1)!==!!p.unten&&!p.abendWeg){if(p.sagt)blase(p,null);p.akt=null;p.abendWeg={hin:s===1,d:0,pf:pfad(s===1?[{x:Math.round(p.x),y:Math.round(p.fy)},GRSTUFE,GRTUER]:[GRTUER,GRSTUFE,{x:GRPK[0].x,y:GRPK[0].y}])};if(s!==1){p.x=GRTUER.x;p.fy=GRTUER.y;p.unten=false;p.beutel=4;zeige(p,true)}}
  a=p.abendWeg;if(a){var od=a.d;a.d+=40*dt;if(gehe(p,a.pf,a.d,od)){p.abendWeg=null;p.ruhe=3;if(a.hin){p.unten=true;zeige(p,false)}}return true}return !!p.unten}
 
+// KH9a (MEDICUS_FAHRPLAN.md): Doktor und Valeria drinnen oder draußen. haus(id, drin, sofort) schickt sie durch die Tür des Medicus; wer drin ist, steht nicht zugleich draußen. Geführt von unten/kh-valeria.js.
+var HTUER={x:449,y:984},HSTUFE={x:449,y:1011};
+function haus(id,drin,sofort){var p=PERS[id];if(!p||!NF3||!p.spec.blatt)return false;p.hausZiel=!!drin;if(sofort){p.hausWeg=null;p.drin=!!drin;p.akt=null;if(p.sagt)blase(p,null);if(drin)zeige(p,false);else{var k=(p===MED?DOKPK:VALPK)[0];p.x=k.x;p.fy=k.y;p.dir=k.d;p.pose='stehen';zeige(p,true)}}return true}
+function hausGang(p,dt){var a=p.hausWeg,k;if(!a){if(!!p.hausZiel===!!p.drin)return!!p.drin;if(p.sagt)blase(p,null);p.akt=null;k=(p===MED?DOKPK:VALPK)[0];p.pose='stehen';
+  if(p.hausZiel)a={hin:1,d:0,pf:pfad([{x:Math.round(p.x),y:Math.round(p.fy)},HSTUFE,HTUER])};else{p.x=HTUER.x;p.fy=HTUER.y;p.drin=false;zeige(p,true);a={d:0,pf:pfad([HTUER,HSTUFE,{x:k.x,y:k.y}])}}p.hausWeg=a}
+ var od=a.d;a.d+=(p.spec.tempo||22)*1.5*dt;if(gehe(p,a.pf,a.d,od)){p.hausWeg=null;p.ruhe=3;if(a.hin){p.drin=true;zeige(p,false)}}return true}
+
 // ── Uhr und Schritt (eigene Schleife, nur solange das Feld läuft) ──
 var UHR=0,LETZT=0,PAUSE=false,GSTAND=0,RAF=0;
 function schritt(dt){UHR+=dt;dt0=dt;bilderKlein();
  if(!DEMO&&!root.AT3SPIEL)DEMO={tag:1,heute:0,preis:100,gold:250,lot:['Spurius Avarius','Titus Nummius','Aulus Gurgius','Decimus Bulla','Manius Vorax'].map(function(n,i){return{name:n,alter:19+i*3,groesse:168+i*5,gewicht:70+i*6,her:{name:'Mudford'}}})};
  haendlerSchritt(dt);huhnSchritt();if(NF1&&HUHN.bild&&!HU6K&&hahnTag()!==HTAG){HTAG=hahnTag();originalArt().then(wagenMalen)}if(LAN)lanSchritt(dt);
- wandern(ORO,OROPK,dt,schuss);if(NF3){wandern(MED,DOKPK,dt,klopfen);wandern(VAL,VALPK,dt,null)}else wandern(MED,MEDPK,dt,null);
+ wandern(ORO,OROPK,dt,schuss);if(NF3){if(!hausGang(MED,dt))wandern(MED,DOKPK,dt,klopfen);if(!hausGang(VAL,dt))wandern(VAL,VALPK,dt,null)}else wandern(MED,MEDPK,dt,null);
  if(!graeberAbend(dt))wandern(GRAB,GRPK,dt,function(p,t,st){if(st){p.pose=p.bild&&p.bild.col.arbeiten?'arbeiten':'umschauen';p.t2=0;return false}p.t2=t*5;if(t>4){p.pose='stehen';return true}return false});
  if(FLUG&&UHR>FLUG.bis){FLUG=null;L4.entferne('sf6-pfeil')}
  LISTE.forEach(function(p){if(p.sagt&&UHR>p.sagt.bis)blase(p,null);setze(p)});
  if(WAGEN.fig){WAGEN.fig.x=Math.round(WAGEN.x);WAGEN.fig.fy=WAGEN.fig.y=Math.round(WAGEN.fy)}
  // ab und zu ein Satz von Orontes, Medicus, Totengräber (nur wenn sichtbar und still)
- if(R()<dt*(NF3?.027:.02)){var p=wahl(STEHER);if(p.an&&!p.akt&&!p.sagt&&!p.abendWeg){var z=wahl(TX[p.spec.rolle].zeilen);if(!p.spec.blatt)blase(p,z,5);else if(!MED.sagt&&!VAL.sagt)rede(p,z,5)}}}
+ if(R()<dt*(NF3?.027:.02)){var p=wahl(STEHER);if(p.an&&!p.akt&&!p.sagt&&!p.abendWeg&&!p.hausWeg){var z=wahl(TX[p.spec.rolle].zeilen);if(!p.spec.blatt)blase(p,z,5);else if(!MED.sagt&&!VAL.sagt)rede(p,z,5)}}}
 var STEHER=NF3?[ORO,MED,GRAB,VAL]:[ORO,MED,GRAB];
 function start(){if(start.ok)return;start.ok=1;bilderKlein();
  if(L4.bilder().some(function(b){return b.id==='ph-chicken-woman'}))L4.entferne('ph-chicken-woman');      // SF0-Bodenzeichen: jetzt fährt sie selbst
@@ -478,5 +485,5 @@ root.L4NPC={TX:TX,personen:function(){return LISTE},wagen:function(){return WAGE
  specs:function(){return LISTE.map(function(p){return p.spec})},
  quelle:function(f){QUELLE=f;LISTE.forEach(function(p){if(!p.bild&&!p.spec.blatt&&!(NF1&&p.spec.huhn)){p.frage=0;if(SCHLANGE.indexOf(p)<0)SCHLANGE.push(p)}});LAEUFT=0;weiterHolen()},
  pause:function(an){PAUSE=!!an;if(!PAUSE)planen()},schritt:function(dt){start();schritt(dt)},uhr:function(t){if(t!=null)UHR=t;return UHR},
- nf1:function(){return{an:NF1,malen:NFM,vor:NFV}},nf2:NF2,nf3:NF3,tippe:tippePerson,BLATT:BLATT,nf5:NF5,lanista:function(){return LAN},lanWege:function(){return{orte:LANORT,weg:lanWeg}},lanSchritt:lanSchritt,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){STEHER.forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
+ nf1:function(){return{an:NF1,malen:NFM,vor:NFV}},nf2:NF2,nf3:NF3,tippe:tippePerson,haus:haus,BLATT:BLATT,nf5:NF5,lanista:function(){return LAN},lanWege:function(){return{orte:LANORT,weg:lanWeg}},lanSchritt:lanSchritt,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){STEHER.forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
 })(typeof self!=='undefined'?self:this);

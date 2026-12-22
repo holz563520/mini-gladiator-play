@@ -3,7 +3,7 @@
 //   Gerechnet und gebucht wird nur über AT3EINGRIFF (eingriff.js, KH3): info() und mache(). Hier steht keine Regel aus 1.0, nur ELTERN (was woran hängt), um Fehlendes zu benennen.
 // · Szene nach dem OP-Film aus 1.0 (annaehen.js filmStep, stepFix): hingehen, hinlegen, Holzhammer, Säge, Tragen, Nähen, Ausgang (sitzt, schief, abgefallen mit Ratte). Erst wird gebucht, dann gespielt:
 //   Verlassen, Neuladen oder Skip ändert nie etwas am Ergebnis. Die Liegenden sind die echten 1.0-Figuren (liegebild.js, KA.liegebild), davor und danach aus den echten Daten der Person gezeichnet.
-// · Doktor und Valeria aus medicus-leute.png (NF3), dasselbe Bild wie oben, nicht kopiert. leute(false) räumt sie ab (KH9a). Fertige Szene im selben Raum: kein zweites Bild vom Saal.
+// · Doktor und Valeria aus medicus-leute.png (NF3), dasselbe Bild wie oben, nicht kopiert. leute(false) räumt sie ab; ist Valeria woanders unterwegs, nimmt KH9a nur sie weg (l.weg). Fertige Szene im selben Raum: kein zweites Bild vom Saal.
 // · oeffne(pid) springt aus der Krankenakte (KH4) direkt zum Empfänger. quelle({...}) ersetzt die Daten für Werkzeuge und Tests, film(o) spielt eine Szene ohne Buchung.
 // Kosten: ohne Szene nur Tisch (Bild) und zwei Figuren mit 2 Bildern je Sekunde; alles Vorgezeichnete in L4U.leinwand, beim Verlassen der Etage frei. Nichts im Spielstand.
 // Texte sprache/kh-tisch-en.json. Notausschalter ?kh6a=0, ?kh=0. Werkzeug tools/kh6a-tisch.cjs, Test tests/at3-kh6a.cjs.
@@ -95,7 +95,7 @@ function sag(x,y,text,sek,mit){zu(WB);if(!BL||!text)return;var g=BL.c.getContext
  r.x=Math.round(Math.max(40,Math.min(280-w,x-w/2)));r.y=Math.round(y-h-6);r.w=w;r.h=h+6;
  g.fillStyle='#2a1a10';g.textBaseline='top';g.textAlign='left';z.forEach(function(t,i){g.fillText(t,12,8+i*22)});BL.mit=mit||{x:x};BL.h=h;BL.bis=uhr+(sek||Math.max(2.2,1+String(text).length*.05));K.neuZeichnen()}
 function sagDok(t,s){if(DOK&&t)sag(DOK.x,DOK.fy-68,t,s,DOK)}
-function sagVal(t,s){if(VAL&&t)sag(VAL.x,VAL.fy-66,t,s)}
+function sagVal(t,s){if(VAL&&t&&!VAL.l.weg)sag(VAL.x,VAL.fy-66,t,s)}
 function sagLieg(a,t,s){if(a&&t)sag(a.x-34,AY-24,t,s)}
 function knall(k,c){if(!WB)return;zu(BL);var g=WB.c.getContext('2d'),t=TX.wortbild[k];g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,64);g.font='44px '+SCHR;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#120b08';[[-4,0],[4,0],[0,-4],[0,4],[4,6]].forEach(function(o){g.fillText(t,150+o[0],32+o[1])});g.fillStyle=c;g.fillText(t,150,32);
  WB.rect.x=X0+98-75;WB.rect.y=148;WB.rect.w=150;WB.rect.h=32;WB.bis=uhr+1.5;K.neuZeichnen()}

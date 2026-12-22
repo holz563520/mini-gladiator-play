@@ -16,6 +16,7 @@
 // Schnittstelle für Werkzeuge und spätere Schritte: L4.schmiede (teile, lage, setze, gueltig, plaetze, stand, laden, grund, glut, leute, zufall).
 // · Grom (15.12.2026): der Schmied ist Grom Ironeye (dist/grom.js, Bogen grom-schmied.png, Werkzeug tools/at3-grom-bogen.cjs). Nach links hat er eigene Zeilen, weil Eisenauge, Narben und
 //   Ohrstumpf beim Spiegeln auf die falsche Seite kämen. Antippen: ludus/grom.js. Notausschalter ?grom=0 (vorheriger Schmied, nicht antippbar).
+// · KH9a (MEDICUS_FAHRPLAN.md): Grom besucht Valeria. grom.fort() gibt seine Figur an unten/kh-valeria.js ab, bis grom.daheim() sie zurückholt; solange macht der Lehrling allein Unsinn (UNSINN).
 // Notausschalter: ?sf4=0 (dann bleibt der Schmiedehof leer). Test: ?sf4zufall=N stellt die Teile zufällig (Seed N) auf freie Plätze.
 (function(root){
 'use strict';
@@ -176,22 +177,25 @@ function effekteLage(){var a=T.amboss,s=T.schleifstein,f=T.loeschfass,r;
 var CW=72,CH=84,AX=24,AY=70;                                         // Aufbau von schmiede-leute.png (tools/sf4-schmiedeleute.cjs)
 var ZEILE={schmied:{stand:0,walk:1,heat:2,hammer:3,quench:4,grind:5,rack:6},lehrling:{stand:7,walk:8,bench:9}};
 var NBILD={stand:1,walk:8,heat:2,hammer:8,quench:8,grind:2,rack:2,bench:8},PER={stand:1,walk:2*Math.PI/5,heat:1.6,hammer:1.2,quench:Math.PI,grind:1,rack:1.2,bench:2*Math.PI/5};
-var GROM=!/[?&]grom=0\b/.test(Q),GBOGEN=null,GLINKS=7,GZEILE={stand:0,walk:1,heat:2,hammer:3,quench:4,grind:5,rack:6},gromHalt=false,GAPI={tippen:null,halt:function(an){gromHalt=!!an}};
+var GROM=!/[?&]grom=0\b/.test(Q),GBOGEN=null,GLINKS=7,GZEILE={stand:0,walk:1,heat:2,hammer:3,quench:4,grind:5,rack:6},gromHalt=false,GAPI={tippen:null,halt:function(an){gromHalt=!!an}},ALLEIN=false;
 var BOGEN=null,TEMPO=34,SCHRITT=TEMPO*PER.walk;                     // 1.0-Gang: 34 Weltpunkte je Sekunde
 // Arbeitsplan wie die 1.0-Schmiede (forge-ui.js masterJobs/helperJobs): [Ort, Haltung, Sekunden]; Schleifstein nur jede zweite Runde
 var PLAN={schmied:[['esse','heat',4],['amboss','hammer',7],['loeschfass','quench',3],['schleifstein','grind',5,2],['werkzeugwand','rack',2],['werkbank2','stand',3]],
  lehrling:[['kohlekiste','bench',3],['blasebalg','bench',8],['werkbank1','bench',4],['blasebalg','bench',7],['werkbank1','stand',2]]};
+// KH9a: allein in der Schmiede probiert der Lehrling alles aus, was er sonst nicht anfassen darf
+var UNSINN=[['amboss','bench',6],['loeschfass','bench',3],['schleifstein','bench',5],['werkzeugwand','bench',2],['amboss','bench',4],['esse','stand',2],['blasebalg','bench',4]];
+function plan(p){return ALLEIN&&p.wer==='lehrling'?UNSINN:PLAN[p.wer]}
 var LEUTE=[],halt=false;   // halt: Werkzeuge frieren alles ein (Vergleich Teilneuzeichnen = Vollbild)
 function leute(){[['schmied',HEIZ.x,HEIZ.y],['lehrling',T.blasebalg.cx-24,T.blasebalg.fy+4]].forEach(function(e,n){
  var p={id:'sf4-'+e[0],wer:e[0],x:e[1],y:e[2],fy:e[2],bw:CW-AX,bh:AY+2,dir:1,job:n?1:0,runde:0,jt:0,weg:null,lauf:0,haltung:'stand',male:function(g,tt){figurMalen(g,this,tt)}};
  if(!n&&GROM){p.tw=15;p.th=62;p.tippen=function(){if(GAPI.tippen)GAPI.tippen()}}
  LEUTE.push(p);L4.figur(p);jobStart(p)})}
-function ziel(p){var j=PLAN[p.wer][p.job];if(j[0]==='esse')return HEIZ;var t=T[j[0]];return platz(t,t.cx,t.fy)}
-function werk(id){if(halt)return false;for(var i=0;i<LEUTE.length;i++){var p=LEUTE[i];if(!p.weg&&p.haltung!=='stand'&&!greif&&PLAN[p.wer][p.job][0]===id)return true}return false}
-function jobStart(p){var pl=PLAN[p.wer];for(var n=0;n<pl.length;n++){var j=pl[p.job];if(j[3]&&p.runde%j[3])p.job=(p.job+1)%pl.length;else break}   // ab und zu: Schleifstein überspringen
+function ziel(p){var j=plan(p)[p.job];if(j[0]==='esse')return HEIZ;var t=T[j[0]];return platz(t,t.cx,t.fy)}
+function werk(id){if(halt)return false;for(var i=0;i<LEUTE.length;i++){var p=LEUTE[i];if(!p.fremd&&!p.weg&&p.haltung!=='stand'&&!greif&&plan(p)[p.job][0]===id)return true}return false}
+function jobStart(p){var pl=plan(p);for(var n=0;n<pl.length;n++){var j=pl[p.job];if(j[3]&&p.runde%j[3])p.job=(p.job+1)%pl.length;else break}   // ab und zu: Schleifstein überspringen
  p.jt=0;var z=ziel(p);p.weg=route(p.x,p.fy,z.x,z.y);p.haltung='stand';if(!p.weg||!p.weg.length)p.weg=null;else p.haltung='walk'}
-function weiter(p){var pl=PLAN[p.wer];p.job=(p.job+1)%pl.length;if(p.job===0)p.runde++;jobStart(p)}
-function neuPlanen(){LEUTE.forEach(function(p){jobStart(p)})}
+function weiter(p){var pl=plan(p);p.job=(p.job+1)%pl.length;if(p.job===0)p.runde++;jobStart(p)}
+function neuPlanen(){LEUTE.forEach(function(p){if(!p.fremd)jobStart(p)})}
 // Wege im Hofraster (4er-Nachbarn plus Diagonalen ohne Eckenschnitt), dann geglättet (Sichtlinie über freie Zellen)
 function route(xa,ya,xb,yb){var s=[Math.floor(xa/Z),Math.floor(ya/Z)],e=[Math.floor(xb/Z),Math.floor(yb/Z)];
  if(!inGitter(s[0],s[1])||!inGitter(e[0],e[1]))return[{x:xb,y:yb}];if(s[0]===e[0]&&s[1]===e[1])return Math.hypot(xb-xa,yb-ya)>1?[{x:xb,y:yb}]:[];
@@ -206,20 +210,30 @@ function route(xa,ya,xb,yb){var s=[Math.floor(xa/Z),Math.floor(ya/Z)],e=[Math.fl
  return glatt}
 function sicht(a,b,ei){var n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/4);for(var i=1;i<n;i++){var x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n,cx=Math.floor(x/Z),cy=Math.floor(y/Z);
  if(!inGitter(cx,cy)||(!frei(belegt,cx,cy)&&zi(cx,cy)!==ei))return false}return true}
-function schritt(p,dt){if(gromHalt&&p.wer==='schmied'){p.haltung='stand';return}      // spricht mit dem Spieler
- if(greif&&p.weg==null&&PLAN[p.wer][p.job][0]===greif.t.id){p.haltung='stand';return}   // sein Teil hängt gerade in der Luft: warten
- if(p.weg){var z=p.weg[0],dx=z.x-p.x,dy=z.y-p.fy,d=Math.hypot(dx,dy),st=Math.min(d,dt*TEMPO);
-  if(d<.5){p.x=z.x;p.fy=z.y;p.weg.shift();if(!p.weg.length){p.weg=null;var zz=ziel(p);p.dir=zz.dir||1;p.haltung=PLAN[p.wer][p.job][1]}}
+function schritt(p,dt){if(p.fremd)return;if(gromHalt&&p.wer==='schmied'){p.haltung='stand';return}      // spricht mit dem Spieler
+ if(greif&&p.weg==null&&plan(p)[p.job][0]===greif.t.id){p.haltung='stand';return}   // sein Teil hängt gerade in der Luft: warten
+ if(p.weg){var z=p.weg[0],dx=z.x-p.x,dy=z.y-p.fy,d=Math.hypot(dx,dy),st=Math.min(d,dt*TEMPO*(ALLEIN&&p.wer==='lehrling'?1.7:1));
+  if(d<.5){p.x=z.x;p.fy=z.y;p.weg.shift();if(!p.weg.length){p.weg=null;var zz=ziel(p);p.dir=zz.dir||1;p.haltung=plan(p)[p.job][1]}}
   else{p.x+=dx/d*st;p.fy+=dy/d*st;p.lauf+=st;if(Math.abs(dx)>.3)p.dir=dx>0?1:-1;p.haltung='walk'}
   p.y=p.fy;return}
- p.haltung=greif?'stand':PLAN[p.wer][p.job][1];p.jt+=dt;if(p.jt>=PLAN[p.wer][p.job][2])weiter(p)}
+ p.haltung=greif?'stand':plan(p)[p.job][1];p.jt+=dt;if(p.jt>=plan(p)[p.job][2])weiter(p)}
 function figurMalen(g,p,tt){var x=Math.round(p.x),fy=Math.round(p.fy);
  if(!BOGEN){R(g,x-5,fy-m(.95),10,m(.95),'#5b4a3a');R(g,x-4,fy-m(1),8,7,'#b88a64');return}   // Ersatzbild bis der Bogen geladen ist
  var an=p.haltung,z=ZEILE[p.wer][an];if(z==null){an='stand';z=ZEILE[p.wer].stand}
  var n=NBILD[an],i=an==='walk'?Math.floor(p.lauf/SCHRITT*n)%n:n>1?Math.floor((tt%PER[an])/PER[an]*n)%n:0;
- if(GBOGEN&&p.wer==='schmied'){var gz=(GZEILE[an]+(p.dir<0?GLINKS:0))*CH;if(p.dir<0){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(GBOGEN,i*CW,gz,CW,CH,-AX,fy-AY,CW,CH);g.restore()}else g.drawImage(GBOGEN,i*CW,gz,CW,CH,x-AX,fy-AY,CW,CH);return}
+ if(GBOGEN&&p.wer==='schmied'){var gz=(GZEILE[an]+(p.dir<0?GLINKS:0))*CH;if(p.dir<0){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(GBOGEN,i*CW,gz,CW,CH,-AX,fy-AY,CW,CH);g.restore()}else g.drawImage(GBOGEN,i*CW,gz,CW,CH,x-AX,fy-AY,CW,CH);if(p.verkehrt)schuerze(g,x,fy,p.dir<0?-1:1);return}
  if(p.dir<0){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(BOGEN,i*CW,z*CH,CW,CH,-AX,fy-AY,CW,CH);g.restore()}
  else g.drawImage(BOGEN,i*CW,z*CH,CW,CH,x-AX,fy-AY,CW,CH)}
+// KH9a: Schürze falsch herum: vorn nackte Brust, gekreuzte Bänder und die Schleife, der Lederlatz hängt hinten
+function schuerze(g,x,fy,d){function q(a,y,w,h,c){R(g,d>0?x+a:x-a-w,fy+y,w,h,c)}
+ q(-11,-34,4,23,'#2b2620');q(-10,-33,2,21,'#51463a');q(-6,-34,8,11,'#a5694a');q(-6,-34,2,11,'#8a5439');q(-3,-30,3,1,'#8a5439');q(-6,-23,9,12,'#3f5b59');q(-6,-23,2,12,'#33494a');q(-6,-12,9,1,'#263638');
+ for(var i=0;i<8;i++){q(-6+i,-34+i,1,2,'#d8c79a');q(1-i,-34+i,1,2,'#d8c79a')}q(-6,-24,8,2,'#d8c79a');q(-6,-27,3,3,'#efe2bb');q(0,-27,3,3,'#efe2bb');q(-5,-26,1,1,'#8a7a55');q(1,-26,1,1,'#8a7a55');q(-3,-26,3,3,'#b8a676');q(-5,-22,1,5,'#efe2bb');q(0,-22,1,6,'#efe2bb')}
+function schmied(){return LEUTE[0]}
+GAPI.da=function(){return!!GBOGEN&&LEUTE.length>1&&!greif};GAPI.redet=function(){return gromHalt};
+GAPI.fort=function(){var p=schmied();p.fremd=true;p.weg=null;p.haltung='stand';ALLEIN=true;LEUTE[1].job=0;jobStart(LEUTE[1]);return p};
+GAPI.daheim=function(){var p=schmied();p.fremd=false;p.verkehrt=false;p.job=0;if(L4.figuren().indexOf(p)<0)L4.figur(p);jobStart(p);ALLEIN=false;LEUTE[1].job=0;jobStart(LEUTE[1])};
+GAPI.zeig=function(an){var p=schmied(),da=L4.figuren().indexOf(p)>=0;if(an&&!da)L4.figur(p);else if(!an&&da)L4.entferne(p.id)};
+GAPI.hofweg=function(x,y){return route(x,y,TUER.x,TUER.y+4)};GAPI.lehrling=function(){return LEUTE[1]};GAPI.schritt=SCHRITT;GAPI.male=function(g,p,t){figurMalen(g,p,t)};
 function bogenLaden(){var src=(root.document&&root.document.currentScript&&root.document.currentScript.src)||SKRIPT;if(!src||!root.Image)return;
  var v=(src.match(/[?&]v=([^&#]+)/)||[])[1];if(GROM){var gm=new root.Image();gm.onload=function(){var c=leinwand(gm.width,gm.height);c.getContext('2d').drawImage(gm,0,0);GBOGEN=c;L4.neuZeichnen()};gm.src=src.replace(/[^/?#]*([?#].*)?$/,'')+'grom-schmied.png'+(v?'?v='+v:'')}
  var im=new root.Image();im.onload=function(){var c=leinwand(im.width,im.height);c.getContext('2d').drawImage(im,0,0);BOGEN=c;L4.neuZeichnen()};   // als Leinwand (Regel aus SF0: keine Image-Daten je Bild)
@@ -249,7 +263,7 @@ function anbinden(){var cv=root.document&&root.document.getElementById('l4Cv');i
  rahmen.addEventListener('pointerdown',function(e){if(eigen||e.target!==cv)return;if(start){clearTimeout(uhrL);start=null;return}   // zweiter Finger: kein Greifen
   var p=lokal(e),w=L4.welt(p[0],p[1]),t=treffer(w.x,w.y);if(!t)return;start={id:e.pointerId,sx:p[0],sy:p[1],t:t,wx:w.x,wy:w.y};
   uhrL=setTimeout(function(){if(!start)return;nahMerk.k='';greif={t:t,id:start.id,alt:[t.cx,t.fy],ox:w.x-t.cx,oy:w.y-t.fy,ziel:[t.cx,t.fy],ok:true};start=null;abbrechenKern(greif.id);
-   try{if(root.navigator&&root.navigator.vibrate)root.navigator.vibrate(15)}catch(x){}cv.style.cursor='grabbing';markeZeigen();LEUTE.forEach(function(p){if(PLAN[p.wer][p.job][0]===t.id)p.haltung='stand'});L4.neuZeichnen()},LANG)},true);
+   try{if(root.navigator&&root.navigator.vibrate)root.navigator.vibrate(15)}catch(x){}cv.style.cursor='grabbing';markeZeigen();LEUTE.forEach(function(p){if(plan(p)[p.job][0]===t.id)p.haltung='stand'});L4.neuZeichnen()},LANG)},true);
  rahmen.addEventListener('pointermove',function(e){if(eigen)return;if(start&&e.pointerId===start.id){var p=lokal(e);if(Math.hypot(p[0]-start.sx,p[1]-start.sy)>6){clearTimeout(uhrL);start=null}return}
   if(!greif||e.pointerId!==greif.id)return;e.stopPropagation();e.preventDefault();var q=lokal(e),w=L4.welt(q[0],q[1]),t=greif.t;
   var cx=Math.round((w.x-greif.ox)/Z)*Z,fy=Math.round((w.y-greif.oy)/Z)*Z,n=naechster(t,cx,fy);greif.ok=!!n;greif.ziel=n||[cx,fy];
@@ -294,7 +308,7 @@ L4.schmiede={teile:function(){return TEILE.map(function(t){return{id:t.id,name:t
  lage:lageJetzt,gueltig:gueltig,warum:function(){return WARUM},plaetze:plaetze,stand:stand,laden:laden,grund:grund,zufall:zufall,heiz:HEIZ,grom:GROM?GAPI:null,gromBild:function(){return!!GBOGEN},
  setze:function(id,cx,fy){var t=T[id];if(!t||!gueltig(id,cx,fy))return false;setzeLage(t,cx,fy);gehkarteSetzen();neuPlanen();sichern();return true},
  glut:function(){return werk('blasebalg')?1:0},                     // für SF7 (Glut der Esse): 1, solange der Lehrling pumpt
- leute:function(){return LEUTE.map(function(p){return{id:p.id,x:p.x,fy:p.fy,haltung:p.haltung,ort:PLAN[p.wer][p.job][0],geht:!!p.weg}})},
+ leute:function(){return LEUTE.map(function(p){return{id:p.id,x:p.x,fy:p.fy,haltung:p.haltung,ort:plan(p)[p.job][0],geht:!!p.weg}})},
  _raster:function(){var o=[];for(var cy=GY0;cy<GY1;cy++){var l=String(cy*Z).padStart(4)+' ';for(var cx=GX0;cx<GX1;cx++){var i=zi(cx,cy);l+=urGk[i]===2?'#':gasse[i]?'=':zone[i]?(belegt&&belegt[i]?'x':'.'):' '}o.push(l)}return o.join('\n')},
  anhalten:function(b){halt=!!b;L4.neuZeichnen()},
  _takt:function(dt){for(var i=0;i<LEUTE.length;i++)schritt(LEUTE[i],dt)}};

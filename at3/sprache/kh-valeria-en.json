@@ -1,0 +1,32 @@
+{"_info":"KH9a (MEDICUS_FAHRPLAN.md): Schwester Valeria kümmert sich um alles außer Patienten, Grom kommt zu Besuch. v = Valeria, p = Patient, g = Grom, d = Doktor, l = Lehrling",
+"valeria":{"name":"Nurse Valeria","sub":"On duty. Not for you.","zeilen":["I’m on my break. It started in spring.","If it’s urgent, ring the bell. If you still have one.","I care deeply. About other things.","You’ll have to ask someone who helps people."]},
+"doktor":{"name":"Doctor Hippolytus Hirnhammer","sub":"He is in. That is the bad news."},
+"grom":{"name":"Grom Ironeye","sub":"Not here. You never saw him.","zeilen":["I came about a splinter.","I’m delivering… iron. By hand.","Wrong stairs. Same wrong stairs as yesterday."]},
+"kammer":{"name":"Linen Closet, occupied","sub":"Something falls over. Someone giggles. It is not the linen.","knopf":"Knock"},
+"klopfen":["“Occupied!” Two voices. One of them very deep.","“We’re counting sheets!” There are no sheets.","The door stops moving. Then it starts again."],
+"dinge":{"wett":{"name":"The Betting Board","sub":"Will he see the morning? So far everybody has. The house keeps the money."},"glocken":{"name":"The Bell Collection","sub":"Every bell a patient ever rang for help. It is very quiet down here now."},"stuhl":{"name":"Valeria’s Chair","sub":"Stuffed with other people’s pillows. Still not comfortable enough."},"vase":{"name":"A Vase","sub":"New every week. Nobody asks why."}},
+"tafel":["WILL HE WAKE UP?","NO BETS YET","HOUSE ALWAYS WINS"],
+"szene":{
+"naegel":{"v":["This red is gorgeous. It was just standing next to a bed.","Don’t bleed on them. They’re still wet.","It dries a little brown. Very fashionable.","One more coat. Whose bottle was this?"],"p":["Is that… mine?","That was in my arm this morning.","I’d like my blood back.","It suits her. Damn."]},
+"spiegel":{"v":["Good steel. You can even see my better side.","Who left fingerprints on my mirror? And whose fingers?","A little blood on the cheeks. Perfect.","Hold on. I’m using this."],"p":["He needs that saw. I need that saw.","Can someone operate now? Anyone?","She’s been holding my scalpel since breakfast."],"d":["Valeria, my angel, the saw.","That is sterile! Was. Once."]},
+"glocke":{"v":["You rang? You won’t again.","Lovely tone. It’s going in the collection.","Shh. People are rotting here.","That was very loud. Give."],"p":["Nurse! Nurse!","Hello? I’m leaking!","She took my bell.","I only wanted water."]},
+"suppe":{"v":["Careful, hot. Not for you.","Mmm. Tastes like somebody’s lunch.","Chicken. You could smell it if you had a nose."],"p":["Soup! She’s bringing soup!","She’s walking past.","I can smell carrots.","Every day the same soup. Every day not mine."]},
+"wetten":{"v":["Place your bets, gentlemen. On yourselves, if you like.","Coin first. Then you may cough.","The odds went up. Did you eat something?","Nobody died last night. The house thanks you."],"p":["Two coins on me.","I bet against him.","I’m winning. I think.","Put it on the one who snores."]},
+"kissen":{"v":["You weren’t using this. You were only lying on it.","My chair is so hard. You understand.","Up. Thank you. Down.","Don’t get up. Oh. You can’t."],"p":["My head was on that.","It’s fine. I like planks.","That had my teeth in it."]},
+"lesen":{"v":[["“My dearest, the neighbour is so helpful.”","“He sleeps here now. Because of burglars.”"],["“Beloved, I sold your bed.”","“You did say you’d be away a while.”"],["“Darling, the baby looks just like you.”","“Like you and the baker.”"],["“Come home soon. Or write first.”","“Definitely write first.”"]],"p":["…","That’s my wife’s handwriting.","Read the next one. Not mine.","We all know that baker."]}
+},
+"ruf":["Duty calls. It has big arms.","I have to check the linen.","Somebody has a splinter. I can feel it."],
+"ruhe":["Nurse!","Over here! No? No.","She looked at me! Past me."],
+"besuch":{
+"kammer":{"g":["I’m here to fix the hinge.","You said the shelf was loose."],"v":["It’s been squeaking all week.","Bring your tools. All of them."]},
+"splitter":{"g":["Splinter. Fourth one today.","It’s deep. Very deep."],"v":["That’s the same splinter, Grom.","Poor thing. We’ll need the closet for this."]},
+"lauscher":{"g":["Is the old man asleep?","I brought you a nail. I made it myself."],"v":["He’s talking to his hammer.","Oh, Grom. Nobody ever gave me a nail."]},
+"tuer":["Mind the shelf!","Is that a broom?","Found the splinter.","*crash*","Not the good vase!","Hee hee hee."],
+"rufen":["Nurse! I can see my bone!","Hello? Nurse? I’m going cold!","NURSE! He stopped moving!"],
+"kommentar":["Third shelf went. I heard it.","At least somebody’s being treated.","Five minutes. New record.","I’d get a splinter too, if I had hands.","Best entertainment since the amputation."],
+"horcht":["Rhythmic coughing.","Two patients. One closet. Fascinating."],
+"notiert":["Prescribe: more splinters.","I must tell Valeria. Where is she?"],
+"danach":{"v":["All better. He was very brave.","Linen: counted. Zero.","What are you all looking at?"],"g":["Hinge is fixed.","Splinter’s out. For now."],"p":["His apron’s on backwards.","Hinge still squeaks.","She smiled. That’s never for us."]},
+"zurueck":["What? It’s a new way to wear it.","Splinter. Nasty one.","Back to work. My back hurts."]},
+"lehrling":{"allein":["He’s gone! I am Grom Ironeye now!","I eat bears! I sweat iron!","What does this lever do?","Hammer goes up. Hammer goes… oops.","Nobody touch anything. Except me."],"erwischt":["Nothing happened.","It was on fire when I got here.","The anvil fell. By itself. Upwards."]}
+}

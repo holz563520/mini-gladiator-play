@@ -162,7 +162,7 @@ function schritt(dt){if(F.skip){if(!warteAuf('nach',dt))ende();return}if(F.pause
   if(t>16.7&&warteAuf('nach',dt))return;if(t>17.9){a.weh=false;steh();einmal('e',function(){sagLieg(zeile(gut+'E'),2.2)})}if(t>20.1)einmal('d',function(){sagDok(zeile(gut),2.8)});if(t>22.6)F.skip=true}
  F.t+=dt}
 function takt(dt){if(!K)return;uhr+=dt;gang(DOK,dt);gang(VAL,dt);if(BL&&BL.rect.w&&uhr>BL.bis)zu(BL);if(WB&&WB.rect.w&&uhr>WB.bis)zu(WB);if(AUGEN&&uhr>AUGEN.bis)augenWeg();
- if(F){schritt(dt);if(SZ)teilchen(dt);return}if(DOK&&DOK.heim&&!DOK.geht&&DOK.x===DOK.ziel)zurueck();if(SZ&&SZ.bis&&uhr>SZ.bis&&!W)szeneWeg()}
+ if(F){schritt(dt);if(SZ)teilchen(dt);return}if(DOK&&DOK.heim&&!DOK.geht&&Math.abs(DOK.x-DOK.ziel)<=.5)zurueck();if(SZ&&SZ.bis&&uhr>SZ.bis&&!W)szeneWeg()}
 
 // ══════ Freie Plätze ══════ Spruch, und unter dem Saum schaut etwas heraus
 var AUGEN=null,SPRUCH={};
