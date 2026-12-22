@@ -202,7 +202,7 @@ function holen(){var k=kern();if(!k||!k.ochsen||HOLT)return;HOLT=1;ZULETZT=UHR;k
 function liste(T){var da={};ALLE=T.filter(function(x){return x&&x.rasse});
  T.filter(function(x){return x&&x.rasse&&(B2?x.wohnt==='stall'||x.wohnt==='pen'||x.wohnt==='road'&&x.zug:x.zug&&(x.wohnt==='stall'||x.wohnt==='pen'||x.wohnt==='road'))}).forEach(function(x){da[x.nr]=1;var o=OCHS[x.nr];
   if(!o){o=OCHS[x.nr]={nr:x.nr,id:x.id,s:{},st:'nirgends',x:-999,y:-999,h:0,weg:0,clip:'ruhe',cf:0,ct:0,warte:1+zf()*3,ring:-1,hinten:0,fig:null,joch:false,bf:0,heim:null,lieg:false}}
-  if(o.rasse&&(o.rasse!==x.rasse||o.form!==x.form)){frei(o);o.neu=true}o.rasse=x.rasse;o.form=x.form;o.seed=hh(x.id);o.name=x.name;o.rasseName=x.rasseName;o.formName=x.formName;o.wohnt=x.wohnt;o.karre=x.karre;o.muede=x.muede;o.liegt=x.liegt;o.zug=x.zug;o.daten=x;if(!o.hinten)o.hinten=hintenSchaetzung(x)});
+  if(o.rasse&&(o.rasse!==x.rasse||o.form!==x.form)){frei(o);o.neu=true}o.rasse=x.rasse;o.form=x.form;o.seed=hh(x.id);o.name=x.name;o.rasseName=x.rasseName;o.formName=x.formName;o.wohnt=x.wohnt;o.karre=x.karre;o.muede=x.muede;o.liegt=x.liegt;if(!(o.zug&&o.zug.Z))o.zug=x.zug;o.daten=x;if(!o.hinten)o.hinten=hintenSchaetzung(x)});
  Object.keys(OCHS).forEach(function(n){if(!da[n]){var o=OCHS[n];if(o.job)return;wegOchs(o)}});
  LISTE=Object.keys(OCHS).map(function(n){return OCHS[n]}).sort(function(a,b){return a.nr-b.nr});heime();ringe();monat()}
 function hintenSchaetzung(x){return x.riese?40:32}

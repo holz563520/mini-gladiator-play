@@ -1,0 +1,58 @@
+{
+ "_info": "HM3 (HAUPTMENUE_FAHRPLAN.md): englische Texte der neun Szenen auf dem Platz (at3/ludus/platzleben/leben.js). Je Szene die Rollen, je Rolle mehrere Sätze im Wechsel. Vorschläge (Regel 11).",
+ "spucken": {
+  "spucker": ["“That was a review.”", "“Free. Like the concert.”"],
+  "gluttonius": ["“Lunch!”", "“Is there more?”"],
+  "werfer": ["“Encore! I have more tomatoes!”", "“I brought a whole basket!”"],
+  "dormius": ["“At last. Vitamins.”", "“They hit us because they care.”"]
+ },
+ "meckerer": {
+  "erster": ["“My goat died quieter.”", "“In my village we bury that.”"],
+  "zweiter": ["“They’re chained up. So there is a god.”", "“Who told them they were ready?”"],
+  "tullius": ["“A button! Now we need a shirt.”", "“One button. We’re rich in buttons.”"],
+  "dritter": ["“I’ve heard enough. I heard it from home.”", "“I only came to see if it was an animal.”"]
+ },
+ "pruegelei": {
+  "eins": ["“You’re standing in my place.”", "“You looked at my turnip.”"],
+  "zwei": ["“It’s a road.”", "“Everybody looked at your turnip.”"],
+  "drei": ["“It’s MY part of the road!”", "“Say its name!”"],
+  "sieger": ["“And stay off it!”", "“She’s called Helena!”"],
+  "schlichter": ["“Come on. Your soup’s getting cold.”", "“Enough. You’ve made your turnip.”"],
+  "gezogen": ["“I wasn’t finished!”", "“He started it! In spring!”"],
+  "verlierer": ["“Same time tomorrow?”", "“Nice man. Good left.”"]
+ },
+ "kampf": {
+  "eins": ["“To first blood?”", "“Loser does the dishes.”"],
+  "zwei": ["“To first funeral.”", "“We have no dishes.”"],
+  "drei": ["“That was my good side!”", "“Ow. Technique.”"],
+  "sieger": ["“Who’s next? Not you. You.”", "“I’d like to thank my sword.”"],
+  "verlierer": ["“I let you have that one.”", "“I’m fine. Which leg is mine?”"]
+ },
+ "diebe": {
+  "opfer": ["“Safest market in the province, they say.”", "“I keep my purse where I can’t see it.”"],
+  "merkt": ["“MY PURSE!”", "“That’s MY hand! No, it isn’t!”"],
+  "helfer": ["“Which one are we hitting?”", "“Finally, exercise!”"],
+  "erwischt": ["“I found it! I was finding it!”", "“It jumped on me!”"],
+  "zurueck": ["“Two coins short. Hit him twice more.”", "“That’s not even my purse.”"],
+  "dieb": ["“Worth it.”", "“Occupational hazard.”"]
+ },
+ "feilschen": {
+  "goods": [["“Forty for a cheese?”", "“It’s an old cheese.”", "“It’s moving!”", "“Then it’s livestock. Fifty.”", "“Done. Does it bite?”"], ["“Is this wheat dry?”", "“It was.”", "“I’ll give you ten.”", "“I’ll give you the wheat. Leave.”", "“Eleven?”"]],
+  "souvenirs": [["“Is this tooth real?”", "“It hurt someone.”", "“Whose is it?”", "“Yours, if you keep asking.”", "“I’ll take two.”"], ["“Five for a lock of hair?”", "“From a champion.”", "“It’s grey.”", "“He lost slowly.”", "“Three, and I cry.”"]],
+  "stranger": [["“What’s in the box?”", "“Regret. Twelve gold.”", "“I have some at home.”", "“This one’s imported.”", "“Wrap it up.”"], ["“Do you give refunds?”", "“I don’t give names.”", "“Eight?”", "“Nine, and you never saw me.”", "“Saw who?”"]],
+  "fenced": [["“That’s my helmet!”", "“Was. Eight gold.”", "“I paid ten for it!”", "“So you’re saving two.”", "“...That’s fair.”"], ["“This fish smells of iron.”", "“It’s a shield.”", "“How fresh?”", "“Tuesday’s fight.”", "“I’ll take the fillet.”"]]
+ },
+ "maler": {
+  "maler1": ["“Hold still. You’re ageing.”", "“Chin up. No, the other two.”"],
+  "modell2": ["“Make me taller. And someone else.”", "“Is my nose finished? It feels finished.”"],
+  "maler2": ["“I only paint what I’m paid to see.”", "“That’s not a nose, that’s a deadline.”"],
+  "modell1": ["“That’s a potato!”", "“Why have I got three eyes?”"],
+  "maler3": ["“It’s a portrait. The potato is you.”", "“One is for emotion.”"],
+  "modell3": ["“My mother paints better. She’s dead!”", "“I look like my horse!”"],
+  "maler4": ["“There. Now it’s modern.”", "“Now you’re two portraits. Pay double.”"]
+ },
+ "kopf": {
+  "gaffer": ["“That much for a head? Mine was free.”", "“He looks better than when I knew him.”"],
+  "gafferin": ["“He always wanted to travel.”", "“That’s my cousin. He never wrote.”"]
+ }
+}
