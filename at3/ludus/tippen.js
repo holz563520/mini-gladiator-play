@@ -151,9 +151,23 @@ function klassenwahl(){if(root.AT3KLASSE)return Promise.resolve(root.AT3KLASSE);
 var TRN=null,TRN_AUS=/[?&](ug5b|ug)=0\b/.test(root.location&&root.location.search||'');
 function einteilung(){if(TRN_AUS)return Promise.resolve(null);if(root.L4EINTEILUNG)return Promise.resolve(root.L4EINTEILUNG);return TRN||(TRN=new Promise(function(ok,no){var s=D.createElement('script'),v=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1];
  s.src=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'einteilung.js'+(v?'?v='+v:'');s.onload=function(){ok(root.L4EINTEILUNG)};s.onerror=function(){TRN=null;s.remove();no(new Error('einteilung.js'))};D.head.appendChild(s)}))}
+// ── NA5: Zeile „After dark“ mit den vier Nachtfähigkeiten (nachtlernen.js im Weltkern, Frage nachtkoennen). Zu: die beste mit Einschätzung; auf: alle vier. Notausschalter ?na5=0, ?na=0 ──
+var NAK=null,NAK_AUS=/[?&]na5?=0(?![0-9])/.test(root.location&&root.location.search||'');
+function nachtTexte(){return NAK||(NAK=root.fetch(SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'../sprache/nachtlernen-en.json'+((SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]?'?v='+SKRIPT.match(/[?&]v=([^&#]+)/)[1]:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(x){NAK=null;throw x}))}
+function nachtZeile(id,karte){var K=S()&&S().kern&&S().kern();if(NAK_AUS||!karte||!K||!K.glaDaten)return;return Promise.all([nachtTexte(),K.glaDaten({nachtkoennen:{pid:id}})]).then(function(L){var T=L[0],k=L[1];
+  if(!k||karte.hidden||!root.L4LEUTE||root.L4LEUTE.mess.karte!==id||karte.dataset.id!==''||karte.querySelector('.nak')||!karte.querySelector('p'))return;
+  if(!D.getElementById('na5Css')){var c=D.createElement('style');c.id='na5Css';c.textContent='#ludus4 .nak{border-top:1px dotted var(--rand);margin-top:6px;padding-top:4px}#ludus4 .nakz{display:flex;justify-content:space-between;align-items:center;gap:8px}#ludus4 .nakz .knopf{flex:none}#ludus4 .nakt{display:grid;grid-template-columns:auto auto 1fr;gap:3px 10px;align-items:baseline;margin:4px 0}#ludus4 .nakt .leise{margin:0}#ludus4 .nakt b{text-align:right}#ludus4 .nak p{margin:4px 0}';D.head.appendChild(c)}
+  var e=D.createElement('div'),auf=false;e.className='nak';e.dataset.pid=id;karte.appendChild(e);
+  function satz(f){return T.stufen[f][k.stufen[f]]}
+  function male(){if(k.u){e.innerHTML='<span>'+ESC(T.titel)+' <b>?</b></span><p class="leise">'+ESC(T.geheim)+'</p>';return}
+   var h='<div class="nakz"><span>'+ESC(T.titel)+(auf?'':' <b>'+ESC(T.namen[k.best])+' '+Math.floor(k[k.best])+'</b><br><span class="leise">'+ESC(satz(k.best))+'</span>')+'</span><button class="knopf klein" data-nak aria-expanded="'+auf+'">'+ESC(auf?T.zu:T.auf)+'</button></div>';
+   if(auf){h+='<div class="nakt">';['s','l','k','f'].forEach(function(f){h+='<span>'+ESC(T.namen[f])+'</span><b>'+ESC(k[f])+'</b><span class="leise">'+ESC(satz(f))+'</span>'});
+    h+='</div><p class="leise">'+(k.plus?ESC(fuell(T.assassine,{n:k.plus}))+' ':'')+(k.minus?ESC(fuell(T.ruestung,{n:k.minus}))+' ':'')+ESC(fuell(T.schule,{n:60}))+'</p>'}
+   e.innerHTML=h;e.querySelector('[data-nak]').onclick=function(){auf=!auf;male();if(auf&&e.scrollIntoView)e.scrollIntoView({block:'nearest'});var b=e.querySelector('[data-nak]');b.focus({preventScroll:true})}}
+  male()})}
 function beiGladiator(e){var d=e.detail;if(!d||!S()||!S().glad)return;
  (KLW_AUS?Promise.resolve():klassenwahl().then(function(W){if(W)return W.zeile(d.id,d.karte)}).catch(function(x){if(root.console)console.warn('UG5a:',x)}))
-  .then(einteilung).then(function(W){if(W)return W.zeile(d.id,d.karte)}).catch(function(x){if(root.console)console.warn('UG5b:',x)})}
+  .then(einteilung).then(function(W){if(W)return W.zeile(d.id,d.karte)}).catch(function(x){if(root.console)console.warn('UG5b:',x)}).then(function(){return nachtZeile(d.id,d.karte)}).catch(function(x){if(root.console)console.warn('NA5:',x)})}
 
 if(root.addEventListener){root.addEventListener('ludus4:gladiator',beiGladiator);root.addEventListener('ludus4:tap',beiTap);root.addEventListener('ludus4:unten',beiUnten)}
 laden();

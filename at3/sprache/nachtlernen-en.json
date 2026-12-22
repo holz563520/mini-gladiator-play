@@ -1,0 +1,17 @@
+{
+ "_info": "NA5 Lernen der Nachtarbeit (NACHTARBEIT_FAHRPLAN.md, Zeile auf der Gladiatorkarte in at3/ludus/tippen.js). stufen: je Fähigkeit sechs Einschätzungen, Grenzen STUFEN in at3/nachtlernen.js. Vorschläge (Regel 11).",
+ "titel": "After dark:",
+ "auf": "Show",
+ "zu": "Hide",
+ "namen": {"s": "Locks", "l": "Soft Feet", "k": "Quiet Hands", "f": "Fast Exit"},
+ "stufen": {
+  "s": ["loses to doors", "opens jars", "opens cheap doors", "opens most doors", "opens iron", "locks open to be polite"],
+  "l": ["wakes the dead", "wakes the dog", "wakes light sleepers", "wakes nobody important", "floors keep his secrets", "his shadow is louder"],
+  "k": ["wakes them first", "needs a second try", "mostly quiet", "quiet and quick", "they never notice", "they thank him"],
+  "f": ["gets stuck in windows", "falls out of windows", "climbs out of windows", "knows every roof", "gone before the bell", "was he ever here?"]
+ },
+ "assassine": "In a real house an assassin adds {n}. It is his trade.",
+ "ruestung": "Metal armour takes {n} off Soft Feet and Fast Exit.",
+ "schule": "The Night School teaches up to {n}. The rest is learnt in other people’s houses.",
+ "geheim": "Unknown until the Assessment Center has seen him."
+}

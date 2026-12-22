@@ -21,6 +21,9 @@
 // · UG5b: befehl(tb, bereiche, abschnitt) → neues Feld tb nach einem Befehl des Spielers (gilt ab dem nächsten Abschnitt; v = was davor galt, selbst wieder ein tb, damit auch mehrere
 //   Befehle an einem Tag genau so gerechnet werden, wie man sie unten gesehen hat) oder null = Auto ohne Vorgeschichte. stutzen(tb, abschnitt) wirft weg, was davor lag (merke() einmal je Tag).
 //   tag(…, {befehl:{}}) trägt ein, wer wirklich auf Befehl geübt hat. Mit ?ug5b=0 oder ?ug=0 zählen gespeicherte Befehle nicht (person), sie bleiben im Spielstand.
+// · NA5: NACHT = die vier Übungsbereiche der Nachtschule (nlocks, nfloor, nbeds, nroof, je vier Plätze, eigene Karte aus NA4). Wer dorthin geht, wird vor allen anderen herausgenommen, die übrigen
+//   werden verteilt, als wäre er nicht unten. Von selbst nur Assassinen (jede vierte Schicht im Keller), andere auf Befehl. person().nacht = Bits, was die Schule ihn noch lehren kann (nachtlernen.js merke,
+//   sechstes Feld in ks, fehlt = alles); ohne das Feld nacht geht niemand von selbst. Ausgelernt: der Befehl dorthin ruht, er übt wie auf Auto. nachtAnteil(B) = Anteil des Tags in der Nachtschule. ?na=0, ?na5=0.
 // Kosten: einmal je Abschnitt, rund 0,1 ms für 44 Leute. Notausschalter ?ug0=0 bzw. ?ug=0 gilt für die Bildstreifen (leute.js); diese Datei zeichnet und ändert nichts.
 (function(root){
 'use strict';
@@ -64,8 +67,21 @@ function uebung(b,platz){return b==='range'?(platz>=BEREICHE.range.bahnen?null:p
 
 if(/[?&](ug4|ug4a)=0\b/.test(root.location&&root.location.search||''))ZU.strength=ZU.wall=ZU.fists=1;      // UG4a abgeschaltet: wieder abgesperrt, im Bild und in der Lernrechnung (Weitergabe an den Weltkern in kernstart.js)
 if(/[?&](ug4|ug4b)=0\b/.test(root.location&&root.location.search||''))ZU.course=ZU.beam=1;      // ebenso UG4b
+// NA5: Übungsbereiche der Nachtschule; i = Bit der Fähigkeit (s, l, k, f)
+var NACHT={nlocks:{i:0,plaetze:4,name:'The Door That Hates You'},nfloor:{i:1,plaetze:4,name:'Aunt Floor'},nbeds:{i:2,plaetze:4,name:'Sleeping Beauties'},nroof:{i:3,plaetze:4,name:'The Way Down'}},NALLE=Object.keys(NACHT),NTAKT=4;
+var N_AUS=/[?&]na5?=0(?![0-9])/.test(root.location&&root.location.search||'');if(N_AUS)NALLE.forEach(function(b){ZU[b]=1});
+function lehrt(e,b){return !N_AUS&&!!((e.p.nacht==null?15:e.p.nacht)&1<<NACHT[b].i)}
+function nachtAnteil(B){var n=0,k=0;for(var b in B)if(b!=='benches'){n+=B[b];if(NACHT[b])k+=B[b]}return n?k/n:0}
+// Wer geht in dieser Schicht in die Nachtschule? Trägt sie in aus ein und gibt die übrigen zurück
+function nachtschule(L,seed,tag,abschnitt,aus){var voll={},rest=[];NALLE.forEach(function(b){voll[b]=[]});
+ L.forEach(function(e){var W=[],bf=e.bf,N=bf&&bf.filter(function(b){return NACHT[b]}),i;
+  if(N&&N.length){var k=(abschnitt+streu(seed,e.id,tag*3+5))&1,w=bf[k%bf.length];if(NACHT[w])W=[w].concat(N);e.bf=bf.filter(function(b){return !NACHT[b]});if(!e.bf.length)e.bf=null;W=W.filter(function(b){return lehrt(e,b)});if(!e.bf&&!N.some(function(b){return lehrt(e,b)}))bf=null}
+  if(!bf&&e.p.nacht&&e.p.klasse==='Assassine'&&!e.matt&&(abschnitt+streu(seed,e.id,tag*13+9))%NTAKT===0){var o=NALLE.filter(function(b){return lehrt(e,b)}),r=streu(seed,e.id,abschnitt*5+3);W=o.map(function(b,i){return o[(i+r)%o.length]})}
+  for(i=0;i<W.length;i++){var V=voll[W[i]],n=NACHT[W[i]].plaetze,q=streu(seed,e.id,tag*11+2)%n,j=0;while(j<n&&V[(q+j)%n])j++;if(j===n)continue;q=(q+j)%n;V[q]=1;aus[e.id]={bereich:W[i],platz:q,partner:null,seite:null,befehl:!!bf};return}
+  rest.push(e)});
+ return rest}
 function programm(k){return PROGRAMM[k]||PROGRAMM.Soldat}
-function gueltig(l){if(!Array.isArray(l))return null;var o=[];for(var i=0;i<l.length&&o.length<2;i++)if(BEREICHE[l[i]]&&o.indexOf(l[i])<0)o.push(l[i]);return o.length?o:null}
+function gueltig(l){if(!Array.isArray(l))return null;var o=[];for(var i=0;i<l.length&&o.length<2;i++)if((BEREICHE[l[i]]||NACHT[l[i]])&&o.indexOf(l[i])<0)o.push(l[i]);return o.length?o:null}
 // Befehl, der in diesem Abschnitt gilt (tb merkt sich, seit wann, und den Befehl davor)
 function befehlFuer(tb,abschnitt){for(var i=0;i<99;i++){if(!tb)return null;if(Array.isArray(tb))return gueltig(tb);if(tb.ab==null||abschnitt>=tb.ab)return gueltig(tb.b);tb=tb.v}return null}
 // UG5b: Befehl geben, aufheben, alte Vorgeschichte wegwerfen
@@ -102,7 +118,8 @@ function wuensche(e,seed,tag,abschnitt){var o=[],pr=programm(e.p.klasse),k=(absc
 function verteile(seed,abschnitt,leute){seed|=0;abschnitt=Math.max(0,abschnitt|0);var tag=Math.floor(abschnitt/SLOTS),aus={},B={},i,b,L=[],da={};
  (leute||[]).forEach(function(p){if(!p||da[p.id|0])return;da[p.id|0]=1;var bf=befehlFuer(p.befehl,abschnitt);
   L.push({id:p.id|0,p:p,bf:bf,matt:p.hp!=null&&p.hp<70,h:streu(seed,p.id|0,abschnitt*5+1),b:null})});
- L.sort(function(x,y){return(y.bf?1:0)-(x.bf?1:0)||x.h-y.h||x.id-y.id});
+ function reihe(x,y){return(y.bf?1:0)-(x.bf?1:0)||x.h-y.h||x.id-y.id}
+ L=nachtschule(L.sort(reihe),seed,tag,abschnitt,aus).sort(reihe);      // NA5: ohne Leute in der Nachtschule dieselbe Reihenfolge wie vorher
  ALLE.forEach(function(b){B[b]=[]});
  function hin(e,b){B[b].push(e);e.b=b}
  function weg(e){var l=B[e.b],i=l.indexOf(e);if(i>=0)l.splice(i,1);e.b=null}
@@ -146,7 +163,7 @@ function merke(r,tag){var g=r&&r.g;if(!g||r.ks&&r.ks[0]&&r.ks[0][0]===tag)return
  w=w&&(w.def==='bow'||w.def==='crossbow')?w.def:'';var a=r.ks&&r.ks[0];r.ks=[[tag,k,S[0],S[1],w]];if(a&&a[0]===tag-1)r.ks.push(a);
  if(r.tb){var tb=stutzen(r.tb,(tag-1)*SLOTS);if(tb)r.tb=tb;else delete r.tb}return true}      // UG5b: gestern wird noch gerechnet, älteres nicht mehr
 function person(id,r,tag){var L=Array.isArray(r.ks)?r.ks:[],e=null;L.forEach(function(x){if(Array.isArray(x)&&x[0]===tag)e=x});
- return{id:id|0,klasse:e?e[1]:r.klasse||r.g&&r.g.role||'Soldat',schwach:e?[e[2],e[3]]:[],waffe:e?e[4]:'',befehl:B_AUS?null:r.tb||null,hp:r.hp==null?100:r.hp}}
+ return{id:id|0,klasse:e?e[1]:r.klasse||r.g&&r.g.role||'Soldat',schwach:e?[e[2],e[3]]:[],waffe:e?e[4]:'',befehl:B_AUS?null:r.tb||null,nacht:N_AUS?0:e&&e[5]!=null?e[5]:15,hp:r.hp==null?100:r.hp}}
 function sperren(l){for(var b in ZU)delete ZU[b];(l||[]).forEach(function(b){ZU[b]=1})}
 
 function tagesliste(seed,tag,leute,o){var BA=o&&o.bahnen,BF=o&&o.befehl;var P=PLAN(),aus={};if(!P)return aus;var hof=!(o&&o.hof===false),L=(leute||[]).map(function(p){return{id:p.id|0,z:p.z||{},p:p}});
@@ -156,6 +173,6 @@ function tagesliste(seed,tag,leute,o){var BA=o&&o.bahnen,BF=o&&o.befehl;var P=PL
   if(u.length){var V=verteile(seed,tag*SLOTS+s,u);for(var id in V){if(BF&&V[id].befehl)BF[id]=1;plus(id,V[id].zuschauer?'benches':V[id].bereich);if(BA&&V[id].bereich==='range'){var ba=BA[id]||(BA[id]={bow:0,crossbow:0});if(V[id].platz<BEREICHE.range.bogen)ba.bow++;else if(V[id].platz<BEREICHE.range.bahnen)ba.crossbow++}}}}
  return aus}
 
-var A={verteile:verteile,tag:tagesliste,schwach:schwach,schwerpunkte:schwerpunkte,befehlFuer:befehlFuer,befehl:befehl,stutzen:stutzen,uebung:uebung,merke:merke,person:person,ZU:ZU,sperren:sperren,PROGRAMM:PROGRAMM,WIRKUNG:WIRKUNG,FERN:FERN,BEREICHE:BEREICHE,TREPPE:TREPPE,KARTE:KARTE,SLOTS:SLOTS};
+var A={verteile:verteile,tag:tagesliste,schwach:schwach,schwerpunkte:schwerpunkte,befehlFuer:befehlFuer,befehl:befehl,stutzen:stutzen,uebung:uebung,merke:merke,person:person,ZU:ZU,sperren:sperren,PROGRAMM:PROGRAMM,WIRKUNG:WIRKUNG,FERN:FERN,BEREICHE:BEREICHE,NACHT:NACHT,nachtAnteil:nachtAnteil,TREPPE:TREPPE,KARTE:KARTE,SLOTS:SLOTS};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.L4KPLAN=A;
 })(typeof self!=='undefined'?self:this);

@@ -311,7 +311,7 @@ var WER={},SICHT={},HINTEN={},WUNSCH=0,SCHICHT={slot:-1,t:-99,da:false,ruf:0,max
 function imKeller(){var LL=root.L4LEUTE,P=root.L4PLAN,q=LL&&LL.quelle?LL.quelle():null;if(!q||!P)return null;var L=[],id;for(id in q.per)L.push({id:+id,z:q.per[id]});
  var G=LL.glocke,ruf=G?G.nr():0;
  return{seed:q.seed,ruf:ruf,slot:ruf?G.slot():Math.floor(q.uhr/P.SLOT),leute:function(){var R=P.alle(q.seed,L,q.uhr);return L.filter(function(e){return R[e.id]&&R[e.id].tat==='keller'||ruf&&G.ruft(e.z)}).map(function(e){var z=e.z,K=root.L4KPLAN,p=K&&K.person&&z.ks?K.person(e.id,z,Math.floor(q.uhr/P.TAG)):z;      // UG2b: Klasse, Schwächen und Waffe vom Tagesanfang, dieselben wie beim Lernen
-  return{id:e.id,name:z.name||('Gladiator '+e.id),klasse:p.klasse,hp:z.hp,befehl:z.tb||null,schwach:p.schwach,waffe:p.waffe||null,bild:LL.bild(e.id)}})}}}
+  return{id:e.id,name:z.name||('Gladiator '+e.id),klasse:p.klasse,hp:z.hp,befehl:z.tb||null,schwach:p.schwach,waffe:p.waffe||null,nacht:p.nacht,bild:LL.bild(e.id)}})}}}
 // Wer laut L4KPLAN in eine noch gesperrte Halle gehört, übt an einer offenen: Fernkämpfer zuerst an der Schießbahn, Angeschlagene schauen zu, die übrigen in die Grube und an die Puppen
 function umsetzen(V,L,slot){var O={},voll={},heim=[],rest=[];IDS.forEach(function(id){O[id]=[];voll[id]={}});
  function hin(e,b,p,x){voll[b][p]=1;O[b].push(Object.assign({},e,{bereich:b,platz:p,partner:null,seite:null},x))}

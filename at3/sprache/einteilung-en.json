@@ -22,7 +22,7 @@
   "Fernkämpfer": "Mostly shooting, some running, dummies and mud.",
   "Assassine": "Mostly dummies and running, some mud, pit and throwing."
  },
- "ort": {"dummies": "The Quiet Opponents", "range": "The Long Regret", "strength": "Heavy Things", "pit": "The Splinter Pit", "wall": "The Wall", "course": "The Shortcut", "beam": "Dignity Beam", "fists": "Knuckle Room", "benches": "The Recovery Wing"},
+ "ort": {"dummies": "The Quiet Opponents", "range": "The Long Regret", "strength": "Heavy Things", "pit": "The Splinter Pit", "wall": "The Wall", "course": "The Shortcut", "beam": "Dignity Beam", "fists": "Knuckle Room", "benches": "The Recovery Wing", "nlocks": "The Door That Hates You", "nfloor": "Aunt Floor", "nbeds": "Sleeping Beauties", "nroof": "The Way Down"},
  "bringt": {
   "dummies": "Strikes, precision, his own weapon",
   "range": "Bow, crossbow, aim, strength",
@@ -32,7 +32,20 @@
   "course": "Stamina, condition, agility",
   "beam": "Balance, agility, reflexes",
   "fists": "Pain, toughness, will",
-  "benches": "Next to nothing. Sitting."
+  "benches": "Next to nothing. Sitting.",
+  "nlocks": "Locks: doors, windows, chests",
+  "nfloor": "Soft Feet: past sleepers and creaking boards",
+  "nbeds": "Quiet Hands: practised on straw",
+  "nroof": "Fast Exit: roof, window, haystack"
+ },
+ "nacht": {
+  "kopf": "The Night School",
+  "regel": "Teaches up to {n}. The rest is learnt in other people’s houses. Time spent here is missing elsewhere.",
+  "auto": "Now and then a shift in the Night School.",
+  "fertig": "(nothing left to teach him)",
+  "ausgelernt": "The Night School has nothing left to teach him there. He trains as usual instead.",
+  "passt": ["He asked if he may keep the lock.", "He was already in there. Nobody let him in.", "He left without a sound. That is the point."],
+  "fremd": ["He knocked. That is a fail.", "Everyone heard him agree. That is the problem.", "An honest man in the Night School. It will pass."]
  },
  "danke": ["He will hate this. Good.", "He nodded. It looked like a shrug with manners.", "The Drillmaster smiled. Nobody liked that.", "He asked why. That was his first mistake today."],
  "dankeAuto": ["He may do what suits him again. He cried a little.", "Back to habit. Habit has killed better men."],

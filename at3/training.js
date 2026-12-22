@@ -29,6 +29,7 @@
 // Notausschalter ?ug2b=0 (oder ?ug=0): alles wie LB1a/LB1b.
 // UG8: Dauert die Rechnung länger als ein Spieltag (viele Gladiatoren, langsames Gerät, dreifaches Tempo), fällt kein Training mehr aus: Die verpassten Tage bekommen dasselbe Kampfergebnis noch
 // einmal, verteilt nach den Bereichen des jeweiligen Tags, ohne blaue Flecken (nachgeholt(z) → Ergebnisse je Tag für den Bericht). Notausschalter ?ug8=0 (oder ?ug=0): wie vorher.
+// NA5 (NACHTARBEIT_FAHRPLAN.md): Wer in der Nachtschule war, lernt dort nachtlernen.js tag; alles andere sinkt an dem Tag um genau diesen Anteil. Für den Bericht: letzter(z).nacht → {pid:{s, l, k, f}} (nur, wenn es etwas gab).
 (function(root){
 'use strict';
 function SMH(z,id,d){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilfAm(z,id,d)}      // WS9b: wer Grom in der Schmiede hilft, trainiert an diesem Tag nicht
@@ -38,6 +39,8 @@ var BLAU={frei:20,je:8,max:8,mehr:1,grenze:75,teil:8,ab:90};      // Vorschläge
 var WIRK={ziel:.75,bank:.1,nah:1.7,fern:{bow:1.7,crossbow:1.1,net:1.7,javelin:1.7,throwaxe:1.7}};      // Vorschläge (Regel 11): Waffenführung je ganzem Tag im Bereich, gemessen an LB1b
 function KPLAN(){if(root.L4KPLAN)return root.L4KPLAN;if(typeof module!=='undefined'&&module.exports)return require('./ludus/kellerplan.js');
  if(PLAN()&&typeof root.importScripts==='function'){try{root.importScripts('ludus/kellerplan.js'+Q)}catch(e){if(root.console)root.console.warn('Training areas:',e)}}return root.L4KPLAN||null}
+function NACHT(){if(root.AT3NACHTLERNEN)return root.AT3NACHTLERNEN;if(typeof module!=='undefined'&&module.exports)return require('./nachtlernen.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('nachtlernen.js'+Q)}catch(e){if(root.console)root.console.warn('Night school:',e)}}return root.AT3NACHTLERNEN||null}      // NA5
 function PLAN(){if(root.L4PLAN)return root.L4PLAN;if(typeof module!=='undefined'&&module.exports)return require('./ludus/plan.js');
  if(typeof root.importScripts==='function'){try{root.importScripts('ludus/plan.js'+Q)}catch(e){}}return root.L4PLAN||null}
 function tag(z){return Math.floor(z.tick/TAG)}
@@ -132,7 +135,7 @@ function eintragen(p,L,caps,liste){var g=p.g,da=false;if(!g.caps&&caps)g.caps=JS
  for(var pfad in L){var x=L[pfad],i=pfad.indexOf(':'),gr=pfad.slice(0,i),k=pfad.slice(i+1),v=wert(g,gr,k),plus=x[1]-x[0];
   if(typeof v!=='number'||v!==v||!(plus>0)||(gr==='body'&&g.body[k.split('.')[0]].missing))continue;var neu=Math.min(x[2],v+plus);if(!(neu>v))continue;
   setze(g,gr,k,neu);da=true;liste[pfad]=[liste[pfad]?liste[pfad][0]:v,neu]}return da}
-function anwenden(z,td,R,ohneBlau){var a=z.gla,je={},lern={},kaempfe=[],sch=[],fl={},bl=[],O=WAUS?null:R.orte;if(!a)return null;var tn={},roh={},sx={};(R.leute||[]).forEach(function(p){tn[p]=1});(R.paare||[]).forEach(function(p){tn[p[0]]=1;tn[p[1]]=1});
+function anwenden(z,td,R,ohneBlau){var a=z.gla,je={},lern={},kaempfe=[],sch=[],fl={},bl=[],O=WAUS?null:R.orte;if(!a)return null;var tn={},roh={},sx={},NS=false,NL=null;(R.leute||[]).forEach(function(p){tn[p]=1});(R.paare||[]).forEach(function(p){tn[p[0]]=1;tn[p[1]]=1});
  function da(pid){var p=a.per[pid];return p&&p.g&&!p.g.dead?p:null}
  R.erg.forEach(function(e){kaempfe.push({a:e.a,b:e.b,nur:e.nur|0,sieger:e.sieger|0,punkte:e.punkte|0,zeit:+e.zeit||0});
   if(!BAUS&&!ohneBlau){var F=flecken(e);for(var q in F)fl[q]=Math.min(BLAU.max,(fl[q]|0)+F[q])}
@@ -140,11 +143,12 @@ function anwenden(z,td,R,ohneBlau){var a=z.gla,je={},lern={},kaempfe=[],sch=[],f
  (R.schiess||[]).forEach(function(e){tn[e.pid]=1;var p=da(e.pid),l={};if(!p)return;if(O&&O.b[e.pid]){sx[e.pid]=e;if(O.b[e.pid].range)sch.push({pid:e.pid,waffe:e.waffe,schuesse:e.schuesse|0,treffer:e.treffer|0,zeit:+e.zeit||0,lern:{}});return}eintragen(p,e.lern,e.caps,l);
   sch.push({pid:e.pid,waffe:e.waffe,schuesse:e.schuesse|0,treffer:e.treffer|0,zeit:+e.zeit||0,lern:l});var t=je[e.pid]||(je[e.pid]={});for(var k in l)t[k]=[t[k]?t[k][0]:l[k][0],l[k][1]]});
  if(O)for(var pi in O.b){var pp=da(pi),x=roh[pi],y=sx[pi];if(!pp)continue;var cp=x&&x.caps&&x.caps[pi]||y&&y.caps;if(!pp.g.caps&&cp)pp.g.caps=JSON.parse(JSON.stringify(cp));
-  var N=Object.assign({},verteilen(pp.g,zusammen(x&&x.lern[pi],y&&y.lern),O.b[pi]));fuehrung(pp.g,N,O.b[pi],O.ba[pi],y);eintragen(pp,N,null,je[pi]||(je[pi]={}));
+  var N=Object.assign({},verteilen(pp.g,zusammen(x&&x.lern[pi],y&&y.lern),O.b[pi]));fuehrung(pp.g,N,O.b[pi],O.ba[pi],y);var na=KPLAN().nachtAnteil(O.b[pi]);if(na>0){NS=true;for(var nk in N){var e0=N[nk];N[nk]=[e0[0],e0[0]+(e0[1]-e0[0])*(1-na),e0[2]]}}      /* NA5 */eintragen(pp,N,null,je[pi]||(je[pi]={}));
   sch.forEach(function(s){var q='weapons:'+s.waffe;if(s.pid===+pi&&je[pi][q])s.lern[q]=je[pi][q].slice()})}
  for(var id in je){var L=Object.keys(je[id]).map(function(k){return[k].concat(je[id][k])});if(L.length){lern[id]=L;a.per[id].gv=(a.per[id].gv|0)+1}}
+ if(NS&&NACHT()){NL=NACHT().tag(z,td,O.b);for(id in NL)if(!lern[id])a.per[id].gv=(a.per[id].gv|0)+1}      // NA5
  for(id in tn){var q=a.per[id];if(!q)continue;q.trt=td;delete q.bl;if(fl[id]&&da(id)){var gv=q.hp,n=blau(q,fl[id]);if(n){q.bl=n;bl.push([+id,n])}if((n||q.hp!==gv)&&!lern[id])q.gv=(q.gv|0)+1}}a.zaehler++;
- var o={tag:td,kaempfe:kaempfe,schiessen:sch,lern:lern,kw:R.kw||{},blau:bl,ms:Math.round(R.ms||0)};if(O){o.bereiche=O.b;o.befehl=O.bf}if(R.schiessFehler)o.schiessFehler=R.schiessFehler;return o}
+ var o={tag:td,kaempfe:kaempfe,schiessen:sch,lern:lern,kw:R.kw||{},blau:bl,ms:Math.round(R.ms||0)};if(O){o.bereiche=O.b;o.befehl=O.bf}if(NL&&Object.keys(NL).length)o.nacht=NL;if(R.schiessFehler)o.schiessFehler=R.schiessFehler;return o}
 
 // ---------- UG2b Trainingseffekt nach Aktivität ----------
 // Wo waren die Trainierenden am Spieltag d? → {b:{pid:{bereich:abschnitte}}, ba:{pid:{bow, crossbow}}, bf:[pid auf Befehl]} (dieselbe Liste wie wer())
@@ -185,7 +189,7 @@ function zusammen(L,S){var o={},k;for(k in L)o[k]=L[k];for(k in S||{})if(k.index
 // Je UEB.alle Ticks: fertiges Ergebnis eintragen, sonst prüfen, ob der Vortag noch trainiert werden muss.
 function schritt(z){if(AUS)return;var a=z.gla;if(!a||!a.platz)return;var T=z.trn||(z.trn={tag:-1,lauf:0,fertig:null,erg:null});
  if(T.fertig){var f=T.fertig;T.fertig=null;T.nach=(f.nach||[]).map(function(n){return anwenden(z,n.tag,Object.assign({},f.r,{orte:n.orte,leute:n.orte?f.r.leute:null}),true)});T.erg=anwenden(z,f.td,f.r)}
- var d=tag(z);if(!WAUS){var K=KPLAN(),neu=false;if(K)for(var i in a.per)if(a.per[i]&&K.merke(a.per[i],d))neu=true;if(neu)a.zaehler++}
+ var d=tag(z);if(!WAUS){var K=KPLAN(),neu=false;if(K)for(var i in a.per)if(a.per[i]&&K.merke(a.per[i],d)){neu=true;if(!K.ZU.nlocks&&NACHT())NACHT().merke(a.per[i])}if(neu)a.zaehler++}
  if(T.lauf)return;if(d<1||a.hl<d)return;var td=d-1;if(T.tag>=td)return;var fehlt=[];if(!U8AUS&&T.tag>=0)for(var t=Math.max(T.tag+1,td-UEB.nach);t<td;t++)fehlt.push(t);T.tag=td;
  var L=wer(z,td),B=SAUS||eigen&&!eigenS?[]:L.filter(function(id){return bogen(a.per[id].g)});var O=WAUS||!L.length?null:bereiche(z,td,L);
  if(L.length<2&&!B.length){T.erg=O?anwenden(z,td,{paare:[],erg:[],orte:O,leute:L}):{tag:td,kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};return}
