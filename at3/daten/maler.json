@@ -1,0 +1,13 @@
+{
+ "format": "at3-maler",
+ "hinweis": "ML1 (22.12.2026): Maler am Markt (maler.js). Alle Zahlen sind Vorschläge (Regel 11). lernen = Zehntel je fertigem Bild und je Tag mit Üben, ueber = Tempo über dem Potenzial, hoch = Bremse nahe 100 wie 1.0; dauer = Ticks je Bild und je Skizze (500 = 1 Spielstunde); danach = so lange bleibt der Kunde nach dem letzten Strich mindestens; offen = Malzeit in Stunden [von, bis); preis = Sockel, Faktor, Exponent; ruhm = Zuschlag für Berühmte (voll = Kämpfe + 3 × Siege, ab da voller Zuschlag), trauer = Zuschlag für Gefallene der letzten tage Tage; form = Tagesform ±; glueck = Prozent Lucky Accident und Sneezed, um wie viel [von, bis]; mund = Abzug ohne Hände; zaun = Prozent, die lieber ein altes Bild vom Zaun nehmen, und dessen Anteil am Schild; kunden = Prozent je Art, die ein Bild wollen; goenner = ab diesem Können, Prozent am Tag [bei ab, bei 100], Mindestgold; wunsch = Gewichte; klein = unter dieser Größe (cm) will man ihn größer, eitel = Prozent der übrigen.",
+ "lernen": {"bild": 12, "ueben": 6, "ueber": 0.1, "hoch": 0.65},
+ "dauer": [1000, 500], "danach": 500, "offen": [7, 19],
+ "preis": [2, 140, 1.8], "ruhm": {"zuschlag": 0.5, "voll": 80, "trauer": 0.3, "tage": 10},
+ "form": 6, "glueck": {"gut": 3, "schlecht": 3, "um": [15, 25]}, "mund": 15,
+ "zaun": {"max": 6, "lieber": 25, "anteil": 0.5}, "alb": 24,
+ "kunden": {"fan": 90, "sammler": 70, "witwe": 60, "ehemann": 55, "bauer": 40, "soeldner": 40, "schule": 35, "lump": 0},
+ "goenner": {"ab": 60, "pct": [15, 85], "gold": 200},
+ "wunsch": {"as he is": 30, "victorious": 20, "complete": 60, "in memoriam": 120, "with weapon": 15, "with me in it": 35, "taller": 15, "with rat": 3},
+ "klein": 172, "eitel": 8
+}

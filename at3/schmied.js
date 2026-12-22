@@ -90,15 +90,17 @@ function maenner(z){var L=[];for(var p in z.gla.per){var g=z.gla.per[p]&&z.gla.p
 // ── WS9b: Helfer ──
 // Nur wer noch lebt und im Ludus ist, zählt: ein Verkauf oder Tod gibt den Platz sofort frei
 function helfer(z){var N=z.smi&&z.smi.n9;if(AUS||AUS9||AUS9B||!N||!z.gla)return[];return N.helfer.filter(function(e){var r=z.gla.per[e.p];return !!r&&!!r.g&&!r.g.dead})}
-function hilft(z,pid){var N=z.smi&&z.smi.n9;if(!N||!N.helfer.length)return false;pid=+pid;return helfer(z).some(function(e){return e.p===pid})}
+function MAL(z){return z&&z.ml?mod('AT3MALER','maler.js'):null}      // ML1: Wer malt, ist genauso vergeben. hilft und hilfAm fragen ihn mit, hilftGrom meint nur den Amboss
+function hilft(z,pid){var M=MAL(z);return !!M&&M.malt(z,pid)||hilftGrom(z,pid)}
+function hilftGrom(z,pid){var N=z.smi&&z.smi.n9;if(!N||!N.helfer.length)return false;pid=+pid;return helfer(z).some(function(e){return e.p===pid})}
 // Stand er am Spieltag d am Amboss? (training.js rechnet den Vortag nach)
-function hilfAm(z,pid,d){if(AUS||AUS9||AUS9B||!z.gla)return false;pid=+pid;var r=z.gla.per[pid],t=r&&r.smt;return !!t&&d>=t[0]&&d<=t[1]||helfer(z).some(function(e){return e.p===pid&&e.ab<=d})}
+function hilfAm(z,pid,d){var M=MAL(z);if(M&&M.maltAm(z,pid,d))return true;if(AUS||AUS9||AUS9B||!z.gla)return false;pid=+pid;var r=z.gla.per[pid],t=r&&r.smt;return !!t&&d>=t[0]&&d<=t[1]||helfer(z).some(function(e){return e.p===pid&&e.ab<=d})}
 function liegt(z,pid){var r=z.gla.per[pid],k=mod('AT3KH','krankenhaus.js');return !!r.ruht||!!k&&k.bettruhe(z,pid)>0}
 function amFeuer(z){return helfer(z).filter(function(e){return !liegt(z,e.p)})}
 // Warum kann er nicht helfen? '' = er kann. 11 und 14 = A_ARENA und A_FORT aus personen.js
 function hindert(z,pid){var r=z.gla.per[pid],T=z.gla.ar&&z.gla.ar.termin,P=mod('AT3PERS','personen.js'),G=mod('AT3GLAD','gladiatoren.js'),c=z.per&&P?P.finde(z.per,pid):null;
- if(!r||!r.g||r.g.dead||r.zustand&&r.zustand.tot)return 'gone';if(hilft(z,pid))return 'helping';if(liegt(z,pid))return 'hurt';if(T&&T.ids.indexOf(pid)>=0||c&&c.auf===11)return 'fight';
- return c&&c.auf===14||G&&G.unterwegs(z,pid)?'away':''}
+ if(!r||!r.g||r.g.dead||r.zustand&&r.zustand.tot)return 'gone';if(hilftGrom(z,pid))return 'helping';if(liegt(z,pid))return 'hurt';if(T&&T.ids.indexOf(pid)>=0||c&&c.auf===11)return 'fight';
+ return c&&c.auf===14||G&&G.unterwegs(z,pid)?'away':hilft(z,pid)?'painting':''}
 // Sorten, in denen seine Obergrenze über der von Grom liegt (1.0 g.smith)
 function lehrt(m,g){var T=g.smith||{};return SORTEN.filter(function(k){return T[k]&&T[k].potential>m.koennen[k][1]})}
 function helferBefehl(z,m,w){var N=m.n9,d=tagVon(z),e,r=z.gla.per[w.pid];if(AUS9||AUS9B)return 'gone';N.helfer=helfer(z);
@@ -203,6 +205,6 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.auslage)||d.ausla
  d.auslage.forEach(function(o){if(o&&okS(o.stueck)&&G(o.preis,1,M31)&&G(o.bis,-M31,M31)&&!da[o.stueck.id]){da[o.stueck.id]=1;m.auslage.push({stueck:kopie(o.stueck),preis:o.preis,bis:o.bis})}});if(d.n9!==undefined)m.n9=neunAus(d.n9);return m}
 
 var S={NAME:NAME,DAILY:DAILY,SHELF:SHELF,SORTEN:SORTEN,ARTEN:ARTEN,guete:guete,preis:preis,repPreis:repPreis,verfeinernPreis:verfeinernPreis,tag:tag,schritt:schritt,kennt:kennt,lerne:lerne,befehl:befehl,meld:meld,daten:daten,
- STUECKE:STUECKE,WARE:WARE,RUECKLAGE:RUECKLAGE,material:material,abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v},get AUS9(){return AUS9},aus9:function(v){AUS9=!!v},aus9b:function(v){AUS9B=!!v},HELFER:HELFER,LEHRE:LEHRE,hilft:hilft,hilfAm:hilfAm,sperrt:sperrt};
+ STUECKE:STUECKE,WARE:WARE,RUECKLAGE:RUECKLAGE,material:material,abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v},get AUS9(){return AUS9},aus9:function(v){AUS9=!!v},aus9b:function(v){AUS9B=!!v},HELFER:HELFER,LEHRE:LEHRE,hilft:hilft,hilftGrom:hilftGrom,hindert:hindert,hilfAm:hilfAm,sperrt:sperrt};
 if(typeof module!=='undefined'&&module.exports)module.exports=S;else root.AT3SCHMIED=S;
 })(typeof self!=='undefined'?self:this);

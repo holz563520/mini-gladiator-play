@@ -70,6 +70,8 @@ var stdLetzt='';function stdSenden(){var S=self.AT3STAND,m=z.wv&&S?S.meld(z):nul
 var fuLetzt='';function fuSenden(){var S=self.AT3FUHREN,m=z.fu&&S?S.meld(z):null,k=m?String(m.z):'';if(k===fuLetzt)return;fuLetzt=k;self.postMessage({art:'fuhren',meld:m})}
 // MV13a: Köpfe (koepfe.js), Meldung nur bei einer Änderung
 var kpfLetzt='';function kpfSenden(){var S=self.AT3KOEPFE,m=z.kpf&&S?S.meld(z):null,k=m&&(m.v||m.n)?m.v+':'+m.n:'';if(k===kpfLetzt)return;kpfLetzt=k;self.postMessage({art:'koepfe',meld:m})}
+// ML1: Maler am Markt (maler.js), Meldung nur bei einer Änderung
+var malLetzt='';function malSenden(){var S=self.AT3MALER,m=z.ml&&S?S.meld(z):null,k=m?z.version+':'+m.z:'';if(k===malLetzt)return;malLetzt=k;self.postMessage({art:'maler',meld:m})}
 // TF3a: Suchtrupp (suchtrupp.js), Meldung nur, wenn sich sein Stand ändert
 var suLetzt='';function suSenden(){var S=self.AT3SUCHTRUPP,m=z.gla&&z.gla.su&&S?S.kurz(z):null,k=m?m.n+':'+(m.trupp?m.trupp.q+m.trupp.st:'')+':'+(m.meld?m.meld.tick+m.meld.grund:''):'';if(k===suLetzt)return;suLetzt=k;self.postMessage({art:'suche',meld:m,tick:z.tick})}
 // WL3: Bande an der Straße (wegelager.js), Meldung nur, wenn sich ihr Stand ändert
@@ -80,7 +82,7 @@ var huLetzt='';function huSenden(){var S=self.AT3HAHNHOF,k=S&&z.gla?S.kennung(z)
 var naLetzt='';function naSenden(){var S=self.AT3NACHTZUG,W=z.gla&&z.gla.na,k=W&&S?W.n+':'+z.version+':'+(W.b?W.b.q+W.b.st:''):'';if(k===naLetzt)return;naLetzt=k;self.postMessage({art:'nacht',meld:k?S.kurz(z):null,tick:z.tick})}
 // RZ1: Raubzug (raubzug.js), Meldung nur, wenn sich sein Stand ändert
 var rzLetzt='';function rzSenden(){var S=self.AT3RAUBZUG,W=z.gla&&z.gla.rz,k=W&&S?W.n+':'+z.version+':'+(W.b?W.b.q+W.b.st:''):'';if(k===rzLetzt)return;rzLetzt=k;self.postMessage({art:'raubzug',meld:k?S.kurz(z):null,tick:z.tick})}
-var glaLetzt='';function glaSenden(){suSenden();wlSenden();naSenden();rzSenden();huSenden();smiSenden();stdSenden();fuSenden();kpfSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
+var glaLetzt='';function glaSenden(){suSenden();wlSenden();naSenden();rzSenden();huSenden();smiSenden();stdSenden();fuSenden();kpfSenden();malSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
  var gm=self.AT3GLAD.meld(z);self.postMessage({art:'gladiatoren',meld:self.AT3KH?self.AT3KH.meld(z,gm):gm})}      // KH0: Betten dazu
 function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
  if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}
@@ -185,7 +187,8 @@ function berichtSchritt(){if(TBR_AUS||!z.gla||!z.gla.platz||z.tick%100)return;tr
 function mrBereit(){if(!z.wv||!z.rei)return true;if(!self.AT3MARKTREISE)try{importScripts('marktreise.js'+self.location.search)}catch(e){}return !self.AT3MARKTREISE||self.AT3MARKTREISE.vorab(z,owWach)}
 function fuBereit(){return !z.fu||!self.AT3FUHREN||self.AT3FUHREN.vorab(z,owWach)}      // MV2: ebenso für die Karren
 function kpfBereit(){return !z.kpf||!self.AT3KOEPFE||self.AT3KOEPFE.vorab(z,owWach)}      // MV13a: ebenso für die Köpfe
-function einTick(){anw();version();if(!bereit()||!mrBereit()||!fuBereit()||!kpfBereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
+function malBereit(){return !z.ml||!self.AT3MALER||self.AT3MALER.vorab(z,owWach)}      // ML1: ebenso für die Maler
+function einTick(){anw();version();if(!bereit()||!mrBereit()||!fuBereit()||!kpfBereit()||!malBereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
  var t=performance.now(),neu=K.schritt(z,V.nimm);version();for(var i=0;i<neu.length;i++){V.auf(neu[i]);if(!OW_AUS&&neu[i].art in OW_ARTEN)ow().vormerken(z,neu[i])}   // N7a4a2: Fenster gleich bestellen
  if(!OW_AUS&&z.war&&z.wg&&z.wg.ans)ow().vorab(z);
  trbSchritt();berichtSchritt();
@@ -315,6 +318,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='fuhrZiele'){var zeigZ=function(L){var F3=self.AT3FUHREN;self.postMessage({art:'fuhrZiele',id:d.id,ziele:L&&F3?F3.ziele(z):[],grenzen:F3?F3.grenzen():null})};try{if(!self.AT3FUHREN)importScripts('fuhren.js'+self.location.search);self.AT3FUHREN.laden().then(function(){zeigZ(!!(z&&z.gla&&z.gla.platz))},function(){zeigZ(false)})}catch(x){zeigZ(false)}}      // MV2: wohin ein Karren fahren kann
  else if(d.art==='koepfeFrage'){var KP=self.AT3KOEPFE,zeigK=function(){self.postMessage({art:'koepfeAntwort',id:d.id,tick:z?z.tick:0,koepfe:KP&&z&&d.kopf==null?KP.koepfe(z):[],kopf:KP&&z&&d.kopf!=null?KP.kopf(z,d.kopf):null})};if(KP&&z&&z.kpf&&!KP.AUS)KP.laden().then(zeigK,zeigK);else zeigK()}      // MV13a: alle Köpfe oder die Karte eines Kriegers
  else if(d.art==='waffenstandDaten')self.postMessage({art:'waffenstandDaten',id:d.id,daten:z&&z.wv&&self.AT3STAND?self.AT3STAND.daten(z,d.o||{}):null});      // WK1: Ware, Kunden, Protokoll
+ else if(d.art==='malerDaten'){if(!self.AT3MALER)try{importScripts('maler.js'+self.location.search)}catch(e){}self.postMessage({art:'malerDaten',id:d.id,daten:z&&z.gla&&self.AT3MALER?self.AT3MALER.daten(z):null})}      // ML1: Staffeleien, Zaun, Album und alle Männer mit Können und Potenzial
  else if(d.art==='schmiedDaten')self.postMessage({art:'schmiedDaten',id:d.id,daten:z&&z.smi&&self.AT3SCHMIED?self.AT3SCHMIED.daten(z):null});      // WS2: Auslage, Können, Rezepte
  else if(d.art==='berichtDaten'){var tbd=null;try{tbd=z&&!TBR_AUS?berichtLaden().daten(z):null}catch(x){tbd=null}self.postMessage({art:'berichtDaten',id:d.id,daten:tbd})}      // LB2: Anschlagtafel, nur auf Nachfrage
  else if(d.art==='glaDaten'){self.postMessage({art:'glaDaten',id:d.id,daten:self.AT3GLAD&&z.gla?self.AT3GLAD.daten(z,d.wo||{}):null})}      // G9c1: volle 1.0-Daten (Karte G9c2, Kampf G9d)

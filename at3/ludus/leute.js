@@ -36,9 +36,9 @@ var jetzt=function(){return root.performance.now()};
 var UG0=!/[?&](ug|ug0)=0\b/.test(SUCHE),MB=1048576,GR={ganz:45*MB,grund:31*MB,uebung:44,frei:8,ruhe:20000};
 var HIER={schlafen:'is asleep. Allegedly.',medicus:'is with the Medicus. Pray for the Medicus.',keller:'is training in the cellar.',sparren:'is sparring in the yard.',
  schmied:'is watching the smith. Taking notes on what not to touch.',sitzen:'is sitting on a bench, saving his strength for something.',olive:'is loitering under the olive tree.',
- reden:'is chatting. Morale is a rumour.',schlendern:'is strolling about, as if he had somewhere to be.'};
+ reden:'is chatting. Morale is a rumour.',schlendern:'is strolling about, as if he had somewhere to be.',malen:'is at his easel by the market. Do not look at it yet.'};
 var HIN={schlafen:'is heading to bed.',medicus:'is on his way to the Medicus.',keller:'is heading down to the cellar.',sparren:'is off to spar.',schmied:'is going to watch the smith.',
- sitzen:'is looking for a bench.',olive:'is drifting towards the olive tree.',reden:'is off to gossip.',schlendern:'is strolling about, as if he had somewhere to be.'};
+ sitzen:'is looking for a bench.',olive:'is drifting towards the olive tree.',reden:'is off to gossip.',malen:'is off to the market with a brush. Unarmed, technically.',schlendern:'is strolling about, as if he had somewhere to be.'};
 // Gespräche: aus gespraeche.js (self.L4GESPRAECHE, 150 Stück, Auswahl nach Lage über das Feld wo aus plan.js), sonst diese alten 22 als Rückfall
 // (eigene Texte, schwarzer Humor wie village-life.js in 1.0, englisch)
 var SPRUCH=[['The Medicus says I’ll live.','He told the last three that too.'],['Who gets your bunk if you die?','Already sold it. Twice.'],
@@ -292,7 +292,7 @@ setTimeout(wecken,0);
 // ── Drillglocke (UG7) ──
 var RUF={nr:0,an:false,uhr:0,t:0,seed:0},RUF_DAUER=45,RUF_MIN=90000,rufAlt=0,azAlt=0;
 function rufNr(){if(!RUF.an)return 0;var q=quelle(),um=q?q.uhr-RUF.uhr:-1;if(!q||(q.seed|0)!==RUF.seed||um<0||um>=RUF_DAUER&&jetzt()-RUF.t>=GLOCKE.MIN)RUF.an=false;return RUF.an?RUF.nr:0}
-function ruft(z){return !(z&&(z.ruht||z.hilft||z.hp!=null&&z.hp<50))}
+function ruft(z){return !(z&&(z.ruht||z.hilft||z.malt||z.hp!=null&&z.hp<50))}
 var GLOCKE={DAUER:RUF_DAUER,MIN:RUF_MIN,nr:rufNr,ruft:ruft,slot:function(){return Math.floor(RUF.uhr/45)},aus:function(){RUF.an=false},
  laeuten:function(){var q=quelle(),n=0,id;if(!q||rufNr())return 0;for(id in q.per)if(ruft(q.per[id]))n++;if(n){RUF.nr++;RUF.an=true;RUF.uhr=q.uhr;RUF.t=jetzt();RUF.seed=q.seed|0}return n}};
 function rufen(R){for(var i=0;i<liste.length;i++){var l=R[liste[i].id];if(l&&l.tat!=='keller'&&ruft(liste[i].z))R[liste[i].id]={tat:'keller',ziel:'training-cellar',drinnen:true,ga:l.ga,pz:l.pz,gm:l.gm,bis:l.bis,slot:l.slot,ruf:true}}}

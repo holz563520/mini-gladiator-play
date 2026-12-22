@@ -100,6 +100,7 @@ function buche(z,a,w){var A=ARTEN[w.art],e=w.ergebnis,R=w.pids.map(function(id){
  if(!g){if(A.kosten){if(!z.bau)z.bau=BAU().neu();z.bau.gold-=A.kosten;z.bau.zaehler++}
   var erbt=e.erbt&&k?e.erbt.pfade.filter(function(p){return !k.bekannt(w.pids[1],p,z)}):[];
   R.forEach(function(r,i){var n=JSON.parse(JSON.stringify(e.gs[i]));['equipment','enemyGear'].forEach(function(q){if(r.g[q]===undefined)delete n[q];else n[q]=r.g[q]});      // Ausrüstung bleibt immer das echte Stück
+   if(r.g.mal)n.mal=r.g.mal;      // ML1: Malkönnen bleibt, auch wenn er seit der Abschrift ein Bild fertig hat
    r.g=n;r.hp=e.hp[i];r.ruht=1;r.gv=(r.gv|0)+1});      // ruht gilt bis zum Ende der Bettruhe (glaHeil), darum arbeitet, reist und kämpft er nirgends
   KH().buche(z,{art:w.art,pids:w.pids,tage:A.tage});
   if(k){w.pids.forEach(function(id,i){var m=e.melden[i];if(m)k.melden(z,id,m===1?null:m)});if(erbt.length)k.melden(z,w.pids[0],erbt)}}

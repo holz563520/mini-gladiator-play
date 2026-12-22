@@ -79,7 +79,8 @@ function alarmiert(z,k){var W=z.gla.na;for(var i in W.wach)if(W.wach[i]<=z.tick)
 // ── Wer ist fort? (wie wegelager.js) ──
 function weg(z,id){var W=na(z);return !!W&&!!W.b&&W.b.ids.indexOf(+id)>=0}
 function gesund(z,id){var r=z.gla.per[id];return !!r&&!!r.g&&!r.g.dead&&!(r.zustand&&r.zustand.tot)&&!r.ruht}
-function frei(z,id){var a=z.gla,c=z.per&&PERS().finde(z.per,id),T=a.ar&&a.ar.termin;if(!c||!gesund(z,id)||c.auf===A_FORT||c.auf===A_ARENA||T&&T.ids.indexOf(id)>=0)return false;return !weg(z,id)&&!GLA().unterwegs(z,id)}
+function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // ML1: wer malt (oder Grom hilft), geht nachts nicht auf Tour
+function frei(z,id){if(SMH(z,id))return false;var a=z.gla,c=z.per&&PERS().finde(z.per,id),T=a.ar&&a.ar.termin;if(!c||!gesund(z,id)||c.auf===A_FORT||c.auf===A_ARENA||T&&T.ids.indexOf(id)>=0)return false;return !weg(z,id)&&!GLA().unterwegs(z,id)}
 function haken(){var A=root.AT3ANGRIFFZUG||(NODE?require('./angriffzug.js'):null);if(!A||A._na)return;var alt=A.weg;A._na=1;A.weg=function(z,id){return weg(z,id)||alt(z,id)}}
 // Befehle, die selbst nicht nachsehen (Arena, Angriff): ja = hier abgelehnt
 function sperrt(z,art,w){if(art!=='arenaTermin'&&art!=='angriff'||!w.ids.some(function(id){return weg(z,id)}))return false;var a=z.gla,m={tick:z.tick,ok:0,grund:'nobody'};

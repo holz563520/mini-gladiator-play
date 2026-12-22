@@ -44,6 +44,8 @@ function WLG(){if(root.AT3WEGELAGER)return root.AT3WEGELAGER;if(typeof module!==
 // RZ1: Raubzug (Spielstand a.rz), geladen erst mit dem ersten Befehl oder einem Stand damit
 function RZG(){if(root.AT3RAUBZUG)return root.AT3RAUBZUG;if(typeof module!=='undefined'&&module.exports)return require('./raubzug.js');if(typeof root.importScripts==='function'){try{root.importScripts('raubzug.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3RAUBZUG||null}
 // NA2: Einsatz der Nachtarbeit (Spielstand a.na), geladen erst mit dem ersten Befehl oder einem Stand damit
+function MAL(){return root.AT3MALER||(typeof module!=='undefined'&&module.exports?require('./maler.js'):null)}      // ML1: Maler am Markt (z.ml), kern.js hat die Datei dann schon geladen
+function malBleibt(alt,g){return alt&&alt.mal&&MAL()?MAL().behalte(alt,g):g}      // ML1: Heilung rechnet mit einer Abschrift, inzwischen Gelerntes geht nicht verloren
 function NAZ(){if(root.AT3NACHTZUG)return root.AT3NACHTZUG;if(typeof module!=='undefined'&&module.exports)return require('./nachtzug.js');if(typeof root.importScripts==='function'){try{root.importScripts('nachtzug.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3NACHTZUG||null}
 function WKA(){if(root.AT3WEGKARTE)return root.AT3WEGKARTE;if(typeof module!=='undefined'&&module.exports)return require('./wegkarte.js');if(typeof root.importScripts==='function'){try{root.importScripts('wegkarte.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3WEGKARTE||null}      // WL6: Fragen der Karte (Straßen, Vorschau, Lage)
 // TF3a: Suchtrupp mit Ochsenkarren (Spielstand a.su), geladen erst mit der ersten Frage, dem ersten Befehl oder einem Stand damit
@@ -252,11 +254,11 @@ function befehl(z,art,w){
   var L=ohne(z);for(i=0;i<L.length&&i<w.start.length;i++)a.per[L[i]]=rec(z,a,w.start[i]);
   a.zaehler++;return}
  if(art==='glaHeil'){if(w.tag!==d||a.hl>=d)return;      // G9d3: veraltete Heilung (anderer Tag) fällt weg
-  w.liste.forEach(function(e){var p=a.per[e.pid];if(!p||(p.gv|0)!==e.gv)return;p.g=JSON.parse(JSON.stringify(e.g));p.hp=e.hp;p.ruht=e.ruht||(RUHE(z,e.pid)?1:0);/* KH3 */p.gv=e.gv+1});a.hl=d;a.zaehler++;return}
+  w.liste.forEach(function(e){var p=a.per[e.pid];if(!p||(p.gv|0)!==e.gv)return;p.g=malBleibt(p.g,JSON.parse(JSON.stringify(e.g)));p.hp=e.hp;p.ruht=e.ruht||(RUHE(z,e.pid)?1:0);/* KH3 */p.gv=e.gv+1});a.hl=d;a.zaehler++;return}
  if(art==='glaBehandle'){var p=a.per[w.pid];      // K0: Medicus
   if(!a.md||!p||!p.g||p.g.dead||(p.gv|0)!==w.gv){melde(a,{tick:z.tick,med:1,ok:0,grund:'gone',id:w.pid});return}
   if(!z.bau)z.bau=BAU().neu();if(z.bau.gold<w.kosten){melde(a,{tick:z.tick,med:1,ok:0,grund:'no_gold',id:w.pid,kosten:w.kosten});return}
-  z.bau.gold-=w.kosten;z.bau.zaehler++;p.g=JSON.parse(JSON.stringify(w.g));p.hp=w.hp;p.ruht=w.ruht;p.gv=w.gv+1;
+  z.bau.gold-=w.kosten;z.bau.zaehler++;p.g=malBleibt(p.g,JSON.parse(JSON.stringify(w.g)));p.hp=w.hp;p.ruht=w.ruht;p.gv=w.gv+1;
   melde(a,{tick:z.tick,med:1,ok:1,id:w.pid,name:p.g.name,tier:w.tier,kosten:w.kosten});return}
  if(art==='glaKlasse'){klasse(z,a,w);return}      // UG5a
  if(art==='glaTraining'){trainiere(z,a,w);return}      // UG5b
@@ -289,7 +291,7 @@ function aufraeumen(z){var a=z.gla,g=z.per;if(!a||!g)return;var da={};for(var i=
 // ── An das Spiel: kleine Übersicht (keine vollen 1.0-Daten), nur bei einer Änderung (zaehler) ──
 function kurz(r){var g=r.g,s=g.stats||{},w=function(x){return x==null?null:Math.round(x)};return{ks:r.ks,tb:TR_AUS?undefined:r.tb,      /* UG2b: Klasse und Schwächen vom Tagesanfang, Trainingsbefehl (kellerplan.js person) */name:g.name,alter:g.age|0,groesse:g.height|0,gewicht:g.weight|0,
  klasse:g.role||'Soldat',talent:w(g.potential),wuchs:g.stature||'',her:r.her,geb:r.geb,hp:r.hp==null?100:r.hp,ruht:r.ruht|0,gv:r.gv|0,so:r.so,werte:{str:w(s.strength),sta:w(s.stamina),agi:w(s.agility),dex:w(s.dexterity)}}}
-function meld(z){var a=z.gla;if(!a)return null;aufraeumen(z);var per={};for(var id in a.per){per[id]=kurz(a.per[id]);if(z.kh&&z.kh.u&&z.kh.u[id]&&ASS())ASS().meldung(z,id,per[id]);      /* KH2 */if(z.fu&&FUH()&&FUH().weg(z,id))per[id].fuhre=FUH().karreVon(z,+id);      /* MV2: Nummer des Karrens, den er zieht */if(z.smi&&SMI()&&SMI().hilft(z,id))per[id].hilft=1;      /* WS9b */if(a.per[id].vz&&VZM())VZM().kurz(z,a.per[id],per[id]);if(a.rue&&RUE())per[id].rue=RUE().kurz(a.per[id].g)}
+function meld(z){var a=z.gla;if(!a)return null;aufraeumen(z);var per={};for(var id in a.per){per[id]=kurz(a.per[id]);if(z.kh&&z.kh.u&&z.kh.u[id]&&ASS())ASS().meldung(z,id,per[id]);      /* KH2 */if(z.fu&&FUH()&&FUH().weg(z,id))per[id].fuhre=FUH().karreVon(z,+id);      /* MV2: Nummer des Karrens, den er zieht */if(z.smi&&SMI()&&SMI().hilftGrom(z,id))per[id].hilft=1;      /* WS9b */if(z.ml&&MAL()&&MAL().malt(z,id))per[id].malt=1;      /* ML1 */if(a.per[id].vz&&VZM())VZM().kurz(z,a.per[id],per[id]);if(a.rue&&RUE())per[id].rue=RUE().kurz(a.per[id].g)}
  return{wf:WF()?WF().kurz(z):null,zaehler:a.zaehler,platz:a.platz,markt:[a.mx,a.my],ludus:ludMeld(z),      /* LB7a */medicus:a.md?a.md.slice():null,bauhuette:a.bh?a.bh.slice():null,zwinger:a.zg&&!ZG_AUS?{x:a.zg[0],y:a.zg[1],tor:zgTor(a)}:null,zw:z.dwi&&z.dwi.zw?z.dwi.zw.map(function(e){return e.slice()}):null,wseed:z.wg?z.wg.seed>>>0:0,ang:ANG()?ANG().kurz(z):null,fa:FA()?FA().kurz(z):null,su:a.su&&SUT()?SUT().kurz(z):null,wl:a.wl&&WLG()?WLG().kurz(z):null,      /* TF3a */tu:z.prk&&TU()?TU().kurz(z):null,      /* N18c4 */hz:HZ()?HZ().kurz(z):null,tag:a.tag,heute:tag(z),preis:PREIS,gold:z.bau?z.bau.gold:BAU().START_GOLD,
   lot:a.tag===tag(z)?a.lot.concat((a.zl||[]).map(function(e){return e&&e.r})).map(function(r){return r?ASS()?ASS().aus()?kurz(r):ASS().verdecke(kurz(r),1):kurz(r):null}):[],zellen:(a.zl||[]).map(function(e){return e?{name:e.r.g.name,alter:e.r.g.age|0,ort:e.r.her?e.r.her.name:'',bis:e.bis}:null}),braucht:braucht(z),heil:heil(z),per:per,meld:a.meld.slice(),kl:a.klq||null,ei:a.eiq||null,tr:a.trq||null,orte:a.orte.map(function(o){return{ortId:o[0],art:ART[o[1]],name:o[4]}}),arena:AR().kurz(z),rue:a.rue&&RUE()?RUE().meld(z,a):null,wk:z.wk&&WAF()?WAF().meld(z):null}}
 // Volle 1.0-Daten einer Person oder eines Kandidaten (G9c2 Karte, G9d Kampf); nur auf Nachfrage

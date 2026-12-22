@@ -1,4 +1,24 @@
 {
+ "format": "at3-maler-en",
+ "hinweis": "Texte der Phase ML (MALER_FAHRPLAN.md). Je Schritt ein eigener Abschnitt. ML1: Namen der Stufen, Kleidung, Wünsche und Gründe, wenn der Weltkern einen Befehl ablehnt.",
+ "ml1": {
+  "platz": "STILL LIFE, MOSTLY.",
+  "stufe": ["Crime Scene", "Refrigerator-Ready, No Refrigerator", "Recognisably Human", "Brave Attempt", "Village Fair", "Almost Him", "Paid Professional", "Flattering", "Court Painter", "Old Master", "Immortal"],
+  "kleid": ["Potato sack with armholes", "Old apron, formerly the butcher's", "Linen smock and headscarf", "Clean smock, beret, neckerchief", "Velvet doublet and a beret with a feather", "Fur collar, gold chain, laurel on the beret"],
+  "wunsch": {"as he is": "as he is", "victorious": "victorious", "complete": "complete", "in memoriam": "in memoriam", "with weapon": "with weapon", "with me in it": "with me in it", "taller": "taller", "with rat": "with rat"},
+  "fall": {"1": "Lucky Accident", "-1": "Sneezed"},
+  "klein": "sketch",
+  "grund": {
+   "gone": "He is no longer available. For anything.",
+   "helping": "Helping Grom at the forge. Grom does not share.",
+   "painting": "He already has a brush.",
+   "hurt": "Badly hurt. He would only use red.",
+   "fight": "Booked for the arena",
+   "away": "Not at home",
+   "closed": "The forge has to open first. Then come the arts.",
+   "empty": "Nobody is standing there."
+  }
+ },
  "platz": {
   "name": "STILL LIFE, MOSTLY.",
   "regeln": ["NO REFUNDS.", "NO MIRRORS."],

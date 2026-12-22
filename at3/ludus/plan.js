@@ -26,7 +26,7 @@ var PLAETZE={
  sparren:[[[618,802],[664,802]],[[1000,842],[1046,842]],[[700,864],[746,864]]],
  reden:[[[548,752],[586,752]],[[818,828],[856,828]],[[1080,664],[1118,664]],[[1026,712],[1064,712]],[[424,756],[462,756]]],
  schmiedX:753};
-var DRINNEN={schlafen:1,medicus:1,keller:1};
+var DRINNEN={schlafen:1,medicus:1,keller:1,malen:1};      // malen (ML1): zum Tor hinaus an die Staffelei am Markt, im Hof ist er dann nicht zu sehen
 // Gewichte je Tageszeit (Minuten ab Mitternacht): [bis, {tat: gewicht}]
 var ZEITEN=[[420,{olive:3,schlendern:3,reden:2,sitzen:1}],[660,{keller:3,sparren:4,schmied:2,schlendern:1}],[780,{sitzen:4,reden:4,olive:2,schlendern:1}],
  [1020,{keller:3,sparren:3,schmied:2,reden:1,schlendern:1}],[TAG,{reden:4,sitzen:3,olive:2,schlendern:2,schmied:1}]];
@@ -39,6 +39,7 @@ function lage(seed,id,z,uhr){z=z||{};seed|=0;id|=0;uhr=Math.max(0,Math.floor(zah
  else if(min<wach||min>=bett){tat='schlafen';ziel=heim}
  else if(hp<70&&((min>=420&&min<510)||(min>=780&&min<825))){tat='medicus';ziel='medicus'}
  else if(z.hilft)tat='schmied';      // WS9b: wer Grom hilft, steht den ganzen Tag am Amboss
+ else if(z.malt&&min>=420&&min<1140){tat='malen';ziel='gate'}      // ML1: wer malt, steht von 7 bis 19 Uhr am Markt, abends hat er frei
  else{var W=null;for(var i=0;i<ZEITEN.length;i++)if(min<ZEITEN[i][0]){W=ZEITEN[i][1];break}
   var s=0,k;for(k in W)if(!(hp<50&&(k==='keller'||k==='sparren')))s+=W[k];var r=h%s;
   for(k in W){if(hp<50&&(k==='keller'||k==='sparren'))continue;if(r<W[k]){tat=k;break}r-=W[k]}

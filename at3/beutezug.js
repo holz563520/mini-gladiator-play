@@ -72,7 +72,7 @@ function abzug(L,k,art,id,tage){var m=meldung();return abziehen(L,m&&m.bz,k+'/'+
 function dauer(tk){var h=Math.max(0,tk)/500;return h>=24?t('tage',{d:Math.floor(h/24),h:Math.round(h%24)}):t('stunden',{h:Math.max(1,Math.round(h))})}
 function freieLeute(){var S=root.AT3SPIEL,Gl=S&&S.glad,L=[],id,fort={};if(!Gl||!Gl.per)return L;[Gl.ang,Gl.fa].forEach(function(A){(A&&A.zug||[]).forEach(function(z){(z.ids||[]).forEach(function(i){fort[i]=1})})});
  ((Gl.ar&&Gl.ar.termin&&Gl.ar.termin.ids)||[]).forEach(function(i){fort[i]=1});
- for(id in Gl.per){var e=Gl.per[id];if(!e||e.ruht||e.fuhre||e.hilft||fort[id]||e.tot)continue;L.push({id:+id,name:e.name||('#'+id),hp:e.hp==null?100:e.hp})}return L.sort(function(a,b){return b.hp-a.hp||a.id-b.id})}
+ for(id in Gl.per){var e=Gl.per[id];if(!e||e.ruht||e.fuhre||e.hilft||e.malt||fort[id]||e.tot)continue;L.push({id:+id,name:e.name||('#'+id),hp:e.hp==null?100:e.hp})}return L.sort(function(a,b){return b.hp-a.hp||a.id-b.id})}
 function freieKarre(){var m=meldung(),F=m&&m.f||[];for(var nr=1;nr<=5;nr++){var e=F[nr-1];if(!e||e.stand===0)return nr}return 0}
 // Ziel aus der kleinen Welt von Deal with it: Bestand, Hehlerwert (wie der Überfall: hehlerProzent, gedeckelt auf hehlerMax), ohne lebende Tiere
 function zielVon(art,id,nie){var DW=root.AT3DWI,SF=root.AT3SABFOLGEN,v=CAP.v;if(!DW||!SF||!v||!DW.welt)return null;var W;try{W=DW.welt(v)}catch(x){return null}
