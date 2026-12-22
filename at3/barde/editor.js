@@ -3,12 +3,12 @@
 // Gerechnet wird vor dem Auftritt (AT3GESANG.bereite), solange warten die drei. Kein Spielstand, kein Weltkern.
 (function(){
 'use strict';
-var V='110ecda5',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius'};
+var V='b56c5d92',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius'};
 var THEMA={lanista:'Über den Lanista',freiheit:'Freiheit',hunger:'Hunger',schlaf:'Schlaf',pfahl:'Der Pfahl',arena:'Arena'};
 var KLANG={spott:'Spottlied',trauer:'Trauerlied',marsch:'Siegesmarsch',klage:'Klage',freiheit:'Freiheitslied',wiege:'Schlaflied',seemann:'Shanty, flott','seemann-blau':'Shanty, betrunken',western:'Western, langsam',westerngalopp:'Western, Galopp',choral:'Mönchsgesang mit Beat','choral-still':'Mönchsgesang ohne Beat',
- 'wild-techno':'Techno, hart','wild-techno-albern':'Techno, albern','wild-rock':'Rock',tausch:'Tauschtanz',vinum:'Tavernenlied, lateinisch',quid:'Pompöser Marsch, lateinisch',via:'Ballade, lateinisch','satz-luna':'Nachtlied, voller Klang','satz-luna-still':'Nachtlied, schlicht','satz-vox':'Chor, nur Stimmen','satz-vox-bordun':'Chor mit Bordun','satz-cras':'Tanzlied, sanfter Beginn','satz-cras-tanz':'Tanzlied, gleich voller Tanz'};
+ 'wild-techno':'Techno, hart','wild-techno-albern':'Techno, albern','wild-rock':'Rock','rap-battle':'Rap-Battle, lässig','rap-battle-albern':'Rap-Battle, albern','rap-star':'Hip-Hop, tiefer Bass','rap-sieg':'Hip-Hop, Sieg','rap-niederlage':'Hip-Hop, Niederlage','rap-alltag':'Hip-Hop, Alltag',tausch:'Tauschtanz',vinum:'Tavernenlied, lateinisch',quid:'Pompöser Marsch, lateinisch',via:'Ballade, lateinisch','satz-luna':'Nachtlied, voller Klang','satz-luna-still':'Nachtlied, schlicht','satz-vox':'Chor, nur Stimmen','satz-vox-bordun':'Chor mit Bordun','satz-cras':'Tanzlied, sanfter Beginn','satz-cras-tanz':'Tanzlied, gleich voller Tanz'};
 // Zweite Fassungen: Lied → weitere Melodien
-var FASSUNG={shanty:['seemann-blau'],longstare:['westerngalopp'],playagain:['wild-techno-albern'],turnip:['choral-still'],luna:['satz-luna-still'],voxmuro:['satz-vox-bordun'],saltabimus:['satz-cras-tanz']};
+var FASSUNG={shanty:['seemann-blau'],longstare:['westerngalopp'],playagain:['wild-techno-albern'],battle:['rap-battle-albern'],turnip:['choral-still'],luna:['satz-luna-still'],voxmuro:['satz-vox-bordun'],saltabimus:['satz-cras-tanz']};
 var INSTR={drehleier:'Drehleier',leier:'Leier',rahmentrommel:'Rahmentrommel',floete:'Knochenflöte'};
 // Beispielmeldungen in der Form des Weltkerns (barde.js), daraus dichten die Spielregeln dieselben Lieder wie im Spiel
 var MELDUNG=[
@@ -23,7 +23,7 @@ var MELDUNG=[
   {"name":"Waffe bekommt einen Namen","bericht":"Kein Kampf: Eine Waffe im Ludus bekommt ihren Namen.","seed":1,"m":{"nr":1,"id":"c-name","tag":1,"art":"waffenname","rang":1,"titel":"","sieg":null,"sk":0,"wir":[],"die":[],"taten":[],"w":{}}},
   {"name":"Nichts passiert","bericht":"Kein Kampf, keine Neuigkeit: Es ist nichts passiert.","seed":13,"m":{"nr":1,"id":"t-leer","tag":1,"art":"leer","rang":1,"titel":"","sieg":null,"sk":0,"wir":[],"die":[],"taten":[],"w":{}}}];
 var STIL=[['lied','Lied des Dichters',function(l){return AT3REPERTOIRE.besetze(l,'TGD')}],['shanty','Shanty',function(l,m,s){return AT3REPERTOIRE.kampfshanty(l,m,s,true)}],['latein','Latein',function(l,m,s){return self.AT3KAMPFLATEIN&&AT3KAMPFLATEIN.lied(l,m,s)}],
- ['techno','Techno',function(l,m,s){return self.AT3KAMPFTECHNO&&AT3KAMPFTECHNO.lied(l,m,s)}],['moench','Mönchsgesang',function(l,m,s){return self.AT3KAMPFCHORAL&&AT3KAMPFCHORAL.lied(l,m,s)}]];
+ ['techno','Techno',function(l,m,s){return self.AT3KAMPFTECHNO&&AT3KAMPFTECHNO.lied(l,m,s)}],['moench','Mönchsgesang',function(l,m,s){return self.AT3KAMPFCHORAL&&AT3KAMPFCHORAL.lied(l,m,s)}],['rap','Hip-Hop',function(l,m,s){return self.AT3KAMPFRAP&&AT3KAMPFRAP.lied(l,m,s)}]];
 var AN=false,ctx=null,L=[],AKT=-1,LIED=null,MEL=null,LAUFT=0,NR=0,ZEILE=-9,WUERFEL={},KAM='alle',FEHLER='';
 
 // ── Laden ──
@@ -57,7 +57,7 @@ function wuerfeln(k){WUERFEL[k]=(WUERFEL[k]||0)+1;var m=MELDUNG[k],seed=m.seed+W
 // ── Das gewählte Lied mit den Einstellungen ──
 function kopie(l){var n={},k;for(k in l)n[k]=l[k];return n}
 function lied(e){var l,m,s;if(e.kampf!=null){m=MELDUNG[e.kampf];s=e.seed||m.seed;l=e.stil[2](AT3DICHTER.lied(m.m,s,[]),m.m,s)}else{l=AT3REPERTOIRE.lied(e.id,SEED);if(l&&!e.erst){l=kopie(l);l.melodie=e.mel;l.bpm=MEL[e.mel]&&MEL[e.mel].bpm||l.bpm}}
- if(!l)return null;var fest=/^(satz|wild)-/.test(l.melodie),h=[];
+ if(!l)return null;var fest=/^(satz|wild|rap)-/.test(l.melodie),h=[];
  if($('band').value){if(fest)h.push('Dieses Lied ist fest für seine Sänger geschrieben, die Besetzung bleibt.');else{if(l.id)l=AT3REPERTOIRE.besetze(l,$('band').value);else l=besetze(l,$('band').value);if(saenger(l).join('')!==$('band').value)h.push('In diesem Lied hat nicht jeder Gewählte eine Zeile.')}}
  if($('instrumente').checked){m=AT3REPERTOIRE.wechsel(l,SEED,true);if(m)l=m;else h.push('Dieses Lied hat schon seinen eigenen Klang, die Instrumente bleiben.')}
  if(l&&$('gast').value){l=kopie(l);l.gast=$('gast').value;if(saenger(l).indexOf('T')<0)h.push('Tullius singt hier nicht: Der Gast singt nur in gemeinsamen Zeilen oder im Refrain mit.')}      // BG4: ein Boss singt, was sonst Tullius singt

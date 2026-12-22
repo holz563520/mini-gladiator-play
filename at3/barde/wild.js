@@ -336,5 +336,5 @@ self.AstraWild=(()=>{
   }
   self.postMessage({id,fertig:true,ms:performance.now()-t0});
  }
- return{singe,baue,passend};
+ return{singe,baue,passend,klang:{filter,tief,hoch,zufall,hz,saite,saege,schlagzeug,bummH,bummW,hat,loeffel,topf,eisen,dum,tak,schnarch}};   // klang: dieselben Klänge für rap.js (BD17)
 })();
