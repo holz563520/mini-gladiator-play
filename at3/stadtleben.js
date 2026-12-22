@@ -286,7 +286,7 @@ function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];var cam=A.cam();if(AUS||cam.lod>=4){
  L.sort(function(a,b){return a[0]-b[0]});AKT=L.slice(0,AKTIV).map(function(e){return e[1]});M.aktiv=AKT.length;
  var budget=SLICE_MS/Math.max(1,AKT.length),gt=jetzt();
  AKT.forEach(function(t){if(!bereit(t,A,tag))return;var P=t.pk;M.personen=P.n;t.tagNow=tag;if(t.tor&&!t.tor.leer&&(!t.G||t.G.pk!==P))gastVorb(t);var x0=wrapU(A,t.plan.x0,mu),y0=t.plan.y0,Rt={u0:R.u0+(t.plan.x0-x0),u1:R.u1+(t.plan.x0-x0),v0:R.v0,v1:R.v1,key:R.key};
-  var h=A.hoeheBei(A.umX?A.umX(Math.floor(t.plan.x0+t.plan.W/2)):Math.floor(t.plan.x0+t.plan.W/2),Math.floor(t.plan.y0+t.plan.W/2));if(h==null)h=cam.z;
+  var h=A.hoeheBei(A.umX?A.umX(Math.floor(t.plan.x0+t.plan.W/2)):Math.floor(t.plan.x0+t.plan.W/2),Math.floor(t.plan.y0+t.plan.W/2));if(h==null)h=cam.z;var hS=A.stadtStufe?A.stadtStufe(t.k):null;if(hS!=null)h=hS;   // SD5b: genau auf dem Stadtbild
   var _t1=jetzt();auswahl(t,A,Rt,m,cam.lod,budget,function(x,y){var X=x0+x,Y=y0+y,sx=((X-Y)*32-CX)/Z+W/2,sy=((X+Y)*16-h*8-CY)/Z+H/2;return sx>-48-W*RAND_BILD&&sy>-64-H*RAND_BILD&&sx<W+48+W*RAND_BILD&&sy<H+96+H*RAND_BILD});var _t2=jetzt();tm('teilAuswahl',_t2-_t1);var sel=t.sel;if(!sel)return;if(!sel.done)geht=true;
   var D=[];sel.liste.forEach(function(nr){var Lg=lage(t,nr,m);if(!Lg)return;if(Lg.innen){drin++;return}var x=Lg.x,y=Lg.y,dir=null,gehe=Lg.art==='weg';
    if(gehe){var L2=lage(t,nr,m+.3);if(L2){var dx=L2.x-x,dy=L2.y-y;if(dx||dy)dir=dx-dy}geht=true}
@@ -294,20 +294,22 @@ function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];var cam=A.cam();if(AUS||cam.lod>=4){
    var X=x0+x,Y=y0+y;D.push({nr:nr,X:X,Y:Y,q:X+Y,g:gehe,d:dir,tun:Lg.tun})});
   D.sort(function(a,b){return a.q-b.q});var _t3=jetzt();tm('teilLage',_t3-_t2);
   var GAx=GA,tt=jetzt(),indN=0,nah=cam.lod===0,mx=W/2,my=H/2,nahL=nah?[]:null;
+  g.imageSmoothingEnabled=hS!=null&&cam.lod>0;   // SD5b: verkleinerte Figuren weich, sonst fehlen ihnen Bildpunkte
   var capBild=RAND_BILD?Math.max(0,Math.round(CAP*LODF[Math.min(3,cam.lod)]/Math.max(1,AKT.length))):1e9,nT=0;
   for(var i=0;i<D.length;i++){var e=D[i],sx=((e.X-e.Y)*32-CX)/Z+W/2,sy=((e.X+e.Y)*16-h*8-CY)/Z+H/2;if(sx<-56||sy<-72||sx>W+56||sy>H+104)continue;if(++nT>capBild)continue;
    var tn=e.tun>=0?P.tun[e.tun]:'',pz=POSE[tn],ex={x:e.X,y:e.Y,pz:typeof pz==='number'?pz:0,ga:gaI(t,e.nr),tat:0},id=(0x5a000000^((t.k&0x3fff)<<15)^e.nr)|0,gl=null;
    if(GAx){gl=GAx.lage(ex,id,tt,e.g);sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}
    var hi=hashI(t,e.nr),re=e.d==null?((hi>>>3)&1):e.d>=0?0:1,ty=TYP_von(t,e.nr),B=null,eig=false,wer=werI(t,e.nr);
    if(nah){var EB=eigenBlattDa(wer.k,wer.nr);if(EB){B=EB;eig=true}else if(wer.nr>=0)nahL.push([Math.abs(sx-mx)+Math.abs(sy-my),wer.k,wer.nr])}
+   var vh=A.stadtVerdeckt?A.stadtVerdeckt(e.X,e.Y,36):0;if(vh>=1){M.hinter=(M.hinter|0)+1;continue}   // SD5b: hinter einem Haus
    if(!B)B=typBlatt(ty);n++;wer.sx=sx;wer.sy=sy;LISTE.push(wer);
    if(!B||!MASS){g.fillStyle='#3e3934';g.fillRect(Math.round(sx-3/Z),Math.round(sy-20/Z),Math.max(2,Math.round(6/Z)),Math.max(2,Math.round(20/Z)));continue}
    var Pm=MASS.P,col=Pm.stehen;
    if(pz==='w'&&!e.g&&Pm.arbeiten!=null)col=Pm.arbeiten+(Math.floor((tt+(hi&1023))/220)&3);
    else if(gl){col=gl.spalte==='gehen'?Pm.gehen+gl.takt:gl.spalte==='umschauen'&&Pm.umschauen!=null?Pm.umschauen+(gl.takt&1):gl.spalte==='ausruhen'&&Pm.ausruhen!=null?Pm.ausruhen:Pm.stehen}
    else if(e.g)col=Pm.gehen+(Math.floor(tt/110)+e.nr&7);
-   var k=1/Z;g.drawImage(B.c,col*MASS.w,re*MASS.h,MASS.w,MASS.h,Math.round(sx-MASS.ax*k),Math.round(sy-MASS.ay*k),Math.max(1,Math.round(MASS.w*k)),Math.max(1,Math.round(MASS.h*k)))}
-  tm('teilMalen',jetzt()-_t3);if(RAND_BILD&&sel.done)M.kandidaten=nT      // LW8: im Bild (nicht im Rand)
+   var k=1/Z,sH=vh?Math.max(1,Math.round(MASS.ay-36*vh)):MASS.h;g.drawImage(B.c,col*MASS.w,re*MASS.h,MASS.w,sH,Math.round(sx-MASS.ax*k),Math.round(sy-MASS.ay*k),Math.max(1,Math.round(MASS.w*k)),Math.max(1,Math.round(sH*k)))}
+  g.imageSmoothingEnabled=false;tm('teilMalen',jetzt()-_t3);if(RAND_BILD&&sel.done)M.kandidaten=nT      // LW8: im Bild (nicht im Rand)
   if(nahL&&nahL.length){nahL.sort(function(a,b){return a[0]-b[0]});for(var j=0;j<nahL.length&&j<INDMAX;j++)eigenBlatt(nahL[j][1],nahL[j][2])}});
  M.gezeigt=n;M.drinnen=drin;bestellen();eigenBestellen();helferZu();
  M.ms=jetzt()-t0;if(M.ms>M.maxMs)M.maxMs=M.ms;return geht||WART||INDWART||HKlauf||AKT.some(function(t){return !t.pk||!t.S||t.S.fertig<t.S.offen||t.sel&&!t.sel.done})}

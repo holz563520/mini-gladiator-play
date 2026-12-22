@@ -4,13 +4,15 @@
 // 2. Als eigener Druckkern (new Worker('stadt/speicher.js')): lädt alle Dateien der Stadt und malt neue Städte, eine nach der anderen. So hält das Malen weder Ortspläne noch
 //    Wegsuche auf. Startet erst bei der ersten neuen Stadt, endet nach RUHE ohne Arbeit. Gibt es ihn nicht, malt der Ortskern selbst, mit Pausen zwischen den Teilen (Regel 13).
 // Antworten: beginn (Grundfarbe, sofort) · plan (Ersatzplan) · bild (quelle gespeichert, neu oder alt = voriger Stand des Orts, bis der neue fertig ist) · abgelegt · fehler.
-// Kein Spielzufall, nichts im Spielstand. Zu sehen erst mit SD5b. Notausschalter ?sd=0 (im Ortskern).
+// SD5b: Mit rand läuft das Bild am Ortsrand weich aus (Randmaske aus plan.js naehe, ein Wert je 8 × 8 Bildpunkte), damit es ohne Kante in der Weltkarte liegt; ax, ay = Bildpunkt des
+// Ortspunkts. Gefragt wird der Speicher ohne die Wassermaske (sie folgt aus Welt und Ort, kostet aber Zeit): Ändert sich weltgen.js, FASSUNG erhöhen.
+// Kein Spielzufall, nichts im Spielstand. Notausschalter ?sd=0 (im Ortskern).
 if (typeof importScripts === 'function' && !self.AT3STADT) { const Q = self.location.search; self.AT3STADT_DRUCKKERN = true; importScripts('grund.js' + Q); importScripts(...self.AT3STADT.DATEIEN.filter(d => d !== 'speicher.js').map(d => d + Q)) }
 (function (ST) {
 'use strict';
 // FASSUNG erhöhen, sobald sich nach dem Einbau (SD5b) am Aussehen etwas ändert, sonst zeigt das Gerät alte Bilder; alte Fassungen werden beim nächsten Ablegen gelöscht.
 // FORMAT = Aufbau der abgelegten Daten. GRENZE = Obergrenze des Speichers in Byte, RUHE = Druckkern endet nach so vielen ms ohne Arbeit (Vorschläge, Regel 11)
-const FASSUNG = 1, FORMAT = 2, VORSATZ = FORMAT + '.' + FASSUNG + '|', RUHE = 30000, { T, RGBA, HEX } = ST; ST.GRENZE = 24e6;
+const FASSUNG = 2, FORMAT = 3, VORSATZ = FORMAT + '.' + FASSUNG + '|', RUHE = 30000, { T, RGBA, HEX } = ST; ST.GRENZE = 24e6;
 
 /* ---------- Auftrag ---------- */
 // e = Ort (k, seed, zelle, g, stufen, leit [[id, n]], biom, boden, stil, fluss, kueste, huegel), x = Wünsche (boden, stil, wuchs in Zehnteln, felder, punkte)
@@ -92,7 +94,16 @@ async function leeren() { try { const t = (await db()).transaction(['bild', 'lis
 
 /* ---------- Ersatzplan: sofort da, ein Viertel so groß ---------- */
 const GRUND = { mediterranean: 45, grassland: 17, broadleaf: 16, desert: 25, mountain: 44, savanna: 61, conifer: 15, swamp: 59, rainforest: 15, mangrove: 60, tundra: 60, snow: 6 };
-function flach(P) { const w = Math.ceil(P.W / 4), h = Math.ceil(P.Hb / 4), a = new Uint32Array(w * h), A = P.TW / 2, N = P.N, g = GRUND[P.o.boden] || 17, F = { [T.WASSER]: 40, [T.HAUPT]: 12, [T.GASSE]: 11, [T.PLATZ]: 47, [T.KAI]: 47, [T.HOF]: 18, [T.WALL]: 45, [T.FELS]: 4, [T.BRUECKE]: 10, [T.FELDWEG]: 11, [T.ACKER]: 62 }, dach = { marble: 36, pagoda: 41, mudbrick: 47, 'step-pyramid': 26, 'style-10': 48, 'style-12': 5, tents: 47, stilts: 45, 'style-09': 10, 'style-11': 25, palisade: 29, fieldstone: 46 }[P.o.stil] || 30;
+const DACH = { marble: 36, pagoda: 41, mudbrick: 47, 'step-pyramid': 26, 'style-10': 48, 'style-12': 5, tents: 47, stilts: 45, 'style-09': 10, 'style-11': 25, palisade: 29, fieldstone: 46 };
+// Randmaske: 255 = Bild, 0 = Welt. Nah an Gebautem voll, dann in rund drei Feldern weich und unregelmäßig aus; am Bildrand immer 0
+function randmaske(P) { const w = Math.ceil(P.W / 8), h = Math.ceil(P.Hb / 8), a = new Uint8Array(w * h), A = P.TW / 2, N = P.N, D = ST.naehe(P); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = Math.min(P.W, x * 8 + 4), Y = Math.min(P.Hb, y * 8 + 4), u = (X - P.ox) / A, v = (Y - P.oy) / A * 2, i = (u + v) / 2, j = (v - u) / 2, k = Math.floor(j) * N + Math.floor(i); if (i < 0 || j < 0 || i >= N || j >= N) continue;
+    const d = D[k] / (P.F[k] === T.WASSER ? 6 : 3), r = Math.min(X, P.W - X, 2 * Y, 2 * (P.Hb - Y)) / P.TW - .3; a[y * w + x] = Math.max(0, Math.min(255, Math.min((5.4 + (ST.n2(X >> 2, Y >> 1) - .5) * 5 - d) / 2.2, r / .9) * 255)) } return { w, h, a } }
+// Bild (ImageBitmap) mit der Randmaske auslaufen lassen; ohne OffscreenCanvas bleibt es eckig (weich = false)
+function auslaufen(bild, m) { if (!m || typeof OffscreenCanvas === 'undefined') return null; const k = new OffscreenCanvas(m.w, m.h), z = k.getContext('2d'), c = new OffscreenCanvas(bild.width, bild.height), g = c.getContext('2d'); if (!z || !g) return null; const d = z.createImageData(m.w, m.h); for (let i = 0; i < m.a.length; i++) d.data[i * 4 + 3] = m.a[i]; z.putImageData(d, 0, 0);
+  g.drawImage(bild, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.drawImage(k, 0, 0, m.w * 8, m.h * 8); bild.close(); return c }
+// Fertig für die Karte: das Bild und zwei verkleinerte Fassungen (½, ¼), damit beim Wegzoomen nichts gerechnet wird
+function fuerKarte(bild, m) { const c = auslaufen(bild, m); if (!c) return { bild, klein: [] }; const klein = []; let v = c; for (let q = 0; q < 2; q++) { const n = new OffscreenCanvas(Math.max(1, v.width >> 1), Math.max(1, v.height >> 1)), g = n.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium'; g.drawImage(v, 0, 0, n.width, n.height); v = n; klein.push(n) } return { bild: c.transferToImageBitmap(), klein: klein.map(n => n.transferToImageBitmap()) } }
+function flach(P) { const w = Math.ceil(P.W / 4), h = Math.ceil(P.Hb / 4), a = new Uint32Array(w * h), A = P.TW / 2, N = P.N, g = GRUND[P.o.boden] || 17, F = { [T.WASSER]: 40, [T.HAUPT]: 12, [T.GASSE]: 11, [T.PLATZ]: 47, [T.KAI]: 47, [T.HOF]: 18, [T.WALL]: 45, [T.FELS]: 4, [T.BRUECKE]: 10, [T.FELDWEG]: 11, [T.ACKER]: 62 }, dach = DACH[P.o.stil] || 30;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = (x * 4 + 2 - P.ox) / A, v = (y * 4 + 2 - P.oy) / A * 2, i = (u + v) / 2 | 0, j = (v - u) / 2 | 0; let f = g; if (i >= 0 && j >= 0 && i < N && j < N) { const k = j * N + i, t = P.F[k]; f = t === T.BAU ? (P.WEM[k] % 5 === 0 ? 48 : dach) : F[t] !== undefined ? F[t] : g } a[y * w + x] = RGBA[f] } return { w, h, a } }
 
 /* ---------- Zeigen und Drucken ---------- */
@@ -101,15 +112,19 @@ const jetzt = () => performance.now(), pause = () => new Promise(r => setTimeout
 const bauliste = z => { const B = []; for (const [id, n] of z) for (let q = 0; q < n; q++) B.push([id, q, n]); return B }, zaehler = o => o.liste.gebaeude.map(e => [e.id, e.n]);
 const alsBild = (px, W, H) => createImageBitmap(new ImageData(new Uint8ClampedArray(px.buffer), W, H));
 // Ein abgelegtes Bild auf den Schirm. false, wenn die Daten nicht stimmen
-async function zeige(g, nr, quelle, t0, sende) { const t1 = jetzt(), nichts = () => null, [px, ka] = await Promise.all([g.png ? 0 : entpacke(g.bild, g.W, g.H), entpresse(g.karte).catch(nichts)]); if (px === null || !ka || ka.length !== g.kw * g.kh * 2) return false; const t2 = jetzt(), bild = await (g.png ? createImageBitmap(new Blob([g.bild], { type: 'image/png' })).catch(nichts) : alsBild(px, g.W, g.H)); if (!bild || bild.width !== g.W || bild.height !== g.H) return false; const karte = new Uint16Array(ka.buffer, 0, ka.length >> 1);
-  sende({ art: 'bild', nr, quelle, bild, karte, kw: g.kw, kh: g.kh, W: g.W, H: g.H, TW: g.TW, schlaf: g.schlaf, M: g.M, zahl: g.zahl, einw: g.einw, ms: jetzt() - t0, msHolen: t1 - t0, msEntpacken: t2 - t1, msBild: jetzt() - t2, kb: g.bild.length / 1024, kkb: g.karte.length / 1024 }, [bild, karte.buffer]); return true }
+async function zeige(g, nr, quelle, t0, sende, rand) { const t1 = jetzt(), nichts = () => null, [px, ka] = await Promise.all([g.png ? 0 : entpacke(g.bild, g.W, g.H), entpresse(g.karte).catch(nichts)]); if (px === null || !ka || ka.length !== g.kw * g.kh * 2) return false; const t2 = jetzt(), bild = await (g.png ? createImageBitmap(new Blob([g.bild], { type: 'image/png' })).catch(nichts) : alsBild(px, g.W, g.H)); if (!bild || bild.width !== g.W || bild.height !== g.H) return false; const karte = new Uint16Array(ka.buffer, 0, ka.length >> 1);
+  const f = rand ? fuerKarte(bild, g.rand) : { bild, klein: [] };
+  sende({ art: 'bild', nr, quelle, bild: f.bild, klein: f.klein, rand: rand ? g.rand : null, stufe: g.stufe, ax: g.ax, ay: g.ay, karte, kw: g.kw, kh: g.kh, W: g.W, H: g.H, TW: g.TW, schlaf: g.schlaf, M: g.M, zahl: g.zahl, einw: g.einw, ms: jetzt() - t0, msHolen: t1 - t0, msEntpacken: t2 - t1, msBild: jetzt() - t2, kb: g.bild.length / 1024, kkb: g.karte.length / 1024 }, [f.bild, ...f.klein, karte.buffer]); return true }
 // Aus dem Speicher: true = der richtige Stand liegt da. Sonst kommt, wenn vorhanden, der vorige Stand des Orts als Bild, bis der neue fertig ist
-async function ausSpeicher(k, nr, sende) { const t0 = jetzt(), g = await hole(k); if (g) { if (await zeige(g, nr, 'gespeichert', t0, sende)) { benutzt(k); return true } await vergiss(k) } const a = await voriger(k); if (a) await zeige(a, nr, 'alt', t0, sende); return false }
+async function ausSpeicher(k, nr, sende, rand) { const t0 = jetzt(), g = await hole(k); if (g) { if (await zeige(g, nr, 'gespeichert', t0, sende, rand)) { benutzt(k); return true } await vergiss(k) } const a = await voriger(k); if (a) await zeige(a, nr, 'alt', t0, sende, rand); return false }
+function ersatzplan(P, nr, sende, rand, t0, mit) { const f = flach(P), m = rand ? randmaske(P) : null; if (m) for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const i = y * f.w + x, a = m.a[Math.min(m.h - 1, y >> 1) * m.w + Math.min(m.w - 1, x >> 1)]; f.a[i] = (f.a[i] & 0xffffff | a << 24) >>> 0 }
+  sende({ art: 'plan', nr, W: P.W, H: P.Hb, TW: P.TW, ax: P.ox, ay: P.oy + P.C * P.TW / 2, fw: f.w, fh: f.h, px: f.a, rand: m, ...mit, ms: jetzt() - t0 }, [f.a.buffer]) }
 // Neu malen und ablegen, mit Pausen zwischen den Teilen; steht nr in halt, hört es an der nächsten Pause auf
-async function male(o, k, nr, sende) { const t0 = jetzt(), aus = () => { if (!halt.delete(nr)) return false; sende({ art: 'gehalten', nr }); return true }; if (aus()) return;
-  const P = planFuer(o), t1 = jetzt(), f = flach(P); sende({ art: 'plan', nr, W: P.W, H: P.Hb, TW: P.TW, fw: f.w, fh: f.h, px: f.a, ms: jetzt() - t0 }, [f.a.buffer]); await pause(); if (aus()) return;
-  const t2 = jetzt(), b = ST.male(P), t3 = jetzt(); await pause(); if (aus()) return; const ka = karte(b), bild = await alsBild(rgba(b, new Uint32Array(b.px.length)), b.W, b.H), kopf = { kw: ka.w, kh: ka.h, W: b.W, H: b.H, TW: P.TW, schlaf: P.schlaf.map(s => [s.nr, s.platz, s.bei]), M: { ...P.M }, einw: o.einw }, zahl = zaehler(o), kopie = ka.k.slice();
-  sende({ art: 'bild', nr, quelle: 'neu', bild, karte: kopie, ...kopf, zahl, ms: jetzt() - t0, msPlan: t1 - t0, msMalen: t3 - t2 }, [bild, kopie.buffer]); await pause();
+// x = { rand, mit: Angaben, die mit abgelegt werden (Höhenstufe der Stadt) }. Reicht die Wassermaske nicht über den Plan hinaus, kommt „maske“ statt eines Bilds
+async function male(o, k, nr, sende, { rand, mit } = {}) { const t0 = jetzt(), aus = () => { if (!halt.delete(nr)) return false; sende({ art: 'gehalten', nr }); return true }; if (aus()) return;
+  const P = planFuer(o); if (o.welt && !o.genug) { const w = ST.spielplan(P).W + 48; if (w > o.welt.N) return sende({ art: 'maske', nr, breite: w + 32 }) } const t1 = jetzt(); ersatzplan(P, nr, sende, rand, t0, mit); await pause(); if (aus()) return;
+  const t2 = jetzt(), b = ST.male(P), t3 = jetzt(); await pause(); if (aus()) return; const ka = karte(b), bild = await alsBild(rgba(b, new Uint32Array(b.px.length)), b.W, b.H), kopf = { ...mit, kw: ka.w, kh: ka.h, W: b.W, H: b.H, TW: P.TW, schlaf: P.schlaf.map(s => [s.nr, s.platz, s.bei]), M: { ...P.M }, einw: o.einw, ax: P.ox, ay: P.oy + P.C * P.TW / 2, rand: randmaske(P) }, zahl = zaehler(o), kopie = ka.k.slice(), fk = rand ? fuerKarte(bild, kopf.rand) : { bild, klein: [] };
+  sende({ art: 'bild', nr, quelle: 'neu', karte: kopie, ...kopf, bild: fk.bild, klein: fk.klein, zahl, ms: jetzt() - t0, msPlan: t1 - t0, msMalen: t3 - t2 }, [fk.bild, ...fk.klein, kopie.buffer]); await pause();
   // Erst zeigen, dann speichern: das Packen hält das Bild nicht auf
   const t4 = jetzt(), klein = await png(b), alsPng = klein.size <= PNGBIS, g = { ...kopf, zahl, png: alsPng, bild: alsPng ? new Uint8Array(await klein.arrayBuffer()) : await packe(b), karte: await presse(new Uint8Array(ka.k.buffer)) }, sum = await lege(k, g); halt.delete(nr); sende({ art: 'abgelegt', nr, kb: g.bild.length / 1024, kkb: g.karte.length / 1024, alsPng, sum, ms: jetzt() - t0, msPacken: jetzt() - t4 }) }
 // Alles in einem Kern (Prüfungen, Probeseiten). m = { nr, auftrag oder ort + x, spiel, neu: Speicher nicht fragen }
@@ -119,22 +134,23 @@ async function drucke(m, sende) { const o = m.auftrag || auftrag(m.ort, m.x, m.s
 // adresse = Pfad dieser Datei samt Fassung, laden = holt die übrigen Dateien in diesen Kern (nur ohne Druckkern gebraucht)
 function druckerei(adresse, laden) { let kern = null, ohne = typeof Worker === 'undefined', da = null, uhr = 0; const reihe = [], still = new Set(), gelegt = new Set();
   const ausfall = () => { if (kern) kern.terminate(); kern = null; ohne = true; if (da) { reihe.unshift(da); da = null } weiter() };
-  const vomKern = (a, b) => { const j = da; if (!j) return; j.sende({ ...a, id: j.nr }, b); if (a.art === 'abgelegt' && a.sum) gelegt.add(j.k); if (a.art === 'abgelegt' || a.art === 'fehler' || a.art === 'gehalten') { da = null; weiter() } };
-  const uebergabe = a => a.art === 'bild' ? [a.bild, a.karte.buffer] : a.art === 'plan' ? [a.px.buffer] : [];
+  const vomKern = (a, b) => { const j = da; if (!j) return; if (a.art === 'maske') { da = null; Object.assign(j, j.genau(a.breite)); j.o.genug = 1; reihe.unshift(j); return weiter() } j.sende({ ...a, id: j.nr }, b); if (a.art === 'abgelegt' && a.sum) gelegt.add(j.k); if (a.art === 'abgelegt' || a.art === 'fehler' || a.art === 'gehalten') { da = null; weiter() } };
+  const uebergabe = a => a.art === 'bild' ? [a.bild, ...a.klein, a.karte.buffer] : a.art === 'plan' ? [a.px.buffer] : [];
   const ende = () => { uhr = 0; if (!da && !reihe.length && kern) { kern.terminate(); kern = null } };
   function weiter() { if (da) return; if (uhr) clearTimeout(uhr); uhr = 0; if (!reihe.length) { if (kern) uhr = setTimeout(ende, RUHE); gelegt.clear(); return } const j = da = reihe.shift();
     // Dieselbe Stadt zweimal bestellt: das zweite Mal liegt sie schon da
-    if (gelegt.delete(j.k)) { ausSpeicher(j.k, j.nr, (a, b) => j.sende({ ...a, id: j.nr }, b)).then(ok => { da = null; if (!ok) reihe.unshift(j); weiter() }); return }
+    if (gelegt.delete(j.k)) { ausSpeicher(j.k, j.nr, (a, b) => j.sende({ ...a, id: j.nr }, b), j.rand).then(ok => { da = null; if (!ok) reihe.unshift(j); weiter() }); return }
     if (!ohne && !kern) try { kern = new Worker(adresse); const dieser = kern; kern.onmessage = e => { if (kern === dieser) vomKern(e.data, uebergabe(e.data)) }; kern.onerror = e => { if (e.preventDefault) e.preventDefault(); if (kern === dieser) ausfall() } } catch (e) { kern = null; ohne = true }
-    if (kern) return kern.postMessage({ art: 'male', auftrag: j.o, k: j.k, nr: j.nr, grenze: ST.GRENZE });
-    setTimeout(() => { const melde = e => vomKern({ art: 'fehler', nr: j.nr, text: String(e && e.message || e) }, []); try { laden() } catch (e) { return melde(e) } male(j.o, j.k, j.nr, vomKern).catch(melde) }, 0) }
+    if (kern) return kern.postMessage({ art: 'male', auftrag: j.o, k: j.k, nr: j.nr, grenze: ST.GRENZE, x: { rand: j.rand, mit: j.mit } });
+    setTimeout(() => { const melde = e => vomKern({ art: 'fehler', nr: j.nr, text: String(e && e.message || e) }, []); try { laden() } catch (e) { return melde(e) } male(j.o, j.k, j.nr, vomKern, { rand: j.rand, mit: j.mit }).catch(melde) }, 0) }
   return {
     // o = Auftrag, seed = Weltseed, nr = Nummer der Anfrage, neu = Speicher nicht fragen
-    async frage(o, seed, nr, sende, neu) { const k = schluessel(o, seed), s = (a, b) => sende({ ...a, id: nr }, b || []); s({ art: 'beginn', nr, grund: RGBA[GRUND[o.boden] || 17], g: o.g, einw: o.einw }); if (!neu && await ausSpeicher(k, nr, s)) return; if (still.delete(nr)) return s({ art: 'gehalten', nr }); reihe.push({ o, k, nr, sende }); weiter() },
+    // x.kopf = Angaben für „beginn“, x.rand = am Ortsrand auslaufen, x.genau(breite) = { o, mit }: Auftrag mit Wassermaske, erst gefragt, wenn nichts im Speicher liegt
+    async frage(o, seed, nr, sende, neu, x = {}) { const k = schluessel(o, seed), s = (a, b) => sende({ ...a, id: nr }, b || []); s({ art: 'beginn', nr, grund: RGBA[GRUND[o.boden] || 17], g: o.g, einw: o.einw, ...x.kopf }); if (!neu && await ausSpeicher(k, nr, s, x.rand)) return; if (still.delete(nr)) return s({ art: 'gehalten', nr }); reihe.push({ o, k, nr, sende, rand: x.rand, genau: x.genau, ...(x.genau && x.genau()) }); weiter() },
     // Anfrage nicht mehr gebraucht: aus der Reihe nehmen, Laufendes an der nächsten Pause anhalten
     lass(nr) { const i = reihe.findIndex(j => j.nr === nr); if (i >= 0) { const [j] = reihe.splice(i, 1); j.sende({ art: 'gehalten', nr, id: nr }, []) } else if (da && da.nr === nr) { if (kern) kern.postMessage({ art: 'halt', nr }); else halt.add(nr) } else { still.add(nr); if (still.size > 64) still.delete(still.values().next().value) } },
     stand: () => ({ wartend: reihe.length, malt: da ? da.nr : null, druckkern: !!kern, ohne }) } }
 
-Object.assign(ST, { FASSUNG, FORMAT, VORSATZ, auftrag, auftragAus, planFuer, PNGBIS, schluessel, ortTeil, drucke, druckerei, leeren, flach, png, karte, rgba, bauliste, presse, entpresse, packe, entpacke });
-if (typeof self !== 'undefined' && self.AT3STADT_DRUCKKERN) self.onmessage = e => { const m = e.data; if (m.art === 'halt') { halt.add(m.nr); return } ST.GRENZE = m.grenze; male(m.auftrag, m.k, m.nr, (a, b) => self.postMessage(a, b || [])).catch(f => self.postMessage({ art: 'fehler', nr: m.nr, text: String(f && f.message || f) })) };
+Object.assign(ST, { FASSUNG, FORMAT, VORSATZ, auftrag, auftragAus, planFuer, PNGBIS, schluessel, ortTeil, drucke, druckerei, leeren, flach, randmaske, DACH, png, karte, rgba, bauliste, presse, entpresse, packe, entpacke });
+if (typeof self !== 'undefined' && self.AT3STADT_DRUCKKERN) self.onmessage = e => { const m = e.data; if (m.art === 'halt') { halt.add(m.nr); return } ST.GRENZE = m.grenze; male(m.auftrag, m.k, m.nr, (a, b) => self.postMessage(a, b || []), m.x).catch(f => self.postMessage({ art: 'fehler', nr: m.nr, text: String(f && f.message || f) })) };
 })((typeof self !== 'undefined' ? self : globalThis).AT3STADT);

@@ -17,10 +17,12 @@
 // AP3b (16.12.2026): dazu die Arena-Parks (arenaplatz.js, dieselbe Lage wie im Bildkern) im Fenster samt Hang, je Arena eine Karte mit Grundfläche, Rand und Torfeld
 // (k ab AK, nach den Rastplätzen). Ob eine Arena wegen Ludus oder Gebautem weicht, entscheidet der Weltkern je Wegauftrag. Notausschalter ?ap3b=0 (auch ?ap=0, ?ap0=0, ?ap3=0).
 // SD4 (22.12.2026): Anfrage „stadtbild“ des Hauptkerns (nur mit eigenem Ortskern): die ganze Stadt als ein Bild (stadt/speicher.js). Gemerkte Bilder kommen von hier, neue malt
-// ein eigener Druckkern, damit Ortspläne und Wegsuche nicht warten. Noch von niemandem gerufen (SD5b). Notausschalter ?sd=0.
+// ein eigener Druckkern, damit Ortspläne und Wegsuche nicht warten.
+// SD5b (22.12.2026): Alle Orte (nicht die Außenposten) bekommen den Plan aus stadt/plan.js (spielplan, altes Planformat): Laufwege, Sperrkarte, Straßenanschluss, Mini-Plan und das
+// gemalte Bild kommen aus demselben Plan. Liegt Wasser im Ort, steht er auf Höhe des Wassers (sdHoehe). Scheitert der neue Plan, gilt für diesen Ort der alte. Notausschalter ?sd=0.
 (function(){
 'use strict';
-var Q=self.location.search, eingebettet=!!self.AT3_ORTSKERN_EINGEBETTET;
+var Q=self.location.search, eingebettet=!!self.AT3_ORTSKERN_EINGEBETTET, SD=!/[?&]sd=0/.test(Q);
 // N7a4a2: im Weltkern eingebettet (AT3_ORTSKERN_SCHONEN) nur laden, was dort noch fehlt (Weltgenerator, Begehbarkeit und Natur des Weltkerns bleiben dieselben)
 var DATEIEN=[['at3-64.js','AT3_64'],['baubild.js','AT3BAUBILD'],['baukasten.js','AT3_BAUKASTEN'],['weltgen.js','AT3WG'],['ortsnamen.js','AT3ORTSNAMEN'],['orte.js','AT3ORTE'],
  ['aussenposten.js','AT3POSTEN'],['ortsbild.js','AT3ORTSBILD'],['stadtliste.js','AT3_STADTLISTE'],['landwirtschaft.js','AT3LANDW'],['natur.js','AT3NATUR'],['begehbar.js','AT3BEGEH'],
@@ -69,17 +71,17 @@ function anschluss(p,k,w){if(!N7A5B1||!w.opt.welt)return;var t=performance.now()
  try{var a=OA.rechnen(w.opt.welt,p.L,p.r.P,RH,G.GW*G.ZF);if(a.fehler){AST.fehler++;return}p.an={x0:a.x0,y0:a.y0,n:a.n,liste:a.liste};p.anSt=a.st;AST.eintraege=a.liste.length>>1}catch(e){AST.fehler++;return}
  var d=performance.now()-t;AST.n++;AST.ms=d;if(d>AST.maxMs)AST.maxMs=d}
 function maske(k,w,nMin){var p=OB.punkt(G,seed,A,k),M=OB.wasserMaske(G,seed,A,k,w.roh.g,hoehe(p[0],p[1]),puffer,nMin,N7A5B1);MST.n++;MST.ms=M.ms;if(M.ms>MST.maxMs)MST.maxMs=M.ms;MST.stuecke=M.stuecke;MST.bytes=M.m.length;return M}
-function planRoh(k,ep){var zs=zstand(k,ep),hf=D&&D.handelFaktor?D.handelFaktor(k)||1:1,pk=zs?k+'|'+zs.sig:k;if(hf!==1)pk=pk+'|h'+hf;var p=PLAN.get(pk);if(p){PLAN.delete(pk);PLAN.set(pk,p);return p}var w=OB.wahl(seed,A,k,D,ON,zs);if(N7A5A1)w.opt.welt=maske(k,w);if(!N7A5A2)w.opt.weltwasser=false;if(!N7A5A3A)w.opt.stadtwasser=false;if(!N7A5A3B)w.opt.meerstadt=false;if(!N7A5A3B2)w.opt.meerhafen=false;if(!N7A5A3C1)w.opt.bergWasser=false;if(!N7A5A3C2)w.opt.anpassen=false;if(!N11B5)w.opt.flussbr=false;if(!N11B5B)w.opt.flussGleich=false;if(!N7A5B2)w.opt.schwung=false;if(!N7A5B2B)w.opt.schwungAussen=false;if(!N7A5B3)w.opt.feldAnschluss=false;if(!N7A5C)w.opt.flurNatur=false;var r=OB.planen(SB,w.opt);
+function planRoh(k,ep){if(SD){var ps=sdPlan(k,ep);if(ps)return ps}var zs=zstand(k,ep),hf=D&&D.handelFaktor?D.handelFaktor(k)||1:1,pk=zs?k+'|'+zs.sig:k;if(hf!==1)pk=pk+'|h'+hf;var p=PLAN.get(pk);if(p){PLAN.delete(pk);PLAN.set(pk,p);return p}var w=OB.wahl(seed,A,k,D,ON,zs);if(N7A5A1)w.opt.welt=maske(k,w);if(!N7A5A2)w.opt.weltwasser=false;if(!N7A5A3A)w.opt.stadtwasser=false;if(!N7A5A3B)w.opt.meerstadt=false;if(!N7A5A3B2)w.opt.meerhafen=false;if(!N7A5A3C1)w.opt.bergWasser=false;if(!N7A5A3C2)w.opt.anpassen=false;if(!N11B5)w.opt.flussbr=false;if(!N11B5B)w.opt.flussGleich=false;if(!N7A5B2)w.opt.schwung=false;if(!N7A5B2B)w.opt.schwungAussen=false;if(!N7A5B3)w.opt.feldAnschluss=false;if(!N7A5C)w.opt.flurNatur=false;var r=OB.planen(SB,w.opt);
  // N7a5a2: um das Wasser gewachsener Plan größer als die Maske (Plan + Hangring): Maske passend neu holen und neu planen (höchstens 2-mal, dann deckt sie)
  for(var mz=0;mz<2&&r.P.weltwasser&&w.opt.welt.wasser>0&&r.P.W+2*OB.MASKE_R>w.opt.welt.N;mz++){w.opt.welt=maske(k,w,r.P.W+2*OB.MASKE_R+32);r=OB.planen(SB,w.opt);MST.neu=(MST.neu|0)+1}p={w:w,r:r,L:OB.lage(G,seed,A,k,r.P)};p.h0=hoehe(p.L.punkt[0],p.L.punkt[1]);p.H=hangR(p.L.x0,p.L.y0,r.P.W,p.h0,RAMPE);anschluss(p,k,w);   // N7a7: Hangbreite vor dem Anschluss
  p.zs=zs;PLAN.set(pk,p);while(PLAN.size>PLM)PLAN.delete(PLAN.keys().next().value);return p}
 function planen(k,ep){var t=performance.now(),q=planRoh(k,ep),w=q.w,r=q.r,L=q.L;
- var m={k:k,g:w.roh.g,sig:q.zs?q.zs.sig:null,einw:w.bilanz.einwohner,gPlatz:N7C2?gPlatz(k):null,ep:ep|0,name:w.name,P:r.P,lage:L,h0:q.h0,R:q.H.R,RS:q.H.RS,FS:q.H.FS,ersatz:r.ersatz||null,ausweich:r.ausweich||0,an:q.an||null,bau:bauSeit(k,ep),ms:performance.now()-t};   // N7c3: bau
+ var m={k:k,sd:!!q.sd,g:w.roh.g,sig:q.zs?q.zs.sig:null,einw:w.bilanz.einwohner,gPlatz:N7C2?gPlatz(k):null,ep:ep|0,name:w.name,P:r.P,lage:L,h0:q.h0,R:q.H.R,RS:q.H.RS,FS:q.H.FS,ersatz:r.ersatz||null,ausweich:r.ausweich||0,an:q.an||null,bau:bauSeit(k,ep),ms:performance.now()-t};   // N7c3: bau
  if(N7A3C1)m.mini=miniAus(q);return m}
 // N7a3c1 (Thomas 25.11.2026): Mini-Plan der Fernstufen (ortsbild.js mini, W² Byte) aus dem Plan; jede Planantwort bringt ihn mit, ferne Orte fragen mit „mini“
 // (Warteschlange hinter Sperre, Posten und Plan; gemerkter Plan PLAN, sonst planen). Notausschalter ?n7a3c1=0.
 var N7A3C1=!/[?&]n7a3c1=0/.test(Q);
-function miniAus(q){var P=q.r.P;return{x0:q.L.x0,y0:q.L.y0,W:P.W,m:OB.mini(P,self.AT3_BAUKASTEN,self.AT3_64,OS&&OS.weltBodenP?OS.weltBodenP(P,q.L.x0,q.L.y0):null)}}
+function miniAus(q){var P=q.r.P;if(q.sd)return sdMini(q);return{x0:q.L.x0,y0:q.L.y0,W:P.W,m:OB.mini(P,self.AT3_BAUKASTEN,self.AT3_64,OS&&OS.weltBodenP?OS.weltBodenP(P,q.L.x0,q.L.y0):null)}}
 function miniPlanen(k,ep){var t=performance.now(),q=planRoh(k,ep),o=miniAus(q);o.k=k;o.g=q.w.roh.g;o.sig=q.zs?q.zs.sig:null;o.gPlatz=N7C2?gPlatz(k):null;o.ep=ep|0;o.ms=performance.now()-t;return o}
 // N7a2c: Außenposten und Gehöfte des Orts k; Kennung je Posten = PK + k * 16 + n (getrennt von den Ortsnummern), scheitert ein Posten, fällt nur er weg
 var PK=1048576;
@@ -174,7 +176,10 @@ function arenaSperre(fx0,fy0,fn,R){var Z=arenen();if(!Z)return;var t=performance
  for(var i=0;i<L.length;i++){var e=AP_.karte(L[i]);e.k=AK+L[i].k;R.push(e)}
  APST.fenster++;APST.karten+=L.length;var d=performance.now()-t;APST.ms+=d;if(d>APST.maxMs)APST.maxMs=d}
 // Eine Anfrage nach der anderen; zwischen zwei Plänen kommen neue Nachrichten (Vergessen, neue Welt) dran
-function weiter(){if(laeuft||!schlange.length)return;laeuft=true;setTimeout(function(){laeuft=false;var a=schlange.shift();if(!a)return;
+function weiter(){if(laeuft||!schlange.length)return;laeuft=true;setTimeout(function(){laeuft=false;
+ // SD5b: neue Ortspläne lassen der Karte kurz den Vortritt, das Stadtbild zu bestellen; solange der Speicher gefragt wird, warten sie. Sperrkarten (die Welt wartet) nie
+ var a0=schlange[0];if(SD&&!eingebettet&&a0&&!a0.s&&a0.k!=null){if(SDOFFEN>0)return;var wz=SDWARTE-(performance.now()-(a0.seit||(a0.seit=performance.now())));if(wz>0){setTimeout(weiter,wz);return}}
+ var a=schlange.shift();if(!a)return;
  if(a.gen!==gen||!A){weiter();return}
  if(a.s&&!rastNetz(RAST_MS)){schlange.unshift(a);weiter();return}   // N7e2b: Straßennetz erst fertig rechnen (in Zeitanteilen), dann die Sperre
  if(a.s){Promise.all([daten(),kol()]).then(function(r){var m;try{var t=performance.now(),L=sperre(a.cx0,a.cy0,r[1],a.ep|0);m={art:'sperre',gen:a.gen,id:a.id,liste:L,ms:performance.now()-t}}
@@ -187,7 +192,7 @@ function weiter(){if(laeuft||!schlange.length)return;laeuft=true;setTimeout(func
   function(e){antwort({art:p?'posten':'plan',gen:a.gen,k:k,fehler:'daten: '+(e&&e.message||e)});weiter()})},0)}
 function nachricht(d){
  if(d.art==='welt'){if(d.gen===gen&&A&&(d.seed>>>0)===seed)return;   // N7a4a2: dieselbe Welt von Karte und Weltkern nur einmal
-  gen=d.gen;seed=d.seed>>>0;A=d.ans||G.ansicht(d.buf.buffer);schlange.length=0;PLAN.clear();SP.clear();SPB=0;PPT.clear();STK.clear();GPL.clear();daten();
+  gen=d.gen;seed=d.seed>>>0;A=d.ans||G.ansicht(d.buf.buffer);schlange.length=0;PLAN.clear();SP.clear();SPB=0;PPT.clear();STK.clear();GPL.clear();SDALT.clear();daten();
   var sp=spaeter;spaeter=[];sp.forEach(function(q){if(q.gen===gen)nachricht(q)})}
  else if(d.art==='sperre'){if(d.gen!==gen||!A){if(d.gen>gen||!A){spaeter.push(d);if(spaeter.length>64)spaeter.shift()}return}   // N7a4a2: Welt noch nicht da → warten
   for(var s0=0;s0<schlange.length;s0++)if(schlange[s0].s&&schlange[s0].id===d.id)return;
@@ -209,18 +214,45 @@ function stadtwege(d){if(!LW6||eingebettet)return;var k=d.k|0;if(!A||(d.gen!=nul
    if(!self.AT3STADTWEGE)importScripts('stadtwege.js'+Q);var Z=self.AT3STADTWEGE.ziele(q.r.P,e.m);
    m={art:'stadtwege',id:d.id,k:k,gen:gen,sig:zs?zs.sig:null,x0:e.x0,y0:e.y0,W:e.W,m:e.m.slice(),Z:Z,name:q.w.name,ms:performance.now()-t}}
   catch(x){m={art:'stadtwege',id:d.id,k:k,fehler:String(x&&x.message||x)}}self.postMessage(m,m.m?[m.m.buffer]:[])},function(x){self.postMessage({art:'stadtwege',id:d.id,k:k,fehler:String(x&&x.message||x)})})}
-// ── SD4: Stadt als ein Bild ── Dateien erst bei der ersten Anfrage: hier nur stadt/grund.js und stadt/speicher.js (Speicher), den Rest lädt der Druckkern (alle=true: ohne ihn hier)
-// Anfrage {art:'stadtbild', id, k, ep, gen, neu}. Antworten {art:'stadtbild', was:'beginn'|'plan'|'bild'|'abgelegt'|'gehalten'|'fehler', id, k, …} (Kopf von stadt/speicher.js)
-var SD=!/[?&]sd=0/.test(Q),DRU=null,SDALLE=false;
-function stadtDateien(alle){if(!self.AT3STADT)importScripts('stadt/grund.js'+Q,'stadt/speicher.js'+Q);var ST=self.AT3STADT;
- if(alle&&!SDALLE){importScripts.apply(self,ST.DATEIEN.filter(function(f){return f!=='speicher.js'}).map(function(f){return 'stadt/'+f+Q}));SDALLE=true}return ST}
-function stadtAuftrag(k,ep){var ST=stadtDateien(),zs=zstand(k,ep),w0=OB.wahl(seed,A,k,D,ON),w=zs?OB.wahl(seed,A,k,D,ON,zs):w0,z=w0.roh.zonen,b=D.DD.zon[z[0]&&z[0][0]];
- return ST.auftragAus(k,b==='snow'||b==='ice'?'snow':OB.biomVon(z,D.DD.zon,false),w,zs?w0:null)}
-function stadtbild(d){if(!SD||eingebettet)return;var k=d.k|0,nr=d.id;
- function s(m,t){m.was=m.art;m.art='stadtbild';m.id=nr;m.k=k;self.postMessage(m,t||[])}
+// ── SD4: Stadt als ein Bild ── Dateien erst bei Bedarf: hier nur, was Speicher und Plan brauchen (SDPLAN), den Rest lädt der Druckkern (alle=true: ohne ihn hier)
+// Anfrage {art:'stadtbild', id, k, ep, gen, neu, rand}. Antworten {art:'stadtbild', was:'beginn'|'plan'|'bild'|'abgelegt'|'gehalten'|'fehler', id, k, …} (Kopf von stadt/speicher.js)
+var DRU=null,SDOFFEN=0,SDWARTE=60,SDLANG=2500,SDDA={},SDPLAN=['umland.js','gewerbe.js','wege.js','plan.js','speicher.js'],SDST={n:0,ms:0,maxMs:0,fehler:0,text:''},SDALT=new Set();
+function sdHole(L){L=L.filter(function(f){return !SDDA[f]});if(L.length){importScripts.apply(self,L.map(function(f){return 'stadt/'+f+Q}));L.forEach(function(f){SDDA[f]=1})}}
+function stadtDateien(alle){sdHole(['grund.js']);sdHole(SDPLAN);if(alle)sdHole(self.AT3STADT.DATEIEN);return self.AT3STADT}
+// Auftrag eines Orts, mit der Wassermaske der Welt (nMin: mindestens so breit). ohne = ohne Maske (Schlüssel des Speichers)
+function stadtAuftrag(k,ep,nMin,ohne){var ST=stadtDateien(),zs=zstand(k,ep),w0=OB.wahl(seed,A,k,D,ON),w=zs?OB.wahl(seed,A,k,D,ON,zs):w0,z=w0.roh.zonen,b=D.DD.zon[z[0]&&z[0][0]];
+ var a=ST.auftragAus(k,b==='snow'||b==='ice'?'snow':OB.biomVon(z,D.DD.zon,false),w,zs?w0:null),p=OB.punkt(G,seed,A,k);if(!ohne)a.welt=OB.wasserMaske(G,seed,A,k,w0.roh.g,hoehe(p[0],p[1]),puffer,nMin,true);
+ Object.defineProperty(a,'_w',{value:w,enumerable:false});return a}
+// Höhe, auf der die Stadt steht: der Ortspunkt, mit Wasser im Ort die mittlere Höhe des nächsten Wassers (Bild und Weltwasser liegen dann genau aufeinander)
+function sdHoehe(k,M){var p=OB.punkt(G,seed,A,k),h=hoehe(p[0],p[1]);if(!M||!M.wasser)return h;var N=M.N,c=N>>1,L=[],q,WXf=G.GW*G.ZF,WYf=G.GH*G.ZF;
+ for(q=0;q<N*N;q++)if(M.m[q]&3){var dx=q%N-c,dy=((q/N)|0)-c;L.push([dx*dx+dy*dy,q])}if(!L.length)return h;L.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});
+ if(Math.sqrt(L[0][0])>AP.halb(O.groesse(seed,A,k))*.7)return h;var ST_=new Set(),V=[],s=Math.max(1,Math.floor(Math.min(L.length,1600)/64));
+ for(q=0;q<L.length&&q<1600;q+=s){var f=L[q][1],X=p[0]+f%N-c,Y=p[1]+((f/N)|0)-c;if(Y<0||Y>=WYf)continue;X=((X%WXf)+WXf)%WXf;var ck=(X>>6)*8192+(Y>>6);if(!ST_.has(ck)){if(ST_.size>=6)continue;ST_.add(ck)}V.push(hoeheS(X,Y))}
+ if(!V.length)return h;V.sort(function(a,b){return a-b});var hw=V[V.length>>1];return Math.abs(hw-h)>64*40?h:hw}
+// Der neue Plan eines Orts in der Form von planRoh ({w, r:{P}, L, h0, H, an}), dazu SP = Plan zum Malen und auf = Auftrag für den Druckkern. null = alter Plan
+function sdPlan(k,ep){var zs=zstand(k,ep),pk='sd|'+k+(zs?'|'+zs.sig:''),p=PLAN.get(pk);if(p){PLAN.delete(pk);PLAN.set(pk,p);return p}if(SDALT.has(pk))return null;var t=performance.now();
+ try{var ST=stadtDateien(),a=stadtAuftrag(k,ep),P=ST.planFuer(a),R=ST.spielplan(P);
+  for(var n=0;n<2&&R.W+2*OB.MASKE_R>a.welt.N;n++){a=stadtAuftrag(k,ep,R.W+2*OB.MASKE_R+32);P=ST.planFuer(a);R=ST.spielplan(P)}
+  var dr=sdDach(a.stil);R.bauten.forEach(function(b){b.dachR=dr});var w={roh:a._w.roh,name:a._w.name,bilanz:a._w.bilanz,opt:Object.assign({},a._w.opt,{welt:a.welt})};
+  p={sd:true,w:w,r:{P:R,ersatz:null,ausweich:0},L:OB.lage(G,seed,A,k,R),SP:P,auf:a,zs:zs};p.h0=P.wasserErsatz?hoehe(p.L.punkt[0],p.L.punkt[1]):sdHoehe(k,a.welt);p.H=hangR(p.L.x0,p.L.y0,R.W,p.h0,RAMPE);
+  if(!P.wasserErsatz)anschluss(p,k,w)
+ }catch(x){SDALT.add(pk);SDST.fehler++;SDST.text=k+': '+(x&&x.message||x);if(typeof console!=='undefined')console.warn('Stadtplan',SDST.text);return null}
+ var d=performance.now()-t;SDST.n++;SDST.ms=d;if(d>SDST.maxMs)SDST.maxMs=d;PLAN.set(pk,p);while(PLAN.size>PLM)PLAN.delete(PLAN.keys().next().value);return p}
+// Dachreihe der Palette zum Baustil (Mini-Plan der Fernstufen, GK-Karte), dieselbe Farbe wie im Ersatzplan
+function sdDach(stil){var C=self.AT3_64,f=self.AT3STADT.DACH[stil];if(f==null)f=30;for(var r=C.START.length-1;r>0;r--)if(C.REIHEN[r]&&C.START[r]<=f)return r;return 0}
+// Mini-Plan der Fernstufen aus dem neuen Plan: Umland (u) zeigt die Welt
+function sdMini(q){var P=q.r.P,W=P.W,m=OB.mini(P,self.AT3_BAUKASTEN,self.AT3_64,null);for(var i=0;i<W*W;i++){var c=P.zellen.charAt(i);if((c==='u'||c==='g'||c==='x'&&P.weltwasser)&&m[i]>127)m[i]=255}return{x0:q.L.x0,y0:q.L.y0,W:W,m:m}}
+function stadtbild(d){var k=d.k|0,nr=d.id,SDbegonnen=false;
+ function s(m,t){if((m.art==='plan'||m.art==='bild'&&m.quelle!=='alt'||m.art==='gehalten'||m.art==='fehler')&&SDbegonnen)frei();m.was=m.art;m.art='stadtbild';m.id=nr;m.k=k;m.gen=d.gen;if(eingebettet){if(self.AT3_ORTSKERN_ANTWORT)self.AT3_ORTSKERN_ANTWORT(m,t)}else self.postMessage(m,t||[])}
  function f(x){s({art:'fehler',text:String(x&&x.message||x)})}
- if(!A||(d.gen!=null&&d.gen!==gen))return f('welt');
- daten().then(function(){var ST=stadtDateien();if(!DRU)DRU=ST.druckerei('stadt/speicher.js'+Q,function(){stadtDateien(true)});return DRU.frage(stadtAuftrag(k,d.ep|0),seed,nr,s,!!d.neu)}).catch(f)}
-self.AT3ORTSKERN={stadtDateien:stadtDateien,stadtAuftrag:stadtAuftrag,nachricht:nachricht,planRoh:planRoh,planen:planen,miniPlanen:miniPlanen,postenPlanen:postenPlanen,postenOpt:postenOpt,PK:PK,daten:daten,sperre:sperre,kol:kol,stand:function(){return{karten:SP.size,bytes:SPB,ms:SPST.ms,maxMs:SPST.maxMs,gebaut:SPST.karten,anfragen:SPST.anfragen,masken:MST.n,maskeMs:MST.ms,maskeMaxMs:MST.maxMs,maskeStuecke:MST.stuecke,maskeBytes:MST.bytes,anschluss:AST.n,anschlussMs:AST.ms,anschlussMaxMs:AST.maxMs,anschlussFehler:AST.fehler,postenMasken:PMST.n,postenMaskeMs:PMST.ms,postenMaskeMaxMs:PMST.maxMs,postenSuchen:PMST.suchen,postenStuecke:PMST.stuecke,hang:HST.n,hangMs:HST.ms,hangMaxMs:HST.maxMs,hangGewachsen:HST.gewachsen,hangFels:HST.fels,hangMaxR:HST.maxR,rast:N7E2B?{plaetze:RST.plaetze,ms:RST.ms,maxMs:RST.maxMs,netzMs:RST.netzMs,netzSchritte:RST.netzSchritte,netz:!!(RPJ&&RPJ.fertig)}:null,arena:AP3B?APST:null}},rastPlaetze:rastPlaetze,RK:RK,AK:AK,hangR:hangR,RMAX:RMAX};
+ if(!SD||!A||(d.gen!=null&&d.gen!==gen)){if(SD)s({art:'fehler',text:'welt'});return}
+ // Ortspläne warten, bis die Stadt zu sehen ist (gemerktes Bild oder Ersatzplan), höchstens SDLANG: erst sehen, dann laufen
+ SDOFFEN++;SDbegonnen=true;var los=false;setTimeout(frei,SDLANG);function frei(){if(!los){los=true;SDOFFEN--;weiter()}}
+ daten().then(function(){var ST=stadtDateien(),ep=d.ep!=null?d.ep|0:EPK.get(k)|0,zs=zstand(k,ep),p=OB.punkt(G,seed,A,k),g0=gen;
+  if(!DRU)DRU=ST.druckerei('stadt/speicher.js'+Q,function(){stadtDateien(true)});
+  // Nicht im Speicher: Der Druckkern plant und malt, dieser Kern rechnet gleichzeitig denselben Plan für die Laufwege
+  return DRU.frage(stadtAuftrag(k,ep,0,true),seed,nr,s,!!d.neu,{kopf:{x:p[0],y:p[1],sig:zs?zs.sig:null},rand:!!d.rand,
+   genau:function(breite){if(g0!==gen)throw new Error('welt');var a=stadtAuftrag(k,ep,breite);return{o:a,mit:{stufe:Math.max(0,(sdHoehe(k,a.welt)-2048)>>6)}}}})}).catch(f)}
+self.AT3ORTSKERN={SD:SD,sdPlan:sdPlan,sdHoehe:sdHoehe,sdStand:function(){return SDST},stadtDateien:stadtDateien,stadtAuftrag:stadtAuftrag,nachricht:nachricht,planRoh:planRoh,planen:planen,miniPlanen:miniPlanen,postenPlanen:postenPlanen,postenOpt:postenOpt,PK:PK,daten:daten,sperre:sperre,kol:kol,stand:function(){return{karten:SP.size,bytes:SPB,ms:SPST.ms,maxMs:SPST.maxMs,gebaut:SPST.karten,anfragen:SPST.anfragen,masken:MST.n,maskeMs:MST.ms,maskeMaxMs:MST.maxMs,maskeStuecke:MST.stuecke,maskeBytes:MST.bytes,anschluss:AST.n,anschlussMs:AST.ms,anschlussMaxMs:AST.maxMs,anschlussFehler:AST.fehler,postenMasken:PMST.n,postenMaskeMs:PMST.ms,postenMaskeMaxMs:PMST.maxMs,postenSuchen:PMST.suchen,postenStuecke:PMST.stuecke,hang:HST.n,hangMs:HST.ms,hangMaxMs:HST.maxMs,hangGewachsen:HST.gewachsen,hangFels:HST.fels,hangMaxR:HST.maxR,rast:N7E2B?{plaetze:RST.plaetze,ms:RST.ms,maxMs:RST.maxMs,netzMs:RST.netzMs,netzSchritte:RST.netzSchritte,netz:!!(RPJ&&RPJ.fertig)}:null,arena:AP3B?APST:null}},rastPlaetze:rastPlaetze,RK:RK,AK:AK,hangR:hangR,RMAX:RMAX};
 if(!eingebettet)self.onmessage=function(e){nachricht(e.data)};
 })();

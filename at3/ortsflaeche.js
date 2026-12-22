@@ -25,6 +25,8 @@
 // N7a3b (Thomas 24.11.2026): Stufen ¼ und ⅛ genauso, Kette ¼ aus ½, ⅛ aus ¼ (häufigste Farbe). ¼ und ⅛ zusammen höchstens VIERTEL_GR Bytes (seit N7a5a3d 6 MB, vorher 0,5 MB), beide gemerkt;
 // fehlt die nächstgrößere Fassung, wird das Gebäude einmal in 1× in Abschnitten gebaut und in Zeitanteilen bis zur Zielstufe verkleinert, 1× und ½ bleiben dabei nur,
 // wenn diese Stufen sie selbst brauchen. Bis dahin der Klotz. Notausschalter opt.viertel:false (?n7a3b=0) = in ¼ und ⅛ nur Ersatzfarbe wie N7a3a.
+// SD5b (22.12.2026): Orte mit neuem Stadtplan (m.sd, stadt/plan.js) malt die Karte als ein Bild darüber (stadt/karte.js). Hier bleiben Fläche, Einebnen und die Natur am Rand,
+// gezeichnet wird unter der Stadt nur der Boden der Welt: keine Klötze, keine Kartei-Bilder. Außenposten unverändert. Notausschalter ?sd=0.
 (function(root){
 'use strict';
 var RMAX=128, RAMPE=24, HALTEN=12, ST=64, LISTEN=4, HAUS=2097152, HALB_GR=1048576, VIERTEL_GR=6291456, VIERTEL_GR_ALT=524288;   // N7a5a3d (Thomas 25.11.2026): ¼ + ⅛ zusammen 6 MB statt 0,5 MB, damit die größte Hauptstadt (~4,1 MB) ganz gemerkt bleibt; Notausschalter ?n7a5a3d=0 (bildkern.js) = 0,5 MB wie vorher
@@ -94,10 +96,11 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
    o.bauten.push(e);var f=o.fach.get(key);if(!f)o.fach.set(key,f=[]);f.push(e)});
   o.WB=weltBoden(o);   // N7a5e1: Weltboden auf freier Wiese
   var OSx=OSm();o.WN=OSx&&o.WB&&OSx.weltNatur?OSx.weltNatur(P,o.WB):null;   // N7a5e2: dort wächst die Natur der Welt, die Plan-Natur fällt weg
+  o.sd=!!m.sd;if(o.sd){o.Z.fill(255);o.E=false;o.bauten=[];o.fach=new Map()}   // SD5b
   var R=o.R,X0=o.x0-R,Y0=o.y0-R,N=W+2*R;
   for(var cy=Math.max(0,Y0>>6);cy<=Math.min(BB.SY-1,(Y0+N-1)>>6);cy++)for(var cx=X0>>6;cx<=(X0+N-1)>>6;cx++){var k=((cx%BB.SX+BB.SX)%BB.SX)*8192+cy;if(bau(k))o.aus.add(k)}
   o.sig=m.sig||null;o.kv=o.sig?m.k+'.'+o.sig:m.k;   // N7c2: Stand zur Spielzeit; Hausbilder je Stand getrennt
-  o.bau=m.bau!=null?m.bau:null;o.b8=b8(o);   // N7c3: Baustelle im ersten Tag des neuen Stands
+  o.bau=m.bau!=null&&!o.sd?m.bau:null;o.b8=b8(o);   // N7c3: Baustelle im ersten Tag des neuen Stands
   var alt=orte.get(m.k),AL=alt?stuecke(alt):null;if(alt)raus(alt);orte.set(m.k,o);rein(o);halten();var L0=stuecke(o);   // N7c2: neuer Plan desselben Orts → auch die Stücke des alten neu
   if(AL)AL.forEach(function(k){if(L0.indexOf(k)<0)L0.push(k)});return L0}
  // N7a2c: Verzeichnis Kartenstück → Orte/Posten, deren Fläche (ohne Hang) es berührt (für bei/frei)
@@ -113,10 +116,10 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
  // Welche Orte braucht das Fenster um Stück (kx, ky) (halbe Breite HALB Stücke)? OR = orte.js, AP = aussenposten.js. Gibt neu zu planende Ortsnummern, nächste zuerst;
  // vergessen = Nummern, die weit weg sind (nicht mehr im Ortskern planen).
  function bedarf(A,seed,OR,AP,kx,ky,HALB,bau){var fx0=(kx-HALB)*ST,fy0=(ky-HALB)*ST,fn=(2*HALB+1)*ST,mx=fx0+(fn>>1),my=fy0+(fn>>1),L=[],da=new Set(),R=RMAX;   // N7a7: Hang kann bis RMAX wachsen
-  var zx0=Math.floor((fx0-600)/G.ZF),zx1=Math.floor((fx0+fn+600)/G.ZF),zy0=Math.max(0,Math.floor((fy0-600)/G.ZF)),zy1=Math.min(G.GH-1,Math.floor((fy0+fn+600)/G.ZF));
+  var nahL=[],zx0=Math.floor((fx0-600)/G.ZF),zx1=Math.floor((fx0+fn+600)/G.ZF),zy0=Math.max(0,Math.floor((fy0-600)/G.ZF)),zy1=Math.min(G.GH-1,Math.floor((fy0+fn+600)/G.ZF));
   for(var zy=zy0;zy<=zy1;zy++)for(var zx=zx0;zx<=zx1;zx++){var X=((zx%G.GW)+G.GW)%G.GW,z=zy*G.GW+X;if(!(A.ort[z]&15))continue;var k=OR.ortNr(A,z);if(k==null)continue;
    var g7=OR.groesse(seed,A,k);if(N7C2&&GZ){var gz=GZ(k);if(gz>g7)g7=gz}var p=G.ortPunkt(seed,A,X,zy),h=AP.halb(g7)+R+2,dx=p[0]-mx;if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;var dy=p[1]-my;   // N7c2: Suchradius mit der größeren von Grund- und Zeitgröße
-   if(Math.abs(dx)>h+(fn>>1)||Math.abs(dy)>h+(fn>>1))continue;da.add(k);var o=orte.get(k);if(o){o.t=++zeit;continue}if(!gefragt.has(k))L.push([dx*dx+dy*dy,k])}
+   if(Math.abs(dx)>h+(fn>>1)||Math.abs(dy)>h+(fn>>1))continue;da.add(k);nahL.push([k,p[0],p[1],g7]);var o=orte.get(k);if(o){o.t=++zeit;continue}if(!gefragt.has(k))L.push([dx*dx+dy*dy,k])}
   L.sort(function(a,b){return a[0]-b[0]});var neuL=L.map(function(a){gefragt.add(a[1]);return a[1]}),weg=[];gefragt.forEach(function(k){if(!da.has(k)){weg.push(k)}});weg.forEach(function(k){gefragt.delete(k)});
   // N7a2c: Orte, deren Posten das Fenster erreichen können: gemerkte Liste → berührende Posten aufnehmen, sonst Liste beim Ortskern anfragen (nächste zuerst)
   var neuP=[],stu=[];if(POSTEN){var LP=[],daP=new Set(),WN={x0:fx0,y0:fy0,n:fn};
@@ -128,7 +131,7 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
     else if(!gefragtP.has(k2))LP.push([ex*ex+ey*ey,k2])}
    LP.sort(function(a,b){return a[0]-b[0]});LP.forEach(function(a){gefragtP.add(a[1]);neuP.push(a[1])});
    gefragtP.forEach(function(k){if(!daP.has(k)&&!PL.has(k))weg.push(-k-1)});weg.forEach(function(k){if(k<0)gefragtP.delete(-k-1)})}
-  return{neu:neuL,vergessen:weg,neuP:neuP,stuecke:stu}}
+  return{nah:nahL,neu:neuL,vergessen:weg,neuP:neuP,stuecke:stu}}
  function nie(){return false}
  // N7a2c: berührt Posten q (Fläche + Hang) das Fenster WN?
  function schneidet(q,WN){var L=q.lage,R=q.R||RAMPE_P,dx=(L.x0-R)-WN.x0;dx%=WX;if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;var dy=(L.y0-R)-WN.y0,N=L.W+2*R;
@@ -168,7 +171,7 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
   sp={w:w,h:h,ax:ax,ay:hb,px:px};sprite.set(key,sp);if(sprite.size>256)sprite.delete(sprite.keys().next().value);return sp}
  // N7a2b1: Elementliste des Orts (stadtbild.js elemente, ohne sie zu füllen) erst beim ersten echten Bild; Boden und Säume je Planfeld wie im Stadtbild
  function bodenBilder(o,i,j,lod){var r0=bodenBilder1(o,i,j);if(!r0||!lod)return r0;var r2=[];for(var q=0;q<r0.length;q++)r2.push(klein(r0[q],lod));return r2}   // N7a3a: ½ = verkleinert   // N7a3b: auch ¼, ⅛
- function bodenBilder1(o,i,j){if(!o.E){var t0=jetzt();try{o.E=SBx.elemente(o.P,KL.hole,{inSchritten:true})}catch(x){o.E=false}EMS.push(jetzt()-t0);if(EMS.length>32)EMS.shift()}
+ function bodenBilder1(o,i,j){if(o.sd)return null;if(!o.E){var t0=jetzt();try{o.E=SBx.elemente(o.P,KL.hole,{inSchritten:true})}catch(x){o.E=false}EMS.push(jetzt()-t0);if(EMS.length>32)EMS.shift()}
   if(!o.E)return null;var e=o.E.boden(i,j),sp=SBx.malbild(KL.hole(e.id)),r,q;if(!sp){o.wartet=true;return null}r=[sp];
   if(e.su)for(q=0;q<e.su.length;q++){var s=e.su[q],so=SBx.malbild(SBx.saumObj(KL.hole(s[0]),s[1],s[2],s[3]));if(!so){o.wartet=true;return null}r.push(so)}return r}
 

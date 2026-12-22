@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='2153f6cb', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='bb67b15e', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -74,7 +74,7 @@ function starten(o){
  if(o.kam&&o.kam.length===3&&o.kam[0]>=0&&o.kam[0]<WX&&o.kam[1]>=0&&o.kam[1]<WY){cam.x=o.kam[0];cam.y=halteY(o.kam[1]);cam.lod=Math.max(0,Math.min(MAXL,o.kam[2]|0));hatKam=true}
 
  function ende(g2){if(tot)return;tot=true;if(GA)GA.ende();try{mkern&&mkern.terminate()}catch(e){}mkern=null;try{bk&&bk.terminate()}catch(e){}bk=null;if(okern&&kern&&kern.ortskernWeg)kern.ortskernWeg();try{okern&&okern.terminate()}catch(e){}okern=null;if(o.beiAusfall)o.beiAusfall(g2)}
- try{bk=new Worker(BASIS+'bildkern.js?v='+V+(location.search.match(/[?&](n2[bcd]|n4b|n5d|n7a2[a-z0-9]*|n7a3[a-z0-9]*|n7a5a[0-9][a-z]?|n7a5b[0-9]|n7a5d|n7a5e2?|n7a5f|n7b1|n7b2|n7b3|n7h2|n7d1?|n7d2b?|n7d3a|n7d3b|n7d4|n7e1|n7e2a|n7e2c|n7e3|n11b3|n11b5|n12c2b2b|n12c2b|sb24|ap|ap0|ap2|ap3a?|ap4|ap5|ap11)=0/g)||[]).join('').replace(/\?/g,'&'))}catch(e){setTimeout(function(){ende('no picture core')},0)}
+ try{bk=new Worker(BASIS+'bildkern.js?v='+V+(location.search.match(/[?&](sd|n2[bcd]|n4b|n5d|n7a2[a-z0-9]*|n7a3[a-z0-9]*|n7a5a[0-9][a-z]?|n7a5b[0-9]|n7a5d|n7a5e2?|n7a5f|n7b1|n7b2|n7b3|n7h2|n7d1?|n7d2b?|n7d3a|n7d3b|n7d4|n7e1|n7e2a|n7e2c|n7e3|n11b3|n11b5|n12c2b2b|n12c2b|sb24|ap|ap0|ap2|ap3a?|ap4|ap5|ap11)=0/g)||[]).join('').replace(/\?/g,'&'))}catch(e){setTimeout(function(){ende('no picture core')},0)}
  if(bk){bk.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ende('picture core failed')};bk.onmessage=vomBildkern;
   var F=S.PALETTEN[S.PALETTE].farben,pal=new Uint32Array(64),du=new Uint8Array(64),he=new Uint8Array(64);
   for(var i=0;i<64;i++){var c=S.farbe(F[i]);pal[i]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;du[i]=S.dunkler(i);he[i]=i}
@@ -83,8 +83,8 @@ function starten(o){
   // N7a5a2: Notausschalter der Wasserschritte (?n7a5a0/1/2=0, N7a5a2b: ?n7a5a2b=0) gehen an den Ortskern mit.
   // N7a2a: Ortskern (ortskern.js) = eigener Hintergrundkern für die Ortspläne, spricht über einen MessageChannel direkt mit dem Bildkern.
   // Fehlt er (kein Worker, Fehler), plant der Bildkern eingebettet in seinen Pausen (Regel 13). Notausschalter ?n7a2=0 (dann keine Ortsflächen), ?n7a2k=0 nur ohne eigenen Ortskern (Probe für Regel 13).
-  if(!/[?&]n7a2k?=0/.test(location.search)&&typeof MessageChannel!=='undefined'){try{okern=new Worker(BASIS+'ortskern.js?v='+V+['n7f2','n7a5a0','n7a5a1','n7a5a2','n7a5a2b','n7a5a3a','n7a5a3b','n7a5a3b2','n7a5a3c1','n7a5a3c2','n7a5b1','n7a5e','n7a5e2','n7a5f','n5d','n7d2b','n7e1','n7e2a','n7e2b','n7d3b','n7e3','n11b5','n11b5b','ap','ap0','ap3','ap3a','ap3b'].map(function(x){return new RegExp('[?&]'+x+'=0').test(location.search)?'&'+x+'=0':''}).join(''));var mc=new MessageChannel();
-    okern.addEventListener('message',function(e){if(SLEB&&e.data&&e.data.art==='stadtwege')SLEB.vomOrtskern(e.data)});      // LW6: Stadtplan für die Stadtbewohner (stadtleben.js)
+  if(!/[?&]n7a2k?=0/.test(location.search)&&typeof MessageChannel!=='undefined'){try{okern=new Worker(BASIS+'ortskern.js?v='+V+['sd','n7f2','n7a5a0','n7a5a1','n7a5a2','n7a5a2b','n7a5a3a','n7a5a3b','n7a5a3b2','n7a5a3c1','n7a5a3c2','n7a5b1','n7a5e','n7a5e2','n7a5f','n5d','n7d2b','n7e1','n7e2a','n7e2b','n7d3b','n7e3','n11b5','n11b5b','ap','ap0','ap3','ap3a','ap3b'].map(function(x){return new RegExp('[?&]'+x+'=0').test(location.search)?'&'+x+'=0':''}).join(''));var mc=new MessageChannel();
+    okern.addEventListener('message',function(e){if(SLEB&&e.data&&e.data.art==='stadtwege')SLEB.vomOrtskern(e.data);else if(e.data&&e.data.art==='stadtbild')sdAn('vomKern',e.data)});      // LW6: Stadtplan für die Stadtbewohner (stadtleben.js)
     okern.postMessage({art:'port',port:mc.port1},[mc.port1]);bk.postMessage({art:'ortskern',port:mc.port2},[mc.port2]);
     // N7a4a2: zweiter Kanal vom Ortskern zum Weltkern (Sperrkarten für die Wegsuche)
     if(kern&&kern.ortskern){var mw=new MessageChannel();okern.postMessage({art:'portWelt',port:mw.port1},[mw.port1]);kern.ortskern(mw.port2)}
@@ -97,6 +97,13 @@ function starten(o){
 
  // ── GK5: Haken der neuen Weltkarte (nur ?gk=1). GA = Anschluss (gk/anschluss.js), null solange sie lädt, ausgeschaltet oder ausgefallen ist: dann gilt überall die alte Ansicht ──
  var GA=null, gkEi=false, gkRe=true, gkNr=0;
+ // SD5b (22.12.2026): Städte als ein Bild (stadt/karte.js): gemalt über dem Boden der Welt, unter allen Figuren; Zoomgrenze über der Stadt ½. Notausschalter ?sd=0
+ var SDK=null, SDQ=[], SD_AUS=/[?&](sd|n7a2)=0/.test(location.search);
+ function sdAn(f,d){if(SD_AUS)return;if(SDK)SDK[f](d);else{SDQ.push([f,d]);if(SDQ.length>200)SDQ.shift()}}
+ if(!SD_AUS)(function(){var los=function(){if(tot||SDK||!window.AT3STADTKARTE)return;SDK=window.AT3STADTKARTE.start({g:g,WX:WX,cam:function(){return cam},gen:function(){return gen},hoeheAn:function(x,y){return hoeheAn(x,y)},plan:function(){plan()},
+   sende:function(m){var w=okern||bk;if(!w)return false;w.postMessage(m);return true}});SDQ.splice(0).forEach(function(q){if(q[1]==null||q[1].gen==null||q[1].gen===gen)SDK[q[0]](q[1])});plan()};
+  if(window.AT3STADTKARTE){setTimeout(los,0);return}var s=document.createElement('script');s.src=BASIS+'stadt/karte.js?v='+V;s.onload=los;document.head.appendChild(s)})();
+ function sdGrenze(){if(!SDK||glob||wahl||cam.lod>=SDK.GRENZE||zeiger.size||WZ_AKTIV())return;var l=SDK.grenze(cam.x,cam.y);if(cam.lod<l){cam.nah=false;cam.lod=l;zoomZeit=performance.now();setTimeout(plan,RUHE_MS+20);melden()}}
  function gkAlt(){return gkEi||MAERKTE||!!(HWEG&&HWEG.an&&HWEG.an())}      // Schichten, die GK noch nicht zeichnet (GK40, GK42, GK49): solange sie an sind, die alte Ansicht
  function gkErde(b){var nr=++gkNr,w=b.slice(),s0=seed;if(GA){GA.ende();GA=null}      // erst laden, wenn die Welt zu sehen ist und die Karte steht (oder gleich in den Fernstufen)
   (function warte(){if(tot||nr!==gkNr)return;var VB=window.AT3VB;if(document.hidden||cv.hidden||(VB&&VB.an&&VB.ansicht!=='welt')||!(M.bereit||glob||cam.lod>=STUFEN)){setTimeout(warte,300);return}
@@ -121,7 +128,7 @@ function starten(o){
 
  // ── Vom Weltkern (über kernstart.js beiWs): Erde und Kartenstücke weiterreichen ──
  function beiWs(d){if(tot||!bk)return;
-  if(d.art==='wsErde'){gen=d.gen;seed=d.seed;if(GKW)gkErde(d.buf);BRS.clear();BRK=null;bekannt.clear();bilderWeg();fehlt.clear();offen.clear();blickK=-1;M.stuecke=0;
+  if(d.art==='wsErde'){gen=d.gen;seed=d.seed;if(GKW)gkErde(d.buf);BRS.clear();BRK=null;bekannt.clear();bilderWeg();fehlt.clear();offen.clear();blickK=-1;M.stuecke=0;sdAn('leeren');
    if(okern)okern.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf.slice()});   // N7a2a: eigene Kopie der Erde für den Ortskern
    if(mkern)mkern.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf.slice()});   // N15a: eigene Kopie für den Marktkern
    if(!TW_AUS){var twe={gen:gen,seed:seed,buf:d.buf.slice()};if(TWELT)TWELT.welt(twe);else TW_ERDE=twe}   // T2: eigene Kopie der Erde für den Tierkern
@@ -165,7 +172,8 @@ function starten(o){
     if((dx<n||dx+f[2]>WX)&&f[1]<b.y0+n&&f[1]+f[2]>b.y0){altB.add(key);schWeg(key);break}}});plan()}
   else if(d.art==='wegNeu'){if(d.gen!==gen)return;M.belag={ms:d.ms,karteMs:d.karteMs,kreuzMs:d.kreuzMs,schritte:d.schritte};bilder.forEach(function(b,key){if(b.lod<STUFEN)altB.add(key);else if(d.fern){altB.add(key);schWeg(key)}});if(d.fern){gimgKey='';gsch=null;gsKey=''}plan()}   // N7d1: Straßenbeläge da → nahe Bilder neu holen (altes bleibt stehen); N7d4: Fernstufen und Globus nach Rang auch
   else if(d.art==='wegTeil')wegTeil(d);   // N15d3
-  else if(d.art==='ortNeu'){if(d.baustelle)M.baustelle=(M.baustelle|0)+1;if(d.k!=null){if(SLEB)SLEB.ortNeu(d);else{SLON.push({k:d.k,name:d.name,stuecke:d.stuecke});if(SLON.length>32)SLON.shift()}}      // LW6: neuer Stadtplan → stadtleben.js   // N7c3: Bauschritt eines Orts (Messfeld, Tests)
+  else if(d.art==='stadtNah')sdAn('nah',d);else if(d.art==='stadtbild')sdAn('vomKern',d);else if(d.art==='stadtAus')sdAn('aus',d);   // SD5b
+  else if(d.art==='ortNeu'){if(d.k!=null&&d.sd!=null)sdAn('ortNeu',d);if(d.baustelle)M.baustelle=(M.baustelle|0)+1;if(d.k!=null){if(SLEB)SLEB.ortNeu(d);else{SLON.push({k:d.k,name:d.name,stuecke:d.stuecke});if(SLON.length>32)SLON.shift()}}      // LW6: neuer Stadtplan → stadtleben.js   // N7c3: Bauschritt eines Orts (Messfeld, Tests)
    if(d.sbru)sbruDa(d.sbru);if(d.fpNeu&&window.AT3FP&&window.AT3FP.zustand().an)window.AT3FP.bauNeu();var S=new Set(d.stuecke||[]);   // N7b3: Stadtplan im First-Person-Ausschnitt angekommenS.forEach(function(k){stV.set(k,++BV)});   // N7a2a: Ortsfläche eingeebnet (oder Park gewinnt): Bilder dieser Stücke neu holen
    bilder.forEach(function(b,key){if(b.lod<STUFEN&&S.has(stk(b.x0,b.y0)))altB.add(key)});if(d.karteiB!=null){M.kartei=d.kartei;M.karteiB=d.karteiB;M.ortEMs=d.eMs}if(d.posten!=null){M.posten=d.posten;M.postenListen=d.postenListen;M.postenMs=d.postenMs}if(d.hausB!=null){M.haeuser=d.haeuser;M.hausB=d.hausB;M.hausMs=d.hausMs;M.listeMs=d.listeMs;M.hausPausen=d.hausPausen;M.listen=d.listen;M.halbN=d.halbN;M.halbB=d.halbB;M.halbMs=d.halbMs;M.fernN=d.fernN;M.fernB=d.fernB;M.fernMs=d.fernMs}if(d.name){M.orte=(M.orte||0)+1;M.ortMs=d.ms;if(d.ms>(M.ortMaxMs||0))M.ortMaxMs=d.ms;if(d.ersatz)M.ortErsatz=(M.ortErsatz||0)+1}plan()}
   else if(d.art==='ludus'){if(d.gen!==gen)return;LUD={x:d.x,y:d.y,w:d.w,d:d.d,h:d.h};M.ludus=d.stand;if(o.beiLudusPlatz)o.beiLudusPlatz(LUD);plan()}   // LB6: Lage des Ludusbilds
@@ -228,6 +236,7 @@ var t0=performance.now(),WG=0;
   if(SUK)SUK.folge();   // TF5: Kamera folgt dem Suchtrupp
   if(NWEG)NWEG.folge();   // NA9: Kamera folgt dem Nachttrupp
   if(FOLGE)folgeKamera();   // N13d2a: Kamera folgt der Reise
+  sdGrenze();   // SD5b
   var ziel=cam.lod>=STUFEN?0:hoeheUnter(),weiter=false;if(ziel!=null){if(!zFest){cam.z=ziel;zFest=true}else{var dz=ziel-cam.z;if(Math.abs(dz)<.05)cam.z=ziel;else{cam.z+=dz*.25;weiter=true;WG|=1}}}
   var lod=cam.lod,Z=zf(),CX=(cam.x-cam.y)*32,CY=(cam.x+cam.y)*16-cam.z*8,hb=W/2*Z,hh=H/2*Z,n=TEIL<<lod,i,c,b,ersatz=0;
   // G4d: in den Kartenstufen das Fernbild ⅟16 als Untergrund, solange Kartenstücke oder Bilder fehlen (nach einem Sprung vom Globus, nach dem Hereinzoomen)
@@ -252,6 +261,7 @@ var t0=performance.now(),WG=0;
    if(lod>=STUFEN&&ruht&&!ersatz&&!veraltet&&!offen.size){if(jetzt-schRuhe>=VERWEILEN_MS){var SL=[];for(i=0;i<LISTE.length;i++){c=LISTE[i];if(!schB.has(c.key)&&bilder.has(c.key))SL.push(c)}
      SL.sort(function(a,b2){return a.ab-b2.ab});schListe(SL.map(function(c){return[c.key,c.x0,c.y0,lod]}))}else{schListe([]);setTimeout(plan,VERWEILEN_MS-(jetzt-schRuhe)+20)}}
    else schListe([])}
+  if(SDK){if(SDK.malen(CX,CY,Z,W,H,lod)){weiter=true;WG|=2}g.imageSmoothingEnabled=false}      // SD5b: Stadtbilder über dem Boden, unter allen Figuren
   if(SUK&&lod<STUFEN)SUK.boden(CX,CY,Z,W,H);      // TF5: Spuren am Boden, unter allen Figuren
   karFaehrt=false;if(KAR.size&&lod<STUFEN){var tk=performance.now();karrenMalen(CX,CY,Z,W,H);M.karrenMs=performance.now()-tk;if(karFaehrt){weiter=true;WG|=4}}
   if(FEST.length&&lod<STUFEN){var tf=performance.now();festMalen(CX,CY,Z,W,H);M.festMs=performance.now()-tf;if(M.festMs>M.maxFestMs)M.maxFestMs=M.festMs}      // G9c1: Marktstand (vor den Personen, die davor stehen)
@@ -733,7 +743,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var NAHV=null;      // LW2b: nahverkehr.js hängt sich mit nahverkehr(f) ein (malen, bei), nutzt RHAPI; nur mit „Traffic“ an. Notausschalter ?lw2b=0
  var SLEB=null, SLON=[];      // LW6: stadtleben.js hängt sich mit stadtleben(f) ein (malen, bei, ortNeu, vomOrtskern), nutzt RHAPI (dazu ortskern, gen); SLON: Stadtpläne vor dem Einhängen. Notausschalter ?lw6=0
  var TSCH=null;      // N12k3c2: tierschau.js hängt sich mit tierschau(f) ein (malen, bei), nutzt RHAPI. Notausschalter ?n12k3c=0
- var RENNH=null, RHAPI={ortskern:function(m){if(!okern)return false;okern.postMessage(m);return true},gen:function(){return gen},g:g,WX:WX,umX:umX,cv:cv,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},bild:function(){return meuteBild()},pal:function(){return S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)})},verdeckt:function(x,y,a){return verdeckt(x,y,a)},zf:function(){return zf()},plan:function(){plan()}};
+ var RENNH=null, RHAPI={stadtVerdeckt:function(x,y,h){return SDK?SDK.verdeckt(x,y,h):0},stadtStufe:function(k){return SDK?SDK.stufe(k):null},ortskern:function(m){if(!okern)return false;okern.postMessage(m);return true},gen:function(){return gen},g:g,WX:WX,umX:umX,cv:cv,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},bild:function(){return meuteBild()},pal:function(){return S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)})},verdeckt:function(x,y,a){return verdeckt(x,y,a)},zf:function(){return zf()},plan:function(){plan()}};
  // TF5 Suchtrupp (TIERFANG_FAHRPLAN.md): suchkarte.js malt den Karren und seine Karte selbst; geladen erst, wenn ein Trupp unterwegs ist. Notausschalter ?tf5=0, ?tf=0
  var SUK=null, SUM=null, SUL=false;
  function suche(m){if(tot||/[?&]tf5?=0(?![0-9])/.test(location.search))return;SUM=m;if(SUK){SUK.meld(m);return}if(!m||!m.trupp||SUL||!kern||!kern.suche)return;SUL=true;var s=document.createElement('script');s.src=BASIS+'suchkarte.js?v='+V;
@@ -1090,6 +1100,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   var f=cv.width/(cv.clientWidth||1)*(zf()),X=-dx*f/32,Y=-dy*f/16;cam.x=umX(cam.x+(X+Y)/2);cam.y=halteY(cam.y+(Y-X)/2);blick();plan()}
  function zoom(d){
   if(glob){var n=globStufen(cv.width,cv.height).length;if(glob.g>=n)glob.g=n-1;var g2=glob.g+d;if(g2<0){var p=globNach();zurKarte(p.x,p.y,MAXL);return}if(g2>=n)return;glob.g=g2;plan();melden();return}
+  if(d<0&&cam.lod<=1&&SDK&&!wahl&&!WZ_AKTIV()&&cam.lod+d<SDK.grenze(cam.x,cam.y)){melden();return}   // SD5b: über einer Stadt höchstens ½
   // F1c: Stufe 2× (cam.nah) vor 1×: Karte bleibt Stufe 0, nur doppelt groß; Figuren im Bild bekommen die volle Figur
   if(d<0&&cam.lod===0){if((cam.nah|0)<(Z4AUS?1:2)){cam.nah=(cam.nah|0)+1;zoomZeit=performance.now();plan();setTimeout(plan,RUHE_MS+20);melden()}return}
   if(d>0&&cam.nah){cam.nah=cam.nah===2?1:false;zoomZeit=performance.now();plan();melden();return}
@@ -1269,7 +1280,7 @@ pfad:function(P){wzPfad=P||null;plan()},rahmen:function(R,ok,fx,fy){wzRahmen=R?{
   kam:function(){return hatKam&&!wahl?[Math.floor(cam.x),Math.floor(cam.y),cam.lod]:null},
   kamera:function(){return{x:cam.x,y:cam.y,z:cam.z,lod:cam.lod,gesetzt:hatKam,globus:glob?{g:glob.g,lon:glob.lon,lat:glob.lat,n:globStufen(cv.width,cv.height).length}:null}},
   geh:function(x,y,lod){glob=null;cam.x=umX(x);cam.y=halteY(y);if(lod!=null)cam.lod=lod;hatKam=true;zFest=false;blickK=-1;blick();plan()},
-  schieben:schieben,ende:function(){ende(null)},
+  schieben:schieben,ende:function(){ende(null)},stadtbild:function(){return SDK?SDK.zustand():null},stadtHaus:function(x,y){return SDK?SDK.haus(x,y):null},      // SD5b: Prüfung und Messung
   // G4d: Startplatz-Wahl in der Karte
   wahlStart:function(beiTipp,beiBereit){wahl={beiTipp:beiTipp,bereit:beiBereit||null};marke=null;hatKam=true;glob={g:99,lon:Math.PI,lat:.3};plan();melden()},
   wahlEnde:function(){wahl=null;marke=null;plan()},
