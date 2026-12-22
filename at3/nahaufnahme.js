@@ -48,8 +48,11 @@ function kit(M,lade){holeFS(M,lade);if(!root.AT3GESICHTKERN)root.importScripts('
 var KUL=false;
 function kulisse(){if(!root.AT3KULISSEKERN&&!KUL){KUL=true;try{root.importScripts('kulisse.js?v='+adr())}catch(e){}}return root.AT3KULISSEKERN||null}      // GS5, erst beim ersten Ort geladen
 function standbild(M,g,o,lade){var K=kit(M,lade);return root.AT3GESICHTKERN.standbild(K,g,o)}
+// BD8: der Barde am Pfahl (barde/portraet.js): Aussehen, Kranz, Bart und Umhang, erst mit seinem ersten Bild geladen; fehlt die Datei, bleibt ein Mann im lila Hemd
+function barde(g){g.bardeDa=1;if(g.barde.ap)g.appearance=Object.assign({},g.barde.ap);try{if(!root.AT3PORTRAIT)root.importScripts('portraitbild.js?v='+adr());if(!root.AT3BARDEBILD)root.importScripts('barde/portraet.js?v='+adr());root.AT3BARDEBILD.richte(g,root.AT3PORTRAIT)}catch(e){}}
 function hinten(k){k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='destination-over';var v=k.createRadialGradient(W*.46,H*.4,20,W*.5,H*.5,W*.6);v.addColorStop(0,'#40352b');v.addColorStop(1,'#15110e');k.fillStyle=v;k.fillRect(0,0,W,H);k.restore()}
 function male(M,g,w,lade){holeFS(M,lade);
+ if(g.barde&&!g.bardeDa)barde(g);      // BD8
  if(w.gs4&&!g.geist&&!(g.appearance&&g.appearance.mark==='grom')){var K=kit(M,lade);return root.AT3GESICHTKERN.male(K,g,w)}
  if(!CV)CV=new root.OffscreenCanvas(W,H);var k=CV.getContext('2d'),t=+w.t||0;
  if(g.geist){geist(M,k,g,w,t);return CV.transferToImageBitmap()}

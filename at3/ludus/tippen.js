@@ -104,7 +104,8 @@ function karte(id,unten){var e=kartEl(),o=L4.ortVon(id);if(!e||!o||!TX)return fa
 function karteText(text){var e=kartEl();if(!e)return;e.innerHTML='<button class="l4zu" aria-label="Close">×</button><p class="leise">'+ESC(text)+'</p>';e.hidden=false;e.dataset.id=''}
 
 // ── Antippen und Abgänge (Ereignisse aus kern.js; andere Schritte, z. B. npc.js für die Hühnerfrau, können vorher übernehmen) ──
-function beiTap(e){var id=e.detail&&e.detail.id;if(!id||e.defaultPrevented||!TX)return;
+function beiTap(e){var id=e.detail&&e.detail.id,eig=id&&L4.ortVon&&L4.ortVon(id);if(eig&&eig.tippen){if(e.preventDefault)e.preventDefault();eig.tippen();return}      // BD8: Ort mit eigener Antwort (der Topf des Barden)
+ if(!id||e.defaultPrevented||!TX)return;
  if(e.preventDefault)e.preventDefault();leuchten(id);karte(id,false);if(id==='forge'&&root.L4SCHMIEDLADEN)root.L4SCHMIEDLADEN.zeige()}      // WS5: die Schmiede öffnet gleich den Laden, die Karte liegt darunter
 function beiUnten(e){var id=e.detail&&e.detail.id;if(!id||e.defaultPrevented||!TX)return;if(e.preventDefault)e.preventDefault();leuchten(id);
  var o=L4.ortVon(id),z=null;if(o&&o.unten){if(id==='barracks')z={liste:true};else if(id==='armoury')z=OEFFNE.waffenkammer()}

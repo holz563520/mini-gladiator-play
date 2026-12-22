@@ -5,7 +5,8 @@
 // · Er schweigt, solange ein Fenster, ein Kampf oder eine Karte unter Tage offen, das Feld weggescrollt oder er zu weit weg ist (ohne Ton: außerhalb des Bildausschnitts). Danach singt er ab der unterbrochenen Zeile weiter.
 //   Antippen unterbricht nicht (die laufende Zeile bleibt stehen). Seine eigene Karte (BD8) meldet sich mit karte(true) an, dann singt er weiter, ohne Sprechblase.
 // Schnittstelle: lage() → {lied, zeile, silbe, singt, ton, nr} oder null, wenn er nicht singt (zeile −1 im Vorspiel, silbe −1 vor dem ersten Ton).
-//   Für BD8: karte(an), singe(nr) (Lied zu dieser Meldung, ohne nr das letzte noch einmal), schweig() (sofort still, bis singe() oder ein neuer Tag), lieder() → [{nr, tag, art, lied, mal}].
+//   Für BD8: karte(an), singe(nr) hebt das Schweigen für heute auf, auch wenn der Weltkern die Antwort noch nicht kennt.
+//   karte(an), singe(nr) (Lied zu dieser Meldung, ohne nr das letzte noch einmal), schweig() (sofort still, bis singe() oder ein neuer Tag), lieder() → [{nr, tag, art, lied, mal}].
 // Meldungen kommen aus dem Weltkern: kern.leute({frage:'barde'}) → {barde: AT3BARDE.daten(z)} (BD1). Gebraucht werden L, alt und still (1 = schweigt heute).
 //   Ist BD1 aus, singt er neutrale Lieder: „Nichts passiert“ behauptet er nur, wenn wirklich keine Meldung von heute oder gestern da ist.
 // Leistung: gesungen wird in der Bildschleife (nur dann läuft sie), sonst zweimal je Sekunde ein kurzer Blick. Nichts im Spielstand. Texte: sprache/barde-en.json „auftritt“. Notausschalter ?bd5=0, ?bd=0.
@@ -38,7 +39,7 @@ if(!B||!L4||/[?&]bd5?=0(?![0-9])/.test(root.location.search||''))return;
 var ZEIT=null;function jetzt(){return ZEIT!=null?ZEIT:root.performance.now()}
 function zf(a,b){return a+Math.random()*(b-a)}      // nur Darstellung
 var M={lieder:0,abbruch:0,fehler:'',n:0,ms:0,max:0,grund:''};
-var DAT=null,TX=null,GEDICHT={},ALT=null,MAL_={},ZULETZT=null,LEER=0,KARTE=false,STUMM=null,WUNSCH=null,HATTE=0;
+var DAT=null,TX=null,GEDICHT={},ALT=null,MAL_={},ZULETZT=null,LEER=0,KARTE=false,STUMM=null,DOCH=null,WUNSCH=null,HATTE=0;
 var Z={ph:'pause',t:0,m:null,lied:null,P:null,ton:false,ab:0,zeile:-2,nr:0,start:0,bereit:null},NAECHST=null,MECKER=0,REST=null,STILL='',HOLT=0,FRAGT=0,LAUT=-1;
 
 // ── Laden: Dichter und Texte mit dem ersten Blick, der Gesang erst mit eingeschalteter Stimme ──
@@ -61,7 +62,7 @@ function offen(){var b=null;(DAT&&DAT.L||[]).forEach(function(m){if(!GEDICHT[m.i
 function vorrat(){var m=offen(),k;if(m)return!gedicht(m);k=Object.keys(GEDICHT);if(k.length>30)k.slice(0,k.length-20).forEach(function(i){if(!(Z.m&&Z.m.id===i)&&!(DAT&&DAT.L||[]).some(function(m){return m.id===i}))delete GEDICHT[i]});return true}
 function vonNr(nr){var L=DAT&&DAT.L||[];for(var i=0;i<L.length;i++)if(L[i].nr===nr)return L[i];return Z.m&&Z.m.nr===nr?Z.m:null}
 function ohneAnlass(){var h=heute(),L=DAT&&DAT.L,ruhig=!!L&&!L.some(function(m){return m.tag>=h-1});LEER++;return{nr:-LEER,id:'leer-'+h+'-'+LEER,tag:h,art:ruhig?'leer':'stille',rang:5,titel:'',sieg:null,sk:0,wir:[],die:[],taten:[],w:{}}}
-function schweigt(){var h=heute();return STUMM===h||!!(DAT&&DAT.still>0)}
+function schweigt(){var h=heute();return STUMM===h||!!(DAT&&DAT.still>0&&DOCH!==h)}
 
 // ── Darf er? '' = ja, sonst der Grund ──
 function flaeche(r,c){return Math.max(0,Math.min(r.right,c.right)-Math.max(r.left,c.left))*Math.max(0,Math.min(r.bottom,c.bottom)-Math.max(r.top,c.top))}
@@ -128,8 +129,8 @@ var alt=B.tippen;B.tippen=function(){if(Z.ph==='singen'){var t=jetzt(),l=stand(t
 root.AT3AUFTRITT={
  lage:function(){if(Z.ph!=='singen'&&Z.ph!=='ende')return null;var l=stand(jetzt());if(!l||l.ende)return null;var v=Z.ab&&l.zeile<Z.ab;return{lied:Z.lied,zeile:v?-1:l.zeile,silbe:v?-1:l.silbe,singt:true,ton:Z.ton,nr:Z.m.nr}},
  karte:function(an){KARTE=!!an;if(an)B.blase('');return KARTE},
- singe:function(nr){var m=nr==null?Z.m:vonNr(nr);if(!m)return false;STUMM=null;REST=null;var t=jetzt();if(Z.ph==='singen'||Z.ph==='stimmen')unterbrich(t);REST=null;WUNSCH=m;NAECHST=t;if(Z.ph!=='bogen')phase('pause',t);return true},
- schweig:function(){STUMM=heute();if(Z.ph!=='pause')unterbrich(jetzt());REST=null;return true},
+ singe:function(nr){var m=nr==null?Z.m:vonNr(nr);if(!m)return false;STUMM=null;DOCH=heute();REST=null;var t=jetzt();if(Z.ph==='singen'||Z.ph==='stimmen')unterbrich(t);REST=null;WUNSCH=m;NAECHST=t;if(Z.ph!=='bogen')phase('pause',t);return true},
+ schweig:function(){STUMM=heute();DOCH=null;if(Z.ph!=='pause')unterbrich(jetzt());REST=null;return true},
  lieder:function(){return(DAT&&DAT.L||[]).slice().sort(function(a,b){return b.nr-a.nr}).map(function(m){return{nr:m.nr,tag:m.tag,art:m.art,lied:GEDICHT[m.id]||null,mal:MAL_[m.id]||0}})},
  zustand:function(){return{phase:Z.ph,grund:M.grund,ton:Z.ton,naechst:NAECHST==null?null:NAECHST-jetzt(),meldung:Z.m,titel:Z.lied&&Z.lied.titel,mess:M,bd1:!!DAT,geladen:DA===2,rest:REST&&REST.zeile}},
  _zeit:function(t){ZEIT=t;if(t!=null){takt(t);schritt(t)}return ZEIT},_daten:nimm,_bald:function(){NAECHST=jetzt()},_rein:REIN,_ende:function(){clearInterval(UHR)}};

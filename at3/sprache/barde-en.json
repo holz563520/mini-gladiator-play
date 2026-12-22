@@ -76,5 +76,80 @@
    "The post gets more compliments than I do.",
    "My contract ends when the chain does."
   ]
+ },
+ "karte": {
+  "_info": "BD8: Karte, Liederbuch, Untertitel, Topf. spruch = beim Antippen am Tag, wach = nachts, kritik/geld/leer = Zeile zum Topf. {g} Gold, {n} Zahl, {s} Beschimpfungen, {k} Spucker, {t} Tag.",
+  "spruch": [
+   "You again. The front row is free. So are the other rows.",
+   "I do take requests. I just do not do them.",
+   "Every song is true. That is why nobody dances.",
+   "The Widow has four strings and more offers than I do.",
+   "I was paid in turnips once. I miss that contract.",
+   "I once made a queen cry. She was cutting onions. Still counts.",
+   "I rhyme with what you leave me. Lately that is mostly limbs.",
+   "Freedom? And give up a steady position?",
+   "Your gladiators die for glory. I die here twice a day, for coins.",
+   "A post, a chain, an audience that cannot sing either. I have arrived."
+  ],
+  "wach": [
+   "It is night. Even the rats have stopped requesting.",
+   "I was asleep. It was my best performance all day.",
+   "Come back at dawn. I am ugly in this key."
+  ],
+  "nochmal": "Sing it again",
+  "singLos": "Sing something",
+  "buch": "Songbook",
+  "still": "Shut up",
+  "stillAn": "He is sulking",
+  "zurueck": "Back to the artist",
+  "dies": "Sing this one",
+  "nahText": "Talk to Tullius",
+  "beleidigt": [
+   "Fine. Until tomorrow you may listen to yourselves.",
+   "Silenced. Like all the great ones. And the bad ones.",
+   "Not one note until tomorrow. You will notice. Probably."
+  ],
+  "schweigt": [
+   "...",
+   "I am not speaking to you. This does not count.",
+   "Tomorrow. If I feel appreciated."
+  ],
+  "dochWieder": [
+   "Oh, NOW you want art.",
+   "I knew it. Silence is awful in this place."
+  ],
+  "buchTitel": "The Songbook of Tullius Offkey",
+  "buchSub": "Every word is true. That is the problem.",
+  "buchLeer": "Empty pages. Somebody has to bleed first.",
+  "dichtet": "He is still looking for a rhyme.",
+  "tag": "Day {t}",
+  "topf": "In the helmet: {g} gold.",
+  "heute": "Today: {l}.",
+  "heuteNichts": "Today: nothing. Not even an insult.",
+  "schimpf1": "1 insult",
+  "schimpf": "{n} insults",
+  "spucke1": "a cold",
+  "spucke": "{n} colds",
+  "gold": "{g} gold",
+  "und": " and ",
+  "topfName": "The Helmet",
+  "geleert": [
+   "+{g} gold for the ludus. He counted along.",
+   "+{g} gold. He calls it theft. You call it rent.",
+   "+{g} gold. The artist gets the echo."
+  ],
+  "zuWenig": "{g} gold. Not one whole coin. Leave it, it looks encouraging.",
+  "topfLeer": [
+   "Empty. Like the front row.",
+   "Nothing in it. The dent is the most valuable part."
+  ],
+  "spaeter": "Your order is noted. Time has to move first.",
+  "anlass": {
+   "arena": "arena fight", "fremd": "fight in a foreign arena", "ueberfall": "raid", "turnier": "tournament", "strasse": "robbers on the road", "nacht": "night work", "suchtrupp": "search party",
+   "tierjagd": "beast hunt", "hundefang": "dog catching", "gefallen": "one of ours fell", "tat": "a memorable injury", "waffenname": "a weapon got its name", "rekrut": "a new face", "annaehen": "the Medicus sewed something back on",
+   "kopfverkauf": "a head was sold", "hahn": "a rooster fell", "verkauf": "a good day at the stall", "kasse": "the chest is empty", "langeweile": "nothing happened", "leer": "nothing happened", "stille": "no occasion at all"
+  },
+  "sieg": ["lost", "won", "nobody won"],
+  "namen": {"T": "Tullius", "G": "Gluttonius", "D": "Dormius"}
  }
 }

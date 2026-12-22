@@ -86,7 +86,24 @@
     "One visitor in the Hall of the Dead. He cried, he left, he paid nothing worth lifting.",
     "One visitor for the dead. Still more than most of them expected."
   ],
-  "teil.waren": "Into the warehouse",
+  "teil.barde": "Last Man Singing",
+  "barde": [
+    "The bard earned {l}.",
+    "The bard sang. The public answered with {l}.",
+    "Tullius took in {l}. He calls it a good house.",
+    "Art paid off today: {l}."
+  ],
+  "barde0": [
+    "The bard earned {l}. No gold.",
+    "The bard earned {l} and not one coin. He calls it critical acclaim.",
+    "The public gave the bard {l}. Money was not mentioned."
+  ],
+  "barde.g": "{n} gold",
+  "barde.s1": "1 insult",
+  "barde.s": "{n} insults",
+  "barde.k1": "a cold",
+  "barde.k": "{n} colds",
+ "teil.waren": "Into the warehouse",
  "teil.stand": "Market stall",
  "teil.hahn": "The coop",
  "hahn.kauf": ["{n} moved in for {g} gold. He has already complained about the crate.", "Bought: {n}, {g} gold. The neighbours would like to know why.", "{n} joined the coop for {g} gold and crowed until everyone regretted it."],
