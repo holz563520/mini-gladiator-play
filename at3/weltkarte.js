@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='3f6efe53', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='2153f6cb', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -101,7 +101,7 @@ function starten(o){
  function gkErde(b){var nr=++gkNr,w=b.slice(),s0=seed;if(GA){GA.ende();GA=null}      // erst laden, wenn die Welt zu sehen ist und die Karte steht (oder gleich in den Fernstufen)
   (function warte(){if(tot||nr!==gkNr)return;var VB=window.AT3VB;if(document.hidden||cv.hidden||(VB&&VB.an&&VB.ansicht!=='welt')||!(M.bereit||glob||cam.lod>=STUFEN)){setTimeout(warte,300);return}
    var p=window.AT3GKAN?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src=BASIS+'gk/anschluss.js?v='+V;s.onload=ok;s.onerror=function(){no(new Error('gk/anschluss.js'))};document.head.appendChild(s)});
-   p.then(function(){if(!tot&&nr===gkNr)return window.AT3GKAN.starten({basis:BASIS,v:V,seed:s0,welt:w,ludus:LUDQ,reiche:gkRe,cv:cv,g:g,cam:cam,M:M,umX:umX,halteY:halteY,plan:plan,melden:melden,globNach:globNach,alt:gkAlt,tipp:gkTipp,malen:gkMalen,
+   p.then(function(){if(!tot&&nr===gkNr)return window.AT3GKAN.starten({basis:BASIS,v:V,seed:s0,welt:w,ludus:LUDQ,reiche:gkRe,cv:cv,g:g,cam:cam,M:M,umX:umX,halteY:halteY,plan:plan,melden:melden,globNach:globNach,alt:gkAlt,tipp:gkTipp,malen:gkMalen,rang:o.strassenRang,
      glob:function(){return glob},setzeGlob:function(q){glob=q},zfNah:function(){return cam.nah===2?.25:cam.nah?.5:1<<cam.lod},nah:function(){zFest=false;blickK=-1;zoomZeit=performance.now();blick();melden()},
      gezogen:function(){if(SUK)SUK.ziehen();if(NWEG)NWEG.ziehen();if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},
      fertig:function(){if(!M.bereit&&SB19){M.bereit=true;M.sb19.bereitMs=Math.round(performance.now())}if(wahl&&wahl.bereit){var f=wahl.bereit;wahl.bereit=null;f()}},
@@ -116,6 +116,7 @@ function starten(o){
  function gkTipp(cx,cy,w,t){var eben=GA.eben();if(eben&&WEGK&&!wahl&&WEGK.tipp(cx,cy))return;if(wahl){if(w)wahl.beiTipp(w.x,w.y);return}
   if(eben&&SUK&&!WZ_AKTIV()&&SUK.bei(cx,cy))return;if(eben&&NWEG&&!WZ_AKTIV()&&NWEG.bei(cx,cy))return;if(eben&&VERKEHR&&o.beiVerkehr&&!WZ_AKTIV()){var v=verkehrBei(cx,cy);if(v&&o.beiVerkehr(v)!==false)return}
   if(t&&t.ludus&&o.beiLudus&&o.beiLudus()!==false)return;if(t&&t.ort>=0&&N7B2&&o.beiStadt){frage('stadt',{k:t.ort}).then(function(a){if(a&&a.ort)o.beiStadt(a.ort)});return}
+  if(GA.strasse(cx,cy))return;      // GK33
   if(w&&o.beiReich)frage('reich',{x:w.x,y:w.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse,w.x,w.y,!glob&&cam.lod<=6?Math.max(10,Math.pow(2,cam.lod)*.9):0)})}
 
  // ── Vom Weltkern (über kernstart.js beiWs): Erde und Kartenstücke weiterreichen ──

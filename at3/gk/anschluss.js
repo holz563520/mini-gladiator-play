@@ -82,7 +82,7 @@ const starten = async A => {
   const ende = grund => { if (tot) return; tot = true; sicht = unter = da = false; for (const f of ab) f(); try { api.aus() } catch { } kasten.remove(); cv.style.cssText = warCv; if (grund) A.ausfall(grund) };
   // HI4 Himmel: Anlässe aus dem Spiel, Knopf „Sky“ (himmelanlass.js), Knöpfe und Textblatt über der Karte bleiben frei
   const himmelAn = () => { try { return localStorage.getItem('at3.himmel') !== '0' } catch { return true } }, knoepfe = () => [...document.querySelectorAll('body>button,#vbMenu,html.vb2.vbBlatt main>.papier,html.vb2.vbWahl #welt>.kopf,#at3Wahl')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
-  let api; try { const n = A.glob() ? A.globNach() : cam; api = GK.starten(gcv, { seed: A.seed, welt: A.welt, ludus, ort: { x: n.x, y: n.y, stufe: !A.glob() && cam.lod >= NAH ? 13 - cam.lod : 0 }, kerne: (navigator.hardwareConcurrency || 2) > 4 ? 2 : 1, ausfall: ende, himmelAn: himmelAn(), anlass: () => window.AT3HIMMELANLASS?.liste(), knoepfe }) } catch (e) { tot = true; for (const f of ab) f(); kasten.remove(); cv.style.cssText = warCv; throw e }
+  let api; try { const n = A.glob() ? A.globNach() : cam; api = GK.starten(gcv, { seed: A.seed, welt: A.welt, rang: A.rang?.(), ludus, ort: { x: n.x, y: n.y, stufe: !A.glob() && cam.lod >= NAH ? 13 - cam.lod : 0 }, kerne: (navigator.hardwareConcurrency || 2) > 4 ? 2 : 1, ausfall: ende, himmelAn: himmelAn(), anlass: () => window.AT3HIMMELANLASS?.liste(), knoepfe }) } catch (e) { tot = true; for (const f of ab) f(); kasten.remove(); cv.style.cssText = warCv; throw e }
   k.reiche.an?.(reicheAn);
   return { api, k, ende, eben, zf: () => NAHT * teiler() / L.k.z, get sicht() { return sicht }, get unter() { return unter }, get da() { return da },
     stufen: () => globus().map(z => z * L.RAD), flug: () => flug || !!gleit,
@@ -93,6 +93,8 @@ const starten = async A => {
     nach(ersatz, zahl, stuecke) { if (frisch && !gleit && !ersatz && zahl && stuecke >= 49) { frisch = false; A.plan() } },
     weltBei(cx, cy) { const r = gcv.getBoundingClientRect(), w = L.zu(cx - r.left, cy - r.top); return w && { x: Math.floor(w.x), y: Math.min(F * 300 - 1, Math.floor(w.y)) } },
     satz() { const e = document.getElementById('weltInfo'); if (e) e.textContent = 'The whole world. Drag to spin it, pinch or scroll to zoom, tap land to see who owns it.' },      // der alte Satz verspricht einen Sprung
+    // GK33: Straße, Brücke, Mühle … unter dem Finger? Dann zeigt GK die Karte dazu (wege.js)
+    strasse(cx, cy) { const r = gcv.getBoundingClientRect(); return !!k.wege.tipp?.(cx - r.left, cy - r.top) },
     ludus(q) { ludus = q; if (k.erde) { k.ludus = q && [q.x / F, q.y / F]; k.neu = true } },
     reiche(an) { reicheAn = an; k.reiche.an?.(an) } } };
 window.AT3GKAN = { starten };
