@@ -89,12 +89,12 @@ self.AstraSatz=(()=>{
   if(n>SR*60)throw Error('Song longer than 60 s');
   const tick=SR*60/480/S.bpm;                                        // Abtastwerte je Tick: Tempowechsel stecken in den Tonlängen
   // Jede Stimme jeder Zeile als eigene Partie. Zu langsames Gerät (nurT): Tullius singt nur die führende Stimme, notfalls eine Oktave tiefer.
-  const partien=[];
+  const partien=[],meine=GAST&&S.zeilen.flatMap((q,k)=>nurT||q.T?lies(q[nurT&&!q.T?q.vor||(q.D?'D':'G'):'T']).filter(x=>x.art!=='rest').map(x=>x.midi):[]);if(GAST)gastOktave(meine);      // BG4: ein Boss singt für Tullius
   S.zeilen.forEach((q,k)=>{
    const z=lied.zeilen[k],wer=WER.filter(w=>q[w]),vor=q.vor||(wer.includes('D')?'D':wer[0]);
    for(const w of nurT?[vor]:wer){
     const N=lies(q[w]),worte=singbar(z.text).split(' '),trenn=String(z.teilung||'').split(' '),teil=q.worte?.[w];let u=q.ab,i=0;while(N[i].art==='rest')u+=N[i++].b;const ab=u,events=[];let bis=0;
-    let hoch=0;if(nurT){const m=N.filter(x=>x.art!=='rest').map(x=>x.midi),v=stimmen.T,kost=o=>m.reduce((a,x)=>a+Math.max(0,x+o-v.high)+Math.max(0,v.low-x-o),0);hoch=[0,-12,12].sort((a,b)=>kost(a)-kost(b))[0];}
+    let hoch=0;if(GAST&&(w==='T'||nurT)){const m=N.filter(x=>x.art!=='rest').map(x=>x.midi);hoch=12*[0,-1,1].map(o=>[daneben(m,GAST.v,12*o)+(o===GAST.oktave?0:1.5*m.length),o]).sort((a,b)=>a[0]-b[0])[0][1];}else if(nurT){const m=N.filter(x=>x.art!=='rest').map(x=>x.midi),v=stimmen.T,kost=o=>m.reduce((a,x)=>a+Math.max(0,x+o-v.high)+Math.max(0,v.low-x-o),0);hoch=[0,-12,12].sort((a,b)=>kost(a)-kost(b))[0];}
     for(;i<N.length;i++){u+=N[i].b;const e=Math.round((at(u)-at(ab))/tick);events.push({kind:N[i].art,midi:N[i].midi+(N[i].art==='rest'?0:hoch),ticks:e-bis});bis=e;}
     partien.push({k,w:nurT?'T':w,haupt:w===vor,z,text:teil?worte.slice(teil[0],teil[1]).join(' ').replace(/[,:;]$/,'.'):worte.join(' '),split:trenn.length===worte.length?trenn.slice(...(teil||[])).join(' '):'',events,von:at(ab)-VOR,v:(q.v??1)*(q.laut?.[w]??1),viele:nurT?1:wer.length});
    }});

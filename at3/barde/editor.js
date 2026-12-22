@@ -3,7 +3,7 @@
 // Gerechnet wird vor dem Auftritt (AT3GESANG.bereite), solange warten die drei. Kein Spielstand, kein Weltkern.
 (function(){
 'use strict';
-var V='0d7b0b0b',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius'};
+var V='4e81050c',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius'};
 var THEMA={lanista:'Über den Lanista',freiheit:'Freiheit',hunger:'Hunger',schlaf:'Schlaf',pfahl:'Der Pfahl',arena:'Arena'};
 var KLANG={spott:'Spottlied',trauer:'Trauerlied',marsch:'Siegesmarsch',klage:'Klage',freiheit:'Freiheitslied',wiege:'Schlaflied',seemann:'Shanty, flott','seemann-blau':'Shanty, betrunken',western:'Western, langsam',westerngalopp:'Western, Galopp',choral:'Mönchsgesang mit Beat','choral-still':'Mönchsgesang ohne Beat',
  'wild-techno':'Techno, hart','wild-techno-albern':'Techno, albern','wild-rock':'Rock',tausch:'Tauschtanz',vinum:'Tavernenlied, lateinisch',quid:'Pompöser Marsch, lateinisch',via:'Ballade, lateinisch','satz-luna':'Nachtlied, voller Klang','satz-luna-still':'Nachtlied, schlicht','satz-vox':'Chor, nur Stimmen','satz-vox-bordun':'Chor mit Bordun','satz-cras':'Tanzlied, sanfter Beginn','satz-cras-tanz':'Tanzlied, gleich voller Tanz'};
@@ -60,7 +60,9 @@ function lied(e){var l,m,s;if(e.kampf!=null){m=MELDUNG[e.kampf];s=e.seed||m.seed
  if(!l)return null;var fest=/^(satz|wild)-/.test(l.melodie),h=[];
  if($('band').value){if(fest)h.push('Dieses Lied ist fest für seine Sänger geschrieben, die Besetzung bleibt.');else{if(l.id)l=AT3REPERTOIRE.besetze(l,$('band').value);else l=besetze(l,$('band').value);if(saenger(l).join('')!==$('band').value)h.push('In diesem Lied hat nicht jeder Gewählte eine Zeile.')}}
  if($('instrumente').checked){m=AT3REPERTOIRE.wechsel(l,SEED,true);if(m)l=m;else h.push('Dieses Lied hat schon seinen eigenen Klang, die Instrumente bleiben.')}
+ if(l&&$('gast').value){l=kopie(l);l.gast=$('gast').value;if(saenger(l).indexOf('T')<0)h.push('Tullius singt hier nicht: Der Gast singt nur in gemeinsamen Zeilen oder im Refrain mit.')}      // BG4: ein Boss singt, was sonst Tullius singt
  $('hinweis').textContent=h.join(' ');return l}
+function name(k){return k==='T'&&LIED&&LIED.gast?$('gast').selectedOptions[0].text:W[k]}
 // Kampflieder haben schon Sänger: Zeilen eines Fehlenden übernimmt der Erste
 function besetze(l,w){l=kopie(l);l.zeilen=l.zeilen.map(function(z){z=kopie(z);z.wer=z.wer.filter(function(k){return w.indexOf(k)>=0});if(!z.wer.length)z.wer=[w[0]];if(z.wer.length<2&&z.art==='zusammen')z.art='solo';return z});return l}
 function waehle(i){AKT=i;LIED=lied(L[i]);ZEILE=-9;$('titel').textContent=LIED?LIED.titel+' · '+L[i].unter:'Dieses Lied gibt es gerade nicht.';$('jetzt').textContent='';$('lauf').firstChild.style.width=0;var T=$('text');T.textContent='';
@@ -83,7 +85,7 @@ function start(ab){if(!LIED||!self.AT3AUFTRITT)return;ctx=ctx||new (window.Audio
 function weiter(d){var B=Array.prototype.map.call(document.querySelectorAll('.lied'),function(b){return+b.dataset.nr}),i=B.indexOf(AKT);if(!B.length)return;waehle(B[(i+d+B.length)%B.length]);start()}
 // Anzeige: läuft nur mit, gespielt wird in auftritt.js
 function anzeige(){if(LAUFT===2){var z=AT3AUFTRITT.zustand(),l=AT3AUFTRITT.lage(),i;
-  if(l){if(l.zeile!==ZEILE){ZEILE=l.zeile;$('jetzt').textContent='';if(ZEILE>=0){var q=l.lied.zeilen[ZEILE],b=document.createElement('b');b.textContent=(l.wer||q.wer).map(function(k){return W[k]}).join(', ')+': ';$('jetzt').append(b,q.text)}
+  if(l){if(l.zeile!==ZEILE){ZEILE=l.zeile;$('jetzt').textContent='';if(ZEILE>=0){var q=l.lied.zeilen[ZEILE],b=document.createElement('b');b.textContent=(l.wer||q.wer).map(name).join(', ')+': ';$('jetzt').append(b,q.text)}
     Array.prototype.forEach.call($('text').children,function(b,n){b.classList.toggle('an',n===ZEILE)})}
    i=z.ton&&AT3GESANG.lage();$('lauf').firstChild.style.width=(i?100*i.t/i.dauer:100*(ZEILE+1)/l.lied.zeilen.length)+'%'}
   else if(z.phase==='stimmen')$('jetzt').textContent='Sie stimmen die Instrumente …';
@@ -96,12 +98,13 @@ $('spielen').onclick=function(){if(LAUFT)still();else start()};$('vor').onclick=
 document.querySelectorAll('[data-nah]').forEach(function(b){b.onclick=function(){kamera(b.dataset.nah)}});
 $('blasen').onchange=blasen;$('gruppe').onchange=malen;
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){$('unten').dataset.tab=b.dataset.tab;document.querySelectorAll('#tabs button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
-['band','instrumente','schlaf'].forEach(function(n){$(n).onchange=function(){if(AKT<0)return;var war=LAUFT;waehle(AKT);if(war)start()}});
+['band','gast','instrumente','schlaf'].forEach(function(n){$(n).onchange=function(){if(AKT<0)return;var war=LAUFT;waehle(AKT);if(war)start()}});
 window.addEventListener('resize',function(){if(self.L4)kamera()});
 
 var H='../ludus/';
 reihe([H+'kern.js',H+'orte.js',H+'boden.js',H+'markt.js',H+'grund.js',H+'gespraeche.js',H+'tippen.js']).then(function(){L4.start({el:$('buehne'),titel:'Die Skeleton Crew am Pfahl',zmax:6});$('buehne').append($('stand'));kamera();
- return reihe([H+'barde.js',H+'barde-trio.js',H+'barde-haende.js','dichter.js','repertoire.js'])}).then(function(){return Promise.all([L4BARDE.bereit,L4BARDETRIO.bereit,AT3REPERTOIRE.lade('../'),AT3DICHTER.lade('../'),fetch('melodien.json'+Q).then(function(r){return r.json()}).then(function(j){MEL=j.melodien})])}).then(function(a){
+ return reihe([H+'barde.js',H+'barde-trio.js',H+'barde-haende.js','dichter.js','repertoire.js'])}).then(function(){return Promise.all([L4BARDE.bereit,L4BARDETRIO.bereit,AT3REPERTOIRE.lade('../'),AT3DICHTER.lade('../'),fetch('melodien.json'+Q).then(function(r){return r.json()}).then(function(j){MEL=j.melodien}),
+  fetch('../daten/beruechtigte.json'+Q).then(function(r){return r.json()}).then(function(j){j.liste.forEach(function(b){$('gast').add(new Option(b.name,b.id))})}).catch(function(e){console.warn('Bosse',e)})])}).then(function(a){
  if(!a[0]||!a[1])throw new Error('Die Figuren fehlen.');L4BARDE._nacht(false);L4BARDETRIO._nacht(false);L4BARDE.fuellung(80);return skript('auftritt.js')}).then(function(){AT3AUFTRITT.schweig();bauen();kamera();sag('');waehle(0);anzeige();
  self.AT3LIEDEREDITOR={liste:function(){return L},waehle:waehle,lied:function(){return LIED},start:start,still:still,zustand:function(){return{lauft:LAUFT,nr:AKT,fehler:FEHLER}}}}).catch(function(e){console.error(e);sag('Der Editor konnte nicht laden: '+(e&&e.message||e))});
 })();

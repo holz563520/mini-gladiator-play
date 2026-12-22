@@ -5,12 +5,13 @@
 // Eigener Stil: Melodien mit "stil":"name" in melodien.json holen ihre Begleitung aus stil/name.js statt von Laute, Harfe und Kessel (Anschluss siehe holeStil). Nur dann wird die Datei geladen.
 // Die zwei lauten Lieder (Melodie „wild-…“, Techno und Rock) rechnet wild.js, erst bei Bedarf geladen.
 // Die ernsten mehrstimmigen Lieder (Melodie „satz-…“, BD22 bis BD24) rechnet satz.js, ebenso erst bei Bedarf geladen.
+// Gast (BG4, GEFAENGNIS_FAHRPLAN.md): mit gast:<Kennung> singt einer der 90 Bosse alles, was sonst Tullius singt, Stimme aus boss-stimmen.json (erst dann geladen). Ohne gast bleibt jeder Weg, wie er war.
 // Rechnet mit der Kopie von Astra in astra/ (G01 bis G06, 32.000 Hz). Gleiches Lied und gleicher Seed ergeben genau denselben Ton.
-// Hinein: {id, lied, seed, stimme?, melodie?, G?, D?, nurT?}, {weg:id} (Rechnung nach der laufenden Zeile abbrechen) oder {id, ton:Name} (kurzer Ton, sofort).
+// Hinein: {id, lied, seed, stimme?, melodie?, G?, D?, nurT?, gast?}, {weg:id} (Rechnung nach der laufenden Zeile abbrechen) oder {id, ton:Name} (kurzer Ton, sofort).
 // Hinaus: {id, kopf} mit Zeiten, Schlägen und Takten, dann je Zeile {id, stueck}, am Ende {id, fertig}, für Töne {id, tonstueck}, bei Fehlern {id, fehler}.
 'use strict';
 self.window=self;
-const V='0d7b0b0b', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
+const V='4e81050c', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
 importScripts(...['stimme-en-lex','stimme-en','partitur','ausdruck','singen','instrumente','ensemble'].map(n=>'astra/'+n+'.js?v='+V));
 let MEL=null;
 const holeMelodien=()=>MEL?Promise.resolve(MEL):fetch('melodien.json?v='+V).then(r=>{if(!r.ok)throw Error('melodien.json '+r.status);return r.json();}).then(j=>MEL=j);
@@ -88,12 +89,63 @@ function bauen(M,{lied,seed,stimme,melodie}){
   return p;
  });
  sprache();
+ if(GAST)gastTonart(M,score,zeilen,st);
  const vor=akkorde(m.vorspiel),hoechstens=m.hoechstens||(mehrere(lied)?58:0);            // Sekunden; lange Lieder laufen lieber etwas schneller als zu lang
  if(hoechstens)score.bpm=bpm=Math.min(160,Math.max(bpm,Math.ceil((1920*vor.length+score.lines.reduce((n,l)=>n+Partitur.ticks(l),0))/8/hoechstens)));
  Partitur.validate(score);
  // Vorspiel ohne Gesang, je Akkord ein Takt
  const band={...score,lines:[{text:'la',split:'',chords:m.vorspiel,events:pausen(vor)},...score.lines]};
  return {score,band,plaene,st,mk,m,seed};
+}
+// ---------- Ein Boss als Gast (BG4) ----------
+// Für die Dauer eines Liedes kommt eine 31. Stimme „gast“ in Astras Besetzung: eine vorhandene Rolle mit eigener Höhe und Größe. Sie steht hinten, darum behalten alle anderen ihre Zufallswerte.
+// Danach ist alles wieder weg. Lage: Die Tonart rückt bei mehreren höchstens vier Halbtöne, sonst wird um ganze Oktaven verschoben, nie gequetscht.
+let GAST=null,STIMMEN=null;
+const holeStimmen=()=>STIMMEN?Promise.resolve(STIMMEN):fetch('boss-stimmen.json?v='+V).then(r=>{if(!r.ok)throw Error('boss-stimmen.json '+r.status);return r.json();}).then(j=>STIMMEN=j);
+const daneben=(toene,v,um)=>toene.reduce((n,m)=>n+Math.max(0,v.low-m-um,m+um-v.high)+(m+um<37||m+um>76?50:0),0);
+// toene: MIDI-Zahlen aller Zeilen des Gastes. Beste Oktave fürs ganze Lied, bei Gleichstand die geschriebene
+function gastOktave(toene){GAST.oktave=[0,-1,1].map(o=>[daneben(toene,GAST.v,12*o)+.1*Math.abs(o),o]).sort((a,b)=>a[0]-b[0])[0][1];}
+function gastTonart(M,score,zeilen,st){
+ const toene=score.lines.map(l=>l.events.filter(Partitur.voiced).map(e=>e.midi)),alle=toene.flat(),lo=Math.min(...alle),hi=Math.max(...alle),cast=AstraGesang.cast();
+ if(!mehrere({zeilen})){                                     // allein: ganz in seiner eigenen Tonart
+  score.transpose=Math.max(37-lo,Math.min(76-hi,Math.round((st.tief+st.hoch-lo-hi)/2)));GAST.oktave=0;return;}
+ const v={T:GAST.v};for(const w of ['G','D'])v[w]=cast.find(c=>c.role===M.trio[w].stimmen[M.trio[w].wahl].role);
+ // Ausgangspunkt ist die Tonart von Tullius
+ const t=M.stimmen[M.stimme],mitte=Math.round((t.tief+t.hoch-lo-hi)/2),meine=toene.filter((_,i)=>werVon(zeilen[i]).includes('T')).flat();let best=Infinity;
+ for(const r of [0,-1,1,-2,2,-3,3,-4,4]){
+  const um=mitte+r;if(lo+um<36||hi+um>76)continue;
+  let c=2*Math.min(...[0,-12,12].map(o=>daneben(meine,v.T,um+o)))+.4*alle.length*Math.abs(r)/4;
+  toene.forEach((n,i)=>{for(const w of werVon(zeilen[i]))if(w!=='T')c+=Math.min(daneben(n,v[w],um),daneben(n,v[w],um-12));});
+  if(c<best){best=c;score.transpose=um;}
+ }
+ gastOktave(meine.map(m=>m+score.transpose));
+}
+// Lieder ohne Tullius: Der Gast singt in den gemeinsamen Zeilen mit, gibt es keine, im Refrain, sonst in der letzten Zeile
+function gastZeilen(lied){
+ const Z=lied.zeilen;if(!Array.isArray(Z)||!Z.length||Z.some(z=>werVon(z).includes('T')))return lied;
+ let dabei=Z.map(z=>werVon(z).length>1);if(!dabei.includes(true))dabei=Z.map(z=>/^(refrain|chorus)$/i.test(z.teil||''));if(!dabei.includes(true))dabei[Z.length-1]=true;
+ return{...lied,zeilen:Z.map((z,i)=>dabei[i]?{...z,wer:['T',...werVon(z)],art:'zusammen'}:z)};
+}
+// Lispeln: s wird th, nur in den Worten des Gastes
+function lispelnd(analyse){return(l,v)=>{
+ if(v.role!=='gast')return analyse(l,v);
+ const alt=StimmeEN.getLexicon(),neu={...alt};
+ for(const w of (l.text+' '+l.split.replace(/-/g,' ')).toLowerCase().replace(/’/g,"'").match(/[a-z']+/g)||[]){
+  const p=StimmeEN.pron(w);if(p.ph.some(x=>x==='s'||x==='z'))neu[w]=p.ph.map((x,i)=>(i===p.st?"'":'')+(x==='s'?'T':x==='z'?'D':x)).join('');}
+ StimmeEN.setLexicon(neu);try{return analyse(l,v);}finally{StimmeEN.setLexicon(alt);}
+};}
+async function alsGast(d){
+ const M=await holeMelodien(),J=await holeStimmen(),b=Object.hasOwn(J,d.gast)&&J[d.gast],analyse=AstraGesang.analyse;
+ if(!b)throw Error('Unknown guest: '+d.gast);
+ try{
+  StimmeEN.PRESETS.gast={...StimmeEN.PRESETS[b.role],role:b.role,name:'Guest',pitch:b.pitch,size:b.size};StimmeEN.ORDER.push('gast');
+  const v=AstraGesang.cast().find(c=>c.role==='gast');GAST={id:d.gast,v,oktave:0};
+  M.stimmen.gast={role:'gast',accent:'us',power:b.power,tief:v.low,hoch:v.high,laut:b.laut};
+  if(b.lispelt)AstraGesang.analyse=lispelnd(analyse);
+  await singe({...d,stimme:'gast',lied:gastZeilen(d.lied)});
+ }finally{
+  GAST=null;delete M.stimmen.gast;delete StimmeEN.PRESETS.gast;AstraGesang.analyse=analyse;const i=StimmeEN.ORDER.indexOf('gast');if(i>=0)StimmeEN.ORDER.splice(i,1);
+ }
 }
 // Kette auf dem Brett: kurzes, helles Klirren zu den Trommelschlägen
 function kette(out,at,v,seed){
@@ -206,11 +258,11 @@ function lagen(s,clock,line,k,wer,stimmen,fest){
  const maske=s.lines.map((_,i)=>i===line?'1':'0').join('');
  return wer.map(w=>{
   const v=stimmen[w],neben=zusammen&&w!==haupt;
-  const wahl=neben&&fest?.[w]?[fest[w]]:w==='G'?[['Melodie',-1],...(neben?[['Unterstimme',0]]:[]),['Melodie',0]]:w==='D'&&neben?[['Oberstimme',0],['Unterstimme',0],['Melodie',0]]:[['Melodie',0],['Melodie',-1]];
+  const gast=w==='T'&&GAST,wahl=gast?[0,-1,1].sort((a,b)=>(b===GAST.oktave)-(a===GAST.oktave)).map(o=>['Melodie',o]):neben&&fest?.[w]?[fest[w]]:w==='G'?[['Melodie',-1],...(neben?[['Unterstimme',0]]:[]),['Melodie',0]]:w==='D'&&neben?[['Oberstimme',0],['Unterstimme',0],['Melodie',0]]:[['Melodie',0],['Melodie',-1]];
   let best=null,kosten=Infinity;
   wahl.forEach(([mode,octave],i)=>{
    const p={name:w,voice:v.role,enslaved:false,role:'Vorsang',mask:maske,bar:1,mode,octave};
-   let c=i*(neben&&w==='D'?3:.9);const zu=mode==='Oberstimme'?.35:1;   // leise Kopfstimme darf etwas über den Umfang
+   let c=gast?(i?1.5*s.lines[line].events.filter(Partitur.voiced).length:0):i*(neben&&w==='D'?3:.9);const zu=mode==='Oberstimme'?.35:1;   // leise Kopfstimme darf etwas über den Umfang
    try{for(const e of AstraEnsemble.arrange(s,[clock[line]],p,v)[0].l.events)if(Partitur.voiced(e)){const m=e.midi+s.transpose;c+=zu*Math.max(0,v.low-m,m-v.high)+4*Math.max(0,m-v.high-5);}}catch(e){return;}
    if(c<kosten){best=p;kosten=c;}
   });
@@ -343,5 +395,5 @@ let kette_=Promise.resolve();                                 // ein Lied nach d
 self.onmessage=({data:d})=>{
  if(d.weg){weg.add(d.weg);return;}
  if(d.ton){ton(d);return;}                                    // drängelt sich zwischen zwei Zeilen vor
- kette_=kette_.then(()=>{if(weg.delete(d.id))return;return singe(d);}).catch(e=>self.postMessage({id:d.id,fehler:String(e&&e.message||e)}));
+ kette_=kette_.then(()=>{if(weg.delete(d.id))return;return d.gast?alsGast(d):singe(d);}).catch(e=>self.postMessage({id:d.id,fehler:String(e&&e.message||e)}));
 };

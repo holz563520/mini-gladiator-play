@@ -302,6 +302,7 @@ self.AstraWild=(()=>{
   for(const w of WER){const q=w==='T'?st:M.trio[w].stimmen[d[w]]||M.trio[w].stimmen[M.trio[w].wahl];stimmen[w]={...cast.find(c=>c.role===q.role),power:q.power};}
   const Z=vorbereite(S,lied,st,stimmen,nurT),at=b=>VOR+Math.round(b*60/S.bpm*SR),n=at(S.takte*4)+3200,mix=new Float32Array(n),spiel={T:[],G:[],D:[]},kettenT=[];
   if(n>SR*60)throw Error('Song longer than 60 s');
+  if(GAST)gastOktave(Z.filter(z=>z.wer.includes('T')).flatMap(z=>z.s.lines[0].events.filter(Partitur.voiced).map(e=>e.midi)));      // BG4: ein Boss singt für Tullius
   // Platz für die Worte: solange gesungen wird, treten Laute und Harfe etwas zurück
   const fenster=Z.map(z=>[at(z.ab),at(z.ab+z.laenge)]);let fi=0,pl=1;
   const platz=i=>{if(!i){fi=0;pl=1;}while(fi<fenster.length-1&&i>=fenster[fi][1])fi++;const ziel=i>=fenster[fi][0]-900&&i<fenster[fi][1]?.66:1;return pl+=(ziel-pl)*.0009;};

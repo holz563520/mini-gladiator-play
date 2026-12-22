@@ -5,11 +5,13 @@
 //   AT3GESANG.ein(tonCtx)            Tonausgang übergeben, der beim Antippen des Knopfs „Voice“ erzeugt wurde (spiel.js). Ohne ihn wird nicht gerechnet.
 //   AT3GESANG.bereite(lied, seed)    Promise, erfüllt mit {titel, dauer, melodie, stimme}, sobald ohne Aussetzer gesungen werden kann (meist nach ein, zwei Zeilen).
 //                                    Abgelehnt (Error, .grund = 'aus' | 'ton' | 'langsam' | 'ersetzt' | 'fehler'): dann bei Sprechblasen bleiben.
+//                                    bereite(lied, seed, {gast:<Kennung>}) oder lied.gast (BG4): Der Boss singt alles, was sonst Tullius singt; der spielt nur noch.
 //   AT3GESANG.spiele(ab)             zuletzt vorbereitetes Lied ab Zeile ab (0 = mit Vorspiel). Läuft noch eins, endet es erst am Taktende. true/false.
 //   AT3GESANG.stopp()                am Taktende ausblenden, gibt die Sekunden bis zur Stille zurück. stopp(true) sofort.
 //   AT3GESANG.lage()                 {zeile, silbe, mund 0–1, schlag 0–1, ende}; dazu t, dauer, text (Silbe), schlagNr (zählt jeden Anschlag), kette 0–1.
 //                                    zeile -1 im Vorspiel, silbe -1 vor dem ersten Ton. ende:true, wenn es vorbei ist; null, wenn noch nie etwas lief.
 //                                    Dazu stimmen:{T,G,D} (Mund 0–1 je Sänger) und schlaege:{T,G,D} (Anschlag 0–1: Laute, Kessel, Harfe). mund ist der weiteste der drei.
+//                                    Mit Gast dazu gast:{id, mund 0–1}, stimmen.T bleibt dann 0 (Tullius singt nicht). Ohne Gast fehlt das Feld.
 //   AT3GESANG.laut(0…1)              Lautstärke nach Entfernung, weich nachgeführt.
 //   AT3GESANG.ton(name, laut)        kurzer Ton für die Pause: 'stimmen-T', 'stimmen-G', 'stimmen-D' (Instrument stimmen), 'schnarchen'. Promise mit der Länge in s, 0 = kein Ton.
 // Zu zweit und zu dritt (BD12): Zeilen mit wer:['T','G','D'] und art:'solo'|'ruf'|'zusammen'. Ohne wer singt Tullius wie bisher. Freiwillig lied.spielt:['T','G','D']: wer mitspielt,
@@ -17,17 +19,19 @@
 // singt Tullius für den Rest der Sitzung allein und die anderen spielen nur (zustand().nurTullius); ist auch das zu langsam, bleibt es bei Sprechblasen.
 // Techno und Rock (Melodie „wild-techno“, „wild-techno-albern“, „wild-rock“, Lieder aus repertoire.js) laufen genauso, gerechnet in wild.js. Techno über echte Kämpfe (BD16) bringt seinen Ablauf in lied.stueck mit.
 // Speicher: höchstens ein laufendes und ein vorbereitetes Lied, als 16-Bit-Ton, zusammen unter 10 MB. Der Hintergrundkern endet nach 90 s ohne Auftrag.
-// Zu langsam: rechnet das Gerät länger als es singt, lehnt bereite() ab und bleibt für diese Sitzung dabei. Notausschalter ?bd=0, ?bd4=0.
+// Zu langsam: rechnet das Gerät länger als es singt, lehnt bereite() ab und bleibt für diese Sitzung dabei. Notausschalter ?bd=0, ?bd4=0. Nur ohne Gäste: ?bg=0, ?bg4=0 (dann singt Tullius selbst).
 (function(){
 'use strict';
-var V='0d7b0b0b', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
+var V='4e81050c', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
 var hier=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
 var AUS=/[?&]bd4?=0(&|$)/.test(location.search||'');
+var OHNE=/[?&]bg4?=0(&|$)/.test(location.search||'');
 var worker=null, ctx=null, regler=null, pegel=1, seq=0, lieder=[], jetzt=null, neu=null, takt=0, ruhe=0, toene={}, klingt=[];
 var Z={aus:AUS,langsam:false,nurTullius:false,ganzMs:0,fehler:null,lieder:0,aussetzer:0,zeilenMs:0,bandMs:0,startMs:0,verhaeltnis:0,speicher:0,kern:false};
 
 function fehler(grund,text){var e=new Error(text||grund);e.grund=grund;return e}
-function schluessel(l,seed,o){return JSON.stringify([l.titel,l.melodie,seed>>>0,o.stimme||'',o.melodie||'',o.G||'',o.D||'',l.spielt||0,l.stueck||0,l.zeilen.map(function(z){return[z.text,z.teil,z.schlag,z.wer,z.art]})])}
+function schluessel(l,seed,o){return JSON.stringify([l.titel,l.melodie,seed>>>0,o.stimme||'',o.melodie||'',o.G||'',o.D||'',gast(l,o),l.spielt||0,l.stueck||0,l.zeilen.map(function(z){return[z.text,z.teil,z.schlag,z.wer,z.art]})])}
+function gast(l,o){return OHNE?'':String(o.gast||l.gast||'')}
 function speicher(){var b=0,n;for(n in toene)if(toene[n].pcm)b+=toene[n].pcm.byteLength;lieder.forEach(function(L){L.stuecke.forEach(function(s){b+=s.pcm.byteLength})});return Z.speicher=b}
 
 function kernAus(){clearTimeout(ruhe);tonWeg();if(worker){try{worker.terminate()}catch(e){}worker=null;Z.kern=false}}
@@ -68,10 +72,10 @@ function pruefeMehr(L){var K=L.kopf,f=L.ms.length,i,z=0,m=0,rest=0,bis=performan
  Z.nurTullius=true;worker.postMessage({weg:L.id});L.id=++seq;L.kopf=null;L.stuecke=[];L.ms=[];L.fertig=false;schicke(L)}
 function schicke(L){var l=L.lied,o=L.o;
  starte().postMessage({id:L.id,lied:{melodie:l.melodie,spielt:l.spielt,stueck:l.stueck,zeilen:l.zeilen.map(function(z){return{text:z.text,teil:z.teil,schlag:z.schlag,teilung:z.teilung,wer:z.wer,art:z.art,laut:z.laut}})},
-  seed:L.seed,stimme:o.stimme,melodie:o.melodie,G:o.G,D:o.D,nurT:Z.nurTullius})}
-function info(L){return{titel:L.lied.titel||'',dauer:L.kopf.dauer,melodie:L.kopf.melodie,stimme:L.kopf.stimme,zeilen:L.kopf.start.length}}
+  seed:L.seed,stimme:o.stimme,melodie:o.melodie,G:o.G,D:o.D,gast:gast(l,o)||undefined,nurT:Z.nurTullius})}
+function info(L){return{titel:L.lied.titel||'',dauer:L.kopf.dauer,melodie:L.kopf.melodie,stimme:L.kopf.stimme,zeilen:L.kopf.start.length,gast:gast(L.lied,L.o)||undefined}}
 
-// o (nur Hörprobe und Tests): {stimme, melodie, G, D}
+// o: {gast}, dazu nur für Hörprobe und Tests {stimme, melodie, G, D}
 function bereite(lied,seed,o){o=o||{};
  if(AUS)return Promise.reject(fehler('aus','switched off'));
  if(Z.langsam)return Promise.reject(fehler('langsam','this device is too slow to sing'));
@@ -138,7 +142,9 @@ function stopp(sofort){var A=jetzt;if(sofort===true)tonAus();if(!A||A.vorbei||!c
 function null3(){return{T:0,G:0,D:0}}
 function mundBei(m,s,z){var x=(z-s.mund0)/.02,j=Math.floor(x);return j>=0&&j+1<m.length?(m[j]+(m[j+1]-m[j])*(x-j))/255:0}
 function bisher(h,z){var a=0,b=h.length;while(a<b){var c=a+b>>1;if(h[c][0]<=z)a=c+1;else b=c}return a}      // Zahl der Anschläge bis jetzt
-function lage(){var A=jetzt;if(!A)return null;if(A.davor&&!A.davor.vorbei&&ctx.currentTime<A.davor.bis)A=A.davor;var K=A.L.kopf;
+// Mit Gast gehört der Mund von T dem Boss, nicht Tullius
+function lage(){var R=lageT(),A=jetzt,g;if(!R||!A)return R;if(A.davor&&!A.davor.vorbei&&ctx.currentTime<A.davor.bis)A=A.davor;g=gast(A.L.lied,A.L.o);if(g){R.gast={id:g,mund:R.stimmen.T};R.stimmen.T=0}return R}
+function lageT(){var A=jetzt;if(!A)return null;if(A.davor&&!A.davor.vorbei&&ctx.currentTime<A.davor.bis)A=A.davor;var K=A.L.kopf;
  if(A.vorbei||ctx.currentTime>=A.bis)return{zeile:K.start.length-1,silbe:-1,mund:0,schlag:0,kette:0,schlagNr:0,ende:true,t:K.dauer,dauer:K.dauer,text:'',stimmen:null3(),schlaege:null3()};
  // Was man jetzt hört, wurde etwas früher abgeschickt (Bluetooth, Handy)
  var t=ctx.currentTime-Math.min(.3,ctx.outputLatency||0),R={zeile:-1,silbe:-1,mund:0,schlag:0,kette:0,schlagNr:0,ende:false,t:0,dauer:K.dauer,text:'',stimmen:null3(),schlaege:null3()};
