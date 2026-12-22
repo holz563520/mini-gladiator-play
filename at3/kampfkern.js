@@ -31,8 +31,10 @@ KK.ZUSATZ='arena-challenges';
 // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, kommt er als neue Katze (loewe-katze.js, Regeln aus katze-kampf.js). Erst beim ersten Löwenkampf geladen; Notausschalter ?l3b=0.
 // In Node lädt der Test über KK.ladeLoewe.
 KK.l3b=!/[?&]l3b?=0/.test(G.location&&G.location.search||'');
+// TF2d: Was wilde Raubkatzen (fangtier/katze.js) schon geladen haben, nicht noch einmal laden, sonst stünde ein zweiter Katzenkampf neben dem ersten
+KK.katzeDa=function(n){var C=G.KATZE,K=C&&C.K;return n==='katze'?!!C:n==='katze-koepfe'?!!(C&&C.COATS&&C.COATS.ocelot):n==='katze-kampf'?!!K:n==='katze-beinzug'?!!(K&&K.LD):false;};
 function loewe(listen){if(!KK.l3b||!listen.some(function(l){return (l||[]).some(function(u){return u&&u.kind==='lion';});}))return;
- if(!G.AT3LK){if(KK.ladeLoewe)KK.ladeLoewe();else if(imWorker){importScripts('loewe-katze.js?v='+v);G.AT3LK.KERN.concat(KK.wieFenster?KK.PROBE_LOEWE:[]).forEach(function(n){importScripts('../'+n+'.js?v='+v);});}else return;}
+ if(!G.AT3LK){if(KK.ladeLoewe)KK.ladeLoewe();else if(imWorker){importScripts('loewe-katze.js?v='+v);G.AT3LK.KERN.concat(KK.wieFenster?KK.PROBE_LOEWE:[]).forEach(function(n){if(!KK.katzeDa(n))importScripts('../'+n+'.js?v='+v);});}else return;}
  if(!G.AT3LK.start())throw new Error('loewe-katze.js: Katzendateien fehlen');}
 // TF2a (TIERFANG_FAHRPLAN.md): wilde Tiere (fangtier.js, Klassen in fangtier/). Klassen- und Tierdateien kommen erst, wenn eine Klasse gebraucht wird. In Node lädt der Test über KK.ladeFang(pfad ab dist/).
 var fangDa={};
@@ -40,7 +42,7 @@ function fangtier(namen){var lade=function(n){if(fangDa[n])return;if(KK.ladeFang
  if(!G.AT3FANGTIER){lade('at3/fangplatz');lade('at3/fangtier');}var F=G.AT3FANGTIER;if(!F)throw new Error('fangtier.js fehlt');if(F.AUS)throw new Error('fangtier.js ist aus (?tf2=0)');
  // Was andere Teile (Kartenblätter, Löwe) schon geladen haben, nicht noch einmal laden
  if(G.BAER)fangDa.baer=1;if(G.BAER&&G.BAER.COATS&&G.BAER.COATS.brown)fangDa['baer-koepfe']=1;if(G.GLADI_BODEN)fangDa['gladiator-boden']=1;
- if(G.KATZE)fangDa.katze=1;if(G.KATZE&&G.KATZE.COATS&&G.KATZE.COATS.ocelot)fangDa['katze-koepfe']=1;if(G.KATZE&&G.KATZE.K)fangDa['katze-kampf']=1;
+ ['katze','katze-koepfe','katze-kampf','katze-beinzug'].forEach(function(n){if(KK.katzeDa(n))fangDa[n]=1;});
  namen.forEach(function(k){var n=F.NAME[k];if(!n)throw new Error('fangtier: Klasse '+k+' gibt es nicht');if(!(G.AT3FANGART&&G.AT3FANGART[n]))lade('at3/fangtier/'+F.DATEI[n]);G.AT3FANGART[n].dateien.kern.forEach(lade);});return F;}
 // wunsch: ein Tier {klasse, sorte, seed, stufe} oder eine Liste → Kämpfer oder Liste
 KK.fangtier=function(w){vorbereiten();var L=[].concat(w),r=L.map(fangtier(L.map(function(x){return x.klasse;})).erzeuge);return Array.isArray(w)?r:r[0];};
