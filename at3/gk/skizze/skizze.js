@@ -94,7 +94,7 @@ function felder(g, x, y, b, G, sx, sy, land) {           // gelbe und grüne Äc
 SK.kram = kram; SK.felder = felder;
 // Thomas, 22.12.2026: Städte und Handelswege sind wichtig, Äcker nicht. Darum keine Felder, Weiden und Weinberge mehr auf der Karte, Orte größer (je Größe G2 bis G7), Hauptstraßen und Seewege deutlich.
 // ?gk1f=0 zeigt den alten Stand der Skizze (auch für den Vergleich in tests/at3-gk0.cjs).
-SK.WICHTIG = GK.schalter('1f'); SK.ORTMASS = SK.WICHTIG ? [0, 0, .5, .62, .86, 1.02, 1.3, 1.6] : [0, 0, .34, .4, .56, .66, .9, 1.15]; SK.ORTRAND = [9, 4, 2, 2]; SK.ORTAB = SK.WICHTIG ? [6, 4, 3, 2] : [7, 4, 3, 2];
+SK.WICHTIG = GK.schalter('1f'); SK.ORTMASS = SK.WICHTIG ? [0, 0, .3, .38, .5, .62, .78, .96] : [0, 0, .34, .4, .56, .66, .9, 1.15]; SK.ORTRAND = [9, 4, 2, 2]; SK.ORTAB = SK.WICHTIG ? [6, 4, 3, 2] : [7, 4, 3, 2];
 const KLEIN = { ruine: /-ruins|-theatre/, muehle: /-watermill/, mine: /-mine-/, leuchtturm: /-lighthouse/ };      // dafür gibt es eigene Bilder (bild/kleinbauten.webp)
 const FELDBILD = /fields|pastures|vineyards|olive-grove|obstwiese|schoepfrad|cemetery/;
 // Holzschilder je Zone (Startsprüche, englisch wie im Spiel), solange ein Biom keine eigenen hat

@@ -39,7 +39,7 @@ function rechner(b){return{MASS:MASS,TAU:Math.PI*2,hs:hs,rau:rau,zufall:zufall(b
 // ── Laden der Kartendatei auf der Seite ──
 function lade(id){if(LISTE.indexOf(stamm(id))<0||aus(id)||KARTEN[id]||!G.document)return Promise.resolve();return an[id]||(an[id]=new Promise(function(ja){var s=document.createElement('script');s.src=basis+'kampfkarte/'+id+'.js'+version;s.onload=ja;
  s.onerror=function(){an[id]=null;console.warn('Kampfkarte fehlt: '+id);ja()};document.head.appendChild(s)}))}
-var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,'')||'',version=(hier.match(/\?.*$/)||['?v=327c39b8'])[0];
+var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,'')||'',version=(hier.match(/\?.*$/)||['?v=9ab4789f'])[0];
 
 // ── Werkzeugkasten zum Malen (Hintergrundkern): alles aus kampfplatz.js, dazu Umriss, Schlagschatten, ausgefranste Übergänge ──
 function hilfe(b,tx){var H=Object.assign(G.AT3KAMPFPLATZ.hilfe({seed:b.seed},tx),rechner(b));H.b=b;delete H.ringpunkt;delete H.reihen;delete H.oval;

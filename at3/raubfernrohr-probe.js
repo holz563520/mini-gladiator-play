@@ -1,0 +1,25 @@
+// WAS DIE DATEI TUT: Bedienung der Probeseite raubfernrohr-probe.html (RAUBZUG_FAHRPLAN.md RZ3): sucht zu Betrieb, Bewachung und Anführer einen echten Posten der Testwelt, rechnet Ziel und Gegner mit
+// betriebe.js (RZ0), dazu einen Trupp echter 1.0-Gladiatoren, ruft AT3RAUBFERNROHR.zeige und zeigt die Antwort. Kein Spielstand.
+'use strict';
+(function(){
+var R=window.AT3RAUBFERNROHR,FP=window.AT3FANGPLATZ,BP=window.AT3BETRIEBPLATZ,BE=window.AT3BETRIEBE,$=function(i){return document.getElementById(i)},V='9ab4789f',SEED=563520,saat=1,H=null,C=null;
+var MODULE=['data','household','management','scout','sim','benchmark','school','world','weapon-art','schild-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','arena-core','face-shots','outside-core','outside-art','outside-leader','outside-notorious','bosses-1','bosses-2','bosses-3','bosses-4','bosses-5'];
+var NAME={2:'Strand',3:'Wüste',4:'Steppe',5:'Wald',6:'Sumpf',7:'Tundra',8:'Gebirge',9:'Schnee',13:'Grasland',14:'Savanne',15:'Mittelmeer-Busch',16:'Regenwald',17:'Mangroven'};
+var HEIM={'iron-mine':8,'copper-mine':8,'tin-mine':7,'silver-mine':8,'gold-wash':13,'sulphur-pit':3,quarry:4,'marble-quarry':15,woodcutter:5,'resin-tapper':5,charcoal:5,fisher:13,'sea-fishery':2,'reed-cutter':6,'peat-cut':6,'salt-pan':2,hunter:5,trapper:9,'olive-grove':15,vineyard:15,'sheep-farm':4,'cattle-ranch':14};
+function gross(id){return id.split('-').map(function(w){return w[0].toUpperCase()+w.slice(1)}).join(' ')}
+function posten(id,stufe,boss){for(var zelle=saat*1000,i=0;i<200000;i++,zelle++){var p={id:id,nr:1,zelle:zelle,arb:1+zelle%6,x:0,y:0};if(BE.wachen(SEED,p).stufe===stufe&&BE.hatBoss(SEED,p)===boss)return p}throw new Error('kein Posten')}
+function ziel(){var id=$('betrieb').value,st=+$('stufe').value,p=posten(id,st,st>0&&$('boss').value==='ja'),n=$('zeit').value==='nacht',v=+$('vorrat').value,z=BE.ziel(SEED,p,4,{id:'o4',name:'Mootitby'},{name:'Old Marlo '+gross(id),tag:3,nacht:n,auffall:+$('auffall').value,gefallen:[]});
+ z.waren.concat(z.tiere).forEach(function(e,i){e.jetzt=v===2?e.voll:v?Math.max(1,Math.floor(e.voll*(.5-i*.12))):0});return z}
+function platz(){var o=$('ort').value==='pass'?HEIM[$('betrieb').value]||13:+$('ort').value;return{biom:o,wasser:0,strasse:0,wald:o===5||o===16?2:1,fels:o===8?2:1,schnee:o===9?1:0,zeit:$('zeit').value,seed:saat*7919,neben:0,g:FP.GROSS}}
+function trupp(n,q){var M=window.MG,s=M.s,alt=s.rng,L=[];s.rng=90210+saat;for(var i=0;i<n;i++){var g=M.makeGladiator(q,false);g.id='rzp-'+saat+'-'+i;g.enemyGear={weapon:M.makeItem('weapon',['gladius','spear','axe','trident','club'][i%5],1,'metal'),secondary:null,shield:i%2?null:M.makeItem('shield',i%4?'roundshield':'scutum',1),armor:{}};g.equipment={weapon:null,secondary:null,shield:null,armor:{}};
+  for(var j=0;j<12;j++){var f=(33+14*q)/Math.max(1,M.power(g));if(Math.abs(f-1)<.02)break;for(var k in g.stats)if(typeof g.stats[k]==='number')g.stats[k]=Math.max(3,Math.min(99,Math.round(g.stats[k]*Math.max(.7,Math.min(1.5,f)))))}L.push({g:g,hp:100})}s.rng=alt;return L}
+function auftrag(x){return Object.assign({platz:platz(),ziel:ziel(),trupp:trupp(+$('mann').value,+$('guete').value),seed:SEED,auffall:!!+$('auffall').value,bisNacht:3500,H:H,C:C},x||{})}
+function setze(o){for(var k in o)if(k==='saat')saat=o[k];else $(k).value=o[k]}
+function los(x){window.RF_ANTWORT=undefined;return R.zeige(window.RF_AUFTRAG=auftrag(x)).then(function(w){window.RF_ANTWORT=w;$('aus').textContent=gross($('betrieb').value)+': Antwort „'+w+'“';return w})}
+$('los').onclick=function(){los()};$('naechste').onclick=function(){var s=$('betrieb');s.selectedIndex=(s.selectedIndex+1)%s.options.length;los()};$('ort2').onclick=function(){saat++;los()};
+window.RF_PROBE={setze:setze,auftrag:auftrag,ziel:ziel,los:los,SEED:SEED};
+function skript(n){return new Promise(function(ja,nein){var s=document.createElement('script');s.src='../'+n+'.js?v='+V;s.onload=function(){if(n==='data'&&!window.MG.ui)window.MG.ui={getPage:function(){return'arena'},render:function(){},click:function(){},notify:function(){},modal:function(){},close:function(){},open:function(){}};ja()};s.onerror=function(){nein(new Error(n+'.js fehlt'))};document.body.appendChild(s)})}
+(async function(){try{BP.LISTE.forEach(function(id){$('betrieb').add(new Option(gross(id),id))});$('ort').add(new Option('passend zum Betrieb','pass'));FP.BIOME.forEach(function(k){$('ort').add(new Option(NAME[k]||k,k))});
+ var j=await Promise.all(['daten/handlungen.json','daten/angriffziel.json'].map(function(f){return fetch(f+'?v='+V).then(function(r){return r.json()})}));H=j[0];C=j[1];await Promise.all([BE.bereit,window.AT3BERUECHTIGT.bereit]);
+ for(var i=0;i<MODULE.length;i++)await skript(MODULE[i]);var M=window.MG;M.persist=function(){return true};var o=M.s.options=M.s.options||{};o.sound=false;o.music=false;M.s.battle=null;['los','naechste','ort2'].forEach(function(i){$(i).disabled=false});$('aus').textContent='Bereit.';window.RF_BEREIT=true}catch(e){$('aus').textContent='Fehler: '+e.message;window.RF_FEHLER=String(e.stack||e)}})();
+})();
