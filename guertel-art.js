@@ -40,7 +40,10 @@ function nieten(z,y,ab,c,b){for(var x=-9;x<=8;x+=ab)z.r(x,y,b||1,b||1,c)}
 function platten(z,y,h,b,c){for(var x=-10;x+b<=11;x+=b+1){var w=Math.min(b,10-x);z.r(x,y,w,h,c);z.r(x,y,w,1,hell(c,.4));z.r(x,y,1,h,hell(c,.2));z.r(x,y+h-1,w,1,tief(c,.35))}}
 function reifen(z,n,y,h,c,kante,breit){for(var i=n-1;i>=0;i--){var w=20+i*(breit||1)*2,yy=y+i*h;z.r(-w/2-1,yy,w+2,h+2,z.f.k);z.r(-w/2,yy,w,h+1,c);z.r(-w/2,yy+h,w,1,tief(c,.35));z.r(-w/2,yy,w,1,kante)}}
 function huefte(z,y,l,c,kante,d){[-12,6].forEach(function(x,i){z.teil('platte',i,y);z.r(x-1,y-1,8,l+2,z.f.k);z.r(x,y+l,6,2,z.f.k);z.r(x,y,6,l,c);z.r(x,y,6,1,kante);z.r(x,y,1,l,kante);z.r(x+5,y+1,1,l-1,tief(c,.22));z.r(x,y+l-1,6,1,kante);z.r(x+1,y+l,4,1,kante);z.r(x+3,y+2,1,l-4,tief(c,.3));z.r(x+2,y+2,1,l-4,hell(c,.25));if(d)d(x)});z.teil('band')}
-var P={mix:mix,hell:hell,tief:tief,band:band,riemen:riemen,schnalle:schnalle,kreis:kreis,scheibe:scheibe,sonne:sonne,nieten:nieten,platten:platten,reifen:reifen,huefte:huefte};
+// Kette im Bogen von x0 nach x1, Anfang bei y, tiefster Punkt y+tiefe: Glieder von drei Punkten, dazwischen ein dunkler Ring; die Linie bleibt auch im Steilen geschlossen
+function kette(z,x0,x1,y,tiefe,c){var L=[],u,i,px=null,py=null;for(i=0;i<=120;i++){u=i/120;var X=Math.round(x0+(x1-x0)*u),Y=Math.round(y+tiefe*4*u*(1-u));if(X!==px||Y!==py){L.push([X,Y]);px=X;py=Y}}
+ L.forEach(function(p){z.r(p[0]-1,p[1],3,3,z.f.k)});L.forEach(function(p,i){var m=i%4;if(m===3)z.r(p[0],p[1],1,2,tief(c,.4));else{z.r(p[0],p[1],1,2,tief(c,.12));z.r(p[0],p[1],1,1,hell(c,m===1?.4:.15))}})}
+var P={kette:kette,mix:mix,hell:hell,tief:tief,band:band,riemen:riemen,schnalle:schnalle,kreis:kreis,scheibe:scheibe,sonne:sonne,nieten:nieten,platten:platten,reifen:reifen,huefte:huefte};
 
 // ── Die 21 Grundgürtel (Entwurf: prototypes/guertel/entwurf.js), Reihenfolge = Güte 0 bis 6 ──
 var G={
