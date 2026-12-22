@@ -77,3 +77,30 @@ html.vb3 #ws5 .ws5nah{width:36%}
  html.vb3 #ws5{left:auto;top:var(--vbO);width:min(440px,54%);height:auto}
 }
 html.vb3.ws5offen #ludus4 .awFight{display:none}   /* wie bei jeder anderen Karte: solange der Laden offen ist, liegt FIGHT nicht daneben */
+/* VB3b Karten auf der Weltkarte (html.vb3b, aus mit ?vb3b=0): das Blatt aus VB2 als eine Karte wie im Ludus. Nur Kästen mit .vbEins sind zu sehen (vollbild-weltkarten.js).
+   Der Rahmen liegt auf den Kästen und zwei stehenden Leisten, nicht auf main: main liegt unter der Karte (z-index -1). */
+html.vb3b{--vbR:max(8px,env(safe-area-inset-right));--vbL:max(8px,env(safe-area-inset-left));--vbU:max(8px,env(safe-area-inset-bottom));--vbO:max(8px,env(safe-area-inset-top))}
+html.vb3b.vbBlatt[data-vbsicht=welt] main{left:var(--vbL);right:var(--vbR);bottom:var(--vbU);width:auto;max-width:560px;margin:0 auto;max-height:62%;box-sizing:border-box;border:0;scroll-padding:10px 0}
+html.vb3b.vbBlatt[data-vbsicht=welt] main>:not(.vbEins):not(#welt):not(#vbBlattKopf),html.vb3b.vbBlatt[data-vbsicht=welt] #welt>:not(.vbEins):not(#weltCv):not(#fpRahmen){display:none!important}
+html.vb3b.vbBlatt[data-vbsicht=welt] main::before,html.vb3b.vbBlatt[data-vbsicht=welt] main::after{content:"";display:block;position:sticky;z-index:3;height:3px;background:var(--papier2);border:3px solid var(--rand)}
+html.vb3b.vbBlatt[data-vbsicht=welt] main::before{top:0;border-bottom:0}
+html.vb3b.vbBlatt[data-vbsicht=welt] main::after{bottom:0;border-top:0;clear:both}
+html.vb3b.vbBlatt[data-vbsicht=welt] main>.papier{border:solid var(--rand);border-width:0 3px;box-shadow:inset 3px 0 0 var(--papier2),inset -3px 0 0 var(--papier2);padding:2px 12px 6px;overflow-wrap:anywhere}
+html.vb3b.vbBlatt.vbFenster #welt{border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+html.vb3b #vbBlattKopf{float:right;top:6px;height:44px;width:44px;margin:0 6px 0 6px;border:0;box-shadow:none}
+html.vb3b #vbBlattKopf .vbZu{display:block;width:44px;min-width:44px;height:44px;margin:0;padding:0;background:var(--papier)}
+html.vb3b #welt>.karte{margin:4px 0}
+html.vb3b #welt>#karte.vbEins:not(:empty)+#weltInfo.vbEins:not(:empty){border-top:2px solid var(--papier2);padding-top:6px;margin-top:8px}
+html.vb3b.vbZiel[data-vbsicht=welt] main::before,html.vb3b.vbZiel[data-vbsicht=welt] main::after,html.vb3b.vbZiel #vbBlattKopf,html.vb3b.vbZiel .vbEins{display:none!important}
+html.vb3b.vbZiel[data-vbsicht=welt] main>.papier{border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+html.vb3b.vbBlatt[data-vbsicht=welt] #nahKarte{max-width:min(340px,calc(100% - 56px))}   /* neben dem ×, nicht darunter */
+html.vb3b #zielDwiBox{align-items:flex-end;padding:var(--vbO) var(--vbR) var(--vbU) var(--vbL)}
+html.vb3b #zielDwiBox .arena-frage-box{max-width:560px;max-height:62%;box-sizing:border-box;padding:8px 12px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+html.vb3b #zielDwi h3{margin:4px 0 6px;color:var(--blut);font-weight:normal;font-size:22px}
+html.vb3b #zielDwi .reihe{display:block;width:100%;text-align:left;margin:6px 0 0}
+html.vb3b #zielDwi .reihe small{display:block}
+@media (orientation:landscape){
+ html.vb3b.vbBlatt[data-vbsicht=welt] main{left:auto;margin:0;width:min(420px,50%);max-height:calc(100% - var(--vbO) - 58px - var(--vbU))}
+ html.vb3b #zielDwiBox{justify-content:flex-end}
+ html.vb3b #zielDwiBox .arena-frage-box{width:min(420px,50%);max-height:100%}
+}

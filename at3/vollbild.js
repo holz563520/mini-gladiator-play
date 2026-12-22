@@ -79,7 +79,7 @@ function verlauf(a){if(a==='welt'&&!wahlOffen()&&ludusDa()){if(imVerlauf||erwart
 function blattZeige(an){if(!blatt)return;an=!!an;if(an!==H.classList.contains('vbBlatt')){H.classList.toggle('vbBlatt',an);if(an)main.scrollTop=0}}
 VB.blatt=function(an){if(an!=null&&V2)blattZeige(an);return H.classList.contains('vbBlatt')};
 function wechsel(a){if(VB.ansicht===a||!V2||!VB.ansicht){anwenden();return}
- VB.ansicht=a;if(a==='ludus')blattZeige(false);verlauf(a);rollZiel=null;blendeAn(a,function(){anwenden();if(rollZiel&&a==='welt'){try{sv.call(rollZiel,{block:'start'})}catch(x){}}rollZiel=null})}
+ VB.ansicht=a;if(a==='ludus'){blattZeige(false);tippT=-1e9}verlauf(a);rollZiel=null;blendeAn(a,function(){anwenden();if(rollZiel&&a==='welt'){try{sv.call(rollZiel,{block:'start'})}catch(x){}}rollZiel=null})}
 function vb2Start(){
  blende=d.createElement('div');blende.id='vbBlende';blende.setAttribute('aria-hidden','true');d.body.appendChild(blende);
  blatt=main;blattKopf=d.createElement('div');blattKopf.id='vbBlattKopf';blattKopf.innerHTML='<button type="button" class="vbZu" aria-label="Close">×</button>';main.insertBefore(blattKopf,main.firstChild);
@@ -91,7 +91,7 @@ function vb2Start(){
   if(!imVerlauf)return;imVerlauf=false;menue(false);if(VB.ansicht==='welt'){gewollt='ludus';wechsel(wirklich())}});
  // Antippen (nicht Wischen) merkt sich die Zeit: ändert sich danach ein Kasten der Welt, geht das Blatt auf
  var px=0,py=0;d.addEventListener('pointerdown',function(e){px=e.clientX;py=e.clientY},true);
- d.addEventListener('pointerup',function(e){if(blattKopf.contains(e.target))return;if(Math.abs(e.clientX-px)+Math.abs(e.clientY-py)<8)tippT=performance.now()},true);
+ d.addEventListener('pointerup',function(e){if(blattKopf.contains(e.target)||heim.contains(e.target))return;if(Math.abs(e.clientX-px)+Math.abs(e.clientY-py)<8)tippT=performance.now()},true);
  if(window.MutationObserver)new MutationObserver(function(L){if(VB.ansicht!=='welt'||mission()||performance.now()-tippT>TIPP_MS)return;
   for(var i=L.length-1;i>=0;i--){var e=L[i].target;if(e.nodeType!==1)e=e.parentElement;if(!e||e===blattKopf||e.id==='weltCv'||e.closest('#ludus4')||e.closest('#welt>.kopf'))continue;
    if(L[i].type==='attributes'&&e.hidden)continue;var zu=!H.classList.contains('vbBlatt');blattZeige(true);if(zu){var z=e===main||e.id==='welt'?null:e.closest('#welt>*,main>*');if(z)try{sv.call(z,{block:'start'})}catch(x){}}return}
