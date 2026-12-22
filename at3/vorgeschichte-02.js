@@ -4,7 +4,7 @@
 //  8,0 fahrt   die Münze ist die Sonne: Blick senkt sich auf die Dächer, durch die Gasse unter den Tüchern hindurch bis vors Podest (VGMARKT.fahrt, auch für Sequenz 10)
 // 14,2 kreis   Kreisfahrt um den Jungen in Ketten
 // 16,6 zaehne  eine Hand zieht ihm die Lippe hoch, eine zweite zählt
-// 18,6 handel  weiter im Kreis, hinter ihm: Hände, Zahlen, SOLD 40 · Reißschwenk zum Maultier, SOLD 65 · hinter den Käufer: Rücken, Ringe, Hand · er schnippt, die Kamera steigt mit der Münze, bis sie vor der Sonne steht
+// 18,6 handel  weiter im Kreis, hinter ihm: Hände, Zahlen, SOLD 40 · Reißschwenk zum Esel, SOLD 65 · hinter den Käufer: Rücken, Ringe, Hand · er schnippt, die Kamera steigt mit der Münze, bis sie vor der Sonne steht
 // 28,45 fall   dieselbe Münze, andere Welt: leere Arena im grauen Morgen. Sie fällt; 30,6 verstummt das Lied; 30,72 liegt sie im Sand. Ein Schatten schiebt sich darüber: hier setzt Sequenz 3 an (VGFALL).
 // Sequenz 3 übernimmt das letzte Bild mit VGFALL.bild(P,t) (t in Sekunden seit 28,45; Ende 3,55).
 (()=>{
@@ -28,9 +28,9 @@ function muenzeBild(t){puffer();const n=NAEHE(t).d*(VG.hoch()?1:.62),w=VG.RUHIG?
 // ---------- 2 bis 5 · Markt, t = Sekunde im Lied ----------
 const KR=bahn([[13.2,{w:-.3,r:142,h:40,z:45}],[14.4,{w:-.06,r:132,h:47,z:47}],[16.6,{w:.98,r:116,h:56,z:51}],[18.6,{w:2.86,r:150,h:80,z:47}],[20.3,{w:3.5,r:166,h:94,z:46}],[21.2,{w:4.4,r:150,h:62,z:48}]]);
 const kreis=t=>{const k=KR(t);return {x:8+Math.sin(k.w)*k.r,y:k.h,z:2+Math.cos(k.w)*k.r,tx:8,ty:k.z,tz:2};};
-// nach dem Kreis: am Podest vorbei zum Maultier, zurück hinter den Käufer, an die Hand
+// nach dem Kreis: am Podest vorbei zum Esel, zurück hinter den Käufer, an die Hand
 const HAND=[5,18.5,150],MAUL=[-108,33,80];
-const WEG=bahn([[20.98,{x:-72,y:46,z:96,tx:-112,ty:33,tz:76}],[21.35,{x:-28,y:32,z:178,tx:-94,ty:14,tz:78}],[23.15,{x:-33,y:33,z:170,tx:-95,ty:16,tz:78}],[24.3,{x:18,y:58,z:262,tx:0,ty:40,tz:100}],[25.2,{x:14,y:44,z:212,tx:5,ty:30,tz:140}],[26.05,{x:9.5,y:29,z:179,tx:7.2,ty:23,tz:150}],[27.2,{x:9,y:28,z:177,tx:7,ty:23.4,tz:150}]]);
+const WEG=bahn([[20.98,{x:-72,y:46,z:96,tx:-112,ty:33,tz:76}],[21.35,{x:-28,y:32,z:179,tx:-98,ty:14.5,tz:78}],[23.15,{x:-33,y:33,z:171,tx:-99.5,ty:17,tz:78}],[24.3,{x:18,y:58,z:262,tx:0,ty:40,tz:100}],[25.2,{x:14,y:44,z:212,tx:5,ty:30,tz:140}],[26.05,{x:9.5,y:29,z:179,tx:7.2,ty:23,tz:150}],[27.2,{x:9,y:28,z:177,tx:7,ty:23.4,tz:150}]]);
 const mische=(a,b,k)=>{const o={};for(const q of ['x','y','z','tx','ty','tz'])o[q]=mix(a[q],b[q],k);return o;};
 // Reißschwenk: Standort und Blickwinkel getrennt gleiten lassen, sonst springt der Blick, wenn der Zielpunkt dicht an der Kamera vorbeizieht
 const winkel=c=>[Math.atan2(c.x-c.tx,c.z-c.tz),Math.atan2(c.y-c.ty,Math.hypot(c.x-c.tx,c.z-c.tz))];
@@ -58,8 +58,9 @@ const RUFE=[[18.64,2,'12'],[18.98,3,'18'],[19.3,4,'25'],[19.62,3,'31'],[19.94,4,
 // Wer ruft: jedes Mal der Bieter, der gerade am besten links neben ihm im Bild steht, nie zweimal hintereinander derselbe
 function bieterWaehlen(){puffer();let alt=-1;for(const r of RUFE){P.frei({brenn:.93,...kamera(r[0]+.25)});let b=-1,g=9;K.bieter.forEach((q,i)=>{const p=P.ort(q.x,64,q.z,[0,0,0]),d=p[2]>20?Math.abs(p[0]/P.w-(VG.hoch()?.2:.34)):9;if(i!==alt&&d<g){g=d;b=i;}});alt=r[1]=b;}}
 function rufeMalen(t){for(const [a,i,s] of RUFE){const l=s==='40',u=t-a;if(u<0||u>(l?.95:.7))continue;const b=K.bieter[i],p=P.ort(b.x,64+u*26,b.z,[0,0,0]);if(p[2]<20)continue;const x=Math.max(B.W*.13,p[0]/P.w*B.W),y=p[1]/P.h*B.H,k=(u<.1?mix(.4,1.25,u/.1):mix(1.25,1,sm((u-.1)/.12)))*B.W/390*(VG.hoch()?1:.62);VG.flach();{const n=RUFE.find(r=>r[0]>a);G.globalAlpha=(1-sm(rampe(u,l?.6:.42,l?.95:.7)))*(n?1-sm(rampe(t,n[0]-.05,n[0]+.08)):1);}/* die nächste Zahl löscht die vorige */G.font=Math.round((l?104:68)*k)+'px "AT3 Text",monospace';G.textAlign='center';G.textBaseline='middle';const q=Math.max(2,Math.round(3*k));G.fillStyle='#1d0f0a';for(const [dx,dy] of [[-q,0],[q,0],[0,-q],[0,q],[q,q*1.6]])G.fillText(s,Math.round(x+dx),Math.round(y+dy));G.fillStyle=l?'#ffd35a':'#fff2d2';G.fillText(s,Math.round(x),Math.round(y));VG.flach();}}
-function markt(t){puffer();const k=kamera(t),m=muenzeOrt(t),rk=t>20.35?Math.PI*sm(rampe(t,20.38,20.62)):0;
- K.malen(P,{brenn:.93,...k},{schildDreh:rk,schildRuck:rk>0?Math.sin(rampe(t,20.4,20.9)*Math.PI)*3:0,maul:{verkauft:t>20.5,kau:t<22.35||t>23,ohr:Math.sin(t*3)*.12+Math.sin(rampe(t,22.62,22.98)*Math.PI*2)*.7,lid:sm(rampe(t,21.6,21.66))*(1-sm(rampe(t,21.72,21.8))),zwinker:sm(rampe(t,22.62,22.7))*(1-sm(rampe(t,22.96,23.06))),nick:sm(rampe(t,22.6,22.74))*(1-sm(rampe(t,22.86,23.08)))*.5},junge:t<GIPFEL-1,
+/* quer rückt die Kamera an den Esel heran, sonst ist sein Name zu klein und der Preis liegt unter den Untertiteln */const querEsel=t=>VG.hoch()?0:sm(rampe(t,20.98,21.4))*(1-sm(rampe(t,23.2,23.8)));
+function markt(t){puffer();const k0=kamera(t),qe=querEsel(t),k=qe>0?{...k0,brenn:mix(k0.brenn||.93,1.03,qe),ty:k0.ty-3*qe}:k0,m=muenzeOrt(t),rk=t>20.35?Math.PI*sm(rampe(t,20.38,20.62)):0;
+ K.malen(P,{brenn:.93,...k},{nahfrei:t>20.95&&t<24.2?52:0,schildDreh:rk,schildRuck:rk>0?Math.sin(rampe(t,20.4,20.9)*Math.PI)*3:0,maul:window.VGESEL?.auftritt2(t)||{verkauft:t>20.5},junge:t<GIPFEL-1,
   vor:Q=>{if(m)R.muenze(Q,m.p,[Math.sin(.4)*Math.sin(m.w),Math.cos(m.w),Math.cos(.4)*Math.sin(m.w)],[1,0,.2],2.5+sm(rampe(t,WURF+.2,GIPFEL))*1.6,draussen);if(t>20.9&&t<WURF+.8){handMalen(Q,t);kaeuferMalen(Q,t);}}});
  // Staub in der Sonne
  const C=P.C;for(let i=0;i<44;i++){const w=hsh(i)*TAU+K.T*.05,r=16+hsh(i*3)*90,y=C[1]-40+((hsh(i*7)*90+K.T*(3+hsh(i*5)*5))%90);D.punkt(P,C[0]+Math.sin(w)*r,y,C[2]+Math.cos(w)*r,.42,0xffbfe6fb,.4);}
@@ -115,22 +116,22 @@ function fallBild(Q,t,o={}){const k=FK(VG.RUHIG?AUF+.7:t),y=hoeheM(t),u=t-AUF,m=
 VG.seq02={kamera,RUFE};window.VGFALL={ENDE:FALL_LANG,LAGE:LIEGT,AUF,kamera:t=>FK(t),arena:()=>AR,bild(Q,t,o){fallBild(Q,t,o);}};
 
 VG.sequenz({id:'02',lied:0,laden:['../sturz-fx.js','../gangarten.js','../koennen-stufen.js','vorgeschichte-dreh.js','vorgeschichte-bewegung.js','vorgeschichte-raum.js','vorgeschichte-markt.js'],klang:['crowd','cheer1','ooh2','laugh2','step','hitBlunt','cheer3'],
- saetze:['Long before you owned a ludus, the arena owned you.','You were eighteen. They sold you for forty silver. The mule cost more.'],
+ saetze:['Long before you owned a ludus, the arena owned you.','You were eighteen. They sold you for forty silver. The donkey cost more.'],
  vorab:()=>window.VGMARKT.bauen(),
  async bauen(){D=window.VGDREH;R=window.VGRAUM;K=window.VGMARKT;P=D.Puffer();HP=D.Puffer();await R.praegungVorab();await K.bauen();JUNG=K.aufs(VG.held.jung);bieterWaehlen();await VG.luft();
   HAUTK=R.toene('#c8966c',9,.2);HAUTH=R.toene(K.haendler.haut||'#b98660',9,.25);AERMEL=R.toene('#6e2028',9);BORTE=R.toene('#d8a838');PURPUR=R.toene('#6d3f86');GES=mk(160,104);GF=mk(160,104);
-  {const f=K.kerl({look:{skin:'#d2a27a',shade:'#9a6c4c',hair:'#8d8a86',style:1,beard:0}},{saat:21}),k=D.koerper(f.a.g,f.a,{nackt:true});k.fassen();const tuch=D.mantel(33);for(let i=0;i<140;i++)tuch.schritt(1/60,[10,0,-60]);KAEUFER={k,tuch,f};}await VG.luft();
+  {const f=K.kerl({look:{skin:'#d2a27a',shade:'#9a6c4c',hair:'#8d8a86',style:1,beard:0}},{saat:21}),k=D.koerper(f.a.g,f.a,{nackt:true});k.fassen();const tuch=D.mantel(33,{koerper:k});for(let i=0;i<140;i++)tuch.schritt(1/60,[10,0,-60]);KAEUFER={k,tuch,f};}await VG.luft();
   for(let i=0;i<130;i++)KORN.push({w:hsh(i*3.7)*TAU,r:3+hsh(i*5)*15,v:7+hsh(i*9)*17,l:.4+hsh(i)*.55,g:.16+hsh(i*2)*.3,c:[0xff6e889e,0xff8ca8c0,0xff4e6276][i%3]});
   AR=D.arena({sonne:2.4,himmel:['#77828f','#a3abb2','#c9cdca'],voll:0,saat:5});await VG.luft();for(const a of [AR.px,AR.bo])for(let i=0;i<a.length;i++){const c=a[i];if(!(c>>>24))continue;const r=c&255,g=c>>8&255,b=c>>16&255,l=(r*.35+g*.5+b*.15);a[i]=D.pack(mix(r,l,.42)*.94|0,mix(g,l,.42)*.97|0,Math.min(255,mix(b,l,.42)*1.08)|0);}
-  AR.fein=sandFein();for(const a of [AR.fein.d1,AR.fein.d2])for(let i=0;i<a.length;i++){const c=a[i],r=c&255,g=c>>8&255,b=c>>16&255,l=(r*.35+g*.5+b*.15);a[i]=D.pack(mix(r,l,.42)*.93|0,mix(g,l,.42)*.96|0,Math.min(255,mix(b,l,.42)*1.04)|0);}
+  {const e=K.esel();if(VG.TEST)await e;}AR.fein=sandFein();for(const a of [AR.fein.d1,AR.fein.d2])for(let i=0;i<a.length;i++){const c=a[i],r=c&255,g=c>>8&255,b=c>>16&255,l=(r*.35+g*.5+b*.15);a[i]=D.pack(mix(r,l,.42)*.93|0,mix(g,l,.42)*.96|0,Math.min(255,mix(b,l,.42)*1.04)|0);}
   // Hintergrund der Zähne: der Markt ohne ihn, einmal gemalt, unscharf vergrößert
   const q=D.Puffer();q.groesse(120,260);K.schritt(1/60);K.malen(q,{...kreis(16.6),brenn:1.1},{junge:false});HINTER=mk(60,130);/* grobe Pixel statt Unschärfe */const g=HINTER.getContext('2d');g.imageSmoothingEnabled=true;q.g.putImageData(q.im,0,0);g.drawImage(q.cv,0,0,60,130);},
  szenen:[
  {id:'muenze',len:8,an(){VG.raumLaut('menge',0,.1);VG.eigen('muenze',.55,.02);},schritt(t){mal('s1',t,.5,()=>VG.eigen('surren',.9));mal('s2',t,2.9,()=>VG.eigen('surren',1));mal('s3',t,5.2,()=>VG.eigen('surren',1.3));mal('satz',t,2.3,()=>VG.sag('Long before you owned a ludus, the arena owned you.',4.5));mal('blitz',t,7.5,()=>{VG.eigen('rueck',.3);VG.eigen('muenze',.4,.35);});mal('menge',t,7.4,()=>VG.raumLaut('menge',.75,.5));},malen:muenzeBild},
  {id:'fahrt',len:6.2,an(){/* Sequenz 10 stellt einen anderen aufs Podest */K.hinstellen(JUNG);K.spruch(2);K.spruch(3);VG.raumLaut('menge',.8,.4);VG.raumLaut('wind',.35,.3);VG.spiel('crowd',.5,.8);},schritt(t,dt){marktUhr(t+8,dt);for(const [i,a] of [3.2,3.72,4.16,4.62,5.0].entries())mal('t'+i,t,a-.1,()=>VG.eigen('tuch',.5));mal('w',t,4.6,()=>{VG.raumLaut('wind',.05,.5);VG.raumLaut('menge',1.05,.5);});},malen:t=>markt(t+8)},
  {id:'kreis',len:2.4,schritt(t,dt){marktUhr(t+14.2,dt);mal('lach',t,.9,()=>VG.spiel('laugh2',.4));},malen:t=>markt(t+14.2)},
- {id:'zaehne',len:2,an(){VG.raumLaut('menge',.55,.1);},schritt(t,dt){marktUhr(t+16.6,dt);mal('satz',t,.32,()=>VG.sag('You were eighteen. They sold you for forty silver. The mule cost more.',5.6));ZT.forEach((z,i)=>mal('z'+i,t,z,()=>VG.eigen('tick',.55)));},malen:zaehneBild},
+ {id:'zaehne',len:2,an(){VG.raumLaut('menge',.55,.1);},schritt(t,dt){marktUhr(t+16.6,dt);mal('satz',t,.32,()=>VG.sag('You were eighteen. They sold you for forty silver. The donkey cost more.',5.6));ZT.forEach((z,i)=>mal('z'+i,t,z,()=>VG.eigen('tick',.55)));},malen:zaehneBild},
  {id:'handel',len:9.85,an(){VG.raumLaut('menge',1.1,.1);},schritt(t0,dt){const t=t0+18.6;marktUhr(t,dt);RUFE.forEach(([a],i)=>mal('r'+i,t,a,()=>VG.eigen('tick',.3)));mal('sold',t,20.38,()=>{VG.spiel('hitBlunt',.9);VG.spiel('cheer1',.6,.1);B.wackel=.5;K.junge.f.haltung({m:{x:10,y:-29},o:{x:4,y:-28}});});mal('mc',t,20.95,()=>VG.spiel('cheer3',.8));
-   mal('still',t,22.3,()=>VG.raumLaut('menge',.3,.12));mal('sch',t,22.3,()=>VG.eigen('schnauben',.6));mal('zwi',t,22.68,()=>VG.eigen('tick',.5));mal('laut',t,23.15,()=>VG.raumLaut('menge',.8,.2));mal('klimp',t,25.68,()=>VG.eigen('muenze',.16));mal('weg',t,WURF-.01,()=>{VG.eigen('muenze',.75);VG.eigen('wirbel',1,.05);VG.raumLaut('menge',.12,.35);VG.raumLaut('wind',.7,.35);});},malen:t=>markt(t+18.6)},
+   mal('still',t,22.3,()=>VG.raumLaut('menge',.3,.12));mal('su1',t,20.95,()=>VG.eigen('summ',.1));mal('iah',t,22.76,()=>VG.eigen('iah',.42));mal('zwi',t,22.68,()=>VG.eigen('tick',.5));mal('laut',t,23.15,()=>VG.raumLaut('menge',.8,.2));mal('klimp',t,25.68,()=>VG.eigen('muenze',.16));mal('weg',t,WURF-.01,()=>{VG.eigen('muenze',.75);VG.eigen('wirbel',1,.05);VG.raumLaut('menge',.12,.35);VG.raumLaut('wind',.7,.35);});},malen:t=>markt(t+18.6)},
  {id:'fall',len:FALL_LANG,an(){VG.raumLaut('menge',0,.12);VG.raumLaut('wind',1,.15);VG.eigen('wirbel',.7);},schritt(t){mal('w2',t,1.0,()=>VG.eigen('wirbel',.6));mal('ruhe',t,30.5-GIPFEL,()=>VG.raumLaut('wind',0,.05));mal('auf',t,AUF,()=>{VG.eigen('sand',.8);B.wackel=.35;});},malen(t){puffer();fallBild(P,t);t<AUF?roll(Math.sin(t*1.7)*.16):zeigen();VG.rand(.62,true,P.w);VG.ton2('#fff6dc',1-sm(rampe(t,0,.3)));}}]});
 })();

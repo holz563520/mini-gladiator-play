@@ -1,7 +1,7 @@
 'use strict';
 // WAS DIE DATEI TUT: Räumliche Bausteine der Vorgeschichte (INTRO_FAHRPLAN.md, VB5-2), window.VGRAUM. Ergänzt vorgeschichte-dreh.js um alles, was man für einen begehbaren Ort braucht, im selben kleinen Bild mit Tiefenspeicher:
 // · bild(canvas) → Muster mit Verkleinerungsstufen (nichts flimmert in der Ferne), flaeche(P,ecken,uv,muster,o) = ebene Fläche mit richtiger Perspektive, auch wenn die Kamera hindurchfährt; kasten, haus.
-// · glied(P,…) = rundes Glied (Finger, Ärmel, Tierbein) mit Licht; hand(P,…) = Hand mit Ringen, deren Daumen schnippen kann; maultier(P,…) = das Maultier aus outside-wagon.js, dieselben Teile und Farben, mit Tiefe.
+// · glied(P,…) = rundes Glied (Finger, Ärmel, Tierbein) mit Licht; hand(P,…) = Hand mit Ringen, deren Daumen schnippen kann
 // · backen(…)/tafel(P,…) = Leute aus 1.0-Figuren, vorab ringsum abgenommen und als Tafel hingestellt, die sich mit der Kamera mitdreht. Kostet fast nichts, trägt eine Menschenmenge.
 // · muenze(P,…) = die Münze des Films: echte Scheibe mit Prägung und Spiegelung (Sequenz 2 und 10). kette(…) = durchhängende Kette.
 // Maße wie überall: ein Mann ist rund 90 hoch, y nach oben.
@@ -64,19 +64,6 @@ function hand(P,p,vor,hoch,r,haut,L,o={}){const {f,u,a}=achsen(vor,hoch),sp=o.li
  const d=o.daumen??0,ab=o.abspreiz??0,t0=W(.35,.6,-.35),t1=W(mix(1.15,.95,d),mix(1.02,1.42,d)+ab*.2,-.5-ab*.5),t2=W(mix(1.98,1.35,d),mix(1.12,2.25,d)+ab*.3,mix(-.18,-.42,d)-ab*.8);g(t0,t1,.36,.29,haut);g(t1,t2,.28,.23,haut);g([0,1,2].map(i=>mix(t1[i],t2[i],.72)+u[i]*.1*r),[0,1,2].map(i=>t2[i]+u[i]*.09*r),.17,.15,NAGEL);
  return {spitze,daumen:t2,W};}
 
-// ---------- Maultier ----------
-// Teile, Maße und Farben aus animal('maultier') in outside-wagon.js (dort flach, Blick nach rechts); hier bekommt jedes Teil eine Dicke. k = Einheiten je Punkt der Vorlage, dreh = Blickrichtung (0 = +x)
-let MT=null;function maultier(P,x,y,z,k,dreh,t,L,o={}){MT??={c:toene('#5a4636'),d:toene('#3f3126'),l:toene('#93887c'),h:toene('#2a1a10'),z:toene('#7a2a1e'),w:toene('#e9ddc0'),n:toene('#141012')};const s=1.15,c=Math.cos(dreh),q=Math.sin(dreh),V=(a,b,e)=>[x+(a*c+e*q)*k,y+b*k,z+(-a*q+e*c)*k],g=(a,b,ra,rb,ton,p)=>glied(P,V(...a),V(...b),ra*k,rb*k,ton,L,p),kau=o.kau?Math.sin(t*7)*.5+.5:0,nick=(o.nick||0),zuck=o.ohr||0,at=Math.sin(t*1.9)*.15,KO=[90,9,.16];
- for(const [lx,sd] of [[-8,-1],[-5.6,1],[6,-1],[8,1]]){const zz=sd*2.6;g([lx*s,12,zz],[lx*s+.3,6.4,zz],1.7,1.15,MT.d);g([lx*s+.3,6.4,zz],[lx*s,1.4,zz],1.05,.95,MT.d);g([lx*s,1.2,zz],[lx*s+.4,.8,zz],1.35,1.3,MT.h);}
- g([-7.6,16.4,0],[7.4,16.8,0],5.6+at,5.3+at,MT.c,{korn:KO});g([-6,14.4,0],[6,14.6,0],4.7+at,4.4,MT.l,{korn:KO});
- const sw=Math.sin(t*2.6)*1.4;g([-12.4,18.5,0],[-14.2,14,sw*.5],.8,.7,MT.d);g([-14.2,14,sw*.5],[-14.6,9.6,sw],.8,1.1,MT.h);
- const hx=18.4+nick*1.6,hy=27-nick*5,T=o.dreh||0,hz=v=>v;g([8.6,18.4,0],[15,25.4-nick*3,0],3.5,2.7,MT.c,{korn:KO});for(let i=0;i<13;i++){const u=i/12;g([mix(8,14.6,u)-1.4,mix(21.8,29,u)-nick*3*u,0],[mix(8,14.6,u)-2,mix(23.4,30.4,u)-nick*3*u,0],.7,.6,MT.d);}
- g([hx-2.4,hy+.7,0],[hx+1.5,hy-.8,0],3.1,2.7,MT.c,{korn:KO});g([hx+2,hy-1,0],[hx+4.6,hy-2.1,0],2.4,2.1,MT.l);g([hx+1.6,hy-3-kau*.5,0],[hx+4.1,hy-3.9-kau*.7,kau*.5],1.5,1.25,MT.l);
- for(const sd of [-1,1]){g([hx+5.9,hy-1.6,sd*.95],[hx+6,hy-1.6,sd],.42,.4,MT.n);g([hx+.2,hy+1.2,sd*2.35],[hx+.4,hy+1.15,sd*2.4],.78,.78,MT.w);const lid=Math.max(o.lid||0,sd>0?o.zwinker||0:0);/* zwinker: nur das Auge auf der linken Seite des Tiers */g([hx+.5,hy+1.1-lid*.1,sd*2.68],[hx+.62,hy+1.05,sd*2.7],.55,.5,MT.n);g([hx-.05,hy+1.95-lid*.72,sd*(2.5+lid*.12)],[hx+.75,hy+1.8-lid*.66,sd*(2.5+lid*.16)],.55+lid*.42,.5+lid*.42,lid>.5?MT.c:MT.d);if(lid>.6){g([hx-.75,hy+1.2,sd*3.4],[hx+.3,hy+.62,sd*3.66],.24,.26,MT.n);g([hx+.3,hy+.62,sd*3.66],[hx+1.35,hy+1.02,sd*3.36],.26,.22,MT.n);}/* Wimpernstrich */
-  const w=sd>0?zuck:-zuck*.4+Math.sin(t*1.7)*.12;g([hx-2.6,hy+3,sd*1.3],[hx-3-w*2,hy+7.5,sd*(1.9+w*3)],1.05,1.15,sd>0?MT.c:MT.d);g([hx-3-w*2,hy+7.5,sd*(1.9+w*3)],[hx-2.9-w*3,hy+11.6-Math.abs(w)*2.4,sd*(2.1+w*5)],1.15,.45,sd>0?MT.c:MT.d);g([hx-2.2-w*2,hy+6.6,sd*(1.9+w*3)],[hx-2.2-w*2.6,hy+9.6-Math.abs(w)*2,sd*(2+w*4)],.6,.4,MT.l);}
- // Decke (kein Halfter: Wunsch Thomas)
- g([-3,17.1,0],[2.6,17.2,0],5.72+at,5.7+at,MT.z,{ab:.03,bis:.97,korn:[6,5,.3]});return {maul:V(hx+5,hy-3,0),kopf:V(hx,hy,0)};}
-
 // ---------- Leute als Tafeln ----------
 const WN=16,BP=1.5;// Ansichten ringsum, Punkte je Einheit
 let BK=null;
@@ -85,7 +72,7 @@ function ansichten(k,L,nur,bp=BP){BK??=D.Puffer();const BW=Math.ceil(100*bp/4)*4
   let x0=BW,x1=0,y0=BH,y1=0;for(let y=0;y<BH;y++)for(let x=0;x<BW;x++)if(BK.c[y*BW+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}const bw=x1-x0+1,bh=y1-y0+1,d=new Uint32Array(bw*bh);for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)d[y*bw+x]=BK.c[(y+y0)*BW+x+x0];BK.ort(0,0,0,A0);o.push({w:bw,h:bh,d,ox:A0[0]-x0,oy:A0[1]-y0,bp});}return o;}
 const T0=[0,0,0];
 // p = {x,y,z,dreh,b: Ansichten}; hell, dunst wie bei flaeche
-function tafel(P,p,o={}){P.ort(p.x,p.y,p.z,T0);const Z=T0[2];if(Z<9)return;let i=Math.round((Math.atan2(P.C[0]-p.x,P.C[2]-p.z)-(p.dreh||0))/TAU*WN)%WN;if(i<0)i+=WN;let B=p.b[i];if(!B){for(let d=1;d<8&&!B;d++)B=p.b[(i+d)%WN]||p.b[(i-d+WN)%WN];if(!B)return;}
+function tafel(P,p,o={}){if(!p.b)return;P.ort(p.x,p.y,p.z,T0);const Z=T0[2];if(Z<9)return;let i=Math.round((Math.atan2(P.C[0]-p.x,P.C[2]-p.z)-(p.dreh||0))/TAU*WN)%WN;if(i<0)i+=WN;let B=p.b[i];if(!B){for(let d=1;d<8&&!B;d++)B=p.b[(i+d)%WN]||p.b[(i-d+WN)%WN];if(!B)return;}
  const s=P.f/Z/B.bp*(p.gr||1),x0=T0[0]-B.ox*s,y0=T0[1]-B.oy*s-(p.hub||0)*P.f/Z,{w,h,c,z}=P,X0=Math.max(0,Math.ceil(x0-.5)),X1=Math.min(w,Math.ceil(x0+B.w*s-.5)),Y0=Math.max(0,Math.ceil(y0-.5)),Y1=Math.min(h,Math.ceil(y0+B.h*s-.5));if(X0>=X1||Y0>=Y1)return;
  const du=o.dunst,dk=du?1-Math.exp(-Z*du[3]/1000):0,nah=cl((Z-20)/70),k8=Math.min(256,Math.round((o.hell??1)*(1-dk)*mix(.62,1,nah)*256)),rb=Math.round((du?.[2]||0)*dk)<<16|Math.round((du?.[0]||0)*dk),gg=Math.round((du?.[1]||0)*dk)<<8,is=1/s,sp=p.spiegel;
  for(let Y=Y0;Y<Y1;Y++){const r=((Y+.5-y0)*is|0)*B.w;let j=Y*w+X0;for(let X=X0;X<X1;X++,j++){if(Z>=z[j])continue;let u=(X+.5-x0)*is|0;if(sp)u=B.w-1-u;const q=B.d[r+u];if(!q)continue;z[j]=Z;c[j]=0xff000000|((Math.imul(q&0xff00ff,k8)>>>8)&0xff00ff)+rb|(Math.imul(q>>>8&255,k8)&0xff00)+gg;}}}
@@ -196,5 +183,5 @@ Object.assign(VG.EIGEN,{
  sand(A,z,t,v){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain(),o=A.createOscillator(),h=A.createGain();s.buffer=VG.rauschen(A,.5);f.type='bandpass';f.Q.value=.6;f.frequency.setValueAtTime(1500,t);f.frequency.exponentialRampToValueAtTime(420,t+.2);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.36);s.connect(f);f.connect(g);g.connect(z);s.start(t);o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);h.gain.setValueAtTime(v*.9,t);h.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(h);h.connect(z);o.start(t);o.stop(t+.22);},
  schnauben(A,z,t,v){for(const [d,l,k] of [[0,.2,1],[.24,.42,.8]]){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain(),m=A.createOscillator(),mg=A.createGain();s.buffer=VG.rauschen(A,.8);f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(700,t+d);f.frequency.linearRampToValueAtTime(260,t+d+l);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(v*k,t+d+.04);g.gain.linearRampToValueAtTime(0,t+d+l);m.frequency.value=27;mg.gain.value=v*k*.5;m.connect(mg);mg.connect(g.gain);s.connect(f);f.connect(g);g.connect(z);s.start(t+d);s.stop(t+d+l+.02);m.start(t+d);m.stop(t+d+l);}},
  tuch(A,z,t,v){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=VG.rauschen(A,.6);f.type='bandpass';f.Q.value=.5;f.frequency.setValueAtTime(350,t);f.frequency.linearRampToValueAtTime(1100,t+.16);f.frequency.linearRampToValueAtTime(300,t+.42);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.12);g.gain.linearRampToValueAtTime(0,t+.44);s.connect(f);f.connect(g);g.connect(z);s.start(t);}});
-window.VGRAUM={schein,bild,flaeche,kasten,glied,toene,hand,achsen,maultier,ansichten,tafel,kette,reif,muenze,praegung,praegungVorab,titelVorab,GOLD,RUBIN,SMAR,WN};
+window.VGRAUM={schein,bild,flaeche,kasten,glied,toene,hand,achsen,ansichten,tafel,kette,reif,muenze,praegung,praegungVorab,titelVorab,GOLD,RUBIN,SMAR,WN};
 })();
