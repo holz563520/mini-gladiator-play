@@ -10,16 +10,27 @@
 //   Turnier unter eigenen Leuten: wir = Sieger, die = Verlierer, w.eigene = 1. die nennt nur, wer aus Angebot oder Taten bekannt ist, die Liste kann also leer oder unvollständig sein.
 //   w bei Kämpfen: leb (Gesundheit der Überlebenden im Mittel), serie (+Siege oder −Niederlagen in Folge), n (eigene Kämpfer), aus (Ausgang der Jagd), tier (Art der Tiere, dann singt der Dichter ohne ihren Namen), knapp (gewonnen mit höchstens KNAPP Gesundheit). Übriges w steht an der Stelle in ereignisse().
 // Spielstand z.bd (optional) wie im Fahrplan, dazu m = Merkstellen (was schon gemeldet ist) und serie; nur für diese Datei. Ein alter Spielstand beginnt ab jetzt, nichts Altes wird nachgemeldet.
-// Befehle: bardeTopf {} (ganzes Gold aus dem Topf in die Kasse, der Rest bleibt) · bardeStill {an:0|1} (schweigt für den laufenden Spieltag). Der Topf füllt sich erst mit BD6.
+// Befehle: bardeTopf {} (ganzes Gold aus dem Topf in die Kasse, der Rest bleibt) · bardeStill {an:0|1} (schweigt für den laufenden Spieltag). Am Tageswechsel geht der Topf von selbst in die Kasse.
+// Der Topf (BD6): Wer wirklich da ist, reagiert höchstens einmal am Tag: Münze, Beschimpfung, Spucke oder nichts. Zwei Quellen, beide nur gelesen:
+//   Marktbesucher (marktreise.js): in seiner letzten Stunde vor der Heimreise, nach der letzten vollen Stunde. Gekauft wird nur zur vollen Stunde, also kann er danach nichts mehr ausgeben und die Münze ist sicher seine.
+//     Wer erst im Dunkeln geht oder über Nacht bleibt, reagiert vor dem Abend (19 Uhr), dann nie mit einer Münze: Er könnte sein Gold noch brauchen. Der Barde schläft nachts.
+//   Besucher der Halle der Toten (totenfans.js): höchstens HALLE am Tag bleiben stehen, zur Ankunftszeit aus ludus/unten/totenhalle-fans.js. Ihr Beutel ist nicht bekannt, ihr Opfer liegt in der Schale: nie eine Münze.
+//   chancen(): 25 % Münze, 10 % Beschimpfung, 5 % Spucke, verschoben durch neues oder altes Lied, Sieg oder Niederlage, Herkunft (Ort, der im Lied besiegt wurde oder gewann) und Liebling. Schweigt der Barde, reagiert niemand.
+//   Spielstand z.bd.r (fehlt, wenn leer): [[Besuch, Person, Tick, Art 0–3, Hundertstel]], von heute, dazu Münzen früherer Tage, solange der Besucher noch da ist.
+//   daten(z).reaktion = [{besuch, person, t, art, g}] von heute, erst nach der Buchung. Markt: besuch = nr und person = pid wie in marktBesucher(). Halle: besuch = 't<Grab>.<i>' (nr und i aus gaeste()), person = 0.
+//   Notausschalter ?bd6=0: niemand reagiert, was im Topf liegt, bleibt erhalten und kommt in die Kasse.
 // Kosten: alle 100 Ticks ein paar Vergleiche; die Waffenkammer wird nur nach einem Kampf einmal durchgesehen. Notausschalter ?bd=0, ?bd1=0: keine Meldungen, der Abschnitt im Spielstand bleibt.
 (function(root){
 'use strict';
-var AUS=!!(root.location&&/[?&](bd|bd1)=0(?![0-9])/.test(root.location.search||'')),NODE=typeof module!=='undefined'&&module.exports;
+var AUS=!!(root.location&&/[?&](bd|bd1)=0(?![0-9])/.test(root.location.search||'')),AUS6=AUS||!!(root.location&&/[?&]bd6=0(?![0-9])/.test(root.location.search||'')),NODE=typeof module!=='undefined'&&module.exports;
 var TAG=12000,TAKT=100,MAXL=12,MAXK=10,MAXT=12,MAXN=60,MAXTAGE=8,MAXALT=40,GROSS=100,RUHE=3,KNAPP=30,M31=2147483647;
+var STUNDE=500,FRUEH=3200,ABEND=9500,SPAET=9700,HALLE=8,MAXR=80,TOPFTAG=1000,MUENZE=[20,80],REAKTION=['muenze','schimpf','spucke','nichts'];      // BD6: Uhrzeiten in Ticks des Tages, Gold in Hundertsteln
 var RANG={gefallen:2,tat:2,waffenname:3,rekrut:3,annaehen:3,kopfverkauf:4,hahn:4,verkauf:4,kasse:4,langeweile:5};      // Kämpfe: 1
 var STARK={geteilt:6,kopf:5,kehle:4,schaedel:3,glied:2},WERT={geteilt:9,kopf:8,kehle:7,schaedel:6,kill:5,verblutet:4,glied:3,umgehauen:1};
 function CHR(){return root.AT3CHRONIK||(NODE?require('./kampfchronik.js'):null)}
 function BAU(){return root.AT3BAU||(NODE?require('./bau.js'):null)}
+function MR(){return root.AT3MARKTREISE||(NODE?require('./marktreise.js'):null)}
+function TF(){return root.AT3TOTENFANS||(NODE?require('./totenfans.js'):null)}
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function zahl(v,m){v=Math.floor(+v);return v>0?Math.min(v,m):0}
@@ -110,34 +121,69 @@ function ereignisse(z,B){var a=z.gla,m=B.m,d=tagVon(z),n0=B.n,ich=function(p,tot
  B.L.forEach(function(x){if(x.art!=='langeweile'&&x.tag>m.lt)m.lt=x.tag});if(B.n===n0&&d-m.lt>=RUHE){melde(z,{id:'ruhe:'+d,art:'langeweile',titel:'',w:{tage:RUHE}});m.lt=d}
  m.t=z.tick+1}
 // Neuer Spieltag: der alte kommt in die Tagessummen, wenn etwas los war
-function tageswechsel(z,B){var d=tagVon(z),t=B.tag;if(t.d===d)return;if(t.g||t.sch||t.sp){B.T.push(t);while(B.T.length>MAXTAGE)B.T.shift()}B.tag={d:d,g:0,sch:0,sp:0};if(B.still>=0&&B.still!==d)B.still=-1}
+function tageswechsel(z,B){var d=tagVon(z),t=B.tag;if(t.d===d)return;leeren(z,B);aufheben(z,B,d);if(t.g||t.sch||t.sp){B.T.push(t);while(B.T.length>MAXTAGE)B.T.shift()}B.tag={d:d,g:0,sch:0,sp:0};if(B.still>=0&&B.still!==d)B.still=-1}
 function schritt(z){if(AUS||!z||z.tick%TAKT||!z.gla||!z.gla.platz)return;var B=start(z);if(z.tick-B.m.t>2*TAKT)B.m=marken(z);      // war abgeschaltet: nichts nachholen
- tageswechsel(z,B);ereignisse(z,B)}
+ tageswechsel(z,B);ereignisse(z,B);if(!AUS6)publikum(z,B)}
+
+// ── Der Topf (BD6) ──
+function hash(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);return(h^h>>>13)>>>0}      // wie totenhalle-fans.js
+function wurf(z,d,wer,was){var h=hash((z.seed>>>0)+'|bd6|'+d+'|'+wer+'|'+was);h=Math.imul(h^h>>>16,0x45d9f3b);return(h^h>>>16)>>>0}
+function leeren(z,B){var g=Math.floor(B.topf/100);if(!g)return;B.topf-=g*100;if(!z.bau)z.bau=BAU().neu();z.bau.gold+=g;z.bau.zaehler=(z.bau.zaehler|0)+1}
+// Neuer Tag: von gestern bleiben nur Münzen derer, die noch da sind (Gäste des Malers), damit niemand über mehrere Tage mehr gibt, als er hat
+function aufheben(z,B,d){if(!B.r)return;var da={};(z.mr&&z.mr.L||[]).forEach(function(e){da[e.nr]=1});B.r=B.r.filter(function(e){return Math.floor(e[2]/TAG)===d||e[4]>0&&da[e[0]]});if(!B.r.length)delete B.r}
+// Worüber singt er? Der letzte Kampf der letzten zwei Tage, sonst das neueste Ereignis, sonst null (altes Zeug)
+function thema(B,d){var k=null,e=null;B.L.forEach(function(m){if(m.art==='langeweile'||d-m.tag>2)return;if(istKampf(m))k=m;else e=m});return k||e}
+// Prozente [Münze, Beschimpfung, Spucke]. m = Meldung, d = Tag, wer = {ort: Name des Heimatorts, fan: Personennummer des Lieblings oder des besuchten Toten}
+function chancen(m,d,wer){var a=25,b=10,c=5;
+ if(!m){a-=8;b+=4;c+=1}else{if(d-m.tag<=1)a+=4;if(m.sieg===1){a+=4;b-=2}else if(m.sieg===0){a-=6;b+=5;c+=2}
+  if(wer.ort&&(m.art==='fremd'||m.art==='ueberfall')&&m.titel.slice(-wer.ort.length-1)===' '+wer.ort){if(m.sieg===1){a-=18;b+=20;c+=10}else if(m.sieg===0){a+=20;b-=8;c-=4}}
+  var p=wer.fan&&m.wir.filter(function(q){return q[0]===wer.fan})[0];if(p){if(p[2]){a-=12;b+=15;c+=8}else if(m.sieg!==0)a+=20}}
+ return[Math.max(2,a),Math.max(2,b),Math.max(1,c)]}
+// Eine Reaktion würfeln und im selben Zug buchen. rest = Hundertstel, die er höchstens geben kann
+function reagiere(z,B,d,besuch,person,wer,rest){var C=chancen(thema(B,d),d,wer),x=wurf(z,d,besuch,1)%100,a=x<C[0]?0:x<C[0]+C[1]?1:x<C[0]+C[1]+C[2]?2:3,g=0;
+ if(a===0){g=Math.min(MUENZE[0]+wurf(z,d,besuch,2)%(MUENZE[1]-MUENZE[0]+1),rest,TOPFTAG-B.tag.g);if(g<MUENZE[0]){g=0;a=3}}
+ B.topf+=g;B.tag.g+=g;if(a===1)B.tag.sch++;if(a===2)B.tag.sp++;(B.r||(B.r=[])).push([besuch,person,z.tick,a,g])}
+// Wann ist ein Marktbesucher heute dran? [Tick, Münze möglich] oder null
+function wann(z,b,d,M){var um=M.aufenthalt({k:b.ort,pid:b.pid},b.an).um,kauf=Math.ceil(um/STUNDE)*STUNDE,H=Math.floor((b.ab-1)/STUNDE)*STUNDE,h=wurf(z,0,b.nr,3),t=H+TAKT*(h%Math.ceil((b.ab-H)/TAKT)),u=t%TAG;
+ if(Math.floor(t/TAG)===d&&u>=FRUEH&&u<=SPAET)return t>=kauf?[t,1]:null;t=d*TAG+ABEND+TAKT*(h%3);return t>=kauf&&t<b.ab?[t,0]:null}
+// Wer aus der Halle der Toten bleibt heute stehen? Einmal je Tag aus der Zählung von TH8, nichts im Spielstand
+var HG={key:'',L:[]};
+function halle(z,d){var F=TF(),T=z.tb&&z.tb.t,f=z.tb&&z.tb.f;if(!F||F.AUS||!f||f.d!==d||!f.n)return[];var key=(z.seed>>>0)+'|'+d+'|'+f.n+'|'+f.g+'|'+T.length;if(HG.key===key)return HG.L;
+ var L=F.gaeste(z.seed>>>0,d,T,{}),n={},E={};L.forEach(function(g){n[g.nr]=(n[g.nr]|0)+1});T.forEach(function(e){E[e.nr]=e});
+ L=L.map(function(g){var id='t'+g.nr+'.'+g.i;return{id:id,t:d*TAG+Math.min(SPAET,Math.ceil(ankunft(d,g,n[g.nr])/TAKT)*TAKT),fan:E[g.nr].p|0,w:wurf(z,d,id,4)}}).sort(function(a,b){return a.w-b.w||(a.id<b.id?-1:1)}).slice(0,HALLE);
+ HG={key:key,L:L};return L}
+function ankunft(d,g,n){return g.gr?Math.round((9+hash(d+'|'+g.nr+'|gr')%800/100)*STUNDE)+g.i*12:Math.round((7+12*(g.i+.15+.7*(hash(d+'|'+g.nr+'|'+g.i)%997/997))/Math.max(1,n))*STUNDE)}      // dieselbe Zeit wie im Bild (totenhalle-fans.js ankunft, Test vergleicht)
+function publikum(z,B){var d=tagVon(z),u=z.tick%TAG,M;if(u<FRUEH||u>SPAET||B.still===d)return;var R=B.r||[],heute={},gab={};R.forEach(function(e){if(Math.floor(e[2]/TAG)===d)heute[e[0]]=1;gab[e[0]]=(gab[e[0]]|0)+e[4]});
+ function voll(){return(B.r||[]).length>=MAXR}
+ if(z.mr&&z.mr.L.length&&(M=MR()))M.marktBesucher(z).forEach(function(b){if(b.stand!==1||heute[b.nr]||voll())return;var w=wann(z,b,d,M);if(!w||z.tick<w[0]||z.tick>=b.ab||!M.amMarkt(z,b.nr))return;
+  reagiere(z,B,d,b.nr,b.pid,{ort:b.ortName,fan:b.fav?b.fav.id:0},w[1]?b.beutel*100-(gab[b.nr]|0):0)});
+ halle(z,d).forEach(function(g){if(z.tick>=g.t&&!heute[g.id]&&!voll())reagiere(z,B,d,g.id,0,{ort:'',fan:g.fan},0)})}
 
 // ── Befehle ──
 var ARTEN={bardeTopf:function(w){return obj(w)},bardeStill:function(w){return obj(w)&&(w.an===0||w.an===1)}};
 function befehl(z,art,w){var B=!AUS&&z.bd;if(AUS||!z.gla||!z.gla.platz)return;if(art==='bardeStill'){B=start(z);B.still=w.an?tagVon(z):-1;return}
- var g=B?Math.floor(B.topf/100):0;if(!g)return;B.topf-=g*100;if(!z.bau)z.bau=BAU().neu();z.bau.gold+=g;z.bau.zaehler=(z.bau.zaehler|0)+1}
+ if(B)leeren(z,B)}
 
-// ── Auskunft (weltkern.js: KERN.leute({frage:'barde'}) → antwort.barde). L: älteste zuerst; letzter = Nummer des letzten Kampfs, 0 = noch keiner; reaktion füllt BD6 ──
-function daten(z){var B=!AUS&&z&&z.bd;if(!B)return null;var l=0;B.L.forEach(function(m){if(istKampf(m))l=m.nr});return kopie({L:B.L,n:B.n,letzter:l,topf:B.topf,tag:B.tag,T:B.T,alt:B.alt,still:B.still===tagVon(z)?1:0,reaktion:[]})}
+// ── Auskunft (weltkern.js: KERN.leute({frage:'barde'}) → antwort.barde). L: älteste zuerst; letzter = Nummer des letzten Kampfs, 0 = noch keiner; reaktion: heute schon Gebuchtes (BD6) ──
+function daten(z){var B=!AUS&&z&&z.bd;if(!B)return null;var l=0,d=tagVon(z);B.L.forEach(function(m){if(istKampf(m))l=m.nr});return kopie({L:B.L,n:B.n,letzter:l,topf:B.topf,tag:B.tag,T:B.T,alt:B.alt,still:B.still===tagVon(z)?1:0,reaktion:AUS6?[]:(B.r||[]).filter(function(e){return Math.floor(e[2]/TAG)===d}).map(function(e){return{besuch:e[0],person:e[1],t:e[2],art:REAKTION[e[3]],g:e[4]}})})}
 
 // ── Fingerabdruck und Spielstand ──
 function abdruck(B,f){f(-7731);var s=JSON.stringify(stand(B)),h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);f(h)}
 // m.ei bleibt draußen: auch die Quittung a.eiq steht nur im Speicher und zählt nach dem Laden wieder ab 1
-function stand(B){var d=kopie({v:1,L:B.L,n:B.n,topf:B.topf,tag:B.tag,T:B.T,alt:B.alt,still:B.still,serie:B.serie,m:B.m});delete d.m.ei;return d}
+function stand(B){var d=kopie({v:1,L:B.L,n:B.n,topf:B.topf,tag:B.tag,T:B.T,alt:B.alt,still:B.still,serie:B.serie,m:B.m});delete d.m.ei;if(B.r&&B.r.length)d.r=kopie(B.r);return d}
 function okL(L,n,f){return Array.isArray(L)&&L.length<=n&&L.every(f)}
 function okP(p){return Array.isArray(p)&&p.length===3&&(ganz(p[0],0,M31)||typeof p[0]==='string'&&p[0].length<=40)&&typeof p[1]==='string'&&p[1].length<=MAXN&&ganz(p[2],0,1)}
 function okTag(t){return obj(t)&&['d','g','sch','sp'].every(function(k){return ganz(t[k],0,1e9)})}
 function okM(m,n){return obj(m)&&ganz(m.nr,1,n)&&typeof m.id==='string'&&!!m.id&&m.id.length<=80&&ganz(m.tag,0,1e9)&&typeof m.art==='string'&&!!m.art&&m.art.length<=20&&ganz(m.rang,1,5)&&typeof m.titel==='string'&&m.titel.length<=80&&
  (m.sieg===null||ganz(m.sieg,0,2))&&ganz(m.sk,0,9)&&okL(m.wir,MAXK,okP)&&okL(m.die,MAXK,okP)&&okL(m.taten,MAXT,function(t){return Array.isArray(t)&&t.length===4&&t.every(function(s,i){return typeof s==='string'&&s.length<=MAXN||i<2&&ganz(s,1,M31)})})&&obj(m.w)&&JSON.stringify(m.w).length<=600}
+function okR(e){return Array.isArray(e)&&e.length===5&&(ganz(e[0],1,M31)||typeof e[0]==='string'&&/^t\d+\.\d+$/.test(e[0])&&e[0].length<=24)&&ganz(e[1],0,M31)&&ganz(e[2],0,M31)&&ganz(e[3],0,3)&&ganz(e[4],0,MUENZE[1])}
 function okMarken(m){return obj(m)&&ganz(m.t,0,M31)&&ganz(m.tb,-1,1e9)&&['kp','st','ha'].every(function(k){return typeof m[k]==='string'})&&ganz(m.g,0,1)&&ganz(m.wk,0,1)&&ganz(m.lt,0,1e9)&&okL(m.wn,40,function(s){return typeof s==='string'})}
 // Kaputte Meldungen fallen einzeln weg; fehlt die Merkstelle, gilt alles Vorhandene als erzählt (z.tick 0 zwingt schritt dazu); ein unlesbares Buch beginnt neu (null)
-function ausStand(d){if(!obj(d)||d.v!==1||!ganz(d.n,0,M31))return null;d=kopie(d);
- return{v:1,L:(Array.isArray(d.L)?d.L:[]).filter(function(m){return okM(m,d.n)}).slice(-MAXL),n:d.n,topf:ganz(d.topf,0,1e9)?d.topf:0,tag:okTag(d.tag)?d.tag:{d:0,g:0,sch:0,sp:0},T:(Array.isArray(d.T)?d.T:[]).filter(okTag).slice(-MAXTAGE),
+function ausStand(d){if(!obj(d)||d.v!==1||!ganz(d.n,0,M31))return null;d=kopie(d);var r=(Array.isArray(d.r)?d.r:[]).filter(okR).slice(-MAXR);
+ var B={v:1,L:(Array.isArray(d.L)?d.L:[]).filter(function(m){return okM(m,d.n)}).slice(-MAXL),n:d.n,topf:ganz(d.topf,0,1e9)?d.topf:0,tag:okTag(d.tag)?d.tag:{d:0,g:0,sch:0,sp:0},T:(Array.isArray(d.T)?d.T:[]).filter(okTag).slice(-MAXTAGE),
   alt:(Array.isArray(d.alt)?d.alt:[]).filter(function(s){return ganz(s,0,M31)||typeof s==='string'&&s.length<=40}).slice(-MAXALT),still:ganz(d.still,-1,1e9)?d.still:-1,serie:ganz(d.serie,-1e6,1e6)?d.serie:0,
-  m:okMarken(d.m)?Object.assign(d.m,{ei:0}):{t:-M31,tb:-1,ei:0,kp:'',st:'',ha:'',g:1,wk:0,wn:[],lt:0}}}
+  m:okMarken(d.m)?Object.assign(d.m,{ei:0}):{t:-M31,tb:-1,ei:0,kp:'',st:'',ha:'',g:1,wk:0,wn:[],lt:0}};if(r.length)B.r=r;return B}
 
-var P={AUS:AUS,RANG:RANG,MAXL:MAXL,GROSS:GROSS,ARTEN:ARTEN,melde:melde,kampf:kampf,schritt:schritt,befehl:befehl,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand};
+var P={AUS:AUS,AUS6:AUS6,HALLE:HALLE,TOPFTAG:TOPFTAG,chancen:chancen,thema:thema,ankunft:ankunft,RANG:RANG,MAXL:MAXL,GROSS:GROSS,ARTEN:ARTEN,melde:melde,kampf:kampf,schritt:schritt,befehl:befehl,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand};
 if(NODE)module.exports=P;else root.AT3BARDE=P;
 })(typeof self!=='undefined'?self:this);

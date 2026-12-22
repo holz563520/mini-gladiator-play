@@ -5,6 +5,7 @@
 //   Der Turm (großes Teil, auch in der Übersicht) ist EIN Bild, das in waagrechten Streifen versetzt wird; NEIGE ist die zuletzt gemalte Neigung, alles am Turm hängt daran (vers).
 //   Bis er angemeldet ist, steht er als festes Bild gb8-turm da. Nachts ruht der Korb, dafür wird oben der Nachttopf geleert (Do Not Look Up).
 // · Der Lanista ist nur die Originalfigur auf dem Feld: oben sieht man nie jemanden, nur was herausfliegt.
+// · Auf dem Dach über dem Namensschild dreht sich groß die Titelmünze aus dem Intro (vorn ARENA THEORY III, hinten der Schädel), auch in der Übersicht. Bildstreifen ludus-muenze.png, vom Film selbst gezeichnet (tools/gb8-muenze.cjs). Aus mit ?gb8m=0.
 // Texte sprache/geb-ludus-en.json. Nichts im Spielstand. Notausschalter ?gb8=0. Werkzeug tools/gb-haus.cjs gb8, Test tests/at3-gb8.cjs.
 (function(root){
 'use strict';
@@ -171,6 +172,11 @@ var LAUBENTEILE=[
 ];
 LAUBENTEILE[3]=function(g,H){tafel(g,1451,756,38,[H.t('schritt1'),H.t('schritt2')],{f:'#c8503a',c:'#fff0d0',s:19,k:.03})};
 
+// ══════ Münze ══════ s Seite und n Bilder des Streifens, x Mitte, y oben; UM Sekunden je Drehung. Wo man Schrift oder Schädel sieht, dreht sie sich langsamer
+var MUENZE={s:72,n:36,x:1355,y:631,um:7,an:!/[?&]gb8m=0(?![0-9])/.test(root.location&&root.location.search||''),bild:null};
+function muenzBild(t){var w=((t/MUENZE.um)%1+1)%1;w-=.6*Math.sin(w*4*PI)/(4*PI);return Math.round(w*MUENZE.n)%MUENZE.n}
+if(MUENZE.an&&root.Image)MUENZE.bild=(function(){var q=root.document&&root.document.currentScript&&root.document.currentScript.src||'';return new Promise(function(ok){var im=new root.Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=q.replace(/geb-ludus\.js/,'ludus-muenze.png')})})();else MUENZE.an=false;
+
 // ══════ Bewegtes ══════
 function korb(g,x,y,n){var i;R(g,x-10,y+6,21,13,O);for(i=0;i<19;i++)for(var r=0;r<10;r+=2)R(g,x-9+i,y+7+r,1,2,((i>>1)+(r>>1))&1?'#d8a45c':'#a87438');R(g,x-10,y+6,21,3,O);R(g,x-9,y+6,19,2,'#e8bc78');
  if(n>0){oval(g,x-3,y+2,6,5,O);oval(g,x-3,y+2,5,4,'#b85a2c');oval(g,x-5,y+1,2,2,'#e89a5a');R(g,x-10,y-1,4,3,O);R(g,x-10,y,4,1,'#fff4dc')}if(n>1){R(g,x+4,y-5,5,12,O);R(g,x+5,y-3,3,9,'#4a7a4a');R(g,x+5,y-5,3,2,'#c89a5a');R(g,x+5,y,3,3,'#f0e4c0')}if(n>2){for(i=0;i<6;i++)oval(g,x-1+(i%3)*2,y+2+(i/3|0)*2,1,1,i&1?'#7a3a8a':'#a05ab0')}
@@ -255,6 +261,11 @@ function leben(H){HX=H;TEILE.forEach(function(T){streifen(H,T)});
  // Stroh rieselt vom Dach, mehr wenn der Turm schwingt
  teil({id:'halme',rang:3,fps:9,fy:857,rect:{x:1300,y:764,w:90,h:92},male:function(g,t){var u=uhr(t),a=u>=FALL&&u<FALL+3?u-FALL:u>7&&u<10?u-7:-1,n=u>=FALL?9:4;if(nacht())a=-1;tempo('halme',a<0?1:6);if(a<0)return;
    for(var i=0;i<n;i++){var v=a/(1.7+hs(i)*1.2)-hs(i*4)*.15;if(v<0||v>1)continue;var x=1306+hs(i*3+n)*72+Math.sin(v*9+i)*4,y=766+v*88,f=Math.floor(t*4+i)&1;R(g,x,y,f?5:3,1,STROH[i%3]);if(!f)R(g,x+2,y+1,2,1,'#8a6624')}}});
+ // Die Münze aus dem Intro steht auf einer Spindel über dem Namensschild, vor der Wäscheleine
+ if(MUENZE.an)MUENZE.bild.then(function(im){if(!im)return;var S=MUENZE.s,c=null;HT.bau(function(){c=HT.blatt(S*MUENZE.n,S);c.getContext('2d').drawImage(im,0,0)});
+  teil({id:'muenze',gross:true,rang:0,fps:12,fy:829.08,rect:{x:MUENZE.x-S/2,y:MUENZE.y,w:S,h:S+7},male:function(g,t){var v=T1.vorhang||(T1.vorhang=teilVon('vorhang')),x=MUENZE.x,u=MUENZE.y+S;tempo('muenze',v&&v.zu?12:4);
+   linie(g,x-22,u+1,x-5,u+4,O,3);linie(g,x+20,u+1,x+4,u+4,O,3);linie(g,x-21,u+2,x-5,u+5,HOLZ,1);linie(g,x+21,u+2,x+5,u+5,HOLZ,1);R(g,x-7,u+1,14,6,O);R(g,x-6,u+2,12,4,GOLD);R(g,x-6,u+2,12,1,'#fff2a8');R(g,x-6,u+5,12,1,'#a8741c');R(g,x-3,u-2,6,4,O);R(g,x-2,u-2,4,4,EISEN[1]);
+   g.drawImage(c,muenzBild(t)*S,0,S,S,x-S/2,MUENZE.y,S,S)}})});
  // Nacht: Stall dunkel, oben brennt jede Kerze, die unten fehlt
  teil({id:'nacht',rang:9,fps:1,fy:829.06,rect:{x:1192,y:777,w:342,h:54},male:function(g){if(nacht())g.drawImage(NA,1192,777)}});
  teil({id:'licht',rang:2,fps:5,fy:829.07,rect:{x:1424,y:614,w:112,h:90},male:function(g,t){if(!nacht())return;var k=hs(Math.floor(t*5)),d=vers(642),i;al(g,.2+k*.08,function(){oval(g,1472+d,642,24,17,'#ffc040');oval(g,1472+d,642,15,12,'#ffe890')});
@@ -263,6 +274,6 @@ function leben(H){HX=H;TEILE.forEach(function(T){streifen(H,T)});
 var SCHILDER=['name','unter1','unter2','meer','ruhig','miete1','miete2','miete3','vermieter1','vermieter2','zahlen1','zahlen2','schritt1','schritt2','eintopf','wer','penthouse','waende','arbeit','korb1','korb2','mehr','lehnen1','lehnen2','lot1','lot2','lot3','schlaeft','passt','gesetz','maus'];
 if(G.melde({id:'ludus',masse:MASSE,raum:raum,vorn:vorn,bilder:bilder,leben:leben,schilder:SCHILDER})){
  // Antippen und Rahmen folgen dem Turm; Grundfläche, Tür und Anker bleiben
- (function(){var o=L4.ortVon('ludus'),b=o&&o.box,q=o&&o.rect;if(!q||!b)return;var r=q.x+q.w,u=q.y+q.h;o.poly=[q.x,q.y+28,1396,q.y+28,1396,T0.y,r,T0.y,r,u,q.x,u];o.box={x:b.x,y:T0.y,w:b.w,h:b.y+b.h-T0.y}})();
- root.L4GEBLUDUS={uhr:uhr,korbY:korbY,neige:neige,versatz:versatz,voll:voll,streit:streit,TEILE:TEILE,neigung:function(){return NEIGE},fertig:function(){return FERTIG},UHR:{UMLAUF:UMLAUF,AUF:AUF,OBEN:OBEN,FALL:FALL,BODEN:BODEN}}}
+ (function(){var o=L4.ortVon('ludus'),b=o&&o.box,q=o&&o.rect;if(!q||!b)return;var r=q.x+q.w,u=q.y+q.h;o.poly=[q.x,q.y+28].concat(MUENZE.an?[1322,q.y+28,1322,MUENZE.y+8,1388,MUENZE.y+8,1388,q.y+28]:[],[1396,q.y+28,1396,T0.y,r,T0.y,r,u,q.x,u]);o.box={x:b.x,y:T0.y,w:b.w,h:b.y+b.h-T0.y}})();
+ root.L4GEBLUDUS={MUENZE:MUENZE,muenzBild:muenzBild,uhr:uhr,korbY:korbY,neige:neige,versatz:versatz,voll:voll,streit:streit,TEILE:TEILE,neigung:function(){return NEIGE},fertig:function(){return FERTIG},UHR:{UMLAUF:UMLAUF,AUF:AUF,OBEN:OBEN,FALL:FALL,BODEN:BODEN}}}
 })(typeof self!=='undefined'?self:this);
