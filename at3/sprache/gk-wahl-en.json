@@ -1,6 +1,6 @@
 {
 "_": "Texte der Startplatz-Wahl auf der neuen Weltkarte (GK43, startwahl.js). Alles andere steht in en.json unter wahl.*",
-"hint": "Drag to spin the world, tap dry land to mark your spot. The world does not mind.",
+"hint": "Drag to spin the world, tap dry land to mark your spot. Or let the vultures pick. They have an eye for it.",
 "landlord": "Your new landlord: {name}",
 "holds": "{titel}, {land}",
 "answers": "Answers to {name}, {land}.",
@@ -9,9 +9,5 @@
 "nobodySub": "No one rules here. The vultures keep the peace.",
 "loading": "The scribes are still finding out who owns this.",
 "nearest": "Nearest: {ort}",
-"more": " · {n} more",
-"close": "See it up close",
-"closeTip": "Fly down to your spot",
-"world": "Back to the world",
-"worldTip": "Back up to the globe, your spot stays marked"
+"more": " · {n} more"
 }
