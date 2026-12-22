@@ -11,7 +11,7 @@
 // LAUT hebt nur den Erzähler auf feste Lautheit, damit er in Filmen über Lied und Lärm verständlich bleibt. Neue Filmsätze: hier Betonungen nachtragen; fehlt einer, betont Astra selbst.
 (function(){
 'use strict';
-var V='8b781834', ERZAEHLER='erzaehler';
+var V='03a0ec7f', ERZAEHLER='erzaehler';
 var HENKER={name:'Narrator',role:'erzaehler',pitch:74,range:10.5,speed:.82,size:1.18,oq:.46,tilt:.7,breath:.1,rough:.2,creak:.55,shake:0,room:.26,growl:.22,presence:.85,comp:1,lively:1.3,slur:.03,fx:[1,.98,1]},
  HENKER_OPT={source:'strong',tone:'cinematic',room:.13,emotion:'threatening',intensity:45}, LAUT=-12;
 var BETONT={
