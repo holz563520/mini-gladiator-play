@@ -74,7 +74,7 @@ function texter(TX){TX=TX||NOT;function t(k,w){return String(TX[k]!=null?TX[k]:N
  return t}
 
 // ── Laden: Texte, Zeichner des Bodens, Ochsen nur, wenn welche dabei sind ──
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),TXP=null,geholt={},V='2cb4340c';
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),TXP=null,geholt={},V='327c39b8';
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function texte(){return TXP||(TXP=root.fetch(basis+'sprache/wegfernrohr-en.json?v='+V).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){TXP=null;console.warn('WL5 texts:',e);return null}))}
 function lade(gr,b){var p=Promise.resolve(),eigen=b&&b.weg;

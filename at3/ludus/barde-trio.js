@@ -3,6 +3,8 @@
 // · Plätze nachgemessen: Pfahl x 889, y 1489. G sitzt rechts davon auf x 914, y 1498 und schaut zur Straße, D lehnt rechts hinten am Pfahl auf x 904, y 1483. Frei bleiben Straße, Kessel des Händlers
 //   (unter y 1505), Zeltdach (ab x 932) und die sechs Zuhörerplätze. Das zweite Schild, die höhere Stange und die Laterne am Schildende malt barde.js.
 // · Figuren: Bildbögen barde-gluttonius.png und barde-dormius.png (tools/bd-trio-bild.cjs bogen, Kopf aus dem 1.0-Figurenzeichner), Lage von Schelle, Mund und Scheitel in barde-trio.json.
+// · Es geht ihnen dreckig, aber komisch (Wunsch Thomas, 22.12.2026): normale Körper, nie Rippen, hohle Wangen, kahl geschorene Köpfe oder gestreifte Kleidung. G trägt ein Fass an Hosenträgern,
+//   gepunktete Unterhosen und eine alte Kochmütze, drei Fliegen kreisen um ihn. D trägt Nachthemd, Schlafmütze und löchrige Decke.
 // · Feste Schnittstelle je Figur wie L4BARDE: ort, haltung(name, ms, art), mund(0…1), schlag(staerke), blase(text, ms, {breit, bei}), lage(), tippen (ersetzbar, BD14).
 //   Haltungen: sitzen (Grundhaltung: G sitzt am Kessel, D lehnt am Pfahl), spielen, singen, schlafen, wecken, meckern. Ohne Dauer bleiben sitzen, spielen, singen und schlafen, wecken und meckern laufen einmal.
 // · schlafen: art 'angelehnt' (G auf dem Kessel, D im Stehen), 'sitzend', 'umgesunken' (G auf dem Rücken, D über der Harfe); ohne art der Reihe nach. Vorher nickt er mit dem Instrument in der Hand ein
@@ -69,7 +71,7 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  this.mund=function(v){AUSSEN=MT=jetzt();MUND=Math.max(0,Math.min(1,+v||0))};
  this.schlag=function(s){var t=jetzt(),a=t-ST;AUSSEN=t;if(a>220&&a<1600)SA=a;ST=t;HAND^=1;if(Z.n==='spielen'||Z.n==='singen')STOSS=Math.max(STOSS,vorn?.25*(s==null?.6:Math.max(0,Math.min(1,+s||0))):0)};
  function spruch(k){var L=TX&&TX[wer][k];if(!L||!L.length)return'';var i=Math.floor(zf()*(L.length-1));if(LETZT[k]!=null&&i>=LETZT[k])i++;LETZT[k]=i;return L[i]}
- function wo(){return vorn?{x:ort.x+5,y:ort.y-36}:{x:ort.x,y:ort.y-62}}      // die Blase von G geht nach rechts über das Zelt, sonst verdeckt sie die Gesichter der beiden anderen
+ function wo(){return vorn?{x:ort.x+5,y:ort.y-40}:{x:ort.x,y:ort.y-64}}      // die Blase von G geht nach rechts über das Zelt, sonst verdeckt sie die Gesichter der beiden anderen
  function sage(s,ms,o){if(!s||!L4.zeige)return false;var t=jetzt();SPRICHT=t+ms*.8;REDET=t+ms;return L4.zeige(wo(),s,{ms:ms,breit:o&&o.breit||(vorn?88:128),bei:o&&o.bei||(vorn?.1:.5)})}
  this.blase=function(s,ms,o){AUSSEN=jetzt();if(!s){SPRICHT=-1e9;return L4.zeige?L4.zeige(wo(),null):false}return sage(s,ms||2800,o)};
  this.tippen=function(){var n=Z.n==='schlafen'?'schlafen':'sitzen';sage(spruch(n),3200);return true};      // BD14 ersetzt das durch die Karte
@@ -82,6 +84,8 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  function schlagJetzt(t){var a=t-ST,h=HAND,p=SA;if(a>2200){p=600;a=(t-TAKT)%600;h=Math.floor((t-TAKT)/600)&1}return a<Math.min(170,p*.4)?h*2+1:(h^1)*2}      // getroffen, dann holt die andere Hand aus
  function bildNr(){var k=DATEN.col[E[0]];return k[0]+Math.min(k[1]-1,E[1])}
  function figurMalen(g,x,y){var d=DATEN[wer],s=DATEN.sk,i=bildNr(),w=d.cw,h=d.ch,sp=DATEN.spalten;g.drawImage(I.bogen,(i%sp)*w*s,Math.floor(i/sp)*h*s,w*s,h*s,x-d.ax,y-d.ay,w,h)}
+ // Drei Fliegen um G, eine Runde alle 3,6 s
+ function fliegen(g,x,y,u,p){if(!vorn)return;for(var j=0;j<3;j++){var w=(u*(j+1)+j/3)*6.2832,fx=x+p.h[0]+Math.cos(w)*(11+j*2),fy=y+p.h[1]+7+Math.sin(w*(j===1?1:2)+j)*(5+j*2),a=j&1?1:0;g.fillStyle='#1b1815';g.fillRect(fx,fy,1.5,1);g.fillStyle='#dfe6e4';g.fillRect(fx-.5+a,fy-.5-(Math.floor(u*36+j)&1)*.5,1,.5)}}
  // Schnarchblase: wächst mit dem Atem und platzt; dazu zwei Z
  function schnarchen(g,x,y,u,p){var q=u<.62?Math.floor(u/.62*SB.length):-1,li=vorn?-1:1;if(q>=0)g.drawImage(SB[q],x+p.mund[0]-7+li*4,y+p.mund[1]-8,14,14);
   for(var j=0;j<2;j++){var v=(u+j/2)%1,a=v<.15?v/.15:v>.7?(1-v)/.3:1,z=6+v*5;g.globalAlpha=Math.max(0,a);g.drawImage(ZB,x+p.h[0]+li*(2+v*8)-z/2+Math.sin(v*7)*1.5,y+p.h[1]-3-v*16-z/2,z,z)}g.globalAlpha=1}
@@ -94,9 +98,9 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
   if(tief&&RUHE>12&&Math.abs(KX[N-1]-p.k[0])<.01&&Math.abs(KY[N-1]-p.k[1])<.01){      // liegt alles still: ein Atemzug als fertiger Streifen, jedes Bild wird beim ersten Mal gemalt und dann nur noch gezeigt
    var f=Math.floor(u*SF),bx=(f%6)*SW*2,by=Math.floor(f/6)*SH*2;if(!SBILD)SBILD=L4._leinwand(SW*12,SH*2*Math.ceil(SF/6));
    if(SART!==ART){SART=ART;SDA=0;SBILD.getContext('2d').clearRect(0,0,SBILD.width,SBILD.height)}
-   if(!(SDA>>f&1)){var k=SBILD.getContext('2d');k.save();k.imageSmoothingEnabled=false;k.setTransform(2,0,0,2,bx+SX*2,by+SY*2);k.beginPath();k.rect(-SX,-SY,SW,SH);k.clip();figurMalen(k,0,0);glieder(k,0,0);schnarchen(k,0,0,f/SF,p);k.restore();SDA|=1<<f}
+   if(!(SDA>>f&1)){var k=SBILD.getContext('2d');k.save();k.imageSmoothingEnabled=false;k.setTransform(2,0,0,2,bx+SX*2,by+SY*2);k.beginPath();k.rect(-SX,-SY,SW,SH);k.clip();figurMalen(k,0,0);glieder(k,0,0);schnarchen(k,0,0,f/SF,p);fliegen(k,0,0,f/SF,p);k.restore();SDA|=1<<f}
    g.drawImage(SBILD,bx,by,SW*2,SH*2,ort.x-SX,ort.y-SY,SW,SH)}
-  else{figurMalen(g,ort.x,ort.y);kette(g,t,p.k[0],p.k[1]);if(tief)schnarchen(g,ort.x,ort.y,u,p)}
+  else{figurMalen(g,ort.x,ort.y);kette(g,t,p.k[0],p.k[1]);if(tief)schnarchen(g,ort.x,ort.y,u,p);fliegen(g,ort.x,ort.y,tief?u:t%3600/3600,p)}
   t0=root.performance.now()-t0;var M=I.mess;M.bilder++;M.ms+=(t0-M.ms)/Math.min(M.bilder,120);if(t0>M.max)M.max=t0};
  this.start=function(){setze(grund(),0);AUSSEN=-1e9}}
 
