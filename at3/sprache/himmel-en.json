@@ -14,6 +14,13 @@
 "laterne": [["LOST:", "ONE MOON"], ["WHO TURNED", "IT OFF?"], ["CLOSED"]],
 "mond": [["FOR RENT.", "NO AIR."], ["SOLD.", "TWICE."], ["GREAT VIEW.", "OF YOU."]],
 "flaschenpost": [["HELP.", "WRONG SEA."], ["SEND WINE"], ["IGNORE LAST", "MESSAGE"]],
-"wuerfel": [["HOUSE WINS"], ["BEST OF", "THREE?"], ["YOUR FATE.", "ROUGHLY."]]
+"wuerfel": [["HOUSE WINS"], ["BEST OF", "THREE?"], ["YOUR FATE.", "ROUGHLY."]],
+"schaedel": [["THE OPTIMIST"], ["YOU,", "EVENTUALLY"], ["SMILES", "A LOT"]],
+"beutel": [["THE PURSE.", "EMPTY."], ["VISIBLE", "ALL YEAR"], ["RISING DEBT"]],
+"schwert": [["WARRANTY", "EXPIRED"], ["THE BARGAIN"], ["MOSTLY", "HANDLE"]],
+"schmied": [["STILL NOT", "ROUND"], ["DENTS", "INCLUDED"], []],
+"medicus": [["HOLD STILL,", "SKY"], ["IT WILL", "SCAR"], ["BILL", "FOLLOWS"]],
+"barde": [["FLAT.", "ALL OF THEM."], ["REQUESTS:", "NO"], ["ONE STRING", "ON LOAN"]],
+"buchhalter": [["ONE TOO", "MANY"], ["ROUNDED", "DOWN"], ["THAT ONE", "OWES US"]]
 }
 }
