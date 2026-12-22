@@ -9,7 +9,7 @@
 (()=>{
 // ---------- Reihenfolge ----------
 const DA=['heim','02','03','04','05','06','07','08','09','10'];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
-const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'e9214fd1',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
+const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'6c9ff80e',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({vg:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 const TX={laden:'Finding a chair for you. You will not need it for long.',zu:'Skip',tonAn:'Sound on',tonAus:'Sound off',fehler:'The memory would not open. Probably for the best.',zurueck:'Back',nochmal:'Watch again',neu:'Choose again'};
@@ -44,7 +44,7 @@ function bahn(P){const K=Object.keys(P[0][1]),n=P.length,M=P.map(()=>({}));for(c
 // AUS: gemeinsamer Ausgang (nie übersteuert), ORT: Geräusche mit Kompressor. Stimme bekommt ACF, denselben AudioContext mit STIMMZIEL als Ziel (am BETT vorbei) (stimme.js bleibt unverändert). Alles wie in grom-intro.js
 let AUS=null,ACF=null,AC=null,ORT=null,ton=true;
 // BETT (Thomas, 22.12.2026): alles außer dem Erzähler läuft über BETT und geht auf UNTER_REDE zurück, solange er spricht, damit man ihn immer versteht. Ziel: Stimme mindestens 10 dB über dem Rest (500–4000 Hz), Prüfung mit tools/at3-stimme-abstand.cjs
-const BETT={UNTER_REDE:.26,ab:.06,auf:.35};let STIMMZIEL=null,bettSpr=false;function bettBauen(A,ziel){const g=A.createGain();g.connect(ziel);return g;}
+const BETT={UNTER_REDE:.17,ab:.06,auf:.35};let STIMMZIEL=null,bettSpr=false;function bettBauen(A,ziel){const g=A.createGain();g.connect(ziel);return g;}
 function bettSchritt(){if(!AUS||!AC)return;const s=spricht();if(s!==bettSpr){bettSpr=s;AUS.gain.setTargetAtTime(s?BETT.UNTER_REDE:1,AC.currentTime,s?BETT.ab:BETT.auf);}}
 function ausgang(A){const n=2049,c=new Float32Array(n),ein=A.createGain(),w=A.createWaveShaper();for(let i=0;i<n;i++){const v=(i/(n-1)*2-1)*4,a=Math.abs(v);c[i]=a<=.85?v:Math.sign(v)*(.85+.13*Math.tanh((a-.85)/.13));}ein.gain.value=.25;w.curve=c;ein.connect(w);w.connect(A.destination);return ein;}
 const mitZiel=(A,ziel)=>new Proxy(A,{get(o,k){if(k==='destination')return ziel;const v=o[k];return typeof v==='function'?v.bind(o):v;},set(o,k,v){o[k]=v;return true;}});

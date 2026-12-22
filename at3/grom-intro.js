@@ -9,7 +9,7 @@
 // · Leistung: Ränge und Schlachtfeld einmal vorgezeichnet, je Bild nur Ausschnitte, Bär und höchstens zwei Figuren. Auf langsamen Geräten sinkt die Auflösung von selbst.
 // Nachricht an die Seite: {gi:1, art:'bereit'|'ende'|'fehler'}. Nur für Tests: ?gitest=1 (Uhr von Hand, GI.stelle(sek)).
 (()=>{
-const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||'e9214fd1',TEST=/[?&]gitest=1/.test(location.search);
+const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||'6c9ff80e',TEST=/[?&]gitest=1/.test(location.search);
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({gi:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 // ---------- Texte (Spielinhalt, englisch) ----------
@@ -39,7 +39,7 @@ const F=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
 // AUS = gemeinsamer Ausgang des Films für alles (Geräusche, Bär, Lied, Chor, Schrei, Stimme): bis .85 unverändert, darüber weich abgerundet, nie über .98, also nie übersteuert.
 // Stimme und Bärenlaute gehen sonst selbst an den Geräteausgang; die Stimme bekommt deshalb ACF (Ziel STIMMZIEL, am BETT vorbei), der Bär ACB (Ziel AUS), beides derselbe AudioContext (stimme.js und baer-sound.js bleiben unverändert)
 // BETT (Thomas, 22.12.2026): alles außer dem Erzähler läuft über BETT und geht auf UNTER_REDE zurück, solange er spricht, damit man ihn immer versteht. Ziel: Stimme mindestens 10 dB über dem Rest (500–4000 Hz), Prüfung mit tools/at3-stimme-abstand.cjs
-const BETT={UNTER_REDE:.26,ab:.06,auf:.35};let STIMMZIEL=null,bettSpr=false;function bettBauen(A,ziel){const g=A.createGain();g.connect(ziel);return g;}
+const BETT={UNTER_REDE:.1,ab:.05,auf:.35};let STIMMZIEL=null,bettSpr=false;function bettBauen(A,ziel){const g=A.createGain();g.connect(ziel);return g;}
 function bettSchritt(){if(!AUS||!AC)return;const s=spricht();if(s!==bettSpr){bettSpr=s;AUS.gain.setTargetAtTime(s?BETT.UNTER_REDE:1,AC.currentTime,s?BETT.ab:BETT.auf);}}
 let AUS=null,ACF=null,ACB=null;function ausgang(A){const n=2049,c=new Float32Array(n),ein=A.createGain(),w=A.createWaveShaper();for(let i=0;i<n;i++){const v=(i/(n-1)*2-1)*4,a=Math.abs(v);c[i]=a<=.85?v:Math.sign(v)*(.85+.13*Math.tanh((a-.85)/.13));}ein.gain.value=.25;w.curve=c;ein.connect(w);w.connect(A.destination);return ein;}
 const mitZiel=(A,ziel)=>new Proxy(A,{get(o,k){if(k==='destination')return ziel;const v=o[k];return typeof v==='function'?v.bind(o):v;},set(o,k,v){o[k]=v;return true;}});
@@ -348,7 +348,7 @@ const SZENEN=[
   const na=sm(rampe(t,.2,1.6))*(t<4?1:0);kamera(mix(MX-50,MX-72,na),mix(116,128,na),mix(212,150,na),mix(168,128,na));kulisse(t>2.8);const lg=TEIL.filter(p=>p.art==='lappen');figur(G,A1,A1.x,A1.y);baerMalen(G,B);teilMalen2(lg);}},
 {id:'grom',len:6.4,tempo:1.1,an(){raenge(.6,.5);A2=akteur(JUNG,{state:'idle',schild:{dx:4,dy:-3},bloodMarks:{chest:.7,belly:.4,rfa:.8,lua:.6}});A2.x=250;A2.y=MY+22;B.a.over={ne:-.45,he:-.3,mouth:.3,lip:.4};B.lappen=0;},
  schritt(t,dt){if(t>3.3){const v=24*sm(rampe(t,3.3,3.8));A2.state='move';A2.moveSpeed=v*1.2;A2.x+=v*dt;A2.phase+=dt*v*.16;if(R()<dt*3)staub(A2.x-6,A2.y,1,14);}B.a.over={ne:mix(-.5,.1,sm(rampe(t,4.4,5.2))),he:mix(-.35,0,sm(rampe(t,4.4,5.2))),mouth:.2,lip:.5,ear:-sm(rampe(t,4.4,5))};baerSchritt(B,dt);
-  einmal('s',t,.45,()=>sag('grom',4.3));for(let i=0;i<5;i++)einmal('st'+i,t,3.6+i*.55,()=>spiel('step',.6));einmal('gr',t,5,()=>baer('grumble',.8));einmal('c',t,4.7,()=>chorStart('kampf'));},
+  einmal('s',t,.8,()=>sag('grom',4.3));for(let i=0;i<5;i++)einmal('st'+i,t,3.6+i*.55,()=>spiel('step',.6));einmal('gr',t,5,()=>baer('grumble',.8));einmal('c',t,4.7,()=>chorStart('kampf'));},
  malen(t){if(t<3.2){const N=nahFeld();const x=gesicht(N,JUNG,{mood:t>2?'determined':'calm',yaw:mix(-.35,.12,sm(t/2.6)),blood:0,zoom:.83,onHead:blutspritzer},t+.6);nahZeigen(N);return;}
   kamera(mix(305,372,sm((t-3.2)/3.2)),118,mix(230,250,sm((t-3.2)/3)),172);kulisse(false);elf();baerMalen(G,B);figur(G,A2,A2.x,A2.y);teilMalen(G);}},
 // Der Kampf: erst fängt der Schild den Hieb ab und zerbricht, er schlägt nach der Pranke, der zweite Hieb geht durch die Parade

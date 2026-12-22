@@ -7,59 +7,9 @@
 // Zwischenspeicher: höchstens 12 Sätze und 6 MB Ton, ältester fliegt zuerst raus.
 // GS3b (07.12.2026): lage() sagt, welcher Satz gerade läuft, an welcher Stelle (s) und wie weit der Mund offen ist (aus dem Mundverlauf mouth der Engine, 20 ms je Wert).
 // Nur Lesen, für die sprechende Nahaufnahme auf den Antipp-Karten (gerede.js); keine Wirkung auf Ton oder Rechnung.
-// Erzähler „Henker“ (Thomas, 22.12.2026, Astra 3.0): Werte HENKER und HENKER_OPT, dazu die Sprechfassung BETONT (*Wort* = betont; der Untertitel bleibt ohne Sternchen).
-// LAUT hebt nur den Erzähler auf feste Lautheit, damit er in Filmen über Lied und Lärm verständlich bleibt. Neue Filmsätze: hier Betonungen nachtragen; fehlt einer, betont Astra selbst.
 (function(){
 'use strict';
-var V='e9214fd1', ERZAEHLER='erzaehler';
-var HENKER={name:'Narrator',role:'erzaehler',pitch:74,range:10.5,speed:.82,size:1.18,oq:.46,tilt:.7,breath:.1,rough:.2,creak:.55,shake:0,room:.26,growl:.22,presence:.85,comp:1,lively:1.3,slur:.03,fx:[1,.98,1]},
- HENKER_OPT={source:'strong',tone:'cinematic',room:.13,emotion:'threatening',intensity:45}, LAUT=-12;
-var BETONT={
- 'Twelve men went in. It was meant to be a short afternoon.':'*Twelve* men went in. It was meant to be a *short* afternoon.',
- 'This is Mutter. Twelve hundred kilos. The arrows only hurt her feelings.':'This is *Mutter*. *Twelve* hundred kilos. The arrows only hurt her *feelings*.',
- 'Number nine wore a very good helmet.':'Number *nine* wore a *very* good helmet.',
- 'Number ten played dead. Mutter helped.':'Number *ten* played *dead*. Mutter *helped*.',
- 'Mutter collected faces.':'Mutter collected *faces*.',
- 'This is Grom. Back then he still had two eyes.':'This is *Grom*. Back then he still had *two* eyes.',
- 'Mutter took Grom.':'*Mutter* took *Grom*.',
- 'Grom took Mutter.':'*Grom* took *Mutter*.',
- 'The Medicus offered him an eyepatch. Grom wanted iron.':'The Medicus offered him an *eyepatch*. Grom wanted *iron*.',
- 'And for the teeth, gold. Just to impress the ladies.':'And for the *teeth*, *gold*. Just to impress the *ladies*.',
- 'And so they called him Grom Ironeye.':'And so they called him *Grom* *Ironeye*.',
- 'Long before you owned a ludus, the arena owned you.':'Long before *you* owned a ludus, the arena owned *you*.',
- 'You were eighteen. They sold you for forty silver. The donkey cost more.':'You were *eighteen*. They sold you for *forty* silver. The *donkey* cost more.',
- 'Your first fight lasted nine seconds.':'Your first fight lasted *nine* seconds.',
- 'You kept getting up. It was not talent. It was a habit.':'You *kept* getting up. It was not *talent*. It was a *habit*.',
- 'Then you lost less. Then you forgot how.':'Then you lost *less*. Then you forgot *how*.',
- 'Your price went up. Your share did not.':'Your *price* went up. Your *share* did *not*.',
- 'They ran out of men. So they tried animals.':'They ran *out* of men. So they tried *animals*.',
- 'Somehow, you were always lucky.':'Somehow, *you* were *always* lucky.',
- 'The man next to you was not.':'The man *next* to you was *not*.',
- 'The fights got harder. Luck got tired.':'The fights got *harder*. Luck got *tired*.',
- 'A hundred fights. A hundred times you walked out. Some of them on your own legs.':'A *hundred* fights. A hundred times you walked *out*. *Some* of them on your *own* legs.',
- 'At last, your owner agreed to set you free. After one final fight.':'At *last*, your owner agreed to set you *free*. After one *final* fight.',
- 'He arranged it himself. You were not supposed to win.':'He arranged it *himself*. You were *not* supposed to *win*.',
- 'You did not win your freedom to become a better man.':'You did *not* win your freedom to become a *better* man.',
- 'You won it to stand on the right side of the whip.':'You won it to stand on the *right* side of the *whip*.',
- 'Buy gladiators. Send them into the arena. Collect the gold.':'*Buy* gladiators. *Send* them into the arena. *Collect* the *gold*.',
- 'And if ten thousand poor bastards have to die for it … oh well.':'And if *ten* thousand poor bastards have to *die* for it … oh *well*.',
- 'This time, you are the one selling the tickets.':'*This* time, *you* are the one selling the *tickets*.'},
-TEMPO={   // schneller, damit der Satz mit seinem Untertitel endet
- "This is Mutter. Twelve hundred kilos. The arrows only hurt her feelings.":1.21,
- "Number nine wore a very good helmet.":1.12,
- "Number ten played dead. Mutter helped.":1.18,
- "The Medicus offered him an eyepatch. Grom wanted iron.":1.03,
- "And for the teeth, gold. Just to impress the ladies.":1.18,
- "You were eighteen. They sold you for forty silver. The donkey cost more.":1.18,
- "Your first fight lasted nine seconds.":1.03,
- "You kept getting up. It was not talent. It was a habit.":1.06,
- "Your price went up. Your share did not.":1.03,
- "They ran out of men. So they tried animals.":1.18,
- "The fights got harder. Luck got tired.":1.06,
- "At last, your owner agreed to set you free. After one final fight.":1.03,
- "He arranged it himself. You were not supposed to win.":1.06,
- "Buy gladiators. Send them into the arena. Collect the gold.":1.06,
- "This time, you are the one selling the tickets.":1.03};
+var V='6c9ff80e', ERZAEHLER='erzaehler';
 var worker=null, tot=false, seq=0, wartet={}, ctx=null, quelle=null, an=false, wunsch=0;
 var cache=[], CACHE_N=12, CACHE_B=6*1048576;
 var Z={geladen:false, ladeMs:null, saetze:0, gesprochen:0, ausCache:0, rechenMs:null, dauerS:null, letzter:'', akzent:'us', fehler:null, spricht:false, hintergrund:true};
@@ -80,7 +30,6 @@ function stimmeVon(key){try{var o=JSON.parse(lies('mg-voice-en-voices-v1')||'nul
   KANN_FEHLEN.forEach(function(f){if(!(f in v))v[f]=undefined});return v}catch(e){return key}}
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 
-function erzaehler(text){var v=Object.assign({},HENKER);if(TEMPO.hasOwnProperty(text))v.speed*=TEMPO[text];return v}
 function starte(){if(worker||tot)return worker;
  if(typeof Worker==='undefined'){tot=true;Z.fehler='no background core';return null}
  try{worker=new Worker('../sprech-worker-en.js?v='+V);
@@ -99,8 +48,8 @@ function rechne(text,o){o=o||{};var key=o.stimme||ERZAEHLER,ak=akzent(),voice=st
  var k=ak+'|'+key+'|'+(typeof voice==='string'?'':JSON.stringify(voice))+'|'+text,c=o.frisch?null:ausCache(k);Z.akzent=ak;
  if(c){Z.ausCache++;return Promise.resolve(c.R)}
  var W=starte();if(!W)return Promise.reject(new Error(Z.fehler||'voice unavailable'));
- var id=++seq,t0=performance.now(),henker=voice===ERZAEHLER;   // eine eigene Erzählerstimme aus dem Voice Lab geht vor
- return new Promise(function(ja,nein){wartet[id]={ja:ja,nein:nein};W.postMessage({id:id,text:henker&&BETONT.hasOwnProperty(text)?BETONT[text]:text,voice:henker?erzaehler(text):voice,seed:hash(key+'|'+text),opt:henker?HENKER_OPT:{},laut:key===ERZAEHLER?LAUT:undefined,lex:lex,accent:ak})})
+ var id=++seq,t0=performance.now();
+ return new Promise(function(ja,nein){wartet[id]={ja:ja,nein:nein};W.postMessage({id:id,text:text,voice:voice,seed:hash(key+'|'+text),opt:{},lex:lex,accent:ak})})
  .then(function(d){var ms=performance.now()-t0,R={data:d.data,dur:d.dur,sr:d.sr,mouth:d.mouth};
   if(!Z.geladen){Z.geladen=true;Z.ladeMs=ms}else Z.rechenMs=ms;   // der erste Satz enthält das Laden der Stimme
   Z.saetze++;Z.dauerS=d.dur;if(!o.frisch)inCache(k,R);return R})}
