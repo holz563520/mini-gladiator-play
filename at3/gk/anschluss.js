@@ -3,7 +3,7 @@
 // Eine Kamera für alle: cam und glob in weltkarte.js bleiben die Wahrheit für das Spiel (kamera, kam, geh, zoom, zeigeAuf, Spielstand). Hat das Spiel sie geändert, fliegt GK dorthin; hat der Finger GK bewegt, zieht cam nach.
 // Zustände: sicht = GK ist die Karte (weltCv liegt durchsichtig darüber und trägt Kreuz und Reisende) · unter = 1/8 und näher, GK steht als Untergrund, bis die Kartenstücke da sind · sonst unsichtbar und ohne Arbeit.
 // Übergabe 1/16 ↔ 1/8: Rad und Doppeltipp am Anschlag oder weiteres Spreizen; liegende Finger wandern mit (abmelden auf der einen, anmelden auf der anderen Zeichenfläche). Ausfall der Grafik: Die alte Karte steht sofort wieder da.
-// Schichten, die GK noch nicht kann (Einfluss, Marktschilder, Handelswege), zeigt solange die alte Ansicht: A.alt(). Hauptkern, keine Rechnung außer der Kamera. Besitzer: GK5.
+// Schichten, die GK noch nicht kann (Einfluss, Handelswege), zeigt solange die alte Ansicht: A.alt(). Hauptkern, keine Rechnung außer der Kamera. Besitzer: GK5.
 (() => {
 'use strict';
 const lade = u => new Promise((ok, nein) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => nein(Error(u.replace(/\?.*/, '') + ' lädt nicht')); document.head.append(s) });
@@ -82,7 +82,7 @@ const starten = async A => {
   const ende = grund => { if (tot) return; tot = true; sicht = unter = da = false; for (const f of ab) f(); try { api.aus() } catch { } kasten.remove(); cv.style.cssText = warCv; if (grund) A.ausfall(grund) };
   // HI4 Himmel: Anlässe aus dem Spiel, Knopf „Sky“ (himmelanlass.js), Knöpfe und Textblatt über der Karte bleiben frei
   const himmelAn = () => { try { return localStorage.getItem('at3.himmel') !== '0' } catch { return true } }, knoepfe = () => [...document.querySelectorAll('body>button,#vbMenu,html.vb2.vbBlatt main>.papier,html.vb2.vbBlatt #vbBlattKopf,html.vb2.vbWahl #welt>.kopf,#at3Wahl')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
-  let api; try { const n = A.glob() ? A.globNach() : cam; api = GK.starten(gcv, { seed: A.seed, welt: A.welt, rang: A.rang?.(), ludus, ort: { x: n.x, y: n.y, stufe: !A.glob() && cam.lod >= NAH ? 13 - cam.lod : 0 }, kerne: (navigator.hardwareConcurrency || 2) > 4 ? 2 : 1, ausfall: ende, himmelAn: himmelAn(), anlass: () => window.AT3HIMMELANLASS?.liste(), knoepfe }) } catch (e) { tot = true; for (const f of ab) f(); kasten.remove(); cv.style.cssText = warCv; throw e }
+  let api; try { const n = A.glob() ? A.globNach() : cam; api = GK.starten(gcv, { seed: A.seed, welt: A.welt, rang: A.rang?.(), markt: A.markt, ludus, ort: { x: n.x, y: n.y, stufe: !A.glob() && cam.lod >= NAH ? 13 - cam.lod : 0 }, kerne: (navigator.hardwareConcurrency || 2) > 4 ? 2 : 1, ausfall: ende, himmelAn: himmelAn(), anlass: () => window.AT3HIMMELANLASS?.liste(), knoepfe }) } catch (e) { tot = true; for (const f of ab) f(); kasten.remove(); cv.style.cssText = warCv; throw e }
   k.reiche.an?.(reicheAn);
   return { api, k, ende, eben, zf: () => NAHT * teiler() / L.k.z, get sicht() { return sicht }, get unter() { return unter }, get da() { return da },
     stufen: () => globus().map(z => z * L.RAD), flug: () => flug || !!gleit,

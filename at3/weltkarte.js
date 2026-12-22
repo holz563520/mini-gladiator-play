@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='3cf28640', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='110ecda5', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -104,7 +104,11 @@ function starten(o){
    sende:function(m){var w=okern||bk;if(!w)return false;w.postMessage(m);return true}});SDQ.splice(0).forEach(function(q){if(q[1]==null||q[1].gen==null||q[1].gen===gen)SDK[q[0]](q[1])});plan()};
   if(window.AT3STADTKARTE){setTimeout(los,0);return}var s=document.createElement('script');s.src=BASIS+'stadt/karte.js?v='+V;s.onload=los;document.head.appendChild(s)})();
  function sdGrenze(){if(!SDK||glob||wahl||cam.lod>=SDK.GRENZE||zeiger.size||WZ_AKTIV())return;var l=SDK.grenze(cam.x,cam.y);if(cam.lod<l){cam.nah=false;cam.lod=l;zoomZeit=performance.now();setTimeout(plan,RUHE_MS+20);melden()}}
- function gkAlt(){return gkEi||MAERKTE||!!(HWEG&&HWEG.an&&HWEG.an()&&!gkReis())}      // Schichten, die GK noch nicht zeichnet (GK40, GK49; GK42 nur mit ?gk42=0): solange sie an sind, die alte Ansicht
+ function gkAlt(){return gkEi||MAERKTE&&!GK40||!!(HWEG&&HWEG.an&&HWEG.an()&&!gkReis())}      // Schichten, die GK noch nicht zeichnet (GK49; GK40 und GK42 nur mit ?gk40=0, ?gk42=0): solange sie an sind, die alte Ansicht
+ // GK40: Markt-, Preis- und Sucht-Schilder für gk/schilder.js (K.o.markt): gleiche Daten, Sammelfrage und Auskunft wie in der alten Ansicht
+ var GK40=!/[?&]gk40=0\b/.test(location.search||''), gkMarkt={an:function(){return MAERKTE&&GK40},stand:function(){return SART+':'+spTagM+':'+(STEXT.__bann||'')},anfang:function(){SFEHLT.length=0},ende:function(){schildFrage()},
+  schild:function(k){var e=SCHILD.get(k);if(!e||e.frag<spTagM)SFEHLT.push(k);return e&&e.id?{id:e.id,text:STEXT[e.id]||e.id,ampel:e.amp,ban:e.ban>0?STEXT.__bann||'BANNED':'',sucht:SART==='sucht'}:null},
+  tipp:function(k,name){if(wahl||!o.beiMarktSchild)return false;var e=SCHILD.get(k);o.beiMarktSchild(k,name,e?{id:e.id,ampel:e.amp,p:e.p,ban:e.ban|0}:null)}};
  // GK42: Reisende, Schiffe, Handelswege und Suchtrupp auf den Straßen und Seewegen der neuen Karte (gk/reisende.js). null: ?gk42=0 oder GK nicht da
  function gkReis(){var r=GA&&GA.k&&GA.k.reisende;return r&&r.malen?r:null}
  function gkReisende(R){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}if(vkTimer){clearTimeout(vkTimer);vkTimer=0}
@@ -115,7 +119,7 @@ function starten(o){
  function gkErde(b){var nr=++gkNr,w=b.slice(),s0=seed;if(GA){GA.ende();GA=null}      // erst laden, wenn die Welt zu sehen ist und die Karte steht (oder gleich in den Fernstufen)
   (function warte(){if(tot||nr!==gkNr)return;var VB=window.AT3VB;if(document.hidden||cv.hidden||(VB&&VB.an&&VB.ansicht!=='welt')||!(M.bereit||glob||cam.lod>=STUFEN)){setTimeout(warte,300);return}
    var p=window.AT3GKAN?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src=BASIS+'gk/anschluss.js?v='+V;s.onload=ok;s.onerror=function(){no(new Error('gk/anschluss.js'))};document.head.appendChild(s)});
-   p.then(function(){if(!tot&&nr===gkNr)return window.AT3GKAN.starten({basis:BASIS,v:V,seed:s0,welt:w,ludus:LUDQ,reiche:gkRe,cv:cv,g:g,cam:cam,M:M,umX:umX,halteY:halteY,plan:plan,melden:melden,globNach:globNach,alt:gkAlt,tipp:gkTipp,malen:gkMalen,rang:o.strassenRang,
+   p.then(function(){if(!tot&&nr===gkNr)return window.AT3GKAN.starten({basis:BASIS,v:V,seed:s0,welt:w,ludus:LUDQ,reiche:gkRe,cv:cv,g:g,cam:cam,M:M,umX:umX,halteY:halteY,plan:plan,melden:melden,globNach:globNach,alt:gkAlt,tipp:gkTipp,malen:gkMalen,markt:gkMarkt,rang:o.strassenRang,
      glob:function(){return glob},setzeGlob:function(q){glob=q},zfNah:function(){return cam.nah===2?.25:cam.nah?.5:1<<cam.lod},nah:function(){zFest=false;blickK=-1;zoomZeit=performance.now();blick();melden()},
      gezogen:function(){if(SUK)SUK.ziehen();if(NWEG)NWEG.ziehen();if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},
      fertig:function(){if(!M.bereit&&SB19){M.bereit=true;M.sb19.bereitMs=Math.round(performance.now())}if(wahl&&wahl.bereit){var f=wahl.bereit;wahl.bereit=null;f()}},
@@ -370,7 +374,7 @@ var t0=performance.now(),WG=0;
   mkF[id]=function(a){sFrage=false;if(!a||g0!==gen)return;if(sa!==SART){plan();return}/* N15d2: alte Schildart verwerfen */M.schildAntwortMs=performance.now()-tq;var S=a.schilder||[],da={};
    var BN={},Bq=N15E2B&&a.bann||[];for(var j=0;j+1<Bq.length;j+=2)BN[Bq[j]]=Bq[j+1];   // N15e2b: Zahl der Banne je Ort
    for(var i=0;i+3<S.length;i+=4){da[S[i]]=1;var e=SCHILD.get(S[i])||{};e.id=S[i+1];e.amp=S[i+2];e.p=S[i+3];e.ban=BN[S[i]]|0;e.frag=tag;SCHILD.set(S[i],e)}
-   L.forEach(function(k){if(!da[k]){var e=SCHILD.get(k);if(e){e.id=null;e.frag=tag}}});if(SCHILD.size>NAMEN_MAX)SCHILD.delete(SCHILD.keys().next().value);M.schildOrte=SCHILD.size;plan()};
+   L.forEach(function(k){if(!da[k]){var e=SCHILD.get(k);if(e){e.id=null;e.frag=tag}}});if(SCHILD.size>NAMEN_MAX)SCHILD.delete(SCHILD.keys().next().value);M.schildOrte=SCHILD.size;if(GA)GA.k.neu=true/* GK40 */;plan()};
   mkTag(spTagM);if(!zumMarkt({art:'schilder',id:id,liste:L,sart:SART})){delete mkF[id];sFrage=false}}
  function schildDazu(o,x0,y0,b,R){var e=SCHILD.get(o.k);if(!e||e.frag<spTagM)SFEHLT.push(o.k);if(!e||!e.id)return;
   var s=schildBild(e,NAMEN_PX[o.g]||15),sx=x0+b.w+2,sy=y0+Math.round((b.h-s.h)/2),ok=true,j;

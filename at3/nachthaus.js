@@ -134,7 +134,7 @@ var API={AUS:AUS,sicht:sicht,gruende:gruende,truhen:truhen,wache:wache,folgeText
 if(NODE){module.exports=API;return}
 
 // ══════ Laden ══════
-var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),VS=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'3cf28640',GEH={};
+var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),VS=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'110ecda5',GEH={};
 function hol(f){return GEH[f]||(GEH[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=BASIS+f+'?v='+VS;s.onload=ja;s.onerror=function(){delete GEH[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(da,f){return da()?Promise.resolve():hol(f)}
 function reihe(L){return L.reduce(function(p,e){return p.then(function(){return wenn(e[0],e[1])})},Promise.resolve())}
