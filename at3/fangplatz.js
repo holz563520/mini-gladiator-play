@@ -15,10 +15,13 @@ var FF=4096,TAU=Math.PI*2;
 // W, H = Feld in Kampf-Bildpunkten, B, Z = gerechnete Bildpunkte der alten Machart (doppelt gezeigt), HZ = Horizontzeile, feld = Kampffläche [x0,y0,x1,y1], cx, cy = Platzmitte
 var GROSS=2,KFAUS=!!(root.location&&/[?&]kf=0(?![0-9])/.test(root.location.search||'')),GR={};
 function groesse(b){var g=b&&b.g||1;return GR[g]||(GR[g]={g:g,W:Math.round(1040*g),H:Math.round(720*g),B:Math.round(520*g),Z:Math.round(360*g),HZ:Math.round(48*g),feld:[110*g,190*g,930*g,605*g],cx:520*g,cy:398*g})}
-function mitGroesse(b){if(!KFAUS)b.g=GROSS;return b}
+// Zweite Fassung einer Karte (KF1b): jeder zweite Fundort bekommt f = 2 und damit die Datei <name>2.js. Steht in der Beschreibung, damit alte Aufträge und Aufzeichnungen bei ihrer Karte bleiben. Aus: ?kf1b=0
+var FASSUNG2={wald:!(root.location&&/[?&]kf1b=0(?![0-9])/.test(root.location.search||''))};
+function mitGroesse(b){if(!KFAUS){b.g=GROSS;if(FASSUNG2[name(b)]&&mix(b.seed^0x5f1b)&1)b.f=2}return b}
+function datei(b){return name(b)+(b.f===2&&!b.betrieb?2:'')}      // Betriebe (RZ2) bauen auf der ersten Fassung
 // Kampfkarte der Phase KF (kampfkarte/<id>.js); b.k===0: beim Auftrag war sie nicht da, dann bleibt es überall bei der alten
 function betrieb(b){var B=root.AT3BETRIEBPLATZ;return b.betrieb&&B&&B.gilt(b)?B:null}      // RZ2: Betrieb mit Haufen, Wachposten und Karrenplatz (betriebplatz.js)
-function karte(b){var BP=betrieb(b);if(BP)return BP.karte(b);var K=root.AT3KAMPFKARTE;return b.g>1&&b.k!==0&&K?K.karte(name(b)):null}
+function karte(b){var BP=betrieb(b);if(BP)return BP.karte(b);var K=root.AT3KAMPFKARTE;return b.g>1&&b.k!==0&&K?K.karte(datei(b)):null}
 var AUS=!!(root.location&&/[?&](tf|tf1)=0/.test(root.location.search||''));
 var BIOME=[2,3,4,5,6,7,8,9,13,14,15,16,17],ORTE=['gasse','markt','dorf','hof','friedhof'];
 
@@ -294,9 +297,9 @@ function zeichnerFremd(b){var D=dinge(b).filter(function(o){return o.hp>0&&o.r})
 
 // ── Laden: fehlende Zeichner nachholen (im Kampffenster fehlt nur welt-natur.js) ──
 // b dazu: auch die Kampfkarte dieses Schauplatzes (kampfkarte.js, kampfkarte/<id>.js)
-function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=06c0354f';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
+function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=020f0cfd';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
  var p=Promise.resolve();if(!root.WeltNatur)p=p.then(function(){return hol('welt-natur.js')});if(!root.DebtArt)p=p.then(function(){root.MG=root.MG||{};if(!root.Debt)root.Debt={ART:2,rng32:function(s){return wuerfel(s,0)}};return hol('outside-art.js')});
- if(!KFAUS){if(!root.AT3KAMPFKARTE)p=p.then(function(){return hol('at3/kampfkarte.js').catch(function(){})});if(b)p=p.then(function(){return root.AT3KAMPFKARTE&&b.g>1&&b.k!==0&&root.AT3KAMPFKARTE.lade(name(b))});
+ if(!KFAUS){if(!root.AT3KAMPFKARTE)p=p.then(function(){return hol('at3/kampfkarte.js').catch(function(){})});if(b)p=p.then(function(){return root.AT3KAMPFKARTE&&b.g>1&&b.k!==0&&root.AT3KAMPFKARTE.lade(datei(b))});
  if(b&&b.betrieb&&b.g>1){if(!root.AT3BETRIEBPLATZ)p=p.then(function(){return hol('at3/betriebplatz.js').catch(function(){})});p=p.then(function(){return root.AT3BETRIEBPLATZ&&root.AT3BETRIEBPLATZ.ladeBild(b)})}}return p}
 var basis=(root.document&&root.document.currentScript&&root.document.currentScript.src||'').replace(/at3\/[^/]*$/,'')||'../';
 // Für Tests und Werkzeuge ohne Browser: dieselben Zeichner aus den Dateien
@@ -307,6 +310,6 @@ function grund(c,M,b){if(M.zeichne)return M.zeichne(c);if(M.bild){var m=groesse(
 // Schauplatz in den Kampf hängen: Hintergrund, halb durchsichtige Bäume, Vordergrund und bewegte Teile. MG = Spielkern, M = maler(b)
 function imKampf(MG,M,b){var m=groesse(b),alt=MG.battleOverlay;MG.missionBackdrop=function(c){c.save();c.scale(1040/m.W,720/m.H);grund(c,M,b);c.restore()};MG.drawSprite=zeichner(b);
  if(M.vorn)MG.battleOverlay=function(c){M.vorn(c);return alt&&alt.apply(this,arguments)}}
-var FP={AUS:AUS,imKampf:imKampf,W:1040,H:720,GROSS:GROSS,groesse:groesse,grund:grund,wegY:function(b,x){return 2*wegY(b,x/2)},nass:function(b,x,y){return 2*naesse(b,x/2,y/2)},lichtVon:lichtVon,karte:karte,basis:function(){return basis},BIOME:BIOME,ORTE:ORTE,MASS:MASS,zeit:zeit,lesen:lesen,ort:ort,hindernisse:hindernisse,start:start,schieb:schieb,plan:plan,pflanzen:pflanzen,maler:maler,male:male,punkte:punkte,zeichner:zeichner,lade:lade,name:name,bereit:bereit,werkstatt:werkstatt,laborZeichner:laborZeichner};
+var FP={AUS:AUS,imKampf:imKampf,W:1040,H:720,GROSS:GROSS,groesse:groesse,grund:grund,wegY:function(b,x){return 2*wegY(b,x/2)},nass:function(b,x,y){return 2*naesse(b,x/2,y/2)},lichtVon:lichtVon,karte:karte,basis:function(){return basis},BIOME:BIOME,ORTE:ORTE,MASS:MASS,zeit:zeit,lesen:lesen,ort:ort,hindernisse:hindernisse,start:start,schieb:schieb,plan:plan,pflanzen:pflanzen,maler:maler,male:male,punkte:punkte,zeichner:zeichner,lade:lade,name:name,datei:datei,bereit:bereit,werkstatt:werkstatt,laborZeichner:laborZeichner};
 root.AT3FANGPLATZ=FP;if(typeof module!=='undefined'&&module.exports)module.exports=FP;
 })(typeof self!=='undefined'?self:typeof globalThis!=='undefined'?globalThis:this);

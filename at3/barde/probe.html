@@ -12,7 +12,7 @@ h1{font-size:23px;margin:0 0 4px}p{margin:6px 0}fieldset{border:1px solid #8d6b3
 <fieldset><legend>Melodie</legend><div id="me" class="zwei"></div></fieldset>
 <button id="los">Singen</button><button id="halt">Am Taktende aufhören</button>
 <p id="zeile" aria-live="off"></p><div id="balken"><i></i></div><p id="mass"></p></main>
-<script src="gesang.js?v=06c0354f"></script>
+<script src="gesang.js?v=020f0cfd"></script>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),G=AT3GESANG;let ctx=null,lied=null;
@@ -21,7 +21,7 @@ const S={spott:['Varro came to lose his fear.','Now his head is over here.','Bru
  klage:['Gold is gone, the chest is bare.','Only moths are living there.']},R=['Drop a coin and hear the tale.','Heads next door are all for sale.'];
 const DE={spott:'Spottlied',trauer:'Trauerlied',marsch:'Siegesmarsch',klage:'Klage'};
 const wahl=(ziel,name,liste,an)=>{for(const [v,t] of liste){const l=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name=name;i.value=v;i.checked=v===an;l.append(i,t);$(ziel).append(l)}};
-fetch('melodien.json?v=06c0354f').then(r=>r.json()).then(M=>{wahl('st','st',Object.entries(M.stimmen).map(([k,s],i)=>[k,'ABC'[i]+' · '+s.name]),M.stimme);wahl('me','me',Object.keys(M.melodien).map(k=>[k,DE[k]]),'spott')});
+fetch('melodien.json?v=020f0cfd').then(r=>r.json()).then(M=>{wahl('st','st',Object.entries(M.stimmen).map(([k,s],i)=>[k,'ABC'[i]+' · '+s.name]),M.stimme);wahl('me','me',Object.keys(M.melodien).map(k=>[k,DE[k]]),'spott')});
 const w=n=>document.querySelector('input[name='+n+']:checked').value;
 $('los').onclick=async()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();G.ein(ctx);const m=w('me');$('los').disabled=true;$('mass').textContent='rechnet …';
  lied={titel:'Probe',melodie:m,zeilen:[...S[m].map(text=>({text,teil:'strophe'})),...R.map(text=>({text,teil:'refrain'}))]};

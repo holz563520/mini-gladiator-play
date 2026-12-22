@@ -23,8 +23,9 @@ var MASS={W:2080,H:1440,FELD:[220,380,1860,1210],MITTE:[1040,796],HORIZONT:192,V
 var LISTE=['wald','grasland','steppe','busch','savanne','wueste','regenwald','sumpf','mangroven','tundra','gebirge','schnee','strand','gasse','markt','dorf','hof','friedhof'];      // Reihenfolge = KF1 bis KF18
 var TEILE=12,KRAM=60,KLEIN=.72,WARTE=15000;
 var KARTEN={},an={};
-function aus(id){var n=LISTE.indexOf(id)+1;return n<1||new RegExp('[?&]kf'+n+'=0(?![0-9])').test(Q)}
-function melde(A){if(!A||LISTE.indexOf(A.id)<0||typeof A.dinge!=='function'||typeof A.boden!=='function'||typeof A.male!=='function')throw new Error('Kampfkarte unvollständig: '+(A&&A.id));KARTEN[A.id]=A}
+function stamm(id){return String(id).replace(/2$/,'')}      // „wald2“ = zweite Fassung von „wald“ (KF1b), gleiche Schnittstelle, eigene Datei und eigene Schilder; welche kommt, steht in b.f (fangplatz.js datei)
+function aus(id){var n=LISTE.indexOf(stamm(id))+1;return n<1||new RegExp('[?&]kf'+n+'=0(?![0-9])').test(Q)}
+function melde(A){if(!A||LISTE.indexOf(stamm(A.id))<0||typeof A.dinge!=='function'||typeof A.boden!=='function'||typeof A.male!=='function')throw new Error('Kampfkarte unvollständig: '+(A&&A.id));KARTEN[A.id]=A}
 function karte(id){var A=KARTEN[id];return A&&!aus(id)?{id:id,dinge:function(b){return A.dinge(b,rechner(b))||[]}}:null}
 
 // ── Rechnen ohne Zeichenfläche (gleiche Formeln wie fangplatz.js und kampfplatz.js) ──
@@ -36,9 +37,9 @@ function FP(){return G.AT3FANGPLATZ}
 function rechner(b){return{MASS:MASS,TAU:Math.PI*2,hs:hs,rau:rau,zufall:zufall(b.seed),wegY:function(x){return FP().wegY(b,x)},nass:function(x,y){return FP().nass(b,x,y)}}}      // wegY: Mitte des Wegs, nass > 0: Punkt liegt im Wasser
 
 // ── Laden der Kartendatei auf der Seite ──
-function lade(id){if(LISTE.indexOf(id)<0||aus(id)||KARTEN[id]||!G.document)return Promise.resolve();return an[id]||(an[id]=new Promise(function(ja){var s=document.createElement('script');s.src=basis+'kampfkarte/'+id+'.js'+version;s.onload=ja;
+function lade(id){if(LISTE.indexOf(stamm(id))<0||aus(id)||KARTEN[id]||!G.document)return Promise.resolve();return an[id]||(an[id]=new Promise(function(ja){var s=document.createElement('script');s.src=basis+'kampfkarte/'+id+'.js'+version;s.onload=ja;
  s.onerror=function(){an[id]=null;console.warn('Kampfkarte fehlt: '+id);ja()};document.head.appendChild(s)}))}
-var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,'')||'',version=(hier.match(/\?.*$/)||['?v=06c0354f'])[0];
+var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,'')||'',version=(hier.match(/\?.*$/)||['?v=020f0cfd'])[0];
 
 // ── Werkzeugkasten zum Malen (Hintergrundkern): alles aus kampfplatz.js, dazu Umriss, Schlagschatten, ausgefranste Übergänge ──
 function hilfe(b,tx){var H=Object.assign(G.AT3KAMPFPLATZ.hilfe({seed:b.seed},tx),rechner(b));H.b=b;delete H.ringpunkt;delete H.reihen;delete H.oval;
@@ -98,7 +99,7 @@ var tagbild=null;      // Punkte des Ersatzbilds bei Tag: betriebzeichner.js nim
 function ersatz(b){var t0=performance.now(),m=FP().groesse(b),P=FP().punkte(b);if(b.betrieb&&b.zeit==='tag'&&!b.notbild)tagbild=P;var c=new OffscreenCanvas(m.B,m.Z);c.getContext('2d',{alpha:false}).putImageData(new ImageData(new Uint8ClampedArray(P.buffer),m.B,m.Z),0,0);return{art:'ersatz',bild:c.transferToImageBitmap(),ms:Math.round(performance.now()-t0)}}
 async function arbeit(e){var w=e.data,b=w.b,v=w.v,ich=G.onmessage;Q=w.suche||'';G.window=G;
  G.importScripts('fangplatz.js'+v,'../welt-natur.js'+v);G.MG=G.MG||{};G.Debt=G.Debt||{ART:2,rng32:function(s){return zufall(s)(0)}};G.importScripts('../outside-art.js'+v);
- var id=FP().name(b);if(b.k!==0&&b.g===2&&!aus(id))try{G.importScripts('kampfkarte/'+id+'.js'+v)}catch(x){G.postMessage({art:'fehler',text:String(x&&x.stack||x)})}
+ var id=FP().datei(b);if(b.k!==0&&b.g===2&&!aus(id))try{G.importScripts('kampfkarte/'+id+'.js'+v)}catch(x){G.postMessage({art:'fehler',text:String(x&&x.stack||x)})}
  var BP=null;if(b.betrieb&&b.g>1){G.importScripts('betriebplatz.js'+v,'betriebzeichner.js'+v,'raubladen.js'+v);BP=G.AT3BETRIEBPLATZ;BP.suche(Q);if(BP.gilt(b)&&b.k!==0)try{G.importScripts('betrieb/'+b.betrieb+'.js'+v)}catch(x){G.postMessage({art:'fehler',text:String(x&&x.stack||x)})}if(!BP.gilt(b))BP=null}
  var A=BP?BP.malkarte(b):karte(id)&&KARTEN[id],r=ersatz(b);r.ende=!A;G.postMessage(r,[r.bild]);if(!A)return;
  G.importScripts('kampfplatz.js'+v);G.onmessage=ich;

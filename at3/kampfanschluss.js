@@ -8,7 +8,7 @@
 'use strict';
 var KA={VERSION:1,kern:null,warte:{},nr:0};
 // L3 (LOEWE_FAHRPLAN.md): Notausschalter ?l3=0 der AT3-Seite an Kampfkern und Kampffenster weiterreichen (Löwen dort ohne Abreißen und Gesicht abziehen)
-function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|gs4|gs5|th2|th5b?|koennen|arm1|tf2?|tf4a|hu[139]?|ml2?|kp[1-57]?|kf[0-9]*)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')+(/[?&]kp7=1(?![0-9])/.test(q)?'&kp7=1':'');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
+function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|gs4|gs5|th2|th5b?|koennen|arm1|tf2?|tf4a|hu[139]?|ml2?|kp[1-57]?|kf[0-9]*|td2?)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')+(/[?&]kp7=1(?![0-9])/.test(q)?'&kp7=1':'');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
 var WILD={bear:1,bull:1,cat:1};      // TF2a: Tiere, die nur nach fangtier.js kämpfen
 var HERKUNFT_ARTEN=['schule','dorf','stadt','burg','hafen','wildnis','labor'];
 
@@ -100,6 +100,8 @@ KA.leutebild=function(wunsch,basis,v){return frage('leutebild','wunsch',wunsch,b
 KA.gesichter=function(wunsch,basis,v){return frage('gesichter','wunsch',wunsch,basis,v);};      // GS4: Standbilder (kampfkern.js KK.gesichter)
 KA.stuhlbild=function(wunsch,basis,v){return frage('stuhlbild','wunsch',wunsch,basis,v);};      // KH5: ein Bild des Behandlungsstuhls (ludus/unten/kh-stuhl.js)
 KA.malbild=function(wunsch,basis,v){return frage('malbild','wunsch',wunsch,basis,v);};      // ML2: Gemälde vom Markt (malbild.js). wunsch {bild, gross, fort}
+KA.diebbild=function(wunsch,basis,v){return frage('diebbild','wunsch',wunsch,basis,v);};      // TD2: Taschendieb und Verfolger (ludus/dieb-figur.js)
+KA.verfolgerbild=function(wunsch,basis,v){return frage('verfolgerbild','wunsch',wunsch,basis,v);};
 // GS3a: ein Bild der sprechenden Nahaufnahme (kampfkern.js KK.nahbild, nahaufnahme.js)
 KA.nahbild=function(wunsch,basis,v){return frage('nahbild','wunsch',wunsch,basis,v);};
 // G9b: Fingerabdruck eines Ergebnisses für die Gleichheitsprobe (Sieger, Zeit, je Kämpfer Zustand, Verletzungen und Daten nach dem Kampf)
