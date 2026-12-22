@@ -40,5 +40,86 @@
    "ueben": ["The turnip has presence.", "It blinked. I saw it."],
    "schlafen": ["...more red...", "...hands are optional..."]
   }
+ },
+ "ml5": {
+  "hinweis": "ML5: Kunden an der Staffelei (ludus/maler-kunden.js). {wen} = der Gemalte, {G}/{g} = Gebot in Worten, {s} = Schild. Paare = [Kunde, Maler]. Jede Zeile mit {g} nennt genau das Gebot aus dem Weltkern.",
+  "gruss": {
+   "goenner": ["“I buy art. Whether it is art, I decide afterwards.”", "“My villa has a bare wall. The last painter is behind it.”", "“Money is no object. Taste is, so I brought money.”", "“Paint. I’ll stand here and be wealthy.”"]
+  },
+  "bestellung": {
+   "as he is": ["“{wen}. Just him. Clothed.”", "“{wen}, please. As he is. I can’t afford better.”", "“I want {wen}. Honest. But not cruel.”", "“{wen}. The whole man. Or what you have left of him.”", "“One {wen}. Warts included, I counted them.”"],
+   "victorious": ["“{wen}, victorious. Standing on someone. Anyone.”", "“{wen} winning. The other one can be a smudge.”", "“{wen} in triumph. Less blood than last time. No, more.”", "“{wen} with his foot on a neck. Any neck. Not mine.”"],
+   "complete": ["“{wen}. With everything attached. For his mother.”", "“{wen}, complete. I know. Paint it all anyway.”", "“{wen}, but count to two. Arms, legs, the usual.”", "“All of {wen}, please. Even the parts that moved out.”"],
+   "in memoriam": ["“{wen}. Head attached, please.”", "“{wen}, in loving memory. He owed me money.”", "“{wen}. Make him look asleep. He was never that quiet.”", "“{wen}, as he was. Before he was in two places.”"],
+   "with weapon": ["“{wen} with his weapon. More weapon. Less him.”", "“{wen}, armed. The blade is the pretty one.”", "“{wen} and his weapon. They were happy together.”", "“{wen}. Weapon in front. Face optional.”"],
+   "with me in it": ["“{wen}. And me next to him. We’re close. He doesn’t know.”", "“{wen} and me. His hand on my shoulder. He won’t mind if he never sees it.”", "“Me and {wen}. Make us look like friends. Or married.”", "“{wen}, with me in it. I’m the one who’s smiling.”"],
+   "taller": ["“{wen}. Taller. No. Taller.”", "“{wen}, but add a head. On top, not beside.”", "“{wen}. He told me he was taller. Paint what he told me.”", "“{wen}, tall. Use a second canvas if you must.”"],
+   "with rat": ["“{wen}. With the rat. The rat was a friend.”", "“{wen} and a rat. Get the rat right.”", "“{wen}, holding a rat. Or the other way round.”", "“{wen} with a rat. It’s a family portrait.”"]
+  },
+  "nachfrage": {
+   "as he is": ["“As he is? People usually regret that.”", "“Honest costs extra. I have to look at him.”", "“Clothed. Good. We are both spared.”"],
+   "victorious": ["“Who’s he standing on? I have a cousin.”", "“Victory. That’s mostly red. I have red.”", "“Which foot? He’ll ask. They always ask.”"],
+   "complete": ["“Both arms. I’ll have to imagine one.”", "“How many was he born with?”", "“For his mother. So: clean, whole, and lying.”"],
+   "in memoriam": ["“Attached. Which side was the front?”", "“My condolences. Do you have the rest of him?”", "“He’ll hold still, at least.”"],
+   "with weapon": ["“Metal I can do. It doesn’t have eyes.”", "“Who’s holding whom?”", "“The sharp end goes up, yes? Just checking.”"],
+   "with me in it": ["“Next to him. Is that legal?”", "“I’ll charge for one face. Yours is practice.”", "“Does he know you? Does anyone?”"],
+   "taller": ["“Taller. I’ll put a horizon at his knees.”", "“I can paint everyone else shorter.”", "“Any taller and he’ll need a landlord.”"],
+   "with rat": ["“Does the rat want a likeness too?”", "“I have a model for that. Several. Unpaid.”", "“Which one is {wen}?”"],
+   "klein": ["“For that purse you get a sketch. It ends at the neck.”", "“A sketch, then. Half the paint, all the shame.”", "“Small and quick. Like his last fight.”"]
+  },
+  "dazwischen": [["“His nose was bigger.”", "“So was the canvas.”"], ["“Is that his ear?”", "“It’s somebody’s ear.”"], ["“Why is he green?”", "“I ran out of alive.”"], ["“He never smiled.”", "“He does now. I outrank him.”"], ["“Shouldn’t he have a neck?”", "“You didn’t say neck.”"], ["“Are you looking at him or at me?”", "“I look at whoever pays.”"], ["“Can you hurry?”", "“I can. You’ll see where.”"], ["“What’s that in the background?”", "“A mistake. Now it’s a mountain.”"], ["“My uncle paints too.”", "“Then you know how it ends.”"], ["“He had kinder eyes.”", "“I saw them. One of them was on a spear.”"], ["“Is that blood or paint?”", "“Yes.”"], ["“Should I hold still?”", "“You’re not in it. But please.”"], ["“Did you train for this?”", "“I was trained to stab. This is the same, but slower.”"], ["“That arm looks wrong.”", "“It looked wrong in the arena, too.”"], ["“Is it supposed to drip?”", "“He is supposed to drip.”"], ["“What’s the brush made of?”", "“The last critic.”"], ["“Could he look noble?”", "“Could you pay noble?”"], ["“Is that a sword or a leg?”", "“Whichever you like better.”"], ["“I could have done that myself.”", "“And yet here you stand.”"], ["“How do you know when it’s done?”", "“The customer goes quiet.”"], ["“Where did you learn?”", "“On a wall. In a cell. In the dark.”"], ["“His hair was darker.”", "“He was also taller than that. We all lie.”"], ["“Can I look yet?”", "“You can. I wouldn’t.”"], ["“Is he breathing in it?”", "“More than you’d think.”"], ["“What happens to the bad ones?”", "“The fence. The paintings go there as well.”"], ["“There’s a fly on it.”", "“It stays. It’s the best part.”"]],
+  "blick": ["…", "“Hm.”", "“Oh.”", "“Ah.”", "“Is it … up?”"],
+  "urteil": [["“Is this him, or how he died?”", "“It has seven fingers. I counted twice.”", "“My son draws better. He is a goat.”", "“Who hurt you?”"], ["“The colours are all there. All of them. Everywhere.”", "“It’s warm. Why is it warm?”", "“He seems to be hugging a disaster.”", "“I’d hang it on the door, if I had a door I hated.”"], ["“I recognise him! From the wrong side, but I do.”", "“Both eyes. On one cheek. Generous.”", "“That’s him. After the fall. Before the other fall.”", "“The sword is very like him.”"], ["“Brave. Not good. Brave.”", "“Where are his hands? … Never mind.”", "“He looks like a door that has been told something.”", "“It’s him, if he were a cupboard.”"], ["“Everybody’s smiling. Even the dead one.”", "“The sun is on both sides. Is that a threat?”", "“Lovely. Which way is the light lying?”", "“It would win at the fair. Against the turnip.”"], ["“It’s almost him. That’s worse.”", "“His eyes are following me. In turns.”", "“Nearly. Like meeting his brother in the dark.”", "“I know that face. It doesn’t know me.”"], ["“That’s him. That’s actually him. Damn.”", "“Very good. Who is dying back there?”", "“I feel I should apologise to it.”", "“It looks like a man who gets paid.”"], ["“He was never that slim. I approve.”", "“He has both ears! He’d weep. From both.”", "“So handsome. Are we sure it’s the same one?”", "“If he’d looked like that, I’d have married him.”"], ["“I feel poor just standing in front of it.”", "“Look at that light. Nobody has that light.”", "“Even the corpse has manners.”", "“I should have washed for this.”"], ["“He’s about to speak. Don’t let him.”", "“I want to shout at him. Like in life.”", "“I’d know that scar anywhere. I gave it to him.”", "“My knees went. Is that included?”"], ["“…I’ll need a moment. And a bigger house.”", "“It’s better than him. Don’t tell him.”", "“He’s going to outlive all of us. In that frame.”", "“I came for a joke. Now I believe in things.”"]],
+  "fall": {
+   "1": ["“How did YOU do that?”", "“That’s good. That’s suspiciously good.”", "“Did somebody help you? Is he still alive?”"],
+   "-1": ["“Did you … sneeze?”", "“What’s that splash? Is that you?”", "“Bless you. Bless him, too.”"]
+  },
+  "antwort": [["“It’s how I felt.”", "“The next one will have a face.”", "“Art hurts. I’ve just proved it.”"], ["“Stand further away. Rome is nice.”", "“It dries darker. And smaller.”", "“You wanted him. That’s most of him.”"], ["“I only paint what I dare look at.”", "“Every line is on purpose now.”", "“Tilt your head. More. Now lie down.”"], ["“I know. I’m frightened of me as well.”", "“Don’t touch it. It’s wet. So am I.”", "“You may cry. It’s free until sundown.”"]],
+  "feilsch": {
+   "k.auf": ["“{G}. And I take it away, so nobody sees it.”", "“{G}. The frame has worms. I counted the worms.”", "“I’d say {g}. I’d say it quietly.”", "“{G}. It’s mostly background.”", "“{G}. For the canvas. The rest I forgive.”", "“{G}. My wall has standards. Low ones.”", "“Would {g} make it stop looking at me?”", "“{G}. He only fought for five.”"],
+   "h.start": ["“{G}. The tears are in the varnish.”", "“{G}. I used the good red.”", "“{G}. I bled on it. Partly.”"],
+   "h.schild": ["“{G}. It’s on the sign. The sign is also my work.”", "“{G}. Red doesn’t grow on trees. It grows on people.”", "“{G}. I suffered. You watched.”", "“{G}. That’s one coin per regret.”", "“{G}. The canvas was somebody’s shirt.”"],
+   "h.drueber": ["“{G}. It got more expensive when you laughed.”", "“{G}. The frame alone cost me a friend.”", "“{G}. I’m going to die soon. Think of the value.”", "“{G}. That’s with the nose. Without: the same.”", "“{G}. The sign says {s}. The sign has never met you.”", "“{G}. I kill people for less. Weekly.”"],
+   "h.hart": ["“{G}. I’d rather hang it. Or you.”", "“{G}. Below that I start painting you.”", "“{G}. My last word. I only know forty.”"],
+   "h.ende.tief": ["“{G}. For that you get the back of his head. Fine, both sides.”", "“{G}. I’ll tell people it was stolen.”", "“{G}. Take it. It never liked me.”", "“{G}. Tonight I eat the yellow.”", "“{G}. That’s robbery. I should know, I was sentenced for it.”"],
+   "h.ende.hoch": ["“{G}. The extra is for the third arm.”", "“{G}. I signed it. That’s a crime AND a surcharge.”", "“{G}. It’ll be worth double when I’m dead. Saturday, probably.”", "“{G}. More than the sign. The sign had no feelings.”"],
+   "k.mehr": ["“{G}. And I’ll say it’s a relative.”", "“{G}. That was my supper. Look at him. He ate it.”", "“{G}. I could buy a real one for that. Almost.”", "“{G}. My hand is shaking. Paint that.”", "“{G}. I’ll walk home. With him. In the dark.”", "“{G}. Any more and I’ll want it to look like him.”"],
+   "k.ende.tief": ["“{G}. Or I describe it to people.”", "“{G}. It has your thumb in it. That’s your thumb.”", "“{G}. And I hang it facing the wall. Gently.”", "“{G}. My last offer. My wife has the other purse.”", "“{G}. He’d have wanted less.”"],
+   "k.ende.hoch": ["“Fine! {G}. I hope the paint is poisonous.”", "“{G}. He wasn’t worth that alive.”", "“{G}. For that he should do the dishes.”", "“{G}, you butcher. I mean it nicely.”"],
+   "masche": [["“My cousin paints. For soup.”", "“Then he’s overpaid.”"], ["“The eyes aren’t level.”", "“Neither were his.”"], ["“It’s for a blind aunt.”", "“Then she pays double. She can’t complain.”"], ["“I saw one like it. On a tavern door.”", "“That was mine. They kept the door.”"], ["“There’s a hole in it.”", "“That’s his mouth. He’s surprised.”"], ["“If I turn it round, it’s a horse.”", "“Horses cost more.”"], ["“He owes me money, you know.”", "“Then hang him. I mean it.”"], ["“I’m only buying the frame.”", "“The frame is only selling him.”"]],
+   "schluss.h.tief": ["“Sold. Carry him gently. Nobody else did.”", "“Done. Don’t show it to anyone who can see.”", "“Sold. I need to sit down. On the cat, apparently.”", "“Done. Shake. That’s not blood. That’s also not blood.”"],
+   "schluss.h.hoch": ["“Sold! I’d have taken half. Forget I said that.”", "“Done! No refunds. No mirrors. No witnesses.”", "“Sold. I’m an artist now. Somebody fetch wine.”", "“Deal. He’s all yours. He’s always been difficult.”"],
+   "schluss.k": ["“Done. He goes over the bed. I go elsewhere.”", "“Deal. Does he need feeding?”", "“Done. I’ll tell them it was a gift. From an enemy.”", "“Deal. If he blinks, I’m bringing him back.”", "“Done. At last a guest who doesn’t eat.”", "“Deal. My wall was too happy anyway.”"],
+   "schlecht.masche": [["“It’s for his mother’s grave.”", "“Oh. … She came yesterday.”"], ["“Your brush is on fire.”", "“WHERE?”"], ["“I’m from the Guild of Painters. Inspection.”", "“There’s a guild?”"], ["“You signed it on the wrong side.”", "“Which side is … oh no.”"]],
+   "schlecht.ende": ["“{G}. She’d have wanted a discount.”", "“{G}. Quick, before it spreads!”", "“{G}. And we forget the fine.”", "“So that makes it {g}. As a study.”"],
+   "schlecht.schluss": ["“Take it. For her. Take it.”", "“Yes, yes! Go! Is it out?”", "“A fair price. Tell the guild I was polite.”", "“A study. Yes. I … study.”"],
+   "schlecht.danach": ["“Wait. She bought TWO of them.”", "“It’s a brush. It was WET.”", "“We don’t have a guild. We have a well.”", "“It didn’t HAVE a wrong side!”"],
+   "traum.auf": ["“{G}! Before he fades!”", "“{G}! It SPOKE to me!”", "“Nobody touch it! {G}!”"],
+   "traum.h": ["“I’m still attached to it. {G} attached.”", "“A senator was looking at it. {G}, he said.”", "“Parting with him? Not under {g}.”"],
+   "traum.h.start": ["“{G}, and I won’t tell you which way is up.”", "“{G}. I expect you’ll want to laugh.”"],
+   "traum.ende": ["“{G}! And I want the brush!”", "“Ha! {G}! He’s MINE!”", "“{G}! Wrap it! No, don’t cover his face!”"],
+   "traum.schluss": ["“You fool! You sold me a genius!”", "“Mine! I’ll never look at my children again!”", "“Ha! In a hundred years they’ll curse you!”"],
+   "traum.still": ["“…”"],
+   "traum.danach": ["“Nobody tell him it was upside down.”", "“I’m keeping the brush. I’m marrying the brush.”", "“So THAT’S what the red is worth.”"],
+   "platzt.k": ["“Keep it. Scare birds with it.”", "“I’d rather remember him. Vaguely.”", "“No. I’ve seen enough. For years.”", "“Burn it. Or don’t. It might scream.”", "“I’ll buy a turnip. It looks more like him.”", "“My wall says no.”"],
+   "platzt.h": ["“To the fence with you, {wen}. You’re used to losing.”", "“Fine! He never liked you either!”", "“Unsold. Like all the great ones. And the bad ones.”", "“Come back! … Bring somebody with eyes!”"],
+   "ohne": ["“{G}. As the sign says. I can’t argue with him watching.”", "“{G}. Take it before I look again.”"]
+  },
+  "zaun": ["“The one on the fence. {wen}. Half off, like the man.”", "“That one there. {wen}. Nobody wants him? I know the feeling.”", "“{wen} from the fence. He’s been rained on. So have I.”", "“I’ll take the unsold one. {wen}. We’ll be lonely together.”"],
+  "heim": ["“Come on. You’re going to frighten my wife.”", "“Don’t look at me. We have a long walk.”", "“Head up. That’s the frame. Sorry.”", "“You’ll like it. It has a wall.”", "“If anyone asks, you’re a map.”", "“Quiet now. No bleeding on the road.”", "“One of us is carrying the other. As always.”", "“My mother-in-law is visiting. You’ll hang opposite.”"],
+  "heimLeer": ["“I came for art. I’ll settle for dinner.”", "“I saw him. I can’t unsee him. That’s free.”"],
+  "abbruch": ["“He just … left? He took my face with him.”", "“Half a man, no painter. I’ve had worse days.”", "“So I don’t pay. That’s the best painting I never bought.”"],
+  "karte": {
+   "wartet": "At the easels. Wants a painting of {wen}, {wunsch}.",
+   "schaut": "Watching {maler} paint {wen}. Breathing on the canvas.",
+   "sieht": "Looking at {wen}. Looking at {maler}. Looking for the exit.",
+   "feilscht": "Haggling over {wen}. The sign says {s}.",
+   "hat": "The sign said {s}. Paid {g} gold. {wen} is going home with him.",
+   "platzt": "Walked away from {wen}. The sign said {s}. It still does.",
+   "ohne": "The painter is gone. So is the painting.",
+   "kauf": "Bought at the easels: “{titel}”, {g} gold.",
+   "kaufZaun": "Rescued from the fence: “{titel}”, {g} gold.",
+   "gold": "+{g} gold"
+  }
  }
 }

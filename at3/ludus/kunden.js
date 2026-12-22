@@ -76,7 +76,8 @@ if(root.fetch&&SKRIPT)root.fetch(BASIS+'../sprache/kunden-en.json'+(VS?'?v='+VS:
 function kern(){var S=root.AT3SPIEL;return PROBE?PROBE.kern:S&&S.kern?S.kern():null}
 function uhr(){var K=kern(),Z=K&&K.zustand;return{tick:Z?Z.tick|0:0,tempo:Z&&Z.tempo!=null?Z.tempo:1}}
 var PROBE=null;
-function stueckName(s){var G=TX&&TX.guete||[],N=TX&&TX.stueck||{},n=(G[s.q|0]||'')+' '+(N[s.def]||s.def);return s.name?'“'+s.name+'” ('+n+')':n.charAt(0).toUpperCase()+n.slice(1)}
+function stueckName(s){if(s.def==='painting')return t('gemaelde',{n:s.name});      // ML5
+ var G=TX&&TX.guete||[],N=TX&&TX.stueck||{},n=(G[s.q|0]||'')+' '+(N[s.def]||s.def);return s.name?'“'+s.name+'” ('+n+')':n.charAt(0).toUpperCase()+n.slice(1)}
 
 // ── Bilder aus dem Kampfkern (Waffenbogen und Figurenstreifen) ──
 var KAp=null;function anschluss(){if(KAp)return KAp;var S=root.AT3SPIEL,A=S&&(S.anschluss||S.lf&&S.lf.anschluss);if(A)return KAp=A().then(function(k){return{k:k,b:''}});
@@ -191,6 +192,7 @@ function waehlePlatz(q){var b=null,bw=-1;var sid=q.k.kam===1?stueckId(q.k):null;
 // Wer sonst unterwegs ist, als Funktion der Zeit ab jetzt
 function andere(ohne){var A=[];LEUTE.forEach(function(q){if(q===ohne||!q.fig)return;if(q.pf&&(q.st==='kommt'||q.st==='geht'||q.st==='seit')){var d0=q.d,p=q.pf,ende=q.st==='geht';A.push({rx:17,ry:8,pos:function(t){var d=d0+t*V;return ende&&d>p.len?null:auf(p,d)}})}else A.push({rx:17,ry:8,pos:function(){return{x:q.x,y:q.fy}}})});
  var N=root.L4NPC,H;try{H=N&&N.runde&&N.wagen&&N.wagen().an?N.runde():null}catch(e){}if(H){var u0=N.uhr()+40;A.push({rx:20,ry:10,pos:function(t){return huhn(H,u0+t,0)}});A.push({rx:58,ry:10,pos:function(t){return huhn(H,u0+t,40)}})}
+ if(root.L4MALERKUNDEN)A=A.concat(L4MALERKUNDEN.andere());      // ML5
  if(root.L4KARREN)A=A.concat(L4KARREN.andere());      // MV5: rollende Karren und ihre Leute
  return A}
 // Lage der Hühnerfrau zur Zeit u auf ihrer Runde (wie huhnSchritt in npc.js), hinten = Abstand dahinter (Wagen 40)
@@ -230,7 +232,8 @@ function schritt(dt){var u=uhr(),i;UHR+=dt;if(FS&&FS.nebenher)FS.nebenher(dt);
   if(q.st==='zahlt'){holeBild(q,true);q.col=8;if(!q.sprach){q.sprach=true;sage(q,spruch(k),ZAHL*1000-200,true)}
    if(!q.hat&&q.t>=GREIF&&(q.voll||q.ohneV||q.t>6)){q.hat=true;tischNeu();goldFlug(q);L4.neuZeichnen()}
    if(q.hat&&q.t>=ZAHL)gehen(q)}}}
-function gehen(q){if(!torBelegt()&&los(q,wegRaus(q.platz),'geht')&&q.goldId){L4.entferne(q.goldId);q.goldId=null}}
+function gehen(q){if(root.L4MALERKUNDEN&&L4MALERKUNDEN.nimm(q)){if(q.goldId)L4.entferne(q.goldId);fort(q);tischNeu();return}      // ML5: er geht nicht heim, sondern zu den Staffeleien
+ if(!torBelegt()&&los(q,wegRaus(q.platz),'geht')&&q.goldId){L4.entferne(q.goldId);q.goldId=null}}
 
 // ── Meldungen des Weltkerns ──
 var FRAGT=false,NOCHMAL=false,FRISCH=true,ERSTE=true;
@@ -301,7 +304,7 @@ if(D.head&&!D.getElementById('wk5Css')){var cs=D.createElement('style');cs.id='w
 root.AT3KUNDEN=Object.assign({platz:platz,gezeichnet:gezeichnet,hatWare:hatWare,leute:function(){return LEUTE},tisch:function(){return TISCH},stand:function(){return STAND},mess:M,anzahl:anzahl,texte:function(){return TX},streifen:streifen,LOOK:LOOK,karte:karte,stueckName:stueckName,spruch:spruch,
  // MV3: kunde(nr) = Kunde des Besuchers nr aus der letzten Meldung; halt(an) = Platz anhalten und genau dort weiterlaufen lassen
  kunde:function(nr){return STAND&&(STAND.kunden||[]).filter(function(k){return k.mr===nr})[0]||null},halt:function(an){if(HALT===!!an)return;HALT=PAUSE=!!an;if(!an){LETZT=0;if(NACH){NACH=false;if(L4.laeuft())hole();else FRISCH=true}planen(0)}},
- bereit:function(){return !!TX&&!WBlaeuft},andere:andere,torBelegt:torBelegt,personVon:personVon,kleiden:kleiden,angehalten:function(){return HALT},      // MV13b: dieselbe Person mit denselben Gesten am Stand Headquarters
+ bereit:function(){return !!TX&&!WBlaeuft},andere:andere,torBelegt:torBelegt,personVon:personVon,kleiden:kleiden,warenbild:function(s){return WB[wbKey(s)]||null},angehalten:function(){return HALT},      // MV13b: dieselbe Person mit denselben Gesten am Stand Headquarters
  
  probe:function(k){PROBE=k?{kern:k}:null;KAp=null;FRISCH=true;ERSTE=true;takt.n=0},pause:function(an){PAUSE=!!an;if(!an)planen(0)},schritt:schritt,hole:hole,frisch:function(){FRISCH=true;hole()}},RE);
 })(typeof self!=='undefined'?self:this);

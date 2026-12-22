@@ -1,4 +1,5 @@
 {
+ "gemaelde": "a portrait of {n}",
  "_info": "WK5 (WAFFENKAMMER_FAHRPLAN.md): englische Texte für die Kunden am Marktstand und den Abschnitt Arms (at3/ludus/kunden.js). Vorschläge (Regel 11), schwarzer Humor wie 1.0. spruch.* = Schlüssel aus at3/waffenstand.js (sk).",
  "art.bauer": "Farmer", "art.soeldner": "Mercenary", "art.ehemann": "Nervous husband", "art.witwe": "Widow", "art.schule": "School buyer", "art.sammler": "Collector", "art.lump": "Ragman",
  "wunsch.bauer": "Wants the cheapest club or axe. For the cow.",
@@ -58,7 +59,7 @@
  "tafel": "ARMS: {n}", "tafel.sub": "Barely used. Once.",
  "gold": "+{g} gold",
  "guete": ["Improvised", "Simple", "Solid", "Good", "Fine", "Masterwork", "Legendary"],
- "stueck": {"dagger": "dagger", "short": "short sword", "gladius": "gladius", "long": "long sword", "greatsword": "greatsword", "axe": "axe", "doubleaxe": "double axe", "throwaxe": "throwing axe", "club": "club", "mace": "mace", "hammer": "war hammer", "spear": "spear", "trident": "trident", "halberd": "halberd", "javelin": "javelin", "net": "net", "bow": "bow", "crossbow": "crossbow", "buckler": "buckler", "smallshield": "small shield", "roundshield": "round shield", "scutum": "scutum", "tower": "tower shield", "helm": "helmet", "chestplate": "chestplate", "leftarm": "left arm guard", "rightarm": "right arm guard", "leftleg": "left greave", "rightleg": "right greave", "leftshoulder": "left shoulder guard", "rightshoulder": "right shoulder guard"},
+ "stueck": {"painting": "portrait", "dagger": "dagger", "short": "short sword", "gladius": "gladius", "long": "long sword", "greatsword": "greatsword", "axe": "axe", "doubleaxe": "double axe", "throwaxe": "throwing axe", "club": "club", "mace": "mace", "hammer": "war hammer", "spear": "spear", "trident": "trident", "halberd": "halberd", "javelin": "javelin", "net": "net", "bow": "bow", "crossbow": "crossbow", "buckler": "buckler", "smallshield": "small shield", "roundshield": "round shield", "scutum": "scutum", "tower": "tower shield", "helm": "helmet", "chestplate": "chestplate", "leftarm": "left arm guard", "rightarm": "right arm guard", "leftleg": "left greave", "rightleg": "right greave", "leftshoulder": "left shoulder guard", "rightshoulder": "right shoulder guard"},
  "art.fan": "Fan", "wunsch.fan": "Wants something a hero really carried into a fight. Pays double. Triple if the hero died.",
  "schau.fan": ["“Is any of this HIS?”", "“I have his name on my arm. Spelled almost right.”"],
  "spruch.fan": ["“He touched this. HE TOUCHED THIS.”", "“I’ll never use it. I’ll just look at it. A lot.”"],

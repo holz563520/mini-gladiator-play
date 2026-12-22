@@ -68,12 +68,12 @@ function heute(b,k){return Math.floor((k?k.um:b?b.an:tick())/TAG)}
 function kartEl(){return D.querySelector('#ludus4 .l4rahmen > .l4karte')||D.querySelector('#ludus4 .l4karte')}
 function offen(){var e=kartEl();return !!(OFFEN&&e&&!e.hidden&&e.dataset.id==='mv3-gast')}
 function zu(){clearInterval(WACHT);WACHT=0;if(OFFEN){var N=root.AT3NAH,z=N&&N.zustand();if(z&&z.id===OFFEN.gid)N.stopp()}OFFEN=null}
-function figurVon(nr){var K=root.AT3KUNDEN,L=K&&K.leute?K.leute():[];for(var i=0;i<L.length;i++)if(L[i].k.mr===nr&&L[i].fig)return L[i];return null}
+function figurVon(nr){var K=root.AT3KUNDEN,L=K&&K.leute?K.leute():[];for(var i=0;i<L.length;i++)if(L[i].k.mr===nr&&L[i].fig)return L[i];var M=root.L4MALERKUNDEN;return M?M.figur(nr):null}      // ML5: an der Staffelei
 // w = {nr (Besucher), k, pid, kunde (aus waffenstandDaten, wahlweise)}
 function karte(w){var e=kartEl();if(!e||!an())return false;stil();zu();var nr=++NR;OFFEN={w:w,gid:''};SEIT=Date.now();e.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(w.name||'')+'</b><p class="leise">'+ESC(t('laedt'))+'</p>';e.hidden=false;e.dataset.id='mv3-gast';
  return Promise.all([person(w.k,w.pid),besucher(w),O.skript('nahaufnahme.js','AT3NAH')]).then(function(r){if(nr!==NR||!offen())return false;var x=r[0],b=r[1],k=w.kunde||null,h=heute(b,k);OFFEN={w:w,x:x,b:b,k:k,gid:''};
    var f=figurVon(w.nr);e.innerHTML='<button class="l4zu" aria-label="Close">×</button><div class="mgKopf"><button type="button" class="mgNah" data-mg="sprich" aria-label="'+ESC(t('nah'))+'"><canvas width="320" height="208"></canvas></button><div><b>'+ESC(x.name)+'</b><br>'+
-    '<span class="leise">'+ESC(t('von',{rolle:rolle(x.p),ort:x.ort}))+'</span><br>'+ESC(t('beutel'))+': <span class="mgGold"></span></div></div><p class="mgSatz" aria-live="polite"></p><p class="mgLage"></p><p class="leise">'+ESC(grund(b,k))+'</p>'+stammHtml(x,h)+
+    '<span class="leise">'+ESC(t('von',{rolle:rolle(x.p),ort:x.ort}))+'</span><br>'+ESC(t('beutel'))+': <span class="mgGold"></span></div></div><p class="mgSatz" aria-live="polite"></p><p class="mgLage"></p><div class="mgBilder"></div><p class="leise">'+ESC(grund(b,k))+'</p>'+stammHtml(x,h)+
     '<p>'+wohnt(x)+'</p><p class="mgK">'+(x.p.wohn?'<button type="button" class="knopf klein" data-mg="heim">'+ESC(t('heim'))+'</button> ':'')+(root.AT3LAGER&&root.AT3LAGER.zeige&&!root.AT3LAGER.AUS?'<button type="button" class="knopf klein" data-wk5="stand">'+ESC(t('stand'))+'</button>':'')+'</p>'+
     '<div class="mgGerede"></div><details><summary>'+ESC(t('alles'))+'</summary>'+werte(x)+'</details>';e.scrollTop=0;auffrischen(f);zeigeIhn(f,true);
    WACHT=setInterval(function(){if(!offen())return zu();var f2=figurVon(w.nr);auffrischen(f2);zeigeIhn(f2);if(!(++OFFEN.n%4))besucher(w).then(function(b2){if(offen()&&OFFEN.w===w)OFFEN.b=b2},function(){})},500);OFFEN.n=0;
@@ -86,12 +86,14 @@ function zeigeIhn(f,erst){var o=OFFEN,e=kartEl(),cv=L4&&L4._cv&&L4._cv();if(!o||
  if(frei<hoch+14&&c.cw-breit<=90)z=Math.max(.7,(frei-14)/62);var seite=frei<70*z&&c.cw-breit>90,zx=seite?breit+(c.cw-breit)/2:c.cw/2,zy=seite?c.ch/2+31*z:Math.min(frei-8,frei/2+31*z),ziel={x:f.x-(zx-c.cw/2)/z,y:f.fy-(zy-c.ch/2)/z},t0=0;
  GLEIT=root.requestAnimationFrame(function lauf(n){if(!t0)t0=n;var u=Math.min(1,(n-t0)/320),s=u*u*(3-2*u);if(OFFEN!==o&&!(OFFEN&&OFFEN.w===o.w)){GLEIT=0;return}L4.fokus({x:c.x+(ziel.x-c.x)*s,y:c.y+(ziel.y-c.y)*s},c.z+(z-c.z)*s);if(u<1)GLEIT=root.requestAnimationFrame(lauf);else{GLEIT=0;if(OFFEN)OFFEN.cam=L4.kamera()}})}
 // Lage und Geldbeutel folgen ihm, das Porträt läuft ungestört weiter
-function auffrischen(f){var e=kartEl(),o=OFFEN;if(!o||!o.x)return;if(f)o.k=f.k;var L=lage(o.b,f?{st:f.st,hat:f.hat,k:f.k}:o.k?{st:'weg',k:o.k}:null,tick(),wasText),s=t(L[0],L[1]),z=e.querySelector('.mgLage'),g=e.querySelector('.mgGold');
+function auffrischen(f){var e=kartEl(),o=OFFEN;if(!o||!o.x)return;if(f&&!f.ml5)o.k=f.k;var L=f&&f.satz?null:lage(o.b,f?{st:f.st,hat:f.hat,k:f.k}:o.k?{st:'weg',k:o.k}:null,tick(),wasText),s=f&&f.satz||t(L[0],L[1]),z=e.querySelector('.mgLage'),g=e.querySelector('.mgGold');
  // Bezahlt ist es, sobald die Figur zugreift; bis dahin zeigt der Beutel noch den Betrag davor
- var vor=einkauf(o.x.p,heute(o.b,o.k)).gold,jetzt=f&&!f.hat?0:o.k&&o.k.kam===1?o.k.gold|0:vor,gold=t('wert.gold',{g:Math.max(0,(o.x.p.gold|0)+vor-jetzt)});if(z&&z.textContent!==s)z.textContent=s;if(g&&g.textContent!==gold)g.textContent=gold}
+ var EK=einkauf(o.x.p,heute(o.b,o.k)),vor=EK.gold,gem=EK.L.reduce(function(s,g){return s+(g.def==='painting'?g.gold|0:0)},0),MK=root.L4MALERKUNDEN,mb=MK?MK.bezahlt(o.w.nr):null,jetzt=(f&&!f.hat?0:o.k&&o.k.kam===1?o.k.gold|0:vor-gem)+(mb==null?gem:mb);if(MK)MK.einkaeufe(e.querySelector('.mgBilder'),o.w);      // ML5: das Bild zählt, sobald er es unter dem Arm hat
+ var gold=t('wert.gold',{g:Math.max(0,(o.x.p.gold|0)+vor-jetzt)});if(z&&z.textContent!==s)z.textContent=s;if(g&&g.textContent!==gold)g.textContent=gold}
 // MV6: Fans nennen ihren Liebling, Trauernde trauern
 function grund(b,k){var a=b?b.art:k?k.art:'bauer',f=b&&b.fav||k&&k.fav;return t('grund.'+a+(a==='fan'&&f&&f.tot>=0?'.trauer':''),{fav:f?f.n:''})}
-function rede(w,x,b,k){var K=root.AT3KUNDEN,s='';if(k&&k.kam===1&&K&&K.spruch)s=K.spruch(k);if(!s&&k)s=gruss(k);if(!s&&k&&K&&K.texte())s=zeile(K.texte()['schau.'+k.art],w.nr);if(!s)s=zeile(TX[b&&b.stand===2?'rede.heim':'rede.hin'],w.nr);return s.replace(/[“”]/g,'')}
+function rede(w,x,b,k){var K=root.AT3KUNDEN,s='',m=root.L4MALERKUNDEN&&root.L4MALERKUNDEN.figur(w.nr);if(m&&m.rede)return m.rede.replace(/[“”]/g,'');      // ML5
+ if(k&&k.kam===1&&K&&K.spruch)s=K.spruch(k);if(!s&&k)s=gruss(k);if(!s&&k&&K&&K.texte())s=zeile(K.texte()['schau.'+k.art],w.nr);if(!s)s=zeile(TX[b&&b.stand===2?'rede.heim':'rede.hin'],w.nr);return s.replace(/[“”]/g,'')}
 function sprechen(e,x,text){var N=root.AT3NAH,g=root.AT3STADTFIGUR.figur(x.p,x.name),p=e.querySelector('.mgSatz'),cv=e.querySelector('.mgNah canvas');if(!N||!cv)return;OFFEN.gid=g.id;OFFEN.text=text;OFFEN.g=g;p.textContent='';
  N.zeige({cv:cv,satz:p,text:text,g:g,p:x.p,fehler:function(er){if(p.isConnected)p.textContent='“'+text+'”';if(root.console)console.warn('MV3:',er)},
   bild:function(w){var St=O.stimme&&O.stimme(),La=St&&St.lage&&St.lage();if(La&&La.text===text)w.talk=La.mund;return O.nahBild(w)}});if(O.sprich)O.sprich(text)}
