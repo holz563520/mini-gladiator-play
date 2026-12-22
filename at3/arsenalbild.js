@@ -14,7 +14,7 @@
 (function(G){
 if(G.AT3ARSENALBILD)return;
 var D=G.document,imKern=typeof G.importScripts==='function',S=!imKern&&D&&D.currentScript&&D.currentScript.src||'',Q=String(G.location&&G.location.search||''),
- BASIS=S?S.replace(/[^/?#]*([?#].*)?$/,''):'',V=(S.match(/[?&]v=([^&#]*)/)||Q.match(/[?&]v=([^&]*)/)||[])[1]||'',AUS=/[?&]ng2?=0(?![0-9])/.test(Q),NR=/^n[wsr]\d{3}$/,WARTE=30000,VERSUCHE=3;
+ BASIS=S?S.replace(/[^/?#]*([?#].*)?$/,''):'',V=(S.match(/[?&]v=([^&#]*)/)||Q.match(/[?&]v=([^&]*)/)||[])[1]||'',AUS=/[?&]ng2?=0(?![0-9])/.test(Q),NR=/^n[wsrb]\d{3}$/,WARTE=30000,VERSUCHE=3;
 var DA={},LAUF={},FEHL={};      // angemeldet; wird geladen; {n, t}: fehlgeschlagen
 function warnen(nr,e){if(G.console)G.console.warn('NG2 '+nr,e&&e.message||e)}
 function neu(nr,d){if(!NR.test(nr)||!d)return;

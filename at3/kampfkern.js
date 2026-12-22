@@ -6,7 +6,7 @@
 // In Node-Tests wird diese Datei nach den 1.0-Dateien geladen (ohne importScripts), dann steht KK.rechne direkt bereit.
 'use strict';
 (function(G){
-var DATEIEN=['arena-headless','data','household','management','scout','sim','benchmark','school','world','forge','spy','arena','techniques','manager','school-ui','world-ui','mobile','ludus','intro','forge-ui','forge-intro','scene-nav','barracks','trader','wanderer-talk','wanderers','smith-wrath','archer-plot','hall','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core'];
+var DATEIEN=['arena-headless','data','household','management','scout','sim','benchmark','school','world','forge','spy','guertel-art','arena','techniques','manager','school-ui','world-ui','mobile','ludus','intro','forge-ui','forge-intro','scene-nav','barracks','trader','wanderer-talk','wanderers','smith-wrath','archer-plot','hall','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core'];
 var imWorker=typeof importScripts==='function'&&typeof G.document==='undefined';
 // L3 (LOEWE_FAHRPLAN.md): auch „nur Ergebnis“ mit Abreißen (L1) und Gesicht abziehen (L4a) wie im Kampffenster; Notausschalter ?l3=0. Muss vor arena-beasts.js stehen.
 if(imWorker&&!/[?&]l3=0/.test(G.location&&G.location.search||''))G.LOEWE_ABRISS=G.LOEWE_SKALP=true;

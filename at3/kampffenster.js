@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='2fa81ee6';
+var BUILD='47d4558e';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -77,6 +77,7 @@ var BUILD='2fa81ee6';
  Promise.all([englisch(),kampfplatz().catch(e=>console.warn('KP6',e)),new Promise(ok=>{const s=document.createElement('script');s.src='waffe-des-tages.js?v='+V;s.onload=()=>ok(window.AT3WDT&&window.AT3WDT.bereit);s.onerror=ok;document.head.appendChild(s);})]).then(()=>DATEIEN.forEach((n,i)=>{if(n==='sim'){const r=document.createElement('script');r.async=false;r.src='ruestregel.js?v='+V;r.onerror=()=>fehler('ruestregel konnte nicht geladen werden');document.body.appendChild(r);}/* Rüstung schützt, vor sim.js wie im Kampfkern */const s=document.createElement('script');s.async=false;s.src=blob[n]||'../'+n+'.js?v='+V;
   s.onload=()=>{fertig++;balken();if(blob[n])URL.revokeObjectURL(blob[n]);if(i===DATEIEN.length-1)setTimeout(bereit,0);};s.onerror=()=>fehler(n+' konnte nicht geladen werden');document.body.appendChild(s);
   if(n==='hund'){const h=document.createElement('script');h.async=false;h.src='hundenamen.js?v='+V;document.body.appendChild(h);}/* HD1: englische Rassennamen */
+  if(n==='schild-art'){const h=document.createElement('script');h.async=false;h.src='../guertel-art.js?v='+V;document.body.appendChild(h);}/* GU2: Gürtel; fehlt die Datei, bleibt das braune Band */
   if(n==='koennen-spiel'){const h=document.createElement('script');h.async=false;h.src='kampfansturm.js?v='+V;document.body.appendChild(h);}/* Ansturm: Waffe schwingt nach hinten, Gebrüll; ?ansturm=0 */
   if(n==='koennen-spiel'&&!/[?&]ankunft=0(?![0-9])/.test(location.search)){const h=document.createElement('script');h.async=false;h.src='kampfankunft.js?v='+V;document.body.appendChild(h);}/* Schlag bei der Ankunft; ?ankunft=0 */}));
 
@@ -105,7 +106,7 @@ var BUILD='2fa81ee6';
  async function arsenal(a){const M=window.MG;if(!M||/[?&]ng2?=0(?![0-9])/.test(location.search))return;let los=0;if(!window.AT3ARSENALBILD)M.modellBild=it=>{if(it&&it.modell&&!los){los=1;hole('arsenalbild').then(()=>window.AT3ARSENALBILD.frisch()).catch(e=>console.warn('NG2',e));}return null;};
   // NG3: Schilde (ns…) und Rüstungen (nr…) ebenso, sie malt arsenalruestung.js; ?ng3=0 aus
   const drei=!/[?&]ng3=0(?![0-9])/.test(location.search);let los3=0;if(drei&&!window.AT3ARSENALRUESTUNG)M.modellSchild=M.modellRuestung=it=>{if(!los3&&it&&/^n[sr]\d{3}$/.test(it.modell)){los3=1;los=1;hole('arsenalbild').then(()=>hole('arsenalruestung')).catch(e=>console.warn('NG3',e));}return null;};
-  const L=[...new Set((JSON.stringify(a||0).match(drei?/"modell":"n[wsr]\d{3}"/g:/"modell":"nw\d{3}"/g)||[]).map(s=>s.slice(10,15)))];if(!L.length)return;try{los=1;await hole('arsenalbild');if(L.some(n=>n[1]!=='w')){los3=1;await hole('arsenalruestung');}await window.AT3ARSENALBILD.lade(L);}catch(e){console.warn('NG2',e);}}
+  const L=[...new Set((JSON.stringify(a||0).match(drei?/"modell":"n[wsrb]\d{3}"/g:/"modell":"nw\d{3}"/g)||[]).map(s=>s.slice(10,15)))];if(!L.length)return;try{los=1;await hole('arsenalbild');if(L.some(n=>n[1]!=='w')){los3=1;await hole('arsenalruestung');}await window.AT3ARSENALBILD.lade(L);}catch(e){console.warn('NG2',e);}}
  let angenommen=false;
  const GS4=!/[?&]gs4=0(?![0-9])/.test(location.search);
  const geholt={},hole=src=>geholt[src]||(geholt[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js?v='+V;s.onload=ok;s.onerror=()=>no(Error(src+' fehlt'));document.head.appendChild(s);}));
