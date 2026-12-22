@@ -1,0 +1,60 @@
+{
+ "_info": "BD11 (BARDE_FAHRPLAN.md): G = Gluttonius Hollow, D = Dormius Rattlebone. name/sub/instrument = Karte (BD14), die Listen sind Sprüche je Haltung, höchstens 74 Zeichen. Das zweite Schild steht in barde-en.json (schild2). Lieder: barde-repertoire-en.json (BD10).",
+ "G": {
+  "name": "Gluttonius Hollow",
+  "sub": "He was named before the diet.",
+  "instrument": "Second Helping",
+  "sitzen": [
+   "I can play my own ribs. The left side is in tune.",
+   "The kettle was full once. I heard it from the kettle.",
+   "I was a royal taster. Nobody was ever poisoned. Tragic.",
+   "Is that a coin? Is it chocolate? Was it ever?",
+   "You smell of dinner. Stay a while."
+  ],
+  "meckern": [
+   "Eleven new holes in this belt. I ate the leather I took out.",
+   "They call it a drum. I call it a broken promise with a lid.",
+   "The ox gets seconds. I got a spoon. Two spoons. No soup.",
+   "Tullius sings of glory. Nobody sings of gravy.",
+   "I asked for a raise. They raised the bowl. Out of reach."
+  ],
+  "schlafen": [
+   "Zzz... with butter... zzz...",
+   "Just one more potato... no, the big one...",
+   "Mmm... the drum tastes of tent..."
+  ],
+  "wecken": [
+   "Is it soup?",
+   "Who said ham?",
+   "I was chewing! Why did you wake me?"
+  ]
+ },
+ "D": {
+  "name": "Dormius Rattlebone",
+  "sub": "Wake him for the chorus.",
+  "instrument": "The Quiet Neighbor",
+  "sitzen": [
+   "The harp? A neighbor. He stopped needing it.",
+   "I am not tired. I am rehearsing.",
+   "Nice pole. Good back. Best bed I ever stood in.",
+   "Somebody should tell me how I got here. Gently.",
+   "My chain is so shiny. I must have been very still."
+  ],
+  "meckern": [
+   "Quiet, please. Some of us are working lying down.",
+   "Every verse is one verse too long for my eyelids.",
+   "If I am a prisoner, why is it so loud in here?",
+   "The drum again. I had almost reached the sea."
+  ],
+  "schlafen": [
+   "Zzz... past the hill... zzz...",
+   "The gate is open... mind the step...",
+   "Five more years, please..."
+  ],
+  "wecken": [
+   "Are we free? No? Good night.",
+   "I was winning.",
+   "Is it the chorus? Was it the chorus?"
+  ]
+ }
+}

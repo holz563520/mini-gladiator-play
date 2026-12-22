@@ -1,10 +1,11 @@
 {
- "_info": "BD3 (BARDE_FAHRPLAN.md): Tullius Offkey. name/sub = Karte (BD8), schild/zettel/topf = Schilder am Pfahl und auf dem Helm, die übrigen Listen sind Sprüche je Haltung. Ein Spruch passt in eine Sprechblase (höchstens 74 Zeichen). Lieder stehen in barde-lieder-en.json (BD2).",
+ "_info": "BD3 (BARDE_FAHRPLAN.md): Tullius Offkey. name/sub = Karte (BD8), schild/schild2/zettel/topf = Schilder am Pfahl und auf dem Helm, die übrigen Listen sind Sprüche je Haltung. Ein Spruch passt in eine Sprechblase (höchstens 74 Zeichen). Lieder stehen in barde-lieder-en.json (BD2).",
  "name": "Tullius Offkey",
  "sub": "Bard in Residence. Not by choice.",
  "laute": "The Widow",
  "phase": "Last Man Singing",
  "schild": ["PLEASE DO NOT", "FEED THE ARTIST.", "PAY HIM."],
+ "schild2": ["NOW WITH TWO", "MORE. SAME BOWL."],
  "zettel": ["REQUESTS:", "NO."],
  "topf": "Previous owner had no further use.",
  "stimmen": [
