@@ -1,0 +1,48 @@
+{
+ "_info": "BD3 (BARDE_FAHRPLAN.md): Tullius Offkey. name/sub = Karte (BD8), schild/zettel/topf = Schilder am Pfahl und auf dem Helm, die übrigen Listen sind Sprüche je Haltung. Ein Spruch passt in eine Sprechblase (höchstens 74 Zeichen). Lieder stehen in barde-lieder-en.json (BD2).",
+ "name": "Tullius Offkey",
+ "sub": "Bard in Residence. Not by choice.",
+ "laute": "The Widow",
+ "phase": "Last Man Singing",
+ "schild": ["PLEASE DO NOT", "FEED THE ARTIST.", "PAY HIM."],
+ "zettel": ["REQUESTS:", "NO."],
+ "topf": "Previous owner had no further use.",
+ "stimmen": [
+  "Almost in tune. Give me a year.",
+  "The fifth string is on loan. So is my patience.",
+  "She was fine until I touched her.",
+  "That was an A. It has seen things.",
+  "Hush. The Widow is thinking."
+ ],
+ "verbeugen": [
+  "Thank you. The exit is where you came from.",
+  "You are too kind. And too far away.",
+  "I accept your silence as applause.",
+  "Leaving already? I bow to your back."
+ ],
+ "meckern": [
+  "I am the only artist here with a permanent position.",
+  "Every man I sang about is dead. I am not saying it is me.",
+  "I came free with a sack of turnips. The turnips are gone.",
+  "At court I had two sleeves.",
+  "The chain is the only thing here that keeps time.",
+  "I rhymed the truth once. Look where it got me.",
+  "They feed the ox first. The ox cannot even hum."
+ ],
+ "wischen": [
+  "Not on the lute. Never on the lute.",
+  "Critics. At least it is warm.",
+  "She has been through worse. She has been through me."
+ ],
+ "schlafen": [
+  "Encore... no... put down the turnip...",
+  "Zzz... in F minor... zzz...",
+  "Five more verses, mother..."
+ ],
+ "stehen": [
+  "Yes, it is a real chain. No, you may not pluck it.",
+  "Stand closer. The pot is deaf.",
+  "I take coins. I also take criticism, but only in coins.",
+  "Look all you like. Listening costs extra."
+ ]
+}
