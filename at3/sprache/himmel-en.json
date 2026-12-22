@@ -1,0 +1,19 @@
+{
+"_": "Sprüche der Himmelserscheinungen hinter dem Globus (Phase HI, HIMMEL_FAHRPLAN.md). Je Erscheinung drei Sprüche, jeder ein oder zwei Zeilen, nur Großbuchstaben, höchstens 14 Zeichen je Zeile und 62 Punkte breit (tests/at3-hi2.cjs misst nach). Die Reihenfolge ist die Nummer im Gedächtnis. Besitzer: Phase HI.",
+"sprueche": {
+"sarg": [["RETURN TO", "SENDER"], ["OCCUPIED"], ["NO FORWARDING", "ADDRESS"]],
+"helm": [["OWNER", "MOVED ON"], ["ONE CAREFUL", "OWNER"], ["SLIGHTLY", "USED"]],
+"rechnung": [["ONE WISH:", "40 GOLD"], ["WISH DENIED.", "FEE DUE"], ["STAR, USED:", "12 GOLD"]],
+"zoll": [["TOLL.", "EVEN HERE."], ["TOLL AHEAD.", "AND BEHIND."], ["NO CHANGE", "GIVEN"]],
+"wegweiser": [["UP", "ALSO UP"], ["HOME: NO"], ["NOWHERE:", "2 MILES"]],
+"grabstein": [["STILL", "FALLING"], ["TOLD YOU SO"], ["BACK IN", "FIVE MINUTES"]],
+"sandale": [["THE OTHER", "ONE WON"], ["LEFT. JUST", "LEFT."], ["SIZE:", "ABANDONED"]],
+"karren": [["LATE", "DELIVERY"], ["FRESH.", "ONCE."], ["DRIVER", "SOLD OUT"]],
+"anker": [["TOO DEEP"], ["STILL NO", "BOTTOM"], ["WRONG SEA"]],
+"eimer": [["LEAK", "REPORTED"], ["REPAIR", "PENDING"], ["DO NOT", "DRINK"]],
+"laterne": [["LOST:", "ONE MOON"], ["WHO TURNED", "IT OFF?"], ["CLOSED"]],
+"mond": [["FOR RENT.", "NO AIR."], ["SOLD.", "TWICE."], ["GREAT VIEW.", "OF YOU."]],
+"flaschenpost": [["HELP.", "WRONG SEA."], ["SEND WINE"], ["IGNORE LAST", "MESSAGE"]],
+"wuerfel": [["HOUSE WINS"], ["BEST OF", "THREE?"], ["YOUR FATE.", "ROUGHLY."]]
+}
+}
