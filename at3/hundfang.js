@@ -53,6 +53,7 @@ function neu(){return{used:-1,n:0,buch:{erledigt:{}},letzt:null}}
 function melde(a,m){if(!a.meld)a.meld=[];m.hf=1;a.meld.push(m);if(a.meld.length>8)a.meld.shift();a.zaehler++}
 function weg(z,a,id){if(SMH(z,id)||(ANG()&&ANG().weg(z,id))||RUHT(z,id))return true;var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
 function RUHT(z,id){var k=root.AT3KH||(typeof module!=='undefined'&&module.exports?require('./krankenhaus.js'):null);return !!k&&k.bettruhe(z,id)>0}      // KH3: Bettruhe nach einem Eingriff, auch nicht als Köder
+function ALB(){return root.AT3TIERALBUM||(typeof module!=='undefined'&&module.exports?require('./tieralbum.js'):null)}      // CE1: Tieralbum, im Weltkern lädt es gladiatoren.js
 function zwinger(z){return z.dwi&&z.dwi.zw?z.dwi.zw:null}
 function grundVon(z,a,F,tag){if(!a.zg)return 'no_kennels';if(F.used===tag)return 'used';if(a.hz&&a.hz.zug&&a.hz.zug.length)return 'pack';return ''}
 function befehl(z,art,w){if(art==='hundVerkauf'){verkauf(z,w);return}      // N10c2b2b
@@ -74,7 +75,7 @@ function befehl(z,art,w){if(art==='hundVerkauf'){verkauf(z,w);return}      // N1
    if(z.per&&P.finde(z.per,id))P.weg(z,id);delete a.per[id];tote.push(String(p.g.name||'?').slice(0,80));return}
   var hp=Math.round(+zs.leben);p.hp=hp>=0&&hp<=100?hp:100;p.ruht=zs.schwer?1:0});
  var rein=0;if(w.hund){var Z=zwinger(z)||(w.start||[]).map(function(e){return e.slice()});
-  if(Z.length<MAXH&&!Z.some(function(e){return e[0]===w.hund[0]})){Z.push(w.hund.slice());rein=1}
+  if(Z.length<MAXH&&!Z.some(function(e){return e[0]===w.hund[0]})){Z.push(w.hund.slice());rein=1;if(ALB())ALB().eintragen(z,Object.assign({klasse:'hund'},ALB().hund(w.hund[2],w.hund[3])))}
   if(!z.dwi){var DW=root.AT3DWI||(typeof module!=='undefined'&&module.exports?require('./dealwithit.js'):null);z.dwi=DW&&DW.neu?DW.neu():{format:1,o:{},log:[],n:0}}
   z.dwi.zw=Z}
  F.used=tag;F.n++;F.letzt={q:w.q,tag:tag,j:w.j,skulls:J.skulls,ausgang:w.ausgang,hund:w.hund?w.hund[1]:'',rein:rein,ort:J.ort?J.ort.name:'',tote:tote,text:w.text.slice(0,MAXTXT)};
@@ -93,7 +94,7 @@ function verkauf(z,w){var a=z.gla;if(AUS||HV_AUS||!a||!a.platz)return;var m={tic
  if(i<0){m.grund='gone';melde(a,m);return}
  var e=Z[i],p=hvPreis(e[3],e[4]);Z.splice(i,1);
  if(!z.dwi){var DW=root.AT3DWI||(typeof module!=='undefined'&&module.exports?require('./dealwithit.js'):null);z.dwi=DW&&DW.neu?DW.neu():{format:1,o:{},log:[],n:0}}
- z.dwi.zw=Z;if(z.bau){z.bau.gold+=p;z.bau.zaehler=(z.bau.zaehler|0)+1}
+ z.dwi.zw=Z;if(ALB())ALB().fort(z,e);if(z.bau){z.bau.gold+=p;z.bau.zaehler=(z.bau.zaehler|0)+1}
  m.ok=1;m.name=e[1];m.preis=p;melde(a,m)}
 // volle Daten für den Karren (nur auf Nachfrage): Aufträge, Trupp-Kandidaten mit 1.0-Daten, Zwinger, Sperren
 function daten(z){var a=z.gla;if(!a)return null;var F=a.fang||neu(),tag=tagVon(z),K=[];

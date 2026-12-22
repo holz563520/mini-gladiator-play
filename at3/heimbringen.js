@@ -36,7 +36,7 @@ function fasst(klasse){return Z.fasst[klasse]||0}
 function imKaefig(z,id){var B=z.kb&&z.kb.bauten;if(!B||!B.some(function(b){return b.id==='menagerie'||b.id==='beastrium'}))return false;var T=TS();if(!T||T.AUS)return false;
  var L=T.gefangene(z),weg={};return B.some(function(b){var l=b.fertig&&T.BAUTEN.indexOf(b.id)>=0?T.lage(b.id,b.dreh):null;if(!l)return false;var P=T.belegung(l,L,weg).plaetze;for(var k in P)if(P[k].id===id)return true;return false})}
 function kaufe(z,t){var W=WF(),g=W?W.preis({wa:t.art,stufe:t.stufe},TI().D().arten):0;if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){z.bau.gold+=g;z.bau.zaehler=(z.bau.zaehler|0)+1}return{wo:'rabies',gold:g}}
-function bringe(z,t){if(AUS||!z||!z.gla||!t||!artVon(t.art))return null;var W=WF(),e=z.gla.zg&&W?W.einsperren(z,{id:t.id,wa:t.art,w:t.w}):null;if(!e)return kaufe(z,t);
+function bringe(z,t){if(AUS||!z||!z.gla||!t||!artVon(t.art))return null;var W=WF(),e=z.gla.zg&&W?W.einsperren(z,{id:t.id,wa:t.art,w:t.w,weib:t.weib,rasse:t.rasse}):null;if(!e)return kaufe(z,t);
  if(t.hp<Z.wund)e.wund=Math.floor(z.tick/12000)+Z.wundTage;
  if(e.art==='hund')return{wo:'zwinger',gold:0};
  var O=e.art==='stier'?OST():null;if(O&&!O.AUS&&!imKaefig(z,e.id)&&O.einstallen(z,e.id))return{wo:'stall',gold:0};

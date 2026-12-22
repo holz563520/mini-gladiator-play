@@ -46,12 +46,12 @@ function auftraege(z,a){var W=WF(),T=TI();if(AUS||!W||!T||!a||!a.zg)return[];var
   schon=a.wf?a.wf.schon!==0:true,min=W.D().schon,C=[];
  for(var k in B){var s=A[k],ka=s&&s.quelle&&KAMPF[s.quelle.kampf]?s.quelle.kampf:'';if(!ka)continue;var L=B[k];if(schon&&L.length<min)continue;
   L.forEach(function(t){if((schon&&t.leit)||t.hp<=0)return;var sk=schaedel(s,t);C.push({id:t.id,wa:+k,art:ka,sp:s.id,name:s.name,skulls:sk[0],stufe:sk[1],
-   w:t.w,h:mix(seed^mix(Math.imul(tag+1,0x9e3779b1)^lo(t.id))^Math.imul(hi(t.id)+1,0x85ebca6b))})})}
+   w:t.w,weib:t.weib,rasse:t.rasse,h:mix(seed^mix(Math.imul(tag+1,0x9e3779b1)^lo(t.id))^Math.imul(hi(t.id)+1,0x85ebca6b))})})}
  C.sort(function(x,y){return x.h-y.h||x.id-y.id});
  var wahl=[],i;for(var sk=1;sk<=5;sk++)for(i=0;i<C.length;i++)if(C[i].skulls===sk&&wahl.indexOf(C[i])<0){wahl.push(C[i]);break}
  for(i=0;i<C.length&&wahl.length<JOBS;i++)if(wahl.indexOf(C[i])<0)wahl.push(C[i]);
  wahl.sort(function(x,y){return x.skulls-y.skulls||x.h-y.h});
- return wahl.slice(0,JOBS).map(function(c,j){var P=T.teile(c.id);return{j:j,id:c.id,wa:c.wa,w:c.w,art:c.art,sp:c.sp,name:c.name,skulls:c.skulls,stufe:c.stufe,seed:kseed(c.id),
+ return wahl.slice(0,JOBS).map(function(c,j){var P=T.teile(c.id);return{j:j,id:c.id,wa:c.wa,w:c.w,weib:c.weib,rasse:c.rasse,art:c.art,sp:c.sp,name:c.name,skulls:c.skulls,stufe:c.stufe,seed:kseed(c.id),
   t:((mix(seed^(tag+7))>>>8)+j)%GERUECHTE,stueck:[P.cx,P.cy],ort:naechster(a.orte,P.cx*ST+32,P.cy*ST+32)}})}
 // Totenköpfe eines echten Tiers: Gefahr der Art (tiere.json) plus 0–2 nach Kraft und Wildheit innerhalb der Spanne der Art, minus 1 je 34 fehlender Lebenspunkte;
 // Stufe des Kämpfers daraus wie im Hundefang (STUFE), bei zwei Stufen die obere für die stärkere Hälfte. Nur ganze Zahlen. Gibt [Totenköpfe, Stufe].
@@ -88,7 +88,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||art!=='bmErgebnis'||!a||!a.platz||!
    if(z.per&&P.finde(z.per,id))P.weg(z,id);delete a.per[id];tote.push(String(p.g.name||'?').slice(0,80));return}
   var hp=Math.round(+zs.leben);p.hp=hp>=0&&hp<=100?hp:100;p.ruht=zs.schwer?1:0});
  var T=TI(),A=T.D().arten,rein=0,nm='';
- if(w.ausgang==='fang'&&frei(a)>0&&WF().D().kaefig[A[J.wa].id]){T.aendern(z,J.id,2,0);var e=WF().einsperren(z,{id:J.id,wa:J.wa,w:J.w});      // gefangen: verlässt die Welt (wächst nach),
+ if(w.ausgang==='fang'&&frei(a)>0&&WF().D().kaefig[A[J.wa].id]){T.aendern(z,J.id,2,0);var e=WF().einsperren(z,{id:J.id,wa:J.wa,w:J.w,weib:J.weib,rasse:J.rasse});      // gefangen: verlässt die Welt (wächst nach),
   if(e){rein=1;nm=e.name}}                                          // Platz in der Tierschau (wildfang.js einsperren, T3d)
  else if(w.ausgang==='tot')T.aendern(z,J.id,1,0);                   // erlegt
  B.used=tag;B.n++;B.letzt={q:w.q,tag:tag,j:w.j,id:J.id,sp:J.sp,skulls:J.skulls,ausgang:w.ausgang,rein:rein,name:nm,ort:J.ort?J.ort.name:'',tote:tote,text:w.text.slice(0,MAXTXT)};

@@ -36,6 +36,7 @@ function TI(){if(root.AT3TIERE)return root.AT3TIERE;if(typeof module!=='undefine
 function WG(){return root.AT3WG||(typeof module!=='undefined'&&module.exports?require('./weltgen.js'):null)}
 function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
+function ALB(){return root.AT3TIERALBUM||(typeof module!=='undefined'&&module.exports?require('./tieralbum.js'):null)}      // CE1: Tieralbum, im Weltkern lädt es gladiatoren.js
 function tagVon(z){return Math.floor((z.tick|0)/TAG)}
 function weltSeed(z){return z.wg?z.wg.seed>>>0:z.seed>>>0}
 
@@ -61,7 +62,7 @@ function stueck(z,cx,cy,rechnen){var w=z.wg;if(!w)return null;var k=cx*8192+cy,p
 // Lebende Tiere je Art im Gebiet: {art: [{id, leit, w, hp}]}, fehlt = Stücke ohne Daten
 function bestand(z,a,rechnen){var T=TI(),R={},fehlt=0;if(!T||!z.wg)return{a:R,fehlt:9};var seed=weltSeed(z),A=T.D().arten;
  gebiet(a).forEach(function(c){var p=stueck(z,c[0],c[1],rechnen);if(!p){fehlt++;return}
-  T.lebend(z,seed,c[0],c[1],p).forEach(function(g){var s=A[g.a];g.t.forEach(function(t){(R[g.a]||(R[g.a]=[])).push({id:T.kennung(c[0],c[1],g.g,t.m,g.a),leit:!!(s.leit&&t.m===0),w:t.w,hp:t.hp==null?100:t.hp})})})});
+  T.lebend(z,seed,c[0],c[1],p).forEach(function(g){var s=A[g.a];g.t.forEach(function(t){(R[g.a]||(R[g.a]=[])).push({id:T.kennung(c[0],c[1],g.g,t.m,g.a),leit:!!(s.leit&&t.m===0),w:t.w,hp:t.hp==null?100:t.hp,weib:t.weib?1:0,rasse:t.rasse||''})})})});
  for(var k in R)R[k].sort(function(x,y){return x.id-y.id});return{a:R,fehlt:fehlt}}
 var T6B=!(root.location&&/[?&]t6b=0/.test(root.location.search||''));      // T6b: Wildrinder und Wölfe aus T4/T5 lebend (daten kaefigT6b), Notausschalter ?t6b=0
 function kaefigArt(s){var d=D();return d.kaefig[s.id]||(T6B&&d.kaefigT6b&&d.kaefigT6b[s.id])||''}
@@ -84,16 +85,18 @@ function aufloesen(z,a,W,tag){var T=TI(),A=arten();if(!T||!W.fallen.length){W.fa
   W.n++;m.ok=1;m.c=c;
   if(ka){var sd=mix(t.id%4294967296^Math.floor(t.id/4294967296)^0x51f)||1,P=T.teile(t.id),e={id:('w'+W.nr++).slice(0,40),art:ka,wa:art,name:name(sd),seed:sd,stufe:stufe(t),gefangen:1,tag:tag,her:[P.cx,P.cy]};
    if(t.leit)e.leit=1;                                                         // L3b: Leittier vermerken (Löwe mit Mähne in der Tierschau, loewe-kaefig.js)
-   W.tiere.push(e);m.lebend=1;m.name=e.name;m.id=e.id}
+   herkunft(e,t);W.tiere.push(e);if(ALB())ALB().eintragen(z,{klasse:ka,art:s.id,rasse:e.rasse,weib:e.weib});m.lebend=1;m.name=e.name;m.id=e.id}
   else{var g=0;s.beute.forEach(function(q){var b=q[0],n=q[1]|0;if(b==='meat'){if(Wn&&z.war){Wn.stapelNeu(z,tor[0],tor[1],Wn.FLEISCH,n);m.fleisch=n}}else g+=n*((D().beuteGold[b])|0)});
    if(g){gold(z).gold+=g;z.bau.zaehler=(z.bau.zaehler|0)+1;W.gold+=g;m.gold=g}}
   log(a,W,m)});
  W.fallen=[]}
-// T3d: lebend gefangenes Tier einsperren (auch von außen, z. B. Jagd in First Person fpjagd.js): e = {id (Tierkennung), wa (Artnummer), w (Werte)}.
+// CE1: Geschlecht und Hunderasse des echten Tiers bleiben am Eintrag (fehlen in alten Ständen, tieralbum.js trägt sie nach)
+function herkunft(x,t){if(t.weib===0||t.weib===1)x.weib=t.weib;if(t.rasse&&x.art==='hund')x.rasse=String(t.rasse).slice(0,24)}
+// T3d: lebend gefangenes Tier einsperren (auch von außen, z. B. Jagd in First Person fpjagd.js): e = {id (Tierkennung), wa (Artnummer), w (Werte), weib, rasse (CE1, dürfen fehlen)}.
 // Nur Arten mit Käfig und solange Plätze frei sind; gibt den neuen Eintrag zurück oder null. Das Tier muss vorher über tiere.js (tierWeg 2) aus der Welt sein.
 function einsperren(z,e){var a=z.gla;if(AUS||!a||!a.platz||!e)return null;var W=F(a),A=arten(),s=A[e.wa],ka=s&&kaefigArt(s);if(!ka||frei(W)<=0)return null;
  var id=+e.id||0,sd=mix(id%4294967296^Math.floor(id/4294967296)^0x51f)||1,T=TI(),P=T&&T.teile(id),x={id:('w'+W.nr++).slice(0,40),art:ka,wa:e.wa,name:name(sd),seed:sd,stufe:stufe({w:e.w||[]}),gefangen:1,tag:tagVon(z),her:P?[P.cx,P.cy]:[0,0]};
- W.tiere.push(x);if(!z.tsc||z.tsc.tiere!==W.tiere)z.tsc={tiere:W.tiere};a.zaehler++;return x}
+ herkunft(x,e);W.tiere.push(x);if(ALB())ALB().eintragen(z,{klasse:ka,art:s.id,rasse:x.rasse,weib:x.weib});if(!z.tsc||z.tsc.tiere!==W.tiere)z.tsc={tiere:W.tiere};a.zaehler++;return x}
 // Verwalter: Fallen für heute (leere Käfige zuerst: wertvollstes fangbares Tier, dann Jagdwild mit dem meisten Bestand), nur mit Rücklage
 function automatik(z,a,W){if(!W.auto||!z.ek||W.fallen.length)return;      // nur mit eingeschaltetem Verwalter (einkauf.js, z.ek)
 var A=arten(),B=bestand(z,a,true),d=D(),K=[],J=[];
@@ -113,7 +116,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var W=F(a),A=ar
  if(art==='wfVerkauf'){var i=-1;for(var j=0;j<W.tiere.length;j++)if(W.tiere[j].id===w.id)i=j;
   if(i<0){log(a,W,{tag:tagVon(z),vk:1,ok:0,grund:'gone'});return}var t=W.tiere[i],p=preis(t,A),ost=z.ost&&z.ost.t;
   if(ost&&ost[t.id]&&ost[t.id].k>0){log(a,W,{tag:tagVon(z),vk:1,ok:0,grund:'away',name:t.name});return}      // MV7a: zieht gerade eine Fuhre
-  W.tiere.splice(i,1);if(ost)delete ost[t.id];gold(z).gold+=p;z.bau.zaehler=(z.bau.zaehler|0)+1;W.verkauft++;
+  W.tiere.splice(i,1);if(ALB())ALB().fort(z,t);if(ost)delete ost[t.id];gold(z).gold+=p;z.bau.zaehler=(z.bau.zaehler|0)+1;W.verkauft++;
   log(a,W,{tag:tagVon(z),vk:1,ok:1,name:t.name,art:t.wa,preis:p});return}
  if(art==='wfFalle'){var m={tag:tagVon(z),falle:1,art:w.art,ok:0};
   if(!a.zg){m.grund='no_kennels';log(a,W,m);return}if(!A[w.art]){m.grund='gone';log(a,W,m);return}
@@ -137,7 +140,7 @@ function daten(z){var a=z.gla;if(AUS||!a||!a.platz)return null;var W=a.wf||neu()
   L.push({art:i,id:s.id,name:s.name,gruppe:s.gruppe,n:T.length,leit:T.filter(function(t){return t.leit}).length,kaefig:kaefigArt(s),lebend:!!kaefigArt(s),schon:T.length<d.schon,
    chance:T.length?Math.round(T.reduce(function(q,t){return q+chance(s,t)},0)/T.length):0,falle:W.fallen.indexOf(i)>=0,beute:s.beute})});
  return JSON.parse(JSON.stringify({tag:tagVon(z),zwinger:!!a.zg,gebiet:gebiet(a).length,fehlt:B.fehlt,arten:L,fallen:W.fallen,auto:W.auto,schon:W.schon,
-  tiere:W.tiere.map(function(t){var o=z.ost&&z.ost.t[t.id],q=A[t.wa]&&A[t.wa].quelle,e={id:t.id,art:t.art,wa:t.wa,waName:A[t.wa]?A[t.wa].name:'?',name:t.name,stufe:t.stufe,preis:preis(t,A),tag:t.tag};
+  tiere:W.tiere.map(function(t){var o=z.ost&&z.ost.t[t.id],q=A[t.wa]&&A[t.wa].quelle,e={id:t.id,art:t.art,wa:t.wa,waName:A[t.wa]?A[t.wa].name:'?',name:t.name,stufe:t.stufe,preis:preis(t,A),tag:t.tag};if(t.weib===0||t.weib===1)e.weib=t.weib;if(t.rasse)e.rasse=t.rasse;      // CE1
    if(q&&q.datei==='stier.js'){e.rasse=q.rasse;if(o&&o.f)e.form='ox'}if(o&&o.k)e.wo='road';else if(o&&o.o===1)e.wo='stall';return e}),      // MV7a: Rasse, Form und Wohnort der Rinder
   log:W.log.map(function(m){var o=Object.assign({},m);o.artName=A[m.art]?A[m.art].name:'';return o}),gold:z.bau?z.bau.gold:0,falle:d.falle,max:d.maxGefangen,schonMin:d.schon,n:W.n,verkauft:W.verkauft}))}
 

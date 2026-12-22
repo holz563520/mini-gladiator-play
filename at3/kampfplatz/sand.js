@@ -262,10 +262,10 @@ return{id:'sand',
   // Grund unter jedem Teil merken, dann die Ruhelage hineinmalen
   TEILE.forEach(function(T){var c=H.leinwand(T.b,T.h);c.getContext('2d').drawImage(g.canvas,T.x,T.y+260,T.b,T.h,0,0,T.b,T.h);T.grund=c});TEILE.forEach(function(T){T.male(g,0)})},
  vorn:function(g){H.flaeche(g,0,1192,2080,150,function(x,y){if(mass(STUFE[1],x,y)<1)return null;return innen(x,y)},2);vorneDinge(g)},
- plaetze:function(){var A=[],r,a;for(r=0;r<REIHEN;r++){var e=STUFE[2+r],d=STUFE[3+r];for(a=-Math.PI+(r%2)*.012;a<Math.PI;){var s=-Math.sin(a),t=s>0?.5+.2*s:.92,rx=e.rx+(d.rx-e.rx)*t,ry=e.ry+(d.ry-e.ry)*t,cy=e.cy+(d.cy-e.cy)*t,x=CX+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;a+=(y>1040?35:29)/Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
+ plaetze:function(){var A=[],r,a,N=H.figur,W=N?N.weit:1;for(r=0;r<REIHEN;r++){var e=STUFE[2+r],d=STUFE[3+r];for(a=-Math.PI+(r%2)*.012;a<Math.PI;){var s=-Math.sin(a),t=s>0?.5+.2*s:.92,rx=e.rx+(d.rx-e.rx)*t,ry=e.ry+(d.ry-e.ry)*t,cy=e.cy+(d.cy-e.cy)*t,x=CX+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;a+=(y>1040?35:29)*W/Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
     if(x<14||x>2066||y<-226||y>1640||gang(Math.atan2((y-d.cy)/d.ry,(x-CX)/d.rx),d.rx-10)||planke(r,Math.atan2((y-d.cy)/d.ry,(x-CX)/d.rx)).b.weg)continue;
-    if(BESETZT.some(function(b){return x>b[0]-14&&x<b[2]+14&&y>b[1]&&y<b[3]+34}))continue;
-    if(y>1180&&mass(STUFE[2],x,y-40)<1.004)continue;                         // Kopf würde hinter der Brüstung verschwinden
+    if(BESETZT.some(function(b){return x>b[0]-14&&x<b[2]+14&&y>b[1]&&y<b[3]+(N?76:34)}))continue;
+    if(y>1180&&mass(STUFE[2],x,y-(N?66:40))<1.004)continue;                         // Kopf würde hinter der Brüstung verschwinden
     A.push({x:x,y:y,blick:Math.atan2((y-F.cy)/F.ry,(x-F.cx)/F.rx),reihe:r})}}return A},
  leben:function(){return TEILE.map(function(T){return{x:T.x,y:T.y,b:T.b,h:T.h,n:T.n,fps:T.fps,pause:T.pause,male:function(g,i){g.drawImage(T.grund,0,0);g.translate(-T.x,-T.y);T.male(g,i)}}})}
 }})())})();

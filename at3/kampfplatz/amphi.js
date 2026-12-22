@@ -273,12 +273,12 @@ function vorn(g){var W=2080,x,i,y0=1192,I=g.createImageData(W,150),d=I.data,q=RI
  [92,1988].forEach(function(x,n){R(g,x-26,Y-34,52,64,S.m);R(g,x-26,Y-34,6,64,mal(S.m,1.08));R(g,x+16,Y-34,10,64,mal(S.m2,.72));R(g,x-32,Y-42,64,10,S.m);R(g,x-32,Y-34,64,2,S.gold2);R(g,x-32,Y-36,64,2,S.gold);O(g,x,Y-66,20,18,S.gold);O(g,x+7,Y-64,11,14,S.gold2);O(g,x-7,Y-70,5,7,S.goldH);R(g,x-10,Y-50,20,8,S.gold2);R(g,x-9,Y-90,18,10,S.gold);R(g,x-15,Y-93,30,5,S.goldH);if(n){P(g,[x-4,Y-90,x+3,Y-78,x-3,Y-70,x+2,Y-60,x+5,Y-62,x,Y-70,x+7,Y-78],HOLZ2)}})}
 
 // ── Sitzplätze: Reihen auf den Stufen, frei wo Treppen, Tor, Loge, Segel, Gerüst oder Schilder sind ──
-function plaetze(){var P=[],M=MK.canvas.getContext('2d').getImageData(0,0,520,485).data,n=0;function zu(x,y){for(var i=-1;i<=1;i++)for(var j=0;j<3;j++){var X=(x+i*13)/4|0,Y=(y+260-4-j*16)/4|0;if(X>=0&&Y>=0&&X<520&&Y<485&&M[(Y*520+X)*4+3]>90)return true}return false}
- K.forEach(function(k,j){if(j<1||BAND[j-1].art!=='t'&&BAND[j-1].art!=='g')return;var gang=BAND[j-1].art==='g',r=gang?6:n++,rx=k.rx-13,z=k.z;for(var a=-PI+(r%2)*.012;a<PI;){var p=pt(a,rx,z),x=p[0],y=p[1]+3,s=Math.sin(a),da=(s>.25?31:25)/Math.hypot(rx*s,(RY+(rx-RX)*FL)*Math.cos(a)),ok=x>14&&x<2066&&y>-220&&y<1330&&!zu(x,y);
+function plaetze(){var P=[],M=MK.canvas.getContext('2d').getImageData(0,0,520,485).data,n=0,N=H.figur,W=N?N.weit:1;function zu(x,y){for(var i=-1;i<=1;i++)for(var j=0;j<(N?5:3);j++){var X=(x+i*13)/4|0,Y=(y+260-4-j*16)/4|0;if(X>=0&&Y>=0&&X<520&&Y<485&&M[(Y*520+X)*4+3]>90)return true}return false}
+ K.forEach(function(k,j){if(j<1||BAND[j-1].art!=='t'&&BAND[j-1].art!=='g')return;var gang=BAND[j-1].art==='g',r=gang?6:n++,rx=k.rx-13,z=k.z;for(var a=-PI+(r%2)*.012;a<PI;){var p=pt(a,rx,z),x=p[0],y=p[1]+3,s=Math.sin(a),da=(s>.25?31:25)*W/Math.hypot(rx*s,(RY+(rx-RX)*FL)*Math.cos(a)),ok=x>14&&x<2066&&y>-220&&y<1330&&!zu(x,y);
    for(var i=0;ok&&i<TREPPE.length;i++)if(Math.abs(a-TREPPE[i])*rx<27)ok=false;
-   if(ok&&s>.2&&y-52<CY+K[2].ry*Math.sqrt(Math.max(0,1-Math.pow((x-CX)/K[2].rx,2)))-20)ok=false;
+   if(ok&&s>.2&&y-(N?74:52)<CY+K[2].ry*Math.sqrt(Math.max(0,1-Math.pow((x-CX)/K[2].rx,2)))-20)ok=false;
    if(gang&&s<.12)ok=false;if(ok&&r>5&&a>BAU[0]-.02&&a<BAU[1]+.02)ok=false;if(ok)P.push({x:x,y:y,blick:a,reihe:r});a+=da}});
- for(var v=0,a;v<9;v++)for(a=.12+(v%2)*.012;a<PI-.12;a+=31/(1262+v*27)){var R0=1262+v*27,X=CX+Math.cos(a)*R0,Y=CY+Math.sin(a)*R0*.575;if(X>14&&X<2066&&Y>900&&Y<1330&&!zu(X,Y)&&Math.abs(a-.72)*R0>27&&Math.abs(a-2.42)*R0>27)P.push({x:X,y:Y,blick:a,reihe:10+v})}
+ for(var v=0,a;v<9;v++)for(a=.12+(v%2)*.012;a<PI-.12;a+=31*W/(1262+v*27)){var R0=1262+v*27,X=CX+Math.cos(a)*R0,Y=CY+Math.sin(a)*R0*.575;if(X>14&&X<2066&&Y>900&&Y<1330&&!zu(X,Y)&&Math.abs(a-.72)*R0>27&&Math.abs(a-2.42)*R0>27)P.push({x:X,y:Y,blick:a,reihe:10+v})}
  return P}
 
 self.AT3KAMPFPLATZ.melde({id:'amphi',

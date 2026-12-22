@@ -22,6 +22,7 @@ function TI(){if(root.AT3TIERE)return root.AT3TIERE;if(typeof module!=='undefine
  if(typeof root.importScripts==='function'){try{root.importScripts('tiere.js'+(root.location&&root.location.search||''))}catch(e){return null}}return root.AT3TIERE||null}
 function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
 function h32(seed,a,s){var h=2166136261,i,t=seed+':'+a+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+function ALB(){return root.AT3TIERALBUM||(typeof module!=='undefined'&&module.exports?require('./tieralbum.js'):null)}      // CE1: Tieralbum, im Weltkern lädt es gladiatoren.js
 function tagVon(z){return Math.floor((z.tick|0)/TAG)}
 function liste(z){return z&&z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:null}
 function kann(t){return !!t&&t.gefangen===1&&typeof t.id==='string'&&D().kampfart.hasOwnProperty(t.art)&&(t.art!=='katze'||istLoewe(t))}
@@ -58,7 +59,7 @@ function zaehler(kg){return kg.tk||(kg.tk={b:0,j:0,tot:0,wund:0,fl:0})}
 function folgen(z,kg,tk,ti,ft,s){if(AUS)return;var L=liste(z),C=zaehler(kg);if(tk===1)C.b++;else C.j++;if(!L)return;var tag=tagVon(z),d=D();
  String(ti).split(',').forEach(function(id,k){var i=finde(z,id);if(i<0)return;var t=L[i],kb=Array.isArray(t.kb)?t.kb:[0,0],f=(ft&&ft[k])|0;
   t.kb=[(kb[0]|0)+(s===k?1:0),(kb[1]|0)+(s===1-k?1:0)];
-  if(f===2){L.splice(i,1);C.tot++;C.fl+=kadaver(z,t)}else if(f===1){t.wund=tag+Math.max(1,d.wundTage|0);C.wund++}});
+  if(f===2){L.splice(i,1);C.tot++;C.fl+=kadaver(z,t);if(ALB())ALB().fort(z,t,1)}else if(f===1){t.wund=tag+Math.max(1,d.wundTage|0);C.wund++}});
  if(z.gla)z.gla.zaehler=(z.gla.zaehler|0)+1}
 // Spielstand der Zähler (in kampfgrube-betrieb.js stand): [b, j, tot, wund, fl]
 var ZF=['b','j','tot','wund','fl'];

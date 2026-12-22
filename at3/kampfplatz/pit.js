@@ -282,11 +282,11 @@ self.AT3KAMPFPLATZ.melde({id:'pit',
  wand:function(g){alles();zeige(g,Z,0,OBEN)},
  vorn:function(g){var a=Z;Z=puffer(0,1192,BR,488);vorn();zeige(g,Z,0,1192);Z=a},
  // Stehplätze: ganz dicht an der Kante, dahinter lockerer. Bei 35 % voll wird die erste Reihe so trotzdem ein Gedränge.
- plaetze:function(){var A=[],k=0;function dazu(x,y,r,hinten,g){var s=g*48;k++;x+=(hs(k,1,140)-.5)*14;y+=(hs(k,2,140)-.5)*10;if(x<14||x>BR-14)return;for(var i=0;i<SPERRE.length;i++){var q=SPERRE[i];if(x+22>q[0]&&x-22<q[2]&&y-s<q[3]&&y>q[1]&&y<q[3]+12)return}
+ plaetze:function(){var A=[],k=0,N=H.figur,W=N?.8:1,AB=N?14:0;function dazu(x,y,r,hinten,g){var s=N?(hinten?96:N.steht):g*48;k++;x+=(hs(k,1,140)-.5)*14;y+=(hs(k,2,140)-.5)*10;if(x<14||x>BR-14)return;for(var i=0;i<SPERRE.length;i++){var q=SPERRE[i];if(x+22>q[0]&&x-22<q[2]&&y-s<q[3]&&y>q[1]&&y<q[3]+12)return}
    A.push({x:x,y:y,reihe:r,hinten:hinten,gross:g,blick:Math.atan2((y-784)/516,(x-1040)/904)})}
-  for(var r=0;r<5;r++)for(var x=16;x<BR;x+=[10,20,34,46,60][r]){var y=rand(Math.max(150,Math.min(1925,x)))-14-r*36;if(x>140&&x<1935)dazu(x,y,r,false,1.4)}
-  for(y=44;y<1080;y+=11)for(r=0;r<4;r++){if(r&&hs(y,r,141)<.55)continue;dazu(randL(y)-26-r*38,y,r,false,1.45);dazu(randR(y)+26+r*38,y,r,false,1.45)}
-  for(r=0;r<5;r++)for(x=20;x<BR;x+=[14,22,34,44,50][r]){y=1428+r*44;if(x>980&&x<1230&&r<1)continue;if(x>1500&&y>1500)continue;if(x<270&&y>1530)continue;dazu(x,y,r,true,1.7)}
+  for(var r=0;r<5;r++)for(var x=16;x<BR;x+=[10,20,34,46,60][r]*W){var y=rand(Math.max(150,Math.min(1925,x)))-14-r*36-AB/2;if(x>140&&x<1935)dazu(x,y,r,false,1.4)}
+  for(y=44;y<1080;y+=11*W)for(r=0;r<4;r++){if(r&&hs(y,r,141)<.55)continue;dazu(randL(y)-26-AB-r*38,y,r,false,1.45);dazu(randR(y)+26+AB+r*38,y,r,false,1.45)}
+  for(r=0;r<5;r++)for(x=20;x<BR;x+=[14,22,34,44,50][r]*W){y=(N?1452:1428)+r*44;if(x>980&&x<1230&&r<1)continue;if(x>1500&&y>1500)continue;if(x<270&&y>1530)continue;dazu(x,y,r,true,1.7)}
   return A},
  leben:function(){return TEILE}});
 })();

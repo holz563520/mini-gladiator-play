@@ -1,0 +1,11 @@
+{
+ "hinweis": "AT3 RZ2 (betriebzeichner.js): Schilder an den Wachposten der Betriebe. Höchstens 16 Zeichen je Zeile.",
+ "texte": {
+  "barrikade": ["KEEP OUT", "PLEASE KNOCK", "TRY THE BACK"],
+  "barrikade2": ["(it worked once)", "(then duck)", "(also shut)"],
+  "turm": ["WE SEE YOU", "SMILE. WE AIM.", "SLEEPS AT NOON"],
+  "glocke": ["RING FOR HELP", "RING ONCE.", "THIEVES: RING"],
+  "glocke2": ["allow 3 days", "We heard you.", "politely"],
+  "huette": ["BITES", "GOOD BOY", "BACK SOON"]
+ }
+}

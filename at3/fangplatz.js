@@ -17,7 +17,8 @@ var GROSS=2,KFAUS=!!(root.location&&/[?&]kf=0(?![0-9])/.test(root.location.searc
 function groesse(b){var g=b&&b.g||1;return GR[g]||(GR[g]={g:g,W:Math.round(1040*g),H:Math.round(720*g),B:Math.round(520*g),Z:Math.round(360*g),HZ:Math.round(48*g),feld:[110*g,190*g,930*g,605*g],cx:520*g,cy:398*g})}
 function mitGroesse(b){if(!KFAUS)b.g=GROSS;return b}
 // Kampfkarte der Phase KF (kampfkarte/<id>.js); b.k===0: beim Auftrag war sie nicht da, dann bleibt es überall bei der alten
-function karte(b){var K=root.AT3KAMPFKARTE;return b.g>1&&b.k!==0&&K?K.karte(name(b)):null}
+function betrieb(b){var B=root.AT3BETRIEBPLATZ;return b.betrieb&&B&&B.gilt(b)?B:null}      // RZ2: Betrieb mit Haufen, Wachposten und Karrenplatz (betriebplatz.js)
+function karte(b){var BP=betrieb(b);if(BP)return BP.karte(b);var K=root.AT3KAMPFKARTE;return b.g>1&&b.k!==0&&K?K.karte(name(b)):null}
 var AUS=!!(root.location&&/[?&](tf|tf1)=0/.test(root.location.search||''));
 var BIOME=[2,3,4,5,6,7,8,9,13,14,15,16,17],ORTE=['gasse','markt','dorf','hof','friedhof'];
 
@@ -110,7 +111,7 @@ function frei(b,L,x,y,r){var cy=groesse(b).cy;if(y-r<cy+62&&y+r>cy-53)return fal
 // Hindernisse einer neuen Karte: was Startplätze oder den freien Weg versperrt, fällt weg. bild = ähnlich großes Ding der alten Machart für das Ersatzbild
 function kartendinge(b,K){var m=groesse(b),F=m.feld,L=[],P=satz(b),A=P.S.concat(P.F);K.dinge(b).forEach(function(o,i){if(!(o.hp>0)||!o.r||L.length>=14||o.x<F[0]+o.r||o.x>F[2]-o.r||o.y<F[1]||o.y>F[3]||!frei(b,L,o.x,o.y,o.r))return;
   var e=A.slice().sort(function(a,c){return Math.abs(a[1]-o.r)-Math.abs(c[1]-o.r)})[0];L.push({x:o.x,y:o.y,r:o.r,type:'sprite',hp:o.hp,sid:L.length,bild:e[0],v:Math.floor(hs(i,3,b.seed)*12),nr:i})});return L}
-function hindernisse(b){var KA=karte(b),m=groesse(b),q=m.g;if(KA)return kartendinge(b,KA);if(fremd(b))return dinge(b).filter(function(o){return o.hp>0&&o.r}).map(function(o,i){return{x:o.x,y:o.y,r:o.r,type:'sprite',hp:o.hp,sid:i,bild:name(b)+i,v:0}});
+function hindernisse(b){var BP=betrieb(b);if(BP)return BP.hindernisse(b);var KA=karte(b),m=groesse(b),q=m.g;if(KA)return kartendinge(b,KA);if(fremd(b))return dinge(b).filter(function(o){return o.hp>0&&o.r}).map(function(o,i){return{x:o.x,y:o.y,r:o.r,type:'sprite',hp:o.hp,sid:i,bild:name(b)+i,v:0}});
  var P=satz(b),r=wuerfel(b.seed,1),L=[],liste=[],i,k,nT,nF;
  if(b.ort)for(i=0;i<Math.round(P.n*(.25+.75*q));i++){var d=b.ort==='friedhof'&&i>2?P.S[i%2]:P.S[i%P.S.length];liste.push(q>1&&i&&d[0]==='Brunnen'?P.S[1]:d)}      // ein Ort hat einen Brunnen
  else{nT=[0,2,3,5][b.wald|0]+(b.biom===3?2:0);nF=[0,1,2,3][b.fels|0];nT=Math.round(nT*(.25+.75*q));nF=Math.round(nF*(.25+.75*q));for(i=0;i<nT;i++)liste.push(i===0?P.S[0]:nimm(r,P.S));for(i=0;i<nF;i++)liste.push(i===0?P.F[0]:nimm(r,P.F))}
@@ -134,7 +135,7 @@ function plan(b){var P=satz(b),r=wuerfel(b.seed,2),D=[],Fl=[],i,x,y,n,m,M=groess
  if(W!==3)for(var ze=q>1?0:1;ze<2;ze++)for(x=-4;x<B+6;x+=(b.ort?34:kahl?46:30-13*dicht)*(.6+r()*.8)){if(W===2&&x>R1||W===4&&x<65)continue;name=b.ort?nimm(r,P.U):holz(dicht>.6?.4*dicht:0);m=masse(name);if(!m)continue;y=ze?Math.max(Z-22+r()*16,302*q+12+m[3]):302*q+14+m[3]+r()*14;if(ze||y<Z-26)an(name,x,y)}
  // flach auf dem Boden
  n=(b.ort==='gasse'||b.ort==='markt'?34:b.biom===9?26:58)*q*q;for(i=0;i<n;i++){x=8+r()*(B-16);y=96*q+r()*216*q;name=nimm(r,P.K);if(SELTEN[name]&&r()>.12)name=P.K[0];m=masse(name);if(!m||m[1]>16)continue;if(b.strasse&&Math.abs(y-wegY(b,x))<20||naesse(b,x,y)>-6)continue;Fl.push({bild:name,x:Math.round(x),y:Math.round(y),v:Math.floor(r()*12)})}
- var S=hindernisse(b);S.forEach(function(o){D.push({bild:o.bild,x:o.x/2,y:o.y/2,v:o.v,sid:o.sid})});
+ var S=hindernisse(b);S.forEach(function(o){if(!o.neu||b.notbild)D.push({bild:o.bild,x:o.x/2,y:o.y/2,v:o.v,sid:o.sid})});
  D.sort(function(a,c){return a.y-c.y||a.x-c.x});Fl.sort(function(a,c){return a.y-c.y||a.x-c.x});return{hoch:D,flach:Fl,sperren:S}}
 
 // ── Farbtafel statt Leinwand: versteht genau die Befehle, die die Zeichner aus 1.0 und 2.0 benutzen. Farbe = 0xAABBGGRR. ──
@@ -234,7 +235,7 @@ function ferne(b,g,x){var s=b.seed,k=b.biom===2||b.wasser===1&&!b.ort?'meer':g.h
  if(k==='sumpf')return[7+n*7+f*6,0];if(k==='savanne')return[n>.6?4+Math.min(14,(n-.6)*170):3+m*2,0];return[k==='meer'?7:0,2]}
 
 // ── Licht der Tageszeit: dunkle Böden nachts weniger dunkel, damit man jede Figur sieht; zum Rand hin leicht dunkler ──
-function lichtVon(b){var L=licht0(b);L[4]=b.g||1;return L}
+function lichtVon(b){var L=licht0(b);if(b.ohneLicht)L=[1,1,1,L[3]];L[4]=b.g||1;return L}
 function licht0(b){var g=gelaende(b);if(b.zeit==='tag')return[1,1,1,.16];if(b.zeit==='abend')return[1.02,.85,.72,.26];var c=g.f[1],l=.299*(c&255)+.587*(c>>8&255)+.114*(c>>16&255),k=Math.max(.6,Math.min(.92,84/l));return[k*.8,k*.95,k*(l>150?1.1:1.28),.32]}
 function belichte(c,x,y,L){if(c>>>24===254)return((c&0xffffff)|0xff000000)>>>0;var g0=L[4]||1,u=(x/g0-260)/300,v=(y/g0-195)/215,d=u*u+v*v,f=d>.55?1-L[3]*Math.min(1,(d-.55)*1.1):1,r=(c&255)*L[0]*f,g=(c>>8&255)*L[1]*f,l=(c>>16&255)*L[2]*f;return(0xff000000|((l>255?255:l|0)<<16)|((g>255?255:g|0)<<8)|(r>255?255:r|0))>>>0}
 
@@ -293,9 +294,10 @@ function zeichnerFremd(b){var D=dinge(b).filter(function(o){return o.hp>0&&o.r})
 
 // ── Laden: fehlende Zeichner nachholen (im Kampffenster fehlt nur welt-natur.js) ──
 // b dazu: auch die Kampfkarte dieses Schauplatzes (kampfkarte.js, kampfkarte/<id>.js)
-function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=cec25547';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
+function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=871a7a9e';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
  var p=Promise.resolve();if(!root.WeltNatur)p=p.then(function(){return hol('welt-natur.js')});if(!root.DebtArt)p=p.then(function(){root.MG=root.MG||{};if(!root.Debt)root.Debt={ART:2,rng32:function(s){return wuerfel(s,0)}};return hol('outside-art.js')});
- if(!KFAUS){if(!root.AT3KAMPFKARTE)p=p.then(function(){return hol('at3/kampfkarte.js').catch(function(){})});if(b)p=p.then(function(){return root.AT3KAMPFKARTE&&b.g>1&&b.k!==0&&root.AT3KAMPFKARTE.lade(name(b))})}return p}
+ if(!KFAUS){if(!root.AT3KAMPFKARTE)p=p.then(function(){return hol('at3/kampfkarte.js').catch(function(){})});if(b)p=p.then(function(){return root.AT3KAMPFKARTE&&b.g>1&&b.k!==0&&root.AT3KAMPFKARTE.lade(name(b))});
+ if(b&&b.betrieb&&b.g>1){if(!root.AT3BETRIEBPLATZ)p=p.then(function(){return hol('at3/betriebplatz.js').catch(function(){})});p=p.then(function(){return root.AT3BETRIEBPLATZ&&root.AT3BETRIEBPLATZ.ladeBild(b)})}}return p}
 var basis=(root.document&&root.document.currentScript&&root.document.currentScript.src||'').replace(/at3\/[^/]*$/,'')||'../';
 // Für Tests und Werkzeuge ohne Browser: dieselben Zeichner aus den Dateien
 function laborZeichner(lies,vm){var w={MG:{},Debt:{ART:2,rng32:function(s){return wuerfel(s,0)}}},c=vm.createContext({window:w,console:console,Math:Math});vm.runInContext(lies('welt-natur.js'),c);vm.runInContext(lies('outside-art.js'),c);return{WN:w.WeltNatur,A:w.DebtArt}}

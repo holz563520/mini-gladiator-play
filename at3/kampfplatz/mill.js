@@ -185,8 +185,8 @@ function merke(g,H,T,n){var c=H.leinwand(T.b,T.h);c.getContext('2d').drawImage(g
 function teil(H,T,n,anz,fps,pause,fn){return{x:T.x,y:T.y,b:T.b,h:T.h,n:anz,fps:fps,pause:pause,male:function(q,i){q.drawImage(merk[n],0,0);q.translate(-T.x,-T.y);fn(q,H,i)}}}
 
 // Plätze: Reihen im Achteck, Lücken für Treppen, Mühle, Pfosten und Schilder
-function frei(x,y,k){var a=Math.abs(x-CX);if(y<CY){if(a<318&&y<260)return true;if(k<2.2&&(Math.abs(x-360)<96||Math.abs(x-1720)<96))return true;for(var i=0;i<PF.length;i++)if(Math.abs(x-PF[i])<15&&k>3.6)return true}
- else if(y<1440&&(Math.abs(x-1040)<250))return true;return false}
+function frei(x,y,k,N){var a=Math.abs(x-CX);if(y<CY){if(a<318&&y<260)return true;if(k<2.2&&(Math.abs(x-360)<96||Math.abs(x-1720)<96))return true;for(var i=0;i<PF.length;i++)if(Math.abs(x-PF[i])<15&&k>3.6)return true}
+ else if(y<(N?1474:1440)&&(Math.abs(x-1040)<250))return true;return false}
 
 self.AT3KAMPFPLATZ.melde({id:'mill',
  raenge:function(g,H){P=STIL[H.stil]||STIL.stein;merk={};letzte=g.canvas;malen(g,H)},
@@ -231,11 +231,12 @@ self.AT3KAMPFPLATZ.melde({id:'mill',
  vorn:function(g,H){ // Krone der vorderen Brüstung noch einmal vor den Figuren, dazu Kram obenauf
   var c=H.leinwand(2080,170),q=c.getContext('2d');q.drawImage(merk.vorn||(merk.vorn=krone(H)),0,0);g.drawImage(c,0,1192);
   male(g,H,690,1282,120,56,function(k){laib(k,30,40,1);laib(k,70,42,1,2);laib(k,50,26,.95,1)});male(g,H,1290,1270,130,70,function(k){sack(k,36,60,46,52);knochen(k,92,52,44,-.12,8)})},
- plaetze:function(H){var O=[],r,k,x,y,i,n;function set(x,y,r,k,g){if(x>14&&x<2066&&y>-240&&y<1690&&!frei(x,y,k))O.push({x:Math.round(x),y:Math.round(y),reihe:r,blick:Math.atan2((y-CY)/516,(x-CX)/904),hinten:y>CY+260,gross:g})}
+ plaetze:function(H){var O=[],r,k,x,y,i,n,N=H.figur,W=N?N.weit:1;function set(x,y,r,k,g){if(N&&y>CY+200&&y-N.sitzt<CY+Math.min(RY+DV*.85,RY*(W2+CK*.85-Math.abs(x-CX)/RX)))return;      // Kopf nie unter der vorderen Mauerkrone
+   if(x>14&&x<2066&&y>-240&&y<1690&&!frei(x,y,k,N))O.push({x:Math.round(x),y:Math.round(y),reihe:r,blick:Math.atan2((y-CY)/516,(x-CX)/904),hinten:y>CY+260,gross:g})}
   for(r=0;r<14;r++){k=.65+r+.78;[-1,1].forEach(function(s){ // hinten und Flanken
-    if(k<KD-1.2){var ec=RX*(W2+CK*k-1-DB*k/RY),e2=RX+DX*k;for(x=14+(r%2)*12;x<ec-13;x+=27)set(CX+s*x,CY-WA-RY-DB*k,r,k);n=27*.82;for(x=ec+16;x<e2-12;x+=n)set(CX+s*x,oben(CX+x,k),r,k)}
-    if(r<4){var y0=CY-WA-RY*(W2+CK*k-1-DX*k/RX),y1=CY+RY*(W2+CK*k-1-DX*k/RX);for(y=y0+22;y<y1-22;y+=y<1040?28:34)set(CX+s*(RX+DX*k),y,r,k)}
-    k=1.4+r+.85;var e3=RX*(W2+CK*k-1-DV*k/RY),e4=RX+DX*k;for(x=17+(r%2)*15;x<e3-15;x+=34)set(CX+s*x,CY+RY+DV*k,r,k);for(x=e3+20;x<e4-14;x+=28)set(CX+s*x,CY+RY*(W2+CK*k-x/RX),r,k);k=.65+r+.78})}
+    if(k<KD-1.2){var ec=RX*(W2+CK*k-1-DB*k/RY),e2=RX+DX*k;for(x=14+(r%2)*12;x<ec-13;x+=27*W)set(CX+s*x,CY-WA-RY-DB*k,r,k);n=27*.82*W;for(x=ec+16;x<e2-12;x+=n)set(CX+s*x,oben(CX+x,k),r,k)}
+    if(r<4){var y0=CY-WA-RY*(W2+CK*k-1-DX*k/RX),y1=CY+RY*(W2+CK*k-1-DX*k/RX);for(y=y0+22;y<y1-22;y+=(y<1040?28:34)*W)set(CX+s*(RX+DX*k),y,r,k)}
+    k=(N?1.75:1.4)+r+.85;var e3=RX*(W2+CK*k-1-DV*k/RY),e4=RX+DX*k;for(x=17+(r%2)*15;x<e3-15;x+=34*W)set(CX+s*x,CY+RY+DV*k,r,k);for(x=e3+20;x<e4-14;x+=28*W)set(CX+s*x,CY+RY*(W2+CK*k-x/RX),r,k);k=.65+r+.78})}
   return O},
  leben:function(H){return[teil(H,MU,'mu',9,9,1.1,muehle),teil(H,MA,'ma',8,5,6,maul),teil(H,WG,'wg',8,5,0,waage),teil(H,SK,'sk',11,7,7,kippsack)].concat(FA.map(function(f,j){return teil(H,f,'f'+j,6,7,0,function(q,h,i){fahne(q,h,f,i)})}))}});
 function krone(H){var c=H.leinwand(2080,170),q=c.getContext('2d');q.beginPath();var u=function(k){return[[CX-RX-DX*k,CY+RY*(W2-1)],[CX-RX*(W2-1),CY+RY+DV*k],[CX+RX*(W2-1),CY+RY+DV*k],[CX+RX+DX*k,CY+RY*(W2-1)]]};var a=u(0),b=u(.85).reverse();a.concat(b).forEach(function(p,i){i?q.lineTo(p[0],p[1]-1192):q.moveTo(p[0],p[1]-1192)});q.closePath();q.clip();q.drawImage(letzte,0,1192+OB,2080,170,0,0,2080,170);return c}

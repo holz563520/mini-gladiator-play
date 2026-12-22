@@ -1,0 +1,1 @@
+// WAS DIE DATEI TUT: Platz für das Kampfbild „Woodcutter’s Hut“ (RZ19, RAUBZUG_FAHRPLAN.md). Noch leer: Solange sich hier nichts anmeldet, steht der Betrieb auf der Geländekarte seines Orts, mit Haufen, Wachposten und Karrenplatz vom Gerüst. Aufbau siehe Kopf von betriebplatz.js.

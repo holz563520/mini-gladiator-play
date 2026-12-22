@@ -78,11 +78,13 @@ var suLetzt='';function suSenden(){var S=self.AT3SUCHTRUPP,m=z.gla&&z.gla.su&&S?
 var wlLetzt='';function wlSenden(){var S=self.AT3WEGELAGER,W=z.gla&&z.gla.wl,k=W&&S?W.n+':'+z.version+':'+(W.b?W.b.q+W.b.st:''):'';if(k===wlLetzt)return;wlLetzt=k;self.postMessage({art:'wegelager',meld:k?S.kurz(z):null,tick:z.tick})}
 // HU2: Hahnenhof (hahn/hahnhof.js), Meldung bei jeder Änderung, Quittung und jedem neuen Tag; ohne geladene Datei (nie gefragt, kein Hahn) nichts
 var huLetzt='';function huSenden(){var S=self.AT3HAHNHOF,k=S&&z.gla?S.kennung(z):'';if(k===huLetzt)return;huLetzt=k;self.postMessage({art:'haehne',meld:k?S.kurz(z):null,tick:z.tick})}
+// CE1: Tieralbum (tieralbum.js), Meldung nur bei einem neuen Haken
+function ceSenden(){var S=self.AT3TIERALBUM,m=S&&z.gla&&z.gla.ceM?S.meldung(z):null;if(m)self.postMessage({art:'tieralbum',meld:m})}
 // NA2: Einsatz der Nachtarbeit (nachtzug.js), Meldung nur, wenn sich sein Stand ändert
 var naLetzt='';function naSenden(){var S=self.AT3NACHTZUG,W=z.gla&&z.gla.na,k=W&&S?W.n+':'+z.version+':'+(W.b?W.b.q+W.b.st:''):'';if(k===naLetzt)return;naLetzt=k;self.postMessage({art:'nacht',meld:k?S.kurz(z):null,tick:z.tick})}
 // RZ1: Raubzug (raubzug.js), Meldung nur, wenn sich sein Stand ändert
 var rzLetzt='';function rzSenden(){var S=self.AT3RAUBZUG,W=z.gla&&z.gla.rz,k=W&&S?W.n+':'+z.version+':'+(W.b?W.b.q+W.b.st:''):'';if(k===rzLetzt)return;rzLetzt=k;self.postMessage({art:'raubzug',meld:k?S.kurz(z):null,tick:z.tick})}
-var glaLetzt='';function glaSenden(){suSenden();wlSenden();naSenden();rzSenden();huSenden();smiSenden();stdSenden();fuSenden();kpfSenden();malSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
+var glaLetzt='';function glaSenden(){suSenden();wlSenden();naSenden();rzSenden();huSenden();ceSenden();smiSenden();stdSenden();fuSenden();kpfSenden();malSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
  var gm=self.AT3GLAD.meld(z);self.postMessage({art:'gladiatoren',meld:self.AT3KH?self.AT3KH.meld(z,gm):gm})}      // KH0: Betten dazu
 function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
  if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}

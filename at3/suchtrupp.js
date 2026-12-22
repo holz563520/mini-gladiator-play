@@ -152,7 +152,7 @@ function daheim(z,t){var S=z.gla.su,F=[],P=PERS(),d=tagVon(z);
  t.ids.forEach(function(id){var c=z.per&&P.finde(z.per,id);if(c&&c.auf===A_FORT)P.los(z.per,c)});
  S.letzt={q:t.q,klasse:t.klasse,grund:t.grund,ausgang:t.ausgang,fang:F,tote:t.tote,heim:t.ids.length,leer:t.ids.length?0:1,gebiete:t.war,ab:Math.floor(t.los/TAG),tag:d};if(t.wk)S.letzt.wk=t.wk;S.t=null;S.n++;z.gla.zaehler++}
 // Ohne heimbringen.js: Käfig der Tierschau, sonst kauft Rabies zum Zwingerpreis
-function unterbringen(z,e){var W=WF(),x=W&&!W.AUS?W.einsperren(z,{id:e.id,wa:e.art,w:e.w}):null;if(x)return{wo:x.art==='hund'?'zwinger':'beastrium',gold:0};
+function unterbringen(z,e){var W=WF(),x=W&&!W.AUS?W.einsperren(z,{id:e.id,wa:e.art,w:e.w,weib:e.weib,rasse:e.rasse}):null;if(x)return{wo:x.art==='hund'?'zwinger':'beastrium',gold:0};
  var g=W?W.preis({wa:e.art,stufe:e.stufe},TI().D().arten):0;if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){z.bau.gold+=g;z.bau.zaehler=(z.bau.zaehler|0)+1}return{wo:'rabies',gold:g}}
 function schritt(z){var t=trupp(z);if(!t||z.tick%20)return;haken();
  if(AUS&&t.st<RUECK){heim(z,t,'recalled');return}
@@ -217,7 +217,7 @@ function ergebnis(z,a,S,t,w){var P=PERS(),k={},art=TI().D().arten[t.fund.art],ka
  t.ids=t.ids.filter(function(id){return !!a.per[id]});if(t.ids.indexOf(t.bait)<0)t.bait=t.ids[0]||0;
  // Tiere: nur die des Funds und nur, wenn sie noch leben. Gefangen nur, wenn jemand sie aufladen kann
  var F={};t.fund.t.forEach(function(e){F[e.id]=e});w.tiere.forEach(function(e){var f=F[e.id],T=TI();if(!f)return;delete F[e.id];if(fort(z,f.id))return;
-  if(e.ausgang==='fang'&&t.ids.length){if(T.aendern(z,f.id,2,0)){var s=T.D().arten[f.art];t.ladung.push({id:f.id,art:f.art,sorte:sorte(s,f),name:s.name,stufe:WF().stufe({w:f.w}),hp:e.hp==null?100:Math.max(1,e.hp),klasse:t.klasse,skulls:f.skulls,w:f.w})}}
+  if(e.ausgang==='fang'&&t.ids.length){if(T.aendern(z,f.id,2,0)){var s=T.D().arten[f.art];var L={id:f.id,art:f.art,sorte:sorte(s,f),name:s.name,stufe:WF().stufe({w:f.w}),hp:e.hp==null?100:Math.max(1,e.hp),klasse:t.klasse,skulls:f.skulls,w:f.w,weib:f.weib?1:0};if(f.rasse)L.rasse=f.rasse;t.ladung.push(L)      /* CE1: weib, rasse */}}
   else if(e.ausgang==='tot')T.aendern(z,f.id,1,0);
   else if(e.hp>0&&e.hp<100)T.aendern(z,f.id,3,e.hp)});
  t.ausgang=w.ausgang;heim(z,t,t.ids.length?t.ladung.length?'caught':'fought':'dead')}

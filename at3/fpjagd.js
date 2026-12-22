@@ -44,7 +44,7 @@ function stueck(z,cx,cy){var w=z.wg;if(!w)return null;var k=cx*8192+cy,p=w.stuec
  try{p=WG().stueck(w.seed,w.ans,cx,cy)}catch(e){p=null}if(p){if(C.m.size>=CACHE)C.m.delete(C.m.keys().next().value);C.m.set(k,p)}return p}
 // lebendes Tier zur Kennung: {w, hp, leit} oder null
 function tier(z,id){var T=TI(),P=T&&T.teile(id);if(!P||!z.wg)return null;var p=stueck(z,P.cx,P.cy);if(!p)return null;var L=T.lebend(z,z.wg.seed>>>0,P.cx,P.cy,p),i,j;
- for(i=0;i<L.length;i++){var g=L[i];if(g.g!==P.g||g.a!==P.a)continue;for(j=0;j<g.t.length;j++)if(g.t[j].m===P.m)return{w:g.t[j].w,hp:g.t[j].hp==null?100:g.t[j].hp,P:P}}return null}
+ for(i=0;i<L.length;i++){var g=L[i];if(g.g!==P.g||g.a!==P.a)continue;for(j=0;j<g.t.length;j++)if(g.t[j].m===P.m)return{w:g.t[j].w,hp:g.t[j].hp==null?100:g.t[j].hp,P:P,weib:g.t[j].weib?1:0,rasse:g.t[j].rasse||''}}return null}
 // Beute wie wildfang.js aufloesen: Fleisch als Stapel (Zwingertor, sonst Markt des Parks), der Rest als Gold
 function beute(z,s,m){var a=z.gla,Wn=WAR(),wf=WF(),BG=wf?wf.D().beuteGold:{},g=0,ort=a&&a.zg?[um(a.zg[0]+2),a.zg[1]+ZG_H]:a&&a.platz?[a.mx,a.my]:null;
  s.beute.forEach(function(q){var b=q[0],n=q[1]|0;if(b==='meat'){if(ort&&Wn&&z.war){Wn.stapelNeu(z,ort[0],ort[1],Wn.FLEISCH,n);m.fleisch=n}}else g+=n*((BG[b])|0)});
@@ -56,7 +56,7 @@ function befehl(z,art,w){if(AUS||art!=='fpJagd')return;var T=TI(),m={id:w.id,wie
  if(w.wie===3){m.ok=T.aendern(z,w.id,3,w.hp)?1:0;return}
  if(w.wie===2){var a=z.gla,wf=WF();if(!wf||wf.AUS||!wf.einsperren||!a||!a.platz||!a.zg){m.grund='no_kennels';return}
   if(!wf.D().kaefig[s.id]){m.grund='no_cage';return}if(a.wf&&a.wf.tiere.length>=wf.D().maxGefangen){m.grund='full';return}
-  if(!T.aendern(z,w.id,2,0)){m.grund='gone';return}var e=wf.einsperren(z,{id:w.id,wa:t.P.a,w:t.w});m.ok=e?1:0;if(e)m.name=e.name;return}
+  if(!T.aendern(z,w.id,2,0)){m.grund='gone';return}var e=wf.einsperren(z,{id:w.id,wa:t.P.a,w:t.w,weib:t.weib,rasse:t.rasse});m.ok=e?1:0;if(e)m.name=e.name;return}
  if(!T.aendern(z,w.id,1,0)){m.grund='gone';return}m.ok=1;beute(z,s,m)}
 
 // ── 2) Hauptkern ──

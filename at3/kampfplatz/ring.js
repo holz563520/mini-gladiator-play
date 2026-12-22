@@ -248,12 +248,13 @@ function vorn(g,H){// aus dem fertigen Grundbild: Mauerkrone außerhalb der Inne
  q.putImageData(I,0,0);g.drawImage(c,0,1192);vorne(g,H)}
 
 // ── Plätze ──
-function plaetze(H){var L=[];for(var r=0;r<REIHEN;r++){for(var a=-PI+(r&1)*.012;a<PI;){var s=r+(Math.sin(a)<0?.62:.55),p=ring(T0,s,a),x=p[0],y=p[1]+3,da=30/hyp((T0.rx+T0.dx*s)*Math.sin(a),(T0.ry+T0.dy*s)*Math.cos(a));
-  if(x>14&&x<2066&&y>-214&&y<1674&&!frei(x,y,a))L.push({x:x,y:y,blick:a,reihe:r});a+=da}}return L}
-function frei(x,y,a){for(var i=0;i<GANG.length;i++)if(Math.abs(a-GANG[i])*hyp(1130*Math.sin(a),790*Math.cos(a))<25)return true;
- if(Math.abs(x-CX)<164&&y>-90&&y<190)return true;
+function plaetze(H){var L=[];for(var r=0;r<REIHEN;r++){for(var a=-PI+(r&1)*.012;a<PI;){var s=r+(Math.sin(a)<0?.62:.55),p=ring(T0,s,a),x=p[0],y=p[1]+3,da=30*(H.figur?H.figur.weit:1)/hyp((T0.rx+T0.dx*s)*Math.sin(a),(T0.ry+T0.dy*s)*Math.cos(a));
+  if(x>14&&x<2066&&y>-214&&y<1674&&!frei(x,y,a,H.figur))L.push({x:x,y:y,blick:a,reihe:r});a+=da}}return L}
+function frei(x,y,a,N){for(var i=0;i<GANG.length;i++)if(Math.abs(a-GANG[i])*hyp(1130*Math.sin(a),790*Math.cos(a))<25)return true;
+ if(Math.abs(x-CX)<164&&y>-90&&y<190)return true;if(N&&Math.abs(x-CX)<44&&y>-130&&y<0)return true;       // Knauf auf dem Logendach
+
  for(i=0;i<2;i++)if(Math.abs(x-TORE[i])<108&&y<fuss(x)&&y>fuss(x)-216)return true;
- for(i=0;i<SCHILDER.length;i++){var S=SCHILDER[i];if(y>1300&&Math.abs(x-S[0])<S[3]/2+14&&y<1300+(S[1]==='splash'?125:S[1]==='card'?140:122))return true}
+ for(i=0;i<SCHILDER.length;i++){var S=SCHILDER[i];if(y>1300&&Math.abs(x-S[0])<S[3]/2+(N?26:14)&&y<1300+(S[1]==='splash'?125:S[1]==='card'?140:122)+(N?30:0))return true}
  return false}
 
 // ── Bewegte Teile (nur bei Einzug, Urteil, Sieg): jedes Bild bringt seinen Hintergrund mit ──
