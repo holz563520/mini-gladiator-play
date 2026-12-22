@@ -49,6 +49,7 @@ function istG(g){return obj(g)&&typeof g.name==='string'&&obj(g.stats)}
 
 // ── Beute: waren [[Ware, Name, Menge, Wert der Menge]], gold, stuecke (beute.js), ochsen, karren ──
 function leer(){return{waren:[],gold:0,stuecke:[],ochsen:[],karren:0}}
+function fuenf(v){return[last(v)-v.stuecke.length,v.gold,v.stuecke.length,v.ochsen.length,v.karren]}      // WL11 fürs log: Waren, Gold, Stücke, Ochsen, Karren
 function istLeer(v){return !v.waren.length&&!v.gold&&!v.stuecke.length&&!v.ochsen.length&&!v.karren}
 function rein(v,u){u.waren.forEach(function(e){for(var i=0;i<v.waren.length;i++)if(v.waren[i][0]===e[0]){v.waren[i][2]+=e[2];v.waren[i][3]+=e[3];return}v.waren.push(e.slice())});
  v.gold+=u.gold;v.karren+=u.karren;v.stuecke=v.stuecke.concat(u.stuecke);v.ochsen=v.ochsen.concat(u.ochsen);return v}
@@ -117,7 +118,7 @@ function blicken(z,b){var P=WPO(),L=[];if(!P||!z.rei)return[];try{L=P.passanten(
  return L.filter(function(p){return !!BIT[p.klasse]&&ganz(p.platz,0,M31)&&ganz(p.t,z.tick,M31)}).slice(0,MAX_KOMMT).map(function(p){return{platz:p.platz,kenn:p.kenn|0,t:p.t,klasse:p.klasse,art:String(p.art==null?'':p.art).slice(0,30),n:p.n|0,rueck:p.rueck?1:0,ri:p.ri===-1?-1:1,soldaten:0}})}
 function verlust(z,b,grund){offen(z.gla.wl).forEach(function(o){if(o.q===b.q&&o.sieg)o.sieg=0});b.verloren=kurzV(b.v);b.v=leer();b.grund=grund}
 function heim(z,b,grund){var h=start(z);if(grund)b.grund=grund;b.st=HEIMWEG;b.fund=null;b.kampf=null;b.kommt=[];b.sold=null;b.frist=0;gehe(z,b,h[0],h[1]);notiz(z,{was:'home',grund:b.grund})}
-function fliehen(z,b){verlust(z,b,'ran');heim(z,b,'ran')}
+function fliehen(z,b){var w=fuenf(b.v);verlust(z,b,'ran');heim(z,b,'ran');z.gla.wl.log[z.gla.wl.log.length-1].weg=w}
 function ende(z,b){var W=z.gla.wl;W.letzt={q:b.q,grund:b.grund,heim:b.ids.length,tote:b.tote,kaempfe:b.kaempfe,siege:b.siege,verloren:b.verloren,tag0:Math.floor(b.los/TAG),tag:tagVon(z)};W.b=null;notiz(z,{was:'end',grund:b.grund})}
 function insDepot(z,W,v){if(istLeer(v))return;W.depot=rein(W.depot||leer(),v);einraeumen(z,W)}
 // WL9: vom Tor an ihren Platz, gleich bei der Ankunft und für den Rest jede Spielstunde
@@ -139,13 +140,13 @@ function schritt(z){var W=wl(z);if(!W)return;var b=W.b;if(z.tick%20&&!(b&&b.st==
  if(b.st===HIN||b.st===ZIEHT){if(z.tick>=b.an){notiz(z,{was:b.st===HIN?'there':'moved'});zurLauer(z,b)}else return}
  if(b.st===HEIMWEG){if(z.tick>=b.an){freigeben(z,b.ids);insDepot(z,W,b.v);ende(z,b)}return}
  if(b.st===FUND){if(b.fund.soldaten){if(z.tick>=b.frist)fliehen(z,b)}else if(!reise(z,b.fund)){notiz(z,{was:'gone',klasse:b.fund.klasse});zurLauer(z,b)}else if(z.tick>=b.frist){notiz(z,{was:'passed',klasse:b.fund.klasse});b.ruhe=z.tick+D().ruhe;zurLauer(z,b)}return}
- if(b.st===KAMPF){if(z.tick>=b.frist){var s=b.kampf.soldaten;notiz(z,{was:'scattered',klasse:b.kampf.klasse});kistenSieg(z.gla.wl,b.kampf.k,0);if(s)fliehen(z,b);else zurLauer(z,b)}return}
+ if(b.st===KAMPF){if(z.tick>=b.frist){var s=b.kampf.soldaten;notiz(z,{was:'scattered',klasse:b.kampf.klasse,sold:b.kampf.soldaten?1:0});kistenSieg(z.gla.wl,b.kampf.k,0);if(s)fliehen(z,b);else zurLauer(z,b)}return}
  if(b.sold){soldatenDa(z,b);return}
  if(z.tick>=b.blick&&z.tick%20===0){b.kommt=blicken(z,b);b.blick=z.tick+D().blick}
  while(b.kommt.length&&b.kommt[0].t<=z.tick){var p=b.kommt.shift();if(p.t<b.ruhe||!(BIT[p.klasse]&b.fuer)||!reise(z,p)||eigene(z,p)||!b.ids.some(function(id){return gesund(z,id)})||keinZiel(z,p))continue;
   b.st=FUND;b.fund=p;b.kommt=[];b.frist=z.tick+D().warten;notiz(z,{was:'find',klasse:p.klasse,n:p.n});return}}
 // niemand mehr da: das Versteck ist verloren
-function aufloesen(z,b){verlust(z,b,'dead');b.ids=[];ende(z,b)}
+function aufloesen(z,b){var w=fuenf(b.v);verlust(z,b,'dead');b.ids=[];ende(z,b);z.gla.wl.log[z.gla.wl.log.length-1].weg=w}
 // Alarm (WL4): bande = null, solange niemand am Versteck ist (unterwegs, daheim); Soldaten am Versteck warten, bis ein laufender Kampf vorbei ist
 function alarm(z,W){var A=WAL(),b=W.b,E;if(!W.al||!A)return;var da=!!b&&b.st>=LAUERT&&b.st<=KAMPF;
  try{E=A.schritt(z,W.al,da?{q:b.q,st:b.st,e:b.e,f:b.f,x:b.x,y:b.y,ids:b.ids.slice()}:null)||[]}catch(e){if(root.console)console.warn('Alarm:',e);return}
@@ -232,7 +233,7 @@ function ergebnis(z,W,b,w){var a=z.gla,P=PERS(),K=b.kampf,k={},id='wl'+K.k,name=
  if(!KA().zurueckschreiben(W.buch,{id:id,ch:{z:z,art:'strasse',sg:w.sieger,gg:K.gruppe&&K.gruppe.leute,w:w.einheiten,tag:tagVon(z),kampf:name,skulls:skulls,sieg:w.sieger===0}},erg,k))return;
  var ks=Object.keys(W.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete W.buch.erledigt[x]});
  if(WAF()&&w.wk)WAF().ausErgebnis(z,K.ids,w,{ort:ort});      // Kills und Träger je Waffe, vor dem Streichen der Toten
- var da={};E.forEach(function(e){da[e.key]=e});
+ var da={},tot0=b.tote.length,BT=w.sieger===0&&w.beute?sauber(w.beute):leer(),ZT=w.zeugen||{};E.forEach(function(e){da[e.key]=e});
  K.ids.forEach(function(i){var p=a.per[i],e=p&&p.g&&da[String(p.g.id)];if(!e)return;var zs=p.zustand||{};p.gv=(p.gv|0)+1;
   if(zs.tot||p.g.dead){var nm=String(p.g.name||'?').slice(0,80),r=a.ar;if(TOB())TOB().eintragen(z,{g:p.g,r:p,pid:i,e:e,ursache:zs.ursache,ort:ort,kampf:name,skulls:skulls});
    if(P.finde(z.per,i))P.weg(z,i);delete a.per[i];b.tote.push(nm);if(r&&r.gef){r.gef.push({name:nm,ursache:String(zs.ursache||'').slice(0,120),tag:tagVon(z),kampf:name,skulls:skulls});if(r.gef.length>MAX_GEF)r.gef.shift()}return}
@@ -240,7 +241,7 @@ function ergebnis(z,W,b,w){var a=z.gla,P=PERS(),K=b.kampf,k={},id='wl'+K.k,name=
  b.ids=lebende(z,b.ids);b.kaempfe++;var sieg=w.sieger===0&&b.ids.length>0;if(sieg)b.siege++;kistenSieg(W,K.k,sieg?1:0);
  totBuchen(z,id,w.zeugen);if(sieg&&w.beute)rein(b.v,sauber(w.beute));
  var s=w.zeugen||{},A=WAL(),N=function(v){return Array.isArray(v)?v.length:v|0};if(A&&A.melde&&(N(s.sofort)+N(s.spaeter)>0||K.soldaten&&sieg)){if(!W.al)W.al=A.neu();try{A.melde(z,W.al,{e:b.e,x:b.x,y:b.y,sofort:s.sofort||0,spaeter:s.spaeter||0,gruppe:K.gruppe,sieger:sieg?0:1})}catch(e){if(root.console)console.warn('Alarm:',e)}}
- notiz(z,{was:sieg?'won':'lost',klasse:K.klasse,k:K.k});
+ notiz(z,{was:sieg?'won':'lost',klasse:K.klasse,k:K.k,sold:K.soldaten?1:0,tote:b.tote.slice(tot0),gt:N(ZT.tote)+N(ZT.schule),beute:fuenf(sieg?BT:leer()),zu:sieg&&offen(W).some(function(o){return o.k===K.k&&!o.da})?1:0});      // WL11: für den Tagesbericht
  if(!b.ids.length){aufloesen(z,b);return}
  if(K.soldaten&&!sieg){fliehen(z,b);return}
  b.ruhe=z.tick+D().ruhe;zurLauer(z,b)}

@@ -14,6 +14,7 @@
 // BD8: Einnahmen des Barden (barde.js z.bd: tag und T) → optionales Feld ba = [Hundertstel Gold, Beschimpfungen, Spucker], eine Zeile. ?bd=0 und ?bd8=0 aus.
 // TD7: Zahlen der Taschendiebe (diebe.js z.td: tag und vor) → optionales Feld di = [geklappt, leer, entwischt, verprügelt, Gegenstände, Gold, Finderlohn, vom Hehler], höchstens zwei Zeilen. ?td=0 und ?td7=0 aus.
 // TF8: Suchtrupp von Septimus Rabies (suchtrupp.js z.gla.su): Heimkehr des Tages → optionales Feld su = [{k: Klasse, g: Grund, f: [[Tierart, ☠, Platz, Gold]], n: Heimgekehrte}], noch unterwegs → sd = [Klasse, Tage]. ?tf=0 und ?tf8=0 aus.
+// WL11: Überfälle der Wegelagerer (z.gla.wl.log) → optionales Feld wl, Zahlen, Text und Prüfung in wegbericht.js. ?wl=0 und ?wl11=0 aus.
 // CE5: neue und verlorene Haken der Liste „Cage 'Em All“ (tieralbum.js z.gla.ce) → optionales Feld al = {n:[[Name, 0–3]], w:[[Name, 0–3]]} (1 Männchen, 2 Weibchen, 3 Hahn), je Haken eine Zeile.
 //   Verglichen wird mit dem gemerkten Stand der Haken im laufenden Tag (h.ak, im Spielstand, höchstens rund 4 KB). Alte Spielstände melden nichts, was schon da war. ?ce=0, ?ce1=0 und ?ce5=0 aus.
 // UG8: Kam das Training erst nach dem Bericht seines Tags an (langsames Gerät, viele Gladiatoren), wird es dort nachgetragen (nachtrag), damit Tafel und Anschlagtafel nichts auslassen.
@@ -123,6 +124,17 @@ if(!AUS&&!(root.location&&/[?&]rz9?=0(?![0-9])/.test(root.location.search||'')))
  satz=function(R){return R.rb&&lage(R)==='ruhe'&&RB()&&RB().kopf(R)||z0(R)};
  html=function(R){var h=h0(R);return(R.rb||R.ru)&&RB()?RB().html(h,R):h};
  var d=root.document,c=d&&d.currentScript&&d.currentScript.src;if(c){var s=d.createElement('script');s.src=c.replace(/ludus\/bericht\.js/,'raubbericht.js');s.onerror=function(){console.warn('RZ9: raubbericht.js')};d.head.appendChild(s)}})()}
+
+// ── WL11: Überfälle an der Straße im Bericht (wegbericht.js, Feld wl). Gleiches Muster wie RZ9. ?wl=0, ?wl3=0 und ?wl11=0 aus ──
+if(!AUS&&!(root.location&&/[?&]wl(3|11)?=0(?![0-9])/.test(root.location.search||''))){(function(){var s0=sammle,b0=baue,t0=gutTag,g0=gutBericht,h0=html,z0=satz,V=0;
+ function WB(){if(!root.AT3WEGBERICHT&&!V){V=1;if(typeof module!=='undefined'&&module.exports)root.AT3WEGBERICHT=require('../wegbericht.js');else if(typeof root.importScripts==='function')try{root.importScripts('wegbericht.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3WEGBERICHT||null}
+ sammle=function(z,a,h,bis){var ab=h.ab;s0(z,a,h,bis);if(a.wl&&a.wl.log.length&&WB())WB().sammle(a.wl.log,h,ab,bis)};
+ baue=function(z,a,p,E){var R=b0(z,a,p,E);if(p.wl)R.wl=p.wl;return R};
+ gutTag=function(h){if(h&&h.wl!=null&&WB())WB().putz(h);return t0(h)};
+ gutBericht=function(R){if(R&&R.wl!=null&&WB())WB().putz(R);return g0(R)};
+ satz=function(R){return R.wl&&lage(R)==='ruhe'&&WB()&&WB().kopf(R)||z0(R)};
+ html=function(R){var h=h0(R);return R.wl&&WB()?WB().html(h,R):h};
+ var d=root.document,c=d&&d.currentScript&&d.currentScript.src;if(c){var s=d.createElement('script');s.src=c.replace(/ludus\/bericht\.js/,'wegbericht.js');s.onerror=function(){console.warn('WL11: wegbericht.js')};d.head.appendChild(s)}})()}
 
 // ── Hauptkern: Karte und Anschlagtafel ──
 var D=root.document,L4=root.L4,TX=null,stat={karten:0,tafel:0,baueMs:0},WARTE=null,UHR=0,ALLE=[];
