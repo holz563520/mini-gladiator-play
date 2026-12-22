@@ -1,0 +1,78 @@
+{
+ "_": "KH10 Vorstellung des Doktors (MEDICUS_FAHRPLAN.md). ludus/tut/medicus.js. g Grom Ironeye, d Doktor, n Valeria, r der Neue. Chancen und Tage aus 1.0 (doktor.js, annaehen.js), geprüft in tests/at3-kh10.cjs. Höchstens 90 Zeichen je Zeile.",
+ "titel": "The Doctor’s Introduction",
+ "skip": "Skip ›",
+ "tippen": "Tap to continue",
+ "frage": "Explain this place",
+ "namen": {"g": "Grom Ironeye", "d": "Doctor Hirnhammer", "n": "Nurse Valeria", "r": "The New Boy"},
+ "s1": {
+  "auf": "One thing before anyone bleeds on it, boss. We have a medicus. With staff.",
+  "neu": "Staff? What kind of staff?",
+  "patienten": "PATIENTS! TWO OF THEM! AND BOTH STILL WARM!",
+  "wer": "Doctor Hippolytus Hirnhammer. Studied in Alexandria. Thrown out in Alexandria.",
+  "auch": "And in Athens. And in Carthage.",
+  "nase": "Carthage was a misunderstanding! The man WANTED to live without a nose!",
+  "gesagt": "Did he just say “nose”?",
+  "hallo": "Hello, sweethearts. Which of you is in pain?",
+  "ich": "ME!",
+  "valeria": "Nurse Valeria. Bandages, soup, letters to the next of kin. Mostly letters.",
+  "blasebalg": "I’m needed at the smithy. Something about a big, strong bellows.",
+  "weiter": "Hm. Yes. Moving on."
+ },
+ "s2": {
+  "stuhl": "The chair. You pick a man and one of his talents. The doctor picks a chisel.",
+  "schaedel": "Every gift lives somewhere in the skull! Strength is on top. Or here. It moves.",
+  "neun": "Nine times in ten that talent is rolled again. Better or worse. Nobody promised better.",
+  "zehn": "The tenth time he misses. Everything drops by a tenth, and the man squints for life.",
+  "bett": "Veterans get one miss in twenty. He respects scars. Either way: ten days in bed.",
+  "bloed": "And who’s stupid enough to sit on that?",
+  "frei": "Volunteers. You pick them, boss.",
+  "naechster": "NEXT!",
+  "runter": "Downstairs. Before he finds his hammer."
+ },
+ "s3": {
+  "neu": "The Assessment Center. Every new recruit walks down here by himself.",
+  "frage": "Until then he’s all question marks. Eight stations later you know what you bought.",
+  "was": "What do I have to do?",
+  "sarg": "Carry a coffin. Sit on nails. One written exam.",
+  "durch": "And if I fail?",
+  "keiner": "Nobody fails, son. We just write it down.",
+  "stuhl": "Rolled a talent on the chair? Question mark again. After his bed days he comes back here."
+ },
+ "s4": {
+  "oben": "Wasn’t he upstairs a minute ago?",
+  "frag": "I stopped asking.",
+  "tisch": "The Table. One man lacks an arm, another has two. You see where this goes.",
+  "ausgang": "It sits, it sits crooked, or it falls off. Giver and taker both get ten days in bed.",
+  "links": "Left arm, right arm! People are so attached to the difference!",
+  "op": "The Other Table is for old damage that never healed.",
+  "chance": "Sixty in a hundred get better, twenty-five stay as they were, fifteen get worse.",
+  "tuch": "Under the sheets: future procedures. Don’t lift them. They’re shy."
+ },
+ "s5": {
+  "betten": "And down here they heal. The badly hurt come by themselves. You do nothing.",
+  "frei": "It’s free?",
+  "preis": "You get what you pay for.",
+  "tage": "They mend a little every day. When they can stand, they leave. Quickly.",
+  "bett": "The worse the wound, the worse the bed. No clean sheets for lost causes.",
+  "tippen": "Tap a bed to see what’s wrong with him and how many days he has left. To heal, I mean.",
+  "visite": "Rounds! I bring warmth. And soup. And time.",
+  "suppe": "The soup is hers.",
+  "falls": "So if I get hurt, I come here?",
+  "wenn": "When, son. When.",
+  "ende": "That’s the house, boss. If you forget it all, tap the question mark up top."
+ },
+ "karte": {
+  "titel": "What is where",
+  "unter": "Tap a line to go there.",
+  "zeilen": [
+   {"e": "shop", "n": "0", "name": "The Chair", "t": "Rolls one talent again. One in ten goes wrong: all values drop by a tenth."},
+   {"e": "assess", "n": "−1", "name": "The Assessment Center", "t": "New recruits go by themselves. Question marks become numbers."},
+   {"e": "hall", "n": "−2", "name": "The Table", "t": "Takes a limb from one man and sews it onto another."},
+   {"e": "hall", "n": "−2", "name": "The Other Table", "t": "Operates on lasting damage. 60% better, 25% the same, 15% worse."},
+   {"e": "wards", "n": "−3", "name": "The Beds", "t": "The badly hurt come by themselves and heal a little every day. Free."}
+  ],
+  "fuss": "Chair and tables: ten days in bed. Not for the doctor.",
+  "nochmal": "Take the tour"
+ }
+}
