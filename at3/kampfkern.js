@@ -769,7 +769,9 @@ KK.stuhlbild=function(w){vorbereiten();if(!G.AT3STUHLKERN)importScripts('ludus/u
 KK.malbild=function(w){vorbereiten();if(!G.AT3TOTENBUCH)importScripts('totenbuch.js?v='+v);if(!G.AT3MALBILD)importScripts('malbild.js?v='+v);return G.AT3MALBILD.imKern(G.MG,G.AT3TOTENBUCH,nahLade,w||{});};
 
 // ML3 (MALER_FAHRPLAN.md): Maler am Markt, Haltungen und Gang in sechs Kleidungen; Zeichnung in ludus/maler.js. wunsch {gs:[{id, g, kleid 0–5, dir}] (höchstens 2), gang}
-KK.malerbild=function(w){vorbereiten();if(!G.L4MALERKERN)importScripts('ludus/maler.js?v='+v);var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),r;try{r=G.L4MALERKERN.male(M,w,{zuschnitt:zuschnitt})}finally{M.s.rng=rng}r.ms=(G.performance||Date).now()-t0;return r;};
+KK.malerbild=function(w){vorbereiten();if(!G.L4MALERKERN)importScripts('ludus/maler.js?v='+v);
+ if(w&&w.katze&&imWorker){if(!G.KATZE)importScripts('../katze.js?v='+v);if(!G.KATZE.COATS||!G.KATZE.COATS.ocelot)importScripts('../katze-koepfe.js?v='+v);}      // ML6: die Marktkatze
+ var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),r;try{r=G.L4MALERKERN.male(M,w,{zuschnitt:zuschnitt})}finally{M.s.rng=rng}r.ms=(G.performance||Date).now()-t0;return r;};
 
 // TD2 (TASCHENDIEB_FAHRPLAN.md): Taschendieb (sechs Verkleidungen) und Verfolger; Zeichnung in ludus/dieb-figur.js. diebbild {id, g, stufe 0–5, nur:[Haltung …], tag, mantel}, verfolgerbild {id, g, leute, stock, nur} oder {gs:[…] (höchstens 4)}
 // → {bilder:[{id, halt:{Haltung:{bild, cw, ch, ax, ay, n, zeilen, dauer, hand, weg, treffer, abst}}, bytes}|null …], ms}. Aus mit ?td2=0, ?td=0

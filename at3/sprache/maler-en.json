@@ -181,5 +181,219 @@
    "kaufZaun": "Rescued from the fence: “{titel}”, {g} gold.",
    "gold": "+{g} gold"
   }
+ },
+ "ml6": {
+  "hinweis": "ML6 Leben am Platz (ludus/malerleben.js). Je Szene ein Stapel, gemischt, nie zweimal hintereinander. nasen: je Eintrag ein ganzes Gespräch, abwechselnd.",
+  "stuhl": [
+   "“That chair is for paying cats.”",
+   "“She sat for me once. She billed me.”",
+   "“Nobody sits there. She has claws and a lawyer.”",
+   "“She is judging the brushwork. Harshly.”",
+   "“Finally, a customer who doesn’t haggle.”",
+   "“She outranks both of us.”"
+  ],
+  "katze": {
+   "sieht": [
+    "“Don’t. That’s wet.”",
+    "“No. No. Good girl. No.”",
+    "“Not the portrait. Anything else.”",
+    "“I see you. Don’t you dare.”",
+    "“That took me all morning.”",
+    "“Sit. Stay. Do cats stay?”"
+   ],
+   "weg": [
+    "“She improved the left side.”",
+    "“Signed by the only artist here.”",
+    "“Now it has feet. He never had feet.”",
+    "“Fine. It’s a landscape now.”",
+    "“Paws. The critics will say depth.”",
+    "“She does that better than I do.”"
+   ]
+  },
+  "ochse": [
+   "“That was Red (Old). He’ll be fine. It wasn’t.”",
+   "“He eats red. He leaves red. Everywhere.”",
+   "“Drink up. That’s nine gold a bucket.”",
+   "“Stop him, that’s Brown. We make Brown from him.”",
+   "“A true patron. He devours my work.”",
+   "“At last, someone with taste.”"
+  ],
+  "modell": [
+   "“He loved it. You can tell by the walking.”",
+   "“Speechless. My best review yet.”",
+   "“That was a tear. Or murder.”",
+   "“He’ll be back. With a sword, but back.”",
+   "“He looked at it longer than his mother did.”",
+   "“No complaint. His hands were just shaking.”"
+  ],
+  "nasen": [
+   [
+    "“Your nose arrives before you do.”",
+    "“Yours was broken by a door. Twice.”",
+    "“The door apologised.”",
+    "“The door was aiming for the rest.”"
+   ],
+   [
+    "“I tried to paint your nose. I ran out of canvas.”",
+    "“I painted yours. I ran out of pity.”"
+   ],
+   [
+    "“Is that a nose or a siege weapon?”",
+    "“It has taken two cities.”",
+    "“And lost both.”",
+    "“But they smelled it coming.”"
+   ],
+   [
+    "“You paint noses like you’ve never seen one.”",
+    "“I look at yours. I choose to forget.”",
+    "“My wife loved this nose.”",
+    "“That explains the blindness.”"
+   ],
+   [
+    "“Birds could nest in that nose.”",
+    "“One did. It moved out.”",
+    "“The noise?”",
+    "“The neighbourhood.”"
+   ],
+   [
+    "“Your nose is crooked.”",
+    "“Your easel is crooked.”",
+    "“My easel can be fixed.”"
+   ]
+  ],
+  "auge": {
+   "vor": [
+    "“Thumb out. One eye closed. The secret of art.”",
+    "“Measure twice, paint once.”",
+    "“The trick is precision.”",
+    "“Hold still, horizon.”",
+    "“A master never misses his thumb.”"
+   ],
+   "nach": [
+    "“Found it. With my eye.”",
+    "“Now I only see the good side.”",
+    "“That’s the third this week. I had two.”",
+    "“Perspective hurts.”",
+    "“Everything is Red (His).”",
+    "“I’m painting the rest from memory.”"
+   ]
+  },
+  "niesen": [
+   "“It’s called a technique.”",
+   "“Nobody saw that. Especially not him.”",
+   "“He had freckles. He does now.”",
+   "“Bless the painting.”",
+   "“It’s raining in it now. Good mood.”",
+   "“That’s texture. Texture costs extra.”"
+  ],
+  "wein": [
+   "“That was the paint.”",
+   "“Notes of oak, lead and regret.”",
+   "“A bold blue. It’s killing me gently.”",
+   "“The brush got the good wine.”",
+   "“I can taste colours. They taste of dying.”",
+   "“Better than what they serve in the barracks.”"
+  ],
+  "wind": {
+   "gesicht": [
+    "“Take this off me. It looks like me.”",
+    "“I can see his nose from the inside.”",
+    "“Dark. Damp. Still better than yours.”",
+    "“It’s wet. Why is it wet?”",
+    "“Finally, something close to my face.”"
+   ],
+   "danach": [
+    "“He wears it well.”",
+    "“Now that’s a portrait.”",
+    "“Hold still. It’s drying.”",
+    "“That’ll be four gold. He tried it on.”",
+    "“Keep it. It suits nobody.”"
+   ],
+   "weg": [
+    "“There goes my best work. Good.”",
+    "“It wanted to be free. Of me.”",
+    "“Somewhere, a stranger will need therapy.”",
+    "“Even the wind has a collection now.”",
+    "“Gone. The town is still in danger.”"
+   ]
+  },
+  "kritik": [
+   "“Everyone’s a critic.”",
+   "“She only eats the eyes. She has standards.”",
+   "“That’s white. I hope that’s white.”",
+   "“She’ll be back when he’s dead. She said so.”",
+   "“I’ve had worse reviews from the living.”",
+   "“She pecked out the bad part. All of it.”"
+  ],
+  "hund": {
+   "modell": [
+    "“Finally. A professional.”",
+    "“Don’t move. You’re already better than Brutus.”",
+    "“He sits. He’s quiet. He’s hired.”",
+    "“Good bones. Whose are they?”",
+    "“At last, a noble head.”"
+   ],
+   "weg": [
+    "“Fleas. The curse of every great sitter.”",
+    "“And there goes the leg. Every time.”",
+    "“Come back! I’d only done the smell!”",
+    "“Artists scratch too. Not there, though.”",
+    "“Unpaid models. No discipline.”"
+   ]
+  },
+  "rahmen": [
+   "“Ninety gold. It drools at no extra cost.”",
+   "“My finest work. I didn’t touch it.”",
+   "“So lifelike. It smells.”",
+   "“Old master. New fleas.”",
+   "“Sold! Wait. Stay. SOLD!”",
+   "“People will ask how I got the tongue so right.”"
+  ],
+  "ruebe": [
+   "“My model has left me. For a rat.”",
+   "“Come back! I hadn’t done your good side!”",
+   "“She was the only one who never complained.”",
+   "“He took the turnip. He left the talent. Rude.”",
+   "“Another sitter lost to the wild.”",
+   "“That was lunch AND art.”"
+  ],
+  "falter": [
+   "“Now he has a moustache. It flutters.”",
+   "“It’s stuck. No. It’s art. No. It’s gone.”",
+   "“I painted it with wings. It took the hint.”",
+   "“The best part of the picture just left.”",
+   "“It wears my colours. Somebody has to.”",
+   "“A real butterfly. Everything else is a guess.”"
+  ],
+  "aufstieg": {
+   "k1": [
+    "“An apron! The stains came with it.”",
+    "“From sack to butcher. Mother will cry less.”"
+   ],
+   "k2": [
+    "“Linen. I’m practically alive.”",
+    "“A smock! And a spare brush for the other ear.”"
+   ],
+   "k3": [
+    "“A beret. I now have opinions.”",
+    "“Look down. I do, now. On everyone.”"
+   ],
+   "k4": [
+    "“Velvet. The stains are deliberate now.”",
+    "“A feather! The bird insisted. Briefly.”"
+   ],
+   "k5": [
+    "“Fur, gold, laurel. I may stop washing.”",
+    "“Immortal. The ring was a gift. He was asleep.”"
+   ],
+   "neid": [
+    "“Same hands, though.”",
+    "“The sack suited you.”",
+    "“Wonderful. Now paint like it.”",
+    "“I give the hat a week.”",
+    "“Clothes make the man. Shame about the paintings.”",
+    "“It hides the talent beautifully.”"
+   ]
+  }
  }
 }

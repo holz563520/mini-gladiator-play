@@ -19,8 +19,10 @@ var BILD={warten:[0,2],messen:[2,2],malen:[4,5],tunken:[9,1],pruefen:[10,1],zeig
 var HALTUNGEN=['leer','kommt','warten','messen','malen','zeigen','feilschen','ueben','schlafen'];
 function kleidVon(k){k=+k||0;return k<20?0:k<40?1:k<60?2:k<80?3:k<95?4:5}
 // Ablauf beim Malen: Zahlen = Tupfpunkt, 9 = Farbe holen, 8 = Kopf schief, begutachten. Jede Staffelei hat ihr eigenes Tempo und ihren eigenen Anfang
-var FOLGE=[9,0,0,4,9,1,2,2,8,8,9,3,1,9,4,0,2,8,9,3,3,1,9,2,4,4,8,8,8,9,1,0];
-function malSchritt(nr,ms){var T=nr?430:365,i=Math.floor(ms/T)+(nr?11:0);return{f:FOLGE[i%FOLGE.length],u:ms/T%1,i:i}}
+// ML6: Die Folge läuft nicht mehr im Kreis: zehn Achtergruppen, je Durchgang neu gemischt und versetzt, für jede Staffelei anders
+var GRUPPEN=[[9,0,0,4,1,9,2,2],[8,8,9,3,1,9,4,0],[2,8,9,3,3,1,9,2],[4,4,8,8,8,9,1,0],[9,2,3,2,3,4,8,9],[0,1,0,8,9,4,4,4],[9,9,8,8,3,0,8,8],[1,4,2,0,9,3,1,8],[8,8,8,8,9,2,8,8],[9,3,4,3,9,0,1,2]];
+function wuerfel(a,b){var h=Math.imul(a+17,374761393)^Math.imul(b+5,668265263);h=Math.imul(h^h>>>13,1274126177);return(h^h>>>16)>>>0}
+function malSchritt(nr,ms){ms=Math.max(0,ms);var T=nr?430:365,i=Math.floor(ms/T)+(nr?11:0),b=Math.floor(i/8),r=Math.floor(b/10),G=GRUPPEN[(wuerfel(r,nr)%10+b%10*[1,3,7,9][wuerfel(r,nr+7)%4])%10];return{f:G[(i+wuerfel(b,nr+3)%8)%8],u:ms/T%1,i:i}}
 // Bild im Streifen für eine Haltung nach ms
 function bildVon(n,ms,nr){var i;if(n==='malen'||n==='ueben'){i=malSchritt(nr,ms).f;return i===9?9:i===8?10:4+i}
  if(n==='messen'){i=ms%3400;return i<1900?2:i<2900?3:2}if(n==='zeigen')return ms%5200>4300?10:11;if(n==='feilschen'){i=ms%6300;return i<1500?12:i<2600?13:i<3600?12:i<4300?0:i<5400?13:12}if(n==='einschlagen')return 14;
@@ -33,13 +35,24 @@ function zufall(s){return function(){s=(s*16807+11)%2147483647;return s/21474836
 var GLY={T:'111 010 010 010 010',U:'101 101 101 101 111',R:'110 101 110 101 101',N:'101 111 111 111 101',I:'1 1 1 1 1',P:'110 101 110 100 100',S:'011 100 010 001 110'};      // Kleinschrift 3 × 5 für den Aufdruck, im Kern gibt es markt.js nicht
 function schrift(x,s,px,py,f){x.fillStyle=f;for(var i=0;i<s.length;i++){var Z=GLY[s[i]].split(' ');Z.forEach(function(q,r){for(var k=0;k<q.length;k++)if(q[k]==='1')x.fillRect(px+k,py+r,1,1)});px+=Z[0].length+1}}
 function schriftB(s){return s.split('').reduce(function(a,c){return a+GLY[c].split(' ')[0].length+1},-1)}
-function kernbild(M,w,K){K.schrift=schrift;K.breite=schriftB;var aus=(w&&w.gs||[]).slice(0,2).map(function(e){return e&&e.g?eine(M,e,!!w.gang,K):null});return{bilder:aus}}
+// ML6: Marktkatze, die echte Katze aus katze.js in Hauskatzengröße. 16 Bilder: 0–7 Trab, 8 sitzt, 9 blinzelt, 10 und 11 schläft, 12 springt, 13 duckt sich, 14 und 15 putzt sich. Schaut nach rechts, Fuß bei (AX, AY)
+var KAT={n:16,w:52,h:36,ax:24,ay:32,k:.31};
+function katzenbild(K){var C=root.KATZE,X=C.create('serval',57),SS=6,W=KAT.w*SS,H=KAT.h*SS,e=new root.OffscreenCanvas(W,H),x=e.getContext('2d',{willReadFrequently:true}),c=new root.OffscreenCanvas(KAT.w*KAT.n,KAT.h),g=c.getContext('2d'),i,t,sz=C.szOf(X,C.shapeOf(X));
+ for(i=0;i<KAT.n;i++){var ha=i<8||i===12?'stand':i<10||i>13?'sit':i===13?'crouch':'lie',a=C.actor(X,ha);if(i<8)C.go(a,'trot');if(i===12)C.go(a,'gallop');for(t=0;t<50;t++)C.step(a,1/30,t/30);if(i<8||i===12){a.gs=1;a.gb=1;a.cyc=i===12?.97:i/8;a.dist=0}
+  a.over=[{he:.1},{he:.25,blink:1},{ne:1.25,he:.45,blink:1},{ne:1.32,he:.45,blink:1},null,null,{nx:9,ny:-24,na:1.2,he:.42,ne:.2,tongue:.6},{nx:11,ny:-28,na:1.4,he:.3,ne:.1,blink:1}][i-8]||null;
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);C.draw(x,a,KAT.ax*SS,KAT.ay*SS,KAT.k*SS/sz,1,{time:i*.07,noShadow:true});
+  var q=x.getImageData(0,0,W,H).data,o=g.createImageData(KAT.w,KAT.h),D=o.data,u,v,m,n,f,k,voll=[];
+  for(v=0;v<KAT.h;v++)for(u=0;u<KAT.w;u++){var R0=0,G0=0,B0=0;n=0;for(m=0;m<SS*SS;m++){k=((v*SS+(m/SS|0))*W+u*SS+m%SS)*4;if(q[k+3]>120){n++;R0+=q[k];G0+=q[k+1];B0+=q[k+2]}}if(n<SS*SS*.38)continue;f=(v*KAT.w+u)*4;voll[f>>2]=1;var st=function(z){return Math.min(255,Math.round(z/n/14)*14)};D[f]=st(R0);D[f+1]=st(G0*.97);D[f+2]=st(B0*.9);D[f+3]=255}
+  for(v=0;v<KAT.h;v++)for(u=0;u<KAT.w;u++){f=v*KAT.w+u;if(!voll[f]&&(u&&voll[f-1]||u<KAT.w-1&&voll[f+1]||v&&voll[f-KAT.w]||v<KAT.h-1&&voll[f+KAT.w])){D[f*4]=34;D[f*4+1]=21;D[f*4+2]=12;D[f*4+3]=255}}
+  g.putImageData(o,i*KAT.w,0)}
+ return K.zuschnitt(c,KAT.n,1,KAT.w,KAT.h,KAT.ax,KAT.ay,false)}
+function kernbild(M,w,K){if(w&&w.katze)return{bilder:[katzenbild(K)]};K.schrift=schrift;K.breite=schriftB;var aus=(w&&w.gs||[]).slice(0,2).map(function(e){return e&&e.g?eine(M,e,!!w.gang,K):null});return{bilder:aus}}
 function eine(M,e,gang,K){
  var g=JSON.parse(JSON.stringify(e.g)),kl=Math.max(0,Math.min(5,e.kleid|0)),d=e.dir?1:0,P=Math.PI,b=g.body||{},bk;for(bk in b)if(b[bk])b[bk].fracture=false;var weg=function(k){return!!(b[k]&&b[k].missing)};
- g.equipment={weapon:null,secondary:null,shield:null,armor:{}};g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};
- g.appearance=Object.assign({},g.appearance,{cloth:['#8a744c','#5a5348','#cfc4a2','#55728c','#4a2a5e','#7a1f24'][kl]});
+ g.equipment={weapon:null,secondary:null,shield:null,armor:e.eigen&&g.equipment&&g.equipment.armor||{}};g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};
+ if(!e.eigen)g.appearance=Object.assign({},g.appearance,{cloth:['#8a744c','#5a5348','#cfc4a2','#55728c','#4a2a5e','#7a1f24'][kl]});
  var haut=g.appearance.skin||'#b89066',dunkel=g.appearance.shade||'#7a5a3a',ohneR=weg('rs')||weg('rua')||weg('rfa')||weg('rh'),ohneL=weg('ls')||weg('lua')||weg('lfa')||weg('lh'),hand=!ohneR?'r':!ohneL?'l':'m';
- var ZW=112,ZH=120,AX=50,AY=100,N=gang?NGANG*2:NBILD,c=new root.OffscreenCanvas(ZW*N,ZH),SS=3,ce=new root.OffscreenCanvas(ZW*SS,ZH*SS),x=ce.getContext('2d',{willReadFrequently:true}),cx=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;
+ var ZW=112,ZH=120,AX=50,AY=100,eig=!!e.eigen,NG=eig?NGANG+2:NGANG,N=gang?NG*2:NBILD,c=new root.OffscreenCanvas(ZW*N,ZH),SS=3,ce=new root.OffscreenCanvas(ZW*SS,ZH*SS),x=ce.getContext('2d',{willReadFrequently:true}),cx=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;
  var R=function(a,y,ww,h,f){x.fillStyle=f;x.fillRect(a,y,ww,h)},poly=function(Q,f,rand){x.beginPath();Q.forEach(function(p,i){x[i?'lineTo':'moveTo'](p[0],p[1])});x.closePath();x.fillStyle=f;x.fill();if(rand!==0){x.strokeStyle=rand||O;x.lineWidth=1.7;x.lineJoin='round';x.stroke()}},
   strich=function(p,q,f,ww){x.strokeStyle=f;x.lineWidth=ww;x.lineCap='butt';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()};
  function ellb(s,h){var dx=h.x-s.x,dy=h.y-s.y,l=Math.hypot(dx,dy);if(l>=27.8)return{x:(s.x+h.x)/2,y:(s.y+h.y)/2};var a=Math.atan2(dy,dx)+Math.acos(Math.min(1,l/28));return{x:s.x+Math.cos(a)*14,y:s.y+Math.sin(a)*14}}
@@ -108,11 +121,11 @@ function eine(M,e,gang,K){
     else if(hand==='l'){of=F.m;m=[8,-30]}hR={x:m[0],y:m[1]};hL={x:of[0],y:of[1]};return q.hand==='l'?{main:{x:hL.x,y:hL.y},off:{x:hR.x,y:hR.y},angle:0}:{main:hR,off:hL,angle:0}}}:null;      // Linkshänder: der Zeichner tauscht die Hände danach noch einmal
   function aufLeinwand(z){var t=I.m,wx=(abst+TUPF[z][0])*(dir?-1:1),wy=LW.mitte-4+TUPF[z][1]+kiste,X=wx+ax-t.e,Y=wy+ay-t.f,de=t.a*t.d-t.b*t.c;return{x:(X*t.d-Y*t.c)/de,y:(Y*t.a-X*t.b)/de}}
   function anziehen(){if(done||!I)return;done=1;kleid(I);x.save();kopfDreh();kopfschmuck(I);x.restore()}
-  M.layerTap=function(art){if(kopfAn&&art!=='head'){x.restore();kopfAn=0}if(!I)return;
+  if(!eig)M.layerTap=function(art){if(kopfAn&&art!=='head'){x.restore();kopfAn=0}if(!I)return;
    if(art==='head'&&F){x.save();kopfDreh();kopfAn=1}else if(art==='armLF')anziehen();
    else if(art==='armR'){anziehen();if(F&&done<2){done=2;if(!F.hoch){aermel('l',I.shoulders.l,hL,1);if(!ohneL&&hand==='r'&&F.p){palette({x:hL.x+3,y:hL.y-1},-.12);faust(hL,1)}}
      if(hand!=='r'&&F.p){var c0=I.chest;strich({x:c0.x-4,y:c0.y-7},{x:c0.x-4,y:-33},'#6e5730',1.4);strich({x:c0.x+5,y:c0.y-7},{x:c0.x+8,y:-33},'#6e5730',1.4);palette({x:c0.x*.5+3,y:-32},0)}}}};
-  M.figureDecor=function(a,p){if(p.layer==='back'){I={head:{x:p.head.x,y:p.head.y},chest:{x:p.chest.x,y:p.chest.y},shoulders:{r:{x:p.shoulders.r.x,y:p.shoulders.r.y},l:{x:p.shoulders.l.x,y:p.shoulders.l.y}},m:(function(t){return{a:t.a/SS,b:t.b/SS,c:t.c/SS,d:t.d/SS,e:t.e/SS,f:t.f/SS}})(p.ctx.getTransform())};hinten(I);return}
+  if(!eig)M.figureDecor=function(a,p){if(p.layer==='back'){I={head:{x:p.head.x,y:p.head.y},chest:{x:p.chest.x,y:p.chest.y},shoulders:{r:{x:p.shoulders.r.x,y:p.shoulders.r.y},l:{x:p.shoulders.l.x,y:p.shoulders.l.y}},m:(function(t){return{a:t.a/SS,b:t.b/SS,c:t.c/SS,d:t.d/SS,e:t.e/SS,f:t.f/SS}})(p.ctx.getTransform())};hinten(I);return}
    if(p.layer==='far'&&p.offHand){aermel('l',p.shoulders.l,p.offHand,1);return}if(p.layer!=='front'||!I)return;
    if(p.head.x!==I.head.x||p.head.y!==I.head.y)I.head={x:p.head.x,y:p.head.y};aermel('r',p.shoulders.r,p.mainHand,0);if(!ohneR)faust(p.mainHand);
    if(kl===5&&!ohneR){R(p.mainHand.x-.6,p.mainHand.y-3.4,3,1.9,'#f6d873');R(p.mainHand.x+.2,p.mainHand.y-4.4,1.7,1.7,'#4fd0c0')}
@@ -127,12 +140,13 @@ function eine(M,e,gang,K){
   return ziel&&I?[Math.round((I.m.a*ziel.x+I.m.c*ziel.y+I.m.e-ax)*10)/10,Math.round((I.m.b*ziel.x+I.m.d*ziel.y+I.m.f-ay)*10)/10]:0}
  // Gezeichnet wird dreifach groß, dann bekommt jeder Bildpunkt die häufigste Farbe seiner neun: scharfe Punkte statt verwischter Ränder
  var RUND=cx.createImageData(ZW,ZH),Z9=new Int32Array(9);
- function zelle(n,f){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,ZW*SS,ZH*SS);x.save();var ax=d&&!gang||gang&&n>=NGANG?ZW-AX:AX;x.setTransform(SS,0,0,SS,ax*SS,AY*SS);try{f(ax)}finally{x.restore()}
+ function zelle(n,f){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,ZW*SS,ZH*SS);x.save();var ax=d&&!gang||gang&&n>=NG?ZW-AX:AX;x.setTransform(SS,0,0,SS,ax*SS,AY*SS);try{f(ax)}finally{x.restore()}
   var q=new Int32Array(x.getImageData(0,0,ZW*SS,ZH*SS).data.buffer),o=new Int32Array(RUND.data.buffer),W=ZW*SS,u,v,i,j,k,m,b;
   for(v=0;v<ZH;v++)for(u=0;u<ZW;u++){k=(v*SS)*W+u*SS;m=q[k+W+1];var leerN=0;for(i=0;i<9;i++){b=q[k+(i/3|0)*W+i%3];Z9[i]=b;if(!(b>>>24))leerN++}if(leerN===9){o[v*ZW+u]=0;continue}var best=0;for(i=0;i<9;i++){var z=0;for(j=0;j<9;j++)if(Z9[j]===Z9[i])z++;if(z>best||z===best&&Z9[i]===Z9[4]){best=z;m=Z9[i]}}o[v*ZW+u]=leerN>4?0:!(m>>>24)?q[k+W+1]:m}
   cx.putImageData(RUND,n*ZW,0)}
  try{
-  if(gang)for(i=0;i<N;i++)(function(i){F=null;zelle(i,function(ax){figur(0,ax,AY,{state:'move',moveSpeed:40,phase:(i%NGANG)/NGANG*2*P},i>=NGANG?1:0)})})(i);
+  // ML6 (eigen): der Gemalte in seinen eigenen Sachen, dazu zwei Bilder im Stehen: ruhig und mit der Hand am Kinn vor seinem Bild
+  if(gang)for(i=0;i<N;i++)(function(i){var s=i%NG;F=s===9?Object.assign({},W,{l:2,p:0,q:0,m:[10,-50],o:[6,-33],k:[.14,1,1]}):null;zelle(i,function(ax){figur(0,ax,AY,s<NGANG?{state:'move',moveSpeed:40,phase:s/NGANG*2*P}:null,i>=NG?1:0)})})(i);
   else{
    // Abstand zur Leinwand: Reichweite der Hand (Schulter + Arm + Pinsel) bis zum fernsten Tupfpunkt. Reicht sie nicht mindestens 23 Punkte weit, steigt er auf eine Kiste
    F=H[4];zelle(0,function(ax){F=null;figur(0,ax,AY,null,0);var s=lage.m.a,v=lage.m.d,S=hand==='m'?{x:lage.h.x+4,y:lage.h.y+6}:lage.s[hand],L=hand==='r'?39.5:hand==='l'?46:38;
@@ -142,10 +156,10 @@ function eine(M,e,gang,K){
  }finally{M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.layerTap=alt.lt}
  // halb durchsichtige Ränder hart (Pixelstil), der weiche Schatten unter den Füßen bleibt
  var id=cx.getImageData(0,0,c.width,c.height),D=id.data,k;for(k=3;k<D.length;k+=4){var al=D[k];if(al&&al<255&&!(D[k-3]<60&&D[k-1]<60&&al<90))D[k]=al>120?255:0}cx.putImageData(id,0,0);
- if(gang){var t=new root.OffscreenCanvas(ZW*NGANG,ZH*2),q=t.getContext('2d');q.drawImage(c,0,0,ZW*NGANG,ZH,0,0,ZW*NGANG,ZH);for(i=0;i<NGANG;i++)q.drawImage(c,(NGANG+i)*ZW,0,ZW,ZH,i*ZW+2*AX-ZW,ZH,ZW,ZH);var zg=K.zuschnitt(t,NGANG,2,ZW,ZH,AX,AY,false);zg.id=e.id;zg.kleid=kl;return zg}
+ if(gang){var t=new root.OffscreenCanvas(ZW*NG,ZH*2),q=t.getContext('2d');q.drawImage(c,0,0,ZW*NG,ZH,0,0,ZW*NG,ZH);for(i=0;i<NG;i++)q.drawImage(c,(NG+i)*ZW,0,ZW,ZH,i*ZW+2*AX-ZW,ZH,ZW,ZH);var zg=K.zuschnitt(t,NG,2,ZW,ZH,AX,AY,false);zg.id=e.id;zg.kleid=kl;return zg}
  var z=K.zuschnitt(c,NBILD,1,ZW,ZH,d?ZW-AX:AX,AY,false);z.id=e.id;z.kleid=kl;z.dir=d;z.kiste=kiste;z.abst=abst;z.hand=hand;z.spitze=ergebnis;return z}
 
-if(NODE){module.exports={PLAETZE:PLAETZE,LW:LW,FELD:FELD,TUPF:TUPF,BILD:BILD,NBILD:NBILD,HALTUNGEN:HALTUNGEN,kleidVon:kleidVon,bildVon:bildVon,malSchritt:malSchritt,FOLGE:FOLGE};return}
+if(NODE){module.exports={PLAETZE:PLAETZE,LW:LW,FELD:FELD,TUPF:TUPF,BILD:BILD,NBILD:NBILD,HALTUNGEN:HALTUNGEN,kleidVon:kleidVon,bildVon:bildVon,malSchritt:malSchritt};return}
 if(!root.L4){root.L4MALERKERN={male:kernbild};return}
 
 // ═══════════════════════════════ Hauptkern: der Platz ═══════════════════════════════
@@ -194,7 +208,7 @@ var MODELLE=[];
 function hockerMalen(g,was){schatten(g,17,37,14,3,.32);linie(g,7,24,4,37,'#24170c',3);linie(g,26,24,29,37,'#24170c',3);linie(g,8,24,5,36,'#8c6740',1);linie(g,27,24,30,36,'#8c6740',1);linie(g,6,32,28,31,'#6b4a2c',1);brett(g,3,20,28,4,'#8c6740',12);
  if(was===0){linie(g,8,20,17,15,'#24170c',3);linie(g,17,15,26,20,'#24170c',3);linie(g,8,20,17,16,'#7a4a28',1);linie(g,17,16,26,20,'#7a4a28',1);R(g,15,14,5,4,'#24170c');R(g,16,15,3,2,'#d8ac3c')}
  else if(was===1){oval(g,17,13,7,6,'#24170c');oval(g,17,13,6,5,'#e6dcc4');oval(g,17,10,5,2.4,'#a04a86');R(g,16,18,2,2,'#cbbf9f');linie(g,17,7,13,1,'#4f6a2c',2);linie(g,17,7,18,0,'#6f8b44',2);linie(g,17,7,22,2,'#4f6a2c',2);R(g,13,13,2,1,'#5d4028');R(g,19,13,2,1,'#5d4028')}      // die Rübe hält länger still als jeder Mensch
- else{R(g,11,3,9,17,'#24170c');R(g,12,4,7,15,'#6b4526');R(g,18,13,9,7,'#24170c');R(g,18,14,8,5,'#7d5430');R(g,12,4,2,14,'#94683c');R(g,11,2,9,2,'#8c6740');R(g,23,13,2,2,'#eac39a');R(g,14,8,3,1,'#cdb27a');R(g,14,11,3,1,'#cdb27a')}
+ else if(was===2){R(g,11,3,9,17,'#24170c');R(g,12,4,7,15,'#6b4526');R(g,18,13,9,7,'#24170c');R(g,18,14,8,5,'#7d5430');R(g,12,4,2,14,'#94683c');R(g,11,2,9,2,'#8c6740');R(g,23,13,2,2,'#eac39a');R(g,14,8,3,1,'#cdb27a');R(g,14,11,3,1,'#cdb27a')}
  R(g,8,23,18,7,'#24170c');R(g,9,24,16,5,'#eadfbd');klein(g,TX.hocker,17,24,'#a3271c')}
 function stuhlMalen(g){schatten(g,13,38,12,3,.3);R(g,2,1,3,37,'#24170c');R(g,3,2,1,35,'#a17848');R(g,19,2,3,20,'#24170c');R(g,20,3,1,18,'#8c6740');brett(g,4,3,15,3,'#8c6740',5);brett(g,4,9,15,3,'#7d5834',7);brett(g,2,20,21,4,'#8c6740',9);R(g,3,16,19,5,'#24170c');R(g,4,17,17,3,'#8e3a4e');R(g,5,17,8,1,'#b8566a');
  [[6,18],[10,17],[14,18],[17,17],[8,19],[12,19]].forEach(function(p){R(g,p[0],p[1],2,1,'#d9a052')});R(g,20,24,3,14,'#24170c');R(g,21,24,1,13,'#8c6740');linie(g,4,31,21,30,'#6b4a2c',1);linie(g,15,24,15,30,'#cdb27a',1);zettel(g,1,28,[TX.stuhl],{ohneNagel:1})}      // Katzenhaare, die Katze kommt mit ML6
@@ -220,7 +234,7 @@ var CW=52,CH=54;
 function leinwandMalen(p){var g=p.lwc.getContext('2d'),x=16,y=5,st=p.stufe;g.clearRect(0,0,CW,CH);var i;
  if(p.tuch){for(i=0;i<30;i++){var u=30+Math.round(Math.sin(i*.9+p.nr*2)*1.6+hs(i+p.nr*9)*2);R(g,x-5+i,y-4,1,u+2,'#24170c');R(g,x-5+i,y-3,1,u,shade(p.nr?'#8c8fa0':'#c9b98e',.8+.24*Math.sin(i*.75+p.nr)))}[[3,8,2],[15,18,0],[22,6,1],[9,21,3]].forEach(function(q){R(g,x-5+q[0],y+q[1],3,2,F6[q[2]])});if(p.nr){R(g,x+3,y+7,7,7,'#6d5a7a');R(g,x+3,y+7,7,1,'#a99ab4')}return}
  var c=['#8f7543','#a17848','#e0b040'][st];R(g,x-2,y-2,24,30,'#24170c');R(g,x-1,y-1,22,28,c);R(g,x-1,y-1,22,1,shade(c,1.35));R(g,x-1,y+26,22,1,shade(c,.7));if(st===2)[[0,0],[19,0],[0,25],[19,25]].forEach(function(q){R(g,x-1+q[0],y-1+q[1],3,3,'#fff0b0')});
- var im=p.bild;if(im)g.drawImage(im,x,y,LW.w,LW.h);else{R(g,x,y,20,26,st?'#ece3c8':'#cdb888');for(i=0;i<34;i++)R(g,x+(i*7%20),y+(i*11%26),1,1,st?'#ddd2b2':i%2?'#b8a272':'#dccaa0')}
+ var im=p.bild;if(im){g.drawImage(im,x,y,LW.w,LW.h);if(p.extra)p.extra.forEach(function(q){R(g,x+q[0],y+q[1],q[2],q[3],q[4])})}else{R(g,x,y,20,26,st?'#ece3c8':'#cdb888');for(i=0;i<34;i++)R(g,x+(i*7%20),y+(i*11%26),1,1,st?'#ddd2b2':i%2?'#b8a272':'#dccaa0')}
  if(st===0)[[3,-2],[16,-2],[-2,20],[20,8]].forEach(function(q){R(g,x+q[0],y+q[1],2,2,'#c9ced0')});
  if(p.h==='leer'){var Z=TX.frei[p.nr],w=0;Z.forEach(function(z){w=Math.max(w,kleinB(z))});zettel(g,Math.round(26-(w+6)/2),p.nr?14:21,Z,{rot:[Z.length-1]})}}
 function neuLeinwand(p){leinwandMalen(p);var b=p.lwb;b._zi=null;b._zq=null;L4.neuStelle({x:b.x,y:b.y,w:b.w,h:b.h})}
@@ -240,10 +254,16 @@ function besetze(nr,wer,o){var p=P[nr];if(!p)return Promise.resolve(false);o=o||
  var kl=wer.kleid!=null?Math.max(0,Math.min(5,wer.kleid|0)):wer.k!=null?kleidVon(wer.k):-1,neu=!p.wer||p.wer.id!==(wer.pid||wer.g&&wer.g.id);
  return Promise.resolve(wer.g||gladDaten(wer.pid)).then(function(g){if(!g)throw new Error('no data '+wer.pid);if(lauf!==p.holt)return false;if(kl<0)kl=kleidVon((g.mal&&g.mal.k||0)/10);      // Können aus dem Gladiator selbst (g.mal in Zehnteln, ML1)
   if(!neu&&p.b&&p.kleid===kl&&!wer.g){p.wer.g=g;return true}
+  if(!neu&&p.b&&p.steigt===kl&&!wer.g)return true;      // ML6: sein Aufstieg läuft schon
   return Wz.frage('malerbild',{gs:[{id:nr,g:g,kleid:kl,dir:p.o.dir}]}).then(function(r){var b=r.bilder[0];if(!b)throw new Error('malerbild');if(lauf!==p.holt){if(b.bild.close)b.bild.close();return false}
-   zu(p.b);p.b=b;MESS.bytes+=b.bytes;p.wer={id:wer.pid||g.id,g:g,name:g.name};p.fig.name=g.name;p.kleid=kl;if(p.gang)zu(p.gang);p.gang=null;var s=kl>>1;if(s!==p.stufe){p.stufe=s;var q=p.sc.getContext('2d');q.clearRect(0,0,SW,SH);staffelei(q,nr,s);p.sb._zi=null;p.sb._zq=null;L4.neuStelle({x:p.sb.x,y:p.sb.y,w:SW,h:SH})}
-   if(neu&&!o.sofort&&!nacht())setze(p,'kommt');else{p.weg=null;if(p.h==='leer'||p.h==='kommt')setze(p,'warten');hinstellen(p)}neuLeinwand(p);L4.neuZeichnen();return true})}).catch(function(e){MESS.fehler=String(e&&e.message||e);if(root.console)console.warn('ML3:',e);return false})}
-function leer(p){p.h='leer';p.weg=null;hinstellen(p);p.heim=false;p.bild=null;p.mb='';zu(p.b);p.b=null;if(p.gang)zu(p.gang);p.gang=null;p.kleid=0;if(p.stufe){p.stufe=0;var q=p.sc.getContext('2d');q.clearRect(0,0,SW,SH);staffelei(q,p.nr,0);p.sb._zi=null;p.sb._zq=null;L4.neuStelle({x:p.sb.x,y:p.sb.y,w:SW,h:SH})}modell();neuLeinwand(p)}
+   // ML6: Steigt er auf, wechselt das Kleid erst mitten in der Szene. Fällt sie aus, ruft sie tausch trotzdem
+   var id=wer.pid||g.id,tausch=function(){if(p.steigt!==kl||!p.b||!p.wer||p.wer.id!==id){if(b.bild.close)b.bild.close();return false}return anziehen(b)};
+   if(!neu&&p.b&&kl>p.kleid&&!o.sofort&&root.L4MALERLEBEN){p.steigt=kl;if(root.L4MALERLEBEN.aufstieg(nr,kl,tausch))return true;p.steigt=0}
+   return anziehen(b)});
+  function anziehen(b){
+   zu(p.b);p.b=b;MESS.bytes+=b.bytes;p.wer={id:wer.pid||g.id,g:g,name:g.name};p.fig.name=g.name;p.kleid=kl;p.steigt=0;if(p.gang)zu(p.gang);p.gang=null;var s=kl>>1;if(s!==p.stufe){p.stufe=s;var q=p.sc.getContext('2d');q.clearRect(0,0,SW,SH);staffelei(q,nr,s);p.sb._zi=null;p.sb._zq=null;L4.neuStelle({x:p.sb.x,y:p.sb.y,w:SW,h:SH})}
+   if(neu&&!o.sofort&&!nacht())setze(p,'kommt');else{p.weg=null;if(p.h==='leer'||p.h==='kommt')setze(p,'warten');hinstellen(p)}neuLeinwand(p);L4.neuZeichnen();return true}}).catch(function(e){MESS.fehler=String(e&&e.message||e);if(root.console)console.warn('ML3:',e);return false})}
+function leer(p){p.h='leer';p.pose=null;p.steigt=0;p.extra=null;p.weg=null;hinstellen(p);p.heim=false;p.bild=null;p.mb='';zu(p.b);p.b=null;if(p.gang)zu(p.gang);p.gang=null;p.kleid=0;if(p.stufe){p.stufe=0;var q=p.sc.getContext('2d');q.clearRect(0,0,SW,SH);staffelei(q,p.nr,0);p.sb._zi=null;p.sb._zq=null;L4.neuStelle({x:p.sb.x,y:p.sb.y,w:SW,h:SH})}modell();neuLeinwand(p)}
 // Stellt ihn an seinen Platz; die Lage der Figur gehört dazu, sonst gilt er weiter als außer Sicht
 function hinstellen(p){p.x=stehX(p);p.y=p.o.y;if(p.fig){p.fig.x=p.x;p.fig.y=p.fig.fy=p.y}L4.neuZeichnen()}
 function sieht(p){return jetzt()-Math.max(p.sicht,UHR)<2500}
@@ -255,15 +275,15 @@ function da(p){var z=p.weg&&p.weg.ziel;p.weg=null;if(p.gang)zu(p.gang);p.gang=nu
 function setze(p,n){if(p.wer)p.letzt=p.wer;p.t=jetzt();if(n==='kommt'){p.h=n;p.heim=false;gehe(p,'da')}else{p.h=n;if(p.weg&&p.weg.ziel==='da')da(p)}modell();L4.neuZeichnen()}
 function haltung(nr,n){var p=P[nr];if(!p||HALTUNGEN.indexOf(n)<0&&n!=='einschlagen')return false;if(n==='leer'){leer(p);return true}if(!p.b)return false;if(n==='schlafen'&&p.heim)p.heim=false;if(n!=='kommt'&&(p.heim||p.weg)){p.danach=n;return true}      // unterwegs oder nachts daheim: gilt, sobald er wieder dasteht
  var war=p.h==='leer';if(p.h!==n||n==='kommt'||n==='messen')setze(p,n);if(war)neuLeinwand(p);return true}
-function leinwand(nr,img){var p=P[nr];if(!p)return false;p.bild=img||null;if(!img)p.mb='';neuLeinwand(p);return true}
+function leinwand(nr,img){var p=P[nr];if(!p)return false;p.bild=img||null;if(!img){p.mb='';p.extra=null}neuLeinwand(p);return true}
 // ML2: das kleine Gemälde (20 × 26) aus dem Hintergrundkern; null, solange es keins gibt
 function gemaelde(b,f){return Wz.frage('malbild',{bild:b,gross:0,fort:f}).then(function(r){return r&&r.img||null}).catch(function(e){MESS.fehler=String(e&&e.message||e);return null})}
 // Bild auf der Staffelei samt Fortschritt; gefragt wird nur alle 4 %, eine Anfrage zugleich
-function malt(nr,b,f){var p=P[nr];if(!p||!b)return Promise.resolve(false);var s=b.nr+':'+b.seed+':'+Math.round((f==null?1:f)*25);if(p.mb===s||p.mbl)return Promise.resolve(true);p.mbl=1;return gemaelde(b,f==null?1:f).then(function(img){p.mbl=0;if(!img)return false;p.mb=s;leinwand(nr,img);return true})}
+function malt(nr,b,f){var p=P[nr];if(!p||!b)return Promise.resolve(false);var ek=b.nr+':'+b.seed;if(p.ek!==ek){p.ek=ek;p.extra=null}var s=b.nr+':'+b.seed+':'+Math.round((f==null?1:f)*25);if(p.mb===s||p.mbl)return Promise.resolve(true);p.mbl=1;return gemaelde(b,f==null?1:f).then(function(img){p.mbl=0;if(!img)return false;p.mb=s;leinwand(nr,img);return true})}
 function zaun(L){ZAUN=(L||[]).slice(0,6).map(function(e){return e&&e.img?e:e&&e.width?{img:e}:e?{b:e,img:null}:null});zaunMalen(ZC2.getContext('2d'));ZBILD._zi=null;ZBILD._zq=null;L4.neuStelle({x:ZX,y:ZY,w:ZB,h:ZH2});
  // nur Angaben (Spielstand z.ml.zaun): das Gemälde malt ML2 im Hintergrundkern
  ZAUN.forEach(function(e){if(!e||e.img||!e.b)return;gemaelde(e.b,1).then(function(img){if(img&&ZAUN.indexOf(e)>=0){e.img=img;zaunMalen(ZC2.getContext('2d'));ZBILD._zi=null;ZBILD._zq=null;L4.neuStelle({x:ZX,y:ZY,w:ZB,h:ZH2})}})});return true}
-var MB=null,MODELL=-1;function modell(){var n=P[0].h==='ueben'?1:P[1].h==='ueben'?2:0;if(n===MODELL||!MB)return;MODELL=n;MB.img=MODELLE[n];MB._zi=null;MB._zq=null;L4.neuStelle({x:MB.x,y:MB.y,w:MB.w,h:MB.h})}
+var MB=null,MODELL=-1,OHNE=false;function modell(){var n=OHNE?3:P[0].h==='ueben'?1:P[1].h==='ueben'?2:0;if(n===MODELL||!MB)return;MODELL=n;MB.img=MODELLE[n];MB._zi=null;MB._zq=null;L4.neuStelle({x:MB.x,y:MB.y,w:MB.w,h:MB.h})}
 var ZZZ=[0,0,5, 3,1,1, 2,2,1, 1,3,1, 0,4,5];
 // Ein Stück weiter auf seinem Weg (nur aus der Uhrzeit gerechnet); false = angekommen
 function rueck(p,t){var w=p.weg,s=(t-w.t)*.062,L=w.L,k=1;if(s>=L[L.length-1]||s<0){da(p);return false}while(L[k]<s)k++;var u=(s-L[k-1])/(L[k]-L[k-1]||1),A=w.W[k-1],B=w.W[k];p.x=A[0]+(B[0]-A[0])*u;p.y=A[1]+(B[1]-A[1])*u;if(Math.abs(B[0]-A[0])>3)w.li=B[0]<A[0]?1:0;p.fig.x=p.x;p.fig.y=p.fig.fy=p.y;return true}
@@ -273,9 +293,10 @@ function maleMaler(p){return function(g){var t0=root.performance.now(),t=jetzt()
     g.drawImage(G.bild,i*G.cw,w.li*G.ch,G.cw,G.ch,Math.round(x-G.ax),Math.round(y-G.ay),G.cw,G.ch);mess(t0);return}}
   else{if(w.t<0||!G)da(p);else if(w.ziel==='da')return}
   if(p.h==='leer'||p.heim||!p.b)return}
- p.fig.x=x;p.fig.y=p.fig.fy=y;i=bildVon(p.h,t-p.t,p.nr);var K=b.kiste;if(K){R(g,x-12,y-K,24,K+1,'#24170c');R(g,x-11,y-K+1,22,K-1,'#a17848');R(g,x-11,y-K+1,22,1,'#d0a468');R(g,x-4,y-K+1,1,K-1,'#5d4028');R(g,x+4,y-K+1,1,K-1,'#5d4028')}
- g.drawImage(b.bild,i*b.cw,0,b.cw,b.ch,x-b.ax,y-K-b.ay,b.cw,b.ch);
- if(i>=4&&i<9&&b.spitze[i]){var m=malSchritt(p.nr,t-p.t),q=b.spitze[i],r=m.u<.5?1:2,c=F6[i%5];R(g,x+q[0]-(p.o.dir?r:0),y-K+q[1],r+1,1+(m.u>.3?1:0),c)}      // frischer Tupfer unter der Spitze
+ p.fig.x=x;p.fig.y=p.fig.fy=y;i=p.pose?p.pose.b:bildVon(p.h,t-p.t,p.nr);var rx=0,ry=0;if(p.pose){rx=Math.round(p.pose.dx||0);ry=Math.round(p.pose.h||0)}var K=b.kiste;if(K){R(g,x-12,y-K,24,K+1,'#24170c');R(g,x-11,y-K+1,22,K-1,'#a17848');R(g,x-11,y-K+1,22,1,'#d0a468');R(g,x-4,y-K+1,1,K-1,'#5d4028');R(g,x+4,y-K+1,1,K-1,'#5d4028')}
+ if(p.pose&&p.pose.a){g.save();g.translate(x+rx,y-K-ry);g.rotate(p.pose.a);g.drawImage(b.bild,i*b.cw,0,b.cw,b.ch,-b.ax,-b.ay,b.cw,b.ch);g.restore()}
+ else g.drawImage(b.bild,i*b.cw,0,b.cw,b.ch,x-b.ax+rx,y-K-b.ay-ry,b.cw,b.ch);
+ if(i>=4&&i<9&&b.spitze[i]&&!rx&&!ry){var m=malSchritt(p.nr,t-p.t),q=b.spitze[i],r=m.u<.5?1:2,c=F6[i%5];R(g,x+q[0]-(p.o.dir?r:0),y-K+q[1],r+1,1+(m.u>.3?1:0),c)}      // frischer Tupfer unter der Spitze
  if(p.h==='schlafen')for(var j=0;j<3;j++){var v=((t-p.t)/3400+j/3)%1,a=v<.15?v/.15:v>.75?(1-v)/.25:1,zx=Math.round(x+(p.o.dir?-10:6)+(p.o.dir?-1:1)*v*8),zy=Math.round(y-K-54-v*26);g.globalAlpha=Math.max(0,a);for(var o=0;o<2;o++){g.fillStyle=o?'#f6eed6':O;for(var z=0;z<ZZZ.length;z+=3)g.fillRect(zx+ZZZ[z]+(o?0:1),zy+ZZZ[z+1]+(o?0:1),ZZZ[z+2],1)}g.globalAlpha=1}
  mess(t0)}}
 function mess(t0){t0=root.performance.now()-t0;MESS.bilder++;MESS.ms+=(t0-MESS.ms)/Math.min(MESS.bilder,120);if(t0>MESS.max)MESS.max=t0}
@@ -292,7 +313,7 @@ function stelle(id,x,y,w,h,f,o){return L4.bild(Object.assign({id:id,x:x,y:y,w:w,
 function aufstellen(){L4.bild({id:'ml3-boden',ebene:'boden',x:BX,y:BY,w:BW,h:BH,img:mal(BW,BH,bodenMalen)});
  stelle('ml3-schild',841,1678,94,64,schildMalen,{fy:1738,fuss:{x:883,y:1733,w:12,h:6}});
  ZC2=mal(ZB,ZH2,zaunMalen);ZBILD=L4.bild({id:'ml3-zaun',x:ZX,y:ZY,w:ZB,h:ZH2,fy:ZY+ZH2-2,fuss:{x:ZX,y:ZY+ZH2-6,w:ZB,h:5},img:ZC2});
- for(var i=0;i<3;i++)MODELLE.push(mal(34,41,(function(i){return function(g){hockerMalen(g,i)}})(i)));MB=L4.bild({id:'ml3-modell',x:944,y:1717,w:34,h:41,fy:1755,img:MODELLE[0]});MODELL=0;
+ for(var i=0;i<4;i++)MODELLE.push(mal(34,41,(function(i){return function(g){hockerMalen(g,i)}})(i)));MB=L4.bild({id:'ml3-modell',x:944,y:1717,w:34,h:41,fy:1755,img:MODELLE[0]});MODELL=0;
  stelle('ml3-toepfe',882,1781,60,38,toepfeMalen,{fy:1815});stelle('ml3-lappen',1018,1796,32,18,lappenMalen);stelle('ml3-rahmen',1066,1766,58,48,rahmenMalen,{fy:1809});stelle('ml3-stuhl',981,1714,27,42,stuhlMalen,{fy:1752});
  P.forEach(function(p){var s=p.o.s;p.sc=mal(SW,SH,function(g){staffelei(g,p.nr,0)});p.sb=L4.bild({id:'ml3-staffelei-'+p.nr,x:s.x-SFX,y:s.y-SFY,w:SW,h:SH,fy:s.y,fuss:{x:s.x-16,y:s.y-5,w:32,h:6},img:p.sc});
   p.lwc=blatt(CW,CH);p.lwb=L4.bild({id:'ml3-leinwand-'+p.nr,x:s.x-26,y:s.y+LW.mitte-13-5,w:CW,h:CH,fy:s.y+.5,img:p.lwc});leinwandMalen(p);
@@ -307,7 +328,10 @@ function antippen(nr){var p=P[nr],L=TX.sprueche[p.h]||TX.sprueche.warten;if(!p.b
 function vonMeldung(d){var S=d&&(d.S||d.staffeleien);if(!Array.isArray(S))return;[0,1].forEach(function(nr){var s=S[nr],p=P[nr],id=s&&s.pid||0;if(!id){if(p.wer||p.fragt){p.fragt=0;besetze(nr,null)}return}
   if(p.fragt===id&&s.kleid==null&&!p.b)return;p.fragt=id;besetze(nr,s.kleid!=null?{pid:id,kleid:s.kleid}:{pid:id},{sofort:UHR<0})})}
 if(root.addEventListener)root.addEventListener('at3:maler',function(e){if(MESS.bereit)vonMeldung(e.detail);else API._spaeter=e.detail});
-var API=root.L4MALER={plaetze:PLAETZE.map(function(q){return{nr:q.nr,x:q.x,y:q.y,kunde:q.kunde,staffelei:q.s}}),haltungen:HALTUNGEN,haltung:haltung,leinwand:leinwand,malt:malt,zaun:zaun,besetze:besetze,tippen:antippen,bleibt:function(nr,an){if(P[nr])P[nr].bleibt=!!an},kleidVon:kleidVon,probe:probe,meldung:vonMeldung,mess:MESS,texte:function(){return TX},
+var API=root.L4MALER={plaetze:PLAETZE.map(function(q){return{nr:q.nr,x:q.x,y:q.y,kunde:q.kunde,staffelei:q.s}}),haltungen:HALTUNGEN,haltung:haltung,leinwand:leinwand,malt:malt,zaun:zaun,besetze:besetze,tippen:antippen,
+ // ML6 (malerleben.js): pose(nr, {b: Bild im Streifen, dx, h, a}|null) legt sich über die Haltung · kleckse(nr, [[x, y, w, h, Farbe] …]) auf dem Übungsbild, bis das nächste beginnt · ohneModell(true) nimmt die Rübe vom Hocker
+ pose:function(nr,o){var p=P[nr];if(p.pose!==o){p.pose=o||null;L4.neuZeichnen()}},kleckse:function(nr,L){var p=P[nr];if(!p.bild||!L)return false;p.extra=(p.extra||[]).concat(L).slice(-160);neuLeinwand(p);return true},ohneModell:function(an){OHNE=!!an;modell()},
+ bild:function(nr){return P[nr].bild},extra:function(nr){return(P[nr].extra||[]).slice()},zaunListe:function(){return ZAUN},farben:F6,bleibt:function(nr,an){if(P[nr])P[nr].bleibt=!!an},kleidVon:kleidVon,probe:probe,meldung:vonMeldung,mess:MESS,texte:function(){return TX},
  lage:function(nr){var p=P[nr];return{haltung:p.h,x:p.x,y:p.y,wer:p.wer&&p.wer.id,kleid:p.kleid,stufe:p.stufe,geht:p.weg?p.weg.ziel:'',heim:p.heim,tuch:p.tuch,bereit:!!p.b,kiste:p.b?p.b.kiste:0,abst:p.b?p.b.abst:0,hand:p.b?p.b.hand:'',spitze:p.b?p.b.spitze:null,bytes:(p.b?p.b.bytes:0)+(p.gang&&p.gang.bytes||0),modell:MODELL}},
  _bild:function(nr){var p=P[nr];return bildVon(p.h,jetzt()-p.t,nr)},_probebild:function(nr){return P[nr].probe},_zeit:function(t){ZEIT=t;return t},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT}};
 API.bereit=root.fetch(BASIS+'../sprache/maler-en.json'+(VS?'?v='+VS:'')).then(function(r){if(!r.ok)throw Error('maler-en.json '+r.status);return r.json()}).then(function(j){TX=j.platz;aufstellen();var K=root.AT3SPIEL&&root.AT3SPIEL.kern&&root.AT3SPIEL.kern();vonMeldung(API._spaeter||K&&K.zustand&&K.zustand.maler);return true}).catch(function(e){MESS.fehler=String(e&&e.message||e);if(root.console)console.warn('ML3 Maler:',e);return false});

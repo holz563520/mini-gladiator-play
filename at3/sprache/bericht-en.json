@@ -86,6 +86,33 @@
     "One visitor in the Hall of the Dead. He cried, he left, he paid nothing worth lifting.",
     "One visitor for the dead. Still more than most of them expected."
   ],
+  "teil.maler": "Still Life, Mostly",
+  "maler": [
+    "{n} paintings sold, {m} survived. {g} gold.",
+    "{n} paintings sold, {m} left behind. {g} gold. The fence is becoming a gallery.",
+    "{n} paintings sold for {g} gold, {m} refused at first sight."
+  ],
+  "maler.0": [
+    "{n} paintings sold, none survived. {g} gold.",
+    "{n} paintings sold for {g} gold. The buyers left quickly, facing away from them.",
+    "{n} paintings sold, {g} gold. Somewhere tonight, a wall regrets it."
+  ],
+  "maler.1": [
+    "{n} painting sold, {m} survived. {g} gold.",
+    "{n} painting sold for {g} gold, {m} rejected. The rejected one looks relieved."
+  ],
+  "maler.1.0": [
+    "{n} painting sold for {g} gold. It has been hung. So was the model.",
+    "{n} painting sold, {g} gold. The buyer asked for a sack to carry it in. And a second sack."
+  ],
+  "maler.nix": [
+    "No painting sold, {m} survived. Art has never been safer.",
+    "{m} paintings finished, none sold. The fence did not ask for this."
+  ],
+  "maler.nix1": [
+    "Nothing sold. {m} painting survived its own unveiling.",
+    "{m} painting finished, none sold. The customer saw it and remembered an appointment."
+  ],
   "teil.barde": "Last Man Singing",
   "barde": [
     "The bard earned {l}.",
