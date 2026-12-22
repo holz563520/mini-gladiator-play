@@ -17,6 +17,7 @@
 // N9d: Herrschaften über mehrere Orte (reichsleute.js im Weltkern, Frage reich/ortreich): Ansicht „reich“ eine Ebene höher mit Herrscher, Hof (eigene Verwaltung),
 // Ästen zu Vasallen und Unter-Einheiten und den Orten der Einheit; „Answers to“ antippbar. Vom Kaiser bis zum Arbeiter durchklickbar: Orte öffnen die Stadtansicht,
 // jeder Eintrag merkt seinen Ort (x.c), beim Zurückspringen wird der Ort neu geholt. Notausschalter ?n9d=0 (Ansicht wie N9b).
+// NA8: Knopf „Send someone tonight“ im Profil (nachtbuch.js), Notausschalter ?na8=0.
 // Kosten: hängen nur vom angetippten Ort ab (Überblick einmal je Öffnen, Seiten bei Bedarf), nie von der Weltgröße. Notausschalter ?n9b=0: kein Knopf, nichts geladen.
 (function(root){
 'use strict';
@@ -73,10 +74,12 @@ function rahmen(){if(EL)return EL;stil();EL=document.createElement('section');EL
   if(a==='seite'){STAPEL[STAPEL.length-1].s=+v;return zeigen()}
   if(a==='person'){var q=PERS[+v];if(q)geh({art:'person',p:q.p,ueber:q.ueber})}
   if(a==='dwi'){var dz=DZ[+v];if(dz)dwiOeffnen(dz)}   // N10a2
+  if(a==='nacht')return nachtOeffnen();   // NA8
   if(a==='fa')return akAn()?akOeffnen():faOeffnen();   // N18c5, AP5
   if(a==='haus'){var w=WOHN[+v];if(w)geh({art:'haus',id:w.id,q:w.q,s:0})}   // N9a2
   if(a==='heim'){var w2=WOHN[+v];if(w2&&O.zeigeHeim){b.disabled=true;b.textContent=t('wohn.suche');O.zeigeHeim(O.k,w2,O.punkt).then(function(ja){b.disabled=false;b.textContent=t(ja?'wohn.zeige':'wohn.fehlt')})}}});
  return EL}
+var NBAUS=!!(root.location&&/[?&]na[0128]?=0(?![0-9])/.test(root.location.search||'')),NBPROBE=!!(root.location&&/[?&]na8=1(?![0-9])/.test(root.location.search||''));      // NA8
 var PERS=[], WOHN=[], DZ=[], DWB=false, RORT=[], RC=new Map();
 // N9d: Ortsbezug je Eintrag (x.c). Einträge der Herrschaft (reich, Herrscher, Hof) haben keinen.
 function ctx(){return{k:O.k,ort:O.ort,kette:O.kette,herr:O.herr,punkt:O.punkt}}
@@ -141,7 +144,7 @@ function zeigen(){var x=STAPEL[STAPEL.length-1];nahZu();var fe=document.getEleme
     L.forEach(function(p,i){var v=vorgesetzter(gb,S.s*SEITE+i);h+=personReihe(p,v===gb.kopf?[kn,ch]:[name(v),kn,ch])});h+=blaettern(S);zeig(I,h,nr)})},fehler)}
  else if(x.art==='person'&&O.F&&!O.F.AUS){I.innerHTML=profilHtml(x.p,x.ueber,nr);return NAUS||!O.nah?profilBild(x.p,nr):profilNah(x.p,nr)}
  else if(x.art==='person'){var p=x.p;h+=antw(x.ueber.length?x.ueber:[]);h+='<p><b>'+e(name(p))+'</b><br>'+e(rolle(p))+'</p><p>'+e(zeile(p))+'<br>'+e(mehr(p))+'</p>';
-  h+=(root.AT3SUCHT?root.AT3SUCHT.profilHtml(p):'')+wohnZeile(p)+dwiPerson(p);h+='<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise">'+e(t('leute.portrait'))+'</p>'}
+  h+=(root.AT3SUCHT?root.AT3SUCHT.profilHtml(p):'')+wohnZeile(p)+dwiPerson(p)+nachtKnopf(p);h+='<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise">'+e(t('leute.portrait'))+'</p>'}
  else if(x.art==='haus'){I.innerHTML='<p class="leise">'+e(t('leute.laedt'))+'</p>';var fr={frage:'haus',hid:x.id,seite:x.s|0};if(x.M!=null){fr.m=x.m;fr.M=x.M}else fr.q=x.q;
   return frage(fr).then(function(a){if(nr!==FERTIG)return;var H=a.haus,h='';x.L=H.qs;document.getElementById('leutePfad').innerHTML=pfad();if(root.AT3SPIEL)root.AT3SPIEL.wohn={id:H.id,qs:H.qs,zahl:H.zahl,je:H.je,seite:H.seite,leute:H.leute.map(function(p){return p.nr})};
    if(H.leer||!H.qs.length){I.innerHTML='<p class="leise">'+e(t('wohn.leer'))+'</p>';return}
@@ -188,7 +191,7 @@ function profilHtml(p,ueber,nr){var F=O.F,P=F.profil(p),N=!NAUS&&!!O.nah,satz='<
   z('alter',t('figur.jahre',{n:p.alter|0}))+z('groesse',t('figur.cm',{n:P.groesse}))+z('gewicht',t('figur.kg',{n:P.gewicht}))+z('wuchs',t('figur.wuchs.'+P.wuchs))+
   z('stand',t('leute.stand.'+p.stand))+(N&&P.talent!=null?z('talent',t('figur.talentWert',{n:P.talent,stufe:F.stufe(P.talent)})):'')+z('herkunft',p.reich!=null?p.sitzName||'–':O.ort)+'</table></div></div><table class="werte2">'+
   z('zug',O.t('person.zug.'+p.zug))+z('laster',O.t('person.laster.'+p.laster))+z('gold',t('figur.goldWert',{n:O.zahl(p.gold)}))+z('arena',O.t('person.arena.'+p.arena))+'</table>'+
-  (N?'':satz)+(root.AT3SUCHT?root.AT3SUCHT.profilHtml(p):'')+wohnZeile(p)+dwiPerson(p)+'<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p>'+(N?'':bt);
+  (N?'':satz)+(root.AT3SUCHT?root.AT3SUCHT.profilHtml(p):'')+wohnZeile(p)+dwiPerson(p)+nachtKnopf(p)+'<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p>'+(N?'':bt);
  return h}
 // GS3a: Nahaufnahme starten. Bis das erste Bild da ist (Kampfkern lädt), steht ein Schattenriss und der Satz ist schon lesbar.
 function profilNah(p,nr){var P=O.F.profil(p),g=O.F.figur(p,name(p)),o=O,tx=function(k){var el=document.getElementById('leuteBildText');if(el)el.textContent=t(k)},pr=root.AT3SPIEL&&root.AT3SPIEL.leute.profil;
@@ -248,6 +251,11 @@ function S0(x){return (x.s|0)>0}   // Knopf nur auf der ersten Seite eines Gebä
 function dwiKnopf(z){var i=DZ.length;DZ.push(z);return '<p><button class="knopf klein" data-l="dwi" data-v="'+i+'">'+e(root.AT3DWI._ui.T['dwi.knopf'])+'</button></p>'}
 function dwiPerson(p){if(!DWB||!p||p.reich!=null||p.k!=null&&p.k!==ORT.k||p.reise&&p.reise.heim!=null&&p.reise.heim!==ORT.k)return '';var s=root.AT3DWI.personZeile(p,ORT.dwi?ORT.dwi.tag:0);
  return (s?'<p>'+e(s)+'</p>':'')+dwiKnopf({art:'person',id:'p'+p.nr,p:p})}
+// ── NA8 „Send someone tonight“: das Zielblatt des Buchs Night Work (nachtbuch.js, erst beim Antippen geladen). Nur mit eigenem Ludus, nur Erwachsene dieses Orts. Bis nachtlauf.js (NA12) die Nacht
+// verbindet, bleibt der Knopf weg, zur Probe zeigt ihn ?na8=1. Notausschalter ?na8=0, ?na=0
+function nachtKnopf(p){var G=root.AT3SPIEL&&root.AT3SPIEL.glad;if(NBAUS||!(NBPROBE||root.AT3NACHTLAUF)||!G||!G.platz||!p||p.nr==null||p.reich!=null||!(p.alter>=18)||p.k!=null&&p.k!==ORT.k||p.reise&&p.reise.heim!=null&&p.reise.heim!==ORT.k)return '';
+ return '<p><button class="knopf klein" data-l="nacht">Send someone tonight</button></p>'}
+function nachtOeffnen(){var x=STAPEL[STAPEL.length-1],p=x&&x.p,o=O,ort=ORT;if(!p)return;return skript('nachtbuch.js','AT3NACHTBUCH').then(function(N){return N.spiel({kern:o.kern,v:SV,heim:ort.dwi&&ort.dwi.heim||null,punkt:o.punkt,glad:function(){return root.AT3SPIEL&&root.AT3SPIEL.glad}},{k:ort.k,nr:p.nr,name:name(p),ort:o.ort})}).catch(function(e){console.warn('Night work:',e)})}
 // ── N18c5 Antreten in fremden Arenen (fremdarena-ui.js, über o.fa aus spiel.js): Zeilen und Knopf im Kopf der Stadt und im Gebäude Town Arena, Fenster „Away Fixture“ ──
 // AP5: Städte ab Grundgröße 4 haben einen Arena-Park, der Knopf führt auf dieselbe Arenakarte wie Missionstafel und Weltkarte (o.arena aus spiel.js); ohne sie (?ap5=0, gewachsener Ort ohne Park) bleibt das Fenster „Away Fixture“
 function akAn(){return !!(O&&O.arena&&ORT&&(ORT.g|0)>=4)}
