@@ -2,12 +2,13 @@
 // ein fertig gemischtes Tonstück: Stimme, Laute, Trommel und die Kette auf dem Brett. Nur aus gesang.js gestartet, nie im Hauptkern laden.
 // Zu zweit und zu dritt (BD12): Zeilen mit wer:['T','G','D'] und art, jeder mit eigener Stimme, Lage und eigenem Mund, dazu Harfe (Dormius) und Kessel (Gluttonius).
 // Lieder ohne wer (oder nur mit Tullius) laufen unverändert durch singe().
+// Eigener Stil: Melodien mit "stil":"name" in melodien.json holen ihre Begleitung aus stil/name.js statt von Laute, Harfe und Kessel (Anschluss siehe holeStil). Nur dann wird die Datei geladen.
 // Rechnet mit der Kopie von Astra in astra/ (G01 bis G06, 32.000 Hz). Gleiches Lied und gleicher Seed ergeben genau denselben Ton.
 // Hinein: {id, lied, seed, stimme?, melodie?, G?, D?, nurT?}, {weg:id} (Rechnung nach der laufenden Zeile abbrechen) oder {id, ton:Name} (kurzer Ton, sofort).
 // Hinaus: {id, kopf} mit Zeiten, Schlägen und Takten, dann je Zeile {id, stueck}, am Ende {id, fertig}, für Töne {id, tonstueck}, bei Fehlern {id, fehler}.
 'use strict';
 self.window=self;
-const V='098b2877', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
+const V='ce370df6', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
 importScripts(...['stimme-en-lex','stimme-en','partitur','ausdruck','singen','instrumente','ensemble'].map(n=>'astra/'+n+'.js?v='+V));
 let MEL=null;
 const holeMelodien=()=>MEL?Promise.resolve(MEL):fetch('melodien.json?v='+V).then(r=>{if(!r.ok)throw Error('melodien.json '+r.status);return r.json();}).then(j=>MEL=j);
@@ -43,6 +44,9 @@ function zerlege(text,z,singer){
  if(a.length!==b.length||b.some((n,i)=>n>a[i]))return p;
  try{const q=AstraGesang.analyse({text,split:z.teilung},singer);return q.groups.length===soll?q:p;}catch(e){return p;}
 }
+// Mehrere Takte Vorspiel oder Instrumente nach einer Zeile (danach): je Takt ein Akkord, z. B. "Am F"
+const akkorde=a=>String(a??'').trim().split(/\s+/).filter(Boolean);
+const pausen=a=>a.map(()=>({kind:'rest',midi:50,ticks:1920}));
 function noten(form,sch){
  const takte=Math.max(2,Math.ceil((sch.at(-1)+1)/4)),takt=i=>i===takte-1?1:0;
  if(takte>8)throw Error('Line too long');
@@ -52,7 +56,8 @@ function noten(form,sch){
   let n=(i+1<sch.length?sch[i+1]:takte*4)-b;
   events.push({kind:'note',midi:form.toene[takt(b>>2)][b%4],ticks:480*Math.min(8,n)});
  });
- return {takte,events,chords:Array.from({length:takte},(_,i)=>form.akkorde[takt(i)]).join(' ')};
+ const danach=akkorde(form.danach);events.push(...pausen(danach));
+ return {takte,events,chords:[...Array.from({length:takte},(_,i)=>form.akkorde[takt(i)]),...danach].join(' ')};
 }
 const WER=['T','G','D'];
 const werVon=z=>{const w=Array.isArray(z.wer)?WER.filter(x=>z.wer.includes(x)):[];return w.length?w:['T'];};
@@ -71,17 +76,17 @@ function bauen(M,{lied,seed,stimme,melodie}){
  StimmeEN.setAccent(st.accent);
  let nS=0,nR=0;
  const plaene=zeilen.map(z=>{
-  const refrain=/^(refrain|chorus)$/i.test(z.teil||''),form=refrain?m.refrain[nR++%2]:m.strophe[nS++%4];
+  const refrain=/^(refrain|chorus)$/i.test(z.teil||''),form=refrain?m.refrain[nR++%2]:m.strophe[nS++%m.strophe.length];
   const text=singbar(z.text),p=zerlege(text,z,singer);
   const n=noten(form,schlaege(p.groups,z.schlag));
   score.lines.push({text,split:'',chords:n.chords,events:n.events});
   return p;
  });
- const hoechstens=m.hoechstens||(mehrere(lied)?58:0);            // Sekunden; lange Lieder laufen lieber etwas schneller als zu lang
- if(hoechstens)score.bpm=bpm=Math.min(160,Math.max(bpm,Math.ceil((1920+score.lines.reduce((n,l)=>n+Partitur.ticks(l),0))/8/hoechstens)));
+ const vor=akkorde(m.vorspiel),hoechstens=m.hoechstens||(mehrere(lied)?58:0);            // Sekunden; lange Lieder laufen lieber etwas schneller als zu lang
+ if(hoechstens)score.bpm=bpm=Math.min(160,Math.max(bpm,Math.ceil((1920*vor.length+score.lines.reduce((n,l)=>n+Partitur.ticks(l),0))/8/hoechstens)));
  Partitur.validate(score);
- // Ein Takt Vorspiel nur für Laute und Trommel
- const band={...score,lines:[{text:'la',split:'',chords:m.vorspiel,events:[{kind:'rest',midi:50,ticks:1920}]},...score.lines]};
+ // Vorspiel ohne Gesang, je Akkord ein Takt
+ const band={...score,lines:[{text:'la',split:'',chords:m.vorspiel,events:pausen(vor)},...score.lines]};
  return {score,band,plaene,st,mk,m,seed};
 }
 // Kette auf dem Brett: kurzes, helles Klirren zu den Trommelschlägen
@@ -99,7 +104,7 @@ const luft=()=>new Promise(ja=>{const c=new MessageChannel();c.port1.onmessage=(
 async function singe(d){
  const {id}=d,M=await holeMelodien(),t=performance.now();
  const L=bauen(M,d),{score,band,plaene,st}=L;
- if(mehrere(d.lied))return singeMehr(d,M,L,t);
+ if(mehrere(d.lied)||L.m.stil)return singeMehr(d,M,L,t);
  const bd=L.m.band||{},gL=2.6*(bd.laute??1),gT=1.85*(bd.trommel??1);
  const plan=AstraBand.plan(band),n=plan.length,mix=AstraBand.render(plan,0),tr=AstraBand.render(plan,2);
  const hits=new Map();
@@ -166,6 +171,22 @@ function kessel(schlaege,n){
 }
 function pegle(out,ziel){let p=0;for(const x of out)p=Math.max(p,Math.abs(x));if(p>0)for(let i=0;i<out.length;i++)out[i]*=ziel/p;return out;}
 
+// ---------- Eigene Stile ----------
+// Anschluss für alle Stile: stil/<name>.js trägt sich als self.AT3STIL.<name> = {band(plan, n, hilfe)} ein und gibt {mix, spiel:{T,G,D}} zurück (auch als Promise).
+//   plan = AstraBand.plan (Anschläge der gewöhnlichen Begleitung, brauchbar oder nicht), n = Länge in Abtastwerten.
+//   mix = Float32Array(n), fertig abgemischt (Stimme kommt danach dazu). spiel = je Musiker [[Sekunde, Stärke 0–1], …] für die Bewegung im Bild.
+//   hilfe = {SR, seed, bpm, takt (Abtastwerte je Takt), at(ticks) → Abtastwert, m (Melodie aus melodien.json), zeilen:[{at, ende, text, teil, wer, art}] (ohne Vorspiel, ende mit danach),
+//            spielt:Set, stimmen:{T,G,D}, luft() (nach jeder längeren Rechnung abwarten), weg() (true = abgebrochen, dann aufhören), kette, kesselschlag, schwinge, pegle,
+//            partitur (Astra-Partitur mit chords, transpose, Zeile 0 = Vorspiel)}. AstraBand, AstraGesang und StimmeEN sind im Kern global da.
+//   In melodien.json gehen mit und ohne Stil: vorspiel mit mehreren Akkorden (je einer ein Takt) und je Zeile danach:"Am F" (Takte ohne Gesang). Lieder mit Stil kommen immer durch singeMehr.
+function holeStil(name){
+ if(!/^[a-z][a-z0-9]{1,23}$/.test(name))throw Error('Bad style name: '+name);
+ self.AT3STIL=self.AT3STIL||{};
+ if(!self.AT3STIL[name])importScripts('stil/'+name+'.js?v='+V);
+ const s=self.AT3STIL[name];if(!s||typeof s.band!=='function')throw Error('Style without band: '+name);
+ return s;
+}
+
 // Wer singt in welcher Lage? Die Hauptstimme behält die Melodie, die anderen suchen sich eine Lage, die ihrer Stimme liegt.
 function lagen(s,clock,line,k,wer,stimmen){
  const zusammen=wer.length>1,haupt=wer.includes('T')?'T':wer.includes('D')?'D':'G';
@@ -197,6 +218,16 @@ async function singeMehr(d,M,L,t){
  const dazu=(a,g)=>{for(let i=0;i<n;i++)mix[i]+=g*a[i];};
  const ruf=e=>e.line>0&&art[e.line-1]==='ruf',schlagT=new Map(),spiel={T:[],G:[],D:[]};
  const merke=(at,j,v)=>{const h=schlagT.get(at)||[at/SR,0,0];h[j]=Math.max(h[j],v);schlagT.set(at,h);};
+ const base=clock.slice(1).map(c=>Partitur.samples(c.start,s.bpm));
+ if(m.stil){
+  await luft();
+  const r=await holeStil(m.stil).band(plan,n,{SR,seed:L.seed,bpm:s.bpm,takt:Partitur.samples(1920,s.bpm),at:x=>VOR+Partitur.samples(x,s.bpm),m,spielt,stimmen,partitur:s,
+   zeilen:zeilen.map((z,i)=>({at:VOR+base[i],ende:VOR+(base[i+1]??Partitur.samples(clock[i+1].start+clock[i+1].span,s.bpm)),text:z.text,teil:z.teil,wer:werZ[i],art:art[i]})),
+   luft,weg:()=>weg.has(id),kette,kesselschlag,schwinge,pegle});
+  if(weg.delete(id))return;
+  dazu(r.mix,1);for(const w of WER)spiel[w]=(r.spiel&&r.spiel[w]||[]).slice();
+  for(const [t,v] of spiel.T)schlagT.set(t,[t,v,0]);
+ }else{
  await luft();
  if(spielt.has('T')){
   dazu(AstraBand.render(plan,0),2.6*(bd.laute??1));
@@ -219,9 +250,10 @@ async function singeMehr(d,M,L,t){
   for(const h of H)spiel.G.push([h.at/SR,h.v]);
  }
  if(spielt.has('T'))for(const e of plan.events)if(e.track===2){kette(mix,e.at,e.velocity*(bd.trommel??1),e.seed^L.seed);merke(e.at,2,e.velocity);}
+ }
  const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.05);
  for(const w of WER)spiel[w]=ordne(spiel[w]);
- const base=clock.slice(1).map(c=>Partitur.samples(c.start,s.bpm)),grenze=[0,...base.slice(1).map(b=>b+VOR-BLENDE),n];
+ const grenze=[0,...base.slice(1).map(b=>b+VOR-BLENDE),n];
  self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:s.bpm,melodie:L.mk,stimme:st.role,vor:VOR/SR,taktS:240/s.bpm,schlag:ordne([...schlagT.values()]),start:grenze.slice(0,-1).map(x=>x/SR),
   zeile0:base.map(b=>(b+VOR)/SR),bandMs:performance.now()-t,mehr:!nurT,nurT:!!nurT,spiel,wer:werZ,rollen:{T:stimmen.T.role,G:stimmen.G.role,D:stimmen.D.role}}});
  for(let k=0;k<zeilen.length;k++){
