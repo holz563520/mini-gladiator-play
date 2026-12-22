@@ -750,6 +750,9 @@ KK.stuhlbild=function(w){vorbereiten();if(!G.AT3STUHLKERN)importScripts('ludus/u
 // ML2 (malbild.js): ein Gemälde der Maler am Markt. w {bild, gross, fort} → {img, w, h, titel, ms}
 KK.malbild=function(w){vorbereiten();if(!G.AT3TOTENBUCH)importScripts('totenbuch.js?v='+v);if(!G.AT3MALBILD)importScripts('malbild.js?v='+v);return G.AT3MALBILD.imKern(G.MG,G.AT3TOTENBUCH,nahLade,w||{});};
 
+// ML3 (MALER_FAHRPLAN.md): Maler am Markt, Haltungen und Gang in sechs Kleidungen; Zeichnung in ludus/maler.js. wunsch {gs:[{id, g, kleid 0–5, dir}] (höchstens 2), gang}
+KK.malerbild=function(w){vorbereiten();if(!G.L4MALERKERN)importScripts('ludus/maler.js?v='+v);var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),r;try{r=G.L4MALERKERN.male(M,w,{zuschnitt:zuschnitt})}finally{M.s.rng=rng}r.ms=(G.performance||Date).now()-t0;return r;};
+
 // TH5: Prüfsumme über alles, was einen Kampf rechnet. Ist sie gleich geblieben, geht ein aufgezeichneter Kampf beim Wiederansehen genauso aus.
 // Die Baukennung zählt nicht mit, sonst gälte nach jeder Veröffentlichung alles als neu.
 KK.stand=function(){var L=DATEIEN.concat(KK.ZUSATZ_ARENA,KK.PROBE,KK.PROBE_LOEWE,['katze','katze-koepfe','katze-kampf','katze-beinzug','arena-leader-ui','at3/kampfkern','at3/kampffenster','at3/kampfmitschrift','at3/loewe-katze','at3/loewe-arena']).map(function(n){return '../'+n+'.js?v='+v;});
@@ -772,6 +775,7 @@ if(imWorker){
   if(d.art==='nahbild'){try{var r=KK.nahbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:r},r.bild?[r.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS3a
   if(d.art==='stuhlbild'){try{var rs=KK.stuhlbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rs},rs.bild?[rs.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // KH5
   if(d.art==='malbild'){try{var rm=KK.malbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rm},rm.img?[rm.img]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // ML2
+  if(d.art==='malerbild'){try{var rm=KK.malerbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rm},rm.bilder.filter(Boolean).map(function(x){return x.bild}));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // ML3
   if(d.art==='gesichter'){try{var rg=KK.gesichter(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rg},rg.bilder.filter(Boolean));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS4
   if(d.art==='kfiguren'||d.art==='knah'){try{var r=d.art==='knah'?KK.knah(d.wunsch):KK.kfiguren(d.wunsch),tr=[];r.blaetter.forEach(function(x){tr.push(x.p64.buffer);if(x.vh)tr.push(x.vh.p64.buffer);});if(r.lasten)tr.push(r.lasten.p64.buffer);G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}

@@ -1,0 +1,24 @@
+{
+ "platz": {
+  "name": "STILL LIFE, MOSTLY.",
+  "regeln": ["NO REFUNDS.", "NO MIRRORS."],
+  "zaun": "UNSOLD. UNWANTED. UNSIGNED.",
+  "boden": "PREVIOUS MODEL",
+  "rot": "RED:",
+  "toepfe": ["NEW", "OLD", "HIS"],
+  "hocker": "SIT.",
+  "stuhl": "TAKEN",
+  "rahmen": ["THE INVISIBLE", "LANISTA. 90 G"],
+  "frei": [["BRUSH", "INCLUDED."], ["ARTIST", "WANTED.", "HANDS", "PREFERRED."]],
+  "sprueche": {
+   "kommt": ["I paint now. The doctor calls it a symptom.", "Stand back. I have a brush."],
+   "warten": ["I also do doors.", "Nobody rushes art. Nobody even walks to it.", "Portraits. Corpses hold still for free."],
+   "messen": ["Your head is one thumb. So is his.", "That was my eye. Again."],
+   "malen": ["Don't move. Not you, the horse.", "The nose is finished. It is also on the floor.", "Red is running low. Someone fetch Brutus."],
+   "zeigen": ["It looks like you from far away. Farther.", "The third arm is a gift."],
+   "feilschen": ["The frame alone cost me a friend.", "For that price you get the back of his head."],
+   "ueben": ["The turnip has presence.", "It blinked. I saw it."],
+   "schlafen": ["...more red...", "...hands are optional..."]
+  }
+ }
+}

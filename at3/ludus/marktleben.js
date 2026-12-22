@@ -166,9 +166,11 @@ function frei(x,y){return L4.gehkarte.wert(x,y)!==2}
 // Der Wegweiser steht mitten auf der Wiese: Wer quer daran vorbeiwill, geht um eine seiner Ecken
 var WW={x0:838,x1:986,y0:1671,y1:1701};
 // Laderampe (x bis 660) und Stall (ab 1100) trennen Marktgasse und Karrenplatz: hinüber geht es nur neben der Straße
-function* lauf(a,x,y,v,o){o=o||{};if(!o.frech&&!o.um&&!o.quer&&(a.y<1700)!==(y<1700)&&(a.x<690||a.x>1080||x<690||x>1080)){var mx=Math.abs(a.x-745)+Math.abs(x-745)<Math.abs(a.x-1040)+Math.abs(x-1040)?745:1040,oq=Object.assign({},o,{quer:1}),ab=a.y<1700;
+// ML3: Rechts neben der Straße stehen die Staffeleien der Maler (ludus/maler.js). Der Weg nach Süden führt darum links daran vorbei (x 872 statt 1040), auch für den, der sonst quer hindurchliefe
+var MLP={x0:876,x1:1130,y0:1682,y1:1820},OST=1040;function malerPlatz(a,x,y){if(!root.L4MALER)return false;OST=872;for(var u=0;u<=1;u+=.05){var p=a.x+(x-a.x)*u,q=a.y+(y-a.y)*u;if(p>MLP.x0&&p<MLP.x1&&q>MLP.y0&&q<MLP.y1)return true}return false}
+function* lauf(a,x,y,v,o){o=o||{};var ml=malerPlatz(a,x,y);if(!o.frech&&!o.um&&!o.quer&&(a.y<1700)!==(y<1700)&&(ml||a.x<690||a.x>1080||x<690||x>1080)){var mx=Math.abs(a.x-745)+Math.abs(x-745)<Math.abs(a.x-OST)+Math.abs(x-OST)?745:OST,oq=Object.assign({},o,{quer:1}),ab=a.y<1700;
   if(!(yield* lauf(a,mx,ab?1650:1822,v,oq)))return false;if(!(yield* lauf(a,mx,ab?1822:1650,v,oq)))return false}
- if(!o.frech&&!o.um){var qu=false;for(var u0=0;u0<=1&&!qu;u0+=.04){var q0=a.x+(x-a.x)*u0,q1=a.y+(y-a.y)*u0;qu=q0>WW.x0&&q0<WW.x1&&q1>WW.y0&&q1<WW.y1}if(qu){var oben=y<1686,ax=Math.abs(a.x-WW.x0)+Math.abs(x-WW.x0)<Math.abs(a.x-WW.x1)+Math.abs(x-WW.x1)?WW.x0-3:WW.x1+3,o2=Object.assign({},o,{um:1});if(!(yield* lauf(a,ax,a.y<1686?1667:1705,v,o2)))return false;if(!(yield* lauf(a,ax,oben?1667:1705,v,o2)))return false}}
+ if(!o.frech&&!o.um){var qu=false;for(var u0=0;u0<=1&&!qu;u0+=.04){var q0=a.x+(x-a.x)*u0,q1=a.y+(y-a.y)*u0;qu=q0>WW.x0&&q0<WW.x1&&q1>WW.y0&&q1<WW.y1}if(qu){var oben=y<1686,ax=root.L4MALER||Math.abs(a.x-WW.x0)+Math.abs(x-WW.x0)<Math.abs(a.x-WW.x1)+Math.abs(x-WW.x1)?WW.x0-3:WW.x1+3,o2=Object.assign({},o,{um:1});if(!(yield* lauf(a,ax,a.y<1686?1667:1705,v,o2)))return false;if(!(yield* lauf(a,ax,oben?1667:1705,v,o2)))return false}}
  var st=0,r=o.r||9,seit=0,sz=0;for(;;){var dt=yield,dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy);if(d<v*dt+.4){a.x=x;a.y=y;if(o.huepf)a.z=0;a.geht=false;stell(a);return true}
   var ux=dx/d,uy=dy/d,h=o.frech?null:trifft(a.x+ux*13,a.y+uy*13,r)||trifft(a.x+ux*26,a.y+uy*26,r),drin=h&&trifft(a.x,a.y,r)===h;
   if(h&&!drin){if(!sz){seit=a.y<h.y?-1:1;if(!frei(a.x,a.y+seit*16))seit=-seit}sz=.35}
