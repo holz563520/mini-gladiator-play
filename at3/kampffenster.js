@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='571310ec';
+var BUILD='a40d98fc';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -85,7 +85,7 @@ var BUILD='571310ec';
   // G9d4d: Gesprochenes ebenfalls mit englischen Begriffen (Moderator-Sätze mit Verletzungen, Körperteilen aus 1.0-Daten)
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
- window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),hahn(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
+ window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;if(d.auftrag&&d.auftrag.modus==='hahn'){hahnkampf(d.auftrag);return;}Promise.all([loewe(d.auftrag),hahn(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
  // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, vor dem Kampf die neue Katze laden (loewe-katze.js). Ohne Löwen, bei der Auswahl und mit ?l3b=0 nichts; fehlt eine Datei, kämpft der Löwe wie in L3a.
  let angenommen=false;
  const GS4=!/[?&]gs4=0(?![0-9])/.test(location.search);
@@ -101,6 +101,13 @@ var BUILD='571310ec';
  let hahnTag=null;
  async function hahn(a){if(!a||/[?&]hu3?=0(?![0-9])/.test(location.search))return;const L=a.modus?(a.termin&&a.termin.offer&&a.termin.offer.enemy)||[]:[...((a.spec||{}).blue||[]),...((a.spec||{}).red||[])],R=L.filter(u=>u&&u.kind==='rooster'&&u.R).map(u=>u.R);
   if(!R.length)return;try{await hole('hahn/anschluss');hahnTag=window.AT3HAHNAN.tag(a.tag);await window.AT3HAHNAN.bereit(window,R);}catch(e){console.warn('HU3',e);}}
+
+ // HU8: Modus „hahn“ (hahn/arena.js, hahn/dorfplatz.js): Auswahl, Angebote, Dorfplatz und Ergebnis dort; nur der Arenakampf läuft hier wie jeder andere (starte) und geht über A.nach zurück.
+ // „Nur Ergebnis“ rechnet der Kampfkern der Hauptseite.
+ async function hahnkampf(a){try{await hole('hahn/anschluss');await hole('hahn/dorfplatz');await hole('hahn/arena');hahnTag=window.AT3HAHNAN.tag(a.tag);
+   await window.AT3HAHNARENA.start(a,{v:V,melde,rechne:x=>eltern.AT3Kampf.rechne(x,new URL('.',location.href).href,V),
+    starte:async x=>{await Promise.all([loewe(x),hahn(x),hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]);starte(x);}});}
+  catch(e){console.error(e);fehler(e&&e.message||e);}}
 
  // ---------- TH5 (TOTENHALLE_FAHRPLAN.md): fester Zufall und Wiederholung ----------
  // a.wieder = {kern: war „nur Ergebnis“, auf: aufgegeben bei dieser Kampfzeit, fuehrer, soll: {sieger, zeit, tot:[Kennungen]}, tag}: derselbe Kampf noch einmal zum Ansehen. Er meldet nur
@@ -229,5 +236,6 @@ var BUILD='571310ec';
     verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',verlust:u.loss,g:nachher[u.key]||null}))};
   if(window.AT3TOETER&&kampf)window.AT3TOETER.eintragen(window.MG,kampf,erg.einheiten);
   if(window.AT3CHRONIK&&kampf)window.AT3CHRONIK.eintragen(window.MG,kampf,erg.einheiten);      // TH2
+  if(auftrag.hahn){k?.remove();window.AT3HAHNARENA.nach(erg);return;}      // HU8
   melde({art:'ergebnis',ergebnis:Object.assign(erg,{mit:mitgeschrieben()})});}
 })();
