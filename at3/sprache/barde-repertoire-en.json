@@ -424,7 +424,7 @@
   ["G","Cras videbo patriam.","CRAS vi-DE-bo PA-tri-am","Tomorrow I will see my homeland."],
   ["TGD","Porta dura, audi nos.","POR-ta DU-ra AU-di NOS","Hard gate, hear us."],
   ["TGD","Crescit inter saxa flos.","CRES-cit IN-ter SA-xa FLOS","A flower grows among the stones."]]},
-{"id":"luna","titel":"Luna, Mane (Moon, Stay)","thema":"schlaf","melodie":"satz-luna","satz":[6,9,6,9,9,9,6,9,9,9,6,9],"bed":"abend","selten":1,"kehr":[2,4],"ernst":1,"z":[
+{"id":"luna","titel":"Luna, Mane (Moon, Stay)","thema":"schlaf","melodie":"satz-luna","spieler":{"T":"leier","G":"rahmentrommel","D":"floete"},"satz":[6,9,6,9,9,9,6,9,9,9,6,9],"bed":"abend","selten":1,"kehr":[2,4],"ernst":1,"z":[
   ["D","Luna, sola nos requiris,","LU-na SO-la NOS re-QUI-ris","Moon, you alone come looking for us,"],
   ["D","Lenis lucens fessis viris.","LE-nis LU-cens FES-sis VI-ris","shining gently on weary men."],
   ["D","Omnes eunt, nemo manet:","OM-nes E-unt NE-mo MA-net","Everyone leaves, no one stays:"],
@@ -436,7 +436,16 @@
   ["TGD","Luna, mane, Luna pia,","LU-na MA-ne LU-na PI-a","Moon, stay, faithful moon,"],
   ["TGD","Dum patescat nobis via.","DUM pa-TES-cat NO-bis VI-a","until the road opens for us."],
   ["D","Nubes transit, transit fumus:","NU-bes TRAN-sit TRAN-sit FU-mus","Clouds pass, smoke passes:"],
-  ["TGD","Cras redibis. Nos hic sumus.","CRAS re-DI-bis NOS hic SU-mus","Tomorrow you will be back. We are here."]]}
+  ["TGD","Cras redibis. Nos hic sumus.","CRAS re-DI-bis NOS hic SU-mus","Tomorrow you will be back. We are here."]]},
+{"id":"voxmuro","titel":"Vox in Muro (The Voice in the Wall)","thema":"freiheit","melodie":"satz-vox","satz":[6,8,8,9,6,7,8,12],"selten":1,"kehr":[1],"ernst":1,"z":[
+  ["D","Murus altus, porta clausa,","MU-rus AL-tus POR-ta CLAU-sa","A high wall, a locked gate,"],
+  ["DT","Vox exire tamen ausa.","VOX ex-I-re TA-men AU-sa","yet the voice dared to go out."],
+  ["TGD","Vola, vox, quo nos non imus,","VO-la VOX quo NOS non I-mus","Fly, voice, where we do not go:"],
+  ["TGD","Ubi sis, nos semper scimus.","U-bi SIS nos SEM-per SCI-mus","where you are, we always know."],
+  ["GTD","Audit mater, audit frater,","AU-dit MA-ter AU-dit FRA-ter","Mother hears it, brother hears it,"],
+  ["GTD","Nomen meum dicit pater.","NO-men ME-um DI-cit PA-ter","and my father says my name."],
+  ["TGD","Murus manet, vox it foras,","MU-rus MA-net VOX it FO-ras","The wall remains, the voice goes out,"],
+  ["TGD","Inter stellas, ultra horas.","IN-ter STEL-las UL-tra HO-ras","among the stars, beyond the hours."]]}
 ],
 "einschuebe":[
  ["le01","leer","G","Master's purse is thin like me.","TGD","Welcome to the company."],
