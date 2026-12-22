@@ -1,0 +1,50 @@
+{
+ "_info": "KH8 Assessment Center, Stationen 5 bis 8, Stempel und Strichliste (MEDICUS_FAHRPLAN.md, at3/ludus/unten/kh-stationen-2.js). Vorschläge (Regel 11), schwarzer Humor wie 1.0. Die Urteile je Station stehen in assessment-en.json.",
+ "direkt": "Straight to the lower floor",
+ "direktText": "He knows the way. He has been trying to forget it.",
+ "laeuft": [
+  "One plus one lion. Two answers, both wrong. Do not feed the skeleton.",
+  "Catch. The doctor is over there. No, further. He has a good arm. Several, in fact.",
+  "Hold everything once. Then the dummy holds you.",
+  "Hold still. He is only knocking. If somebody answers, do not open."
+ ],
+ "werte": {
+  "stats:tactics": "Tactics", "stats:teamwork": "Teamwork", "stats:aggression": "Aggression", "stats:morale": "Morale", "stats:experience": "Experience",
+  "stats:block": "Block", "stats:precision": "Precision", "stats:dexterity": "Dexterity",
+  "weapons": "Weapons", "moves": "Moves", "boxing": "Boxing"
+ },
+ "urteil": {"talent": "Talent", "klasse": "Best as", "wert": "Worth"},
+ "klassen": {"Soldat": "Soldier", "Assassine": "Assassin", "Fernkämpfer": "Archer"},
+ "stempel": {"muell": "TRASH", "talent": "TALENT", "super": "SUPERTALENT"},
+ "orte": [
+  "One question, two answers, both wrong. The candidate opposite has been thinking since spring. He leads.",
+  "The doctor throws from the far end of the room. He says distance keeps it professional.",
+  "Every weapon once, then the dummy. The dummy has won more fights than you own men.",
+  "He knocks, he listens, he stamps. The ink is red. It is not always ink."
+ ],
+ "nachbar": {"name": "The Other Candidate", "sub": [
+  "He was the best student we ever had. Never left his seat.",
+  "Still thinking. We admire that.",
+  "He handed in an empty page. It was the best answer so far."
+ ]},
+ "puppe": {"name": "The Dummy", "sub": [
+  "Straw, sackcloth and a grudge.",
+  "Undefeated since the harvest.",
+  "It started as a scarecrow. The crows asked for it to be moved."
+ ]},
+ "doktor": {
+  "muell": ["Trash. Next!", "Trash. But fresh trash.", "Nobody home. Trash."],
+  "talent": ["Talent. Don’t let it go to his head. There’s room.", "Something rattles. Talent!", "Talent. I am as surprised as he is."],
+  "super": ["Supertalent! Can I keep the skull? Later, I mean.", "Supertalent! Nurse, wash the good hammer!"],
+  "raus": ["Carry him out. Mind the step. Or don’t.", "Pull the rope. He passed. Out.", "Carried out. That is also a result."]
+ },
+ "karte": {
+  "titel": "The Verdict",
+  "bestanden": ["He walked out on his own feet. That is the whole exam.", "Passed. The door is where he came in. He took the other one."],
+  "getragen": ["Carried out. The rope passed.", "Carried out. He will not remember it. We wrote it down for him."],
+  "rat": "The doctor suggests. You decide on the card.",
+  "ergebnis": "All stations. Now → limit.",
+  "rest": "Upstairs the clerk needs an hour to copy this. Until then everybody else sees question marks."
+ },
+ "strich": "Passed: {p}. Carried out: {c}. The first {a} marks are older than your ownership. Nobody wiped them off. Nobody dared."
+}
