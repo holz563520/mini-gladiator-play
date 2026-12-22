@@ -72,7 +72,7 @@ function ersatz(){var c=L4._leinwand(16,50),g=c.getContext('2d'),R=function(x,y,
 function neueFigur(id,e){var f={id:id,name:e.name||('Gladiator '+id),z:e.z,x:0,y:0,fy:0,dir:0,mode:'neu',sicht:false,px:null,py:null,cum:null,L:0,d:0,j:0,abschnitt:0,
   lane:((streu(id,5,9)%15)-7),welle:(streu(id,6,9)%628)/100,seite:0,seitZiel:0,schritt:0,pauseBis:0,pauseArt:0,col:8,row:0,lift:0,bob:0,b:null,l:null,planKey:'',n:0,ort:null,tx:0,ty:0,ga:0};
  f.fig={id:'sf5-'+id,x:0,y:0,fy:0,bw:BW,bh:BH,
-  male:function(g){var b=f.b,x=f.fig.x,y=f.fig.fy-f.lift+f.bob,c=f.col;
+  male:function(g){if(f.mal&&f.mal(g))return;var b=f.b,x=f.fig.x,y=f.fig.fy-f.lift+f.bob,c=f.col;
    if(b&&c>=b.n){var u=UE.get(f.id);if(u&&u.b&&u.u==='sparren'){b=u.b;c-=12}else c=8}      // UG0: Sparren hat einen eigenen Streifen
    if(b&&b.bild)malen(g,b,c,f.row,x,y);else g.drawImage(ERSATZ,x-8,y-49)},
   tippen:function(){karte(f)}};
@@ -240,7 +240,8 @@ function andrang(alleNeu){var max=AND.max(),G={},A=[],n=0,i,f,c=L4.kamera?L4.kam
  A.forEach(function(g){var da=g.L.some(function(f){return f.sicht}),an=n+g.L.length<=max&&(da||alleNeu||!g.bild);if(an)n+=g.L.length;else M.zuviel+=g.L.length;g.L.forEach(function(f){f.zuviel=!an;zeigen(f,true)})})}
 
 // ── Bewegung je Bild ──
-function schritt(f,dt,t,seed){var l=f.l,G=root.AT3GANG&&root.AT3GANG.GANG[f.ga]||{tempo:100,wipp:0,schl:0};
+function schritt(f,dt,t,seed){var AZ=root.L4AUSZUG;if(AZ&&AZ.fuehrt&&AZ.fuehrt(f))return;      // SL9a: Wer am Beutekarren zieht oder schiebt, bekommt Platz und Bild (f.mal) von auszug.js
+ var l=f.l,G=root.AT3GANG&&root.AT3GANG.GANG[f.ga]||{tempo:100,wipp:0,schl:0};
  if(f.mode==='weg'){
   if(t<f.pauseBis){f.col=f.pauseArt===2||f.pauseArt===4?(Math.floor(t/.9+f.id)&1?10:11):8;f.bob=0;return}
   var v=TEMPO*G.tempo/100;f.d+=v*dt;f.schritt+=v*dt;
