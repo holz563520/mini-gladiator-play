@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='aee0c2dc', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='d7cf47bd', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -493,7 +493,11 @@ function akO(){return AK_O||(AK_O={json:holeJson,esc:esc,nach:$('feld'),glad:fun
  zeige:function(a){var l=a.lage;for(var i=0;i<24;i++){var c=KARTE.kamera();if(!c.globus&&c.lod<=1)break;KARTE.zoom(-1)}KARTE.zeigeAuf(l?l.x+l.w/2:a.punkt[0],l?l.y+l.h/2:a.punkt[1]);$('weltInfo').textContent=a.name;try{$('welt').scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},
  stadt:function(k,zus){return l4Stadt(k).then(function(r){if(r)stadtKarte(r,null,null,true,zus)})}})}
 function arenaOeffnen(k){if(AK_AUS||!KARTE)return Promise.resolve(false);return skript('arenakarte.js','AT3ARENAKARTE').then(function(){return k==null?window.AT3ARENAKARTE.liste(akO()):window.AT3ARENAKARTE.oeffnen(akO(),k)}).catch(function(e){console.warn('Arenas:',e);return false})}
-function faMeld(){if(FA_AUS||!GLAD||!GLAD.fa||GLAD.fa.aus)return;if(window.AT3FREMDARENAUI)window.AT3FREMDARENAUI.neu();if(window.AT3ARENAKARTE)window.AT3ARENAKARTE.neu();if(!(GLAD.fa.zug||[]).some(function(t){return t.zu===1}))return;
+// AW2: Seite „Kampf wählen“ (kampfwahl.js, TURNIER_FAHRPLAN.md): öffnet sich statt der Arenaliste bei der Mission „Away Fixture“; die Liste bleibt über All. Notausschalter ?aw2=0, ?aw=0 (auch wenn ap, ap5, ap6 oder ap11 aus ist)
+var AW2_AUS=AK_AUS||FA_AUS||/[?&](aw2?|ap6|ap11)=0(&|$)/.test(location.search);
+function kampfWahl(){return skript('stadtfigur.js','AT3STADTFIGUR').then(function(){return skript('herrscher.js','AT3HERRSCHER')}).then(function(){return skript('kampfwahl.js','AT3KAMPFWAHL')}).then(function(){var a=akO();
+ return window.AT3KAMPFWAHL.auf({json:holeJson,v:V,glad:a.glad,kern:KERN,frage:a.frage,heim:a.heim,fa:a.fa,anschluss:anschluss,befehl:a.befehl,alle:function(){arenaOeffnen(null)},info:function(x){$('weltInfo').textContent=x}})})}
+function faMeld(){if(FA_AUS||!GLAD||!GLAD.fa||GLAD.fa.aus)return;if(window.AT3KAMPFWAHL)window.AT3KAMPFWAHL.neu();if(window.AT3FREMDARENAUI)window.AT3FREMDARENAUI.neu();if(window.AT3ARENAKARTE)window.AT3ARENAKARTE.neu();if(!(GLAD.fa.zug||[]).some(function(t){return t.zu===1}))return;
  skript('stadtfigur.js','AT3STADTFIGUR').then(function(){return skript('herrscher.js','AT3HERRSCHER')}).then(faLaden).then(function(){FA_O=FA_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,
   info:function(s){$('weltInfo').textContent=s},ruhm:function(n){if(!SB17_AUS)RUHM.s+=n}};FA_O.wseed=GLAD&&GLAD.wseed>>>0;window.AT3FREMDARENAUI.melden(GLAD,FA_O)},function(e){console.warn('Away fixture:',e)})}
 // N18c4: Turniere zwischen den eigenen Parks (parkturnier-ui.js): Frage bei fälligem Turnierkampf, Folgekämpfe ohne Frage, Satz am Ende. Notausschalter ?n18c4=0
@@ -1164,7 +1168,7 @@ function l4Mission(art){if(art==='raid-outpost'&&raubAn()&&!l4Lage().aus[art])re
  else if(art==='set-traps')p=DWI_O.laden().then(function(){return skript('wildfang.js','AT3WILDFANG')}).then(function(){return window.AT3WILDFANG.laden(holeJson)}).then(function(){window.AT3WILDFANG.brett(zwArg());zeigeKarte();return{ok:true}});
  else if(art==='hunt-beasts')p=DWI_O.laden().then(function(){return skript('hundfang.js','AT3HUNDFANG')}).then(function(){return skript('beastmaster.js','AT3BEAST')}).then(function(){return window.AT3BEAST.laden(holeJson)}).then(function(){window.AT3BEAST._ui.sel=-1;window.AT3BEAST.brett(zwArg());zeigeKarte();return{ok:true}});
  else if(!h)p=Promise.resolve({ok:false,warum:'keineStadt'});
- else if(art==='foreign-arena'&&!AK_AUS)p=arenaOeffnen(null).then(function(ja){var L3=ja&&M.arenen&&M.arenen.daten&&M.arenen.daten.L||[],g5=L3.filter(function(x){return x.klasse>1})[0]||L3[0];return g5?{ok:true,ziel:{liste:true,k:g5.k}}:{ok:false,warum:'keineArena'}});      // AP5: Arenaliste
+ else if(art==='foreign-arena'&&!AK_AUS)p=(AW2_AUS?Promise.resolve(null):kampfWahl().catch(function(e){console.warn('Pick a fight:',e);return null})).then(function(kw){return kw||arenaOeffnen(null).then(function(ja){var L3=ja&&M.arenen&&M.arenen.daten&&M.arenen.daten.L||[],g5=L3.filter(function(x){return x.klasse>1})[0]||L3[0];return g5?{ok:true,ziel:{liste:true,k:g5.k}}:{ok:false,warum:'keineArena'}})});      // AP5: Arenaliste
  else if(art==='raid-caravan'){var k=$('verkehrKnopf');if(!VERKEHR&&k&&!k.hidden&&!k.dataset.aus)k.click();
   p=new Promise(function(ok){var n=0,weit=false,leer=function(){if(weit)return ok({ok:false,warum:'keineKarawane'});weit=true;      // VB2: keine Karawane im Bild → einmal den Weltkern im weiten Umkreis fragen (6.000 Felder), ohne die Karte zu bewegen
     KERN.verkehr({x0:Math.floor(h.x)-6000,w:12000,y0:Math.max(0,Math.floor(h.y)-6000),y1:Math.floor(h.y)+6000}).then(function(a){var b=a&&a.buf||[0],L3=[];for(var i=0;i<b[0];i++){var k=1+i*9;L3.push({platz:b[k],kenn:b[k+1],x:b[k+2],y:b[k+3],m:b[k+7]})}nimm(L3,60)},leer)};
