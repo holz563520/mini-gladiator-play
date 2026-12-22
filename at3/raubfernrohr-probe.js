@@ -2,7 +2,7 @@
 // betriebe.js (RZ0), dazu einen Trupp echter 1.0-Gladiatoren, ruft AT3RAUBFERNROHR.zeige und zeigt die Antwort. Kein Spielstand.
 'use strict';
 (function(){
-var R=window.AT3RAUBFERNROHR,FP=window.AT3FANGPLATZ,BP=window.AT3BETRIEBPLATZ,BE=window.AT3BETRIEBE,$=function(i){return document.getElementById(i)},V='93af636b',SEED=563520,saat=1,H=null,C=null;
+var R=window.AT3RAUBFERNROHR,FP=window.AT3FANGPLATZ,BP=window.AT3BETRIEBPLATZ,BE=window.AT3BETRIEBE,$=function(i){return document.getElementById(i)},V='44f2b184',SEED=563520,saat=1,H=null,C=null;
 var MODULE=['data','household','management','scout','sim','benchmark','school','world','weapon-art','schild-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','arena-core','face-shots','outside-core','outside-art','outside-leader','outside-notorious','bosses-1','bosses-2','bosses-3','bosses-4','bosses-5'];
 var NAME={2:'Strand',3:'Wüste',4:'Steppe',5:'Wald',6:'Sumpf',7:'Tundra',8:'Gebirge',9:'Schnee',13:'Grasland',14:'Savanne',15:'Mittelmeer-Busch',16:'Regenwald',17:'Mangroven'};
 var HEIM={'iron-mine':8,'copper-mine':8,'tin-mine':7,'silver-mine':8,'gold-wash':13,'sulphur-pit':3,quarry:4,'marble-quarry':15,woodcutter:5,'resin-tapper':5,charcoal:5,fisher:13,'sea-fishery':2,'reed-cutter':6,'peat-cut':6,'salt-pan':2,hunter:5,trapper:9,'olive-grove':15,vineyard:15,'sheep-farm':4,'cattle-ranch':14};

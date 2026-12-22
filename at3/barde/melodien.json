@@ -89,6 +89,28 @@
     {"toene": [[60,57,53,57],[55,57,55,55]], "akkorde": ["F","G"]}],
    "refrain": [
     {"toene": [[64,64,60,64],[62,60,59,59]], "akkorde": ["C","G"]},
-    {"toene": [[57,60,62,60],[59,57,55,55]], "akkorde": ["F","G"]}]}
+    {"toene": [[57,60,62,60],[59,57,55,55]], "akkorde": ["F","G"]}]},
+  "western": {"name": "Western, the Long Stare", "bpm": 86, "stil": "western", "vorspiel": "Am Am", "hoechstens": 58,
+   "strophe": [
+    {"toene": [[57,60,59,57],[55,57,52,52]], "akkorde": ["Am","Em"]},
+    {"toene": [[57,60,62,60],[59,57,59,59]], "akkorde": ["Am","E"]},
+    {"toene": [[60,60,64,62],[60,59,57,57]], "akkorde": ["F","Am"]},
+    {"toene": [[57,59,60,57],[56,53,52,52]], "akkorde": ["Dm","E"], "danach": "E"},
+    {"toene": [[57,60,59,57],[55,57,52,52]], "akkorde": ["Am","Em"]},
+    {"toene": [[57,60,62,60],[59,57,59,59]], "akkorde": ["Am","E"], "danach": "E"}],
+   "refrain": [
+    {"toene": [[64,64,62,60],[62,60,59,59]], "akkorde": ["Am","G"]},
+    {"toene": [[59,59,60,56],[57,52,57,57]], "akkorde": ["E","Am"], "danach": "Am"}]},
+  "westerngalopp": {"name": "Western, at a Gallop", "bpm": 130, "stil": "western", "galopp": true, "vorspiel": "Am Am F E", "hoechstens": 58,
+   "strophe": [
+    {"toene": [[57,60,59,57],[55,57,52,52]], "akkorde": ["Am","Em"]},
+    {"toene": [[57,60,62,60],[59,57,59,59]], "akkorde": ["Am","E"], "danach": "E"},
+    {"toene": [[60,60,64,62],[60,59,57,57]], "akkorde": ["F","Am"]},
+    {"toene": [[57,59,60,57],[56,53,52,52]], "akkorde": ["Dm","E"], "danach": "Am Am F E"},
+    {"toene": [[57,60,59,57],[55,57,52,52]], "akkorde": ["Am","Em"]},
+    {"toene": [[57,60,62,60],[59,57,59,59]], "akkorde": ["Am","E"], "danach": "E"}],
+   "refrain": [
+    {"toene": [[64,64,62,60],[62,60,59,59]], "akkorde": ["Am","G"]},
+    {"toene": [[59,59,60,56],[57,52,57,57]], "akkorde": ["E","Am"], "danach": "Am Am"}]}
  }
 }
