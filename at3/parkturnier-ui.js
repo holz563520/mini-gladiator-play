@@ -123,7 +123,7 @@ function endSatz(l){var s;if(l.art==='gast')s=tx('e.gast',{park:pname(l.park),ga
 function kampf(o,T,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=true;var D=null;
  return laden(o.json).then(function(){return Promise.all([o.anschluss(),o.kern.glaDaten({turnier:T.q})])}).then(function(r){var KA=r[0];D=r[1];
   if(!D||!D.a||!D.b||!D.a.g||!D.b.g)throw new Error('no data');
-  var A=KA.auftrag(D.q+'#'+D.n,D.seed>>>0,teams(D),tx('k.titel',{gast:D.gastName||pname(D.gast)}));
+  var A=KA.auftrag(D.q+'#'+D.n,D.seed>>>0,teams(D),tx('k.titel',{gast:D.gastName||pname(D.gast)}));var Gl=root.AT3SPIEL&&root.AT3SPIEL.glad;if(KA.eigenPlatz)A.platz=KA.eigenPlatz(Gl,(Gl&&Gl.wseed>>>0)+(D.gast|0));      // KP6
   return modus==='kampf'?KA.fenster(A,{basis:'',v:o.V,pause:o.pause,weiter:o.weiter}):KA.rechne(A,'',o.V)}).then(function(erg){UI.laeuft=false;
   var B=ergebnisBefehl(D,erg);UI.fertig[D.q+'#'+D.n]=1;o.kern.befehl('parkTurnierKampf',B);var s=satz(D,B);o.info(s);if(o.sprich)o.sprich(s);return B},
   function(e){UI.laeuft=false;delete UI.modus[T.q];var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){if(root.console)console.warn('Park tournament:',e);o.info(tx('k.fehler',{e:x}))}return null})}

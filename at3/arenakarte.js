@@ -88,7 +88,9 @@ function kaderVon(w,d){var k=d.k|0,hk=d.hk|0,s=d.s|0,S=M.SCHULE.schule(w,hk,s);i
   Z.geburt={k:K.geburt.k,ort:marke('o'+K.geburt.k,K.geburt.ort)};Z.herkunft={k:hk,ort:marke('o'+hk,S.ort)};Z.schule={k:hk,s:s,art:S.art,name:marke('s'+hk+'.'+s,S.name)};
   B={};for(x in K.besitzer)B[x]=K.besitzer[x];B.titel=marke(ziel(B,hk),B.titel);Z.besitzer=B;
   return{nr:nr,name:K.name,waffe:K.waffe,z:M.SCHULE.zeilen(w,Z),b:M.ARENAPROG.bilanz(w,hk,s,nr,t0,tot)}})}}
-function antwort(w,d){if(AUS)return Promise.resolve(null);return bereit(w).then(function(t){return d.was==='liste'?liste(w,d):d.was==='karte'?karte(w,d,t):d.was==='kader'?kaderVon(w,d):null})}
+// KP6: Baustil der Arena für den Kampfplatz innen
+function platz(w,d){var v=M.ARENAPARK.von(w,d.k|0);return v?{klasse:v.klasse,stil:v.stil}:null}
+function antwort(w,d){if(AUS)return Promise.resolve(null);return bereit(w).then(function(t){return d.was==='liste'?liste(w,d):d.was==='karte'?karte(w,d,t):d.was==='kader'?kaderVon(w,d):d.was==='platz'?platz(w,d):null})}
 
 // ══ Anzeige (Hauptkern) ══
 // o = {frage(d) → Promise, json, esc, glad() → Meldung der Gladiatoren, heim() → {x, y} oder null, nach (Element, dahinter steht das Fenster), fa() → Promise (fremdarena-ui.js geladen),

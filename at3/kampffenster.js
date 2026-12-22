@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='d39ae87d';
+var BUILD='3f8d7464';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -66,8 +66,15 @@ var BUILD='d39ae87d';
    }catch(e){EN.fehler.push(d+': '+e.message);}}));
   }catch(e){EN.fehler.push('index: '+e.message);}
   await bgP;EN.ms=Math.round(performance.now()-t0);}
+ // KP6 (KAMPFPLATZ_FAHRPLAN.md): Trägt der Auftrag platz {klasse, stufe, stil, spiele, seed}, bekommt arena.js beim Laden die drei Anschlüsse aus kampfplatz.js, und die Kulisse wird schon gemalt, während 1.0 lädt.
+ // Nur Bild: Feld, Zufall und Ausgang bleiben gleich. Ohne platz (Überfall, Hahn, alte Aufzeichnung), mit ?kp=0 oder bei jedem Fehler steht die Arena aus 1.0.
+ let KP=null;
+ async function kampfplatz(){await 0;const P=eltern&&eltern.AT3Kampf&&eltern.AT3Kampf.offen&&eltern.AT3Kampf.offen.platz;if(!P||/[?&]kp=0(?![0-9])/.test(location.search))return;
+  await hole('kampfplatz');const K=window.AT3KAMPFPLATZ,w=K.wahl(P);if(K.aus(w,location.search))return;const vor=K.male(w,{v:'?v='+V});
+  const r=await fetch('../arena.js?v='+V),t=r.ok&&K.einsetzen(await r.text());if(!t)throw Error('Anschluss in arena.js fehlt');
+  blob.arena=URL.createObjectURL(new Blob([t+'\n//# sourceURL=kp/arena.js'],{type:'text/javascript'}));KP={w,vor};}
  // WS7: Waffe des Tages (waffe-des-tages.js) samt Texten daneben laden; fehlt sie, bleibt die Karte von 1.0
- Promise.all([englisch(),new Promise(ok=>{const s=document.createElement('script');s.src='waffe-des-tages.js?v='+V;s.onload=()=>ok(window.AT3WDT&&window.AT3WDT.bereit);s.onerror=ok;document.head.appendChild(s);})]).then(()=>DATEIEN.forEach((n,i)=>{const s=document.createElement('script');s.async=false;s.src=blob[n]||'../'+n+'.js?v='+V;
+ Promise.all([englisch(),kampfplatz().catch(e=>console.warn('KP6',e)),new Promise(ok=>{const s=document.createElement('script');s.src='waffe-des-tages.js?v='+V;s.onload=()=>ok(window.AT3WDT&&window.AT3WDT.bereit);s.onerror=ok;document.head.appendChild(s);})]).then(()=>DATEIEN.forEach((n,i)=>{const s=document.createElement('script');s.async=false;s.src=blob[n]||'../'+n+'.js?v='+V;
   s.onload=()=>{fertig++;balken();if(blob[n])URL.revokeObjectURL(blob[n]);if(i===DATEIEN.length-1)setTimeout(bereit,0);};s.onerror=()=>fehler(n+' konnte nicht geladen werden');document.body.appendChild(s);}));
 
  // ---------- Nach dem Laden: Ludus wie die Testversionen (aufstellung-ui.js, Testteil), dann „bereit“ ----------
@@ -85,6 +92,7 @@ var BUILD='d39ae87d';
   // G9d4d: Gesprochenes ebenfalls mit englischen Begriffen (Moderator-Sätze mit Verletzungen, Körperteilen aus 1.0-Daten)
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   {const F=M.faceShot,m=F&&F.paint;if(m)F.paint=function(g,w,h,o,t){return m.call(this,g,w,h,o&&o.g&&o.g.dokCross&&!o.crossEyes?{...o,crossEyes:true}:o,t);};}      // KH5: Hirngeschädigte vom Behandlungsstuhl schielen auch in den Großaufnahmen
+  if(KP)KP.steht=window.AT3KAMPFPLATZ.starte(M,KP.w,{vor:KP.vor}).catch(e=>console.warn('KP6',e));      // KP6: neue Kulisse, sobald sie gemalt ist
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
  window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;if(d.auftrag&&d.auftrag.modus==='hahn'){hahnkampf(d.auftrag);return;}if(d.auftrag&&d.auftrag.modus==='fang'){fangkampf(d.auftrag);return;}Promise.all([loewe(d.auftrag),hahn(d.auftrag),wegelager(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);}).catch(e=>fehler(e&&e.message||e));}});
  // WL7 (WEGELAGERER_FAHRPLAN.md): Auftrag mit Feld wl = Kampf auf dem Kartenstück: Boden, Karren und Ochsen vor dem Kampf malen (wegkampf.js); sonst wird nichts davon geladen

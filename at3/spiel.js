@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='d39ae87d', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='3f8d7464', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1442,7 +1442,7 @@ function arenaFenster(modus){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q
  function fin(){ARENA_OFFEN=false;if(window.AT3SPIEL.angetippt==='arena')arenaKarte(true)}
  Promise.all([anschluss(),KERN.glaDaten({arena:1})]).then(function(r){var KA=r[0];D=r[1];if(!D||(modus==='kampf'&&!D.termin))throw new Error('no data');
   var a={id:modus==='kampf'?'arena-'+D.termin.id:'arena-wahl-'+Date.now(),modus:modus,kader:D.kader.map(function(k){return{g:k.g}}),auf:D.auf,orte:D.orte,heute:D.heute,lern:D.lern,gold:D.gold,
-   seed:modus==='kampf'?D.termin.seed:1,termin:D.termin};
+   seed:modus==='kampf'?D.termin.seed:1,termin:D.termin};if(modus==='kampf')a.platz=KA.eigenPlatz(GLAD,WSEED);      // KP6: eigene Arena von innen
   return KA.fenster(a,{basis:'',v:V,pause:arenaPause,weiter:arenaWeiter})}).then(function(erg){
   if(modus==='wahl'&&erg&&erg.termin){var T=erg.termin,P={};D.kader.forEach(function(k){P[String(k.g.id)]=k.pid});
    var ids=(T.gids||[]).map(function(g){return P[g]}).filter(Boolean);if(!ids.length)return;
@@ -1469,7 +1469,7 @@ function arenaFrage(){var A=GLAD&&GLAD.arena,T=A&&A.termin;if(!T||ARENA_OFFEN||$
 function arenaNurErgebnis(){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q.remove();arenaWeiter()}ARENA_OFFEN=true;$('weltInfo').textContent=t('arena.rechnet');var D=null;
  function fin(){ARENA_OFFEN=false;if(window.AT3SPIEL.angetippt==='arena')arenaKarte(true)}
  Promise.all([anschluss(),KERN.glaDaten({arena:1})]).then(function(r){var KA=r[0];D=r[1];if(!D||!D.termin)throw new Error('no data');
-  return KA.arena({id:'arena-'+D.termin.id,seed:D.termin.seed,kader:D.kader.map(function(k){return k.g}),auf:D.termin.auf||D.auf,offer:D.termin.offer,heute:D.heute,lern:D.lern},'',V)}).then(function(erg){fin();
+  return KA.arena({id:'arena-'+D.termin.id,seed:D.termin.seed,kader:D.kader.map(function(k){return k.g}),auf:D.termin.auf||D.auf,offer:D.termin.offer,heute:D.heute,lern:D.lern,platz:KA.eigenPlatz(GLAD,WSEED)},'',V)}).then(function(erg){fin();
   if(!erg)return;if(erg.fehler){$('weltInfo').textContent=erg.fehler==='unfit'?t('arena.unfit',{n:erg.name}):t('arena.nein.nobody2');arenaAuto='';return}
   arenaSenden(D,erg);BERICHT={erg:erg,id:D.termin.id,label:D.termin.label,skulls:D.termin.skulls};arenaBericht();
   var txt=t(erg.gewonnen?'arena.sieg':'arena.niederlage',{g:erg.praemie|0});$('weltInfo').textContent=txt;sprich(txt)},

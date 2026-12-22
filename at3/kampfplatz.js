@@ -5,7 +5,8 @@
 //    Beim Umschalten wird die alte Kulisse samt Speicher freigegeben (sonst klebt der Publikumskern sie wieder unter die Zuschauer).
 //  · Kampffenster: starte(M,wahl) legt die Bilder in den Kampf. Bis sie da sind oder bei einem Fehler bleibt die alte Arena stehen. Im laufenden Kampf nur fertige Bilder, Bewegtes nur bei Einzug, Urteil und Sieg.
 // Spielregeln: keine Wirkung. Feld bleibt das Oval aus sim.js; M.missionBackdrop bleibt leer (sonst würde das Feld eckig). Publikum: Bildchen, Haltungen und eigener Kern aus 1.0, nur die Sitzplätze sind neu.
-// Noch nicht im Spiel angeschlossen (kommt mit KP6). Ansehen: node tools/kp-bild.cjs <id> alles. Zahlen sind Vorschläge (Regel 11). Notausschalter (ab KP6): ?kp=0 und ?kp1=0 bis ?kp5=0.
+// Angeschlossen in kampffenster.js (KP6): der Auftrag trägt platz {klasse, stufe, stil, spiele, seed}, ohne platz bleibt die Arena aus 1.0. Gemalt wird schon, während 1.0 noch lädt (male).
+// Ansehen: node tools/kp-bild.cjs <id> alles. Zahlen sind Vorschläge (Regel 11). Notausschalter ?kp=0 (alle) und ?kp1=0 bis ?kp5=0 (aus).
 (function(G){
 'use strict';
 var ARBEITER=typeof G.importScripts==='function'&&typeof G.document==='undefined';
@@ -71,13 +72,17 @@ if(ARBEITER)G.onmessage=function(e){var w=e.data;Promise.resolve().then(function
 
 // ── Kampffenster ──
 // o: {basis (Pfad zu dist/at3/), v ('?v=…'), schrift}. Ergebnis: Versprechen auf {ms,mb,leute,teile} oder null (alte Arena bleibt)
-function starte(M,w,o){o=o||{};ende(M);var basis=new URL(o.basis||'.',G.location.href).href,v=o.v||'';
- return new Promise(function(gut){var W;try{W=new Worker(basis+'kampfplatz.js'+v)}catch(e){gut(null);return}
-  M.arenaPlatzKern=W;function fertig(x){W.terminate();if(M.arenaPlatzKern===W)M.arenaPlatzKern=null;gut(x)}
+// male: nur zeichnen lassen (geht vor dem Laden von 1.0) → {kern, bilder: Versprechen auf die Bilder oder null}. starte nimmt es als o.vor entgegen oder malt selbst.
+function male(w,o){o=o||{};var basis=new URL(o.basis||'.',G.location.href).href,v=o.v||'',R={kern:null};
+ R.bilder=new Promise(function(gut){var W;try{W=R.kern=new Worker(basis+'kampfplatz.js'+v)}catch(e){gut(null);return}
+  function fertig(x){W.terminate();R.kern=null;gut(x)}
   W.onerror=function(e){console.warn('Kampfplatz:',e.message);fertig(null)};
-  W.onmessage=function(e){var r=e.data;if(r.leer||r.fehler){if(r.fehler)console.warn('Kampfplatz:',r.fehler);fertig(null);return}lege(M,w,r);
-   fertig({ms:r.ms,leute:M.arenaPlaetze.liste.length,plaetze:r.plaetze.length,teile:r.leben.length})};
-  W.postMessage(Object.assign({},w,{basis:basis,v:v,schrift:o.schrift||SCHRIFT}))})}
+  W.onmessage=function(e){var r=e.data;if(r.fehler)console.warn('Kampfplatz:',r.fehler);fertig(r.leer||r.fehler?null:r)};
+  W.postMessage(Object.assign({},w,{basis:basis,v:v,schrift:o.schrift||SCHRIFT}))});return R}
+function starte(M,w,o){o=o||{};ende(M);var V=o.vor||male(w,o);M.arenaPlatzKern=V;
+ return V.bilder.then(function(r){if(M.arenaPlatzKern!==V)return null;M.arenaPlatzKern=null;if(!r)return null;lege(M,w,r);
+  return{ms:r.ms,leute:M.arenaPlaetze.liste.length,plaetze:r.plaetze.length,teile:r.leben.length}})}
+function aus(w,q){var e=LISTE.filter(function(a){return a.id===w.id})[0];return new RegExp('[?&]kp'+(e?e.nr:'')+'?=0(?![0-9])').test(q||'')}
 var SCHRIFT='fonts/at3-text-vt323.woff';
 // Zwei Größen (gemessen 22.12.2026): das feine Bild bei jedem Bild zu verkleinern kostet das Drei- bis Achtfache. Nah das feine Bild ohne Glätten, weiter weg eine einmal sauber verkleinerte Fassung (KLEIN).
 var KLEIN=.72;
@@ -103,8 +108,8 @@ function lege(M,w,r){var TOP=MASS.OBEN/2,leute=null,ganzK=null,grundK=halb(r.gru
   if(!ruhig)teile(c,true);c.restore()};
  M.arenaPlatzMB=function(){return+([r.grund,r.vorn,grundK,vornK,leute,ganzK].concat(r.bilder).reduce(function(s,b){return s+(b?b.width*b.height*4:0)},0)/1048576).toFixed(1)};
  M.arenaPlatzFrei=function(){[r.grund,r.vorn,vornK,leute,ganzK].concat(r.bilder).forEach(function(b){if(b&&b.close)b.close()});grundK.width=1}}
-function ende(M){if(M.arenaPlatzKern){M.arenaPlatzKern.terminate();M.arenaPlatzKern=null}if(M.arenaPlatzFrei)M.arenaPlatzFrei();M.arenaKulisse=M.arenaPlaetze=M.arenaVorn=M.arenaPlatzFrei=M.arenaPlatzMB=null}
+function ende(M){if(M.arenaPlatzKern){if(M.arenaPlatzKern.kern)M.arenaPlatzKern.kern.terminate();M.arenaPlatzKern=null}if(M.arenaPlatzFrei)M.arenaPlatzFrei();M.arenaKulisse=M.arenaPlaetze=M.arenaVorn=M.arenaPlatzFrei=M.arenaPlatzMB=null}
 
-var API={LISTE:LISTE,STILE:STILE,MASS:MASS,wahl:wahl,einsetzen:einsetzen,melde:melde,besetzen:besetzen,starte:starte,ende:ende,hilfe:hilfe};
+var API={LISTE:LISTE,STILE:STILE,MASS:MASS,wahl:wahl,einsetzen:einsetzen,melde:melde,besetzen:besetzen,male:male,aus:aus,starte:starte,ende:ende,hilfe:hilfe};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;G.AT3KAMPFPLATZ=API;
 })(typeof self!=='undefined'?self:this);

@@ -101,18 +101,21 @@ function satz(D,B){var Z=D.zug,n=D.kader.length,p6=Z.s!=null,s=p6?tx(B.sieger===
  D.kader.forEach(function(k){if(k.g)nm[String(k.g.id)]=k.g.name});var tote=B.einheiten.filter(function(u){return u.tot}).map(function(u){return nm[u.key]||'?'});
  if(tote.length)s+=' '+tx('fa.tote',{namen:tote.join(', ')});if(B.gtot.length)s+=' '+tx('fa.gtot',{n:B.gtot.length});return s}
 
+// KP6 (KAMPFPLATZ_FAHRPLAN.md): welche Arena man im Kampf sieht: Klasse nach Ortsgröße (G4–G7), Stufe, Baustil wie auf der Weltkarte, Kampftag voller. Nur Bild
+function platzVon(Z,ws,stil){return{klasse:kl((Z.gr|0)-3,1,4),stufe:Z.s==null?0:Z.stufe|0,stil:stil||'stein',spiele:Z.dop?1:0,seed:(ws^Math.imul((Z.k|0)+1,0x9e3779b1))>>>0}}
+function inDerGrube(t){return t.s!=null&&(t.gr|0)===4&&(t.stufe|0)===1&&!(root.location&&/[?&]kp1?=0(?![0-9])/.test(root.location.search||''))}
 // ── Kampf eines fälligen Zugs: o = {kern (befehl, glaDaten), anschluss(), json, V, pause, weiter, info(text), sprich(text), ruhm(n), wseed} ──
 function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=true;var D=null,ws=0,KA=null;
  return laden(o.json).then(stufeLaden).then(function(){return Promise.all([o.anschluss(),o.kern.glaDaten({fremd:q})])}).then(function(r){KA=r[0];D=r[1];
-  if(!D||!D.zug||!D.kader||!D.kader.length)throw new Error('no data');return D.zug.s==null?null:herkunft(D.zug.k,D.zug.gk,D.zug.s,root.AT3SPIEL&&root.AT3SPIEL.glad)}).then(function(H){if(H)D.her=H.L;ws=o.wseed!=null?o.wseed>>>0:0;var T=teams(D,ws);if(!T.rot.length)throw new Error('nobody');
-  var A=KA.auftrag(q,D.zug.seed,T,D.zug.s==null?tx('fa.titel.kampf',{ort:D.zug.ort}):tx('f6.titel.kampf',{schule:D.zug.schule||tx('f6.rot0',{ort:D.zug.ort}),arena:D.zug.arena||D.zug.ort}));
+  if(!D||!D.zug||!D.kader||!D.kader.length)throw new Error('no data');return Promise.all([D.zug.s==null?null:herkunft(D.zug.k,D.zug.gk,D.zug.s,root.AT3SPIEL&&root.AT3SPIEL.glad),kartenFrage({was:'platz',k:D.zug.k})])}).then(function(x){var H=x[0];D.stil=x[1]&&x[1].stil;if(H)D.her=H.L;ws=o.wseed!=null?o.wseed>>>0:0;var T=teams(D,ws);if(!T.rot.length)throw new Error('nobody');
+  var A=KA.auftrag(q,D.zug.seed,T,D.zug.s==null?tx('fa.titel.kampf',{ort:D.zug.ort}):tx('f6.titel.kampf',{schule:D.zug.schule||tx('f6.rot0',{ort:D.zug.ort}),arena:D.zug.arena||D.zug.ort}));A.platz=platzVon(D.zug,ws,D.stil);
   return modus==='kampf'?KA.fenster(A,{basis:'',v:o.V,pause:o.pause,weiter:o.weiter}):KA.rechne(A,'',o.V)}).then(function(erg){UI.laeuft=false;
   var B=ergebnisBefehl(D,erg);UI.fertig[q]=1;o.kern.befehl('fremdErgebnis',B);if(B.sieger===0&&o.ruhm)o.ruhm(SIEG_RUHM);
   var s=satz(D,B);o.info(s);if(o.sprich)o.sprich(s);return B},
   function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){if(root.console)console.warn('Away fixture:',e);o.info(tx('fa.fehler',{e:x}))}return null})}
 function frageOffen(){var d=root.document;return !d||!!(d.getElementById('fremdFrage')||d.getElementById('turnierFrage')||d.getElementById('angriffFrage')||d.getElementById('arenaFrage'))}
 // AP6: Kampfansage in der Frage bei der Ankunft: beide Seiten mit Herkunft und Besitzer. Steht sofort da, Namen und Geburtsorte kommen nach, sobald die Kerne geantwortet haben
-function ansageKopf(t,es){return'<b>'+es(tx('f6.frage',{arena:t.arena||t.ort}))+'</b><br>'+(t.spaet?'<span class="leise">'+es(tx('f6.spaet'))+'</span><br>':'')+'<div class="fa-ansage">'+ansageSeiten(t,null,null,es)+'</div><b>'+
+function ansageKopf(t,es){return'<b>'+es(tx('f6.frage',{arena:t.arena||t.ort}))+'</b><br>'+(inDerGrube(t)?'<span class="leise">'+es(tx('fa.grube'))+'</span><br>':'')+(t.spaet?'<span class="leise">'+es(tx('f6.spaet'))+'</span><br>':'')+'<div class="fa-ansage">'+ansageSeiten(t,null,null,es)+'</div><b>'+
  es(tx(t.dop?'f6.dop':'f6.gold',{gold:t.preis}))+'</b><br><span class="leise">'+es(tx('fa.frage.leise',{n:t.ids.length}))+'</span><br>'}
 function mannZeile(n,ort,es){return'<li>'+es(tx(ort?'f6.mann':'f6.mann0',{name:n,ort:ort}))+'</li>'}
 function ansageSeiten(t,D,R,es){var B=D?trupp(D.kader):[],rot=t.schule?tx('f6.rot',{schule:t.schule,ort:t.gort||t.ort}):tx('f6.rot0',{ort:t.ort});
@@ -125,7 +128,7 @@ function melden(G,o){if(!an(G))return;var t=null;(G.fa.zug||[]).forEach(function
  laden(o.json).then(function(){if(UI.laeuft||frageOffen()||UI.fertig[t.q])return;o.pause();var doc=root.document,d=doc.createElement('div'),es=o.esc;d.id='fremdFrage';d.className='arena-frage';
   if(t.s!=null)stil();d.innerHTML='<div class="arena-frage-box'+(t.s!=null?' fa-park':'')+'">'+(t.s!=null?ansageKopf(t,es):'<b>'+es(tx('fa.frage',{ort:t.ort}))+'</b><br><span class="leise">'+es(tx('fa.frage.leise',{n:t.ids.length}))+'</span><br>')+
    '<button class="knopf" data-wahl="kampf">'+es(tx('fa.ansehen'))+'</button> <button class="knopf" data-wahl="ergebnis">'+es(tx('fa.nurerg'))+'</button></div>';
-  doc.body.appendChild(d);if(t.s!=null)ansageFuellen(d,t,G,o);if(o.sprich)o.sprich(t.s!=null?tx('f6.frage',{arena:t.arena||t.ort}):tx('fa.frage',{ort:t.ort}));
+  doc.body.appendChild(d);if(t.s!=null)ansageFuellen(d,t,G,o);if(o.sprich)o.sprich(t.s!=null?tx('f6.frage',{arena:t.arena||t.ort})+(inDerGrube(t)?' '+tx('fa.grube'):''):tx('fa.frage',{ort:t.ort}));
   [].forEach.call(d.querySelectorAll('[data-wahl]'),function(b){b.onclick=function(){d.remove();o.weiter();kampf(o,t.q,b.dataset.wahl)}})},function(e){if(root.console)console.warn('Away fixture:',e)})}
 
 // ── Stadtansicht: Zeilen im Kopf, Auswahl, Befehl ──
@@ -229,6 +232,6 @@ function malen(){var F=UI.F;if(!F)return;var o=F.o,G=glad(o),e=o.esc,el=F.el,h='
 function neu(){if(UI.F&&UI.F.el&&!UI.F.el.hidden)malen()}
 
 var FU={AUS:AUS,SIEG_RUHM:SIEG_RUHM,WERTE:WERTE,WAFFEN:WAFFEN,an:an,istArena:istArena,hatArena:hatArena,preis:preis,kaempfer:kaempfer,gegner:gegner,trupp:trupp,teams:teams,ergebnisBefehl:ergebnisBefehl,satz:satz,
- kampf:kampf,melden:melden,zeilen:zeilen,kader:kader,befehlFuer:befehlFuer,zeigen:zeigen,zu:zu,neu:neu,herkunft:herkunft,karteStufen:karteStufen,NEU:NEU,AP6:AP6,laden:laden,tx:tx,_ui:UI};
+ kampf:kampf,platzVon:platzVon,inDerGrube:inDerGrube,melden:melden,zeilen:zeilen,kader:kader,befehlFuer:befehlFuer,zeigen:zeigen,zu:zu,neu:neu,herkunft:herkunft,karteStufen:karteStufen,NEU:NEU,AP6:AP6,laden:laden,tx:tx,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=FU;else root.AT3FREMDARENAUI=FU;
 })(typeof self!=='undefined'?self:this);

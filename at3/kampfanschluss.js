@@ -8,7 +8,7 @@
 'use strict';
 var KA={VERSION:1,kern:null,warte:{},nr:0};
 // L3 (LOEWE_FAHRPLAN.md): Notausschalter ?l3=0 der AT3-Seite an Kampfkern und Kampffenster weiterreichen (Löwen dort ohne Abreißen und Gesicht abziehen)
-function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|gs4|gs5|th2|th5b?|koennen|arm1|tf2?|tf4a|hu[139]?|ml2?)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
+function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|gs4|gs5|th2|th5b?|koennen|arm1|tf2?|tf4a|hu[139]?|ml2?|kp[1-5]?)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
 var WILD={bear:1,bull:1,cat:1};      // TF2a: Tiere, die nur nach fangtier.js kämpfen
 var HERKUNFT_ARTEN=['schule','dorf','stadt','burg','hafen','wildnis','labor'];
 
@@ -138,7 +138,11 @@ KA.fenster=function(auftrag,opt){
    else if(d.art==='fehler'&&!laeuft){/* Rahmen zeigt die Meldung mit Zurück-Knopf; ✕ bleibt */}}
   G.addEventListener('message',hoer);
   try{opt.pause&&opt.pause();}catch(e){}
-  huelle.appendChild(rahmen);if(!auftrag.modus||auftrag.wieder)huelle.appendChild(ab);/* G9d2: die Arena hat den ◀-Knopf der 1.0-Aufstellung, kein ✕ darüber */D.body.appendChild(huelle);KA.offen={auftrag:auftrag.id,rahmen:rahmen};}));};
+  huelle.appendChild(rahmen);if(!auftrag.modus||auftrag.wieder)huelle.appendChild(ab);/* G9d2: die Arena hat den ◀-Knopf der 1.0-Aufstellung, kein ✕ darüber */D.body.appendChild(huelle);KA.offen={auftrag:auftrag.id,rahmen:rahmen,platz:auftrag.platz||null};}));};
+
+// KP6 (KAMPFPLATZ_FAHRPLAN.md): Feld platz {klasse, stufe, stil, spiele, seed} am Auftrag = welche Arena man sieht (kampfplatz.js wahl). Nur Bild, kein Rechenkern liest es.
+// Eigene Arena nach ihrem Ausbau (Meldung der Gladiatoren, arena.anlage aus attraktion.js): Great Amphitheatre oder Sand Pit. seed: Weltseed
+KA.eigenPlatz=function(glad,seed){var a=glad&&glad.arena&&glad.arena.anlage;return a&&/^amphi/.test(a.typ||'')?{klasse:4,stufe:5,stil:'stein',spiele:0,seed:seed>>>0}:{klasse:1,stufe:2,stil:'stein',spiele:0,seed:seed>>>0};};
 
 // ---------- WS4 (WAFFEN_FAHRPLAN.md): Feld wk im Kampfergebnis ----------
 // wk = {kills:[{id, opfer, art}]}: id = Waffe eines eigenen Kämpfers (Team 0), opfer = Name des toten Gegners, art wie im Kampf (human, dog, lion …). Töter und Waffe kommen

@@ -17,9 +17,9 @@ function ganz(v){v=Math.floor(+v);return v>0?v:0}
 function streu(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
 
 // ══════ Kopf aus Auftrag und Ergebnis (reine Rechnung, auch in Node) ══════
-// Auftrag auf eine Form bringen: arena {kader:[g], auf, offer, heute, lern}, frei {spec}
-function form(a){if(a.spec)return{art:'frei',id:a.id,seed:a.seed>>>0,titel:a.titel||'',spec:a.spec};var t=a.termin;
- return{art:'arena',id:a.id,seed:a.seed>>>0,kader:(a.kader||[]).map(function(k){return k.g&&k.g.body?k.g:k}),auf:t?t.auf||a.auf:a.auf,offer:t?t.offer:a.offer,heute:a.heute|0,lern:a.lern||null}}
+// Auftrag auf eine Form bringen: arena {kader:[g], auf, offer, heute, lern}, frei {spec}; beide mit platz (KP6: die gesehene Arena, damit die Wiederholung in derselben läuft)
+function form(a){if(a.spec)return{art:'frei',id:a.id,seed:a.seed>>>0,titel:a.titel||'',spec:a.spec,platz:a.platz};var t=a.termin;
+ return{art:'arena',id:a.id,seed:a.seed>>>0,kader:(a.kader||[]).map(function(k){return k.g&&k.g.body?k.g:k}),auf:t?t.auf||a.auf:a.auf,offer:t?t.offer:a.offer,heute:a.heute|0,lern:a.lern||null,platz:a.platz}}
 function stufe(z,hs){var k=z[2],w=z[1];return k>=30||hs>=5?5:k>=15||w>=25||hs>=4?4:k>=6||w>=10||hs>=2?3:w>=1||k>=1?2:1}      // wie totenbuch.js grabstufe
 function leute(f,erg,sieg,sk){var G={},turnier=/#/.test(String(f.id));if(f.art==='arena')f.kader.forEach(function(g){G[String(g.id)]=g});else f.spec.blue.concat(turnier?f.spec.red:[]).forEach(function(u){if(u.g&&u.kind==='human')G[String(u.key)]=u.g});
  var L=[];erg.einheiten.forEach(function(u){var g=G[String(u.key)];if(!g||u.team!==0&&!turnier)return;var s=u.team===0?sieg:erg.sieger===1?1:0,c=g.ch&&Array.isArray(g.ch.z)?g.ch:{z:[0,0,0]},t=u.taten||[],n=t.filter(function(x){return x.tot}).length;
@@ -68,7 +68,7 @@ function pruefe(id){var k=KOPF[id];if(!k)return Promise.resolve('weg');if(PR[id]
 function sichern(k){return tx('readwrite',function(s){s.put(k,k.id)}).catch(function(e){M.fehler=String(e&&e.message||e)})}
 function zeige(id){var k=KOPF[id];if(!k)return Promise.reject(new Error('no record'));return Promise.all([ANS(),holeAuftrag(id)]).then(function(x){var KA=x[0],f=x[1],S=root.AT3SPIEL,uhr=function(an){try{S&&S.uhrHalt&&S.uhrHalt(an)}catch(e){}};
   var a={id:'wieder-'+f.id,seed:f.seed,wieder:{kern:k.kern,auf:k.auf,fuehrer:k.fuehrer,tag:k.tag+1,soll:{sieger:k.sieger,zeit:k.zeit,tot:k.einheiten.filter(function(u){return u.tot}).map(function(u){return u.key})}}};
-  if(f.art==='arena'){a.modus='kampf';a.kader=f.kader.map(function(g){return{g:g}});a.auf=f.auf;a.heute=f.heute;a.lern=f.lern;a.gold=0;a.orte=null;a.termin={id:f.id,seed:f.seed,offer:f.offer,auf:f.auf,label:f.offer.label,skulls:f.offer.skulls}}else a.spec=f.spec;
+  if(f.art==='arena'){a.modus='kampf';a.kader=f.kader.map(function(g){return{g:g}});a.auf=f.auf;a.heute=f.heute;a.lern=f.lern;a.gold=0;a.orte=null;a.termin={id:f.id,seed:f.seed,offer:f.offer,auf:f.auf,label:f.offer.label,skulls:f.offer.skulls}}else a.spec=f.spec;if(f.platz)a.platz=f.platz;
   return KA.fenster(a,{basis:'',v:V,pause:function(){uhr(true)},weiter:function(){uhr(false)}})}).then(function(r){if(r&&r.wieder&&!r.gleich){k.stand='alt';PR[id]=Promise.resolve('alt');sichern(k)}return r})}
 
 // ══════ Zum Toten finden ══════
