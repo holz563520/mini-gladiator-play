@@ -1,0 +1,74 @@
+{
+ "format": "at3-diebe-en",
+ "hinweis": "Texte der Phase TD (TASCHENDIEB_FAHRPLAN.md). Je Schritt ein eigener Abschnitt. td0: Können, Stufen, Anweisungen, Gründe der Chance und die 40 Gegenstände [Name, Zeile], Schlüssel wie in daten/diebe.json. Alles Vorschläge (Regel 11).",
+ "td0": {
+  "koennen": "Light Fingers",
+  "stufe": ["Not a Thief", "The Beard", "The Leg", "The Pilgrim", "The Nobleman", "Nobody"],
+  "wie": {
+   "easy": ["Easy marks", "Only people looking the other way."],
+   "anyone": ["Anyone", "Everybody has pockets."],
+   "big": ["Big purses", "Nearly twice the loot. They hold on tighter."]
+  },
+  "grund": {
+   "grund": "Everyone gets lucky",
+   "hand": "His hands",
+   "wach": "Their eyes",
+   "abgelenkt": "Distracted",
+   "gierig": "Big purse, tight grip"
+  },
+  "lage": {
+   "barde": "listening to the bard",
+   "feilschen": "haggling",
+   "maler": "watching the painter",
+   "kopf": "admiring a shrunken head"
+  },
+  "was": {
+   "ok": "Got it",
+   "leer": "Nothing but fingers",
+   "entwischt": "Seen. Not caught.",
+   "erwischt": "Caught. Repeatedly."
+  },
+  "dinge": {
+   "glass-eye": ["Glass eye", "Still looking."],
+   "love-letter": ["Half a love letter", "The angry half."],
+   "key": ["Key to something important", "Somewhere else."],
+   "lucky-foot": ["Someone’s lucky foot", "Lucky for someone else."],
+   "small-hand": ["A smaller pickpocket’s hand", "Still holding on."],
+   "tooth": ["A tooth", "Not his. He checked."],
+   "loaded-die": ["A loaded die", "Always lands on six. So did the last owner."],
+   "shopping-list": ["Shopping list", "Rope, shovel, flowers."],
+   "spare-nose": ["Spare nose", "For formal occasions."],
+   "sea-air": ["Jar of sea air", "Opened once. Never again."],
+   "harbour-map": ["Map of the harbour", "Shows the pub, and some water."],
+   "hook": ["Hook, hand-sized", "One careful owner. One careless shark."],
+   "ship-bottle": ["Ship in a bottle", "The crew has stopped knocking."],
+   "rope-end": ["Short piece of rope", "It was longer before the trial."],
+   "medal": ["Medal for bravery", "He found it. On someone brave."],
+   "arrowhead": ["Arrowhead", "Collected with his shoulder."],
+   "whistle": ["Guard’s whistle", "For calling help. He is the help."],
+   "ear-necklace": ["Necklace of ears", "A good listener."],
+   "last-words": ["Last words, written in advance", "Two spelling mistakes. Too late now."],
+   "turnip": ["Turnip with a face", "The family resemblance is strong."],
+   "boiled-egg": ["Boiled egg", "Still warm. Nobody asks why."],
+   "cowbell": ["Cowbell", "The cow went quietly."],
+   "scarecrow-button": ["Scarecrow’s button", "He wants it back."],
+   "thumb": ["Thumb in a thimble", "The thimble is undamaged."],
+   "bent-nail": ["Bent nail", "Load-bearing, until today."],
+   "coffin-string": ["Coffin maker’s string", "Somebody has already been measured."],
+   "tiny-anvil": ["Very small anvil", "For very small mistakes."],
+   "recipe": ["Secret recipe", "Step four is an apology."],
+   "sausage": ["Half a sausage", "The other half won."],
+   "taster-spoon": ["Food taster’s spoon", "Used twice. By two people."],
+   "stamp": ["Official stamp", "It only says DENIED."],
+   "tax-receipt": ["Tax receipt", "He paid. He has told everyone."],
+   "school-report": ["School report", "Shows promise. Mostly threats."],
+   "saint-finger": ["Finger of a saint", "The saint had fourteen. Business is good."],
+   "pocket-urn": ["Pocket urn", "Uncle travels light these days."],
+   "prayer": ["Unanswered prayer", "Returned to sender."],
+   "wedding-ring": ["Wedding ring", "It was in the pocket. Interesting."],
+   "gold-toothpick": ["Gold toothpick", "Used. That is the expensive part."],
+   "own-portrait": ["Miniature of himself", "He kisses it goodnight."],
+   "other-purse": ["Somebody else’s purse", "Small world. Smaller purse."]
+  }
+ }
+}
