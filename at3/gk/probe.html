@@ -15,9 +15,9 @@ button,input,select{font:inherit;color:inherit}button{background:none;border:0;m
 @media(max-width:760px){.gk-zoom{bottom:auto;top:76px}.gk-stufen{bottom:222px;left:50%;width:max-content}.gk-stufen button{padding:0 8px}.ohne .gk-stufen{bottom:16px}}
 </style></head><body><div id="welt"><canvas tabindex="0" aria-label="World map: drag to turn, wheel or pinch to zoom, tap a realm to open its ruler"></canvas></div>
 <details id="kopf"><summary>Probe: Globuskarte</summary><form><label for="seed">Seed</label><input id="seed"><label for="stufe">Stufe</label><select id="stufe"></select><label for="x">Feld x</label><input id="x" inputmode="numeric"><label for="y">Feld y</label><input id="y" inputmode="numeric"><button>Zeigen</button></form><p id="mess"></p></details>
-<script src="gk.js?v=6292e78c"></script><script>
+<script src="gk.js?v=895b5db9"></script><script>
 (async () => { 'use strict';
-const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), CARTHAGO = 628366010, V = '6292e78c', zahl = n => { const v = q.get(n); return v == null || v === '' || !isFinite(+v) ? null : +v };
+const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), CARTHAGO = 628366010, V = '895b5db9', zahl = n => { const v = q.get(n); return v == null || v === '' || !isFinite(+v) ? null : +v };
 const seedVon = s => /^\d+$/.test(s) ? (+s) >>> 0 : [...s].reduce((a, c) => Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0, 2166136261), roh = q.get('seed') || '' + CARTHAGO, seed = /^carthago$/i.test(roh) ? CARTHAGO : seedVon(roh), reiche = q.get('reiche') !== '0', leiste = reiche && q.get('leiste') !== '0';
 await GK.laden('', V === '__' + 'BUILD__' ? '' : V);
 $('stufe').innerHTML = GK.STUFEN.map((s, i) => `<option value="${i}"${i > GK.stMax + 1 ? ' disabled' : ''}>${s.bruch}${i > GK.stMax + 1 ? ' (kommt mit GK6)' : ''}</option>`).join('');
