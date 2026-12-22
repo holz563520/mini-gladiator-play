@@ -1,5 +1,777 @@
 {
- "_info": "BG5 (GEFAENGNIS_FAHRPLAN.md): was die gefangenen Bosse sagen, gelesen von bossrede.js. Stufe 4 (noch leer, bis dahin reden diese Bosse mit bossrede-en.json). bosse: je Kennung art (Redeweise, nur zum Schreiben), lispel:1 (gemeinsame Sätze werden gelispelt), allein:1 (gemeinsame Sätze nur, wenn er keine zwei eigenen hat, weil sie nicht zu seiner Redeweise passen) und je Thema eine Satzliste. paare: Bosse, die sich kennen; rede = Wortwechsel der Reihe nach, für die Zelle, ohne Ortsangaben. Platzhalter {wer} {ort} {waffe} {tage} {wunde} {nachbar}; {wer} und {nachbar} können Frauen sein, also nie he oder she dazu. Höchstens 110 Zeichen, Zwischenrufe 60. Streichen ist jederzeit erlaubt.",
- "bosse": {},
- "paare": []
+ "_info": "BG5 (GEFAENGNIS_FAHRPLAN.md): was die gefangenen Bosse sagen, gelesen von bossrede.js. Stufe 4. bosse: je Kennung art (Redeweise, nur zum Schreiben), lispel:1 (gemeinsame Sätze werden gelispelt), allein:1 (gemeinsame Sätze nur, wenn er keine zwei eigenen hat, weil sie nicht zu seiner Redeweise passen) und je Thema eine Satzliste. paare: Bosse, die sich kennen; rede = Wortwechsel der Reihe nach, für die Zelle, ohne Ortsangaben. Platzhalter {wer} {ort} {waffe} {tage} {wunde} {nachbar}; {wer} und {nachbar} können Frauen sein, also nie he oder she dazu. Höchstens 110 Zeichen, Zwischenrufe 60. Streichen ist jederzeit erlaubt.",
+ "bosse": {
+  "riese": {
+   "art": "Huge, slow, friendly. Short sentences. Everything is small and breaks.",
+   "allein": 1,
+   "ankunft": [
+    "Door is small. Door was small. Now door is fine.",
+    "I ducked. I always duck. Then I stand up too early."
+   ],
+   "reden": [
+    "I never counted the people. I counted the door frames. The door frames hit back.",
+    "The overseer said, “If you like stones so much, take one home.” I liked all of them.",
+    "People ask how the air is up here. I pick them up and show them. Then it’s quiet.",
+    "I had a pet once. Small, brown, very brave. Maybe it was a horse."
+   ],
+   "kampf": [
+    "{wer} hit my knee. Everybody hits my knee. It’s what they can reach.",
+    "I fell down. It took a while. I had time to think about lunch.",
+    "My {wunde} hurts. The news only just got up here.",
+    "Somebody shouted “Timber!” I looked round for the tree."
+   ],
+   "waffe": [
+    "{waffe} knocks once. After that there’s no door. And nobody home.",
+    "Four of you carried off my hammer. It was sweet. Like ants with a ham.",
+    "Keep the hammer. If I need one, I’ll use a guard."
+   ],
+   "zelle": [
+    "I lie down, my feet are in the next cell. The next cell says good night to them.",
+    "Nice room. I’m wearing it."
+   ],
+   "pfahl": [
+    "Good post. Is it holding me, or am I holding it? Better nobody moves.",
+    "I can see all of you. Even the one behind the wall. Put your trousers on."
+   ],
+   "zurueck": [
+    "Down the stairs. I know. Bang. … Every time. Bang.",
+    "Is the show over? The little ones were nice. I only stepped on one."
+   ],
+   "zwischenruf": [
+    "Small song. I’ll take two.",
+    "Put the little one in front. He can’t see.",
+    "I’m not standing up. I’m sitting down."
+   ],
+   "eigenlied": [
+    "In the song I fall like a tree. No. Trees don’t say “ouch” first.",
+    "Song is short. I’m long. They left out my legs."
+   ],
+   "nachbar": [
+    "{nachbar} knocked on the wall. I knocked back. Now it’s one big cell.",
+    "The one next door is small and shouts. I put my bowl over it. Now it’s quiet."
+   ]
+  },
+  "witwe": {
+   "art": "Purrs. Every man is a future husband, every husband a future funeral.",
+   "ankunft": [
+    "What a charming gate. My third husband had one just like it. He’s under it.",
+    "I always wear black to a new place. It saves changing later."
+   ],
+   "reden": [
+    "Seven weddings, seven funerals, and I only ever paid for one cake. It keeps.",
+    "The families got the fingers back. I kept the rings. I’m not a monster.",
+    "You look tired. Do you eat well? Sleep well? Own land?",
+    "My fifth died of a broken heart. I still have it somewhere. It’s labelled."
+   ],
+   "kampf": [
+    "{wer} swept me off my feet. The last seven who did that are compost.",
+    "I’ve never been beaten by a stranger before. Shouldn’t we at least be engaged?"
+   ],
+   "waffe": [
+    "{waffe} holds a man closer than any priest can. And it never asks where I was."
+   ],
+   "zelle": [
+    "A cold bed, bare walls and nobody talking. It’s just like my second marriage."
+   ],
+   "pfahl": [
+    "Chained to something tall that doesn’t speak. Dearly beloved, we are gathered here again."
+   ],
+   "zurueck": [
+    "Walk me to my door, then. No further. The ones who came in are still in."
+   ],
+   "zwischenruf": [
+    "Is the tall one single? Is he coughing yet?",
+    "Slower. Give a man time to regret something.",
+    "Throw the bouquet! No, not that one. That one works."
+   ],
+   "eigenlied": [
+    "Seven husbands, and the song only has room for six. His mother will be furious."
+   ]
+  },
+  "rotbart": {
+   "art": "The beard is a household. He speaks on its behalf.",
+   "ankunft": [
+    "Search me if you like. But nobody searches the beard. The last guard is still in there.",
+    "Heads down, lads, we’re going in. … I’m talking to the lice."
+   ],
+   "reden": [
+    "I haven’t shaved since my first murder. It was the barber, so that settled itself.",
+    "There’s a bird living in the beard. He pays no rent, but he warns me about soup.",
+    "One bone for every man I’ve killed. When I nod, it sounds like very polite applause.",
+    "I lost a comb in here last spring. And the fellow who was holding it."
+   ],
+   "kampf": [
+    "{wer} pulled the beard. The BEARD. I’ve seen wars with better manners.",
+    "I was winning, right up to the moment I stood on my own chin."
+   ],
+   "waffe": [
+    "{waffe} trimmed everybody but me. That’s what I call discretion."
+   ],
+   "zelle": [
+    "There’s a draught in this cell. The lice have complained. In writing. It itches."
+   ],
+   "pfahl": [
+    "Chain me, not the beard. The beard is innocent. The beard was only a witness."
+   ],
+   "zurueck": [
+    "Good. The beard needs its rest. It’s been holding me up all evening."
+   ],
+   "zwischenruf": [
+    "Hear that rattle? That’s the bones clapping.",
+    "Who threw the egg? The bird thinks it’s his now.",
+    "Louder! There’s lice at the back who can’t hear."
+   ],
+   "eigenlied": [
+    "The beard never went down. I went down. The beard arrived later, with dignity."
+   ]
+  },
+  "baer": {
+   "art": "Insists he is a real bear and explains bears to everybody, mostly wrongly.",
+   "ankunft": [
+    "GRRR! … That’s bear for “good evening”. I’m a bear. Bears talk. It’s been looked into.",
+    "Is this a cave? It’s a cave. Right. Wake me in spring."
+   ],
+   "reden": [
+    "I’m not a man in a bearskin. I’m a bear with a man’s face. It happens. It’s the diet.",
+    "I strangled a bear once, with my bare hands. As a bear. It was a family matter.",
+    "In the wild we eat berries, fish and anybody who says, “You’re not a bear.”",
+    "I told my gang bears don’t howl at the moon. They told me bears don’t drink beer. Fair enough."
+   ],
+   "kampf": [
+    "{wer} didn’t even play dead! It’s the one thing everybody knows about bears!",
+    "I stood up on my hind legs to look bigger. I’m told that’s just called standing."
+   ],
+   "waffe": [
+    "{waffe} is a paw. It comes off. Plenty of bears have one that comes off."
+   ],
+   "zelle": [
+    "Dark, damp, smells of wet fur. Nobody told me you’d kept my old room.",
+    "{tage} of hibernation, and somebody brings me breakfast. The woods were never like this."
+   ],
+   "pfahl": [
+    "A dancing bear, on a chain. There’s your proof. Nobody does this to a man. … Do they?"
+   ],
+   "zurueck": [
+    "Good. Four months and a blanket. Don’t rattle the door."
+   ],
+   "zwischenruf": [
+    "In the woods they throw honey. Just a thought.",
+    "That’s not growling. That’s the harmony.",
+    "Don’t run! It only makes us curious."
+   ],
+   "eigenlied": [
+    "“The man in the bearskin”? What man? WHERE?"
+   ]
+  },
+  "puppenmacher": {
+   "art": "Soft, tender, calls everyone “darling” and takes their measurements.",
+   "ankunft": [
+    "Such lovely cheekbones on your guards. Are they using them?",
+    "Don’t tug at the chain, darling. Something might come undone. Possibly you."
+   ],
+   "reden": [
+    "I give every one of them a smile. Most of them never had one before.",
+    "My guests never argue, never age and never leave. I dust them on Fridays.",
+    "You’re a thirty-eight across the shoulders. I’m only saying, darling. I’m always only saying.",
+    "People tell me my dolls look alive. How kind. They did try so hard."
+   ],
+   "kampf": [
+    "{wer} took me apart in a few strokes. No pattern, no pins. Butchery, darling.",
+    "Whoever stitched up my wounds used a sailor’s knot. I’ve had to do them all again."
+   ],
+   "waffe": [
+    "{waffe} goes in without a sound. It’s the coming out that needs a cloth."
+   ],
+   "zelle": [
+    "It’s rather empty in here. I could fill it with friends. I’d only need a few friends."
+   ],
+   "pfahl": [
+    "Upright, tied at the back, stared at all day. So that’s what it’s like on the shelf."
+   ],
+   "zurueck": [
+    "Careful on the stairs, darling. Porcelain chips. People only bounce."
+   ],
+   "zwischenruf": [
+    "Hold still at the back. I’m measuring.",
+    "Smile! Or I’ll come down and do it for you.",
+    "Look, he moves his mouth almost like a real one."
+   ],
+   "eigenlied": [
+    "They’ve sung the wrong number of dolls. Count the audience again, darling."
+   ]
+  },
+  "pirat": {
+   "art": "Refuses to notice that he is on land.",
+   "ankunft": [
+    "Permission to come aboard? … Nobody’s answering. Right, then it’s my ship.",
+    "Fine hull. A bit stony. Does she float? … Has anybody ever checked?"
+   ],
+   "reden": [
+    "I made prisoners walk the plank on dry land. They fell a foot and a half. It hurt their pride.",
+    "My ship sank, so I robbed the coast instead. A coast is only a ship that’s given up.",
+    "Three gold teeth. One for every ship I’ve captained. All lying on the sea bed. The ships, I mean.",
+    "Ninety men overboard in my time. Thirty of them on purpose."
+   ],
+   "kampf": [
+    "{wer} boarded me on land! From the front! I’d been watching the sea the whole time.",
+    "A captain goes down with his ship. I hadn’t got one. I went down anyway, out of respect.",
+    "They call it the Battle of {ort}. I call it running aground."
+   ],
+   "waffe": [
+    "{waffe} never minded salt water. Blood, now. Blood’s murder on the edge."
+   ],
+   "zelle": [
+    "Below deck, no window, and the biscuits have lodgers. Best cabin I ever had."
+   ],
+   "pfahl": [
+    "Lashed to the mainmast! Somebody take the wheel, I’ve only got my knees."
+   ],
+   "zurueck": [
+    "Back to the brig. Mind the swell. … What do you mean, that’s only me?"
+   ],
+   "zwischenruf": [
+    "Man overboard! … No? Shall I throw one?",
+    "That’s no shanty! Nobody’s drowned yet!",
+    "Who’s steering this town? We’re drifting!"
+   ],
+   "eigenlied": [
+    "I never surrendered! I took the flag down because it needed a wash."
+   ]
+  },
+  "tribun": {
+   "art": "Barks orders. Punishes every tenth of anything.",
+   "ankunft": [
+    "Eyes front! Who’s in command here? … You? I give it until Thursday.",
+    "I’ve counted your guards. Ten. You’d only ever need nine."
+   ],
+   "reden": [
+    "I ordered my legion to mutiny. They refused. So I had them punished for disobedience.",
+    "Every tenth man, that’s the rule. Then I looked at the other nine. They seemed upset.",
+    "The legate loved his eagle. I brought the two of them closer together. With nails.",
+    "I could have been emperor. Good pay. But nobody’s ever left the job on foot."
+   ],
+   "kampf": [
+    "{wer} attacked without orders. I’d have given some. Nobody asked.",
+    "I led from the rear, as an officer should. Then somebody turned us round.",
+    "{ort} was a tactical withdrawal. I withdrew from consciousness."
+   ],
+   "waffe": [
+    "{waffe} was the only soldier I ever had who went exactly where I pointed."
+   ],
+   "zelle": [
+    "Cell inspected. One man, unshaven, shouting at a bucket. I’ve put him on report."
+   ],
+   "pfahl": [
+    "At ease? In these chains? I’ve never stood so straight in my life."
+   ],
+   "zurueck": [
+    "Dismissed! … No, you first. I can’t actually move until you do."
+   ],
+   "zwischenruf": [
+    "You’re out of step! And you’re sitting down!",
+    "Every tenth note, step forward! You know why!",
+    "Who ordered that chorus? Name and rank!"
+   ],
+   "eigenlied": [
+    "Treason! That verse is about me, and I didn’t sign it!"
+   ]
+  },
+  "schwarzritter": {
+   "art": "Grim guardian. Nothing hurts, nothing was lost, everything was a draw.",
+   "ankunft": [
+    "I was not brought in. I permitted the building to come closer.",
+    "A narrow door. I approve. From now on nobody gets through it. … After you."
+   ],
+   "reden": [
+    "I guarded one bridge for eleven years. Nobody ever told me about the ford.",
+    "One man gave an arm to cross my bridge. Then the other. He wasn’t even going anywhere.",
+    "A hundred and forty coats of arms, all painted over in black. My shield is mostly paint now.",
+    "My lady married another man. I’ve worn black ever since. So has she, since the Tuesday."
+   ],
+   "kampf": [
+    "{wer} and I drew. One of us is in a cell and one of us isn’t. Details.",
+    "My {wunde}? Barely used it anyway."
+   ],
+   "waffe": [
+    "{waffe} has never once touched the ground. I have. I break its fall."
+   ],
+   "zelle": [
+    "I’ve taken up position at the cell door. Nobody has got past. Least of all me."
+   ],
+   "pfahl": [
+    "This pole is now defended. Go round. … No, further round."
+   ],
+   "zurueck": [
+    "I’m not retreating. I’m guarding the cell from the inside."
+   ],
+   "zwischenruf": [
+    "Nobody gets past this verse!",
+    "Is that all? Throw a bigger cabbage!",
+    "Come up here and boo, coward!"
+   ],
+   "eigenlied": [
+    "“He fell”, it says. I leaned. On the ground. With my full weight."
+   ]
+  },
+  "wolfsfuerst": {
+   "art": "A proud wolf. Behaves like a dog and denies it.",
+   "ankunft": [
+    "I smell twelve guards, two rats and a sausage. Let’s start with the sausage.",
+    "I don’t do collars. I don’t do leads. … Is that a blanket? Is that for me?"
+   ],
+   "reden": [
+    "Raised by wolves. Mother was strict. No howling with your mouth full.",
+    "In the end the wolves asked me to leave. They said I was lowering the tone.",
+    "Houses make you weak. I burned down forty to prove it. Everyone who ran out looked very fit.",
+    "I’m nobody’s dog. I just happened to be at the door when you came home."
+   ],
+   "kampf": [
+    "{wer} looked me in the eye and said “Down”. I’m still furious that I went.",
+    "I showed my belly. Where I come from, that ends a fight. Here it seems to be a target."
+   ],
+   "waffe": [
+    "{waffe}? I’d have used my teeth. But people said it looked untidy."
+   ],
+   "zelle": [
+    "I turned round three times and then lay down. Don’t put that on the sign."
+   ],
+   "pfahl": [
+    "Tied to a post outside while everybody does their shopping. I know how this looks."
+   ],
+   "zurueck": [
+    "Back already? One more round. Just to that wall. And that corner. And that other corner."
+   ],
+   "zwischenruf": [
+    "AWOOO! … Sorry. It was the high note.",
+    "Throw a stick. I won’t fetch it. But throw it.",
+    "The tenor has a limp. I’d start with him."
+   ],
+   "eigenlied": [
+    "Wolves don’t sing about losing. They go home and blame the rabbit."
+   ]
+  },
+  "menschenfresser": {
+   "art": "A gourmet and a gracious host. The menu is people.",
+   "ankunft": [
+    "Good evening. Table for one, please. By the guards, if possible.",
+    "I’ve met your gatekeeper. Charming. A little lean, but he’d do for a stew."
+   ],
+   "reden": [
+    "Nobody in town is missing. I know exactly where they all are. Some took two days.",
+    "I’ve written a cookbook. It has one chapter. It’s called “Guests”.",
+    "One should never play with one’s food. I ask about its family. Then I know how many plates.",
+    "They say you are what you eat. Then I’m a baker, two monks and a very tough notary."
+   ],
+   "kampf": [
+    "{wer} is tough. I’m saying that as a cook.",
+    "I fought on an empty stomach. It was horrible. I’d never felt so alone."
+   ],
+   "waffe": [
+    "Wash {waffe} by hand, please. Any hand. I usually had a few lying about."
+   ],
+   "zelle": [
+    "The bread is dry, the soup is thin, and the man who brings it looks delicious."
+   ],
+   "pfahl": [
+    "So many people, and all of them out of reach. So this is what they call a diet."
+   ],
+   "zurueck": [
+    "Back to my room? What a pity. I was just choosing."
+   ],
+   "zwischenruf": [
+    "You there, with the thighs. Do come closer.",
+    "The fat one’s in good voice. That’s the butter.",
+    "Enough vegetables! Where’s the main course?"
+   ],
+   "eigenlied": [
+    "“He ate the entire village.” Slander. I left the mayor. He was off."
+   ]
+  },
+  "haeuptling": {
+   "art": "Roars everything like a war speech, above all the small household matters. The ancestors comment.",
+   "allein": 1,
+   "ankunft": [
+    "RAAARGH! THAT MEANS HELLO! IT ALSO MEANS EVERYTHING ELSE!",
+    "I CAME! I SAW! I DID NOT SEE THE STEP!"
+   ],
+   "reden": [
+    "I UNITED THREE TRIBES! THREE THROWS, THREE CHIEFS! WE WERE DONE BEFORE LUNCH!",
+    "MY MEN SAY I KILLED A THOUSAND! I SAY TWO HUNDRED! I’M A MODEST MAN! I’M FAMOUS FOR IT!",
+    "THE ANCESTORS WATCH ME DAY AND NIGHT! EVEN IN THE BATH! I HAVE GIVEN UP THE BATH!",
+    "MY ROAR KILLED MY FATHER-IN-LAW! MY MOTHER-IN-LAW ROARED BACK! I MOVED TO ANOTHER VALLEY!",
+    "TODAY I SHALL DARN A SOCK! THE SOCK SHALL KNOW FEAR!"
+   ],
+   "kampf": [
+    "{wer} FOUGHT WELL! THE ANCESTORS CHEERED! THEY WERE SUPPOSED TO BE ON MY SIDE!",
+    "WE LAY IN AMBUSH FOR HOURS! SOMEHOW THEY KNEW WE WERE THERE!",
+    "I FELL LIKE A CHIEFTAIN! SLOWLY, AND ON TOP OF MY OWN MEN!"
+   ],
+   "waffe": [
+    "{waffe} ALWAYS FLEW STRAIGHT! IT JUST WANTED TO GET AWAY FROM ME!",
+    "I THREW MY AXE! THEN I HAD NO AXE! NOBODY WARNS YOU ABOUT THAT!",
+    "BRING ME MY AXE! I ONLY WANT TO SHOW YOU SOMETHING! STAND OVER THERE!"
+   ],
+   "zelle": [
+    "I HAVE CONQUERED THIS CELL! FROM THE INSIDE!",
+    "THE RAT HAS MOVED OUT! HE LEFT A NOTE!"
+   ],
+   "pfahl": [
+    "A POLE! IN MY VILLAGE THIS IS WHERE WE HANG THE WASHING! AND THE OTHER CHIEFS!",
+    "I SHALL SING OF MY FATHERS! THERE WERE THREE! MOTHER WAS A BUSY WOMAN!"
+   ],
+   "zurueck": [
+    "TO THE CELL! CHAAARGE! … SLOWER! I’VE GOT A STITCH!",
+    "GOOD NIGHT! … WHY IS EVERYBODY AWAKE?"
+   ],
+   "zwischenruf": [
+    "THIS IS THE QUIET PART!",
+    "WHY ARE THE BIRDS FALLING DOWN?",
+    "DORMIUS MOVED! I’M A HEALER!"
+   ],
+   "eigenlied": [
+    "I DID NOT SCREAM WHEN I FELL! I WAS ALREADY SCREAMING!",
+    "THE ANCESTORS SAY IT’S ALL TRUE! I AM GETTING NEW ANCESTORS!"
+   ],
+   "nachbar": [
+    "{nachbar} HAS LOST A SPOON! I SHALL FIND IT! I SHALL BURN DOWN WHOEVER TOOK IT!",
+    "MY NEIGHBOUR HAD NO TRIBE! NOW WE ARE A TRIBE! I WAS ELECTED CHIEF! IT WAS CLOSE!"
+   ]
+  },
+  "knochenmann": {
+   "art": "Dry and cheerful. Flesh is a coat, bones are the person. The mask is his brother.",
+   "ankunft": [
+    "Clack, clack, clack. No, that’s not the chain. That’s me walking.",
+    "Two hundred and six bones, all present. Count yours now. We’ll compare when you leave."
+   ],
+   "reden": [
+    "There’s a skeleton inside you right now. Very patient fellow. I’ve told him it won’t be long.",
+    "My brother and I were never close. Now I wear him every day. He’s got so much more open.",
+    "My pile of bones grew taller than my cave. So I moved into the pile. Better light.",
+    "I can’t put on weight. I ate a whole goose once, and you could see it was a goose."
+   ],
+   "kampf": [
+    "{wer} broke three of my ribs. No matter. I’ve got spares. I’ve got other people’s spares.",
+    "They say I went to pieces. I say I was sorted."
+   ],
+   "waffe": [
+    "{waffe} never hurt a soul. It just helped people out of their meat."
+   ],
+   "zelle": [
+    "It’s nice and dry down here. Damp gets into the knees. Mine and the ones I collect."
+   ],
+   "pfahl": [
+    "Leave me hanging out here for a year. Nobody will notice the difference."
+   ],
+   "zurueck": [
+    "Carry me by the ribs. Everybody does. They’re practically handles."
+   ],
+   "zwischenruf": [
+    "Lovely drum. Whose kneecap is that?",
+    "Nice skull, sir. Are you using it?",
+    "Clack! That’s applause. I can only afford one."
+   ],
+   "eigenlied": [
+    "“Weak in the bones”, it says. I’m nothing but bones. Where else would I be weak?"
+   ]
+  },
+  "hirschkoenig": {
+   "art": "Majestic, in constant trouble with his antlers and his mating call.",
+   "ankunft": [
+    "HROOOH! … Thank you. The left antler’s through. Now everybody push on the right one.",
+    "Kneel before the King of the Forest! And mind the lamp. … It was an ugly lamp."
+   ],
+   "reden": [
+    "I hunted the hunters until there were none left. Then it got quiet. I miss their silly hats.",
+    "Sixteen points on this crown. Ten hunters a point. I like things to add up.",
+    "In autumn I’m not myself. In autumn I’m much louder, and I pick fights with trees.",
+    "Eleven years I’ve been giving the mating call. So far, one moose. We’ve stayed in touch."
+   ],
+   "kampf": [
+    "{wer} and I locked horns. Well. I brought the horns.",
+    "I charged with my head down. Magnificent. You can’t see a thing that way."
+   ],
+   "waffe": [
+    "{waffe} was purely ceremonial. It was a very long ceremony. Few guests got home."
+   ],
+   "zelle": [
+    "I can lie down, or I can wear the crown. The cell won’t allow both."
+   ],
+   "pfahl": [
+    "Somebody’s hung washing on my antlers. A king does not notice. … Are those socks dry?"
+   ],
+   "zurueck": [
+    "Left a bit. Down a bit. Left. … Just leave me in the doorway. I’ll live here."
+   ],
+   "zwischenruf": [
+    "HROOOH! … Was anybody interested?",
+    "The lutist’s in season. You can hear it.",
+    "No sudden clapping. I bolt."
+   ],
+   "eigenlied": [
+    "“A stag at bay”, it says. I was not at bay. I was in the ditch."
+   ]
+  },
+  "seehexe": {
+   "art": "Gloomy prophet. Always right, never useful. Consults a snake.",
+   "ankunft": [
+    "The snake’s known for weeks that I’d end up here. She let me pack for the beach.",
+    "I smell salt. No? Then one of your guards has been crying. The snake says he’s got reason to."
+   ],
+   "reden": [
+    "I sang, and forty ships came. Not one of them looked at the rocks. I was good that night.",
+    "My husband went fishing and never came home. I’ve looked for him in every fisherman since.",
+    "Give me your hand. I see a long line. A very long line. … No, that’s gravy.",
+    "The sea tells me its secrets. It’s mostly a list of names."
+   ],
+   "kampf": [
+    "The snake hissed “left”. I went left. So did {wer}. I ought to have asked whose left.",
+    "The tide turns for everyone. It might have waited until I was standing."
+   ],
+   "waffe": [
+    "{waffe} has three prongs. Past, future, and the one in the middle you’ll want to know about now."
+   ],
+   "zelle": [
+    "There’s water coming through the wall. Don’t mend it. We’re talking."
+   ],
+   "pfahl": [
+    "I sing, everybody listens, and nobody gets wrecked? Then what’s it for?"
+   ],
+   "zurueck": [
+    "The snake says we’ll meet again tomorrow. She makes it sound like bad news."
+   ],
+   "zwischenruf": [
+    "Closer. Closer. … Sorry. Force of habit.",
+    "The snake says you’ll get wet. She means now.",
+    "You, in the boots. Don’t go home by the bridge."
+   ],
+   "eigenlied": [
+    "The sailors always sang along, too. Right up to the reef."
+   ]
+  },
+  "gardehauptmann": {
+   "art": "Correct down to the last button, and for sale down to the last button.",
+   "ankunft": [
+    "Halt! Password? … You haven’t got one? And I’m the one being locked up?",
+    "One guard on the gate, and he waved us through. I’m ashamed for you. What does he charge?"
+   ],
+   "reden": [
+    "I defended the palace for nine years. Then I looted it in one night. I knew all the doors.",
+    "It wasn’t theft. It was severance pay. I severed, they paid.",
+    "They gave me a gold chain for loyalty. I sold the loyalty. The chain’s worth something.",
+    "I knew every man in that palace guard by name. It made the list so much quicker to write."
+   ],
+   "kampf": [
+    "{wer} got past me without paying. That’s never happened before.",
+    "I held the line to the very end. Then I looked round. I was the line."
+   ],
+   "waffe": [
+    "{waffe} stood guard with me for years. It never took a bribe. I put that down to the hands."
+   ],
+   "zelle": [
+    "I’ve examined the lock. Excellent work. I’d let me out for thirty coins."
+   ],
+   "pfahl": [
+    "Standing still for hours while people stare at me. I’ve trained for this all my life."
+   ],
+   "zurueck": [
+    "Changing of the guard! You go off, I go in, nobody salutes. It’s the end of an age."
+   ],
+   "zwischenruf": [
+    "Halt! Who sings there?",
+    "That one hasn’t paid! I want half!",
+    "Chins in! Stomachs in! This is a ballad!"
+   ],
+   "eigenlied": [
+    "“He betrayed his master”, it says. He never complained. He hadn’t the head for it."
+   ]
+  },
+  "amazone": {
+   "art": "Sees distances, targets and points. Finds men tiring.",
+   "ankunft": [
+    "Twelve men to bring in one woman. I’d have sent one woman.",
+    "Forty paces from the gate to the stairs. I’m not planning anything. I just like to know."
+   ],
+   "reden": [
+    "A hundred and seventeen men told me I throw like a girl. They were right. All of them, briefly.",
+    "I can hit an apple at a hundred paces. I just aim a little lower than people expect.",
+    "My mother killed three kings with one spear. I had it dug up. She’d have wanted a fourth.",
+    "Men kept asking to join us. We found work for them. Over there. In front of the straw."
+   ],
+   "kampf": [
+    "{wer} got inside my range. Nobody’s been that close since my aunt.",
+    "I had one throw left, and somebody shouted “Smile, girl!” So that was that one gone."
+   ],
+   "waffe": [
+    "{waffe} and I had an arrangement. I let go, and somebody else had a problem."
+   ],
+   "zelle": [
+    "Six paces by four. I couldn’t miss anything in here. There’s nothing here to miss."
+   ],
+   "pfahl": [
+    "Chained to a post, and they’re throwing things. Badly. Elbow up, for pity’s sake!"
+   ],
+   "zurueck": [
+    "Good. All that bad aim was giving me a headache."
+   ],
+   "zwischenruf": [
+    "Was that a throw? My grandmother spits further.",
+    "You, in the red hat. Ten points.",
+    "Aim for the lute. Breathe out. Now."
+   ],
+   "eigenlied": [
+    "It says I missed. I’ve never missed. He was standing next to what I meant."
+   ]
+  },
+  "gruenermann": {
+   "art": "A plant with a bow. Slow, patient, thinks in seasons.",
+   "ankunft": [
+    "A stone floor. Good. Stone gives up in the end. I’ve got time.",
+    "You pulled me up by the roots. At least stand me in some water."
+   ],
+   "reden": [
+    "I stood so still once that two lovers carved their names in me. It didn’t last. I kept the scar.",
+    "People talk to plants to help them grow. Nobody ever asks if we’re interested.",
+    "You only see me once the arrow’s in. Before that I’m scenery.",
+    "I never kill in spring. I’m far too busy in spring. I’ve got buds."
+   ],
+   "kampf": [
+    "{wer} cut me down. That’s all right. I’ll be back from the stump by April.",
+    "I was hiding among the leaves. Then it was October. Nobody tells you anything in the woods."
+   ],
+   "waffe": [
+    "{waffe} grew on me over the years. No, really. They needed a saw."
+   ],
+   "zelle": [
+    "There’s moss on the north wall. My cousin. We don’t talk, but it’s nice to see a face.",
+    "{tage}? That’s nothing. I’ve had yawns that took longer."
+   ],
+   "pfahl": [
+    "You cut off everything that made him a tree, and now you tie me to him. He’s very upset."
+   ],
+   "zurueck": [
+    "Back to the shade, then. Don’t wait for me. I’ll be there by Friday."
+   ],
+   "zwischenruf": [
+    "Careful. You’re standing on my aunt.",
+    "That lute used to be somebody.",
+    "Less music. More rain."
+   ],
+   "eigenlied": [
+    "Not a bad song. I’ll think it over. Ask me again when you’ve got grandchildren."
+   ]
+  },
+  "belagerer": {
+   "art": "Besieges everything, for months, with great care. Never tries the handle.",
+   "ankunft": [
+    "I’d have camped outside that gate for three months. You just opened it? Where’s the craft?",
+    "Walls ten feet thick. Lovely. Don’t tell me where the weak spot is. I want to find it myself."
+   ],
+   "reden": [
+    "I besieged a town for three months. The gate was open. There was a sign. It said “Pull”.",
+    "We tried to starve them out. By week nine we’d run out of food. They sent soup.",
+    "I’ve had hot pitch on my arm and a rock on my head. People are so rude to visitors.",
+    "I married once. Two years, four towers and a tunnel. She’d said yes in the first week."
+   ],
+   "kampf": [
+    "{wer} attacked before I’d finished digging in. Who does that? The tents weren’t even up!",
+    "My plan was to surround you. There was only me left by then. I had to run very fast.",
+    "I’d have taken {ort} by next summer. I’d already picked out a hill."
+   ],
+   "waffe": [
+    "I’d load {waffe} at breakfast and fire it by noon. You can’t hurry good work."
+   ],
+   "zelle": [
+    "I’ve started a tunnel. With the spoon. I’ll be in the next cell in nine years.",
+    "{tage}, and the wall is showing signs of weakness. So am I, but the wall doesn’t know that."
+   ],
+   "pfahl": [
+    "I’m surrounded, and they’re throwing vegetables. Sound tactics. I’d have boiled them first."
+   ],
+   "zurueck": [
+    "Withdraw to winter quarters! In good order! … It’s only the cell, I know. Let me have this."
+   ],
+   "zwischenruf": [
+    "Hold! … Hold! … NOW throw the turnip!",
+    "Higher! That note won’t clear the wall!",
+    "Sing on. I can outlast any ballad."
+   ],
+   "eigenlied": [
+    "Nine verses, and they still haven’t reached the gate. Now that’s how you do a siege."
+   ]
+  }
+ },
+ "paare": [
+  {"wer": ["witwe","menschenfresser"], "rede": [
+   ["witwe","He asked me to dinner. I told him I usually bury mine first."],
+   ["menschenfresser","A delightful woman. Seven husbands and not one recipe. Such waste."],
+   ["witwe","I am considering an eighth. He’s rather large. He’d need two plots."],
+   ["menschenfresser","She’s offered me her hand. I said I’d only just eaten."]
+  ]},
+  {"wer": ["riese","belagerer"], "rede": [
+   ["belagerer","I spent nine weeks planning how to get over that tower. Then the tower sneezed."],
+   ["riese","Little man put a ladder on me. It tickled. I waited."],
+   ["belagerer","Marvellous view from the top. I could see my whole siege going wrong."],
+   ["riese","He waved. I waved back. He was on that hand."]
+  ]},
+  {"wer": ["tribun","gardehauptmann"], "rede": [
+   ["tribun","He betrayed one palace. I betrayed an empire. He will salute first."],
+   ["gardehauptmann","He wants a salute. I’ve quoted him a price."],
+   ["tribun","I’d have had him decimated. He says there’s only one of him. That’s no excuse."],
+   ["gardehauptmann","We’re planning a mutiny. He’s going to betray me on Monday. I’ve got him down for Sunday."]
+  ]},
+  {"wer": ["pirat","seehexe"], "rede": [
+   ["pirat","That’s the voice! That’s the voice that sank my ship! … Go on, sing it again."],
+   ["seehexe","I remember that ship. It hit the rocks before I’d started. I was still clearing my throat."],
+   ["pirat","I steered straight for her. I thought she was the harbour. Same smell."],
+   ["seehexe","The snake says he’ll die at sea. He makes me tell him every night. Then he sleeps like a child."]
+  ]},
+  {"wer": ["baer","wolfsfuerst"], "rede": [
+   ["wolfsfuerst","There’s a bear over there. I barked at it half the night. It told me to shut up."],
+   ["baer","He thinks he’s a wolf. Poor fellow. Anybody can see that’s a man in a blanket."],
+   ["wolfsfuerst","I’ve marked my half of the corridor."],
+   ["baer","So I noticed. All over my boots. … My paws."]
+  ]},
+  {"wer": ["hirschkoenig","gruenermann"], "rede": [
+   ["hirschkoenig","That bush has been following me for years."],
+   ["gruenermann","He rubs his antlers on me every autumn. I never said anything. Now it’s awkward."],
+   ["hirschkoenig","The bush can talk? … How long have you been listening?"],
+   ["gruenermann","Since the moose."]
+  ]},
+  {"wer": ["haeuptling","puppenmacher"], "rede": [
+   ["haeuptling","HE MEASURED MY HEAD! HE SAYS IT’S FOR A HAT!"],
+   ["puppenmacher","Such a splendid head, darling. It only needs a few stitches. Along the mouth."],
+   ["haeuptling","HE SAYS HE CAN MAKE ME QUIET! THE ANCESTORS HAVE OFFERED TO PAY!"],
+   ["puppenmacher","The whole wing has offered to pay. I’ve never been so popular."]
+  ]},
+  {"wer": ["knochenmann","menschenfresser"], "rede": [
+   ["knochenmann","We used to work together. He did the insides, I did the rest."],
+   ["menschenfresser","The perfect colleague. He took the bones home and never once asked for gravy."],
+   ["knochenmann","He keeps telling me to eat something. I think he means it as an investment."],
+   ["menschenfresser","There’s nothing on him. I’ve seen more meat on a flute."]
+  ]},
+  {"wer": ["rotbart","amazone"], "rede": [
+   ["amazone","I could hit that bird in his beard from here. With a crust."],
+   ["rotbart","Leave the bird alone! He’s sitting on something!"],
+   ["amazone","He flinched. The man, not the bird. The bird’s got nerves."],
+   ["rotbart","She threw a crust and got three lice. They had names."]
+  ]},
+  {"wer": ["schwarzritter","belagerer"], "rede": [
+   ["schwarzritter","He wanted to cross my bridge. I told him nobody does. He put up a tent."],
+   ["belagerer","Best four months of my life. I never attacked, he never moved. Perfection."],
+   ["schwarzritter","We called it a draw."],
+   ["belagerer","The river was a foot deep. We’ve agreed not to mention that."]
+  ]},
+  {"wer": ["amazone","hirschkoenig"], "rede": [
+   ["amazone","Sixteen points on his head. That’s also what I’d give myself for hitting it."],
+   ["hirschkoenig","She keeps looking over here. I believe she’s heard the call."],
+   ["amazone","I heard it. I thought somebody had stepped on a cow."],
+   ["hirschkoenig","So she did think of me. HROOOH!"]
+  ]},
+  {"wer": ["witwe","puppenmacher"], "rede": [
+   ["puppenmacher","I did her fourth husband. I gave him such a lovely smile. She made me take it out again."],
+   ["witwe","He hadn’t smiled in nine years of marriage. I wasn’t going to let him start then."],
+   ["puppenmacher","She pays promptly and never asks about the stuffing. A true lady."],
+   ["witwe","He says I have flawless skin. I’ve told him I’m still using it."]
+  ]}
+ ]
 }
