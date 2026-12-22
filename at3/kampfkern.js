@@ -515,7 +515,9 @@ function mitBild(A){if(!A)return null;var o=Object.assign({},A);['draw','sprite'
 function holzart(M){if(!ART.w){var sw=M.weaponArt,ss=M.shieldArt;if(!sw&&imWorker)importScripts('../weapon-art.js?v='+v);if(!ss&&imWorker)importScripts('../schild-art.js?v='+v);ART.w=mitBild(M.weaponArt);ART.s=mitBild(M.shieldArt);M.weaponArt=sw;M.shieldArt=ss}return ART}
 // NG2 (ARSENAL_FAHRPLAN.md): Arsenal-Stücke (Feld modell). Der Kern malt Grundwaffen weiter ohne weapon-art.js; erst das erste Stück mit Modell lädt arsenalbild.js und den abgehängten Waffenzeichner
 G.MG&&imWorker&&(function(M){var aus=/[?&]ng2?=0(?![0-9])/.test(G.location.search);M.modellKunst=function(){return holzart(M).w};
- M.modellBild=function(it){if(aus||!it||!it.modell)return null;try{importScripts('arsenalbild.js?v='+v)}catch(e){aus=true;return null}return M.modellBild(it)}})(G.MG);
+ M.modellBild=function(it){if(aus||!it||!it.modell)return null;try{importScripts('arsenalbild.js?v='+v)}catch(e){aus=true;return null}return M.modellBild(it)};
+ // NG3: Schilde und Rüstungen ebenso, gezeichnet von arsenalruestung.js; Grundstücke malt der Kern wie bisher
+ var aus3=aus||/[?&]ng3=0(?![0-9])/.test(G.location.search);['modellSchild','modellRuestung'].forEach(function(n){M[n]=function(it){if(aus3||!it||!/^n[sr]\d{3}$/.test(it.modell))return null;try{if(!G.AT3ARSENALBILD)importScripts('arsenalbild.js?v='+v);importScripts('arsenalruestung.js?v='+v)}catch(e){aus3=true;return null}return M[n](it)}})})(G.MG);
 function leih(def,kind){return {id:'ug-leih-'+def,kind:kind||'weapon',def:def,q:0,durability:100,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},blood:0,trainingWood:true}}
 // Haltung je Bild: [Körper tiefer, Vorlage, Hand rechts x, y, Hand links x, y, Fuß rechts x, y, Fuß links x, y, Neigung]; Figurenkoordinaten von 1.0 (Boden 0, Schulter −49, Blick nach +x)
 var HALT={

@@ -27,16 +27,16 @@ const hx=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:null;
 const mix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(hx(a)||'#808080'),y=p(hx(b)||'#808080');return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('');};
 const hsh=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s);};
 // Ein Teil: Material, Grundfarbe, Platten, Kante, Besatz, Nieten, Stufe. Leder des Spiels steht in itemLook(…).metal (leatherLooks), verstärkt in .leather mit Platten .metal
-function piece(i){if(!i)return null;let lk={};try{lk=M.itemLook(i)||{};}catch{}const mat=i.material==='leather'?'leather':i.material==='medium'?'medium':'metal',q=i.q||0;
- const base=hx(mat==='medium'?lk.leather:lk.metal)||(mat==='metal'?'#9aa3a8':'#7b5a38');
- return {id:i.def||i.id,mat,q,base,plate:hx(lk.metal)||'#9aa3a8',edge:hx(lk.edge)||mix(base,'#ffffff',.35),trim:hx(lk.trim)||mix(base,'#000000',.4),dark:hx(lk.dark)||mix(base,'#000000',.5),stud:hx(lk.stud)||hx(lk.edge)||'#c9d2d6',cloth:hx(lk.cloth)};}
+function piece(i,haut=null){if(!i)return null;const NG=i.modell&&M.modellRuestung?.(i)||null;/* NG3: Arsenal-Satz */let lk={};try{lk=M.itemLook(i)||{};}catch{}const mat=i.material==='leather'?'leather':i.material==='medium'?'medium':'metal',q=i.q||0;
+ const base=hx(NG?.grund(i,haut))||hx(mat==='medium'?lk.leather:lk.metal)||(mat==='metal'?'#9aa3a8':'#7b5a38');
+ return {id:i.def||i.id,mat,q,base,plate:hx(lk.metal)||'#9aa3a8',edge:hx(lk.edge)||mix(base,'#ffffff',.35),trim:hx(lk.trim)||mix(base,'#000000',.4),dark:hx(lk.dark)||mix(base,'#000000',.5),stud:hx(lk.stud)||hx(lk.edge)||'#c9d2d6',cloth:hx(lk.cloth),...(NG?{ng:NG,stueck:i}:null)};}
 const SLOT={helm:'helm',chestplate:'chest',leftshoulder:['sh',1],rightshoulder:['sh',0],leftarm:['arm',1],rightarm:['arm',0],leftleg:['leg',1],rightleg:['leg',0]};
 const KC=new WeakMap();
 function kit(g,fresh=false){if(!g)return null;const c=KC.get(g);if(!fresh&&c&&c.when>performance.now()-500)return c.k;// kurz gemerkt: die Ausrüstung ändert sich mitten in einer Nahaufnahme nicht
  const k={helm:null,chest:null,sh:[null,null],arm:[null,null],leg:[null,null],shield:null,weapon:null,belt:null,skirt:null};
  if(!off){let items=[];try{items=M.armorItems(g)||[];}catch{}
-  for(const i of items){const sl=i.def||i.id,s=Object.hasOwn(SLOT,sl)?SLOT[sl]:null;if(!s)continue;const p=piece(i);if(!p)continue;if(Array.isArray(s))k[s[0]][s[1]]=p;else k[s]=p;}
-  try{const sh=M.gear?.(g,'shield');if(sh){let lk={};try{lk=M.itemLook(sh)||{};}catch{}k.shield={def:sh.def||'roundshield',wood:hx(lk.wood)||'#7b5a38',metal:hx(lk.metal)||'#9aa3a8',edge:hx(lk.edge)||'#c9d2d6',trim:hx(lk.trim)||'#59432f',cloth:hx(lk.cloth)||'#695c46'};}}catch{}
+  for(const i of items){const sl=i.def||i.id,s=Object.hasOwn(SLOT,sl)?SLOT[sl]:null;if(!s)continue;const p=piece(i,g.appearance?.skin);if(!p)continue;if(Array.isArray(s))k[s[0]][s[1]]=p;else k[s]=p;}
+  try{const sh=M.gear?.(g,'shield');if(sh){let lk={};try{lk=M.itemLook(sh)||{};}catch{}k.shield={def:sh.def||'roundshield',wood:hx(lk.wood)||'#7b5a38',metal:hx(lk.metal)||'#9aa3a8',edge:hx(lk.edge)||'#c9d2d6',trim:hx(lk.trim)||'#59432f',cloth:hx(lk.cloth)||'#695c46'};if(sh.modell)k.shield.stueck=sh;}}catch{}
   try{const w=M.gear?.(g,'secondary')||M.gear?.(g,'weapon');if(w){let lk={};try{lk=M.itemLook(w)||{};}catch{}k.weapon={def:w.def||'gladius',metal:hx(lk.metal)||'#a9b2b6',edge:hx(lk.edge)||'#e6ecee',trim:hx(lk.trim)||'#59432f'};if(w.modell)k.weapon.stueck=w;}}catch{}}
  // Gürtel und Schurz aus dem Gegenstand: Farben des Brustpanzers (Besatz, Nieten, Stoff), sonst Tunika in der Farbe der Figur
  const A=g.appearance||{},ch=k.chest;
@@ -52,13 +52,13 @@ function ramp(t){if(t.rp)return t.rp;const b=t.base,m=t.mat==='metal';return t.r
 function plates(t){return t.pp||(t.pp=ramp({base:t.plate,edge:t.edge,mat:'metal'}));}
 // Bildpunkt auf einem runden Glied unter dem Teil. Metall (Manica): Schienen alle 7 Rasterpunkte (3,4 cm), oben je eine Lichtkante, unten eine Schattenfuge, Glanzstreif.
 // Leder: gewickelte Riemen schräg mit Naht, Nieten ab Stufe 3. Verstärkt: Leder mit drei Metallschienen längs und Nieten.
-function px(t,ti,u,s,x,y){const R=ramp(t);ti=cl(Math.round(ti),0,5);if(ti===0)return R[0];
+function px(t,ti,u,s,x,y){const R=ramp(t);ti=cl(Math.round(ti),0,5);if(ti===0)return R[0];if(t.ng){const c=t.ng.textur(t.stueck,u,s);return c?mix(c,ti<3?'#000000':'#ffffff',[0,.34,.16,0,.1,.2][ti]):R[ti];}
  if(t.mat==='metal'){const m=((s%7)+7)%7;if(m<1)return R[1];if(m<2)return R[Math.min(5,ti+1)];if(u>-.62&&u<-.4&&ti>=3)return R[5];return R[ti];}
  if(t.mat==='leather'){const w=((s+u*5)%9+9)%9;if(w<1)return R[Math.max(1,ti-2)];if(t.q>=3&&Math.abs(u)<.18&&((s%18)+18)%18>=8&&((s%18)+18)%18<10)return t.stud;return R[ti];}
  const P=plates(t);for(const c of [-.48,0,.48])if(Math.abs(u-c)<.13){if(((s%11)+11)%11<1.2)return t.stud;return P[Math.min(5,ti+(Math.abs(u-c)<.05?1:0))];}
  return R[ti];}
 // Schulterpanzer: drei überlappende, gewölbte Schienen über dem Schultermuskel (Licht von links oben), die oberste mit Besatz; w halbe Breite in Rasterpunkten
-function pauldron(put,cx,y0,w,sd,t){if(!t)return;const R=ramp(t),L=t.mat==='medium'?plates(t):R;
+function pauldron(put,cx,y0,w,sd,t){if(!t)return;if(t.ng){t.ng.schulterNah(put,t.stueck,cx,y0,w,sd);return;}const R=ramp(t),L=t.mat==='medium'?plates(t):R;
  for(let j=2;j>=0;j--){const top=y0+j*6,hw=w*(1.04+.07*j),h=9;
   for(let y=Math.floor(top-4);y<=top+h;y++)for(let x=Math.floor(cx-hw);x<=Math.ceil(cx+hw);x++){const u=(x-cx)/hw,arc=top-4*(1-u*u);if(y<arc||Math.abs(u)>1)continue;
    const n=Math.sqrt(Math.max(0,1-u*u)),lv=.5+.5*(-.6*u+.78*n),dy=(y-arc)/(top+h-arc+1e-6);let ti=Math.round(lv*4.6+.2-dy*1.2);
@@ -96,7 +96,7 @@ function weapon(put,H,ang,k,opt={}){const w=k?.weapon;if(!w)return;const f=WF[w.
  if(f[0]==='hal')bar(shaft+4,L,1.2,M2);}
 // Schild an der Faust, von der Seite getragen: face 0 Kante … 1 von vorn. Form nach Art (Buckler … Turmschild), Holz mit Brettfugen, Metallrand, Buckel
 const SH={buckler:{r:15},smallshield:{r:25},roundshield:{r:34},scutum:{w:66,h:108},tower:{w:75,h:122}};
-function shield(put,H,k,face=.4){const s=k?.shield;if(!s)return;const f=SH[s.def]||SH.roundshield,S=PXCM,fw=cl(face,.12,1),wood=[mix(s.wood,'#000000',.45),mix(s.wood,'#000000',.2),s.wood,mix(s.wood,'#ffffff',.12)];
+function shield(put,H,k,face=.4){const s=k?.shield;if(!s)return;const f=SH[s.def]||SH.roundshield,S=PXCM,fw=cl(face,.12,1),NG=s.stueck&&M.modellSchild?.(s.stueck);if(NG){/* NG3: Arsenal-Schild, gleiche Größe wie der Grundschild derselben Art */const hh=(f.r||f.h/2)*S;NG.raster(s.stueck,put,H[0],H[1]+(f.r?0:hh*.15),hh/({buckler:8,smallshield:10,roundshield:13,scutum:14,tower:18}[s.def]||13),fw);return;}const wood=[mix(s.wood,'#000000',.45),mix(s.wood,'#000000',.2),s.wood,mix(s.wood,'#ffffff',.12)];
  const hw=(f.r||f.w/2)*S*fw,hh=(f.r||f.h/2)*S,cy=H[1]+(f.r?0:hh*.15);
  for(let y=Math.floor(cy-hh);y<=cy+hh;y++){const v=(y-cy)/hh,row=f.r?Math.sqrt(Math.max(0,1-v*v)):Math.min(1,(1-Math.abs(v))*6)*.12+.88;if(row<=0)continue;
   for(let x=Math.floor(H[0]-hw*row);x<=H[0]+hw*row;x++){const u=(x-H[0])/(hw*row||1),edge=Math.abs(u)>1-3/(hw*row+1)||Math.abs(v)>1-3/hh,lit=u<-.3&&v<.3;

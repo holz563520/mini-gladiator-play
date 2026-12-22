@@ -48,17 +48,21 @@ function torso(q,T,C,o,yaw){/* Besondere Gladiatoren (4.11.): breitere Schultern
  for(let y=80;y<H;y++){const hw=(30+(y-80)*4.4)*SW;row(y,Math.min(80,hw),C.light,sk,sh);}
  // Trapezmuskel und Schlüsselbein
  T.r(80+sx-30,88,22,1,C.light);T.r(80+sx+10,88,22,1,sh);
- if(chest){const p=M.itemLook(chest),soft=chest.material==='leather',mid=chest.material==='medium',base=mid?p.leather:p.metal,q2=chest.q||0;
+ if(chest){const p=M.itemLook(chest),soft=chest.material==='leather',mid=chest.material==='medium',base=mid?p.leather:p.metal,q2=chest.q||0,NC=chest.modell&&M.modellRuestung?.(chest);
+  if(NC){/* NG3: Brust eines Arsenal-Satzes, dieselbe Zeichnung wie an der Figur */const g0=NC.grund(chest,null);if(g0)for(let y=88;y<H;y++)row(y,Math.min(78,(38+(y-88)*3.6)*SW),mix(g0,'#ffffff',.18),g0,mix(g0,'#000000',.3));
+   q.save();q.beginPath();q.moveTo(80+sx-38*SW,88);q.lineTo(80+sx+38*SW,88);q.lineTo(80+sx+Math.min(78,(38+(H-88)*3.6)*SW),H);q.lineTo(80+sx-Math.min(78,(38+(H-88)*3.6)*SW),H);q.closePath();q.clip();NC.nahTeil(q,chest,'brust',77+sx,142,5.6*SW,5.6);q.restore();
+   for(let y=88;y<98;y++){const hw=17-(y-88)*1.5;if(hw>0)row(y,hw,C.light,sk,sh);}}
+  else{
   for(let y=88;y<H;y++){const hw=Math.min(78,(38+(y-88)*3.6)*SW);row(y,hw,mix(base,'#ffffff',.18),base,mix(base,'#000000',.3));}
   // Halsausschnitt
   for(let y=88;y<98;y++){const hw=17-(y-88)*1.5;if(hw>0)row(y,hw,C.light,sk,sh);}
   for(let x=-17;x<=17;x++)T.r(80+sx+x,88+Math.round(Math.max(0,10-Math.abs(x)*.6)),1,2,p.trim);
   if(soft){for(let x=-50;x<=50;x+=6)T.r(80+sx+x,101,2,1,p.edge);T.r(80+sx-1,100,2,FH,p.dark);if(q2>=3)for(const x of [-30,30])T.r(80+sx+x,97,3,3,p.stud);}
   else{T.r(80+sx-44,99,88,1,p.edge);T.r(80+sx-1,100,2,FH,mix(base,'#000000',.4));for(const x of [-36,-22,22,36])T.r(80+sx+x,102,2,2,p.stud||p.edge);if(mid)for(const x of [-28,28]){T.r(80+sx+x-3,94,6,FH,p.metal);T.r(80+sx+x-3,94,1,FH,p.edge);}}
-  if(q2>=5)T.r(80+sx-3,96,6,6,p.gem||p.trim);}
+  if(q2>=5)T.r(80+sx-3,96,6,6,p.gem||p.trim);}}
  else{/* nackter Oberkörper mit Schultergurt */for(let i=0;i<34;i++){T.r(80+sx-44+i*2.2,FH-2-i*.75,5,2,'#5a4128');T.r(80+sx-44+i*2.2,FH-2-i*.75,5,1,'#7b5a38');}}
  // Schulterplatten: Bildseite links ist seine rechte Schulter
- for(const [id,side] of [['rightshoulder',-1],['leftshoulder',1]]){const it=A[id];if(!it)continue;const p=M.itemLook(it),base=it.material==='medium'?p.leather:p.metal,x0=80+sx+side*56,far=side*yaw>0?.82:1;
+ for(const [id,side] of [['rightshoulder',-1],['leftshoulder',1]]){const it=A[id];if(!it)continue;const NS=it.modell&&M.modellRuestung?.(it);if(NS){NS.nahTeil(q,it,side<0?'rs':'ls',80+sx+side*56,90,4.3*(side*yaw>0?.82:1),2.7,{spiegel:side>0});continue;}/* NG3 */const p=M.itemLook(it),base=it.material==='medium'?p.leather:p.metal,x0=80+sx+side*56,far=side*yaw>0?.82:1;
   for(let y=0;y<24;y++){const hw=(26-Math.abs(y-8)*.9)*far;for(let x=-Math.ceil(hw);x<Math.ceil(hw);x++)T.r(x0+x,79+y,1,1,y<2?mix(base,'#ffffff',.3):x*side>hw*.4?mix(base,'#000000',.3):base);}
   T.r(x0-22*far,92,44*far,2,p.trim);T.r(x0-2,84,4,4,p.stud||p.edge);if(it.material==='leather')for(let x=-16;x<=16;x+=5)T.r(x0+x*far,97,2,1,p.edge);else T.r(x0-20*far,96,40*far,1,mix(base,'#000000',.35));}}
 // ---------- Kopf: eigene Fläche, damit er als Ganzes sinken und kippen kann ----------
@@ -251,8 +255,9 @@ function head(q,T,C,o,yaw,t,mood){
 
  feature=false;
  if(GS)GR.head(q,GS,mouth,tk);
- const helm=o.armor?.helm;
- if(helm){
+ const helm=o.armor?.helm,NH=helm?.modell&&M.modellRuestung?.(helm);
+ if(NH)NH.helmNah(q,helm,{cx,cy,sx,sy,yaw});/* NG3: Helm eines Arsenal-Satzes */
+ else if(helm){
   const p=M.itemLook(helm),quality=cl(Math.round(helm.q||0),0,6),soft=helm.material==='leather',hybrid=helm.material==='medium';
   const base=hybrid?p.leather:p.metal,edge=p.edge,trim=quality>=4?p.trim:mix(base,'#d8c5a0',.32);
   const ink=mix(base,'#10161b',.78),deep=mix(base,'#151d24',.56),shadow=mix(base,'#202933',.32),light=mix(base,soft?'#d8af77':'#d8e5e5',.32),shine=mix(base,'#fff3d4',.58);
