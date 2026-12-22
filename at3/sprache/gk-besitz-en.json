@@ -1,0 +1,5 @@
+{
+"owner": "Owner: {name}", "road": "On the {rang} from {a} to {b}.", "noroad": "No road leads here. The losers never asked for one.", "loading": "Asking who owns it …",
+"ludus": "Your Ludus", "ludus.witz": "Home. The mortgage agrees.", "park": "Arena Park", "posten": "Outpost", "nochmal.park": "Tap again to go there.", "nochmal.posten": "Tap again to go there.",
+"park.witz": ["Yours, including the drains.", "A second home for other people's bad days."], "posten.witz": ["Yours. The rats have not been told.", "Small, remote and entirely your fault."]
+}

@@ -1,3 +1,92 @@
-// WAS DIE DATEI TUT: Arenen, eigener Ludus, Parks und eigene Außenposten; Antippen über GK.tipp('besitz', 40, …). Das Schild „Your Ludus“ malt bis dahin schilder.js. Platzhalter aus GK0, gebaut wird es in GK41.
-// Meldet sich mit GK.teil('besitz', k => ({ … })) an; mögliche Haken: welt(), bild(t, dt), beschriften(g, belegt), auswahl(), groesse(), aus(). Alles über k steht im Kopf von gk.js.
-GK.teil('besitz', () => ({}));
+// WAS DIE DATEI TUT: Arenen und eigener Besitz auf der Globuskarte (Phase GK, GK41): Arenazeichen je Klasse, der eigene Ludus als verkleinertes echtes Spielfeldbild, weitere Parks, eigene Außenposten; Antippen nennt Klasse, Besitzer und Straße.
+// Zwei Hälften in einer Datei. Eigener kleiner Rechenkern (diese Datei als Worker, startet mit der Welt, geht nach 20 s ohne Frage schlafen): Name und Baustil aller Arenen (arenapark.js), auf Nachfrage je Stadt die echte Lage (arenaplatz.js, dieselbe wie in 1/8), Besitzer, Straße.
+//   Hauptkern: setzt fertige Bilder (bild/besitz.webp, tools/gk-besitz.cjs) auf die Karte, höchstens 90 im Bild, große zuerst.
+// Staffel wie AP9: Great Amphitheatre ab 1/4096, Blood Ring ab 1/2048, Bone Mill ab 1/1024, Sand Pit ab 1/256. Bis 1/512 rechts neben der Stadt, ab 1/256 am echten Platz. Hat die Arena keinen Platz (oder steht dort der Ludus), bleibt sie neben der Stadt.
+// Ludus auf jeder Stufe, auch auf dem Globus. Weitere Parks und Außenposten kommen aus „My Places“ (meineorte.js liste(), Arten park und posten), auf der Probeseite aus o.eigen = [{ a, x, y, name, zeile }]. Alles Eigene trägt die goldene Fahne.
+// Antippen (Rang 120, vor Posten und Spiel): Ludus → Spielfeld (Weg des Spiels), Arena → vorhandene Arenakarte und Schild am Zeichen, Park und Außenposten → Schild, zweiter Tipp fährt hin. Näher an Stadt oder Posten als am Zeichen: Die gewinnen.
+// Für andere: k.besitz.vorNamen(g) malt die Bilder unter den Namen (schilder.js ruft es zuerst) → { belegt, ort, hoch } für das Ludusschild · sichtbar() · bei(px, py) · waehle(e) · alle() Arenen (GK45 Suche) · zeige(an) Schalter (GK45 Filter). Knopf „Arenas“ des Spiels gilt mit.
+// Notausschalter ?gk41=0 (alles wie vorher), ?ap=0, ?ap0=0, ?ap9=0 (keine Arenazeichen), ?ap3=0 (Arenen immer neben der Stadt). Besitzer: GK41.
+(root => {
+'use strict';
+// ── Rechenkern ──
+if (!root.document) {
+  if (typeof root.importScripts !== 'function') return; const V = root.location.search, lade = (...d) => root.importScripts(...d.map(f => '../' + f + V)), json = f => fetch('../sprache/' + f + V).then(r => r.json()).then(j => j.texte || j);
+  lade('weltgen.js', 'at3-64.js', 'ortsnamen.js', 'orte.js', 'herrschaften.js', 'herrscher.js', 'aussenposten.js', 'arenapark.js', 'arenaplatz.js', 'bodenbild.js'); root.ON = root.AT3ORTSNAMEN;
+  const G = root.AT3WG, P = root.AT3ARENAPARK; let A, seed, w, AR, T = null;
+  const text = (k, q) => { let s = T[0][k]; if (s == null) return k; for (const x in q || {}) s = s.split('{' + x + '}').join(q[x]); return s };
+  // nächste Straße am Tor (sonst an der Stadt): Ausgang q der Stadtzelle
+  const strasse = (z, x, y) => { let b = 1e18, q = -1; const X = z % 600; for (const l of G.wegLinienFein(seed, A, X, z / 600 | 0, 16)) { if (l.see) continue; for (let i = 0; i < l.x.length; i++) { const dx = l.x[i] - x, dy = l.y[i] - y, d = dx * dx + dy * dy; if (d < b) { b = d; q = l.q } } } return q };
+  const antwort = async d => {
+    if (d.art === 'welt') { const b = d.welt; A = G.ansicht(b.byteOffset || b.buffer.byteLength !== b.byteLength ? b.slice().buffer : b.buffer); seed = d.seed >>> 0; w = { seed, A }; AR = root.AT3ARENAPLATZ.neu({ G, A, seed, stufe: root.AT3BB.stufe }); if (d.nur) return;
+      const L = []; for (let k = 0; k < A.kopf[0]; k++) { if (!P.hat(w, k)) continue; const v = P.von(w, k); L.push([k, v.klasse, v.stil[0], v.name, v.eigenart]) } root.postMessage({ art: 'arenen', L }) }
+    else if (d.art === 'lage') { for (const k of d.ks) { const t = performance.now(), l = AR.lage(k); root.postMessage({ art: 'lage', k, l: l && [l.x, l.y, l.w, l.h], ms: performance.now() - t }) } }
+    else if (d.art === 'info') { T ||= await Promise.all([json('en.json'), json('arenapark-en.json')]); const v = P.von(w, d.k), l = AR.lage(d.k), z = A.orte[d.k] & 0xffffff, p = l ? l.tor : G.ortPunkt(seed, A, z % 600, z / 600 | 0), H = root.AT3HERRSCHER, b = v.besitzer;
+      root.postMessage({ art: 'info', k: d.k, klasse: T[1]['ap.klasse.' + v.klasse] || '', besitzer: b && b.person && H ? H.titelName(b.person, text) : '', eigen: v.eigenart ? T[1]['ap.eigen.' + v.eigenart] || '' : '', z, q: strasse(z, p[0], p[1]) }) } };
+  let kette = Promise.resolve(); root.onmessage = e => { kette = kette.then(() => antwort(e.data)).catch(x => root.postMessage({ art: 'fehler', text: String(x && x.message || x), k: e.data.k, ks: e.data.ks })) }; return }
+
+// ── Anzeige ──
+const GK = root.GK; GK.teil('besitz', K => {
+  if (!GK.schalter(41)) return {};
+  const { ZF, GW, um, kl } = GK, L = K.lage, zeile = root.location.search, AN = !/[?&](ap|ap0|ap9)=0(&|$)/.test(zeile), PLATZ = !/[?&](ap3a?)=0(&|$)/.test(zeile);
+  const AB = [0, 5, 3, 2, 1], NAH = 5, NAMEN = 6, HOECHST = 90, AB_LUDUS = [0, 1, 1, 1, 2, 2, 3, 3, 4, 4], AB_ARENA = [0, 0, 0, 0, 1, 1, 1, 2, 3, 4], HALB = [0, 0, .3, .4, .55, .7, .88, 1.1], NAME = [0, 0, .13, .17, .23, .31, .39, .5];      // HALB, NAME: halbe Stadtbreite und Namensabstand wie schilder.js
+  let T = null, W = null, blatt = null, J = null, arenen = [], je = new Map(), eigen = [], wahl = null, treff = [], an = true, spielAn = true, letzt = 0, schlaf = 0, kern = null, gefragt = new Set(), tot = false; const M = { lageMs: [], fehler: [] };
+  const V = GK.v ? '?v=' + GK.v : '', hol = u => fetch(GK.basis + u + V).then(r => { if (!r.ok) throw Error(u + ' fehlt'); return r }); hol('../sprache/gk-besitz-en.json').then(r => r.json()).then(j => { T = j; K.neu = true }).catch(() => { }); if (GK.schalter(33)) hol('../sprache/gk-wege-en.json').then(r => r.json()).then(j => { W = j }).catch(() => { });
+  Promise.all([hol('bild/besitz.json').then(r => r.json()), hol('bild/besitz.webp').then(r => r.blob()).then(b => createImageBitmap(b))]).then(([j, b]) => { if (tot) return b.close(); J = j.bilder; blatt = b; K.neu = true }).catch(() => { });      // ohne Tafel bleibt das alte Ludusschild
+  const text = (k, w) => String(T?.[k] ?? k).replace(/\{(\w+)\}/g, (_, a) => w?.[a] ?? ''), eins = (k, n) => { const A = T?.[k] || ['']; return A[n % A.length] }, karte = () => root.AT3SPIEL?.karte?.() || null;
+
+  // Rechenkern: startet mit der Welt, schläft nach 20 s ohne Frage, wacht bei der nächsten wieder auf
+  const wecke = nur => { if (kern || tot || !AN || !K.erde?.welt) return kern; kern = new Worker(GK.basis + 'besitz.js?v=' + GK.v + zeile.replace(/^\?/, '&').replace(/&v=[^&]*/g, '')); kern.onerror = e => { M.fehler.push(e.message || 'Rechenkern'); console.warn('GK Arenen:', e.message); kern?.terminate(); kern = { postMessage() { }, terminate() { } } };      // lädt er nicht, bleiben die Zeichen neben der Stadt
+    kern.onmessage = ({ data: d }) => { schlaf = performance.now(); if (d.art === 'arenen') { for (const [k, c, s, name, eig] of d.L) { const a = je.get(k); if (a) Object.assign(a, { klasse: c, stil: s, name, eig }) } } else if (d.art === 'lage') { M.lageMs.push(d.ms); const a = je.get(d.k); if (a) { a.lage = d.l; setze(a) } } else if (d.art === 'info') { const a = je.get(d.k); if (a) a.info = d } else if (d.art === 'fehler') { M.fehler.push(d.text); console.warn('GK Arenen:', d.text) } K.neu = true };
+    kern.postMessage({ art: 'welt', welt: K.erde.welt, seed: K.erde.seed, nur }); schlaf = performance.now(); return kern };
+  const frage = m => { const q = wecke(true); if (q) { schlaf = performance.now(); q.postMessage(m) } };
+  // Echter Ort des Ludus: vom Spiel (Mitte des Kartenbilds), sonst der Startplatz. Steht er zu nah, weicht die Arena wie in 1/8 (arenaplatz.js weicht, Abstand 12)
+  const ludusPlatz = () => { const l = karte()?.ludusPlatz?.(); return l && l.w ? l : null }, ludusOrt = () => { const l = ludusPlatz(); return l ? [um((l.x + l.w / 2) / ZF), (l.y + l.d / 2) / ZF] : K.ludus };
+  const setze = a => { a.platz = null; const l = a.lage; if (!l || !PLATZ) return; const p = ludusPlatz(), o = p ? [p.x, p.y, p.w, p.d] : K.ludus ? [K.ludus[0] * ZF - 6, K.ludus[1] * ZF - 11, 12, 10] : null; if (o) { const dx = Math.abs((um((l[0] + l[2] / 2 - o[0] - o[2] / 2) / ZF + 300) - 300) * ZF); if (dx < (l[2] + o[2]) / 2 + 12 && l[1] < o[1] + o[3] + 12 && l[1] + l[3] > o[1] - 12) return } a.platz = [um((l[0] + l[2] / 2) / ZF), (l[1] + l[3] / 2) / ZF] };
+  let ludusS = ''; const holeEigenes = () => { const M0 = root.AT3MEINEORTE, KA = karte(); let E = K.o.eigen || []; if (M0?.bereit) try { E = M0.liste() } catch { } const neu = E.filter(e => (e.a === 'park' || e.a === 'posten') && isFinite(e.x) && isFinite(e.y)).map((e, i) => ({ art: e.a, id: e.a + ':' + (e.id ?? i), x: e.x / ZF, y: e.y / ZF, name: e.name || '', zeile: e.zeile || '', nochmal: e.nochmal || '', oeffne: e.oeffne }));
+    if (JSON.stringify(neu) !== JSON.stringify(eigen)) { eigen = neu; if (wahl && wahl.art !== 'arena' && wahl.art !== 'ludus') wahl = eigen.find(e => e.id === wahl.id) || null; K.neu = true } const s = KA?.arenenAn ? KA.arenenAn() : true; if (s !== spielAn) { spielAn = s; K.neu = true } const o = (ludusOrt() || []).join(); if (o !== ludusS) { ludusS = o; for (const a of arenen) if (a.lage) setze(a); K.neu = true } };
+
+  // Was ist im Bild? [Mitte x, Mitte y, Breite, Höhe, Eintrag, Bild, links, oben], hinten zuerst
+  const lege = (id, e, x, y) => { const r = J[id]; if (!r) return null; const l = Math.round(x) - r[4] * 2, o = Math.round(y) - r[5] * 2; return [l + r[2], o + r[3], r[2] * 2, r[3] * 2, e, r, l, o] }, drin = t => t && t[6] < K.B && t[7] < K.H && t[6] + t[2] > 0 && t[7] + t[3] > 0;
+  const HF = [0, 0, 26, 30, 36, 42, 52, 64];                                                                         // halbes Ortsbild in Feldern (Vorschlag): so weit rechts daneben steht eine Arena ohne eigenen Platz
+  // R: Die Arena steht irgendwo in der Erdzelle ihrer Stadt, darum wird nach der Lage auch gefragt, wenn die Stadt selbst schon aus dem Bild ist
+  const LUDUS = { art: 'ludus' }, sicht = () => { const st = L.stufe(), A = [], fehlt = [], z = kl(L.norm(), 6, 80), R = 200 + L.k.z * .8; if (!J) return A;
+    if (AN && an && spielAn && st) { let n = 0; for (const a of arenen) { if (st < AB[a.klasse] || n >= HOECHST) continue; let p, y; const o = a.ort, echt = st >= NAH && a.platz; if (echt) { p = L.aufZ(a.platz[0], a.platz[1]); if (!p) continue; y = p[1] } else { p = L.aufZ(o[3], o[4]); if (!p) continue; if (st > 3 && a.lage === undefined && !gefragt.has(a.k) && p[0] > -R && p[1] > -R && p[0] < K.B + R && p[1] < K.H + R) { gefragt.add(a.k); fehlt.push(a.k) } if (p[0] < -300 || p[1] < -200 || p[0] > K.B + 200 || p[1] > K.H + 200) continue; y = p[1] }
+        const id = `a${a.klasse}${a.stil}-${AB_ARENA[st]}`, r = J[id]; if (!r) continue; let x = p[0]; const c = echt ? L.aufZ(o[3], o[4]) : p;
+        if (!echt) { if (st < NAH) x += z * HALB[o[1]] * .7 + r[4] * 2 + 1; else { const d = HF[o[1]] / ZF, q = L.aufZ(o[3] + d, o[4] - d); if (q) x = q[0] + r[4] * 2 } }
+        // Der Name der eigenen Stadt bleibt frei: Das Zeichen rückt darüber
+        if (c) { const s = c[1] + 12 + z * NAME[o[1]] * (z < 24 ? 1.25 : 1) - 13, h = (r[3] - r[5]) * 2, b = o[0].length * 4.6 + 12; if (Math.abs(x - c[0]) < b + r[4] * 2 && y + h > s && y - r[5] * 2 < s + 26) y = s - h }
+        const t = lege(id, a, x, y); if (drin(t)) { A.push(t); n++ } } if (fehlt.length && PLATZ) frage({ art: 'lage', ks: fehlt }) }
+    A.sort((a, b) => a[7] + a[3] - b[7] - b[3]);
+    for (const e of eigen) { const p = L.aufZ(e.x, e.y), t = p && lege(`${e.art}-${AB_LUDUS[st]}`, e, ...p); if (drin(t)) A.push(t) }
+    const o = ludusOrt(), p = o && L.aufZ(...o), t = p && lege('ludus-' + AB_LUDUS[st], LUDUS, ...p); if (drin(t)) A.push(t); return A };
+
+  const schrift = (g, n) => { g.font = n + 'px ' + K.schrift; g.textAlign = 'center'; g.textBaseline = 'middle' };
+  // Straße als Satz: höchste Verbindung am Ausgang q der Stadtzelle (Ränge und Namen wie GK33)
+  const strasse = i => { const R = K.erde?.wege; if (!R || !W || !GK.wege || i.q < 0) return ''; let b = -1; const ziel = [um(i.z % GW + 1) + GW * (i.z / GW | 0), i.z + GW, um(i.z % GW - 1) + GW * (i.z / GW | 0), i.z - GW][i.q]; for (let k = 0; k + 1 < R.p0.length; k++) { if (R.er[k] & 16) continue; for (let q = R.p0[k] + 1; q < R.p0[k + 1]; q++) if (R.pfad[q - 1] === i.z && R.pfad[q] === ziel || R.pfad[q] === i.z && R.pfad[q - 1] === ziel) { if (b < 0 || GK.wege.wert(R.er[k]) > GK.wege.wert(R.er[b])) b = k; break } }
+    return b < 0 ? '' : text('road', { rang: W.rang[GK.wege.art(R.er[b])], a: K.erde.orte[R.enden[b * 2]][0], b: K.erde.orte[R.enden[b * 2 + 1]][0] }) };
+  const zeilen = e => { if (e.art === 'ludus') return [text('ludus'), text('ludus.witz')]; if (e.art !== 'arena') return [e.name || text(e.art), ...[e.zeile, eins(e.art + '.witz', e.id.length), e.nochmal || text('nochmal.' + e.art)].filter(Boolean)]; const i = e.info; if (!i) return [e.name || e.ort[0], text('loading')]; i.weg ??= strasse(i) || (i.q < 0 ? text('noroad') : ''); return [e.name, i.klasse, i.besitzer && text('owner', { name: i.besitzer }), i.weg, i.eigen].filter(Boolean) };
+  // Rechter Rand der freien Karte (Textblatt des Spiels), wie posten.js
+  const breite = () => { let r = K.B; for (const e of document.querySelectorAll('html.vbBlatt main, html.vbBlatt main>.papier')) { const b = e.getBoundingClientRect(); if (b.width && b.width < K.B * .7 && b.height > 80 && b.left > K.B * .4) r = Math.min(r, b.left) } return Math.min(r, K.B - (K.leiste?.rand?.()[0] || 0)) };
+  const tafel = (g, t) => { const KB = breite(), platz = Math.min(KB - 16, 400) - 28, Z = []; zeilen(t[4]).forEach((s, i) => { const n = i ? 17 : 20; schrift(g, n); let q = ''; for (const w of s.split(' ')) { if (q && g.measureText(q + ' ' + w).width > platz) { Z.push([q, n]); q = w } else q = q ? q + ' ' + w : w } Z.push([q, n]) });
+    let b = 0; for (const [s, n] of Z) { schrift(g, n); b = Math.max(b, g.measureText(s).width) } b = Math.round(b) + 28; const h = Z.length * 21 + 14, x = Math.round(kl(t[0] - b / 2, 6, Math.max(6, KB - b - 6))), oben = t[7] - h - 14, kn = document.querySelector('.gk-zoom')?.getBoundingClientRect(), R = K.cv.getBoundingClientRect(), zu = kn && x < kn.right - R.left && oben < kn.bottom - R.top + 6 && oben + h > kn.top - R.top, y = Math.round(oben > 6 && !zu ? oben : Math.min(t[7] + t[3] + 14, K.H - h - 8));
+    g.strokeStyle = '#a3271f'; g.lineWidth = 3; g.strokeRect(t[6] - 5, t[7] - 5, t[2] + 10, t[3] + 10); g.fillStyle = '#2e1c0e'; g.fillRect(x - 3, y - 3, b + 6, h + 6); g.fillStyle = '#e6cf9c'; g.fillRect(x, y, b, h); g.fillStyle = '#a3271f'; g.fillRect(x, y, b, 4);
+    Z.forEach(([s, n], i) => { schrift(g, n); g.fillStyle = n > 17 ? '#2e1c0e' : '#5f3d23'; g.fillText(s, x + b / 2, y + 18 + i * 21) }) };
+
+  const waehle = e => { if (e === wahl) return; K.bedienung.merke({ e: wahl }, d => { wahl = d.e; K.neu = true }); wahl = e; if (e?.art === 'arena' && !e.info) frage({ art: 'info', k: e.k }); K.neu = true };
+  K.bedienung.beiSchliessen(() => wahl ? (wahl = null, K.neu = true) : false);
+  const spiel = () => GK.tipps.find(t => t.art === 'spiel'), besetzt = () => !!(spiel() && (karte() && !karte().kam() || root.AT3WEGKARTE?.zustand?.().an));      // Startplatz-Wahl und Hinterhalt gehen vor
+  // Unter dem Finger: genau auf dem Bild zählt immer, das oberste zuerst. Im Rand der 44 Punkte gewinnt, was näher liegt (Stadt oder Posten)
+  const bei = (px, py) => { for (let i = treff.length - 1; i >= 0; i--) { const t = treff[i]; if (px >= t[6] && py >= t[7] && px <= t[6] + t[2] && py <= t[7] + t[3]) return t[4] } const t = K.bedienung.treffer(treff, px, py); if (!t) return null; if (K.posten?.bei?.(px, py)) return null; const s = K.schilder.nahe(px, py); return s && s[3] && Math.hypot(s[0] - px, s[1] - py) < Math.hypot(t[0] - px, t[1] - py) ? null : t[4] };
+  GK.tipp('besitz', 120, (k, px, py, w) => { if (k !== K || besetzt()) return false; const e = bei(px, py); if (!e) { if (wahl) { wahl = null; K.neu = true } return false }
+    if (e.art === 'ludus') { const s = spiel(), o = K.ludus && L.aufZ(...(ludusOrt())); if (s && o) { wahl = null; K.neu = true; s.fn(K, o[0], o[1] - 18, w) } else waehle(e); return true }
+    if (e.art === 'arena') { waehle(e); karte()?.arenaAuf?.(e.k); for (const ms of [250, 900]) setTimeout(() => { K.neu = true }, ms); return true }
+    if (e !== wahl) { waehle(e); return true } wahl = null; K.neu = true; const KA = karte(); if (e.oeffne) e.oeffne(); if (KA?.geh) KA.geh(e.x * ZF, e.y * ZF, e.art === 'park' ? 0 : 1); else K.bedienung.fliege(e.x, e.y, L.zMax() / 1.21); return true });
+
+  return { arenen: AN, mess: M, alle: () => arenen, eigen: () => eigen, sichtbar: () => treff.map(t => t[4]), kasten: () => treff, bei, waehle, wahl: () => wahl, zeige: q => { an = !!q; K.neu = true }, schlaeft: () => !kern,
+    welt() { je.clear(); gefragt.clear(); wahl = null; arenen = AN ? K.erde.orte.flatMap((o, k) => o[1] < 4 ? [] : [{ art: 'arena', k, ort: o, klasse: o[1] - 3, stil: 's', name: '', lage: undefined, platz: null }]).sort((a, b) => b.klasse - a.klasse || a.k - b.k) : []; for (const a of arenen) je.set(a.k, a); kern?.terminate(); kern = null; wecke(false); letzt = 0 },
+    bild(t) { if (t - letzt > 1500 && !document.hidden) { letzt = t; holeEigenes(); if (kern && performance.now() - schlaf > 20000) { kern.terminate(); kern = null } } },
+    vorNamen(g) { treff = sicht(); g.imageSmoothingEnabled = false; let hoch = 0; for (const t of treff) { const r = t[5]; g.drawImage(blatt, r[0], r[1], r[2], r[3], t[6], t[7], t[2], t[3]); if (t[4] === LUDUS) hoch = r[5] * 2 } return { belegt: treff.map(t => [t[6], t[7], t[6] + t[2], t[7] + t[3]]), ort: J && ludusOrt(), hoch: hoch || (J ? AB_LUDUS[L.stufe()] * 10 + 26 : 0) } },
+    beschriften(g) { const st = L.stufe(); schrift(g, 16); for (const t of treff) { const e = t[4]; if (e === wahl || e === LUDUS || !e.name || st < (e.art === 'arena' ? NAMEN : 3)) continue; const w = g.measureText(e.name).width / 2 + 6, U = t[7] + t[3] + 11; for (const y of [U, t[7] - 11]) { const q = [t[0] - w, y - 11, t[0] + w, y + 11]; if (treff.some(o => o !== t && q[2] > o[6] && q[0] < o[6] + o[2] && q[3] > o[7] && q[1] < o[7] + o[3]) || !K.schilder.platz(q)) continue; if (e.art === 'arena') { g.fillStyle = '#2e1c0edd'; g.fillRect(Math.round(t[0] - w), Math.round(y - 9), Math.round(w * 2), 18); g.fillStyle = '#f3e3b9'; g.fillText(e.name, t[0], y + 1) } else K.schilder.schild(t[0], y, e.name, 16, true); schrift(g, 16); break } }
+      if (wahl) { const t = treff.find(q => q[4] === wahl); if (t) tafel(g, t) } },
+    aus() { tot = true; kern?.terminate(); kern = null; blatt?.close?.() } } });
+})(typeof self !== 'undefined' ? self : globalThis);

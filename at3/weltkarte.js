@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='3d6dfbe1', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='c8786af6', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -1186,7 +1186,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function arenen(an){an=!!an&&ARZ_GEHT;if(!bk||an===ARZ)return ARZ;ARZ=an;bk.postMessage({art:'arenen',an:an});if(gen>=0)bk.postMessage({art:'scharf',gen:gen,nv:NV,liste:[]});NV++;schWeg();
   bilder.forEach(function(b,k){if(b.lod>=STUFEN)altB.add(k)});if(arKnopf)arKnopf.setAttribute('aria-pressed',an?'true':'false');plan();return ARZ}
  function arenaAuf(k){return !!(o.beiArena&&o.beiArena({k:k})!==false)}
- function arSicht(){if(arKnopf)arKnopf.hidden=!!glob||cam.lod<STUFEN||!!(GA&&GA.sicht)}
+ function arSicht(){if(arKnopf)arKnopf.hidden=!!glob||cam.lod<STUFEN||!!(GA&&GA.sicht&&!GA.k.besitz.arenen)}
  (function(){if(!ARZ_GEHT||!bk)return;var an=true;try{an=localStorage.getItem('at3.arenen')!=='0'}catch(x){}var rk=document.getElementById('reicheKnopf'),V2=window.AT3VB&&AT3VB.an&&AT3VB.vb2;
   if(rk&&!document.getElementById('arenenKnopf')){arKnopf=document.createElement('button');arKnopf.id='arenenKnopf';arKnopf.type='button';arKnopf.className='knopf klein';arKnopf.textContent='Arenas';arKnopf.setAttribute('aria-pressed','false');
    if(V2){var st=document.createElement('style');st.textContent='#arenenKnopf{position:fixed;z-index:4;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));min-height:48px}#arenenKnopf[aria-pressed=true]{background:var(--knopf-an)}#arenenKnopf[hidden],html:not([data-vbsicht=welt]) #arenenKnopf,html.vbWahl #arenenKnopf,html.vbBlatt #arenenKnopf{display:none!important}';document.head.appendChild(st);document.body.appendChild(arKnopf)}
@@ -1282,7 +1282,7 @@ pfad:function(P){wzPfad=P||null;plan()},rahmen:function(R,ok,fx,fy){wzRahmen=R?{
   dach:function(){return{offen:OFFEN.slice(),fest:Array.from(fest)}},dachUm:function(r){if(fest.has(r))fest.delete(r);else fest.add(r);plan()},raumBei:raumBei,
   kam:function(){return hatKam&&!wahl?[Math.floor(cam.x),Math.floor(cam.y),cam.lod]:null},
   kamera:function(){return{x:cam.x,y:cam.y,z:cam.z,lod:cam.lod,gesetzt:hatKam,globus:glob?{g:glob.g,lon:glob.lon,lat:glob.lat,n:globStufen(cv.width,cv.height).length}:null}},
-  geh:function(x,y,lod){glob=null;cam.x=umX(x);cam.y=halteY(y);if(lod!=null)cam.lod=lod;hatKam=true;zFest=false;blickK=-1;blick();plan()},
+  geh:function(x,y,lod){glob=null;cam.x=umX(x);cam.y=halteY(y);if(lod!=null)cam.lod=lod;hatKam=true;zFest=false;blickK=-1;blick();arSicht();plan()},
   schieben:schieben,ende:function(){ende(null)},stadtbild:function(){return SDK?SDK.zustand():null},stadtHaus:function(x,y){return SDK?SDK.haus(x,y):null},      // SD5b: Prüfung und Messung
   // G4d: Startplatz-Wahl in der Karte
   wahlStart:function(beiTipp,beiBereit){wahl={beiTipp:beiTipp,bereit:beiBereit||null};marke=null;hatKam=true;glob={g:99,lon:Math.PI,lat:.3};plan();melden()},
