@@ -99,6 +99,176 @@
   {"t": "Its fossil horns span about 3 metres, and in life they were probably longer. Please widen the gate. And the coffin.", "q": "https://www.scienceblogs.com/tetrapodzoology/2011/04/28/great-bubalus-rock-art"},
   {"t": "It once shared parts of Africa with the Cape buffalo. Only one of the two is left. It has questions.", "q": "https://doi.org/10.1017/9781009006828.005"}
  ]},
+ "wolf": {"fakten": [
+  {"t": "Eats up to 9 kg of meat in one sitting, then may go days without. Today is not one of the days without.", "q": "https://blogs.nwf.org/Educational-Resources/Wildlife-Guide/Mammals/Gray-Wolf"},
+  {"t": "Every wolf has its own howl, and other wolves can hear it 10 km away. The guests are already on the road.", "q": "https://nationalzoo.si.edu/node/6829"},
+  {"t": "Carries dinner home in its stomach and brings it up again for the pups. You may yet travel in both directions.", "q": "https://blogs.nwf.org/Educational-Resources/Wildlife-Guide/Mammals/Gray-Wolf"}
+ ]},
+ "hund.schwarzwolf": {"fakten": [
+  {"t": "Its black coat comes from a gene it once got from dogs. It will still not fetch. It will be fetching you.", "q": "https://www.ox.ac.uk/node/7600614"},
+  {"t": "Black wolves are more likely to survive an outbreak of distemper. Outbreaks of black wolves are harder to survive.", "q": "https://www.ox.ac.uk/node/7600614"},
+  {"t": "Where distemper is common, it prefers a mate of the other colour. About dinner it is far less particular.", "q": "https://www.biology.ox.ac.uk/node/2799826"}
+ ]},
+ "apenninwolf": {"fakten": [
+  {"t": "By the 1970s only about 100 were left, scattered over ten patches of mountain. They remember who did the counting.", "q": "https://www3.scienceblog.com/community/older/2000/D/200003683.html"},
+  {"t": "Of 748 dead wolves examined in Italy, 47 percent were part dog. The dog part wags. The wolf part does the rest.", "q": "https://www.irishexaminer.com/lifestyle/outdoors/arid-41846037.html"},
+  {"t": "Protected by law since 1976, and its numbers went up. Gladiators are not protected. Management sees no connection.", "q": "https://www3.scienceblog.com/community/older/2000/D/200003683.html"}
+ ]},
+ "polarwolf": {"fakten": [
+  {"t": "Known to steal wrenches from the pockets of helicopter engineers. Count your weapons. Then count your fingers.", "q": "https://wildlife.org/wild-cam-what-do-wolves-eat-in-the-high-arctic/"},
+  {"t": "One pack roamed 6,640 square km, the largest wolf range then on record. Its cage here is a little cosier. It is furious.", "q": "https://www.usgs.gov/publications/movements-wolves-northern-extreme-species-range-including-during-four-months-0"},
+  {"t": "A pack leader once let a scientist with a blowgun come within 1.5 metres. Ours lets you come much closer than that.", "q": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3186767"}
+ ]},
+ "hochlandwolf": {"fakten": [
+  {"t": "The first large carnivore ever recorded drinking nectar from flowers. The flowers are dessert. You see the problem.", "q": "https://www.biology.ox.ac.uk/node/4198951"},
+  {"t": "Fewer than 500 are left, in 99 packs. Hurt one and scholars will weep. Nobody has asked them about you.", "q": "https://www.biology.ox.ac.uk/node/4198951"},
+  {"t": "The young are taken along to the flower fields and seem to learn by watching. This afternoon they are watching you.", "q": "https://www.ox.ac.uk/news/2024-11-22-ethiopian-wolves-reported-feed-nectar-first-time"}
+ ]},
+ "baer": {"fakten": [
+  {"t": "Smells food from miles away. Its eyes and ears are only about as good as yours, and you will not need yours for long.", "q": "https://nwf.org/Educational-Resources/Wildlife-Guide/Mammals/Grizzly-Bear"},
+  {"t": "In autumn it can get through 20,000 calories a day. Now you know why they feed you so well.", "q": "https://nwf.org/Educational-Resources/Wildlife-Guide/Mammals/Grizzly-Bear"},
+  {"t": "The most widespread bear of all, from Western Europe across Asia to America. Running away only leads to the next one.", "q": "https://cumbria.gov.uk/elibrary/Content/Internet/544/6041/17849/43310144740.PDF"}
+ ]},
+ "schwarzbaer": {"fakten": [
+  {"t": "Comes in black, brown, cinnamon, blonde, blue-grey and white. After work they are all the same shade of red.", "q": "https://originaltravel.co.uk/travel-blog/top-ten-bear-facts"},
+  {"t": "Born with blue eyes that turn brown as it grows up. If you can tell which it is, you are standing too close.", "q": "https://www.livescience.com/15316-image-gallery-bears.html"},
+  {"t": "Sees in colour, hears very well and smells even the kitchen boy. Hiding is for people with other bears.", "q": "https://www.pbs.org/wnet/nature/bears-of-the-last-frontier-black-bear-fact-sheet/7012"}
+ ]},
+ "grizzly": {"fakten": [
+  {"t": "Climbs mountains to eat up to 40,000 moths a day. No portion is too small for it. Not even you.", "q": "https://www.nationalgeographic.com/animals/article/grizzly-bears-climb-mountains-for-this-odd-food-millions-of-moths"},
+  {"t": "In winter sleep its heart can slow to 8 beats a minute. Yours is about to manage fewer.", "q": "https://www.nps.gov/yell/learn/yellowstone-grizzly-bear-facts.htm"},
+  {"t": "A pair once lived on the grounds of the White House. Since then it expects columns and a man to blame.", "q": "https://www.mentalfloss.com/article/531450/facts-about-grizzly-bears"}
+ ]},
+ "kuestenbaer": {"fakten": [
+  {"t": "Yearlings from different families are often left together in a sort of bear kindergarten. We are looking for a teacher.", "q": "https://kronoki.org/upload/iblock/e2c/e2c4114b87351dbcde1109c3fd891824.pdf"},
+  {"t": "About 950 live in one sanctuary, the most in any protected area on earth. The visitors are not the protected part.", "q": "https://kronoki.org/upload/iblock/e2c/e2c4114b87351dbcde1109c3fd891824.pdf"},
+  {"t": "Hunts sea otters and tidies up whales that wash ashore. Lying still on the sand is not the trick you think it is.", "q": "https://ourplnt.com/kamchatka-brown-bear-facts"}
+ ]},
+ "gobibaer": {"fakten": [
+  {"t": "Fewer than 40 are thought to be left, around three oases. Of the two of you, it is the one we cannot replace.", "q": "https://www.iflscience.com/worlds-rarest-bear-captured-on-camera-in-mongolian-desert-with-a-baby-80194"},
+  {"t": "There are 60 to 70 pandas for every one of these. Nobody sends it bamboo. It has noticed.", "q": "https://asiasociety.org/blog/asia/why-world-should-help-mongolia-save-its-endangered-gobi-bear"},
+  {"t": "Over nine tenths of its diet is plants. That makes you a treat, and it has waited years for one.", "q": "https://asiasociety.org/blog/asia/why-world-should-help-mongolia-save-its-endangered-gobi-bear"}
+ ]},
+ "tundrabaer": {"fakten": [
+  {"t": "One thawed out of the permafrost after 3,500 years with skin, fur and claws intact. Always check twice that it is dead.", "q": "https://www.livescience.com/prehistoric-mummified-bear-discovered-in-siberian-permafrost-isnt-what-we-thought"},
+  {"t": "A frozen one was first mistaken for an extinct cave bear. Experts see the teeth and stop reading the label.", "q": "https://www.smithsonianmag.com/smart-news/researchers-examine-3500-year-old-brown-bear-preserved-in-siberian-permafrost-180981747/"},
+  {"t": "The Siberian ones may rival the giant Kodiak bear in size. The man with the tape measure has not reported back.", "q": "https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/bears-0"}
+ ]},
+ "kragenbaer": {"fakten": [
+  {"t": "Can walk upright for some 400 metres. If a stout stranger in a fur coat waves at you, do not wave back.", "q": "https://animals.visualstories.com/asiatic-black-bear-facts"},
+  {"t": "Spends up to half its life in trees. The other half it spends with visitors like you. Trees complain less.", "q": "https://www.activewild.com/asian-black-bear-facts/"},
+  {"t": "Some are born high up in a nest in a tree. Falling out of bed is a poor start, and it blames people.", "q": "https://zoo-guide.com/?p=24844"}
+ ]},
+ "eisbaer": {"fakten": [
+  {"t": "Can smell a seal on the ice from 32 km away. You had fish for lunch. It has known since lunch.", "q": "https://sandiegozoowildlifealliance.org/story-hub/2015/12/06/21-cool-polar-bear-facts"},
+  {"t": "One swam for nine days without a stop, some 685 km. The moat was a nice idea.", "q": "https://oceanconservancy.org/wildlife-factsheet/polar-bear"},
+  {"t": "Its liver holds so much vitamin A that it can poison whoever eats it. So even if you win, skip the banquet.", "q": "https://ielc.libguides.com/sdzg/factsheets/polarbear/characteristics"}
+ ]},
+ "malaienbaer": {"fakten": [
+  {"t": "Longest tongue of any bear: up to 25 cm. Built for honey. Also reaches the keeper.", "q": "https://www.guinnessworldrecords.com/world-records/544278-longest-tongue-on-a-bear"},
+  {"t": "Can copy facial expressions, much like people do. So if it looks terrified, that is you.", "q": "https://www.discoverwildlife.com/mammals/sun-bear-facts"},
+  {"t": "No two have the same patch on the chest, so witnesses could tell them apart. There have been no witnesses.", "q": "https://www.discoverwildlife.com/mammals/sun-bear-facts"}
+ ]},
+ "lippenbaer": {"fakten": [
+  {"t": "Its footprints look a lot like a man's. The search party followed them for an hour and was very pleased.", "q": "https://news.wildlifesos.org/five-facts-about-sloth-bears-that-will-surprise-you/"},
+  {"t": "Mothers have fought off tigers with two cubs clinging to their back. You are bringing a net.", "q": "https://wildlifesos.org/?p=23078"},
+  {"t": "The mother stays in the den with her newborn for weeks without food or water. Then she comes out. Do not be there.", "q": "https://wildlifesos.org/?p=23078"}
+ ]},
+ "geisterbaer": {"fakten": [
+  {"t": "Its white coat comes from the same gene that makes golden retrievers blond. Do not say good boy.", "q": "https://www.nwf.org/Magazines/National-Wildlife/2010/Icon-for-an-Endangered-Ecosystem"},
+  {"t": "Two black parents can have a white cub if both carry the gene. It has led to some very quiet winters in the den.", "q": "https://thecanadianencyclopedia.ca/index.php/en/article/spirit-bear"},
+  {"t": "A researcher stood in a river in white, then in black. Salmon came back to white twice as fast. Do not turn pale.", "q": "https://www.nwf.org/Magazines/National-Wildlife/2010/Icon-for-an-Endangered-Ecosystem"}
+ ]},
+ "loewe": {"fakten": [
+  {"t": "Its roar carries 8 km. The next town always knows how your afternoon ended.", "q": "https://pbs.org/wnet/nature/blog/lion-fact-sheet"},
+  {"t": "Some eat 45 kg of meat in a single day. That is a good half of you, and it is not saving the rest for your family.", "q": "https://pbs.org/wnet/nature/blog/lion-fact-sheet"},
+  {"t": "Stress can cost a male his mane, just like some men. Do not mention it. He is standing behind you.", "q": "https://www.ifaw.org/international/journal/facts-about-lions"}
+ ]},
+ "luchs": {"fakten": [
+  {"t": "Can locate a mouse from 50 metres away by ear. Your stomach is louder than a mouse.", "q": "https://www.hellabrunn.de/en/animals/europe/eurasian-lynx"},
+  {"t": "Its eyes are six times as sensitive as yours. Putting out the torches was your idea.", "q": "https://www.hellabrunn.de/en/animals/europe/eurasian-lynx"},
+  {"t": "In the Ural Mountains it follows the deer on their winter journey. It likes a meal that carries itself. Keep walking.", "q": "https://animals.sandiegozoo.org/node/181"}
+ ]},
+ "rotluchs": {"fakten": [
+  {"t": "Can jump a fence more than 1.8 metres high. The man who built the cage would like a word about the roof.", "q": "https://www.mentalfloss.com/article/83631/13-furry-facts-about-bobcats"},
+  {"t": "Covers what it cannot finish and saves it for later. If you wake up under leaves, stay asleep.", "q": "https://www.mentalfloss.com/article/83631/13-furry-facts-about-bobcats"},
+  {"t": "Only about twice the size of a house cat, but a skilled swimmer. Jumping into the pond has been tried.", "q": "https://kids.nationalgeographic.com/animals/mammals/bobcat/"}
+ ]},
+ "puma": {"fakten": [
+  {"t": "Counts as a small cat, because it cannot roar. It purrs. That sound behind you is not affection.", "q": "https://animals.sandiegozoo.org/animals/mountain-lion-puma-cougar"},
+  {"t": "Some eat porcupines, quills and all, apparently without harm. Your armour has fewer spikes.", "q": "https://animals.sandiegozoo.org/animals/mountain-lion-puma-cougar"},
+  {"t": "Can jump 5.5 metres from the ground into a tree. You climbed to four. So close.", "q": "https://animals.sandiegozoo.org/animals/mountain-lion-puma-cougar"}
+ ]},
+ "jaguar": {"fakten": [
+  {"t": "One group in the wetlands lives almost entirely on fish and reptiles. It has heard good things about meat.", "q": "https://factanimal.com/jaguar/"},
+  {"t": "Paralyses caimans with one bite to the back of the head. The helmet was tested against sparrows.", "q": "https://panthera.org/blog-post/wild-cats-101-why-jaguars-hunt-caimans"},
+  {"t": "More than 85 species have been counted on its menu. The counting stopped when the counter became one.", "q": "https://www.panthera.org/node/250"}
+ ]},
+ "tiger": {"fakten": [
+  {"t": "Forest workers wore masks on the back of the head so it would not sneak up on them. It worked until the tigers caught on.", "q": "https://nowiknow.com/?p=10845"},
+  {"t": "A scientist once blamed its temper on the salty water it has to drink. Nobody has offered it a fresh glass.", "q": "https://amp.scroll.in/article/815933/scroll_in"},
+  {"t": "Can eat up to 40 kg at one meal and hides the leftovers. You may be needed on two separate days.", "q": "https://encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/cats-felidae"}
+ ]},
+ "schneetiger": {"fakten": [
+  {"t": "In 1997 one bore a grudge against a poacher, waited for him for hours, and got him. Have you apologised yet?", "q": "https://nowiknow.com/why-you-shouldnt-tick-off-a-tiger/"},
+  {"t": "Food is so scarce at home that one may roam over 10,000 square km for it. Here it is delivered. Good morning.", "q": "https://animals.sandiegozoo.org/animals/tiger"},
+  {"t": "Paler and with fewer stripes than other tigers, to vanish in the snow. On sand you can see it perfectly. Enjoy the view.", "q": "https://animals.sandiegozoo.org/animals/tiger"}
+ ]},
+ "karakal": {"fakten": [
+  {"t": "Owners held contests to see how many pigeons it could bring down in one go. Often ten or more. Do not stand in groups.", "q": "https://animals.sandiegozoo.org/node/167"},
+  {"t": "More than 20 muscles steer each ear. It heard you swallow.", "q": "https://www.nationalgeographic.com/animals/mammals/facts/caracal-wildcats-africa"},
+  {"t": "When one flicks an ear, the next one freezes and looks the same way. They are both looking at you.", "q": "https://www.discoverwildlife.com/animal-facts/mammals/caracal-cats-facts"}
+ ]},
+ "gepard": {"fakten": [
+  {"t": "Cannot roar. It chirps. The last thing you hear will be adorable.", "q": "https://nationalzoo.si.edu/node/6886"},
+  {"t": "Its cubs wear a long silver mantle, perhaps to pass for honey badgers. Nobody bothers a honey badger. Take notes.", "q": "https://animals.sandiegozoo.org/animals/cheetah"},
+  {"t": "After a chase it needs about 20 minutes to get its breath back. The prey needs as long to lose its own.", "q": "https://animals.sandiegozoo.org/animals/cheetah"}
+ ]},
+ "schneeleopard": {"fakten": [
+  {"t": "Can jump as far as 15 metres. The ditch is eight metres wide. The accountant calls that a saving.", "q": "https://www.discoverwildlife.com/mammals/facts-about-snow-leopards"},
+  {"t": "Cannot roar, only mew, growl and puff. Being killed by something that mews is embarrassing, so nobody reports it.", "q": "https://kids.nationalgeographic.com/animals/mammals/facts/snow-leopard"},
+  {"t": "Bites its own tail, and science still cannot say why. Perhaps nothing else was in reach. You are in reach.", "q": "https://www.discoverwildlife.com/mammals/facts-about-snow-leopards"}
+ ]},
+ "leopard": {"fakten": [
+  {"t": "Can go ten days without a drink, because its food is moist enough. Please drink plenty before you go in.", "q": "https://animals.sandiegozoo.org/animals/leopard"},
+  {"t": "Stories tell of it taking a sleeping dog out of a village without anyone noticing. Count the dogs. Then the keepers.", "q": "https://animals.sandiegozoo.org/animals/leopard"},
+  {"t": "Hears even the ultrasonic squeaks of mice. So it has certainly heard your plan.", "q": "https://animals.sandiegozoo.org/animals/leopard"}
+ ]},
+ "urwaldjaguar": {"fakten": [
+  {"t": "Where the forest floods for months, it swims from tree to tree and lives up there. Looking down is only half the job.", "q": "https://panthera.org/blog-post/jaguar-experts-answer-your-questions"},
+  {"t": "Its name is said to mean: he who kills with one leap. A second leap would be for the audience.", "q": "https://www.rainforestcruises.com/guides/top-10-facts-about-jaguars"},
+  {"t": "Many ancient peoples worshipped it as a god. It still accepts offerings. Please stand on the marked spot.", "q": "https://www.nationalgeographic.com/animals/mammals/facts/jaguar"}
+ ]},
+ "nebelparder": {"fakten": [
+  {"t": "Its fangs are as long as a tiger's, and the tiger is ten times bigger. The rest of it is mostly there to carry them.", "q": "https://animals.sandiegozoo.org/animals/clouded-leopard"},
+  {"t": "Its ankles turn backwards, so it can hang from a branch by its hind feet. That leaves both front paws free for you.", "q": "https://animals.sandiegozoo.org/animals/clouded-leopard"},
+  {"t": "In China it is called the mint leopard, after the leaf shapes on its coat. Survivors do not describe it as fresh.", "q": "https://animals.sandiegozoo.org/animals/clouded-leopard"}
+ ]},
+ "serval": {"fakten": [
+  {"t": "Succeeds in about half of its hunts, more often than lions working as a team. Toss a coin. Then hand it to your widow.", "q": "https://www.nationalgeographic.com/animals/mammals/facts/serval"},
+  {"t": "Nicknamed the cat of spare parts, because nothing on it seems to match. It is always looking for more parts.", "q": "https://bigcatrescue.org/serval-facts/"},
+  {"t": "Runs up to 80 km/h. The gate is 20 metres away. Somebody has already done the sum for you.", "q": "https://www.nationalgeographic.com/animals/mammals/facts/serval"}
+ ]},
+ "weissloewe": {"fakten": [
+  {"t": "Fewer than 13 are thought to live wild in their home range. Guess which of you the surgeon sees first.", "q": "https://a-z-animals.com/articles/watch-a-tour-guide-get-within-feet-of-a-rare-white-lion-in-south-africa/"},
+  {"t": "Its pale coat may make it easier for prey to spot. So you will see it coming. That is all the help you get.", "q": "https://nationalgeographic.com/news/2017/07/animals-lions-color-health-genetics"},
+  {"t": "Not an albino: the fur is pale, but the eyes keep their colour. They are on you.", "q": "https://a-z-animals.com/articles/watch-a-tour-guide-get-within-feet-of-a-rare-white-lion-in-south-africa/"}
+ ]},
+ "schwarzpanther": {"fakten": [
+  {"t": "It has spots after all, but they only show clearly in infrared light. You were issued a candle.", "q": "https://www.eurekalert.org/news-releases/867917"},
+  {"t": "On the Malay Peninsula nearly all leopards are black, and science has no idea why. The spotted ones could not be reached.", "q": "https://phys.org/news/2015-07-malaysia-black-panthers-reveal-leopard.pdf"},
+  {"t": "Only about one leopard in nine is black. The odds were on your side. Then we opened the gate.", "q": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5381760"}
+ ]},
+ "koenigsgepard": {"fakten": [
+  {"t": "The gene behind its stripes also makes tabby cats blotchy. One sits on your lap. The other sits on your chest.", "q": "https://www.nationalgeographic.com/science/article/tabby-cat-blotches-king-cheetah-stripes-spots-taqpep"},
+  {"t": "A scholar declared it a species of its own and took it back in 1939. It has disliked paperwork ever since. And clerks.", "q": "https://www.iflscience.com/king-cheetah-hybrid-new-species-or-mutation-80100"},
+  {"t": "At first it was thought to be half leopard, half cheetah. Both families deny it. Both families bite.", "q": "https://www.awf.org/node/6761"}
+ ]},
+ "saebelzahn": {"fakten": [
+  {"t": "By one estimate its bite was only a third as strong as a lion's. The dead are asked not to feel insulted.", "q": "https://ielc.libguides.com/sdzg/factsheets/extinctsaber-toothedcat/characteristics"},
+  {"t": "Many had awful injuries that healed, so others may have cared for them. That is more than your team has planned.", "q": "https://www.sciencenews.org/article/saber-toothed-cats-smilodon"},
+  {"t": "A dire wolf's skull was found with a broken sabre stuck through it. The wolf lost the argument, the cat only a tooth.", "q": "https://iceage.museum.state.il.us/node/44"}
+ ]},
  "hund.owtscharka": {"fakten": [
   {"t": "Bred to keep wolves and thieves away from sheep. It sorts visitors into the same two groups.", "q": "https://www.dogster.com/dog-breeds/caucasian-ovcharka/"},
   {"t": "Has guarded prisons in Russia. It has looked at our cells and has notes.", "q": "https://www.dogster.com/dog-breeds/caucasian-ovcharka/"},

@@ -70,5 +70,99 @@
    "own-portrait": ["Miniature of himself", "He kisses it goodnight."],
    "other-purse": ["Somebody else’s purse", "Small world. Smaller purse."]
   }
+ },
+ "platz": {
+  "name": "LOST & FOUND",
+  "unter": [
+   "MOSTLY FOUND.",
+   "OFTEN EARLY."
+  ],
+  "frei": [
+   [
+    "HELP WANTED.",
+    "FINGERS",
+    "ESSENTIAL."
+   ],
+   [
+    "1 HAND",
+    "SHORT."
+   ]
+  ],
+  "zu": [
+   "CLOSED.",
+   "SO WAS YOUR",
+   "POCKET."
+  ],
+  "glocke": [
+   "RING FOR",
+   "SERVICE"
+  ],
+  "wanted": "WANTED",
+  "wanted2": "NOT HIM.",
+  "handschuhe": "LEFT GLOVES",
+  "schluessel": [
+   "60 KEYS.",
+   "0 LOCKS."
+  ],
+  "quittung": [
+   "RECEIVED",
+   "WITH THANKS,",
+   "PROBABLY."
+  ],
+  "boden": "NOT A TRAP",
+  "schleichspur": "NOBODY WAS HERE",
+  "fass": [
+   "EMPTY.",
+   "HONEST."
+  ],
+  "plane": [
+   "NOTHING",
+   "UNDER HERE."
+  ],
+  "sockel": [
+   "HERO.",
+   "OUT TO LUNCH."
+  ],
+  "sarg": [
+   "VACANT.",
+   "FOR NOW."
+  ],
+  "sargVoll": [
+   "OCCUPIED.",
+   "HE COUGHS."
+  ],
+  "schirm": [
+   "HEADS",
+   "DRYING."
+  ],
+  "heu": [
+   "LOST: 1 NEEDLE.",
+   "LAST SEEN HERE."
+  ],
+  "sprueche": {
+   "leer": [
+    "Nobody at the counter. Your purse feels lighter anyway.",
+    "Lost something? Describe it slowly. Somebody is taking notes.",
+    "The bell was stolen. By the bell thief. He used to work here.",
+    "Finders keepers. Losers pay a small fee.",
+    "The dog is lost property. He has been claimed twice and came back richer.",
+    "Every glove here is a left one. The right ones put up a fight."
+   ],
+   "besetzt": [
+    "We found your ring. You had not lost it yet. You are welcome.",
+    "Please describe the item. No, the item. Not my face.",
+    "Finder's fee: whatever you have left.",
+    "It was lying in the street. In your pocket. In the street."
+   ],
+   "mantel": [
+    "Seven bells, one purse. Current record: seven bells.",
+    "He has been robbed four hundred times. He never told a soul.",
+    "Practice makes perfect. Perfect makes no noise. This makes noise."
+   ],
+   "hund": [
+    "Lost: one owner. Answers to nothing.",
+    "He guards the counter. From honest people."
+   ]
+  }
  }
 }
