@@ -445,7 +445,18 @@
   ["GTD","Audit mater, audit frater,","AU-dit MA-ter AU-dit FRA-ter","Mother hears it, brother hears it,"],
   ["GTD","Nomen meum dicit pater.","NO-men ME-um DI-cit PA-ter","and my father says my name."],
   ["TGD","Murus manet, vox it foras,","MU-rus MA-net VOX it FO-ras","The wall remains, the voice goes out,"],
-  ["TGD","Inter stellas, ultra horas.","IN-ter STEL-las UL-tra HO-ras","among the stars, beyond the hours."]]}
+  ["TGD","Inter stellas, ultra horas.","IN-ter STEL-las UL-tra HO-ras","among the stars, beyond the hours."]]},
+{"id":"saltabimus","titel":"Cras Saltabimus (Tomorrow We Dance)","thema":"freiheit","melodie":"satz-cras","spieler":{"T":"drehleier","G":"rahmentrommel","D":"floete"},"satz":[12,12,12,12,12,12,12,12,6,9],"bed":"!gefallen","selten":1,"kehr":[1,3,4],"ernst":1,"z":[
+  ["T","Sub arboribus mensa ponitur,","SUB ar-BO-ri-bus MEN-sa PO-ni-tur","Under the trees the table is laid,"],
+  ["T","Pullus coquitur, vinum promitur.","PUL-lus CO-qui-tur VI-num PRO-mi-tur","a chicken is cooking, the wine is brought out."],
+  ["TGD","Cras saltabimus, cras cantabimus!","CRAS sal-TA-bi-mus CRAS can-TA-bi-mus","Tomorrow we dance, tomorrow we sing!"],
+  ["TGD","Nemo dominus, omnes ibimus!","NE-mo DO-mi-nus OM-nes I-bi-mus","Nobody is master, all of us will go!"],
+  ["TGD","Soror veniet, canis veniet,","SO-ror VE-ni-et CA-nis VE-ni-et","My sister will come, the dog will come,"],
+  ["TGD","Nocte media nemo dormiet.","NOC-te ME-di-a NE-mo DOR-mi-et","and at midnight nobody will sleep."],
+  ["TGD","Cras saltabimus, cras cantabimus!","CRAS sal-TA-bi-mus CRAS can-TA-bi-mus","Tomorrow we dance, tomorrow we sing!"],
+  ["TGD","Nemo dominus, omnes ibimus!","NE-mo DO-mi-nus OM-nes I-bi-mus","Nobody is master, all of us will go!"],
+  ["TGD","Cras saltabimus!","CRAS sal-TA-bi-mus","Tomorrow we dance!"],
+  ["TGD","Omnes ibimus!","OM-nes I-bi-mus","All of us will go!"]]}
 ],
 "einschuebe":[
  ["le01","leer","G","Master's purse is thin like me.","TGD","Welcome to the company."],
