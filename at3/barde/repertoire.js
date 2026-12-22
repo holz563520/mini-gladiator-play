@@ -6,8 +6,8 @@
 // kampfshanty(lied, meldung, seed, immer?) → Shanty über genau diesen Kampf oder null. lied = AT3DICHTER.lied(meldung, …): seine vier Tatsachenzeilen bleiben Wort für Wort (Tullius ruft, die anderen antworten), dazu Seemannsgarn und Refrain zu dritt.
 //   Ohne immer nur bei etwa jedem fünften Kampf, sonst null; nie bei Trauerliedern (eigener Toter im Mittelpunkt) und Ereignissen ohne Kampf. Sieg und Unentschieden flott (seemann), Niederlage betrunken (seemann-blau). Gleicher Seed, gleiche Meldung, gleiches Lied.
 // kampflied(lied, meldung, seed, zuletzt) → Lied über diese Meldung in einem besonderen Stil oder null (dann besetze). Entscheidet als einzige Stelle, wer drankommt, damit sich nie zwei um denselben Kampf streiten.
-//   Neuer Stil: Eintrag in KAMPFSTILE mit teil (wie viele von 24 Meldungen, auch 0 je nach Meldung) und mach; eigene Datei in MODULE, dann lädt lade() sie mit. Neue hinten anfügen, dann bleibt jede bisherige Wahl gleich. Frei sind noch 14 von 24, auch nach einem eigenen Toten.
-//   Shanty 4 von 24 (nur Kämpfe ohne Trauer), Latein (BD19, kampflatein.js) 3 von 24, Grabinschrift 6 von 24, Techno (BD16, kampftechno.js) 3 von 24, nie bei Trauer oder eigenem Toten. zuletzt = [{stil, melodie, paare}], das neueste am Ende.
+//   Neuer Stil: Eintrag in KAMPFSTILE mit teil (wie viele von 24 Meldungen, auch 0 je nach Meldung) und mach; eigene Datei in MODULE, dann lädt lade() sie mit. Neue hinten anfügen, dann bleibt jede bisherige Wahl gleich. Frei sind noch 16 von 24, nach einem eigenen Toten 14.
+//   Shanty 4 von 24 (nur Kämpfe ohne Trauer), Latein (BD19, kampflatein.js) 3 von 24, Grabinschrift 6 von 24, Techno (BD16, kampftechno.js) nur 1 von 24 (Thomas, 22.12.2026: ganz selten), nie bei Trauer oder eigenem Toten. zuletzt = [{stil, melodie, paare}], das neueste am Ende.
 // wechsel(lied, seed, immer?) → Kopie mit den Ersatzinstrumenten (Melodie im Klangstil spielleute) oder null; ohne immer etwa jedes sechste Lied. Der Wortlaut bleibt. Shantys und Lieder, die schon wechseln, geben null.
 // liste() → [{id, titel, thema, melodie, wer:[…], bed, ernst}] für Liederbuch und Regie. teil und reim wie in dichter.js, silben auf den Schlägen 0 bis 6, immer 2 Takte. Tempo je Melodie wie melodien.json; freiheit und wiege kommen mit BD12.
 // Texte: sprache/barde-repertoire-en.json, im Browser zuerst texte(json) oder lade(). Lied: bed (Bedingungen), ein (Zeile, vor der ein Einschub stehen darf), kehr (Nummer des Refrainpaars oder Liste davon, sonst das letzte), selten (kommt nur ab und zu dran, höchstens ein Viertel so oft wie ein gewöhnliches Lied, mit 2 noch seltener), ernst (kein Witz dazwischen, nur Einschübe für Gefallene).
@@ -119,7 +119,7 @@ function kampfshanty(l,m,seed,immer){
 var KAMPFSTILE=[
  {stil:'shanty',teil:function(){return 4},mach:function(l,m,seed){return kampfshanty(l,m,seed,true)}},
  {stil:'latein',teil:function(l,m){return(m.wir||[]).some(function(p){return p[2]})?6:3},mach:function(l,m,seed,zuletzt){var K=root.AT3KAMPFLATEIN||(NODE?require('./kampflatein.js'):null);return K?K.lied(l,m,seed,Array.isArray(zuletzt)?zuletzt.slice(-12):zuletzt):null}},
- {stil:'techno',teil:function(l,m){return l.melodie==='trauer'||(m.wir||[]).some(function(p){return p[2]})?0:3},mach:function(l,m,seed,zuletzt){var K=root.AT3KAMPFTECHNO||(NODE?require('./kampftechno.js'):null);return K?K.lied(l,m,seed,zuletzt):null}}];
+ {stil:'techno',teil:function(l,m){return l.melodie==='trauer'||(m.wir||[]).some(function(p){return p[2]})?0:1},mach:function(l,m,seed,zuletzt){var K=root.AT3KAMPFTECHNO||(NODE?require('./kampftechno.js'):null);return K?K.lied(l,m,seed,zuletzt):null}}];
 function kampflied(l,m,seed,zuletzt){if(aus()||!l||!m)return null;daten();var x=wuerfel(String(seed)+'|kampflied|'+(m.id!=null?m.id:m.nr))(24),i;
  for(i=0;i<KAMPFSTILE.length;i++){x-=KAMPFSTILE[i].teil(l,m);if(x<0)return KAMPFSTILE[i].mach(l,m,seed,zuletzt)||null}return null}
 
