@@ -73,7 +73,8 @@ function bauen(){if(P)return;stil();P=D.createElement('div');P.id='ws5';P.hidden
   '<div class="ws5fest"><div class="ws5reiter" role="tablist"></div><p class="ws5meld" role="status" hidden></p></div><div class="ws5inhalt"></div></div></div>';
  D.body.appendChild(P);P.addEventListener('click',klick);
  D.addEventListener('keydown',function(e){if(OFFEN&&e.key==='Escape'){e.preventDefault();zu()}})}
-function zeige(o){if(!bereit())return false;bauen();if(OFFEN)return true;var t0=jetzt();OFFEN=true;SEIT=o&&o.sofort?0:Date.now();P.hidden=false;D.documentElement.classList.add('ws5offen');if(L4.ruhe)L4.ruhe(true);
+function zeige(o){if(!bereit())return false;bauen();if(OFFEN)return true;var t0=jetzt();OFFEN=true;SEIT=o&&o.sofort?0:Date.now();P.hidden=false;D.documentElement.classList.add('ws5offen');if(L4.ruhe&&!D.documentElement.classList.contains('vb3'))L4.ruhe(true);   // VB3a: als Karte am Rand bleibt das Spielfeld sichtbar und lebendig
+
  S.auf='';S.n=FRISCH;if(neun()||reiter().indexOf(S.reiter)<0)S.reiter=reiter()[0];VERGL={};BANK=null;WARTE='';MELD='';GOLD=-1;KZ='';DAT=null;GLAD=glad();el('.ws5leib').scrollTop=0;zeichne();goldNeu();stat.offen++;stat.bauMs=jetzt()-t0;
  hole();UHR=setInterval(blick,500);rede(wahl(sprueche()));return true}
 function zu(){if(!OFFEN)return false;OFFEN=false;NR++;P.hidden=true;D.documentElement.classList.remove('ws5offen');clearInterval(UHR);clearTimeout(MUHR);clearTimeout(BUHR);BUHR=0;if(nahMein())root.AT3NAH.stopp();DAT=null;BANK=null;VERGL={};
