@@ -56,4 +56,5 @@
 "</b> lernt: ":"</b> learns: ",
 "tot":null},"code":[["const ticker = new Set();",
 "const ticker = new (class extends Set { add(f) { super.add(f); if (!this.an) { this.an = true; lastFrame = now(); requestAnimationFrame(frame); } return this; } })();"],["  requestAnimationFrame(frame);\n}\nrequestAnimationFrame(frame);",
-"  if (ticker.size) requestAnimationFrame(frame); else ticker.an = false;\n}"]]}
+"  if (ticker.size) requestAnimationFrame(frame); else ticker.an = false;\n}"],["['#262826', '#3a3d38', '#474a44'], ['#2a2c2c', '#40443f', '#50544e'], ['#2e3236', '#4a4f53', '#5b6064'],",
+"['#24140a', '#412614', '#5f3d23'], ['#24140a', '#4a2d18', '#6b4729'], ['#2c190d', '#523219', '#77512f'],"]]}
