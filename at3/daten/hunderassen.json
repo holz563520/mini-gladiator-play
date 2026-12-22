@@ -66,5 +66,9 @@
 {"id":"airedale","name":"Airedale Terrier","q":1.648648648648649,"skulls":2},
 {"id":"hovawart","name":"Hovawart","q":2.486486486486486,"skulls":3},
 {"id":"bernese","name":"Bernese Mountain Dog","q":1.932432432432432,"skulls":3},
-{"id":"giantschnauzer","name":"Giant Schnauzer","q":3.486486486486486,"skulls":4}
+{"id":"giantschnauzer","name":"Giant Schnauzer","q":3.486486486486486,"skulls":4},
+{"id":"greatpyrenees","name":"Great Pyrenees","q":3.527027027027027,"skulls":4},
+{"id":"maremma","name":"Maremma Sheepdog","q":2.9054054054054053,"skulls":3},
+{"id":"estrela","name":"Estrela Mountain Dog","q":2.675675675675675,"skulls":3},
+{"id":"samoyed","name":"Samoyed","q":0.9054054054054057,"skulls":2}
 ]}

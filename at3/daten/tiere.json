@@ -74,7 +74,7 @@
       "werte": {"kraft": [45, 65], "tempo": [60, 75], "ausdauer": [65, 80], "wild": [55, 75], "gehorsam": [5, 20]},
       "beute": {"meat": 4, "hides": 1}, "lebend": 16,
       "nachwachsen": 15, "heilen": 3, "alter": [1, 8], "leben": 11, "gefahr": 2,
-      "quelle": {"datei": "hund.js", "nachStaerke": true, "rassen": ["lurcher", "barsoi", "deerhound", "taigan", "dalmatiner", "airedale", "metzgerhund", "hirtenhund", "schaeferhund", "hovawart", "ridgeback", "dobermann", "saupacker", "alaunt", "komondor", "bullterrier", "giantschnauzer", "amerbulldog"]}
+      "quelle": {"datei": "hund.js", "nachStaerke": true, "rassen": ["lurcher", "barsoi", "deerhound", "taigan", "dalmatiner", "airedale", "bulldogge", "metzgerhund", "hirtenhund", "schaeferhund", "hovawart", "ridgeback", "dobermann", "maremma", "saupacker", "alaunt", "komondor", "bullterrier", "amstaff", "giantschnauzer", "amerbulldog"]}
     },
     {
       "id": "wilddoggen", "name": "Feral Mastiffs", "gruppe": "verwildert", "klasse": "wildhund", "zuletzt": true,
@@ -92,7 +92,7 @@
       "werte": {"kraft": [48, 68], "tempo": [52, 66], "ausdauer": [72, 90], "wild": [48, 68], "gehorsam": [10, 25]},
       "beute": {"meat": 5, "furs": 1}, "lebend": 20,
       "nachwachsen": 18, "heilen": 3, "alter": [1, 9], "leben": 12, "gefahr": 2,
-      "quelle": {"datei": "hund.js", "nachStaerke": true, "rassen": ["husky", "barsoi", "taigan", "wolfshund", "bernese", "bernhardiner", "malamute", "akita", "komondor", "tibet", "sarplaninac", "baerenbeisser"]}
+      "quelle": {"datei": "hund.js", "nachStaerke": true, "rassen": ["husky", "samoyed", "barsoi", "taigan", "wolfshund", "bernese", "bernhardiner", "malamute", "estrela", "akita", "komondor", "tibet", "greatpyrenees", "sarplaninac", "baerenbeisser"]}
     },
     {
       "id": "wuestenhunde", "name": "Desert Runners", "gruppe": "verwildert", "klasse": "wildhund", "zuletzt": true, "hd": 1,

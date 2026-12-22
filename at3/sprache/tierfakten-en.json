@@ -454,12 +454,12 @@
   {"t": "In 1904 it was among the first breeds picked for police training in Germany. It still likes to search people. Thoroughly.", "q": "https://www.akc.org/expert-advice/dog-breeds/boxer-history/"},
   {"t": "One named Rocky set a record in 2023: his tongue reached almost 14 cm past his nose. You are being tasted from over there.", "q": "https://www.dogster.com/dog-breeds/boxer-dog-facts/"}
  ]},
- "hund.amstaff": {"name": "American Staffordshire Terrier", "fakten": [
+ "hund.amstaff": {"fakten": [
   {"t": "One called Stubby is said to have caught a spy in the First World War and made sergeant. Yours expects a salute.", "q": "https://www.akc.org/expert-advice/dog-breeds/american-staffordshire-terrier-fun-facts/"},
   {"t": "One called Sallie would not leave her wounded regiment at Gettysburg. Ours will not leave the wounded either. Different reasons.", "q": "https://www.akc.org/expert-advice/dog-breeds/american-staffordshire-terrier-fun-facts/"},
   {"t": "One called Bud rode along on the first car trip across America in 1903. Ours goes as far as the chain. So far.", "q": "https://purina.com/dogs/dog-breeds/american-staffordshire-terrier"}
  ]},
- "hund.bulldogge": {"name": "English Bulldog", "fakten": [
+ "hund.bulldogge": {"fakten": [
   {"t": "In 2015 one called Otto rode a skateboard between the legs of 30 people. Keep yours together.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-bulldog/"},
   {"t": "Short legs, huge head: it swims about as well as an anvil. If it corners you, find a pond. We drained ours.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-bulldog/"},
   {"t": "England banned bullbaiting in 1835 and it lost its only trade. We were hiring.", "q": "https://www.akc.org/expert-advice/dog-breeds/bulldog-history-a-wrinkle-in-time/"}
@@ -578,5 +578,25 @@
   {"t": "Breweries hired it to guard the beer. It cannot tell a thief from a thirsty man, and has never seen the need.", "q": "https://www.akc.org/expert-advice/dog-breeds/giant-schnauzer-history/"},
   {"t": "Drove cattle to market until the railway took its job. It has been looking for something slow to chase ever since.", "q": "https://www.akc.org/expert-advice/dog-breeds/giant-schnauzer-history/"},
   {"t": "Once called the Munich Schnauzer, later a police dog. Witnesses describe a beard, then stop describing.", "q": "https://thekennelclub.org.uk/services/public/breed/display.aspx?id=5089"}
+ ]},
+ "hund.greatpyrenees": {"fakten": [
+  {"t": "In 1407 it was already on record as guard of a castle in Lourdes. People still go there for a miracle. Start now.", "q": "https://www.akc.org/expert-advice/lifestyle/did-you-know/9-facts-great-pyrenees/"},
+  {"t": "In the Second World War it hauled artillery supplies over the mountains between France and Spain. It could carry you home. In parts.", "q": "https://www.akc.org/expert-advice/lifestyle/did-you-know/9-facts-great-pyrenees/"},
+  {"t": "In 1870 its blood helped to bring back the Saint Bernard, which was dying out. That was its good deed. It has been resting since.", "q": "https://www.akc.org/expert-advice/lifestyle/did-you-know/9-facts-great-pyrenees/"}
+ ]},
+ "hund.maremma": {"fakten": [
+  {"t": "The first one on an Australian chicken farm chased a fox onto the road. The farmer called the result fox pizza.", "q": "https://www.taipeitimes.com/News/editorials/archives/2015/11/10/2003632093"},
+  {"t": "Can be left alone for days, because it never eats all its food at once. You are the part it is saving.", "q": "https://www.taipeitimes.com/News/editorials/archives/2015/11/10/2003632093"},
+  {"t": "Once two breeds, until their flocks kept meeting on the seasonal walk. The dogs got along at once. It was everyone else who suffered.", "q": "https://www.wisdompanel.com/en-us/dog-breeds/maremma-sheepdog"}
+ ]},
+ "hund.estrela": {"fakten": [
+  {"t": "Has double dewclaws, and nobody knows why. You will soon be close enough to ask.", "q": "https://www.dogster.com/dog-breeds/estrela-mountain-dog/"},
+  {"t": "Often works with police and soldiers in Portugal. You have the right to remain silent. Nobody ever does.", "q": "https://www.dogster.com/dog-breeds/estrela-mountain-dog/"},
+  {"t": "Portuguese herders got guard pups against wolves for free. The first was an Estrela named Leao, the lion. Nobody dared send it back.", "q": "https://rewildingeurope.com/news/new-livestock-guard-dog-programme-to-enhance-human-wolf-coexistence-in-northern-portugal/"}
+ ]},
+ "hund.samoyed": {"fakten": [
+  {"t": "The smile has a job: upturned lips are said to keep drool from freezing into icicles. It is not pleased to see you.", "q": "https://www.akc.org/content/entertainment/articles/10-things-you-probably-didnt-know-about-the-smiling-samoyed/"},
+  {"t": "In 1889 a traveller in Arctic Russia bought a white pup that was about to become dinner. The breed has since changed sides of the table.", "q": "https://www.akc.org/expert-advice/dog-breeds/samoyed-history-arctic-working-sled-dogs/"},
+  {"t": "One called Antarctic Buck came back from the ice and spent years in a Sydney zoo. This one has heard. It is not going back in the cage.", "q": "https://www.akc.org/expert-advice/dog-breeds/samoyed-history-arctic-working-sled-dogs/"}
  ]}
 }

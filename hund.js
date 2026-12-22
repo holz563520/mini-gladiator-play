@@ -590,7 +590,39 @@ const BREEDS=[
   sound:{barkF:128,barkF1:[680,490,385],barkF2:[1150,905,750],barkLen:.28,barkRate:.6,huff:.35,growlF:53,growlLp:1950,yelpF:490,whineF:630,vol:.9},
   coats:[
    {id:'black',name:'Black',w:.6,base:'#29292c',light:'#4d4d52',shade:'#1a1a1d',dark:'#0d0d0f',belly:'#3f3f45',sock:'#313136'},
-   {id:'pepper',name:'Pepper and Salt',w:.4,base:'#6f7072',light:'#a0a1a1',shade:'#4d4e51',dark:'#2a2b2d',belly:'#c3c0b7',sock:'#a19f98'}]}];
+   {id:'pepper',name:'Pepper and Salt',w:.4,base:'#6f7072',light:'#a0a1a1',shade:'#4d4e51',dark:'#2a2b2d',belly:'#c3c0b7',sock:'#a19f98'}]},
+ {id:'greatpyrenees',at3:true,cm0:76,kg0:52,name:'Great Pyrenees',active:true,look:'huge white mountain guard: long flat coat, badger-grey patches on ears and cheeks, wedge-shaped head without a stop, plumed tail raised in a great wheel, double dewclaws on the hind legs',fur:'White, usually with badger-grey or tan patches on the head',werte:{kraft:70,biss:62,tempo:46,ausdauer:64,zaeh:72,wild:46,mut:72},
+  // Eigene Gestalt: gegen den Komondor (Schnüre) langes glattes Haar; gegen die Maremma größer und schwerer, graue Dachsflecken am Kopf und am Rutenansatz, Rute als großes Rad über dem Rücken, doppelte Afterkrallen
+  shape:{head:'py',L:32,leg:1.03,thick:1.12,chest:1.3,tuck:.2,withers:.5,crest:11,dew:5.4,tailW:5.8,tailSeg:3,tailUp:-1.15,tailCurl:.38,bushy:1,tailFeather:1.7,legW:1.14,hindW:1.14,neckX:.6,neckY:-1,ruff:1,silk:.8,legFeather:1.15,afterclaw:1,rump:1,mouth:{x:11.9,y:1.9},eye:{x:4.3,y:-4.5},whiteChest:0,earCut:0,collar:.3},
+  sound:{barkF:108,barkF1:[600,415,330],barkF2:[1020,805,680],barkLen:.42,barkRate:.5,huff:.4,growlF:47,growlLp:1650,yelpF:425,whineF:555,vol:.92},
+  coats:[
+   {id:'badger',name:'White with Badger Patches',w:.5,base:'#e6e1d6',light:'#f9f6ee',shade:'#bdb6a8',dark:'#8d8677',patch:'#77706a',patchHi:'#9b948b',tailTip:'#f1ece1'},
+   {id:'tan',name:'White with Tan Patches',w:.3,base:'#e7e0d1',light:'#f9f4e8',shade:'#beb39f',dark:'#8e836e',patch:'#b98a58',patchHi:'#d3aa78',tailTip:'#f2ebdc'},
+   {id:'white',name:'Pure White',w:.2,base:'#e8e4db',light:'#fbf9f3',shade:'#bfb9ad',dark:'#8f897d',tailTip:'#f3efe6'}]},
+ {id:'maremma',at3:true,cm0:69,kg0:40,name:'Maremma Sheepdog',active:true,look:'ivory sheep guard of the Italian marshes: harsh wavy coat with a heavy collar, bear-like conical head, small lemon ears set high, black-rimmed eyes, long tail carried low',fur:'Ivory, lemon or pale orange shading, never spotted',werte:{kraft:58,biss:56,tempo:52,ausdauer:72,zaeh:62,wild:50,mut:66},
+  // Eigene Gestalt: gegen Great Pyrenees und Samojede elfenbeinfarben mit zitronengelbem Rücken und Ohren, Wellen quer über die Flanke, dicker Fellkragen, kleine hohe Ohren, tiefe lange Rute
+  shape:{head:'mr',L:31.5,leg:1.05,thick:1.02,chest:1.1,tuck:.8,withers:.6,crest:10.4,dew:5,tailW:5,tailSeg:2.8,tailUp:.12,tailCurl:.12,bushy:1,tailFeather:1.2,legW:1.06,hindW:1.08,neckX:.7,neckY:-1,ruff:1,mane:1,waves:1,legFeather:.8,mouth:{x:12.1,y:1.7},eye:{x:4.2,y:-4.5},whiteChest:0,earCut:0,collar:.3},
+  sound:{barkF:124,barkF1:[650,465,365],barkF2:[1100,865,725],barkLen:.36,barkRate:.55,huff:.35,growlF:52,growlLp:1800,yelpF:470,whineF:610,vol:.88},
+  coats:[
+   {id:'ivory',name:'Ivory',w:.5,base:'#e4d8b9',light:'#f6eed6',shade:'#bca985',dark:'#85734f',patch:'#c9aa6c',mane:'#efe5cb',tailTip:'#efe5ca'},
+   {id:'lemon',name:'Lemon',w:.3,base:'#e2d0a0',light:'#f5e8c2',shade:'#b99e68',dark:'#82693a',patch:'#c8994c',mane:'#efdfb4',tailTip:'#eedfb6'},
+   {id:'orange',name:'Pale Orange',w:.2,base:'#e2caa4',light:'#f5e4c8',shade:'#b9966b',dark:'#80603c',patch:'#c4854a',mane:'#f0dcbd',tailTip:'#eedabb'}]},
+ {id:'estrela',at3:true,cm0:68,kg0:45,name:'Estrela Mountain Dog',active:true,look:'shaggy wolf-fighter from the highest hills of Portugal: black-tipped coat, black muzzle, small ears folded back against the neck, pale lion collar, long tail ending in a hook',fur:'Fawn, wolf grey or yellow brindle, black-tipped, always with a dark mask',werte:{kraft:60,biss:58,tempo:50,ausdauer:66,zaeh:60,wild:44,mut:60},
+  // Eigene Gestalt: gegen den Leonberger (Hängeohren, gerade Rute, einfarbig) kleiner, schwarze Haarspitzen über Rücken und Flanke, nach hinten gelegte Rosenohren, heller Kragen, Hakenrute; gegen den Sarplaninac maskiert und ohne Mantel
+  shape:{head:'es',L:31,leg:1,thick:1.08,chest:1.2,tuck:.5,withers:.5,crest:11,dew:5.4,tailW:5.2,tailSeg:3,tailUp:-.25,tailCurl:-.02,tailRing:.95,bushy:1,legW:1.1,hindW:1.1,neckX:.5,neckY:-.8,rough:1,ruff:1,mane:1.15,tips:1,legFeather:.85,afterclaw:1,mouth:{x:11.6,y:1.9},eye:{x:4.3,y:-4.5},whiteChest:0,earCut:0,collar:.35},
+  sound:{barkF:119,barkF1:[635,450,355],barkF2:[1075,845,710],barkLen:.36,barkRate:.4,huff:.4,growlF:50,growlLp:1750,yelpF:455,whineF:590,vol:.88},
+  coats:[
+   {id:'fawn',name:'Black-tipped Fawn',w:.45,base:'#b98f5b',light:'#d9b680',shade:'#8a6538',dark:'#4c371f',tips:'#33281f',mane:'#dfc498',tailTip:'#2f251d'},
+   {id:'wolfgrey',name:'Wolf Grey',w:.35,base:'#8d877c',light:'#b5aea1',shade:'#645f56',dark:'#36332e',tips:'#282624',mane:'#c5beaf',tailTip:'#282523'},
+   {id:'brindle',name:'Yellow Brindle',w:.2,base:'#a5814c',light:'#c8a56c',shade:'#785a30',dark:'#40301a',tips:'#2c221a',mane:'#cfb27f',stripe:'#3a2b1c',tailTip:'#2a2019'}]},
+ {id:'samoyed',at3:true,cm0:55,kg0:25,name:'Samoyed',active:true,look:'snow-white sled spitz: coat standing off like a cloud with a silver sheen, thick round prick ears, black-rimmed smile, plumed tail laid over the back, snowshoe paws',fur:'Snow white, cream or white and biscuit, silver tips',werte:{kraft:34,biss:38,tempo:60,ausdauer:86,zaeh:50,wild:30,mut:44},
+  // Eigene Gestalt: gegen Husky und Malamute (Maske, zweifarbig) ganz weiß, abstehende Fellwolke rundum, runde Ohren, schwarzes Lächeln, Federrute flach auf dem Rücken; gegen den Chow leichter und mit spitzer Schnauze
+  shape:{head:'sy',L:28.5,leg:.98,thick:1.06,chest:1.2,tuck:.6,withers:.4,crest:10.6,dew:5,tailW:6.6,tailSeg:2.6,tailUp:-1.9,tailCurl:.44,bushy:1,tailFeather:1.6,legW:1.08,hindW:1.12,neckX:.5,neckY:-1,ruff:1,mane:1.1,cloud:1,legFeather:1,mouth:{x:11.3,y:1.5},eye:{x:4.2,y:-4.4},whiteChest:0,earCut:0,collar:.2},
+  sound:{barkF:176,barkF1:[840,620,475],barkF2:[1420,1130,930],barkLen:.2,barkRate:.9,huff:.2,growlF:72,growlLp:2400,yelpF:620,whineF:790,vol:.8},
+  coats:[
+   {id:'white',name:'Snow White',w:.55,base:'#e6eaec',light:'#ffffff',shade:'#b7c2ca',dark:'#82909b',tailTip:'#f7fafb'},
+   {id:'cream',name:'Cream',w:.25,base:'#ebe4d3',light:'#fdf9ef',shade:'#c3b9a3',dark:'#8e8470',tailTip:'#f8f2e4'},
+   {id:'biscuit',name:'White and Biscuit',w:.2,base:'#e8e6df',light:'#fdfcf8',shade:'#bfbcb2',dark:'#89867c',patch:'#d8b483',tailTip:'#f7f5ee'}]}];
 const STATS=[['kraft','Kraft'],['biss','Bisskraft'],['tempo','Schnelligkeit'],['ausdauer','Ausdauer'],['zaeh','Zähigkeit'],['wild','Wildheit'],['mut','Mut']];
 // Kampfgewicht je Wert (Summe 7): Biss, Kraft und Zähigkeit zählen im Kampf am meisten, Schnelligkeit und Ausdauer weniger
 // (die zählen bei Hunderennen). Kampf-Soll = gewichtetes Mittel; daraus Zielstufe, Totenköpfe, Kampfwert.
@@ -598,7 +630,7 @@ const KAMPF={kraft:1.3,biss:1.5,tempo:.6,ausdauer:.4,zaeh:1.2,wild:1,mut:1};
 const kampfOf=v=>STATS.reduce((n,[k])=>n+(v[k]||0)*KAMPF[k],0)/7;
 for(const B of BREEDS)B.soll=Math.round(kampfOf(B.werte)*10)/10;
 // Ausgleich je Rasse (Körpergewicht, Bauweise): eingemessen, sodass ein frischer Hund gegen den Menschen seiner Zielstufe ≈ 50 % gewinnt
-const BAL={wolf:1.06,polarwolf:0.85,schwarzwolf:0.87,apenninwolf:0.89,aethiopwolf:0.87,owtscharka:0.76,tosa:0.7,molosser:0.77,fila:0.74,dogge:0.82,dogo:0.88,alaunt:0.86,presa:0.76,boerboel:0.79,baerenbeisser:0.79,corso:0.79,leonberger:1,mastino:0.71,tibet:0.8,mastiff:0.71,bernhardiner:0.91,malamute:0.96,bordeaux:0.79,bullmastiff:0.81,wolfshund:0.92,neufundlaender:1,ridgeback:1.07,komondor:0.84,akita:0.94,dobermann:1.08,sharpei:1.25,schaeferhund:1.01,chow:1.22,malinois:1.03,saupacker:0.92,barsoi:1.2,deerhound:0.97,taigan:1.19,lurcher:1.18,husky:1.13,bullterrier:0.92,boxer:1.24,amstaff:1,metzgerhund:1.19,hirtenhund:0.95,bulldogge:1.43,dalmatiner:0.97,greyhound:1.35,afghane:1.07,saluki:1.18,whippet:1.69,podenco:1.06,galgo:1.45,pharao:1.2,sloughi:1.13,azawakh:0.9,cirneco:1.52,windspiel:2.32,bluthund:0.87,kangal:0.79,rottweiler:0.82,sarplaninac:0.84,amerbulldog:0.85,airedale:1.1,hovawart:1,bernese:0.98,giantschnauzer:0.92};
+const BAL={wolf:1.06,polarwolf:0.85,schwarzwolf:0.87,apenninwolf:0.89,aethiopwolf:0.87,owtscharka:0.76,tosa:0.7,molosser:0.77,fila:0.74,dogge:0.82,dogo:0.88,alaunt:0.86,presa:0.76,boerboel:0.79,baerenbeisser:0.79,corso:0.79,leonberger:1,mastino:0.71,tibet:0.8,mastiff:0.71,bernhardiner:0.91,malamute:0.96,bordeaux:0.79,bullmastiff:0.81,wolfshund:0.92,neufundlaender:1,ridgeback:1.07,komondor:0.84,akita:0.94,dobermann:1.08,sharpei:1.25,schaeferhund:1.01,chow:1.22,malinois:1.03,saupacker:0.92,barsoi:1.2,deerhound:0.97,taigan:1.19,lurcher:1.18,husky:1.13,bullterrier:0.92,boxer:1.24,amstaff:1,metzgerhund:1.19,hirtenhund:0.95,bulldogge:1.43,dalmatiner:0.97,greyhound:1.35,afghane:1.07,saluki:1.18,whippet:1.69,podenco:1.06,galgo:1.45,pharao:1.2,sloughi:1.13,azawakh:0.9,cirneco:1.52,windspiel:2.32,bluthund:0.87,kangal:0.79,rottweiler:0.82,sarplaninac:0.84,amerbulldog:0.85,airedale:1.1,hovawart:1,bernese:0.98,giantschnauzer:0.92,greatpyrenees:0.89,maremma:0.98,estrela:0.97,samoyed:1.14};
 for(const B of BREEDS)B.bal=BAL[B.id]??1;
 // Alte Rassenwerte bis 26.10.2026 (Soll und Zuschläge kraft…mut) – nur zum Umrechnen gefangener Hunde aus alten Spielständen
 const OLD={"wolf":[70,-4,6,10,10,0,4,-2],"polarwolf":[68,2,6,6,10,4,4,0],"schwarzwolf":[66,2,6,8,8,2,6,2],"apenninwolf":[60,-4,5,10,10,-1,5,-1],"aethiopwolf":[56,-6,4,12,8,-3,5,0],"owtscharka":[69,7,5,-6,3,8,3,6],"tosa":[67,6,6,-4,0,6,2,7],"molosser":[66,4,5,-6,-3,4,2,4],"fila":[64,4,5,0,2,6,7,6],"dogge":[63,4,3,2,-2,2,0,4],"dogo":[62,3,6,4,4,2,6,7],"alaunt":[61,2,5,4,0,0,6,3],"presa":[60,5,6,0,2,5,5,6],"boerboel":[58,7,5,-2,0,6,3,6],"baerenbeisser":[57,5,8,-2,-2,4,4,4],"corso":[56,4,5,2,2,4,4,6],"leonberger":[55,4,2,0,4,5,-2,4],"mastino":[54,6,4,-8,-4,8,0,5],"tibet":[53,4,3,-2,4,6,2,4],"mastiff":[52,6,4,-8,-5,7,-3,5],"bernhardiner":[51,5,2,-6,2,6,-4,4],"malamute":[50,4,3,1,9,4,2,3],"bordeaux":[50,5,4,-4,-3,6,2,5],"bullmastiff":[49,5,4,0,0,5,2,5],"wolfshund":[48,2,0,6,4,-2,-6,2],"neufundlaender":[47,5,0,-4,5,6,-8,3],"ridgeback":[46,1,3,6,6,2,3,5],"komondor":[45,4,2,-2,3,6,4,6],"akita":[45,2,3,3,4,3,4,5],"dobermann":[44,1,3,7,5,1,4,5],"sharpei":[42,2,3,0,2,5,2,4],"schaeferhund":[41,1,3,4,6,2,3,5],"chow":[40,2,3,-3,1,4,4,5],"malinois":[40,-2,4,9,7,0,6,6],"saupacker":[43,2,4,2,2,2,5,4],"barsoi":[41,-1,2,10,-2,-3,3,4],"deerhound":[44,1,1,8,2,0,1,3],"taigan":[42,0,1,6,6,3,2,3],"lurcher":[39,2,3,6,3,2,4,4],"husky":[38,-1,1,7,12,2,2,1],"bullterrier":[38,4,5,1,3,5,4,8],"boxer":[37,2,3,3,2,2,2,5],"amstaff":[36,4,6,2,3,3,4,8],"metzgerhund":[39,4,2,0,2,2,0,2],"hirtenhund":[34,2,0,-2,4,2,-2,4],"bulldogge":[33,4,5,-8,-6,6,0,6],"dalmatiner":[32,-2,0,5,9,0,0,2],"greyhound":[31,-4,-2,12,-2,-3,0,0],"afghane":[35,-3,-1,8,3,2,2,-3],"saluki":[33,-4,-2,11,8,-3,1,-1],"whippet":[30,-6,-3,14,0,-5,-2,-2],"podenco":[37,-2,0,9,4,-1,2,1],"galgo":[33,-3,-1,10,5,-2,0,0],"pharao":[36,-2,0,7,3,-1,2,0],"sloughi":[34,-3,-1,10,5,-2,1,1],"azawakh":[32,-5,-1,12,6,-5,3,2],"cirneco":[30,-5,-2,8,4,-2,2,1],"windspiel":[30,-14,-10,10,-4,-12,-4,-6],"bluthund":[30,-2,-2,-2,6,0,-6,-2]};
@@ -623,7 +655,7 @@ DOG.create=function(breedId='mastiff',seed=(Math.random()*4294967296)>>>0){
  // Sollwerte (Anlage, Obergrenze fürs Training) um den Sollwert der Rasse je Wert; Istwerte etwa 20 Punkte darunter, beide Bernoulli-verteilt
  const caps={},stats={};for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  let x=r()*B.coats.reduce((n,c)=>n+c.w,0),coat=B.coats[0];for(const c of B.coats){x-=c.w;if(x<=0){coat=c;break;}}
- const f=.93+r()*.14,col={};for(const k of ['base','light','shade','dark','stripe','tan','patch','patchHi','saddle','belly','spot','tailTip','muzzle','sock','plateStripe'])if(coat[k])col[k]=shadeHex(coat[k],f);
+ const f=.93+r()*.14,col={};for(const k of ['base','light','shade','dark','stripe','tan','patch','patchHi','saddle','belly','spot','tailTip','muzzle','sock','plateStripe','tips','mane'])if(coat[k])col[k]=shadeHex(coat[k],f);
  // Größe: eigene Bernoulli-Streuung, leicht an die Kraft-Anlage gekoppelt; Gewicht folgt Größe und Kraft
  const groesse=bern(r,50,12),bulk=r();const {height,weight}=sizeOf(B,groesse,caps.kraft,bulk);
  return {id:'hund-'+seed.toString(36),seed,wv:2,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:r()<.6?'Rüde':'Hündin',ageYears:2+Math.floor(r()*6),
@@ -1031,7 +1063,7 @@ function ik(jx,jy,fx,fy,a,b,dir){let dx=fx-jx,dy=fy-jy,dd=Math.hypot(dx,dy);cons
  const th=Math.atan2(dy,dx),al=Math.acos(cl((a*a+dd*dd-b*b)/(2*a*dd),-1,1)),an=th+dir*al;return {kx:jx+Math.cos(an)*a,ky:jy+Math.sin(an)*a,fx,fy};}
 const HS=1.22,MOUTH={x:11.6,y:1.3};
 // Gestalt je Rasse (Standard = Mastiff). Rassen ohne eigenes shape werden in Mastiff-Gestalt gezeichnet.
-const SHAPE0={head:'mastiff',L:31,leg:1,thick:1,chest:0,tuck:0,withers:0,crest:8.5,dew:5.5,tailW:4.6,tailSeg:2.5,tailUp:0,tailCurl:-.07,legW:1,hindW:1,neckX:0,neckY:0,rough:0,ruff:0,piebald:0,bushy:0,saddle:0,folds:0,ridge:0,urajiro:0,spots:0,cords:0,silk:0,legFeather:0,tailFeather:0,tailRing:0,ribs:0,tipWhite:0,sock:0,legTan:0,spikes:0,bow:0,gloss:0,cloak:0,plates:0,jacket:0,wire:0,pole:0,boots:0,bib:0,wolfEar:1,wolfMz:1,mouth:MOUTH,eye:{x:4.6,y:-4.2}},SHAPES=new Map();
+const SHAPE0={head:'mastiff',L:31,leg:1,thick:1,chest:0,tuck:0,withers:0,crest:8.5,dew:5.5,tailW:4.6,tailSeg:2.5,tailUp:0,tailCurl:-.07,legW:1,hindW:1,neckX:0,neckY:0,rough:0,ruff:0,piebald:0,bushy:0,saddle:0,folds:0,ridge:0,urajiro:0,spots:0,cords:0,silk:0,legFeather:0,tailFeather:0,tailRing:0,ribs:0,tipWhite:0,sock:0,legTan:0,spikes:0,bow:0,gloss:0,cloak:0,plates:0,jacket:0,wire:0,pole:0,boots:0,bib:0,afterclaw:0,rump:0,mane:0,waves:0,tips:0,cloud:0,wolfEar:1,wolfMz:1,mouth:MOUTH,eye:{x:4.6,y:-4.2}},SHAPES=new Map();
 function shapeOf(d){const id=(d?.dog||d)?.breed||'mastiff';let s=SHAPES.get(id);if(!s){s={...SHAPE0,...(breed(id).shape||{})};SHAPES.set(id,s);}return s;}
 DOG.shapeOf=shapeOf;
 // Stimmung: Kopf, Ohren, Rute, Lefzen
@@ -2295,6 +2327,38 @@ function bart({c,d,o,X,V,ps},f,h,dk,len){const jaw=o.jaw||0,sn=jaw>.15||(o.lips|
  poly(c,sn?[[x0,-1.8],[X-1,-2.2],[X-.2,-.6],[X-.6,.7],[x0+.2,1.1]]:[[x0-.2,-1.8],[X-1,-2.4],[X+.2,-.4],[X+.1,2.4],[X-1.6,3.9],[X-3.6,3.3],[x0+.2,3.7],[x0-1.2,1.6]],f);
  for(let i=0;i<5;i++){const q=hrand(ps+i*4.7),x=x0+.6+i*(X-x0-1.6)/4;seg(c,x,-1.4,x+.3,sn?.2:1.8+q*1.4,.6,i%2?h:dk);}if(bl>.05&&!sn)rr(c,X-3,2,2.8,1.4*bl+.6,'#7d1a12');}
 const KOPF={
+ // Great Pyrenees: keilförmiger Kopf ohne Stirnabsatz, mittellange flache Hängeohren, dunkle Mandelaugen mit schwarzem Rand, graue oder lohfarbene Dachsflecken über Ohr und Backe, weiße Blesse
+ py:{sk:[[-7.2,-4.6],[-5.4,-8.9],[0,-10.6],[4.8,-9.6],[7.4,-6.7],[7.6,2.6],[3.6,6.3],[-3.4,6.7],[-7.6,2.8]],x:12.9,y0:-6.4,y1:-5.1,lip:3.9,ohr:{art:'drop',p:[[-5.4,-8.3],[-1.2,-9.9],[-3.6,-1.6]]},
+  farben:(k,A,ps)=>{const P=!!k.patch;return {P,sk:k.base,hell:k.light,mz:k.base,mzHell:k.light,mzDunkel:k.shade,kiefer:k.shade,lefze:shadeHex(k.base,.93),rand:'#2a2321',braue:k.shade,falte:k.shade,ohr:P?k.patch:k.shade,ohrHell:P?k.patchHi:k.light,iris:'#5a3a1f'};},
+  vor({c,col,F,ps}){poly(c,[[-3,1.4],[3.6,.4],[5,5],[-2,6.2]],col.shade+'80');
+   if(F.P){poly(c,[[-6.8,-5],[-5.2,-8.8],[-.6,-10.2],[2.2,-9.2],[4.6,-7.2],[5.4,-4],[3.4,-1.4],[1.2,1.6],[-3,2.8],[-6.6,1]],col.patch);for(let i=0;i<6;i++){const h=hrand(ps+i*2.7);seg(c,-5+i*1.6,1.6-i*.6,-5.6+i*1.6,3.6-i*.6+h,.9,i%2?col.patch:col.patchHi);seg(c,-3.6+i*1.2,-7.6+h*4,-4.6+i*1.2,-6.4+h*4,.6,col.patchHi);}}
+   for(let i=0;i<5;i++){const h=hrand(ps+i*3.9);seg(c,-5.4+i*1.8,4.6+h,-6.2+i*1.8,7+h*1.8,1,i%2?col.light:col.shade);}},
+  gesicht({c}){seg(c,2.7,-3.7,5.6,-3.8,.6,'#2a2321');}},
+ // Maremma: kegelförmiger Bärenkopf, kleine gelbliche V-Ohren hoch angesetzt, schwarze Lidränder und Lefzen, Backenwolle
+ mr:{sk:[[-7,-4.4],[-5.6,-8.6],[-.6,-10.4],[4.2,-9.1],[7,-6],[7.3,2],[3.2,5.8],[-3.6,6.6],[-7.8,3]],x:13,y0:-5.7,y1:-4.7,lip:3.5,ohr:{art:'drop',p:[[-4.4,-8.9],[-1.2,-10.1],[-2.6,-4.2]]},
+  farben:(k,A)=>({sk:k.base,hell:k.light,mz:k.light,mzHell:'#fffaf0',mzDunkel:k.shade,kiefer:k.shade,lefze:k.base,rand:'#1d1614',braue:k.shade,falte:k.shade,ohr:k.patch,ohrHell:shadeHex(k.patch,1.16),iris:'#8a5a28'}),
+  vor({c,col,ps}){poly(c,[[-6.6,-5],[-5.2,-8.4],[-.6,-10],[1.6,-8.6],[-1,-5],[-4.4,-2.6]],col.patch+'70');
+   for(let i=0;i<9;i++){const h=hrand(ps+i*2.9),x=-6.4+i*1.25;seg(c,x,2.2+h*1.4,x-1.1,4.8+h*1.6,1.1,i%3===0?col.shade:i%3===1?col.light:col.base);}
+   for(let i=0;i<4;i++){const h=hrand(ps+i*4.7);seg(c,-7-h*.6,-3+i*1.7,-8.4-h,-1.8+i*1.8,1.1,i%2?col.light:col.base);}},
+  gesicht({c}){seg(c,2.6,-5.5,3.4,-3.7,.6,'#1d1614');seg(c,3.2,-3.7,5.6,-3.9,.7,'#1d1614');}},
+ // Estrela: langer kräftiger Kopf, schwarze Schnauze, Maske läuft nach hinten in Fransen aus, helle Backen, kleine nach hinten gelegte Ohren
+ es:{sk:[[-7,-4.6],[-5.2,-8.8],[.2,-10.3],[5,-9.4],[7.3,-6.6],[7.6,2.5],[3.6,6.2],[-3.2,6.4],[-7.4,2.8]],x:12.5,y0:-6,y1:-5.2,lip:4.1,ohr:{art:'drop',p:[[-5.8,-8],[-1.4,-9.2],[-6.4,-2.6]]},
+  farben:(k,A)=>({sk:k.base,hell:k.tips,mz:'#251e1a',mzHell:'#4b4038',mzDunkel:'#15100d',kiefer:'#251e1a',lefze:'#1c1613',rand:'#0d0908',braue:k.tips,falte:k.shade,ohr:k.dark,ohrHell:k.light,iris:'#c08a3a'}),
+  vor({c,col,ps}){poly(c,[[-6.8,-.4],[1.6,-1.6],[4.6,.8],[3.8,5.8],[-3,6.2],[-7.2,2.8]],col.mane);
+   poly(c,[[5.6,-6.4],[7.6,-6.6],[7.7,2],[5.4,3.4],[4.6,.4],[5.2,-2.4]],'#251e1a');for(let i=0;i<4;i++){const h=hrand(ps+i*2.1);seg(c,5.6,-2.6+i*1.6,3.6-h*1.3,-2.8+i*1.7,.8,'#251e1ac0');}for(let i=0;i<6;i++){const h=hrand(ps+i*5.3);seg(c,-5+i*1.6,-.4+h*.6,-5.6+i*1.6,-2-h*1.2,.9,i%2?col.mane:col.light);}
+   for(let i=0;i<6;i++){const h=hrand(ps+i*3.3);seg(c,-5+i*1.5,-9.2+(i>3?.8:0)+h*.8,-6.4+i*1.5,-8.2+h*1.4,.8,col.tips+'d0');}
+   for(let i=0;i<7;i++){const h=hrand(ps+i*4.1),x=-6.4+i*1.5;seg(c,x,3.4+h,x-1,6+h*1.7,1,i%2?col.mane:shadeHex(col.mane,.8));}},
+  nach({c,col,ear}){const b=cl(ear,-.3,1);// kleines Ohr, nach hinten an den Hals gelegt, dunkel mit hellem Falz; beim Aufmerken hebt sich die Spitze
+   poly(c,[[-5.8,-8.2],[-1.2,-8.6],[-1.4,-6.4],[-3.4,-3.6],[-6,-1.4-b*2.2],[-7.2-b*.8,-3.4-b*2.2]],shadeHex(col.dark,.8));poly(c,[[-5,-7],[-2.4,-7.4],[-3.4,-5],[-5.6,-3-b*1.6]],col.shade);seg(c,-5.6,-8.2,-1.4,-8.6,.9,col.light);}},
+ // Samojede: Keilkopf im Fellkranz, dicke runde Stehohren, schräge schwarz umrandete Augen, spitze Schnauze, schwarze Lefzen zum Lächeln hochgezogen
+ sy:{sk:[[-7,-4.4],[-5.6,-8.8],[-.2,-10.2],[4.6,-9],[7,-6.2],[7.2,2],[3.2,5.4],[-3.4,6],[-7.4,2.8]],x:12.1,y0:-5.6,y1:-4.4,lip:3,ohr:{art:'prick',p:[[-5.6,-7.6],[-.8,-9.4],[-3.6,-14]]},
+  farben:(k,A)=>({sk:k.base,hell:k.light,mz:k.light,mzHell:'#ffffff',mzDunkel:k.shade,kiefer:k.shade,lefze:k.base,rand:'#1a1718',braue:k.shade,falte:k.shade,ohr:k.patch?shadeHex(k.patch,1.05):k.base,ohrHell:k.shade,ohrInnen:'#c9a6a0',iris:'#4a2e1a'}),
+  vor({c,col,ps}){for(let i=0;i<11;i++){const a=1.1+i*.3,h=hrand(ps+i*3.3),x=-1.6+Math.cos(a)*6.6,y=.2+Math.sin(a)*6.4;seg(c,x,y,-1.6+Math.cos(a)*(8.6+h*1.6),.6+Math.sin(a)*(8.4+h*1.6),1.7,i%3===0?col.shade:i%3===1?col.light:col.base);}
+   poly(c,[[-3.6,-1],[2.8,-1.4],[4.8,1],[3,4],[-2,4.6],[-5.2,2]],col.light+'80');for(let i=0;i<6;i++){const h=hrand(ps+i*5.7);seg(c,-4.4+i*1.4,.6+h*2,-5.2+i*1.4,2.4+h*2,.9,i%2?col.base:col.light);}if(col.patch)poly(c,[[-4.8,-7.6],[-.8,-9.2],[1.2,-7.6],[-1.6,-5.6]],col.patch+'80');},
+  gesicht({c,o,X}){seg(c,2.7,-4.2,5.5,-5.9,.6,'#1a1718');if(!((o.jaw||0)>.15||(o.lips||0)>.6)){seg(c,X-.7,1.4,7.4,2.5,.8,'#1a1718');seg(c,7.4,2.5,5.4,2,.8,'#1a1718');seg(c,5.4,2,4.5,.5,.8,'#1a1718');}},
+  nach({c,col,ear}){const b=cl(ear,0,1)*2.4,f=col.patch?shadeHex(col.patch,1.05):col.base;// dickes rundes Stehohr über dem schmalen Baukasten-Ohr, unten im Fell versunken; vorn lugt das andere hervor
+   poly(c,[[.6,-9.4],[1.4-b,-12.4+b*.7],[2.6-b,-12.6+b*.7],[3.4,-9.2]],col.shade);poly(c,[[-6.2,-7.2],[-6-b,-11.4+b*.6],[-4.6-b,-14.2+b*.8],[-3-b,-14.4+b*.8],[-1.2-b*.6,-11.6+b*.5],[-.4,-8.8]],f);
+   poly(c,[[-4.4,-8.4],[-4.4-b,-11.6+b*.6],[-3.5-b,-12.8+b*.8],[-2.2-b*.7,-11.2+b*.5],[-1.8,-9]],'#cdb0aa');for(let i=0;i<4;i++)seg(c,-5.4+i*1.4,-6.8-i*.4,-5+i*1.3,-9.2-i*.3,1.3,i%2?col.base:col.light);}},
  // Airedale: langer, flacher, schmaler Kopf ohne Stirnabsatz, alles lohfarben, kleine V-Ohren über der Schädellinie gefaltet, kurzer Kinnbart, dunkle kleine Augen
  ai:{sk:[[-6.4,-4.6],[-5,-8],[0,-9.2],[5,-8.9],[7.2,-6.9],[7.4,1.8],[3.2,4.6],[-3,4.8],[-6.6,2]],x:14.1,y0:-6.7,y1:-5.8,lip:3.4,ohr:{art:'fold',breit:1.3,hoch:1.5,p:[[-4.8,-7.6],[-.6,-9],[.6,-3.6]]},
   farben:(k,A)=>({sk:k.base,hell:k.light,mz:k.base,mzHell:k.light,mzDunkel:k.shade,kiefer:k.shade,lefze:k.shade,rand:'#2a1a10',braue:k.shade,falte:k.shade,ohr:shadeHex(k.base,.72),ohrHell:shadeHex(k.base,.9),iris:'#4a2e18'}),
@@ -2384,6 +2448,7 @@ function drawDog(c,d,px,py,k,face,opt={}){const D=d.dog,col=D.appearance.colors,
    const pts=l.front?[l.j,l.k,l.w]:[l.j,l.k,l.h],n=fl>1.2?9:6;for(let i=0;i<n;i++){const u=(i+.5)/n*(pts.length-1),a=pts[Math.floor(u)],b=pts[Math.min(pts.length-1,Math.floor(u)+1)],f=u-Math.floor(u),x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f,h=hrand(ps+i*1.7),len=fl*(1.6+h*1.6)*(l.front&&u<1?.5:1);
     seg(c,x-1,y,x-1.4-len*.7+sw,y+len*.9,.9,i%2?hc:cc);if(l.near&&i%2===0)seg(c,x-.6,y+.6,x-1-len*.5+sw,y+len*.8,.5,lo);}
    if(fl>1.2){const f2=l.f;for(let i=0;i<3;i++)seg(c,f2.x-2+i*1.6,f2.y-6,f2.x-2.4+i*1.6+sw*.5,f2.y-1.2,1,i%2?hc:cc);}}// Haar fällt über die Pfote
+  if(SH.afterclaw&&!l.front){const x=l.h.x+(l.f.x-l.h.x)*.45+1.6,y=l.h.y+(l.f.y-l.h.y)*.45;for(let i=0;i<2;i++){rr(c,x,y+i*1.7,1.7,1.1,l.near?light:base);rr(c,x+1.5,y+.5+i*1.7,.8,.8,l.near?'#4a4038':'#3a322c');}}// doppelte Afterkrallen (Great Pyrenees, Estrela)
   if(l.near)woundsOn(l.front?'vl':'hl',(l.j.x+l.k.x)/2,(l.j.y+l.k.y)/2);}
  // ---- ferne Beine
  drawLeg(legs[2]);drawLeg(legs[3]);
@@ -2459,6 +2524,20 @@ function drawDog(c,d,px,py,k,face,opt={}){const D=d.dog,col=D.appearance.colors,
   if(SH.cords){// Filzschnüre: vom Rücken bis weit unter den Bauch hängend, schwingen leicht beim Laufen
    const sw=(d.moveSpeed||0)>8?Math.sin((d.cyc||0)*TAU*2)*.8:Math.sin(t*1.3)*.2,ps=(D.seed||0)%9973;
    for(let i=0;i<=16;i++){const [x,y]=top[i],[,yb]=bot[i],h=hrand(ps+i*1.9),len=(yb-y)+5+h*4;seg(c,x+.3,y+.4,x-.6+sw,y+len,1.5,i%2?col.light:col.base);seg(c,x+1.1,y+1.4,x+.6+sw,y+len-1.4,.7,col.shade);rr(c,x-1+sw,y+len-.4,1.6,1,col.shade);}}
+  if(SH.rump&&col.patch){const ps=(D.seed||0)%9973,[x,y]=top[2];if(hrand(ps*.71)<.65){poly(c,[[x-3.6,y+2.6],[x-1.4,y+.3],[x+3.4,y+.2],[x+5.2,y+2.6],[x+2.2,y+5],[x-1.6,y+5.4]],col.patch);for(let i=0;i<4;i++)seg(c,x-1.6+i*2,y+3.6,x-2.6+i*2,y+6+hrand(ps+i)*1.4,.9,i%2?col.patch:col.patchHi);seg(c,x-1,y+1,x+3,y+.9,.7,col.patchHi);}}// Dachsfleck am Rutenansatz (Great Pyrenees)
+  if(SH.waves){// harsches welliges Haar (Maremma): gelblicher Rücken, Wellen in Reihen quer über die Flanke, Bauchfransen in Locken
+   const ps=(D.seed||0)%9973,sa=top.slice(1,15);if(col.patch)poly(c,sa.concat(sa.slice().reverse().map(([x,y],j)=>[x,y+2.6+1.1*Math.sin(j*1.3+ps)])),col.patch+'90');
+   for(let i=1;i<16;i++){const [x,y]=top[i],[bx,by]=bot[i],h=hrand(ps+i*2.9);seg(c,x,y+.5,x-1.8-h*.8,y-.2-h*.7,.9,h>.5?light:base);
+    for(let r=0;r<4;r++){const q=hrand(ps+i*3.7+r*5.3),yy=y+2.6+r*3+(i%2)*1.5+q*1.6,xx=x+q*1.4;if(yy>by-2.6)break;const f=q>.62?light:q>.3?shade:base;seg(c,xx,yy,xx-1,yy+1,.8,f);seg(c,xx-1,yy+1,xx-.3,yy+2,.8,f);}
+    if(i>1){seg(c,bx,by-1.4,bx-1,by+1.2+h*1.6,1.3,i%2?light:base);seg(c,bx-1,by+1.2+h*1.6,bx-.2,by+2.1+h*2,.9,shade);}}}
+  if(SH.tips&&col.tips){// schwarze Haarspitzen (Estrela): dichter auf dem Rücken, lichter zur Flanke, nichts am Bauch
+   const ps=(D.seed||0)%9973;for(let i=1;i<16;i++){const [x,y]=top[i],h=hrand(ps+i*3.1);seg(c,x+.4,y+.7,x-1.8-h,y+.1-h*.8,1,h>.3?col.tips:base);seg(c,x,y+2.2,x-1.6,y+3+h,.9,col.tips+'d0');}
+   for(let i=0;i<34;i++){const u=hrand(ps+i*1.9),v=hrand(ps+i*4.3)**1.6,k=1+Math.floor(u*14),[x,y]=top[k];seg(c,x+u*2,y+2+v*9,x+u*2-1.7,y+3+v*9,.7,col.tips+(v<.4?'d0':'90'));}}
+  if(SH.cloud){// Fellwolke (Samojede): abstehendes Haar rundum, runde Büschel statt glatter Kante, silbrige Spitzen
+   const ps=(D.seed||0)%9973,sw=(d.moveSpeed||0)>8?Math.sin((d.cyc||0)*TAU*2)*.4:0;
+   for(let i=0;i<=16;i++){const [x,y]=top[i],[bx,by]=bot[i],h=hrand(ps+i*2.7),g=hrand(ps+i*5.1);if(i>1){disk(c,bx+sw,by-.2+g*.8,2.1+g*.5,i%2?shade:base);disk(c,bx+.4+sw,by-1.6,1.9,base);}disk(c,x,y+.9-h*.5,2+h*.6,i%3?base:light);seg(c,x-.4,y-.8-h,x+1,y-.4-h*.6,.8,light);}
+   for(let i=0;i<22;i++){const x=-3+hrand(ps+i*1.9)*(L+6),y=-5.5+hrand(ps+i*3.3)*11;seg(c,x,y,x-1.3,y+1,1,i%3?light:shade+'b0');if(i%3===0)seg(c,x-.2,y+1.2,x-1.5,y+2,.6,shade+'90');}
+   if(col.patch)for(let i=0;i<9;i++){const x=1+hrand(ps+i*2.1)*(L-6),y=-5+hrand(ps+i*4.7)*4;seg(c,x,y,x-2.2,y+1,1.2,col.patch+'80');}}
  if(col.stripe)for(let i=0;i<13;i++){const x=-2+(L+3)*(.06+i*.07);seg(c,x,-6+hrand(i+D.seed%13)*2,x-2.5,5,.9,col.stripe+'a0');}
   seg(c,L-7,-6,L-3,5,.8,shade+'aa');seg(c,L*.55+3,-1,L*.55+6,5,.7,shade+'77');seg(c,5,-6,6,4,.8,shade+'aa');
   if(A.whiteChest)poly(c,[[L+3,2],[L+7,5],[L+5,10],[L+1,9]],'#e9dfcb');
@@ -2477,6 +2556,11 @@ function drawDog(c,d,px,py,k,face,opt={}){const D=d.dog,col=D.appearance.colors,
   poly(c,[[mt.x+.6,mt.y+1.4],[hp(-2.6,-2).x,hp(-2.6,-2).y],[hp(-2,2.6).x,hp(-2,2.6).y],[mb.x,mb.y]],light+'70');
   for(let i=0;i<6;i++){const u=(i+.5)/6,x=top.x+(ht.x-top.x)*u,y=top.y+(ht.y-top.y)*u-1,h=hrand(i*2.9+D.seed%23);seg(c,x,y,x-1.4-h*.8,y+.6+h*.6,.8,h>.5?light:shade+'cc');}
   for(let i=0;i<5;i++){const u=(i+.5)/5,x=bot.x+(hb.x-bot.x)*u,y=bot.y+(hb.y-bot.y)*u+1.4,h=hrand(i*4.3+D.seed%19);seg(c,x,y,x-1+h*.4,y+1.2+h*.8,.8,h>.55?shade:base);}}
+ if(SH.mane){// schwerer Kragen: Locken fallen vom Hals über Schulter und Vorbrust (Maremma, Estrela, Samojede)
+  const q=SH.mane,ps=(D.seed||0)%9973,mc=col.mane||base,mh=col.mane?shadeHex(col.mane,1.14):light,md=col.mane?shadeHex(col.mane,.8):shade,a={x:top.x*.7+ht.x*.3,y:top.y*.7+ht.y*.3},b={x:bot.x*.7+hb.x*.3,y:bot.y*.7+hb.y*.3},k2=hp(-1.4,.6);
+  poly(c,[[a.x-1.6*q,a.y+.2],[ht.x+.2,ht.y-.4],[k2.x,k2.y],[hb.x+.8,hb.y+1.4*q],[b.x+1.2*q,b.y+2*q],[bot.x-1.4,bot.y+3.4*q],[bot.x-5.5*q,bot.y+.6*q],[a.x-1.6,a.y+7.5*q]],mc);
+  for(let r=0;r<3;r++)for(let i=0;i<7;i++){const u=(i+.5)/7,w=r/3,h=hrand(ps+i*2.3+r*7.1),x=(a.x+(b.x-a.x)*u)*(1-w)+(ht.x+(hb.x-ht.x)*u)*w,y=(a.y+(b.y-a.y)*u)*(1-w)+(ht.y+(hb.y-ht.y)*u)*w;seg(c,x,y,x-1.6*q-h,y+2.2*q+h*1.4,1.1,(i+r)%3===0?md:(i+r)%3===1?mh:mc);}
+  if(col.tips)for(let i=0;i<6;i++){const u=i/6,x=a.x+(ht.x-a.x)*u,y=a.y+(ht.y-a.y)*u;seg(c,x,y+.4,x-1.8,y+1.4+hrand(ps+i)*1.4,1,col.tips);}}
  if(SH.jacket&&col.saddle){const m={x:(top.x+bot.x)/2,y:(top.y+bot.y)/2},n=hp(-3.8,-1.6);poly(c,[[top.x-1,top.y],[ht.x,ht.y],[n.x,n.y],[m.x,m.y-1],[top.x+1,top.y+9]],col.saddle);}// Jacke läuft den Nacken hinauf
  if(SH.wire){const w=SH.jacket&&col.saddle?col.saddle:base;for(let i=0;i<6;i++){const u=(i+.5)/6,h=hrand(i*2.9+(D.seed||0)%23),x=top.x+(ht.x-top.x)*u,y=top.y+(ht.y-top.y)*u,q=bot.x+(hb.x-bot.x)*u,z=bot.y+(hb.y-bot.y)*u;seg(c,x,y+.4,x-1.4-h*.6,y-.2+h*.4,.8,h>.5?shadeHex(w,1.6):w);if(i%2)seg(c,q,z-.4,q-.6,z+1.2+h,.8,shade);}}
  if(SH.bib&&col.sock){const u=hp(1,4.6);poly(c,[[bot.x-3.4,bot.y-3],[bot.x+.8,bot.y+.6],[hb.x+1.4,hb.y+1.4],[u.x,u.y],[hb.x-1.6,hb.y-1.4]],col.sock);}// weiße Kehle
