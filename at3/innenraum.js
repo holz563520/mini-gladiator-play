@@ -255,7 +255,7 @@ function alleBilder(r){var L=[r.bild];(r.schicht||[]).forEach(function(s){L.push
 function speicher(b){return alleBilder(lauf(b)).reduce(function(s,c){return s+c.width*c.height*4},0)+(lauf(b).WE?W*H:0)}
 function frei(b){var r=lauf(b);alleBilder(r).forEach(function(c){c.width=c.height=0});r.bild=null;r.schicht=[];r.bew=[];r.tc=[];r.leute=[];r.aus={};r.WE=null;r.LW=null;r.ofen=[];r.frei=true}
 // ── Laden: Möbel, Stil und Schrift nachholen ──
-var BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'edbb69ff',DATEI={marble:'stil-marble.js'},LADT={};
+var BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'7a10a4bf',DATEI={marble:'stil-marble.js'},LADT={};
 function hol(f){return LADT[f]||(LADT[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=BASIS+f+'?v='+V;s.onload=ja;s.onerror=function(){delete LADT[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function lade(name){var L=[MOEBEL.truhe?null:hol('innen/moebel.js')];if(!STILE.marble)L.push(hol('innen/stil-marble.js'));if(!RAEUME.stube)L.push((MOEBEL.truhe?Promise.resolve():L[0]).then(function(){return hol('innen/raeume.js')}));if(name&&DATEI[name]&&!STILE[name]&&name!=='marble')L.push(hol('innen/'+DATEI[name]));
  if(root.FontFace&&D.fonts&&!LADT.schrift){LADT.schrift=new root.FontFace('AT3 Text','url('+BASIS+'fonts/at3-text-vt323.woff)').load().then(function(f){D.fonts.add(f)}).catch(function(){});}L.push(LADT.schrift);return Promise.all(L)}

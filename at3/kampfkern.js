@@ -82,6 +82,7 @@ function vorbereiten(){
  // TH5b: ohne Mitschrift (?th5=0) läuft der Fußstoß nach dem Schnitt von hinten hier im Rechenschritt weiter (sonst bleibt der Mann bis zum Kampfende stehen); nur „nur Ergebnis“ und Arena, nicht Training
  if(!G.AT3MITSCHRIFT&&KK.th5b&&typeof M.fixedStep==='function'&&!M.fixedStep.th5b){var fsAlt=M.fixedStep;M.fixedStep=function(dt){var b=S.battle,t=b&&b.time,r=fsAlt.apply(this,arguments);if(b&&b===KK.stossKampf&&S.battle===b&&!b.result&&b.time!==t&&M.stepFinishPush)M.stepFinishPush(dt);return r;};M.fixedStep.th5b=1;}
  if(!G.AT3CHRONIK&&imWorker)importScripts('kampfchronik.js?v='+v);if(G.AT3CHRONIK)G.AT3CHRONIK.an(M);      // TH2: Taten je Kämpfer (nach WS4)
+ if(!G.AT3ANKUNFT&&imWorker&&KK.ankunft)importScripts('kampfankunft.js?v='+v);      // Schlag bei der Ankunft: gilt nur für Aufträge mit dem Merker ankunft (kampfanschluss.js)
  KK.bereit=true;}
 
 // WL7 (WEGELAGERER_FAHRPLAN.md): Auftrag mit Feld wl = Kampf auf der Kampfkarte mit Weg (wegkampf.js, KF19b), erst beim ersten solchen Kampf geladen; danach ist alles wieder wie vorher
@@ -781,9 +782,13 @@ KK.nachtbild=function(w){vorbereiten();if(!G.AT3NACHTFIGUR)importScripts('nachtu
 
 // TH5: Prüfsumme über alles, was einen Kampf rechnet. Ist sie gleich geblieben, geht ein aufgezeichneter Kampf beim Wiederansehen genauso aus.
 // Die Baukennung zählt nicht mit, sonst gälte nach jeder Veröffentlichung alles als neu.
-KK.stand=function(){var L=DATEIEN.concat(KK.ZUSATZ_ARENA,KK.PROBE,KK.PROBE_LOEWE,['katze','katze-koepfe','katze-kampf','katze-beinzug','arena-leader-ui','at3/kampfkern','at3/kampffenster','at3/ruestregel','at3/kampfmitschrift','at3/wegkampf','at3/loewe-katze','at3/loewe-arena']).map(function(n){return '../'+n+'.js?v='+v;});
+KK.stand=function(){var L=DATEIEN.concat(KK.ZUSATZ_ARENA,KK.PROBE,KK.PROBE_LOEWE,['katze','katze-koepfe','katze-kampf','katze-beinzug','arena-leader-ui','at3/kampfkern','at3/kampffenster','at3/ruestregel','at3/kampfmitschrift','at3/kampfankunft','at3/wegkampf','at3/loewe-katze','at3/loewe-arena']).map(function(n){return '../'+n+'.js?v='+v;});
  return Promise.all(L.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text();}).then(function(t){t=t.replace(/\bBUILD='[^']*'/g,'');var h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;});})).then(function(H){
   var t=H.join(',')+(KK.th5b?'':'|th5b0')+(G.MG.ruestregel?'':'|ruest0')+'|'+((G.navigator&&navigator.userAgent.match(/(Chrome|Version|Firefox)\/\d+/)||[''])[0]),h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return('0000000'+(h>>>0).toString(16)).slice(-8);});};
+
+// Merker ankunft im Auftrag (Rückmeldung Thomas 22.12.2026): Schlag bei der Ankunft (kampfankunft.js) für genau diesen Kampf. Aufträge ohne Merker (alte Aufzeichnungen) laufen wie damals; Notausschalter ?ankunft=0.
+KK.ankunft=!/[?&]ankunft=0(?![0-9])/.test(G.location&&G.location.search||'');
+['rechne','arena'].forEach(function(n){var f=KK[n];KK[n]=function(w){vorbereiten();var A=G.AT3ANKUNFT;if(!A)return f.apply(KK,arguments);A.soll=!!(KK.ankunft&&w&&w.ankunft);try{return f.apply(KK,arguments);}finally{A.soll=false;}};});
 
 if(imWorker){
  G.onmessage=function(e){var d=e.data;if(d.art==='stand'){KK.stand().then(function(x){G.postMessage({nr:d.nr,ergebnis:x});},function(err){G.postMessage({nr:d.nr,fehler:String(err&&err.message||err)});});return;}

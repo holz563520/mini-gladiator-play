@@ -8,7 +8,7 @@
 'use strict';
 var KA={VERSION:1,kern:null,warte:{},nr:0};
 // L3 (LOEWE_FAHRPLAN.md): Notausschalter ?l3=0 der AT3-Seite an Kampfkern und Kampffenster weiterreichen (Löwen dort ohne Abreißen und Gesicht abziehen)
-function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|gs4|gs5|th2|th5b?|koennen|ansturm|arm1|ruest|tf2?|tf4a|hu[139]?|ml2?|kp[1-57]?|kf[0-9]*|rz[0-9]*|td2?|ng[0-9]*)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')+(/[?&]kp7=1(?![0-9])/.test(q)?'&kp7=1':'');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
+function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|gs4|gs5|th2|th5b?|koennen|ansturm|ankunft|arm1|ruest|tf2?|tf4a|hu[139]?|ml2?|kp[1-57]?|kf[0-9]*|rz[0-9]*|td2?|ng[0-9]*)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')+(/[?&]kp7=1(?![0-9])/.test(q)?'&kp7=1':'');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
 var WILD={bear:1,bull:1,cat:1};      // TF2a: Tiere, die nur nach fangtier.js kämpfen
 var HERKUNFT_ARTEN=['schule','dorf','stadt','burg','hafen','wildnis','labor'];
 
@@ -61,7 +61,9 @@ function frage0(art,feld,wert,basis,v){
  return k.bereit.then(function(){return new Promise(function(ok,nein){KA.warte[nr]={ok:ok,nein:nein};var m={art:art,nr:nr};m[feld]=wert;k.w.postMessage(m);});});}
 // TH5 (TOTENHALLE_FAHRPLAN.md): Wer Kämpfe aufzeichnen will, setzt KA.merker(art 'kern'|'fenster', auftrag, ergebnis) (kampfarchiv.js). Nur mitlesen, nie warten, Fehler bleiben dort. Seit KF19b auch Überfälle (wl), ihr Auftrag trägt kein Bild mehr.
 function gemerkt(art,auftrag,p){return p.then(function(erg){if(KA.merker&&!auftrag.wieder&&!(auftrag.spec&&(auftrag.spec.wild||auftrag.spec.nacht||auftrag.spec.raub))/* TF2a: Kämpfe der Wildnis kann das Kampffenster erst mit TF4b zeigen */)try{KA.merker(art,auftrag,erg);}catch(e){if(G.console)console.warn('TH5',e);}return erg;});}
-KA.rechne=function(auftrag,basis,v){return gemerkt('kern',auftrag,frage('kampf','auftrag',auftrag,basis,v));};
+// Schlag bei der Ankunft (kampfankunft.js): Jeder neue Kampf bekommt hier den Merker ankunft:1, auf einer Kopie des Auftrags. Wiederholungen und das Nachrechnen im Archiv (wieder) behalten nur, was aufgezeichnet wurde. ?ankunft=0 aus
+function mitAnkunft(a){return !a||a.wieder||a.ankunft||a.modus==='wahl'||/[?&]ankunft=0(?![0-9])/.test(G.location&&G.location.search||'')?a:Object.assign({},a,{ankunft:1});}
+KA.rechne=function(auftrag,basis,v){auftrag=mitAnkunft(auftrag);return gemerkt('kern',auftrag,frage('kampf','auftrag',auftrag,basis,v));};
 KA.stand=function(basis,v){return frage('stand','wunsch',{},basis,v);};      // Prüfsumme über die Kampfdateien
 // Zweiter Kampfkern, der wie das Kampffenster rechnet (kampfkern.js ?probe=1): nur zum Nachrechnen angesehener Kämpfe, danach gleich wieder weg
 KA.probe=function(art,wert,basis,v){return new Promise(function(ok,nein){var w=new Worker((basis||'')+'kampfkern.js?v='+(v||'')+L3AUS()+'&probe=1');
@@ -76,7 +78,7 @@ KA.wuerfle=function(wunsch,basis,v){return frage('wuerfle','wunsch',wunsch,basis
 // G9c2: Kandidatenkarten (1.0 barracks info/analysis, buy-odds, Porträt). wunsch {lot:[g|null …]} → {karten, bilder}
 KA.karten=function(wunsch,basis,v){return frage('karten','wunsch',wunsch,basis,v);};
 // G9d3: Arenakampf „nur Ergebnis“ ohne Fenster (kampfkern.js KK.arena, wie der angesehene Kampf) und tägliche Heilung wie 1.0 (KK.heile)
-KA.arena=function(wunsch,basis,v){return gemerkt('kern',wunsch,frage('arena','wunsch',wunsch,basis,v));};
+KA.arena=function(wunsch,basis,v){wunsch=mitAnkunft(wunsch);return gemerkt('kern',wunsch,frage('arena','wunsch',wunsch,basis,v));};
 KA.heile=function(wunsch,basis,v){return frage('heile','wunsch',wunsch,basis,v);};
 // K0: Medicus wie 1.0 (kampfkern.js KK.behandle: Kosten je Stufe oder eine Behandlung)
 KA.behandle=function(wunsch,basis,v){return frage('behandle','wunsch',wunsch,basis,v);};
@@ -120,6 +122,7 @@ KA.fenster=function(auftrag,opt){
  if(!D)return Promise.reject(new Error('Kampffenster braucht einen Browser'));
  if(KA.offen)return Promise.reject(new Error('Es läuft schon ein Kampf'));
  if(!auftrag||!auftrag.id||(!auftrag.spec&&!auftrag.modus))return Promise.reject(new Error('Kampffenster ohne gültigen Auftrag'));
+ auftrag=mitAnkunft(auftrag);
  if(!auftrag.wieder){var GP=G.AT3SPIEL&&G.AT3SPIEL.glad&&G.AT3SPIEL.glad.per||{},UB=[];for(var pi in GP)if(GP[pi]&&GP[pi].u&&GP[pi].gid)UB.push([GP[pi].gid,GP[pi].name]);if(UB.length)auftrag=Object.assign({},auftrag,{unb:UB});}      // KH2: Ungeprüfte zeigen auch im Kampffenster keine Werte
  return gemerkt('fenster',auftrag,new Promise(function(ok,nein){
   var huelle=D.createElement('div'),rahmen=D.createElement('iframe'),zu=false,laeuft=false;
