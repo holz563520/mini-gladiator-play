@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='ebccfc15';
+var BUILD='b3d5b0c3';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -85,7 +85,7 @@ var BUILD='ebccfc15';
   // G9d4d: Gesprochenes ebenfalls mit englischen Begriffen (Moderator-Sätze mit Verletzungen, Körperteilen aus 1.0-Daten)
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
- window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
+ window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),hahn(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
  // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, vor dem Kampf die neue Katze laden (loewe-katze.js). Ohne Löwen, bei der Auswahl und mit ?l3b=0 nichts; fehlt eine Datei, kämpft der Löwe wie in L3a.
  let angenommen=false;
  const GS4=!/[?&]gs4=0(?![0-9])/.test(location.search);
@@ -96,6 +96,11 @@ var BUILD='ebccfc15';
  async function loewe(a){const q=location.search;if(a&&a.modus)await loeweArena(a);if(!a||a.modus==='wahl'||/[?&]l3b?=0/.test(q))return;const L=a.modus==='kampf'?(a.termin&&a.termin.offer&&a.termin.offer.enemy)||[]:[...((a.spec||{}).blue||[]),...((a.spec||{}).red||[])];
   if(!L.some(u=>u&&u.kind==='lion'))return;
   try{await hole('loewe-katze');const K=window.AT3LK,da={'tier-shots':'TIER_SHOTS','loewe-shots':'LOEWE_SHOTS'};for(const n of [...K.KERN,...K.BILD])if(!window[da[n]])await hole('../'+n);if(!K.start())throw Error('loewe-katze');window.Beasts.nahLoad=Promise.resolve();}catch(e){console.warn('L3b1',e);}}
+
+ // HU3 (HUEHNER_FAHRPLAN.md): kämpft ein Hahn mit, vor dem Kampf hahn/anschluss.js laden: Rassen zeichnen (Haken an CF), nach dem Kampf buchen wie der Kampfkern. Ohne Hahn nichts; ?hu3=0, ?hu=0 aus.
+ let hahnTag=null;
+ async function hahn(a){if(!a||/[?&]hu3?=0(?![0-9])/.test(location.search))return;const L=a.modus?(a.termin&&a.termin.offer&&a.termin.offer.enemy)||[]:[...((a.spec||{}).blue||[]),...((a.spec||{}).red||[])],R=L.filter(u=>u&&u.kind==='rooster'&&u.R).map(u=>u.R);
+  if(!R.length)return;try{await hole('hahn/anschluss');hahnTag=window.AT3HAHNAN.tag(a.tag);await window.AT3HAHNAN.bereit(window,R);}catch(e){console.warn('HU3',e);}}
 
  // ---------- TH5 (TOTENHALLE_FAHRPLAN.md): fester Zufall und Wiederholung ----------
  // a.wieder = {kern: war „nur Ergebnis“, auf: aufgegeben bei dieser Kampfzeit, fuehrer, soll: {sieger, zeit, tot:[Kennungen]}, tag}: derselbe Kampf noch einmal zum Ansehen. Er meldet nur
@@ -217,7 +222,7 @@ var BUILD='ebccfc15';
   const k=document.getElementById('kfZurueck');if(k){k.disabled=true;k.textContent='…';}
   // 1.0 schreibt seine Kampfkennung (Uhrzeit + Zufall) in Wunden und Narben: durch die Auftragskennung ersetzen (wie der Kampfkern)
   const ersetze=x=>{if(!x)return null;const t=JSON.stringify(x);return JSON.parse(bid?t.split(JSON.stringify(bid)).join(JSON.stringify('at3:'+auftrag.id)):t);};
-  const nachher={};for(const u of [...spec.blue,...spec.red])nachher[u.key]=ersetze(u.g||u.D||u.L);
+  const nachher={};if(hahnTag)window.AT3HAHNAN.buchen(window.MG,kampf,o);for(const u of [...spec.blue,...spec.red])nachher[u.key]=ersetze(u.g||u.D||u.L||(hahnTag?u.R:null));
   const erg={auftrag:auftrag.id,seed:auftrag.seed>>>0,sieger:o.winner,zeit:o.time,zeitAus:!!o.timeout,haengt:!!o.stuck,angesehen:true,
    dauerMs:Math.round(performance.now()-t0),
    einheiten:o.units.map(u=>({key:u.key,art:u.kind,name:u.name,team:u.team,tot:!!u.dead,unten:!!u.down,leben:u.health,verletzt:!!u.injured,schwer:!!u.severe,

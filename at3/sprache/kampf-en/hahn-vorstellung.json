@@ -1,0 +1,94 @@
+{
+"_info": "HU3: Nahansicht eines Hahns (hahn/anschluss.js vorstellen). fortuna: eigene Sprüche aus buy-odds.js, je Seltenheit eine Gruppe. begriffe: kurze Wörter nur für AT3HAHNAN.en, nicht fürs ganze Kampffenster.",
+"t": {
+"ecke": "NEW ROOSTER",
+"knopf": "INTO THE COOP ▸",
+"zeig": "SKIP THE SHOW",
+"guete": "Quality: {q}",
+"klasse": "Class “{k}”. {p} of all roosters end up here.",
+"klasseRasse": "Class “{k}”. {p} of all {r} roosters end up here.",
+"fastJeder": "practically all of them",
+"besser": "This good or better: <b>{n}</b>",
+"wert": "Trait",
+"ist": "NOW",
+"soll": "LIMIT",
+"monate": "{n} months old",
+"kw": "Combat value {n}",
+"lieber": "Prefers: {m}"
+},
+"werte": {
+"groesse": "Size",
+"kraft": "Muscle",
+"schnabelkraft": "Beak power",
+"klauenstaerke": "Claw strength",
+"geschwindigkeit": "Speed",
+"zaehigkeit": "Toughness",
+"peck": "Beak strike",
+"claw": "Claw slash"
+},
+"wurf": [
+"Reject",
+"Below average",
+"Mediocre",
+"Decent",
+"Good throw",
+"Rare catch",
+"Stroke of luck"
+],
+"fortuna": [
+[
+"Almost any rooster would have been better. This one is soup with feathers.",
+"He pecks himself in the leg. Several times. On purpose.",
+"Cooking pot, not fighting pit. That is all he has in him."
+],
+[
+"Below average. He will die in the sand, but with dignity. A little dignity.",
+"More than half of all roosters would have been better. But those were already dead.",
+"He crows loudly. That is the whole list."
+],
+[
+"An average rooster. Fights, bleeds, gets eaten. The circle of life.",
+"Neither roast chicken nor champion. Somewhere in between.",
+"An honest rooster. Honestly mediocre."
+],
+[
+"Decent! He might take out an eye before he lands in the pot.",
+"Better than most. The chicken lady will miss him. A little.",
+"Quite respectable. Almost a waste to make soup of him."
+],
+[
+"Good rooster. You don't get one of these every day. Keep him away from the cook.",
+"There is fire in his comb. Hopefully not in the oven.",
+"The other roosters can already smell the blood."
+],
+[
+"A rare bird! The chicken lady must have miscounted.",
+"Rare. When he falls, he gets a grave of his own.",
+"A jewel with feathers. Sadly, he knows it."
+],
+[
+"One in a thousand. The gods' own rooster, only dumber.",
+"A miracle with a beak. Guard him from the fox. And from the cook.",
+"He will be famous. Either in the arena or in a very expensive soup."
+]
+],
+"begriffe": {
+"tot": "dead",
+"gesund": "healthy",
+"verletzt": "wounded",
+"schwer verletzt": "badly wounded",
+"gelb": "yellow",
+"schiefergrau": "slate",
+"weidengrün": "willow green",
+"hell": "pale",
+"dunkel": "dark",
+"Läufe": "legs"
+},
+"klassen": [
+"Runt",
+"Backyard Rooster",
+"Fighting Rooster",
+"Brawler",
+"Blood Rooster and worse"
+]
+}

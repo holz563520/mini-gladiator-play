@@ -51,6 +51,12 @@ KK.fang=function(auftrag){vorbereiten();var M=G.MG,t0=(G.performance||Date).now(
  try{r=F.rechne(auftrag);}finally{Math.random=altZufall;M.s.rng=altRng;KK.letzteSpec=KK.letzteKennung=KK.letzterKampf=null;}
  if(G.AT3TOETER)G.AT3TOETER.eintragen(M,r.kampf,r.erg.einheiten);if(G.AT3CHRONIK)G.AT3CHRONIK.eintragen(M,r.kampf,r.erg.einheiten);
  r.erg.rechenMs=Math.round(((G.performance||Date).now()-t0)*10)/10;return r.erg;};
+// HU3 (HUEHNER_FAHRPLAN.md): kämpft ein Hahn mit, bucht hahn/anschluss.js Wunden, Siege und Gelerntes wie im Kampffenster, und der Hahn (u.R) kommt im Ergebnis zurück. Erst beim ersten
+// Hahnenkampf geladen; Notausschalter ?hu3=0, ?hu=0. In Node lädt der Test über KK.ladeHahn. Rückgabe: Funktion, die den Kalender der Hähne zurückstellt, oder null ohne Hahn.
+KK.hu3=!/[?&]hu3?=0(?![0-9])/.test(G.location&&G.location.search||'');
+function hahn(listen,tag){if(!KK.hu3||!listen.some(function(l){return (l||[]).some(function(u){return u&&u.kind==='rooster';});}))return null;
+ if(!G.AT3HAHNAN){if(KK.ladeHahn)KK.ladeHahn();else if(imWorker)importScripts('hahn/anschluss.js?v='+v);}if(!G.AT3HAHNAN)throw new Error('hahn/anschluss.js fehlt');
+ return G.AT3HAHNAN.tag(tag);}
 function zusatz(){if(!G.Challenges&&imWorker)importScripts('../'+KK.ZUSATZ+'.js?v='+v);if(!G.Challenges)throw new Error('arena-challenges.js fehlt');}
 
 function vorbereiten(){
@@ -71,20 +77,21 @@ KK.rechne=function(auftrag){
  if(auftrag.spec&&auftrag.spec.wild)return KK.fang(auftrag);      // TF2a
  vorbereiten();
  var M=G.MG,AN=G.AN,t0=(G.performance||Date).now();
- loewe([auftrag.spec.blue,auftrag.spec.red]);
+ loewe([auftrag.spec.blue,auftrag.spec.red]);var HU=hahn([auftrag.spec.blue,auftrag.spec.red],auftrag.tag);
  M.s.rng=auftrag.seed>>>0;
  l3Null();
  // G9b: Hunde und Löwen würfeln in 1.0 mit Math.random (Menschen mit MG.s.rng). Damit gleicher Seed auch bei Tieren denselben Kampf ergibt,
  // bekommt der Kampfkern für die Dauer eines Kampfs einen Math.random aus dem Seed. 1.0 bleibt unverändert; nur dieser Kern ist betroffen.
  var altZufall=Math.random,z=(auftrag.seed>>>0)^0x9e3779b9;
  Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
- var o;KK.mitSeed=auftrag.seed>>>0;KK.mitAuf=auftrag.mitAuf;try{o=AN.headlessRun(auftrag.spec);}finally{Math.random=altZufall;KK.mitSeed=null;}
+ var o;KK.mitSeed=auftrag.seed>>>0;KK.mitAuf=auftrag.mitAuf;try{o=AN.headlessRun(auftrag.spec);}catch(e){if(HU)HU();throw e;}finally{Math.random=altZufall;KK.mitSeed=null;}
  var nachher={};var sp=KK.letzteSpec;KK.letzteSpec=null;
  // Die Kampfkennung von 1.0 (Uhrzeit + Zufall) steht in Wunden und Narben; sie wird durch die Auftragskennung ersetzt (gleicher Auftrag = gleiche Daten)
  var bid=sp&&KK.letzteKennung,ersetze=function(x){if(!x)return null;var t=JSON.stringify(x);return JSON.parse(bid?t.split(JSON.stringify(bid)).join(JSON.stringify('at3:'+auftrag.id)):t);};
  KK.letzteKennung=null;
- if(sp)[].concat(sp.blue,sp.red).forEach(function(u){nachher[u.key]=ersetze(u.g||u.D||u.L);});
  var kb=KK.letzterKampf;KK.letzterKampf=null;
+ if(HU)try{G.AT3HAHNAN.buchen(M,kb,o,{ohneBild:true});}finally{HU();}
+ if(sp)[].concat(sp.blue,sp.red).forEach(function(u){nachher[u.key]=ersetze(u.g||u.D||u.L||(HU?u.R:null));});
  var erg={auftrag:auftrag.id,seed:auftrag.seed>>>0,sieger:o.winner,zeit:o.time,zeitAus:!!o.timeout,haengt:!!o.stuck,
   rechenMs:Math.round(((G.performance||Date).now()-t0)*10)/10,
   einheiten:o.units.map(function(u){return {key:u.key,art:u.kind,name:u.name,team:u.team,tot:!!u.dead,unten:!!u.down,leben:u.health,verletzt:!!u.injured,schwer:!!u.severe,
