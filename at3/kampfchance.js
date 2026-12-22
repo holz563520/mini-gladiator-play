@@ -1,0 +1,53 @@
+// WAS DIE DATEI TUT: Siegchance eigener Gladiatoren gegen eine Arena der Stufe 1–5, ohne zu kämpfen (AT3 Schritt AW1, TURNIER_FAHRPLAN.md). self.AT3CHANCE.
+//  schaetze(eigene, stufe) → {sieg, tod, wort, skulls} oder {unbekannt:1}. eigene = 1–3 Kämpfer, jeder entweder Gladiatordaten (g wie aus kern.glaDaten({person})) oder {g, id, u}:
+//   id = pid (fragt AT3ASSESS, falls geladen), u = Feld u aus AT3SPIEL.glad.per[pid]. Ist bei einem ein Wert noch „?“, kommt nur {unbekannt:1}, nie eine Zahl. Ebenso bei fehlenden oder toten Kämpfern, 0 oder
+//   mehr als 3 Leuten, ungültiger Stufe und mit Notausschalter; die Anzeige braucht dafür nur WORT_UNBEKANNT.
+//   sieg 0–1 = Chance, dass die eigene Seite gewinnt (unentschieden zählt nicht als Sieg) · tod 0–1 = Todesgefahr je Mann, nicht für die ganze Gruppe · skulls 1–5 und wort nach REIHEN.
+//  Die Gegner sind gleich viele Kämpfer aus schulen.js auf dieser Stufe (arenastufe.js), gesund, mit gemischten Waffen. Wer genau antritt, geht nicht ein.
+// Rechnung: jeder Kämpfer bekommt eine Stärke (Kampfwerte, Körper, Waffenführung, Kampfzüge, Waffe mit Güte und Zustand, Gesundheit, Blut, Erschöpfung, fehlende Glieder), die Gruppe den
+//  Mittelwert; der Abstand zur Schwelle der Stufe ergibt über eine S-Kurve die Chance. Alle Zahlen sind an echten 1.0-Kämpfen eingemessen (Messwerte beim Schritt AW1), nicht ausgedacht.
+//  Grundlage war pWin aus 1.0 (arena-challenges.js); dessen Kampfwert M.power kennt weder Körper noch Waffenführung, in denen eigene Leute durch Training vor allem wachsen.
+//  Schild und Rüstung änderten die Siegquote in der Messung nicht nachweisbar und kommen darum nicht vor.
+// ACHTUNG: Die Schwellen gelten für die STUFEN aus arenastufe.js in EICHUNG. Ändert sich dort etwas, neu einmessen (tools/at3-aw1-messen.cjs, tools/at3-aw1-anpassen.py); tests/at3-aw1.cjs schlägt dann an.
+// Reine Rechnung ohne Zufall, ohne Bildschirm, ohne Spielstand; rechnet nur auf Anfrage. Noch von niemandem geladen (kommt mit AW2). Notausschalter ?aw=0.
+(function(root){
+'use strict';
+var AUS=!!(root.location&&/[?&]aw=0(&|$)/.test(root.location.search||''));
+// ab dieser Siegchance: Totenköpfe und Text (Regel 4 im Fahrplan)
+var REIHEN=[[.8,1,'Likely win'],[.6,2,'Good odds'],[.4,3,'Coin toss'],[.15,4,'Bring a shovel'],[0,5,'Say goodbye']], WORT_UNBEKANNT='Nobody knows';
+// ── eingemessen 22.12.2026 ──
+var GEWICHT={lnst:0.812,st:2.952,body:0.934,skill:0.835,moves:0.12,q:3.151,net:1.167,hp:3.681,blood:1.886,fat:1.488,minpart:0.921,faust:-3.005,hand:0.931,arm:0.931,foot:0.138,leg:0.893};
+var WAFFE={gladius:0.0,dagger:0.033,short:-0.034,long:0.046,axe:0.226,doubleaxe:0.784,club:-0.049,mace:0.015,hammer:0.095,spear:1.358,trident:0.35,halberd:0.661,greatsword:1.143,bow:-0.301,crossbow:-0.328,javelin:-0.192,throwaxe:-0.611};
+var STEIL=[0,1,1.057,1.04], SCHWELLE=[null,8.61,10.174,13.035,15.156,18.0], TOD=[0.444,1.056,-0.289,1.076];
+// Fingerabdruck der Gegnerstufen, für die das gilt: Grundwert, Körper, Waffenführung, Kampfzüge, Güte
+var EICHUNG='14,18,10,8,0|24,31,25,16,0|40,52,50,35,1|56,66,66,50,2|76,80,82,70,3';
+var FERN={bow:1,crossbow:1,javelin:1,throwaxe:1}, SCHWER={head:3,neck:3,chest:3,belly:3};
+var ARM=[['lfa','lua','ls'],['rfa','rua','rs']], HAND=['lh','rh'], BEIN=[['lsh','lt'],['rsh','rt']], FUSS=['lf','rf'];
+
+function kl(x,a,b){return Math.max(a,Math.min(b,x))}
+function zahl(x,sonst){x=+x;return x===x&&x!==Infinity&&x!==-Infinity?x:sonst}
+function mittel(o){var s=0,n=0;for(var k in o){s+=zahl(o[k],0);n++}return n?s/n:0}
+// Güte und Zustand wie itemStats in 1.0
+function guete(i){return(i.q===0?.78:Math.pow(4,(zahl(i.q,0)-1)/5))*(.55+.45*kl(zahl(i.durability/i.maxDurability,1),0,1))*(1+kl(i.forgeQuality||0,-.1,.1)+kl(i.refinement&&i.refinement.bonus||0,0,.1))*(1+(i.up&&i.up.sharp||0)*.005)*(i.rolls&&i.rolls.damage!=null?i.rolls.damage:1)}
+function staerke(g){var W=GEWICHT,B=g.body,e=g.enemyGear||{},st=Math.max(1,mittel(g.stats)),kr=0,n=0,hp=0,m=0,min=100,k,v;
+ for(k in B){var p=B[k],w=SCHWER[k]||1;kr+=zahl(p.strength,0)+zahl(p.agility,0)+zahl(p.robust,0);n+=3;if(p.missing)continue;v=kl(zahl(p.hp,100),0,100);hp+=v*w;m+=w;if(v<min)min=v}
+ var nah=e.secondary&&!FERN[e.secondary.def]?e.secondary:e.weapon&&!FERN[e.weapon.def]&&e.weapon.def!=='net'?e.weapon:null,fern=e.weapon&&FERN[e.weapon.def]?e.weapon:null,waffe=nah||fern;
+ var s=W.lnst*Math.log(st)+W.st*st/50+W.body*Math.log(Math.max(1,kr/(n||1)))+W.skill*Math.log((waffe?zahl(g.mastery&&g.mastery[waffe.def],0):20)+15)+W.moves*Math.log(mittel(g.moves)+10);
+ if(waffe)s+=W.q*Math.log(Math.max(.1,guete(waffe)));else s+=W.faust;
+ if(nah)s+=WAFFE[nah.def]||0;if(fern)s+=WAFFE[fern.def]||0;if(nah&&e.weapon&&e.weapon.def==='net')s+=W.net;
+ s+=W.hp*Math.log(Math.max(20,m?hp/m:0)/100)+W.minpart*Math.log(Math.max(5,min)/100)+W.blood*Math.log(kl(zahl(g.blood,100),30,100)/100)-W.fat*kl(zahl(g.fatigue,0),0,100)/100;
+ var ab=function(x){return !!(B[x]&&B[x].missing)};
+ for(k=0;k<2;k++){if(ARM[k].some(ab))s-=W.arm;else if(ab(HAND[k]))s-=W.hand;if(BEIN[k].some(ab))s-=W.leg;else if(ab(FUSS[k]))s-=W.foot}
+ return s}
+function daten(x){return x&&x.g&&typeof x.g==='object'?x.g:x}
+function kennt(x){if(!x.g)return true;if(x.u)return false;var A=root.AT3ASSESS;return !(A&&A.bekannt&&x.id!=null&&!A.bekannt(x.id,'kampfwert'))}
+function reihe(p){for(var i=0;i<REIHEN.length;i++)if(p>=REIHEN[i][0])return REIHEN[i];return REIHEN[4]}
+function schaetze(eigene,stufe){var n=Array.isArray(eigene)?eigene.length:0,s=0,i,x,g;if(AUS||n<1||n>3||SCHWELLE[stufe]==null)return{unbekannt:1};
+ for(i=0;i<n;i++){x=eigene[i];g=daten(x);if(!g||!g.stats||!g.body||g.dead||!kennt(x))return{unbekannt:1};s+=staerke(g)}
+ var z=STEIL[n]*(s/n-SCHWELLE[stufe]),p=1/(1+Math.exp(-z)),r=reihe(p);
+ return{sieg:p,tod:TOD[0]/(1+Math.exp(TOD[1]*(z-TOD[2]-(n>1?TOD[3]:0)))),wort:r[2],skulls:r[1]}}
+
+var P={schaetze:schaetze,staerke:staerke,reihe:reihe,REIHEN:REIHEN,WORT_UNBEKANNT:WORT_UNBEKANNT,EICHUNG:EICHUNG,aus:function(v){if(v!=null)AUS=!!v;P.AUS=AUS;return AUS}};
+P.AUS=AUS;
+if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3CHANCE=P;
+})(typeof self!=='undefined'?self:this);
