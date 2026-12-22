@@ -1,6 +1,6 @@
 // WAS DIE DATEI TUT: Waffenkammer unter Tage (WAFFENKAMMER_FAHRPLAN.md, Schritt WK2): self.L4KAMMER. Karte 'waffenkammer' am Ort armoury: ein sauberes Gewölbe (46 × 32 Felder wie
 // Trainingsgelände und Halle der Toten) mit neun Räumen nach dem Lageplan, Wandsprüchen, Licht, Pult des Verwalters, Klappe zum Marktstand, Zielscheibe und den Plätzen aller
-// 28 Regale und 12 Vitrinen. Dazu das Musterstück in Endqualität: ein Regal (Gladius, 8 Stücke an der Wand, Kiste darunter) und eine Vitrine der Stufe 4 (Dreaded).
+// 29 Regale (GU3: Gürtel in der Lücke der vorderen Reihe im Rüstungsraum) und 12 Vitrinen. Dazu das Musterstück in Endqualität: ein Regal (Gladius, 8 Stücke an der Wand, Kiste darunter) und eine Vitrine der Stufe 4 (Dreaded).
 // · Waffenbilder: KK.waffenbild im Kampfkern (1.0 renderGear ohne Hintergrund, Maßstab der Hand auf dem Spielfeld, Rost, Scharten, Blut), ein Bogen für alles, gleiche Stücke einmal.
 // · Regal: ein fertiges Bild je Regal (Rahmen, Haken, Waffen, Kerbzettel für Kills, fremdes Stoffband für Beute, Abdruck für Getragenes, Kiste mit Füllstufe und Zahl).
 //   regalNeu(id) malt nur dieses Regal neu. Vitrine: ein Bild, dazu zwei Kerzenflammen als Bewegtes.
@@ -38,7 +38,7 @@ var RW=120,RH=88,RH1=88,SLOT=13,JE_WAND=8,LISTE=[
  ['spear','polearms',['spear'],0,1],['trident','polearms',['trident'],0,2],['halberd','polearms',['halberd'],1,0],['javelin','polearms',['javelin'],1,1],['net','polearms',['net'],1,2],
  ['bow','bows',['bow'],0,0],['crossbow','bows',['crossbow'],0,1],
  ['buckler','shields',['buckler'],0,1],['smallshield','shields',['smallshield'],0,2],['roundshield','shields',['roundshield'],1,0],['scutum','shields',['scutum'],1,1],['tower','shields',['tower'],1,2],
- ['helm','armour',['helm'],0,0],['chestplate','armour',['chestplate'],0,1],['arms','armour',['leftarm','rightarm'],0,2],['legs','armour',['leftleg','rightleg'],1,0],['shoulders','armour',['leftshoulder','rightshoulder'],1,2]];
+ ['helm','armour',['helm'],0,0],['chestplate','armour',['chestplate'],0,1],['arms','armour',['leftarm','rightarm'],0,2],['legs','armour',['leftleg','rightleg'],1,0],['shoulders','armour',['leftshoulder','rightshoulder'],1,2],['belt','armour',['belt'],1,1]];
 var REGALE=LISTE.map(function(a){var r=rect(a[1]),hinten=!a[3],x=!hinten&&BOGEN[a[1]]?r.x+84+a[4]*121:r.x+8+a[4]*152,fy=hinten?r.y+14:r.y+112;      // vorn neben dem Bogen nach rechts gerückt
  return{id:a[0],raum:a[1],sorten:a[2],reihe:a[3],platz:a[4],kind:/shield|buckler|tower|scutum/.test(a[2][0])&&a[1]==='shields'?'shield':a[1]==='armour'?'armor':'weapon',x:x,fy:fy,w:RW,h:hinten?RH:RH1}});
 var REG={};REGALE.forEach(function(q){REG[q.id]=q});

@@ -40,7 +40,7 @@
  "ort.armour": {
   "name": "Armour",
   "sign": "Rinsed. Mostly.",
-  "sub": "Helmets, breastplates, greaves. Left and right share a peg."
+  "sub": "Helmets, breastplates, greaves, belts. Left and right share a peg."
  },
  "ort.outgoing": {
   "name": "Outgoing",
@@ -75,7 +75,8 @@
   "chestplate": "Breastplates",
   "arms": "Vambraces",
   "legs": "Greaves",
-  "shoulders": "Pauldrons"
+  "shoulders": "Pauldrons",
+  "belt": "Belts"
  },
  "regal.sub": "{w} on the wall · {k} in the box · {t} out with fighters",
  "regal.leer": "Nothing here. The hooks are getting lonely.",

@@ -9,6 +9,8 @@
 // Kerne: nur Weltkern (Regel 13), kein Zufall (Regel 4 des Fahrplans). Kosten hängen nur an den eigenen Leuten und höchstens MAX Stücken (Regel 14).
 // WS4: ausErgebnis bucht nach Missionen und fremden Arenen Träger, Kämpfe und Kills (Rechnung: waffengeschichte.js), Notausschalter ?ws4=0.
 // NG1: Feld modell (arsenal.js, erst geladen, wenn ein Stück eins hat) läuft überall mit; wert() rechnet dann mit der Stärke seiner Stufe.
+// GU3 (GUERTEL_FAHRPLAN.md): optionales Feld wk.leer {pid:{platz:1}} = von Hand abgelegt, diesen Platz lässt die Automatik frei, bis man dort wieder etwas anlegt oder sie wieder machen lässt.
+// Notausschalter ?gu3=0 (die Automatik beachtet das Feld nicht, es bleibt gespeichert).
 // Notausschalter ?ws=0 und ?ws0=0 (alles wie B6, die Stücke bleiben im Spielstand liegen); ?park=1 (alte Parks) behält den Markteinkauf.
 (function(root){
 'use strict';
@@ -21,6 +23,7 @@ function ANG(){var a=mod('AT3ANGRIFFZUG','angriffzug.js');return a&&!a.AUS?a:nul
 var AUS=!!(root.location&&/[?&](ws0?=0|park=1)\b/.test(root.location.search||''));
 var AUS4=!!(root.location&&/[?&]ws4=0\b/.test(root.location.search||''));
 var AUSK=!!(root.location&&/[?&]wk0?=0\b/.test(root.location.search||''));      // WK0: Rente aus      // WS4: keine Kills, Träger, Kämpfe; Waffen Gefallener kommen immer zurück
+var AUSL=!!(root.location&&/[?&]gu3=0(?![0-9])/.test(root.location.search||''));      // GU3
 var STAND=1,TAG=12000,M31=2147483647,MAX=10000,MAX_STAND=20000,MORGEN=1200,VOR_KAMPF=600;
 var ANKAUF=42,KAPUTT=60,TOT=50,STUFE1=5,SCHWELLE=1020;      // STUFE1: ab so vielen Kills hat eine Waffe Geschichte (Stufe „Blooded“ in waffengeschichte.js)
 // 1.0 weaponDefs [Schaden, –, Fernwaffe], shieldDefs [Schutz, Gewicht], armorDefs [Schutz, Gewicht]
@@ -91,8 +94,11 @@ function anlegen(z,pid,s){var wk=z.wk,p=platzVon(s),T=wk.trag[pid]||(wk.trag[pid
 function gesperrt(z,pid){var a=z.gla,T=a.ar&&a.ar.termin,A=ANG(),P=root.AT3PARKTURNIER;pid=+pid;return !a.per[pid]||!!(A&&A.weg(z,pid))||!!(z.prk&&z.prk.tu&&P&&P.weg(z,pid))||!!T&&z.tick>=T.tag*TAG+TAG/2-VOR_KAMPF&&T.ids.indexOf(pid)>=0}
 // Von Hand: '' = gegeben, sonst der Grund (gone, nobody, away, class). Was er dort trug, geht in die Kammer.
 function gib(z,pid,id){var wk=z.wk,s=stueck(z,id),p=z.gla.per[pid];if(!s)return 'gone';if(ruht(wk,id))return 'retired';if(!p||!p.g||p.g.dead)return 'nobody';if(gesperrt(z,pid))return 'away';if(!passt(p.g,s))return 'class';
- var t=traeger(wk)[id];if(t){if(t[0]===+pid)return '';if(gesperrt(z,t[0]))return 'away';ablegen(z,t[0],t[1])}anlegen(z,pid,s);return ''}
+ var t=traeger(wk)[id];if(t){if(t[0]===+pid)return '';if(gesperrt(z,t[0]))return 'away';ablegen(z,t[0],t[1])}leer(wk,pid,platzVon(s),0);anlegen(z,pid,s);return ''}
 function nimm(z,pid,p){if(!z.wk||gesperrt(z,pid))return '';return ablegen(z,pid,p)}
+// GU3 Platz von Hand leer lassen (an = 1) oder wieder der Automatik überlassen
+function istLeer(wk,pid,p){return !AUSL&&!!(wk.leer&&wk.leer[pid]&&wk.leer[pid][p])}
+function leer(wk,pid,p,an){var L=wk.leer;if(an){L=wk.leer||(wk.leer={});(L[pid]||(L[pid]={}))[p]=1;wk.neu=1}else if(L&&L[pid]&&L[pid][p]){delete L[pid][p];if(!Object.keys(L[pid]).length)delete L[pid];if(!Object.keys(L).length)delete wk.leer;wk.neu=1}}
 // Festhalten: die Automatik gibt das Stück nur noch diesem Mann und ersetzt es nie; pid 0 = loslassen. Je Mann und Platz ein Stück.
 function festhalten(z,id,pid){var wk=z.wk,s=stueck(z,id);if(!s)return false;if(!pid){delete wk.fest[id];wk.neu=1;return true}if(!z.gla.per[pid])return false;
  var p=platzVon(s);for(var k in wk.fest)if(wk.fest[k]===+pid&&platzVon(idx(wk).get(k))===p)delete wk.fest[k];wk.fest[id]=+pid;wk.neu=1;return true}
@@ -163,7 +169,7 @@ function verteilen(z){var wk=z.wk,a=z.gla;if(!wk||!a||z.tick%TAG<MORGEN)return f
  PLATZ.forEach(function(p){for(var k in F[p])F[p][k].sort(function(x,y){return vor(x,y)?-1:1})});
  L.forEach(function(l){var pid=l.id,g=l.p.g;function hat(p){var t=wk.trag[pid];return t&&t[p]?idx(wk).get(t[p]):null}
   function weg(p){var s=hat(p);if(!s||wk.fest[s.id])return;ablegen(z,pid,p);frei(s);ge=true}
-  function best(p){var h0=hat(p),b=null,R0=null,bw=0,k;for(k in FE)if(wk.fest[k]===pid&&platzVon(FE[k].s)===p&&passt(g,FE[k].s)&&(!b||vor(FE[k],b)))b=FE[k];
+  function best(p){if(istLeer(wk,pid,p))return;var h0=hat(p),b=null,R0=null,bw=0,k;for(k in FE)if(wk.fest[k]===pid&&platzVon(FE[k].s)===p&&passt(g,FE[k].s)&&(!b||vor(FE[k],b)))b=FE[k];
    if(b)delete FE[b.s.id];else{if(h0&&geschuetzt(wk,h0))return;bw=h0?wert(h0)*talent(g,h0)*SCHWELLE/1000:0;
     for(k in F[p]){var e=F[p][k][0],w;if(!e||!passt(g,e.s))continue;w=e.w*talent(g,e.s);if(w>bw||(b&&w===bw&&vor(e,b))){b=e;bw=w;R0=F[p][k]}}if(!b)return;R0.shift()}
    anlegen(z,pid,b.s);if(h0)frei(h0);ge=true}
@@ -183,14 +189,16 @@ function schritt(z,a,ruecklage){if(AUS)return;var ge=false,wo=null,id;if(!z.wk||
  for(id in a.per)if(a.per[id]&&abgleich(z,id,a.per[id],+id>wk.np&&!wk.trag[id]&&!!(a.per[id].g&&a.per[id].g.enemyGear)))ge=true;
  for(id in wk.trag)if(!a.per[id]){if(!wo)wo=woanders(z);if(wo[id]){abgleich(z,id,wo[id],false);continue}
   for(var p in wk.trag[id]){var s=idx(wk).get(wk.trag[id][p]);s.durability=Math.min(s.durability,Math.round(s.maxDurability*TOT/100));delete wk.fest[s.id]}delete wk.trag[id];wk.neu=1;ge=true}
+ if(wk.leer)for(id in wk.leer)if(!a.per[id]&&!(wo||(wo=woanders(z)))[id]){delete wk.leer[id];if(!Object.keys(wk.leer).length){delete wk.leer;break}}      // GU3: Tote und Verkaufte vergessen
  if(a.rue&&z.tick%TAG>=MORGEN)reparieren(z,a,a.rue,ruecklage|0);      // vor der Verteilung: sonst griffe jeder zu einem anderen Stück und das beschädigte bliebe liegen
  if(verteilen(z))ge=true;if(ge)a.zaehler++}
 
 // ── Befehle von Hand ──
-var ARTEN={waffeGib:function(w){return !!w&&typeof w.id==='string'&&w.id.length<=60&&G(w.pid,1,M31)},waffeNimm:function(w){return !!w&&G(w.pid,1,M31)&&PLATZ.indexOf(w.platz)>=0},waffeFest:function(w){return !!w&&typeof w.id==='string'&&w.id.length<=60&&G(w.pid,0,M31)},waffeRuhe:function(w){return !!w&&typeof w.id==='string'&&w.id.length<=60&&(w.an===0||w.an===1||typeof w.an==='boolean')}};
+var ARTEN={waffeGib:function(w){return !!w&&typeof w.id==='string'&&w.id.length<=60&&G(w.pid,1,M31)},waffeNimm:function(w){return !!w&&G(w.pid,1,M31)&&PLATZ.indexOf(w.platz)>=0&&(w.leer==null||w.leer===0||w.leer===1)},waffeFest:function(w){return !!w&&typeof w.id==='string'&&w.id.length<=60&&G(w.pid,0,M31)},waffeRuhe:function(w){return !!w&&typeof w.id==='string'&&w.id.length<=60&&(w.an===0||w.an===1||typeof w.an==='boolean')}};
 var QNR=0;      // Quittung wk.q (nicht im Spielstand)
 function befehl(z,a,art,w){if(AUS||!z.wk)return;var e='';if(art==='waffeGib'){e=gib(z,w.pid,w.id);if(!e)festhalten(z,w.id,w.pid)}      // von Hand gegeben heißt festgehalten, sonst nähme es die Automatik zur nächsten Stunde wieder weg
- else if(art==='waffeNimm'){var id=nimm(z,w.pid,w.platz);if(!id)e='gone';else delete z.wk.fest[id]}else if(art==='waffeFest')e=festhalten(z,w.id,w.pid)?'':'gone';else if(art==='waffeRuhe')e=AUSK?'off':rente(z,w.id,!!w.an);
+ else if(art==='waffeNimm'&&w.leer===0)leer(z.wk,w.pid,w.platz,0);      // GU3: Platz wieder der Automatik überlassen
+ else if(art==='waffeNimm'){var id=nimm(z,w.pid,w.platz);if(!id)e=gesperrt(z,w.pid)?'away':'gone';else{delete z.wk.fest[id];if(w.leer)leer(z.wk,w.pid,w.platz,1)}}else if(art==='waffeFest')e=festhalten(z,w.id,w.pid)?'':'gone';else if(art==='waffeRuhe')e=AUSK?'off':rente(z,w.id,!!w.an);
  z.wk.q={n:++QNR,art:art,ok:e?0:1,grund:e};a.zaehler++}
 // ── An das Spiel: kurz mit der Gladiatorenmeldung, die ganze Liste nur auf Nachfrage (gladiatoren.js daten {waffen:1}) ──
 function meld(z){var wk=z.wk;if(AUS||!wk)return null;var n=0,nackt=0,a=z.gla;for(var p in wk.trag)n+=Object.keys(wk.trag[p]).length;for(var id in a.per){var g=a.per[id]&&a.per[id].g,T=wk.trag[id]||{};if(g&&!g.dead&&!T[g.role==='Fernkämpfer'?'weapon':'secondary'])nackt++}
@@ -203,8 +211,8 @@ function alteForm(z,kurz){var R={ka:[],bo:[],kz:{}},wk=z.wk;if(!wk)return R;var 
 // ── Fingerabdruck und Spielstand ──
 function txt(f,s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}
 function abdruck(wk,f){f(-5500);f(wk.nr);f(wk.np);f(wk.h);f(wk.t);f(wk.neu);f(wk.alt);f(wk.teile.length);wk.teile.forEach(function(s){txt(f,s.id+s.def);f(s.q);f(Math.round(s.durability*100));f(Math.round((s.forgeQuality||0)*1000));f(s.story?s.story.kills|0:-1);if(s.modell)txt(f,s.modell)});
- Object.keys(wk.trag).sort().forEach(function(p){f(+p);Object.keys(wk.trag[p]).sort().forEach(function(k){txt(f,k+wk.trag[p][k])})});Object.keys(wk.fest).sort().forEach(function(k){txt(f,k);f(wk.fest[k])});if(wk.ruhe){f(-5501);Object.keys(wk.ruhe).sort().forEach(function(k){txt(f,k)})}if(wk.leg&&wk.leg.length){f(-5502);wk.leg.forEach(function(e){txt(f,e.id+'|'+e.name+'|'+e.wer);f(e.kills);f(e.tag)})}}
-function stand(wk){var d=tief({format:STAND,nr:wk.nr,teile:wk.teile,trag:wk.trag,fest:wk.fest,np:wk.np,h:wk.h,t:wk.t,neu:wk.neu,alt:wk.alt});if(wk.ruhe&&Object.keys(wk.ruhe).length)d.ruhe=tief(wk.ruhe);if(wk.leg&&wk.leg.length)d.leg=tief(wk.leg);return d}
+ Object.keys(wk.trag).sort().forEach(function(p){f(+p);Object.keys(wk.trag[p]).sort().forEach(function(k){txt(f,k+wk.trag[p][k])})});Object.keys(wk.fest).sort().forEach(function(k){txt(f,k);f(wk.fest[k])});if(wk.ruhe){f(-5501);Object.keys(wk.ruhe).sort().forEach(function(k){txt(f,k)})}if(wk.leg&&wk.leg.length){f(-5502);wk.leg.forEach(function(e){txt(f,e.id+'|'+e.name+'|'+e.wer);f(e.kills);f(e.tag)})}if(wk.leer){f(-5503);Object.keys(wk.leer).sort().forEach(function(p){f(+p);Object.keys(wk.leer[p]).sort().forEach(function(k){txt(f,k)})})}}
+function stand(wk){var d=tief({format:STAND,nr:wk.nr,teile:wk.teile,trag:wk.trag,fest:wk.fest,np:wk.np,h:wk.h,t:wk.t,neu:wk.neu,alt:wk.alt});if(wk.ruhe&&Object.keys(wk.ruhe).length)d.ruhe=tief(wk.ruhe);if(wk.leg&&wk.leg.length)d.leg=tief(wk.leg);if(wk.leer&&Object.keys(wk.leer).length)d.leer=tief(wk.leer);return d}
 // Kaputte Einträge fallen einzeln weg, das Spiel lädt immer; ein kaputter Abschnitt beginnt neu (was die Gladiatoren tragen, steht in ihren Daten und wird übernommen)
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.length>MAX_STAND||!G(d.nr,1,M31))return null;var wk=neu(),da={},ge={},p,k;wk.nr=d.nr;
  d.teile.forEach(function(s){if(okS(s)&&s.id&&!da[s.id]){da[s.id]=s;wk.teile.push(modellOk(kopie(s)))}});
@@ -212,9 +220,10 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.l
  for(k in d.fest||{})if(da[k]&&G(d.fest[k],1,M31))wk.fest[k]=d.fest[k];
  if(d.ruhe&&typeof d.ruhe==='object')for(k in d.ruhe)if(da[k]){(wk.ruhe||(wk.ruhe={}))[k]=1;delete wk.fest[k]}
  if(Array.isArray(d.leg)){var lg=d.leg.filter(okLeg).slice(0,LEGMAX).map(function(e){return{id:e.id.slice(0,80),name:String(e.name||'').slice(0,80),def:e.def.slice(0,20),q:e.q,kills:e.kills,tag:e.tag,wer:String(e.wer||'').slice(0,80),durch:String(e.durch||'').slice(0,80)}});if(lg.length)wk.leg=lg}
+ if(d.leer&&typeof d.leer==='object')for(p in d.leer)if(G(+p,1,M31)&&d.leer[p]&&typeof d.leer[p]==='object')for(k in d.leer[p])if(PLATZ.indexOf(k)>=0&&!(wk.trag[p]&&wk.trag[p][k]))leer(wk,p,k,1);      // GU3
  wk.np=G(d.np,0,M31)?d.np:0;wk.h=G(d.h,-M31-1,M31)?d.h:0;wk.t=G(d.t,-1,M31)?d.t:-1;wk.neu=d.neu?1:0;wk.alt=d.alt?1:0;return wk}
 
-var W={MAX:MAX,PLATZ:PLATZ,DEF:DEF,ARTEN:ARTEN,neu:neu,rein:rein,raus:raus,stueck:stueck,liste:liste,gib:gib,nimm:nimm,festhalten:festhalten,klasse:klasse,gesperrt:gesperrt,person:rec,talent:talent,verteilen:verteilen,ausKampf:ausKampf,ausErgebnis:ausErgebnis,schritt:schritt,ausWare:ausWare,ausBogen:ausBogen,
+var W={MAX:MAX,PLATZ:PLATZ,DEF:DEF,ARTEN:ARTEN,neu:neu,rein:rein,raus:raus,stueck:stueck,liste:liste,gib:gib,nimm:nimm,festhalten:festhalten,klasse:klasse,gesperrt:gesperrt,person:rec,istLeer:function(z,pid,p){return !!z.wk&&istLeer(z.wk,pid,p)},talent:talent,verteilen:verteilen,ausKampf:ausKampf,ausErgebnis:ausErgebnis,schritt:schritt,ausWare:ausWare,ausBogen:ausBogen,
  passt:passt,platzVon:platzVon,preis:preis,wert:wert,zustand:zustand,rente:rente,ruht:function(z,id){return !!z.wk&&ruht(z.wk,id)},geschuetzt:function(z,s){return !!z.wk&&geschuetzt(z.wk,s)},traeger:function(z){return z.wk?traeger(z.wk):{}},STUFE1:STUFE1,ANKAUF:ANKAUF,befehl:befehl,meld:meld,alteForm:alteForm,abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v},aus4:function(v){AUS4=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=W;else root.AT3WAFFEN=W;
 })(typeof self!=='undefined'?self:this);

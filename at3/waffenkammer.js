@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: Ordnung in der Waffenkammer (AT3 Schritt WK0, WAFFENKAMMER_FAHRPLAN.md): 28 Regale in sechs Räumen, Reihenfolge nach Stärke und anderen Sortierungen,
+// WAS DIE DATEI TUT: Ordnung in der Waffenkammer (AT3 Schritt WK0, WAFFENKAMMER_FAHRPLAN.md): 29 Regale in sechs Räumen, Reihenfolge nach Stärke und anderen Sortierungen,
 // Filter, Seiten zu höchstens 60 Zeilen, Waffenbrief, die 12 Vitrinen und die Sammelauswahl fürs Ausmisten. Reine Auskunft über z.wk (waffen.js), ändert nichts.
 // Rente (z.wk.ruhe, Befehl waffeRuhe) liegt in waffen.js, weil die Automatik sie kennen muss. Anfrage im Spiel: glaDaten({kammer:{was:'uebersicht'|'seite'|'brief'|'auswahl', …}}).
 // „Stärke“ ist wert() aus waffen.js, nach dem die Automatik ausrüstet; Reihenfolge bei Gleichstand nach Kennung wie dort (vor()). Power: „Simple“ (q 1) in gutem Zustand = 100.
@@ -6,6 +6,8 @@
 // WK4 (ludus/waffenliste.js, ludus/waffenbrief.js): Zeilen einer Seite tragen dazu gold (Schätzung am Stand) und wer (Name des Trägers); Waffenbrief mit story für die Chronik (Texte lädt der
 // Hauptkern), weg (Träger unterwegs oder gleich im Kampf); Anfragen 'leute' (wem darf ich es geben) und 'summe' (was die markierten Stücke bringen, welche inzwischen fort oder vergeben sind).
 // Zahlen sind Vorschläge (Regel 11): 8 an der Wand, 12 Vitrinen ab Stufe 1, Schätzpreis 45 % (Mitte von 35–55 %) mit Aufschlag für Geschichte, bis WK1 (AT3STAND.schaetze) da ist.
+// GU3 (GUERTEL_FAHRPLAN.md): Regal belt; Waffenbrief eines Gürtels mit guertel {schutz, glance, hold} (Formeln wie 1.0 data.js itemStats, beltGlance, beltHold);
+// Anfragen für die Ausrüstungspuppe (ludus/ausruesten.js): 'mann' (was er an jedem Platz trägt, was dafür frei wäre) und 'platz' (freie passende Stücke, stärkstes zuerst, höchstens 60).
 // Notausschalter ?wk=0 oder ?wk0=0: keine Auskunft, Rente wirkt nicht (waffen.js).
 (function(root){
 'use strict';
@@ -23,7 +25,7 @@ var REGALE=[['dagger','blades',['dagger']],['short','blades',['short']],['gladiu
  ['spear','polearms',['spear']],['trident','polearms',['trident']],['halberd','polearms',['halberd']],['javelin','polearms',['javelin']],['net','polearms',['net']],
  ['bow','bows',['bow']],['crossbow','bows',['crossbow']],
  ['buckler','shields',['buckler']],['smallshield','shields',['smallshield']],['roundshield','shields',['roundshield']],['scutum','shields',['scutum']],['tower','shields',['tower']],
- ['helm','armour',['helm']],['chestplate','armour',['chestplate']],['arms','armour',['leftarm','rightarm']],['legs','armour',['leftleg','rightleg']],['shoulders','armour',['leftshoulder','rightshoulder']]
+ ['helm','armour',['helm']],['chestplate','armour',['chestplate']],['arms','armour',['leftarm','rightarm']],['legs','armour',['leftleg','rightleg']],['shoulders','armour',['leftshoulder','rightshoulder']],['belt','armour',['belt']]
 ].map(function(r){return{id:r[0],raum:r[1],sorten:r[2]}});
 var VON={},NR={};REGALE.forEach(function(r,i){NR[r.id]=i;r.sorten.forEach(function(d){VON[d]=r.id})});
 function regalVon(s){return s&&VON[s.def]||''}
@@ -78,6 +80,22 @@ function seite(z,w){w=w||{};var regal=NR[w.regal]!=null?w.regal:REGALE[0].id,sor
  var E=lg?sortiert(z,regal,sort,filter,lg):[],ab=Math.max(0,Math.min(E.length,Math.floor(+w.ab)||0)),n=Math.max(1,Math.min(SEITE,Math.floor(+w.n)||SEITE)),Z=[];
  for(var i=ab;i<Math.min(E.length,ab+n);i++)Z.push(zeile(z,z.wk.teile[E[i]],lg));return{regal:regal,sort:sort,filter:filter,ab:ab,gesamt:E.length,zeilen:Z}}
 
+// ── GU3: Werte eines Gürtels, Puppe, Auswahl für einen Platz ──
+function klemm(v,a,b){return Math.max(a,Math.min(b,v))}
+function guertel(s){var W=WAF(),d=W.DEF.armor.belt,m=s.material||'leather',q=klemm(s.q|0,0,6),r=s.rolls||{},b=s.refinement&&s.refinement.bonus||0;
+ return{schutz:d[0]*(m==='leather'?.65:m==='medium'?.82:1)*(q?Math.pow(4,(q-1)/5):.78)*(.55+.45*W.zustand(s))*(r.protection==null?1:r.protection)*(1+klemm(s.forgeQuality||0,-.1,.1)+klemm(b,0,.1)),
+  glance:klemm(3+q+(r.glance||0),0,11),hold:klemm((m==='leather'?3:m==='medium'?2.5:2)+.5*q+(r.hold||0),0,10)}}
+// Darf er dieses freie Stück jetzt nehmen? Nichts Getragenes, nichts in Rente, nichts, was für einen anderen festgehalten wird
+function frei(z,s,lg,pid,g){var W=WAF(),f=z.wk.fest[s.id];return !lg.T[s.id]&&!W.ruht(z,s.id)&&(!f||f===pid)&&W.passt(g,s)}
+function mannVon(z,pid){var p=z.gla&&z.gla.per[pid];return p&&p.g&&!p.g.dead?p.g:null}
+function mann(z,pid){var W=WAF(),g=mannVon(z,pid),lg,T,N={},L=[],id;if(!z.wk||!z.gla)return null;for(id in z.gla.per)if(mannVon(z,id))L.push(+id);L.sort(function(a,b){return a-b});if(!g)return{pid:0,leute:L};
+ lg=lage(z);T=z.wk.trag[pid]||{};z.wk.teile.forEach(function(s){if(frei(z,s,lg,pid,g)){var p=W.platzVon(s);N[p]=(N[p]|0)+1}});
+ return{pid:pid,name:String(g.name||''),rolle:g.role||'Soldat',weg:W.gesperrt(z,pid)?1:0,leute:L,plaetze:W.PLATZ.map(function(p){var s=T[p]&&W.stueck(z,T[p]);return{p:p,hat:s?kurz(z,s,lg):null,frei:N[p]|0,leer:W.istLeer(z,pid,p)?1:0}})}}
+function platz(z,pid,p){var W=WAF(),g=mannVon(z,pid),lg,L=[],T,h;if(!z.wk||!g||W.PLATZ.indexOf(p)<0)return null;lg=lage(z);T=z.wk.trag[pid];h=T&&T[p]&&W.stueck(z,T[p]);
+ z.wk.teile.forEach(function(s){if(W.platzVon(s)===p&&frei(z,s,lg,pid,g))L.push({s:s,w:W.wert(s)})});L.sort(vor);
+ return{pid:pid,name:String(g.name||''),platz:p,weg:W.gesperrt(z,pid)?1:0,leer:W.istLeer(z,pid,p)?1:0,hat:h?platzZeile(z,h,lg):null,gesamt:L.length,zeilen:L.slice(0,SEITE).map(function(e){return platzZeile(z,e.s,lg)})}}
+function platzZeile(z,s,lg){var r=kurz(z,s,lg);if(s.def==='belt')r.guertel=guertel(s);return r}
+
 // ── Waffenbrief ──
 function brief(z,id){var W=WAF(),H=GES(),s=z.wk&&W.stueck(z,id);if(!s)return null;var lg=lage(z),r=kurz(z,s,lg),h=s.story||null,st=r.stufe,S=H&&H.STUFEN;
  r.regal=regalVon(s);r.raum=REGALE[NR[r.regal]].raum;r.listenpreis=W.preis(s);r.schaetzung=schaetze(s);r.arbeit=s.forgeQuality||0;r.maker=s.maker||'';r.forgedDay=s.forgedDay!=null?s.forgedDay:null;
@@ -86,7 +104,7 @@ function brief(z,id){var W=WAF(),H=GES(),s=z.wk&&W.stueck(z,id);if(!s)return nul
  else{r.kaempfe=0;r.siege=0;r.vor=0;r.traeger=[];r.rang=0;r.chronik=[]}
  r.gold=r.schaetzung;r.ort=s.ort||'';r.von=s.von||'';if(h)r.story=JSON.parse(JSON.stringify(h));if(r.pid){r.wer=wer(z,r.pid);r.weg=W.gesperrt(z,r.pid)?1:0}
  if(S&&s.kind==='weapon'&&st<5)r.naechste={stufe:st+1,name:S[st+1].name,ab:S[st+1].ab,fehlt:S[st+1].ab-r.kills};
- if(H&&s.kind==='weapon')r.boni=H.boni(s);return r}
+ if(H&&s.kind==='weapon')r.boni=H.boni(s);if(s.def==='belt')r.guertel=guertel(s);return r}
 
 // ── Sammelauswahl fürs Ausmisten ──
 // {regal, art:'schwaecher'|'beste'|'beute', id, n} → Kennungen. Nie: Getragenes, Geschütztes (ab Stufe 1, Boss, festgehalten, in Rente), Vitrinen.
@@ -120,9 +138,9 @@ function kurzVon(s,wk){var z={wk:wk||{teile:[],trag:{},fest:{}}};return kurz(z,s
 
 // ── An das Spiel (gladiatoren.js daten {kammer:{was,…}}) ──
 function daten(z,w){if(AUS||!z.wk)return null;w=w&&typeof w==='object'?w:{was:'uebersicht'};
- if(w.was==='seite')return seite(z,w);if(w.was==='brief')return typeof w.id==='string'?brief(z,w.id):null;if(w.was==='auswahl')return auswahl(z,w);if(w.was==='leute')return typeof w.id==='string'?leute(z,w.id):null;if(w.was==='summe')return summe(z,w);return uebersicht(z)}
+ if(w.was==='seite')return seite(z,w);if(w.was==='brief')return typeof w.id==='string'?brief(z,w.id):null;if(w.was==='auswahl')return auswahl(z,w);if(w.was==='leute')return typeof w.id==='string'?leute(z,w.id):null;if(w.was==='summe')return summe(z,w);if(w.was==='mann')return mann(z,+w.pid|0);if(w.was==='platz')return platz(z,+w.pid|0,w.platz);return uebersicht(z)}
 
 var A={REGALE:REGALE,RAEUME:RAEUME,WAND:WAND,VITRINEN:VITRINEN,SEITE:SEITE,AUFSCHLAG:AUFSCHLAG,regalVon:regalVon,power:power,schaetze:schaetze,uebersicht:uebersicht,seite:seite,brief:brief,
- auswahl:auswahl,auswahlIds:auswahlIds,leute:leute,summe:summe,kurz:kurzVon,daten:daten,get AUS(){return AUS},aus:function(v){AUS=!!v}};
+ auswahl:auswahl,auswahlIds:auswahlIds,leute:leute,summe:summe,guertel:guertel,kurz:kurzVon,daten:daten,get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.AT3KAMMER=A;
 })(typeof self!=='undefined'?self:this);

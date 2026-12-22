@@ -1,8 +1,8 @@
-// WAS DIE DATEI TUT: Alle 28 Regale der Waffenkammer unter Tage (WAFFENKAMMER_FAHRPLAN.md, Schritt WK3): self.L4REGALE. Malt jedes Regal mit der passenden Halterung und hält die Wand
+// WAS DIE DATEI TUT: Alle 29 Regale der Waffenkammer unter Tage (WAFFENKAMMER_FAHRPLAN.md, Schritt WK3): self.L4REGALE. Malt jedes Regal mit der passenden Halterung und hält die Wand
 // von selbst auf dem Stand des Weltkerns. Ohne diese Datei zeichnet waffenkammer.js (L4KAMMER) alle Regale wie das Musterstück aus WK2 und zeigt erfundene Ware.
 // · Halterungen (ART): Schwerter und Dolche an Haken, Äxte und Keulen in Lederschlaufen, Hämmer kopfüber in Eisengabeln, Wurfäxte im Holzklotz, Speere, Dreizacke und Hellebarden im
 //   Ständer, Wurfspeere im Lederköcher, Netze an zwei Nägeln, Bögen hochkant am Pflock, Armbrüste auf Winkeln, Schilde an Ketten, Helme auf Holzköpfen, Brustpanzer auf Büsten,
-//   Schienen auf Dübeln, Schultern über der Stange. Je Sorte 8 Plätze, das stärkste Stück links (bei zwei Reihen oben links).
+//   Schienen auf Dübeln, Schultern über der Stange, Gürtel zugeschnallt am Haken (GU3). Je Sorte 8 Plätze, das stärkste Stück links (bei zwei Reihen oben links).
 // · Getragenes: auf freien Plätzen der helle Umriss mit Zettel (u.raus aus waffenkammer.js WK0), dazu ein Schild „Out with Probus +2“, an der Kiste „3 OUT“.
 // · Leere Regale: nackte Halterungen, Spinnweben, ein trauriger Zettel (je Regal ein anderer), die Kiste leer.
 // · Daten: Anfrage glaDaten({kammer:{was:'uebersicht'}}) beim Öffnen, alle 2 s und nach at3:waffenstand/at3:schmied, nur solange das Gewölbe offen ist. Verglichen wird je Regal eine kurze
@@ -30,7 +30,7 @@ var ART={
  spear:['staender',56,unten(52,1)],trident:['staender',56,unten(52,1)],halberd:['staender',56,unten(53,1)],javelin:['koecher',56,unten(51,1)],net:['netz',57,zwei(16,36)],
  bow:['bogen',45,reihe(18,null,2)],crossbow:['armbrust',56,zwei(17,37)],
  buckler:['kette',42,reihe(21,27)],smallshield:['kette',43,reihe(21,28)],roundshield:['kette',46,reihe(21,29)],scutum:['kette',47,reihe(21,29)],tower:['kette',50,reihe(21,29)],
- helm:['kopf',48,unten(38).map(function(p,i){p.y-=i&1?0:6;return p})],chestplate:['bueste',56,zwei(17,37)],arms:['duebel',46,unten(38)],legs:['duebel',49,unten(41)],shoulders:['stange',45,reihe(19,28)]};
+ helm:['kopf',48,unten(38).map(function(p,i){p.y-=i&1?0:6;return p})],chestplate:['bueste',56,zwei(17,37)],arms:['duebel',46,unten(38)],legs:['duebel',49,unten(41)],shoulders:['stange',45,reihe(19,28)],belt:['guertel',56,zwei(18,37)]};
 function art(q){return ART[q.id]||ART.gladius}
 
 // ══════ Ein Stück an seinem Platz ══════
@@ -47,6 +47,7 @@ function stueck(g,s,p,a){var t=H.teil(s),k;if(!t){if(!H.mess.fehler)return null;
 function nagel(g,x,y){R(g,x-1,y,3,3,TINTE);R(g,x-1,y,2,2,EISEN[1]);R(g,x-1,y,1,1,EISEN[2])}
 function bord(g,y,h){R(g,8,y,W-16,h+1,TINTE);R(g,8,y,W-16,h,HOLZ[1]);R(g,8,y,W-16,1,HOLZ[3]);for(var i=0;i<9;i++)R(g,11+(hs(i,y,5)*94|0),y+1+(hs(i,y,6)*(h-1)|0),6,1,'rgba(30,16,8,.3)')}
 var HINTEN={
+ guertel:function(g,P){P.forEach(function(p){R(g,p.x-8,p.y-2,17,2,TINTE);R(g,p.x-8,p.y-2,17,1,HOLZ[3])})},
  haken:function(g,P){P.forEach(function(p){R(g,p.x-1,p.y-1,3,5,TINTE);R(g,p.x,p.y-1,1,4,EISEN[2]);R(g,p.x+1,p.y+3,1,1,EISEN[1])})},
  schlaufe:function(g,P){P.forEach(function(p){nagel(g,p.x,p.y-1);R(g,p.x-3,p.y+2,1,5,LEDER[1]);R(g,p.x+3,p.y+2,1,5,LEDER[1]);R(g,p.x-2,p.y+1,5,1,LEDER[1])})},
  gabel:function(g,P){P.forEach(function(p){R(g,p.x-5,p.y+9,11,1,TINTE);R(g,p.x-5,p.y+8,2,2,EISEN[1]);R(g,p.x+4,p.y+8,2,2,EISEN[1])})},
@@ -62,6 +63,7 @@ var HINTEN={
  duebel:function(g,P){bord(g,P[0].y+1,4);P.forEach(function(p){R(g,p.x-2,p.y-12,5,13,TINTE);R(g,p.x-1,p.y-12,3,13,HOLZ[0]);R(g,p.x-1,p.y-12,3,1,HOLZ[3]);R(g,p.x-1,p.y-11,1,11,HOLZ[3])})},
  stange:function(g){[21,30].forEach(function(y){R(g,7,y,W-14,4,TINTE);R(g,7,y,W-14,3,HOLZ[0]);R(g,7,y,W-14,1,HOLZ[3])})}};
 var VORN={
+ guertel:function(g,P){P.forEach(function(p){R(g,p.x-1,p.y-1,3,3,TINTE);R(g,p.x-1,p.y-1,2,2,EISEN[1]);R(g,p.x-1,p.y-1,1,1,EISEN[2])})},
  schlaufe:function(g,P){P.forEach(function(p){R(g,p.x-3,p.y+6,7,3,TINTE);R(g,p.x-3,p.y+6,7,2,LEDER[0]);R(g,p.x-3,p.y+6,7,1,LEDER[2])})},
  gabel:function(g,P){P.forEach(function(p){[-3,2].forEach(function(d){R(g,p.x+d,p.y+9,2,3,TINTE);R(g,p.x+d,p.y+9,1,2,EISEN[2])})})},
  klotz:function(g){[27,46].forEach(function(y,j){R(g,6,y,W-12,7,TINTE);R(g,7,y,W-14,6,HOLZ[1]);R(g,7,y,W-14,1,HOLZ[3]);R(g,7,y+5,W-14,1,HOLZ[2]);for(var i=0;i<12;i++)R(g,10+(hs(i,j,31)*96|0),y+1+(hs(i,j,32)*4|0),5+(hs(i,j,33)*6|0),1,'rgba(30,16,8,.35)');
@@ -91,7 +93,7 @@ function traurig(g,q,yb){var L=T('leer'),n=0;H.REGALE.forEach(function(r,i){if(r
 // ══════ Kiste: Füllstufe, nichts schwebt (jedes Stück steckt mindestens 3 Punkte im Holz oder liegt auf dem Haufen) ══════
 function inKiste(d,vit){var f=(d.wand||[]).filter(function(s){return s&&!s.pid}).length;return Math.max(0,(d.frei!=null?d.frei:d.n-(d.getragen|0))-f-(vit|0))}
 // Die Kiste steht vor dem Brett: ihr Inhalt reicht höchstens bis zur Unterkante der Stücke an der Wand, sonst verdeckt er die zweite Reihe
-var TIEF={haken:{dagger:35,short:40,gladius:42,long:46,greatsword:50},schlaufe:49,gabel:50,klotz:53,staender:55,koecher:54,netz:56,bogen:41,armbrust:54,kette:43,kopf:46,bueste:55,duebel:46,stange:40};
+var TIEF={haken:{dagger:35,short:40,gladius:42,long:46,greatsword:50},schlaufe:49,gabel:50,klotz:53,staender:55,koecher:54,netz:56,bogen:41,armbrust:54,kette:43,kopf:46,bueste:55,duebel:46,stange:40,guertel:55};
 function platzOben(q){var t=TIEF[art(q)[0]];if(typeof t==='object')t=t[q.id];return Math.max(10,q.h-22-t)}
 function kiste(g,q,d,n){var w=84,h=26,x=MITTE-w/2,y=q.h-h-1,rand=y+5,st=H.stufeKiste(n),s=q.id.length*13+q.x,i,L=(d.wand||[]).filter(function(e){return e&&!e.pid&&H.teil(e)}),A=L.slice(-3).reverse(),l=art(q)[0]==='gabel'?0:art(q)[2][0].l,hoch=platzOben(q);
  function leg(t,cx,oben,dr){var hh=l===2?t.w:t.h,ww=l===2?t.h:t.w;g.save();g.translate(Math.round(cx),Math.round(oben+hh/2));g.rotate(dr);teilMalen(g,t,null,-ww/2,-hh/2,l);g.restore()}

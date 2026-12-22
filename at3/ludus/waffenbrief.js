@@ -1,5 +1,5 @@
 // WAS DIE DATEI TUT: Waffenbrief (WAFFENKAMMER_FAHRPLAN.md, Schritt WK4): self.AT3WAFFENBRIEF. Alles über ein Stück im Blatt von waffenliste.js: Bild, Werte, Herkunft, Ruf mit nächster
-// Stufe und Boni, Träger (Kreuz bei den Toten), Opfer, Kämpfe, Chronik, dazu die Knöpfe Give to …, Keep with him, Retire it, Sell.
+// Stufe und Boni, Träger (Kreuz bei den Toten), Opfer, Kämpfe, Chronik, dazu die Knöpfe Give to …, Take it off, Keep with him, Retire it, Sell. GU3: bei Gürteln dazu Protection, Glance und Hold.
 // Daten vom Weltkern (glaDaten kammer: brief, leute), Befehle waffeGib, waffeFest, waffeRuhe und standHin; nichts wird hier gerechnet. Die Sätze der Chronik kommen aus
 // waffengeschichte.js (chronik), im Hauptkern erst beim ersten Brief geladen. Vor dem Verkauf steht immer die Schätzung des Marktstands da.
 // Notausschalter wie waffenliste.js (?wk=0, ?wk4=0). Texte sprache/waffenbrief-en.json.
@@ -27,6 +27,7 @@ function zeichne(){var e=leib(),b=B,T=_.tx(),h='',y=e.scrollTop;if(!b)return;if(
  h+='<div class="wk4tuch"><canvas width="640" height="'+(b.kind==='weapon'?200:300)+'"></canvas></div>';
  if(b.ruhe)h+='<p class="wk4schild">'+ESC(t('brief.ruheText'))+'</p>';else if(b.vitrine)h+='<p class="wk4schild">'+ESC(t('brief.vitrine'))+'</p>';
  h+='<dl>'+dl(t('brief.power'),'<b class="wk4gross">'+b.power+'</b>'+(b.lb?' · '+ESC(t('brief.pfund',{n:b.lb})):'')+(b.mat?' · '+ESC(T.mat[b.mat]||b.mat):''))+
+  (b.guertel?dl(t('guertel.schutz'),'<b>'+_.eine(b.guertel.schutz)+'</b> · '+ESC(t('guertel.schutz.text')))+dl(t('guertel.glance'),'<b>'+_.eine(b.guertel.glance)+' %</b> · '+ESC(t('guertel.glance.text')))+dl(t('guertel.hold'),'<b>'+_.eine(b.guertel.hold)+' %</b> · '+ESC(t('guertel.hold.text'))):'')+
   dl(t('brief.zustand'),'<span class="wk4balken"><i style="width:'+b.zustand+'%"'+(b.zustand<25?' class="schlecht"':'')+'></i></span> '+b.zustand+' %<br><span class="leise">'+ESC(T[b.kind==='weapon'?'brief.zustand.text':'brief.zustand.textR'][b.zustand>=60?0:b.zustand>=25?1:2])+'</span>')+
   dl(t('brief.arbeit'),ESC(b.arbeit>.0005?t('brief.arbeit.gut',{n:pz(b.arbeit*100)}):b.arbeit<-.0005?t('brief.arbeit.schlecht',{n:pz(-b.arbeit*100)}):t('brief.arbeit.null')))+
   dl(t('brief.traeger'),ESC(b.pid?_.wer(b)+(b.fest?', '+t('brief.fest'):''):t('brief.niemand')))+
@@ -44,6 +45,7 @@ function zeichne(){var e=leib(),b=B,T=_.tx(),h='',y=e.scrollTop;if(!b)return;if(
  var fort=b.pid&&b.weg,kn='';
  function k(a,text,aus,kl){return '<button class="knopf'+(kl?' '+kl:'')+'" data-wk4="'+a+'"'+(aus||WARTE?' disabled':'')+'>'+ESC(text)+'</button>'}
  if(!b.ruhe)kn+=k('geben',t('tun.geben'),fort);
+ if(b.pid&&root.AT3AUSRUESTEN)kn+=k('ablegen',t('puppe.ab'),fort);
  if(b.fest)kn+=k('lassen',t(b.pid?'tun.lassen':'tun.lassenFrei'));else if(b.pid&&!b.ruhe)kn+=k('halten',t('tun.halten'));
  kn+=b.ruhe?k('arbeit',t('tun.arbeit')):k('ruhe',t('tun.ruhe'),fort);if(!_.standAus)kn+=k('verkauf',t(b.pid?'tun.verkaufAb':'tun.verkauf'),fort,'wk4rot');
  h+=(fort?'<p class="leise">'+ESC(t('unterwegs',{wer:_.wer(b)}))+'</p>':'')+'<div class="wk4tun">'+kn+'</div>';
@@ -60,6 +62,7 @@ function klick(a,k){if(!B||WARTE)return;var b=B;
  if(a==='chronik'){GANZ=true;zeichne()}
  else if(a==='geben'){GEBEN={holt:1};leib().scrollTop=0;zeichne();hole()}
  else if(a==='nimmer'){var p=GEBEN.leute.filter(function(x){return x.pid===+k.dataset.id})[0];if(p)tun('waffeGib',{id:b.id,pid:p.pid},t('ok.waffeGib',{wer:p.name}))}
+ else if(a==='ablegen')tun('waffeNimm',{pid:b.pid,platz:_.platz(b),leer:1},t('ok.waffeNimm',{wer:_.wer(b)}));
  else if(a==='halten')tun('waffeFest',{id:b.id,pid:b.pid},t('ok.waffeFest'));
  else if(a==='lassen')tun('waffeFest',{id:b.id,pid:0},t('ok.waffeFest0'));
  else if(a==='ruhe')tun('waffeRuhe',{id:b.id,an:1},t('ok.waffeRuhe'));
