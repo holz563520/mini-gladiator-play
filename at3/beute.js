@@ -9,7 +9,7 @@
 // Beute. Das Spiel erfährt es über die Gladiatorenmeldung: Diese Datei hängt die Liste an AT3ANGRIFFZUG.kurz an (glad.ang.boss, auch was noch auf dem Heimweg ist).
 // GU4: Gürtel kommen nach allem anderen dran und haben eigene Plätze (MAXGU, höchstens 12 Gegner). So bleibt die übrige Beute Stück für Stück, wie sie ohne Gürtel wäre.
 // NG5: Trug der Besiegte ein Arsenal-Modell (angriff.js, schulen.js: nur das Bild), bekommt das Stück hier dessen Werte. Wer nicht gewürfelt wurde (Straße, Wegelagerer), wird hier gewürfelt; es ist überall
-// derselbe Wurf aus Stück und Träger, darum bekommt niemand eine zweite Chance. Boss-Waffen und Gürtel nie. Notausschalter ?ng5=0, ?ng=0.
+// derselbe Wurf aus Stück und Träger, darum bekommt niemand eine zweite Chance. Boss-Waffen nie. GU9: Gürtel auch, aber nur Zwischenstufen (0+ bis 3+ 3 %, 4+ und 5+ 1 %). Notausschalter ?ng5=0, ?ng=0, nur Gürtel ?gu9=0.
 // NG6: Kommt die Waffe eines Berüchtigten zum ersten Mal heim, geht auch seine Truhe auf (truhen.js): einmalige Legendäre, im Eintrag als tr = {von, L:[Name]}. Notausschalter ?ng6=0, ?ng=0.
 // Notausschalter ?gu=0 (keine Gürtel), ?ws8=0 (Boss-Waffen werden gewöhnliche Beute), ?ws3=0, ?ws=0 (keine neue Beute; was schon unterwegs ist, kommt noch an).
 (function(root){
@@ -47,7 +47,7 @@ function aus(erg,o){var L=[],G={};if(AUS||o.sieger!==0)return L;(o.gegner||[]).f
    if(i.kind==='armor')s.material=i.material||'leather';if(i.lb!=null)s.lb=i.lb;if(i.rolls){s.rolls=JSON.parse(JSON.stringify(i.rolls));if(okM(i))s.modell=i.modell}if(!s.modell)arsenal(s,i,G[u.key]||u.g);if(i.src==='boss'&&!AUS8){s.src='boss';s.boss=i.boss;s.forgeQuality=i.forgeQuality;s.story=JSON.parse(JSON.stringify(i.story));s.story.acquired=o.tag|0}if(okS(s))L.push(s)}}
 
 // NG5: ohne rolls ist das Modell nur ein Bild, die Werte kommen jetzt dazu. Kein Spielzufall
-function arsenal(s,i,g){var A=AUS5||i.src==='boss'||i.def==='belt'||i.hausrat?null:ARS();if(!A)return;
+function arsenal(s,i,g){var A=AUS5||i.src==='boss'||i.hausrat?null:ARS();if(!A)return;
  var nr=okM(i)?i.modell:A.wuerfle({id:i.id+'|'+(g&&g.name),kind:i.kind,def:i.def,q:i.q,material:i.material},0,g&&g.notorious?'boss':'beute');if(nr)A.setze(s,nr)}
 // WS8: Vorgeschichte eines Bosses: nur Name und Tote vor unserer Zeit, sonst leer. Mehr als eine Boss-Waffe je Überfall gibt es nicht
 function okBoss(s){var h=s.story;return s.kind==='weapon'&&zahl(s.forgeQuality,0,.1)&&txt(s.boss,20)&&/^[a-z]+$/.test(s.boss)&&!!h&&typeof h==='object'&&Object.keys(h).every(function(k){return GESCH.indexOf(k)>=0})&&txt(h.name,40)&&!!h.name&&ganz(h.vor,1,999)&&ganz(h.acquired,0,1e9)&&
@@ -86,7 +86,7 @@ function einraeumen(z,L,ort){var W=WAF(),S=z.smi?SMI():null,Z={},R={tick:z.tick,
   if(S)R.rez=R.rez.concat(S.lerne(z,s));W.rein(z,s);if(!Z[s.def]){Z[s.def]=[s.def,0];R.teile.push(Z[s.def])}Z[s.def][1]++});if(V.length)R.boss=V;if(T){T=truhe(z,T[0],T[1],ort);if(T)R.tr=T}return R}
 // NG6: seine Truhe in die Kammer. Rückgabe {von, L:[Name]} oder null. Er selbst zählt hier noch als frei, sonst wären seine Stücke schon bei einem anderen
 function truhe(z,id,von,ort){var X=TRU();return X?X.oeffne(z,id,{von:von,ort:ort,besiegt:verzeichnis(z,false).filter(function(b){return b!==id})}):null}
-function okTr(t){return t==null||typeof t==='object'&&txt(t.von,80)&&Array.isArray(t.L)&&t.L.length>0&&t.L.length<=78&&t.L.every(function(n){return txt(n,60)})}
+function okTr(t){return t==null||typeof t==='object'&&txt(t.von,80)&&Array.isArray(t.L)&&t.L.length>0&&t.L.length<=84&&t.L.every(function(n){return txt(n,60)})}
 // Spielstand: Kaputtes fällt einzeln weg
 function ausStand(L){return Array.isArray(L)?L.slice(0,MAX+MAXGU).filter(okS):[]}
 function okEintrag(e){return !!e&&ganz(e.tick,0,4e15)&&txt(e.ort,80)&&ganz(e.n,1,MAX+MAXGU)&&Array.isArray(e.teile)&&e.teile.length<=MAX&&e.teile.every(function(t){return Array.isArray(t)&&t.length===2&&txt(t[0],20)&&ganz(t[1],1,MAX+MAXGU)})&&Array.isArray(e.rez)&&e.rez.length<=MAX&&e.rez.every(function(r){return txt(r,60)})&&(e.boss==null||Array.isArray(e.boss)&&e.boss.length<=200&&e.boss.every(function(b){return txt(b,20)}))&&okTr(e.tr)}

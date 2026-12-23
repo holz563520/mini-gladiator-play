@@ -12,7 +12,7 @@
 // Feuer steigt Groms Obergrenze je Sorte auf die des Helfers (1.0 forge.js day, Schmiedetalent g.smith), ohne die tödliche Prüfung. Wer hilft, kämpft, reist und trainiert nicht: alle Stellen
 // fragen hilft (jetzt) oder hilfAm (Training, tagesgenau). z.smi.n9.helfer = [{p, ab (Tag), t (Tage am Feuer)}], am Mann smh (Tage) und smt [von, bis] nach dem Zurückholen. ?ws9b=0: keine Helfer.
 // NG5: Was Grom in die Kammer legt, ist manchmal ein Modell aus dem Arsenal (arsenal.js, Quelle grom: gleiche Stufe und bis 3+, nie 4+ und höher). Gewürfelt aus Welt-Seed und Stück, sein eigener Zufall
-// läuft unverändert weiter. Preis und Material wie bisher, Gürtel erst mit GU9. Nicht im alten Laden (?ws9=0). Notausschalter ?ng5=0, ?ng=0.
+// läuft unverändert weiter. Preis und Material wie bisher. GU9: auch 3 % seiner Gürtel bis Güte 3 (0+ bis 3+), Notausschalter ?gu9=0. Nicht im alten Laden (?ws9=0). Notausschalter ?ng5=0, ?ng=0.
 // Kerne: nur Weltkern. Kosten: ein Vergleich je Spielstunde, Arbeit einmal je Spieltag, höchstens 100 Stücke in der Auslage. Notausschalter ?ws2=0, ?ws=0 (ruht, Stand bleibt).
 (function(root){
 'use strict';
@@ -123,7 +123,7 @@ function sperrt(z,art,w){if(art!=='arenaTermin'&&art!=='angriff'||!w.ids.some(fu
 function tragbar(L,s){return s.kind!=='armor'||!L.length||L.some(function(g){return WAF().passt(g,s)})}
 // In die Kammer, genau einmal: eine belegte Kennung wird übersprungen, und eine volle Kammer gibt ein altes Stück her, nie das neue (waffen.js rein schützt Festgehaltenes)
 function einraeumen(z,m,s){var W=WAF(),F=z.wk.fest,H=[];if(!s.id||W.stueck(z,s.id)){while(W.stueck(z,'f'+m.nr))m.nr++;s.id='f'+m.nr++}
- var A=AUS5||s.def==='belt'?null:ARS(),nr=A?A.wuerfle(s,(z.wg?z.wg.seed:z.seed)|0,'grom'):'';if(nr)A.setze(s,nr);      // NG5
+ var A=AUS5?null:ARS(),nr=A?A.wuerfle(s,(z.wg?z.wg.seed:z.seed)|0,'grom'):'';if(nr)A.setze(s,nr);      // NG5
  function halt(id){if(!F[id]){F[id]=1;H.push(id)}}halt(s.id);m.n9.frisch.forEach(function(e){if(e.tag===tagVon(z)&&W.stueck(z,e.id))halt(e.id)});      // auch die anderen Stücke von heute
  var id=W.rein(z,s);H.forEach(function(x){delete F[x]});return id}
 function merken(m,s,o){var e={id:s.id,tag:o.tag,kind:s.kind,def:s.def,q:s.q,f:s.forgeQuality,mat:o.mat||[],gold:o.gold||0};if(s.material)e.material=s.material;if(s.modell)e.modell=s.modell;if(o.g)e.g=1;m.n9.frisch.push(e)}

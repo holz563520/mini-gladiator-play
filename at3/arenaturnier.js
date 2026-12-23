@@ -22,6 +22,7 @@
 // NG7 (ARSENAL_FAHRPLAN.md): The Emperor's Leftovers schreibt dazu eines der 26 Turnierstücke des Arsenals aus (Stufe T). Es steht fest, sobald das Schild hängt (plan.ng, dann t.ng = Nummer, '' = keins), und liegt mit
 //  dem Turniersieg in der Kammer (gewonnen), mit Sieger, Ort und Tag in seiner Geschichte (src 'prize'). Ausgeschrieben wird nur, was es gerade nicht gibt (AT3TRUHEN.gibtEs) und was hier jemand tragen darf: so
 //  gibt es jedes höchstens einmal, und ein verlorenes kommt von selbst wieder dran. Gezeichnete zuerst, sonst entscheidet der Seed. Gewinnt ein Fremder, behält es der Kaiser. Notausschalter ?ng7=0, ?ng=0 (was man hat, bleibt).
+// GU9 (GUERTEL_FAHRPLAN.md): dazu die drei Gürtel der Stufe T, nach denselben Regeln. Ein Schild, das schon hängt, behält seinen Preis. Notausschalter ?gu9=0, ?gu=0.
 // Neue Turnierart: Eintrag in ARTEN_T mit an=1, bei anderer Form dazu ein eigener Ablauf in weiter(). Arten ohne an hängen nicht aus.
 // Spielstand z.tr (optional): {v, n Zähler, d Tag der letzten Planung, aus letzter Turniertag mit Anmeldung, plan {tag, stufe}, t laufendes Turnier, letzt, meld, dazu wahlweise ein und ehre}. Unlesbar = leer, die Männer gehen heim.
 // Kerne: nur Weltkern, kein Zufall. Kosten: alle 20 Ticks ein Blick, der Kalender einmal je Spieltag; nichts wächst mit der Weltgröße (Regel 14).
@@ -92,11 +93,11 @@ function plane(z){var M=z.tr,d=tagVon(z);if(M.plan&&M.plan.tag>=d&&M.plan.tag>M.
  var s=besteStufe(z),K=kalender(z,Math.max(d,M.aus+1),s);if(K&&ARTEN_T[K.art].an&&d>=K.ansage){M.plan={tag:K.tag,stufe:s,ng:ARTEN_T[K.art].karte?waehle(z,K.tag):''};M.n++}}
 
 // ── NG7: der Preis des großen Turniers ──
-function preisStueck(nr){var e=typeof nr==='string'&&nr&&ARS()?ARS().eintrag(nr):null;return e&&e.stufe==='T'?e:null}
+function preisStueck(nr){var e=typeof nr==='string'&&nr&&ARS()?ARS().eintrag(nr):null;return e&&e.stufe==='T'&&!(e.def==='belt'&&ARS().AUSG)?e:null}
 function waehle(z,tag){if(!AUS7&&!z.wk&&WAF()&&!WAF().AUS)return null;var W=AUS7?null:WAF(),      // null = die Kammer gibt es noch nicht, später noch einmal
  A=W&&!W.AUS&&z.wk?ARS():null,w=welt(z);if(!A||!TRU()||!w)return '';var D=TRU().gibtEs(z),P=z.gla.per,G0=[],s=mix(w.seed^SALZ^Math.imul(tag+1,0x9e3779b1)),id;
  for(id in P)if(P[id]&&P[id].g&&!P[id].g.dead)G0.push(P[id].g);
- return A.alle().filter(function(nr){var e=preisStueck(nr);return !!e&&!D[nr]&&G0.some(function(g){return W.passt(g,{kind:e.kind,def:e.def||'helm',material:e.material})})})
+ return A.alle().concat(A.guertel()).filter(function(nr){var e=preisStueck(nr);return !!e&&!D[nr]&&G0.some(function(g){return W.passt(g,{kind:e.kind,def:e.def||'helm',material:e.material})})})
   .map(function(nr){return[A.da(nr)?0:1,mix(s^Math.imul(nr.charCodeAt(1)*1000+ +nr.slice(2),0x85ebca77)),nr]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]||(a[2]<b[2]?-1:1)}).map(function(x){return x[2]})[0]||''}
 // Stände von vor NG7: nachholen, was noch keinen Preis hat
 function preisFest(z,M){var t=M.t,K;if(!AUS7&&!z.wk&&WAF()&&!WAF().AUS)return;if(M.plan&&M.plan.ng==null){K=kalender(z,M.plan.tag,M.plan.stufe);M.plan.ng=K&&ARTEN_T[K.art].karte?waehle(z,M.plan.tag):'';M.n++}if(t&&ARTEN_T[t.art].karte&&t.ng==null){t.ng=waehle(z,t.tag);M.n++}}
@@ -232,7 +233,7 @@ function okL(L,X,alle){return L==null||Array.isArray(L)&&Array.isArray(X)&&L.len
 function okF(S){return !!S&&typeof S==='object'&&G(S.raus,0,9)&&(S.auf==null||S.auf===1)&&okL(S.m,S.e===1?S.ids:S.nr,1)&&okL(S.fehlt,S.nr,0)&&(S.e===1?Array.isArray(S.ids)&&S.ids.length<=3&&S.ids.every(function(i){return G(i,1,M31)})&&Array.isArray(S.nm)&&S.nm.length<=3&&S.nm.every(function(n){return txt(n,60)}):
  S.e==null&&G(S.k,0,16777215)&&G(S.s,0,2)&&Array.isArray(S.nr)&&S.nr.length<=3&&S.nr.every(function(i){return G(i,0,4095)}))}
 function okI(L,m){return Array.isArray(L)&&L.length<=MAX_S&&L.every(function(i,j){return G(i,0,m-1)&&L.indexOf(i)===j})}
-function okNg(x){return x==null||x===''||typeof x==='string'&&/^n[wsr]\d{3}$/.test(x)}      // NG7
+function okNg(x){return x==null||x===''||typeof x==='string'&&/^n[wsrb]\d{3}$/.test(x)}      // NG7
 function okBaum(t){return Array.isArray(t.F)&&t.F.length<=MAX_S&&t.F.every(okF)&&Array.isArray(t.baum)&&t.baum.length<=6&&t.baum.every(function(L){return okI(L,t.F.length)})&&Array.isArray(t.tote)&&t.tote.length<=3&&t.tote.every(function(s){return txt(s,80)})&&
  G(t.gtot,0,99)&&G(t.siege,0,99)&&G(t.gold,0,1e9)&&txt(t.q,40)&&!!ARTEN_T[t.art]&&G(t.tag,0,1e9)&&G(t.k,0,16777215)&&G(t.stufe,0,5)&&(t.titel==null||txt(t.titel,40))&&(ARTEN_T[t.art].form==='doppel'?okKf(t.kf,t.F.length,t.st):t.kf==null)}
 function okKf(L,m,st){return st===0?L==null:Array.isArray(L)&&L.length<=7&&L.every(function(x){return Array.isArray(x)&&x.length===3&&x.every(function(i){return G(i,-1,m-1)})&&(x[2]<0||x[2]===x[0]||x[2]===x[1])})}

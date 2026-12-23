@@ -6,6 +6,8 @@
 //   herausgerechnet, '' nimmt es ab. Über Legendary und Turnierpreise (voll) bekommen gleich beste Arbeit und Verfeinerung (forgeQuality .1, refinement.bonus .1), mehr geht nicht.
 //  wuerfle(s,seed,quelle) → Nummer oder ''. quelle 'grom'|'orontes'|'beute'|'gegner'|'boss'. Hängt nur an Seed, Kennung und Art des Stücks. Nur Gezeichnetes (da), nie Legendary, darüber oder Preise.
 //  alle() → alle Nummern · satz(nr) → der englische Satz des Stücks (steht in index.json) oder '' (NG8)
+//  guertel() → die Nummern der 27 Gürtel mit Modell (GU9, GUERTEL_FAHRPLAN.md; eigene Datei arsenal/guertel.json aus tools/guertel-index.cjs). Sie stehen nie in alle(), damit die 520 und ihre Verteilung gleich
+//   bleiben. Kein Modell gleicher Stufe: gewürfelt wird bei Gürteln nur die Zwischenstufe. Notausschalter ?gu9=0, ?gu=0: guertel() leer, nichts Neues gewürfelt; was man hat, behält Namen und Werte.
 //  da(nr) → Zeichnung gebaut? · rang(s) → Wurf fürs Vergleichen (waffen.js wert): bei Waffen und Schilden zählt die Stärke der Stufe, nicht der verschobene Grundschaden.
 //  gueltig(nr,kind) → richtige Form. Unbekanntes Modell: Werte am Stück bleiben, sonst geschieht nichts.
 // Geladen wird erst, wenn ein Stück ein Modell hat oder gewürfelt wird; der Katalog (rund 100 KB) dann einmal je Kern, wie nachtregeln.js. Kosten je Aufruf fest (Regel 14).
@@ -14,19 +16,22 @@
 'use strict';
 var NODE=typeof module!=='undefined'&&!!module.exports,ORT=root.location||{},AUS=/[?&]ng1?=0(?![0-9])/.test(ORT.search||'');
 var DOK=root.document,BASIS=DOK&&DOK.currentScript&&DOK.currentScript.src?DOK.currentScript.src.replace(/[^\/]*$/,''):'';      // im Kern: neben dem Kern (at3/)
+var AUSG=/[?&]gu9?=0(?![0-9])/.test(ORT.search||''),GKAT=null;      // GU9
 var KAT=null,DA=null,SATZ={},TOPF=null,FORM=/^n[wsrb]\d{3}$/,KIND={weapon:'w',shield:'s',armor:'r'};
 // [gleiche Stufe 0–3, Zwischenstufe 0+–3+, gleiche Stufe 4–5, Zwischenstufe 4+–5+]
 var ANTEIL={grom:[.17,.03,.10,0],orontes:[.17,.03,.10,0],beute:[.17,.03,.10,.01],gegner:[.17,.03,.10,.01],boss:[.17,.03,.10,.01]};
 
 function hole(f){if(NODE)return require('./arsenal/'+f);try{var x=new XMLHttpRequest();x.open('GET',BASIS+'arsenal/'+f+(ORT.search||''),false);x.send();return JSON.parse(x.responseText)}catch(e){return null}}
 function kat(){if(!KAT)KAT=hole('katalog.json')||{};return KAT}
+function gkat(){if(!GKAT)GKAT=hole('guertel.json')||{};return GKAT}
+function guertel(){return AUSG?[]:Object.keys(gkat()).sort()}
 function gebaut(){if(!DA){DA={};var L=hole('index.json');(L&&L.da||[]).forEach(function(n){DA[n]=1});SATZ=L&&L.satz||{}}return DA}
 function alle(){return Object.keys(kat()).sort()}
-function satz(nr){gebaut();return hat(SATZ,nr)?String(SATZ[nr]):''}
+function satz(nr){if(gueltig(nr)&&nr[1]==='b')return hat(gkat(),nr)?String(gkat()[nr].satz):'';gebaut();return hat(SATZ,nr)?String(SATZ[nr]):''}
 function hat(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function gueltig(nr,kind){return typeof nr==='string'&&FORM.test(nr)&&(kind==null||nr[1]===KIND[kind]||kind==='armor'&&nr[1]==='b')}
-function eintrag(nr){return gueltig(nr)&&hat(kat(),nr)?kat()[nr]:null}
-function da(nr){return gueltig(nr)&&hat(gebaut(),nr)}
+function eintrag(nr){if(!gueltig(nr))return null;var K=nr[1]==='b'?gkat():kat();return hat(K,nr)?K[nr]:null}
+function da(nr){return gueltig(nr)&&hat(nr[1]==='b'?gkat():gebaut(),nr)}      // alle 27 Gürtel sind gezeichnet (GU6 bis GU8)
 function hash(t){for(var h=2166136261,i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function rund(x){return Math.round(x*1e6)/1e6}
 
@@ -41,12 +46,13 @@ function setze(s,nr){if(!s||s.modell===nr)return s;var e=nr?eintrag(nr):null,alt
 function rang(s){var k=s.kind==='weapon'?'damage':'protection',v=s.rolls&&s.rolls[k]||1,e=s.modell&&s.kind!=='armor'?eintrag(s.modell):null;return e&&e.rolls[k]?v/e.rolls[k]*e.staerke:v}
 
 function schluessel(kind,art,q,plus){return kind+'/'+art+'/'+q+(plus?'+':'')}
-function topf(){if(TOPF)return TOPF;TOPF={};var K=kat();Object.keys(K).sort().forEach(function(n){var e=K[n];if(e.q>5||!da(n))return;var k=schluessel(e.kind,e.def||e.material,e.q,e.stufe.length>1);(TOPF[k]||(TOPF[k]=[])).push(n)});return TOPF}
-function wuerfle(s,seed,quelle){var A=hat(ANTEIL,quelle)?ANTEIL[quelle]:null;if(AUS||!A||!s||s.modell||!(s.q>=0&&s.q<=5))return '';
+function topf(){if(TOPF)return TOPF;TOPF={};var K=kat();Object.keys(K).sort().forEach(function(n){var e=K[n];if(e.q>5||!da(n))return;var k=schluessel(e.kind,e.def||e.material,e.q,e.stufe.length>1);(TOPF[k]||(TOPF[k]=[])).push(n)});
+ guertel().forEach(function(n){var e=gkat()[n];if(e.q<=5)TOPF[schluessel('armor','belt/'+e.material,e.q,true)]=[n]});return TOPF}
+function wuerfle(s,seed,quelle){var A=hat(ANTEIL,quelle)?ANTEIL[quelle]:null;if(AUS||!A||!s||s.modell||AUSG&&s.def==='belt'||!(s.q>=0&&s.q<=5))return '';
  var hoch=s.q>=4,t='ng:'+(seed>>>0)+':'+s.id+':'+s.kind+':'+s.def,u=hash(t)/4294967296,plus=u<A[hoch?3:1];if(!plus&&u>=A[hoch?3:1]+A[hoch?2:0])return '';
- var L=topf()[schluessel(s.kind,s.kind==='armor'?s.material||'leather':s.def,s.q,plus)];return L?L[hash(t+':n')%L.length]:''}
+ var L=topf()[schluessel(s.kind,s.kind==='armor'?(s.def==='belt'?'belt/':'')+(s.material||'leather'):s.def,s.q,plus)];return L?L[hash(t+':n')%L.length]:''}
 
-var P={eintrag:eintrag,setze:setze,wuerfle:wuerfle,da:da,alle:alle,satz:satz,rang:rang,gueltig:gueltig,ANTEIL:ANTEIL,get AUS(){return AUS},aus:function(v){AUS=!!v},
+var P={eintrag:eintrag,setze:setze,wuerfle:wuerfle,da:da,alle:alle,guertel:guertel,satz:satz,rang:rang,gueltig:gueltig,ANTEIL:ANTEIL,get AUS(){return AUS},aus:function(v){AUS=!!v},get AUSG(){return AUSG},ausG:function(v){AUSG=!!v;TOPF=null},
  probe:function(L){DA=null;TOPF=null;if(L){DA={};L.forEach(function(n){DA[n]=1})}}};      // probe(Nummern): nur für Tests, tut so, als wären diese gezeichnet
 if(NODE)module.exports=P;else root.AT3ARSENAL=P;
 })(typeof self!=='undefined'?self:this);

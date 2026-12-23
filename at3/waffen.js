@@ -70,7 +70,7 @@ function geschuetzt(wk,s){return s.src==='boss'||ehrenpreis(s)||!!wk.fest[s.id]|
 
 // NG8: Name und Seltenheit eines Arsenal-Stücks, Ehrenplatz, Verzeichnis
 function schild(s){var A=!AUS8&&s&&s.modell?ARS():null,e=A&&A.eintrag(s.modell);return e?[e.name,e.stufe,A.satz(s.modell)]:null}
-function ehre(s){return !AUS8&&s.q===6&&!!s.modell&&s.modell[1]!=='b'}
+function ehre(s){return !AUS8&&s.q===6&&!!s.modell}      // GU9: auch die neun einmaligen Gürtel
 function buch(wk,nr,t){var B=wk.ng||(wk.ng={});if(!(B[nr]>=0))B[nr]=t==null?-1:t}      // -1: der Tag kommt mit der nächsten Spielstunde
 
 // ── Liste ──

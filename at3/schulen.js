@@ -84,7 +84,7 @@ function geburt(w,k,s,nr,c){var V=verzeichnis(w),A=w.A,a=V.za[c],n=V.za[c+1]-a,z
  for(var i=0;i<WURF;i++){var o=V.ol[a+zz(w.seed,k,s*BLOCK+nr+8,i)%n],z=A.orte[o]&0xffffff,dx=Math.abs(z%GW-x0),d=Math.max(Math.min(dx,GW-dx),Math.abs(((z/GW)|0)-y0));if(d<bd){bd=d;best=o}}
  return best}
 function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG5
-function modelle(k){var A=AUS5?null:ARS(),g=k&&k.g,e=g&&g.enemyGear;if(!A||!e)return k;[e.weapon,e.secondary,e.shield].concat(Object.keys(e.armor||{}).map(function(n){return e.armor[n]})).forEach(function(i){if(!i||i.modell||i.rolls||i.def==='belt'||i.src==='boss')return;
+function modelle(k){var A=AUS5?null:ARS(),g=k&&k.g,e=g&&g.enemyGear;if(!A||!e)return k;[e.weapon,e.secondary,e.shield].concat(Object.keys(e.armor||{}).map(function(n){return e.armor[n]})).forEach(function(i){if(!i||i.modell||i.rolls||i.src==='boss')return;
  var nr=A.wuerfle({id:i.id+'|'+g.name,kind:i.kind,def:i.def,q:i.q,material:i.material},0,'gegner');if(nr)i.modell=nr});return k}
 // S (wahlweise) = schon gerechnete Schule aus liste
 function kaempfer(w,k,s,nr,S){S=S&&S.k===k&&S.s===s?S:schule(w,k,s);if(!S||nr!==(nr|0)||nr<0||nr>=BLOCK)return null;

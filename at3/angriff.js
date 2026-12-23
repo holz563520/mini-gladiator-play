@@ -8,7 +8,7 @@
 // Eigene Gladiatoren tragen ihr Risiko wie in der Arena: ihre Daten schreibt KA.zurueckschreiben genau einmal zurück, nicht diese Datei.
 // WS8: Manche Außenposten und Karawanen führt ein Berüchtigter aus 1.0 (beruechtigte.js): beim Vorschlag als obj.boss ans Ziel gehängt, angekündigt, im Kampf vorn dabei. Notausschalter ?ws8=0.
 // NG5: Gegner tragen Arsenal-Modelle (arsenal.js wuerfle, je Stück und Träger fest): nur das Feld modell, also nur das Bild. Die Werte bleiben die der bisherigen Waffe, der Kampf geht gleich aus;
-// erst als Beute bekommt das Stück seine Werte (beute.js, dort derselbe Wurf). Die eigene Waffe eines Berüchtigten nie, Gürtel erst mit GU9. Notausschalter ?ng5=0, ?ng=0.
+// erst als Beute bekommt das Stück seine Werte (beute.js, dort derselbe Wurf). Die eigene Waffe eines Berüchtigten nie. Gürtel nur als Zwischenstufe (GU9, ?gu9=0). Notausschalter ?ng5=0, ?ng=0.
 // Kerne: reine Rechnung ohne Bildschirm und ohne Zufall (gleiche Daten = gleiche Gegner); Kosten je Ziel und seinen Gegnern (höchstens gegnerMax), nie je Weltgröße.
 // Jetzt im Master-Editor (Menü „Deal with it“, echter Kampf im Kampfkern) und in Tests; im Spiel mit N10b2 (Reise und Kampf im Weltkern). Notausschalter ?n10b=0.
 (function(root){
@@ -36,7 +36,7 @@ function zweigVon(W,p){if(p.wache)return 'wache';if(p.zweig)return String(p.zwei
 // ---------- Gegner als 1.0-Gladiator. p: Person, ort: {id, name}. Ergebnis: Kämpfer für KA.auftrag
 function item(kind,def,q,mat,id){var o={id:id,kind:kind,def:def,q:q,durability:100+q*10,maxDurability:100+q*10,up:{sharp:0,durable:0,balance:0,penetration:0}};if(kind==='armor')o.material=mat||'leather';return o}
 function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG5
-function modelle(k){var A=AUS5?null:ARS(),g=k&&k.g,e=g&&g.enemyGear;if(!A||!e)return k;[e.weapon,e.secondary,e.shield].concat(Object.keys(e.armor||{}).map(function(n){return e.armor[n]})).forEach(function(i){if(!i||i.modell||i.rolls||i.def==='belt'||i.src==='boss')return;
+function modelle(k){var A=AUS5?null:ARS(),g=k&&k.g,e=g&&g.enemyGear;if(!A||!e)return k;[e.weapon,e.secondary,e.shield].concat(Object.keys(e.armor||{}).map(function(n){return e.armor[n]})).forEach(function(i){if(!i||i.modell||i.rolls||i.src==='boss')return;
  var nr=A.wuerfle({id:i.id+'|'+g.name,kind:i.kind,def:i.def,q:i.q,material:i.material},0,'gegner');if(nr)i.modell=nr});return k}
 function kaempfer(H,W,p,ort){return modelle(roh(H,W,p,ort))}
 function roh(H,W,p,ort){if(p.boss){if(!BR())throw new Error('beruechtigte.js');return BR().kaempfer(p.boss,p,ort,SF())}      // WS8: lieber die Meldung „could not be fought“ als ein Kampf ohne den Angekündigten

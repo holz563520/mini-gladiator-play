@@ -146,7 +146,7 @@ var KREUZ='<svg viewBox="0 0 38 38" preserveAspectRatio="none" aria-hidden="true
 // ── NG7: Bild des Preises, einmal je Stück ──
 var DING={},DINGW={};
 function dingHole(d){if(DING[d.nr])return Promise.resolve(true);if(DINGW[d.nr])return DINGW[d.nr];
- var L=(d.kind==='armor'?['helm','chestplate']:[d.def]).map(function(x){return{kind:d.kind,def:x,q:d.q,mat:d.mat||'metal',zustand:1,stufe:0,modell:d.nr}});
+ var L=(d.kind==='armor'&&!d.def?['helm','chestplate']:[d.def]).map(function(x){return{kind:d.kind,def:x,q:d.q,mat:d.mat||'metal',zustand:1,stufe:0,modell:d.nr}});
  return DINGW[d.nr]=O.anschluss().then(function(){var KA=root.AT3Kampf,k=KA.starteKern('',O.v);return k.bereit.then(function(){return new Promise(function(ok,no){var nr=++KA.nr;KA.warte[nr]={ok:ok,nein:no};k.w.postMessage({art:'waffenbild',nr:nr,wunsch:{stuecke:L,hoch:3}})})})}).then(function(r){
   var A=L.map(function(s){for(var k in r.teile)if(k.split('|')[1]===s.def)return r.teile[k];return null}).filter(Boolean),c=el('canvas'),x=0,g;if(!A.length)throw new Error('no picture');c.width=A.reduce(function(a,q){return a+q.w+8},-8);c.height=Math.max.apply(null,A.map(function(q){return q.h}));g=c.getContext('2d');
   A.forEach(function(q){g.drawImage(r.bild,q.x,q.y,q.w,q.h,x,c.height-q.h>>1,q.w,q.h);x+=q.w+8});if(r.bild.close)r.bild.close();DING[d.nr]=c;delete DINGW[d.nr];return true}).catch(function(e){DINGW[d.nr]=Promise.resolve(false);console.warn('NG7 picture:',e);return false})}

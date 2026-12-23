@@ -5,6 +5,7 @@
 // · Weltkern-Teil (auch Node): daten(z) = alle Stücke fürs Verzeichnis, fuerBericht(z, tag) = benannte Stücke, die an diesem Tag kamen (Feld ng im Tagesbericht), putz(R) prüft es beim Laden.
 //   Gemerkt wird in z.wk.ng {Nummer: Tag} (waffen.js). Namen von Stücken, die man nie hatte, verlassen den Weltkern nicht.
 // · Kosten: geschlossen nichts, unten ein fertiges Bild und zwei Flammen. Bilder kommen aus dem Bildspeicher von waffenliste.js. Texte sprache/arsenal-en.json.
+// · GU9 (GUERTEL_FAHRPLAN.md): eigenes Regal „Belts“ mit den 27 Gürteln; die sechs aus den Truhen zählen bei den Legendären, die drei Turnierpreise bei den Preisen. Ihre Zeile hat hinten noch den Stoff. ?gu9=0: ohne Gürtel.
 // Notausschalter ?ng8=0 oder ?ng=0: überall die alten Namen, kein Ehrenplatz, kein Verzeichnis; gemerkt wird weiter. Test tests/at3-ng8.cjs, tests/at3-ng8-browser.cjs.
 (function(root){
 'use strict';
@@ -15,8 +16,8 @@ function modul(g,f){return root[g]||(NODE?require('../'+f):null)}
 // ══════ Weltkern und Node ══════
 // {leg:[da, 78], preis:[da, 26], n, da, stuecke:[[Nummer, Klasse, Stufe, gezeichnet, Tag oder null, Name, Satz]]}; Name und Satz nur, wenn man es schon hatte
 function daten(z){var A=modul('AT3ARSENAL','arsenal.js'),W=modul('AT3WAFFEN','waffen.js');if(!A&&typeof root.importScripts==='function'&&W&&W.arsenal)A=W.arsenal();if(AUS||!A||!z.wk)return null;var B=z.wk.ng||{},R={leg:[0,0],preis:[0,0],n:0,da:0,stuecke:[]};
- A.alle().forEach(function(nr){var e=A.eintrag(nr),t=B[nr],hat=t!=null,k=e.stufe==='T'?R.preis:e.q===6?R.leg:null;R.n++;if(hat)R.da++;if(k){k[1]++;if(hat)k[0]++}
-  R.stuecke.push([nr,e.def||e.material,e.stufe,A.da(nr)?1:0,hat?Math.max(0,t):null,hat?e.name:'',hat?A.satz(nr):''])});return R}
+ A.alle().concat(A.guertel()).forEach(function(nr){var e=A.eintrag(nr),t=B[nr],hat=t!=null,k=e.stufe==='T'?R.preis:e.q===6?R.leg:null;R.n++;if(hat)R.da++;if(k){k[1]++;if(hat)k[0]++}
+  R.stuecke.push([nr,e.def||e.material,e.stufe,A.da(nr)?1:0,hat?Math.max(0,t):null,hat?e.name:'',hat?A.satz(nr):'']);if(e.def==='belt')R.stuecke[R.stuecke.length-1].push(e.material)});return R}
 // Benannte Stücke dieses Tages: zum ersten Mal gesehen oder heute geschmiedet, erbeutet, gekauft. → {l:[[Name, Stufe, Satz, neu]], m: weitere} oder null
 function fuerBericht(z,tag){var W=modul('AT3WAFFEN','waffen.js'),wk=z.wk,M={},L=[];if(AUS||!W||!W.schild||!wk||!wk.ng)return null;
  function dazu(nr,neu){if(!M[nr]){var g=W.schild({modell:nr});if(g){M[nr]=[g[0],g[1],g[2],neu];L.push(M[nr])}}}
@@ -45,26 +46,28 @@ function LI(){return root.AT3WAFFENLISTE}
 var EHRE=[];
 function ehreHtml(u){if(AUS||!TX)return '';stil();EHRE=u.ehre||[];var h='<button class="knopf wk4breit" data-wk4="ng8buch">'+ESC(t('buch'))+'</button><h3>'+ESC(t('ehre'))+'<small>'+ESC(t('ehre.sub'))+'</small></h3>';
  if(!EHRE.length)return h+'<p class="leise ng8leer">'+ESC(t('ehre.leer'))+'</p>';
- return h+'<div class="ng8ehre">'+EHRE.map(function(s,i){return '<button class="ng8e ng8-'+farbe(s.ng[1])+'" data-wk4="brief" data-id="'+ESC(s.id)+'"><canvas width="112" height="128" data-ng8="'+i+'"></canvas><span><b>'+ESC(s.ng[0])+'</b><i>'+ESC(selten(s.ng[1])+' · '+(s.kind==='armor'?t('satz',{n:s.stk}):art(s.def)))+'</i>'+(s.ng[2]?'<q>'+ESC(s.ng[2])+'</q>':'')+(s.pid?'<em>'+ESC(t('aus',{wer:s.wer||t('jemand')}))+'</em>':'')+'</span></button>'}).join('')+'</div>'}
+ return h+'<div class="ng8ehre">'+EHRE.map(function(s,i){return '<button class="ng8e ng8-'+farbe(s.ng[1])+'" data-wk4="brief" data-id="'+ESC(s.id)+'"><canvas width="112" height="128" data-ng8="'+i+'"></canvas><span><b>'+ESC(s.ng[0])+'</b><i>'+ESC(selten(s.ng[1])+' · '+(s.kind==='armor'?s.def==='belt'?stoff(s.mat):t('satz',{n:s.stk}):art(s.def)))+'</i>'+(s.ng[2]?'<q>'+ESC(s.ng[2])+'</q>':'')+(s.pid?'<em>'+ESC(t('aus',{wer:s.wer||t('jemand')}))+'</em>':'')+'</span></button>'}).join('')+'</div>'}
 function ehreBild(){var L=LI(),P=D&&D.getElementById('wk4');if(!L||!P)return;P.querySelectorAll('.ng8ehre canvas').forEach(function(c){var s=EHRE[+c.dataset.ng8];if(s)L._.malen(c,s,1.5)})}
 
 // ══════ Verzeichnis (Ansicht 'buch') ══════
-var KLASSEN=['dagger','short','gladius','long','greatsword','axe','doubleaxe','throwaxe','club','mace','hammer','spear','trident','halberd','javelin','net','bow','crossbow','buckler','smallshield','roundshield','scutum','tower','leather','medium','metal'];
+var KLASSEN=['dagger','short','gladius','long','greatsword','axe','doubleaxe','throwaxe','club','mace','hammer','spear','trident','halberd','javelin','net','bow','crossbow','buckler','smallshield','roundshield','scutum','tower','leather','medium','metal','belt'];
 var B=null,SEITE='',AUFNR='',NR=0,MESS={bauMs:0,bauMax:0};
 var GUT={T:6};
 function leib(){return LI()._.el('.wk4leib[data-s="buch"]')}
-function stueck(r){var ru=r[0][1]==='r',sch=r[0][1]==='s',q=GUT[r[2]]!=null?GUT[r[2]]:parseInt(r[2],10);return{kind:ru?'armor':sch?'shield':'weapon',def:ru?'helm':r[1],mat:ru?r[1]:'',q:q,zustand:100,stufe:0,modell:r[3]?r[0]:undefined}}
+function stueck(r){if(r[7])return{kind:'armor',def:'belt',mat:r[7],q:r[2]==='T'?6:parseInt(r[2],10),zustand:100,stufe:0,modell:r[0]};var ru=r[0][1]==='r',sch=r[0][1]==='s',q=GUT[r[2]]!=null?GUT[r[2]]:parseInt(r[2],10);return{kind:ru?'armor':sch?'shield':'weapon',def:ru?'helm':r[1],mat:ru?r[1]:'',q:q,zustand:100,stufe:0,modell:r[3]?r[0]:undefined}}
 function oeffne(){B=null;SEITE='';AUFNR='';stil();LI()._.titel(t('buch'),'');leib().innerHTML='<p class="leise">'+ESC(t('laedt'))+'</p>';return hole()}
 function hole(){var nr=++NR;return LI()._.frage({was:'arsenal'}).then(function(r){if(nr!==NR)return;if(!r){leib().innerHTML='<p class="leise">'+ESC(t('buch.zu'))+'</p>';return}B=r;zeichne()})}
 function frisch(){return hole()}
 function auswahl(){return B.stuecke.filter(function(r){return SEITE==='leg'?/^6/.test(r[2]):SEITE==='preis'?r[2]==='T':r[1]===SEITE}).sort(function(a,b){return SEITE==='leg'||SEITE==='preis'?0:rang(b[2])-rang(a[2])||(a[0]<b[0]?-1:1)})}
 function balken(a,b){return '<span class="wk4balken lang"><i style="width:'+Math.round(100*a/Math.max(1,b))+'%"></i></span>'}
+function stoff(m){return TX.stoff&&TX.stoff[m]||art('belt')}      // GU9: „leather belt“
+function sorte(r){return r[7]?stoff(r[7]):r[0][1]==='r'?klasseName(r[1]):art(r[1])}
 function klasseName(k){return TX.klasse[k]||k}
 function zeichne(){var t0=root.performance.now(),e=leib(),h='',y=e.scrollTop;if(!B)return;
  if(!SEITE){LI()._.titel(t('buch'),t('zahl',{a:B.da,b:B.n}));h='<p class="leise">'+ESC(t('buch.text'))+'</p><div class="ng8gross">'+[['leg','leg'],['preis','preise']].map(function(x){var z=B[x[0]];return '<button class="wk4r ng8g ng8-'+(x[0]==='leg'?'l':'t')+'" data-wk4="ng8seite" data-id="'+x[0]+'"><b>'+ESC(t(x[1]))+'</b><i>'+ESC(t('zahl',{a:z[0],b:z[1]}))+'</i><span>'+balken(z[0],z[1])+'</span></button>'}).join('')+'</div><div class="wk4gitter ng8k">';
   var Z={};B.stuecke.forEach(function(r){var q=Z[r[1]]||(Z[r[1]]=[0,0]);q[1]++;if(r[4]!=null)q[0]++});KLASSEN.forEach(function(k){var q=Z[k];if(q)h+='<button class="wk4r'+(q[0]?'':' leer')+'" data-wk4="ng8seite" data-id="'+k+'"><b>'+ESC(klasseName(k))+'</b><i>'+q[0]+'/'+q[1]+'</i></button>'});h+='</div>'}
  else{var L=auswahl(),da=L.filter(function(r){return r[4]!=null}).length;LI()._.titel(SEITE==='leg'?t('leg'):SEITE==='preis'?t('preise'):klasseName(SEITE),t('zahl',{a:da,b:L.length}));
-  h='<div class="ng8tafel">'+L.map(function(r){var hat=r[4]!=null;return '<button class="ng8t ng8-'+farbe(r[2])+(hat?'':' fehlt')+'" data-wk4="ng8stueck" data-id="'+r[0]+'" aria-expanded="'+(AUFNR===r[0])+'"><canvas width="112" height="128" data-nr="'+r[0]+'"></canvas><b>'+ESC(hat?r[5]:t('fehlt'))+'</b><i>'+ESC(SEITE==='preis'||SEITE==='leg'?(SEITE==='leg'&&r[2].length>1?t('ueber')+' · ':'')+(r[0][1]==='r'?klasseName(r[1]):art(r[1])):selten(r[2]))+'</i></button>'+(AUFNR===r[0]?'<div class="ng8info"><b>'+ESC(hat?r[5]:t('fehlt.lang'))+'</b><span class="ng8s ng8-'+farbe(r[2])+'">'+ESC(selten(r[2])+' · '+(r[0][1]==='r'?klasseName(r[1]):art(r[1])))+'</span>'+(hat?(r[6]?'<q class="ng8q">'+ESC(r[6])+'</q>':'')+'<span class="leise">'+ESC(t('seit',{n:r[4]}))+'</span>':'<span class="leise">'+ESC(t(r[2]==='T'?'wo.t':/^6/.test(r[2])?'wo.l':'wo'))+'</span>')+'</div>':'')}).join('')+'</div>'}
+  h='<div class="ng8tafel">'+L.map(function(r){var hat=r[4]!=null;return '<button class="ng8t ng8-'+farbe(r[2])+(hat?'':' fehlt')+'" data-wk4="ng8stueck" data-id="'+r[0]+'" aria-expanded="'+(AUFNR===r[0])+'"><canvas width="112" height="128" data-nr="'+r[0]+'"></canvas><b>'+ESC(hat?r[5]:t('fehlt'))+'</b><i>'+ESC(SEITE==='preis'||SEITE==='leg'?(SEITE==='leg'&&r[2].length>1?t('ueber')+' · ':'')+sorte(r):selten(r[2])+(r[7]?' · '+stoff(r[7]):''))+'</i></button>'+(AUFNR===r[0]?'<div class="ng8info"><b>'+ESC(hat?r[5]:t('fehlt.lang'))+'</b><span class="ng8s ng8-'+farbe(r[2])+'">'+ESC(selten(r[2])+' · '+sorte(r))+'</span>'+(hat?(r[6]?'<q class="ng8q">'+ESC(r[6])+'</q>':'')+'<span class="leise">'+ESC(t('seit',{n:r[4]}))+'</span>':'<span class="leise">'+ESC(t(r[2]==='T'?'wo.t':/^6/.test(r[2])?'wo.l':'wo'))+'</span>')+'</div>':'')}).join('')+'</div>'}
  e.innerHTML=h;e.scrollTop=y;bild();var ms=root.performance.now()-t0;MESS.bauMs=ms;if(ms>MESS.bauMax)MESS.bauMax=ms}
 // Bilder: Gehabtes farbig, der Rest als Schatten auf dem Pergament
 var RAF=0;
