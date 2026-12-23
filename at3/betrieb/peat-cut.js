@@ -144,7 +144,7 @@ function auflage(b){var z=H.zufall(20),i,j,x,y,m,t,p,q,n,s=S.s;
  // zwei rechteckige Löcher, die niemand erklären möchte
  grube(1300,920,48,17);grube(1424,938,44,16);ritze('grab1',1300,866,2);ritze('grab2',1446,909,2);
  function grube(x,y,w,h){if([[-w,-h],[w,h],[-w,h],[w,-h]].some(function(d){var m=mat(x+d[0],y+d[1]);return m===5||m===9||m===2})||S.weg&&Math.abs(y-S.weg(x))<70)return;for(var c=-h;c<h;c++)for(var a=-w;a<w;a++){var r=c<-h+9?FA.torf:E.dunkel;P(x+a,y+c,T(r,c<-h+9?.36-(c+h)*.02+((a+90)%19<1.2?-.12:0):.3+(c/h)*.35-(a<-w+7?.25:0),x+a,y+c))}for(a=-w-1;a<=w;a++){ton(x+a,y-h-1,1.25);ton(x+a,y+h,1.3)}for(a=0;a<22;a++)kiesel(x+w+20+(hs(a,w,11)-.5)*(12+a*1.3),y-6+a*.6+(hs(a,w,12)-.5)*5,2.8+hs(a,w,13)*3.6,E.sode,a)}
- function ritze(t,x,y,k){var m=mat(x,y);if(m===5||m===2||m===9||S.weg&&Math.abs(y-S.weg(x))<70)return;t=H.t(t);var c=H.leinwand(200,24),g=c.getContext('2d',{willReadFrequently:true});H.schrift(g,t,100,2,16,'#000');var d=g.getImageData(0,0,200,24).data;for(var j=0;j<24;j++)for(var i=0;i<200;i++)if(d[(j*200+i)*4+3]>110)for(var e=0;e<k*k;e++){var a=x-100*k+i*k+e%k,c1=y-10*k+j*k+(e/k|0);ton(a,c1,.42);if(e>=k*k-k)ton(a,c1+1,1.22)}}}
+ function ritze(t,x,y,k){var m=mat(x,y);if(m===5||m===2||m===9||S.weg&&Math.abs(y-S.weg(x))<70)return;t=H.t(t);var c=H.leinwand(200,24),g=c.getContext('2d',{willReadFrequently:true});H.schrift(g,t,100,2,16,'#000');var d=g.getImageData(0,0,200,24).data;for(var j=0;j<24;j++)for(var i=0;i<200;i++)if(d[(j*200+i)*4+3]>110)for(var e=0;e<k*k;e++){var a=x-100*k+i*k+e%k,c1=y-10*k+j*k+(e/k|0);ton(a,c1,2.5);if(e>=k*k-k)ton(a,c1+1,.4)}}}
 
 // ── Bausteine der stehenden Dinge (Koordinaten um den Fußpunkt) ──
 function br(ax,ay,bx,by,w,r,v,k,o){H.brett(ax,ay,bx,by,w,Object.assign({r:r,v:v,k:k|0},o))}

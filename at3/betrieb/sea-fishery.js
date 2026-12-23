@@ -102,7 +102,7 @@ function boden(b){var GR=8,GB=B0/GR+2,GH=(Z0-Y0)/GR+2,N=8,fe=[],s=S.s,i,j,k,x,y,
    if(z[0]+fr*24>0){m=1;v=.44+l1*.26+l2*.36+(a3-.5)*.08} // festgetreten
    else if(z[1]+fr*.2>.84){m=2;r=FA.gras;v=.46+l3*.4+l2*.2+(a1-.5)*.2}
    else if(ka>di&&kg>di*.5-.12){m=4;v=.62+l1*.16+l2*.3+(a3-.5)*.07+Math.sin((y*1.1+x*.1)*.42+a2*4+z[4]*40)*.035} // Sand mit Windrippeln
-   else{m=3;if(kg<=di*.5-.12){ks=KG.v[o4+x%300];ka=kg*3%1}r=ka*7%1<.4?FA.bunt:ka*7%1<.62?FA.sand:FA.kies;v=.56+ks*.86+(ka*5%1>.93?.2:0)} // Kies
+   else{m=3;if(kg<=di*.5-.12){ks=KG.v[o4+x%300];ka=kg*3%1}r=ka*7%1<.4?FA.bunt:ka*7%1<.62?FA.sand:FA.kies;v=.58+ks*.6+(ka*5%1>.95?.1:0)} // Kies
    if(schnee&&na<-40&&z[6]+fr*.24>(m===1?.66:.5)){m=6;r=E.schnee;v=.62+l2*.5+l1*.16}
    // nasser Streifen: dunkel, mit Glanz auf den Kanten; Salzrand, wo das Wasser stand
    if(m!==6&&z[3]<300&&na>-34)v-=na>-20?.2-(l2+l1>.14?.28:0):.12;var sr=z[3]+fr*14;if(m!==6&&(sr>74&&sr<78||sr>150&&sr<153)&&a3>.35)v+=.2;MAT[o]=m;

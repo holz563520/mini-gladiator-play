@@ -136,7 +136,7 @@ function auflage(b){var z=H.zufall(20),i,j,x,y,m,t,p,q,dx,dy,n,s=S.s,g=FA.streu;
  // Seerosen in der Bucht und in den großen Lachen
  [[1560,388],[1668,400],[1536,362],[1690,366],[1214,934],[1378,1204],[1466,1190]].forEach(function(p,k){if(b.schnee||mat(p[0],p[1])!==5)return;oval(p[0],p[1],9,4,function(x,y,u,v){if(u>0&&Math.abs(v)<u*.4)return;P(x,y,E.blatt[Math.max(0,Math.min(3,2-v*1.4+(hs(x>>1,y,k)-.5)|0))])});if(k%3===0){P(p[0],p[1]-2,E.wedel[6]);P(p[0]+1,p[1]-2,E.schnee[5]);P(p[0]-1,p[1]-3,E.schnee[5]);P(p[0]+2,p[1]-3,E.wedel[5])}});
  kritzel('schlamm',560,915);
- function kritzel(t,x,y){if(mat(x,y)>4)return;var c=H.leinwand(180,24),g=c.getContext('2d',{willReadFrequently:true});H.schrift(g,H.t(t),90,2,16,'#000');var d=g.getImageData(0,0,180,24).data;for(var j=0;j<24;j++)for(var i=0;i<180;i++)if(d[(j*180+i)*4+3]>110)for(var e=0;e<4;e++){var X=x-180+i*2+(e&1),Y=y-20+j*2+(e>>1)+Math.sin(i/21)*3;ton(X,Y,.55);if(e>1)ton(X,Y+2,1.16)}}}
+ function kritzel(t,x,y){if(mat(x,y)>4)return;var c=H.leinwand(180,24),g=c.getContext('2d',{willReadFrequently:true});H.schrift(g,H.t(t),90,2,16,'#000');var d=g.getImageData(0,0,180,24).data;for(var j=0;j<24;j++)for(var i=0;i<180;i++)if(d[(j*180+i)*4+3]>110)for(var e=0;e<4;e++){var X=x-180+i*2+(e&1),Y=y-20+j*2+(e>>1)+Math.sin(i/21)*3;ton(X,Y,2.3);if(e>1)ton(X,Y+2,.5)}}}
 
 // ── Bausteine der stehenden Dinge (Koordinaten um den Fußpunkt) ──
 function br(ax,ay,bx,by,w,r,v,k,o){H.brett(ax,ay,bx,by,w,Object.assign({r:r,v:v,k:k|0},o))}

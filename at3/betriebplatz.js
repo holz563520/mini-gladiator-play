@@ -82,7 +82,7 @@ function beute(b){if(!gilt(b))return[];return ordnung(b).beute.map(function(e){r
 function beuteBei(b,x,y){var g=null,m=1e9;beute(b).forEach(function(e){var dx=Math.abs(x-e.x),dy=y-e.y;if(dx>62||dy<-82||dy>24)return;var d=dx+Math.abs(dy+28);if(d<m){m=d;g=e}});return g}
 
 // ── Laden ──
-var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,''),version=(hier.match(/\?.*$/)||['?v=d969af66'])[0];
+var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,''),version=(hier.match(/\?.*$/)||['?v=109716db'])[0];
 function skript(f){return an[f]||(an[f]=new Promise(function(ja){var s=G.document.createElement('script');s.src=basis+f+version;s.onload=ja;s.onerror=function(){an[f]=null;console.warn('Betriebsbild fehlt: '+f);ja()};G.document.head.appendChild(s)}))}
 function ladeBild(b){return !G.document||!gilt(b)||aus(b.betrieb)||BILD[b.betrieb]||b.k===0?Promise.resolve():skript('betrieb/'+b.betrieb+'.js')}      // ruft fangplatz.js lade(b)
 function lade(b){return(FP()?Promise.resolve():skript('fangplatz.js')).then(function(){return FP().lade(b)})}
@@ -93,6 +93,8 @@ function malkarte(b){var A=bild(b),T=terrain(b),X=A||T,O=ordnung(b),Z=G.AT3BETRI
   boden:function(g,_,H){if(X)X.boden(g,g0,H);else Z.gelaende(g,b,H);if(!A||A.spuren!==false)Z.karrenplatz(g,O.karren,b,H)},
   male:function(g,d,_,H){if(d.geruest)Z.male(g,d,b,H);else X.male(g,d,g0,H)},
   licht:function(){var L=X&&X.licht&&X.licht(g0)||{},q=(L.quellen||[]).slice(),k={tag:0,abend:.34,nacht:.9}[b.zeit]||0;if(k)O.posten.forEach(function(p){if(p.art==='feuer')q.push({x:p.x,y:p.y-14,r:330,farbe:b.zeit==='abend'?[1,.3,.1]:[1,.42,.03],kraft:k});if(p.art==='turm')q.push({x:p.x+34,y:p.y-150,r:150,farbe:b.zeit==='abend'?[1,.3,.1]:[1,.46,.06],kraft:k*.7})});
+   // RZ39: Auf dunklem Waldboden blieb die Nacht fast so hell wie der Tag (sechs Bilder). Hier gilt für alle dasselbe Nachtblau, die übrigen bleiben, wie sie sind.
+   if(A&&b.zeit==='nacht'&&!L.farbe){var V=FP().lichtVon(g0),m=Math.min(1,.92/Math.max(V[0],V[1],V[2]));L=Object.assign({farbe:[V[0]*m,V[1]*m,V[2]*m]},L)}
    return Object.assign({},L,{quellen:q,himmel:X?0:1})},
   leben:function(_,H){return O.posten.filter(function(p){return p.art==='feuer'}).map(function(p){return Z.feuerteil(p,b,H)}).concat(X&&X.leben?X.leben(g0,H):[])},
   haufen:function(H){return O.beute.filter(function(e){return e.w!=='weapons'}).map(function(e){return{w:e.w,bilder:[0,1,2].map(function(f){return Z.haufenbild(e,f,b,H)})}})}};
