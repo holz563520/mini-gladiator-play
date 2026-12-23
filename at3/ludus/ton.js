@@ -10,7 +10,9 @@
 'use strict';
 var AUS=/[?&]spr2?=0(?![0-9])/.test(root.location&&root.location.search||''),SKRIPT=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
 var L=null,FACH={},MERK={},nm=0,WARTE=null;
-function norm(t){return String(t).replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim().replace(/^[“"]([^“”"]*)[”"]$/,'$1').trim()}
+// Äußere Anführungszeichen weg, auch wenn innen ein Spitzname steht (“Titus “the Ox” is here.”), aber nicht bei zwei Reden (“A?” – “B.”)
+function norm(t){t=String(t).replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim();if(/^"[^“”"]*[”"]$|^“[^“”"]*"$/.test(t))return t.slice(1,-1).trim();
+ if(t[0]==='“'&&t.length>1)for(var i=0,n=0;i<t.length;i++){if(t[i]==='“')n++;else if(t[i]==='”'&&!--n)return i===t.length-1?t.slice(1,-1).trim():t}return t}
 // 53-Bit-Kennzahl (cyrb53), als Text zur Basis 36
 function kenn(s){var a=0xdeadbeef,b=0x41c6ce57,i,c;for(i=0;i<s.length;i++){c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
