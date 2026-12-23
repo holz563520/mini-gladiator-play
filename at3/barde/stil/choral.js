@@ -4,6 +4,8 @@
 // Klangbilder für die Gesänge über echte Meldungen (BD18a), nur mit "band":{"bild":…}, sonst bleibt alles wie zuvor: feierlich (Chor, Bass, Harfe, Kessel), pracht (Dur-Chor mit Terzen, Drehleier wie eine Orgel, Paukenwirbel),
 //   duester (tiefer Bordun der Drehleier, Knochenflöte, Kessel wie ein Herzschlag), messe (leiser Chor, einzelne Leiertöne, Knochenflöte, nie ein Beat), schrein (Leier und Rahmentrommel im Schritt einer Prozession, Harfe).
 //   Dazu "einsatz":[2,4] = nach wie vielen Zeilen der Beat kommen kann (der Seed wählt) und "leise" = Anteil des Kessels. Leier, Drehleier, Flöte und Rahmentrommel klingen mit denselben Klängen wie in stil/spielleute.js, erst dann geladen.
+// Feste Lieder (BD18b), alles freiwillig: "still":[5,6] = in diesen Zeilen schweigen Kessel, Bass und Harfe, "tropfen":0 = kein Tropfen vor dem Einsatz,
+//   "zutaten":[[Klang, Zeile (0 = Vorspiel), Schlag, Stärke], …] = einzelne Geräusche aus der Geschichte: holz (Löffel auf Holz), gong, magen (Knurren), schnarchen, kette (Ketten fallen), schloss (rastet ein), plumps (die Rübe). Alle dumpf.
 'use strict';
 (()=>{
  const AUSKLANG=2.4;                                             // Sekunden Nachhall hinter dem letzten Ton
@@ -82,6 +84,20 @@
   for(let i=0;i<n;i++){const t=i/SR;p+=2*Math.PI*(t<.03?430-4600*t:292+1500*(t-.03))/SR;out[at+i]+=v*Math.sin(p)*(t<.03?Math.min(1,i/60):Math.exp(-(t-.03)/.055))*weich((n-i)/900);}
  }
 
+ // ── Geräusche aus der Geschichte (BD18b) ── jedes schreibt ab Abtastwert at in out, H = hilfe aus gesang-worker.js
+ const sanft=(H,L)=>(out,at)=>{for(const [f,tau,g] of L)H.schwinge(out,at,f,tau,g);};
+ const GERAEUSCH={
+  holz:H=>sanft(H,[[310,.03,.85],[505,.02,.48],[172,.042,.5]]),
+  gong:H=>sanft(H,[[98,1.1,.36],[147.5,.8,.2],[196.6,.62,.22],[294,.4,.09],[392,.26,.05]]),
+  kette:H=>(out,at)=>{for(const [ab,v] of [[0,1],[.17,.7],[.41,.85],[.5,.4]])sanft(H,[[74,.13,.5*v],[163,.075,.26*v],[287,.05,.14*v],[431,.035,.07*v]])(out,at+Math.round(ab*H.SR));},
+  schloss:H=>sanft(H,[[118,.05,.52],[236,.038,.4],[389,.025,.25]]),
+  plumps:H=>(out,at)=>plumps(out,H.SR,at,.75),
+  // Magenknurren: ein tiefer Ton, der stolpert und am Ende fragt
+  magen:H=>(out,at)=>{const SR=H.SR,n=Math.min(out.length-at,Math.round(SR*1.15));let p=0,q=0;for(let i=0;i<n;i++){const t=i/SR,u=t/1.15;q+=2*Math.PI*(13-5*u+4*Math.sin(7*t))/SR;p+=2*Math.PI*(74+26*Math.sin(3.1*t+.4)+46*u*u*u)/SR;
+   const b=.5+.5*Math.sin(q);out[at+i]+=.55*Math.sin(Math.PI*u)**.8*(.25+.75*b*b)*Math.tanh(1.3*(Math.sin(p)+.7*Math.sin(2*p+.6)+.4*Math.sin(3*p)));}},
+  // dasselbe Schnarchen wie in der Pause vor dem Lied (gesang-worker.js)
+  schnarchen:()=>(out,at)=>{const x=schnarche();for(let i=0;i<x.length&&at+i<out.length;i++)out[at+i]+=.5*Math.tanh(22*x[i]);}};
+
  // ── Klangbilder (BD18a) ──
  // Chor je Bild: [Halbtöne über dem Grundton, Lautstärke ohne Beat, mit Beat]; 't' = Terz des Akkords, voll = nur im Refrain dazu, laut = Begleitung insgesamt, damit der Text vorn bleibt
  const BILD={
@@ -96,7 +112,7 @@
   const K=wer.T||wer.G||wer.D?holeStil('spielleute').klang:null,istRef=k=>/^(refrain|chorus)$/i.test(Z[k-1]?.teil||'');
   const takte=plan.events.filter(e=>e.track===0&&e.velocity===1).map(e=>({at:e.at,bis:e.end,grund:e.midi,moll:/m$/.test(e.name),zeile:e.line}));
   const E=b.einsatz||[4],einsatz=Math.min(E[(seed>>>5)%E.length],Z.length-2),beatAn=b.beat!==0;
-  takte.forEach((t,i)=>{t.beat=beatAn&&t.zeile>einsatz;t.schluss=i===takte.length-1;t.voll=istRef(t.zeile);t.ende=t.schluss||takte[i+1].zeile!==t.zeile;t.s=(t.bis-t.at)/4;t.tief=t.grund>50?t.grund-12:t.grund;t.terz=t.moll?3:4;});
+  takte.forEach((t,i)=>{t.beat=beatAn&&t.zeile>einsatz&&!b.still?.includes(t.zeile);t.schluss=i===takte.length-1;t.voll=istRef(t.zeile);t.ende=t.schluss||takte[i+1].zeile!==t.zeile;t.s=(t.bis-t.at)/4;t.tief=t.grund>50?t.grund-12:t.grund;t.terz=t.moll?3:4;});
   const spiel={T:[],G:[],D:[]},mix=new Float32Array(N),raum=new Float32Array(N),merke=(w,at,v)=>spiel[w].push([at/SR,Math.max(.05,Math.min(1,v))]);
   const dazu=(x,g,r)=>{for(let i=0;i<N;i++){mix[i]+=g*x[i];raum[i]+=r*x[i];}},daempfe=(x,f)=>{const c=1-Math.exp(-2*Math.PI*f/SR);let p=0,q=0;for(let i=0;i<N;i++){p+=c*(x[i]-p);q+=c*(p-q);x[i]=q;}return x;};
   const pause=async()=>{await H.luft();return H.weg();},halb={mix,spiel};
@@ -167,8 +183,22 @@
   }
 
   // 7. Die Rübe: ein Tropfen in der Stille vor dem Einsatz, in der Totenmesse keiner
-  const vor=takte.filter(t=>!t.beat).at(-1);
-  if(beatAn&&vor&&b.bild!=='pracht'){const x=new Float32Array(N);plumps(x,SR,Math.round(vor.at+(vor.bis-vor.at)*.84),.13);dazu(x,.5,1.6);}
+  const vor=takte.filter(t=>!t.beat&&t.zeile<=einsatz).at(-1);
+  if(beatAn&&vor&&b.bild!=='pracht'&&b.tropfen!==0){const x=new Float32Array(N);plumps(x,SR,Math.round(vor.at+(vor.bis-vor.at)*.84),.13);dazu(x,.5,1.6);}
+
+  // 8. Was in der Geschichte zu hören ist
+  let mund=null;
+  if(b.zutaten){
+   const x=new Float32Array(N);
+   for(const [name,zeile,schlag,v] of b.zutaten){
+    const T=takte.filter(t=>t.zeile===zeile),t=T[Math.min(T.length-1,Math.floor(schlag/4))];if(!t)continue;if(!GERAEUSCH[name])throw Error('Unknown sound in the story: '+name);
+    const at=Math.round(t.at+(schlag-4*T.indexOf(t))*t.s),y=new Float32Array(Math.min(N-at,Math.round(SR*3.4)));if(y.length<SR*.1)continue;
+    GERAEUSCH[name](H)(y,0);for(let i=0;i<y.length;i++)x[at+i]+=v*y[i];
+    if(name==='holz'&&spielt.has('G'))merke('G',at,v);
+    if(name==='schnarchen'&&spielt.has('D'))((mund=mund||{}).D=mund.D||[]).push([(at/SR)+.15,(at/SR)+1.3,.3*v]);
+   }
+   daempfe(x,1500);dazu(x,.75,.35);if(spiel.G.length)spiel.G.sort((p,q)=>p[0]-q[0]);
+  }
 
   if(await pause())return halb;
   const messe=b.bild==='messe',nass=gewoelbe(SR,messe?3.9:3.6,.6,.028)(raum),blende=i=>weich((N-1-i)/(SR*.7));
@@ -176,7 +206,7 @@
   const stimmraum=gewoelbe(SR,messe?3.9:3.6,.62,.034);let ort=0;
   const hall=x=>{const w=stimmraum(x);for(let i=0;i<x.length;i++,ort++)w[i]=((messe?.64:.78)*x[i]+.4*w[i])*blende(ort);return w;};
   for(const w of 'TGD')spiel[w]=spiel[w].filter(h=>h[0]<(N-1)/SR);
-  return {mix,spiel,hall};
+  return mund?{mix,spiel,hall,mund}:{mix,spiel,hall};
  }
 
  function band(plan,n,H){

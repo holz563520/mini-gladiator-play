@@ -277,6 +277,69 @@
     {"toene": [[57,60,57,53],[55,59,60,60]], "akkorde": ["Dm","C"]}],
    "refrain": [
     {"toene": [[60,60,57,60],[64,62,60,60]], "akkorde": ["F","C"]},
-    {"toene": [[62,60,57,57],[55,59,60,60]], "akkorde": ["Dm","C"]}]}
+    {"toene": [[62,60,57,57],[55,59,60,60]], "akkorde": ["Dm","C"]}]},
+  "choral-loeffel": {"name": "Lament for a Spoon", "bpm": 74, "vorspiel": "Am", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "feierlich", "einsatz": [2], "still": [5, 6], "zutaten": [["holz", 6, 6, 0.7], ["holz", 6, 6.5, 0.6], ["holz", 6, 7, 0.8], ["holz", 6, 7.5, 0.65]]},
+   "strophe": [
+    {"toene": [[57,57,60,60],[59,57,55,55]], "akkorde": ["Am","G"]},
+    {"toene": [[55,60,59,57],[59,55,52,52]], "akkorde": ["C","Em"]},
+    {"toene": [[53,57,60,60],[62,60,59,59]], "akkorde": ["F","G"]},
+    {"toene": [[60,60,57,57],[55,53,52,52]], "akkorde": ["F","C"]},
+    {"toene": [[64,64,64,60],[62,60,59,59]], "akkorde": ["Am","G"]},
+    {"toene": [[57,53,57,57],[59,57,55,55]], "akkorde": ["F","G"]}],
+   "refrain": [
+    {"toene": [[60,60,64,64],[62,60,57,57]], "akkorde": ["C","Dm"]},
+    {"toene": [[59,62,59,57],[55,59,60,60]], "akkorde": ["G","C"]}]},
+  "choral-gebote": {"name": "The Laws, Proclaimed", "bpm": 90, "vorspiel": "G", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "pracht", "einsatz": [2], "spieler": {"T": "drehleier"}, "zutaten": [["gong", 0, 0, 0.6], ["gong", 3, 0, 0.8], ["gong", 4, 0, 0.8], ["gong", 9, 0, 1]]},
+   "strophe": [
+    {"toene": [[55,55,59,62],[60,59,57,57]], "akkorde": ["G","Am"]},
+    {"toene": [[62,60,59,57],[59,57,55,55]], "akkorde": ["D","G"]},
+    {"toene": [[59,55,59,62],[64,62,60,60]], "akkorde": ["G","C"]},
+    {"toene": [[57,54,57,60],[59,57,55,55]], "akkorde": ["D","G"]},
+    {"toene": [[52,55,57,59],[60,62,64,64]], "akkorde": ["Em","C"]},
+    {"toene": [[62,62,59,55],[57,55,54,54]], "akkorde": ["G","D"]},
+    {"toene": [[60,60,57,60],[62,60,57,57]], "akkorde": ["Am","D"]},
+    {"toene": [[60,59,57,55],[62,59,55,55]], "akkorde": ["C","G"]}],
+   "refrain": [
+    {"toene": [[64,64,62,60],[62,60,59,59]], "akkorde": ["C","G"]},
+    {"toene": [[57,60,59,57],[59,57,55,55]], "akkorde": ["D","G"]}]},
+  "choral-fasten": {"name": "The Fast Nobody Ordered", "bpm": 88, "vorspiel": "Am", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "duester", "einsatz": [2], "spieler": {"T": "drehleier", "D": "floete"}, "zutaten": [["magen", 0, 1, 0.9], ["magen", 4, 6, 0.8], ["magen", 6, 6, 1]]},
+   "strophe": [
+    {"toene": [[57,57,59,57],[60,59,57,57]], "akkorde": ["Am","F"]},
+    {"toene": [[57,55,53,55],[55,53,52,52]], "akkorde": ["Dm","C"]},
+    {"toene": [[60,60,64,62],[60,62,64,64]], "akkorde": ["C","Am"]},
+    {"toene": [[57,57,53,53],[55,53,52,52]], "akkorde": ["F","C"]},
+    {"toene": [[60,64,64,62],[64,62,60,60]], "akkorde": ["F","C"]},
+    {"toene": [[57,55,53,50],[53,52,50,50]], "akkorde": ["Dm","Dm"]},
+    {"toene": [[52,52,55,52],[55,57,55,55]], "akkorde": ["Em","C"]},
+    {"toene": [[57,57,60,57],[59,55,52,52]], "akkorde": ["Am","Em"]}],
+   "refrain": [
+    {"toene": [[64,64,62,60],[62,60,59,59]], "akkorde": ["Am","G"]},
+    {"toene": [[59,62,59,55],[57,59,57,57]], "akkorde": ["Em","Am"]}]},
+  "choral-wunder": {"name": "The Miracle, Whispered", "bpm": 88, "vorspiel": "F", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "messe", "beat": 0, "spieler": {"T": "leier"}, "zutaten": [["schnarchen", 0, 0.4, 1.4], ["schnarchen", 2, 6, 1.3], ["kette", 3, 4, 1], ["schnarchen", 6, 6, 1.3], ["schloss", 8, 0, 0.8], ["schloss", 8, 1, 0.8], ["schloss", 8, 2, 0.8], ["schnarchen", 10, 7.8, 1.4]]},
+   "strophe": [
+    {"toene": [[57,57,55,53],[55,53,52,52]], "akkorde": ["F","C"]},
+    {"toene": [[53,55,57,60],[58,57,55,55]], "akkorde": ["F","Gm"]},
+    {"toene": [[62,60,58,57],[55,53,52,52]], "akkorde": ["Bb","C"]},
+    {"toene": [[57,57,53,53],[57,55,53,53]], "akkorde": ["F","Dm"]},
+    {"toene": [[57,60,57,60],[62,60,62,62]], "akkorde": ["F","Bb"]},
+    {"toene": [[60,60,58,57],[58,57,55,55]], "akkorde": ["C","Gm"]},
+    {"toene": [[57,57,60,60],[62,60,58,58]], "akkorde": ["Dm","Bb"]},
+    {"toene": [[55,55,55,55],[55,53,52,52]], "akkorde": ["C","C"]}],
+   "refrain": [
+    {"toene": [[62,62,60,58],[60,58,57,57]], "akkorde": ["Bb","F"]},
+    {"toene": [[55,58,60,58],[57,55,53,53]], "akkorde": ["C","F"]}]},
+  "choral-beichte": {"name": "Confession at the Kettle", "bpm": 90, "vorspiel": "Dm", "hoechstens": 57, "stil": "choral", "strophenlage": {"D": ["Melodie", 0], "G": ["Melodie", -1]}, "band": {"bild": "schrein", "einsatz": [4], "tropfen": 0, "spieler": {"T": "leier", "G": "rahmentrommel"}, "zutaten": [["plumps", 6, 0, 1]]},
+   "strophe": [
+    {"toene": [[57,57,55,57],[53,55,57,57]], "akkorde": ["Dm","F"]},
+    {"toene": [[50,50,53,53],[53,52,50,50]], "akkorde": ["Dm","Dm"]},
+    {"toene": [[60,60,57,60],[64,62,60,60]], "akkorde": ["F","C"]},
+    {"toene": [[58,58,57,55],[57,55,53,53]], "akkorde": ["Gm","F"]},
+    {"toene": [[62,62,60,58],[62,60,57,57]], "akkorde": ["Bb","Dm"]},
+    {"toene": [[50,57,57,55],[55,53,52,52]], "akkorde": ["Dm","C"]},
+    {"toene": [[57,57,60,57],[58,57,55,55]], "akkorde": ["F","Gm"]},
+    {"toene": [[60,60,64,62],[60,58,57,57]], "akkorde": ["C","F"]}],
+   "refrain": [
+    {"toene": [[57,60,60,58],[57,55,57,57]], "akkorde": ["F","Dm"]},
+    {"toene": [[58,57,55,53],[53,52,50,50]], "akkorde": ["Gm","Dm"]}]}
  }
 }
