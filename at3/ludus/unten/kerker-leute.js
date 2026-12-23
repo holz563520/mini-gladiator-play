@@ -7,7 +7,7 @@
 // · Reihenfolge: Pritsche < Figur (fy = Fußpunkt) < Gitter (fy = zelle.gitter). Wer bei den Barden steht (pfahl), dessen Zelle ist leer, am Gitter hängt „Out. Singing.“
 // · Heimkehr: at3:kerker sagt, wer eben noch unterwegs war und jetzt im Buch steht. auszug.js fragt zug(), nach der Hälfte des Trupps ist er dran, am Strick hinter dem Vordermann, mit seinem Satz zur Ankunft
 //   (bossrede.js, BG5) vor dem Tor, dann in die Kaserne. Kommt kein Trupp zu Fuß (Raubzug mit Karren), geht er allein. Steht das Feld still, sitzt er einfach schon unten.
-// Schnittstelle: zug(g, draussen, t) → Sekunden, die auszug.js warten soll (0 = nichts) · wer(id) → {name, sie} · bildVon(haltung, t, seed) · mess, stand(), zeit(Sekunden oder null) für Prüfungen.
+// Schnittstelle: zug(g, draussen, t) → Sekunden, die auszug.js warten soll (0 = nichts) · wer(id) → {name, sie} · gang(id) → Promise mit dem Bildstreifen fürs Gehen, malen(g, streifen, bild, x, y), los(streifen) (BG9) · bildVon(haltung, t, seed) · mess, stand(), zeit(Sekunden oder null) für Prüfungen.
 // Nichts im Spielstand, kein Spielzufall. Kosten: je Insasse ein drawImage und nur, wenn sein Bild wechselt; oben nichts, solange niemand gebracht wird. Notausschalter ?bg6=0, ?bg=0.
 (function(root){
 'use strict';
@@ -102,7 +102,7 @@ function sagen(z){var e=z.n.e;rede().then(function(){if(ZUG!==z||!L4.zeige)retur
 root.addEventListener('at3:kerker',lesen);
 root.addEventListener('ludus4u:zu',function(e){if(e.detail&&e.detail.id==='kerker'){leeren();K=null}});
 root.addEventListener('ludus4u:auf',function(e){if(e.detail&&e.detail.id!=='kerker'){leeren();K=null}});
-root.L4KERKERLEUTE={zug:zug,bildVon:bildVon,bringt:bringt,zeit:function(t){ZEIT=t},mess:MESS,wer:function(id){var w=DA&&DA.w[id];return w?{name:w[0],sie:!!w[1]}:null},
+root.L4KERKERLEUTE={gang:function(id){return DA&&DA.b[id]?hole(id,'gehen',[],function(){return true}):Promise.resolve(null)},malen:malen,los:los,zug:zug,bildVon:bildVon,bringt:bringt,zeit:function(t){ZEIT=t},mess:MESS,wer:function(id){var w=DA&&DA.w[id];return w?{name:w[0],sie:!!w[1]}:null},
  stand:function(){var o={};for(var i in DRIN)o[i]={h:DRIN[i].h,da:!!DRIN[i].b,b:DRIN[i].b,p:DRIN[i].p};return{zellen:o,neu:NEU.length,zug:ZUG&&{id:ZUG.n.e.id,x:ZUG.x,y:ZUG.y,d:ZUG.d,len:ZUG.len,seil:!!ZUG.m}}},
  bereit:Promise.all([root.fetch(BASIS+'kerker-leute.json'+Q).then(function(r){if(!r.ok)throw Error('kerker-leute.json '+r.status);return r.json()}),X.bereit]).then(function(a){DA=a[0];lesen();X.anmelden(besetzen);return true}).catch(fehler)};
 })(typeof self!=='undefined'?self:this);

@@ -2,7 +2,7 @@
 // eigene Startlast messen und anzeigen (Dateien, Bytes, Zeit, Fremddateien aus 1.0/2.0). Bedienung deutsch. Lädt nichts außerhalb von at3/.
 (function(){
 'use strict';
-var V='c8e8b2f7', T0=performance.now();
+var V='e4ad4ae2', T0=performance.now();
 // Reihenfolge und Inhalt nach AT3_PLAN 9.2. „kommt“ = Schritt, mit dem der Inhalt kommt.
 var MENUES=[
  {id:'grafik',  name:'Grafik',          kurz:'Boden, Natur, Gebäude, Figuren …', kommt:'M2, M3, M9'},

@@ -45,7 +45,7 @@ var NL=null;function nah(){if(root.AT3NAH)return Promise.resolve(root.AT3NAH);re
 function quelle(){if(QUELLE)return QUELLE;var S=root.AT3SPIEL,An=S&&(S.anschluss||S.lf&&S.lf.anschluss);if(!An)return null;var v=S.lf&&S.lf.V||V;return function(w){return An().then(function(KA){return KA.nahbild(w,'',v)})}}
 // Der Mund folgt dem Gesang (mit Ton aus AT3GESANG, sonst der Silbe), beim Sprechen dem Satz oder der Stimme
 function mund(){var a=A(),l=a&&a.lage(),G=root.AT3GESANG,t=jetzt(),N=root.AT3NAH;if(l){if(l.ton&&G){var g=G.lage();return g&&!g.ende?(g.stimmen?g.stimmen.T:g.mund):0}
-  if(l.zeile<0||l.silbe<0)return 0;var ws=l.lied.zeilen[l.zeile].wer;if(ws&&ws.length&&ws.indexOf('T')<0)return 0;var k=l.zeile+'|'+l.silbe;if(k!==MUND.k){MUND.k=k;MUND.t=t;var s=l.lied.zeilen[l.zeile].silben[l.silbe]||'';MUND.v=/[ao]/.test(s)?1:/[eiy]/.test(s)?.55:.35}var u=t-MUND.t;return u<240?MUND.v:u<420?.35:0}
+  if(l.gast||l.zeile<0||l.silbe<0)return 0;var ws=l.lied.zeilen[l.zeile].wer;if(ws&&ws.length&&ws.indexOf('T')<0)return 0;var k=l.zeile+'|'+l.silbe;if(k!==MUND.k){MUND.k=k;MUND.t=t;var s=l.lied.zeilen[l.zeile].silben[l.silbe]||'';MUND.v=/[ao]/.test(s)?1:/[eiy]/.test(s)?.55:.35}var u=t-MUND.t;return u<240?MUND.v:u<420?.35:0}
  if(!SP)return 0;var S=root.AT3SPIEL,St=S&&S.stimme&&S.stimme(),L=St&&St.lage&&St.lage();if(L&&L.text===SP.text)return L.mund;return N&&SP.P?N.mund(SP.P,t-SP.t):0}
 // Ein durchgehendes Bild je Karte; den Text schreibt diese Datei, der Platzhaltersatz hält nur die schnelle Bildfolge, solange der Mund geht
 function portraet(cv){var q=quelle();if(!q)return;nah().then(function(N){if(!offen()||!cv.isConnected)return;var zu='mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm';

@@ -6,7 +6,7 @@
 // 2) Kampfkern: AT3VERBANDKERN malt Verbände (blutig, dann trocken) und Narben in die Nahaufnahme, geladen von gesicht.js, sobald g.verband da ist. Rumpf unter dem Kopf, Kopf unter Hut und Maske.
 // 3) Hauptkern: Zelle antippen (ludus4u:tap, kerker-zelle-<Kennung>) öffnet die Karte: sprechendes Gesicht der Originalfigur (nahaufnahme.js, gemalt im Kampfkern, Kennzeichen aus 1.0 darüber wie in
 //    schuldenbuch.js), vor der Zellenwand (kulisse.js 'kerker') und hinter Gitterstäben, Satz, Knöpfe, Tatsachen. Mit Voice spricht jeder in seiner Lage (Höhe und Statur aus barde/boss-stimmen.json, BG4).
-//    „Send him to the bards“ und „Back to the cell“ sind die Befehle kerkerPfahl und kerkerZelle aus BG2; singen wird er mit BG9.
+//    „Send him to the bards“ und „Back to the cell“ sind die Befehle kerkerPfahl und kerkerZelle aus BG2; dort singt er (BG9, barde/boss-auftritt.js).
 // Was er schon gesagt hat, steht nur im Browser (localStorage at3-kerker-rede), nicht im Spielstand. Kein Spielzufall, keine Wirkung auf Werte.
 // Kosten: nichts, solange keine Karte offen ist; dann eine Nahaufnahme (höchstens 12 Bilder je Sekunde, gemalt im Hintergrund). Notausschalter ?bg7=0, ?bg=0: die Karte aus BG3 mit seinem Gegenstand.
 (function(root){

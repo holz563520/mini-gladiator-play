@@ -7,10 +7,10 @@
 // · Figur: Bildbogen gast/<Kennung>.webp aus dem 1.0-Figurenzeichner samt Kennzeichen (tools/bg-pfahl-bild.cjs bogen), Maße in boss-pfahl.json. Geladen ist immer nur der eine, der dort steht.
 //   Masken bleiben ganz: Dort singt der Kopf mit, ein Mund ist nicht zu sehen.
 // · Kette: Seilrechnung wie bei den Barden, vom Ring am Pfosten zur Schelle am hinteren Fuß, also nie quer über den Körper. Ist niemand da, liegt sie mit offener Schelle am Boden.
-// · Feste Schnittstelle: setze(id oder null) → Promise(true, sobald er steht), haltung(name, ms), mund(0…1), schlag(), blase(text, ms, {breit, bei}), ort, tippen (ersetzbar, BG9), lage().
+// · Feste Schnittstelle: setze(id oder null) → Promise(true, sobald er steht), haltung(name, ms), mund(0…1), schlag(), blase(text, ms, {breit, bei}), ort, tippen und leer (ersetzbar, BG9: Karte beim Gast, Liste an der leeren Kette), lage().
 //   Haltungen: stehen, singen, schlafen und schmollen bleiben, meckern läuft einmal; mit ms jede nur so lange, danach steht er, nachts schläft er.
 // · Pfosten, Schild und Kette erscheinen erst, wenn der erste Boss im Kerker sitzt (kern.zustand.kerker, Ereignis at3:kerker) oder setze(id) jemanden bringt. Wer dort steht, kommt aus pfahl des Kerkerbuchs
-//   (BG2); folgen=false schaltet das ab, dann führt nur noch setze().
+//   (BG2); folgen=false schaltet das ab, dann führt nur noch setze() (so macht es BG9, barde/boss-auftritt.js).
 // · Leistung: ein drawImage für ihn, eines für die ruhende Kette; außer Sicht steht alles still.
 // Nichts im Spielstand, kein Spielzufall. Notausschalter ?bg8=0, ?bg=0. Texte: sprache/boss-pfahl-en.json, seine Sätze aus bossrede.js (erst beim ersten Antippen geladen).
 (function(root){
@@ -77,7 +77,7 @@ function grund(){return nacht()?'schlafen':'stehen'}
 function stelle(n,d){if(n!==Z.n){STOSS=.5;SZ=0}Z.n=n;Z.t=jetzt();Z.d=d==null?DAUER[n]:Math.max(0,+d||0);if(n==='meckern'&&!Z.d)Z.d=DAUER.meckern;L4.neuZeichnen()}
 function haltung(n,d){if(!DAUER.hasOwnProperty(n)||!GAST)return false;AUSSEN=jetzt();stelle(n,d);return true}
 function mund(v){AUSSEN=MT=jetzt();MUND=Math.max(0,Math.min(1,+v||0))}
-function schlag(){var t=jetzt(),a=t-ST;AUSSEN=t;if(a>220&&a<1600)SA=a;ST=t;SZ++;if(Z.n==='singen')STOSS=Math.max(STOSS,.2)}
+function schlag(){var t=jetzt(),a=t-ST;AUSSEN=t;if(a>220&&a<1600)SA=a;ST=t;SZ++;if(Z.n==='singen'&&SZ%4===1)STOSS=Math.max(STOSS,.2)}      // nur auf die Eins, dazwischen ruht die Kette (BG9: spart die Hälfte)
 function wo(){return{x:ORT.x,y:ORT.y+(GAST?GAST.m[8]:-40)-7}}
 function blase(s,ms,o){AUSSEN=jetzt();if(!L4.zeige)return false;if(!s||!GAST){SPRICHT=-1e9;return L4.zeige(wo(),null)}return sage(s,ms||3000,o)}
 function sage(s,ms,o){SPRICHT=jetzt()+ms*.8;return L4.zeige(wo(),s,{ms:ms,breit:o&&o.breit||128,bei:o&&o.bei||.5})}
@@ -87,7 +87,7 @@ var REDE=null;
 function rede(){if(root.AT3BOSSREDE)return root.AT3BOSSREDE.laden();return REDE||(REDE=new Promise(function(ok,nein){var s=D.createElement('script');s.src=BASIS+'../bossrede.js'+Q;s.onload=ok;s.onerror=function(){REDE=null;nein(Error('bossrede.js'))};D.head.appendChild(s)}).then(function(){return root.AT3BOSSREDE.laden()}))}
 function antippen(){var id=GAST&&GAST.id;if(!id)return false;rede().then(function(){if(!GAST||GAST.id!==id)return;var d=buch(),e=d&&d.L.filter(function(x){return x.id===id})[0]||{},s=root.AT3BOSSREDE.satz(id,'pfahl',{wer:e.wer,ort:typeof e.ort==='string'?e.ort:null,tage:e.tage,wunden:e.wunden},{saat:GEHABT.length},GEHABT);
   if(s){GEHABT.push(s.kennung);if(GEHABT.length>40)GEHABT.shift();sage(s.text,3600)}}).catch(function(e){if(root.console)console.warn('BG8',e)});return true}
-function brettTippen(){var s=reihum(GAST?weiblich(GAST.id)?TX.brettSie:TX.brett:TX.leer);return L4.zeige?L4.zeige({x:676,y:PB.y+2},s,{ms:3400,breit:128,bei:.5}):false}
+function brettTippen(){if(!GAST&&API.leer)return API.leer();var s=reihum(GAST?weiblich(GAST.id)?TX.brettSie:TX.brett:TX.leer);return L4.zeige?L4.zeige({x:676,y:PB.y+2},s,{ms:3400,breit:128,bei:.5}):false}
 // Zeitvertreib, solange ihn niemand führt (60 s Ruhe) und man ihn sieht: meckern und schmollen, stumm; singen lässt ihn erst BG9
 function selbst(t){if(t-AUSSEN<60000){NAECHST=0;return}if(!NAECHST||NAECHST<t-20000){NAECHST=t+4000+zf()*8000;return}if(t<NAECHST||Z.d)return;NAECHST=t+14000+zf()*18000;if(nacht())return;stelle(zf()<.45?'meckern':'schmollen',zf()<.5?4200:7000)}
 function mundJetzt(t,n){if(t-MT<700)return MUND;if(n==='singen')return[.9,.3,.7,0,.8,.4,0,.6][Math.floor(t/150)%8];if(n==='meckern')return[.8,0,.6,.3,0,.7,0][Math.floor(t/130)%7];if(t<SPRICHT)return[.7,0,.4,.8,0,.5][Math.floor(t/120)%6];return 0}
@@ -111,7 +111,7 @@ function zeigen(){if(DA)return;DA=true;ketteEnde();
  L4.gehkarte.setze(SPERRE,2);var n=0;(function noch(){if(DA&&!plaetze(true)&&n++<60)root.setTimeout(noch,1000)})();      // auszug.js lädt leute.js nach
  BILD=L4.bild({id:'bg8-pfosten',x:PB.x,y:PB.y,w:PB.w,h:PB.h,fy:PFOSTEN.y,img:pfostenMalen(zettel())});
  L4.figur({id:'bg8-brett',x:676,y:PFOSTEN.y,fy:PFOSTEN.y-1,bw:1,bh:1,tw:36,th:48,male:function(){},tippen:brettTippen});
- L4.figur({id:'bg8-gast',x:ORT.x,y:ORT.y,fy:ORT.y,bw:44,bh:84,unten:6,tw:20,th:62,male:male,tippen:function(){return GAST?API.tippen():brettTippen()}})}
+ L4.figur({id:'bg8-gast',x:ORT.x,y:ORT.y,fy:ORT.y,bw:44,bh:84,unten:6,tw:20,th:62,male:male,tippen:function(){return GAST?API.tippen():API.leer?API.leer():brettTippen()}})}
 function zettel(){return GAST?weiblich(GAST.id)?'sie':'er':'leer'}
 function verstecken(){if(!DA)return;DA=false;['bg8-pfosten','bg8-brett','bg8-gast'].forEach(function(i){L4.entferne(i)});ALT.forEach(function(a){L4.gehkarte.setze({x:Math.floor(a[0]/8)*8,y:Math.floor(a[1]/8)*8,w:7,h:7},a[2])});plaetze(false);L4.neuZeichnen()}
 function stehtDa(g){if(GAST&&L4.zeige&&jetzt()<SPRICHT/.8)L4.zeige(wo(),null);if(GAST&&GAST!==g)GAST.bogen.width=GAST.bogen.height=1;GAST=g;GEHABT=[];SPRICHT=MT=ST=-1e9;AUSSEN=-1e9;NAECHST=0;if(DA){ketteEnde();if(BILD){BILD.img=pfostenMalen(zettel());BILD._zi=null;BILD._zq=null;L4.neuStelle('bg8-pfosten');L4.neuStelle({x:PB.x,y:PB.y,w:PB.w,h:PB.h})}}else zeigen();stelle(grund(),0);
@@ -123,10 +123,11 @@ function setze(id){id=id==null?null:String(id);var nr=++RUF;WILL=id;return API.b
   return blatt(id).then(function(c){if(nr!==RUF){c.width=c.height=1;return false}stehtDa({id:id,m:DATEN.b[id],bogen:c});return true},function(e){WILL=GAST&&GAST.id;MESS.fehler=String(e.message);if(root.console)console.warn('BG8',e);return false})})}
 function buch(){if(TEST)return TEST;var A=root.AT3SPIEL,k=A&&A.kern&&A.kern(),d=k&&k.zustand&&k.zustand.kerker;return d&&Array.isArray(d.L)?d:null}
 // Kerkerbuch lesen: Pfosten ab dem ersten Insassen (wer noch unterwegs ist, zählt nicht), Gast nach pfahl
-function lesen(){var d=buch();if(!d||!MESS.bereit||API.folgen===false)return;var weg=d.unterwegs||[],drin=d.L.some(function(e){return weg.indexOf(e.id)<0}),p=d.pfahl&&d.pfahl[0]||null;
+function lesen(){var d=buch();if(!d||!MESS.bereit)return;var weg=d.unterwegs||[],drin=d.L.some(function(e){return weg.indexOf(e.id)<0}),p=d.pfahl&&d.pfahl[0]||null;
+ if(API.folgen===false){if(!GAST){if(drin)zeigen();else if(!WILL)verstecken()}return}      // BG9 führt den Gast selbst, Pfosten und leere Kette bleiben hier
  if(p){if(p!==WILL)setze(p);return}if(WILL||GAST){setze(null).then(function(){if(!drin&&!GAST)verstecken()});return}if(drin)zeigen();else verstecken()}
 
-var API=root.L4BOSSPFAHL={ort:ORT,setze:setze,haltung:haltung,mund:mund,schlag:schlag,blase:blase,tippen:antippen,folgen:true,mess:MESS,texte:function(){return TX},
+var API=root.L4BOSSPFAHL={ort:ORT,setze:setze,haltung:haltung,mund:mund,schlag:schlag,blase:blase,tippen:antippen,leer:null,folgen:true,mess:MESS,texte:function(){return TX},
  lage:function(){return{id:GAST&&GAST.id,da:DA,haltung:Z.n,bild:S.nr,nacht:nacht()}},
  _zeit:function(t){ZEIT=t;return ZEIT},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT},_buch:function(d){TEST=d;lesen()},_daten:function(){return DATEN},_weg:verstecken,
  _kette:function(){var s=0;for(var i=1;i<GLIEDER;i++)s+=Math.hypot(KX[i]-KX[i-1],KY[i]-KY[i-1]);return{laenge:s,max:(GLIEDER-1)*GLIED,x:Array.from(KX),y:Array.from(KY),ruht:RUHE>12}}};

@@ -1,0 +1,31 @@
+{
+ "_info": "BG9 (GEFAENGNIS_FAHRPLAN.md): der gefangene Boss als Gastsänger, gelesen von barde/boss-auftritt.js. begleitet/begleitetSie = Tullius vor dem Lied des Gasts, danach = Tullius nach dem Lied, zank = [gegen wen, Zwischenruf, Antwort], antwort = Antwort auf einen Zwischenruf aus bossrede-*-en.json (muss auf alles passen), schlaf = wenn der Angesprochene schläft. allein = Bosse mit eigener Redeweise, sie rufen nur eigene Sätze. stimmen = Sprechstimmen der drei. Höchstens 74 Zeichen.",
+ "karte": {"sub": "led {bande}", "rede": "Talk", "tausch": "Swap", "zelle": "Back to the cell", "zurueck": "Back", "hier": "On the chain right now", "wer": "Who sings next?", "leer": "Position vacant", "tippe": "Tap a name. The chain fits everybody.", "allein": "Nobody else to swap in. Go and catch another one.", "niemand": "Nobody in the cells. Go and catch somebody."},
+ "namen": {"T": "Tullius", "G": "Gluttonius", "D": "Dormius", "M": "Medicus"},
+ "stimmen": {"T": {"role": "schreiber", "pitch": 150, "size": 0.97, "power": "normal"}, "G": {"role": "wirt", "pitch": 104, "size": 1.12, "power": "normal"}, "D": {"role": "priester", "pitch": 118, "size": 1.02, "power": "soft"}},
+ "allein": {"nordmann": 1, "bettelkoenig": 1, "glockengiesser": 1, "hoehlenmensch": 1, "riese": 1, "haeuptling": 1, "troll": 1, "nebelgeist": 1},
+ "begleitet": ["I play. He sings. Somewhere a muse is resigning.", "Demoted to furniture. With strings.", "Fine. I shall accompany the murderer.", "He kills one province and gets my solo.", "Try to stay in one key. Any key. I'll come and find you."],
+ "begleitetSie": ["I play. She sings. Somewhere a muse is resigning.", "Demoted to furniture. With strings.", "Fine. I shall accompany the murderess.", "She ruins one province and gets my solo.", "Try to stay in one key. Any key. I'll come and find you."],
+ "danach": ["The lute was lovely. That is all I will say.", "They clapped. For that. I am going to lie down.", "I have been upstaged by a crime scene.", "My old teacher went deaf. I finally see the appeal.", "That was my verse. It had a family."],
+ "zank": [
+  ["T", "Tullius, is that lute in pain, or is it you?", "It is accompanying you. It has every right."],
+  ["T", "I've robbed graves with more life in them than this verse.", "Then you'll know where to return it."],
+  ["T", "Nice wreath, Tullius. Who died?", "My career. You're standing on it."],
+  ["T", "One more ballad and I'll confess to anything.", "You already did. It was the second verse."],
+  ["T", "I had a lutist once. We ran out of firewood.", "And they say the provinces lack culture."],
+  ["G", "Gluttonius, that drum had soup in it a minute ago.", "It's a rest. In music you rest. I rest with soup."],
+  ["G", "The fat one's eyeing my boots.", "Are they leather? Asking for a stew."],
+  ["G", "Gluttonius, you came in a bar too early.", "I smelled onions. I got carried away."],
+  ["G", "I starved a whole town once. He'd have lasted an hour.", "Don't. That's the saddest song I ever heard."],
+  ["D", "Is the tall one dead, or is that his style?", "Both, on good days."],
+  ["D", "Dormius, I've seen corpses keep better time.", "They practise lying down. I admire that."],
+  ["D", "Wake the harp. It's drooling.", "That's me. The harp is dry."],
+  ["D", "Dormius, you slept through my big note.", "I dreamt it. It was shorter."]
+ ],
+ "antwort": {
+  "T": ["At court, hecklers were beheaded. I miss court.", "I am chained to a pole, and it still gets worse.", "Nobody asked the percussion. You rattle.", "Noted. In the margin. Next to the rat.", "Save your voice. For the trial, perhaps."],
+  "G": ["Does he come with a meal? They usually do.", "Less talk. You're letting the soup get cold.", "I agree with whoever has the bread.", "He's loud. Loud ones burn more food."],
+  "D": ["Five more verses, mother.", "Was that thunder? I'll sleep through it.", "Could you threaten us a little quieter?", "I heard that. I decided against it."]
+ },
+ "schlaf": {"G": ["Zzz … is that ham … zzz …", "Zzz … not the ladle …"], "D": ["Zzz … encore … zzz …", "Zzz … after you … zzz …"]}
+}
