@@ -8,12 +8,14 @@
 // Kennzeichen in der Großaufnahme meldet diese Datei beim Öffnen des Fensters an (1.0 registerFace). Ausrüstung nach 1.0 D.leader (outside-core.js), Stoff nach Klasse (waffen.js MAT).
 // Kerne: reine Rechnung ohne Zufall, nur Hauptkern, einmal je geöffnetem Ziel, nie je Weltgröße. Zahlen sind Vorschläge (Regel 11). Texte: sprache/beruechtigte-en.json.
 // BG1 (GEFAENGNIS_FAHRPLAN.md): kaempfer() setzt g.lebt3 = 1. Damit schlägt der Kampf (sim.js) ihn nieder, statt ihn zu töten; er behält Kopf und Glieder. Notausschalter ?bg1=0, ?bg=0.
+// NG6 (ARSENAL_FAHRPLAN.md): Ab vier Totenköpfen hütet er eine Truhe mit Einmaligem (truhen.js); satz() sagt nur, dass es sie gibt, nie, was darin liegt. Notausschalter ?ng6=0, ?ng=0.
 // Notausschalter ?ws8=0, ?ws3=0, ?ws=0: keine Anführer (wer schon unterwegs ist, kämpft noch wie angekündigt).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](ws[038]?=0|park=1)\b/.test(root.location.search||''));
 var AUS1=!!(root.location&&/[?&]bg1?=0(?![0-9])/.test(root.location.search||''));      // BG1
 var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU4: keine neuen Gürtel
+var AUS6=!!(root.location&&/[?&]ng6?=0(?![0-9])/.test(root.location.search||''));      // NG6
 var GW=600,SCHRITT=9,DA=null,TX=null,letzter=null;
 var FERN={bow:['Fernkämpfer','dagger'],crossbow:['Fernkämpfer','dagger'],javelin:['Assassine','gladius'],throwaxe:['Assassine','axe'],net:['Soldat','trident']},STOFF={'Fernkämpfer':'leather','Assassine':'medium','Soldat':'metal'};      // 1.0 LEADER_KIT
 var ZWEI=['hammer','doubleaxe','halberd','greatsword','bow','crossbow','net'];
@@ -58,7 +60,8 @@ function kaempfer(B,p,ort,SF){var T=B.T,h=hash(B.id),f=B.figur,kit=FERN[B.def]||
 // ── Ankündigung ──
 function koepfe(n){return new Array(n+1).join('☠')}
 function satz(B){if(!TX)return '';var w={k:koepfe(B.stufe),wort:B.T.wort,name:B.name,bande:B.bande,satz:B.satz,w:B.waffe,art:TX['art.'+B.def],n:B.vor};
- return TX['br.vor.'+(hash(B.id)%3+1)].replace(/\{(\w+)\}/g,function(_,k){return w[k]})}
+ var T=TX['br.vor.'+(hash(B.id)%3+1)],x=!AUS6&&B.stufe>=4&&TX['br.truhe.'+(hash(B.id+':t')%3+1)];if(x)T+=' '+x;      // NG6
+ return T.replace(/\{(\w+)\}/g,function(_,k){return w[k]})}
 
 // ── Browser: Daten laden (scheitert nie laut: dann gibt es keinen Anführer), Großaufnahme im Kampffenster ──
 var bereit=null;
@@ -68,6 +71,6 @@ if(root.document&&root.fetch&&!AUS){var v=(/[?&]v=([^&]*)/.exec(root.document.cu
 if(root.document&&root.addEventListener)root.addEventListener('message',function(e){var d=e.data,F=root.AT3Kampf&&root.AT3Kampf.offen;if(!d||!d.kf||d.art!=='bereit'||!letzter||!F||e.source!==F.rahmen.contentWindow)return;
  try{e.source.DebtNotorious.registerFace(kopie(letzter))}catch(x){console.warn('WS8',x)}});
 
-var P={fuer:fuer,kaempfer:kaempfer,aus1:function(x){if(x!=null)AUS1=!!x;return AUS1},satz:satz,gefallene:gefallene,setzeDaten:setzeDaten,bereit:bereit,an:an,aus:function(x){if(x!=null)AUS=!!x;return AUS}};
+var P={fuer:fuer,kaempfer:kaempfer,aus6:function(x){if(x!=null)AUS6=!!x;return AUS6},aus1:function(x){if(x!=null)AUS1=!!x;return AUS1},satz:satz,gefallene:gefallene,setzeDaten:setzeDaten,bereit:bereit,an:an,aus:function(x){if(x!=null)AUS=!!x;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3BERUECHTIGT=P;
 })(typeof self!=='undefined'?self:this);

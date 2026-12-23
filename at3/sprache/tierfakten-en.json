@@ -419,7 +419,7 @@
   {"t": "One reportedly bit the breed's own inventor in the show ring. Its owner said the man had started it. We believe the dog.", "q": "https://www.akc.org/expert-advice/dog-breeds/bull-terrier-history/"},
   {"t": "Dalmatians were bred in to make it white. White is a brave choice for this line of work. We wash it on Mondays.", "q": "https://www.akc.org/expert-advice/dog-breeds/bull-terrier-history/"}
  ]},
- "hund.bullmastiff": {"name": "Bullmastiff", "fakten": [
+ "hund.bullmastiff": {"fakten": [
   {"t": "A breeder once offered a pound to any man who could escape his muzzled one. He kept the pound. We skip the muzzle.", "q": "https://www.akc.org/expert-advice/dog-breeds/bullmastiff-history/"},
   {"t": "In 1901 its breeder said he would rather have one of these in a night fight than three men. We tested it. Three was generous.", "q": "https://www.akc.org/expert-advice/dog-breeds/bullmastiff-history/"},
   {"t": "Bred to knock poachers down and hold them, not to maul them. Ours was off sick for the second half of the lesson.", "q": "https://www.akc.org/expert-advice/dog-breeds/bullmastiff-history/"}
@@ -429,7 +429,7 @@
   {"t": "In 1652 Cromwell banned exporting them, that is how badly everyone wanted one. We manage it with a padlock.", "q": "https://akc.org/expert-advice/dog-breeds/irish-wolfhound-history-behind-the-breed"},
   {"t": "Its rescuer had his ideal dog built life-size in painted cardboard. We train new gladiators against that one. It is ahead.", "q": "https://akc.org/expert-advice/dog-breeds/irish-wolfhound-history-behind-the-breed"}
  ]},
- "hund.neufundlaender": {"name": "Newfoundland", "fakten": [
+ "hund.neufundlaender": {"fakten": [
   {"t": "Lord Byron buried his in a bigger tomb than he got himself. Gladiators share one. With each other.", "q": "https://www.akc.org/expert-advice/dog-breeds/newfoundland-history/"},
   {"t": "Still patrols beaches in France and Italy to pull people out of the water. Out of the arena it pulls only parts.", "q": "https://www.akc.org/expert-advice/dog-breeds/newfoundland-history/"},
   {"t": "One crossed America with Lewis and Clark and chased off a charging buffalo. It will not need a run-up for you.", "q": "https://www.akc.org/expert-advice/dog-breeds/newfoundland-history/"}
@@ -598,5 +598,25 @@
   {"t": "The smile has a job: upturned lips are said to keep drool from freezing into icicles. It is not pleased to see you.", "q": "https://www.akc.org/content/entertainment/articles/10-things-you-probably-didnt-know-about-the-smiling-samoyed/"},
   {"t": "In 1889 a traveller in Arctic Russia bought a white pup that was about to become dinner. The breed has since changed sides of the table.", "q": "https://www.akc.org/expert-advice/dog-breeds/samoyed-history-arctic-working-sled-dogs/"},
   {"t": "One called Antarctic Buck came back from the ice and spent years in a Sydney zoo. This one has heard. It is not going back in the cage.", "q": "https://www.akc.org/expert-advice/dog-breeds/samoyed-history-arctic-working-sled-dogs/"}
+ ]},
+ "hund.karelianbear": {"fakten": [
+  {"t": "Reportedly smells a bear from almost five kilometres away. It smelled you at the gate. You should have washed.", "q": "https://www.mentalfloss.com/article/539813/how-karelian-bear-dogs-are-keeping-wildlife-out-harms-way"},
+  {"t": "Known for keeping a brown bear busy alone for hours, until the hunter arrives. For you, nobody has been sent.", "q": "https://www.chewy.com/education/dog-breeds/karelian-bear-dog"},
+  {"t": "In Finnish villages it once had to find its own food all spring and summer. It has never lost the habit. Mind your legs.", "q": "https://www.chewy.com/education/dog-breeds/karelian-bear-dog"}
+ ]},
+ "hund.elkhound": {"fakten": [
+  {"t": "In wartime, Norway's defence minister may call up every privately owned one. It gets a letter. You got a sack over the head.", "q": "https://www.hillspet.com/en/us/dog-breeds/norwegian-elkhound"},
+  {"t": "The name is a mix-up: elghund means moose dog. It has never corrected anyone who was still able to spell.", "q": "https://www.akc.org/expert-advice/lifestyle/norwegian-elkhound-facts/"},
+  {"t": "Hops back and forth in front of a moose and barks until the hunter finds them. If it dances for you, somebody is on his way.", "q": "https://www.akc.org/expert-advice/lifestyle/norwegian-elkhound-facts/"}
+ ]},
+ "hund.shikoku": {"fakten": [
+  {"t": "Would rather growl than bark, and usually means no harm by it. The clerk has underlined the word usually.", "q": "https://www.wisdompanel.com/en-us/dog-breeds/shikoku-ken"},
+  {"t": "Japan made it a Natural Monument in 1937. Scratching it is forbidden. Nobody has filed such papers for you.", "q": "https://vgl.ucdavis.edu/sites/g/files/dgvnsk15116/files/media/documents/Shikoku20191030.pdf"},
+  {"t": "Came in three lines, Awa, Hata and Hongawa, now all mixed into one dog. There is still room in there for a gladiator.", "q": "https://www.wisdompanel.com/en-us/dog-breeds/shikoku-ken"}
+ ]},
+ "hund.jindo": {"fakten": [
+  {"t": "One named Baekgu was sold 300 km away and walked home for seven months. You have a head start of about four steps.", "q": "https://www.jindo.go.kr/eng/sub.cs?m=32"},
+  {"t": "A Korean folk tale says three of them once brought down a tiger. We only send one. We are not monsters.", "q": "https://www.rover.com/blog/all-about-jindo-dogs-in"},
+  {"t": "The Korean army used it as a watchdog. It does not ask for the password twice. It does not ask once.", "q": "https://www.rover.com/blog/all-about-jindo-dogs-in"}
  ]}
 }

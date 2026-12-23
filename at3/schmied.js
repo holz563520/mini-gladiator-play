@@ -149,7 +149,8 @@ function tagSelbst(z,m){var d=tagVon(z),N=m.n9;if(m.auslage.length){m.auslage=[]
 // ── Rezepte aus Beute ──
 function kennt(z,kind,def,q,material){return !!z.smi&&z.smi.rezepte.indexOf(rezId({kind:kind,def:def,material:material},q))>=0}
 // Ein erbeutetes Stück ansehen: die nächste fehlende Güte bis zu seiner eigenen. Dazu wie in 1.0 selten das Verfeinerungsrezept der Sorte. Rückgabe: neue Rezepte.
-function lerne(z,s){var m=z.smi,neuR=[];if(AUS||!m||!s||SORTEN.indexOf(sorte(s))<0||!G(s.q,0,6))return neuR;
+function lerne(z,s){var m=z.smi,neuR=[];if(s&&s.modell&&s.q===6)return neuR;      // NG6: aus Einmaligem lernt er nichts
+ if(AUS||!m||!s||SORTEN.indexOf(sorte(s))<0||!G(s.q,0,6))return neuR;
  for(var q=0;q<=s.q;q++){var id=rezId(s,q);if(!REZ[id])break;if(m.rezepte.indexOf(id)<0){m.rezepte.push(id);neuR.push(id);break}}
  var k=sorte(s);if(s.def!=='net'&&m.verfeinern.indexOf(k)<0&&(s.refinement||wurf(s.id+'refine')<.1)&&wurf(s.id+'refinement')<.3)m.verfeinern.push(k);
  m.z++;return neuR}

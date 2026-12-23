@@ -241,6 +241,11 @@
   "From {ort}: {was}. Some of it is still warm.",
   "From {ort}: {was}. Wipe before use."
  ],
+ "beute.truhe": [
+  "The chest of {wer} is open: {was}. The world has no second one.",
+  "{wer} slept on a chest. Now we know why: {was}.",
+  "From the chest of {wer}: {was}. Grom looked at it, then at his own work, and went for a walk."
+ ],
  "beute.rez": "Grom laughed at the workmanship, then took notes: {was}.",
  "guete": ["Improvised", "Simple", "Solid", "Good", "Fine", "Masterwork", "Legendary"],
  "stueck": {"dagger": "dagger", "short": "short sword", "gladius": "gladius", "long": "long sword", "axe": "axe", "doubleaxe": "double axe", "club": "club", "mace": "mace", "hammer": "war hammer", "spear": "spear", "trident": "trident", "halberd": "halberd", "greatsword": "greatsword", "javelin": "javelin", "throwaxe": "throwing axe", "net": "net", "bow": "bow", "crossbow": "crossbow", "helm": "helmet", "chestplate": "chestplate", "leftarm": "left arm guard", "rightarm": "right arm guard", "leftleg": "left greave", "rightleg": "right greave", "leftshoulder": "left shoulder guard", "rightshoulder": "right shoulder guard", "belt": "belt", "buckler": "buckler", "smallshield": "small shield", "roundshield": "round shield", "scutum": "scutum", "tower": "tower shield"},

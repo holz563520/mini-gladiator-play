@@ -10,6 +10,7 @@
 // GU4: Gürtel kommen nach allem anderen dran und haben eigene Plätze (MAXGU, höchstens 12 Gegner). So bleibt die übrige Beute Stück für Stück, wie sie ohne Gürtel wäre.
 // NG5: Trug der Besiegte ein Arsenal-Modell (angriff.js, schulen.js: nur das Bild), bekommt das Stück hier dessen Werte. Wer nicht gewürfelt wurde (Straße, Wegelagerer), wird hier gewürfelt; es ist überall
 // derselbe Wurf aus Stück und Träger, darum bekommt niemand eine zweite Chance. Boss-Waffen und Gürtel nie. Notausschalter ?ng5=0, ?ng=0.
+// NG6: Kommt die Waffe eines Berüchtigten zum ersten Mal heim, geht auch seine Truhe auf (truhen.js): einmalige Legendäre, im Eintrag als tr = {von, L:[Name]}. Notausschalter ?ng6=0, ?ng=0.
 // Notausschalter ?gu=0 (keine Gürtel), ?ws8=0 (Boss-Waffen werden gewöhnliche Beute), ?ws3=0, ?ws=0 (keine neue Beute; was schon unterwegs ist, kommt noch an).
 (function(root){
 'use strict';
@@ -26,6 +27,7 @@ var FELDER8=FELDER.concat(['boss','story']),GESCH=['acquired','owners','owner','
 function WAF(){return root.AT3WAFFEN||(typeof module!=='undefined'&&module.exports?require('./waffen.js'):null)}
 function SMI(){return root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null)}
 function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG5
+function TRU(){if(!root.AT3TRUHEN&&typeof module!=='undefined'&&module.exports)return require('./truhen.js');if(!root.AT3TRUHEN&&typeof root.importScripts==='function'){try{root.importScripts('truhen.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3TRUHEN||null}      // NG6, erst mit dem ersten besiegten Berüchtigten
 function hash(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function zahl(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b}
@@ -79,13 +81,16 @@ function bossAus(erg,gegner){if(!erg||erg.sieger!==0)return null;var G={},E={},K
 (function(){var A=root.AT3ANGRIFFZUG||(typeof module!=='undefined'&&module.exports?require('./angriffzug.js'):null),alt=A&&A.kurz;if(!alt||alt.ws8)return;
  A.kurz=function(z){var R=alt(z),V=verzeichnis(z,true);if(V.length){if(!R)R={zug:[],letzt:null};R.boss=V}return R};A.kurz.ws8=1})();
 // Daheim: jedes Stück in die Kammer, der Schmied sieht es an (wenn er da ist). Rückgabe für den Tagesbericht: {tick, ort, n, teile:[[Sorte, Zahl]], rez:[Rezeptkennung]}
-function einraeumen(z,L,ort){var W=WAF(),S=z.smi?SMI():null,Z={},R={tick:z.tick,ort:ort,n:L.length,teile:[],rez:[]},V=waffen(z);
- L.forEach(function(s){if(s.src==='boss'){if(V.indexOf(s.boss)>=0){s.src='loot';s.forgeQuality=QUALITAET;delete s.boss;delete s.story}else V.push(s.boss)}
-  if(S)R.rez=R.rez.concat(S.lerne(z,s));W.rein(z,s);if(!Z[s.def]){Z[s.def]=[s.def,0];R.teile.push(Z[s.def])}Z[s.def][1]++});if(V.length)R.boss=V;return R}
+function einraeumen(z,L,ort){var W=WAF(),S=z.smi?SMI():null,Z={},R={tick:z.tick,ort:ort,n:L.length,teile:[],rez:[]},V=waffen(z),T=null;
+ L.forEach(function(s){if(s.src==='boss'){if(V.indexOf(s.boss)>=0){s.src='loot';s.forgeQuality=QUALITAET;delete s.boss;delete s.story}else{V.push(s.boss);T=[s.boss,s.von]}}
+  if(S)R.rez=R.rez.concat(S.lerne(z,s));W.rein(z,s);if(!Z[s.def]){Z[s.def]=[s.def,0];R.teile.push(Z[s.def])}Z[s.def][1]++});if(V.length)R.boss=V;if(T){T=truhe(z,T[0],T[1],ort);if(T)R.tr=T}return R}
+// NG6: seine Truhe in die Kammer. Rückgabe {von, L:[Name]} oder null. Er selbst zählt hier noch als frei, sonst wären seine Stücke schon bei einem anderen
+function truhe(z,id,von,ort){var X=TRU();return X?X.oeffne(z,id,{von:von,ort:ort,besiegt:verzeichnis(z,false).filter(function(b){return b!==id})}):null}
+function okTr(t){return t==null||typeof t==='object'&&txt(t.von,80)&&Array.isArray(t.L)&&t.L.length>0&&t.L.length<=78&&t.L.every(function(n){return txt(n,60)})}
 // Spielstand: Kaputtes fällt einzeln weg
 function ausStand(L){return Array.isArray(L)?L.slice(0,MAX+MAXGU).filter(okS):[]}
-function okEintrag(e){return !!e&&ganz(e.tick,0,4e15)&&txt(e.ort,80)&&ganz(e.n,1,MAX+MAXGU)&&Array.isArray(e.teile)&&e.teile.length<=MAX&&e.teile.every(function(t){return Array.isArray(t)&&t.length===2&&txt(t[0],20)&&ganz(t[1],1,MAX+MAXGU)})&&Array.isArray(e.rez)&&e.rez.length<=MAX&&e.rez.every(function(r){return txt(r,60)})&&(e.boss==null||Array.isArray(e.boss)&&e.boss.length<=200&&e.boss.every(function(b){return txt(b,20)}))}
+function okEintrag(e){return !!e&&ganz(e.tick,0,4e15)&&txt(e.ort,80)&&ganz(e.n,1,MAX+MAXGU)&&Array.isArray(e.teile)&&e.teile.length<=MAX&&e.teile.every(function(t){return Array.isArray(t)&&t.length===2&&txt(t[0],20)&&ganz(t[1],1,MAX+MAXGU)})&&Array.isArray(e.rez)&&e.rez.length<=MAX&&e.rez.every(function(r){return txt(r,60)})&&(e.boss==null||Array.isArray(e.boss)&&e.boss.length<=200&&e.boss.every(function(b){return txt(b,20)}))&&okTr(e.tr)}
 
-var B={MAX:MAX,MAXGU:MAXGU,aus:aus,ok:ok,einraeumen:einraeumen,ausStand:ausStand,okEintrag:okEintrag,verzeichnis:verzeichnis,bossAus:bossAus,get AUS(){return AUS},schalter:function(v){AUS=!!v},schalter8:function(v){AUS8=!!v}};
+var B={MAX:MAX,MAXGU:MAXGU,aus:aus,ok:ok,einraeumen:einraeumen,ausStand:ausStand,okEintrag:okEintrag,verzeichnis:verzeichnis,truhe:truhe,bossAus:bossAus,get AUS(){return AUS},schalter:function(v){AUS=!!v},schalter8:function(v){AUS8=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=B;else root.AT3BEUTE=B;
 })(typeof self!=='undefined'?self:this);

@@ -70,5 +70,9 @@
 {"id":"greatpyrenees","name":"Great Pyrenees","q":3.527027027027027,"skulls":4,"kg":52,"kraft":70},
 {"id":"maremma","name":"Maremma Sheepdog","q":2.9054054054054053,"skulls":3,"kg":40,"kraft":58},
 {"id":"estrela","name":"Estrela Mountain Dog","q":2.675675675675675,"skulls":3,"kg":45,"kraft":60},
-{"id":"samoyed","name":"Samoyed","q":0.9054054054054057,"skulls":2,"kg":25,"kraft":34}
+{"id":"samoyed","name":"Samoyed","q":0.9054054054054057,"skulls":2,"kg":25,"kraft":34},
+{"id":"karelianbear","name":"Karelian Bear Dog","q":3.3108108108108105,"skulls":4,"kg":26,"kraft":48},
+{"id":"elkhound","name":"Norwegian Elkhound","q":1.6621621621621616,"skulls":2,"kg":24,"kraft":40},
+{"id":"shikoku","name":"Shikoku","q":2.7972972972972974,"skulls":3,"kg":20,"kraft":40},
+{"id":"jindo","name":"Jindo","q":1.6756756756756754,"skulls":2,"kg":19,"kraft":36}
 ]}

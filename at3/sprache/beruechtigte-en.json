@@ -4,6 +4,9 @@
   "br.vor.1": "Careful: {name} is in charge there, with {bande}. {satz} The weapon is called “{w}”, {art} with {n} dead to its credit. {k} That makes it {wort}.",
   "br.vor.2": "One more thing. {name} is running things now, helped by {bande}. {satz} You would also meet “{w}”, {art} that has finished {n} people. {k} Our scouts call this {wort}.",
   "br.vor.3": "They have a leader: {name}, and {bande} do the shouting. {satz} Win, and “{w}” comes home with you, {art} with {n} previous customers. {k} Rated: {wort}.",
+  "br.truhe.1": "And there is a chest. {name} sleeps on it. Nobody does that for spare socks.",
+  "br.truhe.2": "{name} also keeps a locked chest. Whatever is inside, the world does not have a second one.",
+  "br.truhe.3": "There is a guarded chest as well, with something in it that exists only once. The last man who asked what it was is buried next to it.",
   "art.dagger": "a dagger", "art.short": "a short sword", "art.gladius": "a gladius", "art.long": "a long sword", "art.axe": "an axe", "art.doubleaxe": "a double axe", "art.club": "a club", "art.mace": "a mace", "art.hammer": "a war hammer",
   "art.spear": "a spear", "art.trident": "a trident", "art.halberd": "a halberd", "art.greatsword": "a greatsword", "art.javelin": "a javelin", "art.throwaxe": "a throwing axe", "art.net": "a net", "art.bow": "a bow", "art.crossbow": "a crossbow"
  }
