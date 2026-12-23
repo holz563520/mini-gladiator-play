@@ -37,7 +37,8 @@ var Z={
  mudeMax:70, liegt:50,         // ab 70 zieht es nicht los, ab 50 liegt es
  mudeTempo:.35,                // so viel langsamer bei voller Müdigkeit (stier-zug.js Z.rechne „muede“)
  heuKg:10,                     // kg Heu je Einheit 'hay' im Lagerhaus
- hungerTage:2                  // ab so vielen Tagen ohne Heu zieht es keine Fuhre
+ hungerTage:2,                 // ab so vielen Tagen ohne Heu zieht es keine Fuhre
+ bockHalb:4                    // Zähler „gebockt“: bei so viel Bocken je Stunde (ST19) hält es auf jeder zweiten Fuhre den Karren auf
 };
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
@@ -94,13 +95,17 @@ function team(z,nrs){var d=D(),W=nrs.map(function(n){var t=tierVon(z,'w'+n);retu
  var F=W.length>1?paarKraft(W[0].Fz,W[1].Fz):W[0].Fz,km=W.length>1?Math.min(W[0].kmPaar,W[1].kmPaar):W[0].km,ref=W.length>1?d.mittel.kmPaar:d.mittel.km,
   last=Math.max(1,Math.round(Z.kopf*Z.jeKopf*Z.faktorLast*F/d.mittel.F)),tf=km<Z.kmMin?0:Math.min(Z.tempoMax,Math.round(1000*Z.faktorTempo*km/ref));
  return{last:last,tf:tf,km:Math.round(km*10)/10,bock:Math.round(W.reduce(function(a,w){return a+w.bock},0)/W.length*100)/100}}
+// Zähler o.b: auf wie vielen Fuhren es den Karren aufgehalten hat, höchstens einmal je Fuhre (vorher jedes Zucken aus ST19: ein Kampfstier kam in 60 Tagen auf 4.796). Los fest je Tier und Fuhre n
+function hieltAuf(t,n,bock){return mix((t.seed>>>0)^Math.imul(n+1,0x9e3779b1)^0x626f)%1000<1000*bock/(bock+Z.bockHalb)}
+// Alte Stände zählten jedes Zucken: solche Zähler (mehr als Fuhren) einmal nach dem Laden neu bestimmen (kern.js)
+function zaehlerHeil(z){if(!z.ost)return;for(var id in z.ost.t){var o=z.ost.t[id],t=o.b>o.n?tierVon(z,id):null,w=t&&zug(t,o);if(!(o.b>o.n))continue;o.b=0;if(w)for(var i=Math.max(0,o.n-5000);i<o.n;i++)if(hieltAuf(t,i,w.bock))o.b++;z.ost.q++}}
 function lebt(z,nr){return !!tierVon(z,'w'+nr)}
 function name(z,nr){var t=tierVon(z,'w'+nr);return t?String(t.name||'?').slice(0,60):'?'}
 function los(z,nrs,karre){nrs.forEach(function(n){var t=tierVon(z,'w'+n);if(!t)return;var o=eintrag(z,t.id);o.k=karre;parkLos(t)});z.ost.q++}
 // Heimkehr: fahr = Ticks auf der Straße (hin und zurück, ohne Warten am Markt; 500 Ticks = 1 Stunde). Ein Arbeitstag hat 8 Stunden Zug (ST19).
 // Müdigkeit und Einarbeitung nach den Arbeitstagen, Bocken nach den Stunden im Joch
 function heim(z,nrs,fahr){var tage=Math.max(0,(fahr|0)/4000),R=[];nrs.forEach(function(n){var t=tierVon(z,'w'+n);if(!t)return;var o=eintrag(z,t.id),w=zug(t,o),
-  aus=w?w.F.werte.ausdauer:60,b=w?Math.round(w.bock*8*tage):0;o.k=0;o.m=Math.min(100,Math.round(o.m+Z.mudeTag*tage*(1.3-aus/100)));var arb=fahr>0?Math.max(1,Math.round(Z.erfTag*tage)):0;o.e=Math.min(100,o.e+arb);if(fahr>0)o.n++;o.b+=b;      // je Arbeitstag erfTag Punkte, mindestens einer; beim Beladen abgesagt: nichts
+  aus=w?w.F.werte.ausdauer:60,b=w?Math.round(w.bock*8*tage):0;o.k=0;o.m=Math.min(100,Math.round(o.m+Z.mudeTag*tage*(1.3-aus/100)));var arb=fahr>0?Math.max(1,Math.round(Z.erfTag*tage)):0;o.e=Math.min(100,o.e+arb);if(fahr>0){if(w&&hieltAuf(t,o.n,w.bock))o.b++;o.n++}      // je Arbeitstag erfTag Punkte, mindestens einer; beim Beladen abgesagt: nichts
   R.push({id:t.id,name:t.name,bock:b,m:o.m})});if(z.ost){z.ost.q++;if(R.length)logDazu(z,{tag:tagVon(z),was:'home',tiere:R})}return R}
 
 // ── Je Spieltag (kern.js): füttern und ausruhen. Stall zuerst ──
@@ -131,7 +136,7 @@ function ausStand(d){if(!d||d.format!==STAND||!d.t||typeof d.t!=='object')return
  if(Array.isArray(d.log))u.log=JSON.parse(JSON.stringify(d.log.slice(0,MAX_LOG)));if(d.meld&&typeof d.meld==='object')u.meld=JSON.parse(JSON.stringify(d.meld));return u}
 function abdruck(u,f){if(!u)return;f(-7707);f(u.tag);var K=Object.keys(u.t).sort();f(K.length);K.forEach(function(id){f(nrVon(id));FELD.forEach(function(k){f(u.t[id][k]|0)})})}
 
-var OS={ARTEN:ARTEN,Z:Z,SUCHE:SUCHE,einstallen:einstallen,verschnitten:verschnitten,neu:neu,befehl:befehl,tag:tag,frei:frei,team:team,los:los,heim:heim,lebt:lebt,name:name,ochsen:ochsen,meld:meld,nichtImPark:nichtImPark,
+var OS={ARTEN:ARTEN,Z:Z,SUCHE:SUCHE,einstallen:einstallen,verschnitten:verschnitten,neu:neu,befehl:befehl,tag:tag,frei:frei,team:team,los:los,heim:heim,zaehlerHeil:zaehlerHeil,lebt:lebt,name:name,ochsen:ochsen,meld:meld,nichtImPark:nichtImPark,
  stand:stand,ausStand:ausStand,abdruck:abdruck,daten:D,setzeDaten:setzeDaten,rasseVon:rasseVon,get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(NODE)module.exports=OS;else root.AT3OCHSENSTALL=OS;
 })(typeof self!=='undefined'?self:this);

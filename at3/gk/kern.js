@@ -1,11 +1,11 @@
-// WAS DIE DATEI TUT: Helferkern der Globuskarte (Phase GK): nimmt Aufträge an und liefert fertige Kacheln als ImageBitmap (Alpha: Land 255, Wasser 128). Hier läuft alles Teure, nie im Hauptkern.
+// WAS DIE DATEI TUT: Helferkern der Globuskarte (Phase GK): nimmt Aufträge an und liefert fertige Kacheln als ImageBitmap (Alpha: Land 255, Wasser 128, dazwischen Licht und Bewegung, siehe licht.js). Hier läuft alles Teure, nie im Hauptkern.
 // Aufträge: start {seed, rechne, welt, probe} → erst Bilder und Farbtafel, dann (nur ein Kern, rechne) die Welt → erde · erde {erde} → bereit {lut} · kachel {key, st, x, y} → kachel {key, st, b, ms}
 //           reiche → reiche {daten} (Rechnung in reichdaten.js, nur der Kern, der die Welt gerechnet hat). Biome und ihre Bilder lädt der Kern erst, wenn eine Kachel sie braucht.
 // Jeder Kern bekommt mit erde auch das Erdraster des Spiels (welt, seed) und lädt dafür weltgen.js (Regel: echte Spielfunktionen, GK2).
 // Schalter: Die Adresszeile der Seite kommt über die eigene Adresse mit (?gk11=0 usw.). Besitzer: GK2.
 'use strict';
 const V = self.location.search, laden = (...d) => importScripts(...d.map(f => f + V)), hole = async f => { const r = await fetch(f + V); if (!r.ok) throw Error(f + ' fehlt (' + r.status + ')'); return r }, bild = async f => createImageBitmap(await (await hole(f)).blob());
-laden('gk.js', 'gelaende.js', 'relief.js', 'skizze/skizze.js', 'streu.js', 'maler.js', 'nah.js', 'wege.js');
+laden('gk.js', 'licht.js', 'gelaende.js', 'relief.js', 'skizze/skizze.js', 'streu.js', 'maler.js', 'nah.js', 'wege.js');
 let start0 = null, start = null, A = null, seed = 0; const biome = new Map(), stile = new Map();
 
 async function anfangen(d) {

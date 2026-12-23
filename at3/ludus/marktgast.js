@@ -84,7 +84,8 @@ var GLEIT=0;
 function zeigeIhn(f,erst){var o=OFFEN,e=kartEl(),cv=L4&&L4._cv&&L4._cv();if(!o||!f||!cv||o.selbst&&!erst)return;var c=L4.kamera();if(GLEIT)return;if(o.cam&&!erst&&(Math.abs(c.x-o.cam.x)>3||Math.abs(c.y-o.cam.y)>3||Math.abs(c.z-o.cam.z)>.01)){o.selbst=true;return}
  var R=cv.getBoundingClientRect(),K=e.getBoundingClientRect(),frei=K.top-R.top,breit=K.right-R.left,z=c.z,sx=(f.x-c.x)*z+c.cw/2,sy=(f.fy-c.y)*z+c.ch/2,hoch=62*z,daneben=c.cw-breit>90&&sx>breit+20;
  if((daneben?sy<c.ch-6:sy<frei-6)&&sy-hoch>2&&sx>24&&sx<c.cw-24){o.cam=c;return}
- if(frei<hoch+14&&c.cw-breit<=90)z=Math.max(.7,(frei-14)/62);var seite=frei<70*z&&c.cw-breit>90,zx=seite?breit+(c.cw-breit)/2:c.cw/2,zy=seite?c.ch/2+31*z:Math.min(frei-8,frei/2+31*z),ziel={x:f.x-(zx-c.cw/2)/z,y:f.fy-(zy-c.ch/2)/z},t0=0;
+ if(frei<hoch+14&&c.cw-breit<=90)z=Math.max(.7,(frei-14)/62);var seite=frei<70*z&&c.cw-breit>90,rand=(c.ch-frei+10)/Math.max(1,L4.H-f.fy);if(!seite&&z<rand)z=Math.max(z,Math.min(rand,(frei-14)/62));      // nah am unteren Rand des Felds: so weit heran, dass die Ansicht ihn über die Karte heben kann
+ var zx=seite?breit+(c.cw-breit)/2:c.cw/2,zy=seite?c.ch/2+31*z:Math.min(frei-8,frei/2+31*z),ziel={x:f.x-(zx-c.cw/2)/z,y:f.fy-(zy-c.ch/2)/z},t0=0;
  GLEIT=root.requestAnimationFrame(function lauf(n){if(!t0)t0=n;var u=Math.min(1,(n-t0)/320),s=u*u*(3-2*u);if(OFFEN!==o&&!(OFFEN&&OFFEN.w===o.w)){GLEIT=0;return}L4.fokus({x:c.x+(ziel.x-c.x)*s,y:c.y+(ziel.y-c.y)*s},c.z+(z-c.z)*s);if(u<1)GLEIT=root.requestAnimationFrame(lauf);else{GLEIT=0;if(OFFEN)OFFEN.cam=L4.kamera()}})}
 // Lage und Geldbeutel folgen ihm, das Porträt läuft ungestört weiter
 function auffrischen(f){var e=kartEl(),o=OFFEN;if(!o||!o.x)return;if(f&&!f.ml5)o.k=f.k;var L=f&&f.satz?null:lage(o.b,f?{st:f.st,hat:f.hat,k:f.k}:o.k?{st:'weg',k:o.k}:null,tick(),wasText),s=f&&f.satz||t(L[0],L[1]),z=e.querySelector('.mgLage'),g=e.querySelector('.mgGold');

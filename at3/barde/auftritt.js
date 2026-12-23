@@ -23,6 +23,7 @@
 // Zufallsereignis „Knock on Our Pole“ (Thomas, 23.12.2026): rund 4 % der Auftritte (POLE, davor mindestens POLERUHE andere), Bedingungen und Zählung ebenso. Szene „poleswing“ (Specht, Husky, fallendes Schild) aus ludus/barde-poleswing.js, ihre Sprechblasen stehen über dem Pfahl (oben). ?poleswing=0 aus.
 // Zufallsereignis „Hold Me (I Am Cold)“ (coldballad, Thomas, 23.12.2026): nur abends, KALT = 20 % je Auftritt, höchstens einmal am Tag, nie am selben Abend wie „Canis Cantor“, nie vor einem neuen Kampflied oder nach einem Todesfall. Auch ohne Ton. Gewürfelt wird vor dem Hund. Zählt bei der Besetzung nicht mit.
 //   Szene mit Windspiel und Eule in ludus/barde-coldballad.js, Zeitplan über lied.ab. ?bdcold=0 aus (dann kommt das Lied nicht).
+// Zufallsereignis „Dogs on a Chain“ (BD26, Thomas, 23.12.2026): rund 5 % der Auftritte (BATTLE, davor mindestens BATTLERUHE andere), Bedingungen und Zählung ebenso. Ein Passant (wer 'P') rappt gegen die drei, Szene ludus/barde-battle.js. ?bdbattle=0 aus.
 // Gast (BG9, barde/boss-auftritt.js): gast(o) meldet den Boss am Pfosten an. Singt er (A.gast), heißt er in werJetzt 'X', Tullius steht in der Besetzung und spielt nur. Ohne Anmeldung (GA leer) läuft hier jeder Weg wie vorher.
 // Leistung: gesungen wird in der Bildschleife (nur dann läuft sie), sonst zweimal je Sekunde ein kurzer Blick. Nichts im Spielstand. Texte: sprache/barde-en.json „auftritt“. Notausschalter ?bd5=0, ?bd=0.
 (function(root){
@@ -40,7 +41,7 @@ function waehle(L,mal,zuletzt){var k=letzterKampf(L),K,n=0;if(k&&!mal[k.id])retu
 // Zeitplan eines Lieds ohne Ton (ms): ein Takt Vorspiel, dann Zeile an Zeile
 // Ohne Ton braucht auch die Szene ihre Zeit: NACH = zusätzliche Takte nach einer Zeile (mit Ton stehen sie im Klangstil)
 var NACH={noblebird:{5:2,7:1},bowlblues:{vor:5,0:2,1:2,2:2,3:6,5:9.5},poleswing:{vor:5,7:8,11:7},sausagetango:{vor:2,8:8,9:1}};      // vor = zusätzliche Takte Vorspiel
-var SZENENZEILEN={noblebird:8,bowlblues:6,poleswing:12,sausagetango:10,coldballad:10};
+var SZENENZEILEN={noblebird:8,bowlblues:6,poleswing:12,sausagetango:10,coldballad:10,streetbattle:41};
 function plan(l){var s=60000/(l.bpm||100);if(l.ab){var Y=l.zeilen.map(function(z,i){var a=l.ab[i]*s;return{ab:a,bis:a+z.takte*4*s,s:z.schlag.map(function(b){return a+b*s}),v:z.silben}});return{s:s,z:Y,dauer:Y[Y.length-1].bis}}      // feste Schläge je Zeile (coldballad)
  var N=NACH[l.id]&&l.zeilen.length===SZENENZEILEN[l.id]&&NACH[l.id]||{},t=4*s*(1+(N.vor||0)),Z=l.zeilen.map(function(z,i){var a=t;t+=((z.takte||2)+(N[i]||0))*4*s;return{ab:a,bis:t,s:z.schlag.map(function(b){return a+b*s}),v:z.silben}});return{s:s,z:Z,dauer:t}}
 function weit(x){return/[ao]/.test(x)?1:/[eiy]/.test(x)?.5:.35}
@@ -51,7 +52,7 @@ function restTakt(P,t){var T=4*P.s,r=T-(t%T);return r<300?r+T:r}
 // Lautstärke: Barde im Feld, Betrachter schwebt je nach Zoom höher oder tiefer
 function laut(dx,dy,z){var h=260/Math.max(.05,z),e=(dx*dx+dy*dy+h*h)/(460*460);return 1/(1+e)}
 // ── Zu dritt (BD13), reine Rechnung. r() = Zufall 0 bis 1 ──
-var ALLE=['T','G','D'],SOLL=[.6,.28,.12],EIGEN=[.66,.34],GROSS=4,VERSCHLAFEN=.25,DOESEN=.55,MEDICUS=.08,MEDICUSRUHE=8,VOGEL=.27,VOGELRUHE=3,BLUES=.07,BLUESRUHE=8,POLE=.066,POLERUHE=5,TANGO=.082,TANGORUHE=8;      // MEDICUS: Anteil der Auftritte, davor mindestens MEDICUSRUHE andere
+var ALLE=['T','G','D'],SOLL=[.6,.28,.12],EIGEN=[.66,.34],GROSS=4,VERSCHLAFEN=.25,DOESEN=.55,MEDICUS=.08,MEDICUSRUHE=8,VOGEL=.27,VOGELRUHE=3,BLUES=.07,BLUESRUHE=8,POLE=.066,POLERUHE=5,TANGO=.082,TANGORUHE=8,BATTLE=.1,BATTLERUHE=6;      // MEDICUS: Anteil der Auftritte, davor mindestens MEDICUSRUHE andere
 // Ziehung mit Gedächtnis: was bisher zu selten kam, kommt eher. zahl = wie oft jede Möglichkeit schon dran war → Nummer
 function ziehe(soll,zahl,r){var n=4,i,s=0,x,W;for(i=0;i<soll.length;i++)n+=zahl[i]||0;W=soll.map(function(p,i){var g=Math.max(.03,p*n-(zahl[i]||0));s+=g;return g});x=r()*s;for(i=0;i<W.length-1&&x>=W[i];i++)x-=W[i];return i}
 function eigenerTot(m){return(m.wir||[]).some(function(p){return p[2]})}
@@ -80,7 +81,8 @@ function vogel(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>
 function blues(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=BLUESRUHE&&r()<BLUES}
 function pole(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=POLERUHE&&r()<POLE}
 function tango(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=TANGORUHE&&r()<TANGO}
-var REIN={kaltKommt:kaltKommt,KALT:KALT,tango:tango,TANGO:TANGO,TANGORUHE:TANGORUHE,pole:pole,POLE:POLE,POLERUHE:POLERUHE,blues:blues,BLUES:BLUES,BLUESRUHE:BLUESRUHE,vogel:vogel,VOGEL:VOGEL,VOGELRUHE:VOGELRUHE,hundKommt:hundKommt,HUND:HUND,medicus:medicus,MEDICUS:MEDICUS,MEDICUSRUHE:MEDICUSRUHE,ziehe:ziehe,programm:programm,wer:wer,verschlafe:verschlafe,saenger:saenger,gross:gross,lageAus:lageAus,SOLL:SOLL,waehle:waehle,plan:plan,stelle:stelle,restTakt:restTakt,laut:laut,letzterKampf:letzterKampf,MAL:MAL,PAUSE:PAUSE};
+function battle(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=BATTLERUHE&&r()<BATTLE}
+var REIN={battle:battle,BATTLE:BATTLE,BATTLERUHE:BATTLERUHE,kaltKommt:kaltKommt,KALT:KALT,tango:tango,TANGO:TANGO,TANGORUHE:TANGORUHE,pole:pole,POLE:POLE,POLERUHE:POLERUHE,blues:blues,BLUES:BLUES,BLUESRUHE:BLUESRUHE,vogel:vogel,VOGEL:VOGEL,VOGELRUHE:VOGELRUHE,hundKommt:hundKommt,HUND:HUND,medicus:medicus,MEDICUS:MEDICUS,MEDICUSRUHE:MEDICUSRUHE,ziehe:ziehe,programm:programm,wer:wer,verschlafe:verschlafe,saenger:saenger,gross:gross,lageAus:lageAus,SOLL:SOLL,waehle:waehle,plan:plan,stelle:stelle,restTakt:restTakt,laut:laut,letzterKampf:letzterKampf,MAL:MAL,PAUSE:PAUSE};
 if(typeof module!=='undefined'&&module.exports){module.exports=REIN;return}
 
 var D=root.document,B=root.L4BARDE,L4=root.L4,SKRIPT=D.currentScript&&D.currentScript.src||'',HIER=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),Q=(SKRIPT.match(/\?v=[^&#]+/)||[''])[0];
@@ -90,7 +92,7 @@ function zf(a,b){return a+Math.random()*(b-a)}      // nur Darstellung
 var M={lieder:0,abbruch:0,fehler:'',n:0,ms:0,max:0,grund:''};
 var DAT=null,TX=null,GEDICHT={},ALT=null,MAL_={},ZULETZT=null,LEER=0,KARTE=false,STUMM=null,DOCH=null,WUNSCH=null,HATTE=0;
 var Z={ph:'pause',t:0,m:null,lied:null,P:null,ton:false,ab:0,zeile:-2,nr:0,start:0,bereit:null},NAECHST=null,MECKER=0,REST=null,STILL='',HOLT=0,FRAGT=0,LAUT=-1;
-var ALLEIN=/[?&]bd13=0(?![0-9])/.test(root.location.search||''),REP=null,MEL=null,ZAHL=[0,0,0],EIGENE=[0,0],EIG=[],STILE=[],EINSCHUB=[],VOR=null,SEITDOK=0,SEITVOGEL=0,SEITBLUES=0,SEITPOLE=0,SEITTANGO=0,DOK=null,OHNETANGO=/[?&]bdtango=0(?![0-9])/.test(root.location.search||''),OHNEPOLE=/[?&]poleswing=0(?![0-9])/.test(root.location.search||''),OHNEBLUES=/[?&]bdblues=0(?![0-9])/.test(root.location.search||''),OHNEVOGEL=/[?&]bdvogel=0(?![0-9])/.test(root.location.search||''),OHNEDOK=/[?&]bd(25|17)=0(?![0-9])/.test(root.location.search||'');      // VOR: schon gewählter nächster Auftritt
+var ALLEIN=/[?&]bd13=0(?![0-9])/.test(root.location.search||''),REP=null,MEL=null,ZAHL=[0,0,0],EIGENE=[0,0],EIG=[],STILE=[],EINSCHUB=[],VOR=null,SEITDOK=0,SEITVOGEL=0,SEITBLUES=0,SEITPOLE=0,SEITTANGO=0,SEITBATTLE=0,OHNEBATTLE=/[?&]bd(battle|17)=0(?![0-9])/.test(root.location.search||''),DOK=null,OHNETANGO=/[?&]bdtango=0(?![0-9])/.test(root.location.search||''),OHNEPOLE=/[?&]poleswing=0(?![0-9])/.test(root.location.search||''),OHNEBLUES=/[?&]bdblues=0(?![0-9])/.test(root.location.search||''),OHNEVOGEL=/[?&]bdvogel=0(?![0-9])/.test(root.location.search||''),OHNEDOK=/[?&]bd(25|17)=0(?![0-9])/.test(root.location.search||'');      // VOR: schon gewählter nächster Auftritt
 
 var GA=null;      // BG9: der Gast, siehe barde/boss-auftritt.js
 function karteAuf(){return KARTE||!!GA&&GA.karteOffen()}
@@ -145,7 +147,7 @@ var MITTE={x:890,y:1412},MIT=false,OBEN=null;      // OBEN: Blase über der Szen
 function figur(k){return k==='T'?B:root.L4BARDETRIO[k]}
 function stumm(){B.blase('');if(GA)GA.blase('');if(REP){figur('G').blase('');figur('D').blase('')}if(MIT){MIT=false;L4.zeige(MITTE,null)}if(OBEN){L4.zeige(OBEN,null);OBEN=null}if(DOK)DOK.blase(null)}
 function mitteFern(){var k=L4.kamera();return Math.abs(k.x-MITTE.x)>k.cw/2/k.z-60&&sieht(GA.ort)}      // man schaut auf den Gast, die Mitte der Barden liegt am Bildrand
-function redet(W,x,ms){var o;if(REP)stumm();if(SZ&&SZ.oben){OBEN=SZ.oben;o=platz(OBEN.x,150,.5);o.ms=ms;L4.zeige(OBEN,x,o)}else if(W.length>1&&W.indexOf('X')>=0&&mitteFern())GA.blase(x,ms,platz(GA.ort.x,128,.5));else if(W.length>1){MIT=true;o=platz(MITTE.x,150,.5);o.ms=ms;L4.zeige(MITTE,x,o)}else if(W[0]==='X')GA.blase(x,ms,platz(GA.ort.x,128,.5));else if(W[0]==='M'&&DOK){o=platz(DOK.kopf.x-8,112,.9);DOK.blase(x,ms,o)}else if(W[0]==='G')figur('G').blase(x,ms,platz(figur('G').ort.x+5,88,.1));else if(W[0]==='D')figur('D').blase(x,ms,platz(figur('D').ort.x,128,.5));else{o=platz(B.ort.x-6,128,.72);o.bei=Math.max(.12,Math.min(.88,o.bei));B.blase(x,ms,o)}}
+function redet(W,x,ms){var o;if(REP)stumm();if(SZ&&SZ.oben){OBEN=SZ.oben;o=platz(OBEN.x,150,.5);o.ms=ms;L4.zeige(OBEN,x,o)}else if(W.length>1&&W.indexOf('X')>=0&&mitteFern())GA.blase(x,ms,platz(GA.ort.x,128,.5));else if(W.length>1){MIT=true;o=platz(MITTE.x,150,.5);o.ms=ms;L4.zeige(MITTE,x,o)}else if(W[0]==='X')GA.blase(x,ms,platz(GA.ort.x,128,.5));else if(W[0]==='M'&&DOK){o=platz(DOK.kopf.x-8,112,.9);DOK.blase(x,ms,o)}else if(W[0]==='P'){OBEN=SZ&&SZ.kopf||{x:850,y:1494};o=platz(OBEN.x,112,.85);o.ms=ms;L4.zeige(OBEN,x,o)}else if(W[0]==='G')figur('G').blase(x,ms,platz(figur('G').ort.x+5,88,.1));else if(W[0]==='D')figur('D').blase(x,ms,platz(figur('D').ort.x,128,.5));else{o=platz(B.ort.x-6,128,.72);o.bei=Math.max(.12,Math.min(.88,o.bei));B.blase(x,ms,o)}}
 function rede(x,ms){redet(['T'],x,ms)}
 function sag(k,ms,w){var L=TX&&TX[k];if(!L||!L.length||karteAuf())return;var i=Math.floor(Math.random()*L.length);if(i===sag[k])i=(i+1)%L.length;sag[k]=i;redet([w||'T'],L[i],ms)}
 function pause(t,ms){phase('pause',t);NAECHST=t+(ms==null?zf(PAUSE[0],PAUSE[1]):ms)}
@@ -161,6 +163,7 @@ function auftritt(m,wunsch){var frei=!wunsch&&!m&&!(GA&&GA.premiere()),P=wunsch|
  else if(frei&&!OHNEBLUES&&blues(P,!!P.m&&!MAL_[P.m.id],lageJetzt(),SEITBLUES,zufall)&&REP.lied('bowlblues',1))P={m:null,eigen:true,id:'bowlblues',n:3};
  else if(frei&&!OHNEPOLE&&pole(P,!!P.m&&!MAL_[P.m.id],lageJetzt(),SEITPOLE,zufall)&&REP.lied('poleswing',1))P={m:null,eigen:true,id:'poleswing',n:3};
  else if(frei&&!OHNETANGO&&tango(P,!!P.m&&!MAL_[P.m.id],lageJetzt(),SEITTANGO,zufall)&&REP.lied('sausagetango',1))P={m:null,eigen:true,id:'sausagetango',n:3};
+ else if(frei&&!OHNEBATTLE&&battle(P,!!P.m&&!MAL_[P.m.id],lageJetzt(),SEITBATTLE,zufall)&&REP.lied('streetbattle',1))P={m:null,eigen:true,id:'streetbattle',n:3};
  else if(frei&&!OHNEKALT&&kaltKommt(!!P.m&&!MAL_[P.m.id],lageJetzt(),KALTTAG===heute(),HUNDTAG===heute(),zufall)&&REP.lied('coldballad',1))P={m:null,eigen:true,id:'coldballad',n:3};
  if(P.eigen){x=lageJetzt();x.stimmen=P.n;id=P.id||REP.waehle(x,Math.floor(zufall()*1e9));l=id&&REP.lied(id,seed()+'|'+heute(),x);if(l)P.m={nr:-(++LEER),id:'eigen-'+id,tag:heute(),art:'eigen',eigen:id,rang:5,titel:l.titel,sieg:null,sk:0,wir:[],die:[],taten:[],w:{}}}
  if(!l){if(!P.m)P.m=ohneAnlass();G=gedicht(P.m);if(!G)return null;P.eigen=false;
@@ -173,7 +176,7 @@ function gastFehlt(A){return!!(A&&A.gast&&(!GA||GA.da()!==A.gast))}
 // Wer nicht singt: schlafen von Anfang an, mitten im Lied einnicken, zuhören oder meckern. Zu zweit schläft der Dritte immer und schnarcht
 function nebenrollen(V,S){var l=V.lied,n=l.zeilen.length,A={band:S,spielt:saenger(l),aus:V.aus,verpasst:V.n,zu:{},werkzeug:spieler(l),medicus:!!l.medicus,traum:l.id==='playagain'||l.id==='saintdormius'||l.melodie==='wild-langeweile'};
  ALLE.forEach(function(k){if(S.indexOf(k)>=0)return;var x=zufall();A.zu[k]=S.length===2||x<DOESEN?-1:x<DOESEN+.25?1+Math.floor(zufall()*(n-2)):x<DOESEN+.33?'meckern':n});return A}
-function zaehle(m,l,A){if(GA)GA.zaehle(!!A.gast);SEITDOK=l.medicus?0:SEITDOK+1;SEITVOGEL=l.id==='noblebird'?0:SEITVOGEL+1;SEITBLUES=l.id==='bowlblues'?0:SEITBLUES+1;SEITPOLE=l.id==='poleswing'?0:SEITPOLE+1;SEITTANGO=l.id==='sausagetango'?0:SEITTANGO+1;if(l.id==='coldballad')KALTTAG=heute();if(!SZENEN[l.id]){ZAHL[(A.zahl||A.band.length)-1]++;EIGENE[m.eigen?1:0]++}if(m.eigen)EIG=EIG.filter(function(x){return x!==m.eigen}).concat(m.eigen).slice(-40);if(m.eigen)EINSCHUB=EINSCHUB.concat(l.paare).slice(-40);if(l.stil)STILE=STILE.concat({stil:l.stil,melodie:l.melodie,paare:l.paare}).slice(-24)}
+function zaehle(m,l,A){if(GA)GA.zaehle(!!A.gast);SEITDOK=l.medicus?0:SEITDOK+1;SEITVOGEL=l.id==='noblebird'?0:SEITVOGEL+1;SEITBLUES=l.id==='bowlblues'?0:SEITBLUES+1;SEITPOLE=l.id==='poleswing'?0:SEITPOLE+1;SEITTANGO=l.id==='sausagetango'?0:SEITTANGO+1;SEITBATTLE=l.id==='streetbattle'?0:SEITBATTLE+1;if(l.id==='coldballad')KALTTAG=heute();if(!SZENEN[l.id]){ZAHL[(A.zahl||A.band.length)-1]++;EIGENE[m.eigen?1:0]++}if(m.eigen)EIG=EIG.filter(function(x){return x!==m.eigen}).concat(m.eigen).slice(-40);if(m.eigen)EINSCHUB=EINSCHUB.concat(l.paare).slice(-40);if(l.stil)STILE=STILE.concat({stil:l.stil,melodie:l.melodie,paare:l.paare}).slice(-24)}
 function schlaeft(k){return figur(k).lage().haltung==='schlafen'}
 function stelleHin(k,n,art){if(!istSchon(k,n))figur(k).haltung(n,k==='T'&&n==='meckern'?4800:null,art)}
 function istSchon(k,n){var h=figur(k).lage().haltung;return h===n||n==='schlafen'&&h==='schlafen'}
@@ -193,9 +196,9 @@ var WZ='';
 // Der Medicus kommt, während sie stimmen
 function doktor(sofort){if(root.L4DOKTANZ)DOK=root.L4DOKTANZ;if(DOK){DOK.komm(sofort);return}skript('../ludus/doktor-tanz.js','L4DOKTANZ').then(function(d){DOK=d||null;if(DOK&&Z.auf&&Z.auf.medicus&&(Z.ph==='stimmen'||Z.ph==='singen'))DOK.komm(sofort)},function(){})}
 // Lied mit eigener Szene: laden, je Bild führen, danach aufräumen
-var SZENEN={noblebird:['../ludus/barde-vogel.js','L4BARDEVOGEL',/[?&]bdvogel=0(?![0-9])/],bowlblues:['../ludus/barde-bowlblues.js','L4BARDEBLUES',/[?&]bdblues=0(?![0-9])/],poleswing:['../ludus/barde-poleswing.js','L4BARDEPOLESWING',/[?&]poleswing=0(?![0-9])/],sausagetango:['../ludus/barde-sausagetango.js','L4BARDETANGO',/[?&]bdtango=0(?![0-9])/],coldballad:['../ludus/barde-coldballad.js','L4BARDECOLD',/[?&]bdcold=0(?![0-9])/]},SZ=null;
-function szene(l,A){var s=SZENEN[l.id];SZ=null;if(!s||!A||l.zeilen.length!==SZENENZEILEN[l.id]||A.band.indexOf('T')<0||!B.szene||s[2].test(root.location.search||''))return;skript(s[0],s[1]).then(function(m){if(m&&Z.lied===l)return m.laden().then(function(ok){if(ok&&Z.lied===l&&(Z.ph==='stimmen'||Z.ph==='singen')){SZ=m;if(m.vorher)m.vorher(Z.ab>0||Z.ph==='singen')}})},function(){})}
-function szeneFuehren(t,l){var P=Z.P;if(!Z.ton&&!P.z0)P.z0=P.z.map(function(z){return z.ab/1000});SZ.fuehre(Z.ton?{t:l.t,z0:l.zeile0,bpm:l.bpm,mund:l.mund,stimmen:l.stimmen,tiere:l.tiere,blase:!karteAuf()}:{t:(t-Z.start)/1000,z0:P.z0,bpm:60000/P.s,mund:l.mund,blase:!karteAuf()})}
+var SZENEN={noblebird:['../ludus/barde-vogel.js','L4BARDEVOGEL',/[?&]bdvogel=0(?![0-9])/],bowlblues:['../ludus/barde-bowlblues.js','L4BARDEBLUES',/[?&]bdblues=0(?![0-9])/],poleswing:['../ludus/barde-poleswing.js','L4BARDEPOLESWING',/[?&]poleswing=0(?![0-9])/],sausagetango:['../ludus/barde-sausagetango.js','L4BARDETANGO',/[?&]bdtango=0(?![0-9])/],coldballad:['../ludus/barde-coldballad.js','L4BARDECOLD',/[?&]bdcold=0(?![0-9])/],streetbattle:['../ludus/barde-battle.js','L4BARDEBATTLE',/[?&]bdbattle=0(?![0-9])/]},SZ=null;
+function szene(l,A){var s=SZENEN[l.id];SZ=null;if(!s||!A||l.zeilen.length!==SZENENZEILEN[l.id]||A.band.indexOf('T')<0||!B.szene||s[2].test(root.location.search||''))return;skript(s[0],s[1]).then(function(m){if(m&&Z.lied===l)return m.laden().then(function(ok){if(ok&&Z.lied===l&&(Z.ph==='stimmen'||Z.ph==='singen')){SZ=m;if(m.wer)m.wer(l.passant);if(m.vorher)m.vorher(Z.ab>0||Z.ph==='singen')}})},function(){})}
+function szeneFuehren(t,l){var P=Z.P;if(!Z.ton&&!P.z0)P.z0=P.z.map(function(z){return z.ab/1000});SZ.fuehre(Z.ton?{t:l.t,z0:l.zeile0,bpm:l.bpm,mund:l.mund,stimmen:l.stimmen,tiere:l.tiere,schlaege:l.schlaege,lied:Z.lied,blase:!karteAuf()}:{t:(t-Z.start)/1000,z0:P.z0,bpm:60000/P.s,mund:l.mund,lied:Z.lied,blase:!karteAuf()})}
 // Was die Tiere der Szene rufen, solange keine Zeile gesungen wird (nur Szenen mit ruf)
 var TIER=null;function tierruf(){var r=karteAuf()?null:SZ.ruf();if(r&&!r[3])r=null;if((r&&r[0])===TIER)return;TIER=r&&r[0];if(r)redet(['T'],r[0],Math.max(500,r[1]*Z.P.s))}
 function szeneWeg(ende){TIER=null;if(!SZ)return;if(ende)SZ.ende();else{SZ.weg();SZ=null}}

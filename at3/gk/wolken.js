@@ -21,9 +21,10 @@ vec3 wolken(vec3 g, vec2 ort, float wasser){if(wolkenDa<=0.)return g;
 if(wasser>.5){float pz=exp2(floor(log2(px)+.01));vec2 e=mo<1.?floor(gl_FragCoord.xy):floor(ort/pz+.001),z=vec2(floor(e.x/5.),floor(e.y/2.));z=mod(z,4096.);if(textureLod(wolkenRausch,ort/600.*exp2(floor(wolkenGr))*2.+vec2(uhr*.006,0.),0.).g>.58&&mod(e.y,2.)<1.&&fract(sin(dot(z,vec2(12.98,78.23)))*43758.5+uhr*.22)>.93)g*=1.16;}
 if(wolkenDa>.02&&wolke(ort-amBild(vec2(9.,13.))*(mo<1.?.6:1.))*al*wolkenDa>bay()*.75+.2)g*=vec3(.68,.72,.8);return g;}`,
   werte: k => k.wolken.werte(),
-  huelle: { hoehe: 1.018, da: k => k.wolken.da() > .02, glsl: GLSL + `
+  // Abend- und Nachtfarben: derselbe Ton der Stunde wie auf dem Land (GK50, licht.js); ohne ihn (?gk50=0) wie bisher
+  huelle: { hoehe: 1.018, da: k => k.wolken.da() > .02, werte: k => ({ ...k.wolken.werte(), ...k.licht?.werte?.() }), get glsl() { return (GK.licht?.glsl || 'vec4 lichtBei(){return vec4(1.);}vec3 lichtTon(vec3 g,vec4 L){return g;}') + GLSL + `
 vec4 wolkenHuelle(vec2 ort, float s, float rand){float d=wolke(ort);if(d*wolkenDa*(1.-rand)<=bay()*.7+.12)return vec4(0.);float o=wolke(ort+amBild(vec2(-3.,-4.))),u2=wolke(ort+amBild(vec2(2.,5.)));
-vec3 h=u2<.45?vec3(.62,.72,.8):o<.6?vec3(1.):d>.9?vec3(.93,.95,.95):vec3(.82,.88,.91);return vec4(h*mix(vec3(.5,.6,.72),vec3(1.),clamp(s*1.35-.45,0.,1.)),1.);}` } });
+vec3 h=u2<.45?vec3(.62,.72,.8):o<.6?vec3(1.):d>.9?vec3(.93,.95,.95):vec3(.82,.88,.91);return vec4(lichtTon(h*mix(vec3(.5,.6,.72),vec3(1.),clamp(s*1.35-.45,0.,1.)),lichtBei()),1.);}` } } });
 
 GK.teil('wolken', k => {
   let soll = /[?&]gk1w=0\b/.test(location.search) ? 0 : 1, da = soll;

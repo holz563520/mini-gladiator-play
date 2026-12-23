@@ -10,7 +10,7 @@
 // · Kleinkram: aus echten Kills der Stücke in Kammer und am Stand (Sand mit Blut, Zahn, Fang, Locke, Splitter einer abgekämpften Klinge); jedes Ereignis gibt höchstens ein Stück, verkauft ist verkauft (kk).
 //   Jeder Besucher schaut einmal (schritt, einmal je Spielstunde nach den Köpfen), Fans am liebsten Kram ihres Lieblings (doppeltes Schild). Gold in z.bau.gold, daheim vermerkt wie jeder Kauf.
 // Spielstand z.fan (optional): {format, bes:[Besucher, die geschaut haben], kk:[verkaufte Kleinkram-Schlüssel], log:[Verkäufe, neueste zuerst], erl: Gold für Kleinkram, n, gold: Fanverkäufe von Waffen, v}.
-// Kerne: Rechnung nur im Weltkern; zeilen, zettelHtml und ansicht auch im Hauptkern (ludus/staende.js lädt die Datei). Kosten: Kandidaten und Vorrat einmal je Spieltag, sonst ein Blick je Stunde.
+// Kerne: Rechnung nur im Weltkern; zeilen, zettelHtml und ansicht auch im Hauptkern (ludus/staende.js lädt die Datei). Kosten: Kandidaten einmal je Spieltag, Vorrat höchstens einmal je Stunde und Verkauf, nur wenn jemand schaut.
 // Kein Math.random. Alle Zahlen sind Vorschläge (Regel 11, Z unten). Notausschalter ?mv6=0 und ?mv=0: keine Fans, kein Kleinkram, Waffenstand wie nach MV12; z.fan bleibt gespeichert.
 (function(root){
 'use strict';
@@ -103,10 +103,10 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function zettelHtml(zt,T){T=T||TX;return '<div class="mv6zettel'+(zt&&zt.sw?' mv6sw':'')+'">'+zeilen(zt,T).map(function(z){var t=esc(z.t);if(z.art==='schwindel'&&zt.wahr)t=t.replace(esc(zt.wahr),'<s>'+esc(zt.wahr)+'</s>');return '<p class="mv6'+z.art+'">'+t+'</p>'}).join('')+'</div>'}
 
 // ── Kleinkram aus echten Kills ──
-var VC=typeof WeakMap==='function'?new WeakMap():null;
+// Kein Merker je Tag: neue Ware und neue Kills zählen sofort, sonst käme nach dem Laden etwas anderes heraus. schritt() rechnet die Liste je Stunde einmal und nach jedem Verkauf neu
 function verkauftSet(F){if(!F.kkS||F.kkS.n!==F.kk.length){F.kkS={n:F.kk.length,m:Object.create(null)};F.kk.forEach(function(k){F.kkS.m[k]=1})}return F.kkS.m}
 function stufe(s){var H=GES();return H&&s.story?H.stufe(s.story.kills|0):0}
-function vorrat(z,d){var c=VC&&VC.get(z),F=z.fan;if(c&&c.d===d&&c.kk===(F?F.kk.length:0))return c.L;var V=F?verkauftSet(F):{},L=[];
+function vorrat(z){var F=z.fan,V=F?verkauftSet(F):{},L=[];
  function nimm(s){var h=s.story;if(!h||!h.events)return;var st=stufe(s);
   h.events.forEach(function(e){if(!KILL[e.key])return;var w=e.w||{},key=String(s.id+':'+e.day+':'+(w.o||w.a||w.n||'x')).slice(0,60);if(V[key])return;
    var A=e.key==='many'||!w.o&&!w.a?['sand']:w.a?['sand','fang']:['sand','zahn','locke'],art=A[hs(key)%A.length];
@@ -114,27 +114,27 @@ function vorrat(z,d){var c=VC&&VC.get(z),F=z.fan;if(c&&c.d===d&&c.kk===(F?F.kk.l
   if(s.kind==='weapon'&&(h.kills|0)>0&&s.durability/(s.maxDurability||1)<.25){var key=String(s.id+':chip').slice(0,60),o=h.owners&&h.owners.length?h.owners[h.owners.length-1]:null;
    if(!V[key])L.push({key:key,art:'splitter',t:o?txt(o.name,80):'',o:'',a:'',n:h.kills|0,ort:'',tag:h.events.length?h.events[0].day|0:0,w:h.name||'',def:s.def,schild:Math.max(1,Math.round(Z.klein.preis.splitter*(1+Z.klein.stufe*st)))})}}
  (z.wk&&z.wk.teile||[]).forEach(nimm);(z.wv&&z.wv.teile||[]).forEach(function(p){nimm(p.s)});
- L.sort(function(a,b){return b.tag-a.tag||(a.key<b.key?-1:a.key>b.key?1:0)});L=L.slice(0,Z.klein.max);if(VC)VC.set(z,{d:d,kk:F?F.kk.length:0,L:L});return L}
+ L.sort(function(a,b){return b.tag-a.tag||(a.key<b.key?-1:a.key>b.key?1:0)});return L.slice(0,Z.klein.max)}
 function kleinName(x,T){T=T||TX;return f_(T,'klein.'+x.art,{o:x.o,a:x.a,tier:x.o?x.o+' the '+x.a:'a '+x.a,t:x.t||f_(T,'jemand'),ort:x.ort||f_(T,'arena'),tag:x.tag,w:x.w?'“'+x.w+'”':'the '+(f_(T,'def.'+x.def)||x.def),n:x.n})}
 // Ein Besucher schaut einmal nach dem Kleinkram, zu seiner Stunde (wie koepfe.js)
-function kleinKauf(z,b,d){var F=z.fan,L=vorrat(z,d);if(!L.length)return false;var fav=b.fav&&b.art==='fan'?b.fav.n:'',Q=L.map(function(x){return{x:x,v:x.schild*(fav&&x.t===fav?Z.klein.fan:1)}}).filter(function(q){return q.v<=b.beutel});if(!Q.length)return false;
+function kleinKauf(z,b,d,L){var F=z.fan;if(!L.length)return false;var fav=b.fav&&b.art==='fan'?b.fav.n:'',Q=L.map(function(x){return{x:x,v:x.schild*(fav&&x.t===fav?Z.klein.fan:1)}}).filter(function(q){return q.v<=b.beutel});if(!Q.length)return false;
  var eig=fav?Q.filter(function(q){return q.x.t===fav}):[],q=eig.length?eig[0]:Q[zz(seedVon(z)^0x6b1e,b.nr,d)%Q.length],gold=q.v,h=null,FE=FEI();
  if(FE){h=FE.handel({schild:q.v,seed:seedVon(z),tag:d,kunde:b.ort+':'+b.pid,stueck:'tr:'+q.x.key,art:b.art,beutel:b.beutel});if(h.ausgang==='geplatzt'||!G(h.preis,1,b.beutel))return false;gold=h.preis}
  if(!z.bau&&BAU())z.bau=BAU().neu();if(!z.bau)return false;
- F.kk.push(q.x.key);while(F.kk.length>Z.klein.kk)F.kk.shift();if(z.wv)z.wv.z++;z.bau.gold+=gold;z.bau.zaehler++;F.erl+=gold;
+ F.kk.push(q.x.key);while(F.kk.length>Z.klein.kk)F.kk.shift();F.kkS=null;if(z.wv)z.wv.z++;z.bau.gold+=gold;z.bau.zaehler++;F.erl+=gold;
  MR().gekauft(z,b.nr,[{id:('trinket:'+q.x.key).slice(0,60),def:'trinket',q:0,gold:gold,name:KN[q.x.art]+(q.x.o?' of '+q.x.o:'')}]);
  logge(F,{tag:d,wer:txt(b.name,80),art:b.art,heim:b.ort,pid:b.pid,was:'klein',x:q.x,schild:q.v,gold:gold,fav:fav||undefined,handel:h||undefined});return true}
 function logge(F,e){F.log.unshift(e);while(F.log.length>Z.log)F.log.pop();F.v++}
 // Einmal je Spielstunde (kern.js, nach den Köpfen)
-function schritt(z){var m=MR();if(AUS||!z.mr||!m||!z.wv)return;var F=z.fan,L=m.marktBesucher(z),da={},d=tagVon(z);if(!F&&!L.length)return;F=fanVon(z);
+function schritt(z){var V=null,m=MR();if(AUS||!z.mr||!m||!z.wv)return;var F=z.fan,L=m.marktBesucher(z),da={},d=tagVon(z);if(!F&&!L.length)return;F=fanVon(z);
  L.forEach(function(b){da[b.nr]=1});F.bes=F.bes.filter(function(n){return da[n]});
  L.forEach(function(b){if(b.stand!==1||F.bes.indexOf(b.nr)>=0||!m.amMarkt(z,b.nr)||m.aufenthalt({k:b.ort,pid:b.pid},b.an).um>z.tick)return;F.bes.push(b.nr);
-  if(zz(seedVon(z)^0x6b1f,b.nr,d)%100<(Z.klein.kunden[b.art]|0)&&kleinKauf(z,b,d)&&z.gla)z.gla.zaehler++})}
+  if(zz(seedVon(z)^0x6b1f,b.nr,d)%100<(Z.klein.kunden[b.art]|0)&&kleinKauf(z,b,d,V||(V=vorrat(z)))){V=null;if(z.gla)z.gla.zaehler++}})}
 // Aus waffenstand.js: ein Fan hat ein Stück gekauft (q = Zeile im Protokoll des Stands, zt = Zettel)
 function verkauft(z,k,q,zt){var F=fanVon(z);F.n++;F.gold+=q.gold;logge(F,{tag:q.tag,wer:k.name,art:'fan',heim:k.heim,pid:k.pid,was:'stueck',id:q.id,def:q.def,sn:q.sn,schild:q.sch,normal:q.np,gold:q.gold,fav:k.fav.n,trauer:zt.tot!=null?1:undefined,sw:zt.sw||undefined,zt:zt,handel:k.handel?{ausgang:k.handel.ausgang,schild:k.handel.schild,preis:k.handel.preis}:undefined})}
 
 // ── Auskunft (waffenstand.daten → kunden.js → ludus/staende.js) ──
-function daten(z){if(AUS)return null;var F=z.fan,d=tagVon(z);return{klein:vorrat(z,d).slice(0,Z.klein.zeigen),log:F?kopie(F.log.slice(0,12)):[],erl:F?F.erl:0,n:F?F.n:0,gold:F?F.gold:0,
+function daten(z){if(AUS)return null;var F=z.fan,d=tagVon(z);return{klein:vorrat(z).slice(0,Z.klein.zeigen),log:F?kopie(F.log.slice(0,12)):[],erl:F?F.erl:0,n:F?F.n:0,gold:F?F.gold:0,
  helden:kandidaten(z,d).slice().sort(function(a,b){return b.w-a.w||a.id-b.id}).slice(0,5).map(function(c){return{id:c.id,n:c.n,tot:c.tot}})}}
 // Abschnitt in der Ansicht Souvenirs (Hauptkern): Kleinkram und letzte Fanverkäufe mit Zettel. o = daten(), T = Texte
 function ansicht(o,T){T=T||TX;if(!o||!T)return '';var h='';

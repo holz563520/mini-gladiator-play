@@ -457,7 +457,7 @@ function kartNeu(){var e=kartEl();if(!e||!TX||!KA)return;if(!e.hidden&&e.dataset
  h+='<p class="satz">'+ESC(d.suche?t('st.suche'):o?t('st.'+zustand(o),{n:o.job?o.job.nr:d.karre||'?'}):t(d.wohnt==='road'?'st.fort':'st.beast',{n:d.karre||'?'}))+'</p>';
  h+='<dl class="mv5dl">'+wert('k.ort',ESC(ort(d,o)))+wert('k.kampf',ESC(t('k.schaedel',{n:d.skulls})+' · '+t('k.joch',{n:d.yokes})))+wert('last',ESC(t('einheiten',{n:d.last})))+wert('k.weit',ESC(t('k.km2',{a:d.kmAllein,p:d.kmTag})))+
   wert('k.bock',ESC(t('k.jestunde',{n:d.bock})))+wert('k.erf',ESC(d.erf+' %'))+wert('muede',ESC(t(d.muede>=50?'m.hoch':d.muede>=20?'m.mittel':'m.niedrig')+' ('+d.muede+')'))+wert('k.heu',ESC(t('k.heuN',{n:d.heu})+(d.hunger?' · '+t('k.hungerN',{n:d.hunger}):'')))+
-  wert('k.fuhren',ESC(t('k.fuhrenN',{n:d.fuhren|0,b:d.gebockt|0})))+wert('k.fang',ESC(t('k.tag',{n:(d.tag|0)+1})))+'</dl>';
+  wert('k.fuhren',ESC(t((d.gebockt|0)>0?'k.fuhrenN':(d.fuhren|0)>0?'k.fuhrenNie':'k.fuhren0',{n:d.fuhren|0,b:d.gebockt|0})))+wert('k.fang',ESC(t('k.tag',{n:(d.tag|0)+1})))+'</dl>';
  var N=narben(d);h+='<h4>'+ESC(t('k.narben'))+'</h4>'+(N.length?'<ul class="mv7bnarben">'+N.map(function(x){return'<li>'+ESC(x)+'</li>'}).join('')+'</ul>':'<p class="leise">'+ESC(t('k.keine'))+'</p>');
  if(KA.meld)h+='<p class="satz">'+ESC(KA.meld)+'</p>';
  if(KA.frage)h+='<p class="satz">'+ESC(t('snip.frage',{name:d.name}))+'</p><p>'+knopf('snipJa',t('snip.ja'),{k:'rot'})+' '+knopf('snipNein',t('snip.nein'))+'</p>';

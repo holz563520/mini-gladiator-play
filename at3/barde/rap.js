@@ -3,6 +3,7 @@
 // Verständlich (Probe mit Spracherkennung, tools/bd-rap.cjs): am besten 0,16 bis 0,22 s je Silbe, unter 0,14 s und über 0,26 s deutlich schlechter. Darum hält keine Silbe am Wortende länger als HALT, danach ist Luft.
 // Beat: Kessel = Bassdrum, Kette = dumpfes Klatschen, Löffel = Hi-Hat, Löffel auf dem Kesselboden = Schallplattenkratzen, Laute = tiefer Bass. Drehleier, Leier, Harfe und Flöte spielen kurze Schleifen: zwei Takte einmal gerechnet, danach nur kopiert.
 // Gast am Pfahl (BD25): Zeilen mit wer 'M' rappt Doktor Hirnhammer (Stimme und Höhe in DOKTOR), sein Hammer klopft auf q.hammer = [Schlag, …] (kopf.spiel.M). Ein teil darf als drittes Feld die Spuren nennen, die spielen (bumm klapp hut bass T D leier floete); ohne = alle.
+// Passant (Rap-Battle auf dem Marktplatz): Zeilen mit wer 'P', Stimme aus lied.stueck.passant = {role, hoch}. q.box = [[wer, von, bis], …] (Schläge): dieser Mund macht Beatbox, solange er nicht rappt (kopf.spiel.P und kopf.spiel.X_G für die Mundbewegung).
 // Ablauf und Silbenplätze kommen als lied.stueck aus kampfrap.js. Klänge: battle, albern (dasselbe Battle, übertrieben), star, sieg, niederlage, alltag. „rap-battle-albern“ tauscht nur Klang und Tempo, der Text bleibt.
 // Benutzt aus dem Kern: SR, VOR, BLENDE, WER, werVon, singbar, zerlege, deckel, luft, weg, kette, kesselschlag, schwinge, pegle, holeStil; Klänge aus wild.js. Gleicher Seed, gleicher Ton. Höchstens 60 s (q.lang erlaubt mehr, nur „freestyle“), 32.000 Hz, 16 Bit.
 'use strict';
@@ -25,8 +26,11 @@ self.AstraRap=(()=>{
    bass:'1...8...5...8.5.1...8...5.3.1...',schleife:{T:'1.35..8...5.3...1.35..8...9.8...',D:'....8-..5-......3-..5-..8-......'},spread:1.5,dunkel:3800},
   freestyle:{bpm:100,swing:.06,akkorde:['Am','F'],bumm:['x..x......xo....','x..x..o...x..x..'],klapp:'....x..o.o..x...',hut:'x.x.x.x.x.x.x.x.',hut2:'x.x.x.x.x.r.x.rr',fein:'...o...o.o.....o',rand:'..x...x...x..x..',
    bass:'1..1..8.1...3.5.1..1..8...5.8.5.',schleife:{T:'8-..8.9---8.5-..8-..8.9-c---9.8.',D:'1.5.8.5.9.8.5.3.1.5.8.5.c.9.8.5.'},spread:1.55,dunkel:3900,kratzt:true,
-   extra:[['T','leier','..1...5...1..5....1...5...1.8.5.','leier',.24],['D','floete','8---9-8-5---....8-9-c---9-8-5---','floete',.17]]}};
- const DOKTOR={role:'moderator',hoch:3.5,laut:1.02},ALLE4=[...WER,'M'],werAlle=z=>Array.isArray(z.wer)&&z.wer.includes('M')?ALLE4.filter(w=>z.wer.includes(w)):werVon(z);
+   extra:[['T','leier','..1...5...1..5....1...5...1.8.5.','leier',.24],['D','floete','8---9-8-5---....8-9-c---9-8-5---','floete',.17]]},
+  gasse:{bpm:94,swing:.06,akkorde:['Am','F'],bumm:['x..x......x.....','x..x...o..x..x..'],klapp:'....x.......x...',hut:'x.x.x.x.x.x.x.x.',hut2:'x.x.x.x.x.x.r.xr',fein:'...o...o.o.....o',rand:'..x..x....x..x..',
+   bass:'1..1...8..5.3...1..1...8..9.8.5.',schleife:{T:'8-..5.8-..3.5-..8-..5.8-9-c-9.8.',D:'....8.......9.......8.......5...'},spread:1.5,dunkel:3300,kratzt:true,
+   extra:[['T','leier','1.5.8.5.1.5.8.5.1.5.8.5.1.5.9.8.','leier',.2],['D','floete','8---....9-8-5---c---....9-c-8---','floete',.13]]}};
+ const DOKTOR={role:'moderator',hoch:3.5,laut:1.02},ALLE4=[...WER,'M','P'],GAST=z=>Array.isArray(z.wer)&&(z.wer.includes('M')||z.wer.includes('P')),werAlle=z=>GAST(z)?ALLE4.filter(w=>z.wer.includes(w)):werVon(z);
  const GRUND=n=>({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]+(n[1]==='#'?1:n[1]==='b'?-1:0)),MOLL=n=>/m$/.test(n);
  const stufe=(c,z)=>({1:0,3:MOLL(c)?3:4,5:7,6:9,8:12,9:MOLL(c)?15:16,c:19})[z];
 
@@ -73,6 +77,12 @@ self.AstraRap=(()=>{
  const tick=schlagzeug('rh',.12,(x,s)=>{const r=zufall(s),a=hoch(3200),b=tief(6800);for(const [f,g] of [[2150,.07],[3080,.05],[4210,.03]])schwinge(x,0,f*(1+.04*(r()-.5)),.012,g);for(let i=0;i<x.length;i++)x[i]+=.62*b(a(r()*2-1))*Math.exp(-i/SR/.018);for(let i=0;i<x.length;i++)x[i]*=Math.min(1,i/10,(x.length-i)/200);});
  // Hammer auf Schädel: hohl und dumpf, ein Holzklang mit kurzem Nachhall im Oberstübchen
  const tok=schlagzeug('rt',.3,(x,s)=>{const r=zufall(s),a=hoch(250),b=tief(2400);for(const [f,tau,g] of [[196,.05,.55],[431,.045,.6],[688,.03,.38],[1130,.014,.16]])schwinge(x,0,f*(1+.015*(r()-.5)),tau,g);for(let i=0;i<500;i++)x[i]+=.5*b(a(r()*2-1))*(1-i/500)**3;for(let i=0;i<x.length;i++)x[i]*=Math.min(1,i/24,(x.length-i)/600);});
+ // Beatbox, alles aus dem Mund: „b“ = Lippen platzen auf, darunter ein Brummen, das fällt; „ts“ = Zischen; „ka“ = Gaumen, kurz und breit; „r“ = Lippenflattern vor dem Refrain
+ const mund={b:schlagzeug('mb',.3,(x,s)=>{const r=zufall(s),a=tief(1300);let p=0;for(let i=0;i<x.length;i++){const t=i/SR,f=58+150*Math.exp(-t/.028);p+=f/SR;x[i]=1.15*Math.tanh(2*Math.sin(TAU*p))*Math.exp(-t/.095)*Math.min(1,i/40)+1.9*a(r()*2-1)*Math.exp(-t/.011);}for(let i=0;i<x.length;i++)x[i]*=Math.min(1,(x.length-i)/700);}),
+  t:schlagzeug('mt',.1,(x,s)=>{const r=zufall(s),a=hoch(3000),b=tief(7600);for(let i=0;i<x.length;i++)x[i]=.95*b(a(r()*2-1))*Math.exp(-i/SR/.022)*Math.min(1,i/16,(x.length-i)/200);}),
+  k:schlagzeug('mk',.24,(x,s)=>{const r=zufall(s),a=hoch(900),b=tief(3400),c=hoch(260),d=tief(900);for(let i=0;i<x.length;i++){const t=i/SR,n=r()*2-1;x[i]=(1.7*b(a(n))*(Math.exp(-t/.013)+.42*Math.exp(-t/.07))+1.3*d(c(n))*Math.exp(-t/.035))*Math.min(1,i/14,(x.length-i)/500);}}),
+  r:schlagzeug('mr',.5,(x,s)=>{const r=zufall(s),a=hoch(160),b=tief(1500);for(let i=0;i<x.length;i++){const t=i/SR,f=24+16*t;x[i]=1.5*b(a(r()*2-1))*(.12+Math.max(0,Math.sin(TAU*f*t))**3)*Math.min(1,t/.08,(.5-t)/.1);}})};
+ const BOX=['b.t.k.tbt.b.k.t.','b.tbk.t.tbb.k.tt'];
  // Löffel über den Kesselboden: eine kurze Blechtafel wird vor und zurück gezogen
  let BODEN=null;
  function kratz(out,at,dauer,v,zuege,seed){
@@ -110,6 +120,8 @@ self.AstraRap=(()=>{
    else if(t==='schluss'){trommle(a,1);klapp(tr,at(a),.8,sd());kettenT.push([at(a),1]);topf(tr,at(bis[i]-1),.7,sd());spiel.G.push([at(bis[i]-1)/SR,.7]);}});
   if(k.kratzt)S.teile.forEach(([t,t0],i)=>{if(t==='break')for(let b=t0*4;b<bis[i];b+=2)for(const [o,d,z] of b%8<4?[[.5,.45,2],[1.25,.7,4]]:[[0,.45,2],[.75,.4,2],[1.25,.7,5]])kratz(tr,at(b+o),d*60/S.bpm,.4,z,sd());});
   for(const b of q.hammer||[]){tok(tr,at(b),.85,sd());spiel.M.push([at(b)/SR,1]);}
+  for(const [w,von,bis,laut=1] of q.box||[]){const sp=w==='P'?spiel.P:spiel['X_'+w]=spiel['X_'+w]||[];for(let i=von*4;i<bis*4;i++){const b=i/4,z=BOX[(i>>4)%2][i%16],rest=bis*4-i;if(redet(b-.1,b+.3,w))continue;
+   if(rest===4&&bis-von>=8){mund.r(tr,at(b),.8*laut,sd());sp.push([at(b)/SR,1],[at(b+.3)/SR,.9],[at(b+.6)/SR,.8]);break}if(z==='.')continue;mund[z](tr,at(sw(i)),{b:.95,t:.62,k:.8}[z]*laut,sd());sp.push([at(sw(i))/SR,z==='t'?.35:z==='k'?.9:.7]);}}
   if(S.schlaeft)schnarch(tr,at(ende-2.4),n-at(ende-2.4),1);
   if(k.albern)for(const z of Z.slice(1)){const a=z.ab+z.b.at(-1)+.55;if(z.wer.length===1&&!redet(a,a+.4)&&!leise(teil(a)[0])){      // Boing: ein Löffel federt am Kesselrand
     const p=at(a),m=Math.min(n-p,SR*.26|0);let f=0;for(let i=0;i<m;i++){const t=i/SR;f+=(210+120*Math.sin(TAU*(17-28*t)*t)+300*t)/SR;tr[p+i]+=.42*Math.sin(TAU*f)*Math.exp(-t/.09)*Math.min(1,i/60,(m-i)/200);}spiel.G.push([p/SR,.5]);}}
@@ -146,8 +158,8 @@ self.AstraRap=(()=>{
  async function singe(d,M,t0){
   const {id,lied,seed}=d,nurT=!!d.nurT,name=String(d.melodie||lied.melodie),S=bauplan(lied,name),st=M.stimmen[d.stimme]||M.stimmen[M.stimme],at=b=>VOR+Math.round(b*60/S.bpm*SR),n=at(S.takte*4)+3200;
   if(n>SR*(S.q.lang||60))throw Error('Song longer than '+(S.q.lang||60)+' s');
-  const mix=new Float32Array(n),spiel={T:[],G:[],D:[]},doktor=!nurT&&lied.zeilen.some(z=>werAlle(z).includes('M')),kettenT=[],stimmen={},grund=S.k.akkorde[0],wurzel=(GRUND(grund)+S.q.ton+12)%12;if(S.q.hammer)spiel.M=[];
-  for(const w of doktor?ALLE4:WER){const r=w==='M'?DOKTOR:w==='T'?st:M.trio[w].stimmen[d[w]]||M.trio[w].stimmen[M.trio[w].wahl],h=StimmeEN.PRESETS[r.role].pitch,m=69+12*Math.log2(h/440)+(S.k.albern?{T:4,G:1,D:2}[w]:{T:1.5,G:3,D:0,M:DOKTOR.hoch}[w]);
+  const mix=new Float32Array(n),spiel={T:[],G:[],D:[]},doktor=!nurT&&lied.zeilen.some(GAST),PASSANT={laut:1.04,hoch:1.5,role:'orontes',...S.q.passant},kettenT=[],stimmen={},grund=S.k.akkorde[0],wurzel=(GRUND(grund)+S.q.ton+12)%12;if(S.q.hammer)spiel.M=[];if(S.q.box)spiel.P=[];
+  for(const w of doktor?ALLE4:WER){const r=w==='M'?DOKTOR:w==='P'?PASSANT:w==='T'?st:M.trio[w].stimmen[d[w]]||M.trio[w].stimmen[M.trio[w].wahl],h=StimmeEN.PRESETS[r.role].pitch,m=69+12*Math.log2(h/440)+(S.k.albern?{T:4,G:1,D:2}[w]:{T:1.5,G:3,D:0,M:DOKTOR.hoch,P:PASSANT.hoch}[w]);
    let best=m,c=9;for(let x=Math.floor(m)-4;x<m+5;x++){const p=((x-wurzel)%12+12)%12;if((p===0||p===7||p===3&&MOLL(grund))&&Math.abs(x-m)<c){c=Math.abs(x-m);best=x;}}stimmen[w]={role:r.role,accent:st.accent,ziel:hz(best),dumpf:h<100};}
   const Z=lied.zeilen.map((z,i)=>({...S.q.zeilen[i],wer:nurT?['T']:werAlle(z)}));
   // Unter den Worten treten die Schleifen etwas zurück
@@ -166,7 +178,7 @@ self.AstraRap=(()=>{
    const mundN=Math.ceil(((letzte?n:base[k+1]+VOR)-b)/SR/.02)+1,mund=new Uint8Array(mundN);StimmeEN.setAccent(st.accent);
    for(const w of z.wer){
     const key=w+JSON.stringify([lied.zeilen[k].text,z.b,z.ende,z.ab%1]);let a=vorrat.get(key);if(!a){a=sprich(lied.zeilen[k],z,S,stimmen[w]);vorrat.set(key,a);}
-    const m=z.wer.length,g=1.62*[1,.74,.6,.52][m-1]*({T:1,G:1.08,D:1,M:DOKTOR.laut}[w]);const dazu=(g,ab)=>{const e=Math.min(a.data.length,n-ab);for(let i=0;i<e;i++)mix[ab+i]+=g*a.data[i];};
+    const m=z.wer.length,g=1.62*[1,.74,.6,.52][m-1]*({T:1,G:1.08,D:1,M:DOKTOR.laut,P:PASSANT.laut}[w]);const dazu=(g,ab)=>{const e=Math.min(a.data.length,n-ab);for(let i=0;i<e;i++)mix[ab+i]+=g*a.data[i];};
     dazu(g,b);if(m>1)dazu(g*.3,b+620);                                  // zusammen klingt es nach mehr Leuten
     if(z.fx==='echo'&&!letzte)for(let j=1;j<3;j++){const e=at(.75)-VOR,ab=Math.round((z.b.at(-1))*60/S.bpm*SR)+VOR-300,h=tief(1800);for(let i=Math.max(0,ab);i<a.data.length&&b+j*e+i<n;i++)mix[b+j*e+i]+=g*.3**j*h(a.data[i])*1.5*Math.min(1,(i-ab)/400);}
     const mu=muender[w]=new Uint8Array(mundN);for(const x of a.mouth){const j=Math.round(x.t/.02);if(j>=0&&j<mundN){mu[j]=Math.round(255*Math.max(0,Math.min(1,x.o)));if(mu[j]>mund[j])mund[j]=mu[j];}}

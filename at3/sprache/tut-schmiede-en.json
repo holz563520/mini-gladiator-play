@@ -1,0 +1,37 @@
+{
+ "_info": "SL11 (SPIELFELD2_FAHRPLAN.md): Texte des Tutorials an der Schmiede (at3/ludus/tut/schmiede.js), Anlass nach 1.0 forge-intro.js und smith-wrath.js, englisch neu. Vorschläge (Regel 11). Eine Blase je Schlüssel, höchstens 150 Zeichen, …H = was zu tun ist.",
+ "namen": {
+  "g": "Grom Ironeye",
+  "h": "Drifter",
+  "schild": "Forge"
+ },
+ "zeilen": {
+  "weg": "Grom is out. There’s a note on the anvil: “Back soon. Touch nothing. I count.”",
+  "hallo": "You’re standing in my light. And I only have the one eye to see it with.",
+  "ich": "Grom Ironeye. Master smith. I came with the building. So did the smell.",
+  "regel": "First rule: nothing in here is for sale. No price tags. No discount. No “just looking”.",
+  "material": "I forge what I feel like. You pay for the iron, the charcoal, the leather. The work is free. Nobody ever thanks me.",
+  "ruf": "HEY, OLD MAN! WE’RE HERE FOR THE FREE WEAPONS!",
+  "gratis": "Whole tavern’s talking. “Grom takes nothing for a sword.” So: three swords. Big ones. We’ll wait.",
+  "antwort": "Correct. I take nothing for the sword. Only for the material. Or you bring your own.",
+  "nichts": "Own material? We’ve got nothing! No iron, no coal, no leather!",
+  "leder": "No leather? You’re wrapped in it. All three of you.",
+  "flucht": "KEEP THE SWORDS! KEEP THE SWORDS!",
+  "jede": "Every week the same. Nobody ever stays for the measuring.",
+  "komm": "Now you. You have gold and all your skin. Let’s keep it in that order. Come in.",
+  "kommH": "Tap the forge.",
+  "drin": "Mind the anvil. It was here first. Touch nothing that glows. Touch nothing that doesn’t.",
+  "heute": "Today’s material. What I used and what it cost you. Your last 200 gold I leave alone. I’m a smith, not a tax collector.",
+  "feuer": "Broke? Let the fire rest. I forge nothing, you pay nothing. I only take it personally.",
+  "numerius": "Broke? Then the fire rests. I forge nothing, you pay nothing. Numerius has the switch. He says I’d only throw it at someone.",
+  "stuecke": "My latest pieces. They hang in your armoury at once. Don’t want one? Put it on the market stall. I’ll remember your face.",
+  "helfer": "Send me up to three men. Each one means one more piece a day. Nobody dies in here any more. There were complaints.",
+  "bank": "The workbench. I straighten what your men bend. Costs nothing. For the men themselves, ask the doctor.",
+  "rezepte": "Better steel I learn from loot. Bring me a piece finer than mine. I look at it, insult it and copy it.",
+  "zu": "That’s all of it. The door is the hole with the daylight.",
+  "zuH": "Close the forge with ×.",
+  "teile": "Don’t like where my tools stand? Press one, hold it, drag it. I’ll walk after it. Not quietly.",
+  "kammer": "Everything I make ends up over there, in the armoury. The steward hands it out. He has two eyes. You wouldn’t notice.",
+  "schluss": "That was the tour. Now go. The iron is getting cold, and you’re no help."
+ }
+}

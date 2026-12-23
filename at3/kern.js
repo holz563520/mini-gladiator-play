@@ -302,6 +302,9 @@ function faellig(z){var L=[];for(var i=0;i<z.offen.length;i++)if(z.offen[i].fael
 function auftragRechnen(a){if(WG_AUFTRAG[a.art])return WG().rechnen(a);if(a.art==='weg'||a.art==='kweg'||a.art==='pweg')return SUCHE().rechnen(a);if(a.art==='reise')return REI().rechnen(a);if(a.art!=='probe')return RW().rechnen(a);var v=(a.ein^0x5bd1e995)>>>0||1;for(var i=0;i<a.runden;i++)v=dreh(v);return v|0}
 
 // ── Ein Tick. holen(nr) liefert das Ergebnis eines fälligen Auftrags. Gibt die neu vergebenen Aufträge zurück. ──
+// Einmal im ersten Tick nach dem Laden (dann sind auch die Personen da): verwaiste Zieher und Rinder heimrufen (fuhren.js), alte Bock-Zähler richten (ochsenstall.js). Heile Stände ändern sich nicht
+function nachLaden(z){var fort=!!z.per&&z.per.p.some(function(c){return c.auf===14}),t=z.ost&&z.ost.t,joch=false,zahl=false,id;for(id in t){if(t[id].k>0)joch=true;if(t[id].b>t[id].n)zahl=true}
+ if((fort||joch)&&FUH())FUH().heimrufen(z,GLA()&&GLA().unterwegs);if(zahl&&OST())OST().zaehlerHeil(z)}
 function schritt(z,holen){
  anwenden(z);
  var i,o=z.offen,n=0,F=[];
@@ -348,6 +351,7 @@ function schritt(z,holen){
  if(z.ges)GES().schritt(z);                         // N12ga: wartender Umzug, einmal je Sekunde
  if(z.tie)TIE().schritt(z);                         // T1a: fällige Ereignisse (Nachwachsen, Heilen), sonst ein Blick auf den Haufen                     // N12a: ein Kartenstück je Tick auf Zuwachsen prüfen
  if(z.weg)WEG().ausgeben(z,neuL);                    // G6b: nach dem Bau, damit das Paket alle Änderungen dieses Ticks sieht
+ if(z.geladen){z.geladen=0;if(z.gla)nachLaden(z)}      // Funde am Markt: einmal nach dem Laden
  if(z.fu&&FUH())FUH().schritt(z);                   // MV2: alle 20 Ticks ein Blick auf die fünf Karren, vor den Reisen
  if(z.gla&&z.tick%12000===0&&(z.ost||hatRinder(z))&&OST())OST().tag(z);      // MV7a: Rinder füttern und ausruhen, einmal je Spieltag
  if(z.gla&&z.tick%500===0&&BQU())BQU().schritt(z);      // BO0: einmal je Spielstunde, nach allen Zügen und Heimkehrern
@@ -477,6 +481,7 @@ function ausStand(d,version){
  if(d.dwi){z.dwi=DWI()?DWI().ausStand(d.dwi):null;if(!z.dwi)return{fehler:'Deal with it'}}      // N10a2
  if(d.lag){z.lag=LAG()?LAG().ausStand(d.lag):null}      // LB3: kaputtes Lager fällt allein weg, der Stand lädt trotzdem
  if(d.trb){z.trb=TBR()?TBR().ausStand(d.trb):null}      // LB2: kaputte Berichte fallen allein weg
+ z.geladen=1;
  var auftraege=[];z.offen=d.offen.map(function(o){
   auftraege.push({nr:o[0],version:z.version,vorrang:0,art:'probe',region:o[1],ein:o[3],runden:o[4],faellig:o[2]});
   return{nr:o[0],region:o[1],faellig:o[2],ein:o[3],runden:o[4]}});

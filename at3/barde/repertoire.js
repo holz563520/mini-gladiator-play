@@ -66,7 +66,7 @@ function rap(){var K=root.AT3KAMPFRAP||(NODE?require('./kampfrap.js'):null);retu
 function da(l){return !l.rap||!!rap()}
 function lied(id,seed,lage){
  if(aus())return null;daten();var l=finde(id);if(!l)return null;
- if(l.rap)return rap()?rap().fest(l):null;
+ if(l.rap)return rap()?rap().fest(l,seed):null;
  if(l.frei)return{format:'astra-lyrics/1',id:l.id,thema:l.thema,ernst:false,frei:true,titel:l.titel,zeilen:arten(l.z.map(function(z){return zeile(z[0],z[1],z[2],z[3])})),paare:[],melodie:l.melodie,bpm:l.bpm,warnungen:[]};
  var P=[],kehr=[].concat(l.kehr==null?l.z.length/2-1:l.kehr),rnd=wuerfel(String(seed)+'|'+id),paare=[],i,E,alt;
  for(i=0;i<l.z.length;i+=2)P.push([l.z[i],l.z[i+1],kehr.indexOf(i/2)>=0?'chorus':'verse']);

@@ -39,10 +39,12 @@ function setze(L){
  var Z=L.map(function(x){return x.z});Z.forEach(function(z,i){var v=Z[i-1];z.art=z.wer.length>1?'zusammen':v&&v.wer.join()!==z.wer.join()&&v.reim===z.reim?'ruf':'solo'});
  return{q:Q,z:Z}}
 
-function fest(e){if(aus()||!e||!e.rap)return null;
+// Passanten des Rap-Battles auf dem Marktplatz: Reihenfolge wie im Bildbogen barde-battle-passant.png (tools/bd-battle-bild.cjs), dazu die Stimme. Der Seed würfelt, wer vorbeikommt
+var PASSANTEN=[{name:'Milo the Baker',role:'orontes',hoch:1.5},{name:'Odo the Farmhand',role:'hauptmann',hoch:2},{name:'Old Hob the Cobbler',role:'medicus',hoch:2},{name:'Silas the Clerk',role:'schreiber',hoch:1},{name:'Rufio the Potter',role:'rekrut',hoch:1.5},{name:'Cato the Ploughman',role:'spaeher',hoch:2}];
+function fest(e,seed){if(aus()||!e||!e.rap)return null;
  var r=e.rap,X=setze(e.z.map(function(z){var x=lies(z[1],z[2],z[3],z[0]);x.ab=z[4]*4;x.fx=z[5]||'';return x}));
  var A={format:'astra-lyrics/1',id:e.id,thema:e.thema,ernst:false,frei:true,titel:e.titel,zeilen:X.z,paare:[],melodie:e.melodie,bpm:e.bpm,warnungen:[],
-  stueck:{klang:r.klang,ton:0,riff:0,takte:r.takte,teile:r.teile,spieler:r.spieler||{},zeilen:X.q}};if(r.schlaeft)A.stueck.schlaeft=1;if(r.hammer)A.stueck.hammer=r.hammer;if(r.lang)A.stueck.lang=r.lang;if(e.tanz){A.medicus=true;A.tanz=e.tanz}if(r.spieler)A.spieler=r.spieler;return A}
+  stueck:{klang:r.klang,ton:0,riff:0,takte:r.takte,teile:r.teile,spieler:r.spieler||{},zeilen:X.q}};if(r.schlaeft)A.stueck.schlaeft=1;if(r.hammer)A.stueck.hammer=r.hammer;if(r.lang)A.stueck.lang=r.lang;if(r.box)A.stueck.box=r.box;if(r.passant){var pn=wuerfel(String(seed)+'|passant')(PASSANTEN.length),pp=PASSANTEN[pn];A.passant=pn;A.passantName=pp.name;A.stueck.passant={role:pp.role,hoch:pp.hoch}}if(e.tanz){A.medicus=true;A.tanz=e.tanz}if(r.spieler)A.spieler=r.spieler;return A}
 
 function klangVon(f){return f.sieg?'sieg':f.niederlage?'niederlage':'alltag'}
 function lied(l,m,seed,zuletzt){
@@ -86,6 +88,6 @@ function lied(l,m,seed,zuletzt){
  return{format:'astra-lyrics/1',titel:K.titel.replace('$',function(){return l.titel}),stil:'rap',frei:true,zeilen:X.z,paare:ids,melodie:'rap-'+klang,bpm:K.bpm,spieler:spieler,warnungen:(l.warnungen||[]).slice(),
   stueck:{klang:klang,ton:ton,riff:riff,takte:takt,teile:teile,spieler:spieler,zeilen:X.q}}}
 
-var R={lied:lied,fest:fest,lies:lies,lauf:lauf,texte:texte,lade:lade,aus:aus,klangVon:klangVon,SPERRE:SPERRE};
+var R={lied:lied,PASSANTEN:PASSANTEN,fest:fest,lies:lies,lauf:lauf,texte:texte,lade:lade,aus:aus,klangVon:klangVon,SPERRE:SPERRE};
 root.AT3KAMPFRAP=R;if(NODE)module.exports=R;
 })(typeof self!=='undefined'?self:globalThis);

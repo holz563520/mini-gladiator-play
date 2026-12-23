@@ -57,6 +57,14 @@ function frei(z,id){var a=z.gla,r=a&&a.per[id],c=z.per&&PERS().finde(z.per,id),T
 function fortSchicken(z,ids){var P=PERS();ids.forEach(function(id){var c=P.finde(z.per,id);P.los(z.per,c);c.auf=A_FORT;P.geh(z,c,z.gla.sx,z.gla.sy);z.gla.per[id].fut=tagVon(z)});z.gla.zaehler++}
 // MV7a: Ochsen zurück in den Stall, Zeit im Joch ohne das Warten am Markt
 function heimHolen(z,f){if(f.za){if(OST())OST().heim(z,f.ids,f.ab>z.tick?0:Math.max(0,z.tick-f.ab-(f.ha>f.an?f.ha-f.an:0)));f.ids=[];return}var P=PERS();f.ids.forEach(function(id){var c=z.per&&P.finde(z.per,id);if(c&&c.auf===A_FORT)P.los(z.per,c);if(z.gla&&z.gla.per[id])z.gla.per[id].fut=tagVon(z)});f.ids=[];if(z.gla)z.gla.zaehler++}
+// Einmal nach dem Laden (kern.js): Fehlt in einem beschädigten Stand die Fahrt, kämen Zieher und Rinder nie heim. Wer fort ist (A_FORT), aber zu keiner Fahrt, keinem Angriff und keinem anderen Einsatz
+// gehört (unterwegs = gladiatoren.js), ist wieder daheim; ebenso Rinder am Karren 1 bis 5 ohne Fuhre und ohne Raubzug. Heile Stände bleiben, wie sie sind. → [Zieher, Rinder]
+function fehltFahrt(z){var o=z.ost&&z.ost.t,k;if(z.per&&z.per.p.some(function(c){return c.auf===A_FORT}))return true;for(k in o)if(o[k].k>0&&o[k].k<=KARREN)return true;return false}
+function heimrufen(z,unterwegs){var P=PERS(),a=z.gla,A=a&&a.ang&&a.ang.zug||[],n=[0,0],da={},nr,e;if(!a||!fehltFahrt(z))return n;
+ if(z.per&&unterwegs)z.per.p.slice().forEach(function(c){if(c.auf!==A_FORT||!a.per[c.id]||unterwegs(z,c.id)||A.some(function(t){return t.ids&&t.ids.indexOf(c.id)>=0}))return;P.los(z.per,c);n[0]++});
+ if(z.ost){if(z.fu)z.fu.f.forEach(function(f){if(f.za)f.ids.forEach(function(i){da['w'+i]=1})});for(nr=1;nr<=KARREN;nr++){e=raubKarre(z,nr);if(e&&e.zieher&&e.zieher.art==='ochse')e.zieher.ids.forEach(function(i){da['w'+i]=1})}
+  for(nr in z.ost.t){e=z.ost.t[nr];if(e.k>0&&e.k<=KARREN&&!da[nr]){e.k=0;n[1]++}}}
+ if(n[0])a.zaehler++;if(n[1])z.ost.q++;return n}
 // Wer unterwegs stirbt, fehlt an der Deichsel: der Rest der Strecke dauert im Verhältnis länger
 function pruefeZieher(z,f){var L=f.ids.filter(function(id){if(f.za)return !OST()||OST().lebt(z,id);var r=z.gla&&z.gla.per[id];return !!r&&!!r.g&&!r.g.dead&&!(r.zustand&&r.zustand.tot)});if(L.length===f.ids.length)return false;
  var n0=f.ids.length,bis=f.st<=WEG?f.an:f.zu,rest=Math.max(0,bis+f.vz-z.tick);f.ids=L;f.tot+=n0-L.length;
@@ -215,7 +223,7 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.f))return null;va
  if(Array.isArray(d.wart))d.wart.slice(0,MAX_WART).forEach(function(b){if(Array.isArray(b)&&ARTEN[b[0]]&&ARTEN[b[0]](b[1]))u.wart.push([b[0],kopie(b[1])])});
  if(Array.isArray(d.log))u.log=kopie(d.log.slice(0,MAX_LOG));if(d.bz&&BZ()){var b=BZ().ausStand(d.bz);if(b)u.bz=b}      /* MV9 */if(d.zahl)for(var k in u.zahl)if(G(d.zahl[k],0,9e15))u.zahl[k]=d.zahl[k];return u}
 
-var FU={KARREN:KARREN,ARTEN:ARTEN,neu:neu,laden:laden,vorab:vorab,befehl:befehl,schritt:schritt,fuhren:fuhren,ziele:ziele,grenzen:grenzen,meld:meld,weg:weg,karreVon:karreVon,frei:frei,reisen:reisen,verkehr:verkehr,bedienen:bedienen,handeln:handeln,last:last,
+var FU={KARREN:KARREN,ARTEN:ARTEN,neu:neu,laden:laden,vorab:vorab,befehl:befehl,schritt:schritt,fuhren:fuhren,ziele:ziele,grenzen:grenzen,meld:meld,weg:weg,heimrufen:heimrufen,karreVon:karreVon,frei:frei,reisen:reisen,verkehr:verkehr,bedienen:bedienen,handeln:handeln,last:last,
  abdruck:abdruck,stand:stand,ausStand:ausStand,daten:function(){return D},get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(NODE)module.exports=FU;else root.AT3FUHREN=FU;
 })(typeof self!=='undefined'?self:this);

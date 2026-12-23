@@ -12,6 +12,7 @@
 // · Hauptkern (spiel.js lädt die Datei, ludus/marktgast.js ruft karte): Abschnitt „News from …“ auf der Karte des Besuchers. Preise und Ereignisse kommen frisch vom Marktkern seines Orts (KARTE.markt),
 //   alles andere aus gerede. Wahres wird nur aus diesen Daten erzählt; Gerüchte stehen mit dem Zeichen „Rumour“ da und sagen nie etwas als Tatsache. Ein Tipp führt mit einem Knopf auf der Weltkarte
 //   genau zum Ort oder Haus, „Back to the market“ zurück (marktgast.js zeigeOrt, heim). Texte sprache/marktgerede-en.json (rede ist reine Rechnung, Test at3-mv8).
+//   Der Abschnitt beginnt zugeklappt: sonst verdeckt die Karte am Handy das ganze Feld und den Besucher selbst.
 // Kosten: Weltkern ein Blick je Spielstunde über die Besucher (höchstens 48) und Bestellungen (höchstens 60); gerede nur beim Antippen (rund 60 Personen, ein paar Wege). Hauptkern nichts je Bild.
 // Zahlen in Z (Vorschläge, Regel 11). Notausschalter ?mv8=0 (auch ?mv=0): niemand bestellt, kein Ruf, keine Nachrichten; z.mg bleibt gespeichert, offene Bestellungen ruhen.
 (function(root){
@@ -190,7 +191,7 @@ function bestHtml(o,tag){var s=bestSatz(o,tag,stueck);return '<p class="mg8B mg8
 function karte(el,w,b){var ziel=el&&el.querySelector('.mgGerede');if(AUS||!O||!ziel||w.nr==null)return Promise.resolve(false);stil();var nr=++NR;
  return Promise.all([texte(),frage(w.nr)]).then(function(r){var F=r[1];if(nr!==NR||!F)return false;
    return Promise.resolve(O.markt?O.markt(F.k):null).then(null,function(){return null}).then(function(Mk){if(nr!==NR||!ziel.isConnected)return false;
-    var X=rede(F,Mk,TX);LETZT={F:F,X:X,w:w};var h='<details class="mg8" open><summary>'+ESC(t('kopf',{ort:F.ort}))+'</summary>';
+    var X=rede(F,Mk,TX);LETZT={F:F,X:X,w:w};var h='<details class="mg8"><summary>'+ESC(t('kopf',{ort:F.ort}))+'</summary>';
     if(F.zurueck){var o0=F.best.filter(function(o){return o.id===F.zurueck})[0];if(o0)h+='<p class="mg8B">'+ESC(t('zurueck',{was:stueck(o0),gold:o0.gold,tag:o0.tag+1}))+'</p>'}
     X.forEach(function(x,i){h+='<p class="mg8N'+(x.geruecht?' mg8G':'')+'">'+(x.geruecht?'<span class="mg8Z">'+ESC(t('geruecht'))+'</span> ':'')+ESC(x.text)+
      (x.tipp?' <button type="button" class="knopf klein" data-mg8="tipp" data-i="'+i+'">'+ESC(t(x.tipp.art==='haus'?'tipp.haus':'tipp.ort',{ort:x.tipp.name||''}))+'</button>':'')+'</p>'});

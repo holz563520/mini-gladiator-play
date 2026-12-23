@@ -108,7 +108,7 @@
  "k.heu": "Hay",
  "k.heuN": "{n} bales a day",
  "k.fuhren": "Trips",
- "k.gebockt": "Times bucked",
+ "k.gebockt": "Trips bucked",
  "k.fang": "Caught",
  "k.tag": "day {n}",
  "k.narben": "Scars",
@@ -158,5 +158,7 @@
  "k.weit": "Distance",
  "k.km2": "{a} km a day alone, {p} in a pair",
  "k.hungerN": "hungry for {n} days",
- "k.fuhrenN": "{n}, bucked {b} times"
+ "k.fuhrenN": "{n}, bucked on {b} of them",
+ "k.fuhrenNie": "{n}, never bucked",
+ "k.fuhren0": "none yet"
 }

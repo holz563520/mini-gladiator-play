@@ -12,6 +12,7 @@
 'use strict';
 var D=root.document,L4=root.L4,Q=root.location&&root.location.search||'';if(!D||!L4||/[?&]vb7=0(?![0-9])/.test(Q))return;
 var LISTE=[{id:'erste-schritte',ort:'gate'},{id:'sklavenmarkt',ort:'slave-market'},{id:'beastrium',ort:'beastrium'},
+ {id:'schmiede',ort:'forge'},
  {id:'bogner',ort:'bowyer'},
  {id:'keller',ort:'training-cellar'},{id:'truppenplatz',ort:'troop-yard'}];      // weitere Tutorials: hier je eine Zeile, sonst nichts an dieser Datei ändern
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
