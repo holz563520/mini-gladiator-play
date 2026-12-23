@@ -371,7 +371,7 @@ function leben(b){szene(b);var L=[],D=S.D,h=S.L;function teil(x,y,br,ho,ax,ay,n,
  // Der Trog läuft über: Ringe in der Pfütze davor
  teil(h[2].x-6,h[2].y+27,190,30,95,14,6,7,.3,false,function(i){if(!i)return;[[-64,-2,0],[-12,1,2],[42,0,4],[84,-1,1]].forEach(function(q){var r=((i+q[2])%6)*2.6+1;for(var a=0;a<TAU;a+=.14)if(abs(sin(a)*r*.36+q[1])<9)pu(q[0]+cos(a)*r*1.3,q[1]+sin(a)*r*.36,WA[r<9?6:5]);if(r<7)ka(q[0]-1,q[1]-5+r*.5,2,3,WA[6])})});
  // Halbtür der Suite schwingt. Er geht, wann er will
- teil(D[1].x-234,D[1].y-4,140,84,12,78,8,8,4.6,false,function(i){var w=[34,56,84,104,112,90,60,40][i],n=6,j;for(j=0;j<n;j++)br(w*(j+.5)/n,0,w*(j+.5)/n,-68+(112-w)/112*(n-j)*1.1,w/n+2,E.ziegel,.72-(112-w)/400+zf(j,1,2)*.1,j+3);[-60,-9].forEach(function(y){br(2,y,w-1,y,7,PZ,.8,y+99)});br(3,-10,w-2,-58,5,PZ,.74,4);if(w>50)hu(w*.5,-34,min(8,w*.09),GD);kl(w-6,-38,3,3,GD,{v:.8,rau:0})},1);
+ teil(D[1].x-234,D[1].y-4,140,84,12,78,8,8,4.6,false,function(i){var w=[34,56,84,104,112,90,60,40][i],n=6,j;for(j=0;j<n;j++)br(w*(j+.5)/n,0,w*(j+.5)/n,-68+(112-w)/112*(n-j)*1.1,w/n+2,E.ziegel,.72-(112-w)/400+zf(j,1,2)*.1,j+3);[-60,-9].forEach(function(y){br(2,y,w-1,y,7,PZ,.8,y+99)});if(w>50)hu(w*.5,-34,min(8,w*.09),GD);kl(w-6,-38,3,3,GD,{v:.8,rau:0})},1);
  // Rauch aus dem Kamin der Pferde
  teil(D[1].x-178,D[1].y-322,60,60,24,58,8,6,.2,false,function(i){for(var j=0;j<4;j++){var q=(i/8+j*.25)%1;for(var a=0;a<26*(1-q*.7);a++){var w=hs(a,j,5)*TAU,r=hs(a,j,6)*(4+q*10);pu(q*q*22+cos(w)*r,-4-q*46+sin(w)*r*.7,WS[1+(a&1)+(q<.5?1:0)])}}});
  return L}
