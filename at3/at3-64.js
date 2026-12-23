@@ -240,10 +240,14 @@ function ladeKatalog(kartei,holen,B,fortschritt){var L=(kartei&&kartei.objekte)|
   .then(function(){var rest=L.filter(function(e){return !gedeckt[e.id]});aus.pack.einzeln=rest.filter(function(e){return e.status==='uebernommen'}).length;
    return ladeUebernommene({objekte:rest},holen,B,aus.pack.einzeln?fortschritt:null).then(function(r){for(var k in r.objekte)aus.objekte[k]=r.objekte[k];aus.abgelehnt=aus.abgelehnt.concat(r.abgelehnt);return aus})})
  },function(){return ladeUebernommene(kartei,holen,B,fortschritt)})}
+// SD7 (22.12.2026): Bildfamilien, die nur der alte Stadtzeichner (stadtbild.js) braucht. Der läuft in den Hintergrundkernen und holt sie dort selbst (karteilader.js). Seit Städte
+// ein Bild sind (stadt/), lädt die Startseite sie nicht mehr mit (spiel.js), die Packung legt sie in eigene Dateien stadt-… (tools/at3-katalogpack.cjs). Marktstände nicht: die baut der Spieler.
+var STADTTEIL=/^(hauptstadt|tempel|ort|bk|wehr|hof|posten|elend|koenigspalast|senat|statthalter|forum|torhaus|mauer|pferch)-/;
+function istStadtteil(id){return STADTTEIL.test(id)}
 var PALETTE='A';   // Entscheidung Thomas 15.11.2026 (E5)
 var AT3_64={PALETTE:PALETTE,STATUS:STATUS,naechste:naechste,pruefeObjekt:pruefeObjekt,ZEICHEN:ZEICHEN,LEER:LEER,REIHEN:REIHEN,PALETTEN:PALETTEN,FELD:FELD,HOEHE:HOEHE,GESCHOSS:GESCHOSS,GROESSEN:GROESSEN,
  START:START,nummer:function(reihe,stufe){return START[reihe]+stufe},
  dunkler:function(n){for(var r=REIHEN.length-1;r>=0;r--)if(n>=START[r])return n>START[r]?n-1:n;return n},farbe:farbe,pruefe:pruefe,pruefePunkte:pruefePunkte,zuCanvas:zuCanvas,bytes:bytes,
- RICHTUNGEN:RICHTUNGEN,FELDER:FELDER,ordne:ordne,signatur:signatur,dateiBytes:dateiBytes,nachAenderung:nachAenderung,budgetGruppe:budgetGruppe,bewerte:bewerte,ladbar:ladbar,ladeUebernommene:ladeUebernommene,ladeKatalog:ladeKatalog,spiegelBild:spiegelBild,istBewegt:istBewegt,bewegtWahl:bewegtWahl,posenZahl:posenZahl,halbBild:halbBild,istVerweis:istVerweis,richtungsBild:richtungsBild,fpBild:fpBild,FP_SEITEN:FP_SEITEN,fpSeiten:fpSeiten,zwischenBild:zwischenBild,ansichtenErgaenzen:ansichtenErgaenzen,pruefeAnsichten:pruefeAnsichten,ansichtenBytes:ansichtenBytes};
+ RICHTUNGEN:RICHTUNGEN,FELDER:FELDER,ordne:ordne,signatur:signatur,dateiBytes:dateiBytes,nachAenderung:nachAenderung,budgetGruppe:budgetGruppe,bewerte:bewerte,ladbar:ladbar,ladeUebernommene:ladeUebernommene,ladeKatalog:ladeKatalog,istStadtteil:istStadtteil,spiegelBild:spiegelBild,istBewegt:istBewegt,bewegtWahl:bewegtWahl,posenZahl:posenZahl,halbBild:halbBild,istVerweis:istVerweis,richtungsBild:richtungsBild,fpBild:fpBild,FP_SEITEN:FP_SEITEN,fpSeiten:fpSeiten,zwischenBild:zwischenBild,ansichtenErgaenzen:ansichtenErgaenzen,pruefeAnsichten:pruefeAnsichten,ansichtenBytes:ansichtenBytes};
 if(typeof module!=='undefined'&&module.exports)module.exports=AT3_64;else G.AT3_64=AT3_64;
 })(typeof window!=='undefined'?window:globalThis);
