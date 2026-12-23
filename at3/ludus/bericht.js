@@ -213,6 +213,7 @@ function barde(R){var b=R.ba,L=[];if(b[0])L.push(t('barde.g',{n:b[0]/100}));if(b
 function suche(R){var q=Math.imul(R.t+1,7)>>>0;return(R.su||[]).map(function(e,i){return zeile(ESC(t('suche.'+e.g,{was:t('suche.klasse.'+e.k),n:e.n},q+i)))+e.f.map(function(f){return zeile(ESC(f[0]+' '+'☠'.repeat(f[1])+': '+t('suche.wo.'+f[2],{g:f[3]})))}).join('')}).join('')+
  (R.sd?zeile(ESC(t(R.sd[1]===1?'suche.fort1':'suche.fort',{was:t('suche.klasse.'+R.sd[0]),n:R.sd[1]},q))):'')}
 function html(R){var h='<p class="lb2s">'+ESC(satz(R))+'</p>';
+ var SB=root.AT3SCHULDENBUCH;if(SB&&SB.bericht)h+=SB.bericht(R);      // BO3: Frist und Gefahr aus dem Schuldenbuch
  h+=teil('tote',R.x.map(function(n){return zeile(ESC(t('tot',{n:n})))}).join('')+(Array.isArray(R.e)?R.e:[]).filter(function(n){return txt(n,80)}).map(function(n){return zeile(ESC(t('einzug',{name:n})))}).join(''));      // TH7
  var FL=root.AT3SPIEL&&root.AT3SPIEL.glad&&root.AT3SPIEL.glad.fa;FL=(FL&&FL.log||[]).filter(function(e){return e.tag===R.t});if(FL.length)h+='<h4>Away arenas</h4>'+FL.map(function(e){return zeile(ESC(e.text))}).join('');      // AP6: Kämpfe in fremden Arenen (fremdarena.js satz)
  h+=teil('panne',pannenZeile(R));      // UG6: gleich oben, sonst findet sie bei vielen Gladiatoren niemand

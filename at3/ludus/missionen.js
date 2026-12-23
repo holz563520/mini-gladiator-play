@@ -102,7 +102,7 @@ if(!(root.location&&/[?&]na(0|1|2|8|10|12|13)?=0(?![0-9])/.test(root.location.se
   if(N&&N.st)return{ja:false,warum:tx('warum.nachttrupp',{name:N.name||'?'})};(B&&B.traeger||[]).forEach(function(q){n+=q.ids.length});return gladGrund(n?{glad:L.glad,frei:Math.max(0,L.frei-n)}:L)},
  oeffne:function(){var s=S();return Promise.all([hol('herrscher.js','AT3HERRSCHER'),hol('stadtfigur.js','AT3STADTFIGUR').catch(function(){}),hol('nachtbuch.js','AT3NACHTBUCH')]).then(function(a){return a[2].spiel({kern:s.kern(),glad:function(){return s.glad}})}).then(function(w){if(!w)return{ok:false,warum:'zu'};
   var V=root.AT3VB,e=D.getElementById('welt');if(V&&V.an){if(V.ansicht!=='welt')V.zeige('welt')}else if(e&&e.scrollIntoView)e.scrollIntoView({block:'start'});return{ok:true,ziel:w}},function(e){if(root.console)console.warn('Night work:',e);throw e})}});
-var GRUPPEN=['raids','beasts','arenas'];
+var GRUPPEN=['schulden','raids','beasts','arenas'];      // BO3: schulden = „The Debt Book“, meldet ludus/schuldenbuch.js an (gruppenName, knopf, still)
 
 // ── Tafel-Ansicht in der Spielfeldkarte ──
 var stat={tafel:0,go:0,baueMs:0,ereignisse:0},OFFEN=null;
@@ -113,10 +113,10 @@ function tafel(id){var e=kartEl();if(!e)return false;var t0=root.performance?roo
  var h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(o.name)+'</b>'+(o.sub?' <span class="leise">· '+ESC(o.sub)+'</span>':'')+(o.sign?'<p class="l4schild">“'+ESC(o.sign)+'”</p>':'');
  if(o.id!=='mission-board')h+='<p class="l4m-kopf">'+ESC(tx('kopf','Mission Board'))+' · “'+ESC(tx('ort.sign','Opportunities! Survival Not Included.'))+'”</p>';
  h+='<div class="l4m-liste">';
- GRUPPEN.forEach(function(gr){var L=ARTEN.filter(function(a){return a.gruppe===gr});if(!L.length)return;h+='<h4 class="l4m-gruppe">'+ESC(tx('gruppen.'+gr,gr))+'</h4>';
+ GRUPPEN.forEach(function(gr){var L=ARTEN.filter(function(a){return a.gruppe===gr});if(!L.length)return;h+='<h4 class="l4m-gruppe">'+ESC(L[0].gruppenName||tx('gruppen.'+gr,gr))+'</h4>';
   L.forEach(function(a){var b;try{b=a.bereit()||{ja:false}}catch(x){b={ja:false,warum:String(x&&x.message||x)}}
-   h+='<div class="l4m-zeile" data-l4m-art="'+ESC(a.id)+'"><div class="l4m-text"><b>'+ESC(wert(a.name))+'</b><br><span class="leise">'+ESC(wert(a.text))+'</span><br><span class="'+(b.ja?'l4m-ja':'l4m-nein')+'">'+ESC(b.warum||'')+'</span></div>'+
-    '<button class="knopf klein l4m-go" data-l4m="'+ESC(a.id)+'"'+(b.ja?'':' disabled')+'>'+ESC(tx('go','Go'))+'</button></div>'})});
+   h+='<div class="l4m-zeile" data-l4m-art="'+ESC(a.id)+'"><div class="l4m-text"><b>'+ESC(wert(a.name))+'</b><br><span class="leise">'+ESC(wert(a.text))+'</span><br><span class="'+(b.ja&&!b.rot?'l4m-ja':'l4m-nein')+'">'+ESC(b.warum||'')+'</span></div>'+
+    '<button class="knopf klein l4m-go" data-l4m="'+ESC(a.id)+'"'+(b.ja?'':' disabled')+'>'+ESC(a.knopf||tx('go','Go'))+'</button></div>'})});
  h+='</div><p class="leise l4m-kreide">'+ESC(tx('kreide',''))+'</p><p><button class="knopf klein l4welt">'+ESC(weltText())+'</button></p>';
  e.innerHTML=h;e.hidden=false;e.dataset.id=o.id;OFFEN=o.id;klickAn();
  if(root.L4TIPPEN&&root.L4TIPPEN.leuchten&&!o.flach)try{root.L4TIPPEN.leuchten(o.id)}catch(x){}
@@ -124,7 +124,7 @@ function tafel(id){var e=kartEl();if(!e)return false;var t0=root.performance?roo
 var KLICK=false;
 function klickAn(){var e=kartEl();if(KLICK||!e)return;KLICK=true;e.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-l4m]'):null;if(!b||b.disabled)return;go(b.dataset.l4m)})}
 function go(id){var a=AMAP[id];if(!a)return Promise.resolve({ok:false,warum:'art'});var b=a.bereit();if(!b||!b.ja)return Promise.resolve({ok:false,warum:b&&b.warum});stat.go++;
- if(L4.karteZu)L4.karteZu();OFFEN=null;L4.zeige('mission-board',tx('unterwegs.los','Off you go.'),{ms:2500});
+ if(L4.karteZu)L4.karteZu();OFFEN=null;if(!a.still)L4.zeige('mission-board',tx('unterwegs.los','Off you go.'),{ms:2500});
  var p;try{p=a.oeffne()}catch(x){p=Promise.reject(x)}return Promise.resolve(p).catch(function(x){return{ok:false,warum:String(x&&x.message||x)}})}
 function zu(){var e=kartEl();if(e&&OFFEN&&e.dataset.id===OFFEN&&L4.karteZu)L4.karteZu();OFFEN=null}
 
