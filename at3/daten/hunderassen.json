@@ -82,5 +82,9 @@
 {"id":"pointer","name":"Pointer","q":0.9189189189189185,"skulls":2,"kg":27,"kraft":34},
 {"id":"plott","name":"Plott Hound","q":3.513513513513513,"skulls":4,"kg":26,"kraft":50},
 {"id":"foxhound","name":"Foxhound","q":1.689189189189189,"skulls":2,"kg":32,"kraft":44},
-{"id":"otterhound","name":"Otterhound","q":2.5945945945945947,"skulls":3,"kg":47,"kraft":58}
+{"id":"otterhound","name":"Otterhound","q":2.5945945945945947,"skulls":3,"kg":47,"kraft":58},
+{"id":"bordercollie","name":"Border Collie","q":1.0270270270270272,"skulls":2,"kg":18,"kraft":26},
+{"id":"cattledog","name":"Australian Cattle Dog","q":1.743243243243243,"skulls":2,"kg":20,"kraft":32},
+{"id":"beauceron","name":"Beauceron","q":2.7162162162162162,"skulls":3,"kg":40,"kraft":48},
+{"id":"bouvier","name":"Bouvier des Flandres","q":3.6351351351351346,"skulls":4,"kg":42,"kraft":64}
 ]}

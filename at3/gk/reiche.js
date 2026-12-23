@@ -11,7 +11,7 @@ if (GK.schalter(47)) {
 GK.reichWelle = [.2, .12, .07, .036, .018, .009, .005];
 GK.auflage({ name: 'reiche', rang: 10, texturen: ['reichZellen', 'reichFarben', 'reichRand'], werte: k => k.reiche.werte(),
   glsl: `
-uniform highp usampler2D reichZellen;uniform highp sampler2D reichFarben,reichRand;uniform int reichLv,reichWahlLv,reichZeigLv,reichOkt;uniform uint reichWahl,reichZeig;uniform float reichTon,reichAn,reichDick,reichEng,reichNah;
+uniform highp usampler2D reichZellen;uniform highp sampler2D reichFarben,reichRand;uniform int reichLv,reichWahlLv,reichZeigLv,reichOkt;uniform uint reichWahl,reichZeig;uniform float reichTon,reichAn,reichDick,reichEng,reichNah,reichBrille;
 uniform vec4 reichM,reichKam;uniform vec2 reichMitte,reichVer;
 const float RW[7]=float[7](${GK.reichWelle.map(v => v.toFixed(4)).join(',')});
 bool reichLinie=false;uvec4 reichHerr=uvec4(0);      // was dieser Punkt wurde (liest nur tests/at3-gk47.cjs)
@@ -39,9 +39,9 @@ Ort p=lage(vec2(0));float weit=mo>=1.?px*1.5:max(length(rdx),length(rdy)),r2=5.6
 int st=reichLv==0?0:1;float vU=rV.w,vM=rV[st],vS=reichWahl!=0u?rV[reichWahlLv]:1.;if(!innen)innen=mo>=1.&&vU>reichEng&&vM>reichNah&&(reichWahl==0u||vS>reichNah);
 int sw=reichLv==0?1:reichLv;ivec2 o=ivec2(gl_FragCoord.xy)+ivec2(reichVer);int BM[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);float b=(float(BM[(o.y&3)*4+(o.x&3)])+.5)/16.;
 bool wahl=reichWahl==0u||m[reichWahlLv]==reichWahl;vec3 c=g;
-if(m.w!=0u){c=reichFarbe(m[st]);bool zeig=reichZeig!=0u&&m[reichZeigLv]==reichZeig;
+if(m.w!=0u){c=reichFarbe(m[reichBrille>.5?int(reichBrille)-1:st]);bool zeig=reichZeig!=0u&&m[reichZeigLv]==reichZeig;
 if(!wahl){float l=dot(g,vec3(.3,.55,.15));g=mix(vec3(l),g,.35)*.58;}
-else{float s=reichWahl!=0u?max(reichTon,.34):reichTon;if(zeig)s+=.16;float hell=.5+.66*dot(g,vec3(.33));g=mix(g,c*hell,s);if(m.x!=m.y&&reichLv>0&&((o.x-o.y)%12+12)%12<(reichLv>1?1:2))g=mix(g,reichFarbe(m.x)*hell,reichLv>1?.42:.5);}}
+else{float s=reichWahl!=0u?max(reichTon,.34):reichTon;if(zeig)s+=.16;float gl=dot(g,vec3(.33)),hell=reichBrille>.5?.8+.36*gl:.5+.66*gl;g=mix(g,c*hell,s);if(reichBrille<.5&&m.x!=m.y&&reichLv>0&&((o.x-o.y)%12+12)%12<(reichLv>1?1:2))g=mix(g,reichFarbe(m.x)*hell,reichLv>1?.42:.5);}}
 else if(reichWahl!=0u)g=mix(vec3(dot(g,vec3(.3,.55,.15))),g,.35)*.58;
 if(innen)return g;
 // Linie: rechts oder unten ein anderer. Auf der Kugel dazu links oder oben, weil am äußersten Rand ein Punkt mehrere Zellen breit ist
@@ -136,9 +136,9 @@ GK.teil('reiche', K => {
   GK.tipp('ort', 20, (k, px, py) => { const t = k.schilder.nahe(px, py), o = t && t[3], D = k.reichdaten; if (!o || !D.da() || !k.leiste.waehle) return false; const i = D.ortNr(o), q = i >= 0 && D.ort(i); if (!q || q[2] < 0) return false; if (k.lage.stufe() < 3) k.leiste.waehle(D.bei([q[3], q[4]], k.reiche.rang())); else k.leiste.waehle(q[2], i); return true });
   GK.tipp('land', 0, (k, px, py, w) => { const u = k.reiche.bei(w, k.reiche.rang()); if (u < 0 || !k.leiste.waehle) return false; k.leiste.waehle(u === k.reiche.wahl() ? -1 : u); return true });
   // Uniforms: Lage eines Kartenpunkts = reichM · (Punkt − Mitte) + Kamera
-  const werte = () => { const lv = rang(), sp = u => u < 0 ? 1 : RD().einheit(u).spalte, A = L.ansicht(), sx = K.B / K.cv.width, sy = K.H / K.cv.height, zx = Math.floor(A.x), zy = Math.floor(A.y), M = 120, m = v => ((Math.round(v) % M) + M) % M, st = L.stufe(), dick = [.6, .8, 1, 1, 1.25, 1.5, 1.7, 1.9, 2, 2][st], hub = (p, f) => { const d = p * GK.PIX / A.z; return 2.83 * WELLE.slice(0, okt()).reduce((a, w, o) => a + Math.min(3 * w * 2 ** o * d, 2 * w) * f, d) }, X = (A.ox - (A.a * A.x + A.b * A.y) * A.z) / sx, Y = K.cv.height - (A.oy - (A.c * A.x + A.d * A.y) * A.z) / sy;
+  const werte = () => { const lv = rang(), sp = u => u < 0 ? 1 : RD().einheit(u).spalte, A = L.ansicht(), sx = K.B / K.cv.width, sy = K.H / K.cv.height, zx = Math.floor(A.x), zy = Math.floor(A.y), M = 120, m = v => ((Math.round(v) % M) + M) % M, st = L.stufe(), dick = [.6, .8, 1, 1, 1.25, 1.5, 1.7, 1.9, 2, 2][st], ton = kl(.6 - Math.log2(Math.max(1, L.norm() / 3)) * .1, .22, .6), hub = (p, f) => { const d = p * GK.PIX / A.z; return 2.83 * WELLE.slice(0, okt()).reduce((a, w, o) => a + Math.min(3 * w * 2 ** o * d, 2 * w) * f, d) }, X = (A.ox - (A.a * A.x + A.b * A.y) * A.z) / sx, Y = K.cv.height - (A.oy - (A.c * A.x + A.d * A.y) * A.z) / sy;
     return { reichLv: lv, reichWahlLv: sp(wahl), reichWahl: wahl + 1, reichZeigLv: lv, reichZeig: zeig + 1, reichOkt: okt(), reichDick: dick, reichEng: Math.min(1, hub(1.42, .35)), reichNah: Math.min(1, Math.max(hub(1.42, 1), hub(5.6 * dick, .3))),      // Ab diesem Vorsprung ist sicher keine Grenze in der Nähe. reichNah (Reich): so viel kann sich auf einem Kartenpunkt höchstens ändern, darum reißt die Linie nie. reichEng (gestrichelt): der übliche Wert genügt
-      reichTon: kl(.6 - Math.log2(Math.max(1, L.norm() / 3)) * .1, .22, .6), reichAn: an && bereit && RD().da() ? 1 : 0,
+      reichTon: K.linsen?.ton ? K.linsen.ton(ton) : ton, reichBrille: K.linsen?.stufe?.() ?? 0, reichAn:      /* GK49: Rang der Brille + 1 (0 = keine): Farbe je Einheit dieses Rangs, ohne Streifen */ an && bereit && RD().da() ? 1 : 0,
       reichM: [A.ia * sx / A.z, A.ib * sy / A.z, A.ic * sx / A.z, A.id * sy / A.z], reichMitte: [A.ox / sx, K.cv.height - A.oy / sy], reichKam: [zx, zy, A.x - zx, A.y - zy], reichVer: [M - m(X), M - m(Y)] } };
   return { rang, banner, bei, proben() { }, werte, wahl: () => wahl, an: v => { if (v !== undefined) { an = !!v; K.neu = true } return an }, markiere: u => { wahl = u; K.gewaehlt = u >= 0; platzKey = ''; K.neu = true }, zeige: u => { if (u !== zeig) { zeig = u; K.neu = true } },
     gehoert: (x, y, n) => Z ? gehoert(x, y, n) : -1, okt, bereit: () => bereit, mess: () => ({ happen: ms }), bannerListe: () => gezeigt, posten: () => sichtbar.map(([e, p]) => ({ x: e.x, y: e.y, haus: e.haus, text: e.t, px: p[0], py: p[1], dx: e.dx, dy: e.dy })),

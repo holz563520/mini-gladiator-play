@@ -658,5 +658,25 @@
   {"t": "Can follow a scent that is three days old. You washed this morning. It is polite enough to find that funny.", "q": "https://www.countrylife.co.uk/out-and-about/dogs/the-otterhound-the-story-behind-britains-rarest-breed-of-dog"},
   {"t": "Drinks with its whole nose under water and blows bubbles. The bucket was clean before your turn. It was not water after.", "q": "https://www.purina.co.uk/find-a-pet/dog-breeds/otterhound"},
   {"t": "Fewer than a thousand are left in the world. Gladiators are not rare. Please try not to damage the dog.", "q": "https://www.countrylife.co.uk/out-and-about/dogs/the-otterhound-the-story-behind-britains-rarest-breed-of-dog"}
+ ]},
+ "hund.bordercollie": {"fakten": [
+  {"t": "Moves sheep by staring at them until they do as they are told. The gate you just backed through was its idea.", "q": "https://www.mentalfloss.com/animals/dogs/11-bright-facts-about-border-collies"},
+  {"t": "One named Chaser knew a thousand toys by name. You will be a thousand and one. It is thinking about what to call you.", "q": "https://www.mentalfloss.com/animals/dogs/11-bright-facts-about-border-collies"},
+  {"t": "A gap between its shoulder blades lets it creep like a cat. If you can see it creeping, it has finished creeping.", "q": "https://www.mentalfloss.com/animals/dogs/11-bright-facts-about-border-collies"}
+ ]},
+ "hund.cattledog": {"fakten": [
+  {"t": "Creeps up in silence, bites the heel, then drops flat so the kick goes over it. Your best kick has been noted, and avoided.", "q": "https://www.mentalfloss.com/animals/dogs/9-hearty-facts-about-australian-cattle-dogs"},
+  {"t": "One went overboard, swam eight kilometres to an island and lived on wild goats. You have been put in with it, and no goats.", "q": "https://www.mentalfloss.com/animals/dogs/9-hearty-facts-about-australian-cattle-dogs"},
+  {"t": "One named Bluey worked for almost 20 years and lived past 29. Average career in this arena: until lunch.", "q": "https://www.mentalfloss.com/animals/dogs/9-hearty-facts-about-australian-cattle-dogs"}
+ ]},
+ "hund.beauceron": {"fakten": [
+  {"t": "Two of them could mind a flock of 300 sheep. One has been assigned to you. The clerk calls that generous.", "q": "https://beauce.org/category/breed-info/about-the-breed"},
+  {"t": "The French call it red stockings. By the end of the programme, so will the man who washes yours.", "q": "https://www.webmd.com/pets/dogs/what-to-know-about-beaucerons"},
+  {"t": "A French writer called it the country gentleman. It will wait until you have finished your sentence. Keep talking.", "q": "https://beauce.org/category/breed-info/about-the-breed"}
+ ]},
+ "hund.bouvier": {"fakten": [
+  {"t": "Its old Flemish name means dirty beard. Nobody has asked what is in the beard. One of them is still wearing a sandal.", "q": "https://www.akc.org/expert-advice/lifestyle/the-bouvier-des-flandresfrom-farm-dog-to-war-dog-to-family-pet/"},
+  {"t": "Monks wanted one dog to herd, guard, pull carts and churn butter. There is no butter today. It has brought the enthusiasm.", "q": "https://www.brusselstimes.com/1774952/the-flemish-dog-with-a-noble-heart"},
+  {"t": "Pulled the wounded off the battlefield as an ambulance dog. It still does the pulling. The rest was a different department.", "q": "https://www.akc.org/expert-advice/lifestyle/the-bouvier-des-flandresfrom-farm-dog-to-war-dog-to-family-pet/"}
  ]}
 }
