@@ -1,0 +1,8 @@
+{
+ "format": "at3-startkarte",
+ "hinweis": "VB4 (VOLLBILD_FAHRPLAN.md): die feste Karte für jedes neue Spiel, gelesen nur von spielstand.js. dichte 2 = dense, x und y = Startfeld. Nach der Abnahme nicht mehr ändern, sonst passen spätere feste Gegner nicht mehr. Seed-Eingabe wie früher: ?seedwahl=1.",
+ "seed": 2,
+ "dichte": 2,
+ "x": 182784,
+ "y": 128512
+}

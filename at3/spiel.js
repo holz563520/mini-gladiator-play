@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='a3a6a358', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='ffa7f194', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1761,8 +1761,9 @@ function lb5Feld(an,hin){var e=$('ludus4');if(!LB5||!e)return;e.style.display=an
  var f=function(){if(window.L4&&window.L4.fokus)window.L4.fokus('courtyard')};f();requestAnimationFrame(function(){requestAnimationFrame(f)});      // nach dem Einblenden hat die Leinwand erst im nächsten Bild wieder ihre Größe
  try{e.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){e.scrollIntoView()}}
 function startWaehlen(){if(wahlLaeuft)return;wahlLaeuft=true;lb5Wahl=true;lb5Feld(false);fpWahl=true;$('fpKnopf').disabled=true;var tempo=KERN.zustand.tempo;if(tempo)KERN.befehl('tempo',0);$('weltInfo').textContent=t('welt.wahl');
+ (WAHL&&WAHL.start?Promise.resolve(WAHL.start):      // VB4: feste Karte, keine Wahl (spielstand.js)
  new Promise(function(ok,no){if(window.AT3STARTWAHL)return ok();var s=document.createElement('script');s.src='startwahl.js?v='+V;s.onload=ok;s.onerror=function(){no(new Error('startwahl.js'))};document.head.appendChild(s)})
- .then(function(){return window.AT3STARTWAHL.zeigen({t:t,karte:KARTE,name:WAHL&&WAHL.name})})
+ .then(function(){return window.AT3STARTWAHL.zeigen({t:t,karte:KARTE,name:WAHL&&WAHL.name})}))
  .then(function(p){fpWahl=false;lb5Wahl=false;$('fpKnopf').disabled=false;START=[p.x,p.y];SB8.neu=true;KERN.befehl('wirtschaft',{x:p.x,y:p.y});KERN.befehl('ketten',{an:1});KERN.befehl('gladiatoren',{an:1});if(!/[?&]n12b=0/.test(location.search))KERN.befehl('einkauf',{an:1});if(GES_AN)KERN.befehl('gestAn',{an:1});KARTE.geh(p.x+.5,p.y+.5,0);$('weltInfo').textContent=t('welt.tippen');if(tempo)KERN.befehl('tempo',tempo);window.AT3SPIEL_START=START;if(SPIELSTAND&&SPIELSTAND.platz)SPIELSTAND.speichern();lb5Feld(true,true)})
  .catch(function(e){lb5Wahl=false;lb5Feld(true);$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:e.message}))+'</span>'})}
 function karteText(){var m0=KARTE&&KARTE.mess;return karteText0()+(m0?' · nature '+m0.naturArten+' kinds, '+m0.naturErsatz+' grey, '+m0.natur+' baked':'')}

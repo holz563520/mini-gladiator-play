@@ -9,7 +9,7 @@
 // · Leistung: Ränge und Schlachtfeld einmal vorgezeichnet, je Bild nur Ausschnitte, Bär und höchstens zwei Figuren. Auf langsamen Geräten sinkt die Auflösung von selbst.
 // Nachricht an die Seite: {gi:1, art:'bereit'|'ende'|'fehler'}. Nur für Tests: ?gitest=1 (Uhr von Hand, GI.stelle(sek)).
 (()=>{
-const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||'a3a6a358',TEST=/[?&]gitest=1/.test(location.search);
+const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||'ffa7f194',TEST=/[?&]gitest=1/.test(location.search);
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({gi:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 // ---------- Texte (Spielinhalt, englisch) ----------

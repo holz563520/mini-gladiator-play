@@ -11,6 +11,8 @@
 // Kernteil, k: Bytes}; der Hauptkern baut beim Speichern nur noch den kleinen Text. Alte Stände (ein Text) laden weiter wie bisher. Notausschalter ?sb9=0.
 // 1.0 und 2.0: deren Datenbanken und Schlüssel werden weder gelesen noch beschrieben. ?nosave = ohne Spielstand (Seed 1, für Tests und Messungen).
 // Wiederverwendet aus welt-spielstand.js (AT2): drei Plätze, Startbild mit Nachfrage, Leerlauf-Speichern, Speichern beim Verlassen, Versionsschutz.
+// VB4 (VOLLBILD_FAHRPLAN.md) Fester Start: „New game“ legt sofort die feste Karte an (Seed, Dichte und Startfeld aus daten/startkarte.json), ohne Name, Seed, Dichte und Globus. Der Ludus heißt Ludus I bis III.
+// ?seedwahl=1 (auch ?vb4=0 und ?vb=0) bringt die alte Eingabe samt Startplatz-Wahl zurück. Testbrowser (navigator.webdriver) bekommen sie auch, außer mit ?vb4=1 (wie vollbild.js). Alte Stände laden unverändert.
 (function(){
 'use strict';
 var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde Welt): Stände mit Schema 1 stammen aus der flachen Welt, sie werden nicht geladen (nur löschen)
@@ -18,7 +20,12 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='a3a6a358', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='ffa7f194', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+
+var ORT=location.search||'', FEST=!/[?&]seedwahl=1\b/.test(ORT)&&(/[?&]vb4=1\b/.test(ORT)||!(/[?&]vb4?=0\b/.test(ORT)||navigator.webdriver)), BASIS=((document.currentScript&&document.currentScript.src)||'').replace(/[^/?#]*([?#].*)?$/,''), KARTE_P=null;
+// Die feste Karte: einmal geholt, nach einem Fehler beim nächsten Antippen noch einmal
+function startkarte(){return KARTE_P||(KARTE_P=fetch(BASIS+'daten/startkarte.json?v='+V).then(function(r){if(!r.ok)throw new Error('startkarte.json '+r.status);return r.json()}).then(function(k){
+  if(!(k.seed>=0&&k.dichte>=0&&k.dichte<=2&&k.x>=0&&k.y>=0))throw new Error('startkarte.json');return k}).catch(function(e){KARTE_P=null;throw e}))}
 
 // ── Prüfsumme (FNV-1a über den gespeicherten Text) ──
 function pruefsumme(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return('0000000'+(h>>>0).toString(16)).slice(-8)}
@@ -74,18 +81,19 @@ function start(opt){T=opt.t||T;
  if(/[?&]nosave\b/.test(location.search)){var nd=/[?&]dichte=([012])\b/.exec(location.search);return Promise.resolve({platz:0,seed:1,dichte:nd?+nd[1]:1,name:'',daten:null})}   // N17a: ?nosave&dichte=0|1|2 für Messungen (Riesenwelt = dicht)
  return new Promise(function(fertig){
   var el=document.createElement('div');el.id='at3Start';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
-  var k=[null,null,null], frei={}, ohne=false, frage=null, neu=null, meldung={}, bereit=false;
+  if(FEST)startkarte().catch(function(){});      // VB4: beim Antippen schon da
+  var TN=FEST?'Spiel':'', k=[null,null,null], frei={}, ohne=false, frage=null, neu=null, meldung={}, bereit=false;
   function zeige(){var h='<div class="papier s-box"><h1>'+esc(T('spiel.titel'))+'</h1><p class="unter">'+esc(T('start.unter'))+'</p>';
-   if(ohne)h+='<p class="schlecht">'+esc(T('start.keinSpeicher'))+'</p><button class="knopf" data-ohne>'+esc(T('start.ohne'))+'</button>';
+   if(ohne)h+='<p class="schlecht">'+esc(T('start.keinSpeicher'))+'</p><button class="knopf" data-ohne>'+esc(T('start.ohne'))+'</button>'+(meldung[0]?'<p class="schlecht">'+esc(meldung[0])+'</p>':'');
    else if(!bereit)h+='<p class="leise">'+esc(T('start.liest'))+'</p>';
    else PLAETZE.forEach(function(n,i){var x=k[i],info,kn='';
     if(x&&x.schema!==SCHEMA){info='<b>'+esc(x.name||T('start.ludus'))+'</b><small class="schlecht">'+esc(T(x.schema>SCHEMA?'start.neuer':altText(x.schema)))+'</small>';kn='<button class="knopf klein weg" data-loesch="'+n+'">'+esc(T('start.loeschen'))+'</button>'}
     else if(x&&frei[n]){info='<b>'+esc(x.name||T('start.ludus'))+'</b><small class="schlecht">'+esc(T('start.andererTab'))+'</small>'}
     else if(x){info='<b>'+esc(x.name||T('start.ludus'))+'</b><small>'+esc(T('start.info',{t:zeitText(Math.floor((x.tick||0)/20)),d:T('dichte.'+DICHTEN[x.dichte]),s:x.seed,z:datum(x.zeit)}))+'</small>';
-     kn='<button class="knopf klein" data-weiter="'+n+'">'+esc(T('start.weiter'))+'</button><button class="knopf klein weg" data-neu="'+n+'">'+esc(T('start.neu'))+'</button><button class="knopf klein weg" data-loesch="'+n+'">'+esc(T('start.loeschen'))+'</button>'}
-    else{info='<b>'+esc(T('start.platz',{n:ROEM[i]}))+'</b><small>'+esc(T('start.leer'))+'</small>';kn=frei[n]?'':'<button class="knopf klein" data-neu="'+n+'">'+esc(T('start.neu'))+'</button>'}
+     kn='<button class="knopf klein" data-weiter="'+n+'">'+esc(T('start.weiter'))+'</button><button class="knopf klein weg" data-neu="'+n+'">'+esc(T('start.neu'+TN))+'</button><button class="knopf klein weg" data-loesch="'+n+'">'+esc(T('start.loeschen'))+'</button>'}
+    else{info='<b>'+esc(T('start.platz',{n:ROEM[i]}))+'</b><small>'+esc(T('start.leer'))+'</small>';kn=frei[n]?'':'<button class="knopf klein" data-neu="'+n+'">'+esc(T('start.neu'+TN))+'</button>'}
     if(meldung[n])info+='<small class="schlecht">'+esc(meldung[n])+'</small>';
-    if(frage&&frage.n===n)info+='<div class="s-frage">'+esc(T(frage.art==='loesch'?'start.frageLoeschen':'start.frageNeu'))+'<div><button class="knopf klein" data-ja="'+n+'">'+esc(T(frage.art==='loesch'?'start.jaLoeschen':'start.jaNeu'))+'</button><button class="knopf klein weg" data-nein>'+esc(T('start.nein'))+'</button></div></div>';
+    if(frage&&frage.n===n)info+='<div class="s-frage">'+esc(T(frage.art==='loesch'?'start.frageLoeschen':'start.frageNeu'+TN))+'<div><button class="knopf klein" data-ja="'+n+'">'+esc(T(frage.art==='loesch'?'start.jaLoeschen':'start.jaNeu'+TN))+'</button><button class="knopf klein weg" data-nein>'+esc(T('start.nein'))+'</button></div></div>';
     if(neu&&neu.n===n)info+=formular(n,i);
     h+='<div class="s-platz"><span class="s-nr">'+ROEM[i]+'</span><div class="s-info">'+info+'</div>'+(neu&&neu.n===n?'':'<div class="s-knoepfe">'+kn+'</div>')+'</div>'});
    el.innerHTML=h+'<p style="text-align:center;font-size:13px;margin:14px 0 0"><a href="../datenschutz.html#en" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p></div>';var f=el.querySelector('#sName');if(f&&neu&&!neu.fokus){neu.fokus=1;f.focus()}}
@@ -96,15 +104,20 @@ function start(opt){T=opt.t||T;
    '<p class="leise">'+esc(T('neu.seedInfo'))+'</p><div class="s-knoepfe quer"><button class="knopf" data-los="'+n+'">'+esc(T('neu.los'))+'</button><button class="knopf klein weg" data-nein>'+esc(T('start.nein'))+'</button></div></div>'}
   function merken(){var a=el.querySelector('#sName'),b=el.querySelector('#sSeed');if(neu){if(a)neu.name=a.value;if(b)neu.seed=b.value}}
   function los(n,erg){el.remove();fertig(erg)}
+  // VB4: feste Karte in Platz n anlegen (0 = ohne Speichern). Erst Karte und Sperre, dann erst die alte Welt löschen
+  function festLos(n){var ks=null,b=el.querySelectorAll('button');[].forEach.call(b,function(q){q.disabled=true});
+   startkarte().then(function(x){ks=x;return n?sperren(n):true}).then(function(ok){if(!ok){frei[n]=1;meldung[n]=T('start.andererTab');zeige();return}
+    return(n&&k[n-1]?loeschen(n):Promise.resolve()).then(function(){los(n,{platz:n,seed:ks.seed>>>0,dichte:ks.dichte,name:n?T('start.platzName',{n:ROEM[n-1]}):'',daten:null,ohne:!n,ersetzt:!!(n&&k[n-1]),start:{x:ks.x,y:ks.y}})})})
+    .catch(function(x){meldung[n]=T('start.fehler',{e:x.message});zeige()})}
   el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;merken();
-   if(d.ohne!=null){los(0,{platz:0,seed:zufallsSeed(),dichte:1,name:'',daten:null,ohne:true});return}
+   if(d.ohne!=null){if(FEST){festLos(0);return}los(0,{platz:0,seed:zufallsSeed(),dichte:1,name:'',daten:null,ohne:true});return}
    if(d.nein!=null){frage=null;neu=null;zeige();return}
    if(d.dichte!=null){neu.dichte=+d.dichte;zeige();return}
    if(d.loesch){frage={n:+d.loesch,art:'loesch'};neu=null;zeige();return}
    if(d.neu){var n=+d.neu;if(k[n-1]&&!(frage&&frage.n===n&&frage.art==='neu')){frage={n:n,art:'neu'};neu=null;zeige();return}
-    frage=null;neu={n:n,name:T('start.platzName',{n:ROEM[n-1]}),dichte:1,seed:''};zeige();return}
+    frage=null;if(FEST){festLos(n);return}neu={n:n,name:T('start.platzName',{n:ROEM[n-1]}),dichte:1,seed:''};zeige();return}
    if(d.ja){var m=+d.ja,art=frage&&frage.art;frage=null;
-    if(art==='neu'){neu={n:m,name:(k[m-1]&&k[m-1].name)||T('start.platzName',{n:ROEM[m-1]}),dichte:1,seed:''};zeige();return}
+    if(art==='neu'){if(FEST){festLos(m);return}neu={n:m,name:(k[m-1]&&k[m-1].name)||T('start.platzName',{n:ROEM[m-1]}),dichte:1,seed:''};zeige();return}
     loeschen(m).then(function(){k[m-1]=null;meldung[m]='';zeige()},function(x){meldung[m]=T('start.fehler',{e:x.message});zeige()});return}
    if(d.los){var p=+d.los;b.disabled=true;sperren(p).then(function(ok){if(!ok){frei[p]=1;neu=null;meldung[p]=T('start.andererTab');zeige();return}
      // ersetzte Welt erst jetzt löschen (Thomas hat nachgefragt bestätigt), damit keine alte Fassung als Rückfall zur neuen Welt gilt
@@ -114,7 +127,9 @@ function start(opt){T=opt.t||T;
     if(opt.imAntippen)opt.imAntippen(k[q-1]);
     sperren(q).then(function(ok){if(!ok){frei[q]=1;meldung[q]='';zeige();return}return laden(q).then(function(r){
      if(r.fehler){meldung[q]=T(r.fehler==='newer'?'start.neuer':r.fehler==='older'?altText(r.schema):'start.kaputt');zeige();return}
-     los(q,{platz:q,seed:r.daten.welt.seed,dichte:r.daten.welt.dichte,name:r.kopf.name,daten:r.daten,wieder:r.wieder})})}).catch(function(x){meldung[q]=T('start.fehler',{e:x.message});zeige()});return}});
+     var erg={platz:q,seed:r.daten.welt.seed,dichte:r.daten.welt.dichte,name:r.kopf.name,daten:r.daten,wieder:r.wieder},sp=r.daten.spiel;
+     if(!FEST||sp&&(sp.start||sp.kam)){los(q,erg);return}      // VB4: Stand der festen Karte, geschlossen noch vor der Ankunft → derselbe Platz statt der Wahl
+     return startkarte().then(function(ks){if(ks.seed===erg.seed&&ks.dichte===erg.dichte)erg.start={x:ks.x,y:ks.y};los(q,erg)})})}).catch(function(x){meldung[q]=T('start.fehler',{e:x.message});zeige()});return}});
   el.addEventListener('keydown',function(e){if(e.key==='Enter'&&neu&&e.target.tagName==='INPUT'){var b=el.querySelector('[data-los]');if(b)b.click()}});
   zeige();
   Promise.all([koepfe(),belegte()]).then(function(r){k=r[0];frei=r[1];bereit=true;zeige()},function(){ohne=true;zeige()})})}
