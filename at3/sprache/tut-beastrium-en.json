@@ -1,0 +1,36 @@
+{
+ "_info": "SL12 (SPIELFELD2_FAHRPLAN.md): Texte des Tutorials am Beastrium (at3/ludus/tut/beastrium.js), englisch neu; die Löwenszene nach 1.0 lion.js, ohne die Rede des Schmieds (noch nicht beauftragt). Vorschläge (Regel 11). namen: wer spricht (der erste ist der Normalfall); zeilen: eine Blase je Schlüssel, höchstens 150 Zeichen.",
+ "namen": {
+  "p": "Placida Leftovers",
+  "g": "Grom Ironeye",
+  "r": "Recruit"
+ },
+ "zeilen": {
+  "zu": "The cage tunnels are shut. Something down there learned how doors work. Come back later, darling.",
+  "tuer": "You up there! Stop blocking the light. The beasts live downstairs. So do I. The rent is lower.",
+  "tuerH": "Tap the Beastrium.",
+  "runter": "Come down, darling. Hold the rail. If it is warm, that is not the rail.",
+  "runterH": "Tap “Go down”.",
+  "hallo": "There you are. Placida, Matron of the Beasts. I have seven fingers left, so I count the cages twice.",
+  "kaefige": "Eighteen cages. Bears and bulls need the big ones, lions a medium one, dogs a small one. Visitors fit in all of them.",
+  "waehle": "Somebody is home. Go on, say hello. Use your voice, not your hand.",
+  "waehleH": "Tap the cage with the light on it.",
+  "waehleL": "Nobody home yet. Look inside anyway. The last keeper did, and he was very thorough.",
+  "tier": "Who he is, how he fights, what he is worth. All caught, darling. I never paid a coin for a beast. Only fingers.",
+  "leer": "Empty. The card says who would fit. There is no shop for it. Beasts are caught here, never bought.",
+  "fangen": "Strays, traps, hunts: it all hangs on the board at the gate. What you catch moves in here. What you dislike, you sell.",
+  "gruft": "The Crypt of the Beasts. Empty niches, blank plaques. I had them cut in advance. The beasts find it rude. I call it planning.",
+  "knochen": "That heap? Not beasts, darling. Keepers. Nobody paid for their niche.",
+  "loewe": "Hush. Grom is at the cage, teaching recruits about lions. He has one eye. He saw half of it.",
+  "loeweLeer": "There is no lion in there yet. That is why he is so brave.",
+  "scheu": "Lions are shy animals! The hard part is getting hold of one.",
+  "haelften": "Shy? It’ll bite us clean in half!",
+  "achtung": "LISTEN CAREFULLY!",
+  "schwanz": "You grab the beast by the tail. There. Now it can’t get away.",
+  "wir": "And how do WE get away?",
+  "zwei": "You chop it in two. Child’s play. For actual children I recommend a slightly smaller sword.",
+  "helm": "And the winner wears its head as a helmet? Today I become a legend!",
+  "glaube": "See, Lanista? You don’t need good fighters. You just need fighters who believe they’re good.",
+  "schluss": "Legends. I’ll fetch the bucket. Forgot something? Upstairs, tap the Beastrium, then “Explain this place”."
+ }
+}
