@@ -111,7 +111,7 @@ function weiterHolen(){if(LAEUFT||!SCHLANGE.length)return;var q=QUELLE||spielQue
  Promise.resolve().then(function(){return q(p.spec)}).then(function(b){return b&&NF2&&p.spec.rolle==='orontes'?oroKleid(b):b}).then(function(b){if(b){if(p.spec.huhn)huhnKleid(b);p.bild=b;if(p.an)L4.neuZeichnen()}else p.frage=0},function(e){p.frage=0;if(!weiterHolen.warn){weiterHolen.warn=1;console.warn('SF6 Figur:',e)}})
  .then(function(){LAEUFT=0;setTimeout(weiterHolen,30)})}
 function spielQuelle(){var S=root.AT3SPIEL,A=S&&(S.anschluss||S.lf&&S.lf.anschluss);if(!A||!S.kern||!root.AT3_64)return null;var VV=S.lf&&S.lf.V||V;return function(spec){
- if(spec.rolle==='lanista')return A().then(function(KA){var sd=spec.seed;return KA.lanista({seed:sd},'',VV).then(function(r){return{img:r.bild,fw:r.fw,fh:r.fh,ax:r.ax,ay:r.ay,sk:r.sk,col:r.col,links:true,seed:sd,owner:r.owner,g:r.g,ms:r.ms}})});
+ if(spec.rolle==='lanista')return A().then(function(KA){var sd=spec.seed;return KA.lanista({seed:sd,wahl:spec.wahl},'',VV).then(function(r){return{img:r.bild,fw:r.fw,fh:r.fh,ax:r.ax,ay:r.ay,sk:r.sk,col:r.col,links:true,seed:sd,owner:r.owner,g:r.g,ms:r.ms}})});
  return gVon(spec,S).then(function(g){return A().then(function(KA){var w={stufe:4,lasten:false,ohneArbeit:!spec.arbeit,palette:PAL()};
    if(NF2&&spec.rolle==='orontes'){w.palette=oroPal();w.direkt=1;w.gs=[{pid:spec.id,g:g,haltung:0}]}      // NF2: aufrecht wie 1.0 (sonst „gebeugt“ ab 55 Jahren)
    else if(g)w.gs=[{pid:spec.id,g:g}];else{w.btypen=[spec.typ||13];w.bseed=0x4C34}
@@ -421,7 +421,9 @@ function flug(p,S){var x0=Math.round(p.x+8),y0=Math.round(p.fy-MASS*.7),x1=S.x-4
 // ═══ NF5: Der Lanista (1.0 ludus.js). Ludus-Haus → Hofplatz → Trainingskeller …, steht, schaut zu, kommentiert ═══
 // Punkte: Fußpunkte auf freien Feldern neben den Plätzen der Gladiatoren (plan.js), d = Blick, wenn kein Gladiator in der Nähe ist
 var LANORT={ludus:[{x:1330,y:886,d:1},{x:1424,y:884,d:1}],keller:[{x:1346,y:640,d:0},{x:1446,y:642,d:1}],hof:[{x:940,y:872,d:0},{x:800,y:884,d:1},{x:1102,y:766,d:1},{x:726,y:772,d:1}]};
-var LAN=NF5?person({id:'lanista',rolle:'lanista',name:'The Lanista',bw:30,bh:70,seed:null}):null;
+var LAN=NF5?person({id:'lanista',rolle:'lanista',name:'The Lanista',bw:30,bh:70,seed:null,wahl:null}):null;
+// VB6: der in der Vorgeschichte gewählte Mann (spielstand.js vorspiel). false = die Auswahl läuft noch, dann noch keinen zeichnen
+function lanWahl(){var S=root.AT3SPIELSTAND,v=S&&S.vorspiel?S.vorspiel():null;return v?v.w||false:null}
 var RL=zufall(0x4C41),wahlL=function(a){return a[(RL()*a.length)|0]},spanneL=function(a,b){return a+RL()*(b-a)};      // eigener Zufall, nur Darstellung (Aussehen kommt aus dem Welt-Seed)
 function lanFrei(a,b){var d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/4));for(var i=0;i<=n;i++)if(L4.gehkarte.wert(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n)===2)return false;return true}
 // Über das Wegnetz; unnötige erste und letzte Knoten weglassen, wenn die Abkürzung frei ist (wie leute.js glatt)
@@ -434,7 +436,7 @@ function lanZiel(){var o=LAN.ort||'ludus',n=o==='hof'?(RL()<.5?'ludus':'keller')
  return{ort:n,p:z||wahlL(P)}}
 function lanSchauen(d){var f=lanNah(LAN.x,LAN.fy,190);LAN.schaut=f?f.tat||'da':false;if(f&&Math.abs(f.x-LAN.x)>6)LAN.dir=f.x<LAN.x?1:0;else if(!f&&d!=null)LAN.dir=d}
 function lanSchritt(dt){var p=LAN,G=glad(),a=p.akt;
- if(G&&(root.AT3SPIEL?G.wseed!=null:true)){var sd=(G.wseed||0)>>>0;if(p.spec.seed!==sd&&!p.frage&&(sd||UHR>8)){p.spec.seed=sd;p.bild=null;brauche(p)}else if(p.spec.seed!=null&&!p.bild&&!p.frage&&UHR>(p.nochmal||0)){p.nochmal=UHR+5;brauche(p)}}      // Welt-Seed erst nach dem Laden bekannt (bis dahin 0; eine echte Welt 0 kommt nach 8 s dran)
+ if(G&&(root.AT3SPIEL?G.wseed!=null:true)){var sd=(G.wseed||0)>>>0,wl=lanWahl();if((p.spec.seed!==sd||p.spec.wahl!==wl)&&wl!==false&&(!p.frage||p.bild)&&(sd||UHR>8)){p.spec.seed=sd;p.spec.wahl=wl;p.spec.name=wl&&wl.name||'The Lanista';p.bild=null;p.frage=0;brauche(p)}else if(p.spec.seed!=null&&!p.bild&&!p.frage&&UHR>(p.nochmal||0)){p.nochmal=UHR+5;brauche(p)}}      // Welt-Seed erst nach dem Laden bekannt (bis dahin 0; eine echte Welt 0 kommt nach 8 s dran)
  if(p.halt>0){p.halt-=dt;p.pose='stehen';if(p.halt<=0)blase(p,null);return}      // angetippt: stehen bleiben, solange er spricht
  if(a){var od=a.d;a.d+=34*dt;var da=gehe(p,a.pf,a.d,od);p.phase-=(a.d-od)*7/64*(1-.6/.7);      // größere Figur (0,7 statt 0,6), längerer Schritt
   if(da){p.akt=null;p.ort=a.ort;p.ruhe=spanneL(9,20);p.blick=0;p.t3=0;lanSchauen(a.dir);if(RL()<.6)p.sagen=spanneL(.6,2)}return}

@@ -663,13 +663,14 @@ KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performanc
 // Alle Würfe (Math.random, Kennung, MG.s.rng) kommen nur während des Aufrufs aus dem Welt-Seed, danach gilt wieder alles wie vorher: kein Spielzufall verbraucht, gleiche Welt = gleicher Lanista.
 // wunsch {seed} → {owner, g, bild, fw, fh, ax, ay, sk, col, ms}: Spalten gehen 0–7, stehen 8, umschauen 9–10; Zeile 0 nach rechts, Zeile 1 nach links; sk Bildpunkte je Weltpunkt.
 var LAN={W:60,H:78,AX:30,AY:70,SK:1.6,N:11};
-KK.lanistaFigur=function(seed){vorbereiten();var M=G.MG,rng=M.s.rng,mr=Math.random,c=G.crypto,eigen=c&&Object.prototype.hasOwnProperty.call(c,'randomUUID'),ru=c&&c.randomUUID,z=(seed>>>0)^0x4C414E49,n=0;
+KK.lanistaFigur=function(seed,wahl){vorbereiten();var M=G.MG,rng=M.s.rng,mr=Math.random,c=G.crypto,eigen=c&&Object.prototype.hasOwnProperty.call(c,'randomUUID'),ru=c&&c.randomUUID,z=(seed>>>0)^0x4C414E49,n=0;
  try{Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
   if(c)c.randomUUID=function(){return 'l4-lanista-'+(seed>>>0).toString(16)+'-'+(n++);};
   M.s.rng=(seed^0x9E3779B9)>>>0;var o=Object.assign(M.ludus.randomOwner(),{name:'Lanista',lostArm:'r',veteran:true});
+  if(wahl&&wahl.appearance){var wa=wahl.appearance,k;o.name=wahl.name||o.name;o.height=184;o.weight=92;for(k in {skin:1,shade:1,hair:1,style:1,beard:1,faceSeed:1})if(wa[k]!=null)o.appearance[k]=wa[k];}      // VB6: der gewählte Mann aus der Vorgeschichte (Maße wie lanistawahl.js), Kleid weiter aus dem Seed
   return {owner:o,g:JSON.parse(JSON.stringify(M.ludus.ownerFigure(o)))};}
  finally{M.s.rng=rng;Math.random=mr;if(c){if(eigen)c.randomUUID=ru;else delete c.randomUUID;}}};
-KK.lanista=function(w){var t0=(G.performance||Date).now(),F=KK.lanistaFigur(w.seed>>>0),M=G.MG,rng=M.s.rng,mr=Math.random,P=Math.PI,S=LAN.SK,fw=Math.round(LAN.W*S),fh=Math.round(LAN.H*S),ax=Math.round(LAN.AX*S),ay=Math.round(LAN.AY*S),
+KK.lanista=function(w){var t0=(G.performance||Date).now(),F=KK.lanistaFigur(w.seed>>>0,w.wahl),M=G.MG,rng=M.s.rng,mr=Math.random,P=Math.PI,S=LAN.SK,fw=Math.round(LAN.W*S),fh=Math.round(LAN.H*S),ax=Math.round(LAN.AX*S),ay=Math.round(LAN.AY*S),
   c=new G.OffscreenCanvas(fw*LAN.N,fh*2),k=c.getContext('2d'),steht=JSON.parse(JSON.stringify(F.g)),geht=JSON.parse(JSON.stringify(F.g));      // zwei Kopien: der Mantel federt je Figur, stehend hängt er, gehend weht er
  try{Math.random=function(){return .25;};
   var zelle=function(col,dir,g,x){k.save();k.beginPath();k.rect(col*fw,dir*fh,fw,fh);k.clip();k.translate(col*fw+ax,dir*fh+ay);k.scale(S,S);

@@ -308,7 +308,10 @@ function sammeln(t,voll){var bw=cv.width,bh=cv.height,s=cam.z*dpr,ox=Math.round(
   n=kasten(neuK,n,ox+r.x*s,oy+r.y*s,ox+(r.x+r.w)*s,oy+(r.y+r.h)*s,bw,bh)}
  for(i=0;i<stellen.length;i++){r=stellen[i];n=kasten(neuK,n,ox+r.x*s,oy+r.y*s,ox+(r.x+r.w)*s,oy+(r.y+r.h)*s,bw,bh)}stellen.length=0;
  return n}
-function bild(ts){raf=0;if(!laeuft())return;var an=figuren.length+lebenL.length>0;
+// VB6 (ankunft.js): Liegt der Film ganz über dem Feld, wird nichts gemalt, was niemand sieht: nur vorzeichnen, höchstens zu.ms am Stück alle zu.alle ms. L4.verdeckt(null) = wieder normal
+var zu=null,zuUhr=0;L4.verdeckt=function(o){zu=o||null;clearTimeout(zuUhr);zuUhr=0;neu()};
+function verdecktBild(){arbeiten(zu.ms,[cam.x-cw/2/cam.z,cam.y-ch/2/cam.z,cam.x+cw/2/cam.z,cam.y+ch/2/cam.z]);dreck=true;if(!zuUhr)zuUhr=setTimeout(function(){zuUhr=0;planen()},schlange.length?zu.alle:200)}
+function bild(ts){raf=0;if(!laeuft())return;if(zu){if(!zuUhr)verdecktBild();return}var an=figuren.length+lebenL.length>0;
  if(!dreck&&!schlange.length&&!stellen.length){if(!an)return;if(ts-letzt<1000/((VBB&&bandB===bandZ&&bandZ>1?FIG_FPS*2:FIG_FPS)+1)){planen();return}}
  if(VBB)bewegung();letzt=ts;var t=ts/1000,t0=jetzt(),vw=[cam.x-cw/2/cam.z,cam.y-ch/2/cam.z,cam.x+cw/2/cam.z,cam.y+ch/2/cam.z];
  var na=arbeiten(ARBEIT_MS,vw),t1=jetzt();if(na)dreck=true;

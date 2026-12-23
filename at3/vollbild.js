@@ -98,7 +98,7 @@ function vb2Start(){
   }).observe(main,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  // Nach einer Mission das Blatt mit dem Ergebnis zeigen; Vorzeichnen der Karte, solange der Ludus offen ist
  var alteM=null;setInterval(function(){var S=window.AT3SPIEL,m=S&&S.mission;if(m&&m!==alteM&&m.phase!=='sucht'){alteM=m;if(VB.ansicht==='welt')blattZeige(true)}
-  if(VB.vorFertig||d.hidden||VB.ansicht!=='ludus'||!ludus())return;var k=karte();if(!k||!k.plan)return;if(k.mess.bereit||k.mess.fertig){VB.vorFertig=true;return}vorlauf=true;k.plan()},250)}
+  if(VB.vorFertig||d.hidden||window.AT3ANKUNFT&&AT3ANKUNFT.beschaeftigt()/* VB6: erst Film und Ludus */||VB.ansicht!=='ludus'||!ludus())return;var k=karte();if(!k||!k.plan)return;if(k.mess.bereit||k.mess.fertig){VB.vorFertig=true;return}vorlauf=true;k.plan()},250)}
 function zeige(a){gewollt=a==='welt'?'welt':'ludus';if(gewollt==='ludus'){var l=ludus();if(l&&l.style.display==='none')return anwenden()}if(V2)wechsel(wirklich());else anwenden()}
 VB.zeige=zeige;
 heim.onclick=function(){zeige('ludus')};

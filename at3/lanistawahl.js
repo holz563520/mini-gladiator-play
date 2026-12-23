@@ -3,7 +3,7 @@
 // dieses Gesicht wieder 18, nur die Augen bleiben stehen. Läuft im Rahmen vorgeschichte.html.
 // · Gesicht, Frisuren, Bärte und Farben kommen aus 1.0 (face-shots.js, data.js). Hier nur: zehn feste Gesichter (GESICHTER), Zeichen des Alters (alter) und Augen, die dem Finger folgen (augen).
 // · Dass ihm ein Arm fehlt, verrät die Auswahl nicht: es ist nur der Kopf zu sehen, die Schultern liegen im Dunkeln.
-// · Ergebnis: VG.held = {wahl, alt, jung, name}. alt = Gladiator mit 40, jung = derselbe mit 18, beide fürs Zeichnen mit den 1.0-Figuren. Gespeichert wird erst mit VB6 (Nachricht 'lanista' an die Seite).
+// · Ergebnis: VG.held = {wahl, alt, jung, name}. alt = Gladiator mit 40, jung = derselbe mit 18, beide fürs Zeichnen mit den 1.0-Figuren. Gespeichert wird im Spiel (ankunft.js, Nachricht 'lanista' an die Seite).
 (()=>{
 const VG=window.VG,{cl,sm,mix,rampe,hsh,mk,F,mixHex,$,B,G,TAU}=VG,M=window.MG;
 const TX={titel:'Choose your Lanista',haut:'Skin',haar:'Hair',bart:'Beard',gesicht:'Face',name:'Your name',wurf:'Roll',los:'This is me',vor:'previous',nach:'next'};
@@ -112,7 +112,7 @@ function wahlMalen(){const c=gesicht(bildA,A,{haut:1,narbe:1,grau:1,yaw:Math.rou
 // ---------- „This is me“ ----------
 function los(){const n=$('vgName');W.name=(n?.value||W.name||'').trim().slice(0,32)||NAMEN[zufall(NAMEN.length)];n?.blur();fertig();const e=$('vgWahl');e.classList.add('weg');setTimeout(()=>{e.hidden=true;},500);removeEventListener('pointermove',folgen);removeEventListener('pointerdown',folgen);VG.eigen('tick',.5);VG.start(VG.reihe());}
 function fertig(){VG.held={wahl:{...W,appearance:{...person(false).appearance}},alt:person(false),jung:person(true),name:W.name};VG.melde('lanista',{wahl:VG.held.wahl});}
-VG.wahl={zimmerBild,kerze,zeigen,los,W:()=>({...W}),setzen(o){Object.assign(W,o);neu();if($('vgLkopf'))zeile();},vorgabe(){W={haut:2,haar:1,frisur:2,bart:2,kopf:0,name:'Marcus'};neu();fertig();},person,gesicht,FRISUR,BART,GESICHTER,NAMEN,
+VG.wahl={zimmerBild,kerze,zeigen,los,W:()=>({...W}),setzen(o){Object.assign(W,o);neu();if($('vgLkopf'))zeile();},vorgabe(o={}){W={haut:2,haar:1,frisur:2,bart:2,kopf:0,name:'Marcus'};for(const k in W)if(o[k]!=null)W[k]=o[k];neu();fertig();},person,gesicht,FRISUR,BART,GESICHTER,NAMEN,
  schritt(dt){VG.figurenUhr(dt);wahlSchritt(dt);},malen:wahlMalen,ziel(x,y){ziel=[x,y];zeiger=uhr;}};
 
 // ---------- Verjüngung ----------

@@ -20,7 +20,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='73ace297', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='5dba6a4b', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 var ORT=location.search||'', FEST=!/[?&]seedwahl=1\b/.test(ORT)&&(/[?&]vb4=1\b/.test(ORT)||!(/[?&]vb4?=0\b/.test(ORT)||navigator.webdriver)), BASIS=((document.currentScript&&document.currentScript.src)||'').replace(/[^/?#]*([?#].*)?$/,''), KARTE_P=null;
 // Die feste Karte: einmal geholt, nach einem Fehler beim nächsten Antippen noch einmal
@@ -77,7 +77,7 @@ function sperren(n){if(meine[n])return Promise.resolve(true);if(LOCKS)return new
 function altText(schema){return schema===2?'start.altKlima':'start.alt'}   // N2e: Schema 2 = runde Welt ohne Klimazonen, darunter flache Welt
 function zeitText(sek){var h=Math.floor(sek/3600),m=Math.floor(sek/60)%60;return h+'h '+(m<10?'0':'')+m+'m'}
 function datum(ms){try{return new Date(ms).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
-function start(opt){T=opt.t||T;
+function start(opt){T=opt.t||T;if(window.AT3ANKUNFT)window.AT3ANKUNFT.texte(T);      // VB6
  if(/[?&]nosave\b/.test(location.search)){var nd=/[?&]dichte=([012])\b/.exec(location.search);return Promise.resolve({platz:0,seed:1,dichte:nd?+nd[1]:1,name:'',daten:null})}   // N17a: ?nosave&dichte=0|1|2 für Messungen (Riesenwelt = dicht)
  return new Promise(function(fertig){
   var el=document.createElement('div');el.id='at3Start';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
@@ -104,7 +104,7 @@ function start(opt){T=opt.t||T;
    '<label>'+esc(T('neu.seed'))+'<input id="sSeed" inputmode="text" maxlength="40" placeholder="'+esc(T('neu.seedLeer'))+'" value="'+esc(neu.seed)+'" autocomplete="off"></label>'+
    '<p class="leise">'+esc(T('neu.seedInfo'))+'</p><div class="s-knoepfe quer"><button class="knopf" data-los="'+n+'">'+esc(T('neu.los'))+'</button><button class="knopf klein weg" data-nein>'+esc(T('start.nein'))+'</button></div></div>'}
   function merken(){var a=el.querySelector('#sName'),b=el.querySelector('#sSeed');if(neu){if(a)neu.name=a.value;if(b)neu.seed=b.value}}
-  function los(n,erg){el.remove();if(window.AT3HAUPTMENUE)window.AT3HAUPTMENUE.ende();fertig(erg)}
+  function los(n,erg){var p=window.AT3ANKUNFT&&window.AT3ANKUNFT.start(erg);el.remove();if(window.AT3HAUPTMENUE)window.AT3HAUPTMENUE.ende();if(p)p.then(function(){fertig(erg)});else fertig(erg)}      // VB6: der Film liegt schon darüber, wenn Startbild und Hauptmenü gehen
   // VB4: feste Karte in Platz n anlegen (0 = ohne Speichern). Erst Karte und Sperre, dann erst die alte Welt löschen
   function festLos(n){var ks=null,b=el.querySelectorAll('button');[].forEach.call(b,function(q){q.disabled=true});
    startkarte().then(function(x){ks=x;return n?sperren(n):true}).then(function(ok){if(!ok){frei[n]=1;meldung[n]=T('start.andererTab');zeige();return}
@@ -149,12 +149,16 @@ function rueckblende(v){if(v)L4GI=1;return!!L4GI}
 // VB7 (ludus/tutorial.js): gesehene Tutorials als eigenes Feld spiel.l4t = ['<id>', '<id>@<schritt>', …]. Fehlt es (alte Stände), ist noch keines gesehen.
 var L4T=null;
 function tutStand(v){if(v!==undefined)L4T=Array.isArray(v)&&v.length?v.slice():null;return L4T?L4T.slice():[]}
+// VB6 (ankunft.js): Vorgeschichte als eigenes Feld spiel.l4v = {w: gewählter Mann, f: 1 = gesehen}. Fehlt es (alte Stände), gibt es nichts nachzuholen. Ein neues Spiel setzt es schon vor dem Anschließen.
+var L4V=null;
+function vorspiel(v){if(v!==undefined)L4V=v||null;return L4V}
 function anschliessen(a,kern,extra0,anzeigen){
+ if(a&&a.daten)vorspiel(a.daten.spiel&&a.daten.spiel.l4v||null);   // VB6
  L4S=a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4s||null;try{window.dispatchEvent(new Event('at3:ludusteile'))}catch(e){}
  L4U_ST=a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4u||null;try{window.dispatchEvent(new Event('at3:l4u'))}catch(e){}   // SL0
  L4GI=a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4gi?1:0;
  tutStand(a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4t||null);try{window.dispatchEvent(new Event('at3:l4t'))}catch(e){}   // VB7
- var extra=function(){var e=extra0();if(L4S)e.l4s=L4S;if(L4U_ST)e.l4u=L4U_ST;if(L4GI)e.l4gi=1;if(L4T)e.l4t=L4T;return e};
+ var extra=function(){var e=extra0();if(L4S)e.l4s=L4S;if(L4U_ST)e.l4u=L4U_ST;if(L4GI)e.l4gi=1;if(L4T)e.l4t=L4T;if(L4V)e.l4v=L4V;return e};
  var S={platz:a.platz,mal:0,ms:0,kernMs:0,bytes:0,fehler:'',zuletzt:0,tick:-1,laeuft:null,ganz:true,speichern:speichern};
  if(!a.platz){anzeigen(T(a.ohne?'speicher.ohne':'speicher.test'),!!a.ohne);return S}
  var gesichertTick=-1, extraAlt='', versuch=Date.now();
@@ -177,5 +181,5 @@ function anschliessen(a,kern,extra0,anzeigen){
  S.beenden=function(){return(noetig()||!S.mal?speichern():Promise.resolve()).then(function(){if(S.fehler)return false;location.href=location.pathname;return true})};
  return S}
 
-window.AT3SPIELSTAND={start:start,ludusTeile:ludusTeile,untenLage:untenLage,tutStand:tutStand,rueckblende:rueckblende,anschliessen:anschliessen,laden:laden,schreiben:schreiben,loeschen:loeschen,koepfe:koepfe,belegte:belegte,seedAus:seedAus,pruefsumme:pruefsumme,SCHEMA:SCHEMA,WELT:WELT,DB:DB};
+window.AT3SPIELSTAND={start:start,ludusTeile:ludusTeile,untenLage:untenLage,tutStand:tutStand,vorspiel:vorspiel,rueckblende:rueckblende,anschliessen:anschliessen,laden:laden,schreiben:schreiben,loeschen:loeschen,koepfe:koepfe,belegte:belegte,seedAus:seedAus,pruefsumme:pruefsumme,SCHEMA:SCHEMA,WELT:WELT,DB:DB};
 })();

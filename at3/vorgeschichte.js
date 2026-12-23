@@ -9,7 +9,7 @@
 (()=>{
 // ---------- Reihenfolge ----------
 const DA=['heim','02','03','04','05','06','07','08','09','10'];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
-const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'73ace297',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
+const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'5dba6a4b',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({vg:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 const TX={laden:'Finding a chair for you. You will not need it for long.',zu:'Skip',tonAn:'Sound on',tonAus:'Sound off',fehler:'The memory would not open. Probably for the best.',zurueck:'Back',nochmal:'Watch again',neu:'Choose again'};
@@ -174,6 +174,6 @@ VG.ganz=async ids=>{await VG.start(ids);for(let i=1;i<ids.length;i++)await vorla
  await skript('vorgeschichte-kern.js');await window.VGKERN.bereit;await skript('lanistawahl.js');messen();try{await document.fonts.load('25px "AT3 Text"');}catch(e){}
  (async()=>{try{if(TEST)return;await skript('stimme.js');while(!AC&&!aus)await new Promise(o=>setTimeout(o,400));if(ton&&!aus)AT3STIMME.ein(ACF);}catch(e){console.warn('Forty Silver voice:',e);}})();
  VG.ladeMs=performance.now()-a;balken(1);const weg=()=>{$('vgLaden').style.opacity=0;setTimeout(()=>{$('vgLaden').style.display='none';},420);};
- if(SEQ){VG.wahl.vorgabe();const id=/^\d$/.test(SEQ)?'0'+SEQ:SEQ,ab=DA.indexOf(id);if(!TEST)await VG.start(ab>=0?DA.slice(ab):[id]);}else if(!TEST){VG.wahl.zeigen();setTimeout(vorab,900);}
+ if(SEQ){VG.wahl.vorgabe();const id=/^\d$/.test(SEQ)?'0'+SEQ:SEQ,ab=DA.indexOf(id);if(!TEST)await VG.start(ab>=0?DA.slice(ab):[id]);}else if(!TEST){let w=null;try{w=eltern?.AT3ANKUNFT?.mann();}catch(e){}/* VB6: im Spiel schon gewählt → gleich der Film mit ihm */if(w){VG.wahl.vorgabe(w);wecken();await VG.start(VG.reihe());}else{VG.wahl.zeigen();setTimeout(vorab,900);}}
  weg();VG.bereit=true;melde('bereit');if(!TEST)rAF(z=>{letzt=z;schleife(z);});})().catch(fehler);
 })();
