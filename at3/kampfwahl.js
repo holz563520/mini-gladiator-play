@@ -130,9 +130,12 @@ function stand(){if(!S)return;var X=S,n=X.sel.length,W=X.A.map(function(a){var c
  // danach die übrigen Bilder: Arenen der Reihe, Gegner der anderen Arenen, zuletzt was gerade nicht zur Wahl steht
  if(X.phase==='wahl'){X.drei.forEach(function(i){arenaBild(X.A[i])});X.drei.forEach(function(i){figuren(X.A[i],gegner(X.A[i]),Math.max(1,n)).forEach(function(k){if(!X.bild[k.key]&&!X.will.some(function(w){return w.key===k.key}))X.will.push(k)})})}
  holen()}
+// BO2 (ludus/trophaee.js): Trophäe mit Bonus am Gesicht, grau bei falscher Waffe; darüber steht für die Gewählten, warum
+function tro(e,g){var T=root.AT3TROPHAEE,x=T&&T.marke(g);if(x){e.classList.add('bo2ort');e.appendChild(x)}return e}
+function troWarum(M){var T=root.AT3TROPHAEE,E=S.E,L=T?M.map(function(m){return T.warnung(m.g)}).filter(Boolean):[];if(E.tro){E.tro.remove();E.tro=null}if(!L.length)return;E.tro=el('div','bo2wn');L.forEach(function(s){E.tro.appendChild(el('span','',s))});var o=E.titel.parentNode;E.tro.style.top=o.offsetTop+o.offsetHeight+6+'px';E.oben.appendChild(E.tro)}
 function plakette(key,g,name){return dazu(el('span','kopf'),gesicht(key,g,name),el('span','',kurz(name)))}
 function duell(a,n){var E=S.E,d=E.duell,b=el('div','seite'),r=el('button','seite rot');d.textContent='';d.className='duell n'+Math.max(1,n);
- var M=gewaehlt();if(M.length)M.forEach(function(m){b.appendChild(plakette(m.key,m.g,m.name))});else b.appendChild(plakette('leer',null,'?'));
+ var M=gewaehlt();troWarum(M);if(M.length)M.forEach(function(m){b.appendChild(tro(plakette(m.key,m.g,m.name),m.g))});else b.appendChild(plakette('leer',null,'?'));
  var L=a?figuren(a,gegner(a),Math.max(1,n)):[];if(L.length)L.forEach(function(k){r.appendChild(plakette(k.key,k.g,k.name))});else r.appendChild(plakette('leer',null,'?'));
  r.setAttribute('aria-label',t('gegner')+(L.length?': '+L.map(function(k){return k.name}).join(', '):''));klick(r,function(){if(a&&S.phase!=='weg')phase(S.phase==='schulen'?'wahl':'schulen')});dazu(d,b,zeichen('schwerter','kreuz',t('gegen')),r)}
 function streifen(){var X=S,a=X.A[X.wahl],s=X.E.streif,c=a&&chance(a),l=el('div'),k=el('div','toten'),i;s.textContent='';dazu(s,l);dazu(l,el('div','wort',X.wort?t(X.wort):!a?'':!c?t('keiner.wort'):c.unbekannt?root.AT3CHANCE.WORT_UNBEKANNT:c.wort),k);
@@ -141,7 +144,7 @@ function streifen(){var X=S,a=X.A[X.wahl],s=X.E.streif,c=a&&chance(a),l=el('div'
 function wahlSeite(){var X=S,E=X.E,G=lage(),M=gewaehlt(),a=X.A[X.wahl];
  if(!E.leute){E.leute=el('div','leute');E.arenen=el('div','arenen');E.haupt=klick(el('button','haupt'),losTipp);dazu(E.unten,E.leute,E.arenen,E.haupt);E.sig='';E.asig=''}
  if(E.sig!==X.sig){E.sig=X.sig;var roll=E.leute.scrollLeft;E.leute.textContent='';E.leute.classList.toggle('viele',X.leute.length>4);
-  X.leute.forEach(function(m){var b=el('button');b.dataset.id=m.id;dazu(b,gesicht(m.key,m.g,m.name),el('span','',m.grund?t(m.grund):kurz(m.name)));b.setAttribute('aria-label',m.name+(m.grund?', '+t(m.grund):''));if(m.grund||!m.g)b.setAttribute('aria-disabled','true');E.leute.appendChild(klick(b,function(){mann(m)}))});E.leute.scrollLeft=roll}
+  X.leute.forEach(function(m){var b=el('button');b.dataset.id=m.id;dazu(b,gesicht(m.key,m.g,m.name),el('span','',m.grund?t(m.grund):kurz(m.name)));tro(b,m.g);b.setAttribute('aria-label',m.name+(m.grund?', '+t(m.grund):''));if(m.grund||!m.g)b.setAttribute('aria-disabled','true');E.leute.appendChild(klick(b,function(){mann(m)}))});E.leute.scrollLeft=roll}
  X.leute.forEach(function(m){if(m.g&&!X.bild[m.key]&&!X.will.some(function(w){return w.key===m.key}))X.will.push({key:m.key,g:m.g})});
  [].forEach.call(E.leute.children,function(b){b.setAttribute('aria-pressed',String(X.sel.indexOf(+b.dataset.id)>=0))});
  var q=X.drei.map(function(i){return X.A[i].K.k+'.'+X.A[i].i}).join()+'/'+X.sel.length;

@@ -4,7 +4,7 @@
 // Alle Zahlen kommen fertig aus der Gladiatorenmeldung (rue), hier wird nur geschrieben, und nur wenn das Fenster offen ist. Texte sprache/ausruestung-en.json. ?b6=0 aus.
 (function(root){
 'use strict';
-var qs=root.location&&root.location.search||'',AUS=/[?&]b6=0/.test(qs),OHNE_MARKT=/[?&]n12b2=0/.test(qs),v='?v=e428d1bb';
+var qs=root.location&&root.location.search||'',AUS=/[?&]b6=0/.test(qs),OHNE_MARKT=/[?&]n12b2=0/.test(qs),v='?v=89d508a2';
 var TX=null,R=null,K=null,KA=null,MT={tag:-2,lauf:0,quit:0},N=8;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function t(k,w){var s=TX&&TX[k]!=null?TX[k]:k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
@@ -27,6 +27,6 @@ function zeile(){if(AUS||!R||!TX)return'';
 function binden(){if(AUS||!root.document||!R)return;[].forEach.call(root.document.querySelectorAll('[data-ruest]'),function(b){b.onclick=function(){K.befehl('ruestStufe',{s:+b.dataset.ruest})}})}
 // Karte eines Gladiators: was er trägt, mit Güte und Zustand
 function person(gl){if(AUS||!TX||!R||!gl)return'';var L=(gl.rue||[]).map(function(x){return t('stueck',{w:t('eins.'+x[0]),q:t('guete.'+x[1]),z:x[2]})});
- return '<br><span class="leise">'+esc(L.length?t('traegt',{liste:L.join(' · ')}):t('nackt'))+'</span>'}
+ return '<br><span class="leise">'+esc(L.length?t('traegt',{liste:L.join(' · ')}):t('nackt'))+'</span>'+(root.AT3TROPHAEE?root.AT3TROPHAEE.zeile(gl):'')}      // BO2: Trophäe und Bonus
 root.AT3RUESTUI={neu:neu,zeile:zeile,binden:binden,person:person};
 })(typeof self!=='undefined'?self:this);

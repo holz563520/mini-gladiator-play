@@ -99,7 +99,9 @@ function geist(M,k,g,w,t){var G=g.geist,e=w.geist||{},ein=e.ein==null?1:e.ein,q,
    if(d[i+3]<60){if(y<96&&((sx>0&&d[i-1]>150)||(sx<159&&d[i+7]>150)||(y<103&&d[i+643]>150))){a[j]=196;a[j+1]=228;a[j+2]=255;a[j+3]=105*al}continue}
    if(un>.5&&zufall(x>>1,Math.floor((y-t*7+(zufall(x>>1,3)*9))/6))<(un-.5)*1.5)continue;var l=Math.min(255,d[i]*.3+d[i+1]*.59+d[i+2]*.11|0)*3;a[j]=L[l]*.88+d[i]*.12;a[j+1]=L[l+1]*.88+d[i+1]*.12;a[j+2]=L[l+2]*.88+d[i+2]*.12;a[j+3]=255*al}}
  q.putImageData(B,0,0);k.setTransform(1,0,0,1,0,0);k.imageSmoothingEnabled=false;k.globalCompositeOperation='source-over';k.drawImage(gruft(),0,0,W,H);k.drawImage(GV,0,Math.round(Math.sin(t*1.3)*2)*2,W,H)}
-if(typeof root.importScripts==='function'&&root.AT3Kampfkern){root.AT3NAHKERN={male:male,standbild:standbild};return}
+// BO2 (ludus/trophaee.js): trägt er eine Trophäe, liegt sie beim Malen über dem Gesicht wie in 1.0; danach ist alles wie vorher
+function mitTro(f){return function(M,g){if(!g||!g.relic||g.notorious)return f.apply(null,arguments);if(!root.AT3TROPHAEEKERN)try{root.importScripts('ludus/trophaee.js?v='+adr())}catch(e){}var K=root.AT3TROPHAEEKERN,ab=K&&K.an(M,g);try{return f.apply(null,arguments)}finally{if(ab)ab()}}}
+if(typeof root.importScripts==='function'&&root.AT3Kampfkern){root.AT3NAHKERN={male:mitTro(male),standbild:mitTro(standbild)};return}
 
 // ── Hauptkern ──
 var AKT=null;

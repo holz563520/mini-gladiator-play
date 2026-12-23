@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='e428d1bb', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='89d508a2', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1106,7 +1106,10 @@ function sb8Hinweis(){if(SB8.an||PT_AUS||KB_AUS||!GLAD||!GLAD.bauhuette||!GLAD.p
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
 var ASS_L=null;      // KH2: Assessment Center (assessment.js), sobald es Gladiatoren gibt; prüft nur bei einer Meldung. Notausschalter ?kh2=0, ?kh=0
 function assessNeu(){if(!GLAD||/[?&](kh|kh2)=0\b/.test(location.search))return;if(window.AT3ASSESS){if(window.AT3ASSESS.neu)window.AT3ASSESS.neu(GLAD)}else if(!ASS_L)ASS_L=skript('assessment.js','AT3ASSESS').then(assessNeu,function(e){console.warn('KH2:',e)})}
-function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;assessNeu();if(window.AT3RUESTUI){window.AT3RUESTUI.neu(GLAD&&GLAD.rue,KERN,KARTE);if(!$('warenLeiste').hidden)warenZeigen()}      // B6: Waffen und Rüstung
+// BO2 Trophäen anlegen und Bonus anzeigen (ludus/trophaee.js, BOSSE_FAHRPLAN.md): kommt mit den ersten Gladiatoren, fragt nur bei einer Meldung. Notausschalter ?bo2=0, ?bo1=0, ?bo=0
+var TRO_L=null;
+function troNeu(){if(!GLAD||/[?&](bo|bo1|bo2)=0(?![0-9])/.test(location.search))return;if(window.AT3TROPHAEE)window.AT3TROPHAEE.neu();else if(!TRO_L)TRO_L=skript('ludus/trophaee.js','AT3TROPHAEE').catch(function(e){console.warn('BO2:',e)})}
+function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;assessNeu();troNeu();if(window.AT3RUESTUI){window.AT3RUESTUI.neu(GLAD&&GLAD.rue,KERN,KARTE);if(!$('warenLeiste').hidden)warenZeigen()}      // B6: Waffen und Rüstung
  angMeld();hzMeld();faMeld();tuMeld();fwMeld();      // B19      // N18c4      // N18c5      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
   .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);lb6Melden();      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
