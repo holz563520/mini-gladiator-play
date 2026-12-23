@@ -100,6 +100,7 @@ function karte(id,unten){var e=kartEl(),o=L4.ortVon(id);if(!e||!o||!TX)return fa
  else{var zeile=z?T.offen:(o.oeffne&&tx('zu.'+o.oeffne))||T.bald;if(zeile)h+='<p class="leise">'+ESC(zeile)+'</p>'}   // offen: Ansicht da; sonst Grund oder Spruch
  var kn='';if(z&&z.knopf){AKTIV.a=z;kn+='<button class="knopf klein '+(z.klasse||'')+'"'+(z.klasse?'':' data-sf8="a"')+'>'+ESC(z.text||tx('knopf.'+z.knopf))+'</button> '}
  if(o.unten&&!unten)kn+='<button class="knopf klein l4unten">'+ESC(T.hinein||tx('knopf.unten'))+'</button>';
+ var tu=root.L4TUT&&root.L4TUT.fuer(id);if(tu&&!unten){AKTIV.t={tun:function(){root.L4TUT.erklaere(id)}};kn+=' <button class="knopf klein" data-sf8="t">'+ESC(tx('tutorial.erklaeren','Explain this place'))+'</button>'}      // VB7 (tutorial.js)
  if(kn)h+='<p>'+kn+'</p>';
  e.innerHTML=h;e.hidden=false;e.dataset.id=id;return true}
 function karteText(text){var e=kartEl();if(!e)return;e.innerHTML='<button class="l4zu" aria-label="Close">×</button><p class="leise">'+ESC(text)+'</p>';e.hidden=false;e.dataset.id=''}
@@ -117,7 +118,7 @@ function beiUnten(e){var id=e.detail&&e.detail.id;if(!id||e.defaultPrevented||!T
 // ── Sperre für geführte Tutorials: nur diese Orte und Figuren antippbar ──
 var trefferAlt=L4.treffer;
 L4.treffer=function(x,y){var t=trefferAlt(x,y),mk=root.L4MALERKARTE,fk=root.L4FUNDKARTE;if(mk)t=mk.treffer(x,y,t)||t;if(fk)t=fk.treffer(x,y,t)||t;if(!SPERRE||!t)return t;var id=t.ort?t.ort.id:t.figur.id;if(SPERRE.has(id))return t;
- setTimeout(function(){karteText(tx('gesperrt','Not now.'))},0);return null};
+ if(!root.L4TUT||!root.L4TUT.laeuft())setTimeout(function(){karteText(tx('gesperrt','Not now.'))},0);return null};
 L4.sperre=function(ids){SPERRE=ids&&ids.length?new Set(ids):null;return SPERRE?Array.from(SPERRE):null};
 
 // MV12: opt.breit = Zeilenbreite, opt.bei = Stelle der Spitze von links (0 bis 1, sonst Mitte), damit zwei Leute nebeneinander reden können

@@ -10,6 +10,12 @@
   "waffenkammer": "Open the armoury",
   "haehne": "Look at the roosters"
  },
+ "tutorial": {
+  "erklaeren": "Explain this place",
+  "skip": "Skip",
+  "weiter": "Next",
+  "fertig": "Done"
+ },
  "untenZu": "The way down is still boarded up. Someone will dig, eventually.",
  "gesperrt": "Not now. Someone is explaining something important. Probably.",
  "zu": {

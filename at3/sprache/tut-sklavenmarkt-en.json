@@ -1,0 +1,25 @@
+{
+ "_info": "VB7 (VOLLBILD_FAHRPLAN.md): Texte des Tutorials am Sklavenmarkt (at3/ludus/tut/sklavenmarkt.js), nach 1.0 trader.js, englisch neu. Vorschläge (Regel 11). namen: wer spricht (der erste ist der Normalfall); zeilen: eine Blase je Schlüssel, höchstens 150 Zeichen. {preis} = Preis je Kopf.",
+ "namen": {
+  "g": "Gaius the Trader",
+  "schild": "Slave Market"
+ },
+ "zeilen": {
+  "leer": "Nobody on the block right now. Gaius comes every morning with five men on a chain. He leaves with your gold.",
+  "platz": "HEY THERE! MAKE WAY FOR QUALITY!",
+  "los": "Move it, you lot! Belly in, chest out! And nobody mentions the fever!",
+  "husten": "Straight from the harbour, Lanista! Nobody is coughing. Since this morning.",
+  "hallo": "AH! The new ludus! Exactly the man I was looking for. Gaius. Finest judge of men in the empire. Ask anyone I pay.",
+  "ware": "Five fresh ones. Every day, five new ones. Whoever you leave standing is gone by tomorrow. Don’t ask where.",
+  "preis": "{preis} gold a head. The good ones, the bad ones, the one who bites. I’m practically robbing myself!",
+  "waehle": "Go on, pick one. Look him in the eye. He’s chained, you’ll be fine.",
+  "tippen": "Tap one of the men on the block.",
+  "pleite": "No gold? Then stop looking so hungry at my goods! Win a fight, come back rich. Or come back carried.",
+  "papiere": "Name, age, weight. What he can really do, the Assessment Center tells you. After you have paid. My favourite rule.",
+  "kauf": "I to V, look at them all. Looking is free. For now. Then {preis} gold, and he is your problem.",
+  "kaufen": "Pick a man and tap “Buy”.",
+  "verkauft": "SOLD! Chain off! Run, boy, before he changes his mind! No refunds, Lanista. The fleas are yours too.",
+  "bett": "That’s where he sleeps now: the barracks. The bed is still warm. The last man won’t be needing it.",
+  "schluss": "Tomorrow, five new ones. Forgot how it works? Tap my market, then “Explain this place”. Explaining is free. I hate it."
+ }
+}

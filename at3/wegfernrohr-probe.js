@@ -2,7 +2,7 @@
 // (stadtfigur.js, Ausrüstung wie angriff.js), ruft AT3WEGFERNROHR.zeige und zeigt die Antwort. Die Leute sind Prüffälle, nicht aus der Weltrechnung; im Spiel liefert WL2 die echten.
 'use strict';
 (function(){
-var FR=window.AT3WEGFERNROHR,$=function(i){return document.getElementById(i)},V='a6b5171d',H=null,ORTE=['Dump','Mudwick','Lower Regret','Saint Elsewhere'],NAMEN=['Otho Brack','Vibia Tull','Marcus Pail','Sextus Mole','Galla Finch','Rufus Dregs','Titus Crumb','Hanno Reed','Cotta Wick','Piso Lard','Drusus Hob','Nerva Stitch'];
+var FR=window.AT3WEGFERNROHR,$=function(i){return document.getElementById(i)},V='28d44b2d',H=null,ORTE=['Dump','Mudwick','Lower Regret','Saint Elsewhere'],NAMEN=['Otho Brack','Vibia Tull','Marcus Pail','Sextus Mole','Galla Finch','Rufus Dregs','Titus Crumb','Hanno Reed','Cotta Wick','Piso Lard','Drusus Hob','Nerva Stitch'];
 var FAELLE={wanderer:['Wanderer','wanderer',1,0],kunde:['Wanderer zum eigenen Markt','wanderer',1,0,{kunde:true}],reiter:['Reiter mit Wache','reiter',2,0,{skulls:2}],karren:['Karren','karren',2,1,{skulls:2}],karawane:['Karawane, 3 Wagen','karawane',3,3,{skulls:3}],karawane7:['Karawane, 7 Wagen','karawane',5,7,{skulls:4}],begleit:['Karawane mit Begleitschutz','karawane',9,4,{skulls:4}],
  soldaten:['Soldaten, 5 Mann','soldaten',5,0,{skulls:4}],soldaten40:['Soldaten, 40 Mann','soldaten',12,0,{skulls:5,mehr:28}],lager:['Soldaten am Versteck','soldaten',7,0,{skulls:4},'soldaten']};
 var MODULE=['data','household','management','scout','sim','benchmark','school','world','weapon-art','schild-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core'];

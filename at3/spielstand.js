@@ -20,7 +20,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='a6b5171d', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='28d44b2d', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 var ORT=location.search||'', FEST=!/[?&]seedwahl=1\b/.test(ORT)&&(/[?&]vb4=1\b/.test(ORT)||!(/[?&]vb4?=0\b/.test(ORT)||navigator.webdriver)), BASIS=((document.currentScript&&document.currentScript.src)||'').replace(/[^/?#]*([?#].*)?$/,''), KARTE_P=null;
 // Die feste Karte: einmal geholt, nach einem Fehler beim nächsten Antippen noch einmal
@@ -145,11 +145,15 @@ function untenLage(id,v){if(id==null)return L4U_ST;if(v===undefined)return L4U_S
 // Grom-Intro (grom-intro.js): Rückblende in diesem Spielstand schon gelaufen, Feld spiel.l4gi = 1. Fehlt es (alte Stände), läuft sie beim ersten Antippen von Grom.
 var L4GI=0;
 function rueckblende(v){if(v)L4GI=1;return!!L4GI}
+// VB7 (ludus/tutorial.js): gesehene Tutorials als eigenes Feld spiel.l4t = ['<id>', '<id>@<schritt>', …]. Fehlt es (alte Stände), ist noch keines gesehen.
+var L4T=null;
+function tutStand(v){if(v!==undefined)L4T=Array.isArray(v)&&v.length?v.slice():null;return L4T?L4T.slice():[]}
 function anschliessen(a,kern,extra0,anzeigen){
  L4S=a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4s||null;try{window.dispatchEvent(new Event('at3:ludusteile'))}catch(e){}
  L4U_ST=a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4u||null;try{window.dispatchEvent(new Event('at3:l4u'))}catch(e){}   // SL0
  L4GI=a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4gi?1:0;
- var extra=function(){var e=extra0();if(L4S)e.l4s=L4S;if(L4U_ST)e.l4u=L4U_ST;if(L4GI)e.l4gi=1;return e};
+ tutStand(a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4t||null);try{window.dispatchEvent(new Event('at3:l4t'))}catch(e){}   // VB7
+ var extra=function(){var e=extra0();if(L4S)e.l4s=L4S;if(L4U_ST)e.l4u=L4U_ST;if(L4GI)e.l4gi=1;if(L4T)e.l4t=L4T;return e};
  var S={platz:a.platz,mal:0,ms:0,kernMs:0,bytes:0,fehler:'',zuletzt:0,tick:-1,laeuft:null,ganz:true,speichern:speichern};
  if(!a.platz){anzeigen(T(a.ohne?'speicher.ohne':'speicher.test'),!!a.ohne);return S}
  var gesichertTick=-1, extraAlt='', versuch=Date.now();
@@ -172,5 +176,5 @@ function anschliessen(a,kern,extra0,anzeigen){
  S.beenden=function(){return(noetig()||!S.mal?speichern():Promise.resolve()).then(function(){if(S.fehler)return false;location.href=location.pathname;return true})};
  return S}
 
-window.AT3SPIELSTAND={start:start,ludusTeile:ludusTeile,untenLage:untenLage,rueckblende:rueckblende,anschliessen:anschliessen,laden:laden,schreiben:schreiben,loeschen:loeschen,koepfe:koepfe,belegte:belegte,seedAus:seedAus,pruefsumme:pruefsumme,SCHEMA:SCHEMA,WELT:WELT,DB:DB};
+window.AT3SPIELSTAND={start:start,ludusTeile:ludusTeile,untenLage:untenLage,tutStand:tutStand,rueckblende:rueckblende,anschliessen:anschliessen,laden:laden,schreiben:schreiben,loeschen:loeschen,koepfe:koepfe,belegte:belegte,seedAus:seedAus,pruefsumme:pruefsumme,SCHEMA:SCHEMA,WELT:WELT,DB:DB};
 })();

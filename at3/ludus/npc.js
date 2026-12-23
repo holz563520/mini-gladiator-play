@@ -240,7 +240,8 @@ function weg(a,b){var w=L4.weg(a,b);return w?w.map(function(q){return{x:Math.rou
 function gehe(p,pf,d,altD){var q=auf(pf,d);if(Math.abs(q.dx)>.5)p.dir=q.dx<0?1:0;p.x=q.x;p.fy=q.y;p.pose=q.ende?'stehen':'gehen';p.phase+=Math.abs(d-(altD==null?d:altD))*(p.spec.schritt||7/64);return q.ende}
 
 // ── Sprechblasen: einmal gemaltes Bild über dem Kopf (L4.leben 'oben'); nur, solange die Person steht ──
-function blase(p,text,dauer){var id='sf6-sb-'+p.id;if(!text){if(p.sagt){L4.entferne(id);p.sagt=null}return}
+function blase(p,text,dauer){var id='sf6-sb-'+p.id;if(text&&root.L4TUT&&root.L4TUT.laeuft())text='';      // VB7: im Tutorial redet nur die Blase dort
+ if(!text){if(p.sagt){L4.entferne(id);p.sagt=null}return}
  var px=2,fs=9,mw=150,c0=leinwand(10,10).getContext('2d');c0.font=fs*px+'px "AT3 Text",monospace';var worte=String(text).split(' '),zl=[''],i;
  for(i=0;i<worte.length;i++){var v=zl[zl.length-1]?zl[zl.length-1]+' '+worte[i]:worte[i];if(c0.measureText(v).width/px>mw&&zl[zl.length-1])zl.push(worte[i]);else zl[zl.length-1]=v}
  var bw=0;zl.forEach(function(z){bw=Math.max(bw,c0.measureText(z).width/px)});bw=Math.ceil(bw)+10;var bh=zl.length*(fs+2)+8,c=leinwand((bw)*px,(bh+6)*px),g=c.getContext('2d');
