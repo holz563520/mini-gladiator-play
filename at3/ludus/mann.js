@@ -9,6 +9,7 @@
 // · Weitere Schritte (GM3 bis GM6): AT3MANN.SEITE_VON ergänzen oder auf ludus4:gladiator hören (detail.karte = Blatt des Mannes, jeder Mann bekommt ein neues).
 // · GM3 (mann-gear.js): S.gear = offener Platz auf Gear ('' Waffe, sonst Kachel oder Rüstungsteil 'r:…', das zählt im Verlauf als eigene Ansicht). Ereignisse gm:seite (Seite, Mann oder Platz gewechselt) und gm:blick (neue Meldung).
 //   angebot(text, tun): dieselbe Undo-Leiste für andere Seiten, tun() nimmt zurück und liefert ein Versprechen.
+// · GM4 (talent.js): Ereignis ludus4:gmperson {id, g, karte} mit den vollen Daten nach jedem Öffnen und jeder Änderung; „1 in …“ auf der Bühne führt zu Talent, dort stehen auch die Ergebnisse.
 // · Kosten: geschlossen nichts. Offen nichts je Bild, einmal je Sekunde ein Blick auf seine Meldung. Bühnen gm/<seite>.webp erst beim Öffnen (Werkzeug tools/gm2-buehnen.cjs), Figur einmal je Mann und Änderung im Kampfkern.
 //   Deckt das Menü den ganzen Schirm, ruht das Spielfeld darunter. Nichts im Spielstand. Notausschalter ?gm2=0 oder ?gm=0 (alte Karte). Texte ../sprache/gladiatormenue-en.json.
 (function(root){
@@ -44,7 +45,7 @@ function bauen(){if(P)return true;var L=D.getElementById('ludus4');if(!L)return 
  L.appendChild(P);P.addEventListener('click',function(){TIPP=root.performance.now()},true);P.addEventListener('click',klick);
  D.addEventListener('keydown',function(e){if(e.key==='Escape'&&OFFEN&&!darueber()){e.preventDefault();zurueck()}});root.addEventListener('resize',function(){if(OFFEN)ruhe(true)});
  var K=root.AT3VB&&root.AT3VB.karten;if(K&&K.dazu){K.dazu('#gm',verdraengt);if(K.beobachte)K.beobachte(P)}
- ['ludus4u:zu','ludus4:unten'].forEach(function(n){root.addEventListener(n,function(){if(OFFEN)zu()})});
+ ['ludus4u:zu','ludus4u:auf','ludus4:unten'].forEach(function(n){root.addEventListener(n,function(){if(OFFEN)zu()})});
  var H=D.documentElement,sicht=H.dataset.vbsicht;new MutationObserver(function(){if(H.dataset.vbsicht!==sicht){sicht=H.dataset.vbsicht;if(OFFEN)zu()}}).observe(H,{attributes:true,attributeFilter:['data-vbsicht']});return true}
 // Fenster, die aus dem Menü heraus aufgehen und darüber liegen: danach steht man wieder hier
 function darueber(){return ['#wk4','#ml4','#td7'].some(function(q){var e=D.querySelector(q);return e&&!e.hidden})}
@@ -69,7 +70,7 @@ function geh(w){WEG.push(kopie());Object.assign(S,w);zeige()}
 function klick(e){var b=e.target.closest&&e.target.closest('[data-gm]');if(!b||!P.contains(b))return;var a=b.dataset.gm;
  if(a==='zu')zu();else if(a==='back')zurueck();else if(a==='vor'||a==='nach'){var n=nachbar(a==='vor'?-1:1);if(n){S.pid=n;neuerMann()}}
  else if(a==='seite'){if(tief()){if(WEG.length)WEG.pop();if(!S.unter)S.gear=S.gear.split(':')[0];S.unter=''}S.seite=b.dataset.w;zeige()}
- else if(a==='trophaee'){if(S.seite!=='gear'||S.unter)geh({seite:'gear',unter:''})}else if(a==='undo')zuruecknehmen();else if(a==='alle')fuerAlle()}
+ else if(a==='trophaee'){if(S.seite!=='gear'||S.unter)geh({seite:'gear',unter:''})}else if(a==='undo')zuruecknehmen();else if(a==='alle')fuerAlle();else if(a==='talent'&&(S.seite!=='talent'||S.unter))geh({seite:'talent',unter:''})}
 
 // ══════ Ein Mann ══════
 function blattWeg(){if(BLATT){BLATT.hidden=true;BLATT.remove();BLATT=null}var u=el('.gmunter');u.hidden=true;u.innerHTML=''}
@@ -87,13 +88,14 @@ function zeige(){P.dataset.seite=S.seite;P.setAttribute('aria-label',per(S.pid).
  el('.gmkopf b').textContent=S.unter?t(S.unter):t('seiten.'+S.seite);[].forEach.call(P.querySelectorAll('.gmseiten button'),function(k){k.setAttribute('aria-pressed',k.dataset.w===S.seite)});
  var u=el('.gmunter');BLATT.classList.toggle('zu',!!S.unter);if(!S.unter){u.hidden=true;u.innerHTML='';if(BLATT._s!==S.seite)BLATT.scrollTop=0}else if(root.AT3ASSESS&&root.AT3ASSESS.ergebnis)root.AT3ASSESS.ergebnis(S.pid,{el:u});BLATT._s=S.seite;ruf('gm:seite')}
 function ruf(n){root.dispatchEvent(new root.CustomEvent(n,{detail:{pid:S.pid,seite:S.seite,unter:S.unter,gear:S.gear||'',karte:BLATT,menue:P}}))}      // GM3
-function unter(n){if(!OFFEN||n!=='ergebnis')return false;geh({unter:n});return true}
+function unter(n){if(!OFFEN||n!=='ergebnis')return false;if(root.AT3TALENT){if(S.seite!=='talent')geh({seite:'talent',unter:''});return true}      // GM4: die Ergebnisse stehen auf Talent
+ geh({unter:n});return true}
 // Kein <p> hier drin: die vorhandenen Zeilen hängen sich hinter das erste <p> des Blatts
 function zustand(){var p=per(S.pid),h=p.hp==null?100:Math.round(p.hp),e=BLATT.querySelector('.gmzustand'),x='<div class="gmbalken'+(h<50?' weh':'')+'"><span>'+ESC(t('gesund'))+'</span><i><u style="width:'+Math.max(0,Math.min(100,h))+'%"></u></i><b>'+h+'%</b></div><div class="leise">'+ESC(p.alter?t('alter',{n:p.alter|0}):t('alterU'))+'</div>';if(e._h!==x){e._h=x;e.innerHTML=x}}
 function trophaee(){var T=root.AT3TROPHAEE,b=el('.gmtro');b.dataset.pid=S.pid;b._h=null;b.innerHTML='';b.classList.add('leer');if(T&&T.einzeln)T.einzeln(b)}
 // Volle Daten: Figur und Körper
 function person(){var pid=S.pid,nr=++FNR,f=FIG.filter(function(x){return x.pid===pid})[0];if(f)male(f);else ersatz(pid);
- kern().glaDaten({person:pid}).then(function(r){if(nr!==FNR||!OFFEN)return null;if(!r||!r.g||!r.g.appearance)throw new Error('no data');if(M5())M5().daten(BLATT,pid,r.g);else koerper(r.g);
+ kern().glaDaten({person:pid}).then(function(r){if(nr!==FNR||!OFFEN)return null;if(!r||!r.g||!r.g.appearance)throw new Error('no data');if(M5())M5().daten(BLATT,pid,r.g);else koerper(r.g);root.dispatchEvent(new root.CustomEvent('ludus4:gmperson',{detail:{id:pid,g:r.g,karte:BLATT}}));
   var k=JSON.stringify([r.g.enemyGear,r.g.role,r.g.relic,r.g.appearance,Object.keys(r.g.body||{}).map(function(i){return r.g.body[i].missing?1:0})]);if(f&&f.k===k)return null;var t0=root.performance.now();
   return kampf('mannbild',{g:r.g,hoch:HOCH}).then(function(b){mess.figMs=root.performance.now()-t0;b.pid=pid;b.k=k;FIG=FIG.filter(function(x){if(x.pid===pid){x.bild.close();return false}return true});FIG.push(b);while(FIG.length>MAXFIG)FIG.shift().bild.close();if(nr===FNR&&OFFEN)male(b)})}).catch(warne)}
 function kampf(art,w){var s=spiel();return s.lf.anschluss().then(function(A){var k=A.starteKern('',V||s.lf.V);return k.bereit.then(function(){return new Promise(function(ok,no){var nr=++A.nr;A.warte[nr]={ok:ok,nein:no};k.w.postMessage({art:art,nr:nr,wunsch:w})})})})}
@@ -103,7 +105,7 @@ function ersatz(pid){var c=el('.gmfig'),b=root.L4LEUTE&&root.L4LEUTE.bild&&root.
 function koerper(g){var e=BLATT&&BLATT.querySelector('.gmkoerper');if(!e)return;var p=per(S.pid),h='<p>'+ESC(t(p.ruht?'body.ruht':'body.auf',{n:vor(p)}))+'</p>',L=[];
  Object.keys(g.body||{}).forEach(function(i){var b=g.body[i],w=b.missing?'missing':b.fracture?'fracture':b.internal?'internal':b.bleed>0?'bleed':b.hp<40?'wound':b.chronic>0?'chronic':b.hp<100?'leicht':'';if(w)L.push('<div class="gmz"><span>'+ESC(t('body.teile.'+i))+'</span><b class="'+w+'">'+ESC(t('body.'+w))+'</b></div>')});
  h+=L.length?L.join(''):'<p class="leise">'+ESC(t('body.heil'))+'</p>';if(e._h!==h){e._h=h;e.innerHTML=h}}
-function signatur(p){return[p.gv,p.hp,p.ruht,p.klasse,p.u].join()+JSON.stringify(p.rue||0)}
+function signatur(p){return[p.gv,p.hp,p.ruht,p.klasse,p.u,p.talent].join()+JSON.stringify(p.rue||0)}
 function blick(){if(!OFFEN)return;var s=spiel(),G=s&&s.glad;if(!G||G===GL)return;GL=G;var p=per(S.pid);if(!p){var n=nachbar(1);if(n){var alt=el('.gmname').textContent;S.pid=n;neuerMann();melde(t('fort',{n:alt.split(' ')[0]}))}else zu();return}
  zustand();if(M5())M5().blick(BLATT,S.pid);var x=signatur(p),w=G.wk&&G.wk.q?G.wk.q.n:0;if(x!==SIG||w!==blick.w){SIG=x;blick.w=w;person()}ruf('gm:blick')}
 

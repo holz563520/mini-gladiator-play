@@ -192,6 +192,22 @@ function karten(w,M,B){
   bilder.push(bild);});
  return {karten:karten,bilder:bilder};};
 
+// ---------- GM4 (GLADIATORMENUE_FAHRPLAN.md): wie selten ist er? ----------
+// Tafel für das Gladiatormenü (ludus/talent.js), einmal je Sitzung: Anteil der Männer am Sklavenmarkt, die „so gut oder besser“ sind, gerechnet aus dem Generator, nicht aus einer Stichprobe.
+// mann[t] = Talent, unverändert buy-odds.js human (dieselbe Zahl wie beim Kauf). waffe[v] = Obergrenze einer Waffenart: 1.0 personalCap würfelt 32-mal mit .52 + Talent × .0026.
+// zwei[v] = dasselbe für die vier Zweihänder (besondere.js TWO): Riesen (1 von 150) bekommen dort rund 30 ± 4 dazu, das macht hohe Werte viel häufiger. klassen = 1.0-Klassenregel je Platz.
+// Ändert sich der Generator, wird tests/at3-gm4.cjs rot. Kein Spielzufall, schreibt nichts.
+KK.seltenheit=function(){vorbereiten();var M=G.MG;if(imWorker){if(!M.buyOdds)importScripts('../'+KK.ZUSATZ_KARTE+'.js?v='+v);if(!M.special)importScripts('../'+KK.ZUSATZ_MARKT+'.js?v='+v);}
+ var MAX=150,mann=[1],w=new Array(MAX+1).fill(0),z=new Array(MAX+1).fill(0),lf=[0],R=M.special.CHANCE,N=0,i,t,k,d,p,q,g=[],K={};
+ for(i=1;i<=32;i++)lf[i]=lf[i-1]+Math.log(i);for(t=1;t<=100;t++)mann[t]=M.buyOdds.human({potential:t}).atLeast;mann[101]=0;
+ for(t=1;t<=100;t++){q=mann[t]-mann[t+1];if(q<1e-15)continue;p=.52+t*.0026;for(k=0;k<=32;k++)w[Math.round(1+99*k/32)]+=q*Math.exp(lf[32]-lf[k]-lf[32-k]+k*Math.log(p)+(32-k)*Math.log(1-p));}
+ for(d=10;d<=50;d++){g[d]=Math.exp(-(d-30)*(d-30)/32);N+=g[d];}
+ w.forEach(function(x,i){if(!x)return;z[i]+=x*(1-R);for(d=10;d<=50;d++)z[Math.min(MAX,i+d)]+=x*R*g[d]/N;});
+ function ab(L){for(var i=MAX-1;i>=0;i--)L[i]+=L[i+1];return L;}
+ M.roles.forEach(function(r){var x={role:r};K[r]={secondary:M.weaponDefs.filter(function(e){return !e.ammo&&['net','javelin','throwaxe'].indexOf(e.id)<0&&M.allowedMelee(x,e.id);}).map(function(e){return e.id;}),
+  weapon:M.weaponDefs.filter(function(e){return M.allowedRanged(x,e.id);}).map(function(e){return e.id;})};});
+ return {mann:mann,waffe:ab(w),zwei:ab(z),zweihaender:M.special.TWO.slice(),klassen:K};};
+
 // ---------- G9d3: Arenakampf „nur Ergebnis“ (Thomas 17.11.2026) ----------
 // Genau wie der angesehene Kampf im Kampffenster (aufstellung-ui.js fight() im Spielmodus), nur ohne Bildschirm: dieselbe Gruppe, dasselbe Angebot, derselbe Seed,
 // Aufstellung mit A.place, Anführer ab 5 Kämpfern (outside-leader.js attachArena), Messung mit A.tracker (Gelübde, Held, Ruhm), Bewertung A.judge, danach dasselbe
@@ -840,7 +856,7 @@ if(imWorker){
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
   if(d.art==='figuren'){try{var r=KK.figuren(d.wunsch),tr=[];r.figuren.forEach(function(x){tr.push(x.voll.buffer,x.p64.buffer);});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
-  var f=d.art==='kampf'?function(){return KK.rechne(d.auftrag);}:d.art==='erzeuge'?function(){return KK.erzeuge(d.wunsch);}:d.art==='fangtier'?function(){return KK.fangtier(d.wunsch);}:d.art==='tieruebung'?function(){return KK.tieruebung(d.wunsch);}:d.art==='wuerfle'?function(){return KK.wuerfle(d.wunsch);}:d.art==='karten'?function(){return KK.karten(d.wunsch);}:
+  var f=d.art==='kampf'?function(){return KK.rechne(d.auftrag);}:d.art==='erzeuge'?function(){return KK.erzeuge(d.wunsch);}:d.art==='fangtier'?function(){return KK.fangtier(d.wunsch);}:d.art==='tieruebung'?function(){return KK.tieruebung(d.wunsch);}:d.art==='wuerfle'?function(){return KK.wuerfle(d.wunsch);}:d.art==='karten'?function(){return KK.karten(d.wunsch);}:d.art==='seltenheit'?function(){return KK.seltenheit();}:
   d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:d.art==='uebungsbild'?function(){return KK.uebungsbild(d.wunsch);}:d.art==='geisterbild'?function(){return KK.geisterbild(d.wunsch);}:d.art==='waffenbild'?function(){return KK.waffenbild(d.wunsch);}:d.art==='schrumpfkopf'?function(){return KK.schrumpfkopf(d.wunsch);}:null;if(!f)return;
   try{G.postMessage({nr:d.nr,ergebnis:f()});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}};
  // G9b: Ladezeit und geladene Dateien des Kampfkerns melden (eigene Zeitleiste des Kerns)
