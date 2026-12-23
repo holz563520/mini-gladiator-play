@@ -11,6 +11,7 @@
 //   AT3GESANG.lage()                 {zeile, silbe, mund 0–1, schlag 0–1, ende}; dazu t, dauer, text (Silbe), bpm und zeile0 (Anfang jeder Zeile in s) des laufenden Lieds, schlagNr (zählt jeden Anschlag), kette 0–1.
 //                                    zeile -1 im Vorspiel, silbe -1 vor dem ersten Ton. ende:true, wenn es vorbei ist; null, wenn noch nie etwas lief.
 //                                    Dazu stimmen:{T,G,D} (Mund 0–1 je Sänger) und schlaege:{T,G,D} (Anschlag 0–1: Laute, Kessel, Harfe). mund ist der weiteste der drei.
+//                                    Singen Tiere mit (coldballad), dazu tiere:{W,E}: Maul des Windspiels und Schnabel der Eule 0–1.
 //                                    Mit Gast dazu gast:{id, mund 0–1}, stimmen.T bleibt dann 0 (Tullius singt nicht). Ohne Gast fehlt das Feld.
 //   AT3GESANG.laut(0…1)              Lautstärke nach Entfernung, weich nachgeführt.
 //   AT3GESANG.ton(name, laut)        kurzer Ton für die Pause: 'stimmen-T', 'stimmen-G', 'stimmen-D' (Instrument stimmen), 'schnarchen'. Promise mit der Länge in s, 0 = kein Ton.
@@ -22,7 +23,7 @@
 // Zu langsam: rechnet das Gerät länger als es singt, lehnt bereite() ab und bleibt für diese Sitzung dabei. Notausschalter ?bd=0, ?bd4=0. Nur ohne Gäste: ?bg=0, ?bg4=0 (dann singt Tullius selbst).
 (function(){
 'use strict';
-var V='773b58bf', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
+var V='39513928', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
 var hier=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
 var AUS=/[?&]bd4?=0(&|$)/.test(location.search||'');
 var OHNE=/[?&]bg4?=0(&|$)/.test(location.search||'');
@@ -154,6 +155,7 @@ function lageT(){var A=jetzt;if(!A)return null;if(A.davor&&!A.davor.vorbei&&ctx.
  if(s&&R.zeile===P.k){if(s.stimmen)for(n in s.stimmen)R.mund=Math.max(R.mund,R.stimmen[n]=mundBei(s.stimmen[n],s,z));else R.mund=R.stimmen.T=mundBei(s.mund,s,z);
   for(i=0;i<s.silben.length&&s.silben[i][0]<=z;i++){R.silbe=i;R.text=s.silben[i][2]}}
  a=bisher(K.schlag,z);R.schlagNr=a;if(a){var h=K.schlag[a-1],f=Math.exp(-(z-h[0])/.12);R.schlag=h[1]*f;R.kette=h[2]*f}
+ if(K.tiere){i=Math.floor(z/K.tiere.je);R.tiere={W:(K.tiere.W[i]||0)/255,E:(K.tiere.E[i]||0)/255}}      // „Hold Me (I Am Cold)“: Maul des Windspiels, Schnabel der Eule
  if(K.spiel)for(n in K.spiel){a=bisher(K.spiel[n],z);if(a){h=K.spiel[n][a-1];R.schlaege[n]=h[1]*Math.exp(-(z-h[0])/.12)}}else R.schlaege.T=R.schlag;
  // Pfiffe und Zwischenrufe des Klangstils, auch von Tieren mit eigener Kennung (H, R in stil/bowlblues.js): nur der Mund im Bild, mund und silbe bleiben bei der gesungenen Zeile
  if(K.rufe)for(n in K.rufe){a=bisher(K.rufe[n],z);if(a&&(h=K.rufe[n][a-1])[1]>z)R.stimmen[n]=Math.max(R.stimmen[n]||0,h[2]*Math.min(1,(z-h[0])/.05,(h[1]-z)/.05))}

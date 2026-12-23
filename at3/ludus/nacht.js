@@ -45,9 +45,11 @@ var LICHT=[
  ['gl2-laterne','o',62,79,40,36,1,WARM,.3],['gl2-augen','o',892,664,11,9,.95,WARM,.1],['gl2-augen','o',909,663,11,9,.95,WARM,.1],
  // Markt: Laternen an den Ständen (nur, wenn der Laternenmann da war), Feuer, Kerzen, Barde, Maler, Fundbüro
  ['mv11-schein-0','o',389,1500,84,66,1,WARM,.24],['mv11-schein-1','o',205,1494,84,66,1,WARM,.24],['mv11-schein-2','o',1088,1486,84,66,1,WARM,.24],['mv11-schein-3','o',1331,1492,84,66,1,GRUEN,.14],
- ['mv4-str-feuer','o',921,1551,46,34,1,ROT,.26,1],['mv4-souv-kerzen','o',260,1517,26,22,.8,WARM,.24,1],['bd3-licht','o',930,1432,74,56,1,WARM,.24],['ml3-uhr','o',903,1719,66,50,1,WARM,.24],['td3-laterne','o',609,1652,66,48,1,WARM,.24]];
+ ['mv4-str-feuer','o',921,1551,46,34,1,ROT,.26,1],['mv4-souv-kerzen','o',260,1517,26,22,.8,WARM,.24,1],['bd3-licht','o',930,1432,74,56,1,WARM,.24],['ml3-uhr','o',903,1719,66,50,1,WARM,.24],['td3-laterne','o',609,1652,66,48,1,WARM,.24],
+ // „Hold Me (I Am Cold)“ (barde-coldballad.js): nur solange das Lied läuft, auch schon vor 19:36 Uhr: Laterne am Schild, Lichtkegel auf dem kleinen Hund
+ ['cb-laterne','o',926,1432,80,66,.9,WARM,.26,1],['cb-licht','o',880,1514,64,50,.95,WARM,.22,1]];
 // Was über der Dunkelheit liegt: eigenes Licht und alles, was man lesen muss
-var HELL=/^(sf5-blase-|sf6-sb-|sf8-|mv11-schein-|bd3-licht$|ml3-uhr$|td3-laterne$|sf4-funken|sf4-marke$|mv13b-gold$|wk5-gold|ml5-gold|mv5-gold|td\d+-zeichen|ml6-z\d)|blase|spruch|gold/;
+var HELL=/^(sf5-blase-|sf6-sb-|sf8-|mv11-schein-|bd3-licht$|ml3-uhr$|td3-laterne$|cb-laterne$|sf4-funken|sf4-marke$|mv13b-gold$|wk5-gold|ml5-gold|mv5-gold|td\d+-zeichen|ml6-z\d)|blase|spruch|gold/;
 function hell(o){return o._hell===undefined?(o._hell=o.hell===true||HELL.test(o.id)):o._hell}
 
 var loch=null,schein=null,bild=null,stempel=null,AN='',STUFE=-1,MESS={gemischt:0,lichter:0,ms:0,max:0,bytes:0};

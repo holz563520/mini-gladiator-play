@@ -56,7 +56,7 @@ function laden(q){if(q.laedt)return;q.laedt=1;person(q).then(function(p){return 
 function woanders(n){return ['L4MALERKUNDEN','L4KOEPFE','L4STAENDE'].some(function(k){var A=root[k];return !!(A&&A.istDa&&A.istDa(n))})||!!root.AT3KUNDEN&&root.AT3KUNDEN.leute().some(function(q){return q.k.mr===n&&q.fig})}
 function belegt(i){return L.some(function(q){return q.platz===i})}
 // Beim „Empty Bowl Blues“ liegt ein Mastino auf den Plätzen, beim „Tango for One Sausage“ wird dort getanzt: Neue warten, bis er weg ist (gut eine Minute, unter ALT)
-function imWeg(i){var z=B.zuhoerer[i],BB=root.L4BARDEBLUES,BT=root.L4BARDETANGO;if(BB&&BB.lage().da||BT&&BT.lage().da)return true;return L4.figuren().some(function(f){return f.fy>1400&&/^wk5-|^th9-oben|^td4-/.test(f.id)&&Math.abs(f.x-z.x)<18&&Math.abs(f.fy-z.y)<9})}
+function imWeg(i){var z=B.zuhoerer[i],BB=root.L4BARDEBLUES,BT=root.L4BARDETANGO;if(BB&&BB.lage().da||BT&&BT.lage().da)return true;return L4.figuren().some(function(f){return f.fy>1400&&/^wk5-|^th9-oben|^td4-/.test(f.id)&&Math.abs(f.x-z.x)<18&&Math.abs(f.fy-z.y)<9||f.id==='cb-hund'&&Math.abs(f.x-z.x)<34&&Math.abs(f.fy-z.y)<26})}      // cb-hund: niemand stellt sich vor das kleine Windspiel (barde-coldballad.js)
 function verfallen(q){q.fort=true;q.gelandet=true;M.still++;L.splice(L.indexOf(q),1);if(q.b){M.bytes-=q.b.bytes;F.frei(q.b)}helm()}
 function wartend(q){var a=UHR-q.seit;if(q.ohne||a>(q.hall?HALLALT:ALT)||B.lage().nacht)return verfallen(q);var da=L.filter(function(p){return p.st!=='wartet'}).length;
  if(q.art==='nichts'&&!q.hall&&(da>3||a>45))return a>45?verfallen(q):0;if(!sicht(q.hall?500:140))return;if(q.hall&&!q.laedt&&!(root.L4TOTFANS&&root.L4TOTFANS.gast&&root.L4TOTFANS.gast(q.id)))return;laden(q);if(!q.b)return;
