@@ -42,23 +42,28 @@ var TX=null,BOGEN=null,DATEN=null,HA=null,MESS={bereit:false,fehler:'',bilder:0,
 // ── Pfahl, Schild, Zettel, Laterne (ein Bild, hinter ihm) ──
 // BD11: Pfahl für drei, 10 Punkte höher, zweites Schild darunter, Zettel nach links (das NO. rechts, sonst steht der Kranz davor), Laterne ans Schildende, damit Dormius und Gluttonius rechts Platz haben. ?bd11=0: Pfahl wie in BD3
 var TRIO=!/[?&]bd11=0(?![0-9])/.test(LOC),PW=TRIO?92:84,PH=TRIO?118:108,PX=TRIO?36:28,PD=PH-108;      // PX: Pfahlmitte im Bild
-function pfahlMalen(g){var M=root.L4MARKT,y,dx;
+function pfahlMalen(g,teil){var M=root.L4MARKT,y,dx;      // teil (nur „Knock on Our Pole“): 'ohne' = ohne das obere Schild, 'schild' = nur dieses
+ if(teil!=='schild'){
  g.globalAlpha=.28;g.fillStyle='#1d160c';g.beginPath();g.ellipse(PX+3,PH-3,13,3,0,0,7);g.fill();g.globalAlpha=1;
  for(y=2;y<PH-3;y++){dx=Math.round(Math.sin(y*.055)*2.4+(PH-y)*.018);R(g,PX-4+dx,y,8,1,O);R(g,PX-3+dx,y,6,1,(y*7%23)<3?'#5c3f24':'#76532f');R(g,PX-3+dx,y,1,1,'#a07a48');R(g,PX+2+dx,y,1,1,'#4a3119')}
  [[-1,.5],[2,1.5],[0,3]].forEach(function(q){R(g,PX-2+q[0],q[1],2,3,'#8a6238')});
  for(y=0;y<17;y++){dx=Math.round(Math.sin((46+PD+y*2)*.055)*2.4+(PH-46-PD-y*2)*.018);R(g,PX-3+dx+(y%5===4?0:1),46+PD+y*2,y%5===4?5:3,1,'#2f1d0e')}      // Kerben: überlebte Kritiker, jede fünfte quer
  for(y=0;y<8;y++)R(g,PX-10+y*2.6,PH-6+(y%3),4,3,['#8a8272','#6d6658','#a19985'][y%3]);      // Steine am Fuß
  R(g,PX-5,PH+PFAHL.ring-6,10,4,O);R(g,PX-4,PH+PFAHL.ring-5,8,2,'#6a6a62');R(g,PX-2,PH+PFAHL.ring-3,5,5,O);R(g,PX-1,PH+PFAHL.ring-2,3,3,'#9a9a90');R(g,PX,PH+PFAHL.ring-1,1,1,O);      // Eisenband mit Ring
+ }
  // Schilder hängen schief: gerade gemalt und spaltenweise, die Schrift Buchstabe für Buchstabe um ganze Punkte versetzt, damit sie lesbar bleibt
  var schief=function(w,h,x,y,k,f){var c=bild(w,h,1,f);for(var i=0;i<w;i++)g.drawImage(c,i,0,1,h,x+i,y+Math.round((i-w/2)*k),1,h)},S=TX.schild,zeile=function(s,cx,y,k,c){if(!M||!M.klein)return;var x=Math.round(cx-M.kleinB(s)/2);for(var i=0;i<s.length;i++){M.klein(g,s[i],x,y+Math.round((x+2-cx)*k),c,'left');x+=M.kleinB(s[i])+1}};
+ if(teil!=='ohne'){
  schief(70,28,PX-25,5,.04,function(q){R(q,0,0,70,28,O);R(q,1,1,68,26,'#a27a47');for(var y=9;y<26;y+=8)R(q,1,y,68,1,'#8a6438');R(q,1,1,68,1,'#c49a60');R(q,0,23,2,5,O);R(q,65,0,4,2,O);
-  [[2,3],[66,22],[2,19],[65,4]].forEach(function(n){R(q,n[0],n[1],2,2,'#d6d1c0')})});S.forEach(function(s,i){zeile(s,PX+10,9+i*7,.04,i===2?'#7a1a10':'#24150b')});
+  [[2,3],[66,22],[2,19],[65,4]].forEach(function(n){R(q,n[0],n[1],2,2,'#d6d1c0')})});S.forEach(function(s,i){zeile(s,PX+10,9+i*7,.04,i===2?'#7a1a10':'#24150b')})}if(teil==='schild')return;
  if(TRIO&&TX.schild2){schief(72,17,PX-27,33,-.03,function(q){R(q,0,0,72,17,O);R(q,1,1,70,15,'#b58d58');R(q,1,9,70,1,'#96703f');R(q,1,1,70,1,'#d3ab70');R(q,0,12,3,5,O);R(q,68,0,4,3,O);[[3,3],[67,12]].forEach(function(n){R(q,n[0],n[1],2,2,'#d6d1c0')})});
   TX.schild2.forEach(function(s,i){zeile(s,PX+9,36+i*7,-.03,i?'#7a1a10':'#24150b')})}
  var zx=TRIO?PX-35:PX-7,zy=TRIO?50:36;schief(42,17,zx,zy,-.05,function(q){R(q,0,0,42,17,O);R(q,1,1,40,15,'#e9dcb6');R(q,1,1,40,1,'#fbf3d8');R(q,37,12,4,4,'#b9a878');R(q,20,0,2,3,'#8a2a1e')});TX.zettel.forEach(function(s,i){zeile(s,zx+(TRIO&&i?31:21),zy+3+i*7,-.05,i?'#9a2a1c':'#3a2818')});
  // Laterne an einem Nagelbrett nach rechts
  if(TRIO){R(g,PX+39,50,3,4,O);R(g,PX+40,49,1,4,'#c9b78c');g.save();g.translate(24,-10)}
  if(!TRIO){R(g,PX+3,57,17,3,O);R(g,PX+3,58,16,1,'#8a6238');}R(g,PX+15,60,3,5,O);R(g,PX+16,60,1,4,'#c9b78c');R(g,PX+12,63,9,2,O);R(g,PX+13,63,7,1,'#7d7058');R(g,PX+11,65,11,11,O);R(g,PX+13,66,7,8,'#5b5140');R(g,PX+16,66,1,8,O);R(g,PX+12,76,9,2,O);if(TRIO)g.restore()}
+// Für ein Lied, in dem das obere Schild wackelt oder fällt (barde-poleswing.js): 'ohne', 'schild' oder der ganze Pfahl mit um w verdrehtem Schild (doppelt so fein, damit die Schrift scharf bleibt); o und t = die beiden Teile, wenn sie schon da sind
+function pfahlTeil(teil,w,o,t){if(!BOGEN)return null;if(!w)return bild(PW,PH,1,function(g){pfahlMalen(g,teil)});o=o||pfahlTeil('ohne');t=t||pfahlTeil('schild');return bild(PW,PH,2,function(g){g.drawImage(o,0,0);g.translate(PX,9);g.rotate(w);g.drawImage(t,-PX,-9)})}
 var LATERNE=TRIO?{x:PFAHL.x+40.5,y:-PH+60}:{x:PFAHL.x+16.5,y:-PH+70};
 function scheinMalen(){return bild(120,84,1,function(g){for(var r=14;r>0;r--){g.globalAlpha=.035;g.fillStyle='#ffb84a';g.beginPath();g.ellipse(60,42,r*4.1,r*2.8,0,0,7);g.fill()}})}
 
@@ -126,7 +131,7 @@ function male(g){if(!BOGEN){R(g,ORT.x-11,ORT.y-1,22,3,'rgba(20,16,10,.28)');retu
 // ── Anmelden ──
 function aufstellen(){var P=bild(PW,PH,1,pfahlMalen),S=scheinMalen(),i;GLIEDER=gliederMalen();for(i=0;i<4;i++)TOEPFE.push(topfMalen(i));
  L4.bild({id:'bd3-brett',ebene:'boden',x:ORT.x-20,y:ORT.y-5,w:30,h:10,img:bild(30,10,1,function(g){R(g,0,1,30,8,O);R(g,1,2,28,6,'#8a6238');R(g,1,2,28,1,'#b98a52');R(g,1,5,28,1,'#6a4826');[4,13,22].forEach(function(x){R(g,x,3,3,1,'#5a3a1e');R(g,x+2,6,4,1,'#5a3a1e')});R(g,2,3,1,1,'#d6d1c0');R(g,27,6,1,1,'#d6d1c0')})});
- L4.bild({id:'bd3-pfahl',x:ORT.x+PFAHL.x-PX,y:ORT.y-1-PH,w:PW,h:PH,fy:ORT.y-1,img:P});
+ API.pfahlBild=L4.bild({id:'bd3-pfahl',x:ORT.x+PFAHL.x-PX,y:ORT.y-1-PH,w:PW,h:PH,fy:ORT.y-1,img:P});
  API.topfBild=L4.bild({id:'bd3-topf',x:TOPF.x-12,y:TOPF.y-18,w:TW,h:TH,fy:TOPF.y,img:TOEPFE[FUELL]});
  L4.leben({id:'bd3-licht',ebene:'oben',fps:8,rect:{x:ORT.x+LATERNE.x-62,y:ORT.y+LATERNE.y-44,w:124,h:88},male:function(g,t){if(!nacht())return;var x=ORT.x+LATERNE.x,y=ORT.y+LATERNE.y;R(g,x-3,y-4,7,8,'#f0a83c');R(g,x-2,y-2,5,5,'#ffd87a');R(g,x,y-4,1,8,O);
   g.globalCompositeOperation='lighter';g.globalAlpha=.8+.12*Math.sin(t*9.1)+.08*Math.sin(t*3.7);g.drawImage(S,x-60,y-42);g.globalAlpha=1;g.globalCompositeOperation='source-over'}});
@@ -135,7 +140,7 @@ function aufstellen(){var P=bild(PW,PH,1,pfahlMalen),S=scheinMalen(),i;GLIEDER=g
  MESS.bytes=(P.width*P.height+S.width*S.height+BOGEN.width*BOGEN.height+4*TW*TH*4)*4;MESS.bereit=true;setze(grund(),0);AUSSEN=-1e9}
 // BD8 ersetzt das durch die Karte; bis dahin ein Spruch
 function antippen(){var n=Z.n==='schlafen'?'schlafen':'stehen';sage(spruch(n),3200);return true}
-var API=root.L4BARDE={AUSSEHEN:AUSSEHEN,ort:ORT,topf:TOPF,zuhoerer:ZUHOERER,haltung:haltung,mund:mund,schlag:schlag,blase:blase,reisst:reisst,fuellung:fuellung,tippen:antippen,haende:function(h){HA=h||null},szene:function(f){SZENE=f||null},texte:function(){return TX},
+var API=root.L4BARDE={AUSSEHEN:AUSSEHEN,ort:ORT,topf:TOPF,zuhoerer:ZUHOERER,haltung:haltung,mund:mund,schlag:schlag,blase:blase,reisst:reisst,fuellung:fuellung,tippen:antippen,haende:function(h){HA=h||null},szene:function(f){SZENE=f||null},pfahlTeil:pfahlTeil,texte:function(){return TX},
  lage:function(){return{haltung:Z.n,bild:E[1],reihe:E[0],vor:E[2],fuellung:FUELL,nacht:nacht()}},mess:MESS,
  _zeit:function(t){ZEIT=t;return ZEIT},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT},_kette:function(){var s=0;for(var i=1;i<KETTE;i++)s+=Math.hypot(KX[i]-KX[i-1],KY[i]-KY[i-1]);return{laenge:s,x:Array.from(KX),y:Array.from(KY),max:(KETTE-1)*GLIED}}};
 function json(u){return root.fetch(u+Q).then(function(r){if(!r.ok)throw Error(u+' '+r.status);return r.json()})}

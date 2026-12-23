@@ -140,6 +140,20 @@
     {"toene": [[62,57,57,60],[57,60,57,57]], "akkorde": ["Dm","F"]},
     {"toene": [[60,57,55,57],[53,52,50,50]], "akkorde": ["C","Dm"]}
    ]},
+  "poleswing": {"name":"Knock on Our Pole","stil":"poleswing","fest":1,"bpm":168,"vorspiel":"C C C Am Dm G","strophe":[
+    {"frei":1,"toene":[67, 67, 69, 72, 69, 67, 69, 72],"akkorde":["C", "Am"]},
+    {"frei":1,"toene":[62, 65, 65, 67, 69, 67, 65, 67],"akkorde":["Dm", "G"]},
+    {"frei":1,"toene":[67, 67, 69, 72, 72, 71, 67, 69],"akkorde":["C", "Am"]},
+    {"frei":1,"toene":[62, 65, 65, 67, 69, 65, 64, 67],"akkorde":["Dm", "G"]}],
+   "refrain":[
+    {"frei":1,"toene":[67, 67, 67, 69, 69, 72],"akkorde":["C", "C"]},
+    {"frei":1,"toene":[69, 69, 67, 73, 69, 67, 65, 64, 62],"akkorde":["A", "Dm"]},
+    {"frei":1,"toene":[65, 65, 72, 69, 67, 67, 60],"akkorde":["F", "C"]},
+    {"frei":1,"toene":[67, 71, 69, 74, 71, 69, 71, 72],"akkorde":["G", "C"],"danach":"C Am Dm G C Am Dm G"},
+    {"frei":1,"toene":[67, 67, 67, 69, 69, 72],"akkorde":["C", "C"]},
+    {"frei":1,"toene":[69, 69, 73, 69, 65, 64, 62],"akkorde":["A", "Dm"]},
+    {"frei":1,"toene":[65, 65, 72, 69, 67, 67, 64],"akkorde":["F", "C"]},
+    {"frei":1,"toene":[71, 71, 69, 74, 71, 72, 71, 72],"akkorde":["G", "C"],"danach":"C C C C C C C"}]},
   "vogel": {"name":"Hymn to a Bird","stil":"vogel","bpm":118,"vorspiel":"C G","hoechstens":58,
    "strophe": [
     {"toene": [[60,64,67,64],[69,67,65,65]], "akkorde": ["C","F"]},

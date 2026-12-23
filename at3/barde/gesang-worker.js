@@ -12,7 +12,7 @@
 // Hinaus: {id, kopf} mit Zeiten, Schlägen und Takten, dann je Zeile {id, stueck}, am Ende {id, fertig}, für Töne {id, tonstueck}, bei Fehlern {id, fehler}.
 'use strict';
 self.window=self;
-const V='940f87bc', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
+const V='21bd8448', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
 importScripts(...['stimme-en-lex','stimme-en','partitur','ausdruck','singen','instrumente','ensemble'].map(n=>'astra/'+n+'.js?v='+V));
 let MEL=null;
 const holeMelodien=()=>MEL?Promise.resolve(MEL):fetch('melodien.json?v='+V).then(r=>{if(!r.ok)throw Error('melodien.json '+r.status);return r.json();}).then(j=>MEL=j);
@@ -54,6 +54,13 @@ const pausen=a=>a.map(()=>({kind:'rest',midi:50,ticks:1920}));
 // Andere Sprache (Latein): Zeilen mit laut {wort: Lautschrift} bekommen für die Dauer der Zeile ein eigenes Wörterbuch. Zeilen ohne laut rühren nichts an.
 let fremd=false;
 function sprache(z){if(z&&z.laut){StimmeEN.setLexicon(z.laut);fremd=true;}else if(fremd){StimmeEN.setLexicon({});fremd=false;}}
+// Eigener Rhythmus (form.frei, Lied mit takt): Schläge dürfen gebrochen sein, toene = ein Ton je Silbe, lange Töne enden nach anderthalb Schlägen
+function freieNoten(form,sch){
+ const events=[],t=b=>Math.round(b*480);if(sch[0])events.push({kind:'rest',midi:50,ticks:t(sch[0])});
+ sch.forEach((b,i)=>{const n=t(sch[i+1]??8)-t(b),d=n<960?n:720;events.push({kind:'note',midi:form.toene[Math.min(i,form.toene.length-1)],ticks:d});if(n>d)events.push({kind:'rest',midi:50,ticks:n-d});});
+ const danach=akkorde(form.danach);events.push(...pausen(danach));
+ return {takte:2,events,chords:[...form.akkorde,...danach].join(' ')};
+}
 function noten(form,sch,schwung=480){
  const takte=Math.max(2,Math.ceil((sch.at(-1)+1)/4)),takt=i=>i===takte-1?1:0;
  if(takte>8)throw Error('Line too long');
@@ -83,15 +90,16 @@ function bauen(M,{lied,seed,stimme,melodie}){
  StimmeEN.setAccent(st.accent);
  let nS=0,nR=0;
  const plaene=zeilen.map(z=>{
-  const refrain=/^(refrain|chorus)$/i.test(z.teil||''),form=refrain?m.refrain[nR++%2]:m.strophe[nS++%m.strophe.length];
+  const refrain=/^(refrain|chorus)$/i.test(z.teil||''),form=refrain?m.refrain[nR++%m.refrain.length]:m.strophe[nS++%m.strophe.length];
   const text=singbar(z.text);sprache(z);const p=zerlege(text,z,singer);
-  const n=noten(form,schlaege(p.groups,z.schlag),m.schwung);
+  const n=form.frei&&Array.isArray(z.schlag)&&z.schlag.length===p.groups.length?freieNoten(form,z.schlag):noten(form.frei?{...form,toene:[0,4].map(i=>form.toene.slice(i,i+4).concat(form.toene.at(-1),form.toene.at(-1),form.toene.at(-1)).slice(0,4))}:form,schlaege(p.groups,z.schlag),m.schwung);
   score.lines.push({text,split:'',chords:n.chords,events:n.events});
   return p;
  });
  sprache();
  if(GAST)gastTonart(M,score,zeilen,st);
- const vor=akkorde(m.vorspiel),hoechstens=m.hoechstens||(mehrere(lied)?58:0);            // Sekunden; lange Lieder laufen lieber etwas schneller als zu lang
+ if(m.fest)bpm=score.bpm=m.bpm;                                                           // festes Tempo, z. B. Swing
+ const vor=akkorde(m.vorspiel),hoechstens=m.fest?0:m.hoechstens||(mehrere(lied)?58:0);            // Sekunden; lange Lieder laufen lieber etwas schneller als zu lang
  if(hoechstens)score.bpm=bpm=Math.min(160,Math.max(bpm,Math.ceil((1920*vor.length+score.lines.reduce((n,l)=>n+Partitur.ticks(l),0))/8/hoechstens)));
  Partitur.validate(score);
  // Vorspiel ohne Gesang, je Akkord ein Takt
@@ -245,6 +253,7 @@ function pegle(out,ziel){let p=0;for(const x of out)p=Math.max(p,Math.abs(x));if
 //   Freiwillig zurück: kette [[Sekunde, Stärke]] für die Kette im Bild, stimme(ton, wer, von) verändert die gesungene Zeile eines Sängers an Ort und Stelle (von = Abtastwert im Lied).
 //   Freiwillig zurück: mund {T,G,D: [[von, bis, Weite 0–1], …]} in Sekunden, nach der Zeit geordnet, für Pfiffe und Zwischenrufe, die nicht im Text stehen (nur Bild).
 //   Freiwillig in melodien.json "schwung":640 (Ticks des ersten von zwei Schlägen, sonst 480): wiegender Takt, dann auch Tempo bis 160.
+//   Freiwillig in melodien.json "fest":1 (genau dieses Tempo) und je Zeile "frei":1 (toene = ein Ton je Silbe, Rhythmus aus takt im Liederbuch, auch halbe Schläge).
 //   Freiwillig in melodien.json "strophenlage":{"D":["Melodie",0]}: feste Lage einer Nebenstimme außerhalb des Refrains.
 function holeStil(name){
  if(!/^[a-z][a-z0-9]{1,23}$/.test(name))throw Error('Bad style name: '+name);
