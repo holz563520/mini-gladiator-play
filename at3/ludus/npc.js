@@ -462,7 +462,7 @@ var UHR=0,LETZT=0,PAUSE=false,GSTAND=0,RAF=0;
 function schritt(dt){UHR+=dt;dt0=dt;bilderKlein();
  if(!DEMO&&!root.AT3SPIEL)DEMO={tag:1,heute:0,preis:100,gold:250,lot:['Spurius Avarius','Titus Nummius','Aulus Gurgius','Decimus Bulla','Manius Vorax'].map(function(n,i){return{name:n,alter:19+i*3,groesse:168+i*5,gewicht:70+i*6,her:{name:'Mudford'}}})};
  haendlerSchritt(dt);huhnSchritt();if(NF1&&HUHN.bild&&!HU6K&&hahnTag()!==HTAG){HTAG=hahnTag();originalArt().then(wagenMalen)}if(LAN)lanSchritt(dt);
- wandern(ORO,OROPK,dt,schuss);if(NF3){if(!hausGang(MED,dt))wandern(MED,DOKPK,dt,klopfen);if(!hausGang(VAL,dt))wandern(VAL,VALPK,dt,null)}else wandern(MED,MEDPK,dt,null);
+ wandern(ORO,OROPK,dt,schuss);if(NF3){if(!MED.geliehen&&!hausGang(MED,dt))wandern(MED,DOKPK,dt,klopfen);if(!hausGang(VAL,dt))wandern(VAL,VALPK,dt,null)}else wandern(MED,MEDPK,dt,null);
  if(!graeberAbend(dt))wandern(GRAB,GRPK,dt,function(p,t,st){if(st){p.pose=p.bild&&p.bild.col.arbeiten?'arbeiten':'umschauen';p.t2=0;return false}p.t2=t*5;if(t>4){p.pose='stehen';return true}return false});
  if(FLUG&&UHR>FLUG.bis){FLUG=null;L4.entferne('sf6-pfeil')}
  LISTE.forEach(function(p){if(p.sagt&&UHR>p.sagt.bis)blase(p,null);setze(p)});
@@ -482,7 +482,9 @@ function planen(){if(!RAF&&!PAUSE&&root.requestAnimationFrame)RAF=root.requestAn
 planen();
 
 // ── Für Werkzeuge und Tests ──
-root.L4NPC={TX:TX,personen:function(){return LISTE},wagen:function(){return WAGEN},modus:function(){return M.modus},
+// BD25: tritt eine dieser Personen woanders auf (doktor-tanz.js), ist sie so lange nicht vor ihrer Tür
+function leihe(id,an){var p=PERS[id];if(!p||!p.an&&!p.geliehen)return false;if(an&&!p.geliehen){p.geliehen=true;p.akt=null;if(p.sagt)blase(p,null);zeige(p,false)}else if(!an&&p.geliehen){p.geliehen=false;if(!p.drin)zeige(p,true)}return true}
+root.L4NPC={leihe:leihe,TX:TX,personen:function(){return LISTE},wagen:function(){return WAGEN},modus:function(){return M.modus},
  specs:function(){return LISTE.map(function(p){return p.spec})},
  quelle:function(f){QUELLE=f;LISTE.forEach(function(p){if(!p.bild&&!p.spec.blatt&&!(NF1&&p.spec.huhn)){p.frage=0;if(SCHLANGE.indexOf(p)<0)SCHLANGE.push(p)}});LAEUFT=0;weiterHolen()},
  pause:function(an){PAUSE=!!an;if(!PAUSE)planen()},schritt:function(dt){start();schritt(dt)},uhr:function(t){if(t!=null)UHR=t;return UHR},

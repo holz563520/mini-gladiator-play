@@ -151,6 +151,6 @@
    "kopfverkauf": "a head was sold", "hahn": "a rooster fell", "verkauf": "a good day at the stall", "kasse": "the chest is empty", "langeweile": "nothing happened", "leer": "nothing happened", "stille": "no occasion at all"
   },
   "sieg": ["lost", "won", "nobody won"],
-  "namen": {"T": "Tullius", "G": "Gluttonius", "D": "Dormius"}
+  "namen": {"T": "Tullius", "G": "Gluttonius", "D": "Dormius", "M": "Doctor Hirnhammer"}
  }
 }

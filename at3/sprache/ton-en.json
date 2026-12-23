@@ -1,0 +1,161 @@
+{
+ "gespraeche.js": {
+  "gespraech.5.0": ["",5],
+  "gespraech.116.1": ["",3]
+ },
+ "assessment-en.json": {
+  "sorte.danke.super.0": ["schrei"]
+ },
+ "barde-en.json": {
+  "stimmen.4": ["fluester"],
+  "verbeugen.1": ["",7],
+  "schlafen.1": ["fluester"],
+  "karte.dochWieder.0": ["",2]
+ },
+ "barde-publikum-en.json": {
+  "schimpf.13.0": ["schrei"]
+ },
+ "beutezug-en.json": {
+  "szene.kunde.1": ["zorn",3]
+ },
+ "bossrede-1-en.json": {
+  "bosse.holzfaeller.ankunft.1": ["",15],
+  "bosse.bettelkoenig.pfahl.1": ["singen"],
+  "paare.0.rede.2.1": ["fluester"]
+ },
+ "bossrede-4-en.json": {
+  "bosse.haeuptling.kampf.2": ["schrei"]
+ },
+ "bossrede-5-en.json": {
+  "bosse.nachtigall.ankunft.0": ["",9]
+ },
+ "diebe-en.json": {
+  "td5.trick.rempel.0": ["",5],
+  "td5.trick.schatten.3": ["fluester"],
+  "td5.dieb.0": ["schrei"],
+  "td5.ertappt.0": ["",3],
+  "td5.gaffer.0": ["schrei"],
+  "td5.pruegel.0": ["zorn",5],
+  "td5.au.0": ["angst"],
+  "td4.schreck.0": ["angst",6]
+ },
+ "faust-en.json": {
+  "texte.gastHoch.3": ["angst"]
+ },
+ "feilschen-en.json": {
+  "schlecht.masche.2.1": ["",5]
+ },
+ "geister-en.json": {
+  "rede.tod_schuss.0": ["",10]
+ },
+ "gerede-en.json": {
+  "saetze.zuschauer.6.0": ["",15]
+ },
+ "hahn-markt-en.json": {
+  "hallo.0": ["schrei"]
+ },
+ "handel-en.json": {
+  "haendler.reveal.8.2": ["",12]
+ },
+ "karrenplatz-en.json": {
+  "zieht.1": ["schrei"]
+ },
+ "kh-leben-en.json": {
+  "klage.innen.1": ["",10],
+  "klage.sterbend.0": ["sterbend"],
+  "klage.sterbend.4": ["sterbend"],
+  "ratte.jagd.0": ["",5],
+  "visite.sterbend.0": ["fluester"],
+  "visite.antwort.5": ["angst",5]
+ },
+ "kh-stuhl-en.json": {
+  "danach.ok.1": ["",3],
+  "blase.fail.1": ["betrunken"]
+ },
+ "kh-tisch-en.json": {
+  "z.wach.0": ["schrei",3],
+  "z.trag.0": ["angst"]
+ },
+ "kh-valeria-en.json": {
+  "besuch.rufen.2": ["schrei"]
+ },
+ "koepfe-en.json": {
+  "calvus.leer.1": ["schrei"]
+ },
+ "maler-en.json": {
+  "ml5.urteil.0.3": ["",2]
+ },
+ "marktgerede-en.json": {
+  "satz.ereignis.feast.1": ["",11]
+ },
+ "marktleben-en.json": {
+  "reden.0.z.0": ["",5],
+  "gebiss.2": ["schrei"],
+  "sack.stimme.0": ["fluester"]
+ },
+ "nachthaus-en.json": {
+  "ruf.halt": ["schrei"]
+ },
+ "platzleben-en.json": {
+  "pruegelei.drei.0": ["zorn",2],
+  "diebe.merkt.0": ["schrei"]
+ },
+ "schaulust-en.json": {
+  "spruch.gafft.fenced.3": ["",7]
+ },
+ "schmied-en.json": {
+  "sprueche.6": ["",6]
+ },
+ "schuldenbuch-en.json": {
+  "wieder.1": ["",8]
+ },
+ "staende-en.json": {
+  "nemo.achtung.1": ["fluester"],
+  "nemo.fisch.0": ["",2]
+ },
+ "theaterbuehne-en.json": {
+  "zeilen.begreifen1.1": ["angst",7],
+  "zeilen.exBuh.5": ["schrei",12],
+  "zeilen.trBeiseite.1": ["fluester"],
+  "zeilen.coWitz.2": ["",13],
+  "zeilen.coAu.5": ["schrei",5]
+ },
+ "tut-medicus-en.json": {
+  "s1.patienten": ["schrei"],
+  "s1.nase": ["zorn",7],
+  "s2.naechster": ["schrei"]
+ },
+ "tut-sklavenmarkt-en.json": {
+  "zeilen.platz": ["schrei"],
+  "zeilen.husten": ["",11],
+  "zeilen.preis": ["",17]
+ },
+ "tut-totenhalle-en.json": {
+  "s3.zittern": ["angst"],
+  "s5.m": ["",6],
+  "s6.geist": ["fluester"]
+ },
+ "unten-keller-kraft-en.json": {
+  "faust.ko.0": ["betrunken"]
+ },
+ "unten-keller-schuss-en.json": {
+  "halt.0": ["schrei"],
+  "knapp.3": ["angst"]
+ },
+ "unten-keller-szenen-en.json": {
+  "drill.dummies.0": ["schrei"],
+  "drill.strength.3": ["zorn",7],
+  "drill.alle.1": ["",7]
+ },
+ "unten-nachtschule-en.json": {
+  "schloss.vor.1": ["fluester"],
+  "tante.wirft.1": ["zorn",3],
+  "fenster.haengt.0": ["angst"]
+ },
+ "unten-placida-en.json": {
+  "plaudern.3": ["",10]
+ },
+ "waffen-leben-en.json": {
+  "stueck.niedrig.1": ["",8]
+ }
+}

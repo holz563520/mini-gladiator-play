@@ -14,6 +14,7 @@
 //   Dormius verschläft jeden vierten Einsatz: Die anderen singen seine Zeilen (schon im Lied so verteilt, darum stimmen Text, Mund und Ton), am Ende fragt er, ob es losgeht.
 //   Zu dritt über einen Kampf fragt er zuerst kampflied (BD16), sonst kampfshanty, sonst besetze. wechsel tauscht die Instrumente; was gespielt wird, verschwindet vom Tuch (L4BARDETRIO.spielt aus BD20, sonst ersatz).
 //   Lieder für mehrere werden schon 30 s vor dem Auftritt gerechnet. lage() dazu wer (Kennungen der laufenden Zeile). Ohne Trio, Liederbuch oder mit ?bd13=0 singt Tullius allein wie in BD5.
+// Zufallsereignis (BD25): selten kommt Doktor Hirnhammer, lässt sie nach seinem Kommando spielen, rappt und tanzt Breakdance (Lied „freestyle“, wer 'M', Bild L4DOKTANZ). Nur wenn der letzte Kampf schon besungen ist, nie abends, nie nach einem Todesfall. ?bd25=0 aus.
 // Leistung: gesungen wird in der Bildschleife (nur dann läuft sie), sonst zweimal je Sekunde ein kurzer Blick. Nichts im Spielstand. Texte: sprache/barde-en.json „auftritt“. Notausschalter ?bd5=0, ?bd=0.
 (function(root){
 'use strict';
@@ -37,7 +38,7 @@ function restTakt(P,t){var T=4*P.s,r=T-(t%T);return r<300?r+T:r}
 // Lautstärke: Barde im Feld, Betrachter schwebt je nach Zoom höher oder tiefer
 function laut(dx,dy,z){var h=260/Math.max(.05,z),e=(dx*dx+dy*dy+h*h)/(460*460);return 1/(1+e)}
 // ── Zu dritt (BD13), reine Rechnung. r() = Zufall 0 bis 1 ──
-var ALLE=['T','G','D'],SOLL=[.6,.28,.12],EIGEN=[.66,.34],GROSS=4,VERSCHLAFEN=.25,DOESEN=.55;
+var ALLE=['T','G','D'],SOLL=[.6,.28,.12],EIGEN=[.66,.34],GROSS=4,VERSCHLAFEN=.25,DOESEN=.55,MEDICUS=.08,MEDICUSRUHE=8;      // MEDICUS: Anteil der Auftritte, davor mindestens MEDICUSRUHE andere
 // Ziehung mit Gedächtnis: was bisher zu selten kam, kommt eher. zahl = wie oft jede Möglichkeit schon dran war → Nummer
 function ziehe(soll,zahl,r){var n=4,i,s=0,x,W;for(i=0;i<soll.length;i++)n+=zahl[i]||0;W=soll.map(function(p,i){var g=Math.max(.03,p*n-(zahl[i]||0));s+=g;return g});x=r()*s;for(i=0;i<W.length-1&&x>=W[i];i++)x-=W[i];return i}
 function eigenerTot(m){return(m.wir||[]).some(function(p){return p[2]})}
@@ -56,7 +57,9 @@ function lageAus(L,gold,heute,stunde){var K=(L||[]).filter(kampf).sort(function(
  if(K.length&&K[0].sieg!==2){for(i=0;i<K.length&&K[i].sieg===K[0].sieg;i++);R.serie=K[0].sieg?i:-i}if(K.length)R.sk=K[0].sk;
  if(neu.some(eigenerTot)){R.gefallen=true;R.frau=true}      // ob Mann oder Frau, sagt die Meldung nicht: dann nur Zeilen, die für beide stimmen
  if(neu.some(function(m){return m.art==='rekrut'}))R.rekrut=true;if(stunde>=17&&stunde<19.6)R.abend=true;return R}
-var REIN={ziehe:ziehe,programm:programm,wer:wer,verschlafe:verschlafe,saenger:saenger,gross:gross,lageAus:lageAus,SOLL:SOLL,waehle:waehle,plan:plan,stelle:stelle,restTakt:restTakt,laut:laut,letzterKampf:letzterKampf,MAL:MAL,PAUSE:PAUSE};
+// Kommt jetzt der Medicus? P = Programm, neu = Meldung noch nie besungen, seit = Auftritte seit seinem letzten Besuch (oder seit dem Laden)
+function medicus(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=MEDICUSRUHE&&r()<MEDICUS}
+var REIN={medicus:medicus,MEDICUS:MEDICUS,MEDICUSRUHE:MEDICUSRUHE,ziehe:ziehe,programm:programm,wer:wer,verschlafe:verschlafe,saenger:saenger,gross:gross,lageAus:lageAus,SOLL:SOLL,waehle:waehle,plan:plan,stelle:stelle,restTakt:restTakt,laut:laut,letzterKampf:letzterKampf,MAL:MAL,PAUSE:PAUSE};
 if(typeof module!=='undefined'&&module.exports){module.exports=REIN;return}
 
 var D=root.document,B=root.L4BARDE,L4=root.L4,SKRIPT=D.currentScript&&D.currentScript.src||'',HIER=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),Q=(SKRIPT.match(/\?v=[^&#]+/)||[''])[0];
@@ -66,7 +69,7 @@ function zf(a,b){return a+Math.random()*(b-a)}      // nur Darstellung
 var M={lieder:0,abbruch:0,fehler:'',n:0,ms:0,max:0,grund:''};
 var DAT=null,TX=null,GEDICHT={},ALT=null,MAL_={},ZULETZT=null,LEER=0,KARTE=false,STUMM=null,DOCH=null,WUNSCH=null,HATTE=0;
 var Z={ph:'pause',t:0,m:null,lied:null,P:null,ton:false,ab:0,zeile:-2,nr:0,start:0,bereit:null},NAECHST=null,MECKER=0,REST=null,STILL='',HOLT=0,FRAGT=0,LAUT=-1;
-var ALLEIN=/[?&]bd13=0(?![0-9])/.test(root.location.search||''),REP=null,MEL=null,ZAHL=[0,0,0],EIGENE=[0,0],EIG=[],STILE=[],EINSCHUB=[],VOR=null;      // VOR: schon gewählter nächster Auftritt
+var ALLEIN=/[?&]bd13=0(?![0-9])/.test(root.location.search||''),REP=null,MEL=null,ZAHL=[0,0,0],EIGENE=[0,0],EIG=[],STILE=[],EINSCHUB=[],VOR=null,SEITDOK=0,DOK=null,OHNEDOK=/[?&]bd(25|17)=0(?![0-9])/.test(root.location.search||'');      // VOR: schon gewählter nächster Auftritt
 
 // ── Laden: Dichter und Texte mit dem ersten Blick, der Gesang erst mit eingeschalteter Stimme ──
 var LAD={};function skript(n,g){return LAD[n]||(LAD[n]=root[g]?Promise.resolve(root[g]):new Promise(function(ok,no){var s=D.createElement('script');s.src=HIER+n+Q;s.onload=function(){ok(root[g])};s.onerror=function(){LAD[n]=null;s.remove();no(new Error(n))};D.head.appendChild(s)}))}
@@ -110,8 +113,8 @@ function platz(a,breit,bei){var k=L4.kamera(),w=k.cw/k.z,b=Math.max(60,Math.min(
 // Es steht immer nur eine Blase: die dessen, der dran ist, bei mehreren eine in der Mitte
 var MITTE={x:890,y:1412},MIT=false;
 function figur(k){return k==='T'?B:root.L4BARDETRIO[k]}
-function stumm(){B.blase('');if(REP){figur('G').blase('');figur('D').blase('')}if(MIT){MIT=false;L4.zeige(MITTE,null)}}
-function redet(W,x,ms){var o;if(REP)stumm();if(W.length>1){MIT=true;o=platz(MITTE.x,150,.5);o.ms=ms;L4.zeige(MITTE,x,o)}else if(W[0]==='G')figur('G').blase(x,ms,platz(figur('G').ort.x+5,88,.1));else if(W[0]==='D')figur('D').blase(x,ms,platz(figur('D').ort.x,128,.5));else{o=platz(B.ort.x-6,128,.72);o.bei=Math.max(.12,Math.min(.88,o.bei));B.blase(x,ms,o)}}
+function stumm(){B.blase('');if(REP){figur('G').blase('');figur('D').blase('')}if(MIT){MIT=false;L4.zeige(MITTE,null)}if(DOK)DOK.blase(null)}
+function redet(W,x,ms){var o;if(REP)stumm();if(W.length>1){MIT=true;o=platz(MITTE.x,150,.5);o.ms=ms;L4.zeige(MITTE,x,o)}else if(W[0]==='M'&&DOK){o=platz(DOK.kopf.x-8,112,.9);DOK.blase(x,ms,o)}else if(W[0]==='G')figur('G').blase(x,ms,platz(figur('G').ort.x+5,88,.1));else if(W[0]==='D')figur('D').blase(x,ms,platz(figur('D').ort.x,128,.5));else{o=platz(B.ort.x-6,128,.72);o.bei=Math.max(.12,Math.min(.88,o.bei));B.blase(x,ms,o)}}
 function rede(x,ms){redet(['T'],x,ms)}
 function sag(k,ms,w){var L=TX&&TX[k];if(!L||!L.length||KARTE)return;var i=Math.floor(Math.random()*L.length);if(i===sag[k])i=(i+1)%L.length;sag[k]=i;redet([w||'T'],L[i],ms)}
 function pause(t,ms){phase('pause',t);NAECHST=t+(ms==null?zf(PAUSE[0],PAUSE[1]):ms)}
@@ -122,15 +125,16 @@ function zufall(){return Math.random()}      // nur Darstellung
 function spieler(l){var b=MEL[l.melodie]&&MEL[l.melodie].band;return l.spieler||b&&b.spieler||null}
 // m = gewünschte Meldung (Songbook) oder null: dann entscheidet das Programm
 function auftritt(m,wunsch){var P=wunsch||(m?{m:m,eigen:false,n:ziehe(SOLL,ZAHL,zufall)+1}:programm({L:DAT&&DAT.L,mal:MAL_,zuletzt:ZULETZT,zahl:ZAHL,eigen:EIGENE},zufall)),l=null,x,id,G;
+ if(!wunsch&&!m&&!OHNEDOK&&medicus(P,!!P.m&&!MAL_[P.m.id],lageJetzt(),SEITDOK,zufall)&&REP.lied('freestyle',1))P={m:null,eigen:true,id:'freestyle',n:3};
  if(P.eigen){x=lageJetzt();x.stimmen=P.n;id=P.id||REP.waehle(x,Math.floor(zufall()*1e9));l=id&&REP.lied(id,seed()+'|'+heute(),x);if(l)P.m={nr:-(++LEER),id:'eigen-'+id,tag:heute(),art:'eigen',eigen:id,rang:5,titel:l.titel,sieg:null,sk:0,wir:[],die:[],taten:[],w:{}}}
  if(!l){if(!P.m)P.m=ohneAnlass();G=gedicht(P.m);if(!G)return null;P.eigen=false;
   if(P.n===3&&!m)l=REP.kampflied?REP.kampflied(G,P.m,seed(),STILE.slice()):REP.kampfshanty(G,P.m,seed());      // aus dem Songbook singen sie genau, was dort steht
   if(!l)l=REP.besetze(G,wer(P.n,P.m,G,zufall))}
  l=REP.wechsel(l,seed()+'|'+(MAL_[P.m.id]||0))||l;var V=verschlafe(l,zufall);return{m:P.m,lied:V.lied,auf:nebenrollen(V,saenger(l)),neu:true}}
 // Wer nicht singt: schlafen von Anfang an, mitten im Lied einnicken, zuhören oder meckern. Zu zweit schläft der Dritte immer und schnarcht
-function nebenrollen(V,S){var l=V.lied,n=l.zeilen.length,A={band:S,spielt:saenger(l),aus:V.aus,verpasst:V.n,zu:{},werkzeug:spieler(l),traum:l.id==='playagain'||l.id==='saintdormius'||l.melodie==='wild-langeweile'};
+function nebenrollen(V,S){var l=V.lied,n=l.zeilen.length,A={band:S,spielt:saenger(l),aus:V.aus,verpasst:V.n,zu:{},werkzeug:spieler(l),medicus:!!l.medicus,traum:l.id==='playagain'||l.id==='saintdormius'||l.melodie==='wild-langeweile'};
  ALLE.forEach(function(k){if(S.indexOf(k)>=0)return;var x=zufall();A.zu[k]=S.length===2||x<DOESEN?-1:x<DOESEN+.25?1+Math.floor(zufall()*(n-2)):x<DOESEN+.33?'meckern':n});return A}
-function zaehle(m,l,A){ZAHL[A.band.length-1]++;EIGENE[m.eigen?1:0]++;if(m.eigen)EIG=EIG.filter(function(x){return x!==m.eigen}).concat(m.eigen).slice(-40);if(m.eigen)EINSCHUB=EINSCHUB.concat(l.paare).slice(-40);if(l.stil)STILE=STILE.concat({stil:l.stil,melodie:l.melodie,paare:l.paare}).slice(-24)}
+function zaehle(m,l,A){SEITDOK=l.medicus?0:SEITDOK+1;ZAHL[A.band.length-1]++;EIGENE[m.eigen?1:0]++;if(m.eigen)EIG=EIG.filter(function(x){return x!==m.eigen}).concat(m.eigen).slice(-40);if(m.eigen)EINSCHUB=EINSCHUB.concat(l.paare).slice(-40);if(l.stil)STILE=STILE.concat({stil:l.stil,melodie:l.melodie,paare:l.paare}).slice(-24)}
 function schlaeft(k){return figur(k).lage().haltung==='schlafen'}
 function stelleHin(k,n,art){if(!istSchon(k,n))figur(k).haltung(n,k==='T'&&n==='meckern'?4800:null,art)}
 function istSchon(k,n){var h=figur(k).lage().haltung;return h===n||n==='schlafen'&&h==='schlafen'}
@@ -139,7 +143,7 @@ function aufstellen(z){var A=Z.auf,l=Z.lied,W=z<0?[]:werJetzt(z),n=l.zeilen.leng
   if(A.band.indexOf(k)<0){var ab=A.zu[k];if(typeof ab==='number'&&z>=ab)stelleHin(k,'schlafen');else if(ab==='meckern'&&z===1)stelleHin(k,'meckern');else if(z<0)stelleHin(k,k==='T'?'stehen':'sitzen');return}
   if(k==='T'){stelleHin('T','singen');return}
   if(k==='D'&&A.aus[z]){stelleHin('D','schlafen','umgesunken');return}      // er sinkt über die Harfe, darum klingt sie weiter
-  if(k==='D'&&A.traum&&W.indexOf('D')<0&&!(z+1<n&&werJetzt(z+1).indexOf('D')>=0)){stelleHin('D','schlafen','angelehnt');return}
+  if(k==='D'&&(A.traum||A.medicus&&z<7)&&W.indexOf('D')<0&&!(z+1<n&&werJetzt(z+1).indexOf('D')>=0)){stelleHin('D','schlafen','angelehnt');return}
   if(k==='D'&&z>0&&A.aus[z-1]&&W.indexOf('D')<0){stelleHin('D','wecken');return}
   if(W.indexOf(k)>=0)stelleHin(k,'singen');else if(!(k==='D'&&figur('D').lage().haltung==='wecken'))stelleHin(k,A.spielt.indexOf(k)>=0?'spielen':'sitzen')})}
 function werJetzt(i){return Z.ton&&Z.nurT?['T']:Z.lied.zeilen[i].wer||['T']}
@@ -147,7 +151,9 @@ function werJetzt(i){return Z.ton&&Z.nurT?['T']:Z.lied.zeilen[i].wer||['T']}
 function werkzeugVon(A){var w={},k;if(A&&A.werkzeug)for(k in A.werkzeug)if(A.spielt.indexOf(k)>=0)w[k]=A.werkzeug[k];return w}
 function werkzeug(A){var T=root.L4BARDETRIO,w=werkzeugVon(A),t={},k;if(!T||!REP)return;for(k in w)t[w[k]]=true;k=Object.keys(t).sort().join();if(k===WZ)return;WZ=k;if(T.spielt)k?T.spielt(w):T.spielt();else T.ersatz(t)}
 var WZ='';
-function abbau(){var A=Z.auf;if(!A||A.weg)return;A.weg=true;if(Z.ph!=='bogen')werkzeug(null);stumm();['G','D'].forEach(function(k){if(A.band.indexOf(k)>=0&&!schlaeft(k))stelleHin(k,'sitzen')})}
+// Der Medicus kommt, während sie stimmen
+function doktor(sofort){if(root.L4DOKTANZ)DOK=root.L4DOKTANZ;if(DOK){DOK.komm(sofort);return}skript('../ludus/doktor-tanz.js','L4DOKTANZ').then(function(d){DOK=d||null;if(DOK&&Z.auf&&Z.auf.medicus&&(Z.ph==='stimmen'||Z.ph==='singen'))DOK.komm(sofort)},function(){})}
+function abbau(){var A=Z.auf;if(!A||A.weg)return;A.weg=true;if(A.medicus&&DOK)DOK.geh();if(Z.ph!=='bogen')werkzeug(null);stumm();['G','D'].forEach(function(k){if(A.band.indexOf(k)>=0&&!schlaeft(k))stelleHin(k,'sitzen')})}
 // Vorher schon wählen und rechnen lassen, damit niemand minutenlang stimmt
 function vorbereiten(wunsch){VOR=auftritt(null,wunsch)||null;if(VOR&&VOR.auf.werkzeug&&root.L4BARDEHAENDE)root.L4BARDEHAENDE.lade(werkzeugVon(VOR.auf));if(!VOR||VOR.auf.band.join()==='T'&&!wunsch||!stimme())return null;var v=VOR;return skript('gesang.js','AT3GESANG').then(function(G){if(v===VOR&&G&&G.ein(spiel().ton()))return G.bereite(v.lied,seed())}).catch(function(){})}
 // Für den Lieder-Editor (editor.html): genau dieses Lied, dieselbe Regie. o = {ab: Zeile, sofort: ohne langes Stimmen, verschlafen: Dormius darf Einsätze verpassen, zu: {G: -1}} (Nebenrollen wie in nebenrollen). false = noch nicht geladen. Danach schweig(), sonst singt er nach der Pause selbst weiter
@@ -162,6 +168,7 @@ function stimmen(t){var m,ab=0,r=REST,l,A=null,F=null,neu=false;REST=null;
  else{m=WUNSCH||waehle(DAT&&DAT.L,MAL_,ZULETZT);if(r&&!WUNSCH&&t-r.t<120000){m=r.m;ab=r.zeile}WUNSCH=null;if(!m)m=ohneAnlass();l=gedicht(m);if(!l){pause(t);return}}
  Z.m=m;Z.lied=l;Z.auf=A;Z.P=plan(l);Z.ab=Math.max(0,ab);Z.ton=false;phase('stimmen',t);Z.runde=t;Z.gestimmt=0;
  if(A)bereitmachen(A);else B.haltung('stimmen',STIMMEN);
+ if(A&&A.medicus)doktor(false);
  var z=Z.bereit={ok:null};if(!stimme()){z.ok=false;return}
  skript('gesang.js','AT3GESANG').then(function(G){if(z!==Z.bereit)return;if(!G||!G.ein(spiel().ton()))throw new Error('ton');
   if(A&&G.ton){LAUT=-1;lautstellen();G.ton('stimmen-'+A.band[0],.6);A.band.slice(1).forEach(function(k){G.ton('stimmen-'+k,0)});if(A.band.length===2)G.ton('schnarchen',0)}      // Lautstärke 0 = nur vorrechnen
@@ -185,7 +192,9 @@ function fertig(t){var id=Z.m.id,A=Z.auf;MAL_[id]=(MAL_[id]||0)+1;if(!Z.m.eigen)
  if(A){abbau();var da=A.band.indexOf('T')>=0;if(da)B.haltung('verbeugen');if(A.verpasst){figur('D').haltung('wecken');sag('verschlafen',2600,'D');return}if(!da)return}else B.haltung('verbeugen');
  sag(Math.random()<.5&&niemand()?'leererPlatz':'danach',2600)}
 // Mund und Hand je Musiker (schweigt ein Instrument länger, ruhen die Hände): mit Ton aus AT3GESANG, sonst nach dem Zeitplan (Tullius und die Harfe auf jeden Schlag, der Kessel auf eins und drei)
-function bewege(t,l){var A=Z.auf,W=l.zeile<0?[]:werJetzt(l.zeile),i,k,v,s,h,neu=l.schlagNr!==Z.nr;Z.nr=l.schlagNr;for(i=0;i<3;i++){k=ALLE[i];v=Z.ton&&l.stimmen?l.stimmen[k]:W.indexOf(k)<0?0:l.mund;if(v>.15&&k!=='T'&&W.indexOf(k)<0&&figur(k).lage().haltung==='spielen')stelleHin(k,'singen');figur(k).mund(v);      // ein Ton darf in die nächste Zeile hineinklingen (satz-…)
+function bewege(t,l){var A=Z.auf,W=l.zeile<0?[]:werJetzt(l.zeile),i,k,v,s,h,neu=l.schlagNr!==Z.nr;Z.nr=l.schlagNr;
+ if(A.medicus&&DOK)DOK.fuehre(Z.ton?(l.t-.06)*Z.lied.bpm/60:(t-Z.start)/Z.P.s-4,Z.lied.tanz,Z.ton&&l.stimmen?l.stimmen.M||0:W.indexOf('M')<0?0:l.mund,Z.ton&&l.schlaege?l.schlaege.M||0:null);
+ for(i=0;i<3;i++){k=ALLE[i];v=Z.ton&&l.stimmen?l.stimmen[k]:W.indexOf(k)<0?0:l.mund;if(v>.15&&k!=='T'&&W.indexOf(k)<0&&figur(k).lage().haltung==='spielen')stelleHin(k,'singen');figur(k).mund(v);      // ein Ton darf in die nächste Zeile hineinklingen (satz-…)
   if(A.spielt.indexOf(k)<0||k==='D'&&A.aus[l.zeile])continue;
   if(k==='T'||!Z.ton||!l.schlaege){if(neu&&l.schlagNr&&(k!=='G'||l.schlagNr%2))figur(k).schlag(Math.max(.35,l.schlag))}else{s=l.schlaege[k];h=figur(k).lage().haltung;if(s>Z.hieb[k]+.03){if(h==='sitzen')stelleHin(k,'spielen');figur(k).schlag(Math.max(.35,s));Z.ruht[k]=t}else if(h==='spielen'&&t-Z.ruht[k]>2000)stelleHin(k,'sitzen');Z.hieb[k]=s}}
  // Zwischenspiel: ist die letzte Silbe verklungen, geht die Blase zu

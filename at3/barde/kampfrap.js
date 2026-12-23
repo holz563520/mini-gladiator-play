@@ -42,7 +42,7 @@ function setze(L){
 function fest(e){if(aus()||!e||!e.rap)return null;
  var r=e.rap,X=setze(e.z.map(function(z){var x=lies(z[1],z[2],z[3],z[0]);x.ab=z[4]*4;x.fx=z[5]||'';return x}));
  var A={format:'astra-lyrics/1',id:e.id,thema:e.thema,ernst:false,frei:true,titel:e.titel,zeilen:X.z,paare:[],melodie:e.melodie,bpm:e.bpm,warnungen:[],
-  stueck:{klang:r.klang,ton:0,riff:0,takte:r.takte,teile:r.teile,spieler:r.spieler||{},zeilen:X.q}};if(r.schlaeft)A.stueck.schlaeft=1;if(r.spieler)A.spieler=r.spieler;return A}
+  stueck:{klang:r.klang,ton:0,riff:0,takte:r.takte,teile:r.teile,spieler:r.spieler||{},zeilen:X.q}};if(r.schlaeft)A.stueck.schlaeft=1;if(r.hammer)A.stueck.hammer=r.hammer;if(r.lang)A.stueck.lang=r.lang;if(e.tanz){A.medicus=true;A.tanz=e.tanz}if(r.spieler)A.spieler=r.spieler;return A}
 
 function klangVon(f){return f.sieg?'sieg':f.niederlage?'niederlage':'alltag'}
 function lied(l,m,seed,zuletzt){

@@ -15,6 +15,7 @@
 // Raps (rap = Beat und Ablauf für kampfrap.js, Melodie rap-…): frei wie oben, z = [wer, Zeile mit * und -, teil, reim, Takt der ersten Eins, fx]. Ohne kampfrap.js oder mit ?bd17=0 stehen sie nicht im Liederbuch.
 // Ausgeschriebene mehrstimmige Lieder (BD22 bis BD24, Melodie satz-…): satz = Länge jeder Zeile in Viertelschlägen, beliebig viele Silben je Zeile, Noten in satz.json, nie ein Einschub, nie andere Instrumente. spieler = was sie dabei in den Händen haben, für L4BARDETRIO.spielt (fehlt: die gewohnten).
 // Lateinische Zeile: [wer, Text, Trennung mit betonten Silben groß, englischer Sinn], im Lied dann laut (Lautschrift je Wort für den Gesang) und sinn.
+// Ereignis (ereignis, BD25): waehle nimmt es nie, auftritt.js entscheidet selbst, wann der Medicus kommt. wer darf dann 'M' (Doktor Hirnhammer) sein, tanz = [[Schlag, Figur], …] für L4DOKTANZ.
 // Bedingungen: leer (gold ≤ 0 wie barde.js), reich (gold ab REICH), serie (≥ 3), pech (≤ −3), gefallen, mann, schwer (sk ab 4), rekrut, abend; ! davor = darf nicht gelten.
 // Notausschalter ?bd=0, ?bd10=0: lied und waehle geben null, besetze gibt das Lied unverändert zurück.
 (function(root){
@@ -81,7 +82,7 @@ function waehle(lage,seed){
  if(aus())return null;daten();lage=lage||{};
  var f=flaggen(lage),alt=(Array.isArray(lage.zuletzt)?lage.zuletzt:[]).filter(finde),gesperrt=[],i;
  for(i=alt.length-1;i>=0&&gesperrt.length<SPERRE;i--)if(gesperrt.indexOf(alt[i])<0)gesperrt.push(alt[i]);
- var n=+lage.stimmen,F=!n||n===3?TX.lieder.filter(function(l){return l.frei&&da(l)&&gilt(l.bed,f)}):[];
+ var n=+lage.stimmen,F=!n||n===3?TX.lieder.filter(function(l){return l.frei&&!l.ereignis&&da(l)&&gilt(l.bed,f)}):[];
  if(F.length&&!alt.some(function(id){return finde(id).frei})&&wuerfel(String(seed)+'|frei|'+alt.slice(-12).join())(SELTEN)===0)return F[wuerfel(String(seed)+'|welches')(F.length)].id;
  var rar=wuerfel(String(seed)+'|selten')(3)===0,L=TX.lieder.filter(function(l){return !l.frei&&(rar||!(l.selten>1))&&gilt(l.bed,f)&&gesperrt.indexOf(l.id)<0}),B=n?L.filter(function(l){return saenger(l).length===n}):[];
  if(B.length)L=B;if(!L.length)return null;
