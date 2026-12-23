@@ -214,7 +214,7 @@ var ARTEN={waffeGib:function(w){return !!w&&typeof w.id==='string'&&w.id.length<
 var QNR=0;      // Quittung wk.q (nicht im Spielstand)
 function befehl(z,a,art,w){if(AUS||!z.wk)return;var e='';if(art==='waffeGib'){e=gib(z,w.pid,w.id);if(!e)festhalten(z,w.id,w.pid)}      // von Hand gegeben heißt festgehalten, sonst nähme es die Automatik zur nächsten Stunde wieder weg
  else if(art==='waffeNimm'&&w.leer===0)leer(z.wk,w.pid,w.platz,0);      // GU3: Platz wieder der Automatik überlassen
- else if(art==='waffeNimm'){var id=nimm(z,w.pid,w.platz);if(!id)e=gesperrt(z,w.pid)?'away':'gone';else{delete z.wk.fest[id];if(w.leer)leer(z.wk,w.pid,w.platz,1)}}else if(art==='waffeFest')e=festhalten(z,w.id,w.pid)?'':'gone';else if(art==='waffeRuhe')e=AUSK?'off':rente(z,w.id,!!w.an);else if(RANG()&&RANG().ARTEN[art])e=RANG().befehl(z,HAND,art,w);      // GM1
+ else if(art==='waffeNimm'){var id=nimm(z,w.pid,w.platz);if(!id){if(gesperrt(z,w.pid))e='away';else if(w.leer&&z.gla.per[w.pid])leer(z.wk,w.pid,w.platz,1);else e='gone'}else{delete z.wk.fest[id];if(w.leer)leer(z.wk,w.pid,w.platz,1)}}else if(art==='waffeFest')e=festhalten(z,w.id,w.pid)?'':'gone';else if(art==='waffeRuhe')e=AUSK?'off':rente(z,w.id,!!w.an);else if(RANG()&&RANG().ARTEN[art])e=RANG().befehl(z,HAND,art,w);      // GM1
  z.wk.q={n:++QNR,art:art,ok:e?0:1,grund:e};a.zaehler++}
 // ── An das Spiel: kurz mit der Gladiatorenmeldung, die ganze Liste nur auf Nachfrage (gladiatoren.js daten {waffen:1}) ──
 function meld(z){var wk=z.wk;if(AUS||!wk)return null;var n=0,nackt=0,a=z.gla;for(var p in wk.trag)n+=Object.keys(wk.trag[p]).length;for(var id in a.per){var g=a.per[id]&&a.per[id].g,T=wk.trag[id]||{};if(g&&!g.dead&&!T[g.role==='Fernkämpfer'?'weapon':'secondary'])nackt++}

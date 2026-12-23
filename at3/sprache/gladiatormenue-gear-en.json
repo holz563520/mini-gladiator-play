@@ -1,0 +1,39 @@
+{
+ "hinweis": "GM3: Seite Gear im Gladiatormenü (ludus/mann-gear.js). {n} = Vorname des Mannes, {wer} = Vorname eines anderen, {s} = Name des Stücks.",
+ "kachel": {"waffe": "Weapon", "shield": "Shield", "netz": "Net", "dolch": "Dagger", "wurf": "Throwing", "r": "Armour", "belt": "Belt"},
+ "teil": {"helm": "Helmet", "chestplate": "Chest", "belt": "Belt", "leftshoulder": "L shoulder", "rightshoulder": "R shoulder", "leftarm": "L arm", "rightarm": "R arm", "leftleg": "L leg", "rightleg": "R leg"},
+ "schloss": {
+  "auf": "Automatic. The best he may have.",
+  "zu": "Locked. It stays on him.",
+  "nackt": "Locked. This spot stays bare.",
+  "leer": "Automatic. Nothing for him yet.",
+  "ruestAuf": "Automatic. The best nine pieces.",
+  "ruestTeil": "{z} of 9 locked. The rest is automatic.",
+  "ruestZu": "All nine locked. They stay on him.",
+  "an": "Lock it",
+  "ab": "Unlock it"
+ },
+ "wartet": "He wants a {w}. None is free, so he makes do.",
+ "sort": "Sort",
+ "talent": "His talent",
+ "stark": "Strongest",
+ "zeile": {"talent": "talent {k}", "power": "power {p}", "zustand": "{z} % left", "bei": "worn by {wer}", "fest": "locked on {wer}", "fuer": "kept for {wer}", "weg": "{wer} is out"},
+ "gib": "Give",
+ "nimm": "Take",
+ "brief": "Story",
+ "ab": "Take it off, leave the spot bare",
+ "alle": "Show all {n}",
+ "mehr": "And {n} more in the armoury, all of them worse.",
+ "nichts": "Nothing here that he may carry. Someone has to die first.",
+ "neun": "Tap a piece to choose it yourself.",
+ "kein": "none",
+ "laedt": "Looking through the racks …",
+ "besonders": "Special item",
+ "ok": {
+  "gib": "{s} for {n}, locked.",
+  "nimm": "{s} for {n}, locked. {wer} takes the next best.",
+  "zu": "Locked. It stays on {n}.",
+  "auf": "Automatic again.",
+  "ab": "Off it comes. {n} feels a draught."
+ }
+}

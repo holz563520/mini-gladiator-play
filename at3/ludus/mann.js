@@ -5,6 +5,8 @@
 // · Undo: vorher(pid) merkt den alten Stand, geaendert(art, vorher) bietet acht Sekunden lang das Zurücknehmen an (klassenwahl.js, einteilung.js). Klasse zurück gibt ihm auch seine Stücke wieder.
 // · Trophäe (BO2): Zeichen auf der Bühne jeder Seite, Einzelheiten auf Gear. Der Platz oben links auf der Bühne bleibt frei für „1 in …“ (GM4).
 // · Weitere Schritte (GM3 bis GM6): AT3MANN.SEITE_VON ergänzen oder auf ludus4:gladiator hören (detail.karte = Blatt des Mannes, jeder Mann bekommt ein neues).
+// · GM3 (mann-gear.js): S.gear = offener Platz auf Gear ('' Waffe, sonst Kachel oder Rüstungsteil 'r:…', das zählt im Verlauf als eigene Ansicht). Ereignisse gm:seite (Seite, Mann oder Platz gewechselt) und gm:blick (neue Meldung).
+//   angebot(text, tun): dieselbe Undo-Leiste für andere Seiten, tun() nimmt zurück und liefert ein Versprechen.
 // · Kosten: geschlossen nichts. Offen nichts je Bild, einmal je Sekunde ein Blick auf seine Meldung. Bühnen gm/<seite>.webp erst beim Öffnen (Werkzeug tools/gm2-buehnen.cjs), Figur einmal je Mann und Änderung im Kampfkern.
 //   Deckt das Menü den ganzen Schirm, ruht das Spielfeld darunter. Nichts im Spielstand. Notausschalter ?gm2=0 oder ?gm=0 (alte Karte). Texte ../sprache/gladiatormenue-en.json.
 (function(root){
@@ -53,7 +55,9 @@ function auf(pid,o){pid=+pid;o=o||{};if(!TX||!kern()||!per(pid)||!bauen())return
  if(OFFEN)WEG.push(kopie());else{herkunft();WEG=[];OFFEN=true;P.hidden=false;ruhe(true);UHR=setInterval(blick,1000);mess.auf++}
  O=o;S={pid:pid,seite:SEITEN.indexOf(o.seite)>=0?o.seite:'man',unter:''};undoWeg();neuerMann();P.focus({preventScroll:true});mess.aufMs=root.performance.now()-t0;return true}
 function zu(){if(!OFFEN)return;OFFEN=false;P.hidden=true;clearInterval(UHR);undoWeg();WEG=[];HER=null;FNR++;blattWeg();ruhe(false)}
-function kopie(){return{pid:S.pid,seite:S.seite,unter:S.unter}}
+function kopie(){return{pid:S.pid,seite:S.seite,unter:S.unter,gear:S.gear||''}}
+function tief(){return S.unter||S.seite==='gear'&&String(S.gear||'').indexOf(':')>0}
+function gear(w){if(!OFFEN)return;if(w.indexOf(':')>0&&!tief()){geh({seite:'gear',unter:'',gear:w});return}if(w.indexOf(':')<0&&tief()&&WEG.length)WEG.pop();S.gear=w;zeige()}
 // Offene Karte, von der man kommt (Namensliste, Raum unter Tage): nur zudecken, Back deckt sie wieder auf
 function herkunft(){HER=null;var L=D.querySelectorAll('#ludus4 .l4rahmen>.l4karte');for(var i=L.length-1;i>=0;i--){var e=L[i];if(!e.hidden&&e.offsetParent&&e.dataset.id){HER={e:e,id:e.dataset.id,h:e.innerHTML};e.hidden=true;return}}}
 function zurueck(){var w=WEG.pop();if(!w){var h=HER;zu();if(h&&h.e.isConnected&&h.e.hidden&&h.e.innerHTML===h.h){h.e.dataset.id=h.id;h.e.hidden=false}return}
@@ -61,7 +65,7 @@ function zurueck(){var w=WEG.pop();if(!w){var h=HER;zu();if(h&&h.e.isConnected&&
 function geh(w){WEG.push(kopie());Object.assign(S,w);zeige()}
 function klick(e){var b=e.target.closest&&e.target.closest('[data-gm]');if(!b||!P.contains(b))return;var a=b.dataset.gm;
  if(a==='zu')zu();else if(a==='back')zurueck();else if(a==='vor'||a==='nach'){var n=nachbar(a==='vor'?-1:1);if(n){S.pid=n;neuerMann()}}
- else if(a==='seite'){if(S.unter){S.unter='';if(WEG.length)WEG.pop()}S.seite=b.dataset.w;zeige()}
+ else if(a==='seite'){if(tief()){if(WEG.length)WEG.pop();if(!S.unter)S.gear=S.gear.split(':')[0];S.unter=''}S.seite=b.dataset.w;zeige()}
  else if(a==='trophaee'){if(S.seite!=='gear'||S.unter)geh({seite:'gear',unter:''})}else if(a==='undo')zuruecknehmen()}
 
 // ══════ Ein Mann ══════
@@ -78,7 +82,8 @@ function neuerMann(){var p=per(S.pid),L=root.L4LEUTE;if(!p){zu();return}blattWeg
  if(L&&L.mess)L.mess.karte=S.pid;var wo=O.wo,pid=S.pid;root.dispatchEvent(new root.CustomEvent('ludus4:gladiator',{detail:{id:pid,karte:BLATT,gm:true,wo:function(){return wo?wo(pid):''}}}))}      // hier hängen sich alle vorhandenen Zeilen an
 function zeige(){P.dataset.seite=S.seite;P.setAttribute('aria-label',per(S.pid).name);var r=el('.gmraum'),b='url("'+BASIS+'gm/'+S.seite+'.webp'+VS+'")';if(r._b!==b){r._b=b;r.style.backgroundImage=b}
  el('.gmkopf b').textContent=S.unter?t(S.unter):t('seiten.'+S.seite);[].forEach.call(P.querySelectorAll('.gmseiten button'),function(k){k.setAttribute('aria-pressed',k.dataset.w===S.seite)});
- var u=el('.gmunter');BLATT.classList.toggle('zu',!!S.unter);if(!S.unter){u.hidden=true;u.innerHTML='';if(BLATT._s!==S.seite)BLATT.scrollTop=0}else if(root.AT3ASSESS&&root.AT3ASSESS.ergebnis)root.AT3ASSESS.ergebnis(S.pid,{el:u});BLATT._s=S.seite}
+ var u=el('.gmunter');BLATT.classList.toggle('zu',!!S.unter);if(!S.unter){u.hidden=true;u.innerHTML='';if(BLATT._s!==S.seite)BLATT.scrollTop=0}else if(root.AT3ASSESS&&root.AT3ASSESS.ergebnis)root.AT3ASSESS.ergebnis(S.pid,{el:u});BLATT._s=S.seite;ruf('gm:seite')}
+function ruf(n){root.dispatchEvent(new root.CustomEvent(n,{detail:{pid:S.pid,seite:S.seite,unter:S.unter,gear:S.gear||'',karte:BLATT,menue:P}}))}      // GM3
 function unter(n){if(!OFFEN||n!=='ergebnis')return false;geh({unter:n});return true}
 // Kein <p> hier drin: die vorhandenen Zeilen hängen sich hinter das erste <p> des Blatts
 function zustand(){var p=per(S.pid),h=p.hp==null?100:Math.round(p.hp),e=BLATT.querySelector('.gmzustand'),x='<div class="gmbalken'+(h<50?' weh':'')+'"><span>'+ESC(t('gesund'))+'</span><i><u style="width:'+Math.max(0,Math.min(100,h))+'%"></u></i><b>'+h+'%</b></div><div class="leise">'+ESC(p.alter?t('alter',{n:p.alter|0}):t('alterU'))+'</div>';if(e._h!==x){e._h=x;e.innerHTML=x}}
@@ -97,7 +102,7 @@ function koerper(g){var e=BLATT&&BLATT.querySelector('.gmkoerper');if(!e)return;
  h+=L.length?L.join(''):'<p class="leise">'+ESC(t('body.heil'))+'</p>';if(e._h!==h){e._h=h;e.innerHTML=h}}
 function signatur(p){return[p.gv,p.hp,p.ruht,p.klasse,p.u].join()+JSON.stringify(p.rue||0)}
 function blick(){if(!OFFEN)return;var s=spiel(),G=s&&s.glad;if(!G||G===GL)return;GL=G;var p=per(S.pid);if(!p){var n=nachbar(1);if(n){var alt=el('.gmname').textContent;S.pid=n;neuerMann();melde(t('fort',{n:alt.split(' ')[0]}))}else zu();return}
- zustand();var x=signatur(p),w=G.wk&&G.wk.q?G.wk.q.n:0;if(x!==SIG||w!==blick.w){SIG=x;blick.w=w;person()}}
+ zustand();var x=signatur(p),w=G.wk&&G.wk.q?G.wk.q.n:0;if(x!==SIG||w!==blick.w){SIG=x;blick.w=w;person()}ruf('gm:blick')}
 
 // ══════ Undo ══════
 function vorher(pid){var p=OFFEN&&per(pid),E=root.L4EINTEILUNG,K=kern();if(!p||!K)return null;return{pid:+pid,name:vor(p),klasse:p.klasse,bereiche:E&&E.befehl(p)||[],platz:K.glaDaten({kammer:{was:'mann',pid:+pid}}).catch(function(){return null})}}
@@ -105,7 +110,9 @@ function geaendert(art,v){if(!OFFEN||!v)return;var p=per(v.pid);UN={art:art,v:v}
 function melde(text,knopf){var e=el('.gmundo');clearTimeout(UNuhr);e.innerHTML='<span>'+ESC(text)+'</span>'+(knopf?'<button type="button" class="knopf" data-gm="undo">'+ESC(t('undo.knopf'))+'</button>':'');e.hidden=false;UNuhr=setTimeout(undoWeg,knopf?UNDO_MS:4000)}
 function undoWeg(){clearTimeout(UNuhr);UN=null;if(P)el('.gmundo').hidden=true}
 function warten(lies,alt){var bis=root.performance.now()+8000;return new Promise(function(ok,no){(function w(){var q=lies();if(q&&q.n>alt)return ok(q);if(root.performance.now()>bis)return no(new Error('timeout'));setTimeout(w,80)})()})}
-function zuruecknehmen(){var u=UN,K=kern(),v=u&&u.v,G=function(k){return function(){var g=spiel().glad;return g&&g[k]||null}},n=function(k){var q=G(k)();return q?q.n|0:0},P1;if(!u||!K)return;UN=null;melde(t('undo.laeuft'));
+function angebot(text,tun){if(!OFFEN)return;UN={tun:tun};melde(text,!!tun)}      // GM3
+function zuruecknehmen(){if(UN&&UN.tun){var T=UN.tun;UN=null;melde(t('undo.laeuft'));T().then(function(){if(OFFEN)melde(t('undo.fertig'))},function(x){warne(x);if(OFFEN)melde(t('undo.zeit'))});return}
+ var u=UN,K=kern(),v=u&&u.v,G=function(k){return function(){var g=spiel().glad;return g&&g[k]||null}},n=function(k){var q=G(k)();return q?q.n|0:0},P1;if(!u||!K)return;UN=null;melde(t('undo.laeuft'));
  if(u.art==='training'){var a=n('tr');K.befehl('glaTraining',{pid:v.pid,bereiche:v.bereiche});P1=warten(G('tr'),a)}
  else{var b=n('kl');K.befehl('glaKlasse',{pid:v.pid,klasse:v.klasse});P1=warten(G('kl'),b).then(function(q){if(!q.ok)throw new Error(q.grund);return v.platz}).then(function(B){      // seine Stücke zurück; was nicht festgehalten war, gehört danach wieder der Automatik
    var L=B&&B.plaetze?B.plaetze.filter(function(x){return x.hat}):[],w0=G('wk')(),c=w0&&w0.q?w0.q.n|0:0,Z=0;L.forEach(function(x){K.befehl('waffeGib',{id:x.hat.id,pid:v.pid});Z++;if(String(x.hat.marke||'').indexOf('f')<0){K.befehl('waffeFest',{id:x.hat.id,pid:0});Z++}});
@@ -135,5 +142,5 @@ function stil(){if(D.getElementById('gm2Css'))return;var c=D.createElement('styl
  // PC und Tafel: Blatt rechts, das Spielfeld bleibt zu sehen
  '@media (min-width:900px) and (min-height:560px){#gm:not([hidden]){inset:8px 8px 8px auto;width:460px;border:3px solid var(--rand);box-shadow:0 0 0 3px var(--nacht);padding:0}#gm .gmbuehne{height:clamp(220px,34vh,310px)}}';D.head.appendChild(c)}
 
-root.AT3MANN={bereit:BEREIT,auf:auf,zu:zu,zurueck:zurueck,offen:function(){return OFFEN},unter:unter,vorher:vorher,geaendert:geaendert,SEITE_VON:SEITE_VON,mess:mess,lage:function(){return{pid:S.pid,seite:S.seite,unter:S.unter,weg:WEG.length,reihe:reihe(),undo:!!UN}}};
+root.AT3MANN={bereit:BEREIT,auf:auf,zu:zu,zurueck:zurueck,offen:function(){return OFFEN},unter:unter,vorher:vorher,geaendert:geaendert,angebot:angebot,gear:gear,SEITE_VON:SEITE_VON,mess:mess,lage:function(){return{pid:S.pid,seite:S.seite,unter:S.unter,gear:S.gear||'',weg:WEG.length,reihe:reihe(),undo:!!UN}}};
 })(typeof self!=='undefined'?self:this);

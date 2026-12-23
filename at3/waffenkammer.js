@@ -10,6 +10,7 @@
 // Anfragen für die Ausrüstungspuppe (ludus/ausruesten.js): 'mann' (was er an jedem Platz trägt, was dafür frei wäre) und 'platz' (freie passende Stücke, stärkstes zuerst, höchstens 60).
 // NG8 (ARSENAL_FAHRPLAN.md): Arsenal-Stücke tragen ng [Name, Stufe] (Waffenbrief und Ehrenplatz dazu den Satz). Legendäre und Turnierpreise stehen in der Übersicht unter ehre (eine Rüstung = ein
 // Eintrag, stk Teile), nicht an der Wand oder in den Vitrinen; je Regal zählt ehre die freien davon. Anfrage 'arsenal': Verzeichnis (ludus/arsenalbuch.js). ?ng8=0 aus.
+// GM3 (ludus/mann-gear.js): Anfrage 'gear' {pid, platz, sort talent|stark, viel 0|1} = 'mann' und dazu die Liste für einen Platz, auch was andere tragen (wer, weg, haelt), mit seinem Talent je Waffenart.
 // Notausschalter ?wk=0 oder ?wk0=0: keine Auskunft, Rente wirkt nicht (waffen.js).
 (function(root){
 'use strict';
@@ -102,6 +103,19 @@ function platz(z,pid,p){var W=WAF(),g=mannVon(z,pid),lg,L=[],T,h;if(!z.wk||!g||W
  return{pid:pid,name:String(g.name||''),platz:p,weg:W.gesperrt(z,pid)?1:0,leer:W.istLeer(z,pid,p)?1:0,hat:h?platzZeile(z,h,lg):null,gesamt:L.length,zeilen:L.slice(0,SEITE).map(function(e){return platzZeile(z,e.s,lg)})}}
 function platzZeile(z,s,lg){var r=kurz(z,s,lg);if(s.def==='belt')r.guertel=guertel(s);return r}
 
+// GM3: Seite Gear. Alles, was er an diesem Platz tragen darf, auch von anderen Leuten (nur nichts in Rente). Nach Talent (Soll je Waffenart, „?“ ganz unten, untereinander nach Stärke) oder nach Stärke.
+// Ohne viel: je Waffenart die JE stärksten (Stärke: die KURZ stärksten), sonst höchstens VIEL. Was er trägt, ist immer dabei. haelt = für wen es festgehalten wird
+var JE=4,KURZ=40,VIEL=300;
+function gear(z,w){var W=WAF(),pid=+w.pid|0,p=w.platz,g=mannVon(z,pid),r=mann(z,pid),lg,L=[],K={},N={},E,A,h;if(!r||!g)return r;A=z.wk.gm&&z.wk.gm.a[pid]||{};r.art={};for(var a in A)r.art[a]=A[a];
+ if(W.PLATZ.indexOf(p)<0)return r;lg=lage(z);h=(z.wk.trag[pid]||{})[p];
+ function talent(s){if(s.kind!=='weapon')return null;if(K[s.def]===undefined)K[s.def]=unbek(z,pid,s)?'?':Math.round(klemm(+(g.caps&&g.caps.weapons&&g.caps.weapons[s.def])||0,0,100));return K[s.def]}
+ var nachT=w.sort!=='stark'&&p!=='shield'&&!W.DEF.armor[p];
+ z.wk.teile.forEach(function(s){if(W.platzVon(s)!==p||W.ruht(z,s.id)||!W.passt(g,s))return;var k=nachT?talent(s):0;L.push({s:s,w:W.wert(s),k:k==='?'?-1:k})});
+ L.sort(function(x,y){return y.k-x.k||(nachT&&x.s.def!==y.s.def?x.k<0?vor(x,y):x.s.def<y.s.def?-1:1:0)||vor(x,y)});
+ E=w.viel?L.slice(0,VIEL):nachT?L.filter(function(e){var d=e.s.def;N[d]=(N[d]|0)+1;return N[d]<=JE||e.s.id===h}):L.slice(0,KURZ);
+ if(h&&!E.some(function(e){return e.s.id===h}))L.forEach(function(e){if(e.s.id===h)E.push(e)});
+ r.platz=p;r.gesamt=L.length;r.zeilen=E.map(function(e){var s=e.s,q=platzZeile(z,s,lg),f=z.wk.fest[s.id];q.k=talent(s);if(q.pid){q.wer=wer(z,q.pid);q.weg=q.pid!==pid&&W.gesperrt(z,q.pid)?1:0}if(f){q.haelt=f;if(f!==pid)q.haeltName=wer(z,f)}return q});return r}
+
 // ── Waffenbrief ──
 function brief(z,id){var W=WAF(),H=GES(),s=z.wk&&W.stueck(z,id);if(!s)return null;var lg=lage(z),r=kurz(z,s,lg),h=s.story||null,st=r.stufe,S=H&&H.STUFEN;
  if(r.ng)r.ng=W.schild(s);r.regal=regalVon(s);r.raum=REGALE[NR[r.regal]].raum;r.listenpreis=W.preis(s);r.schaetzung=schaetze(s);r.arbeit=s.forgeQuality||0;r.maker=s.maker||'';r.forgedDay=s.forgedDay!=null?s.forgedDay:null;
@@ -144,7 +158,7 @@ function kurzVon(s,wk){var z={wk:wk||{teile:[],trag:{},fest:{}}};return kurz(z,s
 
 // ── An das Spiel (gladiatoren.js daten {kammer:{was,…}}) ──
 function daten(z,w){if(AUS||!z.wk)return null;w=w&&typeof w==='object'?w:{was:'uebersicht'};
- if(w.was==='arsenal'){var N=BUCH();return N?N.daten(z):null}if(w.was==='seite')return seite(z,w);if(w.was==='brief')return typeof w.id==='string'?brief(z,w.id):null;if(w.was==='auswahl')return auswahl(z,w);if(w.was==='leute')return typeof w.id==='string'?leute(z,w.id):null;if(w.was==='summe')return summe(z,w);if(w.was==='mann')return mann(z,+w.pid|0);if(w.was==='platz')return platz(z,+w.pid|0,w.platz);return uebersicht(z)}
+ if(w.was==='arsenal'){var N=BUCH();return N?N.daten(z):null}if(w.was==='seite')return seite(z,w);if(w.was==='brief')return typeof w.id==='string'?brief(z,w.id):null;if(w.was==='auswahl')return auswahl(z,w);if(w.was==='leute')return typeof w.id==='string'?leute(z,w.id):null;if(w.was==='summe')return summe(z,w);if(w.was==='mann')return mann(z,+w.pid|0);if(w.was==='gear')return gear(z,w);if(w.was==='platz')return platz(z,+w.pid|0,w.platz);return uebersicht(z)}
 
 var A={REGALE:REGALE,RAEUME:RAEUME,WAND:WAND,VITRINEN:VITRINEN,SEITE:SEITE,AUFSCHLAG:AUFSCHLAG,regalVon:regalVon,power:power,schaetze:schaetze,uebersicht:uebersicht,seite:seite,brief:brief,
  auswahl:auswahl,auswahlIds:auswahlIds,leute:leute,summe:summe,guertel:guertel,kurz:kurzVon,daten:daten,get AUS(){return AUS},aus:function(v){AUS=!!v}};

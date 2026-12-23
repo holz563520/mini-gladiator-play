@@ -155,7 +155,7 @@ function zeileSetzen(z,nr,s){if(z.nr!==nr){z.nr=nr;z.el.style.transform='transla
   z.m.textContent=merk(s);z.m.className=s.pid?'weg':'';z.u.textContent=an?t('zettel'):t('zeile.gold',{g:zahl(s.gold)});if(MISTEN)z.b.setAttribute('aria-pressed',String(!!an));else z.b.removeAttribute('aria-pressed')}
  if(s){var b=wbKey(s);if(z.bild!==b){z.bild=malen(z.cv,s,1.5)?b:''}z.cv.style.opacity=s.pid?.45:1}}
 function merk(s){var m=String(s.marke||''),L=[];if(s.pid)L.push(t('zeile.bei',{wer:wer(s)}));if(s.name||s.ng)L.push(unter(s));if(m.indexOf('f')>=0)L.push(t('marke.f'));if(m.indexOf('r')>=0)L.push(t('marke.r'));if(m.indexOf('v')>=0)L.push(t('marke.v'));if(s.src==='loot')L.push(t('marke.beute'));if(s.src==='boss')L.push(t('marke.boss'));if(s.mat)L.push(TX.mat[s.mat]||s.mat);return L.join(' · ')}
-function bilderDa(){zeilenNeu();if(OFFEN&&S.sicht==='brief'&&root.AT3WAFFENBRIEF)AT3WAFFENBRIEF.bild();if(OFFEN&&BU())S.sicht==='regale'?BU().ehreBild():S.sicht==='buch'&&BU().bild();if(OFFEN&&S.sicht==='mann')AT3AUSRUESTEN.bild()}
+function bilderDa(){try{root.dispatchEvent(new root.CustomEvent('at3:waffenbilder'))}catch(x){}zeilenNeu();if(OFFEN&&S.sicht==='brief'&&root.AT3WAFFENBRIEF)AT3WAFFENBRIEF.bild();if(OFFEN&&BU())S.sicht==='regale'?BU().ehreBild():S.sicht==='buch'&&BU().bild();if(OFFEN&&S.sicht==='mann')AT3AUSRUESTEN.bild()}
 
 // ── Antippen ──
 function klick(e){if(e.target===P){zu();return}var b=e.target.closest?e.target.closest('[data-wk4]'):null;if(!b||b.disabled||b.tagName==='SELECT')return;var a=b.dataset.wk4,id=b.dataset.id;
