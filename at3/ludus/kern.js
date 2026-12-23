@@ -265,6 +265,7 @@ function zuschnitt(b){if(!ZUSCHNITT||zsBild===L4.mess.n&&b.img.width*b.img.heigh
  if(x1<0){b._zq=[0,0,0,0];return}if((x1-x0+1)*(y1-y0+1)<w*h*.95)b._zq=[x0,y0,x1-x0+1,y1-y0+1]}
 // Für Werkzeuge: Ausschnitt in eine eigene Leinwand, optional nur bestimmte Kennungen, ohne Boden.
 L4._render=function(g,o){var c=o.cam||cam;return render(g,{x:c.x,y:c.y,z:c.z},o.bw||g.canvas.width,o.bh||g.canvas.height,o.dpr||1,o.t||0,null,o.nur?new Set(o.nur):null,!!o.ohneBoden)};
+L4.ausschnitt=L4._render;      // SPR1: klein gemaltes Stück Feld fürs Milchglas, ohne den Verwalter der Häuser (gebaeude.js ersetzt _render)
 L4._ordnung=function(){sortieren(sortL);return{hinten:hintenL.map(function(o){return o.id}),sortiert:sortL.map(function(o){return o.id}),vorn:vornL.map(function(o){return o.id}),oben:obenL.map(function(o){return o.id})}};
 L4.bilder=function(){return bilder};L4.figuren=function(){return figuren};L4.lebendes=function(){return lebenL};
 L4.speicher=function(){var b=0;kacheln.forEach(function(k){if(k.c)b+=KACHEL*KACHEL*4});bilder.forEach(function(o){if(o.img)b+=(o.img.width||o.w)*(o.img.height||o.h)*4});return b};   // Bytes aller vorgezeichneten Bilder (Regel 5: höchstens 48 MB)
@@ -320,7 +321,10 @@ function bild(ts){raf=0;if(!laeuft())return;var an=figuren.length+lebenL.length>
  else{sichtAn=0;mi.b=mi.bi=mi.f=mi.l=0}
  for(var k=0;k<nn*4;k++)altK[k]=neuK[k];altN=nn;
  var t2=jetzt();dreck=false;mi.fl=voll?1:fl;messen(mi,t1-t0,t2-t1);
- if(schlange.length||sichtAn||nn||rOffen)planen();else if(an){clearTimeout(uhr);uhr=setTimeout(planen,200)}}
+ if(schlange.length||sichtAn||nn||rOffen)planen();else if(an){clearTimeout(uhr);uhr=setTimeout(planen,200)}
+ if(L4.nachBild)L4.nachBild(ts,gemalt())}      // SPR1: wer über dem Feld zeichnet (sprechblase.js), bekommt genau die gemalte Kamera, im selben Bild
+var GM={ox:0,oy:0,s:1,dpr:1,cw:0,ch:0};function gemalt(){GM.dpr=dpr;GM.s=cam.z*dpr;GM.ox=Math.round(cv.width/2-cam.x*GM.s);GM.oy=Math.round(cv.height/2-cam.y*GM.s);GM.cw=cw;GM.ch=ch;return GM}
+L4.ausstehend=function(){return !!raf&&dreck};      // SPR1: das Feld malt gleich neu
 function messen(m,arb,ges){ring.flaeche[ri]=m.fl;ring.boden[ri]=m.b;ring.bilder[ri]=m.bi;ring.leben[ri]=m.l;ring.figuren[ri]=m.f;ring.arbeit[ri]=arb;ring.gesamt[ri]=ges;ri=(ri+1)%RING;rn=Math.min(RING,rn+1);
  var k;for(k in ring){var a=ring[k],s=0;for(var i=0;i<rn;i++)s+=a[i];M[k]=s/rn}M.max=Math.max(M.max,ges);M.n++;M.bilderZahl=m.z;M.figurenZahl=figuren.length;M.lebenZahl=lebenL.length;M.letzt=ges;M.baender=bandZ;M.quellMB=byteB/1048576}
 L4.messNeu=function(){rn=0;ri=0;M.max=0;M.n=0};
