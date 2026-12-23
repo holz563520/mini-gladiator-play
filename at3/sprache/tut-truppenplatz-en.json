@@ -1,0 +1,24 @@
+{
+ "_info": "SL14 (SPIELFELD2_FAHRPLAN.md): Texte des Tutorials am Truppenplatz (at3/ludus/tut/truppenplatz.js). Vorschläge (Regel 11). Eine Blase je Schlüssel, höchstens 150 Zeichen, …H = was zu tun ist.",
+ "namen": {
+  "d": "The Drillmaster"
+ },
+ "zeilen": {
+  "hallo": "The Troop Yard. This is where we plan. Everything that goes wrong later was a good idea here first.",
+  "tisch": "The map. Blue is us. The mountain is soup. We lost eleven men looking for the pass.",
+  "sparren": "Up here they spar in pairs, by day, with wood. It counts like my pit downstairs, but the neighbours can watch.",
+  "niemand": "Nobody is free to fight today. When someone is: board at the gate, “Away Fixture”. You may take up to three men.",
+  "tafel": "Now the serious part: who goes, and who gets their bed. For that we need the board.",
+  "tafelH": "Tap the board at the gate.",
+  "auftrag": "A fight in somebody else’s arena. Their sand, their rules, our blood.",
+  "auftragH": "Tap “Go”.",
+  "suche": "Patience. Someone is counting the enemy. He only has nine fingers.",
+  "leute": "Your line-up. One man, two or three. They bring exactly as many as you do. That is what we call fair.",
+  "leuteH": "Tap faces to add or remove men, then “Next”.",
+  "gegner": "The red side. Don’t like the look of them? Tap a red face and insult a different school.",
+  "arenen": "Left is the safe one. The further right, the more gold, and the more spare beds. More men, more gold too.",
+  "heim": "We send nobody today. A plan is at its best before anyone tries it.",
+  "heimH": "Tap the arrow.",
+  "schluss": "That’s all there is to strategy: fewer funerals than the others. Dismissed, Lanista."
+ }
+}

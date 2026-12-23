@@ -1,0 +1,26 @@
+{
+ "_info": "SL14 (SPIELFELD2_FAHRPLAN.md): Texte des Tutorials im Trainingskeller (at3/ludus/tut/keller.js). Vorschläge (Regel 11). Eine Blase je Schlüssel, höchstens 150 Zeichen, …H = was zu tun ist.",
+ "namen": {
+  "d": "The Drillmaster"
+ },
+ "zeilen": {
+  "oben": "You own a cellar full of screaming. Come down and find out what you’re paying for.",
+  "obenH": "Tap the Training Cellar.",
+  "runter": "Mind the third step. The last man who didn’t is now the fourth.",
+  "runterH": "Tap “Go down”.",
+  "hallo": "So you’re the one who pays me. I’m the Drillmaster. I retired undefeated. Mostly because I retired first.",
+  "tafel": "I can’t remember names. They change too often. So I write them on my board.",
+  "tafelH": "Tap the Drill Board.",
+  "wo": "Three pages. Who sweats where, what they learned, and the only one anybody ever reads.",
+  "schande": "Go on. You want to. Everybody wants to.",
+  "schandeH": "Tap “Hall of Shame”.",
+  "pranger": "The biggest disgrace of the last seven days. No prize. His mother gets a letter.",
+  "grube": "The Splinter Pit. Wooden weapons only. They learn a bit of everything and go home blue. Nobody dies. I checked twice.",
+  "faust": "Knuckle Room. No weapons, no rules, no dentist. It teaches pain, toughness and will.",
+  "faustH": "Tap the Knuckle Room.",
+  "befehl": "Every hall has a card like this. Two halls per man, no more. Give him a third and he forgets the first. Like my wife.",
+  "krank": "Below half health nobody trains. I once tried it with a dead man. Good listener. No progress.",
+  "glocke": "My bell. Ring it and everyone who can stand comes running. They learn nothing extra. I just like their faces.",
+  "schluss": "What stuck, you read in the daily report. What didn’t stick, you hear in the arena. Now out. You’re standing on somebody."
+ }
+}
