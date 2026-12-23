@@ -78,5 +78,9 @@
 {"id":"thairidgeback","name":"Thai Ridgeback","q":2.486486486486486,"skulls":3,"kg":25,"kraft":38},
 {"id":"weimaraner","name":"Weimaraner","q":2.175675675675676,"skulls":3,"kg":34,"kraft":46},
 {"id":"gwp","name":"German Wirehaired Pointer","q":1.6756756756756754,"skulls":2,"kg":31,"kraft":40},
-{"id":"vizsla","name":"Vizsla","q":0.6351351351351355,"skulls":2,"kg":25,"kraft":32}
+{"id":"vizsla","name":"Vizsla","q":0.6351351351351355,"skulls":2,"kg":25,"kraft":32},
+{"id":"pointer","name":"Pointer","q":0.9189189189189185,"skulls":2,"kg":27,"kraft":34},
+{"id":"plott","name":"Plott Hound","q":3.513513513513513,"skulls":4,"kg":26,"kraft":50},
+{"id":"foxhound","name":"Foxhound","q":1.689189189189189,"skulls":2,"kg":32,"kraft":44},
+{"id":"otterhound","name":"Otterhound","q":2.5945945945945947,"skulls":3,"kg":47,"kraft":58}
 ]}

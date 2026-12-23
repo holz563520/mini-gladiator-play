@@ -440,6 +440,7 @@
   "tier.rasse.greatpyrenees": "Great Pyrenees", "tier.rasse.maremma": "Maremma Sheepdog", "tier.rasse.estrela": "Estrela Mountain Dog", "tier.rasse.samoyed": "Samoyed", "tier.rasse.bulldogge": "English Bulldog", "tier.rasse.amstaff": "American Staffordshire Terrier",
   "tier.rasse.karelianbear": "Karelian Bear Dog", "tier.rasse.elkhound": "Norwegian Elkhound", "tier.rasse.shikoku": "Shikoku", "tier.rasse.jindo": "Jindo", "tier.rasse.neufundlaender": "Newfoundland", "tier.rasse.bullmastiff": "Bullmastiff",
   "tier.rasse.thairidgeback": "Thai Ridgeback", "tier.rasse.weimaraner": "Weimaraner", "tier.rasse.gwp": "German Wirehaired Pointer", "tier.rasse.vizsla": "Vizsla", "tier.rasse.bordeaux": "Dogue de Bordeaux",
+  "tier.rasse.pointer": "Pointer", "tier.rasse.plott": "Plott Hound", "tier.rasse.foxhound": "Foxhound", "tier.rasse.otterhound": "Otterhound",
   "glad.kurz": "{a} years, {h} cm", "glad.talent": "talent {t}", "glad.werte": "Strength {s} · Stamina {a} · Agility {g} · Dexterity {d}",
   "glad.her1": "From {o} ({a}), born there too.", "glad.her2": "From {o} ({a}), born in {b}.",
   "glad.ort.dorf": "village", "glad.ort.stadt": "town", "glad.ort.hafen": "port", "glad.ort.schule": "school", "glad.ort.burg": "castle", "glad.ort.wildnis": "wilderness", "glad.ort.labor": "test pit",

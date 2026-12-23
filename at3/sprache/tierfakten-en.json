@@ -638,5 +638,25 @@
   {"t": "Stone etchings show a Magyar hunter with his falcon and its ancestor. Nobody thought to etch what the three of them were chasing.", "q": "https://www.akc.org/expert-advice/lifestyle/7-things-you-didnt-know-about-the-vizsla/"},
   {"t": "Called the velcro dog because it never leaves its person alone. For today's programme, you have been entered as its person.", "q": "https://www.rover.com/blog/12-things-might-not-know-vizslas/"},
   {"t": "In the late 1800s only about a dozen purebreds were left. They came back. The clerk asks you not to expect the same.", "q": "https://www.akc.org/expert-advice/lifestyle/7-things-you-didnt-know-about-the-vizsla/"}
+ ]},
+ "hund.pointer": {"fakten": [
+  {"t": "Before guns, it found the birds and the hunter threw a net over birds and dog together. Hold still. The net is on its way.", "q": "https://www.akc.org/expert-advice/lifestyle/9-facts-about-the-pointer/"},
+  {"t": "One named Judy was an official prisoner of war, number 81A. She outlived the camp. You have a number as well.", "q": "https://www.pdsa.org.uk/what-we-do/animal-awards-programme/pdsa-dickin-medal/judy"},
+  {"t": "Trained to stand like a statue until the bird is flushed and shot. If it freezes and looks at you, you are the bird.", "q": "https://www.akc.org/expert-advice/lifestyle/9-facts-about-the-pointer/"}
+ ]},
+ "hund.plott": {"fakten": [
+  {"t": "Said to chase a ninety-kilo bear for days. Your record in this arena stands at just under a minute.", "q": "https://dh.wcu.edu/index.php/2014/08/01/plott-hounds/"},
+  {"t": "Johannes Plott sailed to America in 1750 with five of these dogs and a brother. The five dogs arrived.", "q": "https://dh.wcu.edu/index.php/2014/08/01/plott-hounds/"},
+  {"t": "Has an unusually high-pitched bark that tells the hunter it has cornered something. From the inside it sounds much the same.", "q": "https://www.dncr.nc.gov/blog/2024/01/23/plott-hound-p-87"}
+ ]},
+ "hund.foxhound": {"fakten": [
+  {"t": "One English line can be traced back 59 generations, to 1743. The clerk could not trace you back to Tuesday.", "q": "https://www.horseandhound.co.uk/dogs/foxhound-breed-profile-848263"},
+  {"t": "When the fox slips into its hole, the hunt counts it as a win and lets it go. We have filled in all the holes.", "q": "https://www.akc.org/expert-advice/lifestyle/8-facts-about-the-english-foxhound/"},
+  {"t": "Its bark is officially called a voice: deep, singing and melodious. You are about to be the subject of a song.", "q": "https://www.horseandhound.co.uk/dogs/foxhound-breed-profile-848263"}
+ ]},
+ "hund.otterhound": {"fakten": [
+  {"t": "Can follow a scent that is three days old. You washed this morning. It is polite enough to find that funny.", "q": "https://www.countrylife.co.uk/out-and-about/dogs/the-otterhound-the-story-behind-britains-rarest-breed-of-dog"},
+  {"t": "Drinks with its whole nose under water and blows bubbles. The bucket was clean before your turn. It was not water after.", "q": "https://www.purina.co.uk/find-a-pet/dog-breeds/otterhound"},
+  {"t": "Fewer than a thousand are left in the world. Gladiators are not rare. Please try not to damage the dog.", "q": "https://www.countrylife.co.uk/out-and-about/dogs/the-otterhound-the-story-behind-britains-rarest-breed-of-dog"}
  ]}
 }
