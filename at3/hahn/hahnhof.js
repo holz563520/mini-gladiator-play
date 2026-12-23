@@ -9,6 +9,8 @@
 // Gründe: off · gold · sold · full · gone (Hahn oder Angebot nicht mehr da) · fight (Kampf k ist schon gebucht) · invalid.
 // HU6c: j = [[Tag, 'k' gekauft | 'v' verkauft, Name, Gold]], nur die letzten drei Tage, für den Tagesbericht (fuerBericht); fehlt in alten Ständen.
 // Kosten: ein Vergleich je Tick; nach Mitternacht ein Hahn je Tick, bis alle geheilt sind. Notausschalter ?hu=0 oder ?hu2=0: kein Kauf, kein Kampf, der Hof im Spielstand bleibt unberührt.
+// BT7 (Tiertraining): trainiert(z) = alle Hähne für tiertraining.js [{id, name, rasse, seed, kg, gesund 0–100, rest offener Teil der Lücke zur Anlage in Tausendsteln, form() schlanker, heiler Hahn für den Übungskampf}],
+// lerne(z, id, {'moves:peck':0.2, …}) schreibt das im Übungskampf Gelernte gut (nie über die Anlage) und gibt den neuen rest zurück. Wunden, Bilanz und Verlauf bleiben unberührt.
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',GEH={};
@@ -109,6 +111,17 @@ function daten(z){var h=hof(z),a=z.gla,tag=tagVon(z);if(AUS||!a||!da())return nu
 function kennung(z){var a=z.gla;return !a||AUS&&!a.huM?'':(a.hu?a.hu.n:-1)+':'+(a.huM?a.huM.z:0)+':'+tagVon(z)+':'+z.version}
 function kurz(z){var h=hof(z),a=z.gla,tag=tagVon(z);if(!a)return null;var b=wegBits(h,tag);return{tag:tag,zahl:h?h.r.length:0,gefallen:h?h.tot.length:0,weg:[0,1,2].map(function(i){return b>>i&1}),meld:a.huM?kopie(a.huM.m):null}}
 
+// ── BT7: Training ──
+var FORM=typeof WeakMap==='function'?new WeakMap():null,TR_G=['stats','moves'];
+function luecke(R){var a=0,b=0;TR_G.forEach(function(g){for(var k in R.caps[g]){a+=Math.max(0,R.caps[g][k]-R[g][k]);b+=Math.max(0,R.caps[g][k]-R.initial[g][k])}});return b>0?Math.round(Math.min(1,a/b)*1e6)/1000:0}
+function gemerkt(e,tag){var m=FORM&&typeof e.s==='object'?FORM.get(e.s):null;if(m&&m.tag===tag)return m;var R=heute(e,tag);m={tag:tag,name:String(R.name||'?').slice(0,80),rasse:String(R.rasse||''),seed:R.seed>>>0||1,kg:R.weight,gesund:Math.floor(CF().health(R)),rest:luecke(R)};
+ if(FORM&&typeof e.s==='object')FORM.set(e.s,m);return m}
+function form(e,tag){var R=heute(e,tag),s=e.s,T=s.ganz?R:HA().voll(CF(),{v:s.v,s:s.s,r:s.r,t:s.t,w:kopie(s.w)});TR_G.forEach(function(g){T[g]=kopie(R[g])});T.height=R.height;T.weight=R.weight;T.ageMonths=R.ageMonths;
+ T.blood=100;T.fatigue=0;T.healing=null;T.down=false;T.history=[];T.learning=[];for(var k in T.body){var p=T.body[k];p.hp=p.max;p.pain=p.bleed=p.grade=p.chronic=0;p.wounds=[];p.marks=[]}return HA().schlank(T)}
+function trainiert(z){var h=hof(z),tag=tagVon(z);if(AUS||!h||h.roh||!h.r.length||!da())return[];return h.r.map(function(e){var m=gemerkt(e,tag);return{id:e.id,name:m.name,rasse:m.rasse,seed:m.seed,kg:m.kg,gesund:m.gesund,rest:m.rest,form:function(){return form(e,tag)}}})}
+function lerne(z,id,L){var h=hof(z),i=finde(h,id);if(AUS||i<0||!da())return null;var e=h.r[i],R=auf(e.s);for(var k in L||{}){var q=k.split(':'),v=L[k],G=TR_G.indexOf(q[0])>=0?R[q[0]]:null;if(G&&eigen(G,q[1])&&v>0&&v<=100)G[q[1]]=Math.max(G[q[1]],Math.min(R.caps[q[0]][q[1]],G[q[1]]+v))}
+ e.s=HA().schlank(R);h.n++;return luecke(R)}
+
 // ── Spielstand ──
 function stand(h){if(h.roh)return kopie(h.roh);var S=kopie({format:STAND,n:h.n,t0:h.t0,tag:h.tag,v:h.v,r:h.r.map(function(e){return{id:e.id,s:e.s,b:e.b,t:e.t,p:e.p}}),tot:h.tot,buch:h.buch});if(h.j)S.j=kopie(h.j);return S}
 function abdruck(h,f){f(hash(JSON.stringify(stand(h))))}
@@ -122,6 +135,6 @@ function ausStand(d){if(!obj(d))return null;var o=neu(0);if(d.format!==STAND){o.
  if(Array.isArray(d.j))o.j=d.j.filter(function(e){return Array.isArray(e)&&e.length===4&&ganz(e[0],0,1e9)&&(e[1]==='k'||e[1]==='v')&&txt(e[2],80)&&ganz(e[3],0,1e9)}).slice(-120);
  o.buch=(Array.isArray(d.buch)?d.buch:[]).filter(okId).slice(-BUCH);return o}
 
-var HO={fuerBericht:fuerBericht,ARTEN:ARTEN,AUS:AUS,befehl:befehl,schritt:schritt,daten:daten,kurz:kurz,kennung:kennung,stand:stand,ausStand:ausStand,abdruck:abdruck,HA:HA,_angebot:angebot,_leer:function(){ANG=null}};
+var HO={fuerBericht:fuerBericht,trainiert:trainiert,lerne:lerne,ARTEN:ARTEN,AUS:AUS,befehl:befehl,schritt:schritt,daten:daten,kurz:kurz,kennung:kennung,stand:stand,ausStand:ausStand,abdruck:abdruck,HA:HA,_angebot:angebot,_leer:function(){ANG=null}};
 if(NODE)module.exports=HO;else root.AT3HAHNHOF=HO;
 })(typeof self!=='undefined'?self:this);

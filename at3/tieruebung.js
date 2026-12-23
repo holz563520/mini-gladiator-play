@@ -6,27 +6,36 @@
 //  rechne({seed, sorte, a, b}) → {sieger:0|1|-1, zeit, ende:'getrennt'|'aufgabe'|'zeit', a:{hp}, b:{hp}}, hp 50–100
 //   a, b = {key, klasse, sorte, seed, stufe, hp}: Klasse und Sorte wie fangtier.js erzeuge, stufe 0–6 auch als Bruch, hp Gesundheit vor dem Kampf (Vorgabe 100)
 //  lauf(auftrag) → derselbe Kampf in Schritten zum Zeichnen (BT4)
-//  bau(auftrag) → derselbe Kampf fürs Fenster · ergebnis(b) · kann(sorte): hund (mit Wölfen), baer, rind · dateien(sorte): Tierdateien über fangtier.js hinaus
+//  bau(auftrag) → derselbe Kampf fürs Fenster · ergebnis(b) · kann(sorte): hund (mit Wölfen), baer, rind, seit BT7 katze und hahn · dateien(sorte): Tierdateien über fangtier.js hinaus · klassen(auftrag): Tierklassen für fangtier.js
+//  BT7: Ein Hahn bringt statt der Stufe sich selbst mit: a, b = {…, klasse:'hahn', hahn: schlanke Form aus hahn/rassen.js}. Er lernt im Kampf wie in 1.0 je Aktion; im Ergebnis steht das Gelernte: a:{hp, lern:{'moves:peck':0.2, …}}
 //
 // Ende: Ein Tier fällt unter 60 % (getrennt, das gesündere gewinnt) · eines unterwirft sich oder will fliehen (aufgabe) · nach 60 s (zeit: beim Rind gewinnt, wer den anderen weiter
 // weggeschoben hat, sonst unentschieden).
 // Nie tödlich: Während des Kampfs fällt kein Körperteil unter die Hälfte und das Blut nicht unter die Grenze, ab der es die Gesundheit drückt. Ein tödlicher Treffer ist darum schon im Kampf
 // nur ein schwerer (Wunde, Schmerz und Blut wie sonst), und das Bild zeigt genau das, was gezählt wird.
-// Kosten: nichts, bis die erste Übung kommt; nichts je Tick, nichts je Weltgröße. Notausschalter ?bt1=0 und ?bt=0.
+// Kosten: nichts, bis die erste Übung kommt; nichts je Tick, nichts je Weltgröße. Notausschalter ?bt1=0 und ?bt=0, nur Katzen und Hähne ?bt7=0.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]bt1?=0(?![0-9])/.test(root.location.search||''));
+var OHNE7=!!(root.location&&/[?&]bt7=0(?![0-9])/.test(root.location.search||''));
 var TRENNEN=60,UNTEN=50,SEK=60,SCHUB=25;      // Prozent, Prozent, Sekunden, Bildpunkte, um die ein Rind das andere bei Zeitablauf geschoben haben muss
-var SORTE={hund:{art:'dog',klassen:['hund','wolf'],blut:75,mehr:[]},baer:{art:'bear',klassen:['baer'],blut:70,mehr:[]},rind:{art:'bull',klassen:['rind'],blut:70,mehr:['stier-tiere','stier-stiere']}};      // blut: ab hier drückt Blutverlust die Gesundheit (hund.js, baer-kampf.js, stier-kampf.js)
+var SORTE={hund:{art:'dog',klassen:['hund','wolf'],blut:75,mehr:[]},baer:{art:'bear',klassen:['baer'],blut:70,mehr:[]},rind:{art:'bull',klassen:['rind'],blut:70,mehr:['stier-tiere','stier-stiere']},
+ katze:{art:'cat',klassen:['katze'],blut:70,mehr:[]},hahn:{art:'rooster',klassen:['hahn'],blut:50,mehr:['at3/hahn/rassen']}};      // blut: ab hier drückt Blutverlust die Gesundheit (hund.js, baer-kampf.js, stier-kampf.js, katze-kampf.js), beim Hahn die Kampffähigkeit (hahn-engine.js)
+if(OHNE7){delete SORTE.katze;delete SORTE.hahn}
 function hat(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function kann(s){return !AUS&&hat(SORTE,s)}
 function art(s){if(AUS)throw new Error('tieruebung.js ist aus (?bt1=0)');if(!hat(SORTE,s))throw new Error('tieruebung: Sorte '+s+' kann noch nicht üben');return SORTE[s]}
-function gesund(a){return a.dog?root.DOG.health(a):a.bear?root.BAER.K.health(a):root.STIER.K.health(a)}
-function raus(a){return !!(a.submit||a.fled||a.fleeing||a.aufgabe||a.surrendered)}
+function gesund(a){return a.dog?root.DOG.health(a):a.bear?root.BAER.K.health(a):a.katze?root.KATZE.K.health(a):a.hahn?root.CF.health(a.hahn):root.STIER.K.health(a)}
+function raus(a){return !!(a.submit||a.fled||a.fleeing||a.aufgabe||a.surrendered||a.hahn&&a.down)}
 
 // Startgesundheit setzen und Untergrenzen einziehen: jedes Schreiben unter die Grenze landet auf der Grenze
 function grenze(o,k,min){var w=Math.max(min,+o[k]);Object.defineProperty(o,k,{configurable:true,enumerable:true,get:function(){return w},set:function(x){w=x>min?x:min}})}
 function schone(a,hp,blut){var h=Math.max(UNTEN,Math.min(100,hp==null?100:+hp||0))/100;for(var p in a.max){a.tissue[p]=a.max[p]*h;grenze(a.tissue,p,a.max[p]*UNTEN/100)}grenze(a,'blood',blut)}
+
+// Hahn: Seine Gesundheit kommt aus dem Spielkörper (hahn-arena.js syncBack), also liegt die Grenze dort
+function schoneHahn(a,hp,blut){var h=Math.max(UNTEN,Math.min(100,hp==null?100:+hp||0)),B=a.g.body;for(var p in B){B[p].hp=h;grenze(B[p],'hp',UNTEN)}a.g.blood=100;grenze(a.g,'blood',blut);root.HahnArena.syncBack(a,false);root.HahnArena.snapshot(a)}
+function hahnBau(w){var AN=root.AN,H=root.AT3HAHN,U=[w.a,w.b].map(function(t,i){if(t.klasse!=='hahn'||!t.hahn)throw new Error('tieruebung: '+t.klasse+' passt nicht zur Sorte');return{kind:'rooster',key:i?'b':'a',row:'front',R:H.voll(root.CF,JSON.parse(JSON.stringify(t.hahn)))}});
+ root.HahnArena.resetScene();var b=AN.build({blue:[U[0]],red:[U[1]],title:'The Nursery',small:true});b.obstacles=[];b.actors.forEach(function(a){a.x=520+(a.team?70:-70);a.y=390});return b}
 
 function einheit(S,t,key){var F=root.AT3FANGTIER;if(S.klassen.indexOf(F.NAME[t.klasse])<0)throw new Error('tieruebung: '+t.klasse+' passt nicht zur Sorte');
  var D=F.erzeuge({klasse:t.klasse,sorte:t.sorte,seed:t.seed,stufe:t.stufe}).g;D.id=String(D.id||'t')+'-'+key;      // Geschwister aus demselben Seed bleiben unterscheidbar
@@ -46,11 +55,11 @@ function nach(b){var U=b.uebung,A=U.a,B=U.b,h0=gesund(A),h1=gesund(B);
  if(h0<TRENNEN||h1<TRENNEN)return schluss(b,'getrennt',h0===h1?-1:h0>h1?0:1);
  if(b.time-b.startTime>=SEK-1e-6)schluss(b,'zeit',Math.abs(U.schub)>=SCHUB?(U.schub>0?0:1):-1)}
 
-function bau(w){var S=art(w.sorte),F=root.AT3FANGTIER;if(!F)throw new Error('tieruebung: fangtier.js fehlt');
+function bau(w){var S=art(w.sorte),F=root.AT3FANGTIER,HN=w.sorte==='hahn';if(!F&&!HN)throw new Error('tieruebung: fangtier.js fehlt');
  if(w.sorte==='rind'&&!(root.STIER&&root.STIER.K&&root.STIER.K.BULL_MODES))throw new Error('tieruebung: stier-stiere.js fehlt');
- var b=F.bau({blue:[einheit(S,w.a,'a')],red:[einheit(S,w.b,'b')],title:'The Nursery'},w.seed>>>0),von=function(k){return b.actors.find(function(x){return x.unitKey===k})},A=von('a'),B=von('b');
- schone(A,w.a.hp,S.blut);schone(B,w.b.hp,S.blut);b.uebung={sorte:w.sorte,a:A,b:B,schub:0,mitte:null,ende:null,sieger:-1};huelle();return b}
-function ergebnis(b){var U=b.uebung,hp=function(a){return{hp:Math.max(UNTEN,Math.min(100,Math.round(gesund(a))))}};
+ var b=HN?hahnBau(w):F.bau({blue:[einheit(S,w.a,'a')],red:[einheit(S,w.b,'b')],title:'The Nursery'},w.seed>>>0),von=function(k){return b.actors.find(function(x){return x.unitKey===k})},A=von('a'),B=von('b');
+ (HN?schoneHahn:schone)(A,w.a.hp,S.blut);(HN?schoneHahn:schone)(B,w.b.hp,S.blut);b.uebung={sorte:w.sorte,a:A,b:B,schub:0,mitte:null,ende:null,sieger:-1};huelle();return b}
+function ergebnis(b){var U=b.uebung,hp=function(a){var e={hp:Math.max(UNTEN,Math.min(100,Math.round(gesund(a))))};if(a.hahn)e.lern=JSON.parse(JSON.stringify(a.hs.learning));return e};
  return{sieger:U.sieger,zeit:Math.round((b.time-b.startTime)*10)/10,ende:U.ende,a:hp(U.a),b:hp(U.b)}}
 // Ganzer Kampf ohne Bild. Der Zufall kommt aus dem Seed und steht danach wieder wie vorher
 function rechne(w){var M=root.MG,S=M.s,mr=Math.random,alt={rng:S.rng,battle:S.battle,records:S.records,inventory:S.inventory},z=(w.seed>>>0)^0x9e3779b9,n=0;art(w.sorte);
@@ -68,6 +77,6 @@ function lauf(w){var M=root.MG,S=M.s,z=(w.seed>>>0)^0x9e3779b9,rng=(w.seed>>>0)|
  um(function(){b=bau(w);S.battle=b});
  return{b:b,ende:function(){return !!b.uebung.ende},schritt:function(n){um(function(){while(n-->0&&!b.uebung.ende)M.fixedStep(1/60)});return !!b.uebung.ende},mal:function(f){return um(f,true)},ergebnis:function(){return ergebnis(b)}}}
 
-var T={AUS:AUS,TRENNEN:TRENNEN,UNTEN:UNTEN,SEK:SEK,kann:kann,dateien:function(s){return art(s).mehr.slice()},bau:bau,ergebnis:ergebnis,rechne:rechne,lauf:lauf,_letzter:null};
+var T={AUS:AUS,TRENNEN:TRENNEN,UNTEN:UNTEN,SEK:SEK,kann:kann,dateien:function(s){return art(s).mehr.slice()},klassen:function(w){art(w.sorte);return w.sorte==='hahn'?[]:[w.a.klasse,w.b.klasse]},bau:bau,ergebnis:ergebnis,rechne:rechne,lauf:lauf,_letzter:null};
 root.AT3TIERUEBUNG=T;if(typeof module!=='undefined'&&module.exports)module.exports=T;
 })(typeof self!=='undefined'?self:globalThis);

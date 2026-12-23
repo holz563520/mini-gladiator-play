@@ -10,6 +10,8 @@
 // mit der Welt. Spielstand: Felder kb/wund in den Tiereinträgen (wildfang.js speichert sie mit), Kampfart der Grube und Zähler in kampfgrube-betrieb.js.
 // Zahlen sind Vorschläge (Regel 11) in daten/tierkampf.json. Notausschalter ?t6a=0 (keine Tierkämpfe, Grube wie vorher).
 // Wiederverwendet (Regel 17): Kampfgrube N12k1c (Takt, Wetten, Kasse, Befehl), Kampfkern G9 (dog/lion wie beastmaster.js), Tiere und Fleischstapel wie wildfang.js.
+// BT7 (TIERTRAINING_FAHRPLAN.md): Eigene Tiere kämpfen mit dem, was sie in der Sandgrube gelernt haben (tiertraining.js gelerntVon), Gegner aus der Wanderschaft weiter mit der alten Stufe. Wer sich vom Training erholt
+// oder gerade dort kämpft, tritt nicht an. Solange Tiere freigegeben sind, steht das Tier erst mit dem Türschluss fest (wartet). Ohne Training alles wie vorher. Notausschalter ?bt7=0 (auch ?bt=0, ?bt2=0).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]t6a=0/.test(root.location.search||''));
@@ -23,12 +25,16 @@ function TI(){if(root.AT3TIERE)return root.AT3TIERE;if(typeof module!=='undefine
 function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
 function h32(seed,a,s){var h=2166136261,i,t=seed+':'+a+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function ALB(){return root.AT3TIERALBUM||(typeof module!=='undefined'&&module.exports?require('./tieralbum.js'):null)}      // CE1: Tieralbum, im Weltkern lädt es gladiatoren.js
+function BT(z){return z&&z.gla&&z.gla.bt?root.AT3TIERTRAINING||(typeof module!=='undefined'&&module.exports?require('./tiertraining.js'):null):null}      // BT7: im Weltkern lädt es gladiatoren.js; ohne Trainingsstand nie gefragt
+function ruht(z,t){var B=BT(z);return !!(B&&B.ruht&&B.ruht(z,t.id))}
+function gelernt(z,t){var B=BT(z);return B&&B.gelerntVon?B.gelerntVon(z,t):stufe(t)}
+function wartet(z){var B=AUS?null:BT(z);return !!(B&&B.wartet&&B.wartet(z)&&liste(z)&&liste(z).some(kann))}
 function tagVon(z){return Math.floor((z.tick|0)/TAG)}
 function liste(z){return z&&z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:null}
 function kann(t){return !!t&&t.gefangen===1&&typeof t.id==='string'&&D().kampfart.hasOwnProperty(t.art)&&(t.art!=='katze'||istLoewe(t))}
 // TF3b: Der Kampfkern kennt als Katze nur den Löwen; andere gefangene Raubkatzen kämpfen nicht in der Grube (ohne Artnummer: alter Eintrag, Löwe)
 function istLoewe(t){var T=t.wa==null?null:TI(),s=T&&T.D().arten[t.wa];return !s||s.id==='loewe'||!s.quelle||s.quelle.datei!=='katze.js'}
-function fit(z,t){return kann(t)&&tagVon(z)>=(t.wund|0)}
+function fit(z,t){return kann(t)&&tagVon(z)>=(t.wund|0)&&!ruht(z,t)}
 function stufe(t){var s=t.stufe|0;return s<0?0:s>6?6:s}
 // Kampffähige eigene Tiere (Reihenfolge wie in z.tsc.tiere)
 function faehig(z){var L=liste(z);if(AUS||!L)return[];return L.filter(function(t){return fit(z,t)})}
@@ -36,8 +42,8 @@ function finde(z,id){var L=liste(z);if(!L)return -1;for(var i=0;i<L.length;i++)i
 // Teams für den Kampfkern aus Kampfart und Tierkennungen; null, wenn ein Tier fehlt oder nicht mehr kämpfen kann
 function bau(z,tk,ti){if(AUS||!tk||!ti)return null;var L=liste(z),ids=String(ti).split(','),T=[],d=D();
  for(var k=0;k<ids.length;k++){var i=finde(z,ids[k]);if(i<0||!kann(L[i]))return null;T.push(L[i])}
- var a=T[0],ka=d.kampfart[a.art],blau={art:ka,n:1,stufe:stufe(a)},rot,nr='';
- if(tk===1&&T.length===2){var b=T[1];rot={art:d.kampfart[b.art],n:1,stufe:stufe(b)};nr=b.name}
+ var a=T[0],ka=d.kampfart[a.art],blau={art:ka,n:1,stufe:gelernt(z,a)},rot,nr='';
+ if(tk===1&&T.length===2){var b=T[1];rot={art:d.kampfart[b.art],n:1,stufe:gelernt(z,b)};nr=b.name}
  else if(tk===1&&T.length===1)rot={art:ka,n:1,stufe:stufe(a)};
  else if(tk===2&&T.length===1)rot={art:'human',n:Math.max(1,Math.min(4,(d.jaeger&&d.jaeger[ka])|0||1)),stufe:stufe(a)};
  else return null;
@@ -67,7 +73,7 @@ function stand(kg){return kg&&kg.tk?ZF.map(function(f){return kg.tk[f]|0}):undef
 function ausStand(d){if(!Array.isArray(d)||d.length!==ZF.length||!d.every(function(x){return typeof x==='number'&&x===Math.floor(x)&&x>=0&&x<=2147483647}))return null;
  var o={};ZF.forEach(function(f,i){o[f]=d[i]});return o}
 function abdruck(kg,f){if(!kg||!kg.tk)return;f(-6061);ZF.forEach(function(k){f(kg.tk[k]|0)})}
-var TK={D:D,setzeDaten:setzeDaten,faehig:faehig,fit:fit,kann:kann,bau:bau,wahl:wahl,ausgang:ausgang,folgen:folgen,kadaver:kadaver,stand:stand,ausStand:ausStand,abdruck:abdruck,
+var TK={D:D,setzeDaten:setzeDaten,faehig:faehig,fit:fit,kann:kann,wartet:wartet,bau:bau,wahl:wahl,ausgang:ausgang,folgen:folgen,kadaver:kadaver,stand:stand,ausStand:ausStand,abdruck:abdruck,
  h32:h32,an:function(x){AUS=!x},aus:function(){return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=TK;else root.AT3TIERKAMPF=TK;
 })(typeof self!=='undefined'?self:this);

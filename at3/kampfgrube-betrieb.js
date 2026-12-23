@@ -99,6 +99,8 @@ function tierOk(w){if(w.tk==null&&w.ti==null&&w.ft==null)return true;return G(w.
 function TKM(){if(root.AT3TIERKAMPF)return root.AT3TIERKAMPF;if(typeof module!=='undefined'&&module.exports)return require('./tierkampf.js');
  if(typeof root.importScripts==='function'){try{root.importScripts('tierkampf.js'+((root.location&&root.location.search)||''))}catch(e){return null}}return root.AT3TIERKAMPF||null}
 function tierWahl(z,a,nr){if(!(z.tsc&&z.tsc.tiere&&z.tsc.tiere.length))return null;var M=TKM();return M&&!M.aus()?M.wahl(z,a,nr):null}
+// BT7: Sind Tiere im Training, kann das bis zum Türschluss noch ein anderes Tier werden (erholt sich, dazugelernt): dann rechnet der Hauptkern erst danach
+function btWartet(z){if(!(z.gla&&z.gla.bt&&z.tsc&&z.tsc.tiere&&z.tsc.tiere.length))return false;var M=TKM();return !!(M&&M.wartet&&M.wartet(z))}
 var TK_K=['','beast','venatio'];
 function ak(art,tk){return tk?TK_K[tk]:ARTEN[art].k}
 // Angenommen nur für den Kampf, den kurz() gerade nennt (laufend bis zum Ende der Kampfzeit, danach der nächste); doppelt = nichts
@@ -115,7 +117,7 @@ function kurz(z){var t=z.pbt&&z.pbt.kg;if(AUS||!z.kb)return null;var L=[];
    sn=sollNr(z,a),fest=e.nr===sn,ka=fest&&!e.tk?e.art:art(z,a,sn),fw=fest&&e.fw?e.fw:null,tw=fest?(e.tk&&TKM()?TKM().bau(z,e.tk,e.ti):null):tierWahl(z,a,sn),twR=jetzt?null:R.nr===sn?tw:tierWahl(z,a,R.nr);      // T6a: Tierkampf (fest ab Türschluss)
   L.push({a:a,ph:ph,rest:Math.ceil(((ph===PH_EIN?EINLASS:ph===PH_WETTE?WETTE_ENDE:ph===PH_KAMPF?KAMPF_ENDE:ph===PH_ENDE?ENDE_ENDE:PERIODE)-R.ph)/SEK),
    art:jetzt?ak(e.art,e.tk):twR?TK_K[twR.tk]:ARTEN[art(z,a,R.nr)].k,tn:jetzt?(tw&&sn===R.nr?tw.namen:null):twR?twR.namen:null,fw:jetzt&&e.fw?{n:nm(e.fw.r.name),o:nm(e.fw.r.ortName||e.fw.r.ort)}:null,n:jetzt?e.zu:Math.min(VOLL,e.w),wb:jetzt?e.wb:0,wr:jetzt?e.wr:0,
-   kampf:(e.r&&e.r.nr===sn)||(e.l&&e.l.nr===sn)||(sn!==R.nr&&e.nr===R.nr&&!(e.l&&e.l.nr===R.nr))||(fest&&e.tk&&!tw)||(!fest&&!tw&&fwWartet(z))||(fw&&ARTEN[ka].kein)?null:tw?{pk:z.prk?z.prk.akt:0,nr:sn,seed:seedVon(z,a,sn),art:TK_K[tw.tk],teams:tw.teams,tk:tw.tk,ti:tw.ti,namen:tw.namen}:{pk:z.prk?z.prk.akt:0,nr:sn,seed:seedVon(z,a,sn),art:ARTEN[ka].k,teams:{blau:ARTEN[ka].blau,rot:ARTEN[ka].rot},f:fw?fw.k:undefined,namen:fw?[nm(fw.r.name)||'Volunteer']:undefined},      // B19: Kampf erst nach dem Türschluss, solange Freiwillige möglich sind
+   kampf:(e.r&&e.r.nr===sn)||(e.l&&e.l.nr===sn)||(sn!==R.nr&&e.nr===R.nr&&!(e.l&&e.l.nr===R.nr))||(fest&&e.tk&&!tw)||(!fest&&!tw&&fwWartet(z))||(!fest&&btWartet(z))||(fw&&ARTEN[ka].kein)?null:tw?{pk:z.prk?z.prk.akt:0,nr:sn,seed:seedVon(z,a,sn),art:TK_K[tw.tk],teams:tw.teams,tk:tw.tk,ti:tw.ti,namen:tw.namen}:{pk:z.prk?z.prk.akt:0,nr:sn,seed:seedVon(z,a,sn),art:ARTEN[ka].k,teams:{blau:ARTEN[ka].blau,rot:ARTEN[ka].rot},f:fw?fw.k:undefined,namen:fw?[nm(fw.r.name)||'Volunteer']:undefined},      // B19: Kampf erst nach dem Türschluss, solange Freiwillige möglich sind
    letzt:e.l&&!(e.l.nr===R.nr&&ph<PH_ENDE)?{art:ak(e.l.art,e.l.tk),ft:e.l.ft||null,zu:e.l.zu,wetten:e.l.wb+e.l.wr,erg:e.l.erg,g:e.l.g,s:e.l.s,z:e.l.z,t:e.l.t,b:e.l.b,rn:e.l.rn,fw:e.l.fw||null,jetzt:e.l.nr===R.nr}:null})});
  return{kg:L,ges:t?Object.assign({},t.ges):null}}
 // ── Spielstand (im Parkbetrieb; kaputt = verworfen, Gruben beginnen neu) ──

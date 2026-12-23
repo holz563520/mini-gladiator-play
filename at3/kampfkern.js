@@ -73,9 +73,9 @@ function hahn(listen,tag){if(!KK.hu3||!listen.some(function(l){return (l||[]).so
  return G.AT3HAHNAN.tag(tag);}
 // BT1 (TIERTRAINING_FAHRPLAN.md): Übungskampf Tier gegen Tier, nie tödlich (tieruebung.js). wunsch {seed, sorte, a, b} oder eine Liste davon → Ergebnis oder Liste. Dateien erst bei Bedarf
 KK.tieruebung=function(w){vorbereiten();var L=[].concat(w);fangtier([],['at3/tieruebung']);var U=G.AT3TIERUEBUNG;
- var r=L.map(function(x){fangtier([x.a.klasse,x.b.klasse],U.dateien(x.sorte));return U.rechne(x);});return Array.isArray(w)?r:r[0];};
+ var r=L.map(function(x){fangtier(U.klassen(x),U.dateien(x.sorte));return U.rechne(x);});return Array.isArray(w)?r:r[0];};
 // BT4 (TIERTRAINING_FAHRPLAN.md): der Übungskampf als kleiner Bildstreifen für die Sandgrube (uebungsfilm.js, erst beim ersten Auftrag geladen). wunsch siehe dort
-KK.uebungsfilm=function(w){vorbereiten();if(!G.AT3UEBUNGSFILM)fangtier([],['at3/tieruebung','at3/uebungsfilm']);if(w.auftrag)fangtier([w.auftrag.a.klasse,w.auftrag.b.klasse],G.AT3TIERUEBUNG.dateien(w.auftrag.sorte));return G.AT3UEBUNGSFILM.frage(w);};
+KK.uebungsfilm=function(w){vorbereiten();if(!G.AT3UEBUNGSFILM)fangtier([],['at3/tieruebung','at3/uebungsfilm']);if(w.auftrag){var UE=G.AT3TIERUEBUNG;fangtier(UE.klassen(w.auftrag),UE.dateien(w.auftrag.sorte));fangtier([],G.AT3UEBUNGSFILM.dateien(w.auftrag));}return G.AT3UEBUNGSFILM.frage(w);};
 function zusatz(){if(!G.Challenges&&imWorker)importScripts('../'+KK.ZUSATZ+'.js?v='+v);if(!G.Challenges)throw new Error('arena-challenges.js fehlt');}
 
 function vorbereiten(){

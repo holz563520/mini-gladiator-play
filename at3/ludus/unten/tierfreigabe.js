@@ -2,17 +2,18 @@
 // Stand des Tages (heute gegen wen, erholt sich, kein Partner …) und Trainingsbilanz; am Beast Ledger je Sorte ein Knopf. Jeder gesperrte Schalter nennt seinen Grund.
 // Nur Anzeige und die Befehle btFrei und btFreiSorte (tiertraining.js, BT2); Daten aus kern.tiertraining() und der Meldung at3:tiertraining, nachgefragt höchstens alle 4 s und nur bei offener Karte.
 // Angeschlossen in beastrium.js: block(tier) und sorten() geben HTML, an(karte) verdrahtet. Geladen beim ersten Öffnen des Beastriums. Ohne Daten (abgeschaltet, Probetiere) bleiben die Karten wie vorher.
+// BT7: Die Karte eines Hahns (hahn/kaefige.js) hat ein eigenes Fenster: hahn(id) = {an, zu (gesperrt), knopf, satz, tipp()} oder null.
 // Doppelt tippen: Nach einem Tipp ist der Schalter gesperrt, bis die Quittung da ist (meld.q); der Befehl nennt den gewünschten Zustand, zweimal dasselbe ändert also nichts.
 // Kosten: nichts je Bild. Notausschalter ?bt5=0 (auch ?bt=0, ?bt1=0, ?bt2=0).
 (function(root){
 'use strict';
 var D=root.document;if(!D||root.L4TIERFREIGABE)return;
 var AUS=/[?&]bt[125]?=0(?![0-9])/.test(root.location.search||''),SRC=D.currentScript&&D.currentScript.src||'',V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'',BASIS=SRC.replace(/[^/?#]*([?#].*)?$/,'');
-var TX=null,DATEN=null,STAND='',ZEIT=0,HOLT=false,WARTET={},MELD={},FOKUS='',NR=0,FRIST=6000,ALLE=['hund','katze','baer','rind','hahn'],KANN={hund:1,baer:1,rind:1};      // KANN wie in tiertraining.js, BT7 ergänzt beide
+var TX=null,DATEN=null,STAND='',ZEIT=0,HOLT=false,WARTET={},MELD={},FOKUS='',NR=0,FRIST=6000,ALLE=['hund','katze','baer','rind','hahn'],KANN=/[?&]bt7=0(?![0-9])/.test(root.location.search||'')?{hund:1,baer:1,rind:1}:{hund:1,baer:1,rind:1,katze:1,hahn:1};      // KANN wie in tiertraining.js
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function t(k,w){return String(TX[k]!=null?TX[k]:k).replace(/\{(\w+)\}/g,function(m,n){return w&&w[n]!=null?w[n]:m})}
 function kern(){var S=root.AT3SPIEL,k=S&&S.kern&&S.kern();return k&&k.tiertraining?k:null}
-function neu(){if(root.L4BEAST&&root.L4BEAST.karteNeu)root.L4BEAST.karteNeu()}
+function neu(){if(root.L4BEAST&&root.L4BEAST.karteNeu)root.L4BEAST.karteNeu();if(root.AT3HAHNKAEFIG&&root.AT3HAHNKAEFIG.neu)root.AT3HAHNKAEFIG.neu()}
 function setze(d){d=d||null;DATEN=d;ZEIT=Date.now();var m=d&&d.meld;
  for(var k in WARTET){var w=WARTET[k],da=!!m&&m.q===w.q;if(da&&!m.ok){MELD[k]={t:t('fehler.'+(m.grund==='gone'?'gone':'off')),bis:Date.now()+6000};delete WARTET[k]}
   else if(da||w.erfuellt(d))delete WARTET[k];else if(Date.now()-w.zeit>FRIST){MELD[k]={t:t('fehler.spaet'),bis:Date.now()+6000};delete WARTET[k]}}
@@ -34,6 +35,8 @@ function block(tier){if(AUS||!TX||!tier||!kern())return '';merke();frisch();var 
  return '<div class="bt5"><button type="button" class="knopf klein bt5s" role="switch" aria-checked="'+an+'" aria-describedby="bt5Lage" data-bt5="'+esc(k)+'"'+(zu||w?' disabled':'')+'><span>'+esc(t('schalter'))+'</span><b class="bt5k'+(an?' an':'')+'">'+esc(t(an?'an':'aus'))+'</b></button>'+
   '<p id="bt5Lage" aria-live="polite">'+esc(w?t('moment'):m||(zu?t('grund.soon'):lage(o)))+'</p>'+
   balken('gesund',o.hp,o.hp+'%')+(zu?'':balken('gelernt',s>=6?100:o.gelernt,(s>=6?100:o.gelernt)+'%')+'<p class="leise">'+esc(s>=6?t('gelernt.voll'):t('gelernt.stufe',{s:s.toFixed(1)}))+' '+esc(kb[0]+kb[1]+kb[2]?t('bilanz',{s:kb[0],n:kb[1],u:kb[2]}):t('bilanz.0'))+'</p>')+'</div>'}
+function hahn(id){if(AUS||!TX||!KANN.hahn||!kern())return null;frisch();var o=nach(id);if(!o)return null;var k='t:'+id,w=WARTET[k],kb=o.kb||[0,0,0],an=!!o.an;
+ return{an:an,zu:!!w,knopf:t('schalter')+': '+t(an?'an':'aus'),satz:(w?t('moment'):meldung(k)||lage(o))+' '+t('gesund')+' '+o.hp+'% · '+t('gelernt')+' '+o.gelernt+'%. '+(kb[0]+kb[1]+kb[2]?t('bilanz',{s:kb[0],n:kb[1],u:kb[2]}):t('bilanz.0')),tipp:function(){tipp(k,an?0:1)}}}
 function sorten(){if(AUS||!TX||!kern())return '';merke();frisch();if(!DATEN)return '';stil();
  return '<div class="bt5"><b class="bt5t">'+esc(t('sorten.titel'))+'</b><p class="leise">'+esc(t('sorten.sub'))+'</p>'+ALLE.map(function(s){var L=DATEN.tiere.filter(function(o){return o.sorte===s}),n=L.length,a=L.filter(function(o){return o.an}).length,k='s:'+s,w=WARTET[k],
    grund=!KANN[s]?t('sorte.soon.'+s):!n?t('sorte.leer'):'',alle=n>0&&a===n;
@@ -50,6 +53,6 @@ function stil(){if(D.getElementById('bt5Css'))return;var c=D.createElement('styl
  '#ludus4 .bt5b{display:grid;grid-template-columns:72px 1fr 48px;gap:8px;align-items:center;margin:4px 0}#ludus4 .bt5b b{font-weight:normal;text-align:right}#ludus4 .bt5r{display:block;height:12px;background:var(--papier2);box-shadow:inset 0 0 0 2px var(--rand);padding:2px}#ludus4 .bt5r i{display:block;height:100%}#ludus4 .bt5-gesund{background:var(--blut)}#ludus4 .bt5-gelernt{background:var(--gut)}'+
  '#ludus4 .bt5t{font-weight:normal;color:var(--blut)}#ludus4 .bt5z{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}#ludus4 .bt5z>span{min-width:0}#ludus4 .bt5z .knopf{flex:none}';D.head.appendChild(c)}
 root.addEventListener('at3:tiertraining',function(e){if(!AUS&&TX&&e.detail)setze(e.detail)});
-root.L4TIERFREIGABE={AUS:AUS,block:block,sorten:sorten,an:an,holen:holen,daten:function(){return DATEN},
+root.L4TIERFREIGABE={AUS:AUS,block:block,hahn:hahn,sorten:sorten,an:an,holen:holen,daten:function(){return DATEN},
  bereit:AUS?Promise.resolve():root.fetch(BASIS+'../../sprache/tierfreigabe-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j;holen()}).catch(function(e){if(root.console)console.warn('BT5 texts:',e)})};
 })(typeof self!=='undefined'?self:this);

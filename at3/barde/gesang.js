@@ -22,7 +22,7 @@
 // Zu langsam: rechnet das Gerät länger als es singt, lehnt bereite() ab und bleibt für diese Sitzung dabei. Notausschalter ?bd=0, ?bd4=0. Nur ohne Gäste: ?bg=0, ?bg4=0 (dann singt Tullius selbst).
 (function(){
 'use strict';
-var V='8ecf0822', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
+var V='b72b71da', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
 var hier=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
 var AUS=/[?&]bd4?=0(&|$)/.test(location.search||'');
 var OHNE=/[?&]bg4?=0(&|$)/.test(location.search||'');

@@ -15,10 +15,12 @@ function kurz(s){return String(s||'?').slice(0,80)}
 // ── Weltkern ──
 function TT(){return root.AT3TIERTRAINING||(NODE?require('./tiertraining.js'):null)}
 function stufen(s,sieg){s=Math.max(0,Math.min(6,+s||0));return[Math.round(s*100),Math.round((6-(6-s)*(sieg?SIEG:SONST))*100)]}
+// BT7: Hähne lernen je Aktion, ihre neue Stufe steht im Paar
+function paarStufen(p,i){var s=p.w[i?'b':'a'].stufe;return p.n?[Math.round(s*100),Math.round(p.n[i]*100)]:stufen(s,p.e.sieger===i)}
 function sammle(z,h,bis){if(AUS||bis!==(h.t+1)*TAG||z.tick<bis)return;var S=z.gla&&z.gla.bt,T=TT(),F={p:[],x:[],r:[]};if(!S||S.roh||!T)return;
  // Im Weltkern kommt der Bericht vor dem Tageswechsel des Trainings dran: Dann stehen die Paare noch unter heute, und die Heilung dieser Nacht fehlt noch
  var vor=S.tag===h.t,L=vor?S.p:S.l&&S.l.tag===h.t?S.l.p:[];L.slice(0,MAXP).forEach(function(p){var a=kurz(p.na[0]),b=kurz(p.na[1]),e=p.e;
-  if(e)F.p.push([a,b,e.sieger,Math.max(0,ENDE.indexOf(e.ende))].concat(stufen(p.w.a.stufe,e.sieger===0),stufen(p.w.b.stufe,e.sieger===1)));else F.x.push([a,b,GRUND.indexOf(p.x)>=0?p.x:'error'])});
+  if(e)F.p.push([a,b,e.sieger,Math.max(0,ENDE.indexOf(e.ende))].concat(paarStufen(p,0),paarStufen(p,1)));else F.x.push([a,b,GRUND.indexOf(p.x)>=0?p.x:'error'])});
  var d=T.daten(z);(d&&d.tiere||[]).forEach(function(o){var n=Math.ceil((BEREIT-o.hp-(vor?HEIL:0))/HEIL);if(o.grund==='rest'&&n>0&&F.r.length<MAXP)F.r.push([kurz(o.name),n])});
  if(F.p.length||F.x.length||F.r.length)h.bt=F}
 
