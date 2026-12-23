@@ -344,7 +344,7 @@
   {"t": "Shares an ancestor with a sled dog that lived 9,500 years ago. That one was tired of humans too.", "q": "https://www.sciencedaily.com/releases/2020/06/200625144816.htm"},
   {"t": "Its genes are close to those of the Siberian husky. At family dinners, somebody always gets dragged across the ice.", "q": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4806895"}
  ]},
- "hund.bordeaux": {"name": "Dogue de Bordeaux", "fakten": [
+ "hund.bordeaux": {"fakten": [
   {"t": "At the Paris dog show of 1863 a lady called Magenta won the class. The other entrants still have the marks.", "q": "https://www.google.ca/books/edition/Bulletin_de_la_Soci%C3%A9t%C3%A9_imp%C3%A9riale_zool/ZPwXAAAAYAAJ?hl=en&gbpv=1"},
   {"t": "That Paris show was held in a garden for getting foreign animals used to France. The garden got used to the dog.", "q": "https://www.google.ca/books/edition/Bulletin_de_la_Soci%C3%A9t%C3%A9_imp%C3%A9riale_zool/ZPwXAAAAYAAJ?hl=en&gbpv=1"},
   {"t": "Lives about 11 years, a little less than most pedigree dogs. It puts this down to work. The work is you.", "q": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10834484"}
@@ -618,5 +618,25 @@
   {"t": "One named Baekgu was sold 300 km away and walked home for seven months. You have a head start of about four steps.", "q": "https://www.jindo.go.kr/eng/sub.cs?m=32"},
   {"t": "A Korean folk tale says three of them once brought down a tiger. We only send one. We are not monsters.", "q": "https://www.rover.com/blog/all-about-jindo-dogs-in"},
   {"t": "The Korean army used it as a watchdog. It does not ask for the password twice. It does not ask once.", "q": "https://www.rover.com/blog/all-about-jindo-dogs-in"}
+ ]},
+ "hund.thairidgeback": {"fakten": [
+  {"t": "Its old prey runs from small mammals to venomous cobras. You are slower than one and better labelled than the other.", "q": "https://www.wisdompanel.com/en-gb/dog-breeds/thai-ridgeback"},
+  {"t": "Its ridge comes in eight approved patterns, violin and bowling pin among them. What it leaves of you has no approved pattern.", "q": "https://www.wisdompanel.com/en-us/dog-breeds/thai-ridgeback"},
+  {"t": "First known simply as the cart-following dog. The carts always came home. Nobody kept a list of who had tried to rob them.", "q": "https://www.petful.com/breeds/thai-ridgebacks/"}
+ ]},
+ "hund.weimaraner": {"fakten": [
+  {"t": "Bred around Weimar to hunt bear and boar in dense forest. Here there is no forest, no bear and no boar. There is you.", "q": "https://www.akc.org/expert-advice/lifestyle/7-ways-weimaraners-are-like-no-other-dogs/"},
+  {"t": "Rolls in foul things to hide its own scent. It spent the morning outside your cell and came away very satisfied.", "q": "https://www.akc.org/expert-advice/lifestyle/7-ways-weimaraners-are-like-no-other-dogs/"},
+  {"t": "Born with tiger stripes that fade within days. Yours will arrive this afternoon and take considerably longer.", "q": "https://www.purina.com/dogs/dog-breeds/weimaraner-dog-breed"}
+ ]},
+ "hund.gwp": {"fakten": [
+  {"t": "Its wiry coat turns thorns and very nearly water. The laundry confirms that gladiator also comes out without scrubbing.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-german-wirehaired-pointer/"},
+  {"t": "Will sometimes work only for someone it likes. It was shown your portrait this morning and got straight to work.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-german-wirehaired-pointer/"},
+  {"t": "Has webbed feet for marsh and open water. Jumping into the moat was a good plan for about four seconds.", "q": "https://www.dogster.com/dog-breeds/german-wirehaired-pointer/"}
+ ]},
+ "hund.vizsla": {"fakten": [
+  {"t": "Stone etchings show a Magyar hunter with his falcon and its ancestor. Nobody thought to etch what the three of them were chasing.", "q": "https://www.akc.org/expert-advice/lifestyle/7-things-you-didnt-know-about-the-vizsla/"},
+  {"t": "Called the velcro dog because it never leaves its person alone. For today's programme, you have been entered as its person.", "q": "https://www.rover.com/blog/12-things-might-not-know-vizslas/"},
+  {"t": "In the late 1800s only about a dozen purebreds were left. They came back. The clerk asks you not to expect the same.", "q": "https://www.akc.org/expert-advice/lifestyle/7-things-you-didnt-know-about-the-vizsla/"}
  ]}
 }

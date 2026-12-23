@@ -74,5 +74,9 @@
 {"id":"karelianbear","name":"Karelian Bear Dog","q":3.3108108108108105,"skulls":4,"kg":26,"kraft":48},
 {"id":"elkhound","name":"Norwegian Elkhound","q":1.6621621621621616,"skulls":2,"kg":24,"kraft":40},
 {"id":"shikoku","name":"Shikoku","q":2.7972972972972974,"skulls":3,"kg":20,"kraft":40},
-{"id":"jindo","name":"Jindo","q":1.6756756756756754,"skulls":2,"kg":19,"kraft":36}
+{"id":"jindo","name":"Jindo","q":1.6756756756756754,"skulls":2,"kg":19,"kraft":36},
+{"id":"thairidgeback","name":"Thai Ridgeback","q":2.486486486486486,"skulls":3,"kg":25,"kraft":38},
+{"id":"weimaraner","name":"Weimaraner","q":2.175675675675676,"skulls":3,"kg":34,"kraft":46},
+{"id":"gwp","name":"German Wirehaired Pointer","q":1.6756756756756754,"skulls":2,"kg":31,"kraft":40},
+{"id":"vizsla","name":"Vizsla","q":0.6351351351351355,"skulls":2,"kg":25,"kraft":32}
 ]}
