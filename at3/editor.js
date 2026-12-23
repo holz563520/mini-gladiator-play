@@ -2,13 +2,14 @@
 // eigene Startlast messen und anzeigen (Dateien, Bytes, Zeit, Fremddateien aus 1.0/2.0). Bedienung deutsch. Lädt nichts außerhalb von at3/.
 (function(){
 'use strict';
-var V='26948ae3', T0=performance.now();
+var V='c0ecfeda', T0=performance.now();
 // Reihenfolge und Inhalt nach AT3_PLAN 9.2. „kommt“ = Schritt, mit dem der Inhalt kommt.
 var MENUES=[
  {id:'grafik',  name:'Grafik',          kurz:'Boden, Natur, Gebäude, Figuren …', kommt:'M2, M3, M9'},
  {id:'ansichten',name:'Ansichten',      kurz:'Karte und First Person',            kommt:'M5, M7'},
  {id:'pruefen', name:'Prüfen & Kosten', kurz:'Prüfer, Lastszene, Übernahme',      kommt:'M6, MK1'},
  {id:'welt',    name:'Welt & Bau',      kurz:'Gelände, Bauvorschau, Kollision',   kommt:'G4, G5'},
+ {id:'weltkarte',name:'Weltkarte',        kurz:'Biome, Orte, Wappen, Herrscher, Messwerte', kommt:'GK52'},
  {id:'taetigkeiten',name:'Tätigkeiten', kurz:'Arbeit, Fähigkeiten, Training',   kommt:'G8 (Regel 19)'},
  {id:'wirtschaft',name:'Wirtschaft',     kurz:'Gebäude, Waren, Ketten, Prüfer',    kommt:'W2a'},
  {id:'landwirtschaft',name:'Landwirtschaft',kurz:'Feldarten, Höfe, Ertrag, Bedarf', kommt:'N6b4a'},
