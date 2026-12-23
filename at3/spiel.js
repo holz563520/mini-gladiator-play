@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='9a83ad3f', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='2337403e', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -494,11 +494,11 @@ if(!/[?&]wl(10|2|3)?=0(?![0-9])/.test(location.search))(function(){var M=null,A=
  skript('weglauf.js','AT3WEGLAUF').then(function(){A=A||{kern:KERN,anschluss:anschluss,json:holeJson,skript:skript,V:V,esc:esc,sprich:sprich,info:function(s){$('weltInfo').textContent=s}};window.AT3WEGLAUF.meld(M,A)},function(e){console.warn('Ambush:',e)})})})();
 // N18c5 Teil B: Antreten in fremden Arenen (fremdarena-ui.js, Weltkern fremdarena.js): Knopf in der Stadtansicht (o.fa), Frage bei der Ankunft, Ruhm +3 nach Sieg. Notausschalter ?n18c5=0
 var FA_AUS=/[?&]n18c5=0/.test(location.search), FA_O=null, FA_L=null;
-function faLaden(){if(FA_AUS)return Promise.reject(new Error('aus'));return FA_L||(FA_L=skript('fremdarena.js','AT3FREMDARENA').then(function(){return skript('fremdarena-ui.js','AT3FREMDARENAUI')}).then(function(){return window.AT3FREMDARENAUI.laden(holeJson)}).catch(function(e){FA_L=null;throw e}))}
+function faLaden(){if(FA_AUS)return Promise.reject(new Error('aus'));return FA_L||(FA_L=skript('fremdarena.js','AT3FREMDARENA').then(function(){return skript('hausregel.js','AT3HAUSREGEL')}).then(function(H){return window.AT3HAUSREGEL.laden(holeJson)}).then(function(){return skript('fremdarena-ui.js','AT3FREMDARENAUI')}).then(function(){return window.AT3FREMDARENAUI.laden(holeJson)}).catch(function(e){FA_L=null;throw e}))}
 // AP5: Arenaliste und Arenakarte (arenakarte.js, ARENAPARK_FAHRPLAN.md): ein Fenster für Missionstafel, Arena-Park auf der Weltkarte und Town Arena; gerechnet im Bildkern (Frage „arena“). Notausschalter ?ap=0, ?ap5=0
 var AK_AUS=/[?&]ap5?=0(&|$)/.test(location.search), AK_O=null;
 function akO(){return AK_O||(AK_O={json:holeJson,esc:esc,nach:$('feld'),glad:function(){return GLAD},heim:function(){return mpParks()[0]||null},fa:faLaden,faAn:!FA_AUS,sprich:sprich,befehl:function(w){return KERN.befehl('fremdKampf',w)},
- frage:function(d){return KARTE.frage('arena',d).then(function(a){if(!a||a.fehlt)throw new Error('no map');if(a.fehler)throw new Error(a.fehler);window.AT3SPIEL.arenenUs=a.us;return a.arena})},
+ frage:function(d){var H=window.AT3HAUSREGEL;if(H)d.regeln=H.zeigt();/* AP8b */return KARTE.frage('arena',d).then(function(a){if(!a||a.fehlt)throw new Error('no map');if(a.fehler)throw new Error(a.fehler);window.AT3SPIEL.arenenUs=a.us;return a.arena})},
  zeige:function(a){var l=a.lage;for(var i=0;i<24;i++){var c=KARTE.kamera();if(!c.globus&&c.lod<=1)break;KARTE.zoom(-1)}KARTE.zeigeAuf(l?l.x+l.w/2:a.punkt[0],l?l.y+l.h/2:a.punkt[1]);$('weltInfo').textContent=a.name;try{$('welt').scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},
  stadt:function(k,zus){return l4Stadt(k).then(function(r){if(r)stadtKarte(r,null,null,true,zus)})}})}
 function arenaOeffnen(k){if(AK_AUS||!KARTE)return Promise.resolve(false);return skript('arenakarte.js','AT3ARENAKARTE').then(function(){return k==null?window.AT3ARENAKARTE.liste(akO()):window.AT3ARENAKARTE.oeffnen(akO(),k)}).catch(function(e){console.warn('Arenas:',e);return false})}

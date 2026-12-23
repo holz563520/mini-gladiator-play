@@ -18,12 +18,13 @@
 // TR1 (TURNIER_FAHRPLAN.md, 22.12.2026): Zug zu einem Turnier, erkennbar an tr=1. Reise und Heimkehr wie bei AP6, ist er da (zu=1), führt arenaturnier.js das Turnier; fremdErgebnis und daten lassen
 // ihn in Ruhe, und kurz meldet zu=3 statt 1, damit das alte Fenster „Watch the fight“ nicht aufgeht. Dafür nach außen: zugLos (losschicken), buchen (ein Kampf genau einmal in Buch, Halle, Totenlisten und Ruf), zugHeim (Heimreise).
 // AP12 (23.12.2026): Feld hf = Nummer der angenommenen Herausforderung (herausforderung.js prüft sie und schließt sie): Preisgeld × HF_FAKTOR (am Kampftag zusätzlich doppelt), Sieg bringt HF_RUHM Ruhm mehr. Fehlt es, gilt alles wie vorher.
+// AP8b (23.12.2026): Feld hr = Hausregel der Arena (hausregel.js, 1–9), wie sie beim Losschicken zu sehen war. Der Weltkern merkt sie nur und gibt sie an den Kampf weiter. Fehlt es, wird ohne Hausregel gekämpft.
 // Wiederverwendet: angriffzug.js (Befehl, Zurückschreiben, Halle, Heimkehr, Schätzung), parkreise.js (knoten, lebt, meile, Verkehrsauskunft), reisen.js, personen.js.
 (function(root){
 'use strict';
 function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // WS9b: wer Grom in der Schmiede hilft, ist nicht frei
 var AUS=!!(root.location&&/[?&]n18c5=0/.test(root.location.search||''));
-var STAND=1, TAG=12000, WX=614400, A_ARENA=11, A_FORT=14, MAXZ=3, MAXT=3, KADER=6, BUCH=32, UMWEG=13, TEMPO=20, MIN_T=1200, MAX_GEF=60, RUHM_SIEG=3, HF_FAKTOR=1.5, HF_RUHM=2, MAX_RUF=64, M31=2147483647, BLOCK=4096, SCHULEN=3, MAX_LOG=12, LOG_TAGE=8;
+var STAND=1, TAG=12000, WX=614400, A_ARENA=11, A_FORT=14, MAXZ=3, MAXT=3, KADER=6, BUCH=32, UMWEG=13, TEMPO=20, MIN_T=1200, MAX_GEF=60, RUHM_SIEG=3, HF_FAKTOR=1.5, HF_RUHM=2, MAX_RUF=64, M31=2147483647, BLOCK=4096, SCHULEN=3, MAX_LOG=12, LOG_TAGE=8, HR_MAX=9;
 function lade(g,f){if(root[g])return root[g];if(typeof module!=='undefined'&&module.exports)return require('./'+f);if(typeof root.importScripts==='function'){try{root.importScripts(f+((root.location&&root.location.search)||''))}catch(e){return null}return root[g]}return null}
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
@@ -97,8 +98,8 @@ function kopfKampf(z,a,F,t,w,id,wo){var K=KPF();if(!K)return;var hk=heimat(t),sn
 
 // AP6: die optionalen Felder eines Zugs zum Arena-Park (Befehl und Spielstand); ohne s darf keines davon da sein
 var NAMEN=['arena','schule','gort','bes','hn'];
-function zusatz(w){if(w.s==null)return w.gk==null&&w.spieltag==null&&w.tor==null&&w.hf==null;
- return ganz(w.s,0,SCHULEN-1)&&(w.hf==null||ganz(w.hf,1,M31))&&(w.gk==null||ganz(w.gk,0,16777215))&&(w.spieltag==null||ganz(w.spieltag,0,1e9))&&(w.stufe==null||ganz(w.stufe,0,5))&&
+function zusatz(w){if(w.s==null)return w.gk==null&&w.spieltag==null&&w.tor==null&&w.hf==null&&w.hr==null;
+ return ganz(w.s,0,SCHULEN-1)&&(w.hf==null||ganz(w.hf,1,M31))&&(w.hr==null||ganz(w.hr,1,HR_MAX))&&(w.gk==null||ganz(w.gk,0,16777215))&&(w.spieltag==null||ganz(w.spieltag,0,1e9))&&(w.stufe==null||ganz(w.stufe,0,5))&&
   (w.tor==null||Array.isArray(w.tor)&&w.tor.length===2&&ganz(w.tor[0],0,WX-1)&&ganz(w.tor[1],0,1e9))&&NAMEN.every(function(f){return w[f]==null||txt(w[f],120)})}
 function welt(z){return z.wg&&z.wg.ans?{seed:z.wg.seed>>>0,A:z.wg.ans}:null}
 
@@ -147,6 +148,7 @@ function befehl(z,art,w,tr){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||
   var ab0=w.s!=null&&GLA().ludTor(z)||[a.sx,a.sy];w.ids.forEach(function(id){var c=P.finde(z.per,id);P.los(z.per,c);c.auf=A_FORT;P.geh(z,c,ab0[0],ab0[1])});           // zum Parkausgang (AP6: zum Tor des Ludus), dann fort
   var t={q:w.q,k:w.k,ort:w.ort,gr:w.gr,x:w.x,y:w.y,seed:w.seed>>>0,ids:w.ids.slice(),n0:w.ids.length,ab:z.tick,an:0,heim:0,zu:0,ri:-1,rk:0,ep:0,m2:0,erg:null};
   if(w.s!=null){t.s=w.s;t.gk=hk;t.stufe=w.stufe===0||!STU()?0:STU().von(wl,w.k);t.dop=w.spieltag!=null?1:0;if(w.spieltag!=null)t.sp=w.spieltag;if(w.tor)t.tor=w.tor.slice();NAMEN.forEach(function(f){if(w[f])t[f]=w[f]})}
+  if(w.hr!=null&&!tr)t.hr=w.hr;      // AP8b; Turniere kennen keine Hausregel
   if(tr){t.tr=1;t.dop=0}
   if(w.hf!=null&&!tr){t.hf=w.hf;HFO().angenommen(z)}      // AP12
   t.an=plan(z,a,t,true);F.zug.push(t);melde(a,{tick:z.tick,ok:1,q:w.q,an:t.an});return}
@@ -176,7 +178,7 @@ function satz(e){var wo=e.arena||'the Town Arena of '+e.ort,geg=e.schule?e.schul
   (e.tote.length?' Fallen: '+e.tote.join(', ')+'.':'')+(e.gtot?' '+(e.gtot===1?'One of theirs':e.gtot+' of theirs')+' will not fight again.':'')+' '+L[(e.tag+e.ort.length+e.n)%L.length]}
 
 // ── An das Spiel ──
-function park(t){var r={s:t.s,gk:t.gk,stufe:t.stufe,dop:t.dop};if(t.tr)r.tr=1;if(t.hf)r.hf=t.hf;['sp','spaet'].concat(NAMEN).forEach(function(f){if(t[f]!=null)r[f]=t[f]});return r}      // AP6
+function park(t){var r={s:t.s,gk:t.gk,stufe:t.stufe,dop:t.dop};if(t.tr)r.tr=1;if(t.hf)r.hf=t.hf;if(t.hr)r.hr=t.hr;['sp','spaet'].concat(NAMEN).forEach(function(f){if(t[f]!=null)r[f]=t[f]});return r}      // AP6
 function kurz(z){if(AUS)return{aus:true};var F=z.gla&&z.gla.fa,r={maxt:MAXT,maxz:MAXZ,kader:KADER,zug:[],letzt:F?F.letzt:null,ruf:{},tot:{},rs:{},log:[],meld:F?F.meld:null};if(!F)return r;
  F.zug.forEach(function(t){r.zug.push(Object.assign({q:t.q,k:t.k,ort:t.ort,gr:t.gr,ids:t.ids.slice(),ab:t.ab,an:t.an,heim:t.heim,zu:t.tr&&t.zu===1?3:t.zu,preis:preisZug(t),erg:t.erg,echt:t.ri>=0?1:0},t.s==null?null:park(t)))});for(var s3 in F.rs||{})r.rs[s3]=F.rs[s3].slice();(F.log||[]).forEach(function(e){r.log.push({tag:e.tag,text:satz(e)})});
  for(var s in F.ruf)r.ruf[s]=F.ruf[s].slice();for(var s2 in F.tot)r.tot[s2]=F.tot[s2].slice();return r}
@@ -192,11 +194,11 @@ function verkehr(z,i,kenn){var a=z.gla,F=a&&a.fa;if(AUS||!F)return null;for(var 
 // ── Fingerabdruck und Spielstand ──
 function abdruck(F,f){if(!F)return;f(-1855);f(F.n);f(F.zug.length);F.zug.forEach(function(t){f(t.k);f(t.gr);f(t.an);f(t.heim);f(t.zu);f(t.ri);f(t.m2);f(t.ids.length);t.ids.forEach(f)});
  f(Object.keys(F.buch.erledigt).length);f(F.ro.length);F.ro.forEach(function(k){var s=String(k),R=F.ruf[s]||[0,0],T=F.tot[s]||[];f(k);f(R[0]);f(R[1]);f(T.length);T.forEach(f)});
- F.zug.forEach(function(t){if(t.tr)f(-8);if(t.hf){f(-9);f(t.hf)}if(t.s!=null){f(-6);f(t.s);f(t.gk);f(t.stufe);f(t.dop);f(t.sp==null?-1:t.sp);f(t.spaet|0)}});if(F.log&&F.log.length){f(-7);f(F.log.length);F.log.forEach(function(e){f(e.tag);f(e.preis)})}
+ F.zug.forEach(function(t){if(t.tr)f(-8);if(t.hf){f(-9);f(t.hf)}if(t.hr){f(-10);f(t.hr)}if(t.s!=null){f(-6);f(t.s);f(t.gk);f(t.stufe);f(t.dop);f(t.sp==null?-1:t.sp);f(t.spaet|0)}});if(F.log&&F.log.length){f(-7);f(F.log.length);F.log.forEach(function(e){f(e.tag);f(e.preis)})}
  Object.keys(F.rs||{}).sort().forEach(function(k){f(F.rs[k][0]);f(F.rs[k][1])})}
 function stand(F){return F?JSON.parse(JSON.stringify({format:STAND,n:F.n,zug:F.zug,buch:F.buch,letzt:F.letzt,ruf:F.ruf,ro:F.ro,tot:F.tot,td:F.td,rs:F.rs,log:F.log})):null}
 // AP6: Züge mit Schule brauchen gültige Zusatzfelder; Todestage, Ruf je Schule und Kampfliste sind Beiwerk: was davon kaputt ist, fällt weg, der Stand lädt trotzdem
-function parkOk(t){return t.s==null?t.tr==null:(t.tr==null||t.tr===1)&&zusatz({hf:t.hf,s:t.s,gk:t.gk,spieltag:t.sp,tor:t.tor,stufe:t.stufe,arena:t.arena,schule:t.schule,gort:t.gort,bes:t.bes,hn:t.hn})&&t.gk!=null&&t.stufe!=null&&ganz(t.dop,0,1)}
+function parkOk(t){return t.s==null?t.tr==null:(t.tr==null||t.tr===1)&&zusatz({hf:t.hf,hr:t.hr,s:t.s,gk:t.gk,spieltag:t.sp,tor:t.tor,stufe:t.stufe,arena:t.arena,schule:t.schule,gort:t.gort,bes:t.bes,hn:t.hn})&&t.gk!=null&&t.stufe!=null&&ganz(t.dop,0,1)}
 function logOk(e){return !!e&&ganz(e.tag,0,1e9)&&txt(e.ort,80)&&['arena','schule','gort'].every(function(f){return txt(e[f],120)})&&ganz(e.n,1,MAXT)&&ganz(e.sieger,-1,2)&&ganz(e.preis,0,1e9)&&ganz(e.dop,0,1)&&ganz(e.gtot,0,KADER)&&
  Array.isArray(e.tote)&&e.tote.length<=MAXT&&e.tote.every(function(s){return txt(s,80)})}
 function dazu(F,d){var k,L;if(d.td&&typeof d.td==='object')for(k in d.td){L=d.td[k];if(F.tot[k]&&Array.isArray(L)&&L.length===F.tot[k].length&&L.every(function(v){return ganz(v,-1,1e9)}))(F.td||(F.td={}))[k]=L.slice()}

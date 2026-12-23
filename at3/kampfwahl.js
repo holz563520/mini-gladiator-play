@@ -4,6 +4,7 @@
 //       befehl(w) schickt fremdKampf, alle() öffnet die Arenaliste, info(text)}
 // Aufbau: oben Arena mit deinen Leuten (blau) gegen die Gegner (rot), Streifen mit Wort, Totenköpfen und Preisgeld, darunter Gesichter, drei Arenen, roter Knopf. Vorausgewählt sind der stärkste freie, gesunde
 //  Kämpfer und die sicherste Arena. Drei Arenen: sicher, ausgeglichen, gefährlich für genau die gewählten Männer (drei()). Rotes Gesicht antippen: die anderen Schulen.
+// AP8b: Hat die Arena eine Hausregel (K.regel, hausregel.js), steht das Regelbrett über der Siegchance und ihr Zeichen auf dem Arenabild der Reihe; Chance und Befehl (hr) kennen sie.
 // Keine eigene Regel: Chancen kampfchance.js (AW1), Wege, Stufen, Schulen und Spieltage arenakarte.js, Gegner und Herkunft fremdarena-ui.js, Reise und Kampf fremdarena.js (Befehl fremdKampf wie das Fenster
 //  „Choose Opponent“). Nichts im Spielstand. Gesichter: Nahaufnahme als Standbild (gesicht.js knapp, Kampfkern nahbild), eines nach dem anderen, danach so lange Pause, wie der Kern gemalt hat.
 // Kosten: geschlossen nichts, offen nichts je Bild. Arenabilder je Seite einmal klein vorgezeichnet (höchstens fünf), Gesichter einmal, beim Schließen alles frei.
@@ -37,7 +38,7 @@ function kurz(n){var W=String(n||'?').split(' ');return W[0]==='The'&&W[1]?W[1]:
 function tageHeim(tage,warten){return Math.max(1,Math.ceil(2*(tage||0)+(warten||0)))}
 // Befehl fremdKampf, gleiche Felder wie parkBefehl in fremdarena-ui.js
 function befehl(K,w,ids,seed,q,bes){var l=K.lage,b={q:q,k:K.k|0,ort:String(K.ort||'').slice(0,80),gr:K.gr|0,x:K.punkt[0]|0,y:K.punkt[1]|0,ids:ids.slice(0,MAXT),seed:seed>>>0,s:w.s,gk:w.gk,stufe:K.stufe|0};
- if(w.sp!=null)b.spieltag=w.sp;if(l)b.tor=[(((l.x+(l.w>>1))%WX)+WX)%WX,l.y+l.h];
+ if(K.regel)b.hr=K.regel;if(w.sp!=null)b.spieltag=w.sp;if(l)b.tor=[(((l.x+(l.w>>1))%WX)+WX)%WX,l.y+l.h];
  b.arena=String(K.name).slice(0,120);b.schule=String(w.name).slice(0,120);b.gort=String(w.ort).slice(0,120);b.bes=String(bes||'').slice(0,120);b.hn=String(K.schulen[0].name).slice(0,120);return b}
 
 // ══ Anzeige ══
@@ -61,11 +62,11 @@ var CSS="#awF{position:fixed;inset:0;z-index:9650;background:#170c07;color:#fbee
  "#awF .leute{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -12px;padding:0 12px;min-height:114px}#awF .leute::-webkit-scrollbar{display:none}#awF .leute button{flex:0 0 calc((100% - 24px)/4);min-width:0}#awF .viele button{flex-basis:calc((100% - 24px)/4.25)}"+
  "#awF .leute button,#awF .arenen button{background:#4a2c1c;border:4px solid #6d4a30}#awF [aria-pressed=true]{border-color:#f2c14e!important}#awF .leute canvas{width:100%;height:80px;object-fit:cover}#awF .leute span{display:block;font-size:22px;line-height:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#awF .leute [aria-disabled=true]{cursor:default;color:#c7b48c}#awF .leute [aria-disabled=true] canvas{filter:grayscale(1) brightness(.6)}"+
  "#awF .arenen{display:flex;gap:8px;min-height:132px}#awF .arenen button{flex:1 1 0;min-width:0}#awF .arenen canvas{width:100%;height:96px;object-fit:cover}#awF .arenen span{display:flex;align-items:center;justify-content:center;gap:5px;line-height:28px}#awF .arenen span img{width:18px;height:18px}#awF .arenen .alle{flex:0 0 44px;border-color:#6d4a30;font-size:22px}"+
- "#awF .haupt{flex:none;height:88px;width:100%;background:#8f1a10;border:5px solid #f2c14e;color:#fff3d2;font-size:44px;line-height:1;white-space:nowrap;overflow:hidden}#awF .haupt small{display:block;font-size:22px;line-height:24px}#awF .haupt.frag{background:#c22a18}#awF .haupt[aria-disabled=true]{background:#4b4038;border-color:#857562;color:#d8cbb0;cursor:default}"+
+ "@media (max-height:740px) and (orientation:portrait){#awF .mitregel .n1 .kopf{width:94px}}@media (max-height:600px) and (orientation:portrait){#awF .mitregel .n1 .kopf{width:72px}#awF .mitregel .kopf span{font-size:18px;line-height:20px;height:20px}#awF .mitregel .kreuz{width:39px;height:39px;margin-bottom:24px}}#awF .regel{flex:none}#awF .arenen button{position:relative}#awF .arenen .rz{position:absolute;left:0;top:0;padding:3px;background:#6a0c06;line-height:0}#awF .arenen .rz img{width:24px;height:24px}#awF .haupt{flex:none;height:88px;width:100%;background:#8f1a10;border:5px solid #f2c14e;color:#fff3d2;font-size:44px;line-height:1;white-space:nowrap;overflow:hidden}#awF .haupt small{display:block;font-size:22px;line-height:24px}#awF .haupt.frag{background:#c22a18}#awF .haupt[aria-disabled=true]{background:#4b4038;border-color:#857562;color:#d8cbb0;cursor:default}"+
  "#awF .fort{padding:30px 8px 0;display:flex;flex-direction:column;gap:18px;text-align:center;font-size:36px;line-height:38px;min-height:358px}#awF .fort p{margin:0;overflow-wrap:anywhere}#awF .fort p+p{font-size:26px;line-height:30px;color:#e2cc9a}#awF .fort .haupt{height:76px;font-size:36px}"+
  "#awF .schulen{height:358px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}#awF .schulen button{flex:none;display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;text-align:left;background:#4a2c1c;border:4px solid #6d4a30;padding-right:8px;min-height:68px}#awF .schulen canvas{width:72px;height:60px;transform:scaleX(-1)}#awF .schulen small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:18px;line-height:19px;color:#e2cc9a}#awF .schulen .gold{font-size:28px;gap:5px}#awF .schulen .gold img{width:24px;height:24px}"+
  "@media (max-width:374px){#awF .leute span{font-size:19px!important}}@media (max-height:740px){#awF .streif{height:64px}#awF .wort{font-size:28px;line-height:28px}#awF .gold{font-size:36px}#awF .unten{gap:8px;padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}#awF .leute{min-height:90px}#awF .leute canvas{height:58px}#awF .leute span{line-height:24px}#awF .arenen{min-height:98px}#awF .arenen canvas{height:64px}#awF .arenen span{line-height:26px}#awF .haupt{height:64px;font-size:36px}#awF .haupt small{font-size:19px;line-height:20px}#awF .n1 .kopf{width:112px}#awF .fort{padding-top:16px;min-height:268px;gap:12px}#awF .schulen{height:268px}}"+
- "@media (orientation:landscape) and (max-height:560px){#awF .blatt{max-width:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}#awF .oben{grid-area:1/1}#awF .streif{grid-area:2/1}#awF .unten{grid-area:1/2/3/3;min-height:0;justify-content:center}#awF .fort{justify-content:center}#awF .schulen{height:auto;flex:1;min-height:0}}"+
+ "@media (orientation:landscape) and (max-height:560px){#awF .blatt{max-width:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}#awF .oben{grid-area:1/1}#awF .regel{grid-area:2/1}#awF .streif{grid-area:3/1}#awF .unten{grid-area:1/2/4/3;min-height:0;justify-content:center}#awF .fort{justify-content:center}#awF .schulen{height:auto;flex:1;min-height:0}}"+
  "@media (orientation:landscape) and (max-height:340px){#awF .leute{min-height:74px}#awF .leute canvas{height:42px}#awF .arenen{min-height:80px}#awF .arenen canvas{height:46px}#awF .haupt{height:52px;font-size:30px}}";
 
 // ── Bilder ──
@@ -109,7 +110,7 @@ function gegner(a){return a.L.filter(function(w){return w.i===a.i})[0]||a.L[0]}
 function figuren(a,w,n){var q=w.i.charAt(0)+w.gk+'.'+w.s+'.'+n;if(a.g[q])return a.g[q];var G=lage(),K=a.K;if(!G)return[];
  return a.g[q]=U().gegner({zug:{seed:S.seed,k:K.k,ort:K.ort,gr:K.gr,s:w.s,gk:w.gk,gort:w.ort,stufe:K.stufe|0},tot:root.AT3FREMDARENA.totVon((G.fa.tot||{})[w.gk],w.s)},n,G.wseed>>>0).map(function(k){return{key:'f'+w.gk+'.'+k.nr,name:k.name,g:k.g}})}
 function herkunft(a,w){var q=w.gk+'.'+w.s,X=S;if(X.her[q]===undefined){X.her[q]=null;X.hol[q]=U().herkunft(a.K.k,w.gk,w.s,lage()).then(function(H){X.her[q]=H?H.bes:'';return X.her[q]},function(){return''})}return X.hol[q]}
-function chance(a){var M=gewaehlt();return M.length?root.AT3CHANCE.schaetze(M.map(function(m){return{g:m.g,id:m.id,u:m.u}}),a.stufe):null}
+function chance(a){var M=gewaehlt();return M.length?root.AT3CHANCE.schaetze(M.map(function(m){return{g:m.g,id:m.id,u:m.u}}),a.stufe,a.K.regel||0):null}
 function preis(a,w,n){var E=root.AT3ARENASTUFE;return(E?E.preis(a.stufe,1):a.K.gold)*Math.max(1,n)*w.mal}
 
 // ── Seite ──
@@ -117,7 +118,7 @@ function klick(b,f){b.onclick=function(){if(S&&Date.now()>=S.sperre)f()};return 
 function bau(){var F=el('div'),B=el('div','blatt'),E=S.E={},z=el('button','zur');F.id='awF';F.tabIndex=-1;F.setAttribute('role','dialog');F.setAttribute('aria-modal','true');F.setAttribute('aria-label',t('titel'));
  E.oben=el('div','oben');E.arena=el('canvas','arena');E.arena.width=BW;E.arena.height=BH;E.arena.setAttribute('aria-hidden','true');boden(E.arena,'stein');E.titel=el('h2','',t('laedt'));E.duell=el('div','duell n1');E.streif=el('div','streif');E.streif.setAttribute('aria-live','polite');E.unten=el('div','unten');
  z.setAttribute('aria-label',t('zurueck'));z.innerHTML='<svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M5 1h2v2H5v1h4v2H5v1h2v2H5V8H4V7H3V6H2V4h1V3h1V2h1z" fill="#2a1710"/></svg>';klick(z,zurueck);
- dazu(F,dazu(B,dazu(E.oben,E.arena,dazu(el('div','leiste'),z,E.titel),E.duell),E.streif,E.unten));if(!D.getElementById('awCss')){var s=el('style');s.id='awCss';s.textContent=CSS;D.head.appendChild(s)}
+ E.regel=el('div','regel');E.regel.setAttribute('aria-live','polite');dazu(F,dazu(B,dazu(E.oben,E.arena,dazu(el('div','leiste'),z,E.titel),E.duell),E.regel,E.streif,E.unten));if(!D.getElementById('awCss')){var s=el('style');s.id='awCss';s.textContent=CSS;D.head.appendChild(s)}
  D.body.appendChild(F);S.F=F;D.addEventListener('keydown',taste,true);F.focus({preventScroll:true})}
 function taste(e){if(!S)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();zurueck()}else if(e.key==='Tab'){var B=[].slice.call(S.F.querySelectorAll('button')),i=B.indexOf(D.activeElement);if(!e.shiftKey&&i===B.length-1){e.preventDefault();B[0].focus()}else if(e.shiftKey&&i<=0){e.preventDefault();B[B.length-1].focus()}}}
 function zurueck(){if(S.phase==='schulen')return phase('wahl');zu()}
@@ -126,13 +127,15 @@ function passt(b,s,px){var g=Math.min(px,Math.floor(((b.clientWidth||340)-16)/(M
 function sage(k){clearTimeout(S.wortUhr);S.wort=k;streifen();S.wortUhr=root.setTimeout(function(){if(S){S.wort='';streifen()}},1800)}
 function stand(){if(!S)return;var X=S,n=X.sel.length,W=X.A.map(function(a){var c=chance(a);return{stufe:a.stufe,p:c&&!c.unbekannt?c.sieg:null}});X.drei=drei(W,X.fest);if(X.drei.indexOf(X.wahl)<0)X.wahl=X.drei.length?X.drei[0]:-1;X.will=[];
  var a=X.A[X.wahl],E=X.E;E.titel.textContent=a?a.K.name:t(X.bereit?'keineArena':'laedt');if(a){arenaBild(a);arenaZeigen(a);herkunft(a,gegner(a))}
- duell(a,n);streifen();if(X.phase==='wahl')wahlSeite();else if(X.phase==='schulen')schulSeite(a);else wegSeite();
+ regelBrett(a);duell(a,n);streifen();if(X.phase==='wahl')wahlSeite();else if(X.phase==='schulen')schulSeite(a);else wegSeite();
  // danach die übrigen Bilder: Arenen der Reihe, Gegner der anderen Arenen, zuletzt was gerade nicht zur Wahl steht
  if(X.phase==='wahl'){X.drei.forEach(function(i){arenaBild(X.A[i])});X.drei.forEach(function(i){figuren(X.A[i],gegner(X.A[i]),Math.max(1,n)).forEach(function(k){if(!X.bild[k.key]&&!X.will.some(function(w){return w.key===k.key}))X.will.push(k)})})}
  holen()}
 // BO2 (ludus/trophaee.js): Trophäe mit Bonus am Gesicht, grau bei falscher Waffe; darüber steht für die Gewählten, warum
 function tro(e,g){var T=root.AT3TROPHAEE,x=T&&T.marke(g);if(x){e.classList.add('bo2ort');e.appendChild(x)}return e}
 function troWarum(M){var T=root.AT3TROPHAEE,E=S.E,L=T?M.map(function(m){return T.warnung(m.g)}).filter(Boolean):[];if(E.tro){E.tro.remove();E.tro=null}if(!L.length)return;E.tro=el('div','bo2wn');L.forEach(function(s){E.tro.appendChild(el('span','',s))});var o=E.titel.parentNode;E.tro.style.top=o.offsetTop+o.offsetHeight+6+'px';E.oben.appendChild(E.tro)}
+// AP8b
+function regelBrett(a){var H=root.AT3HAUSREGEL,r=a&&a.K.regel||0,E=S.E;if(E.rnr===r)return;E.rnr=r;if(r)H.stil();E.oben.classList.toggle('mitregel',!!r);E.regel.innerHTML=r?H.brett(basis,V,r):''}
 function plakette(key,g,name){return dazu(el('span','kopf'),gesicht(key,g,name),el('span','',kurz(name)))}
 function duell(a,n){var E=S.E,d=E.duell,b=el('div','seite'),r=el('button','seite rot');d.textContent='';d.className='duell n'+Math.max(1,n);
  var M=gewaehlt();troWarum(M);if(M.length)M.forEach(function(m){b.appendChild(tro(plakette(m.key,m.g,m.name),m.g))});else b.appendChild(plakette('leer',null,'?'));
@@ -148,7 +151,7 @@ function wahlSeite(){var X=S,E=X.E,G=lage(),M=gewaehlt(),a=X.A[X.wahl];
  X.leute.forEach(function(m){if(m.g&&!X.bild[m.key]&&!X.will.some(function(w){return w.key===m.key}))X.will.push({key:m.key,g:m.g})});
  [].forEach.call(E.leute.children,function(b){b.setAttribute('aria-pressed',String(X.sel.indexOf(+b.dataset.id)>=0))});
  var q=X.drei.map(function(i){return X.A[i].K.k+'.'+X.A[i].i}).join()+'/'+X.sel.length;
- if(E.asig!==q){E.asig=q;E.arenen.textContent='';X.drei.forEach(function(i){var A=X.A[i],b=el('button'),c=el('canvas'),g=preis(A,gegner(A),X.sel.length);c.width=234;c.height=192;b.dataset.k=A.K.k;b.dataset.i=i;b.setAttribute('aria-label',A.K.name+', '+g+' '+t('gold'));arenaBild(A);
+ if(E.asig!==q){E.asig=q;E.arenen.textContent='';X.drei.forEach(function(i){var A=X.A[i],b=el('button'),c=el('canvas'),g=preis(A,gegner(A),X.sel.length);c.width=234;c.height=192;b.dataset.k=A.K.k;b.dataset.i=i;var H=root.AT3HAUSREGEL,rx=A.K.regel?H.text(A.K.regel):null;b.setAttribute('aria-label',A.K.name+', '+g+' '+t('gold')+(rx?', '+H.tx('hr.kopf')+' '+rx.name:''));arenaBild(A);if(rx){var ri=el('i','rz');ri.innerHTML=H.zeichen(basis,V,A.K.regel);b.appendChild(ri)}
    dazu(b,c,dazu(el('span'),zeichen('muenze'),D.createTextNode(zahl(g))));E.arenen.appendChild(klick(b,function(){X.wahl=X.fest=i;X.frag=false;stand()}));arenaZeigen(A)});
   if(X.bereit){var v=el('button','alle',t('alle'));v.setAttribute('aria-label',t('alle.lang'));E.arenen.appendChild(klick(v,function(){var o=S.o;zu();o.alle()}))}}
  [].forEach.call(E.arenen.querySelectorAll('[data-i]'),function(b){b.dataset.i===String(X.wahl)?b.setAttribute('aria-pressed','true'):b.setAttribute('aria-pressed','false')});

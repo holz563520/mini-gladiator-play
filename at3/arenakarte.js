@@ -14,6 +14,7 @@
 //  (malenPark4) von Anfang an offen; eine Schule antippen wählt sie, „Roster“ zeigt den Kader. Im Vollbild (vb2) füllt das Fenster den Schirm. Gesichter, Chancen, Reihenfolge der Leute und Zeichen kommen aus AW1/AW2.
 //  Kosten: offen nichts je Bild; Arenabilder je Klasse und Bauart einmal klein gerechnet, in Häppchen von 5 ms; beim Schließen alles frei. Notausschalter ?aw4=0, ?aw=0 (auch wenn ap6 oder ap11 aus ist): alte Ansicht.
 // TR5 (TURNIER_FAHRPLAN.md): Ehrentafel auf der Arenakarte (ehre4): goldene Rahmen mit Gesicht, Name und Titel der eigenen Sieger von The Emperor's Leftovers in genau dieser Arena, aus der Turniermeldung (tafel). Notausschalter ?tr5=0, ?tr=0.
+// AP8b: Hausregel der Arena (hausregel.js): Mit regeln:1 in der Frage nennen Liste und Karte die Regel (regel, 0 = keine) und die Karte den Grund; das Regelbrett steht über der Siegchance, die Liste nennt den Namen, Totenköpfe rechnen mit ihr.
 // Vorschläge (Regel 11): JE 12 Zeilen, höchstens MAX, Umkreis WEIT 2 Tage für „Rich“ und „Games soon“. Notausschalter ?ap=0 oder ?ap5=0: alles wie vor AP5.
 (function(root){
 'use strict';
@@ -25,7 +26,7 @@ var TAG=12000, JE=12, MAX=48, WEIT=2, KAND=200, UMWEG=13, UMKREIS=6, BLOCK=4096;
 
 // ══ Rechenteil (Bildkern, Node) ══
 var TEILE=[['AT3ORTE','orte'],['AT3ORTSNAMEN','ortsnamen'],['AT3HERRSCHAFT','herrschaften'],['AT3HERRSCHER','herrscher'],['AT3LEUTE','stadtleute'],['AT3STADTFIGUR','stadtfigur'],['AT3REISEN','reisen'],
- ['AT3ARENAPARK','arenapark'],['AT3FREMDARENA','fremdarena'],['AT3FREMDARENAUI','fremdarena-ui'],['AT3SCHULE','schulen'],['AT3ARENASTUFE','arenastufe'],['AT3ARENAPROG','arenaprogramm']];
+ ['AT3ARENAPARK','arenapark'],['AT3FREMDARENA','fremdarena'],['AT3FREMDARENAUI','fremdarena-ui'],['AT3SCHULE','schulen'],['AT3ARENASTUFE','arenastufe'],['AT3ARENAPROG','arenaprogramm'],['AT3HAUSREGEL','hausregel']];
 var M=null, TXK=null;
 function bausteine(){if(M)return M;var R={};TEILE.forEach(function(t){if(!root[t[0]]){if(typeof module!=='undefined'&&module.exports)root[t[0]]=require('./'+t[1]+'.js');else root.importScripts(t[1]+'.js'+((root.location&&root.location.search)||''))}R[t[0].slice(3)]=root[t[0]]});return M=R}
 // w = {seed, A, G (weltgen.js), lage(k) oder null, texte() → Promise der Haupttexte (en.json), json(datei) → Promise}
@@ -61,18 +62,20 @@ function klasse(w,k){return M.ORTE.groesse(w.seed>>>0,w.A,k)-M.ARENAPARK.AB+1}
 // Preisgeld je Kämpfer: der Stufe (neu, seit AP6), sonst der Klasse
 function gold(w,k,stufe,neu){var K=M.ARENAPARK.KLASSEN[klasse(w,k)];return neu&&stufe?M.ARENASTUFE.preis(stufe,1):K.preis}
 
+function regelVon(w,d,k){return d.regeln?M.HAUSREGEL.von(w,k):0}      // AP8b
+function rangVon(d,w,a){var r=d.rangR?regelVon(w,d,a.k):0;return(r?d.rangR[r+'.'+a.stufe]:d.rang&&d.rang[a.stufe])|0}
 function liste(w,d){var S=suche(w,d.x,d.y),n=Math.max(1,Math.min(MAX,d.n|0||JE)),f=d.filter||'near',st=d.stufe|0,t0=Math.floor(d.tag||0),R=[],i=0,x;
  var passt=st?function(a){return a.stufe===st}:f==='easy'?function(a){return a.stufe?a.stufe<=2:klasse(w,a.k)<=2}:function(){return true};
  var sammel=!st&&(f==='rich'||f==='soon'||f==='fit'),mehr=false;
  for(;;){while(i>=S.L.length&&schritt(S)>=0);if(i>=S.L.length)break;x=S.L[i++];
   if(sammel){if(R.length>=KAND||(x.t>2*WEIT*TAG&&R.length>n))break;if(x.t<=WEIT*TAG||R.length<=n)R.push(x);continue}
   if(passt(x)){R.push(x);if(R.length===n+1){var g=R.map(function(a){return a.t}).sort(function(a,b){return a-b})[n-1];sicher(S,g)}if(R.length>n&&i>=S.L.length){mehr=true;break}}else if(R.length>n&&i>=S.L.length){mehr=true;break}}
- if(sammel){var W=new Map();R.forEach(function(a){W.set(a.k,f==='fit'?(d.rang&&d.rang[a.stufe])|0:f==='rich'?-gold(w,a.k,a.stufe,d.stufen):M.ARENAPARK.naechster(w,a.k,t0+Math.ceil(a.t/TAG)))});R.sort(function(a,b){return W.get(a.k)-W.get(b.k)||a.t-b.t||a.k-b.k})}
+ if(sammel){var W=new Map();R.forEach(function(a){W.set(a.k,f==='fit'?rangVon(d,w,a):f==='rich'?-gold(w,a.k,a.stufe,d.stufen):M.ARENAPARK.naechster(w,a.k,t0+Math.ceil(a.t/TAG)))});R.sort(function(a,b){return W.get(a.k)-W.get(b.k)||a.t-b.t||a.k-b.k})}
  else R.sort(function(a,b){return a.t-b.t||a.k-b.k});
  mehr=(mehr||R.length>n)&&n<MAX;
  function voll(){var t=0;for(var s=1;s<=5;s++){if(!S.nah[s])return 0;t=Math.max(t,S.nah[s].t)}return t}
  if(!M.ARENASTUFE.AUS){while(!voll()&&schritt(S)>=0);sicher(S,voll()||Infinity)}
- var zeile=function(a){var v=M.ARENAPARK.von(w,a.k);return{k:a.k,name:v.name,klasse:v.klasse,stil:v.stil,stufe:a.stufe,tage:tage(a.t),gold:gold(w,a.k,a.stufe,d.stufen),in:M.ARENAPARK.naechster(w,a.k,t0)-t0}};
+ var zeile=function(a){var v=M.ARENAPARK.von(w,a.k);return{k:a.k,name:v.name,klasse:v.klasse,stil:v.stil,stufe:a.stufe,tage:tage(a.t),gold:gold(w,a.k,a.stufe,d.stufen),in:M.ARENAPARK.naechster(w,a.k,t0)-t0,regel:regelVon(w,d,a.k)}};
  return{L:R.slice(0,n).map(zeile),mehr:mehr,n:n,stufen:M.ARENASTUFE.AUS?[]:[1,2,3,4,5].map(function(s){var a=S.nah[s];return a?{stufe:s,k:a.k,tage:tage(a.t)}:{stufe:s,k:-1}}),besucht:S.besucht}}
 
 // ── Besitzer als Text mit Ziel für die Rangordnung: 'r<Einheit>.<Ort>' Herrschaft, 'p<Ort>.<Person>' Person der Stadt ──
@@ -82,7 +85,8 @@ function schulInfo(w,s){return{k:s.k,s:s.s,name:s.name,ort:s.ort,art:s.art}}
 function karte(w,d,t){var k=d.k|0,v=M.ARENAPARK.von(w,k);if(!v)return null;var S=suche(w,d.x,d.y),t0=Math.floor(d.tag||0),G=w.G,z=w.A.orte[k]&0xffffff,st=M.ARENASTUFE.von(w,k),l=null,tot=totVon(d.tot);
  while(!S.fe[k]&&schritt(S)>=0);var da=!!S.fe[k],ab=da?Math.ceil(S.t[k]/TAG):0,nt=M.ARENAPARK.naechster(w,k,t0),P=M.ARENAPROG.tag(w,k,nt,tot),H=M.ARENAPROG.AUS?null:M.ARENAPROG.tag(w,k,t0,tot).haus;
  if(w.lage)try{l=w.lage(k)}catch(x){l=null}
- return{k:k,name:v.name,klasse:v.klasse,gr:v.gr,stufe:st,stil:v.stil,eigenart:v.eigenart,ort:M.SCHULE.ortName(w,k),gold:gold(w,k,st,d.stufen),tage:da?tage(S.t[k]):null,
+ var hr=regelVon(w,d,k);
+ return{k:k,name:v.name,klasse:v.klasse,gr:v.gr,stufe:st,regel:hr,grund:hr?M.HAUSREGEL.grund(w,k,hr):'',stil:v.stil,eigenart:v.eigenart,ort:M.SCHULE.ortName(w,k),gold:gold(w,k,st,d.stufen),tage:da?tage(S.t[k]):null,
   besitzer:{text:M.HERRSCHER.titelName(v.besitzer.person,t),ziel:ziel(v.besitzer,k)},punkt:G.ortPunkt(w.seed>>>0,w.A,z%G.GW,(z/G.GW)|0).slice(0,2),lage:l?{x:l.x,y:l.y,w:l.w,h:l.h}:null,
   schulen:M.SCHULE.liste(w,k).map(function(s){var r=schulInfo(w,s);r.daheim=!H||H.indexOf(s.s)>=0;return r}),
   spiele:{in:nt-t0,schaffbar:da?M.ARENAPARK.naechster(w,k,t0+ab)-t0:-1,zuspaet:da&&nt-t0<ab,gaeste:P.gaeste.map(function(g){return schulInfo(w,M.SCHULE.schule(w,g.k,g.s))})}}}
@@ -151,19 +155,24 @@ function zeigen(hin){if(VIER)return zeigen4(hin);var x=UI.W[UI.W.length-1],nr=++
   D.getElementById('akTitel').textContent=x.art==='liste'?tx('ak.titel'):x.art==='karte'?d.name:d.schule.name;
   if(x.art==='karte')UI.karte=d;I.innerHTML=x.art==='liste'?listeHtml(x,d):x.art==='karte'?karteHtml(d):kaderHtml(d);if(hin)UI.el.scrollIntoView({block:'start'});spiel(x,d);if(x.art==='karte'){neu();if(hin&&UI.o.sprich)UI.o.sprich(d.name)}return true},
   function(y){if(nr===UI.nr)I.innerHTML='<p>'+e(tx('ak.fehler',{e:String(y&&y.message||y)}))+'</p>';console.warn('Arenas:',y);return true})}
+// AP8b
+function HRG(){var H=root.AT3HAUSREGEL;return H&&H.zeigt&&H.zeigt()?H:null}
+function brett(d){var H=HRG();if(!H||!d.regel)return'';H.stil();return H.brett(basis,V4,d.regel)}
+function regelZeile(a){var H=HRG(),x=H&&a.regel?H.text(a.regel):null;return x?'<small class="ak-regel">'+H.zeichen(basis,V4,a.regel)+e(x.name)+'</small>':''}
+function grundSatz(d){var H=HRG();return H&&d.regel&&d.grund?'<p class="ak-spruch">'+e(H.tx('hr.grund.'+d.grund))+'</p>':''}
 function stufeText(s){return s?tx('as.name.'+s):''}
 function listeHtml(x,d){var h='<p class="leise">'+e(tx('ak.unter'))+'</p>';
  if(d.stufen.length){h+='<h3>'+e(tx('ak.stufen'))+'</h3><div class="ak-stufen">';d.stufen.forEach(function(s){h+=knopf('stufe',s.stufe,e(tx('ak.stufe',{n:s.stufe,name:stufeText(s.stufe)}))+'<small>'+e(s.k<0?tx('ak.stufe.fehlt'):tageText(s.tage))+'</small>','knopf klein',' aria-pressed="'+(x.stufe===s.stufe)+'"'+(s.k<0?' disabled':''))});h+='</div>'}
  h+='<div class="ak-filter">';['near','easy','rich','soon'].forEach(function(f){h+=knopf('filter',f,e(tx('ak.f.'+f)),'knopf klein',' aria-pressed="'+(!x.stufe&&x.filter===f)+'"')});h+='</div>';
  if(!d.L.length)h+='<p>'+e(tx('ak.leer'))+'</p>';
  d.L.forEach(function(a){var kl=tx('ap.klasse.'+a.klasse),z=a.stufe?tx('ak.zeile',{klasse:kl,stufe:stufeText(a.stufe),tage:tageText(a.tage)}):kl+' · '+tageText(a.tage);
-  h+=knopf('arena',a.k,e(a.name)+'<small>'+e(z)+'</small><small>'+e(tx('ak.zeile2',{gold:a.gold,wann:wann(a.in)}))+'</small>','knopf ak-reihe')});
+  h+=knopf('arena',a.k,e(a.name)+'<small>'+e(z)+'</small><small>'+e(tx('ak.zeile2',{gold:a.gold,wann:wann(a.in)}))+'</small>'+regelZeile(a),'knopf ak-reihe')});
  return h+(d.mehr?'<p>'+knopf('mehr','',e(tx('ak.mehr')),'knopf klein')+'</p>':'')}
 function schulZeile(s,ort,fort){return'<li>'+link('s'+s.k+'.'+s.s,ort?tx('ak.in',{schule:s.name,ort:s.ort}):s.name)+(fort?' <span class="leise">('+e(tx('ak.fort'))+')</span>':'')+'</li>'}
 function karteHtml(d){var G=UI.o.glad(),r=G&&G.fa&&G.fa.ruf&&G.fa.ruf[d.k],kl=tx('ap.klasse.'+d.klasse),S=d.spiele,h;
  h='<p>'+e(d.tage==null?tx('ak.kopf.ohne',{klasse:kl,ort:'\u0001'}):tx('ak.kopf',{klasse:kl,ort:'\u0001',tage:tageText(d.tage)})).replace('\u0001',function(){return link('o'+d.k,d.ort)})+'</p>';
  if(d.stufe)h+='<p><b>'+e(tx('ak.stufe.kopf',{n:d.stufe,name:stufeText(d.stufe)}))+'</b><br><span class="leise">'+e(tx('as.satz.'+d.stufe))+'</span></p>';
- h+='<p>'+e(tx('ak.besitzer'))+' '+link(d.besitzer.ziel,d.besitzer.text)+'</p>';if(d.eigenart)h+='<p class="ak-spruch">“'+e(tx('ap.eigen.'+d.eigenart))+'”</p>';
+ h+=brett(d);h+='<p>'+e(tx('ak.besitzer'))+' '+link(d.besitzer.ziel,d.besitzer.text)+'</p>';if(d.eigenart)h+='<p class="ak-spruch">“'+e(tx('ap.eigen.'+d.eigenart))+'”</p>';
  h+='<p>'+e(r&&(r[0]|0)+(r[1]|0)>0?tx('ak.ruf',{s:r[0]|0,n:r[1]|0}):tx('ak.ruf0'))+'</p><div id="akZuege"></div><p>'+e(tx('ak.gold',{gold:d.gold}))+'</p>';
  h+='<h3>'+e(tx('ak.spiele',{wann:wann(S.in)}))+'</h3>';
  if(S.gaeste.length){h+='<p>'+e(tx('ak.spiele.gaeste'))+'</p><ul>'+S.gaeste.map(function(g){return schulZeile(g,true)}).join('')+'</ul>';if(!STUFENKAMPF)h+='<p class="leise">'+e(tx('ak.spiele.zusehen'))+'</p>'}else h+='<p class="leise">'+e(tx('ak.spiele.ohne'))+'</p>';
@@ -204,10 +213,14 @@ function frei(m){return !m.grund&&!!m.g}
 // nur freie Leute, höchstens drei; ist keiner mehr dabei, rückt der stärkste freie nach
 function waehle(ids){var L=UI.leute||[];UI.sel=ids.filter(function(id){return L.some(function(m){return m.id===id&&frei(m)})}).slice(0,3);if(!UI.sel.length){var m=L.filter(frei)[0];if(m)UI.sel=[m.id]}return UI.sel}
 function gewaehlt(){return UI.sel.map(function(id){return(UI.leute||[]).filter(function(m){return m.id===id})[0]}).filter(Boolean)}
-function chance(stufe){var M=gewaehlt();return M.length&&stufe?root.AT3CHANCE.schaetze(M.map(function(m){return{g:m.g,id:m.id,u:m.u}}),stufe):null}
+function chance(stufe,regel){var M=gewaehlt();return M.length&&stufe?root.AT3CHANCE.schaetze(M.map(function(m){return{g:m.g,id:m.id,u:m.u}}),stufe,regel||0):null}
 // Reihenfolge der Stufen für „Fits your men“: wenigste Totenköpfe zuerst; wer sicher gewinnt, zuerst dorthin, wo es mehr Gold gibt, sonst zuerst zur leichteren. Unbekannte und niemand: leichteste zuerst (verrät nichts)
 function rang4(C){var R=[0];[1,2,3,4,5].map(function(s){var c=C[s];return{s:s,k:c&&!c.unbekannt?c.skulls:9}}).sort(function(a,b){return a.k-b.k||(a.k===1?b.s-a.s:a.s-b.s)}).forEach(function(a,i){R[a.s]=i+1});return R}
 function chancen(){var C=[null];for(var s=1;s<=5;s++)C[s]=chance(s);return C}
+// AP8b: dieselbe Ordnung wie rang4 über alle Paare aus Regel und Stufe: rang[Stufe] ohne Regel, rangR['Regel.Stufe'] mit; gleiche Totenköpfe und Stufe = gleicher Rang (dann zählt die Nähe)
+function regelRang(C){var H=HRG(),r,s,c,L=[],R={},W=[0];if(!H)return null;UI.CR={};for(r=0;r<H.REGELN.length;r++)for(s=1;s<=5;s++){if(r&&!H.erlaubt(r,s))continue;c=r?chance(s,r):C[s];if(r)UI.CR[r+'.'+s]=c;L.push({r:r,s:s,k:c&&!c.unbekannt?c.skulls:9})}
+ L.sort(function(a,b){return a.k-b.k||(a.k===1?b.s-a.s:a.s-b.s)});var n=0;L.forEach(function(a,i){var v=L[i-1];if(!v||v.k!==a.k||v.s!==a.s)n++;if(a.r)R[a.r+'.'+a.s]=n;else W[a.s]=n});return{rang:W,rangR:R}}
+function chanceVon(a){return a.regel&&UI.CR?UI.CR[a.regel+'.'+a.stufe]:UI.C[a.stufe]}
 function totenHtml(c){var h='<span class="ak-toten" role="img" aria-label="'+e(!c?'':c.unbekannt?root.AT3CHANCE.WORT_UNBEKANNT:c.wort+'. '+kw('gefahr',{n:c.skulls}))+'">';for(var i=1;i<=5;i++)h+=c&&c.unbekannt?'<b>?</b>':zeichen(c&&i<=c.skulls?'schaedel':'schaedel-leer');return h+'</span>'}
 
 // ── Bilder: Leinwände mit data-g (Gesicht) und data-a (Arena „Klasse-Bauart“ oder „gross:…“) füllen sich selbst, eines nach dem anderen, erst Platzhalter ──
@@ -255,9 +268,9 @@ function klick4(a,v,x){if(a==='zurueck'){if(UI.W.length>1){UI.W.pop();zeigen(tru
  if(a==='filter'||a==='stufe')UI.klapp=false;if(a==='karte'||(a==='ziel'&&v.charAt(0)!=='s'))voll4(false);return false}
 function zeigen4(hin){var x=UI.W[UI.W.length-1],nr=++UI.nr,I=D4.getElementById('akInhalt'),T=D4.getElementById('akTitel'),el=UI.el;faZu();UI.karte=null;D4.getElementById('akZurueck').setAttribute('aria-label',tx('ak.zurueck'));
  if(hin){UI.klapp=false;el.dataset.art=x.art;T.textContent=tx('ak.titel');I.innerHTML='<p class="ak-warte">'+e(tx('ak.laedt'))+'</p>';el.scrollIntoView({block:'start'});voll4(true)}
- return leute4().then(function(){if(nr!==UI.nr)return null;if(x.art==='liste'&&!x.filter)x.filter=UI.leute?'fit':'near';UI.C=UI.leute?chancen():null;var y=x;if(x.filter==='fit')y=Object.assign({rang:rang4(UI.C||[])},x);return frage(y)}).then(function(d){if(nr!==UI.nr)return true;
+ return leute4().then(function(){if(nr!==UI.nr)return null;if(x.art==='liste'&&!x.filter)x.filter=UI.leute?'fit':'near';UI.C=UI.leute?chancen():null;var y=x;UI.CR=null;var rr=UI.C?regelRang(UI.C):null;if(x.filter==='fit')y=Object.assign(rr||{rang:rang4(UI.C||[])},x);return frage(y)}).then(function(d){if(nr!==UI.nr)return true;
   if(!d){if(x.art==='karte')voll4(false);I.innerHTML='<p class="ak-warte">'+e(tx('ak.keine'))+'</p>';spiel(x,null);return false}UI.letzt=d;
-  if(x.art==='liste')liste4(x,d);else if(x.art==='karte'){UI.karte=d;T.textContent=d.name;I.innerHTML=karte4(d);duell([],d.gold,d.stufe)}else{T.textContent=d.schule.name;I.innerHTML=kader4(d,x)}
+  if(x.art==='liste')liste4(x,d);else if(x.art==='karte'){UI.karte=d;T.textContent=d.name;I.innerHTML=karte4(d);duell([],d.gold,d.stufe,'',d.regel)}else{T.textContent=d.schule.name;I.innerHTML=kader4(d,x)}
   spiel(x,d);if(x.art==='karte'){neu();if(D4.getElementById('akFa'))gegnerWahl();if(hin&&UI.o.sprich)UI.o.sprich(d.name)}bilder4();if(hin)el.scrollIntoView({block:'start'});return true},
   function(y){if(nr===UI.nr)I.innerHTML='<p class="ak-warte">'+e(tx('ak.fehler',{e:String(y&&y.message||y)}))+'</p>';console.warn('Arenas:',y);return true})}
 // ── Liste: oben eine Zeile (zurück, Filter, für wen die Totenköpfe gelten), darunter gleich die Arenen ──
@@ -267,20 +280,20 @@ function liste4(x,d){var T=D4.getElementById('akTitel'),I=D4.getElementById('akI
  if(UI.klapp){h+='<div id="akFilter" class="ak-filter">';SORTEN.forEach(function(f){if(f==='fit'&&!UI.leute)return;h+=knopf('filter',f,e(tx('ak.f.'+f)),'ak-wahl',' aria-pressed="'+(!st&&x.filter===f)+'"')});
   d.stufen.forEach(function(s){h+=knopf('stufe',s.stufe,e(stufeText(s.stufe))+(UI.C?totenHtml(UI.C[s.stufe]):'')+'<small>'+e(s.k<0?tx('ak.stufe.fehlt'):tageText(s.tage))+'</small>','ak-wahl',' aria-pressed="'+(st===s.stufe)+'"'+(s.k<0?' disabled':''))});h+='</div>'}
  if(!d.L.length)h+='<p class="ak-warte">'+e(tx('ak.leer'))+'</p>';h+='<div class="ak-liste">';
- d.L.forEach(function(a){h+=knopf('arena',a.k,arenaCv(a)+'<span class="ak-mitte"><b>'+e(a.name)+'</b>'+(UI.C?totenHtml(UI.C[a.stufe]):'')+'<small>'+e((a.stufe?stufeText(a.stufe)+' · ':'')+tageText(a.tage))+(x.filter==='soon'&&!st?' · '+e(tx('ak.spiele',{wann:wann(a.in)}).toLowerCase()):'')+'</small></span>'+goldHtml(a.gold*n),'ak-zeile')});
+ d.L.forEach(function(a){h+=knopf('arena',a.k,arenaCv(a)+'<span class="ak-mitte"><b>'+e(a.name)+'</b>'+(UI.C?totenHtml(chanceVon(a)):'')+regelZeile(a)+'<small>'+e((a.stufe?stufeText(a.stufe)+' · ':'')+tageText(a.tage))+(x.filter==='soon'&&!st?' · '+e(tx('ak.spiele',{wann:wann(a.in)}).toLowerCase()):'')+'</small></span>'+goldHtml(a.gold*n),'ak-zeile')});
  I.innerHTML=h+'</div>'+(d.mehr?knopf('mehr','',e(tx('ak.mehr')),'ak-wahl ak-mehr'):'');bilder4()}
 // ── Karte: Bild mit Duell, Streifen, Auswahl (fremdarena-ui.js), darunter was man über die Arena wissen will ──
 function karte4(d){var G=UI.o.glad(),r=G&&G.fa&&G.fa.ruf&&G.fa.ruf[d.k],kl=tx('ap.klasse.'+d.klasse),U=root.AT3FREMDARENAUI,an=!!UI.o.faAn&&!!U&&U.an(G),h;
- h='<div class="ak-oben">'+arenaCv(d,true)+'<div id="akDuell" class="ak-duell n1"></div></div><div id="akStreif" class="ak-streif" aria-live="polite"></div>'+(an?'<div id="akFa" class="fa" hidden></div>':'<p class="ak-warte" id="akGrund">'+e(tx('ak.geschlossen'))+'</p>');
+ h='<div class="ak-oben'+(brett(d)?' mitregel':'')+'">'+arenaCv(d,true)+'<div id="akDuell" class="ak-duell n1"></div></div>'+brett(d)+'<div id="akStreif" class="ak-streif" aria-live="polite"></div>'+(an?'<div id="akFa" class="fa" hidden></div>':'<p class="ak-warte" id="akGrund">'+e(tx('ak.geschlossen'))+'</p>');
  h+=ehre4(d)+'<div class="ak-blatt"><p>'+(d.stufe?'<b>'+e(tx('ak.stufe.kopf',{n:d.stufe,name:stufeText(d.stufe)}))+'</b><br>':'')+e(d.tage==null?tx('ak.kopf.ohne',{klasse:kl,ort:'\u0001'}):tx('ak.kopf',{klasse:kl,ort:'\u0001',tage:tageText(d.tage)})).replace('\u0001',function(){return link('o'+d.k,d.ort)})+'</p>'+
-  '<p>'+e(tx('ak.besitzer'))+' '+link(d.besitzer.ziel,d.besitzer.text)+'</p>'+(d.eigenart?'<p class="ak-spruch">“'+e(tx('ap.eigen.'+d.eigenart))+'”</p>':'')+(r&&(r[0]|0)+(r[1]|0)>0?'<p>'+e(tx('ak.ruf',{s:r[0]|0,n:r[1]|0}))+'</p>':'')+
+  '<p>'+e(tx('ak.besitzer'))+' '+link(d.besitzer.ziel,d.besitzer.text)+'</p>'+(d.eigenart?'<p class="ak-spruch">“'+e(tx('ap.eigen.'+d.eigenart))+'”</p>':'')+grundSatz(d)+(r&&(r[0]|0)+(r[1]|0)>0?'<p>'+e(tx('ak.ruf',{s:r[0]|0,n:r[1]|0}))+'</p>':'')+
   '<div id="akZuege"></div></div><div class="ak-unten">'+knopf('karte','',e(tx('ak.aufkarte')),'ak-wahl')+knopf('alle','',e(tx('ak.liste')),'ak-wahl')+'</div>';return h}
 // TR5: eigene Sieger des großen Turniers in dieser Arena, neueste zuerst; wer nicht mehr lebt, hängt grau mit Totenkopf
 function ehre4(d){var KE=root.AT3SPIEL&&root.AT3SPIEL.kern&&root.AT3SPIEL.kern(),M=KE&&KE.zustand&&KE.zustand.arenaturnier,G=UI.o.glad(),L=/[?&]tr5=0(&|$)/.test(root.location.search)?[]:(M&&M.tafel||[]).filter(function(x){return x.k===d.k}).reverse();if(!L.length)return'';
  return'<div class="ak-ehre" role="group" aria-label="Hall of Leftovers">'+L.map(function(x){var da=!!(G&&G.per&&G.per[x.pid]);return'<span class="ak-kopf'+(da?'':' tot')+'">'+gesicht('ehre'+x.nr,x.g,x.nm+' '+x.titel)+'<span>'+e(kurz(x.nm))+'</span><span>'+e(x.titel)+'</span>'+(da?'':zeichen('schaedel'))+'</span>'}).join('')+'</div>'}
 function plakette(m){return'<span class="ak-kopf">'+gesicht(m.key,m.g,m.name)+'<span>'+e(kurz(m.name))+'</span></span>'}
 // Duell und Streifen: R = Gegner [{key, g, name}], gold = ganzes Preisgeld, wort = kurzer Ausruf statt der Chance
-function duell(R,gold,stufe,wort){var E=D4.getElementById('akDuell'),S=D4.getElementById('akStreif'),M=gewaehlt(),leer=[{key:'leer',name:'?'}],c=chance(stufe),h;if(!E||!S)return;
+function duell(R,gold,stufe,wort,regel){var E=D4.getElementById('akDuell'),S=D4.getElementById('akStreif'),M=gewaehlt(),leer=[{key:'leer',name:'?'}],c=chance(stufe,regel),h;if(!E||!S)return;
  h='<div class="ak-seite">'+(M.length?M:leer).map(plakette).join('')+'</div>'+zeichen('schwerter',kw('gegen'))+'<div class="ak-seite rot">'+(R.length?R:leer).map(plakette).join('')+'</div>';if(E._h!==h){E._h=h;E.className='ak-duell n'+Math.max(1,M.length);E.innerHTML=h}
  h='<div><div class="ak-wort">'+e(wort||(!c?kw('keiner.wort'):c.unbekannt?root.AT3CHANCE.WORT_UNBEKANNT:c.wort))+'</div>'+totenHtml(c)+'</div>'+goldHtml(gold);if(S._h!==h){S._h=h;S.innerHTML=h}}
 function kader4(d,x){var s=d.schule,U=root.AT3FREMDARENAUI,G=UI.o.glad(),h='<div class="ak-blatt"><p>'+link('o'+s.k,s.ort)+(d.stufe?' · '+e(stufeText(d.stufe)):'')+'</p>';
@@ -288,7 +301,8 @@ function kader4(d,x){var s=d.schule,U=root.AT3FREMDARENAUI,G=UI.o.glad(),h='<div
   e(m.b.s+m.b.n?tx('ak.bilanz',{s:m.b.s,n:m.b.n}):tx('ak.bilanz0'))+'</p><p class="ak-spruch leise">'+e(m.z[2])+'</p></div>'});return h+'</div>'}
 // neue Gladiatorenmeldung: hat sich an den Leuten etwas geändert, Auswahl oder Totenköpfe der Liste nachziehen
 function neu4(){var x=UI.W[UI.W.length-1],nr=UI.nr;if(!x||!UI.leute||UI.el.hidden)return;leuteHolen().then(function(ja){if(!ja||nr!==UI.nr)return;if(x.art==='liste')zeigen4(false);else if(x.art==='karte'&&root.AT3FREMDARENAUI)root.AT3FREMDARENAUI.neu()}).catch(function(y){console.warn('Arenas:',y)})}
-var CSS4="html.vb2.vbBlatt.akVoll[data-vbsicht=welt] main{z-index:47;inset:0;width:auto;height:100%;max-height:none;border:0;background:#170c07;scroll-padding-top:0}html.akVoll[data-vbsicht=welt] main>:not(#arenen):not(#welt),html.akVoll[data-vbsicht=welt] #welt>:not(#weltCv){display:none!important}html.vb2.vbBlatt.akVoll[data-vbsicht=welt] main>#welt{padding:0!important}html.vb2.vbBlatt.akVoll[data-vbsicht=welt] main>#arenen{min-height:100%}"+
+var CSS4="#arenen.ak4 .ak-regel{display:flex!important;align-items:center;gap:6px;color:#f2c14e!important}#arenen .ak-regel img{width:20px;height:20px;image-rendering:pixelated}#arenen.ak4 .ak-oben.mitregel{height:clamp(230px,calc(40vh - 62px),318px)}"+
+ "html.vb2.vbBlatt.akVoll[data-vbsicht=welt] main{z-index:47;inset:0;width:auto;height:100%;max-height:none;border:0;background:#170c07;scroll-padding-top:0}html.akVoll[data-vbsicht=welt] main>:not(#arenen):not(#welt),html.akVoll[data-vbsicht=welt] #welt>:not(#weltCv){display:none!important}html.vb2.vbBlatt.akVoll[data-vbsicht=welt] main>#welt{padding:0!important}html.vb2.vbBlatt.akVoll[data-vbsicht=welt] main>#arenen{min-height:100%}"+
  "#arenen.ak4{position:relative;box-sizing:border-box;width:100%;max-width:560px;margin:0 auto!important;padding:0!important;border:0!important;box-shadow:none!important;background:#2a1710!important;color:#fbeecb;font-size:22px;line-height:1.15;-webkit-tap-highlight-color:transparent}#arenen.ak4[hidden]{display:none}#arenen.ak4 *{box-sizing:border-box}"+
  "#arenen.ak4 button{font:inherit;color:inherit;border-radius:0;margin:0;cursor:pointer;touch-action:manipulation}#arenen.ak4 button:focus-visible{outline:3px solid #fff3d2;outline-offset:-3px}#arenen.ak4 button:disabled,#arenen.ak4 [aria-disabled=true]{cursor:default}#arenen.ak4 canvas{display:block}#arenen.ak4 img,#arenen.ak4 .ak-g{image-rendering:pixelated}"+
  "#arenen.ak4 .ak-leiste{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:flex-start;padding:max(12px,env(safe-area-inset-top)) 12px 10px;background:#2a1710}#arenen.ak4[data-art=karte] .ak-leiste{position:absolute;left:0;right:0;background:none}#arenen.ak4 .ak-zur{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;background:#e2cc9a;border:3px solid #2a1710}"+

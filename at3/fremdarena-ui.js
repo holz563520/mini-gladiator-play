@@ -15,6 +15,7 @@
 //  Kader, roter Knopf schickt los (fragt bei fünf Totenköpfen einmal nach). Regeln, Preise und Befehl unverändert. Notausschalter ?aw4=0, ?aw=0.
 // AP12: fordern(h) meldet die offene Herausforderung (herausforderung-ui.js), h = {id, k, gk, s, ort, name, n} oder null. In der Karte dieser Arena steht sie als erster Gegner in der Auswahl: genau n Mann,
 //  anderthalbfaches Preisgeld, der Befehl trägt hf. Ohne offene Herausforderung ist alles wie vorher.
+// AP8b: Hausregel der Arena (hausregel.js): D.zug.hr = Regel, mit der der Zug losging. Der Kampf rechnet mit Kopien nach der Regel, danach hat jeder eigene Mann seine Ausrüstung wieder. Die Frage bei der Ankunft nennt sie.
 // Kosten: nichts je Bild oder Tick; Fenster und Gegner nur beim Öffnen, bei Auswahl und beim Kampf (höchstens 3 Figuren). Notausschalter ?n18c5=0 (kein Knopf, keine Frage).
 (function(root){
 'use strict';
@@ -111,20 +112,24 @@ function satz(D,B){var Z=D.zug,n=D.kader.length,p6=Z.s!=null,s=p6?tx(B.sieger===
  if(tote.length)s+=' '+tx('fa.tote',{namen:tote.join(', ')});if(B.gtot.length)s+=' '+tx('fa.gtot',{n:B.gtot.length});return s}
 
 // KP6 (KAMPFPLATZ_FAHRPLAN.md): welche Arena man im Kampf sieht: Klasse nach Ortsgröße (G4–G7), Stufe, Baustil wie auf der Weltkarte, Kampftag voller. Nur Bild
+function HRG(){return root.AT3HAUSREGEL||req('./hausregel.js')}
+function regelVon(Z){var H=HRG();return Z&&Z.hr&&H&&H.gueltig(Z.hr)?Z.hr:0}
+function mitRegel(o,KA,D,T){var r=regelVon(D.zug),H=HRG(),w;if(!r)return Promise.resolve(T);w=H.tierWunsch(r,D.zug.stufe,D.zug.seed);return(w?KA.erzeuge(w,'',o.V):Promise.resolve(null)).then(function(t){return H.trupps(T,r,D.zug.stufe,t,D.zug.seed)})}
 function platzVon(Z,ws,stil){return{klasse:kl((Z.gr|0)-3,1,4),stufe:Z.s==null?0:Z.stufe|0,stil:stil||'stein',spiele:Z.dop?1:0,seed:(ws^Math.imul((Z.k|0)+1,0x9e3779b1))>>>0}}
 function inDerGrube(t){return t.s!=null&&(t.gr|0)===4&&(t.stufe|0)===1&&!(root.location&&/[?&]kp1?=0(?![0-9])/.test(root.location.search||''))}
 // ── Kampf eines fälligen Zugs: o = {kern (befehl, glaDaten), anschluss(), json, V, pause, weiter, info(text), sprich(text), ruhm(n), wseed} ──
 function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=true;var D=null,ws=0,KA=null;
  return laden(o.json).then(stufeLaden).then(function(){return Promise.all([o.anschluss(),o.kern.glaDaten({fremd:q})])}).then(function(r){KA=r[0];D=r[1];
-  if(!D||!D.zug||!D.kader||!D.kader.length)throw new Error('no data');return Promise.all([D.zug.s==null?null:herkunft(D.zug.k,D.zug.gk,D.zug.s,root.AT3SPIEL&&root.AT3SPIEL.glad),kartenFrage({was:'platz',k:D.zug.k})])}).then(function(x){var H=x[0];D.stil=x[1]&&x[1].stil;if(H)D.her=H.L;ws=o.wseed!=null?o.wseed>>>0:0;var T=teams(D,ws);if(!T.rot.length)throw new Error('nobody');
-  var A=KA.auftrag(q,D.zug.seed,T,D.zug.s==null?tx('fa.titel.kampf',{ort:D.zug.ort}):tx('f6.titel.kampf',{schule:D.zug.schule||tx('f6.rot0',{ort:D.zug.ort}),arena:D.zug.arena||D.zug.ort}));A.platz=platzVon(D.zug,ws,D.stil);
+  if(!D||!D.zug||!D.kader||!D.kader.length)throw new Error('no data');return Promise.all([D.zug.s==null?null:herkunft(D.zug.k,D.zug.gk,D.zug.s,root.AT3SPIEL&&root.AT3SPIEL.glad),kartenFrage({was:'platz',k:D.zug.k})])}).then(function(x){var H=x[0];D.stil=x[1]&&x[1].stil;if(H)D.her=H.L;ws=o.wseed!=null?o.wseed>>>0:0;return mitRegel(o,KA,D,teams(D,ws))}).then(function(T){if(!T.rot.length)throw new Error('nobody');
+  var A=KA.auftrag(q,D.zug.seed,T,D.zug.s==null?tx('fa.titel.kampf',{ort:D.zug.ort}):tx('f6.titel.kampf',{schule:D.zug.schule||tx('f6.rot0',{ort:D.zug.ort}),arena:D.zug.arena||D.zug.ort})+(regelVon(D.zug)&&HRG().text(D.zug.hr)?' · '+HRG().text(D.zug.hr).name:''));A.platz=platzVon(D.zug,ws,D.stil);
   return modus==='kampf'?KA.fenster(A,{basis:'',v:o.V,pause:o.pause,weiter:o.weiter}):KA.rechne(A,'',o.V)}).then(function(erg){UI.laeuft=false;
-  var B=ergebnisBefehl(D,erg);UI.fertig[q]=1;o.kern.befehl('fremdErgebnis',B);if(B.sieger===0&&o.ruhm)o.ruhm(SIEG_RUHM+(D.zug.hf?FA().HF_RUHM|0:0));
+  if(regelVon(D.zug))erg=HRG().zurueck(erg,D.kader,D.zug.hr);var B=ergebnisBefehl(D,erg);UI.fertig[q]=1;o.kern.befehl('fremdErgebnis',B);if(B.sieger===0&&o.ruhm)o.ruhm(SIEG_RUHM+(D.zug.hf?FA().HF_RUHM|0:0));
   var s=satz(D,B);o.info(s);if(o.sprich)o.sprich(s);return B},
   function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){if(root.console)console.warn('Away fixture:',e);o.info(tx('fa.fehler',{e:x}))}return null})}
 function frageOffen(){var d=root.document;return !d||!!(d.getElementById('fremdFrage')||d.getElementById('turnierFrage')||d.getElementById('angriffFrage')||d.getElementById('arenaFrage'))}
 // AP6: Kampfansage in der Frage bei der Ankunft: beide Seiten mit Herkunft und Besitzer. Steht sofort da, Namen und Geburtsorte kommen nach, sobald die Kerne geantwortet haben
-function ansageKopf(t,es){return'<b>'+es(tx('f6.frage',{arena:t.arena||t.ort}))+'</b><br>'+(inDerGrube(t)?'<span class="leise">'+es(tx('fa.grube'))+'</span><br>':'')+(t.spaet?'<span class="leise">'+es(tx('f6.spaet'))+'</span><br>':'')+(t.hf?'<span class="leise">'+es(tx('f6.hf.ansage'))+'</span><br>':'')+'<div class="fa-ansage">'+ansageSeiten(t,null,null,es)+'</div><b>'+
+function regelBrett(r){var H=HRG();if(!r||!H||!H.gueltig(r))return'';H.stil();return H.brett(SRC.replace(/[^\/]*$/,''),(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'',r)}
+function ansageKopf(t,es){return'<b>'+es(tx('f6.frage',{arena:t.arena||t.ort}))+'</b><br>'+(inDerGrube(t)?'<span class="leise">'+es(tx('fa.grube'))+'</span><br>':'')+(t.spaet?'<span class="leise">'+es(tx('f6.spaet'))+'</span><br>':'')+(t.hf?'<span class="leise">'+es(tx('f6.hf.ansage'))+'</span><br>':'')+regelBrett(t.hr)+'<div class="fa-ansage">'+ansageSeiten(t,null,null,es)+'</div><b>'+
  es(tx(t.dop?'f6.dop':'f6.gold',{gold:t.preis}))+'</b><br><span class="leise">'+es(tx('fa.frage.leise',{n:t.ids.length}))+'</span><br>'}
 function mannZeile(n,ort,es){return'<li>'+es(tx(ort?'f6.mann':'f6.mann0',{name:n,ort:ort}))+'</li>'}
 function ansageSeiten(t,D,R,es){var B=D?trupp(D.kader):[],rot=t.schule?tx('f6.rot',{schule:t.schule,ort:t.gort||t.ort}):tx('f6.rot0',{ort:t.ort});
@@ -199,7 +204,7 @@ function zahlStimmt(F){var w=F.K?wahl(F):null;return !w||!w.hf||F.sel.length===w
 function fordern(h){var a=JSON.stringify(UI.hf||null),b=JSON.stringify(h||null);UI.hf=h||null;if(a!==b)neu()}
 function wahl(F){var L=optionen(F);for(var i=0;i<L.length;i++)if(L[i].i===F.i)return L[i];F.i=L[0].i;return L[0]}
 function herHolen(F,G,w){var q=w.gk+'.'+w.s;if(F.her[q]!==undefined)return F.her[q];F.her[q]=null;herkunft(F.K.k,w.gk,w.s,G).then(function(H){F.her[q]=H;if(H&&UI.F===F)malen()});return null}
-function parkBefehl(F,b){var K=F.K,w=wahl(F),H=F.her[w.gk+'.'+w.s],l=K.lage;b.gr=K.gr;b.s=w.s;b.gk=w.gk;b.stufe=K.stufe|0;if(w.hf)b.hf=w.hf;if(w.sp!=null)b.spieltag=w.sp;if(l)b.tor=[(((l.x+(l.w>>1))%WX)+WX)%WX,l.y+l.h];
+function parkBefehl(F,b){var K=F.K,w=wahl(F),H=F.her[w.gk+'.'+w.s],l=K.lage;b.gr=K.gr;b.s=w.s;b.gk=w.gk;b.stufe=K.stufe|0;if(w.hf)b.hf=w.hf;if(K.regel)b.hr=K.regel;if(w.sp!=null)b.spieltag=w.sp;if(l)b.tor=[(((l.x+(l.w>>1))%WX)+WX)%WX,l.y+l.h];
  b.arena=String(K.name).slice(0,120);b.schule=String(w.name).slice(0,120);b.gort=String(w.ort).slice(0,120);b.bes=String(H&&H.bes||'').slice(0,120);b.hn=String(K.schulen[0].name).slice(0,120);return b}
 function malenPark(F,G){if(vier())return malenPark4(F,G);var o=F.o,e=o.esc,K=F.K,A=AK(),h='';spieleHolen(F,G);var w=wahl(F),L=kader(G),Z=G.fa.zug||[],voll=Z.length>=maxz(G),r=G.fa.rs&&G.fa.rs[w.gk+'.'+w.s],t=reiseTage(F);
  F.sel=F.sel.filter(function(id){return L.some(function(k){return k.id===id&&!k.grund})});var n=F.sel.length,H=herHolen(F,G,w);
@@ -224,9 +229,9 @@ function sage4(F,k){F.wort=vier().kw(k);clearTimeout(F.uhr);F.uhr=setTimeout(fun
 // Antippen, das hier anders ist als im alten Fenster (true = erledigt). Losschicken: erst hier fragen, dann der gewohnte Weg
 function klick4(F,G,a,v){var V=vier(),c,i,m;if(a==='g'){F.i=v;if(F.o.halt)F.o.halt.i=v;F.frag=false;malen();return true}
  if(a==='w'){m=V.leute().filter(function(x){return x.id===+v})[0];i=F.sel.indexOf(+v);if(!m||m.grund||!m.g)return true;F.wort='';if(i>=0){if(F.sel.length<2)sage4(F,'einer');else{F.sel.splice(i,1);F.frag=false;malen()}}else if(F.sel.length>=maxt(G))sage4(F,'drei');else{F.sel.push(m.id);F.frag=false;malen()}return true}
- if(a==='los'){if(!F.sel.length||!zahlStimmt(F)||(G.fa.zug||[]).length>=maxz(G)||Date.now()<(F.sperre||0))return true;c=V.chance(F.K.stufe);if(c&&!c.unbekannt&&c.skulls===5&&!F.frag){F.frag=true;F.sperre=Date.now()+300;malen();return true}}
+ if(a==='los'){if(!F.sel.length||!zahlStimmt(F)||(G.fa.zug||[]).length>=maxz(G)||Date.now()<(F.sperre||0))return true;c=V.chance(F.K.stufe,F.K.regel);if(c&&!c.unbekannt&&c.skulls===5&&!F.frag){F.frag=true;F.sperre=Date.now()+300;malen();return true}}
  return false}
-function unterwegs4(F){var V=vier(),M=V.gewaehlt(),w=wahl(F),KW=root.AT3KAMPFWAHL,c=V.chance(F.K.stufe)||{},t=KW.tageHeim(F.K.tage,w.sp!=null?w.sp-F.sp.ab:0);F.frag=false;F.fehl='';
+function unterwegs4(F){var V=vier(),M=V.gewaehlt(),w=wahl(F),KW=root.AT3KAMPFWAHL,c=V.chance(F.K.stufe,F.K.regel)||{},t=KW.tageHeim(F.K.tage,w.sp!=null?w.sp-F.sp.ab:0);F.frag=false;F.fehl='';
  F.fort={wer:M.length>1?V.kw('weg.n',{n:M.length}):V.kw('weg.1',{name:V.kurz(M[0].name)}),heim:V.kw(t<2?'heim.1':'heim.n',{n:t})+' '+V.kw(c.unbekannt?'heim.fremd':c.skulls<3?'heim.gut':c.skulls<4?'heim.halb':'heim.schlecht')}}
 function figur(s,stufe,nr,ws){var k=ausSchule({s:s.s,gk:s.k,gort:s.ort,gr:5,stufe:stufe|0},nr,ws);return{key:'f'+s.k+'.'+k.nr,g:k.g,name:k.name}}
 function malenPark4(F,G){var V=vier(),e=F.o.esc,K=F.K,L=V.leute(),el=F.el,h='',m=null,w,n,roll,alt,T=F.o.halt||{};spieleHolen(F,G);if(T.i&&!F.sp.laedt)F.i=T.i;T.seed=F.seed;w=wahl(F);
@@ -238,7 +243,7 @@ function malenPark4(F,G){var V=vier(),e=F.o.esc,K=F.K,L=V.leute(),el=F.el,h='',m
  function gegen(x,z){var B=F.fig||(F.fig={});return(FA().gegnerNr(F.seed>>>0,x.gk|0,FA().totVon((G.fa.tot||{})[x.gk],x.s)||[],n)||[]).slice(0,z||3).map(function(nr){var q=x.gk+'.'+x.s+'.'+nr;return B[q]||(B[q]=figur({s:x.s,k:x.gk,ort:x.ort},K.stufe,nr,G.wseed>>>0))})}
  herHolen(F,G,w);
  if(F.fort)h='<div class="fa-fort" id="faMeld"><p>'+e(F.fort.wer)+'</p><p>'+e(F.fort.heim)+'</p></div><button type="button" class="fa-haupt lang" data-ak="ludus">'+e(V.kw('ludus'))+'</button>';
- else{V.duell(gegen(w),goldJe(K)*n*mal(w),K.stufe,F.wort);
+ else{V.duell(gegen(w),goldJe(K)*n*mal(w),K.stufe,F.wort,K.regel);
   h='<div class="fa-leute">';L.forEach(function(x){var s=F.sel.indexOf(x.id)>=0;h+='<button type="button" data-fa="w" data-v="'+x.id+'" aria-pressed="'+s+'"'+(x.grund||!x.g?' aria-disabled="true"':'')+' aria-label="'+e(x.name+(x.grund?', '+V.kw(x.grund):''))+'">'+V.gesicht(x.key,x.g,x.name)+'<span>'+e(x.grund?V.kw(x.grund):V.kurz(x.name))+'</span></button>'});h+='</div><div class="fa-schulen" role="group" aria-label="'+e(V.kw('schulen'))+'">';
   optionen(F).forEach(function(x){var f=gegen(x,1)[0]||{key:'leer'};h+='<div class="fa-schule"><button type="button" data-fa="g" data-v="'+e(x.i)+'" aria-pressed="'+(x.i===w.i)+'">'+V.gesicht(f.key,f.g,f.name)+'<span><b>'+e(x.name)+'</b><small>'+e((x.gk===K.k?'':x.ort+' · ')+(x.hf?x.klein:x.sp==null?tx('f6.immer'):tx('f6.kurz',{wann:wann(x.sp-F.sp.heute)})))+'</small></span>'+V.goldHtml(goldJe(K)*n*mal(x))+'</button>'+
    '<button type="button" class="fa-kader" data-ak="ziel" data-v="s'+x.gk+'.'+x.s+'" aria-label="'+e(tx('f6.kader.lang',{schule:x.name}))+'">'+e(tx('f6.kader'))+'</button></div>'});h+='</div>';

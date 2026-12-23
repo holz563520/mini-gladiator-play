@@ -2,7 +2,8 @@
 //  1 Bote: echte 1.0-Figur (Streifen aus ludus/kunden.js, eigene Tracht), kommt die Straße herauf durchs Tor, sagt etwas, nagelt den Zettel an die Missionstafel und geht. Antippen zeigt seine Karte.
 //  2 Zettel: kleines vorgezeichnetes Bild an der Tafel (Papier, rotes Siegel, Dolch; der Brief nach einer verpassten Frist ohne Dolch) und oben in der Tafel eine eigene Zeile „A challenge“ (L4MISSION.art, zeigt()).
 //  3 Brief lesen: wer, aus welcher Stadt, wem die Schule gehört, warum, wo, wie viele, bis wann, Preisgeld. Accept öffnet die vorhandene Arenakarte mit der Aufstellung (fremdarena-ui.js fordern), danach läuft
-//    alles wie in AP6. Decline schickt hfNein und zeigt gleich den spöttischen Brief. Close lässt alles, wie es ist.
+//    alles wie in AP6. Hat die Arena eine Hausregel (AP8b), steht sie im Brief.
+//    Decline schickt hfNein und zeigt gleich den spöttischen Brief. Close lässt alles, wie es ist.
 // meld(M, o): Meldung des Weltkerns (Ereignis at3:herausforderung). o = {json, v, bereit(), glad(), kern, frage(d), heim(), fa(), skript, anschluss, pause(), weiter(), oeffne(k), sprich(text), info(text)}
 // Namen, Besitzer und Entfernung kommen fertig aus dem Bildkern (Frage „arena“ kader und karte, wie die Arenakarte), gefragt einmal je Herausforderung.
 // Kosten: ohne Boten nichts je Bild; der Bote ist ein drawImage je Bild und eine Uhr mit 15 Schritten je Sekunde, nur solange er da und das Feld zu sehen ist. Zettel einmal gemalt.
@@ -25,7 +26,7 @@ function rest(o){return o.frist-(M?M.heute:o.tag)}
 function klar(s){return String(s||'').replace(/\u0001[^\u0002]*\u0002([^\u0003]*)\u0003/g,'$1')}
 function hole(h){var q=h.id;if(B[q])return B[q];var p=O.fa().then(function(){var G=O.glad(),p0=O.heim()||{x:0,y:0},tot=G.fa&&G.fa.tot||null;
   return Promise.all([O.frage({was:'kader',k:h.k,hk:h.gk,s:h.s,tag:G.heute|0,tot:tot}),O.frage({was:'karte',k:h.k,x:p0.x,y:p0.y,tag:G.heute|0,tot:tot,stufen:1})]).then(function(r){var k=r[0],a=r[1],F=root.AT3FREMDARENAUI;if(!k||!a||!k.L.length)throw new Error('no school');
-   var X={h:h,schule:k.schule.name,ort:k.schule.ort,arena:a.name,tage:a.tage,bes:klar(k.L[0].z[1]),opfer:''},f=function(nr){return F.figur({s:h.s,k:h.gk,ort:X.ort},h.stufe,nr,G.wseed>>>0)};
+   var X={h:h,schule:k.schule.name,ort:k.schule.ort,arena:a.name,regel:a.regel||0,tage:a.tage,bes:klar(k.L[0].z[1]),opfer:''},f=function(nr){return F.figur({s:h.s,k:h.gk,ort:X.ort},h.stufe,nr,G.wseed>>>0)};
    if(h.opfer>=0)X.opfer=f(h.opfer).name;X.kopf=f(k.L[h.id%k.L.length].nr);return X})});
  B[q]=p;p.catch(function(){delete B[q]});return p}
 function stufenName(s){var A=root.AT3ARENAKARTE,x=A&&A.tx?A.tx('as.name.'+s):'';return x&&x!=='as.name.'+s?x:['','Fresh Meat','Local Talent','Seasoned','Feared','Legends'][s]}
@@ -115,7 +116,7 @@ function forderung(X,h){var b=leer(),d=el('dl'),k=el('div','kn'),G=O.glad(),U=ro
  function reihe(a,s,l,kl){var x=el('dd',kl||'',s);if(l)x.appendChild(el('small','',l));d.appendChild(el('dt','',a));d.appendChild(x)}
  kopf(b,X);b.appendChild(el('p','sag','“'+t(h.grund,{opfer:X.opfer},h.id+h.gk)+'”'));b.appendChild(el('p','bes',X.bes));
  reihe(t('wo'),X.arena,tg<0?t('wo.weg0',{stufe:h.stufe,name:stufenName(h.stufe)}):t('wo.weg',{stufe:h.stufe,name:stufenName(h.stufe),tage:tn('tage',tg)}));
- reihe(t('wer'),t('wer.text',{mann:mann(h.n)}).replace(/(\d+) (man|men) of theirs$/,'$1 of theirs'));reihe(t('preis'),t('preis.text',{gold:h.preis.toLocaleString('en-US')}),t('preis.leise'),'gold');reihe(t('bis'),tn('noch',r),t('bis.leise'));b.appendChild(d);
+ reihe(t('wer'),t('wer.text',{mann:mann(h.n)}).replace(/(\d+) (man|men) of theirs$/,'$1 of theirs'));var HR=root.AT3HAUSREGEL,hr=X.regel&&HR?HR.text(X.regel):null;if(hr)reihe(HR.tx('hr.brief'),hr.name,hr.satz);reihe(t('preis'),t('preis.text',{gold:h.preis.toLocaleString('en-US')}),t('preis.leise'),'gold');reihe(t('bis'),tn('noch',r),t('bis.leise'));b.appendChild(d);
  b.appendChild(el('p','leise',voll?t('voll'):n<h.n?t('zuwenig',{n:h.n,frei:n}):t('frei')));
  k.appendChild(knopf('nein',t('nein'),function(){nein(X,h)}));ja=knopf('ja',t('ja'),function(){annehmen(h)});ja.disabled=voll||n<h.n;k.appendChild(ja);b.appendChild(k);(ja.disabled?k.firstChild:ja).focus({preventScroll:true});O.sprich(t(h.grund,{opfer:X.opfer},h.id+h.gk))}
 function annehmen(h){zu();var o=offen();if(!o||o.id!==h.id)return;var V=root.AT3VB;if(V&&V.an&&V.ansicht!=='welt')V.zeige('welt');Promise.resolve(O.oeffne(h.k)).catch(warn)}
