@@ -372,7 +372,7 @@ function notkarren(g,x,y,res){g.fillStyle='#6e4723';g.fillRect(x-80*res,y-48*res
 function wegDamit(k){k.sig='';['c','lad','vor','zier','oxc'].forEach(function(n){if(k[n])k[n].width=k[n].height=0;k[n]=null});(k.rad||[]).forEach(function(c){c.width=c.height=0});k.rad=null;if(k.bau){[k.bau.bild.h,k.bau.bild.v].forEach(function(c){c.width=c.height=0});k.bau=null}}
 
 // ══════ Laden der Bausteine ══════
-var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',basis=SKRIPT.replace(/[^/]*$/,''),V='8a091a06',geholt={},TX=null;
+var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',basis=SKRIPT.replace(/[^/]*$/,''),V='e428d1bb',geholt={},TX=null;
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(da,f){return da()?Promise.resolve():hol(f)}
 var NOT={'best':'Fill with the best','heim':'Haul it home','stadt':'Sell it in …','zurueck':'Back','titel':'LOAD THE CART'};
