@@ -146,8 +146,8 @@ function schwinge(a,W,cx,cy,hub,kipp,ruhig,lang){var neu=W.cx===null,dt=neu?0:kl
 // Bahnen auslegen. Gibt die Punkte in GX, GY (Bahn × Reihe)
 function bahnen(W,back,cx,cy,hub,kipp,lang,ruhig){var r=Math.min(1.15,W.r),rueck=kl(Math.atan2(cx,20),-.3,.55)*W.steht,A=ruhig?0:(.035+.27*r*(1-.3*W.gew))*(.3+.7*W.steht),fach=(back?.1:.17)+.14*r,L=lang/RE,grund=1.5-hub,
   // Im Lauf sieht man den Mann halb von der Seite: Von vorn dreht sich die Bahn mit dem Wind auf, sonst bliebe hinter dem Rumpf nur eine Spitze zu sehen
-  roll=kl((W.w[1]+W.w[2])*.5-.12,0,1)*W.steht*(back?.25:1.15),rc=Math.cos(roll)*8.4,rs=Math.sin(roll)*8.4,c,j;if(!back)rueck+=.38*roll;
- for(c=0;c<SP;c++){var s=c/2-1,x=cx-9.4-(back?0:2+1.3*roll)+(s+1)*rc,y=cy-(back?1.2:-2-1.5*roll)+s*s*1.8*(1-roll*.5)+(s+1)*rs,o=c*(RE+1),boden=grund+(s-1)*1.2,falte=-1;GX[o]=x;GY[o]=y;
+  roll=kl((W.w[1]+W.w[2])*.5-.12,0,1)*W.steht*(back?.25:1),rc=Math.cos(roll)*8.4,rs=Math.sin(roll)*8.4,c,j;if(!back)rueck+=.38*roll;
+ for(c=0;c<SP;c++){var s=c/2-1,x=cx-9.4-(back?0:2.4+.6*roll)+(s+1)*rc,y=cy-1.2+s*s*1.8*(1-roll*.5)+(s+1)*rs,o=c*(RE+1),boden=grund+(s-1)*1.2,falte=-1;GX[o]=x;GY[o]=y;
   for(j=1;j<=RE;j++){var u=(j-.5)/RE,p=u*4-1,i=p<0?0:p|0,w=p<0?W.w[0]*(u*4):i>2?W.w[3]:W.w[i]+(W.w[i+1]-W.w[i])*(p-i),an=Math.min(1,u*1.7);
    w=rueck*(1-an)+(w-kipp*W.steht)*an-s*fach*(.35+.65*u)*(back?1.15:1)+A*Math.sin(W.ph-u*4.4+s*.7)*u;
    w=kl(w,-.7,1.5);var x1=x,y1=y;x-=Math.sin(w)*L;y+=Math.cos(w)*L;
@@ -163,7 +163,19 @@ function umriss(ctx,W,lang,ein,fein){var j,n=fein?10:6,S1=1-ein/11,st=ein?2:1;ct
  for(j=RE-st;j>=0;j-=st){punkt(S1,j?j/RE*(1-ein/lang):ein/lang*.6);ctx.lineTo(PX,PY)}ctx.closePath()}
 function keil(ctx,s,b0,b1,u0,u1,zug){for(var j=0;j<8;j++){var k=(j<4?j:7-j)/3,u=u0+(u1-u0)*k,b=b0+(b1-b0)*k;punkt(s+zug*u+(j<4?-b:b),u);j?ctx.lineTo(PX,PY):ctx.moveTo(PX,PY)}}
 function strich(ctx,s,u0,u1){for(var j=0;j<=3;j++){punkt(s,u0+(u1-u0)*j/3);j?ctx.lineTo(PX,PY):ctx.moveTo(PX,PY)}}
-function umhang(a,ctx,back,brust,hub,kipp,lod){var m=G.MG.mantle(a.g);if(!m)return;var W=akte(a),ruhig=einfach(lod),lang=m.length*.5+22,fein=!ruhig,y,j;
+// Von vorn: Der Umhang liegt über der hinteren Schulter und dem Rücken und geht dort ohne Kante in die Bahn dahinter über. Wird nach dem Rumpf gemalt, vor Kopf und vorderem Arm; benutzt die eben ausgelegten Bahnen
+function schulter(a,ctx,brust){var m=G.MG.mantle(a.g);if(!m)return;var x=brust.x,y=brust.y,fuge=ctx.lineJoin,k=x*.15-9,bw=m.tier>25?2.1:1.5;
+ // ein = Einzug: 0 = Kante des Tuchs, sonst Mitte der Borte. Außen ist es dieselbe Kante wie die der Bahn
+ function rand(ein){var s=-1+ein/8.4;punkt(s,.36);ctx.moveTo(PX,PY);punkt(s,.17);ctx.lineTo(PX,PY);ctx.lineTo(GX[0]+ein,GY[0]+ein*.4);ctx.lineTo(x-7+ein*.4,y-4+ein);ctx.lineTo(x-2.5-ein*.6,y-4.2+ein);ctx.lineTo(x-1.8-ein,y+1);ctx.lineTo(x*.75-3.4-ein,y+7);ctx.lineTo(x*.45-5.8-ein,y+13);ctx.lineTo(k-ein*.5,y+18.5)}
+ ctx.lineJoin='round';ctx.beginPath();rand(0);ctx.strokeStyle=UMRISS;ctx.lineWidth=2.2;ctx.stroke();punkt(-.45,.5);ctx.lineTo(PX,PY);ctx.closePath();ctx.fillStyle=m.color;ctx.fill();
+ // eine Falte von der Schulter in die Bahn
+ punkt(-.42,.42);ctx.fillStyle=ton(m.color,.68);ctx.beginPath();ctx.moveTo(x-5,y-1);ctx.lineTo(x*.8-6.3,y+7);ctx.lineTo(PX,PY);ctx.lineTo(x*.9-9,y+5);ctx.fill();
+ ctx.beginPath();rand(bw/2);ctx.strokeStyle=m.trim;ctx.lineWidth=bw;ctx.stroke();
+ if(m.pattern>=1){ctx.beginPath();punkt(-.74,.42);ctx.moveTo(PX,PY);punkt(-.74,.2);ctx.lineTo(PX,PY);ctx.lineTo(x-7.5,y-.6);ctx.lineWidth=1;ctx.stroke()}
+ if(m.pattern>=2){ctx.fillStyle=m.trim;ctx.fillRect(x-7.5,y+1.5,2.4,2.4);ctx.fillRect(x*.7-8.5,y+8.5,2,2)}
+ if(m.pattern>=3){ctx.beginPath();ctx.moveTo(x-9,y-1.6);ctx.lineTo(x-6.6,y-2.6);ctx.lineTo(x-3.4,y-2.6);ctx.lineTo(x-3,y+1.5);ctx.strokeStyle='#e0d9bd';ctx.lineWidth=2.6;ctx.stroke()}
+ ctx.lineJoin=fuge}
+function umhang(a,ctx,back,brust,hub,kipp,lod){var m=G.MG.mantle(a.g);if(!m)return;var W=akte(a),ruhig=einfach(lod),lang=m.length*.45+18,fein=!ruhig,y,j;
  schwinge(a,W,brust.x,brust.y,hub,kipp,ruhig,lang);bahnen(W,back,brust.x,brust.y,hub,kipp,lang,ruhig);
  var bw=m.tier>25?2.1:1.5,farbe=m.color,d=ton(farbe,.68),h=ton(farbe,1.16),innen=ton(farbe,.5);
  var fuge=ctx.lineJoin;ctx.lineJoin='round';umriss(ctx,W,lang,0,fein);ctx.strokeStyle=UMRISS;ctx.lineWidth=2.2;ctx.stroke();ctx.fillStyle=m.trim;ctx.fill();
@@ -200,7 +212,7 @@ function rockNeu(a,ctx,x0,tuch,A,lod){if(!A.l_kn||!A.r_kn||!A.l_hp||!A.r_hp)retu
 function streif(ctx,q){ctx.moveTo(q[0],-28.5);ctx.lineTo(q[2],q[3]);ctx.lineTo(q[6],q[7]);ctx.lineTo(q[8]+(q[4]-q[8])*.14,q[9]+(q[5]-q[9])*.14);ctx.lineTo(q[4],q[5]);ctx.lineTo(q[1],-28.5)}
 function kante(ctx,q){ctx.moveTo(q[0],-28.5);ctx.lineTo(q[2],q[3]);ctx.lineTo(q[6],q[7]);ctx.lineTo(q[6]*.66+q[8]*.34,q[7]*.66+q[9]*.34);ctx.lineTo(q[2]*.68+q[4]*.32,q[3]*.68+q[5]*.32)}
 
-K.los=0;S.bahn={x:GX,y:GY,zahl:SP,reihen:RE};S.streifen=Q;S.akte=function(g){return GEW.get(g)};K.mantel=mantel;K.umhang=umhang;K.nachform=nachform;K.stoff=stoff;K.rock=rock;K.haar=haar;K.haarNach=haarNach;K.takt=takt;K.schwung=S;S.eigen=eigen;S.wolken=wolken;S.von=function(a){return wer.get(a)};S.abstand=abstand;
+K.los=0;S.bahn={x:GX,y:GY,zahl:SP,reihen:RE};S.streifen=Q;S.akte=function(g){return GEW.get(g)};K.mantel=mantel;K.umhang=umhang;K.schulter=schulter;K.nachform=nachform;K.stoff=stoff;K.rock=rock;K.haar=haar;K.haarNach=haarNach;K.takt=takt;K.schwung=S;S.eigen=eigen;S.wolken=wolken;S.von=function(a){return wer.get(a)};S.abstand=abstand;
 var AL='self.AT3LAUF';
 K.teil('schwung',{vor:vor,nach:nach,stellen:[
  ['objects.sort((a,b)=>a.y-b.y);objects.forEach(',AL+'?.staub?.(ctx,b,objects);objects.sort((a,b)=>a.y-b.y);objects.forEach('],
@@ -210,7 +222,7 @@ K.teil('schwung',{vor:vor,nach:nach,stellen:[
  // Gewand: von vorn liegt der Umhang hinter allem, wird aber erst gemalt, wenn die Schultern feststehen; von hinten über Rumpf und Armen
  ['if(!a.unarmored&&!back)drawMantle(g,a,back);const anchors={};','const GW=!a.unarmored&&!portrait&&!a.bodyView&&'+AL+'?.mantel?.(a);if(!a.unarmored&&!back&&!GW)drawMantle(g,a,back);const anchors={};'],
  ["if(M.figureDecor&&!a.bodyView)M.figureDecor(a,{layer:'back',","if(GW&&!back)"+AL+".umhang(a,ctx,false,chest,bodyLift,bodyTilt,figLod);if(M.figureDecor&&!a.bodyView)M.figureDecor(a,{layer:'back',"],
- ['if(!a.unarmored&&back)drawMantle(g,a,true);','if(GW&&back)'+AL+'.umhang(a,ctx,true,chest,bodyLift,bodyTilt,figLod);else if(!a.unarmored&&back)drawMantle(g,a,true);'],
+ ['if(!a.unarmored&&back)drawMantle(g,a,true);','if(GW&&back)'+AL+'.umhang(a,ctx,true,chest,bodyLift,bodyTilt,figLod);else if(GW)'+AL+'.schulter(a,ctx,chest);else if(!a.unarmored&&back)drawMantle(g,a,true);'],
  ['beine:anchors,phase,geht:moving?Math.max(.45,stride):0','beine:anchors,phase:'+AL+'?.takt&&!portrait?'+AL+'.takt(a,phase):phase,geht:moving?Math.max(.45,stride):0'],
  ['if(!b.head.missing&&g.appearance.style===3){','if(!portrait&&!a.bodyView&&'+AL+'?.haar?.(a,rect,head,back,b.head.missing)){}else if(!b.head.missing&&g.appearance.style===3){'],
  ['if(b.head.missing&&!portrait&&!a.bodyView){const nx',AL+'?.haarNach?.(rect,head);if(b.head.missing&&!portrait&&!a.bodyView){const nx'],
