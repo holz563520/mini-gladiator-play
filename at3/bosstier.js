@@ -27,7 +27,7 @@ var A={VERSION:1,an:!/[?&]bo(4b)?=0(?![0-9])/.test(Q)};
 var Z={raus:60,unten:50,gibtAuf:35,wund:20,blut:75,blutMensch:20,sek:90,abstand:170,reihe:75,bereit:90};
 // Molar ist fest: gleicher Seed im Kampf, im Zwinger und im Tieralbum (zw = Seed ihres Eintrags im Zwinger, daraus folgt seed)
 var TIER={molar:{sorte:'boxer',seed:1147730146,zw:100,stufe:1,namen:['Molar'],max:1},harl:{sorte:'ridgeback',seed:8101,stufe:2,namen:['Sit','Stay','Fetch','Heel'],max:3},hund:{sorte:'lurcher',seed:7101,stufe:2,namen:['Receipt','Invoice','Reminder'],max:3}};
-var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'b87c5a32',LADT={},TX=null,HTX=null;
+var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'5751e734',LADT={},TX=null,HTX=null;
 function kopie(x){return x===undefined?x:JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}

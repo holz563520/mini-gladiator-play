@@ -73,6 +73,8 @@ var kpfLetzt='';function kpfSenden(){var S=self.AT3KOEPFE,m=z.kpf&&S?S.meld(z):n
 // ML1: Maler am Markt (maler.js), Meldung nur bei einer Änderung
 // TR1: Turniere in fremden Arenen (arenaturnier.js), Meldung nur bei einer Änderung oder einem neuen Spieltag
 var trLetzt='';function trSenden(){var S=self.AT3ARENATURNIER,M=z.tr,x=M&&M.t&&z.gla&&z.gla.fa?z.gla.fa.zug.filter(function(t){return t.tr})[0]:null,k=M&&S?z.version+':'+M.n+':'+Math.floor(z.tick/12000)+(x?':'+x.an:''):'';if(k===trLetzt)return;trLetzt=k;self.postMessage({art:'arenaturnier',meld:k?S.kurz(z):null,tick:z.tick})}
+// AP12: Herausforderung (herausforderung.js), Meldung nur bei einer Änderung oder einem neuen Spieltag
+var hfLetzt='';function hfSenden(){var S=self.AT3FORDERUNG,M=z.hf,k=M&&S?z.version+':'+M.n+':'+Math.floor(z.tick/12000):'';if(k===hfLetzt)return;hfLetzt=k;self.postMessage({art:'herausforderung',meld:k?S.kurz(z):null,tick:z.tick})}
 var malLetzt='';function malSenden(){var S=self.AT3MALER,m=z.ml&&S?S.meld(z):null,k=m?z.version+':'+m.z:'';if(k===malLetzt)return;malLetzt=k;self.postMessage({art:'maler',meld:m})}
 // TD1: Taschendiebe (diebe.js), Meldung nur bei einer Änderung
 var diebLetzt='';function diebSenden(){var S=self.AT3DIEBE,m=z.td&&S?S.meld(z):null,k=m?z.version+':'+m.z+':'+m.P.map(function(p){return p.pid+'.'+p.ruht}):'';if(k===diebLetzt)return;diebLetzt=k;self.postMessage({art:'diebe',meld:m})}
@@ -94,7 +96,7 @@ var rzLetzt='';function rzSenden(){var S=self.AT3RAUBZUG,W=z.gla&&z.gla.rz,k=W&&
 var kerLetzt='';function kerSenden(){var S=self.AT3KERKER,k=S?S.schluessel(z):'';if(k===kerLetzt)return;kerLetzt=k;self.postMessage({art:'kerker',meld:k?S.daten(z):null,tick:z.tick})}
 // BO0: Geschichte der zehn Bosse (bossquest.js), Meldung nur bei einer Änderung oder einem neuen Spieltag
 var bqLetzt='';function bqSenden(){var S=self.AT3BOSSQUEST,k=S&&z.gla?S.schluessel(z):'';if(k===bqLetzt)return;bqLetzt=k;self.postMessage({art:'bossquest',meld:k?S.daten(z):null,tick:z.tick})}
-var glaLetzt='';function glaSenden(){kerSenden();bqSenden();suSenden();wlSenden();naSenden();rzSenden();huSenden();btSenden();ceSenden();smiSenden();stdSenden();fuSenden();kpfSenden();malSenden();diebSenden();trSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
+var glaLetzt='';function glaSenden(){kerSenden();bqSenden();suSenden();wlSenden();naSenden();rzSenden();huSenden();btSenden();ceSenden();smiSenden();stdSenden();fuSenden();kpfSenden();malSenden();diebSenden();trSenden();hfSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
  var gm=self.AT3GLAD.meld(z);self.postMessage({art:'gladiatoren',meld:self.AT3KH?self.AT3KH.meld(z,gm):gm})}      // KH0: Betten dazu
 function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
  if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}

@@ -71,6 +71,7 @@ var MAL_V=false;function MAL(){if(root.AT3MALER)return root.AT3MALER;if(typeof m
 var MAL_ARTEN={malerHin:1,malerWeg:1};
 var DIE_V=false;function DIE(){if(root.AT3DIEBE)return root.AT3DIEBE;if(typeof module!=='undefined'&&module.exports)return require('./diebe.js');if(!DIE_V&&typeof root.importScripts==='function'){DIE_V=true;try{root.importScripts('diebe.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3DIEBE||null}      // TD1: Taschendiebe (z.td), erst mit dem ersten Befehl diebHin
 var DIE_ARTEN={diebHin:1,diebWeg:1,diebWie:1};
+var HFO_ARTEN={hfNein:1,hfBrief:1},HFO_V=false;function HFO(){if(root.AT3FORDERUNG)return root.AT3FORDERUNG;if(typeof module!=='undefined'&&module.exports)return require('./herausforderung.js');if(!HFO_V&&typeof root.importScripts==='function'){HFO_V=true;try{root.importScripts('herausforderung.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3FORDERUNG||null}      // AP12: fremde Schulen fordern heraus (z.hf), erst nach dem ersten Arenakampf
 var ATR_V=false;function ATR(){if(root.AT3ARENATURNIER)return root.AT3ARENATURNIER;if(typeof module!=='undefined'&&module.exports)return require('./arenaturnier.js');if(!ATR_V&&typeof root.importScripts==='function'){ATR_V=true;try{root.importScripts('arenaturnier.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3ARENATURNIER||null}      // TR1: Turniere in fremden Arenen (z.tr), erst nach drei Arenakämpfen
 var ATR_ARTEN={trMeld:1,trErgebnis:1,trPflege:1,trAuf:1};
 function MGR(){if(root.AT3MARKTGEREDE)return root.AT3MARKTGEREDE;if(typeof module!=='undefined'&&module.exports)return require('./marktgerede.js');if(typeof root.importScripts==='function'){try{root.importScripts('marktgerede.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3MARKTGEREDE||null}      // MV8: Bestellungen und Ruf (z.mg)
@@ -193,6 +194,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.fu=null;                           // MV2: Fuhren, erst mit dem ersten Befehl fuhreLos
  z.kh=null;                           // KH0, KH2, KH3: Krankenhaus und Assessment Center, erst bei Bedarf
  z.kpf=null;                          // MV13a: Köpfe, erst mit den Gladiatoren
+ z.hf=null;                           // AP12: Herausforderungen fremder Schulen
  z.tr=null;                           // TR1: Turniere in fremden Arenen
  z.ml=null;                           // ML1: Maler am Markt, erst mit dem ersten Befehl malerHin
  z.td=null;                           // TD1: Taschendiebe, erst mit dem ersten Befehl diebHin
@@ -222,7 +224,7 @@ var ARTEN={
 // Eine gemeinsame Prüfung für Annehmen (befehl) und Laden (ausStand): was angenommen wird, muss sich wartend speichern und wieder laden lassen.
 // Neue Befehlsarten nur hier eintragen: [Arten, Modul, Name der Prüfliste im Modul].
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],
- [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[RZ_ARTEN,RZG],[KER_ARTEN,KER],[BQU_ARTEN,BQU],[TRO_ARTEN,TRO],[HUH_ARTEN,HUH],[BTT_ARTEN,BTT],[ALB_ARTEN,ALB],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[MAL_ARTEN,MAL],[DIE_ARTEN,DIE],[ATR_ARTEN,ATR],[OST_ARTEN,OST],[BRD_ARTEN,BRD]];
+ [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[RZ_ARTEN,RZG],[KER_ARTEN,KER],[BQU_ARTEN,BQU],[TRO_ARTEN,TRO],[HUH_ARTEN,HUH],[BTT_ARTEN,BTT],[ALB_ARTEN,ALB],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[MAL_ARTEN,MAL],[DIE_ARTEN,DIE],[ATR_ARTEN,ATR],[HFO_ARTEN,HFO],[OST_ARTEN,OST],[BRD_ARTEN,BRD]];
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -271,6 +273,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(TRO_ARTEN[b.art]){if(TRO())TRO().befehl(z,b.art,b.wert)}      // BO1
   else if(KPF_ARTEN[b.art]){if(KPF())KPF().befehl(z,b.art,b.wert)}      // MV13a
   else if(ATR_ARTEN[b.art]){if(ATR())ATR().befehl(z,b.art,b.wert)}      // TR1
+  else if(HFO_ARTEN[b.art]){if(HFO())HFO().befehl(z,b.art,b.wert)}      // AP12
   else if(MAL_ARTEN[b.art]){if(MAL())MAL().befehl(z,b.art,b.wert)}      // ML1
   else if(DIE_ARTEN[b.art]){if(DIE())DIE().befehl(z,b.art,b.wert)}      // TD1
   else if(OST_ARTEN[b.art]){if(OST())OST().befehl(z,b.art,b.wert)}      // MV7a
@@ -332,6 +335,7 @@ function schritt(z,holen){
  if(z.kpf&&z.mr&&z.tick%500===0&&KPF())KPF().schritt(z);   // MV13a: einmal je Spielstunde, wer am Markt ist, schaut auch nach den Köpfen
  if(z.mr&&z.wv&&z.tick%500===0&&SOU())SOU().schritt(z);   // MV6: einmal je Spielstunde, wer am Markt ist, schaut nach dem Kleinkram
  if(z.gla&&z.tick%20===0&&(z.tr||z.gla.fa||z.gla.ar)&&ATR())ATR().schritt(z);   // TR1: Ankunft beim Turnier, einmal je Spieltag das Schild
+ if(z.gla&&z.tick%500===0&&(z.hf||z.gla.fa||z.gla.ar)&&HFO())HFO().schritt(z);   // AP12: einmal je Spielstunde
  if(z.ml&&z.tick%500===0&&MAL())MAL().schritt(z);   // ML1: einmal je Spielstunde nach allen anderen Ständen: Bilder, Kunden, Üben
  if(z.td&&z.tick%10===0&&DIE())DIE().schritt(z);   // TD1: fällige Griffe und Finderlohn, zur vollen Stunde die Opferwahl, nach allen Ständen und dem Maler
  if(z.gla&&z.kar&&ZUG())ZUG().schritt(z);          // T6b: Automatik der Zugtiere vor den Karren
@@ -393,6 +397,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.kh&&ASS())ASS().abdruck(z.kh,f);      // KH2
  if(z.kpf&&KPF())KPF().abdruck(z.kpf,f);      // MV13a
  if(z.tr&&ATR())ATR().abdruck(z.tr,f);      // TR1
+ if(z.hf&&HFO())HFO().abdruck(z.hf,f);      // AP12
  if(z.ml&&MAL())MAL().abdruck(z,f);      // ML1
  if(z.td&&DIE())DIE().abdruck(z,f);      // TD1
  if(z.mg&&MGR())MGR().abdruck(z.mg,f);      // MV8
@@ -411,7 +416,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{tro:z.tro?TRO()?TRO().stand(z.tro):z.tro:undefined,bq:z.bq?BQU()?BQU().stand(z.bq):z.bq:undefined,bg:z.bg?KER()?KER().stand(z.bg):z.bg:undefined,tr:z.tr?ATR()?ATR().stand(z.tr):z.tr:undefined,bd:z.bd?BRD()?BRD().stand(z.bd):z.bd:undefined,kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,ml:z.ml?MAL()?MAL().stand(z.ml):z.ml:undefined,td:z.td?DIE()?DIE().stand(z.td):z.td:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{tro:z.tro?TRO()?TRO().stand(z.tro):z.tro:undefined,bq:z.bq?BQU()?BQU().stand(z.bq):z.bq:undefined,bg:z.bg?KER()?KER().stand(z.bg):z.bg:undefined,hf:z.hf?HFO()?HFO().stand(z.hf):z.hf:undefined,tr:z.tr?ATR()?ATR().stand(z.tr):z.tr:undefined,bd:z.bd?BRD()?BRD().stand(z.bd):z.bd:undefined,kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,ml:z.ml?MAL()?MAL().stand(z.ml):z.ml:undefined,td:z.td?DIE()?DIE().stand(z.td):z.td:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined,smi:z.smi&&SMI()?SMI().stand(z.smi):undefined,wv:z.wv&&STD()?STD().stand(z.wv):undefined,tb:z.tb?TOB()?TOB().stand(z.tb):z.tb:undefined}}
@@ -460,6 +465,7 @@ function ausStand(d,version){
  if(d.bq&&d.gla)z.bq=BQU()?BQU().ausStand(d.bq,z):d.bq;      // BO0: nach dem Kerkerbuch; Unlesbares beginnt nur diesen Boss neu, ließ sich die Datei nicht laden, bleibt alles unberührt
  if(d.tro&&d.gla)z.tro=TRO()?TRO().ausStand(d.tro):d.tro;      // BO1: Kaputtes fällt einzeln weg
  if(d.tr&&d.gla)z.tr=ATR()?ATR().ausStand(d.tr):d.tr;      // TR1: unlesbar beginnt leer
+ if(d.hf&&d.gla)z.hf=HFO()?HFO().ausStand(d.hf):d.hf;      // AP12: unlesbar beginnt leer
  if(d.ml&&d.gla)z.ml=MAL()?MAL().ausStand(d.ml):d.ml;      // ML1: unlesbar: leere Staffeleien; ließ sich die Datei nicht laden, bleibt alles unberührt
  if(d.td&&d.gla)z.td=DIE()?DIE().ausStand(d.td):d.td;      // TD1: unlesbar: leere Plätze; ließ sich die Datei nicht laden, bleibt alles unberührt
  if(d.ost&&d.gla)z.ost=OST()?OST().ausStand(d.ost):d.ost;      // MV7a: unlesbar beginnt neu (alle Rinder im Beastrium)

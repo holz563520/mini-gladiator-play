@@ -93,6 +93,9 @@ function naechstes(w,heim,tag,stufe,tot){var A=w&&w.A,k=heim&&typeof heim==='obj
  var o=big?gross(S,t/GROSS-1):gewoehnlich(S,stufe,n-1-Math.floor(n/FOLGE.length));if(!o)return null;
  return{art:art,tag:t,k:o.k,stufe:o.stufe,teilnehmer:feld(S.w,art,o.k,t,tot),plaetze:ARTEN[art].plaetze,weg:o.t,ansage:Math.max(0,t-Math.max(big?VORLAUF_GROSS:VORLAUF,Math.ceil(o.t/TAG))),sitz:o.sitz||0}}
 
-var P={AUS:AUS,TAKT:TAKT,GROSS:GROSS,WEIT:WEIT,WEIT_SITZ:WEIT_SITZ,WEIT_GROSS:WEIT_GROSS,VORLAUF:VORLAUF,VORLAUF_GROSS:VORLAUF_GROSS,ARTEN:ARTEN,naechstes:naechstes,_guete:guete};
+// AP12 (herausforderung.js): alle Arenen in so vielen Tagesreisen um den Heimatort, [{k, t (Ticks hin), stufe}]; heim = {k, m} wie bei naechstes
+function umkreis(w,heim,tage){var N=netz(w.A),S=N.heim;if(!S||S.k!==heim.k||S.m!==heim.m||S.w.seed!==w.seed>>>0)S=N.heim=neu({seed:w.seed>>>0,A:w.A},heim.k,heim.m);return inTagen(S,tage).map(function(a){return{k:a.k,t:a.t,stufe:a.stufe}})}
+
+var P={umkreis:umkreis,AUS:AUS,TAKT:TAKT,GROSS:GROSS,WEIT:WEIT,WEIT_SITZ:WEIT_SITZ,WEIT_GROSS:WEIT_GROSS,VORLAUF:VORLAUF,VORLAUF_GROSS:VORLAUF_GROSS,ARTEN:ARTEN,naechstes:naechstes,_guete:guete};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3TURNIERKAL=P;
 })(typeof self!=='undefined'?self:this);
