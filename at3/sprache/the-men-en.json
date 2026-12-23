@@ -1,0 +1,34 @@
+{
+ "hinweis": "GM6: The Men (ludus/men.js). {n} = Vorname, {t} = Körperteil, {k} = Klasse mit Artikel.",
+ "titel": "The Men",
+ "zurueck": "Back",
+ "zu": "Close everything",
+ "knopf": "The Men",
+ "zahl": "{n} on the payroll",
+ "zahl1": "1 on the payroll",
+ "keine": "Nobody lives here. The rats have applied.",
+ "platz": "Number {p}: {n}",
+ "braucht": {
+  "titel": "Needs you",
+  "annaehen": "{n}: sew on a new {t}?",
+  "operation": "{n}: operate on his {t}?",
+  "nachnaehen": "{n}: straighten his {t}?",
+  "klasse": "{n}: better as {k}?",
+  "spaeter": "Later",
+  "spaeterVon": "Ask me about {n} later"
+ },
+ "art": {"Soldat": "a Soldier", "Fernkämpfer": "a Marksman", "Assassine": "an Assassin"},
+ "rang": {
+  "titel": "Who picks first?",
+  "talent": "Talent", "kampf": "Fight value", "beide": "Both",
+  "satz": "Number 1 takes the best gear, then number 2. All by itself.",
+  "weniger": "{w} counts less", "mehr": "{w} counts more",
+  "lieb": "{n} always picks first", "an": "{n} picks first now. The others noticed.", "aus": "{n} waits his turn again.",
+  "undo": "Undo", "nein": "That did not work. Try again in a moment."
+ },
+ "filter": {"titel": "Show", "alle": "All", "Soldat": "Soldiers", "Fernkämpfer": "Marksmen", "Assassine": "Assassins", "verletzt": "Hurt", "neu": "Untested"},
+ "klasse": {"Soldat": "Soldier", "Fernkämpfer": "Marksman", "Assassine": "Assassin"},
+ "ungeprueft": "1 in ?",
+ "gesund": "Health {h} %",
+ "tut": {"bett": "In bed. Doctor’s orders.", "weg": "Out. Expected back in one piece.", "da": "Around here somewhere."}
+}

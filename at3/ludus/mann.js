@@ -19,7 +19,7 @@ var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]
 var SEITEN=['man','gear','talent','work','body'],UNDO_MS=8000,MAXFIG=3,HOCH=8;
 var SEITE_VON=[['.gu3knopf,.bo2k','gear'],['.asz,.nak,.khsSehen','talent'],['.klw,.trn,.ml4g,.td7gl','work'],['.gmkoerper','body']];
 var IC={man:'M9 2h6v7H9zM6 10h12v7h-3v5H9v-5H6z',gear:'M4 3h16v10l-3 5-5 3-5-3-3-5zM10 6h4v10h-4z',talent:'M10 2h4v5h7v4h-4v4h2v6h-4v-3h-6v3H5v-6h2v-4H3V7h7z',work:'M3 3h13v6h-4v13H8V9H3zM17 4h4v4h-4z',body:'M4 4h6v2h4V4h6v8h-3v4h-3v4h-4v-4H7v-4H4z'};
-var TX=null,P=null,BLATT=null,OFFEN=false,S={pid:0,seite:'man',unter:''},WEG=[],HER=null,O={},FIG=[],FNR=0,UHR=0,SIG='',GL=null,TIPP=-1e9,RUHT=null,UN=null,UNuhr=0,mess={auf:0,figMs:0,aufMs:0,fehler:''};
+var TX=null,P=null,BLATT=null,OFFEN=false,S={pid:0,seite:'man',unter:''},WEG=[],HER=null,HEIM=null,O={},FIG=[],FNR=0,UHR=0,SIG='',GL=null,TIPP=-1e9,RUHT=null,UN=null,UNuhr=0,mess={auf:0,figMs:0,aufMs:0,fehler:''};
 var ESC=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function t(k,w){var o=TX;k.split('.').forEach(function(x){o=o&&o[x]});return String(o==null?k:o).replace(/\{(\w+)\}/g,function(m,n){return w&&w[n]!=null?w[n]:m})}
 function M5(){return root.AT3MANNSEITEN||null}
@@ -31,8 +31,8 @@ function vor(p){return String(p&&p.name||'He').split(' ')[0]}
 function el(q){return P.querySelector(q)}
 function warne(x){mess.fehler=String(x&&x.message||x);if(root.console)console.warn('GM2:',x)}
 var BEREIT=root.fetch&&SKRIPT?root.fetch(BASIS+'../sprache/gladiatormenue-en.json'+VS).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j;return true}).catch(function(e){warne(e);return false}):Promise.resolve(false);
-// Reihenfolge wie in der Namensliste der Kaserne; GM6 setzt hier die Rangfolge ein
-function reihe(){var A=alle();return Object.keys(A).filter(function(i){return A[i]}).sort(function(a,b){var x=String(A[a].name),y=String(A[b].name);return x<y?-1:x>y?1:a-b}).map(Number)}
+// Reihenfolge der Rangfolge (GM6, men.js), bis sie da ist nach Namen
+function reihe(){var A=alle(),M=root.AT3MEN,Z=M&&M.reihe&&M.reihe(S.pid);if(Z&&Z.length)return Z;return Object.keys(A).filter(function(i){return A[i]}).sort(function(a,b){var x=String(A[a].name),y=String(A[b].name);return x<y?-1:x>y?1:a-b}).map(Number)}
 function nachbar(d){var R=reihe(),i=R.indexOf(S.pid);return R.length>1?R[(i+d+R.length)%R.length]:0}
 
 // ══════ Rahmen ══════
@@ -54,17 +54,19 @@ function verdraengt(){if(OFFEN&&!(darueber()&&root.performance.now()-TIPP<1500))
 function voll(){return !(root.matchMedia&&root.matchMedia('(min-width:900px) and (min-height:560px)').matches)}
 function ruhe(an){var v=an&&voll();D.documentElement.classList.toggle('gmvoll',!!v);if(v){if(RUHT)return;var U=root.L4U,I=U&&U.offen&&U.offen()?U.instanz():root.L4;if(I&&I.ruhe&&I.laeuft&&I.laeuft()){RUHT=I;I.ruhe(true)}}
  else if(RUHT){var R=RUHT,U2=root.L4U;RUHT=null;if(R===root.L4&&U2&&U2.offen&&U2.offen())return;R.ruhe(false)}}
+// heim() (GM6) = wohin Back am Ende führt, statt der Karte darunter
 // o: satz(pid) = was er gerade tut ('' = Tagesplan), wo(pid) = Ort der offenen Ansicht (Kulisse hinter dem Gesicht), seite. false = Menü nicht bereit, dann zeigt der Aufrufer seine alte Karte
 function auf(pid,o){pid=+pid;o=o||{};if(!TX||!kern()||!per(pid)||!bauen())return false;var t0=root.performance.now();
- if(OFFEN)WEG.push(kopie());else{herkunft();WEG=[];OFFEN=true;P.hidden=false;ruhe(true);UHR=setInterval(blick,1000);mess.auf++}
+ if(OFFEN)WEG.push(kopie());else{HEIM=o.heim||null;if(!HEIM)herkunft();WEG=[];OFFEN=true;P.hidden=false;ruhe(true);UHR=setInterval(blick,1000);mess.auf++}
  O=o;S={pid:pid,seite:SEITEN.indexOf(o.seite)>=0?o.seite:'man',unter:''};undoWeg();neuerMann();P.focus({preventScroll:true});mess.aufMs=root.performance.now()-t0;return true}
-function zu(){if(!OFFEN)return;OFFEN=false;P.hidden=true;clearInterval(UHR);undoWeg();WEG=[];HER=null;FNR++;blattWeg();ruhe(false)}
+function zu(){if(weg())ruhe(false)}
+function weg(){if(!OFFEN)return false;OFFEN=false;P.hidden=true;clearInterval(UHR);undoWeg();WEG=[];HER=null;HEIM=null;FNR++;blattWeg();return true}
 function kopie(){return{pid:S.pid,seite:S.seite,unter:S.unter,gear:S.gear||''}}
 function tief(){return S.unter||S.seite==='gear'&&String(S.gear||'').indexOf(':')>0}
 function gear(w){if(!OFFEN)return;if(w.indexOf(':')>0&&!tief()){geh({seite:'gear',unter:'',gear:w});return}if(w.indexOf(':')<0&&tief()&&WEG.length)WEG.pop();S.gear=w;zeige()}
 // Offene Karte, von der man kommt (Namensliste, Raum unter Tage): nur zudecken, Back deckt sie wieder auf
 function herkunft(){HER=null;var L=D.querySelectorAll('#ludus4 .l4rahmen>.l4karte');for(var i=L.length-1;i>=0;i--){var e=L[i];if(!e.hidden&&e.offsetParent&&e.dataset.id){HER={e:e,id:e.dataset.id,h:e.innerHTML};e.hidden=true;return}}}
-function zurueck(){var w=WEG.pop();if(!w){var h=HER;zu();if(h&&h.e.isConnected&&h.e.hidden&&h.e.innerHTML===h.h){h.e.dataset.id=h.id;h.e.hidden=false}return}
+function zurueck(){var w=WEG.pop();if(!w){var h=HER,hm=HEIM;if(hm){weg();hm();return}zu();if(h&&h.e.isConnected&&h.e.hidden&&h.e.innerHTML===h.h){h.e.dataset.id=h.id;h.e.hidden=false}return}
  if(!per(w.pid)){zurueck();return}var mann=w.pid!==S.pid;S=w;if(mann)neuerMann();else zeige()}
 function geh(w){WEG.push(kopie());Object.assign(S,w);zeige()}
 function klick(e){var b=e.target.closest&&e.target.closest('[data-gm]');if(!b||!P.contains(b))return;var a=b.dataset.gm;
@@ -149,5 +151,5 @@ function stil(){if(D.getElementById('gm2Css'))return;var c=D.createElement('styl
  // PC und Tafel: Blatt rechts, das Spielfeld bleibt zu sehen
  '@media (min-width:900px) and (min-height:560px){#gm:not([hidden]){inset:8px 8px 8px auto;width:460px;border:3px solid var(--rand);box-shadow:0 0 0 3px var(--nacht);padding:0}#gm .gmbuehne{height:clamp(220px,34vh,310px)}}';D.head.appendChild(c)}
 
-root.AT3MANN={bereit:BEREIT,auf:auf,zu:zu,zurueck:zurueck,offen:function(){return OFFEN},unter:unter,geh:function(w){if(OFFEN)geh(w)},t:t,kampf:kampf,melde:function(s){if(OFFEN)melde(s)},vorher:vorher,geaendert:geaendert,angebot:angebot,gear:gear,SEITE_VON:SEITE_VON,mess:mess,lage:function(){return{pid:S.pid,seite:S.seite,unter:S.unter,gear:S.gear||'',weg:WEG.length,reihe:reihe(),undo:!!UN}}};
+root.AT3MANN={bereit:BEREIT,auf:auf,zu:zu,zurueck:zurueck,offen:function(){return OFFEN},unter:unter,geh:function(w){if(OFFEN)geh(w)},t:t,kampf:kampf,melde:function(s){if(OFFEN)melde(s)},vorher:vorher,geaendert:geaendert,angebot:angebot,gear:gear,SEITE_VON:SEITE_VON,mess:mess,ruhe:ruhe,texte:function(){return TX},lage:function(){return{pid:S.pid,seite:S.seite,unter:S.unter,gear:S.gear||'',weg:WEG.length,reihe:reihe(),undo:!!UN}}};
 })(typeof self!=='undefined'?self:this);

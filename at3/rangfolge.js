@@ -113,10 +113,15 @@ function klasse(z,I,pid,R){var E=z.wk.gm,A=E&&E.a[pid];if(!A)return;for(var p in
 function vergiss(wk,lebt){var E=wk.gm;if(!E)return;for(var k in E.l)if(!lebt(k))delete E.l[k];for(k in E.a)if(!lebt(k))delete E.a[k]}
 
 // ── Auskunft (gladiatoren.js daten {rang:1}): Einstellung und Leute von oben nach unten ──
+// neu, fehlt, narbe (GM6, Needs you): in den letzten drei Tagen geprüft; fehlendes Glied; schlimmster Dauerschaden ab 10 (von höchstens 40). Nur bei Bekannten, die da sind.
 // punkte, talent, kampfwert = null bei Fragezeichen; lieb, zu (ganze Rüstung) 0|1; art {platz:Waffenart}, wartet {platz:Waffenart} = gesperrt, aber noch keine bekommen; weg = unterwegs
+var STUECKE=['rua','lua','rt','lt','rfa','lfa','rsh','lsh','rh','lh','rf','lf'],NARBE=10,NEUTAGE=3;
+function anliegen(z,e,fort){var r={},B=e.g.body||{},m=NARBE,k,d=Math.floor(z.tick/TAG);if(e.u||fort)return r;if((z.kh&&z.kh.g||[]).some(function(x){return x[0]===e.id&&x[2]===1&&d-x[1]<NEUTAGE}))r.neu=1;
+ for(var i=0;i<STUECKE.length;i++)if(B[STUECKE[i]]&&B[STUECKE[i]].missing){r.fehlt=STUECKE[i];break}
+ for(k in B)if(!B[k].missing&&+B[k].chronic>=m){m=+B[k].chronic+.001;r.narbe=k}return r}
 function auskunft(z,I){var wk=z.wk,E;if(AUS||!wk||!z.gla)return null;E=wk.gm||neu();return{m:E.m,x:E.x,y:E.y,tw:E.tw,leute:ordnung(z,false).map(function(e,i){var A=E.a[e.id]||{},T=wk.trag[e.id]||{},W={},p,s;
  for(p in A){s=T[p]&&I.idx(wk).get(T[p]);if(!s||s.def!==A[p])W[p]=A[p]}
- return{pid:e.id,platz:i+1,punkte:e.p,talent:e.u?null:talent(e.g),kampfwert:e.u?null:kampfwert(e.g),lieb:E.l[e.id]?1:0,unb:e.u?1:0,art:Object.assign({},A),wartet:W,zu:rueZu(wk,I,e.id),weg:weg(z,I,e.id)?1:0}})}}
+ var fort=weg(z,I,e.id);return Object.assign({pid:e.id,platz:i+1,punkte:e.p,talent:e.u?null:talent(e.g),kampfwert:e.u?null:kampfwert(e.g),lieb:E.l[e.id]?1:0,unb:e.u?1:0,art:Object.assign({},A),wartet:W,zu:rueZu(wk,I,e.id),weg:fort?1:0},anliegen(z,e,fort))})}}
 
 // ── Fingerabdruck und Spielstand ──
 function txt(f,s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}

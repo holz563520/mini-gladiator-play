@@ -79,7 +79,8 @@ function gladiatoren(){var L=root.L4LEUTE&&root.L4LEUTE.liste?root.L4LEUTE.liste
  L.forEach(function(f){var z=per[f.id]||{};a.push({id:f.id,name:f.name,x:f.x,fy:f.fy,hp:z.hp,ruht:z.ruht})});
  if(!a.length)for(var id in per){var z=per[id];if(z)a.push({id:+id,name:z.name||('#'+id),hp:z.hp,ruht:z.ruht})}
  a.sort(function(p,q){return String(p.name)<String(q.name)?-1:1});return a}
-function listeHtml(){var a=gladiatoren();if(!a.length)return '<p class="leise">'+ESC(tx('gladiatoren.leer'))+'</p>';
+function listeHtml(id){var a=gladiatoren(),GM=root.AT3MEN;if(GM&&GM.da()&&a.length){AKTIV.m={tun:function(){GM.auf({heim:function(){karte(id,false)}})}};return GM.knopf(a.length,'data-sf8="m"')}      // GM6: The Men (men.js) statt der Namensliste
+ if(!a.length)return '<p class="leise">'+ESC(tx('gladiatoren.leer'))+'</p>';
  var h='<p class="leise">'+ESC(a.length===1?tx('gladiatoren.kopf1'):fuell(tx('gladiatoren.kopf'),{n:a.length}))+' '+ESC(tx('gladiatoren.tippen'))+'</p><div class="sf8liste">';
  a.forEach(function(p){h+='<button class="sf8gl" data-sf8gl="'+ESC(p.id)+'"><span>'+ESC(p.name)+'</span><span class="leise">'+(p.hp!=null?ESC(fuell(tx('gladiatoren.hp'),{p:Math.round(p.hp)})):'')+(p.ruht?' · '+ESC(tx('gladiatoren.liegt')):'')+'</span></button>'});
  return h+'</div>'}
@@ -96,7 +97,7 @@ function karte(id,unten){var e=kartEl(),o=L4.ortVon(id);if(!e||!o||!TX)return fa
  var T=tx('orte.'+id)||{},z=unten?null:oeffner(id),h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(o.name)+'</b>'+(o.sub?'<br><span class="leise">'+ESC(o.sub)+'</span>':'')+
   (o.sign?'<p class="l4schild">“'+ESC(o.sign)+'”</p>':'')+(o.tafel?'<p class="l4tafel">'+ESC(o.tafel)+'</p>':'');
  if(unten)h+='<p class="leise">'+ESC(T.unten||tx('untenZu','The way down is still boarded up.'))+'</p>';
- else if(z&&z.liste)h+=listeHtml();
+ else if(z&&z.liste)h+=listeHtml(id);
  else{var zeile=z?T.offen:(o.oeffne&&tx('zu.'+o.oeffne))||T.bald;if(zeile)h+='<p class="leise">'+ESC(zeile)+'</p>'}   // offen: Ansicht da; sonst Grund oder Spruch
  var kn='';if(z&&z.knopf){AKTIV.a=z;kn+='<button class="knopf klein '+(z.klasse||'')+'"'+(z.klasse?'':' data-sf8="a"')+'>'+ESC(z.text||tx('knopf.'+z.knopf))+'</button> '}
  if(o.unten&&!unten)kn+='<button class="knopf klein l4unten">'+ESC(T.hinein||tx('knopf.unten'))+'</button>';
