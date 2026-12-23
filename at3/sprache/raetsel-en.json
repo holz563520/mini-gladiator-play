@@ -1,0 +1,53 @@
+{
+ "_info": "BO5 Die Rätsel der Boss-Geschichte (BOSSE_FAHRPLAN.md): alle Texte der Tafel ludus/raetsel-tafel.js, englisch, Vorschläge (Regel 11). Platzhalter in geschweiften Klammern. Hinweise müssen eindeutig bleiben, Witz nur dahinter.",
+ "zu": "Leave", "fertig": "Close", "warte": "Hold your breath …", "fehler": "Nobody answered. Try again.", "weg": "ruled out", "einmal": "You get one answer.", "notizen": "What you know", "tippe": "Tap one to choose.",
+ "bettler": {
+  "titel": "Who Is the King?", "frage": "Five beggars at your gate. One of them owns the other four. Tap them for a closer look.",
+  "knopf": "Name {name}", "leer": "Name the King", "richtig": "He stops begging mid-sentence. “Fine. What gave me away?”", "falsch": "That was a real beggar. He was nice, too.",
+  "platz": "Seat {n}", "unbekannt": "?",
+  "felder": {"hands": "Hands", "bowl": "Bowl", "shoes": "Shoes", "supper": "Supper"},
+  "werte": {"clean": "clean", "dirty": "dirty", "full": "full", "empty": "empty", "new": "new", "holes": "holes", "meat": "meat", "bread": "bread"},
+  "saetze": {
+   "hands": "“The King has never worked a day. His hands are clean.”", "bowl": "“The King never gives change. His bowl is full.”", "shoes": "“The King gets carried. His shoes are new.”", "supper": "“The King does not touch bread. Bread is for subjects.”",
+   "end": "“The King never sits at either end. He has people for that.”", "middle": "“The King never takes the middle seat. That is where people aim.”", "beside": "“The King never sits right next to {name}. Nobody does twice.”", "left": "“From where you stand, the King sits somewhere left of {name}.”"},
+  "sprueche": ["Spare a coin? Spare two, I have a friend.", "I used to be a lanista.", "God bless you. Whichever one you can afford.", "I am not looking at your purse. I am looking at where it was.", "My other leg is at home.", "It is not the hunger. It is the company.", "You have a kind face. Somebody should fix that.", "I take payment in soup."],
+  "namen": {"lefty": "Lefty", "mumbles": "Mumbles", "oldpia": "Old Pia", "crumb": "Crumb", "soot": "Soot", "knuckle": "Knuckle", "gristle": "Gristle", "nettie": "Nettie", "wheeze": "Wheeze", "barnaby": "Barnaby", "twig": "Twig", "dregs": "Dregs"}
+ },
+ "melodie": {
+  "titel": "The Tune", "frage": "Play the five notes that send the rats home. A rat has eaten one of them.",
+  "knopf": "Whistle it", "leer": "Five notes needed", "richtig": "The rats turn round. All of them. At once.", "falsch": "More rats. They seem pleased with you.",
+  "zettel": "The slip, as Wim whistles it", "deine": "What you will play", "zurueck": "Undo", "biss": "eaten", "ton": "Note {name}",
+  "saetze": {"back": "“Forwards they come. Backwards they go home.”", "once": "“Five different notes. I never whistle one twice.”", "same": "“The eaten note was the same as the {platz} note on this slip.”"},
+  "platz": ["first", "second", "third", "fourth", "fifth"]
+ },
+ "becher": {
+  "titel": "Four Goblets", "frage": "Three are poisoned, one is safe. Every goblet has a label. Nella is watching your hand, not your face.",
+  "knopf": "Drink from {name}", "leer": "Choose a goblet", "richtig": "It is wine. Bad wine, but only wine.", "falsch": "It tastes of almonds. She takes your cup and folds the napkin.",
+  "saetze": {"one": "“Exactly one of the four labels is true. The rest are manners.”"},
+  "selbst": {"yes": "I am the safe one.", "not": "I would not drink from me."},
+  "sagt": {"yes": "The {a} one is safe.", "not": "It is not the {a} one.", "or": "It is {a} or {b}."},
+  "namen": {"gold": "Gold", "silver": "Silver", "clay": "Clay", "horn": "Horn", "bone": "Bone", "tin": "Tin", "glass": "Glass", "wood": "Wood"}
+ },
+ "faehrten": {
+  "titel": "Four Trails", "frage": "Four trails leave the clearing. One leads to Harl. The others lead to a hole with opinions.",
+  "knopf": "Follow {name}", "leer": "Choose a trail", "richtig": "Fresh smoke, a wet dog, and somebody grunting. This is him.", "falsch": "The ground was very convincing, right up to the end.",
+  "name": "Trail {n}",
+  "werte": {"depth": {"deep": "Deep prints", "shallow": "Shallow prints"}, "hole": {"yes": "A hole at each step", "no": "No holes"}, "hounds": {"under": "Boots on top of paws", "over": "Paws on top of boots"}, "stride": {"long": "Long strides", "short": "Short strides"}, "sow": {"yes": "Hooves alongside", "no": "No hooves"}},
+  "saetze": {"depth": "“Harl is heavy. He sinks in deep.”", "hole": "“He leans on his spear every step.”", "hounds": "“He treads on his hounds' tracks.”", "stride": "“He takes long strides. Slow ones.”", "sow": "“Mother walks beside him. On hooves.”"}
+ },
+ "lieferbuch": {
+  "titel": "The Delivery Book", "frage": "Four cellars, four deliveries. In which one does Gorb really work? He writes down everything. It is his only honest habit.",
+  "knopf": "Raid the {name}", "leer": "Choose a cellar", "richtig": "The door is warm. Somebody inside is humming and sharpening.", "falsch": "Four apprentices, one pig, no Gorb. Now he knows you can read.",
+  "spalten": {"keller": "Cellar", "pigs": "Pigs", "goats": "Goats", "pounds": "Sausage"}, "pfund": "{n} lb",
+  "saetze": {"pig": "“One pig makes at most {zahl} pounds of sausage.”", "goat": "“One goat makes at most {zahl} pounds.”", "more": "“Find the cellar with more sausage than its animals can make. The rest was not an animal.”"},
+  "namen": {"tannery": "Tannery", "mill": "Mill", "river": "River", "chapel": "Chapel", "brewery": "Brewery", "school": "School", "bathhouse": "Bathhouse", "townhall": "Town Hall"}
+ },
+ "zeugen": {
+  "titel": "Who Is Lying?", "frage": "Somebody stole {beute}. It was one of these three, and all three have an opinion.",
+  "knopf": "Accuse the {name}", "leer": "Accuse somebody", "richtig": "A crumb falls out of a sleeve. The court is disappointed.", "falsch": "Wrong. The court thanks you for your confidence.",
+  "beute": ["the condemned man's last meal", "the condemned man's pudding", "the headsman's lunch", "the judge's second breakfast", "the pie meant for the funeral", "the ham kept as evidence"],
+  "saetze": {"one": "“Exactly one of the three is telling the truth. That is above average.”"},
+  "selbst": {"not": "It wasn't me."}, "sagt": {"yes": "The {a} did it.", "not": "It wasn't the {a}."},
+  "namen": {"baker": "Baker", "sexton": "Sexton", "widow": "Widow", "barber": "Barber", "chandler": "Chandler", "gravedigger": "Gravedigger", "fishwife": "Fishwife", "clerk": "Clerk", "cook": "Cook", "locksmith": "Locksmith"}
+ }
+}
