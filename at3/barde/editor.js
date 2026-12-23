@@ -3,7 +3,7 @@
 // Gerechnet wird vor dem Auftritt (AT3GESANG.bereite), solange warten die drei. Kein Spielstand, kein Weltkern.
 (function(){
 'use strict';
-var V='a80dd678',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius'};
+var V='2a6352d9',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius'};
 var THEMA={lanista:'Über den Lanista',freiheit:'Freiheit',hunger:'Hunger',schlaf:'Schlaf',pfahl:'Der Pfahl',arena:'Arena'};
 var KLANG={spott:'Spottlied',trauer:'Trauerlied',marsch:'Siegesmarsch',klage:'Klage',freiheit:'Freiheitslied',wiege:'Schlaflied',seemann:'Shanty, flott','seemann-blau':'Shanty, betrunken',western:'Western, langsam',westerngalopp:'Western, Galopp',choral:'Mönchsgesang mit Beat','choral-still':'Mönchsgesang ohne Beat','choral-loeffel':'Mönchslied, Klage','choral-gebote':'Mönchslied, prächtig','choral-fasten':'Mönchslied, düster','choral-wunder':'Mönchslied, ganz leise','choral-beichte':'Mönchslied, Prozession',
  'wild-techno':'Techno, hart','wild-techno-albern':'Techno, albern','wild-rock':'Rock','rap-battle':'Rap-Battle, lässig','rap-battle-albern':'Rap-Battle, albern','rap-star':'Hip-Hop, tiefer Bass','rap-sieg':'Hip-Hop, Sieg','rap-niederlage':'Hip-Hop, Niederlage','rap-alltag':'Hip-Hop, Alltag',tausch:'Tauschtanz',vinum:'Tavernenlied, lateinisch',quid:'Pompöser Marsch, lateinisch',via:'Ballade, lateinisch','satz-luna':'Nachtlied, voller Klang','satz-luna-still':'Nachtlied, schlicht','satz-vox':'Chor, nur Stimmen','satz-vox-bordun':'Chor mit Bordun','satz-cras':'Tanzlied, sanfter Beginn','satz-cras-tanz':'Tanzlied, gleich voller Tanz'};
