@@ -1,6 +1,6 @@
 // WAS DIE DATEI TUT: Kampf mit wilden Tieren ansehen (AT3 Schritt TF4b, TIERFANG_FAHRPLAN.md), self.AT3FANGKAMPF. Notausschalter ?tf4b=0, ?tf4=0, ?tf=0 (an = false, oeffne lehnt mit „off“ ab).
 // Auf der Spielseite (braucht kampfanschluss.js, fangplatz.js, fangtier.js):
-//   auftrag({id, seed, trupp:[Kämpfer, der erste ist der Lockvogel], tiere:[Kämpfer aus AT3Kampf.fangtier, wahlweise mit skulls und kennung, w, hp, alter, weib aus kern.suche() fürs Tierbuch], platz: Beschreibung aus fangplatz.js, titel, rabies, fernrohr:false = ohne}) → Kampfauftrag
+//   auftrag({id, seed, trupp:[Kämpfer, der erste ist der Lockvogel], tiere:[Kämpfer aus AT3Kampf.fangtier, wahlweise mit skulls und kennung, w, hp, alter, weib aus kern.suche() fürs Tierbuch], platz: Beschreibung aus fangplatz.js, titel, rabies, fernrohr:false = ohne, netz:true = Leihnetz von Rabies (TF13)}) → Kampfauftrag
 //   oeffne(auftrag, {v, pause, weiter}) → Promise {auftrag, wahl:'angriff'|'weiter'|'heim'}; bei 'angriff' dazu alles wie KA.rechne und ausgang (fangtier.js ausgang: {a, tiere:[{key, a, ko}]}), rueckzug.
 //   nur(auftrag, v) → dasselbe ohne Bild („nur Ergebnis“, Kampfkern). Der Lockvogel kämpft unbewaffnet, seine Ausrüstung steht im Ergebnis wieder bei ihm. Gebucht wird hier nichts (TF8, TF9). Schließt jemand das Fernrohr von außen, lehnt oeffne mit „closed“ ab.
 // Im Kampffenster (kampffenster.js, Modus 'fang'): start(auftrag, K). Erst Platz und Tier laden, dann das Fernrohr (fernrohr.js TF4a; fehlt es, gleich Kampf), Nahaufnahmen und Platzbild laden derweil,
@@ -21,7 +21,8 @@ function bewaffnung(men){return{stumpf:!men.length||men.some(function(g){var w=w
 // ---------- Spielseite ----------
 A.auftrag=function(o){var T=o.trupp||[],W=o.tiere||[],platz=kopie(o.platz);if(platz.g>1&&!G.AT3FANGPLATZ.karte(platz))platz.k=0;      // Kartendatei hier nicht geladen (FP.lade(platz)): Hindernisse der alten Machart, dann überall auch deren Bild
  if(!T.length||T.length>10)throw new Error('fangkampf: 1 bis 10 Mann, nicht '+T.length);if(!W.length||W.length>3)throw new Error('fangkampf: 1 bis 3 Tiere, nicht '+W.length);
- var b=bewaffnung(T.slice(1).map(function(k){return k.g})),blau=T.map(function(k,i){if(i)return{kaempfer:k,reihe:'front'};var c=Object.assign({},k,{g:kopie(k.g)});c.g.enemyGear=kopie(LEER);c.g.hfBait=true;return{kaempfer:c,reihe:'front'}}),
+ var b=bewaffnung(T.slice(1).map(function(k){return k.g}));if(o.netz)b.net=true;      // TF13: Leihnetz von Rabies, zählt nur beim Fangen, nicht als Waffe
+ var blau=T.map(function(k,i){if(i)return{kaempfer:k,reihe:'front'};var c=Object.assign({},k,{g:kopie(k.g)});c.g.enemyGear=kopie(LEER);c.g.hfBait=true;return{kaempfer:c,reihe:'front'}}),
   a=G.AT3Kampf.auftrag(o.id,o.seed==null?hash(o.id):o.seed,{blau:blau,rot:W.map(function(k){return{kaempfer:k,reihe:'front'}})},o.titel||'The wilds',{hindernisse:G.AT3FANGPLATZ.hindernisse(platz),g:platz.g});
  a.modus='fang';a.platz=platz;a.fang={net:b.net,stumpf:b.stumpf,q:a.id};a.lock={key:String(T[0].id),gear:T[0].g.enemyGear?kopie(T[0].g.enemyGear):null};
  a.tiere=W.map(function(k){var t={id:k.id,name:k.name,art:k.art,klasse:k.klasse,sorte:k.sorte,skulls:k.skulls||0};['kennung','w','hp','alter','weib'].forEach(function(n){if(k[n]!=null)t[n]=k[n]});return t});if(o.rabies)a.rabies=o.rabies;if(o.fernrohr===false)a.ohneFernrohr=1;return a};

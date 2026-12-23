@@ -34,6 +34,8 @@ function mannschaft(o){var L=(o.trupp||[]).slice(0,10).map(function(e){return e.
 function anfuehrer(M){return M[1]||M[0]||null}
 function vorname(g){return String(g&&g.name||'Somebody').split(' ')[0]}
 function schaedel(t){return kl((t.skulls|0)||1,1,5)}
+var RIND=/[?&]tf(13)?=0(?![0-9])/.test(root.location&&root.location.search||'')?0:1;      // TF13: Rinder stehen einen ☠ höher da, als ihre Gefahr sagt (suchtrupp.js). Das Urteil rechnet mit echt
+function echtVon(t,a,k){if(k!=='rind')return schaedel(t);var F=root.AT3FANGTIER,v=t.w&&a&&F?F.vonTier(k,a,t,t.seed):null;return v?v.skulls:Math.max(1,schaedel(t)-RIND)}
 
 // ── Urteil: Kampfkraft des Trupps gegen das, was die Art im Kampf wirklich braucht ──
 // kraft: viele zählen mehr als ihre Summe (n^1,5), Kampfwert 61 (Stufe 2) = 1 je Mann. BEDARF = Kraft, bei der es gegen ein mittleres Tier der Art halbe-halbe steht, gemessen mit
@@ -42,7 +44,7 @@ var BEDARF={wolf:1.6,polarwolf:1.3,baer:6.1,grizzly:12,gobibaer:2.5,kragenbaer:2
  STEIL=3,JE_KLASSE={hund:2,wolf:2,baer:6,rind:6,katze:3},STADTHUND=[.29,.53,.78,.94,1.78];      // TF9: Hunde aus Rabies' Gerüchten (ohne Kennung) je ☠, gemessen mit tools/tf9-urteil.cjs
 function kraft(kw){var s=0,n=0;kw.forEach(function(k){var x=Math.pow(Math.max(5,k)/61,2.5);s+=x;n+=Math.min(1,x*2)});return s*Math.sqrt(Math.max(1,n))}
 function chance(k,b){return 1/(1+Math.pow(b/Math.max(.01,k),STEIL))}
-function bedarf(o,tiere){var s=0;tiere.forEach(function(t){var b=Object.prototype.hasOwnProperty.call(BEDARF,t.kennung)?BEDARF[t.kennung]:!t.kennung&&klasseVon(o,t)==='hund'?STADTHUND[schaedel(t)-1]:(JE_KLASSE[klasseVon(o,t)]||4)*schaedel(t)/3;s+=b*Math.pow(kl(t.hp==null?100:t.hp,10,100)/100,1.2)*(1+.12*kl(schaedel(t)-(t.gefahr||schaedel(t)),-1,2))});return s*Math.sqrt(tiere.length)}
+function bedarf(o,tiere){var s=0;tiere.forEach(function(t){var b=Object.prototype.hasOwnProperty.call(BEDARF,t.kennung)?BEDARF[t.kennung]:!t.kennung&&klasseVon(o,t)==='hund'?STADTHUND[schaedel(t)-1]:(JE_KLASSE[klasseVon(o,t)]||4)*schaedel(t)/3;s+=b*Math.pow(kl(t.hp==null?100:t.hp,10,100)/100,1.2)*(1+.12*kl((t.echt||schaedel(t))-(t.gefahr||t.echt||schaedel(t)),-1,2))});return s*Math.sqrt(tiere.length)}
 // 0 aussichtslos … 4 leicht. Der Lockvogel ist unbewaffnet und zählt nur ein Viertel
 function urteil(o,macht){var M=mannschaft(o),kw=M.map(function(e,i){var k=macht(e.g)||40;return i===0&&M.length>1?k*.57:k}),c=M.length?chance(kraft(kw),bedarf(o,o.tiere)):0;return{c:c,stufe:c>=.93?4:c>=.7?3:c>=.4?2:c>=.12?1:0}}
 // Zwei Linsen wie im Fernglas von 1.0; am Handy hochkant dieselbe Maske auf kleinerer Fläche (Maße wie wegfernrohr.js)
@@ -59,7 +61,7 @@ function texter(TX){TX=TX||NOT;var t=function(k,w){return String(TX[k]!=null?TX[
  t.notiz=function(x){return t(t.hat('notiz.'+x.kennung)?'notiz.'+x.kennung:'notiz.klasse.'+x.klasse)};return t}
 
 // ── Laden: nur die Zeichner der Klasse, jede Datei einmal ──
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),geholt={},merk={},V='a1e27756';
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),geholt={},merk={},V='a7a87154';
 function voll(o){return!!o&&Object.keys(o).length>0}
 var DA={hund:function(){return root.DOG&&root.DOG.draw},'at3/hundenamen':function(){return root.AT3HUNDENAMEN},baer:function(){return root.BAER&&root.BAER.draw},'baer-koepfe':function(){return voll(root.BAER&&root.BAER.HEADS)},stier:function(){return root.STIER&&root.STIER.draw},'stier-koepfe':function(){return voll(root.STIER&&root.STIER.HEADS)},
  'stier-zug':function(){return root.STIER&&root.STIER.Z&&root.STIER.Z.drawCart},katze:function(){return root.KATZE&&root.KATZE.draw},'katze-koepfe':function(){return voll(root.KATZE&&root.KATZE.HEADS)},'baer-sound':function(){return root.BAER&&root.BAER.audio},'stier-sound':function(){return root.STIER&&root.STIER.audio},'katze-sound':function(){return root.KATZE&&root.KATZE.audio},'hund-sound':function(){return root.DOG&&root.DOG.audio}};
@@ -79,7 +81,7 @@ function ton(kl0,art,D0){var M=root.MG;if(!M||!M.s||!M.s.options||M.s.options.so
 // ── Tiere: dieselben Daten wie im Kampf. ARTEN = Beschreibungen aus dem Tierkatalog (Kennung → Art) ──
 function daten(t,art,klasse){if(t.kaempfer&&(t.kaempfer.g||t.kaempfer.breed))return kopie(t.kaempfer.g||t.kaempfer);var FT=root.AT3FANGTIER,k=t.klasse||klasse,w=t.stufe==null&&t.w&&art?FT.vonTier(k,art,t,t.seed):null,S=((root.AT3FANGART||{})[FT.NAME[k]]||{}).sorten||{};
  return FT.erzeuge({klasse:k,sorte:Object.prototype.hasOwnProperty.call(S,t.kennung)?t.kennung:t.sorte||t.kennung,seed:t.seed,stufe:w?w.stufe:t.stufe}).g}
-function steckbrief(o,ARTEN,ohneBild){return(o.tiere||[]).slice(0,3).map(function(t){var a=ARTEN[t.kennung]||null,x={kennung:t.kennung||'',klasse:klasseVon(o,t),name:t.name||a&&a.name||'',info:t.info||a&&a.info||'',gefahr:a&&a.gefahr||0,skulls:schaedel(t),hp:t.hp==null?100:t.hp,alter:t.alter|0,w:t.w||null,D:null};
+function steckbrief(o,ARTEN,ohneBild){return(o.tiere||[]).slice(0,3).map(function(t){var a=ARTEN[t.kennung]||null,x={kennung:t.kennung||'',klasse:klasseVon(o,t),name:t.name||a&&a.name||'',info:t.info||a&&a.info||'',gefahr:a&&a.gefahr||0,skulls:schaedel(t),echt:echtVon(t,a,klasseVon(o,t)),hp:t.hp==null?100:t.hp,alter:t.alter|0,w:t.w||null,D:null};
  try{x.D=daten(t,a,o.klasse)}catch(e){if(!ohneBild)throw e}if(!x.name)x.name=x.D&&x.D.breedName||'Something';return x})}
 function werte(x){if(x.w)return['kraft','tempo','ausdauer','wild','gehorsam'].map(function(k,i){return[k,+x.w[i]||0]});var s=x.D&&x.D.stats;return s?['kraft','tempo','ausdauer','wild','mut'].filter(function(k){return s[k]!=null}).map(function(k){return[k,s[k]]}):[]}
 
@@ -220,7 +222,7 @@ function zeige(o){if(offen)offen.schluss(null);
    function auf(x){seite.textContent='';if(TIERE.length>1){var R=el('div','tiere');TIERE.forEach(function(y){var b=knopf('',(y.name.length<13||TIERE.length<3?y.name+' ':'')+'☠'.repeat(y.skulls),function(){auf(y);if(sz)sz.ziel({f:sz.T.find(function(f){return f.s===y})})});b.setAttribute('aria-pressed',String(y===x));b.setAttribute('aria-label',y.name+', '+t('gefahr',{n:y.skulls}));R.appendChild(b)});seite.appendChild(R)}seite.appendChild(eintrag(x))}
    // Der Finger wandert im Verzeichnis zur richtigen Zeile, dann schlägt sich die Seite auf. Antippen blättert sofort weiter
    var I=haupt&&verzeichnis(haupt,ARTEN)||[],still=root.matchMedia&&root.matchMedia('(prefers-reduced-motion:reduce)').matches;
-   if(I.length>1&&!still&&sz){var ul=el('ul','idx');I.forEach(function(a){var li=el('li','',a.name),k=el('i','','☠'.repeat(Math.max(1,a.gefahr)));li.appendChild(k);li.dataset.k=a.id;ul.appendChild(li)});ul.insertAdjacentHTML('beforeend',FINGER);seite.appendChild(el('p','',t('buch.blaettern',{name:vorname(chef&&chef.g)})));seite.appendChild(ul);
+   if(I.length>1&&!still&&sz){var ul=el('ul','idx');I.forEach(function(a){var li=el('li','',a.name),k=el('i','','☠'.repeat(kl((a.gefahr|0)+(haupt.klasse==='rind'?RIND:0),1,5)));li.appendChild(k);li.dataset.k=a.id;ul.appendChild(li)});ul.insertAdjacentHTML('beforeend',FINGER);seite.appendChild(el('p','',t('buch.blaettern',{name:vorname(chef&&chef.g)})));seite.appendChild(ul);
     var hit=Array.prototype.find.call(ul.children,function(e){return e.dataset&&e.dataset.k===haupt.kennung}),fg=ul.querySelector('.finger'),stelle=function(e){fg.style.transform='translate(0,'+(e.offsetTop+e.offsetHeight/2-9)+'px)'},weiter=function(){if(seite.contains(ul))auf(haupt)};stelle(ul.children[0]);
     uhren.push(setTimeout(function(){stelle(hit)},350),setTimeout(function(){hit.classList.add('hit')},950),setTimeout(weiter,1500));buch.onclick=function(){buch.onclick=null;weiter()}}
    else if(haupt)auf(haupt);

@@ -22,7 +22,7 @@ function karte(P,o){var t=o.t,esc=o.esc,X=o.txt||{},name=X[P.kartei+'.name']||P.
  for(var i=0;i<zeilen.length;i++)h+='<br>'+esc(zeilen[i]);
  h+='<br><span class="'+(P.zustand?'schlecht':'leise')+'">'+esc(zu)+'</span><br>'+esc(wz)+'<br><span class="leise">'+her+'</span>';
  if(beute)h+='<br>'+esc(t('tier.p.beute',{l:beute}));
- h+='<br>'+esc(t('tier.p.wert',{n:P.lebend}))+' · '+esc(t('tier.p.gefahr.'+Math.max(0,Math.min(5,P.gefahr|0))));
+ h+='<br>'+esc(t('tier.p.wert',{n:P.lebend}))+' · '+esc(t('tier.p.gefahr.'+Math.max(0,Math.min(5,(P.gefahr|0)+(P.quelle&&P.quelle.datei==='stier.js'&&!/[?&]tf(13)?=0(?![0-9])/.test(location.search)?1:0)))));
  if(info)h+='<br><span class="leise">'+esc(info)+'</span>';
  return{html:h,sprich:name+'. '+zu}}
 window.AT3TIERPROFIL={karte:karte,WERTE:WERTE};

@@ -11,7 +11,7 @@
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports;if(!NODE&&root.AT3SUCHLAUF)return;
-var AUS=/[?&]tf(8|3a?)?=0(?![0-9])/.test(root.location&&root.location.search||'');
+var AUS=/[?&]tf(8|3a?)?=0(?![0-9])/.test(root.location&&root.location.search||''),NETZ=!/[?&]tf(13)?=0(?![0-9])/.test(root.location&&root.location.search||'');      // NETZ (TF13): Rabies gibt jedem Suchtrupp ein Netz mit
 var FUND=3,WARTE=8000,BLICK=500,TAG=12000,MERK='at3-suchlauf';
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 
@@ -26,6 +26,8 @@ function tier(k,t){var r=Object.assign({},k,{id:'w'+t.id});['kennung','skulls','
 function mannschaft(d){var L=d.kader.slice().sort(function(a,b){return(b.pid===d.bait?1:0)-(a.pid===d.bait?1:0)});
  return L.map(function(k){var h=k.her&&k.her.name&&k.her.ortId!=null?k.her:{art:'schule',ortId:0,name:'The Ludus'},b=k.geb&&k.geb.name&&k.geb.ortId!=null?k.geb:{ortId:h.ortId,name:h.name};
   return{id:String(k.g.id),name:k.g.name,art:'human',herkunft:{art:h.art||'stadt',ortId:h.ortId,name:h.name},geburtsort:b,g:k.g}})}
+// Alles für fangkampf.js auftrag(): d = kern.suche(), L = Kämpfer aus AT3Kampf.fangtier. Gleicher Fund = gleicher Kampf
+function kampfwunsch(d,L,P){return{id:'suche-'+schluessel(d),trupp:mannschaft(d),tiere:L.map(function(k,i){return tier(k,d.fund.tiere[i])}),platz:P,titel:'Search party',netz:NETZ}}
 // Kampfergebnis (fangkampf.js) → Befehl suchErgebnis. Bewusstlos und gefangen ist kein Kill
 function befehl(q,erg,KA){var U={},nach={};erg.einheiten.forEach(function(u){U[u.key]=u});erg.ausgang.tiere.forEach(function(t){nach[t.key]=t});
  var kill=Object.assign({},erg,{einheiten:erg.einheiten.map(function(u){return u.tot&&nach[u.key]&&nach[u.key].a!=='tot'?Object.assign({},u,{tot:false}):u})});
@@ -87,7 +89,7 @@ function platz(d){var f=d.fund.tiere[0];return root.AT3FANGPLATZ.lesen(d.stueck,
 function fehler(x){var m=x&&x.message||String(x);if(M&&M.trupp&&M.trupp.fund)U.spaeter=schluessel(M.trupp);if(m!=='closed'&&m!=='abgebrochen'){console.warn('TF8',x);if(O)O.info(TX?tx('fehler',{e:m}):m)}ende()}
 // Auftrag für Fernrohr und Kampf: gleicher Fund = gleicher Kampf
 function auftrag(d,P){var KA;return O.anschluss().then(function(k){KA=k;return O.skript('fangtier.js','AT3FANGTIER')}).then(function(){return O.skript('fangkampf.js','AT3FANGKAMPF')}).then(function(){return Promise.all([arten(),O.skript('kampfkarte.js','AT3KAMPFKARTE').then(function(){return root.AT3KAMPFKARTE.lade(root.AT3FANGPLATZ.datei(P))}).catch(function(e){console.warn('TF8 Kampfkarte',e)})])})
- .then(function(a){var T=d.fund.tiere;return KA.fangtier(T.map(function(t){return wunsch(d.klasse,t,a[0])}),'',O.V)}).then(function(L){return root.AT3FANGKAMPF.auftrag({id:'suche-'+schluessel(d),trupp:mannschaft(d),tiere:L.map(function(k,i){return tier(k,d.fund.tiere[i])}),platz:P,titel:'Search party'})})}
+ .then(function(a){var T=d.fund.tiere;return KA.fangtier(T.map(function(t){return wunsch(d.klasse,t,a[0])}),'',O.V)}).then(function(L){return root.AT3FANGKAMPF.auftrag(kampfwunsch(d,L,P))})}
 function buche(d,erg){var q=d.q;U.fertig=schluessel(d);O.kern.befehl('suchWahl',{q:q,wahl:erg.wahl});if(erg.wahl==='angriff')O.kern.befehl('suchErgebnis',befehl(q,erg,root.AT3Kampf));var s=tx(erg.wahl==='angriff'?'gekaempft':erg.wahl);O.info(s);return s}
 function rohr(d,P){U.offen='rohr';lahm(el('sucheKasten'),tx('laedt'));return auftrag(d,P).then(function(a){var p=root.AT3FANGKAMPF.oeffne(a,{v:O.V});zu();return p}).then(function(erg){buche(d,erg);ende()}).catch(function(x){fehler(x)})}
 function nur(d,P){U.offen='nur';var x=el('sucheKasten');lahm(x,tx('rechnet'));return auftrag(d,P).then(function(a){return root.AT3FANGKAMPF.nur(a,O.V)}).then(function(erg){buche(d,erg);U.offen='bild';ergebnis(d,erg)}).catch(function(e){fehler(e)})}
@@ -121,6 +123,6 @@ function meld(m,o){if(AUS)return;O=o;var alt=M,t=m&&m.trupp;M=m||{};
  else if(m&&m.letzt&&U.kennt===m.letzt.q){U.kennt=null;if(m.letzt.grund!=='recalled'||(m.letzt.tote||[]).length||(m.letzt.fang||[]).length)U.heim=m.letzt}
  blick()}
 
-var S={AUS:AUS,WARTE:WARTE,schluessel:schluessel,wunsch:wunsch,tier:tier,mannschaft:mannschaft,befehl:befehl,lage:lage,uhrDanach:uhrDanach,meld:meld,frei:frei,_ui:U};
+var S={AUS:AUS,WARTE:WARTE,schluessel:schluessel,wunsch:wunsch,tier:tier,mannschaft:mannschaft,kampfwunsch:kampfwunsch,befehl:befehl,lage:lage,uhrDanach:uhrDanach,meld:meld,frei:frei,_ui:U};
 if(NODE)module.exports=S;else root.AT3SUCHLAUF=S;
 })(typeof self!=='undefined'?self:globalThis);

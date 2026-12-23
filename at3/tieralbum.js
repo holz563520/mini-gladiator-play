@@ -30,14 +30,14 @@ function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function gross(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 
 // ── Alle Arten, die es gibt (einmal gerechnet, neu bei neuen Daten) ──
-var KAT=null;
+var KAT=null,RIND=/[?&]tf(13)?=0(?![0-9])/.test(Q)?0:1;      // TF13: Rinder einen ☠ höher, wie suchtrupp.js
 function katalog(){var D=TI().D(),R=rassen();if(KAT&&KAT.D===D&&KAT.R===R)return KAT;
  var L=[],nach={},rasseArt={},hunde={},W=WF();
  function dazu(id,klasse,name,gefahr,biome,g){L.push(nach[id]={id:id,klasse:klasse,name:name,gefahr:gefahr,biome:biome,g:g})}
  D.arten.forEach(function(s){var ka=W.kaefigArt(s),q=s.quelle||{};if(!ka||!s.dichte)return;
   if(ka==='hund'&&!q.rasse){(q.rassen||[]).forEach(function(r){hunde[r]=(hunde[r]||[]).concat(s.biome)});return}
   var kl=ka==='hund'?'wolf':KLASSE[ka]||ka;if(kl==='wolf')rasseArt[q.rasse]=s.id;
-  dazu(s.id,kl,s.name,s.gefahr,s.biome.slice(),kl==='rind'?['']:['m','w'])});
+  dazu(s.id,kl,s.name,kl==='rind'?Math.min(5,Math.max(1,s.gefahr)+RIND):s.gefahr,s.biome.slice(),kl==='rind'?['']:['m','w'])});
  var da={};R.forEach(function(r){da[r.id]=1});
  R.concat(Object.keys(hunde).filter(function(r){return !da[r]}).map(function(r){return{id:r,name:'',skulls:0}})).forEach(function(r){if(rasseArt[r.id])return;
   dazu('hund.'+r.id,r.wolf?'wolf':'hund',r.name||gross(r.id),r.skulls,(hunde[r.id]||[]).filter(function(b,i,A){return A.indexOf(b)===i}),r.wolf?['m','w']:[''])});

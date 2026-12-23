@@ -5,7 +5,7 @@
 // Stand st: 1 Hinweg · 2 sucht · 3 Fund, wartet · 4 kämpft · 5 Heimweg. Fragen über gladiatoren.js daten(): {suche:1} (mit stueck:1 auch das Kartenstück des Fundorts), {gebiete:{klasse, von, bis}}.
 // Suche: Gebiet = 11 × 11 Kartenstücke, in Ringen von innen nach außen, ein Stück je 300 Ticks (40 je Tag). Findet der Trupp in 3 Tagen nichts, zieht er ins nächste Gebiet, höchstens drei.
 //   Gefunden wird nur, was es gibt: lebende Tiere aus tiere.js mit Kennung, gefiltert über wildnis.js (TF0; fehlt es, zählen alle). Bestandsschonung wie beim Wildfang (Schalter a.wf.schon):
-//   keine Leittiere, keine Bestände unter 3 (gezählt über die abgesuchten Stücke), Einzelgänger ausgenommen. Totenköpfe je Tier wie beastmaster.js schaedel.
+//   keine Leittiere, keine Bestände unter 3 (gezählt über die abgesuchten Stücke), Einzelgänger ausgenommen. Totenköpfe je Tier wie beastmaster.js schaedel, Rinder einen höher angezeigt (TF13, ?tf13=0).
 // Ein Fund wartet einen Tag. Hat inzwischen eine Falle das Tier, sucht der Trupp weiter. Ergebnis genau einmal (kampfanschluss.js zurueckschreiben, Buch). Nach dem Kampf geht es heim.
 // Unterbringung und eigenes Rind macht heimbringen.js (AT3HEIM, TF3b); fehlt es, kommt das Tier über wildfang.js in den Käfig oder Rabies kauft es, und es fährt nur der Ochse von Rabies.
 // Kerne: nur Weltkern (Regel 13). Kosten (Regel 14): alle 20 Ticks ein Blick, höchstens ein neues Kartenstück je 300 Ticks, vorher neun billige Biomproben statt des ganzen Stücks;
@@ -16,7 +16,7 @@
 'use strict';
 function SMH(z,id){var S=z.smi&&(root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('./schmied.js'):null));return !!S&&S.hilft(z,id)}      // WS9b: wer Grom in der Schmiede hilft, ist nicht frei
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',GEH={};
-var AUS=/[?&]tf(3a?)?=0(?![0-9])/.test(Q);
+var AUS=/[?&]tf(3a?)?=0(?![0-9])/.test(Q),RIND=/[?&]tf(13)?=0(?![0-9])/.test(Q)?0:1;      // RIND (TF13): so viele ☠ höher stehen Rinder da, nur Anzeige und Wunsch am Brett; Kraft und Verteilung hängen an der Gefahr der Art
 function mod(g,f){if(root[g])return root[g];if(NODE)return require('./'+f);if(!GEH[g]&&typeof root.importScripts==='function'){GEH[g]=1;try{root.importScripts(f+Q)}catch(e){}}return root[g]||null}
 function PERS(){return mod('AT3PERS','personen.js')}
 function BAU(){return mod('AT3BAU','bau.js')}
@@ -53,7 +53,8 @@ function klasse(s){var q=s&&s.quelle||{};if(!s)return'wild';if(s.mensch)return's
  if(q.datei==='hund.js')return/wolf/.test(q.rasse||s.id)?'wolf':'wildhund';return'wild'}
 function arten(kl){return TI().D().arten.filter(function(s){return s.dichte>0&&klasse(s)===kl})}
 function einzeln(s){return klasse(s)==='baer'||s.herde[1]<=D().einzel}
-function spanne(s){var g=s.gefahr|0;return[Math.max(1,g),Math.max(1,Math.min(5,g+2))]}      // wie beastmaster.js schaedel: Gefahr plus 0–2
+function zeigt(s,n){return klasse(s)==='rind'?Math.min(5,n+RIND):n}      // ☠, wie der Spieler sie sieht
+function spanne(s){var g=s.gefahr|0;return[zeigt(s,Math.max(1,g)),zeigt(s,Math.max(1,Math.min(5,g+2)))]}      // wie beastmaster.js schaedel: Gefahr plus 0–2
 
 // ── Gelände: Biomprobe an einem Punkt ohne das ganze Kartenstück (gleiche Regel wie weltgen.js, ohne Fransen, Ufer, Flüsse) ──
 var PP=new Int32Array(16),VV=new Int32Array(16);
@@ -114,9 +115,9 @@ function fort(z,id){var e=TI().aenderung(z,id);return !!e&&e[2]!==3}
 function absuchen(z,t,c,p){var T=TI(),A=T.D().arten,G=gruppen(z,c[0],c[1],p).filter(function(g){return klasse(A[g.a])===t.klasse}),sc=!z.gla.wf||z.gla.wf.schon!==0,neu=t.gp!==t.pi,B=[];
  if(neu){t.gp=t.pi;G.forEach(function(g){t.sah[0]+=g.t.length;t.gz[g.a]=(t.gz[g.a]|0)+g.t.length})}
  G.forEach(function(g){var s=A[g.a],allein=einzeln(s),K=[],falsch=0,ges=0;
-  g.t.forEach(function(m){var id=T.kennung(c[0],c[1],g.g,m.m,g.a);if(t.nein.indexOf(id)>=0)return;var sk=BMS()?BMS().schaedel(s,m):[Math.max(1,Math.min(5,s.gefahr|0)),0];
-   if(sk[0]<t.von||sk[0]>t.bis){falsch++;return}if(sc&&!allein&&(t.gz[g.a]<D().schon||s.leit&&m.m===0)){ges++;return}
-   var e={id:id,art:g.a,skulls:sk[0],stufe:sk[1],w:m.w.slice(),x:m.x,y:m.y,weib:m.weib?1:0,alter:m.alter|0};if(m.rasse)e.rasse=m.rasse;K.push(e)});
+  g.t.forEach(function(m){var id=T.kennung(c[0],c[1],g.g,m.m,g.a);if(t.nein.indexOf(id)>=0)return;var sk=BMS()?BMS().schaedel(s,m):[Math.max(1,Math.min(5,s.gefahr|0)),0],n=zeigt(s,sk[0]);
+   if(n<t.von||n>t.bis){falsch++;return}if(sc&&!allein&&(t.gz[g.a]<D().schon||s.leit&&m.m===0)){ges++;return}
+   var e={id:id,art:g.a,skulls:n,stufe:sk[1],w:m.w.slice(),x:m.x,y:m.y,weib:m.weib?1:0,alter:m.alter|0};if(m.rasse)e.rasse=m.rasse;K.push(e)});
   if(neu){t.sah[1]+=falsch;t.sah[2]+=ges}if(K.length)B.push(K)});
  if(!B.length)return null;var h=mix(seedVon(z)^Math.imul(c[0]+1,0x9e3779b1)^Math.imul(c[1]+1,0x85ebca6b)^t.nein.length),K=B[h%B.length],n=t.klasse==='wolf'||t.klasse==='wildhund'?1+(h>>>8)%Math.min(D().rudel,K.length):1,s0=(h>>>16)%K.length,L=[];
  for(var i=0;i<n;i++)L.push(K[(s0+i)%K.length]);return L}
@@ -249,6 +250,6 @@ function ausStand(d){if(d==null)return null;if(d.format!==STAND||!d.buch||!d.buc
  return{n:d.n|0,t:d.t?Object.assign(kopie(d.t),{fund:d.t.fund?fundVon(kopie(d.t.fund.t)):null}):null,buch:{erledigt:kopie(d.buch.erledigt)},letzt:d.letzt?kopie(d.letzt):null,log:Array.isArray(d.log)?kopie(d.log.slice(-MAX_LOG)):[],meld:null}}
 
 haken();
-var SU={AUS:AUS,STAND:STAND,KLASSEN:KLASSEN,ARTEN:ARTEN,D:D,klasse:klasse,gebiete:gebiete,befehl:befehl,schritt:schritt,weg:weg,sperrt:sperrt,lage:lage,kurz:kurz,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand,_kannGebiet:kannGebiet,_kann:kann,_nr:stueckNr,_cache:C};
+var SU={AUS:AUS,STAND:STAND,KLASSEN:KLASSEN,ARTEN:ARTEN,D:D,klasse:klasse,spanne:spanne,zeigt:zeigt,gebiete:gebiete,befehl:befehl,schritt:schritt,weg:weg,sperrt:sperrt,lage:lage,kurz:kurz,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand,_kannGebiet:kannGebiet,_kann:kann,_nr:stueckNr,_cache:C};
 if(NODE)module.exports=SU;else root.AT3SUCHTRUPP=SU;
 })(typeof self!=='undefined'?self:this);
