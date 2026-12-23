@@ -1,0 +1,33 @@
+{
+ "_info": "SL13 (SPIELFELD2_FAHRPLAN.md): Texte des Tutorials beim Bogner (at3/ludus/tut/bogner.js), nach 1.0 bogner.js und archer-plot.js, englisch neu. Vorschläge (Regel 11). namen: wer spricht (der erste ist der Normalfall); zeilen: eine Blase je Schlüssel, höchstens 150 Zeichen. {lb} = eingestellte Pfund, {k} = empfohlene Kraft dafür.",
+ "namen": {
+  "o": "Orontes Arrowhead",
+  "a": "A Whisper",
+  "b": "A Second Whisper",
+  "g": "Grom Ironeye"
+ },
+ "zeilen": {
+  "hallo": "A customer! Alive! Orontes Arrowhead. Bows, crossbows, and advice nobody asked for.",
+  "pfeil": "Yes. The arrow. Go on, stare. Everybody stares. In one side, out the other, and nothing important in between.",
+  "medicus": "The medicus said: pull it out and you die. He is dead now. The arrow is fine. And my aim has never been better.",
+  "laden": "My shop. No door. Customers kept nailing themselves to it.",
+  "ladenH": "Tap the bowyer’s house.",
+  "regal": "Only I sell these. Grom won’t touch wood. Says it dies too quietly.",
+  "bogen": "The bow. Quick, light, cheap. For men with strong arms and somebody to be angry at.",
+  "armbrust": "The crossbow. Hits about twice as hard, reloads like a funeral. For men with weak arms and a good wall in front.",
+  "pfund": "Pounds are how hard it pulls. Make this one heavier. Go on. It’s not your shoulder.",
+  "pfundH": "Tap “Draw” and choose more than 50 lb.",
+  "schaden": "{lb} pounds! Bigger hole, bigger bill, longer draw. That is the whole science. I drew it on a corpse once.",
+  "kraft": "But {lb} pounds want strength {k}. Give it to a weaker man and he trembles, aims at Rome and hits you.",
+  "winde": "On a crossbow, strength is only for reloading. A winch pulls, so even a weakling aims straight. He just dies cranking.",
+  "lager": "Pay, and it goes to your armoury. The steward hands it to your archers. No refunds. Widows keep asking.",
+  "grom": "One more thing. That is Grom, the smith. Look at the back of his head. Two of your sort did that once. For too long.",
+  "psst": "Psst. He hammers all day and never looks round. You have a bow. He has a back of the head. Do the sum.",
+  "daneben": "And if I miss?",
+  "kurz": "Then you will have had a very short, very interesting life.",
+  "schuss": "He didn’t miss. Lovely shot. I’ll show you. It flew just like …",
+  "fliege": "Hm. Fly.",
+  "eimer": "Pulled it out, sniffed it, made a nail of it. Then he turned round. We buried the archer in a bucket. A small one.",
+  "schluss": "So: bows point at the enemy. Never at the smith. Now buy something, or stand over there by the target."
+ }
+}

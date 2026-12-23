@@ -11,7 +11,8 @@
 (function(root){
 'use strict';
 var D=root.document,L4=root.L4,Q=root.location&&root.location.search||'';if(!D||!L4||/[?&]vb7=0(?![0-9])/.test(Q))return;
-var LISTE=[{id:'erste-schritte',ort:'gate'},{id:'sklavenmarkt',ort:'slave-market'},{id:'beastrium',ort:'beastrium'}];      // weitere Tutorials: hier je eine Zeile, sonst nichts an dieser Datei ändern
+var LISTE=[{id:'erste-schritte',ort:'gate'},{id:'sklavenmarkt',ort:'slave-market'},{id:'beastrium',ort:'beastrium'},
+ {id:'bogner',ort:'bowyer'}];      // weitere Tutorials: hier je eine Zeile, sonst nichts an dieser Datei ändern
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var SELBST=/[?&]vb7=1(?![0-9])/.test(Q)||!(root.navigator&&root.navigator.webdriver);
 if(/[?&]vb8=0(?![0-9])/.test(Q)||root.navigator&&root.navigator.webdriver&&!/[?&]vb8=1(?![0-9])/.test(Q))LISTE.shift();      // VB8 steht vorn, damit sie den Skip am Sklavenmarkt mitbekommt
