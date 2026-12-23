@@ -118,6 +118,7 @@ function hp(G,id){var p=G.per[id];return p&&p.hp!=null?p.hp:100}
 function neuling(id){if(!sichtbar())return;setze(id,'warte');GR.push({phase:'heim',ids:[id],t:jetzt(),naechst:jetzt()+.4,warte:0,rein:[],spruch:'neu',neu:id})}
 function heimSchritt(g,L,t){var G=glad(),id;
  var draussen=g.ids.filter(function(i){return W[i]&&W[i].z==='warte'&&!(i===g.schiebt&&W[g.zieht]&&W[g.zieht].z==='warte')});      // wer schiebt, kommt mit dem, der zieht
+ var BG=root.L4KERKERLEUTE,pause=BG&&BG.zug&&t>=g.naechst?BG.zug(g,draussen.length,t):0;if(pause){g.naechst=t+pause;return false}      // BG6: der gefesselte Boss in der Mitte des Trupps
  if(draussen.length&&t>=g.naechst){id=draussen[0];var fertig=!(id===g.zieht&&C&&(C.offen.length&&t-g.t<(NEU?14:8)||C.r&&!bereit()&&t-g.t<14))&&!(id===g.fuehrt&&T.some(function(x){return !x.b})&&t-g.t<8);
   if((id===g.zieht||id===g.fuehrt)&&g.rein.length&&t-g.naechst<16){var v=L[g.rein[g.rein.length-1]];if(v&&v.sicht&&v.fy>Y0-420)return false}      // mit Karren oder Tier erst, wenn der Vordermann ein gutes Stück voraus ist
   if(!fertig||!strasseFrei([[X0+4,Y0],[X0+4,1440]])&&g.warte<STAU)g.warte+=.5;

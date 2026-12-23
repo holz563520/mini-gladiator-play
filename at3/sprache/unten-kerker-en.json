@@ -43,6 +43,10 @@
  "tor.leer": "Nobody in yet. Open for viewing.",
  "zu.zettel": "SHUT",
  "zu.text": "Nailed shut until the first guest moves in. The boards are not for decoration.",
+ "gast.schild": [
+  "Out.",
+  "Singing."
+ ],
  "tafel": [
   "Days Since Last Escape:",
   "0",

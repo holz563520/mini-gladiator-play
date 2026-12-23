@@ -3,9 +3,9 @@
 // · Immer nur ein Flügel steht im Speicher. Ein Flügel ohne Insassen ist vernagelt; sitzt noch niemand irgendwo, ist der erste zur Besichtigung offen.
 // · Jeder der 90 Berüchtigten hat seine feste Zelle (Reihenfolge aus daten/beruechtigte.json). Belegt: Namensschild, Schloss zu, Kerze, voller Napf und ein Stück von ihm (Trophäen aus 1.0 relics.js,
 //   gebacken von tools/bg-kerker.cjs nach kerker-kram.webp daneben). Leer: Tür offen, Schild „Vacant“.
-// · Reihenfolge des Zeichnens: Rückwand, Pritsche, Kette ('hinten') < Figur (fy = zelle.y) < Gitter mit Pfeilern und Sturz ('sortiert', fy = zelle.y + 18). Figuren kommen mit BG6.
+// · Reihenfolge des Zeichnens: Rückwand, Pritsche, Kette ('hinten') < Figur (fy = zelle.y) < Gitter mit Pfeilern und Sturz ('sortiert', fy = zelle.y + 18). Figuren: kerker-leute.js (BG6).
 // Schnittstelle: fluegel() → [{stufe, offen, belegt, plaetze, hier}] · gehe(stufe) → true/false (vernagelt) · zelle(id) → {x, y, stufe, nr, liege:{x,y}, gitter, belegt} (Fußpunkt der Figur; liege = Kopfende links, Unterkante des Liegenden) ·
-//   anmelden(fn): fn(K, {stufe, zellen:[{id, nr, x, y, liege, gitter, belegt, eintrag}]}) bei jedem Aufbau und bei jeder neuen Meldung aus dem Kerkerbuch (Einzug, neuer Tag, Tausch) · setze(daten) für Werkzeuge (null = wieder aus dem Spiel).
+//   anmelden(fn): fn(K, {stufe, zellen:[{id, nr, x, y, liege, gitter, belegt, eintrag}], pfahl}) bei jedem Aufbau und bei jeder neuen Meldung aus dem Kerkerbuch (Einzug, neuer Tag, Tausch) · setze(daten) für Werkzeuge (null = wieder aus dem Spiel).
 // Antippen: Ereignis ludus4u:tap, karte 'kerker', id 'kerker-zelle-<Kennung>' (auch die leere Zelle heißt nach ihrem künftigen Gast; belegt sagt zelle(id)).
 // Daten: kern.zustand.kerker = AT3KERKER.daten(z) aus BG2 (at3/kerker.js), Ereignis at3:kerker: {L:[{id, …}], pfahl, unterwegs:[id]}. Fehlt das Feld, ist der Kerker leer. Wer unterwegs ist, sitzt noch nicht.
 // Nichts im Spielstand, kein Spielzufall. Texte sprache/unten-kerker-en.json. Notausschalter ?bg3=0 und ?bg=0: keine Tür, keine Karte, Kaserne wie vorher.
@@ -132,7 +132,8 @@ function titelAn(){var z=T('fluegel')[STUFE-1],w=340;KK.bild({id:'kerker-titel',
 
 // ══════ Aufbau ══════
 function sig(){var d=drin();return Object.keys(d).sort().join()}
-function melden(){var i={stufe:STUFE,zellen:zellenInfo()};HOERER.forEach(function(f){try{f(KK,i)}catch(e){if(root.console)console.warn('BG3:',e)}})}
+function info(){var d=daten();return{stufe:STUFE,zellen:zellenInfo(),pfahl:d&&d.pfahl||[]}}      // pfahl: wer gerade bei den Barden steht (BG6)
+function melden(){var i=info();HOERER.forEach(function(f){try{f(KK,i)}catch(e){if(root.console)console.warn('BG3:',e)}})}
 function anmeldenKarte(K){KK=K;waehle();kram();SIG=sig();B.gehkarte(K,G,[{x:68,y:TOR-58,w:24,h:66}]);
  B.gewoelbe(K,{id:'kerker-wand-tor',x:16,w:768,fy:TOR,hoch:118,seed:71,treppe:{x:52,w:56,hoehe:Math.round(MASS*1.5),stufen:9},fackeln:[150,640],kreide:[],loecher:[30]});
  REIHE.forEach(function(y,i){K.gehkarte.setze({x:ZX-6,y:y-4,w:6*ZW+20,h:UN+8},2);B.gewoelbe(K,{id:'kerker-wand-'+i,x:122,w:662,fy:y,hoch:104,seed:73+i*4,fackeln:[],kreide:[],loecher:[776]})});
@@ -163,8 +164,8 @@ if(root.addEventListener){
  root.addEventListener('ludus4u:auf',function(e){var id=e.detail&&e.detail.id;if(id!=='kerker')KK=null;if(kommt&&id==='kaserne'){var K=U.instanz();if(K)K.fokus({x:KT.x-20,y:190})}kommt=false})}
 
 function holen(p){return root.fetch(BASIS+p+VQ).then(function(r){if(!r.ok)throw new Error(p+' '+r.status);return r.json()})}
-root.L4KERKER={fluegel:fluegel,gehe:gehe,zelle:zelle,anmelden:function(fn){if(typeof fn!=='function')return;HOERER.push(fn);if(da())fn(KK,{stufe:STUFE,zellen:zellenInfo()})},
- setze:function(d){DATEN=d&&Array.isArray(d.L)?d:null;neuBelegt()},tuer:tuer,bereitDa:function(){return !!(TX&&LISTE)},KT:KT,G:G,NETZ:NETZ,stand:function(){return{stufe:STUFE,offen:!!da(),bild:!!(IMG&&IMG.complete&&IMG.naturalWidth)}},
+root.L4KERKER={fluegel:fluegel,gehe:gehe,zelle:zelle,anmelden:function(fn){if(typeof fn!=='function')return;HOERER.push(fn);if(da())fn(KK,info())},
+ setze:function(d){DATEN=d&&Array.isArray(d.L)?d:null;neuBelegt()},text:T,tuer:tuer,bereitDa:function(){return !!(TX&&LISTE)},KT:KT,G:G,NETZ:NETZ,stand:function(){return{stufe:STUFE,offen:!!da(),bild:!!(IMG&&IMG.complete&&IMG.naturalWidth)}},
  bereit:(root.fetch?Promise.all([holen('../../sprache/unten-kerker-en.json'),holen('../../daten/beruechtigte.json')]).then(function(a){TX=a[0];var n=[0,0,0,0,0,0];LISTE=a[1].liste.map(function(b,i){PLATZ[b.id]={i:i,nr:n[b.stufe]++,stufe:b.stufe,name:b.name};return{id:b.id,stufe:b.stufe}});
   U.karte({id:'kerker',ort:'kerker',name:T('karte'),sign:T('spruch'),w:KW,h:KH,zoom:.95,fokus:{x:290,y:300},bandAb:4,boden:boden,anmelden:anmeldenKarte})}):Promise.reject(new Error('fetch'))).catch(function(e){if(root.console)console.warn('BG3 texts:',e)})};
 })(typeof self!=='undefined'?self:this);

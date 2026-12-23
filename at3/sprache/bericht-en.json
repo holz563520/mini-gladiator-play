@@ -246,6 +246,17 @@
   "{wer} slept on a chest. Now we know why: {was}.",
   "From the chest of {wer}: {was}. Grom looked at it, then at his own work, and went for a walk."
  ],
+ "teil.kerker": "The Encore Wing",
+ "kerker": [
+  "Now staying with us: {name}. He did not ask for a view.",
+  "Now staying with us: {name}. He asked about checkout. We laughed. He did not.",
+  "Now staying with us: {name}. One bag, no weapons, several complaints."
+ ],
+ "kerker.sie": [
+  "Now staying with us: {name}. She did not ask for a view.",
+  "Now staying with us: {name}. She asked about checkout. We laughed. She did not.",
+  "Now staying with us: {name}. One bag, no weapons, several complaints."
+ ],
  "beute.rez": "Grom laughed at the workmanship, then took notes: {was}.",
  "guete": ["Improvised", "Simple", "Solid", "Good", "Fine", "Masterwork", "Legendary"],
  "stueck": {"dagger": "dagger", "short": "short sword", "gladius": "gladius", "long": "long sword", "axe": "axe", "doubleaxe": "double axe", "club": "club", "mace": "mace", "hammer": "war hammer", "spear": "spear", "trident": "trident", "halberd": "halberd", "greatsword": "greatsword", "javelin": "javelin", "throwaxe": "throwing axe", "net": "net", "bow": "bow", "crossbow": "crossbow", "helm": "helmet", "chestplate": "chestplate", "leftarm": "left arm guard", "rightarm": "right arm guard", "leftleg": "left greave", "rightleg": "right greave", "leftshoulder": "left shoulder guard", "rightshoulder": "right shoulder guard", "belt": "belt", "buckler": "buckler", "smallshield": "small shield", "roundshield": "round shield", "scutum": "scutum", "tower": "tower shield"},
