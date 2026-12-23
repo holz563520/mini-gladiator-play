@@ -50,7 +50,7 @@ var API={AUS:AUS,Z:Z,an:an,rund:rund,gegner:gegner,schlaefer:schlaefer,schlossAr
 if(NODE){module.exports=API;return}
 
 // ══════ Laden ══════
-var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),V=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'c54675c8',TX=null,LAEDT={},offen=null;
+var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),V=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'dd5ea7ca',TX=null,LAEDT={},offen=null;
 function modul(f,glob){if(root[glob])return Promise.resolve(root[glob]);return LAEDT[f]||(LAEDT[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=BASIS+f+'?v='+V;s.onload=function(){ja(root[glob])};s.onerror=function(){delete LAEDT[f];nein(new Error(f))};D.head.appendChild(s)}))}
 function json(f){return LAEDT[f]||(LAEDT[f]=root.fetch(BASIS+f+'?v='+V).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).catch(function(e){delete LAEDT[f];throw e}))}
 function texte(){return Promise.all([json('sprache/nachtbuch-en.json').then(function(j){TX=j}),modul('nachtregeln.js','AT3NACHTREGELN')])}
