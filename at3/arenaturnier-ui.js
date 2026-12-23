@@ -28,7 +28,11 @@ function plaetze(F,baum){var B=[(baum[0]||[]).slice()],l=0;while(B[l].length>1){
    if(fertig){N.push(da.length?da[0]:-1);rest=rest.concat(da.slice(1))}
    else N.push(W.length===1&&(P.length>1||U[j+1]===-1||U[j]===-1||U[j+1]===undefined)?W[0]:[U[j],U[j+1]].every(function(i){return i!=null})&&!W.length?-1:null)}
   rest.forEach(function(i){var f=N.indexOf(-1);if(f>=0)N[f]=i});B.push(N);l++}return B}
-function ganz(p,runden){var n=1;p.forEach(function(x){n*=1-Math.pow(x,runden)});return 1-n}
+// Chance aufs ganze Turnier. p = Chance im ersten Kampf je Mann; WUNDEN (TR6, gemessen mit tools/at3-tr6-messen.cjs) = so viel (Logit) kostet jeder Kampf davor, weil Wunden bleiben. funeral: [je Sieg, je Niederlage]
+var WUNDEN={lastman:.7,leftovers:1,coffins:1,funeral:[.9,2]};
+function spaeter(p,minus){return minus&&p>0&&p<1?1/(1+(1-p)/p*Math.exp(minus)):p}
+function folge(p,runden,w){for(var n=1,i=0;i<runden;i++)n*=spaeter(p,i*(w||0));return n}
+function ganz(p,runden,w){var n=1;p.forEach(function(x){n*=1-folge(x,runden,w)});return 1-n}
 function text(M,heute){var t=M&&M.t,p=M&&M.plan,d;if(t&&t.st===1)return['schild.kampf'];if(t&&t.st===2)return['schild.nacht'];if(t)d=t.tag-heute;else if(p&&(p.geht||p.hoch&&p.hoch.geht))d=p.tag-heute;else return null;d=Math.max(0,d);return[d<2?'schild.'+d:'schild.n',{n:d}]}
 // Befehl trMeld aus Arenakarte K und Eintrag p (plan oder plan.hoch)
 function befehl(K,p,hoch,ids,seed,q){var l=K.lage,b={q:q,tag:p.tag,k:p.k,hoch:hoch?1:0,ids:ids.slice(0,p.eigene),ort:String(K.ort||'').slice(0,80),gr:K.gr|0,x:K.punkt[0]|0,y:K.punkt[1]|0,seed:seed>>>0,arena:String(K.name||'').slice(0,120)};
@@ -59,13 +63,14 @@ function pflegeWahl(L,H){var b=-1,bw=-1e9;L.forEach(function(p,i){var h=H[i];if(
 function zweitPlaetze(kf,start){var s=function(n){return kf[n]?kf[n][2]:null},v=function(n){var k=kf[n];return k?k[2]<0?-1:k[0]===k[2]?k[1]:k[0]:null};
  return[{n:0,L:[start[0],start[1]]},{n:1,L:[start[2],start[3]]},{n:2,L:[v(0),v(1)]},{n:3,L:[s(0),s(1)]},{n:4,L:[v(3),s(2)]},{n:5,L:[s(3),s(4)]}]}
 function niederlagen(kf,i){return kf.filter(function(k){return(k[0]===i||k[1]===i)&&k[2]!==i}).length}
-// Chance auf den Turniersieg, wenn erst die zweite Niederlage zählt; p = Chance je Kampf
-function doppelt(p){return 2*p*p*p+Math.pow(p,4)-2*Math.pow(p,5)}
+// Chance auf den Turniersieg, wenn erst die zweite Niederlage zählt; p = Chance im ersten Kampf, w = WUNDEN.funeral
+function doppelt(p,w){var F=function(s,n){return spaeter(p,w?w[0]*s+w[1]*n:0)},a=F(0,0),b=F(1,0),c=F(2,0),rest=F(1,1)*F(2,1)*F(3,1);
+ return a*b*(c+(1-c)*F(2,1))+a*(1-b)*rest+(1-a)*F(0,1)*rest}      // ungeschlagen ins Finale (eine Niederlage frei) · erst im zweiten Kampf verloren · gleich verloren
 // Der erste Tag des großen Turniers? Nach dem Ende: wenn der letzte Eigene schon da ausschied
 function ersterTag(z,ende){return z.F.length>8&&(ende?!z.F.some(function(F){return F.e&&(!F.raus||F.raus>2)}):z.st===1&&z.runde<2)}
 // letzter Kampf eines Eigenen: [eigener, Gegner]
 function letztesPaar(z){var b=-1,L,p;z.F.forEach(function(F,i){if(F.e&&F.raus&&(b<0||F.raus>z.F[b].raus))b=i});L=b<0?[]:z.baum[z.F[b].raus-1]||[];p=L.indexOf(b);p=p<0?-1:L[p^1];return[b,p==null?-1:p]}
-var P={zweitPlaetze:zweitPlaetze,niederlagen:niederlagen,doppelt:doppelt,ersterTag:ersterTag,letztesPaar:letztesPaar,TEXTE:TEXTE,ohneSand:ohneSand,ohneArt:ohneArt,ungleich:ungleich,pflegeWahl:pflegeWahl,gegner:gegner,aussehen:aussehen,plaetze:plaetze,ganz:ganz,text:text,befehl:befehl};
+var P={zweitPlaetze:zweitPlaetze,niederlagen:niederlagen,doppelt:doppelt,WUNDEN:WUNDEN,folge:folge,ersterTag:ersterTag,letztesPaar:letztesPaar,TEXTE:TEXTE,ohneSand:ohneSand,ohneArt:ohneArt,ungleich:ungleich,pflegeWahl:pflegeWahl,gegner:gegner,aussehen:aussehen,plaetze:plaetze,ganz:ganz,text:text,befehl:befehl};
 if(typeof module!=='undefined'&&module.exports){module.exports=P;return}
 
 // ══ Anzeige ══
@@ -229,8 +234,8 @@ function unten(){var u=el('div','unten');tausche('unten',u);return u}
 // Anmeldung
 function plakette(m,voll){return dazu(el('span','kopf'),gesicht(m),el('span',voll?'voll':'',voll||kurz(m.name)))}
 // Three Coffins: L = eigene [{g, id, u}] gegen b Fremde
-function truppChance(L,b,stufe,runden){var C=root.AT3CHANCE,c=C.schaetze(L.map(function(m){return{g:m.g,id:m.id,u:m.u}}),stufe),r;if(c.unbekannt)return{wort:C.WORT_UNBEKANNT,skulls:null};r=C.reihe(Math.pow(ungleich(c.sieg,L.length,b),runden));return{wort:r[2],skulls:r[1]}}
-function chance(p){var L=gewaehlt(),C=root.AT3CHANCE,W=[],i;if(schulen(p))return L.length?truppChance(L,3,p.stufe,p.preis.length):null;for(i=0;i<L.length;i++){var c=C.schaetze([{g:L[i].g,id:L[i].id,u:L[i].u}],p.stufe);if(c.unbekannt)return{wort:C.WORT_UNBEKANNT,skulls:null};W.push(c.sieg)}if(!W.length)return null;var r=C.reihe(zweit(p)?doppelt(W[0]):ganz(W,leiter(p)?1:p.preis.length));return{wort:r[2],skulls:r[1]}}
+function truppChance(L,b,stufe,runden,w){var C=root.AT3CHANCE,c=C.schaetze(L.map(function(m){return{g:m.g,id:m.id,u:m.u}}),stufe),r;if(c.unbekannt)return{wort:C.WORT_UNBEKANNT,skulls:null};r=C.reihe(folge(ungleich(c.sieg,L.length,b),runden,w));return{wort:r[2],skulls:r[1]}}
+function chance(p){var L=gewaehlt(),C=root.AT3CHANCE,W=[],i;if(schulen(p))return L.length?truppChance(L,3,p.stufe,p.preis.length,WUNDEN.coffins):null;for(i=0;i<L.length;i++){var c=C.schaetze([{g:L[i].g,id:L[i].id,u:L[i].u}],p.stufe);if(c.unbekannt)return{wort:C.WORT_UNBEKANNT,skulls:null};W.push(c.sieg)}if(!W.length)return null;var r=C.reihe(zweit(p)?doppelt(W[0],WUNDEN.funeral):ganz(W,leiter(p)?1:p.preis.length,WUNDEN[p.art]));return{wort:r[2],skulls:r[1]}}
 function geht(p){var tk=root.AT3SPIEL&&root.AT3SPIEL.tick;return p.geht&&(typeof tk!=='number'||tk+p.weg<(p.tag+1)*TAG)}
 function meldeSeite(){var X=S,a=X.a,p=a.p,G=O.glad(),L=gewaehlt(),n=L.length,c=chance(p),voll=(G.fa.zug||[]).length>=(G.fa.maxz||3),spaet=!geht(p),fremd=p.ein===0,tage=Math.max(0,p.tag-heute()),d=el('div','duell n'+Math.max(1,n)),b=el('div','seite'),r=el('div','seite rot'),s=el('div','streif'),u=unten();
  titel(a.K.name);L.forEach(function(m){b.appendChild(plakette(m))});if(!n)b.appendChild(dazu(el('span','kopf'),el('i','','?'),el('span','','?')));r.appendChild(dazu(el('span','kopf'),el('i','','?'),el('span','',ta('mehr',{n:p.plaetze-Math.max(1,n)}))));vorn(dazu(d,b,zeichen('schwerter','kreuz',t('gegen')),r));

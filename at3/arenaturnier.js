@@ -37,13 +37,13 @@ var AUS7=!!(root.location&&/[?&]ng7?=0(?![0-9])/.test(root.location.search||''))
 var V=1, TAG=12000, WX=614400, AB_KAEMPFE=3, NAHE=2, SCHAERFE=4, P_MIN=120, SALZ=0x51c0de, MAX_S=16, MAX_EHRE=12, GROSS=30, M31=2147483647;
 // So oft (von 100) fehlen dem Sieger eines Halbfinales drei gegen drei 0, 1 oder 2 Männer, je Stufe. Gemessen an je 60 echten Kämpfen auf Stufe 1, 3 und 5, dazwischen gemittelt; „alle drei“ zählt als zwei
 var AUSFALL=[null,[62,32,6],[57,28,15],[52,25,23],[40,28,32],[28,32,40]];
-// eigene = so viele schickt man höchstens, je = Kämpfer je Platz, plaetze = Plätze im Baum, preis = Vielfache des Stufenpreises je Runde
+// eigene = so viele schickt man höchstens, je = Kämpfer je Platz, plaetze = Plätze im Baum, preis = Vielfache des Stufenpreises je Runde; TR6 (tools/at3-tr6-messen.cjs): mit Wunden im Mittel rund anderthalbmal so viel wie ebenso viele gewöhnliche Kämpfe
 var ARTEN_T={
- lastman:{an:1,form:'baum',plaetze:8,je:1,eigene:2,preis:[1,2,5],pflege:1},
- coffins:{an:AUS4?0:1,form:'baum',plaetze:4,je:3,eigene:3,preis:[3,9],pflege:1},
- leftovers:{an:AUS5?0:1,form:'baum',plaetze:16,je:1,eigene:2,preis:[1,2,4,10],pflege:1,nacht:2,karte:1},
- sand:{an:AUS3?0:1,form:'leiter',plaetze:6,je:1,eigene:1,preis:[1,1,2,3,5],pflege:0},
- funeral:{an:AUS5?0:1,form:'doppel',plaetze:4,je:1,eigene:1,preis:[1,1,5],pflege:1}};
+ lastman:{an:1,form:'baum',plaetze:8,je:1,eigene:2,preis:[2,2,5],pflege:1},
+ coffins:{an:AUS4?0:1,form:'baum',plaetze:4,je:3,eigene:3,preis:[4,10],pflege:1},
+ leftovers:{an:AUS5?0:1,form:'baum',plaetze:16,je:1,eigene:2,preis:[2,3,5,10],pflege:1,nacht:2,karte:1},
+ sand:{an:AUS3?0:1,form:'leiter',plaetze:6,je:1,eigene:1,preis:[2,2,2,3,5],pflege:0},
+ funeral:{an:AUS5?0:1,form:'doppel',plaetze:4,je:1,eigene:1,preis:[2,2,5],pflege:1}};
 // Titel der Reihe nach, höchstens 13 Zeichen, sonst passen sie nicht in den Rahmen der Ehrentafel (Vorschläge, Regel 11)
 var TITEL=['the Leftover','the Crust','the Last Bite','the Bone','the Seconds','the Crumb','the Doggy Bag','the Rind'];
 var MOD={};
@@ -192,7 +192,7 @@ function kampf(z,M,t,A,B,w){var a=z.gla,zug=zugVon(z,t.q);if(!zug||!kann(z,t))re
  t.tote=t.tote.concat(b.tote);t.gtot+=b.gt.length;var la=A.ids.length>0,lb=e?B.ids.length>0:B.nr.length>0,s=w.sieger===1?(lb?t.b:la?t.a:-1):(la?t.a:lb?t.b:-1);
  if(ARTEN_T[t.art].form==='leiter'){M.n++;a.zaehler++;if(s===t.a){t.gold+=preis(t,t.r);t.siege++;fliegt(t,t.b);t.r++;return weiter(z,t)}
   fliegt(t,t.a);if(s<0)fliegt(t,t.b);t.gold=t.gold>>1;t.rd=s<0?[]:[s];return ende(z,t)}      // verloren: die Hälfte bleibt
- if(ARTEN_T[t.art].form==='doppel'){M.n++;a.zaehler++;if(s>=0&&t.F[s].e)t.siege++;setze(t,paar(t,t.r)[0],paar(t,t.r)[1],s);return weiter(z,t)}
+ if(ARTEN_T[t.art].form==='doppel'){M.n++;a.zaehler++;if(s>=0&&t.F[s].e)t.siege++;setze(t,t.rd[0],t.rd[1],s);return weiter(z,t)}
  if(s>=0){kommt(t,s);if(t.F[s].e)t.siege++}if(s!==t.a)fliegt(t,t.a);if(s!==t.b)fliegt(t,t.b);t.pos+=2;M.n++;a.zaehler++;weiter(z,t)}
 // kern.js vor glaHeil: Wer gerade im Turnier steht, heilt über Nacht nicht
 function heilung(z,w){var t=z.tr&&z.tr.t;if(AUS||!t||!t.st||!w||!w.liste)return w;var x=zugVon(z,t.q);return x?Object.assign({},w,{liste:w.liste.filter(function(e){return x.ids.indexOf(e.pid)<0})}):w}
