@@ -155,20 +155,20 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
   if(u>0){N.weg=schritt(N.v,N.bein,N.gew).weg;var k=sanft(u)*N.staerke;if(k>.004){N.st=Math.min(sturm(a,w),S&&S.o>0?S.st+Math.max(0,dt)/BILD.WUT:1);N.q={k:k,st:N.st,o:sanft(o)*N.staerke,p:N.p,B:ok,H:L?L.H:klang(a,w,N)}}}
   Z.set(a,N);return N.q}
  // Haltung beim Ausklingen, mit dem Stil des Mannes (koerper.js), sonst spränge er im letzten Augenblick in den Normallauf
- function klang(a,w,N){var L={a:a,w:w,p:N.p,v:N.v,bein:N.bein,gew:N.gew,H:haltung(N.p,N.v,N.bein,N.gew)};if(API.form&&!aus.koerper)API.form(L);if(w.ammo&&API.schuetzen&&!aus.schuetzen)API.schuetzen.form(L);if(API.nachform&&!aus.schwung)API.nachform(L);return L.H}
+ function klang(a,w,N){var L={a:a,w:w,p:N.p,v:N.v,bein:N.bein,gew:N.gew,H:haltung(N.p,N.v,N.bein,N.gew)};if(API.form&&!aus.koerper)API.form(L);if(w.ammo&&API.schuetzen&&!aus.schuetzen)API.schuetzen.form(L);if(API.richtung&&!aus.richtung)API.richtung.kipp(L);if(API.nachform&&!aus.schwung)API.nachform(L);return L.H}
  // Ansturm (kampfansturm.js): Seine Armhaltung bleibt, schwingt aber im Takt der neuen Beine
  function sturm(a,w){var A=M.ansturm;return A&&A.an&&A.staerke&&A.haltung?A.staerke(a,w):0}
  function rumpf(a,w,m,v,q){var H=q.H,k=q.o,G=M.gait.style(a),i;for(i in v)m[i]=mix(m[i],v[i],k);var geht=a.moveSpeed>1.5;
   m.lean+=k*(H.lean+3*sturm(a,w)-(geht&&G?G.lean:0)-(a.state==='charge'?6:0));m.tilt+=k*H.tilt;m.breath+=k*H.brust;m.head+=k*H.nick;return m}
  // Füße und Höhe als Versatz gegen das, was arena.js selbst rechnet. Das heutige Wippen (bob, depthDrop) muss heraus, sonst läge es über der Wurfbahn
- function koerper(a,r,q){var g=a.g,H=q.H,k=q.k,rs=Math.max(.3,a.renderScale||1),geht=a.moveSpeed>1.5,G=geht&&M.gait.style(a)||{run:0,offset:Math.PI,stance:0,bob:1,drop:0},sc=g.height/180*1.14,breit=klemm(.85+g.weight/420,.98,1.18)*(g.statureWide||1),tempo=klemm((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/80,.2,1.25),vor=a.gaitForward!=null?a.gaitForward:1,td=a.gaitDepth||0,
+ function koerper(a,r,q){var g=a.g,H=q.H,k=q.k,rs=Math.max(.3,a.renderScale||1),geht=a.moveSpeed>1.5,G=geht&&M.gait.style(a)||{run:0,offset:Math.PI,stance:0,bob:1,drop:0},sc=g.height/180*1.14,breit=klemm(.85+g.weight/420,.98,1.18)*(g.statureWide||1),tempo=klemm((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/80,.2,1.25),vor=a.gaitForward!=null?a.gaitForward:1,td=a.gaitDepth||0,RI=API.richtung&&!aus.richtung?API.richtung.lage(a):null,vn=RI?RI.vor:vor,tn=RI?RI.td:td,      // vn, tn: Laufrichtung für die gemalte Seite (RN8)
    ql=q.B.ql,qr=q.B.qr,il=q.B.il,ir=q.B.ir,hinkt=Math.max(0,1-Math.min(ql,qr)),run=G.run*(1-hinkt),ph=a.phase||0,sr=M.stepPose(ph,tempo/1.25,run),sl=M.stepPose(ph+G.offset,tempo/1.25,run),weg=a.gaitStride||42*rs,
    bob=geht?((sr.landing+sl.landing)*.95-Math.abs(Math.sin(ph))*.35)*(1-hinkt*.55)*G.bob+G.drop:1.5,tief=geht?Math.max(0,sr.x*sr.load*td*(.24+.76*qr),sl.x*sl.load*td*(.24+.76*ql))*weg*sr.support/(2*sc*rs)*.85:0;
   function fuss(v,st,qu,la,F){var ext=(.24+.76*qu)*(1-la*.3),bx=geht?6*v+st.x*weg*st.support/(2*sc*breit*rs)*ext*vor+G.stance*v:v>0?14:-13,by=geht?st.x*weg*st.support/(2*sc*rs)*ext*td-st.lift*(2.5+tempo*2.5+run*6)*ext*(1-la*.75):0,mitte=-1+SEITE*v,d=(F[0]-mitte)*1.05,f=r&&r.feet&&r.feet[v>0?'r':'l'];
    // Beim Ein- und Ausblenden liegen alter und neuer Fuß auseinander: Er wird umgesetzt (angehoben), nicht über den Boden gezogen
-   var x0=f?f.x:0,y0=f?f.y:0,x1=mitte+d/breit*vor-bx,y1=F[1]+d*td-by,heb=Math.min(BILD.HEB,.45*Math.hypot(x1-x0,y1-y0))*(1-Math.pow(1-2*k,4));
-   return{x:mix(x0,x1,k),y:mix(y0,y1,k)-heb,toe:mix(f&&f.toe||0,F[2]*vor-(geht?st.toe*vor:0),k)}}
-  return Object.assign({},r,{lift:mix(r&&r.lift||0,H.t-bob-tief+Math.abs(td)*5,q.o),feet:{r:fuss(1,sr,qr,ir,H.r),l:fuss(-1,sl,ql,il,H.l)}})}
+   var x0=f?f.x:0,y0=f?f.y:0,x1=mitte+d/breit*vn-bx,y1=F[1]+d*tn-by,heb=Math.min(BILD.HEB,.45*Math.hypot(x1-x0,y1-y0))*(1-Math.pow(1-2*k,4));
+   return{x:mix(x0,x1,k),y:mix(y0,y1,k)-heb,toe:mix(f&&f.toe||0,F[2]*vn-(geht?st.toe*vor:0),k)}}
+  return Object.assign({},r,{lift:mix(r&&r.lift||0,H.t-bob-tief+Math.abs(RI?RI.sink:td)*5,q.o),feet:{r:fuss(1,sr,qr,ir,H.r),l:fuss(-1,sl,ql,il,H.l)}})}
  function arme(a,w,o,r,mh,oh,an,q){var H=q.H,k=q.o,c=o.chest||{x:0,y:-50},s=(2-H.m.x)/19,mt=H.m.y-4-9*s,ot=H.o.y-4+9*s,mx=14-9*s,my=13+3*s+mt,fx=8+5*s,fy=11-2*s+ot,wi=H.an,ka=sturm(a,w),kw,d,hals=BILD.HALS,W=armart(a,w),zwei=!!w.twoHand,R;
   if(W&&W!==1){ka=W.sturm(w)?q.st:0;R=W.arme(a,w,H,o.shield);mx=R.m.x;my=R.m.y;fx=R.o.x;fy=R.o.y;wi=R.an;hals=Math.max(hals,R.dick)}
   // Schwert neben dem Kopf statt davor: Die Klinge bleibt HALS Punkte vom Gesicht weg

@@ -9,6 +9,8 @@
 var W={VOR:5.5,ZURUECK:6,TIEF:[1.2,2],WEIT:14,SCHWUNG:.13,HAND:3.3,RUMPF:2.6,NEIGUNG:.014,FUSS:.05,LEIB:[.3,.2],LOS:[.3,.1],KURZ:.3,NACH:.45,AUS:{zeit:.34,weit:.13,hoechst:13,tief:1.2},fehler:null};
 function klemm(x,u,o){return x<u?u:x>o?o:x}
 function sanft(x){x=klemm(x,0,1);return x*x*(3-2*x)}
+// Gemalte Seite: beim Wenden (RN8) spiegelt die Figur erst später als a.a
+function seiteVon(a){return K.richtung&&!K.aus.richtung&&K.richtung.seite(a)||(Math.cos(a.a||0)>=0?1:-1)}
 var MG=null,merk=new WeakMap(),kurz=new WeakMap();
 
 // ── Im Lauf selbst ──
@@ -23,7 +25,7 @@ function nach(L){var H=L.H,an=klemm(L.acc/150,0,1)*(1-sanft((L.seit-.2)/.4)),br=
 // ── Füße ──
 // Ziel beider Füße in Feldpunkten vom Mann aus, x und y (mx, my = wo ihn der Zeichner darunter hat), dazu: steht er dort? r = was die Schichten darunter verlangen. Gleiche Rechnung wie leg() in arena.js
 function ziele(M,a,w,r,q){var g=a.g,rs=Math.max(.3,a.renderScale||1),geht=a.moveSpeed>1.5,G=geht&&M.gait.style(a)||{run:0,offset:Math.PI,stance:0},sc=g.height/180*1.14,breit=klemm(.85+g.weight/420,.98,1.18)*(g.statureWide||1),
-  seite=Math.cos(a.a||0)>=0?1:-1,tempo=geht?klemm((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/80,.2,1.25):0,vor=a.gaitForward!=null?a.gaitForward:1,td=a.gaitDepth||0,ql=q.ql,qr=q.qr,run=G.run*(1-Math.max(0,1-Math.min(ql,qr))),ph=a.phase||0,weg=a.gaitStride||42*rs;
+  seite=seiteVon(a),tempo=geht?klemm((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/80,.2,1.25):0,vor=a.gaitForward!=null?a.gaitForward:1,td=a.gaitDepth||0,ql=q.ql,qr=q.qr,run=G.run*(1-Math.max(0,1-Math.min(ql,qr))),ph=a.phase||0,weg=a.gaitStride||42*rs;
  // Aus dem Stand los (q.aus): nicht trippeln, sondern im Stand bleiben und den vorderen Fuß weit voraus setzen, der hintere kommt nach. Dauert der Lauf länger, übernimmt der Schritt des Laufs
  var aus=q.aus,dx=vor*seite,vorn=dx*seite>=0?1:-1,griff=aus?Math.min(W.AUS.hoechst,(a.gaitSpeed||0)*W.AUS.weit):0;
  function fuss(v,qu,la,H){var f=r&&r.feet&&r.feet[v>0?'r':'l'],x,y,st=null,zw=w.twoHand?1:0;
@@ -44,7 +46,7 @@ function schritt(f,P,a,t,dt,rest,frei){
  if(f.halt&&weit>.45&&rest<.17){los(f,t,Math.max(rest,.05),weit>2?klemm(1.5+weit*.2,2,5):0);f.fest=true}
  if(!f.halt){f.t1=Math.min(f.t1,t+Math.max(rest,.05));var u=f.t1>f.t0?klemm((t-f.t0)/(f.t1-f.t0),0,1):1,k=1-sanft(u);f.ox=f.ax*k;f.oy=f.ay*k-f.hoch*4*u*(1-u);
   if(u>=1){f.fest=false;f.hoch=0;f.ax=f.ay=0}
-  if(P.steht&&(u>=1||!f.fest)){f.halt=true;f.qx=a.x+P.x+f.ox;f.qy=a.y+P.y+f.oy}}
+  if(P.steht&&(u>=1||!f.fest||!f.hoch&&rest>=.17/* setzt auf, bevor er ganz am Ziel ist: dort stehen bleiben statt hinrutschen (RN8) */)){f.halt=true;f.qx=a.x+P.x+f.ox;f.qy=a.y+P.y+f.oy}}
  f.px=P.x;f.py=P.y;f.dx=P.x+f.ox;f.dy=P.y+f.oy;f.vx=f.dx-P.mx;f.vy=f.dy-P.my;f.hoehe=f.halt?0:f.hoch>0?3:P.steht?0:3}
 function neu(P,a){return{halt:P.steht,qx:a.x+P.x,qy:a.y+P.y,ox:0,oy:0,ax:0,ay:0,t0:0,t1:0,hoch:0,fest:false,px:P.x,py:P.y,dx:P.x,dy:P.y,vx:P.x-P.mx,vy:P.y-P.my,hoehe:0}}
 
@@ -53,13 +55,13 @@ function haenge(M){MG=M;var KS=M.skillMoves,B=K.bild,motion=KS.motion,evade=KS.e
  function kaputt(e){W.fehler=B.fehler=B.fehler||e;an=false;if(typeof console!=='undefined')console.error('Übergänge abgeschaltet:',e)}
  // Zustand je Mann und Bild: v, Beschleunigung n (−1 bremst, +1 läuft an), leib = wie stark Rumpf und Hände mitmachen
  function stand(a,w){var b=M.s&&M.s.battle;if(!b||!a||!a.g||!B.an)return null;var t=B.uhr(b),S=merk.get(a);if(S&&S.t===t&&S.b===b&&S.x===a.x&&S.y===a.y&&S.wind===a.wind&&S.swing===a.swing&&S.state===a.state)return S.ok?S:null;
-  var ok=B.darf(a,w),dt=S?t-S.t:0,seite=Math.cos(a.a||0)>=0?1:-1;if(!ok){merk.set(a,{b:b,t:t,x:a.x,y:a.y,wind:a.wind,swing:a.swing,state:a.state,ok:null});return null}
-  if(S&&(!S.ok||S.b!==b||!(dt>=0&&dt<.2)||S.seite!==seite||S.w!==w.id||Math.hypot(a.x-S.x,a.y-S.y)>40))S=null;
+  var ok=B.darf(a,w),dt=S?t-S.t:0,seite=seiteVon(a);if(!ok){merk.set(a,{b:b,t:t,x:a.x,y:a.y,wind:a.wind,swing:a.swing,state:a.state,ok:null});return null}
+  if(S&&(!S.ok||S.b!==b||!(dt>=0&&dt<.2)||S.seite!==seite&&!(K.richtung&&K.richtung.wende(a)/* mitten im Wenden: Füße bleiben liegen und steigen um */)||S.w!==w.id||Math.hypot(a.x-S.x,a.y-S.y)>40))S=null;
   if(!S){S={b:b,ok:null,v:null,acc:0,n:0,r:null,l:null,hand:null,lean:null,tilt:0,ft:-1,ht:-1,lt:-1,stand:-9,lief:-9,tief:0,frei:1e9};merk.set(a,S);dt=0}
   var v=(a.gaitSpeed||0)/Math.max(.3,a.renderScale||1);if(dt>0){S.acc+=((v-S.v)/dt-S.acc)*(1-Math.exp(-22*dt));var z=klemm(S.acc>0?S.acc/150:S.acc/260,-1,1);if(S.acc>0)z*=1-.85*sanft((v-70)/60);S.n+=(z-S.n)*(1-Math.exp(-13*dt))}
   S.lt=S.ht=-1;/* In der Zeitlupe steht die Kampfuhr, das Ausholen geht weiter: Hand und Rumpf dann neu */S.v=v;S.ok=ok;S.dt=dt;S.t=t;S.x=a.x;S.y=a.y;S.wind=a.wind;S.swing=a.swing;S.state=a.state;S.seite=seite;S.w=w.id;if(a.moveSpeed>20)S.lief=t;S.T=t-S.lief<W.NACH&&!(a.stagger>0||a.block||a.guardTime>0||a.hit>0)?B.bald(b,t,a):0;var L=sanft((S.T-W.LEIB[0])/W.LEIB[1]);S.leib=S.leib==null?L:L<S.leib?Math.max(L,Math.min(S.leib-dt/.1,klemm((S.T-W.LOS[0])/W.LOS[1],0,1))):L;S.frei=klemm((S.T-W.LOS[0])/W.LOS[1],0,1);S.frei=S.frei>.03?Math.max(dt,1/240)*60/S.frei:1e9;return S}
  function holen(a,w){if(!an)return null;try{return stand(a,w)}catch(e){kaputt(e);return null}}
- KS.motion=function(a,w,m){var S=m&&m.enabled?holen(a,w):null,r=motion.apply(this,arguments);if(!S||!r)return r;var n=S.n*S.leib,vor=a.gaitForward!=null?a.gaitForward:1;
+ KS.motion=function(a,w,m){var S=m&&m.enabled?holen(a,w):null,r=motion.apply(this,arguments);if(!S||!r)return r;var n=S.n*S.leib,vor=a.gaitForward!=null?a.gaitForward:1,RI=K.richtung&&!K.aus.richtung?K.richtung.lage(a):null;if(RI)vor=RI.vor;
   if(n){r.lean+=vor*n*(n>0?W.VOR:W.ZURUECK);r.tilt+=vor*n*.045;r.head+=n>0?0:-n*1.2}
   try{var G=a.moveSpeed>1.5&&M.gait.style(a),fest=(G?G.lean:0)+(a.state==='charge'?6:0),z=r.lean+fest;if(S.frei>1e8){S.lean=z;S.tilt=r.tilt;S.lt=S.t;return r}if(S.lt!==S.t){if(S.lean==null){S.lean=z;S.tilt=r.tilt}S.lean+=klemm(z-S.lean,-W.RUMPF*S.frei,W.RUMPF*S.frei);S.tilt+=klemm(r.tilt-S.tilt,-W.NEIGUNG*S.frei,W.NEIGUNG*S.frei);S.lt=S.t}r.tilt=S.tilt;if(S.lean!==z)r.lean=S.lean-fest}catch(e){kaputt(e)}return r};
  KS.evade=function(a,w){var r=evade.apply(this,arguments),S=holen(a,w);if(!S)return r;try{
