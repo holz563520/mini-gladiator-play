@@ -185,7 +185,7 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
  KS.motion=function(a,w,m){var q=m&&m.enabled?holen(a,w):null;if(!q)return motion.apply(this,arguments);var v={lean:m.lean,tilt:m.tilt,head:m.head,breath:m.breath},n=motion.apply(this,arguments);try{return rumpf(a,w,n,v,q)}catch(e){kaputt(e);return n}};
  KS.evade=function(a,w){var r=evade.apply(this,arguments),q=holen(a,w);if(!q)return r;try{return koerper(a,r,q)}catch(e){kaputt(e);return r}};
  KS.pose=function(a,w,o,mh,oh,an){var r=pose.apply(this,arguments),q=holen(a,w);if(!q)return r;try{return arme(a,w,o,r,mh,oh,an,q)}catch(e){kaputt(e);return r}};
- BILD.hol=hol;return true}
+ BILD.hol=hol;BILD.darf=darf;BILD.bald=bald;BILD.uhr=uhr;return true}
 
 // RN_FREI: erst nach der Freigabe von RN3 durch Thomas auf true
 var API={TEILE:TEILE,EINHEIT:EINHEIT,SCHWERE:SCHWERE,SEITE:SEITE,GEWICHT:GEWICHT,RN_FREI:false,teile:teile,aus:aus,teil:teil,schritt:schritt,haltung:haltung,lage:lage,start:null,bild:BILD,anschluss:anschluss,einsetzen:einsetzen,stellen:stellen};

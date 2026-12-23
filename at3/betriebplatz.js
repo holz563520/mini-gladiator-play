@@ -82,7 +82,7 @@ function beute(b){if(!gilt(b))return[];return ordnung(b).beute.map(function(e){r
 function beuteBei(b,x,y){var g=null,m=1e9;beute(b).forEach(function(e){var dx=Math.abs(x-e.x),dy=y-e.y;if(dx>62||dy<-82||dy>24)return;var d=dx+Math.abs(dy+28);if(d<m){m=d;g=e}});return g}
 
 // ── Laden ──
-var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,''),version=(hier.match(/\?.*$/)||['?v=0b175f29'])[0];
+var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,''),version=(hier.match(/\?.*$/)||['?v=2de0a4f4'])[0];
 function skript(f){return an[f]||(an[f]=new Promise(function(ja){var s=G.document.createElement('script');s.src=basis+f+version;s.onload=ja;s.onerror=function(){an[f]=null;console.warn('Betriebsbild fehlt: '+f);ja()};G.document.head.appendChild(s)}))}
 function ladeBild(b){return !G.document||!gilt(b)||aus(b.betrieb)||BILD[b.betrieb]||b.k===0?Promise.resolve():skript('betrieb/'+b.betrieb+'.js')}      // ruft fangplatz.js lade(b)
 function lade(b){return(FP()?Promise.resolve():skript('fangplatz.js')).then(function(){return FP().lade(b)})}
