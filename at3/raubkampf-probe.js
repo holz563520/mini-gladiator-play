@@ -2,7 +2,7 @@
 // baut den Auftrag mit raubkampf.js und zeigt das Ergebnis. Auch für tools/rz-kampf.cjs und tests/at3-rz5-browser.cjs. Kein Spielstand.
 'use strict';
 (function(){
-var K=window.AT3RAUBKAMPF,FP=window.AT3FANGPLATZ,BP=window.AT3BETRIEBPLATZ,BE=window.AT3BETRIEBE,$=function(i){return document.getElementById(i)},V='017241e0',SEED=563520,saat=1;
+var K=window.AT3RAUBKAMPF,FP=window.AT3FANGPLATZ,BP=window.AT3BETRIEBPLATZ,BE=window.AT3BETRIEBE,$=function(i){return document.getElementById(i)},V='b87c5a32',SEED=563520,saat=1;
 var NAME={2:'Strand',3:'Wüste',4:'Steppe',5:'Wald',6:'Sumpf',7:'Tundra',8:'Gebirge',9:'Schnee',13:'Grasland',14:'Savanne',15:'Mittelmeer-Busch',16:'Regenwald',17:'Mangroven'};
 var HEIM={'iron-mine':8,'copper-mine':8,'tin-mine':7,'silver-mine':8,'gold-wash':13,'sulphur-pit':3,quarry:4,'marble-quarry':15,woodcutter:5,'resin-tapper':5,charcoal:5,fisher:13,'sea-fishery':2,'reed-cutter':6,'peat-cut':6,'salt-pan':2,hunter:5,trapper:9,'olive-grove':15,vineyard:15,'sheep-farm':4,'cattle-ranch':14};
 function gross(id){return id.split('-').map(function(w){return w[0].toUpperCase()+w.slice(1)}).join(' ')}
