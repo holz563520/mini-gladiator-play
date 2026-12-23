@@ -10,12 +10,13 @@
 // Regeln: eckiges Feld 2080 × 1440, Trupp links, Wachen gegenüber, Schützen hinten. Kein Urteil der Menge: Wer unten liegt, lebt, und wird heimgetragen. Buchung wie im Nachtkampf (Siege, Moral, Erschöpfung, Gelerntes).
 // Läuft im Kampfkern (kampfkern.js KK.raub → rechne) und im Kampffenster (kampffenster.js, Modus „raub“ → start). Die Arbeiter, die weglaufen, sind nur Bild: Der Kampf kennt sie nicht.
 // Wiederverwendet: 1.0-Kampf, Bausteine aus nachtkampf.js (NA11), betriebplatz.js (RZ2), betriebe.js (RZ0), Arbeiter und ihre Plätze aus raubfernrohr.js (RZ3), damit sie dort stehen, wo man sie durchs Fernrohr sah.
+// BO4a (BOSSE_FAHRPLAN.md): Trägt der Auftrag das Feld boss (bosskampf.js), rechnet und zeigt diese Datei einen Bosskampf; die Regeln dazu stehen dort. Ohne das Feld läuft keine Zeile davon.
 // Kosten: ohne Aufruf nichts, nichts je Tick, nichts je Weltgröße. Zahlen in Z sind Vorschläge (Regel 11).
 (function(G){
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',A={VERSION:1,an:!/[?&]rz5?=0(?![0-9])/.test(Q)};
 var Z={renn:235,hutRenn:265,geh:105,budget:4};
-var NODE=typeof module!=='undefined'&&!!module.exports&&!D,SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'b05cfa6f',TX=null,LADT={},DATEN={};
+var NODE=typeof module!=='undefined'&&!!module.exports&&!D,SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'76d8f987',TX=null,LADT={},DATEN={};
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -64,27 +65,28 @@ function strecke(N,ax,ay,zx,zy){var E=welle(N,zx,zy),L=[],n=0,p;while(n++<80){p=
 A._netz=netz;A._strecke=strecke;
 
 // ══════ Kampf (Kampfkern und Kampffenster) ══════
+function BO(a){if(!a.boss)return null;if(!G.AT3BOSSKAMPF)throw new Error('bosskampf.js fehlt');return G.AT3BOSSKAMPF}      // BO4a
 function T(){var K=G.AT3NACHTKAMPF;if(!K||!K.teile)throw new Error('nachtkampf.js fehlt');return K.teile}
 var gehuellt=false,drin=false;
 function huelle(){if(gehuellt)return;gehuellt=true;var M=G.MG,innen=M.fixedStep;M.fixedStep=function(dt){var b=M.s.battle,s=this,w=arguments;if(!b||!b.raub||drin)return innen.apply(s,w);if(b.paused||b.ende)return;
-  drin=true;try{return T().eckig(function(){var r=innen.apply(s,w);T().aus(b);return r})}finally{drin=false}}}
+  drin=true;try{return T().eckig(function(){var r=innen.apply(s,w);if(b.boss)G.AT3BOSSKAMPF.schritt(b,dt);T().aus(b);return r})}finally{drin=false}}}
 function schuetze(x){var w=x.g.enemyGear&&x.g.enemyGear.weapon;return x.row==='back'||x.g.role==='Fernkämpfer'||!!w&&/^(bow|crossbow)$/.test(w.def)?1:0}
 // X = Lauf {a, b, teile:[Ergebnis], lauf}. Das Feld gleicht in Kern und Fenster bis auf den Punkt
 function neu(a){return{a:a,b:null,teile:[],lauf:null,blau:kopie(a.spec.blue),rot:kopie(a.spec.red)}}
-function bau(X){var M=G.MG,a=X.a,R=a.raub,MS=G.AT3MITSCHRIFT,seed=a.seed>>>0||1,b,f;huelle();
+function bau(X){var M=G.MG,a=X.a,R=a.raub,MS=G.AT3MITSCHRIFT,seed=a.seed>>>0||1,b,f,O=BO(a),ab=null;huelle();if(O){O.vor(X);ab=O.karte(X)}
  X.blau.forEach(function(u){u.g.enemy=false});X.rot.forEach(function(u){u.g.enemy=true});X.blau.concat(X.rot).forEach(function(u){var g=u.g;if(!g.appearance&&M.ensureIdentity)M.ensureIdentity(g);if(g.tuch){g.appearance.cloth=g.tuch;delete g.tuch}});
- f=function(){return T().eckig(function(){return G.AN.build({blue:X.blau,red:X.rot,title:a.titel,small:true})})};b=MS?MS.bau(M,seed,f):(M.s.rng=seed,f());
+ f=function(){return T().eckig(function(){return G.AN.build({blue:X.blau,red:X.rot,title:a.titel,small:true})})};try{b=MS?MS.bau(M,seed,f):(M.s.rng=seed,f())}finally{if(ab)ab()}
  if(!M.leagues[-1])M.leagues[-1]=Object.assign({},M.leagues[0],{arena:5});      // großes Feld ohne Ränge, wie fangkampf.js
- b.raub=1;b.lesson=true;b.opponent=R.gegnerName;b.league=R.g>1?-1:0;b.width=R.W;b.height=R.H;b.view=R.g;b.obstacles=R.h.map(function(o){return Object.assign({},o)});
- [0,1].forEach(function(t){var L=b.actors.filter(function(x){return x.team===t}),P=t?R.gegner:R.trupp;L.map(function(x,i){return[schuetze(x),i,x]}).sort(function(p,q){return p[0]-q[0]||p[1]-q[1]}).forEach(function(e,i){var p=P[i],x=e[2];if(!p)return;x.x=p.x;x.y=p.y;x.a=t?Math.PI:0;x._px=p.x;x._py=p.y})});
- if(MS)MS.start(M,b,{seed:seed,stoss:true,kern:true});X.b=b;return b}
+ b.raub=1;b.lesson=true;b.opponent=R.gegnerName;b.league=R.g>1?-1:0;if(!ab){b.width=R.W;b.height=R.H;b.view=R.g;b.obstacles=R.h.map(function(o){return Object.assign({},o)})}
+ if(ab)b.actors.forEach(function(x){x._px=x.x;x._py=x.y});else [0,1].forEach(function(t){var L=b.actors.filter(function(x){return x.team===t}),P=t?R.gegner:R.trupp;L.map(function(x,i){return[schuetze(x),i,x]}).sort(function(p,q){return p[0]-q[0]||p[1]-q[1]}).forEach(function(e,i){var p=P[i],x=e[2];if(!p)return;x.x=p.x;x.y=p.y;x.a=t?Math.PI:0;x._px=p.x;x._py=p.y})});
+ if(MS)MS.start(M,b,{seed:seed,stoss:true,kern:true});X.b=b;if(O)O.start(X);return b}
 function abbruch(X){var b=X.b;if(b.ende)return false;X.lauf=b.time-b.startTime;b.ende={winner:-1,at:b.time,timeout:false};return true}
-function ergebnis(X){var a=X.a,e=T().runde(X,X.b.ende?X.b.ende.winner:-1),aus=X.lauf!=null?'rueckzug':e.sieger===0?'sieg':'verloren';T().buchen(X,aus==='sieg');e.einheiten.forEach(function(u){delete u._a});
+function ergebnis(X){var a=X.a,O=BO(a);if(O)O.ende(X);var e=T().runde(X,X.b.ende?X.b.ende.winner:-1),aus=X.lauf!=null?'rueckzug':e.sieger===0?'sieg':'verloren';T().buchen(X,aus==='sieg');e.einheiten.forEach(function(u){delete u._a});if(O)O.nach(X,e);
  return Object.assign({auftrag:a.id,seed:a.seed>>>0,raub:1},e,{haengt:!X.b.ende,ausgang:aus,lauf:X.lauf})}
 // Ganzer Kampf ohne Bild. a.lauf = in dieser Kampfsekunde Retreat (zum Nachrechnen eines angesehenen Kampfs)
 A.rechne=function(a){if(a.raub.leer)return leer(a);var M=G.MG,S=M.s,X=neu(kopie(a)),b,n=0,max=300*60;
  try{M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;(M.shots||[]).forEach(function(p){p.active=false});b=bau(X);S.battle=b;while(!b.ende&&n++<max){if(a.lauf!=null&&b.time-b.startTime>=a.lauf-1e-6&&abbruch(X))break;M.fixedStep(1/60);if(A.spion)A.spion(b)}
-  return ergebnis(X)}finally{S.battle=null;S.records=[];S.inventory=[]}};
+  return ergebnis(X)}finally{if(a.boss&&a.wl&&G.AT3WEGKAMPF)G.AT3WEGKAMPF.aus(M);S.battle=null;S.records=[];S.inventory=[]}};
 
 // ══════ Kampffenster ══════
 var F=null;      // laufendes Fenster {a, K, X, erg, b, maler, leute}
@@ -100,7 +102,7 @@ var CSS='@font-face{font-family:"AT3 Text";src:url(fonts/at3-text-vt323.woff) fo
 function bis(f,ms){var t0=performance.now();return new Promise(function(ja,nein){(function t(){try{if(f()||ms&&performance.now()-t0>ms)return ja()}catch(e){return nein(e)}G.requestAnimationFrame(t)})()})}
 // K wie bei fangkampf.js: {v, hole, melde, vor}
 A.start=function(a,K){var boot=D.getElementById('kfBoot'),em=boot&&boot.querySelector('em'),b=a.platz,M=G.MG;F={a:a,K:K,X:null,erg:null,gesendet:false,b:b,leute:null};
- return Promise.all([fetch('sprache/raubkampf-en.json?v='+K.v).then(function(r){return r.json()}),K.hole('nachtkampf'),K.hole('fangplatz'),a.raub.leer?0:K.vor(a)]).then(function(x){TX=x[0];T().tonkerne();if(em)em.textContent=TX.laedt[a.raub.leer?'leer':'kampf'];return G.AT3FANGPLATZ.lade(b)}).then(function(){
+ return Promise.all([fetch('sprache/raubkampf-en.json?v='+K.v).then(function(r){return r.json()}),K.hole('nachtkampf'),K.hole('fangplatz'),a.raub.leer?0:K.vor(a),a.boss?K.hole('wegkampf').then(function(){return K.hole('bosskampf')}):0]).then(function(x){TX=x[0];if(a.boss){Object.assign(TX,a.boss.worte);TX.feind.boss=x[0].feind.boss}T().tonkerne();if(em)em.textContent=TX.laedt[a.raub.leer?'leer':'kampf'];return G.AT3FANGPLATZ.lade(b)}).then(function(){return a.boss&&a.wl&&a.wl.gespanne.length?G.AT3WEGKAMPF.bilder(a.wl,a.spec).then(function(B){F.wagen=B.wagen}):0}).then(function(){
   // Fehlte beim Auftrag das eigene Bild (oder fehlt es jetzt), stünde Gemaltes neben den Hindernissen des Kampfs: dann überall die Geländekarte
   var P=G.AT3FANGPLATZ,gleich=function(){return JSON.stringify(P.hindernisse(b))===JSON.stringify(a.raub.h)};if(!gleich()){b.k=0;if(!gleich()){delete b.k;console.warn('RZ5: Bild und Hindernisse weichen ab')}}
   var m=F.maler=P.maler(b),fertig=false;if(m.ganz)m.ganz().then(function(){fertig=true},function(){fertig=true});return bis(function(){return m.schritt(4)}).then(function(){return m.ganz?bis(function(){return fertig&&m.schritt(4)},4000):0})}).then(function(){
@@ -111,8 +113,9 @@ function los(){var M=G.MG,S=M.s,X=F.X,P=G.AT3FANGPLATZ,b,bg,zs;S.battle=null;try
  S.options.speed=1;P.imKampf(M,F.maler,F.b);bg=M.missionBackdrop;zs=M.drawSprite;
  // Weglaufende Arbeiter stehen als Bilder ohne Größe in der Hindernisliste: 1.0 sortiert sie nach der Tiefe ein und rechnet nicht mit ihnen
  M.missionBackdrop=function(c){var s=S.battle;if(M.nkBild&&s&&s.raub)M.nkBild(s);if(F.leute&&s)F.leute.schritt(s.paused?0:null);bg.apply(this,arguments)};
- M.drawSprite=function(c,o){return o.rk?o.rk(c):zs.apply(this,arguments)};
+ M.drawSprite=function(c,o){return o.rk?o.rk(c):o.wagen&&F.wagen?G.AT3WEGKAMPF.malWagen(M,c,o):zs.apply(this,arguments)};
  b=bau(X);S.roster=X.blau.map(function(u){return u.g});if(F.a.raub.leute.length){F.leute=volk(F.a);F.leute.renn();b.obstacles=b.obstacles.concat(F.leute.L.map(function(f){return f.o}))}
+ if(F.wagen)b.obstacles=b.obstacles.concat(F.wagen);
  S.battle=b;F.t0=performance.now();M.ui.render()}
 // Einmal je Fenster: kein Publikum, kein Moderator, Retreat statt Aufgeben, Ende
 function umhuelle(){var M=G.MG,S=M.s;D.body.classList.add('at3-raub');function raub(){return S.battle&&S.battle.raub}
@@ -124,14 +127,14 @@ function umhuelle(){var M=G.MG,S=M.s;D.body.classList.add('at3-raub');function r
  D.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-action="surrender"],[data-action="profilemenu"]');if(!t||!raub())return;e.preventDefault();e.stopImmediatePropagation();if(t.dataset.action==='surrender')frage()},true);M.surrender=function(){frage()};
  T().sparen(M)}
 function frage(){var b=F.X.b,pause,v;if(b.ende||F.erg||D.getElementById('rkFrage'))return;pause=b.paused;b.paused=true;v=D.createElement('div');v.className='rk';v.id='rkFrage';
- v.innerHTML='<div role="dialog" aria-labelledby="rkF"><h2 id="rkF">'+esc(TX.rueckzug)+'?</h2><p>'+esc(TX.rueckfrage)+'</p><button type="button" data-r="1">'+esc(TX.rueckzug)+'</button><button type="button" data-r="0">'+esc(TX.bleiben)+'</button></div>';
+ v.innerHTML='<div role="dialog" aria-labelledby="rkF"><h2 id="rkF">'+esc(TX.rueckzug)+'?</h2><p>'+esc(TX.rueckfrage.replace(/\{boss\}/g,F.a.boss?F.a.boss.name:''))+'</p><button type="button" data-r="1">'+esc(TX.rueckzug)+'</button><button type="button" data-r="0">'+esc(TX.bleiben)+'</button></div>';
  D.body.appendChild(v);v.onclick=function(e){var t=e.target.closest&&e.target.closest('[data-r]');if(!t)return;v.remove();b.paused=pause;if(t.dataset.r==='1'&&abbruch(F.X)){try{G.MG.injuryShots.skip()}catch(x){}fertig()}}}
 function fertig(){if(F.erg)return;var e=F.erg=ergebnis(F.X);e.angesehen=true;e.dauerMs=Math.round(performance.now()-F.t0);
  var t0=performance.now(),still=0;setTimeout(function warte(){var I=G.MG.injuryShots,l=I&&(I.arena||(I.pending||[]).length);still=l?0:still+1;if(still<3&&performance.now()-t0<12000)return setTimeout(warte,250);tafel()},e.ausgang==='rueckzug'?100:900)}
 function tafel(){if(D.getElementById('rkTafel'))return;var e=F.erg,a=F.a,k=e.ausgang,W=TX.aus[k==='leer'&&!a.raub.leute.length?'nachtleer':k],L=[],n={tot:0,unten:0,steht:0},v=D.createElement('div'),gut=k==='sieg'||k==='leer',h=hash(a.id);
  if(k==='leer')L.push('<li><b>'+esc(TX.alle)+'</b></li>');
- e.einheiten.forEach(function(u){if(u.team!==0)return;var z=u.tot?'tot':u.unten?'unten':u.schwer?'schwer':u.verletzt?'verletzt':'heil';L.push('<li><b>'+esc(u.name)+'</b><span'+(u.tot?' class="x"':'')+'>'+esc(TX.mann[z])+'</span></li>')});
- e.einheiten.forEach(function(u){if(u.team!==1)return;var z=u.tot?'tot':u.unten?'unten':'steht';if(u.key===a.raub.boss){L.push('<li class="t"><b>☠ '+esc(u.name)+'</b><span>'+esc(z==='unten'&&u.g&&u.g.lebt3&&TX.feind.boss||TX.feind[z])+'</span></li>')}else n[z]++});if(n.tot+n.unten+n.steht)L.push('<li class="t"><b>'+esc(TX.gegner.alle)+'</b><span>'+esc(fuell(TX.zaehl,n))+'</span></li>');
+ e.einheiten.forEach(function(u){if(u.team!==0)return;if(a.boss&&a.boss.gefesselt.indexOf(u.key)>=0&&e.befreit.indexOf(u.key)<0&&e.sieger!==0){L.push('<li><b>'+esc(u.name)+'</b><span>'+esc(TX.gefesselt)+'</span></li>');return}var z=u.tot?'tot':u.unten?'unten':u.schwer?'schwer':u.verletzt?'verletzt':'heil';L.push('<li><b>'+esc(u.name)+'</b><span'+(u.tot?' class="x"':'')+'>'+esc(TX.mann[z])+'</span></li>')});
+ e.einheiten.forEach(function(u){if(u.team!==1)return;var z=u.tot?'tot':u.unten?'unten':'steht';if(u.eigen){L.push('<li><b>'+esc(u.name)+'</b><span'+(u.tot?' class="x"':'')+'>'+esc(TX.eigen[z])+'</span></li>');return}if(u.key===a.raub.boss){L.push('<li class="t"><b>☠ '+esc(u.name)+'</b><span>'+esc(z==='unten'&&u.g&&u.g.lebt3&&TX.feind.boss||TX.feind[z])+'</span></li>')}else n[z]++});if(a.boss){W=[W[0].replace(/\{boss\}/g,a.boss.name),W[1].map(function(s){return s.replace(/\{boss\}/g,a.boss.name)})]}if(n.tot+n.unten+n.steht)L.push('<li class="t"><b>'+esc(TX.gegner.alle)+'</b><span>'+esc(fuell(TX.zaehl,n))+'</span></li>');
  v.className='rk';v.id='rkTafel';v.innerHTML='<div role="dialog" aria-labelledby="rkT"><h2 id="rkT">'+esc(W[0])+'</h2><p>'+esc(W[1][h%W[1].length])+(e.zeit?' <small>('+esc(fuell(TX.dauer,{s:Math.round(e.zeit)}))+')</small>':'')+'</p><ul>'+L.join('')+'</ul><button type="button" class="'+(gut?'haupt':'')+'">'+esc(TX.weiter[gut?'sieg':'sonst'])+'</button></div>';
  D.body.appendChild(v);v.querySelector('button').onclick=function(){if(F.gesendet)return;F.gesendet=true;F.K.melde({art:'ergebnis',ergebnis:e})}}
 A.stand=function(){return F};

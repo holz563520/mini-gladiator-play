@@ -176,9 +176,11 @@ function ladung(c,v,x0,I,nr){var Q=root.STIER.Z,C=Q.CART,TAU=Math.PI*2;for(var i
  I.push({d:Q.depth(v,px,pz)*.01,f:function(){var K=[],q,j,w;if(fass){[[.8,0],[1,-9],[.8,-20],[-.8,-20],[-1,-9],[-.8,0]].forEach(function(e){q=Q.P(v,px,fy+e[1],pz);K.push([q[0]+e[0]*r*v.s,q[1]])});Q.spans(c,K,Q.COL.holz);[-4,-16].forEach(function(e){q=Q.P(v,px,fy+e,pz);Q.line(c,[q[0]-r*.85*v.s,q[1]],[q[0]+r*.85*v.s,q[1]],Q.COL.eisen,v.s*1.5)})}
   else{q=Q.P(v,px,fy,pz);for(j=0;j<14;j++){w=j/14*TAU;K.push([q[0]+Math.cos(w)*(r+2)*v.s,q[1]+(-9+Math.sin(w)*10)*v.s])}Q.spans(c,K,['#a08a5e','#8f7a52','#ad9a70'][u%3]);Q.line(c,[q[0]-r*.6*v.s,q[1]-15*v.s],[q[0]+r*.3*v.s,q[1]-17*v.s],'#c9b98c',v.s*1.5)}}})})(i)}
 // Fenster: Schauplatz statt Arena, Straßengeräusche statt Ränge, kein Ausrufer vor dem Überfall
+// Gespann einzeichnen, halb durchsichtig, wenn jemand dahinter steht (auch für bosskampf.js, BO4a)
+function malWagen(M,c,o){var A=M.s.battle&&M.s.battle.actors||[],da=A.some(function(a){return a.y<o.y&&a.y>o.y-60&&Math.abs(a.x-o.x)<46*MASS+8&&!a.g.dead});c.save();if(da)c.globalAlpha*=.62;c.imageSmoothingEnabled=Math.abs(c.getTransform().a)<RES*.8;c.drawImage(o.wagen,o.bx,o.by,o.bw,o.bh);c.restore();return true}
 function fenster(M,wl,spec,B){var los=an(M,wl,spec),z,bau=root.AN.build,H=M.battleHud,ob=H&&H.onBuild;FP().imKampf(M,B.maler,wl.platz);z=M.drawSprite;
  if(wl.g>1)M.leagues[0]=Object.assign({},M.leagues[0],{arena:5});      // großes Feld ohne Ränge: arena.js rückt den Blick sonst für die Tribüne nach oben (dieses Fenster kennt nur diesen einen Kampf)
- M.drawSprite=function(c,o){if(!o.wagen)return z(c,o);var A=M.s.battle&&M.s.battle.actors||[],da=A.some(function(a){return a.y<o.y&&a.y>o.y-60&&Math.abs(a.x-o.x)<46*MASS+8&&!a.g.dead});c.save();if(da)c.globalAlpha*=.62;c.imageSmoothingEnabled=Math.abs(c.getTransform().a)<RES*.8;c.drawImage(o.wagen,o.bx,o.by,o.bw,o.bh);c.restore();return true};
+ M.drawSprite=function(c,o){return o.wagen?malWagen(M,c,o):z(c,o)};
  root.AN.build=function(){var b=bau.apply(this,arguments);b.obstacles=b.obstacles.concat(B.wagen);return b};
  try{Object.defineProperty(M.outside,'running',{configurable:true,get:function(){return true}})}catch(e){}
  // Auf der Straße steht kein Ausrufer: seine Zeile und Stimme (Ränge, Menge, Sand) entfallen
@@ -186,6 +188,8 @@ function fenster(M,wl,spec,B){var los=an(M,wl,spec),z,bau=root.AN.build,H=M.batt
  if(ob)H.onBuild=function(p,b){var t=b.startTime;if(b.wegelager)b.startTime=-1e6;try{return ob.apply(this,arguments)}finally{b.startTime=t}};
  return los}
 
-var P={AUS:AUS,bilder:bilder,fenster:fenster,auftrag:auftrag,lage:lage,aufstellung:aufstellung,bahn:bahn,an:an,aus:aus,achse:achse,MASS:MASS,NEIG:NEIG,OCHSE:OCHSE,KARREN:KARREN,ZELLE:Z,akt:function(){return akt},spur:null};
+// BO4a: Sperrkreise des Wassers auf einer beliebigen Karte, für Kämpfe ohne Zug
+function ufer(b){return teich(b,bahn(b,1),FP().groesse(b))}
+var P={ufer:ufer,malWagen:malWagen,AUS:AUS,bilder:bilder,fenster:fenster,auftrag:auftrag,lage:lage,aufstellung:aufstellung,bahn:bahn,an:an,aus:aus,achse:achse,MASS:MASS,NEIG:NEIG,OCHSE:OCHSE,KARREN:KARREN,ZELLE:Z,akt:function(){return akt},spur:null};
 if(NODE)module.exports=P;else root.AT3WEGKAMPF=P;
 })(typeof self!=='undefined'?self:typeof globalThis!=='undefined'?globalThis:this);

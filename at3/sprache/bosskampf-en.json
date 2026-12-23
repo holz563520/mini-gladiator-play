@@ -1,0 +1,16 @@
+{
+ "hinweis": "BO4a Kampfformen der Bosse (bosskampf.js). Spiel nur Englisch. Ersetzt im Kampffenster die Worte von raubkampf-en.json. {boss} Name des Gegners, {name} Titel des Kampfs. Jeder Boss kann eigene Worte mitgeben (Auftrag, Feld worte).",
+ "titel": "Fight with {boss}",
+ "laedt": {"kampf": "Somebody is rolling up his sleeves …"},
+ "gegner": {"wachen": "{boss}", "alle": "The rest"},
+ "rueckfrage": "Everyone who can walk goes home and drags the rest along. {boss} will tell this story for years.",
+ "welle": "There are more of them.",
+ "aus": {
+  "sieg": ["{boss} is beaten", ["{boss} is lying very still and thinking about interest rates.", "One creditor less. Everybody seems relieved.", "That settles the matter. It does not settle the cleaning."]],
+  "verloren": ["{boss} wins", ["Your men are carried home. The debt walks.", "{boss} did not even breathe hard. It was a little hurtful.", "You lost. {boss} was very polite about it afterwards."]],
+  "rueckzug": ["Called off", ["You left quickly and in good order. Mostly quickly.", "{boss} waves. It is not a friendly wave.", "Everybody agrees it was somebody else's idea."]]
+ },
+ "eigen": {"tot": "yours, dead", "unten": "yours, brought home", "steht": "yours, coming home"},
+ "gefesselt": "tied up, unharmed",
+ "weiter": {"sieg": "Back to the book ▸", "sonst": "Back to the book ▸"}
+}

@@ -85,5 +85,5 @@
   const PH={T:0,G:2.2,D:4.1},FR={T:.43,G:.29,D:.36};
   return {mix,spiel,kette:ketteS,stimme:blau?(x,w,von)=>schwanke(x,von,SR,blau,FR[w],PH[w]):null};
  }
- (self.AT3STIL=self.AT3STIL||{}).shanty={band};
+ (self.AT3STIL=self.AT3STIL||{}).shanty={band,teile:{zufall,rassel,dumpf,stampf,schwanke}};      // teile: benutzt auch stil/seefahrt.js
 })();
