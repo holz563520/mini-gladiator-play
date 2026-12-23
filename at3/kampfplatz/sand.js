@@ -136,6 +136,11 @@ function sandfeld(g){var RX=300,RY=104,faecher=[];
   // Schatten der hinteren Mauer am Fuß, gerastert
   var hoch=y-hinten(e,x);if(y<e.cy){var tr=hoch/30;if(tr<.55||(tr<1&&((x>>1)+(y>>1)&1)))w-=34}
   return[BASIS[0]+w,BASIS[1]+w*.97,BASIS[2]+w*.86]},2)}
+// KP8: Sand mit Relief (sandrelief.js). Fehlt die Datei oder mit ?kp8=0: Harkenbild wie vorher (sandfeld)
+var TON8={stein:[1,1,1],lehm:[1.02,.965,.9],holz:[.965,.965,.97]};
+function RELIEF(){return H.w.kp8&&self.AT3SANDRELIEF}
+function reliefsand(g,ton8){var e=STUFE[0],x0=CX-e.rx-4,y0=e.cy-e.ry-4,b=e.rx*2+8,h=e.ry*2+8,q=[0,0,0],S=RELIEF().baue(H,{farbe:'gold',ton:ton8,x0:x0,y0:y0,b:b,h:h,rand:function(x,y){return mass(e,x,y)},dinge:ORT});
+ H.flaeche(g,x0,y0,b,h,function(x,y){if(mass(e,x,y)>1.004)return null;S.an(x,y,q);if(mass(e,x-26,y-40)+(H.hs(x>>1,y>>1,71)-.5)*.012>1){q[0]*=.66;q[1]*=.66;q[2]*=.75}return q},2)}   // Schlagschatten der Mauer
 function flecken(g){[[-2.2,.55,34],[.35,.72,42],[1.2,.6,30],[2.8,.45,26]].forEach(function(f,n){var d=(H.hs(n,H.seed,82)-.5)*.7,x=CX+Math.cos(f[0]+d)*F.rx*f[1],y=F.cy+Math.sin(f[0]+d)*F.ry*f[1];   // alte Flecken, überharkt und fast weg
   for(var j=-f[2];j<f[2];j+=2)for(var i=-f[2]*2;i<f[2]*2;i+=2){var q=Math.sqrt(i*i/4+j*j)/f[2]+(H.rau((x+i)/12,(y+j)/9,80+n)-.5)*.9;if(q<.8&&H.hs(i,j,81)<.75-q*.5){g.fillStyle='rgba(120,52,30,.2)';g.fillRect(Math.round((x+i)/2)*2,Math.round((y+j)/2)*2,2,2)}}})}
 
@@ -252,9 +257,9 @@ return{id:'sand',
   else[[320,-150,96,1],[352,-96,118,2],[1640,-136,104,3],[1690,-92,128,4],[20,-80,130,5],[2050,150,120,6]].forEach(function(b){baum(g,b[0],b[1],b[2],b[3])});
   wettbude(g);graeber(g);zelt(g);
   bankschrift(g,H.t('bank'),1040,1,2);bankschrift(g,H.t('bank2'),700,3,2);frei(880,1380,1200,1408);frei(560,1430,840,1478)},
- boden:function(g){sandfeld(g);flecken(g);ORT.forEach(function(o){if(!o.n)return;var b=BILD[o.n],k=o.n==='zahn'||o.n==='wuerfel'?2:o.n==='schild'||o.n==='helm'||o.n==='bein'?4:3,x=o.x-(b[0].length*k>>1),y=o.y-(b.length*k>>1);
-   for(var i=-2;i<b[0].length*k+4;i+=2){var t=H.hs(i,o.x,110)*6;H.R(g,x+i+2,y+b.length*k-2,2,4+t*.5,'#a88d5e')}
-   bild(g,b,x,y,k,FARB);if(o.n==='schild'||o.n==='helm'||o.n==='krug'||o.n==='speer'||o.n==='schwert')for(i=-4;i<b[0].length*k+4;i+=2){t=4+Math.round(H.hs(i,o.x,111)*4)*2;H.R(g,x+i,y+b.length*k-t+2,2,t,i%6?'rgb(214,188,137)':'rgb(226,202,152)')}})},
+ boden:function(g){var KR=RELIEF()?TON8[stil]||TON8.stein:null;if(KR)reliefsand(g,KR);else sandfeld(g);flecken(g);ORT.forEach(function(o){if(!o.n)return;var b=BILD[o.n],k=o.n==='zahn'||o.n==='wuerfel'?2:o.n==='schild'||o.n==='helm'||o.n==='bein'?4:3,x=o.x-(b[0].length*k>>1),y=o.y-(b.length*k>>1);
+   for(var i=-2;i<b[0].length*k+4;i+=2){var t=H.hs(i,o.x,110)*6;H.R(g,x+i+2,y+b.length*k-2,2,4+t*.5,KR?'#a48151':'#a88d5e')}
+   bild(g,b,x,y,k,FARB);if(o.n==='schild'||o.n==='helm'||o.n==='krug'||o.n==='speer'||o.n==='schwert')for(i=-4;i<b[0].length*k+4;i+=2){t=4+Math.round(H.hs(i,o.x,111)*4)*2;H.R(g,x+i,y+b.length*k-t+2,2,t,i%6?KR?'#c6a26b':'rgb(214,188,137)':KR?'#dcbc84':'rgb(226,202,152)')}})},
  wand:function(g){H.flaeche(g,0,120,2080,1220,innen,2);
   wandschilder(g);if(H.w.spiele)schulfahnen(g);tor(g);loge(g);saecke(g);tafel(g);
   frei(320,240,420,320);teil(300,250,300,196,19,9,5,rechen);teil(1390,-112,290,120,6,7,0,logendach);teil(612,-10,160,72,12,9,6,wippe);teil(756,38,112,116,12,4,1,stundenglas);teil(596,-252,100,72,6,7,0,hose);teil(160,-216,60,80,4,6,0,wimpel);teil(872,66,54,52,8,6,2,schaedel);

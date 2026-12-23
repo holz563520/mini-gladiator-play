@@ -101,12 +101,14 @@ function ringe(g){var ob0=-260;var W=2080,Z=1620,I=g.createImageData(W,Z),d=I.da
 
 // ── Boden: Platten in Ringen, Goldring, Sand darüber ──
 var FALLEN=[[-.70,-.34],[.71,.33],[-.36,.72],[.36,-.72],[-.02,.8]],GR=542,BLATT=2.2;   // Falltüren (Anteil des Felds), Radius des Goldrings, Winkel der abgeblätterten Stelle
+var TON8={stein:[1,1,1],lehm:[1.01,.98,.935],holz:[.98,.96,.94]};
 function boden(g){var x0=CX-RX-2,y0=CY-RY-2,B=RX*2+4,Z=RY*2+4,c=H.leinwand(B,Z),k=c.getContext('2d'),I=k.createImageData(B,Z),d=I.data,hs=H.hs,holz=H.stil==='holz',lehm=H.stil==='lehm';
  var N=6,GB=Math.ceil(B/N)+2,GZ=Math.ceil(Z/N)+2,F1=new Float32Array(GB*GZ),i=0;
  for(var v=0;v<GZ;v++)for(var u=0;u<GB;u++,i++){var X=u*N,Y=v*N*1.7;F1[i]=H.rau(X/190,Y/190,71)*.52+H.rau(X/70+3,Y/70,72)*.3+H.rau(X/24,Y/24,73)*.18}
  var Z6=new Float32Array(65536);for(i=0;i<65536;i++)Z6[i]=hs(i&255,i>>8,99);function hz(x,y,k){return Z6[(x+k*37&255)+(y+k*91&255)*256]}
  function sand(x,y){var a=x/N,b=y/N,p=a|0,q=b|0,o=q*GB+p;a-=p;b-=q;return(F1[o]*(1-a)+F1[o+1]*a)*(1-b)+(F1[o+GB]*(1-a)+F1[o+GB+1]*a)*b}
  var GRENZ=[0,64,150,238,262,352,446,GR-20,GR+20,636,734,832,862,960],AN=[];GRENZ.forEach(function(r,n){AN.push(n<GRENZ.length-1?Math.max(8,Math.round(PI*(r+GRENZ[n+1])/118/4)*4):8)});
+ var RQ=[0,0,0],SR=H.w.kp8&&self.AT3SANDRELIEF?self.AT3SANDRELIEF.baue(H,{farbe:'hell',ton:TON8[H.stil]||TON8.stein,seed:29,x0:x0,y0:y0,b:B,h:Z,rand:function(x,y){return Math.hypot((x-CX)/RX,(y-CY)/RY)}}):null;   // KP8: Sand mit Relief, sonst wie vorher
  for(var y=0,o=0;y<Z;y++)for(var x=0;x<B;x++,o+=4){var dx=x+x0+.5-CX,dy=(y+y0+.5-CY),e=dx*dx/(RX*RX)+dy*dy/(RY*RY);if(e>1)continue;
   var py=dy/FL,r=Math.sqrt(dx*dx+py*py),th=Math.atan2(py,dx),cs=dx/(r||1),sn=py/(r||1),mr=Math.sqrt(cs*cs+FL*FL*sn*sn),mt=Math.sqrt(sn*sn+FL*FL*cs*cs),n=0;while(n<12&&r>=GRENZ[n+1])n++;
   var sr0=sand(x,y),m,fest=0,kk=1;if(n===3||n===7||n===11||sr0+Math.max(0,e-.86)*.9<.58){var an=AN[n],w=(th+PI)/(2*PI)*an+(n&1)*.5,wi=Math.floor(w)%an,wf=w-Math.floor(w),bt=2*PI*r/an,dr=Math.min(r-GRENZ[n],GRENZ[n+1]-r)*mr,dt=Math.min(wf,1-wf)*bt*mt,ho=hs(wi,n,81);
@@ -124,7 +126,8 @@ function boden(g){var x0=CX-RX-2,y0=CY-RY-2,B=RX*2+4,Z=RY*2+4,c=H.leinwand(B,Z),
   else if(dr<1)m=ml(S.plf,.86)}
   // Sand: volle Flächen, gestreuter Rand, dünner Schattenrand für die Dicke
   var sa=sr0-fest+(hz(x,y,87)-.5)*.055+Math.max(0,e-.86)*.9,gr=(hz(x,y,88)-.5)*.045,schw=.468+Math.min(.045,r*.0001)+Math.max(0,1-r/170)*.07;
-  if(sa>schw){var ri=sand(x+3,y+2);m=S.sand;kk=1+gr+(ri<sa-.06?-.02:0);if(hz(x>>1,y>>1,89)>.988)kk*=.88;else if(hz(x>>1,y>>1,90)>.986)kk*=1.06;kk*=.975+Math.min(.05,(sa-schw)*.35)}
+  if(sa>schw&&SR){m=SR.an(x+x0,y+y0,RQ);kk=sa-schw<.022?(sand(x-3,y-3)<sr0?1.05:.9):1}
+  else if(sa>schw){var ri=sand(x+3,y+2);m=S.sand;kk=1+gr+(ri<sa-.06?-.02:0);if(hz(x>>1,y>>1,89)>.988)kk*=.88;else if(hz(x>>1,y>>1,90)>.986)kk*=1.06;kk*=.975+Math.min(.05,(sa-schw)*.35)}
   else{if(sa>schw-.016)kk*=.93;kk*=1+gr*.7;if(hz(x,y,91)>.93)m=mi(m,S.sand,.7)}
   // Schatten am Fuß der Mauer, links breiter (Sonne von links)
   var q2=Math.sqrt(e),sb=(.03-.022*Math.max(-1,Math.min(1,py/500)))+(dx<0?.03*-dx/RX:0),sr=(1-q2)/sb;if(sr<1)kk*=sr<.62?.74:(hz(x>>1,y>>1,92)<.5?.84:.8);else if(sr<1.12&&hz(x>>1,y>>1,93)<.4)kk*=.88;

@@ -85,16 +85,20 @@ function tafel(g,H,x,y,z,b,art){var h=10,i;for(i=0;i<z.length;i++)h+=z[i][1]*.86
  var ty=y+3;for(i=0;i<z.length;i++){H.schrift(g,z[i][0],x,ty,z[i][1],z[i][2]||(m?'#2c1c08':'#3a130c'));ty+=z[i][1]*.86}return h}
 
 // ── Boden ──
+var TON8={stein:[1,1,1],lehm:[1.02,1.01,.95],holz:[.965,.95,.945]};
 function boden(g,H){
  var SV=STRAHL.map(function(a){var x=Math.cos(a)*FX,y=Math.sin(a)*FY*1.45,l=hyp(x,y);return[x/l,y/l]});
- var sand=P.sand,lp=[.30,.50,.69,.86];
+ var sand=P.sand,lp=[.30,.50,.69,.86],RQ=[0,0,0],SR=H.w.kp8&&self.AT3SANDRELIEF?self.AT3SANDRELIEF.baue(H,{farbe:'rost',ton:TON8[P.stil]||TON8.stein,seed:17,x0:CX-930,y0:CY-538,b:1860,h:1076,rand:function(x,y){return hyp((x-CX)/930,(y-CY)/537)}}):null;   // KP8: Sand mit Relief, sonst wie vorher
  H.flaeche(g,CX-930,CY-538,1860,1076,function(x,y){
   var ex=(x-CX)/930,ey=(y-CY)/537;if(ex*ex+ey*ey>1)return null;
   var X=(x-CX)/FX,Y=(y-CY)/FY,r=Math.sqrt(X*X+Y*Y),a=Math.atan2(Y,X),n1=H.rau(x/120,y/74,11),n2=H.rau(x/31,y/21,12),n3=H.rau(x/8,y/6,13),k1=H.hs(x,y,14),k2=H.hs(x>>1,y>>1,15);
   var L=r+(n1-.5)*.17+(n2-.5)*.05+(n3-.5)*.008,k=L<lp[0]?4:L<lp[1]?3:L<lp[2]?2:L<lp[3]?1:0;
-  var w=(n2*.55+n3*.45+(k2-.5)*.22)*5|0;set(sand[k],.945+w*.022+(k1-.5)*.035);
-  if(k){var d=(lp[4-k]-L)*620;if(Y<.05?d<5:d<3)mal(Y<.05?(d<2.5?.84:.92):1.09)}// Kante der oberen Schicht: oben im Schatten, unten im Licht
-  if(k2<.008)mal(.88);else if(k2>.988)mal(1.1);
+  var w=(n2*.55+n3*.45+(k2-.5)*.22)*5|0;
+  if(SR){SR.an(x,y,RQ);set(RQ,1.03-Math.min(k,3)*.02);
+   var rd=(lp[0]-L)*620+(k2-.5)*9;if(rd>0){var rt=Math.min(1,.62+rd/70)*(.84+n2*.3);O[0]*=1-.19*rt;O[1]*=1-.27*rt;O[2]*=1-.29*rt;if(rd<7)mal(.88)}else if(rd>-30&&k2>.93+rd*-.002){O[0]*=.86;O[1]*=.76;O[2]*=.73}}   // der große alte Blutfleck in der Mitte: Relief bleibt sichtbar, eingetrockneter ausgefranster Rand, Spritzer davor
+  else set(sand[k],.945+w*.022+(k1-.5)*.035);
+  if(k&&!SR){var d=(lp[4-k]-L)*620;if(Y<.05?d<5:d<3)mal(Y<.05?(d<2.5?.84:.92):1.09)}// Kante der oberen Schicht: oben im Schatten, unten im Licht
+  if(SR);else if(k2<.008)mal(.88);else if(k2>.988)mal(1.1);
   var ca=X/(r||1),sn=Y/(r||1),RL=hyp(ca*FX,sn*FY),yy=(y-CY)*1.45,xx=x-CX,i,q;
   // Rinnen zur Mitte: halb verschüttet, ruhig
   if(r>.1&&r<RINNE-.012)for(i=0;i<STRAHL.length;i++){var vx=SV[i][0],vy=SV[i][1],la=xx*vx+yy*vy;if(la<0)continue;q=Math.abs(xx*vy-yy*vx);if(q>15)continue;
@@ -112,7 +116,7 @@ function boden(g,H){
   // blutiger Saum am Wandfuß
   if(r>1&&n3*.6+k2*.5>.72)misch([104,30,22],.45);return O},1);
  // Trittspuren und Kiesel
- var z=H.zufall(21);for(var i=0;i<230;i++){var a=z()*TAU,r=Math.sqrt(z())*.86,p=amBoden(a,r),k=z()<.5?1:-1;for(var j=0;j<4;j++){var x=p[0]+j*17*k,y=p[1]+j*5*(z()-.4)+(j&1)*7;if(hyp((x-CX)/FX,(y-CY)/FY)>.87)break;H.R(g,x,y,7,3,'rgba(96,58,40,.13)');H.R(g,x+(k>0?-4:8),y+1,3,2,'rgba(96,58,40,.13)');H.R(g,x+1,y+3,5,1,'rgba(255,225,190,.16)')}}
+ var z=H.zufall(21);for(var i=0;i<(SR?0:230);i++){var a=z()*TAU,r=Math.sqrt(z())*.86,p=amBoden(a,r),k=z()<.5?1:-1;for(var j=0;j<4;j++){var x=p[0]+j*17*k,y=p[1]+j*5*(z()-.4)+(j&1)*7;if(hyp((x-CX)/FX,(y-CY)/FY)>.87)break;H.R(g,x,y,7,3,'rgba(96,58,40,.13)');H.R(g,x+(k>0?-4:8),y+1,3,2,'rgba(96,58,40,.13)');H.R(g,x+1,y+3,5,1,'rgba(255,225,190,.16)')}}
  for(i=0;i<170;i++){a=z()*TAU;r=.55+z()*.44;p=amBoden(a,r);var b=2+z()*4;H.R(g,p[0],p[1]+b*.6,b+1,2,'rgba(50,20,12,.3)');H.R(g,p[0],p[1],b,b*.7,P.h.block[(z()*4)|0])}
  flecken(g,H)}
 // Alte Flecken: Sand dunkler gefärbt (multiplizieren), Rand ausgefranst wie außen

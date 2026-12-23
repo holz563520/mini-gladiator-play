@@ -8,6 +8,7 @@
 // Angeschlossen in kampffenster.js (KP6): der Auftrag trägt platz {klasse, stufe, stil, spiele, seed}, ohne platz bleibt die Arena aus 1.0. Gemalt wird schon, während 1.0 noch lädt (male).
 // Ansehen: node tools/kp-bild.cjs <id> alles. Zahlen sind Vorschläge (Regel 11). Notausschalter ?kp=0 (alle) und ?kp1=0 bis ?kp5=0 (aus).
 // KP7: Zuschauer als Spielfiguren, kampfplatz/publikum.js. Abgenommen und an seit 22.12.2026 (KP7_FREI), Notausschalter ?kp7=0.
+// KP8: Sand mit Relief, kampfplatz/sandrelief.js, Notausschalter ?kp8=0 (Sand wie vorher; auch wenn die Datei fehlt).
 (function(G){
 'use strict';
 var ARBEITER=typeof G.importScripts==='function'&&typeof G.document==='undefined';
@@ -81,7 +82,7 @@ async function zeichne(w){var A=ARENA[w.id];if(!A)return null;
   for(var i=0;i<n;i++){q.save();q.beginPath();q.rect(i*T.b,0,T.b,T.h);q.clip();q.translate(i*T.b,0);T.male(q,i);q.restore()}
   leben.push({x:T.x,y:T.y,b:T.b,h:T.h,n:n,fps:T.fps||6,pause:T.pause||0,vorn:!!T.vorn});bilder.push(s.transferToImageBitmap())});
  return{grund:c.transferToImageBitmap(),vorn:vorn,vornY:MASS.VORN-120,leben:leben,bilder:bilder,plaetze:A.plaetze?A.plaetze(H):[],plaetze7:figurenPlaetze(A,H),ms:Math.round(performance.now()-t0)}}
-if(ARBEITER)G.onmessage=function(e){var w=e.data;Promise.resolve().then(function(){G.importScripts(w.basis+'kampfplatz/'+w.id+'.js'+w.v);return zeichne(w)}).then(function(r){if(!r){G.postMessage({leer:1});return}
+if(ARBEITER)G.onmessage=function(e){var w=e.data;Promise.resolve().then(function(){if(w.kp8)try{G.importScripts(w.basis+'kampfplatz/sandrelief.js'+w.v)}catch(x){w.kp8=0}G.importScripts(w.basis+'kampfplatz/'+w.id+'.js'+w.v);return zeichne(w)}).then(function(r){if(!r){G.postMessage({leer:1});return}
  G.postMessage(r,[r.grund].concat(r.vorn?[r.vorn]:[],r.bilder))},function(x){G.postMessage({fehler:String(x&&x.stack||x)})})};
 
 // ── Kampffenster ──
@@ -89,8 +90,11 @@ if(ARBEITER)G.onmessage=function(e){var w=e.data;Promise.resolve().then(function
 // KP7 an? Erst der Auftrag (w.kp7), dann die Adresse, sonst der Stand der Abnahme
 var KP7_FREI=true;
 function figurenAn(w){if(w&&w.kp7!=null)return!!w.kp7;var q=G.location&&G.location.search||'',a=/[?&]kp7=([01])(?![0-9])/.exec(q);return a?a[1]==='1':KP7_FREI}
+// KP8 an? Sand mit Relief in diesen drei Arenen, Fighting Pit und Bone Mill bleiben. Erst der Auftrag (w.kp8), dann die Adresse
+var RELIEF=['sand','ring','amphi'];
+function reliefAn(w){if(RELIEF.indexOf(w.id)<0)return false;return w.kp8!=null?!!w.kp8:!/[?&]kp8=0(?![0-9])/.test(G.location&&G.location.search||'')}
 // male: nur zeichnen lassen (geht vor dem Laden von 1.0) → {kern, bilder: Versprechen auf die Bilder oder null}. starte nimmt es als o.vor entgegen oder malt selbst.
-function male(w,o){o=o||{};var basis=new URL(o.basis||'.',G.location.href).href,v=o.v||'',R={kern:null,basis:basis,v:v};w=Object.assign({},w,{kp7:figurenAn(w)?1:0});
+function male(w,o){o=o||{};var basis=new URL(o.basis||'.',G.location.href).href,v=o.v||'',R={kern:null,basis:basis,v:v};w=Object.assign({},w,{kp7:figurenAn(w)?1:0,kp8:reliefAn(w)?1:0});
  R.bilder=new Promise(function(gut){var W;try{W=R.kern=new Worker(basis+'kampfplatz.js'+v)}catch(e){gut(null);return}
   function fertig(x){W.terminate();R.kern=null;gut(x)}
   W.onerror=function(e){console.warn('Kampfplatz:',e.message);fertig(null)};
