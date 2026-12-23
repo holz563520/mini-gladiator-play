@@ -64,7 +64,7 @@ function spaeter(f){arbeit.push(f);if(!laeuftArbeit)laeuftArbeit=setTimeout(func
 function lege(c,k){var o=KK.OV*2;c.className=k;c.style.cssText='left:-'+o+'px;top:-'+o+'px;width:'+c.width*2+'px;height:'+c.height*2+'px';return c}
 function bilder(){var g=KK.groesse(breite,root.innerHeight),W=KK.WORTE[wort],k=g.w+'x'+g.h+W[0],z=istGesperrt()?'gesperrt':'normal',n=istNacht();
  var soll=k+z+n;if(soll===ziel)return;ziel=soll;arbeit=[];var K=KB&&KB.k===k?{k:k,G:KB.G,w:KB.w,en:KB.en}:null;
- if(!K){K={k:k,G:KK.anfang({w:g.w,h:g.h,wort:W[0],en:W[1]}),w:g.w,en:g.h>=36?W[1]:''};for(var i=0;i<3;i++)spaeter(K.G.weiter)}
+ if(!K){K={k:k,G:KK.anfang({w:g.w,h:g.h,wort:W[0],en:W[1]}),w:g.w,en:g.h>=36?W[1]:''};for(var i=0;i<KK.SCHRITTE;i++)spaeter(K.G.weiter)}
  spaeter(function(){var m=K.an=lege(KK.fertig(K.G,z,n),'awBild');K.wort=W[0];KB=K;B2.zustand=z;B2.nacht=n;B2.gemalt++;while(knopf.firstChild)knopf.removeChild(knopf.firstChild);knopf.appendChild(m);knopf.style.width=g.w*2+'px';knopf.style.height=g.h*2+'px'});if(z==='gesperrt')return;
  spaeter(function(){K.ab=lege(KK.fertig(K.G,'gedrueckt',n),'awBild');knopf.appendChild(K.ab);zeigen()});
  if(!(ruhe&&ruhe.matches))spaeter(function(){var s=D.createElement('span'),c=KK.glanz(K.G);s.className='awGl';s.style.cssText=K.an.style.cssText;s.style.display='';c.style.cssText='width:'+c.width*2+'px;height:'+c.height*2+'px';s.appendChild(c);knopf.appendChild(s);K.gl=s;zeigen()})}

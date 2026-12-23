@@ -1,6 +1,6 @@
 // WAS DIE DATEI TUT: Zeichnet den Kampfknopf als Wachssiegel auf Pergament (Rückmeldung zu AW3, TURNIER_FAHRPLAN.md, freigegebener Entwurf 5). window.AT3KAMPFKNOPF. Benutzt von ludus/kampfstart.js.
 // Zeichnung unverändert aus prototypes/kampfknopf/entwuerfe.js (Vergleich Punkt für Punkt in tests/at3-aw3-browser.cjs). 1 Bildpunkt = 2 CSS-Punkte, OV = Überstand rundum in Bildpunkten.
-// Kleine Schritte: G=anfang({w,h,wort,en}), dann G.weiter() dreimal (Blatt, Wachs, Tinte; true = fertig; grund(o) macht alles auf einmal) → fertig(G,'normal'|'gedrueckt'|'gesperrt',nacht) macht daraus ein Bild → glanz(G) den Bildstreifen für den Lichtschein (erstes Bild leer).
+// Kleine Schritte: G=anfang({w,h,wort,en}), dann G.weiter() SCHRITTE-mal (Blatt, Wachs, Wort setzen, abzählen, Tinte; true = fertig; grund(o) macht alles auf einmal) → fertig(G,'normal'|'gedrueckt'|'gesperrt',nacht) macht daraus ein Bild → glanz(G) den Bildstreifen für den Lichtschein (erstes Bild leer).
 // WORTE: Latein (gewollte Ausnahme von „Spiel nur Englisch“) und kleine englische Zeile. Schriften Almendra und Tiny5 (OFL, fonts/OFL-*.txt), bereit(basis, version) lädt sie. Nichts je Bild, nichts im Spielstand.
 (function(root){
 'use strict';
@@ -25,7 +25,7 @@ Blatt.prototype.umriss=function(c){var w=this.w,h=this.h,a=this.a,L=[],x,y,i;for
 function rampe(R,v){return R[kl(Math.floor(v*R.length),0,R.length-1)]}
 
 
-// Schrift: groß gesetzt, auf Bildpunkte gerechnet, Kanten in drei Stufen (wie von Hand geglättet)
+// Schrift in zwei Schritten (setzen, dann mit der zurückgegebenen Funktion abzählen): groß gesetzt, auf Bildpunkte gerechnet, Kanten in drei Stufen (wie von Hand geglättet)
 var MC=null;
 function wortbild(txt,font,maxB,maxH,o){o=o||{};if(!MC)MC=D.createElement('canvas').getContext('2d');var g=MC,Q=8,eng=o.eng||.74,sp=o.sperr||0;
  g.font=font.replace('$','100');var m=g.measureText('HMN'),k=maxH/(m.actualBoundingBoxAscent/100),b=function(px){g.font=font.replace('$',px);return g.measureText(txt).width+sp*(txt.length-1)};
@@ -33,9 +33,9 @@ function wortbild(txt,font,maxB,maxH,o){o=o||{};if(!MC)MC=D.createElement('canva
  var W=Math.ceil(w*s)+4,cap=px*m.actualBoundingBoxAscent/100,H=Math.ceil(cap)+6,c=D.createElement('canvas');c.width=W*Q;c.height=H*Q;var q=c.getContext('2d');q.scale(Q,Q);q.translate(2,3+Math.round(cap));q.scale(s,1);q.font=font.replace('$',px);q.fillStyle='#000';
  if(o.fett){q.strokeStyle='#000';q.lineWidth=o.fett;q.lineJoin='miter'}
  var x=0;for(var i=0;i<txt.length;i++){q.fillText(txt[i],x,0);if(o.fett)q.strokeText(txt[i],x,0);x+=b1(q,txt.slice(0,i+1))-b1(q,txt.slice(0,i))+sp}
- var d=q.getImageData(0,0,c.width,c.height).data,A=new Float32Array(W*H),l=W,r=0,X,Y,u,v,n;
+ return function(){var d=q.getImageData(0,0,c.width,c.height).data,A=new Float32Array(W*H),l=W,r=0,X,Y,u,v,n;
  for(Y=0;Y<H;Y++)for(X=0;X<W;X++){n=0;for(v=0;v<Q;v++)for(u=0;u<Q;u++)n+=d[((Y*Q+v)*c.width+X*Q+u)*4+3];n/=Q*Q*255;n=n<.24?0:n<.5?.45:n<.72?.8:1;A[Y*W+X]=n;if(n){if(X<l)l=X;if(X>r)r=X}}
- return{A:A,W:W,H:H,l:l,b:r-l+1,oben:3,cap:Math.round(cap),an:function(x,y){return x<0||y<0||x>=W||y>=H?0:A[y*W+x]}}}
+ return{A:A,W:W,H:H,l:l,b:r-l+1,oben:3,cap:Math.round(cap),an:function(x,y){return x<0||y<0||x>=W||y>=H?0:A[y*W+x]}}}}
 function b1(g,t){return g.measureText(t).width}
 // male je Bildpunkt: f(x,y,Deckung,Wortbild,ix,iy)
 function setze(w,mx,my,f){var x0=Math.round(mx-w.b/2)-w.l,y0=Math.round(my-w.cap/2)-w.oben,x,y;for(y=0;y<w.H;y++)for(x=0;x<w.W;x++)f(x0+x,y0+y,w.an(x,y),w,x,y)}
@@ -69,7 +69,8 @@ function siegel(B,w,h,wort,en){var m=mass(h),R=farben('7d5a31 a8814c c9a56d dcbd
  // Wachs: unregelmäßiger Rand, gedrückte Mitte
  var W5=farben('3d0605 640b09 8c1410 b0221a cf3b2c ec6a52'),rr=h/2+(h>=36?2:1.5),cx=Math.round(rr+1),cy=Math.round((h-1)/2);
  function rad(a){return rr*(.93+.085*Math.sin(a*3+1)+.05*Math.sin(a*5+2.2)+.03*Math.sin(a*9))}
- // Drei Schritte, jeder für sich kurz
+ // Fünf Schritte, jeder für sich kurz
+ var L,Re,zwei,t,T0;
  return{sx:cx,teile:[function(){
  for(y=0;y<h;y++)for(x=0;x<w;x++){if(!in1(x,y))continue;var e=Math.min(x-l[y],r[y]-x,y-ob[x],un[x]-y),v=.86-(wolke(x/17,y/9,61)-.4)*.42-Math.max(0,5-e)*.085;if(!in1(x,y-1))v=.97;if(!in1(x,y+1)||!in1(x+1,y))v=.05;if(wolke(x/3,y/3,63)>.7)v-=.1;
   var kn=x-Math.round(w*.66)+Math.round(y*.05);if(kn===0)v-=.16;else if(kn===1)v+=.1;B.set(x,y,rampe(R,v))}
@@ -80,7 +81,9 @@ function siegel(B,w,h,wort,en){var m=mass(h),R=farben('7d5a31 a8814c c9a56d dcbd
   if(d1>ra-1)v1=li1>.3?.55:.06;B.set(cx+x,cy+y,rampe(W5,v1));if(d1>inn+1&&li1>.75&&Math.abs(d1-(inn+ra)/2)<1.1)B.set(cx+x,cy+y,W5[5]);if(d1>inn+1)B.schein(cx+x,cy+y)}
  var sn=Math.round(rr*1.12);sn+=sn%2?0:1;sn=Math.min(sn,m.n);schwert(B,cx,cy+.5,sn,.5);
  },function(){
- var L=Math.round(cx+rr+(h>=36?5:4)),Re=w-(h>=36?10:8),zwei=en&&m.k,t=wortbild(wort,'700 $px "AT3 Siegel"',Re-L,zwei?m.s-(h>=44?3:5):m.s,{eng:.74,fett:.25}),T0=farben('1d0f08 3a2012');
+ L=Math.round(cx+rr+(h>=36?5:4)),Re=w-(h>=36?10:8),zwei=en&&m.k,t=wortbild(wort,'700 $px "AT3 Siegel"',Re-L,zwei?m.s-(h>=44?3:5):m.s,{eng:.74,fett:.25}),T0=farben('1d0f08 3a2012');
+ },function(){t=t();
+ },function(){
  if(zwei)klein(B,en,(L+Re)/2,h-(h>=44?11:9),hex('#7a1710'));
  setze(t,(L+Re)/2,zwei?h/2-(h>=44?4:4.5):h/2-.5,function(X,Y,a,T,i,j){if(!a)return;B.mix(X,Y,T0[wolke(X/3,Y/2,81)>.6?1:0],a*.96)});
  }]}}
@@ -102,5 +105,5 @@ function male(o){var G=grund(o);return{c:fertig(G,o.zustand||'normal',o.nacht),g
 // Knopf in Bildpunkten für ein Fenster b × h; quer (h bis 480) ohne englische Zeile
 function groesse(b,h){return h<=480?{w:130,h:28}:{w:Math.min(210,b-40>>1),h:h<=700?38:46}}
 function bereit(basis,v){return Promise.all([['AT3 Siegel','almendra-700.woff2','700'],['AT3 Siegelzeile','tiny5.woff2','400']].map(function(f){return new root.FontFace(f[0],'url('+basis+f[1]+(v?'?v='+v:'')+')',{weight:f[2]}).load().then(function(s){D.fonts.add(s)})}))}
-root.AT3KAMPFKNOPF={WORTE:WORTE,BILDER:BILDER,OV:OV,anfang:anfang,grund:grund,fertig:fertig,glanz:glanz,male:male,groesse:groesse,bereit:bereit};
+root.AT3KAMPFKNOPF={WORTE:WORTE,BILDER:BILDER,SCHRITTE:5,OV:OV,anfang:anfang,grund:grund,fertig:fertig,glanz:glanz,male:male,groesse:groesse,bereit:bereit};
 })(window);
