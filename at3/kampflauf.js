@@ -10,6 +10,7 @@
 //   Ändert sich die Schrittlänge, während ein Fuß steht, rückt p so nach, dass dieser Fuß liegen bleibt. Darum rutscht auch beim Anlaufen und Bremsen nichts.
 // · teil(name, {vor(L), nach(L), stellen}): vor läuft, bevor weitergezählt wird (L.p ist noch das letzte Bild, L.H fehlt), nach mit fertiger Haltung. Fehler: nur dieser Teil ist aus (AT3LAUF.aus[name]).
 // · anschluss(M): hängt den Lauf an KS.motion, KS.evade und KS.pose (koennen-stufen.js), für Einhandwaffe mit Schild. Alles andere zeichnet der heutige Zeichner.
+//   Andere Waffen bringt der Teil „waffen“ (RN5) mit: gilt(a, w, schild) → ja oder nein, arme(a, w, H, schild) → {m, o:{x, y} von der Brust aus, an, dick} (dick = halbe Breite der Waffe am Kopf vorbei), sturm(w) → ob die Armhaltung aus kampfansturm.js passt.
 // · einsetzen(text): setzt die stellen der Teile in den Text von arena.js; fehlt eine Stelle, ist nur dieser Teil aus.
 (function(root){
 'use strict';
@@ -100,10 +101,10 @@ function stellen(){return reihe.some(function(n){return teile[n].stellen&&teile[
 
 // ── Anschluss ans Bild (RN3) ──
 // Der Lauf liegt als äußerste Schicht über dem heutigen Bild (samt Kampfschritt und kampfansturm.js) und mischt sich mit der Stärke k dazu: k = 0 ist genau das heutige Bild.
-// EIN, AUS: Sekunden zum Ein- und Ausblenden. AN, AB: ab welcher Stärke L.k gelaufen wird und wann es endet. HEB: so hoch wird ein Fuß beim Wechsel höchstens umgesetzt. HALS: Abstand der Klinge vom Gesicht.
+// EIN, AUS: Sekunden zum Ein- und Ausblenden. WUT: so lange braucht die Waffe höchstens vom Rennen in die Haltung des Ansturms (RN5), schneller käme die Hand der Klinge nicht nach. AN, AB: ab welcher Stärke L.k gelaufen wird und wann es endet. HEB: so hoch wird ein Fuß beim Wechsel höchstens umgesetzt. HALS: Abstand der Klinge vom Gesicht.
 // BEINE, OBEN: [Sekunden vor einem Schwung, ab denen alles wie heute steht, so lange blendet es davor aus, Anteil des eigenen Ausholens bis dahin]. Im Treffer stehen Waffe, Schild und Ziel wie heute (Regel 5).
 // Hände, Rumpf und Höhe gehen früher als die Beine: arena.js glättet sie über die letzten Bilder, der Unterschied bliebe sonst bis in den Treffer hängen.
-var BILD={EIN:.16,AUS:.12,AN:.5,AB:.3,BEINE:[.07,.14,.7],OBEN:[.22,.16,.3],HALS:13,HEB:7,fehler:null,an:false};
+var BILD={EIN:.16,AUS:.12,WUT:.35,AN:.5,AB:.3,BEINE:[.07,.14,.7],OBEN:[.22,.16,.3],HALS:13,HEB:7,fehler:null,an:false};
 function sanft(x){x=klemm(x,0,1);return x*x*(3-2*x)}
 function mix(a,b,k){return a+(b-a)*k}
 var HART=['swing','fallTimer','kneeTimer','netTimer','jumpTimer','dodgeTimer','kickTimer','postKickPose','shieldBashTimer','riseHold','wipeTimer','mercyTimer','warCry','sandKick','stun'],FEST=['down','grabbedBy','rearFinish','finishPush','finisher','stowed','lift','lieWarp','draggedBy','pinnedBy','pierceContact','bodyView','practice','_ksOff'];
@@ -115,11 +116,18 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
  function setze(id,T){if(id!=null&&!(droh.M.get(id)<=T))droh.M.set(id,T)}
  function gleich(x){if(x.cool>.35||!x.g||x.target==null||!(x.moveSpeed>1.5)||x.block)return 9;var t=droh.S.get(x.target);if(!t)return 9;var d=Math.hypot(t.x-x.x,t.y-x.y);if(d>230)return 9;var w=M.weapon(x);if(!w||w.ammo)return 9;
   return Math.max(0,x.cool||0,(d-(w.range+(x.g.arm||0)*.19)*1.03-(t.r||0))/((x.moveSpeed||0)+(t.moveSpeed||0)*.5+1)-.04)}
+ // RN5: Mit den Waffen aus waffen.js kann der Mann im Lauf auch den nächsten Gegner nehmen, der ihm in die Reichweite kommt (Speere reichen weit). Beide stehen dann rechtzeitig wie heute.
+ // Der Rundschlag trifft jeden Gegner in der Nähe, nicht nur sein Ziel
+ function nebenan(b,x,T){var w=M.weapon(x),rund=T<1&&(x.swing>0?x.swingKind:x.technique)==='spin',i,y,d,q;if(!w||w.ammo||!rund&&(x.cool>.35||x.wind>0||x.swing>0||!(x.moveSpeed>1.5)||x.block||armart(x,w)===1))return T;var weit=w.range+(x.g.arm||0)*.19;
+  for(i=0;i<b.actors.length;i++){y=b.actors[i];if(y.team===x.team||y.down||y.g&&y.g.dead)continue;d=Math.hypot(y.x-x.x,y.y-x.y);if(d>230)continue;
+   if(rund){if(d<weit*1.3+50)setze(y.id,T);continue}q=Math.max(0,x.cool||0,(d-weit*1.03-(y.r||0))/((x.moveSpeed||0)+(y.moveSpeed||0)*.5+1)-.04);if(q<1){setze(y.id,q);if(q<T)T=q}}return T}
  function bald(b,t,a){if(droh.t!==t||droh.b!==b){droh.t=t;droh.b=b;droh.M.clear();droh.S.clear();for(var i=0;i<b.actors.length;i++)droh.S.set(b.actors[i].id,b.actors[i]);
-   for(i=0;i<b.actors.length;i++){var x=b.actors[i],p=x.pendingStrike,c=x.pierceContact,T;if(x.g&&(x.g.dead||x.down)&&!c)continue;T=x.swing>0||x.finisher||p||c?0:x.wind>0?x.wind:gleich(x);
+   for(i=0;i<b.actors.length;i++){var x=b.actors[i],p=x.pendingStrike,c=x.pierceContact,T;if(x.g&&(x.g.dead||x.down)&&!c)continue;T=x.swing>0||x.finisher||p||c?0:x.wind>0?x.wind:gleich(x);if(x.g)T=nebenan(b,x,T);
     if(T<1){setze(x.id,T);setze(x.target,T);if(p)setze(p.target,T);if(c)setze(c.target,T)}}}
   return droh.M.has(a.id)?droh.M.get(a.id):9}
- function darf(a,w){if(!a.g||a.g.dead||a.lion||a.D||!w||w.twoHand||w.ammo||w.id==='fist'||w.hand==='l'||w.sprite===1||w.sprite===5||a._ksFade!=null||!(M.gait&&M.gait.active)||!KS.applies(a,w,'step')||!M.usableShield(a))return false;
+ // Wer hält die Arme? 1 = Einhandwaffe mit Schild (hier, RN3), sonst der Teil „waffen“ (RN5), null = bleibt wie heute
+ function armart(a,w){var s=!w.twoHand&&!!M.usableShield(a),T=!aus.waffen&&teile.waffen;if(s&&w.id!=='fist'&&w.hand!=='l'&&w.sprite!==1&&w.sprite!==5)return 1;return T&&T.gilt&&T.gilt(a,w,s)?T:null}
+ function darf(a,w){if(!a.g||a.g.dead||a.lion||a.D||!w||w.ammo||!armart(a,w)||a._ksFade!=null||!(M.gait&&M.gait.active)||!KS.applies(a,w,'step'))return false;
   for(var i=0;i<FEST.length;i++)if(a[FEST[i]])return false;for(i=0;i<HART.length;i++)if(a[HART[i]]>0)return false;
   // Verletztes Bein: eigener Lauf aus koerper.js (RN6); ohne diesen Teil und bei Brüchen das heutige Hinken
   var X={ql:M.limb(a.g,LB),qr:M.limb(a.g,RB),il:M.legImpairment(a.g,'l'),ir:M.legImpairment(a.g,'r')};return(X.ql>.85&&X.qr>.85&&!(X.il>.15||X.ir>.15)||!!API.hinken&&API.hinken(X))&&X}
@@ -134,13 +142,13 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
   if(S&&(t<S.t||t-S.t>.5||weit(a,S)>40))S=null;
   if(!(S&&S.u>0)&&!((a.gaitSpeed||a.moveSpeed||0)>FLUG_VON*.3)){if(S)Z.delete(a);return null}      // steht: nichts zu tun
   var ok=darf(a,w),T=ok?bald(b,t,a):0,L=ok?lage(a,w,t):null,dt=S?t-S.t:0,an=!!L&&L.k>=(S&&S.an?BILD.AB:BILD.AN)&&!(a.stagger>0||a.block||a.guardTime>0)&&a.state!=='retreat',
-   u=stark(BILD.BEINE,S?S.u:0),o=Math.min(u,stark(BILD.OBEN,S?S.o:0)),N={t:t,x:a.x,y:a.y,wind:a.wind,swing:a.swing,state:a.state,w:w.id,an:an,u:u,o:o,p:0,weg:1,v:0,bein:1,gew:GEWICHT,q:null};
+   u=stark(BILD.BEINE,S?S.u:0),o=Math.min(u,stark(BILD.OBEN,S?S.o:0)),N={t:t,x:a.x,y:a.y,wind:a.wind,swing:a.swing,state:a.state,w:w.id,an:an,u:u,o:o,p:0,weg:1,v:0,bein:1,gew:GEWICHT,st:0,q:null};
   // Neue Stärke aus der alten: nach der Zeit hinauf oder hinab, nie über das, was bis zum Schwung noch bleibt; kein kurzes Aufflackern davor
   function stark(P,vor){var h=ok?Math.min(klemm((T-P[0])/P[1],0,1),a.wind>0?1-((a.windMax||.3)-a.wind)/((a.windMax||.3)*P[2]):1):0;return klemm(Math.min(vor+(an&&!((h<.9||a.wind>0)&&vor<=.5)?dt/BILD.EIN:an?0:-dt/BILD.AUS),h),0,1)}
   if(L){N.p=L.p;N.v=L.v;N.bein=L.bein;N.gew=L.gew;N.staerke=klemm(L.k/BILD.AB,0,1)}
   else if(S&&u>0){N.p=rund(S.p+weit(a,S)/S.weg);N.v=S.v;N.bein=S.bein;N.gew=S.gew;N.staerke=S.staerke}      // Lauf zu Ende: Er klingt im eigenen Takt aus
   else N.u=N.o=u=0;
-  if(u>0){N.weg=schritt(N.v,N.bein,N.gew).weg;var k=sanft(u)*N.staerke;if(k>.004)N.q={k:k,o:sanft(o)*N.staerke,p:N.p,B:ok,H:L?L.H:klang(a,w,N)}}
+  if(u>0){N.weg=schritt(N.v,N.bein,N.gew).weg;var k=sanft(u)*N.staerke;if(k>.004){N.st=Math.min(sturm(a,w),S&&S.o>0?S.st+Math.max(0,dt)/BILD.WUT:1);N.q={k:k,st:N.st,o:sanft(o)*N.staerke,p:N.p,B:ok,H:L?L.H:klang(a,w,N)}}}
   Z.set(a,N);return N.q}
  // Haltung beim Ausklingen, mit dem Stil des Mannes (koerper.js), sonst spränge er im letzten Augenblick in den Normallauf
  function klang(a,w,N){var L={a:a,w:w,p:N.p,v:N.v,bein:N.bein,gew:N.gew,H:haltung(N.p,N.v,N.bein,N.gew)};if(API.form&&!aus.koerper)API.form(L);return L.H}
@@ -157,12 +165,18 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
    var x0=f?f.x:0,y0=f?f.y:0,x1=mitte+d/breit*vor-bx,y1=F[1]+d*td-by,heb=Math.min(BILD.HEB,.45*Math.hypot(x1-x0,y1-y0))*(1-Math.pow(1-2*k,4));
    return{x:mix(x0,x1,k),y:mix(y0,y1,k)-heb,toe:mix(f&&f.toe||0,F[2]*vor-(geht?st.toe*vor:0),k)}}
   return Object.assign({},r,{lift:mix(r&&r.lift||0,H.t-bob-tief+Math.abs(td)*5,q.o),feet:{r:fuss(1,sr,qr,ir,H.r),l:fuss(-1,sl,ql,il,H.l)}})}
- function arme(a,w,o,r,mh,oh,an,q){var H=q.H,k=q.o,c=o.chest||{x:0,y:-50},s=(2-H.m.x)/19,mt=H.m.y-4-9*s,ot=H.o.y-4+9*s,mx=14-9*s,my=13+3*s+mt,fx=8+5*s,fy=11-2*s+ot,wi=H.an,ka=sturm(a,w),d;
+ function arme(a,w,o,r,mh,oh,an,q){var H=q.H,k=q.o,c=o.chest||{x:0,y:-50},s=(2-H.m.x)/19,mt=H.m.y-4-9*s,ot=H.o.y-4+9*s,mx=14-9*s,my=13+3*s+mt,fx=8+5*s,fy=11-2*s+ot,wi=H.an,ka=sturm(a,w),kw,d,hals=BILD.HALS,W=armart(a,w),zwei=!!w.twoHand,R;
+  if(W&&W!==1){ka=W.sturm(w)?q.st:0;R=W.arme(a,w,H,o.shield);mx=R.m.x;my=R.m.y;fx=R.o.x;fy=R.o.y;wi=R.an;hals=Math.max(hals,R.dick)}
   // Schwert neben dem Kopf statt davor: Die Klinge bleibt HALS Punkte vom Gesicht weg
-  {var kx=1-mx,ky=-16+H.nick-H.brust-my,e=Math.hypot(kx,ky);if(e>BILD.HALS)wi=Math.max(wi,Math.atan2(ky,kx)+Math.asin(BILD.HALS/e))}
+  {var kx=1-mx,ky=-16+H.nick-H.brust-my,e=Math.hypot(kx,ky);if(R||e>hals)wi=Math.max(wi,Math.atan2(ky,kx)+Math.asin(Math.min(.97,hals/e)))}
+  kw=ka;
   if(ka>0){var S=M.ansturm.haltung(a,w,o.shield,-klemm(H.m.x<2?(2-H.m.x)/19:-(H.m.x-2)/19,-1,1),M.ansturm.naehe(a));// weiter vorgebeugt als heute: Arm hinten höher führen, sonst läge die Hand auf dem Rumpf und die Klinge dahinter
-   var dr=.4*klemm((9-S.m.x)/22,0,1),px=S.m.x-9,py=S.m.y-1,hx=9+px*Math.cos(dr)-py*Math.sin(dr),hy=1+px*Math.sin(dr)+py*Math.cos(dr);S.an+=dr*.5;mx=mix(mx,hx,ka);my=mix(my,hy+mt*.6,ka);if(S.o){fx=mix(fx,S.o.x,ka);fy=mix(fy,S.o.y+ot*.6,ka)}
-   d=S.an-wi;while(d>Math.PI)d-=P2;while(d<-1.5*Math.PI)d+=P2;wi+=d*ka;e=Math.hypot(mx-9,my-1);if(e>27){mx=9+(mx-9)/e*27;my=1+(my-1)/e*27}}
+   var dr=zwei||w.sprite===1||w.sprite===5?0:.4*klemm((9-S.m.x)/22,0,1),px=S.m.x-9,py=S.m.y-1,hx=9+px*Math.cos(dr)-py*Math.sin(dr),hy=1+px*Math.sin(dr)+py*Math.cos(dr);S.an+=dr*.5;if(R&&!zwei&&w.sprite!==1&&w.sprite!==5){// RN5: Die Hand geht im Bogen um die Schulter nach oben und hinten, nicht geradeaus: Wer mit halber Wut rennt, hielte die Klinge sonst senkrecht vors Gesicht
+     var th=Math.atan2(my-1,mx-9),r0=Math.hypot(mx-9,my-1),t1=Math.atan2(hy+mt*.6-1,hx-9),r1=Math.hypot(hx-9,hy+mt*.6-1);while(t1>th)t1-=P2;t1=mix(th,t1,ka);r1=mix(r0,r1,sanft(ka*3));hx=9+r1*Math.cos(t1);hy=1+r1*Math.sin(t1);mx=hx;my=hy;kw=sanft((ka-.25)/.75)}      // die Klinge kippt erst nach, wenn die Hand über Kopfhöhe ist
+    else{mx=mix(mx,hx,ka);my=mix(my,hy+mt*.6,ka)}
+    if(S.o){fx=mix(fx,S.o.x,ka);fy=mix(fy,S.o.y+ot*.6,ka)}
+   d=S.an-wi;while(d>Math.PI)d-=P2;while(d<-1.5*Math.PI)d+=P2;wi+=d*kw;e=Math.hypot(mx-9,my-1);if(e>27){mx=9+(mx-9)/e*27;my=1+(my-1)/e*27}}
+  if(zwei){fx=mx-9*Math.cos(wi);fy=my-9*Math.sin(wi)}      // zweite Hand am Schaft, wie supportGrip in arena.js
   var m0=r?r.main:mh,o0=r?r.off:oh,a0=r?r.angle:an;d=wi-a0;while(d>Math.PI)d-=P2;while(d<-1.5*Math.PI)d+=P2;
   return Object.assign({},r,{main:{x:mix(m0.x,c.x+mx,k),y:mix(m0.y,c.y+my,k)},off:{x:mix(o0.x,c.x+fx,k),y:mix(o0.y,c.y+fy,k)},angle:a0+d*k})}
  function kaputt(e){BILD.fehler=e;BILD.an=false;if(root.console)root.console.error('Lauf abgeschaltet:',e)}
