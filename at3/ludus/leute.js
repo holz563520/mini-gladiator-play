@@ -270,7 +270,7 @@ function ausweichen(dt){var A=SA,i;A.length=0;for(i=0;i<FA.length;i++)if(FA[i].s
 // ── Karte beim Antippen ──
 function satz(id){var f=F.get(+id);return f?String(f.name).split(' ')[0]+' '+tun(f):''}
 function tun(f){var l=f.l;if(!l)return 'is around.';if(l.tat==='schmied'&&f.z&&f.z.hilft)return f.mode==='weg'?'is on his way to the forge. Grom is waiting. Grom hates waiting.':'is helping Grom at the forge. Still has both eyebrows.';return (f.mode==='weg'?HIN:HIER)[l.tat]||'is around.'}
-function karte(f){var GM=root.AT3MANN;if(GM&&GM.auf(f.id,{satz:satz}))return;var el=D.querySelector('#ludus4 .l4karte');if(!el)return;      // GM2: das Gladiatormenü (mann.js); mit ?gm=0 die alte Karte
+function karte(f){var GM=root.AT3MANN;if(GM&&GM.auf(f.id,{satz:satz})||root.AT3GM8&&root.AT3GM8.warte(function(){karte(f)}))return;var el=D.querySelector('#ludus4 .l4karte');if(!el)return;      // GM2: das Gladiatormenü (mann.js); mit ?gm=0 die alte Karte
  var z=f.z||{},hp=z.hp==null?100:z.hp,vn=String(f.name).split(' ')[0];
  el.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+esc(f.name)+'</b><br><span class="leise">'+(z.alter?'Age '+(z.alter|0)+' · ':'')+'Health '+Math.round(hp)+'%'+(z.ruht?' · bedridden':'')+'</span>'+
   '<p>'+esc(vn)+' '+esc(tun(f))+'</p>';el.hidden=false;el.dataset.id='';M.karte=f.id;

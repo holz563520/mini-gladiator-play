@@ -80,6 +80,7 @@ function gladiatoren(){var L=root.L4LEUTE&&root.L4LEUTE.liste?root.L4LEUTE.liste
  if(!a.length)for(var id in per){var z=per[id];if(z)a.push({id:+id,name:z.name||('#'+id),hp:z.hp,ruht:z.ruht})}
  a.sort(function(p,q){return String(p.name)<String(q.name)?-1:1});return a}
 function listeHtml(id){var a=gladiatoren(),GM=root.AT3MEN;if(GM&&GM.da()&&a.length){AKTIV.m={tun:function(){GM.auf({heim:function(){karte(id,false)}})}};return GM.knopf(a.length,'data-sf8="m"')}      // GM6: The Men (men.js) statt der Namensliste
+ if(a.length&&root.AT3GM8&&root.AT3GM8.warte(function(){var e=kartEl();if(e&&!e.hidden&&e.dataset.id===id)karte(id,false)}))return '<p class="leise">…</p>';      // GM8: das Menü lädt noch
  if(!a.length)return '<p class="leise">'+ESC(tx('gladiatoren.leer'))+'</p>';
  var h='<p class="leise">'+ESC(a.length===1?tx('gladiatoren.kopf1'):fuell(tx('gladiatoren.kopf'),{n:a.length}))+' '+ESC(tx('gladiatoren.tippen'))+'</p><div class="sf8liste">';
  a.forEach(function(p){h+='<button class="sf8gl" data-sf8gl="'+ESC(p.id)+'"><span>'+ESC(p.name)+'</span><span class="leise">'+(p.hp!=null?ESC(fuell(tx('gladiatoren.hp'),{p:Math.round(p.hp)})):'')+(p.ruht?' · '+ESC(tx('gladiatoren.liegt')):'')+'</span></button>'});

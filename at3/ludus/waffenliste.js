@@ -119,7 +119,7 @@ function fuss(){var e=el('.wk4fuss');if(!e)return;if(STAND_AUS||S.sicht==='brief
 // ══════ Übersicht ══════
 function uebersicht(){var e=el('.wk4leib[data-s="regale"]');if(!e.innerHTML){titel(t('titel'),'');e.innerHTML='<p class="leise">'+ESC(t('laedt'))+'</p>'}
  return frage({was:'uebersicht'}).then(function(u){if(S.sicht!=='regale')return;if(!u){titel(t('titel'),'');e.innerHTML='<p class="leise">'+ESC(t('keine'))+'</p>';return}
-  titel(t('titel'),u.n?tz('kopf',u.n,{g:zahl(u.n-u.frei)}):t('kopf0'));var h=root.AT3AUSRUESTEN?'<p><button class="knopf wk4breit" data-wk4="mann">'+ESC(t('puppe.alle'))+'</button></p>':'';if(BU())h+=BU().ehreHtml(u);
+  titel(t('titel'),u.n?tz('kopf',u.n,{g:zahl(u.n-u.frei)}):t('kopf0'));var h=MEN8()?'<p><button class="knopf wk4breit" data-wk4="leute">'+ESC(t('leute.knopf'))+'</button><span class="leise">'+ESC(t('leute.text'))+'</span></p>':root.AT3AUSRUESTEN?'<p><button class="knopf wk4breit" data-wk4="mann">'+ESC(t('puppe.alle'))+'</button></p>':'';if(BU())h+=BU().ehreHtml(u);
   RAEUME.forEach(function(r){var R=TX.raum[r];h+='<h3>'+ESC(R[0])+'<small>'+ESC(R[1])+'</small></h3><div class="wk4gitter">';
    u.regale.forEach(function(q){if(q.raum!==r)return;var b=q.wand[0],sub=!q.n?t('regal.leer'):[b?t('regal.sub',{p:b.power}):'',q.getragen?t('regal.aus',{g:zahl(q.getragen)}):''].filter(Boolean).join(' · ');
     h+='<button class="wk4r'+(q.n?'':' leer')+'" data-wk4="regal" data-id="'+q.id+'"><b>'+ESC(TX.regal[q.id])+'</b><i>'+zahl(q.n)+'</i><span>'+ESC(sub)+'</span></button>'});h+='</div>'});
@@ -161,7 +161,7 @@ function bilderDa(){try{root.dispatchEvent(new root.CustomEvent('at3:waffenbilde
 // ── Antippen ──
 function klick(e){if(e.target===P){zu();return}var b=e.target.closest?e.target.closest('[data-wk4]'):null;if(!b||b.disabled||b.tagName==='SELECT')return;var a=b.dataset.wk4,id=b.dataset.id;
  if(FR){if(a==='ja')FR(true);else if(a==='nein')FR(false);return}
- if(a==='zu')zu();else if(a==='zurueck')zurueck();else if(a==='regal')regal(id);else if(a==='brief')brief(id);else if(a==='mann')mann(0,1);else if(a.indexOf('mann')===0&&root.AT3AUSRUESTEN)AT3AUSRUESTEN.klick(a,b);else if(a.indexOf('ng8')===0){if(BU())BU().klick(a,b)}
+ if(a==='zu')zu();else if(a==='zurueck')zurueck();else if(a==='regal')regal(id);else if(a==='brief')brief(id);else if(a==='mann')mann(0,1);else if(a==='leute')leute();else if(a.indexOf('mann')===0&&root.AT3AUSRUESTEN)AT3AUSRUESTEN.klick(a,b);else if(a.indexOf('ng8')===0){if(BU())BU().klick(a,b)}
  else if(a==='filter'){S.filter=id;listeNeu(true)}else if(a==='misten'){MISTEN=true;melde('');geaendert()}else if(a==='fertig'){MISTEN=false;geaendert()}
  else if(a==='keins'){M.clear();geaendert()}else if(a==='beste'||a==='beute')sammeln(a);else if(a==='ab')sammeln('schwaecher',id);else if(a==='senden')senden();
  else if(a==='zeile'){var z=POOL.filter(function(x){return x.s&&x.s.id===id})[0];if(MISTEN&&z)markiere(z.s);else brief(id)}
@@ -173,6 +173,11 @@ function regal(id,o){if(!TX||!TX.regal[id]||!auf())return false;VONunten=!!(o&&o
 function brief(id,o){if(!root.AT3WAFFENBRIEF||!auf())return false;if(S.sicht!=='brief'){S.von=S.sicht;if(o&&o.unten){VONunten=true;S.von=''}}S.id=id;sicht('brief');AT3WAFFENBRIEF.oeffne(id);return true}
 // GU3: Ausrüstungspuppe. Aus der Übersicht führt Zurück dorthin, von der Gladiatorkarte aus schließt es das Blatt
 function mann(pid,ausListe){if(!root.AT3AUSRUESTEN||!auf())return false;VONunten=!ausListe;S.von='';melde('');sicht('mann');AT3AUSRUESTEN.auf(pid);return true}
+// GM8: Einkleiden geht nur noch im Gladiatormenü. Ohne Stück: The Men, jeder Mann geht auf Gear auf, Back führt in die Übersicht. Mit Stück (Waffenbrief, „Give to …“): nur wer es tragen darf, Back führt in den Brief
+function MEN8(){var M=root.AT3MEN;return root.AT3GM8&&root.AT3MANNGEAR&&M&&M.da()?M:null}
+function leute(b,L){var M=MEN8();if(!M)return false;zu();
+ return M.auf({seite:'gear',heim:function(){if(b)brief(b.id);else zeige()},gear:b?function(p){var x=gemein.platz(b),f=p&&p.klasse==='Fernkämpfer';return b.kind==='armor'?x==='belt'?'b':'r:'+x:x==='shield'?'z':(x==='weapon')===f?'w':'z'}:null,
+  wahl:b?{id:b.id,name:name(b),leute:L,text:function(q){return q.er?t('geben.er'):q.weg?t('geben.weg'):q.k!=null?t('geben.koennen',{k:q.k}):''}}:null})}
 function buch(){if(!BU()||!auf())return false;melde('');sicht('buch');BU().oeffne();return true}      // NG8: Verzeichnis
 // Unter Tage: Regal oder Vitrine antippen. Nur wenn dort schon echte Stücke hängen, führt die Vitrine in den Waffenbrief (Musterstück: Karte wie bisher)
 root.addEventListener('ludus4u:tap',function(e){var id=e.detail&&e.detail.id||'',m=/^wk-(regal|vitrine)-(.+)$/.exec(id);if(!m||e.defaultPrevented||!bereit())return;
@@ -195,7 +200,8 @@ function stil(){if(D.getElementById('wk4Css'))return;var c=D.createElement('styl
  '#wk4 .wk4frage{position:absolute;inset:0;background:rgba(14,12,11,.6);display:flex;align-items:center;justify-content:center;padding:12px;z-index:2}#wk4 .wk4box{background:var(--papier);border:3px solid var(--rand);box-shadow:inset 0 0 0 3px var(--papier2);padding:12px 14px;max-width:420px;font-size:22px}#wk4 .wk4kn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px!important}#wk4 .wk4kn .knopf{flex:1 1 auto}';
  D.head.appendChild(c)}
 
-root.AT3WAFFENLISTE={bereit:bereit,laden:BEREIT,zeige:zeige,regal:regal,brief:brief,mann:mann,buch:buch,zu:zu,zurueck:zurueck,offen:function(){return OFFEN},lage:function(){return{sicht:S.sicht,regal:S.regal,sort:S.sort,filter:S.filter,id:S.id,gesamt:GES,misten:MISTEN,summe:SUM.v===MV?{n:SUM.n,gold:SUM.gold}:null,meld:MELD}},
+var gemein;
+root.AT3WAFFENLISTE={leute:leute,menue:MEN8,bereit:bereit,laden:BEREIT,zeige:zeige,regal:regal,brief:brief,mann:mann,buch:buch,zu:zu,zurueck:zurueck,offen:function(){return OFFEN},lage:function(){return{sicht:S.sicht,regal:S.regal,sort:S.sort,filter:S.filter,id:S.id,gesamt:GES,misten:MISTEN,summe:SUM.v===MV?{n:SUM.n,gold:SUM.gold}:null,meld:MELD}},
  marken:function(){return Array.from(M.keys())},markiere:markiere,ausmisten:function(an){if(an!=null&&!!an!==MISTEN){MISTEN=!!an;geaendert()}return MISTEN},mess:MESS,probe:function(o){PROBE=o||null;KAp=null},
- _:{t:t,tz:tz,zahl:zahl,ESC:ESC,tx:function(){return TX},name:name,grundName:grundName,unter:unter,wer:wer,frage:frage,tu:tu,fragen:fragen,melde:melde,titel:titel,malen:malen,el:el,warnung:warnung,zurueck:zurueck,ab:function(id){if(M.has(id))setze(id,0)},standAus:STAND_AUS,lade:lade,basis:BASIS,v:V,glad:glad,platz:function(s){return s.kind==='armor'?s.def:s.kind==='shield'?'shield':/^(javelin|throwaxe|net|bow|crossbow)$/.test(s.def)?'weapon':'secondary'},kern:kern,kampf:kampf,eine:function(x){return (Math.round(x*10)/10).toFixed(1).replace(/\.0$/,'')}}};
+ _:gemein={t:t,tz:tz,zahl:zahl,ESC:ESC,tx:function(){return TX},name:name,grundName:grundName,unter:unter,wer:wer,frage:frage,tu:tu,fragen:fragen,melde:melde,titel:titel,malen:malen,el:el,warnung:warnung,zurueck:zurueck,ab:function(id){if(M.has(id))setze(id,0)},standAus:STAND_AUS,lade:lade,basis:BASIS,v:V,glad:glad,platz:function(s){return s.kind==='armor'?s.def:s.kind==='shield'?'shield':/^(javelin|throwaxe|net|bow|crossbow)$/.test(s.def)?'weapon':'secondary'},kern:kern,kampf:kampf,eine:function(x){return (Math.round(x*10)/10).toFixed(1).replace(/\.0$/,'')}}};
 })(typeof self!=='undefined'?self:this);

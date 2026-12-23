@@ -45,7 +45,7 @@ function zeichne(){var e=leib(),b=B,T=_.tx(),h='',y=e.scrollTop;if(!b)return;if(
  if(C.length){h+='<h3>'+ESC(t('brief.chronik'))+'</h3><div class="wk4chr">'+(GANZ?C:C.slice(-6)).map(function(z){return '<p>'+ESC(z)+'</p>'}).join('')+'</div>';if(!GANZ&&C.length>6)h+='<button class="knopf klein wk4breit" data-wk4="chronik">'+ESC(t('brief.rest',{n:C.length}))+'</button>'}
  var fort=b.pid&&b.weg,kn='';
  function k(a,text,aus,kl){return '<button class="knopf'+(kl?' '+kl:'')+'" data-wk4="'+a+'"'+(aus||WARTE?' disabled':'')+'>'+ESC(text)+'</button>'}
- if(!b.ruhe)kn+=k('geben',t('tun.geben'),fort);
+ if(!b.ruhe&&!(L.menue()&&root.AT3MANN.offen()))kn+=k('geben',t('tun.geben'),fort);      // GM8: aus Gear geöffnet steht das Gladiatormenü schon darunter
  if(b.pid&&root.AT3AUSRUESTEN)kn+=k('ablegen',t('puppe.ab'),fort);
  if(b.fest)kn+=k('lassen',t(b.pid?'tun.lassen':'tun.lassenFrei'));else if(b.pid&&!b.ruhe)kn+=k('halten',t('tun.halten'));
  kn+=b.ruhe?k('arbeit',t('tun.arbeit')):k('ruhe',t('tun.ruhe'),fort);if(!_.standAus&&!b.unver)kn+=k('verkauf',t(b.pid?'tun.verkaufAb':'tun.verkauf'),fort,'wk4rot');
@@ -61,6 +61,7 @@ function tun(art,w,text){if(WARTE)return Promise.resolve();WARTE=true;leib().que
  return _.tu(art,w).then(function(q){WARTE=false;_.melde(q.ok?text:t('nein.'+q.grund)||t('nein.zeit'));if(q.ok&&art==='standHin'){_.ab(B.id);_.zurueck();_.melde(text);return}if(q.ok)GEBEN=null;if(L.offen()&&L.lage().sicht==='brief')return hole()})}
 function klick(a,k){if(!B||WARTE)return;var b=B;
  if(a==='chronik'){GANZ=true;zeichne()}
+ else if(a==='geben'&&L.menue()){WARTE=true;_.frage({was:'leute',id:b.id}).then(function(r){WARTE=false;if(!L.offen()||L.lage().sicht!=='brief'||ID!==b.id)return;if(!r||!r.leute.length||!L.leute(b,r.leute))_.melde(t('geben.leer'))},function(){WARTE=false;_.melde(t('nein.zeit'))})}      // GM8: The Men, dann Gear
  else if(a==='geben'){GEBEN={holt:1};leib().scrollTop=0;zeichne();hole()}
  else if(a==='nimmer'){var p=GEBEN.leute.filter(function(x){return x.pid===+k.dataset.id})[0];if(p)tun('waffeGib',{id:b.id,pid:p.pid},t('ok.waffeGib',{wer:p.name}))}
  else if(a==='ablegen')tun('waffeNimm',{pid:b.pid,platz:_.platz(b),leer:1},t('ok.waffeNimm',{wer:_.wer(b)}));

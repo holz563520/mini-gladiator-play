@@ -43,7 +43,7 @@ function hole(){if(!sichtbar())return Promise.resolve();var nr=++NR,pid=DET.pid,
  // Der Platz einer Kachel hängt von Klasse und Waffe ab: dafür erst den Mann holen, nach einem Klassenwechsel noch einmal
  var P=B||g==='r'?Promise.resolve(B):_().frage({was:'mann',pid:pid}).then(function(r){if(nr===NR&&r&&r.pid)B=r;return r});
  return P.then(function(){if(nr!==NR)return;if(!B&&g!=='r')throw new Error('no man');var p=g==='r'?'':platzVon(g),s=SORT;mess.fragen++;
-  return _().frage({was:'gear',pid:pid,platz:p,sort:s,viel:VIEL===pid+p+s?1:0}).then(function(r){if(nr!==NR||!DET||DET.pid!==pid)return;if(!r||!r.pid)throw new Error('no data');B=r;
+  return _().frage({was:'gear',pid:pid,platz:p,sort:s,viel:VIEL===pid+p+s?1:0,zuerst:DET.stueck||''}).then(function(r){if(nr!==NR||!DET||DET.pid!==pid)return;if(!r||!r.pid)throw new Error('no data');B=r;
    if(g!=='r'&&platzVon(g)!==p)return hole();mess.ms=root.performance.now()-t0;zeichne()})}).catch(warne)}
 
 // ── Zeichnen ──
@@ -71,9 +71,10 @@ function platz(p){var x=pl(p),s=x.hat,zu=fest(x),waffe=p==='secondary'||p==='wea
 function zeile(s,i){var er=s.pid===B.pid,L=[],wer=vor(s.wer);if(s.pid&&!er)L.push(t(s.weg?'zeile.weg':s.haelt===s.pid?'zeile.fest':'zeile.bei',{wer:wer}));else if(s.haelt&&s.haelt!==B.pid)L.push(t('zeile.fuer',{wer:vor(s.haeltName)}));
  if(s.k!=null)L.push(t('zeile.talent',{k:s.k}));if(s.guertel)L.push(_().t('guertel.kurz1',{p:Math.round(s.guertel.schutz*10)/10}),_().t('guertel.kurz2',{g:Math.round(s.guertel.glance*10)/10,h:Math.round(s.guertel.hold*10)/10}));else L.push(t('zeile.power',{p:s.power}));
  if(s.zustand<60)L.push(t('zeile.zustand',{z:s.zustand}));if(s.kills)L.push(_().tz('zeile.kills',s.kills));
- return '<button type="button" class="gm3z'+(er?' er':'')+'" data-g3="'+(er?'brief':'gib')+'" data-i="'+i+'"'+(er?'':' data-tun="1"'+(B.weg||s.weg?' disabled':''))+'><canvas width="148" height="96" data-i="'+i+'"></canvas><span><b>'+ESC(_().name(s))+'</b><small>'+ESC(L.join(' · '))+'</small></span><em>'+(er?'✓<small>'+ESC(t('brief'))+'</small>':ESC(t(s.pid?'nimm':'gib')))+'</em></button>'}
+ return '<button type="button" class="gm3z'+(er?' er':'')+(DET.stueck===s.id?' gm8s':'')+'" data-g3="'+(er?'brief':'gib')+'" data-i="'+i+'"'+(er?'':' data-tun="1"'+(B.weg||s.weg?' disabled':''))+'><canvas width="148" height="96" data-i="'+i+'"></canvas><span><b>'+ESC(_().name(s))+'</b><small>'+ESC(L.join(' · '))+'</small></span><em>'+(er?'✓<small>'+ESC(t('brief'))+'</small>':ESC(t(s.pid?'nimm':'gib')))+'</em></button>'}
 // Trophäe frei und er hat keine: Weg zur vorhandenen Auswahl
-function besonders(){var T=root.AT3TROPHAEE;if(!T||!T.an()||T.von(B.pid)||!T.liste().length)return'';return '<button type="button" class="gm3tro" data-g3="special"><small>'+ESC(t('besonders'))+'</small><span class="bo2z" data-bo2="platz" data-pid="'+B.pid+'"></span></button>'}
+function besonders(){var T=root.AT3TROPHAEE;if(!T||!T.an()||(T.von(B.pid)?!root.AT3GM8||DET.karte.querySelector('.bo2k'):!T.liste().length))return'';      // GM8: gerade erst angelegt, die Zeile oben (trophaee.js) kommt erst beim nächsten Öffnen
+ return '<button type="button" class="gm3tro" data-g3="special"><small>'+ESC(t('besonders'))+'</small><span class="bo2z" data-bo2="platz" data-pid="'+B.pid+'"></span></button>'}
 function bilder(){if(!B||!K||K.hidden)return;[K,E].forEach(function(e){[].forEach.call(e.querySelectorAll('canvas'),function(c){if(c._da)return;var s=c.dataset.i!=null?B.zeilen[+c.dataset.i]:pl(c.dataset.p).hat||muster(c.dataset.p);c._da=_().malen(c,s,1.5,true)})})}
 
 // ── Handgriffe ──
@@ -97,7 +98,7 @@ function klick(e){var b=e.target.closest&&e.target.closest('[data-g3]');if(!b||b
  else if(a==='gib')gib(B.zeilen[+b.dataset.i]);else if(a==='brief')W().brief(B.zeilen[+b.dataset.i].id,{unten:true});
  else if(a==='ab'){var p=B.platz;mache([['waffeNimm',{pid:B.pid,platz:p,leer:1}]],t('ok.ab',{n:vor(B.name)}),wieVorher(p))}
  else if(a==='sperr')sperr();else if(a==='ruest')ruestSperr();
- else if(a==='special'&&root.AT3AUSRUESTEN&&W().mann(B.pid))root.AT3AUSRUESTEN.special()}
+ else if(a==='special'&&root.AT3AUSRUESTEN&&W().mann(B.pid)/* GM8: nur die Auswahl, nicht die alte Puppe */)root.AT3AUSRUESTEN.special()}
 
 root.addEventListener('gm:seite',function(e){DET=e.detail;if(!sichtbar())return;rahmen();if(!B||B.pid!==DET.pid)leeren();hole()});
 root.addEventListener('gm:blick',function(e){DET=e.detail;if(!WARTE)hole()});
@@ -113,7 +114,7 @@ function stil(){if(D.getElementById('gm3Css'))return;var c=D.createElement('styl
  '#gm .gm3weg{border:2px solid var(--rand);background:#c6ae7c;padding:6px 10px;margin:0 0 8px}#gm .gm3o{display:flex;align-items:center;gap:8px;margin:0 0 4px}#gm .gm3o .knopf{margin:0;padding:6px 10px}#gm .gm3o [aria-pressed=true]{background:var(--knopf-an)}'+
  '#gm .gm3z{display:flex;width:100%;align-items:center;gap:10px;padding:7px 0;min-height:64px;text-align:left;font:inherit;line-height:1.1;background:none;border:0;border-bottom:2px dotted var(--tinte2);color:inherit;cursor:pointer;touch-action:manipulation;content-visibility:auto;contain-intrinsic-size:auto 64px}#gm .gm3z canvas{flex:none;width:74px;height:48px;background:#182327;border:2px solid var(--rand);image-rendering:pixelated}#gm .gm3z>span{flex:1;min-width:0}#gm .gm3z b{display:block;font-weight:normal;font-size:21px;color:var(--blut)}#gm .gm3z small{display:block;font-size:18px;color:var(--tinte2)}#gm .gm3z em{flex:none;min-width:48px;font-style:normal;text-align:right}#gm .gm3z.er{background:#c6ae7c}#gm .gm3z.er em{padding-right:8px}'+
  '#gm .gm3b{width:100%;margin:10px 0 0}#gm .gm3n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}#gm .gm3t{position:relative;min-height:86px;padding:3px;font:inherit;font-size:18px;line-height:1.05;text-align:center;background:#c6ae7c;border:3px solid var(--rand);color:var(--tinte);cursor:pointer;touch-action:manipulation}#gm .gm3t:active{background:var(--knopf-an)}#gm .gm3t canvas{display:block;width:63px;height:36px;margin:2px auto;image-rendering:pixelated}#gm .gm3t b{display:block;font-weight:normal;font-size:20px;color:var(--blut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gm .gm3t b.kein{color:var(--tinte2)}#gm .gm3t i{position:absolute;right:2px;top:22px;color:var(--blut)}#gm .gm3t svg{display:block;width:22px;height:22px;fill:currentColor}'+
- '#gm .gm3tro{display:block;width:100%;margin:12px 0 0;padding:6px 8px;min-height:60px;text-align:left;font:inherit;background:var(--knopf-an);border:2px solid var(--rand);color:var(--tinte);cursor:pointer}#gm .gm3tro>small{font-size:17px;color:var(--tinte2)}';D.head.appendChild(c)}
+ '#gm .gm3z.gm8s{outline:3px solid var(--blut);outline-offset:-3px;padding-left:6px;padding-right:6px}#gm .gm3tro{display:block;width:100%;margin:12px 0 0;padding:6px 8px;min-height:60px;text-align:left;font:inherit;background:var(--knopf-an);border:2px solid var(--rand);color:var(--tinte);cursor:pointer}#gm .gm3tro>small{font-size:17px;color:var(--tinte2)}';D.head.appendChild(c)}
 
 root.AT3MANNGEAR={hole:hole,mess:mess,lage:function(){return{mann:B,gear:offen(),sort:SORT,wartet:WARTE,sichtbar:sichtbar()}}};
 })(typeof self!=='undefined'?self:this);

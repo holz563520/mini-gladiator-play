@@ -9,7 +9,7 @@
 'use strict';
 var D=root.document;if(!D||/[?&]gm7?=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',VS=V?'?v='+V:'',UNDO_MS=8000,MAXG=120;
-var TX=null,OT=null,P=null,OFFEN=false,DAT=null,GL=null,NR=0,UHR=0,UN=null,UNuhr=0,WARTE=false,RUHT=null,TIPP=-1e9,GES=new Map(),SEHEN=null,HER=null,mess={ms:0,fragen:0,fehler:''};
+var TX=null,OT=null,P=null,OFFEN=false,DAT=null,GL=null,NR=0,UHR=0,UN=null,UNuhr=0,WARTE=false,RUHT=null,TIPP=-1e9,GES=new Map(),SEHEN=null,HEIM=null,HER=null,mess={ms:0,fragen:0,fehler:''};
 var IC={zu:'M7 2h10v8h3v12H4V10h3zM10 5v5h4V5z',waffen:'M4 3h16v10l-3 5-5 3-5-3-3-5zM10 6h4v10h-4z',tw:'M10 2h4v5h7v4h-4v4h2v6h-4v-3h-6v3H5v-6h2v-4H3V7h7z',verkauf:'M8 3h8v3h-2v2h3v3h2v9H5v-9h2V8h3V6H8zM11 11v2h-2v3h4v1H9v2h2v1h2v-1h2v-3h-4v-1h4v-2h-2v-1z',feuer:'M11 2h3v4h3v4h2v9h-3v3H8v-3H5v-8h3V8h3zM11 13v3h-1v3h4v-3h-1v-3z',training:'M3 3h13v6h-4v13H8V9H3zM17 4h4v4h-4z',medicus:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',flicken:'M4 4h11v3h5v4h-5v2H4zM8 14h4v8H8z'};
 var ESC=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function t(k,w){var a=k.split('.'),o=TX[a[0]];if(a.length>1&&o)o=o[a.slice(1).join('.')];return String(o==null?k:o).replace(/\{(\w+)\}/g,function(m,n){return w&&w[n]!=null?w[n]:m})}
@@ -37,13 +37,13 @@ function bauen(){if(P)return true;var L=D.getElementById('ludus4');if(!L)return 
  root.addEventListener('at3:schmied',function(){if(OFFEN)hole()});return true}
 function voll(){return !(root.matchMedia&&root.matchMedia('(min-width:900px) and (min-height:560px)').matches)}
 function ruhe(an){var v=an&&voll();D.documentElement.classList.toggle('gm7voll',!!v);var U=root.L4U,unten=U&&U.offen&&U.offen(),I=unten?U.instanz():root.L4;if(v){if(I&&I.ruhe&&I.laeuft&&I.laeuft()){RUHT=I;I.ruhe(true)}}else if(RUHT){var R=RUHT;RUHT=null;if(!(R===root.L4&&unten))R.ruhe(false)}}
-function auf(){if(OFFEN)return true;if(!TX||!kern()||!W()||!W().bereit()||!bauen())return false;var B=root.AT3VB;if(B&&B.menue)B.menue(false);
- HER=D.activeElement;OFFEN=true;P.hidden=false;ruhe(true);undoWeg();DAT=null;el('.g7leib')._h='';el('.g7leib').innerHTML='<p class="leise">'+ESC(t('laedt'))+'</p>';el('.g7leib').scrollTop=0;GL=spiel().glad;UHR=setInterval(blick,1000);buehne();hole();P.focus({preventScroll:true});return true}
-function zu(){if(!OFFEN)return;OFFEN=false;P.hidden=true;clearInterval(UHR);NR++;undoWeg();ruhe(false);if(HER&&HER.isConnected&&HER.offsetParent)HER.focus({preventScroll:true});HER=null}
-function zurueck(){zu()}
+function auf(o){if(OFFEN)return true;if(!TX||!kern()||!W()||!W().bereit()||!bauen())return false;var B=root.AT3VB;if(B&&B.menue)B.menue(false);
+ HEIM=o&&o.heim||null;HER=D.activeElement;OFFEN=true;P.hidden=false;ruhe(true);undoWeg();DAT=null;el('.g7leib')._h='';el('.g7leib').innerHTML='<p class="leise">'+ESC(t('laedt'))+'</p>';el('.g7leib').scrollTop=0;GL=spiel().glad;UHR=setInterval(blick,1000);buehne();hole();P.focus({preventScroll:true});return true}
+function zu(){if(!OFFEN)return;OFFEN=false;HEIM=null;P.hidden=true;clearInterval(UHR);NR++;undoWeg();ruhe(false);if(HER&&HER.isConnected&&HER.offsetParent)HER.focus({preventScroll:true});HER=null}
+function zurueck(){var h=HEIM;zu();if(h)h()}      // GM8: heim() = wohin Back führt (Groms Laden)
 function blick(){if(!OFFEN)return;if(MANN())return;if(voll())ruhe(true);var g=spiel()&&spiel().glad;if(g!==GL&&!WARTE){GL=g;hole()}}      // der Mann darüber gibt das Spielfeld beim Schließen frei: wieder ruhen
 function klick(e){var b=e.target.closest&&e.target.closest('[data-g7]');if(!b||b.disabled)return;var a=b.dataset.g7,m=DAT&&b.dataset.pid?DAT.leute.filter(function(l){return l.pid===+b.dataset.pid})[0]:null;
- if(a==='zu'||a==='back')return zu();if(a==='undo')return zuruecknehmen();if(WARTE||!DAT)return;
+ if(a==='zu')return zu();if(a==='back')return zurueck();if(a==='undo')return zuruecknehmen();if(WARTE||!DAT)return;
  if(a==='mann'&&m){var s=m.L[0].k==='tr'?'work':m.L[0].k==='art'?'talent':'gear';if(root.AT3MANN&&m.pid)root.AT3MANN.auf(m.pid,{seite:s})}
  else if(a==='waffen'||a==='verkauf')schalte('numerius',{tu:'schalter',k:a,an:DAT[a]?0:1});else if(a==='tw')schalte('rangArt',{tw:DAT.tw?0:1});
  else if(a==='feuer'){WARTE=true;var alt=DAT.feuer,n=0;kern().befehl('schmiedFeuer',{an:alt?0:1});(function w(){setTimeout(function(){hole().then(function(){if(DAT&&DAT.feuer!==alt||++n>25)fertig();else w()})},120)})()}

@@ -10,7 +10,7 @@
 // Anfragen für die Ausrüstungspuppe (ludus/ausruesten.js): 'mann' (was er an jedem Platz trägt, was dafür frei wäre) und 'platz' (freie passende Stücke, stärkstes zuerst, höchstens 60).
 // NG8 (ARSENAL_FAHRPLAN.md): Arsenal-Stücke tragen ng [Name, Stufe] (Waffenbrief und Ehrenplatz dazu den Satz). Legendäre und Turnierpreise stehen in der Übersicht unter ehre (eine Rüstung = ein
 // Eintrag, stk Teile), nicht an der Wand oder in den Vitrinen; je Regal zählt ehre die freien davon. Anfrage 'arsenal': Verzeichnis (ludus/arsenalbuch.js). ?ng8=0 aus.
-// GM3 (ludus/mann-gear.js): Anfrage 'gear' {pid, platz, sort talent|stark, viel 0|1} = 'mann' und dazu die Liste für einen Platz, auch was andere tragen (wer, weg, haelt), mit seinem Talent je Waffenart.
+// GM3 (ludus/mann-gear.js): Anfrage 'gear' {pid, platz, sort talent|stark, viel 0|1, zuerst Kennung} = 'mann' und dazu die Liste für einen Platz, auch was andere tragen (wer, weg, haelt), mit seinem Talent je Waffenart.
 // BG7 (ludus/unten/kerker-rede.js): Anfrage 'boss' {id, namen} = wo die Waffe eines Berüchtigten jetzt ist. Nur was belegt ist, sonst wo:'unbekannt'.
 // Notausschalter ?wk=0 oder ?wk0=0: keine Auskunft, Rente wirkt nicht (waffen.js).
 (function(root){
@@ -114,6 +114,7 @@ function gear(z,w){var W=WAF(),pid=+w.pid|0,p=w.platz,g=mannVon(z,pid),r=mann(z,
  z.wk.teile.forEach(function(s){if(W.platzVon(s)!==p||W.ruht(z,s.id)||!W.passt(g,s))return;var k=nachT?talent(s):0;L.push({s:s,w:W.wert(s),k:k==='?'?-1:k})});
  L.sort(function(x,y){return y.k-x.k||(nachT&&x.s.def!==y.s.def?x.k<0?vor(x,y):x.s.def<y.s.def?-1:1:0)||vor(x,y)});
  E=w.viel?L.slice(0,VIEL):nachT?L.filter(function(e){var d=e.s.def;N[d]=(N[d]|0)+1;return N[d]<=JE||e.s.id===h}):L.slice(0,KURZ);
+ if(w.zuerst&&typeof w.zuerst==='string')L.forEach(function(e){if(e.s.id===w.zuerst)E=[e].concat(E.filter(function(x){return x!==e}))});      // GM8: aus dem Waffenbrief gewählt
  if(h&&!E.some(function(e){return e.s.id===h}))L.forEach(function(e){if(e.s.id===h)E.push(e)});
  r.platz=p;r.gesamt=L.length;r.zeilen=E.map(function(e){var s=e.s,q=platzZeile(z,s,lg),f=z.wk.fest[s.id];q.k=talent(s);if(q.pid){q.wer=wer(z,q.pid);q.weg=q.pid!==pid&&W.gesperrt(z,q.pid)?1:0}if(f){q.haelt=f;if(f!==pid)q.haeltName=wer(z,f)}return q});return r}
 

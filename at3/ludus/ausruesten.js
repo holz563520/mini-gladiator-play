@@ -7,13 +7,13 @@
 (function(root){
 'use strict';
 var L=root.AT3WAFFENLISTE,D=root.document;if(!L||!D||/[?&]gu3=0(?![0-9])/.test(root.location&&root.location.search||''))return;
-var _=L._,t=_.t,ESC=_.ESC,PID=0,PLATZ='',B=null,WAHL=null,NR=0,WARTE=false,FIG={k:'',c:null,frage:''};
+var _=L._,t=_.t,ESC=_.ESC,PID=0,PLATZ='',B=null,WAHL=null,NR=0,WARTE=false,NUR=false,FIG={k:'',c:null,frage:''};
 // Lage im Gitter: drei Spalten, die Figur steht in der Mitte neben Schultern, Armen und Beinen
 var ORT=[['secondary',1,1],['helm',2,1],['shield',3,1],['leftshoulder',1,2],['rightshoulder',3,2],['leftarm',1,3],['rightarm',3,3],['leftleg',1,4],['rightleg',3,4],['chestplate',1,5],['belt',2,5],['weapon',3,5]];
 function leib(){return _.el('.wk4leib[data-s="mann"]')}
 function kern(){return _.kern()}
 function TRO(){var T=root.AT3TROPHAEE;return T&&T.an()?T:null}      // BO2 (trophaee.js): Platz „Special item“ unter den zwölf Plätzen
-function auf(pid){PID=+pid||0;PLATZ='';B=WAHL=null;stil();var e=leib();e.innerHTML='<p class="leise">'+ESC(t('laedt'))+'</p>';e.scrollTop=0;_.titel('…','');return hole()}
+function auf(pid){NUR=false;PID=+pid||0;PLATZ='';B=WAHL=null;stil();var e=leib();e.innerHTML='<p class="leise">'+ESC(t('laedt'))+'</p>';e.scrollTop=0;_.titel('…','');return hole()}
 function hole(){var nr=++NR,pid=PID,pl=PLATZ;return Promise.all([_.frage({was:'mann',pid:pid}),pl&&pl!=='special'?_.frage({was:'platz',pid:pid,platz:pl}):null]).then(function(r){if(nr!==NR||pid!==PID||pl!==PLATZ)return;
   B=r[0];if(B&&!B.pid&&B.leute.length){PID=B.leute[0];return hole()}WAHL=r[1];if(pl&&!WAHL&&pl!=='special')PLATZ='';zeichne()})}
 function frisch(){if(!WARTE)return hole()}
@@ -51,18 +51,18 @@ function blaettern(d){var P=B.leute,i=P.indexOf(PID);PID=P[(i+d+P.length)%P.leng
 function klick(a,k){if(!B||WARTE)return;var id=k.dataset.id;
  if(a==='mannplatz'){PLATZ=id;WAHL=null;leib().scrollTop=0;_.melde('');hole()}else if(a==='mannvor')blaettern(-1);else if(a==='mannnach')blaettern(1);else if(a==='mannbrief')L.brief(id);
  else if(a==='manngib')tun('waffeGib',{id:id,pid:PID},t('ok.waffeGib',{wer:B.name}));
- else if(a==='manntro'){if(!TRO())return;WARTE=true;zeichne();var zu=+k.dataset.p;TRO().gib(id,zu).then(function(gr){WARTE=false;_.melde(TRO().antwort(gr,zu,B&&B.name));if(!gr)PLATZ='';return hole()})}
+ else if(a==='manntro'){if(!TRO())return;WARTE=true;zeichne();var zu=+k.dataset.p;TRO().gib(id,zu).then(function(gr){WARTE=false;var satz=TRO().antwort(gr,zu,B&&B.name);if(NUR&&!gr){L.zu();if(root.AT3MANN)root.AT3MANN.melde(satz);if(root.AT3MANNGEAR)root.AT3MANNGEAR.hole();return}_.melde(satz);if(!gr)PLATZ='';return hole()})}
  else if(a==='mannab')tun('waffeNimm',{pid:PID,platz:PLATZ,leer:1},t('ok.waffeNimm',{wer:B.name}));
  else if(a==='mannauto'){if(WAHL.hat)tun('waffeFest',{id:WAHL.hat.id,pid:0},t('ok.auto'));else tun('waffeNimm',{pid:PID,platz:PLATZ,leer:0},t('ok.auto'))}}
 // Zurück aus der Auswahl führt auf die Puppe
-function zurueck(){if(!PLATZ)return false;PLATZ='';WAHL=null;leib().scrollTop=0;zeichne();hole();return true}
+function zurueck(){if(!PLATZ)return false;if(NUR){L.zu();return true}PLATZ='';WAHL=null;leib().scrollTop=0;zeichne();hole();return true}
 
 // ── Knopf auf der Gladiatorkarte (Ereignis ludus4:gladiator, oben und in der Kaserne) ──
-root.addEventListener('ludus4:gladiator',function(ev){var d=ev.detail||{},e=d.karte;if(!e||!d.id||!L.bereit()||e.querySelector('.gu3knopf'))return;
+root.addEventListener('ludus4:gladiator',function(ev){var d=ev.detail||{},e=d.karte;if(!e||!d.id||d.gm&&root.AT3GM8&&root.AT3MANNGEAR||!L.bereit()||e.querySelector('.gu3knopf'))return;
  var p=D.createElement('p'),b=D.createElement('button');b.type='button';b.className='knopf gu3knopf';b.textContent=t('puppe.knopf');b.style.cssText='width:100%;min-height:48px';b.onclick=function(){L.mann(d.id)};p.appendChild(b);var q=e.querySelector('p');if(q)q.after(p);else e.appendChild(p)});
 function stil(){if(D.getElementById('gu3Css'))return;var c=D.createElement('style');c.id='gu3Css';c.textContent=
  '#wk4 .gu3puppe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}#wk4 .gu3figur{grid-column:2;grid-row:2/5;display:flex;align-items:flex-end;justify-content:center;border:3px solid var(--rand);background:linear-gradient(#6a1d16,#4a100c 84%,#3a2616 84%,#2a1a10)}#wk4 .gu3figur canvas{width:100%;image-rendering:pixelated;display:block}'+
  '#wk4 .gu3platz{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;min-height:92px;padding:5px 4px;background:var(--papier2);border:2px dashed var(--tinte2);color:var(--tinte);font-size:17px;line-height:1.05;cursor:pointer}#wk4 .gu3platz.voll{background:var(--knopf);border-style:solid;border-color:var(--rand)}#wk4 .gu3platz:active{background:var(--knopf-an)}#wk4 .gu3platz>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}#wk4 .gu3platz i{font-style:normal;color:var(--tinte2)}#wk4 .gu3platz b{font-weight:normal}#wk4 .gu3platz canvas{width:56px;height:40px;image-rendering:pixelated}'+
  '#wk4 .gu3blatt{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wk4 .gu3z{display:flex;align-items:center;gap:8px;border-bottom:1px dotted var(--rand);padding:4px 0}#wk4 .gu3z .knopf{flex:none;min-width:84px;min-height:52px}#wk4 .gu3zb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:64px;padding:0 2px;text-align:left;background:none;border:0;color:var(--tinte);font-size:20px;line-height:1.1;cursor:pointer}#wk4 .gu3zb canvas{width:56px;height:56px;flex:none}#wk4 .gu3zb span{min-width:0}#wk4 .gu3zb b{display:block;font-weight:normal}#wk4 .gu3zb em{display:block;font-style:normal;font-size:17px;color:var(--tinte2)}';D.head.appendChild(c)}
-root.AT3AUSRUESTEN={auf:auf,special:function(){PLATZ='special';WAHL=null;return hole()},frisch:frisch,bild:bild,klick:klick,zurueck:zurueck,lage:function(){return{pid:PID,platz:PLATZ,mann:B,wahl:WAHL,figur:!!FIG.c&&FIG.pid===PID&&!FIG.frage,wartet:WARTE}}};
+root.AT3AUSRUESTEN={auf:auf,special:function(){NUR=!!(root.AT3GM8&&root.AT3MANNGEAR&&root.AT3MANN.offen());/* GM8: danach zurück auf Gear, nicht auf die Puppe */PLATZ='special';WAHL=null;return hole()},frisch:frisch,bild:bild,klick:klick,zurueck:zurueck,lage:function(){return{pid:PID,platz:PLATZ,mann:B,wahl:WAHL,figur:!!FIG.c&&FIG.pid===PID&&!FIG.frage,wartet:WARTE}}};
 })(typeof self!=='undefined'?self:this);

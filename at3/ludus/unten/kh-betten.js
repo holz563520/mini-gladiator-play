@@ -221,6 +221,7 @@ function befund(g){var L=[],id,p;for(id in TX.koerper){p=g&&g.body&&g.body[id];i
   else{if(p.fracture){t.push(T(p.fracture.skull?'w.schaedel':'w.bruch'));w+=200}if(p.internal){t.push(T('w.innen'));w+=150}if(p.bleed>0){t.push(T('w.blutet'));w+=120}if(p.hp<100-(p.chronic||0))t.push(T(p.hp<25?'w.schwer':p.hp<60?'w.tief':'w.kratzer',{h:Math.round(p.hp)}));if(p.chronic>0){t.push(T('w.dauer',{d:Math.round(p.chronic)}));w+=40}w+=(100-p.hp)*(GEW[id]?1.5:1)}
   if(t.length)L.push({id:id,t:t,w:w,fehlt:!!p.missing,dauer:p.chronic>0&&!p.missing})}return L.sort(function(a,b){return b.w-a.w})}
 function akte(pid,fokus,still){var e=eintrag(pid),k,s,g,lauf=++akte.nr;if(!e||!K)return false;stil();
+ if(!e.b&&!still&&root.AT3GM8&&root.AT3MANNSEITEN&&root.AT3MANN.auf(+pid,{seite:'body'}))return true;      // GM8
  if(!e.b){X.karte('kh4-akte-'+pid,'<div class="kh4Akte"><b>'+ESC(e.p.name)+'</b><p>'+ESC(T('geht'))+'</p></div>',[[T('knopf.liste'),liste]]);OFFEN='';return true}
  if(Math.floor(e.b.nr/JE)!==STAT){WARTET=pid;return X.gehe(etageVon(e.b.nr))}
  s=S[e.b.nr%JE];if(fokus)K.fokus({x:s.b.x+30,y:s.b.y+40},Math.max(1.1,K.kamera().z));

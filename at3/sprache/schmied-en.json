@@ -142,6 +142,7 @@
  "morgen.aus": "The fire is out. From tomorrow he forges nothing and spends nothing. Repairs go on.",
  "feuer.aus": "Let the fire rest",
  "feuer.an": "Light the fire",
+ "feuer.numerius": "Fire on or off? Ask Numerius",
  "material": "{was} · {g} gold",
  "material.lager": "{was} · no gold",
  "geschenk": "From Grom’s old shelf, free. Do not ask why.",

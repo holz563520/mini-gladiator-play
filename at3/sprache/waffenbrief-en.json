@@ -160,6 +160,8 @@
  "puppe.titel": "Equipment",
  "puppe.knopf": "Equipment",
  "puppe.alle": "Dress the fighters",
+ "leute.knopf": "The Men",
+ "leute.text": "Tap a man to see what he wears and change it.",
  "puppe.leer": "Nobody left to dress. Laundry day was thorough.",
  "puppe.weg": "{wer} is out, or about to fight. Hands off until he is back. If.",
  "puppe.platz": {"secondary": "Main hand", "weapon": "Ranged", "shield": "Shield", "helm": "Head", "chestplate": "Chest", "leftshoulder": "L shoulder", "rightshoulder": "R shoulder", "leftarm": "L arm", "rightarm": "R arm", "leftleg": "L leg", "rightleg": "R leg", "belt": "Belt"},

@@ -134,10 +134,12 @@ function vergleichHolen(k){frage({was:'seite',regal:k,sort:'stark',filter:'getra
 
 // ══════ WS9a: Fresh from the anvil und Recipes ══════
 function liste9(L){return L.map(function(x){return t(x[2]?x[2]<x[1]?'ware.teil':'ware.lager':'ware',{n:zahl(x[1]),was:(TX.waren[x[0]]||x[0]).replace(x[1]===1?/s$/:/^$/,''),l:zahl(x[2])})}).join(', ')}
+function NS8(){return root.AT3GM8&&root.AT3NUMERIUSSEITE||null}
 function heuteHtml(){var L=DAT.frisch.filter(function(e){return e.tag===DAT.tag&&!e.g}),M={},g=0,A=[],h='<div class="ws9karte"><b>'+ESC(t('heute.titel'))+'</b>';
  L.forEach(function(e){g+=e.gold;e.mat.forEach(function(x){var m=M[x[0]];if(!m)A.push(m=M[x[0]]=[x[0],0,0]);m[1]+=x[1];m[2]+=x[2]})});
  h+=L.length?'<span>'+ESC(liste9(A))+'</span><span>'+ESC(tz('heute.gold',L.length,{g:zahl(g)}))+'</span>':'<span>'+ESC(t('kalt.'+(DAT.kalt||3)))+'</span>';
  h+='<span class="leise">'+ESC(!DAT.feuer?t('morgen.aus'):DAT.grenze>0?t('morgen',{g:zahl(DAT.grenze),a:DAT.anteil||10}):t('morgen.leer'))+'</span>';
+ if(NS8())return h+'<button class="knopf" data-ws5="numerius">'+ESC(t('feuer.numerius'))+'</button></div>';      // GM8: der Schalter steht nur noch bei Numerius
  return h+'<button class="knopf" data-ws5="feuer" data-id="'+(DAT.feuer?0:1)+'">'+ESC(t(DAT.feuer?'feuer.aus':'feuer.an'))+'</button></div>'}
 function vergleich9(e,p){if(e.wo==='mann')return '<em class="gut">'+ESC(t('wo.mann',{wer:e.wer||t('jemand')}))+'</em>';if(e.wo!=='kammer')return '<em>'+ESC(t('wo.'+e.wo))+'</em>';
  var b=DAT.best[e.def];if(!b)return '<em>'+ESC(t('keiner'))+'</em>';var q=power({q:b.q,forgeQuality:b.f,zustand:b.zustand,sharp:b.sharp,fein:b.fein}),d=p-q,w={d:Math.abs(d),p:q,wer:b.wer||t('jemand')};
@@ -202,7 +204,7 @@ function bilder(){clearTimeout(BUHR);BUHR=0;var W=root.AT3WAFFENLISTE,offen=0,t0
 // ══════ Antippen ══════
 // Der Klick desselben Fingertippens, das die Forge getroffen hat, landet auf dem frischen Blatt: erst nach 400 ms zählen
 function klick(e){if(Date.now()-SEIT<400)return;if(e.target===P){zu();return}var b=e.target.closest?e.target.closest('[data-ws5]'):null;if(!b||b.disabled)return;var a=b.dataset.ws5,id=b.dataset.id;
- if(a==='zu')zu();else if(a==='rede')rede(wahl(sprueche()));
+ if(a==='zu')zu();else if(a==='numerius'){var zurueck=function(){zeige({sofort:true})};if(WARTE)return;zu();if(!NS8().auf({heim:zurueck}))zurueck()}else if(a==='rede')rede(wahl(sprueche()));
  else if(a==='reiter'){if(S.reiter===id)return;S.reiter=id;S.auf='';S.n=FRISCH;melde('');if(id==='bank'){BANK=null;bankHolen()}zeichne();if(neun()){var le=el('.ws5leib'),oben=el('.ws5grom').offsetHeight+16;if(le.scrollTop>oben)le.scrollTop=oben}}
  else if(a==='art'){S.auf=S.auf===id?'':id;if(S.auf){if(S.reiter==='bank'){BANK.n=ZEILEN;nachladen(id)}else if(!neun())vergleichHolen(id)}zeichne()}
  else if(a==='mehr'&&S.reiter==='frisch'){S.n=1e3;zeichne()}
