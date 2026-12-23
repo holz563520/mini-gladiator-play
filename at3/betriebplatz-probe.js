@@ -2,7 +2,7 @@
 // (Baumeister der Kampf-Editoren, keine eigenen Kampfregeln; der richtige Kampf kommt mit RZ5), zeigt Sperrkreise, die ganze Karte und das Aufladen (RZ6) auf demselben Bild. Kein Spielstand. Werkzeug: tools/rz-bild.cjs.
 'use strict';
 (function(){
-var B=window.AT3BETRIEBPLATZ,F=window.AT3FANGPLATZ,$=function(i){return document.getElementById(i)},V='affdc2ee',aus=$('aus'),M=null,DA={},saat=3,kreise=false,echt=false,lauf=0,jetzt=null,warte=Promise.resolve();
+var B=window.AT3BETRIEBPLATZ,F=window.AT3FANGPLATZ,$=function(i){return document.getElementById(i)},V='2a219bc7',aus=$('aus'),M=null,DA={},saat=3,kreise=false,echt=false,lauf=0,jetzt=null,warte=Promise.resolve();
 var NAME={2:'Strand',3:'Wüste',4:'Steppe',5:'Wald',6:'Sumpf',7:'Tundra',8:'Gebirge',9:'Schnee',13:'Grasland',14:'Savanne',15:'Mittelmeer-Busch',16:'Regenwald',17:'Mangroven'};
 var MODULE=['data','household','management','scout','sim','benchmark','school','world','weapon-art','schild-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','gladiator-boden','stier','stier-koepfe','stier-kampf'];
 function skript(n){return new Promise(function(ja,nein){var s=document.createElement('script');s.src='../'+n+'.js?v='+V;s.onload=function(){if(n==='data'&&!window.MG.ui)window.MG.ui={getPage:function(){return'arena'},render:function(){},click:function(){},notify:function(){},modal:function(){},close:function(){},open:function(){}};ja()};s.onerror=function(){nein(new Error(n+'.js fehlt'))};document.body.appendChild(s)})}
