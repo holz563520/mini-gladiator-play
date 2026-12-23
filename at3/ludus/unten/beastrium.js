@@ -227,26 +227,29 @@ function faktBlock(t,s){var A=root.L4ALBUM,F=root.L4TIERFAKTEN;if(!NAMEN||!F)ret
  return '<div class="ce5"><b>'+ESC(T('ce5.fakten'))+(n>1?' <span class="leise">'+(i+1)+'/'+n+'</span>':'')+'</b><p>'+ESC(n?L[i]:T('ce5.leer'))+'</p>'+(n>1?'<button class="knopf klein" data-ce5="mehr">'+ESC(T('ce5.mehr'))+'</button> ':'')+
   (A&&A.bereit()?'<button class="knopf klein" data-ce5="liste">'+ESC(T('ce5.liste'))+'</button>':'')+'</div>'}
 function ce5Stil(){if(D.getElementById('ce5Css'))return;var c=D.createElement('style');c.id='ce5Css';c.textContent='#ludus4 .ce5{margin:6px 0;padding:5px 0 7px;border-top:1px dotted var(--rand);border-bottom:1px dotted var(--rand)}#ludus4 .ce5 b{font-weight:normal;color:var(--blut)}#ludus4 .ce5 p{margin:2px 0 6px}#ludus4 .ce5 .knopf{min-height:44px}';D.head.appendChild(c)}
+// BT5: Schalter „Send to training“ und Knopf je Sorte (tierfreigabe.js), geladen beim ersten Öffnen
+var BT5L=0;function bt5(){return root.L4TIERFREIGABE||null}
+function bt5Laden(){if(bt5()){bt5().holen();return}if(BT5L||/[?&]bt[125]?=0(?![0-9])/.test(root.location&&root.location.search||''))return;BT5L=1;var s=D.createElement('script');s.src=BASIS+'tierfreigabe.js'+(V?'?v='+V:'');s.onerror=function(){s.remove();BT5L=0;if(root.console)console.warn('BT5: tierfreigabe.js')};D.head.appendChild(s)}
 function kaefigKarte(c){var t=BELEG[c.id],h='<b>'+ESC(fuell(T('kaefig.name'),{nr:c.nr}))+'</b> <span class="leise">'+ESC(T('kaefig.'+c.klasse))+'</span><br>';
  if(!t){h+=ESC(fuell(T('kaefig.leer'),{nr:c.nr}))+'<br><span class="leise">'+ESC(fuell(T('kaefig.leer2'),{arten:c.arten.map(function(a){return T('art.'+a)}).join(', ')}))+'</span>';zeigen(c.id,h);return true}
  ce5Laden();ce5Stil();var s=steckbrief(t),kv=kartEl(),alt=kv&&!kv.hidden&&kv.dataset.id===c.id&&kv.dataset.tier===t.id,oben=alt?kv.scrollTop:0,fo=alt&&D.activeElement&&kv.contains(D.activeElement)?D.activeElement.getAttribute('data-ce5'):null;
  h='<b>'+ESC(t.name||artName(t))+'</b> <span class="leise">'+ESC(fuell(T('tier.kurz'),{art:s?s.name+(s.g?', '+T('ce5.g.'+s.g):''):artName(t),stufe:t.stufe|0,kaefig:fuell(T('kaefig.name'),{nr:c.nr})}))+'</span><br>';
- var tun=T('tun.'+(t.fort?'fort':t.st));h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>'+faktBlock(t,s);
+ var tun=T('tun.'+(t.fort?'fort':t.st));h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>'+(bt5()?bt5().block(t):'')+faktBlock(t,s);
  if(t.kb)h+=ESC(fuell(T('tier.kb'),{s:t.kb[0]|0,n:t.kb[1]|0}))+'<br>';
  if(t.quelle==='zwinger'){h+=ESC(fuell(T('tier.hatz'),{h:t.hatz|0,b:t.biss|0}))+'<br><span class="leise">'+ESC(T('tier.zwinger'))+'</span><br><span class="leise">'+ESC(T('tier.hundVerkauf'))+'</span><br>'}
  else{h+='<span class="leise">'+ESC(T('tier.fang'))+'</span><br>'+ESC(fuell(T('tier.wert'),{p:t.preis|0}))+' ';
   if(!PROBE&&spielKern())h+='<button class="knopf klein'+(ARMIERT===t.id?' an':'')+'" data-sl8-vk="'+ESC(t.id)+'">'+ESC(ARMIERT===t.id?T('tier.wirklich'):fuell(T('tier.verkaufen'),{p:t.preis|0}))+'</button>';h+='<br>'}
  h+='<span class="leise">'+ESC(T('tier.kampf'))+'</span>';if(!t.streifen&&!t.bildFehler)h+='<br><span class="leise">'+ESC(T('tier.bild'))+'</span>';if(MELD)h+='<br><span class="leise">'+ESC(MELD)+'</span>';
- var k=zeigen(c.id,h);if(!k)return true;k.dataset.tier=t.id;k.scrollTop=oben;      // dieselbe Karte neu (alle 5 s): Stelle und Knopf bleiben
+ var k=zeigen(c.id,h);if(!k)return true;k.dataset.tier=t.id;k.scrollTop=oben;if(bt5())bt5().an(k);      // dieselbe Karte neu (alle 5 s): Stelle und Knopf bleiben
  [].forEach.call(k.querySelectorAll('[data-ce5]'),function(x){var w=x.getAttribute('data-ce5');if(w===fo)x.focus({preventScroll:true});x.onclick=function(){if(w==='liste'){root.L4ALBUM.auf({art:s.k});return}BLATT[t.id]++;x.focus({preventScroll:true});kaefigKarte(c)}});
  var b=k.querySelector('[data-sl8-vk]');
  if(b)b.onclick=function(){var id=b.getAttribute('data-sl8-vk');if(ARMIERT!==id){ARMIERT=id;kaefigKarte(c);return}ARMIERT='';var kk=spielKern();if(!kk)return;kk.befehl('wfVerkauf',{id:id});MELD=T('tier.verkauft');
   LETZT_DATEN=0;setTimeout(function(){MELD=''},6000);kaefigKarte(c)};
  return true}
-function tafelKarte(){var n=TIERE.length,h='<b>'+ESC(T('tafel.name'))+'</b><br><span class="leise">'+ESC(T('tafel.sub'))+'</span><br>'+ESC(fuell(T('tafel.zahl'),{n:n,k:KAEFIGE.length}))+'<br>';
+function tafelKarte(){var kv=kartEl(),oben=kv&&!kv.hidden&&kv.dataset.id==='sl8-tafel'?kv.scrollTop:0,n=TIERE.length,h='<b>'+ESC(T('tafel.name'))+'</b><br><span class="leise">'+ESC(T('tafel.sub'))+'</span><br>'+ESC(fuell(T('tafel.zahl'),{n:n,k:KAEFIGE.length}))+'<br>';
  if(!n)h+=ESC(T('tafel.keine'))+'<br>';KAEFIGE.forEach(function(c){var t=BELEG[c.id];if(t)h+='· '+ESC(fuell(T('tafel.zeile'),{nr:c.nr,name:t.name||artName(t),art:artName(t)}))+'<br>'});
  if(OHNE.length)h+='<span class="schlecht">'+ESC(fuell(T('tafel.ohne'),{l:OHNE.map(function(t){return t.name||artName(t)}).join(', ')}))+'</span><br>';
- if(PROBE)h+='<span class="leise">'+ESC(T('tafel.probe'))+'</span><br>';h+='<span class="leise">'+ESC(T('tafel.regel'))+'</span>';zeigen('sl8-tafel',h);return true}
+ if(PROBE)h+='<span class="leise">'+ESC(T('tafel.probe'))+'</span><br>';h+='<span class="leise">'+ESC(T('tafel.regel'))+'</span>'+(bt5()?bt5().sorten():'');var k=zeigen('sl8-tafel',h);if(k){k.scrollTop=oben;if(bt5())bt5().an(k)}return true}
 function gruftKarte(){zeigen('sl8-gruft','<b>'+ESC(T('gruft.name'))+'</b><br><i>'+ESC(T('gruft.sub'))+'</i><br><span class="leise">'+ESC(T('gruft.text'))+'</span>');return true}
 function karteNeu(){if(!OFFEN_KARTE)return;var k=kartEl();if(!k||k.hidden||k.dataset.id!==OFFEN_KARTE){OFFEN_KARTE=null;return}
  if(OFFEN_KARTE==='sl8-tafel')tafelKarte();else{var c=kaefigVon(OFFEN_KARTE);if(c)kaefigKarte(c)}}
@@ -279,7 +282,7 @@ function anmelden(Kk){K=Kk;GEN++;UHR=0;TIERE=[];BELEG={};OHNE=[];ERSATZ={};OFFEN
  K.ort({id:'sl8-gruft',name:T('gruft.name'),sub:T('gruft.sub'),rect:{x:GRUFT.x,y:FC-110,w:GRUFT.w,h:110},tuer:{x:GRUFT.x+40,y:FC+56},platzhalter:false,flach:false});
  if(root.L4TIERGRUBE)root.L4TIERGRUBE.tor(K);      // BT3
  B.ratte(K,{id:'sl8-ratte-a',x0:30,x1:250,fy:FA+1,seed:9});B.ratte(K,{id:'sl8-ratte-c',x0:770,x1:1000,fy:FC+1,seed:4,periode:17});
- U.takt(takt);
+ U.takt(takt);bt5Laden();
  if(PROBE)neuBelegen(PROBE.slice());else{neuBelegen([]);LETZT_DATEN=0;holen()}}
 function frei(){if(root.AT3HAHNKAEFIG)root.AT3HAHNKAEFIG.abmelden();GEN++;for(var i=0;i<STREIFEN.length;i++){var b=STREIFEN[i];if(b&&b.close)try{b.close()}catch(x){}}STREIFEN=[];WARTE=[];AUFTRAG={};LAUF=0;
  TIERE.forEach(function(t){t.streifen=null;t.bestellt=0;t.leben=null});TIERE=[];BELEG={};K=null;if(WK){try{WK.terminate()}catch(x){}WK=null}}
@@ -303,7 +306,7 @@ root.L4BEAST={KAEFIGE:KAEFIGE,TAFEL:TAFEL,GRUFT:GRUFT,KL:KL,G:G,NETZ:NETZ,mess:M
  tiere:function(){return TIERE.map(function(t){return{id:t.id,art:t.art,name:t.name,kaefig:t.c.nr,x:t.x,fy:t.fy,st:t.st,bild:!!t.streifen,fehler:!!t.bildFehler}})},ohne:function(){return OHNE.slice()},
  zustand:function(t){var x=TIERE.filter(function(q){return q.id===t})[0];return x},
  setze:function(id,o){var x=TIERE.filter(function(q){return q.id===id})[0];if(!x)return false;for(var k in o)x[k]=o[k];if(x.leben){x.leben.rect.x=Math.round(x.x-x.leben.rect.w/2);x.leben._fi=-1}if(K)K.neuZeichnen();return true},
- holen:holen,speicher:function(){var b=0;TIERE.forEach(function(t){if(t.streifen)b+=t.streifen.cw*BILDER*t.streifen.ch*4});return b},
+ karteNeu:karteNeu,holen:holen,speicher:function(){var b=0;TIERE.forEach(function(t){if(t.streifen)b+=t.streifen.cw*BILDER*t.streifen.ch*4});return b},
  bereit:Promise.all([root.fetch?root.fetch(BASIS+'../../sprache/unten-beastrium-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error('unten-beastrium-en.json '+r.status);return r.json()}):Promise.reject(new Error('fetch')),tsLaden()])
   .then(function(r){TX=r[0];karteAn()}).catch(function(e){M.fehler=String(e);if(root.console)console.warn('SL8 texts:',e)})};
 })(typeof self!=='undefined'?self:this);

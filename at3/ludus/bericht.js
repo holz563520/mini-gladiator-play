@@ -160,6 +160,17 @@ if(!AUS&&!(root.location&&/[?&]ng8?=0(?![0-9])/.test(root.location.search||'')))
  gutBericht=function(R){if(R&&R.ng!=null&&NB())NB().putz(R);return g0(R)};
  html=function(R){var h=h0(R);return R.ng&&NB()?NB().berichtHtml(h,R,ESC(t('teil.lern'))):h}})()}
 
+// ── BT5: Tiertraining im Bericht (tierbericht.js, Feld bt). Gleiches Muster wie WL11. ?bt=0, ?bt1=0, ?bt2=0 und ?bt5=0 aus ──
+if(!AUS&&!(root.location&&/[?&]bt[125]?=0(?![0-9])/.test(root.location.search||''))){(function(){var s0=sammle,b0=baue,t0=gutTag,g0=gutBericht,h0=html,z0=satz,V=0;
+ function BB(){if(!root.AT3TIERBERICHT&&!V){V=1;if(typeof module!=='undefined'&&module.exports)root.AT3TIERBERICHT=require('../tierbericht.js');else if(typeof root.importScripts==='function')try{root.importScripts('tierbericht.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3TIERBERICHT||null}
+ sammle=function(z,a,h,bis){s0(z,a,h,bis);if(a.bt&&BB())BB().sammle(z,h,bis)};
+ baue=function(z,a,p,E){var R=b0(z,a,p,E);if(p.bt)R.bt=p.bt;return R};
+ gutTag=function(h){if(h&&h.bt!=null&&BB())BB().putz(h);return t0(h)};
+ gutBericht=function(R){if(R&&R.bt!=null&&BB())BB().putz(R);return g0(R)};
+ satz=function(R){return R.bt&&lage(R)==='ruhe'&&BB()&&BB().kopf(R)||z0(R)};
+ html=function(R){var h=h0(R);return R.bt&&BB()?BB().html(h,R,ESC(t('teil.lern')),ESC(t('teil.kampf'))):h};
+ var d=root.document,c=d&&d.currentScript&&d.currentScript.src;if(c){var s=d.createElement('script');s.src=c.replace(/ludus\/bericht\.js/,'tierbericht.js');s.onerror=function(){console.warn('BT5: tierbericht.js')};d.head.appendChild(s)}})()}
+
 // ── Hauptkern: Karte und Anschlagtafel ──
 var D=root.document,L4=root.L4,TX=null,stat={karten:0,tafel:0,baueMs:0},WARTE=null,UHR=0,ALLE=[];
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'';
