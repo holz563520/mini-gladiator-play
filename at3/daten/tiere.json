@@ -74,7 +74,7 @@
       "werte": {"kraft": [45, 65], "tempo": [60, 75], "ausdauer": [65, 80], "wild": [55, 75], "gehorsam": [5, 20]},
       "beute": {"meat": 4, "hides": 1}, "lebend": 16,
       "nachwachsen": 15, "heilen": 3, "alter": [1, 8], "leben": 11, "gefahr": 2,
-      "quelle": {"datei": "hund.js", "nachStaerke": true, "rassen": ["lurcher", "barsoi", "deerhound", "taigan", "dalmatiner", "airedale", "bulldogge", "jindo", "gwp", "vizsla", "foxhound", "bordercollie", "metzgerhund", "hirtenhund", "schaeferhund", "hovawart", "ridgeback", "dobermann", "maremma", "shikoku", "thairidgeback", "weimaraner", "otterhound", "beauceron", "saupacker", "bullmastiff", "alaunt", "komondor", "bullterrier", "amstaff", "giantschnauzer", "amerbulldog", "bordeaux", "rottweiler", "plott", "bouvier"]}
+      "quelle": {"datei": "hund.js", "nachStaerke": true, "rassen": ["lurcher", "barsoi", "deerhound", "taigan", "dalmatiner", "airedale", "bulldogge", "jindo", "gwp", "vizsla", "foxhound", "bordercollie", "poodle", "metzgerhund", "hirtenhund", "schaeferhund", "hovawart", "ridgeback", "dobermann", "maremma", "shikoku", "thairidgeback", "weimaraner", "otterhound", "beauceron", "bobtail", "saupacker", "bullmastiff", "alaunt", "komondor", "bullterrier", "amstaff", "giantschnauzer", "amerbulldog", "bordeaux", "rottweiler", "plott", "bouvier", "bergamasco"]}
     },
     {
       "id": "wilddoggen", "name": "Feral Mastiffs", "gruppe": "verwildert", "klasse": "wildhund", "zuletzt": true,
@@ -101,7 +101,7 @@
       "werte": {"kraft": [25, 42], "tempo": [84, 97], "ausdauer": [68, 86], "wild": [30, 48], "gehorsam": [10, 30]},
       "beute": {"meat": 2, "hides": 1}, "lebend": 14,
       "nachwachsen": 14, "heilen": 3, "alter": [1, 9], "leben": 12, "gefahr": 1,
-      "quelle": {"datei": "hund.js", "rassen": ["saluki", "sloughi", "azawakh", "afghane", "pharao", "podenco", "cirneco", "pointer", "cattledog"]}
+      "quelle": {"datei": "hund.js", "rassen": ["saluki", "sloughi", "azawakh", "afghane", "pharao", "podenco", "cirneco", "pointer", "cattledog", "xolo"]}
     }
   ]
 }

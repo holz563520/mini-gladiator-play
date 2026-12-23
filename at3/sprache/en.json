@@ -442,6 +442,7 @@
   "tier.rasse.thairidgeback": "Thai Ridgeback", "tier.rasse.weimaraner": "Weimaraner", "tier.rasse.gwp": "German Wirehaired Pointer", "tier.rasse.vizsla": "Vizsla", "tier.rasse.bordeaux": "Dogue de Bordeaux",
   "tier.rasse.pointer": "Pointer", "tier.rasse.plott": "Plott Hound", "tier.rasse.foxhound": "Foxhound", "tier.rasse.otterhound": "Otterhound",
   "tier.rasse.bordercollie": "Border Collie", "tier.rasse.cattledog": "Australian Cattle Dog", "tier.rasse.beauceron": "Beauceron", "tier.rasse.bouvier": "Bouvier des Flandres",
+  "tier.rasse.xolo": "Xoloitzcuintli", "tier.rasse.poodle": "Standard Poodle", "tier.rasse.bobtail": "Old English Sheepdog", "tier.rasse.bergamasco": "Bergamasco",
   "glad.kurz": "{a} years, {h} cm", "glad.talent": "talent {t}", "glad.werte": "Strength {s} · Stamina {a} · Agility {g} · Dexterity {d}",
   "glad.her1": "From {o} ({a}), born there too.", "glad.her2": "From {o} ({a}), born in {b}.",
   "glad.ort.dorf": "village", "glad.ort.stadt": "town", "glad.ort.hafen": "port", "glad.ort.schule": "school", "glad.ort.burg": "castle", "glad.ort.wildnis": "wilderness", "glad.ort.labor": "test pit",

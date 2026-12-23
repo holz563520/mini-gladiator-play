@@ -86,5 +86,9 @@
 {"id":"bordercollie","name":"Border Collie","q":1.0270270270270272,"skulls":2,"kg":18,"kraft":26},
 {"id":"cattledog","name":"Australian Cattle Dog","q":1.743243243243243,"skulls":2,"kg":20,"kraft":32},
 {"id":"beauceron","name":"Beauceron","q":2.7162162162162162,"skulls":3,"kg":40,"kraft":48},
-{"id":"bouvier","name":"Bouvier des Flandres","q":3.6351351351351346,"skulls":4,"kg":42,"kraft":64}
+{"id":"bouvier","name":"Bouvier des Flandres","q":3.6351351351351346,"skulls":4,"kg":42,"kraft":64},
+{"id":"xolo","name":"Xoloitzcuintli","q":0.9189189189189185,"skulls":2,"kg":23,"kraft":28},
+{"id":"poodle","name":"Standard Poodle","q":1.405405405405405,"skulls":2,"kg":27,"kraft":34},
+{"id":"bobtail","name":"Old English Sheepdog","q":2.351351351351351,"skulls":3,"kg":38,"kraft":56},
+{"id":"bergamasco","name":"Bergamasco","q":3.5945945945945947,"skulls":4,"kg":36,"kraft":58}
 ]}
