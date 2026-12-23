@@ -90,5 +90,9 @@
 {"id":"xolo","name":"Xoloitzcuintli","q":0.9189189189189185,"skulls":2,"kg":23,"kraft":28},
 {"id":"poodle","name":"Standard Poodle","q":1.405405405405405,"skulls":2,"kg":27,"kraft":34},
 {"id":"bobtail","name":"Old English Sheepdog","q":2.351351351351351,"skulls":3,"kg":38,"kraft":56},
-{"id":"bergamasco","name":"Bergamasco","q":3.5945945945945947,"skulls":4,"kg":36,"kraft":58}
+{"id":"bergamasco","name":"Bergamasco","q":3.5945945945945947,"skulls":4,"kg":36,"kraft":58},
+{"id":"dingo","name":"Dingo","q":2.7162162162162162,"skulls":3,"kg":18,"kraft":36},
+{"id":"carolinadog","name":"Carolina Dog","q":1.3783783783783787,"skulls":2,"kg":17,"kraft":30},
+{"id":"basenji","name":"Basenji","q":0.8243243243243245,"skulls":2,"kg":11,"kraft":22},
+{"id":"catahoula","name":"Catahoula Leopard Dog","q":3.6621621621621614,"skulls":4,"kg":34,"kraft":52}
 ]}
