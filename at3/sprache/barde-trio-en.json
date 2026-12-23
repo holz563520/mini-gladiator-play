@@ -1,5 +1,5 @@
 {
- "_info": "BD11 (BARDE_FAHRPLAN.md): G = Gluttonius Hollow, D = Dormius Rattlebone. name/sub/instrument = Karte (BD14), die Listen sind Sprüche je Haltung, höchstens 74 Zeichen. Das zweite Schild steht in barde-en.json (schild2). Lieder: barde-repertoire-en.json (BD10).",
+ "_info": "BD11 (BARDE_FAHRPLAN.md): G = Gluttonius Hollow, D = Dormius Rattlebone. name/sub/instrument = Karte (BD14), die Listen sind Sprüche je Haltung, höchstens 74 Zeichen. Das zweite Schild steht in barde-en.json (schild2). Lieder: barde-repertoire-en.json (BD10). BD14: karte = Karte beim Antippen (spruch am Tag, wach nachts, stimmen/danach vor und nach dem Lied, beleidigt/schweigt/dochWieder zu Shut up und Sing it again); D.tippen = die ersten zwei Male Antippen, er wacht erst beim dritten auf. zank = Wortwechsel zwischen den Liedern (barde/gezaenk.js): b = Bedingung (leer/voll = Topf, tot = eigener Gefallener, gast = Boss am Pfosten, schlaf:D oder schlaf:G = nur wenn er schläft, er murmelt im Schlaf), z = [[wer, Satz], ...]. Behauptet wird nur, was stimmt.",
  "G": {
   "name": "Gluttonius Hollow",
   "sub": "He was named before the diet.",
@@ -27,7 +27,46 @@
    "Is it soup?",
    "Who said ham?",
    "I was chewing! Why did you wake me?"
-  ]
+  ],
+  "karte": {
+   "nahText": "Talk to Gluttonius",
+   "spruch": [
+    "Did you bring anything? No? I can smell your lunch.",
+    "I tasted for a duke. The duke is fat. I am here.",
+    "Every song is a recipe. That last one needed salt.",
+    "The barrel is oak. I know, because I tried it.",
+    "People ask what I want. Soup. People stop asking.",
+    "I play what I feel. Mostly I feel lunch.",
+    "One day this kettle will be full again. I keep it warm.",
+    "My hat is from a real kitchen. I still sniff it at night.",
+    "I counted your turnips. You have fewer than you think.",
+    "They say music feeds the soul. The soul never says thank you."
+   ],
+   "wach": [
+    "It is night. I was at a banquet. You were not invited.",
+    "Shh. In my dream they were just bringing the goose."
+   ],
+   "stimmen": [
+    "Tuning a kettle is easy. You hit it. It is a kettle.",
+    "The spoons are ready. The spoons are always ready."
+   ],
+   "danach": [
+    "That was a stew of a song. Everything went in.",
+    "Drumming makes me hungry. So does not drumming."
+   ],
+   "beleidigt": [
+    "Quiet until tomorrow? Then you will hear my stomach.",
+    "Fine. I will chew in silence. If you bring something."
+   ],
+   "schweigt": [
+    "...",
+    "My mouth is closed. It is waiting for a spoon."
+   ],
+   "dochWieder": [
+    "Again? Good. A second helping. At last.",
+    "You missed us. I can tell. I also miss things. Ham."
+   ]
+  }
  },
  "D": {
   "name": "Dormius Rattlebone",
@@ -55,6 +94,113 @@
    "Are we free? No? Good night.",
    "I was winning.",
    "Is it the chorus? Was it the chorus?"
+  ],
+  "karte": {
+   "nahText": "Talk to Dormius",
+   "spruch": [
+    "You knocked three times. That is how bailiffs do it.",
+    "I am awake. Do not get used to it.",
+    "I dreamt I was free. Then I dreamt I was tired. Then you.",
+    "The harp plays best when nobody touches it. We agree.",
+    "I have been here a year? I thought it was a long nap.",
+    "Say it softly. My left ear is still asleep.",
+    "Tullius sings to be heard. I sing to get back to bed.",
+    "In my dream there is a hill. Behind it, no drummer.",
+    "They chained me while I slept. Very polite people.",
+    "If the gate ever opens, wake me. If not, do not."
+   ],
+   "wach": [
+    "It is night. This is my best time. Go away.",
+    "Even the owl went home. Learn from the owl."
+   ],
+   "stimmen": [
+    "One moment. The harp and I are both waking up.",
+    "Is this the start? It feels like the start. How sad."
+   ],
+   "danach": [
+    "Was I good? I only heard the beginning.",
+    "That was the last verse? Then good night."
+   ],
+   "beleidigt": [
+    "Silence until tomorrow. Finally, a man of taste.",
+    "Shut up? With pleasure. I had a plan like that."
+   ],
+   "schweigt": [
+    "Zzz...",
+    "I am not sulking. This is just my face, asleep."
+   ],
+   "dochWieder": [
+    "Again? I had one eye closed already. The good one.",
+    "I knew the quiet was too beautiful to last."
+   ]
+  },
+  "tippen": [
+   ["Zzz... no visitors...", "Zzz... come back in spring...", "Zzz... he is not home..."],
+   ["Five more minutes. Or years.", "Mmh... that was only the second knock...", "One eye. You get one eye."]
   ]
- }
+ },
+ "zank": [
+  {"z": [["G", "What rhymes with bread?"], ["T", "Dead."], ["G", "I'd still eat it."]]},
+  {"z": [["T", "Art is suffering."], ["G", "So is lunch. When there is one."]]},
+  {"z": [["T", "You came in a bar too early."], ["G", "I smelled onions."], ["T", "There were no onions."], ["G", "Then I came in too late."]]},
+  {"z": [["G", "Is this song about food?"], ["T", "It is about honour."], ["G", "Boiled or fried?"]]},
+  {"z": [["D", "What did I miss?"], ["T", "Two verses."], ["D", "Good ones?"], ["T", "Mine."], ["D", "So, nothing."]]},
+  {"z": [["T", "We were better at court."], ["G", "You were at court. I was under the table."]]},
+  {"z": [["G", "I'd trade my drum for a sausage."], ["T", "So would the audience."]]},
+  {"z": [["D", "Could you drum a little softer?"], ["G", "This is the soft one."], ["D", "Then drum a little further away."]]},
+  {"z": [["T", "My lute has four strings."], ["G", "My kettle has none."], ["T", "And it still sounds out of tune."]]},
+  {"z": [["G", "They fed the ox again."], ["T", "The ox works."], ["G", "I work. I drum."], ["T", "The ox does not drum. That is why."]]},
+  {"z": [["D", "I dreamt we were free."], ["T", "What did we do?"], ["D", "You sang. So I walked back."]]},
+  {"z": [["T", "One day they will build me a statue."], ["D", "Will it be quiet?"], ["T", "Of course."], ["D", "Then I am for it."]]},
+  {"z": [["G", "Do pigeons count as an audience?"], ["T", "If they stay."], ["G", "And as supper?"], ["T", "If they stay longer."]]},
+  {"z": [["T", "Name one great man who played the kettle."], ["G", "Me."], ["T", "I said great."], ["G", "You said man, too. I let it go."]]},
+  {"z": [["D", "Who tied us to the same pole?"], ["T", "The Lanista."], ["D", "He must really hate the pole."]]},
+  {"z": [["G", "What is that smell?"], ["T", "That is you."], ["G", "Oh good. I thought it was the soup going off."]]},
+  {"z": [["T", "I need a word for sorrow."], ["G", "Lunchtime."], ["T", "A shorter one."], ["G", "Lunch."]]},
+  {"z": [["D", "Is it morning?"], ["T", "It is afternoon."], ["D", "Same one?"]]},
+  {"z": [["T", "You snored through my solo."], ["D", "I was accompanying you."]]},
+  {"z": [["G", "If we ran, where would we go?"], ["T", "We are chained."], ["G", "I meant for dinner."]]},
+  {"z": [["T", "Hold the last note until I nod."], ["G", "I cannot hold anything that long. Ask my trousers."]]},
+  {"z": [["G", "Tullius, is a turnip a fruit?"], ["T", "It is a verdict."]]},
+  {"z": [["D", "My chain is getting shorter."], ["T", "You are getting longer. You lie down too much."]]},
+  {"z": [["T", "That verse made a grown man weep."], ["G", "He stood behind me. It was the smell."]]},
+  {"z": [["G", "I wrote a verse."], ["T", "Let us hear it."], ["G", "Ham, ham, ham, ham."], ["T", "It scans. I hate that it scans."]]},
+  {"z": [["D", "Do we get days off?"], ["T", "No."], ["D", "Nights?"], ["T", "You take those yourself. During the chorus."]]},
+  {"z": [["T", "Why are you smiling?"], ["G", "I found a bean."], ["T", "Where?"], ["G", "You do not want to know where."]]},
+  {"z": [["G", "Can you eat a laurel wreath?"], ["T", "Take your eyes off my head."], ["G", "One leaf. For the soup."]]},
+  {"z": [["T", "I sing for eternity."], ["D", "It feels like it."]]},
+  {"z": [["D", "How long until the next song?"], ["T", "Soon."], ["D", "Then I shall sleep quickly."]]},
+  {"z": [["T", "They threw a cabbage at me once."], ["G", "Did it hurt?"], ["T", "My pride."], ["G", "I meant the cabbage."]]},
+  {"z": [["G", "The kettle echoes today."], ["T", "Because it is empty."], ["G", "Do not say that word near it."]]},
+  {"z": [["D", "Does the harp look sad to you?"], ["T", "He is a harp."], ["D", "He used to be cheerful. Before the strings."]]},
+  {"z": [["T", "What do you do when you forget the words?"], ["D", "I close my eyes."], ["T", "You always close your eyes."], ["D", "Exactly."]]},
+  {"z": [["G", "I bet two spoons it rains."], ["T", "You only own two spoons."], ["G", "That is how sure I am."]]},
+  {"z": [["T", "A lady waved at me."], ["G", "That was a fly. It is one of mine."]]},
+  {"z": [["D", "If a bard sings and nobody listens?"], ["G", "That is a Tuesday."]]},
+  {"z": [["G", "Flies are loyal animals."], ["T", "They are waiting."], ["G", "For what?"], ["T", "For all of us, my friend."]]},
+  {"z": [["T", "My wreath has eleven leaves."], ["G", "Ten."], ["T", "Eleven, this morning."], ["G", "Ten is a good number."]]},
+  {"z": [["D", "Somebody was standing on my chain."], ["T", "That was you."], ["D", "I should apologise. Later."]]},
+  {"z": [["T", "We need a new ending."], ["D", "Silence."], ["T", "Too short."], ["D", "It has never been tried here."]]},
+  {"z": [["G", "At court, did you eat with a fork?"], ["T", "With three."], ["G", "I never even had three foods."]]},
+  {"z": [["T", "The barrel suits you."], ["G", "It keeps the rain in."]]},
+  {"z": [["D", "Good night."], ["T", "It is noon."], ["D", "Then good noon."]]},
+  {"z": [["T", "Which of us will be remembered?"], ["G", "The one who finds soup."]]},
+  {"z": [["D", "I had a house once."], ["T", "What happened?"], ["D", "I slept in. They sold it around me."]]},
+  {"b": "leer", "z": [["G", "The helmet is empty."], ["T", "It is resting."], ["G", "So was the last owner."]]},
+  {"b": "leer", "z": [["D", "Did we earn anything?"], ["T", "Respect."], ["D", "Can we give it back?"]]},
+  {"b": "leer", "z": [["T", "Not a single coin."], ["G", "I looked twice. Once with my mouth."]]},
+  {"b": "voll", "z": [["G", "There are coins in the helmet!"], ["T", "They belong to the Lanista."], ["G", "Can I at least lick one?"]]},
+  {"b": "voll", "z": [["T", "Hear that? Money."], ["D", "Tell it to be quiet."]]},
+  {"b": "tot", "z": [["T", "We lost one of ours."], ["G", "Did he leave his supper?"], ["T", "Gluttonius."], ["G", "I would say something nice first."]]},
+  {"b": "tot", "z": [["D", "Is he asleep, the one they carried home?"], ["T", "In a way."], ["D", "Then nobody wake him. Good man."]]},
+  {"b": "gast", "z": [["G", "Does the new one eat much?"], ["T", "A prisoner."], ["G", "So am I. I eat very little. Not by choice."]]},
+  {"b": "gast", "z": [["D", "Who is the loud one on the other post?"], ["T", "Competition."], ["D", "Do they know any lullabies?"]]},
+  {"b": "gast", "z": [["T", "A killer on the next post. And people clap."], ["G", "Maybe kill someone. A small one. A critic."]]},
+  {"b": "schlaf:D", "z": [["T", "Dormius, you are leaning on my shadow."], ["D", "Zzz... it is soft..."]]},
+  {"b": "schlaf:D", "z": [["G", "Is he dead?"], ["T", "Listen."], ["D", "Zzz... encore... no..."], ["T", "Worse. He is dreaming of us."]]},
+  {"b": "schlaf:D", "z": [["T", "He sleeps like a king."], ["G", "Kings get breakfast."], ["D", "Zzz... two eggs..."], ["G", "He is doing it on purpose!"]]},
+  {"b": "schlaf:D", "z": [["G", "I could eat his cap."], ["T", "It is wool."], ["G", "I have had wool."], ["D", "Zzz... not the bobble..."]]},
+  {"b": "schlaf:G", "z": [["T", "Peace. The drum is asleep."], ["G", "Zzz... more gravy..."], ["D", "Even his dreams have crumbs."]]},
+  {"b": "schlaf:G", "z": [["D", "He chews in his sleep."], ["T", "On what?"], ["G", "Zzz... tent..."], ["T", "That was our drum skin."]]}
+ ]
 }

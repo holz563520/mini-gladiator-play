@@ -1,5 +1,5 @@
 {
- "_info": "BD7 (BARDE_FAHRPLAN.md): Das Publikum des Barden (ludus/barde-publikum.js). schimpf = [Beschimpfung des Besuchers, Antwort von Tullius], gehört zusammen. muenze/danke = Besucher beim Werfen, Tullius danach; angelt = Münze ging daneben, er holt sie mit dem Fuß; spucke = getroffen, er wischt die Laute ab; daneben = nicht getroffen; nichts = Besucher, der zuhört und geht. Höchstens 74 Zeichen. Verspottet werden Stolz, Kunst und Lanista, nie eine echte Gruppe. Vorschläge (Regel 11).",
+ "_info": "BD7 (BARDE_FAHRPLAN.md): Das Publikum des Barden (ludus/barde-publikum.js). schimpf = [Beschimpfung des Besuchers, Antwort von Tullius], gehört zusammen. muenze/danke = Besucher beim Werfen, Tullius danach; angelt = Münze ging daneben, er holt sie mit dem Fuß; spucke = getroffen, er wischt die Laute ab; daneben = nicht getroffen; nichts = Besucher, der zuhört und geht. Höchstens 74 Zeichen. Verspottet werden Stolz, Kunst und Lanista, nie eine echte Gruppe. Vorschläge (Regel 11). BD14: G und D = dieselben Listen für Gluttonius und Dormius (schimpf = [Besucher, Antwort], schlaf = Antwort im Schlaf, spucke = getroffen, daneben = nicht getroffen). Wen es trifft, folgt aus der Buchung, die Zahlen ändern sich nie.",
  "schimpf": [
   ["I've heard better from the ox.", "The ox has a manager."],
   ["My goat died quieter.", "Your goat had somewhere better to be."],
@@ -117,5 +117,78 @@
   "Very moving. I'm moving.",
   "He does that every day? And nobody stops him?",
   "I'll tell them I was at the theatre."
- ]
+ ],
+ "G": {
+  "schimpf": [
+   ["You smell like a stable!", "The stable sleeps indoors."],
+   ["Get some trousers!", "I had some. Six and six. I needed a seven."],
+   ["That's not a drum, that's a kettle!", "Do not tell the kettle. It believes in itself."],
+   ["You hit it like a butcher!", "Butcher? Where?"],
+   ["Is that mud on your leg?", "We agreed it is mud."],
+   ["Your hat looks like dough!", "Do not tempt me."],
+   ["A child could play that!", "A child would get fed."],
+   ["Who let the barrel sing?", "It has better acoustics than you."],
+   ["You drum too loud!", "It covers my stomach. You would not like my stomach."],
+   ["My cook was fired for less noise!", "Is the position open?"],
+   ["Even your flies look bored!", "They have seen the whole tour."],
+   ["Go wash!", "In what? It is all soup to me."],
+   ["You missed the beat!", "I miss many things. Mostly gravy."],
+   ["I'd rather listen to my belly!", "Yours has something to say. Lucky man."]
+  ],
+  "schlaf": [
+   "Zzz... just put it on the plate...",
+   "Zzz... is there sauce with that...",
+   "Zzz... insult me with onions..."
+  ],
+  "spucke": [
+   "Salty. Do you have more?",
+   "That is the first thing I was given all week.",
+   "In the kettle, please. I am starting a broth.",
+   "Mustard. You had mustard. Tell me everything.",
+   "Now the flies have company.",
+   "You wasted that. Somebody could have drunk it."
+  ],
+  "daneben": [
+   "Missed. I had my mouth open and everything.",
+   "Over there. The hungry one. Try again.",
+   "The tent got it. The tent always gets seconds."
+  ]
+ },
+ "D": {
+  "schimpf": [
+   ["Wake up, you lazy post!", "The post is the other one. I am the tired one."],
+   ["Is that one even alive?", "On some days. This is not one of them."],
+   ["You played one note all day!", "It was the right one. Why ruin it?"],
+   ["My grandfather moves faster. He's buried.", "Sounds restful. Is there room?"],
+   ["Nice nightgown, grandpa!", "Thank you. I am dressed for my work."],
+   ["That harp gives me the creeps!", "He says the same about you."],
+   ["Your cap is ugly!", "I only wear it with my eyes closed."],
+   ["You call that awake?", "I call it a compromise."],
+   ["Sing louder!", "Then I would hear it too."],
+   ["You're a waste of chain!", "I told them. String would have done."],
+   ["I pay taxes for this!", "And I sleep through it. We both lose."],
+   ["Boring!", "Thank you. I worked hard on that."],
+   ["He fell asleep in the verse!", "It was a long verse. I got home early."],
+   ["Somebody kick him!", "Gently. On the left. That side is still up."]
+  ],
+  "schlaf": [
+   "Zzz... lovely crowd...",
+   "Zzz... close the door behind you...",
+   "Zzz... put it in writing...",
+   "Zzz... that is what mother said..."
+  ],
+  "spucke": [
+   "Is it raining? Pull up the blanket.",
+   "Dew. So it is morning. How awful.",
+   "I was having a dream about the sea. Now it is wet.",
+   "Warm rain. Must be summer.",
+   "Somebody left the sky open.",
+   "A bath. I will put it in my diary. Tomorrow."
+  ],
+  "daneben": [
+   "Did something happen? No? Good night.",
+   "You missed. Take your time. I will be here.",
+   "Close. I nearly opened an eye."
+  ]
+ }
 }

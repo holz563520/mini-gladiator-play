@@ -136,7 +136,7 @@ function kampflied(l,m,seed,zuletzt){if(aus()||!l||!m)return null;daten();var x=
 function wechsel(l,seed,immer){if(aus()||!l||l.stil)return null;var W={spott:['tausch','vinum'],marsch:['quid','tausch'],klage:['via','vinum'],trauer:['via'],freiheit:['via'],wiege:['via']}[l.melodie],r=wuerfel(String(seed)+'|wechsel|'+l.titel),k,n={};
  if(!W||r(6)&&!immer)return null;for(k in l)n[k]=l[k];n.melodie=W[r(W.length)];n.bpm=BPM[n.melodie];n.stil='spielleute';return n}
 
-function liste(){return daten().lieder.filter(da).map(function(l){return{id:l.id,titel:l.titel,thema:l.thema,melodie:l.melodie,wer:saenger(l),bed:l.bed||'',ernst:!!l.ernst,frei:!!l.frei}})}
+function liste(){return daten().lieder.filter(da).map(function(l){return{id:l.id,titel:l.titel,thema:l.thema,melodie:l.melodie,wer:saenger(l),bed:l.bed||'',ernst:!!l.ernst,frei:!!l.frei,ereignis:!!l.ereignis}})}
 var R={lied:lied,waehle:waehle,besetze:besetze,kampfshanty:kampfshanty,kampflied:kampflied,wechsel:wechsel,liste:liste,texte:texte,lade:lade,aus:aus,SPERRE:SPERRE,SELTEN:SELTEN,REICH:REICH};
 root.AT3REPERTOIRE=R;if(NODE)module.exports=R;
 })(typeof self!=='undefined'?self:globalThis);

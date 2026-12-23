@@ -10,6 +10,8 @@
 // · Niemand läuft durch andere: Wege aus L4DIEBE (Wegnetz vor dem Tor), davor wird jeder Körper des Spielfelds umgangen. Platz 6 (vor Gluttonius) wird zuletzt besetzt. Immer nur einer tritt auf, die übrigen hören zu.
 // · Haltungen: ludus/platzleben/figur.js (HM3: spucken, knopf, kopf, meckern, lachen) am Verfolgerbild aus TD2, dieselbe Person wie im Porträt. Je Person ein drawImage, nach dem Heimweg freigegeben.
 //   Alle Kleinigkeiten (Münze, Spucke, Spritzer) malt eine einzige Figur, die ohne Arbeit weit außerhalb liegt. Ohne Publikum keine Bildschleife.
+// · BD14: Beschimpft und bespuckt werden alle drei, Tullius in der Hälfte der Fälle, Gluttonius und Dormius je in einem Viertel (ziel, folgt aus Kennung und Zeit der Buchung). Es antwortet der Getroffene; wer schläft, antwortet im Schlaf. Gebucht wird weiter nur in BD6,
+//   Münzen fallen immer in den gemeinsamen Helm. Ohne Trio oder mit ?bd14=0 trifft alles Tullius.
 // Nichts im Spielstand. Texte: sprache/barde-publikum-en.json. Notausschalter ?bd7=0, ?bd=0 (der Topf füllt sich dann wie in BD8). Werkzeug tools/bd-publikum.cjs, Test tests/at3-bd7.cjs.
 (function(root){
 'use strict';
@@ -17,21 +19,25 @@ var FRISCH=300,HALLFRISCH=2000,ALT=95,HALLWARTE=135,HALLALT=200,V=47,TPS=20,REIN
 // Reihenfolge der Plätze (Nummern aus L4BARDE.zuhoerer): wer spuckt, steht nah vor ihm; wer danebenwirft, rechts, sonst verdeckt er die Münze am Boden; Platz 6 immer zuletzt
 var FOLGE={spucke:[0,1,2,4,3,5],vorbei:[4,3,2,1,0,5],muenze:[1,2,3,4,0,5],schimpf:[2,1,4,3,0,5],nichts:[3,4,2,1,0,5]},HALT={muenze:['knopf'],schimpf:['meckern'],spucke:['spucken','lachen'],nichts:[]};
 function hash(s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);return(h^h>>>13)>>>0}
+var OHNE14=false;function trio(){var T=root.L4BARDETRIO;return !OHNE14&&T&&T.G&&T.G.gesicht&&T.mess.bereit?T:null}
 function halle(id){return typeof id==='string'}
 // Münze daneben: jede vierte; Spucke daneben: jede dritte
 function daneben(art,id,t){var h=hash('bd7|'+art+'|'+id+'|'+t);return art==='muenze'?h%4===0:art==='spucke'?h%3===0:false}
+// Wen trifft es? Nur Beschimpfung und Spucke haben ein Ziel
+function ziel(art,id,t){var h=art==='schimpf'||art==='spucke'?hash('bd14|'+id+'|'+t)%4:0;return h===2?'G':h===3?'D':'T'}
 function platzWahl(art,belegt){var F=FOLGE[art]||FOLGE.nichts;for(var i=0;i<F.length;i++)if(!belegt(F[i]))return F[i];return -1}
 // Neue Buchungen: da = {Schlüssel: 1} wird ergänzt, erst = erster Blick. → [{r, frisch}] · frisch false = schon vorbei, nur im Topf
 function neue(R,da,tick,erst,tempo){var L=[];(R||[]).forEach(function(r){var k=Math.floor(r.t/12000)+':'+r.besuch;if(da[k])return;da[k]=1;L.push({r:r,frisch:!erst||tick-r.t<=(halle(r.besuch)?HALLFRISCH:FRISCH)*Math.max(1,tempo||1)})});return L}
 // Was man im Helm sieht: gebuchter Topf ohne die Münzen, die noch unterwegs sind
 function imHelm(topf,L){var s=0;L.forEach(function(q){if(!q.gelandet)s+=q.g});return Math.max(0,(topf|0)-s)}
-var RE={FRISCH:FRISCH,HALLFRISCH:HALLFRISCH,ALT:ALT,FOLGE:FOLGE,HALT:HALT,hash:hash,daneben:daneben,platzWahl:platzWahl,neue:neue,imHelm:imHelm};
+var RE={FRISCH:FRISCH,HALLFRISCH:HALLFRISCH,ALT:ALT,FOLGE:FOLGE,HALT:HALT,hash:hash,daneben:daneben,ziel:ziel,platzWahl:platzWahl,neue:neue,imHelm:imHelm};
 if(typeof module!=='undefined'&&module.exports){module.exports=RE;return}
 
 var L4=root.L4,B=root.L4BARDE,D=root.document,LOC=root.location&&root.location.search||'';if(!L4||!B||!root.L4MARKT||!root.L4MARKT.werk||/[?&]bd7?=0(?![0-9])/.test(LOC))return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),VS=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',Q=VS?'?v='+VS:'',MASS=L4.MASS,O='#22150c';
+OHNE14=/[?&]bd14=0(?![0-9])/.test(LOC);
 var F=null,PF=null,TX=null,PROBE=null,HAND=false,UHR=0,NR=0,ERST=true,FRAGT=false,HOLT=-9,DAT=null,DA={},KENNE={},KN=0,L=[],BUEHNE=null,FL=[],TEILE=null,STAPEL={},WISCH=null,LEIB=[],tLeib=0;
-var M={bereit:false,fehler:'',n:0,ms:0,max:0,malen:0,gezeigt:{muenze:0,schimpf:0,spucke:0,nichts:0},still:0,bytes:0,log:[]};
+var M={bereit:false,fehler:'',n:0,ms:0,max:0,malen:0,gezeigt:{muenze:0,schimpf:0,spucke:0,nichts:0},still:0,bytes:0,log:[],ziel:{T:0,G:0,D:0}};
 function jetzt(){return root.performance.now()}
 var zn=(Math.random()*1e6)|1;function zf(){zn=(zn*16807)%2147483647;return zn/2147483647}      // nur Darstellung
 function zw(a,b){return a+zf()*(b-a)}
@@ -44,7 +50,7 @@ function sicht(r){var k=kam();return k.x1>B.ort.x-60-r&&k.x0<B.ort.x+60+r&&k.y1>
 // ══════ Buchungen ══════
 function holen(){var k=kern();if(!k||FRAGT)return;FRAGT=true;Promise.all([k.leute({frage:'barde'}),k.marktBesucher?k.marktBesucher():[]]).then(function(a){FRAGT=false;(a[1]||[]).forEach(function(e){if(!KENNE[e.nr])KN++;KENNE[e.nr]=e});if(a[0]&&a[0].barde)melden(a[0].barde,k)},function(){FRAGT=false})}
 function melden(d,k){DAT=d;var tick=k.zustand&&k.zustand.tick|0,te=tempo();neue(d.reaktion,DA,tick,ERST,te).forEach(function(n){var r=n.r,e=halle(r.besuch)?null:KENNE[r.besuch];if(!n.frisch||!halle(r.besuch)&&!e){M.still++;return}
-  L.push({id:r.besuch,hall:halle(r.besuch),art:r.art,g:r.g|0,t:r.t,e:e,st:'wartet',seit:UHR-(ERST?Math.max(0,tick-r.t)/TPS/Math.max(1,te):0),mitten:ERST,gelandet:r.art!=='muenze',x:0,y:0,li:false,h:'stehen',t0:0,weg:0,W:null,b:null,platz:-1})});ERST=false;
+  L.push({id:r.besuch,hall:halle(r.besuch),art:r.art,g:r.g|0,t:r.t,e:e,st:'wartet',seit:UHR-(ERST?Math.max(0,tick-r.t)/TPS/Math.max(1,te):0),mitten:ERST,gelandet:r.art!=='muenze',ziel:trio()?ziel(r.art,r.besuch,r.t):'T',x:0,y:0,li:false,h:'stehen',t0:0,weg:0,W:null,b:null,platz:-1})});ERST=false;
  if(KN>300){var da={};L.forEach(function(q){da[q.id]=1});var K=Object.keys(KENNE);K.slice(0,K.length-150).forEach(function(n){if(!da[n]){delete KENNE[n];KN--}})}var DK=Object.keys(DA);if(DK.length>400)DK.slice(0,200).forEach(function(n){delete DA[n]});helm()}
 function helm(){if(DAT)B.fuellung(imHelm(DAT.topf,L))}
 
@@ -88,7 +94,7 @@ function laufe(q,dt){var z=q.W[q.wi],ende=q.wi===q.W.length-1,d=Math.hypot(z[0]-
 function px(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x*2)/2,Math.round(y*2)/2,w,h)}
 function muenze(g,x,y,t){var b=[4,3,1,3][Math.floor(t*16)&3];px(g,x-b/2-.5,y-2.5,b+1,5,'#5a3a10');px(g,x-b/2,y-2,b,4,'#e0ae3c');px(g,x-b/2,y-2,Math.min(b,1.5),2,'#ffe9a0')}
 function teile(){if(TEILE)return;TEILE=L4.figur({id:'bd7-teile',x:-900,y:-900,fy:-900,bw:.01,bh:-1e6,unten:70,male:function(g){for(var i=0;i<FL.length;i++)FL[i].male(g)}})}
-function teileLage(){var an=FL.length>0;if(an===(TEILE.x>0))return;if(an){TEILE.x=872;TEILE.y=TEILE.fy=B.topf.y-.5;TEILE.bw=64;TEILE.bh=135}else{TEILE.x=TEILE.y=TEILE.fy=-900;TEILE.bw=.01;TEILE.bh=-1e6}}
+function teileLage(){var an=FL.length>0;if(an===(TEILE.x>0))return;if(an){TEILE.x=trio()?884:872;TEILE.y=TEILE.fy=B.topf.y-.5;TEILE.bw=trio()?78:64;TEILE.bh=135}else{TEILE.x=TEILE.y=TEILE.fy=-900;TEILE.bw=.01;TEILE.bh=-1e6}}
 function dazu(o){o.t=0;FL.push(o);return o}
 // Etwas fliegt von (x0, y0) nach (x1, y1) in s Sekunden, Bogen b
 function wirf(x0,y0,x1,y1,s,b,mal){var o=dazu({fertig:false,male:function(g){var u=Math.min(1,o.t/s);mal(g,x0+(x1-x0)*u,y0+(y1-y0)*u-Math.sin(u*Math.PI)*b,o.t,x1<x0)},schritt:function(){if(o.t>=s){o.fertig=true;return true}}});return function(){return o.fertig}}
@@ -105,7 +111,7 @@ function klang(art){try{var S=root.AT3SPIEL,x=S&&S.stimme&&S.stimme(),c=x&&x.ist
  if(art==='helm'){ton(1180,.7,.5,0);ton(2930,.5,.35,0);ton(4720,.3,.2,0);ton(1240,.3,.3,.11);ton(3050,.25,.2,.11)}else if(art==='boden'){ton(2100,.25,.07,0);ton(1700,.15,.05,.09)}else{var o=ton(420,.6,.09,0,'triangle');o.frequency.exponentialRampToValueAtTime(120,t+.08)}}catch(e){}}
 
 // ══════ Worte ══════
-function ziehe(k){var A=TX&&TX[k],S=STAPEL[k];if(!A||!A.length)return null;if(!S||!S.length){S=STAPEL[k]=A.map(function(_,i){return i});for(var i=S.length-1;i>0;i--){var j=Math.floor(zf()*(i+1)),x=S[i];S[i]=S[j];S[j]=x}if(S.length>1&&S[S.length-1]===STAPEL['_'+k])S.unshift(S.pop())}return A[STAPEL['_'+k]=S.pop()]}
+function ziehe(k){var i2=k.indexOf('.'),A=TX&&(i2<0?TX[k]:TX[k.slice(0,i2)]&&TX[k.slice(0,i2)][k.slice(i2+1)]),S=STAPEL[k];if(!A||!A.length)return null;if(!S||!S.length){S=STAPEL[k]=A.map(function(_,i){return i});for(var i=S.length-1;i>0;i--){var j=Math.floor(zf()*(i+1)),x=S[i];S[i]=S[j];S[j]=x}if(S.length>1&&S[S.length-1]===STAPEL['_'+k])S.unshift(S.pop())}return A[STAPEL['_'+k]=S.pop()]}
 function karteOffen(){return !!(root.AT3LIEDERBUCH&&root.AT3LIEDERBUCH.offen())}
 // Blase im Ausschnitt halten (wie platz() in auftritt.js): x = Spitze, breit und bei = am liebsten so
 function passend(x,breit,bei){var k=kam(),b=Math.max(70,Math.min(breit,k.x1-k.x0-24)),g=b+14;return{breit:b,bei:Math.max(.08,Math.min(.92,Math.max(1-(k.x1-3-x)/g,Math.min(bei,(x-k.x0-3)/g))))}}
@@ -116,15 +122,19 @@ function still(q){if(q.bl){L4.zeige(q.bl,null);q.bl=null}}
 function lied(){var A=root.AT3AUFTRITT;return A&&A.lage?A.lage():null}
 // Tullius unterbricht sein Lied, sagt etwas und singt weiter (reisst aus TD6). Mit Ton lässt er sich nicht stören: dann nur die Blase, während er weitersingt
 function tullius(s,ms,h){if(B.lage().nacht)return;if(karteOffen())s='';var o=passend(B.ort.x-6,124,.7),T=root.L4BARDETRIO;if(s&&T&&!lied())[T.G,T.D].forEach(function(F){F.blase('')});if(!B.reisst(ms,s,h,o)&&s)B.blase(s,ms-300,o)}
+// Dasselbe für die beiden anderen (BD14). Wer schläft, schläft weiter
+function schlaeft(k){return k!=='T'&&trio()[k].lage().haltung==='schlafen'}
+function antwort(q,s,ms){var k=q.ziel,T=trio(),f,o;if(B.lage().nacht||!s)return;if(k==='T'||!T)return tullius(s,ms,'meckern');if(karteOffen())return;f=T[k];if(!lied()){B.blase('');T[k==='G'?'D':'G'].blase('')}o=k==='G'?passend(f.ort.x+5,100,.1):passend(f.ort.x,124,.5);if(schlaeft(k)||!f.reisst(ms,s,'meckern',o))f.blase(s,ms-300,o)}
+function kopfVon(q){return q.ziel==='T'||!trio()?gesicht():trio()[q.ziel].gesicht()}
 function mitTon(){var l=lied();return !!(l&&l.ton)}
 
 // ══════ Ablauf ══════ yield Zahl = Sekunden, yield Funktion = bis sie wahr ist
 function tut(q,h){q.h=h;q.t0=UHR}
-function* ablauf(q){var mitten=q.mitten&&!q.hall,z=B.zuhoerer[q.platz];if(!mitten)yield geh(q,z.x,z.y);q.st='da';q.li=q.x>B.ort.x;tut(q,'stehen');yield mitten?zw(1,2):zw(2.5,5);
+function* ablauf(q){var mitten=q.mitten&&!q.hall,z=B.zuhoerer[q.platz];if(!mitten)yield geh(q,z.x,z.y);q.st='da';q.li=q.x>B.ort.x;tut(q,'stehen');if(q.ziel!=='T')q.li=q.x>trio()[q.ziel].ort.x;yield mitten?zw(1,2):zw(2.5,5);
  if(q.art==='nichts'){tut(q,'kopf');yield zw(1.5,3);tut(q,'stehen');yield zw(2,5);if(!BUEHNE&&UHR>SPRICHT&&zf()<.45){sag(q,ziehe('nichts'),2800);yield 2.2}yield* heim(q);return}
- yield function(){return !BUEHNE&&UHR>SPRICHT-.4};BUEHNE=q;
+ yield function(){return !BUEHNE&&UHR>SPRICHT-.4&&!(root.AT3GEZAENK&&root.AT3GEZAENK.laeuft())};BUEHNE=q;
  if(q.art==='muenze')yield* wirftMuenze(q);else if(q.art==='schimpf')yield* schimpft(q);else yield* spuckt(q);
- M.gezeigt[q.art]++;BUEHNE=null;yield* heim(q)}
+ M.gezeigt[q.art]++;if(q.art!=='muenze')M.ziel[q.ziel]++;BUEHNE=null;yield* heim(q)}
 function* heim(q){if(q.art==='nichts')M.gezeigt.nichts++;q.st='geht';q.platz=-1;
  // Er verbeugt sich vor Leuten, die weggehen, wenn er gerade nichts zu tun hat
  if(!BUEHNE&&!WISCH&&q.art!=='spucke'&&zf()<.35&&!lied()&&B.lage().haltung==='stehen')B.haltung('verbeugen');yield geh(q,RAUS[0]+hash(q.id)%14-7,RAUS[1]);q.aus=true}
@@ -135,8 +145,13 @@ function* wirftMuenze(q){var T=B.topf,vorbei=daneben('muenze',q.id,q.t)&&!mitTon
   tullius(ziehe('angelt'),3000,'angeln');yield .55;for(var i=0;i<3;i++){for(var u=0;u<1;u+=.25){ruht.x+=.9;yield .04}yield .22}ruht.ab=true;yield wirf(ruht.x,ly,T.x,T.y-7,.34,15,muenze);landet(q,T);yield 1.2;return}
  yield .5;tut(q,'stehen');if(!mitTon()||zf()<.5){tullius(ziehe('danke'),2700,'verbeugen');yield 2.2}else yield 1}
 function landet(q,T){klang('helm');spritz(T.x,T.y-8,4,['#fff0a0','#d8b06a'],45,T.y);q.gelandet=true;helm()}
-function* schimpft(q){var P=ziehe('schimpf')||['',''];tut(q,'meckern');sag(q,P[0],3400);yield 3.1;still(q);tut(q,'kopf');tullius(P[1],3400,'meckern');yield 3.3;tut(q,'stehen');yield .4}
-function* spuckt(q){var vorbei=daneben('spucke',q.id,q.t),r=q.li?-1:1;tut(q,'spucken');yield PF.bis(F.VERF,'spucken')/1000;var m=q.b.mass||1,x=q.x+r*15,y=q.y-(MASS-13)*m,p=vorbei?{x:B.ort.x+24,y:B.ort.y-98}:gesicht();
+function* schimpft(q){if(q.ziel!=='T'){yield* schimpftUeber(q);return}var P=ziehe('schimpf')||['',''];tut(q,'meckern');sag(q,P[0],3400);yield 3.1;still(q);tut(q,'kopf');tullius(P[1],3400,'meckern');yield 3.3;tut(q,'stehen');yield .4}
+function* schimpftUeber(q){var k=q.ziel,P=ziehe(k+'.schimpf')||['',''];tut(q,'meckern');sag(q,P[0],3400);yield 3.1;still(q);tut(q,'kopf');antwort(q,schlaeft(k)?ziehe(k+'.schlaf'):P[1],3400);yield 3.3;tut(q,'stehen');yield .4}
+// Gluttonius leckt es ab, Dormius merkt es kaum
+function* spucktAuf(q,x,y,vorbei){var k=q.ziel,z=kopfVon(q),p=vorbei?k==='G'?{x:936,y:1478}:{x:B.ort.x+24,y:B.ort.y-98}:z,d=Math.hypot(p.x-x,p.y-y);yield wirf(x,y,p.x,p.y,.2+d/260,vorbei?12:7,spucke);klang('klatsch');spritz(p.x,p.y,6,['#dfeee0','#ffffff','#bfd6bd'],50,B.ort.y+8);
+ if(vorbei){klecks(function(){return p},4);yield .7;tut(q,'stehen');antwort(q,ziehe(k+'.daneben'),3000);yield 2.6;return}
+ var f=klecks(function(){return kopfVon(q)},60);yield .55;tut(q,'lachen');yield .5;antwort(q,ziehe(k+'.spucke'),3200);yield k==='G'?1.1:2.4;f.ab=true;yield k==='G'?1.7:.4;tut(q,'stehen');yield .2}
+function* spuckt(q){var vorbei=daneben('spucke',q.id,q.t),r=q.li?-1:1;tut(q,'spucken');yield PF.bis(F.VERF,'spucken')/1000;var m=q.b.mass||1,x=q.x+r*15,y=q.y-(MASS-13)*m,p=vorbei?{x:B.ort.x+24,y:B.ort.y-98}:gesicht();if(q.ziel!=='T'){yield* spucktAuf(q,x,y,vorbei);return}
  yield wirf(x,y,p.x,p.y,vorbei?.36:.24,vorbei?12:5,spucke);klang('klatsch');spritz(p.x,p.y,6,['#dfeee0','#ffffff','#bfd6bd'],50,B.ort.y);
  if(vorbei){klecks(function(){return p},4);yield .7;tut(q,'stehen');tullius(ziehe('daneben'),3000,'meckern');yield 2.6;return}
  var k=klecks(gesicht,60);yield .55;tut(q,'lachen');yield .5;
@@ -166,7 +181,7 @@ function takt(){RAF=TO=0;if(HAND)return;var n=jetzt();if(!L4.laeuft()||!M.bereit
 var API=root.L4BARDEPUBLIKUM=Object.assign({
  // totenhalle-fans.js: Bleibt dieser Besucher auf dem Rückweg beim Barden stehen? true = diese Datei führt ihn jetzt (seine alte Figur verschwindet im selben Bild)
  nimm:function(id,a){for(var i=0;i<L.length;i++){var q=L[i];if(q.id===id&&q.st==='wartet')return q.b&&!B.lage().nacht?losGehen(q,a.x,a.y):false}return false},
- leute:function(){return L.map(function(q){return{id:q.id,art:q.art,g:q.g,st:q.st,x:q.x,y:q.y,platz:q.platz,gelandet:q.gelandet,h:q.W?'gehen':q.h}})},texte:function(){return TX},mess:M,
+ leute:function(){return L.map(function(q){return{id:q.id,art:q.art,g:q.g,st:q.st,x:q.x,y:q.y,platz:q.platz,ziel:q.ziel,gelandet:q.gelandet,h:q.W?'gehen':q.h}})},texte:function(){return TX},mess:M,
  probe:function(k){alleWeg();PROBE=k;DA={};KENNE={};KN=0;DAT=null;ERST=true;FRAGT=false},hand:function(an){HAND=!!an;if(!an){LETZT=0;planen(0)}},schritt:schritt,hole:holen,buehne:function(){return BUEHNE&&BUEHNE.id},flug:function(){return FL.length}},RE);
 function skript(n,g){return root[g]?Promise.resolve(root[g]):new Promise(function(ok,no){var s=D.createElement('script');s.src=BASIS+n+Q;s.onload=function(){root[g]?ok(root[g]):no(new Error(n))};s.onerror=function(){no(new Error(n))};D.head.appendChild(s)})}
 API.start=Promise.all([skript('dieb-figur.js','L4DIEBFIGUR').then(function(f){F=f;return skript('platzleben/figur.js','L4PLATZFIGUR')}),root.fetch(BASIS+'../sprache/barde-publikum-en.json'+Q).then(function(r){if(!r.ok)throw Error('barde-publikum-en.json '+r.status);return r.json()}),B.bereit]).then(function(a){PF=a[0];TX=a[1];if(!a[2])return false;teile();if(root.AT3LIEDERBUCH)root.AT3LIEDERBUCH.fuellen=false;M.bereit=true;planen(500);return true}).catch(function(e){fehl(e);return false});

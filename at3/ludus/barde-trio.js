@@ -15,6 +15,7 @@
 // · Ersatzinstrumente auf einem Tuch vor Gluttonius, rechts neben dem Helm: Drehleier, Leier, Rahmentrommel, Knochenflöte (Klangstil barde/stil/spielleute.js). Ein Bild, nur neu gemalt, wenn etwas fehlt:
 //   L4BARDETRIO.ersatz({drehleier:true, …}) nimmt weg, was gerade gespielt wird, ersatz() legt alles zurück.
 // · BD20: L4BARDETRIO.spielt({T:'drehleier', G:'rahmentrommel', D:'floete'}) gibt ihnen die neuen Instrumente in die Hand und ruft ersatz() selbst auf, spielt() stellt alles zurück (barde-haende.js).
+// · BD14: reisst(ms, Satz, Haltung, {breit, bei}) wie bei Tullius (barde.js): Er lässt sich mitten im Lied ohne Ton stören, was die Regie so lange verlangt, gilt erst danach; false = lässt sich nicht stören. gesicht() = Weltpunkt seines Gesichts im jetzigen Bild.
 // Nichts im Spielstand. Notausschalter ?bd11=0 (dann auch der Pfahl wie in BD3), ?bd3=0, ?bd=0. Texte: sprache/barde-trio-en.json.
 (function(root){
 'use strict';
@@ -93,13 +94,17 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  function grund(){return nacht()?'schlafen':'sitzen'}
  function setze(n,d,art){var t=jetzt(),i=ARTEN.indexOf(art),weiter=n==='schlafen'&&Z.n==='schlafen'&&(i<0||i===ART);if(weiter){Z.d=d>0?t-Z.t+d:0;return}
   if(n==='schlafen')ART=i>=0?i:(ART+1)%3;if(n!==Z.n)STOSS=.6;var schon=n==='schlafen'&&Z.n==='schlafen';Z.n=n;Z.t=schon?t-NICK:t;Z.d=d==null?DAUER[n]:Math.max(0,+d||0);if(schon&&Z.d)Z.d+=NICK;TAKT=t;L4.neuZeichnen()}
- this.haltung=function(n,d,art){if(!DAUER.hasOwnProperty(n))return false;AUSSEN=jetzt();setze(n,d,art);return true};
- this.mund=function(v){AUSSEN=MT=jetzt();MUND=Math.max(0,Math.min(1,+v||0))};
- this.schlag=function(s){var t=jetzt(),a=t-ST;AUSSEN=t;if(a>220&&a<1600)SA=a;ST=t;HAND^=1;if(Z.n==='spielen'||Z.n==='singen')STOSS=Math.max(STOSS,vorn?.25*(s==null?.6:Math.max(0,Math.min(1,+s||0))):0)};
+ var RISS=0,RN='sitzen',RD=0,RA=null;
+ this.reisst=function(ms,s,h,o){var t=jetzt(),A=root.AT3AUFTRITT,l=A&&A.lage&&A.lage();if(!I.bogen||RISS||SZENE||nacht()||l&&l.ton)return false;RN=Z.n;RD=0;RA=null;ms=Math.max(2200,ms||5200);AUSSEN=t;MUND=0;setze(h&&DAUER.hasOwnProperty(h)?h:'meckern',ms);if(s)sage(s,ms-150,o);RISS=t+ms;return true};
+ function rissEnde(t){if(t<RISS&&t>RISS-60000)return;RISS=0;AUSSEN=t;setze(RN,RD||null,RA)}
+ this.gesicht=function(){var p=(SB_||HA||DATEN[wer]).p[bildNr()];return{x:ort.x+p.mund[0],y:ort.y+p.mund[1]-3}};
+ this.haltung=function(n,d,art){if(!DAUER.hasOwnProperty(n))return false;AUSSEN=jetzt();if(RISS){RN=n;RD=d||0;RA=art;return true}setze(n,d,art);return true};
+ this.mund=function(v){if(RISS)return;AUSSEN=MT=jetzt();MUND=Math.max(0,Math.min(1,+v||0))};
+ this.schlag=function(s){if(RISS)return;var t=jetzt(),a=t-ST;AUSSEN=t;if(a>220&&a<1600)SA=a;ST=t;HAND^=1;if(Z.n==='spielen'||Z.n==='singen')STOSS=Math.max(STOSS,vorn?.25*(s==null?.6:Math.max(0,Math.min(1,+s||0))):0)};
  function spruch(k){var L=TX&&TX[wer][k];if(!L||!L.length)return'';var i=Math.floor(zf()*(L.length-1));if(LETZT[k]!=null&&i>=LETZT[k])i++;LETZT[k]=i;return L[i]}
  function wo(){return vorn?{x:ort.x+5,y:ort.y-40}:{x:ort.x,y:ort.y-64}}      // die Blase von G geht nach rechts über das Zelt, sonst verdeckt sie die Gesichter der beiden anderen
  function sage(s,ms,o){if(!s||!L4.zeige)return false;var t=jetzt();SPRICHT=t+ms*.8;REDET=t+ms;return L4.zeige(wo(),s,{ms:ms,breit:o&&o.breit||(vorn?88:128),bei:o&&o.bei||(vorn?.1:.5)})}
- this.blase=function(s,ms,o){AUSSEN=jetzt();if(!s){SPRICHT=-1e9;return L4.zeige?L4.zeige(wo(),null):false}return sage(s,ms||2800,o)};
+ this.blase=function(s,ms,o){AUSSEN=jetzt();if(RISS)return false;if(!s){SPRICHT=-1e9;return L4.zeige?L4.zeige(wo(),null):false}return sage(s,ms||2800,o)};
  this.tippen=function(){var n=Z.n==='schlafen'?'schlafen':'sitzen';sage(spruch(n),3200);return true};      // BD14 ersetzt das durch die Karte
  // Zeitvertreib, nur wenn sie niemand führt: gut die Hälfte der Zeit schläft er
  function selbst(t){if(t-AUSSEN<60000){NAECHST=0;return}if(!NAECHST||NAECHST<t-20000){NAECHST=t+(vorn?6000:3000)+zf()*9000;return}if(t<NAECHST||Z.d)return;var still=t<REDET||tulliusSingt(),n=Z.n;
@@ -120,7 +125,7 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
   for(var j=0;j<2;j++){var v=(u+j/2)%1,a=v<.15?v/.15:v>.7?(1-v)/.3:1,z=6+v*5;g.globalAlpha=Math.max(0,a);g.drawImage(ZB,x+p.h[0]+li*(2+v*8)-z/2+Math.sin(v*7)*1.5,y+p.h[1]-3-v*16-z/2,z,z)}g.globalAlpha=1}
  var SF=18,SX=vorn?38:20,SY=vorn?62:90,SW=vorn?66:60,SH=SY+6,SBILD=[],SART=-1,SDA=0;
  this.lage=function(){return{haltung:Z.n,reihe:E[0],bild:E[1],art:Z.n==='schlafen'?ARTEN[ART]:null,nacht:nacht()}};
- this.male=function(g){if(!I.bogen)return;var t0=root.performance.now(),t=jetzt(),n=Z.n;
+ this.male=function(g){if(!I.bogen)return;var t0=root.performance.now(),t=jetzt(),n;if(RISS)rissEnde(t);n=Z.n;
   if(Z.d&&t-Z.t>=Z.d||t<Z.t)setze(grund(),0);else if(!Z.d&&(n==='sitzen'||n==='schlafen')&&t-AUSSEN>=60000&&nacht()&&n!=='schlafen')setze('schlafen',0);
   selbst(t);n=Z.n;bildVon(n,t-Z.t,Z.d,mundBild(mundJetzt(t,n)),n==='spielen'||n==='singen'?schlagJetzt(t):0,ARTEN[ART],E);
   var gr=root.L4BARDEHAENDE?root.L4BARDEHAENDE.griff(wer,t):null;if(gr!=null&&HA){E[0]='greifen';E[1]=gr}else gr=null;
