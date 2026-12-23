@@ -13,7 +13,7 @@ var MG=null,merk=new WeakMap(),kurz=new WeakMap();
 
 // ── Im Lauf selbst ──
 // Ganz kurzer Lauf: Ist der Gegner schon in 0,3 s erreicht, wird gar nicht erst losgerannt, der Mann macht den Ausfallschritt
-function reicht(a,w,v){var b=MG&&MG.s&&MG.s.battle,t=null,i;if(!b||a.target==null||a.state==='charge'||!w)return 9;for(i=0;i<b.actors.length;i++)if(b.actors[i].id===a.target){t=b.actors[i];break}
+function reicht(a,w,v){var b=MG&&MG.s&&MG.s.battle,t=null,i;if(!b||a.target==null||a.state==='charge'||!w||w.ammo/* Schützen (RN9) machen keinen Ausfallschritt, ihr Ziel ist immer in Reichweite */)return 9;for(i=0;i<b.actors.length;i++)if(b.actors[i].id===a.target){t=b.actors[i];break}
  return t?(Math.hypot(t.x-a.x,t.y-a.y)-(w.range||30)-(t.r||0))/Math.max(20,v*1.15):9}
 function vor(L){if(L.seit>0){if(L.seit>W.KURZ)kurz.delete(L.a)}else if(reicht(L.a,L.w,L.v)<W.KURZ)kurz.set(L.a,1);else kurz.delete(L.a);if(kurz.has(L.a))L.k=0}
 // Erste Schritte kräftiger (Knie und Ferse höher), beim Bremsen setzt die Ferse zuerst auf
