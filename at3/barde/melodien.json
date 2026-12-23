@@ -152,6 +152,16 @@
     {"toene": [[72,71,67,64],[69,71,72,72]], "akkorde": ["C","Am"]},
     {"toene": [[69,69,72,69],[71,69,74,74]], "akkorde": ["F","G"], "danach":"G G"}
    ]},
+  "bowlblues": {"name":"Slow Drag for an Empty Bowl","stil":"bowlblues","bpm":144,"schwung":640,"vorspiel":"C C C C C C","hoechstens":75,
+   "strophe": [
+    {"toene": [[67,67,70,67],[65,63,60,60]], "akkorde": ["C","C"], "danach":"C C"},
+    {"toene": [[72,70,67,70],[67,63,60,60]], "akkorde": ["C","C"], "danach":"C C"},
+    {"toene": [[65,68,65,68],[69,68,65,65]], "akkorde": ["F","F"], "danach":"F F"},
+    {"toene": [[67,65,63,65],[63,60,60,60]], "akkorde": ["C","C"], "danach":"C C G G F F"}],
+   "refrain": [
+    {"toene": [[72,72,70,67],[70,67,63,63]], "akkorde": ["C","C"]},
+    {"toene": [[67,65,63,65],[67,63,60,60]], "akkorde": ["C","G"]}
+   ]},
   "western": {"name": "Western, the Long Stare", "bpm": 86, "stil": "western", "vorspiel": "Am Am", "hoechstens": 58,
    "strophe": [
     {"toene": [[57,60,59,57],[55,57,52,52]], "akkorde": ["Am","Em"]},

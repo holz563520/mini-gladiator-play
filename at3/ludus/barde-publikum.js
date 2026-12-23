@@ -55,7 +55,8 @@ function laden(q){if(q.laedt)return;q.laedt=1;person(q).then(function(p){return 
 // Steht er gerade anderswo im Bild? Dann erst dort fertig werden lassen
 function woanders(n){return ['L4MALERKUNDEN','L4KOEPFE','L4STAENDE'].some(function(k){var A=root[k];return !!(A&&A.istDa&&A.istDa(n))})||!!root.AT3KUNDEN&&root.AT3KUNDEN.leute().some(function(q){return q.k.mr===n&&q.fig})}
 function belegt(i){return L.some(function(q){return q.platz===i})}
-function imWeg(i){var z=B.zuhoerer[i];return L4.figuren().some(function(f){return f.fy>1400&&/^wk5-|^th9-oben|^td4-/.test(f.id)&&Math.abs(f.x-z.x)<18&&Math.abs(f.fy-z.y)<9})}
+// Beim „Empty Bowl Blues“ liegt ein Mastino auf den Plätzen: Neue warten, bis er weg ist (gut eine Minute, unter ALT)
+function imWeg(i){var z=B.zuhoerer[i],BB=root.L4BARDEBLUES;if(BB&&BB.lage().da)return true;return L4.figuren().some(function(f){return f.fy>1400&&/^wk5-|^th9-oben|^td4-/.test(f.id)&&Math.abs(f.x-z.x)<18&&Math.abs(f.fy-z.y)<9})}
 function verfallen(q){q.fort=true;q.gelandet=true;M.still++;L.splice(L.indexOf(q),1);if(q.b){M.bytes-=q.b.bytes;F.frei(q.b)}helm()}
 function wartend(q){var a=UHR-q.seit;if(q.ohne||a>(q.hall?HALLALT:ALT)||B.lage().nacht)return verfallen(q);var da=L.filter(function(p){return p.st!=='wartet'}).length;
  if(q.art==='nichts'&&!q.hall&&(da>3||a>45))return a>45?verfallen(q):0;if(!sicht(q.hall?500:140))return;if(q.hall&&!q.laedt&&!(root.L4TOTFANS&&root.L4TOTFANS.gast&&root.L4TOTFANS.gast(q.id)))return;laden(q);if(!q.b)return;

@@ -10,7 +10,7 @@
 //   Shanty 4 von 24 (nur Kämpfe ohne Trauer), Latein (BD19, kampflatein.js) 3 von 24, Grabinschrift 6 von 24, Techno (BD16, kampftechno.js) nur 1 von 24 (Thomas, 22.12.2026: ganz selten), nie bei Trauer oder eigenem Toten, Mönchsgesang (BD18a, kampfchoral.js) 4 von 24, nach einem eigenen Toten 8 (Totenmesse), Hip-Hop (BD17, kampfrap.js) 1 von 24, nie bei Trauer oder eigenem Toten. zuletzt = [{stil, melodie, paare}], das neueste am Ende.
 // wechsel(lied, seed, immer?) → Kopie mit den Ersatzinstrumenten (Melodie im Klangstil spielleute) oder null; ohne immer etwa jedes sechste Lied. Der Wortlaut bleibt. Shantys und Lieder, die schon wechseln, geben null.
 // liste() → [{id, titel, thema, melodie, wer:[…], bed, ernst}] für Liederbuch und Regie. teil und reim wie in dichter.js, silben auf den Schlägen 0 bis 6, immer 2 Takte. Tempo je Melodie wie melodien.json; freiheit und wiege kommen mit BD12.
-// Texte: sprache/barde-repertoire-en.json, im Browser zuerst texte(json) oder lade(). Lied: bed (Bedingungen), ein (Zeile, vor der ein Einschub stehen darf), kehr (Nummer des Refrainpaars oder Liste davon, sonst das letzte), selten (kommt nur ab und zu dran, höchstens ein Viertel so oft wie ein gewöhnliches Lied, mit 2 noch seltener), ernst (kein Witz dazwischen, nur Einschübe für Gefallene).
+// Texte: sprache/barde-repertoire-en.json, im Browser zuerst texte(json) oder lade(). Lied: bed (Bedingungen), ein (Zeile, vor der ein Einschub stehen darf), kehr (Nummer des Refrainpaars oder Liste davon, sonst das letzte), selten (kommt nur ab und zu dran, höchstens ein Viertel so oft wie ein gewöhnliches Lied, mit 2 noch seltener), ereignis (kommt nur als Zufallsereignis aus auftritt.js, nie über waehle), ernst (kein Witz dazwischen, nur Einschübe für Gefallene).
 // Freie Lieder (frei, Techno und Rock mit Melodie wild-…): z = [wer, Zeile, teil, reim], beliebig lange Zeilen, eigene Schlagzahl, Noten und Ablauf in wild.json, nie ein Einschub. waehle nimmt sie selten: jedes SELTEN-te Mal, nur wenn alle drei singen dürfen und keines in zuletzt steht.
 // Raps (rap = Beat und Ablauf für kampfrap.js, Melodie rap-…): frei wie oben, z = [wer, Zeile mit * und -, teil, reim, Takt der ersten Eins, fx]. Ohne kampfrap.js oder mit ?bd17=0 stehen sie nicht im Liederbuch.
 // Ausgeschriebene mehrstimmige Lieder (BD22 bis BD24, Melodie satz-…): satz = Länge jeder Zeile in Viertelschlägen, beliebig viele Silben je Zeile, Noten in satz.json, nie ein Einschub, nie andere Instrumente. spieler = was sie dabei in den Händen haben, für L4BARDETRIO.spielt (fehlt: die gewohnten).
@@ -20,7 +20,7 @@
 // Notausschalter ?bd=0, ?bd10=0: lied und waehle geben null, besetze gibt das Lied unverändert zurück.
 (function(root){
 'use strict';
-var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,tausch:130,vinum:138,quid:112,via:88,seemann:152,'seemann-blau':106,'see-helm':146,'see-wal':150,'see-nixe':108,'see-muschel':108,'see-tau':120,vogel:118,western:86,choral:72,'choral-loeffel':74,'choral-gebote':90,'choral-fasten':88,'choral-wunder':88,'choral-beichte':90,'satz-luna':111,'satz-vox':69,'satz-cras':132},ALLE=['T','G','D'];
+var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,tausch:130,vinum:138,quid:112,via:88,seemann:152,'seemann-blau':106,'see-helm':146,'see-wal':150,'see-nixe':108,'see-muschel':108,'see-tau':120,vogel:118,bowlblues:144,western:86,choral:72,'choral-loeffel':74,'choral-gebote':90,'choral-fasten':88,'choral-wunder':88,'choral-beichte':90,'satz-luna':111,'satz-vox':69,'satz-cras':132},ALLE=['T','G','D'];
 function aus(){return /[?&]bd(10)?=0(?![0-9])/.test(root.location&&root.location.search||'')}
 function texte(t){if(!t||!t.lieder||!t.einschuebe||!t.silben)throw new Error('barde-repertoire-en.json passt nicht');TX=t;return t}
 // Dateien der Kampfstile: lädt lade() mit, fehlt eine, gibt es nur diesen Stil nicht
@@ -84,7 +84,7 @@ function waehle(lage,seed){
  for(i=alt.length-1;i>=0&&gesperrt.length<SPERRE;i--)if(gesperrt.indexOf(alt[i])<0)gesperrt.push(alt[i]);
  var n=+lage.stimmen,F=!n||n===3?TX.lieder.filter(function(l){return l.frei&&!l.ereignis&&da(l)&&gilt(l.bed,f)}):[];
  if(F.length&&!alt.some(function(id){return finde(id).frei})&&wuerfel(String(seed)+'|frei|'+alt.slice(-12).join())(SELTEN)===0)return F[wuerfel(String(seed)+'|welches')(F.length)].id;
- var rar=wuerfel(String(seed)+'|selten')(3)===0,L=TX.lieder.filter(function(l){return !l.frei&&(rar||!(l.selten>1))&&gilt(l.bed,f)&&gesperrt.indexOf(l.id)<0}),B=n?L.filter(function(l){return saenger(l).length===n}):[];
+ var rar=wuerfel(String(seed)+'|selten')(3)===0,L=TX.lieder.filter(function(l){return !l.frei&&!l.ereignis&&(rar||!(l.selten>1))&&gilt(l.bed,f)&&gesperrt.indexOf(l.id)<0}),B=n?L.filter(function(l){return saenger(l).length===n}):[];
  if(B.length)L=B;if(!L.length)return null;
  var summe=0,G=L.map(function(l){var g=4;
   if(f.leer||f.pech||f.reich)g+=l.thema==='lanista'?4:0;if(f.leer&&l.thema==='hunger')g+=4;
