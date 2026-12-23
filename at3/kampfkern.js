@@ -60,6 +60,11 @@ KK.nacht=function(auftrag){vorbereiten();if(!G.AT3NACHTKAMPF&&imWorker)importScr
 // RZ5 (RAUBZUG_FAHRPLAN.md): Kampf auf dem Kampfbild eines Betriebs „nur Ergebnis“ (raubkampf.js mit Bausteinen aus nachtkampf.js). Erst beim ersten Raubzug geladen; in Node lädt der Test die Dateien vorher.
 KK.raub=function(auftrag){vorbereiten();if(imWorker){if(!G.AT3NACHTKAMPF)importScripts('nachtkampf.js?v='+v);if(!G.AT3RAUBKAMPF)importScripts('raubkampf.js?v='+v);if(auftrag.boss/* BO4a: Bosskampf, Regeln in bosskampf.js */){if(!G.AT3WEGKAMPF)importScripts('wegkampf.js?v='+v);if(!G.AT3BOSSKAMPF)importScripts('bosskampf.js?v='+v);}}l3Null();var M=G.MG,t0=(G.performance||Date).now(),z=Math.random,r=M.s.rng,e;
  try{e=G.AT3RAUBKAMPF.rechne(auftrag);}finally{Math.random=z;M.s.rng=r;KK.letzteSpec=KK.letzteKennung=KK.letzterKampf=null;}e.rechenMs=Math.round(((G.performance||Date).now()-t0)*10)/10;return e;};
+// BO4b (BOSSE_FAHRPLAN.md): Bosskampf mit Hunden oder Hähnen „nur Ergebnis“ (bosstier.js). Dateien erst beim ersten solchen Kampf; in Node lädt der Test über KK.ladeFang.
+KK.bosstier=function(auftrag){vorbereiten();[['AT3NACHTKAMPF','nachtkampf'],['AT3HAHN','hahn/rassen'],['AT3HAHNDORF','hahn/dorfplatz'],['AT3BOSSTIER','bosstier']].forEach(function(x){if(G[x[0]])fangDa['at3/'+x[1]]=1;});
+ fangtier(auftrag.bt.art==='hahn'?[]:['hund'],auftrag.bt.art==='hahn'?['at3/hahn/rassen','at3/hahn/dorfplatz','at3/bosstier']:['at3/nachtkampf','at3/bosstier']);l3Null();
+ var M=G.MG,t0=(G.performance||Date).now(),alt=Math.random,r=M.s.rng,z=(auftrag.seed>>>0)^0x9e3779b9,e;M.s.rng=(auftrag.seed>>>0)||1;Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+ try{e=G.AT3BOSSTIER.rechne(auftrag);}finally{Math.random=alt;M.s.rng=r;KK.letzteSpec=KK.letzteKennung=KK.letzterKampf=null;}e.rechenMs=Math.round(((G.performance||Date).now()-t0)*10)/10;return e;};
 // HU3 (HUEHNER_FAHRPLAN.md): kämpft ein Hahn mit, bucht hahn/anschluss.js Wunden, Siege und Gelerntes wie im Kampffenster, und der Hahn (u.R) kommt im Ergebnis zurück. Erst beim ersten
 // Hahnenkampf geladen; Notausschalter ?hu3=0, ?hu=0. In Node lädt der Test über KK.ladeHahn. Rückgabe: Funktion, die den Kalender der Hähne zurückstellt, oder null ohne Hahn.
 KK.hu3=!/[?&]hu3?=0(?![0-9])/.test(G.location&&G.location.search||'');
@@ -92,6 +97,7 @@ function vorbereiten(){
 function wegelager(a){if(!a.wl)return null;if(!G.AT3WEGKAMPF&&imWorker)importScripts('wegkampf.js?v='+v);if(!G.AT3WEGKAMPF)throw new Error('wegkampf.js fehlt');return G.AT3WEGKAMPF;}
 // Auftrag aus kampfanschluss.js → Ergebnis {auftrag, sieger:0 blau|1 rot|-1 keiner, zeit, zeitAus, haengt, rechenMs, einheiten:[…]}
 KK.rechne=function(auftrag){
+ if(auftrag.modus==='bosstier')return KK.bosstier(auftrag);      // BO4b
  if(auftrag.spec&&auftrag.spec.wild)return KK.fang(auftrag);      // TF2a
  if(auftrag.spec&&auftrag.spec.nacht)return KK.nacht(auftrag);      // NA11
  if(auftrag.spec&&auftrag.spec.raub)return KK.raub(auftrag);      // RZ5

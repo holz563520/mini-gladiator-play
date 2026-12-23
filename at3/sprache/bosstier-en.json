@@ -1,0 +1,67 @@
+{
+ "hinweis": "BO4b Kampfformen der Bosse mit Tieren (bosstier.js). Spiel nur Englisch. {wir} eigene Tiere, {sie} die Gegner, {boss} Name des Bosses. Jeder Boss kann eigene Worte mitgeben (Auftrag, Feld worte).",
+ "alle": {
+  "gegner": "{sie}", "genug": "Has had enough", "weiter": "Back to the book ▸", "rueckruf": "Retreat", "ruf": {"genug": "gives up", "weg": "runs home"},
+  "sie": {"genug": "has had enough", "weg": "ran home", "steht": "still standing", "unten": "down", "tot": "dead"}
+ },
+ "hunde": {
+  "titel": "{wir} against {sie}",
+  "laedt": "Somebody is holding two leashes and regretting it …",
+  "rueckruf": "Call them off",
+  "rueckfrage": "You whistle, they come. It counts as a defeat. The dogs will not mention it.",
+  "aus": {
+   "sieg": ["Good dog", ["{sie} gave up, belly first. Everybody goes home with the same number of legs.", "It was over before the betting slips were dry. Nobody died, which confused the audience."]],
+   "verloren": ["Bad day for a dog", ["{wir} would like to go home now. There will be soup.", "Point to {sie}. {wir} claimed to have seen a squirrel."]],
+   "rueckzug": ["Called off", ["You whistled. Both sides came. It took a while to sort them."]]
+  },
+  "wir": {"unten": "has had enough", "schwer": "badly chewed", "verletzt": "chewed", "heil": "wants another go"}
+ },
+ "jagd": {
+  "titel": "Fight with {sie}",
+  "laedt": "Something is growling. It might be the dog …",
+  "rueckfrage": "Everyone who can walk goes home and drags the rest along. The dogs will see you to the gate.",
+  "aus": {
+   "sieg": ["{sie}: beaten", ["The growling has stopped. So has the shouting.", "Everything with teeth is lying down. Count your fingers."]],
+   "verloren": ["{sie}: not beaten", ["Your men are carried home. One boot stays behind, being enjoyed.", "Lost. The dogs were very professional about it."]],
+   "rueckzug": ["Called off", ["You left quickly. The dogs took it as an invitation."]]
+  },
+  "wir": {}
+ },
+ "mutter": {
+  "titel": "Mother, guarded by {sie}",
+  "laedt": "Something large is asleep in Harl's bed …",
+  "rueckfrage": "Everyone who can walk goes home. Mother goes back to sleep.",
+  "aus": {
+   "sieg": ["Mother got away", ["{sie} have had enough. Mother left through the wall. There was no door in that wall.", "The hounds give up. Mother is already two hills away and still accelerating."]],
+   "verloren": ["Mother slept through it", ["{sie} did not even wake her.", "Your man is carried home. Mother turns over."]],
+   "rueckzug": ["Called off", ["You left on tiptoe. Mother snored. {sie} did not."]]
+  },
+  "wir": {}
+ },
+ "hahn": {
+  "titel": "{wir} against {sie}",
+  "laedt": "Two roosters are being introduced. It is not going well …",
+  "aus": {
+   "sieg": ["{wir} crows", ["{sie} has remembered an appointment.", "A clear win. {wir} will be unbearable at sunrise."]],
+   "verloren": ["{sie} crows", ["{wir} is carried out under one arm, with dignity.", "Lost by several feathers."]]
+  },
+  "zustand": {"unten": "out cold, breathing", "weg": "ran away", "steht": "still standing"}
+ },
+ "wette": {
+  "titel": "Three rounds", "tisch": "Back to the table ▸",
+  "zwischen": ["Two wins are enough. {boss} shuffles. There are no cards.", "One round down. {boss} smiles with the half that still works.", "It comes down to this one. {boss} rolls up his only useful sleeve."],
+  "stand": "You {wir}, {boss} {sie}",
+  "gegen": "{wir} against {sie}",
+  "runde": {"hahn": "1. Rooster against rooster", "hund": "2. Dog against dog", "mann": "3. Man against man"},
+  "zeichen": {"gewonnen": "✓ won", "verloren": "✗ lost", "fehlt": "✗ no show", "geschenkt": "✓ yours", "jetzt": "▸ now", "offen": "…", "unnoetig": "not needed"},
+  "fehlt-hahn": "You brought no rooster. {boss} says he is sorry. He looks it, too.",
+  "fehlt-hund": "You brought no dog. {boss} apologises and takes the point.",
+  "geschenkt": "{boss} was looking the other way. The round is yours.",
+  "los": {"hahn": "Let the roosters talk ▸", "hund": "Let the dogs off ▸", "mann": "Send your man ▸"},
+  "zurueck": "Back to the book ▸",
+  "aus": {
+   "sieg": ["You win the bet", ["{boss} pays up. He counts it out slowly, on five fingers.", "“Good game,” says {boss}, and checks whether you still have your watch."]],
+   "verloren": ["{boss} wins the bet", ["{boss} is very gracious about it. That is the worst part.", "“Nothing personal,” says {boss}. “Well. One thing.”"]]
+  }
+ }
+}
