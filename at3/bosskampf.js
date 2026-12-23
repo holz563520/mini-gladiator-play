@@ -18,7 +18,7 @@
 var D=G.document,Q=G.location&&G.location.search||'',NODE=typeof module!=='undefined'&&!!module.exports&&!D;
 var A={VERSION:1,an:!/[?&]bo(4a)?=0(?![0-9])/.test(Q)};
 var Z={haerter:1.15,decke:.75,gift:2.2,giftMax:9,biss:{lsh:30,rsh:30,lfa:25,rfa:20},bissBlut:88,bissBlutet:1.2,frei:95,block:[150,105],pause:.9};
-var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'eaf7dc91',LADT={},DATEN={},TX=null;
+var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'593d9224',LADT={},DATEN={},TX=null;
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}

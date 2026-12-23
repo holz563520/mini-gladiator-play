@@ -36,6 +36,7 @@ L4U.instanz=function(){return K};
 
 // Eigene Leinwände der offenen Karte (Bildstreifen der Bausteine): werden beim Verlassen freigegeben und zählen zum Speicher
 L4U.leinwand=function(w,h){var c=L4._leinwand(w,h);EIGENE.push(c);return c};
+function leinwandFrei(c){var i=EIGENE.indexOf(c);if(i>=0)EIGENE.splice(i,1);c.width=c.height=0}      // BT8: Sprechblasen blieben sonst bis zum Verlassen der Etage im Speicher
 L4U.speicher=function(){if(!K)return 0;var b=K.speicher();for(var i=0;i<EIGENE.length;i++)b+=EIGENE[i].width*EIGENE[i].height*4;return b};
 
 // ── Öffnen und Schließen ──
@@ -86,11 +87,12 @@ function karteEl(){return UI&&UI.querySelector('.l4karte')}
 L4U.hinweis=function(text){var k=karteEl();if(!k)return;k.innerHTML='<button class="l4zu" aria-label="Close">×</button><p>'+ESC(text)+'</p>';k.hidden=false;k.dataset.id=''};
 
 // ── zeige und sperre auf der Instanz (oben kommen sie aus tippen.js): Sprechblase einmal vorgezeichnet als stilles Leben über allem; nur diese Orte/Figuren antippbar ──
-function ausstatten(K){var BL={},bn=0,SP=null,tr=K.treffer;
+function ausstatten(K){var BL={},BC={},bn=0,SP=null,tr=K.treffer;
  K.treffer=function(x,y){var t=tr(x,y);if(!SP||!t)return t;var id=t.ort?t.ort.id:t.figur.id;if(SP.has(id))return t;setTimeout(function(){L4U.hinweis('Not now.')},0);return null};
  K.sperre=function(ids){SP=ids&&ids.length?new Set(ids):null;return SP?Array.from(SP):null};
- K.zeige=function(wo,text,o){o=o||{};if(wo==null){Object.keys(BL).forEach(function(k){K.entferne(BL[k])});BL={};return true}
-  var key=typeof wo==='string'?wo:'p'+Math.round(wo.x)+','+Math.round(wo.y);if(BL[key]){K.entferne(BL[key]);delete BL[key]}if(!text)return true;
+ function blaseWeg(k){var id=BL[k];if(!id)return;K.entferne(id);delete BL[k];if(BC[id]){leinwandFrei(BC[id]);delete BC[id]}}
+ K.zeige=function(wo,text,o){o=o||{};if(wo==null){Object.keys(BL).forEach(blaseWeg);return true}
+  var key=typeof wo==='string'?wo:'p'+Math.round(wo.x)+','+Math.round(wo.y);blaseWeg(key);if(!text)return true;
   var a=typeof wo==='string'?K.anker(wo):wo;if(!a)return false;var S2=3,F=11,c=L4U.leinwand(10,10),g=c.getContext('2d');g.font=(F*S2)+'px "AT3 Text",monospace';
   var w=String(text).split(/\s+/),zl=[''];for(var i=0;i<w.length;i++){var v=zl[zl.length-1]?zl[zl.length-1]+' '+w[i]:w[i];if(g.measureText(v).width>190*S2&&zl[zl.length-1])zl.push(w[i]);else zl[zl.length-1]=v}
   zl=zl.slice(0,5);var mx=0;for(i=0;i<zl.length;i++)mx=Math.max(mx,g.measureText(zl[i]).width);var bw=Math.ceil(mx/S2)+14,bh=zl.length*(F+2)+10,sp=7;c.width=bw*S2;c.height=(bh+sp)*S2;g=c.getContext('2d');
@@ -98,8 +100,8 @@ function ausstatten(K){var BL={},bn=0,SP=null,tr=K.treffer;
   var t2=Math.round(bw/2);for(var s=0;s<sp;s++){var hb=Math.max(1,sp-s-1);g.fillStyle='#3a2616';g.fillRect((t2-hb-1)*S2,(bh-1+s)*S2,(2*hb+2)*S2,S2);if(hb>1){g.fillStyle='#f3e2b8';g.fillRect((t2-hb+1)*S2,(bh-1+s)*S2,(2*hb-2)*S2,S2)}}
   g.fillStyle='#2a1a10';g.font=(F*S2)+'px "AT3 Text",monospace';g.textBaseline='top';g.textAlign='left';for(i=0;i<zl.length;i++)g.fillText(zl[i],7*S2,(5+i*(F+2))*S2);
   var r={x:Math.max(2,Math.min(K.W-bw-2,Math.round(a.x-bw/2))),y:Math.max(2,Math.round(a.y-bh-sp)),w:bw,h:bh+sp},lid='l4u-blase-'+(bn++);
-  K.leben({id:lid,rect:r,ebene:'oben',fps:2,male:function(g2){g2.drawImage(c,r.x,r.y,r.w,r.h)}});BL[key]=lid;
-  if(o.ms>0)setTimeout(function(){if(BL[key]===lid&&K){K.entferne(lid);delete BL[key]}},o.ms);if(o.fokus)K.fokus(wo,o.zoom);return true}}
+  K.leben({id:lid,rect:r,ebene:'oben',fps:2,male:function(g2){g2.drawImage(c,r.x,r.y,r.w,r.h)}});BL[key]=lid;BC[lid]=c;
+  if(o.ms>0)setTimeout(function(){if(BL[key]===lid&&K)blaseWeg(key)},o.ms);if(o.fokus)K.fokus(wo,o.zoom);return true}}
 
 // ── Eigene Schleife für Bewegtes unten (nur solange die Karte läuft) ──
 L4U.takt=function(fn){TAKTE.push(fn);wecken()};

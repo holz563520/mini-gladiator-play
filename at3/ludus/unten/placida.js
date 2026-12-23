@@ -7,7 +7,7 @@
 // · fort() = Tiere, die gerade nicht im Käfig sind (vom Holen bis zur Rückkehr): das Beastrium zeichnet sie dann nicht. So ist kein Tier an zwei Orten.
 // · Figur: placida.png und placida.json, vorgezeichnet mit dem 1.0-Zeichner (tools/bt-placida.cjs). Tiere: Streifen und Kampfbilder aus uebungsfilm.js, nach dem Kampf mit ihren Wunden. Bis sie da sind, ein Schatten.
 // · Drunter und drüber: jede Figur hat ihre Fußlinie, das Seil liegt vor Hand und Hals und hinter allem, was weiter vorn steht. Beim Trennen steht sie frei zwischen den Nasen.
-// · Kosten: je Bild höchstens drei Figuren und zwei Seile, Kampfbilder in Häppchen zu 6, bei Riesen 4 (höchstens zwei im Speicher), Kampfkern nur kurz vor und während eines Paars. Alles frei beim Verlassen.
+// · Kosten: je Bild höchstens drei Figuren und zwei Seile, Kampfbilder in Häppchen zu 6, bei Riesen 4, bei den größten Rindern 3 (höchstens zwei im Speicher), Kampfkern nur kurz vor und während eines Paars. Alles frei beim Verlassen.
 // · Schnittstelle: fort(), plan(p, n), szene(t), stand(), probe({tick, tempo, paare}|null), zeit(t) für Werkzeuge. Texte sprache/unten-placida-en.json. Notausschalter ?bt4=0, ?bt=0. Werkzeug tools/bt-placida-szene.cjs.
 (function(root){
 'use strict';
@@ -105,8 +105,8 @@ var HOLT='',FEHL='';
 // Das jüngste fertige Bild bis i: {b, j, i} oder null
 function bildDa(f,i){var best=null;f.h.forEach(function(h){h.i.forEach(function(x,j){if(x<=i&&(!best||x>best.i))best={h:h,j:j,i:x}})});return best&&i-best.i<40?best:null}
 function vorladen(f,i,schritt){if(f.laeuft||f.nach)return;var hoch=-1;if(f.h.length&&f.h[0].i[0]>i){f.h.forEach(function(h){h.bilder.forEach(zu)});f.h=[]}f.h=f.h.filter(function(h){var l=h.i[h.i.length-1];if(l<i-schritt*2&&f.h.length>1){h.bilder.forEach(zu);return false}hoch=Math.max(hoch,l);return true});
- var ab=hoch<0?i:Math.max(i,hoch+schritt);if(hoch>=f.d.n-1||f.h.length>=2&&hoch>i+schritt*3)return;if(f.h.length>=2){f.h.shift().bilder.forEach(zu)}
- var L=[],MAX=f.d.cw*f.d.ch>13000?4:6;for(var x=ab;L.length<MAX&&x<f.d.n-1;x+=schritt)L.push(x);if(L.length<MAX)L.push(f.d.n-1);f.laeuft=true;frage({tun:'bilder',i:L},function(r){f.laeuft=false;if(!r)return;if(FILM!==f){r.bilder.forEach(zu);return}f.h.push(r);M.bilder+=L.length})}
+ var ab=hoch<0?i:Math.max(i,hoch+schritt),MAX=f.d.cw*f.d.ch>20000?3:f.d.cw*f.d.ch>13000?4:6;if(hoch>=f.d.n-1||f.h.length>=2&&hoch>i+schritt*Math.min(3,MAX-1))return;if(f.h.length>=2){f.h.shift().bilder.forEach(zu)}
+ var L=[];for(var x=ab;L.length<MAX&&x<f.d.n-1;x+=schritt)L.push(x);if(L.length<MAX)L.push(f.d.n-1);f.laeuft=true;frage({tun:'bilder',i:L},function(r){f.laeuft=false;if(!r)return;if(FILM!==f){r.bilder.forEach(zu);return}f.h.push(r);M.bilder+=L.length})}
 function nachladen(f){if(f.nach||f.laeuft)return;f.laeuft=true;frage({tun:'nachher'},function(r){f.laeuft=false;if(!r)return;if(FILM!==f){r.bilder.forEach(zu);return}f.nach=r;f.h.forEach(function(h){h.bilder.forEach(zu)});f.h=[];f.d.bilder.forEach(zu);f.d.bilder=[]})}
 function besorgen(){var Z=zustand(),L=paare(Z),aktiv=null,bald=false;L.forEach(function(p,i){if(p.aus)return;var q=plan(p,wirklich(L,i));if(T>=p.von&&T<q.weg)aktiv=p;else if(T<p.von&&p.von-T<400)bald=true});
  if(!aktiv){filmFrei();if(bald)kernAn();else if(WK&&!HOLT)kernAus();return}

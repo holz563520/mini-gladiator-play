@@ -250,7 +250,7 @@ function kaefigKarte(c){var t=BELEG[c.id],h='<b>'+ESC(fuell(T('kaefig.name'),{nr
 function tafelKarte(){var kv=kartEl(),oben=kv&&!kv.hidden&&kv.dataset.id==='sl8-tafel'?kv.scrollTop:0,n=TIERE.length,h='<b>'+ESC(T('tafel.name'))+'</b><br><span class="leise">'+ESC(T('tafel.sub'))+'</span><br>'+ESC(fuell(T('tafel.zahl'),{n:n,k:KAEFIGE.length}))+'<br>';
  if(!n)h+=ESC(T('tafel.keine'))+'<br>';KAEFIGE.forEach(function(c){var t=BELEG[c.id];if(t)h+='· '+ESC(fuell(T('tafel.zeile'),{nr:c.nr,name:t.name||artName(t),art:artName(t)}))+'<br>'});
  if(OHNE.length)h+='<span class="schlecht">'+ESC(fuell(T('tafel.ohne'),{l:OHNE.map(function(t){return t.name||artName(t)}).join(', ')}))+'</span><br>';
- if(PROBE)h+='<span class="leise">'+ESC(T('tafel.probe'))+'</span><br>';h+='<span class="leise">'+ESC(T('tafel.regel'))+'</span>'+(bt5()?bt5().sorten():'');var k=zeigen('sl8-tafel',h);if(k){k.scrollTop=oben;if(bt5())bt5().an(k)}return true}
+ if(PROBE)h+='<span class="leise">'+ESC(T('tafel.probe'))+'</span><br>';h+='<span class="leise">'+ESC(T('tafel.regel'))+'</span>'+(bt5()?bt5().sorten(OHNE):'');var k=zeigen('sl8-tafel',h);if(k){k.scrollTop=oben;if(bt5())bt5().an(k)}return true}
 function gruftKarte(){zeigen('sl8-gruft','<b>'+ESC(T('gruft.name'))+'</b><br><i>'+ESC(T('gruft.sub'))+'</i><br><span class="leise">'+ESC(T('gruft.text'))+'</span>');return true}
 function karteNeu(){if(!OFFEN_KARTE)return;var k=kartEl();if(!k||k.hidden||k.dataset.id!==OFFEN_KARTE){OFFEN_KARTE=null;return}
  if(OFFEN_KARTE==='sl8-tafel')tafelKarte();else{var c=kaefigVon(OFFEN_KARTE);if(c)kaefigKarte(c)}}
