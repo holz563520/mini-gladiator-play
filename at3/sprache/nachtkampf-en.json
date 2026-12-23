@@ -12,7 +12,7 @@
  "kaempfen": "Keep fighting",
  "gasse": {"titel": "The alley", "text": ["The watch is already here. For once in its life it was early.", "Four doors, three lanterns, no way round. The watch says good evening.", "Out of the window, into the arms of the law."], "knopf": "Fight them"},
  "aus": {
-  "sieg": ["The house is quiet", ["Quieter than when you arrived. Take what you came for.", "Nobody is left to complain about the noise.", "They fought well for people without trousers."]],
+  "sieg": ["The house is quiet", ["Quieter than when you arrived. The street is not. Grab one chest and go.", "Nobody is left to complain about the noise.", "They fought well for people without trousers."]],
   "entwischt": ["Got away", ["Over the wall, through a hen house, home. Nobody mentions the hens.", "Professionals call it a tactical withdrawal. They were screaming.", "The dog of the house gave up last."]],
   "gasse": ["Through the watch", ["The lanterns are out. So is the watch.", "The town will write a stern letter as soon as it finds somebody who can stand.", "Nobody saw your faces. Mostly because of what you did to theirs."]],
   "verloren": ["That was that", ["Beaten by people in nightshirts. Nobody will ever tell the others.", "The household goes back to bed. There is a queue for the bucket.", "They came like shadows and stayed like furniture."]]

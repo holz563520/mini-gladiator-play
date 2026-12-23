@@ -35,7 +35,7 @@
  "wund": "hurt {n}", "fort": "{n} away.", "liegt": "{n} in bed.",
  "wie": "WHO DECIDES INSIDE", "wie.": "I decide", "wie.sie": "they do:", "wie.ziel": "Just the target", "wie.vorsichtig": "Careful", "wie.gierig": "Greedy", "wie.alle": "Leave nobody",
  "chance": "nobody hears a thing",
- "teil.u": "quiet", "teil.e": "chased", "teil.g": "caught",
+ "teil.u": "quiet", "teil.e": "chased", "teil.g": "fight",
  "stirbt": "Target dies {n} %", "truhen": "chests {n}", "bewohner": "dead {n}", "laut": "If loud {n} v {m}",
  "los": "SEND THEM", "los.1": "SEND HIM",
  "los.wann": "{t} on foot, at the door {wann}", "los.nur": "at the door {wann}", "wann.1": "next night", "wann.n": "in {n} nights",

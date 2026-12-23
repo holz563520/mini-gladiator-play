@@ -50,7 +50,7 @@ var API={AUS:AUS,Z:Z,an:an,rund:rund,gegner:gegner,schlaefer:schlaefer,schlossAr
 if(NODE){module.exports=API;return}
 
 // ══════ Laden ══════
-var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),V=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'cc231b06',TX=null,LAEDT={},offen=null;
+var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),V=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'419eb05f',TX=null,LAEDT={},offen=null;
 function modul(f,glob){if(root[glob])return Promise.resolve(root[glob]);return LAEDT[f]||(LAEDT[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=BASIS+f+'?v='+V;s.onload=function(){ja(root[glob])};s.onerror=function(){delete LAEDT[f];nein(new Error(f))};D.head.appendChild(s)}))}
 function json(f){return LAEDT[f]||(LAEDT[f]=root.fetch(BASIS+f+'?v='+V).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).catch(function(e){delete LAEDT[f];throw e}))}
 function texte(){return Promise.all([json('sprache/nachtbuch-en.json').then(function(j){TX=j}),modul('nachtregeln.js','AT3NACHTREGELN')])}
@@ -176,7 +176,7 @@ function zeige(o){if(offen)offen.schluss(null);if(AUS)return Promise.resolve(nul
 
 // ══════ Spielanschluss (Stadtansicht, später nachtlauf.js) ══════
 function spiel(S,opt){if(!an())return Promise.resolve(null);opt=opt||{};var kern=S.kern,G=S.glad&&S.glad()||null,ZU=function(){return kern.zustand||{}},ka=S.anschluss||function(){return modul('kampfanschluss.js','AT3Kampf')},v=S.v||V,ORT={},HE=function(){return root.AT3HERRSCHER};
- function frage(d){return kern.leute(d).then(function(a){if(!a)throw new Error('no world');if(a.fehler)throw new Error(a.fehler);return a})}
+ function frage(d){if(d.frage==='ort'||d.frage==='geb'||d.frage==='seite')d.dwi=1;return kern.leute(d).then(function(a){if(!a)throw new Error('no world');if(a.fehler)throw new Error(a.fehler);return a})}
  function bildVon(p,name){var F=root.AT3STADTFIGUR;return p&&F&&!F.AUS?{key:'st:'+F.profil(p).kennung,g:function(){return F.figur(p,name)}}:null}
  function ortDa(k){return ORT[k]||(ORT[k]=frage({frage:'ort',k:k,mitKopf:true}).then(function(a){return a.ort},function(e){delete ORT[k];throw e}))}
  function person(p){return{nr:p.nr,name:HE()?HE().name(p):'?',gold:p.gold|0,bild:bildVon(p,HE()?HE().name(p):'')}}
@@ -188,7 +188,7 @@ function spiel(S,opt){if(!an())return Promise.resolve(null);opt=opt||{};var kern
   return zeige({tick:ZU().tick|0,leute:L,lauf:N&&N.st?{st:N.st,n:(N.ids||[]).length,name:N.name,ort:N.ort}:null,stueck:function(d){return a[2].stueck&&a[2].stueck[d]},
    ziel:opt.nr!=null?{k:opt.k,nr:opt.nr,name:opt.name,ort:opt.ort,tage:tage}:null,
    gesichter:function(){return modul('gesicht.js','AT3GESICHT').then(function(X){return X&&X.sammler&&!X.AUS?X.sammler({ka:ka,v:v,still:function(){return!!offen}}):null})},
-   bild:function(k,nr,name){return frage({frage:'person',k:k,nr:nr}).then(function(b){return bildVon(b.person,name)})},
+   bild:function(k,nr,name){return frage({frage:'person',dwi:1,k:k,nr:nr}).then(function(b){return bildVon(b.person,name)})},
    liste:function(art,s){return frage({frage:'nachtziele',ziele:art,seite:s})},
    haus:function(k,nr,tg){var d={frage:'nachthaus',k:k,nr:nr};if(tg!=null)d.tag=Math.floor(tuer(ZU().tick,tg)/Z.tag);return frage(d).then(function(r){return r.haus&&r.haus.grund?{grund:r.haus.grund}:r})},
    // Städte in Reichweite: die Orte, aus denen NA1 die Reichen nimmt, dazu die gerade offene Stadt

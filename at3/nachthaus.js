@@ -134,7 +134,7 @@ var API={AUS:AUS,sicht:sicht,gruende:gruende,truhen:truhen,wache:wache,folgeText
 if(NODE){module.exports=API;return}
 
 // ══════ Laden ══════
-var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),VS=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'cc231b06',GEH={};
+var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/[^/?#]*([?#].*)?$/,''),VS=(SK.match(/[?&]v=([^&#]+)/)||[])[1]||'419eb05f',GEH={};
 function hol(f){return GEH[f]||(GEH[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=BASIS+f+'?v='+VS;s.onload=ja;s.onerror=function(){delete GEH[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(da,f){return da()?Promise.resolve():hol(f)}
 function reihe(L){return L.reduce(function(p,e){return p.then(function(){return wenn(e[0],e[1])})},Promise.resolve())}
@@ -458,7 +458,7 @@ function bauen(o,ja){
 var BUND=null;
 function verbinde(k,f){f=f||{};loese();if(AUS)return Promise.resolve(false);var B=BUND={k:k,ruf:null};function auf(s){if(BUND!==B||!s)return;if(offen&&offen.q===s.q){offen.neu(s);return}if(s.st!==3&&s.st!==4||!s.N||B.laeuft===s.q)return;B.laeuft=s.q;
   Promise.all([Promise.all(s.ids.map(function(id){return k.glaDaten({person:id}).then(function(r){return{id:id,g:r&&r.g,name:r&&r.g&&r.g.name}})})),wenn(da('AT3STADTFIGUR'),'stadtfigur.js').catch(function(){})]).then(function(r){if(BUND!==B)return null;var KN=root.AT3SPIEL&&root.AT3SPIEL.karte&&root.AT3SPIEL.karte(),nw=KN&&KN.nachtweg&&KN.nachtweg(),p=zeige({q:s.q,haus:s.haus,N:s.N,wie:s.wie,folgt:1,szene:!s.wie||!!(nw&&nw.folgt()),leute:r[0].filter(function(m){return m.g}),hof:f.hof,sende:function(w){k.befehl('naTu',w)},
-    figur:function(nr){return k.leute({frage:'person',k:s.haus.k,nr:nr}).then(function(a){return a&&a.person&&root.AT3STADTFIGUR?root.AT3STADTFIGUR.figur(a.person,s.haus.namen&&s.haus.namen[nr]||'Sleeper'):null})}});if(offen)offen.q=s.q;return p}).then(function(r){B.laeuft=null;if(BUND===B&&f.fertig&&r)f.fertig(r)},function(e){B.laeuft=null;console.warn('NA10:',e)})}
+    figur:function(nr){return k.leute({frage:'person',dwi:1,k:s.haus.k,nr:nr}).then(function(a){return a&&a.person&&root.AT3STADTFIGUR?root.AT3STADTFIGUR.figur(a.person,s.haus.namen&&s.haus.namen[nr]||'Sleeper'):null})}});if(offen)offen.q=s.q;return p}).then(function(r){B.laeuft=null;if(BUND===B&&f.fertig&&r)f.fertig(r)},function(e){B.laeuft=null;console.warn('NA10:',e)})}
  B.ruf=function(e){auf(e.detail)};root.addEventListener('at3:nacht',B.ruf);return k.nacht().then(function(s){auf(s);if(s&&(s.st===5||s.st===6)&&f.kampf)f.kampf(s);return true})}
 function loese(){if(BUND){root.removeEventListener('at3:nacht',BUND.ruf);BUND=null}}
 API.zeige=zeige;API.abgang=function(o){return zeige(Object.assign({},o,{abgang:1}))};API.neu=function(s){if(offen)offen.neu(s)};API.schliessen=function(){if(offen)offen.schluss(null)};API.verbinde=verbinde;API.loesen=loese;

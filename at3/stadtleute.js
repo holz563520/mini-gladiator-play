@@ -20,6 +20,7 @@
 'use strict';
 var AUS=!!(root.location&&/[?&]n9a=0/.test(root.location.search||''));
 var GS1=!/[?&]gs1=0/.test(root.location&&root.location.search||'');   // GS1 Talent je Stand
+var AUS14=/[?&]na14b=0(?![0-9])/.test(root.location&&root.location.search||'');   // NA14b Nachgerückte wohnen im Haus ihres Platzes
 var MV3=!/[?&]mv3?=0\b/.test(root.location&&root.location.search||'');
 function kleid(O,p){if(MV3&&p){var g=p.geb>=0?O.geb[p.geb]:null;if(g)p.haus=g.id;if(O.biom)p.biom=O.biom}return p}   // MV3
 var ERWERB=0.45, VORARB=10, SEITE=20, MERK=16, MAX_KONTAKT=100000;
@@ -83,6 +84,9 @@ function gen(O,nr,rolle,stand,A){var s=O.ps,r=function(q){return zz(s,nr,q)},HE=
  var lo=GOLD[stand-1][0],hi=GOLD[stand-1][1],f=(r(6)%1000)/1000,gold=rund(lo+(hi-lo)*f*f*(0.6+0.2*HE.GIER[c-1]));
  var sp=[-2,-1,-1,0,0,0,0,1,1,2][r(5)%10];
  var p={nr:nr,rolle:rolle,kultur:c,vor:r(1)%8,fam:r(2)%6,alter:A[0]+r(3)%(A[1]-A[0]+1),zug:r(4)%HE.ZUEGE,laster:r(7)%HE.LASTER,arena:Math.max(1,Math.min(5,HE.ARENA[c-1]+sp)),gold:gold,stand:stand};if(GS1)p.talent=talentAus(r,stand);return p}
+// Neueingestellter (Nummer ab dealwithit.js ERS0) auf Platz s: eigene Person, Rolle, Gebäude und Stand des Platzes (N10b2b2; NA14b auch für nachtziel.js)
+function neuling(O,nr,s,M){var b=s!=null?person(O,s,M):null;if(!b)return null;
+ var q=gen(O,nr,b.rolle,b.stand,ALTER[b.rolle==='chef'?'kopf':b.rolle]);q.rolle=b.rolle;q.geb=b.geb;q.t=b.t;q.k=O.k;var m=M&&hole(M,O.k,nr);if(m)q.kontakt=m.was;return q}
 function name(p){return H().name(p)}
 // Gebäude gi mit Leiter, Vorarbeitern und Zahl der Arbeiter (ohne die Arbeiter selbst)
 function gebaeude(O,gi,M){var g=O.geb[gi];if(!g)return null;var V=[];for(var j=0;j<g.vor;j++)V.push(person(O,g.f0+j,M));
@@ -132,11 +136,12 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
   if(!O){a.fehler='kein Ort';return a}
   // N13b: Reisende fehlen daheim (p.reise: Grund, zu 'bald'|'weg'|'gast'|'heim', von, nach), Gäste aus anderen Orten tauchen hier auf (frage 'gaeste')
   var DW=d.dwi?DWM():null,RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,SOA=z.rei&&z.rei.so&&AB&&SOM()?SOM().abwesend(z,O,AB):null,WO=WOM(),an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};
-   if(p&&WO&&!WO.AUS&&p.k===O.k&&p.nr<O.n){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}if(p&&p.k===O.k)kleid(O,p);if(p&&DW&&z.dwi)DW.an(z,p.k,p);if(p&&z.mr&&MRM())MRM().an(z,p);return p};   // MV1: was er am Markt des Ludus gekauft hat
+   if(p&&WO&&!WO.AUS&&p.k===O.k){var hs=sitz(p.nr),h=hs<O.n?WO.heim(O,P,hs):null;if(h)p.wohn=h}if(p&&p.k===O.k)kleid(O,p);if(p&&DW&&z.dwi)DW.an(z,p.k,p);if(p&&z.mr&&MRM())MRM().an(z,p);return p};   // MV1: was er am Markt des Ludus gekauft hat
   // N10b2b2: Nachfolger an Stelle des Toten (dealwithit.js nachruecken). wer(nr): Person auch für Neueingestellte (Nummer ab ERS0, Rolle und Gebäude ihres Platzes);
   // statt(p): Platz p.nr zeigt den heutigen Inhaber mit Rolle, Gebäude und Stand des Platzes, dazu p.statt {tag, art, vor (Name des Vorgängers), vtot}. sa = statt + an.
-  var NF=DW&&!DW.AUS&&z.dwi&&DW.inhaber&&!/[?&]n10b2b2=0/.test(root.location&&root.location.search||'')?DW:null,wer=function(nr){if(nr<O.n)return person(O,nr,M);var s=NF?NF.ersatzPlatz(z,O.k,nr):null,b=s!=null?person(O,s,M):null;if(!b)return null;
-    var q=gen(O,nr,b.rolle,b.stand,ALTER[b.rolle==='chef'?'kopf':b.rolle]);q.rolle=b.rolle;q.geb=b.geb;q.t=b.t;q.k=O.k;var m=M&&hole(M,O.k,nr);if(m)q.kontakt=m.was;return q},
+  var NF=DW&&!DW.AUS&&z.dwi&&DW.inhaber&&!/[?&]n10b2b2=0/.test(root.location&&root.location.search||'')?DW:null,wer=function(nr){return nr<O.n?person(O,nr,M):neuling(O,nr,NF?NF.ersatzPlatz(z,O.k,nr):null,M)},
+   // NA14b: Wer nachgerückt ist, wohnt im Haus seines Platzes. Tote und Verdrängte behalten ihr altes Haus. Notausschalter ?na14b=0
+   SI=null,sitz=function(nr){if(!NF||AUS14)return nr;if(!SI){SI=new Map();var o=z.dwi.o[String(O.k)],nf=o&&o.nf||{};for(var s in nf)SI.set(nf[s][0],+s)}var q=SI.get(nr);return q==null?nr:q},
    statt=function(p){if(!NF||!p||p.k!==O.k)return p;var r=NF.inhaber(z,O.k,p.nr);if(!r)return p;var q=wer(r[0]);if(!q)return p;var v=wer(r[2]),ro=p.rolle,gb=p.geb,tt=p.t,st=p.stand,x;
     for(x in p)delete p[x];for(x in q)p[x]=q[x];p.rolle=ro;p.geb=gb;p.t=tt;p.stand=st;p.statt={tag:r[1],art:r[3],vor:v?name(v):'?',vtot:NF.istTot(z,O.k,r[2])};return p},
    sa=function(p){return an(statt(p))};   // N9a2: Wohnort jeder gezeigten Person (wenige Mikrosekunden)
@@ -149,12 +154,12 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
   else if(d.frage==='gaeste'){var GL=RG?RG.gaeste(z,O.k):[],s0=(d.seite|0)*SEITE;a.zahl=GL.length;a.seite=d.seite|0;a.gaeste=[];
    for(var q=s0;q<GL.length&&q<s0+SEITE;q++){var e=GL[q],HO=ortVon(w.seed>>>0,w.gen,w.ans,e.heim,D);if(!HO)continue;var hp=person(HO,RG.person(HO,e.gi,e.los),M);
     hp.reise={grund:e.grund,zu:e.zu,von:e.von,nach:e.nach,heim:e.heim};hp.heimName=HO.name;kleid(HO,hp);a.gaeste.push(hp)}}
-  else if(d.frage==='heim'){a.nr=d.nr|0;a.wohn=WO&&!WO.AUS?WO.heim(O,P,d.nr|0):null}
+  else if(d.frage==='heim'){a.nr=d.nr|0;a.wohn=WO&&!WO.AUS?WO.heim(O,P,sitz(d.nr|0)):null}
   // N9a2: Bewohner eines Wohnhauses hid. Aus dem Plan (hid, m, M: Planhaus m von M) oder aus der Liste (id, q); seitenweise je SEITE
   else if(d.frage==='haus'){if(!WO||WO.AUS){a.fehler='aus';return a}var ar=WO.arten(O,P),art=ar.filter(function(x){return x.haus===d.hid})[0];
    if(!art){a.haus={id:d.hid,leer:true,qs:[],zahl:0,leute:[]};a.ms=Date.now()-t;return a}
    var qs=d.M!=null?WO.listeVonPlan(d.m|0,d.M|0,art.n):[d.q|0].filter(function(q){return q>=0&&q<art.n}),nrs=[];qs.forEach(function(q){var b=WO.bewohner(O,P,d.hid,q);if(b)nrs=nrs.concat(b.nr)});
-   var s1=Math.max(0,d.seite|0),L1=[];for(var q1=s1*SEITE;q1<nrs.length&&q1<s1*SEITE+SEITE;q1++)L1.push(an(person(O,nrs[q1],M)));
+   var s1=Math.max(0,d.seite|0),L1=[];for(var q1=s1*SEITE;q1<nrs.length&&q1<s1*SEITE+SEITE;q1++)L1.push((AUS14?an:sa)(person(O,nrs[q1],M)));
    a.haus={id:d.hid,qs:qs,n:art.n,je:art.je,stand:art.stand,zahl:nrs.length,seite:s1,seiten:Math.max(1,Math.ceil(nrs.length/SEITE)),leute:L1}}
   else if(d.frage==='herkunft'){if(!HKM||HKM.AUS){a.fehler='aus';return a}a.her=HKM.weltkern(z,O,P,WO,d,root.AT3WG)}   // N9c2: früheres Wohnhaus, Arbeitsplatz, Geschichte
   // LW4: Tagesablauf (tagesablauf.js): 'tag' = wo ist Person nr (oder Gast d.gast) zum Tick d.tick (sonst Weltuhr), 'tagplan' = ganzer Tag
@@ -173,7 +178,7 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
   a.ms=Date.now()-t;return a},function(e){a.fehler=String(e&&e.message||e);return a})}
 
 var P={AUS:AUS,GS1:GS1,TALENT:TALENT,talentAus:talentAus,ERWERB:ERWERB,VORARB:VORARB,SEITE:SEITE,MERK:MERK,GOLD:GOLD,ALTER:ALTER,STAND_ZWEIG:STAND_ZWEIG,KONTAKT:KONTAKT,
- ortSeed:ortSeed,aufbau:aufbau,person:person,name:name,gebaeude:gebaeude,seite:seite,ueberblick:ueberblick,
+ ortSeed:ortSeed,aufbau:aufbau,person:person,neuling:neuling,name:name,gebaeude:gebaeude,seite:seite,ueberblick:ueberblick,
  standVon:standVon,merke:merke,hole:hole,stand:stand,ausStand:ausStand,setzeDaten:setzeDaten,bereit:bereit,ortVon:ortVon,anfrage:anfrage,_cache:CACHE};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3LEUTE=P;
 })(typeof self!=='undefined'?self:this);

@@ -17,7 +17,7 @@
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',A={VERSION:1,an:!/[?&]na(11)?=0(?![0-9])/.test(Q)};
 var Z={wege:1,ueberrascht:2.2,jeMann:.12,sturzLiegt:2.4,sturzBein:25,muede:18};
-var TX=null,HJ=null,BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'cc231b06';
+var TX=null,HJ=null,BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'419eb05f';
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
@@ -71,7 +71,7 @@ A.auftrag=function(o){var R=o.nacht,K=R&&R.kampf;if(!A.an)return Promise.reject(
    flucht:{grund:d.chance.grund,je:d.chance.jePunkt,min:d.chance.min,max:d.chance.max,s:(h.gasse||0)+(h.wachsam?d.schwerer.wachsam:0),alarm:alarm?d.plus.alarm:0,w:w}};
   return kopie(a)})};
 A.vonKern=function(kern){return kern.nacht().then(function(R){if(!R||!R.kampf)throw new Error('no fight');var N={};R.kampf.gegner.forEach(function(e){if(e.nr!=null)N[e.nr]=1});(R.haus.stadt||[]).forEach(function(n){N[n]=1});var P={};
- return Promise.all(Object.keys(N).map(function(n){return kern.leute({frage:'person',k:R.k,nr:+n}).then(function(x){if(x&&x.person)P[n]=x.person},function(){})})).then(function(){return A.auftrag({nacht:R,leute:P})})})};
+ return Promise.all(Object.keys(N).map(function(n){return kern.leute({frage:'person',dwi:1,k:R.k,nr:+n}).then(function(x){if(x&&x.person)P[n]=x.person},function(){})})).then(function(){return A.auftrag({nacht:R,leute:P})})})};
 A.oeffne=function(a,o){if(!A.an)return Promise.reject(new Error('off'));return G.AT3Kampf.fenster(a,{basis:o&&o.basis||'',v:o&&o.v||V,pause:o&&o.pause,weiter:o&&o.weiter})};
 A.nur=function(a,v,basis){if(!A.an)return Promise.reject(new Error('off'));return G.AT3Kampf.rechne(a,basis||'',v||V)};
 A.befehl=function(a,e){var KA=G.AT3Kampf,tote=[];e.einheiten.forEach(function(u){if(u.team===1&&u.tot&&a.nacht.nr[u.key]!=null)tote.push(a.nacht.nr[u.key])});

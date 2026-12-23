@@ -7,6 +7,8 @@
 //     was: offen, laut, wach, tot, beute, alarm, gestellt, entwischt, morgen, dazu weiter (nächster Raum), ruhig, klemmt (Truhe bleibt zu), verloren (Beute zurückgelassen), sturz (vom Dach), raus
 //   vorschau(haus, team, wie) → {unbemerkt, entwischt, gestellt, ziel, truhen} in Prozent (truhen = Zahl im Mittel), genau gerechnet, nicht gewürfelt · allein(N, wie) → Wahl der Automatik, wie ziel|vorsichtig|gierig
 //   nachKampf(N, {sieg, ids, flucht}) → N nach einem Kampf (aus „sieg“, „verloren“ oder mit flucht „entwischt“: mitten im Kampf davongekommen, NA11, sie behalten, was sie tragen) · beute(N) → mitgenommene Einträge aus haus.beute · lerne(N) → {id: {s, l, k, f}} Zuwachs in Punkten, schon gebremst, auf Zehntel
+//   gegner(N) → wie viele im Haus kämpfen würden, samt Stadtwache nach der Glocke (−1 = unbekannt: Nacht ohne den zweiten Teil oder aus einem Stand vor NA14b)
+//   NA14b: Ein Sieg im Haus bringt nur noch die erste Truhe (D().sieg.truhen) zu dem, was sie schon trugen, dann ist die Straße wach. gierig und alle kämpfen, wenn sie mindestens so viele sind wie die Gegner, sonst fliehen sie. Notausschalter ?na14b=0.
 //   zweige, rechne: dieselbe Rechnung als Baum, für vorschau, tools/na-wuerfel.cjs und den Test.
 // Regeln: Chance = 65 + 0,8 × (Können − Schwere) + Umstände, 5 bis 95. Misslingt etwas, steigt das Gehör um 1, im schlimmsten Fünftel um 2 (0 still, 1 dreht sich um, 2 horcht, 3 wach, 4 Glocke).
 //   N.z: r Raum (−1 vor der Haustür), q 1 = an der nächsten Tür, g Gehör, u Uhr in Minuten seit Mitternacht, kl Versuche am Bett, fe mit dem Bett fertig, tot, tn Truhen versucht, tb welche offen (Bits), tw je Raum versucht,
@@ -33,7 +35,7 @@
 // Wiederverwendet: Werte der Gladiatoren und Lernbremse aus 1.0 (data.js learn). Notausschalter ?na=0 oder ?na0=0 (AUS; die Rechnung selbst bleibt aufrufbar, die Aufrufer fragen AUS), ?na15=0 = die neuen Felder zählen nicht.
 (function(root){
 'use strict';
-var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',DAT=null,AUS=/[?&]na0?=0(?![0-9])/.test(Q),AUS15=/[?&]na15=0(?![0-9])/.test(Q),UDAT=null,UNR=null,FK=['s','l','k','f'];
+var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',DAT=null,AUS=/[?&]na0?=0(?![0-9])/.test(Q),AUS15=/[?&]na15=0(?![0-9])/.test(Q),AUS14=/[?&]na14b=0(?![0-9])/.test(Q),UDAT=null,UNR=null,FK=['s','l','k','f'];
 function D(){if(DAT)return DAT;if(NODE)return DAT=require('./daten/nachtregeln.json');var x=new XMLHttpRequest();x.open('GET','daten/nachtregeln.json'+Q,false);x.send();return DAT=JSON.parse(x.responseText)}
 // Katalog der Überraschungen, erst wenn eine Nacht welche hat. Fehlt eine Kennung (alter Stand, neue Daten), gibt es statt ihrer nur ein Schulterzucken
 function katalog(){if(UDAT)return UDAT;if(NODE)UDAT=require('./daten/nachtueberraschung.json');else try{var x=new XMLHttpRequest();x.open('GET','daten/nachtueberraschung.json'+Q,false);x.send();UDAT=JSON.parse(x.responseText)}catch(e){return[]}return UDAT}
@@ -67,7 +69,7 @@ function kopG(z){return{r:z.r,q:z.q,g:z.g,u:z.u,kl:z.kl,fe:z.fe,tot:z.tot,tn:z.t
  tote:z.tote,fort:z.fort,er:z.er,frist:z.frist,bv:z.bv,wf:z.wf,ug:z.ug,rd:z.rd,vo:z.vo,pl:z.pl,si:z.si,fs:z.fs,dn:z.dn,lm:z.lm,hh:z.hh,zh:z.zh,tz:z.tz,tl:z.tl,gb:z.gb,sk:z.sk,ws:z.ws,nh:z.nh,wn:z.wn,nat:z.nat,sh:z.sh,tr:z.tr||[]}}
 var SICHER={langsam:'schloss',schnell:'schloss',truhe:'truhe',vorhang:'vorhang'},NACHT=99;
 function hatNeues(h){return !!h.beutel||!!h.ue||!!h.wetter||h.raeume.some(function(r){return !!r.wach})}
-function ganzesHaus(N,haus){var h=N.h,z=N.z,da={},L=[];h.ganz=1;h.nr=zahl(haus.nr,0);h.id=haus.id||'';h.wetter=haus.wetter||'';h.beutel=haus.beutel||{};h.wachen=haus.wachen|0;h.wache=(haus.wache||[]).slice();
+function ganzesHaus(N,haus){var h=N.h,z=N.z,da={},L=[];h.ganz=1;h.nr=zahl(haus.nr,0);h.id=haus.id||'';h.wetter=haus.wetter||'';h.beutel=haus.beutel||{};h.wachen=haus.wachen|0;if(!AUS14)h.sw=haus.stadtwache|0;h.wache=(haus.wache||[]).slice();
  h.ue=(haus.ue||[]).filter(function(u){return u&&u.id});function auf(nr,r){if(nr!=null&&!da[nr]){da[nr]=1;L.push([nr,r])}}auf(h.nr,h.ziel);
  haus.raeume.forEach(function(r,i){(r.schlaefer||[]).forEach(function(nr){auf(nr,i)})});haus.raeume.forEach(function(r,i){var w=(r.wach||[]).filter(function(w){return w&&w.nr!=null&&D().wach.arten[w.art]});h.raeume[i].wach=w;w.forEach(function(w){auf(w.nr,-1)})});
  h.wacht=h.raeume.some(function(r){return r.wach.length})?1:0;h.leute=L;      // [[Person, Raum ihres Betts oder −1]], das Ziel zuerst
@@ -234,8 +236,8 @@ function tu(N,id,wer,wen){if(!N||liste(N,N.z,wen).indexOf(id)<0)return null;var 
  var M={v:N.v,h:N.h,t:N.t,sd:N.sd,mo:N.mo,n:N.n+1,wn:N.wn+(p?1:0),p:p&&p.f?N.p.concat([[p.m.id,p.f,p.c,teil?0:1]]):N.p,z:z};
  return{N:M,folge:F.map(function(f){var o={was:f[0],raum:f[1],wer:p?p.m.id:null,stufe:z.g};return f[2]?Object.assign(o,f[2]):o}),gut:teil===0,wurf:w}}
 
-// ── Nach dem Kampf. Sieg im Haus: das Ziel ist tot und alle Truhen gehören uns; in der Gasse bleibt es bei dem, was sie tragen ──
-function nachKampf(N,e){if(!N||!e||(N.z.aus!=='kampf'&&N.z.aus!=='gestellt'))return null;var z=kop(N.z),n=0,M={};if(e.sieg){if(z.aus==='kampf'){z.tot=1;z.vb=0;N.h.raeume.forEach(function(r){n+=r.truhen});if(z.tl)n-=z.tl;if(z.tote){z.er=null;z.frist=0}z.tn=n;z.tb=(1<<n)-1;if(z.tote&&z.tote.indexOf(N.h.nr)<0)z.tote=z.tote.concat(N.h.nr)}z.aus='sieg'}else if(e.flucht)z.aus='entwischt';else{z.aus='verloren';z.vb=1}
+// ── Nach dem Kampf. Sieg im Haus: das Ziel ist tot, und für die erste Truhe reicht die Zeit noch (was schon offen war, tragen sie ohnehin); in der Gasse bleibt es bei dem, was sie tragen ──
+function nachKampf(N,e){if(!N||!e||(N.z.aus!=='kampf'&&N.z.aus!=='gestellt'))return null;var z=kop(N.z),n=0,M={};if(e.sieg){if(z.aus==='kampf'){z.tot=1;z.vb=0;N.h.raeume.forEach(function(r){n+=r.truhen});if(z.tl)n-=z.tl;if(z.tote){z.er=null;z.frist=0}if(AUS14){z.tn=n;z.tb=(1<<n)-1}else{n=Math.min(n,D().sieg.truhen);z.tn=Math.max(z.tn,n);z.tb|=(1<<n)-1}if(z.tote&&z.tote.indexOf(N.h.nr)<0)z.tote=z.tote.concat(N.h.nr)}z.aus='sieg'}else if(e.flucht)z.aus='entwischt';else{z.aus='verloren';z.vb=1}
  for(var k in N)M[k]=N[k];M.z=z;M.heim=(e.ids||[]).slice();return M}
 function beute(N){var L=[],z=N.z;if(z.vb)return L;for(var i=0;i<z.tn;i++)if(z.tb&1<<i&&N.h.beute[i])L.push(N.h.beute[i]);return N.h.ganz?nebenbei(N,z,L):L}
 
@@ -244,12 +246,15 @@ function rest(N,z){var h=N.h,m=D().minuten,a=0,b=0,i;if(z.fe)return[m.raus,m.rau
  for(i=z.r+1;i<=h.ziel;i++)if(h.raeume[i].tuer){a+=m.langsam;b+=m.schnell}return[a+m.klinge+m.raus,b+m.klinge+m.raus]}
 function hat(W,i){for(var j=0;j<W.length;j++)if(W[j].id===i)return W[j];return null}
 function plan(N,W,z,wie){var m=D().minuten,b,zeit=N.mo?N.mo-z.u:1e9,r=rest(N,z);if(N.h.ganz&&!z.w){b=planG(N,W,z,wie);if(b)return b;if(z.frist)zeit=Math.min(zeit,z.frist-z.u);if(wie==='alle')wie=z.sh?'gierig':'ziel'}
- if(z.w){b=hat(W,'flucht');['dach',wie==='gierig'?'':'fenster'].forEach(function(i){var w=hat(W,i);if(w&&w.p>b.p)b=w});return b.id}
+ if(z.w){if((wie==='gierig'||wie==='alle')&&stark(N,z))return'kampf';b=hat(W,'flucht');['dach',wie==='gierig'?'':'fenster'].forEach(function(i){var w=hat(W,i);if(w&&w.p>b.p)b=w});return b.id}
  var still=hat(W,'still')&&zeit>r[1]+m.still,horch=wie==='gierig'?2:1;
  if(z.fe){var T=hat(W,'truhe'),will=T&&zeit>m.truhe+m.raus&&(wie==='gierig'||wie==='vorsichtig'&&z.g===0&&T.p>=65);if(z.g===2&&still)return'still';return will?'truhe':'raus'}
  if(zeit<=r[1]&&z.r<N.h.ziel)return'raus';
  if(z.g>=horch){if(still)return'still';if(wie==='vorsichtig'&&z.g===2)return'raus'}
  if(z.q)return zeit>r[0]?'langsam':'schnell';if(z.r<N.h.ziel)return'schleichen';if(hat(W,'klinge'))return'klinge';return wie==='gierig'?'vorbei':'raus'}
+// Mindestens so viele wie die Gegner? Unbekannt heißt nein
+function gegner(N,z){var h=N.h;if(AUS14||!h.ganz||h.sw==null)return-1;return Math.min(D().ganz.gegner,feinde({h:h,z:z}).length+(z.g>=4?h.sw:0))}
+function stark(N,z){var n=gegner(N,z);return n>=0&&N.t.length>=n}
 function allein(N,wie){var W=wege(N);return W.length?plan(N,W,N.z,wie||'ziel'):null}
 
 // Das ganze Haus: alle = Leave nobody · gierig nimmt jeden mit, bei dem es sich im Mittel lohnt · vorsichtig nur, wer im Weg liegt, wenn alles schläft · ziel rührt sonst niemanden an. '' = weiter wie bisher
@@ -273,7 +278,7 @@ function schluessel(N,z){var h=N.h,s='|',i,k,c=0,einzeln=h.ue.length||z.wn.lengt
 // ── Vorschau: alle Verläufe mit ihrer Wahrscheinlichkeit, gleiche Lagen nur einmal ──
 function knapp(N){return N.h.ganz?wegeKurz(N):liste(N,N.z).map(function(id){var p=N.z.w||id==='truhe'?probe(N,N.z,id):null;return{id:id,p:p?p.c:100}})}      // nur, was plan() braucht
 function rechne(haus,team,waehle,opt,kurz){var N=neu(haus,team,1,opt),memo=new Map(),sicht=kurz?knapp:wege;if(!N)return null;var ganz=N.h.ganz;
- function lage(z){var t=0;if(ganz&&z.w)return'w'+z.g+'|'+z.r+'|'+z.tb+'|'+z.tote.length+'|'+z.tot+(z.pl.length?JSON.stringify(z.pl):'');      // wach: nur noch die Flucht zählt
+ function lage(z){var t=0;if(ganz&&z.w)return'w'+z.g+'|'+z.r+'|'+z.tb+'|'+z.tote.length+'|'+z.tot+'|'+gegner(N,z)+(z.pl.length?JSON.stringify(z.pl):'');      // wach: nur noch die Flucht zählt
  for(var i=0;i<z.tw.length;i++)t=t*8+z.tw[i];return((((((z.r+1)*2+z.q)*5+z.g)*3+(ganz&&z.tot?0:z.kl))*2+z.fe)*2+z.tot)*2+z.w+'|'+(z.u*2048+(ganz&&z.st?stehen(N,z):z.st))+'|'+(z.tb*16+z.tn)+'|'+t+(ganz?schluessel(N,z):'')}
  function geh(z){if(z.aus){var t=0,n=ganz?z.tote.length:0,b=z.vb?0:z.tb;for(;b;b>>=1)t+=b&1;return[z.aus==='raus'?100:0,z.aus==='entwischt'?100:0,z.aus==='gestellt'||z.aus==='kampf'?100:0,z.tot*100,t,n]}
   var s=lage(z),e=memo.get(s);if(e)return e;var M={h:N.h,t:N.t,mo:N.mo,z:z};e=[0,0,0,0,0,0];zweige(M,waehle(sicht(M),z,M)).forEach(function(q){if(!q[0])return;var x=geh(q[1]);for(var i=0;i<6;i++)e[i]+=q[0]*x[i]});memo.set(s,e);return e}
@@ -286,6 +291,6 @@ function lerne(N){var d=D().lernen,o={},W={};N.t.forEach(function(m){W[m.id]=m.w
   x*=.08+.92*Math.pow(Math.max(0,100-w)/100,.65);var e=o[id]||(o[id]={s:0,l:0,k:0,f:0});e[f]+=x});
  for(var id in o)for(var f in o[id]){var v=o[id][f];if(!v){delete o[id][f];continue}v=Math.max(1,Math.round(v*10));v=Math.min(v,Math.floor((100-W[id][f])*10+1e-6));if(v>0)o[id][f]=v/10;else delete o[id][f]}return o}
 
-var API={AUS:AUS,D:D,start:start,werte:werte,neu:neu,wege:wege,tu:tu,vorschau:vorschau,allein:allein,nachKampf:nachKampf,beute:beute,lerne:lerne,zweige:zweige,rechne:rechne,feinde:feinde,betten:function(N){return N.h.ganz?wahlBetten(N,N.z):[]},katalog:katalog,passt:passt,wachIn:function(N,r){return N.h.ganz?wachIn(N,N.z,r):[]},bettRaum:function(N,nr){return N.h.ganz?bettRaum(N,N.z,nr):-1},steine:Object.keys(STEIN)};
+var API={AUS:AUS,AUS14:AUS14,D:D,start:start,werte:werte,neu:neu,wege:wege,tu:tu,vorschau:vorschau,allein:allein,nachKampf:nachKampf,beute:beute,lerne:lerne,zweige:zweige,rechne:rechne,feinde:feinde,gegner:function(N){return gegner(N,N.z)},betten:function(N){return N.h.ganz?wahlBetten(N,N.z):[]},katalog:katalog,passt:passt,wachIn:function(N,r){return N.h.ganz?wachIn(N,N.z,r):[]},bettRaum:function(N,nr){return N.h.ganz?bettRaum(N,N.z,nr):-1},steine:Object.keys(STEIN)};
 if(NODE)module.exports=API;else root.AT3NACHTREGELN=API;
 })(typeof self!=='undefined'?self:globalThis);

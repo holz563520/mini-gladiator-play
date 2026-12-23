@@ -7,6 +7,7 @@
 "start":{"s":["dexterity","precision"],"l":["agility","balance"],"k":["precision","will"],"f":["stamina","reflex"]},
 "assassine":10,"metall":-15,
 "lernen":{"mitte":65,"teiler":20,"min":0.2,"misslungen":0.5},
+"sieg":{"truhen":1},
 "dachArten":["treppe","galerie"],
 "ganz":{"jeWeiterer":5,"ohr":6,"hin":10,"gegner":12,"gierig":80,"vorsichtig":85,"messer":60,"wagen":55},
 "wach":{"frist":20,
