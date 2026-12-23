@@ -399,7 +399,7 @@ function leben(){var L=LA,A=[];function kopie(w,h,f,o){return(g,k)=>{g.drawImage
 
 // Licht: Abend aus der Scheune, nachts nur der Mond im Trog
 function licht(b){if(b.zeit==='tag')return{farbe:[1,.99,.94]};var L=lage(b,self.AT3KAMPFKARTE.rechner(b)),o;
- if(b.zeit==='abend')return{farbe:[1,.84,.66],richtung:[1.05,.24],quellen:L.sch?[{x:L.tor,y:L.sch.y+20,r:270,farbe:[1,.7,.3],kraft:.5}]:[]};
+ if(b.zeit==='abend')return{farbe:[1,.84,.66],richtung:[1.05,.24],quellen:L.sch?[{x:L.tor,y:L.sch.y+20,r:250,farbe:[1,.55,.2],kraft:.3}]:[]};
  o=L.filter(o=>o.art==='trog')[0];return{farbe:b.schnee?[.42,.5,.68]:[.52,.62,.9],quellen:o?[{x:o.x-8,y:o.y-26,r:60,farbe:[.4,.5,.85],kraft:.8},{x:o.x,y:o.y-10,r:210,farbe:[.42,.52,.8],kraft:.8}]:[]}}
 var LA=null;
 function start(b1,H1){if(LA&&b===b1)return;b=b1;H=H1;hs=H.hs;rau=H.rau;ab=b.zeit==='abend';na=b.zeit==='nacht';male.S={};LA=lage(b,H);if([3,4,14,15,2].indexOf(b.biom)>=0)gr=R('4a4420 5e5628 746a32 8c7f3e a4944c baaa60 d0c07c')}

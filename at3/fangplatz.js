@@ -313,7 +313,7 @@ function zeichnerFremd(b){var D=dinge(b).filter(function(o){return o.hp>0&&o.r})
 
 // ── Laden: fehlende Zeichner nachholen (im Kampffenster fehlt nur welt-natur.js) ──
 // b dazu: auch die Kampfkarte dieses Schauplatzes (kampfkarte.js, kampfkarte/<id>.js)
-function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=5d0046e0';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
+function lade(b){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=d969af66';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
  var p=Promise.resolve();if(!root.WeltNatur)p=p.then(function(){return hol('welt-natur.js')});if(!root.DebtArt)p=p.then(function(){root.MG=root.MG||{};if(!root.Debt)root.Debt={ART:2,rng32:function(s){return wuerfel(s,0)}};return hol('outside-art.js')});
  if(!KFAUS){if(!root.AT3KAMPFKARTE)p=p.then(function(){return hol('at3/kampfkarte.js').catch(function(){})});if(b)p=p.then(function(){return root.AT3KAMPFKARTE&&b.g>1&&b.k!==0&&root.AT3KAMPFKARTE.lade(datei(b))});
  if(b&&b.betrieb&&b.g>1){if(!root.AT3BETRIEBPLATZ)p=p.then(function(){return hol('at3/betriebplatz.js').catch(function(){})});p=p.then(function(){return root.AT3BETRIEBPLATZ&&root.AT3BETRIEBPLATZ.ladeBild(b)})}}return p}
@@ -325,7 +325,11 @@ function laborZeichner(lies,vm){var w={MG:{},Debt:{ART:2,rng32:function(s){retur
 function grund(c,M,b){if(M.zeichne)return M.zeichne(c);if(M.bild){var m=groesse(b);c.drawImage(M.bild,0,0,m.W,m.H)}}
 // Schauplatz in den Kampf hängen: Hintergrund, halb durchsichtige Bäume, Vordergrund und bewegte Teile. MG = Spielkern, M = maler(b)
 function imKampf(MG,M,b){var m=groesse(b),alt=MG.battleOverlay;MG.missionBackdrop=function(c){c.save();c.scale(1040/m.W,720/m.H);grund(c,M,b);c.restore()};MG.drawSprite=zeichner(b);
- if(M.vorn)MG.battleOverlay=function(c){M.vorn(c);return alt&&alt.apply(this,arguments)}}
+ // Hohe Kleinigkeiten (KF20) stehen nur für die Dauer des Zeichnens in der Hindernisliste, damit 1.0 sie nach der Tiefe einsortiert; der Kampf rechnet nie mit ihnen
+ if(M.davor){var z=MG.drawSprite,un=MG.battleUnderlay,echt=null,wo=null,weg=function(){if(wo)wo.obstacles=echt;wo=echt=null};
+  MG.drawSprite=function(c,o){return o.male&&o.sid==null&&o.r===0?o.male(c):z.apply(this,arguments)};
+  MG.battleUnderlay=function(c,k){weg();var r=un&&un.apply(this,arguments),L=k&&k.obstacles?M.davor(k.actors):[];if(L.length){wo=k;echt=k.obstacles;k.obstacles=echt.concat(L)}return r}}
+ if(M.vorn)MG.battleOverlay=function(c){if(weg)weg();M.vorn(c);return alt&&alt.apply(this,arguments)}}
 var FP={AUS:AUS,imKampf:imKampf,W:1040,H:720,GROSS:GROSS,groesse:groesse,grund:grund,wegY:function(b,x){return 2*wegY(b,x/2)},nass:function(b,x,y){var n=2*naesse(b,x/2,y/2),W=lauf(b);return W&&W.fluss?Math.max(n,W.nass(x,y)):n},mitWeg:mitWeg,ueberfall:ueberfall,lauf:lauf,fest:fest,ding:ding,wegfarben:function(b){return G[b.biom]},lichtVon:lichtVon,karte:karte,basis:function(){return basis},BIOME:BIOME,ORTE:ORTE,MASS:MASS,zeit:zeit,lesen:lesen,ort:ort,hindernisse:hindernisse,start:start,schieb:schieb,plan:plan,pflanzen:pflanzen,maler:maler,male:male,punkte:punkte,zeichner:zeichner,lade:lade,name:name,datei:datei,bereit:bereit,werkstatt:werkstatt,laborZeichner:laborZeichner};
 root.AT3FANGPLATZ=FP;if(typeof module!=='undefined'&&module.exports)module.exports=FP;
 })(typeof self!=='undefined'?self:typeof globalThis!=='undefined'?globalThis:this);

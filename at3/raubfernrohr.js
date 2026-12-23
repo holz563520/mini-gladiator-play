@@ -132,7 +132,7 @@ function szene(o,L,G,ARB,TR,ruf,css){var M=root.MG,F0=root.AT3FANGPLATZ,B=root.A
   var wx=phase==='glas'&&!ziel?Math.sin(t*1.3)*2.5:0,wy=phase==='glas'&&!ziel?Math.sin(t*1.9)*2:0,X=function(x){return L.w/2+(x-cam.x)*cam.z+wx},Y=function(y){return L.h/2+(y-cam.y)*cam.z+wy};
   c.setTransform(1,0,0,1,0,0);c.fillStyle='#040302';c.fillRect(0,0,L.w,L.h);c.save();c.translate(X(0),Y(0));c.scale(cam.z,cam.z);c.imageSmoothingEnabled=false;P.grund(c,boden,b);
   sort.forEach(function(f){if(f.sicht&&f.c){var q=1/f.res;c.imageSmoothingEnabled=true;c.drawImage(f.c,f.x-f.ax*q,f.y-f.ay*q,f.c.width*q,f.c.height*q)}if(f.art==='wir'&&phase==='busch'){c.imageSmoothingEnabled=false;var u=BU[f.i];c.drawImage(u.c,u.x-58,u.y-66,116,76)}});c.imageSmoothingEnabled=false;
-  if(boden.fertig){var PU=F.filter(function(f){return f.sicht});hind.forEach(function(h){zeichner(c,h,PU)})}if(boden.vorn)boden.vorn(c);c.restore();
+  if(boden.fertig){var PU=F.filter(function(f){return f.sicht});hind.forEach(function(h){zeichner(c,h,PU)});if(boden.davor)boden.davor(PU).forEach(function(h){h.male(c)})}if(boden.vorn)boden.vorn(c);c.restore();
   if(phase==='glas'){var nah=cam.z>ganz.z*1.15||t<ENDE&&t>=t2;HA.forEach(function(h){if(t<t2)return;var n=h.n==null?'?':String(h.n);schild(c,nah||HA.length<3?[[h.name,'#f6ecd0'],[n,h.n?'#ffd98a':'#a99878']]:[[n,h.n?'#ffd98a':'#a99878']],X(h.x),Y(h.y+8),false,true)});
    FE.forEach(function(f){if(t<t2&&f.nr>gezaehlt)return;schild(c,[[(rolle(G[f.i])==='boss'?'☠ ':'')+f.nr,'#f6ecd0']],X(f.x),Y(f.y-f.h*.545)-3*css(),true)});c.drawImage(MA,0,0)}
   var zu=phase==='glas'?1-(t-t1)/.3:(t-t1+.12)/.12;if(zu>0){c.globalAlpha=Math.min(1,zu);c.fillStyle='#040302';c.fillRect(0,0,L.w,L.h);c.globalAlpha=1}
@@ -146,7 +146,7 @@ function szene(o,L,G,ARB,TR,ruf,css){var M=root.MG,F0=root.AT3FANGPLATZ,B=root.A
  return szn}
 
 // ══════ Laden ══════
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V='5d0046e0',geholt={},merk={},TX=null;
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V='d969af66',geholt={},merk={},TX=null;
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(n,f){return root[n]?Promise.resolve():hol(f)}
 function json(f){return merk[f]||(merk[f]=root.fetch(basis+f+'?v='+V).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).catch(function(e){delete merk[f];throw e}))}

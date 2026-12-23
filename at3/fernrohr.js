@@ -61,7 +61,7 @@ function texter(TX){TX=TX||NOT;var t=function(k,w){return String(TX[k]!=null?TX[
  t.notiz=function(x){return t(t.hat('notiz.'+x.kennung)?'notiz.'+x.kennung:'notiz.klasse.'+x.klasse)};return t}
 
 // ── Laden: nur die Zeichner der Klasse, jede Datei einmal ──
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),geholt={},merk={},V='5d0046e0';
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),geholt={},merk={},V='d969af66';
 function voll(o){return!!o&&Object.keys(o).length>0}
 var DA={hund:function(){return root.DOG&&root.DOG.draw},'at3/hundenamen':function(){return root.AT3HUNDENAMEN},baer:function(){return root.BAER&&root.BAER.draw},'baer-koepfe':function(){return voll(root.BAER&&root.BAER.HEADS)},stier:function(){return root.STIER&&root.STIER.draw},'stier-koepfe':function(){return voll(root.STIER&&root.STIER.HEADS)},
  'stier-zug':function(){return root.STIER&&root.STIER.Z&&root.STIER.Z.drawCart},katze:function(){return root.KATZE&&root.KATZE.draw},'katze-koepfe':function(){return voll(root.KATZE&&root.KATZE.HEADS)},'baer-sound':function(){return root.BAER&&root.BAER.audio},'stier-sound':function(){return root.STIER&&root.STIER.audio},'katze-sound':function(){return root.KATZE&&root.KATZE.audio},'hund-sound':function(){return root.DOG&&root.DOG.audio}};
@@ -152,7 +152,7 @@ function szene(o,L,TIERE,t9,ruf){var M=root.MG,P=root.AT3FANGPLATZ,b=o.platz,bod
   c.setTransform(1,0,0,1,0,0);c.fillStyle='#040302';c.fillRect(0,0,L.w,L.h);c.save();c.translate(L.w/2,L.h/2);c.scale(cam.z,cam.z);c.translate(-cam.x+wx/cam.z,-cam.y+wy/cam.z);c.imageSmoothingEnabled=false;P.grund(c,boden,b);
   // von hinten nach vorn; Bäume und Felsen vor einer Figur liegen halb durchsichtig darüber (wie im Kampf)
   sort.forEach(function(f){if(!f.sicht||!f.c)return;var q=1/f.res;c.imageSmoothingEnabled=q*cam.z<1||f.t==='mann';c.drawImage(f.c,f.x-f.ax*q,f.y-f.ay*q,f.c.width*q,f.c.height*q)});c.imageSmoothingEnabled=false;
-  if(boden.fertig){var PU=[];F.forEach(function(f){if(!f.sicht)return;if(f.t!=='tier'){PU.push({x:f.x,y:f.y});return}for(var x=f.k[0]+20;x<f.k[2];x+=24)PU.push({x:f.x+x,y:f.y})});hind.forEach(function(h){zeichner(c,h,PU)})}if(boden.vorn)boden.vorn(c);c.restore();
+  if(boden.fertig){var PU=[];F.forEach(function(f){if(!f.sicht)return;if(f.t!=='tier'){PU.push({x:f.x,y:f.y});return}for(var x=f.k[0]+20;x<f.k[2];x+=24)PU.push({x:f.x+x,y:f.y})});hind.forEach(function(h){zeichner(c,h,PU)});if(boden.davor)boden.davor(PU).forEach(function(h){h.male(c)})}if(boden.vorn)boden.vorn(c);c.restore();
   if(phase==='glas')c.drawImage(maske(L),0,0);var zu=phase==='glas'?1-(t-t1)/.3:(t-t1+.12)/.12;if(zu>0){c.globalAlpha=Math.min(1,zu);c.fillStyle='#040302';c.fillRect(0,0,L.w,L.h);c.globalAlpha=1}
   if(blitz>0){c.globalAlpha=Math.min(.5,blitz*.5);c.fillStyle='#7a0a04';c.fillRect(0,0,L.w,L.h);c.globalAlpha=1}
   if(gemerkt&&t-gemerkt<2.3&&!szene1.uebersprungen){var g=t-gemerkt;gross(c,t9(wild>=5?'gemerkt.kurz.5':'gemerkt.kurz'),L.w/2,L.h*.84,Math.round((90-28*glatt(g*2))*L.r/300),kl((2.3-g)*1.5,0,1))}

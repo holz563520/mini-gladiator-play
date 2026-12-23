@@ -338,7 +338,7 @@ G.AT3KAMPFKARTE.melde({id:'wald',weg:{farbe:'4a3524 5d4530 72563c 876849 9b7b57 
    for(i=0;i<Z.d.length;i++){var c=Z.d[i];if(c)Z.d[i]=pack((c&255)*.7,(c>>8&255)*.72,(c>>16&255)*.78)}},2,4)},
  licht:function(b){var q=[],s=szene(b);if(b.zeit==='tag')return{};kramliste(b);
   if(b.zeit==='abend'){[380,900,1420,1900].forEach(function(x,i){q.push({x:x,y:250+i%2*330,r:420,farbe:[1,.5,.2],kraft:.3})});return{farbe:[.94,.7,.56],quellen:q}}
-  s.pilze.slice(0,9).forEach(function(o){q.push({x:o.x,y:o.y-8,r:o.a==='pilzring'?150:105,farbe:[.3,.8,.68],kraft:.75})});s.L.forEach(function(o){if(o.typ==='tot')q.push({x:o.x,y:o.y-95,r:120,farbe:[.3,.8,.68],kraft:.6})});return{farbe:[.36,.46,.72],quellen:q}},
+  s.pilze.slice(0,9).forEach(function(o){q.push({x:o.x,y:o.y-8,r:o.a==='pilzring'?150:105,farbe:[.3,.8,.68],kraft:.75})});s.L.forEach(function(o){if(o.typ==='tot')q.push({x:o.x,y:o.y-95,r:120,farbe:[.3,.8,.68],kraft:.6})});return{farbe:[.46,.56,.98],quellen:q}},
  // Bewegt: Blätter fallen (vor den Figuren), Farn wippt, Lichtflecken wandern (nachts Sporen über den Pilzen)
  leben:function(b,h){an(b,h);var L=[],i,z=h.zufall(60),fr=kramliste(b).filter(function(o){return o.lebt});function setz(g,x0,y0,w,hh,f,u,uf){stueck(g,0,0,w,hh,f,u,0,uf)}
   if(!b.schnee)for(i=0;i<2;i++)(function(i){var r=[C.laubG,C.laubE,C.laubG,C.rot][i];L.push({x:480+i*820+Math.floor(z()*90),y:420+Math.floor(z()*420),b:40,h:96,n:14,fps:9,pause:2+z()*4,vorn:true,male:function(g,k){var t=k/13;if(k===13)return;var x=20+Math.sin(t*9+i)*13,y=5+t*85,w=Math.cos(t*9+i);setz(g,0,0,40,96,function(){ast(x-w*4,y-Math.abs(w)*2,x+w*4,y+Math.abs(w)*2,w*w>.3?4:2,1,r,{v:.62})},1)}})})(i);

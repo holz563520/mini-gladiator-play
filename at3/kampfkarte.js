@@ -10,6 +10,7 @@
 //    ferne(g,b,H), boden(g,b,H)     Horizont (Zeile 0 bis MASS.HORIZONT) und Boden, samt Wasser, Weg und Schnee aus b (H.nass, H.wegY)
 //    male(g,ding,b,H)               ein hohes Ding, Fuß bei 0,0. Schlagschatten legt das Gerüst selbst (ding.schatten=false: keiner)
 //    kram(b,H) → [{x,y,male(g)}]    bis 60 Kleinigkeiten, Fuß bei 0,0, ohne Wirkung
+//                                   Was höher als MASS.NIEDRIG ist, liegt halb durchsichtig über jedem, der dahinter steht (KF20); dafür malt das Gerüst es ein zweites Mal
 //    vorn(g,b,H)                    Vordergrund vor den Figuren, nur ab Zeile MASS.VORN
 //    licht(b) → {richtung:[x,y] Schattenversatz je Punkt Höhe, farbe:[r,g,b] 0–1, quellen:[{x,y,r,farbe:[r,g,b],kraft}]}   freiwillig, sonst das Licht aus fangplatz.js
 //    leben(b,H) → [{x,y,b,h,n,fps,pause,vorn,hell,male(g,i)}]   höchstens 12 bewegte Teile, liegen auf dem Boden (vorn:true vor den Figuren); hell:true leuchtet nachts selbst });
@@ -22,7 +23,7 @@
 (function(G){
 'use strict';
 var ARBEITER=typeof G.importScripts==='function'&&typeof G.document==='undefined',Q=G.location&&G.location.search||'';
-var MASS={W:2080,H:1440,FELD:[220,380,1860,1210],MITTE:[1040,796],HORIZONT:192,VORN:1290};
+var MASS={W:2080,H:1440,FELD:[220,380,1860,1210],MITTE:[1040,796],HORIZONT:192,VORN:1290,NIEDRIG:45};
 var LISTE=['wald','grasland','steppe','busch','savanne','wueste','regenwald','sumpf','mangroven','tundra','gebirge','schnee','strand','gasse','markt','dorf','hof','friedhof'];      // Reihenfolge = KF1 bis KF18
 var TEILE=12,KRAM=60,KLEIN=.72,WARTE=15000;
 var KARTEN={},an={};
@@ -77,7 +78,7 @@ function lauf(b){var g=b&&b.lauf;if(!g||!(b.g>1))return null;var k=b.seed+'|'+g.
 // ── Laden der Kartendatei auf der Seite ──
 function lade(id){if(LISTE.indexOf(stamm(id))<0||aus(id)||KARTEN[id]||!G.document)return Promise.resolve();return an[id]||(an[id]=new Promise(function(ja){var s=document.createElement('script');s.src=basis+'kampfkarte/'+id+'.js'+version;s.onload=ja;
  s.onerror=function(){an[id]=null;console.warn('Kampfkarte fehlt: '+id);ja()};document.head.appendChild(s)}))}
-var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,'')||'',version=(hier.match(/\?.*$/)||['?v=5d0046e0'])[0];
+var hier=G.document&&G.document.currentScript&&G.document.currentScript.src||'',basis=hier.replace(/[^/]*$/,'')||'',version=(hier.match(/\?.*$/)||['?v=d969af66'])[0];
 
 // ── Werkzeugkasten zum Malen (Hintergrundkern): alles aus kampfplatz.js, dazu Umriss, Schlagschatten, ausgefranste Übergänge ──
 function hilfe(b,tx){var H=Object.assign(G.AT3KAMPFPLATZ.hilfe({seed:b.seed},tx),rechner(b));H.b=b;delete H.ringpunkt;delete H.reihen;delete H.oval;
@@ -107,6 +108,10 @@ function belichte(H,c,x0,y0,L,deckend){var f=L.farbe;if(f[0]>=1&&f[1]>=1&&f[2]>=
  if(!deckend){alt=H.leinwand(c.width,c.height);alt.getContext('2d').drawImage(c,0,0)}
  g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.imageSmoothingEnabled=true;g.drawImage(l,0,0,l.width*K,l.height*K);if(alt){g.globalCompositeOperation='destination-in';g.drawImage(alt,0,0)}g.restore();return c}
 function rand(c){var w=c.width,h=c.height,d=new Uint32Array(c.getContext('2d').getImageData(0,0,w,h).data.buffer),x0=w,x1=-1,y0=h,y1=-1;for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(d[y*w+x]>>>24>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y}return x1<0?null:[x0,y0,x1-x0+1,y1-y0+1]}
+// KF20: Kleinigkeiten in der Kampffläche, die höher als NIEDRIG sind, als Ausschnitt: ohne Sperrkreis kann jemand dahinter stehen. Halb Durchsichtiges (eigener Schatten) bleibt weg.
+function hoherKram(H,K,L){var R=[],B=360,Z=300,X=180,Y=250;K.forEach(function(d){if(d.x<130||d.x>1950||d.y<390||d.y>MASS.FELD[3]+130)return;var q=H.bild(B,Z,X,Y,d.k.male),g=q.c.getContext('2d'),I=g.getImageData(0,0,B,Z),P=new Uint32Array(I.data.buffer),x0=B,x1=-1,y0=Z,y1=-1,i,x,y;
+ for(i=0,y=0;y<Z;y++)for(x=0;x<B;x++,i++)if(P[i]>>>24>199){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y}else if(P[i])P[i]=0;
+ x=Math.round(d.x)-X+x0;y=Math.round(d.y)-Y+y0;if(x1<0||Y-y0<=MASS.NIEDRIG||y>MASS.FELD[3]-8)return;g.putImageData(I,0,0);var r=[x0,y0,x1-x0+1,y1-y0+1];R.push({fuss:Math.round(d.y),x:x,y:y,b:r[2],h:r[3],bild:belichte(H,teil(H,q.c,r),x,y,L).transferToImageBitmap()})});return R}
 function halbiere(H,c){var h=H.leinwand(c.width/2,c.height/2),g=h.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,h.width,h.height);return h.transferToImageBitmap()}
 function teil(H,c,r){var k=H.leinwand(r[2],r[3]);k.getContext('2d').drawImage(c,-r[0],-r[1]);return k}
 async function male(A,b,w){var t0=performance.now(),tx={},WE=lauf(b)&&G.AT3KAMPFWEG;for(var tn of(A.texte||['kampfkarte-'+A.id]).concat(WE?['kampfweg']:[]))if(tn)try{var a=await fetch('sprache/'+tn+'-en.json'+w.v);if(a.ok){a=await a.json();tx=Object.assign({},a.texte||a,tx)}}catch(e){}
@@ -125,6 +130,7 @@ async function male(A,b,w){var t0=performance.now(),tx={},WE=lauf(b)&&G.AT3KAMPF
  stelle(g,D);
  function stelle(g,D){D.forEach(function(d){if(d.o.schatten!==false)H.schatten(g,d.B,d.x,d.y,L.richtung)});
  D.concat(K).sort(function(p,q){return p.y-q.y}).forEach(function(d){if(d.B)return H.setze(g,d.B,d.x,d.y);g.save();g.translate(Math.round(d.x),Math.round(d.y));d.k.male(g);g.restore()})}
+ var kram=hoherKram(H,K,L);
  belichte(H,c,0,0,L,true);
  var halb=halbiere(H,c);
  var vorn=null,vornK=null;if(A.vorn){var v=H.leinwand(MASS.W,MASS.H-MASS.VORN),vg=v.getContext('2d');vg.imageSmoothingEnabled=false;vg.save();vg.translate(0,-MASS.VORN);A.vorn(vg,b,H);vg.restore();belichte(H,v,0,MASS.VORN,L);vornK=halbiere(H,v);vorn=v.transferToImageBitmap()}
@@ -135,7 +141,7 @@ async function male(A,b,w){var t0=performance.now(),tx={},WE=lauf(b)&&G.AT3KAMPF
   if(!T.hell){var l1={richtung:L.richtung,farbe:L.farbe,quellen:[]};L.quellen.forEach(function(z){for(var i=0;i<n;i++)l1.quellen.push(Object.assign({},z,{x:z.x-T.x+i*T.b,y:z.y-T.y}))});belichte(H,s,0,0,l1)}
   return{x:T.x,y:T.y,b:T.b,h:T.h,n:n,fps:T.fps||6,pause:T.pause||0,vorn:!!T.vorn,bild:s.transferToImageBitmap()}});
  var stapel=(A.haufen?A.haufen(H):[]).map(function(e){return{w:e.w,bilder:e.bilder.map(function(q){return q.c.transferToImageBitmap()}),ax:e.bilder[0].ax,ay:e.bilder[0].ay}});
- return{art:'karte',leer:leer,stapel:stapel,grund:c.transferToImageBitmap(),klein:halb,vorn:vorn,vornK:vornK,hoch:hoch,leben:leben,ms:Math.round(performance.now()-t0)}}
+ return{art:'karte',leer:leer,stapel:stapel,grund:c.transferToImageBitmap(),klein:halb,vorn:vorn,vornK:vornK,hoch:hoch,kram:kram,leben:leben,ms:Math.round(performance.now()-t0)}}
 // Weg durch ein Gelände, das noch keine neue Karte hat: Boden der alten Machart, darauf der Weg, darauf die alten Pflanzen (nur Zierde, was sperrt, malt fangplatz.js halb durchsichtig)
 function altkarte(b){var F=FP(),m=F.groesse(b),n=Object.assign({},b,{ohneLicht:1,nurBoden:1}),V=F.lichtVon(b),B={};
  return{id:'alt',texte:[],dinge:function(){return F.plan(b).hoch.filter(function(e){return!e.lauf}).map(function(e){var k=e.bild+e.v,s=B[k]||(B[k]=F.ding(e.bild,e.v,b.schnee)),h=Math.max(s.ay,3*(s.h-s.ay))+3;return{x:e.x*2,y:e.y*2,s:s,schatten:false,mb:4*Math.max(s.ax,s.w-s.ax)+8,mh:Math.ceil(h*2/.75)+4}})},
@@ -151,7 +157,7 @@ async function arbeit(e){var w=e.data,b=w.b,v=w.v,ich=G.onmessage;Q=w.suche||'';
  var A=BP?BP.malkarte(b):karte(id)&&KARTEN[id],W=lauf(b),r=ersatz(b);if(W){G.importScripts('kampfweg.js'+v);if(!A)A=altkarte(b)}r.ende=!A;G.postMessage(r,[r.bild]);if(!A)return;
  G.importScripts('kampfplatz.js'+v);G.onmessage=ich;
  if(BP)try{r=await male(A,b,w)}catch(x){G.postMessage({art:'fehler',text:String(x&&x.stack||x)});r=ersatz(Object.assign({},b,{notbild:1}));r.ende=true;return G.postMessage(r,[r.bild])}else r=await male(A,b,w);
- G.postMessage(r,[r.grund,r.klein].concat(r.vorn?[r.vorn,r.vornK]:[],r.hoch.map(function(x){return x.bild}),r.leben.map(function(x){return x.bild}),r.leer.map(function(x){return x.bild}),r.stapel.reduce(function(l,x){return l.concat(x.bilder)},[])))}
+ G.postMessage(r,[r.grund,r.klein].concat(r.vorn?[r.vorn,r.vornK]:[],r.hoch.map(function(x){return x.bild}),r.kram.map(function(x){return x.bild}),r.leben.map(function(x){return x.bild}),r.leer.map(function(x){return x.bild}),r.stapel.reduce(function(l,x){return l.concat(x.bilder)},[])))}
 if(ARBEITER)G.onmessage=function(e){arbeit(e).catch(function(x){G.postMessage({art:'fehler',ende:true,text:String(x&&x.stack||x)})})};
 
 // ── Seite: Maler wie in fangplatz.js. schritt() fragt nur nach; fertig = es steht ein Bild (Ersatz oder Karte), karte = die neue Karte ist da ──
@@ -161,7 +167,7 @@ function schluessel(b){return JSON.stringify(b)}
 function maler(b){var k=schluessel(b);if(letzter&&letzter.k===k&&!letzter.weg)return letzter;var m=FP().groesse(b),kern=null,lokal=null,K=null,t0=performance.now(),
  M={k:k,bild:null,punkte:null,fertig:false,karte:false,laengster:0,ms:{},weg:false,anteil:function(){return M.fertig?1:lokal?lokal.anteil():Math.min(.95,(performance.now()-t0)/1500)},plan:function(){return null},
   schritt:function(ms){if(M.fertig||M.weg)return true;if(!lokal&&(ms>=1e6||performance.now()-t0>WARTE))aufSeite();if(lokal){lokal.schritt(ms);M.bild=lokal.bild;M.laengster=lokal.laengster;M.fertig=lokal.fertig}return M.fertig},
-  zeichne:zeichne,vorn:vorn,ueber:ueber,ganz:ganz,mb:mb,frei:frei,leer:leer,haufen:haufen};
+  zeichne:zeichne,vorn:vorn,ueber:ueber,davor:davor,ganz:ganz,mb:mb,frei:frei,leer:leer,haufen:haufen};
  function schluss(){if(kern){kern.terminate();kern=null}ruf()}
  function aufSeite(){if(lokal||M.bild)return;schluss();lokal=FP().maler(b.betrieb?Object.assign({},b,{notbild:1}):b,false,true)}
  var warten=[];function ruf(){var w=warten;warten=[];w.forEach(function(f){f(M)})}
@@ -181,10 +187,13 @@ function maler(b){var k=schluessel(b);if(letzter&&letzter.k===k&&!letzter.weg)re
  // Betrieb: Boden ohne die Haufen darüberlegen (beim Aufladen schrumpfen sie) · Haufen einer Ware in einem Füllstand, Fuß bei 0,0; false = noch kein Bild
  function leer(c){if(K)K.leer.forEach(function(x){c.drawImage(x.bild,x.x,x.y)})}
  function haufen(c,w,f){var e=K&&K.stapel.filter(function(x){return x.w===w})[0];if(!e)return false;c.drawImage(e.bilder[Math.max(0,Math.min(2,f|0))],-e.ax,-e.ay);return true}
+ // hohe Kleinigkeiten, hinter denen gerade jemand steht: [{y,male(c)}], y = Fuß. Der Aufrufer malt sie nach der Tiefe zwischen die Figuren (fangplatz.js imKampf) oder zum Schluss (Fernrohre)
+ function davor(L){return K?K.kram.filter(function(h){return hinter(h,h.fuss,L)}).map(function(h){return h.o||(h.o={type:'sprite',r:0,x:h.x+h.b/2,y:h.fuss,male:function(c){if(!M.weg)halbDurch(c,h)}})}):[]}
+ function hinter(h,y,L){return L.some(function(a){var br=a.dog||a.bear||a.stier||a.katze?40:24;return a.y<y&&a.x>h.x-br&&a.x<h.x+h.b+br&&a.y>h.y+8})}
+ function halbDurch(c,h){c.save();c.globalAlpha*=.5;c.imageSmoothingEnabled=false;c.drawImage(h.bild,h.x,h.y,h.b,h.h);c.restore()}
  // steht jemand hinter dem Ding, dieses halb durchsichtig darüber; null = noch keine Karte da
- function ueber(c,nr,y,L){if(!K)return null;var h=K.nach[nr];if(!h||!L.some(function(a){var br=a.dog||a.bear||a.stier||a.katze?40:24;return a.y<y&&a.x>h.x-br&&a.x<h.x+h.b+br&&a.y>h.y+8}))return false;
-  c.save();c.globalAlpha*=.5;c.imageSmoothingEnabled=false;c.drawImage(h.bild,h.x,h.y,h.b,h.h);c.restore();return true}
- function bilder(){return(K?[K.grund,K.klein,K.vorn,K.vornK].concat(K.hoch.map(function(x){return x.bild}),K.leben.map(function(x){return x.bild}),K.leer.map(function(x){return x.bild}),K.stapel.reduce(function(l,x){return l.concat(x.bilder)},[])):[M.bild]).filter(Boolean)}
+ function ueber(c,nr,y,L){if(!K)return null;var h=K.nach[nr];if(!h||!hinter(h,y,L))return false;halbDurch(c,h);return true}
+ function bilder(){return(K?[K.grund,K.klein,K.vorn,K.vornK].concat(K.hoch.map(function(x){return x.bild}),K.kram.map(function(x){return x.bild}),K.leben.map(function(x){return x.bild}),K.leer.map(function(x){return x.bild}),K.stapel.reduce(function(l,x){return l.concat(x.bilder)},[])):[M.bild]).filter(Boolean)}
  function mb(){return+(bilder().reduce(function(s,x){return s+x.width*x.height*4},0)/1048576).toFixed(1)}
  function frei(){if(M.weg)return;var L=bilder();M.weg=true;schluss();L.forEach(function(x){if(x.close)x.close()});K=null;M.bild=null;if(letzter===M)letzter=null}
  return letzter=M}

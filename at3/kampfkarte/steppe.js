@@ -235,7 +235,7 @@ function boden(g){var L=LA,z=H.zufall(3),i,j,o=0,x,y,n,q;hoch=new Float32Array(G
    else if(p5<1){art=5;c=p5>.86?T(C.riss,v+.12,x,y):T(C.salz,v-.02+(rau(x/9,ty/5,36)-.5)*.2,x,y)}
    else if(p4<1){art=4;c=T(C.riss,v-.02+(p4>.9?-.08:0)+(rau(x/8,ty/5,37)-.5)*.14,x,y)}
    else if(p6<1){art=3;c=T(C.rot,v+(dr(x,ty,8,4,38)-.5)*.24,x,y)}
-   else if(st>.47){art=1;c=T(C.stroh,v-.05+(dr(x,ty,3.4,8,39)-.5)*.34,x,y)}
+   else if(st>.47){art=1;var gr=n2(i,j)*.55+n1(i,j)*.45+fr*.25;c=gr>.6?T(C.gruen,v+.02+(dr(x,ty,3.4,8,39)-.5)*.3,x,y):T(gr<.4?C.feder:C.stroh,v-.05+(dr(x,ty,3.4,8,39)-.5)*.34,x,y)}
    else{art=2;c=T(C.erde,v+.02+(dr(x,ty,7,4,40)-.5)*.24,x,y)}
    if(schnee&&n2(i,j)*.5+n1(i,j)*.3+fr*.5>(art===8||w1<br?.55:.3)){c=T(C.schnee,.5+d*.075+(n1(i,j)-.5)*.3+(n3(i,j)-.5)*.16,x,y);art=0}}
   ART[o]=art;var a=j*2*2080+x;Z.d[a]=Z.d[a+1]=Z.d[a+2080]=Z.d[a+2081]=c}
@@ -255,6 +255,8 @@ function boden(g){var L=LA,z=H.zufall(3),i,j,o=0,x,y,n,q;hoch=new Float32Array(G
  var M=7600;for(n=0;n<M;n++){y=OY+8+Math.pow(n/M,1.12)*1280+z()*6;x=z()*2080;q=artBei(x,y);var di=[.1,1,.24,.16,.05,.03,0,.02,.035,0,.05][q]*(.35+n2(x>>1,Math.min(GH-1,y-OY>>1))*1.3);if(z()>di)continue;var p=Math.min(1,.26+(y-OY)/420),mi=li(x>>1,Math.min(GH-1,y-OY>>1)),hh=(8+z()*9)*p*(mi<.8?.72:1.12),f=n4(x>>1,Math.min(GH-1,y-OY>>1))+z()*.34;bueschel(x,y,4+z()*6*p|0,hh,f>.94?C.gruen:f>.84&&mi>.8?C.feder:C.halm,n,0,f>.84&&f<.94&&mi>.8)}
  // kleine Blumen: vier Stück auf zwanzigtausend Schritt
  for(n=0;n<4;n++){x=300+z()*1480;y=430+z()*760;if(artBei(x,y)===9)continue;kasten(x,y-6,1,7,C.gruen[3]);kasten(x-2,y-8,5,2,C.stoff[4]);kasten(x-1,y-9,3,4,C.stoff[5]);P(x,y-8,C.gold[4])}
+ // KF20: Wolkenschatten ziehen in großen Flecken über die Weite, der Kampfplatz in der Mitte bleibt hell
+ if(!nacht&&!abend)for(y=OY+60;y<1440;y+=4)for(x=0;x<2080;x+=4){w=rau(x/430+y/900,y/150,b.seed%997+91)*.8+rau(x/70,y/34,92)*.2-Math.max(0,.3-Math.hypot((x-1040)/2000,(y-800)/900))+(hs(x>>2,y>>2,93)-.5)*.02;if(w>.52)for(i=0;i<16;i++)if(y+(i>>2)<1440)ton(x+(i&3),y+(i>>2),w>.55?.8:.9)}
  if(nacht)mond(Z.d,.5);
  var c1=H.leinwand(2080,1288);c1.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(Z.d.buffer),2080,1288),0,0);g.drawImage(c1,0,OY);
  // die Horizontkante ist aus Halmen, nicht aus Lineal
