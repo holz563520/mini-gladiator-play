@@ -73,7 +73,7 @@ function spielt(w){var H=root.L4BARDEHAENDE,o={};if(H)return H.spielt(w);for(var
 function ersatz(w){w=w||{};var k=['drehleier','leier','rahmentrommel','floete'].filter(function(n){return w[n]}).join();if(!ERSATZ)return false;if(k!==WEG){WEG=k;ERSATZ.img=ersatzMalen(w);ERSATZ._zi=null;ERSATZ._zq=null;L4.neuStelle('bd11-ersatz');L4.neuStelle({x:TUCH.x,y:TUCH.y,w:TUCH.w,h:TUCH.h})}return true}
 function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-ort.y,vorn=wer==='G',I=this;
  this.wer=wer;this.ort=ort;this.mess={bilder:0,ms:0,max:0};this.bogen=null;
- var Z={n:'sitzen',t:0,d:0},E=['sitzen',0],ART=0,HA=null,MUND=0,MT=-1e9,ST=-1e9,SA=600,HAND=0,TAKT=0,AUSSEN=-1e9,NAECHST=0,SPRICHT=-1e9,LETZT={};
+ var Z={n:'sitzen',t:0,d:0},E=['sitzen',0],ART=0,HA=null,SZENE=null,MUND=0,MT=-1e9,ST=-1e9,SA=600,HAND=0,TAKT=0,AUSSEN=-1e9,NAECHST=0,SPRICHT=-1e9,LETZT={};
  // ── Kette ── Seilrechnung wie bei Tullius; der Boden steigt zum Pfahl hin an
  var KX=new Float32Array(N),KY=new Float32Array(N),AX=new Float32Array(N),AY=new Float32Array(N),KT=0,RUHE=0,STOSS=0,KBILD=null,KOX=0,KOY=0,FERTIG=false,BO=new Float32Array(N);
  for(var b=0;b<N;b++){var bu=b/(N-1);BO[b]=vorn?Math.min(2,-7+bu*22)+(b%3)*.4:Math.min(1,3-bu*2)+(b%3)*.3}
@@ -108,6 +108,7 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
   if(zf()<.62){setze('schlafen');return}if(!still){if(zf()<.5){setze('meckern');sage(spruch('meckern'),4000)}else sage(spruch('sitzen'),3400)}}
  function mundJetzt(t,n){if(t-MT<700)return MUND;if(n==='singen')return[.9,.3,.7,0,.8,.4,0,.6][Math.floor(t/150)%8];if(t<SPRICHT)return[.7,0,.4,.8,0,.5][Math.floor(t/120)%6];return 0}
  function schlagJetzt(t){var a=t-ST,h=HAND,p=SA;if(a>2200){p=600;a=(t-TAKT)%600;h=Math.floor((t-TAKT)/600)&1}return a<Math.min(170,p*.4)?h*2+1:(h^1)*2}      // getroffen, dann holt die andere Hand aus
+ this.szene=function(f){SZENE=f||null};      // Lied mit eigener Szene (barde-vogel.js): f(E, Mundbild) setzt E und gibt es zurück oder null, siehe barde.js
  this.haende=function(h){HA=h||null;SART=-1};      // BD20: Bogen mit dem neuen Instrument, null = gewohnt
  function bildNr(){var k=(HA||DATEN).col[E[0]];return k[0]+Math.min(k[1]-1,E[1])}
  function figurMalen(g,x,y){var d=HA||DATEN[wer],s=DATEN.sk,i=bildNr(),w=d.cw,h=d.ch,sp=DATEN.spalten;g.drawImage(HA?HA.bogen:I.bogen,(i%sp)*w*s,Math.floor(i/sp)*h*s,w*s,h*s,x-d.ax,y-d.ay,w,h)}
@@ -123,6 +124,7 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
   if(Z.d&&t-Z.t>=Z.d||t<Z.t)setze(grund(),0);else if(!Z.d&&(n==='sitzen'||n==='schlafen')&&t-AUSSEN>=60000&&nacht()&&n!=='schlafen')setze('schlafen',0);
   selbst(t);n=Z.n;bildVon(n,t-Z.t,Z.d,mundBild(mundJetzt(t,n)),n==='spielen'||n==='singen'?schlagJetzt(t):0,ARTEN[ART],E);
   var gr=root.L4BARDEHAENDE?root.L4BARDEHAENDE.griff(wer,t):null;if(gr!=null&&HA){E[0]='greifen';E[1]=gr}else gr=null;
+  if(SZENE&&gr==null&&n!=='schlafen')SZENE(E,mundBild(mundJetzt(t,n)));
   var p=(HA||DATEN[wer]).p[bildNr()],tief=gr==null&&n==='schlafen'&&t-Z.t>NICK,u=tief?((t-Z.t-NICK)%3600)/3600:0;
   if(tief&&RUHE>12&&Math.abs(KX[N-1]-p.k[0])<.01&&Math.abs(KY[N-1]-p.k[1])<.01){      // liegt alles still: ein Atemzug als fertiger Streifen, jedes Bild wird beim ersten Mal gemalt und dann nur noch gezeigt
    var f=Math.floor(u*SF),bx=(f%6)*SW*2,by=Math.floor(f/6)*SH*2;if(!SBILD)SBILD=L4._leinwand(SW*12,SH*2*Math.ceil(SF/6));

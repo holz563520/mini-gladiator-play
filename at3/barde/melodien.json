@@ -140,6 +140,18 @@
     {"toene": [[62,57,57,60],[57,60,57,57]], "akkorde": ["Dm","F"]},
     {"toene": [[60,57,55,57],[53,52,50,50]], "akkorde": ["C","Dm"]}
    ]},
+  "vogel": {"name":"Hymn to a Bird","stil":"vogel","bpm":118,"vorspiel":"C G","hoechstens":58,
+   "strophe": [
+    {"toene": [[60,64,67,64],[69,67,65,65]], "akkorde": ["C","F"]},
+    {"toene": [[69,67,64,60],[62,65,67,67]], "akkorde": ["Am","G"]},
+    {"toene": [[69,69,65,65],[67,65,64,64]], "akkorde": ["F","C"]},
+    {"toene": [[65,64,62,65],[67,67,71,71]], "akkorde": ["Dm","G"]},
+    {"toene": [[60,60,60,60],[62,62,67,67]], "akkorde": ["Am","G"]},
+    {"toene": [[67,67,71,71],[72,71,72,72]], "akkorde": ["G","C"]}],
+   "refrain": [
+    {"toene": [[72,71,67,64],[69,71,72,72]], "akkorde": ["C","Am"]},
+    {"toene": [[69,69,72,69],[71,69,74,74]], "akkorde": ["F","G"], "danach":"G G"}
+   ]},
   "western": {"name": "Western, the Long Stare", "bpm": 86, "stil": "western", "vorspiel": "Am Am", "hoechstens": 58,
    "strophe": [
     {"toene": [[57,60,59,57],[55,57,52,52]], "akkorde": ["Am","Em"]},

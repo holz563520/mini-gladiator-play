@@ -16,6 +16,7 @@
 //   Lieder für mehrere werden schon 30 s vor dem Auftritt gerechnet. lage() dazu wer (Kennungen der laufenden Zeile). Ohne Trio, Liederbuch oder mit ?bd13=0 singt Tullius allein wie in BD5.
 // Zufallsereignis (BD25): selten kommt Doktor Hirnhammer, lässt sie nach seinem Kommando spielen, rappt und tanzt Breakdance (Lied „freestyle“, wer 'M', Bild L4DOKTANZ). Nur wenn der letzte Kampf schon besungen ist, nie abends, nie nach einem Todesfall. ?bd25=0 aus.
 // Zufallsereignis „Canis Cantor“: abends, nur mit eingeschalteter Stimme und höchstens einmal am Tag, kommt statt des nächsten Lieds ein Hund und jault eine Opernarie mit (fertiger Ton, Bild und Ablauf in ludus/hundelied.js). Nie vor einem neuen Kampflied oder nach einem Todesfall. Phase „hund“. ?hundelied=0 aus.
+// Lied mit eigener Szene (SZENEN): „noblebird“ hat den Vogel aus ludus/barde-vogel.js. Geladen erst, wenn es drankommt, geführt nach Zeile und Schlag, nur wenn Tullius selbst singt. ?bdvogel=0 aus.
 // Leistung: gesungen wird in der Bildschleife (nur dann läuft sie), sonst zweimal je Sekunde ein kurzer Blick. Nichts im Spielstand. Texte: sprache/barde-en.json „auftritt“. Notausschalter ?bd5=0, ?bd=0.
 (function(root){
 'use strict';
@@ -30,7 +31,9 @@ function waehle(L,mal,zuletzt){var k=letzterKampf(L),K,n=0;if(k&&!mal[k.id])retu
  K=(L||[]).filter(function(m){return!(m.art==='langeweile'&&m.nr<n)&&m.nr!==zuletzt&&(mal[m.id]||0)<MAL});
  K.sort(function(a,b){return(mal[a.id]||0)-(mal[b.id]||0)||(k===b?1:0)-(k===a?1:0)||rang(a)-rang(b)||b.nr-a.nr});return K[0]||null}
 // Zeitplan eines Lieds ohne Ton (ms): ein Takt Vorspiel, dann Zeile an Zeile
-function plan(l){var s=60000/(l.bpm||100),t=4*s,Z=l.zeilen.map(function(z){var a=t;t+=(z.takte||2)*4*s;return{ab:a,bis:t,s:z.schlag.map(function(b){return a+b*s}),v:z.silben}});return{s:s,z:Z,dauer:t}}
+// Ohne Ton braucht auch die Szene ihre Zeit: NACH = zusätzliche Takte nach einer Zeile (mit Ton stehen sie im Klangstil)
+var NACH={noblebird:{5:2,7:1}};
+function plan(l){var s=60000/(l.bpm||100),t=4*s,N=l.zeilen.length===8&&NACH[l.id]||{},Z=l.zeilen.map(function(z,i){var a=t;t+=((z.takte||2)+(N[i]||0))*4*s;return{ab:a,bis:t,s:z.schlag.map(function(b){return a+b*s}),v:z.silben}});return{s:s,z:Z,dauer:t}}
 function weit(x){return/[ao]/.test(x)?1:/[eiy]/.test(x)?.5:.35}
 function stelle(P,t){var R={zeile:-1,silbe:-1,mund:0,schlagNr:t<0?0:Math.floor(t/P.s)+1,schlag:0,ende:t>=P.dauer},i,b=(R.schlagNr-1)%4;R.schlag=b===0?1:b===2?.7:.45;
  if(R.ende){R.zeile=P.z.length-1;return R}for(i=0;i<P.z.length&&P.z[i].ab<=t;i++)R.zeile=i;if(R.zeile<0)return R;
@@ -49,8 +52,8 @@ function programm(o,r){var m=waehle(o.L,o.mal,o.zuletzt),neu=!!m&&!o.mal[m.id],n
 // Wer singt ein Lied über eine Meldung? Kleine Ereignisse auch einmal ein anderer, aber nie eines über Tullius' Laute
 function wer(n,m,l,r){if(n>2)return'TGD';if(n===2)return r()<.5?'TG':'TD';if(kampf(m)||eigenerTot(m)||l.zeilen.some(function(z){return/\b(strings?|lute|widow)\b/i.test(z.text)}))return'T';return r()<.3?r()<.5?'G':'D':'T'}
 function saenger(l){return ALLE.filter(function(k){return l.zeilen.some(function(z){return(z.wer||['T']).indexOf(k)>=0})})}
-// Verpasste Einsätze: ein Einsatz = aufeinanderfolgende Zeilen mit Dormius in gleicher Besetzung → {lied: Kopie mit den anderen in seinen Zeilen, aus: {Zeile: 1}}. Nie allein, nie bei ernsten Liedern und Trauer, nie in den Geschichten der Mönche (BD18b, dort zählt jede Antwort), nie bei freien (dort hat jede Zeile eigene Noten)
-function verschlafe(l,r){var S=saenger(l),andere=S.filter(function(k){return k!=='D'}),aus={},n=0,weg=false,vor='';if(S.indexOf('D')<0||!andere.length||l.ernst||l.frei||l.melodie==='trauer'||/^(satz|wild)-/.test(l.melodie)||/^choral-(loeffel|gebote|fasten|wunder|beichte)$/.test(l.melodie))return{lied:l,aus:aus,n:0};
+// Verpasste Einsätze: ein Einsatz = aufeinanderfolgende Zeilen mit Dormius in gleicher Besetzung → {lied: Kopie mit den anderen in seinen Zeilen, aus: {Zeile: 1}}. Nie allein, nie bei ernsten Liedern und Trauer, nie in den Geschichten der Mönche (BD18b, dort zählt jede Antwort), nie in einer Szene (NACH), nie bei freien (dort hat jede Zeile eigene Noten)
+function verschlafe(l,r){var S=saenger(l),andere=S.filter(function(k){return k!=='D'}),aus={},n=0,weg=false,vor='';if(S.indexOf('D')<0||!andere.length||l.ernst||l.frei||NACH[l.id]||l.melodie==='trauer'||/^(satz|wild)-/.test(l.melodie)||/^choral-(loeffel|gebote|fasten|wunder|beichte)$/.test(l.melodie))return{lied:l,aus:aus,n:0};
  var Z=l.zeilen.map(function(z,i){var k=z.wer.join('');if(z.wer.indexOf('D')<0){vor='';weg=false;return z}if(k!==vor){vor=k;weg=r()<VERSCHLAFEN;if(weg)n++}if(!weg)return z;aus[i]=1;var y={},q;for(q in z)y[q]=z[q];y.wer=z.wer.length>1?z.wer.filter(function(w){return w!=='D'}):andere.slice();y.art=y.wer.length>1?'zusammen':z.art==='ruf'?'ruf':'solo';return y});
  if(!n)return{lied:l,aus:aus,n:0};var neu={},k;for(k in l)neu[k]=l[k];neu.zeilen=Z;return{lied:neu,aus:aus,n:n}}
 // Lage für das Liederbuch: nur was in den Meldungen steht. gold null = unbekannt, heute = Tag
@@ -160,7 +163,12 @@ function werkzeug(A){var T=root.L4BARDETRIO,w=werkzeugVon(A),t={},k;if(!T||!REP)
 var WZ='';
 // Der Medicus kommt, während sie stimmen
 function doktor(sofort){if(root.L4DOKTANZ)DOK=root.L4DOKTANZ;if(DOK){DOK.komm(sofort);return}skript('../ludus/doktor-tanz.js','L4DOKTANZ').then(function(d){DOK=d||null;if(DOK&&Z.auf&&Z.auf.medicus&&(Z.ph==='stimmen'||Z.ph==='singen'))DOK.komm(sofort)},function(){})}
-function abbau(){var A=Z.auf;if(!A||A.weg)return;A.weg=true;if(A.medicus&&DOK)DOK.geh();if(Z.ph!=='bogen')werkzeug(null);stumm();['G','D'].forEach(function(k){if(A.band.indexOf(k)>=0&&!schlaeft(k))stelleHin(k,'sitzen')})}
+// Lied mit eigener Szene: laden, je Bild führen, danach aufräumen
+var SZENEN={noblebird:['../ludus/barde-vogel.js','L4BARDEVOGEL']},SZ=null;
+function szene(l,A){var s=SZENEN[l.id];SZ=null;if(!s||!A||l.zeilen.length!==8||A.band.indexOf('T')<0||!B.szene||/[?&]bdvogel=0(?![0-9])/.test(root.location.search||''))return;skript(s[0],s[1]).then(function(m){if(m&&Z.lied===l)return m.laden().then(function(ok){if(ok&&Z.lied===l&&(Z.ph==='stimmen'||Z.ph==='singen'))SZ=m})},function(){})}
+function szeneFuehren(t,l){var P=Z.P;if(!Z.ton&&!P.z0)P.z0=P.z.map(function(z){return z.ab/1000});SZ.fuehre(Z.ton?{t:l.t,z0:l.zeile0,bpm:l.bpm,mund:l.mund}:{t:(t-Z.start)/1000,z0:P.z0,bpm:60000/P.s,mund:l.mund})}
+function szeneWeg(ende){if(!SZ)return;if(ende)SZ.ende();else{SZ.weg();SZ=null}}
+function abbau(){var A=Z.auf;if(!A||A.weg)return;A.weg=true;if(A.medicus&&DOK)DOK.geh();szeneWeg(Z.ph==='bogen');if(Z.ph!=='bogen')werkzeug(null);stumm();['G','D'].forEach(function(k){if(A.band.indexOf(k)>=0&&!schlaeft(k))stelleHin(k,'sitzen')})}
 // Vorher schon wählen und rechnen lassen, damit niemand minutenlang stimmt
 function vorbereiten(wunsch){VOR=auftritt(null,wunsch)||null;if(VOR&&VOR.auf.werkzeug&&root.L4BARDEHAENDE)root.L4BARDEHAENDE.lade(werkzeugVon(VOR.auf));if(!VOR||VOR.auf.band.join()==='T'&&!wunsch||!stimme())return null;var v=VOR;return skript('gesang.js','AT3GESANG').then(function(G){if(v===VOR&&G&&G.ein(spiel().ton()))return G.bereite(v.lied,seed())}).catch(function(){})}
 // Für den Lieder-Editor (editor.html): genau dieses Lied, dieselbe Regie. o = {ab: Zeile, sofort: ohne langes Stimmen, verschlafen: Dormius darf Einsätze verpassen, zu: {G: -1}} (Nebenrollen wie in nebenrollen). false = noch nicht geladen. Danach schweig(), sonst singt er nach der Pause selbst weiter
@@ -175,7 +183,7 @@ function stimmen(t){var m,ab=0,r=REST,l,A=null,F=null,neu=false;REST=null;
  else{m=WUNSCH||waehle(DAT&&DAT.L,MAL_,ZULETZT);if(r&&!WUNSCH&&t-r.t<120000){m=r.m;ab=r.zeile}WUNSCH=null;if(!m)m=ohneAnlass();l=gedicht(m);if(!l){pause(t);return}}
  Z.m=m;Z.lied=l;Z.auf=A;Z.P=plan(l);Z.ab=Math.max(0,ab);Z.ton=false;phase('stimmen',t);Z.runde=t;Z.gestimmt=0;
  if(A)bereitmachen(A);else B.haltung('stimmen',STIMMEN);
- if(A&&A.medicus)doktor(false);
+ if(A&&A.medicus)doktor(false);szeneWeg();szene(l,A);
  var z=Z.bereit={ok:null};if(!stimme()){z.ok=false;return}
  skript('gesang.js','AT3GESANG').then(function(G){if(z!==Z.bereit)return;if(!G||!G.ein(spiel().ton()))throw new Error('ton');
   if(A&&G.ton){LAUT=-1;lautstellen();G.ton('stimmen-'+A.band[0],.6);A.band.slice(1).forEach(function(k){G.ton('stimmen-'+k,0)});if(A.band.length===2)G.ton('schnarchen',0)}      // Lautstärke 0 = nur vorrechnen
@@ -189,7 +197,7 @@ function anfangen(t){var G=root.AT3GESANG;Z.zeile=-2;Z.nr=0;LAUT=-1;Z.zu=0;Z.hie
  Z.start=t-(Z.ab?Z.P.z[Z.ab].ab-4*Z.P.s:0);phase('singen',t);Z.nurT=!!(Z.ton&&G.zustand().nurTullius);if(Z.auf)aufstellen(-1);else B.haltung('singen',0);M.lieder++;schleife()}
 function lautstellen(){var v=lautJetzt();if(Math.abs(v-LAUT)>.02){LAUT=v;root.AT3GESANG.laut(v)}}
 function stand(t){return Z.ton?root.AT3GESANG.lage():stelle(Z.P,t-Z.start)}
-function zeige(t,l){var z=Z.lied.zeilen[l.zeile];if(!z||KARTE)return;var ms=Z.ton?z.takte*2800:Math.max(400,Z.P.z[l.zeile].bis-(t-Z.start));redet(Z.auf?werJetzt(l.zeile):['T'],z.text,ms+250);Z.offen=true}
+function zeige(t,l){var z=Z.lied.zeilen[l.zeile];if(!z||KARTE)return;var ms=Z.ton?z.takte*2800:Math.max(400,(NACH[Z.lied.id]?Z.P.z[l.zeile].ab+8*Z.P.s:Z.P.z[l.zeile].bis)-(t-Z.start));redet(Z.auf?werJetzt(l.zeile):['T'],z.text,ms+250);Z.offen=true}
 function fuehre(t,halt){var l=stand(t);if(!l||l.ende){if(!halt){if(Z.zeile>=Z.lied.zeilen.length-1)fertig(t);else{unterbrich(t);NAECHST=t+WIEDER}}return false}
  if(Z.ab&&!Z.ton&&l.zeile<Z.ab)l.zeile=l.silbe=-1,l.mund=0;      // Wiedereinstieg: ein Takt Vorspiel statt der Zeile davor
  if(l.zeile!==Z.zeile){Z.zeile=l.zeile;if(Z.auf&&!halt)aufstellen(l.zeile);if(l.zeile>=0&&!halt){zeige(t,l);if(Z.auf)schnarcht(l.zeile)}}
@@ -199,7 +207,7 @@ function fertig(t){var id=Z.m.id,A=Z.auf;MAL_[id]=(MAL_[id]||0)+1;if(!Z.m.eigen)
  if(A){abbau();var da=A.band.indexOf('T')>=0;if(da)B.haltung('verbeugen');if(A.verpasst){figur('D').haltung('wecken');sag('verschlafen',2600,'D');return}if(!da)return}else B.haltung('verbeugen');
  sag(Math.random()<.5&&niemand()?'leererPlatz':'danach',2600)}
 // Mund und Hand je Musiker (schweigt ein Instrument länger, ruhen die Hände): mit Ton aus AT3GESANG, sonst nach dem Zeitplan (Tullius und die Harfe auf jeden Schlag, der Kessel auf eins und drei)
-function bewege(t,l){var A=Z.auf,W=l.zeile<0?[]:werJetzt(l.zeile),i,k,v,s,h,neu=l.schlagNr!==Z.nr;Z.nr=l.schlagNr;
+function bewege(t,l){var A=Z.auf,W=l.zeile<0?[]:werJetzt(l.zeile),i,k,v,s,h,neu=l.schlagNr!==Z.nr;Z.nr=l.schlagNr;if(SZ)szeneFuehren(t,l);
  if(A.medicus&&DOK)DOK.fuehre(Z.ton?(l.t-.06)*Z.lied.bpm/60:(t-Z.start)/Z.P.s-4,Z.lied.tanz,Z.ton&&l.stimmen?l.stimmen.M||0:W.indexOf('M')<0?0:l.mund,Z.ton&&l.schlaege?l.schlaege.M||0:null);
  for(i=0;i<3;i++){k=ALLE[i];v=Z.ton&&l.stimmen?l.stimmen[k]:W.indexOf(k)<0?0:l.mund;if(v>.15&&k!=='T'&&W.indexOf(k)<0&&figur(k).lage().haltung==='spielen')stelleHin(k,'singen');figur(k).mund(v);      // ein Ton darf in die nächste Zeile hineinklingen (satz-…)
   if(A.spielt.indexOf(k)<0||k==='D'&&A.aus[l.zeile])continue;
@@ -213,7 +221,7 @@ function niemand(){var F=L4.figuren(),i,j;for(i=0;i<F.length;i++)if(F[i].id!=='b
 function abbrechen(t){M.abbruch++;Z.bis=t+(Z.ton?root.AT3GESANG.stopp()*1000:restTakt(Z.P,t-Z.start));phase('ende',t);schleife()}
 // Fenster auf, Feld weg: rasch ausblenden und die Stelle merken
 function unterbrich(t){if(Z.ph==='singen'){var l=stand(t);REST={m:Z.m,zeile:Math.max(Z.ab,l&&!l.ende?l.zeile:Z.zeile,0),t:t,lied:Z.lied,auf:Z.auf};if(Z.ton){var G=root.AT3GESANG;G.laut(0);LAUT=-1;setTimeout(function(){if(Z.ph!=='singen')G.stopp(true)},D.hidden?0:450)}}
- else if(Z.ph==='stimmen'){Z.bereit=null;if(Z.ab)REST={m:Z.m,zeile:Z.ab,t:t,lied:Z.lied,auf:Z.auf}}else if(Z.ph==='hund'){if(HL)HL.stopp();phase('pause',t);return}VOR=null;abbau();B.mund(0);B.blase('');B.haltung('stehen',0);phase('pause',t)}
+ else if(Z.ph==='stimmen'){Z.bereit=null;if(Z.ab)REST={m:Z.m,zeile:Z.ab,t:t,lied:Z.lied,auf:Z.auf}}else if(Z.ph==='hund'){if(HL)HL.stopp();phase('pause',t);return}VOR=null;abbau();szeneWeg();B.mund(0);B.blase('');B.haltung('stehen',0);phase('pause',t)}
 
 function schritt(t){var g=hindernis();M.grund=g;
  if(schweigt()&&!WUNSCH&&!g)g='schweigt';else if(STUMM!=null&&STUMM!==heute())STUMM=null;

@@ -8,6 +8,7 @@
 //   wischen, schlafen, angeln (BD7). Ohne Dauer: stehen, singen und schlafen bleiben, die übrigen laufen einmal; danach steht er, nachts schläft er.
 // · Solange niemand die Schnittstelle benutzt (60 s Ruhe), vertreibt er sich selbst die Zeit: stimmen, meckern, verbeugen, ein Spruch. Gesungen wird erst mit BD5.
 // · Leistung: je Bild ein drawImage für ihn und eines je Kettenglied (ein eigenes Kettenbild war gemessen doppelt so teuer), liegt die Kette still, ruht auch ihre Rechnung, keine Objekte je Bild; außerhalb des Bildausschnitts wird nichts gerechnet (alles läuft in male). Rund 5 MB, einmal geladen.
+// · szene(f): Für ein Lied mit eigener Szene (barde-vogel.js) bestimmt f(E, Mundbild, Schlagbild) das Bild, solange er singt: setzt E = [Reihe, Bild, Schritt] und gibt den Bogen {bogen, col, p, …} zurück oder null (dann wie gewohnt). szene(null) stellt alles zurück.
 // Nichts im Spielstand. Notausschalter ?bd3=0, ?bd=0. Texte: sprache/barde-en.json.
 (function(root){
 'use strict';
@@ -92,8 +93,8 @@ function gliederMalen(){return bild(40,5,2,function(g){for(var q=0;q<4;q++)for(v
 var Z={n:'stehen',t:0,d:0},E=['stehen',0,0],MUND=0,MT=-1e9,ST=-1e9,SA=600,SK=0,AUSSEN=-1e9,NAECHST=0,SPRICHT=-1e9,TAKT=0;
 // BD7: h = Haltung statt „meckern“, o = {breit, bei} der Sprechblase.
 // TD6 (diebleben.js): Er reißt mitten im Lied ab. Der Auftritt (BD5) läuft im Stillen weiter; was er in dieser Zeit verlangt, gilt erst danach. Mit Ton oder nachts: false, dann lässt er sich nicht stören
-var RISS=0,RN='stehen',RD=0;
-function reisst(ms,s,h,o){var t=jetzt(),A=root.AT3AUFTRITT,l=A&&A.lage&&A.lage();if(!BOGEN||RISS||nacht()||l&&l.ton)return false;RN=Z.n==='schlafen'?'stehen':Z.n;RD=0;ms=Math.max(2200,ms||5200);AUSSEN=MT=t;MUND=0;setze(h&&DAUER[h]?h:'meckern',ms);if(s)sage(s,h?ms-150:ms-900,o);RISS=t+ms;return true}
+var RISS=0,RN='stehen',RD=0,SZENE=null;
+function reisst(ms,s,h,o){var t=jetzt(),A=root.AT3AUFTRITT,l=A&&A.lage&&A.lage();if(!BOGEN||RISS||SZENE||nacht()||l&&l.ton)return false;RN=Z.n==='schlafen'?'stehen':Z.n;RD=0;ms=Math.max(2200,ms||5200);AUSSEN=MT=t;MUND=0;setze(h&&DAUER[h]?h:'meckern',ms);if(s)sage(s,h?ms-150:ms-900,o);RISS=t+ms;return true}
 function rissEnde(t){if(t<RISS&&t>RISS-60000)return;RISS=0;AUSSEN=t;setze(RN,RD||null)}
 function setze(n,d){var t=jetzt();if(n==='meckern'||Z.n!==n)KSTOSS=Math.max(KSTOSS,.4);Z.n=n;Z.t=t;Z.d=d==null?DAUER[n]:Math.max(0,+d||0);if(n==='meckern'&&Z.d<2000)Z.d=2000;TAKT=t;L4.neuZeichnen()}
 function grund(){return nacht()?'schlafen':'stehen'}
@@ -116,8 +117,8 @@ function male(g){if(!BOGEN){R(g,ORT.x-11,ORT.y-1,22,3,'rgba(20,16,10,.28)');retu
  if(Z.d&&t-Z.t>=Z.d||t<Z.t)setze(grund(),0);else if(!Z.d&&(n==='stehen'||n==='schlafen')&&t-AUSSEN>=(n==='stehen'?60000:8000)&&n!==grund())setze(grund(),0);
  selbst(t);n=Z.n;var m=mundBild(mundJetzt(t,n));bildVon(n,t-Z.t,Z.d,m,n==='singen'?schlagJetzt(t):0,E);
  var gr=root.L4BARDEHAENDE?root.L4BARDEHAENDE.griff('T',t):null;if(gr!=null&&HA){E[0]='greifen';E[1]=gr;E[2]=0}      // BD20: Handgriff beim Wechsel, HA ist der Bogen mit dem neuen Instrument
- var d=HA||DATEN,k=d.col[E[0]],i=k[0]+Math.min(k[1]-1,E[1]),s=d.sk,w=d.cw,h=d.ch,p=d.p[i],x=ORT.x+E[2];      // E[2] auf halbe Weltpunkte: der Bogen hat zwei Bildpunkte je Weltpunkt
- x=Math.round(x*2)/2;g.drawImage(HA?HA.bogen:BOGEN,(i%d.spalten)*w*s,Math.floor(i/d.spalten)*h*s,w*s,h*s,x-d.ax,ORT.y-d.ay,w,h);
+ var sz=SZENE&&n==='singen'&&!RISS?SZENE(E,m,schlagJetzt(t)):null,d=sz||HA||DATEN,k=d.col[E[0]],i=k[0]+Math.min(k[1]-1,E[1]),s=d.sk,w=d.cw,h=d.ch,p=d.p[i],x=ORT.x+E[2];      // E[2] auf halbe Weltpunkte: der Bogen hat zwei Bildpunkte je Weltpunkt
+ x=Math.round(x*2)/2;g.drawImage(sz?sz.bogen:HA?HA.bogen:BOGEN,(i%d.spalten)*w*s,Math.floor(i/d.spalten)*h*s,w*s,h*s,x-d.ax,ORT.y-d.ay,w,h);
  ketteMalen(g,t,p.k[0]+x-ORT.x,p.k[1]);
  if(n==='schlafen'){for(var j=0;j<3;j++){var u=((t-Z.t)/3600+j/3)%1,a=u<.15?u/.15:u>.75?(1-u)/.25:1,q=.8+u*.8,zx=ORT.x-13-u*14+Math.sin(u*7+j)*2,zy=ORT.y-52-u*22;g.globalAlpha=Math.max(0,a);for(var o=0;o<2;o++){var e=o?0:.35;g.fillStyle=o?'#f3ead0':O;for(var z=0;z<ZZZ.length;z+=3)g.fillRect(zx+ZZZ[z]*q-e,zy+ZZZ[z+1]*q-e,ZZZ[z+2]*q+2*e,q+2*e)}}g.globalAlpha=1}
  t0=root.performance.now()-t0;MESS.bilder++;MESS.ms+=(t0-MESS.ms)/Math.min(MESS.bilder,120);if(t0>MESS.max)MESS.max=t0}
@@ -134,7 +135,7 @@ function aufstellen(){var P=bild(PW,PH,1,pfahlMalen),S=scheinMalen(),i;GLIEDER=g
  MESS.bytes=(P.width*P.height+S.width*S.height+BOGEN.width*BOGEN.height+4*TW*TH*4)*4;MESS.bereit=true;setze(grund(),0);AUSSEN=-1e9}
 // BD8 ersetzt das durch die Karte; bis dahin ein Spruch
 function antippen(){var n=Z.n==='schlafen'?'schlafen':'stehen';sage(spruch(n),3200);return true}
-var API=root.L4BARDE={AUSSEHEN:AUSSEHEN,ort:ORT,topf:TOPF,zuhoerer:ZUHOERER,haltung:haltung,mund:mund,schlag:schlag,blase:blase,reisst:reisst,fuellung:fuellung,tippen:antippen,haende:function(h){HA=h||null},texte:function(){return TX},
+var API=root.L4BARDE={AUSSEHEN:AUSSEHEN,ort:ORT,topf:TOPF,zuhoerer:ZUHOERER,haltung:haltung,mund:mund,schlag:schlag,blase:blase,reisst:reisst,fuellung:fuellung,tippen:antippen,haende:function(h){HA=h||null},szene:function(f){SZENE=f||null},texte:function(){return TX},
  lage:function(){return{haltung:Z.n,bild:E[1],reihe:E[0],vor:E[2],fuellung:FUELL,nacht:nacht()}},mess:MESS,
  _zeit:function(t){ZEIT=t;return ZEIT},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT},_kette:function(){var s=0;for(var i=1;i<KETTE;i++)s+=Math.hypot(KX[i]-KX[i-1],KY[i]-KY[i-1]);return{laenge:s,x:Array.from(KX),y:Array.from(KY),max:(KETTE-1)*GLIED}}};
 function json(u){return root.fetch(u+Q).then(function(r){if(!r.ok)throw Error(u+' '+r.status);return r.json()})}

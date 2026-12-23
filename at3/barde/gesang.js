@@ -8,7 +8,7 @@
 //                                    bereite(lied, seed, {gast:<Kennung>}) oder lied.gast (BG4): Der Boss singt alles, was sonst Tullius singt; der spielt nur noch.
 //   AT3GESANG.spiele(ab)             zuletzt vorbereitetes Lied ab Zeile ab (0 = mit Vorspiel). Läuft noch eins, endet es erst am Taktende. true/false.
 //   AT3GESANG.stopp()                am Taktende ausblenden, gibt die Sekunden bis zur Stille zurück. stopp(true) sofort.
-//   AT3GESANG.lage()                 {zeile, silbe, mund 0–1, schlag 0–1, ende}; dazu t, dauer, text (Silbe), schlagNr (zählt jeden Anschlag), kette 0–1.
+//   AT3GESANG.lage()                 {zeile, silbe, mund 0–1, schlag 0–1, ende}; dazu t, dauer, text (Silbe), bpm und zeile0 (Anfang jeder Zeile in s) des laufenden Lieds, schlagNr (zählt jeden Anschlag), kette 0–1.
 //                                    zeile -1 im Vorspiel, silbe -1 vor dem ersten Ton. ende:true, wenn es vorbei ist; null, wenn noch nie etwas lief.
 //                                    Dazu stimmen:{T,G,D} (Mund 0–1 je Sänger) und schlaege:{T,G,D} (Anschlag 0–1: Laute, Kessel, Harfe). mund ist der weiteste der drei.
 //                                    Mit Gast dazu gast:{id, mund 0–1}, stimmen.T bleibt dann 0 (Tullius singt nicht). Ohne Gast fehlt das Feld.
@@ -22,7 +22,7 @@
 // Zu langsam: rechnet das Gerät länger als es singt, lehnt bereite() ab und bleibt für diese Sitzung dabei. Notausschalter ?bd=0, ?bd4=0. Nur ohne Gäste: ?bg=0, ?bg4=0 (dann singt Tullius selbst).
 (function(){
 'use strict';
-var V='f6caba1a', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
+var V='4cbc9026', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
 var hier=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
 var AUS=/[?&]bd4?=0(&|$)/.test(location.search||'');
 var OHNE=/[?&]bg4?=0(&|$)/.test(location.search||'');
@@ -147,7 +147,7 @@ function lage(){var R=lageT(),A=jetzt,g;if(!R||!A)return R;if(A.davor&&!A.davor.
 function lageT(){var A=jetzt;if(!A)return null;if(A.davor&&!A.davor.vorbei&&ctx.currentTime<A.davor.bis)A=A.davor;var K=A.L.kopf;
  if(A.vorbei||ctx.currentTime>=A.bis)return{zeile:K.start.length-1,silbe:-1,mund:0,schlag:0,kette:0,schlagNr:0,ende:true,t:K.dauer,dauer:K.dauer,text:'',stimmen:null3(),schlaege:null3()};
  // Was man jetzt hört, wurde etwas früher abgeschickt (Bluetooth, Handy)
- var t=ctx.currentTime-Math.min(.3,ctx.outputLatency||0),R={zeile:-1,silbe:-1,mund:0,schlag:0,kette:0,schlagNr:0,ende:false,t:0,dauer:K.dauer,text:'',stimmen:null3(),schlaege:null3()};
+ var t=ctx.currentTime-Math.min(.3,ctx.outputLatency||0),R={zeile:-1,silbe:-1,mund:0,schlag:0,kette:0,schlagNr:0,ende:false,t:0,dauer:K.dauer,text:'',stimmen:null3(),schlaege:null3(),bpm:K.bpm,zeile0:K.zeile0};
  if(t<A.at[A.erstes])return R;
  var P=liedzeit(A,t),z=P.t,s=A.L.stuecke[P.k],i,a,n;R.t=z;
  if(z>=K.zeile0[P.k]-.02)R.zeile=P.k;else R.zeile=P.k-1;
