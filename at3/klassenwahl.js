@@ -43,9 +43,9 @@ function schaetzen(e,id){if(!bekannt(id)){[].forEach.call(e.querySelectorAll('[d
  K.glaDaten({person:id}).then(function(r){if(!r||!r.g)return null;return s.lf.anschluss().then(function(KA){return KA.karten({lot:[r.g],ohneBild:true},'',s.lf.V)})}).then(function(x){if(!x)return;(x.bilder||[]).forEach(function(b){if(b&&b.close)b.close()});
   var k=x.karten&&x.karten[0];stat.schaetzMs=root.performance.now()-t0;if(!k||!e.isConnected||!bekannt(id))return;k.klassen.forEach(function(c){var z=e.querySelector('[data-klwr="'+c.rolle+'"]');if(z)z.textContent=t('wert',{a:c.ist,b:c.pot})+(k.best===c.rolle?' · '+t('beste'):'')})}).catch(function(x){if(root.console)console.warn('UG5a rating:',x)})}
 function wechseln(e,id,r){var K=kern();if(!K)return;var q0=(quittung()||{}).n|0,t0=root.performance.now();[].forEach.call(e.querySelectorAll('button'),function(b){b.disabled=true});
- K.befehl('glaKlasse',{pid:id,klasse:r});
+ var GM=root.AT3MANN,vor=GM&&GM.vorher(id);K.befehl('glaKlasse',{pid:id,klasse:r});      // GM2: Undo
  (function warte(){if(!e.isConnected)return;var q=quittung();
-  if(q&&q.n>q0&&q.id===id){if(q.ok){stat.wechsel++;var L=TX.klassen[r].danke;zu(e,id,L[Math.floor(Math.random()*L.length)]+(q.ab?' '+t(q.ab===1?'ab1':'ab',{n:q.ab}):'')+' '+t('neu.'+r))}else auf(e,id,t('nein.'+q.grund));return}
+  if(q&&q.n>q0&&q.id===id){if(q.ok){stat.wechsel++;if(vor)GM.geaendert('klasse',vor);var L=TX.klassen[r].danke;zu(e,id,L[Math.floor(Math.random()*L.length)]+(q.ab?' '+t(q.ab===1?'ab1':'ab',{n:q.ab}):'')+' '+t('neu.'+r))}else auf(e,id,t('nein.'+q.grund));return}
   if(root.performance.now()-t0>FRIST){auf(e,id,t('nein.zeit'));return}root.setTimeout(warte,120)})()}
 root.AT3KLASSE={zeile:zeile,stat:stat,texte:function(){return TX}};
 })(typeof self!=='undefined'?self:this);

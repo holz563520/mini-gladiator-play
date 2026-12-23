@@ -97,8 +97,8 @@ function css(){if(D.getElementById('kh2Css'))return;var e=D.createElement('style
 function lage(p){return p.u?p.ua?'dran':p.ruht||p.bett?'bett':'wartet':'fertig'}
 function zeile(id,karte){var p=per(id);if(!p)return Promise.resolve();return texte().then(function(){p=per(id);var L=root.L4LEUTE;if(!p||!karte||karte.hidden||karte.dataset.id!==''||L&&L.mess&&L.mess.karte!==id)return;css();
   var e=karte.querySelector('.asz');if(!e){e=D.createElement('div');e.className='asz';var q=karte.querySelector('p');if(q&&q.parentNode===karte)karte.insertBefore(e,q.nextSibling);else karte.appendChild(e)}
-  var l=lage(p);ZEILE={id:id,l:l};e.innerHTML='<div class="aszz"><span>'+esc(t('zeile.'+(p.u&&p.u!==1?'teil':l==='fertig'?'fertig':'alles')))+'</span>'+(p.u===1?'':'<button class="knopf klein" data-as="auf">'+esc(t('zeigen'))+'</button>')+'</div>'+
-   (p.u?'<p class="leise" role="status">'+esc(t('lage.'+l,{n:vor(p)},id))+'</p>':'');var b=e.querySelector('[data-as]');if(b)b.onclick=function(){ergebnis(id)}},function(x){if(root.console)console.warn('KH2 texts:',x)})}
+  var l=lage(p);ZEILE={id:id,l:l,k:karte};e.innerHTML='<div class="aszz"><span>'+esc(t('zeile.'+(p.u&&p.u!==1?'teil':l==='fertig'?'fertig':'alles')))+'</span>'+(p.u===1?'':'<button class="knopf klein" data-as="auf">'+esc(t('zeigen'))+'</button>')+'</div>'+
+   (p.u?'<p class="leise" role="status">'+esc(t('lage.'+l,{n:vor(p)},id))+'</p>':'');var b=e.querySelector('[data-as]');if(b)b.onclick=function(){var GM=root.AT3MANN;if(!GM||!GM.unter('ergebnis'))ergebnis(id)}},function(x){if(root.console)console.warn('KH2 texts:',x)})}
 function zahl(v){return(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'')}
 function wertName(pf){var B=root.AT3BERICHT;return B&&B.wertName?B.wertName(pf):pf.slice(pf.indexOf(':')+1)}
 function reihe(n,i,s,an){return'<div class="asw"><span>'+esc(n)+'</span><span>'+(an?zahl(i)+' → <b>'+(s==null?'–':zahl(s))+'</b>':'? → <b>?</b>')+'</span></div>'}
@@ -127,7 +127,7 @@ function ergebnis(id,o){o=o||{};var s=S(),e=o.el||karteEl(),p=per(id),K=s&&s.ker
   .catch(function(x){if(root.console)console.warn('KH2 card:',x);if(nr===NR&&e.dataset.id==='assessment')e.innerHTML='<button class="l4zu" aria-label="Close">×</button><p class="leise">'+esc(TX?t('fehler'):'…')+'</p>';return false})}
 // Neue Meldung vom Weltkern (spiel.js beiGladiatoren, nur bei Änderung): wer fertig wurde, bekommt eine Blase am Medicus; eine offene Karte zieht nach
 function neu(G){var t0=root.performance.now(),P=G&&G.per||{},J={},id,f=[];for(id in P)if(P[id].u)J[id]=1;if(VOR)for(id in VOR)if(!J[id]&&P[id])f.push(+id);VOR=J;stat.neu++;
- var e=ZEILE&&karteEl(),p=ZEILE&&per(ZEILE.id);if(p&&e&&!e.hidden&&e.querySelector('.asz')&&lage(p)!==ZEILE.l)zeile(ZEILE.id,e);stat.neuMs=root.performance.now()-t0;
+ var e=ZEILE&&(ZEILE.k||karteEl()),p=ZEILE&&per(ZEILE.id);if(p&&e&&!e.hidden&&e.querySelector('.asz')&&lage(p)!==ZEILE.l)zeile(ZEILE.id,e);stat.neuMs=root.performance.now()-t0;
  if(f.length)texte().then(function(){var L4=root.L4,q=per(f[0]);if(q&&L4&&L4.zeige&&L4.laeuft&&L4.laeuft())L4.zeige('medicus',f.length>1?t('blase.viele',{n:f.length},f[0]):t('blase.einer',{n:vor(q)},f[0]),{ms:7000})},function(){})}
 root.addEventListener('ludus4:gladiator',function(e){var d=e.detail;if(d&&S()&&S().glad){ZEILE=null;zeile(d.id,d.karte)}});
 A.zeile=zeile;A.ergebnis=ergebnis;A.neu=neu;A.html=html;A.texte=function(j){if(j)TX=j;return TX};

@@ -268,8 +268,10 @@ function ausweichen(dt){var A=SA,i;A.length=0;for(i=0;i<FA.length;i++)if(FA[i].s
   f.seitZiel=z;f.seite+=(z-f.seite)*Math.min(1,dt*5)}}
 
 // ── Karte beim Antippen ──
+function satz(id){var f=F.get(+id);return f?String(f.name).split(' ')[0]+' '+tun(f):''}
 function tun(f){var l=f.l;if(!l)return 'is around.';if(l.tat==='schmied'&&f.z&&f.z.hilft)return f.mode==='weg'?'is on his way to the forge. Grom is waiting. Grom hates waiting.':'is helping Grom at the forge. Still has both eyebrows.';return (f.mode==='weg'?HIN:HIER)[l.tat]||'is around.'}
-function karte(f){var el=D.querySelector('#ludus4 .l4karte');if(!el)return;var z=f.z||{},hp=z.hp==null?100:z.hp,vn=String(f.name).split(' ')[0];
+function karte(f){var GM=root.AT3MANN;if(GM&&GM.auf(f.id,{satz:satz}))return;var el=D.querySelector('#ludus4 .l4karte');if(!el)return;      // GM2: das Gladiatormenü (mann.js); mit ?gm=0 die alte Karte
+ var z=f.z||{},hp=z.hp==null?100:z.hp,vn=String(f.name).split(' ')[0];
  el.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+esc(f.name)+'</b><br><span class="leise">'+(z.alter?'Age '+(z.alter|0)+' · ':'')+'Health '+Math.round(hp)+'%'+(z.ruht?' · bedridden':'')+'</span>'+
   '<p>'+esc(vn)+' '+esc(tun(f))+'</p>';el.hidden=false;el.dataset.id='';M.karte=f.id;
  if(root.dispatchEvent)root.dispatchEvent(new CustomEvent('ludus4:gladiator',{detail:{id:f.id,karte:el}}))}   // UG5a: andere Schritte hängen Zeilen an (tippen.js)
@@ -310,7 +312,7 @@ root.L4LEUTE={mess:M,LB:LB,SPRUCH:SPRUCH,
  sofort:function(){tLetzt=-1e9;tPlan=-1},
  liste:function(){var a=[];F.forEach(function(f){a.push({id:f.id,name:f.name,x:Math.round(f.x),fy:Math.round(f.fy),xf:f.x,fyf:f.fy,mode:f.mode,sicht:f.sicht,zuviel:!!f.zuviel,tat:f.l&&f.l.tat,platz:f.l&&f.l.platz,col:f.col,row:f.row,bild:!!f.b,lift:f.lift,figId:f.fig.id,
   weg:f.px?f.px.map(function(x,i){return[Math.round(x),Math.round(f.py[i])]}):null})});return a},
- karte:function(id){var f=F.get(id);if(f)karte(f)},
+ karte:function(id){var f=F.get(id);if(f)karte(f)},satz:satz,
  // GS5 (kulisse.js): was tut er gerade? {tat, weg} (weg = unterwegs dorthin). Steht die Schleife hier (Ansicht unten, Feld nicht zu sehen), direkt aus dem Tagesplan, einmal je Abschnitt
  wo:function(id){var f=F.get(id),q,s;if(f&&f.l&&jetzt()/1000-tLetzt<2)return{tat:f.l.tat,weg:f.mode==='weg'};q=quelle();if(!q||!root.L4PLAN)return null;s=Math.floor(q.uhr/45)+'|'+rufNr();
   if(WOP.s!==s||WOP.per!==q.per){WOP.s=s;WOP.per=q.per;var L=Object.keys(q.per).map(function(i){return{id:+i,z:q.per[i]}});WOP.R=root.L4PLAN.alle(q.seed|0,L,q.uhr);if(rufNr())L.forEach(function(e){if(WOP.R[e.id]&&ruft(e.z))WOP.R[e.id]={tat:'keller'}})}

@@ -69,8 +69,9 @@ function auf(e,id,text,W){var p=person(id);if(!p){kurz(e,id);return}var K=KP(),a
   if(k==='zu'){offen(e,false);kurz(e,id);return}if(k==='los'){geben();return}
   if(k==='auto')W.auto=true;else if(k==='mein')W.auto=false;else{if(W.auto){W.auto=false;W.L=[]}var i=W.L.indexOf(k);if(i>=0)W.L.splice(i,1);else{if(W.L.length>1)W.L.shift();W.L.push(k)}}
   auf(e,id,'',W);var f=e.querySelector('[data-trn="'+k+'"]');if(f)f.focus({preventScroll:true})}});
- function geben(){var B=W.auto?[]:W.L.slice();[].forEach.call(e.querySelectorAll('button'),function(b){b.disabled=true});
-  schicken(id,B,function(q){if(!q.ok){auf(e,id,t('nein.'+q.grund),W);return}offen(e,false);kurz(e,id,t(B.length?'danke':'dankeAuto')+' '+t('ab'))},function(){return e.isConnected})}}
+ function geben(){var B=W.auto?[]:W.L.slice(),GM=root.AT3MANN,vor=GM&&GM.vorher(id);      // GM2: Undo
+  [].forEach.call(e.querySelectorAll('button'),function(b){b.disabled=true});
+  schicken(id,B,function(q){if(!q.ok){auf(e,id,t('nein.'+q.grund),W);return}if(vor)GM.geaendert('training',vor);offen(e,false);kurz(e,id,t(B.length?'danke':'dankeAuto')+' '+t('ab'))},function(){return e.isConnected})}}
 function knopf(rolle,an,k,text,klein,aus){return'<button class="trnw" role="'+rolle+'" aria-checked="'+an+'" data-trn="'+k+'"'+(aus?' disabled':'')+'><i aria-hidden="true">'+(rolle==='radio'?an?'(•)':'( )':an?'[x]':'[ ]')+'</i><span>'+esc(text)+(klein?'<small>'+esc(klein)+'</small>':'')+'</span></button>'}
 
 // ── Karte eines Bereichs unter Tage ──

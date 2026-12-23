@@ -1,0 +1,29 @@
+{
+ "hinweis": "GM2: Rahmen des Gladiatormenüs (ludus/mann.js). {n} = Vorname, {k} = Klasse.",
+ "zurueck": "Back",
+ "zu": "Close everything",
+ "vor": "Previous man: {n}",
+ "nach": "Next man: {n}",
+ "seiten": {"man": "Man", "gear": "Gear", "talent": "Talent", "work": "Work", "body": "Body"},
+ "ergebnis": "Results",
+ "gesund": "Health",
+ "alter": "Age {n}",
+ "alterU": "Age unknown. He stopped counting.",
+ "fort": "{n} is no longer with us. Payroll noticed first.",
+ "undo": {"knopf": "Undo", "klasse": "{n} is a {k} now.", "training": "New training for {n}.", "fertig": "Undone. Nobody saw anything.", "laeuft": "Undoing …", "zeit": "That did not work. Try again in a moment."},
+ "klasse": {"Soldat": "Soldier", "Fernkämpfer": "Marksman", "Assassine": "Assassin"},
+ "body": {
+  "ruht": "{n} is bedridden. Bandages and bed rest happen on their own.",
+  "auf": "{n} is on his feet. All the ones he has.",
+  "heil": "Not a scratch worth a bandage.",
+  "holt": "Counting the pieces …",
+  "teile": {"head": "Head", "neck": "Neck", "chest": "Chest", "belly": "Belly", "ls": "Left shoulder", "rs": "Right shoulder", "lua": "Left upper arm", "rua": "Right upper arm", "lfa": "Left forearm", "rfa": "Right forearm", "lh": "Left hand", "rh": "Right hand", "lt": "Left thigh", "rt": "Right thigh", "lsh": "Left shin", "rsh": "Right shin", "lf": "Left foot", "rf": "Right foot"},
+  "missing": "gone",
+  "fracture": "broken",
+  "internal": "bleeding inside",
+  "bleed": "bleeding",
+  "wound": "badly hurt",
+  "leicht": "healing",
+  "chronic": "never quite healed"
+ }
+}
