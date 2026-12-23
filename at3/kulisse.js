@@ -12,7 +12,7 @@
 var KERN=typeof root.importScripts==='function', NODE=typeof module!=='undefined'&&module.exports;
 if(root.AT3KULISSE&&!KERN)return;
 // n = draußen, also mit eigener Nacht (Kennung + '-n')
-var LISTE={markt:{n:1},untersuchung:{},uebung:{n:1},schmiede:{n:1},hof:{n:1},keller:{},kaserne:{},krankenhaus:{},weg:{n:1},arbeit:{n:1},dorf:{n:1},stadt:{n:1},hafen:{n:1},wildnis:{n:1}};
+var LISTE={markt:{n:1},untersuchung:{},uebung:{n:1},schmiede:{n:1},hof:{n:1},keller:{},kaserne:{},kerker:{},krankenhaus:{},weg:{n:1},arbeit:{n:1},dorf:{n:1},stadt:{n:1},hafen:{n:1},wildnis:{n:1}};
 function gibt(id){var m=/^([a-z]+)(-n)?$/.exec(id||'');return !!(m&&LISTE[m[1]]&&(!m[2]||LISTE[m[1]].n))}
 
 // ══════ Kampfkern: zeichnen ══════
@@ -88,6 +88,11 @@ var BILD={
   [[40,8],[114,8]].forEach(function(p){r(p[0]-1,p[1],7,80,O);r(p[0],p[1]+1,5,79,HOLZ[1]);r(p[0],p[1]+1,1,79,HOLZ[2]);r(p[0]-1,p[1]-2,7,3,HOLZ[0])});
   Z.schild(9,3,['SHH!'],HOLZ[2]);for(i=0;i<9;i++)r(123+i*3+(i>4?3:0),6,1,7,'#a89c84');Z.linie(121,11,137,8,'#a89c84');      // gezählte Tage, dann hört es auf
   r(150,38,6,2,EISEN[0]);r(152,33,2,5,'#d8d0b0');r(152,30,2,3,'#ffc860');Z.licht.push([153,31,42,.5]);Z.licht.push([20,-8,50,.2])},
+ // BG7 Zelle im Encore Wing: grober Stein, Wandbrett mit Kerze, Kette, gezählte Tage, Stroh
+ kerker:function(Z){var r=Z.r,i;Z.steine(-RAND,0,B,H,STEIN,FUGE,20,11,71);r(-RAND,0,B,5,'#17120f');for(i=0;i<26;i++)r(-RAND+zf(i,3)*B,20+zf(i,4)*70,2+zf(i,5)*5,1,'#3c4a34');
+  r(-10,42,42,5,O);r(-9,43,40,3,HOLZ[1]);r(-9,43,40,1,HOLZ[2]);r(-6,47,3,5,O);r(24,47,3,5,O);r(17,34,5,8,'#e6dcc0');r(17,34,1,8,'#fff6da');r(15,41,9,2,'#7a5c20');r(19,28,2,5,'#ffc860');r(19,29,1,3,'#fff2b0');Z.licht.push([19,29,46,.55]);
+  r(0,37,10,5,O);r(1,38,8,3,'#8a6a44');Z.kette(136,10,9);r(132,46,11,8,O);r(133,47,9,6,EISEN[1]);r(135,49,5,4,'#17120f');
+  for(i=0;i<9;i++)r(116+i*3+(i>4?3:0),66,1,8,'#a89c84');Z.linie(114,72,129,68,'#a89c84');for(i=0;i<46;i++)r(-RAND+zf(i,8)*B,90+zf(i,9)*13,5,1,i&1?'#a08c52':'#6f6138')},
  // Trainingskeller: brauner Stein, Fackel, Strohpuppe mit Eimerhelm, Ständer mit Holzwaffen
  keller:function(Z){var r=Z.r,i,y;Z.steine(-RAND,0,B,H,STEIN,FUGE,26,12,21);r(-RAND,0,B,3,'#17120f');r(-RAND,76,B,30,'#3a2c1e');for(i=0;i<40;i++)r(-RAND+zf(i,5)*B,76+zf(i,6)*10,4,1,'#8a7a4a');
   // Strohpuppe
@@ -145,7 +150,7 @@ var BILD={
   [[-8,58,44],[8,60,56],[34,58,46],[118,60,50],[140,58,58],[162,60,48]].forEach(function(t){tanne(t[0],t[1],t[2])});Z.gras(58,46,23);[[14,72,17,'#6e6a60'],[150,72,20,'#66625a']].forEach(function(s){for(j=0;j<s[2]*.7;j++){var w=Math.sqrt(1-Math.pow(1-j/(s[2]*.7),2))*s[2];r(s[0]-w,s[1]-s[2]*.7+j,w*2,1,s[3]);r(s[0]-w,s[1]-s[2]*.7+j,w*.6,1,'#857f72')}});
   r(125,36,5,48,O);r(126,37,3,47,HOLZ[1]);r(119,26,17,8,O);r(120,27,15,6,'#c2b696');r(122,33,11,11,O);r(123,33,9,10,'#c2b696');r(123,33,2,10,'#d6ccae');r(123,31,3,3,O);r(129,31,3,3,O);r(126,38,3,2,O);Z.linie(119,28,113,20,'#a89c7c',2);Z.linie(136,28,141,20,'#a89c7c',2);Z.schild(24,58,['CAMP'],HOLZ[2]);Z.linie(22,62,46,59,'#7a1a14')}      // Zeltplatz, Bewertung geändert
 };
-var DUNKEL={untersuchung:'#a2a8a4',krankenhaus:'#8c897c',kaserne:'#b0a59a',keller:'#aea296',markt:'#a4988e',schmiede:'#949088'};
+var DUNKEL={kerker:'#9a9088',untersuchung:'#a2a8a4',krankenhaus:'#8c897c',kaserne:'#b0a59a',keller:'#aea296',markt:'#a4988e',schmiede:'#949088'};
 function male(id){var m=/^([a-z]+)(-n)?$/.exec(id),n=!!m[2],c=new root.OffscreenCanvas(B,H),q=c.getContext('2d'),Z,g;q.imageSmoothingEnabled=false;q.translate(RAND,0);Z=zeichner(q,n);BILD[m[1]](Z);
  // ruhiger und dunkler als das Gesicht: Ton des Orts, nachts blau, dann die Lichter, dunkler Hof um den Kopf und dunkler Rand
  q.globalCompositeOperation='multiply';q.fillStyle=n?'#444c6a':DUNKEL[m[1]]||'#928d84';q.fillRect(-RAND,0,B,H);q.globalCompositeOperation='lighter';

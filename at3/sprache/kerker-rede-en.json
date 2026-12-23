@@ -1,0 +1,66 @@
+{
+ "_info": "BG7 (GEFAENGNIS_FAHRPLAN.md): Knöpfe, Karte und grantige Sätze der Gefangenen, gelesen von ludus/unten/kerker-rede.js. Alles andere, was sie sagen, steht in bossrede-*-en.json. Fehlt ein Platzhalter, fällt der Satz weg. eigen: für Bosse, deren Redeweise zu den gemeinsamen Sätzen nicht passt (allein:1 in bossrede). wand: Erzähler, wenn er die Augen zumacht und schweigt ({Er}/{er}/{ihm}/{sein} passend zu Mann oder Frau). Höchstens 110 Zeichen.",
+ "knopf": {"reden": "Talk", "kampf": "The fight", "waffe": "Your weapon", "nachbar": "The neighbours", "pfahl": ["Send him to the bards", "Send her to the bards"], "zelle": "Back to the cell", "nah": "Poke through the bars"},
+ "karte": {
+  "gefangen": "Caught", "waffe": "Weapon", "wunden": "Wounds", "bande": "led {bande}", "schaedel": "{n} skulls",
+  "tag": "day {tag}", "ort": "at {ort}", "wer": "by {wer}", "womit": "with {womit}", "nichts": "Before anyone kept notes.",
+  "heil": ["{L}. Still fresh.", "{L}. Bandaged.", "{L}. All healed."],
+  "art": {"cut": "cut {teil}", "stab": "stabbed {teil}", "break": "broken {teil}", "bruise": "bruised {teil}", "wound": "torn {teil}"}
+ },
+ "wo": {
+  "hand": ["in {wer}’s hands now.", "in good hands. Probably."], "vitrine": ["in a glass case in the armoury."], "wand": ["on your armoury wall."], "kammer": ["in the armoury, waiting its turn."],
+  "stand": ["on your market stall for {gold} gold.", "on your market stall."], "heimweg": ["on its way home with your men."],
+  "verkauft": ["sold to {wer} on day {tag} for {gold} gold.", "sold on day {tag}.", "sold."], "verloren": ["lost with {wer}. The other side kept it.", "lost. The other side kept it."],
+  "unbekannt": ["not in your books. Nobody knows where."], "ruhe": "Retired.", "sein": ["His {waffe}", "Her {waffe}"]
+ },
+ "draussen": ["Out with the bards. The cell is enjoying the quiet.", "Not in. The rats are holding the room."],
+ "allein": [
+  "What neighbours? It’s me and the echo. The echo agrees with everything.",
+  "There’s nobody else down here. I’ve argued with the bucket. The bucket’s ahead.",
+  "I’d complain about the neighbours, but you haven’t caught any."
+ ],
+ "verkauft": [
+  "You sold {waffe}? For {gold} gold? I’ve been insulted with bigger sums.",
+  "{gold} gold for {waffe}. I hope they cut themselves unwrapping it.",
+  "So {waffe} has a new owner. Give it a week. It gets homesick, and then it gets even."
+ ],
+ "stand": [
+  "{waffe}, on a market stall. Next to the used helmets, I suppose. With the stains.",
+  "There’s a price tag on {waffe}. {gold} gold. I’m not hurt. I’m itemised."
+ ],
+ "grantig": [
+  [
+   "You again. I’d only just stopped missing you.",
+   "What? … What? … No, what?",
+   "I’m in prison. That’s the punishment. You’re extra.",
+   "One more poke and I start charging admission.",
+   "Is there a reason, or is it just the finger?",
+   "I’ve been stabbed with more tact.",
+   "I’m not a doorbell. Nobody’s coming."
+  ],
+  [
+   "These bars are there to protect you. I thought somebody should mention it.",
+   "That finger. Do you need it for anything?",
+   "I’ve buried people for less. Politer people.",
+   "Go away. I’m busy being locked up.",
+   "Do that again and I’ll sing. I mean it. Nobody leaves happy.",
+   "Even the rats knock first."
+  ]
+ ],
+ "eigen": {
+  "nordmann": [["Who pokes Ulf? Ulf is not a cake! You cannot test if Ulf is done!", "Ulf was in the middle of a saga! Now Ulf must start again from the ducks!"], ["Poke Ulf once more and Ulf will rage! Ulf will rage very near these bars!", "Ulf has bitten a longship for less! It sank! That was mostly the hole!"]],
+  "bettelkoenig": [["We are not a fruit stall. Do not squeeze Us.", "Every poke is one coin. We accept buttons."], ["Do that again and We shall have you beheaded. As soon as someone lends Us an axe.", "The audience is over. The hat, however, stays out."]],
+  "glockengiesser": [["STOP RINGING! I’M ALREADY HERE!", "WHAT? SPEAK UP! NO, DON’T POKE UP! SPEAK UP!"], ["I FELT THAT! I DIDN’T HEAR IT, BUT I FELT IT!", "ONE MORE POKE AND I’LL WHISPER RIGHT INTO YOUR EAR!"]],
+  "hoehlenmensch": [["Why you poke Ugg? Ugg not fire. Ugg not go out.", "Finger. Ugg see finger. Finger very close to Ugg mouth."], ["Ugg know fourth word now. Word is “stop”.", "You poke bear, bear eat you. You poke Ugg, bear get nothing."]],
+  "riese": [["That tickled. Please don’t. I laugh, and then walls happen.", "You’re very small to be this annoying."], ["I’m going to stand up now. Mind the ceiling.", "Poke me again and I’ll poke back. I’ve only got the one size."]],
+  "haeuptling": [["WHO POKES THE CHIEF? THE CHIEF WAS NAPPING! THE NAP WAS GOING WELL!", "THE ANCESTORS SAY YOU ARE BORED! THE ANCESTORS SAY GET A HOBBY!"], ["ONE MORE POKE AND THIS MEANS WAR! OR LUNCH! WHICHEVER COMES FIRST!", "I HAVE ENDED TRIBES FOR LESS! ONE OF THEM WAS MINE!"]],
+  "troll": [["Riddle. What pokes all day and has nine fingers? … You. Soon.", "Riddle. What’s small and keeps coming back? … You. I liked it better when it was a goat."], ["Riddle. Who’s about to be the answer?", "No more riddles. Just club. … Ah. No club. Lucky you."]],
+  "nebelgeist": [["…you keep touching the fog… it’s starting to touch back…", "…yes… I felt that… I shouldn’t be able to…"], ["…do that again… and I’ll be in your room tonight… not doing anything… just in it…", "…I’ve counted your fingers… I’ll count them again tomorrow…"]]
+ },
+ "wand": [
+  "{Er} has closed {sein} eyes. The conversation went with them.",
+  "No answer. Only breathing, and it sounds offended.",
+  "{Er} is pretending to be asleep. The snoring is very well acted.",
+  "Silence. Come back when {er} has forgiven your finger."
+ ]
+}

@@ -11,6 +11,7 @@
 // NG8 (ARSENAL_FAHRPLAN.md): Arsenal-Stücke tragen ng [Name, Stufe] (Waffenbrief und Ehrenplatz dazu den Satz). Legendäre und Turnierpreise stehen in der Übersicht unter ehre (eine Rüstung = ein
 // Eintrag, stk Teile), nicht an der Wand oder in den Vitrinen; je Regal zählt ehre die freien davon. Anfrage 'arsenal': Verzeichnis (ludus/arsenalbuch.js). ?ng8=0 aus.
 // GM3 (ludus/mann-gear.js): Anfrage 'gear' {pid, platz, sort talent|stark, viel 0|1} = 'mann' und dazu die Liste für einen Platz, auch was andere tragen (wer, weg, haelt), mit seinem Talent je Waffenart.
+// BG7 (ludus/unten/kerker-rede.js): Anfrage 'boss' {id, namen} = wo die Waffe eines Berüchtigten jetzt ist. Nur was belegt ist, sonst wo:'unbekannt'.
 // Notausschalter ?wk=0 oder ?wk0=0: keine Auskunft, Rente wirkt nicht (waffen.js).
 (function(root){
 'use strict';
@@ -156,8 +157,20 @@ function summe(z,w){var W=WAF(),R={n:0,gold:0,fort:[],vergeben:[],weg:[]},an={},
 // Für den Marktstand (waffenstand.js kurz): ein Stück in der Kurzform, auch eines, das gerade am Stand liegt (dann ohne Träger)
 function kurzVon(s,wk){var z={wk:wk||{teile:[],trag:{},fest:{}}};return kurz(z,s,{T:wk?WAF().traeger(z):{},V:{}})}
 
+// ── BG7: Wo ist die Waffe dieses Berüchtigten? ──
+// {wo:'hand' wer | 'vitrine' | 'wand' | 'kammer' | 'stand' gold | 'heimweg' | 'verkauft' tag?, wer?, gold? | 'verloren' wer? | 'unbekannt', name?, def?, ruhe?}. namen = seine drei Waffennamen (Protokoll des Stands und Legenden kennen nur den Namen)
+function bossWaffe(z,id,namen){var W=WAF(),wk=z.wk,N=Array.isArray(namen)?namen:[],i,s,L,a=z.gla,r=null;function mein(s){return !!s&&s.src==='boss'&&s.boss===id}function aus(wo,s,o){return Object.assign({wo:wo,name:s.story&&s.story.name||s.name||s.sn||'',def:s.def||''},o||{})}
+ for(i=0;i<wk.teile.length;i++)if(mein(wk.teile[i])){s=wk.teile[i];var t=W.traeger(z)[s.id],n=t?wer(z,t[0]):'',o=W.ruht(z,s.id)?{ruhe:1}:{};if(t)return aus('hand',s,{wer:n});
+   var u=uebersicht(z);return aus(u.vitrinen.some(function(q){return q.id===s.id})?'vitrine':u.regale.some(function(g){return g.wand.some(function(q){return q.id===s.id})})?'wand':'kammer',s,o)}
+ L=z.wv&&z.wv.teile||[];for(i=0;i<L.length;i++)if(mein(L[i].s))return aus('stand',L[i].s,{gold:L[i].preis|0});
+ (a&&a.ang&&a.ang.zug||[]).forEach(function(t){(t.beute||[]).forEach(function(q){if(mein(q))r=q})});(a&&a.rz&&a.rz.b&&a.rz.b.stue||[]).forEach(function(q){if(mein(q))r=q});if(r)return aus('heimweg',r);
+ var A=null;(z.wv&&z.wv.auf||[]).forEach(function(e){if(mein(e[1]))A=e});L=(z.wv&&z.wv.log||[]).filter(function(q){return A?q.id===A[1].id&&q.tag===A[0]:!!q.sn&&N.indexOf(q.sn)>=0})[0];
+ if(A||L)return aus('verkauft',A?A[1]:L,Object.assign({tag:A?A[0]:L.tag},L?{wer:String(L.name||''),gold:L.gold|0}:{}));
+ L=(wk.leg||[]).filter(function(e){return e.name&&N.indexOf(e.name)>=0})[0];if(L)return aus('verloren',L,{wer:L.wer||''});return{wo:'unbekannt'}}
+
 // ── An das Spiel (gladiatoren.js daten {kammer:{was,…}}) ──
 function daten(z,w){if(AUS||!z.wk)return null;w=w&&typeof w==='object'?w:{was:'uebersicht'};
+ if(w.was==='boss')return typeof w.id==='string'?bossWaffe(z,w.id,w.namen):null;
  if(w.was==='arsenal'){var N=BUCH();return N?N.daten(z):null}if(w.was==='seite')return seite(z,w);if(w.was==='brief')return typeof w.id==='string'?brief(z,w.id):null;if(w.was==='auswahl')return auswahl(z,w);if(w.was==='leute')return typeof w.id==='string'?leute(z,w.id):null;if(w.was==='summe')return summe(z,w);if(w.was==='mann')return mann(z,+w.pid|0);if(w.was==='gear')return gear(z,w);if(w.was==='platz')return platz(z,+w.pid|0,w.platz);return uebersicht(z)}
 
 var A={REGALE:REGALE,RAEUME:RAEUME,WAND:WAND,VITRINEN:VITRINEN,SEITE:SEITE,AUFSCHLAG:AUFSCHLAG,regalVon:regalVon,power:power,schaetze:schaetze,uebersicht:uebersicht,seite:seite,brief:brief,

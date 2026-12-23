@@ -128,14 +128,16 @@ function rumpf(q,T,g,atem){var b=g.body||{};
  [['r',-1,['rua','rs']],['l',1,['lua','ls']]].forEach(function(a){if(!fehlt(b,a[2]))return;var y,x;q.save();q.setTransform(1,0,0,1,0,0);for(y=78;y<104;y++){x=44+Math.round((y-80)*.35+Math.sin(y*1.7));q.clearRect(a[1]<0?0:80+x,y,80-x,1);
    T.r(a[1]<0?80-x-4:80+x-1,y,5,1,y%5===0?'#a89a80':y%5<3?'#d9cdb2':'#c4b697');if(y>86&&y<97)T.r(a[1]<0?80-x-3:80+x,y,3,1,y%3?'#8f3a32':'#6b2420')}q.restore()});
  if(atem>0&&q.canvas)q.drawImage(q.canvas,0,78,160,60,0,78-atem,160,60)}
+// BG7 (ludus/unten/kerker-rede.js): Verbände und Narben eines Gefangenen, erst mit dem ersten geladen; ohne g.verband ändert sich nichts
+function verband(){if(!root.AT3VERBANDKERN)try{root.importScripts('ludus/unten/kerker-rede.js?v='+(((root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||''))}catch(e){}return root.AT3VERBANDKERN||null}
 function bild(kit,k,g,w,p){var M=kit.M,FS=kit.FS,A=g.appearance||{},leute=!g.ganz,P=null,t=+w.t||0,mood=p.mood||w.mood||'calm',yaw=kl((+w.yaw||0)+p.yaw,-.95,.95),hirn=hirnschaden(g),haut=!!(M.skalpShot&&M.skalpShot.state&&M.skalpShot.state(g,{}));
  if(leute&&kit.portrait)try{P=kit.portrait(g,Object.assign({},w,{yaw:yaw}),M)}catch(e){P=null}
  var fig=P?P.g:g,sink=(P?P.sink:0)+p.sink,tilt=(P?P.tilt:0)+p.tilt;
  // feste Uhr von 1.0: Lider zu (darüber liegen die eigenen Augen), Staub und Fackel stehen; der langsame Zug ins Bild ist fertig
  var ku=leute?'':w.ku||'',kuAlt=!leute&&w.kuAlt!=null&&w.kuU<1&&w.kuAlt!==ku?w.kuAlt:null,KS=(ku||kuAlt)&&kit.kulisse?kit.kulisse():null;if(!KS||!KS.gibt(ku))ku='';if(!KS||kuAlt&&!KS.gibt(kuAlt))kuAlt=null;if(kuAlt===ku)kuAlt=null;
- var T0=haut?t+5:13.26,o={g:fig,mood:mood,yaw:yaw,talk:+w.talk||0,clear:leute||!!ku,eng:w.eng,scar:(g.scars||[]).length>0,zoom:1/(1.12*1.07),sink:sink,tilt:tilt,
-  under:function(q,T,tt,yw){if(P)P.under(q,T,tt,yw);else if(leute)kit.hemd(A.cloth,A.skin,A.shade)(q,T,tt,yw);rumpf(q,T,g,p.atem)},
-  onHead:function(q,T,tt,yw){if(!haut&&mood!=='out')augen(T,fig,M,yw,p,mood,hirn);if(P)P.onHead(q,T,tt,yw)}};
+ var VB=g.verband?verband():null,T0=haut?t+5:13.26,o={g:fig,mood:mood,yaw:yaw,talk:+w.talk||0,clear:leute||!!ku,eng:w.eng,scar:(g.scars||[]).length>0,zoom:1/(1.12*1.07),sink:sink,tilt:tilt,
+  under:function(q,T,tt,yw){if(P)P.under(q,T,tt,yw);else if(leute)kit.hemd(A.cloth,A.skin,A.shade)(q,T,tt,yw);rumpf(q,T,g,p.atem);if(VB)VB.rumpf(T,g.verband,yw,g.stature)},
+  onHead:function(q,T,tt,yw){if(!haut&&mood!=='out')augen(T,fig,M,yw,p,mood,hirn);if(VB)VB.kopf(T,g.verband,masse(fig,yw));if(P)P.onHead(q,T,tt,yw)}};
  kit.mitLeinwand(function(){FS.paint(k,W,H,o,T0)});if(ku||kuAlt)ort(kit,k,o,T0,KS,ku,kuAlt,+w.kuU||0,yaw);
  if(P)P.nach(k,W,H);else if(leute)kit.hinten(k);
  var bob=Math.round(Math.sin(T0*1.6)*.6),m=masse(fig,yaw),ca=Math.cos(tilt),sa=Math.sin(tilt),punkt=function(x,y){var a=m.X(x)-80,b=m.Y(y)-70;return[80+a*ca-b*sa,70+sink+bob+a*sa+b*ca]};
