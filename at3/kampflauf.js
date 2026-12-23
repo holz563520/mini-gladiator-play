@@ -121,8 +121,8 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
   return droh.M.has(a.id)?droh.M.get(a.id):9}
  function darf(a,w){if(!a.g||a.g.dead||a.lion||a.D||!w||w.twoHand||w.ammo||w.id==='fist'||w.hand==='l'||w.sprite===1||w.sprite===5||a._ksFade!=null||!(M.gait&&M.gait.active)||!KS.applies(a,w,'step')||!M.usableShield(a))return false;
   for(var i=0;i<FEST.length;i++)if(a[FEST[i]])return false;for(i=0;i<HART.length;i++)if(a[HART[i]]>0)return false;
-  // Verletztes Bein: das heutige Hinken bleibt, bis RN6 einen eigenen Lauf dafür hat
-  var X={ql:M.limb(a.g,LB),qr:M.limb(a.g,RB),il:M.legImpairment(a.g,'l'),ir:M.legImpairment(a.g,'r')};return X.ql>.85&&X.qr>.85&&!(X.il>.15||X.ir>.15)&&X}
+  // Verletztes Bein: eigener Lauf aus koerper.js (RN6); ohne diesen Teil und bei Brüchen das heutige Hinken
+  var X={ql:M.limb(a.g,LB),qr:M.limb(a.g,RB),il:M.legImpairment(a.g,'l'),ir:M.legImpairment(a.g,'r')};return(X.ql>.85&&X.qr>.85&&!(X.il>.15||X.ir>.15)||!!API.hinken&&API.hinken(X))&&X}
  // Neuer Lauf: so einsteigen, dass der stehende Fuß dort bleibt, wo ihn der heutige Zeichner hat. Kurz unterbrochen: weiter, wo er war
  API.start=function(a,v,zeit){var S=Z.get(a);if(S&&S.u>0&&zeit>=S.t&&zeit-S.t<.2)return rund(S.p+weit(a,S)/S.weg);
   var G=M.gait&&M.gait.style&&M.gait.style(a);if(!G)return null;var rs=Math.max(.3,a.renderScale||1),bein=(a.g.height||180)/180,u=M.stepPose(a.phase||0,klemm((a.gaitSpeed||a.moveSpeed||0)/80,.2,1.25)/1.25,G.run).support,c=rund((a.phase||0)/P2-u/2+.25),n=c>=.5?.5:0,h=c-n-.25,
@@ -140,8 +140,10 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
   if(L){N.p=L.p;N.v=L.v;N.bein=L.bein;N.gew=L.gew;N.staerke=klemm(L.k/BILD.AB,0,1)}
   else if(S&&u>0){N.p=rund(S.p+weit(a,S)/S.weg);N.v=S.v;N.bein=S.bein;N.gew=S.gew;N.staerke=S.staerke}      // Lauf zu Ende: Er klingt im eigenen Takt aus
   else N.u=N.o=u=0;
-  if(u>0){N.weg=schritt(N.v,N.bein,N.gew).weg;var k=sanft(u)*N.staerke;if(k>.004)N.q={k:k,o:sanft(o)*N.staerke,p:N.p,B:ok,H:L?L.H:haltung(N.p,N.v,N.bein,N.gew)}}
+  if(u>0){N.weg=schritt(N.v,N.bein,N.gew).weg;var k=sanft(u)*N.staerke;if(k>.004)N.q={k:k,o:sanft(o)*N.staerke,p:N.p,B:ok,H:L?L.H:klang(a,w,N)}}
   Z.set(a,N);return N.q}
+ // Haltung beim Ausklingen, mit dem Stil des Mannes (koerper.js), sonst spränge er im letzten Augenblick in den Normallauf
+ function klang(a,w,N){var L={a:a,w:w,p:N.p,v:N.v,bein:N.bein,gew:N.gew,H:haltung(N.p,N.v,N.bein,N.gew)};if(API.form&&!aus.koerper)API.form(L);return L.H}
  // Ansturm (kampfansturm.js): Seine Armhaltung bleibt, schwingt aber im Takt der neuen Beine
  function sturm(a,w){var A=M.ansturm;return A&&A.an&&A.staerke&&A.haltung?A.staerke(a,w):0}
  function rumpf(a,w,m,v,q){var H=q.H,k=q.o,G=M.gait.style(a),i;for(i in v)m[i]=mix(m[i],v[i],k);var geht=a.moveSpeed>1.5;
