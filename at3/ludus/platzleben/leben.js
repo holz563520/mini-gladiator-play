@@ -7,7 +7,8 @@
 // · Niemand läuft durch jemanden: Wege aus L4DIEBE (Wegnetz vor dem Tor), davor wird jeder Körper des Spielfelds gelesen (L4.figuren) und umgangen. Schaulustige und Diebe weichen von selbst aus.
 //   spucken und meckerer brauchen denselben Platz: Die zweite wartet, bis die erste vorbei ist.
 // · Leistung: je Person ein drawImage, Haltungen einzeln geladen (figur.js im Kampfkern) und mit der Szene wieder freigegeben. Ohne Szene geschieht nichts.
-// Noch von keiner Seite des Spiels geladen (wartet auf Freigabe); Probeseite tools/hm-szenen.cjs. Nichts im Spielstand. Texte: sprache/platzleben-en.json.
+// · HM6b1: Das Hauptmenü (hauptmenue-leben.js) hängt über _.hilf eigene Abläufe an DEF, hält mit dauer(true) nur die Bilder der laufenden Szenen und räumt mit leeren() alles weg.
+// Geladen nur vom Hauptmenü; Probeseite tools/hm-szenen.cjs. Nichts im Spielstand. Texte: sprache/platzleben-en.json.
 (function(root){
 'use strict';
 var SZENEN={
@@ -52,7 +53,7 @@ function schau(a,x){a.li=x<a.x}
 var LEIB=[],tLeib=0;
 function leiber(){var A=L4.figuren();LEIB.length=0;for(var i=0;i<A.length;i++){var f=A[i];if(f.x<-500||f.fy<1200||(f._hmN===undefined?f._hmN=/buehne|teile|flug|licht|schein|tuch|^sf8-|^mv11-/.test(f.id):f._hmN))continue;var k=/^mv5-karren-\d$/.test(f.id)?[84,9]:/ochse/.test(f.id)?[40,9]:/^ml3-maler/.test(f.id)?[24,7]:/^bd/.test(f.id)?[15,5]:/hund/.test(f.id)?[17,5]:[11,5],y=f.y==null?f.fy:f.y,vx=0,vy=0;
   if(f._hmx!=null){vx=(f.x-f._hmx)/.1;vy=(y-f._hmy)/.1;if(Math.abs(vx)+Math.abs(vy)>260)vx=vy=0}f._hmx=f.x;f._hmy=y;LEIB.push({f:f,rx:k[0],ry:k[1],vx:vx,vy:vy})}}
-function stoss(a,x,y,t){for(var i=0;i<LEIB.length;i++){var b=LEIB[i],f=b.f;if(f===a.fig||a.ohne&&a.ohne.indexOf(f)>=0)continue;var fy=f.y==null?f.fy:f.y,u=(x-f.x-b.vx*t)/(b.rx+11),v=(y-fy-b.vy*t)/(b.ry+5),m=u*u+v*v;if(m<1){var u0=(a.x-f.x)/(b.rx+11),v0=(a.y-fy)/(b.ry+5);if(m<u0*u0+v0*v0-1e-6)return f}}return null}
+function stoss(a,x,y,t){if(a.meid&&a.meid(x,y)&&!a.meid(a.x,a.y))return a.fig;for(var i=0;i<LEIB.length;i++){var b=LEIB[i],f=b.f;if(f===a.fig||a.ohne&&a.ohne.indexOf(f)>=0)continue;var fy=f.y==null?f.fy:f.y,u=(x-f.x-b.vx*t)/(b.rx+11),v=(y-fy-b.vy*t)/(b.ry+5),m=u*u+v*v;if(m<1){var u0=(a.x-f.x)/(b.rx+11),v0=(a.y-fy)/(b.ry+5);if(m<u0*u0+v0*v0-1e-6)return f}}return null}
 var GLEIT=[.6,-.6,1.2,-1.2,1.8,-1.8,2.5,-2.5];
 var OFF=[0,.4,-.4,.8,-.8,1.25,-1.25,1.8,-1.8];
 function geh(a,x,y,o){o=o||{};a.gang=o.gang||'gehen';a.v=o.v||V*(.93+zf()*.14);a.klemmt=0;a.W=W.route(a.x,a.y,x,y);a.wi=0;a.tL=0;a.zeit=0;a.nahe=o.nahe||2;return function(){return!a.W}}
@@ -83,7 +84,8 @@ var STAUB=['#d9bd84','#c4a268','#b8965c'];
 function staub(x,y,n){spritz(x,y-3,n||8,STAUB,{v:34,l:.55,schwer:30,streu:3,gross:4,boden:y,fy:y+1})}
 function funken(x,y,fy){spritz(x,y,9,['#fff6c8','#ffd45a','#ff9a2a'],{v:95,l:.32,streu:6,boden:fy,fy:fy+2})}
 function blut(x,y,fy,r){spritz(x,y,9,['#8a1c14','#b3261c','#6a120e'],{v:75,l:.6,w:r?-.5:-2.6,streu:1.4,boden:fy,fy:fy+2})}
-function blase(S,a,s,sek,o){o=o||{};var y=a.fig?a.fig.y-MASS*(a.r&&a.r.mass||1)-12+(a.dy||0):a.y;var w={x:Math.round(a.fig?a.fig.x:a.x),y:Math.round(y)};BL=BL.filter(function(b){return b.w.x!==w.x||b.w.y!==w.y});L4.zeige(w,s,{ms:0,breit:o.breit||118,bei:o.bei});BL.push({w:w,bis:UHR+(sek||2.6),S:S})}
+function blase(S,a,s,sek,o){o=Object.assign({},o);if(DAUER){var kx=L4.kamera(),kb=o.breit||118,ax=a.fig?a.fig.x:a.x,kl=(ax-kx.x+kx.cw/2/kx.z-3)/kb,kr=(kx.x+kx.cw/2/kx.z-3-ax)/kb,be=o.bei==null?.5:o.bei;if(kl>0&&kr>0&&kl+kr>1)o.bei=Math.max(.06,Math.min(.94,Math.max(1-kr,Math.min(kl,be))))}      // HM6b1: im Menü bleibt die Blase im Bild
+ var y=a.fig?a.fig.y-MASS*(a.r&&a.r.mass||1)-12+(a.dy||0):a.y;var w={x:Math.round(a.fig?a.fig.x:a.x),y:Math.round(y)};BL=BL.filter(function(b){return b.w.x!==w.x||b.w.y!==w.y});L4.zeige(w,s,{ms:0,breit:o.breit||118,bei:o.bei,hm3:S.name});BL.push({w:w,bis:UHR+(sek||2.6),S:S})}
 function sag(S,a,k,i,sek,o){var L=TX&&TX[S.name]&&TX[S.name][k],s=Array.isArray(L)?L[(i==null?S.lauf:i)%L.length]:L;if(!s)return 0;blase(S,a,s,sek,o);return sek||2.6}
 function klang(S,n,x,y,st){var e={t:Math.round((UHR-S.t0)*100)/100,klang:n,x:Math.round(x),y:Math.round(y),st:st==null?.7:st};S.log.push(e);if(API.klang)try{API.klang(e,S.name)}catch(f){fehl(f)}}
 
@@ -91,7 +93,7 @@ function klang(S,n,x,y,st){var e={t:Math.round((UHR-S.t0)*100)/100,klang:n,x:Mat
 var BARDE={T:{f:function(){return root.L4BARDE},id:'bd3-tullius',k:[-6,-47]},G:{f:function(){return root.L4BARDETRIO.G},id:'bd11-gluttonius',k:[-3,-34]},D:{f:function(){return root.L4BARDETRIO.D},id:'bd11-dormius',k:[-2,-52]}},BZ={};
 function bfig(k){var A=L4.figuren();for(var i=0;i<A.length;i++)if(A[i].id===BARDE[k].id)return A[i];return null}
 function gesicht(k){var f=bfig(k),l=null;try{l=BARDE[k].f().lage&&BARDE[k].f().lage()}catch(e){}var m=l&&(l.mund||l.kopf);return m?{x:m.x,y:m.y-3,fy:f.fy}:{x:f.x+BARDE[k].k[0],y:f.y+BARDE[k].k[1],fy:f.fy}}
-function zuck(k,sek,stark){var f=bfig(k),z=BZ[k];if(!f)return;if(!z){z=BZ[k]={male:f.male};f.male=function(g){var u=z.bis-UHR,x=0,y=0;if(u>0){x=Math.round(Math.sin(UHR*z.tempo)*z.stark*Math.min(1,u*5));y=z.duck&&u>z.sek-.25?1:0}if(!x&&!y)return z.male(g);g.save();g.translate(x,y);try{z.male(g)}finally{g.restore()}}}z.sek=sek;z.bis=UHR+sek;z.stark=stark||1.6;z.tempo=stark>1.8?38:46;z.duck=1}
+function zuck(k,sek,stark){var f=bfig(k),z=BZ[k];if(!f)return;if(!z){z=BZ[k]={male:f.male};f.male=z.neu=function(g){var u=z.bis-UHR,x=0,y=0;if(u>0){x=Math.round(Math.sin(UHR*z.tempo)*z.stark*Math.min(1,u*5));y=z.duck&&u>z.sek-.25?1:0}if(!x&&!y)return z.male(g);g.save();g.translate(x,y);try{z.male(g)}finally{g.restore()}}}z.sek=sek;z.bis=UHR+sek;z.stark=stark||1.6;z.tempo=stark>1.8?38:46;z.duck=1}
 function klecks(S,k,farbe,hell){var q={t:0,ab:0},p=gesicht(k),dx=0;q.fig=L4.figur({id:'hm3-teile-flug-'+(++NR),x:Math.round(p.x),y:p.fy+.5,fy:p.fy+.5,bw:30,bh:90,male:function(g){var e=gesicht(k),x=e.x,y=e.y+Math.min(9,q.t*2.2);px(g,x-4,y-3,8,6,farbe);px(g,x-5,y-1,10,3,farbe);px(g,x-2,y-2,3,2,hell);px(g,x-3,y+3,2,2+Math.min(6,Math.floor(q.t*4)),farbe);px(g,x+2,y+3,1,1+Math.min(4,Math.floor(q.t*2.5)),farbe)}});
  q.schritt=function(dt){q.t+=dt;if(q.ab){L4.entferne(q.fig.id);return true}return false};q.weg=function(){if(q.ab)return;q.ab=1;var e=gesicht(k);spritz(e.x,e.y,8,[farbe,hell],{v:70,streu:5,l:.5,boden:e.fy,fy:e.fy+2})};S.enden.push(function(){q.ab=1});FLUG.push(q);return q}
 var SING={bis:0,n:-1};
@@ -167,7 +169,7 @@ DEF.kampf={buehne:[400,1626,80,40],rollen:{g0:Object.keys(PF.KAMPF),g1:Object.ke
 
 DEF.diebe={buehne:[1005,1614,80,22],rollen:{l18:G0.concat('meckern','rennen','drohen','schlagen','treten','schnaufen'),l19:G0.concat('meckern','jubeln','rennen','schlagen','treten','drohen','schnaufen'),l20:G0.concat('lachen','jubeln')},ab:function*(S){
  var D=root.L4DIEBE,P=W.P[0],i;if(!P||!P.sicht&&!P.b)return;P.sicht=true;D.nimm(0);S.enden.push(function(){if(S.jagd)S.jagd.beende();D.frei(0)});yield* warteAuf(D.hole(0,['schleichen','greifen','rennen','rutschen','geschlagen','liegen','zaehlen']));
- var a=akteur(S,'l18',900,1600),z=akteur(S,'l20',1088,1578),h=akteur(S,'l19',1060,1628);z.li=true;h.li=true;P.x=842;P.y=1604;P.W=null;P.v=0;yield .05;a.ohne=[P.fig];a.da=geh(a,1010,1598,{v:34});yield .8;D.folge(0,a.fig);yield a.da;D.nimm(0);a.li=false;sag(S,a,'opfer',null,3,{bei:.5});yield 1.4;
+ var nah=S.o.nah/* HM6b1: Beginn rechts neben dem Bild vom Pfahl */,a=akteur(S,'l18',nah?1002:900,1600),z=akteur(S,'l20',1088,1578),h=akteur(S,'l19',1060,1628);z.li=true;h.li=true;P.x=nah?980:842;P.y=1604;P.W=null;P.v=0;yield .05;if(nah){fest(P);yield 2.6;P.weichT=0}a.ohne=[P.fig];a.da=geh(a,1010,1598,{v:34});yield .8;D.folge(0,a.fig);yield a.da;D.nimm(0);a.li=false;sag(S,a,'opfer',null,3,{bei:.5});yield 1.4;
  // der Griff
  D.nimm(0);P.gang='schleichen';P.li=false;var ab=P.b.halt.greifen&&P.b.halt.greifen.abst||20,zx=a.x-ab-5;for(i=0;i<70&&Math.hypot(P.x-zx,P.y-a.y-1)>1.6;i++){var e=Math.atan2(a.y+1-P.y,zx-P.x);P.x+=Math.cos(e)*.9;P.y+=Math.sin(e)*.9;P.v=26;P.weg+=.9;P.a=e;yield 1/30}P.v=0;P.li=false;P.gang='gehen';P.tat='greifen';P.hT=W.uhr();S.griff=1;yield .95;klang(S,'beutel-schnur',a.x,a.y,.4);yield 1.05;
  a.li=true;tut(a,'meckern');sag(S,a,'merkt',null,2,{bei:.5});klang(S,'aufschrei',a.x,a.y,.9);yield .45;P.tat='stehen';abbau(S);
@@ -226,11 +228,14 @@ function schritt(dt){if(!(dt>0))return;UHR+=dt;var i,S,t0=root.performance.now()
  LAUF.slice().forEach(function(S){S.warte-=dt;try{for(var k=0;k<6&&!S.zu;k++){if(S.auf){if(!S.auf())break;S.auf=null}else if(S.warte>1e-6)break;var r=S.ab_.next();if(r.done){zu(S);break}if(typeof r.value==='function'){S.auf=r.value;S.warte=0}else S.warte=Math.max(0,S.warte)+(r.value||.001)}}catch(e){fehl(e);zu(S)}
   S.wieder=S.wieder.filter(function(w){if(UHR<w[0])return true;if(S.o.singen!==false)BARDE[w[1]].f().haltung('singen');return false})});
  for(i=AKT.length-1;i>=0;i--){var a=AKT[i];if(a.W)laufe(a,dt);stell(a)}
- NACH=NACH.filter(function(a){if(a.fort)return false;if(!a.W||a.y>2026){weg(a);return false}return true});if(!NACH.length&&!LAUF.length&&Object.keys(LAGER).length&&UHR-(raeume.t||0)>5){raeume.t=UHR;raeume()}
- FLUG=FLUG.filter(function(q){return!q.schritt(dt)});for(i=BL.length-1;i>=0;i--)if(UHR>BL[i].bis){L4.zeige(BL[i].w,null);BL.splice(i,1)}
+ NACH=NACH.filter(function(a){if(a.fort)return false;if(!a.W||a.y>2026){weg(a);return false}return true});if((DAUER||!NACH.length&&!LAUF.length)&&Object.keys(LAGER).length&&UHR-(raeume.t||0)>5){raeume.t=UHR;raeume()}
+ var F0=FLUG;FLUG=[];F0=F0.filter(function(q){return!q.schritt(dt)});FLUG=F0.concat(FLUG);/* HM6b1: Was beim Aufprall neu dazukommt (Staub), ging sonst verloren und blieb liegen */for(i=BL.length-1;i>=0;i--)if(UHR>BL[i].bis){L4.zeige(BL[i].w,null);BL.splice(i,1)}
  singSchritt();M.ms+=(root.performance.now()-t0-M.ms)*.05}
-function bereite(name){var N=name?[].concat(name):Object.keys(DEF);return texte().then(function(){return N.reduce(function(p,n){return p.then(function(){return Object.keys(DEF[n].rollen).reduce(function(q,id){return q.then(function(){rolle(id).halten=1;return holeBild(id,DEF[n].rollen[id].filter(function(h,i,A){return A.indexOf(h)===i}))})},Promise.resolve())})},Promise.resolve())}).then(function(){for(var i in LAGER)LAGER[i].halten=0;raeume.t=UHR;L4.neuZeichnen&&L4.neuZeichnen();return true})}
+var DAUER=false;
+function bereite(name,halten){var N=name?[].concat(name):Object.keys(DEF);return texte().then(function(){return N.reduce(function(p,n){return p.then(function(){return Object.keys(DEF[n].rollen).reduce(function(q,id){return q.then(function(){rolle(id).halten=1;return holeBild(id,DEF[n].rollen[id].filter(function(h,i,A){return A.indexOf(h)===i}))})},Promise.resolve())})},Promise.resolve())}).then(function(){if(!halten)for(var i in LAGER)LAGER[i].halten=0;raeume.t=UHR;L4.neuZeichnen&&L4.neuZeichnen();return true})}
 var TP=null;function texte(){return TP||(TP=root.fetch(BASIS+'../../sprache/platzleben-en.json').then(function(r){if(!r.ok)throw Error('platzleben-en.json '+r.status);return r.json()}).then(function(j){TX=j}))}
-var API=root.L4PLATZLEBEN={SZENEN:SZENEN,rollen:function(o){Object.assign(ROLLEN,o)},bereite:bereite,start:start,schritt:schritt,laeuft:function(){return LAUF.map(function(S){return S.name})},beende:function(n){LAUF.slice().forEach(function(S){if(!n||S.name===n)zu(S)});if(!n){NACH.slice().forEach(weg);NACH=[];FLUG.forEach(function(q){L4.entferne(q.fig.id)});FLUG=[];BL.forEach(function(b){L4.zeige(b.w,null)});BL=[]}},
- still:function(){return Promise.all(OFFEN)},ereignisse:function(n){return LOG[n]||[]},uhr:function(){return UHR},klang:null,mess:M,leute:function(){return AKT},besetzung:function(){return ROLLEN.leute},texte:function(){return TX},_:{DEF:DEF,LAGER:LAGER,szene:function(n){return LAUF.filter(function(S){return S.name===n})[0]}}};
+var API=root.L4PLATZLEBEN={SZENEN:SZENEN,rollen:function(o){Object.assign(ROLLEN,o)},bereite:bereite,start:start,schritt:schritt,laeuft:function(){return LAUF.map(function(S){return S.name})},beende:function(n){LAUF.slice().forEach(function(S){if(!n||S.name===n)zu(S)});if(!n){NACH.slice().forEach(weg);NACH=[];FLUG.forEach(function(q){L4.entferne(q.fig.id)});FLUG=[];BL.forEach(function(b){L4.zeige(b.w,null)});BL=[];for(var k in BZ)BZ[k].bis=0}},
+ // HM6b1: dauer(true) = es läuft immer etwas, darum gehen fertige Szenen einzeln aus dem Speicher; leeren() = alles weg, auch die Bilder
+ dauer:function(an){DAUER=!!an},fertig:function(n){Object.keys(DEF[n].rollen).forEach(function(i){if(LAGER[i])LAGER[i].halten=0})},leeren:function(){API.beende();AKT.slice().forEach(weg);for(var i in LAGER){F.frei(LAGER[i]);delete LAGER[i]}zaehle();DAUER=false;ROLLEN={leute:[],gladiatoren:[],maler:[]};for(var k in BZ){var f=bfig(k);if(f&&f.male===BZ[k].neu)f.male=BZ[k].male;delete BZ[k]}},
+ still:function(){return Promise.all(OFFEN)},ereignisse:function(n){return LOG[n]||[]},uhr:function(){return UHR},klang:null,mess:M,leute:function(){return AKT},besetzung:function(){return ROLLEN.leute},texte:function(){return TX},_:{DEF:DEF,LAGER:LAGER,hilf:{G0:G0,akteur:akteur,kommt:kommt,geh:geh,heim:heim,tut:tut,schau:schau,sag:sag,blase:blase,stoss:stoss,zf:zf,frei:function(x,y){return W.frei(x,y)}},szene:function(n){return LAUF.filter(function(S){return S.name===n})[0]}}};
 })(typeof self!=='undefined'?self:this);

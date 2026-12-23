@@ -313,5 +313,5 @@ root.AT3KUNDEN=Object.assign({platz:platz,gezeichnet:gezeichnet,hatWare:hatWare,
  gibAb:function(nr){var q=LEUTE.filter(function(q){return q.k.mr===nr&&q.st==='geht'&&q.fig&&!q.leih&&!q.hat&&!q.goldId})[0];if(!q)return null;var p={x:q.x,y:q.fy};fort(q);return p},
  bereit:function(){return !!TX&&!WBlaeuft},andere:andere,torBelegt:torBelegt,personVon:personVon,kleiden:kleiden,warenbild:function(s){return WB[wbKey(s)]||null},angehalten:function(){return HALT},      // MV13b: dieselbe Person mit denselben Gesten am Stand Headquarters
  
- probe:function(k){PROBE=k?{kern:k}:null;KAp=null;FRISCH=true;ERSTE=true;takt.n=0},pause:function(an){PAUSE=!!an;if(!an)planen(0)},schritt:schritt,hole:hole,frisch:function(){FRISCH=true;hole()}},RE);
+ probe:function(k){if(!k&&PROBE){STAND=null;neuAnfang([]);tischNeu()}PROBE=k?{kern:k}:null;KAp=null;FRISCH=true;ERSTE=true;takt.n=0},pause:function(an){PAUSE=!!an;if(!an)planen(0)},schritt:schritt,hole:hole,frisch:function(){FRISCH=true;hole()}},RE);
 })(typeof self!=='undefined'?self:this);

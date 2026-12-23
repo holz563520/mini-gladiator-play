@@ -488,7 +488,7 @@ var AUSFLUG={frei:function(){return istTag()&&RU.st==='frei'?LISTE.filter(functi
  kauen:function(o,dt){amRing(o,dt,'ring',false)},fuehren:function(o,q){o.losStrick=false;o.fuehrt=q?{q:q}:null},
  heim:function(o){o.ru=false;o.fuehrt=null;o.weidet=false;o.losStrick=false;o.geht=false;if(OCHS[o.nr]!==o||o.job)return;frei(o,'geh');if(ziel(o)==='box')inBox(o,false);else anRing(o)},
  knecht:{gehen:kGehen,zu:kZu,arbeit:kArbeit,stehe:kStehe}};
-root.L4OCHSEN=Object.assign(GEO,{ausflug:AUSFLUG,schritt:schritt,andere:andere,mess:E,texte:function(){return TX},probe:function(k){PROBE=k;ZULETZT=-99;holen()},holen:holen,
+root.L4OCHSEN=Object.assign(GEO,{ausflug:AUSFLUG,schritt:schritt,andere:andere,mess:E,texte:function(){return TX},probe:function(k){PROBE=k;ZULETZT=-99;if(!k){for(var n in JOBS){knechtWeg(JOBS[n]);JOBS[n].ox.forEach(function(o){o.job=null});delete JOBS[n]}rundeAus();liste([])}holen()},holen:holen,
  ochsen:function(){return LISTE},jobs:function(){return JOBS},jetztBild:jetztBild,satz:satz,streif:streif,seile:function(o){return o.bild?seile(o,o.bild,Math.round(o.x),Math.round(o.y)):[]},
  bereit:function(){return WARTE.length===0&&LAUF===0},runde:function(){return RU},istTag:istTag,karte:function(){return KA},stallListe:liste2,probeGespann:function(g,Z,o,n,i,dc){o.joch=true;o.st='dran';o.zug={Z:Z,n:n||1,i:i||0,seil:[true,true],straff:true,paar:null,dc:dc||0};amGeschirr(o);ochsMalen(g,o);return o},probeMalen:ochsMalen,uhr:function(){return UHR},liste:liste,zeichnerKern:zeichnerKern,oeffne:oeffne});
 })(typeof self!=='undefined'?self:this);

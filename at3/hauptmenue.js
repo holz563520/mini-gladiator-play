@@ -7,15 +7,16 @@
 //   (dort stand(…) und ende()); wie es nach New game weitergeht, baut VB6 hinter platzWaehlen() in spiel.js. Die Anzeige „Gold“ ist nur ein Witz und hat mit dem Spielstand nichts zu tun.
 // · Schonen: 30 Bilder je Sekunde, Stillstand bei verborgener Seite. Schwaches Gerät (bis 2 GB Speicher, Datensparmodus oder gemessen unter 14 Bilder je Sekunde): Es bleibt beim Standbild, Lied und Knöpfe gehen weiter.
 // · „Canis Cantor“ (nacht, hund): Es wird Nacht über dem Platz, in der Pause davor kommt ein Hund, jault mit und geht danach wieder (ludus/hundelied.js, erst dann geladen). ?hmlied=canis beginnt mit diesem Lied, das geht mit jeder Kennung.
+// · Leben (HM6b1, hauptmenue-leben.js, geladen, sobald das Feld steht): Leute vor dem Pfahl und auf dem Platz, die neun Szenen aus HM3 und die Fahrten der Kamera dorthin. ende() räumt alles weg. ?hmleben=0 = leerer Platz wie vorher.
 // Gemerkt im Browser (localStorage at3.menue, erst wenn man etwas ändert): Lautstärke, Untertitel, Bild. Nichts im Spielstand.
 // Notausschalter ?hm=0 (Startbild wie bisher), auch ?vb=0 und ?ludus4=0. ?hm=still erzwingt das Standbild, ?hm=live das Spielfeld. Testbrowser (navigator.webdriver) bekommen das alte Startbild, außer mit ?hm=1, still oder live.
 (function(root){'use strict';
-var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='e4ddfac3',ORDNER='hauptmenue/';
+var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='927ebab4',ORDNER='hauptmenue/';
 if(HM==='0'||/[?&](vb|ludus4)=0(?![0-9])/.test(Q)||/[?&]nosave\b/.test(Q)||(root.navigator.webdriver&&!/^(1|still|live)$/.test(HM)))return;
 var LIEDER=[{id:'salutem',titel:'Ad nostram salutem',T:'leier'},{id:'canis',titel:'Canis Cantor',T:'leier',hund:true,nacht:true},{id:'famous',titel:"He Said He'd Make Us Famous",T:'leier'},{id:'panis',titel:'Panis nullus',T:'drehleier'},{id:'master',titel:'Be a Better Master',T:'leier'}];
 var NAME={T:'Tullius',G:'Gluttonius',D:'Dormius'},PAUSE=7,RUNDEN=3,FAHRT=1700,ROEM=['I','II','III'];
-var RAHMEN={breit:[571,1210,640,460],schmal:[781,1290,220,400]};      // Lage der Standbilder im Feld, wie in tools/hm6-bauen.cjs
-var ZIEL={pfahl:[891,1472,6],neu:[800,1262,2.9],load:[1235,1500,3.3],opt:[600,1500,2.9],cred:[398,400,2.3],quit:[884,1662,3.8]};      // x, y, Zoom für ein 720 Punkte breites Bild (tools/hm-film-ton.cjs WEGE)
+var RAHMEN={breit:[523,1206,720,560],schmal:[753,1262,250,460]};      // Lage der Standbilder im Feld, wie in tools/hm6-bauen.cjs
+var ZIEL={pfahl:[873,1494,3.95],neu:[800,1334,2.5],load:[1235,1500,3.3],opt:[600,1500,2.9],cred:[398,400,2.3],quit:[884,1662,3.8]};      // x, y, Zoom für ein 720 Punkte breites Bild (tools/hm-film-ton.cjs WEGE)
 var ruhig=!!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches),jetzt=function(){return root.performance.now()};
 function lies(){try{return JSON.parse(root.localStorage.getItem('at3.menue')||'{}')||{}}catch(e){return{}}}
 var MERK=lies(),vol=MERK.vol>=0&&MERK.vol<=1?+MERK.vol:.8,untertitel=MERK.ut!==0;
@@ -36,9 +37,15 @@ var $=function(s){return el.querySelector(s)},poster=$('#hmBild'),img=poster.fir
 // ── Kamera: das Ziel liegt in der Mitte der freien Fläche über dem Menü (Liedzeile mit fester Höhe gerechnet, sonst rückte jede lange Zeile das Bild) ──
 function flaeche(m){var w=root.innerWidth,h=root.innerHeight,q=h<=520&&w>h,p=m==='pfahl',r=(p?$('#hmMenu'):blatt).getBoundingClientRect(),oben=p?r.top-8-parseFloat(root.getComputedStyle(lied).minHeight||84):r.top,o=m==='pfahl'&&!q?$('#hmLogo').getBoundingClientRect().bottom:q?44:60;
  return q?{x:0,y:o,w:Math.max(80,r.left),h:h-o-(m==='pfahl'?60:20)}:{x:0,y:o,w:w,h:Math.max(120,(r.height?oben:h*.5)-o)}}
-var WEIT=false;      // beim Lied mit dem Hund etwas weiter weg und nach links, damit er ganz im Bild ist
-function blick(m){var auf=m==='pfahl'&&unten.hidden;if(auf){unten.hidden=false;el.classList.remove('tief')}var z=m==='pfahl'&&WEIT?[871,1474,4.9]:ZIEL[m],f=flaeche(m);if(auf){unten.hidden=true;el.classList.add('tief')}var b=Math.min(f.w,Math.max(390,root.innerHeight*.62))/720,s=Math.min(3,z[2]*b,m==='pfahl'?f.h/88:9),w=root.innerWidth,h=root.innerHeight;
+function blick(m){var auf=m==='pfahl'&&unten.hidden;if(auf){unten.hidden=false;el.classList.remove('tief')}var f=flaeche(m);if(auf){unten.hidden=true;el.classList.add('tief')}if(m==='pfahl')PFL=f;return blickAuf(ZIEL[m],f,m==='pfahl')}
+function blickAuf(z,f,p){var b=Math.min(f.w,Math.max(390,root.innerHeight*.62))/720,s=Math.min(3,z[2]*b,p?f.h/128:9),w=root.innerWidth,h=root.innerHeight;
  return{x:z[0]-(f.x+f.w/2-w/2)/s,y:z[1]-(f.y+f.h/2-h/2)/s,z:s}}
+// HM6b1: Wo soll die Kamera ohne offenes Blatt gerade sein? Am Pfahl oder auf einer Fahrt des Programms. PFL = freie Fläche am Pfahl, neu gemessen bei jeder Größenänderung
+var PFL=null,LEBEN=null,LEBENDA=false,WEGK=null;
+function programmBlick(){var k=LEBENDA&&!U.ruht&&!ruhig?LEBEN.kam(LIEDER[U.nr].id,liedT(),ZIEL.pfahl):null;WEGK=k;return blickAuf(k||ZIEL.pfahl,PFL||(PFL=flaeche('pfahl')),!k)}
+function liedT(){return U.pause?-U.pause:U.t}
+function lebenHolen(){if(LEBEN||still)return;if(/[?&]hmleben=0(?![0-9])/.test(Q)){LEBENDA=true;return}var s=D.createElement('script');s.src='hauptmenue-leben.js?v='+V;
+ s.onload=function(){if(ENDE||LEBEN)return;LEBEN=root.AT3MENUELEBEN;LEBEN.lade().catch(function(e){M.fehler='leben '+(e&&e.message||e)}).then(function(){LEBENDA=true})};s.onerror=function(){LEBENDA=true;M.fehler='hauptmenue-leben.js'};D.head.appendChild(s)}
 function posterLage(){var n=root.innerWidth<=600&&root.innerHeight>root.innerWidth?'schmal':'breit',k=blick('pfahl'),w=root.innerWidth,h=root.innerHeight,s,x,y;
  if(R!==RAHMEN[n]){R=RAHMEN[n];img.src=ORDNER+(n==='breit'?'standbild':'standbild-schmal')+'.webp?v='+V}
  s=k.z;x=w/2+(R[0]-k.x)*s;y=h/2+(R[1]-k.y)*s;      // deckt das Bild die Fläche nicht, wird es um das Ziel herum größer gezogen
@@ -48,14 +55,14 @@ function posterLage(){var n=root.innerWidth<=600&&root.innerHeight>root.innerWid
 // ── Feld übernehmen, sobald spiel.js es gestartet hat ──
 var ort='pfahl',L4=null,KAM0=null,fahrt=null,zu=false,blasen=null,LIVE=false,bereitT=0,ENDE=false;
 function feldDa(){return root.L4&&root.L4.laeuft&&root.L4.start&&D.getElementById('l4Cv')&&root.L4BARDE&&root.L4BARDE.mess.bereit&&root.L4BARDETRIO&&root.L4BARDETRIO.mess.bereit}
-function uebernimm(){L4=root.L4;KAM0=L4.kamera();var z=L4.zeige;if(z){blasen=L4.zeige=function(w,s,o){return zu&&s?true:z.call(this,w,s,o)};zu=true;z.call(L4,null)}
+function uebernimm(){L4=root.L4;KAM0=L4.kamera();var z=L4.zeige;if(z){blasen=L4.zeige=function(w,s,o){return zu&&s&&!(o&&/^(spucken|meckerer)$/.test(o.hm3))?true:z.call(this,w,s,o)};zu=true;z.call(L4,null)}
  if(still){L4.ruhe(true);return}
- L4.kamera(blick('pfahl'));instrumente(true)}
+ L4.kamera(blick('pfahl'));instrumente(true);lebenHolen()}
 function hebe(){if(LIVE||still||ENDE)return;LIVE=M.live=true;M.liveMs=Math.round(jetzt());poster.classList.add('weg');setTimeout(function(){if(LIVE)poster.hidden=true},600);messAb=jetzt()+5000;if(ort!=='pfahl')fahre(ort)}      // Blatt schon offen: erst jetzt hinfahren
-function aufStill(grund){if(still)return;still=M.still=true;M.grund=grund;LIVE=M.live=WEIT=false;fahrt=null;poster.hidden=false;poster.classList.remove('weg');posterLage();if(HUND)HUND.weg();if(L4)setTimeout(function(){if(still&&!ENDE)L4.ruhe(true)},600)}
-function aufLive(){if(!still)return;still=M.still=false;M.grund='';mess=[];if(L4){L4.ruhe(false);L4.kamera(blick('pfahl'));instrumente(true);bereitT=0}}
-function fahre(m){ort=m;if(!L4||still)return;var a=L4.kamera(),b=blick(m);if(ruhig||!LIVE){fahrt=null;L4.kamera(b);return}var weit=Math.hypot(a.x-b.x,a.y-b.y);fahrt={a:a,b:b,t:jetzt(),d:FAHRT*(weit>500?1.35:1),h:Math.min(.45,weit/1400+.08)}}
-function kamera(t){if(!fahrt)return;var u=Math.min(1,(t-fahrt.t)/fahrt.d),a=fahrt.a,b=fahrt.b,w=u*u*u*(u*(u*6-15)+10);L4.kamera({x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w,z:a.z*Math.pow(b.z/a.z,w)*(1-fahrt.h*Math.sin(Math.PI*w))});if(u>=1)fahrt=null}
+function aufStill(grund){if(still)return;still=M.still=true;M.grund=grund;LIVE=M.live=false;if(LEBEN)LEBEN.anhalten(true);fahrt=null;poster.hidden=false;poster.classList.remove('weg');posterLage();if(HUND)HUND.weg();if(L4)setTimeout(function(){if(still&&!ENDE)L4.ruhe(true)},600)}
+function aufLive(){if(!still)return;still=M.still=false;M.grund='';mess=[];if(L4){L4.ruhe(false);L4.kamera(blick('pfahl'));instrumente(true);bereitT=0;if(LEBEN)LEBEN.anhalten(false);else lebenHolen()}}
+function fahre(m){ort=m;if(m!=='pfahl')zu=false;if(LEBEN)LEBEN.blatt(m);if(!L4||still)return;var a=L4.kamera(),b=blick(m);if(m==='pfahl')b=programmBlick();if(ruhig||!LIVE){fahrt=null;L4.kamera(b);return}var weit=Math.hypot(a.x-b.x,a.y-b.y);fahrt={a:a,b:b,t:jetzt(),d:FAHRT*(weit>500?1.35:1),h:Math.min(.45,weit/1400+.08)}}
+function kamera(t){if(!fahrt)return;var u=Math.min(1,(t-fahrt.t)/fahrt.d),a=fahrt.a,b=ort==='pfahl'?programmBlick():fahrt.b,w=u*u*u*(u*(u*6-15)+10);L4.kamera({x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w,z:a.z*Math.pow(b.z/a.z,w)*(1-fahrt.h*Math.sin(Math.PI*w))});if(u>=1)fahrt=null}
 
 // ── Lieder ── U: Stelle im Programm; der Ton gibt die Zeit vor, sobald er läuft
 var U={nr:0,runde:0,t:0,pause:0,warte:0,ruht:false},DAT={},HAT=null,hatNr=-1,alt=-1,an=false,stumm=false,ton=null,ctx=null,regler=null,stau=0,blind=false,gold=40;
@@ -78,7 +85,7 @@ function stelle(t){if(!HAT||U.ruht)return;var F=figuren(),f=Math.max(0,Math.min(
 var hundLad=null,HUND=null;
 function hundHolen(){if(hundLad||still||!L4)return;hundLad=new Promise(function(ok,no){if(root.L4HUNDELIED)return ok();var s=D.createElement('script');s.src='ludus/hundelied.js?v='+V;s.onload=ok;s.onerror=function(){no(Error('hundelied.js'))};D.head.appendChild(s)}).then(function(){var h=root.L4HUNDELIED;return h&&h.lade().then(function(){if(!ENDE)HUND=h})}).catch(function(e){M.fehler=String(e&&e.message||e)})}
 function hund(){var l=LIEDER[U.nr],v=LIEDER[(U.nr+LIEDER.length-1)%LIEDER.length],t=null;if(l.hund)hundHolen();if(!HUND)return;if(!still&&!U.ruht){if(l.hund)t=U.pause?-U.pause:U.t;else if(v.hund&&U.pause&&U.war)t=U.war+PAUSE-U.pause}if(t==null)HUND.weg();else HUND.stelle(t)}
-var dunkel=false;function nacht(){var w=LIVE&&!U.ruht&&!!LIEDER[U.nr].hund,n;if(w!==WEIT){WEIT=w;if(ort==='pfahl')fahre('pfahl')}n=!U.ruht&&!!LIEDER[U.nr].nacht&&ort==='pfahl';if(n!==dunkel){dunkel=n;nachtE.classList.toggle('an',n);if(L4&&!still)root.L4BARDE._nacht(n?true:null)}}
+var dunkel=false;function nacht(){var n=!U.ruht&&!!LIEDER[U.nr].nacht&&ort==='pfahl';if(n!==dunkel){dunkel=n;nachtE.classList.toggle('an',n);if(L4&&!still)root.L4BARDE._nacht(n?true:null)}}
 function nachtLage(){var f=flaeche('pfahl');nachtE.style.setProperty('--x',Math.round(f.x+f.w/2)+'px');nachtE.style.setProperty('--y',Math.round(f.y+f.h/2)+'px');nachtE.style.setProperty('--r',Math.round(Math.max(150,f.h*.75))+'px')}
 // Ton: ein einziges Element für alle Lieder (das Handy gibt nur das angetippte frei)
 function tonNeu(){if(ton)return;ton=new root.Audio();ton.preload='auto';ton.src=ORDNER+LIEDER[U.nr].id+'.mp3?v='+V;ton.onerror=function(){blind=true;M.fehler='mp3'}}
@@ -107,13 +114,15 @@ function zeile(){var z=null,n,x,u='';if(U.ruht){n='The band is resting';x='So is
  else{if(untertitel)for(var i=0;i<D0.ly.length;i++){var y=D0.ly[i];if(U.t>=y[0]-.05&&U.t<y[1]+.2)z=y}n=z?(z[2].length===3?'All three':z[2].split('').map(function(k){return NAME[k]}).join(', ')):'Now suffering: '+LIEDER[U.nr].titel;x=z?z[3]:'...';u=z&&z[4]||''}
  if(n+x!==letzt){letzt=n+x;lied.children[0].textContent=n;lied.children[1].textContent=x;lied.children[2].textContent=u}}
 
+// Kamera des Programms; steht sie, wird sie nicht angefasst (sonst malte das Feld jedes Bild neu)
+var KZ='';function folge(){var b=programmBlick(),k=b.x.toFixed(2)+b.y.toFixed(2)+b.z.toFixed(4);if(k!==KZ){KZ=k;L4.kamera(b)}var n=!WEGK||WEGK[2]>3.9;if(n!==zu){zu=n;if(zu&&blasen)blasen.call(L4,null)}}
 // ── Takt ── höchstens 30 je Sekunde; misst, ob das Gerät mitkommt
 var raf=0,vorT=0,rT=0,mess=[],messAb=1e18,schlecht=0;
 function takt(ts){raf=0;if(ENDE)return;raf=root.requestAnimationFrame(takt);var t=jetzt();if(rT&&LIVE&&t>messAb)mess.push(t-rT);rT=t;if(fahrt)kamera(t);if(t-vorT<31)return;var dt=Math.min(.25,(t-vorT)/1000);vorT=t;
  if(!L4&&feldDa())uebernimm();
- if(L4&&!LIVE&&!still){if(!bereitT)bereitT=t;if(hatNr===U.nr&&t-bereitT>400&&(L4._offenSicht?!L4._offenSicht():!L4._offen())||t-bereitT>9000)hebe()}
- uhr(dt);if(!still&&L4&&!U.pause)stelle(U.t);if(L4)hund();nacht();zeile();
- if(mess.length&&t-messAb>5000){var a=mess.slice().sort(function(x,y){return x-y}),m=a[a.length>>1];M.abstand=m;mess=[];messAb=t;schlecht=m>70?schlecht+1:0;if(schlecht>1&&!HM&&!MERK.bild)aufStill('zu langsam: '+Math.round(m)+' ms je Bild')}
+ if(L4&&!LIVE&&!still){if(!bereitT)bereitT=t;if(LEBENDA&&hatNr===U.nr&&t-bereitT>400&&(L4._offenSicht?!L4._offenSicht():!L4._offen())||t-bereitT>9000)hebe()}
+ uhr(dt);if(LIVE&&LEBEN){LEBEN.takt(dt,LIEDER[U.nr].id,liedT(),U.ruht);if(ort==='pfahl'&&!fahrt)folge()}if(!still&&L4&&!U.pause)stelle(U.t);if(L4)hund();nacht();zeile();
+ if(mess.length&&t-messAb>5000){var a=mess.slice().sort(function(x,y){return x-y}),m=a[a.length>>1];M.abstand=m;mess=[];messAb=t;schlecht=m>70?schlecht+1:0;if(schlecht>1&&LEBEN&&LEBEN.sparen())schlecht=0;else if(schlecht>1&&!HM&&!MERK.bild)aufStill('zu langsam: '+Math.round(m)+' ms je Bild')}
  t=jetzt()-t;M.bilder++;M.ms+=(t-M.ms)/Math.min(M.bilder,200);if(t>M.max)M.max=t}
 function los(){if(!raf&&!ENDE&&!D.hidden){vorT=jetzt();rT=0;raf=root.requestAnimationFrame(takt)}}
 
@@ -132,7 +141,7 @@ var SEITE={
   else h+='<button type="button" class="tat" data-x="'+wahl+'"'+(wahl&&!laedt?'':' disabled')+'>'+(laedt?'DRAGGING YOU IN ...':'SIGN HERE')+'</button>';
   return h+'</div><p class="rot" aria-live="polite">'+(wahl?'You were sold for forty silver. The mule cost more.':'All three cells are taken. Pick who goes.')+'</p>'},
  load:function(){var h=X+'<h2>Pick a head</h2>';if(!ST||!ST.bereit&&!ST.ohne)return h+'<p>Calvus is still counting them.</p>';if(ST.ohne)return h+'<p class="rot">This browser keeps no records. The line is empty and will stay so.</p>';
-  if(!ST.koepfe.some(Boolean))return h+'<p>The line is empty. Nobody has failed here yet. Be the first.</p><div class="w"><button type="button" data-geh="neu">New game</button></div>';
+  if(!ST.koepfe.some(Boolean))return h+'<p>No head of yours up there. Nobody has failed here yet. Be the first.</p><div class="w"><button type="button" data-geh="neu">New game</button></div>';
   return h+'<p>Every save hangs on the line.</p><div class="w">'+[1,2,3].map(function(n){var k=ST.koepfe[n-1];if(!k)return'';var fremd=k.schema!==ST.schema,b=ST.belegt[n];
    return'<div class="kopf1"><button type="button" class="los" data-k="'+n+'"'+(fremd||b||laedt?' disabled':'')+'><span class="hk k'+n+'"></span><span>'+esc(k.name||'Your ludus')+', day '+tag(k)+'<br><small class="rot">'+(laedt===n?'Sewing him back on ...':b?'Still screaming in another tab.':fremd?(k.schema>ST.schema?'From a newer version. He knows too much.':'From an older world. It is gone.'):'Last seen alive '+esc(wann(k.zeit))+'.')+'</small>'+meld(n)+'</span></button><button type="button" class="ab" data-ab="'+n+'" aria-label="Delete '+esc(k.name||'save')+'"'+(b||laedt?' disabled':'')+'>BURY</button>'+
     (frage===n?'<div class="frage"><p>Bury '+esc(k.name||'this save')+' for good?</p><button type="button" data-ja="'+n+'">Bury it</button><button type="button" data-n="1">Keep it</button></div>':'')+'</div>'}).join('')+'</div>'},
@@ -170,7 +179,7 @@ $('#hmMenu').addEventListener('click',function(e){var b=e.target.closest('button
 tonK.addEventListener('click',function(){if(!an||U.ruht)return einschalten();stumm=!stumm;laut();tonText()});
 el.addEventListener('click',function(e){if(!an&&!U.ruht&&!ENDE&&!tonK.contains(e.target)&&!laedt)einschalten()});      // jedes erste Antippen gibt den Ton frei
 function taste(e){if(e.key==='Escape')schliessen()}
-function groesse(){if(ENDE)return;posterLage();if(ort==='pfahl')nachtLage();if(L4&&!still){fahrt=null;L4.kamera(blick(ort))}}
+function groesse(){if(ENDE)return;PFL=null;KZ='';posterLage();if(ort==='pfahl')nachtLage();if(L4&&!still){fahrt=null;L4.kamera(blick(ort))}}
 function sicht(){if(D.hidden){if(raf){root.cancelAnimationFrame(raf);raf=0}if(ton&&!ton.paused)ton.pause()}else{los();mess=[];messAb=Math.max(messAb,jetzt()+3000);if(an&&!U.pause&&!U.ruht&&D0)anspielen(U.t)}}
 D.addEventListener('keydown',taste);root.addEventListener('resize',groesse);D.addEventListener('visibilitychange',sicht);
 
@@ -178,10 +187,10 @@ D.addEventListener('keydown',taste);root.addEventListener('resize',groesse);D.ad
 function stand(s){ST=s;if(laedt&&s.bereit&&(s.meldung[laedt]||s.belegt[laedt]))laedt=0;if(laedt===4&&s.meldung[0])laedt=0;if(M.bereitMs===0&&(s.bereit||s.ohne))M.bereitMs=Math.round(jetzt());male()}
 function weiche(){ende();H.classList.remove('hm')}
 // Ein Spielstand ist gewählt: alles zurückgeben, dann verschwinden
-function ende(){if(ENDE)return;ENDE=true;if(HUND)HUND.weg();HUND=null;if(L4)root.L4BARDE._nacht(null);if(raf)root.cancelAnimationFrame(raf);D.removeEventListener('keydown',taste);root.removeEventListener('resize',groesse);D.removeEventListener('visibilitychange',sicht);
+function ende(){if(ENDE)return;ENDE=true;if(LEBEN)LEBEN.ende();if(HUND)HUND.weg();HUND=null;if(L4)root.L4BARDE._nacht(null);if(raf)root.cancelAnimationFrame(raf);D.removeEventListener('keydown',taste);root.removeEventListener('resize',groesse);D.removeEventListener('visibilitychange',sicht);
  if(ton){var v=regler?regler.gain.value:ton.volume,i=0,w=setInterval(function(){i++;try{if(regler)regler.gain.value=v*(1-i/10);else ton.volume=Math.max(0,v*(1-i/10))}catch(e){}if(i>=10){clearInterval(w);ton.pause();ton.removeAttribute('src');ton.load();ton=null;if(ctx&&ctx.close)ctx.close()}},50)}
  zu=false;if(L4){if(root.L4BARDETRIO&&!still)bandZurueck();if(still)L4.ruhe(false);L4.kamera(KAM0);L4.zeige&&L4.zeige(null)}
  DAT={};HAT=null;D0=null;H.classList.remove('hm');el.classList.add('fort');setTimeout(function(){el.remove()},ruhig?0:380)}
-root.AT3HAUPTMENUE={stand:stand,ende:ende,mess:M,_:{U:U,blick:blick,ort:function(){return ort},auf:auf,zu:schliessen,still:function(){return still},hund:function(){return HUND},an:function(){return an},ton:function(){return ton},hat:function(){return HAT},spring:function(nr,t){U.nr=nr;U.t=t||0;U.pause=0;D0=null;hatNr=-1;ladeLied(nr);if(ton){ton.src=ORDNER+LIEDER[nr].id+'.mp3?v='+V;if(an)anspielen(U.t)}instrumente(true)},aufStill:aufStill}};
+root.AT3HAUPTMENUE={stand:stand,ende:ende,mess:M,_:{U:U,blick:blick,ort:function(){return ort},auf:auf,zu:schliessen,still:function(){return still},hund:function(){return HUND},leben:function(){return LEBEN},weg:function(){return WEGK},an:function(){return an},ton:function(){return ton},hat:function(){return HAT},spring:function(nr,t){U.nr=nr;U.t=t||0;U.pause=0;D0=null;hatNr=-1;ladeLied(nr);if(ton){ton.src=ORDNER+LIEDER[nr].id+'.mp3?v='+V;if(an)anspielen(U.t)}instrumente(true)},aufStill:aufStill}};
 posterLage();nachtLage();ladeLied(U.nr);tonNeu();tonText();zeile();los();if(D.fonts&&D.fonts.ready)D.fonts.ready.then(groesse);
 })(self);

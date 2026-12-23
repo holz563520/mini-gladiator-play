@@ -204,8 +204,8 @@ function eine(M,e,verf,K){
 function zuschnitt(c,d,N,Z){var W=N*ZW,l=AX-1,r=AX+1,t=AY-1,u=AY,x,y,q,z;for(z=0;z<Z;z++)for(y=0;y<ZH;y++)for(x=0;x<W;x++)if(d[(z*ZH+y)*W+x]){q=x%ZW;if(z)q=2*AX-1-q;if(q<l)l=q;if(q>r)r=q;if(y<t)t=y;if(y>u)u=y}
  l=Math.max(0,l);r=Math.min(ZW-1,r);var w=r-l+1,h=u-t+1,o=new root.OffscreenCanvas(w*N,h*Z),g=o.getContext('2d');for(z=0;z<Z;z++)for(x=0;x<N;x++)g.drawImage(c,x*ZW+(z?2*AX-1-r:l),z*ZH+t,w,h,x*w,z*h,w,h);
  return{bild:o.transferToImageBitmap(),cw:w,ch:h,ax:AX-l,ay:AY-t,bytes:w*N*h*Z*4}}
-// BD7: Auftrag mit platz:'gast' braucht die Haltungen aus platzleben/figur.js (spucken, knopf, meckern …); erst dann geladen. Hier statt in kampfkern.js, damit die Prüfsumme der aufgezeichneten Kämpfe (KK.stand) gleich bleibt
-function kern(M,w,verf,K){if(w&&w.platz==='gast'&&!VPOSEN.spucken&&root.importScripts){root.importScripts('ludus/platzleben/figur.js?v='+((String(root.location&&root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||''));if(API.kern!==kern)return API.kern(M,w,verf,K)}
+// BD7: Auftrag mit platz:'gast' (HM6b1: und die Leute im Hauptmenü, id hm3…) braucht die Haltungen aus platzleben/figur.js (spucken, knopf, meckern …); erst dann geladen. Hier statt in kampfkern.js, damit die Prüfsumme der aufgezeichneten Kämpfe (KK.stand) gleich bleibt
+function kern(M,w,verf,K){if(w&&(w.platz==='gast'||/^hm3/.test(w.id||''))&&!VPOSEN.spucken&&root.importScripts){root.importScripts('ludus/platzleben/figur.js?v='+((String(root.location&&root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||''));if(API.kern!==kern)return API.kern(M,w,verf,K)}
  var L=Array.isArray(w&&w.gs)?w.gs:[w],mr=Math.random,s=7;try{Math.random=function(){s=s*16807%2147483647;return s/2147483647};return{bilder:L.slice(0,4).map(function(e){return e&&e.g?eine(M,e,verf,K||{}):null})}}finally{Math.random=mr}}
 API.kern=kern;API.POSEN=POSEN;API.VPOSEN=VPOSEN;
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return}
