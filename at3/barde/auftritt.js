@@ -16,6 +16,7 @@
 //   Lieder für mehrere werden schon 30 s vor dem Auftritt gerechnet. lage() dazu wer (Kennungen der laufenden Zeile). Ohne Trio, Liederbuch oder mit ?bd13=0 singt Tullius allein wie in BD5.
 // Zufallsereignis (BD25): selten kommt Doktor Hirnhammer, lässt sie nach seinem Kommando spielen, rappt und tanzt Breakdance (Lied „freestyle“, wer 'M', Bild L4DOKTANZ). Nur wenn der letzte Kampf schon besungen ist, nie abends, nie nach einem Todesfall. ?bd25=0 aus.
 // Zufallsereignis „Canis Cantor“: abends, nur mit eingeschalteter Stimme und höchstens einmal am Tag, kommt statt des nächsten Lieds ein Hund und jault eine Opernarie mit (fertiger Ton, Bild und Ablauf in ludus/hundelied.js). Nie vor einem neuen Kampflied oder nach einem Todesfall. Phase „hund“. ?hundelied=0 aus.
+// Zufallsereignis „Lovely, Noble Bird“ (Thomas, 23.12.2026): rund 15 % der Auftritte (VOGEL, davor mindestens VOGELRUHE andere), Bedingungen wie beim Medicus. Zählt bei der Besetzung nicht mit, sonst kämen andere Lieder zu dritt kaum noch dran.
 // Lied mit eigener Szene (SZENEN): „noblebird“ hat den Vogel aus ludus/barde-vogel.js. Geladen erst, wenn es drankommt, geführt nach Zeile und Schlag, nur wenn Tullius selbst singt. ?bdvogel=0 aus.
 // Leistung: gesungen wird in der Bildschleife (nur dann läuft sie), sonst zweimal je Sekunde ein kurzer Blick. Nichts im Spielstand. Texte: sprache/barde-en.json „auftritt“. Notausschalter ?bd5=0, ?bd=0.
 (function(root){
@@ -42,7 +43,7 @@ function restTakt(P,t){var T=4*P.s,r=T-(t%T);return r<300?r+T:r}
 // Lautstärke: Barde im Feld, Betrachter schwebt je nach Zoom höher oder tiefer
 function laut(dx,dy,z){var h=260/Math.max(.05,z),e=(dx*dx+dy*dy+h*h)/(460*460);return 1/(1+e)}
 // ── Zu dritt (BD13), reine Rechnung. r() = Zufall 0 bis 1 ──
-var ALLE=['T','G','D'],SOLL=[.6,.28,.12],EIGEN=[.66,.34],GROSS=4,VERSCHLAFEN=.25,DOESEN=.55,MEDICUS=.08,MEDICUSRUHE=8;      // MEDICUS: Anteil der Auftritte, davor mindestens MEDICUSRUHE andere
+var ALLE=['T','G','D'],SOLL=[.6,.28,.12],EIGEN=[.66,.34],GROSS=4,VERSCHLAFEN=.25,DOESEN=.55,MEDICUS=.08,MEDICUSRUHE=8,VOGEL=.27,VOGELRUHE=3;      // MEDICUS: Anteil der Auftritte, davor mindestens MEDICUSRUHE andere
 // Ziehung mit Gedächtnis: was bisher zu selten kam, kommt eher. zahl = wie oft jede Möglichkeit schon dran war → Nummer
 function ziehe(soll,zahl,r){var n=4,i,s=0,x,W;for(i=0;i<soll.length;i++)n+=zahl[i]||0;W=soll.map(function(p,i){var g=Math.max(.03,p*n-(zahl[i]||0));s+=g;return g});x=r()*s;for(i=0;i<W.length-1&&x>=W[i];i++)x-=W[i];return i}
 function eigenerTot(m){return(m.wir||[]).some(function(p){return p[2]})}
@@ -65,7 +66,8 @@ function lageAus(L,gold,heute,stunde){var K=(L||[]).filter(kampf).sort(function(
 function medicus(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=MEDICUSRUHE&&r()<MEDICUS}
 // Kommt heute Abend der Hund? neu = Meldung noch nie besungen, da = heute schon da gewesen
 var HUND=.4;function hundKommt(neu,lage,da,r){return!neu&&!lage.gefallen&&!!lage.abend&&!da&&r()<HUND}
-var REIN={hundKommt:hundKommt,HUND:HUND,medicus:medicus,MEDICUS:MEDICUS,MEDICUSRUHE:MEDICUSRUHE,ziehe:ziehe,programm:programm,wer:wer,verschlafe:verschlafe,saenger:saenger,gross:gross,lageAus:lageAus,SOLL:SOLL,waehle:waehle,plan:plan,stelle:stelle,restTakt:restTakt,laut:laut,letzterKampf:letzterKampf,MAL:MAL,PAUSE:PAUSE};
+function vogel(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=VOGELRUHE&&r()<VOGEL}
+var REIN={vogel:vogel,VOGEL:VOGEL,VOGELRUHE:VOGELRUHE,hundKommt:hundKommt,HUND:HUND,medicus:medicus,MEDICUS:MEDICUS,MEDICUSRUHE:MEDICUSRUHE,ziehe:ziehe,programm:programm,wer:wer,verschlafe:verschlafe,saenger:saenger,gross:gross,lageAus:lageAus,SOLL:SOLL,waehle:waehle,plan:plan,stelle:stelle,restTakt:restTakt,laut:laut,letzterKampf:letzterKampf,MAL:MAL,PAUSE:PAUSE};
 if(typeof module!=='undefined'&&module.exports){module.exports=REIN;return}
 
 var D=root.document,B=root.L4BARDE,L4=root.L4,SKRIPT=D.currentScript&&D.currentScript.src||'',HIER=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),Q=(SKRIPT.match(/\?v=[^&#]+/)||[''])[0];
@@ -75,7 +77,7 @@ function zf(a,b){return a+Math.random()*(b-a)}      // nur Darstellung
 var M={lieder:0,abbruch:0,fehler:'',n:0,ms:0,max:0,grund:''};
 var DAT=null,TX=null,GEDICHT={},ALT=null,MAL_={},ZULETZT=null,LEER=0,KARTE=false,STUMM=null,DOCH=null,WUNSCH=null,HATTE=0;
 var Z={ph:'pause',t:0,m:null,lied:null,P:null,ton:false,ab:0,zeile:-2,nr:0,start:0,bereit:null},NAECHST=null,MECKER=0,REST=null,STILL='',HOLT=0,FRAGT=0,LAUT=-1;
-var ALLEIN=/[?&]bd13=0(?![0-9])/.test(root.location.search||''),REP=null,MEL=null,ZAHL=[0,0,0],EIGENE=[0,0],EIG=[],STILE=[],EINSCHUB=[],VOR=null,SEITDOK=0,DOK=null,OHNEDOK=/[?&]bd(25|17)=0(?![0-9])/.test(root.location.search||'');      // VOR: schon gewählter nächster Auftritt
+var ALLEIN=/[?&]bd13=0(?![0-9])/.test(root.location.search||''),REP=null,MEL=null,ZAHL=[0,0,0],EIGENE=[0,0],EIG=[],STILE=[],EINSCHUB=[],VOR=null,SEITDOK=0,SEITVOGEL=0,DOK=null,OHNEVOGEL=/[?&]bdvogel=0(?![0-9])/.test(root.location.search||''),OHNEDOK=/[?&]bd(25|17)=0(?![0-9])/.test(root.location.search||'');      // VOR: schon gewählter nächster Auftritt
 
 // ── Laden: Dichter und Texte mit dem ersten Blick, der Gesang erst mit eingeschalteter Stimme ──
 var HL=null,HUNDTAG=-1,OHNEHUND=/[?&]hundelied=0(?![0-9])/.test(root.location.search||'');
@@ -136,6 +138,7 @@ function spieler(l){var b=MEL[l.melodie]&&MEL[l.melodie].band;return l.spieler||
 // m = gewünschte Meldung (Songbook) oder null: dann entscheidet das Programm
 function auftritt(m,wunsch){var P=wunsch||(m?{m:m,eigen:false,n:ziehe(SOLL,ZAHL,zufall)+1}:programm({L:DAT&&DAT.L,mal:MAL_,zuletzt:ZULETZT,zahl:ZAHL,eigen:EIGENE},zufall)),l=null,x,id,G;
  if(!wunsch&&!m&&!OHNEDOK&&medicus(P,!!P.m&&!MAL_[P.m.id],lageJetzt(),SEITDOK,zufall)&&REP.lied('freestyle',1))P={m:null,eigen:true,id:'freestyle',n:3};
+ else if(!wunsch&&!m&&!OHNEVOGEL&&vogel(P,!!P.m&&!MAL_[P.m.id],lageJetzt(),SEITVOGEL,zufall)&&REP.lied('noblebird',1))P={m:null,eigen:true,id:'noblebird',n:3};
  if(P.eigen){x=lageJetzt();x.stimmen=P.n;id=P.id||REP.waehle(x,Math.floor(zufall()*1e9));l=id&&REP.lied(id,seed()+'|'+heute(),x);if(l)P.m={nr:-(++LEER),id:'eigen-'+id,tag:heute(),art:'eigen',eigen:id,rang:5,titel:l.titel,sieg:null,sk:0,wir:[],die:[],taten:[],w:{}}}
  if(!l){if(!P.m)P.m=ohneAnlass();G=gedicht(P.m);if(!G)return null;P.eigen=false;
   if(P.n===3&&!m)l=REP.kampflied?REP.kampflied(G,P.m,seed(),STILE.slice()):REP.kampfshanty(G,P.m,seed());      // aus dem Songbook singen sie genau, was dort steht
@@ -144,7 +147,7 @@ function auftritt(m,wunsch){var P=wunsch||(m?{m:m,eigen:false,n:ziehe(SOLL,ZAHL,
 // Wer nicht singt: schlafen von Anfang an, mitten im Lied einnicken, zuhören oder meckern. Zu zweit schläft der Dritte immer und schnarcht
 function nebenrollen(V,S){var l=V.lied,n=l.zeilen.length,A={band:S,spielt:saenger(l),aus:V.aus,verpasst:V.n,zu:{},werkzeug:spieler(l),medicus:!!l.medicus,traum:l.id==='playagain'||l.id==='saintdormius'||l.melodie==='wild-langeweile'};
  ALLE.forEach(function(k){if(S.indexOf(k)>=0)return;var x=zufall();A.zu[k]=S.length===2||x<DOESEN?-1:x<DOESEN+.25?1+Math.floor(zufall()*(n-2)):x<DOESEN+.33?'meckern':n});return A}
-function zaehle(m,l,A){SEITDOK=l.medicus?0:SEITDOK+1;ZAHL[A.band.length-1]++;EIGENE[m.eigen?1:0]++;if(m.eigen)EIG=EIG.filter(function(x){return x!==m.eigen}).concat(m.eigen).slice(-40);if(m.eigen)EINSCHUB=EINSCHUB.concat(l.paare).slice(-40);if(l.stil)STILE=STILE.concat({stil:l.stil,melodie:l.melodie,paare:l.paare}).slice(-24)}
+function zaehle(m,l,A){SEITDOK=l.medicus?0:SEITDOK+1;SEITVOGEL=l.id==='noblebird'?0:SEITVOGEL+1;if(l.id!=='noblebird'){ZAHL[A.band.length-1]++;EIGENE[m.eigen?1:0]++}if(m.eigen)EIG=EIG.filter(function(x){return x!==m.eigen}).concat(m.eigen).slice(-40);if(m.eigen)EINSCHUB=EINSCHUB.concat(l.paare).slice(-40);if(l.stil)STILE=STILE.concat({stil:l.stil,melodie:l.melodie,paare:l.paare}).slice(-24)}
 function schlaeft(k){return figur(k).lage().haltung==='schlafen'}
 function stelleHin(k,n,art){if(!istSchon(k,n))figur(k).haltung(n,k==='T'&&n==='meckern'?4800:null,art)}
 function istSchon(k,n){var h=figur(k).lage().haltung;return h===n||n==='schlafen'&&h==='schlafen'}
