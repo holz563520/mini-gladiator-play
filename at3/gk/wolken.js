@@ -5,7 +5,7 @@
 // Bewegung in 10 Schritten je Sekunde (Bildschleife in gk.js), Hauptkern rechnet nichts. Notausschalter ?gk1w=0. Vorlage: zweite Skizze. Besitzer: GK1, später GK50 (nur Farben) und GK51.
 (() => {
 const GLSL = `
-uniform float uhr, wolkenAb, wolkenGr, wolkenDa; uniform sampler2D wolkenRausch;
+uniform float uhr, wolkenAb, wolkenGr, wolkenDa, wolkenLi; uniform sampler2D wolkenRausch;
 float wl4(vec2 a,vec2 b,vec2 c,vec2 d){return textureLod(wolkenRausch,a+vec2(uhr*.0032,0.),0.).r*.3+textureLod(wolkenRausch,b+vec2(uhr*.0041,uhr*.0006)+.37,0.).g*.27+textureLod(wolkenRausch,c+vec2(uhr*.011,uhr*.002)+.71,0.).b*.27+textureLod(wolkenRausch,d+vec2(uhr*.026,0.)+.13,0.).a*.16;}
 // Dichte an einer Stelle der Welt; g = 1, 2, 4 …: Jede Lage zählt um die Welt eine ganze Zahl Kacheln (nahtlos), die Zahlen sind teilerfremd (keine gemeinsame Wiederholung)
 float w1(vec2 w,float g){float x=w.x/600.,y=(w.y-150.)/600.;
@@ -18,7 +18,7 @@ GK.auflage({ name: 'wolken', rang: 30, texturen: ['wolkenRausch'],
   glsl: GLSL + `
 vec3 wolken(vec3 g, vec2 ort, float wasser){if(wolkenDa<=0.)return g;
 // Lichter hängen am Wasser, nicht am Bildschirm: Raster aus ganzen Kartenpunkten der Welt (auf der Kugel Bildpunkte)
-if(wasser>.5){float pz=exp2(floor(log2(px)+.01));vec2 e=mo<1.?floor(gl_FragCoord.xy):floor(ort/pz+.001),z=vec2(floor(e.x/5.),floor(e.y/2.));z=mod(z,4096.);if(textureLod(wolkenRausch,ort/600.*exp2(floor(wolkenGr))*2.+vec2(uhr*.006,0.),0.).g>.58&&mod(e.y,2.)<1.&&fract(sin(dot(z,vec2(12.98,78.23)))*43758.5+uhr*.22)>.93)g*=1.16;}
+if(wasser>.5&&wolkenLi>.5){float pz=exp2(floor(log2(px)+.01));vec2 e=mo<1.?floor(gl_FragCoord.xy):floor(ort/pz+.001),z=vec2(floor(e.x/5.),floor(e.y/2.));z=mod(z,4096.);if(textureLod(wolkenRausch,ort/600.*exp2(floor(wolkenGr))*2.+vec2(uhr*.006,0.),0.).g>.58&&mod(e.y,2.)<1.&&fract(sin(dot(z,vec2(12.98,78.23)))*43758.5+uhr*.22)>.93)g*=1.16;}
 if(wolkenDa>.02&&wolke(ort-amBild(vec2(9.,13.))*(mo<1.?.6:1.))*al*wolkenDa>bay()*.75+.2)g*=vec3(.68,.72,.8);return g;}`,
   werte: k => k.wolken.werte(),
   // Abend- und Nachtfarben: derselbe Ton der Stunde wie auf dem Land (GK50, licht.js); ohne ihn (?gk50=0) wie bisher
@@ -34,6 +34,6 @@ GK.teil('wolken', k => {
     k.kugel.textur('wolkenRausch', { breite: n, hoehe: n, daten: D, wdh: true, glatt: true }) }
   return { staerke: v => { soll = GK.kl(v, 0, 1); k.neu = true }, da: () => da,
     // Menge: vom Globus aus dicht, in der Nähe dünner, ohne Schwelle; Größe: ein Muster ist auf jeder Stufe gleich viele Bildpunkte groß
-    werte: () => { const z = k.lage.norm(), n = Math.log2(Math.max(1, z / 3)); return { uhr: k.uhr, wolkenGr: Math.max(0, Math.log2(z / 1.4)), wolkenAb: .522 + GK.weich(0, 4.5, n) * .066, wolkenDa: da } },
-    bild: (t, dt) => { const s = k.gewaehlt ? 0 : soll; if (da !== s) { da = Math.abs(s - da) < .06 ? s : da + Math.sign(s - da) * dt / 400; k.neu = true } } } });
+    werte: () => { const z = k.lage.norm(), n = Math.log2(Math.max(1, z / 3)); return { uhr: k.uhr, wolkenGr: Math.max(0, Math.log2(z / 1.4)), wolkenAb: .522 + GK.weich(0, 4.5, n) * .066, wolkenDa: da, wolkenLi: k.sparen.licht() ? 1 : 0 } },
+    bild: (t, dt) => { const s = k.gewaehlt || !k.sparen.wolken() ? 0 : soll; if (da !== s) { da = Math.abs(s - da) < .06 ? s : da + Math.sign(s - da) * dt / 400; k.neu = true } } } });
 })();

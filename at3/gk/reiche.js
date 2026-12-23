@@ -11,7 +11,7 @@ if (GK.schalter(47)) {
 GK.reichWelle = [.2, .12, .07, .036, .018, .009, .005];
 GK.auflage({ name: 'reiche', rang: 10, texturen: ['reichZellen', 'reichFarben', 'reichRand'], werte: k => k.reiche.werte(),
   glsl: `
-uniform highp usampler2D reichZellen;uniform highp sampler2D reichFarben,reichRand;uniform int reichLv,reichWahlLv,reichZeigLv,reichOkt;uniform uint reichWahl,reichZeig;uniform float reichTon,reichAn,reichDick,reichEng,reichNah,reichBrille;
+uniform highp usampler2D reichZellen;uniform highp sampler2D reichFarben,reichRand;uniform int reichLv,reichWahlLv,reichZeigLv,reichOkt;uniform uint reichWahl,reichZeig;uniform float reichTon,reichAn,reichDick,reichEng,reichNah,reichBrille,reichSpar;
 uniform vec4 reichM,reichKam;uniform vec2 reichMitte,reichVer;
 const float RW[7]=float[7](${GK.reichWelle.map(v => v.toFixed(4)).join(',')});
 bool reichLinie=false;uvec4 reichHerr=uvec4(0);      // was dieser Punkt wurde (liest nur tests/at3-gk47.cjs)
@@ -46,9 +46,10 @@ else if(reichWahl!=0u)g=mix(vec3(dot(g,vec3(.3,.55,.15))),g,.35)*.58;
 if(innen)return g;
 // Linie: rechts oder unten ein anderer. Auf der Kugel dazu links oder oben, weil am äußersten Rand ein Punkt mehrere Zellen breit ist
 uvec4 nr=wer(lage(vec2(1,0))),nu=wer(lage(vec2(0,-1)));bool k1=nr[st]!=m[st]||nu[st]!=m[st],w1=nr[sw]!=m[sw]||nu[sw]!=m[sw],q1=reichLv==3&&(nr.z!=m.z||nu.z!=m.z),sg=false,k2=false,k3=false;
-if(mo<1.&&!k1){uvec4 nl=wer(lage(vec2(-1,0))),no=wer(lage(vec2(0,1)));k1=nl[st]!=m[st]||no[st]!=m[st];}
+if(mo<1.&&!k1&&reichSpar<.5){uvec4 nl=wer(lage(vec2(-1,0))),no=wer(lage(vec2(0,1)));k1=nl[st]!=m[st]||no[st]!=m[st];}
 // Saum: Abstand zur Grenze in Kartenpunkten aus Vorsprung und Gefälle, statt ringsum abzutasten (vier Lagen statt zwanzig)
-bool da=reichWahl!=0u&&(vS<=reichNah||mo<1.);if(da||vM<=reichNah||mo<1.){float E=max(mo<1.?2.:3.,3.9*reichDick);vec4 gm=vec4(0),gs=vec4(0);bool nb=false;
+bool da=reichWahl!=0u&&(vS<=reichNah||mo<1.);if(da||reichSpar<.5&&(vM<=reichNah||mo<1.)){      // reichSpar (GK51): nur die Linie, ohne farbigen Saum
+float E=max(mo<1.?2.:3.,3.9*reichDick);vec4 gm=vec4(0),gs=vec4(0);bool nb=false;
 for(int i=0;i<4;i++){float v=(i&1)==0?E:-E;uvec4 n=wer(lage(i<2?vec2(v,0):vec2(0,v)));gm[i]=n[st]==m[st]?rV[st]:-rV[st];gs[i]=n[reichWahlLv]==m[reichWahlLv]?rV[reichWahlLv]:-rV[reichWahlLv];nb=nb||(n[reichWahlLv]==reichWahl)!=(m[reichWahlLv]==reichWahl);}      // nb: hier grenzt wirklich die Auswahl an, nicht irgendwer
 float dM=vM/max(length(vec2(gm.x-gm.y,gm.z-gm.w))/(2.*E),.0005);dM=min(dM,min(min(gm.x,gm.y),min(gm.z,gm.w))<0.?E-.4:99.);k1=k1||reichDick>1.2&&dM<reichDick-.55;k2=dM<2.7*reichDick;k3=dM<r2;
 if(da){float dS=vS/max(length(vec2(gs.x-gs.y,gs.z-gs.w))/(2.*E),.0005);dS=min(dS,min(min(gs.x,gs.y),min(gs.z,gs.w))<0.?E-.4:99.);sg=nb&&dS<2.7*reichDick;}}
@@ -137,7 +138,7 @@ GK.teil('reiche', K => {
   GK.tipp('land', 0, (k, px, py, w) => { const u = k.reiche.bei(w, k.reiche.rang()); if (u < 0 || !k.leiste.waehle) return false; k.leiste.waehle(u === k.reiche.wahl() ? -1 : u); return true });
   // Uniforms: Lage eines Kartenpunkts = reichM · (Punkt − Mitte) + Kamera
   const werte = () => { const lv = rang(), sp = u => u < 0 ? 1 : RD().einheit(u).spalte, A = L.ansicht(), sx = K.B / K.cv.width, sy = K.H / K.cv.height, zx = Math.floor(A.x), zy = Math.floor(A.y), M = 120, m = v => ((Math.round(v) % M) + M) % M, st = L.stufe(), dick = [.6, .8, 1, 1, 1.25, 1.5, 1.7, 1.9, 2, 2][st], ton = kl(.6 - Math.log2(Math.max(1, L.norm() / 3)) * .1, .22, .6), hub = (p, f) => { const d = p * GK.PIX / A.z; return 2.83 * WELLE.slice(0, okt()).reduce((a, w, o) => a + Math.min(3 * w * 2 ** o * d, 2 * w) * f, d) }, X = (A.ox - (A.a * A.x + A.b * A.y) * A.z) / sx, Y = K.cv.height - (A.oy - (A.c * A.x + A.d * A.y) * A.z) / sy;
-    return { reichLv: lv, reichWahlLv: sp(wahl), reichWahl: wahl + 1, reichZeigLv: lv, reichZeig: zeig + 1, reichOkt: okt(), reichDick: dick, reichEng: Math.min(1, hub(1.42, .35)), reichNah: Math.min(1, Math.max(hub(1.42, 1), hub(5.6 * dick, .3))),      // Ab diesem Vorsprung ist sicher keine Grenze in der Nähe. reichNah (Reich): so viel kann sich auf einem Kartenpunkt höchstens ändern, darum reißt die Linie nie. reichEng (gestrichelt): der übliche Wert genügt
+    return { reichLv: lv, reichWahlLv: sp(wahl), reichWahl: wahl + 1, reichZeigLv: lv, reichZeig: zeig + 1, reichOkt: okt(), reichDick: dick, reichEng: Math.min(1, hub(1.42, .35)), reichSpar: K.sparen.grenzen() ? 0 : 1, reichNah: Math.min(1, Math.max(hub(1.42, 1), wahl < 0 && !K.sparen.grenzen() ? 0 : hub(5.6 * dick, .3))),      // Ab diesem Vorsprung ist sicher keine Grenze in der Nähe. reichNah (Reich): so viel kann sich auf einem Kartenpunkt höchstens ändern, darum reißt die Linie nie. reichEng (gestrichelt): der übliche Wert genügt
       reichTon: K.linsen?.ton ? K.linsen.ton(ton) : ton, reichBrille: K.linsen?.stufe?.() ?? 0, reichAn:      /* GK49: Rang der Brille + 1 (0 = keine): Farbe je Einheit dieses Rangs, ohne Streifen */ an && bereit && RD().da() ? 1 : 0,
       reichM: [A.ia * sx / A.z, A.ib * sy / A.z, A.ic * sx / A.z, A.id * sy / A.z], reichMitte: [A.ox / sx, K.cv.height - A.oy / sy], reichKam: [zx, zy, A.x - zx, A.y - zy], reichVer: [M - m(X), M - m(Y)] } };
   return { rang, banner, bei, proben() { }, werte, wahl: () => wahl, an: v => { if (v !== undefined) { an = !!v; K.neu = true } return an }, markiere: u => { wahl = u; K.gewaehlt = u >= 0; platzKey = ''; K.neu = true }, zeige: u => { if (u !== zeig) { zeig = u; K.neu = true } },

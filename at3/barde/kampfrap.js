@@ -5,6 +5,7 @@
 //   zuletzt (freiwillig) = [{stil, melodie, paare:[Kennung]}, …], das neueste am Ende: kein Refrain aus den letzten sechs Raps, alles andere möglichst nicht aus den letzten.
 // fest(eintrag) → eines der festen Lieder (barde-repertoire-en.json, Eintrag mit rap): z = [Sänger, Zeile, teil, reim, Takt der ersten Eins, fx]. Ruft AT3REPERTOIRE.lied.
 // stueck (geht durch gesang.js in den Hintergrundkern): {klang, ton (Halbtöne), riff 0|1, takte, teile:[[Name, erster Takt]], spieler, schlaeft (Dormius spielt nicht mit), zeilen:[{ab, b, ende, fx}]}. ab = Schlag seit Anfang, b = Schlag je Silbe ab Zeilenbeginn.
+//   BD27 dazu: gast {name, role, hoch} = fester Gast statt eines gewürfelten Passanten; drop [[Schlag, Stille davor, Stärke]], laute [[Schlag, Laut, Länge]] für stil/prophet.js; plan {…} = Schläge der Wunder für ludus/barde-prophet.js.
 //   Teile: intro, strophe, refrain, schnarch (verpasster Einsatz), stopp (nur die Stimme), schluss.
 // Schreibweise der Zeilen (* = Silbe auf dem Schlag, - = Silbengrenze) steht im Kopf von sprache/barde-rap-en.json. Im Browser zuerst texte(json) oder lade(basis). Wie oft das vorkommt, entscheidet AT3REPERTOIRE.kampflied.
 // Notausschalter ?bd17=0 (auch ?bd=0).
@@ -44,7 +45,7 @@ var PASSANTEN=[{name:'Milo the Baker',role:'orontes',hoch:1.5},{name:'Odo the Fa
 function fest(e,seed){if(aus()||!e||!e.rap)return null;
  var r=e.rap,X=setze(e.z.map(function(z){var x=lies(z[1],z[2],z[3],z[0]);x.ab=z[4]*4;x.fx=z[5]||'';return x}));
  var A={format:'astra-lyrics/1',id:e.id,thema:e.thema,ernst:false,frei:true,titel:e.titel,zeilen:X.z,paare:[],melodie:e.melodie,bpm:e.bpm,warnungen:[],
-  stueck:{klang:r.klang,ton:0,riff:0,takte:r.takte,teile:r.teile,spieler:r.spieler||{},zeilen:X.q}};if(r.schlaeft)A.stueck.schlaeft=1;if(r.hammer)A.stueck.hammer=r.hammer;if(r.lang)A.stueck.lang=r.lang;if(r.box)A.stueck.box=r.box;if(r.hund)A.stueck.hund=r.hund;if(r.passant){var pn=wuerfel(String(seed)+'|passant')(PASSANTEN.length),pp=PASSANTEN[pn];A.passant=pn;A.passantName=pp.name;A.stueck.passant={role:pp.role,hoch:pp.hoch}}if(e.tanz){A.medicus=true;A.tanz=e.tanz}if(r.spieler)A.spieler=r.spieler;return A}
+  stueck:{klang:r.klang,ton:0,riff:0,takte:r.takte,teile:r.teile,spieler:r.spieler||{},zeilen:X.q}};if(r.schlaeft)A.stueck.schlaeft=1;if(r.hammer)A.stueck.hammer=r.hammer;if(r.lang)A.stueck.lang=r.lang;if(r.box)A.stueck.box=r.box;if(r.hund)A.stueck.hund=r.hund;if(r.passant){var pn=wuerfel(String(seed)+'|passant')(PASSANTEN.length),pp=PASSANTEN[pn];A.passant=pn;A.passantName=pp.name;A.stueck.passant={role:pp.role,hoch:pp.hoch}}if(r.gast){A.passant=0;A.passantName=r.gast.name;A.stueck.passant={role:r.gast.role,hoch:r.gast.hoch}}['drop','laute','plan'].forEach(function(k){if(r[k])A.stueck[k]=r[k]});if(e.tanz){A.medicus=true;A.tanz=e.tanz}if(r.spieler)A.spieler=r.spieler;return A}
 
 function klangVon(f){return f.sieg?'sieg':f.niederlage?'niederlage':'alltag'}
 function lied(l,m,seed,zuletzt){

@@ -91,12 +91,14 @@ float l=.62+.38*dot(normalize(p),vec2(-.67,.74)),g=exp(-max(d,0.)/(3.+rad*.028))
 
   // Kacheln: bestellen, höchstens zwei je Bild hochladen, am längsten Ungenutztes fliegt zuerst
   const offen = new Set(), post = []; let bewegt = -1e9, bewegtA = null, wunsch = [], globus = 0, flug = null, flugL = [];
-  const holen = () => { while (M.frei.length && wunsch.length) { const w = wunsch.shift(); if (T.has(w.key) || offen.has(w.key)) continue; offen.add(w.key); M.frei.pop().postMessage({ art: 'kachel', key: w.key, st: w.st, x: w.x, y: w.y }) } };
-  M.auf('kachel', (d, w) => { M.frei.push(w); K.mess.kacheln.push([d.st, d.ms]); if (K.mess.kacheln.length > 2000) K.mess.kacheln.shift(); post.push(d); K.neu = true; holen() });
+  // Sparstufe „ohne Kleinkram“ (GK51): wechselt je Kachelstufe erst, wenn von ihr keine Kachel mehr da ist, sonst wären Kleinigkeiten an der Kachelgrenze abgeschnitten
+  const KARG = []; const kargBei = st => { const n = K.sparen.karg(); if (KARG[st] !== n && ![...T.values()].some(e => e.st === st) && ![...offen].some(q => q.startsWith(st + '/'))) KARG[st] = n; return !!KARG[st] };
+  const holen = () => { while (M.frei.length && wunsch.length) { const w = wunsch.shift(); if (T.has(w.key) || offen.has(w.key)) continue; const karg = kargBei(w.st); offen.add(w.key); M.frei.pop().postMessage({ art: 'kachel', key: w.key, st: w.st, x: w.x, y: w.y, karg }) } };
+  M.auf('kachel', (d, w) => { M.frei.push(w); M.ruht(); K.mess.kacheln.push([d.st, d.ms]); if (K.mess.kacheln.length > 2000) K.mess.kacheln.shift(); post.push(d); K.neu = true; holen() });
   const hoch = t => { const je = K.bedienung?.unterwegs?.() || K.bedienung?.zieht?.() || t - bewegt < 200 ? 1 : 2; for (let i = 0; i < je && post.length; i++) { const d = post.shift(), x = gl.createTexture(); offen.delete(d.key); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, d.b); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); T.set(d.key, { tex: x, a: 0, seit: 0, t, st: d.st }); d.b.close(); if (d.st === 0) globus++ } if (post.length) K.neu = true; K.mess.texturen = T.size };
 
-  const allgemein = ({ p, u }, A, sch) => { gl.useProgram(p); u.s?.([K.B / 2, K.H / 2]); u.mi?.([A.ox - K.B / 2, A.oy - K.H / 2]); u.pol?.([A.sb, A.cb]); u.D?.([A.a, A.b, A.c, A.d]); u.Di?.([A.ia, A.ib, A.ic, A.id]); u.z?.(A.z); u.mo?.(A.m); u.sch?.(sch); u.px?.(PIX / A.z) };
+  const allgemein = ({ p, u }, A, sch) => { gl.useProgram(p); u.s?.([K.B / 2, K.H / 2]); u.mi?.([A.ox - K.B / 2, A.oy - K.H / 2]); u.pol?.([A.sb, A.cb]); u.D?.([A.a, A.b, A.c, A.d]); u.Di?.([A.ia, A.ib, A.ic, A.id]); u.z?.(A.z); u.mo?.(A.m); u.sch?.(sch); u.px?.((K.pix || PIX) / A.z) };
   const setze = (u, w) => { for (const n in w) u[n]?.(w[n]) };
   const stueck = (u, dx, dy, wx, wy, n, q) => { u.r([dx, dy, n, n]); u.wo?.([wx, wy]); u.q?.(q); netz() }, EINS = [0, 0, 1, 1];
   // Unterlage einer fehlenden Kachel: Ausschnitt der nächstgröberen fertigen Kachel oder des Erdrasters, darüber die schon fertigen feineren
@@ -117,7 +119,9 @@ float l=.62+.38*dot(normalize(p),vec2(-.67,.74)),g=exp(-max(d,0.)/(3.+rad*.028))
   let grob = null, grobA = null; const sichtGrob = () => { const A = L.ansicht(); if (A !== grobA) { grob = suche(A, 0); grobA = A } return grob };
 
   // Kontextverlust: alles, was auf der Grafikkarte lag, ist weg. Programme und Texturen neu, Kacheln neu bestellen; bis dahin gilt das Erdraster als Ersatz.
-  K.hoere(K.cv, 'webglcontextlost', e => { e.preventDefault(); if (K.tot) return; weg = true; ganz = false; clearTimeout(wegUhr); wegUhr = setTimeout(() => { if (weg && !K.tot) { K.mess.hinweise.push('Grafikkontext verloren'); K.o.ausfall?.('Grafikkontext verloren') } }, 4000) });
+  K.hoere(K.cv, 'webglcontextlost', e => { e.preventDefault(); if (K.tot) return; weg = true; ganz = false; clearTimeout(wegUhr); warten() });
+  // Im Hintergrund geben Handys die Grafik erst bei der Rückkehr wieder her: Die 4 s zählen nur, solange die Seite zu sehen ist (GK51)
+  const warten = () => { clearTimeout(wegUhr); wegUhr = setTimeout(() => { if (weg && !K.tot && !document.hidden) { K.mess.hinweise.push('Grafikkontext verloren'); K.o.ausfall?.('Grafikkontext verloren') } }, 4000) }; K.hoere(document, 'visibilitychange', () => { if (weg && !document.hidden) warten() });
   K.hoere(K.cv, 'webglcontextrestored', () => { if (K.tot) return; clearTimeout(wegUhr); T.clear(); globus = 0; aufbau(); weg = false; K.neu = true });
   aufbau();
   return { gl, textur, farbtafel, malen, sicht, welt: erdeLesen, verloren: () => weg, offen: () => offen.size + post.length + wunsch.length, fertig: () => ganz && !weg && !K.neu && !post.length && !K.bedienung?.unterwegs?.(), aus: () => { clearTimeout(wegUhr); for (const e of T.values()) gl.deleteTexture(e.tex); T.clear(); gl.getExtension('WEBGL_lose_context')?.loseContext() } } });

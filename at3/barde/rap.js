@@ -4,6 +4,7 @@
 // Beat: Kessel = Bassdrum, Kette = dumpfes Klatschen, Löffel = Hi-Hat, Löffel auf dem Kesselboden = Schallplattenkratzen, Laute = tiefer Bass. Drehleier, Leier, Harfe und Flöte spielen kurze Schleifen: zwei Takte einmal gerechnet, danach nur kopiert.
 // Gast am Pfahl (BD25): Zeilen mit wer 'M' rappt Doktor Hirnhammer (Stimme und Höhe in DOKTOR), sein Hammer klopft auf q.hammer = [Schlag, …] (kopf.spiel.M). Ein teil darf als drittes Feld die Spuren nennen, die spielen (bumm klapp hut bass T D leier floete); ohne = alle.
 // Passant (Rap-Battle auf dem Marktplatz): Zeilen mit wer 'P', Stimme aus lied.stueck.passant = {role, hoch}. q.box = [[wer, von, bis], …] (Schläge): dieser Mund macht Beatbox, solange er nicht rappt (kopf.spiel.P und kopf.spiel.X_G für die Mundbewegung).
+// Straßenrap mit Megabass (BD27): Klang „prophet“ hat seinen eigenen Beat in stil/prophet.js, die Stimmen kommen von hier. Der Prophet ist die Gaststimme P.
 // Ablauf und Silbenplätze kommen als lied.stueck aus kampfrap.js. Klänge: battle, albern (dasselbe Battle, übertrieben), star, sieg, niederlage, alltag. „rap-battle-albern“ tauscht nur Klang und Tempo, der Text bleibt.
 // Benutzt aus dem Kern: SR, VOR, BLENDE, WER, werVon, singbar, zerlege, deckel, luft, weg, kette, kesselschlag, schwinge, pegle, holeStil; Klänge aus wild.js. Gleicher Seed, gleicher Ton. Höchstens 60 s (q.lang erlaubt mehr, nur „freestyle“), 32.000 Hz, 16 Bit.
 'use strict';
@@ -29,7 +30,8 @@ self.AstraRap=(()=>{
    extra:[['T','leier','..1...5...1..5....1...5...1.8.5.','leier',.24],['D','floete','8---9-8-5---....8-9-c---9-8-5---','floete',.17]]},
   gasse:{bpm:94,swing:.06,akkorde:['Am','F'],bumm:['x..x......x.....','x..x...o..x..x..'],klapp:'....x.......x...',hut:'x.x.x.x.x.x.x.x.',hut2:'x.x.x.x.x.x.r.xr',fein:'...o...o.o.....o',rand:'..x..x....x..x..',
    bass:'1..1...8..5.3...1..1...8..9.8.5.',schleife:{T:'8-..5.8-..3.5-..8-..5.8-9-c-9.8.',D:'....8.......9.......8.......5...'},spread:1.5,dunkel:3300,kratzt:true,
-   extra:[['T','leier','1.5.8.5.1.5.8.5.1.5.8.5.1.5.9.8.','leier',.2],['D','floete','8---....9-8-5---c---....9-c-8---','floete',.13]]}};
+   extra:[['T','leier','1.5.8.5.1.5.8.5.1.5.8.5.1.5.9.8.','leier',.2],['D','floete','8---....9-8-5---c---....9-c-8---','floete',.13]]},
+  prophet:{bpm:140,swing:0,akkorde:['Em','F'],spread:1.6,tief:true,stil:'prophet'}};      // BD27: gefühlt 70, der ganze Beat steht in stil/prophet.js
  const DOKTOR={role:'moderator',hoch:3.5,laut:1.02},ALLE4=[...WER,'M','P'],GAST=z=>Array.isArray(z.wer)&&(z.wer.includes('M')||z.wer.includes('P')),werAlle=z=>GAST(z)?ALLE4.filter(w=>z.wer.includes(w)):werVon(z);
  const GRUND=n=>({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]+(n[1]==='#'?1:n[1]==='b'?-1:0)),MOLL=n=>/m$/.test(n);
  const stufe=(c,z)=>({1:0,3:MOLL(c)?3:4,5:7,6:9,8:12,9:MOLL(c)?15:16,c:19})[z];
@@ -174,7 +176,7 @@ self.AstraRap=(()=>{
   // Unter den Worten treten die Schleifen etwas zurück
   const fenster=Z.map(z=>[at(z.ab),at(z.ab+z.ende)]);let fi=0,pl=1;const platz=i=>{if(!i){fi=0;pl=1;}while(fi<fenster.length-1&&i>=fenster[fi][1])fi++;const ziel=i>=fenster[fi][0]-900&&i<fenster[fi][1]?.6:1;return pl+=(ziel-pl)*.0009;};
   await luft();if(weg.delete(id))return;holeStil('spielleute');
-  beat(S,{n,at,mix,spiel,kettenT,platz,Z},(seed>>>0)+17);
+  if(S.k.stil)holeStil(S.k.stil).beat(S,{n,at,mix,spiel,kettenT,platz,Z,SR},(seed>>>0)+17);else beat(S,{n,at,mix,spiel,kettenT,platz,Z},(seed>>>0)+17);
   await luft();if(weg.delete(id))return;
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.05);for(const w in spiel)spiel[w]=ordne(spiel[w]);
   const schlag=ordne([...spiel.T.map(([a,v])=>[a,v,0]),...kettenT.map(([a,v])=>[a/SR,0,v])]),base=Z.map(z=>at(z.ab)-VOR-VORAUS),grenze=[0,...base.slice(1).map(b=>b+VOR-BLENDE),n];

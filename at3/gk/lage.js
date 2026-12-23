@@ -25,6 +25,7 @@ GK.teil('lage', K => {
   const baue = (x, y, z, m0, rund) => { const m = morphBei(y, z), [a, b, C, d, t] = matrix(z), D = a * d - b * C, b0 = (150 - y) / RAD; let vx = 0, vy = 0;
     if (rund && m === 1 && rast.some(r => Math.abs(z / r - 1) < 1e-6)) { const sx = K.cv.width / K.B, sy = K.cv.height / K.H, X = (m0.x - (a * x + b * y) * z) * sx, Y = (m0.y - (C * x + d * y) * z) * sy; vx = (Math.round(X) - X) / sx; vy = (Math.round(Y) - Y) / sy }
     return { x, y, z, m, t, R: z * RAD, b0, sb: Math.sin(b0), cb: Math.cos(b0), a, b, c: C, d, ia: d / D, ib: -b / D, ic: -C / D, id: a / D, ox: m0.x + vx, oy: m0.y + vy } };
+  let gedreht = -1e9;      // Größe gerade geändert: Die Leiste misst sich erst danach, ihr neuer Rand darf die Karte nicht verschieben (sonst wandert sie bei jedem Drehen des Handys ein Stück, GK51)
   let merk = null; const ansicht = () => { const q = merk; if (q && q.x === k.x && q.y === k.y && q.z === k.z && q.cx === c.x && q.cy === c.y && q.B === K.B && q.H === K.H && q.zx === ziel.x && q.zy === ziel.y) return q; merk = baue(k.x, k.y, k.z, c, true); merk.cx = c.x; merk.cy = c.y; merk.zx = ziel.x; merk.zy = ziel.y; merk.B = K.B; merk.H = K.H; return merk };
   // Welt → Bild in der Ansicht A. Ergebnis in P: P[0], P[1] Bildpunkt, P[2] = Blick auf die Kugel (> 0 vorn, in der Ebene immer 1)
   const P = [0, 0, 0], bilde = (A, x, y) => bildeD(A, um(x - A.x + 300) - 300, y), bildeD = (A, dx, y) => { const dy = y - A.y; let ex = dx * A.z, ey = dy * A.z, nz = 1;
@@ -57,8 +58,8 @@ GK.teil('lage', K => {
     zVon: n => n <= 0 ? zGlobus() : rast[Math.min(rast.length, n) - 1], zMax: () => rast[rast.length - 1] * 1.21,
     norm: () => k.z * 12.8 / rast[1],                        // Zoom im Maß der Skizze (Kontinent = 12,8): Schwellen für Namen und Schilder
     setze(x, y, n) { raum(true); k.x = x; k.y = y; k.z = this.zVon(n ?? 0); halt(); K.neu = true },
-    groesse() { raum(true); halt() },
-    bild(t, dt) { raum(); const x = ziel.x - c.x, y = ziel.y - c.y; if (!x && !y) return; K.neu = true;
+    groesse() { if (da) gedreht = performance.now(); raum(true); halt() },
+    bild(t, dt) { raum(performance.now() - gedreht < 400); const x = ziel.x - c.x, y = ziel.y - c.y; if (!x && !y) return; K.neu = true;
       if (morphBei(k.y, k.z) === 1 && !K.bedienung?.ziel?.()) { const [a, b, C, d] = matrix(k.z), D = a * d - b * C; k.x += (d * x - b * y) / D / k.z; k.y += (a * y - C * x) / D / k.z; c.x = ziel.x; c.y = ziel.y; halt(); return }
       const f = K.still ? 1 : 1 - Math.exp(-dt / 90); c.x += x * f; c.y += y * f; if (Math.abs(x) + Math.abs(y) < 1) { c.x = ziel.x; c.y = ziel.y } },
     auf: (x, y) => { const p = bilde(ansicht(), x / ZF, y / ZF), v = p[2] >= 0; return { x: v ? p[0] : 0, y: v ? p[1] : 0, sichtbar: v && p[0] >= 0 && p[1] >= 0 && p[0] <= K.B && p[1] <= K.H } },

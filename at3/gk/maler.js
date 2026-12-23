@@ -13,7 +13,7 @@ M.farbtafel = pal => { const T = M.LUT = new Uint32Array(32768); for (let i = 0;
 
 // ── Bildtafeln der Biome und Baustile: M.tafeln[name] = { bild, bilder: { id: [x, y, b, h, licht] } }. licht 5 = fünf Fassungen untereinander, dunkel zuerst ──
 const AUS = new Map();
-const ausschnitt = (name, id, ton) => { const T = M.tafeln[name], r = T && T.bilder[id]; if (!r) return null; const n = r[4] || 1, l = n === 5 ? ton : 0, key = name + '/' + id + '/' + l; let c = AUS.get(key); if (!c) { const [q, g] = leinwand(r[2], r[3]); g.drawImage(T.bild, -r[0], -r[1] - l * r[3]); q.licht = n === 5; if (GK.leben) q.leben = GK.leben.fuer(name, id); AUS.set(key, c = q) } return c };
+const ausschnitt = (name, id, ton) => { const T = M.tafeln[name], r = T && T.bilder[id]; if (!r) return null; const n = r[4] || 1, l = n === 5 ? ton : 0, key = name + '/' + id + '/' + l; let c = AUS.get(key); if (!c) { const [q, g] = leinwand(r[2], r[3]); g.drawImage(T.bild, -r[0], -r[1] - l * r[3]); q.licht = n === 5; if (GK.leben) q.leben = GK.leben.fuer(name, id); if (AUS.size > 6000) AUS.clear(); AUS.set(key, c = q) } return c };
 // Bildkennungen eines Stempels für eine Fassung: Liste von Kennungen oder ein Name, der mit varianten: n zu name-0 … name-(n-1) wird. Fehlt die Fassung, gilt die nächstliegende.
 const kennungen = (s, fassung) => { const i = GK.FASSUNGEN.indexOf(fassung); let f = null; for (let d = 0; d < 4 && !f; d++) f = s[GK.FASSUNGEN[i + d]] || s[GK.FASSUNGEN[i - d]]; return !f ? [] : Array.isArray(f) ? f : s.varianten ? Array.from({ length: s.varianten }, (_, k) => f + '-' + k) : [f] };
 const jeFassung = (v, fassung) => Array.isArray(v) ? v[GK.FASSUNGEN.indexOf(fassung)] : v;
@@ -167,7 +167,7 @@ function boden({ g, st, Z, x0, y0, kx, ky, RL, eigen }) {
 
 // Kleinkram liegt unter Flüssen und Straßen; in der echten Welt sind die schon gemalt, dann weicht er ihnen aus
 const belegt = ({ F, WM, X, Y }, x, y) => { const a = Math.floor(X(x)), b = Math.floor(Y(y)); for (let v = b - 4; v < b + 5; v += 2) for (let u = a - 1; u < a + 7; u += 2) if (u >= 0 && v >= 0 && u < KACHEL && v < KACHEL) { const o = v * KACHEL + u; if (F[o] || WM[o]) return true } return false };
-function kleinkram(K) { const { st, x0, y0, sp, X, Y, g, eigen } = K; if (st < 2) return; const kz = st === 3 ? .19 : .3, P = Math.round(GW / kz);
+function kleinkram(K) { const { st, x0, y0, sp, X, Y, g, eigen } = K; if (st < 2 || GK.maler.karg) return; const kz = st === 3 ? .19 : .3, P = Math.round(GW / kz);
   for (let v = Math.max(0, Math.floor((y0 - .4) / kz)); v < (y0 + sp + .4) / kz; v++) for (let u = Math.floor((x0 - .4) / kz); u < (x0 + sp + .4) / kz; u++) {
     const U = ((u % P) + P) % P, q = h2(U, v, 401), x = (u + h2(U, v, 402)) * kz, y = (v + h2(U, v, 403)) * kz, E = eigen[G.W.zon[zelle(x, y)]]; if (E && E.kleinkram) { const e = lw(x, y) < .1 && E.zone || K.F && E.zone && belegt(K, x, y) ? null : waehle(E.kleinkram, h2(U, v, 406)); if (e && y < GH) { const L = []; stelle(K, L, E, e.id, x, y, h2(U, v, 404)); if (K.F) { K.n = 0; auflegenEcht(K, L, 9) } else auflegen(K, L) } continue }
     if (q > (st === 2 ? .2 : .36) || y >= GH || lw(x, y) < .1 || K.F && belegt(K, x, y)) continue;

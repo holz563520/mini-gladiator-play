@@ -100,7 +100,7 @@ GK.teil('licht', k => {
   // Spieluhr: 12.000 Takte = ein Tag (wie ludus/gebaeude.js). Ohne Spiel gilt Mittag, damit Prüfbilder und Tests hell bleiben
   const spieluhr = t => { if (fest != null) return fest; if (tag) return (8 + t / 1000 / tag * 24) % 24; const s = root.AT3SPIEL?.kern?.()?.zustand; return s ? (s.tick | 0) % 12000 / 500 : 12 };
   return { ton, werte: () => ({ lichtStd: std, lichtKraft: da * naeh, lichtBreit: 2.6, lichtUhr: ruhe ? uhr0 : k.uhr }), stunde: h => { if (h !== undefined) { fest = h; k.neu = true } return std }, nacht: v => { if (v !== undefined) { an = !!v; k.neu = true } return an },
-    polar: () => std > 8.5 && std < 16 ? 0 : da * polarNah,
+    polar: () => std > 8.5 && std < 16 || !k.sparen.wolken() ? 0 : da * polarNah,
     bild(t, dt) { std = spieluhr(t);
       // Zum Spielfeld hin (1/64 bis 1/16) wird die Nacht schwächer, weil 1/8 immer hell ist: kein Sprung bei der Übergabe
       const z = k.lage.k.z; if (z !== z0) { z0 = z; const s = Math.log2(z / k.lage.rast[0]); naeh = 1 - GK.weich(5, 9, s); polarNah = 1 - GK.weich(2.6, 3.8, s) }

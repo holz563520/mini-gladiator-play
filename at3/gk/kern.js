@@ -1,5 +1,5 @@
 // WAS DIE DATEI TUT: Helferkern der Globuskarte (Phase GK): nimmt Aufträge an und liefert fertige Kacheln als ImageBitmap (Alpha: Land 255, Wasser 128, dazwischen Licht und Bewegung, siehe licht.js). Hier läuft alles Teure, nie im Hauptkern.
-// Aufträge: start {seed, rechne, welt, probe} → erst Bilder und Farbtafel, dann (nur ein Kern, rechne) die Welt → erde · erde {erde} → bereit {lut} · kachel {key, st, x, y} → kachel {key, st, b, ms}
+// Aufträge: start {seed, rechne, welt, probe} → erst Bilder und Farbtafel, dann (nur ein Kern, rechne) die Welt → erde · erde {erde} → bereit {lut} · kachel {key, st, x, y, karg} → kachel {key, st, b, ms}
 //           reiche → reiche {daten} (Rechnung in reichdaten.js, nur der Kern, der die Welt gerechnet hat). Biome und ihre Bilder lädt der Kern erst, wenn eine Kachel sie braucht.
 // Jeder Kern bekommt mit erde auch das Erdraster des Spiels (welt, seed) und lädt dafür weltgen.js (Regel: echte Spielfunktionen, GK2).
 // Schalter: Die Adresszeile der Seite kommt über die eigene Adresse mit (?gk11=0 usw.). Besitzer: GK2.
@@ -28,7 +28,7 @@ async function auftrag(d) {
   else if (d.art === 'kachel') {
     await Promise.all([...GK.maler.zonen(d.st, d.x, d.y)].map(biom)); await Promise.all([...GK.STILE.map(ortstil), GK.maler.tafeln.kleinbauten || tafel('kleinbauten').catch(() => { }), !GK.wege || GK.maler.tafeln.wege || tafel('wege').catch(() => { })]);
     // in Zeitanteilen von 12 ms: Dazwischen kommt der Kern an die Reihe, auf Handys mit zwei Kernen bleibt der Hauptkern flüssig
-    let ms = 0, im; try { const a = GK.maler.auftrag(d.st, d.x, d.y); for (;;) { const t0 = performance.now(), fertig = a.schritt(12); ms += performance.now() - t0; if (fertig) break; await pause() } im = a.bild() } catch (x) { postMessage({ art: 'fehler', text: `Kachel ${d.key}: ${x.message || x}` }); im = GK.maler.not(d.st, d.x, d.y) }      // ein Fehler im Maler darf die Karte nicht anhalten
+    let ms = 0, im; try { GK.maler.karg = !!d.karg; const a = GK.maler.auftrag(d.st, d.x, d.y); for (;;) { const t0 = performance.now(), fertig = a.schritt(12); ms += performance.now() - t0; if (fertig) break; await pause() } im = a.bild() } catch (x) { postMessage({ art: 'fehler', text: `Kachel ${d.key}: ${x.message || x}` }); im = GK.maler.not(d.st, d.x, d.y) }      // ein Fehler im Maler darf die Karte nicht anhalten
     const b = await createImageBitmap(im, { premultiplyAlpha: 'none' }); postMessage({ art: 'kachel', key: d.key, st: d.st, b, ms }, [b]); const zw = GK.wege?.paket(d.st, d.x, d.y); if (zw) postMessage({ art: 'wege', zellen: zw });
     const F = [...GK.maler.fehlt]; while (gemeldet < F.length) postMessage({ art: 'hinweis', text: F[gemeldet++] }) } }
 onmessage = e => { letzter = letzter.then(() => auftrag(e.data)).catch(x => postMessage({ art: 'fehler', text: String(x.message || x) })) };

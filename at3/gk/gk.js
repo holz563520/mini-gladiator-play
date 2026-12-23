@@ -67,7 +67,7 @@ GK.tipp = (art, rang, fn) => { const i = T.findIndex(q => q.art === art); if (i 
 GK.teil = (name, bauen) => { TEILE[name] = bauen };
 
 // ── Laden (Hauptkern). Reihenfolge = Reihenfolge beim Bauen. ──
-GK.DATEIEN = ['nah', 'lage', 'kugel', 'wolken', 'licht', 'bedienung', 'schilder', 'wappen', 'reichdaten', 'reiche', 'linsen', 'leiste', 'posten', 'suche', 'besitz', 'reisende', 'stadtkarte', 'wege', 'himmel'];
+GK.DATEIEN = ['nah', 'lage', 'sparen', 'kugel', 'wolken', 'licht', 'bedienung', 'schilder', 'wappen', 'reichdaten', 'reiche', 'linsen', 'leiste', 'posten', 'suche', 'besitz', 'reisende', 'stadtkarte', 'wege', 'himmel'];
 if (/[?&]hi=0\b/.test(ORTSZEILE)) GK.DATEIEN.pop();               // ?hi=0: Himmel genau wie vor Phase HI (HIMMEL_FAHRPLAN.md)
 GK.laden = async (basis = '', v = '') => { GK.basis = basis; GK.v = v; for (const d of GK.DATEIEN) await new Promise((ok, nein) => { const s = document.createElement('script'); s.src = basis + d + '.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = () => nein(new Error('GK: ' + d + '.js lädt nicht')); document.head.append(s) }); return GK };
 
@@ -82,29 +82,37 @@ GK.starten = (cv, o = {}) => {
   // Schriftbild über der Karte (Namen, Banner, Schilder)
   const ob = k.ob = document.createElement('canvas'); ob.className = 'gk-ob'; ob.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; cv.after(ob); k.g = ob.getContext('2d');
   // Helferkerne: nur Aufträge und Antworten, gemalt wird in kern.js
-  const M = { kacheln: [], haupt: [], fehlt: 0, texturen: 0, start: performance.now(), globus: 0, erde: 0, hinweise: [] }, zahl = GK.kl(o.kerne || (navigator.hardwareConcurrency || 2) - 1, 1, 3), kerne = k.kerne = { frei: [], alle: [], hoerer: {} };
+  const M = { kacheln: [], haupt: [], fehlt: 0, texturen: 0, start: performance.now(), globus: 0, erde: 0, hinweise: [] }, zahl = GK.kl(o.kerne || (navigator.hardwareConcurrency || 2) - 1, 1, navigator.deviceMemory <= 2 ? 1 : 3), kerne = k.kerne = { frei: [], alle: [], hoerer: {} };
   const zeile = ORTSZEILE.replace(/^\?/, '&').replace(/&v=[^&]*/g, '');
+  // GK51: nur noch ein Helferkern. Der erste bleibt (er kennt die Welt), die anderen enden, sobald sie nichts mehr zu tun haben; ein Kern belegt über 100 MB
+  let einer = false; const beenden = () => { if (einer) for (const w of kerne.frei.slice()) if (w !== kerne.alle[0]) { w.terminate(); kerne.frei.splice(kerne.frei.indexOf(w), 1); kerne.alle.splice(kerne.alle.indexOf(w), 1) } }; kerne.einer = () => { einer = true; beenden() }; kerne.ruht = beenden;
   kerne.auf = (art, fn) => { kerne.hoerer[art] = fn };
   kerne.auf('fehler', d => { M.hinweise.push(d.text); console.error('GK Helferkern:', d.text); o.hinweis?.(d.text) }); kerne.auf('hinweis', d => { M.hinweise.push(d.text); console.warn('GK:', d.text) });
   kerne.auf('erde', (d, w) => { k.erde = d.erde; k.bio = d.erde.roh.subarray(0, GK.N); k.zonen = d.erde.roh.subarray(6 * GK.N, 7 * GK.N); k.orte = d.erde.orte.slice().sort((a, b) => b[1] - a[1]); k.ludus = o.ludus ? [o.ludus.x / GK.ZF, o.ludus.y / GK.ZF] : d.erde.ludus;
     M.erde = performance.now() - M.start; k.rufe('welt'); for (const q of kerne.alle) if (q !== w) q.postMessage({ art: 'erde', erde: d.erde }); k.neu = true });
-  kerne.auf('bereit', (d, w) => { k.kugel.farbtafel(d.lut); kerne.frei.push(w); k.neu = true });
+  kerne.auf('bereit', (d, w) => { k.kugel.farbtafel(d.lut); kerne.frei.push(w); beenden(); k.neu = true });
   kerne.auf('biom', d => { k.signs[d.zone] = d.schilder; k.neu = true });
   for (let i = 0; i < zahl; i++) { const w = new Worker(GK.basis + 'kern.js?v=' + GK.v + zeile); kerne.alle.push(w); w.onerror = e => kerne.hoerer.fehler({ text: e.message || 'Helferkern lädt nicht' }); w.onmessage = e => { if (!k.tot) (kerne.hoerer[e.data.art] || (() => {}))(e.data, w) };
     w.postMessage({ art: 'start', seed: o.seed >>> 0, rechne: i === 0 && !o.erde, welt: i === 0 && !o.erde ? o.welt : undefined, rang: i === 0 && !o.erde ? o.rang : undefined, probe: o.probe && { mp: o.probe.mp, pal: o.probe.pal } }) }
   for (const [n, bauen] of Object.entries(TEILE)) { const t = bauen(k) || {}; k[n] = t; k.teile.push(t) }
   if (o.erde) kerne.hoerer.erde({ erde: o.erde }, null);
-  const groesse = () => { const r = cv.parentElement.getBoundingClientRect(); k.B = Math.max(1, r.width); k.H = Math.max(1, r.height); k.dpr = Math.min(2, devicePixelRatio || 1); ob.width = Math.round(k.B * k.dpr); ob.height = Math.round(k.H * k.dpr); cv.width = Math.round(k.B / GK.PIX); cv.height = Math.round(k.H / GK.PIX); k.rufe('groesse'); k.neu = true };
-  const RO = new ResizeObserver(groesse); RO.observe(cv.parentElement); groesse();
+  // Zeichenfläche der Kugel: 1 Bildpunkt = 2 CSS-Punkte, in der letzten Sparstufe 3 (GK51)
+  k.flaeche = () => { k.pix = k.sparen.pix(); cv.width = Math.round(k.B / k.pix); cv.height = Math.round(k.H / k.pix) };
+  const groesse = () => { const r = cv.parentElement.getBoundingClientRect(); k.B = Math.max(1, r.width); k.H = Math.max(1, r.height); k.dpr = Math.min(2, devicePixelRatio || 1); ob.width = Math.round(k.B * k.dpr); ob.height = Math.round(k.H * k.dpr); k.flaeche(); k.rufe('groesse'); k.neu = true };
+  // Eine neue Größe leert beide Flächen, und der Beobachter meldet sich erst nach requestAnimationFrame: Darum gleich malen, sonst blitzt beim Drehen des Handys ein leeres Bild auf (GK51)
+  const RO = new ResizeObserver(() => { groesse(); if (k.erde && !k.tot) malen(performance.now()) }); RO.observe(cv.parentElement); groesse();
   if (o.ort) k.lage.setze(o.ort.x / GK.ZF, o.ort.y / GK.ZF, o.ort.stufe);
   document.fonts?.ready.then(() => k.neu = true);
+  // Handys räumen im Hintergrund auch das Schriftbild weg: danach alles neu malen (GK51)
+  k.hoere(ob, 'contextrestored', () => k.neu = true); k.hoere(document, 'visibilitychange', () => { if (!document.hidden) k.neu = true });
   // Bildschleife: Eigenbewegung in 10 Schritten je Sekunde, sonst nur, wenn sich etwas ändert; im Hintergrund ruht requestAnimationFrame von selbst
   let letzt = 0, uhrT = 0; k.uhr = 40;
-  const bild = t => { if (k.tot) return; requestAnimationFrame(bild); const dt = Math.min(60, t - letzt), t0 = performance.now(); letzt = t; k.rufe('bild', t, dt); const zeit = !k.still && t - uhrT > 100; if (!k.neu && !zeit) return; if (zeit) { k.uhr += Math.min(250, t - uhrT) / 1000; uhrT = t }
-    const ganz = k.neu; k.neu = false; k.kugel.malen(t); if (ganz) { const g = k.g; g.setTransform(k.dpr, 0, 0, k.dpr, 0, 0); g.clearRect(0, 0, k.B, k.H); const belegt = k.schilder.anfang(); for (const q of k.teile) q.beschriften?.(g, belegt) } M.haupt.push(performance.now() - t0); if (M.haupt.length > 600) M.haupt.shift() };
+  const malen = t => { const ganz = k.neu; k.neu = false; k.gemalt = true; k.kugel.malen(t); if (ganz) { const g = k.g; g.setTransform(k.dpr, 0, 0, k.dpr, 0, 0); g.clearRect(0, 0, k.B, k.H); const belegt = k.schilder.anfang(); for (const q of k.teile) q.beschriften?.(g, belegt) }  };
+  const bild = t => { if (k.tot) return; requestAnimationFrame(bild); const dt = Math.min(60, t - letzt), t0 = performance.now(); letzt = t; k.rufe('bild', t, dt); const zeit = !k.still && t - uhrT > k.sparen.takt(); if (!k.neu && !zeit) return; if (zeit) { k.uhr += Math.min(250, t - uhrT) / 1000; uhrT = t }
+    malen(t); M.haupt.push(performance.now() - t0); if (M.haupt.length > 600) M.haupt.shift() };
   requestAnimationFrame(bild);
   const teil = (L, q) => { const s = L.slice().sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * q))] : 0 }, p95 = L => teil(L, .95);
-  k.mess = M; M.werte = () => { const je = {}; for (const [st, ms] of M.kacheln) (je[st] ||= []).push(ms); return { kerne: zahl, erdeMs: M.erde, globusMs: M.globus, hauptP95: p95(M.haupt), kacheln: Object.fromEntries(Object.entries(je).map(([s, L]) => [s, { n: L.length, mitte: teil(L, .5), p95: p95(L) }])), kachelMB: M.texturen * GK.KACHEL ** 2 * 4 * 1.334 / 1048576, fehlt: M.fehlt, hinweise: M.hinweise } };
+  k.mess = M; M.werte = () => { const je = {}; for (const [st, ms] of M.kacheln) (je[st] ||= []).push(ms); return { kerne: kerne.alle.length, erdeMs: M.erde, globusMs: M.globus, hauptP95: p95(M.haupt), kacheln: Object.fromEntries(Object.entries(je).map(([s, L]) => [s, { n: L.length, mitte: teil(L, .5), p95: p95(L) }])), kachelMB: M.texturen * GK.KACHEL ** 2 * 4 * 1.334 / 1048576, fehlt: M.fehlt, hinweise: M.hinweise, spar: k.sparen.werte() } };
   const F = GK.ZF, api = {
     k, mess: M,
     sicht: () => ({ x: k.lage.k.x * F, y: k.lage.k.y * F, z: k.lage.z(), stufe: k.lage.stufe(), breite: k.B, hoehe: k.H }),
