@@ -74,7 +74,7 @@ function rechne(a,w){var b=M.s.battle,S=merk.get(a);if(!b||b.time===undefined||M
  var L=darf(a,w)?K.lage(a,w,t):null,dt=S?t-S.t:0,an=!!L&&L.k>=(S&&S.an?.3:.5);
  if(!S){S={t:t,u:0,p:0,v:0,bein:1,gew:.5,H:null,mann:Object.create(a),bend:bend,fuss:fuss,tief:0};merk.set(a,S)}
  S.an=an;S.u=Math.min(klemm(S.u+(an?dt/K.bild.EIN:-dt/K.bild.AUS),0,1),1-schlag(b,a));
- if(L){S.p=L.p;S.v=L.v;S.bein=L.bein;S.gew=L.gew;S.H=L.H}else if(S.u>0){S.p=(S.p+d/K.schritt(S.v,S.bein,S.gew).weg)%1;S.H=K.haltung(S.p,S.v,S.bein,S.gew);if(K.form&&!K.aus.koerper)K.form({a:a,w:w,p:S.p,v:S.v,bein:S.bein,gew:S.gew,H:S.H})}else S.u=0;
+ if(L){S.p=L.p;S.v=L.v;S.bein=L.bein;S.gew=L.gew;S.H=L.H}else if(S.u>0){S.p=(S.p+d/K.schritt(S.v,S.bein,S.gew).weg)%1;S.H=K.haltung(S.p,S.v,S.bein,S.gew);if(K.form&&!K.aus.koerper)K.form({a:a,w:w,p:S.p,v:S.v,bein:S.bein,gew:S.gew,H:S.H});if(K.nachform&&!K.aus.schwung)K.nachform({a:a,w:w,p:S.p,v:S.v,bein:S.bein,gew:S.gew,H:S.H})}else S.u=0;
  S.t=t;S.x=a.x;S.y=a.y;if(!(S.u>0&&S.H))return null;
  S.k=sanft(S.u);S.vor=a.gaitForward!=null?a.gaitForward:1;S.td=a.gaitDepth||0;S.tief=S.k*S.H.t*FUSS.y*.8;S.mann.phase=S.k>.5?(S.p+.06)*P2:a.phase;return S}
 function bend(heute,ruhe){return mix(heute,ruhe+this.H.lean,this.k)}
