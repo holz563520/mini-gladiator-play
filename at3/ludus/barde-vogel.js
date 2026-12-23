@@ -3,7 +3,7 @@
 // darum stimmt es auch nach einer Unterbrechung, ab einer Zeile im Lieder-Editor und bei jedem Tempo.
 // · fuehre({t, z0, bpm, mund}) je Bild: t = Zeit im Lied in s, z0 = Anfang jeder Zeile in s, mund 0 bis 1 (die lauteste Stimme, damit singt der Vogel). ende() = Lied vorbei, nur die Feder schwebt noch zu Boden. weg() = sofort alles weg.
 // · Tullius, Gluttonius und Dormius sind die Originalfiguren: sie fragen über szene(f) nach ihrem Bild (L4BARDE, L4BARDETRIO). Neue Haltungen von Tullius: barde-vogel-tullius.png aus demselben Figurenzeichner.
-// · Vogel: barde-vogel.png. Beide Bögen und die Lagen in barde-vogel.json erzeugt tools/bd-vogel-bild.cjs. Er liegt über Tullius (sitzt auf dem Arm), beim Kreisen vor oder hinter dem Pfahl, beim Zuschnappen und Kauen hinter Tullius: Backen und Hand liegen davor.
+// · Vogel: barde-vogel.png. Beide Bögen und die Lagen in barde-vogel.json erzeugt tools/bd-vogel-bild.cjs. Er liegt über Tullius (sitzt auf dem Arm), auch beim Fressen vor dem Gesicht: Er steckt im Mund, mit jedem Kauen tiefer. Beim Kreisen vor oder hinter dem Pfahl.
 // · Leistung: je Bild ein drawImage für den Vogel oder für die Feder, nie beide; die Federn beim Biss sind kleine Rechtecke. Nach dem Lied ist alles entfernt.
 // Nichts im Spielstand. Notausschalter ?bdvogel=0 (dann singt er ohne Vogel wie bisher), ?bd=0.
 (function(root){
@@ -31,11 +31,11 @@ function tullius(Z,m,h,E){var k=Z.k,b=Z.b,i;E[0]='hymne';E[1]=h*3+m;
  return E}
 // ── Die anderen ── Bild oder null (dann wie gewohnt). Sie staunen beim Solo, danach starren sie reglos
 function andere(w,Z,m,E){var k=Z.k,b=Z.b;if(k===5&&b>=8.6||k===6){E[0]='singen';E[1]=k===6?(w==='G'?m:1):b<BISS?1:b<12.2?2:1;return E}return null}
-// ── Der Vogel ── V = {da, x, y (Füße), fy, r, n, li, zu: ab hier (Weltpunkt x) steckt er im Mund}; hand und mund = Lage bei Tullius
+// ── Der Vogel ── V = {da, x, y (Füße), fy, r, n, li}; hand und mund = Lage bei Tullius
 function kreis(g,V){var w=W0+2*Math.PI*g/KREIS.takt,u=1-weich((g+8)/4.5);V.x=PF.x+KREIS.rx*Math.cos(w)-78*u;V.fy=PF.y+KREIS.ry*Math.sin(w);V.y=V.fy-KREIS.h-34*u;return V}
 var A={},C={};
 function anflug(u,hx,hy,V){kreis(16+AB,A);kreis(16+AB+.2,C);var p1x=A.x+(C.x-A.x)*7,p1y=A.y+(C.y-A.y)*7,p2x=hx-30,p2y=hy+4,v=1-u,a=v*v*v,b=3*v*v*u,c=3*v*u*u,d=u*u*u;V.x=a*A.x+b*p1x+c*p2x+d*hx;V.y=a*A.y+b*p1y+c*p2y+d*hy;return V}
-function vogel(Z,mund,hand,mu,V){var k=Z.k,b=Z.b,t=Z.t,hx=ORT.x+hand[0]+3,hy=ORT.y+hand[1]-1.5,s=mund<.12?0:mund<.5?1:2,q,u,x;V.da=true;V.li=false;V.zu=1e9;V.r='sitzen';V.n=0;V.fy=ORT.y+.6;
+function vogel(Z,mund,hand,mu,V){var k=Z.k,b=Z.b,t=Z.t,hx=ORT.x+hand[0]+3,hy=ORT.y+hand[1]-1.5,s=mund<.12?0:mund<.5?1:2,q,u,x;V.da=true;V.li=false;V.r='sitzen';V.n=0;V.fy=ORT.y+.6;
  if(k<2||k===2&&b<AB){q=t*3.1;kreis(Z.g+.05,V);x=V.x;kreis(Z.g,V);V.li=x<V.x;V.r='flug';V.n=Math.floor((q-Math.floor(q))*6);V.y+=1.3*Math.sin(q*6.2832);return V}
  if(k===2&&b<LANDE){u=(b-AB)/(LANDE-AB);q=(b-AB)*Z.s;q=(-.124+Math.sqrt(.015376+.024*q))/.012;q-=Math.floor(q);      // dieselben Flügelschläge wie im Ton (stil/vogel.js)
   anflug(klemm(u+.01),hx,hy,V);x=V.x;anflug(u,hx,hy,V);V.li=x<V.x;V.r=u>.84?'landen':'flug';V.n=u>.84?(q<.5?0:1):Math.floor(q*6);return V}
@@ -44,15 +44,15 @@ function vogel(Z,mund,hand,mu,V){var k=Z.k,b=Z.b,t=Z.t,hx=ORT.x+hand[0]+3,hy=ORT
  else if(k===3){if(b>=5.9){V.r='gurren';V.n=[0,1,2,1][Math.floor((b-5.9)*2.4)%4]}else V.n=[0,1,2,3][Math.floor(b*1.5)%4];if(b>=3&&b<3.3)V.n=4}
  else if(k===4||k===5&&b<8){V.r='singen';V.n=(Math.floor(b)%2)*3+s;V.li=k===4}
  else if(k===5&&b<BISS){V.r='triller';V.n=b<9.5?1+Math.floor((b-8)*4)%2:Math.floor(t*17)%3;if(b>=BISS-.17){V.r='schreck';V.n=0}}
- else if(k===5&&b<12.15){if(b<BISS+.24)V.fy=ORT.y-.4;V.r='kopflos';q=(b-BISS)*Z.s-.06;V.n=q<0||q>=.36?3:Math.floor(q/.06)%3}
- else if(k===5&&b<15.1){var rein=1;for(q=0;q<3;q++)rein+=8*weich((b-KAU[q])/.3);rein+=9*weich((b-SCHLUCK)/.35);V.fy=ORT.y-.4;V.r='happen';V.n=0;for(q=0;q<3;q++)if(b>=KAU[q]&&b<KAU[q]+.34)V.n=1;V.zu=ORT.x+mu[0]-2.5;V.x=V.zu-10+rein;V.y=ORT.y+mu[1]+1.5;V.da=rein<33}
+ else if(k===5&&b<12.15){V.r='kopflos';q=(b-BISS)*Z.s-.06;V.n=q<0||q>=.36?3:Math.floor(q/.06)%3}
+ else if(k===5&&b<SCHLUCK+.15){V.r='happen';V.n=0;for(q=0;q<3;q++)if(b>=KAU[q])V.n=q*2+2+(b<KAU[q]+.34?1:0);V.x=ORT.x+mu[0]-.5;V.y=ORT.y+mu[1]+.5}      // Fußpunkt der Zelle = Mund; mit jedem Kauen steckt er tiefer drin
  else V.da=false;
  return V}
 // ── Federn ── d = Sekunden seit dem Rülpser: eine einzelne Feder schießt heraus und schaukelt zu Boden → V {x, y, n, a}
 function feder(d,V){V.da=d>=0&&d<LEBT;if(!V.da)return V;var fall=3.5,u=klemm(d/fall),raus=1-Math.exp(-6*d),sch=Math.sin(d*3.1)*(1-u);V.x=ORT.x-13-15*raus+9*sch;V.y=ORT.y-46-5*raus*(1-u)+Math.max(0,d-.25)/(fall-.25)*52;if(d>=fall)V.y=ORT.y+6;V.n=d>=fall?1:Math.max(0,Math.min(3,Math.floor((Math.cos(d*3.1)+1)*2)));V.a=klemm((LEBT-d)/.8);return V}
-// Biss: neun kleine Federn stieben auseinander und sinken. i = Nummer, d = Sekunden seit dem Biss → schreibt in P [x, y, a]
+// Biss: neun kleine Federn stieben auseinander und sinken, links und rechts am Gesicht vorbei. i = Nummer, d = Sekunden seit dem Biss → schreibt in P [x, y, a]
 var FEDERN=9,FLUG=3;
-function stiebt(i,d,P){var w=-2.7+i*.31,v=44+i*7%5*9,e=(1-Math.exp(-3.2*d))/3.2,bo=2+i*5%7;P[0]=ORT.x-13+Math.cos(w)*v*e*1.5+Math.sin(d*4+i)*2.2*klemm(d*2);P[1]=Math.min(ORT.y+bo,ORT.y-46+Math.sin(w)*v*e*1.6+(15+i%3*3)*d);P[2]=klemm((FLUG-d)/.6);return P}
+function stiebt(i,d,P){var w=i<6?-3.25+i*.29:-.95+(i-6)*.3,v=(i<6?44:74)+i*7%5*9,e=(1-Math.exp(-3.2*d))/3.2,bo=2+i*5%7;P[0]=ORT.x-13+Math.cos(w)*v*e*1.5+Math.sin(d*4+i)*2.2*klemm(d*2);P[1]=Math.min(ORT.y+bo,ORT.y-46+Math.sin(w)*v*e*1.6+(15+i%3*3)*d);P[2]=klemm((FLUG-d)/.6);return P}
 var REIN={stelle:stelle,tullius:tullius,andere:andere,vogel:vogel,feder:feder,stiebt:stiebt,ORT:ORT,BISS:BISS,LANDE:LANDE,KAU:KAU,SCHLUCK:SCHLUCK,RUELPS:RUELPS,FEDERN:FEDERN,LEBT:LEBT};
 if(typeof module!=='undefined'&&module.exports){module.exports=REIN;return}
 
@@ -64,7 +64,7 @@ function blatt(n){return new Promise(function(ok,no){var i=new root.Image();i.on
 function laden(){return LAD||(LAD=Promise.all([root.fetch(HIER+'barde-vogel.json'+Q).then(function(r){if(!r.ok)throw new Error('barde-vogel.json '+r.status);return r.json()}),blatt('barde-vogel-tullius.png'),blatt('barde-vogel.png')]).then(function(a){TU=a[0].tullius;TU.bogen=a[1];VO=a[0].vogel;VO.bogen=a[2];DA=true;return true}).catch(function(e){LAD=null;if(root.console)console.warn('BD Vogel:',e);return false}))}
 function frage(an){var T=root.L4BARDETRIO;root.L4BARDE.szene(an?bildT:null);if(T){T.G.szene(an?function(E,m){return andere('G',ST,m,E)}:null);T.D.szene(an?function(E,m){return andere('D',ST,m,E)}:null)}}
 function bildT(E,m,h){tullius(ST,m,h,E0);E[0]=E0[0];E[1]=E0[1];E[2]=0;return TU}
-// Zwei Figuren, weil der Vogel beim Biss hinter Tullius liegt, die Federn aber davor. Beide gibt es nur, solange sie etwas zeigen
+// Zwei Figuren, damit nur neu gezeichnet wird, wo etwas ist. Beide gibt es nur, solange sie etwas zeigen
 function figur(id,f,an,male){if(an&&!f)return L4.figur({id:id,name:'Noble Bird',x:ORT.x,y:ORT.y,fy:ORT.y,bw:1,bh:1,unten:1,male:male});if(!an&&f){L4.entferne(id);return null}return f}
 // Kasten der Figur eng um das, was sie malt (daraus folgt, was neu gezeichnet wird)
 function kasten(f,x,oben,unten,bw,fy){f.x=x;f.y=f.fy=fy;f.bw=bw;f.bh=fy-oben;f.unten=unten-fy||.01}
@@ -77,13 +77,13 @@ function ende(){if(!AN)return;frage(false);V.da=false;SEIT=-1;if(ST.k<=7){weg();
 function nach(){if(ENDE==null)return;feder((jetzt()-ENDE)/1000,FE);if(!FE.da)weg();else lagen()}
 function schleife(){if(!RAF&&ZEIT==null)RAF=root.requestAnimationFrame(function(){RAF=0;nach();if(ENDE!=null)schleife()})}
 function weg(){if(!AN)return;AN=false;ENDE=null;SEIT=-1;V.da=FE.da=false;frage(false);lagen();L4.neuZeichnen()}
-function zelle(g,r,n,x,y,li,bis){var i=VO.col[r][0]+n,s=VO.sk,w=VO.fw,h=VO.fh,qx=(i%VO.spalten)*w*s,qy=Math.floor(i/VO.spalten)*h*s,b;x=Math.round(x*2)/2;y=Math.round(y*2)/2;
+function zelle(g,r,n,x,y,li){var i=VO.col[r][0]+n,s=VO.sk,w=VO.fw,h=VO.fh,qx=(i%VO.spalten)*w*s,qy=Math.floor(i/VO.spalten)*h*s;x=Math.round(x*2)/2;y=Math.round(y*2)/2;
  if(li){g.save();g.translate(x,y);g.scale(-1,1);g.drawImage(VO.bogen,qx,qy,w*s,h*s,-VO.ax,-VO.ay,w,h);g.restore();return}
- b=Math.min(w,Math.floor((bis-x+VO.ax)*s)/s);if(b>0)g.drawImage(VO.bogen,qx,qy,b*s,h*s,x-VO.ax,y-VO.ay,b,h)}
-function maleVogel(g){zelle(g,V.r,V.n,V.x,V.y,V.li,V.zu)}
+ g.drawImage(VO.bogen,qx,qy,w*s,h*s,x-VO.ax,y-VO.ay,w,h)}
+function maleVogel(g){zelle(g,V.r,V.n,V.x,V.y,V.li)}
 function maleFedern(g){
  if(SEIT>=0&&SEIT<FLUG){for(var i=0;i<FEDERN;i++){stiebt(i,SEIT,P0);var q=Math.floor(SEIT*7+i)%4,x=Math.round(P0[0]*2)/2,y=Math.round(P0[1]*2)/2,d=q===0?1:q===2?-1:0,j;g.globalAlpha=P0[2];g.fillStyle='#22150c';for(j=-1;j<2;j++)g.fillRect(x+j*2-1.5,y+j*d-1,3,2.5);g.fillStyle=FARBE[i%5];for(j=-1;j<2;j++)g.fillRect(x+j*2-1,y+j*d-.5,2,1.5);g.fillStyle='#fff3d0';g.fillRect(x+2.5,y+d,1,.5)}g.globalAlpha=1}
- if(FE.da){g.globalAlpha=FE.a;zelle(g,'feder',FE.n,FE.x,FE.y,false,1e9);g.globalAlpha=1}}
+ if(FE.da){g.globalAlpha=FE.a;zelle(g,'feder',FE.n,FE.x,FE.y,false);g.globalAlpha=1}}
 root.L4BARDEVOGEL={laden:laden,fuehre:fuehre,ende:ende,weg:weg,rein:REIN,_zeit:function(t){ZEIT=t;if(t!=null)nach();return ZEIT},
  lage:function(){return{da:AN,bereit:!!DA,zeile:ST.k,schlag:ST.b,vogel:V.da?V.r:null,bild:V.n,x:V.x,y:V.y,fy:V.fy,li:V.li,tullius:EA[0],nummer:EA[1],feder:!!FE.da,federn:SEIT>=0&&SEIT<FLUG,nachher:ENDE!=null}}};
 })(typeof self!=='undefined'?self:globalThis);
