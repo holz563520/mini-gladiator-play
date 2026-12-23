@@ -17,7 +17,7 @@ var $=function(id){return d.getElementById(id)},main=d.querySelector('main'),ohn
 // ── Bedienelemente ──
 var knopf=d.createElement('button');knopf.id='vbMenuKnopf';knopf.className='knopf';knopf.type='button';knopf.setAttribute('aria-label','Menu');knopf.setAttribute('aria-expanded','false');knopf.textContent='☰';
 var panel=d.createElement('div');panel.id='vbMenu';panel.className='papier';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Menu');
-panel.innerHTML='<div class="kopf"><h2>Arena Theory III</h2><button type="button" class="vbZu" aria-label="Close">×</button></div><div class="vbUhr"></div><div class="vbKnoepfe"></div><div class="vbStatus"></div>';
+panel.innerHTML='<div class="kopf"><h2>Arena Theory</h2><button type="button" class="vbZu" aria-label="Close">×</button></div><div class="vbUhr"></div><div class="vbKnoepfe"></div><div class="vbStatus"></div>';
 var heim=d.createElement('button');heim.id='vbLudusKnopf';heim.className='knopf';heim.type='button';heim.textContent='⌂ Ludus';heim.hidden=true;
 var laden=d.createElement('div');laden.id='vbLaden';laden.setAttribute('aria-hidden','true');
 var voll=d.createElement('button');voll.id='vbVollKnopf';voll.className='knopf klein';voll.type='button';

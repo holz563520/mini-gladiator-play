@@ -6,9 +6,9 @@ sind die Originalfiguren vom Markt (AT3KUNDEN.streifen) und laufen nur über das
 Das Spiel weiß nichts von dieser Seite, nichts wird gespeichert. Kosten im Spiel: keine. Werkzeug tests/at3-ludus-leistung.cjs. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>AT3 · Ludus-Leistungstest</title>
+<title>Arena Theory · Ludus-Leistungstest</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="editor.css?v=ff5aabaf">
+<link rel="stylesheet" href="editor.css?v=2bb80ef4">
 <style>
 html,body{height:100%;overflow:hidden}body{display:block;padding:0;min-height:0}
 #spiel{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--nacht)}
@@ -49,7 +49,7 @@ label.w{display:flex;align-items:center;gap:6px;min-height:44px}select{font:inhe
 </section>
 <script>
 (function(){'use strict';
-var V='ff5aabaf',$=function(id){return document.getElementById(id)},Q=new URLSearchParams(location.search);
+var V='2bb80ef4',$=function(id){return document.getElementById(id)},Q=new URLSearchParams(location.search);
 var MAX=2000,STUFEN=[0,50,100,250,500,1000,2000],LAUF=[0,50,100,200,400,700,1000,1500,2000];
 if(Q.has('lauf'))LAUF=Q.get('lauf').split(',').map(Number).filter(function(n){return n>=0&&n<=MAX});      // für den Test: kurzer Lauf
 var RUHE_S=1,MESS_S=+Q.get('sek')||3,ABBRUCH_FPS=8,TEMPO=34,GRUEN={fps:50,p95:25},GELB={fps:28,p95:50};      // Vorschläge (Regel 11)
@@ -121,7 +121,7 @@ function sparsam(){var e=ERG.stufen[0];return e&&e.besucher===0&&e.ruhig.fps<40?
 function zeigen(){if(!ERG)return;var h='';if(ERG.stufen.length){h='<table class="tabelle"><tr><th>Besucher</th><th>Ruhig</th><th>Wischen</th><th>Zeichnen</th></tr>'+ERG.stufen.map(function(E){var z=function(m){return'<td class="'+m.ampel.replace('ü','ue')+'">'+Math.round(m.fps)+' · '+m.ampel+'</td>'};
    return'<tr><td>'+E.besucher+'</td>'+z(E.ruhig)+z(E.wischen)+'<td>'+zahl(E.ruhig.zeichnen)+' / '+zahl(E.wischen.zeichnen)+' ms</td></tr>'}).join('')+'</table><p>Ruhig: '+grenzeText('ruhig')+'.<br>Beim Wischen: '+grenzeText('wischen')+'.</p>'+(sparsam()?'<p class="witz">'+sparsam()+'</p>':'')}
  $('ergebnis').innerHTML=h;$('meldung').textContent=ERG.ende==='vollständig'?'Fertig. Zahlen sind Bilder pro Sekunde.':'Messung '+ERG.ende+'.';$('export').hidden=!ERG.stufen.length;$('text').hidden=true}
-function text(){var g=ERG.geraet,Z=['LUDUS-LEISTUNGSTEST · Arena Theory III','Stand '+ERG.stand+' · '+ERG.zeit+' · '+ERG.ende,'Gerät: '+g.browser,'Bildschirm '+g.bildschirm+' · Dichte '+g.pixeldichte+' · Karte '+g.karte+' · Kerne '+(g.kerne||'?')+' · Speicher '+(g.speicherGB?g.speicherGB+' GB':'unbekannt'),
+function text(){var g=ERG.geraet,Z=['LUDUS-LEISTUNGSTEST · Arena Theory','Stand '+ERG.stand+' · '+ERG.zeit+' · '+ERG.ende,'Gerät: '+g.browser,'Bildschirm '+g.bildschirm+' · Dichte '+g.pixeldichte+' · Karte '+g.karte+' · Kerne '+(g.kerne||'?')+' · Speicher '+(g.speicherGB?g.speicherGB+' GB':'unbekannt'),
   'Blick: '+ERG.blick+' · '+ERG.figurenBilder+' Figurenbilder · Bilder im Speicher: Ludus '+zahl(ERG.speicherMB.ludus)+' MB, Besucher '+zahl(ERG.speicherMB.besucher)+' MB','','Besucher | Lage | Bilder/s | 95 % unter ms | längstes ms | Ruckler >50 ms | Ludus-Bilder/s | Zeichnen Ø ms | Zeichnen max ms | davon Figuren ms | Laufen rechnen ms | Ampel'];
  ERG.stufen.forEach(function(E){['ruhig','wischen'].forEach(function(a){var m=E[a];Z.push([E.besucher,a,Math.round(m.fps),zahl(m.p95),zahl(m.max),m.ruckler,Math.round(m.ludusBilder),zahl(m.zeichnen,2),zahl(m.zeichnenMax),zahl(m.figuren,2),zahl(m.rechnen,2),m.ampel].join(' | '))})});
  Z.push('','Ruhig: '+grenzeText('ruhig')+'. Wischen: '+grenzeText('wischen')+'.');if(sparsam())Z.push(sparsam());Z.push('Testbesucher laufen nur, sie kaufen und reden nicht. Ampel: grün ab '+GRUEN.fps+' Bildern/s, gelb ab '+GELB.fps+'.');return Z.join('\n')}

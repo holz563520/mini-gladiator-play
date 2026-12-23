@@ -7,7 +7,7 @@
 //              Die Kamera fährt in den Lichtpunkt seines Auges (17,0), der Punkt wird die Sonne.
 // 18,30 markt   Dieselbe Fahrt von den Dächern wie in Sequenz 2 (VGMARKT.fahrt), auf dem Podest ein neuer Achtzehnjähriger, SOLD 40. Der Esel kostet immer noch mehr und zwinkert.
 // 30,30         Hinter dem Käufer: Mantel, leerer Ärmel, die Münze auf dem Daumen. 32,30 über die Schulter des Jungen: Er ist es. 34,30 die Hand, ohne Ringe. 34,60 Einsatz: Er schnippt.
-// 35,55 titel   Die Münze dreht sich ins Schwarze und wird größer. 37,16 sie steht: ARENA THEORY III. 39,72 ein Glanz läuft darüber. 42,28 letzter Schlag: Sie dreht sich noch einmal um, dahinter grinst der Schädel (VIXIT). Schwarz.
+// 35,55 titel   Die Münze dreht sich ins Schwarze und wird größer. 37,16 sie steht: ARENA THEORY. 39,72 ein Glanz läuft darüber. 42,28 letzter Schlag: Sie dreht sich noch einmal um, dahinter grinst der Schädel (VIXIT). Schwarz.
 // Arena und Besitzer aus Sequenz 7 (VG7), Markt aus vorgeschichte-markt.js, Titelmünze VGRAUM.titelVorab. Er selbst ist zweimal da: FI.f frei am Morgen, FI.l als Lanista mit vierzig; der leere Ärmel ist sein eigener, flach gedrückter Arm.
 (()=>{
 const VG=window.VG,{cl,sm,mix,rampe,hsh,mk,F,bahn,TAU,B,G}=VG,PI=Math.PI;

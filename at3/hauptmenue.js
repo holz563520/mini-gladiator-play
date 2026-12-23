@@ -10,7 +10,7 @@
 // Gemerkt im Browser (localStorage at3.menue, erst wenn man etwas ändert): Lautstärke, Untertitel, Bild. Nichts im Spielstand.
 // Notausschalter ?hm=0 (Startbild wie bisher), auch ?vb=0 und ?ludus4=0. ?hm=still erzwingt das Standbild, ?hm=live das Spielfeld. Testbrowser (navigator.webdriver) bekommen das alte Startbild, außer mit ?hm=1, still oder live.
 (function(root){'use strict';
-var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='ff5aabaf',ORDNER='hauptmenue/';
+var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='2bb80ef4',ORDNER='hauptmenue/';
 if(HM==='0'||/[?&](vb|ludus4)=0(?![0-9])/.test(Q)||/[?&]nosave\b/.test(Q)||(root.navigator.webdriver&&!/^(1|still|live)$/.test(HM)))return;
 var LIEDER=[{id:'salutem',titel:'Ad nostram salutem',T:'leier'},{id:'canis',titel:'Canis Cantor',T:'leier',hund:true,nacht:true},{id:'famous',titel:"He Said He'd Make Us Famous",T:'leier'},{id:'panis',titel:'Panis nullus',T:'drehleier'},{id:'master',titel:'Be a Better Master',T:'leier'}];
 var NAME={T:'Tullius',G:'Gluttonius',D:'Dormius'},PAUSE=7,RUNDEN=3,FAHRT=1700,ROEM=['I','II','III'];
@@ -27,7 +27,7 @@ var M={still:still,live:false,liveMs:0,bereitMs:0,fehler:'',lied:null,grund:stil
 // ── Aufbau ──
 H.classList.add('hm');
 var el=D.createElement('div');el.id='hm';el.setAttribute('role','dialog');el.setAttribute('aria-label','Main menu');
-el.innerHTML='<div id="hmBild" aria-hidden="true"><img alt=""></div><div id="hmNacht" aria-hidden="true"></div><div id="hmLogo"><h1>ARENA THEORY 3</h1><p>Still no exit.</p></div>'+
+el.innerHTML='<div id="hmBild" aria-hidden="true"><img alt=""></div><div id="hmNacht" aria-hidden="true"></div><div id="hmLogo"><h1>ARENA THEORY</h1><p>Still no exit.</p></div>'+
  '<button class="ecke" id="hmTon" type="button">LISTEN</button><div class="ecke" id="hmGold" aria-label="Your gold"><i></i><span>40</span></div>'+
  '<div id="hmUnten"><div id="hmLied"><small></small><span>...</span><i></i></div><nav id="hmMenu" aria-label="Main menu"><button type="button" class="gross" data-m="neu">NEW GAME</button><button type="button" data-m="load">LOAD</button><button type="button" data-m="opt">OPTIONS</button><button type="button" data-m="cred">CREDITS</button><button type="button" data-m="quit">QUIT</button></nav></div><div id="hmBlatt" hidden></div>';
 D.body.insertBefore(el,D.body.firstChild);

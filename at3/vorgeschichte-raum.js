@@ -90,7 +90,7 @@ function reif(P,x,y,z,rx,rz,h){const n=Math.ceil(rx*9);for(let i=0;i<n;i++){cons
 const MN=128,KIPP=42;let PR=null,PRG=null,PRV=null;
 function praegung(){if(PR)return PR;PRG??=praegen();let q;do q=PRG.next();while(!q.done);return PR=q.value;}
 function praegungVorab(){return PRV??=(async()=>{PRG??=praegen();while(!PR){const t=performance.now();do{const q=PRG.next();if(q.done){PR??=q.value;break;}}while(performance.now()-t<4);await VG.luft();}return PR;})();}
-// Titelmünze (Sequenz 10): dieselbe Rückseite, vorn ARENA THEORY III, ringsum der Titel des Lieds. titelVorab() rechnet sie in kleinen Schritten, titel() gibt sie heraus
+// Titelmünze (Sequenz 10): dieselbe Rückseite, vorn ARENA THEORY, ringsum der Titel des Lieds. titelVorab() rechnet sie in kleinen Schritten, titel() gibt sie heraus
 let TIT=null,TITV=null;const titelVorab=()=>TITV??=(async()=>{const h=(await praegungVorab(),praegung()).h,g=praegen(true);for(;;){const t=performance.now();let q;do q=g.next();while(!q.done&&performance.now()-t<4);if(q.done){TIT={v:q.value,h};break;}await VG.luft();}return TIT;})();
 function* praegen(nurTitel){const R=MN/2,c0=mk(MN,MN,{willReadFrequently:true}),g0=c0.getContext('2d',{willReadFrequently:true});let TR=null;
  // Form malen und als Fläche zurückgeben; X0…Y1 = nur dieser Ausschnitt ist belegt
@@ -124,9 +124,9 @@ function* praegen(nurTitel){const R=MN/2,c0=mk(MN,MN,{willReadFrequently:true}),
    else{const z=[0,1,0,1,0][i];if(i!==2)K.blatt(x,y-3.6+z,w-1.2+z*.4,4.8,1.7,.28);if(i!==1)K.blatt(x+.5,y+4.6,w+1.3-z*.3,4.8,1.6,.28);}}
    if(welk){K.strich([[-25,-3],[-29,4],[-27,10]],1.6,.2)}else{K.strich([[-25,-3],[-31,3],[-29,10],[-33,16]],2.2,.24);K.strich([[-25,-3],[-27,5],[-24,12],[-27,19]],2.2,.24);}};
  if(nurTitel)return yield* seite(function*(K){K.ring('YOU BLEED',50.3,-Math.PI/2-4*.245,.245);yield;K.ring('.',50.3,-.02,0);K.ring('.',50.3,Math.PI+.02,0);yield;K.ring('I GET PAID',50.3,Math.PI/2-4.5*.245,.245);yield;
-  K.zeile('ARENA',-20,14.5,27);yield;K.zeile('THEORY',3,14.5,27);yield;
-  /* III als geschlagene Balken zwischen zwei Zweigen */{const f=(g,st)=>{for(const x of [-11,0,11]){for(const [a,b,w,h] of [[x-2.4,17,4.8,20],[x-4.6,16,9.2,3],[x-4.6,35,9.2,3]]){if(st)g.strokeRect(a,b,w,h);g.fillRect(a,b,w,h);}}};K.heb(f,.3,1.8);yield;K.dunkel(f,1.4,.25,.6);}yield;
-  for(const s of [-1,1]){K.strich([[s*20,38],[s*27,31],[s*31,21]],1.5,.2);yield;for(const [x,y,w] of [[21,33,-.3],[26,36,-1.1],[27,26,-.6],[32,29,-1.4],[31,18,-1.1]]){K.blatt(s*x,y,s>0?w:Math.PI-w,4.6,1.9,.3);yield;}}
+  K.zeile('ARENA',-13,14.5,27);yield;K.zeile('THEORY',10,14.5,27);yield;
+  /* darunter zwei Lorbeerzweige, unten zusammengebunden; keine Zahl (Regel 28) */
+  for(const s of [-1,1]){K.strich([[s*1,37],[s*12,35.5],[s*22,31],[s*29,24]],1.5,.2);yield;for(const [x,y,w] of [[8,32.5,-.5],[11,39,.25],[17,29.5,-.8],[20,36,-.05],[26,24.5,-1.2],[29,30,-.5]]){K.blatt(s*x,y,s>0?w:Math.PI-w,4.8,1.9,.3);yield;}}
  });
  const v=yield* seite(function*(K){K.ring('ADHVC VIVIT.VICTOR',50.3,Math.PI*.80,.238);yield;K.ziffer();
   /* Brust mit Schuppenpanzer und Mantel, reicht bis an den Perlkranz */const BR=[[-17,24],[-24,32],[-35,38],[-37,42],[-24,50],[-8,54.5],[8,54.5],[22,50],[26,44],[17,36],[9,31],[2,26]];K.frei(BR);yield;K.poly(BR,.34,9);

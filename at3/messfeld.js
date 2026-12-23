@@ -30,7 +30,7 @@ function zeilen(){var K=window.AT3SPIEL&&AT3SPIEL.karte&&AT3SPIEL.karte(),M=K&&K
 function zeigen(){if(!el)return;txt.textContent=zu?'':zeilen().join('\n')}
 function knopf(t,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='font:inherit;margin:2px 4px 0 0;padding:4px 8px;background:var(--knopf,#c09a6c);color:var(--tinte,#24140a);border:1px solid var(--rand,#412614);border-radius:3px';
  b.addEventListener('click',function(e){e.stopPropagation();f(b)});return b}
-function kopieren(b){var s='Arena Theory 3 – measurement '+new Date().toISOString().slice(0,16)+'\n'+zeilen().join('\n')+'\n'+navigator.userAgent;
+function kopieren(b){var s='Arena Theory – measurement '+new Date().toISOString().slice(0,16)+'\n'+zeilen().join('\n')+'\n'+navigator.userAgent;
  var ok=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,function(){alt(s);ok()});else{alt(s);ok()}}
 function alt(s){var a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}
