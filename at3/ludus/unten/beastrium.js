@@ -13,7 +13,9 @@
 // · Antippen eines Käfigs: Tierkarte (Name, Art, Stufe, Herkunft, Kampfbilanz, Wert) und die vorhandenen Knöpfe: Verkaufen für Wildfang (Befehl wfVerkauf wie das Fallenbrett),
 //   Hunde nur am Zwinger (Septimus); Tierkämpfe wählt die Kampfgrube selbst, es gibt keinen Knopf dafür. Leere Käfige: Kreidezahl und welche Arten passen.
 // · CE5: Die Tierkarte nennt Rasse und Geschlecht (Album: Namen, tieralbum.js: Rasse eines Zwingerhunds) und einen Fakt (tierfakten.js); „More“ blättert, „Show on the list“ öffnet die
-//   Liste beim Tier (L4ALBUM). Geladen beim ersten Antippen eines Tiers. Notausschalter ?ce=0, ?ce5=0. Gezeichnet wird das Tier weiter wie in SL8.
+//   Liste beim Tier (L4ALBUM). Geladen beim ersten Antippen eines Tiers. Notausschalter ?ce=0, ?ce5=0. 
+// · CE7: Im Käfig steht die echte Art, Rasse und das echte Geschlecht (Angabe „sorte“ und „rasse“ aus dem Wildfang, Zwingerhunde aus tieralbum.js hund). Keine Liste hier: eine neue Art kommt
+//   von selbst. Was nicht in die Bildzelle passt, wird etwas kleiner gezeichnet. Alte Tiere ohne Angaben bleiben wie in SL8. Notausschalter ?ce7=0.
 // · HU6b: Hahnenkisten an der freien Wand neben der Treppe kommen aus hahn/kaefige.js (anmelden/abmelden), Notausschalter ?hu=0, ?hu6=0.
 // · BT3: Das Tor am Ende des unteren Gangs (Sandgrube The Nursery) kommt aus unten/tiergrube.js, Notausschalter ?bt=0, ?bt3=0.
 // · BT4: Ein Tier, das Placida gerade in der Sandgrube hat (L4PLACIDA.fort), fehlt im Käfig; die Karte sagt es.
@@ -111,7 +113,7 @@ function zeichnerKern(G){
  function schritte(X,a,n,dt,t){for(var i=0;i<n;i++){t+=dt;X.step(a,dt,t)}return t}
  function streifen(d,c){var g=c.getContext('2d'),n=d.n,cw=d.cw,ch=d.ch,rp=d.rp,fy=ch-Math.round(3*rp),geh=n-2,i,t=0;g.imageSmoothingEnabled=false;
   var malen=function(i,fn){g.save();g.beginPath();g.rect(i*cw,0,cw,ch);g.clip();try{fn(i*cw+cw/2)}catch(x){}g.restore()};
-  if(d.a==='hund'){var DG=G.DOG,Dh=DG.create(rasse(d),d.seed>>>0),k=rp/CMPT*(180/81);
+  if(d.a==='hund'){var DG=G.DOG,Dh=DG.create(rasse(d),d.seed>>>0),k=rp/CMPT*(180/81)*(d.kl||1);
    var a={dog:Dh,P:DG.params(Dh),id:null,g:{dead:false,name:Dh.name},team:0,mode:'stand',clock:1,duration:1,cyc:0,moveSpeed:0,wounds:[],gore:{},bleed:{},mouthBlood:0,energy:100,hit:0,z:0,spray:[],a:0,down:false,raceStretch:1};
    for(i=0;i<geh;i++)malen(i,function(x){a.mode='stand';a.moveSpeed=38*a.P.sz;a.cyc=i/geh;DG.draw(g,a,x,fy,k,1,{time:i*.07,noShadow:true,pool:false})});
    malen(geh,function(x){a.moveSpeed=0;a.cyc=0;a.mode='stand';DG.draw(g,a,x,fy,k,1,{time:0,noShadow:true,pool:false})});
@@ -119,14 +121,17 @@ function zeichnerKern(G){
   var X=d.a==='baer'?G.BAER:d.a==='stier'?G.STIER:G.KATZE,Dt;
   if(d.a==='katze'&&(!d.sorte||d.sorte==='masai')){Dt=X.create('masai',d.seed>>>0);var A=Dt.appearance;      // Löwe wie loewenblatt.js (L3b3/L3b4): Löwin ohne Mähne, etwas kleiner
    if(d.weib){A.mane=.01;Dt.height=Math.round(Dt.height*.88);Dt.length=Math.round(Dt.length*.9);Dt.sex='Female'}else A.mane=.8+((d.seed>>>0)%41)/100}
-  else Dt=X.create(d.sorte||undefined,d.seed>>>0);
-  var kk=rp/CMPT*X.CM,b=X.actor(Dt,'stand');b.facing=1;
+  else{Dt=X.create(d.sorte||undefined,d.seed>>>0);var A2=Dt.appearance||{};if(d.a==='katze'&&A2.mane>.1){if(d.weib){A2.mane=.01;Dt.height=Math.round(Dt.height*.88);Dt.length=Math.round(Dt.length*.9);Dt.sex='Female'}else A2.mane=Math.max(A2.mane,1)}}      // CE7: Weiße Löwen
+  var kk=rp/CMPT*X.CM*(d.kl||1),b=X.actor(Dt,'stand');b.facing=1;
   X.go(b,'walk');t=schritte(X,b,150,1/30,t);var c0=b.cyc||0;
   for(i=0;i<geh;i++)malen(i,function(x){b.cyc=c0+i/geh;X.draw(g,b,x,fy,kk,1,{time:t+i*.08,noShadow:true})});
   X.go(b,null);t=schritte(X,b,150,1/30,t);malen(geh,function(x){X.draw(g,b,x,fy,kk,1,{time:t,noShadow:true})});
   X.pose(b,'lie');t=schritte(X,b,240,1/30,t);malen(geh+1,function(x){X.draw(g,b,x,fy,kk,1,{time:t,noShadow:true})});
   return c}
- G.SL8Z={streifen:streifen,rasse:rasse}}
+ // CE7: Stößt ein Tier an den Rand seiner Bildzelle, noch einmal etwas kleiner (höchstens achtmal). Gelesen wird nur im Hintergrundkern, einmal je Tier
+ function rand(c,d){var p=c.getContext('2d').getImageData(0,0,c.width,c.height).data,w=c.width,x,y,i;for(i=0;i<d.n;i++){for(x=0;x<d.cw;x++)if(p[(i*d.cw+x)*4+3]>60)return true;for(y=0;y<d.ch;y++)if(p[(y*w+i*d.cw)*4+3]>60||p[(y*w+i*d.cw+d.cw-1)*4+3]>60)return true}return false}
+ function passend(d,c){streifen(d,c);if(!d.eng||G.document)return c;for(var i=0;i<8&&rand(c,d);i++){d.kl=(d.kl||1)*.92;c.getContext('2d').clearRect(0,0,c.width,c.height);streifen(d,c)}return c}
+ G.SL8Z={streifen:passend,rasse:rasse}}
 var WK=null,WK_AUS=false,AUFTRAG={},WARTE=[],LAUF=0,HAUPT=false;
 function worker(){if(WK||WK_AUS)return WK;try{var u=URL.createObjectURL(new Blob([zeichnerQuelle()],{type:'text/javascript'}));WK=new Worker(u);URL.revokeObjectURL(u);
   WK.onmessage=function(e){var d=e.data||{},A=AUFTRAG[d.id];LAUF=Math.max(0,LAUF-1);if(!A)return;delete AUFTRAG[d.id];if(d.bild){if(K&&A.gen===GEN)bildDa(A,d.bild,d.ms);else if(d.bild.close)d.bild.close()}else{A.fehler=d.fehler;M.fehler=d.fehler;A.T.bildFehler=1}weiter()};
@@ -136,7 +141,7 @@ function dateiFuer(a){return a==='hund'?['hund']:a==='baer'?['baer','baer-koepfe
 function bildDa(A,b,ms){var T=A.T;T.streifen={bild:b,cw:A.cw,ch:A.ch};M.bilder++;M.bildMs+=ms||0;STREIFEN.push(b);if(T.leben)T.leben._fi=-1;if(K)K.neuZeichnen()}
 var GEN=0,STREIFEN=[];
 function bestellen(T){if(T.streifen||T.bestellt)return;T.bestellt=1;var k=KL[T.kl]||KL.klein,A={T:T,id:T.id+'#'+GEN,gen:GEN,cw:Math.round(k.zw*RP),ch:Math.round(k.zh*RP)};
- A.auftrag={art:'tier',id:A.id,a:T.art,sorte:T.sorte||null,seed:T.seed>>>0,weib:T.weib?1:0,stufe:T.stufe|0,cw:A.cw,ch:A.ch,n:BILDER,rp:RP};WARTE.push(A);weiter()}
+ A.auftrag={art:'tier',id:A.id,a:T.art,sorte:T.sorte||null,seed:T.seed>>>0,weib:T.weib?1:0,stufe:T.stufe|0,eng:T.echt?1:0,cw:A.cw,ch:A.ch,n:BILDER,rp:RP};WARTE.push(A);weiter()}
 function weiter(){while(WARTE.length&&LAUF<2){var A=WARTE.shift();if(A.gen!==GEN||!K)continue;if(worker()){AUFTRAG[A.id]=A;LAUF++;WK.postMessage(A.auftrag);continue}
   WARTE.unshift(A);HAUPT=true;break}}                                                   // Rückfall: Hauptkern, ein Streifen je Takt (hauptZeichnen)
 var HAUPT_LADE={};
@@ -153,6 +158,13 @@ function ersatz(kl){if(ERSATZ[kl])return ERSATZ[kl];var k=KL[kl],w=Math.round(k.
 // ══════ Daten: eigene gefangene Tiere ══════
 var PROBE=null,TIERE=[],BELEG={},OHNE=[],ZUSATZ={},HOLT=false,LETZT_DATEN=0,ARMIERT='',MELD='';
 function spielKern(){var S=root.AT3SPIEL,k=S&&S.kern&&S.kern();return k&&k.glaDaten?k:null}
+var CE7=!/[?&]ce7?=0(?![0-9])/.test(root.location&&root.location.search||''),HUNDE=null;
+// CE7: Rasse eines Zwingerhunds wie im Kampf; ohne Album bleibt die alte Auswahl nach Stufe
+function hundeLaden(){if(!CE7||root.AT3TIERALBUM&&HUNDE===true)return Promise.resolve();return HUNDE||(HUNDE=new Promise(function(ok){if(root.AT3TIERALBUM)return ok();var s=D.createElement('script');s.src=BASIS+'../../tieralbum.js'+(V?'?v='+V:'');s.onload=ok;s.onerror=function(){s.remove();ok()};D.head.appendChild(s)})
+ .then(function(){return root.fetch(BASIS+'../../daten/hunderassen.json'+(V?'?v='+V:''))}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){root.AT3TIERALBUM.setzeRassen(j.rassen);HUNDE=true}).catch(function(e){M.fehler='CE7 '+e;HUNDE=null}))}
+// {sorte, weib} des echten Tiers oder null (alte Tiere ohne Angaben, Notausschalter)
+function echtes(t){if(!CE7)return null;if(t.quelle==='zwinger')return HUNDE===true?{sorte:root.AT3TIERALBUM.hund(t.seed,t.stufe).rasse,weib:0}:null;var s=t.art==='stier'?t.rasse:t.art==='hund'?t.rasse||t.sorte0:t.sorte0;
+ return s?{sorte:s,weib:t.art==='katze'?(t.gw===0||t.gw===1?t.gw:t.leit?0:1):0}:null}
 function sorteVon(t){var n=String(t.waName||'').toLowerCase();if(t.art==='baer')return 'brown';if(t.art==='katze')return 'masai';
  if(t.art==='hund'){if(/wolf/.test(n))return 'wolf';var R5=['alaunt','molosser','presa','dogo','fila','boerboel','owtscharka','dogge','tosa'];if(t.quelle==='fang')return R5[(t.seed>>>0)%R5.length];return null}
  if(t.art==='stier'&&t.rasse)return t.rasse;      // MV7a: echte Rasse aus dem Wildfang
@@ -160,11 +172,11 @@ function sorteVon(t){var n=String(t.waName||'').toLowerCase();if(t.art==='baer')
 function liste(wf){var L=[],G0=root.AT3SPIEL&&root.AT3SPIEL.glad,zw=G0&&Array.isArray(G0.zw)?G0.zw:[];
  zw.forEach(function(e){if(Array.isArray(e)&&typeof e[0]==='string'&&e[0])L.push({id:e[0],art:'hund',name:String(e[1]||'').slice(0,40),seed:e[2]>>>0,stufe:e[3]|0,hatz:e[4]|0,biss:e[5]|0,quelle:'zwinger',waName:'Dog'})});
  ((wf&&wf.tiere)||[]).forEach(function(t){if(!t||typeof t.id!=='string'||t.wo)return;      // MV7a: Rinder im Stall oder auf einer Fuhre wohnen nicht hier
-  var x=ZUSATZ[t.id]||{};L.push({id:t.id,art:t.art,gw:t.weib,wa:t.wa,waName:t.waName,rasse:t.rasse||null,name:String(t.name||'').slice(0,40),seed:x.seed!=null?x.seed>>>0:hh(t.id),stufe:t.stufe|0,preis:t.preis|0,raub:t.raub?1:0,wert:t.wert|0,quelle:'fang',leit:x.leit?1:0,kb:x.kb||null})});
- L.forEach(function(t){t.sorte=sorteVon(t);t.weib=t.art==='katze'?(t.leit?0:1):0});return L}
+  var x=ZUSATZ[t.id]||{};L.push({id:t.id,art:t.art,gw:t.weib,wa:t.wa,waName:t.waName,rasse:t.rasse||null,sorte0:t.sorte||null,name:String(t.name||'').slice(0,40),seed:x.seed!=null?x.seed>>>0:hh(t.id),stufe:t.stufe|0,preis:t.preis|0,raub:t.raub?1:0,wert:t.wert|0,quelle:'fang',leit:x.leit?1:0,kb:x.kb||null})});
+ L.forEach(function(t){var e=echtes(t);t.echt=e?1:0;t.sorte=e?e.sorte:sorteVon(t);t.weib=e?e.weib:t.art==='katze'?(t.leit?0:1):0});return L}
 function holen(){if(PROBE||HOLT)return;var k=spielKern();if(!k){neuBelegen([]);return}HOLT=true;M.daten++;
  var z=k.leute?k.leute({frage:'tierschau'}).then(function(d){var S=d&&d.tierschau;if(S&&S.L)S.L.forEach(function(e){for(var c in e.p){var t=e.p[c];ZUSATZ[t.id]={seed:t.seed,leit:t.leit,kb:t.kb}}})},function(){}):Promise.resolve();
- Promise.all([k.glaDaten({wf:1}).catch(function(){return null}),z]).then(function(r){HOLT=false;LETZT_DATEN=Date.now();if(K)neuBelegen(liste(r[0]))},function(){HOLT=false})}
+ Promise.all([k.glaDaten({wf:1}).catch(function(){return null}),z,hundeLaden()]).then(function(r){HOLT=false;LETZT_DATEN=Date.now();if(K)neuBelegen(liste(r[0]))},function(){HOLT=false})}
 function belegung(L){var TS=root.AT3TIERSCHAU,lage={kaefige:KAEFIGE.map(function(c){return{id:c.id,klasse:c.klasse,arten:c.arten}})};
  if(TS&&TS.belegung){var Rb=TS.belegung(lage,L,{});return{p:Rb.plaetze,ohne:Rb.ohne}}
  var KLN={klein:0,mittel:1,gross:2},MIN={hund:0,katze:1,baer:2,stier:2},p={},ohne=[];                    // Rückfall: gleiche Regel wie tierschau.js belegung
@@ -209,7 +221,7 @@ function takt(dt,ts){if(!K)return;UHR+=dt;M.takt++;hauptZeichnen();var V2=sichtb
 function kartEl(){return D.querySelector('#ludus4 .l4u .l4karte')||(K&&K._cv&&K._cv().parentNode&&K._cv().parentNode.parentNode.querySelector('.l4karte'))}
 var OFFEN_KARTE=null;
 function zeigen(id,h){var k=kartEl();if(!k)return null;k.className='l4karte';k.innerHTML='<button class="l4zu" aria-label="Close">×</button>'+h;k.hidden=false;k.dataset.id=id;k.scrollTop=0;OFFEN_KARTE=id;return k}
-function artName(t){if(t.art==='katze')return t.weib?'Lioness':'Lion';return t.waName||({hund:'Dog',baer:'Bear',stier:'Bull'})[t.art]||t.art}
+function artName(t){if(t.art==='katze'&&!(CE7&&t.waName&&t.waName!=='Lion'))return t.weib?'Lioness':'Lion';return t.waName||({hund:'Dog',baer:'Bear',stier:'Bull'})[t.art]||t.art}
 // CE5: Rasse, Geschlecht und Fakt. NAMEN = {id:{Schlüssel:Name}, art:{Artname:Schlüssel}, wolf:{Rasse:Schlüssel}}
 var CE5=!/[?&]ce5?=0(?![0-9])/.test(root.location&&root.location.search||''),NAMEN=null,CE5L=null,BLATT={};
 function ce5Laden(){var k=spielKern();if(!CE5||CE5L||!k||!k.album)return;var A3=BASIS+'../../',q=V?'?v='+V:'',json=function(n){return root.fetch(A3+n+q).then(function(r){if(!r.ok)throw new Error(n+' '+r.status);return r.json()})},
@@ -304,9 +316,10 @@ function tsLaden(){var lade=function(n,g){return new Promise(function(ok){if(roo
  return lade('tierschau-plaetze.js','AT3TIERSCHAU_PLAETZE').then(function(){return lade('tierschau.js','AT3TIERSCHAU')}).then(function(){return/[?&]hu[236]?=0(?![0-9])/.test(root.location.search||'')?0:lade('hahn/handel.js','AT3HAHNHANDEL').then(function(){return lade('hahn/kaefige.js','AT3HAHNKAEFIG')}).then(function(){return root.AT3HAHNKAEFIG&&root.AT3HAHNKAEFIG.bereit})})}      // HU6b
 root.L4BEAST={KAEFIGE:KAEFIGE,TAFEL:TAFEL,GRUFT:GRUFT,KL:KL,G:G,NETZ:NETZ,mess:M,belegung:belegung,sorteVon:sorteVon,
  probe:function(L){PROBE=L?L.map(function(t,i){return Object.assign({id:'probe-'+i,name:'Sample '+(i+1),stufe:2,preis:40,quelle:'fang',seed:hh('p'+i)},t)}):null;if(PROBE)PROBE.forEach(function(t){t.sorte=t.sorte||sorteVon(t);if(t.weib==null)t.weib=t.art==='katze'?1:0});if(K)neuBelegen(PROBE?PROBE.slice():[]);return PROBE},
- tiere:function(){return TIERE.map(function(t){return{id:t.id,art:t.art,name:t.name,kaefig:t.c.nr,x:t.x,fy:t.fy,st:t.st,bild:!!t.streifen,fehler:!!t.bildFehler}})},ohne:function(){return OHNE.slice()},
+ tiere:function(){return TIERE.map(function(t){return{id:t.id,art:t.art,sorte:t.sorte,echt:t.echt|0,name:t.name,kaefig:t.c.nr,x:t.x,fy:t.fy,st:t.st,bild:!!t.streifen,fehler:!!t.bildFehler}})},ohne:function(){return OHNE.slice()},
  zustand:function(t){var x=TIERE.filter(function(q){return q.id===t})[0];return x},
  setze:function(id,o){var x=TIERE.filter(function(q){return q.id===id})[0];if(!x)return false;for(var k in o)x[k]=o[k];if(x.leben){x.leben.rect.x=Math.round(x.x-x.leben.rect.w/2);x.leben._fi=-1}if(K)K.neuZeichnen();return true},
+ bilder:function(){return TIERE.map(function(t){return{name:t.name,streifen:t.streifen,n:BILDER,steht:GEH}})},      // CE7: nur für Tests (at3-ce7)
  karteNeu:karteNeu,holen:holen,speicher:function(){var b=0;TIERE.forEach(function(t){if(t.streifen)b+=t.streifen.cw*BILDER*t.streifen.ch*4});return b},
  bereit:Promise.all([root.fetch?root.fetch(BASIS+'../../sprache/unten-beastrium-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error('unten-beastrium-en.json '+r.status);return r.json()}):Promise.reject(new Error('fetch')),tsLaden()])
   .then(function(r){TX=r[0];karteAn()}).catch(function(e){M.fehler=String(e);if(root.console)console.warn('SL8 texts:',e)})};

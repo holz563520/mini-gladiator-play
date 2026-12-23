@@ -55,13 +55,16 @@ var this_={p:null};
 function teil(id){var L=G.teile();for(var i=0;i<L.length;i++)if(L[i].id==='gb4-'+id)return L[i];return null}
 
 // ══════ Tafel ══════
-var NAMEN=20,JE=5,REIHE=Math.floor((TB-6-NAMEN)/9)*JE;                                  // Zettelspalte, Striche je Bündel, Striche je Reihe
+var NAMEN=20,JE=5,REIHE=Math.floor((TB-6-NAMEN)/9)*JE,ENG={b:9,z:5,r:REIHE,je:1};                                  // Zettelspalte, Striche je Bündel, Striche je Reihe
 function zettel(g,x,y,s,c){var b=breit(s)+4;R(g,x-1,y-1,b+2,9,'#1c130b');R(g,x,y,b,7,PAPIER);R(g,x,y,b,1,'#f8efd2');schrift(g,s,x+2,y+1,c||'#3a2414');R(g,x+b/2,y-1,1,2,'#c0392b');return b}
-function striche(g,x,y,hat,alle,saat){var n=Math.max(hat,alle);for(var i=0;i<n;i++){var r=Math.floor(i/REIHE),q=i%REIHE,bu=Math.floor(q/JE),k=q%JE,X=x+bu*9,Y=y+r*5;
+function striche(g,x,y,hat,alle,saat){var E=ENG,n=Math.ceil(Math.max(hat,alle)/E.je);hat=hat>=alle?n:Math.min(n-1,Math.ceil(hat/E.je));for(var i=0;i<n;i++){var r=Math.floor(i/E.r),q=i%E.r,bu=Math.floor(q/JE),k=q%JE,X=x+bu*E.b,Y=y+r*E.z;
   if(i>=hat){if(k<4)R(g,X+k*2,Y+3,1,1,'#56625b');else R(g,X+3,Y+1,1,1,'#56625b');continue}
   var c=hs(i*7+saat)>.88?ROT:shade(KREIDE,.86+.16*hs(i+saat));if(k<4)R(g,X+k*2,Y+(hs(i*3+saat)>.7?1:0),1,hs(i*5+saat)>.75?3:4,c);else linie(g,X-1,Y+3,X+7,Y,c,1)}}
-function hoehen(L){return L.map(function(k){return Math.max(1,Math.ceil(Math.max(k.hat,k.alle)/REIHE))*5+(k.alle>REIHE?1:2)})}
-function felder(){var L=Z.klassen.length?Z.klassen:['wolf','baer','katze','rind','hund'].map(function(id){return{id:id,hat:0,alle:0}}),h=hoehen(L),y=TY0+14,o=[];
+function hoehen(L){return L.map(function(k){return Math.max(1,Math.ceil(Math.max(k.hat,k.alle)/ENG.je/ENG.r))*ENG.z+(k.alle>ENG.r*ENG.je?1:2)})}
+// CE7: Wächst die Liste (neue Rassen), rücken die Striche zusammen, bis alle Felder auf das Brett passen; erst ganz zuletzt steht ein Strich für mehrere Haken
+function einpassen(L){var frei=TH-2-14-(L.length-1),N=TB-6-NAMEN,S=[[9,5,1],[8,5,1],[8,4,1]],i;for(i=2;i<40;i++)S.push([8,4,i]);
+ for(i=0;i<S.length;i++){ENG={b:S[i][0],z:S[i][1],r:Math.floor(N/S[i][0])*JE,je:S[i][2]};var h=hoehen(L);if(h.reduce(function(a,b){return a+b},0)<=frei)return h}return hoehen(L)}
+function felder(){var L=Z.klassen.length?Z.klassen:['wolf','baer','katze','rind','hund'].map(function(id){return{id:id,hat:0,alle:0}}),h=einpassen(L),y=TY0+14,o=[];
  for(var i=0;i<L.length;i++){o.push({k:L[i],y:y,h:h[i]});y+=h[i]+1}return o}
 function tafelMalen(g){var x=TX0,y=TY0,i,F=felder(),e=F[F.length-1].y+F[F.length-1].h,S=Math.max(TH,e-y+2);      // der Laufweg geht links unten vorbei: Tafel bleibt rechts und über ihm
  al(g,.32,function(){oval(g,x+TB/2,FY,TB/2+2,3,'#1d160c')});

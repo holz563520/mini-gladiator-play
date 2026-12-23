@@ -146,6 +146,7 @@ function daten(z){var a=z.gla;if(AUS||!a||!a.platz)return null;var W=a.wf||neu()
    chance:T.length?Math.round(T.reduce(function(q,t){return q+chance(s,t)},0)/T.length):0,falle:W.fallen.indexOf(i)>=0,beute:s.beute})});
  return JSON.parse(JSON.stringify({tag:tagVon(z),zwinger:!!a.zg,gebiet:gebiet(a).length,fehlt:B.fehlt,arten:L,fallen:W.fallen,auto:W.auto,schon:W.schon,
   tiere:W.tiere.map(function(t){var o=z.ost&&z.ost.t[t.id],q=A[t.wa]&&A[t.wa].quelle,e={id:t.id,art:t.art,wa:t.wa,waName:A[t.wa]?A[t.wa].name:'?',name:t.name,stufe:t.stufe,preis:ankauf(t,A),tag:t.tag};if(WL13&&t.raub){e.raub=1;e.wert=preis(t,A)}if(t.weib===0||t.weib===1)e.weib=t.weib;if(t.rasse)e.rasse=t.rasse;      // CE1
+   if(q&&(q.sorte||q.rasse)&&q.datei!=='stier.js')e.sorte=q.sorte||q.rasse;      // CE7: Kennung im Zeichner, für das Bild im Käfig
    if(q&&q.datei==='stier.js'){e.rasse=q.rasse;if(o&&o.f)e.form='ox'}if(o&&o.k)e.wo='road';else if(o&&o.o===1)e.wo='stall';return e}),      // MV7a: Rasse, Form und Wohnort der Rinder
   log:W.log.map(function(m){var o=Object.assign({},m);o.artName=A[m.art]?A[m.art].name:'';return o}),gold:z.bau?z.bau.gold:0,falle:d.falle,max:d.maxGefangen,schonMin:d.schon,n:W.n,verkauft:W.verkauft}))}
 
