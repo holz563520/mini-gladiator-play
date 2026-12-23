@@ -4,7 +4,7 @@
 //   "ereignis":[[Zeile ab 0, Schlag 0–7, was], …]: Geräusch an dieser Stelle, Zeile -1 = Vorspiel. was = ho | tropfen | plumps | platsch | nieser | hufe | tritt | ruck.
 // Nichts darf zwitschern oder klicken: alle Geräusche sind tief oder gedämpft. Gleicher Seed, gleicher Ton. Keine Aufnahmen, alles gerechnet.
 'use strict';
-if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=b96cf232');
+if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=65f97eb5');
 (()=>{
  const TAKT=1920,ACHTEL=320,{zufall,rassel,dumpf,stampf,schwanke}=self.AT3STIL.shanty.teile,{sin,exp,min,max,floor,PI,abs}=Math;
  // Muster je Takt: [Achtel 0–5, Ton, Stärke]. Ton = Nummer im Akkord (Grundton, Terz, Quint, Oktave), b = Bass, q = Quint tief, v = ganzer Akkord ab, r = Akkord auf. s = Strophe, r = Refrain.

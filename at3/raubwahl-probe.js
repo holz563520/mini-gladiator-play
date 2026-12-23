@@ -2,7 +2,7 @@
 // AT3RAUBWAHL.zeige und zeigt die Antwort. Prüffälle, kein Spielstand.
 'use strict';
 (function(){
-var W=window.AT3RAUBWAHL,$=function(i){return document.getElementById(i)},V='b96cf232',WA={},REZ=null,MANN=[],TIER={sheep:1,cattle:1,pigs:1};
+var W=window.AT3RAUBWAHL,$=function(i){return document.getElementById(i)},V='65f97eb5',WA={},REZ=null,MANN=[],TIER={sheep:1,cattle:1,pigs:1};
 var MODULE=['data','household','management','scout','sim','benchmark','school','world','weapon-art','schild-art','arena'];
 var B=[['iron-mine','Iron Mine'],['oat-farm','Oat Farm'],['silver-mine','Silver Mine'],['vineyard','Vineyard'],['woodcutter',"Woodcutter's Hut"],['salt-pan','Salt Pan'],['pig-farm','Pig Farm'],['charcoal','Charcoal Mound'],['fisher',"Fisherman's Hut"],['wheat-farm','Wheat Farm'],['marble-quarry','Marble Quarry'],['hunter',"Hunter's Lodge"],
  ['copper-mine','Copper Mine'],['tin-mine','Tin Mine'],['gold-wash','Gold Panner'],['sulphur-pit','Sulphur Pit'],['quarry','Quarry'],['resin-tapper','Resin Tapper'],['sea-fishery','Sea Fishery'],['reed-cutter','Reed Cutter'],['peat-cut','Peat Cutter'],['trapper','Trapper'],['barley-farm','Barley Farm'],['sheep-farm','Sheep Farm'],['cattle-ranch','Cattle Ranch'],['goat-pen','Goat Pen'],['olive-grove','Olive Grove'],['orchard','Orchard']];
