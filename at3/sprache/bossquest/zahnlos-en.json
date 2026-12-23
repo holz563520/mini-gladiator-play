@@ -1,0 +1,172 @@
+{
+ "_info": "BO10 Odo the Toothless, MUSTER fuer die anderen neun. Aufbau im Kopf von ludus/schuldenbuch.js (Kontakt bis Folge) und bossquest/ablauf.js (Feld gang: Aufstellung, Kampf, Zahnarzt). Odo lispelt: jedes s wird th. Platzhalter: {mann} einer deiner Leute, {tage} Frist, {name}, {n}, {gold}. Vorschlaege (Regel 11).",
+ "kontakt": "A letter. The seal is still warm. So is the man leaning on your gate.",
+ "brief": {
+  "titel": "A letter",
+  "von": "Probus Clawback, Executor of Estates",
+  "zeilen": [
+   "Regarding your debt of ten thousand gold.",
+   "I have sold it. In ten pieces, to ten people. I asked each of them to be reasonable. Two laughed. One licked the paper.",
+   "Beat a man and his piece is yours. Collect all ten and you owe nobody anything. I put that in writing because nobody has ever done it."
+  ],
+  "gruss": "Kind regards,",
+  "name": "Probus Clawback",
+  "ps": "P.S. The first one is at your gate. He has been there since breakfast. He did not have any.",
+  "knopf": "Open the gate",
+  "nochmal": "Clawback's letter"
+ },
+ "auftritt": [
+  "Open wide, {mann}. Thirty-one … thirty-two. Lovely. All your own.",
+  "I bought a tenth of your debt. A thouthand gold. I take it in teeth.",
+  "You think: he hath none himthelf. Eckthactly.",
+  "Thith ith {molar}. She chewth for me. You have {tage}. Bruth well."
+ ],
+ "wieder": [
+  "Me again. I counted what I have tho far. It ith not enough.",
+  "Thame debt, thame mouth. Yourth, I mean. {tage}.",
+  "{molar} thayth hello. She thayth it with everything I do not have."
+ ],
+ "warnung": ["Go down, and you", "lose teeth", "1 to 3, for good"],
+ "grund": {
+  "kein.hund": "You need a dog. Rabies has rumours.",
+  "hund.ruht": "Your dogs need a rest first. One fight a day, 90% health.",
+  "molar.tot": "Molar is dead. You were there."
+ },
+ "wege": {
+  "fair": {
+   "name": "Dog against dog",
+   "bild": "tier",
+   "bringt": "A duel. Win, and Molar moves in.",
+   "kostet": "Your dog gets hurt, not killed. If it loses, this way is closed.",
+   "schritte": {"dogfight": "Your dog against Molar"},
+   "kampf": "One on one with Odo"
+  },
+  "cruel": {
+   "name": "Kill his dog",
+   "bild": "hart",
+   "bringt": "A duel, and 60 gold in teeth.",
+   "kostet": "He gets furious. Someone writes it down.",
+   "schritte": {"molar": "Send a man at night"},
+   "kampf": "One on one. He hits 15% harder and guards 25% worse."
+  },
+  "straight": {
+   "name": "Straight in",
+   "bild": "kampf",
+   "bringt": "40 gold and no homework.",
+   "kostet": "3 of yours against 4. One of them bites.",
+   "schritte": {"cart": "Stop The Denture Run"},
+   "zu": {"cart": "The cart got away"},
+   "kampf": "Odo and everyone who still likes him"
+  }
+ },
+ "kampfzeile": {
+  "gruppe": "Odo, two Gap Teeth and Molar",
+  "ohneLuecken": "Odo and Molar. The Gap Teeth are busy.",
+  "ohneMolar": "Odo and two Gap Teeth. No dog.",
+  "allein": "Odo. Nobody else is left."
+ },
+ "folge": {
+  "sieg": "Mind the necklace. Thome of them are thtill loothe.",
+  "kerker": "He was already in your cells. The paper was in his boot. So was a molar.",
+  "verloren": "Lovely fight. The paper thtayth with me.",
+  "frist": "I waited. My thoup got cold. That goeth on the bill.",
+  "yield": "Very thenthible. Mouth shut, everything thtayth where it ith."
+ },
+ "zugabe": {
+  "fair": "Molar has moved in. She brought her bowl. And his.",
+  "fair.voll": "Your kennel was full. Molar went to prison with him. She did not look back.",
+  "cruel": "The dealer paid {gold} gold for the Jar of Teeth. He did not ask. He counted.",
+  "straight": "The Gap Teeth paid {gold} gold so you would stop. You already had.",
+  "straight.socken": "The Gap Teeth still had {gold} gold. In their socks.",
+  "straight.leer": "Nobody was left to pay you to stop."
+ },
+ "extra": {
+  "zahn": "{name} left one tooth with Odo.",
+  "zaehne": "{name} left {n} teeth with Odo.",
+  "leer": "{name} had nothing left to take. Odo apologised.",
+  "arzt": "The dentist put everything back. Not in the original order. {gold} gold."
+ },
+ "zettel": "The next one is already at your gate. You gave him a coin yesterday.",
+ "gang": {
+  "schritt": {
+   "dogfight": {
+    "titel": "Dog against dog",
+    "satz": "Odo brings Molar to the sheep farm. The sheep have left.",
+    "satzErsatz": "Odo brings Molar on a leash. He holds it with both hands.",
+    "gegner": "Boxer. Has all her teeth.",
+    "los": "Let go of the leash",
+    "worte": {
+     "laedt": "Odo is telling Molar who her new friend is …",
+     "aus": {
+      "sieg": ["Molar has had enough", ["Odo kneels down and wipes her face with his sleeve. “Good girl. Your dog hath mannerth.”", "Molar sits down next to your dog. Odo has to look at the sky for a while."]],
+      "verloren": ["Molar is still standing", ["Your dog would like to go home. Molar gives back the ear.", "“Never mind,” says Odo. “Lovely canineth, though.”"]],
+      "rueckzug": ["Called off", ["You whistle. Both dogs come. Odo counts that as a win."]]
+     }
+    },
+    "sieg": ["He is touched", "“You could have hurt her and you did not.” He will fight you alone. One on one."],
+    "verloren": ["That way is closed", "Your dog lives and will be insufferable about it. Odo stays unmoved. Straight in still works."]
+   },
+   "molar": {
+    "titel": "Who goes tonight?",
+    "satz": "Odo sleeps outside. Molar sleeps across his feet. Someone has to do it, and he will know who asked him.",
+    "los": "Send him",
+    "danach": ["{name} came back before sunrise and washed his hands for a long time.", "In the morning there is an empty bowl outside your gate. Licked clean. It has her name on it.", "Odo is waiting for you. He has stopped counting."],
+    "titel2": "The bowl",
+    "schon": "She is dead already. The bowl is still outside your gate. Nobody has moved it.",
+    "schonlos": "Go and face him"
+   },
+   "cart": {
+    "titel": "The Denture Run",
+    "satz": "An ox, a cart, four hundred used smiles. Take it, and Odo stands there without his Gap Teeth.",
+    "gegner": "Two Gap Teeth and a carter",
+    "los": "Stop the cart",
+    "wahl": {
+     "rob": ["Rob them", "{gold} gold. They live. They will be looking for their teeth in the grass."],
+     "kill": ["Kill them", "{gold} gold, fillings included. Odo is furious. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "The Denture Run",
+     "laedt": "Something is rattling down the road. It sounds like applause …",
+     "gegner": {"wachen": "The Gap Teeth", "alle": "The rest"},
+     "rueckfrage": "Everyone who can walk goes home and drags the rest along. The cart rattles on.",
+     "aus": {
+      "sieg": ["The cart is yours", ["Four hundred dentures in the grass, all of them grinning.", "The ox watches. It is the only one here with a full set."]],
+      "verloren": ["The cart rolls on", ["Your men are carried home. The dentures clack all the way to the horizon.", "Lost. Someone in the cart is laughing. Nobody is in the cart."]],
+      "rueckzug": ["Called off", ["You left quickly. The dentures applauded."]]
+     }
+    },
+    "sieg": {"rob": ["Robbed", "{gold} gold. The Gap Teeth crawl through the grass, trying them on. They will not make it to the fight."], "kill": ["Nobody drives any more", "{gold} gold. Three graves by the road, one ox who saw it. Odo has heard."]},
+    "verloren": ["They got away", "The Gap Teeth will be there for the fight. They will bring it up."]
+   }
+  },
+  "kampf": {
+   "titel": {"duell": "One on one", "rasend": "One on one, and furious", "gruppe": "Everybody at once", "ohneMolar": "Everybody at once", "ohneLuecken": "Odo and his dog", "allein": "Odo, nobody else"},
+   "satz": {
+    "duell": "He takes off his coat, folds it, and asks Molar to look after it.",
+    "rasend": "He does not say Ah any more. He hits 15% harder and guards 25% worse.",
+    "gruppe": "Odo in front, a Gap Tooth on each side, Molar wherever it hurts.",
+    "ohneMolar": "Odo in front, a Gap Tooth on each side. The place at his feet is empty.",
+    "ohneLuecken": "The Gap Teeth did not come. Molar did.",
+    "allein": "Nobody holds his coat. He did not bring one."
+   },
+   "gegner": {"duell": "Odo", "rasend": "Odo, furious", "gruppe": "Odo, two Gap Teeth, Molar", "ohneMolar": "Furious Odo, two Gap Teeth", "ohneLuecken": "Odo and Molar", "allein": "Odo, furious"},
+   "hinweis": {"voll": "Your kennel is full. Make room before this fight, or Molar goes to prison with him."},
+   "worte": {
+    "laedt": "Odo is laying out his pliers in order of size …",
+    "rueckfrage": "Mouths shut and home. It counts as a defeat, but every tooth stays where it is.",
+    "aus": {
+     "sieg": ["Odo is beaten", ["He bit on stone. It was the first thing he had bitten in twenty years.", "Odo lies in the dirt and counts. He stops at one. It is you."]],
+     "verloren": ["Odo wins", ["Odo gets out the small pliers. He warms them first. He is not a monster.", "“Thay Ah,” says Odo. It gets very quiet."]],
+     "rueckzug": ["Mouths shut", ["You left with every tooth you brought. Odo waves with the pliers."]]
+    }
+   }
+  },
+  "arzt": {
+   "titel": "Odo has his pliers out",
+   "eins": "{name} is on the ground. Odo is sitting on his chest and has asked him to say Ah.",
+   "viele": "{namen} are on the ground. Odo has asked them to form a queue.",
+   "ja": ["Pay the dentist", "Everything goes back in. For everyone."],
+   "nein": ["Let him have them", "1 to 3 teeth each. For good. Nothing else changes."]
+  }
+ }
+}

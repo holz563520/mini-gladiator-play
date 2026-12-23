@@ -5,7 +5,7 @@
 //   auftrag({id, seed, form, kader, per, platz, worte}) → dasselbe mit eigener Form · platz(ort, {seed, uhr, bytes}) → Beschreibung des Schauplatzes aus bossquest.ort() · pruefe(form, kader) → '' oder Grund
 //   oeffne(auftrag, {v, pause, weiter}) → ansehen · nur(auftrag, v) → „nur Ergebnis“ · befehl(auftrag, erg, {q, k, tag}) → Daten für kern.befehl('bqErgebnis', …)
 // Kampfform (Schnittstelle im Fahrplan): {wir:{min,max,muss,ohne}, sie:[{boss:id}|{bande:n,…}|{eigen:pid}], art:'duell'|'gruppe'|'wellen'|'faust', welle:[…], schutz:[pid], schonen:[pid], zustand:{rasend,gift,angebissen,gefesselt:[pid]}}
-//   sie: bande:n mit freiwillig {stufe 0–5 (Kampfkraft wie Berüchtigte mit so vielen Totenköpfen), namen:[…], waffen:[def], schild:0|1, schwer:0|1}. Dazu {gast:{name,g}} für fertige Kämpfer (z. B. aus betriebe.gegner). · welle = Kopfzahl je Welle in der Reihenfolge von sie, z. B. [3,2]
+//   sie: {boss:id, basis} mit freiwillig eigenem Grundwert (daten/bossquest.json, sonst der seiner Stufe) · bande:n mit freiwillig {stufe 0–5 (Kampfkraft wie Berüchtigte mit so vielen Totenköpfen), namen:[…], waffen:[def], schild:0|1, schwer:0|1}. Dazu {gast:{name,g}} für fertige Kämpfer (z. B. aus betriebe.gegner). · welle = Kopfzahl je Welle in der Reihenfolge von sie, z. B. [3,2]
 //   zustand.rasend, .gift, .angebissen: 1 = der Boss (gift:'alle' = alle Gegner), sonst Kennung aus sie wie 'boss:wirtin' · gefesselt = eigene Leute, zusätzlich zum Trupp, mitten unter den Gegnern · karawane:{wagen, ochsen:[{sorte,name}]} = Kampf auf der Straße
 //   art faust: Alle kämpfen mit leeren Händen und ohne Rüstung, niemand stirbt daran. Kommt danach eine Welle mit Boss, hebt jeder seine Waffe wieder auf; ab da gelten die gewöhnlichen Regeln (nur Rüstung zieht keiner mehr an).
 // Regeln: eine Schlacht, kein Neubeginn zwischen den Wellen: Wunden, Puste und Tote bleiben. Kein Urteil der Menge, wer liegt, lebt. schutz und schonen setzen g.lebt3 nur auf der Kopie im Kampf und nehmen es im Ergebnis IMMER wieder weg;
@@ -18,7 +18,7 @@
 var D=G.document,Q=G.location&&G.location.search||'',NODE=typeof module!=='undefined'&&!!module.exports&&!D;
 var A={VERSION:1,an:!/[?&]bo(4a)?=0(?![0-9])/.test(Q)};
 var Z={haerter:1.15,decke:.75,gift:2.2,giftMax:9,biss:{lsh:30,rsh:30,lfa:25,rfa:20},bissBlut:88,bissBlutet:1.2,frei:95,block:[150,105],pause:.9};
-var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'23b3de7f',LADT={},DATEN={},TX=null;
+var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'69a356b9',LADT={},DATEN={},TX=null;
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
@@ -39,8 +39,8 @@ A.platz=function(ort,o){o=o||{};var F=G.AT3FANGPLATZ,id=String(ort.id).replace(/
  if(ort.von==='betrieb')b.betrieb=String(ort.id),b.stufe=0,b.fuell=b.fuell||{};return b};
 function stueck(id,kind,def,q,n,stoff){var i={id:id+':'+n,kind:kind,def:def,q:q,durability:100+q*10,maxDurability:100+q*10,up:{sharp:0,durable:0,balance:0,penetration:0}};if(stoff)i.material=stoff;return i}
 // Ein Berüchtigter nach seiner Kennung, gleich gebaut wie auf einem Außenposten (beruechtigte.js kaempfer), Waffenname fest je Welt
-function boss(id,welt){var d=DATEN['daten/beruechtigte.json'],e=d.liste.filter(function(x){return x.id===id})[0],K,B;if(!e)throw new Error('bosskampf: unknown boss '+id);K=d.kills[e.stufe-1];
- B={id:e.id,stufe:e.stufe,name:e.name,bande:e.bande,satz:e.satz,def:e.waffe,waffe:e.waffen[hash(welt+':'+id+':w')%e.waffen.length],vor:K[0]+hash(welt+':'+id+':k')%(K[1]-K[0]+1),fq:hash(welt+':'+id+':q')%11/100,figur:kopie(e.figur),T:kopie(d.stufen[e.stufe])};
+function boss(id,welt,basis){var d=DATEN['daten/beruechtigte.json'],e=d.liste.filter(function(x){return x.id===id})[0],K,B;if(!e)throw new Error('bosskampf: unknown boss '+id);K=d.kills[e.stufe-1];
+ B={id:e.id,stufe:e.stufe,name:e.name,bande:e.bande,satz:e.satz,def:e.waffe,waffe:e.waffen[hash(welt+':'+id+':w')%e.waffen.length],vor:K[0]+hash(welt+':'+id+':k')%(K[1]-K[0]+1),fq:hash(welt+':'+id+':q')%11/100,figur:kopie(e.figur),T:kopie(d.stufen[e.stufe])};if(basis>0)B.T.basis=+basis;      // BO10: eigener Grundwert in der Geschichte
  if(d.zug[e.waffe])B.lb=d.zug[e.waffe][e.stufe-1];['staerken','koerper','fehlt','ohneHelm','einhand'].forEach(function(f){if(e[f])B[f]=kopie(e[f])});
  var k=G.AT3BERUECHTIGT.kaempfer(B,{id:'bq'},{id:0,name:'?'},G.AT3STADTFIGUR);k.id='boss:'+id;return k}
 A.boss=function(id,welt){return lade().then(function(){return boss(id,welt||0)})};
@@ -65,7 +65,7 @@ A.auftrag=function(o){if(!A.an)return Promise.reject(new Error('off'));var f=o.f
 function baue(o,f,b){var F=G.AT3FANGPLATZ,B=G.AT3BETRIEBPLATZ,P=b.betrieb&&B.gilt(b)?B:F,m=F.groesse(b),id=String(o.id),seed=(o.seed==null?hash(id):o.seed)>>>0||1,z=f.zustand||{},per=o.per||function(){return null},K={},gf=liste(z.gefesselt);
  o.kader.forEach(function(e){K[e.pid]=e});function mann(p){var e=K[p]||per(p);if(!e||!e.g)throw new Error('bosskampf: nobody '+p);return e}
  gf.forEach(function(p){K[p]=mann(p)});var frei=o.kader.filter(function(e){return gf.indexOf(e.pid)<0}),blau=frei.concat(gf.map(mann)).map(eigener),rot=[],nr=0,ersterBoss='',eig=[];
- f.sie.forEach(function(s){if(s.boss){var k=boss(s.boss,o.welt||0);if(!ersterBoss)ersterBoss=k.id;rot.push(k)}else if(s.eigen!=null){var e=eigener(mann(s.eigen));eig.push(e.id);rot.push(e)}else if(s.gast)rot.push(Object.assign(kopie(s.gast),{id:String(s.gast.id||'g'+rot.length)}));else for(var i=0;i<s.bande;i++)rot.push(bandit(s,i,'b'+(nr++),seed))});
+ f.sie.forEach(function(s){if(s.boss){var k=boss(s.boss,o.welt||0,s.basis);if(!ersterBoss)ersterBoss=k.id;rot.push(k)}else if(s.eigen!=null){var e=eigener(mann(s.eigen));eig.push(e.id);rot.push(e)}else if(s.gast)rot.push(Object.assign(kopie(s.gast),{id:String(s.gast.id||'g'+rot.length)}));else for(var i=0;i<s.bande;i++)rot.push(bandit(s,i,'b'+(nr++),seed))});
  var kenn=function(L){return liste(L).map(function(p){var e=K[p]||per(p);return e&&e.g?String(e.g.id):null}).filter(function(x){return x!=null})},wen=function(x){return x===1||x===true?[ersterBoss||rot[0].id]:x==='alle'?rot.map(function(k){return k.id}):liste(x&&!Array.isArray(x)?[x]:x).map(String)},chef=rot.filter(function(k){return k.id===ersterBoss})[0]||rot[0];
  var W=liste(f.welle).length?f.welle:[rot.length],wel=[],i=0;W.forEach(function(n){wel.push(rot.slice(i,i+n).map(function(k){return k.id}));i+=n});
  var worte=Object.assign({},kopie(TX),o.worte||{});delete worte.hinweis;var titel=worte.titel.replace('{boss}',chef.name);
@@ -103,12 +103,15 @@ A.vor=function(X){var a=X.a,C=a.boss,U={},n=X.bk={lebt3:[],faust:{},fessel:{},we
 // Karte mit Wegfindung (wegkampf.js) um AN.build legen; gibt die Funktion zum Abbauen zurück
 A.karte=function(X){var a=X.a,M=G.MG,W=G.AT3WEGKAMPF;if(!a.boss.weg)return null;if(!W)throw new Error('wegkampf.js fehlt');return W.an(M,a.wl,{platz:a.spec.platz,red:[]},typeof M.missionBackdrop==='function'?M.missionBackdrop:null)};
 function loese(f,ziel,lo,hi){for(var i=0;i<24;i++){var m=(lo+hi)/2;if(f(m)<ziel)lo=m;else hi=m}return(lo+hi)/2}
+// Rasend: genau 15 % mehr Schaden, 25 % schlechtere Deckung; n.werte = was danach zurückkommt. Auch für bosstier.js (BO10: rasend mit Hund)
+function wild(M,b,x,n,k){var g=x&&x.g,f=x&&b.actors.filter(function(y){return y.team!==x.team&&!y.dog})[0];if(!x||!f)return;var s=g.stats.strength,d=g.stats.block,sch=M.effective(x).damage*Z.haerter,wf=M.weapon(f),dk;n.werte[k]={strength:s,block:d};
+   g.stats.strength=loese(function(v){g.stats.strength=v;return M.effective(x).damage},sch,s,s+300);var fx=f.x,fy=f.y;f.x=x.x+Math.cos(x.a)*60;f.y=x.y+Math.sin(x.a)*60;dk=M.blockChanceNow(f,x,wf)*Z.decke;g.stats.block=loese(function(v){g.stats.block=v;return M.blockChanceNow(f,x,wf)},dk,d-400,d);f.x=fx;f.y=fy}
+A._wild=wild;
 // Nach dem Aufbau (Plätze stehen, Mitschrift hat ihre Kennungen)
 A.start=function(X){var M=G.MG,b=X.b,C=X.a.boss,n=X.bk,m=X.a.raub,W={},cx=m.W/2,cy=X.a.wl?X.a.wl.feld[1]+(X.a.wl.feld[3]-X.a.wl.feld[1])/2:m.H*.55;b.boss={X:X};b.actors.forEach(function(x){W[x.unitKey]=x});
  C.gefesselt.forEach(function(k,i){var x=W[k];if(!x)return;x.x=cx+Z.block[0]+(i>>1)*70;x.y=cy+(i%2?1:-1)*Z.block[1];x.a=Math.PI;x._px=x.x;x._py=x.y;x.surrendered=true;x.bkFest=1});
  var alt=M.s.battle;M.s.battle=b;try{
-  C.rasend.forEach(function(k){var x=W[k],g=x&&x.g,f=x&&b.actors.filter(function(y){return y.team!==x.team})[0];if(!x||!f)return;var s=g.stats.strength,d=g.stats.block,sch=M.effective(x).damage*Z.haerter,wf=M.weapon(f),dk;n.werte[k]={strength:s,block:d};
-   g.stats.strength=loese(function(v){g.stats.strength=v;return M.effective(x).damage},sch,s,s+300);var fx=f.x,fy=f.y;f.x=x.x+Math.cos(x.a)*60;f.y=x.y+Math.sin(x.a)*60;dk=M.blockChanceNow(f,x,wf)*Z.decke;g.stats.block=loese(function(v){g.stats.block=v;return M.blockChanceNow(f,x,wf)},dk,d-400,d);f.x=fx;f.y=fy});
+  C.rasend.forEach(function(k){wild(M,b,W[k],n,k)});
  }finally{M.s.battle=alt}
  for(var i=1;i<C.wellen.length;i++)n.spaeter.push(C.wellen[i].map(function(k){return W[k]}));if(n.spaeter.length){var weg=[].concat.apply([],n.spaeter);b.actors=b.actors.filter(function(x){return weg.indexOf(x)<0})}};
 function naechsteWelle(b,X){var M=G.MG,C=X.a.boss,n=X.bk,L=n.spaeter.shift(),m=X.a.raub,F=X.a.wl?X.a.wl.feld:[2*110,2*190,2*930,2*605],mit=b.actors.filter(function(x){return x.team===0&&steht(x)}),y=0;n.welle++;b.endAt=null;

@@ -13,6 +13,9 @@
 //  {kontakt:'ein Satz', auftritt:['zwei bis vier Sätze'], wieder:['Sätze ab dem zweiten Besuch'], wege:{<weg>:{name, bild:'kampf|tier|karren|raetsel|hart|tausch', bringt, kostet, schritte:{<schritt>:'Name'}, kampf:'Zeile unter FIGHT'}},
 //   gefahr:'{name} loses his head', rettung:{<id>:['Name','Zeile']}, folge:{sieg|kerker|verloren|frist|yield:'Satz'}, zugabe:{<weg>:'Satz'}}
 //  Platzhalter: alles Kleine aus kontakt(z) des Bosses (dort auch art:'knock|letter|bill|night', tage:Frist in Tagen, zug:Charakter 0 bis 15), dazu {name}, {tage}. Fehlt ein Wert, fällt der Satz weg (Regel 9 des Fahrplans).
+//  Dazu seit BO10 (MUSTER sprache/bossquest/zahnlos-en.json), auch freiwillig: brief:{titel, von, zeilen, gruss, name, ps, knopf, nochmal} = ganze Seite vor dem ersten Auftritt, wenn kontakt.art 'letter' ist (dann kontakt.dann = Art
+//   des Auftritts) · warnung:[drei kurze Zeilen] = rote Kachel neben der Frist, solange niemand bestimmter in Gefahr ist · grund:{<Kennung aus geht(z)>:'Satz'} · wege.<weg>.zu:{<schritt>:'Satz'} für einen verlorenen freiwilligen Schritt ·
+//   kampfzeile:{<kampf.text>:'Zeile unter FIGHT'} · zugabe:{<zugabe.text>} geht vor <weg> · extra:{<k>:'Satz'} für zugabe.extra:[{k, name, n}] · zettel:'Hinweis auf den Nächsten' · gang:{…} = Bedienung über bossquest/ablauf.js (lädt damit).
 // Bilder: Gesicht = Originalfigur aus 1.0 (daten/beruechtigte.json, beruechtigte.js kaempfer). Kennzeichen und Trophäe malen outside-notorious.js, relics.js und bosses-N.js unverändert; sie laufen hier in einem eigenen
 //  leeren MG, damit im Spiel nichts davon angemeldet wird. Geladen erst mit dem ersten Gesicht. Kontaktbild, Papier und Zeichen einmal vorgezeichnet. Keine gemalten Menschen oder Tiere (Regel 22).
 // Kosten: geschlossen nichts je Bild, bei jeder Meldung (höchstens eine je Änderung und Spieltag) ein Blick. Offen stehende Bilder, nur Auftritt und Folge sprechen (Kampfkern im Hintergrund).
@@ -35,15 +38,19 @@ function ortName(o){return o?TX&&TX.orte&&TX.orte[o.id]||o.id:''}
 function eigen(d){return BT[d.id]||{}}
 function werte(d){var w={},k=d.kontakt||{},x;for(x in k)if(typeof k[x]==='string'||typeof k[x]==='number')w[x]=k[x];w.name=kurz(name(d.id));w.tage=k.tage>0?t(k.tage===1?'tag':'tage',{d:k.tage}):'';return w}
 function saetze(d){var e=eigen(d),w=werte(d),L=d.mal>1?e.wieder||(e.auftritt?null:TX.wieder):e.auftritt||TX[w.tage?'auftritt':'auftritt.ohne'];L=(L||TX.wieder).map(function(s){return fuell(s,w)}).filter(Boolean);return L.length?L.slice(0,4):[t('auftritt.ohne')]}
+function auftrittArt(d){var a=d.kontakt&&d.kontakt.dann;return BILDART.indexOf(a)>=0?a:kontaktArt(d)}
 function kontaktArt(d){var a=d.kontakt&&d.kontakt.art;return BILDART.indexOf(a)>=0?a:'knock'}
 function kontaktSatz(d){var e=eigen(d);return e.kontakt&&fuell(e.kontakt,werte(d))||t('kontakt.'+kontaktArt(d),null,d.nr+d.mal)}
 function wegText(d,w){var e=(eigen(d).wege||{})[w.id]||{};return{name:e.name||t(w.gerade?'weg.gerade':'weg.sonst'),bild:e.bild||(w.gerade?'kampf':w.hart?'hart':'tausch'),bringt:e.bringt||t('bringt.sonst'),kostet:e.kostet||t(w.gerade?'weg.gerade.kurz':'kostet.sonst'),
- grund:w.geht?'':w.grund&&!TX['grund.'+w.grund]?w.grund:t('grund.'+(w.grund||'no')),kampf:e.kampf||'',schritt:function(s){return(e.schritte||{})[s.id]||t(s.raetsel?'schritt.raetsel':'schritt.sonst')}}}
+ grund:w.geht?'':(eigen(d).grund||{})[w.grund]||(w.grund&&!TX['grund.'+w.grund]?w.grund:t('grund.'+(w.grund||'no'))),kampf:d.kampf&&(eigen(d).kampfzeile||{})[d.kampf.text]||e.kampf||'',zu:function(s){return(e.zu||{})[s.id]||t('schritt.zu')},schritt:function(s){return(e.schritte||{})[s.id]||t(s.raetsel?'schritt.raetsel':'schritt.sonst')}}}
 function gefahrText(d){var g=d.gefahr,e=eigen(d).gefahr,w={name:kurz(g.name)};return g.was!=='verletzt'&&e&&fuell(e,w)||t('gefahr.'+(g.was==='tot'||g.was==='verletzt'?g.was:'sonst'),w)}
 // Auswege der letzten Frage mit Preis; Gold, das fehlt, wird angeschrieben (BO0)
 function auswege(d,gold,pause){var e=eigen(d).rettung||{},w={name:kurz(d.gefahr&&d.gefahr.name),n:pause||3};return(d.rettung||[]).map(function(r){var x=e[r.id],fest=r.id==='yield'||r.id==='pay';
  return{id:r.id,gold:r.gold,geht:!!r.geht,borg:gold==null?0:Math.max(0,r.gold-gold),name:x&&x[0]||t(fest?'rettung.'+r.id:'rettung.sonst'),text:!r.geht?t('rettung.nichtjetzt'):x&&x[1]||t(fest?'rettung.'+r.id+'.text':'rettung.sonst.text',w)}})}
-function naechsterSchritt(d,w){var L=w.schritte.filter(function(s){return !s.fertig});return L[0]||null}
+function naechsterSchritt(d,w){var L=w.schritte.filter(function(s){return !s.fertig&&!s.frei});return L[0]||null}
+function weit(d,o){return eigen(d).gang?ortName(o):ortName(o)+', '+reise(o)}      // mit ablauf.js geht es sofort los, dann steht auch keine Reise da
+function zugabeText(d,z,w){var u=eigen(d).zugabe||{};u=u[z&&z.text]||u[d.weg];return u&&fuell(u,Object.assign({},w,z||{}))||''}
+function extraText(d,z){var E=eigen(d).extra||{};return(z&&z.extra||[]).map(function(x){return E[x.k]&&fuell(E[x.k],x)}).filter(Boolean)}
 function kurz(n){return String(n||'?').replace(/^(Sir|Doctor|Brother) /,'').split(' ')[0]}
 var NAMEN={};
 function name(id){return NAMEN[id]&&NAMEN[id].name||id}
@@ -55,7 +62,7 @@ function lage(d){if(!d)return null;var n=kurz(name(d.id)),z=dauer(d.rest||0);if(
 // Was soll von selbst aufgehen? '' | 'kontakt' | 'eilig' | 'frage' | 'folge'
 function vonSelbst(d,m){if(!d||d.ende&&d.st!==5)return'';if(d.st===5)return m.folge===d.q?'':'folge';if(d.frage)return m.frage===d.q+':'+m.tag?'':'frage';
  if(d.st===1||d.st===2&&!d.weg&&m.gesehen!==d.q+':'+d.frist)return m.weg===d.q+':'+d.st?'':'kontakt';if(d.st>=2&&d.rest<TAG&&!(d.gefahr&&d.gefahr.wartet))return m.eilig===d.q?'':'eilig';return''}
-var API={AUS:AUS,IDS:IDS,setze:setze,dauer:dauer,saetze:saetze,kontaktSatz:kontaktSatz,wegText:wegText,auswege:auswege,gefahrText:gefahrText,trophaee:trophaee,lage:lage,vonSelbst:vonSelbst,reise:reise,setzeNamen:function(L){L.forEach(function(e){NAMEN[e.id]=e})}};
+var API={AUS:AUS,IDS:IDS,setze:setze,dauer:dauer,saetze:saetze,kontaktSatz:kontaktSatz,wegText:wegText,auswege:auswege,gefahrText:gefahrText,trophaee:trophaee,lage:lage,vonSelbst:vonSelbst,zugabeText:zugabeText,extraText:extraText,eigen:eigen,reise:reise,setzeNamen:function(L){L.forEach(function(e){NAMEN[e.id]=e})}};
 if(NODE){module.exports=API;return}
 
 // ══ Laden ══
@@ -64,7 +71,9 @@ try{MERK.gesehen=root.localStorage.getItem('at3.bo3')||''}catch(e){}
 function gesehen(d){MERK.gesehen=d.q+':'+d.frist;try{root.localStorage.setItem('at3.bo3',MERK.gesehen)}catch(e){}}
 function bereit(){return BEREIT||(BEREIT=Promise.all([O.json('sprache/schuldenbuch-en.json'),O.json('daten/beruechtigte.json')]).then(function(r){TX=r[0];DA=r[1];API.setzeNamen(DA.liste)},function(e){BEREIT=null;throw e}))}
 // Texte des Bosses; fehlt die Datei, gelten die allgemeinen
-function bossTexte(id){if(!id||BT[id])return Promise.resolve();return root.fetch(BASIS+'sprache/bossquest/'+id+'-en.json?v='+O.v).then(function(r){return r.ok?r.json():{}}).catch(function(){return{}}).then(function(j){BT[id]=j||{}})}
+function bossTexte(id){if(!id||BT[id])return Promise.resolve();return root.fetch(BASIS+'sprache/bossquest/'+id+'-en.json?v='+O.v).then(function(r){return r.ok?r.json():{}}).catch(function(){return{}}).then(function(j){BT[id]=j||{};return gang()})}
+// BO10: Bosse mit eigenem Ablauf (Texte gang): Aufstellung, Kämpfe, Zahnarzt in bossquest/ablauf.js. Danach auch für die Zähne auf der Gladiatorkarte geladen
+var GANG=null;function gang(){if(!O||!(M&&M.fertig.length)&&!Object.keys(BT).some(function(k){return BT[k].gang}))return Promise.resolve();return GANG||(GANG=O.skript('bossquest/ablauf.js','AT3BOSSGANG').then(function(){if(root.AT3BOSSGANG)root.AT3BOSSGANG.an(O,API)}).catch(function(e){GANG=null;console.warn('BO10:',e)}))}
 
 // ══ Bilder ══
 function el(n,cls,txt){var e=D.createElement(n);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(n==='button')e.type='button';return e}
@@ -153,14 +162,17 @@ var CSS="#sbF,#sbK{--p:#d8c499;--p2:#b49c6c;--i:#24140a;--i2:#5f3d23;--b:#5d0b07
  "#sbF .rede{flex:none;padding:14px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}#sbF .rede .satz{font-size:27px;line-height:1.05;min-height:114px;cursor:pointer}#sbF .rede .kommt{opacity:.22}#sbF .punkte{display:flex;gap:6px;justify-content:center}#sbF .punkte i{width:10px;height:10px;background:var(--p2)}#sbF .punkte i.an{background:var(--b)}"+
  "#sbF .frage{padding:10px 14px;display:flex;flex-direction:column;gap:9px;flex:1 1 0;min-height:0;overflow:auto}#sbF .frage h2,#sbF .folge h2{font:inherit;font-size:34px;line-height:.95;color:var(--b);margin:0}#sbF .aus{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:78px;text-align:left;background:#f6ecd0;border:3px solid var(--r);border-bottom-width:5px;padding:7px 12px;line-height:1}#sbF .aus b{font-weight:normal;font-size:27px;color:var(--b)}#sbF .aus span{font-size:19px;grid-column:1}#sbF .aus .preis{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:center;font-size:25px;color:var(--i)}#sbF .aus .preis img{width:28px;height:28px}#sbF .aus .preis small{font-size:16px;color:#7a1a12}#sbF .aus[aria-disabled=true]{opacity:.55;cursor:default}"+
  "#sbF .lass{align-self:center;min-height:48px;background:none;border:0;border-bottom:2px dotted var(--i2);color:var(--i2);font-size:20px;padding:4px 14px}#sbF .lass.frag{background:#5d0b07;color:#ffe6cf;border:2px solid #d9604a}"+
- "#sbF .folge{padding:10px 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;flex:none}#sbF .folge h2{font-size:46px;text-align:center;letter-spacing:2px}#sbF .folge.gut h2{color:#3b5517}#sbF .folge>p{text-align:center;font-size:21px}#sbF .preisk{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:#1c1610;border:3px solid #c49a3c;color:#f6ecd0;padding:8px;line-height:1}#sbF .preisk canvas{width:96px;height:96px}#sbF .preisk b{display:block;font-weight:normal;font-size:27px;color:#f0c777}#sbF .preisk em{display:block;font-style:normal;font-size:27px;color:#9fd07a}#sbF .preisk small{display:block;font-size:17px;color:#cbb891;margin-top:3px}#sbF .extra{background:#e8d9b0;border:2px solid var(--p2);padding:7px 10px;text-align:center}"+
+ "#sbF .folge{padding:10px 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;flex:none}#sbF .folge h2{font-size:46px;text-align:center;letter-spacing:2px}#sbF .folge.gut h2{color:#3b5517}#sbF .folge>p{text-align:center;font-size:21px}#sbF .extra.rot{display:grid;grid-template-columns:20px auto;gap:8px;justify-content:center;align-items:center;color:#7a1a12;padding:4px 10px}#sbF .extra.rot .zei{width:20px;height:20px}#sbF .zettel{background:#ead9ad;border:1px solid #b79f6c;border-width:1px 1px 3px;padding:5px 12px 7px;text-align:center;font-size:20px;line-height:1.05;color:var(--i)}#sbF .zettel small{display:block;font-size:17px;color:var(--i2)}"+
+ "#sbF .frist .warn{background:#5d0b07;border-color:#d9604a;color:#ffe6cf;font-size:17px}#sbF .frist .warn b{color:#ffd06a;font-size:22px}#sbF .schritte .frei{grid-template-columns:20px minmax(0,1fr) auto;align-items:center;min-height:48px}#sbF .schritte .frei small{grid-column:2;grid-row:2;margin-top:-4px}#sbF .schritte .frei i{grid-row:1/3}#sbF .schritte .ok.frei{display:grid;min-height:0}#sbF .schritte .ok.frei i{grid-row:1}#sbF .schritte .frei .neben{grid-column:3;grid-row:1/3;min-width:72px}"+
+ "#sbF .brief{flex:none;margin:auto 4px;background:#ead9ad;border:1px solid #b79f6c;box-shadow:0 4px 0 #b49c6c;padding:18px 18px 16px;display:flex;flex-direction:column;gap:13px;font-size:23px;line-height:1.08}#sbF .brief .von{font-size:19px;color:var(--i2);border-bottom:1px dotted var(--i2);padding-bottom:9px}#sbF .brief .erst{color:var(--b);font-size:26px;line-height:1.02}#sbF .brief .gruss{display:flex;justify-content:space-between;align-items:center}#sbF .brief .name{font-size:28px;color:var(--b)}#sbF .brief .siegel{width:72px;height:72px}#sbF .brief .ps{font-size:21px;color:var(--i2)}#sbF .fuss{flex:none;padding:10px 14px max(14px,env(safe-area-inset-bottom))}"+
+ "#sbF .preisk{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:#1c1610;border:3px solid #c49a3c;color:#f6ecd0;padding:8px;line-height:1}#sbF .preisk canvas{width:96px;height:96px}#sbF .preisk b{display:block;font-weight:normal;font-size:27px;color:#f0c777}#sbF .preisk em{display:block;font-style:normal;font-size:27px;color:#9fd07a}#sbF .preisk small{display:block;font-size:17px;color:#cbb891;margin-top:3px}#sbF .extra{background:#e8d9b0;border:2px solid var(--p2);padding:7px 10px;text-align:center}"+
  "#sbK{position:fixed;z-index:9000;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-width:460px;margin:0 auto;background:var(--p);border:3px solid var(--r);box-shadow:inset 0 0 0 3px var(--p2),0 0 0 3px #0b0810;padding:9px}#sbK[hidden]{display:none}#sbK canvas.szene{width:100%;height:auto;border:2px solid var(--r)}#sbK b{display:block;font-weight:normal;font-size:29px;line-height:1;color:var(--b);margin:8px 2px 2px}#sbK p{font-size:21px;line-height:1.05;margin:0 2px 9px}#sbK .zwei{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#sbK .haupt{min-height:56px;font-size:26px}"+
  "@media (max-height:760px) and (orientation:portrait){#sbF .buehne,#sbF .buehne.eng{height:150px}#sbF .weg{min-height:78px}#sbF .tro canvas{width:44px;height:44px}#sbF .rolle{gap:5px;padding:5px 8px}#sbF .rede .satz{font-size:24px;min-height:80px}#sbF .preisk canvas{width:72px;height:72px}#sbF .preisk{grid-template-columns:72px minmax(0,1fr)}}"+
  "@media (orientation:landscape) and (max-height:560px){#sbF .blatt{max-width:none;display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}#sbF .kopf{grid-column:1/3;padding:3px 8px;font-size:23px}#sbF .buehne,#sbF .buehne.eng,#sbF .nah{grid-column:1;grid-row:2/4;height:auto;min-height:0;border:0;border-right:3px solid var(--r)}#sbF .rolle,#sbF .rede,#sbF .frage,#sbF .folge{grid-column:2;grid-row:2;min-height:0;overflow:auto}#sbF .rede{justify-content:center}#sbF .wand{grid-column:2;grid-row:3;padding:2px 6px}#sbF .wand button{min-height:44px}#sbF .wand p{display:none}#sbF .weg{min-height:64px}#sbF .frist>*{min-height:64px}#sbF .folge.solo{grid-row:2/4}#sbF .frage{grid-row:2/4}#sbK{left:auto;right:8px;width:380px;margin:0}#sbK canvas.szene{height:96px;object-fit:cover}}";
 function stil(){if(D.getElementById('sbCss'))return;var s=el('style');s.id='sbCss';s.textContent=CSS;D.head.appendChild(s)}
 
 // ══ Wann darf etwas aufgehen? Nie über einen Kampf, eine Frage oder eine andere offene Karte ══
-var FREMD='.arena-frage,.tut-deck,#at3Kampffenster,#trF,#awF,#nbF,#rwF,#wlF,#fkF,#frF,#nhF,#nkF,#rfF,#rkF,#rlF,#wlV:not([hidden]),#ludus4 .l4u,#ludus4 .l4rahmen>.l4karte:not([hidden])';
+var FREMD='#bgF,.arena-frage,.tut-deck,#at3Kampffenster,#trF,#awF,#nbF,#rwF,#wlF,#fkF,#frF,#nhF,#nkF,#rfF,#rkF,#rlF,#wlV:not([hidden]),#ludus4 .l4u,#ludus4 .l4rahmen>.l4karte:not([hidden])';
 function kampf(){return !!(root.AT3Kampf&&root.AT3Kampf.offen||D.querySelector('#at3Kampffenster,.arena-frage'))}
 // Der Tagesbericht hält nur die Kontaktkarte auf, nicht die letzte Frage und die Folge (er liegt danach noch da)
 function frei(was){if(D.hidden||S||kampf()||!O||!O.bereit())return false;return ![].some.call(D.querySelectorAll(FREMD+(was==='frage'||was==='folge'?'':',#ludus4 .lb2karte:not([hidden])')),function(e){return e.getClientRects().length>0})}
@@ -175,43 +187,51 @@ function heute(){var k=O.kern(),x=k&&k.zustand&&k.zustand.tick;return Math.floor
 function karteZu(){if(K){[].forEach.call(K.querySelectorAll('canvas'),function(c){c.width=c.height=0});K.remove();K=null}}
 function karte(was){karteZu();stil();var d=M,art=kontaktArt(d),e=K=el('div');e.id='sbK';e.dataset.was=was;e.setAttribute('role','dialog');e.setAttribute('aria-label',t('buch'));
  var b=el('button','haupt',was==='eilig'?t('auftritt.auf'):t('kontakt.auf.'+art)),s=el('button','neben',t('spaeter'));dazu(e,kontaktBild(was==='eilig'?'bill':art),el('b','',was==='eilig'?t('eilig.titel'):t('kontakt.titel.'+art)),el('p','',was==='eilig'?t('eilig',{name:kurz(name(d.id))}):kontaktSatz(d)),dazu(el('div','zwei'),b,s));
- b.onclick=function(){weg();auf(was==='eilig'?'buch':'auftritt')};s.onclick=weg;function weg(){if(was==='eilig')MERK.eilig=d.q;else MERK.weg=M.q+':'+M.st;karteZu()}D.body.appendChild(e)}
+ b.onclick=function(){weg();auf(was==='eilig'?'buch':hatBrief()?'brief':'auftritt')};s.onclick=weg;function weg(){if(was==='eilig')MERK.eilig=d.q;else MERK.weg=M.q+':'+M.st;karteZu()}D.body.appendChild(e)}
 
 // ══ Die ganze Seite ══
 function auf(seite){if(AUS||!M||!O)return Promise.resolve(false);return bereit().then(function(){return bossTexte(M.id)}).then(function(){if(kampf())return false;var t0=root.performance.now();karteZu();if(!S){stil();
    var vb=root.AT3VB&&root.AT3VB.karten;if(vb)try{vb.zu()}catch(e){}if(root.L4&&root.L4.karteZu)root.L4.karteZu();var F=el('div');F.id='sbF';F.tabIndex=-1;F.setAttribute('role','dialog');F.setAttribute('aria-modal','true');F.setAttribute('aria-label',t('buch'));
    S={F:F,vorher:D.activeElement,sperre:0,wartet:null,zeigt:'',nr:null,frag:false};D.body.appendChild(F);D.addEventListener('keydown',taste,true);O.pause();F.focus({preventScroll:true})}
   S.seite=seite&&seite!=='buch'?seite:erste();if(S.seite==='folge')MERK.folge=M.q;if(S.seite==='frage'&&M.frage)MERK.frage=M.q+':'+heute();mal();mess.auf=root.performance.now()-t0;mess.laengster=Math.max(mess.laengster,mess.auf);return true})}
-function erste(){return M.st===5?'folge':M.frage?'frage':M.st===1||M.st===2&&!M.weg&&MERK.gesehen!==M.q+':'+M.frist?'auftritt':'buch'}
+function hatBrief(){return !!eigen(M).brief&&kontaktArt(M)==='letter'&&M.st===1}
+function erste(){return M.st===5?'folge':M.frage?'frage':M.st===1||M.st===2&&!M.weg&&MERK.gesehen!==M.q+':'+M.frist?hatBrief()?'brief':'auftritt':'buch'}
 function stumm(){if(root.AT3NAH&&S&&S.nah){root.AT3NAH.stopp();S.nah=null}}
 function zu(){var X=S;if(!X)return;stumm();S=null;D.removeEventListener('keydown',taste,true);for(var k in STAND){STAND[k].width=STAND[k].height=0;delete STAND[k]}[].forEach.call(X.F.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.remove();clearTimeout(X.uhr);O.weiter();
  if(M&&(M.st===1||M.st===2))MERK.weg=M.q+':'+M.st;if(X.vorher&&X.vorher.focus)try{X.vorher.focus({preventScroll:true})}catch(e){}UHR=setTimeout(schauen,700)}
-function zurueck(){if(S.seite==='frage'&&S.vomBuch){S.vomBuch=false;S.seite='buch';return mal()}if(S.nr!=null){S.nr=null;return mal()}zu()}
+function zurueck(){if(S.seite==='brief'&&S.vomBuch){S.vomBuch=false;S.seite='buch';return mal()}if(S.seite==='frage'&&S.vomBuch){S.vomBuch=false;S.seite='buch';return mal()}if(S.nr!=null){S.nr=null;return mal()}zu()}
 function taste(e){if(!S)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();zurueck()}else if(e.key==='Tab'){var L=[].slice.call(S.F.querySelectorAll('button')),i=L.indexOf(D.activeElement);if(!L.length)return;if(!e.shiftKey&&i===L.length-1){e.preventDefault();L[0].focus()}else if(e.shiftKey&&i<=0){e.preventDefault();L[L.length-1].focus()}}}
 function klick(b,f){b.onclick=function(){if(S&&Date.now()>=S.sperre&&b.getAttribute('aria-disabled')!=='true')f()};return b}
 function sperren(b,ja){if(ja)b.setAttribute('aria-disabled','true');return b}
 // Befehl schicken und auf die Antwort warten (meld.n steigt); solange ist alles gesperrt
 function schick(art,w){var X=S;if(X.wartet)return;w=Object.assign({q:M.q},w);X.wartet={n:M.meld?M.meld.n:0,art:art};X.sagt=t('wort.warten');O.kern().befehl(art,w);mal();X.uhr=setTimeout(function(){if(S===X&&X.wartet){X.wartet=null;X.sagt=t('grund.refused');mal()}},12000)}
 function antwort(){var X=S,m=M&&M.meld;if(!X||!X.wartet||!m||m.n<=X.wartet.n)return;var a=X.wartet.art;X.wartet=null;clearTimeout(X.uhr);X.sagt=m.ok?'':t('grund.'+m.grund);
- if(m.ok){if(a==='bqGesehen'&&M.st===2)gesehen(M);X.seite=M.st===1?'auftritt':'buch';X.vomBuch=false;X.nr=null;if(a==='bqGesehen'&&M.st===0)return zu();if(M.st===5){X.seite='folge';MERK.folge=M.q}}}
+ if(m.ok){if(a==='bqGesehen'&&M.st===2)gesehen(M);X.seite=M.st===1?erste():'buch';X.vomBuch=false;X.nr=null;if(a==='bqGesehen'&&M.st===0)return zu();if(M.st===5){X.seite='folge';MERK.folge=M.q}}}
 
 function kopf(titel){var z=klick(el('button','','‹ '+t('zurueck')),zurueck),x=klick(el('button','','×'),zu);x.setAttribute('aria-label',t('zu'));return dazu(el('div','kopf'),z,el('div','',titel),x)}
 function werSchild(id,klein){var e=NAMEN[id];return dazu(el('div','wer'),el('b','',e.name),el('small','',klein!=null?klein:e.bande),schaedel(e.stufe))}
 function troSchild(id){var x=trophaee(id),c=leinwand(72,72);if(!x)return null;trophaeeMalen(c,id);var e=dazu(el('div','tro'),c,el('span','',x.name),el('em','',x.bonus));return e}
 function mal(){var X=S,alt=X.F.firstChild,rolle=X.F.querySelector('.rolle,.frage'),y=rolle?rolle.scrollTop:0,B=el('div','blatt'),k=X.seite+':'+(X.nr==null?'':X.nr),neu=X.zeigt!==k,A=D.activeElement,wo=!neu&&A&&X.F.contains(A)?[].indexOf.call(X.F.querySelectorAll('button'),A):-1;
  if(neu){X.sperre=Date.now()+(alt?280:0);X.zeigt=k;X.frag=false;stumm()}else if(X.seite==='auftritt'||X.seite==='folge'&&!X.wartet)stumm();
- ({auftritt:auftritt,frage:frage,folge:folge}[X.seite]||buch)(B);if(alt){[].forEach.call(alt.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.replaceChild(B,alt)}else X.F.appendChild(B);
+ ({brief:brief,auftritt:auftritt,frage:frage,folge:folge}[X.seite]||buch)(B);if(alt){[].forEach.call(alt.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.replaceChild(B,alt)}else X.F.appendChild(B);
  rolle=B.querySelector('.rolle,.frage');if(rolle&&!neu)rolle.scrollTop=y;if(X.los){var f=X.los;X.los=null;f()}if(wo>=0){var L=X.F.querySelectorAll('button');(L[Math.min(wo,L.length-1)]||X.F).focus({preventScroll:true})}else if(neu)X.F.focus({preventScroll:true})}
 function sagen(B){if(S.sagt)B.appendChild(el('p','sagen',S.sagt)).setAttribute('role','status')}
 
 // ── Sprechende Nahaufnahme: eine Leinwand, ein Satz ──
 function nahaufnahme(cv,satz,text,id,ku,fertig){var X=S;X.los=function(){X.nah=1;Promise.all([O.nah(),bossFigur(id)]).then(function(r){var N=r[0],F=r[1];if(S!==X||!cv.isConnected)return;N.zeige({cv:cv,satz:satz,text:text,g:F.g,p:{zug:M.kontakt&&M.kontakt.zug>=0?M.kontakt.zug:6,dwi:{}},ku:function(){return ku},bild:function(w){return bossBild(F,w)},fertig:fertig,fehler:function(e){satz.textContent=text;console.warn('BO3 close-up:',e)}});if(O.sprich)O.sprich(text)}).catch(function(e){if(satz.isConnected)satz.textContent=text;console.warn('BO3 close-up:',e)})}}
 
+// ── Brief vor dem ersten Auftritt (BO10: Clawback), später im Buch noch einmal zu lesen (nr = Seite eines Besiegten) ──
+function brief(B){var X=S,id=X.briefVon||M.id,b=BT[id]&&BT[id].brief,p=el('div','brief'),z=el('div','rolle');if(!b){X.seite='auftritt';return auftritt(B)}
+ dazu(p,el('p','von',b.von));b.zeilen.forEach(function(s,i){p.appendChild(el('p',i?'':'erst',s))});dazu(p,dazu(el('div','gruss'),dazu(el('div'),el('p','',b.gruss),el('p','name',b.name)),siegelBild()),b.ps?el('p','ps',b.ps):null);z.appendChild(p);
+ dazu(B,kopf(b.titel),z,dazu(el('div','fuss'),klick(el('button','haupt',X.vomBuch?t('buch'):b.knopf),function(){if(X.vomBuch)return zurueck();X.seite='auftritt';mal()})));if(!X.vomBuch&&O.sprich)O.sprich(b.zeilen.join(' '))}
+function siegelBild(){var c=leinwand(48,48,'siegel'),g=c.getContext('2d'),x,y,r,w;for(y=0;y<48;y++)for(x=0;x<48;x++){w=Math.atan2(y-24,x-24);r=Math.hypot(x-24,y-24)-Math.sin(w*5+1)*1.6-Math.sin(w*3)*1.4;if(r<21)R(g,x,y,1,1,r>19?'#6a0f08':r>16?'#b3261a':r>14.6?'#6a0f08':y<20&&r<14?'#a3241a':'#8e1a0e')}
+ [[15,14,15,31],[23,12,23,33],[31,14,31,31]].forEach(function(l,i){for(y=l[1];y<l[3];y++)R(g,l[0]+Math.round((y-22)*(i-1)*-.12),y,3,1,y%7?'#5a0a05':'#d9604a')});return c}      // drei Krallen
+
 // ── 2 Auftritt ──
 function auftritt(B){var X=S,d=M,L=saetze(d),i=X.satz=Math.min(X.satzQ===d.q?X.satz|0:0,L.length-1),cv=leinwand(320,208,'gesicht'),satz=el('p','satz'),pu=el('div','punkte'),letzt=i===L.length-1;X.satzQ=d.q;satz.textContent=L[i];
  L.forEach(function(_,j){pu.appendChild(el('i',j<=i?'an':''))});satz.onclick=function(){if(root.AT3NAH)root.AT3NAH.sag()};
  var h=klick(el('button','haupt',letzt?t('auftritt.auf'):t('weiter')),function(){if(!letzt){X.satz++;return mal()}if(M.st===1)schick('bqGesehen',{});else{gesehen(M);X.seite='buch';mal()}});sperren(h,X.wartet);
- dazu(B,kopf(t('kontakt.titel.'+kontaktArt(d))),dazu(el('div','nah'),cv,werSchild(d.id)),dazu(el('div','rede'),satz,L.length>1?pu:null,h));if(X.wartet)return;nahaufnahme(cv,satz,L[i],d.id,KU[kontaktArt(d)])}
+ dazu(B,kopf(t('kontakt.titel.'+auftrittArt(d))),dazu(el('div','nah'),cv,werSchild(d.id)),dazu(el('div','rede'),satz,L.length>1?pu:null,h));if(X.wartet)return;nahaufnahme(cv,satz,L[i],d.id,KU[auftrittArt(d)])}
 
 // ── 3 Buch ──
 function wand(d,nr,neu){var w=el('div','wand'),z=el('div');for(var i=0;i<10;i++)(function(i){var da=i<d.fertig.length,b=dazu(el('button'),stueckBild(i,da,!da&&i===d.nr&&!d.ende));b.setAttribute('aria-label',da?t('stueck',{n:i+1,name:name(d.fertig[i].id)}):t('stueck.offen',{n:i+1}));b.setAttribute('aria-current',String(i===nr));if(neu)sperren(b,true);klick(b,function(){S.nr=i===akt(d)?null:i;S.seite='buch';mal()});z.appendChild(b)})(i);
@@ -221,9 +241,9 @@ function buch(B){var d=M,nr=S.nr==null?akt(d):S.nr;B.appendChild(kopf(t('buch'))
 function blaettern(b,nr){var l=klick(el('button','blaett l','‹'),function(){geh(nr-1)}),r=klick(el('button','blaett r','›'),function(){geh(nr+1)});l.setAttribute('aria-label',t('stueck.offen',{n:nr}));r.setAttribute('aria-label',t('stueck.offen',{n:nr+2}));function geh(n){S.nr=n===akt(M)?null:n;mal()}if(nr>0)b.appendChild(l);if(nr<9&&nr<akt(M))b.appendChild(r)}
 function buehne(B,id,ku,klein,nr,eng,ohne){var b=el('div','buehne'+(eng?' eng':'')),c=leinwand(320,208,'gesicht');bossStand(c,id,ku);dazu(b,c,werSchild(id,klein),ohne?null:troSchild(id));blaettern(b,nr);B.appendChild(b)}
 function balken(u){var b=el('div','balken'),i=el('i');i.style.width=Math.max(3,Math.min(100,u*100))+'%';b.appendChild(i);return b}
-function bossSeite(B,d){var X=S,r=el('div','rolle'),f=el('div','frist'),g=d.gefahr,steht=g&&g.wartet,w=d.wege.filter(function(w){return w.id===d.weg})[0];buehne(B,d.id,KU[kontaktArt(d)],null,d.nr,!!w);
+function bossSeite(B,d){var X=S,r=el('div','rolle'),f=el('div','frist'),g=d.gefahr,steht=g&&g.wartet,w=d.wege.filter(function(w){return w.id===d.weg})[0];buehne(B,d.id,KU[auftrittArt(d)],null,d.nr,!!w);
  var z=dazu(el('div',d.rest<TAG?'knapp':''),zeichen('uhr'),dazu(el('div'),el('b','',dauer(d.rest)),el('span','',steht?t('frist.steht'):t('frist')),balken(d.rest/Math.max(d.rest,TAG*5))));f.appendChild(z);
- if(g){var c=leinwand(108,124),q=dazu(el('button','rot'),c,dazu(el('div'),el('span','',gefahrText(d)),el('b','',g.rest?t('gefahr.in',{zeit:dauer(g.rest)}):t('gefahr.jetzt')),(d.rettung||[]).length?el('u','',t('gefahr.weg')+' ›'):null));mannStand(c,g.pid,1);f.appendChild(klick(q,function(){X.seite='frage';X.vomBuch=true;mal()}))}r.appendChild(f);
+ if(g){var c=leinwand(108,124),q=dazu(el('button','rot'),c,dazu(el('div'),el('span','',gefahrText(d)),el('b','',g.rest?t('gefahr.in',{zeit:dauer(g.rest)}):t('gefahr.jetzt')),(d.rettung||[]).length?el('u','',t('gefahr.weg')+' ›'):null));mannStand(c,g.pid,1);f.appendChild(klick(q,function(){X.seite='frage';X.vomBuch=true;mal()}))}else if(eigen(d).warnung){var wa=eigen(d).warnung;f.appendChild(dazu(el('div','warn'),zeichen('tropfen'),dazu(el('div'),el('span','',wa[0]),el('b','',wa[1]),el('span','',wa[2]))))}r.appendChild(f);
  // Wege: der eigene aufgeklappt, die anderen klein zum Wechseln
  var W=w?[w].concat(d.wege.filter(function(x){return x!==w})):d.wege;W.forEach(function(x){r.appendChild(x===w?deinWeg(d,x):wegKarte(d,x,!!w))});sagen(r);
  var L=(d.schutz&&d.schutz.leute||[]).slice(0,5);if(L.length){var s=el('div','schutz'),h=el('div');L.forEach(function(p){var c=leinwand(60,68);mannStand(c,p,0);h.appendChild(c)});dazu(s,zeichen('siegel'),el('span','',t('siegel')),h);r.appendChild(s)}B.appendChild(r)}
@@ -232,14 +252,17 @@ function wegKarte(d,w,knapp){var x=wegText(d,w),b=el('button','weg'+(w.geht?'':'
  if(knapp)dazu(b,dazu(el('div'),el('b','',x.name),w.geht?null:el('small','',x.grund)),w.geht?el('span','pf',t('weg.wechseln')):zeichen('schloss','pf'));else dazu(b,el('b','',x.name),w.geht?zeile('gut','plus',x.bringt):zeile('nein','schloss',x.grund),w.geht?zeile('boes','tropfen',x.kostet):null,w.geht?el('span','pf','›'):null);
  return sperren(klick(b,function(){schick('bqWeg',{weg:w.id})}),!w.geht||S.wartet)}
 function deinWeg(d,w){var x=wegText(d,w),e=el('div','weg dein'),s=naechsterSchritt(d,w),L=el('div','schritte'),k=d.st===4&&d.kampf,h,f;e.dataset.weg=w.id;dazu(e,dazu(el('div','oben'),zeichen(x.bild),el('b','',x.name),zeile('gut','plus',x.bringt),zeile('boes','tropfen',x.kostet)));
- w.schritte.forEach(function(q){dazu(L,dazu(el('div',q.fertig?'ok':''),el('i','',q.fertig?'✓':''),el('span','',x.schritt(q)),el('small','',q.fertig||!q.ort?'':ortName(q.ort)+', '+reise(q.ort))))});if(w.schritte.length)e.appendChild(L);else e.appendChild(el('div','schritte'));
- if(k){f=HILF.kampf;h=dazu(el('button','haupt',t('kampf')),el('small','',(x.kampf?x.kampf+'. ':'')+ortName(k.ort)+', '+reise(k.ort)));klick(h,function(){zu();f(M)})}
+ w.schritte.forEach(function(q){if(q.frei&&!q.fertig&&!q.zu&&!q.form)return;var z=dazu(el('div',(q.fertig?'ok':'')+(q.frei?' frei':'')),el('i','',q.fertig?'✓':q.zu?'×':''),el('span','',q.zu?x.zu(q):x.schritt(q)),el('small','',q.fertig||q.zu||!q.ort?'':(q.frei?t('schritt.frei')+' · ':'')+weit(d,q.ort)));dazu(L,z);
+  if(q.frei&&!q.fertig&&!q.zu){var g=klick(el('button','neben',t('schritt.los')),function(){var f=HILF.schritt;zu();f(M,w,q)});g.dataset.los=q.id;g.setAttribute('aria-label',t('schritt.los')+': '+x.schritt(q));z.appendChild(sperren(g,!HILF.schritt||S.wartet))}});if(w.schritte.length)e.appendChild(L);else e.appendChild(el('div','schritte'));
+ if(k){f=HILF.kampf;h=dazu(el('button','haupt',t('kampf')),el('small','',(x.kampf?x.kampf+(/[.!?]$/.test(x.kampf)?' ':'. '):'')+weit(d,k.ort)));klick(h,function(){zu();f(M)})}
  else if(s){f=s.raetsel?HILF.raetsel:HILF.schritt;h=dazu(el('button','haupt',t('schritt.los')),el('small','',x.schritt(s)));klick(h,function(){zu();if(s.raetsel)f(M,s);else f(M,w,s)})}
  if(h){h.dataset.los=k?'kampf':s.id;if(!f){h.lastChild.textContent=t('nochnicht')}e.appendChild(sperren(h,!f||S.wartet))}return e}
 function warteSeite(B,d,nr){var b=el('div','buehne'),c=kontaktBild('night'),r=el('div','rolle'),j=d.pause-heute(),dran=nr===d.nr&&d.st===0&&!d.ende;c.className='gesicht';dazu(b,c,dazu(el('div','wer'),el('b','',d.ende?t('ende'):dran?t('warte'):t('offen.name',{n:nr+1}))));blaettern(b,nr);B.appendChild(b);
  r.appendChild(el('p','extra',d.ende?t('ende.satz'):dran?t('warte.satz',null,d.nr):t('offen.satz')));if(dran){dazu(r,dazu(el('div','frist'),dazu(el('div'),zeichen('uhr'),el('b','',j>0?t('warte.ab',{zeit:t(j===1?'tag':'tage',{d:j})}):t('warte.bald')))));
   r.appendChild(sperren(klick(dazu(el('button','haupt',t('ruf')),el('small','',t('ruf.kurz'))),function(){MERK.weg='';schick('bqRuf',{})}),S.wartet))}if(d.schuld)r.appendChild(el('p','sagen',t('schulden',{n:d.schuld})));sagen(r);B.appendChild(r)}
-function fertigSeite(B,d,nr){var e=d.fertig[nr],r=el('div','rolle'),x=trophaee(e.id);buehne(B,e.id,'keller',t('fertig',{tag:e.tag+1}),nr,false,true);if(x)r.appendChild(preisKarte(e.id,x));r.appendChild(el('p','extra',t('fertig.satz')));B.appendChild(r)}
+function fertigSeite(B,d,nr){var e=d.fertig[nr],r=el('div','rolle'),x=trophaee(e.id);buehne(B,e.id,'keller',t('fertig',{tag:e.tag+1}),nr,false,true);if(x)r.appendChild(preisKarte(e.id,x));r.appendChild(el('p','extra',t('fertig.satz')));B.appendChild(r);var b=BT[e.id];if(!b){var X=S;bossTexte(e.id).then(function(){if(S===X&&X.seite==='buch'&&X.nr===nr||S===X&&d.ende)mal()});return}
+ if(b.zettel)r.appendChild(zettelKarte(b.zettel));if(b.brief){var k=klick(el('button','neben',b.brief.nochmal),function(){S.briefVon=e.id;S.vomBuch=true;S.seite='brief';mal()});r.appendChild(k)}}
+function zettelKarte(s){return dazu(el('p','zettel'),el('small','',t('zettel')),D.createTextNode('“'+s+'”'))}
 function preisKarte(id,x){var c=leinwand(96,96);trophaeeMalen(c,id);return dazu(el('div','preisk'),c,dazu(el('div'),el('b','',x.name),el('em','',x.bonus),el('small','',x.text)))}
 
 // ── 4 Letzte Frage (oder früher: „Save him“) ──
@@ -251,10 +274,11 @@ function frage(B){var X=S,d=M,g=d.gefahr;if(!g){X.seite='buch';return buch(B)}va
 // ── 5 Folge ──
 function folge(B){var X=S,d=M;if(d.st!==5){X.seite='buch';return buch(B)}var sieg=d.aus==='sieg'||d.aus==='kerker',e=eigen(d),n=el('div','nah'),cv=leinwand(320,208,'gesicht'),f=el('div','folge'+(sieg?' gut':' solo')),satz=el('p','satz'),x=sieg&&trophaee(d.id),z=d.zugabe,w=werte(d),s=(e.folge||{})[d.aus],text=s&&fuell(s,w)||t('folge.'+d.aus+'.satz');
  satz.textContent=text;dazu(f,el('h2','',t('folge.'+d.aus)),satz);if(x)f.appendChild(preisKarte(d.id,x));
- var u=sieg&&(e.zugabe||{})[d.weg];u=u&&fuell(u,Object.assign(w,z||{}))||'';if(u)f.appendChild(el('p','extra',u));else if(sieg&&z&&z.gold){var p=el('p','extra');dazu(p,bildchen('muenze'),D.createTextNode('+'+z.gold));f.appendChild(p)}
+ var u=sieg&&zugabeText(d,z,w);if(u)f.appendChild(el('p','extra',u));else if(sieg&&z&&z.gold){var p=el('p','extra');dazu(p,bildchen('muenze'),D.createTextNode('+'+z.gold));f.appendChild(p)}
  if(z&&z.opfer){f.appendChild(el('p','extra',t('folge.opfer.'+(z.was==='tot'||z.was==='verletzt'?z.was:'sonst'),{name:OPFER.pid===z.opfer?kurz(OPFER.name):'One of yours'})))}
+ extraText(d,z).forEach(function(s){f.appendChild(dazu(el('p','extra rot'),zeichen('tropfen'),el('span','',s)))});if(d.aus==='sieg'||d.aus==='kerker'){if(e.zettel)f.appendChild(zettelKarte(e.zettel))}
  if(!sieg)f.appendChild(el('p','',t('folge.wieder',{n:3})));f.appendChild(sperren(klick(el('button','haupt',t(sieg?'folge.auf':'folge.zu')),function(){schick('bqGesehen',{})}),X.wartet));sagen(f);
- dazu(B,kopf(t('buch')),dazu(n,cv,werSchild(d.id)),f);if(sieg)B.appendChild(wand(d,d.fertig.length-1,true));if(!X.wartet)nahaufnahme(cv,satz,text,d.id,sieg?'keller':KU[kontaktArt(d)])}
+ dazu(B,kopf(t('buch')),dazu(n,cv,werSchild(d.id)),f);if(sieg)B.appendChild(wand(d,d.fertig.length-1,true));if(!X.wartet)nahaufnahme(cv,satz,text,d.id,sieg?'keller':KU[auftrittArt(d)])}
 
 // ══ Eingänge ══
 // Missionstafel: ein Eintrag oben, solange die Geschichte läuft
@@ -268,8 +292,9 @@ function bericht(R){if(AUS||!M||!TX||!R||heute()-R.t>1||M.st<1||M.st>4)return'';
 D.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-sb-auf]');if(!b)return;if(root.AT3BERICHT)root.AT3BERICHT.zu();auf('')});
 
 // Neue Meldung des Quest-Kerns (Ereignis at3:bossquest)
-function meld(d,o){if(o)O=o;if(AUS)return;M=d;if(d&&d.gefahr)OPFER={pid:d.gefahr.pid,name:d.gefahr.name};if(!d){karteZu();if(S)zu();return}TICK=d.tag*TAG;bereit().then(function(){tafel();if(S){antwort();if(S)mal()}else schauen()}).catch(function(e){console.warn('BO3:',e)})}
+function meld(d,o){if(o)O=o;if(AUS)return;M=d;if(d&&d.gefahr)OPFER={pid:d.gefahr.pid,name:d.gefahr.name};if(!d){karteZu();if(S)zu();return}TICK=d.tag*TAG;bereit().then(function(){tafel();if(d.fertig.length)gang();if(S){antwort();if(S)mal()}else schauen()}).catch(function(e){console.warn('BO3:',e)})}
 D.addEventListener('visibilitychange',function(){if(!D.hidden&&M)schauen()});
+API._={CSS:CSS,el:el,dazu:dazu,leinwand:leinwand,zeichen:zeichen,bildchen:bildchen,kontaktBild:kontaktBild,bossStand:bossStand,mannStand:mannStand,ortName:ortName,name:name,kurz:kurz,fuell:fuell,heute:heute,ku:function(d){return KU[auftrittArt(d)]},meldung:function(){return M},rein:function(){if(!S)for(var k in STAND){STAND[k].width=STAND[k].height=0;delete STAND[k]}}};
 API.meld=meld;API.auf=auf;API.zu=zu;API.hilf=function(h){for(var k in h)HILF[k]=h[k];if(S)mal()};API.bericht=bericht;API.mess=mess;API.kontaktBild=kontaktBild;API.zustand=function(){return{seite:S?S.seite:'',karte:K&&!K.hidden?K.dataset.was:'',wartet:!!(S&&S.wartet)}};
 root.AT3SCHULDENBUCH=API;
 })(typeof self!=='undefined'?self:this);
