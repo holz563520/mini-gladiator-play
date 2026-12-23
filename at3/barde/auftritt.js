@@ -41,7 +41,7 @@ function waehle(L,mal,zuletzt){var k=letzterKampf(L),K,n=0;if(k&&!mal[k.id])retu
 // Zeitplan eines Lieds ohne Ton (ms): ein Takt Vorspiel, dann Zeile an Zeile
 // Ohne Ton braucht auch die Szene ihre Zeit: NACH = zusätzliche Takte nach einer Zeile (mit Ton stehen sie im Klangstil)
 var NACH={noblebird:{5:2,7:1},bowlblues:{vor:5,0:2,1:2,2:2,3:6,5:9.5},poleswing:{vor:5,7:8,11:7},sausagetango:{vor:2,8:8,9:1}};      // vor = zusätzliche Takte Vorspiel
-var SZENENZEILEN={noblebird:8,bowlblues:6,poleswing:12,sausagetango:10,coldballad:10,streetbattle:41};
+var SZENENZEILEN={noblebird:8,bowlblues:6,poleswing:12,sausagetango:10,coldballad:10,streetbattle:48};
 function plan(l){var s=60000/(l.bpm||100);if(l.ab){var Y=l.zeilen.map(function(z,i){var a=l.ab[i]*s;return{ab:a,bis:a+z.takte*4*s,s:z.schlag.map(function(b){return a+b*s}),v:z.silben}});return{s:s,z:Y,dauer:Y[Y.length-1].bis}}      // feste Schläge je Zeile (coldballad)
  var N=NACH[l.id]&&l.zeilen.length===SZENENZEILEN[l.id]&&NACH[l.id]||{},t=4*s*(1+(N.vor||0)),Z=l.zeilen.map(function(z,i){var a=t;t+=((z.takte||2)+(N[i]||0))*4*s;return{ab:a,bis:t,s:z.schlag.map(function(b){return a+b*s}),v:z.silben}});return{s:s,z:Z,dauer:t}}
 function weit(x){return/[ao]/.test(x)?1:/[eiy]/.test(x)?.5:.35}

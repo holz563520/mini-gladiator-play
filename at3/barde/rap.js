@@ -83,6 +83,14 @@ self.AstraRap=(()=>{
   k:schlagzeug('mk',.24,(x,s)=>{const r=zufall(s),a=hoch(900),b=tief(3400),c=hoch(260),d=tief(900);for(let i=0;i<x.length;i++){const t=i/SR,n=r()*2-1;x[i]=(1.7*b(a(n))*(Math.exp(-t/.013)+.42*Math.exp(-t/.07))+1.3*d(c(n))*Math.exp(-t/.035))*Math.min(1,i/14,(x.length-i)/500);}}),
   r:schlagzeug('mr',.5,(x,s)=>{const r=zufall(s),a=hoch(160),b=tief(1500);for(let i=0;i<x.length;i++){const t=i/SR,f=24+16*t;x[i]=1.5*b(a(r()*2-1))*(.12+Math.max(0,Math.sin(TAU*f*t))**3)*Math.min(1,t/.08,(.5-t)/.1);}})};
  const BOX=['b.t.k.tbt.b.k.t.','b.tbk.t.tbb.k.tt'];
+ // Kampfhund des Passanten (q.hund.ton = [[Schlag, Laut, Schläge], …]): bellen, knurren, würgen, Stoff reißt
+ function hundLaut(out,at,art,dauer,v,seed){const n=Math.min(out.length-at,SR*(art==='wuff'?.24:art==='wuerg'?.5:art==='ratsch'?.4:dauer)|0),r=zufall(seed),a=tief(art==='ratsch'?5200:2600),b=hoch(art==='ratsch'?700:180),c=tief(620),d=tief(1500);let p=0,z=0;
+  for(let i=0;i<n;i++){const t=i/SR,u=i/n,g=r()*2-1;let y,h=Math.min(1,i/90,(n-i)/600);
+   if(art==='wuff'){const f=150+190*Math.exp(-t/.045)*Math.min(1,t/.012);p=(p+f/SR)%1;y=(1.5*c(saege(p,f/SR))+1.2*d(saege(p,f/SR))+.7*b(a(g)))*Math.exp(-((t/.13)**2));}
+   else if(art==='knurr'){const f=62+9*Math.sin(TAU*2.3*t)+5*Math.sin(TAU*7*t);p=(p+f/SR)%1;z=(z+(27+4*Math.sin(TAU*1.7*t))/SR)%1;y=(1.5*c(saege(p,f/SR))+.8*d(saege(p,f/SR))+.55*b(a(g)))*(.3+.7*Math.exp(-z*3.2));h=Math.min(1,t/.12,(n-i)/2500);}
+   else if(art==='wuerg'){const f=95+70*Math.sin(Math.PI*u);p=(p+f/SR)%1;y=(1.2*d(saege(p,f/SR))+.9*b(a(g)))*Math.abs(Math.sin(TAU*5.5*t))*Math.sin(Math.PI*u);}
+   else y=1.6*b(a(g))*(.35+.65*(Math.sin(TAU*(38+60*u)*t)>0?1:.2))*Math.sin(Math.PI*Math.min(1,u*1.05))**.6;
+   out[at+i]+=v*Math.tanh(1.3*y)*h;}}
  // Löffel über den Kesselboden: eine kurze Blechtafel wird vor und zurück gezogen
  let BODEN=null;
  function kratz(out,at,dauer,v,zuege,seed){
@@ -122,6 +130,7 @@ self.AstraRap=(()=>{
   for(const b of q.hammer||[]){tok(tr,at(b),.85,sd());spiel.M.push([at(b)/SR,1]);}
   for(const [w,von,bis,laut=1] of q.box||[]){const sp=w==='P'?spiel.P:spiel['X_'+w]=spiel['X_'+w]||[];for(let i=von*4;i<bis*4;i++){const b=i/4,z=BOX[(i>>4)%2][i%16],rest=bis*4-i;if(redet(b-.1,b+.3,w))continue;
    if(rest===4&&bis-von>=8){mund.r(tr,at(b),.8*laut,sd());sp.push([at(b)/SR,1],[at(b+.3)/SR,.9],[at(b+.6)/SR,.8]);break}if(z==='.')continue;mund[z](tr,at(sw(i)),{b:.95,t:.62,k:.8}[z]*laut,sd());sp.push([at(sw(i))/SR,z==='t'?.35:z==='k'?.9:.7]);}}
+  for(const [b,art,l] of q.hund?q.hund.ton:[])hundLaut(tr,at(b),art,(l||1)*60/S.bpm,{wuff:1.05,knurr:redet(b,b+(l||1))?.5:.85,wuerg:.8,ratsch:.75}[art],sd());
   if(S.schlaeft)schnarch(tr,at(ende-2.4),n-at(ende-2.4),1);
   if(k.albern)for(const z of Z.slice(1)){const a=z.ab+z.b.at(-1)+.55;if(z.wer.length===1&&!redet(a,a+.4)&&!leise(teil(a)[0])){      // Boing: ein Löffel federt am Kesselrand
     const p=at(a),m=Math.min(n-p,SR*.26|0);let f=0;for(let i=0;i<m;i++){const t=i/SR;f+=(210+120*Math.sin(TAU*(17-28*t)*t)+300*t)/SR;tr[p+i]+=.42*Math.sin(TAU*f)*Math.exp(-t/.09)*Math.min(1,i/60,(m-i)/200);}spiel.G.push([p/SR,.5]);}}
