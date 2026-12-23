@@ -12,20 +12,25 @@
 // Wunden bleiben: kern.js lässt die nächtliche Heilung für Teilnehmer aus, solange gekämpft wird (heilung). Schwerverletzte treten nicht an: pflegen oder aufgeben.
 // Form 'leiter' (TR3 Stay on the Sand): Platz 0 ist der eigene Mann, 1 bis 5 die Gegner in der Reihenfolge des Kalenders (schwächster zuerst). Nach jedem Sieg steht der nächste Kampf offen:
 //  trErgebnis = „One more“, trAuf = „Take the gold“ (alles bleibt, F[0].auf=1 ohne raus). Verliert oder stirbt er, bleibt die Hälfte des bisher Gewonnenen. Keine Pflege.
-// Neue Turnierart (TR4, TR5): Eintrag in ARTEN_T mit an=1, bei anderer Form dazu ein eigener Ablauf in weiter(). Arten ohne an hängen nicht aus.
+// Mannschaften (TR4 Three Coffins, je=3): ein Platz ist eine ganze Schule mit bis zu drei Mann. m = wer angetreten ist (bleibt), ids/nr = wer noch lebt, fehlt = Fremde, die schwer verletzt ausfallen.
+//  Tote und Schwerverletzte fehlen im Finale: bei den Eigenen aus dem echten Kampf (fit), bei der Schule aus dem anderen Halbfinale aus Seed und AUSFALL (gemessen, tools/at3-tr4-messen.cjs), nie Tote. Einer muss stehen.
+// Neue Turnierart (TR5): Eintrag in ARTEN_T mit an=1, bei anderer Form dazu ein eigener Ablauf in weiter(). Arten ohne an hängen nicht aus.
 // Spielstand z.tr (optional): {v, n Zähler, d Tag der letzten Planung, aus letzter Turniertag mit Anmeldung, plan {tag, stufe}, t laufendes Turnier, letzt, meld}. Unlesbar = leer, die Männer gehen heim.
 // Kerne: nur Weltkern, kein Zufall. Kosten: alle 20 Ticks ein Blick, der Kalender einmal je Spieltag; nichts wächst mit der Weltgröße (Regel 14).
-// Vorschläge (Regel 11): AB_KAEMPFE 3, NAHE (Einstufung des besten Manns), Preise in ARTEN_T. Notausschalter ?tr=0 (auch ?ap=0): kein Turnier, wer unterwegs ist, kommt heim; ?tr3=0 dasselbe nur für Stay on the Sand (im Spiel macht das die Oberfläche, weil kernstart.js den Schalter nicht durchreicht).
+// Vorschläge (Regel 11): AB_KAEMPFE 3, NAHE (Einstufung des besten Manns), Preise in ARTEN_T. Notausschalter ?tr=0 (auch ?ap=0): kein Turnier, wer unterwegs ist, kommt heim; ?tr3=0 dasselbe nur für Stay on the Sand (im Spiel macht das die Oberfläche, weil kernstart.js den Schalter nicht durchreicht); ?tr4=0 ebenso für Three Coffins.
 // Wiederverwendet: turnierkalender.js, fremdarena.js (Reise, Buchen), parkturnier.js (mischen, Regeln des Baums), arenastufe.js (Preis), fremdarena-ui.js (Trupp, Ergebnis).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](tr|ap)=0(&|$)/.test(root.location.search||''));
 var AUS3=!!(root.location&&/[?&]tr3=0(&|$)/.test(root.location.search||''));
+var AUS4=!!(root.location&&/[?&]tr4=0(&|$)/.test(root.location.search||''));
 var V=1, TAG=12000, WX=614400, AB_KAEMPFE=3, NAHE=2, SCHAERFE=4, P_MIN=120, SALZ=0x51c0de, MAX_S=16, M31=2147483647;
+// So oft (von 100) fehlen dem Sieger eines Halbfinales drei gegen drei 0, 1 oder 2 Männer, je Stufe. Gemessen an je 60 echten Kämpfen auf Stufe 1, 3 und 5, dazwischen gemittelt; „alle drei“ zählt als zwei
+var AUSFALL=[null,[62,32,6],[57,28,15],[52,25,23],[40,28,32],[28,32,40]];
 // eigene = so viele schickt man höchstens, je = Kämpfer je Platz, plaetze = Plätze im Baum, preis = Vielfache des Stufenpreises je Runde
 var ARTEN_T={
  lastman:{an:1,form:'baum',plaetze:8,je:1,eigene:2,preis:[1,2,5],pflege:1},
- coffins:{an:0,form:'baum',plaetze:4,je:3,eigene:3,preis:[3,9],pflege:1},
+ coffins:{an:AUS4?0:1,form:'baum',plaetze:4,je:3,eigene:3,preis:[3,9],pflege:1},
  leftovers:{an:0,form:'baum',plaetze:16,je:1,eigene:2,preis:[1,2,4,10],pflege:1},
  sand:{an:AUS3?0:1,form:'leiter',plaetze:6,je:1,eigene:1,preis:[1,1,2,3,5],pflege:0},funeral:{an:0}};
 var MOD={};
@@ -73,7 +78,11 @@ function plane(z){var M=z.tr,d=tagVon(z);if(M.plan&&M.plan.tag>=d&&M.plan.tag>M.
 // ── Der Baum ──
 function preis(t,r){var S=AS()&&AS().STUFEN[t.stufe],P=ARTEN_T[t.art].preis;return(S?S.preis:0)*(P[r]||0)}
 function sWer(t,i){return i>=0?t.F[i]:null}
-function fremdSieg(z,t,a,b){var w=welt(z),K=KAL(),q=function(x){var s=0;x.nr.forEach(function(nr){s+=K._guete(w,{k:x.k,s:x.s,nr:nr})});return s/Math.max(1,x.nr.length)},A=t.F[a],B=t.F[b],
+// Fremde eines Platzes, die noch antreten können
+function steht(S){return S.fehlt?S.nr.filter(function(nr){return S.fehlt.indexOf(nr)<0}):S.nr}
+function ausfall(t,i){var S=t.F[i],h=mix(mix(t.seed^SALZ^0x3c0ff1)^Math.imul(t.r*MAX_S+i+1,0x9e3779b1)),w=h%100,X=AUSFALL[t.stufe]||AUSFALL[1],n=w<X[0]?0:w<X[0]+X[1]?1:2,L=steht(S);n=Math.min(n,L.length-1);
+ if(n>0)S.fehlt=(S.fehlt||[]).concat(L.map(function(nr){return[mix(h^Math.imul(nr+1,0x85ebca77)),nr]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).slice(0,n).map(function(x){return x[1]}))}
+function fremdSieg(z,t,a,b){var w=welt(z),K=KAL(),q=function(x){var s=0,L=steht(x);L.forEach(function(nr){s+=K._guete(w,{k:x.k,s:x.s,nr:nr})});return s/Math.max(1,L.length)},A=t.F[a],B=t.F[b],
   c=w&&K?500+SCHAERFE*(q(A)-q(B)):500;c=Math.max(P_MIN,Math.min(1000-P_MIN,Math.round(c)));return mix(mix(t.seed^SALZ^Math.imul(t.r+1,0x9e3779b1))^Math.imul(a*MAX_S+b+1,0x85ebca77))%1000<c?a:b}
 function kommt(t,i){t.nx.push(i);if(t.F[i].e)t.gold+=preis(t,t.r)}
 function fliegt(t,i){t.F[i].raus=t.r+1}
@@ -85,11 +94,11 @@ function weiter(z,t){t.a=t.b=-1;if(ARTEN_T[t.art].form==='leiter')return leiter(
   if(!B){if(x)fliegt(t,a);else kommt(t,a);t.pos++;continue}      // Freilos
   if(x||y){if(x)fliegt(t,a);else kommt(t,a);if(y)fliegt(t,b);else kommt(t,b);t.pos+=2;continue}      // aufgegeben
   if(A.e||B.e){t.a=A.e?a:b;t.b=A.e?b:a;t.n++;return}      // offener Kampf, der Eigene steht immer auf Seite a
-  var s=fremdSieg(z,t,a,b);kommt(t,s);fliegt(t,s===a?b:a);t.pos+=2}}
+  var s=fremdSieg(z,t,a,b);if(ARTEN_T[t.art].je>1)ausfall(t,s);kommt(t,s);fliegt(t,s===a?b:a);t.pos+=2}}
 function starte(z,M,t,zug){var A=ARTEN_T[t.art],K=kalender(z,t.tag,t.ws),L=[],i;if(!K||K.k!==t.k||K.tag!==t.tag||K.art!==t.art)return false;
  var nm=function(id){return String(z.gla.per[id].g.name||'?').slice(0,60)};
- if(A.je>1)L.push({e:1,ids:zug.ids.slice(),nm:zug.ids.map(nm),raus:0});else zug.ids.forEach(function(id){L.push({e:1,ids:[id],nm:[nm(id)],raus:0})});
- for(i=0;i+A.je<=K.teilnehmer.length&&L.length<A.plaetze;i+=A.je){var f=K.teilnehmer[i];L.push({k:f.k,s:f.s,nr:K.teilnehmer.slice(i,i+A.je).map(function(x){return x.nr}),raus:0})}
+ if(A.je>1)L.push({e:1,ids:zug.ids.slice(),nm:zug.ids.map(nm),raus:0,m:zug.ids.slice()});else zug.ids.forEach(function(id){L.push({e:1,ids:[id],nm:[nm(id)],raus:0})});
+ for(i=0;i+A.je<=K.teilnehmer.length&&L.length<A.plaetze;i+=A.je){var f=K.teilnehmer[i],P={k:f.k,s:f.s,nr:K.teilnehmer.slice(i,i+A.je).map(function(x){return x.nr}),raus:0};if(A.je>1)P.m=P.nr.slice();L.push(P)}
  if(A.form==='leiter'&&L.length<2)return false;t.F=L;t.rd=A.form==='leiter'?L.map(function(_,j){return j}):PT().mischen(t.seed,L.length);t.baum=[t.rd.slice()];t.nx=[];t.pos=0;t.r=0;t.n=0;t.st=1;M.n++;weiter(z,t);return true}
 function ende(z,t){var M=z.tr,zug=zugVon(z,t.q),i=t.rd.length?t.rd[0]:-1,w=sWer(t,i),R=ARTEN_T[t.art].preis.length,gold=0;if(w&&w.auf){if(ARTEN_T[t.art].form!=='leiter')fliegt(t,i);w=null;i=-1}
  if(w&&w.e)for(;t.r<R;t.r++)t.gold+=preis(t,t.r);      // die Gegner sind ausgegangen: kampflos Sieger, voller Preis
@@ -155,7 +164,7 @@ function kurz(z){if(AUS)return{aus:true};var M=z.tr;if(!M)return null;var r={n:M
 // volle Daten des offenen Kampfs (nur auf Nachfrage): kader = Seite a, gegen = Seite b, wenn es Eigene sind, sonst gegner = [{k, s, nr}]
 function daten(z){var M=z.tr,t=M&&M.t&&offen(z,M.t.q);if(!t)return null;var zug=zugVon(z,t.q),A=t.F[t.a],B=t.F[t.b],voll=function(id){var p=z.gla.per[id];return{pid:id,gv:p.gv|0,g:p.g,her:p.her,geb:p.geb,hp:p.hp==null?100:p.hp,ruht:p.ruht|0}};
  return kopie({q:t.q,n:t.n,art:t.art,stufe:t.stufe,k:t.k,runde:t.r,eigen:B.e?1:0,kann:kann(z,t)?1:0,pflege:!t.pfl&&ARTEN_T[t.art].pflege?1:0,seed:mix(t.seed^Math.imul(t.n+1,0x9E3779B1)),ort:zug?zug.ort:'',arena:zug&&zug.arena||'',gr:zug?zug.gr:0,
-  kader:fit(z,A).map(voll),gegen:B.e?fit(z,B).map(voll):null,gegner:B.e?[]:B.nr.map(function(nr){return{k:B.k,s:B.s,nr:nr}}),leute:zug?zug.ids.map(voll):[]})}
+  kader:fit(z,A).map(voll),gegen:B.e?fit(z,B).map(voll):null,gegner:B.e?[]:steht(B).map(function(nr){return{k:B.k,s:B.s,nr:nr}}),leute:zug?zug.ids.map(voll):[]})}
 // Hauptkern: Mannschaften für KA.auftrag aus daten(), w = {seed, A}; vorher SU.laden wie in fremdarena-ui.js
 function teams(D,w){var U=FU(),mach=function(L){return L.map(function(k){return{kaempfer:k,reihe:'front'}})};
  return{blau:mach(U.trupp(D.kader)),rot:mach(D.gegen?U.trupp(D.gegen):D.gegner.map(function(f){return AS().anwenden(SU().kaempfer(w,f.k,f.s,f.nr),D.stufe)}))}}
@@ -165,7 +174,9 @@ function ergebnis(D,erg){var e=erg;if(D.eigen)e=Object.assign({},erg,{einheiten:
 // ── Fingerabdruck und Spielstand ──
 function stand(M){return kopie({v:V,n:M.n,d:M.d,aus:M.aus,plan:M.plan,t:M.t,letzt:M.letzt,meld:M.meld})}
 function abdruck(M,f){f(-9201);var s=JSON.stringify(stand(M)),h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);f(h)}
-function okF(S){return !!S&&typeof S==='object'&&G(S.raus,0,9)&&(S.auf==null||S.auf===1)&&(S.e===1?Array.isArray(S.ids)&&S.ids.length<=3&&S.ids.every(function(i){return G(i,1,M31)})&&Array.isArray(S.nm)&&S.nm.length<=3&&S.nm.every(function(n){return txt(n,60)}):
+// Listen der Mannschaften (wahlweise): m enthält alle Lebenden, fehlt nur Leute von nr
+function okL(L,X,alle){return L==null||Array.isArray(L)&&Array.isArray(X)&&L.length<=3&&L.every(function(i,j){return G(i,0,M31)&&L.indexOf(i)===j&&(alle||X.indexOf(i)>=0)})&&(alle?X.every(function(i){return L.indexOf(i)>=0}):true)}
+function okF(S){return !!S&&typeof S==='object'&&G(S.raus,0,9)&&(S.auf==null||S.auf===1)&&okL(S.m,S.e===1?S.ids:S.nr,1)&&okL(S.fehlt,S.nr,0)&&(S.e===1?Array.isArray(S.ids)&&S.ids.length<=3&&S.ids.every(function(i){return G(i,1,M31)})&&Array.isArray(S.nm)&&S.nm.length<=3&&S.nm.every(function(n){return txt(n,60)}):
  S.e==null&&G(S.k,0,16777215)&&G(S.s,0,2)&&Array.isArray(S.nr)&&S.nr.length<=3&&S.nr.every(function(i){return G(i,0,4095)}))}
 function okI(L,m){return Array.isArray(L)&&L.length<=MAX_S&&L.every(function(i,j){return G(i,0,m-1)&&L.indexOf(i)===j})}
 function okBaum(t){return Array.isArray(t.F)&&t.F.length<=MAX_S&&t.F.every(okF)&&Array.isArray(t.baum)&&t.baum.length<=6&&t.baum.every(function(L){return okI(L,t.F.length)})&&Array.isArray(t.tote)&&t.tote.length<=3&&t.tote.every(function(s){return txt(s,80)})&&
@@ -177,7 +188,7 @@ function ausStand(d){if(!d||typeof d!=='object'||d.v!==V||!G(d.n,1,M31)||!G(d.d,
  if(p&&G(p.tag,0,1e9)&&G(p.stufe,1,5))M.plan={tag:p.tag,stufe:p.stufe};if(okT(d.t))M.t=d.t;if(d.letzt&&typeof d.letzt==='object'&&okBaum(d.letzt)&&G(d.letzt.sieger,-1,d.letzt.F.length-1)&&G(d.letzt.eigen,0,1))M.letzt=d.letzt;
  if(d.meld&&G(d.meld.tick,0,4e15)&&txt(d.meld.grund,40)&&txt(d.meld.q,40))M.meld={tick:d.meld.tick,ok:d.meld.ok?1:0,grund:d.meld.grund,q:d.meld.q};return M}
 
-var P={ARTEN:ARTEN,ARTEN_T:ARTEN_T,AB_KAEMPFE:AB_KAEMPFE,neu:neu,befehl:befehl,schritt:schritt,heilung:heilung,kurz:kurz,daten:daten,teams:teams,ergebnis:ergebnis,stufeFuer:stufeFuer,kraft:kraft,
+var P={ARTEN:ARTEN,ARTEN_T:ARTEN_T,AUSFALL:AUSFALL,AB_KAEMPFE:AB_KAEMPFE,neu:neu,befehl:befehl,schritt:schritt,heilung:heilung,kurz:kurz,daten:daten,teams:teams,ergebnis:ergebnis,stufeFuer:stufeFuer,kraft:kraft,
  abdruck:abdruck,stand:stand,ausStand:ausStand,aus:function(v){if(v!=null)AUS=!!v;P.AUS=AUS;return AUS}};
 P.AUS=AUS;
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3ARENATURNIER=P;
