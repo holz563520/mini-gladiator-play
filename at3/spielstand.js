@@ -20,7 +20,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='cd147e33', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='2f0cb5c8', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 var ORT=location.search||'', FEST=!/[?&]seedwahl=1\b/.test(ORT)&&(/[?&]vb4=1\b/.test(ORT)||!(/[?&]vb4?=0\b/.test(ORT)||navigator.webdriver)), BASIS=((document.currentScript&&document.currentScript.src)||'').replace(/[^/?#]*([?#].*)?$/,''), KARTE_P=null;
 // Die feste Karte: einmal geholt, nach einem Fehler beim nächsten Antippen noch einmal
@@ -96,14 +96,15 @@ function start(opt){T=opt.t||T;
     if(frage&&frage.n===n)info+='<div class="s-frage">'+esc(T(frage.art==='loesch'?'start.frageLoeschen':'start.frageNeu'+TN))+'<div><button class="knopf klein" data-ja="'+n+'">'+esc(T(frage.art==='loesch'?'start.jaLoeschen':'start.jaNeu'+TN))+'</button><button class="knopf klein weg" data-nein>'+esc(T('start.nein'))+'</button></div></div>';
     if(neu&&neu.n===n)info+=formular(n,i);
     h+='<div class="s-platz"><span class="s-nr">'+ROEM[i]+'</span><div class="s-info">'+info+'</div>'+(neu&&neu.n===n?'':'<div class="s-knoepfe">'+kn+'</div>')+'</div>'});
-   el.innerHTML=h+'<p style="text-align:center;font-size:13px;margin:14px 0 0"><a href="../datenschutz.html#en" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p></div>';var f=el.querySelector('#sName');if(f&&neu&&!neu.fokus){neu.fokus=1;f.focus()}}
+   el.innerHTML=h+'<p style="text-align:center;font-size:13px;margin:14px 0 0"><a href="../datenschutz.html#en" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p></div>';var f=el.querySelector('#sName');if(f&&neu&&!neu.fokus){neu.fokus=1;f.focus()}
+   if(window.AT3HAUPTMENUE)window.AT3HAUPTMENUE.stand({el:el,koepfe:k,belegt:frei,ohne:ohne,bereit:bereit,meldung:meldung,fest:FEST,schema:SCHEMA})}      // HM6a: Das Hauptmenü (hauptmenue.js) zeigt diese Plätze und tippt die Knöpfe hier an
   function formular(n,i){return'<div class="s-neu"><label>'+esc(T('neu.name'))+'<input id="sName" maxlength="24" value="'+esc(neu.name)+'" autocomplete="off"></label>'+
    '<div class="s-wahl" role="radiogroup" aria-label="'+esc(T('neu.dichte'))+'"><span>'+esc(T('neu.dichte'))+'</span>'+DICHTEN.map(function(d,j){return'<button class="knopf klein" role="radio" data-dichte="'+j+'" aria-checked="'+(neu.dichte===j)+'">'+esc(T('dichte.'+d))+'</button>'}).join('')+'</div>'+
    '<p class="leise">'+esc(T('neu.dichteInfo.'+DICHTEN[neu.dichte]))+'</p>'+
    '<label>'+esc(T('neu.seed'))+'<input id="sSeed" inputmode="text" maxlength="40" placeholder="'+esc(T('neu.seedLeer'))+'" value="'+esc(neu.seed)+'" autocomplete="off"></label>'+
    '<p class="leise">'+esc(T('neu.seedInfo'))+'</p><div class="s-knoepfe quer"><button class="knopf" data-los="'+n+'">'+esc(T('neu.los'))+'</button><button class="knopf klein weg" data-nein>'+esc(T('start.nein'))+'</button></div></div>'}
   function merken(){var a=el.querySelector('#sName'),b=el.querySelector('#sSeed');if(neu){if(a)neu.name=a.value;if(b)neu.seed=b.value}}
-  function los(n,erg){el.remove();fertig(erg)}
+  function los(n,erg){el.remove();if(window.AT3HAUPTMENUE)window.AT3HAUPTMENUE.ende();fertig(erg)}
   // VB4: feste Karte in Platz n anlegen (0 = ohne Speichern). Erst Karte und Sperre, dann erst die alte Welt löschen
   function festLos(n){var ks=null,b=el.querySelectorAll('button');[].forEach.call(b,function(q){q.disabled=true});
    startkarte().then(function(x){ks=x;return n?sperren(n):true}).then(function(ok){if(!ok){frei[n]=1;meldung[n]=T('start.andererTab');zeige();return}

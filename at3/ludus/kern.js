@@ -132,6 +132,7 @@ function arbeiten(ms,v){if(!schlange.length)return 0;var t0=jetzt(),n=0;
  return n}
 L4._allesVorzeichnen=function(){while(schlange.length){var a=schlange.shift();if(!aufgabe(a,1/0))schlange.unshift(a)}};
 L4._offen=function(){return schlange.length};
+L4._offenSicht=function(){var n=0;for(var i=0;i<schlange.length;i++)if(aufgabeSichtbar(schlange[i],V))n++;return n};      // HM6a: noch nicht Vorgezeichnetes im letzten Bildausschnitt
 
 // ── Wegnetz: kleines Knotennetz, Suche nur darauf (SF1 ersetzt das vorläufige Netz aus orte.js) ──
 L4.wegnetz=function(n){netz={knoten:[],map:{},nach:{}};(n.knoten||[]).forEach(function(k){var o={id:k.id,x:k.x,y:k.y};netz.knoten.push(o);netz.map[k.id]=o;netz.nach[k.id]=[]});
