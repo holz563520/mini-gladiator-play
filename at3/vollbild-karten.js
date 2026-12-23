@@ -7,7 +7,7 @@
 var VB=window.AT3VB,d=document,H=d.documentElement;
 if(!VB||!VB.an||!VB.vb2||/[?&]vb3a?=0\b/.test(location.search))return;
 H.classList.add('vb3');
-var $=function(id){return d.getElementById(id)},dock=null,leib=null,meld=null,GAST=null,platz=null,tippT=-1e9,beob=null,MELDE_MS=6000;
+var $=function(id){return d.getElementById(id)},dock=null,leib=null,meld=null,GAST=null,platz=null,tippT=-1e9,beob=null,MELDE_MS=6000,MEHR=[];      // MEHR: weitere Fenster aus vollbild-fenster.js (VB3c), {sel, zu}
 function feld(){var c=$('l4Cv');return c&&c.parentNode}
 function namens(){var f=feld();return f&&f.querySelector(':scope>.l4karte')}
 
@@ -24,14 +24,17 @@ function zurueck(){if(!GAST)return;var e=GAST;GAST=null;platz.parentNode.insertB
 function dockZu(){zurueck();if(dock)dock.hidden=true}
 
 // ── Höchstens eine Karte: jede wird mit ihrem eigenen × geschlossen, so räumt jede selbst auf ──
-function alle(){var f=feld();return[namens(),f&&f.querySelector(':scope>.lb2karte'),dock,$('ws5')].filter(function(e){return e&&!e.hidden})}
-function zu(e){if(e===dock)dockZu();else if(e.id==='ws5'){if(window.L4SCHMIEDLADEN)L4SCHMIEDLADEN.zu()}else{var b=e.querySelector('.l4zu');if(b)b.click();if(!e.hidden)e.hidden=true}}
+function mehr(e){return MEHR.filter(function(m){return e.matches(m.sel)})[0]}
+function alle(){var f=feld();return[namens(),f&&f.querySelector(':scope>.lb2karte'),dock,$('ws5')].concat(MEHR.map(function(m){return d.querySelector(m.sel)})).filter(function(e){return e&&!e.hidden})}
+function zu(e){var m=mehr(e);if(m)m.zu(e);else if(e===dock)dockZu();else if(e.id==='ws5'){if(window.L4SCHMIEDLADEN)L4SCHMIEDLADEN.zu()}else{var b=e.querySelector('.l4zu');if(b)b.click();if(!e.hidden)e.hidden=true}}
 function nur(neu){var s=$('ws5'),n=namens();if(neu===n&&n&&n.dataset.id==='forge'&&s&&!s.hidden)neu=s;      // die Schmiede öffnet Namenskarte und Laden zugleich: der Laden bleibt
+ if(neu===n&&n&&MEHR.length){var q={bowyer:'#ludus4 .l4bog',armoury:'#wk4:not([hidden])'}[n.dataset.id],b=q&&d.querySelector(q);if(b)neu=b}      // ebenso Bogner und Waffenkammer (VB3c)
  alle().forEach(function(e){if(e!==neu)zu(e)})}
 function alleZu(){alle().forEach(zu)}
-VB.karten={offen:function(){return alle().map(function(e){return e.id||e.className.split(' ')[0]})},zu:alleZu};
+VB.karten={offen:function(){return alle().map(function(e){return e.id||e.className.split(' ')[0]})},zu:alleZu,
+ dazu:function(sel,zuFn){MEHR.push({sel:sel,zu:zuFn})},beobachte:function(e){if(beob&&e)beobachte(e)},schliesse:zu,liste:alle};
 
-function istKarte(e){return e&&e.nodeType===1&&(e===dock||e.id==='ws5'||e===namens()||e.classList.contains('lb2karte'))}
+function istKarte(e){return e&&e.nodeType===1&&(e===dock||e.id==='ws5'||e===namens()||e.classList.contains('lb2karte')||!!mehr(e))}
 function beobachte(e){beob.observe(e,{attributes:true,attributeFilter:['hidden'],childList:e.classList.contains('l4karte')})}
 function anschliessen(){if(beob||!namens())return;
  beob=new MutationObserver(function(L){var neu=null;L.forEach(function(r){var e=r.target;[].forEach.call(r.addedNodes||[],function(n){if(istKarte(n)){beobachte(n);if(!n.hidden)neu=n}});if(istKarte(e)&&!e.hidden)neu=e});if(neu&&alle().length>1)nur(neu)});

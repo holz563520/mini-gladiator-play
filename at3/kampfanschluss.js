@@ -131,6 +131,7 @@ KA.fenster=function(auftrag,opt){
   rahmen.src=(opt.basis||'')+'kampffenster.html?v='+encodeURIComponent(opt.v||'')+'&preload=off'+L3AUS();
   var ab=D.createElement('button');ab.type='button';ab.textContent='✕';ab.title='Cancel';ab.setAttribute('aria-label','Cancel');
   ab.style.cssText='position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;z-index:2;font:bold 18px monospace;padding:6px 12px;border:2px solid #6b5537;background:#2a1d14;color:#e8d9b5';
+  if(D.documentElement.classList.contains('vb3c')){ab.style.right='auto';ab.style.left='max(8px,env(safe-area-inset-left))';ab.style.minWidth=ab.style.minHeight='44px';}      // VB3c: rechts oben stehen im Kampf Gold und Skip
   function ende(f,wert){if(zu)return;zu=true;G.removeEventListener('message',hoer);try{rahmen.src='about:blank';}catch(e){}huelle.remove();KA.offen=null;
    try{opt.weiter&&opt.weiter();}catch(e){}f(wert);}
   ab.onclick=function(){if(!laeuft)ende(nein,new Error('abgebrochen'));};

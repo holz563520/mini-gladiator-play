@@ -94,7 +94,7 @@ function bauen(){stil();P=D.createElement('div');P.id='ce4';P.setAttribute('role
  P.innerHTML='<div class="ce4blatt"><div class="ce4kopf"><div class="ce4tit"><b>'+ESC(t('titel'))+'</b><span></span></div><div class="ce4zahl" role="img"></div><button class="ce4zu" data-ce4="zu" aria-label="'+ESC(t('zu'))+'">×</button></div>'+
   '<div class="ce4reiter" role="tablist"></div><div class="ce4filter"></div><div class="ce4rolle"><div class="ce4hoch"></div><p class="ce4leer">'+ESC(t('laedt'))+'</p></div></div>';
  D.body.appendChild(P);P.addEventListener('click',klick);el('.ce4rolle').addEventListener('scroll',planen,{passive:true})}
-function ruhe(an){var U=root.L4U,I=U&&U.offen&&U.offen()?U.instanz():root.L4;if(an){if(I&&I.ruhe){RUHT=I;I.ruhe(true)}}else if(RUHT){var R=RUHT;RUHT=null;if(R===root.L4&&U&&U.offen&&U.offen())return;R.ruhe(false)}}
+function ruhe(an){if(an&&D.documentElement.classList.contains('vb3c'))return;var U=root.L4U,I=U&&U.offen&&U.offen()?U.instanz():root.L4;if(an){if(I&&I.ruhe){RUHT=I;I.ruhe(true)}}else if(RUHT){var R=RUHT;RUHT=null;if(R===root.L4&&U&&U.offen&&U.offen())return;R.ruhe(false)}}
 function skript(n,g){if(root[g])return Promise.resolve();return new Promise(function(ok){var s=D.createElement('script');s.src=BASIS+n+(V?'?v='+V:'');s.onload=ok;s.onerror=function(){s.remove();ok()};D.head.appendChild(s)})}
 var DATEN=null;
 function daten(){return DATEN||(DATEN=Promise.all([json('daten/tiere.json'),json('daten/tierkatalog.json'),json('sprache/fangbrett-en.json').catch(function(){return{}}),skript('tierfakten.js','L4TIERFAKTEN').then(function(){return root.L4TIERFAKTEN&&root.L4TIERFAKTEN.laden()})]).then(function(j){

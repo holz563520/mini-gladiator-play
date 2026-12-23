@@ -104,3 +104,66 @@ html.vb3b #zielDwi .reihe small{display:block}
  html.vb3b #zielDwiBox{justify-content:flex-end}
  html.vb3b #zielDwiBox .arena-frage-box{width:min(420px,50%);max-height:100%}
 }
+/* VB3c Unter Tage, Kampffragen und eigene Fenster (html.vb3c, aus mit ?vb3c=0): dieselbe eine Karte, unten, quer und am PC rechts (vollbild-fenster.js).
+   z-index 45: über den Zetteln der Trupps (44), unter dem Menü ☰ (46). Der Rahmen lässt Finger durch, nur das Blatt nimmt sie an. */
+html.vb3c :is(#wk4,#ml4,#td7,#ce4,#wlV){inset:auto var(--vbR) var(--vbU) var(--vbL);z-index:45;height:66%;background:none;pointer-events:none}
+html.vb3c #ws5{z-index:45}
+html.vb3c :is(#wk4 .wk4blatt,#ml4 .ml4blatt,#td7 .td7blatt,#ce4 .ce4blatt,#wlV .blatt){max-width:560px;padding:4px 8px 6px;pointer-events:auto;box-shadow:inset 0 0 0 3px var(--papier2),0 3px 0 var(--nacht)}
+html.vb3c #wlV .leib{display:block;overflow-x:hidden;overflow-y:auto}
+html.vb3c #wlV .leib>.spalte{overflow:visible;padding-right:0}
+html.vb3c :is(#rwF,#nbF){inset:calc(var(--vbO) + 64px) var(--vbR) var(--vbU) var(--vbL);z-index:45;background:none;pointer-events:none}
+html.vb3c :is(#rwF,#nbF) .blatt{max-width:560px;pointer-events:auto;outline:3px solid var(--rand);outline-offset:-3px}
+html.vb3c :is(#rwF,#nbF) .kopf{padding-top:8px}
+html.vb3c #ludus4 .l4bog{inset:auto var(--vbR) var(--vbU) var(--vbL);height:66%;box-sizing:border-box;overflow-x:hidden;overscroll-behavior:contain}
+html.vb3c #ludus4 .l4bog .bgk{max-width:240px;margin:0 auto}
+html.vb3c #ludus4 .l4karte>.l4zu,html.vb3c #ludus4 .lb2karte>.l4zu{min-width:44px;min-height:44px}   /* auch die Missionstafel */
+html.vb3c .huh{inset:auto var(--vbR) var(--vbU) var(--vbL);z-index:45;height:66%;padding:0;align-items:flex-end;overflow:visible;background:none;pointer-events:none}   /* Hühnerfrau und Rabies' Hahnenkauf; das Vorstellen des neuen Hahns (.huv) bleibt groß */
+html.vb3c .huh-b{width:100%;max-width:560px;max-height:100%;margin:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}
+html.vb3c .huh .huh-x{position:sticky;float:right;top:0;right:auto;margin:0 0 0 6px;z-index:2}
+html.vb3c .huh-a{bottom:0;padding-bottom:8px}
+/* Unter Tage */
+html.vb3c #ludus4 .l4u{border:0}
+html.vb3c #ludus4 .l4u-kopf{box-sizing:border-box;min-height:calc(var(--vbO) + 56px);padding:env(safe-area-inset-top) var(--vbR) 0 calc(var(--vbL) + 56px)}
+html.vb3c #ludus4 .l4u-kopf .knopf{min-height:44px;margin:0}
+html.vb3c #ludus4 .l4u-kopf :is(.l4u-raus,.l4u-rein){display:none}   /* wie oben im Ludus: zwei Finger, am PC Mausrad */
+html.vb3c #ludus4 .kh5k{box-sizing:border-box;min-height:calc(var(--vbO) + 56px);padding:env(safe-area-inset-top) var(--vbR) 0 calc(var(--vbL) + 58px)}
+html.vb3c #ludus4 .l4u .l4rahmen>.l4karte{left:var(--vbL);right:var(--vbR);bottom:var(--vbU);width:auto;max-width:560px;margin:0 auto;box-sizing:border-box;max-height:66%;padding:8px 10px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+html.vb3c #ludus4 .l4u .l4rahmen>.l4karte[data-id="kh-erklaert"]{max-height:calc(100% - 16px)}
+html.vb3c #ludus4 .l4u .l4rahmen>.l4karte>.l4zu,html.vb3c #ludus4 .l4bog>.l4zu{position:sticky;top:0;right:auto;float:right;z-index:2;margin:-4px -4px 0 6px;font:inherit;font-size:28px;line-height:1;min-width:44px;min-height:44px;background:var(--papier);border:0;color:var(--tinte);cursor:pointer}
+html.vb3c #ludus4 .thSatz{margin:0}
+html.vb3c #ludus4 .kaBlatt{inset:auto var(--vbR) var(--vbU) var(--vbL);box-sizing:border-box;height:66%;max-width:560px;margin:0 auto}
+/* Fragen des Spiels: unten statt mitten im Bild, die Karte dahinter wartet unsichtbar */
+html.vb3c .arena-frage{align-items:flex-end;padding:var(--vbO) var(--vbR) var(--vbU) var(--vbL)}
+html.vb3c .arena-frage:has(~.arena-frage){display:none}
+html.vb3c .arena-frage .arena-frage-box{max-width:560px;max-height:66%!important;box-sizing:border-box;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;overflow-wrap:anywhere}
+html.vb3c .arena-frage-box>.knopf[data-wahl]{position:sticky;bottom:0;outline:6px solid var(--papier);margin-top:8px}   /* Antworten bleiben sichtbar, der Text rollt darüber */
+html.vb3c.vbFrage :is(#ws5,#wk4,#ml4,#td7,#ce4,#wlV,#rwF,#nbF,.huh,#vbKarte,#ludus4 .l4karte,#ludus4 .lb2karte,#ludus4 .l4bog,#ludus4 .kaBlatt){visibility:hidden!important}
+html.vb3c.vbFrage #ludus4 .awFight,html.vb3c:has(body>:is(#wk4,#ml4,#td7,#ce4,#wlV,#rwF,#nbF,.huh):not([hidden])) #ludus4 .awFight,html.vb3c #ludus4:has(.l4bog) .awFight{display:none}
+/* Weltkarte: Leisten in derselben Breite; „Back to the market“ oben, damit unten die Karte Platz hat */
+html.vb3c #wkTafel{left:var(--vbL);right:var(--vbR);bottom:var(--vbU);max-width:560px;margin:0 auto;padding:8px 10px}
+html.vb3c #mgLeiste{top:calc(var(--vbO) + 58px);bottom:auto;z-index:43}
+@media (orientation:landscape){
+ html.vb3c :is(#wk4,#ml4,#td7,#ce4,#wlV){left:auto;top:var(--vbO);width:min(440px,54%);height:auto}
+ html.vb3c .huh{left:auto;top:var(--vbO);width:min(440px,54%);height:auto}
+ html.vb3c[data-vbsicht=welt] #wlV{top:calc(var(--vbO) + 58px)}
+ html.vb3c #ludus4 .l4bog{left:auto;top:var(--vbO);width:min(440px,54%);height:auto}
+ html.vb3c #ludus4 .l4u .l4rahmen>.l4karte,html.vb3c #ludus4 .kaBlatt{left:auto;margin:0;width:min(420px,50%);max-height:calc(100% - 8px - var(--vbU))}
+ html.vb3c #ludus4 .kaBlatt{height:calc(100% - 8px - var(--vbU))}
+ html.vb3c .arena-frage{justify-content:flex-end}
+ html.vb3c .arena-frage .arena-frage-box{width:min(420px,50%);max-height:100%!important}
+ html.vb3c :is(#rwF,#nbF){left:auto;top:var(--vbO);width:min(560px,50%)}
+ html.vb3c[data-vbsicht=welt] :is(#rwF,#nbF){top:calc(var(--vbO) + 58px)}
+ html.vb3c #wkTafel{left:auto;margin:0;width:min(420px,50%);max-height:calc(100% - var(--vbO) - 58px - var(--vbU));box-sizing:border-box}
+ html.vb3c #mgLeiste{right:auto;width:44%;margin:0;box-sizing:border-box}
+ html.vb3c :is(#raubZettel,#wegZettel,#nachtZettel,#sucheZettel){left:25%;max-width:44%}
+}
+@media (orientation:landscape) and (max-height:560px){
+ html.vb3c #ludus4 .l4rahmen:has(>#l4Cv)>.l4karte:not([hidden]):has(.l4m-liste){display:block;padding:8px 10px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}   /* Missionstafel: hier rollt die ganze Karte, sonst bliebe für die Liste eine Zeile */
+ html.vb3c #ludus4 .l4karte .l4m-liste{max-height:none;overflow:visible}
+ html.vb3c #ludus4 .l4karte:has(.l4m-liste)>.l4zu{position:sticky;top:0;right:auto;float:right;z-index:2;background:var(--papier)}
+ html.vb3c .arena-frage-box{padding:6px 12px;line-height:1.1}
+ html.vb3c .arena-frage-box b{font-size:20px}
+ html.vb3c .arena-frage-box>.knopf[data-wahl]{min-width:44%}
+ html.vb3c :is(#rwF,#nbF),html.vb3c[data-vbsicht=welt] :is(#rwF,#nbF){left:calc(var(--vbL) + 56px);top:var(--vbO);width:auto}   /* zwei Spalten brauchen die Breite, ☰ bleibt frei */
+ html.vb3c :is(#rwF,#nbF) .blatt{max-width:none}
+}

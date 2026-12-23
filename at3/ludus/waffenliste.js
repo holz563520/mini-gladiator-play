@@ -97,7 +97,7 @@ function melde(m){MELD=m||'';clearTimeout(MELDuhr);var e=el('.wk4meld');if(!e)re
 // Nachfrage im Blatt: true, wenn bestätigt
 function fragen(L,ja){return new Promise(function(ok){if(FR)FR(false);var e=el('.wk4frage');e.innerHTML='<div class="wk4box">'+L.map(function(z){return '<p>'+ESC(z)+'</p>'}).join('')+'<p class="wk4kn"><button class="knopf" data-wk4="nein">'+ESC(t('frage.nein'))+'</button><button class="knopf wk4rot" data-wk4="ja">'+ESC(ja)+'</button></p></div>';e.hidden=false;
   FR=function(v){FR=null;e.hidden=true;e.innerHTML='';ok(v)}})}
-function ruhe(an){var U=root.L4U,I=U&&U.offen&&U.offen()?U.instanz():root.L4;if(an){if(I&&I.ruhe){RUHT=I;I.ruhe(true)}}else if(RUHT){var R=RUHT;RUHT=null;if(R===root.L4&&U&&U.offen&&U.offen())return;R.ruhe(false)}}
+function ruhe(an){if(an&&D.documentElement.classList.contains('vb3c'))return;var U=root.L4U,I=U&&U.offen&&U.offen()?U.instanz():root.L4;if(an){if(I&&I.ruhe){RUHT=I;I.ruhe(true)}}else if(RUHT){var R=RUHT;RUHT=null;if(R===root.L4&&U&&U.offen&&U.offen())return;R.ruhe(false)}}
 function auf(){if(!bereit())return false;bauen();if(!OFFEN){OFFEN=true;P.hidden=false;D.documentElement.classList.add('wk4offen');ruhe(true);LETZT=glad();LETZTs=standZ();UHR=setInterval(blick,500)}return true}
 function zu(){if(!OFFEN)return false;if(FR)FR(false);OFFEN=false;P.hidden=true;D.documentElement.classList.remove('wk4offen');clearInterval(UHR);melde('');MISTEN=MISTEN&&M.size>0;SEITEN={};ruhe(false);return true}
 function standZ(){var K=kern(),w=K&&K.zustand&&K.zustand.waffenstand;return w?w.z:0}

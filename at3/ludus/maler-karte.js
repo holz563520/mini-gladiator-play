@@ -102,7 +102,7 @@ function bauen(){if(P)return;P=D.createElement('div');P.id='ml4';P.hidden=true;P
  root.addEventListener('resize',function(){if(G.an)masse()})}
 function liste(k){var d=G.d;if(!d)return[];if(k==='jetzt')return d.S.filter(function(s){return s.auf}).map(function(s){return s.auf.bild});return k==='zaun'?d.zaun.slice().reverse():d.alb}
 function auftrag(nr){var s=G.d&&G.d.S.filter(function(s){return s.auf&&s.auf.bild.nr===nr})[0];return s?s.auf:null}
-function zeige(o){if(!TX)return false;bauen();o=o||{};G.reiter=o.reiter||'jetzt';G.bild=o.bild||0;if(!G.an){G.vorher=D.activeElement;G.an=true;P.hidden=false;D.documentElement.classList.add('ml4offen');if(L4.ruhe)L4.ruhe(true);stat.gross++}
+function zeige(o){if(!TX)return false;bauen();o=o||{};G.reiter=o.reiter||'jetzt';G.bild=o.bild||0;if(!G.an){G.vorher=D.activeElement;G.an=true;P.hidden=false;D.documentElement.classList.add('ml4offen');if(L4.ruhe&&!D.documentElement.classList.contains('vb3c'))L4.ruhe(true);stat.gross++}
  G.d=null;gEl('.ml4leib').innerHTML='<p class="leise">'+ESC(t('laedt'))+'</p>';gEl('[data-g="zu"]').focus({preventScroll:true});return hole()}
 function hole(){var lauf=++G.lauf;return daten().then(function(d){if(lauf!==G.lauf||!G.an||!d)return false;var alt=G.bild;G.d=d;
   // Fertig geworden, während man zusah: dem Bild an den Zaun oder ins Album folgen
