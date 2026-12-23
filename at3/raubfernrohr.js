@@ -11,14 +11,14 @@
 // Gezeigt wird genau die Gegnerliste: ein Mann je Eintrag, dieselben Daten und dieselbe Ausrüstung, mit Nummer über dem Kopf und an seinem Bild unten. Arbeiter tragen keine Nummer und keine Waffe.
 // Bedienung: antippen = überspringen, danach nah oder alles; wischen, zwei Finger, Mausrad; Gesicht oder Ware antippen = dorthin. Fehlt etwas, bleibt die Frage mit den Zahlen aus dem Ziel stehen.
 // Wiederverwendet: Doppelmaske und Ablauf aus 1.0 über fernrohr.js (TF4a), Kampfbild aus betriebplatz.js (RZ2), Gegner aus betriebe.js (RZ0), Arbeiter aus angriffziel.js und stadtfigur.js, Figuren aus 1.0.
-// Einschätzung: M0, eingemessen mit tools/rz3-urteil.cjs an echten Kämpfen. Der Kampf rechnet ohne sie. Zahlen sind Vorschläge (Regel 11).
+// Einschätzung: M0, eingemessen mit tools/rz9-messen.cjs an echten Kämpfen (RZ9, RZ40). Der Kampf rechnet ohne sie. Zahlen sind Vorschläge (Regel 11).
 // Kosten: jede Figur ein kleines Bild, je Bild höchstens BUDGET ms Neuzeichnen, Sichtbares zuerst (Regel 20). Nichts im Spielstand. Notausschalter ?rz3=0 oder ?rz=0: nur Zahlen und Frage, ohne Bild.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]rz3?=0(?![0-9])/.test(root.location.search||'')),D=root.document,TAU=Math.PI*2,NODE=typeof module!=='undefined'&&!!module.exports;
 var WAHL=['angriff','nacht','heim'],BUDGET=4,GEHT=34;                              // GEHT: Schritt der Leute dort, Punkte je Sekunde
 var ZEIT={busch:2.6,mann:.8,hoechst:5.2,haufen:1.1,ganz:.8};                       // Sekunden je Abschnitt; hoechst: so lange dauert das Zählen höchstens
-var M0={hoch:1.4,zahl:2.3,steil:3.7,mal:.74};
+var M0={hoch:2.2,zahl:1.9,steil:3.7,mal:.34};                                    // RZ40, vorher 1.4, 2.3, 3.7, .74
 function kl(x,a,b){return x<a?a:x>b?b:x}
 function glatt(x){x=kl(x,0,1);return x*x*(3-2*x)}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);return(a^a>>>16)>>>0}
@@ -32,7 +32,7 @@ function mannschaft(o){return(o.trupp||[]).slice(0,10).map(function(e){return e.
 // Kampfkraft: Kampfwert 61 (Stufe 2) = 1 je Mann, viele zählen mehr als ihre Summe
 function kraft(L,m){var s=0;L.forEach(function(k){s+=Math.pow(Math.max(5,k)/61,m.hoch)});return s*Math.pow(Math.max(1,L.length),m.zahl-1)}
 function chance(blau,rot,m){m=m||M0;if(!rot.length)return 1;if(!blau.length)return 0;return 1/(1+Math.pow(kraft(rot,m)*m.mal/kraft(blau,m),m.steil))}
-function stufe(c){return c>=.9?4:c>=.65?3:c>=.4?2:c>=.15?1:0}                      // 0 aussichtslos … 4 leicht
+function stufe(c){return c>=.99?4:c>=.65?3:c>=.4?2:c>=.15?1:0}                     // 0 aussichtslos … 4 leicht (RZ40: erst ab 99 %, vorher 90 %)
 function urteil(trupp,G,macht){if(!G.length)return{c:1,stufe:5,skulls:0};
  var c=chance(trupp.map(function(e){var hp=e.hp==null?100:e.hp;return(macht(e.g)||40)*(.4+.6*kl(hp,0,100)/100)}),G.map(function(e){return macht(e.kaempfer.g)||50})),s=stufe(c);return{c:c,stufe:s,skulls:5-s}}
 function auffallen(o){var z=o.ziel,T=mannschaft(o),R=mod('AT3NACHTREGELN','nachtregeln.js'),n=T.length,s=0;if(AUS||!z||!z.n||!n)return false;
@@ -146,7 +146,7 @@ function szene(o,L,G,ARB,TR,ruf,css){var M=root.MG,F0=root.AT3FANGPLATZ,B=root.A
  return szn}
 
 // ══════ Laden ══════
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V='5acf2fff',geholt={},merk={},TX=null;
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V='ff5aabaf',geholt={},merk={},TX=null;
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(n,f){return root[n]?Promise.resolve():hol(f)}
 function json(f){return merk[f]||(merk[f]=root.fetch(basis+f+'?v='+V).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).catch(function(e){delete merk[f];throw e}))}

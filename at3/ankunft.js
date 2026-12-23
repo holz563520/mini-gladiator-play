@@ -5,7 +5,7 @@
 // · Menü ☰: „Watch the intro again“ zeigt ihn mit demselben Mann; ein alter Stand ohne gewählten Mann beginnt mit der Auswahl. Der Mann auf dem Spielfeld (ludus/npc.js) ist immer der gewählte.
 // Notausschalter ?vb6=0 (auch ?vb4=0, ?vb=0, ?seedwahl=1). Testbrowser (navigator.webdriver) nur mit ?vb6=1. Ohne Film nichts je Bild.
 (function(root){'use strict';
-var D=root.document,Q=root.location.search,V='5acf2fff',BASIS=((D.currentScript&&D.currentScript.src)||'').replace(/[^/?#]*([?#].*)?$/,'');
+var D=root.document,Q=root.location.search,V='ff5aabaf',BASIS=((D.currentScript&&D.currentScript.src)||'').replace(/[^/?#]*([?#].*)?$/,'');
 var AN=!/[?&](vb6?=0|vb4=0|ludus4=0|seedwahl=1)(?![0-9])/.test(Q)&&(/[?&]vb6=1(?![0-9])/.test(Q)||!root.navigator.webdriver);
 var LADEN_MAX=120000,VORLAUF_MAX=10000,HILFE_AB=12000,F=null,T=function(k){return k},mess={};
 var jetzt=function(){return root.performance.now()};
