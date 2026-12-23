@@ -1,6 +1,7 @@
-{"da":["nr044","ns050","nw003","nw023","nw043","nw049","nw063","nw080","nw083","nw103","nw123","nw143","nw163","nw183","nw203","nw223","nw243","nw263","nw283"],
+{"da":["nr044","ns003","ns050","nw003","nw023","nw043","nw049","nw063","nw080","nw083","nw103","nw123","nw143","nw163","nw183","nw203","nw223","nw243","nw263","nw283","nw303","nw323","nw343"],
 "satz":{
 "nr044":"Dressed as a fish. Sold as one, too.",
+"ns003":"There was wood in between, once. It lost.",
 "ns050":"Known only from vases. The vases lost.",
 "nw003":"Standard issue. Popular with senators, briefly.",
 "nw023":"For when the spear breaks. The spear always breaks.",
@@ -18,5 +19,8 @@
 "nw223":"Trims hedges, horses and noble families.",
 "nw243":"Four rings on each side. None of them a proposal.",
 "nw263":"Throw once. After that it is his problem.",
-"nw283":"It bounces. Nobody knows where. That is the tactic."
+"nw283":"It bounces. Nobody knows where. That is the tactic.",
+"nw303":"Fishing, but the fish holds a grudge.",
+"nw323":"Nine thousand years in a bog. Still in better shape than you.",
+"nw343":"Loaded by leaning on it. Dinner helps."
 }}
