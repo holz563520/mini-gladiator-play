@@ -6,7 +6,7 @@
 //   ochseLos(z, nr) · ochseHeim(z, nr, tage)   einspannen und ausspannen: unterwegs steht das Rind weder im Stall noch vor einer Fuhre; je Reisetag ein Arbeitstag
 //   bringe(z, tier)         {wo:'zwinger'|'beastrium'|'stall'|'rabies', gold}; bucht Käfig oder Gold selbst. tier = {id, art, stufe, hp, w …}, schon aus der Welt
 // Hunde und Wölfe kommen in den Hundekäfig (zwinger), Bären, Katzen und Rinder ins Beastrium; ein Rind geht in den Stall, wenn im Park kein Käfig dafür frei ist und eine Box leer steht.
-// Alle Käfige voll oder kein Zwinger: Rabies kauft zum Zwingerpreis (wildfang.js preis). Streuner aus Rabies' Gerüchten bucht hundfang.js selbst (z.dwi.zw).
+// Alle Käfige voll oder kein Zwinger: Rabies kauft zum Zwingerpreis (wildfang.js ankauf; tier.raub = 1 für Ochsen aus Überfällen, dann nur 40 %, WL13). Streuner aus Rabies' Gerüchten bucht hundfang.js selbst (z.dwi.zw).
 // Wiederverwendet (Regel 17): Käfig, Name, Preis wildfang.js; Stall, Zugkraft, Müdigkeit ochsenstall.js; Belegung tierschau.js. Kosten: nur beim Aufbruch und bei der Heimkehr, nie je Tick.
 // Notausschalter ?tf=0, ?tf3=0, ?tf3b=0: nur der Ochse von Rabies, Unterbringung wie in TF3a, keine Käfige für die neuen Bären und Katzen (wildfang.js). Wer unterwegs ist, kommt heim.
 (function(root){
@@ -35,8 +35,9 @@ function fasst(klasse){return Z.fasst[klasse]||0}
 // Steht dieses gefangene Tier in einem Käfig von Menagerie oder Beastrium? (frisch gerechnet, tierschau.js merkt sich seine Belegung 32 Ticks lang)
 function imKaefig(z,id){var B=z.kb&&z.kb.bauten;if(!B||!B.some(function(b){return b.id==='menagerie'||b.id==='beastrium'}))return false;var T=TS();if(!T||T.AUS)return false;
  var L=T.gefangene(z),weg={};return B.some(function(b){var l=b.fertig&&T.BAUTEN.indexOf(b.id)>=0?T.lage(b.id,b.dreh):null;if(!l)return false;var P=T.belegung(l,L,weg).plaetze;for(var k in P)if(P[k].id===id)return true;return false})}
-function kaufe(z,t){var W=WF(),g=W?W.preis({wa:t.art,stufe:t.stufe},TI().D().arten):0;if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){z.bau.gold+=g;z.bau.zaehler=(z.bau.zaehler|0)+1}return{wo:'rabies',gold:g}}
+function kaufe(z,t){var W=WF(),g=W?W.ankauf({wa:t.art,stufe:t.stufe,raub:t.raub},TI().D().arten):0;if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){z.bau.gold+=g;z.bau.zaehler=(z.bau.zaehler|0)+1}return{wo:'rabies',gold:g}}
 function bringe(z,t){if(AUS||!z||!z.gla||!t||!artVon(t.art))return null;var W=WF(),e=z.gla.zg&&W?W.einsperren(z,{id:t.id,wa:t.art,w:t.w,weib:t.weib,rasse:t.rasse}):null;if(!e)return kaufe(z,t);
+ if(t.raub)e.raub=1;                                                          // WL13: Brandzeichen, bleibt am Eintrag
  if(t.hp<Z.wund)e.wund=Math.floor(z.tick/12000)+Z.wundTage;
  if(e.art==='hund')return{wo:'zwinger',gold:0};
  var O=e.art==='stier'?OST():null;if(O&&!O.AUS&&!imKaefig(z,e.id)&&O.einstallen(z,e.id))return{wo:'stall',gold:0};

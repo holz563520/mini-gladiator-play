@@ -105,7 +105,7 @@ function automatik(z,R){var L=tiere(z),W=WF(),O=orte(z);if(!L||!W||!O.length||L.
 var ON=['','dorf','stadt','hafen','hafen'];
 function daten(z){if(AUS)return{aus:true};var R=z.thd,L=tiere(z)||[],O=orte(z),A=arten(),W=WF(),tag=tagVon(z),r={aus:false,tick:z.tick,tag:tag,auto:R?R.auto:0,ek:!!z.ek,tiere:[],orte:[],zug:[],log:[]};
  O.forEach(function(o){var E=R&&R.o[o[0]];r.orte.push({i:o[0],name:o[4]||'?',art:ON[o[1]]||'dorf',gunst:gunst(E,tag),warte:warte(E,tag),men:E?E.m.map(function(e){return A[e[0]]?A[e[0]].name:'?'}):[]})});
- L.forEach(function(t){var x={id:t.id,name:t.name,waName:A[t.wa]?A[t.wa].name:'?',stufe:t.stufe|0,zw:W?W.preis(t,A):0,ang:[]};
+ L.forEach(function(t){var x={id:t.id,name:t.name,waName:A[t.wa]?A[t.wa].name:'?',stufe:t.stufe|0,zw:W?W.ankauf(t,A):0,ang:[]};
   O.forEach(function(o){var P=preisAm(z,t,o);x.ang.push({i:o[0],preis:P.preis,heim:P.heim,pracht:P.pracht,p:punkte(z,t,o),m:Math.ceil(dauer(z,o)/1200)})});r.tiere.push(x)});
  if(R){R.zug.forEach(function(e){var o=ortVon(z,e.ort);r.zug.push({name:e.t.name,ort:o?o[4]:'?',g:e.g,preis:e.preis,m:Math.max(1,Math.ceil((e.an-z.tick)/1200))})});r.log=kopie(R.log.slice(-6))}
  return r}

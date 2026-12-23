@@ -160,7 +160,7 @@ function sorteVon(t){var n=String(t.waName||'').toLowerCase();if(t.art==='baer')
 function liste(wf){var L=[],G0=root.AT3SPIEL&&root.AT3SPIEL.glad,zw=G0&&Array.isArray(G0.zw)?G0.zw:[];
  zw.forEach(function(e){if(Array.isArray(e)&&typeof e[0]==='string'&&e[0])L.push({id:e[0],art:'hund',name:String(e[1]||'').slice(0,40),seed:e[2]>>>0,stufe:e[3]|0,hatz:e[4]|0,biss:e[5]|0,quelle:'zwinger',waName:'Dog'})});
  ((wf&&wf.tiere)||[]).forEach(function(t){if(!t||typeof t.id!=='string'||t.wo)return;      // MV7a: Rinder im Stall oder auf einer Fuhre wohnen nicht hier
-  var x=ZUSATZ[t.id]||{};L.push({id:t.id,art:t.art,gw:t.weib,wa:t.wa,waName:t.waName,rasse:t.rasse||null,name:String(t.name||'').slice(0,40),seed:x.seed!=null?x.seed>>>0:hh(t.id),stufe:t.stufe|0,preis:t.preis|0,quelle:'fang',leit:x.leit?1:0,kb:x.kb||null})});
+  var x=ZUSATZ[t.id]||{};L.push({id:t.id,art:t.art,gw:t.weib,wa:t.wa,waName:t.waName,rasse:t.rasse||null,name:String(t.name||'').slice(0,40),seed:x.seed!=null?x.seed>>>0:hh(t.id),stufe:t.stufe|0,preis:t.preis|0,raub:t.raub?1:0,wert:t.wert|0,quelle:'fang',leit:x.leit?1:0,kb:x.kb||null})});
  L.forEach(function(t){t.sorte=sorteVon(t);t.weib=t.art==='katze'?(t.leit?0:1):0});return L}
 function holen(){if(PROBE||HOLT)return;var k=spielKern();if(!k){neuBelegen([]);return}HOLT=true;M.daten++;
  var z=k.leute?k.leute({frage:'tierschau'}).then(function(d){var S=d&&d.tierschau;if(S&&S.L)S.L.forEach(function(e){for(var c in e.p){var t=e.p[c];ZUSATZ[t.id]={seed:t.seed,leit:t.leit,kb:t.kb}}})},function(){}):Promise.resolve();
@@ -237,13 +237,14 @@ function kaefigKarte(c){var t=BELEG[c.id],h='<b>'+ESC(fuell(T('kaefig.name'),{nr
  var tun=T('tun.'+(t.fort?'fort':t.st));h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>'+(bt5()?bt5().block(t):'')+faktBlock(t,s);
  if(t.kb)h+=ESC(fuell(T('tier.kb'),{s:t.kb[0]|0,n:t.kb[1]|0}))+'<br>';
  if(t.quelle==='zwinger'){h+=ESC(fuell(T('tier.hatz'),{h:t.hatz|0,b:t.biss|0}))+'<br><span class="leise">'+ESC(T('tier.zwinger'))+'</span><br><span class="leise">'+ESC(T('tier.hundVerkauf'))+'</span><br>'}
- else{h+='<span class="leise">'+ESC(T('tier.fang'))+'</span><br>'+ESC(fuell(T('tier.wert'),{p:t.preis|0}))+' ';
-  if(!PROBE&&spielKern())h+='<button class="knopf klein'+(ARMIERT===t.id?' an':'')+'" data-sl8-vk="'+ESC(t.id)+'">'+ESC(ARMIERT===t.id?T('tier.wirklich'):fuell(T('tier.verkaufen'),{p:t.preis|0}))+'</button>';h+='<br>'}
+ else{h+='<span class="leise">'+ESC(T(t.raub?'tier.raub.her':'tier.fang'))+'</span><br>'+ESC(fuell(T('tier.wert'),{p:t.wert||t.preis|0}))+' ';
+  if(!PROBE&&spielKern())h+='<button class="knopf klein'+(ARMIERT===t.id?' an':'')+'" data-sl8-vk="'+ESC(t.id)+'">'+ESC(ARMIERT===t.id?T('tier.wirklich'):fuell(T('tier.verkaufen'),{p:t.preis|0}))+'</button>';h+='<br>'+(t.raub?'<i>'+ESC(T('tier.raub.'+hh(t.id)%3))+'</i><br>':'')}      // WL13: Rabies sagt, warum er für Geraubtes so wenig zahlt
+
  h+='<span class="leise">'+ESC(T('tier.kampf'))+'</span>';if(!t.streifen&&!t.bildFehler)h+='<br><span class="leise">'+ESC(T('tier.bild'))+'</span>';if(MELD)h+='<br><span class="leise">'+ESC(MELD)+'</span>';
  var k=zeigen(c.id,h);if(!k)return true;k.dataset.tier=t.id;k.scrollTop=oben;if(bt5())bt5().an(k);      // dieselbe Karte neu (alle 5 s): Stelle und Knopf bleiben
  [].forEach.call(k.querySelectorAll('[data-ce5]'),function(x){var w=x.getAttribute('data-ce5');if(w===fo)x.focus({preventScroll:true});x.onclick=function(){if(w==='liste'){root.L4ALBUM.auf({art:s.k});return}BLATT[t.id]++;x.focus({preventScroll:true});kaefigKarte(c)}});
  var b=k.querySelector('[data-sl8-vk]');
- if(b)b.onclick=function(){var id=b.getAttribute('data-sl8-vk');if(ARMIERT!==id){ARMIERT=id;kaefigKarte(c);return}ARMIERT='';var kk=spielKern();if(!kk)return;kk.befehl('wfVerkauf',{id:id});MELD=T('tier.verkauft');
+ if(b)b.onclick=function(){var id=b.getAttribute('data-sl8-vk');if(ARMIERT!==id){ARMIERT=id;kaefigKarte(c);return}ARMIERT='';var kk=spielKern();if(!kk)return;kk.befehl('wfVerkauf',{id:id});MELD=T(t.raub?'tier.raub.verkauft':'tier.verkauft');
   LETZT_DATEN=0;setTimeout(function(){MELD=''},6000);kaefigKarte(c)};
  return true}
 function tafelKarte(){var kv=kartEl(),oben=kv&&!kv.hidden&&kv.dataset.id==='sl8-tafel'?kv.scrollTop:0,n=TIERE.length,h='<b>'+ESC(T('tafel.name'))+'</b><br><span class="leise">'+ESC(T('tafel.sub'))+'</span><br>'+ESC(fuell(T('tafel.zahl'),{n:n,k:KAEFIGE.length}))+'<br>';

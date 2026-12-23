@@ -40,6 +40,8 @@ function beuteZeilen(b,t){var Z=[];if(b.ochsen.length)Z.push([t(b.ochsen.length>
 // Zeilen der Einträge „stored“ (wegheim.js): was daheim angekommen ist
 function daheim(e,t){var Z=[];if(e.stall)Z.push([t(e.stall>1?'b.ochsen':'b.ochse'),t('d.stall',{n:e.stall})]);if(e.beast)Z.push([t(e.beast>1?'b.ochsen':'b.ochse'),t('d.beast',{n:e.beast})]);if(e.rabies)Z.push([t(e.rabies>1?'b.ochsen':'b.ochse'),t('d.rabies',{n:e.rabies,g:e.erloes})]);
  if(e.waren)Z.push([t('d.waren'),t('d.stand',{n:e.waren})]);if(e.karren)Z.push([t(e.karren>1?'b.karren.n':'b.karren'),t('d.stand',{n:e.karren})]);if(e.stuecke)Z.push([t('b.stuecke'),t('d.kammer',{n:e.stuecke})]);if(e.gold)Z.push([t('b.gold'),t('d.kasse',{n:e.gold})]);return Z}
+// WL13: Rabies sagt, warum er für geraubte Ochsen so wenig zahlt (leer, wenn er keine gekauft hat)
+function rabiesSagt(e){return e&&e.rabies?tx('rabies.sagt',{g:e.erloes},Math.floor(e.tick/500)):''}
 function neueNotizen(alt,neu){var S={};(alt&&alt.log||[]).forEach(function(e){S[JSON.stringify(e)]=1});return(neu.log||[]).filter(function(e){return !S[JSON.stringify(e)]})}
 // Kommt gerade jemand mit Schwertern zu diesem Versteck? Zeuge, Sammeln, Marsch (Stufe 0 bis 3)
 function gefahr(W,r,tick){if(!W||!r||r.st<LAUERT||r.st>=HEIMWEG)return null;var a=W.modell(r,{tick:tick,nah:NAH}).alarm;return a&&a.st<4?a:null}
@@ -148,9 +150,9 @@ function tafel(X){U.offen='tafel';var e=O.esc,erg=X.erg,N=X.danach,R=X.R,sieg=er
  if(alle)U.heim=null,U.kennt=null;klick(box(H+(alle||N.st>=HEIMWEG?'':knoepfe(!!a,sieg||hat))+knopf('zu',tx('zurueck'),'',alle||N.st>=HEIMWEG||!a&&!sieg&&!hat)),danach);O.sprich(A[0])}
 
 // ── Heimkehr der Bande ──
-function heim(l){U.offen='heim';halt(true);return laden().then(function(){if(U.offen!=='heim')return;var e=O.esc,L=[],E=(M&&M.log||[]).filter(function(x){return x.was==='end'}).pop(),g=TX['g.'+l.grund]?l.grund:'off';
-  (M&&M.log||[]).forEach(function(x){if(x.was==='stored'&&E&&x.tick===E.tick)daheim(x,tx).forEach(function(z){L.push('<li><span>'+e(z[0])+'</span><span>'+e(z[1])+'</span></li>')})});(l.tote||[]).forEach(function(n){L.push('<li class="tot"><span>'+e(tx('tot',{name:n}))+'</span><span>☠</span></li>')});
-  var k=tx('heim.'+g);U.heim=null;klick(box('<b>'+e(k)+'</b><p>'+e(tx('g.'+g))+'</p>'+(L.length?'<ul>'+L.join('')+'</ul>':'')+'<p class="leise">'+e(tx(l.kaempfe===1?'bilanz.1':'bilanz',{k:l.kaempfe,s:l.siege})+(l.heim?' '+tx(l.heim===1?'alle1':'alle',{n:l.heim}):''))+'</p>'+knopf('zu',tx('gut'),'',1)),ende);sag(k);warteBlick()}).catch(function(x){U.heim=null;fehler(x)})}
+function heim(l){U.offen='heim';halt(true);return laden().then(function(){if(U.offen!=='heim')return;var e=O.esc,L=[],RS='',E=(M&&M.log||[]).filter(function(x){return x.was==='end'}).pop(),g=TX['g.'+l.grund]?l.grund:'off';
+  (M&&M.log||[]).forEach(function(x){if(x.was==='stored'&&E&&x.tick===E.tick)daheim(x,tx).forEach(function(z){L.push('<li><span>'+e(z[0])+'</span><span>'+e(z[1])+'</span></li>')});if(x.was==='stored'&&E&&x.tick===E.tick)RS=rabiesSagt(x)||RS});(l.tote||[]).forEach(function(n){L.push('<li class="tot"><span>'+e(tx('tot',{name:n}))+'</span><span>☠</span></li>')});
+  var k=tx('heim.'+g);U.heim=null;klick(box('<b>'+e(k)+'</b><p>'+e(tx('g.'+g))+'</p>'+(L.length?'<ul>'+L.join('')+'</ul>':'')+(RS?'<p><i>'+e(RS)+'</i></p>':'')+'<p class="leise">'+e(tx(l.kaempfe===1?'bilanz.1':'bilanz',{k:l.kaempfe,s:l.siege})+(l.heim?' '+tx(l.heim===1?'alle1':'alle',{n:l.heim}):''))+'</p>'+knopf('zu',tx('gut'),'',1)),ende);sag(k);warteBlick()}).catch(function(x){U.heim=null;fehler(x)})}
 
 // ── Takt: nur solange etwas wartet oder Soldaten unterwegs sind ──
 function warteBlick(){root.clearTimeout(U.uhr);U.uhr=root.setTimeout(blick,BLICK)}
@@ -166,7 +168,7 @@ function meld(m,o){O=o;var alt=M;M=m||null;if(!m)return;if(U.frisch){U.frisch=0;
  if(m.st){U.kennt=m.q}
  else if(m.letzt&&U.kennt===m.letzt.q){U.kennt=null;U.heim=m.letzt}
  // Träger daheim: ein Satz, was angekommen ist
- if(alt)neueNotizen(alt,m).forEach(function(e){if(e.was==='crates')laden().then(function(){sag(tx(!e.n?'kisten.leer':e.daheim?'kisten.daheim':'kisten.auf',{n:e.n,was:e.name}))},function(){});if(!m.st)return;if(e.was==='stored')laden().then(function(){var Z=daheim(e,tx);if(Z.length)sag(tx('traeger',{was:Z.map(function(z){return z[0]+': '+z[1]}).join(' · ')}))},function(){})});
+ if(alt)neueNotizen(alt,m).forEach(function(e){if(e.was==='crates')laden().then(function(){sag(tx(!e.n?'kisten.leer':e.daheim?'kisten.daheim':'kisten.auf',{n:e.n,was:e.name}))},function(){});if(!m.st)return;if(e.was==='stored')laden().then(function(){var Z=daheim(e,tx);if(Z.length)sag(tx('traeger',{was:Z.map(function(z){return z[0]+': '+z[1]}).join(' · ')})+(e.rabies?' '+rabiesSagt(e):''))},function(){})});
  kisten();blick()}
 
 // ══════ Im Kampffenster (kampffenster.js, Modus wegelager) ══════

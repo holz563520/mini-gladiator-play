@@ -41,6 +41,11 @@
     "wf.log.gone": "Nothing to report. Snare insists that is a report.",
     "wf.log.lebend": "{art} caught alive. Snare calls it {name}. It calls Snare nothing printable.",
     "wf.log.beute": "{art} died in the trap: {fleisch} meat to the stores, {gold} gold for the rest.",
-    "wf.log.verkauft": "{name} sold for {preis} gold."
+    "wf.log.verkauft": "{name} sold for {preis} gold.",
+    "wf.log.raub": "{name} sold to Rabies for {preis} gold. The brand cost more than the ox.",
+    "wf.raub.0": "Rabies: Forty percent. That brand on his rump is a signature, and it is not yours.",
+    "wf.raub.1": "Rabies: Forty percent. The other sixty pay for my bad memory when somebody comes asking.",
+    "wf.raub.2": "Rabies: Forty percent. His last owner is looking for him. Loudly, and with relatives.",
+    "wf.raub.verkauft": "Sold. Rabies has already renamed him. The ox raised no objection."
   }
 }

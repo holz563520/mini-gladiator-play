@@ -91,7 +91,7 @@
  "daheim.karren": "Carts for sale at Fenced Goods: {n}",
  "daheim.stall": "Oxen in the stable: {n}",
  "daheim.beast": "Oxen in the Beastrium: {n}",
- "daheim.rabies": "No room for oxen: {n}. Rabies paid {g} gold and promised nothing.",
+ "daheim.rabies": "No room for oxen: {n}. Rabies paid {g} gold: “They are branded. I am the one who gets asked.”",
  "filter": "Who to report",
  "filter.satz": "The rest may pass, and never know.",
  "f.1": "Walkers",

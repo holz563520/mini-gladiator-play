@@ -10,6 +10,8 @@
 //    wächst dort nach `nachwachsen` Spieltagen nach.
 // 2) Hauptkern: Fallenbrett an der Zwingerkarte (Bestand im Gebiet, Fallen stellen und heben, Automatik, Schonung, gefangene Tiere verkaufen, Bericht).
 // MV7a: alle 20 Rinderrassen aus stier.js kommen lebend (kaefigT6b), wohnen im Beastrium oder im Stall (ochsenstall.js); wer eine Fuhre zieht, wird nicht verkauft.
+// WL13: Geraubte Ochsen (Eintrag raub:1, gesetzt von wegheim.js) kauft Rabies nur für raubProzent des Zwingerpreises (ankauf); preis bleibt der volle Zwingerpreis, danach rechnen auch die Orte (tierhandel.js).
+// Ochsen aus Überfällen vor WL13 tragen kein Zeichen und bringen den vollen Preis. Notausschalter ?wl13=0.
 // Kosten (Regel 14): Gebiet fest 3 × 3 Kartenstücke um den Zwinger, unabhängig von der Weltgröße. Kartenstücke aus dem Fenster des Weltstroms, sonst einmal aus der
 // Erde gerechnet und gemerkt (höchstens 9, eins je 20 Ticks vorgewärmt); Bestand zählen = entstehen() der 9 Stücke, nur einmal je Spieltag und auf Nachfrage.
 // Kerne: Weltkern (Regel 13), Hauptkern nur Anzeige. Nichts wird bewegt (Tiere bewegen sich nur im Sichtbereich, T2), nichts gezeichnet (Fallen ohne Bild).
@@ -70,6 +72,9 @@ function chance(s,t){var d=D(),c=(d.chance[s.gruppe]==null?40:d.chance[s.gruppe]
  return c<d.min?d.min:c>d.max?d.max:c}
 function stufe(t){var v=Math.floor(((t.w[0]|0)+(t.w[3]|0))*6/200);return v<0?0:v>6?6:v}
 function preis(t,A){var s=A[t.wa];return (s?s.lebend|0:1)*D().lebendGold+(t.stufe|0)*D().lebendGold}
+var WL13=!(root.location&&/[?&]wl13=0(?![0-9])/.test(root.location.search||''));
+// Was Rabies für dieses Tier zahlt
+function ankauf(t,A){var p=preis(t,A),q=D().raubProzent;return WL13&&t.raub&&q!=null?Math.max(1,Math.round(p*q/100)):p}
 function name(seed){var N=D().namen,h=mix(seed);return N.vorn[h%N.vorn.length]+' '+N.hinten[(h>>>8)%N.hinten.length]}
 function frei(W){return D().maxGefangen-W.tiere.length}
 // Tag auflösen: jede Falle einmal, dann sind alle Fallen verbraucht
@@ -114,10 +119,10 @@ function schritt(z){var a=z.gla;if(AUS||!a||!a.platz||!a.zg)return;var W=F(a);
 function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var W=F(a),A=arten();
  if(art==='wfAuto'){W.auto=w.auto;W.schon=w.schon;a.zaehler++;return}
  if(art==='wfVerkauf'){var i=-1;for(var j=0;j<W.tiere.length;j++)if(W.tiere[j].id===w.id)i=j;
-  if(i<0){log(a,W,{tag:tagVon(z),vk:1,ok:0,grund:'gone'});return}var t=W.tiere[i],p=preis(t,A),ost=z.ost&&z.ost.t;
+  if(i<0){log(a,W,{tag:tagVon(z),vk:1,ok:0,grund:'gone'});return}var t=W.tiere[i],p=ankauf(t,A),ost=z.ost&&z.ost.t;
   if(ost&&ost[t.id]&&ost[t.id].k>0){log(a,W,{tag:tagVon(z),vk:1,ok:0,grund:'away',name:t.name});return}      // MV7a: zieht gerade eine Fuhre
   W.tiere.splice(i,1);if(ALB())ALB().fort(z,t);if(ost)delete ost[t.id];gold(z).gold+=p;z.bau.zaehler=(z.bau.zaehler|0)+1;W.verkauft++;
-  log(a,W,{tag:tagVon(z),vk:1,ok:1,name:t.name,art:t.wa,preis:p});return}
+  var mv={tag:tagVon(z),vk:1,ok:1,name:t.name,art:t.wa,preis:p};if(WL13&&t.raub)mv.raub=1;log(a,W,mv);return}
  if(art==='wfFalle'){var m={tag:tagVon(z),falle:1,art:w.art,ok:0};
   if(!a.zg){m.grund='no_kennels';log(a,W,m);return}if(!A[w.art]){m.grund='gone';log(a,W,m);return}
   var at=W.fallen.indexOf(w.art);
@@ -125,7 +130,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var W=F(a),A=ar
   if(at>=0)return;if(W.fallen.length>=MAX_FALLEN){m.grund='max';log(a,W,m);return}
   var b=gold(z);if(b.gold<D().falle){m.grund='no_gold';log(a,W,m);return}
   b.gold-=D().falle;b.zaehler=(b.zaehler|0)+1;W.fallen.push(w.art);a.zaehler++}}
-function abdruck(W,f){if(!W)return;f(W.tag);f(W.n);f(W.nr);f(W.auto);f(W.schon);f(W.verkauft);f(W.gold);f(W.fallen.length);W.fallen.forEach(f);f(W.tiere.length);W.tiere.forEach(function(t){f(t.seed);f(t.wa);f(t.stufe)})}
+function abdruck(W,f){if(!W)return;f(W.tag);f(W.n);f(W.nr);f(W.auto);f(W.schon);f(W.verkauft);f(W.gold);f(W.fallen.length);W.fallen.forEach(f);f(W.tiere.length);W.tiere.forEach(function(t){f(t.seed);f(t.wa);f(t.stufe);if(t.raub)f(13)})}
 function stand(W){return W?JSON.parse(JSON.stringify({format:STAND,tag:W.tag,fallen:W.fallen,auto:W.auto,schon:W.schon,tiere:W.tiere,log:W.log,n:W.n,nr:W.nr,verkauft:W.verkauft,gold:W.gold})):null}
 function istT(t){return !!t&&txt(t.id,40)&&!!t.id&&txt(t.art,12)&&ganz(t.wa,0,63)&&txt(t.name,40)&&ganz(t.seed,1,4294967295)&&ganz(t.stufe,0,6)&&t.gefangen===1}
 function ausStand(d){if(d==null)return null;if(!d||d.format!==STAND||!ganz(d.tag,-1,1e9)||!Array.isArray(d.fallen)||d.fallen.length>MAX_FALLEN||!d.fallen.every(function(v){return ganz(v,0,63)})||
@@ -140,7 +145,7 @@ function daten(z){var a=z.gla;if(AUS||!a||!a.platz)return null;var W=a.wf||neu()
   L.push({art:i,id:s.id,name:s.name,gruppe:s.gruppe,n:T.length,leit:T.filter(function(t){return t.leit}).length,kaefig:kaefigArt(s),lebend:!!kaefigArt(s),schon:T.length<d.schon,
    chance:T.length?Math.round(T.reduce(function(q,t){return q+chance(s,t)},0)/T.length):0,falle:W.fallen.indexOf(i)>=0,beute:s.beute})});
  return JSON.parse(JSON.stringify({tag:tagVon(z),zwinger:!!a.zg,gebiet:gebiet(a).length,fehlt:B.fehlt,arten:L,fallen:W.fallen,auto:W.auto,schon:W.schon,
-  tiere:W.tiere.map(function(t){var o=z.ost&&z.ost.t[t.id],q=A[t.wa]&&A[t.wa].quelle,e={id:t.id,art:t.art,wa:t.wa,waName:A[t.wa]?A[t.wa].name:'?',name:t.name,stufe:t.stufe,preis:preis(t,A),tag:t.tag};if(t.weib===0||t.weib===1)e.weib=t.weib;if(t.rasse)e.rasse=t.rasse;      // CE1
+  tiere:W.tiere.map(function(t){var o=z.ost&&z.ost.t[t.id],q=A[t.wa]&&A[t.wa].quelle,e={id:t.id,art:t.art,wa:t.wa,waName:A[t.wa]?A[t.wa].name:'?',name:t.name,stufe:t.stufe,preis:ankauf(t,A),tag:t.tag};if(WL13&&t.raub){e.raub=1;e.wert=preis(t,A)}if(t.weib===0||t.weib===1)e.weib=t.weib;if(t.rasse)e.rasse=t.rasse;      // CE1
    if(q&&q.datei==='stier.js'){e.rasse=q.rasse;if(o&&o.f)e.form='ox'}if(o&&o.k)e.wo='road';else if(o&&o.o===1)e.wo='stall';return e}),      // MV7a: Rasse, Form und Wohnort der Rinder
   log:W.log.map(function(m){var o=Object.assign({},m);o.artName=A[m.art]?A[m.art].name:'';return o}),gold:z.bau?z.bau.gold:0,falle:d.falle,max:d.maxGefangen,schonMin:d.schon,n:W.n,verkauft:W.verkauft}))}
 
@@ -148,7 +153,7 @@ function daten(z){var a=z.gla;if(AUS||!a||!a.platz)return null;var W=a.wf||neu()
 var UI={T:null,L:null,D:null,arm:''};
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
 function laden(json){if(UI.L)return UI.L;return UI.L=json('sprache/wildfang-en.json').then(function(d){UI.T=d.texte;return true},function(x){UI.L=null;throw x})}
-function zeile(m){var a=m.artName||'?';if(m.vk)return m.ok?tx('wf.log.verkauft',{name:m.name,preis:m.preis}):tx(m.grund==='away'?'wf.log.away':'wf.log.gone',{name:m.name||'?'});
+function zeile(m){var a=m.artName||'?';if(m.vk)return m.ok?tx(m.raub?'wf.log.raub':'wf.log.verkauft',{name:m.name,preis:m.preis}):tx(m.grund==='away'?'wf.log.away':'wf.log.gone',{name:m.name||'?'});
  if(m.falle)return tx('wf.grund.'+m.grund,{art:a});
  if(!m.ok)return tx('wf.log.'+m.grund,{art:a,n:m.n|0,c:m.c|0});
  if(m.lebend)return tx('wf.log.lebend',{art:a,name:m.name});
@@ -169,18 +174,18 @@ function malen(o){var e=o.el,esc=o.esc,D0=UI.D,h='<b>'+esc(tx('wf.titel'))+'</b>
  h+='<button class="knopf klein'+(D0.auto?' an':'')+'" id="wfAuto">'+esc(tx(D0.auto?'wf.auto.an':'wf.auto.aus'))+'</button> <button class="knopf klein'+(D0.schon?' an':'')+'" id="wfSchon">'+esc(tx(D0.schon?'wf.schon.an':'wf.schon.aus'))+'</button><br>';
  h+='<b>'+esc(tx('wf.gefangen',{n:D0.tiere.length,max:D0.max}))+'</b><br>';
  if(!D0.tiere.length)h+='<span class="leise">'+esc(tx('wf.keine'))+'</span><br>';
- D0.tiere.forEach(function(t){var arm=UI.arm===t.id;h+=esc(tx('wf.tier',{name:t.name,art:t.waName,stufe:t.stufe}))+' <button class="knopf klein'+(arm?' an':'')+'" data-wf-vk="'+esc(t.id)+'">'+esc(tx(arm?'wf.wirklich':'wf.verkaufen',{preis:t.preis}))+'</button><br>'});
+ D0.tiere.forEach(function(t){var arm=UI.arm===t.id;h+=esc(tx('wf.tier',{name:t.name,art:t.waName,stufe:t.stufe}))+' <button class="knopf klein'+(arm?' an':'')+'" data-wf-vk="'+esc(t.id)+'">'+esc(tx(arm?'wf.wirklich':'wf.verkaufen',{preis:t.preis}))+'</button><br>'+(arm&&t.raub?'<span class="leise">'+esc(tx('wf.raub.'+String(t.id).replace(/\D/g,'')%3))+'</span><br>':'')});
  if(D0.log.length){h+='<b>'+esc(tx('wf.bericht'))+'</b><br>';D0.log.slice(-5).reverse().forEach(function(m){h+='<span class="'+(m.ok?'leise':'schlecht')+'">'+esc(tx('wf.tag',{t:m.tag+1})+' '+zeile(m))+'</span><br>'})}
  h+='<span class="leise">'+esc(tx('wf.regel'))+'</span><br><button class="knopf klein" id="wfZu">'+esc(tx('wf.zurueck'))+'</button>';e.innerHTML=h;
  var neu=function(){setTimeout(function(){if(o.angetippt()==='wildfang')brett(o)},250)};
  Array.prototype.forEach.call(e.querySelectorAll('[data-wf-setz]'),function(b){b.onclick=function(){o.kern.befehl('wfFalle',{art:+b.getAttribute('data-wf-setz'),an:1});o.info(tx('wf.gesetzt'));neu()}});
  Array.prototype.forEach.call(e.querySelectorAll('[data-wf-weg]'),function(b){b.onclick=function(){o.kern.befehl('wfFalle',{art:+b.getAttribute('data-wf-weg'),an:0});neu()}});
- Array.prototype.forEach.call(e.querySelectorAll('[data-wf-vk]'),function(b){b.onclick=function(){var id=b.getAttribute('data-wf-vk');if(UI.arm!==id){UI.arm=id;malen(o);return}UI.arm='';o.kern.befehl('wfVerkauf',{id:id});o.info(tx('wf.verkauft'));neu()}});
+ Array.prototype.forEach.call(e.querySelectorAll('[data-wf-vk]'),function(b){b.onclick=function(){var id=b.getAttribute('data-wf-vk');if(UI.arm!==id){UI.arm=id;malen(o);return}UI.arm='';o.kern.befehl('wfVerkauf',{id:id});var g=D0.tiere.filter(function(t){return t.id===id})[0];o.info(tx(g&&g.raub?'wf.raub.verkauft':'wf.verkauft'));neu()}});
  e.querySelector('#wfAuto').onclick=function(){o.kern.befehl('wfAuto',{auto:D0.auto?0:1,schon:D0.schon});neu()};
  e.querySelector('#wfSchon').onclick=function(){o.kern.befehl('wfAuto',{auto:D0.auto,schon:D0.schon?0:1});neu()};
  e.querySelector('#wfZu').onclick=function(){UI.arm='';o.zurueck()}}
 
 var WF={AUS:AUS,ARTEN:ARTEN,neu:neu,schritt:schritt,befehl:befehl,abdruck:abdruck,stand:stand,ausStand:ausStand,kurz:kurz,daten:daten,bestand:bestand,gebiet:gebiet,chance:chance,stufe:stufe,
- preis:preis,kaefigArt:kaefigArt,einsperren:einsperren,setzeDaten:setzeDaten,D:D,laden:laden,tx:tx,brett:brett,zeile:zeile,_ui:UI,_cache:C,MAX_FALLEN:MAX_FALLEN};
+ preis:preis,ankauf:ankauf,kaefigArt:kaefigArt,einsperren:einsperren,setzeDaten:setzeDaten,D:D,laden:laden,tx:tx,brett:brett,zeile:zeile,_ui:UI,_cache:C,MAX_FALLEN:MAX_FALLEN};
 if(typeof module!=='undefined'&&module.exports)module.exports=WF;else root.AT3WILDFANG=WF;
 })(typeof self!=='undefined'?self:this);

@@ -1,6 +1,6 @@
 // WAS DIE DATEI TUT: Beute ins Lager (AT3 Schritt WL9, WEGELAGERER_FAHRPLAN.md): räumt ein, was Träger oder die heimkehrende Bande am Tor abliefern (z.gla.wl.depot aus wegelager.js, WL3).
 //   Waren und Karren → Lagerhaus als Beute (Stand Fenced Goods) zum Hehlerwert (hehlerProzent vom Marktwert, wie beim Überfall über Deal with it) · Ausrüstung → Waffenkammer · Gold → Kasse
-//   Ochsen → Stall oder Beastrium über heimbringen.js (TF3b), schon verschnitten; ist kein Platz oder kein Zwinger da, kauft Rabies zum Zwingerpreis (Regel 24: erbeutet, nie gekauft)
+//   Ochsen → Stall oder Beastrium über heimbringen.js (TF3b), schon verschnitten; ist kein Platz oder kein Zwinger da, kauft Rabies für 40 % vom Zwingerpreis (WL13, wildfang.js raubProzent); auch im Stall behalten sie das Zeichen raub (Regel 24: erbeutet, nie gekauft)
 // Nichts doppelt, nichts verloren: Alles liegt immer an genau einer Stelle. Jeder Posten wird erst gebucht und im selben Zug vom Tor genommen, alles innerhalb eines Ticks, also nie halb gespeichert.
 // Was keinen Platz findet (Lagerhaus voll, keine Waffenkammer), bleibt am Tor liegen; wegelager.js versucht es jede Spielstunde wieder. Kein eigener Spielstand, alte Stände mit Beute am Tor werden eingeräumt.
 //   raeume(z, W) → null (nichts zu tun oder nichts ging) oder {waren, wert, stuecke, gold, karren, stall, beast, rabies, erloes, rest}; rest 1 = am Tor liegt noch etwas
@@ -38,7 +38,7 @@ function tierBereit(){var H=HEIM(),W=WF(),O=OST();if(!H||H.AUS||!W||W.AUS||!O||!
 function ochsen(z,v,R){if(!v.ochsen.length||!tierBereit())return;var a=z.gla;
  v.ochsen=v.ochsen.filter(function(o,i){var nr=artNr(o.sorte);if(nr<0)return true;
   // Kennung nur für Name und Anlage (heimbringen.js): fest aus Welt, Zeit und Reihe, je Ochse eine andere
-  var id=mix((z.wg?z.wg.seed:z.seed)^mix(z.tick+1)^Math.imul(R.stall+R.beast+R.rabies+i+1,0x9e3779b1)),b=HEIM().bringe(z,{id:id,art:nr,sorte:o.sorte,name:o.name,klasse:'rind',stufe:OCHSE.stufe,hp:OCHSE.hp,w:OCHSE.w.slice()});if(!b)return true;
+  var id=mix((z.wg?z.wg.seed:z.seed)^mix(z.tick+1)^Math.imul(R.stall+R.beast+R.rabies+i+1,0x9e3779b1)),b=HEIM().bringe(z,{id:id,art:nr,sorte:o.sorte,name:o.name,klasse:'rind',raub:1,stufe:OCHSE.stufe,hp:OCHSE.hp,w:OCHSE.w.slice()});if(!b)return true;
   if(b.wo==='rabies'){R.rabies++;R.erloes+=b.gold;return false}
   var T=a.wf.tiere,t=T[T.length-1];t.her=[Math.floor(a.sx/64),Math.floor(a.sy/64)];if(o.schnitt)OST().verschnitten(z,t.id);if(b.wo==='stall')R.stall++;else R.beast++;return false})}
 
