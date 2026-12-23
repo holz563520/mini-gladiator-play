@@ -8,6 +8,12 @@
  "hahn.malay": {"fakten": [
   {"t": "Reached England by 1830, and his blood runs in many of the old show breeds. None of them ever writes.", "q": "https://extension.illinois.edu/history-breeds"}
  ]},
+ "hahn.thai": {"fakten": [
+  {"t": "The Thai standard lists over 40 varieties of him. The one you are facing is always the wrong one.", "q": "https://www.feathersite.com/Poultry/Games/Thai/BRKThaiGame.html"}
+ ]},
+ "hahn.ganoi": {"fakten": [
+  {"t": "Known in Vietnam for his fights, and loved for his firm, crispy skin. He has every reason to keep winning.", "q": "https://vietnamscience.vjst.vn/index.php/vjste/article/download/334/320/1306"}
+ ]},
  "hahn.oegame": {"fakten": [
   {"t": "When England banned cockfighting in 1835, his owners entered him in beauty contests instead. He tried to kill the judge.", "q": "https://extension.illinois.edu/history-breeds"}
  ]},
@@ -19,6 +25,9 @@
  ]},
  "hahn.sumatra": {"fakten": [
   {"t": "An excellent flier, so his run needs a roof. The arena has none. The front row has been told.", "q": "https://practicalselfreliance.com/ornamental-chicken-breeds/"}
+ ]},
+ "hahn.indiogigante": {"fakten": [
+  {"t": "Measured lying flat, from claw to beak, with an approved ruler. The undertaker does it the same way.", "q": "https://www.canalrural.com.br/programas/conheca-voodoo-maior-galo-mundo-69251/"}
  ]},
  "hahn.brahma": {"fakten": [
   {"t": "Nine of them were once sent to Queen Victoria as a gift. Nobody has ever sent us nine of anything.", "q": "https://www.hgtv.com/vertical/outdoors/gardens/animals-and-wildlife/45-heritage-chicken-breeds-pictures"}
@@ -98,8 +107,32 @@
  "hahn.redjungle": {"fakten": [
   {"t": "So skittish that locking him up is close to impossible. Count him twice a day, and lie about the second time.", "q": "https://practicalselfreliance.com/ornamental-chicken-breeds/"}
  ]},
+ "hahn.greyjungle": {"fakten": [
+  {"t": "You can tell him from his red cousin by the rump, which has no long plumes. He would prefer another method.", "q": "https://www.bnhs.org/public/hornbill_pdf/1700205299.pdf"}
+ ]},
+ "hahn.greenjungle": {"fakten": [
+  {"t": "Has one throat wattle where a farm cock has two, and passes it on to every half-breed he fathers. No denying anything.", "q": "https://bioone.org/journals/bulletin-of-the-british-ornithologists-club/volume-139/issue-4/bboc.v139i4.2019.a9/Various-Gallus-varius-hybrids--variation-in-junglefowl-hybrids-and/10.25226/bboc.v139i4.2019.a9.full"}
+ ]},
+ "hahn.icelandic": {"fakten": [
+  {"t": "For centuries he was the only chicken breed on his island. He won every beauty contest, and came last in all of them.", "q": "https://www.fondazioneslowfood.com/en/slow-food-presidia/settlers-icelandic-hen/"}
+ ]},
  "hahn.fayoumi": {"fakten": [
   {"t": "A bird to look at, not to touch. He keeps his distance from people, which puts him ahead of most gladiators.", "q": "https://practicalselfreliance.com/ornamental-chicken-breeds/"}
+ ]},
+ "hahn.koshamo": {"fakten": [
+  {"t": "Experts insist that he must never be called a Shamo bantam. So does he, and he starts at the ankles.", "q": "https://www.poultryclub.org/breeds/chickens/asian-hard-feather/ko-shamo/"}
+ ]},
+ "hahn.yamato": {"fakten": [
+  {"t": "The largest of the small Shamo breeds. That is like being the most sober man in the tavern.", "q": "https://www.poultryclub.org/breeds/chickens/asian-hard-feather/yamato-gunkei/"}
+ ]},
+ "hahn.tuzo": {"fakten": [
+  {"t": "Oriental blood, bred in America and Europe, made official in Germany in 1983. The paperwork weighs more than he does.", "q": "https://www.poultryclub.org/breeds/chickens/asian-hard-feather/tuzo/"}
+ ]},
+ "hahn.nankinshamo": {"fakten": [
+  {"t": "Slimmer, more elegant and longer in the tail than the Ko Shamo. He mentions it at every family funeral.", "q": "https://www.poultryclub.org/breeds/chickens/asian-hard-feather/nankin-shamo/"}
+ ]},
+ "hahn.yakido": {"fakten": [
+  {"t": "Created around 1850, and shown as a bantam to this day. Nobody asked the man he kicked.", "q": "https://www.poultryclub.org/breeds/chickens/asian-hard-feather/yakido/"}
  ]},
  "hahn.bruges": {"fakten": [
   {"t": "Lost his job when fighting was banned. By 2010 only about 200 were left. The fighting had never managed that.", "q": "https://greenfirefarms.com/bruges_fighter.html"}
@@ -107,11 +140,26 @@
  "hahn.liege": {"fakten": [
   {"t": "Has feet about the size of a turkey's. You will hear him coming. It will not help.", "q": "https://greenfirefarms.com/liege_fighter.html"}
  ]},
+ "hahn.spanishgame": {"fakten": [
+  {"t": "One theory says Phoenicians and Carthaginians brought him to Spain 3,000 years ago. Carthage is gone. He is not.", "q": "https://www.mapa.gob.es/fr/ganaderia/temas/zootecnia/razas-ganaderas/razas/catalogo-razas/aviar/combatiente-espanol"}
+ ]},
+ "hahn.kraienkoppe": {"fakten": [
+  {"t": "Comes from the border. The Germans call him Kraienkoppe, the Dutch call him Twentse. He comes to neither.", "q": "https://www.poultryclub.org/breeds/chickens/rare-soft-feather-light/kraienkoppe/"}
+ ]},
  "hahn.northfrench": {"fakten": [
   {"t": "The locals call him the pheasant cock. No pheasant has been brave enough to object.", "q": "https://backyardpoultry.iamcountryside.com/chickens-101/more-continental-poultry-breeds/"}
  ]},
+ "hahn.malgache": {"fakten": [
+  {"t": "The hens are first-class sitters and attentive mothers. He is told about the children when they are old enough to fight.", "q": "https://www.feathersite.com/Poultry/Games/BRKMadGame.html"}
+ ]},
+ "hahn.pama": {"fakten": [
+  {"t": "Goes by three names: Burmese, Pama and Rangoon Game. His creditors know all three.", "q": "https://www.feathersite.com/Poultry/Games/Burm/BRKBurmGame.html"}
+ ]},
  "hahn.pelung": {"fakten": [
   {"t": "His name probably comes from a word for a crow you can hear from far away. Far away is the best place to hear it.", "q": "https://www.degruyterbrill.com/document/doi/10.1515/opag-2022-0220/html?lang=de"}
+ ]},
+ "hahn.americangame": {"fakten": [
+  {"t": "His people call a young one a stag and an older one a cock. Most of them never need the second word.", "q": "https://feathersite.com/Poultry/Games/BRKAmerGame.html"}
  ]},
  "hahn.satsuma": {"fakten": [
   {"t": "When he gets excited, his tail opens like a fan. The ladies clap. You should already be running.", "q": "https://www.angrin.tlri.gov.tw/apec2003/Chapter3JpChicken.pdf"}
@@ -124,6 +172,12 @@
  ]},
  "hahn.koeyoshi": {"fakten": [
   {"t": "Crows for about 15 seconds in a deep, low voice. It sounds like a door in a house where somebody died.", "q": "https://www.angrin.tlri.gov.tw/apec2003/Chapter3JpChicken.pdf"}
+ ]},
+ "hahn.bergcrower": {"fakten": [
+  {"t": "Legend says his crow led a starving count out of the forest. The count bought him on the spot. Gratitude comes with a cage.", "q": "https://www.g-e-h.de/geh-gefl/kraeher.htm"}
+ ]},
+ "hahn.drenica": {"fakten": [
+  {"t": "Birds much like him are traced back to around 1600. The first complaint about the noise should be from the same week.", "q": "https://sugarfeatherfarm.squarespace.com/blog/sanjacks"}
  ]},
  "hahn.bresse": {"fakten": [{"t": "In 1591 the town of Bourg thanked a marquis for a won battle with two dozen fat chickens. Nobody thanked the chickens.", "q": "https://www.connexionfrance.com/magazine/bresse-chickens-still-top-of-the-pecking-order/464483"}]},
  "hahn.lafleche": {"fakten": [{"t": "Shipped to America in the 1850s and soon dropped again for being too delicate. He has been making up for it ever since.", "q": "https://livestockconservancy.org/heritage-breeds/heritage-breeds-list/la-fleche-chicken/"}]},
