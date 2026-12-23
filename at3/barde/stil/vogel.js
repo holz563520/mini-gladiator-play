@@ -3,7 +3,7 @@
 // Ablauf fest an acht Zeilen: 0–1 Vogel kreist, 2 er landet auf „arm“, 3 er gurrt, 4–5 (Refrain) er singt die Melodie drei Oktaven höher mit, danach zwei Takte ohne Gesang (Triller, Biss, Kauen, Schlucken), 6 fast stumm, 7 der große Schluss.
 // In melodien.json unter band freiwillig: "laute", "harfe", "trommel", "chor", "vogel", "biss" (Anteile, sonst 1). Hier darf es zwitschern, es ist ein Vogel. Gleicher Seed, gleicher Ton. Keine Aufnahmen, alles gerechnet.
 'use strict';
-if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=927ebab4');
+if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=49d398c4');
 (()=>{
  const {zufall,rassel,dumpf,stampf}=self.AT3STIL.shanty.teile,{sin,exp,min,max,floor,round,PI,abs}=Math,hz=m=>440*2**((m-69)/12);
 
@@ -148,5 +148,5 @@ if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=927ebab4
   for(const w of ['T','G','D']){spiel[w].sort((x,y)=>x[0]-y[0]);mund[w].sort((x,y)=>x[0]-y[0]);}ketteS.sort((x,y)=>x[0]-y[0]);
   return {mix,spiel,kette:ketteS,mund};
  }
- self.AT3STIL.vogel={band};
+ self.AT3STIL.vogel={band,teile:{knack,kau,schluck}};      // teile: Kauen und Knacken auch für stil/sausagetango.js
 })();

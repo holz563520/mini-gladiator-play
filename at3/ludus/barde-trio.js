@@ -73,15 +73,15 @@ function spielt(w){var H=root.L4BARDEHAENDE,o={};if(H)return H.spielt(w);for(var
 function ersatz(w){w=w||{};var k=['drehleier','leier','rahmentrommel','floete'].filter(function(n){return w[n]}).join();if(!ERSATZ)return false;if(k!==WEG){WEG=k;ERSATZ.img=ersatzMalen(w);ERSATZ._zi=null;ERSATZ._zq=null;L4.neuStelle('bd11-ersatz');L4.neuStelle({x:TUCH.x,y:TUCH.y,w:TUCH.w,h:TUCH.h})}return true}
 function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-ort.y,vorn=wer==='G',I=this;
  this.wer=wer;this.ort=ort;this.mess={bilder:0,ms:0,max:0};this.bogen=null;
- var Z={n:'sitzen',t:0,d:0},E=['sitzen',0],ART=0,HA=null,SZENE=null,SB_=null,MUND=0,MT=-1e9,ST=-1e9,SA=600,HAND=0,TAKT=0,AUSSEN=-1e9,NAECHST=0,SPRICHT=-1e9,LETZT={};
+ var Z={n:'sitzen',t:0,d:0},E=['sitzen',0],ART=0,HA=null,SZENE=null,SB_=null,TIEFER=0,MUND=0,MT=-1e9,ST=-1e9,SA=600,HAND=0,TAKT=0,AUSSEN=-1e9,NAECHST=0,SPRICHT=-1e9,LETZT={};
  // ── Kette ── Seilrechnung wie bei Tullius; der Boden steigt zum Pfahl hin an
  var KX=new Float32Array(N),KY=new Float32Array(N),AX=new Float32Array(N),AY=new Float32Array(N),KT=0,RUHE=0,STOSS=0,KBILD=null,KOX=0,KOY=0,FERTIG=false,BO=new Float32Array(N);
  for(var b=0;b<N;b++){var bu=b/(N-1);BO[b]=vorn?Math.min(2,-7+bu*22)+(b%3)*.4:Math.min(1,3-bu*2)+(b%3)*.3}
  function neu(ax,ay){for(var i=0;i<N;i++){var u=i/(N-1);KX[i]=AX[i]=rx+(ax-rx)*u;KY[i]=AY[i]=Math.min(BO[i],ry+(ay-ry)*u+Math.sin(u*3.14)*16)}RUHE=0;FERTIG=false}
  function schritt(ax,ay){var e=N-1,i,k,dx,dy,d,z,weit=0;if(Math.abs(KX[e]-ax)>.01||Math.abs(KY[e]-ay)>.01||STOSS){RUHE=0;FERTIG=false}else if(RUHE>12)return;
-  for(i=1;i<e;i++){dx=KX[i]-AX[i];dy=KY[i]-AY[i];weit=Math.max(weit,Math.abs(dx),Math.abs(dy));AX[i]=KX[i];AY[i]=KY[i];dx=Math.max(-1.4,Math.min(1.4,dx));dy=Math.max(-1.4,Math.min(1.4,dy));KX[i]+=dx*(KY[i]>=BO[i]-.1?.5:.95);KY[i]+=dy*.95+.17;if(STOSS&&i>e-5)KY[i]-=STOSS*(i-e+5)*.3}STOSS=0;RUHE=weit<.2?RUHE+1:0;
+  for(i=1;i<e;i++){dx=KX[i]-AX[i];dy=KY[i]-AY[i];weit=Math.max(weit,Math.abs(dx),Math.abs(dy));AX[i]=KX[i];AY[i]=KY[i];dx=Math.max(-1.4,Math.min(1.4,dx));dy=Math.max(-1.4,Math.min(1.4,dy));KX[i]+=dx*(KY[i]>=BO[i]+TIEFER*i/e-.1?.5:.95);KY[i]+=dy*.95+.17;if(STOSS&&i>e-5)KY[i]-=STOSS*(i-e+5)*.3}STOSS=0;RUHE=weit<.2?RUHE+1:0;
   for(k=0;k<14;k++){var zug=0;KX[0]=rx;KY[0]=ry;KX[e]=ax;KY[e]=ay;for(i=0;i<e;i++){dx=KX[i+1]-KX[i];dy=KY[i+1]-KY[i];d=Math.sqrt(dx*dx+dy*dy)||1;if(d<=GLIED)continue;if(d-GLIED>zug)zug=d-GLIED;z=(d-GLIED)/d*.5;if(i){KX[i]+=dx*z;KY[i]+=dy*z}if(i+1<e){KX[i+1]-=dx*z;KY[i+1]-=dy*z}}
-   for(i=1;i<e;i++)if(KY[i]>BO[i])KY[i]=BO[i];if(zug<.02)break}
+   for(i=1;i<e;i++){z=BO[i]+TIEFER*i/e;if(KY[i]>z)KY[i]=z}if(zug<.02)break}
   KX[0]=rx;KY[0]=ry;KX[e]=ax;KY[e]=ay}
  function glieder(g,x,y){for(var i=0;i<N-1;i++){var dx=KX[i+1]-KX[i],dy=KY[i+1]-KY[i],q=Math.abs(dx)>1.6*Math.abs(dy)?0:Math.abs(dy)>1.6*Math.abs(dx)?1:dx*dy>0?2:3;g.drawImage(KB,(q*2+(i&1))*10,vorn?0:10,10,10,x+(KX[i]+KX[i+1])/2-2.5,y+(KY[i]+KY[i+1])/2-2.5,5,5)}}
  function kette(g,t,ax,ay){var i,n;if(!KT||t<KT||t-KT>1500){if(!KT||t<KT)neu(ax,ay);for(i=0;i<60;i++)schritt(ax,ay);KT=t}else{n=Math.min(4,Math.floor((t-KT)/16.7));if(n){for(i=0;i<n;i++)schritt(ax,ay);KT=t-Math.min(16,(t-KT)-n*16.7)}}
@@ -108,10 +108,10 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
   if(zf()<.62){setze('schlafen');return}if(!still){if(zf()<.5){setze('meckern');sage(spruch('meckern'),4000)}else sage(spruch('sitzen'),3400)}}
  function mundJetzt(t,n){if(t-MT<700)return MUND;if(n==='singen')return[.9,.3,.7,0,.8,.4,0,.6][Math.floor(t/150)%8];if(t<SPRICHT)return[.7,0,.4,.8,0,.5][Math.floor(t/120)%6];return 0}
  function schlagJetzt(t){var a=t-ST,h=HAND,p=SA;if(a>2200){p=600;a=(t-TAKT)%600;h=Math.floor((t-TAKT)/600)&1}return a<Math.min(170,p*.4)?h*2+1:(h^1)*2}      // getroffen, dann holt die andere Hand aus
- this.szene=function(f){SZENE=f||null};      // Lied mit eigener Szene (barde-vogel.js): f(E, Mundbild) setzt E und gibt es zurück oder null, siehe barde.js. Gibt f stattdessen einen eigenen Bogen zurück {bogen, col, p, …} (barde-bowlblues.js), gilt E dort
+ this.szene=function(f){SZENE=f||null;SB_=null};      // Lied mit eigener Szene (barde-vogel.js): f(E, Mundbild) setzt E und gibt es zurück oder null, siehe barde.js. Mit eigenem Bogen (barde-bowlblues.js, barde-sausagetango.js) gibt f ihn zurück: {bogen, col, p, …}, dazu dx, dy (steht neben seinem Platz) und boden (so viel tiefer liegt die Kette an seinem Fuß)
  this.haende=function(h){HA=h||null;SART=-1};      // BD20: Bogen mit dem neuen Instrument, null = gewohnt
  function bildNr(){var k=(SB_||HA||DATEN).col[E[0]];return k[0]+Math.min(k[1]-1,E[1])}
- function figurMalen(g,x,y){var d=SB_||HA||DATEN[wer],s=DATEN.sk,i=bildNr(),w=d.cw,h=d.ch,sp=DATEN.spalten;g.drawImage(SB_?SB_.bogen:HA?HA.bogen:I.bogen,(i%sp)*w*s,Math.floor(i/sp)*h*s,w*s,h*s,x-d.ax,y-d.ay,w,h)}
+ function figurMalen(g,x,y){var d=SB_||HA||DATEN[wer],s=DATEN.sk,i=bildNr(),w=d.cw,h=d.ch,sp=SB_&&SB_.spalten||DATEN.spalten;g.drawImage(SB_?SB_.bogen:HA?HA.bogen:I.bogen,(i%sp)*w*s,Math.floor(i/sp)*h*s,w*s,h*s,x-d.ax,y-d.ay,w,h)}
  // Gestank steigt vom Hosenboden auf, fünf Fliegen kreisen, nur bei G, eine Runde alle 3,6 s
  function fliegen(g,x,y,u,p){if(!vorn)return;for(var i=0;i<2;i++){var v=(u+i/2)%1;g.globalAlpha=v<.2?v*3.5:(1-v)*.87;g.drawImage(MB,x+2+i*7,y-22-v*20,8,16)}g.globalAlpha=1;
   for(var j=0;j<5;j++){var w=(u*(1+j%3)+j/3)*6.2832,fx=x+p.h[0]+Math.cos(w)*(11+j%3*2),fy=y+(j>2?-10:p.h[1]+7)+Math.sin(w*(j===1?1:2)+j)*(5+j%3*2),a=j&1?1:0;g.fillStyle='#1b1815';g.fillRect(fx,fy,1.5,1);g.fillStyle='#dfe6e4';g.fillRect(fx-.5+a,fy-.5-(Math.floor(u*36+j)&1)*.5,1,.5)}}
@@ -124,14 +124,15 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
   if(Z.d&&t-Z.t>=Z.d||t<Z.t)setze(grund(),0);else if(!Z.d&&(n==='sitzen'||n==='schlafen')&&t-AUSSEN>=60000&&nacht()&&n!=='schlafen')setze('schlafen',0);
   selbst(t);n=Z.n;bildVon(n,t-Z.t,Z.d,mundBild(mundJetzt(t,n)),n==='spielen'||n==='singen'?schlagJetzt(t):0,ARTEN[ART],E);
   var gr=root.L4BARDEHAENDE?root.L4BARDEHAENDE.griff(wer,t):null;if(gr!=null&&HA){E[0]='greifen';E[1]=gr}else gr=null;
-  SB_=null;if(SZENE&&gr==null&&n!=='schlafen'){var sz=SZENE(E,mundBild(mundJetzt(t,n)));if(sz&&sz.bogen)SB_=sz}
+  SB_=null;if(SZENE&&gr==null&&n!=='schlafen'){SB_=SZENE(E,mundBild(mundJetzt(t,n)));if(!SB_||!SB_.bogen)SB_=null}
+  var DX=SB_&&SB_.dx||0,DY=SB_&&SB_.dy||0;TIEFER=SB_&&SB_.boden||0;
   var p=(SB_||HA||DATEN[wer]).p[bildNr()],tief=gr==null&&n==='schlafen'&&t-Z.t>NICK,u=tief?((t-Z.t-NICK)%3600)/3600:0;
   if(tief&&RUHE>12&&Math.abs(KX[N-1]-p.k[0])<.01&&Math.abs(KY[N-1]-p.k[1])<.01){      // liegt alles still: ein Atemzug als fertiger Streifen, jedes Bild wird beim ersten Mal gemalt und dann nur noch gezeigt
    var f=Math.floor(u*SF),bx=(f%6)*SW*2,by=Math.floor(f/6)*SH*2;if(!SBILD)SBILD=L4._leinwand(SW*12,SH*2*Math.ceil(SF/6));
    if(SART!==ART){SART=ART;SDA=0;SBILD.getContext('2d').clearRect(0,0,SBILD.width,SBILD.height)}
    if(!(SDA>>f&1)){var k=SBILD.getContext('2d');k.save();k.imageSmoothingEnabled=false;k.setTransform(2,0,0,2,bx+SX*2,by+SY*2);k.beginPath();k.rect(-SX,-SY,SW,SH);k.clip();figurMalen(k,0,0);glieder(k,0,0);schnarchen(k,0,0,f/SF,p);fliegen(k,0,0,f/SF,p);k.restore();SDA|=1<<f}
    g.drawImage(SBILD,bx,by,SW*2,SH*2,ort.x-SX,ort.y-SY,SW,SH)}
-  else{figurMalen(g,ort.x,ort.y);kette(g,t,p.k[0],p.k[1]);if(tief)schnarchen(g,ort.x,ort.y,u,p);fliegen(g,ort.x,ort.y,tief?u:t%3600/3600,p)}
+  else{figurMalen(g,ort.x+DX,ort.y+DY);kette(g,t,p.k[0]+DX,p.k[1]+DY);if(tief)schnarchen(g,ort.x,ort.y,u,p);fliegen(g,ort.x,ort.y,tief?u:t%3600/3600,p)}
   t0=root.performance.now()-t0;var M=I.mess;M.bilder++;M.ms+=(t0-M.ms)/Math.min(M.bilder,120);if(t0>M.max)M.max=t0};
  this.start=function(){setze(grund(),0);AUSSEN=-1e9}}
 
