@@ -1,4 +1,4 @@
-{"da":["nr003","nr023","nr043","nr044","ns003","ns004","ns023","ns043","ns050","ns063","ns083","nw003","nw023","nw024","nw043","nw044","nw049","nw063","nw064","nw080","nw083","nw084","nw103","nw104","nw123","nw124","nw143","nw144","nw163","nw183","nw184","nw203","nw204","nw223","nw224","nw243","nw244","nw263","nw264","nw283","nw284","nw303","nw304","nw323","nw324","nw343","nw344"],
+{"da":["nr003","nr023","nr043","nr044","ns003","ns004","ns023","ns024","ns043","ns050","ns063","ns083","nw003","nw023","nw024","nw043","nw044","nw049","nw063","nw064","nw080","nw083","nw084","nw103","nw104","nw123","nw124","nw143","nw144","nw163","nw183","nw184","nw203","nw204","nw223","nw224","nw243","nw244","nw263","nw264","nw283","nw284","nw303","nw304","nw323","nw324","nw343","nw344"],
 "satz":{
 "nr003":"Worn under the armour. The armour was sold.",
 "nr023":"Half a breastplate. The other half is confidence.",
@@ -7,6 +7,7 @@
 "ns003":"There was wood in between, once. It lost.",
 "ns004":"Two thousand hammer blows. It survives about three more.",
 "ns023":"A legion shield, minus the part that helped.",
+"ns024":"Light, round and tasselled. Two of those stop swords.",
 "ns043":"Come home with it or on it. Mother has not decided.",
 "ns050":"Known only from vases. The vases lost.",
 "ns063":"It went to Egypt with a soldier. Only one was found.",
