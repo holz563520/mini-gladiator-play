@@ -69,6 +69,8 @@ function hahn(listen,tag){if(!KK.hu3||!listen.some(function(l){return (l||[]).so
 // BT1 (TIERTRAINING_FAHRPLAN.md): Übungskampf Tier gegen Tier, nie tödlich (tieruebung.js). wunsch {seed, sorte, a, b} oder eine Liste davon → Ergebnis oder Liste. Dateien erst bei Bedarf
 KK.tieruebung=function(w){vorbereiten();var L=[].concat(w);fangtier([],['at3/tieruebung']);var U=G.AT3TIERUEBUNG;
  var r=L.map(function(x){fangtier([x.a.klasse,x.b.klasse],U.dateien(x.sorte));return U.rechne(x);});return Array.isArray(w)?r:r[0];};
+// BT4 (TIERTRAINING_FAHRPLAN.md): der Übungskampf als kleiner Bildstreifen für die Sandgrube (uebungsfilm.js, erst beim ersten Auftrag geladen). wunsch siehe dort
+KK.uebungsfilm=function(w){vorbereiten();if(!G.AT3UEBUNGSFILM)fangtier([],['at3/tieruebung','at3/uebungsfilm']);if(w.auftrag)fangtier([w.auftrag.a.klasse,w.auftrag.b.klasse],G.AT3TIERUEBUNG.dateien(w.auftrag.sorte));return G.AT3UEBUNGSFILM.frage(w);};
 function zusatz(){if(!G.Challenges&&imWorker)importScripts('../'+KK.ZUSATZ+'.js?v='+v);if(!G.Challenges)throw new Error('arena-challenges.js fehlt');}
 
 function vorbereiten(){
@@ -805,6 +807,7 @@ if(imWorker){
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // T4
   if(d.art==='eingriff'||d.art==='eingriffInfo'){try{G.postMessage({nr:d.nr,ergebnis:KK[d.art](d.wunsch)});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // KH3
   if(d.art==='liegebild'){try{var rk=KK.liegebild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rk},[rk.bild].concat(rk.glied?[rk.glied.bild]:[]));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // KH6a
+  if(d.art==='uebungsfilm'){try{var rf=KK.uebungsfilm(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rf},(rf.bilder||[]).filter(Boolean));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // BT4
   if(d.art==='lanista'){try{var rn=KK.lanista(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rn},[rn.bild]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // NF5
   if(d.art==='nahbild'){try{var r=KK.nahbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:r},r.bild?[r.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS3a
   if(d.art==='stuhlbild'){try{var rs=KK.stuhlbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rs},rs.bild?[rs.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // KH5

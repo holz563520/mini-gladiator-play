@@ -16,6 +16,7 @@
 //   Liste beim Tier (L4ALBUM). Geladen beim ersten Antippen eines Tiers. Notausschalter ?ce=0, ?ce5=0. Gezeichnet wird das Tier weiter wie in SL8.
 // · HU6b: Hahnenkisten an der freien Wand neben der Treppe kommen aus hahn/kaefige.js (anmelden/abmelden), Notausschalter ?hu=0, ?hu6=0.
 // · BT3: Das Tor am Ende des unteren Gangs (Sandgrube The Nursery) kommt aus unten/tiergrube.js, Notausschalter ?bt=0, ?bt3=0.
+// · BT4: Ein Tier, das Placida gerade in der Sandgrube hat (L4PLACIDA.fort), fehlt im Käfig; die Karte sagt es.
 // · Gruft der Tiere: AT3 führt keine gefallenen Tiere, darum leere Nischen, leere Täfelchen und „Waiting list: long“ (ehrlich gemeldet).
 // · Kosten: Boden, Wände, Käfige einmal vorgezeichnet, je Bild nur drawImage; Tierbilder im Worker; Daten alle 5 s nur solange die Karte offen ist; alles beim Verlassen frei.
 // Texte sprache/unten-beastrium-en.json. Notausschalter ?sl8=0 (Abgang zeigt wieder den Spruch aus SF8). Werkzeug tools/sl8-beastrium.cjs.
@@ -177,22 +178,23 @@ function neuBelegen(L){var Bz=belegung(L),alt=BELEG;BELEG={};OHNE=Bz.ohne;TIERE=
  if(K)K.neuZeichnen();karteNeu()}
 
 // ══════ Tiere auf der Karte ══════
-var K=null,UHR=0,SICHT=null;
+var K=null,UHR=0,SICHT=null,FORTUHR=0;
 var TEMPO={hund:24,katze:18,baer:14,stier:12},SCHRITT={hund:5,katze:7,baer:8,stier:9};
 function tierAn(t){var c=t.c,k=KL[c.klasse],z=hs(hh(t.id),1,c.nr);
- var rd=k.zw*.5+3;t.x=c.w>2*rd?c.x+rd+z*(c.w-2*rd):c.x+c.w/2;t.fy=c.fy+Math.round(c.t*.55);t.face=z<.5?1:-1;t.st='lie';t.bis=UHR+2+z*6;t.weg=0;t.ziel=t.x;
+ var rd=k.zw*.5+3;t.x=c.w>2*rd?c.x+rd+z*(c.w-2*rd):c.x+c.w/2;t.fy=c.fy+Math.round(c.t*.55);t.face=z<.5?1:-1;t.st='lie';t.bis=UHR+2+z*6;t.weg=0;t.ziel=t.x;if(root.L4PLACIDA)t.fort=!!root.L4PLACIDA.fort()[t.id];
  var bw=Math.round(k.zw/2)+2,bh=k.zh+2;
  t.leben=K.leben({id:'sl8-tier-'+c.id,rect:{x:Math.round(t.x-bw),y:t.fy-bh+3,w:bw*2,h:bh+2},ebene:'sortiert',fy:t.fy,fps:.05,male:function(g){tierMalen(g,t)}});
  bestellen(t)}
 function tierWeg(t){if(K&&t.c)K.entferne('sl8-tier-'+t.c.id);t.leben=null}
 function bild(t){return t.st==='walk'?Math.floor(t.weg/(SCHRITT[t.art]||6))%GEH:t.st==='stand'?GEH:GEH+1}
-function tierMalen(g,t){var S=t.streifen,x=Math.round(t.x),y=t.fy;
+function tierMalen(g,t){if(t.fort)return;var S=t.streifen,x=Math.round(t.x),y=t.fy;
  if(!S){var E=ersatz(t.kl);if(t.face<0){g.transform(-1,0,0,1,2*x,0)}g.drawImage(E.c,x-E.w/2,y-E.h+2,E.w,E.h);return}
  var i=bild(t),w=S.cw/RP,h=S.ch/RP,ay=h-3;if(t.face<0)g.transform(-1,0,0,1,2*x,0);
  g.drawImage(S.bild,i*S.cw,0,S.cw,S.ch,x-w/2,y-ay,w,h)}
 function sichtbar(){var c=K.kamera&&K.kamera();if(!c)return null;var hw=c.cw/2/c.z,hh2=c.ch/2/c.z;return[c.x-hw-20,c.y-hh2-20,c.x+hw+20,c.y+hh2+120]}
 function takt(dt,ts){if(!K)return;UHR+=dt;M.takt++;hauptZeichnen();var V2=sichtbar();
  if(Date.now()-LETZT_DATEN>5000&&!HOLT)holen();
+ if(root.L4PLACIDA&&(FORTUHR-=dt)<=0){FORTUHR=.4;var F4=root.L4PLACIDA.fort();TIERE.forEach(function(t){var f=!!F4[t.id];if(f!==!!t.fort){t.fort=f;if(t.leben)t.leben._fi=-1;K.neuZeichnen();if(OFFEN_KARTE===t.c.id)karteNeu()}})}      // BT4: am Seil oder in der Sandgrube, Käfig leer
  for(var i=0;i<TIERE.length;i++){var t=TIERE[i],c=t.c;if(!t.leben)continue;
   if(V2&&(c.x+c.w<V2[0]||c.x>V2[2]||c.fy+c.t<V2[1]||c.fy-c.h>V2[3]))continue;            // Käfig nicht im Bild: das Tier ruht ohne Rechnung
   var alt=bild(t),ax=t.x;
@@ -229,7 +231,7 @@ function kaefigKarte(c){var t=BELEG[c.id],h='<b>'+ESC(fuell(T('kaefig.name'),{nr
  if(!t){h+=ESC(fuell(T('kaefig.leer'),{nr:c.nr}))+'<br><span class="leise">'+ESC(fuell(T('kaefig.leer2'),{arten:c.arten.map(function(a){return T('art.'+a)}).join(', ')}))+'</span>';zeigen(c.id,h);return true}
  ce5Laden();ce5Stil();var s=steckbrief(t),kv=kartEl(),alt=kv&&!kv.hidden&&kv.dataset.id===c.id&&kv.dataset.tier===t.id,oben=alt?kv.scrollTop:0,fo=alt&&D.activeElement&&kv.contains(D.activeElement)?D.activeElement.getAttribute('data-ce5'):null;
  h='<b>'+ESC(t.name||artName(t))+'</b> <span class="leise">'+ESC(fuell(T('tier.kurz'),{art:s?s.name+(s.g?', '+T('ce5.g.'+s.g):''):artName(t),stufe:t.stufe|0,kaefig:fuell(T('kaefig.name'),{nr:c.nr})}))+'</span><br>';
- var tun=T('tun.'+t.st);h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>'+faktBlock(t,s);
+ var tun=T('tun.'+(t.fort?'fort':t.st));h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>'+faktBlock(t,s);
  if(t.kb)h+=ESC(fuell(T('tier.kb'),{s:t.kb[0]|0,n:t.kb[1]|0}))+'<br>';
  if(t.quelle==='zwinger'){h+=ESC(fuell(T('tier.hatz'),{h:t.hatz|0,b:t.biss|0}))+'<br><span class="leise">'+ESC(T('tier.zwinger'))+'</span><br><span class="leise">'+ESC(T('tier.hundVerkauf'))+'</span><br>'}
  else{h+='<span class="leise">'+ESC(T('tier.fang'))+'</span><br>'+ESC(fuell(T('tier.wert'),{p:t.preis|0}))+' ';

@@ -5,6 +5,7 @@
 // Schnittstelle (fest, siehe Fahrplan):
 //  rechne({seed, sorte, a, b}) → {sieger:0|1|-1, zeit, ende:'getrennt'|'aufgabe'|'zeit', a:{hp}, b:{hp}}, hp 50–100
 //   a, b = {key, klasse, sorte, seed, stufe, hp}: Klasse und Sorte wie fangtier.js erzeuge, stufe 0–6 auch als Bruch, hp Gesundheit vor dem Kampf (Vorgabe 100)
+//  lauf(auftrag) → derselbe Kampf in Schritten zum Zeichnen (BT4)
 //  bau(auftrag) → derselbe Kampf fürs Fenster · ergebnis(b) · kann(sorte): hund (mit Wölfen), baer, rind · dateien(sorte): Tierdateien über fangtier.js hinaus
 //
 // Ende: Ein Tier fällt unter 60 % (getrennt, das gesündere gewinnt) · eines unterwirft sich oder will fliehen (aufgabe) · nach 60 s (zeit: beim Rind gewinnt, wer den anderen weiter
@@ -58,6 +59,15 @@ function rechne(w){var M=root.MG,S=M.s,mr=Math.random,alt={rng:S.rng,battle:S.ba
  try{var b=bau(w);S.battle=b;while(!b.uebung.ende&&n++<SEK*60+60)M.fixedStep(1/60);if(!b.uebung.ende)throw new Error('tieruebung: Kampf steht still');T._letzter=b;return ergebnis(b)}
  finally{Math.random=mr;S.rng=alt.rng;S.battle=alt.battle;S.records=alt.records;S.inventory=alt.inventory}}
 
-var T={AUS:AUS,TRENNEN:TRENNEN,UNTEN:UNTEN,SEK:SEK,kann:kann,dateien:function(s){return art(s).mehr.slice()},bau:bau,ergebnis:ergebnis,rechne:rechne,_letzter:null};
+// BT4: derselbe Kampf Schritt für Schritt zum Zeichnen (uebungsfilm.js). schritt(n) rechnet n Sechzigstel weiter; Zufall und Kampfstand gelten nur während des Aufrufs, dazwischen steht alles wie vorher.
+// mal(f) ruft f zum Zeichnen mit eigenem Zufall: Zeichnen verändert den Kampf nie, darum kommt genau das Ergebnis von rechne(w) heraus.
+function lauf(w){var M=root.MG,S=M.s,z=(w.seed>>>0)^0x9e3779b9,rng=(w.seed>>>0)||1,b=null,ART=['stains','limbs','swings','floaters','shake'],F={stains:[],limbs:[],swings:[],floaters:[],shake:0},feld={battle:null,records:S.records,inventory:S.inventory};art(w.sorte);
+ function zufall(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+ function um(f,still){var mr=Math.random,alt={rng:S.rng,battle:S.battle,records:S.records,inventory:S.inventory},mf={},q=7;ART.forEach(function(k){mf[k]=M[k];M[k]=F[k]});S.rng=still?1:rng;Math.random=still?function(){q=q*16807%2147483647;return q/2147483647}:zufall;S.battle=feld.battle;S.records=feld.records;S.inventory=feld.inventory;
+  try{return f()}finally{if(!still){rng=S.rng;ART.forEach(function(k){F[k]=M[k]});feld={battle:S.battle,records:S.records,inventory:S.inventory}}Math.random=mr;S.rng=alt.rng;S.battle=alt.battle;S.records=alt.records;S.inventory=alt.inventory;ART.forEach(function(k){M[k]=mf[k]})}}
+ um(function(){b=bau(w);S.battle=b});
+ return{b:b,ende:function(){return !!b.uebung.ende},schritt:function(n){um(function(){while(n-->0&&!b.uebung.ende)M.fixedStep(1/60)});return !!b.uebung.ende},mal:function(f){return um(f,true)},ergebnis:function(){return ergebnis(b)}}}
+
+var T={AUS:AUS,TRENNEN:TRENNEN,UNTEN:UNTEN,SEK:SEK,kann:kann,dateien:function(s){return art(s).mehr.slice()},bau:bau,ergebnis:ergebnis,rechne:rechne,lauf:lauf,_letzter:null};
 root.AT3TIERUEBUNG=T;if(typeof module!=='undefined'&&module.exports)module.exports=T;
 })(typeof self!=='undefined'?self:globalThis);

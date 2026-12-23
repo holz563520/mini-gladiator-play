@@ -1,0 +1,22 @@
+{
+ "_info": "Placida Leftovers in der Sandgrube (TIERTRAINING_FAHRPLAN.md, BT4): englische Texte für at3/ludus/unten/placida.js. Vorschläge (Regel 11), schwarzer Humor.",
+ "name": "Placida Leftovers",
+ "titel": "Matron of the Beasts",
+ "kurz": "Seven fingers, one and a half ears, no fear.",
+ "vorstellung": "They threw me to the beasts three times. The beasts have manners. The crowd did not.",
+ "geschichte": "The fourth time, the crowd wanted its money back, so the arena hired her instead. The clerk had already written her down as leftovers.",
+ "jemand": "Somebody",
+ "holen": ["Come along, darling. You may bite, you may not swallow.", "Left corner, right corner. No sniffing.", "Walk nicely. The stairs have been cleaned once."],
+ "trennen": ["That's enough. Spit him out. All of him.", "Enough, darlings. Teeth back in your own mouth.", "Spoon. You remember the spoon."],
+ "sieger": ["Good, {name}. That was somebody's favourite leg.", "{name} wins. {verlierer}, now you know what the floor tastes like. That is called education.", "Well bitten, {name}. We do not cheer. It makes them hungry."],
+ "remis": ["A draw. Nobody learned anything, everybody bled.", "Nobody won, darlings. It runs in the family."],
+ "heim": ["Upstairs, both of you. Straw, water, no revenge.", "Home, darlings. Whoever limps goes last."],
+ "erholung": ["He is resting. So is the last man who woke him.", "Some of them are resting. Whisper, or be useful as a pillow."],
+ "keinPartner": ["One bear cannot spar alone. We tried a gladiator. We are out of gladiator."],
+ "plaudern": ["You look tired, snack.", "Varro catches them, I raise them. The divorce was quieter than the marriage.", "A whip teaches fear. A spoon teaches dinner.", "The lion is afraid of me. He is the clever one.", "Septimus Rabies sells dogs. I do not greet him. The dogs do not either."],
+ "lage.frei": "The pit is empty. She is counting spoons, then fingers.",
+ "lage.holen": "She is bringing {a} and {b} down on the rope.",
+ "lage.kampf": "{a} and {b} are playing. She is deciding how much of it is playing.",
+ "lage.trennen": "{a} and {b} have been introduced to the spoon.",
+ "lage.heim": "{a} and {b} are going back to their cages, in one piece each."
+}

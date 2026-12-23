@@ -14,7 +14,7 @@
 //   grund: '' bereit · off nicht freigegeben · rest erholt sich · nomate heute kein Partner · harness vor dem Karren oder im Stall · pit heute in der Fighting Pit oder dort verwundet ·
 //          away mit der Meute unterwegs (nur Zwingerhunde) · soon diese Sorte kann noch nicht üben (Katzen, BT7)
 //   von, ab, bis = absolute Ticks: Holen, Kampfbeginn, Ende · st: 0 wartet, 1 wird geholt, 2 kämpft, 3 fertig · erg = Ergebnis aus tieruebung.js, erst ab st 3 · aus = ausgefallen (grund, 'gone', 'error')
-//   auftrag = Wunsch für tieruebung.js, ab st 2 (BT4, BT6: derselbe Kampf zum Ansehen) · letzter = Paare des letzten abgeschlossenen Trainingstags, für den Tagesbericht
+//   auftrag = Wunsch für tieruebung.js, ab st 1 (BT4, BT6: derselbe Kampf zum Ansehen) · letzter = Paare des letzten abgeschlossenen Trainingstags, für den Tagesbericht
 // Tiere: Wildfang (z.gla.wf.tiere) und Zwingerhunde (z.dwi.zw). Ein Tier auf Reise zwischen eigenen Parks behält sein Gelerntes, verkauft oder tot ist es vergessen.
 // Speichern: Paare samt Auftrag stehen im Stand. Fehlende Ergebnisse werden nach dem Laden mit demselben Auftrag neu gerechnet, also gleich. Verhindert nie das Laden.
 // Fehlt am Ende eines Kampfs noch sein Ergebnis (sehr langsames Gerät), wartet die Weltuhr darauf (vorab, wie bei marktreise.js), damit gleiche Welt immer Gleiches rechnet; nach WARTE ms fällt er aus.
@@ -149,7 +149,7 @@ function befehl(z,art,w){var a=z.gla;if(!a||!a.platz)return;var grund='',zahl=0,
  a.btM={n:(a.btM?a.btM.n:0)+1,q:w.q,ok:grund?0:1,grund:grund,zahl:zahl};if(zahl)a.zaehler=(a.zaehler|0)+1}
 
 // ── Auskunft ──
-function zeigen(p){var o={nr:p.nr,a:p.a,b:p.b,namen:p.na,sorte:p.s,von:p.von,ab:p.von+HOLEN,bis:p.bis,st:p.st,erg:p.e,aus:p.x};if(p.st>=2&&(!p.x||p.e))o.auftrag=p.w;return o}
+function zeigen(p){var o={nr:p.nr,a:p.a,b:p.b,namen:p.na,sorte:p.s,von:p.von,ab:p.von+HOLEN,bis:p.bis,st:p.st,erg:p.e,aus:p.x};if(p.st>=1&&(!p.x||p.e))o.auftrag=p.w;return o}
 function daten(z){var a=z&&z.gla,S=buch(z);if(AUS||!a||!a.platz)return null;var d=tagVon(z),durch=!!S&&S.pt>=d;
  return kopie({tag:d,tiere:tiere(z).map(function(o){var e=ist(S,o.id),p=S&&paarVon(S,o.id),da=!!p&&offen(p),g=da?'':sperre(z,o,e),n=Math.max(0,Math.ceil((BEREIT-e.hp)/HEIL));
    if(!g&&!da)g=e.hp<BEREIT?'rest':durch&&e.o===d?'nomate':'';
