@@ -110,7 +110,8 @@ function text(){var s=A.s,T=A.t.TX,W=A.t.werte?A.t.werte():null,z=fuell(T.zeilen
  var S=root.AT3SPIEL;if(z&&S&&S.sprich)try{S.sprich(z)}catch(e){}if(kn)try{TEIL.weiter.focus({preventScroll:true})}catch(e){}}
 
 // ── Kamera: läuft weich zur Stelle und bleibt dort, auch wenn der Finger im Loch zieht; folgt Figuren; hält die Stelle in der freien Fläche neben Karte und Blase ──
-function kamera(k,c,f,dt){var s=A.s,r=stelle(s.fokus||(s.hell&&!/^dom:/.test(s.hell)?s.hell:null));if(!r||r.bild)return c;var br=f.r-f.l,ho=f.u-f.o,z=Math.min(s.zoom||1.3,br*.94/(r.w+16),Math.max(80,ho-TEIL.bh-30)/(r.h+16));z=Math.max(c.zmin,Math.min(c.zmax,z));
+function kamera(k,c,f,dt){if(!dt)return c;      // erstes Bild: noch keine Zeit vergangen, sonst gälte die Kamera schon als angekommen
+ var s=A.s,r=stelle(s.fokus||(s.hell&&!/^dom:/.test(s.hell)?s.hell:null));if(!r||r.bild)return c;var br=f.r-f.l,ho=f.u-f.o,z=Math.min(s.zoom||1.3,br*.94/(r.w+16),Math.max(80,ho-TEIL.bh-30)/(r.h+16));z=Math.max(c.zmin,Math.min(c.zmax,z));
  var mx=(f.l+f.r)/2,my=(f.o+f.u)/2,platz=TEIL.bh+24;my=f.o+platz+(ho-platz)/2;      // oben ist Platz für die Blase
  var x=r.x+r.w/2-(mx-c.cw/2)/z,y=r.y+r.h/2-(my-c.ch/2)/z,R=A.ruh;
  if(R&&Math.abs(R.zx-x)+Math.abs(R.zy-y)<.6&&Math.abs(R.zz-z)<.001&&R.x===c.x&&R.y===c.y&&R.z===c.z)return c;      // angekommen (oder am Kartenrand): nichts neu zeichnen
