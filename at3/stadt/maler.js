@@ -3,13 +3,13 @@
 // des Malens. Was gemalt wird, steht in boden.js, wege.js, umland.js, beiwerk.js, gewerbe.js, wohnen.js und stil/<baustil>.js. Ausgefranste Dächer (Regel 23).
 (function (ST) {
 'use strict';
-const { STOCK, AKZENT, BAY, HT, h2, n2 } = ST, F = ST.FARBE;
+const { STOCK, AKZENT, BAY, HT, NT, h2, n2 } = ST, F = ST.FARBE;
 const WOHNFORM = { bude1: 1, kate: 1, stadthaus: 1, mietshaus: 1, domus: 1, villa: 1, palazzo: 1 };
 
 /* ---------- Werkzeug: alles, was die anderen Dateien zum Malen brauchen (Z) ---------- */
 // Z.RR = Farbreihe, mit der gerade gemalt wird, Z.NR = Nummer des Gebäudes. Beide vor jeder Fläche setzen
-function werkzeug(P) {
-  const { W, Hb: H, N, C, R, S, TW, ox, oy, B, WEM, o, M } = P, A = TW / 2, BH = TW / 4, st = ST.STIL[o.stil] || ST.STIL.fieldstone, BI = ST.BIOM[o.boden] || ST.BIOM.grassland, px = new Uint8Array(W * H), id = new Uint16Array(W * H), tief = new Float32Array(W * H).fill(-1e9), STK = Math.max(6, Math.round(STOCK * S));
+function werkzeug(P, SB) {
+  const { W, Hb: H, N, C, R, S, TW, ox, oy, B, WEM, o, M } = P, A = TW / 2, BH = TW / 4, st = ST.STIL[o.stil] || ST.STIL.fieldstone, BI = ST.BIOM[o.boden] || ST.BIOM.grassland, NQ = P.N * P.N, RE = ST.rechner(), WH = W * H; if (RE) RE.vorrat(WH * 7 + NQ * (16 * 17 + 9 * 4 * 12 + 60) + W * 8 + 1e6); const pPx = RE ? RE.platz(WH) : 0, pId = RE ? RE.platz(WH * 2) : 0, pT = RE ? RE.platz(WH * 4) : 0, px = RE ? RE.u8(pPx, WH) : new Uint8Array(WH), id = RE ? RE.u16(pId, WH) : new Uint16Array(WH), leer = RE && (RE.u8(pPx, WH).fill(0), RE.u16(pId, WH).fill(0)), tief = (RE ? RE.f32(pT, WH) : new Float32Array(WH)).fill(-1e9), STK = Math.max(6, Math.round(STOCK * S));
   const Z = { RR: F.kalk, NR: 0 }, akz = AKZENT[M.akzent];
   // Farbmischung der Stadt: Hauptdach, zwei Nebenfarben, Hauptwand
   const dreh = (l, k) => l.map((_, i) => l[(i + k) % l.length]), DA = dreh(st.daecher, M.farbe), WA = dreh(st.waende, M.farbe + 2), dachF = n => { const r = HT[(n * 13) & 4095]; return DA[r < .58 ? 0 : r < .82 ? 1 : r < .94 ? 2 % DA.length : 3 % DA.length] }, wandF = n => { const r = HT[(n * 29 + 7) & 4095]; return WA[r < .5 ? 0 : r < .76 ? 1 : r < .92 ? 2 % WA.length : 3 % WA.length] };
@@ -21,12 +21,20 @@ function werkzeug(P) {
     const x0 = X(pi, pj), y0 = Y(pi, pj, pz), ux = (ui - uj) * A, uy = (ui + uj) * BH - uz, vx = (vi - vj) * A, vy = (vi + vj) * BH - vz, det = ux * vy - uy * vx; if (Math.abs(det) < .2) return;
     const ax = x0 + vx + a * ux, ay = y0 + vy + a * uy, bx = x0 + vx + (1 - b) * ux, by = y0 + vy + (1 - b) * uy; let ya = Math.max(0, Math.floor(Math.min(y0, y0 + uy, ay, by) - .5)), yb = Math.min(H - 1, Math.ceil(Math.max(y0, y0 + uy, ay, by) - .5));
     const sx = vy / det, sy = -vx / det, tx = -uy / det, ty = ux / det, d0 = pi + pj, dU = ui + uj, dV = vi + vj, dx = sx * dU + tx * dV, R_ = Z.RR, n1 = R_.length - 1, e = .0005, usx = sx * uL, vsx = tx * vL, nr = Z.NR, wechsel = m.w;
-    for (let y = ya; y <= yb; y++) { const Yy = y + .5 - y0, s0 = Yy * sy + (.5 - x0) * sx, t0 = Yy * ty + (.5 - x0) * tx; let lo = 0, hi = W - 1; // s, t linear in x: Grenzen je Zeile
-      const g = (c0, c1) => { if (c1 > 1e-9) { const k = -c0 / c1; if (k > lo) lo = k } else if (c1 < -1e-9) { const k = -c0 / c1; if (k < hi) hi = k } else if (c0 < 0) hi = -1 };
-      g(t0 + e, tx); g(1 + e - t0, -tx); g(s0 - a * t0 + e, sx - a * tx); g(1 + e - s0 - b * t0, -sx - b * tx); let xa = Math.ceil(lo), xb = Math.floor(hi); if (xa > xb) continue;
-      let k = y * W + xa, s = s0 + xa * sx, t = t0 + xa * tx, u = s * uL, v = t * vL, d = d0 + s * dU + t * dV; const by4 = (y & 3) << 2;
+    // SD9: Die vier Grenzen je Zeile sind linear in x, nur ihr Anfangswert wechselt. Die drei häufigsten Muster (eine Helligkeit, Hof, Dachreihen) rechnet die Schleife selbst, ohne Aufruf je Punkt
+    const g1 = tx, g2 = -tx, g3 = sx - a * tx, g4 = -sx - b * tx, q1 = g1 > 1e-9 ? 1 : g1 < -1e-9 ? 2 : 0, q2 = g2 > 1e-9 ? 1 : g2 < -1e-9 ? 2 : 0, q3 = g3 > 1e-9 ? 1 : g3 < -1e-9 ? 2 : 0, q4 = g4 > 1e-9 ? 1 : g4 < -1e-9 ? 2 : 0, art = m.art | 0, fest = art === 1 ? m.l + hell : 0, hl = art === 2 ? m.l : 0, hu = art === 2 ? m.n : 0, D = art === 3 ? m.d : null;
+    for (let y = ya; y <= yb; y++) { const Yy = y + .5 - y0, s0 = Yy * sy + (.5 - x0) * sx, t0 = Yy * ty + (.5 - x0) * tx; let lo = 0, hi = W - 1, c = t0 + e, k = 0;
+      if (q1 === 1) { k = -c / g1; if (k > lo) lo = k } else if (q1 === 2) { k = -c / g1; if (k < hi) hi = k } else if (c < 0) continue;
+      c = 1 + e - t0; if (q2 === 1) { k = -c / g2; if (k > lo) lo = k } else if (q2 === 2) { k = -c / g2; if (k < hi) hi = k } else if (c < 0) continue;
+      c = s0 - a * t0 + e; if (q3 === 1) { k = -c / g3; if (k > lo) lo = k } else if (q3 === 2) { k = -c / g3; if (k < hi) hi = k } else if (c < 0) continue;
+      c = 1 + e - s0 - b * t0; if (q4 === 1) { k = -c / g4; if (k > lo) lo = k } else if (q4 === 2) { k = -c / g4; if (k < hi) hi = k } else if (c < 0) continue;
+      const xa = Math.ceil(lo), xb = Math.floor(hi); if (xa > xb) continue;
+      k = y * W + xa; let s = s0 + xa * sx, t = t0 + xa * tx, u = s * uL, v = t * vL, d = d0 + s * dU + t * dV; const by4 = (y & 3) << 2;
+      if (art === 1) { for (let x = xa; x <= xb; x++, k++, d += dx) { if (d < tief[k]) continue; tief[k] = d; id[k] = nr; const f = fest + BAY[by4 | x & 3] | 0; px[k] = R_[f < 0 ? 0 : f > n1 ? n1 : f] } continue }
+      if (art === 2) { for (let x = xa; x <= xb; x++, k++, u += usx, v += vsx, d += dx) { if (d < tief[k]) continue; const l = hl + (NT[(v & 127) << 7 | u + hu & 127] - .5) * 1.3; tief[k] = d; id[k] = nr; const f = l + hell + BAY[by4 | x & 3] | 0; px[k] = R_[f < 0 ? 0 : f > n1 ? n1 : f] } continue }
+      if (art === 3) { const { rz, rs, rh, n, vL: vl, stroh } = D; for (let x = xa; x <= xb; x++, k++, u += usx, v += vsx, d += dx) { if (d < tief[k]) continue; const q = u / rz | 0; if (v < HT[(q * 7 + n * 3) & 4095] * rs) continue; const r = v / rh | 0, z = HT[(q * 3 + r * 91 + n) & 4095], l = z > .985 && !stroh ? .8 : 2.75 + (z - .5) * (stroh ? 1.2 : .8) - (v - r * rh < 1 ? .5 : 0) - (!stroh && u - q * rz < 1 ? .25 : 0) + (v > vl - 1.8 ? 1 : 0) - (v < 3 * S ? .6 : 0); tief[k] = d; id[k] = nr; const f = l + hell + BAY[by4 | x & 3] | 0; px[k] = R_[f < 0 ? 0 : f > n1 ? n1 : f] } continue }
       for (let x = xa; x <= xb; x++, k++, u += usx, v += vsx, d += dx) { if (d < tief[k]) continue; const l = m(u, v); if (l === -99) continue; tief[k] = d; id[k] = nr; let f = l + hell + BAY[by4 | x & 3] | 0; const RQ = wechsel ? Z.RR : R_, n = wechsel ? RQ.length - 1 : n1; px[k] = RQ[f < 0 ? 0 : f > n ? n : f] } } if (wechsel) Z.RR = R_ }
-  const HL = .35, HR = -1.15, seite = (x, y) => { const l = (-x + y) * .707; return l > 0 ? l * .45 : l * 1.2 }, glatt = l => () => l;
+  const HL = .35, HR = -1.15, seite = (x, y) => { const l = (-x + y) * .707; return l > 0 ? l * .45 : l * 1.2 }, GL = new Map(), glatt = l => { let m = GL.get(l); if (!m) { m = () => l; m.art = 1; m.l = l; GL.set(l, m) } return m };
   const G3 = glatt(3), G2 = glatt(2.4);
   // Kasten: linke und rechte Wand, Deckel
   function kasten(i0, j0, i1, j1, z0, z1, w, dk, rw, rd, wr) { const h = z1 - z0; Z.RR = rw; fl(i0, j1, z0, i1 - i0, 0, 0, 0, 0, h, (i1 - i0) * A, h, HL, w); Z.RR = rw; fl(i1, j1, z0, 0, j0 - j1, 0, 0, 0, h, (j1 - j0) * A, h, HR, wr || w); if (dk) { Z.RR = rd || rw; fl(i0, j1, z1, i1 - i0, 0, 0, 0, j0 - j1, 0, (i1 - i0) * A, (j1 - j0) * A, .2, dk) } }
@@ -45,7 +53,7 @@ function werkzeug(P) {
       if (muster === 'fachwerk') { if (s < 1.2 || a < 1.2 || h0 > .8 && Math.abs(s - a * hS / fb) < .8) return .4 } else if (muster === 'rahmen') { if (s < 1.2 || v < 2.5 * S) return 1 } else if (muster === 'band') { if (y > 0 && s < 2 * S) return 1.6 } else if (muster === 'lehm') { if (s > hS - 2.6 && s < hS - 1 && a % 5 < 1.6) return 1.2 }
       return grund(u, v) } }
   // Dachreihen: ausgefranste Traufe, mal fehlt ein Ziegel (Regel 23)
-  const reihe = (n, vL, stroh) => { const rz = stroh ? 2 : Math.max(2.4, 3 * S), rh = stroh ? 5 * S : Math.max(3, 3.8 * S), rs = Math.max(1.2, 2.3 * S); return (u, v) => { const x = u / rz | 0; if (v < HT[(x * 7 + n * 3) & 4095] * rs) return -99; const y = v / rh | 0, z = HT[(x * 3 + y * 91 + n) & 4095]; if (eisig && v > vL * (.18 + HT[(x + n) & 4095] * .1)) { Z.RR = F.schnee; return 3.7 } if (z > .985 && !stroh) return .8; return 2.75 + (z - .5) * (stroh ? 1.2 : .8) - (v - y * rh < 1 ? .5 : 0) - (!stroh && u - x * rz < 1 ? .25 : 0) + (v > vL - 1.8 ? 1 : 0) - (v < 3 * S ? .6 : 0) } };
+  const reihe = (n, vL, stroh) => { const rz = stroh ? 2 : Math.max(2.4, 3 * S), rh = stroh ? 5 * S : Math.max(3, 3.8 * S), rs = Math.max(1.2, 2.3 * S), m = (u, v) => { const x = u / rz | 0; if (v < HT[(x * 7 + n * 3) & 4095] * rs) return -99; const y = v / rh | 0, z = HT[(x * 3 + y * 91 + n) & 4095]; if (eisig && v > vL * (.18 + HT[(x + n) & 4095] * .1)) { Z.RR = F.schnee; return 3.7 } if (z > .985 && !stroh) return .8; return 2.75 + (z - .5) * (stroh ? 1.2 : .8) - (v - y * rh < 1 ? .5 : 0) - (!stroh && u - x * rz < 1 ? .25 : 0) + (v > vL - 1.8 ? 1 : 0) - (v < 3 * S ? .6 : 0) }; if (!eisig) { m.art = 3; m.d = { rz, rs, rh, n, vL, stroh: !!stroh } } return m };
   const STROH = { stroh: 1, strohgrau: 1, schilf: 1, soden: 1 };
   const rm = (n, vL, d) => { const m = reihe(n, vL, STROH[d]); m.w = eisig; return m };
   function dach(i0, j0, i1, j1, h, quer, steil, d, n, walm, o = .2, kappe = 1) { const w = quer ? i1 - i0 : j1 - j0, l = quer ? j1 - j0 : i1 - i0, hs = w / 2, sl = steil * A, z0 = h - sl * o, zh = hs * sl + sl * o, V = hs + o, L = l + 2 * o, ne = walm ? Math.min(.5, V / L) * kappe : 0, vL = V * Math.hypot(BH * 1, sl) * 1.1 * kappe, m = rm(n, vL, d), rd = F[d], T4 = kappe; Z.RR = rd;
@@ -53,7 +61,7 @@ function werkzeug(P) {
     f(S1, -1, quer ? HR * .8 : HL + .15); f(S0, 1, quer ? HL + .3 : -.5); if (walm) { const wL = w + 2 * o, b = a + L, vk = Math.min(L / 2, V), e = kappe * Math.min(.5, V / wL), g = (c, dir, hell) => { Z.RR = rd; quer ? fl(S0, c, z0, wL, 0, 0, 0, dir * V * T4, zh * T4, wL * A, vL, hell, m, e, e) : fl(c, S0, z0, 0, wL, 0, dir * V * T4, 0, zh * T4, wL * A, vL, hell, m, e, e) }; if (vk >= V - .01) { g(b, -1, quer ? HL + .1 : HR * .8); g(a, 1, quer ? -.5 : HL + .3) } } return z0 + zh * kappe }
   const giebel = (i0, j0, i1, j1, h, quer, steil, rw, m) => { const hs = (quer ? i1 - i0 : j1 - j0) / 2, rh = hs * steil * A; Z.RR = rw; quer ? fl(i0, j1, h, i1 - i0, 0, 0, 0, 0, rh, hs * 2 * A, rh, HL, m, .5, .5) : fl(i1, j1, h, 0, j0 - j1, 0, 0, 0, rh, hs * 2 * A, rh, HR, m, .5, .5); return rh };
   const flachdach = (n, u1, v1) => (u, v) => u < 1.6 || v < 1.6 || u > u1 - 1.6 || v > v1 - 1.6 ? 4 : u < 4 * S || v > v1 - 3 * S ? 2 : 2.8 + (h2(u / 4 | 0, (v / 4 | 0) + n) - .5) * .4;
-  return Object.assign(Z, { P, W, H, N, C, R, S, TW, ox, oy, B, WEM, o, M, A, BH, st, BI, px, id, tief, STK, akz, DA, dachF, wandF, eisig, X, Y, heb,
+  return Object.assign(Z, { RE, SB, pPx, pId, pT, P, W, H, N, C, R, S, TW, ox, oy, B, WEM, o, M, A, BH, st, BI, px, id, tief, STK, akz, DA, dachF, wandF, eisig, X, Y, heb,
     fl, HL, HR, seite, glatt, G2, G3, kasten, rund, scheibe, punkt, kegel, kuppel, mauerw, zinne, fb, wand, STROH, rm, dach, giebel, flachdach }) }
 
 /* ---------- Licht und Schatten: eine Sonne von links ---------- */
@@ -80,7 +88,9 @@ function wimpel(Z) { const { B, W, H, S, X, Y, id, fahne, akz } = Z;
   const n = new Int32Array(B.length + 9); for (let y = 0; y < H; y += 2) for (let k = y * W, e = k + W; k < e; k += 2) n[id[k]] += 4; for (const b of B) for (let h = 10; n[b.nr] < 24 && h < 90; h += 9) { Z.NR = b.nr; fahne(b.i + b.w * .5, b.j + b.h * .5, 6 * S, h, akz); n[b.nr] = 0; const x = Math.round(X(b.i + b.w * .5, b.j + b.h * .5)), y = Math.round(Y(b.i + b.w * .5, b.j + b.h * .5, 0)); for (let v = Math.max(0, y - 110); v < Math.min(H, y + 30); v++) for (let u = Math.max(0, x - 40); u < Math.min(W, x + 40); u++) if (id[v * W + u] === b.nr) n[b.nr]++ } }
 
 /* ---------- Eine ganze Stadt: Plan → { px Farbnummern, id Gebäudenummern, W, H } ---------- */
-ST.male = P => { const Z = werkzeug(P);
+// SD9: rand = Randmaske (speicher.js): Boden und Bäume entstehen nur, wo man sie sieht, dort Punkt für Punkt wie ohne. roh = das Ergebnis bleibt im Speicher des Rechners (RE, pPx, pId),
+// px und id sind dann nur gültig, bis dieser weiterrechnet
+ST.male = (P, rand, roh) => { const Z = werkzeug(P, ST.malbloecke(P, rand));
   Object.assign(Z, ST.beiwerk(Z)); Object.assign(Z, Z.st.bauen(Z)); Object.assign(Z, ST.umland(Z)); Object.assign(Z, ST.gewerbe(Z)); if (!Z.wohnen) Z.wohnen = ST.wohnen(Z);
   farben(Z); const mauer = ST.mauerlauf(Z);
   ST.boden(Z, schatten(Z, mauer));
@@ -89,5 +99,5 @@ ST.male = P => { const Z = werkzeug(P);
   for (const b of Z.B) gebaeude(Z, b);
   Z.schlafplaetze(); Z.NR = 0; for (const m of P.baeume) Z.gruen(m.i, m.j, m.s, m.n, m.k);
   Z.schiffe(); wimpel(Z); Z.wolken();
-  return { px: Z.px, id: Z.id, W: Z.W, H: Z.H } };
+  const b = { px: Z.px, id: Z.id, W: Z.W, H: Z.H, RE: Z.RE, pPx: Z.pPx, pId: Z.pId }; if (Z.RE && !roh) { b.px = b.px.slice(); b.id = b.id.slice(); b.RE.fertig(); b.RE = null } return b };
 })((typeof self !== 'undefined' ? self : globalThis).AT3STADT);

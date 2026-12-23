@@ -111,7 +111,10 @@ function maskeSeite(g){g=g|0;return MASKE_S[g<0?0:g>7?7:g]+2*MASKE_R}
 // WG = weltgen.js, A = Ansicht der fertigen Erde (mit Orten und Wegen), g = Ortsgröße, h0 = Höhe am Ortspunkt (1/16 Feld), puf = Auftragspuffer (WG.GEL_BYTES) oder nichts
 // N7a5a2: nMin = größere Seite, wenn der Plan um das Wasser herum über die übliche Größe gewachsen ist (Ortskern plant dann einmal neu)
 // N7a5b1: mitWeg = zusätzlich Schicht w (Weltweg je Feld wie weltgen, N² Byte) für den Anschluss der Weltstraßen (ortsanschluss.js)
-function wasserMaske(WG,seed,A,k,g,h0,puf,nMin,mitWeg){var p=punkt(WG,seed,A,k);return wasserMaskeAm(WG,seed,A,p[0],p[1],Math.max(maskeSeite(g),nMin|0),h0,puf,null,mitWeg)}
+// SD9: Die Kartenstücke der letzten Maske bleiben kurz liegen (höchstens 64, 1 MB): Reicht die Maske nicht und wird größer neu geholt, rechnet der Weltgenerator nur den Rand dazu
+var STK={A:null,seed:0,m:new Map()};
+function wasserMaske(WG,seed,A,k,g,h0,puf,nMin,mitWeg){var p=punkt(WG,seed,A,k),n=WG.FELDER*4;if(STK.A!==A||STK.seed!==seed||STK.k!==k){STK.A=A;STK.seed=seed;STK.k=k;STK.m.clear()}
+ return wasserMaskeAm(WG,seed,A,p[0],p[1],Math.max(maskeSeite(g),nMin|0),h0,puf,function(cx,cy){var t=cx*8192+cy,b=STK.m.get(t);if(!b){puf=puf||new Uint8Array(WG.GEL_BYTES);b=WG.ausschnitt(A,cx,cy,puf);WG.gelaende({seed:seed,cx:cx,cy:cy,daten:b});b=b.slice(0,n);if(STK.m.size<64)STK.m.set(t,b)}return b},mitWeg)}
 // N7a5a2b: dieselbe Maske um einen beliebigen Punkt (px, py) mit Seite N (Außenposten: Postenpunkt, POSTEN_N). hole(cx, cy) = fertig gerechnetes Kartenstück
 // (Puffer wie WG.ausschnitt + gelaende) aus einem kleinen Merker des Ortskerns, damit Höhe, Maske und Wassersuche eines Postens ein Stück nur einmal rechnen.
 function wasserMaskeAm(WG,seed,A,px,py,N,h0,puf,hole,mitWeg){var t0=Date.now(),x0=welt(WG,px-(N>>1)),y0=py-(N>>1),m=new Uint8Array(N*N),mw=mitWeg?new Uint8Array(N*N):null,

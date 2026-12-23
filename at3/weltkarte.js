@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='4cbc9026', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='dafce011', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -83,7 +83,7 @@ function starten(o){
   // N7a5a2: Notausschalter der Wasserschritte (?n7a5a0/1/2=0, N7a5a2b: ?n7a5a2b=0) gehen an den Ortskern mit.
   // N7a2a: Ortskern (ortskern.js) = eigener Hintergrundkern für die Ortspläne, spricht über einen MessageChannel direkt mit dem Bildkern.
   // Fehlt er (kein Worker, Fehler), plant der Bildkern eingebettet in seinen Pausen (Regel 13). Notausschalter ?n7a2=0 (dann keine Ortsflächen), ?n7a2k=0 nur ohne eigenen Ortskern (Probe für Regel 13).
-  if(!/[?&]n7a2k?=0/.test(location.search)&&typeof MessageChannel!=='undefined'){try{okern=new Worker(BASIS+'ortskern.js?v='+V+['sd','n7f2','n7a5a0','n7a5a1','n7a5a2','n7a5a2b','n7a5a3a','n7a5a3b','n7a5a3b2','n7a5a3c1','n7a5a3c2','n7a5b1','n7a5e','n7a5e2','n7a5f','n5d','n7d2b','n7e1','n7e2a','n7e2b','n7d3b','n7e3','n11b5','n11b5b','ap','ap0','ap3','ap3a','ap3b'].map(function(x){return new RegExp('[?&]'+x+'=0').test(location.search)?'&'+x+'=0':''}).join(''));var mc=new MessageChannel();
+  if(!/[?&]n7a2k?=0/.test(location.search)&&typeof MessageChannel!=='undefined'){try{okern=new Worker(BASIS+'ortskern.js?v='+V+['sd','sd9','n7f2','n7a5a0','n7a5a1','n7a5a2','n7a5a2b','n7a5a3a','n7a5a3b','n7a5a3b2','n7a5a3c1','n7a5a3c2','n7a5b1','n7a5e','n7a5e2','n7a5f','n5d','n7d2b','n7e1','n7e2a','n7e2b','n7d3b','n7e3','n11b5','n11b5b','ap','ap0','ap3','ap3a','ap3b'].map(function(x){return new RegExp('[?&]'+x+'=0').test(location.search)?'&'+x+'=0':''}).join(''));var mc=new MessageChannel();
     okern.addEventListener('message',function(e){if(SLEB&&e.data&&e.data.art==='stadtwege')SLEB.vomOrtskern(e.data);else if(e.data&&e.data.art==='stadtbild')sdAn('vomKern',e.data)});      // LW6: Stadtplan für die Stadtbewohner (stadtleben.js)
     okern.postMessage({art:'port',port:mc.port1},[mc.port1]);bk.postMessage({art:'ortskern',port:mc.port2},[mc.port2]);
     // N7a4a2: zweiter Kanal vom Ortskern zum Weltkern (Sperrkarten für die Wegsuche)

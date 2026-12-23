@@ -14,13 +14,13 @@ ST.MUSTER = MUSTER;
 const FELD = { korn: 9, hanf: 15, flachs: 13, beete: 10, lavendel: 12, safran: 18, faerber: 14, blumen: 14, wein: 10, oliven: 7, obst: 11, pfeffer: 10, schilf: 5, wiese: 11, weide: 11, grube: 7, stich: 7, forst: 0, fischer: 7, salz: 6 };
 
 /* sch = Schattentafel aus maler.js: je Feld FE × FE Proben, hoch = Höhe darauf, hell = Schattenhöhe (wird hier zur Helligkeit) */
-ST.boden = (Z, { FE, NF, hoch, hell }) => { const { P, W, H, N, A, BH, ox, oy, B, WEM, o, M, st, BI, eisig, px, id, tief } = Z, FE_ = P.F, art = new Uint8Array(NF * NF), off = o.seed & 127, Q = P.sicht;
+ST.boden = (Z, { FE, NF, hoch, hell }) => { const { P, W, H, N, A, BH, ox, oy, B, WEM, o, M, st, BI, eisig, px, id, tief, RE, SB } = Z, FE_ = P.F, art = RE ? RE.u8(RE.platz(NF * NF), NF * NF).fill(0) : new Uint8Array(NF * NF), SF = ST.sichtfelder(P, SB, 1.5), off = o.seed & 127, Q = P.sicht;
   const gr = F[BI.grund], RAMP = [gr, F[BI.gras], F[st.pflaster], F[st.pflaster], F[st.pflaster], o.boden === 'mangrove' || o.boden === 'swamp' ? F.brack : eisig ? F.eis : F.wasser, F.sand, F.erde, F.stein, F.korn, F.acker, F.wiese, F.lila, F.blau, F.rot, F.gras, F.holz, F.schnee, F.bluete], MU = MUSTER, grundM = BI.duene ? MU.sand : eisig ? MU.schnee : o.boden === 'mountain' || o.boden === 'tundra' ? MU.geroell : o.boden === 'conifer' || o.boden === 'rainforest' || o.boden === 'broadleaf' ? MU.wild : MU.gras, PAT = [grundM, st.pflaster === 'pflaster' ? MU.gras : MU.erde, st.pflaster === 'holz' ? MU.holz : MU.pflaster, st.pflaster === 'holz' ? MU.holz : st.pflaster === 'erde' ? MU.erde : MU.pflaster, st.pflaster === 'holz' ? MU.holz : MU.platz, MU.welle, MU.leer, MU.erde, MU.geroell, MU.furcheI, MU.beetI, MU.gras, MU.blume, MU.blume, MU.blume, MU.beetI, MU.holz, MU.schnee, MU.beetI];
   let g = 0, l = 0; // Bodenart und Helligkeit der Probe, gesetzt von den beiden Stücken unten
 
   /* ===== WEGSTÜCK (SD2) ===== */
   // Hier nur, was UNTER einem Weg liegt: in der Stadt Hof, draußen Land. Die Wege selbst malt wegebild danach je Bildpunkt weich darüber
-  const wegschatten = new Float32Array(NF * NF); for (let k = NF; k < NF * NF; k++) wegschatten[k] = hell[k] > 1.5 ? 1.25 : hoch[k - NF] > 5 || hoch[k - 1] > 5 ? .45 : 0;
+  const wegschatten = RE ? RE.f32(RE.platz(NF * NF * 4), NF * NF).fill(0) : new Float32Array(NF * NF); for (let k = NF; k < NF * NF; k++) wegschatten[k] = hell[k] > 1.5 ? 1.25 : hoch[k - NF] > 5 || hoch[k - 1] > 5 ? .45 : 0;
   const wegrand = (i, j, a, b, c, c1) => { const k = (j | 0) * N + (i | 0); if (c1 === T.ACKER || c1 === T.WASSER) return c1; if (c1 === T.BRUECKE) return T.WASSER; if (c1 === T.BAU || WEG[c1]) return P.rho[k] < 1 ? T.HOF : T.LAND; return WEG[c] || c === T.BRUECKE ? c1 : c };
 
   /* ===== FLÄCHENSTÜCK (SD8) ===== */
@@ -70,7 +70,7 @@ ST.boden = (Z, { FE, NF, hoch, hell }) => { const { P, W, H, N, A, BH, ox, oy, B
     else if (t === 'forst') { g = nb > .55 ? 7 : 1; l = 2.3 + (nb - .5) } else if (t === 'oliven') { g = nb > .5 ? 7 : 29; l = 2.7 } };
 
   /* ===== Alle Proben, dann alle Bildpunkte ===== */
-  for (let b = 0; b < NF; b++) for (let j = (b + .5) / FE, a = Math.max(0, Math.floor(Math.max(Q.u0 - 1 + j, Q.v0 - 5 - j) * FE)), ae = Math.min(NF, Math.ceil(Math.min(Q.u1 + 1 + j, Q.v1 + 3 - j) * FE)); a < ae; a++) { const i = (a + .5) / FE; const k = b * NF + a, sch = hell[k], x = Math.max(0, Math.min(N - 1, i + (n2(a + off, b) - .5) * .62 | 0)), y = Math.max(0, Math.min(N - 1, j + (n2(a + 60, b + off) - .5) * .62 | 0)), c0 = (j | 0) * N + (i | 0); let c = FE_[y * N + x]; const c1 = FE_[c0];
+  for (let b = 0; b < NF; b++) for (let j = (b + .5) / FE, a = Math.max(0, Math.floor(Math.max(Q.u0 - 1 + j, Q.v0 - 5 - j) * FE)), ae = Math.min(NF, Math.ceil(Math.min(Q.u1 + 1 + j, Q.v1 + 3 - j) * FE)); a < ae; a++) { const i = (a + .5) / FE, c0 = (j | 0) * N + (i | 0); if (!SF[c0]) continue; const k = b * NF + a, sch = hell[k], x = Math.max(0, Math.min(N - 1, i + (n2(a + off, b) - .5) * .62 | 0)), y = Math.max(0, Math.min(N - 1, j + (n2(a + 60, b + off) - .5) * .62 | 0)); let c = FE_[y * N + x]; const c1 = FE_[c0];
       if (c1 === T.BAU || c1 === T.ACKER || c === T.BAU || c === T.ACKER) c = c1;
       c = wegrand(i, j, a, b, c, c1); g = 0; l = 2.5; const nb = n2((a >> 1) + off, b >> 1);
       // Ufer genau nach der Wasserlinie des Plans, der Rand selbst (Sand, Kaikante) kommt weich aus wegebild
@@ -78,14 +78,18 @@ ST.boden = (Z, { FE, NF, hoch, hell }) => { const { P, W, H, N, A, BH, ox, oy, B
       if (c === T.WASSER) { if (g !== 5) { g = 5; l = 2.4 } } else { flaeche(i, j, a, b, c, c0, nb); if (g === 15 && c === T.LAND && P.nassFern && P.nass(i, j) + (nb - .5) * 1.6 > 3.1) { g = 0; l = 2.5 + (nb - .5) * 1.7 } } // Schilf der Oase endet weich statt in Feldtreppen
       // Schatten: voll, sonst schmaler Saum am Fuß
       if (sch > 1.5) l -= g === 5 ? .7 : 1.25; else if (hoch[k - NF] > 5 || hoch[k - 1] > 5) l -= .45; art[k] = g; hell[k] = Math.round(l * 5) / 5 }
-  inBildpunkte({ W, H, A, BH, ox, oy, FE, NF, N, px, tief, id, art, hell, RAMP, PAT, WEM, gr, nass: M.wasser || M.auchFluss ? P.nass : null });
+  inBildpunkte({ RE, SB, Z, W, H, A, BH, ox, oy, FE, NF, N, px, tief, id, art, hell, RAMP, PAT, WEM, gr, nass: M.wasser || M.auchFluss ? P.nass : null });
   wegebild(Z, wegschatten, FE, NF, RAMP[5]) };
 
 /* ===== WEGSTÜCK (SD2): Wege, Plätze, Kai und Ufer weich über den fertigen Boden ===== */
 // Abstände kommen aus wege.js (wegfelder), dazwischen geradlinig gerechnet. Rand unruhig aus der Zufallstafel, Schatten ebenso weich
-function wegebild(Z, dunkel, FE, NF, wasserR) { const { P, W, H, N, A, BH, ox, oy, S, st, o, BI, eisig, px, M } = Z, D = ST.wegfelder(P), { G, V, was, strasse, pfad, gasse, platz, kai, nass } = D, inv = 1 / A, ib = 1 / BH, NT = ST.NT, PM = MUSTER, art = st.pflaster;
+function wegebild(Z, dunkel, FE, NF, wasserR) { const { P, W, H, N, A, BH, ox, oy, S, st, o, BI, eisig, px, M } = Z, D = ST.wegfelder(P, Z.SB.alle ? null : ST.sichtfelder(P, Z.SB, 4), Z.RE), { G, V, was, strasse, pfad, gasse, platz, kai, nass } = D, inv = 1 / A, ib = 1 / BH, NT = ST.NT, PM = MUSTER, art = st.pflaster;
   // Belag je Baustil: Stein, Holzbohlen oder, bei Zelten, Hütten und in kleinen Orten, heller festgetretener Boden
   const bohlen = art === 'holz', stein = !bohlen && (art !== 'erde' || P.g >= 5 && o.stil !== 'tents' && o.stil !== 'style-11'), haupt = F[bohlen ? 'holz' : art === 'stein' ? 'stein' : stein ? (st.wall === 'stein' ? st.wr === 'kalk' ? 'kalk' : 'stein' : art === 'pflaster' ? 'kalk' : 'pflaster') : 'erde'], hell1 = haupt === F.pflaster ? 3.9 : haupt === F.erde || bohlen ? 3.6 : 2.9, erde = F.erde, sand = F[eisig ? 'schnee' : 'sand'], platzR = F[art === 'erde' ? 'pflaster' : art], kerb = F[st.wall === 'stein' && st.wr !== 'kalk' ? 'grau' : 'pflaster'], gruen = !BI.duene && !eisig, hauptM = bohlen ? PM.holz : stein ? PM.pflaster : PM.erde, platzM = bohlen ? PM.holz : PM.platz, breit = P.g >= 5 ? .5 : .3, wand = 4.5 * S * ib / 2;
+  if (Z.RE) { const RE = Z.RE, e = RE.e, adr = a => a ? a.buffer === RE.M.buffer ? a.byteOffset : RE.hin(a) : 0, U = new Float64Array(W), RF = new Uint8Array(80), RN = new Uint8Array(10), G_ = F[BI.gras]; for (let x = 0, u = (.5 - ox) * inv; x < W; x++, u += inv) U[x] = u;
+    [wasserR, erde, haupt, kerb, F.teer, F.stein, sand, platzR, G_, F.holz].forEach((r, n) => { RN[n] = r.length - 1; r.forEach((f, i) => RF[n << 3 | i] = f) });
+    const q = RE.platz(240), zeiger = [Z.pPx, adr(was), adr(Z.SB.b), adr(strasse), adr(pfad), adr(gasse), adr(platz), adr(kai), adr(nass), adr(P.rho), adr(dunkel), adr(PM.welle), adr(PM.erde), adr(hauptM), adr(platzM), adr(NT), adr(BAY), adr(U), adr(RF), adr(RN)];
+    RE.f64(q, 11).set([inv, ib, oy, G, FE, P.R, breit, wand, M.mauer ? 3.2 : 1.6, hell1, haupt === F.pflaster ? 1.3 : 1.1]); RE.i32(q + 88, 30).set([W, H, N, NF, V, Z.SB.w, ...zeiger, +bohlen, +stein, +gruen, +(P.g < 5)]); RE.zeilen(H, (y0, y1) => e.wege(q, y0, y1)); return }
   const holeK = (T_, m, p, q) => (T_[m] * (1 - p) + T_[m + 1] * p) * (1 - q) + (T_[m + V] * (1 - p) + T_[m + V + 1] * p) * q, nassBei = (i, j) => { if (i < 0 || j < 0 || i >= N || j >= N) return 9; const x = i * G, y = j * G, a = x | 0, b = y | 0; return holeK(nass, b * V + a, x - a, y - b) };
   const rho = P.rho;
   for (let y = 0; y < H; y++) { const v = (y + .5 - oy) * ib, by4 = (y & 3) << 2, my = (y & 63) << 6; let k = y * W, u = (.5 - ox) * inv;
@@ -109,6 +113,10 @@ function wegebild(Z, dunkel, FE, NF, wasserR) { const { P, W, H, N, A, BH, ox, o
 
 // Boden in Bildpunkte: je Punkt nur Tafeln nachschlagen
 function inBildpunkte(b) { const { W, H, A, BH, ox, oy, FE, NF, N, px, tief, id, art, hell, PAT, WEM, gr, nass } = b, inv = 1 / A, ib = 1 / BH, FH = FE / 2, RF = new Uint8Array(32 * 8), RN = new Uint8Array(32), PF = new Float32Array(32 * 4096), bay = BAY; b.RAMP.forEach((r, g) => { RN[g] = r.length - 1; r.forEach((f, i) => RF[g << 3 | i] = f); PF.set(PAT[g], g << 12) });
+  if (b.RE) { const RE = b.RE, U = new Float64Array(W); for (let x = 0, u = (.5 - ox) * inv; x < W; x++, u += inv) U[x] = u; const q = RE.platz(160), adr = a => a.buffer === RE.M.buffer ? a.byteOffset : RE.hin(a), Z = b.Z, zeiger = [Z.pPx, Z.pT, Z.pId, adr(art), adr(hell), adr(WEM), adr(PF), adr(BAY), adr(NT), adr(RF), adr(RN), adr(b.SB.b), adr(U)];
+    RE.f64(q, 3).set([inv, ib, oy]); RE.i32(q + 24, 4).set([W, H, N, NF]); RE.f64(q + 40, 1)[0] = FE; RE.i32(q + 48, 14).set([...zeiger, b.SB.w]); let aussen = 0; const pr = RE.platz(NF * NF * 8); RE.e.proben(q, pr); RE.zeilen(H, (y0, y1) => { aussen += RE.e.boden(q, y0, y1, pr) });
+    // Punkte außerhalb des Plans hat der Rechner mit 255 markiert
+    if (aussen) for (let y = 0; y < H; y++) { const v = (y + .5 - oy) * ib, by4 = (y & 3) << 2, my = (y & 63) << 6; for (let x = 0, k = y * W; x < W; x++, k++) if (px[k] === 255) { const i = (v + U[x]) * .5, j = (v - U[x]) * .5, w = nass && nass(i, j) < 0; px[k] = w ? RF[5 << 3 | (2.3 + PF[5 << 12 | my | x & 63] + bay[by4 | x & 3] | 0)] : gr[2.3 + bay[by4 | x & 3] | 0] } } return }
   for (let y = 0; y < H; y++) { const v = (y + .5 - oy) * ib, by4 = (y & 3) << 2, my = (y & 63) << 6; let k = y * W, u = (.5 - ox) * inv;
     for (let x = 0; x < W; x++, k++, u += inv) { const i = (v + u) * .5, j = (v - u) * .5; if (i < 0 || j < 0 || i >= N || j >= N) { const w = nass && nass(i, j) < 0; px[k] = w ? RF[5 << 3 | (2.3 + PF[5 << 12 | my | x & 63] + bay[by4 | x & 3] | 0)] : gr[2.3 + bay[by4 | x & 3] | 0]; continue }
       // Zwischen den vier nächsten Proben: Schatten gehen weich über, Ränder von Flecken, Feldern und Teichen laufen rund statt in Stufen

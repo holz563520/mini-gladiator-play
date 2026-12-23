@@ -216,7 +216,7 @@ function stadtwege(d){if(!LW6||eingebettet)return;var k=d.k|0;if(!A||(d.gen!=nul
   catch(x){m={art:'stadtwege',id:d.id,k:k,fehler:String(x&&x.message||x)}}self.postMessage(m,m.m?[m.m.buffer]:[])},function(x){self.postMessage({art:'stadtwege',id:d.id,k:k,fehler:String(x&&x.message||x)})})}
 // ── SD4: Stadt als ein Bild ── Dateien erst bei Bedarf: hier nur, was Speicher und Plan brauchen (SDPLAN), den Rest lädt der Druckkern (alle=true: ohne ihn hier)
 // Anfrage {art:'stadtbild', id, k, ep, gen, neu, rand}. Antworten {art:'stadtbild', was:'beginn'|'plan'|'bild'|'abgelegt'|'gehalten'|'fehler', id, k, …} (Kopf von stadt/speicher.js)
-var DRU=null,SDOFFEN=0,SDWARTE=60,SDLANG=2500,SDDA={},SDPLAN=['umland.js','gewerbe.js','wege.js','plan.js','speicher.js'],SDST={n:0,ms:0,maxMs:0,fehler:0,text:''},SDALT=new Set();
+var DRU=null,SDOFFEN=0,SDWARTE=60,SDLANG=2500,SDDA={},SDPLAN=['rechner.js','umland.js','gewerbe.js','wege.js','plan.js','speicher.js'],SDST={n:0,ms:0,maxMs:0,fehler:0,text:''},SDALT=new Set();
 function sdHole(L){L=L.filter(function(f){return !SDDA[f]});if(L.length){importScripts.apply(self,L.map(function(f){return 'stadt/'+f+Q}));L.forEach(function(f){SDDA[f]=1})}}
 function stadtDateien(alle){sdHole(['grund.js']);sdHole(SDPLAN);if(alle)sdHole(self.AT3STADT.DATEIEN);return self.AT3STADT}
 // Auftrag eines Orts, mit der Wassermaske der Welt (nMin: mindestens so breit). ohne = ohne Maske (Schlüssel des Speichers)

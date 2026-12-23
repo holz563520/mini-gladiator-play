@@ -8,6 +8,7 @@ const ST = G.AT3STADT = {};
 ST.BAUSTILE = ['mudbrick', 'palisade', 'fieldstone', 'marble', 'pagoda', 'step-pyramid', 'tents', 'stilts', 'style-09', 'style-10', 'style-11', 'style-12'];
 ST.STIL = {}; // füllen die Dateien stil/<baustil>.js
 ST.DATEIEN = [
+  'rechner.js',  // heiße Schleifen als WebAssembly (SD9)
   'plan.js',     // Bauplan aus der Gebäudeliste (SD5a)
   'wege.js',     // Straßen, Gassen, Feldwege, Kai, Tore, Stadtmauer (SD2)
   'boden.js',    // Boden: Wegstück (SD2) und Flächenstück (SD8)
