@@ -9,6 +9,8 @@
 // Kosten: von() eine Größenabfrage und eine Mischung, anwenden() eine Kopie; nie eine Schleife über alle Orte (Regel 14).
 // Braucht vorher geladen: orte.js (nur für von). Texte: sprache/arenastufe-en.json (as.name.<stufe>, as.satz.<stufe>). Notausschalter ?ap=0 oder ?ap11=0: von() gibt 0,
 // anwenden() lässt den Kämpfer, wie er ist; dann gelten Werte und Preisgeld der Klasse (arenapark.js, schulen.js).
+// NG9 (ARSENAL_FAHRPLAN.md): Weil anwenden() die Ausrüstung neu baut, trug in Arena und Turnier niemand ein Arsenal-Modell. Jetzt würfelt es wie schulen.js (NG5) neu: nur das Feld modell, also nur das Bild, Werte und Ausgang des Kampfs
+// bleiben. Notausschalter ?ng5=0, ?ng=0.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]ap(11)?=0(&|$)/.test(root.location.search||''));
@@ -40,6 +42,10 @@ function preis(s,n){return gueltig(s)?STUFEN[s].preis*Math.max(0,n|0):0}
 
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
 function stueck(id,kind,def,q,stoff){var o={id:id,kind:kind,def:def,q:q,durability:100+q*10,maxDurability:100+q*10,up:{sharp:0,durable:0,balance:0,penetration:0}};if(stoff)o.material=stoff;return o}
+var AUS5=!!(root.location&&/[?&]ng5?=0(?![0-9])/.test(root.location.search||''));
+function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3ARSENAL||null}
+function modelle(g){var A=AUS5?null:ARS(),E=g.enemyGear;if(!A)return;[E.weapon,E.shield].concat(Object.keys(E.armor).map(function(n){return E.armor[n]})).forEach(function(i){if(!i||i.modell)return;
+ var nr=A.wuerfle({id:i.id+'|'+g.name,kind:i.kind,def:i.def,q:i.q,material:i.material},0,'gegner');if(nr)i.modell=nr})}
 function anwenden(K,stufe){if(AUS||!gueltig(stufe)||!K||!K.g||!K.g.stats||!K.g.enemyGear)return K;
  var T=STUFEN[stufe],gurt=!!(K.g.enemyGear.armor&&K.g.enemyGear.armor.belt),g=JSON.parse(JSON.stringify(K.g)),E=g.enemyGear,st=g.stats,namen=Object.keys(st),ab=K.abstand,R={},su=0,x;
  if(!ab){var b=ROH[kl(E.weapon?E.weapon.q|0:0,0,3)];ab={};namen.forEach(function(n){ab[n]=kl(st[n]-b,-SPANNE,SPANNE)})}
@@ -49,7 +55,7 @@ function anwenden(K,stufe){if(AUS||!gueltig(stufe)||!K||!K.g||!K.g.stats||!K.g.e
  if(E.shield)E.shield=stueck(E.shield.id,'shield',E.shield.def,T.q);
  g.moves=g.moves||{};ZUEGE.forEach(function(n){g.moves[n]=T.zuege});
  E.armor={};T.teile.forEach(function(n){E.armor[n]=stueck(g.id+':'+n,'armor',n,T.q,T.stoff)});if(gurt)E.armor.belt=stueck(g.id+':belt','armor','belt',T.q,T.stoff);      // GU4: wer schon einen Gürtel trägt, behält ihn, in Güte und Stoff der Stufe
- for(x in K)R[x]=K[x];R.g=g;R.staerke=Math.round(su/namen.length);R.stufe=stufe;R.abstand=ab;return R}
+ modelle(g);for(x in K)R[x]=K[x];R.g=g;R.staerke=Math.round(su/namen.length);R.stufe=stufe;R.abstand=ab;return R}
 
 var P={STUFEN:STUFEN,VERTEILUNG:VERTEILUNG,ROH:ROH,von:von,preis:preis,anwenden:anwenden,aus:function(v){if(v!=null)AUS=!!v;P.AUS=AUS;return AUS}};
 P.AUS=AUS;

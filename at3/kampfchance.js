@@ -28,8 +28,12 @@ var ARM=[['lfa','lua','ls'],['rfa','rua','rs']], HAND=['lh','rh'], BEIN=[['lsh',
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
 function zahl(x,sonst){x=+x;return x===x&&x!==Infinity&&x!==-Infinity?x:sonst}
 function mittel(o){var s=0,n=0;for(var k in o){s+=zahl(o[k],0);n++}return n?s/n:0}
+// NG9: Ein Arsenal-Stück verschiebt Schaden gegen Tempo, Reichweite und Durchschlag; sein Schaden allein sagte bis zu 24 % zu wenig oder 22 % zu viel. Es zählt die Stärke seiner Stufe (arsenal.js rang). Ohne rolls ist das Modell
+// nur ein Bild (Gegner, NG5) und zählt wie die Grundwaffe. Im Hauptkern hat angriff.js das Arsenal schon geladen; fehlt es, gilt der Schaden wie vorher.
+function ARS(){return root.AT3ARSENAL||(typeof module!=='undefined'&&module.exports?require('./arsenal.js'):null)}
+function wurf(i,rolle){var v=i.rolls&&i.rolls[rolle],A=v!=null&&i.modell&&rolle==='damage'?ARS():null;return v==null?1:A&&A.rang?A.rang(i):v}
 // Güte und Zustand wie itemStats in 1.0
-function guete(i,rolle){rolle=rolle||'damage';return(i.q===0?.78:Math.pow(4,(zahl(i.q,0)-1)/5))*(.55+.45*kl(zahl(i.durability/i.maxDurability,1),0,1))*(1+kl(i.forgeQuality||0,-.1,.1)+kl(i.refinement&&i.refinement.bonus||0,0,.1))*(rolle==='damage'?1+(i.up&&i.up.sharp||0)*.005:1)*(i.rolls&&i.rolls[rolle]!=null?i.rolls[rolle]:1)}
+function guete(i,rolle){rolle=rolle||'damage';return(i.q===0?.78:Math.pow(4,(zahl(i.q,0)-1)/5))*(.55+.45*kl(zahl(i.durability/i.maxDurability,1),0,1))*(1+kl(i.forgeQuality||0,-.1,.1)+kl(i.refinement&&i.refinement.bonus||0,0,.1))*(rolle==='damage'?1+(i.up&&i.up.sharp||0)*.005:1)*wurf(i,rolle)}
 // Schutz aller getragenen Teile zusammen (Grundschutz und Stoff aus data.js, 1.0)
 var SCHUTZ={helm:10,chestplate:15,leftarm:9,rightarm:9,leftleg:11,rightleg:11,leftshoulder:10,rightshoulder:10,belt:5}, STOFF={leather:.65,medium:.82};
 function schutz(A){var s=0,k,i;for(k in A||{}){i=A[k];if(i&&SCHUTZ[i.def])s+=SCHUTZ[i.def]*(STOFF[i.material]||1)*guete(i,'protection')}return s}
