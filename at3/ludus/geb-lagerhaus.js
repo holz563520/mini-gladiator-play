@@ -29,10 +29,10 @@ function bul(y){return y<WT?0:7.2*Math.sin(PI*Math.min(1,(y-WT)/(FY-WT+5)))*pinc
 function xl(y){return WL-bul(y)}function xr(y){return WR+bul(y)}
 function mapX(x,y){var a=xl(y),b=xr(y);return a+(x-WL)/(WR-WL)*(b-a)}
 function spalt(i,y){return bul(y)>2.5&&hs(i*2.7+.3)>.45?2:1}
-function wandReihen(a,b){return function(g){g.save();g.beginPath();g.rect(M.x,M.y,M.w,M.h);g.rect(DX0,DT,DX1-DX0,FY-DT+2);g.clip('evenodd');
+function wandReihen(a,b){return function*(g){g.save();g.beginPath();g.rect(M.x,M.y,M.w,M.h);g.rect(DX0,DT,DX1-DX0,FY-DT+2);g.clip('evenodd');
  for(var y=a;y<b;y++){var bb=bul(y),hell=.8+.045*bb-(y>FY-7?.13:0)-(y<WT+5?.2:0),x0=Math.round(xl(y)),x1=Math.round(xr(y));R(g,x0-1,y,x1-x0+2,1,O);
   for(var i=0;i<BRD.length;i++){var p=BRD[i],u0=Math.round(mapX(p[0],y)),u1=Math.round(mapX(p[1],y)),sp=spalt(i,y),c=shade(p[2],hell+(hs(i*9+((y*.13)|0))-.5)*.09);
-   R(g,u0+sp,y,u1-u0-sp,1,c);R(g,u0+sp,y,1,1,shade(c,1.25));if(hs(y*1.7+i*13)>.94)R(g,u0+sp+1+hs(y+i)*(u1-u0-3),y,1,2,shade(c,.7))}}
+   R(g,u0+sp,y,u1-u0-sp,1,c);R(g,u0+sp,y,1,1,shade(c,1.25));if(hs(y*1.7+i*13)>.94)R(g,u0+sp+1+hs(y+i)*(u1-u0-3),y,1,2,shade(c,.7))}yield}
  g.restore()}}
 function wandRest(g){      // Balken unter der Traufe, Schmutz unten, Nagelköpfe, ein Brett aus einem Tempelschild
  R(g,WL-3,WT-1,WR-WL+6,4,O);R(g,WL-2,WT,WR-WL+4,2,'#4a3422');
@@ -59,10 +59,10 @@ function seile(g){[R1,R2].forEach(function(y,k){var a=xl(y)-3,b=xr(y)+3;seilStue
 function xL(y){return RL0+(EAVE-y)/(EAVE-RID)*(RR0-RL0)}function xR(y){return RL1-(EAVE-y)/(EAVE-RID)*(RL1-RR1)}
 var FLECK=[[1030,926,34,20,'#3f6a9a'],[1095,918,44,14,'#b8a060'],[988,972,26,24,'#5a8a4a'],[1258,958,46,36,'#6a6a78'],[1166,926,18,28,'#5a8a4a']];
 function dachFarbe(x,y,k){for(var i=0;i<FLECK.length;i++){var f=FLECK[i];if(x>=f[0]&&x<f[0]+f[2]&&y>=f[1]&&y<f[1]+f[3]&&hs(x*.3+y)>.12)return shade(f[4],.82+.3*k)}var q=(y-RID)/(EAVE-RID);return shade(DACH,(.8+.3*k)*(1.12-.22*q))}
-function dachReihen(a,b){return function(g){for(var r=a;r<b;r++){var y=RID+r*7;if(y>EAVE)break;var x0=Math.round(xL(y+3)),x1=Math.round(xR(y+3)),letzte=y+7>EAVE;
+function dachReihen(a,b){return function*(g){for(var r=a;r<b;r++){var y=RID+r*7;if(y>EAVE)break;var x0=Math.round(xL(y+3)),x1=Math.round(xR(y+3)),letzte=y+7>EAVE;
   for(var x=x0-(r&1)*4-Math.round(hs(r*5)*3);x<x1+Math.round(hs(r*7)*4);x+=9){var s=r*41+x,k=hs(s),c=dachFarbe(x,y,k),l=7+(hs(s*2.1)*2|0)+(letzte?(hs(s*3.9)*4|0):0);
    if(k<.035){R(g,x,y,9,7,'#140e0a');R(g,x+1,y+5,7,1,'#4a3524');continue}if(letzte&&hs(s*5.3)<.12)continue;
-   R(g,x-1,y,11,l+1,shade(c,.42));R(g,x,y,8,l,c);R(g,x,y,8,1,shade(c,1.3));R(g,x,y+l-1,8,1,shade(c,.68));if(hs(s*3.3)>.75)R(g,x+2+k*4,y+2,1,l-3,shade(c,.78))}}}}
+   R(g,x-1,y,11,l+1,shade(c,.42));R(g,x,y,8,l,c);R(g,x,y,8,1,shade(c,1.3));R(g,x,y+l-1,8,1,shade(c,.68));if(hs(s*3.3)>.75)R(g,x+2+k*4,y+2,1,l-3,shade(c,.78))}yield}}}
 function dachRest(g,H){
  // First mit Kappen, ausgefranst
  for(var x=RR0-6;x<RR1+6;x+=7){var w=6+(hs(x)*3|0),y=RID-4+(hs(x*1.3)>.8?1:0);oval(g,x+3,y+2,w/2+1,3,O);oval(g,x+3,y+2,w/2,2,shade('#7a3422',.9+.2*hs(x*2)))}
@@ -94,9 +94,9 @@ function beinB(g,H){var i;
 
 // ══════ Ladegiebel mit Lastkran ══════
 function halbe(y){return y<GS?(y-GP)/(GS-GP)*(GR-GL)/2:(GR-GL)/2}
-function gaube(a,b){return function(g){g.save();g.beginPath();g.rect(M.x,M.y,M.w,M.h);g.rect(HX0,HY0,HX1-HX0,HY1-HY0);g.clip('evenodd');
+function gaube(a,b){return function*(g){g.save();g.beginPath();g.rect(M.x,M.y,M.w,M.h);g.rect(HX0,HY0,HX1-HX0,HY1-HY0);g.clip('evenodd');
  for(var y=a;y<b;y++){var hw=halbe(y);if(hw<1)continue;var x0=Math.round(GC-hw),x1=Math.round(GC+hw);R(g,x0-1,y,x1-x0+2,1,O);
-  for(var bx=GL,i=0;bx<GR;bx+=9,i++){var u0=Math.max(bx,x0),u1=Math.min(bx+9,x1);if(u1-u0<1)continue;var c=shade(['#7c6a50','#6e5e48','#857256','#5f6a5a'][i%4],.9+.14*hs(i*5+((y*.11)|0))-(y>WT?.06:0));R(g,u0+1,y,u1-u0-1,1,c);if(u0===bx)R(g,u0+1,y,1,1,shade(c,1.25));if(hs(y*2.3+i*11)>.95)R(g,u0+2+hs(y)*5,y,1,2,shade(c,.7))}}
+  for(var bx=GL,i=0;bx<GR;bx+=9,i++){var u0=Math.max(bx,x0),u1=Math.min(bx+9,x1);if(u1-u0<1)continue;var c=shade(['#7c6a50','#6e5e48','#857256','#5f6a5a'][i%4],.9+.14*hs(i*5+((y*.11)|0))-(y>WT?.06:0));R(g,u0+1,y,u1-u0-1,1,c);if(u0===bx)R(g,u0+1,y,1,1,shade(c,1.25));if(hs(y*2.3+i*11)>.95)R(g,u0+2+hs(y)*5,y,1,2,shade(c,.7))}yield}
  g.restore()}}
 function giebelRand(g){var h=(GR-GL)/2,m=(GS-GP)/h;
  [-1,1].forEach(function(sg){for(var d=0;d<=h+9;d++){var x=GC+sg*d,y=GP+d*m+(d>h+5?Math.round(hs(d*3+sg)*2):0);

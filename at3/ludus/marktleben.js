@@ -53,7 +53,7 @@ function leer(x0,x1,y0,y1){y0=y0||1561;y1=y1||1652;return !HIND.some(function(h)
 // ══════ Bildstreifen ══════
 var B={},bau=[],offen0,alles0;
 function blatt(w,h){E.bytes+=w*h*4;return leinwand(w,h)}
-function streifen(n,w,h,z,m){bau.push(function(){var c=blatt(w*z,h),g=c.getContext('2d');for(var i=0;i<z;i++){g.save();g.beginPath();g.rect(i*w,0,w,h);g.clip();g.translate(i*w,0);m(g,i);g.restore()}B[n]={c:c,w:w,h:h,n:z}})}
+function streifen(n,w,h,z,m){bau.push(function*(){var c=blatt(w*z,h),g=c.getContext('2d');for(var i=0;i<z;i++){g.save();g.beginPath();g.rect(i*w,0,w,h);g.clip();g.translate(i*w,0);m(g,i);g.restore();yield}B[n]={c:c,w:w,h:h,n:z}})}
 function bild(g,n,i,x,y,li){var b=B[n];if(!b)return;if(li){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(b.c,i*b.w,0,b.w,b.h,-x-0,y,b.w,b.h);g.restore()}else g.drawImage(b.c,i*b.w,0,b.w,b.h,x,y,b.w,b.h)}
 // zeichnet Bild i mit Ankerpunkt (ax, ay) auf (x, y), li = nach links gespiegelt
 function anker(g,n,i,x,y,ax,ay,li){var b=B[n];if(!b)return;if(li){g.save();g.translate(x,y);g.scale(-1,1);g.drawImage(b.c,i*b.w,0,b.w,b.h,-ax,-ay,b.w,b.h);g.restore()}else g.drawImage(b.c,i*b.w,0,b.w,b.h,x-ax,y-ay,b.w,b.h)}
@@ -109,7 +109,7 @@ streifen('muenze',6,5,2,function(g,i){R(g,1,1,4,3,'#7a5a14');R(g,1,1,3,2,'#f0c94
 streifen('rstand',42,36,1,function(g){var i;R(g,5,22,32,12,O);R(g,6,23,30,10,'#8c6740');R(g,6,28,30,1,'#5d4028');R(g,4,19,34,4,O);R(g,5,20,32,2,'#a8322a');for(i=0;i<16;i++)R(g,5+i*2,22,1,1+(i&1),'#e0cc94');R(g,8,16,5,3,'#f0d068');R(g,8,18,5,1,'#b88a2c');R(g,27,17,2,2,'#e6d6a8');R(g,30,16,3,3,'#d8b890');R(g,34,14,2,6,'#efe4c4');R(g,5,3,2,17,'#6b4a2c');R(g,36,4,2,16,'#6b4a2c');R(g,2,0,38,6,O);for(i=0;i<12;i++)R(g,3+i*3,1,3,5-(i%4===1?2:i%3===2?1:0),i&1?'#e6dcc0':'#4f6a58');klein(g,'FRESH',21,26,'#f0deb0')});
 streifen('schein',120,84,1,function(g){for(var r=14;r>0;r--){g.globalAlpha=.035;oval(g,60,42,r*4.1,r*2.8,'#ffb84a')}g.globalAlpha=1});
 // Tücher für die Nacht: jedes anders, jedes geflickt, ausgefranster Saum
-function tuchBild(n,w,h,farbe,kett,Z,tinte,flick){bau.push(function(){var c=blatt(w,h),g=c.getContext('2d'),x,y;for(x=0;x<w;x++){var l=h-3-Math.round(Math.abs(Math.sin(x*.09))*2+hs((x>>2)+w)*4),f=.9+.13*Math.sin(x*.16+Math.sin(x*.04)*3)-.1*x/w;for(y=0;y<l;y++){var q=kett(x,y)||farbe;R(g,x,y,1,1,shade(q,f+(ih(x,y+w)-.5)*.1-(y<5?.25:0)-(y>l-3?.18:0)+.06*y/h))}if(hs(x*3+w)>.9)R(g,x,l,1,3,shade(farbe,.7))}
+function tuchBild(n,w,h,farbe,kett,Z,tinte,flick){bau.push(function*(){var c=blatt(w,h),g=c.getContext('2d'),x,y;for(x=0;x<w;x++){var l=h-3-Math.round(Math.abs(Math.sin(x*.09))*2+hs((x>>2)+w)*4),f=.9+.13*Math.sin(x*.16+Math.sin(x*.04)*3)-.1*x/w;for(y=0;y<l;y++){var q=kett(x,y)||farbe;R(g,x,y,1,1,shade(q,f+(ih(x,y+w)-.5)*.1-(y<5?.25:0)-(y>l-3?.18:0)+.06*y/h))}if(hs(x*3+w)>.9)R(g,x,l,1,3,shade(farbe,.7));yield}
   flick.forEach(function(p,i){R(g,p[0]-1,p[1]-1,p[2]+2,p[3]+2,shade(p[4],.55));for(y=0;y<p[3];y++)for(x=0;x<p[2];x++)R(g,p[0]+x,p[1]+y,1,1,shade(p[4],.92+(ih(x+i*9,y)-.5)*.16));for(x=0;x<p[2];x+=4){R(g,p[0]+x,p[1]-2,2,1,'#d8c89a');R(g,p[0]+x+1,p[1]+p[3]+1,2,1,'#d8c89a')}});
   Z.forEach(function(z){WZ.text(g,z[0],z[1],z[2],z[3],tinte)});B['tuch-'+n]={c:c,w:w,h:h,n:1}})}
 tuchBild('arms',334,82,'#8f8467',function(x,y){return x%57<2?'#6e6449':(y%31<1?'#776c50':null)},[['CLOSED',167,22,18],['THE SWORDS ARE ASLEEP. MOST OF THEM.',167,46,5]],'#3a2c1a',[[34,20,30,22,'#5d4a52'],[268,38,36,19,'#7c4030'],[236,12,13,11,'#4e5a3c']]);
@@ -400,12 +400,12 @@ function zuTunFremd(id){var K=root.AT3KUNDEN;if(id==='gaius'){var F=root.AT3FEIL
 if(NODE){module.exports=GEO;return}
 // ══════ Vorzeichnen, Takt ══════
 offen0=L4._offen;alles0=L4._allesVorzeichnen;
-L4._offen=function(){return(offen0?offen0():0)+bau.length};L4._allesVorzeichnen=function(){if(alles0)alles0();while(bau.length)bau.shift()();E.bereit=true};
+L4._offen=function(){return(offen0?offen0():0)+bau.length};L4._allesVorzeichnen=function(){if(alles0)alles0();L4.baue(bau,1/0);E.bereit=true};
 if(root.fetch)root.fetch(BASIS+'../sprache/marktleben-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j},function(e){E.fehler='texts '+e});
 function sichtbar(){var c=L4.kamera(),h=c.ch/2/c.z;return c.y+h>1400&&c.z>.2}
 var RAF=0,LETZT=0,PAUSE=false;function planen(ms){if(RAF||PAUSE)return;RAF=1;if(ms)setTimeout(function(){root.requestAnimationFrame(takt)},ms);else root.requestAnimationFrame(takt)}
 function takt(ts){RAF=0;if(PAUSE)return;var K=root.AT3KUNDEN;if(!L4.laeuft||!L4.laeuft()||K&&K.angehalten&&K.angehalten()){LETZT=0;SEITWEG+=.5;planen(500);return}var t0=jetzt();
- if(bau.length){if(!offen0||offen0()===0)while(bau.length&&jetzt()-t0<2)bau.shift()();planen();return}E.bereit=true;
+ if(bau.length){if(!offen0||offen0()===0)L4.baue(bau,2);planen();return}E.bereit=true;
  if(!sichtbar()){LETZT=0;SEITWEG+=.4;planen(400);return}var dt=LETZT?Math.min(.06,(ts-LETZT)/1000):0;LETZT=ts;schritt(dt);var ms=jetzt()-t0;E.n++;E.summe+=ms;E.schrittMax=Math.max(E.schrittMax,ms);planen()}
 planen(500);
 root.L4MARKTLEBEN=Object.assign(GEO,{mess:E,

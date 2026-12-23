@@ -98,30 +98,39 @@ L4.entferne=function(id){var o=idMap[id];if(!o)return false;delete idMap[id];
 // ── Boden: Maler (SF1) und gebackene Bilder ──
 L4.bodenMaler=function(m){if(!m||!m.id||!m.male)throw new Error('L4.bodenMaler: id und male nötig');L4.entferne(m.id);m.z=m.z||0;idMap[m.id]=m;m._a='m';maler.push(m);maler.sort(function(a,b){return a.z-b.z});kachelnNeu(null);return m};
 function kachelnNeu(b){for(var i=0;i<kacheln.length;i++){var k=kacheln[i];if(b&&(b.x>=k.x+KACHEL||b.x+b.w<=k.x||b.y>=k.y+KACHEL||b.y+b.h<=k.y))continue;
-  for(var s=schlange.length-1;s>=0;s--)if(schlange[s].k===k)schlange.splice(s,1);k.fertig=0;for(var st=0;st<KACHEL/STREIFEN;st++)schlange.push({art:'k',k:k,s:st})}neu()}
+  for(var s=schlange.length-1;s>=0;s--)if(schlange[s].k===k){if(schlange[s].arb)schlange[s].arb.weiter(1/0);schlange.splice(s,1)}k.fertig=0;for(var st=0;st<KACHEL/STREIFEN;st++)schlange.push({art:'k',k:k,s:st})}neu()}
 function streifenMalen(k,s){if(!k.c)k.c=kachelLeinwand();var g=k.c.getContext('2d'),y0=k.y+s*STREIFEN;
  g.save();g.beginPath();g.rect(0,s*STREIFEN,KACHEL,STREIFEN);g.clip();g.translate(-k.x,-k.y);g.imageSmoothingEnabled=false;
  g.fillStyle=ERSATZ;g.fillRect(k.x,y0,KACHEL,STREIFEN);
- for(var i=0;i<maler.length;i++){g.save();maler[i].male(g,k.x,y0,KACHEL,STREIFEN);g.restore()}
+ for(var i=0;i<maler.length;i++){g.save();ganz(maler[i].male(g,k.x,y0,KACHEL,STREIFEN));g.restore()}
  for(var j=0;j<bodenBilder.length;j++){var b=bodenBilder[j];if(b.y>=y0+STREIFEN||b.y+b.h<=y0||b.x>=k.x+KACHEL||b.x+b.w<=k.x)continue;if(!b.img&&b.male)bildBacken(b);if(b.img)g.drawImage(b.img,b.x,b.y)}
  g.restore();k.fertig|=1<<s}
-function bildBacken(b){var c=leinwand(b.w,b.h),g=c.getContext('2d');g.imageSmoothingEnabled=false;b.male(g);b.img=c;b._eigen=1}
+function bildBacken(b){var c=leinwand(b.w,b.h),g=c.getContext('2d');g.imageSmoothingEnabled=false;ganz(b.male(g));b.img=c;b._eigen=1}
+// GB14 (GEBAEUDE_FAHRPLAN.md): Ein Malauftrag darf mitten drin Pause machen: L4.arbeit(f) → A, A.weiter(bis) malt höchstens bis zur Uhrzeit bis, true = fertig, A.wert = Rückgabe von f. f darf ein Generator sein
+// (yield = hier darf eine Pause liegen). Ohne ludus/vorzeichner.js oder mit ?gb14=0 läuft jeder Auftrag am Stück wie vorher. L4.baue(Liste, ms): Aufträge der Reihe nach, höchstens ms am Stück (Markt, Stände, Leben …)
+function ganz(r){if(r&&typeof r.next==='function'){var q;while(!(q=r.next()).done);return q.value}return r}
+L4.arbeit=function(f){var A={wert:undefined,weiter:function(){A.wert=ganz(f(function(g){return g}));return true}};return A};
+L4.baue=function(L,ms){var bis=jetzt()+ms,n=0,d=0,t,A;while(L.length&&(!n||jetzt()+d<bis)){A=L._arb||(L._arb=machen.erste.arbeit(L[0]));t=jetzt();try{if(!A.weiter(bis))break}catch(x){L._arb=null;L.shift();throw x}L._arb=null;L.shift();n++;d=jetzt()-t}return n};
+function bildStueck(a,bis){var b=a.b;if(!a.arb){a.c=leinwand(b.w,b.h);a.arb=machen.erste.arbeit(function(S){var g=S(a.c.getContext('2d'));g.imageSmoothingEnabled=false;return b.male(g)})}
+ if(!a.arb.weiter(bis))return false;a.arb=null;b.img=a.c;b._eigen=1;return true}
 // GL1 (GEBAEUDE_FAHRPLAN.md): L4.stueck = {Maler: Zeilen je Häppchen} (gesetzt von grund.js; ohne die Datei bleibt es bei ganzen Streifen). Ein Streifen entsteht dann Maler für Maler in kleinen Stücken
 // und erscheint erst, wenn er ganz fertig ist. m.stueck: eigene Stückhöhe, m.vor(): Vorarbeit in Häppchen, bis sie true meldet; gibt m.male false zurück, ist das Stück noch nicht fertig und kommt noch einmal dran. Gibt true zurück, wenn der Streifen fertig ist.
 var letztesStueck=0;
-function streifenStueck(a){var k=a.k,oben=a.s*STREIFEN,m,g,sh,i,b;if(!k.c)k.c=kachelLeinwand();g=k.c.getContext('2d');if(a.m==null){a.m=0;a.z=0;g.fillStyle=ERSATZ;g.fillRect(0,oben,KACHEL,STREIFEN)}m=maler[a.m];
+function streifenStueck(a,bis){var k=a.k,oben=a.s*STREIFEN,m,g,sh,i,b;if(!k.c)k.c=kachelLeinwand();g=k.c.getContext('2d');if(a.m==null){a.m=0;a.z=0;g.fillStyle=ERSATZ;g.fillRect(0,oben,KACHEL,STREIFEN)}m=maler[a.m];
  if(m&&m.vor&&!m.vorFertig){m.vorFertig=!!m.vor();return false}
- sh=m?m.stueck||L4.stueck[m.id]||STREIFEN:STREIFEN;g.save();g.beginPath();g.rect(0,oben+a.z,KACHEL,sh);g.clip();g.translate(-k.x,-k.y);g.imageSmoothingEnabled=false;
- if(m){i=m.male(g,k.x,k.y+oben+a.z,KACHEL,sh);g.restore();if(i===false)return false;a.z+=sh;if(a.z>=STREIFEN){a.z=0;a.m++}return false}
+ sh=m?m.stueck||L4.stueck[m.id]||STREIFEN:STREIFEN;
+ if(m){if(!a.arb)a.arb=machen.erste.arbeit(function*(S){var q=S(g),r;q.save();q.beginPath();q.rect(0,oben+a.z,KACHEL,sh);q.clip();q.translate(-k.x,-k.y);q.imageSmoothingEnabled=false;r=(m.schritte||m.male)(q,k.x,k.y+oben+a.z,KACHEL,sh);if(r&&r.next)r=yield* r;q.restore();return r});
+  if(!a.arb.weiter(bis))return false;i=a.arb.wert;a.arb=null;if(i===false)return false;a.z+=sh;if(a.z>=STREIFEN){a.z=0;a.m++}return false}
+ g.save();g.beginPath();g.rect(0,oben+a.z,KACHEL,sh);g.clip();g.translate(-k.x,-k.y);g.imageSmoothingEnabled=false;
  for(i=0;i<bodenBilder.length;i++){b=bodenBilder[i];if(b.y>=k.y+oben+STREIFEN||b.y+b.h<=k.y+oben||b.x>=k.x+KACHEL||b.x+b.w<=k.x)continue;if(!b.img&&b.male)bildBacken(b);if(b.img)g.drawImage(b.img,b.x,b.y)}
  g.restore();k.fertig|=1<<a.s;return true}
-function aufgabe(a){if(a.art==='k'){if(L4.stueck)return streifenStueck(a);streifenMalen(a.k,a.s)}else if(!a.b.img)bildBacken(a.b);return true}
+function aufgabe(a,bis){if(a.art==='k'){if(L4.stueck)return streifenStueck(a,bis);streifenMalen(a.k,a.s)}else if(!a.b.img)return bildStueck(a,bis);return true}
 function aufgabeSichtbar(a,v){var x,y,w,h;if(a.art==='k'){x=a.k.x;y=a.k.y+a.s*STREIFEN;w=KACHEL;h=STREIFEN}else{x=a.b.x;y=a.b.y;w=a.b.w;h=a.b.h}return !(x>v[2]||x+w<v[0]||y>v[3]||y+h<v[1])}
 // SF9: zählt nur Häppchen im Bildausschnitt; liegt das fertige Häppchen außer Sicht, braucht das Bild kein Neumalen (vorher: ganzes Bild nach jedem Häppchen)
 function arbeiten(ms,v){if(!schlange.length)return 0;var t0=jetzt(),n=0;
- while(schlange.length&&jetzt()-t0+(L4.stueck?letztesStueck:0)<ms){var w=-1;if(v)for(var i=0;i<schlange.length;i++)if(aufgabeSichtbar(schlange[i],v)){w=i;break}var a=schlange.splice(w<0?0:w,1)[0],t1=jetzt(),ganz=aufgabe(a);letztesStueck=a.art==='k'?Math.min(ms*.75,jetzt()-t1):0;if(!ganz){schlange.unshift(a);continue}if(!v||w>=0)n++}
+ while(schlange.length&&jetzt()-t0+(L4.stueck?letztesStueck:0)<ms){var w=schlange[0].arb?0:-1;if(v&&w<0)for(var i=0;i<schlange.length;i++)if(aufgabeSichtbar(schlange[i],v)){w=i;break}var a=schlange.splice(w<0?0:w,1)[0],t1=jetzt(),voll=aufgabe(a,t0+ms*.5);letztesStueck=Math.min(ms*.75,jetzt()-t1);if(!voll){schlange.unshift(a);continue}if(!v||aufgabeSichtbar(a,v))n++}
  return n}
-L4._allesVorzeichnen=function(){while(schlange.length){var a=schlange.shift();if(!aufgabe(a))schlange.unshift(a)}};
+L4._allesVorzeichnen=function(){while(schlange.length){var a=schlange.shift();if(!aufgabe(a,1/0))schlange.unshift(a)}};
 L4._offen=function(){return schlange.length};
 
 // ── Wegnetz: kleines Knotennetz, Suche nur darauf (SF1 ersetzt das vorläufige Netz aus orte.js) ──
@@ -223,9 +232,20 @@ function render(g,c,bw,bh,d,t,m,nur,ohneBoden,kl,kn){var s=c.z*d,ox=Math.round(b
  for(i=0;i<sortL.length;i++){o=sortL[i];if(nur&&!nur.has(o.id))continue;var ta=jetzt();
   if(o._a==='b'){if(bildZ(g,o,s,ox,oy))z++;tb+=jetzt()-ta}else if(o._a==='f'){if(figZ(g,o,s,ox,oy,t))an++;tf+=jetzt()-ta}else{if(lebZ(g,o,s,ox,oy,t))an++;tl+=jetzt()-ta}}
  var t3=jetzt();for(i=0;i<vornL.length;i++){o=vornL[i];if((!nur||nur.has(o.id))&&bildZ(g,o,s,ox,oy))z++}var t4=jetzt();tb+=t4-t3;
- for(i=0;i<obenL.length;i++){o=obenL[i];if((!nur||nur.has(o.id))&&lebZ(g,o,s,ox,oy,t))an++}tl+=jetzt()-t4;
+ // GB14: abends und nachts die Dunkelheit (ludus/nacht.js) über alles, danach nur noch, was selbst leuchtet oder gelesen wird
+ var na=L4.nachtbild&&!nur?L4.nachtbild(!kn):null;
+ for(i=0;i<obenL.length;i++){o=obenL[i];if(na&&na.hell(o))continue;if((!nur||nur.has(o.id))&&lebZ(g,o,s,ox,oy,t))an++}
+ if(na){if(!kn)na.schwenk(ox,oy,s);nachtZ(g,na,s,ox,oy,bw,bh);for(i=0;i<obenL.length;i++){o=obenL[i];if(na.hell(o)&&lebZ(g,o,s,ox,oy,t))an++}}tl+=jetzt()-t4;
  g.setTransform(1,0,0,1,0,0);if(kn)g.restore();
  if(m){m.bi=tb;m.f=tf;m.l=tl;m.z=z;m.an=an}return an}
+function nachtZ(g,na,s,ox,oy,bw,bh){var x0=Math.round(ox),y0=Math.round(oy),x1=Math.round(ox+W*s),y1=Math.round(oy+H*s);
+ // Weich gestreckt wird das Nachtbild nur dort, wo ein Licht hineinscheint; der Rest ist eine einzige Farbe und wird gefüllt (ohne Grafikkarte ein Drittel der Kosten). Beim Wischen hart gestreckt (na.weich), das kostet fast nichts
+ var fx=(x1-x0)/na.w,fy=(y1-y0)/na.h,L=na.felder,i,l,a,b,c,d;g.fillStyle=na.farbe;g.imageSmoothingEnabled=na.weich;
+ for(i=0;i<L.length;i++){l=L[i];a=Math.max(0,x0+Math.round(l[0]*fx));b=Math.max(0,y0+Math.round(l[1]*fy));c=Math.min(bw,x0+Math.round(l[2]*fx));d=Math.min(bh,y0+Math.round(l[3]*fy));
+  if(c<=a||d<=b||(a-ox)/s>V[2]||(c-ox)/s<V[0]||(b-oy)/s>V[3]||(d-oy)/s<V[1])continue;
+  if(l[4]){g.save();g.beginPath();g.rect(a,b,c-a,d-b);g.clip();g.drawImage(na.c,x0,y0,x1-x0,y1-y0);g.restore()}else g.fillRect(a,b,c-a,d-b)}
+ g.imageSmoothingEnabled=false;      // rund um die Karte dieselbe Farbe
+ if(y0>0)g.fillRect(0,0,bw,y0);if(y1<bh)g.fillRect(0,y1,bw,bh-y1);if(x0>0)g.fillRect(0,Math.max(0,y0),x0,Math.min(bh,y1)-Math.max(0,y0));if(x1<bw)g.fillRect(x1,Math.max(0,y0),bw-x1,Math.min(bh,y1)-Math.max(0,y0))}
 function bildZ(g,b,s,ox,oy){if(b.x>V[2]||b.x+b.w<V[0]||b.y>V[3]||b.y+b.h<V[1])return false;if(rAn&&!beruehrt(ox+b.x*s,oy+b.y*s,ox+(b.x+b.w)*s,oy+(b.y+b.h)*s))return false;
  var x0=Math.round(ox+b.x*s),y0=Math.round(oy+b.y*s),x1=Math.round(ox+(b.x+b.w)*s),y1=Math.round(oy+(b.y+b.h)*s);
  if(b.img){if(b.zuschnitt&&b._zi!==b.img)zuschnitt(b);var q=b._zq;if(q&&b._zi===b.img){if(q[2]>0){var kx=(x1-x0)/b.w,ky=(y1-y0)/b.h;g.drawImage(b.img,q[0],q[1],q[2],q[3],x0+q[0]*kx,y0+q[1]*ky,q[2]*kx,q[3]*ky)}}else g.drawImage(b.img,x0,y0,x1-x0,y1-y0)}else if(b.fuss){g.fillStyle='rgba(90,70,40,.55)';var fx0=Math.round(ox+b.fuss.x*s),fy0=Math.round(oy+b.fuss.y*s);g.fillRect(fx0,fy0,Math.round(ox+(b.fuss.x+b.fuss.w)*s)-fx0,Math.round(oy+(b.fuss.y+b.fuss.h)*s)-fy0)}   // Ersatzbild bis vorgezeichnet
@@ -337,6 +357,6 @@ L4.ende=function(){gestartet=false;if(raf&&root.cancelAnimationFrame)root.cancel
 return L4}
 // MV0 (MARKT_FAHRPLAN.md): Das Feld reicht bis y 2048 (Markt vor dem Tor). Vier Kachelreihen gab es vorher schon, der Boden braucht nicht mehr Speicher. Notausschalter ?mv=0, ?mv0=0: 1600 wie vorher
 var MV=!/[?&]mv0?=0\b/.test(root.location&&root.location.search||'');
-var L4=root.L4=machen({h:MV?2048:1600});L4.MV=MV;
+var L4=root.L4=machen.erste=machen({h:MV?2048:1600});L4.MV=MV;
 L4.neu=function(o){return machen(o||{})};   // SL0: weitere Instanz (Karten unter Tage); L4 bleibt die erste
 })(typeof self!=='undefined'?self:this);

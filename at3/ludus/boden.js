@@ -121,7 +121,11 @@ L4.wegnetz({knoten:KNOTEN,kanten:kanten});
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
 function ell(g,x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,Math.max(.5,rx),Math.max(.5,ry),0,0,Math.PI*2);g.fill()}
 function disc(g,x,y,r,c){g.fillStyle=c;var ri=Math.round(r);for(var dy=-ri;dy<=ri;dy++){var w=Math.round(Math.sqrt(Math.max(0,r*r-dy*dy)));g.fillRect(Math.round(x)-w,Math.round(y)+dy,w*2+1,1)}}
-function shade(hex,f){return'#'+[1,3,5].map(function(i){return('0'+Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*f))).toString(16)).slice(-2)}).join('')}
+// GB14: gleiche Farben wie vorher, nur schnell (Farbe einmal zerlegt, Hex aus einer Tabelle): beim Vorzeichnen war das rund die Hälfte der Rechenzeit
+var HEXT=[],FARBZ={},FARBS=new Map();(function(){for(var i=0;i<256;i++)HEXT.push((i<16?'0':'')+i.toString(16))})();
+function shade(hex,f){var c=FARBZ[hex];if(c===undefined)c=FARBZ[hex]=/^#[0-9a-f]{6}$/i.test(hex)?[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]:null;if(!c||!(f>=0))return shade0(hex,f);
+ var r=Math.round(c[0]*f),g=Math.round(c[1]*f),b=Math.round(c[2]*f);var k,s;if(r>255)r=255;if(g>255)g=255;if(b>255)b=255;k=r<<16|g<<8|b;s=FARBS.get(k);if(s===undefined){if(FARBS.size>20000)FARBS.clear();FARBS.set(k,s='#'+HEXT[r]+HEXT[g]+HEXT[b])}return s}
+function shade0(hex,f){return'#'+[1,3,5].map(function(i){return('0'+Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*f))).toString(16)).slice(-2)}).join('')}
 function soft(g,a,f){g.save();g.globalAlpha=a;f();g.restore()}
 var GRUEN={dark:'#2f4a2c',mid:'#46663a',light:'#628548',hi:'#86a65a',trunk:'#5a4330',trunkHi:'#7a5c40'},OLIV={dark:'#3c4c37',mid:'#5b6e4f',light:'#7f9168',hi:'#a7b58a',trunk:'#6a5840',trunkHi:'#8d7858'};
 function leafTree(g,x,y,s,seed,pal){pal=pal||GRUEN;var Rk=26*s,top=y-34*s,i;

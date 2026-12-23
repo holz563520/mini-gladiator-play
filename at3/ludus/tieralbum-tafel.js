@@ -106,7 +106,7 @@ var LADT=Promise.all([root.fetch(SK.replace(/[^/?#]*([?#].*)?$/,'')+'../sprache/
  D.fonts&&D.fonts.load?D.fonts.load('10px "AT3 Text"').catch(function(){}):null]).then(function(r){TX=r[0]},function(x){if(root.console)console.error('L4GEB: tieralbum-tafel',x)});
 
 // ══════ Aufbau ══════ gerufen von geb-beastrium.js, wenn das Haus fertig gemalt ist
-function bau(h){if(H)return;H=h;function weiter(){h.bau(function(){sblatt=h.blatt(SB,SH+8);backe(ist,ist);var c=h.blatt(BILD.w,BILD.h);c.getContext('2d').imageSmoothingEnabled=false;
+function bau(h){if(H)return;H=h;function weiter(){h.bau(function*(){sblatt=h.blatt(SB,SH+8);backe(ist,ist);yield;var c=h.blatt(BILD.w,BILD.h);c.getContext('2d').imageSmoothingEnabled=false;
    bild={id:'gb4-tafel',ort:ORT,x:BILD.x,y:BILD.y,w:BILD.w,h:BILD.h,fy:FY,fuss:{x:TX0-2,y:FY-8,w:TB+22,h:8},ebene:'sortiert',zuschnitt:true,img:c};L4.bild(bild);L4.gehkarte.setze({x:TX0-2,y:FY-8,w:TB+22,h:8},2);
    L4.ort({id:ORT,name:T('name'),sub:T('unter'),sign:T('spruch'),platzhalter:false,beweglich:true,offen:true,rect:{x:TX0-6,y:TY0,w:TB+18,h:FY-TY0+4},anker:{x:TX0+TB/2,y:TY0},tuer:{x:TX0+TB/2,y:FY+10},tippen:tippen});neuMalen()});
   h.bau(function(){var f=[1,2].map(function(k){var r=flatterOrt(),c=h.blatt(r.w,r.h),g=c.getContext('2d');g.translate(-r.x,-r.y);R(g,r.x,r.y+1,r.w-3,r.h-4,SCHIEFER);flatter(g,k);return c}),lat=h.blatt(9,13),g=lat.getContext('2d');g.translate(-LX,-(TY0+9));laterne(g,true);

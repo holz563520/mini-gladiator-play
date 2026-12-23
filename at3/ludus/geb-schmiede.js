@@ -17,6 +17,10 @@ function T(H,k){return H.t(k)}
 function gross(g,s,cx,y,f,c){g.save();g.translate(Math.round(cx-w.kleinB(s)*f/2),Math.round(y));g.scale(f,f);klein(g,s,0,0,c,'left');g.restore()}
 function rgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
 function punkte(g,x,y,b,h,f){var c=w.leinwand(b,h),q=c.getContext('2d'),I=q.createImageData(b,h),d=I.data;for(var i=0;i<b;i++)for(var j=0;j<h;j++){var p=f(x+i,y+j);if(!p)continue;var o=(j*b+i)*4;d[o]=p[0]*p[3];d[o+1]=p[1]*p[3];d[o+2]=p[2]*p[3];d[o+3]=255}q.putImageData(I,0,0);g.drawImage(c,x,y);c.width=0}
+// GB14: dieselben zwei Helfer mit Pausen (yield), für die großen Teile
+function* punkteG(g,x,y,b,h,f){var c=w.leinwand(b,h),q=c.getContext('2d'),I=q.createImageData(b,h),d=I.data;for(var i=0;i<b;i++){if((i&7)===7)yield;for(var j=0;j<h;j++){var p=f(x+i,y+j);if(!p)continue;var o=(j*b+i)*4;d[o]=p[0]*p[3];d[o+1]=p[1]*p[3];d[o+2]=p[2]*p[3];d[o+3]=255}}q.putImageData(I,0,0);g.drawImage(c,x,y);c.width=0}
+function* konturG(g,x,y,b,h,f){var A=w.leinwand(b+2,h+2),a=A.getContext('2d'),B=w.leinwand(b+2,h+2),q=B.getContext('2d');a.translate(1-x,1-y);yield* f(a);q.drawImage(A,0,0);q.globalCompositeOperation='source-in';q.fillStyle=O;q.fillRect(0,0,b+2,h+2);
+ g.drawImage(B,x-2,y-1);g.drawImage(B,x,y-1);g.drawImage(B,x-1,y-2);g.drawImage(B,x-1,y);g.drawImage(A,x-1,y-1);A.width=B.width=0}
 // Zeichnung mit dunklem Rand rundum (x, y, b, h ganze Zahlen)
 function kontur(g,x,y,b,h,f){var A=w.leinwand(b+2,h+2),a=A.getContext('2d'),B=w.leinwand(b+2,h+2),q=B.getContext('2d');a.translate(1-x,1-y);f(a);q.drawImage(A,0,0);q.globalCompositeOperation='source-in';q.fillStyle=O;q.fillRect(0,0,b+2,h+2);
  g.drawImage(B,x-2,y-1);g.drawImage(B,x,y-1);g.drawImage(B,x-1,y-2);g.drawImage(B,x-1,y);g.drawImage(A,x-1,y-1);A.width=B.width=0}
@@ -46,12 +50,12 @@ var RAUM=[
  function(g){var i,x;al(g,.42,function(){R(g,OFF.x0-4,OFF.y-6,OFF.x1-OFF.x0+8,92,'#1a0f10')});russ(g,OFF.x0,OFF.y-4,216,60,150,3);   // Dielen, angesengt, mit alten Brandringen
   R(g,OFF.x0-4,352,222,18,'#2b1c12');for(i=0;i<5;i++){var y=352+i*4,c=['#5c4028','#6a4a2e','#533823'][i%3];R(g,OFF.x0-4,y,222,3,c);R(g,OFF.x0-4,y,222,1,shade(c,1.2));for(x=OFF.x0+hs(i)*40;x<OFF.x1;x+=34+hs(x)*20)R(g,x,y,1,3,'#24160c')}
   [[784,361,13],[716,364,9],[888,362,10]].forEach(function(p){al(g,.55,function(){oval(g,p[0],p[1],p[2],4,'#130c0a')})});R(g,OFF.x0-4,350,222,2,'#17100d')},
- function(g,H){var i;                                                                 // Groms Lager: Amboss als Kopfkissen (bezogen), angesengte Decke, ein Pantoffel; darüber das Bild seiner Mutter
+ function*(g,H){var i;                                                                // Groms Lager: Amboss als Kopfkissen (bezogen), angesengte Decke, ein Pantoffel; darüber das Bild seiner Mutter
   R(g,691,343,82,15,O);R(g,692,344,80,5,'#7a5230');R(g,692,344,80,1,'#a57848');[694,764].forEach(function(x){R(g,x-1,348,6,15,O);R(g,x,349,4,13,'#5d3d24')});
   kontur(g,692,329,80,16,function(g){R(g,692,336,80,8,'#cbbd94');R(g,692,336,80,1,'#efe3bd');for(i=0;i<9;i++)R(g,712+i*7,333+(i&1),7,11,['#8f2f2a','#4d6a7e','#c08a34'][i%3]);R(g,712,333,60,1,'#e8a070');for(i=0;i<5;i++)R(g,716+hs(i)*48,335+hs(i*3)*6,4,3,'#1b100c')});
-  amboss(g,703,338,-1,['#e3d8b8','#a89a76','#fff6da','#8a7c5c']);for(i=0;i<5;i++)R(g,692+i*5,319,2,2,'#c96a80');
+  yield;amboss(g,703,338,-1,['#e3d8b8','#a89a76','#fff6da','#8a7c5c']);for(i=0;i<5;i++)R(g,692+i*5,319,2,2,'#c96a80');
   R(g,712,363,10,3,O);R(g,713,362,8,3,'#a04a34');R(g,713,361,4,2,'#d9b0a0');
-  kontur(g,697,282,28,24,function(g){R(g,697,282,28,24,'#b88a3a');R(g,697,282,28,1,'#f0cc7a');R(g,700,285,22,18,'#dccba0')});R(g,704,290,14,4,'#4a545c');R(g,718,290,3,2,'#4a545c');R(g,708,294,6,2,'#4a545c');R(g,705,296,12,2,'#4a545c');klein(g,T(H,'mutter'),711,298,ROT);oval(g,706,287,1,1,ROT);
+  yield;kontur(g,697,282,28,24,function(g){R(g,697,282,28,24,'#b88a3a');R(g,697,282,28,1,'#f0cc7a');R(g,700,285,22,18,'#dccba0')});R(g,704,290,14,4,'#4a545c');R(g,718,290,3,2,'#4a545c');R(g,708,294,6,2,'#4a545c');R(g,705,296,12,2,'#4a545c');klein(g,T(H,'mutter'),711,298,ROT);oval(g,706,287,1,1,ROT);
   R(g,694,312,34,3,O);R(g,695,312,32,2,'#7a5230');[[698,6,'#8a5a34'],[706,8,'#5d7f6a'],[715,5,'#c0a050'],[722,7,'#8a5a34']].forEach(function(p){R(g,p[0]-1,311-p[1],6,p[1]+1,O);R(g,p[0],312-p[1],4,p[1],p[2]);R(g,p[0],312-p[1],4,1,'#f4ecd4')})},
  function(g){var i;                                                                   // Werkzeugwand zwischen Tür und Esse
   R(g,777,284,20,2,O);R(g,777,284,20,1,'#8a6a44');[[779,24,'#7a8890',7],[786,30,'#a8b4b8',5],[793,22,'#6a5a50',6]].forEach(function(p,k){R(g,p[0]-1,286,3,p[1]+1,O);R(g,p[0],286,1,p[1],'#9a7044');R(g,p[0]-p[3]/2-.5,284+p[1],p[3]+1,8,O);R(g,p[0]-p[3]/2+.5,285+p[1],p[3]-1,6,p[2]);R(g,p[0]-p[3]/2+.5,285+p[1],p[3]-1,1,'#dfe9ea')});
@@ -63,11 +67,11 @@ var RAUM=[
   R(g,787,305,90,11,O);R(g,788,306,88,9,'#a39684');R(g,788,306,88,2,'#cdbfa8');R(g,788,313,88,2,'#776b5e');for(i=0;i<5;i++)R(g,804+i*14,306,1,9,'#6d6256');
   R(g,791,315,82,55,O);mauer(g,792,316,80,54,33,['#8a7a68','#786a5c','#9a8a76','#6a5e54']);R(g,799,315,66,48,O);R(g,800,316,64,46,'#140a08');for(i=0;i<20;i++)R(g,801+hs(i)*58,317+hs(i*3)*18,4,1,'#2a1410');
   R(g,794,361,76,9,O);R(g,795,362,74,7,'#94877a');R(g,795,362,74,1,'#c4b6a2')},
- function(g,H){var i,j;                                                               // Bierfass auf dem Bock, daneben Groms Krug
+ function*(g,H){var i,j;                                                              // Bierfass auf dem Bock, daneben Groms Krug
   R(g,874,356,34,3,O);[877,900].forEach(function(x){R(g,x-1,358,6,12,O);R(g,x,358,4,11,'#5d3d24')});
   kontur(g,874,322,34,34,function(g){punkte(g,874,322,34,34,function(x,y){var b=17-Math.round(Math.pow(Math.abs(y-339)/17,2)*4),i=x-891;if(i<-b||i>=b)return null;return(i+30)%6===0?[92,52,24,1]:i<-b+4?[122,70,34,1]:i<-2?[184,120,56,1]:i<7?[160,100,46,1]:[122,70,34,1]});
    [324,331,346,352].forEach(function(y){var b=17-Math.round(Math.pow(Math.abs(y-339)/17,2)*4);R(g,891-b,y,2*b,2,'#58626a');R(g,891-b+3,y,8,1,'#c3ced2')})});
-  R(g,879,334,24,12,'#2a1810');R(g,880,335,22,10,'#d9b572');klein(g,T(H,'fass1'),891,335,ROT);klein(g,T(H,'fass2'),891,341,'#3a2414')}
+  yield;R(g,879,334,24,12,'#2a1810');R(g,880,335,22,10,'#d9b572');klein(g,T(H,'fass1'),891,335,ROT);klein(g,T(H,'fass2'),891,341,'#3a2414')}
 ];
 
 // ══════ Dächer ══════
@@ -84,13 +88,13 @@ function kohleBalken(g,x,y,b,h,s){R(g,x-1,y-1,b+2,h+2,O);for(var i=0;i<b;i+=1)R(
 var BA={x:544,y:98,w:208,h:124,H:742,L:566,y0:201,n:9},LEDER=['#a53d2d','#c07f3e','#75834c','#8c2f45','#546a8c','#b8602f'].map(rgb),NAHT=[.0,.17,.36,.5,.68,.84];
 var BRETT=['#a86f3a','#96602f','#b47a42','#8c5629','#9e6834'].map(rgb);
 function prof(u){return u<.62?.22+.78*Math.sin(u/.62*Math.PI/2):Math.sqrt(Math.max(0,1-Math.pow((u-.62)/.385,2)))}
-function balg(g,p,teil,H){var auf=16+62*p,hy=function(x){return BA.y0-9-auf*(BA.H-x)/(BA.H-BA.L)},yo=Math.floor(hy(BA.L))-13,u,x,d;
- if(teil<3){var xa=[BA.L-6,622,654][teil],xe=[622,654,BA.H][teil],kx=teil?xa:BA.x+2;kontur(g,kx,yo+8,xe-kx,BA.y+BA.h-10-yo,function(g){
+function* balg(g,p,teil,H){var auf=16+62*p,hy=function(x){return BA.y0-9-auf*(BA.H-x)/(BA.H-BA.L)},yo=Math.floor(hy(BA.L))-13,u,x,d;
+ if(teil<3){var xa=[BA.L-6,622,654][teil],xe=[622,654,BA.H][teil],kx=teil?xa:BA.x+2;yield* konturG(g,kx,yo+8,xe-kx,BA.y+BA.h-10-yo,function*(g){
    if(!teil){R(g,548,BA.y0+1,26,5,'#6d4526');R(g,548,BA.y0+1,26,1,'#a57848')}for(x=Math.max(BA.L,xa);x<xe;x++){u=(BA.H-x)/(BA.H-BA.L);d=prof(u)*11;R(g,x,BA.y0+d-3,1,8,'#5f3c20');R(g,x,BA.y0+d-2,1,1,'#b0804e');R(g,x,BA.y0+d+4,1,1,'#3c2412')}
-   punkte(g,xa,yo,xe-xa,BA.y+BA.h-6-yo,function(x,y){var u=(BA.H-x)/(BA.H-BA.L),e=u>1?1:u,d=prof(e)*11,o=hy(Math.max(x,BA.L))+d+3,un=BA.y0+d-2;if(y<o||y>=un)return null;var v=(y-o)/(un-o)*5,f=v-Math.floor(v),tri=1-Math.abs(f-.5)*2;if(u>1&&(x<BA.L-5*tri||un-o<14))return null;
+   yield* punkteG(g,xa,yo,xe-xa,BA.y+BA.h-6-yo,function(x,y){var u=(BA.H-x)/(BA.H-BA.L),e=u>1?1:u,d=prof(e)*11,o=hy(Math.max(x,BA.L))+d+3,un=BA.y0+d-2;if(y<o||y>=un)return null;var v=(y-o)/(un-o)*5,f=v-Math.floor(v),tri=1-Math.abs(f-.5)*2;if(u>1&&(x<BA.L-5*tri||un-o<14))return null;
      for(var i=5;i>0&&u<NAHT[i];i--);var c=LEDER[i],rn=u-NAHT[i],l=(.5+.68*tri)*(1.12-.28*Math.abs(e-.45))*(.93+.14*hs(x*1.7+(v|0)*31+i));if(rn<.012)l*=.55;else if(rn<.026&&((y+((x/3)|0))&3)<2)return[236,220,180,.95];if(noise(x*.09+i*5,v*1.2)>.7)l*=.8;if(tri<.12)l*=.7;return[c[0],c[1],c[2],l]})})}
- else{kontur(g,BA.x+2,yo-1,BA.w-4,BA.y+BA.h-12-yo,function(g){var yL=hy(BA.L);linie(g,549,yL-6,572,yL,'#8a5a30',5);linie(g,549,yL-6,572,yL,'#c08a50',1);oval(g,549,yL-4,4,4,'#a3281c');
-   punkte(g,BA.L,yo,BA.H-BA.L,BA.y+BA.h-14-yo,function(x,Y){var u=(BA.H-x)/(BA.H-BA.L),d=prof(u)*11,q=Y-hy(x);if(q<-d||q>=d+4)return null;if(q>=d)return q<d+1?[220,170,108,1]:x%9<2&&q<d+3?[240,204,122,1]:[107,67,34,1];
+ else{yield* konturG(g,BA.x+2,yo-1,BA.w-4,BA.y+BA.h-12-yo,function*(g){var yL=hy(BA.L);linie(g,549,yL-6,572,yL,'#8a5a30',5);linie(g,549,yL-6,572,yL,'#c08a50',1);oval(g,549,yL-4,4,4,'#a3281c');
+   yield* punkteG(g,BA.L,yo,BA.H-BA.L,BA.y+BA.h-14-yo,function(x,Y){var u=(BA.H-x)/(BA.H-BA.L),d=prof(u)*11,q=Y-hy(x);if(q<-d||q>=d+4)return null;if(q>=d)return q<d+1?[220,170,108,1]:x%9<2&&q<d+3?[240,204,122,1]:[107,67,34,1];
      var v=q/Math.max(d,1),pf=(v+1)*2.5,pl=Math.min(4,Math.floor(pf)),c=BRETT[pl],l=1.1-u*.08;if(Math.abs(u-.24)<.02||Math.abs(u-.8)<.022)c=q<0?[138,150,156]:[90,102,110];else if(pf-pl<.16)c=[90,53,24];if(noise(u*7,v*1.4+4)>.68)l*=.45;return[c[0],c[1],c[2],l]});
    var vx=628,vy=hy(vx);oval(g,vx,vy,13,5,'#5a3518');oval(g,vx,vy-1,12,4,'#d3a63e');oval(g,vx,vy,9,3,p>.5?'#120a08':'#7a2430')})
   brett(g,599,206,88,9,'#e0c078',91,{ohneNagel:1});klein(g,T(H,'leder'),643.5,208,'#3a2010')}}
@@ -127,15 +131,15 @@ var VORN=[
  function(g){var x,i;for(x=572;x<864;x+=11){if(hs(x*3)<.1)continue;var c=hs(x)>.8?'#7d4a34':'#5d687c',d=Math.round(noise(x*.03,2)*5);R(g,x-1,OB-6+d,12,9,O);R(g,x,OB-5+d,10,6,c);R(g,x,OB-5+d,10,1,shade(c,1.5))}                    // First, eingesunken
   for(x=538;x<908;x+=9){if(hs(x*2.3)<.1)continue;var l=3+(hs(x*1.9)*7|0),k=hs(x*5)>.5;R(g,x-1,UN+1,10,l+2,O);R(g,x,UN+1,8,l,k?KOHLE:'#3b4455');if(k)R(g,x+1,UN+l,4+hs(x)*3,1,GLUT[1])}
   for(i=0;i<8;i++){x=rand(i/8,i)[0];R(g,x-3,OB+i*16.5,5,7,O);R(g,x-2,OB+i*16.5+1,4,5,'#5d687c')}},
- function(g){var i;                                                                   // Flicken: Blech, Brustpanzer, Schild, Loch mit verkohltem Sparren
+ function*(g){var i;                                                                  // Flicken: Blech, Brustpanzer, Schild, Loch mit verkohltem Sparren
   blech(g,758,140,34,20,ROST[1],3);blech(g,592,140,28,17,ROST[3],5);blech(g,860,176,22,20,ROST[0],8);
-  kontur(g,752,170,40,28,function(g){oval(g,772,184,19,13,'#0b0708')});for(i=0;i<3;i++)kohleBalken(g,756+i*12,173,5,22,i);kohleBalken(g,753,181,38,5,5);
-  kontur(g,868,212,26,26,function(g){oval(g,881,225,12,12,'#3f6f8a');oval(g,881,225,10,10,'#4f86a4');R(g,880,214,2,22,CREME);R(g,870,224,22,2,CREME);oval(g,881,225,3,3,'#d3a63e');linie(g,884,216,889,223,'#16303e',1)});
-  kontur(g,646,134,30,26,function(g){for(i=0;i<25;i++){var b=i<4?13:i<14?12:10+((i-14)>>2);R(g,661-b,135+i,2*b,1,i&7?BRONZE[0]:BRONZE[1])}oval(g,655,142,4,4,BRONZE[2]);oval(g,667,142,4,4,BRONZE[2]);oval(g,655,143,3,3,BRONZE[0]);oval(g,667,143,3,3,BRONZE[0]);R(g,660,148,2,9,BRONZE[1]);R(g,663,150,3,5,O)})},
- function(g){var i,x;                                                                 // Böcke unter dem Balg, Kupferdüse, Rohr zum Schornstein, Kragen
+  yield;kontur(g,752,170,40,28,function(g){oval(g,772,184,19,13,'#0b0708')});for(i=0;i<3;i++)kohleBalken(g,756+i*12,173,5,22,i);kohleBalken(g,753,181,38,5,5);
+  yield;kontur(g,868,212,26,26,function(g){oval(g,881,225,12,12,'#3f6f8a');oval(g,881,225,10,10,'#4f86a4');R(g,880,214,2,22,CREME);R(g,870,224,22,2,CREME);oval(g,881,225,3,3,'#d3a63e');linie(g,884,216,889,223,'#16303e',1)});
+  yield;kontur(g,646,134,30,26,function(g){for(i=0;i<25;i++){var b=i<4?13:i<14?12:10+((i-14)>>2);R(g,661-b,135+i,2*b,1,i&7?BRONZE[0]:BRONZE[1])}oval(g,655,142,4,4,BRONZE[2]);oval(g,667,142,4,4,BRONZE[2]);oval(g,655,143,3,3,BRONZE[0]);oval(g,667,143,3,3,BRONZE[0]);R(g,660,148,2,9,BRONZE[1]);R(g,663,150,3,5,O)})},
+ function*(g){var i,x;                                                                // Böcke unter dem Balg, Kupferdüse, Rohr zum Schornstein, Kragen
   [[586,614],[676,704]].forEach(function(p){al(g,.4,function(){oval(g,(p[0]+p[1])/2,232,22,4,'#07080c')});linie(g,p[0]+6,212,p[0],231,O,6);linie(g,p[0]+7,212,p[0]+1,230,'#8a5a30',4);linie(g,p[1]-8,212,p[1]-1,231,O,6);linie(g,p[1]-7,212,p[1],230,'#6d4526',4)});
-  kontur(g,736,188,76,22,function(g){for(i=0;i<74;i++){var b=i<46?10-Math.round(i*.09):6;x=737+i;for(var j=-b;j<b;j++)R(g,x,199+j,1,1,j<-b*.55?'#e0905a':j<-b*.1?'#c0683a':j<b*.5?'#a04e2a':'#6d2f18')}[740,764,786].forEach(function(x,k){R(g,x,189+k*2,4,20-k*4,'#4a545c');R(g,x,189+k*2,1,20-k*4,'#9aa6ac')});R(g,772,196,8,6,'#d9c090');for(i=0;i<3;i++)R(g,773+i*3,195,1,8,'#6a4a2a')});
-  kontur(g,802,198,60,22,function(g){mauer(g,802,199,60,20,61,['#8a7a68','#786a5c','#a3563a','#9a8a76']);R(g,802,199,60,2,'#cdbfa8')});russ(g,802,199,58,18,24,3)},
+  yield;kontur(g,736,188,76,22,function(g){for(i=0;i<74;i++){var b=i<46?10-Math.round(i*.09):6;x=737+i;for(var j=-b;j<b;j++)R(g,x,199+j,1,1,j<-b*.55?'#e0905a':j<-b*.1?'#c0683a':j<b*.5?'#a04e2a':'#6d2f18')}[740,764,786].forEach(function(x,k){R(g,x,189+k*2,4,20-k*4,'#4a545c');R(g,x,189+k*2,1,20-k*4,'#9aa6ac')});R(g,772,196,8,6,'#d9c090');for(i=0;i<3;i++)R(g,773+i*3,195,1,8,'#6a4a2a')});
+  yield;kontur(g,802,198,60,22,function(g){mauer(g,802,199,60,20,61,['#8a7a68','#786a5c','#a3563a','#9a8a76']);R(g,802,199,60,2,'#cdbfa8')});russ(g,802,199,58,18,24,3)},
  function(g){var i;                                                                   // Balken über der Lücke, gehalten von Tür und Zange
   kohleBalken(g,684,262,226,8,3);for(i=0;i<5;i++)R(g,690+hs(i)*210,270,3,2+hs(i*3)*4,KOHLE);R(g,904,270,8,100,O);R(g,905,270,6,99,'#4a3020');R(g,905,270,1,99,'#7a5232');for(i=0;i<30;i++)R(g,905,270+hs(i)*60,3+hs(i*3)*3,2,'#16100e');seil(g,904,300,8,3)},
  function(g,H){var i,x;                                                               // die Tür: steht noch, ist abgeschlossen, links und rechts fehlt die Wand
@@ -152,7 +156,7 @@ var VORN=[
   kontur(g,916,349,66,21,function(g){for(i=0;i<4;i++){var y=350+i*5;R(g,917+hs(i)*3,y,63-hs(i*3)*5,5,['#d9b06a','#c99c54','#e2bd7a','#bd8e48'][i]);R(g,917+hs(i)*3,y,60,1,'#f3d898');R(g,918+hs(i)*3,y+2,2,2,'#8a6030')}R(g,922,349,3,21,ROT);R(g,973,349,3,21,ROT);oval(g,924,350,3,2,'#e0503c')});
   R(g,920,349,59,17,O);R(g,921,350,57,15,'#f0e6c4');klein(g,T(H,'bausatz1'),949.5,351,'#2f2014');var s=T(H,'bausatz2');klein(g,s,949.5,358,ROT)},
  function(g){BASIS=L4._leinwand(M.w,M.h);BASIS.getContext('2d').drawImage(g.canvas,0,0)},
- function(g,H){feuer(g,2,0);balkenGlut(g,0);haengeAmboss(g,3);kaefig(g,2,H)},function(g,H){klappe(g,5,H);eimer(g,0,H);schildForge(g,0,H);klopfer(g,0)}
+ function*(g,H){feuer(g,2,0);yield;balkenGlut(g,0);haengeAmboss(g,3);yield;kaefig(g,2,H)},function*(g,H){klappe(g,5,H);yield;eimer(g,0,H);yield;schildForge(g,0,H);klopfer(g,0)}
 ];
 
 // ══════ Vordach ══════ die Türen der ersten sechs Schmieden, je älter, desto verkohlter; Pfosten stehen wie beim alten Haus
@@ -182,11 +186,11 @@ function takt(id,f){var p=teilVon(id);if(p&&p.fps!==f)p.fps=f}
 function fern(){return L4.kamera().z<G.NAH}
 
 function leben(H){var jobs=[],B=BASIS;
- function streifen(q,n,male,klar){var c=H.blatt(q[2]*n,q[3]);for(var k=0;k<n;k++)(function(k){[].concat(male).forEach(function(mal,i){H.bau(function(){var g=c.getContext('2d');g.save();g.beginPath();g.rect(k*q[2],0,q[2],q[3]);g.clip();g.translate(k*q[2]-q[0],-q[1]);if(!klar&&!i)g.drawImage(B,M.x,M.y);mal(g,k,H);g.restore()})})})(k);return c}
+ function streifen(q,n,male,klar){var c=H.blatt(q[2]*n,q[3]);for(var k=0;k<n;k++)(function(k){[].concat(male).forEach(function(mal,i){H.bau(function*(){var g=c.getContext('2d'),r;g.save();g.beginPath();g.rect(k*q[2],0,q[2],q[3]);g.clip();g.translate(k*q[2]-q[0],-q[1]);if(!klar&&!i)g.drawImage(B,M.x,M.y);r=mal(g,k,H);if(r&&r.next)yield* r;g.restore()})})})(k);return c}
  function teil(id,q,n,fps,rang,male,folge,o){o=o||{};var c=streifen(q,n,male,o.klar);jobs.push(function(){H.teil({id:id,gross:!!o.gross,rang:rang,fps:fps,rect:{x:q[0],y:q[1],w:q[2],h:q[3]},male:function(g,t){var k=folge(t);if(k>=0)g.drawImage(c,k*q[2],0,q[2],q[3],q[0],q[1],q[2],q[3]);if(o.nach)o.nach(g,t)}})})}
- teil('balg',[BA.x,BA.y,BA.w,BA.h],BA.n,10,0,[function(g,k,H){balg(g,k/(BA.n-1),0,H)},function(g,k,H){balg(g,k/(BA.n-1),1,H)},function(g,k,H){balg(g,k/(BA.n-1),2,H)},function(g,k,H){balg(g,k/(BA.n-1),3,H)}],function(t){takt('balg',fern()?3:10);return Math.round(atem(t).p*(BA.n-1))},{gross:true,klar:true});
+ teil('balg',[BA.x,BA.y,BA.w,BA.h],BA.n,10,0,[function(g,k,H){return balg(g,k/(BA.n-1),0,H)},function(g,k,H){return balg(g,k/(BA.n-1),1,H)},function(g,k,H){return balg(g,k/(BA.n-1),2,H)},function(g,k,H){return balg(g,k/(BA.n-1),3,H)}],function(t){takt('balg',fern()?3:10);return Math.round(atem(t).p*(BA.n-1))},{gross:true,klar:true});
  // Schornstein: neun Einzelbilder, zusammengesetzt aus der Uhr
- var SW=62,SH=42,at=H.blatt(SW*9,SH*2);STAPEL.forEach(function(s,i){H.bau(function(){var g=at.getContext('2d'),j;if(s[0]==='a')amboss(g,i*SW+31,SH-2,s[1],s[2]);else if(s[0]==='h')for(j=0;j<2;j++)kontur(g,i*SW+6,j*SH+10,50,SH-12,function(q){HELM[s[1]](q,i*SW+31,j*SH+SH-2,j)});else for(j=0;j<3;j++)kopfHelm(g,(i+j)*SW+31,SH-2,j)})});
+ var SW=62,SH=42,at=H.blatt(SW*9,SH*2);STAPEL.forEach(function(s,i){H.bau(function*(){var g=at.getContext('2d'),j;if(s[0]==='a')amboss(g,i*SW+31,SH-2,s[1],s[2]);else if(s[0]==='h')for(j=0;j<2;j++){yield;kontur(g,i*SW+6,j*SH+10,50,SH-12,function(q){HELM[s[1]](q,i*SW+31,j*SH+SH-2,j)})}else for(j=0;j<3;j++){yield;kopfHelm(g,(i+j)*SW+31,SH-2,j)}})});
  jobs.push(function(){H.teil({id:'schlot',gross:true,rang:0,fps:9,rect:{x:788,y:24,w:96,h:182},male:function(g,t){var weit=fern()&&g.getTransform().a<1.9,a=atem(t),na=H.nacht();takt('schlot',fern()?.4:a.v>0&&a.v<2.2?9:5);var s=weit?1:neigung(t,a),y=SCHLOT.y;for(var i=0;i<7;i++){var h=weit?0:hub(i,a),x=SCHLOT.x+VERSATZ[i]+s*Math.pow(i/6,1.5),an=(h>.5||na)&&STAPEL[i][0]==='h'?1:0,c=i===6?6+(weit?0:visier(a)):i;g.drawImage(at,c*SW,an*SH,SW,SH,Math.round(x)-31,Math.round(y-h)-SH+2,SW,SH);y-=HOCH[i]-1}}})});
  // Rauch und Funken aus dem Visier
  var ra=H.blatt(24*5,24);H.bau(function(){var g=ra.getContext('2d');for(var k=0;k<5;k++){var r=3+k*2;oval(g,k*24+12,12,r,r*.85,'#4c474a');oval(g,k*24+11,11,r-1,r*.7,'#777073');if(k<3)oval(g,k*24+10,10,r*.5,r*.35,k?'#a39a98':'#d98a4a')}});

@@ -46,8 +46,8 @@ function sack(x,y0,tief){var u=(x-LX0)/(LX1-LX0);return Math.round(y0+tief*4*u*(
 for(var si=0;si<MAX;si++){var sx=1212+(si%REIHE)*17.6;SLOT.push({x:sx,y:sack(sx,si<REIHE?YO:YU,4)})}
 var jetzt=function(){return root.performance.now()},ESC=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function t(k,w){return TX&&TX[k]!=null?fuell(TX[k],w):''}
-function bild(id,x,y,w,h,fy,m){return L4.bild({id:id,ort:ORT,x:x,y:y,w:w,h:h,fy:fy,fuss:{x:x+8,y:FY-10,w:w-16,h:8},male:function(g){g.translate(-x,-y);m(g)}})}
-var bau=[],offen0=L4._offen,alles0=L4._allesVorzeichnen;L4._offen=function(){return(offen0?offen0():0)+bau.length};L4._allesVorzeichnen=function(){if(alles0)alles0();while(bau.length)bau.shift()();fertig()};
+function bild(id,x,y,w,h,fy,m){return L4.bild({id:id,ort:ORT,x:x,y:y,w:w,h:h,fy:fy,fuss:{x:x+8,y:FY-10,w:w-16,h:8},male:function(g){g.translate(-x,-y);return m(g)}})}
+var bau=[],offen0=L4._offen,alles0=L4._allesVorzeichnen;L4._offen=function(){return(offen0?offen0():0)+bau.length};L4._allesVorzeichnen=function(){if(alles0)alles0();L4.baue(bau,1/0);fertig()};
 function blatt(w,h){E.bytes+=w*h*4;return leinwand(w,h)}
 function fertig(){if(E.bereit||bau.length)return;E.bereit=true;aufbauen()}
 if(!G0.staende.some(function(s){return s.id==='heads'}))G0.staende.push({id:'heads',x:1216,y:FY,b:204,plaetze:[0,1,2,3,4,5].map(function(i){return{x:1140+i*31,y:1574}})});      // steht seit dem Zusammenführen auch in markt.js
@@ -61,7 +61,7 @@ L4.bodenMaler({id:'mv13b-boden',z:2,male:function(g,x,y,w,h){if(y>1640||y+h<1490
  [[1268,1584],[1276,1587],[1284,1584]].forEach(function(p,j){al(g,.4,function(){R(g,p[0],p[1],4,2,'#5a1712');R(g,p[0]+3,p[1],1,2,'#5a1712')})})}});
 
 // ══════ Bude ══════ Rückwand mit Regal, halb blindem Spiegel, Glas „Last Looks“ und der Perücke, die Calvus nie trägt
-bild('mv13b-hinten',HX0-6,FY-104,HX1-HX0+14,74,HI,function(g){var x,y,i;for(i=0;i<6;i++){var bx=HX0+i*10.2,c=['#6a5138','#5c4530','#725a3e','#634c36'][(hs(i*3+2)*4)|0];for(x=0;x<10;x++)for(y=FY-102;y<HI;y++)R(g,bx+x,y,1,1,shade(c,(x<1?.5:x<2?1.14:.8)+(y-FY+102)/230+(ih(bx+x|0,y)-.5)*.12))}
+bild('mv13b-hinten',HX0-6,FY-104,HX1-HX0+14,74,HI,function*(g){var x,y,i;for(i=0;i<6;i++){var bx=HX0+i*10.2,c=['#6a5138','#5c4530','#725a3e','#634c36'][(hs(i*3+2)*4)|0];for(x=0;x<10;x++){for(y=FY-102;y<HI;y++)R(g,bx+x,y,1,1,shade(c,(x<1?.5:x<2?1.14:.8)+(y-FY+102)/230+(ih(bx+x|0,y)-.5)*.12));yield}}
  brett(g,HX0+3,FY-66,54,3,'#7d5834',301);
  R(g,HX0+5,FY-91,15,21,O);R(g,HX0+6,FY-90,13,19,'#b08a3c');R(g,HX0+8,FY-88,9,15,'#8fa6a4');R(g,HX0+8,FY-88,3,15,'#c4d4ce');linie(g,HX0+10,FY-86,HX0+15,FY-76,'#5f7270',1);linie(g,HX0+12,FY-81,HX0+16,FY-84,'#5f7270',1);      // Spiegel mit Sprung
  R(g,HX0+25,FY-79,11,14,O);R(g,HX0+26,FY-78,9,12,'#8fb4ac');R(g,HX0+26,FY-78,2,12,'#d8ece4');R(g,HX0+25,FY-81,11,3,'#b08a58');[[28,-74,'#3b2618'],[32,-73,'#4a6a8a'],[29,-70,'#4f6a3a'],[33,-69,'#5a3a22']].forEach(function(a){R(g,HX0+a[0],FY+a[1],3,3,'#f4ecd8');R(g,HX0+a[0]+1,FY+a[1]+1,1,1,a[2])});
@@ -75,8 +75,8 @@ bild('mv13b-theke',HX0-12,FY-46,HX1-HX0+22,52,FY,function(g){var i;schatten(g,11
 bild('mv13b-vorn',HX0-14,FY-104,HX1-HX0+28,110,FY+.1,function(g){pfosten(g,HX0-7,FY-100,FY,5,71,2);pfosten(g,HX1+1,FY-102,FY+1,5,77,-2);seil(g,HX0-7,FY-92,5,3);seil(g,HX1,FY-92,5,4);
  for(var y=0;y<46;y++)for(var x=0;x<5;x++)R(g,HX0-13+x,FY-66+y,1,1,shade(((y+x*2)/6|0)%3===0?'#a8322a':((y+x*2)/6|0)%3===1?'#e6dcc0':'#7a2a24',1.12-x*.11));R(g,HX0-14,FY-68,7,3,'#b08a3c');R(g,HX0-14,FY-20,7,3,'#b08a3c')});      // der Barbierstab. Das Rote war einmal weiß
 // Dach aus Haar: lauter Strähnen in vielen Farben, mit Scheitel; die Traufe weht (aufbauen)
-bild('mv13b-dach',HX0-22,FY-152,HX1-HX0+46,62,FY+.2,function(g){var i,k,cx=1158;for(var x=HX0-13;x<HX1+14;x++){var u=(x-HX0+13)/(HX1-HX0+27),o=FY-140+26*Math.pow(Math.abs(u-.5)*2,2.2);R(g,x,o,1,FY-101-o,shade('#3a2a20',.8+ih(x,1)*.3))}
- g.save();g.beginPath();g.rect(HX0-22,FY-152,HX1-HX0+33,62);g.clip();for(var l=0;l<6;l++)for(i=0;i<70;i++){var sd=i*1.37+l*41,u2=hs(sd),sx=HX0-13+u2*(HX1-HX0+26),sei=sx<cx-4?-1:1,y0=FY-141+l*6+26*Math.pow(Math.abs(u2-.5)*2,2.2)*(1-l*.1),c=HAARE[(noise(sx*.07+3,l*.6)*6.5|0)%6],le=13+hs(sd*3)*10;for(k=0;k<le;k++)R(g,sx+sei*k*(.1+Math.abs(u2-.5)*.8),y0+k*.8,1,1,shade(c,1.22-k/le*.5-(u2>.6?.12:0)))}
+bild('mv13b-dach',HX0-22,FY-152,HX1-HX0+46,62,FY+.2,function*(g){var i,k,cx=1158;for(var x=HX0-13;x<HX1+14;x++){var u=(x-HX0+13)/(HX1-HX0+27),o=FY-140+26*Math.pow(Math.abs(u-.5)*2,2.2);R(g,x,o,1,FY-101-o,shade('#3a2a20',.8+ih(x,1)*.3))}
+ g.save();g.beginPath();g.rect(HX0-22,FY-152,HX1-HX0+33,62);g.clip();for(var l=0;l<6;l++)for(i=0;i<70;i++){var sd=i*1.37+l*41,u2=hs(sd),sx=HX0-13+u2*(HX1-HX0+26),sei=sx<cx-4?-1:1,y0=FY-141+l*6+26*Math.pow(Math.abs(u2-.5)*2,2.2)*(1-l*.1),c=HAARE[(noise(sx*.07+3,l*.6)*6.5|0)%6],le=13+hs(sd*3)*10;for(k=0;k<le;k++)R(g,sx+sei*k*(.1+Math.abs(u2-.5)*.8),y0+k*.8,1,1,shade(c,1.22-k/le*.5-(u2>.6?.12:0)));if(!(i&7))yield}
  g.restore();for(k=0;k<28;k++)R(g,cx-4+Math.sin(k*.3)*.8,FY-141+k*.55,1,1,'#e0b890');      // Scheitel
  R(g,cx+17,FY-143,3,9,O);oval(g,cx+18,FY-144,3,2.6,'#c0404a');oval(g,cx+14,FY-145,3,2,'#d8606a');oval(g,cx+22,FY-145,3,2,'#d8606a')});      // eine Schleife
 
@@ -100,7 +100,7 @@ bau.push(function(){UNTER=blatt(112,14);schild(UNTER.getContext('2d'),56,2,'Slig
 bau.push(function(){LEERB=blatt(84,34);var g=LEERB.getContext('2d');R(g,14,0,1,6,'#c9ae76');R(g,68,0,1,6,'#c9ae76');R(g,4,5,76,25,'#3a2a18');R(g,5,6,74,23,'#d8c490');for(var i=0;i<60;i++)R(g,5+hs(i)*72,6+hs(i*3)*22,2,1,'#c4ad78');text(g,'COMING SOON.',42,8,9,'#7a2418');klein(g,'ASK YOUR GLADIATORS.',42,21,'#33221a')});
 bau.push(function(){KLAMMER=blatt(5,9);var g=KLAMMER.getContext('2d');R(g,0,0,5,9,O);R(g,1,1,1,7,'#d0a870');R(g,3,1,1,7,'#a87c48');R(g,1,4,3,1,'#57524a')});
 // Haartraufe, vier Windbilder
-bau.push(function(){HAARB=blatt(92*4,22);var g=HAARB.getContext('2d');for(var k=0;k<4;k++)for(var i=0;i<78;i++){var x=2+i*1.14,c=HAARE[(noise(i*.12+9,2)*6.5|0)%6],l=7+hs(i*3+1)*11,w=Math.sin(k/4*TAU+i*.22)*2.2;for(var y=0;y<l;y++)R(g,k*92+x+w*Math.pow(y/l,1.5),y,1,1,shade(c,1.08-y/l*.45))}});
+bau.push(function*(){HAARB=blatt(92*4,22);var g=HAARB.getContext('2d');for(var k=0;k<4;k++)for(var i=0;i<78;i++){var x=2+i*1.14,c=HAARE[(noise(i*.12+9,2)*6.5|0)%6],l=7+hs(i*3+1)*11,w=Math.sin(k/4*TAU+i*.22)*2.2;for(var y=0;y<l;y++)R(g,k*92+x+w*Math.pow(y/l,1.5),y,1,1,shade(c,1.08-y/l*.45));if(!(i&7))yield}});
 // Kopf ohne Gesicht (alte Stände, MV13a kennt ihn nur dem Namen nach): ein Säckchen mit Fragezeichen
 bau.push(function(){SACKK=blatt(20,26);var g=SACKK.getContext('2d');WZ.sack(g,10,24,14,17,'#b39a64',3);klein(g,'?',10,14,'#3a2818')});
 
@@ -214,7 +214,7 @@ function schritt(dt){UHR+=dt;if(!E.bereit)return;leineSchritt(dt);if(goldFlug.bi
 var FERN=false;function takten(){var z=L4.kamera().z,f=FERN?z<.44:z<.4;if(f===FERN)return;FERN=f;LEB.forEach(function(l){l.fps=f?Math.min(l.fps0,l.id==='mv13b-leine'?5:2):l.fps0})}
 function imBild(){var c=L4.kamera(),w=c.cw/2/c.z,h=c.ch/2/c.z;return c.y+h>1390&&c.y-h<1640&&c.x+w>1060&&c.z>.2||KF.fig}
 var RAF=0,LETZT=0,PAUSE=false;function planen(ms){if(RAF||PAUSE)return;RAF=1;if(ms)setTimeout(function(){root.requestAnimationFrame(takt)},ms);else root.requestAnimationFrame(takt)}
-function takt(ts){RAF=0;if(PAUSE)return;if(!L4.laeuft||!L4.laeuft()){LETZT=0;planen(500);return}var t0=jetzt(),K=root.AT3KUNDEN;if(bau.length){if(!offen0||offen0()===0)while(bau.length&&jetzt()-t0<2)bau.shift()();planen();return}fertig();
+function takt(ts){RAF=0;if(PAUSE)return;if(!L4.laeuft||!L4.laeuft()){LETZT=0;planen(500);return}var t0=jetzt(),K=root.AT3KUNDEN;if(bau.length){if(!offen0||offen0()===0)L4.baue(bau,2);planen();return}fertig();
  if(!imBild()){LETZT=0;planen(400);return}if(!E.figuren&&!E.holt&&t0>(E.wieder||0))holen();if(FRISCH&&t0>(takt.n||0)){takt.n=t0+1500;hole()}if(!GES&&kern()&&kern().zustand){var m=kern().zustand.koepfe;GES={};(m&&m.log||[]).forEach(function(e){GES[e.id]=1});MELD=m||null}
  var dt=LETZT?Math.min(.06,(ts-LETZT)/1000):0;LETZT=ts;takten();if(!(K&&K.angehalten&&K.angehalten()))schritt(dt);var ms=jetzt()-t0;E.n++;E.summe+=ms;E.schrittMax=Math.max(E.schrittMax,ms);planen()}
 planen(450);

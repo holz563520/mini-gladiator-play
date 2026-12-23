@@ -49,9 +49,10 @@ var HOF=L4.ortVon('courtyard').poly,ESSE=L4.ortVon('forge'),SHOF=(function(){var
 var UEB={x:760,y:1078,rx:112,ry:74},HOFY0=540,UEBY0=998;
 function polyTief(p,x,y){var c=false,b=1e9;for(var i=0,j=p.length-2;i<p.length;j=i,i+=2){var ax=p[j],ay=p[j+1],dx=p[i]-ax,dy=p[i+1]-ay,t=((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy);t=t<0?0:t>1?1:t;var ex=ax+dx*t-x,ey=ay+dy*t-y,d=ex*ex+ey*ey;if(d<b)b=d;if((p[i+1]>y)!==(ay>y)&&x<(ax-p[i])*(y-p[i+1])/(ay-p[i+1])+p[i])c=!c}return(c?1:-1)*Math.sqrt(b)}
 function setzT(v){v=(v+20)*4;return v<0?0:v>255?255:v|0}
-function segMaske(i){var s=SEG[i],r=s.b/2,u=r+22,x0=Math.max(0,(Math.min(s.ax,s.bx)-u)/MS|0),x1=Math.min(MW-1,(Math.max(s.ax,s.bx)+u)/MS|0),y0=Math.max(0,(Math.min(s.ay,s.by)-u)/MS|0),y1=Math.min(MH-1,(Math.max(s.ay,s.by)+u)/MS|0),dx=s.bx-s.ax,dy=s.by-s.ay,l=dx*dx+dy*dy||1;
- for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){var mx=x*MS+2,my=y*MS+2,t=((mx-s.ax)*dx+(my-s.ay)*dy)/l;t=t<0?0:t>1?1:t;var ex=s.ax+dx*t-mx,ey=s.ay+dy*t-my,v=setzT(r-Math.sqrt(ex*ex+ey*ey)),o=y*MW+x;if(!v)continue;
-  if(s.tramp?v>WEG[o]&&WEG[o]<84:v>WEG[o]){WEG[o]=v;WER[o]=i+1}}}
+// GB14: ab = schon gemalte Rasterzeilen, höchstens n weitere; gibt zurück, wo es weitergeht (0 = fertig)
+function segMaske(i,ab,n){var s=SEG[i],r=s.b/2,u=r+22,x0=Math.max(0,(Math.min(s.ax,s.bx)-u)/MS|0),x1=Math.min(MW-1,(Math.max(s.ax,s.bx)+u)/MS|0),y0=Math.max(0,(Math.min(s.ay,s.by)-u)/MS|0),y1=Math.min(MH-1,(Math.max(s.ay,s.by)+u)/MS|0),dx=s.bx-s.ax,dy=s.by-s.ay,l=dx*dx+dy*dy||1;
+ for(var y=y0+ab,ende=Math.min(y1,y+n-1);y<=ende;y++)for(var x=x0;x<=x1;x++){var mx=x*MS+2,my=y*MS+2,t=((mx-s.ax)*dx+(my-s.ay)*dy)/l;t=t<0?0:t>1?1:t;var ex=s.ax+dx*t-mx,ey=s.ay+dy*t-my,v=setzT(r-Math.sqrt(ex*ex+ey*ey)),o=y*MW+x;if(!v)continue;
+  if(s.tramp?v>WEG[o]&&WEG[o]<84:v>WEG[o]){WEG[o]=v;WER[o]=i+1}}return ende<y1?ab+n:0}
 function flMaske(p,y0,y1,x0,x1){for(var y=y0;y<y1;y++)for(var x=x0;x<x1;x++){var d=typeof p==='function'?p(x*MS+2,y*MS+2):polyTief(p,x*MS+2,y*MS+2),v=setzT(d);if(v>FL[y*MW+x])FL[y*MW+x]=v}}
 function uebung(x,y){var a=(x-UEB.x)/UEB.rx,b=(y-UEB.y)/UEB.ry,q=Math.sqrt(a*a+b*b);return(1-q)*78}
 
@@ -113,11 +114,11 @@ function platte(x,y,w,h,g,a,s){var F=a===1?SCHP:a===2?STRP:HOFP,q=hs(s*1.7),z=hs
  if(g<3&&hs(s*7)>.45){P(x+1,y1-2,2+hs(s)*w*.4,1,MOOS);if(hs(s*9)>.6)P(x,y+1,2,2,MOOS)}}
 // Flächen mit gemischten Größen füllen: größtes passendes Rechteck aus Einheiten, kein Reihenmuster
 var FORM=[[3,2],[2,2],[2,2],[3,1],[2,1],[2,1],[1,2],[2,3],[1,1],[2,1],[1,1]];
-function pflastern(x0,y0,x1,y1,ex,ey,a,saat,gilt){var n=Math.ceil((x1-x0)/ex),m=Math.ceil((y1-y0)/ey),V=new Uint8Array(n*m),z=0;
- return function(){for(var ende=Math.min(m,z+1);z<ende;z++)for(var i=0;i<n;i++){if(V[z*n+i])continue;var k=0,f,s=ih(i+saat*91,z)*30000|0;for(var t=0;t<4;t++){f=FORM[ih(i+t*17+saat*91,z*3+t)*FORM.length|0];k=i+f[0]<=n&&z+f[1]<=m;for(var b=0;k&&b<f[1];b++)for(var c=0;c<f[0];c++)if(V[(z+b)*n+i+c]){k=0;break}if(k)break}if(!k)f=[1,1];
+function pflastern(x0,y0,x1,y1,ex,ey,a,saat,gilt){var n=Math.ceil((x1-x0)/ex),m=Math.ceil((y1-y0)/ey),V=new Uint8Array(n*m),z=0,i=0;
+ return function(){for(var ende=Math.min(n,i+12);i<ende;i++){if(V[z*n+i])continue;var k=0,f,s=ih(i+saat*91,z)*30000|0;for(var t=0;t<4;t++){f=FORM[ih(i+t*17+saat*91,z*3+t)*FORM.length|0];k=i+f[0]<=n&&z+f[1]<=m;for(var b=0;k&&b<f[1];b++)for(var c=0;c<f[0];c++)if(V[(z+b)*n+i+c]){k=0;break}if(k)break}if(!k)f=[1,1];
    for(b=0;b<f[1];b++)for(c=0;c<f[0];c++)V[(z+b)*n+i+c]=1;
    var l=hs(s)*2|0,o=hs(s*2)*2|0,x=x0+i*ex+l,y=y0+z*ey+o,w=f[0]*ex-l-1-(hs(s*3)*2|0),h=f[1]*ey-o-1-(hs(s*4)*1.6|0),g=gilt(x+w/2,y+h/2,s,w,h);if(g!=null)PLA.push([x,y,w,h,Math.max(0,Math.min(9,Math.round(g*9))),a,s])}
-  return z>=m}}
+  if(i>=n){i=0;z++}return z>=m}}
 // Wo wirklich gegangen wird: Abstand zu den Kanten des Wegnetzes über den Hof
 var LAUF=(function(){var N={},A=[];B.knoten.forEach(function(k){N[k.id]=k});B.kanten.forEach(function(e){if(/^hof/.test(e[0])&&/^hof/.test(e[1]))A.push([N[e[0]],N[e[1]],1])});SEG.forEach(function(s){A.push([{x:s.ax,y:s.ay},{x:s.bx,y:s.by},last(s)])});return A})();
 function begangen(x,y){var b=0;for(var i=0;i<LAUF.length;i++){var q=LAUF[i],a=q[0],dx=q[1].x-a.x,dy=q[1].y-a.y,l=dx*dx+dy*dy||1,t=((x-a.x)*dx+(y-a.y)*dy)/l;t=t<0?0:t>1?1:t;var ex=a.x+dx*t-x,ey=(a.y+dy*t-y)*1.25,v=(1-Math.sqrt(ex*ex+ey*ey)/44)*q[2];if(v>b)b=v}return b}
@@ -175,7 +176,7 @@ function jeder(n,k,f){var i=0;job(function(){for(var e=Math.min(n,i+k);i<e;i++)f
 var KN={};B.knoten.forEach(function(k){KN[k.id]=k});
 function tuer(id){var o=L4.ortVon(id);return o?o.tuer:null}
 (function(){var REGEL=SEG.map(function(s,i){return i}).sort(function(a,b){return(SEG[a].tramp?1:0)-(SEG[b].tramp?1:0)});
- jeder(REGEL.length,1,function(i){segMaske(REGEL[i])});
+ var si=0,sz=0;job(function(){sz=segMaske(REGEL[si],sz,6);if(!sz)si++;return si>=REGEL.length});
  var z0=L4.ortVon('courtyard').rect;function reihen(p,y0,y1){var a=Math.max(0,y0/MS|0),n=Math.ceil((y1-y0)/MS);jeder(n*4,1,function(i){var z=a+(i>>2),v=(i&3)*(MW>>2);flMaske(p,z,z+1,v,v+(MW>>2))})}
  reihen(HOF,z0.y-24,z0.y+z0.h+24);if(SHOF)reihen(SHOF,ESSE.hof.y-28,ESSE.hof.y+ESSE.hof.h+30);reihen(uebung,UEB.y-100,UEB.y+100);
  // Wie begangen ist der Hof (steht in WER, 200 + 0…50, nur im Inneren der Fläche)
@@ -189,7 +190,7 @@ function tuer(id){var o=L4.ortVon(id);return o?o.tuer:null}
  function gehtWeg(fehlt,rand){return function(x,y,s){if(flTief(x,y)>-4)return null;var q=WER[zelle(x,y)],g=q&&q<200?SEG[q-1]:null;if(!g||g.u!==2||wegTief(x,y)<rand+hs(s*5)*4-(g.wi===0?3:0))return null;if(hs(s*11)<fehlt+(noise(x*.03+40,y*.03+12)>.70?.3:0))return null;return .62}}
  job(pflastern(740,1190,860,HOCH,9,8,2,3,gehtWeg(.07,1)));job(pflastern(880,356,1480,500,9,8,2,4,gehtWeg(.12,2)));
  var pn=0;A_PLATTE=art(1,30,48,function(x,y,s){var q=PLA[s];platte(q[0],q[1],q[2],q[3],q[4],q[5],q[6])});
- job(function(){for(var e=Math.min(PLA.length,pn+300);pn<e;pn++){var q=PLA[pn];teil(1,A_PLATTE,q[0],q[1],pn);if(q[4]<3&&q[5]!==2&&hs(q[6]*2.7)>.62)teil(2,A_BUSCH,q[0]-1,q[1]+q[3]+1,q[6],3+hs(q[6])*3,4)}return pn>=PLA.length});
+ job(function(){for(var e=Math.min(PLA.length,pn+60);pn<e;pn++){var q=PLA[pn];teil(1,A_PLATTE,q[0],q[1],pn);if(q[4]<3&&q[5]!==2&&hs(q[6]*2.7)>.62)teil(2,A_BUSCH,q[0]-1,q[1]+q[3]+1,q[6],3+hs(q[6])*3,4)}return pn>=PLA.length});
 
  // Wege: Schritte, Büschel und Kiesel am Rand, Bretter, Trittsteine, Stufen
  jeder(SEG.length,1,function(si){var s=SEG[si],l=Math.hypot(s.bx-s.ax,s.by-s.ay);if(l<2)return;var ux=(s.bx-s.ax)/l,uy=(s.by-s.ay)/l,nx=-uy,ny=ux,sp=SPUR[s.wi]||.4,i,j,d,px,py;
@@ -242,10 +243,11 @@ function schatten(){var i,x,y,D=168,a,b,y0=PY,y1=PY+PH,x0=PX,x1=PX+PW;
 
 // ── Klassen je Punkt: 0–4 Wiese (hoch … trocken), 10 Sand, 11 Trampelpfad, 12 Matsch, 13 Fuge Hof, 14 Übungsplatz, 15 Fuge Schmiedehof, 16 kahle Stelle ──
 var OBEN=2,UNTEN=14,SEIT=8,VAL=null,LX=-1,LY=-1e9,LH=0;
-function klassen(){var w=PW+2*SEIT,h=PH+OBEN+UNTEN,bx,by,X,Y,o,dx,dy;if(!KL||KL.length<w*h){KL=new Uint8Array(w*h);VAL=new Uint8Array(w*h);LY=-1e9}
+function klassen(){var r=klassenStueck();while(!r.next().done);}
+function* klassenStueck(){var w=PW+2*SEIT,h=PH+OBEN+UNTEN,bx,by,X,Y,o,dx,dy;if(!KL||KL.length<w*h){KL=new Uint8Array(w*h);VAL=new Uint8Array(w*h);LY=-1e9}
  // das Stück darüber war eben dran: seine unteren Zeilen übernehmen, nur die neuen rechnen
  var ab=0;if(LX===PX&&LY===PY-PH&&LH===PH){ab=OBEN+UNTEN;KL.copyWithin(0,PH*w,(PH+ab)*w);VAL.copyWithin(0,PH*w,(PH+ab)*w)}LX=PX;LY=PY;LH=PH;
- for(by=ab;by<h;by+=2){Y=PY-OBEN+by;var n0=0,n1=0;for(bx=0;bx<w;bx+=2){X=PX-SEIT+bx;if(!(bx&2)||!bx){n0=noise(X*.0105+3,(Y&~3)*.0155+7);n1=noise(X*.043+11,(Y&~3)*.061+2)}
+ for(by=ab;by<h;by+=2){if((by&7)===6)yield;Y=PY-OBEN+by;var n0=0,n1=0;for(bx=0;bx<w;bx+=2){X=PX-SEIT+bx;if(!(bx&2)||!bx){n0=noise(X*.0105+3,(Y&~3)*.0155+7);n1=noise(X*.043+11,(Y&~3)*.061+2)}
   var n2=noise(X*.13+31,Y*.17+17),kl=0,v=0,z=zelle(X<0?0:X,Y<0?0:Y),wg=WEG[z],fl=FL[z],d=-20,f=-20,n3=0;
   if(wg||fl){n3=noise(X*.31+5,Y*.37+9);if(fl)f=flTief(X,Y)+(n2-.5)*8+(n3-.5)*5;if(wg)d=wegTief(X,Y)+2.5+(n2-.5)*9+(n3-.5)*6;if(MV&&wg&&Y>1376&&X>770&&X<838)d+=7}
   if(f>0){kl=Y<HOFY0?15:Y>UEBY0?14:13;var g=WER[z];v=g>=200?g-200:0;if(kl===14)v=f>16?2:f>6?1:0;if(kl===14)v+=n1>.6?1:0;else v=v>26||kl===15&&v>18?(n2+n3*.4>.74?4:3):n2>.52?(v<13?2:0):1}
@@ -276,15 +278,17 @@ function halme(){var w=PW+2*SEIT,h=PH+OBEN+UNTEN,c0=Math.floor((PX-SEIT)/7),c1=M
 function puffer(w,h){tc=L4._leinwand(w,h);tg=tc.getContext('2d');ti=tg.createImageData(w,h);U=new Uint32Array(ti.data.buffer)}
 function warm(n){var u=U,w=PW,h=PH,i=n/7|0;PW=64;PH=8;U=new Uint32Array(512);PX=i%3===1?0:420+i*83%700;PY=380+i*16*7%640;if(n%7===0){LY=-1e9;klassen()}else if(n%7===1)farben();else if(n%7===2)teile(0);else if(n%7===3)teile(1);else if(n%7===4)halme();else if(n%7===5)teile(2);else schatten();U=u;PW=w;PH=h}
 L4.stueck={'mv-boden':MARKTSTUECK};   // der Marktboden wird unverändert gemalt, nur in kleineren Stücken
-L4.bodenMaler({id:'gl1-boden',z:0,stueck:STUECK,vor:vor,male:function(g,x,y,w,h){if(!tc||tc.width!==w||tc.height!==h)puffer(w,h);
+// GB14: schritte = dasselbe wie male, mit Pausen dazwischen (kern.js nimmt es, wenn es da ist)
+function* schritte(g,x,y,w,h){if(!tc||tc.width!==w||tc.height!==h)puffer(w,h);
  while(!vor());
- if(PW!==w)LY=-1e9;delete WEITER[x+'/'+(y&~63)];PX=x;PY=y;PW=w;PH=h;klassen();farben();teile(0);teile(1);halme();teile(2);schatten();tg.putImageData(ti,0,0);g.drawImage(tc,x,y)}});
+ if(PW!==w)LY=-1e9;delete WEITER[x+'/'+(y&~63)];PX=x;PY=y;PW=w;PH=h;yield* klassenStueck();yield;farben();yield;teile(0);yield;teile(1);yield;halme();yield;teile(2);yield;schatten();tg.putImageData(ti,0,0);g.drawImage(tc,x,y)}
+L4.bodenMaler({id:'gl1-boden',z:0,stueck:STUECK,vor:vor,schritte:schritte,male:function(g,x,y,w,h){var r=schritte(g,x,y,w,h);while(!r.next().done);}});
 // Was GL2 (gelaende.js) in den Boden legt, dazu Steinkranz und Eimer aus boden.js (ohne GL2 auch dessen Bäume), kommt über den neuen Boden
 var NUR={baum:1,oliv:1,zyp:1,kranz:1,zypschatten:1,eimer:1};
 // in Häppchen: nach 1,5 ms hört ein Stück auf und macht beim nächsten Mal weiter (WEITER: Streifen → nächster Eintrag)
 function aufFund(x,y){return FUNDE.some(function(f){return Math.abs(x-f.x)<f.r[0]+8&&Math.abs(y-f.y)<f.r[1]+8})}   // kein Busch auf einem Fund
 var WEITER={},uhr=function(){return root.performance.now()};
-L4.bodenMaler({id:'gl1-baeume',z:.5,male:function(g,x,y,w,h){var A=B.dekoListe,k=x+'/'+y,t0=uhr();for(var i=WEITER[k]||0;i<A.length;i++){var q=A[i];if(!q.male&&!NUR[q.t]||(q.t==='busch'||q.t==='fels')&&aufFund(q.x,q.y)||q.y1<y||q.y0>y+h||q.x1<x||q.x0>x+w)continue;g.save();B.dekoMalen(g,q);g.restore();if(uhr()-t0>1.5){WEITER[k]=i+1;return false}}delete WEITER[k]}});
+L4.bodenMaler({id:'gl1-baeume',z:.5,male:function*(g,x,y,w,h){var r,A=B.dekoListe,k=x+'/'+y,t0=uhr();for(var i=WEITER[k]||0;i<A.length;i++){var q=A[i];if(!q.male&&!NUR[q.t]||(q.t==='busch'||q.t==='fels')&&aufFund(q.x,q.y)||q.y1<y||q.y0>y+h||q.x1<x||q.x0>x+w)continue;g.save();r=B.dekoMalen(g,q);if(r&&r.next)yield* r;g.restore();if(uhr()-t0>1.5){WEITER[k]=i+1;return false}}delete WEITER[k]}});
 L4.entferne('sf1-boden');
 root.L4GL={funde:FUNDE,platten:PLA,last:LAST,uebung:UEB,vor:vor,begangen:begangen};
 })(typeof self!=='undefined'?self:this);

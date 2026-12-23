@@ -22,16 +22,16 @@ function m(f){return Math.round(f*MASS)}
 var E=root.L4LEBEN={teile:[],tiere:[],staerke:0,stat:{bauMs:0,bauMax:0,auftraege:0,bytes:0},bereit:false};
 
 // ── Bildbögen: wenige große Leinwände, Einzelbilder im Regal ──
-var BOGEN=1024,boegen=[],reg=null,GB13=!/[?&]gb13=0\b/.test(root.location&&root.location.search||'');   // GB13: Notausschalter ?gb13=0 (Bögen nicht zuschneiden)
+var BOGEN=1024,BOGENH=512 /* GB14: halb so hoch, das Anlegen dauerte am Stück zu lang */,boegen=[],reg=null,GB13=!/[?&]gb13=0\b/.test(root.location&&root.location.search||'');   // GB13: Notausschalter ?gb13=0 (Bögen nicht zuschneiden)
 function platz(w,h){if(reg&&reg.x+w>BOGEN){reg.y+=reg.zh+1;reg.x=0;reg.zh=0}
- if(!reg||reg.y+h>BOGEN){if(reg)reg.s.hoch=reg.y+reg.zh;var c=L4._leinwand(BOGEN,BOGEN);reg={s:{c:c,l:c},g:c.getContext('2d'),x:0,y:0,zh:0};reg.g.imageSmoothingEnabled=false;boegen.push(reg.s);E.stat.bytes+=BOGEN*BOGEN*4}
+ if(!reg||reg.y+h>BOGENH){if(reg)reg.s.hoch=reg.y+reg.zh;var c=L4._leinwand(BOGEN,BOGENH);reg={s:{c:c,l:c},g:c.getContext('2d'),x:0,y:0,zh:0};reg.g.imageSmoothingEnabled=false;boegen.push(reg.s);E.stat.bytes+=BOGEN*BOGENH*4}
  var p={s:reg.s,g:reg.g,x:reg.x,y:reg.y};reg.x+=w+1;reg.zh=Math.max(reg.zh,h);reg.s.breit=Math.max(reg.s.breit||0,reg.x);return p}
 function streifen(w,h,n){return{w:w,h:h,n:n,f:[]}}
 function bildMalen(st,k,male){var p=platz(st.w,st.h),g=p.g;g.save();g.beginPath();g.rect(p.x,p.y,st.w,st.h);g.clip();g.translate(p.x,p.y);male(g,k);g.restore();st.f[k]=p}
 function setze(g,st,k,x,y){var p=st.f[k];if(p)g.drawImage(p.s.c,p.x,p.y,st.w,st.h,x,y,st.w,st.h)}
 // Nach dem Vorzeichnen jeden Bogen einmal benutzen, damit Chrome ihn gleich rastert (sonst kostet das erste Zeichnen daraus einige Millisekunden)
 // GB13: Bögen auf die belegte Fläche zuschneiden. Ein Bild fasst jeden angefassten Bogen ganz an (VB2: über rund 24 MB Quellbilder je Bild wird das Wischen langsam); ein halb leerer 1024er kostete 4 MB
-function zuschneiden(){if(!GB13)return;boegen.forEach(function(s){var u=s===(reg&&reg.s)?reg.y+reg.zh:s.hoch||BOGEN,b=s.breit||BOGEN;if(u>=BOGEN&&b>=BOGEN||s.c.height<=u)return;u=Math.max(1,u);var c=L4._leinwand(b,u),g=c.getContext('2d');g.drawImage(s.c,0,0,b,u,0,0,b,u);E.stat.bytes-=(s.c.width*s.c.height-b*u)*4;s.c=s.l=c});reg=null}
+function zuschneiden(){if(!GB13)return;boegen.forEach(function(s){var u=s===(reg&&reg.s)?reg.y+reg.zh:s.hoch||BOGENH,b=s.breit||BOGEN;if(u>=BOGENH&&b>=BOGEN||s.c.height<=u)return;u=Math.max(1,u);var c=L4._leinwand(b,u),g=c.getContext('2d');g.drawImage(s.c,0,0,b,u,0,0,b,u);E.stat.bytes-=(s.c.width*s.c.height-b*u)*4;s.c=s.l=c});reg=null}
 function versiegeln(){zuschneiden();var c=L4._leinwand(1,1),g=c.getContext('2d');boegen.forEach(function(s){g.drawImage(s.c,0,0,1,1,0,0,1,1)})}   // anwärmen: erstes Nachrastern jetzt, nicht beim ersten Zeichnen
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
 function scheibe(g,x,y,r,c){for(var dy=-Math.floor(r);dy<=r;dy++){var w=Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy)));R(g,x-w,y+dy,2*w+1,1,c)}}
@@ -40,10 +40,10 @@ function scheibe(g,x,y,r,c){for(var dy=-Math.floor(r);dy<=r;dy++){var w=Math.flo
 var bau=[],offen0=L4._offen,alles0=L4._allesVorzeichnen;
 function andereFertig(){return !offen0||offen0()===0}
 function arbeiten(budget){if(!bau.length||!andereFertig())return;var t0=jetzt();
- while(bau.length&&jetzt()-t0<budget){bau.shift()();E.stat.auftraege++}
+ E.stat.auftraege+=L4.baue(bau,budget);
  var d=jetzt()-t0;E.stat.bauMs+=d;E.stat.bauMax=Math.max(E.stat.bauMax,d);if(!bau.length){E.bereit=true;versiegeln()}}
 L4._offen=function(){return(offen0?offen0():0)+bau.length};
-L4._allesVorzeichnen=function(){if(alles0)alles0();var war=bau.length;while(bau.length){bau.shift()();E.stat.auftraege++}E.bereit=true;if(war)versiegeln()};
+L4._allesVorzeichnen=function(){if(alles0)alles0();var war=bau.length;E.stat.auftraege+=L4.baue(bau,1/0);E.bereit=true;if(war)versiegeln()};
 
 function bildVon(id){var b=L4.bilder();for(var i=0;i<b.length;i++)if(b[i].id===id)return b[i];return null}
 // ab: kleinste Gerätepunkte je Weltpunkt, ab der es gezeichnet wird; weiter weg (ganzes Feld) wären Flämmchen und Fliegen kleiner als ein Punkt: dann steht es still
@@ -67,11 +67,11 @@ function ueberzug(o){if(GEB&&o.quellen.some(GEB.weg))return null;var hb=[],fyMax
   for(var y=0;y<q.h;y++)for(var x=0;x<q.w;x++){var i=(y*q.w+x)*4;if(d[i+3]<200)continue;if(!o.wahl(d[i],d[i+1],d[i+2],x+q.x,y+q.y))continue;
    xs.push(x);ys.push(y);cs.push(d[i],d[i+1],d[i+2]);if(unten[x]==null||y>unten[x])unten[x]=y}
   l.zahl=xs.length;var P={xs:xs,ys:ys,cs:cs,unten:unten};
-  for(var k=0;k<o.n;k++)(function(k){bau.push(function(){var w=Rr.w,h=Rr.h;
+  for(var k=0;k<o.n;k++)(function(k){bau.push(function*(){var w=Rr.w,h=Rr.h;
    if(!schmier){schmier=L4._leinwand(w,h)}schmier.width=w;schmier.height=h;var sg=schmier.getContext('2d'),id=sg.createImageData(w,h),a=id.data,aus=[0,0,0];
    function setz(x,y,r,gg,b){if(x<0||y<0||x>=w||y>=h)return;var j=(y*w+x)*4;a[j]=r;a[j+1]=gg;a[j+2]=b;a[j+3]=255}
-   for(var i=0;i<xs.length;i++){o.farbe(P,i,k,aus);var dx=o.dx?o.dx(ys[i],k,xs[i]):0;setz(xs[i]+rd[0]+dx,ys[i]+rd[1],aus[0],aus[1],aus[2])}
-   if(o.saum)for(var sx in unten){var e=o.saum(k,+sx);if(e<=0)continue;var yb=unten[sx],j0=-1;for(var n=0;n<xs.length;n++)if(xs[n]===+sx&&ys[n]===yb){j0=n;break}if(j0<0)continue;
+   for(var i=0;i<xs.length;i++){if((i&63)===63)yield;o.farbe(P,i,k,aus);var dx=o.dx?o.dx(ys[i],k,xs[i]):0;setz(xs[i]+rd[0]+dx,ys[i]+rd[1],aus[0],aus[1],aus[2])}
+   if(o.saum)for(var sx in unten){if(!(sx&7))yield;var e=o.saum(k,+sx);if(e<=0)continue;var yb=unten[sx],j0=-1;for(var n=0;n<xs.length;n++)if(xs[n]===+sx&&ys[n]===yb){j0=n;break}if(j0<0)continue;
     for(var s=1;s<=e;s++)setz(+sx+rd[0],yb+rd[1]+s,cs[j0*3]*.82|0,cs[j0*3+1]*.82|0,cs[j0*3+2]*.82|0)}
    sg.putImageData(id,0,0);bildMalen(st,k,function(g2,k2){if(o.unter)o.unter(g2,k2);g2.drawImage(schmier,0,0);if(o.ueber)o.ueber(g2,k2)})})})(k)});
  return l}
@@ -160,10 +160,10 @@ if(!KHH)rauch('sf7-rauch-medicus',404,765,{hoehe:66,wolken:5,wind:18,r:5,a:.55,f
 
 // ════════ Kleine Tiere als Leben: Fliegen, Ratten, Krähen, Vogelschwarm ════════
 var FLIEGE=streifen(1,1,1),RATTE=streifen(9,6,6),KRAEHE=streifen(9,7,4),VOGEL=streifen(7,4,2);
-bau.push(function(){bildMalen(FLIEGE,0,function(g){R(g,0,0,1,1,'#1a1612')});
- for(var k=0;k<6;k++)bildMalen(RATTE,k,function(g,k){var l=k>=3,kk=k%3;g.save();if(l){g.translate(9,0);g.scale(-1,1)}   // 0 sitzt, 1 schnuppert, 2 läuft
+bau.push(function*(){bildMalen(FLIEGE,0,function(g){R(g,0,0,1,1,'#1a1612')});
+ for(var k=0;k<6;k++){yield;bildMalen(RATTE,k,function(g,k){var l=k>=3,kk=k%3;g.save();if(l){g.translate(9,0);g.scale(-1,1)}   // 0 sitzt, 1 schnuppert, 2 läuft
   R(g,1,2,5,3,'#5e5650');R(g,2,2,3,1,'#6e665e');R(g,5,kk===1?1:2,3,2,'#6e665e');R(g,5,kk===1?0:1,1,1,'#8a7a72');R(g,8,kk===1?2:3,1,1,'#c08080');R(g,7,kk===1?1:2,1,1,'#111');
-  R(g,0,4,1,1,'#8a7a72');R(g,kk===2?0:1,5,kk===2?2:1,1,'#8a7a72');if(kk===2){R(g,2,5,1,1,'#4a4440');R(g,5,5,1,1,'#4a4440')}g.restore()});
+  R(g,0,4,1,1,'#8a7a72');R(g,kk===2?0:1,5,kk===2?2:1,1,'#8a7a72');if(kk===2){R(g,2,5,1,1,'#4a4440');R(g,5,5,1,1,'#4a4440')}g.restore()})}
  for(k=0;k<4;k++)bildMalen(KRAEHE,k,function(g,k){var l=k>=2,pk=k%2;g.save();if(l){g.translate(9,0);g.scale(-1,1)}   // nach 1.0 (ludus.js: Krähen auf der Nordmauer)
   R(g,1,2,5,3,'#1d1b1e');R(g,5,pk?3:0,3,3,'#1d1b1e');R(g,8,pk?4:1,1,1,'#b08a3c');R(g,6,pk?3:1,1,1,'#6a6a70');R(g,0,3,2,1,'#2a282c');R(g,2,5,1,2,'#1d1b1e');R(g,4,5,1,2,'#1d1b1e');g.restore()});
  for(k=0;k<2;k++)bildMalen(VOGEL,k,function(g,k){if(k){R(g,0,0,1,1,'#2a2420');R(g,1,1,2,1,'#2a2420');R(g,3,2,1,1,'#2a2420');R(g,4,1,2,1,'#2a2420');R(g,6,0,1,1,'#2a2420')}
@@ -213,7 +213,7 @@ function huhnMalen(g,p,pose){var ox=7,oy=10,B=p[0],S=p[1],W=p[2],kopf=pose===3?1
  if(kopf===0){R(g,ox+3,oy-9,3,3,B);R(g,ox+4,oy-10,2,1,'#c83a2a');R(g,ox+6,oy-8,1,1,'#e0a030');R(g,ox+4,oy-8,1,1,'#111');R(g,ox+5,oy-6,1,1,'#c83a2a')}
  else if(kopf===1){R(g,ox+4,oy-6,3,3,B);R(g,ox+5,oy-7,2,1,'#c83a2a');R(g,ox+7,oy-5,1,1,'#e0a030');R(g,ox+5,oy-5,1,1,'#111')}
  else{R(g,ox+4,oy-4,3,3,B);R(g,ox+5,oy-5,2,1,'#c83a2a');R(g,ox+7,oy-2,1,1,'#e0a030');R(g,ox+5,oy-3,1,1,'#111')}}
-bau.push(function(){HPAL.forEach(function(p,pi){for(var k=0;k<14;k++)bildMalen(HUHN[pi],k,function(g,k){g.save();if(k>=7){g.translate(14,0);g.scale(-1,1)}huhnMalen(g,p,k%7);g.restore()})})});
+bau.push(function*(){for(var pi=0;pi<HPAL.length;pi++)for(var k=0;k<14;k++){yield;bildMalen(HUHN[pi],k,function(g,k){g.save();if(k>=7){g.translate(14,0);g.scale(-1,1)}huhnMalen(g,HPAL[pi],k%7);g.restore()})}});
 // Hund nach 1.0 (village-life.js, drawDogVector), Maßstab 0,8 → 0,35 Figurenhöhen; dazu Schlafen (neu im selben Stil). Bild 46 × 28, Fuß bei (20, 24)
 var HS=.8,HUND=streifen(46,28,26),HAX=20,HAY=24;
 function hundMalen(g,pose){var r=function(x,y,w,h,c){var x0=Math.round(x*HS),y0=Math.round(y*HS);R(g,HAX+x0,HAY+y0,Math.max(1,Math.round((x+w)*HS)-x0),Math.max(1,Math.round((y+h)*HS)-y0),c)};
@@ -227,7 +227,7 @@ function hundMalen(g,pose){var r=function(x,y,w,h,c){var x0=Math.round(x*HS),y0=
  r(-13,-17,24,11,'#483c2e');r(-12,-17,22,8,'#97744d');r(-9,-17,9,4,'#584536');r(-9,-8,16,3,'#b08f63');
  var hy=sniff?(pose===6?-17:-18):-21,hx=sniff?13:11;r(hx-3,hy,10,10,'#ae8758');r(hx+5,hy+5,7,4,'#c3a476');r(hx+10,hy+5,3,3,'#30382d');r(hx+3,hy+3,2,2,'#202822');r(hx-3,hy,3,8,'#503c2e');r(hx+5,hy+9,4,2,'#b87b68');
  var sw=walk?Math.round(Math.sin(ph)*2):0;r(-17,-19+sw,3,9,'#715039');r(-20,-23+sw,4,5,'#aa8558');if(pose===6)r(26,-13,2,1,'#b8b5a1')}
-bau.push(function(){for(var k=0;k<26;k++)bildMalen(HUND,k,function(g,k){g.save();if(k>=13){g.translate(46,0);g.scale(-1,1)}hundMalen(g,k%13);g.restore()})});
+bau.push(function*(){for(var k=0;k<26;k++){yield;bildMalen(HUND,k,function(g,k){g.save();if(k>=13){g.translate(46,0);g.scale(-1,1)}hundMalen(g,k%13);g.restore()})}});
 // Haltungen: 0–3 gehen, 4 stehen, 5–6 schnuppern, 7–8 pinkeln, 9–10 schlafen, 11–12 schlafen mit „z“
 
 function figur(id,x,y,st,ax,ay,bw,bh,tier){var f=L4.figur({id:id,x:x,y:y,fy:y,bw:bw,bh:bh,art:'tier',male:function(g){setze(g,st,tier.k,f.x-ax,f.fy-ay)}});return f}

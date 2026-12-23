@@ -20,8 +20,10 @@ function bogenY(x){var d=x+.5-CX;return Math.round(BK-Math.sqrt(Math.max(0,BOR*B
 function nagel(g,x,y){R(g,x,y,2,2,O);R(g,x,y,1,1,STAHL[0])}
 
 // ── Mauerwerk: Steine mit eigener Farbe, heller Oberkante, dunkler Fuge ──
-function stein(g,x0,y0,x1,y1,P,h,s,lo){var y,r=0,x,w,c,a,e;R(g,x0,y0,x1-x0,y1-y0,P[3]);for(y=y0;y<y1;y+=h,r++){x=x0-(r&1?5:0)-hs(r+s)*3|0;for(var i=0;x<x1;i++){w=9+hs(i*3.1+r*7.7+s)*8|0;a=Math.max(x0,x);e=Math.min(x1,x+w-1);if(e-a>1){var k=hs(i*5.3+r*2.9+s),H=Math.min(h-1,y1-y);
-  if(k<(lo||.03)){R(g,a,y,e-a,H,'#2a2220')}else{c=shade(P[(k*3)|0],.86+.26*hs(i+r*13+s));R(g,a,y,e-a,H,c);R(g,a,y,e-a,1,shade(c,1.22));R(g,a,y+H-1,e-a,1,shade(c,.8));if(hs(k*91)>.75)R(g,a+2+hs(k*7)*(e-a-4),y+2,2,1,shade(c,.7))}}x+=w}}}
+// GB14: mit einer Pause je Lage; stein() malt alles auf einmal
+function stein(g,x0,y0,x1,y1,P,h,s,lo){var r=steinG(g,x0,y0,x1,y1,P,h,s,lo);while(!r.next().done);}
+function* steinG(g,x0,y0,x1,y1,P,h,s,lo){var y,r=0,x,w,c,a,e;R(g,x0,y0,x1-x0,y1-y0,P[3]);for(y=y0;y<y1;y+=h,r++){x=x0-(r&1?5:0)-hs(r+s)*3|0;for(var i=0;x<x1;i++){w=9+hs(i*3.1+r*7.7+s)*8|0;a=Math.max(x0,x);e=Math.min(x1,x+w-1);if(e-a>1){var k=hs(i*5.3+r*2.9+s),H=Math.min(h-1,y1-y);
+  if(k<(lo||.03)){R(g,a,y,e-a,H,'#2a2220')}else{c=shade(P[(k*3)|0],.86+.26*hs(i+r*13+s));R(g,a,y,e-a,H,c);R(g,a,y,e-a,1,shade(c,1.22));R(g,a,y+H-1,e-a,1,shade(c,.8));if(hs(k*91)>.75)R(g,a+2+hs(k*7)*(e-a-4),y+2,2,1,shade(c,.7))}}x+=w}yield}}
 var LILA=['#8d86a0','#7b7490','#9c94ac','#4a4458'],ZIEGEL=['#b4563c','#9c4632','#c56a48','#542820'],SAND=['#d2c6a2','#c0b28c','#ddd2b2','#6a6046'];
 function rund(g,x0,x1,y0,y1){for(var i=0;i<7;i++){al(g,.05+.02*i,function(){R(g,x1-i-1,y0,1,y1-y0,'#0c0814');});if(i<4)al(g,.16-.04*i,function(){R(g,x0+i,y0,1,y1-y0,'#fff4d8')})}}
 
@@ -33,7 +35,7 @@ function liste(g,k,H){var x=709,y=1313;R(g,x-1,y-1,20,33,O);for(var i=0;i<32;i++
 function wuerfel(g,x,y,n){R(g,x-1,y-1,7,7,O);R(g,x,y,5,5,'#f7f0da');R(g,x,y+4,5,1,'#c9bb94');if(n===0){R(g,x+1,y+1,3,2,O);R(g,x+2,y+3,1,1,O);R(g,x+2,y+1,1,1,'#f7f0da')}else if(n===1)R(g,x+2,y+2,1,1,'#b8322a');else{R(g,x+1,y+1,1,1,O);R(g,x+3,y+3,1,1,O);if(n>2){R(g,x+3,y+1,1,1,O);R(g,x+1,y+3,1,1,O)}}}
 function schale(g,k){var x=737,y=1349;oval(g,x,y+2,7,4,O);oval(g,x,y+2,6,3,'#a8582c');R(g,x-6,y,13,2,'#c9743c');oval(g,x,y,5,1,'#7a9a3a');if(k===1)oval(g,x-1,y,2,1,'#b4cc5a');if(k===2){oval(g,x-1,y-1,2,2,O);oval(g,x-1,y-1,1,1,'#fffbe6');R(g,x-1,y-1,1,1,O)}if(k===3)R(g,x-3,y-1,1,1,'#d8ea8a');linie(g,x+3,y,x+7,y-7,O,2);linie(g,x+3,y,x+6,y-7,'#c09258',1)}
 var RAUM=[
- function(g){R(g,ST.x0-2,ST.y0-2,ST.x1-ST.x0+4,ST.y1-ST.y0+3,'#1a120e');stein(g,ST.x0,ST.y0,ST.x1,1364,['#6a5238','#5c462e','#775c3e','#33241a'],7,9);al(g,.45,function(){R(g,ST.x0,ST.y0,40,9,'#0d0806')});al(g,.25,function(){R(g,ST.x0,ST.y0+9,40,7,'#0d0806')})},
+ function*(g){R(g,ST.x0-2,ST.y0-2,ST.x1-ST.x0+4,ST.y1-ST.y0+3,'#1a120e');yield* steinG(g,ST.x0,ST.y0,ST.x1,1364,['#6a5238','#5c462e','#775c3e','#33241a'],7,9);al(g,.45,function(){R(g,ST.x0,ST.y0,40,9,'#0d0806')});al(g,.25,function(){R(g,ST.x0,ST.y0+9,40,7,'#0d0806')})},
  function(g){      // Speer ohne Besitzer, Schlüsselbrett (ein Schlüssel ist ein Knochen), Hocker mit Helm: die Wache fehlt
   linie(g,744,1364,741,1312,'#8c6740',2);R(g,732,1319,13,2,O);R(g,733,1319,11,1,'#b98a54');[[734,0],[738,1],[742,2]].forEach(function(p){R(g,p[0],1321,1,3,GOLD[0]);if(p[1]===1){R(g,p[0]-1,1324,3,2,BEIN[0]);R(g,p[0],1326,1,5,BEIN[0]);R(g,p[0]-1,1331,3,2,BEIN[1])}else{oval(g,p[0],1325,1,1,GOLD[0]);R(g,p[0],1327,1,5,GOLD[0]);R(g,p[0]+1,1330,1,2,GOLD[0])}});
   oval(g,737,1340,5,5,O);oval(g,737,1340,4,4,STAHL[0]);R(g,734,1340,8,4,O);R(g,735,1340,6,3,STAHL[1]);R(g,736,1341,1,1,O);R(g,739,1341,1,1,O);R(g,737,1333,1,3,'#b8322a')},

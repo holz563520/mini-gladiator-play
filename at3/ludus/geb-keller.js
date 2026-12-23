@@ -21,22 +21,24 @@ function T(k,o){return H?H.t(k,o):''}
 function rgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
 // Flächen Punkt für Punkt: f(x, y) → [r, g, b, Helligkeit] oder null
 function punkte(g,x,y,b,h,f){var c=w.leinwand(b,h),q=c.getContext('2d'),I=q.createImageData(b,h),d=I.data;for(var j=0;j<h;j++)for(var i=0;i<b;i++){var p=f(x+i,y+j);if(!p)continue;var o=(j*b+i)*4;d[o]=p[0]*p[3];d[o+1]=p[1]*p[3];d[o+2]=p[2]*p[3];d[o+3]=255}q.putImageData(I,0,0);g.drawImage(c,x,y);c.width=0}
+// GB14: dasselbe mit einer Pause je Zeile
+function* punkteG(g,x,y,b,h,f){var c=w.leinwand(b,h),q=c.getContext('2d'),I=q.createImageData(b,h),d=I.data;for(var j=0;j<h;j++){yield;for(var i=0;i<b;i++){var p=f(x+i,y+j);if(!p)continue;var o=(j*b+i)*4;d[o]=p[0]*p[3];d[o+1]=p[1]*p[3];d[o+2]=p[2]*p[3];d[o+3]=255}}q.putImageData(I,0,0);g.drawImage(c,x,y);c.width=0}
 function gross(g,s,cx,y,c){g.save();g.translate(Math.round(cx-w.kleinB(s)),Math.round(y));g.scale(2,2);klein(g,s,0,0,c,'left');g.restore()}
 function blatt(){if(!FS)FS=w.leinwand(W,H0);var g=FS.getContext('2d');g.save();g.translate(-X,-Y);return g}
-function auf(f){return function(q,h){H=h;var g=blatt();try{f(g)}finally{g.restore()}}}
+function auf(f){return function*(q,h){H=h;var g=blatt(),r;try{r=f(g);if(r&&r.next)yield* r}finally{g.restore()}}}
 
 // ══════ Tor und Mauer ══════
 function bogen(d,rand){var b=HB+rand,u=Math.abs(d)/b;return u>=1?null:Math.round(560-(37+rand)*Math.pow(1-Math.pow(u,2.5),1/2.5))}
-function mauer(g,x0,y0,b,h,s,F){R(g,x0,y0,b,h,FUGE);for(var y=y0,k=0;y<y0+h;k++){var rh=7+(hs(k+s)*3|0);for(var x=x0-(hs(k*3+s)*12|0);x<x0+b;){var bw=11+(hs(x*1.3+k*7+s)*9|0),a=Math.max(x,x0),e=Math.min(x+bw-1,x0+b),hh=Math.min(rh-1,y0+h-y);if(e>a&&hh>0){var c=F[(hs(x+k*5+s)*5)|0];R(g,a,y,e-a,hh,c);R(g,a,y,e-a,1,shade(c,1.22));R(g,a,y+hh-1,e-a,1,shade(c,.82));if(hs(x*2+k)>.8)R(g,a+2,y+3,3,1,shade(c,.7))}x+=bw}y+=rh}}
+function* mauer(g,x0,y0,b,h,s,F){R(g,x0,y0,b,h,FUGE);for(var y=y0,k=0;y<y0+h;k++){var rh=7+(hs(k+s)*3|0);for(var x=x0-(hs(k*3+s)*12|0);x<x0+b;){var bw=11+(hs(x*1.3+k*7+s)*9|0),a=Math.max(x,x0),e=Math.min(x+bw-1,x0+b),hh=Math.min(rh-1,y0+h-y);if(e>a&&hh>0){var c=F[(hs(x+k*5+s)*5)|0];R(g,a,y,e-a,hh,c);R(g,a,y,e-a,1,shade(c,1.22));R(g,a,y+hh-1,e-a,1,shade(c,.82));if(hs(x*2+k)>.8)R(g,a+2,y+3,3,1,shade(c,.7))}x+=bw}y+=rh;yield}}
 
 // ══════ Raum ══════
 var RAUM=[
- function(g,h){H=h;mauer(g,TOR.x,TOR.y,58,90,3,INNEN)},function(g){mauer(g,TOR.x+58,TOR.y,58,90,9,INNEN)},
- function(g){var i,x;                                                                  // Nische mit neun Stufen wie unten
+ function(g,h){H=h;return mauer(g,TOR.x,TOR.y,58,90,3,INNEN)},function(g){return mauer(g,TOR.x+58,TOR.y,58,90,9,INNEN)},
+ function*(g){var i,x;                                                                 // Nische mit neun Stufen wie unten
   for(i=0;i<=12;i++){var a=Math.PI*i/12;x=CX-Math.cos(a)*23;var y=570-Math.sin(a)*21;R(g,x-4,y-4,8,8,FUGE);R(g,x-3,y-3,6,6,shade('#7a6a59',.85+.3*hs(i)));R(g,x-3,y-3,6,1,'#9a8973')}
   for(i=0;i<5;i++)[1370,1417].forEach(function(px,k){R(g,px,571+i*9,7,9,FUGE);R(g,px+1,572+i*9,5,7,shade('#7a6a59',.8+.35*hs(i*3+k)))});
-  for(x=-20;x<20;x++){var o=Math.round(20-Math.sqrt(400-(x+.5)*(x+.5)));R(g,CX+x,550+o,1,62-o,'#070505')}
-  var yy=612;for(i=0;i<9;i++){var b=20-i*1.1,hh=Math.max(3,7-i*.55),l=1-i/10;yy-=hh;R(g,CX-b,yy,b*2,hh,'rgb('+[134*l+20|0,112*l+14|0,88*l+10|0].join(',')+')');al(g,.35,function(){R(g,CX-b,yy,b*2,1,'#ffe8c0')});al(g,.5,function(){R(g,CX-b,yy+hh-1,b*2,1,'#0a0605')});if(i<5)R(g,CX-b+hs(i*4)*(b*2-8),yy+1,4+hs(i)*4,1,i&1?'#6d1a16':'#3c2c20')}},
+  yield;for(x=-20;x<20;x++){var o=Math.round(20-Math.sqrt(400-(x+.5)*(x+.5)));R(g,CX+x,550+o,1,62-o,'#070505')}
+  yield;var yy=612;for(i=0;i<9;i++){var b=20-i*1.1,hh=Math.max(3,7-i*.55),l=1-i/10;yy-=hh;R(g,CX-b,yy,b*2,hh,'rgb('+[134*l+20|0,112*l+14|0,88*l+10|0].join(',')+')');al(g,.35,function(){R(g,CX-b,yy,b*2,1,'#ffe8c0')});al(g,.5,function(){R(g,CX-b,yy+hh-1,b*2,1,'#0a0605')});if(i<5)R(g,CX-b+hs(i*4)*(b*2-8),yy+1,4+hs(i)*4,1,i&1?'#6d1a16':'#3c2c20')}},
  function(g){var i;                                                                    // links Regal mit Ersatzkopf, rechts die Hausordnung, die unten genauso hängt
   R(g,1342,589,28,4,O);R(g,1343,589,26,2,'#b08a55');R(g,1345,593,3,5,'#4a331c');R(g,1364,593,3,5,'#4a331c');klein(g,T('koepfe'),1356,599,KREIDE);
   oval(g,1351,580,7,8,O);oval(g,1351,580,6,7,'#c9a873');oval(g,1349,578,3,4,'#e0c08a');R(g,1345,575,13,3,'#efe6cc');R(g,1350,575,3,3,'#a8281e');[[1348,580],[1353,580]].forEach(function(p){R(g,p[0],p[1],2,2,'#1d120a')});R(g,1348,585,7,1,'#1d120a');for(i=0;i<4;i++)R(g,1347+i*2,570+(i&1),1,3,STROH[i]);
@@ -49,7 +51,7 @@ var RAUM=[
 // ══════ Hügel ══════
 function huegel(x){var t=(x-1415)/123;return Math.round(464+76*Math.pow(Math.abs(t),2.6)+hs(x>>2)*3)}
 var GR=[rgb('#8fa23f'),rgb('#74883a'),rgb('#62762f'),rgb('#a08a52')];
-function wiese(a,e){return auf(function(g){punkte(g,a,463,e-a,149,function(x,y){var h=huegel(x);if(y<h)return null;if(y<=h+1)return[36,30,14,1];var n=noise(x*.06,y*.09),n2=ih(x,y),c=n>.72?GR[3]:n>.5?GR[1]:n>.3?GR[0]:GR[2];
+function wiese(a,e){return auf(function*(g){yield* punkteG(g,a,463,e-a,149,function(x,y){var h=huegel(x);if(y<h)return null;if(y<=h+1)return[36,30,14,1];var n=noise(x*.06,y*.09),n2=ih(x,y),c=n>.72?GR[3]:n>.5?GR[1]:n>.3?GR[0]:GR[2];
   var l=1.2-.0016*(x-1291)-.0022*(y-h)+(n2-.5)*.13;if(y<h+5)l*=1.34;else if(y<h+8)l*=1.15;if(((x*7+y*13)%23)===0)l*=1.25;if(noise(x*.35,y*.12+9)>.74)l*=.8;return[c[0],c[1],c[2],l]})})}
 // ══════ Puppe ══════
 function leib(y){var v=(y-428)/56;return 24+7*Math.sin(Math.min(1,v*2.4+.25)*1.5)-3*Math.sin(v*Math.PI)+3*v}
@@ -102,7 +104,7 @@ var VORN=[wiese(1291,1312),wiese(1312,1333),wiese(1333,1354),wiese(1354,1375),wi
   klein(g,T('vertrag4'),x+22,y+46,'#3a2414');R(g,x+4,y+53,37,1,'#3a2414');linie(g,x+44,y+44,x+52,y+52,'#b0281c',2);linie(g,x+52,y+44,x+44,y+52,'#b0281c',2);[[42,53],[54,47],[49,55]].forEach(function(p){R(g,x+p[0],y+p[1],2,1,'#b0281c')});
   hand(g,{x:1357,y:420},2.9)}),
  // Mauer mit Torbogen
- auf(function(g){mauer(g,1322,504,76,108,31,STEIN)}),auf(function(g){mauer(g,1398,504,74,108,37,STEIN)}),
+ auf(function(g){return mauer(g,1322,504,76,108,31,STEIN)}),auf(function(g){return mauer(g,1398,504,74,108,37,STEIN)}),
  auf(function(g){var i,x,y;R(g,1321,503,1,109,O);R(g,1472,503,1,109,O);for(x=1319;x<1474;x+=11){var c=shade('#a89a86',.85+.3*hs(x));R(g,x-1,499+(hs(x)*2|0),12,8,O);R(g,x,500+(hs(x)*2|0),10,6,c);R(g,x,500+(hs(x)*2|0),10,1,shade(c,1.25))}
   for(x=-HB-7;x<HB+7;x++){var o=bogen(x+.5,7);if(o!=null)R(g,CX+x,o,1,612-o,O)}
   for(i=0;i<17;i++){var a=Math.PI*i/16,cx=CX-Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),2/2.5)*(HB+3),cy=560-Math.pow(Math.sin(a),2/2.5)*40;c=shade('#b3a58e',.82+.34*hs(i*3));R(g,cx-4,cy-4,9,9,O);R(g,cx-3,cy-3,8,7,c);R(g,cx-3,cy-3,8,1,shade(c,1.25))}

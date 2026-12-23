@@ -72,7 +72,7 @@ function baue(nr,h,stuetze,q){q=q||1;var A=BAU[nr-1].teile.concat(stuetze?[STUET
   if(si>.02)flaeche(G,T,id,[T.a1,T.b0,T.c1],[0,b,0],[0,0,-c],b,c,'e',.84-.08*co,co<0,T.w!=='a-');if(si<-.02)flaeche(G,T,id,[T.a0,T.b0,T.c1],[0,b,0],[0,0,-c],b,c,'e',.84+.08*co,co<0,T.w!=='a+')})});
  var E={fertig:false,bild:{ox:x0,oy:y0,w:w,hh:hh},schritt:function(ms){var t0=zeit.now();while(AUF.length){AUF.shift()();if(zeit.now()-t0>=ms)break}E.fertig=!AUF.length;return E.fertig}};bild(LG[1],'v');bild(LG[0],'h');return E;
  // Umriss (o Bildpunkte breit) und dunkle Kanten, wo ein Teil vor einem anderen liegt
- function bild(G,wo){var c2=leinwand(w,hh),g=c2.getContext('2d'),id=null,ST=fe?32:hh;E.bild[wo]=c2;
+ function bild(G,wo){var c2=leinwand(w,hh),g=c2.getContext('2d'),id=null,ST=fe?32:8;E.bild[wo]=c2;
   for(var a=0;a<hh;a+=ST)(function(ya,ye){AUF.push(function(){if(!id)id=g.createImageData(w,hh);zeilen(G,id.data,ya,ye);if(ye===hh){g.putImageData(id,0,0);id=G.z=G.c=G.t=null}})})(a,Math.min(hh,a+ST))}
  function zeilen(G,d,ya,ye){for(var y=ya;y<ye;y++)for(var x=0;x<w;x++){var k=y*w+x,e=k*4,i,z;
    if(G.t[k]){var f=1;for(i=1;i<=o&&f===1;i++)if(x>=i&&G.t[k-i]&&G.t[k-i]!==G.t[k]&&G.z[k-i]>G.z[k]+3||y>=i&&G.t[k-i*w]&&G.t[k-i*w]!==G.t[k]&&G.z[k-i*w]>G.z[k]+3)f=.55;if(f===1)for(i=1;i<=o;i++)if(x<w-i&&G.t[k+i]&&G.t[k+i]!==G.t[k]&&G.z[k+i]>G.z[k]+3){f=.68;break}d[e]=G.c[k*3]*f;d[e+1]=G.c[k*3+1]*f;d[e+2]=G.c[k*3+2]*f;d[e+3]=255}
