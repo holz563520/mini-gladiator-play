@@ -54,7 +54,7 @@ function zeichne(){rahmen();var g=offen(),h;K.hidden=false;
  h=kacheln().map(function(k){var r=k[0]==='r',x=r?ruest():pl(k[1]),zu=r?x.z===9:fest(x),an=g===k[0]||r&&g.indexOf('r:')===0,s=x.hat;
   return '<button type="button" class="gm3s '+k[0]+'" data-g3="kachel" data-w="'+k[0]+'" aria-expanded="'+an+'" aria-label="'+ESC(t('kachel.'+k[2])+', '+(s?_().name(s):t('kein'))+', '+t(zu?'schloss.zu':'schloss.auf'))+'">'+leinwand(r?s?s.def:'chestplate':k[1],s,140,72)+'<span>'+ESC(t('kachel.'+k[2]))+'</span>'+(zu?'<i>'+ic('zu')+'</i>':'')+'</button>'}).join('');
  if(K._h!==h){K._h=h;K.innerHTML=h}
- h=B.weg?'<div class="gm3weg">'+ESC(_().t('puppe.weg',{wer:vor(B.name)}))+'</div>':'';h+=g==='r'?ruestung():platz(platzVon(g));h+=besonders();
+ h=B.weg?'<div class="gm3weg">'+ESC(_().t('puppe.weg',{wer:vor(B.name)}))+'</div>':'';if(B.aus)h+='<div class="gm3weg">'+ESC(t('vonHand'))+'</div>';/* GM7 */h+=g==='r'?ruestung():platz(platzVon(g));h+=besonders();
  if(E._h!==h||WARTE!==E._w){var y=DET.karte.scrollTop;E._h=h;E._w=WARTE;E.innerHTML=h;DET.karte.scrollTop=y;[].forEach.call(E.querySelectorAll('button[data-tun]'),function(b){b.disabled=b.disabled||WARTE});var q=E.querySelector('[data-bo2]');if(q)root.AT3TROPHAEE.einzeln(q)}
  if(g.indexOf('r:')===0)DET.menue.querySelector('.gmkopf b').textContent=t('teil.'+platzVon(g));bilder()}
 function ruest(){var R=TEILE.map(pl),z=R.filter(fest).length,c=pl('chestplate').hat||R.map(function(x){return x.hat}).filter(Boolean)[0]||null;return{z:z,hat:c}}

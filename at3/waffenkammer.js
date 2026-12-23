@@ -98,7 +98,7 @@ function frei(z,s,lg,pid,g){var W=WAF(),f=z.wk.fest[s.id];return !lg.T[s.id]&&!W
 function mannVon(z,pid){var p=z.gla&&z.gla.per[pid];return p&&p.g&&!p.g.dead?p.g:null}
 function mann(z,pid){var W=WAF(),g=mannVon(z,pid),lg,T,N={},L=[],id;if(!z.wk||!z.gla)return null;for(id in z.gla.per)if(mannVon(z,id))L.push(+id);L.sort(function(a,b){return a-b});if(!g)return{pid:0,leute:L};
  lg=lage(z);T=z.wk.trag[pid]||{};z.wk.teile.forEach(function(s){if(frei(z,s,lg,pid,g)){var p=W.platzVon(s);N[p]=(N[p]|0)+1}});
- return{pid:pid,name:String(g.name||''),rolle:g.role||'Soldat',weg:W.gesperrt(z,pid)?1:0,leute:L,plaetze:W.PLATZ.map(function(p){var s=T[p]&&W.stueck(z,T[p]);return{p:p,hat:s?kurz(z,s,lg):null,frei:N[p]|0,leer:W.istLeer(z,pid,p)?1:0}})}}
+ return{aus:z.wk.gm&&z.wk.gm.aus&&WAF().NUM()&&!WAF().NUM().AUS?1:0,/* GM7 */pid:pid,name:String(g.name||''),rolle:g.role||'Soldat',weg:W.gesperrt(z,pid)?1:0,leute:L,plaetze:W.PLATZ.map(function(p){var s=T[p]&&W.stueck(z,T[p]);return{p:p,hat:s?kurz(z,s,lg):null,frei:N[p]|0,leer:W.istLeer(z,pid,p)?1:0}})}}
 function platz(z,pid,p){var W=WAF(),g=mannVon(z,pid),lg,L=[],T,h;if(!z.wk||!g||W.PLATZ.indexOf(p)<0)return null;lg=lage(z);T=z.wk.trag[pid];h=T&&T[p]&&W.stueck(z,T[p]);
  z.wk.teile.forEach(function(s){if(W.platzVon(s)===p&&frei(z,s,lg,pid,g))L.push({s:s,w:W.wert(s)})});L.sort(vor);
  return{pid:pid,name:String(g.name||''),platz:p,weg:W.gesperrt(z,pid)?1:0,leer:W.istLeer(z,pid,p)?1:0,hat:h?platzZeile(z,h,lg):null,gesamt:L.length,zeilen:L.slice(0,SEITE).map(function(e){return platzZeile(z,e.s,lg)})}}
@@ -171,7 +171,7 @@ function bossWaffe(z,id,namen){var W=WAF(),wk=z.wk,N=Array.isArray(namen)?namen:
 // ── An das Spiel (gladiatoren.js daten {kammer:{was,…}}) ──
 function daten(z,w){if(AUS||!z.wk)return null;w=w&&typeof w==='object'?w:{was:'uebersicht'};
  if(w.was==='boss')return typeof w.id==='string'?bossWaffe(z,w.id,w.namen):null;
- if(w.was==='arsenal'){var N=BUCH();return N?N.daten(z):null}if(w.was==='seite')return seite(z,w);if(w.was==='brief')return typeof w.id==='string'?brief(z,w.id):null;if(w.was==='auswahl')return auswahl(z,w);if(w.was==='leute')return typeof w.id==='string'?leute(z,w.id):null;if(w.was==='summe')return summe(z,w);if(w.was==='mann')return mann(z,+w.pid|0);if(w.was==='gear')return gear(z,w);if(w.was==='platz')return platz(z,+w.pid|0,w.platz);return uebersicht(z)}
+ if(w.was==='arsenal'){var N=BUCH();return N?N.daten(z):null}if(w.was==='seite')return seite(z,w);if(w.was==='brief')return typeof w.id==='string'?brief(z,w.id):null;if(w.was==='auswahl')return auswahl(z,w);if(w.was==='leute')return typeof w.id==='string'?leute(z,w.id):null;if(w.was==='summe')return summe(z,w);if(w.was==='mann')return mann(z,+w.pid|0);if(w.was==='gear')return gear(z,w);if(w.was==='numerius'){var NU=WAF().NUM();return NU?NU.daten(z):null}/* GM7 */if(w.was==='platz')return platz(z,+w.pid|0,w.platz);return uebersicht(z)}
 
 var A={REGALE:REGALE,RAEUME:RAEUME,WAND:WAND,VITRINEN:VITRINEN,SEITE:SEITE,AUFSCHLAG:AUFSCHLAG,regalVon:regalVon,power:power,schaetze:schaetze,uebersicht:uebersicht,seite:seite,brief:brief,
  auswahl:auswahl,auswahlIds:auswahlIds,leute:leute,summe:summe,guertel:guertel,kurz:kurzVon,daten:daten,get AUS(){return AUS},aus:function(v){AUS=!!v}};

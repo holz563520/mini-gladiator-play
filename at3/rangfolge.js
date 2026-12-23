@@ -9,10 +9,11 @@
 // · Fragezeichen (assessment.js): Frisch Gekaufte stehen unten nach Kennung, ihre Waffe wählt niemand nach Talent. Sind nur einzelne Werte unbekannt (Medicus), behält der Mann bis zur Prüfung Platz und Ausrüstung.
 // · Ganze Rüstung sperren: hält jedes getragene Teil fest (wk.fest) und lässt leere Plätze leer (wk.leer), kein eigenes Feld.
 // Spielstand wk.gm (optional): m beide|talent|kampf, x, y, tw 0|1, l {pid:1} Lieblinge, a {pid:{platz:Waffenart}}, o [pid …]. Fehlt es, gilt die Vorgabe. Befehle rangArt, rangLieb, waffeArt, ruestFest.
+// GM7 (numerius-kern.js): optional aus 1 = Numerius verteilt nichts (nurNeue: ein Neuer ohne Waffe bringt weiter eine mit), vk 1 = verkauft Übriges, vt = Tag des letzten Verkaufs. Notausschalter ?gm7=0.
 // Notausschalter ?gm=0, ?gm1=0: Verteilung wie vorher, das Feld bleibt gespeichert.
 (function(root){
 'use strict';
-var AUS=/[?&]gm1?=0(?![0-9])/.test(root.location&&root.location.search||'');
+var AUS=/[?&]gm1?=0(?![0-9])/.test(root.location&&root.location.search||''),AUS7=/[?&]gm7=0(?![0-9])/.test(root.location&&root.location.search||'');      // GM7
 var TAG=12000,MORGEN=1200,M31=2147483647,VOR=1.02,ARTEN3=['beide','talent','kampf'],NEUTRAL=50;
 var SCHWER={head:3,neck:3,chest:3,belly:3};
 var LIB={};function mod(g,f){return root[g]||LIB[g]||(typeof module!=='undefined'&&module.exports?LIB[g]=require('./'+f):null)}
@@ -47,12 +48,14 @@ function ordnung(z,merken){var wk=z.wk,E=wk.gm||neu(),P=z.gla.per,M={},alt=[],fr
  R=R.concat(unten);var L=E.l;return R.filter(function(e){return L[e.id]}).concat(R.filter(function(e){return !L[e.id]}))}
 
 // ── Verteilung ──
+// GM7: Der Spieler verteilt selbst. Nur wer neu ist und mit leeren Händen kommt, bringt wie sonst einmal eine einfache Waffe mit
+function nurNeue(z,I){var wk=z.wk,np=wk.np,ge=false;Object.keys(z.gla.per).forEach(function(id){id=+id;var p=z.gla.per[id];if(id<=wk.np||!p||!p.g||p.g.dead||weg(z,I,id))return;if(id>np)np=id;if((wk.trag[id]||{})[p.g.role==='Fernkämpfer'?'weapon':'secondary'])return;I.mitbringen(z,id,unb(z,id)?{role:p.g.role}:p.g);ge=true});wk.np=np;return ge}
 function vor(x,y){return x.w>y.w||(x.w===y.w&&x.s.id<y.s.id)}
 function weg(z,I,id){var A=GLA();return I.gesperrt(z,id)||!!(A&&A.unterwegs&&A.unterwegs(z,id))}
 function artVon(z,I,id,g,p){var a=z.wk.gm&&z.wk.gm.a[id],d=a&&a[p];return d&&I.passt(g,{kind:'weapon',def:d})?d:''}
 // Waffenarten mit dem höchsten Soll an diesem Platz; mit einem einzigen Fragezeichen darunter keine
 function beste(I,g,u,p){var c=g.caps&&g.caps.weapons||{},m=0,R={},d;for(d in I.DEF.weapon){var s={kind:'weapon',def:d};if(I.platzVon(s)!==p||!I.passt(g,s))continue;if(!kenntWaffe(u,d))return{};var v=+c[d]||0;if(v>m){m=v;R={}}if(v===m&&v>0)R[d]=1}return R}
-function verteilen(z,I){var wk=z.wk,a=z.gla,id,h=0x811c9dc5,d=Math.floor(z.tick/TAG);if(!wk||!a||z.tick%TAG<MORGEN)return false;
+function verteilen(z,I){var wk=z.wk,a=z.gla,id,h=0x811c9dc5,d=Math.floor(z.tick/TAG);if(!wk||!a||z.tick%TAG<MORGEN)return false;if(wk.gm&&wk.gm.aus&&!AUS7)return nurNeue(z,I);
  var dran={},np=wk.np;for(id in a.per){var q=a.per[id];if(!q||!q.g||q.g.dead)continue;var u0=unb(z,id),st=u0===1?1:u0?2:0,fort=weg(z,I,+id);if(!fort&&st!==2)dran[id]=1;
   h=Math.imul(h^(id*8+st*2+(fort?1:0)),0x01000193);h=Math.imul(h^String(q.g.role||'').charCodeAt(0),0x01000193)}h|=0;
  if(!wk.neu&&wk.h===h&&wk.t===d)return false;wk.neu=0;wk.h=h;wk.t=d;
@@ -125,8 +128,8 @@ function auskunft(z,I){var wk=z.wk,E;if(AUS||!wk||!z.gla)return null;E=wk.gm||ne
 
 // ── Fingerabdruck und Spielstand ──
 function txt(f,s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}
-function abdruck(E,f){f(-5505);f(ARTEN3.indexOf(E.m));f(E.x);f(E.y);f(E.tw);f(E.o.length);E.o.forEach(f);Object.keys(E.l).sort().forEach(function(k){f(+k)});f(-1);Object.keys(E.a).sort().forEach(function(k){f(+k);Object.keys(E.a[k]).sort().forEach(function(p){txt(f,p+E.a[k][p])})})}
-function ausStand(d,I){if(!d||typeof d!=='object'||Array.isArray(d))return null;var E=neu(),k,p;if(ARTEN3.indexOf(d.m)>=0)E.m=d.m;if(G(d.x,1,5))E.x=d.x;if(G(d.y,1,5))E.y=d.y;if(d.tw===0)E.tw=0;
+function abdruck(E,f){f(-5505);f(ARTEN3.indexOf(E.m));f(E.x);f(E.y);f(E.tw);if(E.aus)f(-5506);if(E.vk){f(-5507);f(E.vt|0)}f(E.o.length);E.o.forEach(f);Object.keys(E.l).sort().forEach(function(k){f(+k)});f(-1);Object.keys(E.a).sort().forEach(function(k){f(+k);Object.keys(E.a[k]).sort().forEach(function(p){txt(f,p+E.a[k][p])})})}
+function ausStand(d,I){if(!d||typeof d!=='object'||Array.isArray(d))return null;var E=neu(),k,p;if(ARTEN3.indexOf(d.m)>=0)E.m=d.m;if(G(d.x,1,5))E.x=d.x;if(G(d.y,1,5))E.y=d.y;if(d.tw===0)E.tw=0;if(d.aus===1)E.aus=1;if(d.vk===1){E.vk=1;E.vt=G(d.vt,0,M31)?d.vt:0}
  function ok(k){return /^\d{1,10}$/.test(k)&&G(+k,1,M31)}
  for(k in d.l||{})if(ok(k)&&d.l[k])E.l[k]=1;
  for(k in d.a||{})if(ok(k)&&d.a[k]&&typeof d.a[k]==='object')for(p in d.a[k]){var w=d.a[k][p];if(typeof w==='string'&&w!=='net'&&(p==='weapon'||p==='secondary')&&I.platzVon({kind:'weapon',def:w})===p)(E.a[k]||(E.a[k]={}))[p]=w}

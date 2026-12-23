@@ -202,7 +202,7 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.l
  if(Array.isArray(d.auf)){var hat={},U=d.auf.filter(function(e){return Array.isArray(e)&&G(e[0],0,M31)&&okS(e[1])&&!hat[e[1].id]&&(hat[e[1].id]=1)}).slice(-MAX_AUF);if(U.length)wv.auf=U.map(function(e){return[e[0],kopie(e[1])]})}      // NA12
  wv.pruef=1;return wv}
 
-var S={MAX:MAX,ARTEN:ARTEN,SPRUCH:SPRUCH,AUF:AUF,VON:VON,BIS:BIS,neu:neu,auswahl:auswahl,schaetzung:schaetzung,zahl:zahl,regal:regal,schritt:schritt,befehl:befehl,meld:meld,daten:daten,kunden:kunden,passt:passt,kommt:kommt,aufgehoben:aufgehoben,vergiss:vergiss,bericht:bericht,
+var S={geschuetzt:geschuetzt,MAX:MAX,ARTEN:ARTEN,SPRUCH:SPRUCH,AUF:AUF,VON:VON,BIS:BIS,neu:neu,auswahl:auswahl,schaetzung:schaetzung,zahl:zahl,regal:regal,schritt:schritt,befehl:befehl,meld:meld,daten:daten,kunden:kunden,passt:passt,kommt:kommt,aufgehoben:aufgehoben,vergiss:vergiss,bericht:bericht,
  abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=S;else root.AT3STAND=S;
 })(typeof self!=='undefined'?self:this);

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='3c554fce', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='4ed77628', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1160,7 +1160,7 @@ function aw3Laden(){if(!/[?&]aw3?=0(&|$)/.test(location.search))skript('ludus/ka
 function ce4Laden(){if(!/[?&]ce[14]?=0(?![0-9])/.test(location.search))skript('ludus/tieralbum-ui.js','L4ALBUM').catch(function(e){console.warn('CE4:',e)})}
 // VB7 Tutorials (ludus/tutorial.js, VOLLBILD_FAHRPLAN.md): nur Laden, sobald das Antippen steht; ein Tutorial holt es sich selbst. Notausschalter ?vb7=0
 // GM2 Gladiatormenü (ludus/mann.js, GLADIATORMENUE_FAHRPLAN.md): Rahmen um alles, was es über einen Mann gibt; ersetzt die Karte beim Antippen. Notausschalter ?gm2=0, ?gm=0
-function gm2Laden(){return /[?&]gm2?=0(?![0-9])/.test(location.search)?null:skript('ludus/mann.js','AT3MANN').catch(function(e){console.warn('GM2:',e)}).then(function(){return /[?&]gm3=0(?![0-9])/.test(location.search)?null:skript('ludus/mann-gear.js','AT3MANNGEAR').catch(function(e){console.warn('GM3:',e)})}).then(function(){return !window.AT3MANN||/[?&]gm5=0(?![0-9])/.test(location.search)?null:skript('ludus/mann-seiten.js','AT3MANNSEITEN').catch(function(e){console.warn('GM5:',e)})})}
+function gm2Laden(){return /[?&]gm2?=0(?![0-9])/.test(location.search)?null:skript('ludus/mann.js','AT3MANN').catch(function(e){console.warn('GM2:',e)}).then(function(){return /[?&]gm3=0(?![0-9])/.test(location.search)?null:skript('ludus/mann-gear.js','AT3MANNGEAR').catch(function(e){console.warn('GM3:',e)})}).then(function(){return !window.AT3MANN||/[?&]gm5=0(?![0-9])/.test(location.search)?null:skript('ludus/mann-seiten.js','AT3MANNSEITEN').catch(function(e){console.warn('GM5:',e)})}).then(function(){return /[?&]gm7=0(?![0-9])/.test(location.search)?null:skript('ludus/numerius.js','AT3NUMERIUSSEITE').catch(function(e){console.warn('GM7:',e)})})}      // GM7: Seite Numerius
 // GM4 Seite Talent und „1 in …“ (ludus/talent.js). Notausschalter ?gm4=0, dazu ?gm2=0, ?gm=0
 function gm4Laden(){return /[?&]gm[24]?=0(?![0-9])/.test(location.search)||!window.AT3MANN?null:skript('ludus/talent.js','AT3TALENT').catch(function(e){console.warn('GM4:',e)})}
 // GM6 The Men (ludus/men.js): Siegertreppe, Rangfolge, Needs you und Liste aller Männer; ersetzt die Namensliste an Barracks und Ludus. Notausschalter ?gm6=0, ?gm=0 (mit ?gm2=0 ebenfalls aus)

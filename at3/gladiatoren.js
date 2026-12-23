@@ -225,7 +225,7 @@ var ARTEN={
  glaEingriff:function(w){return !!EIN()&&EIN().gueltig(w)},      // KH3
  ruestStufe:function(w){return !!RUE()&&RUE().ARTEN.ruestStufe(w)},ruestMarkt:function(w){return !!RUE()&&RUE().ARTEN.ruestMarkt(w)},      // B6
  waffeGib:function(w){return !!WAF()&&WAF().ARTEN.waffeGib(w)},waffeNimm:function(w){return !!WAF()&&WAF().ARTEN.waffeNimm(w)},waffeFest:function(w){return !!WAF()&&WAF().ARTEN.waffeFest(w)},waffeRuhe:function(w){return !!WAF()&&!!WAF().ARTEN.waffeRuhe&&WAF().ARTEN.waffeRuhe(w)},      // WS0, WK0
- rangArt:function(w){return !!WAF()&&WAF().ARTEN.rangArt(w)},rangLieb:function(w){return !!WAF()&&WAF().ARTEN.rangLieb(w)},waffeArt:function(w){return !!WAF()&&WAF().ARTEN.waffeArt(w)},ruestFest:function(w){return !!WAF()&&WAF().ARTEN.ruestFest(w)},      // GM1
+ rangArt:function(w){return !!WAF()&&WAF().ARTEN.rangArt(w)},rangLieb:function(w){return !!WAF()&&WAF().ARTEN.rangLieb(w)},waffeArt:function(w){return !!WAF()&&WAF().ARTEN.waffeArt(w)},ruestFest:function(w){return !!WAF()&&WAF().ARTEN.ruestFest(w)},numerius:function(w){return !!WAF()&&WAF().ARTEN.numerius(w)},      // GM1, GM7
  glaMut:function(w){return !!VZM()&&VZM().ARTEN.glaMut(w)},      // N15e4c: Mutmacher
  hatz:function(w){return !!HZ()&&HZ().ARTEN.hatz(w)},hatzErgebnis:function(w){return !!HZ()&&HZ().ARTEN.hatzErgebnis(w)},      // N10c2b1
  fremdKampf:function(w){return !!FA()&&FA().ARTEN.fremdKampf(w)},fremdErgebnis:function(w){return !!FA()&&FA().ARTEN.fremdErgebnis(w)},      // N18c5a
@@ -249,7 +249,7 @@ function befehl(z,art,w){
  if(art==='fremdKampf'||art==='fremdErgebnis'){if(FA())FA().befehl(z,art,w);return}      // N18c5a
  if(art==='angriff'||art==='angriffErgebnis'){if(ANG())ANG().befehl(z,art,w);return}      // N10b2      // AR1b: arenaSetzen, arenaHaus      // G9d2
  var a=z.gla;if(!a||!a.platz)return;var d=tag(z),i;
- if(art==='waffeGib'||art==='waffeNimm'||art==='waffeFest'||art==='waffeRuhe'||art==='rangArt'||art==='rangLieb'||art==='waffeArt'||art==='ruestFest'){if(WAF())WAF().befehl(z,a,art,w);return}      // WS0
+ if(art==='waffeGib'||art==='waffeNimm'||art==='waffeFest'||art==='waffeRuhe'||art==='rangArt'||art==='rangLieb'||art==='waffeArt'||art==='ruestFest'||art==='numerius'){if(WAF())WAF().befehl(z,a,art,w);return}      // WS0
  if(art==='ruestStufe'||art==='ruestMarkt'){if(RUE())RUE().befehl(z,a,art,w);return}      // B6
  if(art==='bmProbe'){if(!a.bh){melde(a,{tick:z.tick,bm:1,ok:0,grund:'no_shed',id:w.id});return}var k=BH_AUS?0:w.kosten;      // N12f2c2b: Probelauf bezahlen
   if(!z.bau)z.bau=BAU().neu();if(z.bau.gold<k){melde(a,{tick:z.tick,bm:1,ok:0,grund:'no_gold',id:w.id,kosten:k});return}
