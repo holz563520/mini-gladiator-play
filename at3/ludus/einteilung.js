@@ -5,6 +5,7 @@
 // · Vom Bereich aus: wer Auto hat, bekommt nur diesen Bereich; wer einen Befehl hat, bekommt ihn dazu; bei zwei Befehlen fällt der ältere weg. Noch einmal antippen nimmt ihn wieder heraus.
 // · Bereiche, die es noch nicht gibt (L4KPLAN.ZU), sind nicht wählbar und gehen von selbst auf, sobald sie gebaut sind. „Voll“ heißt: so viele Befehle wie Plätze, dann wird abgewechselt.
 // · NA5: darunter die vier Übungsbereiche der Nachtschule (L4KPLAN.NACHT), gleiche Bedienung, gleiche Befehle; wer dort ausgelernt hat (60), bekommt es gesagt. bereich('nlocks', …) geht für die Karte aus NA4.
+// · GM5: im Gladiatormenü (mann-seiten.js) stehen alle offenen Bereiche als Knöpfe (chips): Antippen gilt sofort, höchstens zwei, danach Undo und „Same for all“ für alle Männer dieser Klasse.
 // Texte ../sprache/einteilung-en.json. Geladen erst beim ersten Antippen, nichts je Bild. Notausschalter ?ug5b=0 oder ?ug=0 (nicht geladen, gespeicherte Befehle ruhen).
 (function(root){
 'use strict';
@@ -56,7 +57,21 @@ function zeile(id,karte){if(!person(id)||!KP())return;return texte().then(functi
   if(!karte||karte.hidden||!root.L4LEUTE||root.L4LEUTE.mess.karte!==id||karte.dataset.id!==''||karte.querySelector('.trn')||!karte.querySelector('p'))return;
   css();karte.classList.remove('trnauf');var e=D.createElement('div');e.className='trn';e.dataset.pid=id;karte.appendChild(e);kurz(e,id)})}
 function offen(e,an){if(e.parentNode){e.parentNode.classList.toggle('trnauf',an);e.parentNode.scrollTop=an?0:e.parentNode.scrollHeight}}
-function kurz(e,id,text){var p=person(id);if(!p){offen(e,false);e.remove();return}var L=befehl(p),w=L?zustand(p):'';
+function M5(e){var M=root.AT3MANNSEITEN;return M&&M.im(e)?M:null}
+// GM5: Knöpfe statt Liste
+function chips(e,id,text){var p=person(id),M=M5(e),K=KP();if(!p){e.remove();return}var L=befehl(p)||[],w=L.length?zustand(p):'',an=function(k,a,s){return'<button type="button" class="knopf" role="checkbox" data-trn="'+k+'" aria-checked="'+a+'">'+esc(s)+'</button>'};
+ e.innerHTML='<h5>'+esc(M.t('training'))+'</h5><div class="gm5ch">'+an('auto',!L.length,M.t('orte.auto'))+ORDNUNG.filter(function(b){return !zu(b)||L.indexOf(b)>=0}).map(function(b){return an(b,L.indexOf(b)>=0,M.t('orte.'+b))}).join('')+'</div>'+
+  (K.NACHT&&!zu('nlocks')?'<p class="gm5nacht">'+esc(t('nacht.kopf'))+'</p><div class="gm5ch">'+NACHTB.map(function(b){return an(b,L.indexOf(b)>=0,M.t('orte.'+b))}).join('')+'</div>':'')+
+  '<p class="leise" role="status">'+esc(text||(L.length?L.map(function(b){return t('ort.'+b)+': '+t('bringt.'+b)+(fertig(p,b)?' '+t('nacht.fertig'):voll(b,id)?' '+t('voll'):'')+'.'}).join(' '):t('programm.'+(K.PROGRAMM[p.klasse]?p.klasse:'Soldat')))+(w?' '+w:''))+'</p>';
+ [].forEach.call(e.querySelectorAll('[data-trn]'),function(x){x.onclick=function(){var k=x.dataset.trn,B=L.slice(),i=B.indexOf(k),GM=root.AT3MANN,v=GM.vorher(id);if(k==='auto'){if(!L.length)return;B=[]}else if(i>=0)B.splice(i,1);else{if(B.length>1)B.shift();B.push(k)}
+  [].forEach.call(e.querySelectorAll('button'),function(b){b.disabled=true});
+  schicken(id,B,function(q){if(q.ok)GM.geaendert('training',v,{alle:gleich(id,B,v)});chips(e,id,q.ok?'':t('nein.'+q.grund))},function(){return e.isConnected})}})}
+// „Same for all“: derselbe Befehl für alle anderen dieser Klasse, die etwas anderes tun. Undo gibt jedem seinen alten Befehl zurück
+function gleich(id,B,v){var M=root.AT3MANNSEITEN,P=alle(),r=P[id].klasse,s=B.slice().sort().join(),L=Object.keys(P).filter(function(i){return +i!==+id&&P[i].klasse===r&&(befehl(P[i])||[]).slice().sort().join()!==s}).map(function(i){return{pid:+i,B:befehl(P[i])||[]}}),w={n:L.length+1,k:M.t('mehrzahl.'+r)};if(!L.length)return null;
+ return{text:M.t('alle',w),tu:function(){return viele(L.map(function(x){return{pid:x.pid,B:B}})).then(function(){return{text:M.t('alleDanke',w),zurueck:function(){return viele(L.concat({pid:+id,B:v.bereiche}))}}})}}}
+function viele(L){var K=kern(),s=S(),n0=s.glad&&s.glad.tr?s.glad.tr.n|0:0,bis=root.performance.now()+FRIST;L.forEach(function(x){K.befehl('glaTraining',{pid:x.pid,bereiche:x.B})});
+ return new Promise(function(ok,no){(function warte(){var q=s.glad&&s.glad.tr;if(q&&q.n>=n0+L.length){stat.befehle+=L.length;return ok(q)}if(root.performance.now()>bis)return no(new Error('timeout'));root.setTimeout(warte,100)})()})}
+function kurz(e,id,text){if(M5(e)){chips(e,id,text);return}var p=person(id);if(!p){offen(e,false);e.remove();return}var L=befehl(p),w=L?zustand(p):'';
  e.innerHTML='<div class="trnz"><span>'+esc(t('training'))+' <b>'+esc(L?orte(L):t('auto',{k:klasse(p).name}))+'</b></span><button class="knopf klein" data-trn="auf">'+esc(t('aendern'))+'</button></div>'+
   (text||w?'<p class="leise" role="status">'+esc([text,w].filter(Boolean).join(' '))+'</p>':'');e.querySelector('[data-trn]').onclick=function(){auf(e,id)}}
 function auf(e,id,text,W){var p=person(id);if(!p){kurz(e,id);return}var K=KP(),auto,L;W=W||{auto:!befehl(p),L:(befehl(p)||[]).slice()};auto=W.auto;L=W.L;

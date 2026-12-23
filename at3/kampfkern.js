@@ -419,11 +419,16 @@ KK.ludusbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance|
  finally{M.s.rng=rng;M.shieldNearOff=sn;M.skillMoves=sm;}
  return {bilder:aus,ms:(G.performance||Date).now()-t0};};
 // GM2 (GLADIATORMENUE_FAHRPLAN.md): die Figur für die Bühne im Gladiatormenü (ludus/mann.js): derselbe Zeichner wie ludusbild (stehend, nach rechts, volle Ausrüstung), nur größer gezeichnet statt gestreckt.
-// wunsch {g, hoch (1 bis 10)} → {bild, w, h, ax, ay, hoch}; Maße in Punkten des Spielfelds mal hoch. Kein Spielzufall.
+// wunsch {g, hoch (1 bis 10), pfeile (GM5: mit Pfeilen hält ein Fernkämpfer den Bogen)} → {bild, w, h, ax, ay, hoch}; Maße in Punkten des Spielfelds mal hoch. Kein Spielzufall.
 KK.mannbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,sn=M.shieldNearOff,sm=M.skillMoves,S=Math.max(1,Math.min(10,+w.hoch||8)),W=116,H=80,AX=48,AY=74,c=new G.OffscreenCanvas(W*S,H*S),k=c.getContext('2d');
- try{M.shieldNearOff=true;M.skillMoves=HINTEN;k.imageSmoothingEnabled=false;k.scale(S,S);k.translate(AX,AY);M.renderLudusActors(k,[{g:JSON.parse(JSON.stringify(w.g)),team:0,ammo:0,energy:100,index:0,baseX:0,baseY:0,down:false,fallSide:-1,id:'gm2',cool:0,x:0,y:0,a:0,state:'idle',moveSpeed:0,phase:0}])}
+ try{M.shieldNearOff=true;M.skillMoves=HINTEN;k.imageSmoothingEnabled=false;k.scale(S,S);k.translate(AX,AY);M.renderLudusActors(k,[{g:JSON.parse(JSON.stringify(w.g)),team:0,ammo:w.pfeile|0,energy:100,index:0,baseX:0,baseY:0,down:false,fallSide:-1,id:'gm2',cool:0,x:0,y:0,a:0,state:'idle',moveSpeed:0,phase:0}])}
  finally{M.s.rng=rng;M.shieldNearOff=sn;M.skillMoves=sm}
  return {bild:c.transferToImageBitmap(),w:W*S,h:H*S,ax:AX*S,ay:AY*S,hoch:S}};
+// GM5 (GLADIATORMENUE_FAHRPLAN.md): das Körperbild aus 1.0 (arena.js renderBody ohne Rüstung: Narben, Wunden, fehlende Glieder in vollen Farben) für die Seite Body im Gladiatormenü (ludus/mann-seiten.js).
+// wunsch {g} → {bild 300 × 360 (ohne die deutsche Zeile unten), teile:[{id, p:[[x, y] …]}]} = dieselben Flächen, auf die 1.0 beim Antippen hört, in Bildpunkten. Kein Spielzufall.
+KK.koerperbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,g=JSON.parse(JSON.stringify(w.g)),c=new G.OffscreenCanvas(300,390),z=new G.OffscreenCanvas(300,360),k=3.7*g.height/180,b=Math.max(.98,Math.min(1.18,.85+g.weight/420))*(g.statureWide||1),F;
+ try{F=M.renderBody(c,g,'',true)||[]}finally{M.s.rng=rng}
+ z.getContext('2d').drawImage(c,0,0);return {bild:z.transferToImageBitmap(),teile:F.map(function(f){return {id:f.id,p:f.points.map(function(q){return [150+q[0]*k*b,352+q[1]*k]})}})}};
 // UG0 (UNTERGRUND_FAHRPLAN.md): sparsame Bildstreifen. Grundstreifen: wunsch.schmal → nur Spalten 0–11 (gehen, stehen, sitzen, umschauen), auf den wirklich bemalten
 // Kasten zugeschnitten, wunsch.halb → halbe Größe. Sparren (Spalten 12–15) ist dann der eigene Streifen 'sparren', geladen nur, solange gesparrt wird.
 // Jeder Streifen trägt seinen Maßstab k: gezeichnet wird mit cw × k, ch × k, Fußpunkt ax × k, ay × k (1 = volle, 2 = halbe Größe). Maße immer gerade, damit halbieren genau aufgeht.
@@ -828,6 +833,7 @@ if(imWorker){
   if(d.art==='malerbild'){try{var rm=KK.malerbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rm},rm.bilder.filter(Boolean).map(function(x){return x.bild}));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // ML3
   if(d.art==='diebbild'||d.art==='verfolgerbild'){try{var rt=KK[d.art](d.wunsch),tt=[];rt.bilder.forEach(function(x){if(x)for(var h in x.halt)tt.push(x.halt[h].bild)});G.postMessage({nr:d.nr,ergebnis:rt},tt);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // TD2
   if(d.art==='nachtbild'){try{var ru=KK.nachtbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:ru},ru.bilder.filter(Boolean).map(function(x){return x.bild}));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // NA18
+  if(d.art==='koerperbild'){try{var kb=KK.koerperbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:kb},[kb.bild]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GM5
   if(d.art==='mannbild'){try{var rb=KK.mannbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rb},[rb.bild]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GM2
   if(d.art==='gesichter'){try{var rg=KK.gesichter(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rg},rg.bilder.filter(Boolean));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS4
   if(d.art==='kfiguren'||d.art==='knah'){try{var r=d.art==='knah'?KK.knah(d.wunsch):KK.kfiguren(d.wunsch),tr=[];r.blaetter.forEach(function(x){tr.push(x.p64.buffer);if(x.vh)tr.push(x.vh.p64.buffer);});if(r.lasten)tr.push(r.lasten.p64.buffer);G.postMessage({nr:d.nr,ergebnis:r},tr);}

@@ -224,6 +224,7 @@ function akte(pid,fokus,still){var e=eintrag(pid),k,s,g,lauf=++akte.nr;if(!e||!K
  if(!e.b){X.karte('kh4-akte-'+pid,'<div class="kh4Akte"><b>'+ESC(e.p.name)+'</b><p>'+ESC(T('geht'))+'</p></div>',[[T('knopf.liste'),liste]]);OFFEN='';return true}
  if(Math.floor(e.b.nr/JE)!==STAT){WARTET=pid;return X.gehe(etageVon(e.b.nr))}
  s=S[e.b.nr%JE];if(fokus)K.fokus({x:s.b.x+30,y:s.b.y+40},Math.max(1.1,K.kamera().z));
+ if(!still&&root.AT3MANNSEITEN&&root.AT3MANN.auf(+pid,{seite:'body'}))return true;      // GM5: im Spiel zeigt die Seite Body des Gladiatormenüs den Patienten, mit ?gm5=0 die Akte hier
  function zeig(g){if(lauf!==akte.nr||!K)return;var F=g?befund(g):null,kn=[],roll=still&&offeneKarte()?offeneKarte().scrollTop:0;
   if(F&&F.some(function(x){return x.fehlt}))kn.push([T('knopf.tisch'),function(){schicke('table',pid)}]);if(F&&F.some(function(x){return x.dauer}))kn.push([T('knopf.op'),function(){schicke('other',pid)}]);
   if(g&&root.L4KHOP)L4KHOP.angebote(g).forEach(function(a){kn.push([a.name,function(){L4KHOP.oeffne(+pid,a.art)}])});      // KH6b: spätere Operationen auf den freien Plätzen

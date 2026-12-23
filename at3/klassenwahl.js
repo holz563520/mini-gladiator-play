@@ -2,6 +2,7 @@
 // Fernkämpfer (Marksman) und Assassine (Assassin) mit Einschätzung jetzt → möglich wie in 1.0 (Kaserne) und Empfehlung. Antippen schickt den Befehl glaKlasse {pid, klasse} an den
 // Weltkern (gladiatoren.js klasse, ausruestung.js ablegen): wie 1.0 setClass ändert sich nur die Klasse, unpassende Ausrüstung geht in die Waffenkammer.
 // Wiederverwendet: Einschätzung aus 1.0 barracks.js über den Kampfkern (kampfkern.js KK.karten, wie am Sklavenmarkt), Stil aus spiel.css. Texte sprache/klassenwahl-en.json.
+// GM5: im Gladiatormenü (ludus/mann-seiten.js) stehen statt der Zeile drei Kacheln mit seiner Figur in jeder Klasse (kacheln); Befehl, Einschätzung und Undo sind dieselben.
 // Geladen von ludus/tippen.js beim ersten Antippen eines Gladiators (Ereignis ludus4:gladiator aus leute.js). Nichts je Bild; gerechnet wird nur beim Aufklappen, im Kampfkern.
 // Notausschalter ?ug5a=0 oder ?ug=0 (tippen.js lädt die Datei dann nicht, der Weltkern lehnt ab).
 (function(root){
@@ -28,9 +29,13 @@ function zeile(id,karte){if(!person(id)||!person(id).klasse)return;return texte(
 // Aufgeklappt verschwindet der Tätigkeitssatz der Karte (nur diese Absätze; die nächste Karte schreibt ihre eigenen)
 function saetze(e,weg){var k=e.parentNode;if(k)[].forEach.call(k.children,function(x){if(x.tagName==='P')x.hidden=weg})}
 function name(r){return t('klassen.'+r+'.name')}
-function zu(e,id,text){var p=person(id);if(!p)return;saetze(e,false);e.innerHTML='<div class="klwz"><span>'+esc(t('klasse'))+' <b>'+esc(name(p.klasse))+'</b></span><button class="knopf klein" data-klw="auf">'+esc(t('aendern'))+'</button></div>'+
+function M5(e){var M=root.AT3MANNSEITEN;return M&&M.im(e)?M:null}
+function kacheln(e,id,text){var p=person(id),M=M5(e);if(!p){e.remove();return}e.innerHTML='<h5>'+esc(M.t('klasse'))+'</h5><div class="gm5kl" role="radiogroup" aria-label="'+esc(M.t('klasse'))+'">'+ROLLEN.map(function(r){var an=r===p.klasse;
+  return'<button type="button" class="knopf" role="radio" data-klw="'+r+'" aria-checked="'+an+'"><canvas data-rolle="'+r+'" width="348" height="240" aria-hidden="true"></canvas>'+esc(name(r))+'<small data-klwr="'+r+'"></small></button>'}).join('')+'</div><p class="leise klwt" role="status">'+esc(text||t('klassen.'+p.klasse+'.text'))+'</p>';
+ [].forEach.call(e.querySelectorAll('[data-klw]'),function(b){b.onclick=function(){if(b.getAttribute('aria-checked')!=='true')wechseln(e,id,b.dataset.klw)}});schaetzen(e,id);M.klassenbilder()}
+function zu(e,id,text){var p=person(id);if(!p)return;if(M5(e)){kacheln(e,id,text);return}saetze(e,false);e.innerHTML='<div class="klwz"><span>'+esc(t('klasse'))+' <b>'+esc(name(p.klasse))+'</b></span><button class="knopf klein" data-klw="auf">'+esc(t('aendern'))+'</button></div>'+
   (text?'<p class="leise klwt" role="status">'+esc(text)+'</p>':'');e.querySelector('[data-klw]').onclick=function(){auf(e,id)}}
-function auf(e,id,text){var p=person(id);if(!p){e.remove();return}stat.offen++;saetze(e,true);var h='<p class="klwt" role="status">'+esc(text||t('frage',{n:String(p.name).split(' ')[0]}))+'</p>';
+function auf(e,id,text){var p=person(id);if(!p){e.remove();return}if(M5(e)){kacheln(e,id,text);return}stat.offen++;saetze(e,true);var h='<p class="klwt" role="status">'+esc(text||t('frage',{n:String(p.name).split(' ')[0]}))+'</p>';
  ROLLEN.forEach(function(r){var an=r===p.klasse;h+='<button class="knopf klwa" data-klw="'+r+'" aria-pressed="'+an+'"'+(an?' disabled':'')+'>'+(an?'✓ ':'')+esc(name(r))+'<small>'+esc(t('klassen.'+r+'.text'))+'</small><small class="klwr" data-klwr="'+r+'"></small></button>'});
  e.innerHTML=h+'<p class="leise">'+esc(t('hinweis'))+'</p><button class="knopf klein" data-klw="zu">'+esc(t('lassen'))+'</button>';
  [].forEach.call(e.querySelectorAll('[data-klw]'),function(b){b.onclick=function(){if(b.dataset.klw==='zu')zu(e,id);else wechseln(e,id,b.dataset.klw)}});
@@ -38,10 +43,10 @@ function auf(e,id,text){var p=person(id);if(!p){e.remove();return}stat.offen++;s
 // Einschätzung wie 1.0 (Kaserne): volle Daten auf Nachfrage, gerechnet im Kampfkern
 // KH2: vor dem Assessment Center (oder nach dem Stuhl) steht hier nur „?“, und nichts wird gerechnet
 function bekannt(id){var A=root.AT3ASSESS,p=person(id);return A?A.bekannt(id,'klassen'):!(p&&p.u)}
-function schaetzen(e,id){if(!bekannt(id)){[].forEach.call(e.querySelectorAll('[data-klwr]'),function(z){z.textContent=t('wert',{a:'?',b:'?'})});return}
+function schaetzen(e,id){var M=M5(e),wert=function(a,b){return M?M.t('klasseWert',{a:a,b:b}):t('wert',{a:a,b:b})};if(!bekannt(id)){[].forEach.call(e.querySelectorAll('[data-klwr]'),function(z){z.textContent=wert('?','?')});return}
  var K=kern(),s=S();if(!K||!K.glaDaten||!s.lf)return;var t0=root.performance.now();
  K.glaDaten({person:id}).then(function(r){if(!r||!r.g)return null;return s.lf.anschluss().then(function(KA){return KA.karten({lot:[r.g],ohneBild:true},'',s.lf.V)})}).then(function(x){if(!x)return;(x.bilder||[]).forEach(function(b){if(b&&b.close)b.close()});
-  var k=x.karten&&x.karten[0];stat.schaetzMs=root.performance.now()-t0;if(!k||!e.isConnected||!bekannt(id))return;k.klassen.forEach(function(c){var z=e.querySelector('[data-klwr="'+c.rolle+'"]');if(z)z.textContent=t('wert',{a:c.ist,b:c.pot})+(k.best===c.rolle?' · '+t('beste'):'')})}).catch(function(x){if(root.console)console.warn('UG5a rating:',x)})}
+  var k=x.karten&&x.karten[0];stat.schaetzMs=root.performance.now()-t0;if(!k||!e.isConnected||!bekannt(id))return;k.klassen.forEach(function(c){var z=e.querySelector('[data-klwr="'+c.rolle+'"]');if(z)z.textContent=wert(c.ist,c.pot)+(k.best===c.rolle?M?' ★':' · '+t('beste'):'');if(z&&M&&k.best===c.rolle)z.title=t('beste')})}).catch(function(x){if(root.console)console.warn('UG5a rating:',x)})}
 function wechseln(e,id,r){var K=kern();if(!K)return;var q0=(quittung()||{}).n|0,t0=root.performance.now();[].forEach.call(e.querySelectorAll('button'),function(b){b.disabled=true});
  var GM=root.AT3MANN,vor=GM&&GM.vorher(id);K.befehl('glaKlasse',{pid:id,klasse:r});      // GM2: Undo
  (function warte(){if(!e.isConnected)return;var q=quittung();
