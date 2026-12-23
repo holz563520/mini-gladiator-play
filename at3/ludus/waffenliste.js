@@ -74,7 +74,8 @@ function summeJetzt(){var v=MV,ids=Array.from(M.keys()),an=ids.filter(function(i
   SUM={v:MV,n:r.n,gold:r.gold};fuss()},function(){})}
 // Einzeln antippen. Geschütztes und Getragenes: erst fragen
 function markiere(s){if(typeof s==='string'){var id0=s;return frage({was:'brief',id:id0}).then(function(b){return b?markiere(b):false})}
- var id=s.id;if(M.has(id)){setze(id,0);return Promise.resolve(false)}if(!s.pid&&String(s.marke||'').indexOf('s')<0){setze(id,1);return Promise.resolve(true)}
+ var id=s.id;if(M.has(id)){setze(id,0);return Promise.resolve(false)}if(s.unver||s.ng&&s.ng[1]==='T'){melde(t('nein.prize'));return Promise.resolve(false)}      // NG7
+ if(!s.pid&&String(s.marke||'').indexOf('s')<0){setze(id,1);return Promise.resolve(true)}
  return(s.story!==undefined||s.listenpreis!=null?Promise.resolve(s):frage({was:'brief',id:id})).then(function(b){if(!b)return false;if(b.pid&&b.weg){melde(t('unterwegs',{wer:wer(b)}));return false}
   return fragen(warnung(b),t(b.pid?'frage.jaAb':'frage.ja')).then(function(ja){if(ja&&!M.has(id))setze(id,b.pid?2:1);return ja})})}
 function warnung(b){var m=String(b.marke||''),L=[];if(b.kills>=1&&m.indexOf('s')>=0)L.push(tz('frage.kills',b.kills));else if(b.src==='boss')L.push(t('frage.boss'));else if(b.ruhe)L.push(t('frage.ruhe'));else if(b.fest)L.push(t('frage.fest'));else if(m.indexOf('s')>=0&&b.ng&&b.q===6&&BU())L.push(BU().t('frage',{name:b.ng[0]}));if(b.pid)L.push(t('frage.traegt',{wer:wer(b)}));return L}

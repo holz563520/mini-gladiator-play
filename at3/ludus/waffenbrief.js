@@ -16,7 +16,7 @@ function frisch(){if(ID&&!WARTE)hole()}
 
 function dl(a,b){return b===''||b==null?'':'<dt>'+ESC(a)+'</dt><dd>'+b+'</dd>'}
 function herkunft(b){var w={wer:b.maker,tag:b.forgedDay,von:b.von,ort:b.ort},s=b.src;if(s==='forge')return t(b.maker?'her.forge':'her.forge0',w);if(s==='bowyer')return t(b.maker&&b.forgedDay!=null?'her.bowyer':'her.bowyer0',w);
- if(s==='loot')return t(b.von?'her.loot.von':b.ort?'her.loot.ort':'her.loot',w);if(s==='boss')return t(b.von?'her.boss.von':'her.boss',w);return t('her.old')}
+ if(s==='loot')return t(b.von?'her.loot.von':b.ort?'her.loot.ort':'her.loot',w);if(s==='boss')return t(b.von?'her.boss.von':'her.boss',w);if(s==='prize'&&b.von)return t('her.prize',w);return t('her.old')}      // NG7
 function pz(x){return String(Math.round(x*10)/10)}
 function boni(b){var A=[],o=b.boni||{},sch=(o.up&&o.up.sharp||0)*.5+(b.stufe===5?10:0);if(sch)A.push(t('boni.schaden',{n:pz(sch)}));for(var k in o.rolls||{})A.push(t('boni.'+k,{n:pz((o.rolls[k]-1)*100)}));return A.join(', ')}
 // Opfer aus der Chronik, neueste zuerst; was dort nicht mehr steht, wird nur gezählt
@@ -32,7 +32,7 @@ function zeichne(){var e=leib(),b=B,T=_.tx(),h='',y=e.scrollTop;if(!b)return;if(
   dl(t('brief.zustand'),'<span class="wk4balken"><i style="width:'+b.zustand+'%"'+(b.zustand<25?' class="schlecht"':'')+'></i></span> '+b.zustand+' %<br><span class="leise">'+ESC(T[b.kind==='weapon'?'brief.zustand.text':'brief.zustand.textR'][b.zustand>=60?0:b.zustand>=25?1:2])+'</span>')+
   dl(t('brief.arbeit'),ESC(b.arbeit>.0005?t('brief.arbeit.gut',{n:pz(b.arbeit*100)}):b.arbeit<-.0005?t('brief.arbeit.schlecht',{n:pz(-b.arbeit*100)}):t('brief.arbeit.null')))+
   dl(t('brief.traeger'),ESC(b.pid?_.wer(b)+(b.fest?', '+t('brief.fest'):''):t('brief.niemand')))+
-  dl(t('brief.her'),ESC(herkunft(b)))+dl(t('brief.preis'),ESC(t('brief.gold',{g:_.zahl(b.listenpreis)})))+dl(t('brief.wert'),ESC(t('brief.wert.text',{g:_.zahl(b.schaetzung)})))+'</dl>';
+  dl(t('brief.her'),ESC(herkunft(b)))+dl(t('brief.preis'),ESC(t('brief.gold',{g:_.zahl(b.listenpreis)})))+dl(t('brief.wert'),ESC(b.unver?t('nein.prize'):t('brief.wert.text',{g:_.zahl(b.schaetzung)})))+'</dl>';
  if(b.kind==='weapon'){h+='<h3>'+ESC(t('brief.stufe'))+(b.stufe?': '+ESC(T.stufen[b.stufe]):'')+'</h3>';if(!b.stufe)h+='<p class="leise">'+ESC(t('brief.stufe0'))+'</p>';
   if(b.naechste&&b.def!=='net'){var von=[0,5,10,20,40,100][b.stufe];h+='<p><span class="wk4balken lang"><i class="blut" style="width:'+Math.round(100*(b.kills-von)/(b.naechste.ab-von))+'%"></i></span><br>'+ESC(b.naechste.fehlt===1?t('brief.naechste1',{s:T.stufen[b.naechste.stufe]}):t('brief.naechste',{f:b.naechste.fehlt,s:T.stufen[b.naechste.stufe]}))+'</p>'}
   else if(b.stufe===5)h+='<p>'+ESC(t('brief.ganzoben'))+'</p>';var bo=boni(b);if(bo)h+='<p>'+ESC(t('brief.boni'))+': '+ESC(bo)+'</p>'}
@@ -48,7 +48,7 @@ function zeichne(){var e=leib(),b=B,T=_.tx(),h='',y=e.scrollTop;if(!b)return;if(
  if(!b.ruhe)kn+=k('geben',t('tun.geben'),fort);
  if(b.pid&&root.AT3AUSRUESTEN)kn+=k('ablegen',t('puppe.ab'),fort);
  if(b.fest)kn+=k('lassen',t(b.pid?'tun.lassen':'tun.lassenFrei'));else if(b.pid&&!b.ruhe)kn+=k('halten',t('tun.halten'));
- kn+=b.ruhe?k('arbeit',t('tun.arbeit')):k('ruhe',t('tun.ruhe'),fort);if(!_.standAus)kn+=k('verkauf',t(b.pid?'tun.verkaufAb':'tun.verkauf'),fort,'wk4rot');
+ kn+=b.ruhe?k('arbeit',t('tun.arbeit')):k('ruhe',t('tun.ruhe'),fort);if(!_.standAus&&!b.unver)kn+=k('verkauf',t(b.pid?'tun.verkaufAb':'tun.verkauf'),fort,'wk4rot');
  h+=(fort?'<p class="leise">'+ESC(t('unterwegs',{wer:_.wer(b)}))+'</p>':'')+'<div class="wk4tun">'+kn+'</div>';
  e.innerHTML=h;e.scrollTop=y;bild()}
 function bild(){var c=B&&!GEBEN&&leib().querySelector('.wk4tuch canvas');if(c)_.malen(c,B,3,true)}

@@ -119,7 +119,7 @@ function gear(z,w){var W=WAF(),pid=+w.pid|0,p=w.platz,g=mannVon(z,pid),r=mann(z,
 
 // ── Waffenbrief ──
 function brief(z,id){var W=WAF(),H=GES(),s=z.wk&&W.stueck(z,id);if(!s)return null;var lg=lage(z),r=kurz(z,s,lg),h=s.story||null,st=r.stufe,S=H&&H.STUFEN;
- if(r.ng)r.ng=W.schild(s);r.regal=regalVon(s);r.raum=REGALE[NR[r.regal]].raum;r.listenpreis=W.preis(s);r.schaetzung=schaetze(s);r.arbeit=s.forgeQuality||0;r.maker=s.maker||'';r.forgedDay=s.forgedDay!=null?s.forgedDay:null;
+ if(r.ng)r.ng=W.schild(s);if(W.ehrenpreis(s))r.unver=1;r.regal=regalVon(s);r.raum=REGALE[NR[r.regal]].raum;r.listenpreis=W.preis(s);r.schaetzung=schaetze(s);r.arbeit=s.forgeQuality||0;r.maker=s.maker||'';r.forgedDay=s.forgedDay!=null?s.forgedDay:null;
  r.fest=z.wk.fest[s.id]||0;r.ruhe=W.ruht(z,s.id)?1:0;r.vitrine=lg.V[s.id]?1:0;
  if(h){r.kaempfe=h.fights|0;r.siege=h.wins|0;r.vor=h.vor|0;r.seit=h.acquired|0;r.traeger=(h.owners||[]).map(function(o){return Object.assign({},o)});r.rang=H?H.rang(s):0;r.chronik=H?H.chronik(s):[]}
  else{r.kaempfe=0;r.siege=0;r.vor=0;r.traeger=[];r.rang=0;r.chronik=[]}

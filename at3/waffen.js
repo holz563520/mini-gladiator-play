@@ -15,6 +15,7 @@
 // (Sammelknöpfe und volle Kammer lassen es aus). Notausschalter ?ng8=0, ?ng=0 (gemerkt wird weiter).
 // GM1 (GLADIATORMENUE_FAHRPLAN.md): Wer zuerst zugreift, gesperrte Waffenart, Talentwaffe zuerst und die Verteilung selbst liegen in rangfolge.js (wk.gm, optional). verteilen hier unten ist die
 // alte Fassung und läuft nur noch mit ?gm=0 oder ?gm1=0.
+// NG7: Turnierpreise (Stufe T) sind unverkäuflich: ehrenpreis(s); der Marktstand (waffenstand.js hin) weist sie ab, eine volle Kammer gibt sie nie weg. Gilt auch mit ?ng7=0.
 // Notausschalter ?ws=0 und ?ws0=0 (alles wie B6, die Stücke bleiben im Spielstand liegen); ?park=1 (alte Parks) behält den Markteinkauf.
 (function(root){
 'use strict';
@@ -64,7 +65,8 @@ function zustand(s){return Math.max(0,Math.min(1,s.durability/(s.maxDurability||
 // gleich viel, welche zu wem passt, sagt sein Talent; Schilde und Rüstung nach Schutz.
 function wert(s){var d=def(s),v=zustand(s),u=s.up||{};return (s.kind==='weapon'?10:d[0])*GUETE[s.q]*(1+(s.forgeQuality||0)+(s.refinement&&s.refinement.bonus||0))*(s.modell&&ARS()?ARS().rang(s):s.rolls&&(s.kind==='weapon'?s.rolls.damage:s.rolls.protection)||1)*(1+(u.sharp||0)*.005)*(v*100>=KAPUTT?1:.55+.45*v)}
 function talent(g,s){if(s.kind!=='weapon')return 1;var c=g.caps&&g.caps.weapons;return .6+.004*Math.max(0,Math.min(100,c&&+c[s.def]||0))}
-function geschuetzt(wk,s){return s.src==='boss'||!!wk.fest[s.id]||!!(wk.ruhe&&wk.ruhe[s.id])||!!s.story&&(s.story.kills|0)>=STUFE1}
+function ehrenpreis(s){var A=s&&s.modell?ARS():null,e=A&&A.eintrag(s.modell);return !!e&&e.stufe==='T'}      // NG7
+function geschuetzt(wk,s){return s.src==='boss'||ehrenpreis(s)||!!wk.fest[s.id]||!!(wk.ruhe&&wk.ruhe[s.id])||!!s.story&&(s.story.kills|0)>=STUFE1}
 
 // NG8: Name und Seltenheit eines Arsenal-Stücks, Ehrenplatz, Verzeichnis
 function schild(s){var A=!AUS8&&s&&s.modell?ARS():null,e=A&&A.eintrag(s.modell);return e?[e.name,e.stufe,A.satz(s.modell)]:null}
@@ -244,6 +246,6 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.l
  wk.np=G(d.np,0,M31)?d.np:0;wk.h=G(d.h,-M31-1,M31)?d.h:0;wk.t=G(d.t,-1,M31)?d.t:-1;wk.neu=d.neu?1:0;wk.alt=d.alt?1:0;return wk}
 
 var W={NUM:NUM,MAX:MAX,PLATZ:PLATZ,DEF:DEF,ARTEN:ARTEN,neu:neu,rein:rein,raus:raus,stueck:stueck,liste:liste,gib:gib,nimm:nimm,festhalten:festhalten,klasse:klasse,gesperrt:gesperrt,person:rec,istLeer:function(z,pid,p){return !!z.wk&&istLeer(z.wk,pid,p)},talent:talent,verteilen:verteilen,ausKampf:ausKampf,ausErgebnis:ausErgebnis,schritt:schritt,ausWare:ausWare,ausBogen:ausBogen,
- passt:passt,platzVon:platzVon,preis:preis,wert:wert,zustand:zustand,rente:rente,ruht:function(z,id){return !!z.wk&&ruht(z.wk,id)},schild:schild,ehre:ehre,arsenal:ARS,geschuetzt:function(z,s){return !!z.wk&&(geschuetzt(z.wk,s)||ehre(s))},traeger:function(z){return z.wk?traeger(z.wk):{}},rang:function(z){return RANG()?RANG().auskunft(z,HAND):null},STUFE1:STUFE1,ANKAUF:ANKAUF,befehl:befehl,meld:meld,alteForm:alteForm,abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v},aus4:function(v){AUS4=!!v},aus8:function(v){AUS8=!!v}};
+ passt:passt,platzVon:platzVon,preis:preis,wert:wert,zustand:zustand,rente:rente,ruht:function(z,id){return !!z.wk&&ruht(z.wk,id)},schild:schild,ehre:ehre,ehrenpreis:ehrenpreis,arsenal:ARS,geschuetzt:function(z,s){return !!z.wk&&(geschuetzt(z.wk,s)||ehre(s))},traeger:function(z){return z.wk?traeger(z.wk):{}},rang:function(z){return RANG()?RANG().auskunft(z,HAND):null},STUFE1:STUFE1,ANKAUF:ANKAUF,befehl:befehl,meld:meld,alteForm:alteForm,abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v},aus4:function(v){AUS4=!!v},aus8:function(v){AUS8=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=W;else root.AT3WAFFEN=W;
 })(typeof self!=='undefined'?self:this);

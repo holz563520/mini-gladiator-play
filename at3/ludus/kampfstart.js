@@ -2,6 +2,7 @@
 // · Großer Knopf unten auf dem Spielfeld (Pergament mit Wachssiegel, lateinisches Wort, gezeichnet von ludus/kampfknopf.js) und gekreuzte Schwerter im Torbogen; beide öffnen die Seite „Kampf wählen“ (AW2) über AT3SPIEL.ludus4.mission('foreign-arena').
 //   Tor, Missionstafel und alle übrigen Wege bleiben. geb-tor.js wird nicht angefasst: Die Schwerter sind ein eigenes kleines Leben vor dem Bogen mit eigener Antippfläche.
 // · schild(text, tippen): rotes Schild am Pfosten links neben der Missionstafel (für TR2, zum Beispiel „Tournament in 3 days“), schild(null) nimmt es weg. Ohne Aufruf ist nichts zu sehen.
+//   schild(text, tippen, {key, name, bild(b, h)}) (NG7): darüber hängt eine Samttafel mit dem ausgeschriebenen Preis; bild gibt eine fertige Leinwand der Größe b × h zurück.
 // · Der Knopf ist weg, solange eine Karte oder ein anderes Fenster über dem Spielfeld offen ist. Steht die Kamera am unteren Rand der Welt (dort lässt sich nichts unter dem Knopf hervorschieben,
 //   zum Beispiel die Karren), rückt er nach oben unter das Menü.
 // · Das Wort wechselt nur beim Betreten des Ludus (Laden der Seite, zurück von der Weltkarte), nie beim Hinschauen: Das neue Bild entsteht schon, während die Weltkarte offen ist. Nachts ein dunkleres Bild
@@ -40,17 +41,20 @@ var trefferAlt=L4.treffer;
 L4.treffer=function(x,y){var t=trefferAlt(x,y);if(t&&t.figur&&img&&x>=CX-GR/2&&x<=CX+GR/2&&y>=OBEN-4&&y<=OBEN+GR){var o=L4.ortVon('aw3-schwerter-tipp');if(o)return{ort:o}}return t};
 
 // ── Schild neben der Missionstafel (Platz für TR2) ──
-var SX=550,SY=1184,SB=74,SH=44,SFY=1257,schildText=null;
+var SX=550,SY=1184,SB=74,SH=44,SFY=1257,schildText=null,TH=45;
 function zeilen(g,t,b){var W=String(t).split(/\s+/),best=null,i;for(i=1;i<=W.length;i++){var a=W.slice(0,i).join(' '),c=W.slice(i).join(' '),m=Math.max(g.measureText(a).width,g.measureText(c).width);if(!best||m<best.m)best={m:m,z:c?[a,c]:[a]}}
  best.f=Math.min(1,b/best.m);return best}
-function schild(text,tippen){if(!text){schildText=null;L4.entferne('aw3-schild');var o=L4.ortVon('aw3-schild-tipp'),L=L4.orte();if(o){L.splice(L.indexOf(o),1);o.tippen=null}return false}
- if(text!==schildText){schildText=text;var Q=3,h=SFY-SY+2,c=L4._leinwand(SB*Q,h*Q),g=c.getContext('2d');g.scale(Q,Q);function R(x,y,w,hh,f){g.fillStyle=f;g.fillRect(x,y,w,hh)}
+function schild(text,tippen,tafel){if(!text){schildText=null;L4.entferne('aw3-schild');var o=L4.ortVon('aw3-schild-tipp'),L=L4.orte();if(o){L.splice(L.indexOf(o),1);o.tippen=null}return false}
+ var ob=tafel?TH:0,ken=text+(tafel?'|'+tafel.key:'');
+ if(ken!==schildText){schildText=ken;var Q=3,h=SFY-SY+2,c=L4._leinwand(SB*Q,(h+ob)*Q),g=c.getContext('2d');g.scale(Q,Q);g.translate(0,ob);function R(x,y,w,hh,f){g.fillStyle=f;g.fillRect(x,y,w,hh)}
   R(33,SH-2,8,h-SH,'#1f1710');R(34,SH-2,6,h-SH-1,'#6a4a2c');R(34,SH-2,2,h-SH-1,'#8a6a44');R(30,h-3,14,3,'#3a2a1a');      // Pfosten
   R(0,0,SB,SH,'#2a1710');R(1,1,SB-2,SH-2,'#f2c14e');R(3,3,SB-6,SH-6,'#6a0c06');R(3,3,SB-6,1,'#8f1a10');[[4,4],[SB-6,4],[4,SH-6],[SB-6,SH-6]].forEach(function(p){R(p[0],p[1],2,2,'#f2c14e')});
+  if(tafel){R(10,-4,3,5,'#1f1710');R(SB-13,-4,3,5,'#1f1710');R(11,-4,1,4,'#dfe9ea');R(SB-12,-4,1,4,'#dfe9ea');R(0,-ob,SB,ob-3,'#2a1710');R(1,1-ob,SB-2,ob-5,'#f2c14e');R(3,3-ob,SB-6,ob-9,'#3a1e48');      // NG7: Samttafel an zwei Ringen
+   for(var fx=6;fx<SB-6;fx+=8)R(fx,3-ob,1,ob-9,'#4d2a5e');[[1,1-ob],[SB-3,1-ob],[1,-6],[SB-3,-6]].forEach(function(p){R(p[0],p[1],2,2,'#fff3d2')});g.drawImage(tafel.bild((SB-8)*Q,(ob-11)*Q),4,4-ob,SB-8,ob-11)}
   g.font='17px "AT3 Text",monospace';var z=zeilen(g,text,SB-12),F=Math.floor(17*z.f);g.font=F+'px "AT3 Text",monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fbeecb';
   z.z.forEach(function(s,i){g.fillText(s,SB/2,SH/2+(i-(z.z.length-1)/2)*(F-1))});
-  L4.bild({id:'aw3-schild',x:SX,y:SY,w:SB,h:h,fy:SFY,ebene:'sortiert',img:c})}
- L4.ort({id:'aw3-schild-tipp',name:String(text),platzhalter:false,beweglich:true,offen:true,rect:{x:SX-4,y:SY-12,w:SB+4,h:SFY-SY+12},anker:{x:SX+SB/2,y:SY},tuer:{x:SX+SB/2,y:SFY+8},tippen:function(){if(tippen)tippen()}});return true}
+  L4.bild({id:'aw3-schild',x:SX,y:SY-ob,w:SB,h:h+ob,fy:SFY,ebene:'sortiert',img:c})}
+ L4.ort({id:'aw3-schild-tipp',name:String(text)+(tafel?'. '+tafel.name:''),platzhalter:false,beweglich:true,offen:true,rect:{x:SX-4,y:SY-12-ob,w:SB+4,h:SFY-SY+12+ob},anker:{x:SX+SB/2,y:SY-ob},tuer:{x:SX+SB/2,y:SFY+8},tippen:function(){if(tippen)tippen()}});return true}
 
 // ── Wachssiegel: Bilder für den Knopf ──
 var KK=null,KB=null,ziel='',wort=-1,druck=false,draussen=false,breite=0,lichtUm=0,arbeit=[],laeuftArbeit=0,B2={gemalt:0,zustand:'normal',nacht:false};

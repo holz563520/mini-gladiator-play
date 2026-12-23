@@ -19,6 +19,9 @@
 // The Emperor's Leftovers (TR5, form 'baum' mit 16): nacht = Runde, vor der die Nacht liegt. st=2, bis der Spieltag ab beginnt; geheilt wird auch da nicht (Regel 1). Einlass nur mit Einladung (geladen): seit dem letzten
 //  großen Turnier ein anderes gewonnen (z.tr.ein = dessen Tag). Der Sieger bekommt einen Titel aus TITEL an seinen Namen (g.name, bleibt für immer) und einen Platz auf der Ehrentafel z.tr.ehre (höchstens MAX_EHRE, mit
 //  den Angaben für sein Gesicht, damit es auch nach seinem Tod noch da hängt).
+// NG7 (ARSENAL_FAHRPLAN.md): The Emperor's Leftovers schreibt dazu eines der 26 Turnierstücke des Arsenals aus (Stufe T). Es steht fest, sobald das Schild hängt (plan.ng, dann t.ng = Nummer, '' = keins), und liegt mit
+//  dem Turniersieg in der Kammer (gewonnen), mit Sieger, Ort und Tag in seiner Geschichte (src 'prize'). Ausgeschrieben wird nur, was es gerade nicht gibt (AT3TRUHEN.gibtEs) und was hier jemand tragen darf: so
+//  gibt es jedes höchstens einmal, und ein verlorenes kommt von selbst wieder dran. Gezeichnete zuerst, sonst entscheidet der Seed. Gewinnt ein Fremder, behält es der Kaiser. Notausschalter ?ng7=0, ?ng=0 (was man hat, bleibt).
 // Neue Turnierart: Eintrag in ARTEN_T mit an=1, bei anderer Form dazu ein eigener Ablauf in weiter(). Arten ohne an hängen nicht aus.
 // Spielstand z.tr (optional): {v, n Zähler, d Tag der letzten Planung, aus letzter Turniertag mit Anmeldung, plan {tag, stufe}, t laufendes Turnier, letzt, meld, dazu wahlweise ein und ehre}. Unlesbar = leer, die Männer gehen heim.
 // Kerne: nur Weltkern, kein Zufall. Kosten: alle 20 Ticks ein Blick, der Kalender einmal je Spieltag; nichts wächst mit der Weltgröße (Regel 14).
@@ -30,6 +33,7 @@ var AUS=!!(root.location&&/[?&](tr|ap)=0(&|$)/.test(root.location.search||''));
 var AUS3=!!(root.location&&/[?&]tr3=0(&|$)/.test(root.location.search||''));
 var AUS4=!!(root.location&&/[?&]tr4=0(&|$)/.test(root.location.search||''));
 var AUS5=!!(root.location&&/[?&]tr5=0(&|$)/.test(root.location.search||''));
+var AUS7=!!(root.location&&/[?&]ng7?=0(?![0-9])/.test(root.location.search||''));      // NG7
 var V=1, TAG=12000, WX=614400, AB_KAEMPFE=3, NAHE=2, SCHAERFE=4, P_MIN=120, SALZ=0x51c0de, MAX_S=16, MAX_EHRE=12, GROSS=30, M31=2147483647;
 // So oft (von 100) fehlen dem Sieger eines Halbfinales drei gegen drei 0, 1 oder 2 Männer, je Stufe. Gemessen an je 60 echten Kämpfen auf Stufe 1, 3 und 5, dazwischen gemittelt; „alle drei“ zählt als zwei
 var AUSFALL=[null,[62,32,6],[57,28,15],[52,25,23],[40,28,32],[28,32,40]];
@@ -53,6 +57,9 @@ function SU(){return lade('AT3SCHULE','schulen.js')}
 function FU(){return lade('AT3FREMDARENAUI','fremdarena-ui.js')}
 function BAU(){return lade('AT3BAU','bau.js')}
 function GLA(){return lade('AT3GLAD','gladiatoren.js')}
+function WAF(){return lade('AT3WAFFEN','waffen.js')}
+function ARS(){return lade('AT3ARSENAL','arsenal.js')}
+function TRU(){return lade('AT3TRUHEN','truhen.js')}
 function MAL(){return root.AT3MALER||(typeof module!=='undefined'&&module.exports?lade('AT3MALER','maler.js'):null)}
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length<=n}
@@ -82,7 +89,21 @@ function kalender(z,tag,stufe){var w=welt(z),h=w&&KAL()&&heimat(z),F=z.gla.fa;re
 // einmal je Spieltag: hängt schon ein Schild? Dann Tag und Stufe festhalten
 function plane(z){var M=z.tr,d=tagVon(z);if(M.plan&&M.plan.tag>=d&&M.plan.tag>M.aus){M.d=d;return}
  if(!welt(z))return;M.d=d;if(M.plan){M.plan=null;M.n++}
- var s=besteStufe(z),K=kalender(z,Math.max(d,M.aus+1),s);if(K&&ARTEN_T[K.art].an&&d>=K.ansage){M.plan={tag:K.tag,stufe:s};M.n++}}
+ var s=besteStufe(z),K=kalender(z,Math.max(d,M.aus+1),s);if(K&&ARTEN_T[K.art].an&&d>=K.ansage){M.plan={tag:K.tag,stufe:s,ng:ARTEN_T[K.art].karte?waehle(z,K.tag):''};M.n++}}
+
+// ── NG7: der Preis des großen Turniers ──
+function preisStueck(nr){var e=typeof nr==='string'&&nr&&ARS()?ARS().eintrag(nr):null;return e&&e.stufe==='T'?e:null}
+function waehle(z,tag){if(!AUS7&&!z.wk&&WAF()&&!WAF().AUS)return null;var W=AUS7?null:WAF(),      // null = die Kammer gibt es noch nicht, später noch einmal
+ A=W&&!W.AUS&&z.wk?ARS():null,w=welt(z);if(!A||!TRU()||!w)return '';var D=TRU().gibtEs(z),P=z.gla.per,G0=[],s=mix(w.seed^SALZ^Math.imul(tag+1,0x9e3779b1)),id;
+ for(id in P)if(P[id]&&P[id].g&&!P[id].g.dead)G0.push(P[id].g);
+ return A.alle().filter(function(nr){var e=preisStueck(nr);return !!e&&!D[nr]&&G0.some(function(g){return W.passt(g,{kind:e.kind,def:e.def||'helm',material:e.material})})})
+  .map(function(nr){return[A.da(nr)?0:1,mix(s^Math.imul(nr.charCodeAt(1)*1000+ +nr.slice(2),0x85ebca77)),nr]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]||(a[2]<b[2]?-1:1)}).map(function(x){return x[2]})[0]||''}
+// Stände von vor NG7: nachholen, was noch keinen Preis hat
+function preisFest(z,M){var t=M.t,K;if(!AUS7&&!z.wk&&WAF()&&!WAF().AUS)return;if(M.plan&&M.plan.ng==null){K=kalender(z,M.plan.tag,M.plan.stufe);M.plan.ng=K&&ARTEN_T[K.art].karte?waehle(z,M.plan.tag):'';M.n++}if(t&&ARTEN_T[t.art].karte&&t.ng==null){t.ng=waehle(z,t.tag);M.n++}}
+// Der Sieger bekommt ihn, sofort wie das Gold. wer = {name, ort}. Rückgabe: Nummer oder ''
+function gewonnen(z,t,wer){if(AUS7||!preisStueck(t.ng)||!WAF()||WAF().AUS||!TRU())return '';var nr=TRU().gibtEs(z)[t.ng]?waehle(z,t.tag):t.ng,H=lade('AT3GESCHICHTE','waffengeschichte.js'),d=tagVon(z);if(!nr)return '';
+ TRU().stuecke(nr,5,{von:wer.name,ort:wer.ort,tag:d}).forEach(function(s){s.src='prize';if(H&&H.beginne)H.beginne(s,d);WAF().rein(z,s)});return nr}
+function zeig(nr){var e=AUS7?null:preisStueck(nr);return e?{nr:e.nr,name:e.name,kind:e.kind,def:e.def||'',mat:e.material||'',q:e.q}:null}
 
 // ── Der Baum ──
 function preis(t,r){var S=AS()&&AS().STUFEN[t.stufe],P=ARTEN_T[t.art].preis;return(S?S.preis:0)*(P[r]||0)}
@@ -132,7 +153,7 @@ function ende(z,t){var M=z.tr,zug=zugVon(z,t.q),i=t.rd.length?t.rd[0]:-1,w=sWer(
  if(w&&w.e)for(;t.r<R;t.r++)t.gold+=preis(t,t.r);      // die Gegner sind ausgegangen: kampflos Sieger, voller Preis
  if(t.gold){if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){gold=t.gold;z.bau.gold=(z.bau.gold|0)+gold;z.bau.zaehler=(z.bau.zaehler|0)+1}}
  M.letzt={q:t.q,art:t.art,tag:t.tag,k:t.k,stufe:t.stufe,sieger:i,eigen:w&&w.e?1:0,gold:gold,tote:t.tote.slice(),gtot:t.gtot,siege:t.siege,F:t.F,baum:t.baum};if(t.kf)M.letzt.kf=t.kf;
- if(w&&w.e){if(!ARTEN_T[t.art].karte)M.ein=t.tag;else{var ti=ehren(z,t,w,zug);if(ti)M.letzt.titel=ti}}M.t=null;M.n++;
+ if(w&&w.e){if(!ARTEN_T[t.art].karte)M.ein=t.tag;else{var ti=ehren(z,t,w,zug);if(ti)M.letzt.titel=ti;var g=z.gla.per[w.ids[0]],pr=g&&g.g?gewonnen(z,t,{name:g.g.name,ort:zug&&(zug.ort||zug.arena)}):'';if(pr)M.letzt.ng=pr}}M.t=null;M.n++;
  if(zug)FA().zugHeim(z,z.gla,zug,{sieger:w&&w.e?0:1,tote:t.tote.slice(),gtot:t.gtot,preis:gold});z.gla.zaehler++}
 // Wer von einem eigenen Platz kann jetzt kämpfen? Schwerverletzte nicht
 function fit(z,S){return S.ids.filter(function(id){var p=z.gla.per[id];return !!p&&!!p.g&&!p.ruht})}
@@ -152,7 +173,7 @@ function befehl(z,art,w){if(AUS||!z.gla||!z.gla.platz)return;var a=z.gla,M=z.tr,
   if(w.ids.length>ARTEN_T[K.art].eigene)return melde(z,0,'toomany',w.q);
   if(z.tick+K.weg>=(w.tag+1)*TAG)return melde(z,0,'late',w.q);
   if(!FA().zugLos(z,alsZug(w)))return melde(z,0,a.fa&&a.fa.meld&&a.fa.meld.grund||'invalid',w.q);
-  M.t={q:w.q,art:K.art,tag:w.tag,k:w.k,stufe:K.stufe,ws:Math.min(5,M.plan.stufe+w.hoch),seed:w.seed>>>0,st:0,F:[],baum:[],rd:[],nx:[],pos:0,r:0,n:0,a:-1,b:-1,gold:0,pfl:0,siege:0,tote:[],gtot:0};
+  M.t={q:w.q,art:K.art,tag:w.tag,k:w.k,stufe:K.stufe,ws:Math.min(5,M.plan.stufe+w.hoch),seed:w.seed>>>0,st:0,F:[],baum:[],rd:[],nx:[],pos:0,r:0,n:0,a:-1,b:-1,gold:0,pfl:0,siege:0,tote:[],gtot:0};if(ARTEN_T[K.art].karte&&M.plan.ng!=null)M.t.ng=M.plan.ng;
   M.aus=w.tag;M.plan=null;return melde(z,1,'sent',w.q)}
  if(!(t=offen(z,w.q)))return;
  if(art==='trPflege'){var p=a.per[w.pid];if(t.pfl||!ARTEN_T[t.art].pflege||!p||!p.g||p.g.dead||(p.gv|0)!==w.gv||!t.F.some(function(S){return S.e&&!S.raus&&!S.auf&&S.ids.indexOf(w.pid)>=0}))return melde(z,0,'gone',w.q);
@@ -181,15 +202,15 @@ function schritt(z){var a=z.gla,F=a&&a.fa,M=z.tr;if(!a||!a.platz||z.tick%20)retu
  if(F)F.zug.forEach(function(x){if(x.tr&&x.zu===1&&(AUS||!M||!M.t||M.t.q!==x.q||!ARTEN_T[M.t.art].an)){FA().zugHeim(z,a,x,{sieger:-1,tote:[],gtot:0,preis:0});a.zaehler++}});      // Turnier abgeschaltet oder verloren: heim
  if(AUS)return;if(M&&M.t&&!ARTEN_T[M.t.art].an){M.t=null;M.n++}if(!M){if(!bekannt(z))return;M=z.tr=neu()}
  if(M.t){var x=zugVon(z,M.t.q);if(!x||x.zu===2){M.t=null;M.n++}else if(x.zu===1&&M.t.st===0&&welt(z)&&!starte(z,M,M.t,x)){M.t=null;melde(z,0,'invalid',x.q)}else if(x.zu===1&&M.t.st===2&&tagVon(z)>=M.t.ab){M.t.st=1;M.n++;a.zaehler++;weiter(z,M.t)}}
- if(M.d!==tagVon(z))plane(z)}
+ if(M.d!==tagVon(z))plane(z);if((M.plan&&M.plan.ng==null||M.t&&M.t.ng==null&&ARTEN_T[M.t.art].karte)&&welt(z))preisFest(z,M)}
 
 // ── An das Spiel ──
 function kPlan(z,K){return K?{ein:!ARTEN_T[K.art].karte||geladen(z.tr,K.tag)?1:0,art:K.art,tag:K.tag,k:K.k,stufe:K.stufe,weg:K.weg,sitz:K.sitz,plaetze:K.plaetze,eigene:ARTEN_T[K.art].eigene,preis:ARTEN_T[K.art].preis.map(function(p){return p*AS().STUFEN[K.stufe].preis}),geht:z.tick+K.weg<(K.tag+1)*TAG?1:0}:null}
 // plan = Schild am Tor (null = keins), plan.hoch = dasselbe Turnier eine Stufe höher (null = gibt es hier nicht); t = laufendes Turnier; letzt = Ergebnis des vorigen; tafel = Ehrentafel.
 // plan.ein=0: keine Einladung. Hängt nur die Ehrentafel, ist plan ein Platzhalter {art:'tafel', geht:0}: spiel.js lädt die Oberfläche nur, wenn plan oder t da ist, sie nimmt ihn wieder heraus
-function kurz(z){if(AUS)return{aus:true};var M=z.tr;if(!M)return null;var r={n:M.n,plan:null,t:null,letzt:M.letzt?kopie(M.letzt):null,meld:M.meld,tafel:kopie(M.ehre)},t=M.t,x;
- if(M.plan&&M.plan.tag>=tagVon(z)&&(x=kPlan(z,kalender(z,M.plan.tag,M.plan.stufe)))&&ARTEN_T[x.art].an){r.plan=x;var h=M.plan.stufe<5?kPlan(z,kalender(z,M.plan.tag,M.plan.stufe+1)):null;x.hoch=h&&h.stufe>x.stufe?h:null}
- if(t){x=zugVon(z,t.q);r.t={q:t.q,art:t.art,tag:t.tag,k:t.k,stufe:t.stufe,st:t.st,an:x?x.an:0,F:kopie(t.F),baum:kopie(t.baum),kf:t.kf?kopie(t.kf):null,ab:t.ab||0,runde:t.r,n:t.n,a:t.a,b:t.b,gold:t.gold,halb:ARTEN_T[t.art].form==='leiter'?t.gold>>1:null,pflege:!t.pfl&&ARTEN_T[t.art].pflege?1:0,kann:t.st===1&&t.a>=0&&kann(z,t)?1:0,
+function kurz(z){if(AUS)return{aus:true};var M=z.tr;if(!M)return null;var r={n:M.n,plan:null,t:null,letzt:M.letzt?kopie(M.letzt):null,meld:M.meld,tafel:kopie(M.ehre)},t=M.t,x;if(r.letzt&&r.letzt.ng)r.letzt.ding=zeig(r.letzt.ng);
+ if(M.plan&&M.plan.tag>=tagVon(z)&&(x=kPlan(z,kalender(z,M.plan.tag,M.plan.stufe)))&&ARTEN_T[x.art].an){r.plan=x;if(M.plan.ng)x.ding=zeig(M.plan.ng);var h=M.plan.stufe<5?kPlan(z,kalender(z,M.plan.tag,M.plan.stufe+1)):null;x.hoch=h&&h.stufe>x.stufe?h:null}
+ if(t){x=zugVon(z,t.q);r.t={q:t.q,art:t.art,ding:t.ng?zeig(t.ng):null,tag:t.tag,k:t.k,stufe:t.stufe,st:t.st,an:x?x.an:0,F:kopie(t.F),baum:kopie(t.baum),kf:t.kf?kopie(t.kf):null,ab:t.ab||0,runde:t.r,n:t.n,a:t.a,b:t.b,gold:t.gold,halb:ARTEN_T[t.art].form==='leiter'?t.gold>>1:null,pflege:!t.pfl&&ARTEN_T[t.art].pflege?1:0,kann:t.st===1&&t.a>=0&&kann(z,t)?1:0,
   preis:ARTEN_T[t.art].preis.map(function(p,i){return preis(t,i)}),leute:x?x.ids.map(function(id){var p=z.gla.per[id];return{pid:id,hp:p&&p.hp!=null?p.hp:100,ruht:p?p.ruht|0:0}}):[]}}
  if(!r.plan&&!r.t&&r.tafel.length)r.plan={art:'tafel',tag:0,geht:0,hoch:null};
  return r}
@@ -211,6 +232,7 @@ function okL(L,X,alle){return L==null||Array.isArray(L)&&Array.isArray(X)&&L.len
 function okF(S){return !!S&&typeof S==='object'&&G(S.raus,0,9)&&(S.auf==null||S.auf===1)&&okL(S.m,S.e===1?S.ids:S.nr,1)&&okL(S.fehlt,S.nr,0)&&(S.e===1?Array.isArray(S.ids)&&S.ids.length<=3&&S.ids.every(function(i){return G(i,1,M31)})&&Array.isArray(S.nm)&&S.nm.length<=3&&S.nm.every(function(n){return txt(n,60)}):
  S.e==null&&G(S.k,0,16777215)&&G(S.s,0,2)&&Array.isArray(S.nr)&&S.nr.length<=3&&S.nr.every(function(i){return G(i,0,4095)}))}
 function okI(L,m){return Array.isArray(L)&&L.length<=MAX_S&&L.every(function(i,j){return G(i,0,m-1)&&L.indexOf(i)===j})}
+function okNg(x){return x==null||x===''||typeof x==='string'&&/^n[wsr]\d{3}$/.test(x)}      // NG7
 function okBaum(t){return Array.isArray(t.F)&&t.F.length<=MAX_S&&t.F.every(okF)&&Array.isArray(t.baum)&&t.baum.length<=6&&t.baum.every(function(L){return okI(L,t.F.length)})&&Array.isArray(t.tote)&&t.tote.length<=3&&t.tote.every(function(s){return txt(s,80)})&&
  G(t.gtot,0,99)&&G(t.siege,0,99)&&G(t.gold,0,1e9)&&txt(t.q,40)&&!!ARTEN_T[t.art]&&G(t.tag,0,1e9)&&G(t.k,0,16777215)&&G(t.stufe,0,5)&&(t.titel==null||txt(t.titel,40))&&(ARTEN_T[t.art].form==='doppel'?okKf(t.kf,t.F.length,t.st):t.kf==null)}
 function okKf(L,m,st){return st===0?L==null:Array.isArray(L)&&L.length<=7&&L.every(function(x){return Array.isArray(x)&&x.length===3&&x.every(function(i){return G(i,-1,m-1)})&&(x[2]<0||x[2]===x[0]||x[2]===x[1])})}
@@ -221,11 +243,11 @@ function okT(t){if(!t||typeof t!=='object'||!okBaum(t)||!ARTEN_T[t.art].form||!G
  return t.st===0?m===0:m>1&&okI(t.rd,m)&&okI(t.nx,m)&&G(t.pos,0,t.rd.length-2)&&G(t.a,0,m-1)&&G(t.b,0,m-1)&&t.a!==t.b&&t.F[t.a].e===1&&[t.rd[t.pos],t.rd[t.pos+1]].indexOf(t.a)>=0&&[t.rd[t.pos],t.rd[t.pos+1]].indexOf(t.b)>=0}
 // null = unlesbar (beginnt leer); ein kaputtes Turnier fällt allein weg, dann gehen die Männer mit schritt() heim
 function ausStand(d){if(!d||typeof d!=='object'||d.v!==V||!G(d.n,1,M31)||!G(d.d,-1,1e9)||!G(d.aus,-1,1e9))return null;d=kopie(d);var M=neu(),p=d.plan;M.n=d.n;M.d=d.d;M.aus=d.aus;
- if(p&&G(p.tag,0,1e9)&&G(p.stufe,1,5))M.plan={tag:p.tag,stufe:p.stufe};if(okT(d.t))M.t=d.t;if(d.letzt&&typeof d.letzt==='object'&&okBaum(d.letzt)&&G(d.letzt.sieger,-1,d.letzt.F.length-1)&&G(d.letzt.eigen,0,1))M.letzt=d.letzt;
+ if(p&&G(p.tag,0,1e9)&&G(p.stufe,1,5)){M.plan={tag:p.tag,stufe:p.stufe};if(p.ng!=null&&okNg(p.ng))M.plan.ng=p.ng}[d.t,d.letzt].forEach(function(x){if(x&&typeof x==='object'&&!okNg(x.ng))delete x.ng});if(okT(d.t))M.t=d.t;if(d.letzt&&typeof d.letzt==='object'&&okBaum(d.letzt)&&G(d.letzt.sieger,-1,d.letzt.F.length-1)&&G(d.letzt.eigen,0,1))M.letzt=d.letzt;
  M.ein=G(d.ein,-1,1e9)?d.ein:M.letzt&&M.letzt.eigen&&!ARTEN_T[M.letzt.art].karte?M.letzt.tag:-1;if(Array.isArray(d.ehre))M.ehre=d.ehre.filter(okE).slice(-MAX_EHRE);      // Stand von vor TR5: Der letzte Sieg zählt als Einladung
  if(d.meld&&G(d.meld.tick,0,4e15)&&txt(d.meld.grund,40)&&txt(d.meld.q,40))M.meld={tick:d.meld.tick,ok:d.meld.ok?1:0,grund:d.meld.grund,q:d.meld.q};return M}
 
-var P={ARTEN:ARTEN,ARTEN_T:ARTEN_T,AUSFALL:AUSFALL,TITEL:TITEL,paar:paar,geladen:geladen,AB_KAEMPFE:AB_KAEMPFE,neu:neu,befehl:befehl,schritt:schritt,heilung:heilung,kurz:kurz,daten:daten,teams:teams,ergebnis:ergebnis,stufeFuer:stufeFuer,kraft:kraft,
+var P={ARTEN:ARTEN,ARTEN_T:ARTEN_T,AUSFALL:AUSFALL,TITEL:TITEL,paar:paar,geladen:geladen,waehle:waehle,aus7:function(v){AUS7=!!v},AB_KAEMPFE:AB_KAEMPFE,neu:neu,befehl:befehl,schritt:schritt,heilung:heilung,kurz:kurz,daten:daten,teams:teams,ergebnis:ergebnis,stufeFuer:stufeFuer,kraft:kraft,
  abdruck:abdruck,stand:stand,ausStand:ausStand,aus:function(v){if(v!=null)AUS=!!v;P.AUS=AUS;return AUS}};
 P.AUS=AUS;
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3ARENATURNIER=P;

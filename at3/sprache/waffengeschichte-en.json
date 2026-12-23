@@ -21,6 +21,8 @@
   "z.boss.1": "Inherited from {von}{wo}. The will was brief and mostly screaming.",
   "z.boss.ohne.1": "Taken from somebody famous{wo}. The fame did not help.",
   "z.bowyer.1": "Bought from the bowyer, who asked no questions and answered none.",
+  "z.prize.1": "{von} won it at The Emperor's Leftovers{wo}. Fifteen men did not.",
+  "z.prize.2": "Handed to {von}{wo} by the Emperor himself. He kept the receipt.",
   "z.old.1": "It was already in the armoury. So was the stain.",
   "z.old.2": "Nobody remembers buying {w}. The books blame the rats.",
   "z.before.1": "Before our time: {n} dead. We take no credit and no complaints.",

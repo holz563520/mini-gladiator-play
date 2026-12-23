@@ -3,6 +3,7 @@
 // Ändern das Stück selbst und setzen die Boni gleich mit (rufen darf sie nur, wem das Stück gehört, im Spiel der Weltkern):
 //  traeger(s,{id,name}|null,tag) → s; null = zurück in die Waffenkammer · gefallen(s,{tag,durch,ort}) → s, der jetzige Träger ist tot, der nächste erbt
 //  kampf(s,{tag,sieg,opfer:[{name,art,ort}],seed,belegt}) → {von,zu,name}: Stufe vorher und nachher, name nur, wenn gerade vergeben. Je Kampf genau einmal rufen, nie für Übungskämpfe.
+//  beginne(s,tag) → s mit leerer Geschichte, damit die Chronik seine Herkunft nennt (NG7: Turnierpreis, src 'prize', von = Sieger)
 //  anwenden(s) → s mit Boni; beliebig oft, die Grundwerte stehen in s.grund. Wer up oder rolls eines Stücks mit s.grund ändert, ändert auch s.grund.
 // Lesen nur: stufe(kills) → 0–5 · boni(s) → {up,rolls} · name(s,seed,belegt) · rang(s) → 0 = keine Geschichte · laden(json) und chronik(s) → englische Zeilen, älteste zuerst.
 // Boni nur über Felder, die 1.0 in itemStats (data.js, world.js) selbst rechnet: Schaden über up.sharp (0,5 % je Punkt; nicht rolls.damage, das ist bei Bögen die lesbare Fertigung),
@@ -55,6 +56,7 @@ function anwenden(s){if(!s||!art(s))return s;var n=stufeVon(s),g=s.grund,b,f;
 
 // ── Geschichte ──
 function geschichte(s,tag){return s.story||(s.story={acquired:s.forgedDay!=null?s.forgedDay:tag|0,owners:[],owner:null,fights:0,wins:0,kills:0,stage:0,name:null,events:[]})}
+function beginne(s,tag){if(!AUS&&s)geschichte(s,tag);return s}
 function wert(e){var w=WERT[e.key];return w==null?3:w}
 function merke(h,tag,key,w){var E=h.events,i,k;E.unshift({day:tag|0,key:key,w:w});
  while(E.length>MAX_E){for(k=E.length-1,i=k-1;i>=0;i--)if(wert(E[i])<wert(E[k]))k=i;E.splice(k,1)}}
@@ -108,6 +110,7 @@ function satz(s,key,tag,w){var n=ZAHL[key],t=TX[key+'.'+(hash(s.id+':'+tag+':'+k
 function herkunft(s){var q=s.src,w={ort:s.ort};
  if(q==='forge')return[s.maker?'z.forge':'z.forge.ohne',{wer:s.maker}];
  if(q==='loot'||q==='boss'){w.von=s.von;return['z.'+q+(s.von?'':'.ohne'),w]}
+ if(q==='prize'&&s.von){w.von=s.von;return['z.prize',w]}      // NG7
  return[q==='bowyer'?'z.bowyer':'z.old',w]}
 function chronik(s){var h=!AUS&&s&&s.story;if(!h||!TX)return [];
  var T=function(d){return TX.tag.replace('{n}',d|0)+' '},H=herkunft(s),Z=[T(h.acquired)+satz(s,H[0],h.acquired,H[1])];
@@ -115,6 +118,6 @@ function chronik(s){var h=!AUS&&s&&s.story;if(!h||!TX)return [];
  for(var i=h.events.length-1;i>=0;i--){var e=h.events[i],w=e.w||{},k='z.'+e.key+(e.key==='fallen'&&!w.durch?'.ohne':'');Z.push(T(e.day)+satz(s,ZAHL[k]?k:'z.sonst',e.day,w))}
  return Z}
 
-var P={AUS:AUS,STUFEN:STUFEN,ARTEN:ARTEN,MAX_T:MAX_T,MAX_E:MAX_E,stufe:stufe,boni:boni,anwenden:anwenden,traeger:traeger,gefallen:gefallen,kampf:kampf,name:name,rang:rang,laden:laden,setzeTexte:setzeTexte,chronik:chronik};
+var P={AUS:AUS,STUFEN:STUFEN,ARTEN:ARTEN,MAX_T:MAX_T,MAX_E:MAX_E,stufe:stufe,boni:boni,anwenden:anwenden,beginne:beginne,traeger:traeger,gefallen:gefallen,kampf:kampf,name:name,rang:rang,laden:laden,setzeTexte:setzeTexte,chronik:chronik};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3GESCHICHTE=P;
 })(typeof self!=='undefined'?self:this);
