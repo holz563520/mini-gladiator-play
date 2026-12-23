@@ -35,6 +35,14 @@ function leinwand(w,h){var c=root.document.createElement('canvas');c.width=Math.
 // GB13: Bodenkacheln sind immer ganz gefüllt, also ohne Durchsicht anlegen: Chrome kopiert sie dann beim Zeichnen, statt jeden Punkt zu mischen (Notausschalter ?gb13=0, ?gb13o=0)
 var DICHT=!/[?&]gb13o?=0\b/.test(root.location&&root.location.search||'');function kachelLeinwand(){var c=leinwand(KACHEL,KACHEL);if(DICHT)c.getContext('2d',{alpha:false});return c}
 L4._leinwand=leinwand;
+// MF1 (MARKT_FAHRPLAN.md, „Marktplatz wieder flüssig“): ein Feld aus einem großen Bildbogen zeichnen, Angaben wie bei drawImage. Chrome hält je Bild jeden angefassten Bogen GANZ fest, auch wenn nur
+// ein Feld gebraucht wird; über rund 32 MB verschiedener Quellen rastert es mitten im Bild (15 bis 27 ms bei CPU 4×). Darum liegt das gezeigte Feld in einer kleinen Leinwand (höchstens 10 je Bogen, reihum: ein Schrittzyklus hat 8).
+// Nur für fertig gemalte Bögen. Kleine Bögen gehen direkt. Notausschalter ?mf1=0
+var MF1=!/[?&]mf1=0\b/.test(root.location&&root.location.search||''),ZN=10,zellen=new WeakMap();
+L4.zelle=function(g,b,sx,sy,sw,sh,dx,dy,dw,dh){if(!MF1||b.width*b.height<65536||sx%1||sy%1||sw%1||sh%1||sw*sh*4>b.width*b.height)return g.drawImage(b,sx,sy,sw,sh,dx,dy,dw,dh);
+ var a=zellen.get(b),i,z=null;if(!a)zellen.set(b,a={n:0,l:[]});for(i=0;i<a.l.length;i++)if(a.l[i].x===sx&&a.l[i].y===sy&&a.l[i].c.width===sw&&a.l[i].c.height===sh){z=a.l[i];break}
+ if(!z){z=a.l[a.n];if(!z){z=a.l[a.n]={c:leinwand(sw,sh)};L4.mess.zellen=(L4.mess.zellen||0)+sw*sh*4}a.n=(a.n+1)%ZN;z.x=sx;z.y=sy;var c=z.c;if(c.width!==sw||c.height!==sh){c.width=sw;c.height=sh}var k=c.getContext('2d');k.clearRect(0,0,sw,sh);k.drawImage(b,sx,sy,sw,sh,0,0,sw,sh)}
+ g.drawImage(z.c,0,0,sw,sh,dx,dy,dw,dh)};
 function flach(p){if(!p)return null;if(typeof p[0]==='number')return p.slice();var o=[];for(var i=0;i<p.length;i++)o.push(p[i][0]!=null?p[i][0]:p[i].x,p[i][1]!=null?p[i][1]:p[i].y);return o}
 function drin(p,x,y){var c=false;for(var i=0,j=p.length-2;i<p.length;j=i,i+=2){var xi=p[i],yi=p[i+1],xj=p[j],yj=p[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function box(p){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(var i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);y0=Math.min(y0,p[i+1]);y1=Math.max(y1,p[i+1])}return{x:x0,y:y0,w:x1-x0,h:y1-y0}}
@@ -229,10 +237,10 @@ function render(g,c,bw,bh,d,t,m,nur,ohneBoden,kl,kn){var s=c.z*d,ox=Math.round(b
  t1=jetzt();if(m)m.b=t1-t0;
  var tb=0,tf=0,tl=0;
  for(i=0;i<hintenL.length;i++){o=hintenL[i];if((!nur||nur.has(o.id))&&bildZ(g,o,s,ox,oy))z++}
- sortieren(sortL);var t2=jetzt();tb+=t2-t1;
- for(i=0;i<sortL.length;i++){o=sortL[i];if(nur&&!nur.has(o.id))continue;var ta=jetzt();
-  if(o._a==='b'){if(bildZ(g,o,s,ox,oy))z++;tb+=jetzt()-ta}else if(o._a==='f'){if(figZ(g,o,s,ox,oy,t))an++;tf+=jetzt()-ta}else{if(lebZ(g,o,s,ox,oy,t))an++;tl+=jetzt()-ta}}
- var t3=jetzt();for(i=0;i<vornL.length;i++){o=vornL[i];if((!nur||nur.has(o.id))&&bildZ(g,o,s,ox,oy))z++}var t4=jetzt();tb+=t4-t3;
+ sortieren(sortL);var t2=jetzt(),ta;tb+=t2-t1;
+ for(i=0;i<sortL.length;i++){o=sortL[i];if(nur&&!nur.has(o.id))continue;      // MF1: die Uhr nur lesen, wenn wirklich gezeichnet wurde (auf dem Marktplatz fällt der größte Teil von über 500 Dingen weg, zwei Uhrzeiten je Ding kosteten mehr als das Aussortieren)
+  if(o._a==='b'){if(bildZ(g,o,s,ox,oy)){z++;ta=jetzt();tb+=ta-t2;t2=ta}}else if(o._a==='f'){if(figZ(g,o,s,ox,oy,t)){an++;ta=jetzt();tf+=ta-t2;t2=ta}}else if(lebZ(g,o,s,ox,oy,t)){an++;ta=jetzt();tl+=ta-t2;t2=ta}}
+ var t3=jetzt();tl+=t3-t2;for(i=0;i<vornL.length;i++){o=vornL[i];if((!nur||nur.has(o.id))&&bildZ(g,o,s,ox,oy))z++}var t4=jetzt();tb+=t4-t3;
  // GB14: abends und nachts die Dunkelheit (ludus/nacht.js) über alles, danach nur noch, was selbst leuchtet oder gelesen wird
  var na=L4.nachtbild&&!nur?L4.nachtbild(!kn):null;
  for(i=0;i<obenL.length;i++){o=obenL[i];if(na&&na.hell(o))continue;if((!nur||nur.has(o.id))&&lebZ(g,o,s,ox,oy,t))an++}
@@ -301,8 +309,17 @@ function beruehrt(x0,y0,x1,y1){var a=Math.max(0,(x0-1)/RZ|0),b=Math.min(rB-1,(x1
  for(;y<=e;y++)for(var x=a,q=y*rB;x<=b;x++)if(rD[q+x])return true;return false}
 var KMAX=UG8?1024:160,altK=new Float64Array(KMAX*4),neuK=new Float64Array(KMAX*4),alleK=new Float64Array(KMAX*8),altN=0;
 function kasten(a,n,x0,y0,x1,y1,bw,bh){if(n>=KMAX||x1<0||y1<0||x0>bw||y0>bh)return n;var q=n*4;a[q]=Math.max(0,Math.floor(x0)-2);a[q+1]=Math.max(0,Math.floor(y0)-2);a[q+2]=Math.min(bw,Math.ceil(x1)+2);a[q+3]=Math.min(bh,Math.ceil(y1)+2);return n+1}
-function sammeln(t,voll){var bw=cv.width,bh=cv.height,s=cam.z*dpr,ox=Math.round(bw/2-cam.x*s),oy=Math.round(bh/2-cam.y*s),n=0,i;
- for(i=0;i<figuren.length;i++){var f=figuren[i],fw=f.bw||MASS*.6,fh=f.bh||MASS*1.5;n=kasten(neuK,n,ox+(f.x-fw)*s,oy+(f.fy-fh)*s,ox+(f.x+fw)*s,oy+(f.fy+(f.unten||10))*s,bw,bh)}
+// MF1: Eine Figur darf sagen, dass sie aussieht wie eben: f.gleich() = Kennung ihres Bilds (null = sie bewegt sich). Gleiche Kennung an gleicher Stelle: ihre Umgebung wird nicht neu gemalt.
+// Ohne gleich() gilt sie wie bisher in jedem Bild als geändert. wach = sie ist zu sehen, der Takt läuft weiter (sonst liefen Fahnen und Laternen neben lauter Stehenden langsamer)
+var wach=false,figN=0;      // figN = Kästen der Figuren: nur sie werden im nächsten Bild am alten Platz noch einmal gemalt. Versetztes Leben merkt sich seinen alten Platz selbst (UG8), vorher wurde jede geänderte Stelle doppelt gemalt
+function ruht(f,fw,fh,fu,voll){var k=f.gleich(),r=f._r||(f._r={k:null,x:0,y:0,w:0,h:0,u:0}),g=k!==null&&k===r.k&&f.x===r.x&&f.fy===r.y&&fw===r.w&&fh===r.h&&fu===r.u;if(g)return!voll;
+ r.alt=r.k!==null;r.ax=r.x;r.ay=r.y;r.aw=r.w;r.ah=r.h;r.au=r.u;r.k=k;r.x=f.x;r.y=f.fy;r.w=fw;r.h=fh;r.u=fu;return false}
+function sammeln(t,voll){wach=false;var bw=cv.width,bh=cv.height,s=cam.z*dpr,ox=Math.round(bw/2-cam.x*s),oy=Math.round(bh/2-cam.y*s),n=0,i;
+ for(i=0;i<figuren.length;i++){var f=figuren[i],fw=f.bw||MASS*.6,fh=f.bh||MASS*1.5;
+  if(MF1&&UG8&&f.gleich){if(ruht(f,fw,fh,f.unten||10,voll)){if(!wach&&ox+(f.x+fw)*s>0&&ox+(f.x-fw)*s<bw&&oy+(f.fy+10)*s>0&&oy+(f.fy-fh)*s<bh)wach=true;continue}
+   var q=f._r;if(q.alt&&!voll){q.alt=false;n=kasten(neuK,n,ox+(q.ax-q.aw)*s,oy+(q.ay-q.ah)*s,ox+(q.ax+q.aw)*s,oy+(q.ay+q.au)*s,bw,bh)}}
+  n=kasten(neuK,n,ox+(f.x-fw)*s,oy+(f.fy-fh)*s,ox+(f.x+fw)*s,oy+(f.fy+(f.unten||10))*s,bw,bh)}
+ figN=n;
  for(i=0;i<lebenL.length;i++){var l=lebenL[i],fi=Math.floor(t*l.fps),r=l.rect,w=UG8&&(l._x!==r.x||l._y!==r.y||l._w!==r.w||l._h!==r.h);if(!voll&&l._fi===fi&&!w)continue;l._fi=fi;
   if(w){if(!voll&&l._w)n=kasten(neuK,n,ox+l._x*s,oy+l._y*s,ox+(l._x+l._w)*s,oy+(l._y+l._h)*s,bw,bh);l._x=r.x;l._y=r.y;l._w=r.w;l._h=r.h}   // versetzt (Sprechblase, rollender Kopf): auch der alte Platz
   n=kasten(neuK,n,ox+r.x*s,oy+r.y*s,ox+(r.x+r.w)*s,oy+(r.y+r.h)*s,bw,bh)}
@@ -322,9 +339,9 @@ function bild(ts){raf=0;if(!laeuft())return;if(zu){if(!zuUhr)verdecktBild();retu
  if(voll&&rOffen){rP.fill(0);rOffen=0}
  if(voll||kn){rAn=UG8&&!voll;byteNr++;byteB=0;try{sichtAn=render(g0,cam,cv.width,cv.height,dpr,t,mi,null,false,voll?null:UG8?rK:alleK,voll?0:kn)}finally{rAn=false}bandWahl(voll)}
  else{sichtAn=0;mi.b=mi.bi=mi.f=mi.l=0}
- for(var k=0;k<nn*4;k++)altK[k]=neuK[k];altN=nn;
+ var na2=MF1&&UG8?figN:nn;for(var k=0;k<na2*4;k++)altK[k]=neuK[k];altN=na2;
  var t2=jetzt();dreck=false;mi.fl=voll?1:fl;messen(mi,t1-t0,t2-t1);
- if(schlange.length||sichtAn||nn||rOffen)planen();else if(an){clearTimeout(uhr);uhr=setTimeout(planen,200)}
+ if(schlange.length||sichtAn||nn||rOffen||wach)planen();else if(an){clearTimeout(uhr);uhr=setTimeout(planen,200)}
  if(L4.nachBild)L4.nachBild(ts,gemalt())}      // SPR1: wer über dem Feld zeichnet (sprechblase.js), bekommt genau die gemalte Kamera, im selben Bild
 var GM={ox:0,oy:0,s:1,dpr:1,cw:0,ch:0};function gemalt(){GM.dpr=dpr;GM.s=cam.z*dpr;GM.ox=Math.round(cv.width/2-cam.x*GM.s);GM.oy=Math.round(cv.height/2-cam.y*GM.s);GM.cw=cw;GM.ch=ch;return GM}
 L4.ausstehend=function(){return !!raf&&dreck};      // SPR1: das Feld malt gleich neu

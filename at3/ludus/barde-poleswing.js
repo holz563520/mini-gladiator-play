@@ -130,10 +130,10 @@ function nach(){if(ENDE==null)return;var u=(jetzt()-ENDE)/1000/FLUG;if(u>=1||u<0
 function schleife(){if(!RAF&&ZEIT==null&&ENDE!=null)RAF=root.requestAnimationFrame(function(){RAF=0;nach();if(ENDE!=null)schleife()})}
 function weg(){if(!AN)return;AN=false;ENDE=null;V.da=H.da=false;S.art=0;ST.g=-99;frage(false);pfahl(null);lagen();PF=PALT=null;WACKEL=[];LEER=TAFEL=null;L4.neuZeichnen()}
 function maleSpecht(g){var v=DAT.specht,i=v.col[V.r][0]+V.n,s=v.sk,w=v.fw,h=v.fh,x=Math.round(V.x*2)/2,y=Math.round(V.y*2)/2,qx=(i%v.spalten)*w*s,qy=Math.floor(i/v.spalten)*h*s;
- if(V.li){g.save();g.translate(x,y);g.scale(-1,1);g.drawImage(v.bogen,qx,qy,w*s,h*s,-v.ax,-v.ay,w,h);g.restore()}else g.drawImage(v.bogen,qx,qy,w*s,h*s,x-v.ax,y-v.ay,w,h);
+ if(V.li){g.save();g.translate(x,y);g.scale(-1,1);L4.zelle(g,v.bogen,qx,qy,w*s,h*s,-v.ax,-v.ay,w,h);g.restore()}else L4.zelle(g,v.bogen,qx,qy,w*s,h*s,x-v.ax,y-v.ay,w,h);
  if(ST.g>P.E.kippt||ENDE!=null)return;var n=P.bis(P.HIEBE,ST.g),j,k,d,b;for(k=n-1;k>=0&&k>n-7;k--){d=(ST.g-P.HIEBE[k][0])*ST.s;if(d>.62)break;b=P.HIEBE[k][1];if(b<.5)continue;for(j=0;j<(b>.85?4:2);j++){span(k,j,d,P0);g.globalAlpha=P0[2];x=Math.round(P0[0]*2)/2;y=Math.round(P0[1]*2)/2;g.fillStyle=O;g.fillRect(x-.5,y-.5,3.5,2.5);g.fillStyle=['#ffe9bd','#f0cf94','#e2b878'][P0[3]];g.fillRect(x,y,2.5,1.5)}}g.globalAlpha=1}
 function maleHund(g){var h=DAT.hund,i=h.col[H.r][0]+H.n,s=h.sk,w=h.fw,q=h.fh,x=Math.round(H.x*2)/2,y=Math.round((H.y-H.z)*2)/2,j,d,e;
- g.save();if(H.r==='fliegt'){g.translate(x,y-13);g.rotate(H.w);g.translate(0,13)}else g.translate(x,y);if(H.fl<0||H.eng<1)g.scale(H.fl*H.eng,1);g.drawImage(h.bogen,(i%h.spalten)*w,Math.floor(i/h.spalten)*q,w,q,-h.ax/s,-h.ay/s,w/s,q/s);g.restore();
+ g.save();if(H.r==='fliegt'){g.translate(x,y-13);g.rotate(H.w);g.translate(0,13)}else g.translate(x,y);if(H.fl<0||H.eng<1)g.scale(H.fl*H.eng,1);L4.zelle(g,h.bogen,(i%h.spalten)*w,Math.floor(i/h.spalten)*q,w,q,-h.ax/s,-h.ay/s,w/s,q/s);g.restore();
  // Staub unter den Pfoten: beim Laufen und Bremsen
  if(H.r==='galopp'||H.r==='bremst'){var vorn=H.r==='bremst';for(j=0;j<5;j++){d=((ST.g*1.7+j*.2)%1+1)%1;g.globalAlpha=(1-d)*(vorn?.75:.45);g.fillStyle=j&1?'#e6cf9c':'#cdb27c';e=1.5+d*4;g.fillRect(Math.round((x-H.fl*(vorn?-14-d*16:12+d*20)-e/2)*2)/2,Math.round((H.y-1-d*7-(j%3))*2)/2,e,e*.7)}g.globalAlpha=1}
  // Tritt: gezackter Knall

@@ -78,13 +78,14 @@ function bilderKlein(){if(SCHATTEN)return;SCHATTEN=SCH();
 var PERS={},LISTE=[];
 function person(spec){var p=PERS[spec.id];if(p)return p;p={id:spec.id,spec:spec,bild:null,frage:0,x:0,fy:0,dir:0,pose:'stehen',phase:0,lift:0,an:false,kette:null,fig:null,sagt:null};
  PERS[spec.id]=p;LISTE.push(p);return p}
+var BNR=0;      // MF1: Kennung je Bogen für gleich()
 function zeige(p,an){if(an===p.an)return;p.an=an;if(!an){L4.entferne('sf6-'+p.id);blase(p,null);p.fig=null;return}
  var bh=(NF1&&p.spec.huhn?86:Math.round(MASS*1.5))+(p.spec.podest?(W4.podest?W4.podest.hoehe:18):0);
- p.fig=L4.figur({id:'sf6-'+p.id,x:Math.round(p.x),y:Math.round(p.fy),fy:Math.round(p.fy),bw:p.spec.bw||Math.round(MASS*(p.spec.kette?.9:.6)),bh:p.spec.bh||bh,male:p.spec.rolle==='lanista'?function(g){maleLan(g,p)}:function(g){malePerson(g,p)},tippen:function(){tippePerson(p)}})}
+ p.fig=L4.figur({id:'sf6-'+p.id,x:Math.round(p.x),y:Math.round(p.fy),fy:Math.round(p.fy),bw:p.spec.bw||Math.round(MASS*(p.spec.kette?.9:.6)),bh:p.spec.bh||bh,male:p.spec.rolle==='lanista'?function(g){maleLan(g,p)}:function(g){malePerson(g,p)},gleich:function(){var B=p.bild;return p.pose==='gehen'||p.beutel||!B?null:(B.nr||(B.nr=++BNR))+'|'+spalte(p)+'|'+p.dir+'|'+p.lift+'|'+p.fy+(p.kette?'|'+p.kette.x+','+p.kette.y:'')},tippen:function(){tippePerson(p)}})}
 function setze(p){if(!p.fig)return;if(p.spec.kette)p.fig.bw=Math.round(MASS*(p.kette?.9:.6));p.fig.x=Math.round(p.x);p.fig.fy=p.fig.y=Math.round(p.sortY!=null?p.sortY:p.fy)}
 // NF5: Schatten und Figur stecken schon im Streifen (1.0-Zeichner), bis er da ist nur der Schatten
 function maleLan(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),B=p.bild;if(!B){g.drawImage(SCHATTEN,x-11,fy-3,22,6);return}
- g.drawImage(B.img,spalte(p)*B.fw,B.links&&p.dir?B.fh:0,B.fw,B.fh,x-B.ax/B.sk,fy-B.ay/B.sk,B.fw/B.sk,B.fh/B.sk)}
+ L4.zelle(g,B.img,spalte(p)*B.fw,B.links&&p.dir?B.fh:0,B.fw,B.fh,x-B.ax/B.sk,fy-B.ay/B.sk,B.fw/B.sk,B.fh/B.sk)}
 // NF3: Haltungen aus medicus-leute.png im Takt von 1.0 (stehen 2 Bilder je Sekunde, winken sin(t*12), Hammer sin(t*10), Blinzeln alle 4,3 s)
 function spalteBlatt(p){var c=p.bild.col,k;if(p.pose==='gehen')return c.gehen[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='umschauen')return c.umschauen[0]+Math.min(1,Math.floor(p.t2||0));
  if(p.pose==='hammer'&&c.hammer)return c.hammer[0]+Math.floor(UHR*10/TAU*4)%4;if(p.winkt>UHR)return c.winken[0]+Math.floor(UHR*12/TAU*4)%4;
@@ -93,8 +94,8 @@ function spalte(p){if(p.spec.blatt)return spalteBlatt(p);var B=p.bild,c=B.col,k=
 function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.round(p.lift);if(p.beutel&&root.L4TOTFANS)root.L4TOTFANS.beutel(g,x,y,p.dir?-1:1,p.beutel);
  var B=p.bild;if(!B||!B.orig&&!B.schatten)g.drawImage(SCHATTEN,x-11,y-3,22,6);      // NF1, NF3: die Originalfiguren bringen ihren Schatten mit
  if(B){var c=spalte(p),w=B.fw/B.sk,h=B.fh/B.sk,ax=B.ax/B.sk,ay=B.ay/B.sk;
-  if(p.dir&&B.links)g.drawImage(B.img,c*B.fw,(B.y0||0)+B.fh,B.fw,B.fh,x-ax,y-ay,w,h);      // NF2: eigenes linkes Bild
-  else if(p.dir){g.scale(-1,1);g.drawImage(B.img,c*B.fw,0,B.fw,B.fh,-x-ax,y-ay,w,h);g.scale(-1,1)}else g.drawImage(B.img,c*B.fw,B.y0||0,B.fw,B.fh,x-ax,y-ay,w,h)}
+  if(p.dir&&B.links)L4.zelle(g,B.img,c*B.fw,(B.y0||0)+B.fh,B.fw,B.fh,x-ax,y-ay,w,h);      // NF2: eigenes linkes Bild
+  else if(p.dir){g.scale(-1,1);L4.zelle(g,B.img,c*B.fw,0,B.fw,B.fh,-x-ax,y-ay,w,h);g.scale(-1,1)}else L4.zelle(g,B.img,c*B.fw,B.y0||0,B.fw,B.fh,x-ax,y-ay,w,h)}
  var k=p.kette;if(k){var x0=x+(p.dir?-7:7),y0=y-Math.round(MASS*.45),x1=k.x,y1=k.y,n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/4));
   for(var i=0;i<=n;i++){var u=i/n,sx=x0+(x1-x0)*u,sy=y0+(y1-y0)*u+Math.sin(u*Math.PI)*5;if(sy>fy+8)sy=fy+8;g.drawImage(GLIED,Math.round(sx)-1.5,Math.round(sy)-1.5,3,3)}}}
 
@@ -372,7 +373,7 @@ function wagenBild(){var sk=2,FW=88,FH=60,N=8,c=leinwand(FW*N*sk,FH*sk),g=c.getC
   P(o+30,top-23,26,3,'#c9b890')}      // Plane obendrauf, geflickt
  WAGEN.bild={img:c,fw:FW*sk,fh:FH*sk,sk:sk,ax:44,ay:56};return WAGEN.bild}
 function maleWagen(g){if(NF1){var O=WAGEN.bild,X=Math.round(WAGEN.x),Y=Math.round(WAGEN.fy);if(!O){g.drawImage(SCHATTEN,X-34,Y-4,68,8);return}
-  var n=(WAGEN.dir?0:8)+(Math.floor(UHR*2)&1)*4+(Math.floor(WAGEN.rad*16/Math.PI)%4+4)%4;g.drawImage(O.img,n*O.fw,0,O.fw,O.fh,X-O.ax/O.sk,Y-O.ay/O.sk,O.fw/O.sk,O.fh/O.sk);return}
+  var n=(WAGEN.dir?0:8)+(Math.floor(UHR*2)&1)*4+(Math.floor(WAGEN.rad*16/Math.PI)%4+4)%4;L4.zelle(g,O.img,n*O.fw,0,O.fw,O.fh,X-O.ax/O.sk,Y-O.ay/O.sk,O.fw/O.sk,O.fh/O.sk);return}
  var B=WAGEN.bild||wagenBild(),f=(Math.floor(WAGEN.rad)%4+4)%4+((Math.floor(UHR*2.3)&1)<<2),x=Math.round(WAGEN.x),y=Math.round(WAGEN.fy),w=B.fw/B.sk,h=B.fh/B.sk;
  g.drawImage(SCHATTEN,x-34,y-4,68,8);
  if(WAGEN.dir){g.scale(-1,1);g.drawImage(B.img,f*B.fw,0,B.fw,B.fh,-x-B.ax,y-B.ay,w,h);g.scale(-1,1)}else g.drawImage(B.img,f*B.fw,0,B.fw,B.fh,x-B.ax,y-B.ay,w,h)}

@@ -111,14 +111,14 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  this.szene=function(f){SZENE=f||null;SB_=null};      // Lied mit eigener Szene (barde-vogel.js): f(E, Mundbild) setzt E und gibt es zurück oder null, siehe barde.js. Mit eigenem Bogen (barde-bowlblues.js, barde-sausagetango.js) gibt f ihn zurück: {bogen, col, p, …}, dazu dx, dy (steht neben seinem Platz) und boden (so viel tiefer liegt die Kette an seinem Fuß)
  this.haende=function(h){HA=h||null;SART=-1};      // BD20: Bogen mit dem neuen Instrument, null = gewohnt
  function bildNr(){var k=(SB_||HA||DATEN).col[E[0]];return k[0]+Math.min(k[1]-1,E[1])}
- function figurMalen(g,x,y){var d=SB_||HA||DATEN[wer],s=DATEN.sk,i=bildNr(),w=d.cw,h=d.ch,sp=SB_&&SB_.spalten||DATEN.spalten;g.drawImage(SB_?SB_.bogen:HA?HA.bogen:I.bogen,(i%sp)*w*s,Math.floor(i/sp)*h*s,w*s,h*s,x-d.ax,y-d.ay,w,h)}
+ function figurMalen(g,x,y){var d=SB_||HA||DATEN[wer],s=DATEN.sk,i=bildNr(),w=d.cw,h=d.ch,sp=SB_&&SB_.spalten||DATEN.spalten;L4.zelle(g,SB_?SB_.bogen:HA?HA.bogen:I.bogen,(i%sp)*w*s,Math.floor(i/sp)*h*s,w*s,h*s,x-d.ax,y-d.ay,w,h)}
  // Gestank steigt vom Hosenboden auf, fünf Fliegen kreisen, nur bei G, eine Runde alle 3,6 s
  function fliegen(g,x,y,u,p){if(!vorn)return;for(var i=0;i<2;i++){var v=(u+i/2)%1;g.globalAlpha=v<.2?v*3.5:(1-v)*.87;g.drawImage(MB,x+2+i*7,y-22-v*20,8,16)}g.globalAlpha=1;
   for(var j=0;j<5;j++){var w=(u*(1+j%3)+j/3)*6.2832,fx=x+p.h[0]+Math.cos(w)*(11+j%3*2),fy=y+(j>2?-10:p.h[1]+7)+Math.sin(w*(j===1?1:2)+j)*(5+j%3*2),a=j&1?1:0;g.fillStyle='#1b1815';g.fillRect(fx,fy,1.5,1);g.fillStyle='#dfe6e4';g.fillRect(fx-.5+a,fy-.5-(Math.floor(u*36+j)&1)*.5,1,.5)}}
  // Schnarchblase: wächst mit dem Atem und platzt; dazu zwei Z
  function schnarchen(g,x,y,u,p){var q=u<.62?Math.floor(u/.62*SB.length):-1,li=vorn?-1:1;if(q>=0)g.drawImage(SB[q],x+p.mund[0]-7+li*4,y+p.mund[1]-8,14,14);
   for(var j=0;j<2;j++){var v=(u+j/2)%1,a=v<.15?v/.15:v>.7?(1-v)/.3:1,z=6+v*5;g.globalAlpha=Math.max(0,a);g.drawImage(ZB,x+p.h[0]+li*(2+v*8)-z/2+Math.sin(v*7)*1.5,y+p.h[1]-3-v*16-z/2,z,z)}g.globalAlpha=1}
- var SF=18,SX=vorn?38:20,SY=vorn?62:90,SW=vorn?66:60,SH=SY+6,SBILD=null,SART=-1,SDA=0;
+ var SF=18,SX=vorn?38:20,SY=vorn?62:90,SW=vorn?66:60,SH=SY+6,SBILD=[],SART=-1,SDA=0;
  this.lage=function(){return{haltung:Z.n,reihe:E[0],bild:E[1],art:Z.n==='schlafen'?ARTEN[ART]:null,nacht:nacht()}};
  this.male=function(g){if(!I.bogen)return;var t0=root.performance.now(),t=jetzt(),n=Z.n;
   if(Z.d&&t-Z.t>=Z.d||t<Z.t)setze(grund(),0);else if(!Z.d&&(n==='sitzen'||n==='schlafen')&&t-AUSSEN>=60000&&nacht()&&n!=='schlafen')setze('schlafen',0);
@@ -128,10 +128,10 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
   var DX=SB_&&SB_.dx||0,DY=SB_&&SB_.dy||0;TIEFER=SB_&&SB_.boden||0;
   var p=(SB_||HA||DATEN[wer]).p[bildNr()],tief=gr==null&&n==='schlafen'&&t-Z.t>NICK,u=tief?((t-Z.t-NICK)%3600)/3600:0;
   if(tief&&RUHE>12&&Math.abs(KX[N-1]-p.k[0])<.01&&Math.abs(KY[N-1]-p.k[1])<.01){      // liegt alles still: ein Atemzug als fertiger Streifen, jedes Bild wird beim ersten Mal gemalt und dann nur noch gezeigt
-   var f=Math.floor(u*SF),bx=(f%6)*SW*2,by=Math.floor(f/6)*SH*2;if(!SBILD)SBILD=L4._leinwand(SW*12,SH*2*Math.ceil(SF/6));
-   if(SART!==ART){SART=ART;SDA=0;SBILD.getContext('2d').clearRect(0,0,SBILD.width,SBILD.height)}
-   if(!(SDA>>f&1)){var k=SBILD.getContext('2d');k.save();k.imageSmoothingEnabled=false;k.setTransform(2,0,0,2,bx+SX*2,by+SY*2);k.beginPath();k.rect(-SX,-SY,SW,SH);k.clip();figurMalen(k,0,0);glieder(k,0,0);schnarchen(k,0,0,f/SF,p);fliegen(k,0,0,f/SF,p);k.restore();SDA|=1<<f}
-   g.drawImage(SBILD,bx,by,SW*2,SH*2,ort.x-SX,ort.y-SY,SW,SH)}
+   var f=Math.floor(u*SF),sb=SBILD[f]||(SBILD[f]=L4._leinwand(SW*2,SH*2));      // MF1: je Atembild eine kleine Leinwand statt eines Streifens, der ganz festgehalten wird
+   if(SART!==ART){SART=ART;SDA=0}
+   if(!(SDA>>f&1)){var k=sb.getContext('2d');k.clearRect(0,0,SW*2,SH*2);k.save();k.imageSmoothingEnabled=false;k.setTransform(2,0,0,2,SX*2,SY*2);k.beginPath();k.rect(-SX,-SY,SW,SH);k.clip();figurMalen(k,0,0);glieder(k,0,0);schnarchen(k,0,0,f/SF,p);fliegen(k,0,0,f/SF,p);k.restore();SDA|=1<<f}
+   g.drawImage(sb,0,0,SW*2,SH*2,ort.x-SX,ort.y-SY,SW,SH)}
   else{figurMalen(g,ort.x+DX,ort.y+DY);kette(g,t,p.k[0]+DX,p.k[1]+DY);if(tief)schnarchen(g,ort.x,ort.y,u,p);fliegen(g,ort.x,ort.y,tief?u:t%3600/3600,p)}
   t0=root.performance.now()-t0;var M=I.mess;M.bilder++;M.ms+=(t0-M.ms)/Math.min(M.bilder,120);if(t0>M.max)M.max=t0};
  this.start=function(){setze(grund(),0);AUSSEN=-1e9}}

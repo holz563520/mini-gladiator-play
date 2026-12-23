@@ -78,8 +78,8 @@ function nach(){if(ENDE==null)return;feder((jetzt()-ENDE)/1000,FE);if(!FE.da)weg
 function schleife(){if(!RAF&&ZEIT==null)RAF=root.requestAnimationFrame(function(){RAF=0;nach();if(ENDE!=null)schleife()})}
 function weg(){if(!AN)return;AN=false;ENDE=null;SEIT=-1;V.da=FE.da=false;frage(false);lagen();L4.neuZeichnen()}
 function zelle(g,r,n,x,y,li){var i=VO.col[r][0]+n,s=VO.sk,w=VO.fw,h=VO.fh,qx=(i%VO.spalten)*w*s,qy=Math.floor(i/VO.spalten)*h*s;x=Math.round(x*2)/2;y=Math.round(y*2)/2;
- if(li){g.save();g.translate(x,y);g.scale(-1,1);g.drawImage(VO.bogen,qx,qy,w*s,h*s,-VO.ax,-VO.ay,w,h);g.restore();return}
- g.drawImage(VO.bogen,qx,qy,w*s,h*s,x-VO.ax,y-VO.ay,w,h)}
+ if(li){g.save();g.translate(x,y);g.scale(-1,1);L4.zelle(g,VO.bogen,qx,qy,w*s,h*s,-VO.ax,-VO.ay,w,h);g.restore();return}
+ L4.zelle(g,VO.bogen,qx,qy,w*s,h*s,x-VO.ax,y-VO.ay,w,h)}
 function maleVogel(g){zelle(g,V.r,V.n,V.x,V.y,V.li)}
 function maleFedern(g){
  if(SEIT>=0&&SEIT<FLUG){for(var i=0;i<FEDERN;i++){stiebt(i,SEIT,P0);var q=Math.floor(SEIT*7+i)%4,x=Math.round(P0[0]*2)/2,y=Math.round(P0[1]*2)/2,d=q===0?1:q===2?-1:0,j;g.globalAlpha=P0[2];g.fillStyle='#22150c';for(j=-1;j<2;j++)g.fillRect(x+j*2-1.5,y+j*d-1,3,2.5);g.fillStyle=FARBE[i%5];for(j=-1;j<2;j++)g.fillRect(x+j*2-1,y+j*d-.5,2,1.5);g.fillStyle='#fff3d0';g.fillRect(x+2.5,y+d,1,.5)}g.globalAlpha=1}

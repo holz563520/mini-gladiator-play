@@ -123,7 +123,7 @@ function male(g){if(!BOGEN){R(g,ORT.x-11,ORT.y-1,22,3,'rgba(20,16,10,.28)');retu
  selbst(t);n=Z.n;var m=mundBild(mundJetzt(t,n));bildVon(n,t-Z.t,Z.d,m,n==='singen'?schlagJetzt(t):0,E);
  var gr=root.L4BARDEHAENDE?root.L4BARDEHAENDE.griff('T',t):null;if(gr!=null&&HA){E[0]='greifen';E[1]=gr;E[2]=0}      // BD20: Handgriff beim Wechsel, HA ist der Bogen mit dem neuen Instrument
  var sz=SZENE&&n==='singen'&&!RISS?SZENE(E,m,schlagJetzt(t)):null,d=sz||HA||DATEN,k=d.col[E[0]],i=k[0]+Math.min(k[1]-1,E[1]),s=d.sk,w=d.cw,h=d.ch,p=d.p[i],x=ORT.x+E[2];      // E[2] auf halbe Weltpunkte: der Bogen hat zwei Bildpunkte je Weltpunkt
- x=Math.round(x*2)/2;g.drawImage(sz?sz.bogen:HA?HA.bogen:BOGEN,(i%d.spalten)*w*s,Math.floor(i/d.spalten)*h*s,w*s,h*s,x-d.ax,ORT.y-d.ay,w,h);
+ x=Math.round(x*2)/2;L4.zelle(g,sz?sz.bogen:HA?HA.bogen:BOGEN,(i%d.spalten)*w*s,Math.floor(i/d.spalten)*h*s,w*s,h*s,x-d.ax,ORT.y-d.ay,w,h);
  ketteMalen(g,t,p.k[0]+x-ORT.x,p.k[1]);
  if(n==='schlafen'){for(var j=0;j<3;j++){var u=((t-Z.t)/3600+j/3)%1,a=u<.15?u/.15:u>.75?(1-u)/.25:1,q=.8+u*.8,zx=ORT.x-13-u*14+Math.sin(u*7+j)*2,zy=ORT.y-52-u*22;g.globalAlpha=Math.max(0,a);for(var o=0;o<2;o++){var e=o?0:.35;g.fillStyle=o?'#f3ead0':O;for(var z=0;z<ZZZ.length;z+=3)g.fillRect(zx+ZZZ[z]*q-e,zy+ZZZ[z+1]*q-e,ZZZ[z+2]*q+2*e,q+2*e)}}g.globalAlpha=1}
  t0=root.performance.now()-t0;MESS.bilder++;MESS.ms+=(t0-MESS.ms)/Math.min(MESS.bilder,120);if(t0>MESS.max)MESS.max=t0}

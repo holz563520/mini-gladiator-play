@@ -258,9 +258,9 @@ function aufstellen(){
  A.schein=mal(112,76,function(g){for(var r=13;r>0;r--){g.globalAlpha=.035;g.fillStyle='#ffb84a';g.beginPath();g.ellipse(49,36,r*3.7,r*2.7,0,0,7);g.fill()}});
  lebendig();
  [[X0-2,FY-16,X1-X0+4,16],[556,1688,46,20],[684,1650,24,10]].concat(VER.map(function(v){return v.sperr}).filter(Boolean)).forEach(function(q){L4.gehkarte.setze({x:q[0],y:q[1],w:q[2],h:q[3]},2)});
- L4.figur({id:'td3-tipp',x:643,y:FY,fy:FY+.05,bw:39,bh:100,tw:39,th:100,male:function(){},tippen:function(){return sagen(N?'besetzt':'leer',643,1600)}});
- L4.figur({id:'td3-tipp-mantel',x:MANTEL.x,y:MANTEL.y,fy:MANTEL.y+.05,bw:15,bh:62,tw:15,th:62,male:function(){},tippen:function(){return sagen('mantel',MANTEL.x,MANTEL.y-68)}});
- L4.figur({id:'td3-tipp-hund',x:614,y:1712,fy:1712,bw:20,bh:26,tw:20,th:26,male:function(){},tippen:function(){return sagen('hund',614,1682)}});
+ L4.figur({id:'td3-tipp',x:643,y:FY,fy:FY+.05,bw:39,bh:100,tw:39,th:100,male:function(){},gleich:function(){return 0},tippen:function(){return sagen(N?'besetzt':'leer',643,1600)}});
+ L4.figur({id:'td3-tipp-mantel',x:MANTEL.x,y:MANTEL.y,fy:MANTEL.y+.05,bw:15,bh:62,tw:15,th:62,male:function(){},gleich:function(){return 0},tippen:function(){return sagen('mantel',MANTEL.x,MANTEL.y-68)}});
+ L4.figur({id:'td3-tipp-hund',x:614,y:1712,fy:1712,bw:20,bh:26,tw:20,th:26,male:function(){},gleich:function(){return 0},tippen:function(){return sagen('hund',614,1682)}});
  M.bereit=true}
 var STAPEL={};function sagen(k,x,y){return L4.zeige?L4.zeige({x:x,y:y},L4MARKT.stapel(STAPEL,k,TX.sprueche[k],Math.random),{ms:3600,breit:138}):false}
 // Regal und Aushang haben eine feste Leinwand: sofort neu gemalt, nie eine Lücke

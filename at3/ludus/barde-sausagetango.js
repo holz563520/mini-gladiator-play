@@ -146,7 +146,7 @@ function fuehre(o){if(!B)return;stelle(o.t,o.z0,o.bpm,ST);if(!AN)aufbauen();
 function weg(){if(AN)abbauen()}
 // ── Malen ──
 function zelle(g,d,V){var i=d.col[V.r][0]+V.n,s=d.sk,q=d.p[i].q,w=q[2],h=q[3],ax=d.ax-q[0],ay=d.ay-q[1],qx=((i%d.spalten)*d.fw+q[0])*s,qy=(Math.floor(i/d.spalten)*d.fh+q[1])*s,x=Math.round(V.x*2)/2,y=Math.round(V.y*2)/2;if(V.a<1)g.globalAlpha=V.a;
- if(V.li){g.save();g.translate(x,y);g.scale(-1,1);g.drawImage(d.bogen,qx,qy,w*s,h*s,-ax,-ay,w,h);g.restore()}else g.drawImage(d.bogen,qx,qy,w*s,h*s,x-ax,y-ay,w,h);if(V.a<1)g.globalAlpha=1}
+ if(V.li){g.save();g.translate(x,y);g.scale(-1,1);L4.zelle(g,d.bogen,qx,qy,w*s,h*s,-ax,-ay,w,h);g.restore()}else L4.zelle(g,d.bogen,qx,qy,w*s,h*s,x-ax,y-ay,w,h);if(V.a<1)g.globalAlpha=1}
 function flaeche(g,L,f){g.fillStyle=f;g.beginPath();for(var i=0;i<L.length;i+=2)g[i?'lineTo':'moveTo'](L[i],L[i+1]);g.closePath();g.fill()}
 function maleHund(g){zelle(g,B.hund,H);var x=H.mx,y=H.my,r=H.li?1:-1,f;
  if(H.fetzen){f=Math.sin(ST.g*5)*1.6;var v=H.r==='rennen'?1:0,d=[x+r*-1.5,y-1.5,x+r*3,y-1,x+r*(4+5*v),y+5-2*v+f,x+r*(3+8*v),y+11-5*v+f,x+r*(0+6*v),y+9-3*v+f,x+r*(-2+4*v),y+12-5*v+f,x+r*(-3.5),y+4];if(H.a<1)g.globalAlpha=H.a;g.lineJoin='round';g.lineWidth=1.6;g.strokeStyle=O;g.beginPath();for(f=0;f<d.length;f+=2)g[f?'lineTo':'moveTo'](d[f],d[f+1]);g.closePath();g.stroke();flaeche(g,d,'#d5cbb0');g.fillStyle='#b8924e';g.fillRect(x+r*(1+2*v),y+2,1.2,1.2);g.fillRect(x+r*(1+5*v),y+6-v,1.2,1.2);g.globalAlpha=1}

@@ -93,7 +93,7 @@ function schleife(){if(!RAF&&ZEIT==null)RAF=root.requestAnimationFrame(function(
 function schritt(){if(VOR0!=null)tippeln();else nach()}
 function weg(){if(!AN)return;AN=false;ENDE=VOR0=null;G=-1;H.da=O.da=B.da=false;frage(false);lagen();lampeAus();L4.neuZeichnen()}
 // ── Malen ──
-function zelle(g,b,r,n,x,y,a){var i=b.col[r][0]+n,s=b.sk,w=b.cw||b.fw,h=b.ch||b.fh;x=Math.round(x*2)/2;y=Math.round(y*2)/2;if(a<1)g.globalAlpha=a;g.drawImage(b.bogen,(i%b.spalten)*w*s,Math.floor(i/b.spalten)*h*s,w*s,h*s,x-b.ax,y-b.ay,w,h);if(a<1)g.globalAlpha=1}
+function zelle(g,b,r,n,x,y,a){var i=b.col[r][0]+n,s=b.sk,w=b.cw||b.fw,h=b.ch||b.fh;x=Math.round(x*2)/2;y=Math.round(y*2)/2;if(a<1)g.globalAlpha=a;L4.zelle(g,b.bogen,(i%b.spalten)*w*s,Math.floor(i/b.spalten)*h*s,w*s,h*s,x-b.ax,y-b.ay,w,h);if(a<1)g.globalAlpha=1}
 function maleHund(g){var z=H.z?Math.round(Math.sin(T*69)*H.z)*.5:0,i;zelle(g,J.hund,H.r,H.n,H.x+z,H.y,H.a);
  if(H.z>.9&&H.r!=='geht'){g.fillStyle='rgba(255,246,220,.75)';i=Math.floor(T*14)&1;for(var q=0;q<2;q++){g.fillRect(H.x-12+q*27+(i?.5:0),H.y-13,.5,2.5);g.fillRect(H.x-13.5+q*30-(i?.5:0),H.y-9.5,.5,2.5)}}      // Zitterstriche
  if(H.atem>=0){var u=H.atem;g.fillStyle='rgba(236,244,250,'+(.55*(1-u)).toFixed(2)+')';for(i=0;i<3;i++){g.beginPath();g.arc(H.x-16-u*(7+i*2),H.y-17-u*(2+i*2)+i,1+u*(2.2-i*.4),0,7);g.fill()}}}      // Atem in der Kälte

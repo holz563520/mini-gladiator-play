@@ -317,7 +317,7 @@ function aufstellen(){L4.bild({id:'ml3-boden',ebene:'boden',x:BX,y:BY,w:BW,h:BH,
  stelle('ml3-toepfe',882,1781,60,38,toepfeMalen,{fy:1815});stelle('ml3-lappen',1018,1796,32,18,lappenMalen);stelle('ml3-rahmen',1066,1766,58,48,rahmenMalen,{fy:1809});stelle('ml3-stuhl',981,1714,27,42,stuhlMalen,{fy:1752});
  P.forEach(function(p){var s=p.o.s;p.sc=mal(SW,SH,function(g){staffelei(g,p.nr,0)});p.sb=L4.bild({id:'ml3-staffelei-'+p.nr,x:s.x-SFX,y:s.y-SFY,w:SW,h:SH,fy:s.y,fuss:{x:s.x-16,y:s.y-5,w:32,h:6},img:p.sc});
   p.lwc=blatt(CW,CH);p.lwb=L4.bild({id:'ml3-leinwand-'+p.nr,x:s.x-26,y:s.y+LW.mitte-13-5,w:CW,h:CH,fy:s.y+.5,img:p.lwc});leinwandMalen(p);
-  p.fig=L4.figur({id:'ml3-maler-'+p.nr,name:'',x:p.o.x,y:p.o.y,fy:p.o.y,bw:96,bh:92,unten:6,tw:16,th:56,male:maleMaler(p),tippen:function(){return API.tippen(p.nr)}})});
+  p.fig=L4.figur({id:'ml3-maler-'+p.nr,name:'',x:p.o.x,y:p.o.y,fy:p.o.y,bw:96,bh:92,unten:6,tw:16,th:56,male:maleMaler(p),gleich:function(){return p.h==='leer'||p.heim||!p.b?0:null},tippen:function(){return API.tippen(p.nr)}})});
  SCHEIN=mal(112,76,function(g){for(var r=13;r>0;r--){g.globalAlpha=.035;g.fillStyle='#ffb84a';g.beginPath();g.ellipse(56,38,r*4.1,r*2.8,0,0,7);g.fill()}});
  L4.leben({id:'ml3-uhr',ebene:'oben',fps:8,rect:{x:LX-56,y:LY-36,w:114,h:80},male:uhr});
  [[ZX-2,1726,ZB+4,8],[883,1732,12,8],[944,1744,32,12],[974,1740,42,14],[880,1804,68,14],[1012,1798,46,14],[1060,1796,72,16],[900,1762,58,12],[990,1762,62,12],[888,1770,24,8],[1036,1770,24,8]].forEach(function(q){L4.gehkarte.setze({x:q[0],y:q[1],w:q[2],h:q[3]},2)});

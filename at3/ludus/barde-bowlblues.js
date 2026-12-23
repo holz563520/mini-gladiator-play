@@ -122,7 +122,7 @@ function nach(){if(ENDE==null)return;var u=(jetzt()-ENDE)/NACH;if(u>=1||u<0)weg(
 function schleife(){if(!RAF&&ZEIT==null)RAF=root.requestAnimationFrame(function(){RAF=0;nach();if(ENDE!=null)schleife()})}
 function weg(){if(!AN)return;AN=false;ENDE=null;H.da=R.da=N.da=false;frage(false);still();lagen();L4.neuZeichnen()}
 function zelle(g,d,r,n,x,y,li){var i=d.col[r][0]+n,s=d.sk,w=d.fw,h=d.fh,qx=(i%d.spalten)*w*s,qy=Math.floor(i/d.spalten)*h*s;x=Math.round(x*2)/2;y=Math.round(y*2)/2;
- if(li){g.save();g.translate(x,y);g.scale(-1,1);g.drawImage(d.bogen,qx,qy,w*s,h*s,-d.ax,-d.ay,w,h);g.restore();return}g.drawImage(d.bogen,qx,qy,w*s,h*s,x-d.ax,y-d.ay,w,h)}
+ if(li){g.save();g.translate(x,y);g.scale(-1,1);L4.zelle(g,d.bogen,qx,qy,w*s,h*s,-d.ax,-d.ay,w,h);g.restore();return}L4.zelle(g,d.bogen,qx,qy,w*s,h*s,x-d.ax,y-d.ay,w,h)}
 function maleHund(g){zelle(g,DAT.hund,H.r,H.n,H.x,H.y,H.li);
  if(H.r==='flatter'){var m=punkte().maul,z,e;for(z=0;z<5;z++){e=(ST.t*2.6+z*.37)%1;g.globalAlpha=1-e*e;F(g,Math.round((H.x+m[0]+(5+3*(z%3))*e*1.5)*2)/2,Math.round((H.y+m[1]+1-(7+2*(z%4))*e+15*e*e)*2)/2,1,1,z%2?'#f3f0e4':'#cfd8dc')}g.globalAlpha=1}      // Sabber fliegt
  if(H.staub>=0&&H.staub<STAUB){var u=H.staub/STAUB,i,w,x,y,q;for(i=0;i<14;i++){w=i<7?-1:1;q=(i%7)/6;x=H.x+w*(10+16*q+(16+9*(i*5%4))*(1-Math.pow(1-u,2.4)));y=H.y+1-(3+(i*3%5)*2.1)*Math.sin(Math.min(1,u*1.5)*2.2)*(1-.3*q);g.globalAlpha=.95*(1-u*u);g.fillStyle=i%3?'#f0dfb2':'#d2b57c';w=(3.5+(i%3))*(1-.35*u);g.fillRect(Math.round((x-w/2)*2)/2,Math.round((y-w/2)*2)/2,Math.round(w*2)/2,Math.round(w*1.5)/2)}g.globalAlpha=1}}
