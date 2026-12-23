@@ -110,6 +110,8 @@ function sanft(x){x=klemm(x,0,1);return x*x*(3-2*x)}
 function mix(a,b,k){return a+(b-a)*k}
 var HART=['swing','fallTimer','kneeTimer','netTimer','jumpTimer','dodgeTimer','kickTimer','postKickPose','shieldBashTimer','riseHold','wipeTimer','mercyTimer','warCry','sandKick','stun'],FEST=['down','grabbedBy','rearFinish','finishPush','finisher','stowed','lift','lieWarp','draggedBy','pinnedBy','pierceContact','bodyView','practice','_ksOff'];
 function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.pose||!M.stepPose||BILD.an)return false;BILD.an=true;
+ // RN7: Der Teil „menge“ liegt direkt um den Lauf, unabhängig von der Ladereihenfolge: vor(M) legt sich zwischen heutigen Zeichner und Lauf und gibt das M zurück, das der Lauf benutzt, nach() legt sich außen darum. Andere Teile (wechsel.js) liegen danach noch weiter außen
+ var innen=!aus.menge&&teile.menge&&teile.menge.innen;if(innen)M=innen.vor(M)||M;
  var LB=['lt','lsh','lf'],RB=['rt','rsh','rf'],Z=new WeakMap(),droh={t:null,b:null,M:new Map(),S:new Map()};
  function uhr(b){var R=M.kinoReplay;return R&&R.active&&R.t!=null?R.t:b.time}
  // Sekunden, bis ein Schwung beginnen kann, je Mann (für den, der schlägt, und für den, der getroffen wird; 9 = keiner in Sicht, 0 = läuft schon). Nah am Gegner holt mancher nur 0,08 s aus
@@ -187,7 +189,7 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
  KS.motion=function(a,w,m){var q=m&&m.enabled?holen(a,w):null;if(!q)return motion.apply(this,arguments);var v={lean:m.lean,tilt:m.tilt,head:m.head,breath:m.breath},n=motion.apply(this,arguments);try{return rumpf(a,w,n,v,q)}catch(e){kaputt(e);return n}};
  KS.evade=function(a,w){var r=evade.apply(this,arguments),q=holen(a,w);if(!q)return r;try{return koerper(a,r,q)}catch(e){kaputt(e);return r}};
  KS.pose=function(a,w,o,mh,oh,an){var r=pose.apply(this,arguments),q=holen(a,w);if(!q)return r;try{return arme(a,w,o,r,mh,oh,an,q)}catch(e){kaputt(e);return r}};
- BILD.hol=hol;BILD.darf=darf;BILD.bald=bald;BILD.uhr=uhr;return true}
+ BILD.hol=hol;BILD.darf=darf;BILD.bald=bald;BILD.uhr=uhr;if(innen)innen.nach();return true}
 
 // RN_FREI: erst nach der Freigabe von RN3 durch Thomas auf true
 var API={TEILE:TEILE,EINHEIT:EINHEIT,SCHWERE:SCHWERE,SEITE:SEITE,GEWICHT:GEWICHT,RN_FREI:false,teile:teile,aus:aus,teil:teil,schritt:schritt,haltung:haltung,lage:lage,start:null,bild:BILD,anschluss:anschluss,einsetzen:einsetzen,stellen:stellen};
