@@ -2,7 +2,7 @@
 // echte 1.0-Gladiatoren als Zieher, Waffen wie beute.js, drei erfundene Städte, ruft AT3RAUBLADEN.zeige und zeigt die Antwort. Prüffälle, kein Spielstand.
 'use strict';
 (function(){
-var RL=window.AT3RAUBLADEN,FP=window.AT3FANGPLATZ,$=function(i){return document.getElementById(i)},V='e798e98e',W={},VOR={},TIER={sheep:1,cattle:1,pigs:1};
+var RL=window.AT3RAUBLADEN,FP=window.AT3FANGPLATZ,$=function(i){return document.getElementById(i)},V='5acf2fff',W={},VOR={},TIER={sheep:1,cattle:1,pigs:1};
 var MODULE=['data','household','management','scout','sim','benchmark','school','world','weapon-art','schild-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots'];
 var NAME={2:'Strand',3:'Wüste',4:'Steppe',5:'Wald',6:'Sumpf',7:'Tundra',8:'Gebirge',9:'Schnee',13:'Grasland',14:'Savanne',15:'Mittelmeer-Busch',16:'Regenwald',17:'Mangroven'};
 // Bild, Name im Spiel, passendes Gelände

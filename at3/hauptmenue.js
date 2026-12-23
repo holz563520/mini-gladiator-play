@@ -1,17 +1,18 @@
 // WAS DIE DATEI TUT: HM6a (HAUPTMENUE_FAHRPLAN.md): das Hauptmenü. Tullius, Gluttonius und Dormius singen angekettet am Pfahl, davor liegen die Knöpfe. self.AT3HAUPTMENUE.
 // · Zuerst ein Standbild (hauptmenue/standbild*.webp) mit Knöpfen, die sofort gehen. Dahinter lädt spiel.js wie immer das Spielfeld (L4); steht es, blendet das Bild weg, ohne dass etwas springt.
 //   Es ist dasselbe Feld, in dem danach gespielt wird: Nach der Wahl eines Spielstands gibt ende() Kamera, Barden und Sprechblasen zurück, nichts wird doppelt geladen.
-// · Lieder: vier fertige MP3, einzeln nachgeladen, dazu je Lied Zeilen, Mund und Bewegungsbilder (tools/hm6-bauen.cjs). Vor dem ersten Antippen läuft das Lied stumm mit Untertiteln, danach folgen Bild und Text dem Ton.
+// · Lieder: fünf fertige MP3, einzeln nachgeladen, dazu je Lied Zeilen, Mund und Bewegungsbilder (tools/hm6-bauen.cjs). Vor dem ersten Antippen läuft das Lied stumm mit Untertiteln, danach folgen Bild und Text dem Ton.
 //   Zwischen den Liedern PAUSE Sekunden, darin wechseln sie die Instrumente. Nach RUNDEN Durchläufen ruhen sie, bis man sie weckt.
 // · Knöpfe: fünf Kamerafahrten (New game → Tor, Load → Headquarters, Options → Arms, Credits → Hall of the Dead, Quit → Wegweiser). New game und Load tippen die vorhandenen Knöpfe im Startbild von spielstand.js an
 //   (dort stand(…) und ende()); wie es nach New game weitergeht, baut VB6 hinter platzWaehlen() in spiel.js. Die Anzeige „Gold“ ist nur ein Witz und hat mit dem Spielstand nichts zu tun.
 // · Schonen: 30 Bilder je Sekunde, Stillstand bei verborgener Seite. Schwaches Gerät (bis 2 GB Speicher, Datensparmodus oder gemessen unter 14 Bilder je Sekunde): Es bleibt beim Standbild, Lied und Knöpfe gehen weiter.
+// · „Canis Cantor“ (nacht, hund): Es wird Nacht über dem Platz, in der Pause davor kommt ein Hund, jault mit und geht danach wieder (ludus/hundelied.js, erst dann geladen). ?hmlied=canis beginnt mit diesem Lied, das geht mit jeder Kennung.
 // Gemerkt im Browser (localStorage at3.menue, erst wenn man etwas ändert): Lautstärke, Untertitel, Bild. Nichts im Spielstand.
 // Notausschalter ?hm=0 (Startbild wie bisher), auch ?vb=0 und ?ludus4=0. ?hm=still erzwingt das Standbild, ?hm=live das Spielfeld. Testbrowser (navigator.webdriver) bekommen das alte Startbild, außer mit ?hm=1, still oder live.
 (function(root){'use strict';
-var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='e798e98e',ORDNER='hauptmenue/';
+var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='5acf2fff',ORDNER='hauptmenue/';
 if(HM==='0'||/[?&](vb|ludus4)=0(?![0-9])/.test(Q)||/[?&]nosave\b/.test(Q)||(root.navigator.webdriver&&!/^(1|still|live)$/.test(HM)))return;
-var LIEDER=[{id:'salutem',titel:'Ad nostram salutem',T:'leier'},{id:'famous',titel:"He Said He'd Make Us Famous",T:'leier'},{id:'panis',titel:'Panis nullus',T:'drehleier'},{id:'master',titel:'Be a Better Master',T:'leier'}];
+var LIEDER=[{id:'salutem',titel:'Ad nostram salutem',T:'leier'},{id:'canis',titel:'Canis Cantor',T:'leier',hund:true,nacht:true},{id:'famous',titel:"He Said He'd Make Us Famous",T:'leier'},{id:'panis',titel:'Panis nullus',T:'drehleier'},{id:'master',titel:'Be a Better Master',T:'leier'}];
 var NAME={T:'Tullius',G:'Gluttonius',D:'Dormius'},PAUSE=7,RUNDEN=3,FAHRT=1700,ROEM=['I','II','III'];
 var RAHMEN={breit:[571,1210,640,460],schmal:[781,1290,220,400]};      // Lage der Standbilder im Feld, wie in tools/hm6-bauen.cjs
 var ZIEL={pfahl:[891,1472,6],neu:[800,1262,2.9],load:[1235,1500,3.3],opt:[600,1500,2.9],cred:[398,400,2.3],quit:[884,1662,3.8]};      // x, y, Zoom für ein 720 Punkte breites Bild (tools/hm-film-ton.cjs WEGE)
@@ -26,16 +27,17 @@ var M={still:still,live:false,liveMs:0,bereitMs:0,fehler:'',lied:null,grund:stil
 // ── Aufbau ──
 H.classList.add('hm');
 var el=D.createElement('div');el.id='hm';el.setAttribute('role','dialog');el.setAttribute('aria-label','Main menu');
-el.innerHTML='<div id="hmBild" aria-hidden="true"><img alt=""></div><div id="hmLogo"><h1>ARENA THEORY 3</h1><p>Still no exit.</p></div>'+
+el.innerHTML='<div id="hmBild" aria-hidden="true"><img alt=""></div><div id="hmNacht" aria-hidden="true"></div><div id="hmLogo"><h1>ARENA THEORY 3</h1><p>Still no exit.</p></div>'+
  '<button class="ecke" id="hmTon" type="button">LISTEN</button><div class="ecke" id="hmGold" aria-label="Your gold"><i></i><span>40</span></div>'+
  '<div id="hmUnten"><div id="hmLied"><small></small><span>...</span><i></i></div><nav id="hmMenu" aria-label="Main menu"><button type="button" class="gross" data-m="neu">NEW GAME</button><button type="button" data-m="load">LOAD</button><button type="button" data-m="opt">OPTIONS</button><button type="button" data-m="cred">CREDITS</button><button type="button" data-m="quit">QUIT</button></nav></div><div id="hmBlatt" hidden></div>';
 D.body.insertBefore(el,D.body.firstChild);
-var $=function(s){return el.querySelector(s)},poster=$('#hmBild'),img=poster.firstChild,blatt=$('#hmBlatt'),unten=$('#hmUnten'),lied=$('#hmLied'),tonK=$('#hmTon'),goldE=$('#hmGold'),R=null;
+var $=function(s){return el.querySelector(s)},poster=$('#hmBild'),img=poster.firstChild,blatt=$('#hmBlatt'),unten=$('#hmUnten'),lied=$('#hmLied'),tonK=$('#hmTon'),goldE=$('#hmGold'),nachtE=$('#hmNacht'),R=null;
 
 // ── Kamera: das Ziel liegt in der Mitte der freien Fläche über dem Menü (Liedzeile mit fester Höhe gerechnet, sonst rückte jede lange Zeile das Bild) ──
 function flaeche(m){var w=root.innerWidth,h=root.innerHeight,q=h<=520&&w>h,p=m==='pfahl',r=(p?$('#hmMenu'):blatt).getBoundingClientRect(),oben=p?r.top-8-parseFloat(root.getComputedStyle(lied).minHeight||84):r.top,o=m==='pfahl'&&!q?$('#hmLogo').getBoundingClientRect().bottom:q?44:60;
  return q?{x:0,y:o,w:Math.max(80,r.left),h:h-o-(m==='pfahl'?60:20)}:{x:0,y:o,w:w,h:Math.max(120,(r.height?oben:h*.5)-o)}}
-function blick(m){var auf=m==='pfahl'&&unten.hidden;if(auf){unten.hidden=false;el.classList.remove('tief')}var z=ZIEL[m],f=flaeche(m);if(auf){unten.hidden=true;el.classList.add('tief')}var b=Math.min(f.w,Math.max(390,root.innerHeight*.62))/720,s=Math.min(3,z[2]*b,m==='pfahl'?f.h/88:9),w=root.innerWidth,h=root.innerHeight;
+var WEIT=false;      // beim Lied mit dem Hund etwas weiter weg und nach links, damit er ganz im Bild ist
+function blick(m){var auf=m==='pfahl'&&unten.hidden;if(auf){unten.hidden=false;el.classList.remove('tief')}var z=m==='pfahl'&&WEIT?[871,1474,4.9]:ZIEL[m],f=flaeche(m);if(auf){unten.hidden=true;el.classList.add('tief')}var b=Math.min(f.w,Math.max(390,root.innerHeight*.62))/720,s=Math.min(3,z[2]*b,m==='pfahl'?f.h/88:9),w=root.innerWidth,h=root.innerHeight;
  return{x:z[0]-(f.x+f.w/2-w/2)/s,y:z[1]-(f.y+f.h/2-h/2)/s,z:s}}
 function posterLage(){var n=root.innerWidth<=600&&root.innerHeight>root.innerWidth?'schmal':'breit',k=blick('pfahl'),w=root.innerWidth,h=root.innerHeight,s,x,y;
  if(R!==RAHMEN[n]){R=RAHMEN[n];img.src=ORDNER+(n==='breit'?'standbild':'standbild-schmal')+'.webp?v='+V}
@@ -50,7 +52,7 @@ function uebernimm(){L4=root.L4;KAM0=L4.kamera();var z=L4.zeige;if(z){blasen=L4.
  if(still){L4.ruhe(true);return}
  L4.kamera(blick('pfahl'));instrumente(true)}
 function hebe(){if(LIVE||still||ENDE)return;LIVE=M.live=true;M.liveMs=Math.round(jetzt());poster.classList.add('weg');setTimeout(function(){if(LIVE)poster.hidden=true},600);messAb=jetzt()+5000;if(ort!=='pfahl')fahre(ort)}      // Blatt schon offen: erst jetzt hinfahren
-function aufStill(grund){if(still)return;still=M.still=true;M.grund=grund;LIVE=M.live=false;fahrt=null;poster.hidden=false;poster.classList.remove('weg');posterLage();if(L4)setTimeout(function(){if(still&&!ENDE)L4.ruhe(true)},600)}
+function aufStill(grund){if(still)return;still=M.still=true;M.grund=grund;LIVE=M.live=WEIT=false;fahrt=null;poster.hidden=false;poster.classList.remove('weg');posterLage();if(HUND)HUND.weg();if(L4)setTimeout(function(){if(still&&!ENDE)L4.ruhe(true)},600)}
 function aufLive(){if(!still)return;still=M.still=false;M.grund='';mess=[];if(L4){L4.ruhe(false);L4.kamera(blick('pfahl'));instrumente(true);bereitT=0}}
 function fahre(m){ort=m;if(!L4||still)return;var a=L4.kamera(),b=blick(m);if(ruhig||!LIVE){fahrt=null;L4.kamera(b);return}var weit=Math.hypot(a.x-b.x,a.y-b.y);fahrt={a:a,b:b,t:jetzt(),d:FAHRT*(weit>500?1.35:1),h:Math.min(.45,weit/1400+.08)}}
 function kamera(t){if(!fahrt)return;var u=Math.min(1,(t-fahrt.t)/fahrt.d),a=fahrt.a,b=fahrt.b,w=u*u*u*(u*(u*6-15)+10);L4.kamera({x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w,z:a.z*Math.pow(b.z/a.z,w)*(1-fahrt.h*Math.sin(Math.PI*w))});if(u>=1)fahrt=null}
@@ -59,6 +61,7 @@ function kamera(t){if(!fahrt)return;var u=Math.min(1,(t-fahrt.t)/fahrt.d),a=fahr
 var U={nr:0,runde:0,t:0,pause:0,warte:0,ruht:false},DAT={},HAT=null,hatNr=-1,alt=-1,an=false,stumm=false,ton=null,ctx=null,regler=null,stau=0,blind=false,gold=40;
 function bogen(id,w){return new Promise(function(ok,nein){var im=new root.Image();im.onload=function(){var c=D.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);ok(c)};im.onerror=function(){nein(Error(id+'-'+w+'.webp'))};im.src=ORDNER+id+'-'+w+'.webp?v='+V})}
 function hole(nr){var id=LIEDER[nr].id;return DAT[id]||(DAT[id]=root.fetch(ORDNER+id+'.json?v='+V).then(function(r){if(!r.ok)throw Error(id+' '+r.status);return r.json()}).then(function(d){M.lied=M.lied||id;return d}).catch(function(e){delete DAT[id];M.fehler=String(e.message||e);throw e}))}
+(function(){var q=(Q.match(/[?&]hmlied=(\w+)/)||[])[1],i;for(i=0;i<LIEDER.length;i++)if(LIEDER[i].id===q){U.nr=i;if(LIEDER[i].hund)U.pause=PAUSE+2}})();
 var D0=null;      // Daten des laufenden Lieds
 function ladeLied(nr){hole(nr).then(function(d){if(U.nr===nr&&!ENDE)D0=d},function(){setTimeout(function(){if(U.nr===nr&&!ENDE&&!D0)ladeLied(nr)},4000)})}
 // Instrumente in die Hand, dann die Bewegungsbilder des Lieds
@@ -71,6 +74,12 @@ function instrumente(gleich){var nr=U.nr,B=root.L4BARDETRIO,F;if(!L4||still||!B)
 function stelle(t){if(!HAT||U.ruht)return;var F=figuren(),f=Math.max(0,Math.min(HAT.d.fig.T.folge.length-1,Math.round(t*30))),k,h,g,i;if(f===alt)return;
  for(k in F){h=HAT.b[k];g=HAT.d.fig[k];h.col.singen[0]=g.folge[f];if(F[k].lage().haltung!=='singen')F[k].haltung('singen',0);F[k].haende(h);F[k].mund(+g.mund[Math.min(g.mund.length-1,f)]/9)}
  for(i=0;i<HAT.d.kette.length;i++){g=HAT.d.kette[i];if(g[0]>alt&&g[0]<=f&&f-g[0]<6)root.L4BARDE.schlag(g[1])}alt=f}
+// Hund: kommt in der Pause vor seinem Lied, geht in der Pause danach. Fehlt etwas, singen sie ohne ihn
+var hundLad=null,HUND=null;
+function hundHolen(){if(hundLad||still||!L4)return;hundLad=new Promise(function(ok,no){if(root.L4HUNDELIED)return ok();var s=D.createElement('script');s.src='ludus/hundelied.js?v='+V;s.onload=ok;s.onerror=function(){no(Error('hundelied.js'))};D.head.appendChild(s)}).then(function(){var h=root.L4HUNDELIED;return h&&h.lade().then(function(){if(!ENDE)HUND=h})}).catch(function(e){M.fehler=String(e&&e.message||e)})}
+function hund(){var l=LIEDER[U.nr],v=LIEDER[(U.nr+LIEDER.length-1)%LIEDER.length],t=null;if(l.hund)hundHolen();if(!HUND)return;if(!still&&!U.ruht){if(l.hund)t=U.pause?-U.pause:U.t;else if(v.hund&&U.pause&&U.war)t=U.war+PAUSE-U.pause}if(t==null)HUND.weg();else HUND.stelle(t)}
+var dunkel=false;function nacht(){var w=LIVE&&!U.ruht&&!!LIEDER[U.nr].hund,n;if(w!==WEIT){WEIT=w;if(ort==='pfahl')fahre('pfahl')}n=!U.ruht&&!!LIEDER[U.nr].nacht&&ort==='pfahl';if(n!==dunkel){dunkel=n;nachtE.classList.toggle('an',n);if(L4&&!still)root.L4BARDE._nacht(n?true:null)}}
+function nachtLage(){var f=flaeche('pfahl');nachtE.style.setProperty('--x',Math.round(f.x+f.w/2)+'px');nachtE.style.setProperty('--y',Math.round(f.y+f.h/2)+'px');nachtE.style.setProperty('--r',Math.round(Math.max(150,f.h*.75))+'px')}
 // Ton: ein einziges Element für alle Lieder (das Handy gibt nur das angetippte frei)
 function tonNeu(){if(ton)return;ton=new root.Audio();ton.preload='auto';ton.src=ORDNER+LIEDER[U.nr].id+'.mp3?v='+V;ton.onerror=function(){blind=true;M.fehler='mp3'}}
 function laut(){if(!ton)return;ton.muted=stumm||vol===0;var v=vol*(ort==='pfahl'?1:.6);if(!regler&&Math.abs(v-.8)>.05&&an){try{ton.volume=v;if(Math.abs(ton.volume-v)>.02)reglerHolen()}catch(e){}}if(regler)regler.gain.value=v;else try{ton.volume=v}catch(e){}}
@@ -79,7 +88,7 @@ function anspielen(ab){tonNeu();blind=false;stau=0;var p=ton.play();var hin=func
  if(p&&p.catch)p.catch(function(){if(an&&ton&&ton.paused){an=false;tonText()}})}
 function einschalten(){if(ENDE)return;if(U.ruht)wecken();an=true;stumm=false;laut();if(!U.pause)anspielen(U.t);else{tonNeu();ton.muted=true;var p=ton.play();if(p&&p.then)p.then(function(){if(U.pause)ton.pause();laut()},function(){})}tonText()}
 function tonText(){tonK.textContent=U.ruht?'ENCORE':!an?'LISTEN':stumm?'MUTED':'SOUND';tonK.setAttribute('aria-pressed',an&&!stumm?'true':'false')}
-function liedAus(){U.pause=PAUSE;U.t=0;if(ton)ton.pause();gold=Math.max(0,gold-1-Math.floor(Math.random()*3));goldE.querySelector('span').textContent=gold;goldE.classList.add('weg');setTimeout(function(){goldE.classList.remove('weg')},900);
+function liedAus(){U.war=D0&&LIEDER[U.nr].hund?D0.len:0;U.pause=PAUSE;U.t=0;if(ton)ton.pause();gold=Math.max(0,gold-1-Math.floor(Math.random()*3));goldE.querySelector('span').textContent=gold;goldE.classList.add('weg');setTimeout(function(){goldE.classList.remove('weg')},900);
  U.nr=(U.nr+1)%LIEDER.length;D0=null;if(!U.nr&&++U.runde>=RUNDEN){ausruhen();return}
  ladeLied(U.nr);if(ton){ton.src=ORDNER+LIEDER[U.nr].id+'.mp3?v='+V;ton.load()}
  if(L4&&!still){var F=figuren();F.T.haltung('stehen',0);F.G.haltung('sitzen',0);F.D.haltung('sitzen',0);HAT=null;setTimeout(function(){if(!ENDE&&!U.ruht)instrumente(false)},1200)}}
@@ -103,7 +112,7 @@ var raf=0,vorT=0,rT=0,mess=[],messAb=1e18,schlecht=0;
 function takt(ts){raf=0;if(ENDE)return;raf=root.requestAnimationFrame(takt);var t=jetzt();if(rT&&LIVE&&t>messAb)mess.push(t-rT);rT=t;if(fahrt)kamera(t);if(t-vorT<31)return;var dt=Math.min(.25,(t-vorT)/1000);vorT=t;
  if(!L4&&feldDa())uebernimm();
  if(L4&&!LIVE&&!still){if(!bereitT)bereitT=t;if(hatNr===U.nr&&t-bereitT>400&&(L4._offenSicht?!L4._offenSicht():!L4._offen())||t-bereitT>9000)hebe()}
- uhr(dt);if(!still&&L4&&!U.pause)stelle(U.t);zeile();
+ uhr(dt);if(!still&&L4&&!U.pause)stelle(U.t);if(L4)hund();nacht();zeile();
  if(mess.length&&t-messAb>5000){var a=mess.slice().sort(function(x,y){return x-y}),m=a[a.length>>1];M.abstand=m;mess=[];messAb=t;schlecht=m>70?schlecht+1:0;if(schlecht>1&&!HM&&!MERK.bild)aufStill('zu langsam: '+Math.round(m)+' ms je Bild')}
  t=jetzt()-t;M.bilder++;M.ms+=(t-M.ms)/Math.min(M.bilder,200);if(t>M.max)M.max=t}
 function los(){if(!raf&&!ENDE&&!D.hidden){vorT=jetzt();rT=0;raf=root.requestAnimationFrame(takt)}}
@@ -161,7 +170,7 @@ $('#hmMenu').addEventListener('click',function(e){var b=e.target.closest('button
 tonK.addEventListener('click',function(){if(!an||U.ruht)return einschalten();stumm=!stumm;laut();tonText()});
 el.addEventListener('click',function(e){if(!an&&!U.ruht&&!ENDE&&!tonK.contains(e.target)&&!laedt)einschalten()});      // jedes erste Antippen gibt den Ton frei
 function taste(e){if(e.key==='Escape')schliessen()}
-function groesse(){if(ENDE)return;posterLage();if(L4&&!still){fahrt=null;L4.kamera(blick(ort))}}
+function groesse(){if(ENDE)return;posterLage();if(ort==='pfahl')nachtLage();if(L4&&!still){fahrt=null;L4.kamera(blick(ort))}}
 function sicht(){if(D.hidden){if(raf){root.cancelAnimationFrame(raf);raf=0}if(ton&&!ton.paused)ton.pause()}else{los();mess=[];messAb=Math.max(messAb,jetzt()+3000);if(an&&!U.pause&&!U.ruht&&D0)anspielen(U.t)}}
 D.addEventListener('keydown',taste);root.addEventListener('resize',groesse);D.addEventListener('visibilitychange',sicht);
 
@@ -169,10 +178,10 @@ D.addEventListener('keydown',taste);root.addEventListener('resize',groesse);D.ad
 function stand(s){ST=s;if(laedt&&s.bereit&&(s.meldung[laedt]||s.belegt[laedt]))laedt=0;if(laedt===4&&s.meldung[0])laedt=0;if(M.bereitMs===0&&(s.bereit||s.ohne))M.bereitMs=Math.round(jetzt());male()}
 function weiche(){ende();H.classList.remove('hm')}
 // Ein Spielstand ist gewählt: alles zurückgeben, dann verschwinden
-function ende(){if(ENDE)return;ENDE=true;if(raf)root.cancelAnimationFrame(raf);D.removeEventListener('keydown',taste);root.removeEventListener('resize',groesse);D.removeEventListener('visibilitychange',sicht);
+function ende(){if(ENDE)return;ENDE=true;if(HUND)HUND.weg();HUND=null;if(L4)root.L4BARDE._nacht(null);if(raf)root.cancelAnimationFrame(raf);D.removeEventListener('keydown',taste);root.removeEventListener('resize',groesse);D.removeEventListener('visibilitychange',sicht);
  if(ton){var v=regler?regler.gain.value:ton.volume,i=0,w=setInterval(function(){i++;try{if(regler)regler.gain.value=v*(1-i/10);else ton.volume=Math.max(0,v*(1-i/10))}catch(e){}if(i>=10){clearInterval(w);ton.pause();ton.removeAttribute('src');ton.load();ton=null;if(ctx&&ctx.close)ctx.close()}},50)}
  zu=false;if(L4){if(root.L4BARDETRIO&&!still)bandZurueck();if(still)L4.ruhe(false);L4.kamera(KAM0);L4.zeige&&L4.zeige(null)}
  DAT={};HAT=null;D0=null;H.classList.remove('hm');el.classList.add('fort');setTimeout(function(){el.remove()},ruhig?0:380)}
-root.AT3HAUPTMENUE={stand:stand,ende:ende,mess:M,_:{U:U,blick:blick,ort:function(){return ort},auf:auf,zu:schliessen,still:function(){return still},an:function(){return an},ton:function(){return ton},hat:function(){return HAT},spring:function(nr,t){U.nr=nr;U.t=t||0;U.pause=0;D0=null;hatNr=-1;ladeLied(nr);if(ton){ton.src=ORDNER+LIEDER[nr].id+'.mp3?v='+V;if(an)anspielen(U.t)}instrumente(true)},aufStill:aufStill}};
-posterLage();ladeLied(0);tonNeu();tonText();zeile();los();if(D.fonts&&D.fonts.ready)D.fonts.ready.then(groesse);
+root.AT3HAUPTMENUE={stand:stand,ende:ende,mess:M,_:{U:U,blick:blick,ort:function(){return ort},auf:auf,zu:schliessen,still:function(){return still},hund:function(){return HUND},an:function(){return an},ton:function(){return ton},hat:function(){return HAT},spring:function(nr,t){U.nr=nr;U.t=t||0;U.pause=0;D0=null;hatNr=-1;ladeLied(nr);if(ton){ton.src=ORDNER+LIEDER[nr].id+'.mp3?v='+V;if(an)anspielen(U.t)}instrumente(true)},aufStill:aufStill}};
+posterLage();nachtLage();ladeLied(U.nr);tonNeu();tonText();zeile();los();if(D.fonts&&D.fonts.ready)D.fonts.ready.then(groesse);
 })(self);
