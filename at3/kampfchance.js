@@ -29,10 +29,13 @@ function zahl(x,sonst){x=+x;return x===x&&x!==Infinity&&x!==-Infinity?x:sonst}
 function mittel(o){var s=0,n=0;for(var k in o){s+=zahl(o[k],0);n++}return n?s/n:0}
 // Güte und Zustand wie itemStats in 1.0
 function guete(i){return(i.q===0?.78:Math.pow(4,(zahl(i.q,0)-1)/5))*(.55+.45*kl(zahl(i.durability/i.maxDurability,1),0,1))*(1+kl(i.forgeQuality||0,-.1,.1)+kl(i.refinement&&i.refinement.bonus||0,0,.1))*(1+(i.up&&i.up.sharp||0)*.005)*(i.rolls&&i.rolls.damage!=null?i.rolls.damage:1)}
+// BO1: Trophäe (g.relic, trophaeen.js): ihre Punkte zählen auf die Waffenführung der passenden Waffe, die er trägt. Ohne Trophäe ist die Rechnung unverändert
+function trophaee(g,e){var r=g.relic,n=r&&!g.notorious?kl(zahl(r.n,0),0,10):0;if(!n||!r.w||![e.weapon,e.secondary].some(function(i){return i&&i.def===r.w}))return 0;var m=zahl(g.mastery&&g.mastery[r.w],0)+15;return GEWICHT.skill*Math.log((m+n)/m)}
 function staerke(g){var W=GEWICHT,B=g.body,e=g.enemyGear||{},st=Math.max(1,mittel(g.stats)),kr=0,n=0,hp=0,m=0,min=100,k,v;
  for(k in B){var p=B[k],w=SCHWER[k]||1;kr+=zahl(p.strength,0)+zahl(p.agility,0)+zahl(p.robust,0);n+=3;if(p.missing)continue;v=kl(zahl(p.hp,100),0,100);hp+=v*w;m+=w;if(v<min)min=v}
  var nah=e.secondary&&!FERN[e.secondary.def]?e.secondary:e.weapon&&!FERN[e.weapon.def]&&e.weapon.def!=='net'?e.weapon:null,fern=e.weapon&&FERN[e.weapon.def]?e.weapon:null,waffe=nah||fern;
  var s=W.lnst*Math.log(st)+W.st*st/50+W.body*Math.log(Math.max(1,kr/(n||1)))+W.skill*Math.log((waffe?zahl(g.mastery&&g.mastery[waffe.def],0):20)+15)+W.moves*Math.log(mittel(g.moves)+10);
+ if(g.relic)s+=trophaee(g,e);
  if(waffe)s+=W.q*Math.log(Math.max(.1,guete(waffe)));else s+=W.faust;
  if(nah)s+=WAFFE[nah.def]||0;if(fern)s+=WAFFE[fern.def]||0;if(nah&&e.weapon&&e.weapon.def==='net')s+=W.net;
  s+=W.hp*Math.log(Math.max(20,m?hp/m:0)/100)+W.minpart*Math.log(Math.max(5,min)/100)+W.blood*Math.log(kl(zahl(g.blood,100),30,100)/100)-W.fat*kl(zahl(g.fatigue,0),0,100)/100;
