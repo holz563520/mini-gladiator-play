@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='c37c7825', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='f0f92422', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -112,9 +112,13 @@ function starten(o){
  // GK42: Reisende, Schiffe, Handelswege und Suchtrupp auf den Straßen und Seewegen der neuen Karte (gk/reisende.js). null: ?gk42=0 oder GK nicht da
  function gkReis(){var r=GA&&GA.k&&GA.k.reisende;return r&&r.malen?r:null}
  function gkReisende(R){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}if(vkTimer){clearTimeout(vkTimer);vkTimer=0}
-  var ms=R.malen({liste:VKL,zeit:vkT,tempo:vkTempo,frage:o.verkehrFrage,daten:vkDaten,blatt:vkBlatt,banner:function(m){return N13D2?vkBanner(m,true):null},fahne:function(m){return N13D2?vkZugFahne(m,true):null},bannerNr:function(m){return N13D2?(m>>16)&255:0},
+  var ms=R.malen({liste:VKL,zeit:vkT,tempo:vkTempo,frage:o.verkehrFrage,daten:vkDaten,blatt:vkBlatt,banner:function(m,e){return N13D2?gkBanner(m,e)||vkBanner(m,true):null},fahne:function(m,e){return N13D2?gkBanner(m,e)||vkZugFahne(m,true):null},bannerNr:function(m,e){return N13D2?gkFarbe(e)||(m>>16)&255:0},
    karren:function(d){return KBILD&&KBILD[d]},schiff:function(d){var s=schiff();return s&&s.bild(d,schiffFarbe)},folge:FOLGE,ring:vkRing,plan:plan,ruht:performance.now()-zoomZeit>RUHE_MS});M.verkehrSichtbar=R.mess.imBild;M.verkehrSchiffe=R.mess.schiffe;
   vkTimer=setTimeout(function(){vkTimer=0;plan()},ms||VK_NEU)}
+ // GK47: Karawanen und Truppen tragen auf der neuen Karte die Farbe, die ihr Reich dort hat (reichdaten.js), statt der zwölf alten Reichsfarben. e.re = Reich der Heimat + 1 (verkehr.js)
+ var GKB=new Map();function gkReich(e){var k=GA&&GA.k,D=k&&k.reichdaten;return e&&e.re&&D&&D.da()&&!/[?&]gk47=0\b/.test(location.search||'')?D.einheit(e.re-1):null}
+ function gkFarbe(e){var r=gkReich(e);return r?'r'+r.farbe.join():0}
+ function gkBanner(m,e){var r=gkReich(e);if(!r)return null;var sold=m&4?1:0,key=r.farbe.join()+sold+(r.vasall?1:0),b=GKB.get(key);if(b)return b;b=document.createElement('canvas');b.width=10;b.height=12;var q=b.getContext('2d'),k;q.fillStyle='#24140a';q.fillRect(0,0,1,12);q.fillRect(1,0,9,sold?7:6);q.fillStyle='rgb('+r.farbe.join()+')';q.fillRect(1,1,8,sold?5:4);q.fillStyle=r.vasall?'#e2d2aa':'#d9a441';q.fillRect(1,1,8,1);if(sold){q.clearRect(8,3,2,1);q.clearRect(9,2,1,3)}else{q.fillStyle='#24140a';for(k=1;k<9;k+=2)q.fillRect(k,6,1,1)}GKB.set(key,b);return b}
  function gkFolge(R){if(!FOLGE)return;var p=R.ort(FOLGE.platz,FOLGE.kenn,vkTempo);if(p){cam.x=umX(p[0]);cam.y=halteY(p[1]);M.folgeX=cam.x;M.folgeY=cam.y}}
  function gkErde(b){var nr=++gkNr,w=b.slice(),s0=seed;if(GA){GA.ende();GA=null}      // erst laden, wenn die Welt zu sehen ist und die Karte steht (oder gleich in den Fernstufen)
   (function warte(){if(tot||nr!==gkNr)return;var VB=window.AT3VB;if(document.hidden||cv.hidden||(VB&&VB.an&&VB.ansicht!=='welt')||!(M.bereit||glob||cam.lod>=STUFEN)){setTimeout(warte,300);return}
@@ -429,7 +433,7 @@ var t0=performance.now(),WG=0;
   VPKT=[3,2].map(function(r){return farb.map(function(fa){var c=document.createElement('canvas'),d=r*2+2;c.width=c.height=d;var q=c.getContext('2d');q.fillStyle=rand;q.fillRect(0,0,d,d);q.fillStyle=fa;q.fillRect(1,1,d-2,d-2);return c})});
   var w=document.createElement('canvas');w.width=7;w.height=9;var q=w.getContext('2d');q.fillStyle=rand;q.fillRect(0,0,1,9);q.fillStyle=farb[4];q.fillRect(1,0,6,4);q.fillStyle=rand;q.fillRect(1,4,6,1);VWIMPEL=w;return VPKT}
  function vkDaten(a,t){var b=a.buf,n=b[0]|0,L=new Array(n),k,alt=null;if(brAn()&&VKL.length){alt=new Map();VKL.forEach(function(e){if(e.bx!=null)alt.set(e.platz+':'+e.kenn,e)})}   // N11b5b: oben/unten der Reisenden über die neue Antwort mitnehmen
-  for(var i=0;i<n;i++){k=1+i*9;L[i]={platz:b[k],kenn:b[k+1],x0:b[k+2]+.5,y0:b[k+3]+.5,vx:b[k+4]/1000,vy:b[k+5]/1000,rest:b[k+6],m:b[k+7],an:b[k+8],sx:-1e9,sy:0,x:0,y:0};if(alt){var q=alt.get(L[i].platz+':'+L[i].kenn);if(q){L[i].ob=q.ob;L[i].bx=q.bx;L[i].by=q.by}}}
+  for(var i=0;i<n;i++){k=1+i*9;L[i]={platz:b[k],kenn:b[k+1],x0:b[k+2]+.5,y0:b[k+3]+.5,vx:b[k+4]/1000,vy:b[k+5]/1000,rest:b[k+6],m:b[k+7],re:a.reich&&a.reich[i]||0,an:b[k+8],sx:-1e9,sy:0,x:0,y:0};if(alt){var q=alt.get(L[i].platz+':'+L[i].kenn);if(q){L[i].ob=q.ob;L[i].bx=q.bx;L[i].by=q.by}}}
   L.sort(function(p,q){return(p.x0+p.y0)-(q.x0+q.y0)});vkZugPaar(L);VKL=L;vkT=t;vkTempo=a.tempo||0;M.verkehr=n;M.verkehrZellen=a.zellen;M.verkehrArbeit=a.arbeit;M.verkehrVoll=!!a.voll;M.verkehrZuGross=!!a.zuGross;M.verkehrFragen=(M.verkehrFragen|0)+1;
   if(FOLGE){var da=false;for(var j=0;j<n;j++)if(L[j].platz===FOLGE.platz&&L[j].kenn===FOLGE.kenn){da=true;break}if(da)FOLGE.fehlt=0;else if(!FOLGE.fehlt++&&o.beiFolge)o.beiFolge({platz:FOLGE.platz,kenn:FOLGE.kenn,fehlt:true})}}
  // ── N13d2a Banner und Verfolgen (29.11.2026): Karawanen und Truppen tragen das Banner ihrer Herrschaft (Reichsfarbe der Heimat aus dem Weltkern, Merkmal Bits 16–23,

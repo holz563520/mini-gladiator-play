@@ -70,6 +70,10 @@ var BAN=new Map(), BAN_HS=null;
 function banner(z,k){var A=z.wg&&z.wg.ans,hs=A&&A.hs,H=HR();if(!hs||!hs.ort||!H||k<0||k>=hs.ort.length||!hs.ort[k])return 0;if(BAN_HS!==hs){BAN.clear();BAN_HS=hs}
  var b=BAN.get(k);if(b!==undefined)return b;var r=H.reich(hs,hs.ort[k]-1),c=r<0?-1:H.farbe(hs,r);b=c<0?0:((c+1)<<16)|(hs.tab[r*4+3]&256?1<<23:0);if(BAN.size>20000)BAN.clear();BAN.set(k,b);return b}
 
+// GK47: Reich der Heimat (Einheit + 1, 0 = keins) je Reise, damit Karawanen und Truppen auf der neuen Weltkarte genau die Farbe ihres Reichs tragen; geht als eigene Liste neben buf mit, Merkmal unverändert
+function heimReich(z,g,i){var inf=g.info[i],w=g.wer[i],k=-1;if(BAN_AUS||inf&EK_BIT)return 0;if(inf&64)k=SO()?SO().dekod(w).heim:-1;else if(inf&32&&(inf&3)===3)k=RG()?RG().dekod(w).heim:-1;
+ var A=z.wg&&z.wg.ans,hs=A&&A.hs,H=HR();if(!hs||!hs.ort||!H||k<0||k>=hs.ort.length||!hs.ort[k])return 0;return H.reich(hs,hs.ort[k]-1)+1}
+
 // ── LW3b Karawane als Zug (13.12.2026): Zahl der Wagen, nur Darstellung (Merkmal Bits 8–10, sonst nur bei Soldaten belegt; 0 = die Karte nimmt 2).
 // Die echte Ladung kennt nur der Marktkern (handel.js), darum nach der Größe des Heimatorts (G4 2, G5 3, G6 4, G7 5 Wagen) und jede zweite Fahrt (Los) einer mehr.
 // Je Ort einmal gerechnet und gemerkt (wie das Banner); Zustand und Fingerabdruck bleiben unberührt. Zahlen sind Vorschläge (Regel 11). Notausschalter ?lw3b=0 (Bits 0).
@@ -125,13 +129,13 @@ function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[
  var cx0=(x0/ZELLE)|0,cxn=Math.floor((x0+w)/ZELLE)-cx0+1,cy0=(y0/ZELLE)|0,cy1=(Math.max(y0,y1)/ZELLE)|0;if(cxn>ZX)cxn=ZX;
  var nz=cxn*(cy1-cy0+1);if(nz>MAX_ZELLEN)return{n:0,buf:new Int32Array(1),zuGross:true,zellen:nz,arbeit:0};
  if(v.st.length<g.rKey.length){var a=new Int32Array(Math.max(g.rKey.length,v.st.length*2));a.set(v.st);v.st=a}
- var s=++v.stamp,out=[0],n=0,arb=0,voll=false;
+ var s=++v.stamp,out=[0],re=[],n=0,arb=0,voll=false;
  for(var cy=cy0;cy<=cy1&&!voll;cy++)for(var q=0;q<cxn&&!voll;q++){var R=v.zel.get(zk((cx0+q)%ZX,cy));if(!R)continue;
   R.forEach(function(r){if(voll||v.st[r]===s)return;v.st[r]=s;
    for(var i=v.kopf[r];i>=0&&!voll;i=v.nx[i]){if(++arb>MAX_ARBEIT){voll=true;break}if((g.info[i]&EK_BIT)||S.markt(g,i)||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;   // N12b2b: Einkaufskarawanen unten einzeln
     var L=S.lage(z,i,t,H);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
     var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;if(L.fein){vx=L.vx;vy=L.vy;if(rest>H*REST_FEIN)rest=H*REST_FEIN}   // LW1a
-    out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);if(++n>=MAX_AUS)voll=true}})}
+    out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);re.push(heimReich(z,g,i));if(++n>=MAX_AUS)voll=true}})}
  var EKm=EKF(),EL=EKm&&EKm.reisen?EKm.reisen(z):[];if(z.mr&&MRM())EL=EL.concat(MRM().reisen(z));if(z.fu&&FUM())EL=EL.concat(FUM().reisen(z));   // N12b2b: Einkaufskarawanen einzeln (auch auf der letzten Meile außerhalb der Routenzellen)
  for(var e=0;e<EL.length&&n<MAX_AUS;e++){var i=EL[e];if(!((g.info[i]&EK_BIT)||S.markt(g,i))||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;arb++;
   var L=S.lage(z,i,t,H);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
@@ -140,7 +144,7 @@ function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[
  n+=eigene(z,x0,w,y0,t,out,y1);   // N10b2b2
  if(!GSL&&RG()&&RG().gastspiel&&root.importScripts&&root.setTimeout)root.setTimeout(gastLaden,0);   // AP7: Namen vorab, die erste Auskunft soll sie schon haben
  var SLm=SLV();if(SLm)SLm.arbeiten();   // LW1a: fehlende Straßenläufe im Zeitanteil nachrechnen (bis dahin die Gerade)
- out[0]=n;return{n:n,buf:Int32Array.from(out),zellen:nz,arbeit:arb,voll:voll}}
+ out[0]=n;return{n:n,buf:Int32Array.from(out),reich:Uint16Array.from(re),zellen:nz,arbeit:arb,voll:voll}}   // reich: nur die Reisen aus dem Raster (vorn in der Liste), danach fehlt es = 0
 
 // ── AP7: Namen der Gastschulen (schulen.js, arenapark.js) ──
 var GAST_N=3,GSL=0;   // 0 noch nicht, 1 lädt, 2 fertig, 3 geht nicht. GAST_N = arenaprogramm.js REISE
