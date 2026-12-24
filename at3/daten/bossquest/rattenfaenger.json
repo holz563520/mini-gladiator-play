@@ -1,0 +1,10 @@
+{"format": 1, "hinweis": "BO14 Wim the Ratcatcher (bossquest/rattenfaenger.js). Alle Zahlen sind Vorschlaege (Regel 11), gemessen mit tools/bo14-messen.cjs. vorlauf = Tage mit Ratten im Lager, bevor er pfeift. frist = Tage ab offener Seite. nacht = Tage, bis der Summende geht. wim = Grundwert je Kampf. pfeifer = seine Leute im Kampf, Staerke je Weg. fremd = wer drueben steht, wenn niemand von uns mitging. karren = der Kaefigkarren (Pflicht). waerter = der Mann bei Her Majesty. gold: karren ausgeraubt, karrenHart getoetet, krone = Rat Crown, floete = Erloes, wenn niemand zu wecken war, frei = eigenen Mann vor dem Kampf freikaufen. wille = Zuwachs des Geweckten. rechnung = Grundwert eines gleich grossen Arena-Trupps, der gleich schwer waere (Wort zur Siegchance).",
+ "frist": 8, "vorlauf": 3, "nacht": 1,
+ "wim": {"flute": 94, "fluteOhne": 55, "queen": 94, "queenFremd": 63, "queenOhne": 48, "queenOhneFremd": 37, "straight": 50, "straightFremd": 70, "straightOhne": 66, "straightOhneFremd": 80},
+ "pfeifer": {"stufe": {"flute": 4, "queen": 3, "straight": 2}, "namen": ["Fife", "Drone"], "waffen": ["dagger", "club"]},
+ "fremd": {"bande": 1, "stufe": 2, "namen": ["Somebody's Cousin"], "waffen": ["short"]},
+ "karren": {"trupp": 3, "bande": 3, "stufe": 3, "namen": ["Fife", "Drone", "The Quiet Driver"], "waffen": ["dagger", "club", "club"], "wagen": 1, "ochsen": [{"sorte": "maremmana", "name": "Hamelin"}]},
+ "waerter": {"bande": 1, "stufe": 4, "namen": ["The Royal Taster"], "waffen": ["club"]},
+ "gold": {"karren": 60, "karrenHart": 130, "krone": 120, "floete": 60, "frei": 80},
+ "wille": 3,
+ "rechnung": {"karren": 33, "waerter": 38, "flute": 38, "fluteOhne": 41, "queen": 38, "queenFremd": 41, "queenOhne": 41, "queenOhneFremd": 43, "straight": 45, "straightFremd": 45, "straightOhne": 46, "straightOhneFremd": 45}}

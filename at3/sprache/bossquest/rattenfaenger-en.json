@@ -1,0 +1,251 @@
+{
+ "_info": "BO14 Wim the Ratcatcher, nach dem Muster zahnlos-en.json. Hier kippt die Stimmung: Wim ist leise, hoeflich und uebersetzt fuer die Ratten. Hoechstens zwei Witze je Auftritt, die Drohung bleibt echt. vorbote = Zeilen im Tagesbericht, bevor er pfeift. letzte = Seite, auf der man ueber den Summenden entscheidet. post = Brief am Morgen danach (weg = mitgegangen, kette = angekettet, frei = freigekauft, bett = gegen das Tor gelaufen). Platzhalter: {name}, {wer} der Summende, {tage}, {gold}, {n}. Vorschlaege (Regel 11).",
+ "vorbote": [
+  "Rats in the store. They ate the beans and left the lentils. So they have standards.",
+  "More rats. They no longer run when the light comes on. They wait for you to finish.",
+  "Somebody whistled outside the wall last night. Every rat in the store stood up."
+ ],
+ "kontakt": "Five notes outside the wall, in the dark. The rats have gone quiet. One of your men has not. He is humming.",
+ "auftritt": [
+  "Good evening. The rats let me in. They have had a key since Tuesday.",
+  "I bought a tenth of your debt. One thousand. I do not take gold. I whistle, and something comes.",
+  "Usually rats. Sometimes a mayor. This time one of yours. You were not using his will. I checked.",
+  "You have {tage}. The rats say hello. The rest was about your ankles."
+ ],
+ "wieder": [
+  "Good evening. You came to my door with swords. The rats were hurt. Two of them literally.",
+  "I have moved. It is damper. The rats chose it. {tage}, then I choose again.",
+  "I do not need another of yours. One is enough. He sings the low part."
+ ],
+ "warnung": ["He takes one man", "and no more", "The night has passed"],
+ "gefahr": "{name} is humming. He walks out",
+ "letzte": {
+  "frueh": ["{name} has started humming", "Tomorrow night Wim whistles, and he goes with him. Alive. You can stop it now, for good. If you don't, he stands on the other side until you beat Wim."],
+  "jetzt": ["{name} is at the gate", "He is in his socks. The whistling is outside, his hand is on the bolt, and he is smiling. Whatever you do now is final. The world has stopped for it."],
+  "lass": "Let {name} go with him",
+  "sicher": "Yes. Open the gate."
+ },
+ "rettung": {
+  "chain": ["Chain him up", "No gold. He loses one day of training. Wim never gets him."],
+  "pay": ["Pay the whistler", "He whistles somewhere else. Your man is safe for good."]
+ },
+ "post": {
+  "weg": {
+   "titel": "In the morning",
+   "von": "On a page from your own payroll. His line is crossed out.",
+   "zeilen": [
+    "{wer} came along. He opened the gate himself, from the inside, and closed it behind him. You raised him well.",
+    "You were not using his will. It was hardly worn.",
+    "He is alive and he eats. If you come for me, he will be standing next to me. With everything you taught him."
+   ],
+   "gruss": "Quietly,",
+   "name": "Wim",
+   "ps": "P.S. The rats say hello. P.P.S. My wagon leaves today. The driver is the only one who knows where I live. I should not have written that.",
+   "knopf": "Open the Debt Book"
+  },
+  "kette": {
+   "titel": "In the morning",
+   "von": "Pushed under the gate. By something small.",
+   "zeilen": [
+    "I whistled for an hour. {wer} pulled so hard that the ring came half out of the wall.",
+    "He is yours, then. I will find somebody whose cousin will not miss him.",
+    "The rats were disappointed. They had made room."
+   ],
+   "gruss": "Quietly,",
+   "name": "Wim",
+   "ps": "P.S. My wagon leaves today. The driver is the only one who knows where I live. The rats think I write too much.",
+   "knopf": "Open the Debt Book"
+  },
+  "frei": {
+   "titel": "A receipt",
+   "von": "Written on the purse. The purse came back empty.",
+   "zeilen": [
+    "Received with thanks. {wer} stays where he is and will remember nothing except the tune.",
+    "I have to take somebody. It will be a stranger. You will not lose sleep over him. I asked the rats.",
+    "This did not settle the debt. It settled the evening."
+   ],
+   "gruss": "Quietly,",
+   "name": "Wim",
+   "ps": "P.S. My wagon leaves today. The driver is the only one who knows where I live. Please do not follow it.",
+   "knopf": "Open the Debt Book"
+  },
+  "bett": {
+   "titel": "In the morning",
+   "von": "Pinned to the gate, just above the dent.",
+   "zeilen": [
+    "I whistled. {wer} came at once. Your seal held, and so did the gate. His forehead did not.",
+    "He walked into it eleven times. I stopped at eleven. I am not a cruel man.",
+    "Ten days in bed, the rats say. They have seen inside heads."
+   ],
+   "gruss": "Quietly,",
+   "name": "Wim",
+   "ps": "P.S. My wagon leaves today. The driver is the only one who knows where I live. I tell you this because I feel bad about the gate.",
+   "knopf": "Open the Debt Book"
+  }
+ },
+ "grund": {
+  "nacht": "Nobody knows where he lives yet. First decide about the man who hums.",
+  "kein.hund": "You need a dog. No man fits down that hole."
+ },
+ "wege": {
+  "flute": {
+   "name": "Steal his flute",
+   "bild": "raetsel",
+   "bringt": "The rats turn on him. A man he took comes home with +3 will.",
+   "kostet": "One riddle. Get it wrong and you wait a day.",
+   "schritte": {"cart": "Stop the cage wagon", "theft": "Take the flute at night", "tune": "Play the tune backwards"},
+   "kampf": "2 against 2. Wim is already bitten."
+  },
+  "queen": {
+   "name": "Kill Her Majesty",
+   "bild": "hart",
+   "bringt": "120 gold for a very small crown.",
+   "kostet": "He gets furious. Someone writes it down.",
+   "schritte": {"cart": "Stop the cage wagon", "queen": "One man and a dog, down the mine"},
+   "kampf": "2 against 2. He hits 15% harder and guards 25% worse."
+  },
+  "straight": {
+   "name": "Straight in",
+   "bild": "kampf",
+   "bringt": "The town promises 100 gold. It promised him some, too.",
+   "kostet": "3 of yours against 4. One of the 4 may be yours.",
+   "schritte": {"cart": "Stop the cage wagon"},
+   "kampf": "Wim and everyone who followed him"
+  }
+ },
+ "kampfzeile": {
+  "flute": "2 against 2. Wim is already bitten.",
+  "fluteOhne": "One on one. Wim is bitten and furious.",
+  "queen": "2 against 2. Wim is furious. Your man stands in between.",
+  "queenFremd": "2 against 2. Wim is furious.",
+  "queenOhne": "One on one. Wim is furious. Your man stands next to him.",
+  "queenOhneFremd": "One on one. Wim is furious.",
+  "straight": "3 against 4. One of them is yours.",
+  "straightFremd": "3 against 4: Wim, two Pipers and a stranger.",
+  "straightOhne": "2 against 2. Wim is furious. The other one is yours.",
+  "straightOhneFremd": "2 against 2. Wim, furious, and a stranger."
+ },
+ "folge": {
+  "sieg": "The rats left me just before you came. I should have asked why.",
+  "kerker": "He was already in your cells. The rats had brought him the paper. In four pieces, but all of it.",
+  "verloren": "You fought well. The rats counted. I keep the paper, and they keep the shoes.",
+  "frist": "I waited in the fog. You did not come. The rats have eaten the calendar.",
+  "yield": "Thank you. We will be back when it is quiet again."
+ },
+ "zugabe": {
+  "flute": "He heard the tune backwards, and it stuck. He says no to everything now. The cook is in tears.",
+  "flute.leer": "There was nobody to wake up. The flute fetched {gold} gold from a man who hates his neighbours.",
+  "queen": "A dealer paid {gold} gold for the Rat Crown. It is a ring. He asked about the finger. You said it was included.",
+  "straight": "The town thanks you and finds no record of a bounty. It has sent you the rats instead."
+ },
+ "extra": {
+  "heim": "{name} is home. He asks why everybody is looking at him.",
+  "wille": "{name} is home with a bump on his head. +{n} will.",
+  "tot": "{name} is dead. He fought with everything you taught him.",
+  "bleibt": "{name} stayed with Wim. He waved, slightly out of time. He comes home when Wim is beaten.",
+  "frei": "{gold} gold for {name}. He is home and wants to know who paid. And why so little."
+ },
+ "zettel": "You are invited to dinner. Bring someone you can spare.",
+ "gang": {
+  "raetsel": {
+   "sieg": ["They turned round", "A thousand small feet stop, think, and go the other way. Towards him. He can hear them coming. He taught them to be punctual."],
+   "morgen": ["Not today", "The yard is full of rats and they are waiting for an encore. By tomorrow they will have forgotten the tune. Then you can try a new one."]
+  },
+  "schritt": {
+   "cart": {
+    "titel": "The cage wagon",
+    "satz": "The Pipers are moving cages. Rats in most of them, a mayor in one. The driver says nothing, very loudly. He knows where Wim lives.",
+    "gegner": "Two Pipers and a quiet driver",
+    "los": "Stop the wagon",
+    "warte": ["Not before morning", "The wagon only leaves after the whistling. First decide in the Debt Book who is still here tomorrow, or wait for the night."],
+    "titel2": "The cage wagon",
+    "schon": "It is still in the ditch. Nobody came for it, because there is nobody left who would. The new address is painted on the side.",
+    "schonlos": "Read the address",
+    "wahl": {
+     "rob": ["Rob them", "{gold} gold. They live, and limp at the fight."],
+     "kill": ["Kill them", "{gold} gold. They miss the fight, and so does one of yours. Wim is furious. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "The cage wagon",
+     "laedt": "Something is squeaking between the trees. It is not the wheels …",
+     "gegner": {"wachen": "The Pipers", "alle": "The rest"},
+     "rueckfrage": "Everyone who can walk goes home and drags the rest along. The wagon rolls on. The mayor waves.",
+     "aus": {
+      "sieg": ["The wagon is yours", ["The cages are open. The rats leave in order of size. The mayor goes with them, out of habit.", "The driver has not said a word in nine years. He says eleven now. One of them is an address."]],
+      "verloren": ["The wagon rolls on", ["Your men are carried home. There was one cage free, and they were asked very politely.", "The last thing they heard was a mayor singing in tune."]],
+      "rueckzug": ["Called off", ["You left quickly. The rats watched you go and moved up one seat."]]
+     }
+    },
+    "sieg": {
+     "rob": ["He talked", "{gold} gold from the cash box. The driver draws you a map. There is a lot of fog on it, and a small sad face."],
+     "kill": ["He wrote it down first", "{gold} gold. The driver was the last. He handed over the address without being asked, and it did not help him. By noon Wim has stopped whistling."]
+    },
+    "verloren": ["It got away", "They will take a different road next time. So will you. You can try again."]
+   },
+   "theft": {
+    "titel": "Who takes the flute?",
+    "satz": "He sleeps with it under his pillow. The pillow is moving. This calls for light fingers. The lightest are at the top.",
+    "los": "Send him, on tiptoe",
+    "titel2": "The flute",
+    "danach": [
+     "{name} lifted the pillow. It let him. It had whiskers.",
+     "He came home with the flute and a slip of paper. There are five notes on it. One has been eaten.",
+     "Under the notes it says: “Forwards they come. Backwards they go home.”"
+    ]
+   },
+   "queen": {
+    "titel": "Her Majesty",
+    "satz": "She lives at the bottom of an old mine. A rat the size of a dachshund, with a finger ring for a crown. The finger is still in it. Your man takes the guard. The dog takes the stairs.",
+    "satzErsatz": "She has moved underground again. A rat the size of a dachshund, with a finger ring for a crown. The finger is still in it. Your man takes the guard. The dog takes the stairs.",
+    "gegner": "The Royal Taster. He is still alive, so the food is good.",
+    "los": "Go down",
+    "titel2": "The empty throne",
+    "schon": "She is dead already. The throne is a soap dish. Nobody else has sat down in it.",
+    "schonlos": "Go and face him",
+    "worte": {
+     "titel": "Her Majesty",
+     "laedt": "The dog has stopped at the entrance. It would like to see something in writing …",
+     "gegner": {"wachen": "The court", "alle": "The rest"},
+     "rueckfrage": "Up and out. The court will move tonight, and then this way is closed.",
+     "aus": {
+      "sieg": ["The guard is down", ["Something screamed further down. Then the dog came back up, carrying its head very high.", "It gets quiet in the mine. A thousand rats have just been given the day off."]],
+      "verloren": ["An audience refused", ["Your man is carried out by small hands. They are quite careful. They have done this before.", "The dog came home first. It does not want to talk about it."]],
+      "rueckzug": ["Called off", ["You climbed out backwards. At court, that is considered good manners."]]
+     }
+    },
+    "sieg": ["The Queen is dead", "The dog dropped a ring at your feet and looked away. Somewhere out there, Wim has just stopped in the middle of a note."],
+    "verloren": ["The court has moved", "She is in another hole by now, and there are a great many holes. Going straight in still works."]
+   }
+  },
+  "kampf": {
+   "titel": {"flute": "The rats have changed sides", "fluteOhne": "One on one, and bitten", "queen": "He has stopped whistling", "queenFremd": "He has stopped whistling", "queenOhne": "One on one, and furious", "queenOhneFremd": "One on one, and furious", "straight": "One of them is yours", "straightFremd": "Everyone who followed him", "straightOhne": "Two men in the fog", "straightOhneFremd": "What is left of the choir"},
+   "satz": {
+    "flute": "You play it backwards. The fog starts to squeak. When Wim comes out of it he is bleeding, and he looks hurt. In both senses.",
+    "fluteOhne": "You play it backwards. His rats have been at him, and his Pipers are dead. He has nobody left to translate for.",
+    "queen": "{name} stands in the middle of it, unarmed and confused. Nobody touches him. Reach him, and he wakes up and helps you. He cannot die here.",
+    "queenFremd": "He has a small black ribbon round his arm. It is the size for a rat. He hits 15% harder and guards 25% worse.",
+    "queenOhne": "{name} stands next to him, unarmed and confused. Nobody touches him. Reach him, and he wakes up and helps you. He cannot die here.",
+    "queenOhneFremd": "No Queen, no Pipers, no tune. He hits 15% harder and guards 25% worse, and he does not say good evening.",
+    "straight": "{name} stands next to Wim and looks straight through you. He will fight with everything you taught him. Decide now what your men may do.",
+    "straightFremd": "Wim, two Pipers, and somebody you have never met who hums along. He is somebody's cousin. Not yours.",
+    "straightOhne": "Wim's Pipers are dead. {name} is all he has left, and he will not give him back. Decide now what your men may do.",
+    "straightOhneFremd": "His Pipers are dead. A stranger hums along, half a note behind. Wim hits 15% harder and guards 25% worse."
+   },
+   "gegner": {"flute": "Wim, bitten, and a limping Piper", "fluteOhne": "Wim, bitten and furious", "queen": "Furious Wim and a limping Piper", "queenFremd": "Furious Wim and a limping Piper", "queenOhne": "Wim, furious", "queenOhneFremd": "Wim, furious", "straight": "Wim, two Pipers, your man", "straightFremd": "Wim, two Pipers, a stranger", "straightOhne": "Furious Wim and your man", "straightOhneFremd": "Furious Wim and a stranger"},
+   "wahl": {
+    "spare": ["Don't kill him", "{name} only gets knocked down. He cannot die. Win, and he comes home."],
+    "kill": ["No orders", "{name} is fought like the rest. He can die. You gain nothing by it."],
+    "buy": ["Buy him back", "{gold} gold. {name} goes home before the fight. A stranger takes his place."]
+   },
+   "worte": {
+    "laedt": "The fog is humming. It knows the second verse …",
+    "rueckfrage": "Home, everyone. It counts as a defeat. Whoever is standing next to Wim stays there.",
+    "aus": {
+     "sieg": ["The music stops", ["Wim sits in the mud and puts two fingers in his mouth. Nothing comes. Not the note, not the rats.", "“They were most of my army,” says Wim. A single rat looks back. Then it does not."]],
+     "verloren": ["Encore", ["Your men are carried out of the fog. They are all humming the same thing. It wears off by Thursday.", "Wim thanks everybody for coming. The rats applaud. It takes them a while, with those hands."]],
+     "rueckzug": ["Called off", ["You left on tiptoe. The fog closed behind you, politely."]]
+    }
+   }
+  }
+ }
+}

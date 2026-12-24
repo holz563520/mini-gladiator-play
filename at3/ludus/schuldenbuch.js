@@ -16,6 +16,8 @@
 //  Dazu seit BO10 (MUSTER sprache/bossquest/zahnlos-en.json), auch freiwillig: brief:{titel, von, zeilen, gruss, name, ps, knopf, nochmal, siegel:'knopf' (BO11)} = ganze Seite vor dem ersten Auftritt, wenn kontakt.art 'letter' ist (dann kontakt.dann = Art
 //   des Auftritts) · warnung:[drei kurze Zeilen] = rote Kachel neben der Frist, solange niemand bestimmter in Gefahr ist · grund:{<Kennung aus geht(z)>:'Satz'} · wege.<weg>.zu:{<schritt>:'Satz'} für einen verlorenen freiwilligen Schritt ·
 //   kampfzeile:{<kampf.text>:'Zeile unter FIGHT'} · zugabe:{<zugabe.text>} geht vor <weg> · extra:{<k>:'Satz'} für zugabe.extra:[{k, name, n}] · zettel:'Hinweis auf den Nächsten' · gang:{…} = Bedienung über bossquest/ablauf.js (lädt damit).
+//  Seit BO14, freiwillig: vorbote:['Zeile je Tag des Vorlaufs'] für den Tagesbericht · letzte:{frueh:[Titel, Satz], jetzt:[Titel, Satz], lass, sicher} = eigene Worte der Seite „letzte Frage“ (Platzhalter {name}) · post:{<kontakt.post>:{wie brief}} = ein Brief
+//   mitten in der Quest, geht einmal von selbst auf, sobald kontakt(z).post gesetzt ist.
 // Bilder: Gesicht = Originalfigur aus 1.0 (daten/beruechtigte.json, beruechtigte.js kaempfer). Kennzeichen und Trophäe malen outside-notorious.js, relics.js und bosses-N.js unverändert; sie laufen hier in einem eigenen
 //  leeren MG, damit im Spiel nichts davon angemeldet wird. Geladen erst mit dem ersten Gesicht. Kontaktbild, Papier und Zeichen einmal vorgezeichnet. Keine gemalten Menschen oder Tiere (Regel 22).
 // Kosten: geschlossen nichts je Bild, bei jeder Meldung (höchstens eine je Änderung und Spieltag) ein Blick. Offen stehende Bilder, nur Auftritt und Folge sprechen (Kampfkern im Hintergrund).
@@ -59,15 +61,17 @@ function trophaee(id){var x=TX&&TX.trophaee&&TX.trophaee[id];return x?{name:x[0]
 // Was Tafel und Bericht sagen: {text, rot}
 function lage(d){if(!d)return null;var n=kurz(name(d.id)),z=dauer(d.rest||0);if(d.ende)return{text:t('tafel.ende')};if(d.st===5)return{text:t('tafel.folge',{name:n}),rot:1};if(d.frage)return{text:t('tafel.frage',{name:n}),rot:1};
  if(d.st===1)return{text:t('tafel.kontakt'),rot:1};if(d.st>=2)return{text:t('tafel.offen',{name:n,zeit:z}),rot:d.rest<TAG?1:0};return{text:t('tafel.warte',{n:d.fertig.length})}}
+// BO14: Brief mitten in der Quest, je Anlauf und Anlass einmal
+function postKey(d){var p=d.kontakt&&d.kontakt.post;return p&&d.st>=2&&d.st<=4&&eigen(d).post&&eigen(d).post[p]?d.q+':'+p+':'+(d.kontakt.wer||''):''}
 // Was soll von selbst aufgehen? '' | 'kontakt' | 'eilig' | 'frage' | 'folge'
-function vonSelbst(d,m){if(!d||d.ende&&d.st!==5)return'';if(d.st===5)return m.folge===d.q?'':'folge';if(d.frage)return m.frage===d.q+':'+m.tag?'':'frage';
+function vonSelbst(d,m){if(!d||d.ende&&d.st!==5)return'';if(d.st===5)return m.folge===d.q?'':'folge';if(d.frage)return m.frage===d.q+':'+m.tag?'':'frage';if(postKey(d)&&m.post!==postKey(d))return'post';
  if(d.st===1||d.st===2&&!d.weg&&m.gesehen!==d.q+':'+d.frist)return m.weg===d.q+':'+d.st?'':'kontakt';if(d.st>=2&&d.rest<TAG&&!(d.gefahr&&d.gefahr.wartet))return m.eilig===d.q?'':'eilig';return''}
 var API={AUS:AUS,IDS:IDS,setze:setze,dauer:dauer,saetze:saetze,kontaktSatz:kontaktSatz,wegText:wegText,auswege:auswege,gefahrText:gefahrText,trophaee:trophaee,lage:lage,vonSelbst:vonSelbst,zugabeText:zugabeText,extraText:extraText,eigen:eigen,reise:reise,setzeNamen:function(L){L.forEach(function(e){NAMEN[e.id]=e})}};
 if(NODE){module.exports=API;return}
 
 // ══ Laden ══
 var SK=D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/ludus\/[^/?#]*([?#].*)?$/,''),O=null,M=null,DA=null,BEREIT=null,S=null,K=null,HILF={},UHR=0,TICK=0,MERK={folge:'',frage:'',weg:'',eilig:'',gesehen:'',tag:0},mess={auf:0,laengster:0,bilder:0};
-try{MERK.gesehen=root.localStorage.getItem('at3.bo3')||''}catch(e){}
+try{MERK.gesehen=root.localStorage.getItem('at3.bo3')||'';MERK.post=root.localStorage.getItem('at3.bo14')||''}catch(e){}
 function gesehen(d){MERK.gesehen=d.q+':'+d.frist;try{root.localStorage.setItem('at3.bo3',MERK.gesehen)}catch(e){}}
 function bereit(){return BEREIT||(BEREIT=Promise.all([O.json('sprache/schuldenbuch-en.json'),O.json('daten/beruechtigte.json')]).then(function(r){TX=r[0];DA=r[1];API.setzeNamen(DA.liste)},function(e){BEREIT=null;throw e}))}
 // Texte des Bosses; fehlt die Datei, gelten die allgemeinen
@@ -176,11 +180,11 @@ var FREMD='#bgF,.arena-frage,.tut-deck,#at3Kampffenster,#trF,#awF,#nbF,#rwF,#wlF
 function kampf(){return !!(root.AT3Kampf&&root.AT3Kampf.offen||D.querySelector('#at3Kampffenster,.arena-frage'))}
 // Der Tagesbericht hält nur die Kontaktkarte auf, nicht die letzte Frage und die Folge (er liegt danach noch da)
 function frei(was){if(D.hidden||S||kampf()||!O||!O.bereit())return false;if(root.L4KERKERLEUTE&&root.L4KERKERLEUTE.kommt())return false;      // BG10: erst sieht man ihn gefesselt heimkommen
- return ![].some.call(D.querySelectorAll(FREMD+(was==='frage'||was==='folge'?'':',#ludus4 .lb2karte:not([hidden])')),function(e){return e.getClientRects().length>0})}
+ return ![].some.call(D.querySelectorAll(FREMD+(was==='frage'||was==='folge'||was==='post'?'':',#ludus4 .lb2karte:not([hidden])')),function(e){return e.getClientRects().length>0})}
 // Etwas steht an: warten, bis Platz ist, und die Karte weglegen, solange anderes Vorrang hat
 function schauen(){clearTimeout(UHR);if(!M||!TX||S)return;MERK.tag=heute();var was=vonSelbst(M,MERK);if(!was){karteZu();return}
  if(K){if(kampf()||D.querySelector('#trF,#awF'))K.hidden=true;else K.hidden=false}
- if((!K||K.dataset.was!==was)&&frei(was))bossTexte(M.id).then(function(){if(!frei(was)||vonSelbst(M,MERK)!==was)return;if(was==='frage'||was==='folge'){karteZu();auf(was)}else karte(was)});
+ if((!K||K.dataset.was!==was)&&frei(was))bossTexte(M.id).then(function(){if(!frei(was)||vonSelbst(M,MERK)!==was)return;if(was==='frage'||was==='folge'||was==='post'){karteZu();auf(was)}else karte(was)});
  UHR=setTimeout(schauen,700)}
 function heute(){var k=O.kern(),x=k&&k.zustand&&k.zustand.tick;return Math.floor((x||TICK)/TAG)}
 
@@ -194,9 +198,9 @@ function karte(was){karteZu();stil();var d=M,art=kontaktArt(d),e=K=el('div');e.i
 function auf(seite){if(AUS||!M||!O)return Promise.resolve(false);return bereit().then(function(){return bossTexte(M.id)}).then(function(){if(kampf())return false;var t0=root.performance.now();karteZu();if(!S){stil();
    var vb=root.AT3VB&&root.AT3VB.karten;if(vb)try{vb.zu()}catch(e){}if(root.L4&&root.L4.karteZu)root.L4.karteZu();var F=el('div');F.id='sbF';F.tabIndex=-1;F.setAttribute('role','dialog');F.setAttribute('aria-modal','true');F.setAttribute('aria-label',t('buch'));
    S={F:F,vorher:D.activeElement,sperre:0,wartet:null,zeigt:'',nr:null,frag:false};D.body.appendChild(F);D.addEventListener('keydown',taste,true);O.pause();F.focus({preventScroll:true})}
-  S.seite=seite&&seite!=='buch'?seite:erste();if(S.seite==='folge')MERK.folge=M.q;if(S.seite==='frage'&&M.frage)MERK.frage=M.q+':'+heute();mal();mess.auf=root.performance.now()-t0;mess.laengster=Math.max(mess.laengster,mess.auf);return true})}
+  S.seite=seite&&seite!=='buch'?seite:erste();if(S.seite==='folge')MERK.folge=M.q;if(S.seite==='frage'&&M.frage)MERK.frage=M.q+':'+heute();if(S.seite==='post'){MERK.post=postKey(M);try{root.localStorage.setItem('at3.bo14',MERK.post)}catch(e){}}mal();mess.auf=root.performance.now()-t0;mess.laengster=Math.max(mess.laengster,mess.auf);return true})}
 function hatBrief(){return !!eigen(M).brief&&kontaktArt(M)==='letter'&&M.st===1}
-function erste(){return M.st===5?'folge':M.frage?'frage':M.st===1||M.st===2&&!M.weg&&MERK.gesehen!==M.q+':'+M.frist?hatBrief()?'brief':'auftritt':'buch'}
+function erste(){return M.st===5?'folge':M.frage?'frage':M.st===1||M.st===2&&!M.weg&&MERK.gesehen!==M.q+':'+M.frist?hatBrief()?'brief':'auftritt':postKey(M)&&MERK.post!==postKey(M)?'post':'buch'}
 function stumm(){if(root.AT3NAH&&S&&S.nah){root.AT3NAH.stopp();S.nah=null}}
 function zu(){var X=S;if(!X)return;stumm();S=null;D.removeEventListener('keydown',taste,true);for(var k in STAND){STAND[k].width=STAND[k].height=0;delete STAND[k]}[].forEach.call(X.F.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.remove();clearTimeout(X.uhr);O.weiter();
  if(M&&(M.st===1||M.st===2))MERK.weg=M.q+':'+M.st;if(X.vorher&&X.vorher.focus)try{X.vorher.focus({preventScroll:true})}catch(e){}UHR=setTimeout(schauen,700)}
@@ -214,7 +218,7 @@ function werSchild(id,klein){var e=NAMEN[id];return dazu(el('div','wer'),el('b',
 function troSchild(id){var x=trophaee(id),c=leinwand(72,72);if(!x)return null;trophaeeMalen(c,id);var e=dazu(el('div','tro'),c,el('span','',x.name),el('em','',x.bonus));return e}
 function mal(){var X=S,alt=X.F.firstChild,rolle=X.F.querySelector('.rolle,.frage'),y=rolle?rolle.scrollTop:0,B=el('div','blatt'),k=X.seite+':'+(X.nr==null?'':X.nr),neu=X.zeigt!==k,A=D.activeElement,wo=!neu&&A&&X.F.contains(A)?[].indexOf.call(X.F.querySelectorAll('button'),A):-1;
  if(neu){X.sperre=Date.now()+(alt?280:0);X.zeigt=k;X.frag=false;stumm()}else if(X.seite==='auftritt'||X.seite==='folge'&&!X.wartet)stumm();
- ({brief:brief,auftritt:auftritt,frage:frage,folge:folge}[X.seite]||buch)(B);if(alt){[].forEach.call(alt.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.replaceChild(B,alt)}else X.F.appendChild(B);
+ ({brief:brief,post:post,auftritt:auftritt,frage:frage,folge:folge}[X.seite]||buch)(B);if(alt){[].forEach.call(alt.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.replaceChild(B,alt)}else X.F.appendChild(B);
  rolle=B.querySelector('.rolle,.frage');if(rolle&&!neu)rolle.scrollTop=y;if(X.los){var f=X.los;X.los=null;f()}if(wo>=0){var L=X.F.querySelectorAll('button');(L[Math.min(wo,L.length-1)]||X.F).focus({preventScroll:true})}else if(neu)X.F.focus({preventScroll:true})}
 function sagen(B){if(S.sagt)B.appendChild(el('p','sagen',S.sagt)).setAttribute('role','status')}
 
@@ -225,6 +229,10 @@ function nahaufnahme(cv,satz,text,id,ku,fertig){var X=S;X.los=function(){X.nah=1
 function brief(B){var X=S,id=X.briefVon||M.id,b=BT[id]&&BT[id].brief,p=el('div','brief'),z=el('div','rolle');if(!b){X.seite='auftritt';return auftritt(B)}
  dazu(p,el('p','von',b.von));b.zeilen.forEach(function(s,i){p.appendChild(el('p',i?'':'erst',s))});dazu(p,dazu(el('div','gruss'),dazu(el('div'),el('p','',b.gruss),el('p','name',b.name)),b.siegel==='knopf'?knopfBild():siegelBild()),b.ps?el('p','ps',b.ps):null);z.appendChild(p);
  dazu(B,kopf(b.titel),z,dazu(el('div','fuss'),klick(el('button','haupt',X.vomBuch?t('buch'):b.knopf),function(){if(X.vomBuch)return zurueck();X.seite='auftritt';mal()})));if(!X.vomBuch&&O.sprich)O.sprich(b.zeilen.join(' '))}
+// BO14: Post mitten in der Quest, gleiches Blatt
+function post(B){var X=S,d=M,b=(eigen(d).post||{})[d.kontakt&&d.kontakt.post],p=el('div','brief'),z=el('div','rolle'),w=werte(d);if(!b){X.seite='buch';return buch(B)}var L=b.zeilen.map(function(s){return fuell(s,w)}).filter(Boolean);
+ dazu(p,el('p','von',b.von));L.forEach(function(s,i){p.appendChild(el('p',i?'':'erst',s))});dazu(p,dazu(el('div','gruss'),dazu(el('div'),el('p','',b.gruss),el('p','name',b.name)),siegelBild()),b.ps?el('p','ps',b.ps):null);z.appendChild(p);
+ dazu(B,kopf(b.titel),z,dazu(el('div','fuss'),klick(el('button','haupt',b.knopf||t('buch')),function(){X.seite='buch';mal()})));if(O.sprich)O.sprich(L.join(' '))}
 // BO11: Crispin siegelt mit einem Knopf
 function knopfBild(){var c=leinwand(48,48,'siegel'),g=c.getContext('2d'),x,y,r;for(y=0;y<48;y++)for(x=0;x<48;x++){r=Math.hypot(x-23.5,y-23.5);if(r<20)R(g,x,y,1,1,r>18.4?'#24140a':r>15?(y<20?'#a98a5c':'#7d5834'):r>13.6?'#4a3220':y<18?'#96764a':'#8a6a40')}
  [[18,18],[28,18],[18,28],[28,28]].forEach(function(p){R(g,p[0]-1,p[1]-1,4,4,'#24140a')});for(x=0;x<11;x++){R(g,18+x,18+x,2,2,'#e8d9b0');R(g,29-x,18+x,2,2,'#cbb891')}return c}
@@ -271,9 +279,9 @@ function preisKarte(id,x){var c=leinwand(96,96);trophaeeMalen(c,id);return dazu(
 
 // ── 4 Letzte Frage (oder früher: „Save him“) ──
 function frage(B){var X=S,d=M,g=d.gefahr;if(!g){X.seite='buch';return buch(B)}var b=el('div','buehne'),c=leinwand(320,208,'gesicht'),f=el('div','frage'),n={name:kurz(g.name)},art=g.was==='tot'||g.was==='verletzt'?g.was:'sonst';mannStand(c,g.pid,1);
- dazu(b,c,dazu(el('div','wer'),el('b','',g.name),el('small','',gefahrText(d)+' '+(g.rest?t('gefahr.in',{zeit:dauer(g.rest)}):t('gefahr.jetzt')))));dazu(f,el('h2','',t(d.frage?'frage.'+art:'frage.frueh',n)),el('p','',t(d.frage?'frage.satz':'frage.frueh.satz')));
+ dazu(b,c,dazu(el('div','wer'),el('b','',g.name),el('small','',gefahrText(d)+' '+(g.rest?t('gefahr.in',{zeit:dauer(g.rest)}):t('gefahr.jetzt')))));var le=g.was!=='verletzt'&&eigen(d).letzte||{},LT=le[d.frage?'jetzt':'frueh']||[];dazu(f,el('h2','',LT[0]&&fuell(LT[0],n)||t(d.frage?'frage.'+art:'frage.frueh',n)),el('p','',LT[1]&&fuell(LT[1],n)||t(d.frage?'frage.satz':'frage.frueh.satz')));
  auswege(d,O.gold(),3).forEach(function(a){var k=dazu(el('button','aus'),el('b','',a.name),el('span','',a.text));k.dataset.aus=a.id;if(a.gold){var p=dazu(el('div','preis'),dazu(el('div'),bildchen('muenze')),el('div','',String(a.gold)));if(a.borg)p.appendChild(el('small','',t('rettung.borg',{n:a.borg})));k.appendChild(p)}f.appendChild(sperren(klick(k,function(){schick('bqRettung',{id:a.id})}),!a.geht||X.wartet))});
- if(d.frage){var l=el('button','lass'+(X.frag?' frag':''),X.frag?t('rettung.nein.sicher'):t('rettung.nein',{was:gefahrText(d)}));l.dataset.aus='0';f.appendChild(sperren(klick(l,function(){if(!X.frag){X.frag=true;X.sperre=Date.now()+350;return mal()}schick('bqRettung',{id:0})}),X.wartet))}sagen(f);dazu(B,kopf(t('buch')),b,f)}
+ if(d.frage){var l=el('button','lass'+(X.frag?' frag':''),X.frag?le.sicher||t('rettung.nein.sicher'):le.lass&&fuell(le.lass,n)||t('rettung.nein',{was:gefahrText(d)}));l.dataset.aus='0';f.appendChild(sperren(klick(l,function(){if(!X.frag){X.frag=true;X.sperre=Date.now()+350;return mal()}schick('bqRettung',{id:0})}),X.wartet))}sagen(f);dazu(B,kopf(t('buch')),b,f)}
 
 // ── 5 Folge ──
 function folge(B){var X=S,d=M;if(d.st!==5){X.seite='buch';return buch(B)}var sieg=d.aus==='sieg'||d.aus==='kerker',e=eigen(d),n=el('div','nah'),cv=leinwand(320,208,'gesicht'),f=el('div','folge'+(sieg?' gut':' solo')),satz=el('p','satz'),x=sieg&&trophaee(d.id),z=d.zugabe,w=werte(d),s=(e.folge||{})[d.aus],text=s&&fuell(s,w)||t('folge.'+d.aus+'.satz');
@@ -291,14 +299,14 @@ function tafel(){if(TAFEL||!TX)return;var T=root.L4MISSION;if(!T||!T.art){TAFEL=
  T.art({id:'debt-book',gruppe:'schulden',gruppenName:t('tafel.gruppe'),knopf:t('tafel.auf'),still:true,name:function(){return t('buch')},text:function(){return M&&M.st===0&&!M.ende?t('tafel.warte',{n:M.fertig.length}):M&&M.nr!=null&&NAMEN[M.id]&&M.st!==1?NAMEN[M.id].name:''},
   bereit:function(){var l=lage(M);return{ja:!!l,rot:l&&l.rot,warum:M&&M.st===0&&!M.ende?'':l?l.text:''}},oeffne:function(){return auf('').then(function(ok){return{ok:!!ok}})}})}
 // Tagesbericht: höchstens zwei Zeilen und der Knopf, nur im Bericht von gestern
-function bericht(R){if(AUS||!M||!TX||!R||heute()-R.t>1)return'';var bt=root.L4BETTLER&&root.L4BETTLER.bericht(M);if(bt)return'<p class="lb2z">'+bt.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>';if(M.st<1||M.st>4)return'';var n={name:kurz(name(M.id)),zeit:dauer(M.rest||0)},L=[M.st===1?t('bericht.kontakt'):t('bericht.offen',n)];if(M.gefahr&&M.st>1)L.push(t('bericht.gefahr',{opfer:M.gefahr.name,zeit:dauer(M.gefahr.rest||0)}));
+function bericht(R){if(AUS||!M||!TX||!R||heute()-R.t>1)return'';var bt=root.L4BETTLER&&root.L4BETTLER.bericht(M);if(bt)return'<p class="lb2z">'+bt.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>';var vb=M.vor>0&&(eigen(M).vorbote||[]);if(vb&&vb[M.vor-1])return'<p class="lb2z">'+vb[M.vor-1].replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>';if(M.st<1||M.st>4)return'';var n={name:kurz(name(M.id)),zeit:dauer(M.rest||0)},L=[M.st===1?t('bericht.kontakt'):t('bericht.offen',n)];if(M.gefahr&&M.st>1)L.push(t('bericht.gefahr',{opfer:M.gefahr.name,zeit:dauer(M.gefahr.rest||0)}));
  return'<h4>'+t('buch')+'</h4>'+L.map(function(s){return'<p class="lb2z">'+s.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>'}).join('')+'<p class="lb2z"><button class="knopf klein" data-sb-auf style="min-height:44px">'+t('bericht.auf')+'</button></p>'}
 D.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-sb-auf]');if(!b)return;if(root.AT3BERICHT)root.AT3BERICHT.zu();auf('')});
 
 // Neue Meldung des Quest-Kerns (Ereignis at3:bossquest)
 // BO11: Bettler vor dem Tor (daten.tor), geladen erst, wenn dort jemand sitzt
 var TOR=null;function tor(d){if(!TOR&&!(d&&d.tor)||!O)return;TOR=TOR||O.skript('bossquest/bettler-tor.js','L4BETTLER');TOR.then(function(){if(root.L4BETTLER)root.L4BETTLER.meld(M,O)}).catch(function(e){TOR=null;console.warn('BO11:',e)})}
-function meld(d,o){if(o)O=o;if(AUS)return;M=d;tor(d);if(d&&d.gefahr)OPFER={pid:d.gefahr.pid,name:d.gefahr.name};if(!d){karteZu();if(S)zu();return}TICK=d.tag*TAG;bereit().then(function(){tafel();if(d.fertig.length)gang();if(S){antwort();if(S)mal()}else schauen()}).catch(function(e){console.warn('BO3:',e)})}
+function meld(d,o){if(o)O=o;if(AUS)return;M=d;tor(d);if(d&&!BT[d.id]&&(d.vor>0||d.kontakt&&d.kontakt.post))bossTexte(d.id).then(schauen);if(d&&d.gefahr)OPFER={pid:d.gefahr.pid,name:d.gefahr.name};if(!d){karteZu();if(S)zu();return}TICK=d.tag*TAG;bereit().then(function(){tafel();if(d.fertig.length)gang();if(S){antwort();if(S)mal()}else schauen()}).catch(function(e){console.warn('BO3:',e)})}
 D.addEventListener('visibilitychange',function(){if(!D.hidden&&M)schauen()});
 API._={CSS:CSS,el:el,dazu:dazu,leinwand:leinwand,zeichen:zeichen,bildchen:bildchen,kontaktBild:kontaktBild,bossStand:bossStand,mannStand:mannStand,/* BO13: Gesicht eines Fremden g */fremdStand:function(c,g){standbild(c,'f'+g.id,function(){return O.nah().then(function(N){return Promise.all([O.anschluss(),N.gesten()])}).then(function(r){return r[0].nahbild({id:'bo13',g:root.AT3GESICHT.knapp(g),gs4:1,t:0,yaw:0,eng:1,ku:'kaserne',mood:'calm'},'',O.v)})})},ortName:ortName,name:name,kurz:kurz,fuell:fuell,heute:heute,ku:function(d){return KU[auftrittArt(d)]},meldung:function(){return M},rein:function(){if(!S)for(var k in STAND){STAND[k].width=STAND[k].height=0;delete STAND[k]}}};
 API.meld=meld;API.auf=auf;API.zu=zu;API.hilf=function(h){for(var k in h)HILF[k]=h[k];if(S)mal()};API.bericht=bericht;API.mess=mess;API.kontaktBild=kontaktBild;API.zustand=function(){return{seite:S?S.seite:'',karte:K&&!K.hidden?K.dataset.was:'',wartet:!!(S&&S.wartet)}};

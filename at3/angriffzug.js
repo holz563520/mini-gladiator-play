@@ -50,7 +50,8 @@ function melde(a,m){if(!a.meld)a.meld=[];m.ang=1;a.meld.push(m);if(a.meld.length
 function imZug(a,id){var A=a.ang;return !!A&&A.zug.some(function(t){return t.ids.indexOf(id)>=0})}
 function FAZ(){return root.AT3FREMDARENA||(typeof module!=='undefined'&&module.exports?require('./fremdarena.js'):null)}      // N18c5a: auch wer zur fremden Arena reist, ist fort
 function FUZ(){return root.AT3FUHREN||(typeof module!=='undefined'&&module.exports?require('./fuhren.js'):null)}      // MV2: auch wer einen Karren zieht, ist fort
-function weg(z,id){var a=z.gla;return !!a&&(imZug(a,id)||!!(a.fa&&FAZ()&&FAZ().weg(z,id))||!!(z.fu&&FUZ()&&FUZ().weg(z,id)))}
+function BQF(z){var B=root.AT3BOSSQUEST||(typeof module!=='undefined'&&module.exports?require('./bossquest.js'):null);return B&&B.fort?B.fort(z):0}      // BO14: auch wer Wims Pfeifen gefolgt ist, ist fort
+function weg(z,id){var a=z.gla;return !!a&&(imZug(a,id)||!!(z.bq&&z.bq.fort&&BQF(z)===+id)||!!(a.fa&&FAZ()&&FAZ().weg(z,id))||!!(z.fu&&FUZ()&&FUZ().weg(z,id)))}
 function imTermin(a,id){var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
 function los(z,ids){var P=PERS(),g=z.per;if(!g)return;ids.forEach(function(id){var c=P.finde(g,id);if(c&&c.auf===A_FORT)P.los(g,c)})}
 function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.ang||(a.ang=neu()),P=PERS();
