@@ -96,7 +96,7 @@ function ortWechsel(c){nahZu();var I=document.getElementById('leuteInhalt');if(I
  var alt={k:O.k,ort:O.ort,kette:O.kette,herr:O.herr,punkt:O.punkt};O.k=c.k;O.ort=c.ort;O.kette=c.kette;O.herr=c.herr;O.punkt=c.punkt;
  return frage({frage:'ort',mitKopf:true}).then(function(a){if(O.k!==c.k)return false;ORT=a.ort;nummern(ORT);Z=zweige(ORT);GEB={};return true},function(x){O.k=alt.k;O.ort=alt.ort;O.kette=alt.kette;O.herr=alt.herr;O.punkt=alt.punkt;throw x})}
 function nahZu(){if(root.AT3NAH)root.AT3NAH.stopp()}   // GS3a
-function zu(){if(EL)EL.hidden=true;nahZu();dwiZu();STAPEL=[];if(root.AT3SPIEL)root.AT3SPIEL.leute=null}
+function zu(){FERTIG++;if(EL)EL.hidden=true;nahZu();dwiZu();STAPEL=[];if(root.AT3SPIEL)root.AT3SPIEL.leute=null}   // FERTIG++ (GK53): was noch lädt, schreibt nicht mehr in das geschlossene Fenster
 function kopfAntwort(){var k=O.kette||[];if(!k.length&&!O.herr)return t('leute.niemand');var L=[];if(O.herr)L.push(O.herr);if(k.length&&O.H)L.push(O.H.ketteText(k,O.t));return t('leute.antwortet',{kette:L.join(', ')})}
 function antw(L){if(!L.length&&!RAUS&&O.kette&&O.kette.length)return ketteHtml(O.herr?[O.herr]:[],O.kette,0);return '<p class="antw">'+e(L.length?t('leute.antwortet',{kette:L.join(' › ')}):kopfAntwort())+'</p>'}
 // N9d: „Answers to“ mit antippbaren Herrschaften (vor = Texte davor, K = Kette als info, ab = erste gezeigte Einheit)

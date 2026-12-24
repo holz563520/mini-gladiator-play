@@ -2,6 +2,7 @@
 // „World“ schließt alles, stellt den Rang auf „Auto“ und fliegt zum ganzen Globus: von überall ein Tipp zum Ausgangspunkt. „World map“ steht im Ludus neben dem Menü, dort liegt nie eine Karte darunter.
 // Tastatur: Pfeile schieben, + und − eine Stufe (auch über 1/16 hinaus), Pos1 = World, F oder / = Find, mit Tab auf die Karte zeigt ein Fadenkreuz die Mitte, Enter tippt dort. Felder, Leiste und Listen behalten ihre eigenen Tasten.
 // Räumt auf: Der Zoomtext des Spiels klappt nicht mehr als Karte vor die Leiste, und die Auskunft zu einem Stück Land geht zu, wenn man selbst weiterzoomt (Städte, Reisende und Fenster bleiben).
+// „The Pecking Order“ hat auf der Karte nur noch das × der Karte zum Schließen; „Close“ daneben fällt weg, „Back“ erscheint erst, wenn es etwas zurückzugehen gibt (GK53).
 // Greift nur über öffentliche Stellen zu (AT3SPIEL.karte(), AT3VB, k.bedienung, k.leiste, k.reiche). Viermal je Sekunde ein Blick auf die Kamera, sonst Arbeit nur beim Tippen. Nichts im Spielstand. Notausschalter ?gk54=0. Besitzer: GK54.
 GK.teil('finden', K => {
   const VB = window.AT3VB, H = document.documentElement, karte = () => window.AT3SPIEL?.karte?.(); if (!GK.schalter(54) || K.o.rahmen || !window.AT3SPIEL || !VB?.an || !VB.vb2) return {};
@@ -15,6 +16,8 @@ html:not([data-vbsicht=welt]) .gk-finden,html:is(.vbWahl,.vbBlatt,.wkAn,.gkLeist
 @media(max-width:760px){.gk-finden{left:8px}.gk-finden p{flex:1;max-width:none}html[data-vbsicht=welt] .gk-linsen :is(.blatt,.schild){margin-bottom:54px}}
 #gkWeltKnopf{position:fixed;z-index:44;top:max(8px,env(safe-area-inset-top));left:calc(max(8px,env(safe-area-inset-left)) + 56px);min-height:48px;margin:0}
 html:not([data-vbsicht=ludus]) #gkWeltKnopf,html:is(.hm,.gmvoll,.gm7voll,.vbWahl) #gkWeltKnopf,#gkWeltKnopf[hidden]{display:none}
+html.vb3b.vbBlatt[data-vbsicht=welt] #leute :is(#leuteZu,#leuteZurueck:disabled){display:none}
+html.vb3b[data-vbsicht=welt] #leute .kopf{flex-wrap:wrap}html.vb3b[data-vbsicht=welt] #leute .kopf button{white-space:nowrap}
 #gkWelt canvas:focus{outline:none}#gkWelt canvas:focus-visible{outline:4px solid #ffd24c;outline-offset:-4px}`; document.head.append(stil);
   const el = document.createElement('div'); el.className = 'gk-finden'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Map zoom');
   el.innerHTML = '<p><b></b><i></i></p><button type="button" class="knopf" data-f="raus" aria-label="Zoom out">−</button><button type="button" class="knopf" data-f="rein" aria-label="Zoom in">+</button><button type="button" class="knopf" data-f="welt" aria-label="Close everything and show the whole world">World</button>'; document.body.append(el);

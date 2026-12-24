@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: Stadt antippen auf der Globuskarte (Phase GK, GK44): Die Stadtkarte des Spiels bekommt auf jeder Stufe den Knopf „Go there“. Er fliegt in einem Zug bis in das Stadtbild
+// WAS DIE DATEI TUT: Stadt antippen auf der Globuskarte (Phase GK, GK44): Die Stadtkarte des Spiels bekommt auf jeder Stufe den Knopf „See it up close“. Er fliegt in einem Zug bis in das Stadtbild
 // (½, stadt/karte.js); dort steht „Back to the map“ und fliegt genauso zurück, dorthin, wo man war.
 // Eine Fahrt über zwei Karten: GK (bis 1/16, danach vergrößert) liegt immer unten und ist nie leer. Die Karte des Spiels (weltCv) steht vom ersten Augenblick an unsichtbar am Ziel und lädt 1/8, 1/4 und ½ samt
 // Stadtbild; ab 1/8 blendet sie sich ein, mitgezogen und vergrößert (nur CSS), damit beide Punkt auf Punkt liegen. Ist noch nicht alles da, wird die Fahrt kurz vor 1/8 weich langsamer (höchstens WARTE ms).
@@ -76,18 +76,19 @@ GK.teil('stadtkarte', K => {
 
   K.hoere(window, 'pointerup', e => { if (e.target?.id === 'gkZurueck') e.stopPropagation() }, true);      // vollbild-weltkarten.js hielte das sonst für ein Antippen der Karte und zeigte den Maßstab als Textkarte
 
-  // ── Knöpfe ── „Go there“ auf der Stadtkarte des Spiels, „Back to the map“ nach der Ankunft
+  // ── Knöpfe ── „See it up close“ (bis GK53 „Go there“, das klang nach Hinreisen) auf der Stadtkarte des Spiels, „Back to the map“ nach der Ankunft
+  const HIN = 'See it up close';
   function knopfWeg() { knopf?.remove(); knopf = null }
   function knopfZeigen() { knopfWeg(); const b = knopf = document.createElement('button'); b.type = 'button'; b.id = 'gkZurueck'; b.className = 'knopf'; b.textContent = 'Back to the map'; b.onclick = zurueck; document.body.append(b) }
   function knopfPruefen() { const c = karte()?.kamera(), h = ort; if (!welt() || !c || c.globus || c.lod > 2 || !h || Math.hypot(um(c.x / ZF - h.x + 300) - 300, c.y / ZF - h.y) > .25) { knopfWeg(); herkunft = null } }
   const gehe = nr => { const o = K.erde?.orte[nr], KA = karte(); if (!o || !KA || f) return; const G = haken(), c = KA.kamera(); herkunft = G?.sicht ? { x: k.x, y: k.y, z: k.z } : { x: c.x / ZF, y: c.y / ZF, lod: c.lod }; ort = { x: o[3], y: o[4] }; window.AT3VB?.blatt?.(false); if (hin(o[3], o[4], 1) && f) f.k = nr; else if (RUHIG) knopfZeigen() };
   const hier = o => { const c = karte()?.kamera(); return c && !c.globus && c.lod <= 1 && Math.hypot(um(c.x / ZF - o[3] + 300) - 300, c.y / ZF - o[4]) < .06 };
   const karteNeu = () => { const el = $('karte'), nr = window.AT3SPIEL?.stadtKarte?.k, o = K.erde?.orte[nr], b0 = $('leuteKnopf'); if (!o || $('gkHin') || !(window.AT3SPIEL.angetippt || '').startsWith('stadt:') || el.firstElementChild?.textContent !== window.AT3SPIEL.stadtKarte.name || hier(o)) return;
-    const b = document.createElement('button'); b.type = 'button'; b.id = 'gkHin'; b.className = 'knopf klein'; b.style.cssText = 'min-height:44px;margin-right:8px'; b.textContent = 'Go there'; b.onclick = () => gehe(nr); if (b0 && b0.parentNode === el) b0.before(b); else el.append(document.createElement('br'), b) };
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'gkHin'; b.className = 'knopf klein'; b.style.cssText = 'min-height:44px;margin-right:8px'; b.textContent = HIN; b.onclick = () => gehe(nr); if (b0 && b0.parentNode === el) b0.before(b); else el.append(document.createElement('br'), b) };
   // VB3b erkennt ein neues Antippen nur an weltCv, nicht an der Globuskarte: Ein offenes Fenster (Pecking Order …) bliebe vor der neuen Stadtkarte stehen. Darum hier zuerst zu; der Tipp geht danach normal weiter.
   GK.tipp('stadtFenster', 210, q => { if (q === K && window.AT3VB?.blatt?.() && AT3VB.weltkarten?.offen().some(i => !['karte', 'weltInfo', 'nahKarte'].includes(i))) AT3VB.blatt(false); return false });
   // Ab 1/8 öffnet ein Tipp in die Stadt gleich „The Pecking Order“ (Haus oder Person): Dort steht der Knopf oben neben „Back“
-  const fensterNeu = () => { const nr = window.AT3SPIEL?.leute?.k, o = K.erde?.orte[nr], z = $('leuteZurueck'); let b = $('gkHinL'); if (!z || !o || hier(o)) { b?.remove(); return } if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'gkHinL'; b.className = 'knopf klein'; b.style.cssText = 'min-height:44px;margin-right:4px'; b.textContent = 'Go there'; z.before(b) } b.onclick = () => gehe(nr) };
+  const fensterNeu = () => { const nr = window.AT3SPIEL?.leute?.k, o = K.erde?.orte[nr], z = $('leuteZurueck'); let b = $('gkHinL'); if (!z || !o || hier(o)) { b?.remove(); return } if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'gkHinL'; b.className = 'knopf klein'; b.style.cssText = 'min-height:44px;margin-right:4px'; b.textContent = HIN; z.before(b) } b.onclick = () => gehe(nr) };
   const wache = new MutationObserver(karteNeu), wacheL = new MutationObserver(fensterNeu), wacheF = new MutationObserver(() => { const q = $('leutePfad'); if (q) { wacheF.disconnect(); wacheL.observe(q, { childList: true }); fensterNeu() } });
   wache.observe($('karte'), { childList: true }); if ($('leutePfad')) wacheL.observe($('leutePfad'), { childList: true }); else if ($('feld')) wacheF.observe($('feld').parentNode, { childList: true });
   return { hin, gehe, zurueck, halt, faehrt: () => !!f, stand: () => f && { s: f.s / f.B.S, z: k.z, deck: f.deck, frei: f.frei, warte: f.warte, lade: f.lade, weg: f.weg?.map(w => w.st).join(), stand: { ...f.stand } }, mess: M, welt() { knopfWeg(); herkunft = null }, aus() { wache.disconnect(); wacheL.disconnect(); wacheF.disconnect(); $('gkHinL')?.remove(); knopfWeg(); ende(); stil.remove(); $('gkHin')?.remove() } } });

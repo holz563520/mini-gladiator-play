@@ -9,7 +9,7 @@
 "clear": "Clear all",
 "clearLabel": "Switch all lights off",
 "back": "Back",
-"go": "Go there", "open": "Open", "plunder": "Plunder", "near": "Nearest", "nearLabel": "Fly to the nearest lit outpost", "richtung": "{r} of {ort}", "himmel": ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"],
+"go": "Show on map", "open": "Open", "plunder": "Plunder", "near": "Nearest", "nearLabel": "Fly to the nearest lit outpost", "richtung": "{r} of {ort}", "sitz": "the seat itself", "himmel": ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"],
 "leer": "Type a name. The scribes know everyone who still pays taxes.",
 "eigen": "Your places",
 "ludus": "Your Ludus",
