@@ -20,7 +20,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='9b857f1d', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='785c6500', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 var ORT=location.search||'', FEST=!/[?&]seedwahl=1\b/.test(ORT)&&(/[?&]vb4=1\b/.test(ORT)||!(/[?&]vb4?=0\b/.test(ORT)||navigator.webdriver)), BASIS=((document.currentScript&&document.currentScript.src)||'').replace(/[^/?#]*([?#].*)?$/,''), KARTE_P=null;
 // Die feste Karte: einmal geholt, nach einem Fehler beim nächsten Antippen noch einmal
@@ -181,7 +181,7 @@ function anschliessen(a,kern,extra0,anzeigen){
  setInterval(function(){if(!wartet&&!S.laeuft&&noetig()&&Date.now()-versuch>=ABSTAND){wartet=true;leer(function(){wartet=false;speichern()})}},1000);
  function weg(){if(noetig())speichern()}
  addEventListener('pagehide',weg);document.addEventListener('visibilitychange',function(){if(document.hidden)weg()});
- S.beenden=function(){return(noetig()||!S.mal?speichern():Promise.resolve()).then(function(){if(S.fehler)return false;location.href=location.pathname;return true})};
+ S.beenden=function(){return(noetig()||!S.mal?speichern():Promise.resolve()).then(function(){if(S.fehler)return false;location.href=location.pathname+(window.AT3PRUEF?'?'+window.AT3PRUEF.frage:'')/* Prüfseite: in der Probe bleiben */;return true})};
  return S}
 
 window.AT3SPIELSTAND={start:start,ludusTeile:ludusTeile,untenLage:untenLage,tutStand:tutStand,vorspiel:vorspiel,rueckblende:rueckblende,anschliessen:anschliessen,laden:laden,schreiben:schreiben,loeschen:loeschen,koepfe:koepfe,belegte:belegte,seedAus:seedAus,pruefsumme:pruefsumme,SCHEMA:SCHEMA,WELT:WELT,DB:DB};

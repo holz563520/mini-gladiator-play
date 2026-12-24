@@ -1,0 +1,114 @@
+// WAS DIE DATEI TUT: Die Punkte der Prüfseite (at3/pruefen.html). Je Punkt: worauf achten, welche Fahrplan-Schritte er abdeckt, womit er startet und wie der Fahrer (start.js) dort hinkommt.
+//  id · titel · achte (ein Satz) · schritte (Kennungen aus den Fahrplänen) · halt (was darauf wartet, steht dann ganz oben) · stand 'tag' | 'nacht' | 'leer' (fertiger Probespielstand, ohne = keiner nötig)
+//  seite (ohne = at3/index.html) · frage (Zusatz in der Adresse) · vor(daten, kopf) ändert den Probespielstand vor dem Laden · los(H, W, D) fährt an die Stelle · dann (Hinweis im Knopf „Probe“) · selbst (falls es nicht klappt)
+// Neuer Punkt: hier eintragen, dann tests/at3-pruefen.cjs. Ist ein Punkt abgenommen, Zeile löschen oder „frei“ setzen. Der Test sucht in allen Fahrplänen, was auf Thomas wartet, und meldet, was hier fehlt.
+(function(){
+'use strict';
+var ohneTutorials=function(d){d.spiel.l4t=['erste-schritte','sklavenmarkt'];if(d.spiel.l4u){delete d.spiel.l4u['kh-intro'];delete d.spiel.l4u['th-intro']}};
+var G=[
+{name:'Das hält andere Schritte auf',punkte:[
+ {id:'odo',titel:'Boss Odo',schritte:['BO0','BO1','BO2','BO3','BO4a','BO4b','BO10'],halt:'Darauf warten die neun nächsten Bosse (BO11 bis BO19).',stand:'tag',
+  achte:'Spiel Odo einmal durch und achte darauf, ob du bei jedem Schritt weißt, was zu tun ist, und ob die Texte lustig sind.',dann:'Antworte auf den Brief, dann such dir im Schuldenbuch einen der drei Wege aus.',selbst:'Missionstafel am Tor, „The Debt Book“, „Send for the next one“.',
+  los:function(H,W){return H.bis(function(){return H.kern().zustand.bossquest&&W.AT3SCHULDENBUCH}).then(function(){H.kern().befehl('bqRuf',{q:H.kern().zustand.bossquest.q});return H.bis(function(){return W.AT3SCHULDENBUCH.zustand().karte==='kontakt'},60)})}},
+ {id:'blasen',titel:'Neue Sprechblasen',schritte:['SPR1'],halt:'Darauf warten die neuen Blasen in Tutorials, Rufen und Gesprächen (ab SPR3a).',seite:'sprechblase-probe.html',
+  achte:'Schau, ob du jede Blase gut lesen kannst, ob der Zipfel am Sprecher bleibt und ob es beim Wischen ruckelt.',dann:'Die Vorführung läuft von selbst. ☰ links oben öffnet Tonlagen, Nacht und Kamerafahrt.',selbst:'☰ antippen, dann „Vorführung“.',
+  los:function(H,W,D){return H.bis(function(){var l=D.getElementById('laden');return W.L4BLASE&&(!l||!l.getClientRects().length)},120).then(function(){return H.w(600)}).then(function(){D.getElementById('los').click()})}},
+ {id:'weltkarte',titel:'Neue Weltkarte',schritte:['GK18','GK19','GK20','GK21','GK22','GK24','GK30b','GK33','GK34','GK40','GK41','GK42','GK43','GK44','GK45','GK46','GK47','GK48','GK49','GK50','GK51','GK52','GK53a','GK53b','GK54','GK55','GK56'],halt:'Mit deinem „Passt“ darf sie für alle eingeschaltet werden (GK53b).',stand:'tag',frage:'gk=1',
+  achte:'Wisch und zoome vom Globus bis ins Gras und achte darauf, ob es flüssig läuft, das Handy kühl bleibt und du dich zurechtfindest.',dann:'Tipp auf ein Land, dann „Who rules“. „Find“ sucht Orte.',selbst:'☰, dann die Weltkarte.',
+  los:function(H){return H.welt().then(function(){return H.w(2500)})}},
+ {id:'stuerze',titel:'Hinfallen mit Gewicht',schritte:['FS11'],halt:'Darauf warten alle weiteren Stürze (FS12 bis FS15) und der Boxkampf.',seite:'pruefen/kampf.html',frage:'kampf=sturz&fs=1',
+  achte:'Achte darauf, ob ein Getroffener schwer und natürlich nach hinten fällt: erst langsam, dann schnell, mit nachschlagenden Beinen.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
+ {id:'schwerter',titel:'Neue Schwertschläge',schritte:['FS20'],halt:'Darauf warten die Schläge aller anderen Waffen (FS21 bis FS26).',seite:'pruefen/kampf.html',frage:'kampf=schwert&fs=1',
+  achte:'Achte darauf, ob Hieb, Stich und Drehschlag Kraft haben, flüssig ineinander übergehen und die Klinge trifft.',dann:'Gladius mit Schild und Langschwert ohne Schild. Mit „Zoom“ kommst du näher heran.'},
+ {id:'boxring',titel:'Boxring',schritte:['FS41'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=ring&fs=1',
+  achte:'Schau, ob die Seile vor und hinter den Boxern richtig liegen und dir Ring, Ecken und Publikum gefallen.',dann:'Die beiden kämpfen noch mit den alten Schlägen, das ändert erst FS42.'}
+]},
+{name:'Neues Spiel',punkte:[
+ {id:'hauptmenue',titel:'Hauptmenü',schritte:['HM6a','HM6b1','HM6b2','HM6c','HM6d'],stand:'leer',
+  achte:'Lass das Menü zwei Minuten laufen und achte auf Lieder, Leute, Kamera und darauf, dass niemand mehr zittert oder hängen bleibt.',dann:'Einmal auf den Platz tippen, dann kommt der Ton.',los:function(H,W,D){return H.da('#hmMenu [data-m=neu]',60)}},
+ {id:'neuesspiel',titel:'Neues Spiel bis zum ersten Kampf',schritte:['VB4','VB6','VB7','VB8','VB9'],stand:'leer',
+  achte:'Spiel vom Lanista über den Film bis zum ersten Kampf und achte darauf, ob du immer weißt, was als Nächstes kommt.',dann:'Such dir einen Lanista aus. Drehen, schließen und wieder laden ist erlaubt.',selbst:'„New game“ antippen und einen Platz wählen.',
+  los:function(H){return H.tipp('#hmMenu [data-m=neu]',60).then(function(){return H.tipp('[data-s="1"]',20)}).then(function(){return H.tipp('[data-x="1"]',20)})}},
+ {id:'tutorials',titel:'Erklärungen an jedem Gebäude',schritte:['SL10','SL11','SL12','SL13','SL14','SL15','SL16','SL17','SL18'],stand:'tag',
+  achte:'Tipp nacheinander Gebäude an: Es soll immer nur eine Erklärung kommen, gut lesbar und beim zweiten Mal keine mehr.',dann:'Fang mit der Schmiede oben an, dann Bogner, Keller, Beastrium, Medicus, Hühnerfrau und Tor.',vor:ohneTutorials,
+  los:function(H){return H.ort('forge')}}
+]},
+{name:'Kämpfe und Arenen',punkte:[
+ {id:'arenen',titel:'Fremde Arenen und Hausregeln',schritte:['AP8b','AP10','AP12'],stand:'tag',
+  achte:'Wähl Mann und Arena und achte darauf, ob du Hausregel, Chance und Preis sofort verstehst.',dann:'„All“ zeigt alle Arenen. Ein Bote mit einer Herausforderung kommt erst nach einigen Spieltagen.',selbst:'Tor antippen, dann „Away Fixture“.',
+  los:function(H,W){W.L4MISSION.go('foreign-arena');return H.da('#awF .haupt',60)}},
+ {id:'turnier',titel:'Turniere',schritte:['TR3','TR4','TR5','TR6','NG7'],stand:'tag',
+  achte:'Schau dir das Schild und die Anmeldung an und achte darauf, ob Gegner, Preis und Gefahr klar und fair wirken.',dann:'Das Turnier ist in zwei Spieltagen. Du kannst dich gleich anmelden.',selbst:'Das Schild am Tor antippen.',
+  los:function(H,W){return H.bis(function(){return W.AT3ARENATURNIERUI},60).then(function(){return H.w(1200)}).then(function(){W.AT3ARENATURNIERUI.auf();return H.da('#trF',30)})}},
+ {id:'rennen',titel:'Neues Rennen',schritte:['RN4','RN5','RN6','RN7','RN8','RN9','RN10','RN11','RN12'],seite:'pruefen/kampf.html',frage:'kampf=rennen',
+  achte:'Sechs gegen sechs: Achte auf rutschende Füße, Waffen, die durch den Körper gehen, und darauf, ob es flüssig bleibt.',dann:'Mit „Zoom“ kommst du näher heran.'},
+ {id:'sand',titel:'Sand in der Arena',schritte:['KP8'],seite:'pruefen/kampf.html',frage:'kampf=sand',
+  achte:'Schau, ob der Sand mit seinen Spuren und Wellen echt aussieht und die Kämpfer gut zu erkennen bleiben.',dann:'„Neuer Kampf“ zeigt der Reihe nach drei verschiedene Arenen.'},
+ {id:'kampfkarten',titel:'Kampfkarten in der Landschaft',schritte:['KF6','KF7','KF8','KF9','KF10','KF11','KF12','KF13','KF14','KF15','KF16','KF17','KF18','KF19b','KF20'],seite:'wegplatz-probe.html',
+  achte:'Sieh dir Kämpfe in mehreren Landschaften an und achte darauf, ob jede Karte eigen wirkt und du die Kämpfer gut siehst.',dann:'Nach dem Kampf wählst du eine andere Stelle und Tageszeit und tippst auf „Echten Kampf ansehen“.',los:function(H,W,D){return H.bis(function(){return/Bildkern/.test(D.getElementById('aus').textContent)},60).then(function(){return H.tipp('#ansehen',60)}).then(function(){return H.bis(function(){return D.querySelector('#at3Kampffenster')},60)})}}
+]},
+{name:'Überfall und Nachtarbeit',punkte:[
+ {id:'raetsel',titel:'Rätsel der Bosse',schritte:['BO5'],seite:'raetsel-probe.html',achte:'Löse von jeder Art ein Rätsel und achte darauf, ob du ohne Erklärung verstehst, was zu tun ist.',dann:'Sechs Arten stehen zur Wahl. „Neu“ macht ein neues Rätsel.',los:function(H,W,D){return H.bis(function(){return/Bereit/.test(D.getElementById('aus').textContent)},60).then(function(){return H.tipp('#arten button',20)})}},
+ {id:'betriebe',titel:'Überfall auf Betriebe',schritte:['RZ9','RZ17','RZ18','RZ19','RZ20','RZ21','RZ22','RZ23','RZ25','RZ28','RZ29','RZ30','RZ31','RZ32','RZ33','RZ34','RZ35','RZ36','RZ37','RZ38','RZ39'],seite:'betriebplatz-probe.html',
+  achte:'Blättere durch die 28 Betriebe und achte darauf, ob jeder Ort sofort zu erkennen ist und die Witze sitzen.',dann:'„Nächster Betrieb“ blättert weiter, „Kampf“ startet einen Überfall.'},
+ {id:'wachen',titel:'Bewachung und Siegchance beim Überfall',schritte:['RZ40','NG9','NG6'],stand:'tag',
+  achte:'Such dir ein Ziel aus und achte darauf, ob Wachen, Totenköpfe und Siegchance zusammenpassen.',dann:'Tipp ein Ziel an und schau durchs Fernrohr.',selbst:'Tor antippen, dann „Raid an Outpost“.',
+  los:function(H,W){W.L4MISSION.go('raid-outpost');return H.w(4000)}},
+ {id:'hinterhalt',titel:'Hinterhalt an der Straße',schritte:['WL10','WL11','WL12','WL13'],stand:'tag',
+  achte:'Leg eine Bande an eine Straße und achte darauf, ob Auswahl und Weg dorthin verständlich sind.',dann:'Tipp eine Straße an.',selbst:'Tor antippen, dann „Set an Ambush“.',
+  los:function(H,W){W.L4MISSION.go('set-ambush');return H.w(4000)}},
+ {id:'nacht',titel:'Nachtarbeit im Haus',schritte:['NA9b','NA12','NA13','NA14','NA14b','NA18a','NA18b','NA18c','NA18d'],seite:'nachthaus-probe.html',
+  achte:'Spiel einen Einbruch und achte darauf, ob du Gehör, Uhr und Chancen verstehst und ob es spannend ist.',dann:'„Automatik“ zeigt eine Nacht ohne dein Zutun.',selbst:'Haus und Trupp wählen, dann starten.',
+  los:function(H,W,D){return H.tipp('#los',60)}}
+]},
+{name:'Gladiatoren und Waffen',punkte:[
+ {id:'maenner',titel:'Gladiatormenüs',schritte:['GM1','GM2','GM3','GM4','GM5','GM6','GM7','GM8','GM9'],stand:'tag',
+  achte:'Öffne einen Mann, blättere durch seine Seiten und achte darauf, ob du alles findest und jeder Knopf gut zu treffen ist.',dann:'Tipp einen Mann an. „Numerius“ regelt, was von selbst passiert.',selbst:'☰, dann „The Men“.',
+  los:function(H,W){return H.bis(function(){return W.AT3MEN&&W.AT3MEN.da()},60).then(function(){W.AT3MEN.auf()})}},
+ {id:'waffenbuch',titel:'Neue Waffen und besondere Stücke',schritte:['NG5','NG6','NG8','WS10'],stand:'tag',
+  achte:'Blättere durch das Waffenbuch und achte darauf, ob Namen, Bilder und Seltenheit gefallen und gut lesbar sind.',dann:'Tipp ein Stück an.',selbst:'Waffenkammer unter Tage, Buch auf dem Pult.',
+  los:function(H,W){return H.unten('waffenkammer').then(function(){return H.bis(function(){return W.AT3WAFFENLISTE&&W.AT3WAFFENLISTE.bereit()},60)}).then(function(){return H.w(900)}).then(function(){W.AT3WAFFENLISTE.buch()})}},
+ {id:'guertel',titel:'Gürtel',schritte:['GU3','GU4','GU5','GU6','GU7','GU8','GU9','GU10'],stand:'tag',
+  achte:'Leg einem Mann einen Gürtel an und achte darauf, ob du ihn an der Figur siehst und die Werte verstehst.',dann:'Unter „Gear“ steht der Gürtel als eigenes Feld.',selbst:'☰, „The Men“, einen Mann antippen, „Gear“.',
+  los:function(H,W,D){return H.bis(function(){return W.AT3MANN&&W.AT3MEN&&W.AT3MEN.da()},60).then(function(){W.AT3MANN.auf(+Object.keys(W.AT3SPIEL.glad.per)[0]);return H.tipp('#gm [data-gm=seite][data-w=gear]',30)}).then(function(){return H.bis(function(){return[].filter.call(D.querySelectorAll('#gm button'),function(b){return b.textContent.trim()==='Belt'&&b.getClientRects().length})[0]},30)}).then(function(b){b.click()})}}
+]},
+{name:'Rund um den Ludus',punkte:[
+ {id:'kerker',titel:'Gefängnis der Bosse',schritte:['BG1','BG2','BG4','BG5b','BG5c','BG6','BG7','BG8','BG9','BG10'],stand:'tag',
+  achte:'Besuch die Zellen, rede mit einem Boss und achte darauf, ob die Sprüche passen und nichts zu klein ist.',dann:'Tipp eine Zelle an. Einen Boss kannst du zu den Barden an den Pfahl schicken.',selbst:'Unter Tage, „The Dungeon“.',los:function(H){return H.unten('kerker')}},
+ {id:'medicus',titel:'Krankenhaus',schritte:['KH11'],stand:'tag',achte:'Geh durch die Stockwerke und achte darauf, ob Betten, Behandlung und Preise klar sind und es flüssig läuft.',vor:function(d){(d.spiel.l4u||(d.spiel.l4u={}))['kh-intro']=[['s',10,0,0]]},dann:'Die Knöpfe unten führen in die anderen Stockwerke.',selbst:'Medicus antippen.',los:function(H){return H.unten('krankenhaus')}},
+ {id:'markt',titel:'Markt vor dem Tor',schritte:['MF1','MV10','ML6','ML7'],stand:'tag',
+  achte:'Wisch und zoome über den Markt und achte darauf, ob es flüssig bleibt und Händler, Maler und Kunden echt wirken.',dann:'Tipp Stände, Staffeleien und Karren an.',los:function(H){return H.blick(860,1700,.6)}},
+ {id:'karten',titel:'Karten statt Kästen',schritte:['VB3','VB3a','VB3b','VB3c'],stand:'tag',achte:'Tipp Stände, Gebäude und Leute an und achte darauf, ob jede Karte gut lesbar ist und mit einem Tipp wieder zugeht.',dann:'Im ☰ kommst du auf die Weltkarte, auch dort öffnen sich Karten.',los:function(H,W){return H.ort('market-stall',1)}},
+ {id:'diebe',titel:'Taschendiebe und Fundbüro',schritte:['TD5','TD6','TD8'],stand:'tag',
+  achte:'Sieh den beiden Dieben fünf Minuten zu und achte darauf, ob Griff, Flucht und Versteck gut zu erkennen sind.',dann:'Tipp das Fundbüro an, um ihre Anweisung zu ändern.',los:function(H){return H.blick(700,1680,1)}},
+ {id:'ludus',titel:'Gebäude bei Tag und Nacht',schritte:['GB14'],stand:'nacht',achte:'Schau dir den Hof bei Nacht an und achte auf Lichter, Schilder und Bewegung an den Gebäuden.',dann:'Die Zeit läuft weiter bis zum Morgen. Im ☰ kannst du sie schneller stellen.',los:function(H){return H.blick(800,900,.55)}},
+ {id:'bericht',titel:'Missionstafel und kleine Menüfehler',schritte:[],stand:'tag',achte:'Öffne Tafel und Tagesbericht und achte darauf, ob Namen und Bilder vollständig sind.',dann:'Der nächste Tagesbericht kommt um Mitternacht.',los:function(H,W){return H.ort('mission-board').then(function(){W.L4MISSION.tafel('mission-board')})}}
+]},
+{name:'Tiere',punkte:[
+ {id:'huehner',titel:'Hühnerbuch',schritte:['CE6','CE6a','CE6b1','CE6b2','CE6c','CE7'],stand:'tag',achte:'Blättere durch die Hähne und achte darauf, ob Bilder und Fakten gefallen und gut lesbar sind.',dann:'Oben wechselst du zu den anderen Tieren.',selbst:'Tafel vor dem Beastrium antippen, Reiter „The Coop“.',
+  los:function(H,W){return H.bis(function(){return W.L4ALBUM},60).then(function(){W.L4ALBUM.auf({});return H.tipp('[data-ce4=klasse][data-id=hahn]',40)})}},
+ {id:'training',titel:'Tiertraining in der Sandgrube',schritte:['BT2','BT3','BT4','BT5','BT6','BT7','BT8'],stand:'tag',achte:'Schau einem Übungskampf zu und achte darauf, ob Placida, Tiere und Tafel gut zu erkennen sind.',dann:'„Watch“ zeigt den Kampf groß.',selbst:'Beastrium, dann das Tor am Ende des unteren Gangs.',los:function(H){return H.unten('tiergrube')}},
+ {id:'tierfang',titel:'Tiere suchen und fangen',schritte:['TF11','TF13'],stand:'tag',achte:'Schick einen Suchtrupp los und achte darauf, ob der Anfang jetzt leicht genug und die Auswahl klar ist.',dann:'Fang mit Hunden oder Wölfen an. Achtung: Im echten neuen Spiel ist die Suche gerade gesperrt („No kennels yet“), der Fehler ist gemeldet. In dieser Probe geht sie.',selbst:'Tor antippen, dann „Search the Wilds“.',los:function(H,W){return H.bis(function(){return W.AT3SPIEL.glad.zwinger},40).then(function(){W.L4MISSION.go('search-wilds');return H.w(4000)})},
+  // Fund 24.12.2026: Auf der festen Startkarte findet zgPlatz (gladiatoren.js) keinen Platz für den Zwinger (zg null, zgv 10), „Search the Wilds“ sagt dort „No kennels yet“. In der Probe steht er darum fest neben dem Startplatz
+  vor:function(d){var a=d.kern.gla;if(!a.zg)a.zg=[a.sx-10,a.sy+1]}},
+ {id:'hunde',titel:'Neue Hunderassen',schritte:['HD3','HD4','HD5','HD6','HD7','HD8','HD9','HD10'],stand:'tag',achte:'Blättere durch die Hunde und achte darauf, ob du jede Rasse erkennst und sie schön aussieht.',dann:'Neu sind Pyrenäenhund bis Bergamasco, 32 Rassen.',selbst:'Tafel vor dem Beastrium antippen, Hunde.',los:function(H,W){return H.bis(function(){return W.L4ALBUM},60).then(function(){W.L4ALBUM.auf({});return H.tipp('[data-ce4=klasse][data-id=hund]',40)})}},
+ {id:'stiere',titel:'Stiere im Kampf',schritte:['ST20b','ST20c'],seite:'../stier-kampf.html',achte:'Achte beim Aufspießen und Umrennen darauf, ob Mann und Stier richtig vor- und hintereinander liegen.',dann:'Rasse und Form wählst du über dem Bild, dann „Neuer Kampf“.',los:function(H,W,D){return H.tipp('#go',60).then(function(){return H.w(500)}).then(function(){var c=D.querySelector('canvas');if(c)c.scrollIntoView({block:'start'})})}}
+]},
+{name:'Die Barden',punkte:[
+ {id:'lieder',titel:'Neue Lieder anhören',schritte:['BD17','BD18','BD18b','BD21','BD25a','BD27'],seite:'barde/probe.html',achte:'Hör in die neuen Lieder hinein und schreib auf, welche zu laut, zu leise oder nicht lustig sind.',dann:'Neu sind Shantys, Tierlieder, Mönche, Dudelsack und Maultrommel, Hip-Hop und der Rübenprophet.',
+  los:function(H,W,D){return H.bis(function(){return D.getElementById('seefahrt')},60).then(function(e){return H.w(800).then(function(){e.scrollIntoView();W.scrollBy(0,-70)})})}},
+ {id:'barden',titel:'Barden im Spiel',schritte:['BD7','BD9','BD14','BD25b','BD25c','BD26'],stand:'tag',achte:'Lass sie eine Weile nebenbei spielen und achte darauf, ob etwas nervt, sich wiederholt oder ruckelt.',dann:'Tipp die Barden an und schalt „Voice“ im ☰ ein.',los:function(H,W){return H.ort('bard-pot',1.6)}}
+]},
+{name:'Welt',punkte:[
+ {id:'staedte',titel:'Große Städte auf der Karte',schritte:['SD5b','SD6','SD7','SD9'],stand:'tag',achte:'Achte darauf, wie lange die Stadt zum Zeichnen braucht, ob etwas leer bleibt und ob das Wischen flüssig ist.',dann:'Tipp ein Haus an, dann „Show home“ oder „Show work“.',
+  los:function(H,W){return H.welt().then(function(){W.AT3SPIEL.karte().geh(177396.5,128339.5,0);return H.w(3000)})}},
+ {id:'himmel',titel:'Himmel hinter dem Globus',schritte:['HI5'],stand:'nacht',frage:'gk=1',achte:'Bleib eine Weile auf dem Globus und achte darauf, ob Kometen und Sternbilder schön und witzig sind.',dann:'Erscheinungen kommen selten, warte ein paar Minuten.',
+  los:function(H,W){return H.welt().then(function(){return H.tipp('[data-f=welt]',60)}).then(function(){return H.w(2500)})}}
+]}
+];
+var L=[];G.forEach(function(g){g.punkte.forEach(function(e){e.gruppe=g.name;L.push(e)})});
+// Wartet, aber ohne etwas zum Anfassen: Entscheidungen auf Papier. Stehen nur als Hinweis unten auf der Seite
+var PAPIER=[{schritte:['S0'],text:'Geschichte von AT3: 18 Entscheidungen im Entwurf AT3_STORY.md.'},{schritte:[],text:'Maler: ein Vorschlag für neue Preise (ML7, MALER_FAHRPLAN.md).'},{schritte:[],text:'Stürze: Soll jeder vom Schlag weg fallen? Dann gehen Kämpfe anders aus als bisher (FS11).'}];
+var P={GRUPPEN:G,L:L,PAPIER:PAPIER,finde:function(id){return L.filter(function(e){return e.id===id})[0]}};
+if(typeof module!=='undefined'&&module.exports)module.exports=P;else window.AT3PRUEFPUNKTE=P;
+})();
