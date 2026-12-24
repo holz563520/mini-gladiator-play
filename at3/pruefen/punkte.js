@@ -26,6 +26,8 @@ var G=[
   achte:'Achte darauf, ob Hieb, Stich und Drehschlag Kraft haben, flüssig ineinander übergehen und die Klinge trifft.',dann:'Gladius mit Schild und Langschwert ohne Schild. Mit „Zoom“ kommst du näher heran.'},
  {id:'faeuste',titel:'Deckung und Kopfschlag',schritte:['FS5'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=faust&fs=1',
   achte:'Achte darauf, ob die Fäuste in der Deckung federn und die gerade Faust mit Gewicht ins Ziel geht und sofort zurückkommt.',dann:'Haken, Schwinger und das Taumeln sind noch die alten Bilder. Mit „Zoom“ kommst du näher heran.'},
+ {id:'faust-tief',titel:'Brustschlag, Aufwärtshaken, Tritt',schritte:['FS7'],seite:'pruefen/kampf.html',frage:'kampf=faust&fs=1',
+  achte:'Achte darauf, ob er vor dem Brustschlag und dem Aufwärtshaken wirklich abtaucht, der Haken von unten ans Kinn geht und beim Tritt die Hüfte nachschiebt.',dann:'Aufwärtshaken und Tritte kommen seltener als Brustschläge, notfalls „Neuer Kampf“. Mit „Zoom“ kommst du näher heran.'},
  {id:'mut',titel:'Selbstsicher und ängstlich',schritte:['FS34'],halt:'Darauf warten Drohen, Jubeln, Aufgeben und Trösten (FS35 bis FS39).',seite:'pruefen/kampf.html',frage:'kampf=mut&fs=1',
   achte:'Achte darauf, ob du sofort siehst, wer Angst hat und wer sich sicher ist, und ob es umkippt, wenn sich das Blatt wendet.',dann:'Blau sind Neulinge, Rot ist stärker. Mit „Zoom“ kommst du näher heran.'},
  {id:'boxring',titel:'Boxring',schritte:['FS41'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=ring&fs=1',
