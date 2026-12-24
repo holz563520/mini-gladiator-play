@@ -117,7 +117,7 @@ function info(F){const a=F.a;if(F.ding||F.info)return F.info;const w=F.w||{},H=F
  if(s1&&a.swing>0)STOSS.set(a.id,{t:M.s.battle.time,st:s1});else{const q=STOSS.get(a.id);if(q){const v=M.s.battle.time-q.t;if(v>=0&&v<.1&&a.swing>0)st=q.st;else STOSS.delete(a.id)}}const eben=st&&!s1;
  let art=null;if(a.shieldBashTimer>0)art='foreF';else if(a.kickTimer>0)art='beinN';else if(a.fsSchlag||a.swing>0||a.wind>0||a.pierceContact)art=a.fsHand==='l'||w.hand==='l'&&!a.fsHand?'foreF':'armN';
  if(art==='foreF'&&!(F.teile.foreF&&F.teile.foreF.op.length))art='armF';
- const ziel=a.fsZiel||st&&st.ef&&st.ef.partId||za&&za.part||null;
+ const ziel=a.fsZiel||st&&st.ef&&st.ef.partId||za&&za.part||(a.kickTimer>0?'belly':null)/* FS7: der Tritt geht in den Leib */;
  return F.info={H,dran:l?0:eben||za&&zt<.06?9:st&&a.swing>0?3-Math.min(2,a.swing/(a.swingMax||1)):a.fsStoss?2:0,/* wie nah am Treffer */stoss:!l&&!!(a.fsStoss||a.swing>0&&(st||za)),liegt:l,schlag:l?null:art,oben:!ziel||ziel==='head'||ziel==='neck',gegen:st&&(st.target&&st.target.id||st.target)||za&&za.v||a.target&&(a.target.id||a.target)||null,arm:/^[lr](s|ua|fa|h)$/.test(ziel||''),zielArm:/^r(s|ua|fa|h)$/.test(ziel||'')?'armN':/^l(s|ua|fa|h)$/.test(ziel||'')?'armF':null,leib:ziel==='chest'||ziel==='belly',hoch:F.hoch??99,tief:!l&&!F.back&&F.hoch<TIEF}}
 const HAND={armN:1,foreF:1};
 // stößt a gerade zu und trifft den Kopf oder einen Arm von B?
@@ -128,11 +128,14 @@ function wunsch(A,p,B,q){const a=info(A),b=info(B),d=B.ding||A.ding?A.y-B.y:(A.y
  if(a.liegt||A.back||B.back)return Math.sign(y);
  const gegner=a.gegen===B.a.id||b.gegen===A.a.id;if(!gegner||Math.abs(d)>NAH*2)return Math.sign(y);   // Teil für Teil nur zwischen Gegnern, wer nur danebensteht, liegt nach seiner Tiefe im Feld
  const sp=a.schlag===p,sq=b.schlag===q,hp=HAND[p]||sp,hq=HAND[q]||sq;
+ /* FS9: Landet die hintere Faust auf dem deckenden Arm des Gegners, liegt alles, was beim Schläger noch weiter vorn ist, auch über diesem Arm. Sonst steckte die Faust dahinter */
+ if(a.stoss&&a.gegen===B.a.id&&a.schlag==='armF'&&a.zielArm===q&&KOPF[p])return 1;if(b.stoss&&b.gegen===A.a.id&&b.schlag==='armF'&&b.zielArm===p&&KOPF[q])return-1;
  // Wer tief ist oder gleich einknickt, dessen Kopf und vorderer Arm liegen vor dem anderen. Ein Schlag in Brust oder Bauch klappt den Getroffenen nach vorn: die Faust geht unter dem Kinn hindurch, der Kopf sinkt auf den Arm.
  // Ein Schlag zum Kopf geht über ihn hinweg: dann liegt nur der schlagende Arm davor
- const ka=!!a.schlag&&a.leib,kb=!!b.schlag&&b.leib,st=trifftKopf(a,B)||trifftKopf(b,A),V=st?0:ka!==kb?(ka?-1:1):a.tief||b.tief?(!b.tief||a.tief&&a.hoch<b.hoch?1:-1):0,vor=n=>n==='kopf'||n==='armN'||n==='vorn';
+ const ka=!!a.schlag&&a.leib&&!(a.schlag==='beinN'&&HAND[p]),kb=!!b.schlag&&b.leib&&!(b.schlag==='beinN'&&HAND[q])/* FS7: beim Tritt gilt das nur für das Bein */,st=trifftKopf(a,B)||trifftKopf(b,A),V=st?0:ka!==kb?(ka?-1:1):a.tief||b.tief?(!b.tief||a.tief&&a.hoch<b.hoch?1:-1):0,vor=n=>n==='kopf'||n==='armN'||n==='vorn';
  if(V>0&&vor(p))return sq&&b.oben?-1:1;if(V<0&&vor(q))return sp&&a.oben?1:-1;
  if(hp!==hq&&(hp||hq))return hp?1:-1;
+ /* FS7: Ein tretendes Bein trifft den Leib, die Hände des Getroffenen liegen davor */if(p==='beinN'&&HAND[q])return-1;if(q==='beinN'&&HAND[p])return 1;
  if(hp&&hq){if(sp!==sq)return sp?1:-1;if(sp){/* FS3: schlagen beide zugleich und einer trifft den schlagenden Arm des anderen, liegt seine Hand davor */const za=a.stoss&&a.gegen===B.a.id&&a.zielArm&&(a.zielArm===q||a.zielArm==='armF'&&q==='foreF'),zb=b.stoss&&b.gegen===A.a.id&&b.zielArm&&(b.zielArm===p||b.zielArm==='armF'&&p==='foreF');if(!za!==!zb)return za?1:-1;const e=a.dran-b.dran;if(e)return e>0?1:-1}return Math.sign(y)}
  const z=(I,n)=>(n==='kopf'?I.tief?24:12:0)/* ein Kopf, der bis zum anderen reicht, liegt vor dessen Rumpf */+(n==='armF'?-6:n==='beinF'?-3:n==='beinN'?3:0),r=z(a,p)-z(b,q)+d;return Math.sign(r||y)}
 let GEMERKT=new Map(),NEU=new Map();const RUECKEN=new Map();

@@ -37,9 +37,9 @@ function federt(p,T,r){const s=T.seit;if(s>.62)return p;const g=Math.exp(-6.5*s)
 function fussfrei(p,ab){const max=Math.max(3,ab/2-10),d=p.r[0]-max;if(d>0){p.r=[max,p.r[1],p.r[2]];p.x-=d*.5}return p}
 const faust=z=>z.w.id==='fist'&&z.a.target!=null&&!z.a.surrendered;
 // Ein anderer Schlag (Haken, Schwinger, Brustschlag bis FS6 und FS7 im heutigen Bild): Platz machen, bis der Schwung vorbei ist
-const andererSchlag=z=>{const s=z.schlag;return!!s&&s.art!=='thrust'&&(!s.traf||s.rest>0)};
+const andererSchlag=z=>{const s=z.schlag;return!!s&&s.art!=='thrust'&&!(N.tief&&s.art==='spin')/* FS7: faust-tief.js */&&(!s.traf||s.rest>0)};
 zug('faust-deckung',{rang:0,weich:.22,lauf:true,ellbogen:true,gilt:z=>faust(z)&&!andererSchlag(z)?1:false,
- haltung:z=>{const l=z.koennen?z.koennen.eigen:6,p=stand(z.t,l,z.wurf(1)*6);return fussfrei(z.treffer?federt(p,z.treffer,regler(l)):p,z.abstand)}});
+ haltung:z=>{const l=z.koennen?z.koennen.eigen:6,p=stand(z.t,l,z.wurf(1)*6);return fussfrei(z.treffer&&(z.treffer.geblockt||!N.getroffen)/* FS8: alles Ungeblockte in faust-treffer.js */?federt(p,z.treffer,regler(l)):p,z.abstand)}});
 // ══════ Kopfschlag: Schlüsselbilder [ms, Haltung], Treffer bei hit ══════ m = schlagende Faust, o = die andere, für rechts gezeichnet
 const GERADE=[
  // Die volle Gerade: Faust zur Schulter, Hüfte und Schulter hinterher

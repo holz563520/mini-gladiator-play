@@ -5,8 +5,8 @@
 //   "klemmt":Zeile: ab hier steckt die Maultrommel fest und brummt auch, wenn Gluttonius singt, "falsch":1: Strophen vornehm und leise, der Refrain poltert (Wunschlied). Dazu Anteile fidel, maul, sack, harfe, stampf (sonst 1).
 // Weich und tief: Jede Stimme geht durch einen Tiefpass unter 1.700 Hz, kein Ton beginnt hart, die Fidel gleitet statt zu kratzen. Singt Dormius allein, schweigt die Pfeife und nur der Sack brummt weiter; im gemeinsamen Refrain geht sie leise mit.
 'use strict';
-if(!(self.AT3STIL&&self.AT3STIL.spielleute))importScripts('stil/spielleute.js?v=571119a3');
-if(!self.AT3STIL.shanty)importScripts('stil/shanty.js?v=571119a3');
+if(!(self.AT3STIL&&self.AT3STIL.spielleute))importScripts('stil/spielleute.js?v=3fae8e47');
+if(!self.AT3STIL.shanty)importScripts('stil/shanty.js?v=3fae8e47');
 (()=>{
  const TAKT=1920,{tiefpass}=self.AT3STIL.spielleute.klang,{zufall,stampf}=self.AT3STIL.shanty.teile,{sin,exp,min,max,floor,PI,abs}=Math,hz=m=>440*2**((m-69)/12),glatt=u=>{u=max(0,min(1,u));return u*u*(3-2*u);};
  const tafel=r=>{const T=new Float32Array(2049);for(let i=0;i<2049;i++)for(let k=0;k<r.length;k++)T[i]+=r[k]*sin(2*PI*(k+1)*i/2048);return T;};
