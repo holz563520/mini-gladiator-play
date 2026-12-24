@@ -210,7 +210,8 @@ function reiseLage(t,nr,m){var w=t.tw,M=minAbs(t,m),e=w.raus.get(nr),h=t.pk.h[nr
  e=w.heim.get(nr);if(e){var man=tickMin(e[0]);if(M>=man&&M<man+120){var zt2=torZiel(t,e[1],e[2],h),zh2=heimZiel(t,nr),d2=wegDauer(t,zt2,zh2);if(M<man+d2)return wegPunkt(t,zt2,zh2,man,man+d2,M,TXT.heim)}}
  return null}
 // Gast gi: vor der Ankunft auf der Straße (nicht hier), danach Tor → Ziel des Tagesplans, dann Tagesplan, vor der Abfahrt Ziel → Tor, danach fort
-function gastLage(t,gi,m){var G=t.G,M=minAbs(t,m),an=G.an[gi],ab=G.ab[gi],h=G.h[gi];
+function gastLage(t,gi,m){var G=t.G;if(gi>=G.n)return null;      // AP10: Die Auswahl zeigt noch die alte Liste, während die neue entsteht; inzwischen sind weniger Gäste da
+ var M=minAbs(t,m),an=G.an[gi],ab=G.ab[gi],h=G.h[gi];
  if(an>=0&&M<tickMin(an))return null;if(ab>=0&&M>=tickMin(ab))return null;
  if(an>=0&&M<tickMin(an)+120){var man=tickMin(an),zt=torZiel(t,G.dir[gi*4],G.dir[gi*4+1],h),zz=planZiel(t,G,gi,m-(M-man)+15),d=wegDauer(t,zt,zz);if(M<man+d)return wegPunkt(t,zt,zz,man,man+d,M,TXT.an)}
  if(ab>=0&&M>=tickMin(ab)-120){var mab=tickMin(ab),zt2=torZiel(t,G.dir[gi*4+2],G.dir[gi*4+3],h),zq=planZiel(t,G,gi,m-(M-mab)-120),d2=wegDauer(t,zq,zt2);if(M>=mab-d2)return wegPunkt(t,zq,zt2,mab-d2,mab,M,TXT.ab)}

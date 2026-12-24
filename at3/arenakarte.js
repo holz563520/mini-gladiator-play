@@ -100,7 +100,9 @@ function kaderVon(w,d){var k=d.k|0,hk=d.hk|0,s=d.s|0,S=M.SCHULE.schule(w,hk,s);i
   return{nr:nr,name:K.name,waffe:K.waffe,z:M.SCHULE.zeilen(w,Z),b:M.ARENAPROG.bilanz(w,hk,s,nr,t0,tot)}})}}
 // KP6: Baustil der Arena für den Kampfplatz innen
 function platz(w,d){var v=M.ARENAPARK.von(w,d.k|0);return v?{klasse:v.klasse,stil:v.stil}:null}
-function antwort(w,d){if(AUS)return Promise.resolve(null);return bereit(w).then(function(t){return d.was==='liste'?liste(w,d):d.was==='karte'?karte(w,d,t):d.was==='kader'?kaderVon(w,d):d.was==='platz'?platz(w,d):null})}
+// AP10: wie viele Arenen vom Punkt x, y aus zu Fuß in einer Tagesreise liegen (gerundet wie in der Liste) und welche Stufen darunter sind (Startplatz-Wahl). Braucht keine Texte.
+function umkreis(w,d){var S=suche(w,d.x,d.y),n=0,st=[];sicher(S,TAG*1.05);S.L.forEach(function(a){if(tage(a.t)>1)return;n++;if(a.stufe&&st.indexOf(a.stufe)<0)st.push(a.stufe)});return{n:n,stufen:st.sort()}}
+function antwort(w,d){if(AUS)return Promise.resolve(null);if(d.was==='zahl')return new Promise(function(ok){bausteine();ok(umkreis(w,d))});return bereit(w).then(function(t){return d.was==='liste'?liste(w,d):d.was==='karte'?karte(w,d,t):d.was==='kader'?kaderVon(w,d):d.was==='platz'?platz(w,d):null})}
 
 // ══ Anzeige (Hauptkern) ══
 // o = {frage(d) → Promise, json, esc, glad() → Meldung der Gladiatoren, heim() → {x, y} oder null, nach (Element, dahinter steht das Fenster), fa() → Promise (fremdarena-ui.js geladen),

@@ -122,6 +122,8 @@ function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=tr
  return laden(o.json).then(stufeLaden).then(function(){return Promise.all([o.anschluss(),o.kern.glaDaten({fremd:q})])}).then(function(r){KA=r[0];D=r[1];
   if(!D||!D.zug||!D.kader||!D.kader.length)throw new Error('no data');return Promise.all([D.zug.s==null?null:herkunft(D.zug.k,D.zug.gk,D.zug.s,root.AT3SPIEL&&root.AT3SPIEL.glad),kartenFrage({was:'platz',k:D.zug.k})])}).then(function(x){var H=x[0];D.stil=x[1]&&x[1].stil;if(H)D.her=H.L;ws=o.wseed!=null?o.wseed>>>0:0;return mitRegel(o,KA,D,teams(D,ws))}).then(function(T){if(!T.rot.length)throw new Error('nobody');
   var A=KA.auftrag(q,D.zug.seed,T,D.zug.s==null?tx('fa.titel.kampf',{ort:D.zug.ort}):tx('f6.titel.kampf',{schule:D.zug.schule||tx('f6.rot0',{ort:D.zug.ort}),arena:D.zug.arena||D.zug.ort})+(regelVon(D.zug)&&HRG().text(D.zug.hr)?' · '+HRG().text(D.zug.hr).name:''));A.platz=platzVon(D.zug,ws,D.stil);
+  if(D.zug.s!=null&&D.zug.schule)A.spec.title=D.zug.schule;      // AP10: 1.0 zeigt spec.title als Namen der Gegner (rote Seite, „… triumphs“), nicht als Überschrift
+ 
   return modus==='kampf'?KA.fenster(A,{basis:'',v:o.V,pause:o.pause,weiter:o.weiter}):KA.rechne(A,'',o.V)}).then(function(erg){UI.laeuft=false;
   if(regelVon(D.zug))erg=HRG().zurueck(erg,D.kader,D.zug.hr);var B=ergebnisBefehl(D,erg);UI.fertig[q]=1;o.kern.befehl('fremdErgebnis',B);if(B.sieger===0&&o.ruhm)o.ruhm(SIEG_RUHM+(D.zug.hf?FA().HF_RUHM|0:0));
   var s=satz(D,B);o.info(s);if(o.sprich)o.sprich(s);return B},

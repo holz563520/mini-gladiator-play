@@ -7,10 +7,11 @@
 // GK43 (nur auf der neuen Weltkarte, ?gk=1; aus mit ?gk43=0): großes Kreuz auf jeder Stufe, der Globus steht frei über der Leiste, Antippen setzt immer das Kreuz (Städte, Posten und Arenen öffnen
 // solange nichts), „Let the vultures pick“ (früher „Surprise me“) dreht die Kugel hin, bei 1/16 ist Schluss (die alte Karte mit den Feldern, 1/8 und näher, gibt es in der Wahl nicht), die Auskunft nennt den künftigen Landesherrn (k.reichdaten, GK46).
 // Texte sprache/gk-wahl-en.json. Kosten: je Bild eine Umrechnung für das Kreuz, sonst nur beim Antippen. Ohne ?gk=1 ist alles wie vorher und die Textdatei wird nicht geladen.
+// AP10 (24.12.2026): eine Zeile „so viele Arenen in einer Tagesreise“ (Frage „arena“, was „zahl“, arenakarte.js), erst nach der Auskunft, nur die letzte Anfrage zählt. Aus mit ?ap10=0, ?ap5=0, ?ap=0.
 // W1c Runde Welt: Platz und Kreuz laufen über die Naht; Eis: Absage. Englisch (Regel 10). Wiederverwendet: Platzsuche und Texte aus G4c, Karte und Globus aus G4a/G4d.
 (function(){
 'use strict';
-var SRC=(document.currentScript&&document.currentScript.src)||'startwahl.js', ORT=location.search||'', GK43=/[?&]gk=1\b/.test(ORT)&&!/[?&]gk43=0\b/.test(ORT);
+var SRC=(document.currentScript&&document.currentScript.src)||'startwahl.js', ORT=location.search||'', AP10=!/[?&]ap(5|10)?=0(&|$)/.test(ORT), GK43=/[?&]gk=1\b/.test(ORT)&&!/[?&]gk43=0\b/.test(ORT);
 function zahl(){try{return crypto.getRandomValues(new Uint32Array(1))[0]}catch(e){return(Math.random()*4294967296)>>>0}}
 
 // o = {t, karte, name}. Ergebnis: Promise {x, y, bio, ort}
@@ -34,7 +35,11 @@ function zeigen(o){var T=o.t, K=o.karte;
    if(N)N.herr(e,p);
    if(!os.length)e.appendChild(zeile('p','leise',T('wahl.keinOrt')));
    else{var ul=document.createElement('ul');ul.className='w-orte';os.forEach(function(q){ul.appendChild(zeile('li','',ortText(q)))});if(N)N.orte(e,ul,ortText(os[0]),os.length);else e.appendChild(ul)}
+   if(AP10)arenen(e,p);
    if(p.weit>48)e.appendChild(zeile('p','leise',T('wahl.verschoben')))}
+  function arenen(e,p){var z=zeile('p','w-arenen','\u00a0');e.appendChild(z);
+   K.frage('arena',{was:'zahl',x:p.x,y:p.y}).then(function(a){var q=a&&a.arena;if(!z.isConnected)return;if(!q){z.remove();return}
+    z.textContent=T(q.n>1?'wahl.arenen':q.n?'wahl.arenen.1':'wahl.arenen.0',{n:q.n})+(q.n&&q.stufen.length?' '+T(q.stufen.length===5?'wahl.arenen.alle':'wahl.arenen.teil',{s:q.stufen.length}):'')},function(){z.remove()})}
   function platzNehmen(p,schauen){if(!p||!p.ok){wahl=null;K.marke(null);info(T(p&&p.eis?'wahl.eis':'wahl.nass'),true);$('wLos').disabled=true;if(N)N.neu();return}
    wahl=p;K.marke(p.x,p.y);platzZeigen(p);if(schauen&&!(N&&N.zurWelt(p)))K.zeigeAuf(p.x+.5,p.y+.5);$('wLos').disabled=false;if(N)N.neu()}
   // Antippen der Karte (x, y = Feld der Welt): nur die letzte Anfrage zählt
