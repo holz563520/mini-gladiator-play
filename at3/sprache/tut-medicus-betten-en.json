@@ -1,0 +1,30 @@
+{
+ "_info": "SL15 (SPIELFELD2_FAHRPLAN.md): Texte des Tutorials an den Betten und am Stuhl (at3/ludus/tut/medicus-betten.js). Zahlen aus krankenhaus.js und eingriff.js, geprüft in tests/at3-sl15.cjs. Vorschläge (Regel 11). Eine Blase je Schlüssel, höchstens 150 Zeichen, …H = was zu tun ist.",
+ "namen": {
+  "d": "Doctor Hirnhammer"
+ },
+ "zeilen": {
+  "oben": "Leaving already? They all try that. Come back in.",
+  "obenH": "Tap the house.",
+  "rein": "The door is open. It doesn’t close any more. Long story. Short patient.",
+  "reinH": "Tap “Go in”.",
+  "plan": "The whole house on one sheet. The button up top brings it back. It’s the only thing here that comes back reliably.",
+  "runter": "Down to the beds. The stairs are steep. That’s good for business.",
+  "runterH": "Tap −3.",
+  "bett": "One of yours. Tap a bed and you’ll see what’s broken and how many days it takes.",
+  "leer": "Empty. All of them. What have you been doing out there? Talking?",
+  "sorten": "Four kinds of bed. The worse the wound, the worse the bed. At seventy percent he gets up. Usually on his own.",
+  "tafel": "My board. Who lies where. I update it whenever somebody stops complaining.",
+  "tafelH": "Tap the board.",
+  "liste": "Sort them by days, by health, by talent. They hold still for it.",
+  "hoch": "Down here lies what the arena did. What I do happens upstairs.",
+  "hochH": "Tap 0.",
+  "stuhl": "My chair. One man, one talent, one hammer. The talent is rolled again. The man is not asked.",
+  "stuhlH": "Tap the chair.",
+  "wahl": "You pick who sits. Men with question marks can’t. Men in bed after a treatment can’t either. I do have principles. Two.",
+  "ruhe": "Afterwards: ten days in bed. No training, no fights. So don’t send me your best man the day before the arena.",
+  "zu": "Nobody today? Fine. The hammer can wait. It’s the patient one.",
+  "zuH": "Close the list with ×.",
+  "schluss": "That’s all. Send me somebody interesting. In one piece, if you must."
+ }
+}

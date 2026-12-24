@@ -14,7 +14,8 @@ var D=root.document,L4=root.L4,Q=root.location&&root.location.search||'';if(!D||
 var LISTE=[{id:'erste-schritte',ort:'gate'},{id:'sklavenmarkt',ort:'slave-market'},{id:'beastrium',ort:'beastrium'},
  {id:'schmiede',ort:'forge'},
  {id:'bogner',ort:'bowyer'},
- {id:'keller',ort:'training-cellar'},{id:'truppenplatz',ort:'troop-yard'}];      // weitere Tutorials: hier je eine Zeile, sonst nichts an dieser Datei ändern
+ {id:'keller',ort:'training-cellar'},{id:'truppenplatz',ort:'troop-yard'},
+ {id:'medicus-haus',ort:'medicus'},{id:'medicus-betten',ort:'medicus'}];      // weitere Tutorials: hier je eine Zeile, sonst nichts an dieser Datei ändern
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var SELBST=/[?&]vb7=1(?![0-9])/.test(Q)||!(root.navigator&&root.navigator.webdriver);
 if(/[?&]vb8=0(?![0-9])/.test(Q)||root.navigator&&root.navigator.webdriver&&!/[?&]vb8=1(?![0-9])/.test(Q))LISTE.shift();      // VB8 steht vorn, damit sie den Skip am Sklavenmarkt mitbekommt
@@ -79,8 +80,8 @@ function deckAn(){var f=A.s.seite?D.body:feld();if(!f)return false;if(DECK&&DECK
  DECK.addEventListener('wheel',function(e){e.preventDefault()},{passive:false});
  DECK.addEventListener('click',function(e){e.stopPropagation();if(!A||e.target.closest('.tut-blase'))return;if(A.art==='weiter'){if(A.zeit>.6)weiter()}else{DECK.classList.add('hier');setTimeout(function(){if(DECK)DECK.classList.remove('hier')},260)}});
  f.appendChild(DECK);var cs=root.getComputedStyle(DECK);TEIL.rand={o:parseFloat(cs.paddingTop)||0,r:parseFloat(cs.paddingRight)||0,u:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0};TEIL.neu=true;return true}
-// Gesicht des Sprechers: seine echte Figur vom Spielfeld, einmal je Tutorial gemalt; ist er nicht da, bleibt es weg
-function kopfMalen(){var id=A.t.kopf,f,c,g;if(!id||A.s.wer&&A.s.wer!==Object.keys(A.t.TX.namen)[0])return null;if(A.kopf)return A.kopf;f=L4.figuren().filter(function(x){return x.id===id&&!x.aus&&x.x>0&&x.male})[0];if(!f)return null;
+// Gesicht des Sprechers: seine echte Figur vom Spielfeld, einmal je Tutorial gemalt; ist er nicht da, bleibt es weg. kopf darf auch eine Funktion sein, die das fertige Bild 96 × 96 liefert (SL15)
+function kopfMalen(){var id=A.t.kopf,f,c,g;if(!id||A.s.wer&&A.s.wer!==Object.keys(A.t.TX.namen)[0])return null;if(A.kopf)return A.kopf;if(typeof id==='function')return A.kopf=id()||null;f=L4.figuren().filter(function(x){return x.id===id&&!x.aus&&x.x>0&&x.male})[0];if(!f)return null;
  c=D.createElement('canvas');c.width=c.height=96;g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(3.2,3.2);g.translate(15-f.x,55-f.fy);try{f.male(g);if(!g.getImageData(48,30,1,1).data[3])return null}catch(e){return null}return A.kopf=c}      // Bild noch nicht geladen: beim nächsten Schritt wieder
 function deckAb(){if(DECK){if(DECK.parentNode){DECK.parentNode.classList.remove('tut-zu');DECK.parentNode.removeChild(DECK)}}DECK=TEIL=null}
 function setze(name,e,x,y,w,h){var k=[Math.round(x),Math.round(y),w==null?'':Math.round(w),h==null?'':Math.round(h)].join();if(TEIL.lage[name]===k)return;TEIL.lage[name]=k;e.style.left=Math.round(x)+'px';e.style.top=Math.round(y)+'px';if(w!=null){e.style.width=Math.max(0,Math.round(w))+'px';e.style.height=Math.max(0,Math.round(h))+'px'}}

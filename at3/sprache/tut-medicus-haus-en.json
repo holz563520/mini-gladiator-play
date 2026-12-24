@@ -1,0 +1,17 @@
+{
+ "_info": "SL15 (SPIELFELD2_FAHRPLAN.md): Texte des Tutorials vor dem Haus des Medicus (at3/ludus/tut/medicus-haus.js). Vorschläge (Regel 11). Eine Blase je Schlüssel, höchstens 150 Zeichen, …H = was zu tun ist.",
+ "namen": {
+  "d": "Doctor Hirnhammer"
+ },
+ "zeilen": {
+  "hallo": "You there! Are you bleeding? No? Then you’re the owner.",
+  "wer": "Doctor Hirnhammer. I mend your men. Some of them twice. I don’t always write it down.",
+  "halb": "Below half health a man comes to me by himself. You do nothing. I hear you’re good at that.",
+  "frei": "The bed is free. He heals a little every day. I would do it faster, but then he’d leave.",
+  "haus": "My house. It used to be a butcher’s. We changed the sign.",
+  "hausH": "Tap the house.",
+  "liste": "“See the patients” tells you who is lying down, and for how long. Look there before you plan a fight.",
+  "rein": "The rest you have to smell for yourself. Wipe your feet. On the way out.",
+  "reinH": "Tap “Go in”."
+ }
+}
