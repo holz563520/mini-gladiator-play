@@ -11,12 +11,13 @@
 // Läuft im Kampfkern (kampfkern.js KK.raub → rechne) und im Kampffenster (kampffenster.js, Modus „raub“ → start). Die Arbeiter, die weglaufen, sind nur Bild: Der Kampf kennt sie nicht.
 // Wiederverwendet: 1.0-Kampf, Bausteine aus nachtkampf.js (NA11), betriebplatz.js (RZ2), betriebe.js (RZ0), Arbeiter und ihre Plätze aus raubfernrohr.js (RZ3), damit sie dort stehen, wo man sie durchs Fernrohr sah.
 // BO4a (BOSSE_FAHRPLAN.md): Trägt der Auftrag das Feld boss (bosskampf.js), rechnet und zeigt diese Datei einen Bosskampf; die Regeln dazu stehen dort. Ohne das Feld läuft keine Zeile davon.
+// Fliehende Arbeiter (RENNEN_FAHRPLAN.md): echte Figuren mit dem neuen Rennen, Stolperer, Hut und Rufe macht raubflucht.js; ?flucht=0 = kleine Bilder wie vorher.
 // Kosten: ohne Aufruf nichts, nichts je Tick, nichts je Weltgröße. Zahlen in Z sind Vorschläge (Regel 11).
 (function(G){
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',A={VERSION:1,an:!/[?&]rz5?=0(?![0-9])/.test(Q)};
 var Z={renn:235,hutRenn:265,geh:105,budget:4};
-var NODE=typeof module!=='undefined'&&!!module.exports&&!D,SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'d8d118a8',TX=null,LADT={},DATEN={};
+var NODE=typeof module!=='undefined'&&!!module.exports&&!D,SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'9aff17bc',TX=null,LADT={},DATEN={};
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -102,7 +103,7 @@ var CSS='@font-face{font-family:"AT3 Text";src:url(fonts/at3-text-vt323.woff) fo
 function bis(f,ms){var t0=performance.now();return new Promise(function(ja,nein){(function t(){try{if(f()||ms&&performance.now()-t0>ms)return ja()}catch(e){return nein(e)}G.requestAnimationFrame(t)})()})}
 // K wie bei fangkampf.js: {v, hole, melde, vor}
 A.start=function(a,K){var boot=D.getElementById('kfBoot'),em=boot&&boot.querySelector('em'),b=a.platz,M=G.MG;F={a:a,K:K,X:null,erg:null,gesendet:false,b:b,leute:null};
- return Promise.all([fetch('sprache/raubkampf-en.json?v='+K.v).then(function(r){return r.json()}),K.hole('nachtkampf'),K.hole('fangplatz'),a.raub.leer?0:K.vor(a),a.boss?K.hole('wegkampf').then(function(){return K.hole('bosskampf')}):0]).then(function(x){TX=x[0];if(a.boss){Object.assign(TX,a.boss.worte);TX.feind.boss=x[0].feind.boss}T().tonkerne();if(em)em.textContent=TX.laedt[a.raub.leer?'leer':'kampf'];return G.AT3FANGPLATZ.lade(b)}).then(function(){return a.boss&&a.wl&&a.wl.gespanne.length?G.AT3WEGKAMPF.bilder(a.wl,a.spec).then(function(B){F.wagen=B.wagen}):0}).then(function(){
+ return Promise.all([fetch('sprache/raubkampf-en.json?v='+K.v).then(function(r){return r.json()}),K.hole('nachtkampf'),K.hole('fangplatz'),K.hole('raubflucht').catch(function(e){console.warn('Flucht',e)}),a.raub.leer?0:K.vor(a),a.boss?K.hole('wegkampf').then(function(){return K.hole('bosskampf')}):0]).then(function(x){TX=x[0];if(a.boss){Object.assign(TX,a.boss.worte);TX.feind.boss=x[0].feind.boss}T().tonkerne();if(em)em.textContent=TX.laedt[a.raub.leer?'leer':'kampf'];return G.AT3FANGPLATZ.lade(b)}).then(function(){return a.boss&&a.wl&&a.wl.gespanne.length?G.AT3WEGKAMPF.bilder(a.wl,a.spec).then(function(B){F.wagen=B.wagen}):0}).then(function(){
   // Fehlte beim Auftrag das eigene Bild (oder fehlt es jetzt), stünde Gemaltes neben den Hindernissen des Kampfs: dann überall die Geländekarte
   var P=G.AT3FANGPLATZ,gleich=function(){return JSON.stringify(P.hindernisse(b))===JSON.stringify(a.raub.h)};if(!gleich()){b.k=0;if(!gleich()){delete b.k;console.warn('RZ5: Bild und Hindernisse weichen ab')}}
   var m=F.maler=P.maler(b),fertig=false;if(m.ganz)m.ganz().then(function(){fertig=true},function(){fertig=true});return bis(function(){return m.schritt(4)}).then(function(){return m.ganz?bis(function(){return fertig&&m.schritt(4)},4000):0})}).then(function(){
@@ -113,8 +114,8 @@ function los(){var M=G.MG,S=M.s,X=F.X,P=G.AT3FANGPLATZ,b,bg,zs;S.battle=null;try
  S.options.speed=1;P.imKampf(M,F.maler,F.b);bg=M.missionBackdrop;zs=M.drawSprite;
  // Weglaufende Arbeiter stehen als Bilder ohne Größe in der Hindernisliste: 1.0 sortiert sie nach der Tiefe ein und rechnet nicht mit ihnen
  M.missionBackdrop=function(c){var s=S.battle;if(M.nkBild&&s&&s.raub)M.nkBild(s);if(F.leute&&s)F.leute.schritt(s.paused?0:null);bg.apply(this,arguments)};
- M.drawSprite=function(c,o){return o.rk?o.rk(c):o.wagen&&F.wagen?G.AT3WEGKAMPF.malWagen(M,c,o):zs.apply(this,arguments)};
- b=bau(X);S.roster=X.blau.map(function(u){return u.g});if(F.a.raub.leute.length){F.leute=volk(F.a);F.leute.renn();b.obstacles=b.obstacles.concat(F.leute.L.map(function(f){return f.o}))}
+ M.drawSprite=function(c,o){return o.rk?o.rk(c):o.flucht?(o.flucht(c),true):o.wagen&&F.wagen?G.AT3WEGKAMPF.malWagen(M,c,o):zs.apply(this,arguments)};
+ b=bau(X);S.roster=X.blau.map(function(u){return u.g});if(F.a.raub.leute.length){F.leute=volk(F.a);F.leute.renn();b.obstacles=b.obstacles.concat(F.leute.L.map(function(f){return f.o}));if(F.leute.FL)b.obstacles=b.obstacles.concat(F.leute.FL.extra)}
  if(F.wagen)b.obstacles=b.obstacles.concat(F.wagen);
  S.battle=b;F.t0=performance.now();M.ui.render()}
 // Einmal je Fenster: kein Publikum, kein Moderator, Retreat statt Aufgeben, Ende
@@ -140,23 +141,24 @@ function tafel(){if(D.getElementById('rkTafel'))return;var e=F.erg,a=F.a,k=e.aus
 A.stand=function(){return F};
 
 // ── Leute, die laufen: Arbeiter (und in der Szene der Trupp). Jede Figur ein kleines Bild, je Bild höchstens Z.budget ms Neuzeichnen, wer am längsten wartet zuerst ──
-function volk(a,trupp){var M=G.MG,R=a.raub,m=G.AT3FANGPLATZ.groesse(a.platz),N=netz(R.h,R.W,R.H,[70,m.feld[1]-40,R.W-70,m.feld[3]+20]),L=[],letzt=0,rest=0,kosten=1.5,V0={L:L,t:0,renn:renn,schritt:schritt,neueste:0},HM=null;
+function volk(a,trupp){var M=G.MG,R=a.raub,m=G.AT3FANGPLATZ.groesse(a.platz),N=netz(R.h,R.W,R.H,[70,m.feld[1]-40,R.W-70,m.feld[3]+20]),L=[],letzt=0,rest=0,kosten=1.5,V0={L:L,t:0,renn:renn,schritt:schritt,neueste:0},HM=null,FL=null,nacht=a.platz.zeit==='nacht';
  function figur(g,x,y,art,i){g=kopie(g);if(M.ensureIdentity)M.ensureIdentity(g);if(g.tuch){g.appearance.cloth=g.tuch;delete g.tuch}var f={art:art,i:i,x:x,y:y,g:g,weg:[],v:0,warte:0,alt:-1,c:null,res:0,da:true,a:{g:g,x:0,y:0,a:art==='arb'?(i%2?Math.PI:0):0,state:'idle',phase:i*2.4,energy:100,ammo:0,moveSpeed:0,team:art==='arb'?1:0,bloodMarks:{}}};
   f.o={x:x,y:y,r:0,hp:0,type:'sprite',rk:function(c){return male(c,f)}};L.push(f);return f}
  R.leute.forEach(function(e,i){figur(e.g,e.x,e.y,'arb',i)});if(trupp)a.spec.blue.forEach(function(u,i){var p=R.trupp[i];var x=Math.max(90,p.x-430);figur(u.g,x,p.y,'wir',i).weg=strecke(N,x,p.y,p.x,p.y)});
- if(L.length&&trupp){HM=L.filter(function(f){return f.art==='arb'}).sort(function(p,q){return q.x-p.x})[0]||null;if(HM){HM.g.strohhut=1;HM.a.g=HM.g}}V0.hutmann=HM;
+ if(L.length&&trupp){HM=L.filter(function(f){return f.art==='arb'}).sort(function(p,q){return q.x-p.x})[0]||null;if(HM){HM.g.strohhut=1;HM.a.g=HM.g}}V0.hutmann=HM;if(L.length&&G.AT3RAUBFLUCHT&&G.AT3RAUBFLUCHT.an()){FL=V0.FL=G.AT3RAUBFLUCHT.neu({id:a.id,kampf:!trupp,hutmann:HM,rufe:TX.rufe,H:R.H,h:R.h,hutBoden:hutBoden});if(D.fonts&&D.fonts.load)D.fonts.load('20px "AT3 Text"').catch(function(){})}
  // Weg vom Trupp, auf eigener Höhe zum rechten Rand hinaus; hinter der Kampffläche verblassen sie, dort steht nur noch Gemaltes
- function renn(){L.forEach(function(f){if(f.art==='arb')fort(f,Z.renn*(.88+(hash(f.g.id)%25)/100),f.i*.13)})}
+ function renn(){L.forEach(function(f){if(f.art==='arb')fort(f,Z.renn*(.88+(hash(f.g.id)%25)/100),f.i*.13)});if(FL)FL.renn(L)}
  function fort(f,v,w){var c=zelle(N,m.feld[2],Math.max(m.cy+60,Math.min(m.feld[3]-20,f.y+(f.i%3-1)*18))),y=((c/N.nx|0)+.5)*ZE;f.weg=strecke(N,f.x,f.y,m.feld[2],y);f.weg.push([m.feld[2]+150,y]);f.v=v;f.warte=w||0;f.raus=1}V0.fort=fort;V0.zu=function(f,x,y,v){f.weg=strecke(N,f.x,f.y,x,y);f.v=v;f.raus=0};
- function schritt(dt){var n=performance.now()/1000;if(dt==null)dt=letzt?Math.min(.05,n-letzt):0;letzt=n;rest=Z.budget;V0.t+=dt;L.forEach(function(f){var a=f.a,p=f.weg[0],d,s,ax=f.x,ay=f.y,ph=a.phase;if(!f.da)return;if(f.warte>0){f.warte-=dt;p=null}if(!p||!dt){if(!p){a.state='idle';a.moveSpeed=0}return}
-   s=(f.v||Z.geh)*dt;while(p&&s>0){d=Math.hypot(p[0]-f.x,p[1]-f.y);if(d<=s){f.x=p[0];f.y=p[1];s-=d;f.weg.shift();p=f.weg[0]}else{f.x+=(p[0]-f.x)/d*s;f.y+=(p[1]-f.y)/d*s;s=0}}
-   a.a=Math.atan2(f.y-ay,f.x-ax);a.state=f.v>150?'charge':'move';a.x=f.x;a.y=f.y;if(M.updateLocomotion)M.updateLocomotion(a,ax,ay,ph,dt,1);a.x=a.y=0;f.o.x=f.x;f.o.y=f.y;f.geht=1;if(!f.weg.length){a.state='idle';a.moveSpeed=0;f.geht=0;if(f.raus){f.da=false;f.c=null}}});
+ function schritt(dt){var n=performance.now()/1000;if(dt==null)dt=letzt?Math.min(.05,n-letzt):0;letzt=n;rest=Z.budget;V0.t+=dt;if(FL)FL.takt(dt,V0);L.forEach(function(f){var a=f.a,p=f.weg[0],d,s,ax=f.x,ay=f.y,ph=a.phase;if(!f.da)return;if(f.warte>0){f.warte-=dt;p=null}if(!p||!dt){if(!p){a.state='idle';a.moveSpeed=0}if(FL&&!p)FL.nach(f,ax,ay,dt);return}
+   s=FL?FL.tempo(f,dt,f.v||Z.geh)*dt:(f.v||Z.geh)*dt;while(p&&s>0){d=Math.hypot(p[0]-f.x,p[1]-f.y);if(d<=s){f.x=p[0];f.y=p[1];s-=d;f.weg.shift();p=f.weg[0]}else{f.x+=(p[0]-f.x)/d*s;f.y+=(p[1]-f.y)/d*s;s=0}}
+   if(FL)FL.nach(f,ax,ay,dt);else{a.a=Math.atan2(f.y-ay,f.x-ax);a.state=f.v>150?'charge':'move';a.x=f.x;a.y=f.y;if(M.updateLocomotion)M.updateLocomotion(a,ax,ay,ph,dt,1);a.x=a.y=0}f.o.x=f.x;f.o.y=f.y;f.geht=1;if(!f.weg.length){a.state='idle';a.moveSpeed=0;f.geht=0;if(f.raus){f.da=false;f.c=null}}});
   // Wer in diesem Bild neu gemalt wird
-  L.filter(function(f){return f.da}).sort(function(p,q){return p.alt-q.alt}).forEach(function(f){f.neu=!f.c||n-f.alt>(f.geht||f.weg.length?.05:.16)&&rest>0;if(f.neu)rest-=kosten})}
- function male(c,f){if(!f.da)return true;var T0=c.getTransform(),res=Math.max(.75,Math.min(3,Math.ceil(T0.a*4)/4)),l=84*res,ob=136*res,w=Math.ceil(2*l),h=Math.ceil(ob+30*res),t;
-  if(!f.c||f.neu||Math.abs(f.res-res)>.6){t=performance.now();if(!f.c||f.c.width!==w||f.c.height!==h){f.c=D.createElement('canvas');f.c.width=w;f.c.height=h}var g=f.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.save();g.translate(l,ob);g.scale(res/.6,res/.6);M.renderLudusActors(g,[Object.assign({},f.a,{x:0,y:0})]);g.restore();
-   if(a.platz.zeit==='nacht'){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(14,22,52,.2)';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}f.res=res;f.alt=performance.now()/1000;f.neu=false;kosten=kosten*.8+(performance.now()-t)*.2}
-  var q=1/f.res,al=c.imageSmoothingEnabled,ga=c.globalAlpha,k=f.raus?Math.max(0,Math.min(1,(m.feld[2]+140-f.x)/100)):1;c.imageSmoothingEnabled=true;c.globalAlpha=ga*k;c.drawImage(f.c,f.x-84,f.y-136,f.c.width*q,f.c.height*q);c.globalAlpha=ga;c.imageSmoothingEnabled=al;return true}
+  L.filter(function(f){return f.da&&!(f.direkt=!!FL&&!FL.viel&&!nacht&&blass(f)===1)}).sort(function(p,q){return p.alt-q.alt}).forEach(function(f){if(FL){f.neu=!f.c||rest>0&&n-f.alt>(FL.viel?.04:0)||n-f.alt>.12;if(f.neu)rest-=kosten;return}f.neu=!f.c||n-f.alt>(f.geht||f.weg.length?.05:.16)&&rest>0;if(f.neu)rest-=kosten})}
+ function blass(f){return f.raus?Math.max(0,Math.min(1,(m.feld[2]+140-f.x)/100)):1}
+ function male(c,f){if(!f.da)return true;if(FL){if(!FL.sicht(c,f.x,f.y,90))return true;if(f.direkt){FL.direkt(c,f);return true}}var T0=c.getTransform(),res=Math.max(.75,Math.min(3,Math.ceil(T0.a*4)/4)),l=84*res,ob=136*res,w=Math.ceil(2*l),h=Math.ceil(ob+30*res),t;
+  if(!f.c||f.neu||Math.abs(f.res-res)>.6){t=performance.now();if(!f.c||f.c.width!==w||f.c.height!==h){f.c=D.createElement('canvas');f.c.width=w;f.c.height=h}var g=f.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.save();g.translate(l,ob);g.scale(res/.6,res/.6);if(FL)FL.zeichne(g,f);else M.renderLudusActors(g,[Object.assign({},f.a,{x:0,y:0})]);g.restore();
+   if(nacht){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(14,22,52,.2)';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}f.res=res;f.alt=performance.now()/1000;f.neu=false;kosten=kosten*.8+(performance.now()-t)*.2}
+  var q=1/f.res,al=c.imageSmoothingEnabled,ga=c.globalAlpha,k=blass(f);c.imageSmoothingEnabled=true;c.globalAlpha=ga*k;c.drawImage(f.c,f.x-84,f.y-136,f.c.width*q,f.c.height*q);c.globalAlpha=ga;c.imageSmoothingEnabled=al;return true}
  return V0}
 // Strohhut in Figurenkoordinaten, sitzt nur auf dem Kopf des einen Manns. Derselbe Hut liegt danach am Boden
 var STROH=[[-14,-13,28,3,'#2b2115'],[-13,-13,26,2,'#d8b25c'],[-13,-12,26,1,'#a67f36'],[-8,-20,16,8,'#2b2115'],[-7,-19,14,7,'#d8b25c'],[-7,-19,14,1,'#f0d58c'],[-7,-15,14,2,'#7a2a1c'],[3,-18,3,2,'#b98f42'],[-5,-17,2,1,'#b98f42'],[9,-13,2,1,'#2b2115']];
@@ -164,7 +166,7 @@ function hut(M){if(M.rkHut)return;M.rkHut=1;var F0=M.figureDecor;M.figureDecor=f
 function hutBoden(c,x,y,dreh){c.save();c.translate(x,y);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,1,15,4,0,0,Math.PI*2);c.fill();c.rotate(dreh||0);STROH.forEach(function(r){c.fillStyle=r[4];c.fillRect(r[0],r[1]+11,r[2],r[3])});c.restore()}
 
 // ── Szene ohne Wachen: Der Trupp kommt, die Arbeiter rennen, einer kehrt um und holt seinen Hut. Nur Bild, nichts wird gewürfelt; antippen überspringt sie ──
-function szene(){var a=F.a,P=G.AT3FANGPLATZ,b=F.b,VO=volk(a,true),v=D.createElement('div'),cv=D.createElement('canvas'),tx=D.createElement('div'),c=cv.getContext('2d',{alpha:false}),hind=P.hindernisse(b),zeichner=P.zeichner(b),m=P.groesse(b),h0=hash(a.id),HM=VO.hutmann,ph='',t=0,letzt=0,cam=null,Hb=null,ende=false,raf=0,ARB=VO.L.filter(function(f){return f.art==='arb'}),WIR=VO.L.filter(function(f){return f.art==='wir'}),st=F.messung={bilder:0,ms:0,alle:[]};
+function szene(){var a=F.a,P=G.AT3FANGPLATZ,b=F.b,VO=volk(a,true),v=D.createElement('div'),cv=D.createElement('canvas'),tx=D.createElement('div'),c=cv.getContext('2d',{alpha:false}),hind=P.hindernisse(b),zeichner=P.zeichner(b),m=P.groesse(b),h0=hash(a.id),HM=VO.hutmann,ph='',t=0,letzt=0,cam=null,Hb=null,ende=false,raf=0,ARB=VO.L.filter(function(f){return f.art==='arb'}),WIR=VO.L.filter(function(f){return f.art==='wir'}),FL=VO.FL,st=F.messung={bilder:0,ms:0,alle:[]};
  v.id='rkSzene';v.appendChild(cv);v.appendChild(tx);D.body.appendChild(v);G.MG.s.battle=null;v.onclick=schluss;
  function sag(k){ph=k;t=0;var L=TX.szene[k];tx.innerHTML=esc(fuell(L[h0%L.length],{wer:HM?String(HM.g.name).split(' ')[0]:''}))+'<small>'+esc(TX.tippen)+'</small>'}
  function schluss(){if(ende)return;ende=true;G.cancelAnimationFrame(raf);F.erg=leer(a);F.erg.angesehen=true;tx.remove();tafel()}F.szene={schluss:schluss,phase:function(){return ph},t:function(){return t},VO:VO,cam:function(){return cam},hut:function(){return Hb},weiter:function(dt){lauf(dt);bild(dt)}};
@@ -172,11 +174,11 @@ function szene(){var a=F.a,P=G.AT3FANGPLATZ,b=F.b,VO=volk(a,true),v=D.createElem
  function lauf(dt){t+=dt;VO.schritt(dt);
   if(ph==='ruhe'&&t>2){sag('merken');ARB.forEach(function(f){schau(f,true)})}
   else if(ph==='merken'&&t>1.3){sag('rennen');VO.renn()}
-  else if(ph==='rennen'){if(HM&&!Hb&&t>.75){Hb={x:HM.x-14,y:HM.y+2,z:62,vz:60,dreh:0};HM.g.hutweg=1;HM.c=null}
-   if(HM&&t>2.1){HM.weg=[];HM.geht=0;HM.a.state='idle';HM.a.moveSpeed=0;HM.raus=0;sag('hut')}}
-  else if(ph==='hut'){if(t>.55)schau(HM,true);if(t>1.9){VO.zu(HM,Hb.x+20,Hb.y,Z.hutRenn*.8);sag('zurueck')}}
-  else if(ph==='zurueck'&&!HM.weg.length&&t>.3){schau(HM,true);HM.greift=1;sag('nimmt')}
-  else if(ph==='nimmt'){if(Hb&&t>.6){Hb=null;HM.g.hutweg=0;HM.c=null}if(t>2){VO.fort(HM,Z.hutRenn);sag('weg')}}
+  else if(ph==='rennen'){if(HM&&!Hb&&t>.75&&(!FL||FL.hutFrei(HM)||t>1.5)){Hb={x:HM.x-14,y:HM.y+2,z:62,vz:60,dreh:0};HM.g.hutweg=1;HM.c=null}
+   if(HM&&t>2.1){HM.weg=[];HM.geht=0;HM.a.state='idle';HM.a.moveSpeed=0;HM.raus=0;if(FL){FL.tut(HM,'tastet');FL.sagt(HM,'hut')}sag('hut')}}
+  else if(ph==='hut'){if(t>.55)schau(HM,true);if(t>1.9){if(FL)FL.tut(HM,'');VO.zu(HM,Hb.x+20,Hb.y,Z.hutRenn*.8);sag('zurueck')}}
+  else if(ph==='zurueck'&&!HM.weg.length&&t>.3){schau(HM,true);HM.greift=1;if(FL)FL.tut(HM,'greift');sag('nimmt')}
+  else if(ph==='nimmt'){if(Hb&&t>.6){Hb=null;HM.g.hutweg=0;HM.c=null;if(FL)FL.tut(HM,'setzt')}if(FL&&t>1.2&&t<=2)FL.tut(HM,'winkt');if(t>2){if(FL)FL.tut(HM,'');VO.fort(HM,Z.hutRenn);sag('weg')}}
   else if(ph==='weg'&&t>2.6)schluss();else if(ph==='niemand'&&t>4)schluss();
   if(Hb&&Hb.z>0){Hb.vz-=260*dt;Hb.z=Math.max(0,Hb.z+Hb.vz*dt);Hb.x-=40*dt;Hb.dreh+=dt*7;if(!Hb.z)Hb.dreh=.12}}
  function ziel(W,H){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,L=ph==='ruhe'||ph==='merken'||!ARB.length?ARB.concat(WIR.slice(0,3)):ph==='rennen'?ARB.filter(function(f){return f.da&&f.x<m.W-150}).concat(HM?[HM,HM]:[]):[HM],zm=ph==='ruhe'||ph==='merken'||ph==='rennen'||ph==='niemand'?1.15:1.7;
@@ -189,7 +191,7 @@ function szene(){var a=F.a,P=G.AT3FANGPLATZ,b=F.b,VO=volk(a,true),v=D.createElem
   var FI=VO.L.filter(function(f){return f.da}),O=FI.map(function(f){return[f.y,function(){f.o.rk(c)}]}).concat(hind.map(function(h){return[h.y,function(){zeichner(c,h,FI)}]}));if(Hb)O.push([Hb.y,function(){hutBoden(c,Hb.x,Hb.y-Hb.z,Hb.dreh)}]);O.sort(function(p,q){return p[0]-q[0]}).forEach(function(e){e[1]()});
   // Ausrufezeichen über jedem, der den Trupp bemerkt
   if(ph==='merken'&&t>.15)ARB.forEach(function(f){var x=Math.round(f.x),y=Math.round(f.y-108-Math.max(0,Math.sin(Math.min(1,(t-.15)*4)*Math.PI))*9);c.fillStyle='#24140a';c.fillRect(x-6,y-3,12,30);c.fillStyle='#ffd24a';c.fillRect(x-3,y,6,14);c.fillRect(x-3,y+18,6,6)});
-  if(F.maler.vorn)F.maler.vorn(c);var ms=performance.now()-t0;st.bilder++;st.ms+=ms;st.alle.push(ms);if(st.alle.length>900)st.alle.shift()}
+  if(F.maler.vorn)F.maler.vorn(c);if(FL){FL.staubMalen(c);FL.blasen(c)}var ms=performance.now()-t0;st.bilder++;st.ms+=ms;st.alle.push(ms);if(st.alle.length>900)st.alle.shift()}
  sag(ARB.length?'ruhe':'niemand');if(G.matchMedia&&G.matchMedia('(prefers-reduced-motion:reduce)').matches){VO.schritt(0);bild(0);schluss();return}
  (function takt(j){if(ende)return;var n=j||performance.now(),dt=letzt?Math.min(.05,Math.max(0,(n-letzt)/1000)):0;letzt=n;if(!F.szene.halt){lauf(dt);bild(dt)}if(!ende)raf=G.requestAnimationFrame(takt)})()}
 A.Z=Z;

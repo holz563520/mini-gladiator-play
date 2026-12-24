@@ -16,6 +16,12 @@
   "weg": ["And off he goes. Better dressed than the rest of them.", "Bravest man in the whole business. Also the last one in it.", "The hat got away. So did the head."],
   "niemand": ["Nobody here at night. Only the smell of work.", "All gone home. They left you everything, more or less."]
  },
+ "rufe": {
+  "renn": ["Not my problem!", "I quit!", "Lunch break!", "I only work here!", "Take the cart!", "I was never here!", "Not in my contract!", "Tell the boss I died!", "Is this about the tax?", "Mother was right!", "Wait for me!"],
+  "stolper": ["I meant to do that!", "Who put the ground there?", "Ow. Carry on!"],
+  "hut": ["My hat!", "Not the hat!", "The hat! The HAT!"],
+  "geholt": ["Don't mind me.", "Worth it.", "It was a gift."]
+ },
  "tippen": "Tap to skip",
  "aus": {
   "sieg": ["The place is yours", ["The guards have retired. Some of them for good.", "Somebody should have paid them more.", "It is very quiet now. Quiet enough to load a cart."]],

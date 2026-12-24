@@ -183,7 +183,7 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
    steht=u/2,ende=Math.min(.24,steht*(a.gaitStride||42*rs)/rs/schritt(v,bein).weg),q=Math.abs(h)<=steht?h/steht*ende:(h<0?-1:1)*(ende+(Math.abs(h)-steht)/Math.max(.01,.25-steht)*(.25-ende));return MITTE+n+q};
  function weit(a,S){return Math.hypot(a.x-S.x,a.y-S.y)/Math.max(.3,a.renderScale||1)}
  // Lauf dieses Bilds: {k: Stärke der Beine, o: Stärke von Rumpf und Armen, H, p} oder null. Je Bild einmal gerechnet, danach gemerkt
- function hol(a,w){var b=M.s&&M.s.battle;if(!b||!a||!a.g||!BILD.an)return null;var t=uhr(b),S=Z.get(a);
+ function hol(a,w){if(a&&a._flucht)return a._flucht.q;/* fliehende Arbeiter: raubflucht.js bringt die fertige Haltung mit */var b=M.s&&M.s.battle;if(!b||!a||!a.g||!BILD.an)return null;var t=uhr(b),S=Z.get(a);
   if(S&&S.t===t&&S.x===a.x&&S.y===a.y&&S.wind===a.wind&&S.swing===a.swing&&S.state===a.state&&S.w===w.id)return S.q;
   if(S&&(t<S.t||t-S.t>.5||weit(a,S)>40))S=null;
   if(!(S&&S.u>0)&&!((a.gaitSpeed||a.moveSpeed||0)>(API.gehen?1.5:FLUG_VON*.3))){if(S)Z.delete(a);return null}      // steht: nichts zu tun
