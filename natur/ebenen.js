@@ -102,8 +102,9 @@ function beruehrt(S,T){const A=stuecke(S),B=stuecke(T),a=S.box,b=T.box;if(!A.len
 const ARM=new Map();
 Blatt.prototype.arme=function(p){const F=this.F,a=p.a;F.back=p.back;F.w=p.w;F.schild=p.schild;if(p.back)return false;                 // Rückansicht: beide Arme sind vor dem Körper, der Rücken verdeckt sie ganz
  if(p.schild)return false;                                                                                   // der Schild hängt am hinteren Arm, Rumpf und Kopf liegen davor (KS-Schild 2)
- const alt=ARM.get(a.id),frei=p.steht&&p.off.x>p.chest.x+(alt&&alt.v?-1:4),w=!!(p.greift||frei);if(!alt||alt.w!==p.w.id||alt.steht!==p.lage){ARM.set(a.id,{v:w,w:p.w.id,steht:p.lage});return w}
- if(alt.v!==w){const el=p.ellbogen||ellbogen(p.sh,p.off),U=[K(el,p.off,4.6)];if(!trifft(U,rumpfKap(p.chest,p.pelvis))&&!trifft(U,rockKap))alt.v=w;else if(N.eb.zahl)N.eb.zahl.wartetArm++}
+ const alt=ARM.get(a.id),w=!!p.greift;       // nur wer wirklich nach vorn greift; die Lage der Hand allein genügt nicht, sonst ginge der Arm vom Rücken aus durch den Körper (24.12.2026)
+ if(!alt||alt.w!==p.w.id||alt.steht!==p.lage){ARM.set(a.id,{v:w,w:p.w.id,steht:p.lage});return w}
+ if(alt.v!==w){const el=p.ellbogen||ellbogen(p.sh,p.off),U=[K(el,p.off,4.6)];if(!w&&el.x<p.sh.x-1||!trifft(U,rumpfKap(p.chest,p.pelvis))&&!trifft(U,rockKap))alt.v=w;else if(N.eb.zahl)N.eb.zahl.wartetArm++}
  return alt.v};
 // Fertige Haltung: wie hoch steht der Kopf über dem Boden (in Figurenmaß)? kopf = Lage in der Figur, gemessen mit dem Zustand, in dem er gemalt wurde
 Blatt.prototype.form=function(kopf){const F=this.F,T=F.teile.kopf,s=this.st,B=this.basis;F.mass1=Math.hypot(s[1],s[3])||1;if(T&&T.m){const m=T.m;F.hoch=(B[1]*F.a.x+B[3]*F.a.y+B[5]-m[1]*kopf.x-m[3]*(kopf.y-1)-m[5])/F.mass1}};

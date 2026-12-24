@@ -9,6 +9,7 @@
 //   ziel:false   nicht von selbst auf die Trefferstelle zielen · platz:false  Vorlage nicht kürzen, wenn der Gegner sehr nah steht (PLATZ)
 // Haltung im Figurenmaß, Blick nach rechts, Boden bei 0, wie tools/fs-skizze/posen.js:
 //   t Körper tiefer · l Vorlage der Brust · n Neigung des ganzen Körpers · x Hüfte nach vorn · r, f vorderer und hinterer Fuß [x, y, Zehe] · m, o vordere und hintere Hand [x, y] · k Kopf [drehen, x, y] · w Winkel der Waffe (freiwillig)
+//   vorn:true  die hintere Hand greift vor den eigenen Körper (freiwillig, nach kurve() selbst setzen). Sonst liegt der hintere Arm samt Hand hinter Rumpf und Kopf und ist nur zu sehen, wo er darüber hinausragt
 //   Fehlt etwas, bleibt dort das heutige Bild.
 // z = {a, w Waffe, t Bilduhr, seit Sekunden seit Beginn der Bewegung, geht, vor/tief Blickrichtung (−1 hinten … 1 zum Betrachter), hinten, abstand zum Gegner im Figurenmaß, arm {r, l} heil?, block hier wird gleich oder gerade geblockt,
 //      schlag: null oder {art, nr, bis Sekunden bis zum Treffer, nach Sekunden danach, gesamt Sekunden vom Ausholen bis zum Treffer, stelle, wen, rest}, treffer: null oder {seit, stelle, schaden, art, von, geblockt, nr}, wurf(n) eigener Darstellungszufall 0 bis 1,
@@ -107,8 +108,8 @@ class Bild{
   this.zk=k;const T=this.T,q=this.qa;if(k>.5&&this.vor.q[13]==='gedreht')for(let i=13;i<18;i++)this.vor.da&=~(1<<i);      // dreht er sich genau im Treffer um, zählt die Trefferstelle
 M1.x=this.kanal(13,M1.x,q,T);M1.y=this.kanal(14,M1.y,q,T);O1.x=this.kanal(15,O1.x,q,T);O1.y=this.kanal(16,O1.y,q,T);w=this.kanal(17,w,q,T);
   for(const[H,r]of[[M1,sh.r],[O1,sh.l]]){const dx=H.x-r.x,dy=H.y-r.y,d=Math.hypot(dx,dy);if(d>27){H.x=r.x+dx/d*27;H.y=r.y+dy/d*27}}
-  // Greift die hintere Hand vor den Körper? Mit Spielraum, damit es nicht flackert; den Wechsel selbst regelt ebenen.js
-  S.vorn=!!A&&O1.x>this.l+(this.vor.vorn?-1:4);if(!A&&!S.o[13]&&!S.o[14]&&!S.o[15]&&!S.o[16]&&!S.o[17])return null;return{m:M1,o:O1,a:w,front:S.vorn}}
+  // Der hintere Arm bleibt ganz hinter dem Körper, was dahinter ist, sieht man nicht. Nach vorn kommt er nur, wenn die Haltung es ausdrücklich will (vorn:true); den Wechsel selbst regelt ebenen.js
+  S.vorn=!!(A&&A.vorn);if(!A&&!S.o[13]&&!S.o[14]&&!S.o[15]&&!S.o[16]&&!S.o[17])return null;return{m:M1,o:O1,a:w,front:S.vorn,hinten:!!(A&&A.o)&&!S.vorn}}
 }
 function gelenk(r,z,l,b){const dx=z.x-r.x,dy=z.y-r.y,d=Math.hypot(dx,dy);if(d>=l*2-.2)return{x:(r.x+z.x)/2,y:(r.y+z.y)/2};const a=Math.atan2(dy,dx),q=Math.acos(kl(d/(2*l),-1,1));return{x:r.x+Math.cos(a+q*b)*l,y:r.y+Math.sin(a+q*b)*l}}
 
