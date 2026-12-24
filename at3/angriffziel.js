@@ -27,7 +27,7 @@ function karawane(C,a,leiter){var c=C.karawane||{},id='k'+a.platz+'.'+a.kenn,nam
  return{art:'karawane',k:a.heim|0,heimName:a.heimName||'',name:name,punkt:[Math.round(a.x)|0,Math.round(a.y)|0],ziel:{art:'karawane',id:id},extra:extra,
   obj:{id:id,name:name,wachen:(c.wachen|0)+(a.grund==='trade'?c.handel|0:0),leute:extra.map(function(p){return p.nr})}}}
 // ── Ziel aus einem Außenposten p (aussenposten.js posten) des Orts k; pname = Anzeigename (aussenposten.js name)
-function rz(seed,p,o){var B=root.AT3BETRIEBE;return B&&seed!=null?B.wachen(seed,p,o):null}
+function rz(seed,p,o){var B=root.AT3BETRIEBE;return B&&seed!=null?B.wachen(seed,p,Object.assign({mind:B.mindest(seed,p)},o)):null}
 function wachenPosten(C,p,seed,o){var c=C.posten||{},w=rz(seed,p,o);return w?w.n: p.hof?c.hof|0:Math.min(c.wachenMax|0||3,(c.wachen|0)+Math.floor((p.arb|0)/Math.max(1,c.jeArbeiter|0||99)))}
 function leutePosten(C,seed,p){var c=C.posten||{},N=C.namen||['?'],A=c.alter||[20,50],h0=hash((seed>>>0)+':'+p.id+':'+p.zelle+':'+p.nr),base=NR0+(h0%SLOTS)*JE,n=1+Math.min(p.arb|0,c.arbeiter|0),L=[];
  for(var i=0;i<n&&i<JE;i++){var h=mix(h0^Math.imul(i+1,0x9e3779b1)),nm=N[h%N.length];

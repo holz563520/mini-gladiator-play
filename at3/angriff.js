@@ -9,6 +9,8 @@
 // WS8: Manche Außenposten und Karawanen führt ein Berüchtigter aus 1.0 (beruechtigte.js): beim Vorschlag als obj.boss ans Ziel gehängt, angekündigt, im Kampf vorn dabei. Notausschalter ?ws8=0.
 // NG5: Gegner tragen Arsenal-Modelle (arsenal.js wuerfle, je Stück und Träger fest): nur das Feld modell, also nur das Bild. Die Werte bleiben die der bisherigen Waffe, der Kampf geht gleich aus;
 // erst als Beute bekommt das Stück seine Werte (beute.js, dort derselbe Wurf). Die eigene Waffe eines Berüchtigten nie. Gürtel nur als Zwischenstufe (GU9, ?gu9=0). Notausschalter ?ng5=0, ?ng=0.
+// Bessere Wachen (Rückmeldung zu NG9, ARSENAL_FAHRPLAN.md): Wachen an Betrieben und Karawanen tragen alle Nahkampfwaffen (ausruestung.wacheBunt), Güte je nach Bewachung (betriebe.js, Feld guete am Ziel). Wer eine Truhe hütet,
+// bringt Mindestzahl und Güte seiner Wachen selbst mit (beruechtigte.json, boss.T.wachen und wguete); alte Abzüge ohne diese Felder kämpfen wie angekündigt. Leibwachen in der Stadt bleiben wie bisher. Notausschalter ?wachen=0.
 // Kerne: reine Rechnung ohne Bildschirm und ohne Zufall (gleiche Daten = gleiche Gegner); Kosten je Ziel und seinen Gegnern (höchstens gegnerMax), nie je Weltgröße.
 // Jetzt im Master-Editor (Menü „Deal with it“, echter Kampf im Kampfkern) und in Tests; im Spiel mit N10b2 (Reise und Kampf im Weltkern). Notausschalter ?n10b=0.
 (function(root){
@@ -16,6 +18,7 @@
 var AUS=!!(root.location&&/[?&]n10b=0/.test(root.location.search||''));
 var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU4: keine neuen Gürtel
 var AUS5=!!(root.location&&/[?&]ng5?=0(?![0-9])/.test(root.location.search||''));      // NG5: keine neuen Arsenal-Stücke
+var AUSW=!!(root.location&&/[?&]wachen=0(?![0-9])/.test(root.location.search||''));      // Bessere Wachen
 function SF(){return root.AT3STADTFIGUR||(typeof module!=='undefined'&&module.exports?require('./stadtfigur.js'):null)}
 function BR(){return root.AT3BERUECHTIGT||(typeof module!=='undefined'&&module.exports?require('./beruechtigte.js'):null)}      // WS8
 function liste(x){return Array.isArray(x)?x:[]}
@@ -45,7 +48,7 @@ function roh(H,W,p,ort){if(p.boss){if(!BR())throw new Error('beruechtigte.js');r
  var g=f.gladiator(shim,p.name||'');
  var a=shim.alter,b=(Wt.grund|0)+((Wt.zweig||{})[zw]|0)+(zw==='wache'?Wt.wache|0:0)+(a<18?Wt.jung|0:0)-Math.min(Wt.altMax|0,Math.max(0,a-(Wt.altAb|0||200))*(Wt.altJe|0))+Math.round((g.muscle-40)*(Wt.muskel|0)/100);
  WERTE.forEach(function(k,i){g.stats[k]=kl(b+(mix(h^(i+1)*0x9e37)%(2*(Wt.streu|0)+1))-(Wt.streu|0),5,95)});
- var R=(C.ausruestung||{}),L=liste(R[zw]).length?R[zw]:liste(R.zivil),w=L.length?L[mix(h^0x51)%L.length]:['',''],q=kl(st-2+(zw==='military'||zw==='wache'?1:0),0,6),
+ var R=(C.ausruestung||{}),L=p.bunt&&liste(R.wacheBunt).length?R.wacheBunt:liste(R[zw]).length?R[zw]:liste(R.zivil),w=L.length?L[mix(h^0x51)%L.length]:['',''],q=p.guete!=null?kl(p.guete|0,0,6):kl(st-2+(zw==='military'||zw==='wache'?1:0),0,6),
   ru=(C.ruestung||{})[zw];
  g.enemyGear={weapon:w[0]?item('weapon',w[0],q,'',g.id+':w'):null,secondary:null,shield:w[1]?item('shield',w[1],q,'',g.id+':s'):null,armor:{}};
  if(ru)g.enemyGear.armor.chestplate=item('armor','chestplate',q,ru,g.id+':a');
@@ -55,14 +58,17 @@ function roh(H,W,p,ort){if(p.boss){if(!BR())throw new Error('beruechtigte.js');r
   herkunft:{art:'stadt',ortId:ort.id,name:ort.name},geburtsort:{ortId:ort.id,name:ort.name},g:g}}
 
 // ---------- Gegnerliste je Ziel (Spieler und eigene Personen nie)
-function wachen(H,W,l,n){var C=A(H).leibwache||{},L=[];for(var i=1;i<=n;i++)L.push({id:(l?l.id:'x')+':w'+i,name:(A(H).wacheName||'Hired Guard')+' '+i,alter:C.alter|0||30,stand:C.stand|0||2,wache:true,nr:(hash((l?l.id:'x')+i)%1000000)});return L}
+// G (nur Betriebe und Karawanen): Güten, aus denen jede Wache fest eine bekommt, dazu alle Nahkampfwaffen
+function wachen(H,W,l,n,G){var C=A(H).leibwache||{},L=[];for(var i=1;i<=n;i++){var p={id:(l?l.id:'x')+':w'+i,name:(A(H).wacheName||'Hired Guard')+' '+i,alter:C.alter|0||30,stand:C.stand|0||2,wache:true,nr:(hash((l?l.id:'x')+i)%1000000)};if(G){p.bunt=1;p.guete=G[mix(hash(p.id+':bw'))%G.length]}L.push(p)}return L}
 // WS8: Anführer ans Ziel hängen. Nur vor dem Aufbruch (nie aus einem fertigen Kampf); danach gilt, was im Abzug steht, alte Abzüge ohne Feld haben keinen. Ohne Beute auch kein Anführer.
 function chef(W,r){var B=BR(),o=r.obj,L=root.AT3BEUTE;if(!B||!o||o.boss!==undefined||(r.art!=='aussenposten'&&r.art!=='karawane')||(L&&L.AUS))return;var b=B.fuer(W.seed,r.art,r.id,B.gefallene());if(b)o.boss=b}
+function ruesten(r){var o=r.obj;if(!AUSW&&o&&!o.guete&&(r.art==='aussenposten'||r.art==='karawane'))o.guete=[1]}      // vor dem Aufbruch wie chef; Karawanen kennen keine Stufen, darum Güte 1
 function gegner(H,W,r){var C=A(H),tag=W.tag|0,max=C.gegnerMax|0||6,L=[],LW=C.leibwache||{};
  if(r.art==='person'||r.art==='gruppe'){var M=r.art==='person'?[r.obj]:r.mitglieder;M.forEach(function(p){if(p&&lebt(p,tag)&&!p.spieler)L.push(p)});
   var l=r.leiter;if(l&&lebt(l,tag)&&standVon(W,l)>=(LW.abStand|0||9))L=L.concat(wachen(H,W,l,LW.n|0))}
  else if(r.obj){L=L.concat(liste(r.obj.leute).map(function(id){return ids(W.personen)[id]}).filter(function(p){return p&&lebt(p,tag)&&!p.spieler}));
-  L=L.concat(wachen(H,W,{id:r.obj.id},r.obj.wachen|0));if(r.obj.boss)L.unshift({id:r.obj.id+':boss',name:r.obj.boss.name,wache:true,boss:r.obj.boss})}      // WS8: vorn, bei vollem Trupp bleibt eine Wache daheim
+  var T=r.obj.boss&&r.obj.boss.T||{},mind=T.wachen|0,nW=Math.max(mind,r.obj.wachen|0);if(mind){max=Math.max(max,10);L=L.slice(0,max-1-nW)}      // Truhe: nie mit weniger Wachen, als sein Rang verlangt; bei vollem Trupp bleiben Arbeiter daheim
+  L=L.concat(wachen(H,W,{id:r.obj.id},nW,mind?T.wguete:r.obj.guete));if(r.obj.boss)L.unshift({id:r.obj.id+':boss',name:r.obj.boss.name,wache:true,boss:r.obj.boss})}      // WS8: vorn, bei vollem Trupp bleibt eine Wache daheim
  return L.slice(0,max)}
 function ortVon(W,r){var o=ids(W.orte)[r.ort]||(r.obj&&r.obj.ort&&ids(W.orte)[r.obj.ort]);return o?{id:o.id,name:o.name,x:o.x,y:o.y}:{id:r.ort||r.id||'?',name:r.name||'?'}}
 // Reise in Tagen: gerade Entfernung Heim → Ziel durch das Tempo (Felder je Tag), mindestens 1; ohne Lage der Standardwert
@@ -74,7 +80,7 @@ function anzahl(H,auf){var t=auf.trupp;return t==null?A(H).truppStandard|0:Array
 // ---------- Anschluss an den Handlungskern
 function preis(H,K,W,ctx,auf,r){var C=A(H),n=anzahl(H,auf);return (C.grund|0)+n*(C.jeKaempfer|0)+n*reise(H,W,r)*(C.jeTag|0)}
 function grund(H,K,W,ctx,auf,r){if(AUS||!(ctx&&ctx.kampf))return 'kommt';var n=anzahl(H,auf),C=A(H);
- if(n<1||n>(C.truppMax|0||5))return 'trupp';if(!auf.ergebnis)chef(W,r);if(!gegner(H,W,r).length)return 'keine Gegner';return ''}
+ if(n<1||n>(C.truppMax|0||5))return 'trupp';if(!auf.ergebnis){chef(W,r);ruesten(r)}if(!gegner(H,W,r).length)return 'keine Gegner';return ''}
 var GRUND={trupp:'Pick between one and five gladiators. Heroes travel in small numbers.','keine Gegner':'Nobody left to hit. Somebody got there first.',
  kampf:'The fight has not happened yet. Patience, then blood.'};
 function bereit(H,auf){var e=auf.ergebnis;return e&&Array.isArray(e.einheiten)?'':'kampf'}
@@ -120,7 +126,7 @@ function pruefeBeispiel(HD,H,N,K,ctx){var W=welt(HD,H,N,K,ctx),W0=W,E=[],F=[],c=
   if(ist!==a.erwartet)F.push({art:'beispiel',id:a.id,text:'erwartet '+a.erwartet+', ist '+ist});if(R.ok)W=R.welt});
  F=F.concat(HD.pruefeSchutz(H,W0,W));return{fehler:F,ergebnisse:E,welt:W,start:W0}}
 
-var AG={AUS:AUS,X:X,kaempfer:kaempfer,gegner:gegner,reise:reise,plan:plan,kampfTeams:kampfTeams,welt:welt,pruefeBeispiel:pruefeBeispiel,standVon:standVon,zweigVon:zweigVon,
+var AG={ausW:function(x){if(x!=null)AUSW=!!x;return AUSW},AUS:AUS,X:X,kaempfer:kaempfer,gegner:gegner,reise:reise,plan:plan,kampfTeams:kampfTeams,welt:welt,pruefeBeispiel:pruefeBeispiel,standVon:standVon,zweigVon:zweigVon,
  anmelden:function(HD){HDR=HD;if(HD&&!AUS)HD.erweitere('angreifen',X);return HD}};
 if(root.AT3HANDLUNG&&root.AT3HANDLUNG.erweitere&&!AUS)AG.anmelden(root.AT3HANDLUNG);
 if(!AUS&&root.document&&root.document.currentScript&&!root.AT3BERUECHTIGT){var sw=root.document.createElement('script');sw.src=root.document.currentScript.src.replace(/angriff\.js/,'beruechtigte.js');root.document.head.appendChild(sw)}      // WS8

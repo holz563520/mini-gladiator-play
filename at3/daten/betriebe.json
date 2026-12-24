@@ -1,6 +1,6 @@
 {
  "format": 1,
- "hinweis": "AT3 RZ0 (betriebe.js, RAUBZUG_FAHRPLAN.md): Bewachung und voller Vorrat der 28 Betriebe außerhalb der Städte. Alle Zahlen sind Vorschläge (Regel 11). anteile: Prozent je Stufe 0 bis 3 (Unguarded, Watched, Guarded, Locked down). waren und tiere: [Ware, Name, voller Vorrat, Grundpreis], der Ertrag von vorratTage Tagen aus rezepte.json und waren.json; tests/at3-rz0.cjs prüft, dass das gleich bleibt.",
+ "hinweis": "AT3 RZ0 (betriebe.js, RAUBZUG_FAHRPLAN.md): Bewachung und voller Vorrat der 28 Betriebe außerhalb der Städte. Alle Zahlen sind Vorschläge (Regel 11). anteile: Prozent je Stufe 0 bis 3 (Unguarded, Watched, Guarded, Locked down). wachenGuete: Güten der Wachen je Stufe, jede bekommt fest eine daraus (?wachen=0: immer 1). waren und tiere: [Ware, Name, voller Vorrat, Grundpreis], der Ertrag von vorratTage Tagen aus rezepte.json und waren.json; tests/at3-rz0.cjs prüft, dass das gleich bleibt.",
  "frei": false,
  "vorratTage": 3,
  "stufen": [
@@ -41,6 +41,7 @@
    15
   ]
  },
+ "wachenGuete": [[0], [1], [2], [3]],
  "wachenMax": 8,
  "hutTage": 7,
  "berichtTage": 5,

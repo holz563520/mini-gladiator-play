@@ -87,10 +87,10 @@ function einraeumen(z,L,ort){var W=WAF(),S=z.smi?SMI():null,Z={},R={tick:z.tick,
 // NG6: seine Truhe in die Kammer. Rückgabe {von, L:[Name]} oder null. Er selbst zählt hier noch als frei, sonst wären seine Stücke schon bei einem anderen
 function truhe(z,id,von,ort){var X=TRU();return X?X.oeffne(z,id,{von:von,ort:ort,besiegt:verzeichnis(z,false).filter(function(b){return b!==id})}):null}
 function okTr(t){return t==null||typeof t==='object'&&txt(t.von,80)&&Array.isArray(t.L)&&t.L.length>0&&t.L.length<=84&&t.L.every(function(n){return txt(n,60)})}
-// Spielstand: Kaputtes fällt einzeln weg
+// Spielstand: Kaputtes fällt einzeln weg. Bessere Wachen: Grom lernt aus einem Überfall jetzt auch einmal aus jedem Stück, darum gilt für teile und rez dieselbe Grenze wie für die Beute (vorher 24: Der Eintrag und mit ihm das Verzeichnis der Besiegten fiel weg)
 function ausStand(L){return Array.isArray(L)?L.slice(0,MAX+MAXGU).filter(okS):[]}
 function okBw(b){return b==null||Array.isArray(b)&&b.length===3&&txt(b[0],40)&&!!b[0]&&txt(b[1],20)&&txt(b[2],80)}
-function okEintrag(e){return !!e&&okBw(e.bw)&&ganz(e.tick,0,4e15)&&txt(e.ort,80)&&ganz(e.n,1,MAX+MAXGU)&&Array.isArray(e.teile)&&e.teile.length<=MAX&&e.teile.every(function(t){return Array.isArray(t)&&t.length===2&&txt(t[0],20)&&ganz(t[1],1,MAX+MAXGU)})&&Array.isArray(e.rez)&&e.rez.length<=MAX&&e.rez.every(function(r){return txt(r,60)})&&(e.boss==null||Array.isArray(e.boss)&&e.boss.length<=200&&e.boss.every(function(b){return txt(b,20)}))&&okTr(e.tr)}
+function okEintrag(e){return !!e&&okBw(e.bw)&&ganz(e.tick,0,4e15)&&txt(e.ort,80)&&ganz(e.n,1,MAX+MAXGU)&&Array.isArray(e.teile)&&e.teile.length<=MAX+MAXGU&&e.teile.every(function(t){return Array.isArray(t)&&t.length===2&&txt(t[0],20)&&ganz(t[1],1,MAX+MAXGU)})&&Array.isArray(e.rez)&&e.rez.length<=MAX+MAXGU&&e.rez.every(function(r){return txt(r,60)})&&(e.boss==null||Array.isArray(e.boss)&&e.boss.length<=200&&e.boss.every(function(b){return txt(b,20)}))&&okTr(e.tr)}
 
 var B={MAX:MAX,MAXGU:MAXGU,aus:aus,ok:ok,einraeumen:einraeumen,ausStand:ausStand,okEintrag:okEintrag,verzeichnis:verzeichnis,truhe:truhe,bossAus:bossAus,get AUS(){return AUS},schalter:function(v){AUS=!!v},schalter8:function(v){AUS8=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=B;else root.AT3BEUTE=B;

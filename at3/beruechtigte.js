@@ -9,6 +9,7 @@
 // Kerne: reine Rechnung ohne Zufall, nur Hauptkern, einmal je geöffnetem Ziel, nie je Weltgröße. Zahlen sind Vorschläge (Regel 11). Texte: sprache/beruechtigte-en.json.
 // BG1 (GEFAENGNIS_FAHRPLAN.md): kaempfer() setzt g.lebt3 = 1. Damit schlägt der Kampf (sim.js) ihn nieder, statt ihn zu töten; er behält Kopf und Glieder. Notausschalter ?bg1=0, ?bg=0.
 // NG6 (ARSENAL_FAHRPLAN.md): Ab vier Totenköpfen hütet er eine Truhe mit Einmaligem (truhen.js); satz() sagt nur, dass es sie gibt, nie, was darin liegt. Notausschalter ?ng6=0, ?ng=0.
+// Bessere Wachen (Rückmeldung zu NG9): Ab vier Totenköpfen stehen T.wachen (mindestens so viele Wachen) und T.wguete (deren Güten) im Datensatz; betriebe.js und angriff.js halten sich daran. Notausschalter ?wachen=0.
 // Notausschalter ?ws8=0, ?ws3=0, ?ws=0: keine Anführer (wer schon unterwegs ist, kämpft noch wie angekündigt).
 (function(root){
 'use strict';
@@ -16,6 +17,7 @@ var AUS=!!(root.location&&/[?&](ws[038]?=0|park=1)\b/.test(root.location.search|
 var AUS1=!!(root.location&&/[?&]bg1?=0(?![0-9])/.test(root.location.search||''));      // BG1
 var AUSGU=!!(root.location&&/[?&]gu=0(?![0-9])/.test(root.location.search||''));      // GU4: keine neuen Gürtel
 var AUS6=!!(root.location&&/[?&]ng6?=0(?![0-9])/.test(root.location.search||''));      // NG6
+var AUSW=!!(root.location&&/[?&]wachen=0(?![0-9])/.test(root.location.search||''));      // Bessere Wachen
 var GW=600,SCHRITT=9,DA=null,TX=null,letzter=null;
 var FERN={bow:['Fernkämpfer','dagger'],crossbow:['Fernkämpfer','dagger'],javelin:['Assassine','gladius'],throwaxe:['Assassine','axe'],net:['Soldat','trident']},STOFF={'Fernkämpfer':'leather','Assassine':'medium','Soldat':'metal'};      // 1.0 LEADER_KIT
 var ZWEI=['hammer','doubleaxe','halberd','greatsword','bow','crossbow','net'];
@@ -35,7 +37,7 @@ function fuer(seed,art,id,weg){var je=an()&&DA.je[art],m=/^[ak](\d+)\.(\d+)$/.ex
  var i=art==='aussenposten'?(z%GW+Math.floor(z/GW)*SCHRITT)%n:hash(k+':wer')%n,Q=[7,11,13,17,19,23,29,31];i=(i*Q[hash(seed+':q')%8]+hash(seed+':r')%n)%n;
  var e=L[i];if((weg||[]).indexOf(e.id)>=0)return null;
  var K=DA.kills[e.stufe-1],B={id:e.id,stufe:e.stufe,name:e.name,bande:e.bande,satz:e.satz,def:e.waffe,waffe:e.waffen[hash(seed+':'+e.id+':w')%e.waffen.length],vor:K[0]+hash(seed+':'+e.id+':k')%(K[1]-K[0]+1),
-  fq:hash(seed+':'+e.id+':q')%11/100,figur:kopie(e.figur),T:kopie(DA.stufen[e.stufe])};      // Arbeitsqualität in ganzen Prozent
+  fq:hash(seed+':'+e.id+':q')%11/100,figur:kopie(e.figur),T:kopie(DA.stufen[e.stufe])};if(AUSW){delete B.T.wachen;delete B.T.wguete}      // Arbeitsqualität in ganzen Prozent
  if(DA.zug[e.waffe])B.lb=DA.zug[e.waffe][e.stufe-1];['staerken','koerper','fehlt','ohneHelm','einhand'].forEach(function(f){if(e[f])B[f]=kopie(e[f])});return B}
 
 // ── Kämpfer. Kennungen fest, damit Kampf, Beute und Neuberechnung dieselben Stücke meinen ──
@@ -74,6 +76,6 @@ if(root.document&&root.fetch&&!AUS){var v=(/[?&]v=([^&]*)/.exec(root.document.cu
 if(root.document&&root.addEventListener)root.addEventListener('message',function(e){var d=e.data,F=root.AT3Kampf&&root.AT3Kampf.offen;if(!d||!d.kf||d.art!=='bereit'||!letzter||!F||e.source!==F.rahmen.contentWindow)return;
  try{e.source.DebtNotorious.registerFace(kopie(letzter))}catch(x){console.warn('WS8',x)}});
 
-var P={fuer:fuer,kaempfer:kaempfer,aus6:function(x){if(x!=null)AUS6=!!x;return AUS6},aus1:function(x){if(x!=null)AUS1=!!x;return AUS1},satz:satz,zeile:zeile,gefallene:gefallene,setzeDaten:setzeDaten,bereit:bereit,an:an,aus:function(x){if(x!=null)AUS=!!x;return AUS}};
+var P={ausW:function(x){if(x!=null)AUSW=!!x;return AUSW},fuer:fuer,kaempfer:kaempfer,aus6:function(x){if(x!=null)AUS6=!!x;return AUS6},aus1:function(x){if(x!=null)AUS1=!!x;return AUS1},satz:satz,zeile:zeile,gefallene:gefallene,setzeDaten:setzeDaten,bereit:bereit,an:an,aus:function(x){if(x!=null)AUS=!!x;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3BERUECHTIGT=P;
 })(typeof self!=='undefined'?self:this);

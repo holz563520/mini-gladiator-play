@@ -18,7 +18,11 @@
 var AUS=!!(root.location&&/[?&]rz3?=0(?![0-9])/.test(root.location.search||'')),D=root.document,TAU=Math.PI*2,NODE=typeof module!=='undefined'&&!!module.exports;
 var WAHL=['angriff','nacht','heim'],BUDGET=4,GEHT=34;                              // GEHT: Schritt der Leute dort, Punkte je Sekunde
 var ZEIT={busch:2.6,mann:.8,hoechst:5.2,haufen:1.1,ganz:.8};                       // Sekunden je Abschnitt; hoechst: so lange dauert das Zählen höchstens
-var M0={hoch:2.2,zahl:1.9,steil:3.7,mal:.34};                                    // RZ40, vorher 1.4, 2.3, 3.7, .74
+var M0={hoch:2.2,zahl:1.9,steil:3.7,mal:.34};                                    // RZ40, vorher 1.4, 2.3, 3.7, .74; gilt noch mit ?wachen=0 und wenn kampfchance.js fehlt
+// Bessere Wachen (Rückmeldung zu NG9): M0 zählt nur den Kampfwert aus 1.0. Bei frischen Leuten stimmt das, bei müden, wenig geübten mit guter Beute versprach „Good odds“ 88 % und hielt 43 %. Jetzt zählt je Mann die Stärke aus
+// kampfchance.js (Übung, Körper, Waffenart, Rüstung, Müdigkeit, Wunden), eingemessen an 2.573 echten Kämpfen, davon 353 aus ganzen Spieltagen.
+var MS={h:.2,kraft:4.35,zahl:2.9,mehr:.84},AUSW=!!(root.location&&/[?&]wachen=0(?![0-9])/.test(root.location.search||''));
+var LANG=/^(spear|trident|halberd|greatsword|hammer|doubleaxe)$/;      // Bessere Wachen: lange Waffen brauchen ein größeres Bild, sonst ist die Spitze ab
 function kl(x,a,b){return x<a?a:x>b?b:x}
 function glatt(x){x=kl(x,0,1);return x*x*(3-2*x)}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);return(a^a>>>16)>>>0}
@@ -32,9 +36,11 @@ function mannschaft(o){return(o.trupp||[]).slice(0,10).map(function(e){return e.
 // Kampfkraft: Kampfwert 61 (Stufe 2) = 1 je Mann, viele zählen mehr als ihre Summe
 function kraft(L,m){var s=0;L.forEach(function(k){s+=Math.pow(Math.max(5,k)/61,m.hoch)});return s*Math.pow(Math.max(1,L.length),m.zahl-1)}
 function chance(blau,rot,m){m=m||M0;if(!rot.length)return 1;if(!blau.length)return 0;return 1/(1+Math.pow(kraft(rot,m)*m.mal/kraft(blau,m),m.steil))}
+function chanceS(blau,rot){if(!rot.length)return 1;if(!blau.length)return 0;function k(L){return L.reduce(function(a,s){return a+Math.exp(MS.h*s)},0)}return 1/(1+Math.exp(MS.kraft*Math.log(k(rot)/k(blau))+MS.zahl*Math.log(rot.length/blau.length)+MS.mehr))}
 function stufe(c){return c>=.99?4:c>=.65?3:c>=.4?2:c>=.15?1:0}                     // 0 aussichtslos … 4 leicht (RZ40: erst ab 99 %, vorher 90 %)
-function urteil(trupp,G,macht){if(!G.length)return{c:1,stufe:5,skulls:0};
- var c=chance(trupp.map(function(e){var hp=e.hp==null?100:e.hp;return(macht(e.g)||40)*(.4+.6*kl(hp,0,100)/100)}),G.map(function(e){return macht(e.kaempfer.g)||50})),s=stufe(c);return{c:c,stufe:s,skulls:5-s}}
+// staerke = AT3CHANCE.staerke; ohne sie gilt M0 mit macht = MG.power
+function urteil(trupp,G,macht,staerke){if(!G.length)return{c:1,stufe:5,skulls:0};
+ var c=staerke&&!AUSW?chanceS(trupp.map(function(e){return staerke(e.g)}),G.map(function(e){return staerke(e.kaempfer.g)})):chance(trupp.map(function(e){var hp=e.hp==null?100:e.hp;return(macht(e.g)||40)*(.4+.6*kl(hp,0,100)/100)}),G.map(function(e){return macht(e.kaempfer.g)||50})),s=stufe(c);return{c:c,stufe:s,skulls:5-s}}
 function auffallen(o){var z=o.ziel,T=mannschaft(o),R=mod('AT3NACHTREGELN','nachtregeln.js'),n=T.length,s=0;if(AUS||!z||!z.n||!n)return false;
  T.forEach(function(e){var l=e.leise;if(l==null)try{l=R.werte(e.g).l}catch(x){}s+=l>0?+l:25});
  return u01((o.seed>>>0)+':'+(o.q|0)+':'+z.schl+':rz3')<kl(.33-s/n*.0045+(n-1)*.02,.03,.5)*(z.nacht?.5:1)}
@@ -94,7 +100,7 @@ function busch(art,s){var w=46,h=30,c=leinwand(w,h),g=c.getContext('2d'),F=LAUB[
 function szene(o,L,G,ARB,TR,ruf,css){var M=root.MG,F0=root.AT3FANGPLATZ,B=root.AT3BETRIEBPLATZ,b=o.b,P=B&&B.gilt(b)?B:F0,GR=F0.groesse(b),boden=P.maler(b),hind=P.hindernisse(b),zeichner=P.zeichner(b),K=kamera(L,GR.W,GR.H),
   A=aufstellung(b,o.ziel,G.map(rolle),ARB.length,TR.length),t=0,ZN=L.r/300*3.1,MA=maske(L),F=[],cam={},ziel=null,phase='busch',pause=0,kosten=1.5,st={bilder:0,ms:0,max:0,alle:[]},gezaehlt=0,nacht=b.zeit==='nacht';
  function mann(art,i,g,p,team){g=kopie(g);if(M.ensureIdentity)M.ensureIdentity(g);if(art==='arb'&&g.tuch&&g.appearance)g.appearance.cloth=g.tuch;
-  F.push({art:art,i:i,x:p.x,y:p.y,x0:p.x,zx:p.zx,blick:p.blick,g:g,h:g.height||180,alt:-9,res:0,c:null,sicht:false,takt:u01(art+i+g.id)*6,a:{g:g,x:0,y:0,a:p.blick<0?Math.PI:0,state:'idle',phase:i*2.4,energy:100,ammo:0,moveSpeed:0,team:team,bloodMarks:{}}})}
+  F.push({art:art,i:i,x:p.x,y:p.y,x0:p.x,zx:p.zx,blick:p.blick,g:g,h:g.height||180,alt:-9,res:0,c:null,sicht:false,takt:u01(art+i+g.id)*6,lang:LANG.test((g.enemyGear&&g.enemyGear.weapon||{}).def||''),a:{g:g,x:0,y:0,a:p.blick<0?Math.PI:0,state:'idle',phase:i*2.4,energy:100,ammo:0,moveSpeed:0,team:team,bloodMarks:{}}})}
  G.forEach(function(e,i){mann('feind',i,e.kaempfer.g,A.wer[i],1)});ARB.forEach(function(e,i){mann('arb',i,e.g,A.arbeiter[i],1)});TR.forEach(function(e,i){mann('wir',i,e.g,A.trupp[i],0)});
  var WIR=F.filter(function(f){return f.art==='wir'}),FE=F.filter(function(f){return f.art==='feind'}),DORT=F.filter(function(f){return f.art!=='wir'}),sort=F.slice().sort(function(p,q){return p.y-q.y}),
   W=(o.ziel.waren||[]).concat(o.ziel.tiere||[]),HA=A.haufen.map(function(h){var e=W.filter(function(x){return x.w===h.w})[0]||{};return{w:h.w,x:h.x,y:h.y,name:e.name||h.w,n:e.jetzt}});
@@ -117,11 +123,11 @@ function szene(o,L,G,ARB,TR,ruf,css){var M=root.MG,F0=root.AT3FANGPLATZ,B=root.A
  function blick(dt){var c;if(phase==='busch'){var q=WIR[0]||{x:ganz.x,y:ganz.y,h:180},u=glatt((t-.9)/1.5),zz=L.w/GR.W*(1.9+1.5*u),hw=L.w/2/zz,hh=L.h/2/zz;cam={x:kl(q.x+70*(1-u)+22*u,hw,GR.W-hw),y:kl(q.y-46,hh,GR.H-hh),z:zz};return}
   if(t<t2)c=R.length?mitte(R[Math.min(R.length-1,Math.floor((t-t1)/je))]):arbBlick;else if(t<t3)c=haufenBlick;else c=ziel&&t>=ENDE?ziel:ganz;
   var sofort=dt>.3||t-dt<t1,k=sofort?1:1-Math.exp(-dt*(t<t2?Math.max(8,5/je):7));cam.x+=(c.x-cam.x)*k;cam.y+=(c.y-cam.y)*k;cam.z*=Math.pow(c.z/cam.z,k);cam=K.klemme(cam)}
- function male(f,res){var l=88*res,ob=142*res,w=Math.ceil(2*l),h=Math.ceil(ob+32*res);if(!f.c||f.c.width!==w||f.c.height!==h)f.c=leinwand(w,h);var c=f.c.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);f.ax=l;f.ay=ob;f.res=res;figur(c,f,l,ob,res,f.art==='wir'&&!f.i&&t>1);
+ function male(f,res){var l=(f.lang?124:88)*res,ob=(f.lang?178:142)*res,w=Math.ceil(2*l),h=Math.ceil(ob+32*res);if(!f.c||f.c.width!==w||f.c.height!==h)f.c=leinwand(w,h);var c=f.c.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);f.ax=l;f.ay=ob;f.res=res;figur(c,f,l,ob,res,f.art==='wir'&&!f.i&&t>1);
   if(nacht&&f.art!=='wir'){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(14,22,52,.2)';c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over'}}
  function figur(c,f,x,y,res,rohr){c.save();c.translate(x,y);c.scale(res/.6,res/.6);M.renderLudusActors(c,[Object.assign({},f.a,{x:0,y:0})]);c.restore();if(!rohr)return;var hy=y-(f.h/180*75)*res,e=function(dx,dy,w,h,q){c.fillStyle=q;c.fillRect(Math.round(x+dx*res),Math.round(hy+dy*res),Math.ceil(w*res),Math.ceil(h*res))};      // Fernrohr am Auge wie in 1.0
   e(5,-1,23,6,'#2a1a0c');e(24,-2.5,6,9,'#2a1a0c');e(6,0,11,4,'#d8a94a');e(6,2.6,11,1.4,'#96702a');e(17,-.4,7,4.8,'#b8862f');e(17,2.8,7,1.6,'#7a581e');e(25,-1.5,4,7,'#e6bf66');e(25,3,4,2.5,'#96702a');e(28,-.8,1,5.4,'#bfe0ff')}
- function sichtbar(f){if((phase==='busch')!==(f.art==='wir'))return false;var a=(phase==='glas'?L.r*1.62:L.w/2)/cam.z,h=(phase==='glas'?L.r:L.h/2)/cam.z;return f.x+60>cam.x-a&&f.x-60<cam.x+a&&f.y+20>cam.y-h&&f.y-130<cam.y+h}
+ function sichtbar(f){if((phase==='busch')!==(f.art==='wir'))return false;var a=(phase==='glas'?L.r*1.62:L.w/2)/cam.z,h=(phase==='glas'?L.r:L.h/2)/cam.z;var r=f.lang?96:60;return f.x+r>cam.x-a&&f.x-r<cam.x+a&&f.y+20>cam.y-h&&f.y-(f.lang?166:130)<cam.y+h}
  function schild(c,zeilen,x,y,rot,unten){var g=15*css(),p=4*css();c.font=Math.round(g*1.25)+"px 'AT3 Text',ui-monospace,monospace";var w=0;zeilen.forEach(function(z){w=Math.max(w,c.measureText(z[0]).width)});w=Math.max(w+2*p,rot?g*1.15:0);var h=zeilen.length*g+p,y0=unten?y:y-h,xl=Math.round(x-w/2),yo=Math.round(y0);
   c.fillStyle=rot?'#5d0b07':'#24140ae0';c.fillRect(xl,yo,Math.round(w),Math.round(h));if(rot){c.strokeStyle='#f6ecd0';c.lineWidth=Math.max(1,css()*.8);c.strokeRect(xl,yo,Math.round(w),Math.round(h))}c.textAlign='center';c.textBaseline='middle';zeilen.forEach(function(z,i){c.fillStyle=z[1];c.fillText(z[0],x,yo+p/2+g*(i+.52))})}
  function bild(c,dt){var t0=performance.now();schritt(dt);blick(dt);if(!boden.fertig)boden.schritt(3);var j=performance.now()/1000,soll=kl(Math.ceil(cam.z*2-.2)/2,1,3);
@@ -146,12 +152,12 @@ function szene(o,L,G,ARB,TR,ruf,css){var M=root.MG,F0=root.AT3FANGPLATZ,B=root.A
  return szn}
 
 // ══════ Laden ══════
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V='679c7d32',geholt={},merk={},TX=null;
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V='bf674fe7',geholt={},merk={},TX=null;
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function wenn(n,f){return root[n]?Promise.resolve():hol(f)}
 function json(f){return merk[f]||(merk[f]=root.fetch(basis+f+'?v='+V).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).catch(function(e){delete merk[f];throw e}))}
 function lade(o){return wenn('AT3FANGPLATZ','fangplatz.js').then(function(){return wenn('AT3BETRIEBPLATZ','betriebplatz.js')}).then(function(){var B=root.AT3BETRIEBPLATZ;o.b=B.mach(o.platz,o.ziel);
- return Promise.all([B.lade(o.b),wenn('AT3STADTFIGUR','stadtfigur.js'),wenn('AT3ANGRIFFZIEL','angriffziel.js'),wenn('AT3ANGRIFF','angriff.js'),wenn('AT3BETRIEBE','betriebe.js'),o.ziel.boss&&!o.gegner?wenn('AT3BERUECHTIGT','beruechtigte.js'):0,
+ return Promise.all([B.lade(o.b),wenn('AT3STADTFIGUR','stadtfigur.js'),wenn('AT3ANGRIFFZIEL','angriffziel.js'),wenn('AT3ANGRIFF','angriff.js'),wenn('AT3BETRIEBE','betriebe.js'),AUSW?0:wenn('AT3CHANCE','kampfchance.js').catch(function(e){console.warn('RZ3 Stärke',e)}),o.ziel.boss&&!o.gegner?wenn('AT3BERUECHTIGT','beruechtigte.js'):0,
   o.C?0:json('daten/angriffziel.json').then(function(j){o.C=j}),o.H||o.gegner?0:json('daten/handlungen.json').then(function(j){o.H=j})])}).then(function(){return Promise.all([root.AT3BETRIEBE.bereit,o.ziel.boss&&!o.gegner?root.AT3BERUECHTIGT.bereit:0])})}
 var NOT={'knopf.angriff':'Attack','knopf.nacht':'Wait for night','knopf.heim':'Go home',zurueck:'Back',fehler:'The glass is fogged. You will have to decide without it.'};
 function t(k,w,nr){var s=TX&&TX[k]!=null?TX[k]:NOT[k]||'';if(Array.isArray(s))s=s[(nr>>>0)%s.length];return String(s).replace(/\{(\w+)\}/g,function(_,n){return w&&w[n]!=null?w[n]:''})}
@@ -206,16 +212,16 @@ function zeige(o0){if(offen)offen.schluss(null);if(!D)return Promise.resolve(nul
    var dazu=[];if(boss)dazu.push(t('dazu.boss',{name:boss.name}));if(helfer||!G&&z.helfer)dazu.push(t('dazu.helfer'));
    var f=fakt('⛨',n==null?t('wachen.fremd'):n?zahl('wachen',n):t('wachen.0'),dazu.join(' '));f.dataset.z='wachen';r.appendChild(f);
    f=fakt('⚒',A==null?t('arbeiter.fremd'):A>0?zahl('arbeiter',A):t('arbeiter.0'),A>0?t('rennen'):z.nacht?t('arbeiter.nacht'):'');f.dataset.z='arbeiter';r.appendChild(f);
-   var Wn=[];if(o.auffall)Wn.push(t('warn.auffall',null,saat));if(z.hut&&n)Wn.push(t('warn.hut'));if(z.nacht&&n>1)Wn.push(t('warn.schlaf'));Wn.forEach(function(x){r.appendChild(el('p','warn',x))});
+   var Wn=[];if(o.auffall)Wn.push(t('warn.auffall',null,saat));if(z.hut&&n)Wn.push(t('warn.hut'));if(z.schlaf!=null?z.schlaf:z.nacht&&n>1)Wn.push(t('warn.schlaf'));Wn.forEach(function(x){r.appendChild(el('p','warn',x))});
    var g=wert();f=fakt('◈',summe()>0?t('beute',{g:g}):t('beute.leer'),'');f.dataset.z='ware';r.appendChild(f);
    var R=el('div','ware'+(W().length>2?' viele':''));W().forEach(function(e){var da=e.jetzt,b=knopf(da===0?'leer':'',null,function(){if(sz&&sz.aufWare(e.w))drueck(null)}),p=e.voll>0&&da!=null?Math.ceil(kl(da/e.voll,0,1)*4):0;b.dataset.w=e.w;b.appendChild(el('em','',e.name));b.appendChild(el('b','',da==null?'?':String(da)));b.appendChild(el('small','',t('voll',{v:e.voll})));b.appendChild(el('u','','●●●●'.slice(0,p)+'○○○○'.slice(p)));b.setAttribute('aria-label',t('griff.ware',{w:e.name,n:da==null?'?':da,v:e.voll}));R.appendChild(b)});r.appendChild(R);
    if(nG){bis(nG);r.appendChild(karten)}else karten.remove();
    tafel.appendChild(r);
-   if(G&&TR.length&&root.MG&&root.MG.power)try{U=urteil(TR,G,root.MG.power)}catch(e){console.warn('RZ3 Urteil',e)}
+   if(G&&TR.length&&root.MG&&root.MG.power)try{U=urteil(TR,G,root.MG.power,root.AT3CHANCE&&root.AT3CHANCE.staerke)}catch(e){console.warn('RZ3 Urteil',e)}
    if(U){var sk=h.querySelector('.sk');sk.appendChild(D.createTextNode('☠'.repeat(U.skulls)));sk.appendChild(el('i','','☠'.repeat(5-U.skulls)));sk.setAttribute('role','img');sk.setAttribute('aria-label',t('skulls',{n:U.skulls}));
     var m=el('div','rede'),q=el('div');m.dataset.u=U.stufe;if(root.MG.faceShot){var c=leinwand(148,96);m.appendChild(c);arbeit.push(function(){try{root.MG.faceShot.paint(c.getContext('2d'),148,96,{g:TR[0].g,team:0,mood:['fear','fear','confident','confident','grin','grin'][U.stufe],yaw:.4,zoom:1.08},2)}catch(e){console.warn('RZ3 Gesicht',e);c.remove()}})}
     q.appendChild(el('b','',t('urteil.'+U.stufe)));q.appendChild(el('span','','“'+t('satz.'+U.stufe,null,saat>>>4)+'” '+vorname(TR[0].g)));m.appendChild(q);tafel.appendChild(m)}
-   var WL=el('div','wahl'),KN=[['angriff',nG===0||nG==null&&n===0?t('knopf.angriff.frei'):t('knopf.angriff.s',{a:TR.length,b:nG==null?n==null?'?':n:nG})],['nacht',z.nacht?t('knopf.nacht.nein'):(o.bisNacht>0?t('knopf.nacht.zeit',{h:dauer(o.bisNacht)})+', ':'')+t(n>1?'knopf.nacht.schlaf':'knopf.nacht.leer')],['heim',t('knopf.heim.s')]];
+   var WL=el('div','wahl'),KN=[['angriff',nG===0||nG==null&&n===0?t('knopf.angriff.frei'):t('knopf.angriff.s',{a:TR.length,b:nG==null?n==null?'?':n:nG})],['nacht',z.nacht?t('knopf.nacht.nein'):(o.bisNacht>0?t('knopf.nacht.zeit',{h:dauer(o.bisNacht)})+', ':'')+t(n>Math.max(1,z.mind|0)?'knopf.nacht.schlaf':'knopf.nacht.leer')],['heim',t('knopf.heim.s')]];
    KN.forEach(function(k,i){var zu=k[0]==='nacht'&&z.nacht,b=knopf('kn'+(i?'':' haupt'),t('knopf.'+k[0]),function(){if(zu){b.classList.remove('nein');void b.offsetWidth;b.classList.add('nein');return}schluss(k[0])});b.dataset.wahl=k[0];if(zu)b.setAttribute('aria-disabled','true');b.appendChild(el('small','',k[1]));WL.appendChild(b)});tafel.appendChild(WL);h.focus({preventScroll:true})}
   // Glas: im Film antippen = überspringen; danach antippen = nah oder alles, wischen = schwenken, zwei Finger oder Mausrad = Größe
   var P={},zug=null;function ort(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*L.w,(e.clientY-r.top)/r.height*L.h]}
@@ -234,6 +240,6 @@ function zeige(o0){if(offen)offen.schluss(null);if(!D)return Promise.resolve(nul
    if(AUS)return ohneBild();if(!root.MG||!root.MG.renderLudusActors)throw new Error('Figuren aus 1.0 fehlen');
    ARB=arbeiter(o,G);L=linse(!quer());cv.width=L.w;cv.height=L.h;sz=szene(o,L,G,ARB,TR,ruf,css);F.szene=sz;ruf('busch');var c=cv.getContext('2d',{alpha:false});if(root.matchMedia&&root.matchMedia('(prefers-reduced-motion:reduce)').matches)sz.vor();
    (function takt(j){if(fertig)return;try{var dt=letzt&&j?Math.min(.05,Math.max(0,(j-letzt)/1000)):0;letzt=j||0;sz.bild(c,dt);if(sz.zeit()>=sz.ENDE)frageZeigen();if(arbeit.length)arbeit.shift()();alle.hidden=!frage||!sz.nah()}catch(e){return ohneBild(e)}raf=requestAnimationFrame(takt)})()}).catch(ohneBild)})}
-var F={AUS:AUS,WAHL:WAHL,M0:M0,ZEIT:ZEIT,kraft:kraft,chance:chance,stufe:stufe,urteil:urteil,auffallen:auffallen,rolle:rolle,gegner:gegner,arbeiter:arbeiter,aufstellung:aufstellung,linse:linse,inLinse:inLinse,kamera:kamera,zeige:zeige,schliessen:function(){if(offen)offen.schluss(null)},szene:null};
+var F={ausW:function(v){if(v!=null)AUSW=!!v;return AUSW},MS:MS,chanceS:chanceS,AUS:AUS,WAHL:WAHL,M0:M0,ZEIT:ZEIT,kraft:kraft,chance:chance,stufe:stufe,urteil:urteil,auffallen:auffallen,rolle:rolle,gegner:gegner,arbeiter:arbeiter,aufstellung:aufstellung,linse:linse,inLinse:inLinse,kamera:kamera,zeige:zeige,schliessen:function(){if(offen)offen.schluss(null)},szene:null};
 if(NODE)module.exports=F;else root.AT3RAUBFERNROHR=F;
 })(typeof self!=='undefined'?self:globalThis);
