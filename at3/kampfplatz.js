@@ -9,6 +9,7 @@
 // Ansehen: node tools/kp-bild.cjs <id> alles. Zahlen sind Vorschläge (Regel 11). Notausschalter ?kp=0 (alle) und ?kp1=0 bis ?kp5=0 (aus).
 // KP7: Zuschauer als Spielfiguren, kampfplatz/publikum.js. Abgenommen und an seit 22.12.2026 (KP7_FREI), Notausschalter ?kp7=0.
 // KP8: Sand mit Relief, kampfplatz/sandrelief.js, Notausschalter ?kp8=0 (Sand wie vorher; auch wenn die Datei fehlt).
+// KP9: schlichter, körniger Sand in allen fünf Arenen (H.glatt), ohne Relief, Spuren und Muster. An seit 24.12.2026, Notausschalter ?kp9=0 (Böden wie vorher, dann gilt wieder KP8).
 (function(G){
 'use strict';
 var ARBEITER=typeof G.importScripts==='function'&&typeof G.document==='undefined';
@@ -55,6 +56,16 @@ function hilfe(w,tx){var H={w:w,stil:w.stil,voll:w.voll,seed:w.seed,MASS:MASS,TA
  H.R=function(g,x,y,b,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(b),Math.round(h))};
  H.ringpunkt=function(a,rx,ry){return[MASS.FELD.cx+Math.cos(a)*rx,MASS.FELD.cy+Math.sin(a)*ry]};
  H.oval=function(g,rx,ry,c,cx,cy){g.fillStyle=c;g.beginPath();g.ellipse(cx==null?MASS.FELD.cx:cx,cy==null?MASS.FELD.cy:cy,rx,ry,0,0,H.TAU);g.fill()};
+ // KP9: schlichter Sand mit rauem Korn: ungleich große Körner und Krümel, einmal von links oben beleuchtet, mal gröber, mal feiner. Keine Spuren, keine Muster.
+ // korn(x,y) = Helligkeit um 1, einmal je Bildpunkt (2 Feldpunkte) vorab gerechnet. glatt schreibt den gefärbten Punkt in q; c = Grundton, st = Stärke
+ var KW=MASS.W>>1,KH=(MASS.H>>1)+1,KORN=null;
+ function kornfeld(){var A=new Float32Array(KW*KH),K=new Float32Array(KW*KH),n=0,x,y;
+  for(y=0;y<KH;y++)for(x=0;x<KW;x++,n++)A[n]=rau(x/2.3,y/1.7,122)*.8+rau(x/5.7+9,y/3.7,123)*1.15+hs(x,y,120)*.5;
+  for(y=0,n=0;y<KH;y++)for(x=0;x<KW;x++,n++){var l=(x?A[n]-A[n-1]:0)*.55+(y?A[n]-A[n-KW]:0)*.8,grob=rau(x/46,y/27,124),h=hs(x,y,125),k=1+l*(.05+grob*.085)+(rau(x/21,y/12,126)-.5)*.045+(rau(x/150,y/90,121)-.5)*.05+(h-.5)*.035;
+   if(h>.993)k+=.1;else if(h<.009)k-=.12;K[n]=k<.78?.78:k>1.16?1.16:k}
+  return K}
+ H.korn=function(x,y){if(!KORN)KORN=kornfeld();x=x>>1;y=y>>1;return KORN[(y<0?0:y>=KH?KH-1:y)*KW+(x<0?0:x>=KW?KW-1:x)]};
+ H.glatt=function(x,y,c,q,st){var k=1+(H.korn(x,y)-1)*(st||1);q[0]=Math.min(255,c[0]*k);q[1]=Math.min(255,c[1]*k);q[2]=Math.min(255,c[2]*k);return q};
  // Fläche Punkt für Punkt: f(x,y) → [r,g,b] oder null (durchsichtig); px = Körnung (2 = fein wie die Figuren, 1 = feinster Punkt)
  H.flaeche=function(g,x0,y0,b,h,f,px){px=px||2;var B=Math.ceil(b/px),Z=Math.ceil(h/px),c=H.leinwand(B,Z),k=c.getContext('2d'),I=k.createImageData(B,Z),d=I.data,o=0;
   for(var y=0;y<Z;y++)for(var x=0;x<B;x++,o+=4){var v=f(x0+x*px,y0+y*px);if(v){d[o]=v[0];d[o+1]=v[1];d[o+2]=v[2];d[o+3]=255}}
@@ -92,9 +103,11 @@ var KP7_FREI=true;
 function figurenAn(w){if(w&&w.kp7!=null)return!!w.kp7;var q=G.location&&G.location.search||'',a=/[?&]kp7=([01])(?![0-9])/.exec(q);return a?a[1]==='1':KP7_FREI}
 // KP8 an? Sand mit Relief in diesen drei Arenen, Fighting Pit und Bone Mill bleiben. Erst der Auftrag (w.kp8), dann die Adresse
 var RELIEF=['sand','ring','amphi','box'/* FS41 */];
-function reliefAn(w){if(RELIEF.indexOf(w.id)<0)return false;return w.kp8!=null?!!w.kp8:!/[?&]kp8=0(?![0-9])/.test(G.location&&G.location.search||'')}
+// KP9 an? Glatter Sand überall. Erst der Auftrag (w.kp9, oder w.kp8 = ausdrücklich eine ältere Fassung), dann die Adresse
+function glattAn(w){if(w.id==='box')return false;/* FS41: Muster, eigener Boden */if(w.kp9!=null)return!!w.kp9;return w.kp8==null&&!/[?&]kp9=0(?![0-9])/.test(G.location&&G.location.search||'')}
+function reliefAn(w){if(glattAn(w)||RELIEF.indexOf(w.id)<0)return false;return w.kp8!=null?!!w.kp8:!/[?&]kp8=0(?![0-9])/.test(G.location&&G.location.search||'')}
 // male: nur zeichnen lassen (geht vor dem Laden von 1.0) → {kern, bilder: Versprechen auf die Bilder oder null}. starte nimmt es als o.vor entgegen oder malt selbst.
-function male(w,o){o=o||{};var basis=new URL(o.basis||'.',G.location.href).href,v=o.v||'',R={kern:null,basis:basis,v:v};w=Object.assign({},w,{kp7:figurenAn(w)?1:0,kp8:reliefAn(w)?1:0});
+function male(w,o){o=o||{};var basis=new URL(o.basis||'.',G.location.href).href,v=o.v||'',R={kern:null,basis:basis,v:v};w=Object.assign({},w,{kp7:figurenAn(w)?1:0,kp8:reliefAn(w)?1:0,kp9:glattAn(w)?1:0});
  R.bilder=new Promise(function(gut){var W;try{W=R.kern=new Worker(basis+'kampfplatz.js'+v)}catch(e){gut(null);return}
   function fertig(x){W.terminate();R.kern=null;gut(x)}
   W.onerror=function(e){console.warn('Kampfplatz:',e.message);fertig(null)};

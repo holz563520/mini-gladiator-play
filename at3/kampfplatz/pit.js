@@ -97,8 +97,9 @@ function druck(x,y,rx,ry,w,tief,wulst){var c=Math.cos(w),s=Math.sin(w),m=Math.ma
 function streu(x,y,rx,ry,st,A){var ms=Math.min(38,rx*.8+4);for(var j=gy(y-ry*1.7);j<=gy(y+ry*1.7);j++)for(var i=gx(x-rx*1.7);i<=gx(x+rx*1.7);i++){if(i<0||j<0||i>=GB||j>=GH)continue;var X=i*2,Y=j*2+OBEN,u=(X-x)/rx,v=(Y-y)/ry,q=Math.sqrt(u*u+v*v)+(rau(X/ms,Y/ms*1.4,st*31+x|0)-.5)*.95+(rau(X/9,Y/7,3)-.5)*.35;if(q<1.35)A[j*GB+i]=Math.max(A[j*GB+i],Math.min(1,(1.35-q)*1.5)*st)}}
 // Eine Spur Fußabdrücke von A nach B; bis = Anteil, nach dem sie einfach aufhört
 function spur(ax,ay,bx,by,bogen,bis,k){var L=Math.hypot(bx-ax,by-ay),n=Math.floor(L/27);for(var i=0;i<n*bis;i++){var q=i/n,w=Math.atan2(by-ay,bx-ax)+Math.cos(q*Math.PI)*bogen/L*3,x=ax+(bx-ax)*q-Math.sin(w)*(Math.sin(q*Math.PI)*bogen+(i%2?8:-8)),y=ay+(by-ay)*q+Math.cos(w)*(Math.sin(q*Math.PI)*bogen+(i%2?6:-6)),d=4.2+hs(i,k,61)*1.6;druck(x,y,8.5,4.8,w,d,1.1);druck(x-Math.cos(w)*11,y-Math.sin(w)*10,4.4,4,w,d,.8)}}
-function boden(){hoch=new Float32Array(GB*GH);mehl=new Float32Array(GB*GH);fleck=new Float32Array(GB*GH);nass=new Float32Array(GB*GH);var i,j,o=0,z=H.zufall(1),F=H.MASS.FELD,n1=netz(150,105,1),n2=netz(44,30,2);
- for(j=0;j<GH;j++)for(i=0;i<GB;i++,o++){var x=i*2,y=j*2+OBEN;hoch[o]=n1(i,j)*11+n2(i,j)*6+rau(x/15,y/10,3)*3.4+hs(i,j,4)*.7}
+function boden(){var GL=H.w.kp9;hoch=new Float32Array(GB*GH);mehl=new Float32Array(GB*GH);fleck=new Float32Array(GB*GH);nass=new Float32Array(GB*GH);var i,j,o=0,z=H.zufall(1),F=H.MASS.FELD,n1=netz(150,105,1),n2=netz(44,30,2);
+ for(j=0;j<GH;j++)for(i=0;i<GB;i++,o++){var x=i*2,y=j*2+OBEN;hoch[o]=n1(i,j)*11+n2(i,j)*6+rau(x/15,y/10,3)*3.4+hs(i,j,4)*.7;if(GL&&drin(x,y))hoch[o]*=.12}
+ if(!GL){
  // flache Klumpen und getretene Dellen, zur Mitte hin glatter
  for(i=0;i<900;i++){var a=z()*6.283,q=Math.pow(z(),.42)*1.12,px=F.cx+Math.cos(a)*F.rx*q,py=F.cy+Math.sin(a)*F.ry*q;druck(px,py,5+z()*13,3+z()*7,z()*.8-.4,(z()<.6?1:-1)*(1+z()*1.6)*(.5+q*.6),.2)}
  // Trittspuren: viele wollen zur Leiter, die meisten kommen nicht an
@@ -107,9 +108,11 @@ function boden(){hoch=new Float32Array(GB*GH);mehl=new Float32Array(GB*GH);fleck
  for(i=0;i<=150;i++){q=i/150;px=1010-265*q+Math.sin(q*5)*36;py=820-555*q;druck(px-10,py,5,5,0,1.5,.22);druck(px+10,py,5,5,0,1.5,.22)}
  // Abdruck eines Zuschauers, der die Kante nicht beachtet hat
  [[424,300,11,11,0],[424,330,12,20,0],[398,313,19,5.5,.5],[451,313,19,5.5,-.6],[413,362,6,20,.22],[437,361,6,20,-.3]].forEach(function(d){druck(424+(d[0]-424)*1.15,300+(d[1]-300)*1.1,d[2]*1.25,d[3]*1.15,d[4],11,1.6)});
+ }
  // Brunnenanfang und Rückgabegrube
  druck(1660,336,62,32,0,16,1);druck(300,1236,46,24,0,18,2.5);
  // Sägemehl über alten Flecken
+ if(!GL){
  var stellen=[[800,640,96,50],[1300,770,130,58],[1000,1010,84,40],[540,930,110,36],[1570,560,84,40],[1100,460,66,30],[330,700,60,38],[1730,930,70,36],[770,1200,104,30],[1400,1150,90,34],[620,440,60,28]];
  stellen.forEach(function(s,k){var x=s[0]+z()*70-35,y=s[1]+z()*50-25,w=z()*6.283,dx=Math.cos(w)*s[2]*.55,dy=Math.sin(w)*s[3]*.6;
   // alter Fleck, daneben Spritzer
@@ -117,25 +120,27 @@ function boden(){hoch=new Float32Array(GB*GH);mehl=new Float32Array(GB*GH);fleck
   // nur zum Teil zugestreut, mit dem Fuß auseinandergeschoben
   if(k%4===3)return;for(n=0;n<4;n++){var g=.75-n*.13;streu(x+dx*(.4+n*.55)+z()*20-10,y+dy*(.4+n*.5)+z()*12-6,s[2]*g,s[3]*g,.62-n*.08,mehl)}});
  for(i=0;i<26;i++){a=z()*6.283;q=.3+z()*.68;streu(F.cx+Math.cos(a)*F.rx*q,F.cy+Math.sin(a)*F.ry*q,14+z()*30,7+z()*12,i%3?.42:.9,i%3?mehl:fleck)}
+ }
  streu(1660,338,50,24,1,nass);streu(170,1010,58,56,1,nass);streu(1880,560,36,60,1,nass);streu(1500,300,70,16,.95,nass);streu(620,1290,120,20,.95,nass);
  malBoden()}
 function dichte(x,y){Z.d[y*BR+x]=S.aussen[3]}
-function malBoden(){for(var e=0;e<BR;e++){dichte(e,0);dichte(e,HO-1);dichte(e,1);dichte(e,HO-2)}for(e=0;e<HO;e++){dichte(0,e);dichte(BR-1,e);dichte(1,e);dichte(BR-2,e)}
- var E=S.erde,A=S.aussen,G=S.gras,F=H.MASS.FELD,m1=netz(70,50,21),m2=netz(58,36,22),m3=netz(210,150,25),m4=netz(31,22,26),m5=netz(40,30,27);for(var j=1;j<GH-1;j++)for(var i=1;i<GB-1;i++){var o=j*GB+i,x=i*2,y=j*2+OBEN,inn=drin(x,y),v,c,l=hoch[o+GB+1]-hoch[o-GB-1]+(hoch[o+1]-hoch[o-1])*.6;
+// KP9: glatter Boden ohne Tritte, Klumpen, Flecken und Risse; Pfützen, Brunnen und Kram am Rand bleiben
+function malBoden(){var GL=H.w.kp9;for(var e=0;e<BR;e++){dichte(e,0);dichte(e,HO-1);dichte(e,1);dichte(e,HO-2)}for(e=0;e<HO;e++){dichte(0,e);dichte(BR-1,e);dichte(1,e);dichte(BR-2,e)}
+ var E=S.erde,A=S.aussen,G=S.gras,F=H.MASS.FELD,m1=netz(70,50,21),m2=netz(58,36,22),m3=netz(210,150,25),m4=netz(31,22,26),m5=netz(40,30,27);for(var j=1;j<GH-1;j++)for(var i=1;i<GB-1;i++){var o=j*GB+i,x=i*2,y=j*2+OBEN,inn=drin(x,y),v,c,l=hoch[o+GB+1]-hoch[o-GB-1]+(hoch[o+1]-hoch[o-1])*.6;if(GL&&drin(x+2,y+2)!==drin(x-2,y-2))l=0;
   if(!inn){if(y>rand(x)+8&&y<1316&&x>randL(y)+4&&x<randR(y)-4)continue;var rd=y<700?Math.min(Math.abs(y-rand(x)),y>40?Math.min(Math.abs(x-randL(y)),Math.abs(x-randR(y))):999):Math.min(Math.abs(y-1340),Math.abs(x-randL(y)),Math.abs(x-randR(y)));
    v=.5+l*.05+(m1(i,j)-.5)*.35;c=T(A,v,x,y);var gr=m2(i,j)*.7+rau(x/12,y/8,23)*.3+Math.min(1,rd/150)*.34;if(gr>1.18-S.grasMenge*.6)c=T(G,.5+l*.045+(rau(x/3,y/7,24)-.5)*.7,x,y)}
-  else{var u=(x-F.cx)/F.rx,w=(y-F.cy)/F.ry,q=u*u+w*w,k=.04+Math.min(1,q)*.02;v=.56+l*k+(m3(i,j)-.5)*.3+(m4(i,j)-.5)*.13;
+  else{var u=(x-F.cx)/F.rx,w=(y-F.cy)/F.ry,q=u*u+w*w,k=.04+Math.min(1,q)*.02;v=.56+l*k+(m3(i,j)-.5)*(GL?.05:.3)+(m4(i,j)-.5)*(GL?0:.13);
    // Licht: linke und hintere Wand werfen Schatten, Ecken dunkler
-   var dl=x-fussL(y),db=y-fuss(x),sl=66+m5(i,j)*16,sb=44+m5(j,i)*12;if(dl<sl)v-=.17;if(db<sb)v-=.17;if(dl<16||db<12||fussR(y)-x<14)v-=.12;if(q>1)v-=.05;
+   var dl=x-fussL(y),db=y-fuss(x),sl=66+m5(i,j)*16,sb=44+m5(j,i)*12;if(dl<sl)v-=.17;if(db<sb)v-=.17;if(dl<16||db<12||fussR(y)-x<14)v-=.12;if(q>1&&!GL)v-=.05;
    var fl=fleck[o]>.2+hs(i,j,30)*.3?Math.min(1,fleck[o]*1.3):0;
    if(nass[o]>.62){var gl=rau(x/34,y/7,32);c=T(C.pfuetze,.34+gl*.42+(gl>.72?.2:0),x,y)}else{if(nass[o]>.12)v-=.13*Math.min(1,nass[o]*2);
-    var m=mehl[o],h=hs(i,j,33);if(m>.03&&nass[o]<.2&&m>.16+rau(x/7,y/4.4,35)*.42+h*.14)c=T(C.mehl,.45+l*.035+(rau(x/7,y/5,34)-.5)*.3+(h-.5)*.16-(dl<sl||db<sb?.17:0)-(1-m)*.12,x,y);else{c=fl?T(C.fleck,v-.04-fl*.1,x,y):T(E,v,x,y);if(m>.03&&h>.9)c=C.mehl[2]}}}
+    var m=mehl[o],h=hs(i,j,33);if(m>.03&&nass[o]<.2&&m>.16+rau(x/7,y/4.4,35)*.42+h*.14)c=T(C.mehl,.45+l*.035+(rau(x/7,y/5,34)-.5)*.3+(h-.5)*.16-(dl<sl||db<sb?.17:0)-(1-m)*.12,x,y);else{c=fl?T(C.fleck,v-.04-fl*.1,x,y):T(E,v,x,y);if(GL){var kk=1+(H.korn(x,y)-1)*1.25;c=pack(Math.min(255,(c&255)*kk)|0,Math.min(255,(c>>8&255)*kk)|0,Math.min(255,(c>>16&255)*kk)|0)}if(m>.03&&h>.9)c=C.mehl[2]}}}
   P(x,y,c);P(x+1,y,c);P(x,y+1,c);P(x+1,y+1,c)}
  // feinster Punkt: Körner, Späne, Kiesel, Risse
- var z=H.zufall(2),n,X,Y;for(n=0;n<9000;n++){X=z()*BR;Y=OBEN+z()*HO;if(!drin(X,Y))continue;if(z()<.5)dunkel(X,Y,.8);else dunkel(X,Y,1.17)}
- for(n=0;n<2600;n++){X=z()*BR;Y=250+z()*1060;if(!drin(X,Y))continue;o=gy(Y)*GB+gx(X);if(mehl[o]>.12){var hm=z()<.6;P(X,Y,C.mehl[hm?5:1]);P(X+1,Y,C.mehl[hm?5:1]);P(X+2,Y+(z()<.5?1:-1),C.mehl[hm?4:1]);if(z()<.3){P(X+3,Y,C.mehl[4]);P(X+3,Y+1,C.mehl[3])}}}
- for(n=0;n<230;n++){a=z()*6.283;q=Math.sqrt(.3+z()*.95);X=F.cx+Math.cos(a)*F.rx*q;Y=F.cy+Math.sin(a)*F.ry*q;if(!drin(X,Y))continue;var g=1.6+z()*3.2;schattenOval(X+1.5,Y+1.6,g+1.4,g*.8+1,.72);klumpen(X,Y,g,g*.72,n%4?S.erde:C.stein,{v:n%4?.8:.5,k:n,korn:.1})}
- var a;for(n=0;n<26;n++){a=z()*6.283;q=.62+z()*.4;X=F.cx+Math.cos(a)*F.rx*q;Y=F.cy+Math.sin(a)*F.ry*q;var r=z()*6.283;for(var t=0;t<18+z()*36;t++){r+=(z()-.5)*.9;X+=Math.cos(r)*1.6;Y+=Math.sin(r);if(drin(X,Y)){dunkel(X,Y,.66);dunkel(X+1,Y+1,1.12)}}}}
+ var z=H.zufall(2),n,X,Y;for(n=0;n<(GL?1500:9000);n++){X=z()*BR;Y=OBEN+z()*HO;if(!drin(X,Y))continue;if(z()<.5)dunkel(X,Y,.8);else dunkel(X,Y,1.17)}
+ for(n=0;n<(GL?0:2600);n++){X=z()*BR;Y=250+z()*1060;if(!drin(X,Y))continue;o=gy(Y)*GB+gx(X);if(mehl[o]>.12){var hm=z()<.6;P(X,Y,C.mehl[hm?5:1]);P(X+1,Y,C.mehl[hm?5:1]);P(X+2,Y+(z()<.5?1:-1),C.mehl[hm?4:1]);if(z()<.3){P(X+3,Y,C.mehl[4]);P(X+3,Y+1,C.mehl[3])}}}
+ for(n=0;n<(GL?0:230);n++){a=z()*6.283;q=Math.sqrt(.3+z()*.95);X=F.cx+Math.cos(a)*F.rx*q;Y=F.cy+Math.sin(a)*F.ry*q;if(!drin(X,Y))continue;var g=1.6+z()*3.2;schattenOval(X+1.5,Y+1.6,g+1.4,g*.8+1,.72);klumpen(X,Y,g,g*.72,n%4?S.erde:C.stein,{v:n%4?.8:.5,k:n,korn:.1})}
+ var a;for(n=0;n<(GL?0:26);n++){a=z()*6.283;q=.62+z()*.4;X=F.cx+Math.cos(a)*F.rx*q;Y=F.cy+Math.sin(a)*F.ry*q;var r=z()*6.283;for(var t=0;t<18+z()*36;t++){r+=(z()-.5)*.9;X+=Math.cos(r)*1.6;Y+=Math.sin(r);if(drin(X,Y)){dunkel(X,Y,.66);dunkel(X+1,Y+1,1.12)}}}}
 
 // ── Wände ──
 function erdwand(){for(var x=0;x<BR;x+=1)for(var y=Math.floor(rand(x));y<fuss(x);y++){if(y>30&&(x<randL(y)||x>randR(y)))continue;var q=(y-rand(x))/195;P(x,y,T(S.erde,.34-q*.22+(rau(x/50,y/9,71)-.5)*.3+(rau(x/8,y/6,72)-.5)*.2,x,y))}

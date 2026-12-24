@@ -109,9 +109,10 @@ function boden(g){var x0=CX-RX-2,y0=CY-RY-2,B=RX*2+4,Z=RY*2+4,c=H.leinwand(B,Z),
  function sand(x,y){var a=x/N,b=y/N,p=a|0,q=b|0,o=q*GB+p;a-=p;b-=q;return(F1[o]*(1-a)+F1[o+1]*a)*(1-b)+(F1[o+GB]*(1-a)+F1[o+GB+1]*a)*b}
  var GRENZ=[0,64,150,238,262,352,446,GR-20,GR+20,636,734,832,862,960],AN=[];GRENZ.forEach(function(r,n){AN.push(n<GRENZ.length-1?Math.max(8,Math.round(PI*(r+GRENZ[n+1])/118/4)*4):8)});
  var RQ=[0,0,0],SR=H.w.kp8&&self.AT3SANDRELIEF?self.AT3SANDRELIEF.baue(H,{farbe:'hell',ton:TON8[H.stil]||TON8.stein,seed:29,x0:x0,y0:y0,b:B,h:Z,rand:function(x,y){return Math.hypot((x-CX)/RX,(y-CY)/RY)}}):null;   // KP8: Sand mit Relief, sonst wie vorher
+ var GL=H.w.kp9;   // KP9: geschlossene glatte Sandfläche, nur der Goldring und die Randbänder bleiben frei
  for(var y=0,o=0;y<Z;y++)for(var x=0;x<B;x++,o+=4){var dx=x+x0+.5-CX,dy=(y+y0+.5-CY),e=dx*dx/(RX*RX)+dy*dy/(RY*RY);if(e>1)continue;
   var py=dy/FL,r=Math.sqrt(dx*dx+py*py),th=Math.atan2(py,dx),cs=dx/(r||1),sn=py/(r||1),mr=Math.sqrt(cs*cs+FL*FL*sn*sn),mt=Math.sqrt(sn*sn+FL*FL*cs*cs),n=0;while(n<12&&r>=GRENZ[n+1])n++;
-  var sr0=sand(x,y),m,fest=0,kk=1;if(n===3||n===7||n===11||sr0+Math.max(0,e-.86)*.9<.58){var an=AN[n],w=(th+PI)/(2*PI)*an+(n&1)*.5,wi=Math.floor(w)%an,wf=w-Math.floor(w),bt=2*PI*r/an,dr=Math.min(r-GRENZ[n],GRENZ[n+1]-r)*mr,dt=Math.min(wf,1-wf)*bt*mt,ho=hs(wi,n,81);
+  var sr0=GL?(n===7||n>=11?-9:9):sand(x,y),m,fest=0,kk=1;if(n===3||n===7||n===11||sr0+Math.max(0,e-.86)*.9<.58){var an=AN[n],w=(th+PI)/(2*PI)*an+(n&1)*.5,wi=Math.floor(w)%an,wf=w-Math.floor(w),bt=2*PI*r/an,dr=Math.min(r-GRENZ[n],GRENZ[n+1]-r)*mr,dt=Math.min(wf,1-wf)*bt*mt,ho=hs(wi,n,81);
   m=S.pl[(ho*4)|0];kk=.975+hs(wi,n,82)*.05;
   if(holz){var br=(r-GRENZ[n])/15|0;kk*=.95+hs(wi*7+br,n,83)*.1;if((r-GRENZ[n])%15*mr<1)kk*=.88;else if(hs((th*r/9)|0,br+n*9,84)>.86)kk*=.965}
   else{var ad=H.rau?F1[((y/N|0)*GB+(x/N|0))]:0;if(Math.abs((ad*37+w*3)%1-.5)<.02)kk*=.955}
@@ -126,9 +127,10 @@ function boden(g){var x0=CX-RX-2,y0=CY-RY-2,B=RX*2+4,Z=RY*2+4,c=H.leinwand(B,Z),
   else if(dr<1)m=ml(S.plf,.86)}
   // Sand: volle Flächen, gestreuter Rand, dünner Schattenrand für die Dicke
   var sa=sr0-fest+(hz(x,y,87)-.5)*.055+Math.max(0,e-.86)*.9,gr=(hz(x,y,88)-.5)*.045,schw=.468+Math.min(.045,r*.0001)+Math.max(0,1-r/170)*.07;
-  if(sa>schw&&SR){m=SR.an(x+x0,y+y0,RQ);kk=sa-schw<.022?(sand(x-3,y-3)<sr0?1.05:.9):1}
+  if(sa>schw&&GL){m=H.glatt(x+x0,y+y0,S.sand,RQ);kk=1}
+  else if(sa>schw&&SR){m=SR.an(x+x0,y+y0,RQ);kk=sa-schw<.022?(sand(x-3,y-3)<sr0?1.05:.9):1}
   else if(sa>schw){var ri=sand(x+3,y+2);m=S.sand;kk=1+gr+(ri<sa-.06?-.02:0);if(hz(x>>1,y>>1,89)>.988)kk*=.88;else if(hz(x>>1,y>>1,90)>.986)kk*=1.06;kk*=.975+Math.min(.05,(sa-schw)*.35)}
-  else{if(sa>schw-.016)kk*=.93;kk*=1+gr*.7;if(hz(x,y,91)>.93)m=mi(m,S.sand,.7)}
+  else{if(sa>schw-.016)kk*=.93;kk*=1+gr*.7;if(!GL&&hz(x,y,91)>.93)m=mi(m,S.sand,.7)}
   // Schatten am Fuß der Mauer, links breiter (Sonne von links)
   var q2=Math.sqrt(e),sb=(.03-.022*Math.max(-1,Math.min(1,py/500)))+(dx<0?.03*-dx/RX:0),sr=(1-q2)/sb;if(sr<1)kk*=sr<.62?.74:(hz(x>>1,y>>1,92)<.5?.84:.8);else if(sr<1.12&&hz(x>>1,y>>1,93)<.4)kk*=.88;
   d[o]=Math.min(255,m[0]*kk);d[o+1]=Math.min(255,m[1]*kk);d[o+2]=Math.min(255,m[2]*kk);d[o+3]=255}

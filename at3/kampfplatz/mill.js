@@ -50,7 +50,7 @@ function tafel(g,H,x,y,b,h,zeilen,o){o=o||{};var m=o.m||0,px=o.px||16,f=o.f||['#
  var zh=px*.86,y0=(h-zeilen.length*zh)/2-px*.06;zeilen.forEach(function(t,i){wort(g,H,t,b/2,y0+i*zh,px,o.c||'#2a1a10')});g.restore()}
 
 // ── ein Durchgang: Ränge, Dach, Wand, Boden ──
-function malen(g,H){var B=2080,Z=1940,hs=H.hs,rau=H.rau,st=H.stil,c=g.canvas,I=g.createImageData(B,Z),D=new Uint32Array(I.data.buffer),F=new Float64Array(4),sd=H.seed%997,holz=st==='holz',lehm=st==='lehm';
+function malen(g,H){var B=2080,Z=1940,hs=H.hs,rau=H.rau,st=H.stil,c=g.canvas,I=g.createImageData(B,Z),D=new Uint32Array(I.data.buffer),F=new Float64Array(4),sd=H.seed%997,holz=st==='holz',lehm=st==='lehm',GL=H.w.kp9,GK=GL&&P.k.map(function(v){return v*.965});
  // grobe Rauschkarten vorab (spart Zeit): jede vierte Zeile und Spalte
  function karte(sx,sy,k){var a=new Float32Array(521*486);for(var j=0,i=0;j<486;j++)for(var q=0;q<521;q++,i++)a[i]=rau(q*4/sx+40,j*4/sy+40,k);return a}
  var G1=karte(150,92,3+sd),G2=karte(34,24,5+sd),G3=karte(300,170,8+sd);function L(K,x,y){return K[(y>>2)*521+(x>>2)]}
@@ -76,8 +76,8 @@ function malen(g,H){var B=2080,Z=1940,hs=H.hs,rau=H.rau,st=H.stil,c=g.canvas,I=g
  function zeile(by){var i0,x,X,a,r,n,k,e,q,f,s,h,z,row,y=by-OB,Y=y-CY,av=Math.abs(Y),o=by*B;for(x=0;x<B;x++,o++){X=x-CX;a=Math.abs(X);
   if(av<RY&&a<RX&&a/RX+av/RY<W2){ // Boden
    var g1=L(G1,x,by),g2=L(G2,x,by),g3=L(G3,x,by),R=Math.sqrt(X*X+Y*Y*3.069);r=R/904; // 3.069=(904/516)²
-   setz(P.k,.93+(g1-.5)*.13+(g2-.5)*.07+(g3-.5)*.06);h=hs(x,y,17);F[3]+=(h*16%1-.5)*.04;if(h<.05)F[3]-=.06;else if(h>.955)F[3]+=.07;
-   if(r<1){ // Mahlspuren: Rillen im Kreis, an vielen Stellen verwischt
+   if(GL){H.glatt(x,y,GK,F,.85);F[3]=.965;h=.5}else{setz(P.k,.93+(g1-.5)*.13+(g2-.5)*.07+(g3-.5)*.06);h=hs(x,y,17)}F[3]+=(h*16%1-.5)*.04;if(h<.05)F[3]-=.06;else if(h>.955)F[3]+=.07;
+   if(GL);else if(r<1){ // Mahlspuren: Rillen im Kreis, an vielen Stellen verwischt
     var ri=Math.floor(R/13),rf=R-ri*13,w=0;h=hs(ri,1,sd);if(rf<4&&h>.3){w=Math.atan2(Y*1.752,X);if(TR[ri*640+((w+3.15)*100|0)]>.42){F[3]*=rf<2?.915:1.05}}
     // die Bahn, auf der ein Mühlstein lief: zwei Spuren mit Abdruck der Furchen
     for(q=0;q<2;q++){f=R-(q?690:530);if(f>=0&&f<44){if(!w)w=Math.atan2(Y*1.752,X);h=Math.min(1,(TB[q*640+((w+3.15)*100|0)]-.3)*5+(hs(x>>1,y>>1,18)-.5)*.3);if(h>0){F[3]*=1+h*(f<3?-.14:f>41?.07:-.05);w=w*(q?46:36)+f*.02;w-=Math.floor(w);if(f>3&&f<41&&w<.13)F[3]*=1-.06*h;w=0}}}
@@ -192,10 +192,10 @@ self.AT3KAMPFPLATZ.melde({id:'mill',
  raenge:function(g,H){P=STIL[H.stil]||STIL.stein;merk={};letzte=g.canvas;malen(g,H)},
  boden:function(g,H){var z=H.zufall(1),i,F=H.MASS.FELD,S=[];
   // alte Flecken, längst mit Mehl gestreckt: Spritzer mit Zugrichtung
-  for(i=0;i<30;i++){var fw=z()*6.2832,fr=Math.sqrt(z())*.95,fx=F.cx+Math.cos(fw)*fr*900,fy=F.cy+Math.sin(fw)*fr*510,fz=z()*6.28,gr=.5+z()*z()*1.6;if(Math.abs(fx-CX)<80&&fy<540)continue;(function(){var c=bild(H,200,120,function(q){for(var j=0;j<46;j++){var t=z(),u=(z()-.5)*(1.1-t),d=t*70*gr;ei(q,'#8f5444',60+Math.cos(fz)*d*.9+u*34*gr,60+Math.sin(fz)*d*.5+u*26*gr,(1-t)*(3+z()*8)*gr+1,(1-t)*(2+z()*5)*gr+1)}},{rand:null,korn:.14,s:i});g.globalAlpha=.2+z()*.14;lege(g,c,fx-60,fy-60);g.globalAlpha=1})()}
+  var GL=H.w.kp9;for(i=0;i<(GL?0:30);i++){var fw=z()*6.2832,fr=Math.sqrt(z())*.95,fx=F.cx+Math.cos(fw)*fr*900,fy=F.cy+Math.sin(fw)*fr*510,fz=z()*6.28,gr=.5+z()*z()*1.6;if(Math.abs(fx-CX)<80&&fy<540)continue;(function(){var c=bild(H,200,120,function(q){for(var j=0;j<46;j++){var t=z(),u=(z()-.5)*(1.1-t),d=t*70*gr;ei(q,'#8f5444',60+Math.cos(fz)*d*.9+u*34*gr,60+Math.sin(fz)*d*.5+u*26*gr,(1-t)*(3+z()*8)*gr+1,(1-t)*(2+z()*5)*gr+1)}},{rand:null,korn:.14,s:i});g.globalAlpha=.2+z()*.14;lege(g,c,fx-60,fy-60);g.globalAlpha=1})()}
   // Splitter in 14 Formen, zum Rand hin dichter, Farbe nah am Boden
   for(i=0;i<14;i++)S.push(bild(H,20,14,function(q){var a=.3+i*.45;for(var u=0;u<2;u++){var f=u?'#ddd5c2':'#978b76';q.setTransform(.5,0,0,.5,0,u?0:1);if(i<5)strich(q,f,2+i%2,[10-Math.cos(a)*5,7-Math.sin(a)*3,10+Math.cos(a)*5,7+Math.sin(a)*3]);else if(i<9)viel(q,f,[6,8,9,4+i%3,14,6,12,10]);else if(i<12){ei(q,f,10,7,2.6,2)}else{re(q,f,8,5,3,5);re(q,f,8,4,5,3)}}},{rand:null,s:i}));
-  for(i=0;i<620;i++){var w=z()*6.2832,r=Math.pow(z(),.42),x=F.cx+Math.cos(w)*r*900,y=F.cy+Math.sin(w)*r*512;if(Math.abs(x-CX)<34&&y<500)continue;lege(g,S[(z()*14)|0],x-10,y-7)}
+  for(i=0;i<(GL?0:620);i++){var w=z()*6.2832,r=Math.pow(z(),.42),x=F.cx+Math.cos(w)*r*900,y=F.cy+Math.sin(w)*r*512;if(Math.abs(x-CX)<34&&y<500)continue;lege(g,S[(z()*14)|0],x-10,y-7)}
   // größere Reste, nur am Rand
   var rest=[[knochen,26],[knochen,34],[knochen,20]];for(i=0;i<34;i++){w=z()*6.2832;r=.86+z()*.13;x=F.cx+Math.cos(w)*r*904;y=F.cy+Math.sin(w)*r*516;if(Math.abs(x-CX)<60&&y<500)continue;(function(l,a){male(g,H,x-26,y-26,52,52,function(q){knochen(q,26,26,l,a,5)},{rand:[118,108,94],s:i})})(rest[i%3][1],z()*3.14)}
   male(g,H,300,1050,70,60,function(q){rippen(q,12,30,.9)},{rand:[110,100,86]});male(g,H,1772,1060,60,50,function(q){helm(q,30,30,1)},{rand:[92,84,74]});male(g,H,1770,560,50,46,function(q){schaedel(q,24,20,13)},{rand:[100,90,78]});
