@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Können und Selbstsicherheit · Arena Theory</title>
+<script>try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){};Storage.prototype.getItem=function(){return null;};}catch(e){}</script>
+<style>
+@font-face{font-family:'Courier Prime';src:url(fonts/courier-prime-400.woff) format('woff');font-weight:400}
+@font-face{font-family:'Courier Prime';src:url(fonts/courier-prime-700.woff) format('woff');font-weight:700}
+*{box-sizing:border-box}
+body{margin:0;background:#17100a;color:#eae4cd;font:15px/1.45 'Courier Prime',ui-monospace,monospace}
+main{max-width:900px;margin:0 auto;padding:10px 12px 40px}
+h1{margin:4px 0 8px;font-size:21px;color:#dfb66d}
+h2{font-size:16px;color:#dfb66d;margin:20px 0 6px}
+.buehne{position:relative;border:2px solid #6b5230;background:#0d0a07}
+#arenaCanvas{display:block;width:100%;height:auto;aspect-ratio:4/3;image-rendering:pixelated}
+#schild{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#was{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:700;text-shadow:1px 1px 0 #000,0 0 4px #000;pointer-events:none}
+.paar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+fieldset{border:1px solid #4b3a26;padding:6px 10px 10px;margin:0;min-width:0}
+legend{color:#dfb66d;font-weight:700;padding:0 4px}
+fieldset label,fieldset output{display:block}fieldset label{margin-top:4px}output{color:#ffe0a0;font-size:14px;min-height:1.45em}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:#dfb66d}
+.zeile{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,select{font:inherit;color:#eae4cd;background:#2a1d14;border:1px solid #6b5230;padding:0 12px;min-height:44px;cursor:pointer}
+button.an{background:#5b431f;border-color:#dfb66d}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffe0a0;outline-offset:2px}
+.wahl{display:flex;align-items:center;gap:6px;min-height:44px}.wahl input{width:20px;height:20px;accent-color:#dfb66d}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #3a2c1c;padding:3px 6px;text-align:right}td:first-child{text-align:left}
+p{margin:8px 0;color:#c9bea2}[hidden]{display:none!important}
+@media(max-width:480px){body{font-size:14px}button,select{padding:0 9px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Können und Selbstsicherheit</h1>
+<div class="buehne" id="natBuehne"><canvas id="arenaCanvas" width="880" height="660"></canvas><canvas id="schild"></canvas><div id="was"></div></div>
+<div id="meldung" role="status"></div>
+<div class="paar">
+<fieldset><legend>Links</legend>
+<label for="stL">Könnerstufe</label><output id="stLw"></output><input type="range" id="stL" min="1" max="10" step="1">
+<label for="muL">Selbstsicherheit</label><output id="muLw"></output><input type="range" id="muL" min="0" max="100" step="1">
+</fieldset>
+<fieldset><legend>Rechts</legend>
+<label for="stR">Könnerstufe</label><output id="stRw"></output><input type="range" id="stR" min="1" max="10" step="1">
+<label for="muR">Selbstsicherheit</label><output id="muRw"></output><input type="range" id="muR" min="0" max="100" step="1">
+</fieldset>
+</div>
+<div class="zeile"><button data-vor="koennen">Anfänger neben Veteran</button><button data-vor="mut">Ängstlich neben selbstsicher</button><button data-vor="beides">Übermütiger Anfänger neben ängstlichem Meister</button></div>
+<div class="zeile"><button id="mPuppe">Nebeneinander</button><button id="mKampf">Echter Kampf</button><button id="halt">Anhalten</button>
+<label class="wahl">Tempo <select id="tempo"><option value="1">echt</option><option value=".5">halb</option><option value=".25">ein Viertel</option></select></label></div>
+<div class="zeile" id="nurPuppe"><label class="wahl">Bewegung <select id="zug"><option value="wechsel">alle Schläge</option><option value="stand">nur stehen</option><option value="thrust">Kopfschlag</option><option value="slash">Haken</option><option value="spin">Brustschlag</option><option value="overhead">Schwinger</option><option value="getroffen">getroffen werden</option></select></label>
+<label class="wahl">Blick <select id="blick"><option value="rechts">nach rechts</option><option value="links">nach links</option><option value="vorn">zu uns</option><option value="hinten">von uns weg</option></select></label>
+<label class="wahl"><input type="checkbox" id="abw">Stufe je Schlag abweichen lassen</label></div>
+<div id="nurKampf" hidden><div class="zeile"><button id="neu">Neuer Kampf</button></div><h2>Woraus sich die Selbstsicherheit ergibt</h2><table id="rechnung"></table></div>
+<p>Die beiden Zahlen ändern nur das Bild, nie den Kampf. Schläge und Ausstrahlung hier sind Proben, die fertigen Bewegungen folgen mit FS5 bis FS10 und FS34. Stand b7c41329.</p>
+</main>
+<script src="data.js?v=b7c41329"></script>
+<script src="household.js?v=b7c41329"></script>
+<script src="management.js?v=b7c41329"></script>
+<script src="scout.js?v=b7c41329"></script>
+<script src="sim.js?v=b7c41329"></script>
+<script src="benchmark.js?v=b7c41329"></script>
+<script src="school.js?v=b7c41329"></script>
+<script src="weapon-art.js?v=b7c41329"></script>
+<script src="schild-art.js?v=b7c41329"></script>
+<script src="arena.js?v=b7c41329"></script>
+<script src="block-contact.js?v=b7c41329"></script>
+<script src="hit-contact.js?v=b7c41329"></script>
+<script src="reach-ai.js?v=b7c41329"></script>
+<script src="face-shots.js?v=b7c41329"></script>
+<script src="injury-shots.js?v=b7c41329"></script>
+<script src="schaedelbruch.js?v=b7c41329"></script>
+<script src="todes-fx.js?v=b7c41329"></script>
+<script src="kampfsound.js?v=b7c41329"></script>
+<script src="audio.js?v=b7c41329"></script>
+<script src="sprechsound.js?v=b7c41329"></script>
+<script src="stimme.js?v=b7c41329"></script>
+<script src="schreie.js?v=b7c41329"></script>
+<script src="durchstich-fx.js?v=b7c41329"></script>
+<script src="gangarten.js?v=b7c41329"></script>
+<script src="koennen-stufen.js?v=b7c41329"></script>
+<script src="koennen/aufstehen.js?v=b7c41329"></script>
+<script src="koennen/tritt.js?v=b7c41329"></script>
+<script src="koennen/schildstoss.js?v=b7c41329"></script>
+<script src="koennen/abstechen.js?v=b7c41329"></script>
+<script src="koennen/kampfschritt.js?v=b7c41329"></script>
+<script src="natur/ebenen.js?v=b7c41329"></script>
+<script src="natur/kern.js?v=b7c41329"></script>
+<script src="natur/koennen.js?v=b7c41329"></script>
+<script src="natur/mut.js?v=b7c41329"></script>
+<script src="natur-editor.js?v=b7c41329"></script>
+</body>
+</html>

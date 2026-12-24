@@ -11,7 +11,8 @@
 //   t Körper tiefer · l Vorlage der Brust · n Neigung des ganzen Körpers · x Hüfte nach vorn · r, f vorderer und hinterer Fuß [x, y, Zehe] · m, o vordere und hintere Hand [x, y] · k Kopf [drehen, x, y] · w Winkel der Waffe (freiwillig)
 //   Fehlt etwas, bleibt dort das heutige Bild.
 // z = {a, w Waffe, t Bilduhr, seit Sekunden seit Beginn der Bewegung, geht, vor/tief Blickrichtung (−1 hinten … 1 zum Betrachter), hinten, abstand zum Gegner im Figurenmaß, arm {r, l} heil?, block hier wird gleich oder gerade geblockt,
-//      schlag: null oder {art, nr, bis Sekunden bis zum Treffer, nach Sekunden danach, gesamt Sekunden vom Ausholen bis zum Treffer, stelle, wen, rest}, treffer: null oder {seit, stelle, schaden, art, von, geblockt, nr}, wurf(n) eigener Darstellungszufall 0 bis 1}
+//      schlag: null oder {art, nr, bis Sekunden bis zum Treffer, nach Sekunden danach, gesamt Sekunden vom Ausholen bis zum Treffer, stelle, wen, rest}, treffer: null oder {seit, stelle, schaden, art, von, geblockt, nr}, wurf(n) eigener Darstellungszufall 0 bis 1,
+//      koennen {eigen, stufe dieses Schlags, r Regler} aus koennen.js oder null, mut 0 bis 100 aus mut.js (FS4)}
 // Hilfen: kurve(K, ms) weiche Kurve durch [[ms, Haltung], …] ohne Überschwingen · schlagzeit(z.schlag, H) Millisekunden in K, H = Treffer · mische(a, b, u) · links(p) · federn(t, s, o) Federn und Gewicht von Fuß zu Fuß · RUHE.
 //
 // So geht es: Jeder Wert läuft durch einen Kanal, der sich merkt, wo er zuletzt gemalt wurde und wie schnell er war. Wechselt die Quelle (heute → Bewegung → andere Bewegung → heute),
@@ -145,11 +146,12 @@ function bild(a,w,t,c){if(!reihe.length||!M.s.battle||!(t===t))return null;if(ka
  if(B.nun.t!==t){const V=B.vor;B.vor=B.nun;B.nun=V;const d=t-B.vor.t;if(!(d>0&&d<LUECKE))B.vor.gut=false}
  const V=B.vor,S=B.nun;kopiere(S,V);S.t=t;S.gut=true;S.da=0;S.facing=c.facing;
  const X=a.x+c.ox,Y=a.y+c.oy;
+ /* FS4: lief keine Bewegung, dreht er sich um wie im heutigen Bild, sonst hinge die Waffe im Treffer kurz hinterher */if(V.gut&&V.facing!==c.facing&&!V.zug&&V.q.every((x,i)=>x==='alt'&&!V.o[i]))V.gut=false;
  if(V.gut&&V.facing!==c.facing){for(const i of[1,2,3,4,6,13,15]){V.p[i]=-V.p[i];V.v[i]=-V.v[i]}V.p[17]=Math.PI-V.p[17];V.facing=c.facing;V.fuss={r:null,l:null};V.da&=~(63<<7);for(let i=0;i<KN;i++)V.q[i]='gedreht'}      // umgedreht: von der gespiegelten Haltung aus weiter
  let an=a.a||0;if(V.gut&&V.ang!=null)an=V.ang+dreh(an-V.ang)*(1-Math.exp(-14*(t-V.t)));S.ang=an;S.geht=a.moveSpeed>(V.gut&&V.geht?6:16);
  const co=Math.abs(Math.cos(an)),si=Math.sin(an);B.c={X,Y,VX:V.gut?V.X:X,VY:V.gut?V.Y:Y,sx:c.sx,sy:c.sy,fx:.55+.45*co,fy:.28*si*(1-co*.5),tief:si,hinten:c.back,spitze:0};S.X=X;S.Y=Y;
  S.schlag=schlagVon(a,w,S,V,t);const sperre=gesperrt(a,c),lauf=!sperre&&rennt(a,w);
- const z={a,w,t,seit:0,geht:S.geht,vor:Math.cos(an)*c.facing,tief:si,hinten:c.back,schlag:S.schlag,treffer:trefferVon(a,t),wurf:n=>streu(a,n),abstand:999,block:!!(M.blockContact?.ownsStrike?.(a)||M.blockContact?.planned?.(a)),arm:{r:heil(a.g,ARMR),l:heil(a.g,ARML)}};
+ const z={a,w,t,seit:0,geht:S.geht,vor:Math.cos(an)*c.facing,tief:si,hinten:c.back,schlag:S.schlag,treffer:trefferVon(a,t),wurf:n=>streu(a,n),abstand:999,/* FS4 */get koennen(){return N.koennen?N.koennen.von(a,S.schlag):null},get mut(){return N.mut?N.mut.von(a):50},block:!!(M.blockContact?.ownsStrike?.(a)||M.blockContact?.planned?.(a)),arm:{r:heil(a.g,ARMR),l:heil(a.g,ARML)}};
  {const g=a.target!=null&&M.s.battle.actors.find(x=>x.id===(a.target.id||a.target));if(g&&!g.down&&!(g.g&&g.g.dead)&&!(g.fallTimer>0))z.abstand=Math.hypot((g.x-a.x)/c.sx,(g.y-a.y)/c.sy*1.4)}
  let D=null,P=null,li=false;if(sperre!=='fest'&&!lauf)for(const q of reihe){if(sperre&&!(q.trotz&&q.trotz.includes(sperre))||S.geht&&!q.lauf)continue;try{let g=q.gilt(z);if(g===false||g==null)continue;if(typeof g==='object'){li=!!g.links;g=g.key??1}else li=false;if(w.id==='fist'&&S.schlag&&(li?!z.arm.l&&z.arm.r:!z.arm.r&&z.arm.l))li=!li;/* gebrochener oder fehlender Arm: die andere Hand schlägt */const key=q.id+'|'+g+(li?'|l':'');z.seit=S.key===key?t-S.seit:0;const h=q.haltung(z);if(!h)continue;if(S.key!==key){S.key=key;S.seit=t}D=q;P=li?links(h):h;if(q.platz!==false)P=enger(P,sanft((PLATZ[1]-z.abstand)/(PLATZ[1]-PLATZ[0])));break}catch(e){aus[q.id]=e;console.error('FS3 Bewegung '+q.id+' abgeschaltet:',e);ordnen();return bild(a,w,t,c)}}
  S.zug=D?D.id:null;if(!D)S.key=null;
