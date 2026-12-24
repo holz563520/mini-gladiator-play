@@ -46,13 +46,13 @@ function blende(fn,sofort){var r=rahmenOben();if(sofort||!r){fn();return}
  var b=r.querySelector('.l4u-blende');if(!b){b=D.createElement('div');b.className='l4u-blende';r.appendChild(b)}
  clearTimeout(blendUhr);b.classList.add('an');blendUhr=setTimeout(function(){try{fn()}finally{b.classList.remove('an')}},BLENDE)}
 L4U.oeffne=function(id,o){var d=KARTEN[id]||(ORT[id]&&KARTEN[ORT[id]]);if(!d||!rahmenOben())return false;o=o||{};
- blende(function(){aufbauen(d)},o.sofort);return true};
+ blende(function(){aufbauen(d,o.vorab)},o.sofort);return true};      // vorab (HM6c, hauptmenue-unten.js): verdeckt öffnen und vorzeichnen, das Feld oben läuft weiter
 L4U.zu=function(o){if(!OFFEN)return false;o=o||{};var d=KARTEN[OFFEN];
- blende(function(){if(!OFFEN)return;var id=OFFEN;abbauen();var ort=L4.ortVon(d.ort);if(ort)L4.fokus({x:ort.tuer.x,y:ort.tuer.y});L4.ruhe(false);M.geschlossen++;ereignis('ludus4u:zu',{id:id})},o.sofort);return true};
+ blende(function(){if(!OFFEN)return;var id=OFFEN;abbauen();var ort=L4.ortVon(d.ort);if(!o.still){if(ort)L4.fokus({x:ort.tuer.x,y:ort.tuer.y});L4.ruhe(false)}M.geschlossen++;ereignis('ludus4u:zu',{id:id})},o.sofort);return true};
 
-function aufbauen(d){var t0=jetzt();if(OFFEN)abbauen();cssLaden();
- if(L4.karteZu)L4.karteZu();L4.ruhe(true);
- var r=rahmenOben();UI=D.createElement('div');UI.className='l4u';UI.setAttribute('data-karte',d.id);
+function aufbauen(d,vorab){var t0=jetzt();if(OFFEN)abbauen();cssLaden();
+ if(L4.karteZu)L4.karteZu();if(!vorab)L4.ruhe(true);
+ var r=rahmenOben();UI=D.createElement('div');UI.className='l4u'+(vorab?' hmUnten':'');UI.setAttribute('data-karte',d.id);
  UI.innerHTML='<div class="l4u-kopf"><button class="knopf klein l4u-hoch" aria-label="Up the stairs">▲ Up</button><span class="l4u-titel"><b>'+ESC(d.name||d.id)+'</b>'+
   (d.sign?' <i class="l4u-schild">“'+ESC(d.sign)+'”</i>':'')+'</span><span class="uhrKnoepfe"><button class="knopf klein l4u-raus" aria-label="Zoom out">−</button><button class="knopf klein l4u-rein" aria-label="Zoom in">+</button></span></div><div class="l4u-feld"></div>';
  r.appendChild(UI);
@@ -60,6 +60,7 @@ function aufbauen(d){var t0=jetzt();if(OFFEN)abbauen();cssLaden();
  K=L4.neu({w:w,h:h,ev:'ludus4u',karte:d.id,farben:d.farben||['#0b0908','#231d19'],streifen:32,bandAb:d.bandAb});   // Bodenstreifen 512 × 32: kleinere Häppchen beim Vorzeichnen
  K.karteDef=d;ausstatten(K);      // WK6: stand versehentlich im Kommentar oben, dadurch fehlten zeige und sperre unter Tage
  K.start({el:UI.querySelector('.l4u-feld'),titel:d.name,klasse:'l4u-rahmen',zoom:d.zoom||1.1,fokus:d.fokus||(d.treppe&&d.treppe.tuer)||null});
+ if(vorab)K.verdeckt({ms:4,alle:12});
  UI.querySelector('.l4u-hoch').onclick=function(){L4U.zu()};UI.querySelector('.l4u-raus').onclick=function(){if(K)K.zoom(1/1.4)};UI.querySelector('.l4u-rein').onclick=function(){if(K)K.zoom(1.4)};
  if(d.boden)K.bodenMaler({id:'unten-boden',z:0,male:d.boden});
  if(d.treppe){var tr=d.treppe;K.ort({id:'stairs',name:'Stairs',sub:tr.text||'Up into the daylight. Such as it is.',sign:d.sign,rect:tr.rect,poly:tr.poly,tuer:tr.tuer,anker:tr.anker,platzhalter:false})}

@@ -13,7 +13,7 @@ var PLAN={
  salutem:{len:57.018,S:[[8,'meckerer'],[17.4,'diebe']],F:[{s:'diebe',ab:20.8,da:48,P:[[24.2,1006,1585,3.1],[26,'dieb',0,3.1],[44.6,'dieb',0,3.1]]}]},
  canis:{len:112.129,S:[[13,'pruegelei'],[54,'kampf']],F:[{s:'pruegelei',ab:18.6,da:39,P:[[22,1120,1582,3.4],[35.4,1112,1582,3.4]]},{s:'kampf',ab:59.8,da:78,P:[[63.4,400,1588,3.2],[74,400,1588,3.2]]}]},
  famous:{len:59.162,S:[[-6,'feilschen'],[33.4,'spucken'],[48,'ochsen']],F:[{s:'feilschen',ab:-4,da:16.8,P:[[-.5,215,1535,3],[5.6,215,1535,3],[9.4,590,1535,2.8],[12.8,590,1535,2.8]]}]},
- panis:{len:48.792,S:[[33,'maler']],F:[{s:'ochsen',ab:-6.4,da:5.6,P:[[-3,385,1752,2.9],[2.4,385,1752,2.9]]},{s:'ochsen',ab:23.4,da:36.2,P:[[26.4,430,1752,2.7],[27.4,'fuhre',0,2.7],[32.4,'fuhre',0,2.7]]}]},
+ panis:{len:48.792,S:[[33,'maler']],F:[{s:'ochsen',ab:-6.4,da:5.6,P:[[-3,385,1752,2.9],[2.4,385,1752,2.9]]},/* nur wenn die Fahrt unter die Erde (HM6c) ausfällt */{s:'ochsen',ab:23.4,da:36.2,P:[[26.4,430,1752,2.7],[27.4,'fuhre',0,2.7],[32.4,'fuhre',0,2.7]]}]},
  master:{len:56.692,S:[[8,'kopf']],F:[{s:'maler',ab:-6.6,da:5.2,P:[[-3.4,975,1744,3.4],[2,975,1744,3.4]]},{s:'kopf',ab:29.6,da:43.4,P:[[33,1225,1515,3.2],[39.8,1225,1515,3.2]]}]}};
 var FOLGE=['salutem','canis','famous','panis','master'],GROSS=['spucken','meckerer','pruegelei','kampf','diebe','ochsen','feilschen','maler','kopf'];
 // Plätze vor dem Pfahl: Köpfe unter den Gesichtern der Sänger (Füße ab y 1546), frei für Spucker und Meckerer (834 und 822 bei 1506 bis 1541) und den Weg des Hundes (y 1512)
@@ -29,7 +29,7 @@ var BLATT={neu:[[762,1414,800],[846,1410,800],[828,1440,800]],load:[[1176,1590,1
  feilschen:[[232,1618,290],[112,1614,150],[334,1612,290],[552,1604,600],[650,1610,600]],ochsen:[[300,1806,385],[352,1822,385],[486,1810,385]],kopf:[[1184,1616,1225],[1262,1622,1225],[1296,1612,1225]]};
 if(typeof module!=='undefined'&&module.exports){module.exports={PLAN:PLAN,FOLGE:FOLGE,GROSS:GROSS,STEHT:STEHT,BLATT:BLATT,PAUSE:PAUSE};return}
 
-var D=root.document,V='38f1a194',L4=null,L=null,H=null,DAT=null,ENDE=false,AN=false,SPAR=false,PF='pfahl',ALT={},KERN=null,M={bereit:false,fehler:'',szenen:{},da:0,ms:0,max:0,n:0,fahrten:0,ausgelassen:[]};
+var D=root.document,V='2dda043d',L4=null,L=null,H=null,DAT=null,ENDE=false,AN=false,SPAR=false,PF='pfahl',ALT={},KERN=null,M={bereit:false,fehler:'',szenen:{},da:0,ms:0,max:0,n:0,fahrten:0,ausgelassen:[]};
 function fehl(e){M.fehler=String(e&&e.stack||e).slice(0,300);if(root.console)console.warn('HM6b1:',e)}
 function skript(n,g){if(root[g])return Promise.resolve();return new Promise(function(ok,no){var s=D.createElement('script');s.src=n+'?v='+V;s.onload=function(){root[g]?ok():no(Error(n))};s.onerror=function(){no(Error(n))};D.head.appendChild(s)})}
 function klon(x){return JSON.parse(JSON.stringify(x))}
@@ -129,5 +129,5 @@ function gruppe(m){L.beende('blatt');if(BLATT[m]&&L._.LAGER.l27)L.start('blatt',
 function blatt(m){PF=m;if(!AN)return;sicher(function(){gruppe(m);
   if(m==='load'&&root.L4KOEPFE&&!L._.szene('kopf')){grosse().slice(0,Math.max(0,grosse().length-1)).forEach(function(n){L.beende(n)});var s=SZ.filter(function(s){return s.n==='kopf'})[0];(s.st==='da'?Promise.resolve():L.bereite('kopf',true)).then(function(){if(PF==='load'&&AN&&starte('kopf'))s.st='lief'},fehl)}})}
 function ende(){if(ENDE)return;ENDE=true;AN=false;if(L)sicher(function(){L.leeren();Object.keys(EXTRA).forEach(function(n){delete L._.DEF[n]})});zurueck();if(L4&&L4.neuZeichnen)L4.neuZeichnen();DAT=KERN=null;KL=KKUNDEN=[]}
-root.AT3MENUELEBEN={lade:lade,takt:takt,kam:kam,blatt:blatt,ende:ende,sparen:function(){if(SPAR)return false;SPAR=true;if(root.L4SCHAU&&ALT.L4SCHAU)L4SCHAU._hoechstens(6);return true},anhalten:function(an){if(!L||ENDE)return;AN=!an},mess:M,PLAN:PLAN,FOLGE:FOLGE,RUND:RUND,imBild:function(r){var F=L4.figuren(),n=0,i;for(i=0;i<F.length;i++)if(/^hm3-\d|^td10-\d|^wk5-|^td4-|^mv13b-kaeufer/.test(F[i].id)&&F[i].x>0&&imBild(F[i].x,F[i].fy,r||-8))n++;return n},_:{SZ:SZ,starte:starte,hole:hole,kern:function(){return KERN},grosse:function(){return L?grosse():[]}}};
+root.AT3MENUELEBEN={lade:lade,takt:takt,kam:kam,blatt:blatt,ende:ende,schnell:function(){return!SPAR},sparen:function(){if(SPAR)return false;SPAR=true;if(root.L4SCHAU&&ALT.L4SCHAU)L4SCHAU._hoechstens(6);return true},anhalten:function(an){if(!L||ENDE)return;AN=!an},mess:M,PLAN:PLAN,FOLGE:FOLGE,RUND:RUND,imBild:function(r){var F=L4.figuren(),n=0,i;for(i=0;i<F.length;i++)if(/^hm3-\d|^td10-\d|^wk5-|^td4-|^mv13b-kaeufer/.test(F[i].id)&&F[i].x>0&&imBild(F[i].x,F[i].fy,r||-8))n++;return n},_:{SZ:SZ,starte:starte,hole:hole,kern:function(){return KERN},grosse:function(){return L?grosse():[]}}};
 })(typeof self!=='undefined'?self:this);

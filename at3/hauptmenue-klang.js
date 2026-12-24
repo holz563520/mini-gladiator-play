@@ -3,10 +3,11 @@
 // · Woher: L4PLATZLEBEN.klang meldet die Geräusche der Szenen mit Ort; mitschrift() hört auf alles, was sich bewegt (Schritte, Hufe, Karren, Pinsel, Kauen), wie MITSCHREIBEN in tools/hm-klangfilm.cjs; dazu Wind, Stimmen, Feuer, ab und zu Krähe, Hund, Händlerruf.
 // · Ort: Was die Kamera zeigt, ist laut und kommt von der richtigen Seite, Entferntes ist leise und dumpf (lage(), wie der Mischer aus HM2).
 // · Die Lieder bleiben vorn: Alle Geräusche laufen durch einen Begrenzer (nie lauter als DECKE im Sprachband), und in jeder gesungenen Zeile wird so weit gesenkt, dass der Gesang mindestens ABSTAND dB darüber liegt (pegel in klaenge.json).
+// · Unter Tage (HM6c): Z.unten = {tief 0 bis 1, K}. Der Platz wird mit der Tiefe leise und dumpf, dafür Hall des Schachts und die Klänge aus klang-unten (spiele(), gerufen von hauptmenue-unten.js).
 // · ende(): binnen 0,25 s still, alle Quellen angehalten, Klänge und Anmeldungen weg. Den Tonkanal schließt hauptmenue.js.
 // Notausschalter ?hmklang=0. Prüfen: _.schreibe(uhr) spielt nichts, sondern schreibt mit; _.nachspielen(…) rechnet daraus genau diesen Ton.
 (function(root){'use strict';
-var ABSTAND=11,DECKE=-25,LUECKE=.6,HOECHSTENS=16,ORDNER='hauptmenue/',V='38f1a194';
+var ABSTAND=11,DECKE=-25,LUECKE=.6,HOECHSTENS=16,ORDNER='hauptmenue/',V='2dda043d';
 var D=null,BUF={},LADT={},ctx=null,MO=null,AUS=false,VOL=0,LOG=null,UHR=null,DUCK=-1,Z=null,M={gespielt:{},ausgelassen:0,bytes:0,ms:0,max:0,n:0,fehler:'',laufend:0};
 var P=null,ENDEN=[],SPAETER=[];
 function zeit(){return UHR?UHR():ctx?ctx.currentTime:0}
@@ -29,7 +30,7 @@ function tu(a,q){if(LOG)LOG.push(Object.assign({a:a,t:zeit()},q));else if(MO)MO[
 function entpacke(b){var O=root.OfflineAudioContext||root.webkitOfflineAudioContext,o=null;try{o=new O(1,1,22050)}catch(e){o=ctx}return new Promise(function(ok,no){var p=o.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)})}
 function lade(id){if(BUF[id])return Promise.resolve(BUF[id]);return LADT[id]||(LADT[id]=root.fetch(ORDNER+'klang-'+id+'.mp3?v='+V).then(function(r){if(!r.ok)throw Error('klang-'+id+' '+r.status);return r.arrayBuffer()}).then(entpacke).then(function(b){if(AUS||!LADT[id])return null;BUF[id]=b;M.bytes+=b.length*4;return b}).catch(function(e){fehl(e);if(!AUS)root.setTimeout(function(){delete LADT[id]},8000);return null}))}
 function frei(id){if(BUF[id])M.bytes-=BUF[id].length*4;delete BUF[id];delete LADT[id]}
-function pakete(){var an={},L=Z&&Z.leben;if(L){L._.SZ.forEach(function(s){if(s.st)an[s.n]=1});L._.grosse().forEach(function(n){an[n]=1})}if(Z&&Z.ort==='load')an.kopf=1;if(Z&&Z.ort==='opt')an.feilschen=1;Object.keys(an).forEach(function(n){if(D.paket[n])lade(n)});Object.keys(LADT).forEach(function(n){if(n!=='platz'&&!an[n])frei(n)})}
+function pakete(){var an={},L=Z&&Z.leben;if(L){L._.SZ.forEach(function(s){if(s.st)an[s.n]=1});L._.grosse().forEach(function(n){an[n]=1})}if(Z&&Z.ort==='load')an.kopf=1;if(Z&&(Z.gleich||Z.unten))an.unten=1;if(Z&&Z.ort==='opt')an.feilschen=1;Object.keys(an).forEach(function(n){if(D.paket[n])lade(n)});Object.keys(LADT).forEach(function(n){if(n!=='platz'&&!an[n])frei(n)})}
 var ANDERS={'koepfe-klappern':'kopf-klappern',streit:'gemecker'};
 function finde(n,sz){var A=[sz,'platz'].concat(Object.keys(BUF)),i;for(i=0;i<A.length;i++)if(A[i]&&BUF[A[i]]&&D.paket[A[i]]&&D.paket[A[i]][n])return A[i];return null}
 
@@ -40,12 +41,12 @@ function schuss(n,x,y,st,sz,o){if(AUS||!D||!Z||VOL<=0)return;n=ANDERS[n]||n;var 
  ENDEN=ENDEN.filter(function(e){return e>t});if(ENDEN.length>=(klein?HOECHSTENS-6:HOECHSTENS)){M.ausgelassen++;return}
  var F=D.paket[p][n],c=F[o&&o.nr!=null?o.nr%F.length:Math.floor(Math.random()*F.length)],r=.95+Math.random()*.1;ENDEN.push(t+c[1]);M.gespielt[n]=(M.gespielt[n]||0)+1;tu('schuss',{n:n,p:p,c:c,g:.85*l.g*st,pan:l.pan,lp:l.lp,r:r})}
 // Dauerklang k (ein Klang je Kennung); st 0 = aus
-var DAN={};function dauer(k,n,x,y,st){if(!BUF.platz)return;var l=lage(x,y),g=VOL>0?.85*l.g*st:0,a=DAN[k];if(g<.03)g=0;if(!a&&!g)return;if(a&&Math.abs(a.g-g)<.012&&Math.abs(a.pan-l.pan)<.03&&Math.abs(a.lp-l.lp)<300)return;tu('dauer',{k:k,n:n,p:'platz',c:D.paket.platz[n],g:g,pan:l.pan,lp:l.lp});if(g)DAN[k]={g:g,pan:l.pan,lp:l.lp};else delete DAN[k]}
+var DAN={};function dauer(k,n,x,y,st,pk){pk=pk||'platz';if(!BUF[pk])return;var l=lage(x,y),T=Z.unten&&pk==='platz'&&k!=='fackel'?Z.unten.tief:0,a=DAN[k];if(T){l.lp=Math.min(l.lp,11000*Math.pow(.05,T));st*=1-.92*T}var g=VOL>0?.85*l.g*st:0;if(g<.03)g=0;if(!a&&!g)return;if(a&&Math.abs(a.g-g)<.012&&Math.abs(a.pan-l.pan)<.03&&Math.abs(a.lp-l.lp)<300)return;tu('dauer',{k:k,n:n,p:pk,c:D.paket[pk][n],g:g,pan:l.pan,lp:l.lp});if(g)DAN[k]={g:g,pan:l.pan,lp:l.lp};else delete DAN[k]}
 
 // ── Was hört man? ──
 // Szenen aus HM3. Was dort einmal gemeldet wird, aber andauert, hört mitschrift() selbst
 var SELBST=/^(rennen|hufe|karrenraeder|pinsel)$/;
-function szene(e,name){if(AUS||!Z||SELBST.test(e.klang))return;schuss(e.klang,e.x,e.y,e.st,name);if(e.klang==='anfeuern')[2.6,5.2,7.8].forEach(function(s){SPAETER.push({in:s,n:e.klang,x:e.x,y:e.y,st:e.st*.85,sz:name})})}
+function szene(e,name){if(AUS||!Z||Z.unten&&Z.unten.K||SELBST.test(e.klang))return;schuss(e.klang,e.x,e.y,e.st,name);if(e.klang==='anfeuern')[2.6,5.2,7.8].forEach(function(s){SPAETER.push({in:s,n:e.klang,x:e.x,y:e.y,st:e.st*.85,sz:name})})}
 var GEH={},TEIL={},KARR={t:9,x:0,y:0};
 function mitschrift(dt){var L4=root.L4,F=L4.figuren(),i,f,m,d,lang,ochse,tier,NEU={};KARR.t+=dt;
  for(i=0;i<F.length;i++){f=F[i];if(f.x<-500||/huhn|flug|tipp|maler|^bd|teile/.test(f.id))continue;var y=f.fy!=null?f.fy:f.y;m=NEU[f.id]=GEH[f.id]||{x:f.x,y:y,w:Math.random()*14,seit:9,v:0};d=Math.hypot(f.x-m.x,y-m.y);m.x=f.x;m.y=y;if(d>40)continue;m.v+=(d/Math.max(.01,dt)-m.v)*.25;
@@ -60,7 +61,7 @@ function mitschrift(dt){var L4=root.L4,F=L4.figuren(),i,f,m,d,lang,ochse,tier,NE
 var AB=4,GL=false;function zufaellig(dt,singt){if(Z.pause&&!Z.ruht){if(!GL){GL=true;if(Math.random()<.6){schuss('glocke',398,700,.9);AB=Math.max(AB,4)}}}else GL=false;AB-=dt;if(AB>0)return;AB=(Z.nacht?7:4.5)+Math.random()*6;
  var A=Z.nacht?['hund','lachen','hund','kraehe']:['kraehe','huhn','hund','lachen','kraehe','huhn'];if(!singt&&!Z.nacht)A.push('ruf','ruf','ruf');var n=A[Math.floor(Math.random()*A.length)],x=(Z.K?Z.K.x:873)+(Math.random()<.5?-1:1)*(60+Math.random()*130);
  if(n==='ruf'){var i=Math.floor(Math.random()*3),W=[205,600,1331];schuss('haendlerruf',W[i],1530,1,null,{nr:i})}else schuss(n,x,n==='kraehe'?1330:1590,n==='lachen'?.55:.7)}
-var BT=0;function bett(dt){BT-=dt;if(BT>0)return;BT=.13;dauer('wind','wind',null,0,Z.nacht?.4:.3);dauer('gewirr','stimmengewirr',Z.K?700:null,1560,Z.K?(Z.nacht?.22:.48):.3);if(!Z.K)return;dauer('kessel','kessel',921,1551,.6);dauer('fackel','fackel',930,1470,Z.nacht?.7:0)}
+var BT=0;function bett(dt){BT-=dt;if(BT>0)return;BT=.13;dauer('wind','wind',null,0,Z.nacht?.4:.3);var u=Z.unten&&Z.unten.K;dauer('hall','schacht-hall',null,0,Z.unten?.5*Z.unten.tief:0,'unten');dauer('gewirr','stimmengewirr',Z.K&&!u?700:null,1560,Z.K?(Z.nacht?.22:.48):.3);if(!Z.K)return;if(u){dauer('kessel','kessel',null,0,0);dauer('karren','karrenrad',null,0,0);dauer('fackel','fackel',null,0,.35);return}dauer('kessel','kessel',921,1551,.6);dauer('fackel','fackel',930,1470,Z.nacht?.7:0)}
 
 // ── Vorrang der Lieder ──
 function senke(){var S=D.pegel[Z.id]||[],v=LUECKE,singt=false,i;if(Z.pause||Z.ruht)v=1;else for(i=0;i<S.length;i++)if(Z.t>=S[i][0]-.35&&Z.t<=S[i][1]+.12){singt=true;v=Math.min(v,Math.pow(10,(S[i][2]-ABSTAND-DECKE)/20))}
@@ -70,8 +71,8 @@ function start(c){ctx=c;return root.fetch(ORDNER+'klaenge.json?v='+V).then(funct
 function laut(v){if(v===VOL)return;VOL=v;if(MO)tu('laut',{v:v})}
 // z = {id, t, pause, ruht, ort, nacht, leben (AT3MENUELEBEN oder null), K: {x, y, z, w, h} Bildmitte über dem Menü oder null beim Standbild}
 function takt(dt,z){Z=z;if(AUS||!MO)return;var a=root.performance.now();try{if((P=(P||0)-dt)<=0){P=.5;pakete()}var L=root.L4PLATZLEBEN;if(z.leben&&L&&L.klang!==szene)L.klang=szene;var singt=senke();
-  if(SPAETER.length)SPAETER=SPAETER.filter(function(s){if((s.in-=dt)>0)return true;if(L&&L._.szene(s.sz))schuss(s.n,s.x,s.y,s.st,s.sz);return false});
-  if(z.K&&z.leben)mitschrift(Math.min(.12,dt));bett(dt);if(z.K)zufaellig(dt,singt)}catch(e){fehl(e)}
+  if(SPAETER.length)SPAETER=SPAETER.filter(function(s){if((s.in-=dt)>0)return true;if(L&&L._.szene(s.sz)&&!(z.unten&&z.unten.K))schuss(s.n,s.x,s.y,s.st,s.sz);return false});
+  var u=z.unten&&z.unten.K;if(z.K&&z.leben&&!u)mitschrift(Math.min(.12,dt));bett(dt);if(z.K&&!u)zufaellig(dt,singt)}catch(e){fehl(e)}
  M.laufend=MO.zahl();a=root.performance.now()-a;M.n++;M.ms+=(a-M.ms)/Math.min(M.n,300);if(a>M.max)M.max=a}
 function ende(){if(AUS)return;AUS=true;var L=root.L4PLATZLEBEN;if(L&&L.klang===szene)L.klang=null;SPAETER=[];if(MO){if(LOG)tu('ende',{});else MO.ende(null,zeit())}var m=MO;function weg(){if(m)m.halt();MO=null;BUF={};LADT={};M.bytes=0;M.laufend=0;ctx=null}root.setTimeout(weg,260);Z=null;GEH={};TEIL={};DAN={}}
 // Für Film und Test: das Protokoll L noch einmal in Ruhe rechnen → [links, rechts] mit 44,1 kHz. mitDuck=false: ohne Absenken
@@ -82,5 +83,5 @@ function nachspielen(L,dauer,mitDuck){var B={},O=root.OfflineAudioContext||root.
    if(mitDuck===false)m.duck({v:1,tau:.001},0);L.forEach(function(q){if(q.t<=ab&&q.a!=='schuss')alt[q.a+(q.k||'')]=q});Object.keys(alt).forEach(function(k){tuN(alt[k],0)});L.forEach(function(q){if(q.t>ab&&q.t<bis)tuN(q,q.t-ab)});function tuN(q,t){if(!(mitDuck===false&&q.a==='duck'))m[q.a](q,t)}
    return C.startRendering().then(function(b){for(var k=0;k<2;k++)aus[k].set(b.getChannelData(k).subarray(Math.round((v-ab)*44100)).subarray(0,aus[k].length-Math.round(v*44100)),Math.round(v*44100))})}
   for(von=0;von<dauer;von+=20)(function(v){kette=kette.then(function(){return stueck(v)})})(von);return kette.then(function(){return aus})})}
-root.AT3MENUEKLANG={start:start,takt:takt,laut:laut,ende:ende,mess:M,ABSTAND:ABSTAND,DECKE:DECKE,_:{schreibe:function(uhr){UHR=uhr;LOG=uhr?[]:null;return LOG},log:function(){return LOG},nachspielen:nachspielen,motor:motor,pakete:function(){return Object.keys(BUF)},lage:lage,duck:function(){return DUCK},an:function(){return!!MO&&!AUS}}};
+root.AT3MENUEKLANG={start:start,spiele:function(n,x,y,st){schuss(n,x,y,st,'unten')},takt:takt,laut:laut,ende:ende,mess:M,ABSTAND:ABSTAND,DECKE:DECKE,_:{schreibe:function(uhr){UHR=uhr;LOG=uhr?[]:null;return LOG},log:function(){return LOG},nachspielen:nachspielen,motor:motor,pakete:function(){return Object.keys(BUF)},lage:lage,duck:function(){return DUCK},an:function(){return!!MO&&!AUS}}};
 })(typeof self!=='undefined'?self:this);

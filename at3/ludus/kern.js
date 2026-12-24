@@ -159,7 +159,8 @@ var cv=null,g0=null,rahmen=null,kartEl=null,messEl=null,opt={},cam={x:W/2,y:H/2,
 var M={flaeche:0,boden:0,bilder:0,leben:0,figuren:0,arbeit:0,gesamt:0,max:0,bilderZahl:0,n:0,figurenZahl:0,lebenZahl:0};
 var RING=120,ring={flaeche:new Float32Array(RING),boden:new Float32Array(RING),bilder:new Float32Array(RING),leben:new Float32Array(RING),figuren:new Float32Array(RING),arbeit:new Float32Array(RING),gesamt:new Float32Array(RING)},ri=0,rn=0;
 L4.mess=M;
-function grenzen(){if(!cw)return;zmin=Math.min(cw/W,ch/H)*.95;cam.z=Math.max(zmin,Math.min(zmax,cam.z));var vw=cw/cam.z,vh=ch/cam.z;
+var randFrei=false;L4._randFrei=function(an){randFrei=!!an};      // HM6c: Die Kamera darf über den Kartenrand hinaus (unter dem Menü liegt nur ein Teil des Bildschirms frei)
+function grenzen(){if(!cw)return;zmin=Math.min(cw/W,ch/H)*.95;cam.z=Math.max(zmin,Math.min(zmax,cam.z));if(randFrei)return;var vw=cw/cam.z,vh=ch/cam.z;
  cam.x=vw>=W?W/2:Math.max(vw/2,Math.min(W-vw/2,cam.x));cam.y=vh>=H?H/2:Math.max(vh/2,Math.min(H-vh/2,cam.y))}
 function neu(){dreck=true;planen()}
 L4.neuZeichnen=neu;
@@ -177,6 +178,7 @@ function bewegung(){if(cam.x===bewX&&cam.y===bewY&&cam.z===bewZ)return;var t=jet
 function groesse(){if(!cv)return;var r=cv.getBoundingClientRect();cw=Math.max(1,Math.round(r.width));ch=Math.max(1,Math.round(r.height));dpr=dichte();
  var bw=Math.round(cw*dpr),bh=Math.round(ch*dpr);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}grenzen();neu()}
 L4.kamera=function(c){if(c){if(c.x!=null)cam.x=c.x;if(c.y!=null)cam.y=c.y;if(c.z!=null)cam.z=c.z;grenzen();neu()}return{x:cam.x,y:cam.y,z:cam.z,zmin:zmin,zmax:zmax,cw:cw,ch:ch,dpr:Math.min(2,root.devicePixelRatio||1)}};   // VB2: dpr = Dichte in Ruhe, damit beim Wischen kein Haus seine Fassung wechselt
+L4._zmax=function(z){if(z>0){zmax=z;grenzen()}return zmax};      // HM6c: Das Hauptmenü fährt durch eine Tür und braucht dafür kurz mehr Zoom
 L4.welt=function(sx,sy){return{x:cam.x+(sx-cw/2)/cam.z,y:cam.y+(sy-ch/2)/cam.z}};
 function zoomUm(z,sx,sy){var p=L4.welt(sx,sy);cam.z=Math.max(zmin,Math.min(zmax,z));cam.x=p.x-(sx-cw/2)/cam.z;cam.y=p.y-(sy-ch/2)/cam.z;grenzen();neu()}
 L4.zoom=function(f){zoomUm(cam.z*f,cw/2,ch/2)};

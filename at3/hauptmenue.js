@@ -10,10 +10,11 @@
 // · Leben (HM6b1, hauptmenue-leben.js, geladen, sobald das Feld steht): Leute vor dem Pfahl und auf dem Platz, die neun Szenen aus HM3 und die Fahrten der Kamera dorthin. ende() räumt alles weg. ?hmleben=0 = leerer Platz wie vorher.
 // · Geräusche (HM6b2, hauptmenue-klang.js, geladen mit dem ersten Antippen): der Platz als kleine fertige Klänge, in jeder gesungenen Zeile deutlich leiser als der Gesang. Regler und Tonknopf gelten für beides. ?hmklang=0 = nur Lieder.
 // · Tageszeit (HM6b2): Licht wie im zuletzt gespielten Spielstand, ohne Spielstand Mittag. Nur Licht, Fenster und Laternen (L4GEB.probe, SCHEIN), die Leute bleiben. ende() gibt beides zurück. ?hmzeit=0 = immer Mittag, ?hmzeit=21.5 = fest.
+// · Unter Tage (HM6c, hauptmenue-unten.js, geladen mit dem dritten Lied): einmal je Durchlauf durchs Tor der Kaserne hinab und wieder hoch. ?hmunten=0 = die Kamera bleibt oben.
 // Gemerkt im Browser (localStorage at3.menue, erst wenn man etwas ändert): Lautstärke, Untertitel, Bild. Nichts im Spielstand.
 // Notausschalter ?hm=0 (Startbild wie bisher), auch ?vb=0 und ?ludus4=0. ?hm=still erzwingt das Standbild, ?hm=live das Spielfeld. Testbrowser (navigator.webdriver) bekommen das alte Startbild, außer mit ?hm=1, still oder live.
 (function(root){'use strict';
-var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='38f1a194',ORDNER='hauptmenue/';
+var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='2dda043d',ORDNER='hauptmenue/';
 if(HM==='0'||/[?&](vb|ludus4)=0(?![0-9])/.test(Q)||/[?&]nosave\b/.test(Q)||(root.navigator.webdriver&&!/^(1|still|live)$/.test(HM)))return;
 var LIEDER=[{id:'salutem',titel:'Ad nostram salutem',T:'leier'},{id:'canis',titel:'Canis Cantor',T:'leier',hund:true,nacht:true},{id:'famous',titel:"He Said He'd Make Us Famous",T:'leier'},{id:'panis',titel:'Panis nullus',T:'drehleier'},{id:'master',titel:'Be a Better Master',T:'leier'}];
 var NAME={T:'Tullius',G:'Gluttonius',D:'Dormius'},PAUSE=7,RUNDEN=3,FAHRT=1700,ROEM=['I','II','III'];
@@ -60,10 +61,15 @@ function feldDa(){return root.L4&&root.L4.laeuft&&root.L4.start&&D.getElementByI
 function uebernimm(){L4=root.L4;KAM0=L4.kamera();licht();var z=L4.zeige;if(z){blasen=L4.zeige=function(w,s,o){return zu&&s&&!(o&&/^(spucken|meckerer)$/.test(o.hm3))?true:z.call(this,w,s,o)};zu=true;z.call(L4,null)}
  if(still){L4.ruhe(true);return}
  L4.kamera(blick('pfahl'));instrumente(true);lebenHolen()}
+// HM6c: Fahrt unter die Erde. Geladen, kurz bevor sie an der Reihe ist; ein langsames Gerät bleibt oben
+var UNTEN=null,UNTENLAD=false;
+function untenHolen(){if(UNTENLAD||still||ruhig||!LEBEN||!LEBENDA||/[?&]hmunten=0(?![0-9])/.test(Q)||!/^(famous|panis)$/.test(LIEDER[U.nr].id))return;UNTENLAD=true;var s=D.createElement('script');s.src='hauptmenue-unten.js?v='+V;
+ s.onload=function(){if(ENDE||!root.AT3MENUEUNTEN)return;UNTEN=root.AT3MENUEUNTEN;UNTEN.lade({L4:function(){return L4},el:el,flaeche:function(){return PFL||(PFL=flaeche('pfahl'))},pfahl:function(){return ZIEL.pfahl},zurueck:function(){fahre('pfahl')},klang:function(n,x,y,st){if(KLANG)KLANG.spiele(n,x,y,st)}}).catch(function(e){M.fehler='unten '+(e&&e.message||e)})};s.onerror=function(){M.fehler='hauptmenue-unten.js'};D.head.appendChild(s)}
+function untenTakt(dt){untenHolen();if(!UNTEN)return false;var da=UNTEN.takt(dt,U.ruht?'':LIEDER[U.nr].id,liedT(),!fahrt&&!schlecht&&!(M.abstand>50)&&LEBEN.schnell());if(da){KZ='';WEGK=[0,0,0,'unten']}return da}
 function hebe(){if(LIVE||still||ENDE)return;LIVE=M.live=true;M.liveMs=Math.round(jetzt());poster.classList.add('weg');setTimeout(function(){if(LIVE)poster.hidden=true},600);messAb=jetzt()+5000;if(ort!=='pfahl')fahre(ort)}      // Blatt schon offen: erst jetzt hinfahren
-function aufStill(grund){if(still)return;still=M.still=true;M.grund=grund;LIVE=M.live=false;if(LEBEN)LEBEN.anhalten(true);fahrt=null;poster.hidden=false;poster.classList.remove('weg');posterLage();if(HUND)HUND.weg();if(L4)setTimeout(function(){if(still&&!ENDE)L4.ruhe(true)},600)}
+function aufStill(grund){if(still)return;still=M.still=true;M.grund=grund;LIVE=M.live=false;if(UNTEN)UNTEN.zu(false);if(LEBEN)LEBEN.anhalten(true);fahrt=null;poster.hidden=false;poster.classList.remove('weg');posterLage();if(HUND)HUND.weg();if(L4)setTimeout(function(){if(still&&!ENDE)L4.ruhe(true)},600)}
 function aufLive(){if(!still)return;still=M.still=false;M.grund='';mess=[];if(L4){L4.ruhe(false);L4.kamera(blick('pfahl'));instrumente(true);bereitT=0;if(LEBEN)LEBEN.anhalten(false);else lebenHolen()}}
-function fahre(m){ort=m;FL=null;if(m!=='pfahl')zu=false;if(LEBEN)LEBEN.blatt(m);if(!L4||still)return;var a=L4.kamera(),b=blick(m);if(m==='pfahl')b=programmBlick();if(ruhig||!LIVE){fahrt=null;L4.kamera(b);return}var weit=Math.hypot(a.x-b.x,a.y-b.y);fahrt={a:a,b:b,t:jetzt(),d:FAHRT*(weit>500?1.35:1),h:Math.min(.45,weit/1400+.08)}}
+function fahre(m){if(UNTEN)UNTEN.zu(true);ort=m;FL=null;if(m!=='pfahl')zu=false;if(LEBEN)LEBEN.blatt(m);if(!L4||still)return;var a=L4.kamera(),b=blick(m);if(m==='pfahl')b=programmBlick();if(ruhig||!LIVE){fahrt=null;L4.kamera(b);return}var weit=Math.hypot(a.x-b.x,a.y-b.y);fahrt={a:a,b:b,t:jetzt(),d:FAHRT*(weit>500?1.35:1),h:Math.min(.45,weit/1400+.08)}}
 function kamera(t){if(!fahrt)return;var u=Math.min(1,(t-fahrt.t)/fahrt.d),a=fahrt.a,b=ort==='pfahl'?programmBlick():fahrt.b,w=u*u*u*(u*(u*6-15)+10);L4.kamera({x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w,z:a.z*Math.pow(b.z/a.z,w)*(1-fahrt.h*Math.sin(Math.PI*w))});if(u>=1)fahrt=null}
 
 // ── Lieder ── U: Stelle im Programm; der Ton gibt die Zeit vor, sobald er läuft
@@ -112,8 +118,8 @@ function kanal(){if(!ctx){var A=root.AudioContext||root.webkitAudioContext;ctx=n
 function klangHolen(){if(KLANGLAD||/[?&]hmklang=0(?![0-9])/.test(Q))return;try{kanal()}catch(e){return}KLANGLAD=true;var s=D.createElement('script');s.src='hauptmenue-klang.js?v='+V;
  s.onload=function(){if(ENDE||!root.AT3MENUEKLANG)return;KLANG=root.AT3MENUEKLANG;laut();KLANG.start(ctx).catch(function(e){M.fehler='klang '+(e&&e.message||e)})};s.onerror=function(){M.fehler='hauptmenue-klang.js'};D.head.appendChild(s)}
 // Bildmitte über dem Menü, danach richten sich Lautstärke und Seite
-function ohr(){if(!L4||!LIVE||still)return null;var k=L4.kamera(),w=k.cw||root.innerWidth,h=k.ch||root.innerHeight,f=ort==='pfahl'?PFL||(PFL=flaeche('pfahl')):FL||(FL=flaeche(ort));return{x:k.x+(f.x+f.w/2-w/2)/k.z,y:k.y+(f.y+f.h/2-h/2)/k.z,z:k.z,w:w,h:h}}
-function klang(dt){if(KLANG)KLANG.takt(dt,{id:LIEDER[U.nr].id,t:U.t,pause:U.pause>0,ruht:U.ruht,ort:ort,nacht:dunkel||istNacht(),leben:LIVE&&LEBENDA?LEBEN:null,K:ohr()})}
+function ohr(){if(!L4||!LIVE||still)return null;var u=UNTEN&&UNTEN.ohr();if(u&&u.K)return u.K;var k=L4.kamera(),w=k.cw||root.innerWidth,h=k.ch||root.innerHeight,f=ort==='pfahl'?PFL||(PFL=flaeche('pfahl')):FL||(FL=flaeche(ort));return{x:k.x+(f.x+f.w/2-w/2)/k.z,y:k.y+(f.y+f.h/2-h/2)/k.z,z:k.z,w:w,h:h}}
+function klang(dt){if(KLANG)KLANG.takt(dt,{id:LIEDER[U.nr].id,t:U.t,pause:U.pause>0,ruht:U.ruht,ort:ort,nacht:dunkel||istNacht(),leben:LIVE&&LEBENDA?LEBEN:null,K:ohr(),unten:UNTEN&&UNTEN.ohr(),gleich:!!UNTEN&&LIEDER[U.nr].id===UNTEN.FAHRT.lied&&liedT()<UNTEN.FAHRT.da})}
 function reglerHolen(){if(regler||!an)return;try{kanal();var q=ctx.createMediaElementSource(ton);regler=ctx.createGain();q.connect(regler);regler.connect(ctx.destination);ctx.resume();ton.volume=1}catch(e){}}      // iPhones lassen volume nicht zu
 function anspielen(ab){tonNeu();blind=false;stau=0;var p=ton.play();var hin=function(){if(ab>.05)try{ton.currentTime=ab}catch(e){}};if(ton.readyState>0)hin();else ton.addEventListener('loadedmetadata',hin,{once:true});if(ctx)ctx.resume();
  if(p&&p.catch)p.catch(function(){if(an&&ton&&ton.paused){an=false;tonText()}})}
@@ -145,7 +151,7 @@ var raf=0,vorT=0,rT=0,mess=[],messAb=1e18,schlecht=0;
 function takt(ts){raf=0;if(ENDE)return;raf=root.requestAnimationFrame(takt);var t=jetzt();if(rT&&LIVE&&t>messAb)mess.push(t-rT);rT=t;if(fahrt)kamera(t);if(t-vorT<31)return;var dt=Math.min(.25,(t-vorT)/1000);vorT=t;
  if(!L4&&feldDa())uebernimm();
  if(L4&&!LIVE&&!still){if(!bereitT)bereitT=t;if(LEBENDA&&hatNr===U.nr&&t-bereitT>400&&(L4._offenSicht?!L4._offenSicht():!L4._offen())||t-bereitT>9000)hebe()}
- uhr(dt);if(LIVE&&LEBEN){LEBEN.takt(dt,LIEDER[U.nr].id,liedT(),U.ruht);if(ort==='pfahl'&&!fahrt)folge()}if(!still&&L4&&!U.pause)stelle(U.t);if(L4)hund();nacht();zeile();klang(dt);
+ uhr(dt);if(LIVE&&LEBEN){LEBEN.takt(dt,LIEDER[U.nr].id,liedT(),U.ruht);if(ort==='pfahl'&&!untenTakt(dt)&&!fahrt)folge()}if(!still&&L4&&!U.pause)stelle(U.t);if(L4)hund();nacht();zeile();klang(dt);
  if(mess.length&&t-messAb>5000){var a=mess.slice().sort(function(x,y){return x-y}),m=a[a.length>>1];M.abstand=m;mess=[];messAb=t;schlecht=m>70?schlecht+1:0;if(schlecht>1&&LEBEN&&LEBEN.sparen())schlecht=0;else if(schlecht>1&&!HM&&!MERK.bild)aufStill('zu langsam: '+Math.round(m)+' ms je Bild')}
  t=jetzt()-t;M.bilder++;M.ms+=(t-M.ms)/Math.min(M.bilder,200);if(t>M.max)M.max=t}
 function los(){if(!raf&&!ENDE&&!D.hidden){vorT=jetzt();rT=0;raf=root.requestAnimationFrame(takt)}}
@@ -203,7 +209,7 @@ $('#hmMenu').addEventListener('click',function(e){var b=e.target.closest('button
 tonK.addEventListener('click',function(){if(!an||U.ruht)return einschalten();stumm=!stumm;laut();tonText()});
 el.addEventListener('click',function(e){if(!an&&!U.ruht&&!ENDE&&!tonK.contains(e.target)&&!laedt)einschalten()});      // jedes erste Antippen gibt den Ton frei
 function taste(e){if(e.key==='Escape')schliessen()}
-function groesse(){if(ENDE)return;PFL=FL=null;KZ='';posterLage();if(ort==='pfahl')nachtLage();if(L4&&!still){fahrt=null;L4.kamera(blick(ort))}}
+function groesse(){if(ENDE)return;PFL=FL=null;KZ='';posterLage();if(ort==='pfahl')nachtLage();if(L4&&!still){fahrt=null;if(UNTEN&&UNTEN._.stand())UNTEN.groesse();else L4.kamera(blick(ort))}}
 function sicht(){if(D.hidden){if(raf){root.cancelAnimationFrame(raf);raf=0}if(ton&&!ton.paused)ton.pause();if(ctx)ctx.suspend()}else{los();if(ctx)ctx.resume();mess=[];messAb=Math.max(messAb,jetzt()+3000);if(an&&!U.pause&&!U.ruht&&D0)anspielen(U.t)}}
 D.addEventListener('keydown',taste);root.addEventListener('resize',groesse);D.addEventListener('visibilitychange',sicht);
 
@@ -211,10 +217,10 @@ D.addEventListener('keydown',taste);root.addEventListener('resize',groesse);D.ad
 function stand(s){ST=s;if(s.bereit||s.ohne)zeitAus(s.koepfe);if(laedt&&s.bereit&&(s.meldung[laedt]||s.belegt[laedt]))laedt=0;if(laedt===4&&s.meldung[0])laedt=0;if(M.bereitMs===0&&(s.bereit||s.ohne))M.bereitMs=Math.round(jetzt());male()}
 function weiche(){ende();H.classList.remove('hm')}
 // Ein Spielstand ist gewählt: alles zurückgeben, dann verschwinden
-function ende(){if(ENDE)return;ENDE=true;if(KLANG)KLANG.ende();KLANG=null;if(LEBEN)LEBEN.ende();if(HUND)HUND.weg();HUND=null;if(L4)root.L4BARDE._nacht(null);if(raf)root.cancelAnimationFrame(raf);D.removeEventListener('keydown',taste);root.removeEventListener('resize',groesse);D.removeEventListener('visibilitychange',sicht);
+function ende(){if(ENDE)return;ENDE=true;if(KLANG)KLANG.ende();KLANG=null;if(UNTEN)UNTEN.ende();if(LEBEN)LEBEN.ende();if(HUND)HUND.weg();HUND=null;if(L4)root.L4BARDE._nacht(null);if(raf)root.cancelAnimationFrame(raf);D.removeEventListener('keydown',taste);root.removeEventListener('resize',groesse);D.removeEventListener('visibilitychange',sicht);
  if(ton){var v=regler?regler.gain.value:ton.volume,i=0,w=setInterval(function(){i++;try{if(regler)regler.gain.value=v*(1-i/10);else ton.volume=Math.max(0,v*(1-i/10))}catch(e){}if(i>=10){clearInterval(w);ton.pause();ton.removeAttribute('src');ton.load();ton=null;if(ctx&&ctx.close)ctx.close();ctx=null}},50)}
  zu=false;if(L4){schein(false);if(root.L4GEB&&L4GEB.probe)L4GEB.probe(null);if(root.L4BARDETRIO&&!still)bandZurueck();if(still)L4.ruhe(false);L4.kamera(KAM0);L4.zeige&&L4.zeige(null)}
  DAT={};HAT=null;D0=null;H.classList.remove('hm');el.classList.add('fort');setTimeout(function(){el.remove()},ruhig?0:380)}
-root.AT3HAUPTMENUE={stand:stand,ende:ende,mess:M,_:{U:U,blick:blick,ort:function(){return ort},auf:auf,zu:schliessen,still:function(){return still},hund:function(){return HUND},leben:function(){return LEBEN},weg:function(){return WEGK},an:function(){return an},ton:function(){return ton},hat:function(){return HAT},klang:function(){return KLANG},kanal:function(){return ctx},stunde:function(){return STUNDE},farbe:farbe,spring:function(nr,t){U.nr=nr;U.t=t||0;U.pause=0;D0=null;hatNr=-1;ladeLied(nr);if(ton){ton.src=ORDNER+LIEDER[nr].id+'.mp3?v='+V;if(an)anspielen(U.t)}instrumente(true)},aufStill:aufStill}};
+root.AT3HAUPTMENUE={stand:stand,ende:ende,mess:M,_:{U:U,blick:blick,ort:function(){return ort},auf:auf,zu:schliessen,still:function(){return still},hund:function(){return HUND},leben:function(){return LEBEN},weg:function(){return WEGK},unten:function(){return UNTEN},an:function(){return an},ton:function(){return ton},hat:function(){return HAT},klang:function(){return KLANG},kanal:function(){return ctx},stunde:function(){return STUNDE},farbe:farbe,spring:function(nr,t){U.nr=nr;U.t=t||0;U.pause=0;D0=null;hatNr=-1;ladeLied(nr);if(ton){ton.src=ORDNER+LIEDER[nr].id+'.mp3?v='+V;if(an)anspielen(U.t)}instrumente(true)},aufStill:aufStill}};
 if(FEST)zeitAus();posterLage();nachtLage();ladeLied(U.nr);tonNeu();tonText();zeile();los();if(D.fonts&&D.fonts.ready)D.fonts.ready.then(groesse);
 })(self);
