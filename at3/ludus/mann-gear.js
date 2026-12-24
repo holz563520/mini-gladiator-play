@@ -63,6 +63,7 @@ function ruestung(){var r=ruest();return schloss('ruest',r.z===9,r.z===9?t('schl
   return '<button type="button" class="gm3t" data-g3="teil" data-w="'+p+'" aria-label="'+ESC(t('teil.'+p)+', '+(s?_().name(s):t('kein'))+', '+t(fest(x)?'schloss.zu':'schloss.auf'))+'"><span>'+ESC(t('teil.'+p))+'</span>'+leinwand(p,s,140,80)+'<b'+(s?'':' class="kein"')+'>'+ESC(s?s.name||s.ng&&s.ng[0]||_().tx().guete[s.q|0]:t('kein'))+'</b>'+(fest(x)?'<i>'+ic('zu')+'</i>':'')+'</button>'}).join('')+'</div><div class="leise">'+ESC(t('neun'))+'</div>'}
 function platz(p){var x=pl(p),s=x.hat,zu=fest(x),waffe=p==='secondary'||p==='weapon',a=B.art&&B.art[p],h=schloss('sperr',zu,t(s?zu?'schloss.zu':'schloss.auf':zu?'schloss.nackt':'schloss.leer'),!s&&!zu);
  if(a&&(!s||s.def!==a))h+='<div class="gm3weg">'+ESC(t('wartet',{w:_().tx().stueck[a]||a}).replace(/\ba (?=[aeiou])/,'an '))+'</div>';
+ else if(a)h+='<div class="gm3weg">'+ESC(t('nurArt',{w:String(_().tx().stueck[a]||a).toLowerCase()}))+'</div>';      // GM9: sonst stand hier nur „Automatic“, obwohl auf Talent eine Waffenart gesperrt ist
  if(waffe&&B.gesamt>1)h+='<div class="gm3o"><span class="leise">'+ESC(t('sort'))+'</span>'+['talent','stark'].map(function(o){return '<button type="button" class="knopf" data-g3="sort" data-w="'+o+'" aria-pressed="'+(SORT===o)+'">'+ESC(t(o))+'</button>'}).join('')+'</div>';
  if(B.platz!==p)return h;if(!B.gesamt)return h+'<div class="leise">'+ESC(t('nichts'))+'</div>';
  h+=B.zeilen.map(zeile).join('');var n=B.gesamt-B.zeilen.length;

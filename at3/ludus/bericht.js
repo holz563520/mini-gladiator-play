@@ -185,7 +185,7 @@ if(!AUS&&!(root.location&&/[?&]bt[125]?=0(?![0-9])/.test(root.location.search||'
  var d=root.document,c=d&&d.currentScript&&d.currentScript.src;if(c){var s=d.createElement('script');s.src=c.replace(/ludus\/bericht\.js/,'tierbericht.js');s.onerror=function(){console.warn('BT5: tierbericht.js')};d.head.appendChild(s)}})()}
 
 // ── Hauptkern: Karte und Anschlagtafel ──
-var D=root.document,L4=root.L4,TX=null,stat={karten:0,tafel:0,baueMs:0},WARTE=null,UHR=0,ALLE=[];
+var D=root.document,L4=root.L4,TX=null,stat={karten:0,tafel:0,baueMs:0},WARTE=null,UHR=0,ALLE=[],AUS9=/[?&]gm9?=0(?![0-9])/.test(root.location&&root.location.search||'');
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'';
 var ESC=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function t(k,w,i){var s=TX&&TX[k]!=null?TX[k]:k;if(Array.isArray(s))s=s[(i|0)%s.length];s=String(s);return w?s.replace(/\{(\w+)\}/g,function(m,n){return w[n]!=null?w[n]:m}):s}
@@ -276,10 +276,12 @@ function klick(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-l
  else if(d.lb2Tag!=null)zeige(ALLE.filter(function(R){return R.t===+d.lb2Tag})[0],true);
  else if(d.lb2Id!=null&&!figur(d.lb2Id)&&!b.dataset.weg){b.dataset.weg=1;b.insertAdjacentHTML('afterend',' <span class="leise">'+ESC(t('nichtDa'))+'</span>')}}
 // Neuer Bericht: warten, solange der Spieler im Ludus eine andere Karte offen hat oder unter Tage ist; kommt ein neuerer, gilt der
+// GM9: Das gilt für jedes Fenster (VB3a: höchstens eins offen). Sonst warf der Bericht um Mitternacht den Spieler aus The Men, dem Mann, Numerius, Waffenkammer oder Schmiede. Notausschalter ?gm9=0, ?gm=0
+function fenster(){var K=root.AT3VB&&root.AT3VB.karten;return !AUS9&&!!(K&&K.offen)&&K.offen().some(function(n){return n!=='lb2karte'})}
 function unten(){var U=root.L4U;try{return !!(U&&U.offen&&U.offen())}catch(e){return false}}
 function neuer(R){if(AUS||!R)return;WARTE=R;versuche()}
 function versuche(){clearTimeout(UHR);if(!WARTE)return;var a=D.querySelector('#ludus4 .l4rahmen > .l4karte');
- if(!TX||!a||!a.hidden||unten()||offen()&&D.querySelector('#ludus4 .lb2karte [data-lb2-tag]')){UHR=setTimeout(versuche,700);return}
+ if(!TX||!a||!a.hidden||unten()||fenster()||offen()&&D.querySelector('#ludus4 .lb2karte [data-lb2-tag]')){UHR=setTimeout(versuche,700);return}
  var R=WARTE;WARTE=null;zeige(R,false)}
 
 if(D&&L4&&!AUS){
