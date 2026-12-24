@@ -1,4 +1,4 @@
-{"da":["nr003","nr004","nr006","nr007","nr023","nr024","nr026","nr027","nr043","nr044","nr046","nr047","ns003","ns004","ns006","ns007","ns023","ns024","ns026","ns027","ns043","ns044","ns046","ns047","ns050","ns063","ns064","ns066","ns067","ns083","ns084","ns086","ns087","nw001","nw003","nw006","nw007","nw021","nw023","nw024","nw026","nw027","nw041","nw043","nw044","nw046","nw047","nw049","nw061","nw063","nw064","nw066","nw067","nw080","nw081","nw083","nw084","nw086","nw087","nw101","nw103","nw104","nw106","nw107","nw121","nw123","nw124","nw126","nw127","nw141","nw143","nw144","nw146","nw147","nw161","nw163","nw166","nw167","nw181","nw183","nw184","nw186","nw187","nw201","nw203","nw204","nw206","nw207","nw221","nw223","nw224","nw226","nw227","nw241","nw243","nw244","nw246","nw247","nw261","nw263","nw264","nw266","nw267","nw283","nw284","nw286","nw287","nw303","nw304","nw306","nw307","nw323","nw324","nw326","nw327","nw343","nw344","nw346","nw347"],
+{"da":["nr003","nr004","nr006","nr007","nr023","nr024","nr026","nr027","nr043","nr044","nr046","nr047","ns003","ns004","ns006","ns007","ns023","ns024","ns026","ns027","ns043","ns044","ns046","ns047","ns050","ns063","ns064","ns066","ns067","ns083","ns084","ns086","ns087","nw001","nw003","nw006","nw007","nw021","nw023","nw024","nw026","nw027","nw041","nw043","nw044","nw046","nw047","nw049","nw061","nw063","nw064","nw066","nw067","nw080","nw081","nw083","nw084","nw086","nw087","nw101","nw103","nw104","nw106","nw107","nw121","nw123","nw124","nw126","nw127","nw141","nw143","nw144","nw146","nw147","nw161","nw163","nw166","nw167","nw181","nw183","nw184","nw186","nw187","nw201","nw203","nw204","nw206","nw207","nw221","nw223","nw224","nw226","nw227","nw241","nw243","nw244","nw246","nw247","nw261","nw263","nw264","nw266","nw267","nw281","nw283","nw284","nw286","nw287","nw301","nw303","nw304","nw306","nw307","nw323","nw324","nw326","nw327","nw343","nw344","nw346","nw347"],
 "satz":{
 "nr003":"Worn under the armour. The armour was sold.",
 "nr004":"The lion wears nothing. The lion is winning.",
@@ -103,10 +103,12 @@
 "nw264":"The small one. They hand you six and expect one back.",
 "nw266":"Two fingers in the loop. Remember to take them out.",
 "nw267":"Goes in easily. Coming out was never discussed.",
+"nw281":"The other half is still in the last owner.",
 "nw283":"It bounces. Nobody knows where. That is the tactic.",
 "nw284":"Perfectly balanced. The man holding it is not.",
 "nw286":"Whichever way it lands, it lands badly for someone.",
 "nw287":"The faces are smiling. They have seen where it goes.",
+"nw301":"Two pegs still attached. The laundry got away.",
 "nw303":"Fishing, but the fish holds a grudge.",
 "nw304":"Washed twice. Your enemy will still smell you coming.",
 "nw306":"Four horses gave their tails. None was asked.",
