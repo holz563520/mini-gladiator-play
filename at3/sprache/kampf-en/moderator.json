@@ -450,6 +450,10 @@
 [
 "const facts=g=>({F:cnt(g.fights||0,'ein Kampf','Kämpfe','kein Kampf'),W:cnt(g.wins||0,'ein Sieg','Siege','kein Sieg'),K:cnt(g.kills||0,'ein Toter','Tote','kein Toter'),kills:g.kills||0});",
 "const facts=g=>({F:cnt(g.fights||0,'one fight','fights','no fights'),W:cnt(g.wins||0,'one win','wins','no wins'),K:cnt(g.kills||0,'one kill','kills','no kills'),kills:g.kills||0});"
-]
+],
+[":forecast(b);heroes=new Set();", ":window.AT3QUOTE?window.AT3QUOTE.vorschau(b,forecast):forecast(b);heroes=new Set();"],
+["const quote=(g,od,mood)=>{if(!od)return '';", "const quote=(g,od,mood)=>{if(!od)return '';if(od.wort)return window.AT3QUOTE.satz(g,od);"],
+["<b>${Math.round(c.od.survive*100)} %</b><small>überlebt</small>", "<b>${Math.round(c.od.survive*100)} %</b><small>${c.od.wort||'survives'}</small>"],
+["${c.od?`<span><b>${Math.round(c.od.die*100)} %</b><small>stirbt</small>", "${c.od&&!c.od.wort?`<span><b>${Math.round(c.od.die*100)} %</b><small>stirbt</small>"]
 ]
 }

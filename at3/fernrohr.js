@@ -61,7 +61,7 @@ function texter(TX){TX=TX||NOT;var t=function(k,w){return String(TX[k]!=null?TX[
  t.notiz=function(x){return t(t.hat('notiz.'+x.kennung)?'notiz.'+x.kennung:'notiz.klasse.'+x.klasse)};return t}
 
 // ── Laden: nur die Zeichner der Klasse, jede Datei einmal ──
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),geholt={},merk={},V='b5d571da';
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),geholt={},merk={},V='6227521e';
 function voll(o){return!!o&&Object.keys(o).length>0}
 var DA={hund:function(){return root.DOG&&root.DOG.draw},'at3/hundenamen':function(){return root.AT3HUNDENAMEN},baer:function(){return root.BAER&&root.BAER.draw},'baer-koepfe':function(){return voll(root.BAER&&root.BAER.HEADS)},stier:function(){return root.STIER&&root.STIER.draw},'stier-koepfe':function(){return voll(root.STIER&&root.STIER.HEADS)},
  'stier-zug':function(){return root.STIER&&root.STIER.Z&&root.STIER.Z.drawCart},katze:function(){return root.KATZE&&root.KATZE.draw},'katze-koepfe':function(){return voll(root.KATZE&&root.KATZE.HEADS)},'baer-sound':function(){return root.BAER&&root.BAER.audio},'stier-sound':function(){return root.STIER&&root.STIER.audio},'katze-sound':function(){return root.KATZE&&root.KATZE.audio},'hund-sound':function(){return root.DOG&&root.DOG.audio}};
@@ -110,8 +110,8 @@ function maske(L){var k=L.w+'x'+L.h;if(MASKE[k])return MASKE[k];var c=MASKE[k]=l
 function rabiesFigur(o){var H=root.MG.hundefang;return o.rabies&&(o.rabies.g||o.rabies.appearance&&o.rabies)||H&&H.rabies&&H.rabies()||null}
 // Karren und Ochse: wie das Gespann in wegfernrohr.js, dazu der leere Käfig (nicht bei Rindern, die laufen später hinterher)
 function gespann(o,mitKaefig){var S=root.STIER,Z=S&&S.Z;if(!Z||!Z.drawCart)return null;var w=o.ochse||{},s=S.BREEDS.some(function(b){return b.id===w.sorte})?w.sorte:'maremmana',D1=S.create(s,(w.seed>>>0)||4711,'ox'),g=Z.gespann([D1],{seed:1}),a=g.acts[0],x0=g.cf-g.slack*.6,C=Z.CART,B=Z.COL;
- return{x0:x0,hinten:x0-C.len-8,male:function(c,x,y,k){var v=Z.view(x,y,k,.12,.2),bD=Z.depth(v,S.rig(a,0).cx*a.sz,0),I=[{d:-1e4,f:function(){c.fillStyle='rgba(0,0,0,.24)';c.beginPath();var p=Z.P(v,x0-C.len/2,0,0);c.ellipse(p[0],p[1],k*C.len*.56,k*13,0,0,TAU);c.fill()}},{d:bD,f:function(){S.draw(c,a,x,y,k,1,{time:0,dk:v.dk})}}];
-  c.imageSmoothingEnabled=false;I=I.concat(Z.drawCart(c,v,x0,{shaftEnd:Z.shaftEnd(a,0),bullD:bD,rot:0}));Z.drawYoke(c,a,v,0,{items:true}).forEach(function(it){it.d=bD+1+it.d*1e-3;I.push(it)});
+ return{x0:x0,hinten:x0-C.len-8,male:function(c,x,y,k){var J=Z.ST20C&&Z.jochOpt/* ST20c: Joch zwischen Hals und Kopf (stier-zug.js) */,v=Z.view(x,y,k,.12,.2),bD=Z.depth(v,S.rig(a,0).cx*a.sz,0),I=[{d:-1e4,f:function(){c.fillStyle='rgba(0,0,0,.24)';c.beginPath();var p=Z.P(v,x0-C.len/2,0,0);c.ellipse(p[0],p[1],k*C.len*.56,k*13,0,0,TAU);c.fill()}},{d:bD,f:function(){S.draw(c,a,x,y,k,1,{time:0,dk:v.dk,joch:J?Z.jochOpt(a,v,0):null})}}];
+  c.imageSmoothingEnabled=false;I=I.concat(Z.drawCart(c,v,x0,{shaftEnd:Z.shaftEnd(a,0),bullD:bD,rot:0}));if(!J)Z.drawYoke(c,a,v,0,{items:true}).forEach(function(it){it.d=bD+1+it.d*1e-3;I.push(it)});
   if(mitKaefig){var W=C.wid/2-3,T=-C.floor-C.side-30,F=-C.floor-C.side+4,xa=x0-4,xb=x0-C.len+4,n=6,stab=function(X,z,b){I.push({d:Z.depth(v,X,z)+(z>0?.6:-.6),f:function(){Z.line(c,Z.P(v,X,F,z),Z.P(v,X,T,z),b?B.holzM:B.eisenL,Math.max(1,k*(b?4:1.8)))}})};
    [-W,W].forEach(function(z){for(var i=0;i<=n;i++)stab(xa+(xb-xa)*i/n,z,i===0||i===n);I.push({d:(z>0?1:-1)*40,f:function(){Z.line(c,Z.P(v,xa,T,z),Z.P(v,xb,T,z),B.holzL,Math.max(1,k*4))}})});
    [xa,xb].forEach(function(X){I.push({d:39,f:function(){Z.line(c,Z.P(v,X,T,-W),Z.P(v,X,T,W),B.holz,Math.max(1,k*4))}})})}

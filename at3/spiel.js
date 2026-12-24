@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='b5d571da', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='6227521e', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -504,9 +504,13 @@ function akO(){return AK_O||(AK_O={json:holeJson,esc:esc,nach:$('feld'),glad:fun
 function arenaOeffnen(k){if(AK_AUS||!KARTE)return Promise.resolve(false);return skript('arenakarte.js','AT3ARENAKARTE').then(function(){return k==null?window.AT3ARENAKARTE.liste(akO()):window.AT3ARENAKARTE.oeffnen(akO(),k)}).catch(function(e){console.warn('Arenas:',e);return false})}
 // AW2: Seite „Kampf wählen“ (kampfwahl.js, TURNIER_FAHRPLAN.md): öffnet sich statt der Arenaliste bei der Mission „Away Fixture“; die Liste bleibt über All. Notausschalter ?aw2=0, ?aw=0 (auch wenn ap, ap5, ap6 oder ap11 aus ist)
 var AW2_AUS=AK_AUS||FA_AUS||/[?&](aw2?|ap6|ap11)=0(&|$)/.test(location.search);
-function kampfWahl(){return skript('stadtfigur.js','AT3STADTFIGUR').then(function(){return skript('herrscher.js','AT3HERRSCHER')}).then(function(){return skript('kampfwahl.js','AT3KAMPFWAHL')}).then(function(){var a=akO();
- return window.AT3KAMPFWAHL.auf({json:holeJson,v:V,glad:a.glad,kern:KERN,frage:a.frage,heim:a.heim,fa:a.fa,anschluss:anschluss,befehl:a.befehl,alle:function(){arenaOeffnen(null)},info:function(x){$('weltInfo').textContent=x}})})}
-function faMeld(){if(FA_AUS||!GLAD||!GLAD.fa||GLAD.fa.aus)return;if(window.AT3KAMPFWAHL)window.AT3KAMPFWAHL.neu();if(window.AT3FREMDARENAUI)window.AT3FREMDARENAUI.neu();if(window.AT3ARENAKARTE)window.AT3ARENAKARTE.neu();if(!(GLAD.fa.zug||[]).some(function(t){return t.zu===1}))return;
+function kampfDatei(){return skript('stadtfigur.js','AT3STADTFIGUR').then(function(){return skript('herrscher.js','AT3HERRSCHER')}).then(function(){return skript('kampfwahl.js','AT3KAMPFWAHL')})}
+function kampfO(){var a=akO();return{json:holeJson,v:V,glad:a.glad,kern:KERN,frage:a.frage,heim:a.heim,fa:a.fa,anschluss:anschluss,befehl:a.befehl,alle:function(){arenaOeffnen(null)},info:function(x){$('weltInfo').textContent=x}}}
+function kampfWahl(){return kampfDatei().then(function(){return window.AT3KAMPFWAHL.auf(kampfO())})}
+// 24.12.2026: Dateien und Arenen für „Kampf wählen“ schon im ruhigen Ludus holen, einmal, 6 s nach den ersten Gladiatoren. Notausschalter ?awvor=0
+var KW_VOR=AW2_AUS||/[?&]awvor=0(&|$)/.test(location.search);
+function kampfVor(){if(KW_VOR||!KARTE||!GLAD||!GLAD.fa||GLAD.fa.aus||!mpParks()[0])return;KW_VOR=true;setTimeout(function(){kampfDatei().then(function(){return window.AT3KAMPFWAHL.vorladen(kampfO())}).catch(function(e){console.warn('Pick a fight ahead:',e)})},6000)}
+function faMeld(){if(FA_AUS||!GLAD||!GLAD.fa||GLAD.fa.aus)return;kampfVor();if(window.AT3KAMPFWAHL)window.AT3KAMPFWAHL.neu();if(window.AT3FREMDARENAUI)window.AT3FREMDARENAUI.neu();if(window.AT3ARENAKARTE)window.AT3ARENAKARTE.neu();if(!(GLAD.fa.zug||[]).some(function(t){return t.zu===1}))return;
  skript('stadtfigur.js','AT3STADTFIGUR').then(function(){return skript('herrscher.js','AT3HERRSCHER')}).then(faLaden).then(function(){FA_O=FA_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,
   info:function(s){$('weltInfo').textContent=s},ruhm:function(n){if(!SB17_AUS)RUHM.s+=n}};FA_O.wseed=GLAD&&GLAD.wseed>>>0;window.AT3FREMDARENAUI.melden(GLAD,FA_O)},function(e){console.warn('Away fixture:',e)})}
 // N18c4: Turniere zwischen den eigenen Parks (parkturnier-ui.js): Frage bei fälligem Turnierkampf, Folgekämpfe ohne Frage, Satz am Ende. Notausschalter ?n18c4=0

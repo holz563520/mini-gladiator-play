@@ -18,7 +18,7 @@ function streu(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.ch
 
 // ══════ Kopf aus Auftrag und Ergebnis (reine Rechnung, auch in Node) ══════
 // Auftrag auf eine Form bringen: arena {kader:[g], auf, offer, heute, lern}, frei {spec}; beide mit platz (KP6: die gesehene Arena, damit die Wiederholung in derselben läuft)
-function form(a){var f=form0(a);if(a.ankunft)f.ankunft=1;return f}      // ankunft: Regel „Schlag bei der Ankunft“ (kampfankunft.js); fehlt sie, läuft die Wiederholung nach der alten
+function form(a){var f=form0(a);if(a.ankunft)f.ankunft=1;if(a.chance)f.chance=a.chance;return f}      // ankunft: Regel „Schlag bei der Ankunft“ (kampfankunft.js); fehlt sie, läuft die Wiederholung nach der alten
 function form0(a){if(a.spec)return{art:'frei',id:a.id,seed:a.seed>>>0,titel:a.titel||'',spec:a.spec,platz:a.platz,wl:a.wl};var t=a.termin;
  return{art:'arena',id:a.id,seed:a.seed>>>0,kader:(a.kader||[]).map(function(k){return k.g&&k.g.body?k.g:k}),auf:t?t.auf||a.auf:a.auf,offer:t?t.offer:a.offer,heute:a.heute|0,lern:a.lern||null,platz:a.platz}}
 function stufe(z,hs){var k=z[2],w=z[1];return k>=30||hs>=5?5:k>=15||w>=25||hs>=4?4:k>=6||w>=10||hs>=2?3:w>=1||k>=1?2:1}      // wie totenbuch.js grabstufe

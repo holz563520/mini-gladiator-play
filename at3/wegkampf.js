@@ -159,13 +159,13 @@ function bilder(wl,spec){var F=FP(),b=wl.platz,L=lage(wl,spec),B={L:L,maler:null
  return p.catch(function(e){if(!B.maler||!B.maler.bild)throw e;console.warn('WL7',e)}).then(function(){return B})}
 // Ochse und Karren als zwei Bilder: So liegt bei Fahrt in die Tiefe das vordere über dem hinteren, und wer dazwischen steht, stimmt auch
 function gespann(L,w,o,i){var S=root.STIER,Q=S.Z,sorte=o&&S.BREEDS.some(function(b){return b.id===o.sorte})?o.sorte:'maremmana',g=Q.gespann([S.create(sorte,streu((o&&o.name||'')+i),'ox')],{seed:i+1}),a=g.acts[0],cf=g.cf-g.slack*.6,s=MASS*RES,
-  m=achse(w,OCHSE),th=m.th,k=achse(w,OCHSE+cf-Q.CART.len/2),R=Math.ceil(190*s),H=Math.ceil(130*s+190*s*NEIG),bOx=[],bKa=[];a.th=th;
+  m=achse(w,OCHSE),th=m.th,k=achse(w,OCHSE+cf-Q.CART.len/2),R=Math.ceil(190*s),H=Math.ceil(130*s+190*s*NEIG),bOx=[],bKa=[];a.th=th;if(Q.ST20C)a.thH=a.thT=th;      // der Kopf dreht mit, sonst läge das Joch schief am Hals
  function bild(){var c=D.createElement('canvas');c.width=2*R;c.height=H+Math.ceil(190*s*NEIG);var x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;return x}
- var cO=bild(),cK=bild(),v=Q.view(R,H,s,th,NEIG),bD=Q.depth(v,S.rig(a,0).cx*a.sz,0);
+ var J=Q.ST20C&&Q.jochOpt/* ST20c: Joch zwischen Hals und Kopf (stier-zug.js) */,cO=bild(),cK=bild(),v=Q.view(R,H,s,th,NEIG),bD=Q.depth(v,S.rig(a,0).cx*a.sz,0);
  function boden(c,x0,l,b){c.fillStyle='rgba(0,0,0,.26)';c.beginPath();for(var j=0;j<24;j++){var an=j/24*Math.PI*2,p=Q.P(v,x0+Math.cos(an)*l,0,Math.sin(an)*b);c[j?'lineTo':'moveTo'](p[0],p[1])}c.fill()}
  boden(cO,-4,60,20);boden(cK,cf-Q.CART.len/2,Q.CART.len*.62,34);
  Q.drawCart(cK,v,cf,{shaftEnd:Q.shaftEnd(a,0),bullD:bD}).forEach(function(it){bKa.push(it)});if(L.voll!==0)ladung(cK,v,cf,bKa,i);
- bOx.push({d:bD,f:function(){cO.imageSmoothingEnabled=false;S.draw(cO,a,R,H,s,1,{time:i*1.7,dk:NEIG,back:true})}});Q.drawYoke(cO,a,v,0,{items:true}).forEach(function(it){it.d=bD+(Math.sin(th)<-.002?-1:1)+it.d*1e-3;bOx.push(it)});
+ bOx.push({d:bD,f:function(){cO.imageSmoothingEnabled=false;S.draw(cO,a,R,H,s,1,{time:i*1.7,dk:NEIG,back:true,joch:J?Q.jochOpt(a,v,i*1.7):null})}});if(!J)Q.drawYoke(cO,a,v,0,{items:true}).forEach(function(it){it.d=bD+(Math.sin(th)<-.002?-1:1)+it.d*1e-3;bOx.push(it)});
  Q.paint(bKa);Q.paint(bOx);
  // nur das Bemalte aufheben: am Handy zählt der Speicher (sieben Gespanne)
  function sprite(c,p){var C=c.canvas,w=C.width,h=C.height,T=new Uint32Array(c.getImageData(0,0,w,h).data.buffer),x0=w,y0=h,x1=0,y1=0,i,j;for(j=0;j<h;j++)for(i=0;i<w;i++)if(T[j*w+i]>>>24){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;y1=j}var k=D.createElement('canvas');k.width=Math.max(1,x1-x0+1);k.height=Math.max(1,y1-y0+1);k.getContext('2d').drawImage(C,-x0,-y0);C.width=1;

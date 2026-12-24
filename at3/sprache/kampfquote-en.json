@@ -1,0 +1,9 @@
+{
+"texte": {
+"q.1": ["The bookies give his side {p} percent. Likely win. They have stopped smiling.", "{p} percent to win. He has already ordered dinner.", "{name} is the likely winner. {p} percent. The rest is paperwork."],
+"q.2": ["Good odds: {p} percent. His mother bet on him. For once.", "{p} percent to win. Good odds. The sand has ruined better ones.", "The slates say {p} percent for his side. Good odds, and he knows it."],
+"q.3": ["A coin toss, say the bookies. {p} percent. The coin gets to go home either way.", "{p} percent. Call it a coin toss. The gravedigger brought one coin and one shovel.", "Nobody can call this one. {p} percent. A coin toss, only louder."],
+"q.4": ["{p} percent to win. Bring a shovel.", "The bookies say {p} percent. They also said to bring a shovel.", "{p} percent. Somebody bring a shovel. He won’t need the return ticket."],
+"q.5": ["{p} percent. Say goodbye to {name}. Keep it short, he will.", "The bookies closed his slate at {p} percent. Say goodbye.", "{p} percent to win. Say goodbye now, while he can still hear it."]
+}
+}

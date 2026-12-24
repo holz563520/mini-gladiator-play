@@ -63,7 +63,12 @@ function klasse(w,k){return M.ORTE.groesse(w.seed>>>0,w.A,k)-M.ARENAPARK.AB+1}
 // Preisgeld je Kämpfer: der Stufe (neu, seit AP6), sonst der Klasse
 function gold(w,k,stufe,neu){var K=M.ARENAPARK.KLASSEN[klasse(w,k)];return neu&&stufe?M.ARENASTUFE.preis(stufe,1):K.preis}
 
-function regelVon(w,d,k){return d.regeln?M.HAUSREGEL.von(w,k):0}      // AP8b
+// 24.12.2026: Die nächste Arena der Stufe 1 (dort beginnt jeder neue Spieler) hat nie eine Hausregel mit Netz, sondern stattdessen „Daggers Only“. Ganz ohne Regel fehlte die Leihwaffe: Neue haben noch keine eigene und gewännen
+// nur 13 bis 16 % statt 53 bis 67 % mit dem Netz; mit dem Leihdolch sind es 57 bis 68 %. Alle anderen Arenen und Züge, die schon unterwegs sind, bleiben.
+// Rechnet nur, wenn eine Arena der Stufe 1 überhaupt ein Netz verlangt, einmal je Startplatz. Notausschalter ?netz1=0
+var NETZ1=!(root.location&&/[?&]netz1=0(&|$)/.test(root.location.search||''));
+function ersteArena(w,d){var S=suche(w,d.x,d.y);if(S.erste==null){while(!S.nah[1]&&schritt(S)>=0);if(S.nah[1])sicher(S,S.nah[1].t);S.erste=S.nah[1]?S.nah[1].k:-1}return S.erste}
+function regelVon(w,d,k){if(!d.regeln)return 0;var H=M.HAUSREGEL,r=H.von(w,k),R=r&&H.REGELN[r];return R&&NETZ1&&(R.leih||[]).indexOf('net')>=0&&M.ARENASTUFE.von(w,k)===1&&ersteArena(w,d)===k?H.NR.daggers:r}      // AP8b
 function rangVon(d,w,a){var r=d.rangR?regelVon(w,d,a.k):0;return(r?d.rangR[r+'.'+a.stufe]:d.rang&&d.rang[a.stufe])|0}
 function liste(w,d){var S=suche(w,d.x,d.y),n=Math.max(1,Math.min(MAX,d.n|0||JE)),f=d.filter||'near',st=d.stufe|0,t0=Math.floor(d.tag||0),R=[],i=0,x;
  var passt=st?function(a){return a.stufe===st}:f==='easy'?function(a){return a.stufe?a.stufe<=2:klasse(w,a.k)<=2}:function(){return true};

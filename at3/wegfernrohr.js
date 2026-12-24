@@ -76,7 +76,7 @@ function texter(TX){TX=TX||NOT;function t(k,w){return String(TX[k]!=null?TX[k]:N
  return t}
 
 // ── Laden: Texte, Zeichner des Bodens, Ochsen nur, wenn welche dabei sind ──
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),TXP=null,geholt={},V='b5d571da';
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),TXP=null,geholt={},V='6227521e';
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function texte(){return TXP||(TXP=root.fetch(basis+'sprache/wegfernrohr-en.json?v='+V).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){TXP=null;console.warn('WL5 texts:',e);return null}))}
 function lade(gr,b){var p=Promise.resolve();if(!b||!b.biom&&!b.ort)return Promise.reject(new Error('KF19b: platz ist keine Beschreibung aus fangplatz.js'));
@@ -121,8 +121,8 @@ function szene(o,L){var P=root.AT3FANGPLATZ,b=P.fest(o.platz),GR0=P.groesse(b);W
   else gespann(c,f,Math.round(f.ax),Math.round(f.ay),res)}
  // wie stier-zug.js Z.drawTeam (Einzeltier), dazu die Ladung zwischen den Bordwänden
  function gespann(c,f,x,y,s){var v=Z.view(x,y,s,tief(f.th),NEIG),a=f.z.ox,I=[],C=Z.CART,x0;c.imageSmoothingEnabled=false;
-  if(a){x0=f.z.cf;var bD=Z.depth(v,S.rig(a,t).cx*a.sz,0);I.push({d:bD,f:function(){S.draw(c,a,x,y,s,1,{time:t,dk:v.dk})}});I=I.concat(Z.drawCart(c,v,x0,{shaftEnd:Z.shaftEnd(a,t),bullD:bD,rot:f.z.rot}));
-   Z.drawYoke(c,a,v,t,{items:true}).forEach(function(it){it.d=bD+(Math.sin(v.th)<-.002?-1:1)+it.d*1e-3;I.push(it)})}
+  if(a){x0=f.z.cf;var J=Z.ST20C&&Z.jochOpt/* ST20c: Joch zwischen Hals und Kopf (stier-zug.js) */,bD=Z.depth(v,S.rig(a,t).cx*a.sz,0);I.push({d:bD,f:function(){S.draw(c,a,x,y,s,1,{time:t,dk:v.dk,back:!!J/* fährt er fort, von hinten gezeichnet wie auf dem Kampfplatz; sonst schwebte das Joch über dem Rücken */,joch:J?Z.jochOpt(a,v,t):null})}});I=I.concat(Z.drawCart(c,v,x0,{shaftEnd:Z.shaftEnd(a,t),bullD:bD,rot:f.z.rot}));
+   if(!J)Z.drawYoke(c,a,v,t,{items:true}).forEach(function(it){it.d=bD+(Math.sin(v.th)<-.002?-1:1)+it.d*1e-3;I.push(it)})}
   else{x0=0;I=Z.drawCart(c,v,x0,{rot:f.z.rot})}
   I.push({d:-1e4,f:function(){c.fillStyle='rgba(0,0,0,.24)';c.beginPath();var p=Z.P(v,x0-C.len/2,0,0);c.ellipse(p[0],p[1],s*C.len*.56,s*13,0,0,TAU);c.fill()}});
   if(voll>0)last(c,v,x0,I,f.i);Z.paint(I)}

@@ -72,13 +72,16 @@ var CSS="#awF{position:fixed;inset:0;z-index:9650;background:#170c07;color:#fbee
 // ── Bilder ──
 // Arena einmal klein vorzeichnen: Kartei-Bild ihrer Klasse und Bauart auf schlichtem Boden (Gras, Lehmgegend trocken, Holzgegend dunkler). Bis es da ist, steht der Boden
 var BODEN={stein:['#8aab4a','#7b9b3d','#9cbd58'],lehm:['#c4a56c','#b7975f','#cfb27c'],holz:['#66863e','#5b7a36','#729249']};
-function boden(c,stil){var g=c.getContext('2d'),F=BODEN[stil]||BODEN.stein,x=1234567,i;g.fillStyle=F[0];g.fillRect(0,0,c.width,c.height);for(i=0;i<16000;i++){x=Math.imul(x^x>>>15,0x2c1b3c6d)+i>>>0;g.fillStyle=F[1+(x>>>30&1)];g.fillRect((x%390)*2,((x>>>9)%372)*2,2+(x>>>28&2),2)}return g}
-function arenaBild(a){if(a.bild||!a.K)return;var X=S,K=a.K,c=a.bild=el('canvas');c.width=BW;c.height=BH;boden(c,K.stil);
+// Je Bauart einmal in halber Größe gemerkt (390 × 372, drei Bilder zusammen 1,7 MB), auf doppelte Größe kopiert ergibt es dieselben Bildpunkte wie vorher
+var BB={};function bodenBild(stil){if(!BODEN[stil])stil='stein';if(BB[stil])return BB[stil];var c=BB[stil]=el('canvas'),F=BODEN[stil],x=1234567,i,g;c.width=BW/2;c.height=BH/2;g=c.getContext('2d');g.fillStyle=F[0];g.fillRect(0,0,c.width,c.height);
+ for(i=0;i<16000;i++){x=Math.imul(x^x>>>15,0x2c1b3c6d)+i>>>0;g.fillStyle=F[1+(x>>>30&1)];g.fillRect(x%390,(x>>>9)%372,1+(x>>>29&1),1)}return c}
+function boden(c,stil){var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(bodenBild(stil),0,0,c.width,c.height);return g}
+function arenaBild(a){if(a.bild||!a.K)return;var X=S,K=a.K,c=a.bild=el('canvas');c.width=c.height=0;      // groß wird es erst, wenn es an der Reihe ist; bis dahin zeigt arenaZeigen den Boden
  X.reihe=X.reihe.then(function(){if(S!==X)return;return Promise.all([modul('at3-64.js','AT3_64'),X.o.json('kartei/obj/arenapark-welt-'+K.klasse+'-'+K.stil+'.json')]).then(function(r){if(S!==X)return;
-   var b=r[1].bild,q=r[0].zuCanvas(b,'A'),k=b.w<480?2:940/b.w,w=Math.round(b.w*k),h=Math.round(b.h*k),g=c.getContext('2d');g.imageSmoothingEnabled=b.w>=480;g.imageSmoothingQuality='high';g.drawImage(q,Math.round((BW-w)/2),Math.round(MITTE-h/2),w,h);
-   a.fertig=true;X.mess.arenen++;arenaZeigen(a);return new Promise(function(ja){root.setTimeout(ja,30)})})}).catch(function(e){console.warn('AW2 picture:',e)})}
-function arenaZeigen(a){if(!S||!a.bild)return;if(S.A[S.wahl]===a&&S.E.arena)S.E.arena.getContext('2d').drawImage(a.bild,0,0);
- [].forEach.call(S.F.querySelectorAll('.arenen [data-k="'+(a.K?a.K.k:-1)+'"] canvas'),function(c){var g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(a.bild,0,MITTE-320,BW,640,0,0,c.width,c.height)})}
+   var b=r[1].bild,q=r[0].zuCanvas(b,'A'),k=b.w<480?2:940/b.w,w=Math.round(b.w*k),h=Math.round(b.h*k),g;c.width=BW;c.height=BH;g=boden(c,K.stil);g.imageSmoothingEnabled=b.w>=480;g.imageSmoothingQuality='high';g.drawImage(q,Math.round((BW-w)/2),Math.round(MITTE-h/2),w,h);
+   a.fertig=c.da=true;X.mess.arenen++;arenaZeigen(a);return new Promise(function(ja){root.setTimeout(ja,30)})})}).catch(function(e){console.warn('AW2 picture:',e)})}
+function arenaZeigen(a){if(!S||!a.bild)return;var da=a.bild.da,B=da?a.bild:bodenBild(a.K.stil),k=da?1:.5;if(S.A[S.wahl]===a&&S.E.arena){if(da)S.E.arena.getContext('2d').drawImage(B,0,0);else boden(S.E.arena,a.K.stil)}
+ [].forEach.call(S.F.querySelectorAll('.arenen [data-k="'+(a.K?a.K.k:-1)+'"] canvas'),function(c){var g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(B,0,(MITTE-320)*k,BW*k,640*k,0,0,c.width,c.height)})}
 // Gesichter: eine Schlange, Reihenfolge nach Wichtigkeit; jedes Gesicht einmal
 function gesicht(key,g,alt){var c=el('canvas');c.width=GB;c.height=GH;c.dataset.g=key;c.setAttribute('role','img');c.setAttribute('aria-label',alt||'');male(c,key);if(g&&!S.bild[key]&&!S.will.some(function(w){return w.key===key}))S.will.push({key:key,g:g});return c}
 function male(c,key){var b=S.bild[key],k=c.getContext('2d'),X=root.AT3GESICHT;if(b){k.drawImage(b,0,0);return}k.fillStyle='#1c1712';k.fillRect(0,0,GB,GH);if(X&&X.riss){k.drawImage(X.riss(),36,6,176,220)}}
@@ -100,11 +103,17 @@ function leuteLaden(){var X=S,G=lage(),C=root.AT3CHANCE;if(!G)return Promise.res
 function gewaehlt(){return S.sel.map(function(id){return S.leute.filter(function(m){return m.id===id})[0]}).filter(Boolean)}
 function ankunft(G,tage){var tk=root.AT3SPIEL&&root.AT3SPIEL.tick,h=G.heute|0;return Math.max(h,typeof tk==='number'?Math.floor(tk/TAG+tage+.1):h+Math.ceil(tage+.1))}      // wie fremdarena-ui.js spieleHolen
 // Je Stufe die nächste Arena (mehr braucht es nicht, die Chance hängt nur an der Stufe), höchstens WEIT Tage weg; fehlen Stufen, füllen die nächsten übrigen auf drei auf
-function arenenLaden(){var X=S,G=lage(),h=X.o.heim();if(!G||!h)return Promise.resolve(false);X.heute=G.heute|0;var F={x:h.x,y:h.y,tot:G.fa.tot||null,stufen:1};
- return X.o.frage(Object.assign({was:'liste',filter:'near',n:12,tag:X.heute},F)).then(function(d){if(S!==X||!d)return false;var E=d.stufen.filter(function(s){return s.k>=0&&s.tage<=WEIT});
+// 24.12.2026: Die Antwort des Bildkerns wird gemerkt, solange Ort, Tag, Tote und Ankunftstage gleich sind (dann kann nichts anderes herauskommen); vorladen() holt sie schon im ruhigen Ludus
+var MERK=null;
+function arenenHolen(o,G){var h=o.heim();if(!h)return Promise.resolve(null);var heute=G.heute|0,F={x:h.x,y:h.y,tot:G.fa.tot||null,stufen:1},q=[h.x,h.y,heute,G.wseed,JSON.stringify(F.tot)].join('|');
+ if(MERK&&MERK.q===q&&(!MERK.R||MERK.R.every(function(a){return a.ab===ankunft(G,a.tage)})))return MERK.p;
+ var m=MERK={q:q,R:null,p:null};m.p=o.frage(Object.assign({was:'liste',filter:'near',n:12,tag:heute},F)).then(function(d){if(!d){if(MERK===m)MERK=null;return null}var E=d.stufen.filter(function(s){return s.k>=0&&s.tage<=WEIT});
   d.L.forEach(function(a){if(E.length<3&&a.stufe&&a.tage<=WEIT&&!E.some(function(b){return b.k===a.k}))E.push(a)});E.sort(function(a,b){return a.stufe-b.stufe||a.tage-b.tage});
-  return Promise.all(E.map(function(a){var ab=ankunft(G,a.tage);return X.o.frage(Object.assign({was:'karte',k:a.k,tag:ab},F)).then(function(K){return K&&K.schulen&&K.schulen.length?{K:K,stufe:a.stufe,tage:a.tage,L:gegnerListe(K,ab)}:null})}))}).then(function(R){if(S!==X||!R)return false;
-   var alt=X.A,vor=X.A[X.wahl],fest=X.fest>=0?X.A[X.fest]:null;X.A=R.filter(Boolean);X.A.forEach(function(a){var b=alt.filter(function(z){return z.K.k===a.K.k})[0];a.g={};a.i=a.L[0].i;if(b){a.bild=b.bild;a.fertig=b.fertig;if(b.hand&&a.L.some(function(w){return w.i===b.i})){a.i=b.i;a.hand=true}}});
+  return Promise.all(E.map(function(a){var ab=ankunft(G,a.tage);return o.frage(Object.assign({was:'karte',k:a.k,tag:ab},F)).then(function(K){return K&&K.schulen&&K.schulen.length?{K:K,stufe:a.stufe,tage:a.tage,ab:ab}:null})}))}).then(function(R){return m.R=R&&R.filter(Boolean)});
+ m.p.catch(function(){if(MERK===m)MERK=null});return m.p}
+function arenenLaden(){var X=S,G=lage();if(!G||!X.o.heim())return Promise.resolve(false);X.heute=G.heute|0;
+ return arenenHolen(X.o,G).then(function(R){if(S!==X||!R)return false;
+   var alt=X.A,vor=X.A[X.wahl],fest=X.fest>=0?X.A[X.fest]:null;X.A=R.map(function(a){return{K:a.K,stufe:a.stufe,tage:a.tage,L:gegnerListe(a.K,a.ab)}});X.A.forEach(function(a){var b=alt.filter(function(z){return z.K.k===a.K.k})[0];a.g={};a.i=a.L[0].i;if(b){a.bild=b.bild;a.fertig=b.fertig;if(b.hand&&a.L.some(function(w){return w.i===b.i})){a.i=b.i;a.hand=true}}});
    function wo(b){return b?X.A.findIndex(function(a){return a.K.k===b.K.k}):-1}X.wahl=wo(vor);X.fest=wo(fest);return true})}
 function gegner(a){return a.L.filter(function(w){return w.i===a.i})[0]||a.L[0]}
 function figuren(a,w,n){var q=w.i.charAt(0)+w.gk+'.'+w.s+'.'+n;if(a.g[q])return a.g[q];var G=lage(),K=a.K;if(!G)return[];
@@ -172,16 +181,24 @@ function wegText(l){return l.n>1?t('weg.n',{n:l.n}):t('weg.1',{name:l.name})}
 function wegSeite(){var l=S.los,c=l.c,E=S.E;E.unten.textContent='';dazu(E.unten,dazu(el('div','fort'),el('p','',wegText(l)),el('p','',t(l.tage<2?'heim.1':'heim.n',{n:l.tage})+' '+t(c.unbekannt?'heim.fremd':c.skulls<3?'heim.gut':c.skulls<4?'heim.halb':'heim.schlecht')),klick(el('button','haupt',t('ludus')),zu)))}
 
 // ── Öffnen, Nachziehen, Schließen ──
+// 24.12.2026: holt im ruhigen Ludus Texte, Dateien und die Arenen, eines nach dem anderen (spiel.js ruft es, sobald es Gladiatoren gibt). Malt und zeigt nichts, startet keinen Kampfkern. Notausschalter ?awvor=0
+var VOR=null;
+function teile(o){return Promise.all([o.fa(),modul('kampfchance.js','AT3CHANCE'),modul('gesicht.js','AT3GESICHT'),modul('at3-64.js','AT3_64')])}
+function texte(o){return T?Promise.resolve():o.json('sprache/kampfwahl-en.json').then(function(d){T=d.texte})}
+function vorladen(o){if(AUS||!D)return Promise.resolve();function frei(){return new Promise(function(ja){root.requestIdleCallback?root.requestIdleCallback(function(){ja()},{timeout:1500}):root.setTimeout(ja,60)})}
+ return VOR||(VOR=texte(o).then(frei).then(function(){return teile(o)}).then(frei).then(function(){root.AT3CHANCE.schaetze([{}],1);var G=o.glad();return U()&&U().an(G)?arenenHolen(o,G):null}).then(frei).then(function(){(MERK&&MERK.R||[]).forEach(function(a){bodenBild(a.K.stil)});bodenBild('stein')}).catch(function(e){VOR=null;console.warn('AW2 ahead:',e)}))}
+// Die Seite deckt den Ludus ganz zu: solange nichts malen, was niemand sieht (L4.verdeckt wie beim Film, ankunft.js)
+function ludus(zu){var L=root.L4;if(L&&L.verdeckt&&!(root.AT3ANKUNFT&&root.AT3ANKUNFT.laeuft&&root.AT3ANKUNFT.laeuft()))L.verdeckt(zu?{ms:4,alle:120}:null)}
 function auf(o){if(AUS||!D)return Promise.resolve({ok:false,warum:'aus'});zu();var X=S={o:o,A:[],leute:[],sel:[],dat:{},bild:{},will:[],her:{},hol:{},drei:[],wahl:-1,fest:-1,phase:'wahl',seed:Math.floor(Math.random()*4294967296)>>>0,sperre:0,frag:false,wort:'',sig:null,reihe:Promise.resolve(),mess:{gesichter:0,arenen:0,ms:0},vorher:D.activeElement,bereit:false,E:{}},t0=root.performance.now();
- return(T?Promise.resolve():o.json('sprache/kampfwahl-en.json').then(function(d){T=d.texte})).then(function(){if(S!==X)return;bau();stand();
-  return Promise.all([o.fa(),modul('kampfchance.js','AT3CHANCE'),modul('gesicht.js','AT3GESICHT'),o.anschluss().then(function(){X.ka=root.AT3Kampf})])}).then(function(){if(S!==X)return;if(!lage())throw new Error('closed');
+ return texte(o).then(function(){if(S!==X)return;bau();ludus(true);stand();
+  return Promise.all([teile(o),o.anschluss().then(function(){X.ka=root.AT3Kampf})])}).then(function(){if(S!==X)return;if(!lage())throw new Error('closed');
   root.AT3CHANCE.schaetze([{}],1);return Promise.all([leuteLaden(),arenenLaden()])}).then(function(){if(S!==X)return{ok:true,warum:'back'};X.bereit=true;stand();X.mess.ms=root.performance.now()-t0;var a=X.A[X.wahl];return a?{ok:true,ziel:{wahl:true,k:a.K.k}}:{ok:true,ziel:{wahl:true}}},function(e){if(S===X)zu();throw e})}
 function neu(){var X=S;if(!X||!X.bereit)return;var G=lage();if(!G)return zu();
  if(X.phase==='weg'){var m=G.fa.meld;if(m&&m.q===X.los.q&&!m.ok){if(U()._ui&&U()._ui.wartet)delete U()._ui.wartet[X.los.q];X.sig=null;leuteLaden().then(function(){if(S!==X)return;phase('wahl');sage(T['nein.'+m.grund]?'nein.'+m.grund:'nein')})}return}
  var v=voll(G),tag=G.heute|0;Promise.all([leuteLaden(),tag!==X.heute?arenenLaden():false]).then(function(r){if(S===X&&X.phase==='wahl'&&(r[0]||r[1]||v!==X.voll)){X.voll=v;stand()}}).catch(function(e){console.warn('AW2:',e)})}
-function zu(){var X=S;if(!X)return;S=null;clearTimeout(X.uhr);clearTimeout(X.wortUhr);D.removeEventListener('keydown',taste,true);if(X.F){[].forEach.call(X.F.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.remove()}
+function zu(){var X=S;if(!X)return;S=null;if(X.F)ludus(false);clearTimeout(X.uhr);clearTimeout(X.wortUhr);D.removeEventListener('keydown',taste,true);if(X.F){[].forEach.call(X.F.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.remove()}
  X.A.forEach(function(a){if(a.bild)a.bild.width=a.bild.height=0});for(var k in X.bild)X.bild[k].width=X.bild[k].height=0;if(X.ka&&X.ka.nahbild)X.ka.nahbild({id:'aw2',weg:1},'',X.o.v).catch(function(){});if(X.vorher&&X.vorher.focus)try{X.vorher.focus({preventScroll:true})}catch(e){}}
 
-var P={AUS:AUS,WEIT:WEIT,WARTEN:WARTEN,auf:auf,zu:zu,neu:neu,drei:drei,gegnerListe:gegnerListe,ordne:ordne,grundVon:grundVon,kurz:kurz,tageHeim:tageHeim,befehl:befehl,zustand:function(){return S}};
+var P={AUS:AUS,WEIT:WEIT,WARTEN:WARTEN,auf:auf,vorladen:vorladen,zu:zu,neu:neu,drei:drei,gegnerListe:gegnerListe,ordne:ordne,grundVon:grundVon,kurz:kurz,tageHeim:tageHeim,befehl:befehl,zustand:function(){return S}};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3KAMPFWAHL=P;
 })(typeof self!=='undefined'?self:globalThis);
