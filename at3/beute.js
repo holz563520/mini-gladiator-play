@@ -80,16 +80,17 @@ function bossAus(erg,gegner){if(!erg||erg.sieger!==0)return null;var G={},E={},K
    return p&&!(g.body&&g.body[p]&&g.body[p].missing)?[p,wundart(a)]:null}).filter(Boolean).slice(0,4)}});return r}
 (function(){var A=root.AT3ANGRIFFZUG||(typeof module!=='undefined'&&module.exports?require('./angriffzug.js'):null),alt=A&&A.kurz;if(!alt||alt.ws8)return;
  A.kurz=function(z){var R=alt(z),V=verzeichnis(z,true);if(V.length){if(!R)R={zug:[],letzt:null};R.boss=V}return R};A.kurz.ws8=1})();
-// Daheim: jedes Stück in die Kammer, der Schmied sieht es an (wenn er da ist). Rückgabe für den Tagesbericht: {tick, ort, n, teile:[[Sorte, Zahl]], rez:[Rezeptkennung]}
+// Daheim: jedes Stück in die Kammer, der Schmied sieht es an (wenn er da ist). Rückgabe für den Tagesbericht: {tick, ort, n, teile:[[Sorte, Zahl]], rez:[Rezeptkennung]}, dazu bw = [Waffenname, Sorte, Besitzer], wenn die Waffe eines Berüchtigten dabei ist
 function einraeumen(z,L,ort){var W=WAF(),S=z.smi?SMI():null,Z={},R={tick:z.tick,ort:ort,n:L.length,teile:[],rez:[]},V=waffen(z),T=null;
- L.forEach(function(s){if(s.src==='boss'){if(V.indexOf(s.boss)>=0){s.src='loot';s.forgeQuality=QUALITAET;delete s.boss;delete s.story}else{V.push(s.boss);T=[s.boss,s.von]}}
+ L.forEach(function(s){if(s.src==='boss'){if(V.indexOf(s.boss)>=0){s.src='loot';s.forgeQuality=QUALITAET;delete s.boss;delete s.story}else{V.push(s.boss);T=[s.boss,s.von];R.bw=[s.story.name,s.def,s.von]}}
   if(S)R.rez=R.rez.concat(S.lerne(z,s));W.rein(z,s);if(!Z[s.def]){Z[s.def]=[s.def,0];R.teile.push(Z[s.def])}Z[s.def][1]++});if(V.length)R.boss=V;if(T){T=truhe(z,T[0],T[1],ort);if(T)R.tr=T}return R}
 // NG6: seine Truhe in die Kammer. Rückgabe {von, L:[Name]} oder null. Er selbst zählt hier noch als frei, sonst wären seine Stücke schon bei einem anderen
 function truhe(z,id,von,ort){var X=TRU();return X?X.oeffne(z,id,{von:von,ort:ort,besiegt:verzeichnis(z,false).filter(function(b){return b!==id})}):null}
 function okTr(t){return t==null||typeof t==='object'&&txt(t.von,80)&&Array.isArray(t.L)&&t.L.length>0&&t.L.length<=84&&t.L.every(function(n){return txt(n,60)})}
 // Spielstand: Kaputtes fällt einzeln weg
 function ausStand(L){return Array.isArray(L)?L.slice(0,MAX+MAXGU).filter(okS):[]}
-function okEintrag(e){return !!e&&ganz(e.tick,0,4e15)&&txt(e.ort,80)&&ganz(e.n,1,MAX+MAXGU)&&Array.isArray(e.teile)&&e.teile.length<=MAX&&e.teile.every(function(t){return Array.isArray(t)&&t.length===2&&txt(t[0],20)&&ganz(t[1],1,MAX+MAXGU)})&&Array.isArray(e.rez)&&e.rez.length<=MAX&&e.rez.every(function(r){return txt(r,60)})&&(e.boss==null||Array.isArray(e.boss)&&e.boss.length<=200&&e.boss.every(function(b){return txt(b,20)}))&&okTr(e.tr)}
+function okBw(b){return b==null||Array.isArray(b)&&b.length===3&&txt(b[0],40)&&!!b[0]&&txt(b[1],20)&&txt(b[2],80)}
+function okEintrag(e){return !!e&&okBw(e.bw)&&ganz(e.tick,0,4e15)&&txt(e.ort,80)&&ganz(e.n,1,MAX+MAXGU)&&Array.isArray(e.teile)&&e.teile.length<=MAX&&e.teile.every(function(t){return Array.isArray(t)&&t.length===2&&txt(t[0],20)&&ganz(t[1],1,MAX+MAXGU)})&&Array.isArray(e.rez)&&e.rez.length<=MAX&&e.rez.every(function(r){return txt(r,60)})&&(e.boss==null||Array.isArray(e.boss)&&e.boss.length<=200&&e.boss.every(function(b){return txt(b,20)}))&&okTr(e.tr)}
 
 var B={MAX:MAX,MAXGU:MAXGU,aus:aus,ok:ok,einraeumen:einraeumen,ausStand:ausStand,okEintrag:okEintrag,verzeichnis:verzeichnis,truhe:truhe,bossAus:bossAus,get AUS(){return AUS},schalter:function(v){AUS=!!v},schalter8:function(v){AUS8=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=B;else root.AT3BEUTE=B;

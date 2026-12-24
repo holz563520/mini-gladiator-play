@@ -63,6 +63,9 @@ function satz(B){if(!TX)return '';var w={k:koepfe(B.stufe),wort:B.T.wort,name:B.
  var T=TX['br.vor.'+(hash(B.id)%3+1)],x=!AUS6&&B.stufe>=4&&TX['br.truhe.'+(hash(B.id+':t')%3+1)];if(x)T+=' '+x;      // NG6
  return T.replace(/\{(\w+)\}/g,function(_,k){return w[k]})}
 
+// Kurz für Listen: „☠☠☠ Name“, leer, wenn er schon gefallen ist (ein alter Spähbericht weiß das noch nicht)
+function zeile(B){return B&&B.name&&gefallene().indexOf(B.id)<0?koepfe(B.stufe)+' '+B.name:''}
+
 // ── Browser: Daten laden (scheitert nie laut: dann gibt es keinen Anführer), Großaufnahme im Kampffenster ──
 var bereit=null;
 if(root.document&&root.fetch&&!AUS){var v=(/[?&]v=([^&]*)/.exec(root.document.currentScript&&root.document.currentScript.src||'')||[])[1]||'',
@@ -71,6 +74,6 @@ if(root.document&&root.fetch&&!AUS){var v=(/[?&]v=([^&]*)/.exec(root.document.cu
 if(root.document&&root.addEventListener)root.addEventListener('message',function(e){var d=e.data,F=root.AT3Kampf&&root.AT3Kampf.offen;if(!d||!d.kf||d.art!=='bereit'||!letzter||!F||e.source!==F.rahmen.contentWindow)return;
  try{e.source.DebtNotorious.registerFace(kopie(letzter))}catch(x){console.warn('WS8',x)}});
 
-var P={fuer:fuer,kaempfer:kaempfer,aus6:function(x){if(x!=null)AUS6=!!x;return AUS6},aus1:function(x){if(x!=null)AUS1=!!x;return AUS1},satz:satz,gefallene:gefallene,setzeDaten:setzeDaten,bereit:bereit,an:an,aus:function(x){if(x!=null)AUS=!!x;return AUS}};
+var P={fuer:fuer,kaempfer:kaempfer,aus6:function(x){if(x!=null)AUS6=!!x;return AUS6},aus1:function(x){if(x!=null)AUS1=!!x;return AUS1},satz:satz,zeile:zeile,gefallene:gefallene,setzeDaten:setzeDaten,bereit:bereit,an:an,aus:function(x){if(x!=null)AUS=!!x;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3BERUECHTIGT=P;
 })(typeof self!=='undefined'?self:this);

@@ -15,6 +15,7 @@
 //  Kosten: offen nichts je Bild; Arenabilder je Klasse und Bauart einmal klein gerechnet, in Häppchen von 5 ms; beim Schließen alles frei. Notausschalter ?aw4=0, ?aw=0 (auch wenn ap6 oder ap11 aus ist): alte Ansicht.
 // TR5 (TURNIER_FAHRPLAN.md): Ehrentafel auf der Arenakarte (ehre4): goldene Rahmen mit Gesicht, Name und Titel der eigenen Sieger von The Emperor's Leftovers in genau dieser Arena, aus der Turniermeldung (tafel). Notausschalter ?tr5=0, ?tr=0.
 // AP8b: Hausregel der Arena (hausregel.js): Mit regeln:1 in der Frage nennen Liste und Karte die Regel (regel, 0 = keine) und die Karte den Grund; das Regelbrett steht über der Siegchance, die Liste nennt den Namen, Totenköpfe rechnen mit ihr.
+// WS7: Auf Stufe 4 und 5 nennt die Karte die beste Waffe der Hausschulen (hauswaffe4, waffe-des-tages.js schulwaffe, dieselben Männer wie im Kader): erst nach dem Aufbau, einmal je Karte. Notausschalter ?ws7=0, ?ws=0.
 // Vorschläge (Regel 11): JE 12 Zeilen, höchstens MAX, Umkreis WEIT 2 Tage für „Rich“ und „Games soon“. Notausschalter ?ap=0 oder ?ap5=0: alles wie vor AP5.
 (function(root){
 'use strict';
@@ -273,7 +274,7 @@ function zeigen4(hin){var x=UI.W[UI.W.length-1],nr=++UI.nr,I=D4.getElementById('
  return leute4().then(function(){if(nr!==UI.nr)return null;if(x.art==='liste'&&!x.filter)x.filter=UI.leute?'fit':'near';UI.C=UI.leute?chancen():null;var y=x;UI.CR=null;var rr=UI.C?regelRang(UI.C):null;if(x.filter==='fit')y=Object.assign(rr||{rang:rang4(UI.C||[])},x);return frage(y)}).then(function(d){if(nr!==UI.nr)return true;
   if(!d){if(x.art==='karte')voll4(false);I.innerHTML='<p class="ak-warte">'+e(tx('ak.keine'))+'</p>';spiel(x,null);return false}UI.letzt=d;
   if(x.art==='liste')liste4(x,d);else if(x.art==='karte'){UI.karte=d;T.textContent=d.name;I.innerHTML=karte4(d);duell([],d.gold,d.stufe,'',d.regel)}else{T.textContent=d.schule.name;I.innerHTML=kader4(d,x)}
-  spiel(x,d);if(x.art==='karte'){neu();if(D4.getElementById('akFa'))gegnerWahl();if(hin&&UI.o.sprich)UI.o.sprich(d.name)}bilder4();if(hin)el.scrollIntoView({block:'start'});return true},
+  spiel(x,d);if(x.art==='karte'){neu();if(D4.getElementById('akFa'))gegnerWahl();hauswaffe4(d);if(hin&&UI.o.sprich)UI.o.sprich(d.name)}bilder4();if(hin)el.scrollIntoView({block:'start'});return true},
   function(y){if(nr===UI.nr)I.innerHTML='<p class="ak-warte">'+e(tx('ak.fehler',{e:String(y&&y.message||y)}))+'</p>';console.warn('Arenas:',y);return true})}
 // ── Liste: oben eine Zeile (zurück, Filter, für wen die Totenköpfe gelten), darunter gleich die Arenen ──
 function liste4(x,d){var T=D4.getElementById('akTitel'),I=D4.getElementById('akInhalt'),M=gewaehlt(),n=Math.max(1,M.length),h='',st=x.stufe;
@@ -288,8 +289,13 @@ function liste4(x,d){var T=D4.getElementById('akTitel'),I=D4.getElementById('akI
 function karte4(d){var G=UI.o.glad(),r=G&&G.fa&&G.fa.ruf&&G.fa.ruf[d.k],kl=tx('ap.klasse.'+d.klasse),U=root.AT3FREMDARENAUI,an=!!UI.o.faAn&&!!U&&U.an(G),h;
  h='<div class="ak-oben'+(brett(d)?' mitregel':'')+'">'+arenaCv(d,true)+'<div id="akDuell" class="ak-duell n1"></div></div>'+brett(d)+'<div id="akStreif" class="ak-streif" aria-live="polite"></div>'+(an?'<div id="akFa" class="fa" hidden></div>':'<p class="ak-warte" id="akGrund">'+e(tx('ak.geschlossen'))+'</p>');
  h+=ehre4(d)+'<div class="ak-blatt"><p>'+(d.stufe?'<b>'+e(tx('ak.stufe.kopf',{n:d.stufe,name:stufeText(d.stufe)}))+'</b><br>':'')+e(d.tage==null?tx('ak.kopf.ohne',{klasse:kl,ort:'\u0001'}):tx('ak.kopf',{klasse:kl,ort:'\u0001',tage:tageText(d.tage)})).replace('\u0001',function(){return link('o'+d.k,d.ort)})+'</p>'+
-  '<p>'+e(tx('ak.besitzer'))+' '+link(d.besitzer.ziel,d.besitzer.text)+'</p>'+(d.eigenart?'<p class="ak-spruch">“'+e(tx('ap.eigen.'+d.eigenart))+'”</p>':'')+grundSatz(d)+(r&&(r[0]|0)+(r[1]|0)>0?'<p>'+e(tx('ak.ruf',{s:r[0]|0,n:r[1]|0}))+'</p>':'')+
+  '<p>'+e(tx('ak.besitzer'))+' '+link(d.besitzer.ziel,d.besitzer.text)+'</p>'+(d.eigenart?'<p class="ak-spruch">“'+e(tx('ap.eigen.'+d.eigenart))+'”</p>':'')+'<p id="akWaffe" hidden></p>'+grundSatz(d)+(r&&(r[0]|0)+(r[1]|0)>0?'<p>'+e(tx('ak.ruf',{s:r[0]|0,n:r[1]|0}))+'</p>':'')+
   '<div id="akZuege"></div></div><div class="ak-unten">'+knopf('karte','',e(tx('ak.aufkarte')),'ak-wahl')+knopf('alle','',e(tx('ak.liste')),'ak-wahl')+'</div>';return h}
+// WS7: die Waffe mit dem höchsten Rang bei den sechs Lebenden jeder Hausschule. Verbietet die Hausregel eigene Waffen, hängt sie an diesem Tag an der Wand
+function hauswaffe4(d){var U=root.AT3FREMDARENAUI,F=root.AT3FREMDARENA,G=UI.o.glad(),nr=UI.nr;if(!(d.stufe>=4)||!d.schulen.length||!G||!G.fa||!U||!F||/[?&]ws7?=0(?![0-9])/.test(root.location.search||''))return;
+ modul4('waffe-des-tages.js','AT3WDT').then(function(W){return W.bereit.then(function(){var B=null,r0=0;d.schulen.forEach(function(s){F.gegnerNr(1,s.k,F.totVon((G.fa.tot||{})[s.k],s.s)||[],6).forEach(function(n){var f=U.figur(s,d.stufe,n,G.wseed>>>0),w=W.schulwaffe(f.g,'f:0'),r=w?root.AT3GESCHICHTE.rang(w):0;if(r>r0){r0=r;B={w:w,t:f.name}}})});
+  var p=D4.getElementById('akWaffe'),R=HRG()&&HRG().REGELN[d.regel];if(!B||!p||nr!==UI.nr)return;
+  p.textContent=tx(R&&R.leer.indexOf('weapon')>=0?'ak.hauswaffe.wand':'ak.hauswaffe',{w:B.w.story.name,art:tx('ak.waffe.'+B.w.def),n:B.w.story.kills,t:B.t});p.hidden=false})}).catch(function(x){console.warn('Arenas weapon:',x)})}
 // TR5: eigene Sieger des großen Turniers in dieser Arena, neueste zuerst; wer nicht mehr lebt, hängt grau mit Totenkopf
 function ehre4(d){var KE=root.AT3SPIEL&&root.AT3SPIEL.kern&&root.AT3SPIEL.kern(),M=KE&&KE.zustand&&KE.zustand.arenaturnier,G=UI.o.glad(),L=/[?&]tr5=0(&|$)/.test(root.location.search)?[]:(M&&M.tafel||[]).filter(function(x){return x.k===d.k}).reverse();if(!L.length)return'';
  return'<div class="ak-ehre" role="group" aria-label="Hall of Leftovers">'+L.map(function(x){var da=!!(G&&G.per&&G.per[x.pid]);return'<span class="ak-kopf'+(da?'':' tot')+'">'+gesicht('ehre'+x.nr,x.g,x.nm+' '+x.titel)+'<span>'+e(kurz(x.nm))+'</span><span>'+e(x.titel)+'</span>'+(da?'':zeichen('schaedel'))+'</span>'}).join('')+'</div>'}

@@ -38,6 +38,8 @@
   "ak.spiele.ohne": "No visitors this time. The house fights itself and somehow still loses.",
   "ak.spiele.zuspaet": "You would arrive for the cleaning. The next games you can make are {wann}.",
   "ak.spiele.zusehen": "Visiting schools only fight the locals for now. Your turn is being negotiated.",
+  "ak.hauswaffe": "Pride of the house: “{w}” ({art}, {n} kills). {t} carries it. For now.",
+  "ak.hauswaffe.wand": "Pride of the house: “{w}” ({art}, {n} kills). {t} may not use it here. House rule. It sulks on the wall.",
   "ak.immer": "Any day",
   "ak.haus": "House school:",
   "ak.haus.n": "House schools:",

@@ -9,6 +9,7 @@
 // Kosten: nur je Antippen (eine Frage an den Weltkern, eine kleine Welt mit höchstens 1 + arbeiter Personen), nie je Weltgröße. Kerne: Rechnung überall, Anzeige im Hauptkern.
 // RZ0 (RAUBZUG_FAHRPLAN.md): Die Zahl der Wachen am Außenposten kommt aus betriebe.js (hier nachgeladen), manche sind unbewacht, andere verrammelt. Vor dem Aufbruch steht sie nirgends (Liste „?“,
 // Vorschau ohne Zahl über obj.verdeckt, angriff.js). Mit ?rz0=0 oder ?rz=0, oder wenn betriebe.js nicht lädt, gilt die alte Rechnung.
+// WS8: Die Liste nennt den Berüchtigten mit Totenköpfen, sobald ihn ein Späher gesehen hat (betriebe.js sicht, wie die Liste Plunder), vorher „boss: ?“. Ohne Ausspähen (?rz0=0, ?rz=0) steht er gleich da.
 // Notausschalter ?n10b2b=0 (kein Knopf, nichts geladen; ?n10b2=0 schaltet Angreifen ganz aus).
 (function(root){
 'use strict';
@@ -68,13 +69,21 @@ function betriebe(){if(!SRC||/[?&]rz0?=0\b/.test(root.location&&root.location.se
   .then(function(){return root.AT3BETRIEBE.bereit}).catch(function(e){RZ=null;console.warn('RZ0:',e)})}
 function raubzug(o){return o.kern.raubzug&&root.AT3BETRIEBE&&!root.AT3BETRIEBE.AUS?Promise.resolve(o.kern.raubzug()).catch(function(){return null}):Promise.resolve(null)}      // RZ1: eigene Raubzüge
 function lage(o,k,p,D,R){var B=root.AT3BETRIEBE,f=o.kern.zustand&&o.kern.zustand.fuhren;if(!B||!D)return null;return{tag:D.tag|0,raub:B.letzterRaub(f&&f.bz,D.log,B.schluessel(k,B.idVon(p)),R&&R.raub)}}
+// WS8: beruechtigte.js mit Daten; fehlt es, bleibt die Liste ohne Anführer
+var BRL=null;
+function beruecht(){if(!SRC)return Promise.resolve();if(BRL)return BRL;
+ return BRL=(root.AT3BERUECHTIGT?Promise.resolve():new Promise(function(ok,nein){var s=document.createElement('script');s.src=SRC.replace('angriffziel.js','beruechtigte.js');s.onload=ok;s.onerror=function(){nein(new Error('beruechtigte.js'))};document.head.appendChild(s)}))
+  .then(function(){return root.AT3BERUECHTIGT.bereit}).catch(function(e){BRL=null;console.warn('WS8:',e)})}
+// „☠☠☠ Name“ = bekannt, '' = keiner (oder abgeschaltet), null = nicht ausgespäht. z = Meldung des Weltkerns (Spähberichte, Tick)
+function chef(seed,p,k,z){var R=root.AT3BERUECHTIGT,B=root.AT3BETRIEBE,Z;if(!R||!R.an()||seed==null)return '';if(!rz(seed,p))return R.zeile(R.fuer(seed,'aussenposten','a'+p.zelle+'.'+p.nr,R.gefallene()));
+ z=z||{};Z=B.ziel(seed,p,k,'',{});Z=Z&&B.sicht(Z,z.raubzug&&z.raubzug.berichte,Math.floor((z.tick||0)/12000));return !Z||Z.boss===null?null:R.zeile(Z.boss)}
 // Außenposten eines Orts: P = {k, ort (Name), liste: Posten (aussenposten.js), namen: Anzeigenamen}; erst wählen, dann Deal with it
-function oeffnePosten(o,P){return Promise.all([json(o),o.laden(),betriebe()]).then(function(){var el=fenster(o),e=o.esc,C=UI.C,h='<h3>'+e(tx(C,'z.posten.knopf'))+'</h3><p>'+e(tx(C,P.liste.some(function(p){return rz(o.seed,p)})?'z.posten.wer.rz':'z.posten.wer'))+'</p>';
-  P.liste.forEach(function(p,i){h+='<button class="knopf reihe" data-z="p" data-i="'+i+'">'+e(P.namen[i])+(rz(o.seed,p)?'<br>':'')+'<small>'+e(rz(o.seed,p)?tx(C,'z.posten.zeile.rz',{n:1+(p.arb|0)}):tx(C,'z.posten.zeile',{n:1+(p.arb|0),w:wachenPosten(C,p)}))+'</small></button>'});
+function oeffnePosten(o,P){return Promise.all([json(o),o.laden(),betriebe(),beruecht()]).then(function(){var el=fenster(o),e=o.esc,C=UI.C,h='<h3>'+e(tx(C,'z.posten.knopf'))+'</h3><p>'+e(tx(C,P.liste.some(function(p){return rz(o.seed,p)})?'z.posten.wer.rz':'z.posten.wer'))+'</p>';
+  P.liste.forEach(function(p,i){var b=chef(o.seed,p,P.k,o.kern.zustand);h+='<button class="knopf reihe" data-z="p" data-i="'+i+'">'+e(P.namen[i])+(rz(o.seed,p)?'<br>':'')+'<small>'+e(rz(o.seed,p)?tx(C,b===null?'z.posten.zeile.fremd':'z.posten.zeile.rz',{n:1+(p.arb|0)}):tx(C,'z.posten.zeile',{n:1+(p.arb|0),w:wachenPosten(C,p)}))+'</small>'+(b?'<small>'+e(b)+'</small>':'')+'</button>'});
   h+='<div class="seiten"><span></span><button class="knopf klein" data-z="zu">'+e(tx(C,'z.zu'))+'</button></div>';el.innerHTML=h;if(root.AT3SPIEL)root.AT3SPIEL.ziel={art:'postenwahl',n:P.liste.length};
   el.addEventListener('click',function wahl(ev){var b=ev.target.closest('[data-z="p"]');if(!b)return;el.removeEventListener('click',wahl);var p=P.liste[+b.dataset.i];
    el.innerHTML='<p class="leise">'+e(tx(C,'z.laedt'))+'</p>';Promise.all([stand(o,P.k),raubzug(o)]).then(function(a){var r=a[0];zeigen(o,posten(C,o.seed,p,P.k,P.namen[+b.dataset.i],lage(o,P.k,p,r.ort&&r.ort.dwi,a[1])),r)}).catch(function(x){fehler(o,x)})})}).catch(function(x){fehler(o,x)})}
 
-var AZI={AUS:AUS,NR0:NR0,HANDLUNGEN:HANDLUNGEN,POSTEN:POSTEN,karawane:karawane,posten:posten,leutePosten:leutePosten,wachenPosten:wachenPosten,dazu:dazu,v:v,oeffneKarawane:oeffneKarawane,oeffnePosten:oeffnePosten,zu:zu,_ui:UI};
+var AZI={AUS:AUS,NR0:NR0,HANDLUNGEN:HANDLUNGEN,POSTEN:POSTEN,karawane:karawane,posten:posten,leutePosten:leutePosten,wachenPosten:wachenPosten,chef:chef,dazu:dazu,v:v,oeffneKarawane:oeffneKarawane,oeffnePosten:oeffnePosten,zu:zu,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=AZI;else root.AT3ANGRIFFZIEL=AZI;
 })(typeof self!=='undefined'?self:this);

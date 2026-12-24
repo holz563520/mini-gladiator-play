@@ -136,10 +136,13 @@ if(B2){(function(){var P=PEN,X0=P.x0,X1=P.x1,Y0=P.y0,Y1=P.y1,HOLZ=['#6b4a2c','#5
   W.schild(g,1470,Y1-30,'BIG ONES',7,{s:11,w:46,schief:-.02});W.zettel(g,1548,Y1-28,['THE FENCE HAS','BEEN INFORMED.'],5)}});
  L4.gehkarte.setze({x:X0-6,y:Y1-6,w:X1-X0+12,h:8},2)})()}
 var MONAT={name:null};
+// Der Name steht immer ganz da: passt „JAN NAME“ in eine Zeile (58 Punkte), dreimal wie gehabt, sonst einmal groß in zwei Zeilen, darunter die drei Monate
+function namensZeilen(name){var s=String(name).toUpperCase().trim(),i=s.indexOf(' ');return M.kleinB('MAR '+s)<=56?[s]:i<0?[s,'']:[s.slice(0,i),s.slice(i+1)]}
 function monatMalen(name){var x0=1058,y0=1672,w=68,h=70;L4.bild({id:'mv7b2-monat',x:x0,y:y0,w:w,h:h,fy:y0+h-2,fuss:{x:x0+w/2-3,y:y0+h-6,w:6,h:6},male:function(g){g.translate(-x0,-y0);var cx=x0+w/2,i;
   W.schatten(g,cx,y0+h-2,12,3,.32);W.pfosten(g,cx-2,y0+38,y0+h-2,4,17,1);brett(g,x0+3,y0+2,w-6,42,'#4a3320',81);R(g,x0+5,y0+4,w-10,38,'#2e3a2c');R(g,x0+5,y0+4,w-10,1,'#475644');
-  klein(g,'EMPLOYEE',cx,y0+6,'#f0e6c8');klein(g,'OF THE MONTH',cx,y0+12,'#f0e6c8');var n=String(name||'').toUpperCase().slice(0,11),tg=Math.floor((kern()&&kern().zustand?kern().zustand.tick|0:0)/12000/30)+1;
-  var MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];if(name){for(i=0;i<3;i++)klein(g,MN[((tg+i+9)%12+12)%12]+' '+n,cx,y0+20+i*7,i===2?'#f4d66e':'#cfc6a8');R(g,x0+w-12,y0+36,7,4,'#b8402e');R(g,x0+w-10,y0+40,3,3,'#8a2a1e')}
+  klein(g,'EMPLOYEE',cx,y0+6,'#f0e6c8');klein(g,'OF THE MONTH',cx,y0+12,'#f0e6c8');var n=null,tg=Math.floor((kern()&&kern().zustand?kern().zustand.tick|0:0)/12000/30)+1;
+  if(name)n=namensZeilen(name);
+  var MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];if(name){var m3=[0,1,2].map(function(i){return MN[((tg+i+9)%12+12)%12]});if(n.length>1){n.forEach(function(s,i){klein(g,s,cx,y0+20+i*6,'#f4d66e')});klein(g,m3.join(' '),cx-3,y0+20+n.length*6+2,'#cfc6a8')}else for(i=0;i<3;i++)klein(g,m3[i]+' '+n[0],cx,y0+20+i*7,i===2?'#f4d66e':'#cfc6a8');R(g,x0+w-12,y0+36,7,4,'#b8402e');R(g,x0+w-10,y0+40,3,3,'#8a2a1e')}
   else{klein(g,'POSITION OPEN',cx,y0+21,'#cfc6a8');klein(g,'SINCE FOREVER',cx,y0+27,'#cfc6a8')}
   W.zettel(g,x0+8,y0+46,name?['AGAIN.']:['APPLY: STABLE'],5)}})}
 // Immer derselbe Ochse: der mit der kleinsten Nummer (der erste, der je geschnitten wurde und noch lebt)
@@ -488,7 +491,7 @@ var AUSFLUG={frei:function(){return istTag()&&RU.st==='frei'?LISTE.filter(functi
  kauen:function(o,dt){amRing(o,dt,'ring',false)},fuehren:function(o,q){o.losStrick=false;o.fuehrt=q?{q:q}:null},
  heim:function(o){o.ru=false;o.fuehrt=null;o.weidet=false;o.losStrick=false;o.geht=false;if(OCHS[o.nr]!==o||o.job)return;frei(o,'geh');if(ziel(o)==='box')inBox(o,false);else anRing(o)},
  knecht:{gehen:kGehen,zu:kZu,arbeit:kArbeit,stehe:kStehe}};
-root.L4OCHSEN=Object.assign(GEO,{ausflug:AUSFLUG,schritt:schritt,andere:andere,mess:E,texte:function(){return TX},probe:function(k){PROBE=k;ZULETZT=-99;if(!k){for(var n in JOBS){knechtWeg(JOBS[n]);JOBS[n].ox.forEach(function(o){o.job=null});delete JOBS[n]}rundeAus();liste([])}holen()},holen:holen,
+root.L4OCHSEN=Object.assign(GEO,{namensZeilen:namensZeilen,ausflug:AUSFLUG,schritt:schritt,andere:andere,mess:E,texte:function(){return TX},probe:function(k){PROBE=k;ZULETZT=-99;if(!k){for(var n in JOBS){knechtWeg(JOBS[n]);JOBS[n].ox.forEach(function(o){o.job=null});delete JOBS[n]}rundeAus();liste([])}holen()},holen:holen,
  ochsen:function(){return LISTE},jobs:function(){return JOBS},jetztBild:jetztBild,satz:satz,streif:streif,seile:function(o){return o.bild?seile(o,o.bild,Math.round(o.x),Math.round(o.y)):[]},
  bereit:function(){return WARTE.length===0&&LAUF===0},runde:function(){return RU},istTag:istTag,karte:function(){return KA},stallListe:liste2,probeGespann:function(g,Z,o,n,i,dc){o.joch=true;o.st='dran';o.zug={Z:Z,n:n||1,i:i||0,seil:[true,true],straff:true,paar:null,dc:dc||0};amGeschirr(o);ochsMalen(g,o);return o},probeMalen:ochsMalen,uhr:function(){return UHR},liste:liste,zeichnerKern:zeichnerKern,oeffne:oeffne});
 })(typeof self!=='undefined'?self:this);

@@ -254,6 +254,7 @@
   "From {ort}: {was}. Some of it is still warm.",
   "From {ort}: {was}. Wipe before use."
  ],
+ "beute.boss": "“{w}”, the {art} of {wer}",
  "beute.truhe": [
   "The chest of {wer} is open: {was}. The world has no second one.",
   "{wer} slept on a chest. Now we know why: {was}.",

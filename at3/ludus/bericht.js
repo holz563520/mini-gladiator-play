@@ -7,7 +7,7 @@
 // Schießübung (LB1b): liest AT3TRAINING.letzter(z).schiessen = [{pid, schuesse, treffer}], wenn es da ist; Gelerntes daraus steht wie beim Kampf in lern.
 // UG2a: blaue Flecken aus AT3TRAINING.letzter(z).blau = [[pid, verlorene Gesundheit]] → optionales Feld v; Heilung, die nur die Flecken vom Vortag zurücknimmt (p.bl), steht nicht im Bericht.
 // UG2b: wo jeder geübt hat, aus AT3TRAINING.letzter(z).bereiche und .befehl → optionales Feld o = [[pid, 1 = auf Befehl, bereich, bereich …]], meiste Abschnitte zuerst.
-// WS3: Beute aus Überfällen, aus a.ang.beute (angriffzug.js) → optionales Feld a = [{ort, n, teile:[[Sorte, Zahl]], rez:[Rezeptkennung]}]. NG6: dazu tr = {von, L:[Name]}, was in der Truhe des Berüchtigten lag (truhen.js), eine Zeile.
+// WS3: Beute aus Überfällen, aus a.ang.beute (angriffzug.js) → optionales Feld a = [{ort, n, teile:[[Sorte, Zahl]], rez:[Rezeptkennung]}]. WS8: dazu bw = [Name, Sorte, Besitzer], die Waffe des Berüchtigten. NG6: dazu tr = {von, L:[Name]}, was in der Truhe des Berüchtigten lag (truhen.js), eine Zeile.
 // WK5: am Marktstand verkaufte Waffen, aus z.wv.tage (waffenstand.js) → optionales Feld d = [Stücke, Gold], eine Zeile.
 // TH8: Opfergeld der Toten (totenfans.js fuerBericht) → optionales Feld of = [Gold, Besucher, besuchte Gräber], eine Zeile.
 // HU6c: gekaufte, verkaufte und gefallene Hähne (hahn/hahnhof.js fuerBericht) → optionales Feld hu = {k:[[Name, Gold]], v:[[Name, Gold]], x:[Name]}. ?hu=0 und ?hu6=0 aus.
@@ -52,7 +52,7 @@ function sammle(z,a,h,bis){(a.meld||[]).forEach(function(m){if(!m||!m.ok||!(m.ti
   if(m.rk){if(h.b.length<MAXE){h.b.push([m.id|0,1]);h.N[m.id]=kurz(m.name)}return}
   if(m.arena||m.bm||m.ende||!m.name||!ganz(m.id,1,1e9)||Object.keys(m).some(function(k){return['tick','ok','id','name'].indexOf(k)<0}))return;   // Kauf: genau {tick, ok, id, name}
   if(h.b.length<MAXE){h.b.push([m.id,0]);h.N[m.id]=kurz(m.name)}});
- (a.ang&&a.ang.beute||[]).forEach(function(b){if(b.tick>=h.ab&&b.tick<bis&&(h.a||(h.a=[])).length<MAXB)h.a.push(kopie({ort:kurz(b.ort),n:b.n,teile:b.teile,rez:b.rez,tr:b.tr}))});
+ (a.ang&&a.ang.beute||[]).forEach(function(b){if(b.tick>=h.ab&&b.tick<bis&&(h.a||(h.a=[])).length<MAXB)h.a.push(kopie({ort:kurz(b.ort),n:b.n,teile:b.teile,rez:b.rez,tr:b.tr,bw:b.bw}))});
  var l=SUT&&a.su&&a.su.letzt;if(l&&l.tag===h.t&&KLS.indexOf(l.klasse)>=0&&(h.su||(h.su=[])).length<MAXB&&!h.su.some(function(e){return e.q===l.q}))h.su.push({q:String(l.q).slice(0,40),k:l.klasse,g:l.leer?'dead':GRD.indexOf(l.grund)>=0?l.grund:'fought',n:l.heim|0,f:(l.fang||[]).slice(0,MAXB).map(function(f){return[kurz(f.name),f.skulls|0,WOH.indexOf(f.wo)>=0?f.wo:'rabies',f.gold|0]})});      // TF8
  for(var id in h.r)if(!a.per[id]&&h.x.length<MAXE)h.x.push(h.r[id]);
  var mt=ML6&&z.ml&&z.ml.tag;if(mt&&mt.d===h.t){mt=[mt.n|0,mt.gold|0,(z.ml.zaun||[]).filter(function(b){return b.tag===h.t}).length];if(mt[0]||mt[2])h.ml=mt;else delete h.ml}      // ML6: vor dem Tageswechsel, danach zählt maler.js neu
@@ -117,7 +117,7 @@ function stand(T){return kopie({v:1,h:T.h,p:T.p,L:T.L})}
 function zahlen(L,n,max){return Array.isArray(L)&&L.length<=max&&L.every(function(e){return Array.isArray(e)&&e.length===n&&e.every(function(v){return ganz(v,-1e9,1e9)})})}
 function namen(N){return !!N&&typeof N==='object'&&!Array.isArray(N)&&Object.keys(N).every(function(k){return /^\d+$/.test(k)&&txt(N[k],80)})}
 function worte(L){return Array.isArray(L)&&L.length<=MAXE&&L.every(function(s){return txt(s,80)})}
-function gutBeute(L){return L==null||Array.isArray(L)&&L.length<=MAXB&&L.every(function(b){return !!b&&txt(b.ort,80)&&ganz(b.n,1,99)&&Array.isArray(b.teile)&&b.teile.length<=24&&b.teile.every(function(e){return Array.isArray(e)&&e.length===2&&txt(e[0],20)&&ganz(e[1],1,99)})&&Array.isArray(b.rez)&&b.rez.length<=24&&b.rez.every(function(r){return txt(r,60)})&&(b.tr==null||typeof b.tr==='object'&&typeof b.tr.von==='string'&&b.tr.von.length<=80&&Array.isArray(b.tr.L)&&b.tr.L.length>0&&b.tr.L.length<=84&&b.tr.L.every(function(n){return txt(n,60)}))})}
+function gutBeute(L){return L==null||Array.isArray(L)&&L.length<=MAXB&&L.every(function(b){return !!b&&(b.bw==null||Array.isArray(b.bw)&&b.bw.length===3&&txt(b.bw[0],40)&&txt(b.bw[1],20)&&typeof b.bw[2]==='string'&&b.bw[2].length<=80)&&txt(b.ort,80)&&ganz(b.n,1,99)&&Array.isArray(b.teile)&&b.teile.length<=24&&b.teile.every(function(e){return Array.isArray(e)&&e.length===2&&txt(e[0],20)&&ganz(e[1],1,99)})&&Array.isArray(b.rez)&&b.rez.length<=24&&b.rez.every(function(r){return txt(r,60)})&&(b.tr==null||typeof b.tr==='object'&&typeof b.tr.von==='string'&&b.tr.von.length<=80&&Array.isArray(b.tr.L)&&b.tr.L.length>0&&b.tr.L.length<=84&&b.tr.L.every(function(n){return txt(n,60)}))})}
 function gutSuche(L){return L==null||Array.isArray(L)&&L.length<=MAXB&&L.every(function(e){return !!e&&KLS.indexOf(e.k)>=0&&GRD.indexOf(e.g)>=0&&ganz(e.n,0,99)&&Array.isArray(e.f)&&e.f.length<=MAXB&&e.f.every(function(f){return Array.isArray(f)&&f.length===4&&txt(f[0],80)&&ganz(f[1],0,5)&&WOH.indexOf(f[2])>=0&&ganz(f[3],0,1e9)})})}
 function gutAlbum(o){var P=function(L){return Array.isArray(L)&&L.length<=MAXE&&L.every(function(e){return Array.isArray(e)&&e.length===2&&txt(e[0],80)&&ganz(e[1],0,3)})};return o==null||!!o&&P(o.n)&&P(o.w)}
 function gutMaler(L){return L==null||zahlen([L],3,1)&&L.every(function(v){return v>=0})}
@@ -225,6 +225,8 @@ function barde(R){var b=R.ba,L=[];if(b[0])L.push(t('barde.g',{n:b[0]/100}));if(b
 // WS10: „Two pieces from Grom. Material: 5 Iron Bars, 6 Charcoal. 79 gold.“ Was aus dem Lagerhaus kam, steht dabei; dann ist weniger oder kein Gold geflossen
 function schmiede(R){var o=R.sm,q=Math.imul(R.t+1,7)>>>0,W=TX&&TX['schmied.ware']||{},Z=TX&&TX['diebe.zahl']||[],n=String(Z[o.n]||o.n);
  return t(o.n===1?'schmied.1':'schmied',{n:n.charAt(0).toUpperCase()+n.slice(1),was:reihe(o.w.map(function(e){return e[1]+' '+(W[e[0]]||e[0])})),g:o.g},q)+(o.l?' '+t(o.g?'schmied.lager':'schmied.nurlager',{g:o.l},q):'')}
+// WS8: Die Waffe eines Berüchtigten steht mit Namen vorn, nicht noch einmal in der Zahl ihrer Sorte
+function beuteText(b){var w=b.bw,L=w?[t('beute.boss',{w:w[0],art:stueckName(w[1]),wer:w[2]||'?'})]:[];b.teile.forEach(function(e){var n=e[1]-(w&&w[1]===e[0]?1:0);if(n>0)L.push(n+' × '+stueckName(e[0]))});return L.join(', ')}
 // TF8: Heimkehr des Suchtrupps mit jedem Tier und seinem Platz, sonst „noch unterwegs“
 function suche(R){var q=Math.imul(R.t+1,7)>>>0;return(R.su||[]).map(function(e,i){return zeile(ESC(t('suche.'+e.g,{was:t('suche.klasse.'+e.k),n:e.n},q+i)))+e.f.map(function(f){return zeile(ESC(f[0]+' '+'☠'.repeat(f[1])+': '+t('suche.wo.'+f[2],{g:f[3]})))}).join('')}).join('')+
  (R.sd?zeile(ESC(t(R.sd[1]===1?'suche.fort1':'suche.fort',{was:t('suche.klasse.'+R.sd[0]),n:R.sd[1]},q))):'')}
@@ -241,7 +243,7 @@ function html(R){var h='<p class="lb2s">'+ESC(satz(R))+'</p>';
  h+=teil('medicus',R.m.map(function(m){return zeile(nm(R,m[0])+' '+ESC(t('med',{s:t('med.'+m[1]),g:m[2]})))}).join('')+R.h.map(function(e){return zeile(nm(R,e[0])+' '+ESC(t(e[2]>e[1]?'heil':'heil.nicht',{a:e[1],b:e[2]}))+(e[3]?' '+ESC(t('heil.bett')):''))}).join(''));
  h+=teil('kauf',R.b.map(function(b){return zeile(nm(R,b[0])+' '+ESC(t(b[1]?'kauf.geholt':'kauf.gekauft')))}).join(''));
  h+=teil('assess',(R.as||[]).map(function(e,i){return zeile(nm(R,e[0])+' '+ESC(t(e[1]===2?'assess.wert':'assess',null,(Math.imul(R.t+1,7)+i+e[0])>>>0)))}).join(''));      // KH2
- h+=teil('beute',(R.a||[]).map(function(b,i){return zeile(ESC(t('beute',{ort:b.ort,was:b.teile.map(function(e){return e[1]+' × '+stueckName(e[0])}).join(', ')},(Math.imul(R.t+1,7)+i)>>>0))+(b.rez.length?' '+ESC(t('beute.rez',{was:b.rez.map(rezName).join(', ')})):''))+(b.tr?zeile(ESC(t('beute.truhe',{wer:b.tr.von||'?',was:b.tr.L.join(', ')},(Math.imul(R.t+1,7)+i)>>>0))):'')}).join(''));
+ h+=teil('beute',(R.a||[]).map(function(b,i){return zeile(ESC(t('beute',{ort:b.ort,was:beuteText(b)},(Math.imul(R.t+1,7)+i)>>>0))+(b.rez.length?' '+ESC(t('beute.rez',{was:b.rez.map(rezName).join(', ')})):''))+(b.tr?zeile(ESC(t('beute.truhe',{wer:b.tr.von||'?',was:b.tr.L.join(', ')},(Math.imul(R.t+1,7)+i)>>>0))):'')}).join(''));
  if(R.bo&&BG6&&root.L4KERKERLEUTE)h+=teil('kerker',R.bo.map(function(id,i){var w=root.L4KERKERLEUTE.wer(id);return w?zeile(ESC(t(w.sie?'kerker.sie':'kerker',{name:w.name},(Math.imul(R.t+1,7)+i)>>>0))):''}).join(''));      // BG6
  if(R.sm&&WS10)h+=teil('schmied',zeile(ESC(schmiede(R))));      // WS10
  if(R.d)h+=teil('stand',zeile(ESC(t(R.d[0]===1?'stand1':'stand',{n:R.d[0],g:R.d[1]},Math.imul(R.t+1,7)>>>0))));

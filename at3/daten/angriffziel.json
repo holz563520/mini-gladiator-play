@@ -11,6 +11,7 @@
   "z.posten.wer": "Which outpost? Everyone out here works hard. Somebody has to stop them.",
   "z.posten.zeile": "{n} people, {w} guards",
   "z.posten.zeile.rz": "{n} people, guards: ?",
+  "z.posten.zeile.fremd": "{n} people, guards: ?, boss: ?",
   "z.posten.wer.rz": "Which outpost? Everyone out here works hard. How many of them are armed, nobody could say. Two tried.",
   "z.vorarbeiter": "Foreman {name}",
   "z.arbeiter": "{name} the labourer",
