@@ -175,7 +175,8 @@ function stil(){if(D.getElementById('sbCss'))return;var s=el('style');s.id='sbCs
 var FREMD='#bgF,.arena-frage,.tut-deck,#at3Kampffenster,#trF,#awF,#nbF,#rwF,#wlF,#fkF,#frF,#nhF,#nkF,#rfF,#rkF,#rlF,#wlV:not([hidden]),#ludus4 .l4u,#ludus4 .l4rahmen>.l4karte:not([hidden])';
 function kampf(){return !!(root.AT3Kampf&&root.AT3Kampf.offen||D.querySelector('#at3Kampffenster,.arena-frage'))}
 // Der Tagesbericht hält nur die Kontaktkarte auf, nicht die letzte Frage und die Folge (er liegt danach noch da)
-function frei(was){if(D.hidden||S||kampf()||!O||!O.bereit())return false;return ![].some.call(D.querySelectorAll(FREMD+(was==='frage'||was==='folge'?'':',#ludus4 .lb2karte:not([hidden])')),function(e){return e.getClientRects().length>0})}
+function frei(was){if(D.hidden||S||kampf()||!O||!O.bereit())return false;if(root.L4KERKERLEUTE&&root.L4KERKERLEUTE.kommt())return false;      // BG10: erst sieht man ihn gefesselt heimkommen
+ return ![].some.call(D.querySelectorAll(FREMD+(was==='frage'||was==='folge'?'':',#ludus4 .lb2karte:not([hidden])')),function(e){return e.getClientRects().length>0})}
 // Etwas steht an: warten, bis Platz ist, und die Karte weglegen, solange anderes Vorrang hat
 function schauen(){clearTimeout(UHR);if(!M||!TX||S)return;MERK.tag=heute();var was=vonSelbst(M,MERK);if(!was){karteZu();return}
  if(K){if(kampf()||D.querySelector('#trF,#awF'))K.hidden=true;else K.hidden=false}

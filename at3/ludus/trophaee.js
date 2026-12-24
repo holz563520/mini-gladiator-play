@@ -96,7 +96,8 @@ function imKampf(W){var M=W.MG,b=M&&M.s&&M.s.battle,d=W.document;if(!b||!b.actor
 
 // ══════ 1. Karte beim Fund ══════
 var BLATT=null,FI=0,FL=null,FW=0,FALLE=false,FMELD='',FWART=false,UHR=0;
-function frei(){if(D.hidden||BLATT)return false;if(D.querySelector('.arena-frage,#at3Kampffenster,#awF,#trF'))return false;var VB=root.AT3VB&&root.AT3VB.karten;if(VB&&VB.liste)return !VB.liste().length;return ![].some.call(D.querySelectorAll('#ludus4 .l4karte,#wk4'),function(e){return !e.hidden&&e.offsetParent})}
+function frei(){if(D.hidden||BLATT)return false;if(root.L4KERKERLEUTE&&root.L4KERKERLEUTE.kommt())return false;      // BG10: erst sieht man ihn gefesselt heimkommen
+ if(D.querySelector('.arena-frage,#at3Kampffenster,#awF,#trF'))return false;var VB=root.AT3VB&&root.AT3VB.karten;if(VB&&VB.liste)return !VB.liste().length;return ![].some.call(D.querySelectorAll('#ludus4 .l4karte,#wk4'),function(e){return !e.hidden&&e.offsetParent})}
 // Nie mitten hinein: erst wenn keine Karte, keine Frage und kein Kampf offen ist
 function warte(){if(UHR||BLATT||!NEU.length)return;UHR=root.setInterval(function(){if(!NEU.length||BLATT){clearInterval(UHR);UHR=0;return}if(frei()){clearInterval(UHR);UHR=0;fund(NEU.splice(0))}},800)}
 function fund(ids){BLATT=D.getElementById('boT');if(!BLATT){BLATT=D.createElement('div');BLATT.id='boT';BLATT.setAttribute('role','dialog');BLATT.hidden=true;D.body.appendChild(BLATT);BLATT.addEventListener('click',fundKlick);var VB=root.AT3VB&&root.AT3VB.karten;if(VB&&VB.dazu)VB.dazu('#boT',fundZu);if(VB&&VB.beobachte)VB.beobachte(BLATT)}

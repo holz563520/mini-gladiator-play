@@ -31,7 +31,7 @@
 // Leistung: gesungen wird in der Bildschleife (nur dann läuft sie), sonst zweimal je Sekunde ein kurzer Blick. Nichts im Spielstand. Texte: sprache/barde-en.json „auftritt“. Notausschalter ?bd5=0, ?bd=0.
 (function(root){
 'use strict';
-var MAL=3,PAUSE=[180000,300000],ERST=12000,FRISCH=5000,WIEDER=4000,STIMMEN=3600,WARTE=14000,TAG=12000,HOER=.13;
+var MAL=3,PAUSE=[180000,300000],ERST=12000,FRISCH=5000,WIEDER=4000,GASTRUHE=8000,STIMMEN=3600,WARTE=14000,TAG=12000,HOER=.13;
 
 // ── Reine Rechnung (auch in Node) ──
 function kampf(m){return m.sieg===0||m.sieg===1||m.sieg===2}
@@ -155,7 +155,8 @@ function mitteFern(){var k=L4.kamera();return Math.abs(k.x-MITTE.x)>k.cw/2/k.z-6
 function redet(W,x,ms){var o;if(REP)stumm();if(SZ&&SZ.oben){OBEN=SZ.oben;o=platz(OBEN.x,150,.5);o.ms=ms;L4.zeige(OBEN,x,o)}else if(W.length>1&&W.indexOf('X')>=0&&mitteFern())GA.blase(x,ms,platz(GA.ort.x,128,.5));else if(W.length>1){MIT=true;o=platz(MITTE.x,150,.5);o.ms=ms;L4.zeige(MITTE,x,o)}else if(W[0]==='X')GA.blase(x,ms,platz(GA.ort.x,128,.5));else if(W[0]==='M'&&DOK){o=platz(DOK.kopf.x-8,112,.9);DOK.blase(x,ms,o)}else if(W[0]==='P'){OBEN=SZ&&SZ.kopf||{x:850,y:1494};o=platz(OBEN.x,112,.85);o.ms=ms;L4.zeige(OBEN,x,o)}else if(W[0]==='G')figur('G').blase(x,ms,platz(figur('G').ort.x+5,88,.1));else if(W[0]==='D')figur('D').blase(x,ms,platz(figur('D').ort.x,128,.5));else{o=platz(B.ort.x-6,128,.72);o.bei=Math.max(.12,Math.min(.88,o.bei));B.blase(x,ms,o)}}
 function rede(x,ms){redet(['T'],x,ms)}
 function sag(k,ms,w){var L=TX&&TX[k];if(!L||!L.length||karteAuf())return;var i=Math.floor(Math.random()*L.length);if(i===sag[k])i=(i+1)%L.length;sag[k]=i;redet([w||'T'],L[i],ms)}
-function pause(t,ms){phase('pause',t);NAECHST=t+(ms==null?zf(PAUSE[0],PAUSE[1]):ms)}
+var EILIG=0;      // BG10: Kam der neue Gast mitten in einem Lied oder beim Stimmen, oder fiel die Wahl auf ein Lied, das nur die Barden singen, ist er gleich danach dran, nicht erst nach der langen Pause (höchstens viermal)
+function pause(t,ms){phase('pause',t);if(ms==null&&EILIG>0){EILIG=GA&&GA.premiere()?EILIG-1:0;if(EILIG)ms=GASTRUHE}NAECHST=t+(ms==null?zf(PAUSE[0],PAUSE[1]):ms)}
 // ── Zu dritt: Lied, Besetzung und Nebenrollen eines Auftritts. Z.auf = null heißt: Tullius allein wie in BD5 ──
 function stunde(){var G=root.L4GEB;return G&&G.stunde?G.stunde():12}
 function lageJetzt(){var S=spiel(),g=S&&S.gold?S.gold():null,R=lageAus(DAT&&DAT.L,g,heute(),stunde());R.zuletzt=EIG;R.paare=EINSCHUB;return R}
@@ -304,7 +305,7 @@ root.AT3AUFTRITT={
  gast:function(o){GA=o||null;VOR=null;return hilfen()},
  zank:function(o){ZK=o||null;return Object.assign(hilfen(),{lage:lageJetzt,topf:function(){return DAT?DAT.topf:null},gast:function(){return!!(GA&&GA.da())}})},eigene:eigene,eigenesLied:function(id){return REP?REP.lied(id,liedSaat()):null},
  gastEnde:function(){var A=Z.auf,t=jetzt();if(VOR&&VOR.auf.gast)VOR=null;if(!A||!A.gast)return false;if(Z.ph==='singen'){Z.tausch=true;abbrechen(t);return true}if(Z.ph==='ende')return true;if(Z.ph==='stimmen'){unterbrich(t);REST=null;NAECHST=t+WIEDER}return false},
- gastNeu:function(){var t=jetzt();VOR=null;if(ZK)ZK.still();if(NAECHST!=null&&(Z.ph==='pause'||Z.ph==='meckern'))NAECHST=t+8000},      // so lange braucht sein erster Satz
+ gastNeu:function(){var t=jetzt();VOR=null;EILIG=5;if(ZK)ZK.still();if(NAECHST!=null&&(Z.ph==='pause'||Z.ph==='meckern'))NAECHST=t+GASTRUHE},      // so lange braucht sein erster Satz
  schweig:function(){if(ZK)ZK.still();STUMM=heute();DOCH=null;if(Z.ph!=='pause')unterbrich(jetzt());REST=null;VOR=null;return true},
  lieder:function(){return(DAT&&DAT.L||[]).slice().sort(function(a,b){return b.nr-a.nr}).map(function(m){return{nr:m.nr,tag:m.tag,art:m.art,lied:GEDICHT[m.id]||null,mal:MAL_[m.id]||0,wer:BAND[m.id]||null}})},
  zustand:function(){return{phase:Z.ph,grund:M.grund,ton:Z.ton,naechst:NAECHST==null?null:NAECHST-jetzt(),meldung:Z.m,titel:Z.lied&&Z.lied.titel,mess:M,bd1:!!DAT,geladen:DA===2,rest:REST&&REST.zeile,auf:Z.auf,trio:!!REP,zahl:ZAHL.slice(),eigene:EIGENE.slice()}},

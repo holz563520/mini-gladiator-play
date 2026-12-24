@@ -22,7 +22,8 @@ var S={};[
 ].forEach(function(z,i){z.split(' ').forEach(function(id){S[id]=i+1})});
 var TEIL='head neck chest belly ls rs lua rua lfa rfa lh rh lt rt lsh rsh lf rf'.split(' '),ART=['cut','stab','break','bruise','wound'];
 function kennt(id){return typeof id==='string'&&Object.prototype.hasOwnProperty.call(S,id)}
-function text(s){return typeof s==='string'?s.slice(0,LANG):''}
+// BG10: Lange Ortsnamen enden am Wort und ohne den Nachsatz hinter dem Komma („Hunter's Lodge, Where Arro“); auch in alten Ständen. Zweimal gekürzt ist wie einmal
+function text(s){if(typeof s!=='string'||s.length<LANG)return typeof s==='string'?s:'';var t=s.slice(0,LANG),i=t.lastIndexOf(', ');if(i>7)return t.slice(0,i);i=s.length>LANG?t.lastIndexOf(' '):0;return i>7?t.slice(0,i):t}
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 // Lesbare Fassung einer Angabe oder null
 function form(b){if(!b||typeof b!=='object'||!kennt(b.id))return null;var t=b.tick;
