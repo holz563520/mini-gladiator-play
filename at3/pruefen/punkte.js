@@ -30,6 +30,8 @@ var G=[
   achte:'Achte darauf, ob Hieb, Stich und Drehschlag Kraft haben, flüssig ineinander übergehen und die Klinge trifft.',dann:'Gladius mit Schild und Langschwert ohne Schild. Mit „Zoom“ kommst du näher heran.'},
  {id:'faeuste',titel:'Deckung und Kopfschlag',schritte:['FS5'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=faust&fs=1',
   achte:'Achte darauf, ob die Fäuste in der Deckung federn und die gerade Faust mit Gewicht ins Ziel geht und sofort zurückkommt.',dann:'Mit „Zoom“ kommst du näher heran.'},
+ {id:'faust-haken',titel:'Haken und Schwinger',schritte:['FS6'],seite:'pruefen/kampf.html',frage:'kampf=faust&fs=1',
+  achte:'Achte darauf, ob der Haken kurz aus der Hüfte kommt, der Schwinger das ganze Gewicht mitnimmt und der Mann nachstolpert, wenn er danebenschlägt.',dann:'Danebenschlagen kommt seltener vor, notfalls „Neuer Kampf“. Mit „Zoom“ kommst du näher heran.'},
  {id:'faust-tief',titel:'Brustschlag, Aufwärtshaken, Tritt',schritte:['FS7'],seite:'pruefen/kampf.html',frage:'kampf=faust&fs=1',
   achte:'Achte darauf, ob er vor dem Brustschlag und dem Aufwärtshaken wirklich abtaucht, der Haken von unten ans Kinn geht und beim Tritt die Hüfte nachschiebt.',dann:'Aufwärtshaken und Tritte kommen seltener als Brustschläge, notfalls „Neuer Kampf“. Mit „Zoom“ kommst du näher heran.'},
  {id:'getroffen',titel:'Der Getroffene im Faustkampf',schritte:['FS8'],frei:'Hier wartet nichts auf dich, erst FS10 schaltet das Prügeln im Spiel ein. Sag aber gern jetzt schon, was dich stört.',seite:'pruefen/kampf.html',frage:'kampf=faust&fs=1',

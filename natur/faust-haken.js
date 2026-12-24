@@ -87,7 +87,7 @@ function forme(S,stufe,li=false,vorbei=false){const k=stufe+(li?20:0)+(vorbei?40
  for(let i=1;i<K.length-1;i++){const[ms,p]=K[i],d=ms-hit,u=ms/hit;let o,T;
   if(d<0){// Der Tölpel reißt die Faust weit zurück und steht früh so da, der Veteran holt kaum aus und erst zuletzt
    const e=1-u**5;T=Math.min(hit*Math.pow(u,1/zw(1,r.verrat,.8)),hit-(hit-ms)*.55);o=setze(p,D,E,{koerper:1+(hol-1)*e,hand:1+(kl(hol,.3,1.2)-1)*e});o.o=[o.o[0]-9*off*u,o.o[1]+9*off*u];
-   /* wer kurz ausholt, lädt die Faust neben den Rippen statt vor dem eigenen Mund */const w=1+(kl(hol,.3,1.2)-1)*e;if(w<1&&p.m[0]<14)o.m[1]+=(o.m[1]<-46?14:5)*Math.min(1,(1-w)*3)}
+   /* wer kurz ausholt, lädt die Faust neben den Rippen statt vor dem eigenen Mund */const w=1+(kl(hol,.3,1.2)-1)*e;if(w<1&&p.m[0]<14)o.m[1]+=(o.m[1]<-56?22:o.m[1]<-46?14:5)*Math.min(1,(1-w)*3)}
   else if(!d){T=hit;o=setze(p,D,E,{koerper:r.kraft,hand:1});o.f[2]=zw(D.f[2],p.f[2],Math.min(1,r.fuss));o.o=[o.o[0]-9*off,o.o[1]+9*off]}
   else if(vorbei){// Nichts hält ihn auf: je weniger er kann, desto weiter reißt es ihn mit
    const v=sanft(d/170),g=zw(r.kraft,zw(1.12,.42,r.s),v);T=hit+d*zw(1,dauer,v);o=setze(p,D,E,{koerper:g,fuesse:zw(1.05,.45,r.s),hand:zw(1,.5,r.s*v)});
