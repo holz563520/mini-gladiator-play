@@ -30,6 +30,12 @@
  "preis": "{n} gold",
  "zaehne": "Teeth",
  "zaehne.zahl": "{n} of 32",
+ "rags.titel": "The Rags remember",
+ "rags.satz": "Four beggars at your gate still owe you one hint. They hear everything. People think they are furniture.",
+ "rags.ja": "Ask them now",
+ "rags.ja.text": "One wrong answer is ruled out. Then they are even with you, and gone.",
+ "rags.nein": "Keep it",
+ "rags.nein.text": "They will still be there for the next riddle.",
  "fehler": "Something went wrong on the way. Nothing was lost. Try again.",
  "abgelehnt": "Too late. The book has moved on."
 }

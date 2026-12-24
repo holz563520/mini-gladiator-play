@@ -13,7 +13,7 @@
 //  {kontakt:'ein Satz', auftritt:['zwei bis vier Sätze'], wieder:['Sätze ab dem zweiten Besuch'], wege:{<weg>:{name, bild:'kampf|tier|karren|raetsel|hart|tausch', bringt, kostet, schritte:{<schritt>:'Name'}, kampf:'Zeile unter FIGHT'}},
 //   gefahr:'{name} loses his head', rettung:{<id>:['Name','Zeile']}, folge:{sieg|kerker|verloren|frist|yield:'Satz'}, zugabe:{<weg>:'Satz'}}
 //  Platzhalter: alles Kleine aus kontakt(z) des Bosses (dort auch art:'knock|letter|bill|night', tage:Frist in Tagen, zug:Charakter 0 bis 15), dazu {name}, {tage}. Fehlt ein Wert, fällt der Satz weg (Regel 9 des Fahrplans).
-//  Dazu seit BO10 (MUSTER sprache/bossquest/zahnlos-en.json), auch freiwillig: brief:{titel, von, zeilen, gruss, name, ps, knopf, nochmal} = ganze Seite vor dem ersten Auftritt, wenn kontakt.art 'letter' ist (dann kontakt.dann = Art
+//  Dazu seit BO10 (MUSTER sprache/bossquest/zahnlos-en.json), auch freiwillig: brief:{titel, von, zeilen, gruss, name, ps, knopf, nochmal, siegel:'knopf' (BO11)} = ganze Seite vor dem ersten Auftritt, wenn kontakt.art 'letter' ist (dann kontakt.dann = Art
 //   des Auftritts) · warnung:[drei kurze Zeilen] = rote Kachel neben der Frist, solange niemand bestimmter in Gefahr ist · grund:{<Kennung aus geht(z)>:'Satz'} · wege.<weg>.zu:{<schritt>:'Satz'} für einen verlorenen freiwilligen Schritt ·
 //   kampfzeile:{<kampf.text>:'Zeile unter FIGHT'} · zugabe:{<zugabe.text>} geht vor <weg> · extra:{<k>:'Satz'} für zugabe.extra:[{k, name, n}] · zettel:'Hinweis auf den Nächsten' · gang:{…} = Bedienung über bossquest/ablauf.js (lädt damit).
 // Bilder: Gesicht = Originalfigur aus 1.0 (daten/beruechtigte.json, beruechtigte.js kaempfer). Kennzeichen und Trophäe malen outside-notorious.js, relics.js und bosses-N.js unverändert; sie laufen hier in einem eigenen
@@ -223,8 +223,11 @@ function nahaufnahme(cv,satz,text,id,ku,fertig){var X=S;X.los=function(){X.nah=1
 
 // ── Brief vor dem ersten Auftritt (BO10: Clawback), später im Buch noch einmal zu lesen (nr = Seite eines Besiegten) ──
 function brief(B){var X=S,id=X.briefVon||M.id,b=BT[id]&&BT[id].brief,p=el('div','brief'),z=el('div','rolle');if(!b){X.seite='auftritt';return auftritt(B)}
- dazu(p,el('p','von',b.von));b.zeilen.forEach(function(s,i){p.appendChild(el('p',i?'':'erst',s))});dazu(p,dazu(el('div','gruss'),dazu(el('div'),el('p','',b.gruss),el('p','name',b.name)),siegelBild()),b.ps?el('p','ps',b.ps):null);z.appendChild(p);
+ dazu(p,el('p','von',b.von));b.zeilen.forEach(function(s,i){p.appendChild(el('p',i?'':'erst',s))});dazu(p,dazu(el('div','gruss'),dazu(el('div'),el('p','',b.gruss),el('p','name',b.name)),b.siegel==='knopf'?knopfBild():siegelBild()),b.ps?el('p','ps',b.ps):null);z.appendChild(p);
  dazu(B,kopf(b.titel),z,dazu(el('div','fuss'),klick(el('button','haupt',X.vomBuch?t('buch'):b.knopf),function(){if(X.vomBuch)return zurueck();X.seite='auftritt';mal()})));if(!X.vomBuch&&O.sprich)O.sprich(b.zeilen.join(' '))}
+// BO11: Crispin siegelt mit einem Knopf
+function knopfBild(){var c=leinwand(48,48,'siegel'),g=c.getContext('2d'),x,y,r;for(y=0;y<48;y++)for(x=0;x<48;x++){r=Math.hypot(x-23.5,y-23.5);if(r<20)R(g,x,y,1,1,r>18.4?'#24140a':r>15?(y<20?'#a98a5c':'#7d5834'):r>13.6?'#4a3220':y<18?'#96764a':'#8a6a40')}
+ [[18,18],[28,18],[18,28],[28,28]].forEach(function(p){R(g,p[0]-1,p[1]-1,4,4,'#24140a')});for(x=0;x<11;x++){R(g,18+x,18+x,2,2,'#e8d9b0');R(g,29-x,18+x,2,2,'#cbb891')}return c}
 function siegelBild(){var c=leinwand(48,48,'siegel'),g=c.getContext('2d'),x,y,r,w;for(y=0;y<48;y++)for(x=0;x<48;x++){w=Math.atan2(y-24,x-24);r=Math.hypot(x-24,y-24)-Math.sin(w*5+1)*1.6-Math.sin(w*3)*1.4;if(r<21)R(g,x,y,1,1,r>19?'#6a0f08':r>16?'#b3261a':r>14.6?'#6a0f08':y<20&&r<14?'#a3241a':'#8e1a0e')}
  [[15,14,15,31],[23,12,23,33],[31,14,31,31]].forEach(function(l,i){for(y=l[1];y<l[3];y++)R(g,l[0]+Math.round((y-22)*(i-1)*-.12),y,3,1,y%7?'#5a0a05':'#d9604a')});return c}      // drei Krallen
 
@@ -288,12 +291,14 @@ function tafel(){if(TAFEL||!TX)return;var T=root.L4MISSION;if(!T||!T.art){TAFEL=
  T.art({id:'debt-book',gruppe:'schulden',gruppenName:t('tafel.gruppe'),knopf:t('tafel.auf'),still:true,name:function(){return t('buch')},text:function(){return M&&M.st===0&&!M.ende?t('tafel.warte',{n:M.fertig.length}):M&&M.nr!=null&&NAMEN[M.id]&&M.st!==1?NAMEN[M.id].name:''},
   bereit:function(){var l=lage(M);return{ja:!!l,rot:l&&l.rot,warum:M&&M.st===0&&!M.ende?'':l?l.text:''}},oeffne:function(){return auf('').then(function(ok){return{ok:!!ok}})}})}
 // Tagesbericht: höchstens zwei Zeilen und der Knopf, nur im Bericht von gestern
-function bericht(R){if(AUS||!M||!TX||!R||heute()-R.t>1||M.st<1||M.st>4)return'';var n={name:kurz(name(M.id)),zeit:dauer(M.rest||0)},L=[M.st===1?t('bericht.kontakt'):t('bericht.offen',n)];if(M.gefahr&&M.st>1)L.push(t('bericht.gefahr',{opfer:M.gefahr.name,zeit:dauer(M.gefahr.rest||0)}));
+function bericht(R){if(AUS||!M||!TX||!R||heute()-R.t>1)return'';var bt=root.L4BETTLER&&root.L4BETTLER.bericht(M);if(bt)return'<p class="lb2z">'+bt.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>';if(M.st<1||M.st>4)return'';var n={name:kurz(name(M.id)),zeit:dauer(M.rest||0)},L=[M.st===1?t('bericht.kontakt'):t('bericht.offen',n)];if(M.gefahr&&M.st>1)L.push(t('bericht.gefahr',{opfer:M.gefahr.name,zeit:dauer(M.gefahr.rest||0)}));
  return'<h4>'+t('buch')+'</h4>'+L.map(function(s){return'<p class="lb2z">'+s.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>'}).join('')+'<p class="lb2z"><button class="knopf klein" data-sb-auf style="min-height:44px">'+t('bericht.auf')+'</button></p>'}
 D.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-sb-auf]');if(!b)return;if(root.AT3BERICHT)root.AT3BERICHT.zu();auf('')});
 
 // Neue Meldung des Quest-Kerns (Ereignis at3:bossquest)
-function meld(d,o){if(o)O=o;if(AUS)return;M=d;if(d&&d.gefahr)OPFER={pid:d.gefahr.pid,name:d.gefahr.name};if(!d){karteZu();if(S)zu();return}TICK=d.tag*TAG;bereit().then(function(){tafel();if(d.fertig.length)gang();if(S){antwort();if(S)mal()}else schauen()}).catch(function(e){console.warn('BO3:',e)})}
+// BO11: Bettler vor dem Tor (daten.tor), geladen erst, wenn dort jemand sitzt
+var TOR=null;function tor(d){if(!TOR&&!(d&&d.tor)||!O)return;TOR=TOR||O.skript('bossquest/bettler-tor.js','L4BETTLER');TOR.then(function(){if(root.L4BETTLER)root.L4BETTLER.meld(M,O)}).catch(function(e){TOR=null;console.warn('BO11:',e)})}
+function meld(d,o){if(o)O=o;if(AUS)return;M=d;tor(d);if(d&&d.gefahr)OPFER={pid:d.gefahr.pid,name:d.gefahr.name};if(!d){karteZu();if(S)zu();return}TICK=d.tag*TAG;bereit().then(function(){tafel();if(d.fertig.length)gang();if(S){antwort();if(S)mal()}else schauen()}).catch(function(e){console.warn('BO3:',e)})}
 D.addEventListener('visibilitychange',function(){if(!D.hidden&&M)schauen()});
 API._={CSS:CSS,el:el,dazu:dazu,leinwand:leinwand,zeichen:zeichen,bildchen:bildchen,kontaktBild:kontaktBild,bossStand:bossStand,mannStand:mannStand,ortName:ortName,name:name,kurz:kurz,fuell:fuell,heute:heute,ku:function(d){return KU[auftrittArt(d)]},meldung:function(){return M},rein:function(){if(!S)for(var k in STAND){STAND[k].width=STAND[k].height=0;delete STAND[k]}}};
 API.meld=meld;API.auf=auf;API.zu=zu;API.hilf=function(h){for(var k in h)HILF[k]=h[k];if(S)mal()};API.bericht=bericht;API.mess=mess;API.kontaktBild=kontaktBild;API.zustand=function(){return{seite:S?S.seite:'',karte:K&&!K.hidden?K.dataset.was:'',wartet:!!(S&&S.wartet)}};

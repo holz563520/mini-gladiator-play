@@ -7,15 +7,19 @@
 var ohneTutorials=function(d){d.spiel.l4t=['erste-schritte','sklavenmarkt'];if(d.spiel.l4u){delete d.spiel.l4u['kh-intro'];delete d.spiel.l4u['th-intro']}};
 var G=[
 {name:'Das hält andere Schritte auf',punkte:[
- {id:'odo',titel:'Boss Odo',schritte:['BO0','BO1','BO2','BO3','BO4a','BO4b','BO10'],halt:'Darauf warten die neun nächsten Bosse (BO11 bis BO19).',stand:'tag',
+ {id:'odo',titel:'Boss Odo',schritte:['BO0','BO1','BO2','BO3','BO4a','BO4b','BO10'],frei:'Diesen Punkt hast du am 24.12. als Muster für die nächsten Bosse freigegeben. Du kannst ihn hier noch einmal spielen.',stand:'tag',
   achte:'Spiel Odo einmal durch und achte darauf, ob du bei jedem Schritt weißt, was zu tun ist, und ob die Texte lustig sind.',dann:'Antworte auf den Brief, dann such dir im Schuldenbuch einen der drei Wege aus.',selbst:'Missionstafel am Tor, „The Debt Book“, „Send for the next one“.',
   los:function(H,W){return H.bis(function(){return H.kern().zustand.bossquest&&W.AT3SCHULDENBUCH}).then(function(){H.kern().befehl('bqRuf',{q:H.kern().zustand.bossquest.q});return H.bis(function(){return W.AT3SCHULDENBUCH.zustand().karte==='kontakt'},60)})}},
  {id:'blasen',titel:'Neue Sprechblasen',schritte:['SPR1'],halt:'Darauf warten die neuen Blasen in Tutorials, Rufen und Gesprächen (ab SPR3a).',seite:'sprechblase-probe.html',
   achte:'Schau, ob du jede Blase gut lesen kannst, ob der Zipfel am Sprecher bleibt und ob es beim Wischen ruckelt.',dann:'Die Vorführung läuft von selbst. ☰ links oben öffnet Tonlagen, Nacht und Kamerafahrt.',selbst:'☰ antippen, dann „Vorführung“.',
   los:function(H,W,D){return H.bis(function(){var l=D.getElementById('laden');return W.L4BLASE&&(!l||!l.getClientRects().length)},120).then(function(){return H.w(600)}).then(function(){D.getElementById('los').click()})}},
- {id:'weltkarte',titel:'Neue Weltkarte',schritte:['GK18','GK19','GK20','GK21','GK22','GK24','GK30b','GK33','GK34','GK40','GK41','GK42','GK43','GK44','GK45','GK46','GK47','GK48','GK49','GK50','GK51','GK52','GK53a','GK53b','GK54','GK55','GK56'],halt:'Mit deinem „Passt“ darf sie für alle eingeschaltet werden (GK53b).',stand:'tag',frage:'gk=1',
+ {id:'weltkarte',titel:'Neue Weltkarte',schritte:['GK18','GK19','GK20','GK21','GK22','GK24','GK30b','GK33','GK34','GK40','GK41','GK42','GK43','GK44','GK45','GK46','GK47','GK48','GK49','GK50','GK51','GK52','GK53a','GK53b','GK54','GK55','GK56','GK57'],halt:'Mit deinem „Passt“ darf sie für alle eingeschaltet werden (GK53b).',stand:'tag',frage:'gk=1',
   achte:'Wisch und zoome vom Globus bis ins Gras und achte darauf, ob es flüssig läuft, das Handy kühl bleibt und du dich zurechtfindest.',dann:'Tipp auf ein Land, dann „Who rules“. „Find“ sucht Orte.',selbst:'☰, dann die Weltkarte.',
   los:function(H){return H.welt().then(function(){return H.w(2500)})}},
+ {id:'crispin',titel:'Boss Crispin',schritte:['BO11'],halt:'Der zweite Boss, gebaut nach dem Muster Odo.',stand:'tag',
+  achte:'Rate einmal falsch und einmal richtig und achte darauf, ob das Rätsel Spaß macht und ob dir die Bettler links vom Tor gefallen (antippen!).',dann:'Lies den Brief, dann such dir im Schuldenbuch einen der drei Wege aus.',selbst:'Missionstafel am Tor, „The Debt Book“, „Send for the next one“.',
+  vor:function(d){var b=d.kern.bq;b.nr=1;b.id='bettelkoenig';b.fertig=[{id:'zahnlos',tag:0,weg:'straight'}];b.orte=['steppe','quarry']},
+  los:function(H,W){return H.bis(function(){return H.kern().zustand.bossquest&&W.AT3SCHULDENBUCH}).then(function(){H.kern().befehl('bqRuf',{q:H.kern().zustand.bossquest.q});return H.bis(function(){return W.AT3SCHULDENBUCH.zustand().karte==='kontakt'},60)})}},
  {id:'stuerze',titel:'Hinfallen mit Gewicht',schritte:['FS11'],halt:'Darauf warten alle weiteren Stürze (FS12 bis FS15) und der Boxkampf.',seite:'pruefen/kampf.html',frage:'kampf=sturz&fs=1',
   achte:'Achte darauf, ob ein Getroffener schwer und natürlich nach hinten fällt: erst langsam, dann schnell, mit nachschlagenden Beinen.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
  {id:'schwerter',titel:'Neue Schwertschläge',schritte:['FS20'],halt:'Darauf warten die Schläge aller anderen Waffen (FS21 bis FS26).',seite:'pruefen/kampf.html',frage:'kampf=schwert&fs=1',

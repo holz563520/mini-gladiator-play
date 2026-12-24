@@ -1,0 +1,205 @@
+{
+ "_info": "BO11 Crispin the Beggar King, nach dem Muster zahnlos-en.json. Crispin spricht im Koenigsplural (We, Us, Our) und bittet immer um Kleingeld. Er zeigt sich nie selbst vor dem Raetsel: Das Gesicht im Buch ist sein amtliches Portraet. tor = Sprueche der Bettler vor dem Tor (bossquest/bettler-tor.js): stumm, solange niemand weiss, was los ist, alle = mit Crispin darunter, treu = die vier, die nach dem Kronenweg bleiben. Platzhalter: {mann}, {tage}, {name}, {gold}. Vorschlaege (Regel 11).",
+ "kontakt": "A letter, written on the back of your own receipt. The five at the gate are not looking at you. All five.",
+ "brief": {
+  "titel": "A royal letter",
+  "von": "On the back of a receipt. Yours.",
+  "siegel": "knopf",
+  "zeilen": [
+   "You fed my subjects. That makes you a taxpayer.",
+   "I have bought a tenth of your debt. One thousand gold, in small coins, from people who had none. The rate is everything.",
+   "I am sitting right in front of you. Guess."
+  ],
+  "gruss": "Graciously,",
+  "name": "C., King",
+  "ps": "P.S. The official portrait is enclosed. I washed for it. It will not help you.",
+  "knopf": "Look at the portrait",
+  "nochmal": "The King's letter"
+ },
+ "auftritt": [
+  "This is Our official portrait. You will not find that man at your gate. We rub Ourselves with ash.",
+  "Five beggars, one King. Touch the wrong one and Our Rags will want a word with {mann}. And his purse.",
+  "We are poor in a way you cannot afford.",
+  "You have {tage}. And you would not happen to have any change?"
+ ],
+ "wieder": [
+  "The King has returned. He never left. That is rather the point.",
+  "We have moved seats. New faces, same thousand. {tage}.",
+  "Our last visit cost you a fight. This one costs you a coin. We accept both."
+ ],
+ "warnung": ["Guess wrong, and", "they beat your man", "or 15 gold, or his purse"],
+ "wege": {
+  "crown": {
+   "name": "Steal the crown",
+   "bild": "tausch",
+   "bringt": "A duel. Four beggars owe you one hint.",
+   "kostet": "Guess wrong and your man pays. New guess tomorrow.",
+   "schritte": {"taxmen": "Rob the taxmen", "riddle": "Who is the King?", "theft": "Take his crown"},
+   "zu": {"taxmen": "The taxmen got away"},
+   "kampf": "One on one with Crispin"
+  },
+  "expose": {
+   "name": "Shout his name",
+   "bild": "raetsel",
+   "bringt": "80 gold, straight from his bowl.",
+   "kostet": "3 of yours against 5, in two waves.",
+   "schritte": {"taxmen": "Rob the taxmen", "riddle": "Who is the King?"},
+   "zu": {"taxmen": "The taxmen got away"},
+   "kampf": "Crispin and four Rags, in two waves"
+  },
+  "straight": {
+   "name": "Beat them all",
+   "bild": "hart",
+   "bringt": "80 gold and no thinking.",
+   "kostet": "3 against 6. Someone writes it down.",
+   "schritte": {},
+   "kampf": "Crispin and five Rags, in two waves"
+  }
+ },
+ "kampfzeile": {
+  "duell": "One on one with Crispin",
+  "duellOhne": "One on one. He hits 15% harder and guards 25% worse.",
+  "wellen": "Crispin and four Rags, in two waves",
+  "wellenMatt": "Crispin and four Rags. Two of them limp.",
+  "wellenOhne": "Two of yours. Crispin, furious, and two Rags.",
+  "alle": "Crispin and five Rags, in two waves",
+  "alleMatt": "Crispin and five Rags. Two of them limp.",
+  "alleOhne": "Two of yours. Crispin, furious, and three Rags."
+ },
+ "folge": {
+  "sieg": "We abdicate. Do you have any change?",
+  "kerker": "He was already in your cells, collecting tax from the rats. The paper was in his bowl.",
+  "verloren": "A splendid coronation. The paper stays with Us. So does that sandal.",
+  "frist": "You never guessed. We are touched. We are also still your creditor.",
+  "yield": "A wise subject. Kindly walk backwards."
+ },
+ "zugabe": {
+  "crown": "Four beggars stay at your gate. They never liked him. They owe you one hint, for a riddle of your choice.",
+  "expose": "{gold} gold in the royal bowl. The buttons were not counted.",
+  "straight": "{gold} gold from six bowls. Five of them were not his."
+ },
+ "zettel": "You owe for the drinks as well. You just don't know it yet.",
+ "tor": {
+  "stumm": [
+   "Don't mind me. I'm early.",
+   "Nice gate. Is it open often?",
+   "I'm not waiting for anybody. The others will tell you the same.",
+   "Is this seat taken? It will be.",
+   "They said it was a good spot. I can't say who.",
+   "I had a house once. It had a gate like this. On the other side.",
+   "Tomorrow there'll be less room. That's all I know.",
+   "You look like a man with a debt. No reason."
+  ],
+  "alle": [
+   "I am not him. He told me to say that.",
+   "We all pay him. One third of nothing.",
+   "Look at the hands. Not mine. Mine are cold.",
+   "The King? Never heard of him. He is a very handsome man.",
+   "If you hit me, hit me on the left. The right is already done.",
+   "He has a crown. It still smells of soup."
+  ],
+  "treu": [
+   "No King, no tax. I don't know what to do with my nothing.",
+   "We owe you one. We wrote it down. None of us can write.",
+   "When you're stuck, ask. People tell beggars everything. They think we're furniture.",
+   "We held an election. Nobody won. It was lovely."
+  ],
+  "bericht": [
+   "A beggar sat down at the gate.",
+   "Two beggars at the gate. Yesterday there was one.",
+   "Three beggars at the gate. They do not talk to each other.",
+   "Four beggars at the gate. The fourth brought a cushion.",
+   "Five beggars at the gate. They have stopped arriving. That is worse."
+  ]
+ },
+ "gang": {
+  "raetsel": {
+   "titel": "Who goes to the gate?",
+   "satz": "One man walks up to the five and lays a hand on a shoulder. If it is the wrong shoulder, he is the one standing there.",
+   "los": "Send him to the gate",
+   "sieg": ["Found him", "He stopped begging in the middle of a word. Around him, four people quietly moved their bowls."],
+   "morgen": ["Not today", "The Rags are changing seats. They do it with their backs to you. Come back tomorrow and guess again."],
+   "falsch": {
+    "titel": "Wrong shoulder",
+    "gold": 15,
+    "satz": "It was a real beggar. He was nice, too. Now {name} is standing in a circle of Rags, and the circle is getting smaller.",
+    "wahl": {
+     "pay": ["Fill the bowl", "They let him go. They even say thank you."],
+     "run": ["Drop the purse and run", "Up to 25 gold stays behind. Never more than you have."],
+     "stay": ["He keeps the purse", "No gold. They beat him down to 45% health."]
+    },
+    "geschuetzt": "Under your seal. He is not to be broken for a purse.",
+    "danach": {
+     "pay": ["Paid", "15 gold in the bowl. {name} got a blessing for it. It sounded like a receipt."],
+     "run": ["He ran", "{name} is home, out of breath and out of money. He says he was never there."],
+     "stay": ["He kept it", "{name} came home with the purse in his teeth. That is where they could not reach."]
+    }
+   }
+  },
+  "schritt": {
+   "taxmen": {
+    "titel": "The royal taxmen",
+    "satz": "At night his taxmen walk the alley and collect one third of nothing. Somehow the bag is heavy. The list in it says who the King is not.",
+    "satzErsatz": "His taxmen are out tonight, collecting one third of nothing. Somehow the bag is heavy. The list in it says who the King is not.",
+    "gegner": "Two taxmen and a man with a bag",
+    "los": "Audit them",
+    "wahl": {
+     "rob": ["Rob them", "{gold} gold and one hint. They live, and limp at the fight."],
+     "kill": ["Kill them", "{gold} gold and one hint. They miss the fight. Crispin is furious. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "The royal taxmen",
+     "laedt": "Somebody in the dark is counting buttons …",
+     "gegner": {"wachen": "The taxmen", "alle": "The rest"},
+     "rueckfrage": "Everyone who can walk goes home and drags the rest along. The taxmen will put it down as a donation.",
+     "aus": {
+      "sieg": ["Tax return", ["The bag bursts. Coins, buttons, and one glass eye that nobody claims.", "“You will get a receipt,” says the one on the ground. He means it."]],
+      "verloren": ["Taxed", ["Your men are carried home. Each of them has a receipt pinned to his chest.", "They took one third of everything. They were very exact about the teeth."]],
+      "rueckzug": ["Called off", ["You left quickly. The taxmen call it avoidance."]]
+     }
+    },
+    "sieg": {
+     "rob": ["Refunded", "{gold} gold, and the list. One name on it pays more tax than a King would. That one is not him."],
+     "kill": ["Tax free", "{gold} gold, and the list with one name crossed out. By morning the beggars know. So does he."]
+    },
+    "verloren": ["They got away", "The bag is gone, and so is the list. You can still guess without it."]
+   },
+   "theft": {
+    "titel": "Who takes the crown?",
+    "satz": "It is a tin pot, and it is on his head. This calls for light fingers. The lightest are at the top.",
+    "los": "Send him, quietly",
+    "titel2": "The crown",
+    "danach": [
+     "{name} dropped a coin into the bowl. The King bowed. {name} came back with a pot.",
+     "There was still soup in it.",
+     "A king without a crown must do his own hitting. The Rags have the day off."
+    ],
+    "schon": "The pot is on your shelf. It still smells of soup.",
+    "schonlos": "Go and face him"
+   }
+  },
+  "kampf": {
+   "titel": {"duell": "One on one", "duellOhne": "One on one, and furious", "wellen": "The whole court", "wellenMatt": "The whole court, limping", "wellenOhne": "What is left of the court", "alle": "Everybody, in two helpings", "alleMatt": "Everybody, some of them limping", "alleOhne": "Everybody who is left"},
+   "satz": {
+    "duell": "After closing time, between the empty stalls. He keeps reaching for a crown that is not there.",
+    "duellOhne": "Two of his taxmen are dead. He says We and means it. He hits 15% harder and guards 25% worse.",
+    "wellen": "You shout his name. Three Rags get up. When they lie down again, he comes with one more.",
+    "wellenMatt": "You shout his name. Three Rags get up, two of them slowly. Then he comes, with one more.",
+    "wellenOhne": "Only two Rags get up for him. He looks around for the others. Then he looks at you.",
+    "alle": "No questions. Four beggars get up, then two more. One of the six is a King. You will know him when he hits back.",
+    "alleMatt": "No questions. Four beggars get up, two of them slowly. Then two more. One is a King.",
+    "alleOhne": "Three beggars get up. Then the King, who has just learned the word orphan and is using it on you."
+   },
+   "gegner": {"duell": "Crispin", "duellOhne": "Crispin, furious", "wellen": "3 Rags, then Crispin and 1 more", "wellenMatt": "3 Rags, then Crispin and 1 more", "wellenOhne": "2 Rags, then furious Crispin", "alle": "4 Rags, then Crispin and 1 more", "alleMatt": "4 Rags, then Crispin and 1 more", "alleOhne": "3 Rags, then furious Crispin"},
+   "worte": {
+    "laedt": "The King is being helped to his feet. It takes a while. It is a ceremony …",
+    "rueckfrage": "Home, everyone. It counts as a defeat. The King will call it a parade.",
+    "aus": {
+     "sieg": ["The King is down", ["Crispin lies on the cobbles and holds out his hand. Out of habit.", "“We did not fall,” says Crispin. “The ground was granted an audience.”"]],
+     "verloren": ["Long live the King", ["Your men are carried home. Somebody has put a coin on each of them. One third is missing.", "The King thanks you for the coronation and asks for the sandals."]],
+     "rueckzug": ["Called off", ["You left in good order. The King waved. He was still holding the bowl."]]
+    }
+   }
+  }
+ }
+}

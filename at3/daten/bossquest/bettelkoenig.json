@@ -1,0 +1,8 @@
+{"format": 1, "hinweis": "BO11 Crispin the Beggar King (bossquest/bettelkoenig.js). Alle Zahlen sind Vorschlaege (Regel 11), gemessen mit tools/bo11-messen.cjs. vorlauf = so viele Tage kommt je ein Bettler dazu, dann der Brief. frist = Tage ab offener Seite. crispin = Grundwert je Kampf. rags = seine Leute im Kampf, die ersten zwei sind die Steuereintreiber. gasse = Ueberfall auf die Steuereintreiber. gold: gasse ausgeraubt, gasseHart getoetet, schale = Zugabe, frei = in die Schale nach falschem Raten, beutel = was beim Weglaufen liegen bleibt. pruegel = Gesundheit danach hoechstens. rechnung = Grundwert eines gleich grossen Arena-Trupps, der gleich schwer waere (Wort zur Siegchance).",
+ "frist": 7, "vorlauf": 5,
+ "crispin": {"duell": 70, "rasend": 66, "wellen": 72, "alle": 64},
+ "rags": {"stufe": 0, "eintreiber": 2, "namen": ["Nine Tenths", "Withheld", "Rag Moll", "Rag Pete", "Rag Finn"], "waffen": ["club", "dagger", "club", "dagger", "club"]},
+ "gasse": {"trupp": 3, "bande": 3, "stufe": 0, "namen": ["Nine Tenths", "Withheld", "Bagman Bert"], "waffen": ["club", "dagger", "club"]},
+ "gold": {"gasse": 60, "gasseHart": 140, "schale": 80, "frei": 15, "beutel": 25},
+ "pruegel": 45,
+ "rechnung": {"duell": 37, "duellOhne": 35, "wellen": 28, "wellenMatt": 27, "wellenOhne": 30, "alle": 35, "alleMatt": 34, "alleOhne": 35, "gasse": 17}}

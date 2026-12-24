@@ -1,10 +1,14 @@
 // WAS DIE DATEI TUT: Bedienung der Boss-Quests zwischen Schuldenbuch und Kampf (AT3 Schritt BO10, BOSSE_FAHRPLAN.md; window.AT3BOSSGANG). Für ALLE zehn Bosse, hier steht nichts über Odo. MUSTER: BO11 bis BO19 brauchen nur
 // ihre Regeln (bossquest/<id>.js) und Texte (Feld gang in sprache/bossquest/<id>-en.json).
-// Geladen von ludus/schuldenbuch.js, sobald ein Boss Texte unter gang hat. an(O, SB) meldet sich dort als hilf({schritt, kampf}) an. Die Rätsel schließt der erste Boss mit Rätsel an (BO11).
+// Geladen von ludus/schuldenbuch.js, sobald ein Boss Texte unter gang hat. an(O, SB) meldet sich dort als hilf({schritt, kampf}) an. Seit BO11 auch raetsel(d, schritt).
 //  schritt(d, weg, s)  s.form (aus dem Schritt des Bosses, form(z)) sagt, was zu tun ist:
 //     art 'hunde'   einen eigenen Hund wählen (form.hunde), Kampf über bosstier.js, dann bqTat; verloren = der Weg ist zu
 //     art 'tat'     einen Mann wählen, danach wird erzählt (Texte danach), dann bqTat. form.schon = es ist schon geschehen, keiner muss los
 //     sonst         Aufstellung und Kampf unter Menschen (bosskampf.js) auf s.ort, form.strasse = auf der Straße. form.wahl:[{id, gold, hart}] = vorher entscheiden (ausrauben oder töten). Ausgeraubte sterben im Kampf nicht.
+//  raetsel(d, s)  (BO11, für BO14, BO15, BO17 bis BO19 fertig) Mit gang.raetsel.titel erst den Mann wählen, der hingeht, dann die Tafel ludus/raetsel-tafel.js; richtig = gang.raetsel.sieg, falsch = die Frage gang.raetsel.falsch (bqFalsch).
+//     Wer das Fenster zumacht, bekommt die Frage beim nächsten Go wieder. Heute schon falsch geraten: gang.raetsel.morgen. Wer Crispins Bettler am Tor hat (faden.bettler), wird vorher gefragt, ob sie helfen sollen (bqHilfe).
+//     Köpfe im Rätsel: KOPF[Art], für Bettler bossquest/bettler-tor.js. Ohne gang.raetsel gilt: raten, richtig weiter, falsch Weg zu.
+//     art 'tat' mit form.rang:[pid] = diese Leute stehen oben, der erste ist vorgewählt.
 //  kampf(d)  Aufstellung, bqKampf, auf die Antwort warten (dort entstehen die Geschützten neu), Kampf ansehen oder nur Ergebnis, bei form.arzt und Liegenden die Frage nach dem Zahnarzt (wahl.arzt), dann bqErgebnis. Die Folge zeigt das Buch.
 //  Freiwillige Felder der Kampfform: basis (Grundwert eines gleich schweren Arena-Trupps, für das Wort zur Siegchance), text (Schlüssel für Titel, Satz und Gegner), hinweis (Schlüssel für eine Warnung), arzt:{gold}.
 // TEXTE gang: {schritt:{<id>:{titel, satz, gegner, los, wahl:{<id>:[Name, Zeile]}, worte (geht an den Kampf), sieg, verloren:[Titel, Satz] oder je Wahl, danach:[Sätze], titel2, schon, schonlos}},
@@ -34,7 +38,7 @@ function t(k,w){var s=TX&&TX[k]!=null?TX[k]:k;return _.fuell(s,w)||''}
 function f1(s,w){return s?_.fuell(s,w)||'':''}
 function G(d){return SB.eigen(d).gang||{}}
 var el,dazu;
-API.an=function(o,sb){O=o;SB=sb;_=sb._;el=_.el;dazu=_.dazu;SB.hilf({schritt:function(d,w,s){los(d,function(){return schritt(d,w,s)})},kampf:function(d){los(d,function(){return kampf(d)})}});return texte()};
+API.an=function(o,sb){O=o;SB=sb;_=sb._;el=_.el;dazu=_.dazu;SB.hilf({schritt:function(d,w,s){los(d,function(){return schritt(d,w,s)})},kampf:function(d){los(d,function(){return kampf(d)})},raetsel:function(d,s){los(d,function(){return raetsel(d,s)})}});return texte()};
 function texte(){return TX?Promise.resolve():O.json('sprache/bossablauf-en.json').then(function(j){TX=j})}
 function los(d,f){if(S)return;S={d:d,sel:[],dat:{},halt:0};var X=S;O.pause();texte().then(f).catch(function(e){if(e&&e.zurueck)return;console.warn('BO10:',e);if(S===X&&X.F)return meldung(['',t('fehler')])}).then(function(){if(S===X)ende()})}
 function ende(){var X=S;if(!X)return;S=null;if(X.F){leeren(X.F);X.F.remove();D.removeEventListener('keydown',taste,true)}if(HK){HK.terminate();HK=null}_.rein();O.weiter()}
@@ -71,9 +75,10 @@ function kader(){var GL=O.glad(),L=[],k,p;return O.skript('fremdarena.js','AT3FR
 function person(id){var X=S;return X.dat[id]?Promise.resolve(X.dat[id]):O.kern().glaDaten({person:id}).then(function(r){if(r&&r.g)X.dat[id]=r;return r&&r.g?r:null})}
 // Aufstellung → {kader:[{pid, g, her, geb}], sehen, wahl}. o = {titel, satz, gegner, los, max, wahl, warnung, basis, einfach (nur wählen, kein Kampf)}
 function aufstellung(d,o){var X=S,C=null,L=[],wahl=o.wahl?o.wahl[0]:null;X.sel=[];
- return Promise.all([kader(),O.skript('kampfchance.js','AT3CHANCE').then(function(){C=root.AT3CHANCE},function(){})]).then(function(r){if(S!==X)throw zurueckFehler();L=r[0];return Promise.all(L.filter(function(m){return !m.grund}).slice(0,60).map(function(m){return person(m.id).then(function(p){m.g=p&&p.g;m.st=0;
+ return Promise.all([kader(),O.skript('kampfchance.js','AT3CHANCE').then(function(){C=root.AT3CHANCE},function(){})]).then(function(r){if(S!==X)throw zurueckFehler();L=r[0];if(o.rang)L.forEach(function(m){if(o.rang.indexOf(m.id)>=0&&m.grund===t('grund.arbeit'))m.grund=''});      // angestellte Taschendiebe sind „busy“, genau dafür
+ return Promise.all(L.filter(function(m){return !m.grund}).slice(0,60).map(function(m){return person(m.id).then(function(p){m.g=p&&p.g;m.st=0;
    var u=(O.glad().per[m.id]||{}).u||0;m.u=u;if(m.g&&C&&C.staerke&&!C.schaetze([{g:m.g,id:m.id,u:u}],2).unbekannt)m.st=C.staerke(m.g)})}))}).then(function(){if(S!==X)throw zurueckFehler();
-  L.sort(function(a,b){return(a.grund?1:0)-(b.grund?1:0)||b.st-a.st||a.id-b.id});var frei=L.filter(function(m){return !m.grund&&m.g});if(!o.einfach)X.sel=frei.slice(0,o.max).map(function(m){return m.id});
+  var RG=o.rang||[],rg=function(m){var i=RG.indexOf(m.id);return i<0?99:i};L.sort(function(a,b){return(a.grund?1:0)-(b.grund?1:0)||rg(a)-rg(b)||b.st-a.st||a.id-b.id});var frei=L.filter(function(m){return !m.grund&&m.g});if(!o.einfach||RG.length)X.sel=frei.slice(0,o.max).map(function(m){return m.id});
   return new Promise(function(ja,nein){var schutz=d.schutz&&d.schutz.leute||[],y=0;
    function gewaehlt(){return X.sel.map(function(id){return L.filter(function(m){return m.id===id})[0]})}
    function mal(){var B=seite(),r=el('div','rolle'),g=el('div','leute'),M=gewaehlt(),c=!o.einfach&&chance(C,M.map(function(m){return{g:m.g,id:m.id,u:m.u}}),o.basis,o.max),duo,fuss=el('div','fuss');
@@ -120,7 +125,7 @@ function eigene(id){return S.dat[id]||null}
 // ── Schritt im Buch ──
 function schritt(d,w,s){var x=(G(d).schritt||{})[s.id]||{},f=s.form;if(!f)throw new Error('no form '+s.id);
  if(f.art==='tat'){if(f.schon)return meldung([x.titel2||x.titel,x.schon],{szene:'night',kopf:x.titel2||x.titel,knopf:x.schonlos||t('weiter')}).then(function(){return schicke('bqTat',{tat:s.id,daten:{ok:1}})}).then(zumBuch);
-  return aufstellung(d,{titel:x.titel,satz:x.satz,los:x.los,max:1,einfach:1,szene:'night'}).then(function(r){var p=r.kader[0],n=rufname(p.g.name);return schicke('bqTat',{tat:s.id,daten:{ok:1,pid:p.pid}}).then(function(){return meldung([x.titel2||x.titel].concat(x.danach.map(function(z){return f1(z,{name:n})})),{szene:'night',kopf:x.titel2||x.titel})})}).then(zumBuch)}
+  return aufstellung(d,{titel:x.titel,satz:x.satz,los:x.los,max:1,einfach:1,rang:f.rang,szene:'night'}).then(function(r){var p=r.kader[0],n=rufname(p.g.name);return schicke('bqTat',{tat:s.id,daten:{ok:1,pid:p.pid}}).then(function(){return meldung([x.titel2||x.titel].concat(x.danach.map(function(z){return f1(z,{name:n})})),{szene:'night',kopf:x.titel2||x.titel})})}).then(zumBuch)}
  return lib(f).then(function(A){var BK=root.AT3BOSSKAMPF;
   if(f.art==='hunde')return hundWahl(d,s,x).then(function(r){warten(t('laedt'));return A.auftrag({id:'bq:'+d.q+':'+s.id,form:{art:'hunde',sie:f.sie},tiere:{hunde:[r.hund]},platz:BK.platz(s.ort,{uhr:tick()}),worte:x.worte}).then(function(a){return fechte(A,a,r.sehen)}).then(function(e){
     return schicke('bqTat',{tat:s.id,ort:s.ort.id,daten:A.tat(e)}).then(function(){return meldung(e.sieger===0?x.sieg:x.verloren)})})}).then(zumBuch);
@@ -128,6 +133,24 @@ function schritt(d,w,s){var x=(G(d).schritt||{})[s.id]||{},f=s.form;if(!f)throw 
    return A.auftrag({id:'bq:'+d.q+':'+s.id+':'+s.ort.id,form:f,kader:r.kader,per:eigene,platz:BK.platz(s.ort,{uhr:tick(),strasse:f.strasse}),welt:welt(),worte:x.worte}).then(function(a){if(r.wahl&&!r.wahl.hart)a.boss.schonen=a.boss.schonen.concat(a.spec.red.map(function(u){return u.key}));return fechte(A,a,r.sehen).then(function(e){
      var b=A.befehl(a,e,{q:d.q,k:1}),ok=e.sieger===0?1:0,wt=r.wahl?{wahl:r.wahl.id}:{};if(ok&&r.wahl&&r.wahl.hart)wt.hart=1;return schicke('bqTat',{tat:s.id,ort:s.ort.id,daten:Object.assign({ok:ok},wt),kampf:{sieger:b.sieger,einheiten:b.einheiten,wk:b.wk}}).then(function(){
       var T=ok?r.wahl&&!Array.isArray(x.sieg)?x.sieg[r.wahl.id]:x.sieg:x.verloren;return meldung([T[0],f1(T[1],{gold:r.wahl&&r.wahl.gold})])})})})}).then(zumBuch)})}
+
+// ── Rätsel (BO11) ──
+var KOPF={bettler:function(){return O.skript('bossquest/bettler-tor.js','L4BETTLER').then(function(){return root.L4BETTLER?function(id){return root.L4BETTLER.kopf(id)}:null},function(){return null})}};
+function raetsel(d,s){var g=G(d).raetsel||{},R=d.rstand||{},X=S;
+ if(R.offen)return falsch(d,g,R.offen);if(R.morgen)return meldung(g.morgen||['',t('fehler')]).then(zumBuch);if(!d.raetsel)throw new Error('no puzzle');
+ return hilfe(d).then(function(n){d=n;return g.titel?aufstellung(d,{titel:g.titel,satz:g.satz,los:g.los,max:1,einfach:1,szene:'knock'}).then(function(r){return r.kader[0]}):null}).then(function(m){warten(t('laedt'));
+  return O.skript('ludus/raetsel-tafel.js','L4RAETSEL').then(function(){return KOPF[d.raetsel.art]?KOPF[d.raetsel.art]():null}).then(function(bild){if(S!==X)throw zurueckFehler();if(X.F)X.F.hidden=true;
+   return root.L4RAETSEL.zeige({raetsel:d.raetsel,bild:bild,pruefe:function(a){var w={antwort:a};if(m)w.pid=m.pid;return schicke('bqRaetsel',w).then(function(){return true},function(e){if(/^refused wrong$/.test(e.message))return false;throw e})}})})
+  .then(function(e){if(X.F)X.F.hidden=false;if(!e)return zumBuch();if(e.richtig)return(g.sieg?meldung(g.sieg):Promise.resolve()).then(zumBuch);var o=_.meldung().rstand;return o&&o.offen?falsch(_.meldung(),g,o.offen):zumBuch()})})}
+// Crispins Bettler bieten ihren einen Hinweis an; „Keep it“ hebt ihn auf → Meldung, mit der es weitergeht
+function hilfe(d){if(!(d.faden&&d.faden.bettler)||d.rstand&&d.rstand.hilfe)return Promise.resolve(d);return frageKarte(d,t('rags.titel'),t('rags.satz'),[['ja',t('rags.ja'),t('rags.ja.text')],['nein',t('rags.nein'),t('rags.nein.text')]],'knock').then(function(w){return w==='ja'?schicke('bqHilfe',{}):d})}
+// Falsch geraten: Was wird aus dem Mann? Zurück = später, die Frage bleibt offen
+function falsch(d,g,m){var F=g.falsch,n=rufname(m.name),sch=(d.schutz&&d.schutz.leute||[]).indexOf(m.pid)>=0;if(!F)return Promise.resolve(zumBuch());
+ return frageKarte(d,F.titel,f1(F.satz,{name:n}),Object.keys(F.wahl).map(function(k){var zu=k==='stay'&&sch;return[k,F.wahl[k][0],zu?F.geschuetzt:F.wahl[k][1],k==="pay"?F.gold:0,zu]}),null,m.pid).then(function(w){return schicke('bqFalsch',{wahl:w}).then(function(){return meldung([F.danach[w][0],f1(F.danach[w][1],{name:n})])})}).then(zumBuch)}
+// Eine Frage mit Antworten [Kennung, Name, Zeile, Gold, gesperrt] → Kennung
+function frageKarte(d,titel,satz,A,szene,pid){return new Promise(function(ja,nein){var B=seite(),f=el('div','frage'),g=O.gold(),b;if(pid){b=el('div','buehne eng');var c=_.leinwand(320,208,'gesicht');_.mannStand(c,pid,1);dazu(b,c)}
+  dazu(B,kopf(_.name(d.id),function(){nein(zurueckFehler());zumBuch()}),b||_.kontaktBild(szene));dazu(f,el('h2','',titel),el('p','',satz));
+  A.forEach(function(a){var k=dazu(el('button','aus'),el('b','',a[1]),el('span','',a[2]));k.dataset.wahl=a[0];if(a[3]){var p=dazu(el('div','preis'),dazu(el('div'),_.bildchen('muenze')),el('div','',String(a[3])));if(g!=null&&g<a[3])p.appendChild(el('small','',t('borg',{n:a[3]-g})));k.appendChild(p)}if(a[4])k.setAttribute('aria-disabled','true');f.appendChild(klick(k,function(){ja(a[0])}))});B.appendChild(f)})}
 
 // ── Entscheidungskampf ──
 function kampf(d){var K=d.kampf,x=G(d).kampf||{},k=K.text||K.art,g=function(n){return(x[n]||{})[k]||''};

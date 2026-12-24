@@ -3,7 +3,7 @@
 // Hinaus wie satz.js (kopf, stueck, fertig), dazu kopf.tiere = {je: Sekunden je Wert, W: Maul des Windspiels, E: Schnabel der Eule} (0–255), damit das Bild dem Ton folgt. Alles gerechnet, gleicher Seed = gleicher Ton.
 // Benutzt aus dem Kern: SR, VOR, BLENDE, WER, sprache, singbar, deckel, luft, weg, schwinge, kette, holeStil (Gewölbe aus stil/choral.js), GAST.
 'use strict';
-if(!self.AT3COLDNOTEN)importScripts('stil/coldballad-noten.js?v=6227521e');
+if(!self.AT3COLDNOTEN)importScripts('stil/coldballad-noten.js?v=323630e7');
 (self.AT3STIL=self.AT3STIL||{}).coldballad=(()=>{
  const N=self.AT3COLDNOTEN,{sin,exp,min,max,floor,round,PI,abs,tanh}=Math,TAU=2*PI,hz=m=>440*2**((m-69)/12),weich=x=>x<=0?0:x>=1?1:x*x*(3-2*x),JE=.02;
  const zufall=seed=>{let s=seed>>>0;return()=>((s=Math.imul(s,1664525)+1013904223)>>>0)/4294967296;};
