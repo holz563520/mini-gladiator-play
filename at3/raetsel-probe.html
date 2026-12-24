@@ -4,12 +4,12 @@
 <h1>Die sechs Rätsel (BO5)</h1><p>Seed wählen, Rätsel antippen. Gleicher Seed, gleiches Rätsel. Noch hängt kein Boss daran.</p>
 <label>Seed<input id="seed" type="number" inputmode="numeric" value="7"></label><label>Geschenkte Hilfen (0 bis 3)<input id="hilfe" type="number" inputmode="numeric" min="0" max="3" value="0"></label>
 <div id="arten"></div><button id="neu" style="width:100%;margin-top:8px">Nächster Seed</button><div id="aus" role="status">Lädt …</div></main>
-<script src="ludus/raetsel-tafel.js?v=dfee7bcb"></script>
+<script src="ludus/raetsel-tafel.js?v=4d7cff7c"></script>
 <script>
 'use strict';(function(){var $=function(i){return document.getElementById(i)},NAME={bettler:'Wer ist der König?',melodie:'Die Melodie',becher:'Vier Becher',faehrten:'Vier Fährten',lieferbuch:'Das Lieferbuch',zeugen:'Wer lügt?'};
 if(!window.L4RAETSEL){$('aus').textContent='Abgeschaltet (?bo5=0 oder ?bo=0).';return}
 // Der Worker steht hier für den Weltkern: Nur er kennt raetsel.js, das Fenster bekommt baue() und ja/nein
-var W=new Worker(URL.createObjectURL(new Blob(['importScripts('+JSON.stringify(new URL('raetsel.js?v=dfee7bcb',location.href).href)+');onmessage=function(e){var d=e.data;try{postMessage({n:d.n,w:AT3RAETSEL[d.f].apply(null,d.a)})}catch(x){postMessage({n:d.n,f:String(x)})}}'],{type:'text/javascript'}))),NR=0,OFF={};
+var W=new Worker(URL.createObjectURL(new Blob(['importScripts('+JSON.stringify(new URL('raetsel.js?v=4d7cff7c',location.href).href)+');onmessage=function(e){var d=e.data;try{postMessage({n:d.n,w:AT3RAETSEL[d.f].apply(null,d.a)})}catch(x){postMessage({n:d.n,f:String(x)})}}'],{type:'text/javascript'}))),NR=0,OFF={};
 W.onmessage=function(e){var p=OFF[e.data.n];delete OFF[e.data.n];if(p)e.data.f?p[1](new Error(e.data.f)):p[0](e.data.w)};W.onerror=function(e){$('aus').textContent='Fehler: '+e.message};
 function kern(f){var a=[].slice.call(arguments,1);return new Promise(function(j,n){OFF[++NR]=[j,n];W.postMessage({n:NR,f:f,a:a})})}
 function los(art){var s=+$('seed').value||0;return kern('baue',art,s,{hinweise:+$('hilfe').value||0}).then(function(r){return L4RAETSEL.zeige({raetsel:r,pruefe:function(a){return kern('pruefe',art,s,a)}})}).then(function(w){window.RT_ANTWORT=w;$('aus').textContent=w?NAME[art]+', Seed '+s+': '+(w.richtig?'richtig':'falsch'):'Ohne Antwort verlassen.';return w}).catch(function(e){$('aus').textContent='Fehler: '+e.message})}

@@ -4,7 +4,7 @@
 // · Menschen und Tiere sind nie gemalt (Regel 22): Figuren kommen aus q.streifen, Hahn und Katze aus ihren echten Zeichnern (hahn, katze).
 (function(root){
 'use strict';
-var D=root.document,O='#24160c',TAU=Math.PI*2,HIER=(D.currentScript&&D.currentScript.src||'').replace(/[^/?#]*([?#].*)?$/,''),V=((D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'dfee7bcb';
+var D=root.document,O='#24160c',TAU=Math.PI*2,HIER=(D.currentScript&&D.currentScript.src||'').replace(/[^/?#]*([?#].*)?$/,''),V=((D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'4d7cff7c';
 function I(){return root.AT3INNEN.werk}
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 function sh(c,f){return I().shade(c,f)}
