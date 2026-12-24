@@ -29,18 +29,18 @@ function plaetze(F,baum){var B=[(baum[0]||[]).slice()],l=0;while(B[l].length>1){
    else N.push(W.length===1&&(P.length>1||U[j+1]===-1||U[j]===-1||U[j+1]===undefined)?W[0]:[U[j],U[j+1]].every(function(i){return i!=null})&&!W.length?-1:null)}
   rest.forEach(function(i){var f=N.indexOf(-1);if(f>=0)N[f]=i});B.push(N);l++}return B}
 // Chance aufs ganze Turnier. p = Chance im ersten Kampf je Mann; WUNDEN (TR6, gemessen mit tools/at3-tr6-messen.cjs) = so viel (Logit) kostet jeder Kampf davor, weil Wunden bleiben. funeral: [je Sieg, je Niederlage]
-var WUNDEN={lastman:.7,leftovers:1,coffins:1,funeral:[.9,2]};
+var WUNDEN={lastman:.7,leftovers:.7,coffins:1,funeral:[.9,2]};
 function spaeter(p,minus){return minus&&p>0&&p<1?1/(1+(1-p)/p*Math.exp(minus)):p}
 function folge(p,runden,w){for(var n=1,i=0;i<runden;i++)n*=spaeter(p,i*(w||0));return n}
+// The Emperor's Leftovers: p = Chance im ersten Kampf je Runde, weil die Gegner stärker werden
+function steigend(p,w){return p.reduce(function(n,x,i){return n*spaeter(x,i*(w||0))},1)}
 function ganz(p,runden,w){var n=1;p.forEach(function(x){n*=1-folge(x,runden,w)});return 1-n}
 function text(M,heute){var t=M&&M.t,p=M&&M.plan,d;if(t&&t.st===1)return['schild.kampf'];if(t&&t.st===2)return['schild.nacht'];if(t)d=t.tag-heute;else if(p&&(p.geht||p.hoch&&p.hoch.geht))d=p.tag-heute;else return null;d=Math.max(0,d);return[d<2?'schild.'+d:'schild.n',{n:d}]}
 // Befehl trMeld aus Arenakarte K und Eintrag p (plan oder plan.hoch)
 function befehl(K,p,hoch,ids,seed,q){var l=K.lage,b={q:q,tag:p.tag,k:p.k,hoch:hoch?1:0,ids:ids.slice(0,p.eigene),ort:String(K.ort||'').slice(0,80),gr:K.gr|0,x:K.punkt[0]|0,y:K.punkt[1]|0,seed:seed>>>0,arena:String(K.name||'').slice(0,120)};
  if(l)b.tor=[(((l.x+(l.w>>1))%WX)+WX)%WX,l.y+l.h];return b}
-// Aussehen eines Fremden fest aus seiner Kennung, dieselbe Rechnung wie ensureIdentity in data.js (1.0) mit leerer Herkunft (Test at3-tr2 vergleicht). Ohne das zeichnet das Kampffenster ihn nicht, und im Baum sähen alle gleich aus
-var HAUT=[['#edc9a4','#b88b69'],['#d9ac82','#9c7353'],['#c19169','#875e43'],['#a97851','#735036'],['#8d5b3f','#593d2e'],['#d3a08a','#a17561']],HAAR=['#201c1b','#443025','#6d4930','#a86e39','#d3b76e','#943f27','#b1a592','#d5d0ba','#2e2a33','#5a3b2b','#c4804a','#8f8a86'];
-function aussehen(g){if(g.appearance)return g;var s=2166136261,id=String(g.id),i;for(i=0;i<id.length;i++)s=Math.imul(s^id.charCodeAt(i),16777619);function r(){s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}
- var h=HAUT[Math.floor(r()*HAUT.length)];g.appearance={skin:h[0],shade:h[1],hair:HAAR[Math.floor(r()*HAAR.length)],style:Math.floor(r()*12),beard:Math.floor(r()*8),voice:.82+r()*.4};if(g.tuch)g.appearance.cloth=g.tuch;return g}
+// Aussehen eines Fremden: fremdarena-ui.js (dort seit 24.12.2026 auch für den gewöhnlichen Arenakampf)
+function aussehen(g){return(root.AT3FREMDARENAUI||require('./fremdarena-ui.js')).aussehen(g)}
 // Texte je Turnierart: '<art>.<schlüssel>' geht dem allgemeinen Schlüssel vor (ta)
 var TEXTE={'name.sand':'Stay on the Sand','sand.mehr':'{n} in line','sand.wann.0':'Today. Up to {n} fights.','sand.wann.1':'Tomorrow. Up to {n} fights.','sand.wann.n':'In {t} days. Up to {n} fights.','sand.weiter':'ONE MORE','sand.nimm':'Take the gold','sand.nimm.gross':'TAKE THE GOLD',
  'sand.gewinn':'Win','sand.verlust':'Lose','sand.sieger.satz':'Five men disagree. Quietly.','sand.reich':'RICH ENOUGH','sand.reich.satz':'He left on his own feet. Rare.','sand.ende':'{name} stays on','sand.halb':'So does half the gold.','sand.ende.heim':'Yours limps home. Slowly.','sand.kalt':'{name} went home','sand.kalt.satz':'The crowd had turnips.',
@@ -70,7 +70,7 @@ function doppelt(p,w){var F=function(s,n){return spaeter(p,w?w[0]*s+w[1]*n:0)},a
 function ersterTag(z,ende){return z.F.length>8&&(ende?!z.F.some(function(F){return F.e&&(!F.raus||F.raus>2)}):z.st===1&&z.runde<2)}
 // letzter Kampf eines Eigenen: [eigener, Gegner]
 function letztesPaar(z){var b=-1,L,p;z.F.forEach(function(F,i){if(F.e&&F.raus&&(b<0||F.raus>z.F[b].raus))b=i});L=b<0?[]:z.baum[z.F[b].raus-1]||[];p=L.indexOf(b);p=p<0?-1:L[p^1];return[b,p==null?-1:p]}
-var P={zweitPlaetze:zweitPlaetze,niederlagen:niederlagen,doppelt:doppelt,WUNDEN:WUNDEN,folge:folge,ersterTag:ersterTag,letztesPaar:letztesPaar,TEXTE:TEXTE,ohneSand:ohneSand,ohneArt:ohneArt,ungleich:ungleich,pflegeWahl:pflegeWahl,gegner:gegner,aussehen:aussehen,plaetze:plaetze,ganz:ganz,text:text,befehl:befehl};
+var P={zweitPlaetze:zweitPlaetze,niederlagen:niederlagen,doppelt:doppelt,WUNDEN:WUNDEN,folge:folge,steigend:steigend,ersterTag:ersterTag,letztesPaar:letztesPaar,TEXTE:TEXTE,ohneSand:ohneSand,ohneArt:ohneArt,ungleich:ungleich,pflegeWahl:pflegeWahl,gegner:gegner,aussehen:aussehen,plaetze:plaetze,ganz:ganz,text:text,befehl:befehl};
 if(typeof module!=='undefined'&&module.exports){module.exports=P;return}
 
 // ══ Anzeige ══
@@ -235,7 +235,7 @@ function unten(){var u=el('div','unten');tausche('unten',u);return u}
 function plakette(m,voll){return dazu(el('span','kopf'),gesicht(m),el('span',voll?'voll':'',voll||kurz(m.name)))}
 // Three Coffins: L = eigene [{g, id, u}] gegen b Fremde
 function truppChance(L,b,stufe,runden,w){var C=root.AT3CHANCE,c=C.schaetze(L.map(function(m){return{g:m.g,id:m.id,u:m.u}}),stufe),r;if(c.unbekannt)return{wort:C.WORT_UNBEKANNT,skulls:null};r=C.reihe(folge(ungleich(c.sieg,L.length,b),runden,w));return{wort:r[2],skulls:r[1]}}
-function chance(p){var L=gewaehlt(),C=root.AT3CHANCE,W=[],i;if(schulen(p))return L.length?truppChance(L,3,p.stufe,p.preis.length,WUNDEN.coffins):null;for(i=0;i<L.length;i++){var c=C.schaetze([{g:L[i].g,id:L[i].id,u:L[i].u}],p.stufe);if(c.unbekannt)return{wort:C.WORT_UNBEKANNT,skulls:null};W.push(c.sieg)}if(!W.length)return null;var r=C.reihe(zweit(p)?doppelt(W[0],WUNDEN.funeral):ganz(W,leiter(p)?1:p.preis.length,WUNDEN[p.art]));return{wort:r[2],skulls:r[1]}}
+function chance(p){var L=gewaehlt(),C=root.AT3CHANCE,W=[],i,je=p.stufen;if(schulen(p))return L.length?truppChance(L,3,p.stufe,p.preis.length,WUNDEN.coffins):null;for(i=0;i<L.length;i++){var c=C.schaetze([{g:L[i].g,id:L[i].id,u:L[i].u}],p.stufe);if(c.unbekannt)return{wort:C.WORT_UNBEKANNT,skulls:null};W.push(je?steigend(je.map(function(s){return C.schaetze([{g:L[i].g,id:L[i].id,u:L[i].u}],s).sieg}),WUNDEN[p.art]):c.sieg)}if(!W.length)return null;var r=C.reihe(zweit(p)?doppelt(W[0],WUNDEN.funeral):ganz(W,leiter(p)||je?1:p.preis.length,WUNDEN[p.art]));return{wort:r[2],skulls:r[1]}}
 function geht(p){var tk=root.AT3SPIEL&&root.AT3SPIEL.tick;return p.geht&&(typeof tk!=='number'||tk+p.weg<(p.tag+1)*TAG)}
 function meldeSeite(){var X=S,a=X.a,p=a.p,G=O.glad(),L=gewaehlt(),n=L.length,c=chance(p),voll=(G.fa.zug||[]).length>=(G.fa.maxz||3),spaet=!geht(p),fremd=p.ein===0,tage=Math.max(0,p.tag-heute()),d=el('div','duell n'+Math.max(1,n)),b=el('div','seite'),r=el('div','seite rot'),s=el('div','streif'),u=unten();
  titel(a.K.name);L.forEach(function(m){b.appendChild(plakette(m))});if(!n)b.appendChild(dazu(el('span','kopf'),el('i','','?'),el('span','','?')));r.appendChild(dazu(el('span','kopf'),el('i','','?'),el('span','',ta('mehr',{n:p.plaetze-Math.max(1,n)}))));vorn(dazu(d,b,zeichen('schwerter','kreuz',t('gegen')),r));
@@ -307,7 +307,7 @@ function schulBild(z,ende){var B=plaetze(z.F,z.baum),w=el('div','baum drei'),hoc
 function baumSeite(z,ende){var X=S,u,sz=el('div','satz'),zw=el('div','zwei');titel();vorn(preisVorn(z));tausche('mitte',schulen(z)?schulBild(z,ende):zweit(z)?zweitBild(z,ende):ersterTag(z,ende)?grossBild(z,ende):baumBild(z));u=unten();sz.setAttribute('aria-live','polite');
  if(ende){var g=z.sieger<0?'':schulen(z)?schulName(z.sieger,z):kurz(wer(z.sieger,z).name);dazu(u,dazu(sz,el('span','',g?t('ende',{name:g}):t('ende.keiner')),z.gold?goldTeil(z.gold):null),el('div','satz',z.tote.length?t(z.tote.length>1?'ende.tote':'ende.tot',{name:z.tote.map(kurz).join(' and ')}):t('ende.heim')),haupt(t('ludus'),'',zu));return}
  if(z.st===2){dazu(u,dazu(sz,el('span','',ta('nacht')),goldTeil(z.gold)),haupt(ta('schlaf'),'',zu));return}
- var A=z.F[z.a],B=z.F[z.b],s3=schulen(z),a=s3?glied(z.a,0,z):wer(z.a,z),b=s3?{name:schulName(z.b,z)}:wer(z.b,z),fin=zweit(z)?z.runde>4:z.runde===z.preis.length-1,da=X.dat[A.ids[0]],c=s3?z.kann?truppChance(glieder(z.a,z).filter(function(m){return !m.tot&&!m.fehlt}),glieder(z.b,z).filter(function(m){return !m.tot&&!m.fehlt}).length,z.stufe,1):null:!B.e&&da?root.AT3CHANCE.schaetze([{g:da.g,id:da.id,u:da.u}],z.stufe):null,le=function(F){return z.leute.filter(function(p){return p.pid===F.ids[0]})[0]||{pid:0,hp:100,ruht:0}},
+ var A=z.F[z.a],B=z.F[z.b],s3=schulen(z),a=s3?glied(z.a,0,z):wer(z.a,z),b=s3?{name:schulName(z.b,z)}:wer(z.b,z),fin=zweit(z)?z.runde>4:z.runde===z.preis.length-1,da=X.dat[A.ids[0]],c=s3?z.kann?truppChance(glieder(z.a,z).filter(function(m){return !m.tot&&!m.fehlt}),glieder(z.b,z).filter(function(m){return !m.tot&&!m.fehlt}).length,z.stufe,1):null:!B.e&&da?root.AT3CHANCE.schaetze([{g:da.g,id:da.id,u:da.u}],z.gs||z.stufe):null,le=function(F){return z.leute.filter(function(p){return p.pid===F.ids[0]})[0]||{pid:0,hp:100,ruht:0}},
   La=le(A),Lb=B.e?le(B):null,krank=s3?z.kann?null:a:La.ruht?a:Lb&&Lb.ruht?b:null,kpid=La.ruht?La.pid:Lb&&Lb.ruht?Lb.pid:0,schwach=kpid||(Lb&&Lb.hp<La.hp?Lb.pid:La.pid),andere=!s3&&z.F.some(function(F,i){return F.e&&!F.raus&&!F.auf&&F.ids[0]!==kpid});
  dazu(sz,el('span',s3&&!X.wort&&!krank&&b.name.length>(354-26*(c&&c.skulls||5))/15-8?'lang':'',X.wort?ta(X.wort,X.wortW):krank?ta('verletzt',{name:kurz(krank.name)}):B.e?t(fin?'eigene.finale':'eigene',{a:kurz(a.name),b:kurz(b.name)}):t(zweit(z)&&z.runde>5?'funeral.nochmal':fin?'finale':'naechster',{name:s3?b.name:kurz(b.name)})),c?schaedel(c.unbekannt?null:c.skulls,false):null);u.appendChild(sz);
  if(X.kaempft){dazu(u,sperren(haupt(t('kaempfen'),'',zu,true),true));dazu(zw,sperren(el('button','neben',ta(z.pflege?'flicken':'geflickt')),true),sperren(el('button','neben',t('auf')),true));return void u.appendChild(zw)}
@@ -339,7 +339,7 @@ function kampf(m){var X=S,z=X.z,KA=X.ka,D2,A;modus[z.q]=m;warten(1);
  O.kern.turnierDaten().then(function(d){D2=d;if(!d||d.q!==z.q||d.n!==z.n||!d.kann)throw new Error('no fight');return Promise.all([d.eigen?null:schule(d,d.gegner[0]),O.frage({was:'platz',k:d.k}).catch(function(){return null})])}).then(function(r){if(S!==X)throw new Error('closed');
   var sch=r[0],ort=sch&&sch.ort||D2.ort||'Elsewhere',ws=O.glad().wseed>>>0,reihe=function(k){return{kaempfer:k,reihe:'front'}},rot=D2.eigen?U().trupp(D2.gegen):D2.gegner.map(function(f){return fremder(f,f.nr,ort,D2.stufe)});
   A=KA.auftrag(D2.q+'#'+D2.n,D2.seed,{blau:U().trupp(D2.kader).map(reihe),rot:rot.map(reihe)},t('name.'+D2.art)+': '+(schulen(D2)?T['coffins.wir']+' '+t('gegen')+' '+schulName(z.b,z):kurz(D2.kader[0].g.name)+' '+t('gegen')+' '+kurz(rot[0].name)));
-  A.platz=U().platzVon({gr:D2.gr,s:0,stufe:D2.stufe,dop:1,k:D2.k},ws,r[1]&&r[1].stil);return m==='kampf'?KA.fenster(A,{basis:'',v:O.v,pause:O.pause,weiter:O.weiter}):KA.rechne(A,'',O.v)}).then(function(erg){
+  A.platz=U().platzVon({gr:D2.gr,s:0,stufe:D2.as||D2.stufe,dop:1,k:D2.k},ws,r[1]&&r[1].stil);return m==='kampf'?KA.fenster(A,{basis:'',v:O.v,pause:O.pause,weiter:O.weiter}):KA.rechne(A,'',O.v)}).then(function(erg){
   // Ausgekämpft ist ausgekämpft: Das Ergebnis zählt auch, wenn die Seite inzwischen zu ist
   var B=root.AT3ARENATURNIER.ergebnis(D2,erg);O.kern.befehl('trErgebnis',B);if(!D2.eigen&&B.sieger===0&&O.ruhm)O.ruhm(SIEG_RUHM);if(S===X)warten(2)}).catch(function(e){var x=e&&e.message||'';if(x!=='closed'&&x!=='abgebrochen')console.warn('TR2 fight:',e);if(S===X){warten(0);if(x!=='closed'&&x!=='abgebrochen')sage('fehler')}})}
 

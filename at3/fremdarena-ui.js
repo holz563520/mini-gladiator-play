@@ -94,9 +94,14 @@ function kartenFrage(d){var S=root.AT3SPIEL,M=S&&S.karte&&S.karte();if(!M||!M.fr
 // Herkunft der sechs einer Schule: {L: {nr: {z: Satz, geb: Geburtsort}}, bes: Besitzersatz} oder null
 function herkunft(k,gk,s,G){return kartenFrage({was:'kader',k:k,hk:gk,s:s,tag:G&&G.heute|0,tot:G&&G.fa&&G.fa.tot||null}).then(function(d){if(!d||!d.L||!d.L.length)return null;var R={L:{},bes:klar(d.L[0].z[1])};
  d.L.forEach(function(m){var g=/\u0001o(\d+)\u0002([^\u0003]*)\u0003/.exec(m.z[0]);R.L[m.nr]={z:klar(m.z[0]),geb:g?{ortId:+g[1],name:g[2]}:null}});return R})}
+// Aussehen eines Fremden fest aus seiner Kennung, dieselbe Rechnung wie ensureIdentity in data.js (1.0) mit leerer Herkunft (Test at3-tr2 vergleicht). Ohne das bricht das Kampffenster bis zum ersten Rechenschritt beim Zeichnen des Gegners ab, und seine Kleidfarbe fehlt den ganzen Kampf (Befund aus TR2). Auch arenaturnier-ui.js nimmt es
+var HAUT=[['#edc9a4','#b88b69'],['#d9ac82','#9c7353'],['#c19169','#875e43'],['#a97851','#735036'],['#8d5b3f','#593d2e'],['#d3a08a','#a17561']],HAAR=['#201c1b','#443025','#6d4930','#a86e39','#d3b76e','#943f27','#b1a592','#d5d0ba','#2e2a33','#5a3b2b','#c4804a','#8f8a86'];
+function aussehen(g){if(g.appearance)return g;var s=2166136261,id=String(g.id),i;for(i=0;i<id.length;i++)s=Math.imul(s^id.charCodeAt(i),16777619);function r(){s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}
+ var h=HAUT[Math.floor(r()*HAUT.length)];g.appearance={skin:h[0],shade:h[1],hair:HAAR[Math.floor(r()*HAAR.length)],style:Math.floor(r()*12),beard:Math.floor(r()*8),voice:.82+r()*.4};if(g.tuch)g.appearance.cloth=g.tuch;return g}
+function mitAussehen(K){aussehen(K.g);return K}
 // D = {zug:{seed,k,ort,gr}, tot:[nr]}; n Gegner (so viele wie eigene)
-function gegner(D,n,ws){var Z=D.zug,F=FA();if(!F||!Z)return[];if(Z.s!=null)return(F.gegnerNr(Z.seed>>>0,Z.gk|0,D.tot||[],kl(n|0,1,3))||[]).map(function(nr){return ausSchule(Z,nr,ws,D.her)});var L=F.gegnerNr(Z.seed>>>0,Z.k|0,D.tot||[],kl(n|0,1,3))||[];
- return L.map(function(nr){return kaempfer(Z.k,Z.ort,Z.gr,nr,ws)})}
+function gegner(D,n,ws){var Z=D.zug,F=FA();if(!F||!Z)return[];if(Z.s!=null)return(F.gegnerNr(Z.seed>>>0,Z.gk|0,D.tot||[],kl(n|0,1,3))||[]).map(function(nr){return mitAussehen(ausSchule(Z,nr,ws,D.her))});var L=F.gegnerNr(Z.seed>>>0,Z.k|0,D.tot||[],kl(n|0,1,3))||[];
+ return L.map(function(nr){return mitAussehen(kaempfer(Z.k,Z.ort,Z.gr,nr,ws))})}
 function trupp(kd){if(AZ())return AZ().trupp(kd);return kd.map(function(k){var h=k.her&&k.her.name&&k.her.ortId!=null?k.her:{art:'schule',ortId:0,name:'The Ludus'},b=k.geb&&k.geb.name&&k.geb.ortId!=null?k.geb:{ortId:h.ortId,name:h.name};
  return{id:String(k.g.id),name:k.g.name,art:'human',herkunft:{art:h.art||'stadt',ortId:h.ortId,name:h.name},geburtsort:b,g:k.g}})}
 function teams(D,ws){var B=trupp(D.kader);return{blau:B.map(function(k){return{kaempfer:k,reihe:'front'}}),rot:gegner(D,B.length,ws).map(function(k){return{kaempfer:k,reihe:'front'}})}}
@@ -278,7 +283,7 @@ function malen(){var F=UI.F;if(!F)return;var o=F.o,G=glad(o),e=o.esc,el=F.el,h='
 // neue Gladiatorenmeldung: offenes Fenster nachziehen (nur wenn es offen ist)
 function neu(){if(UI.F&&UI.F.el&&!UI.F.el.hidden)malen()}
 
-var FU={AUS:AUS,SIEG_RUHM:SIEG_RUHM,WERTE:WERTE,WAFFEN:WAFFEN,an:an,istArena:istArena,hatArena:hatArena,preis:preis,kaempfer:kaempfer,gegner:gegner,trupp:trupp,teams:teams,ergebnisBefehl:ergebnisBefehl,satz:satz,
+var FU={AUS:AUS,SIEG_RUHM:SIEG_RUHM,WERTE:WERTE,WAFFEN:WAFFEN,an:an,istArena:istArena,hatArena:hatArena,preis:preis,kaempfer:kaempfer,aussehen:aussehen,gegner:gegner,trupp:trupp,teams:teams,ergebnisBefehl:ergebnisBefehl,satz:satz,
  kampf:kampf,platzVon:platzVon,inDerGrube:inDerGrube,melden:melden,zeilen:zeilen,kader:kader,befehlFuer:befehlFuer,zeigen:zeigen,zu:zu,neu:neu,fordern:fordern,herkunft:herkunft,karteStufen:karteStufen,figur:figur,NEU:NEU,AP6:AP6,laden:laden,tx:tx,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=FU;else root.AT3FREMDARENAUI=FU;
 })(typeof self!=='undefined'?self:this);
