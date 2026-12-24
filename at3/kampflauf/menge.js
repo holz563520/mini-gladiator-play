@@ -42,7 +42,7 @@ function davor(echt){var KS=echt.skillMoves;M=echt;var alt={motion:KS.motion,eva
  function frage(a,w){var t=uhr();if(letzte.a===a&&letzte.t===t)return letzte.q;var q=B.an&&(hol||B.hol)&&a&&a.g?(hol||B.hol)(a,w):null;letzte.a=a;letzte.t=t;letzte.q=q;return q}
  function voll(a,w){var q=frage(a,w);return!!q&&q.k>=P.VOLL&&q.o>=P.VOLL}
  // Kann er überhaupt anlaufen? Dieselbe Stärke wie staerke() in kampflauf.js (Tempo und Gangart), mit halber Schwelle
- function kann(a){var G=a.gaitW,g=a.state==='charge'?1:G?(G.jog||0)+(G.sprint||0):0;return g>=B.AN/2&&g*sanft(((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/Math.max(.3,a.renderScale||1)-45)/30)>=B.AN/2}
+ function kann(a){var G=K.gangart(a),g=a.state==='charge'?1:G?(G.jog||0)+(G.sprint||0):0;return g>=B.AN/2&&g*sanft(((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/Math.max(.3,a.renderScale||1)-45)/30)>=B.AN/2}
  // Läuft dieser Mann mit? Sonst geht der Aufruf am Lauf vorbei direkt an den heutigen Zeichner. Bei vielen wird, wer gerade nicht rennen kann oder darf, höchstens alle RUHE Sekunden gefragt
  function rennt(a,w){if(!viele())return!!frage(a,w);if(!B.an||!a||!a.g)return false;var r=ruhe.get(a),t=uhr();if(r!==undefined&&(!kann(a)||t>=r&&t-r<P.RUHE))return false;if(frage(a,w)){if(r!==undefined)ruhe.delete(a);return true}ruhe.set(a,t);return false}
  KS.motion=function(a,w,m){return m&&m.enabled&&voll(a,w)?m:alt.motion.apply(this,arguments)};

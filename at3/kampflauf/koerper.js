@@ -21,7 +21,7 @@ function art(a){var M=G.MG,g=a.g,S=g.stats||{},B=g.body||{},h=zahl(g.height,180)
  z.mued=sanft(Math.max((.55-kraft)/.3,(zahl(g.fatigue,0)-50)/35));z.lahm=r>=l?r:-l;z.arm=Math.max(weg('l'),weg('r'));
  // Angst: wenig Mut (wie beim Aufgeben in sim.js) und dazu ein Grund. Wut: angriffslustig und gerade auf dem Weg zum Gegner, nicht wenn er kaum noch kann
  z.angst=sanft(z01((50-mut)/16)*1.25*z01(z01((96-hp)/12)+z01((80-blut)/35)+druck/5));
- z.wut=sanft((zahl(S.aggression,50)-56)/18*(a.state==='charge'?1:.45+.55*z01(a.gaitRush||0)))*(1-z.angst)*(1-.7*z.mued);return z}
+ z.wut=sanft((zahl(S.aggression,50)-56)/18*(a.state==='charge'?1:.45+.55*z01(K.sturmlauf(a))))*(1-z.angst)*(1-.7*z.mued);return z}
 
 // ── Stil: Summe aller Zustände, darum mischt sich alles von selbst ──
 var FELD=['gew','s','fers','knie','breit','lean','arm','tief','brust','nick','an','roll','lahm','ein','blick','steif'];
@@ -66,7 +66,7 @@ function form(L){var S=merk.get(L.a),H=L.H;if(!S||!H)return;var Z=S.ist,s=Z.s,b=
  if(krank>.01)hinkenWeg(L,H)}
 
 // Das heutige Hinken (arena.js: bis 4 Punkte tiefer, .10 Neigung) läuft im alten Takt: herausrechnen, das neue steckt in der Haltung
-function hinkenWeg(L,H){var M=G.MG,a=L.a;if(!M||!M.stepPose||!M.gait||!M.gait.style||!(a.moveSpeed>1.5))return;var g=a.g,GS=M.gait.style(a);if(!GS)return;
+function hinkenWeg(L,H){var M=G.MG,a=L.a;if(!M||!M.stepPose||!M.gait||!M.gait.style||!(a.moveSpeed>1.5))return;var g=a.g,GS=K.stil(a);if(!GS)return;
  var q=Math.min(M.limb(g,['lt','lsh','lf']),M.limb(g,['rt','rsh','rf'])),st=kl(zahl(a.gaitSpeed,a.moveSpeed||0)/80,.2,1.25)/1.25,run=GS.run*(1-Math.max(0,1-q)),
   r=M.stepPose(a.phase||0,st,run).load*M.legImpairment(g,'r'),l=M.stepPose((a.phase||0)+GS.offset,st,run).load*M.legImpairment(g,'l');H.t-=Math.max(l,r)*4;H.tilt-=(l-r)*.1}
 

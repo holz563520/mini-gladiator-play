@@ -16,10 +16,10 @@ function wer(b,id){if(id==null)return null;for(var i=0;i<b.actors.length;i++)if(
 // ── Im Lauf ──
 // Läuft er dem Blick entgegen? 0 = vorwärts oder seitlich, 1 = rückwärts
 function rueck(a){var w=a.a||0,d=(a.gaitForward==null?1:a.gaitForward)*Math.abs(Math.cos(w))+(a.gaitDepth||0)*Math.sin(w);return sanft((.05-d)/.4)}
-function sturm(a){return a.state==='charge'?1:a.state==='move'||a.state==='flank'?klemm(a.gaitRush||0,0,1):0}
+function sturm(a){return a.state==='charge'?1:a.state==='move'||a.state==='flank'?klemm(K.sturmlauf(a),0,1):0}
 // Wen jagt er, wer jagt ihn? Aus Ziel, Laufrichtung und Tempo beider. {jagd, flucht}
-function lage(a){var b=kampf(),R={jagd:0,flucht:0,nah:0},t,i,x,d,ri=a.gdir;if(!b||ri==null)return R;t=wer(b,a.target);
- function hin(p,q){return Math.cos((p.gdir||0)-Math.atan2(q.y-p.y,q.x-p.x))}
+function lage(a){var b=kampf(),R={jagd:0,flucht:0,nah:0},t,i,x,d,ri=K.richt(a);if(!b||ri==null)return R;t=wer(b,a.target);
+ function hin(p,q){return Math.cos((K.richt(p)||0)-Math.atan2(q.y-p.y,q.x-p.x))}
  if(t&&!t.down){d=Math.hypot(t.x-a.x,t.y-a.y);R.nah=1-sanft((d-70)/70);if(d<260&&(t.gaitSpeed||0)>35&&hin(a,t)>.6&&hin(t,a)<-.4)R.jagd=1}
  if((a.gaitForward==null?1:a.gaitForward)>.3)for(i=0;i<b.actors.length;i++){x=b.actors[i];if(x===a||x.team===a.team||x.target!==a.id||x.down||x.g&&x.g.dead)continue;d=Math.hypot(x.x-a.x,x.y-a.y);if(d<240&&(x.gaitSpeed||0)>35&&hin(x,a)>.6&&hin(a,x)<-.5){R.flucht=1;break}}return R}
 var FELD=['r','s','j','f','n'];

@@ -24,7 +24,7 @@ function nach(L){var H=L.H,an=klemm(L.acc/150,0,1)*(1-sanft((L.seit-.2)/.4)),br=
 
 // ── Füße ──
 // Ziel beider Füße in Feldpunkten vom Mann aus, x und y (mx, my = wo ihn der Zeichner darunter hat), dazu: steht er dort? r = was die Schichten darunter verlangen. Gleiche Rechnung wie leg() in arena.js
-function ziele(M,a,w,r,q){var g=a.g,rs=Math.max(.3,a.renderScale||1),geht=a.moveSpeed>1.5,G=geht&&M.gait.style(a)||{run:0,offset:Math.PI,stance:0},sc=g.height/180*1.14,breit=klemm(.85+g.weight/420,.98,1.18)*(g.statureWide||1),
+function ziele(M,a,w,r,q){var g=a.g,rs=Math.max(.3,a.renderScale||1),geht=a.moveSpeed>1.5,G=geht&&K.stil(a)||{run:0,offset:Math.PI,stance:0},sc=g.height/180*1.14,breit=klemm(.85+g.weight/420,.98,1.18)*(g.statureWide||1),
   seite=seiteVon(a),tempo=geht?klemm((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/80,.2,1.25):0,vor=a.gaitForward!=null?a.gaitForward:1,td=a.gaitDepth||0,ql=q.ql,qr=q.qr,run=G.run*(1-Math.max(0,1-Math.min(ql,qr))),ph=a.phase||0,weg=a.gaitStride||42*rs;
  // Aus dem Stand los (q.aus): nicht trippeln, sondern im Stand bleiben und den vorderen Fuß weit voraus setzen, der hintere kommt nach. Dauert der Lauf länger, übernimmt der Schritt des Laufs
  var aus=q.aus,dx=vor*seite,vorn=dx*seite>=0?1:-1,griff=aus?Math.min(W.AUS.hoechst,(a.gaitSpeed||0)*W.AUS.weit):0;
@@ -63,7 +63,7 @@ function haenge(M){MG=M;var KS=M.skillMoves,B=K.bild,motion=KS.motion,evade=KS.e
  function holen(a,w){if(!an)return null;try{return stand(a,w)}catch(e){kaputt(e);return null}}
  KS.motion=function(a,w,m){var S=m&&m.enabled?holen(a,w):null,r=motion.apply(this,arguments);if(!S||!r)return r;var n=S.n*S.leib,vor=a.gaitForward!=null?a.gaitForward:1,RI=K.richtung&&!K.aus.richtung?K.richtung.lage(a):null;if(RI)vor=RI.vor;
   if(n){r.lean+=vor*n*(n>0?W.VOR:W.ZURUECK);r.tilt+=vor*n*.045;r.head+=n>0?0:-n*1.2}
-  try{var G=a.moveSpeed>1.5&&M.gait.style(a),fest=(G?G.lean:0)+(a.state==='charge'?6:0),z=r.lean+fest;if(S.frei>1e8){S.lean=z;S.tilt=r.tilt;S.lt=S.t;return r}if(S.lt!==S.t){if(S.lean==null){S.lean=z;S.tilt=r.tilt}S.lean+=klemm(z-S.lean,-W.RUMPF*S.frei,W.RUMPF*S.frei);S.tilt+=klemm(r.tilt-S.tilt,-W.NEIGUNG*S.frei,W.NEIGUNG*S.frei);S.lt=S.t}r.tilt=S.tilt;if(S.lean!==z)r.lean=S.lean-fest}catch(e){kaputt(e)}return r};
+  try{var G=a.moveSpeed>1.5&&K.stil(a),fest=(G?G.lean:0)+(a.state==='charge'?6:0),z=r.lean+fest;if(S.frei>1e8){S.lean=z;S.tilt=r.tilt;S.lt=S.t;return r}if(S.lt!==S.t){if(S.lean==null){S.lean=z;S.tilt=r.tilt}S.lean+=klemm(z-S.lean,-W.RUMPF*S.frei,W.RUMPF*S.frei);S.tilt+=klemm(r.tilt-S.tilt,-W.NEIGUNG*S.frei,W.NEIGUNG*S.frei);S.lt=S.t}r.tilt=S.tilt;if(S.lean!==z)r.lean=S.lean-fest}catch(e){kaputt(e)}return r};
  KS.evade=function(a,w){var r=evade.apply(this,arguments),S=holen(a,w);if(!S)return r;try{
   if(S.ft!==S.t){var q=S.ok;q.lauf=B.hol(a,w);if(!(a.moveSpeed>1.5))S.stand=S.t;q.aus=a.moveSpeed>1.5&&S.t-S.stand<W.AUS.zeit&&!(q.lauf&&q.lauf.k>.5)&&S.T>.2&&a.state!=='retreat';S.tief+=((q.aus?1:0)-S.tief)*(1-Math.exp(-14*S.dt));var P=ziele(M,a,w,r,q),rest=S.T-W.FUSS;P.r.geht=P.l.geht=P.geht;if(!q.aus&&S.r)S.r.griff=S.l.griff=false;
    if(!S.r){S.r=neu(P.r,a);S.l=neu(P.l,a)}

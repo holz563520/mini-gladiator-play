@@ -12,6 +12,8 @@
 // · anschluss(M): hängt den Lauf an KS.motion, KS.evade und KS.pose (koennen-stufen.js), für Einhandwaffe mit Schild. Alles andere zeichnet der heutige Zeichner.
 //   Andere Waffen bringt der Teil „waffen“ (RN5) mit: gilt(a, w, schild) → ja oder nein, arme(a, w, H, schild) → {m, o:{x, y} von der Brust aus, an, dick} (dick = halbe Breite der Waffe am Kopf vorbei), sturm(w) → ob die Armhaltung aus kampfansturm.js passt.
 //   Bogen, Armbrust und Wurfwaffen (w.ammo) bringt der Teil „schuetzen“ (RN9) mit, gleich gebaut; dazu AT3LAUF.schuetzen {frei, bald, form}. Im Zustand retreat rennen sonst nur Leute, die wirklich rückwärts laufen (RN10, ansturm.js: rueckwaerts, sturmform).
+// · gangart(a), stil(a), sturmlauf(a), richt(a): Gangart, Körperhaltung des heutigen Zeichners, Ansturm und Laufrichtung eines Manns. In der Arena kommen sie aus gangarten.js (1.0). In Raubzug, Nachtarbeit,
+//   Bosskampf mit Tieren und beim Wiederansehen von „nur Ergebnis“ schweigt gangarten.js im Rechenschritt (kampfmitschrift.js, kern); dort liest gang(a) alles beim Zeichnen aus der Bewegung ab. Die Rechnung merkt davon nichts. Notausschalter ?rn12=0.
 // · einsetzen(text): setzt die stellen der Teile in den Text von arena.js; fehlt eine Stelle, ist nur dieser Teil aus.
 (function(root){
 'use strict';
@@ -72,11 +74,36 @@ function ordnen(){reihe=TEILE.filter(function(n){return teile[n]&&!aus[n]})}
 // Einen Anschluss aller Teile rufen; false = einer ist ausgefallen, dann alles noch einmal ohne ihn
 function rufe(was,L){for(var i=0;i<reihe.length;i++){var f=teile[reihe[i]][was];if(f)try{f(L)}catch(e){aus[reihe[i]]=e;ordnen();return false}}return true}
 
-// ── Takt je Kämpfer ──
+// ── Gangart aus der Bewegung (Rückmeldung zu RN12) ──
+// Nur wo gangarten.js im Rechenschritt schweigt und der Mann darum kein gaitW hat. Tempo: der zurückgelegte Weg je Sekunde (gaitSpeed, misst sim.js an der Stelle vor und nach dem Schritt). Richtung: die gezeichneten Stellen.
+// Zahlen (Vorschläge, Regel 11): RATE wie schnell eine Gangart in die andere übergeht (wie 1.0), SPRINT Tempo von Laufen zu Sprinten, QUER so weit darf der Weg vom Blick abweichen, RUF Abstand zum Gegner, ab dem aus dem Sprint ein Ansturm wird.
 var LAUFEN={move:1,circle:1,flank:1,retreat:1,charge:1},merk=new WeakMap();
+var GANG={an:true,RATE:7,SPRINT:[95,130],QUER:-.3,RUF:300},gaenge=new WeakMap(),ARTEN=['stand','guard','side','back','jog','sprint'];
+function schweigt(a){if(!GANG.an||!a||a.gaitW||a.gaitOff)return null;var M=root.MG,b=M&&M.s&&M.s.battle,P=root.AT3MITSCHRIFT,A=b&&P&&P.akt?P.akt():null;return A&&A.kern&&A.b===b?b:null}
+function gang(a){var b=schweigt(a);if(!b)return null;var R=root.MG.kinoReplay,t=R&&R.active&&R.t!=null?R.t:b.time,S=gaenge.get(a);if(S&&S.t===t&&S.b===b)return S;
+ var dt=S&&S.b===b?t-S.t:-1,neu=!(dt>=0&&dt<=.5),v=Math.max(0,zahl(a.gaitSpeed,0))/Math.max(.3,a.renderScale||1),Z={stand:0,guard:0,side:0,back:0,jog:0,sprint:0},dx=neu?0:a.x-S.x,dy=neu?0:a.y-S.y,d=Math.hypot(dx,dy),g,i,n,w=a.a||0,
+  hin=(a.gaitForward==null?1:a.gaitForward)*Math.abs(Math.cos(w))+(a.gaitDepth||0)*Math.sin(w);if(d>40){neu=true;d=0}
+ if(neu){S={b:b,t:t,x:a.x,y:a.y,dx:0,dy:0,ri:undefined,rush:0,W:{}};gaenge.set(a,S)}
+ // Welche Gangart ist das? Rückwärts und seitlich nach Blick und Weg, sonst nach dem Tempo
+ if(!LAUFEN[a.state]||a.down||v<3)Z.stand=1;else if(a.state==='charge')Z.sprint=1;else if(hin<GANG.QUER)Z.back=1;else if(a.state==='circle')Z.side=1;else if(v<FLUG_VON)Z.guard=1;else{n=klemm((v-GANG.SPRINT[0])/(GANG.SPRINT[1]-GANG.SPRINT[0]),0,1);Z.sprint=n;Z.jog=1-n}
+ g=neu?1:1-Math.exp(-GANG.RATE*dt);for(i=0;i<ARTEN.length;i++){n=ARTEN[i];S.W[n]=(S.W[n]||0)+(Z[n]-(S.W[n]||0))*g}
+ // Ansturm: im Sprint auf den Gegner zu
+ var want=a.state==='charge',T=null,k;if(!want&&(a.state==='move'||a.state==='flank')&&a.target!=null&&v>(S.rush>.3?FLUG_BIS:GANG.SPRINT[0])&&hin>.3){for(i=0;i<b.actors.length;i++)if(b.actors[i].id===a.target){T=b.actors[i];break}want=!!T&&!T.down&&Math.hypot(T.x-a.x,T.y-a.y)<GANG.RUF}
+ if(!neu)S.rush+=((want?1:0)-S.rush)*(1-Math.exp(-(want?5:3)*dt));
+ // Laufrichtung: der gezeichnete Weg, leicht geglättet
+ if(d>.05){k=S.ri===undefined?1:1-Math.exp(-18*dt);S.dx+=(dx/d-S.dx)*k;S.dy+=(dy/d-S.dy)*k;S.ri=Math.atan2(S.dy,S.dx)}
+ S.t=t;S.x=a.x;S.y=a.y;return S}
+function gangart(a){if(a.gaitW)return a.gaitW;var S=gang(a);return S&&S.W}
+function sturmlauf(a){if(a.gaitW)return a.gaitRush||0;var S=gang(a);return S?S.rush:a.gaitRush||0}
+function richt(a){if(a.gdir!=null)return a.gdir;var S=gang(a);return S?S.ri:undefined}
+// Was arena.js gerade selbst zeichnet: G.style aus gangarten.js oder, wo sie schweigt, die Ersatzformel in drawGladiatorBody (gaitRun, lean, bob). Der Lauf rechnet das heraus
+function stil(a){var M=root.MG,G=M&&M.gait&&M.gait.style?M.gait.style(a):null;if(G||!schweigt(a))return G;var v=a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0,L=function(s){return M.limb(a.g,[s+'t',s+'sh',s+'f'])},run=klemm((v/Math.max(.3,a.renderScale||1)-85)/70,0,1)*(a.state==='retreat'?.6:1);
+ return{run:run,lean:(a.gaitForward!=null?a.gaitForward:1)*(klemm(v/80,.2,1.25)*3+run*Math.min(1,L('l'),L('r'))*7),bob:1,offset:Math.PI,stance:0,drop:0}}
+
+// ── Takt je Kämpfer ──
 // Rückwärtslauf (RN10, ansturm.js) für alle außer Schützen: 0 bis 1
 function zurueck(a,w){return API.rueckwaerts&&!aus.ansturm&&!(w&&w.ammo)?API.rueckwaerts(a):0}
-function staerke(a,v,w){var W=a.gaitW,z;if(!W||a.gaitOff||a.down||!(LAUFEN[a.state]||a.runAttack&&a.wind>0))return 0;
+function staerke(a,v,w){var W,z;if(a.gaitOff||a.down||!(LAUFEN[a.state]||a.runAttack&&a.wind>0)||!(W=gangart(a)))return 0;
  var u=klemm((v-FLUG_VON)/(FLUG_BIS-FLUG_VON),0,1);z=(W.back||0)+(W.guard||0)>0?zurueck(a,w):0;return(a.state==='charge'||w&&w.ammo&&a.state==='retreat'?1:klemm((W.jog||0)+(W.sprint||0)+(z?z*((W.back||0)+(W.guard||0)):0),0,1))*u*u*(3-2*u)}
 // Um d Weltpunkte weiter. Der Standfuß liegt weg × (p − MITTE) hinter der Mitte: wird weg größer oder kleiner, rückt p zur Mitte hin oder von ihr weg, der Fuß bleibt liegen
 function weiter(S,d,v,bein,gew){var c=schritt(S.v,S.L.bein,S.L.gew),n=schritt(v,bein,gew),p=rund(S.p+d/c.weg),h=rund((p-MITTE+.25)*2)/2-.25;
@@ -84,7 +111,7 @@ function weiter(S,d,v,bein,gew){var c=schritt(S.v,S.L.bein,S.L.gew),n=schritt(v,
 
 function lage(a,w,zeit){
  if(!a||!a.g||zahl(zeit,null)===null)return null;
- var rs=Math.max(.3,a.renderScale||1),v=Math.max(0,zahl(a.gaitSpeed,zahl(a.moveSpeed,0)))/rs,k=staerke(a,v,w),S=merk.get(a),ri=zahl(a.gdir,zahl(a.a,0));
+ var rs=Math.max(.3,a.renderScale||1),v=Math.max(0,zahl(a.gaitSpeed,zahl(a.moveSpeed,0)))/rs,k=staerke(a,v,w),S=merk.get(a),ri=zahl(richt(a),zahl(a.a,0));
  if(S&&S.zeit===zeit&&S.x===a.x&&S.y===a.y&&S.v===v&&S.k===k&&S.w===w)return S.L;
  var d=S?Math.hypot(a.x-S.x,a.y-S.y)/rs:0,dt=S?zeit-S.zeit:0;
  if(S&&(dt<0||d>40))S=null;
@@ -111,7 +138,9 @@ var BILD={EIN:.16,AUS:.12,WUT:.35,AN:.5,AB:.3,BEINE:[.07,.14,.7],OBEN:[.22,.16,.
 function sanft(x){x=klemm(x,0,1);return x*x*(3-2*x)}
 function mix(a,b,k){return a+(b-a)*k}
 var HART=['swing','fallTimer','kneeTimer','netTimer','jumpTimer','dodgeTimer','kickTimer','postKickPose','shieldBashTimer','riseHold','wipeTimer','mercyTimer','warCry','sandKick','stun'],FEST=['down','grabbedBy','rearFinish','finishPush','finisher','stowed','lift','lieWarp','draggedBy','pinnedBy','pierceContact','bodyView','practice','_ksOff'];
-function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.pose||!M.stepPose||BILD.an)return false;BILD.an=true;
+// Schalter stehen an der Adresse des Fensters oder der Seite darüber (wie in kampffenster.js)
+function adresse(){var q='';try{q=root.location.search;q+='&'+root.parent.location.search.slice(1)}catch(e){}return q}
+function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.pose||!M.stepPose||BILD.an)return false;BILD.an=true;GANG.an=!/[?&]rn12=0(?![0-9])/.test(adresse());
  // RN7: Der Teil „menge“ liegt direkt um den Lauf, unabhängig von der Ladereihenfolge: vor(M) legt sich zwischen heutigen Zeichner und Lauf und gibt das M zurück, das der Lauf benutzt, nach() legt sich außen darum. Andere Teile (wechsel.js) liegen danach noch weiter außen
  var innen=!aus.menge&&teile.menge&&teile.menge.innen;if(innen)M=innen.vor(M)||M;
  var LB=['lt','lsh','lf'],RB=['rt','rsh','rf'],Z=new WeakMap(),droh={t:null,b:null,M:new Map(),S:new Map()};
@@ -143,7 +172,7 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
   var X={ql:M.limb(a.g,LB),qr:M.limb(a.g,RB),il:M.legImpairment(a.g,'l'),ir:M.legImpairment(a.g,'r')};return(X.ql>.85&&X.qr>.85&&!(X.il>.15||X.ir>.15)||!!API.hinken&&API.hinken(X))&&X}
  // Neuer Lauf: so einsteigen, dass der stehende Fuß dort bleibt, wo ihn der heutige Zeichner hat. Kurz unterbrochen: weiter, wo er war
  API.start=function(a,v,zeit){var S=Z.get(a);if(S&&S.u>0&&zeit>=S.t&&zeit-S.t<.2)return rund(S.p+weit(a,S)/S.weg);
-  var G=M.gait&&M.gait.style&&M.gait.style(a);if(!G)return null;var rs=Math.max(.3,a.renderScale||1),bein=(a.g.height||180)/180,u=M.stepPose(a.phase||0,klemm((a.gaitSpeed||a.moveSpeed||0)/80,.2,1.25)/1.25,G.run).support,c=rund((a.phase||0)/P2-u/2+.25),n=c>=.5?.5:0,h=c-n-.25,
+  var G=stil(a);if(!G)return null;var rs=Math.max(.3,a.renderScale||1),bein=(a.g.height||180)/180,u=M.stepPose(a.phase||0,klemm((a.gaitSpeed||a.moveSpeed||0)/80,.2,1.25)/1.25,G.run).support,c=rund((a.phase||0)/P2-u/2+.25),n=c>=.5?.5:0,h=c-n-.25,
    steht=u/2,ende=Math.min(.24,steht*(a.gaitStride||42*rs)/rs/schritt(v,bein).weg),q=Math.abs(h)<=steht?h/steht*ende:(h<0?-1:1)*(ende+(Math.abs(h)-steht)/Math.max(.01,.25-steht)*(.25-ende));return MITTE+n+q};
  function weit(a,S){return Math.hypot(a.x-S.x,a.y-S.y)/Math.max(.3,a.renderScale||1)}
  // Lauf dieses Bilds: {k: Stärke der Beine, o: Stärke von Rumpf und Armen, H, p} oder null. Je Bild einmal gerechnet, danach gemerkt
@@ -163,11 +192,11 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
  // Haltung beim Ausklingen, mit dem Stil des Mannes (koerper.js), sonst spränge er im letzten Augenblick in den Normallauf
  function klang(a,w,N){var L={a:a,w:w,p:N.p,v:N.v,bein:N.bein,gew:N.gew,H:haltung(N.p,N.v,N.bein,N.gew)};if(API.form&&!aus.koerper)API.form(L);if(w.ammo&&API.schuetzen&&!aus.schuetzen)API.schuetzen.form(L);if(API.richtung&&!aus.richtung)API.richtung.kipp(L);if(API.sturmform&&!aus.ansturm)API.sturmform(L);if(API.nachform&&!aus.schwung)API.nachform(L);return L.H}
  // Ansturm (kampfansturm.js): Seine Armhaltung bleibt, schwingt aber im Takt der neuen Beine
- function sturm(a,w){var A=M.ansturm;return A&&A.an&&A.staerke&&A.haltung?A.staerke(a,w):0}
- function rumpf(a,w,m,v,q){var H=q.H,k=q.o,G=M.gait.style(a),i;for(i in v)m[i]=mix(m[i],v[i],k);var geht=a.moveSpeed>1.5;
+ function sturm(a,w){var A=M.ansturm;return A&&A.an&&A.staerke&&A.haltung?A.staerke(a,w,gang(a)):0}
+ function rumpf(a,w,m,v,q){var H=q.H,k=q.o,G=stil(a),i;for(i in v)m[i]=mix(m[i],v[i],k);var geht=a.moveSpeed>1.5;
   m.lean+=k*(H.lean+3*sturm(a,w)-(geht&&G?G.lean:0)-(a.state==='charge'?6:0));m.tilt+=k*H.tilt;m.breath+=k*H.brust;m.head+=k*H.nick;return m}
  // Füße und Höhe als Versatz gegen das, was arena.js selbst rechnet. Das heutige Wippen (bob, depthDrop) muss heraus, sonst läge es über der Wurfbahn
- function koerper(a,r,q){var g=a.g,H=q.H,k=q.k,rs=Math.max(.3,a.renderScale||1),geht=a.moveSpeed>1.5,G=geht&&M.gait.style(a)||{run:0,offset:Math.PI,stance:0,bob:1,drop:0},sc=g.height/180*1.14,breit=klemm(.85+g.weight/420,.98,1.18)*(g.statureWide||1),tempo=klemm((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/80,.2,1.25),vor=a.gaitForward!=null?a.gaitForward:1,td=a.gaitDepth||0,RI=API.richtung&&!aus.richtung?API.richtung.lage(a):null,vn=RI?RI.vor:vor,tn=RI?RI.td:td,      // vn, tn: Laufrichtung für die gemalte Seite (RN8)
+ function koerper(a,r,q){var g=a.g,H=q.H,k=q.k,rs=Math.max(.3,a.renderScale||1),geht=a.moveSpeed>1.5,G=geht&&stil(a)||{run:0,offset:Math.PI,stance:0,bob:1,drop:0},sc=g.height/180*1.14,breit=klemm(.85+g.weight/420,.98,1.18)*(g.statureWide||1),tempo=klemm((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/80,.2,1.25),vor=a.gaitForward!=null?a.gaitForward:1,td=a.gaitDepth||0,RI=API.richtung&&!aus.richtung?API.richtung.lage(a):null,vn=RI?RI.vor:vor,tn=RI?RI.td:td,      // vn, tn: Laufrichtung für die gemalte Seite (RN8)
    ql=q.B.ql,qr=q.B.qr,il=q.B.il,ir=q.B.ir,hinkt=Math.max(0,1-Math.min(ql,qr)),run=G.run*(1-hinkt),ph=a.phase||0,sr=M.stepPose(ph,tempo/1.25,run),sl=M.stepPose(ph+G.offset,tempo/1.25,run),weg=a.gaitStride||42*rs,
    bob=geht?((sr.landing+sl.landing)*.95-Math.abs(Math.sin(ph))*.35)*(1-hinkt*.55)*G.bob+G.drop:1.5,tief=geht?Math.max(0,sr.x*sr.load*td*(.24+.76*qr),sl.x*sl.load*td*(.24+.76*ql))*weg*sr.support/(2*sc*rs)*.85:0;
   function fuss(v,st,qu,la,F){var ext=(.24+.76*qu)*(1-la*.3),bx=geht?6*v+st.x*weg*st.support/(2*sc*breit*rs)*ext*vor+G.stance*v:v>0?14:-13,by=geht?st.x*weg*st.support/(2*sc*rs)*ext*td-st.lift*(2.5+tempo*2.5+run*6)*ext*(1-la*.75):0,mitte=-1+SEITE*v,d=(F[0]-mitte)*1.05,f=r&&r.feet&&r.feet[v>0?'r':'l'];
@@ -198,6 +227,6 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
  BILD.hol=hol;BILD.darf=darf;BILD.bald=bald;BILD.uhr=uhr;if(innen)innen.nach();return true}
 
 // RN_FREI: RN3 am 23.12.2026 von Thomas freigegeben, nach der Schlussprüfung (RN12) am 24.12.2026 im Spiel an. Aus mit ?rn=0
-var API={TEILE:TEILE,EINHEIT:EINHEIT,SCHWERE:SCHWERE,SEITE:SEITE,GEWICHT:GEWICHT,RN_FREI:true,teile:teile,aus:aus,teil:teil,schritt:schritt,haltung:haltung,lage:lage,start:null,bild:BILD,anschluss:anschluss,einsetzen:einsetzen,stellen:stellen};
+var API={TEILE:TEILE,EINHEIT:EINHEIT,SCHWERE:SCHWERE,SEITE:SEITE,GEWICHT:GEWICHT,RN_FREI:true,teile:teile,aus:aus,teil:teil,schritt:schritt,haltung:haltung,lage:lage,gang:gang,gangart:gangart,sturmlauf:sturmlauf,richt:richt,stil:stil,GANG:GANG,start:null,bild:BILD,anschluss:anschluss,einsetzen:einsetzen,stellen:stellen};
 root.AT3LAUF=API;if(typeof module==='object'&&module.exports)module.exports=API;
 })(typeof self!=='undefined'?self:globalThis);

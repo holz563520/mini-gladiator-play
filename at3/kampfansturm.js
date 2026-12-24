@@ -13,9 +13,10 @@ function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charC
 const ankunft=a=>{const Q=window.AT3ANKUNFT;return Q&&Q.lage?Q.lage(a):null};
 const arten=new WeakMap(),art=a=>{let v=arten.get(a);if(v==null)arten.set(a,v=hash(a.g.id||a.id)%3);return v};
 // Stärke 0 bis 1: voll im Ansturm und im Sprint auf den Gegner (gaitRush, gangarten.js), weg mit dem Ausholen
-function staerke(a,w){if(!A.an||!a.g||a.g.dead||a.down||a.block||a.grabbedBy||a.rearFinish||a.finishPush||a.pierceContact||a.bodyView||w.ammo||!KS.applies(a,w,'step'))return 0;
+// S (kampflauf.js, gang): Gangart und Ansturm aus der Bewegung, wo gangarten.js im Rechenschritt schweigt; ohne S wie immer
+function staerke(a,w,S){if(!A.an||!a.g||a.g.dead||a.down||a.block||a.grabbedBy||a.rearFinish||a.finishPush||a.pierceContact||a.bodyView||w.ammo||!KS.applies(a,w,'step'))return 0;
  for(const k of RUHE)if(a[k]>0)return 0;
- const W=a.gaitW,lauf=a.state==='charge'?1:W?cl((W.sprint||0)+(W.jog||0),0,1):0;let k=sm(cl(a.gaitRush||0,0,1)*lauf);
+ const W=S?S.W:a.gaitW,lauf=a.state==='charge'?1:W?cl((W.sprint||0)+(W.jog||0),0,1):0;let k=sm(cl((S?S.rush:a.gaitRush)||0,0,1)*lauf);
  if(!(a.state==='charge'||a.state==='move'||a.state==='flank'||a.wind>0))return 0;
  if(a.wind>0){if(a.technique==='kick'||a.technique==='shieldBash'||a.technique==='groundFinish')return 0;const m=a.windMax||.3;k*=1-sm((m-a.wind)/(m*(ankunft(a)?A.P.windLauf:A.P.wind)))}
  return k<.01?0:k}
