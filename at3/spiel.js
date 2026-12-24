@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='65a4773c', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='4cdff621', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -714,7 +714,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  if(sp&&sp.start&&GES_AN&&!(w.daten.kern&&w.daten.kern.ges))KERN.befehl('gestAn',{an:1});      // N12ga: eigene Gestaltung schützen (auch rückwirkend ab jetzt)      // N12b1: Verwalter kauft in den nächsten Orten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
  $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();einflussAnschliessen();maerkteAnschliessen();hwegeAnschliessen();suchtAnschliessen();preiseAnschliessen();verkehrAnschliessen();himmelAnschliessen();zielAnschliessen();hebelAnschliessen();n16c2Anschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
- if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
+ if(!(kw&&kw.an)){if(!w.daten)KERN.befehl('weltnamen',2);/* neue Welt: jeder Ortsname nur einmal */KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten
  if(!SR_AUS&&!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.sr))KERN.befehl('strassenRang',{an:1});      // N15d3: Straßenrang nach Verkehr

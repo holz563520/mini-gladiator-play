@@ -32,7 +32,7 @@ var RW_ARTEN={nationen:1,anteil:1,welt:1,reise:1};
 // Weltgenerator-Teil (W1a): gleiches Muster. weltstrom.js = Befehle, Vergabe, Übernahme (nur Weltkern); weltgen.js = Rechnung (Helferkerne).
 function WS(){if(root.AT3WS)return root.AT3WS;if(typeof module!=='undefined'&&module.exports)return require('./weltstrom.js');return nachladen(['weltgen.js','weltstrom.js'])?root.AT3WS:null}
 function WG(){return root.AT3WG||(typeof module!=='undefined'&&module.exports?require('./weltgen.js'):null)}
-var WS_ARTEN={weltseed:1,weltdichte:1,blick:1}, WG_AUFTRAG={erde:1,gelaende:1};
+var WS_ARTEN={weltseed:1,weltdichte:1,weltnamen:1,blick:1}, WG_AUFTRAG={erde:1,gelaende:1};
 // Bauen (G5a): gleiches Muster. bau.js = Gebäudefelder, Räume, Wände, Baustellen, Gold (nur Weltkern). Ohne Bau-Befehl bleibt z.bau leer und der Fingerabdruck wie bisher.
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 // Wegsuche (G6b): gleiches Muster. wegstrom.js = Befehl wegProbe, Vergabe, Übernahme, Spielstand (nur Weltkern); wegsuche.js = Rechnung (Helferkerne).
