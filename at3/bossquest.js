@@ -26,6 +26,11 @@
 //  Rätselschritt {…, raetsel:1, neu:1}: falsch geraten sperrt den Weg nicht, am nächsten Spieltag steht ein neues Rätsel da (r.rv Fehlversuche, r.rt Tag + 1 des letzten). Mit falsch(z, {pid, wahl}, zahle) braucht
 //  bqRaetsel den Mann (pid), der hingeht; liegt er falsch, steht die Frage offen (r.rp, daten(z).rstand.offen), bis bqFalsch {q, wahl} sie genau einmal bucht. Wer sie offen lässt, dem bucht das Ende des Anlaufs 'run'.
 //  bqHilfe {q}: Crispins Bettler (faden.bettler) schenken einmal einen Hinweis in einem späteren Rätsel (r.rh), danach ist der Faden 0 und das Tor leer.
+// ZUSÄTZE aus BO13 (freiwillig, für alle Bosse): Boss {turnier:n} = vor dem Endkampf stehen n Runden, die Kampfform hat dann art 'turnier'. Ein Mann trägt alles, Wunden bleiben.
+//  r.tu = {m: sein pid, n: gewonnene Runden, pf: 1 = schon verbunden}, entsteht mit der ersten Runde. bqRunde {q, k, sieger, einheiten, wk}: eine Runde, gebucht wie der Bosskampf, genau einmal; danach neues k am selben Ort.
+//  Verloren oder tot = der Anlauf ist verloren (st 5). bqErgebnis gilt erst nach n Runden, vorher nur als Aufgeben (sieger -1, keine einheiten; endet wie „yield“). bqPflege {q, k, pid, gv, g, hp, ruht} einmal je Turnier zwischen den Runden (wie trPflege).
+//  danach(z, {was:'runde', n, …}) nach jeder Runde. Über Nacht heilt er nicht, solange das Turnier läuft (heilung, gerufen von kern.js), und der Weg lässt sich nicht mehr wechseln.
+//  Schritt {ort: Funktion(z)} → Wunschort oder '' (keiner nötig).
 // Niederlage, falscher Weg und verpasste Frist enden nie die Geschichte: Er geht (st 5) und kommt nach „pause“ Tagen mit r.mal + 1 wieder, stark wie vorher.
 // Gefahr außerhalb der Kämpfe: 1 mindestens einen ganzen Tag vorher angekündigt · 2 abwendbar durch abwehr, Rettung oder Sieg · 3 höchstens ein Mann je Boss · 4 unter „maenner“ Gesunden steht alles still, auch die Frist ·
 //  5 nur Spielzeit zählt, Zeit ohne diesen Kern (Notausschalter) auch nicht · 6 kein Gebäude, kein Lager. Vor dem Schlimmsten steht immer die letzte Frage (daten(z).frage; BO3 hält dafür die Uhr an): ohne Antwort passiert
@@ -41,7 +46,7 @@
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',GEH={};
 var AUS=/[?&]bo0?=0(?![0-9])/.test(Q);
 var TAG=12000,STUNDE=500,MORGEN=3000,WX=614400,A_ARENA=11,A_FORT=14,M31=2147483647,MAXM=12,BUCH=16,MAX_GEF=60,MAXJ=2000;
-var FAD=['molar','bettler','esel','gegengift','richter'],GEHT=['sieg','verloren','frist','yield','kerker'];
+var FAD=['molar','bettler','esel','gegengift','richter','karren'],GEHT=['sieg','verloren','frist','yield','kerker'];
 function mod(g,f){if(root[g])return root[g];if(GEH[g]===1)return null;try{if(NODE)return require('./'+f);if(typeof root.importScripts==='function'){GEH[g]=1;root.importScripts(f+Q)}}catch(e){GEH[g]=1}return root[g]||null}
 function PERS(){return mod('AT3PERS','personen.js')}
 function GLA(){return mod('AT3GLAD','gladiatoren.js')}
@@ -88,6 +93,7 @@ function bossDa(nr){var e=eintrag(nr);if(!e)return null;var b=BOSS[e.id];
  return b&&b.nr===nr?b:null}
 function wegVon(b,id){for(var i=0;b&&i<b.wege.length;i++)if(b.wege[i].id===id)return b.wege[i];return null}
 function schritte(w){return w.schritte.map(function(s){return typeof s==='string'?{id:s}:s})}
+function sOrt(z,s){return typeof s.ort==='function'?ruf(function(){return s.ort(z)},''):s.ort}
 function zaehltFertig(B,id){return B.fertig.some(function(f){return f.id===id})}
 // Die zehn, solange die Geschichte läuft: keiner von ihnen führt einen Außenposten oder eine Karawane (beruechtigte.js)
 function sperre(z){var B=z.bq;return AUS||!B||B.fertig.length>=10?[]:D().liste.map(function(e){return e.id})}
@@ -141,7 +147,7 @@ function vergeben(B){var L=[],o=B.r.ort;for(var k in o)L.push(o[k].id);if(B.r.k)
 
 // ── Stand ──
 function rNeu(mal,gz){return{mal:mal,zu:[],tat:[],ort:{},gef:null,gz:gz?1:0,k:null,kt:0,aus:'',zug:null,schutz:[]}}
-function neu(z){return{v:1,nr:0,id:D().liste[0].id,st:0,tag:tagVon(z),frist:0,weg:'',r:rNeu(1,0),opfer:0,orte:[],faden:{molar:0,bettler:0,esel:0,gegengift:0,richter:0,hart:[]},fertig:[],pause:tagVon(z),dran:z.tick,kn:0,schuld:0,buch:{erledigt:{}}}}
+function neu(z){return{v:1,nr:0,id:D().liste[0].id,st:0,tag:tagVon(z),frist:0,weg:'',r:rNeu(1,0),opfer:0,orte:[],faden:{molar:0,bettler:0,esel:0,gegengift:0,richter:0,karren:0,hart:[]},fertig:[],pause:tagVon(z),dran:z.tick,kn:0,schuld:0,buch:{erledigt:{}}}}
 function anders(z){z.bq.n=(z.bq.n|0)+1}
 function wechsel(z,st){var B=z.bq;B.st=st;B.tag=tagVon(z);anders(z)}
 function kennungQ(B){return(B.nr+1)+'.'+B.r.mal}
@@ -245,6 +251,15 @@ function ergebnis(z,b,w){var B=z.bq,K=B.r.k,L=buche(z,'bq'+kennungQ(B)+'.'+K.k,K
  danach(z,b,{was:'kampf',sieger:w.sieger,ok:sieg?1:0,daten:{},wahl:klein(w.wahl)||{},leute:L});if(sieg)gesiegt(z,b,B.weg,w);else schluss(z,'verloren')}
 
 
+// ── Turnier (BO13) ──
+// Wer jetzt antritt: nur er selbst, ab der zweiten Runde immer derselbe → pid oder 0
+function kaempfer(z,w){var B=z.bq,t=B.r.tu,L=w.einheiten,i=0;if(L.length===1)leute(z).forEach(function(x){if(String(z.gla.per[x].g.id)===L[0].key)i=x});return t&&t.m!==i?0:i}
+function runde(z,b,w){var B=z.bq,K=B.r.k,pid=kaempfer(z,w),n=B.r.tu?B.r.tu.n:0,L,ok;if(!pid)return'who';if(z.gla.per[pid].ruht)return'hurt';if(!(L=buche(z,'bq'+kennungQ(B)+'.'+K.k,K.ort.id,'Tournament of '+eintrag(B.nr).name,w)))return'done';
+ ok=w.sieger===0&&lebt(z,pid);B.r.tu={m:pid,n:n+(ok?1:0),pf:B.r.tu?B.r.tu.pf:0};if(!ok)verbraucht(B,K.ort);danach(z,b,{was:'runde',n:n+1,sieger:w.sieger,ok:ok?1:0,daten:{},wahl:{},leute:L});
+ if(ok){B.kn=(B.kn|0)+1;B.r.k={k:B.kn,seed:seed(z,'kampf:'+kennungQ(B)+':'+B.kn),ort:K.ort};anders(z)}else schluss(z,'verloren');return''}
+// kern.js vor glaHeil: Wer im Turnier steht, heilt über Nacht nicht
+function heilung(z,w){var t=z.bq&&z.bq.st===4&&z.bq.r.tu;return AUS||!t||!w||!Array.isArray(w.liste)?w:Object.assign({},w,{liste:w.liste.filter(function(e){return e.pid!==t.m})})}
+
 // ── Befehle ──
 function okQ(w){return obj(w)&&txt(w.q,12)}
 function okKampf(w){return ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=MAXM&&w.einheiten.every(function(e){return obj(e)&&txt(e.key,40)&&(e.g===null||GLA().istG(e.g))})&&KA().killsOk(w.wk)}
@@ -254,18 +269,20 @@ var ARTEN={bqGesehen:okQ,bqRuf:okQ,bqWeg:function(w){return okQ(w)&&txt(w.weg,40
  bqFalsch:function(w){return okQ(w)&&txt(w.wahl,20)},bqHilfe:okQ,
  bqRettung:function(w){return okQ(w)&&(w.id===0||txt(w.id,40))},
  bqKampf:function(w){return okQ(w)&&ganz(w.k,1,M31)},
+ bqRunde:function(w){return okQ(w)&&ganz(w.k,1,M31)&&okKampf(w)},
+ bqPflege:function(w){return okQ(w)&&ganz(w.k,1,M31)&&ganz(w.pid,1,M31)&&ganz(w.gv,0,M31)&&GLA().istG(w.g)&&!w.g.dead&&ganz(w.hp,0,100)&&ganz(w.ruht,0,1)},
  bqErgebnis:function(w){return okQ(w)&&ganz(w.k,1,M31)&&okKampf(w)&&(w.wahl==null||obj(w.wahl)&&klein(w.wahl,400)!==null)&&(w.boss==null||obj(w.boss)&&klein(w.boss)!==null)}};
 function gehtWeg(z,b,w){var B=z.bq;if(w.gerade)return'';if(B.r.zu.indexOf(w.id)>=0)return'closed';if(!w.geht)return'';var g=ruf(function(){return w.geht(z)},false);return g===true?'':txt(g,120)?g:'no'}
 function weiter(z,b,w){var B=z.bq;if(schritte(w).every(function(s){return s.frei||B.r.tat.indexOf(w.id+'/'+s.id)>=0}))faellig(z,b,w);else anders(z)}
 function erledigt(z,b,w,s,d){var B=z.bq;B.r.tat.push(w.id+'/'+s.id);if(B.r.ort[s.id]){verbraucht(B,B.r.ort[s.id]);delete B.r.ort[s.id]}if(s.hart||d&&d.hart===1)hart(B,B.id+':'+s.id);if(w.hart&&schritte(w).every(function(x){return B.r.tat.indexOf(w.id+'/'+x.id)>=0}))hart(B,B.id+':'+w.id);
  if(B.r.gef&&B.r.gef.st<3&&B.r.gef.abw.indexOf(s.id)>=0)gebannt(z,true);weiter(z,b,w)}
-function misslungen(z,w,s){var B=z.bq,o=B.r.ort[s.id];if(o){verbraucht(B,o);delete B.r.ort[s.id]}if(s.frei){B.r.zu.push(w.id+'/'+s.id);anders(z);return}if(w.gerade){if(s.ort)B.r.ort[s.id]=ort(z,s.ort,vergeben(B));anders(z);return}
+function misslungen(z,w,s){var B=z.bq,o=B.r.ort[s.id];if(o){verbraucht(B,o);delete B.r.ort[s.id]}if(s.frei){B.r.zu.push(w.id+'/'+s.id);anders(z);return}if(w.gerade){var so=sOrt(z,s);if(so)B.r.ort[s.id]=ort(z,so,vergeben(B));anders(z);return}
  B.r.zu.push(w.id);B.r.ort={};B.weg='';wechsel(z,2)}
 var TUN={
  bqGesehen:function(z,B,b){if(B.st===1){oeffnen(z,b);return''}if(B.st===5){naechster(z);return''}return'late'},
  bqRuf:function(z,B){if(B.st||ende(B))return'late';if(gebunden(z,B.id))return'soon';kontakt(z);return''},
- bqWeg:function(z,B,b,w){if(B.st<2||B.st>4)return'late';if(B.r.kt&&B.st===4&&z.tick-B.r.kt<TAG)return'fight';var W=wegVon(b,w.weg),g;if(!W)return'unknown';if(B.weg===W.id)return'same';if(g=gehtWeg(z,b,W))return g;
-  B.weg=W.id;B.r.k=null;B.r.ort={};B.st=3;schritte(W).forEach(function(s){if(s.ort&&B.r.tat.indexOf(W.id+'/'+s.id)<0)B.r.ort[s.id]=ort(z,s.ort,vergeben(B))});wechsel(z,3);
+ bqWeg:function(z,B,b,w){if(B.st<2||B.st>4)return'late';if(B.r.tu||B.r.kt&&B.st===4&&z.tick-B.r.kt<TAG)return'fight';var W=wegVon(b,w.weg),g;if(!W)return'unknown';if(B.weg===W.id)return'same';if(g=gehtWeg(z,b,W))return g;
+  B.weg=W.id;B.r.k=null;B.r.ort={};B.st=3;schritte(W).forEach(function(s){var o=B.r.tat.indexOf(W.id+'/'+s.id)<0&&sOrt(z,s);if(o)B.r.ort[s.id]=ort(z,o,vergeben(B))});wechsel(z,3);
   if(B.r.gef&&B.r.gef.st<3&&B.r.gef.abw.indexOf(W.id)>=0)gebannt(z,true);weiter(z,b,W);return''},
  bqTat:function(z,B,b,w){if(B.st!==3&&B.st!==4)return'late';var L=[],W=wegVon(b,B.weg),s=schritte(W).filter(function(x){return x.id===w.tat})[0],d=w.daten||{};if(!s||s.raetsel)return B.st===4?'late':'unknown';if(B.st===4&&!s.frei)return'late';if(B.st===4&&B.r.kt&&z.tick-B.r.kt<TAG)return'fight';if(B.r.tat.indexOf(W.id+'/'+s.id)>=0)return'done';if(B.r.zu.indexOf(W.id+'/'+s.id)>=0)return'closed';
   var o=B.r.ort[s.id];if(w.kampf&&(!o||o.id!==w.ort))return'old';
@@ -281,7 +298,11 @@ var TUN={
  bqRettung:function(z,B,b,w){var g=B.r.gef;if(!g||g.st===3||B.st<2||B.st>4)return'late';if(w.id===0){if(g.st!==2)return'early';g.st=3;anders(z);return''}
   var x=auswege(z,b).filter(function(e){return e.id===w.id})[0],pid=g.pid;if(!x)return'unknown';if(!x.geht)return'no';if(x.gold)zahle(z,x.gold);gebannt(z,true);if(x._&&x._.tu)ruf(function(){x._.tu(z,pid)});else if(x.id==='yield')schluss(z,'yield');return''},
  bqKampf:function(z,B,b,w){if(B.st!==4||!B.r.k||B.r.k.k!==w.k)return'late';if(!B.r.kt)B.r.kt=z.tick||1;anders(z);return''},
- bqErgebnis:function(z,B,b,w){if(B.st!==4||!B.r.k||B.r.k.k!==w.k)return'late';ergebnis(z,b,w);return''}};
+ bqRunde:function(z,B,b,w){if(B.st!==4||!B.r.k||B.r.k.k!==w.k)return'late';if(!b.turnier||B.r.tu&&B.r.tu.n>=b.turnier)return'unknown';return runde(z,b,w)},
+ bqPflege:function(z,B,b,w){var t=B.r.tu,p=z.gla.per[w.pid];if(B.st!==4||!t||!B.r.k||B.r.k.k!==w.k||t.pf||t.m!==w.pid||!lebt(z,w.pid)||(p.gv|0)!==w.gv||String(w.g.id)!==String(p.g.id))return'late';
+  var g=kopie(w.g),M=p.g.mal&&mod('AT3MALER','maler.js');p.g=M?M.behalte(p.g,g):g;p.hp=w.hp;p.ruht=w.ruht;p.gv=w.gv+1;t.pf=1;z.gla.zaehler=(z.gla.zaehler|0)+1;anders(z);return''},
+ bqErgebnis:function(z,B,b,w){if(B.st!==4||!B.r.k||B.r.k.k!==w.k)return'late';if(b.turnier&&w.sieger===-1&&!w.einheiten.length){if(B.r.tu)verbraucht(B,B.r.k.ort);schluss(z,'yield');return''}      // Aufgeben zwischen den Runden
+  if(b.turnier){if(!B.r.tu||B.r.tu.n<b.turnier)return'early';if(!kaempfer(z,w))return'who'}ergebnis(z,b,w);return''}};
 // Am Tag des Fehlversuchs sitzt noch die alte Reihe da, ab morgen die neue
 function heuteFalsch(z,B){return B.r.rt===tagVon(z)+1}
 function raetselSeed(z,B){var n=(B.r.rv|0)-(heuteFalsch(z,B)?1:0);return seed(z,'raetsel:'+kennungQ(B)+(n>0?'.'+n:''))}
@@ -308,7 +329,7 @@ function okOrt(o){return obj(o)&&D().orte.some(function(e){return e.id===o.id&&e
 function oForm(o){return{id:o.id,von:o.von,x:o.x,y:o.y,bio:o.bio,tage:o.tage,ersatz:o.ersatz,wieder:o.wieder}}
 function form(B){var r=B.r,g=r.gef,F=B.faden,o={},buch={},f={},RX={};Object.keys(r.ort).forEach(function(k){o[k]=oForm(r.ort[k])});FAD.forEach(function(k){f[k]=F[k]?1:0});f.hart=F.hart.slice();
  Object.keys(B.buch.erledigt).forEach(function(k){buch[k]={sieger:B.buch.erledigt[k].sieger,zeit:0}});
- ['rv','rt','rp','rh'].forEach(function(k){if(r[k])RX[k]=r[k]});
+ ['rv','rt','rp','rh'].forEach(function(k){if(r[k])RX[k]=r[k]});if(r.tu)RX.tu={m:r.tu.m,n:r.tu.n,pf:r.tu.pf};
  var S=kopie({v:1,nr:B.nr,id:B.id,st:B.st,tag:B.tag,frist:B.frist,weg:B.weg,
   r:{mal:r.mal,zu:r.zu,tat:r.tat,ort:o,gef:g?{pid:g.pid,was:g.was,ab:g.ab,bis:g.bis,st:g.st,mild:g.mild,urs:g.urs,abw:g.abw}:null,gz:r.gz,k:r.k?{k:r.k.k,seed:r.k.seed,ort:oForm(r.k.ort)}:null,kt:r.kt,aus:r.aus,zug:r.zug,schutz:r.schutz},
   opfer:B.opfer,orte:B.orte,faden:f,fertig:B.fertig.map(function(x){return{id:x.id,tag:x.tag,weg:x.weg}}),pause:B.pause,dran:B.dran,kn:B.kn,schuld:B.schuld,buch:{erledigt:buch}});Object.assign(S.r,RX);if(B.vl!=null)S.vl=B.vl;if(B.tor)S.tor=B.tor.slice();return S}
@@ -318,7 +339,7 @@ function liste(L,n,f){return Array.isArray(L)&&L.length<=n&&L.every(f)}
 var T40=function(s){return txt(s,40)},T90=function(s){return txt(s,90)};
 function okGef(g){return g===null||obj(g)&&ganz(g.pid,1,M31)&&txt(g.was,20)&&ganz(g.ab,0,M31)&&ganz(g.bis,0,M31)&&ganz(g.st,1,3)&&ganz(g.mild,0,1)&&txt(g.urs,80)&&liste(g.abw,12,T40)}
 function okR(r,st){return obj(r)&&ganz(r.mal,1,9999)&&liste(r.zu,20,T40)&&liste(r.tat,60,T90)&&obj(r.ort)&&Object.keys(r.ort).every(function(k){return T40(k)&&okOrt(r.ort[k])})&&okGef(r.gef)&&ganz(r.gz,0,1)&&
- (r.k===null||obj(r.k)&&ganz(r.k.k,1,M31)&&ganz(r.k.seed,0,4294967295)&&okOrt(r.k.ort))&&ganz(r.kt,0,M31)&&(r.aus===''||GEHT.indexOf(r.aus)>=0)&&(st!==5||r.aus!=='')&&(st!==4||r.k!==null)&&['rv','rt','rp','rh'].every(function(k){return r[k]===undefined||ganz(r[k],1,M31)})&&klein(r.zug)===null===(r.zug===null)&&liste(r.schutz,4096,function(i){return ganz(i,1,M31)})}
+ (r.k===null||obj(r.k)&&ganz(r.k.k,1,M31)&&ganz(r.k.seed,0,4294967295)&&okOrt(r.k.ort))&&ganz(r.kt,0,M31)&&(r.aus===''||GEHT.indexOf(r.aus)>=0)&&(st!==5||r.aus!=='')&&(st!==4||r.k!==null)&&['rv','rt','rp','rh'].every(function(k){return r[k]===undefined||ganz(r[k],1,M31)})&&(r.tu===undefined||obj(r.tu)&&ganz(r.tu.m,1,M31)&&ganz(r.tu.n,0,9)&&ganz(r.tu.pf,0,1))&&klein(r.zug)===null===(r.zug===null)&&liste(r.schutz,4096,function(i){return ganz(i,1,M31)})}
 // Laden, verhindert es nie: Unlesbares am Anlauf beginnt diesen Boss neu, Besiegte und Fäden bleiben; ist alles unlesbar, beginnt die Geschichte mit Odo, und wer im Kerker sitzt, zählt dort von selbst
 function ausStand(d,z){if(!obj(d))return null;var N=neu(z),L=D().liste,F=obj(d.faden)?d.faden:{},i;
  if(Array.isArray(d.fertig))for(i=0;i<d.fertig.length&&i<10;i++){var e=d.fertig[i];if(!obj(e)||e.id!==L[i].id)break;N.fertig.push({id:e.id,tag:ganz(e.tag,0,M31)?e.tag:0,weg:txt(e.weg,40)?e.weg:'kerker'})}
@@ -332,7 +353,7 @@ function ausStand(d,z){if(!obj(d))return null;var N=neu(z),L=D().liste,F=obj(d.f
  else{N.nr=Math.min(n,9);N.id=n>=10?'':L[n].id}
  return N}
 
-var P={get AUS(){return AUS},schalter:function(v){AUS=!!v},ARTEN:ARTEN,melde:melde,schritt:schritt,befehl:befehl,daten:daten,schluessel:schluessel,geschuetzt:geschuetzt,rettung:rettung,ort:ort,sperre:sperre,raetselHeute:raetselHeute,raetselStimmt:raetselStimmt,
+var P={get AUS(){return AUS},schalter:function(v){AUS=!!v},ARTEN:ARTEN,melde:melde,schritt:schritt,befehl:befehl,daten:daten,schluessel:schluessel,geschuetzt:geschuetzt,rettung:rettung,heilung:heilung,ort:ort,sperre:sperre,raetselHeute:raetselHeute,raetselStimmt:raetselStimmt,
  stand:stand,abdruck:abdruck,ausStand:ausStand,ZEIT:{TAG:TAG,STUNDE:STUNDE,MORGEN:MORGEN},_abmelden:function(id){delete BOSS[id]},_chance:chance,_kaempfe:kaempfe,_umgebung:umgebung};
 if(NODE)module.exports=P;else root.AT3BOSSQUEST=P;
 })(typeof self!=='undefined'?self:this);

@@ -108,7 +108,9 @@ function rueck(z,t){ziehe(z,t,HEIMWEG,start(z),t.st===HIN&&!(t.i>0)?Math.max(20,
 // ── Karren ──
 function ochsen(b){var L=[];b.karren.forEach(function(k){L=L.concat(k.ox)});return L}
 // Einheiten je Karren: Gesunde der Reihe nach verteilt, höchstens vier je Karren ohne Ochsen
-function plaetze(z,b){var d=D(),n=b.ids.filter(function(id){return gesund(z,id)}).length;return b.karren.map(function(k){if(k.ox.length)return last(z,k);var m=Math.min(n,d.zieher);n-=m;return m*d.jeMann})}
+// BO13: Sir Reginald (faden.karren) zieht den ersten Karren ohne Ochsen mit, so viel wie d.esel Mann
+function esel(z){return z.bq&&z.bq.faden&&z.bq.faden.karren&&!/[?&]bo(13)?=0(?![0-9])/.test(root.location&&root.location.search||'')?D().esel|0:0}
+function plaetze(z,b){var d=D(),e=esel(z),n=b.ids.filter(function(id){return gesund(z,id)}).length;return b.karren.map(function(k){if(k.ox.length)return last(z,k);var m=Math.min(n,d.zieher);n-=m;if(m&&e){m+=e;e=0}return m*d.jeMann})}
 function platz(z,b){return plaetze(z,b).reduce(function(a,p){return a+p},0)}
 function last(z,k){var O=OST(),L=O?k.ox.filter(function(i){return O.lebt(z,i)}):[],T=L.length?O.team(z,L):null;return T?T.last:0}
 function ochsenHeim(z,b){if(OST())b.karren.forEach(function(k){if(k.ox.length)OST().heim(z,k.ox,b.fahr)})}

@@ -95,7 +95,7 @@ function RZG(){if(root.AT3RAUBZUG)return root.AT3RAUBZUG;if(typeof module!=='und
 function KER(){if(root.AT3KERKER)return root.AT3KERKER;if(typeof module!=='undefined'&&module.exports)return require('./kerker.js');if(!KER_V&&typeof root.importScripts==='function'){KER_V=true;try{root.importScripts('kerker.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3KERKER||null}var KER_V=false;      // BG2: Kerkerbuch (z.bg), erst mit dem ersten besiegten Berüchtigten
 var KER_ARTEN={kerkerPfahl:1,kerkerZelle:1};
 var BQU_V=false;function BQU(){if(root.AT3BOSSQUEST)return root.AT3BOSSQUEST;if(typeof module!=='undefined'&&module.exports)return require('./bossquest.js');if(!BQU_V&&typeof root.importScripts==='function'){BQU_V=true;try{root.importScripts('bossquest.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3BOSSQUEST||null}      // BO0: Geschichte der zehn Bosse (z.bq), erst mit dem ersten eingebauten Boss
-var BQU_ARTEN={bqGesehen:1,bqRuf:1,bqWeg:1,bqTat:1,bqRaetsel:1,bqFalsch:1,bqHilfe:1,bqRettung:1,bqKampf:1,bqErgebnis:1};
+var BQU_ARTEN={bqGesehen:1,bqRuf:1,bqWeg:1,bqTat:1,bqRaetsel:1,bqFalsch:1,bqHilfe:1,bqRettung:1,bqKampf:1,bqErgebnis:1,bqRunde:1,bqPflege:1};
 function TRO(){if(root.AT3TROPHAEEN)return root.AT3TROPHAEEN;if(typeof module!=='undefined'&&module.exports)return require('./trophaeen.js');if(!TRO_V&&typeof root.importScripts==='function'){TRO_V=true;try{root.importScripts('trophaeen.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3TROPHAEEN||null}var TRO_V=false;      // BO1: Trophäen (z.tro), erst mit dem ersten besiegten Berüchtigten
 var TRO_ARTEN={troGib:1};
 var RZ_ARTEN={rzLos:1,rzWahl:1,rzErgebnis:1,rzLaden:1,rzMarkt:1,rzFehlt:1};
@@ -250,7 +250,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
   else if(WEG_ARTEN[b.art])WEG().befehl(z,b.art,b.wert,b.nr);
-  else if(WAR_ARTEN[b.art]){WAR().befehl(z,b.art,b.art==='glaHeil'&&z.tr&&ATR()?ATR().heilung(z,b.wert):b.wert);if(z.ges)GES().merk(z,b.art,b.wert)}
+  else if(WAR_ARTEN[b.art]){var hw=b.art==='glaHeil'&&z.tr&&ATR()?ATR().heilung(z,b.wert):b.wert;if(b.art==='glaHeil'&&z.bq&&z.bq.r&&z.bq.r.tu&&BQU())hw=BQU().heilung(z,hw);/* BO13 */WAR().befehl(z,b.art,hw);if(z.ges)GES().merk(z,b.art,b.wert)}
   else if(EIN_ARTEN[b.art])EIN().befehl(z,b.art,b.wert);      // N17b
   else if(PRK_ARTEN[b.art]){if(z.bau)PRK().befehl(z,b.art,b.wert)}      // N18a: nur mit Kasse (z.bau)
   else if(HEB_ARTEN[b.art]){if(!z.bau&&BAU())z.bau=BAU().neu();HEB().befehl(z,b.art,b.wert,b.nr)}      // N16a

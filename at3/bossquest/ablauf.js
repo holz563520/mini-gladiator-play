@@ -10,6 +10,7 @@
 //     Köpfe im Rätsel: KOPF[Art], für Bettler bossquest/bettler-tor.js. Ohne gang.raetsel gilt: raten, richtig weiter, falsch Weg zu.
 //     art 'tat' mit form.rang:[pid] = diese Leute stehen oben, der erste ist vorgewählt.
 //  kampf(d)  Aufstellung, bqKampf, auf die Antwort warten (dort entstehen die Geschützten neu), Kampf ansehen oder nur Ergebnis, bei form.arzt und Liegenden die Frage nach dem Zahnarzt (wahl.arzt), dann bqErgebnis. Die Folge zeigt das Buch.
+//  Kampfform art 'turnier' (BO13): die Seite macht bossquest/turnierbaum.js, sie bekommt dafür die Bausteine von hier.
 //  Freiwillige Felder der Kampfform: basis (Grundwert eines gleich schweren Arena-Trupps, für das Wort zur Siegchance), text (Schlüssel für Titel, Satz und Gegner), hinweis (Schlüssel für eine Warnung), arzt:{gold}.
 // TEXTE gang: {schritt:{<id>:{titel, satz, gegner, los, wahl:{<id>:[Name, Zeile]}, worte (geht an den Kampf), sieg, verloren:[Titel, Satz] oder je Wahl, danach:[Sätze], titel2, schon, schonlos}},
 //   satzErsatz statt satz, wenn der Kampfort nicht der geplante ist. ACHTUNG: Kein Ort kommt zweimal, beim zweiten Anlauf kämpft man woanders: feste Ortsnamen gehören nicht in die Texte.
@@ -153,7 +154,8 @@ function frageKarte(d,titel,satz,A,szene,pid){return new Promise(function(ja,nei
   A.forEach(function(a){var k=dazu(el('button','aus'),el('b','',a[1]),el('span','',a[2]));k.dataset.wahl=a[0];if(a[3]){var p=dazu(el('div','preis'),dazu(el('div'),_.bildchen('muenze')),el('div','',String(a[3])));if(g!=null&&g<a[3])p.appendChild(el('small','',t('borg',{n:a[3]-g})));k.appendChild(p)}if(a[4])k.setAttribute('aria-disabled','true');f.appendChild(klick(k,function(){ja(a[0])}))});B.appendChild(f)})}
 
 // ── Entscheidungskampf ──
-function kampf(d){var K=d.kampf,x=G(d).kampf||{},k=K.text||K.art,g=function(n){return(x[n]||{})[k]||''};
+function kampf(d){if(d.kampf.art==='turnier')return O.skript('bossquest/turnierbaum.js','AT3BOSSTURNIER').then(function(){return root.AT3BOSSTURNIER.zeige(d,{O:O,SB:SB,_:_,TX:TX,f1:f1,G:G,seite:seite,kopf:kopf,klick:klick,haupt:haupt,meldung:meldung,warten:warten,aufstellung:aufstellung,person:person,schicke:schicke,lib:lib,fechte:fechte,tick:tick,welt:welt,chance:chance,zumBuch:zumBuch,ende:ende,rufname:rufname,offen:function(){return S}})});
+ var K=d.kampf,x=G(d).kampf||{},k=K.text||K.art,g=function(n){return(x[n]||{})[k]||''};
  return aufstellung(d,{titel:g('titel')||_.name(d.id),satz:g('satz'),gegner:g('gegner')||_.name(d.id),los:TX.los||'FIGHT',max:K.wir.max,basis:K.basis,warnung:K.hinweis&&(x.hinweis||{})[K.hinweis],wo:_.ortName(K.ort)}).then(function(r){warten(t('laedt'));return lib(K).then(function(A){
   return schicke('bqKampf',{k:K.k}).then(function(n){var N=n.kampf||K;return A.vonQuest(N,{kader:r.kader,per:eigene,platz:root.AT3BOSSKAMPF.platz(N.ort,{uhr:tick()}),welt:welt(),worte:x.worte})}).then(function(a){return fechte(A,a,r.sehen).then(function(e){
    var b=A.befehl(a,e,{q:d.q,k:K.k,tag:Math.floor(tick()/12000)}),P={};r.kader.forEach(function(p){P[String(p.g.id)]=rufname(p.g.name)});var U=e.sieger===-1||!K.arzt?[]:b.einheiten.filter(function(u){return u.unten&&!u.tot&&P[u.key]});

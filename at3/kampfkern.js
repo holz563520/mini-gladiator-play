@@ -83,7 +83,7 @@ function vorbereiten(){
  var M=G.MG,S=M.s;S.started=true;S.lion={stage:'done',recruits:[],base:[]};S.medic={stage:'skip'};M.persist=function(){return true;};
  G.AN.headless=true;G.HahnArena.headless=true;G.Beasts.fx=false;
  // Die Kopie, die AN.headlessRun baut, abgreifen, um die Kämpferdaten nach dem Kampf zurückzugeben (1.0 bleibt unverändert, nur umhüllt)
- var bau=G.AN.build;G.AN.build=function(spec){KK.letzteSpec=spec;var MS=KK.mitSeed!=null&&G.AT3MITSCHRIFT,w=arguments,b=MS?MS.bau(G.MG,KK.mitSeed,function(){return bau.apply(G.AN,w);}):bau.apply(this,w);KK.letzteKennung=b&&b.id;KK.letzterKampf=b;if(MS)MS.start(G.MG,b,{seed:KK.mitSeed,stoss:KK.wieFenster||KK.th5b,auf:KK.mitAuf,spur:KK.spur});else if(KK.mitSeed!=null&&KK.th5b)KK.stossKampf=b;return b;};
+ var bau=G.AN.build;G.AN.build=function(spec){KK.letzteSpec=spec;var MS=KK.mitSeed!=null&&G.AT3MITSCHRIFT,w=arguments,b=MS?MS.bau(G.MG,KK.mitSeed,function(){return bau.apply(G.AN,w);}):bau.apply(this,w);KK.letzteKennung=b&&b.id;KK.letzterKampf=b;if(MS)MS.start(G.MG,b,{seed:KK.mitSeed,stoss:KK.wieFenster||KK.th5b,auf:KK.mitAuf,spur:KK.spur});else if(KK.mitSeed!=null&&KK.th5b)KK.stossKampf=b;if(KK.arenaboss)G.AT3BOSSKAMPF.arena(G.MG,b,KK.arenaboss);/* BO13 */return b;};
  if(!G.AT3TOETER&&imWorker)importScripts('kampftoeter.js?v='+v);if(G.AT3TOETER)G.AT3TOETER.an(M);      // WS4: Töter und Waffe je Totem (in Node lädt der Test die Datei vorher)
  if(!G.AT3MITSCHRIFT&&imWorker&&!/[?&]th5=0(?![0-9])/.test(G.location.search))importScripts('kampfmitschrift.js?v='+v);
  // TH5b: ohne Mitschrift (?th5=0) läuft der Fußstoß nach dem Schnitt von hinten hier im Rechenschritt weiter (sonst bleibt der Mann bis zum Kampfende stehen); nur „nur Ergebnis“ und Arena, nicht Training
@@ -110,7 +110,7 @@ KK.rechne=function(auftrag){
  // bekommt der Kampfkern für die Dauer eines Kampfs einen Math.random aus dem Seed. 1.0 bleibt unverändert; nur dieser Kern ist betroffen.
  var altZufall=Math.random,z=(auftrag.seed>>>0)^0x9e3779b9;
  Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
- var o;KK.mitSeed=auftrag.seed>>>0;KK.mitAuf=auftrag.mitAuf;var WL=null,wz=null;try{WL=wegelager(auftrag);if(WL)wz=WL.an(M,auftrag.wl,auftrag.spec);o=AN.headlessRun(auftrag.spec);}catch(e){if(HU)HU();throw e;}finally{Math.random=altZufall;KK.mitSeed=null;if(WL){if(wz)wz();WL.aus(M);}}
+ var o;if(auftrag.arenaboss){if(!G.AT3BOSSKAMPF&&imWorker)importScripts('bosskampf.js?v='+v);KK.arenaboss=auftrag.arenaboss;}/* BO13: Pells Endkampf in der Arena */KK.mitSeed=auftrag.seed>>>0;KK.mitAuf=auftrag.mitAuf;var WL=null,wz=null;try{WL=wegelager(auftrag);if(WL)wz=WL.an(M,auftrag.wl,auftrag.spec);o=AN.headlessRun(auftrag.spec);}catch(e){if(HU)HU();throw e;}finally{Math.random=altZufall;KK.mitSeed=null;KK.arenaboss=null;if(WL){if(wz)wz();WL.aus(M);}}
  var nachher={};var sp=KK.letzteSpec;KK.letzteSpec=null;
  // Die Kampfkennung von 1.0 (Uhrzeit + Zufall) steht in Wunden und Narben; sie wird durch die Auftragskennung ersetzt (gleicher Auftrag = gleiche Daten)
  var bid=sp&&KK.letzteKennung,ersetze=function(x){if(!x)return null;var t=JSON.stringify(x);return JSON.parse(bid?t.split(JSON.stringify(bid)).join(JSON.stringify('at3:'+auftrag.id)):t);};

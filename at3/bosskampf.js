@@ -12,13 +12,14 @@
 //   wer es schon vorher trug (Bosse, BG1), behält es. Ansehen und „nur Ergebnis“ gehen gleich aus (dieselbe Rechnung und Mitschrift wie RZ5).
 // Aufbau: Der Kampf ist ein Auftrag von raubkampf.js (Kampfkern KK.raub, Kampffenster Modus „raub“) mit dem Feld boss; dort ruft je eine Zeile vor(), start(), schritt() und nach() hier auf. Auf Geländekarten führt wegkampf.js die Leute
 //   um Bäume, Wagen und Wasser herum. 1.0 bleibt unverändert, Kämpfe ohne Feld boss laufen durch keine Zeile dieser Datei.
+// bande nimmt seit BO13 auch basis (genauer Grundwert statt stufe).
 // Kosten: ohne Bosskampf nichts geladen; im Kampf je Rechenschritt ein Blick auf höchstens 20 Kämpfer. Zahlen in Z sind Vorschläge (Regel 11). Notausschalter ?bo4a=0, ?bo=0 (an = false, alles lehnt mit „off“ ab).
 (function(G){
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',NODE=typeof module!=='undefined'&&!!module.exports&&!D;
 var A={VERSION:1,an:!/[?&]bo(4a)?=0(?![0-9])/.test(Q)};
 var Z={haerter:1.15,decke:.75,gift:2.2,giftMax:9,biss:{lsh:30,rsh:30,lfa:25,rfa:20},bissBlut:88,bissBlutet:1.2,frei:95,block:[150,105],pause:.9};
-var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'69765929',LADT={},DATEN={},TX=null;
+var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'8eddf18d',LADT={},DATEN={},TX=null;
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
@@ -43,9 +44,9 @@ function boss(id,welt,basis){var d=DATEN['daten/beruechtigte.json'],e=d.liste.fi
  B={id:e.id,stufe:e.stufe,name:e.name,bande:e.bande,satz:e.satz,def:e.waffe,waffe:e.waffen[hash(welt+':'+id+':w')%e.waffen.length],vor:K[0]+hash(welt+':'+id+':k')%(K[1]-K[0]+1),fq:hash(welt+':'+id+':q')%11/100,figur:kopie(e.figur),T:kopie(d.stufen[e.stufe])};if(basis>0)B.T.basis=+basis;      // BO10: eigener Grundwert in der Geschichte
  if(d.zug[e.waffe])B.lb=d.zug[e.waffe][e.stufe-1];['staerken','koerper','fehlt','ohneHelm','einhand'].forEach(function(f){if(e[f])B[f]=kopie(e[f])});
  var k=G.AT3BERUECHTIGT.kaempfer(B,{id:'bq'},{id:0,name:'?'},G.AT3STADTFIGUR);k.id='boss:'+id;return k}
-A.boss=function(id,welt){return lade().then(function(){return boss(id,welt||0)})};
+A.boss=function(id,welt,basis){return lade().then(function(){return boss(id,welt||0,basis)})};
 var GELAEUFIG=['club','short','spear','mace'];
-function bandit(w,nr,key,seed){var s=w.stufe==null?1:kl(w.stufe,0,5),T=DATEN['daten/beruechtigte.json'].stufen[Math.max(1,s)],h=hash(seed+':'+key),basis=T.basis-(s?8:16),name=liste(w.namen)[nr]||'Hired Hand '+(nr+1),g=G.AT3STADTFIGUR.gladiator({k:0,nr:h%1000000,alter:22+h%25,stand:2,kultur:1},name),W=liste(w.waffen),def=W.length?W[nr%W.length]:GELAEUFIG[h%4],q=Math.max(0,T.guete-1),k;
+function bandit(w,nr,key,seed){var s=w.stufe==null?1:kl(w.stufe,0,5),T=DATEN['daten/beruechtigte.json'].stufen[Math.max(1,s)],h=hash(seed+':'+key),basis=w.basis>0?+w.basis:T.basis-(s?8:16),name=liste(w.namen)[nr]||'Hired Hand '+(nr+1),g=G.AT3STADTFIGUR.gladiator({k:0,nr:h%1000000,alter:22+h%25,stand:2,kultur:1},name),W=liste(w.waffen),def=W.length?W[nr%W.length]:GELAEUFIG[h%4],q=Math.max(0,T.guete-1),k;
  g.id=key;g.role=/^(bow|crossbow)$/.test(def)?'Fernkämpfer':'Soldat';for(k in g.stats)g.stats[k]=kl(Math.round(basis+hash(key+':'+seed+':'+k)%11-5),5,95);for(k in g.body){var b=g.body[k];b.strength=b.agility=b.robust=T.koerper-8}for(k in g.moves)g.moves[k]=Math.max(0,T.zuege-8);
  if(def)g.mastery[def]=T.kunst-8;
  g.enemyGear={weapon:def?stueck(key,'weapon',def,q,'w'):null,secondary:null,shield:w.schild&&!/^(spear|trident|long|greatsword|hammer|bow|crossbow)$/.test(def)?stueck(key,'shield','smallshield',q,'s'):null,armor:{}};if(w.schwer)['chestplate','helm'].forEach(function(n){g.enemyGear.armor[n]=stueck(key,'armor',n,q,n,'leather')});
@@ -106,7 +107,9 @@ function loese(f,ziel,lo,hi){for(var i=0;i<24;i++){var m=(lo+hi)/2;if(f(m)<ziel)
 // Rasend: genau 15 % mehr Schaden, 25 % schlechtere Deckung; n.werte = was danach zurückkommt. Auch für bosstier.js (BO10: rasend mit Hund)
 function wild(M,b,x,n,k){var g=x&&x.g,f=x&&b.actors.filter(function(y){return y.team!==x.team&&!y.dog})[0];if(!x||!f)return;var s=g.stats.strength,d=g.stats.block,sch=M.effective(x).damage*Z.haerter,wf=M.weapon(f),dk;n.werte[k]={strength:s,block:d};
    g.stats.strength=loese(function(v){g.stats.strength=v;return M.effective(x).damage},sch,s,s+300);var fx=f.x,fy=f.y;f.x=x.x+Math.cos(x.a)*60;f.y=x.y+Math.sin(x.a)*60;dk=M.blockChanceNow(f,x,wf)*Z.decke;g.stats.block=loese(function(v){g.stats.block=v;return M.blockChanceNow(f,x,wf)},dk,d-400,d);f.x=fx;f.y=fy}
-A._wild=wild;
+A._wild=wild;A._bandit=bandit;A._eigener=eigener;
+// BO13: Kampf in einer Arena mit Rängen (gewöhnlicher Auftrag mit dem Feld arenaboss = {rasend:[Kennung]}), gerufen von kampfkern.js und kampffenster.js gleich nach dem Aufbau. Die Werte stellt turnierbaum.js im Ergebnis zurück
+A.arena=function(M,b,o){var W={},alt=M.s.battle;b.actors.forEach(function(x){W[x.unitKey]=x});M.s.battle=b;try{liste(o&&o.rasend).forEach(function(k){wild(M,b,W[k],{werte:{}},k)})}finally{M.s.battle=alt}};
 // Nach dem Aufbau (Plätze stehen, Mitschrift hat ihre Kennungen)
 A.start=function(X){var M=G.MG,b=X.b,C=X.a.boss,n=X.bk,m=X.a.raub,W={},cx=m.W/2,cy=X.a.wl?X.a.wl.feld[1]+(X.a.wl.feld[3]-X.a.wl.feld[1])/2:m.H*.55;b.boss={X:X};b.actors.forEach(function(x){W[x.unitKey]=x});
  C.gefesselt.forEach(function(k,i){var x=W[k];if(!x)return;x.x=cx+Z.block[0]+(i>>1)*70;x.y=cy+(i%2?1:-1)*Z.block[1];x.a=Math.PI;x._px=x.x;x._py=x.y;x.surrendered=true;x.bkFest=1});

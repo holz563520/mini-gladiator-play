@@ -1,0 +1,160 @@
+{
+ "_info": "BO13 Sir Pell of Nowhere. Aufbau im Kopf von ludus/schuldenbuch.js (Kontakt bis Folge) und bossquest/ablauf.js (Feld gang), dazu gang.turnier fuer bossquest/turnierbaum.js. Pell adelt jede Blamage. Platzhalter: {tage} Frist, {name}, {gold}. Vorschlaege (Regel 11).",
+ "kontakt": "A glove came flying over the gate. It hit the cook. Someone outside is challenging the cook.",
+ "auftritt": [
+  "Not the cook, then. A pity. He had the bearing. Sir Pell of Nowhere, owner of one tenth of you.",
+  "I hereby announce the Grand Tournament of Nowhere! Eight fighters. Three rounds. One man each.",
+  "Who is taking part? You. Me. And some people who were standing nearby.",
+  "You have {tage}. Win, and the paper is yours. I would come by donkey, but we are not speaking."
+ ],
+ "wieder": [
+  "I have generously decided to win again.",
+  "The tournament is repeated by popular demand. I demanded it. Popularly.",
+  "You have {tage}. I have repainted the bracket. I am still in the final."
+ ],
+ "warnung": ["One man fights", "all three rounds", "wounds stay open"],
+ "grund": {
+  "hof.zu": "The goatherds count their donkeys now. Every hour. They have one.",
+  "esel.weg": "You gave him back. Pell has not let go of him since."
+ },
+ "wege": {
+  "back": {
+   "name": "Bring his donkey home",
+   "bild": "tausch",
+   "bringt": "An honest final. Pell will owe you a favour.",
+   "kostet": "Raid the goat farm first. Then three fights for one man.",
+   "schritte": {"home": "Fetch Sir Reginald"},
+   "kampf": "The tournament. Pell is crying already."
+  },
+  "keep": {
+   "name": "Keep the donkey",
+   "bild": "karren",
+   "bringt": "Sir Reginald pulls your raiding cart.",
+   "kostet": "Pell gets furious. Someone writes it down.",
+   "schritte": {"harness": "Steal Sir Reginald"},
+   "kampf": "The tournament. In the final he hits 15% harder and guards 25% worse."
+  },
+  "straight": {
+   "name": "Forget the donkey",
+   "bild": "kampf",
+   "bringt": "No detour. Round one pays double.",
+   "kostet": "His squires will trip over your man before the final.",
+   "kampf": "The tournament, as painted"
+  }
+ },
+ "folge": {
+  "sieg": "I yield! With honour! Mostly the first part!",
+  "kerker": "He was already in your cells, defending a bucket. The paper was in the bucket.",
+  "verloren": "The champion is Pell! He handed himself the cup, then thanked himself.",
+  "frist": "You did not come. I won all three rounds against your chair.",
+  "yield": "Wise. The prize money you won is yours. The glory was always mine."
+ },
+ "zugabe": {
+  "back": "{gold} gold for the champion. Pell owes you a word in court. Sir Reginald will check the spelling.",
+  "keep": "{gold} gold for the champion. Sir Reginald pulls like two men and complains like none.",
+  "straight": "{gold} gold for the champion. The squires apologised. They tripped on the way out."
+ },
+ "zettel": "Lock the doors at night. If you hear whistling, count your men.",
+ "gang": {
+  "schritt": {
+   "home": {
+    "titel": "The goat farm",
+    "satz": "Sir Reginald left Pell last week and took up with goats. The goatherds are fond of him. He listens.",
+    "gegner": "Three goatherds",
+    "los": "Go and get him",
+    "worte": {
+     "titel": "The goat farm",
+     "laedt": "Somewhere a donkey is pretending to be a goat …",
+     "gegner": {"wachen": "The goatherds", "alle": "The rest"},
+     "rueckfrage": "Everyone who can walk goes home. The donkey stays and tells the goats.",
+     "aus": {
+      "sieg": ["Sir Reginald is yours", ["The goats look the other way. They have seen love end before.", "He had one bag packed. It was full of hay."]],
+      "verloren": ["The goatherds win", ["Your men are carried home. The donkey watches and says nothing, clearly.", "Beaten by three men named Bill. This will not leave the ludus."]],
+      "rueckzug": ["Called off", ["You left. Behind you something laughed. It may have been a goat."]]
+     }
+    },
+    "sieg": ["He is home", "Pell weeps into his mane for an hour. Sir Reginald looks past him, at the road. The final will be honest."],
+    "verloren": ["No donkey", "Sir Reginald stays with the goats. You can still enter the tournament without him."],
+    "titel2": "Sir Reginald",
+    "schon": "Sir Reginald stands beside Pell. Pell holds the rope with both hands. The final will be honest. The donkey looks sorry.",
+    "schonlos": "On to the tournament"
+   },
+   "harness": {
+    "titel": "A donkey at large",
+    "satz": "Sir Reginald left Pell for a herd of goats. You have a cart. Nobody has asked the donkey.",
+    "gegner": "Three goatherds",
+    "los": "Take the donkey",
+    "worte": {
+     "titel": "The goat farm",
+     "laedt": "Somewhere a donkey has stopped chewing …",
+     "gegner": {"wachen": "The goatherds", "alle": "The rest"},
+     "rueckfrage": "Everyone who can walk goes home, without a donkey. The cart stays where it is.",
+     "aus": {
+      "sieg": ["Sir Reginald is yours", ["He walks to your cart by himself. He has had worse masters. One.", "Three goatherds in the straw, one donkey between them, unmoved."]],
+      "verloren": ["The goatherds win", ["Your men come home on foot, those with feet to spare. The cart is still empty.", "The goats have a new song. It is about you."]],
+      "rueckzug": ["Called off", ["You left the donkey to his goats. He nodded, once."]]
+     }
+    },
+    "sieg": ["In harness", "Sir Reginald stands before your cart as if he had always been disappointed there. Pell has heard. He is sharpening things."],
+    "verloren": ["No donkey", "The goats closed ranks. You can still enter the tournament without him."],
+    "titel2": "Sir Reginald",
+    "schon": "Sir Reginald is still in front of your cart. Pell can see him from his seat of honour. He has stopped waving.",
+    "schonlos": "On to the tournament"
+   }
+  },
+  "turnier": {
+   "titel": "Grand Tournament",
+   "untertitel": "Drawn by lot, says Pell, who painted it",
+   "nass": "Pell is in the final. The paint is dry there. Nowhere else.",
+   "umzug": "The arena asked him not to come back. The tournament has moved.",
+   "wer": "Who carries all three?",
+   "werSatz": "One man, three fights. Wounds stay open from round to round.",
+   "werGegner": "Two strangers, then Pell",
+   "eintragen": "Enter him",
+   "du": "Your man",
+   "offen": "?",
+   "dran": {"runde1": "Round one", "runde2": "Round two", "finale": "The final"},
+   "ueber": {
+    "cuthbert": "Asked the way to the harbour. Was handed a club.",
+    "oswin": "Stopped to watch. Is now being watched.",
+    "ehrlich": "Red eyes, clean blade. Tonight he means it.",
+    "rasend": "Saw his donkey pulling your cart. Hits 15% harder, guards 25% worse.",
+    "gestolpert": "His squires are very sorry. They have practised it."
+   },
+   "gegner": {"cuthbert": "Cuthbert", "oswin": "Oswin", "humphrey": "Humphrey", "nod": "Nod", "wat": "Wat", "hob": "Hob", "pell": "Sir Pell"},
+   "preis": "{gold} gold",
+   "gesund": "{name}, health {n}%",
+   "liegt": "{name} cannot stand. Patch him up or give up.",
+   "liegt2": "{name} cannot stand, and the bandages are gone.",
+   "fort": "Your man is gone. The bracket has a hole in it, exactly his size.",
+   "kaempfen": "FIGHT",
+   "nur": "Result only",
+   "flicken": "Patch him up",
+   "flicken.frei": "Free, once",
+   "geflickt": "Bandages used",
+   "auf": "Give up",
+   "auf.sicher": "Really give up?",
+   "auf.text": "You keep {gold} gold",
+   "auf.nichts": "You keep nothing",
+   "sieg": {
+    "runde1": ["Round one is yours", "{gold} gold. Cuthbert is lying down. He has finally arrived somewhere."],
+    "runde2": ["Round two is yours", "{gold} gold. Oswin only wanted to watch. Now he has the best view of the sky."]
+   },
+   "stolpern": "On the way out, three squires trip over {name}. One after another. The third one had to run up.",
+   "verbunden": ["Patched up", "The arena doctor used one bandage and a proverb. {name} is at {n}% now."],
+   "weiter": "Back to the bracket",
+   "kampf": {"runde1": "{name} against Cuthbert", "runde2": "{name} against Oswin", "finale": "{name} against Sir Pell"}
+  },
+  "kampf": {
+   "worte": {
+    "laedt": "Pell is being announced. By Pell …",
+    "rueckfrage": "Your man walks away from the tournament. It counts as a defeat.",
+    "aus": {
+     "sieg": ["Your man stands", ["The people standing nearby applaud. Some of them were in the tournament.", "It gets quiet. Then someone claps. It is the cook."]],
+     "verloren": ["Your man is down", ["He lies where the bracket said he would.", "Pell bows to all four sides. Two of them are walls."]],
+     "rueckzug": ["He walks away", ["The bracket closes behind him. Pell paints over the name."]]
+    }
+   }
+  }
+ }
+}
