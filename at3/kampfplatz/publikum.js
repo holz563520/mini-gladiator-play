@@ -122,7 +122,7 @@ function kern(){var L=[],S=new Map(),roh=[],B=null,BK=null,seed=1,steht=false,c=
  // Wer sitzt wo: Zone nach Ort und Ansicht, dieselbe Person nie nah beieinander
  function verteile(){var voll={};L.forEach(function(p,n){p.X=Math.round(p.x*2);p.Y=Math.round(p.y*2);if(p.flag&&imFeld(p))p.flag=false;p.z=p.back?0:p.fan>=0||p.Y>430?1:p.k7>=1||p.Y<-40?3:2;var Z=ZONE[p.z],W=p.fan>=0?(p.flag?Z.fan.slice(0,1):Z.fan).map(function(j){return anhaenger(p.fan,j)}):Z.wer,best=null,bw=-1;
    for(var q=0;q<W.length;q++){var w=W[q],nah=1e9;for(var j=n-1;j>=0;j--){var m=L[j];if(p.Y-m.Y>190)break;if(m.wer===w){var d=Math.hypot((p.X-m.X),(p.Y-m.Y)*1.5);if(d<nah)nah=d}}var wert=Math.min(nah,260)+hs(p.i,q,seed)*70-(WER[w]===6?80:0);if(wert>bw){bw=wert;best=w}}
-   p.wer=best;p.sp=p.X<620?1:p.X>1460?-1:hs(p.i,31,seed)<.5?1:-1;if(p.flag)p.sp=p.fan?-1:1;voll[p.z+'|'+p.wer]=1});return voll}
+   p.wer=best;p.sp=p.sp7/* FS41: Blick zum Ring */||(p.X<620?1:p.X>1460?-1:hs(p.i,31,seed)<.5?1:-1);if(p.flag)p.sp=p.fan?-1:1;voll[p.z+'|'+p.wer]=1});return voll}
  function streifen(m){if(!zs){zs=new OffscreenCanvas(ZB*JE,ZH);zg=zs.getContext('2d',{willReadFrequently:true})}zg.clearRect(0,0,ZB*JE,ZH);zg.drawImage(m.streifen,0,0);m.streifen.close();
   m.k.forEach(function(k,n){var I=zg.getImageData(n*ZB,0,ZB,ZH),d=I.data,x0=ZB,y0=ZH,x1=-1,y1=-1;for(var y=0,i=3;y<ZH;y++)for(var x=0;x<ZB;x++,i+=4)if(d[i]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y}
    if(x1<0)return;x0&=~1;y0&=~1;roh.push({k:k,x:x0-ZX,y:y0-ZY,b:x1-x0+1,h:y1-y0+1,I:zg.getImageData(n*ZB+x0,y0,x1-x0+1,y1-y0+1)})})}

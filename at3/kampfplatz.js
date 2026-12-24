@@ -44,7 +44,7 @@ function einsetzen(t,mitFiguren){t=ersetze(t,STELLEN);if(mitFiguren==null)mitFig
 // ── Sitzplätze → Zuschauer im Format von 1.0 (kleines Maß 1040 × 720), Belegung und Aussehen fest aus dem Seed ──
 function besetzen(P,w){var out=[],F=MASS.FELD;for(var n=0;n<P.length;n++){var p=P[n];if(hs(n,1,w.seed)>w.voll)continue;
   var a=p.blick!=null?p.blick:Math.atan2((p.y-F.cy)/F.ry,(p.x-F.cx)/F.rx),c=Math.cos(a),fan=c<-.86&&hs(n,2,w.seed)<.7?0:c>.86&&hs(n,3,w.seed)<.7?1:-1;
-  out.push({x:p.x/2,y:p.y/2,ang:a,k:p.reihe|0,t:Math.floor(hs(n,4,w.seed)*16),fan:fan,flag:fan>=0&&hs(n,5,w.seed)<(w.spiele?.16:.07),seed:hs(n,6,w.seed)*Math.PI*2,ph:hs(n,7,w.seed)*3,i:n,back:p.hinten!=null?!!p.hinten:Math.sin(a)>.3,s:p.gross||(p.y<1040?1:1.25)})}
+  out.push({x:p.x/2,y:p.y/2,ang:a,k:p.reihe|0,t:Math.floor(hs(n,4,w.seed)*16),fan:fan,flag:fan>=0&&hs(n,5,w.seed)<(w.spiele?.16:.07),seed:hs(n,6,w.seed)*Math.PI*2,ph:hs(n,7,w.seed)*3,i:n,back:p.hinten!=null?!!p.hinten:Math.sin(a)>.3,sp7:p.sp||0,s:p.gross||(p.y<1040?1:1.25)})}
  out.sort(function(p,q){return p.y-q.y});return out}
 
 // ── Zeichenhilfen für die Arenadateien (alles in Feldpunkten, harte Kanten, keine halben Punkte) ──
@@ -82,7 +82,7 @@ async function zeichne(w){var A=ARENA[w.id];if(!A)return null;
   for(var i=0;i<n;i++){q.save();q.beginPath();q.rect(i*T.b,0,T.b,T.h);q.clip();q.translate(i*T.b,0);T.male(q,i);q.restore()}
   leben.push({x:T.x,y:T.y,b:T.b,h:T.h,n:n,fps:T.fps||6,pause:T.pause||0,vorn:!!T.vorn});bilder.push(s.transferToImageBitmap())});
  return{grund:c.transferToImageBitmap(),vorn:vorn,vornY:MASS.VORN-120,leben:leben,bilder:bilder,plaetze:A.plaetze?A.plaetze(H):[],plaetze7:figurenPlaetze(A,H),ms:Math.round(performance.now()-t0)}}
-if(ARBEITER)G.onmessage=function(e){var w=e.data;Promise.resolve().then(function(){if(w.kp8)try{G.importScripts(w.basis+'kampfplatz/sandrelief.js'+w.v)}catch(x){w.kp8=0}G.importScripts(w.basis+'kampfplatz/'+w.id+'.js'+w.v);return zeichne(w)}).then(function(r){if(!r){G.postMessage({leer:1});return}
+if(ARBEITER)G.onmessage=function(e){var w=e.data;Promise.resolve().then(function(){if(w.kp8)try{G.importScripts(w.basis+'kampfplatz/sandrelief.js'+w.v)}catch(x){w.kp8=0}G.importScripts(w.basis+'kampfplatz/'+(w.datei||w.id)+'.js'+w.v);return zeichne(w)}).then(function(r){if(!r){G.postMessage({leer:1});return}
  G.postMessage(r,[r.grund].concat(r.vorn?[r.vorn]:[],r.bilder))},function(x){G.postMessage({fehler:String(x&&x.stack||x)})})};
 
 // ── Kampffenster ──
@@ -91,7 +91,7 @@ if(ARBEITER)G.onmessage=function(e){var w=e.data;Promise.resolve().then(function
 var KP7_FREI=true;
 function figurenAn(w){if(w&&w.kp7!=null)return!!w.kp7;var q=G.location&&G.location.search||'',a=/[?&]kp7=([01])(?![0-9])/.exec(q);return a?a[1]==='1':KP7_FREI}
 // KP8 an? Sand mit Relief in diesen drei Arenen, Fighting Pit und Bone Mill bleiben. Erst der Auftrag (w.kp8), dann die Adresse
-var RELIEF=['sand','ring','amphi'];
+var RELIEF=['sand','ring','amphi','box'/* FS41 */];
 function reliefAn(w){if(RELIEF.indexOf(w.id)<0)return false;return w.kp8!=null?!!w.kp8:!/[?&]kp8=0(?![0-9])/.test(G.location&&G.location.search||'')}
 // male: nur zeichnen lassen (geht vor dem Laden von 1.0) → {kern, bilder: Versprechen auf die Bilder oder null}. starte nimmt es als o.vor entgegen oder malt selbst.
 function male(w,o){o=o||{};var basis=new URL(o.basis||'.',G.location.href).href,v=o.v||'',R={kern:null,basis:basis,v:v};w=Object.assign({},w,{kp7:figurenAn(w)?1:0,kp8:reliefAn(w)?1:0});
@@ -112,7 +112,7 @@ function halb(b){var c=new OffscreenCanvas(b.width/2,b.height/2),g=c.getContext(
 // Sichtbarer Ausschnitt in Feldpunkten (großes Maß); c ist auf 1040 × 720 je Feld gestellt
 function blick(c){var T=c.getTransform(),W=c.canvas.width,Z=c.canvas.height;if(T.b||T.c||!T.a||!T.d)return null;return[-T.e/T.a*2,-T.f/T.d*2,(W-T.e)/T.a*2,(Z-T.f)/T.d*2]}
 // Liegt der Ausschnitt ganz auf dem Boden, werden Zuschauer und Brüstung gar nicht erst angefasst
-function nurBoden(v){if(!v)return false;var F=MASS.FELD,a=Math.max(Math.abs(v[0]-F.cx),Math.abs(v[2]-F.cx))/F.rx,b=Math.max(Math.abs(v[1]-F.cy),Math.abs(v[3]-F.cy))/F.ry;return a*a+b*b<1}
+function nurBodenFeld(v){if(!v)return false;var F=MASS.FELD,a=Math.max(Math.abs(v[0]-F.cx),Math.abs(v[2]-F.cx))/F.rx,b=Math.max(Math.abs(v[1]-F.cy),Math.abs(v[3]-F.cy))/F.ry;return a*a+b*b<1}
 function lege(M,w,r){var TOP=MASS.OBEN/2,leute=null,ganzK=null,grundK=halb(r.grund),vornK=r.vorn?halb(r.vorn).transferToImageBitmap():null,ruhig=false,neu=null;
  M.arenaPlaetze={key:w.id+':'+w.seed+':'+w.voll,liste:besetzen(r.plaetze,w)};var voll=M.arenaPlaetze.liste.length>0;
  function teile(c,vorn){var t=performance.now()/1000;r.leben.forEach(function(T,i){if(T.vorn!==vorn)return;var d=T.n/T.fps,p=(t+hs(i,9,w.seed)*7)%(d+T.pause),k=p<d?Math.floor(p*T.fps):0;c.drawImage(r.bilder[i],k*T.b,0,T.b,T.h,T.x/2,T.y/2,T.b/2,T.h/2)})}
@@ -122,14 +122,14 @@ function lege(M,w,r){var TOP=MASS.OBEN/2,leute=null,ganzK=null,grundK=halb(r.gru
  // KP7: Das neue Publikum meldet sich mit seiner halben Fassung (ruhige Haltung). Sie ersetzt das alte Standbild; das zweite Zuschauerbild (leute) entfällt
  M.arenaFigurenAn=function(P){neu=P;M.arenaPublikum=P;P.grob=function(b){var g=new OffscreenCanvas(1040,970),q=g.getContext('2d');q.drawImage(grundK,0,0);q.drawImage(b,0,0);if(ganzK)ganzK.close();ganzK=g.transferToImageBitmap();if(leute){leute.close();leute=null}};
   P.unter=function(q,x,y,b,h){q.drawImage(r.grund,x,y+MASS.OBEN,b,h,0,0,b,h)};return P.fertig};
- function mitFiguren(c){var F=fein(c),v=blick(c);if(ruhig&&!F){c.drawImage(ganzK,0,-TOP);neu.leeren();return}
+ function mitFiguren(c){var F=fein(c),v=blick(c),nurBoden=w.dicht?function(){return false}:nurBodenFeld;/* FS41: im Boxring steht das Publikum mitten im Feld */if(ruhig&&!F){c.drawImage(ganzK,0,-TOP);neu.leeren();return}
   var B=nurBoden(v);if(ruhig&&!B&&neu.standbild(c,v))return;      // ruhig und nah: Boden und Zuschauer sind schon ein Bild
   if(F)c.drawImage(r.grund,0,-TOP,1040,970);else c.drawImage(grundK,0,-TOP);if(!ruhig)teile(c,false);if(B)return;
   if(!neu.zeichne(c,v,ruhig,F))c.drawImage(ganzK,0,-TOP)}      // Kamera gesprungen: ein, zwei Bilder lang die halbe Fassung, nie leere Ränge
  M.arenaKulisse=function(c,o){ruhig=o.ruhig;c.imageSmoothingEnabled=false;if(neu&&neu.bereit){mitFiguren(c);return true}var F=fein(c);if(ruhig&&(!ganzK||voll&&!leute))standbild(o);
   if(ruhig&&!F){c.drawImage(ganzK,0,-TOP);return true}
   if(F)c.drawImage(r.grund,0,-TOP,1040,970);else c.drawImage(grundK,0,-TOP);
-  if(!ruhig)teile(c,false);if(!voll||nurBoden(blick(c)))return true;
+  if(!ruhig)teile(c,false);if(!voll||!w.dicht&&nurBodenFeld(blick(c)))return true;
   if(ruhig)c.drawImage(leute,0,-TOP);else o.publikum(c,false);return true};
  M.arenaVorn=function(c,W,Hh){c.save();c.scale(W/1040,Hh/720);c.imageSmoothingEnabled=false;var v=blick(c);
   if(r.vorn&&!(v&&v[3]<r.vornY)){if(fein(c))c.drawImage(r.vorn,0,r.vornY/2,1040,r.vorn.height/2);else c.drawImage(vornK,0,r.vornY/2)}
@@ -140,7 +140,7 @@ function lege(M,w,r){var TOP=MASS.OBEN/2,leute=null,ganzK=null,grundK=halb(r.gru
 var figurenLader=null;
 function figuren(M,w,P,basis,v){if(!M.publMalen||!M.arenaFigurenAn||typeof document==='undefined')return;var an=M.arenaFigurenAn,url=basis+'kampfplatz/publikum.js'+v;
  if(!figurenLader)figurenLader=new Promise(function(gut){if(G.AT3PUBLIKUM)return gut();var s=document.createElement('script');s.src=url;s.onload=gut;s.onerror=function(){figurenLader=null;gut()};document.head.appendChild(s)});
- M.arenaFigurenBereit=figurenLader.then(function(){if(M.arenaFigurenAn!==an||!G.AT3PUBLIKUM)return false;return an(G.AT3PUBLIKUM.starte({M:M,w:w,plaetze:P,besetzen:besetzen,steht:w.id==='pit',url:url}))})}
+ M.arenaFigurenBereit=figurenLader.then(function(){if(M.arenaFigurenAn!==an||!G.AT3PUBLIKUM)return false;return an(G.AT3PUBLIKUM.starte({M:M,w:w,plaetze:P,besetzen:besetzen,steht:w.id==='pit'||!!w.steht/* FS41 */,url:url}))})}
 function ende(M){M.arenaFigurenAn=null;M.arenaFigurenBereit=null;M.arenaPublikum=null;if(M.arenaPlatzKern){if(M.arenaPlatzKern.kern)M.arenaPlatzKern.kern.terminate();M.arenaPlatzKern=null}if(M.arenaPlatzFrei)M.arenaPlatzFrei();M.arenaKulisse=M.arenaPlaetze=M.arenaVorn=M.arenaPlatzFrei=M.arenaPlatzMB=null}
 
 var API={LISTE:LISTE,STILE:STILE,MASS:MASS,wahl:wahl,einsetzen:einsetzen,melde:melde,besetzen:besetzen,male:male,aus:aus,starte:starte,ende:ende,hilfe:hilfe};

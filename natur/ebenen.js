@@ -139,7 +139,16 @@ const teileVon=F=>F.reihe||(F.reihe=Object.values(F.teile).filter(T=>T.op.length
 // Alle Teile einer Gruppe in eine Reihe. Zwischen Figuren gelten nur Paare, die sich berühren. In der Figur steht die Folge fest, zwischen Figuren sagt sie wunsch() und danach das Gedächtnis.
 // Widersprechen sich drei Paare im Kreis, gibt das leichteste nach: neuer Wunsch 1, Tiefe zwischen Nichtgegnern 5, zustoßende Hand 8, gemerkt 10, in der Figur 1000 (gibt nie nach)
 const KOPF={kopf:1,armN:1,vorn:1};
-function reihe(L){const Z=N.eb.zahl;for(const F of L)if(!F.ding){F.gedreht=RUECKEN.has(F.a.id)&&RUECKEN.get(F.a.id)!==F.back;RUECKEN.set(F.a.id,F.back)}
+// FS41: Die Ringseile kommen erst danach dazwischen. So bleibt die Folge der Kämpfer genau dieselbe wie ohne Ring. Jedes Stück Seil liegt über allem, was weiter hinten steht, und unter allem, was weiter vorn steht,
+// soweit es sich berührt. Geht beides zugleich nicht, gibt die Hand nach, die zum Gegner hinüberreicht: sie ist dort in dessen Tiefe
+function reihe(L){const G=L.filter(F=>F.genau);if(!G.length)return folge(L);const aus=folge(L.filter(F=>!F.genau));
+ for(const F of G.sort((a,b)=>a.y-b.y))for(const S of teileVon(F)){const P=[];aus.forEach((T,i)=>{if(T.n!=='boden'&&!T.F.genau&&beruehrt(S,T))P.push([i,T.F.y<F.y,HAND[T.n]?1:20])});
+  // Preis der Stelle vor aus[p]: jedes Teil, das dort auf der falschen Seite läge
+  let best=0,wert=1e9;const st=[0,...P.map(q=>q[0]),...P.map(q=>q[0]+1)].sort((a,b)=>a-b);if(!P.length)st.push(aus.length);
+  for(const p of st){let w=0;for(const[i,unter,g]of P)if(unter?i>=p:i<p)w+=g;if(w<wert||w===wert&&!P.length){wert=w;best=p}}
+  while(best<aus.length&&aus[best].n==='boden')best++;aus.splice(best,0,S)}
+ return aus}
+function folge(L){const Z=N.eb.zahl;for(const F of L)if(!F.ding){F.gedreht=RUECKEN.has(F.a.id)&&RUECKEN.get(F.a.id)!==F.back;RUECKEN.set(F.a.id,F.back)}
  if(L.length===1)return teileVon(L[0]);
  const R=L.map(teileVon),aus=[],alle=[];
  for(const r of R)for(const T of r)if(T.n==='boden')aus.push(T);
@@ -177,7 +186,7 @@ function gruppen(O,b,echt,setze){NEU=new Map();if(b.actors.length>60||b.verdictC
  for(const L of G.values()){L.sort((s,t)=>s.y-t.y);const y0=L[0].y,y1=L[L.length-1].y;
   // Was dazwischen steht (Hindernis, Hund), kommt als ein Stück mit in die Reihe
   const D=O.filter(o=>!L.includes(o)&&!o.weg&&o.y>y0&&o.y<y1&&(o.x==null||L.some(q=>Math.abs(q.a.x-o.x)<110))&&!(o.a&&F.includes(o)&&gr.get(wurzel(o))>1)),alle=O.filter(o=>L.includes(o)||D.includes(o)).sort((s,t)=>s.y-t.y),FF=[];let B=null;
-  alle.forEach((o,i)=>{const mal=o.render;o.weg=1;o.render=()=>{if(!B){B=holen();B.auf(echt)}const f=B.figur(o.a||{id:'ding'+i}),n=B.stapel.length;f.y=o.y;f.mass=((o.a&&o.a.g&&o.a.g.height)||180)/180*1.14;f.ding=!(o.a&&F.includes(o));setze(B);
+  alle.forEach((o,i)=>{const mal=o.render;o.weg=1;o.render=()=>{if(!B){B=holen();B.auf(echt)}const f=B.figur(o.a||{id:'ding'+i}),n=B.stapel.length;f.y=o.y;f.mass=((o.a&&o.a.g&&o.a.g.height)||180)/180*1.14;f.ding=!(o.a&&F.includes(o));f.genau=!!o.ring;if(!o.a)B.teil('ding');/* FS41: sonst läge das ganze Ding als „boden“ unter allen */setze(B);
    try{mal()}finally{while(B.stapel.length>n)B.restore();setze(echt);if(Object.values(f.teile).some(T=>T.op.length))FF.push(f);
     if(i===alle.length-1){try{const r=reihe(FF);N.eb.pruef?.(B,r,FF);B.male(r)}finally{zurueck(B);B=null;if(!--offen)GEMERKT=NEU}}}}})}
  if(!offen)GEMERKT=NEU}

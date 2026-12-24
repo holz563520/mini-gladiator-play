@@ -66,7 +66,7 @@ function stumm(){var K=U.instanz();if(!K||!A)return;K.lebendes().concat(K.figure
 var DECK=null,BL=null;
 function stil(){if(D.getElementById('khi-stil'))return;var s=D.createElement('style');s.id='khi-stil';s.textContent=
  '.khi-deck{position:absolute;inset:0;z-index:6;touch-action:none;cursor:pointer;overflow:hidden}'+
- '#ludus4 .khi-skip{position:absolute;top:6px;right:6px;z-index:8;min-height:44px;min-width:72px;margin:0}'+
+ '#ludus4 .knopf.klein.khi-skip{position:absolute;top:6px;right:6px;z-index:8;min-height:44px;min-width:72px;margin:0}'+
  '.khi-tipp{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:13px "AT3 Text",monospace;color:#eadfc0;text-shadow:0 1px 0 #000,0 0 4px #000;pointer-events:none}'+
  '.khi-blase{position:absolute;box-sizing:border-box;width:max-content;max-width:min(290px,calc(100% - 12px));padding:7px 11px 8px;background:#f3e2b8;color:#2a1a10;border:3px solid #3a2616;font:16px/1.25 "AT3 Text",monospace;transform:translate(-50%,-100%);pointer-events:none}'+
  '.khi-blase b{display:block;font-size:13px;font-weight:400;color:#7a2018;margin-bottom:2px}.khi-blase.laut{font-size:20px}'+

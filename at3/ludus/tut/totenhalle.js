@@ -67,7 +67,7 @@ function bewege(s,dt){if(!s.weg.length)return false;var z=s.weg[0],dx=z[0]-s.x,d
 var DECK=null,BL=null,BLENDE=null;
 function stil(){if(D.getElementById('thi-stil'))return;var s=D.createElement('style');s.id='thi-stil';s.textContent=
  '.thi-deck{position:absolute;inset:0;z-index:6;touch-action:none;cursor:pointer}'+
- '.thi-skip{position:absolute;top:6px;right:6px;z-index:8;pointer-events:auto}'+
+ '#ludus4 .knopf.klein.thi-skip{position:absolute;top:6px;right:6px;z-index:8;min-height:44px;min-width:72px;pointer-events:auto}'+
  '.thi-tipp{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:9px "AT3 Text",monospace;color:#d9c9a2;text-shadow:0 1px 0 #000;opacity:.75;pointer-events:none}'+
  '.thi-blase{position:absolute;max-width:230px;min-width:60px;padding:5px 8px 6px;background:#e9dcb8;color:#2a1c10;border:2px solid #3b2714;font:10px/1.35 "AT3 Text",monospace;transform:translate(-50%,-100%);pointer-events:none;box-shadow:2px 2px 0 rgba(0,0,0,.35)}'+
  '.thi-blase b{display:block;font-size:9px;color:#6d2a14;margin-bottom:1px}'+

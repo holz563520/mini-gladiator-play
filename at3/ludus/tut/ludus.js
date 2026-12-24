@@ -65,7 +65,7 @@ if(root.addEventListener){
  if(!/[?&]sl17=0(?![0-9])/.test(root.location&&root.location.search||''))root.addEventListener('ludus4:tap',function(e){if(!e.detail||e.detail.id!==ORT||T.gesehen(ID)||T.laeuft())return;
   root.setTimeout(function(){if(T.karteAuf(ORT)&&men()&&!T.gesehen(ID)&&!T.laeuft())T.starte(ID).catch(function(x){if(root.console)console.warn('SL17:',x)})},700)});
  root.addEventListener('at3:tutorial',function(e){var d=e.detail||{};if(d.id===ID&&(d.art==='ende'||d.art==='skip')){heim();nachholen()}});
- root.addEventListener('at3:tagesbericht',function(e){if(T.laeuft()===ID){BERICHT=e.detail;ruhe()}})}      // läuft nach bericht.js, im selben Zug: die Karte ist wieder zu, bevor vollbild-karten.js ihretwegen andere schließt
+ root.addEventListener('at3:tagesbericht',function(e){if(T.laeuft()===ID){var B=root.AT3BERICHT;if(B&&B.offen&&B.offen()){BERICHT=e.detail;ruhe()}}})}      // läuft nach bericht.js, im selben Zug: die Karte ist wieder zu, bevor vollbild-karten.js ihretwegen andere schließt
 
 var TUT={id:ID,ort:ORT,titel:'The Lanista’s most expensive lesson',kopf:'sf4-schmied',
  bedingung:function(){return false},

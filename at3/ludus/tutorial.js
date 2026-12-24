@@ -21,6 +21,7 @@ var LISTE=[{id:'erste-schritte',ort:'gate'},{id:'sklavenmarkt',ort:'slave-market
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var SELBST=/[?&]vb7=1(?![0-9])/.test(Q)||!(root.navigator&&root.navigator.webdriver);
 if(/[?&]vb8=0(?![0-9])/.test(Q)||root.navigator&&root.navigator.webdriver&&!/[?&]vb8=1(?![0-9])/.test(Q))LISTE.shift();      // VB8 steht vorn, damit sie den Skip am Sklavenmarkt mitbekommt
+var PECH={};      // SL18: Tutorials, die sich nicht laden ließen (Funkloch): {n: Versuche, ab: nächster Versuch}. Sie halten die anderen nicht auf
 var TUT={},LADE={},MEM=[],A=null,RAF=0,UHR=0,WARTET=false,mess={bilder:0,ms:0,max:0};
 function ESC(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fuell(s,o){return String(s).replace(/\{(\w+)\}/g,function(m,k){return o&&o[k]!=null?o[k]:m})}
@@ -77,6 +78,8 @@ function deckAn(){var f=A.s.seite?D.body:feld();if(!f)return false;if(DECK&&DECK
   '<div class="tut-blase"><canvas class="tut-kopf" width="96" height="96" aria-hidden="true" hidden></canvas><div aria-live="polite"><b></b><span class="tut-t"></span><span class="tut-h" hidden></span></div><div class="tut-kn"><button type="button" class="knopf klein tut-skip"></button><button type="button" class="knopf klein tut-weiter"></button></div></div>';
  var q=function(s){return DECK.querySelector(s)};TEIL={kopf:q('.tut-kopf'),d:[].slice.call(DECK.querySelectorAll('.tut-d')),loch:q('.tut-loch'),marke:q('.tut-marke'),sp:q('.tut-sp'),bl:q('.tut-blase'),wer:q('.tut-blase b'),text:q('.tut-t'),hin:q('.tut-h'),skip:q('.tut-skip'),weiter:q('.tut-weiter'),lage:{}};
  TEIL.skip.textContent=knopfText('skip','Skip');TEIL.skip.onclick=ueberspringen;TEIL.weiter.onclick=function(){if(A&&A.art==='weiter')weiter()};
+ // SL18: Der Fingertipp auf ein Gebäude öffnet die Blase, noch ehe der Browser den zugehörigen Klick schickt; lag Skip gerade dort, war das Tutorial weg, bevor man es sah. Ein Klick zählt nur, wenn der Finger auch in der Deckschicht aufgesetzt hat (Tastatur: detail 0)
+ var hier=false;DECK.addEventListener('pointerdown',function(){hier=true},true);DECK.addEventListener('click',function(e){var h=hier;hier=false;if(e.detail&&!h){e.stopPropagation();e.preventDefault()}},true);
  // Was im Dunkeln landet, bleibt hier: bei „Next“ blättert es weiter, sonst blinkt die Stelle, auf die es ankommt
  ['pointerdown','pointermove','pointerup','wheel','mousedown','mouseup'].forEach(function(n){DECK.addEventListener(n,function(e){e.stopPropagation()})});
  DECK.addEventListener('wheel',function(e){e.preventDefault()},{passive:false});
@@ -156,15 +159,15 @@ function bild(ts){RAF=0;if(!A)return;var k=K(),ganz=A.s.seite;if(!ganz&&(!k||!k.
 // ── Anfang und Ende ──
 function start(t,wieder){if(A)return false;var ab=wieder?'':angefangen(t.id);A={t:t,i:-1,s:null,art:'',wieder:!!wieder,ab_i:0,letzt:0,zeit:0,ruh:null,karte:false,ruhig:!!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches)};
  if(ab)A.ab_i=Math.max(0,finde(ab));if(t.anfang)t.anfang();if(root.AT3VB&&root.AT3VB.karten)root.AT3VB.karten.zu();L4.zeige&&L4.zeige(null);melde('start',A);geh(0);return !!A}
-function fertig(art){var a=A;if(!a)return;aufhoeren();merke(a.t.id);var k=K();if(k&&k.karteZu&&!a.s.karte)k.karteZu();deckAb();A=null;if(RAF){root.cancelAnimationFrame(RAF);RAF=0}melde(art,a);zeitgeber()}
+function fertig(art){var a=A;if(!a)return;aufhoeren();merke(a.t.id);var k=K();if(k&&k.karteZu&&(!a.s||!a.s.karte))k.karteZu();deckAb();A=null;if(RAF){root.cancelAnimationFrame(RAF);RAF=0}melde(art,a);zeitgeber()}
 function ueberspringen(){fertig('skip')}
 function starte(id,wieder){return laden(id).then(function(t){return start(t,wieder)})}
 
 // ── Von selbst: nur, wenn wirklich nur das Spielfeld zu sehen ist ──
 function ruhig(){if(A||!L4.laeuft()||root.L4U&&root.L4U.offen&&root.L4U.offen()||karteAuf()||!knopfText('skip'))return false;var c=L4._cv(),r=c.getBoundingClientRect(),V2=root.AT3VB;if(V2&&V2.an&&(V2.ansicht!=='ludus'||V2.blende||V2.karten&&V2.karten.offen().length))return false;
  return[.3,.5,.8].every(function(q){return D.elementFromPoint(r.x+r.width*.5,r.y+r.height*q)===c})}
-function frage(){if(A||WARTET||D.hidden)return;var offen=LISTE.filter(function(e){return !gesehen(e.id)});if(!offen.length){clearInterval(UHR);UHR=0;return}if(!root.AT3SPIEL)return;
- offen.some(function(e){var t=TUT[e.id];if(!t||!t.TX){WARTET=true;laden(e.id).then(function(){WARTET=false},function(x){WARTET=false;clearInterval(UHR);UHR=0;if(root.console)console.warn('VB7:',x)});return true}
+function frage(){if(A||WARTET||D.hidden)return;var offen=LISTE.filter(function(e){return !gesehen(e.id)&&!(PECH[e.id]&&PECH[e.id].n>4)});if(!offen.length){clearInterval(UHR);UHR=0;return}if(!root.AT3SPIEL)return;
+ offen.some(function(e){var t=TUT[e.id],P=PECH[e.id];if(!t||!t.TX){if(P&&Date.now()<P.ab)return false;WARTET=true;laden(e.id).then(function(){WARTET=false},function(x){WARTET=false;P=PECH[e.id]=P||{n:0};P.ab=Date.now()+5000*++P.n;if(root.console)console.warn('VB7:',x)});return true}
   if(t.bedingung&&t.bedingung()&&ruhig()){start(t);return true}return false})}
 function zeitgeber(){if(SELBST&&!UHR)UHR=setInterval(frage,1000)}
 root.addEventListener('at3:l4t',zeitgeber);
