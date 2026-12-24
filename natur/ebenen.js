@@ -127,16 +127,17 @@ function wunsch(A,p,B,q){const a=info(A),b=info(B),d=B.ding||A.ding?A.y-B.y:(A.y
  if(a.liegt!==b.liegt)return a.liegt?-1:1;
  if(a.liegt||A.back||B.back)return Math.sign(y);
  const gegner=a.gegen===B.a.id||b.gegen===A.a.id;if(!gegner||Math.abs(d)>NAH*2)return Math.sign(y);   // Teil für Teil nur zwischen Gegnern, wer nur danebensteht, liegt nach seiner Tiefe im Feld
- const sp=a.schlag===p,sq=b.schlag===q,hp=HAND[p]||sp,hq=HAND[q]||sq;
+ const sp=a.schlag===p,sq=b.schlag===q,hp=!!HAND[p]||sp,hq=!!HAND[q]||sq/* FS6: beide ja oder nein, sonst galten hinterer Schlagarm und vorderer Arm als ungleich und jeder wollte oben liegen */;
  /* FS9: Landet die hintere Faust auf dem deckenden Arm des Gegners, liegt alles, was beim Schläger noch weiter vorn ist, auch über diesem Arm. Sonst steckte die Faust dahinter */
- if(a.stoss&&a.gegen===B.a.id&&a.schlag==='armF'&&a.zielArm===q&&KOPF[p])return 1;if(b.stoss&&b.gegen===A.a.id&&b.schlag==='armF'&&b.zielArm===p&&KOPF[q])return-1;
+ const frei=(I,J)=>!(J.stoss&&J.dran>=I.dran)/* FS6: außer dieser Arm trifft selbst gerade */;if(a.stoss&&a.gegen===B.a.id&&a.schlag==='armF'&&a.zielArm===q&&KOPF[p]&&(!sq||frei(a,b)))return 1;if(b.stoss&&b.gegen===A.a.id&&b.schlag==='armF'&&b.zielArm===p&&KOPF[q]&&(!sp||frei(b,a)))return-1;
  // Wer tief ist oder gleich einknickt, dessen Kopf und vorderer Arm liegen vor dem anderen. Ein Schlag in Brust oder Bauch klappt den Getroffenen nach vorn: die Faust geht unter dem Kinn hindurch, der Kopf sinkt auf den Arm.
  // Ein Schlag zum Kopf geht über ihn hinweg: dann liegt nur der schlagende Arm davor
  const ka=!!a.schlag&&a.leib&&!(a.schlag==='beinN'&&HAND[p]),kb=!!b.schlag&&b.leib&&!(b.schlag==='beinN'&&HAND[q])/* FS7: beim Tritt gilt das nur für das Bein */,st=trifftKopf(a,B)||trifftKopf(b,A),V=st?0:ka!==kb?(ka?-1:1):a.tief||b.tief?(!b.tief||a.tief&&a.hoch<b.hoch?1:-1):0,vor=n=>n==='kopf'||n==='armN'||n==='vorn';
  if(V>0&&vor(p))return sq&&b.oben?-1:1;if(V<0&&vor(q))return sp&&a.oben?1:-1;
  if(hp!==hq&&(hp||hq))return hp?1:-1;
  /* FS7: Ein tretendes Bein trifft den Leib, die Hände des Getroffenen liegen davor */if(p==='beinN'&&HAND[q])return-1;if(q==='beinN'&&HAND[p])return 1;
- if(hp&&hq){if(sp!==sq)return sp?1:-1;if(sp){/* FS3: schlagen beide zugleich und einer trifft den schlagenden Arm des anderen, liegt seine Hand davor */const za=a.stoss&&a.gegen===B.a.id&&a.zielArm&&(a.zielArm===q||a.zielArm==='armF'&&q==='foreF'),zb=b.stoss&&b.gegen===A.a.id&&b.zielArm&&(b.zielArm===p||b.zielArm==='armF'&&p==='foreF');if(!za!==!zb)return za?1:-1;const e=a.dran-b.dran;if(e)return e>0?1:-1}return Math.sign(y)}
+ /* FS8: trifft die hintere Faust den vorderen Arm des anderen, liegt auch die ruhende vordere Hand des Schlägers darüber, sonst hielte sie die Faust dahinter fest */{const u=(I,n,m)=>I.stoss&&I.schlag==='armF'&&I.zielArm===m&&m==='armN'&&n==='armN';if(a.gegen===B.a.id&&u(a,p,q))return 1;if(b.gegen===A.a.id&&u(b,q,p))return-1}
+ if(hp&&hq){if(sp!==sq)return sp?1:-1;if(sp){/* FS3: schlagen beide zugleich und einer trifft den schlagenden Arm des anderen, liegt seine Hand davor */const za=a.stoss&&a.gegen===B.a.id&&a.zielArm&&(a.zielArm===q||a.zielArm==='armF'&&q==='foreF'),zb=b.stoss&&b.gegen===A.a.id&&b.zielArm&&(b.zielArm===p||b.zielArm==='armF'&&p==='foreF');if(!za!==!zb)return za?1:-1;const e=a.dran-b.dran;if(e)return e>0?1:-1;if(p!==q&&(p==='armF'||q==='armF'))return p==='armF'?-1:1/* FS6: treffen beide zugleich, liegt der hintere Arm unten */}return Math.sign(y)}
  const z=(I,n)=>(n==='kopf'?I.tief?24:12:0)/* ein Kopf, der bis zum anderen reicht, liegt vor dessen Rumpf */+(n==='armF'?-6:n==='beinF'?-3:n==='beinN'?3:0),r=z(a,p)-z(b,q)+d;return Math.sign(r||y)}
 let GEMERKT=new Map(),NEU=new Map();const RUECKEN=new Map();
 const teileVon=F=>F.reihe||(F.reihe=Object.values(F.teile).filter(T=>T.op.length).sort((s,t)=>(F.back?HINTEN:VORN)[s.n]-(F.back?HINTEN:VORN)[t.n]));
@@ -164,7 +165,9 @@ function folge(L){const Z=N.eb.zahl;for(const F of L)if(!F.ding){F.gedreht=RUECK
      // Zweite Ausnahme: im Augenblick des Stoßes kommt die schlagende Hand vor die Stelle, die sie trifft. Trifft sie den Kopf, ordnet sich der ganze Kopf neu (er fliegt ohnehin zur Seite)
      if(sa&&(ia.schlag===S.n&&w>0||(ia.oben||ia.arm)&&KOPF[T.n])||sb&&(ib.schlag===T.n&&w<0||(ib.oben||ib.arm)&&KOPF[S.n])){gw=8;if(Z)Z.stoss++}else{if(Z)Z.wartet++;w=g*v}}
     // FS20: schlägt der hintere Arm (Linkshänder), liegt er hinter dem eigenen Körper. Mit der ruhenden Hand des Gegners streitet er sich dann nicht: sonst zöge er den eigenen Kopf mit über dessen Klinge
-    if(ia.schlag==='armF'&&S.n==='armF'&&w>0&&T.n==='armN'&&ib.schlag!=='armN'&&ia.zielArm!=='armN'||ib.schlag==='armF'&&T.n==='armF'&&w<0&&S.n==='armN'&&ia.schlag!=='armN'&&ib.zielArm!=='armN')gw=.5;
+    if(!(g!==undefined&&gw===10&&(w>0?A:B).w?.id==='fist')/* FS6: lag die hintere Faust schon darüber, bleibt sie es, bis sich die Arme gelöst haben */&&(ia.schlag==='armF'&&S.n==='armF'&&w>0&&T.n==='armN'&&ib.schlag!=='armN'&&ia.zielArm!=='armN'||ib.schlag==='armF'&&T.n==='armF'&&w<0&&S.n==='armN'&&ia.schlag!=='armN'&&ib.zielArm!=='armN'))gw=.5;
+    // FS6: Im Stoß einer Faust gibt nach, was sie sonst hinter ihrem Ziel festhielte: das Bein des Getroffenen, das über dem des Schlägers liegt (der hintere Arm liegt hinter dem eigenen Körper), und dessen hinterer Arm über der Schlaghand
+    if((A.w?.id==='fist'||B.w?.id==='fist')&&!fl&&(sa||sb))for(const va of[true,false]){if(!(va?sa&&(!sb||ia.dran>=ib.dran):sb&&(!sa||ib.dran>=ia.dran)))continue;/* wer eben trifft */const X=va?ia:ib,Y=va?ib:ia,x=va?S.n:T.n,y=va?T.n:S.n,unten=va?w<0:w>0;if((va?A:B).w?.id==='fist')if(gw===10&&unten&&(X.schlag==='armF'&&x!=='armF'||X.schlag===x&&y==='armF'))gw=6;else if(X.schlag==='armF'&&x==='armF'&&y==='kopf'&&Y.tief&&X.arm&&!unten)gw=.5/* trifft er nur den Arm: der Kopf des Geduckten bleibt vor dem Schläger */}
     NEU.set(k,w*v);(w>0?S:T).unter.push(w>0?T:S,gw,k,w*v);continue}
    (w>0?S:T).unter.push(w>0?T:S,1,null,0)}}
  // Der Reihe nach das Nächste nehmen, unter dem alles schon liegt. Geht nichts mehr, steckt ein Kreis darin: ihn suchen und genau seine leichteste Kante lösen

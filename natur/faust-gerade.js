@@ -35,9 +35,12 @@ function federt(p,T,r){const s=T.seit;if(s>.62)return p;const g=Math.exp(-6.5*s)
 
 // Steht der Gegner sehr nah, bleibt der vordere Fuß auf der eigenen Seite. Sonst stünden die Schienbeine ineinander, und die Beine hielten fest, wessen Faust vorn liegt
 function fussfrei(p,ab){const max=Math.max(3,ab/2-10),d=p.r[0]-max;if(d>0){p.r=[max,p.r[1],p.r[2]];p.x-=d*.5}return p}
+// FS6: Schlägt der Gegner gerade mit der hinteren Faust, nimmt dieser die vordere. Sonst kreuzten sich zwei hintere Arme, und jeder müsste zugleich vor dem Körper des anderen und hinter dem eigenen liegen
+const kreuzt=z=>{const t=z.a.target,g=t!=null&&M.s.battle.actors.find(x=>x.id===(t.id||t));return!!g&&g.fsHand==='l'&&z.arm.r};
 const faust=z=>z.w.id==='fist'&&z.a.target!=null&&!z.a.surrendered;
-// Ein anderer Schlag (Haken, Schwinger, Brustschlag bis FS6 und FS7 im heutigen Bild): Platz machen, bis der Schwung vorbei ist
-const andererSchlag=z=>{const s=z.schlag;return!!s&&s.art!=='thrust'&&!(N.tief&&s.art==='spin')/* FS7: faust-tief.js */&&(!s.traf||s.rest>0)};
+// Ein anderer Schlag, den es noch nicht neu gibt (im heutigen Bild): Platz machen, bis der Schwung vorbei ist. Wer ihn baut, meldet ihn aus seiner eigenen Datei an: N.faust.gebaut.add('slash') (FS6)
+const GEBAUT=new Set(['thrust']);
+const andererSchlag=z=>{const s=z.schlag;return!!s&&!GEBAUT.has(s.art)&&!(N.tief&&s.art==='spin')/* FS7: faust-tief.js */&&(!s.traf||s.rest>0)};
 zug('faust-deckung',{rang:0,weich:.22,lauf:true,ellbogen:true,gilt:z=>faust(z)&&!andererSchlag(z)?1:false,
  haltung:z=>{const l=z.koennen?z.koennen.eigen:6,p=stand(z.t,l,z.wurf(1)*6);return fussfrei(z.treffer&&(z.treffer.geblockt||!N.getroffen)/* FS8: alles Ungeblockte in faust-treffer.js */?federt(p,z.treffer,regler(l)):p,z.abstand)}});
 // ══════ Kopfschlag: Schlüsselbilder [ms, Haltung], Treffer bei hit ══════ m = schlagende Faust, o = die andere, für rechts gezeichnet
@@ -96,11 +99,11 @@ const LETZTE=new WeakMap();
 function wahl(z){const s=z.schlag,q=LETZTE.get(z.a);if(q&&q.nr===s.nr&&Math.abs(q.tT-s.tT)<.5)return q;const r=regler(z.koennen?z.koennen.stufe:6),stark=z.w.hand==='l'?'l':'r',x=z.wurf(s.nr*7+3),y=z.wurf(s.nr*7+5),schnell=q&&s.t0-q.tT<1.2&&s.t0>=q.tT,F=N.faust;
  // Der Könner sticht oft kurz und setzt nach, dem Anfänger bleibt meist der volle Schlag mit der starken Faust
  let i=x<zw(.62,.3,r.s)?0:x<zw(.8,.7,r.s)?1:2;if(schnell&&q.i===i&&y<.6)i=(i+1)%3;let hand=schnell?(y<zw(.5,.85,r.s)?(q.hand==='r'?'l':'r'):q.hand):y<zw(.75,.55,r.s)?stark:stark==='r'?'l':'r';
- if(F.nur!=null)i=F.nur;if(F.hand)hand=F.hand;const e={nr:s.nr,tT:s.tT,i,hand};LETZTE.set(z.a,e);return e}
+ if(hand==='l'&&kreuzt(z))hand='r';if(F.nur!=null)i=F.nur;if(F.hand)hand=F.hand;const e={nr:s.nr,tT:s.tT,i,hand};LETZTE.set(z.a,e);return e}
 zug('faust-gerade',{rang:20,weich:.12,lauf:true,ellbogen:true,
  gilt:z=>{const s=z.schlag;if(z.w.id!=='fist'||!s||s.art!=='thrust')return false;const q=wahl(z),S=GERADE[q.i],K=forme(S,z.koennen?z.koennen.stufe:6,q.hand==='l');return s.nach*1000>K[K.length-1][0]-S.hit?false:{key:s.nr,links:q.hand==='l'}},
  haltung:z=>{const s=z.schlag,q=wahl(z),S=GERADE[q.i],ms=schlagzeit(s,S.hit),p=kurve(forme(S,z.koennen?z.koennen.stufe:6,q.hand==='l'),ms);
   // Der Schwung reißt ihn nicht in den Gegner hinein: nah dran fängt er sich früher
   if(ms>S.hit){const nah=kl((66-z.abstand)/26,0,1),u=sanft((ms-S.hit)/110),g=(v,max)=>v>max?v-(v-max)*nah*u:v;p.l=g(p.l,7);p.x=g(p.x,2);p.n=g(p.n,.035)}return fussfrei(p,z.abstand)}});
-N.faust={deckung,stand,regler,federt,GERADE,forme,setze,wahl,fussfrei,nur:null,hand:null};
+N.faust={deckung,stand,regler,federt,GERADE,forme,setze,wahl,fussfrei,kreuzt,gebaut:GEBAUT,letzte:LETZTE/* FS6: letzte Faust je Mann, damit auch Haken und Gerade sich abwechseln */,nur:null,hand:null};
 })();

@@ -11,11 +11,13 @@
 //   ellbogen:true  FS20: liegt eine Hand hinter der Schulter, zeigt der Ellbogen nach hinten unten statt vors Gesicht
 //   ausdruck:false  FS34: diese Bewegung bringt ihre Stimmung selbst mit, die Färbung aus haltung.js bleibt weg
 //   versatz(z)   FS7: [x, y] im Figurenmaß, so weit neben der Mitte der Trefferstelle landet die Faust (Kinn statt Nase) · beine:true  FS7: die Beine der Haltung gelten auch, wenn er sich dabei noch bewegt (Tritt)
+//   daneben(z)   FS6: wahr = der Schlag ging vorbei, die Faust löst sich sofort von der Trefferstelle
 //   ziel:false   nicht von selbst auf die Trefferstelle zielen · platz:false  Vorlage nicht kürzen, wenn der Gegner sehr nah steht (PLATZ)
 // Haltung im Figurenmaß, Blick nach rechts, Boden bei 0, wie tools/fs-skizze/posen.js:
 //   t Körper tiefer · l Vorlage der Brust · n Neigung des ganzen Körpers · x Hüfte nach vorn · r, f vorderer und hinterer Fuß [x, y, Zehe] · m, o vordere und hintere Hand [x, y] · k Kopf [drehen, x, y] · w Winkel der Waffe (freiwillig)
 //   s  FS5: Drehung der Schultern (freiwillig, 0 = wie immer): über 0 kommt die hintere Schulter so weit nach vorn und die vordere geht zurück, unter 0 umgekehrt
 //   um FS8: Gesicht vom Gegner weggedreht (freiwillig), 0 bis 1, .5 ist ganz schmal, 1 schaut er nach hinten
+//   e  FS6: {r, l} Beugung des Ellbogens (freiwillig, nach kurve() selbst setzen): 1 nach unten wie immer, 0 zum Betrachter, −1 nach oben (Haken)
 //   vorn:true  die hintere Hand greift vor den eigenen Körper (freiwillig, nach kurve() selbst setzen). Sonst liegt der hintere Arm samt Hand hinter Rumpf und Kopf und ist nur zu sehen, wo er darüber hinausragt
 //   Fehlt etwas, bleibt dort das heutige Bild.
 // z = {a, w Waffe, t Bilduhr, seit Sekunden seit Beginn der Bewegung, geht, vor/tief Blickrichtung (−1 hinten … 1 zum Betrachter), hinten, abstand zum Gegner im Figurenmaß, arm {r, l} heil?, block hier wird gleich oder gerade geblockt,
@@ -130,7 +132,7 @@ class Bild{
 M1.x=this.kanal(13,M1.x,q,T);M1.y=this.kanal(14,M1.y,q,T);O1.x=this.kanal(15,O1.x,q,T);O1.y=this.kanal(16,O1.y,q,T);w=this.kanal(17,w,q,T);
   for(const[H,r]of[[M1,sh.r],[O1,sh.l]]){const dx=H.x-r.x,dy=H.y-r.y,d=Math.hypot(dx,dy);if(d>27){H.x=r.x+dx/d*27;H.y=r.y+dy/d*27}}
   // FS20: Liegt die Hand hinter oder über der Schulter, zeigt der Ellbogen nach hinten unten statt nach vorn vors Gesicht. Dazwischen dreht er sich weich hindurch
-  {const dt=this.vor.gut?S.t-this.vor.t:9;for(const[sd,H,r]of[['r',M1,sh.r],['l',O1,sh.l]]){const ziel=this.ellbogen?bug(H.x-r.x,H.y-r.y):1;S.bug[sd]+=(ziel-S.bug[sd])*(1-Math.exp(-26*dt))}}
+  {const dt=this.vor.gut?S.t-this.vor.t:9;for(const[sd,H,r]of[['r',M1,sh.r],['l',O1,sh.l]]){const ziel=A&&A.e&&A.e[sd]!=null?A.e[sd]/* FS6 */:this.ellbogen?bug(H.x-r.x,H.y-r.y):1;S.bug[sd]+=(ziel-S.bug[sd])*(1-Math.exp(-26*dt))}}
   // Der hintere Arm bleibt ganz hinter dem Körper, was dahinter ist, sieht man nicht. Nach vorn kommt er nur, wenn die Haltung es ausdrücklich will (vorn:true); den Wechsel selbst regelt ebenen.js
   S.vorn=!!(A&&A.vorn);if(!A&&!F&&!S.o[13]&&!S.o[14]&&!S.o[15]&&!S.o[16]&&!S.o[17])return null;return{m:M1,o:O1,a:w,front:S.vorn,hinten:!!(A&&A.o||F&&F.andere&&!F.schild&&!F.zwei)&&!S.vorn}}
 }
@@ -196,7 +198,7 @@ function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)
  B.K=body&&P.t!==undefined?{t:P.t,n:(P.n||0)*(.5+.5*co),x:(P.x||0)*(.4+.6*co),l:P.l||0,k:P.k||[0,0,0]}:null;B.A=arm?(aR&&aL?P:Object.assign({},P,{m:aR?P.m:undefined,o:aL?P.o:undefined})):null;B.B=bein?P:null;B.G=A&&!B.K?A:null;B.lauf=lauf;B.F=null;if(A&&A.arme&&(w.hand==='l'?aL:aR))B.F=Object.assign(A.arme,{zwei:!!w.twoHand,andere:!w.twoHand&&(w.hand==='l'?aR:aL),frei:z.abstand-13-(B.K?B.K.x:0)});B.c.links=w.hand==='l';B.qk=(B.K?q:'alt')+mit;B.qa=(arm?q:'alt')+(B.F?'~':'');B.qb=bein?q:'alt';B.koerper=!!B.K;B.dr=.25+.75*co;B.dreh=0;B.ellbogen=!!(D&&D.ellbogen);
  // Trefferstelle: dort, wo sie gerade gemalt ist. Vor dem Treffer wächst das Zielen, danach klebt die Faust noch kurz daran
  B.Z=B.S=null;B.c.spitze=spitze(w);if(arm&&s&&D.ziel!==false&&s.stelle&&s.wen!=null){const v=M.s.battle.actors.find(x=>x.id===s.wen);let g=null;try{g=v&&stelle(v,s.stelle);if(g&&D.versatz){const q=D.versatz(z);if(q)g={x:g.x+q[0]*c.sx,y:g.y+q[1]*c.sy}}/* FS7 */if(g&&N.abwehr)g=N.abwehr.ziel(v,a,s,g)/* FS9: auf die Deckung oder dorthin, wo er eben noch war */}catch(e){}
-  const k=s.traf?1-sanft((s.nach-.04)/.13):sanft(1-(s.bis-.012)/Math.min(.13,s.gesamt*.5));B.S=g&&D.bremst&&s.traf&&s.nach<.42?{x:g.x,y:g.y,links:li,frei:D.schneide&&D.schneide(z)?6:3,k:1-sanft((s.nach-.26)/.16)}:null;
+  const k=s.traf?D.daneben&&D.daneben(z)?1-sanft(s.nach/.08)/* FS6: vorbei, die Faust klebt nicht */:1-sanft((s.nach-.04)/.13):sanft(1-(s.bis-.012)/Math.min(.13,s.gesamt*.5));B.S=g&&D.bremst&&s.traf&&s.nach<.42?{x:g.x,y:g.y,links:li,frei:D.schneide&&D.schneide(z)?6:3,k:1-sanft((s.nach-.26)/.16)}:null;
   if(g&&k>0&&!gewendet){B.Z={x:g.x,y:g.y,k,links:li,dick:g.dick??HALB[s.stelle]??5,tief:0,schneide:!!(D.schneide&&D.schneide(z))};
    // Reicht der Arm nicht, geht die Hüfte mit
    if(B.K){const cc=Math.cos(B.K.n),ss=Math.sin(B.K.n),sd=(P.s||0)*B.dr,rx=B.K.l+(li?sd-9:9-sd*.7),ry=-49,gx=cc*rx-ss*ry+B.K.x,gy=ss*rx+cc*ry+B.K.t,dx=(g.x-X)/c.sx-gx,dy=(g.y-Y)/c.sy-gy,d=Math.hypot(dx,dy)-(B.c.spitze||B.Z.dick+FAUST-1.5),m=d-ARM+.5;if(m>0){const v=Math.min(13,m)*k,ux=Math.abs(dx/(Math.hypot(dx,dy)||1)),uy=Math.max(0,dy/(Math.hypot(dx,dy)||1));B.K.x+=v*.6*ux;B.K.l+=v*.4*ux+v*.35*uy;B.K.t+=v*.7*uy}else if(d<9){B.K.l-=Math.min(5,9-d)*k}}}}

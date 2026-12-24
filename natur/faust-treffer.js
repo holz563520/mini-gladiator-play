@@ -19,7 +19,7 @@ const ANTWORT={
   [420,P({t:4.5,l:4,n:.02,x:-2.5,k:[.04,.4,1],m:[23,-54],o:[17,-60],f:[-11,0,.06]})],[620,G]]},
  weg:{name:'Haken: Kopf dreht sich weg',kopf:1,K:[[0,G],
   [50,P({l:0,n:-.03,x:-1,k:[-.16,-4.5,0],um:.72,s:-6,m:[20,-48],o:[12,-55]})],
-  [145,P({t:6,l:-5,n:-.11,x:-4,k:[.2,-4,2],um:.62,s:-10,m:[16,-42],o:[-6,-50],r:[12,-2.4,-.18],f:[-13,0,0]})],
+  [145,P({t:6,l:-5,n:-.11,x:-4,k:[.2,-4,2],um:.7,s:-10,m:[16,-42],o:[-6,-50],r:[12,-2.4,-.18],f:[-13,0,0]})],
   [300,P({t:8,l:4,n:.04,x:-5,k:[.2,1,2.4],um:.08,s:-3,m:[17,-43],o:[4,-49],r:[8,0,0],f:[-14,0,.1]})],
   [510,P({t:5.5,l:5,n:.03,x:-3,k:[.08,.8,1.4],m:[21,-51],o:[14,-57],f:[-12,0,.08]})],[760,G]]},
  seite:{name:'linker Haken: Kopf kippt zur Seite',kopf:1,K:[[0,G],
@@ -74,7 +74,7 @@ const staerke=(d,taumelt)=>Math.max(taumelt?1.15:0,.5+.75*(1-Math.exp(-(d||0)/4)
 const MERK=new Map(),deckel=(x,ab,max)=>{const v=Math.abs(x);return v<=ab?x:Math.sign(x)*(ab+(max-ab)*(1-Math.exp(-(v-ab)/(max-ab))))};
 function forme(id,stufe,g,hinten=false){const j=Math.round(kl(g,.5,1.7)*10),key=id+stufe+'|'+j+(hinten?'h':'');let R=MERK.get(key);if(R)return R;g=j/10;const r=regler(stufe),D=deckung(stufe),K=ANTWORT[id].K,kopf=ANTWORT[id].kopf,w=r.getroffen*g,h=zw(1.12,.5,r.s)*Math.min(1.15,g),dauer=zw(1.18,.68,r.s)*zw(.78,1.12,kl((g-.5)/.9,0,1)),blick=zw(1.12,.72,r.blick);
  const E=Object.assign({},D,{s:0,um:0});R=[[0,E]];for(let i=1;i<K.length-1;i++){const[ms,p]=K[i],o={},d=(k,f)=>D[k]+(p[k]-G[k])*f;
-  o.t=deckel(d('t',w),11,15);{const l=d('l',w),n=d('n',w);/* nach hinten nur so weit, wie ein Stehender es abfangen kann */o.l=l<0?deckel(l,8,13):deckel(l,13,18);o.n=n<0?deckel(n,.11,.18):deckel(n,.16,.23)}o.x=deckel(d('x',w),8,12);o.s=p.s*Math.min(1.2,w)*(p.s<0?.35:1)/* die hintere Schulter weicht nur wenig aus, sonst ragt der Ellbogen als Stummel aus dem Rücken */;o.um=kl(p.um*w*blick,0,.95);
+  o.t=deckel(d('t',w),11,15);{const l=d('l',w),n=d('n',w);/* nach hinten nur so weit, wie ein Stehender es abfangen kann */o.l=l<0?deckel(l,8,13):deckel(l,13,18);o.n=n<0?deckel(n,.11,.18):deckel(n,.16,.23)}o.x=deckel(d('x',w),8,12);o.s=p.s*Math.min(1.2,w)*(p.s<0?.35:1)/* die hintere Schulter weicht nur wenig aus, sonst ragt der Ellbogen als Stummel aus dem Rücken */;o.um=p.um/.72*(id==='weg'&&w*blick>1.02?.96:.28)/* halb gedreht wäre der Kopf ein schmales Brett: leicht oder schnell ganz */;
   o.k=[deckel(D.k[0]+(p.k[0]-G.k[0])*w*(kopf?1:blick),.42,.62),deckel(D.k[1]+(p.k[1]-G.k[1])*Math.min(1.25,w),5,7),deckel(D.k[2]+(p.k[2]-G.k[2])*Math.min(1.25,w),4,6)];
   for(const k of['r','f'])o[k]=[D[k][0]+(p[k][0]-G[k][0])*w,Math.min(0,p[k][1]*Math.min(1.2,w)),D[k][2]+(p[k][2]-G[k][2])*Math.min(1.2,w)];
   for(const k of['m','o']){const q=hinten?(k==='m'?'o':'m'):k;o[k]=[D[k][0]+(p[q][0]-G[q][0])*h,D[k][1]+(p[q][1]-G[q][1])*h]}if(hinten)o.s=-o.s;
@@ -114,7 +114,7 @@ zug('faust-treffer',{rang:30,weich:.09,lauf:true,ellbogen:true,ziel:false,trotz:
 
 // ══════ Mitten im eigenen Schlag getroffen ══════ Nur Kopf und Brust zucken, Faust und Ziel bleiben
 N.kern.zucken=(z,p,id)=>{if(!/^faust/.test(id)||/^faust-(treffer|deckung|abwehr|klammern)$/.test(id))return p;const q=von(z);if(!q||q.seit>.34)return p;const u=q.seit,r=regler(z.koennen?z.koennen.eigen:6),e=(u<.045?u/.045:1-sanft((u-.045)/.295))*Math.min(1.2,q.g*r.getroffen),k=ANTWORT[q.id].kopf;
- const K=ANTWORT[q.id].K[1][1],o=Object.assign({},p);o.k=p.k?[p.k[0]+K.k[0]*.8*e,p.k[1]+K.k[1]*.7*e,p.k[2]+(K.k[2]-G.k[2])*.6*e]:p.k;o.l=(p.l||0)-(k?1.6:-1)*e;o.t=(p.t||0)+(k?.6:1.8)*e;if(K.um)o.um=K.um*.7*e;return o};
+ const K=ANTWORT[q.id].K[1][1],o=Object.assign({},p);o.k=p.k?[p.k[0]+K.k[0]*.8*e,p.k[1]+K.k[1]*.7*e,p.k[2]+(K.k[2]-G.k[2])*.6*e]:p.k;o.l=(p.l||0)-(k?1.6:-1)*e;o.t=(p.t||0)+(k?.6:1.8)*e;if(K.um)o.um=.28*Math.min(1,e);return o};
 
 // ══════ Schweiß und Staub ══════ Aus der Zeit gerechnet, nichts wird gemerkt außer dem Ort. Höchstens SPUR zugleich
 const SPUR=12,L=[];let kampf=null;
