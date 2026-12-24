@@ -1,0 +1,36 @@
+{
+ "_info": "SL16 (SPIELFELD2_FAHRPLAN.md): Texte des Tutorials bei der Hühnerfrau (at3/ludus/tut/huehnerfrau.js), Hühnerschule nach 1.0 huehnerschule.js, gekürzt und englisch neu. Vorschläge (Regel 11). Eine Blase je Schlüssel, höchstens 150 Zeichen, …H = was zu tun ist. {preis} = Preis eines Hahns heute.",
+ "namen": {
+  "h": "Chicken Woman",
+  "l": "The Lanista",
+  "g": "Grom Ironeye",
+  "schild": "Feathers on the ground"
+ },
+ "zeilen": {
+  "fort": "She isn’t here right now. Follow the clucking.",
+  "komm": "YES, YOU! COME CLOSER! THEY ONLY BITE WHAT THEY CAN REACH!",
+  "kommH": "Tap the Chicken Woman or her cart.",
+  "hallo": "A NEW CUSTOMER! WITH EYES AND EVERYTHING! COME, LOOK, KEEP YOUR FINGERS!",
+  "regel": "Every other beast you have to catch yourself. Roosters you BUY. From me. Only from me! The bears never had a saleswoman.",
+  "kaefige": "Three cages, new ones every morning. Look at size and feathers. What breed he is, I tell you when you’ve paid. Not before!",
+  "leer": "ALL SOLD! Come back tomorrow. I’ll have three more. They don’t know it yet.",
+  "pleite": "No gold or no room? Then look, that’s free. Breathing near them is also free. Today.",
+  "kauf": "{preis} gold a head! The rest of him is a present. Go on, pick one. Or walk away and dream of beaks.",
+  "kaufH": "Tap a cage to buy, or “Back to the ludus”.",
+  "auftritt": "THERE HE IS! The bigger the show, the rarer the bird!",
+  "werte": "NOW is what he can do today. LIMIT is what he could become. Between the two there’s a lot of blood. Mostly other people’s.",
+  "heim": "He goes to the Beastrium, into a crate beside the stairs. Tap him there any time. Gently. With something long.",
+  "heimH": "Tap the button.",
+  "zu": "That’s all! The rest the smith will tell you. He shouts even louder than I do!",
+  "zuH": "Tap “Back to the ludus”.",
+  "schule": "GROM! The woman with the cart says chickens can fight! Is that true, or did she hit me with something?",
+  "zahlen": "It’s true. And it suits you. A man is complicated. A rooster is eight numbers and a grudge.",
+  "training": "Eight! I can do eight! So I put him in the cellar and he trains?",
+  "lernen": "No. A rooster learns only by fighting. Far from his limit, fast. Close to it, hardly at all. You I never saw move.",
+  "wo": "One alone fights on the village square. Two or three go to the arena. Against birds, dogs, even men. Don’t bet on the men.",
+  "tot": "And when one of them … stops?",
+  "suppe": "Then it’s chicken for supper, and nobody asks his name. That’s the whole school. You may sit down.",
+  "wunden": "If he only limps, leave him be. He mends a little every day. And if you’re sick of him, Rabies pays for him. Don’t ask what for.",
+  "schluss": "SCHOOL’S OUT! TOMORROW I BRING NEW ONES! BRING GOLD AND A LONG SLEEVE!"
+ }
+}

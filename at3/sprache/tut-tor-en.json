@@ -1,0 +1,29 @@
+{
+ "_info": "SL16 (SPIELFELD2_FAHRPLAN.md): Texte des Tutorials am Tor zur Welt (at3/ludus/tut/tor.js), Anlass nach 1.0 outside.js (Orontes schickt die Leute hinaus), englisch neu. Vorschläge (Regel 11). Eine Blase je Schlüssel, höchstens 150 Zeichen, …H = was zu tun ist.",
+ "namen": {
+  "o": "Orontes Arrowhead"
+ },
+ "zeilen": {
+  "hallo": "That gate? Been through it. I went out with a head. I came home with a head and an arrow. So listen to me.",
+  "raub": "Fighting is only half of it. These are raids. You walk in with a cart, you walk out with a farm. Farmers hate this one trick.",
+  "tiere": "And beasts. Dogs, wolves, lions: catch them out there or do without. Nobody sells you one. The last man who sold lions was the free sample.",
+  "warum": "Under every job it says if it can be done. If not, it says why not. Usually “why not” is lying in bed.",
+  "los": "Send somebody, so I can show you the gate at work. Not in the mood? Close the board.",
+  "losH": "Tap “Go” at “Away Fixture”, or ×.",
+  "suche": "They’re looking for someone who wants to fight you. It’s a long list.",
+  "wen": "You know this page. Choose who goes. Someone you like, or someone you’d like gone.",
+  "wenH": "Tap the big red button.",
+  "zurueck": "Quick, back home. You don’t want to miss the goodbye.",
+  "zurueckH": "Tap “Back to the ludus”.",
+  "geht": "There! He drops everything and walks to the gate. By himself. Nobody carries him. Yet.",
+  "sammeln": "Outside the wall they wait until everyone is there. Then one of them says something brave. It’s never the one who comes back.",
+  "raus": "And off down the road. Whoever is out there is gone from the yard: no training, no bed, no soup. More soup for you.",
+  "schild": "The gate keeps count. OUT, BACK, and LATE for the difference. I don’t like the word “late”. It has two meanings.",
+  "niemand": "Nobody is free to go right now. Come back when someone is bored or healed.",
+  "heimkehr": "They come home through the same gate. Sometimes even the same number of them.",
+  "verletzt": "The ones who leak go straight over there, to the medicus. You don’t have to send them. They follow the smell.",
+  "beute": "Did they win weapons? Then one of them pulls a cart to the warehouse. He’ll complain. Let him. He has arms.",
+  "fang": "Caught animals go to the Beastrium on a leash. Who is leading whom, you decide from a distance.",
+  "schluss": "That’s the world: out, in, count. If you find an arrow out there, bring it home. Might be one of mine."
+ }
+}
