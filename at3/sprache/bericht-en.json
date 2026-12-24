@@ -173,6 +173,19 @@
  "album.g": ["", ", male", ", female", ", rooster"],
  "teil.waren": "Into the warehouse",
  "teil.stand": "Market stall",
+ "teil.schmied": "Grom’s bill",
+ "schmied": [
+  "{n} pieces off the anvil. Material: {was}. Gold spent: {g}.",
+  "{n} pieces finished, nobody asked for them. Material: {was}. Gold spent: {g}.",
+  "{n} new pieces, all of them his idea. Material: {was}. Gold spent: {g}. The insults were free."
+ ],
+ "schmied.1": [
+  "One piece off the anvil. Material: {was}. Gold spent: {g}.",
+  "One piece finished. He calls it restraint, we call it the budget. Material: {was}. Gold spent: {g}."
+ ],
+ "schmied.lager": "Another {g} gold’s worth came from our own warehouse. He did not say thanks.",
+ "schmied.nurlager": "All of it, {g} gold’s worth, came from our own warehouse. He did not say thanks.",
+ "schmied.ware": {"iron-bars": "Iron Bars", "charcoal": "Charcoal", "leather": "Leather", "planks": "Planks", "rope": "Rope", "linen": "Linen", "bronze": "Bronze", "silver-bars": "Silver Bars", "gold-bars": "Gold Bars"},
  "teil.hahn": "The coop",
  "hahn.kauf": ["{n} moved in for {g} gold. He has already complained about the crate.", "Bought: {n}, {g} gold. The neighbours would like to know why.", "{n} joined the coop for {g} gold and crowed until everyone regretted it."],
  "hahn.verkauf": ["{n} went to Rabies for {g} gold. The dogs send their thanks.", "Sold: {n}, {g} gold. Rabies called it a snack.", "{n} left for the kennels. +{g} gold, one crow less at dawn."],

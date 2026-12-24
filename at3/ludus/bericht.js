@@ -15,6 +15,7 @@
 // TD7: Zahlen der Taschendiebe (diebe.js z.td: tag und vor) → optionales Feld di = [geklappt, leer, entwischt, verprügelt, Gegenstände, Gold, Finderlohn, vom Hehler], höchstens zwei Zeilen. ?td=0 und ?td7=0 aus.
 // TF8: Suchtrupp von Septimus Rabies (suchtrupp.js z.gla.su): Heimkehr des Tages → optionales Feld su = [{k: Klasse, g: Grund, f: [[Tierart, ☠, Platz, Gold]], n: Heimgekehrte}], noch unterwegs → sd = [Klasse, Tage]. ?tf=0 und ?tf8=0 aus.
 // ML6: Bilder am Markt, aus z.ml.tag und dem Zaun (maler.js) → optionales Feld ml = [verkauft, Gold, übrig geblieben], eine Zeile. ?ml6=0 und ?ml=0 aus.
+// WS10: Groms Material (schmied.js z.smi.n9.frisch: Stücke dieses Tags ohne Geschenke) → optionales Feld sm = {n: Stücke, g: Gold, l: Warenwert aus dem Lagerhaus, w: [[Ware, Menge]]}, eine Zeile. ?ws10=0, ?ws9=0 und ?ws=0 aus.
 // WL11: Überfälle der Wegelagerer (z.gla.wl.log) → optionales Feld wl, Zahlen, Text und Prüfung in wegbericht.js. ?wl=0 und ?wl11=0 aus.
 // NA13: Nachtarbeit (z.gla.na.letzt) und Nachtschule (training.js letzter(z).nacht) → optionale Felder na und ns, alles in nachtbericht.js. ?na=0 und ?na13=0 aus.
 // CE5: neue und verlorene Haken der Liste „Cage 'Em All“ (tieralbum.js z.gla.ce) → optionales Feld al = {n:[[Name, 0–3]], w:[[Name, 0–3]]} (1 Männchen, 2 Weibchen, 3 Hahn), je Haken eine Zeile.
@@ -31,6 +32,7 @@ var AUS=!!(root.location&&/[?&](lb|lb2)=0\b/.test(root.location.search||''));
 var HU6=!(root.location&&/[?&]hu6?=0(?![0-9])/.test(root.location.search||''));
 var BD8=!(root.location&&/[?&]bd8?=0(?![0-9])/.test(root.location.search||''));
 var TD7=!(root.location&&/[?&]td7?=0(?![0-9])/.test(root.location.search||''));
+var WS10=!(root.location&&/[?&]ws(9a?|10|2|0)?=0(?![0-9])/.test(root.location.search||''));
 var ML6=!(root.location&&/[?&]ml6?=0(?![0-9])/.test(root.location.search||''));
 var SUT=!(root.location&&/[?&]tf(8|3a?)?=0(?![0-9])/.test(root.location.search||'')),KLS=['wildhund','wolf','baer','rind','katze'],GRD=['caught','fought','dead','recalled','none','range','spared','passed'],WOH=['beastrium','zwinger','stall','rabies'];
 var BG6=!(root.location&&/[?&]bg6?=0(?![0-9])/.test(root.location.search||''));
@@ -65,6 +67,10 @@ function album(z,a,h){if(!CE5)return;var B=a.ce&&a.ce.a,T=a.wf&&a.wf.tiere||[];
  if(h.ak&&!h.ao){var da={};h.ak.forEach(function(k){da[k]=1});var n=K.filter(function(k){return !da[k]}),w=h.ak.filter(function(k){return !Object.prototype.hasOwnProperty.call(B,k)});
   if(n.length||w.length){var R=h.al||(h.al={n:[],w:[]});n.forEach(function(k){if(R.n.length<MAXE)R.n.push(tierName(k))});w.forEach(function(k){if(R.w.length<MAXE)R.w.push(tierName(k))})}else if(!offen)return}
  h.ak=K;if(offen)h.ao=1;else delete h.ao}
+// WS10: was Grom an diesem Tag verbraucht hat. Steht zehn Tage in seiner eigenen Liste, darum wird hier nichts mitgeschrieben; Geschenktes (g) kostete nichts
+function schmiedMaterial(z,d){var N=WS10&&z.smi&&z.smi.n9,SM=root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('../schmied.js'):null);if(!N||!SM||SM.AUS||SM.AUS9)return null;var S={n:0,g:0,l:0,w:[]},M={};
+ N.frisch.forEach(function(e){if(e.tag!==d||e.g)return;S.n++;S.g+=e.gold|0;(e.mat||[]).forEach(function(x){var w=M[x[0]];if(!w)S.w.push(w=M[x[0]]=[x[0],0]);w[1]+=x[1];S.l+=x[2]*(SM.WARE[x[0]]|0)})});
+ if(!S.n)return null;S.w.sort(function(a,b){return b[1]*SM.WARE[b[0]]-a[1]*SM.WARE[a[0]]||(a[0]<b[0]?-1:1)});return S}
 function training(){return root.AT3TRAINING||null}
 function z10(v){return Math.round(v*10)}
 // Gelerntes eines Gladiators: Körperteile je Eigenschaft zum Mittel zusammengefasst ([pfad, vorher×10, nachher×10, Teile]), sonst Wert für Wert; nur was sich sichtbar bewegt hat
@@ -87,6 +93,7 @@ function baue(z,a,p,E){var R={t:p.t,n:Object.keys(p.r).length,N:{},l:[],k:[],s:[
  var TB=root.AT3TOTENBUCH;if(TB&&TB.zahl){var ne=[];for(var i=TB.zahl(z)-1;i>=0&&ne.length<MAXE;i--){var x=TB.eintrag(z,i);if(!x||x.t<p.t)break;if(x.t===p.t)ne.unshift(kurz(x.n))}if(ne.length)R.e=ne}      // TH7: neu in der Halle der Toten (Totenbuch), optionales Feld e
  var AS2=root.AT3ASSESS,as=AS2&&z.kh?AS2.fuerBericht(z,p.t):[];if(as.length){R.as=as.slice(-MAXP);R.as.forEach(function(e){name(e[0])})}      // KH2: heute geprüft, optionales Feld as
  var vk=(z.wv&&z.wv.tage||[]).filter(function(e){return e.tag===p.t})[0];if(vk&&vk.n>0)R.d=[vk.n,vk.gold];      // WK5: am Marktstand verkauft
+ var sm=schmiedMaterial(z,p.t);if(sm)R.sm=sm;      // WS10
  var TF8=root.AT3TOTENFANS,of=TF8&&TF8.fuerBericht(z,p.t);if(of)R.of=of;      // TH8
  var HH=root.AT3HAHNHOF,hu=HU6&&HH&&HH.fuerBericht&&HH.fuerBericht(z,p.t);if(hu)R.hu=hu;      // HU6c
  var ba=BD8&&z.bd&&(z.bd.T||[]).concat(z.bd.tag||[]).filter(function(e){return e.d===p.t&&(e.g||e.sch||e.sp)})[0];if(ba)R.ba=[ba.g,ba.sch,ba.sp];      // BD8
@@ -114,11 +121,12 @@ function gutBeute(L){return L==null||Array.isArray(L)&&L.length<=MAXB&&L.every(f
 function gutSuche(L){return L==null||Array.isArray(L)&&L.length<=MAXB&&L.every(function(e){return !!e&&KLS.indexOf(e.k)>=0&&GRD.indexOf(e.g)>=0&&ganz(e.n,0,99)&&Array.isArray(e.f)&&e.f.length<=MAXB&&e.f.every(function(f){return Array.isArray(f)&&f.length===4&&txt(f[0],80)&&ganz(f[1],0,5)&&WOH.indexOf(f[2])>=0&&ganz(f[3],0,1e9)})})}
 function gutAlbum(o){var P=function(L){return Array.isArray(L)&&L.length<=MAXE&&L.every(function(e){return Array.isArray(e)&&e.length===2&&txt(e[0],80)&&ganz(e[1],0,3)})};return o==null||!!o&&P(o.n)&&P(o.w)}
 function gutMaler(L){return L==null||zahlen([L],3,1)&&L.every(function(v){return v>=0})}
+function gutSchmied(o){return o==null||typeof o==='object'&&ganz(o.n,1,100)&&ganz(o.g,0,1e9)&&ganz(o.l,0,1e9)&&Array.isArray(o.w)&&o.w.length<=12&&o.w.every(function(e){return Array.isArray(e)&&e.length===2&&txt(e[0],40)&&ganz(e[1],0,1e9)})}      // WS10
 function gutBoss(L,n){return L==null||Array.isArray(L)&&L.length<=n&&L.every(function(k){return txt(k,40)})}      // BG6
 function gutTag(h){return !!h&&gutBoss(h.gk,90)&&gutBoss(h.bo,MAXB)&&gutMaler(h.ml)&&gutAlbum(h.al)&&(h.ak==null||Array.isArray(h.ak)&&h.ak.length<=2000&&h.ak.every(function(k){return txt(k,50)}))&&gutBeute(h.a)&&gutSuche(h.su)&&ganz(h.t,0,1e9)&&ganz(h.ab,0,1e13)&&namen(h.r)&&namen(h.N)&&!!h.hp&&typeof h.hp==='object'&&Object.keys(h.hp).every(function(k){return /^\d+$/.test(k)&&ganz(h.hp[k],-1e4,1e4)})&&zahlen(h.b,2,MAXE)&&zahlen(h.m,3,MAXE)&&worte(h.x)&&(h.h==null||zahlen(h.h,4,MAXP))}
 function gutOrte(L){return Array.isArray(L)&&L.length<=MAXV&&L.every(function(e){return Array.isArray(e)&&e.length>2&&e.length<=2+ORTE.length&&ganz(e[0],1,1e9)&&ganz(e[1],0,1)&&e.slice(2).every(function(b){return ORTE.indexOf(b)>=0})})}
 function gutHahn(h){var P=function(L){return Array.isArray(L)&&L.length<=MAXE&&L.every(function(e){return Array.isArray(e)&&e.length===2&&txt(e[0],80)&&ganz(e[1],0,1e9)})};return h==null||!!h&&P(h.k)&&P(h.v)&&worte(h.x)}
-function gutBericht(R){return !!R&&gutBoss(R.bo,MAXB)&&gutMaler(R.ml)&&gutAlbum(R.al)&&gutSuche(R.su)&&(R.sd==null||Array.isArray(R.sd)&&R.sd.length===2&&KLS.indexOf(R.sd[0])>=0&&ganz(R.sd[1],1,1e6))&&(R.ba==null||zahlen([R.ba],3,1)&&R.ba.every(function(v){return v>=0}))&&(R.di==null||zahlen([R.di],8,1)&&R.di.every(function(v){return v>=0}))&&gutHahn(R.hu)&&gutBeute(R.a)&&ganz(R.t,0,1e9)&&ganz(R.n,0,1e6)&&namen(R.N)&&zahlen(R.k,5,MAXK)&&zahlen(R.s,3,MAXP)&&zahlen(R.h,4,MAXP)&&zahlen(R.m,3,MAXE)&&zahlen(R.b,2,MAXE)&&(R.v==null||zahlen(R.v,2,MAXV))&&(R.o==null||gutOrte(R.o))&&(R.d==null||Array.isArray(R.d)&&R.d.length===2&&ganz(R.d[0],1,1e9)&&ganz(R.d[1],0,1e12))&&(R.as==null||zahlen(R.as,2,MAXP))&&(R.of==null||zahlen([R.of],3,1))&&worte(R.x)&&ganz(R.f,0,2)&&
+function gutBericht(R){return !!R&&gutSchmied(R.sm)&&gutBoss(R.bo,MAXB)&&gutMaler(R.ml)&&gutAlbum(R.al)&&gutSuche(R.su)&&(R.sd==null||Array.isArray(R.sd)&&R.sd.length===2&&KLS.indexOf(R.sd[0])>=0&&ganz(R.sd[1],1,1e6))&&(R.ba==null||zahlen([R.ba],3,1)&&R.ba.every(function(v){return v>=0}))&&(R.di==null||zahlen([R.di],8,1)&&R.di.every(function(v){return v>=0}))&&gutHahn(R.hu)&&gutBeute(R.a)&&ganz(R.t,0,1e9)&&ganz(R.n,0,1e6)&&namen(R.N)&&zahlen(R.k,5,MAXK)&&zahlen(R.s,3,MAXP)&&zahlen(R.h,4,MAXP)&&zahlen(R.m,3,MAXE)&&zahlen(R.b,2,MAXE)&&(R.v==null||zahlen(R.v,2,MAXV))&&(R.o==null||gutOrte(R.o))&&(R.d==null||Array.isArray(R.d)&&R.d.length===2&&ganz(R.d[0],1,1e9)&&ganz(R.d[1],0,1e12))&&(R.as==null||zahlen(R.as,2,MAXP))&&(R.of==null||zahlen([R.of],3,1))&&worte(R.x)&&ganz(R.f,0,2)&&
  Array.isArray(R.w)&&R.w.length<=MAXE&&R.w.every(function(e){return Array.isArray(e)&&e.length===3&&txt(e[0],40)&&ganz(e[1],0,1e9)&&ganz(e[2],0,1e9)})&&
  Array.isArray(R.l)&&R.l.length<=MAXP&&R.l.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],1,1e9)&&Array.isArray(e[1])&&e[1].length<=MAXW&&e[1].every(function(x){return Array.isArray(x)&&(x.length===3||x.length===4)&&txt(x[0],40)&&ganz(x[1],-1e6,1e6)&&ganz(x[2],-1e6,1e6)&&(x.length===3||ganz(x[3],1,99))})})}
 function ausStand(d){if(!d||typeof d!=='object'||d.v!==1)return null;return{h:gutTag(d.h)?kopie(d.h):null,p:gutTag(d.p)?kopie(d.p):null,L:Array.isArray(d.L)?kopie(d.L.filter(gutBericht).slice(-MAXL)):[]}}
@@ -214,6 +222,9 @@ function maler(R){var b=R.ml,q=Math.imul(R.t+1,7)>>>0,W=TX&&TX['diebe.zahl']||[]
 // BD8: „The bard earned 4 gold, 3 insults and a cold.“ Genau die Zahlen aus dem Topf, auf die Münze
 function barde(R){var b=R.ba,L=[];if(b[0])L.push(t('barde.g',{n:b[0]/100}));if(b[1])L.push(t(b[1]===1?'barde.s1':'barde.s',{n:b[1]}));if(b[2])L.push(t(b[2]===1?'barde.k1':'barde.k',{n:b[2]}));
  return t(b[0]?'barde':'barde0',{l:L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]},Math.imul(R.t+1,7)>>>0)}
+// WS10: „Two pieces from Grom. Material: 5 Iron Bars, 6 Charcoal. 79 gold.“ Was aus dem Lagerhaus kam, steht dabei; dann ist weniger oder kein Gold geflossen
+function schmiede(R){var o=R.sm,q=Math.imul(R.t+1,7)>>>0,W=TX&&TX['schmied.ware']||{},Z=TX&&TX['diebe.zahl']||[],n=String(Z[o.n]||o.n);
+ return t(o.n===1?'schmied.1':'schmied',{n:n.charAt(0).toUpperCase()+n.slice(1),was:reihe(o.w.map(function(e){return e[1]+' '+(W[e[0]]||e[0])})),g:o.g},q)+(o.l?' '+t(o.g?'schmied.lager':'schmied.nurlager',{g:o.l},q):'')}
 // TF8: Heimkehr des Suchtrupps mit jedem Tier und seinem Platz, sonst „noch unterwegs“
 function suche(R){var q=Math.imul(R.t+1,7)>>>0;return(R.su||[]).map(function(e,i){return zeile(ESC(t('suche.'+e.g,{was:t('suche.klasse.'+e.k),n:e.n},q+i)))+e.f.map(function(f){return zeile(ESC(f[0]+' '+'☠'.repeat(f[1])+': '+t('suche.wo.'+f[2],{g:f[3]})))}).join('')}).join('')+
  (R.sd?zeile(ESC(t(R.sd[1]===1?'suche.fort1':'suche.fort',{was:t('suche.klasse.'+R.sd[0]),n:R.sd[1]},q))):'')}
@@ -232,6 +243,7 @@ function html(R){var h='<p class="lb2s">'+ESC(satz(R))+'</p>';
  h+=teil('assess',(R.as||[]).map(function(e,i){return zeile(nm(R,e[0])+' '+ESC(t(e[1]===2?'assess.wert':'assess',null,(Math.imul(R.t+1,7)+i+e[0])>>>0)))}).join(''));      // KH2
  h+=teil('beute',(R.a||[]).map(function(b,i){return zeile(ESC(t('beute',{ort:b.ort,was:b.teile.map(function(e){return e[1]+' × '+stueckName(e[0])}).join(', ')},(Math.imul(R.t+1,7)+i)>>>0))+(b.rez.length?' '+ESC(t('beute.rez',{was:b.rez.map(rezName).join(', ')})):''))+(b.tr?zeile(ESC(t('beute.truhe',{wer:b.tr.von||'?',was:b.tr.L.join(', ')},(Math.imul(R.t+1,7)+i)>>>0))):'')}).join(''));
  if(R.bo&&BG6&&root.L4KERKERLEUTE)h+=teil('kerker',R.bo.map(function(id,i){var w=root.L4KERKERLEUTE.wer(id);return w?zeile(ESC(t(w.sie?'kerker.sie':'kerker',{name:w.name},(Math.imul(R.t+1,7)+i)>>>0))):''}).join(''));      // BG6
+ if(R.sm&&WS10)h+=teil('schmied',zeile(ESC(schmiede(R))));      // WS10
  if(R.d)h+=teil('stand',zeile(ESC(t(R.d[0]===1?'stand1':'stand',{n:R.d[0],g:R.d[1]},Math.imul(R.t+1,7)>>>0))));
  if(R.ml&&ML6)h+=teil('maler',zeile(ESC(maler(R))));      // ML6
  if(R.of)h+=teil('opfer',zeile(ESC(t(R.of[0]?'opfer':R.of[1]===1?'opfer1':'opfer0',{g:R.of[0],f:R.of[1]===1?'1 visitor':R.of[1]+' visitors'},Math.imul(R.t+1,7)>>>0))));      // TH8

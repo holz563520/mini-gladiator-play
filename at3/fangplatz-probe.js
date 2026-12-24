@@ -3,7 +3,7 @@
 // Kein Spielstand, keine eigenen Kampfregeln. ?bild=1 (Prüfbilder) hält den Kampf an. Werkzeug: tools/tf-platz.cjs.
 'use strict';
 (function(){
-var MANN=10,F=window.AT3FANGPLATZ,$=function(i){return document.getElementById(i)},V='3901d8b1',aus=$('aus'),M=null,GR=F.GROSS,echt=false,saat=1,kreise=false,lauf=0,jetzt=null,NAME={2:'Strand',3:'Wüste',4:'Steppe',5:'Wald',6:'Sumpf',7:'Tundra',8:'Gebirge',9:'Schnee',13:'Grasland',14:'Savanne',15:'Mittelmeer-Busch',16:'Regenwald',17:'Mangroven',gasse:'Gasse',markt:'Markt',dorf:'Dorf',hof:'Hof',friedhof:'Friedhof'};
+var MANN=10,F=window.AT3FANGPLATZ,$=function(i){return document.getElementById(i)},V='ca9b9bf5',aus=$('aus'),M=null,GR=F.GROSS,echt=false,saat=1,kreise=false,lauf=0,jetzt=null,NAME={2:'Strand',3:'Wüste',4:'Steppe',5:'Wald',6:'Sumpf',7:'Tundra',8:'Gebirge',9:'Schnee',13:'Grasland',14:'Savanne',15:'Mittelmeer-Busch',16:'Regenwald',17:'Mangroven',gasse:'Gasse',markt:'Markt',dorf:'Dorf',hof:'Hof',friedhof:'Friedhof'};
 F.BIOME.concat(F.ORTE).forEach(function(k){$('ort').add(new Option(NAME[k],k));if(k===5)$('ort').add(new Option('Wald 2 (Herbstwald)','5f'))});$('ort').value=5;
 function wahl(){var o=$('ort').value,b;if(F.ORTE.indexOf(o)>=0){b=F.ort(o,0,saat*7919);b.zeit=$('zeit').value;if($('groesse').value==='1')delete b.g;return b}
  b={biom:parseInt(o,10),wasser:+$('wasser').value,strasse:+$('strasse').value,wald:+$('wald').value,fels:+$('fels').value,schnee:+o===9?1:+$('schnee').value,zeit:$('zeit').value,seed:saat*7919,neben:0};if($('groesse').value!=='1'){b.g=GR;if(o==='5f')b.f=2}return b}

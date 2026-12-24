@@ -43,8 +43,8 @@ function tafel(a){return a.r.kampf?PF.KAMPF:F.VERF}
 function akteur(S,id,x,y,o){var a=Object.assign({r:rolle(id),S:S,x:x,y:y,li:false,h:'stehen',t0:UHR,weg:zf()*20,W:null,v:0,wi:0,tL:0,dx:0,dy:0,aus:null},o||{});if(a.r.kampf&&a.h==='stehen')a.h='deckung';
  a.fig=L4.figur({id:'hm3-'+(++NR),x:Math.round(x),y:Math.round(y),fy:Math.round(y),bw:32,bh:92,tw:14,th:62,male:function(g){malen(a,g)}});AKT.push(a);if(S)S.akt.push(a);return a}
 function tut(a,h,aus){a.h=h;a.t0=UHR;a.aus=aus||null;return PF.dauer(tafel(a),h)/1000}
-function malen(a,g){var h=a.W?a.gang||'gehen':a.h,s=a.r.halt[h],i;if(!s){a.fehlt=h;h=a.r.halt.stehen?'stehen':a.r.halt.deckung?'deckung':null;if(!h)return;s=a.r.halt[h]}
- if(s.weg&&(a.W||a.schleift))i=Math.floor(a.weg/s.weg*s.n)%s.n;else i=PF.bildVon(tafel(a),h,(UHR-a.t0)*1000,a.aus);
+function malen(a,g){var h=a.W?a.ruht>0?'stehen':a.gang||'gehen':a.h,s=a.r.halt[h],i;if(!s){a.fehlt=h;h=a.r.halt.stehen?'stehen':a.r.halt.deckung?'deckung':null;if(!h)return;s=a.r.halt[h]}
+ if(s.weg&&(a.W&&!(a.ruht>0)||a.schleift))i=Math.floor(a.weg/s.weg*s.n)%s.n;else i=PF.bildVon(tafel(a),h,(UHR-a.t0)*1000,a.aus);
  F.male(g,a.r,h,i,a.fig.x+Math.round(a.dx),a.fig.y+Math.round(a.dy),a.li);if(a.haelt){var q=s.hand&&s.hand[i];if(q)a.haelt(g,a.fig.x+(a.li?-q[0]:q[0]),a.fig.y+q[1])}}
 function stell(a){a.fig.x=Math.round(a.x);a.fig.y=a.fig.fy=Math.round(a.y)}
 function weg(a){if(a.fort)return;a.fort=true;L4.entferne(a.fig.id);var i=AKT.indexOf(a);if(i>=0)AKT.splice(i,1)}
@@ -53,14 +53,32 @@ function schau(a,x){a.li=x<a.x}
 var LEIB=[],tLeib=0;
 function leiber(){var A=L4.figuren();LEIB.length=0;for(var i=0;i<A.length;i++){var f=A[i];if(f.x<-500||f.fy<1200||(f._hmN===undefined?f._hmN=/buehne|teile|flug|licht|schein|tuch|^sf8-|^mv11-/.test(f.id):f._hmN))continue;var k=/^mv5-karren-\d$/.test(f.id)?[84,9]:/ochse/.test(f.id)?[40,9]:/^ml3-maler/.test(f.id)?[24,7]:/^bd/.test(f.id)?[15,5]:/hund/.test(f.id)?[17,5]:[11,5],y=f.y==null?f.fy:f.y,vx=0,vy=0;
   if(f._hmx!=null){vx=(f.x-f._hmx)/.1;vy=(y-f._hmy)/.1;if(Math.abs(vx)+Math.abs(vy)>260)vx=vy=0}f._hmx=f.x;f._hmy=y;LEIB.push({f:f,rx:k[0],ry:k[1],vx:vx,vy:vy})}}
-function stoss(a,x,y,t){if(a.meid&&a.meid(x,y)&&!a.meid(a.x,a.y))return a.fig;for(var i=0;i<LEIB.length;i++){var b=LEIB[i],f=b.f;if(f===a.fig||a.ohne&&a.ohne.indexOf(f)>=0)continue;var fy=f.y==null?f.fy:f.y,u=(x-f.x-b.vx*t)/(b.rx+11),v=(y-fy-b.vy*t)/(b.ry+5),m=u*u+v*v;if(m<1){var u0=(a.x-f.x)/(b.rx+11),v0=(a.y-fy)/(b.ry+5);if(m<u0*u0+v0*v0-1e-6)return f}}return null}
-var GLEIT=[.6,-.6,1.2,-1.2,1.8,-1.8,2.5,-2.5];
-var OFF=[0,.4,-.4,.8,-.8,1.25,-1.25,1.8,-1.8];
-function geh(a,x,y,o){o=o||{};a.gang=o.gang||'gehen';a.v=o.v||V*(.93+zf()*.14);a.klemmt=0;a.W=W.route(a.x,a.y,x,y);a.wi=0;a.tL=0;a.zeit=0;a.nahe=o.nahe||2;return function(){return!a.W}}
-function laufe(a,dt){var z=a.W[a.wi],ende=a.wi===a.W.length-1,d=Math.hypot(z[0]-a.x,z[1]-a.y);a.zeit+=dt;if(d<(ende?a.nahe:12)||ende&&d<30&&a.zeit>25){if(ende){a.W=null;a.t0=UHR;return}a.wi++;return}
- var w0=Math.atan2(z[1]-a.y,z[0]-a.x),st=Math.min(d,a.v*dt),i;a.tL-=dt;if(a.tL<=0||a.w==null){a.tL=.12;a.w=null;for(i=0;i<OFF.length;i++){var o=OFF[i]*(a.seit||1),c=Math.cos(w0+o),s=Math.sin(w0+o);if(stoss(a,a.x+c*10,a.y+s*10,.2)||d>30&&stoss(a,a.x+c*24,a.y+s*24,.5))continue;if(o&&!W.frei(a.x+c*12,a.y+s*12))continue;a.w=o;break}if(a.w==null){a.steht=(a.steht||0)+1;if(a.steht>12){a.seit=-(a.seit||1);a.steht=0}return}}
- var nx=a.x+Math.cos(w0+a.w)*st,ny=a.y+Math.sin(w0+a.w)*st;if(stoss(a,nx,ny,0)){a.tL=0;for(i=0;i<GLEIT.length;i++){var g=w0+a.w+GLEIT[i]*(a.seit||1);nx=a.x+Math.cos(g)*st;ny=a.y+Math.sin(g)*st;if(!stoss(a,nx,ny,0)&&W.frei(nx,ny))break}if(i===GLEIT.length){if(++a.klemmt>20){a.klemmt=0;a.seit=-(a.seit||1)}return}}
- a.weg+=st;var q=nx-a.x;a.x=nx;a.y=ny;if(Math.abs(q)>st*.25)a.li=q<0}
+function stoss(a,x,y,t,kennt){if(a.meid&&a.meid(x,y)&&!a.meid(a.x,a.y))return a.fig;for(var i=0;i<LEIB.length;i++){var b=LEIB[i],f=b.f;if(f===a.fig||a.ohne&&a.ohne.indexOf(f)>=0)continue;if(kennt){var q=kennt.get(f);if(q&&Math.abs(q[0]-f.x)+Math.abs(q[1]-(f.y==null?f.fy:f.y))<3)continue}var fy=f.y==null?f.fy:f.y,u=(x-f.x-b.vx*t)/(b.rx+11),v=(y-fy-b.vy*t)/(b.ry+5),m=u*u+v*v;if(m<1){var u0=(a.x-f.x)/(b.rx+11),v0=(a.y-fy)/(b.ry+5);if(m<u0*u0+v0*v0-1e-6)return f}}return null}
+function geh(a,x,y,o){o=o||{};a.gang=o.gang||'gehen';a.v=o.v||V*(.93+zf()*.14);a.W=W.route(a.x,a.y,x,y);a.wi=0;a.P=null;a.ruht=0;a.oft=0;a.lx=null;a.zeit=0;a.nahe=o.nahe||2;a.bald=!!o.bald;return function(){return!a.W}}
+// Weg um alle herum, die gerade stehen (Raster 10 × 6 Punkte, A*), einmal festgelegt und dann gegangen: So pendelt niemand zwischen links und rechts. Wer selbst geht, zählt nicht als Hindernis, vor dem wird gewartet.
+// → [[x, y] …]; ist das Ziel besetzt, endet der Weg so nah wie möglich davor. null = kein Schritt möglich
+var CX=10,CY=6,PLAENE=0;
+function sperre(a){var B=[],i;a.kennt=new Map();for(i=0;i<LEIB.length;i++){var b=LEIB[i],f=b.f;if(f===a.fig||a.ohne&&a.ohne.indexOf(f)>=0||Math.abs(b.vx)+Math.abs(b.vy)>12)continue;var x=f.x,y=f.y==null?f.fy:f.y,rx=b.rx+12,ry=b.ry+5.5,u=(a.x-x)/rx,v=(a.y-y)/ry;B.push([x,y,rx,ry,Math.min(1,u*u+v*v)]);a.kennt.set(f,[x,y])}
+ var drin=a.meid&&a.meid(a.x,a.y),eng=!W.frei(a.x,a.y);return function(x,y){if(!W.frei(x,y)&&!(eng&&Math.hypot(x-a.x,y-a.y)<26))return true;if(a.meid&&!drin&&a.meid(x,y))return true;for(var i=0;i<B.length;i++){var b=B[i],u=(x-b[0])/b[2],v=(y-b[1])/b[3];if(u*u+v*v<b[4]-1e-6)return true}return false}}
+function gerade(zu,ax,ay,bx,by){var n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/4));for(var i=1;i<=n;i++)if(zu(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;return true}
+function plane(a,zx,zy){var zu=sperre(a),d=Math.hypot(zx-a.x,zy-a.y);if(d>380){zx=a.x+(zx-a.x)*380/d;zy=a.y+(zy-a.y)*380/d}if(gerade(zu,a.x,a.y,zx,zy))return[[zx,zy]];
+ var x0=Math.min(a.x,zx)-110,y0=Math.min(a.y,zy)-80,w=Math.ceil((Math.abs(a.x-zx)+220)/CX),h=Math.ceil((Math.abs(a.y-zy)+160)/CY),n=w*h,g=new Float32Array(n).fill(1e9),vor=new Int32Array(n).fill(-1),st=new Uint8Array(n),H=[],i,j,k;
+ function X(c){return x0+(c%w)*CX}function Y(c){return y0+(c/w|0)*CY}
+ function rein(c,f){var i=H.length;H.push([f,c]);while(i){var p=(i-1)>>1;if(H[p][0]<=f)break;H[i]=H[p];i=p}H[i]=[f,c]}
+ function raus(){var o=H[0],l=H.pop(),n=H.length,i=0;if(n){for(;;){var k=2*i+1;if(k>=n)break;if(k+1<n&&H[k+1][0]<H[k][0])k++;if(H[k][0]>=l[0])break;H[i]=H[k];i=k}H[i]=l}return o[1]}
+ var sx=Math.round((a.x-x0)/CX),sy=Math.round((a.y-y0)/CY),best=-1,bd=d-4;for(j=-2;j<3;j++)for(i=-2;i<3;i++){k=(sy+j)*w+sx+i;if(gerade(zu,a.x,a.y,X(k),Y(k))){g[k]=Math.hypot(X(k)-a.x,Y(k)-a.y);st[k]=1;rein(k,g[k]+Math.hypot(zx-X(k),zy-Y(k)))}}
+ while(H.length){var c=raus();if(st[c]===2)continue;st[c]=2;var cx=X(c),cy=Y(c),r=Math.hypot(zx-cx,zy-cy);if(r<bd){bd=r;best=c;if(r<CX)break}
+  for(j=-1;j<2;j++)for(i=-1;i<2;i++){if(!i&&!j)continue;var qx=c%w+i,qy=(c/w|0)+j;if(qx<0||qy<0||qx>=w||qy>=h)continue;k=qy*w+qx;if(st[k]===2)continue;if(!st[k])st[k]=zu(X(k),Y(k))?2:1;if(st[k]===2)continue;var q=g[c]+Math.hypot(i*CX,j*CY);if(q<g[k]-1e-3){g[k]=q;vor[k]=c;rein(k,q+Math.hypot(zx-X(k),zy-Y(k)))}}}
+ if(best<0)return null;var P=[];for(k=best;k>=0;k=vor[k])P.unshift([X(k),Y(k)]);if(!P.length)return null;if(bd<CX+2&&!zu(zx,zy))P.push([zx,zy]);
+ var Q=[],p=[a.x,a.y];for(i=0;i<P.length;){k=i;for(j=P.length-1;j>i;j--)if(gerade(zu,p[0],p[1],P[j][0],P[j][1])){k=j;break}p=P[k];Q.push(p);i=k+1}return Q}
+// Stehen bleiben und danach neu überlegen, statt auf der Stelle nach einer Lücke zu suchen; im Gedränge jedes Mal etwas länger
+function warte(a,s){a.ruht=s*(1+Math.min(4,a.oft)*.4);a.P=null;a.oft++}
+function laufe(a,dt){var z=a.W[a.wi],ende=a.wi===a.W.length-1,d=Math.hypot(z[0]-a.x,z[1]-a.y);a.zeit+=dt;if(d<(ende?a.nahe:12)||ende&&d<36&&(a.zeit>25||a.oft>(a.bald?0:d<14?1:5))){a.P=null;a.oft=0;if(ende){a.W=null;a.ruht=0;a.t0=UHR;return}a.wi++;return}
+ if(a.ruht>0){a.ruht-=dt;return}
+ if(!a.P){if(PLAENE>1)return;PLAENE++;a.P=plane(a,z[0],z[1]);a.pi=0;if(!a.P){if(!ende&&d<44)a.wi++;else warte(a,.5+zf()*.6);return}}
+ var p=a.P[a.pi],l=Math.hypot(p[0]-a.x,p[1]-a.y);if(l<1){if(++a.pi>=a.P.length){a.P=null;if(!ende&&d<44)a.wi++;else if(d<44)warte(a,.5+zf()*.6)}return}
+ var st=Math.min(l,a.v*dt),c=(p[0]-a.x)/l,s=(p[1]-a.y)/l,nx=a.x+c*st,ny=a.y+s*st;if(stoss(a,nx,ny,0,a.kennt)||l>8&&stoss(a,a.x+c*9,a.y+s*9,.2,a.kennt)){warte(a,.3+zf()*.5);return}
+ a.weg+=st;var q=nx-a.x;a.x=nx;a.y=ny;if(a.lx==null){if(Math.abs(q)>st*.25){a.li=q<0;a.lx=0}}else if(q<0===a.li)a.lx=0;else if((a.lx+=Math.abs(q))>5&&UHR-(a.lt||0)>.5){a.li=!a.li;a.lx=0;a.lt=UHR}if(a.oft&&(a.frisch=(a.frisch||0)+dt)>2.5){a.oft=0;a.frisch=0}}
 // heimgehen: läuft neben allen Szenen weiter, bis er von der Karte ist
 function heim(a,o){if(a.fort)return;a.haelt=a.behaelt?a.haelt:null;a.dx=a.dy=0;a.ohne=null;geh(a,RAUS[0]+zf()*30-10,RAUS[1],o);a.S=null;NACH.push(a)}
 
@@ -227,7 +245,7 @@ function zu(S){if(S.zu)return;S.zu=true;S.dauer=UHR-S.t0;LAUF.splice(LAUF.indexO
 function schritt(dt){if(!(dt>0))return;UHR+=dt;var i,S,t0=root.performance.now();tLeib-=dt;if((LAUF.length||NACH.length)&&tLeib<=0){tLeib=.1;leiber()}
  LAUF.slice().forEach(function(S){S.warte-=dt;try{for(var k=0;k<6&&!S.zu;k++){if(S.auf){if(!S.auf())break;S.auf=null}else if(S.warte>1e-6)break;var r=S.ab_.next();if(r.done){zu(S);break}if(typeof r.value==='function'){S.auf=r.value;S.warte=0}else S.warte=Math.max(0,S.warte)+(r.value||.001)}}catch(e){fehl(e);zu(S)}
   S.wieder=S.wieder.filter(function(w){if(UHR<w[0])return true;if(S.o.singen!==false)BARDE[w[1]].f().haltung('singen');return false})});
- for(i=AKT.length-1;i>=0;i--){var a=AKT[i];if(a.W)laufe(a,dt);stell(a)}
+ PLAENE=0;for(i=AKT.length-1;i>=0;i--){var a=AKT[i];if(a.W)laufe(a,dt);stell(a)}
  NACH=NACH.filter(function(a){if(a.fort)return false;if(!a.W||a.y>2026){weg(a);return false}return true});if((DAUER||!NACH.length&&!LAUF.length)&&Object.keys(LAGER).length&&UHR-(raeume.t||0)>5){raeume.t=UHR;raeume()}
  var F0=FLUG;FLUG=[];F0=F0.filter(function(q){return!q.schritt(dt)});FLUG=F0.concat(FLUG);/* HM6b1: Was beim Aufprall neu dazukommt (Staub), ging sonst verloren und blieb liegen */for(i=BL.length-1;i>=0;i--)if(UHR>BL[i].bis){L4.zeige(BL[i].w,null);BL.splice(i,1)}
  singSchritt();M.ms+=(root.performance.now()-t0-M.ms)*.05}

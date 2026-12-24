@@ -78,7 +78,7 @@ function schritt(z){if(AUS||!WAF()||!z.wk||!z.gla||!z.gla.platz)return;var frisc
 
 // ── WS9a: Grom schmiedet selbst ──
 var HELFER=3,LEHRE=10,JE_HELFER=5;      // WS9b, Vorschläge (Regel 11)
-var STUECKE=2,ANTEIL=10,MATERIAL=75,RUECKLAGE=200,GESCHENK=10,MAX_FRISCH=100;      // Vorschläge (Regel 11); RUECKLAGE wie einkauf.js
+var STUECKE=2,ANTEIL=10,MATERIAL=75,RUECKLAGE=500,GESCHENK=10,MAX_FRISCH=100;      // Vorschläge (Regel 11). RUECKLAGE: WS10, vorher 200 wie einkauf.js; mit drei Helfern fiel die Kasse sonst in 60 Tagen bis auf 240 (tools/at3-waffen-messen.cjs)
 var WARE={'iron-bars':10,charcoal:3,leather:5,planks:1,rope:4,linen:6,bronze:7,'silver-bars':18,'gold-bars':32};      // Preise aus daten/waren.json
 var KLINGE=[['iron-bars',70],['charcoal',20],['leather',10]],HOLZ=[['iron-bars',60],['charcoal',25],['planks',15]],MISCH={shield:[['iron-bars',40],['leather',30],['planks',30]],
  leather:[['leather',70],['linen',30]],medium:[['leather',55],['iron-bars',45]],metal:[['iron-bars',75],['charcoal',25]],net:[['rope',80],['iron-bars',20]],spear:HOLZ,trident:HOLZ,halberd:HOLZ,javelin:HOLZ,club:HOLZ};      // Anteile am Wert

@@ -117,8 +117,8 @@ function fremde(dt){var A=[],K=root.AT3KUNDEN,i,o,N=new Map(),F=L4.figuren();try
  var kf=root.L4KOEPFE&&L4KOEPFE.kaeufer&&L4KOEPFE.kaeufer();if(kf&&kf.fig&&kf.st!=='kommt'&&kf.st!=='geht')SEHEN.push([kf.x,kf.fy])}
 // Die Auskunft gilt 0,2 s; ist eine Karre inzwischen angekommen, gibt es sie nicht mehr
 function sicher(o){return{rx:o.rx,ry:o.ry,pos:function(t){try{return o.pos(t)}catch(e){return null}}}}
-function gerade(f,vx,vy){var br=f.bw>48?Math.min(60,f.bw*.75):16;return{f:f,rx:br,ry:br>16?12:7,pos:function(t){return{x:f.x+vx*t,y:f.fy+vy*t}}}}
-function gefahr(x,y,T,von){for(var i=0;i<FREMD.length;i++){var o=FREMD[i];for(var t=von||0;t<=T;t+=.3){var p=o.pos(t);if(!p)continue;var a=(x-p.x)/(o.rx+3),b=(y-p.y)/(o.ry+3);if(a*a+b*b<1)return o;if(!t&&Math.abs(x-p.x)+Math.abs(y-p.y)>420)break}}return null}
+function gerade(f,vx,vy){var br=f.bw>48?Math.min(60,f.bw*.75):16;return{f:f,ruhig:br===16&&(Math.abs(vx)+Math.abs(vy)<6||/^hm3-\d/.test(f.id)),rx:br,ry:br>16?12:7,pos:function(t){return{x:f.x+vx*t,y:f.fy+vy*t}}}}
+function gefahr(x,y,T,von,flucht){for(var i=0;i<FREMD.length;i++){var o=FREMD[i];if(flucht&&o.ruhig)continue;for(var t=von||0;t<=T;t+=.3){var p=o.pos(t);if(!p)continue;var a=(x-p.x)/(o.rx+3),b=(y-p.y)/(o.ry+3);if(a*a+b*b<1)return o;if(!t&&Math.abs(x-p.x)+Math.abs(y-p.y)>420)break}}return null}
 function verdeckt(x,y){for(var i=0;i<SEHEN.length;i++){var q=SEHEN[i];if(Math.abs(x-q[0])<34&&y>q[1]-1&&y<q[1]+58)return true}return false}
 // Platz frei zum Stehen? Auch Ziele anderer zählen. eng = Leute, die zusammengehören
 function platzFrei(v,x,y,eng){if(zu(GITTER,x,y)||verdeckt(x,y)||gefahr(x,y,2.4))return false;for(var i=0;i<LEUTE.length;i++){var q=LEUTE[i];if(q===v||eng&&q.gr===eng)continue;if(eng_(x,y,q.x,q.y)||q.ziel&&eng_(x,y,q.ziel[0],q.ziel[1]))return false}return true}
@@ -131,23 +131,28 @@ function wegFuer(v,x,y){var t0=jetzt();MEHR.fill(0);LEUTE.forEach(function(q){if
  SEHEN.forEach(function(q){for(var i=-1;i<2;i++)for(var j=0;j<3;j++){var c=zelle(q[0]+i*16,q[1]+8+j*16);if(c>=0)MEHR[c]+=5}});var P=weg(GITTER,v.x,v.y,x,y,MEHR,v.h%997);M.wege++;M.wegMs+=jetzt()-t0;return P}
 
 // ══════ Abläufe ══════
-var SEITE=[.8,1.4,1.9,-.8,-1.4,-1.9,2.6,-2.6];
+// Umdrehen erst, wenn er wirklich ein Stück in die andere Richtung geht
+function wende(v,dx,s){var d=dx<0?1:0;if(Math.abs(dx)<=1.5||d===v.dir)v.um=0;else if((v.um=(v.um||0)+s)>4){v.dir=d;v.um=0}}
+var SEITE=[.8,1.4,-.8,-1.4,1.9,-1.9,2.6,-2.6];
 function* warte(v,s){var t=0;while(t<s){t+=yield;if(v.gestoert||!v.soll||v.ruf)return false}return true}
 // Gehen. Wer nicht weiterkommt, wartet kurz und sucht einen anderen Weg; nach einigen Versuchen gibt er auf
 function* geh(v,x,y,tempo,ende){var P=wegFuer(v,x,y),i=0,steht=0,vers=0,dt;if(!P)return false;v.ziel=[x,y];v.geht=true;v.gestoert=false;v.ding=v.b=null;
  while(i<P.length){dt=yield;if(v.gestoert){v.gestoert=false;P=wegFuer(v,x,y);i=0;if(!P)break;continue}var p=P[i],dx=p[0]-v.x,dy=p[1]-v.y,l=Math.hypot(dx,dy),s=(tempo||v.tempo)*dt;if(l<1.2){i++;continue}if(s>l)s=l;var nx=v.x+dx/l*s,ny=v.y+dy/l*s;
-  var an=anstoss(v,nx,ny);
-  // Begegnen sich zwei, geht jeder rechts vorbei; klappt das nicht gleich, auch links oder ein Stück zurück
-  if(an&&!(v.halt>0))for(var k=0;k<(vers?8:3);k++){var w=SEITE[k],ca=Math.cos(w),sa=Math.sin(w),ex=v.x+(dx*ca-dy*sa)/l*s,ey=v.y+(dx*sa+dy*ca)/l*s;if(!zu(GITTER,ex,ey)&&!anstoss(v,ex,ey)){nx=ex;ny=ey;an=null;steht+=dt*.5;break}}
+  // Nach dem Ausweichen: Führt der alte Weg von hier aus durch eine Sperrfläche, einen neuen suchen
+  if(v.kT&&v.kT<=UHR){v.kT=0;if(!sicht(GITTER,v.x,v.y,p[0],p[1])){P=wegFuer(v,x,y);i=0;if(!P)break;continue}}
+  var an=v.kT>UHR||anstoss(v,nx,ny);
+  // Begegnen sich zwei, geht jeder rechts vorbei; klappt das nicht gleich, auch links; zurück erst, wenn gar nichts mehr geht, sonst pendelt er. Die gewählte Richtung gilt eine halbe Sekunde, die Seite zwei
+  if(an&&!(v.halt>0))for(var k=v.kT>UHR?-1:0;k<(vers>2?8:vers?4:2);k++){var w=k<0?v.kW:SEITE[k];if(k>=0&&v.sT>UHR&&w*v.kW<0)continue;var ca=Math.cos(w),sa=Math.sin(w),ex=v.x+(dx*ca-dy*sa)/l*s,ey=v.y+(dx*sa+dy*ca)/l*s;if(!zu(GITTER,ex,ey)&&!anstoss(v,ex,ey)){nx=ex;ny=ey;an=null;steht+=dt*.5;if(k>=0){v.kW=w;v.kT=UHR+.5;v.sT=UHR+2}break}}
+  if(an===true){v.kT=UHR;an=anstoss(v,nx,ny)}
   if(v.halt>0||an){v.halt-=dt;v.col=8;steht+=dt;if(steht>.7+(v.h%7)*.12){steht=0;M.stau++;if(++vers>(ende?14:6)){v.geht=false;v.ziel=null;return false}
     if(vers>2&&eng_(v.x,v.y,x,y)){v.geht=false;return true}P=wegFuer(v,x,y);i=0;if(!P)break}continue}
-  v.x=nx;v.y=ny;v.spur+=s;if(Math.abs(dx)>1.5)v.dir=dx<0?1:0;v.col=Math.floor(v.spur/4.2)&7}
+  v.x=nx;v.y=ny;v.spur+=s;wende(v,dx,s);v.col=Math.floor(v.spur/4.2)&7}
  v.geht=false;v.col=8;return !!P}
 // Zur Seite: vor Kunden, Karren, Rindern und Szenen. Läuft vor dem eigenen Ablauf, danach geht der weiter
 var PLATZDA=-99;function* weiche(v,o){M.ausweichen++;still(v);v.ding=v.b=null;var best=null,bw=1e9,i,r;for(r=22;r<130&&!best;r+=18)for(i=0;i<16;i++){var w=i/16*Math.PI*2+.2,x=v.x+Math.cos(w)*r,y=v.y+Math.sin(w)*r*.8;if(zu(GITTER,x,y)||gefahr(x,y,2.7)||!sicht(GITTER,v.x,v.y,x,y)||LEUTE.some(function(q){return q!==v&&eng_(x,y,q.x,q.y)}))continue;
    // nicht quer durch den hindurch, dem man ausweicht
    var p=o.pos(.3),k=p?((x-v.x)*(p.x-v.x)+(y-v.y)*(p.y-v.y))/r/(Math.hypot(p.x-v.x,p.y-v.y)||1):0,g=r+k*24+(verdeckt(x,y)?20:0);if(g<bw){bw=g;best=[x,y]}}
- if(!best){yield;return}var t=0;while(t<3){var dt=yield,dx=best[0]-v.x,dy=best[1]-v.y,l=Math.hypot(dx,dy),s=66*dt;t+=dt;if(l<1.5)break;if(s>l)s=l;var nx=v.x+dx/l*s,ny=v.y+dy/l*s,a=anstoss(v,nx,ny);if(a&&a.nr)break;v.x=nx;v.y=ny;v.spur+=s;if(Math.abs(dx)>1.5)v.dir=dx<0?1:0;v.col=Math.floor(v.spur/4.2)&7}
+ if(!best){yield;return}var t=0;while(t<3){var dt=yield,dx=best[0]-v.x,dy=best[1]-v.y,l=Math.hypot(dx,dy),s=66*dt;t+=dt;if(l<1.5)break;if(s>l)s=l;var nx=v.x+dx/l*s,ny=v.y+dy/l*s,a=anstoss(v,nx,ny);if(a&&a.nr)break;v.x=nx;v.y=ny;v.spur+=s;wende(v,dx,s);v.col=Math.floor(v.spur/4.2)&7}
  v.col=8;if(UHR-PLATZDA>25&&sag(v,'platzda',2200))PLATZDA=UHR;yield}
 // Herumstehen: schauen, sich umsehen, mit den Händen reden. art = Bilder, die dabei vorkommen
 function* tun(v,sek,L){if(!imBild(v.x,v.y,60))sek*=.5;var t=0,u=0,b=BILD.steht;while(t<sek){if(u<=0){b=L[Math.floor(zf()*L.length)];u=zw(.5,1.7);if(b===BILD.schaut&&zf()<.4)u=zw(.4,.8)}v.col=v.gest||b<11?b:8;var dt=yield;t+=dt;u-=dt;if(v.gestoert||!v.soll||v.ruf)return false}v.col=8;return true}
@@ -237,11 +242,13 @@ var SB=null,SN=-1;function schildNeu(){if(!SB||!TX||SN===GESAMT)return;SN=GESAMT
 
 // ══════ Uhr ══════
 function einer(v,dt){var g=null;v.acht-=dt;if(v.acht<=0&&!v.leih&&v.x>0){v.acht=.2;if(!v.flucht){
-   if(v.geht){var p=v.ziel,l=p?Math.hypot(p[0]-v.x,p[1]-v.y)||1:1;for(var t=.3;t<1.3&&!g;t+=.3){var vx=(v.x-(v.xa==null?v.x:v.xa))/.2,vy=(v.y-(v.ya==null?v.y:v.ya))/.2,x=v.x+vx*t,y=v.y+vy*t;for(var i=0;i<FREMD.length;i++){var o=FREMD[i],q=o.pos(t);if(!q)continue;var a=(x-q.x)/(o.rx+2),b=(y-q.y)/(o.ry+2);if(a*a+b*b<1){g=o;break}}}
-    if(g){if(!gefahr(v.x,v.y,2)){v.halt=.45;g=null}else v.halt=0}else if((g=gefahr(v.x,v.y,.9)))v.halt=0}
-   else if(v.y<2030){g=gefahr(v.x,v.y,1.8);if(!g&&verdeckt(v.x,v.y)&&!v.leih)v.gestoert=true}
+   if(v.geht){var p=v.ziel,l=p?Math.hypot(p[0]-v.x,p[1]-v.y)||1:1;for(var t=.3;t<1.3&&!g;t+=.3){var vx=(v.x-(v.xa==null?v.x:v.xa))/.2,vy=(v.y-(v.ya==null?v.y:v.ya))/.2,x=v.x+vx*t,y=v.y+vy*t;for(var i=0;i<FREMD.length;i++){var o=FREMD[i],q=o.ruhig?null:o.pos(t);if(!q)continue;var a=(x-q.x)/(o.rx+2),b=(y-q.y)/(o.ry+2);if(a*a+b*b<1){g=o;break}}}
+    if(g){if(!gefahr(v.x,v.y,2,0,true)){v.halt=.45;g=null}else v.halt=0}else if((g=gefahr(v.x,v.y,.9,0,true)))v.halt=0}
+   else if(v.y<2030){g=gefahr(v.x,v.y,1.8,0,true);if(!g&&verdeckt(v.x,v.y)&&!v.leih)v.gestoert=true}
+   // Gerade erst ausgewichen: stehen bleiben statt hin und her, außer es wird wirklich eng
+   if(g&&v.ruhT>UHR&&!gefahr(v.x,v.y,.3,0,true)){g=null;if(v.geht)v.halt=.45}
    if(g){v.flucht=weiche(v,g);v.flucht.next()}}v.xa=v.x;v.ya=v.y}
- if(v.flucht){if(v.flucht.next(dt).done){v.flucht=null;v.gestoert=true}}else if(v.lauf.next(dt).done)v.ende=true}
+ if(v.flucht){if(v.flucht.next(dt).done){v.flucht=null;v.gestoert=true;v.halt=.7;v.ruhT=UHR+2}}else if(v.lauf.next(dt).done)v.ende=true}
 function schritt(dt){if(!M.bereit||!GITTER)return;var t0=jetzt(),i;kamera();UHR+=dt;GT-=dt;if(GT<=0){GT=12;GITTER=raster(L4.gehkarte.wert)}FT-=dt;if(FT<=0){fremde(.2-FT);FT=.2}
  for(i=LEUTE.length-1;i>=0;i--){var v=LEUTE[i];if(v.leih)continue;v.rest+=dt;if(!imBild(v.x,v.y,80)&&v.rest<.22&&v.x>0)continue;var d=v.rest;v.rest=0;while(d>0&&!v.ende){einer(v,Math.min(.1,d));d-=.1}
   if(v.ende){gehtFort(v);continue}if(v.x>0)setze(v)}

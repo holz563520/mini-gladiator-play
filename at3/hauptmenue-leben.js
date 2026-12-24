@@ -29,7 +29,7 @@ var BLATT={neu:[[762,1414,800],[846,1410,800],[828,1440,800]],load:[[1176,1590,1
  feilschen:[[232,1618,290],[112,1614,150],[334,1612,290],[552,1604,600],[650,1610,600]],ochsen:[[300,1806,385],[352,1822,385],[486,1810,385]],kopf:[[1184,1616,1225],[1262,1622,1225],[1296,1612,1225]]};
 if(typeof module!=='undefined'&&module.exports){module.exports={PLAN:PLAN,FOLGE:FOLGE,GROSS:GROSS,STEHT:STEHT,BLATT:BLATT,PAUSE:PAUSE};return}
 
-var D=root.document,V='3901d8b1',L4=null,L=null,H=null,DAT=null,ENDE=false,AN=false,SPAR=false,PF='pfahl',ALT={},KERN=null,M={bereit:false,fehler:'',szenen:{},da:0,ms:0,max:0,n:0,fahrten:0,ausgelassen:[]};
+var D=root.document,V='ca9b9bf5',L4=null,L=null,H=null,DAT=null,ENDE=false,AN=false,SPAR=false,PF='pfahl',ALT={},KERN=null,M={bereit:false,fehler:'',szenen:{},da:0,ms:0,max:0,n:0,fahrten:0,ausgelassen:[]};
 function fehl(e){M.fehler=String(e&&e.stack||e).slice(0,300);if(root.console)console.warn('HM6b1:',e)}
 function skript(n,g){if(root[g])return Promise.resolve();return new Promise(function(ok,no){var s=D.createElement('script');s.src=n+'?v='+V;s.onload=function(){root[g]?ok():no(Error(n))};s.onerror=function(){no(Error(n))};D.head.appendChild(s)})}
 function klon(x){return JSON.parse(JSON.stringify(x))}
@@ -69,13 +69,13 @@ var EXTRA={
  publikum:{buehne:[868,1530,60,66],rollen:rollen(['l32','l33','l34','l35','l36']),ab:function*(S){var ids=['l32','l33','l34','l35','l36'],DA=[],frei=[];
   ids.forEach(function(id,i){var p=STEHT[i],a=H.akteur(S,id,p[0],p[1]);a.id=id;a.meid=meid;a.p=i;a.mt=.6+i*.5;a.bis=14+i*9;H.schau(a,882);DA.push(a)});yield .25;
   for(;;){var steht=DA.filter(function(a){return!a.W&&!a.raus}).length;M.da=steht;
-   DA.forEach(function(a){if(a.raus||a.W)return;H.schau(a,882);miene(a,EIGEN[a.id]);a.bis-=.25;if(a.bis<0&&steht>4){steht--;weg(a)}});
+   DA.forEach(function(a){if(a.raus||a.W)return;H.schau(a,882);miene(a,EIGEN[a.id]);a.bis-=.25;if(a.bis<0&&steht>4&&(!imBild(a.x,a.y,-8)||DA.filter(function(b){return!b.W&&!b.raus&&imBild(b.x,b.y,-8)}).length>3)){steht--;weg(a)}});
    DA=DA.filter(function(a){fortWenn(S,a);if(!a.fort)return true;frei.push(a.id);return false});
-   if(frei.length){var q=draussen(880),pl=STEHT.map(function(p,i){return i}).filter(function(i){return!DA.some(function(a){return a.p===i&&!a.raus})});if(q&&pl.length){var i=pl[Math.floor(H.zf()*pl.length)],b=H.akteur(S,frei.shift(),q[0],q[1]);b.id=b.r.id;b.meid=meid;b.p=i;b.mt=.5;b.bis=22+H.zf()*30;b.da=H.geh(b,STEHT[i][0],STEHT[i][1]);DA.push(b)}}
+   if(frei.length){var q=draussen(880),pl=STEHT.map(function(p,i){return i}).filter(function(i){return!DA.some(function(a){return a.p===i&&!a.raus})});/* zuerst die Plätze in der Bildmitte */pl.sort(function(a,b){return Math.abs(STEHT[a][0]-884)-Math.abs(STEHT[b][0]-884)});if(q&&pl.length){var i=pl[0],b=H.akteur(S,frei.shift(),q[0],q[1]);b.id=b.r.id;b.meid=meid;b.p=i;b.mt=.5;b.bis=22+H.zf()*30;b.da=H.geh(b,STEHT[i][0],STEHT[i][1]);DA.push(b)}}
    yield .25}}},
  // Wer nur vorbeigeht
  laeufer:{rollen:rollen(['l37','l38','l39']),ab:function*(S){var ids=['l37','l38','l39'],DA=[],n=0,w=0;for(;;){w-=.25;
-   DA.forEach(function(a){if(a.W){if(Math.abs(a.x-a.ox)+Math.abs(a.y-a.oy)>5){a.ox=a.x;a.oy=a.y;a.st=0}else if((a.st+=.25)>5){a.st=0;a.wn=9;weg(a)}return}if(a.wn<a.weg_.length-1){var p=a.weg_[++a.wn];a.da=H.geh(a,p[0]+H.zf()*12-6,p[1]+H.zf()*6-3,{nahe:5})}else if(!a.raus){if(imBild(a.x,a.y,10)&&!imTor(a.x,a.y))weg(a);else a.raus=true}});
+   DA.forEach(function(a){if(a.W){if(Math.abs(a.x-a.ox)+Math.abs(a.y-a.oy)>5){a.ox=a.x;a.oy=a.y;a.st=0}else if((a.st+=.25)>5){a.st=0;a.wn=9;weg(a)}return}if(a.wn<a.weg_.length-1){var p=a.weg_[++a.wn];a.da=H.geh(a,p[0]+H.zf()*12-6,p[1]+H.zf()*6-3,{nahe:5,bald:true})}else if(!a.raus){if(imBild(a.x,a.y,10)&&!imTor(a.x,a.y))weg(a);else a.raus=true}});
    DA=DA.filter(function(a){fortWenn(S,a);if(!a.fort)return true;ids.push(a.r.id);return false});
    var W=WEGE[FAHRT&&PF==='pfahl'&&WEGE[FAHRT.s]?FAHRT.s:PF];if(W&&W===WEGE.pfahl&&hundDa())W=W.slice(0,2);if(W&&ids.length&&w<=0){var p=W[n++%W.length],q=imBild(p[0][0],p[0][1],20)&&!imTor(p[0][0],p[0][1])?draussen(p[0][0]):p[0];if(q){var a=H.akteur(S,ids.shift(),q[0],q[1]);a.weg_=p;a.wn=0;a.meid=meid;a.ox=a.oy=a.st=0;DA.push(a);w=2.6+H.zf()*2}}yield .25}}},
  // Hinter dem offenen Menüblatt: drei stehen schon da, wenn die Kamera ankommt
