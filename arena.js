@@ -723,6 +723,50 @@ function figureSurface(a,id,pt,item=null,from=null,to=null,width=6,box=null,clip
 }
 /* KS14: zeichnet figureSurface an diesem Teil etwas? (gleiche Bedingung wie dort, nur damit der Rumpf-Umriss nur bei Bedarf entsteht) */
 function surfaceNeeded(a,id){const p=a.g.body[id];if(!p||p.missing||a._sfNoMarks)return false;return !!(a.dressings?.[id]||a.bloodMarks?.[id]||p.hp<90&&p.wounds?.length||p.fracture||p.bleed||p.internal||a.embedded?.length||a.g.scars?.length);}
+/* OK1 (OBERKOERPER_FAHRPLAN.md): Oberkörper nach Stärke und Fett (schmal mit Rippen bis breites Kreuz mit Bauchmuskeln). Nur Bild, nur auf Seiten und in Kernen von Arena Theory 3.0 (Adresse /at3/); 1.0 und 2.0 zeichnen wie immer.
+   Notausschalter: Adresse ?ok=0 oder MG.torsoNeu=false. Die Formen werden je Statur einmal gebaut (torsoFormen) und danach nur geschert gezeichnet. */
+if(M.torsoNeu===undefined)M.torsoNeu=typeof location!=='undefined'&&/\/at3\//.test(location.pathname||'')&&!/[?&]ok=0(?![0-9])/.test(location.search||'');
+/* Maße einer Statur, je Stärke (Zweierschritte) und Fett (Achtel) einmal gerechnet: w = halbe Breiten auf den Höhen TORSO_Y (die ersten sechs von der Brust aus), F = fertige Formen je Haut und Ansicht */
+const TORSO_Y=[-5.5,-2.8,-.4,2.5,6.5,11,-34.5,-30,-24],TORSO_X=new Float64Array(9),TORSO_P=new Float64Array(9),TORSO_B=new Float64Array(9),torsoFormen=new Map();
+function torsoStatur(kraft,speck){const st=Math.round(kraft/2)*2,f8=Math.round(clamp((speck-12)/14,0,1)*8),nr=st*16+f8;let S=torsoFormen.get(nr);if(S&&S.F.size<40)return S;
+ const [mk0,thin]=armBuild({armStrength:st}),mk=Math.min(1,mk0)*.8+clamp((st-62)/36,0,1)*.45,fat=f8/8,sh=(10.8+2*mk)*(.84+.16*thin),rib=(9.8+1.9*mk)*(.86+.14*thin)+fat*.8,waist=(7.1+mk*.1)*(.88+.12*thin)+fat*3.6,hip=8.2+fat*.7;
+ S={mk,sh,rib,waist,hip,fat,duenn:clamp((1-thin)/.45,0,1),bel:fat*1.6,w:[4.2+mk*1.3,6.6+mk*2.6,sh-.5,sh,rib+.5*mk,rib-1.3-.4*mk+fat*1.2,waist,hip-.2,hip],fxHi:Math.max(1,(2*Math.max(sh,rib)+2)/19),fxLo:Math.max(1,(2*sh-1)/19),F:new Map()};torsoFormen.set(nr,S);return S;}
+/* Formen eines Rumpfs in der Grundhaltung (Brust auf -50): Liste Fläche, Farbe, … q: Vieleck aus x,y-Paaren, s=-1 spiegelt; l: Linie als schmale Fläche (billiger als ein Strich), gleicher Umlaufsinn wie q, sonst löschen sich Überdeckungen aus */
+function torsoForm({mk,sh,rib,waist,hip,fat,duenn,bel},bare,back,skin,skinShade){const cy=-50,B=[];let P;
+ const m=mk,def=clamp((m-.3)/.85,0,1)*(1-fat*.85),st=back?0:.8,
+  q=(s,...p)=>{const c=p.length/2;for(let i=0;i<c;i++){const j=2*(s>0?i:c-1-i),y=p[j+1],x=s*p[j];i?P.lineTo(x,y):P.moveTo(x,y);}P.closePath();},
+  l=(...p)=>{const R=[],n=p.length;for(let i=0;i<n;i+=2){const a=Math.max(0,i-2),b=Math.min(n-2,i+2),X=p[b]-p[a],Y=p[b+1]-p[a+1],h=.42/(Math.hypot(X,Y)||1);R.push(p[i]-Y*h,p[i+1]+X*h);i?P.lineTo(p[i]+Y*h,p[i+1]-X*h):P.moveTo(p[i]+Y*h,p[i+1]-X*h);}for(let i=n-2;i>=0;i-=2)P.lineTo(R[i],R[i+1]);P.closePath();},
+  hex=v=>Math.round(clamp(v,0,1)*255).toString(16).padStart(2,'0'),fill=c=>{B.push(P,c);},pb=cy+7.6+m*1.1+fat*.8,ab=pb+2.6;
+ const seite=()=>q(1,sh-2.6-m*.4,cy+1,sh,cy+2,rib+.5*mk,cy+6.5,rib-1.3-.4*mk+fat*1.2,cy+11,waist+bel,-34.5,hip+bel*.6,-30,hip,-24,hip-2.6,-24,waist-2.4+bel,-34,rib-4,cy+11,rib-2.6,cy+6.5);
+ if(back){/* Rücken: Kapuzenmuskel, Schulterblätter, Latissimus, Rückenstrecker */
+  P=new Path2D();seite();for(const s of[-1,1]){q(s,2.2,cy+3,6.6+m,cy+4.6,7.6+m,cy+6.6,4,cy+7.4,2,cy+6);if(m>.2)q(s,rib-1.2,cy+6,rib-1.6,cy+10.5,3.4,-33,2.8,-34.5,rib-4.5,cy+9);}
+  q(1,-.6,cy-1,.6,cy-1,.7,-31,-.7,-31);fill(bare?skinShade+hex(.38+.3*def+.15*duenn):'#00000026');
+  if(def<.05)return B;P=new Path2D();for(const s of[-1,1]){q(s,1.3,cy-2.4,5+m*1.6,cy-1,sh-3,cy+1.4,3,cy+2.6);if(m>.3)q(s,1.2,cy+9,2.6+.5*m,cy+9.6,2.4,-33,1.2,-32.4);}
+  fill(bare?'#f4d3af'+hex(.2+.22*def):'#ffffff'+hex(.05+.06*def));return B;}
+ /* 1 Schattenfläche */
+ P=new Path2D();seite();
+ if(m>.02||fat>.4)for(const s of[-1,1])q(s,s*st+.5,pb,(sh+s*st)*.45,pb+.5+m*.3,sh-3.2,pb-2.4,sh-2.2,pb-3,sh-3.4,pb-.6+m*.5,(sh+s*st)*.45,pb+1.5+m*1.1,s*st+.5,pb+.9+m*.9);
+ if(bare){if(m>.02)q(1,st-.3-.15*def,cy+1.5,st+.3+.15*def,cy+1.5,.4,-32,-.5,-32);
+  if(def>.15){for(let r=1;r<3;r++){const y=ab+(-31.2-ab)*r/3;q(1,-4.4-m*.4,y-.5,0,y,4.4,y-.5,4.2,y+.1,0,y+.5+def*.3,-4.2-m*.4,y+.1);}q(-1,4.6+m*.4,ab-.6,5.5+m*.5,ab-.4,4.9+m*.3,-32,4.1+m*.3,-32);}
+  if(duenn>.1)for(const s of[-1,1]){q(s,1.6,cy+10,rib-2.4,cy+12.6,waist-1.6,cy+14.4,2.6,cy+12.2);}
+ }else{/* Tunika: Falten; stark spannt der Stoff, dünn hängt er */const w=1.1-m*.5;q(1,-4.4,cy+11.5,-3.4,cy+11.5,-3-w,-25,-4.6-w,-25);q(1,3.2,cy+11,4,cy+11,4.8+w,-25,3.2+w,-25);if(m<.35)q(1,-7.4,cy+3,-6.6,cy+3,-5.4,-34,-6.8,-34);if(m>.5){q(-1,sh-1.4,cy+3.5,sh-1.8,cy+5,4.4,cy+4.2);}}
+ if(fat>.35)q(1,-6.6-fat,-33.6,0,-32.4,6.6+fat,-33.6,6+fat,-32.4,0,-31.2,-6-fat,-32.4);
+ /* feine Linien liegen in derselben Fläche: ein Zeichenbefehl weniger je Figur */
+ if(bare){l(st-1.2,cy-1.2,-4,cy-.6,-sh+3.2,cy-1.1);l(st+1.2,cy-1.2,4.6,cy-.6,sh-3.2,cy-1.1);
+  if(m>.12)for(const s of[-1,1])l(s*(sh-2.8),pb-3.2,s*(sh-3.4),pb-.5,s*(sh*.45),pb+.7+m*.3,st+s*.7,pb+.2);
+  if(def>.45)for(const s of[-1,1])for(let r=0;r<3;r++)l(s*(rib-1.2-r*.5),cy+8.6+r*2.1,s*(rib-3.6-r*.4),cy+10+r*2.1);
+  if(duenn>.1)for(const s of[-1,1])for(let r=0;r<4;r++)l(s*2,cy+4+r*2.1,s*(rib-3.4),cy+4.6+r*2.1,s*(rib-1.8),cy+3.4+r*2.1);}
+ else{if(m>.25)for(const s of[-1,1])l(s*(sh-3.4),pb-1.4,s*(sh*.45),pb+.6,st+s*1.6,pb);l(-3.6,cy-5,st*.7,cy-1.4+m*2.2,4,cy-5);}
+ fill(bare?skinShade+hex(.46+.3*def+.06*duenn):'#00000048');
+ /* 2 Lichtfläche; wer keine Muskeln hat, braucht sie nicht */
+ if(bare&&m<.03&&fat<.4)return B;
+ P=new Path2D();for(const s of[-1,1]){if(m>.02||fat>.4)q(s,s*st+1.3,cy+2.2,sh-4.4,cy+1.4,sh-3.2,cy+3.4,sh-4.6,pb-2.8,(sh+s*st)*.5,pb-1.3,s*st+1.4,pb-1.7);q(s,3.6,cy-3,5.6+m*2.2,cy-1.6,sh-2.6,cy+.1,sh-3.4,cy+.8,4,cy-1.6);
+  if(bare&&def>.15)for(let r=0;r<3;r++){const h=(-31.2-ab)/3,y=ab+h*r+.6;q(s,.9,y+.2,3.6+m*.4,y-.2,3.8+m*.4,y+h*.45,3.3+m*.4,y+h-1.3,.9,y+h-1);}}
+ if(fat>.35)q(1,-6,-38.5,-3.6,-40.6,2.5,-40.8,5,-38.5,4.6,-35.6,1,-34.4,-4,-34.6,-6.2,-36.2);
+ fill(bare?'#ffdcb4'+hex(.2+.26*def+.08*fat):'#ffffff'+hex(.07+.05*m));
+ if(!bare){P=new Path2D();q(1,-3.2,cy-5.4,3.6,cy-5.4,st*.7,cy-1.7+m*2.2);fill(skin);}
+ return B;}
+let torsoBand=null;/* OK1: Ecken des Brustbands der Frauen, von Rand zu Rand (drawTorsoOK) */
 let torsoOutline=null;/* KS14: Rumpfumriss der gerade gezeichneten Figur (drawTorso), als Funktion, gebaut nur bei Bedarf */
 function figureStump(pt,width,bandaged=false){const half=Math.round(width/2);rect(pt.x-half,pt.y-1,width,3,bandaged?'#d8cdaa':'#77342f');rect(pt.x-half+1,pt.y-2,Math.max(1,width-2),2,bandaged?'#a89a76':'#b06651');if(!bandaged){rect(pt.x,pt.y-1,1,2,'#dac9a8');rect(pt.x-1,pt.y+2,1,2,'#953e32');}}
 
@@ -962,9 +1006,20 @@ if(bothHands){const left=w.hand==='l';supportGrip(left?offHand:mainHand,left?mai
  if(fine&&renderQuality>=.9&&!armd&&mk>.12&&!(fade>.3)){/* Unterarm-Wulst unter dem Ellbogen, Sehnen zum Handgelenk */const e0=on(.12,.6),e1=on(.62,-.2);line(Math.round(e0.x),Math.round(e0.y),Math.round(e1.x),Math.round(e1.y),skinShade+(far?'88':'bb'),1);if(!far){const h=on(.28,1.6+.4*mk);rect(Math.round(h.x)-1,Math.round(h.y)-1,2,2,'#f4d3af55');}}}
  detail(p+'fa',elbow,target,5);if(!has(p+'fa')){if(!a.forgeWorker)strap(elbow,target,.72,5,'#6c5437');}figureSurface(a,p+'fa',anchors[p+'fa'],armorMap[p+'fa'],elbow,target,5);if(b[p+'h'].missing)figureStump(target,5);if(!b[p+'h'].missing){if(FSE&&w.id==='fist'&&!stowW&&!grounded&&!rising)M.natur.eb.faust(rect,target,far?skinShade:skin,far);/* FS2: beide Hände sind Fäuste, gleich wo sie stehen */else{rect(target.x-3,target.y-2,6,5,a.forgeWorker?'#494640':skin);rect(target.x-2,target.y-2,3,1,'#e7c195');if(fine&&!a.forgeWorker)rect(target.x-3,target.y+2,6,1,skinShade);}figureSurface(a,p+'h',target,armorMap[p+'h'],null,null,5,[-2,-2,4,4]);}}}
 function paintArm(side,target,far,seg=0){/* KS-Schild: Ebenen-Marke nur für Prüfwerkzeuge (tools/ks-schild-*.cjs), im Spiel undefiniert */M.layerTap?.(side==='l'?seg===2?'armLF':'armL':'armR');arm(side,target,far,seg);const id=side+'s',it=armorMap[id];if(seg!==2&&!b[id].missing){if(it)armorShoulder(it,shoulders[side].x,shoulders[side].y,back);figureSurface(a,id,shoulders[side],it,null,null,8,[-3,-3,6,6]);}if(M.gait?.active&&M.gait.limbLayer&&!a.bodyView)M.gait.limbLayer(a,{layer:side==='l'?'armL':'armR',seg,ctx,head,chest,shoulders,time,anchors,portrait});M.layerTap?.();}
+/* OK1: neuer Rumpf, nur mit M.torsoNeu. Ohne Feinheiten (kleine Figuren, große Kämpfe) nur der Umriss. Maße und Formen kommen fertig aus torsoStatur. */
+function drawTorsoOK(){const S=torsoStatur(g.armStrength??g.stats?.strength??40,g.fat??16),chestItem=armorMap.chest,armd=has('chest'),blank=armd&&!!armorModel(chestItem)?.haut(chestItem),bare=a.unarmored||blank,cy=chest.y,Y=TORSO_Y,W=S.w,n=9,px=pelvis.x,sk=(chest.x-px)/(cy+30),bel=S.bel,step=figPoly?2:1,X=TORSO_X;/* sk: Neigung, Brust gegenüber Becken */
+ for(let k=0;k<n;k++){const y=k<6?cy+Y[k]:Y[k];TORSO_P[k]=y;TORSO_B[k]=y>-41&&y<-28?bel:0;X[k]=px+(y>-30?0:Math.max(y+30,(cy+30)*1.3)*sk);}
+ torsoOutline=()=>{const P=new Path2D(),cy0=cy,p=k=>k<6?cy0+Y[k]:Y[k],x=y=>px+(y>-30?0:Math.max(y+30,(cy0+30)*1.3)*sk);for(let k=0;k<n;k+=step)P.lineTo(x(p(k))+W[k]+(p(k)>-41&&p(k)<-28?bel:0),p(k));for(let k=n-1;k>=0;k-=step)P.lineTo(x(p(k))-W[k],p(k));P.closePath();return P;};
+ for(let o=1;o>=0;o--){ctx.beginPath();for(let k=0;k<n;k+=step)ctx.lineTo(X[k]+W[k]+o+TORSO_B[k],TORSO_P[k]-(k?0:o));for(let k=n-1;k>=0;k-=step)ctx.lineTo(X[k]-W[k]-o,TORSO_P[k]-(k?0:o)+(k===n-1?o:0));ctx.closePath();ctx.fillStyle=o?'#29332d':armd?armorColor('chest'):bare?skin:cloth;ctx.fill();}
+ const hi=fine&&renderQuality>=.9;
+ if(bare&&g.sex==='female'){const o=cy+3.8,u=cy+7,wo=S.sh+(W[4]-S.sh)*.325,wu=W[4],xo=px+(o+30)*sk,xu=px+(u+30)*sk;torsoBand=[[xo-wo,o],[xo+wo,o],[xu+wu,u],[xu-wu,u]];}
+ if(hi&&(!armd||blank)){const key=(bare?skinShade:skin)+(back?1:0)+(bare?1:0);let F=S.F.get(key);if(!F)S.F.set(key,F=torsoForm(S,bare,back,skin,skinShade));
+  const sy=(-30-cy)/20;ctx.save();ctx.transform(1,0,sk*sy,sy,px+30*sk*sy,-30+30*sy);for(let i=0;i<F.length;i+=2){ctx.fillStyle=F[i+1];ctx.fill(F[i]);}ctx.restore();}
+ if(armd){ctx.save();if(hi){ctx.beginPath();for(let k=0;k<n;k++)ctx.lineTo(X[k]+W[k]+TORSO_B[k],TORSO_P[k]);for(let k=n-1;k>=0;k--)ctx.lineTo(X[k]-W[k],TORSO_P[k]);ctx.closePath();ctx.clip();}
+  ctx.translate(chest.x,cy+7);ctx.transform(hi?S.fxHi:S.fxLo,0,sk,1,0,0);armorChest(chestItem,0,0,back);ctx.restore();}}
 // Rumpf als ein geformter Umriss (breite Schultern, Brustkorb, Taille, Hüfte) statt zweier Kästen; Statur nach Stärke und Fett.
 // Kontur als 1 px größere Fläche darunter (zwei Füllungen), Muskeln/Falten in je einem Strich – kostet nicht mehr als die alten Balken.
-function drawTorso(){const [mk,thin]=armBuild(g),fat=clamp(((g.fat??16)-12)/14,0,1),armd=has('chest'),blank=armd&&!!armorModel(armorMap.chest)?.haut(armorMap.chest)/* NG3: Satz mit blanker Brust, das Stück liegt über den Muskeln */,bare=a.unarmored||blank,col=armd?armorColor('chest'):bare?skin:cloth,dy=chest.y+50,
+function drawTorso(){if(M.torsoNeu)return drawTorsoOK();const [mk,thin]=armBuild(g),fat=clamp(((g.fat??16)-12)/14,0,1),armd=has('chest'),blank=armd&&!!armorModel(armorMap.chest)?.haut(armorMap.chest)/* NG3: Satz mit blanker Brust, das Stück liegt über den Muskeln */,bare=a.unarmored||blank,col=armd?armorColor('chest'):bare?skin:cloth,dy=chest.y+50,
  sh=(11+1.4*mk)*(.86+.14*thin),rib=(10.2+1.1*mk)*(.88+.12*thin)+fat*.6,waist=7.2+fat*1.9+mk*.3,hip=8.3+fat*.8,
  L=[[chest.y-5,5.5+mk*.6],[chest.y-2.5,sh-1.2],[chest.y,sh],[chest.y+5,rib+.4],[chest.y+10,rib-.9+fat*.6],[-35,waist],[-30,hip-.3],[-24,hip]],
  lx=y=>pelvis.x+(chest.x-pelvis.x)*clamp((-30-y)/(-30-chest.y),0,1.3),bel=bare?0:fat*1.6;
@@ -1019,7 +1074,7 @@ const weaponFar=!M.armOrderOld&&!back&&!a.bodyView&&!armReach&&w.hand==='l'&&w.i
 FSE?.teil('rumpf');/* FS2 */
 // Layered tunic, belt, chest plates and skirt follow the torso instead of floating over the limbs.
 M.layerTap?.('torso');/* KS-Schild Prüfmarke *//* GU2: getragener Gürtel (guertel-art.js) */const BG=armor.length?M.beltArt?.von(armor):null;if(!b.belly.missing&&!b.chest.missing&&!a.trader&&!a.lanista){drawTorso();FSE?.teil('rock');/* FS2 */if(!a.unarmored&&!(BG&&M.beltArt.deckt(BG)))for(let n=-2;n<=2;n++){rect(pelvis.x+n*4-1,-28,3,10+Math.abs(n),'#51463a');rect(pelvis.x+n*4,-27,1,8,cloth)}}else{if(!b.belly.missing){pixelBone(pelvis,chest,16,a.unarmored?skin:cloth);if(!a.unarmored)for(let n=-2;n<=2;n++){rect(pelvis.x+n*4-1,-28,3,10+Math.abs(n),'#51463a');rect(pelvis.x+n*4,-27,1,8,cloth)}}if(!b.chest.missing){pixelBone({x:chest.x-7,y:chest.y+3},{x:chest.x+7,y:chest.y+3},11,has('chest')?armorColor('chest'):a.unarmored?skin:cloth);if(has('chest')){armorChest(armorMap.chest,chest.x,chest.y+7,back)}else{rect(chest.x-8,chest.y,4,14,'#b0ccb133');rect(chest.x+6,chest.y+3,3,12,'#24474266')}}}FSE?.teil('rock');/* FS2 */if(a.unarmored){rect(-9,-29,18,7,'#665748');}else{/* GU2: der getragene Gürtel, sonst wie immer das braune Band */if(!(BG&&M.beltArt.draw(rect,BG,{ctx,back,t:a.animationClock??time,schwung:motion.drive-motion.load*.6,zustand:BG.maxDurability>0?BG.durability/BG.maxDurability:1,durch:!!(b.belly.gutted&&b.belly.internal)/* GU5: ausgeweidet, Gürtel durchtrennt */,neigung:liftM?a.lift.r||0:bodyTilt,hub:bodyLift,boden:liftM?1e4:undefined,beine:anchors,phase,geht:moving?Math.max(.45,stride):0,atem:breath,still:figLod||!portrait&&(save.battle?.actors.length||0)>(renderQuality<1?40:60),wer:portrait||a.bodyView?null:g}))){rect(-10,-31,20,4,'#6c5437');if(!back)rect(-2,-31,4,5,'#dcbd72');}}if(a.forgeWorker){rect(chest.x-8,chest.y+3,16,32,'#51483d');rect(chest.x-6,chest.y+4,2,29,'#827259');rect(chest.x-5,chest.y+14,10,2,'#302f2b');rect(chest.x+3,chest.y+8,3,3,'#34332f');}if(a.trader){pixelBone({x:pelvis.x,y:pelvis.y+2},{x:chest.x,y:chest.y+5},24,'#6d3f80');rect(pelvis.x+5,pelvis.y-12,9,9,'#7b4a90');rect(-13,-27,26,13,'#6d3f80');rect(-13,-27,3,13,'#56306a');rect(-13,-15,26,2,'#d9b14a');pixelBone({x:chest.x-8,y:chest.y+2},{x:8,y:-25},4,'#d9b14a',false);rect(-14,-31,28,4,'#3a2a22');rect(-3,-32,5,6,'#e9c860');rect(8,-28,7,8,'#a8823a');rect(9,-29,5,2,'#e9c860');rect(10,-25,3,2,'#6e5325');rect(chest.x-5,chest.y+5,10,1,'#f3d46c');rect(chest.x-4,chest.y+6,2,1,'#f3d46c');rect(chest.x+2,chest.y+6,2,1,'#f3d46c');rect(chest.x-1,chest.y+7,3,3,'#f3d46c');rect(chest.x,chest.y+8,1,1,'#b23a48');}if(a.lanista){pixelBone({x:chest.x-5,y:chest.y+4},{x:3,y:-20},15,'#ded2ae');pixelBone({x:chest.x+6,y:chest.y-2},{x:-5,y:-27},5,g.appearance.cloth);rect(-7,-23,18,4,'#c1b08b');}
-if(g.sex==='female'){const v=g.appearance.silhouette||1;rect(chest.x-7,chest.y+5,Math.round(14*v),3,cloth);rect(chest.x-6,chest.y+4,Math.round(5*v),1,'#f4d3af44');}
+if(g.sex==='female'){const v=g.appearance.silhouette||1,OKB=M.torsoNeu&&!has('chest')&&torsoOutline&&fine;/* OK1: Brustband von Rand zu Rand; auf der Tunika kein Balken über der Zeichnung */if(OKB&&a.unarmored){ctx.beginPath();for(const[x,y]of torsoBand)ctx.lineTo(x,y);ctx.closePath();ctx.fillStyle=cloth;ctx.fill();}else if(!OKB)rect(chest.x-7,chest.y+5,Math.round(14*v),3,cloth);rect(chest.x-6,chest.y+4,Math.round(5*v),1,'#f4d3af44');}
 {/* KS14: Rumpf-Male auf den Rumpfumriss beschnitten (Notausschalter MG.woundClipOff) */const TC=!M.woundClipOff&&torsoOutline&&typeof Path2D!=='undefined'&&(surfaceNeeded(a,'chest')||surfaceNeeded(a,'belly'))?torsoOutline():null;torsoOutline=null;
 FSE?.teil('rumpf');/* FS2 */figureSurface(a,'chest',{x:chest.x,y:chest.y+7},armorMap.chest,null,null,14,[-7,-7,14,14],TC);
 FSE?.teil('rock');/* FS2 */figureSurface(a,'belly',{x:chest.x*6/(20-breath),y:-36},armorMap.belly,null,null,14,[-6,-4,12,8],TC);}
