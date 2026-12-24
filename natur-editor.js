@@ -14,7 +14,7 @@ const OPF={
  leib:[[0,G],[60,P({t:4,l:6,n:.05,k:[.12,2,2],m:[20,-46],o:[14,-46],r:[9,0,0],f:[-10,0,.1],x:-2})],[170,P({t:8,l:12,n:.13,k:[.2,3,3],m:[14,-39],o:[9,-38],r:[7,-2,0],f:[-13,-1,.3],x:-5})],[360,P({t:10,l:11,n:.11,k:[.16,2,3],m:[10,-37],o:[6,-36],r:[6,0,0],f:[-14,0,.35],x:-6})],[750,P({t:7,l:8,n:.06,k:[.1,1,2],m:[11,-39],o:[7,-38],x:-5})],[1250,P({x:-2})]]};
 // ══════ Probe der Ausstrahlung aus der Selbstsicherheit ══════
 const wuerfel=(n,s)=>{const x=Math.sin(n*127.1+s*311.7)*43758.5453;return x-Math.floor(x)},zu=(p,z,w)=>[p[0]+(z[0]-p[0])*w,p[1]+(z[1]-p[1])*w];
-function ausstrahlung(p,mut,t,s,w=1){const a=MU.angst(mut)*w,c=MU.sicher(mut)*w;if(!a&&!c)return p;const o=Object.assign({},p);
+function ausstrahlung(p,mut,t,s,w=1){if(N.kern.ausdruck)return p;/* FS34: die richtige Haltung (natur/haltung.js) legt der Kern darüber */const a=MU.angst(mut)*w,c=MU.sicher(mut)*w;if(!a&&!c)return p;const o=Object.assign({},p);
  if(a){// ängstlich: weicht im Stand zurück, Kopf zwischen den Schultern, Hände weit vorgestreckt, zittert, der Blick springt
   const u=t*1.9+s,i=Math.floor(u),b0=wuerfel(i-1,s)-.5,b1=wuerfel(i,s)-.5,blick=b0+(b1-b0)*sanft((u-i)*7),zi=Math.sin(t*61+s)*a,zj=Math.sin(t*53+s*2)*a;
   o.t+=4*a;o.l-=8*a;o.x-=4*a;o.n-=.025*a;o.k=[o.k[0]+.34*blick*a,o.k[1]+1.5*a,o.k[2]+4*a+zi*.25];o.m=zu(o.m,[23,-62],.7*a);o.o=zu(o.o,[18,-59],.7*a);o.m[0]+=zi*.8;o.m[1]+=zj*.9;o.o[0]+=zj*.8;o.o[1]-=zi*.9}
@@ -25,10 +25,10 @@ function ausstrahlung(p,mut,t,s,w=1){const a=MU.angst(mut)*w,c=MU.sicher(mut)*w;
 const PUPPE=new WeakMap(),faust=z=>z.w.id==='fist',mut=z=>z.mut,imSchlag=(s,A)=>{const u=K.schlagzeit(s,A.hit)/A.hit;return u<1?1-sanft(u*1.6):sanft((u-1.35)/1.2)};
 const schlagVon=z=>{const p=PUPPE.get(z.a);return p?p.schlag:z.schlag},stufeVon=z=>{const p=PUPPE.get(z.a);return p&&p.schlag?KO.von(z.a,p.schlag).stufe:z.koennen.stufe},trefferVon=z=>{const p=PUPPE.get(z.a);return p?p.treffer:z.treffer};
 K.zug('fs4-stand',{rang:0,weich:.22,lauf:true,gilt:z=>faust(z)&&!z.a.surrendered&&(PUPPE.has(z.a)||z.a.target!=null)?1:false,haltung:z=>{const s=z.wurf(1)*6;return ausstrahlung(KO.stand(z.t,z.koennen.eigen,s),mut(z),z.t,s)}});
-K.zug('fs4-schlag',{rang:20,weich:.12,lauf:true,gilt:z=>{const s=schlagVon(z),A=s&&ATT[s.art];if(!faust(z)||!A)return false;const F=KO.forme(A.K,{hit:A.hit,stufe:stufeVon(z)});return s.nach*1000>KO.ende(F)-A.hit?false:s.nr},
+K.zug('fs4-schlag',{ausdruck:false,rang:20,weich:.12,lauf:true,gilt:z=>{const s=schlagVon(z),A=s&&ATT[s.art];if(!faust(z)||!A)return false;const F=KO.forme(A.K,{hit:A.hit,stufe:stufeVon(z)});return s.nach*1000>KO.ende(F)-A.hit?false:s.nr},
  haltung:z=>{const s=schlagVon(z),A=ATT[s.art],p=K.kurve(KO.forme(A.K,{hit:A.hit,stufe:stufeVon(z)}),K.schlagzeit(s,A.hit));return ausstrahlung(p,mut(z),z.t,z.wurf(1)*6,imSchlag(s,A))}});
 const wohin=t=>['head','neck'].includes(t.stelle)?OPF.kopf:OPF.leib;
-K.zug('fs4-getroffen',{rang:30,weich:.06,trotz:['stagger'],gilt:z=>{const t=trefferVon(z),s=schlagVon(z);if(!faust(z)||!t||t.geblockt||t.fern||s&&!s.traf&&t.seit>.12)return false;return t.seit*1000<KO.ende(KO.forme(wohin(t),{stufe:z.koennen.eigen,art:'getroffen'}))*.85?t.nr:false},
+K.zug('fs4-getroffen',{ausdruck:false,rang:30,weich:.06,trotz:['stagger'],gilt:z=>{const t=trefferVon(z),s=schlagVon(z);if(!faust(z)||!t||t.geblockt||t.fern||s&&!s.traf&&t.seit>.12)return false;return t.seit*1000<KO.ende(KO.forme(wohin(t),{stufe:z.koennen.eigen,art:'getroffen'}))*.85?t.nr:false},
  haltung:z=>{const t=trefferVon(z);return ausstrahlung(K.kurve(KO.forme(wohin(t),{stufe:z.koennen.eigen,art:'getroffen'}),t.seit*1000),mut(z),z.t,z.wurf(1)*6,sanft(t.seit/.9))}});
 const $=id=>document.getElementById(id);if(!$('natBuehne'))return;
 
