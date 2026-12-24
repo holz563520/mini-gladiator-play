@@ -245,14 +245,14 @@ function spansDisk(c,x,y,r){const g=GS;if(r<g*.62){c.rect(Math.round(x/g-.5)*g,M
  for(let q=Math.round((y-r)/g),q1=Math.round((y+r)/g);q<q1;q++){const dy=(q+.5)*g-y,h2=r*r-dy*dy;if(h2<=0)continue;const hw=Math.sqrt(h2),xa=Math.round((x-hw)/g),xb=Math.round((x+hw)/g);if(xb>xa)c.rect(xa*g,q*g,(xb-xa)*g,g);}}
 const PB=[];
 function loadPts(pts){const n=pts.length;if(TM)for(let i=0;i<n;i++){const x=pts[i][0],y=pts[i][1];PB[i*2]=txf(x,y);PB[i*2+1]=tyf(x,y);}else for(let i=0;i<n;i++){PB[i*2]=pts[i][0];PB[i*2+1]=pts[i][1];}return n;}
-function poly(c,pts,col){c.fillStyle=col;c.beginPath();spansPoly(c,PB,loadPts(pts));c.fill();}
-function disk(c,x,y,r,col){c.fillStyle=col;c.beginPath();if(TM)spansDisk(c,txf(x,y),tyf(x,y),r*TS);else spansDisk(c,x,y,r);c.fill();}
-function rr(c,x,y,w,h,col){const g=GS;c.fillStyle=col;if(TM){const cx=txf(x+w/2,y+h/2),cy=tyf(x+w/2,y+h/2),W=Math.max(1,Math.round(w*TS/g)),H=Math.max(1,Math.round(h*TS/g));c.fillRect(Math.round(cx/g-W/2)*g,Math.round(cy/g-H/2)*g,W*g,H*g);return;}
+function poly(c,pts,col){if(HORN_ONLY&&HORN_ONLY.leer&&!HORN_ONLY.open)return;c.fillStyle=col;c.beginPath();spansPoly(c,PB,loadPts(pts));c.fill();}
+function disk(c,x,y,r,col){if(HORN_ONLY&&HORN_ONLY.leer&&!HORN_ONLY.open)return;c.fillStyle=col;c.beginPath();if(TM)spansDisk(c,txf(x,y),tyf(x,y),r*TS);else spansDisk(c,x,y,r);c.fill();}
+function rr(c,x,y,w,h,col){if(HORN_ONLY&&HORN_ONLY.leer&&!HORN_ONLY.open)return;const g=GS;c.fillStyle=col;if(TM){const cx=txf(x+w/2,y+h/2),cy=tyf(x+w/2,y+h/2),W=Math.max(1,Math.round(w*TS/g)),H=Math.max(1,Math.round(h*TS/g));c.fillRect(Math.round(cx/g-W/2)*g,Math.round(cy/g-H/2)*g,W*g,H*g);return;}
  c.fillRect(Math.round(x/g)*g,Math.round(y/g)*g,Math.max(1,Math.round(w/g))*g,Math.max(1,Math.round(h/g))*g);}
-function seg(c,x,y,xx,yy,w,col){const g=GS;if(TM){const a=txf(x,y),b=tyf(x,y),d=txf(xx,yy),e=tyf(xx,yy);x=a;y=b;xx=d;yy=e;w*=TS;}
+function seg(c,x,y,xx,yy,w,col){if(HORN_ONLY&&HORN_ONLY.leer&&!HORN_ONLY.open)return;const g=GS;if(TM){const a=txf(x,y),b=tyf(x,y),d=txf(xx,yy),e=tyf(xx,yy);x=a;y=b;xx=d;yy=e;w*=TS;}
  const s=Math.max(1,Math.round(w/g))*g,n=Math.max(1,Math.ceil(Math.hypot(xx-x,yy-y)/g));c.fillStyle=col;c.beginPath();
  for(let i=0;i<=n;i++)c.rect(Math.round((x+(xx-x)*i/n-s/2)/g)*g,Math.round((y+(yy-y)*i/n-s/2)/g)*g,s,s);c.fill();}
-function limb(c,x,y,xx,yy,w1,w2,col){if(TM){const a=txf(x,y),b=tyf(x,y),d=txf(xx,yy),e=tyf(xx,yy);x=a;y=b;xx=d;yy=e;w1*=TS;w2*=TS;}
+function limb(c,x,y,xx,yy,w1,w2,col){if(HORN_ONLY&&HORN_ONLY.leer&&!HORN_ONLY.open)return;if(TM){const a=txf(x,y),b=tyf(x,y),d=txf(xx,yy),e=tyf(xx,yy);x=a;y=b;xx=d;yy=e;w1*=TS;w2*=TS;}
  const dx=xx-x,dy=yy-y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;PB[0]=x+nx*w1/2;PB[1]=y+ny*w1/2;PB[2]=xx+nx*w2/2;PB[3]=yy+ny*w2/2;PB[4]=xx-nx*w2/2;PB[5]=yy-ny*w2/2;PB[6]=x-nx*w1/2;PB[7]=y-ny*w1/2;
  c.fillStyle=col;c.beginPath();spansPoly(c,PB,4);spansDisk(c,x,y,w1/2);spansDisk(c,xx,yy,w2/2);c.fill();}
 // Gelenk aus zwei Knochen (wie ik in dist/hund.js)
@@ -261,14 +261,14 @@ function ik(jx,jy,fx,fy,a,b,dir){let dx=fx-jx,dy=fy-jy,dd=Math.hypot(dx,dy);cons
 STIER.prim={rr,poly,disk,seg,limb,hrand};
 // ST15 Haarsaum: Strähnen hängen von der Linie B (Punkte [x,y]) herab, ungleich lang, jede mit eigener Spitze. dx,dy Richtung und Länge, sw(i) Schwingen der Spitze, ym tiefster erlaubter Punkt.
 // Die Längen kommen aus dem Zufall des Tiers (seed) und bleiben je Strähne fest.
-function fringe(c,B,dx,dy,col,seed,sw,ym=1e9){const n=B.length-1,P=B.slice();for(let i=n;i>0;i--){const a=B[i],b=B[i-1],q=.68+.5*hrand(i*5.3+seed),k=.25*hrand(i*2.9+seed),s=sw?sw(i):0;
+function fringe(c,B,dx,dy,col,seed,sw,ym=1e9){if(HORN_ONLY&&HORN_ONLY.leer&&!HORN_ONLY.open)return;const n=B.length-1,P=B.slice();for(let i=n;i>0;i--){const a=B[i],b=B[i-1],q=.68+.5*hrand(i*5.3+seed),k=.25*hrand(i*2.9+seed),s=sw?sw(i):0;
   P.push([a[0]+dx*.35+s*.3,Math.min(a[1]+dy*.66,ym)],[lerp(a[0],b[0],.5+k)+dx*q+s,Math.min(lerp(a[1],b[1],.5)+dy*q,ym)]);}poly(c,P,col);}
 STIER.fringe=fringe;
 // Langer Saum am Rumpf (viele Strähnen, jedes Bild neu): n Strähnen hängen senkrecht von der Linie LX/LY (n+1 Punkte) herab. Spaltenweise als Höhenlinie gezeichnet, ohne Zwischenfelder:
 // je Spalte ein Streifen von der Ansatzlinie bis zur Strähnenspitze. am, gm, wh: Schwingen im Stand, im Gang, Wehen nach hinten (in Einheiten); w1, w2 Phasen.
 const HR=new Float64Array(256);for(let i=0;i<256;i++)HR[i]=hrand(i*1.73+.4);
 const LX=new Float64Array(64),LY=new Float64Array(64),TX=new Float64Array(140),TY=new Float64Array(140),UX=new Float64Array(140),UY=new Float64Array(140),VX=new Float64Array(512),VY=new Float64Array(512);
-function saum(c,n,len,col,seed,am,gm,wh,w1,w2,ym){const g=GS,sd=seed|0;let a=0,b=0;const fl=TM&&TM[0]*(LX[n]-LX[0])<0||!TM&&LX[n]<LX[0];
+function saum(c,n,len,col,seed,am,gm,wh,w1,w2,ym){if(HORN_ONLY&&HORN_ONLY.leer&&!HORN_ONLY.open)return;const g=GS,sd=seed|0;let a=0,b=0;const fl=TM&&TM[0]*(LX[n]-LX[0])<0||!TM&&LX[n]<LX[0];
  for(let q=0;q<=n;q++){const i=fl?n-q:q,x=LX[i],y=LY[i];if(TM){TX[a]=txf(x,y);TY[a++]=tyf(x,y);}else{TX[a]=x;TY[a++]=y;}
   const sw=am*Math.sin(w1+i*.55)+gm*Math.sin(w2-i*.42)-wh;let bx=x+sw*.6,by=Math.min(y+len*.62,ym);UX[b]=TM?txf(bx,by):bx;UY[b++]=TM?tyf(bx,by):by;
   if(q<n){const k=fl?i-1:i,h=HR[(k*7+sd)&255],h2=HR[(k*13+sd+91)&255],x2=LX[k+1],y2=LY[k+1];bx=lerp(LX[k],x2,.3+.4*h2)+sw;by=Math.min(lerp(LY[k],y2,.5)+len*(.7+.45*h),ym);UX[b]=TM?txf(bx,by):bx;UY[b++]=TM?tyf(bx,by):by;}}
@@ -302,10 +302,10 @@ STIER.hornSpan=(D,SH)=>{SH=SH||shapeOf(D);const P=hornCurve(SH,D.appearance.horn
 STIER.hornLenCm=(D,SH)=>{SH=SH||shapeOf(D);return Math.round(SH.hornLen*(D.appearance.horn||1)*szOf(D,SH)*CM);};
 // Horn zeichnen: X(f,u,l), Y(f,u,l) bilden die räumlichen Punkte auf die Zeichenfläche ab (im Rahmen des Kopfes). Die Spitze ist dunkel.
 // Horn-Ebenen (Nachbesserung ST3c3, 14.12.2026): drawBull(...,{hornMode}) oder a.hornMode zeichnet 'far' nur das ferne Horn, 'near' nur das nahe, 'nofar' alles außer
-// dem fernen (das ferne malen die Kopfzeichner abgedunkelt, das nahe in col.horn). So kann der Kampf einen Mann zwischen die Hörner legen: fernes Horn, Mann, Rind.
+// dem fernen, 'nonear' (ST20b) alles außer dem nahen (das ferne malen die Kopfzeichner abgedunkelt, das nahe in col.horn). So kann der Kampf einen Mann zwischen die Hörner legen: fernes Horn, Mann, Rind.
 let HORN_ONLY=null;const DRAWS=new Set(['fill','fillRect','stroke','strokeRect','drawImage','putImageData','fillText','strokeText','clearRect']),NOOP=()=>{};
 function onlyCtx(c){return new Proxy(c,{get(t,p){const v=t[p];if(typeof v!=='function')return v;return DRAWS.has(p)&&!HORN_ONLY?.open?NOOP:v.bind(t);},set(t,p,v){t[p]=v;return true;}});}
-function drawHorn(c,P,X,Y,w0,col,tip){const H=HORN_ONLY;if(H&&!H.open){const near=col===H.col;if(H.mode==='nofar'){if(!near)return;}
+function drawHorn(c,P,X,Y,w0,col,tip){const H=HORN_ONLY;if(H&&!H.open){const near=col===H.col;if(H.mode==='nofar'){if(!near)return;}else if(H.mode==='nonear'){if(near)return;}
   else{if((H.mode==='near')!==near)return;H.open=true;try{drawHorn(c,P,X,Y,w0,col,tip);}finally{H.open=false;}return;}}
  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],s=b[3],w=w0*lerp(1,.3,Math.pow(s,1.3));
   limb(c,X(a[0],a[1],a[2]),Y(a[0],a[1],a[2]),X(b[0],b[1],b[2]),Y(b[0],b[1],b[2]),w0*lerp(1,.3,Math.pow(a[3],1.3)),w,s>.7?mix(col,tip,cl((s-.66)/.2,0,1)):col);}
@@ -535,7 +535,7 @@ const G=-.25;// nichts reicht unter den Boden
 const gy=y=>Math.min(y,G);
 const HE0=-.8,HC=Math.cos(HE0),HS=Math.sin(HE0);// Bezugshaltung des Kopfes für die Hornrichtung
 const LT=[1,0,0,1,0,0],SAND=['#d9c79d','#b89f72','#c9b386'];
-function drawBull(c,a,px,py,k,face,opt={}){const hm=opt.hornMode||a.hornMode;if(hm&&!HORN_ONLY){HORN_ONLY={mode:hm,col:a.cat.appearance.colors.horn,open:false};try{return drawBull(hm==='nofar'?c:onlyCtx(c),a,px,py,k,face,{...opt,hornMode:null,noFx:opt.noFx||hm!=='nofar'});}finally{HORN_ONLY=null;}}const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000,bull=D.form!=='ox';
+function drawBull(c,a,px,py,k,face,opt={}){const hm=opt.hornMode||a.hornMode;if(hm&&!HORN_ONLY){HORN_ONLY={leer:hm==='near'||hm==='far',/* ST20b: nur ein Horn gefragt, alles andere gar nicht erst rechnen */mode:hm,col:a.cat.appearance.colors.horn,open:false};try{return drawBull(hm==='nofar'||hm==='nonear'?c:onlyCtx(c),a,px,py,k,face,{...opt,hornMode:null,noFx:opt.noFx||hm!=='nofar'&&hm!=='nonear'});}finally{HORN_ONLY=null;}}const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000,bull=D.form!=='ox';
  const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,hf=SH.hoof,seed=D.seed%1000;
  // plain: genau von der Seite (wie ST1, bei Blick nach links wird die Zeichenfläche gespiegelt). Sonst gedreht: cX, sX Drehung des Rumpfs, lam Schräglage in der Kurve.
  const back=!!opt.back&&Math.sin(R.th)<-.002,dkk=opt.dk??DK;// ST6 Weltgrafik: back = schräg von hinten (nur mit opt.back), dk = Tiefe im Bild (Karte 0,5 statt DK)

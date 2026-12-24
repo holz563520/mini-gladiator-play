@@ -30,14 +30,16 @@
 // · ST7b: K.shot('impale',…) beim Aufspießen im Bild des Treffers (Stelle, führendes Horn, Wurf, tödlich, Rüstung hält); stand der Mann abgewandt, sitzt das Horn im Rücken
 //   (V.horn.back: Drehpunkt hinten, er biegt sich nach hinten durch; abschaltbar mit K.OPT.spiessRuecken=0).
 // · An die Wand drücken und Horn bricht (ST3c3a): gequetscht zwischen Stirn und Mauer, Arme stemmen, sackt herunter; Horn bricht an Schild, Mauer, Speer. ?stierQuetsch=0, ?stierHorn=0.
+// · ST20b Schlussprüfung Kampf (nur Bild, kein Kampf geht anders aus): Reihenfolge Mann und Stier bleibt beim Treffer gleich (kein Umspringen), das nahe Horn liegt vor
+//   dem Mann, Kopf und fernes Horn dahinter, die Stirn bleibt an Schild und Brust stehen statt im Mann zu verschwinden. Ebenen am Ende des Zeichenteils, ?stierST20b=0.
 // Keine Spieldatei wird geändert; die Werte sind vorläufig (Einmessen in ST19). Schalter: K.OPT, Adresse ?stierWand=0, ?stierNach=0.
 // =====================================================================================================
 (()=>{
 const M=window.MG,C=window.STIER,AN=window.AN;if(!M||!C||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,cl=M.clamp,TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,wucht:1,ausweichen:1,wand:1,nach:1,spiess:1,ueben:0,zeigen:0,wehr:1,angst:1,stemm:1,hieb:1,nah:1,schlitz:1,quetsch:1,hornbruch:1,boden:1,flucht:1,stampf:1,zurueck:1,bodenOut:null,versorgung:2,gutOut:'auto',reakt:'auto'},force:null,forceOut:null,contacts:[]};C.K=K;
-try{const q=new URLSearchParams(location.search);if(q.get('stierWand')==='0')K.OPT.wand=0;if(q.get('stierNach')==='0')K.OPT.nach=0;if(q.get('stierSpiess')==='0')K.OPT.spiess=0;if(q.get('stierWehr')==='0')K.OPT.wehr=0;if(q.get('stierAngst')==='0')K.OPT.angst=0;if(q.get('stierStemm')==='0')K.OPT.stemm=0;if(q.get('stierHieb')==='0')K.OPT.hieb=0;if(q.get('stierNah')==='0')K.OPT.nah=0;if(q.get('stierSchlitz')==='0')K.OPT.schlitz=0;if(q.get('stierQuetsch')==='0')K.OPT.quetsch=0;if(q.get('stierHorn')==='0')K.OPT.hornbruch=0;if(q.get('stierBoden')==='0')K.OPT.boden=0;if(q.get('stierFlucht')==='0')K.OPT.flucht=0;if(q.get('stierStampf')==='0')K.OPT.stampf=0;if(q.get('stierZurueck')==='0')K.OPT.zurueck=0;}catch{}
+const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,wucht:1,ausweichen:1,wand:1,nach:1,spiess:1,ueben:0,zeigen:0,wehr:1,angst:1,stemm:1,hieb:1,nah:1,schlitz:1,quetsch:1,hornbruch:1,boden:1,flucht:1,stampf:1,zurueck:1,ebenen:1,bodenOut:null,versorgung:2,gutOut:'auto',reakt:'auto'},force:null,forceOut:null,contacts:[]};C.K=K;
+try{const q=new URLSearchParams(location.search);if(q.get('stierWand')==='0')K.OPT.wand=0;if(q.get('stierNach')==='0')K.OPT.nach=0;if(q.get('stierSpiess')==='0')K.OPT.spiess=0;if(q.get('stierWehr')==='0')K.OPT.wehr=0;if(q.get('stierAngst')==='0')K.OPT.angst=0;if(q.get('stierStemm')==='0')K.OPT.stemm=0;if(q.get('stierHieb')==='0')K.OPT.hieb=0;if(q.get('stierNah')==='0')K.OPT.nah=0;if(q.get('stierSchlitz')==='0')K.OPT.schlitz=0;if(q.get('stierQuetsch')==='0')K.OPT.quetsch=0;if(q.get('stierHorn')==='0')K.OPT.hornbruch=0;if(q.get('stierBoden')==='0')K.OPT.boden=0;if(q.get('stierFlucht')==='0')K.OPT.flucht=0;if(q.get('stierStampf')==='0')K.OPT.stampf=0;if(q.get('stierZurueck')==='0')K.OPT.zurueck=0;if(q.get('stierST20b')==='0')K.OPT.ebenen=0;}catch{}
 // Zurückweichen (Rückmeldung Thomas 30.11.2026): prügelt ein Mensch auf den Stier ein, zuckt er, wirft den Kopf hoch und tritt ein paar schnelle Schritte
 // rückwärts (von hinten getroffen: springt nach vorn weg), dann kommt er wütend wieder. Schalter K.OPT.zurueck, Adresse ?stierZurueck=0. Sprint: dist/stier.js (STIER.SPRINT).
 
@@ -258,7 +260,7 @@ K.laneOf=laneOf;
 function dodgeP(b,V,sf,busy){const ag=V.g.stats,sees=Math.abs(M.angleDiff(M.angle(V,b),V.a||0))<1.6,bf=DG()?.biteFactor?.(V,'chest','bite')?.f??1;
  return cl((.07+(ag.reflex||48)*.004+(ag.agility||48)*.0025)*(sees?1:.25)*(1-.4*(1-bf))*(1-.3*cl(sf,0,1))*((V.stagger||0)>0||(V.wind||0)>0||busy?.5:1)*K.OPT.ausweichen,0,.8);}
 K.dodgeP=dodgeP;
-function impact(b,V){const fig=b.fig,P=b.P,v=fig.v||0,sf=cl(v/(380*P.pc),0,1.1),f=facing(b),dy=Math.abs(V.y-b.y),L=laneOf(b,V),forced=b.forceOut;b.hitIds.add(V.id);
+function impact(b,V){const fig=b.fig,P=b.P,v=fig.v||0,sf=cl(v/(380*P.pc),0,1.1),f=facing(b),dy=Math.abs(V.y-b.y),L=laneOf(b,V),forced=b.forceOut;b.hitIds.add(V.id);b.hitAt={id:V.id,t:S.battle.time};
  let o=dy<L.ram?'ram':'graze';const lk=o,pl=b.plan?.get(V.id);// ST3b1: der Kampfkern hat schon vor dem Aufprall entschieden, der Mann ist schon in Bewegung
  if(pl!==undefined){if(pl)o=pl;}else{const pd=dodgeP(b,V,sf);if(Math.random()<pd)o=o==='ram'&&Math.random()<.45?'graze':'miss';}
  if(pl==='shield'||pl==='spear'){if(upright(V)&&V.bw?.kind===pl&&(pl==='shield'?shieldHit(b,V,sf,lk):spearHit(b,V,sf)))return pl;o=lk;}// ST3b2: Schild stemmen, Speer einstemmen
@@ -1270,11 +1272,11 @@ function drawWounds(ctx,b,R,px,py){const u=uOf(b),th=R.th,c=Math.cos(th),s=Math.
   ctx.fillStyle='#5a0c08';ctx.fillRect(X-Math.floor(n/2),Y-Math.floor(h/2),n,h);ctx.fillStyle='#9a1a12';ctx.fillRect(X-Math.floor(n/2),Y-Math.floor(h/2)-1,n,1);
   const run=Math.min(8,Math.round((now-w.t)*1.5*w.size/3+1)),q=(w.seed%3)-1;ctx.fillStyle='#7a120c';ctx.fillRect(X+q,Y+Math.ceil(h/2),1,Math.round(run*u*.6));}}
 const baseDraw=M.drawRex;
-M.drawRex=function(ctx,a){if(!a?.stier)return baseDraw?.apply(this,arguments);const px=Math.round(a.x),py=Math.round(a.y),t=S.battle?.time||0;
+M.drawRex=function(ctx,a){if(!a?.stier)return baseDraw?.apply(this,arguments);const px=Math.round(a.x-facing(a)*(K.stopPx?.(a)||0)),py=Math.round(a.y),t=S.battle?.time||0;
  if(a.pool&&a.pool.r>1){ctx.fillStyle='#4c0f0b';ctx.beginPath();ctx.ellipse(px,py+2,a.pool.r*1.4,a.pool.r*.3,0,0,TAU);ctx.fill();}
  if(S.battle?.stampPulp&&S.battle.actors.find(x=>x.stier)===a)drawStampPulp(ctx,S.battle.stampPulp);// ST3d1
  const t0=performance.now();const R=C.draw(ctx,a.fig,px,py,K.SCALE,1,{time:t});a.fig._R=R||a.fig._R;if(R&&a.wounds.length)drawWounds(ctx,a,R,px,py);K.drawMs=(K.drawMs||0)*.95+(performance.now()-t0)*.05;
- if((a.hornBlood||0)>.08&&!a.g.dead){const h=hornTip(a),f=facing(a),n=a.hornBlood>.5?3:2;ctx.fillStyle='#6e120c';for(let i=0;i<n;i++)ctx.fillRect(Math.round(h.x-f*(i*2+1)),Math.round(h.y+i*.6),2,1);}
+ if((a.hornBlood||0)>.08&&!a.g.dead){const h=hornTip(a),f=facing(a),n=a.hornBlood>.5?3:2;h.x+=px-Math.round(a.x);ctx.fillStyle='#6e120c';for(let i=0;i<n;i++)ctx.fillRect(Math.round(h.x-f*(i*2+1)),Math.round(h.y+i*.6),2,1);}
  if(a.bendV||a.stuck.length||a.debris.length)drawShafts(ctx,a);
  if(a.hornBits?.length)drawBits(ctx,a);
  if(a.spray.length){ctx.fillStyle='#8d1c13';for(const p of a.spray)ctx.fillRect(Math.round(p.x),Math.round(p.y-p.z),p.s,p.s);}
@@ -1294,6 +1296,36 @@ M.drawRex=function(ctx,a){if(!a?.stier)return baseDraw?.apply(this,arguments);co
   if(P.m==='pin'){B._pinPass=true;B.fig.hornMode='nofar';try{M.drawRex(ctx,B);}catch(e){}finally{B._pinPass=false;B.fig.hornMode=null;}}
 };}
 
+// ST20b (Schlussprüfung, drunter und drüber): Stehen Mann und Stier in gleicher Tiefe Kopf an Mann, entschied bisher die Reihenfolge der Liste: der Kopf lag vor dem
+// Mann und sprang im Bild des Treffers dahinter; Riesenhörner lagen ganz vor oder ganz hinter ihm. Jetzt gilt durchgehend: Stier ohne das nahe Horn, Mann, nahes Horn.
+// Nur Bild: für das Einsortieren wird V.y einen Augenblick (vom Unterbau bis zum Zeichnen des Stiers) angehoben und sofort zurückgesetzt, nichts davon sieht der Kampfkern.
+{const wide=a=>{if(a._hornW==null){const P=C.hornCurve(a.P.SH,a.stier.appearance.horn||1);a._hornW=P[P.length-1][2]*a.P.SH.headS*uOf(a);}return a._hornW;},T_HIT=.2;
+ // Paar in gleicher Tiefe: {V, nah: nahes Horn vor dem Mann, hoch: Mann muss nach dem Stier kommen}
+ const lagen=a=>{if(!K.OPT.ebenen||!S.battle||!a?.stier||a.fade||a.gone||a.g.dead||!a.fig._R||a.fig.turn)return null;const f=facing(a);
+  if(a.victim){const V=act(a.victim);if(V?.horn&&V.horn.by===a.id)return {V,nah:true,hoch:true};}
+  // eben abgeworfen: er bleibt vor dem Stier, bis er sichtbar dahinter ist (sonst spränge er im Bild des Loslassens hinter den Rücken)
+  for(const id of a.flights||[]){const V=act(id);if(V?.fly?.by===a.id&&V.y>a.y-12)return {V,nah:false,hoch:true};}
+  const V=act(a.targetId);if(!V||!human(V)||V.horn||V.fly||V.bw?.kind==='pinned')return null;const dy=V.y-a.y,m=a.mode;
+  if(m==='charge'){const w=V.bw?.kind,hit=a.hitIds?.has(V.id),d=(V.x-brow(a).x)*f;if(d<(hit?-64:-34)||d>70||dy<0||dy>16||w==='step'||w==='dive'||fallen(V)&&!hit)return null;
+   const frisch=!hit||a.hitAt?.id===V.id&&S.battle.time-a.hitAt.t<T_HIT;if(!frisch)return null;return {V,nah:(w!=='shield'&&w!=='shove')||wide(a)>18,hoch:true};}
+  // im Nahbereich Kopf an Mann (nicht beim Ausschlagen, da liegt der nahe Hinterlauf vor ihm)
+  if(m!=='kick'&&m!=='gore'&&m!=='wall'&&Math.abs(dy)<1&&!fallen(V)&&(V.x-a.x)*f>0&&(V.x-brow(a).x)*f<70)return {V,nah:true,hoch:true};
+  if(m==='gore'&&a.phase>=1&&!a.stamp&&fallen(V)&&dy>0&&dy<14)return {V,nah:true,hoch:false};
+  return null;};
+ K.lagen=lagen;
+ // Stirn am Mann: so weit wird der Stier im Bild zurückgehalten, damit der Kopf an Schild oder Brust ansteht (höchstens 36 Bildpunkte, löst sich in einer Drittelsekunde)
+ K.stopPx=a=>{if(!K.OPT.ebenen||a.g.dead)return 0;const t=S.battle?.time||0;if(a._stT===t)return a._stop||0;const dt=a._stT==null?0:cl(t-a._stT,0,.1);a._stT=t;let q=0;
+  const L=a.mode==='charge'?lagen(a):null,V=L?.V;if(V&&V.bw?.kind!=='spear'&&Math.abs(V.y-a.y)<laneOf(a,V).ram){const hit=a.hitIds.has(V.id);if(!hit||t-a.hitAt.t<.07){const sh=/^(shield|shove)$/.test(V.bw?.kind)&&shieldArea(V);
+    q=cl((brow(a).x-V.x)*facing(a)+(sh?SHIELD_FACE*figS(V)*wideOf(V)+4:10*figS(V))+9*a.P.SH.headS*uOf(a),0,36);/* 9: das Maul reicht vor die Stirn */}}
+  return a._stop=Math.max(q,(a._stop||0)-dt*110);};
+ let auf=[],seit=[];const ab=()=>{for(const [V,y] of auf)V.y=y;for(const [V,x] of seit)V.x=x;auf=[];seit=[];};K.ebenenAb=ab;
+ const ul=M.battleUnderlay;M.battleUnderlay=function(ctx,b){ab();ul?.apply(this,arguments);if(!b?.stier||!K.OPT.ebenen)return;for(const a of b.actors){const L=a.stier&&lagen(a);if(L?.hoch&&L.V.y<=a.y&&!auf.some(q=>q[0]===L.V)){auf.push([L.V,L.V.y]);L.V.y=a.y+.01;L.V._lagen=a.id;}
+  if(L?.V.horn){const q=K.stopPx(a);if(q>.5){seit.push([L.V,L.V.x]);L.V.x-=facing(a)*q;}}/* am Horn: der Mann wird um dasselbe Stück versetzt, die Wunde bleibt auf der Hornspitze */}};
+ const prev=M.drawRex;M.drawRex=function(ctx,a){if(!a?.stier||a._pinPass)return prev.apply(this,arguments);const i=auf.findIndex(q=>q[0]._lagen===a.id),V0=i>=0?auf[i][0]:null;if(V0){V0.y=auf[i][1];auf.splice(i,1);}
+  const L=lagen(a);a._nah=null;if(!L?.nah||!(V0===L.V||L.V.y>a.y))return prev.apply(this,arguments);a._nah=L.V.id;a.fig.hornMode='nonear';try{return prev.apply(this,arguments);}finally{a.fig.hornMode=null;}};
+ const pa=M.afterActor;M.afterActor=function(ctx,V){pa?.apply(this,arguments);if(!S.battle?.stier||!V||V.stier)return;const x=seit.findIndex(q=>q[0]===V);if(x>=0){V.x=seit[x][1];seit.splice(x,1);}for(const a of S.battle.actors)if(a._nah===V.id&&a.stier){a._nah=null;
+   C.draw(ctx,a.fig,Math.round(a.x-facing(a)*(K.stopPx(a)||0)),Math.round(a.y),K.SCALE,1,{time:S.battle.time||0,hornMode:'near'});}};}
+
 // ---------------------------------------------------------------- Kampf bauen und rechnen (Bausteine wie arena-core.js, dazu der Zweig für Rinder)
 // Einheit: {kind:'bull',D,key} oder wie in AN.build ({kind:'human',g,key})
 K.build=function(spec){const nc=u=>u.kind!=='bull',nb=u=>nc(u)&&u.kind!=='bear'&&u.kind!=='cat';// ST4b/ST4c: Bären und Katzen baut stier-tiere.js (K.afterBuild)
@@ -1303,7 +1335,7 @@ K.build=function(spec){const nc=u=>u.kind!=='bull',nb=u=>nc(u)&&u.kind!=='bear'&
  K.afterBuild?.(b,spec);return b;};
 const live=(b,t)=>b.actors.filter(a=>a.team===t&&!out(a));
 function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.ende.at>4)return;if(H?.shots?.active)return;
- if(b.hasDogs&&DG()?.paused?.())return;const top=b.log[0];
+ if(b.hasDogs&&DG()?.paused?.())return;const top=b.log[0];K.ebenenAb?.();
  M.groundPools?.(dt);b.time+=dt;armsPre(b);H?.setSim?.(true);
  try{for(const a of b.actors){
    if(a.stier){stepBull(a,dt);continue;}
