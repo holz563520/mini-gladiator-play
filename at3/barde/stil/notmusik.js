@@ -5,8 +5,8 @@
 //   "klemmt":Zeile: ab hier steckt die Maultrommel fest und brummt auch, wenn Gluttonius singt, "falsch":1: Strophen vornehm und leise, der Refrain poltert (Wunschlied). Dazu Anteile fidel, maul, sack, harfe, stampf (sonst 1).
 // Weich und tief: Jede Stimme geht durch einen Tiefpass unter 1.700 Hz, kein Ton beginnt hart, die Fidel gleitet statt zu kratzen. Singt Dormius allein, schweigt die Pfeife und nur der Sack brummt weiter; im gemeinsamen Refrain geht sie leise mit.
 'use strict';
-if(!(self.AT3STIL&&self.AT3STIL.spielleute))importScripts('stil/spielleute.js?v=93d820a5');
-if(!self.AT3STIL.shanty)importScripts('stil/shanty.js?v=93d820a5');
+if(!(self.AT3STIL&&self.AT3STIL.spielleute))importScripts('stil/spielleute.js?v=3450455c');
+if(!self.AT3STIL.shanty)importScripts('stil/shanty.js?v=3450455c');
 (()=>{
  const TAKT=1920,{tiefpass}=self.AT3STIL.spielleute.klang,{zufall,stampf}=self.AT3STIL.shanty.teile,{sin,exp,min,max,floor,PI,abs}=Math,hz=m=>440*2**((m-69)/12),glatt=u=>{u=max(0,min(1,u));return u*u*(3-2*u);};
  const tafel=r=>{const T=new Float32Array(2049);for(let i=0;i<2049;i++)for(let k=0;k<r.length;k++)T[i]+=r[k]*sin(2*PI*(k+1)*i/2048);return T;};
@@ -111,6 +111,7 @@ if(!self.AT3STIL.shanty)importScripts('stil/shanty.js?v=93d820a5');
     if(q.stumm){const M=q.i%2?[[0,480,1],[480,240,0],[720,240,1],[960,480,2],[1440,480,1]]:[[0,480,0],[480,240,1],[720,240,2],[960,480,1],[1440,240,2],[1680,240,1]];for(const [u,d,j] of M)pfeife(q.t+u,d,lage(q.a[j],57),u%960?.75:1);continue;}
     if(singt(q.k,'D')&&!refrain(q.k))continue;
     if(refrain(q.k)){const v=singt(q.k,'D')?.5:.8;for(const m of melodie)if(m.t>=q.t&&m.t<q.t+TAKT)pfeife(m.t,min(m.d,q.t+TAKT-m.t),m.m,v);continue;}      // der volle Sack hält auch, während er mitsingt
+    if(wach(q.t+960))for(const u of q.ende||falsch?[0]:[960])spiel.D.push([at(q.t+u)/SR,.35]);      // nur Bild: Er drückt den Sack weiter, sonst setzt er bei langen Tönen ab
     if(falsch)continue;
     if(q.ende){pfeife(q.t+960,240,lage(q.a[1],57),.6);pfeife(q.t+1200,240,lage(q.a[2],57),.6);pfeife(q.t+1440,480,lage(q.a[0],57),.7);}
     else pfeife(q.t,1900,lage(q.a[2],57),.34);

@@ -23,7 +23,7 @@ function fall(name,saat,lab,A,o){o=o||{};var f=F[name],n=f.n||0,form=JSON.parse(
  return A.lade().then(function(){return n?lab(n,o.q==null?f.q:o.q,saat*7+n):[]}).then(function(L){return A.auftrag({id:'bt:'+name+':'+saat,seed:saat*977+3,form:form,kader:L.map(function(g,i){return{pid:i+1,g:g}}),tiere:T,platz:G.AT3BOSSKAMPF.platz(f.ort,{seed:saat*7919}),welt:563520})})}
 var P={F:F,fall:fall,hund:hund,hahn:hahn};G.AT3BOSSTIERPROBE=P;if(typeof module!=='undefined'&&module.exports)module.exports=P;
 if(!G.document)return;
-var V='93d820a5',$=function(i){return document.getElementById(i)},saat=1,A=G.AT3BOSSTIER,lab=function(n,q,s){return G.AT3Kampf.erzeuge({seed:s,teams:{blau:{art:'human',n:n,stufe:q},rot:{art:'human',n:1,stufe:1}}},'',V).then(function(T){return T.blau.map(function(e){return e.kaempfer.g})})};
+var V='3450455c',$=function(i){return document.getElementById(i)},saat=1,A=G.AT3BOSSTIER,lab=function(n,q,s){return G.AT3Kampf.erzeuge({seed:s,teams:{blau:{art:'human',n:n,stufe:q},rot:{art:'human',n:1,stufe:1}}},'',V).then(function(T){return T.blau.map(function(e){return e.kaempfer.g})})};
 P.auftrag=function(name,s,o){return fall(name,s,lab,A,o)};
 if(!$('form'))return;
 Object.keys(F).forEach(function(k){$('form').add(new Option(F[k].t,k))});

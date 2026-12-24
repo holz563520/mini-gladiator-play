@@ -23,12 +23,13 @@ const URFORM=new Map(),urform=g=>{const P=Object.getPrototypeOf(g);let U=URFORM.
 const DASH=6+NE,CLIP=DASH+1;
 class Blatt{
  constructor(){this.istEbenen=true;this.leer()}
- leer(){this.echt=null;this.st=null;this.fest=false;this.stapel=[];this.figuren=[];this.F=null;this.T=null;this.pf=null}
+ leer(){this.echt=null;this.st=null;this.fest=false;this.stapel=[];this.figuren=[];this.F=null;this.T=null;this.pf=null;this.vorMal=null}
  auf(echt){this.leer();this.echt=echt;const m=echt.getTransform(),s=[m.a,m.b,m.c,m.d,m.e,m.f];for(const k of EIG)s.push(echt[k]);s.push(null,null);this.st=s;this.basis=s;this.fest=true}
  figur(a){const F={a,i:this.figuren.length,teile:{},reihe:null,info:null,hoch:null,back:false};this.figuren.push(F);this.F=F;this.teil('boden');return F}
- teil(n){const F=this.F;this.T=F.teile[n]||(F.teile[n]={n,F,op:[],m:null,st:null})}
+ teil(n){if(this.vorMal){this.st=this.vorMal;this.vorMal=null;this.fest=true}const F=this.F;this.T=F.teile[n]||(F.teile[n]={n,F,op:[],m:null,st:null})}
  // Male, Wunden, Pfeile und Verbände gehen in das Teil, auf dem sie sitzen; an den Armen stimmt es schon (paintArm)
- teilVon(p,m){const n=MAL[p]||(m==='guts'||m==='bruiseHip'?'rock':m==='throat'||m==='mouthBlood'||m==='bruiseHead'?'kopf':null);if(n)this.teil(n)}
+ teilVon(p,m){const n=MAL[p]||(m==='guts'||m==='bruiseHip'?'rock':m==='throat'||m==='mouthBlood'||m==='bruiseHead'?'kopf':null);if(n)this.teil(n);if(n==='kopf'&&this.F.dreh){/* FS3: Wunden drehen sich mit dem Kopf */const[h,w]=this.F.dreh;this.vorMal=this.st;this.translate(h.x,h.y);this.rotate(w);this.translate(-h.x,-h.y)}}
+ kopfLage(h,w){this.F.dreh=[{x:h.x,y:h.y},w]}
  get canvas(){return this.echt.canvas}
  z(){if(this.fest){this.st=this.st.slice();this.fest=false}return this.st}
  strich(o){this.fest=true;const T=this.T;if(!T.m)T.m=this.st;T.op.push(o)}
@@ -116,7 +117,7 @@ function info(F){const a=F.a;if(F.ding||F.info)return F.info;const w=F.w||{},H=F
  let art=null;if(a.shieldBashTimer>0)art='foreF';else if(a.kickTimer>0)art='beinN';else if(a.fsSchlag||a.swing>0||a.wind>0||a.pierceContact)art=a.fsHand==='l'||w.hand==='l'&&!a.fsHand?'foreF':'armN';
  if(art==='foreF'&&!(F.teile.foreF&&F.teile.foreF.op.length))art='armF';
  const ziel=a.fsZiel||st&&st.ef&&st.ef.partId||za&&za.part||null;
- return F.info={H,dran:l?0:eben||za&&zt<.06?9:st&&a.swing>0?3-Math.min(2,a.swing/(a.swingMax||1)):a.fsStoss?2:0,/* wie nah am Treffer */stoss:!l&&!!(a.fsStoss||a.swing>0&&(st||za)),liegt:l,schlag:l?null:art,oben:!ziel||ziel==='head'||ziel==='neck',gegen:st&&(st.target&&st.target.id||st.target)||za&&za.v||a.target&&(a.target.id||a.target)||null,arm:/^[lr](s|ua|fa|h)$/.test(ziel||''),leib:ziel==='chest'||ziel==='belly',hoch:F.hoch??99,tief:!l&&!F.back&&F.hoch<TIEF}}
+ return F.info={H,dran:l?0:eben||za&&zt<.06?9:st&&a.swing>0?3-Math.min(2,a.swing/(a.swingMax||1)):a.fsStoss?2:0,/* wie nah am Treffer */stoss:!l&&!!(a.fsStoss||a.swing>0&&(st||za)),liegt:l,schlag:l?null:art,oben:!ziel||ziel==='head'||ziel==='neck',gegen:st&&(st.target&&st.target.id||st.target)||za&&za.v||a.target&&(a.target.id||a.target)||null,arm:/^[lr](s|ua|fa|h)$/.test(ziel||''),zielArm:/^r(s|ua|fa|h)$/.test(ziel||'')?'armN':/^l(s|ua|fa|h)$/.test(ziel||'')?'armF':null,leib:ziel==='chest'||ziel==='belly',hoch:F.hoch??99,tief:!l&&!F.back&&F.hoch<TIEF}}
 const HAND={armN:1,foreF:1};
 // stößt a gerade zu und trifft den Kopf oder einen Arm von B?
 const trifftKopf=(a,B)=>a.stoss&&(a.oben||a.arm)&&a.gegen===B.a.id;
@@ -131,7 +132,7 @@ function wunsch(A,p,B,q){const a=info(A),b=info(B),d=B.ding||A.ding?A.y-B.y:(A.y
  const ka=!!a.schlag&&a.leib,kb=!!b.schlag&&b.leib,st=trifftKopf(a,B)||trifftKopf(b,A),V=st?0:ka!==kb?(ka?-1:1):a.tief||b.tief?(!b.tief||a.tief&&a.hoch<b.hoch?1:-1):0,vor=n=>n==='kopf'||n==='armN'||n==='vorn';
  if(V>0&&vor(p))return sq&&b.oben?-1:1;if(V<0&&vor(q))return sp&&a.oben?1:-1;
  if(hp!==hq&&(hp||hq))return hp?1:-1;
- if(hp&&hq){if(sp!==sq)return sp?1:-1;if(sp){const e=a.dran-b.dran;if(e)return e>0?1:-1}return Math.sign(y)}
+ if(hp&&hq){if(sp!==sq)return sp?1:-1;if(sp){/* FS3: schlagen beide zugleich und einer trifft den schlagenden Arm des anderen, liegt seine Hand davor */const za=a.stoss&&a.gegen===B.a.id&&a.zielArm&&(a.zielArm===q||a.zielArm==='armF'&&q==='foreF'),zb=b.stoss&&b.gegen===A.a.id&&b.zielArm&&(b.zielArm===p||b.zielArm==='armF'&&p==='foreF');if(!za!==!zb)return za?1:-1;const e=a.dran-b.dran;if(e)return e>0?1:-1}return Math.sign(y)}
  const z=(I,n)=>(n==='kopf'?I.tief?24:12:0)/* ein Kopf, der bis zum anderen reicht, liegt vor dessen Rumpf */+(n==='armF'?-6:n==='beinF'?-3:n==='beinN'?3:0),r=z(a,p)-z(b,q)+d;return Math.sign(r||y)}
 let GEMERKT=new Map(),NEU=new Map();const RUECKEN=new Map();
 const teileVon=F=>F.reihe||(F.reihe=Object.values(F.teile).filter(T=>T.op.length).sort((s,t)=>(F.back?HINTEN:VORN)[s.n]-(F.back?HINTEN:VORN)[t.n]));

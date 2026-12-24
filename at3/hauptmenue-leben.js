@@ -29,7 +29,7 @@ var BLATT={neu:[[762,1414,800],[846,1410,800],[828,1440,800]],load:[[1176,1590,1
  feilschen:[[232,1618,290],[112,1614,150],[334,1612,290],[552,1604,600],[650,1610,600]],ochsen:[[300,1806,385],[352,1822,385],[486,1810,385]],kopf:[[1184,1616,1225],[1262,1622,1225],[1296,1612,1225]]};
 if(typeof module!=='undefined'&&module.exports){module.exports={PLAN:PLAN,FOLGE:FOLGE,GROSS:GROSS,STEHT:STEHT,BLATT:BLATT,PAUSE:PAUSE};return}
 
-var D=root.document,V='93d820a5',L4=null,L=null,H=null,DAT=null,ENDE=false,AN=false,SPAR=false,PF='pfahl',ALT={},KERN=null,M={bereit:false,fehler:'',szenen:{},da:0,ms:0,max:0,n:0,fahrten:0,ausgelassen:[]};
+var D=root.document,V='3450455c',L4=null,L=null,H=null,DAT=null,ENDE=false,AN=false,SPAR=false,PF='pfahl',ALT={},KERN=null,M={bereit:false,fehler:'',szenen:{},da:0,ms:0,max:0,n:0,fahrten:0,ausgelassen:[]};
 function fehl(e){M.fehler=String(e&&e.stack||e).slice(0,300);if(root.console)console.warn('HM6b1:',e)}
 function skript(n,g){if(root[g])return Promise.resolve();return new Promise(function(ok,no){var s=D.createElement('script');s.src=n+'?v='+V;s.onload=function(){root[g]?ok():no(Error(n))};s.onerror=function(){no(Error(n))};D.head.appendChild(s)})}
 function klon(x){return JSON.parse(JSON.stringify(x))}

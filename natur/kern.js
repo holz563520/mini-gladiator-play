@@ -1,0 +1,169 @@
+// WAS DIE DATEI TUT: FS3 (NATUERLICH_FAHRPLAN.md): Bewegungskern für natürliche Kampfbewegungen (M.natur.kern). Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs3=0.
+// Selbst zeigt der Kern nichts: Jede Bewegung meldet sich aus ihrer eigenen Datei an (dist/natur/*.js). Ohne laufende Bewegung malt arena.js genau wie bisher.
+//
+// M.natur.kern.zug('name',{…}) meldet eine Bewegung an:
+//   gilt(z)      → falsch (gilt gerade nicht) oder ein Schlüssel (Zahl, Wort). Ändert sich der Schlüssel, beginnt die Bewegung neu. {links:true, key:…} = die hintere Hand schlägt
+//   haltung(z)   → Haltung für diesen Augenblick (siehe unten), null = heutiges Bild. Bei links wird sie danach von selbst getauscht
+//   rang         höhere Zahl gewinnt (Vorschlag: Deckung 0, Schlag 20, Getroffen 30) · weich  Sekunden zum Überblenden (Vorgabe .16)
+//   lauf:true    Arme und Rumpf auch beim Gehen (Beine bleiben dann die heutigen) · trotz:['stagger'] gilt auch in Zuständen, in denen sonst das heutige Bild bleibt (SPERRE)
+//   ziel:false   nicht von selbst auf die Trefferstelle zielen · platz:false  Vorlage nicht kürzen, wenn der Gegner sehr nah steht (PLATZ)
+// Haltung im Figurenmaß, Blick nach rechts, Boden bei 0, wie tools/fs-skizze/posen.js:
+//   t Körper tiefer · l Vorlage der Brust · n Neigung des ganzen Körpers · x Hüfte nach vorn · r, f vorderer und hinterer Fuß [x, y, Zehe] · m, o vordere und hintere Hand [x, y] · k Kopf [drehen, x, y] · w Winkel der Waffe (freiwillig)
+//   Fehlt etwas, bleibt dort das heutige Bild.
+// z = {a, w Waffe, t Bilduhr, seit Sekunden seit Beginn der Bewegung, geht, vor/tief Blickrichtung (−1 hinten … 1 zum Betrachter), hinten, abstand zum Gegner im Figurenmaß, arm {r, l} heil?, block hier wird gleich oder gerade geblockt,
+//      schlag: null oder {art, nr, bis Sekunden bis zum Treffer, nach Sekunden danach, gesamt Sekunden vom Ausholen bis zum Treffer, stelle, wen, rest}, treffer: null oder {seit, stelle, schaden, art, von, geblockt, nr}, wurf(n) eigener Darstellungszufall 0 bis 1}
+// Hilfen: kurve(K, ms) weiche Kurve durch [[ms, Haltung], …] ohne Überschwingen · schlagzeit(z.schlag, H) Millisekunden in K, H = Treffer · mische(a, b, u) · links(p) · federn(t, s, o) Federn und Gewicht von Fuß zu Fuß · RUHE.
+//
+// So geht es: Jeder Wert läuft durch einen Kanal, der sich merkt, wo er zuletzt gemalt wurde und wie schnell er war. Wechselt die Quelle (heute → Bewegung → andere Bewegung → heute),
+// geht es von dort weiter, und der Rest klingt weich ab. Darum gibt es keinen Sprung, gleich wann unterbrochen wird. Vor einem Treffer ist der Rest rechtzeitig weg.
+// Füße: Ein stehender Fuß bleibt auf seinem Fleck im Feld. Muss er weiter als HALT, wird er angehoben und gesetzt, immer nur einer. Zielen: Faust oder Spitze endet im Treffer an der gemalten Stelle.
+// Nichts steht am Kämpfer außer den Merkern für ebenen.js (fsHand, fsSchlag, fsStoss, fsZiel, nicht aufzählbar), kein Kampfzufall, kein Spielstand. Wirft etwas einen Fehler, ist nur diese Bewegung aus (kern.aus).
+(()=>{
+const M=window.MG;if(!M)return;const N=M.natur=M.natur||{};
+const TEMPO=()=>M.combatStepRate||1.12;                      // die Kampfuhren der Kämpfer laufen so viel schneller als das Bild
+const HALT=4.5,SCHRITT=.15,ARM=26.8,BEIN=31.5,LUECKE=.25,PLATZ=[32,66];    // Fuß darf so weit neben seinem Ziel stehen · Dauer eines Schritts · Reichweite · so lange ohne Bild gilt als neu
+const HALB={head:5,neck:3,chest:7,belly:7,ls:4,rs:4,lua:3,rua:3,lfa:2.5,rfa:2.5,lh:2,rh:2,lt:4,rt:4,lsh:3,rsh:3,lf:2,rf:2},FAUST=4;
+const kl=(x,a,b)=>x<a?a:x>b?b:x,sanft=u=>{u=kl(u,0,1);return u*u*(3-2*u)},dreh=d=>Math.atan2(Math.sin(d),Math.cos(d));
+
+// ══════ Haltungen ══════
+const RUHE={t:2,l:3,n:0,x:0,r:[9,0,0],f:[-9,0,.05],m:[17,-56],o:[14,-53],k:[0,0,0]};
+const mische=(a,b,u)=>{const o={};for(const k in a){const p=a[k],q=b[k];o[k]=q===undefined?p:Array.isArray(p)?p.map((v,i)=>v+(q[i]-v)*u):p+(q-p)*u}for(const k in b)if(o[k]===undefined)o[k]=b[k];return o};
+const links=p=>Object.assign({},p,{m:p.o,o:p.m});
+// Monotone kubische Kurve je Wert: läuft durch jedes Schlüsselbild und nie darüber hinaus. Einmal je Bewegung vorbereitet
+const FELD=['t','l','n','x','r','f','m','o','k','w'],LANG={r:3,f:3,m:2,o:2,k:3},FERTIG=new WeakMap();
+function bereite(K){const n=K.length,F=FELD.filter(k=>K.every(q=>q[1][k]!==undefined)),T=K.map(q=>q[0]),V=K.map(q=>F.flatMap(k=>q[1][k])),c=V[0].length,S=V.map(()=>new Float64Array(c)),d=(j,i)=>(V[j+1][i]-V[j][i])/(T[j+1]-T[j]);
+ for(let j=1;j<n-1;j++)for(let i=0;i<c;i++){const a=d(j-1,i),b=d(j,i);S[j][i]=a*b<=0?0:2*a*b/(a+b)}const R={F,T,V,S,c};FERTIG.set(K,R);return R}
+function kurve(K,ms){const{F,T,V,S,c}=FERTIG.get(K)||bereite(K),n=T.length;let W;if(ms<=T[0])W=V[0];else if(ms>=T[n-1])W=V[n-1];else{let i=0;while(ms>T[i+1])i++;const h=T[i+1]-T[i],u=(ms-T[i])/h,u2=u*u,u3=u2*u,a=2*u3-3*u2+1,b=(u3-2*u2+u)*h,e=3*u2-2*u3,g=(u3-u2)*h;W=new Array(c);for(let j=0;j<c;j++)W[j]=a*V[i][j]+b*S[i][j]+e*V[i+1][j]+g*S[i+1][j]}
+ const o={};let j=0;for(const k of F){const l=LANG[k];if(l){o[k]=W.slice(j,j+l);j+=l}else o[k]=W[j++]}return o}
+// Federn in den Knien, Gewicht wandert von Fuß zu Fuß. takt = Wippen je Sekunde, stark 0 bis 1.5, s = Versatz je Mann
+function federn(t,s=0,{takt=1.35,stark=1,basis=RUHE}={}){const w=t*2*Math.PI*takt+s,b=Math.sin(w*2)*stark,c=Math.sin(w)*stark,p=mische(basis,{},0);
+ p.t+=1.2+b*1.5;p.l+=c*2.2;p.n+=c*.018;p.x+=c*1.1;p.f=[p.f[0],p.f[1],p.f[2]+.1*Math.max(0,c)];p.m=[p.m[0]+c*1.6,p.m[1]+b*1.4];p.o=[p.o[0]-c*1.8,p.o[1]-b*1.2];p.k=[p.k[0]+c*.03,p.k[1]+c*.7,p.k[2]+b*.3];return p}
+const schlagzeit=(s,H)=>s.nach>0||!(s.bis>0)?H+s.nach*1000:H*(1-kl(s.bis/s.gesamt,0,1));
+
+// ══════ Bewegungen ══════
+const zuege=new Map(),aus={};let reihe=[];
+const ordnen=()=>{reihe=[...zuege.values()].filter(q=>!aus[q.id]).sort((a,b)=>(b.rang||0)-(a.rang||0))};
+function zug(id,def){if(!id||!def||!def.gilt||!def.haltung)return false;zuege.set(id,Object.assign({},def,{id}));delete aus[id];ordnen();return true}
+const ohne=id=>{zuege.delete(id);ordnen()};
+
+// ══════ Treffer mitlesen: nur merken, nie eingreifen ══════
+const TREFFER=new WeakMap();let trefferNr=0;
+{const R=M.combatResponses,merke=(b,e)=>{if(!b||typeof b!=='object'||!reihe.length)return;let L=TREFFER.get(b);if(!L)TREFFER.set(b,L=[]);e.t=M.s.battle?.time||0;e.nr=++trefferNr;L.push(e);if(L.length>6)L.shift()};
+ if(R){const i0=R.impact,b0=R.block;if(i0)R.impact=function(a,b,dmg,proj,w,part){const r=i0.apply(this,arguments);try{merke(b,{von:a,stelle:part||'chest',schaden:dmg||0,fern:!!proj,art:a&&a.swingKind,geblockt:false})}catch(e){}return r};
+  if(b0)R.block=function(a,b,proj,w){const r=b0.apply(this,arguments);try{merke(b,{von:a,stelle:null,schaden:0,fern:!!proj,art:a&&a.swingKind,geblockt:true})}catch(e){}return r}}}
+
+// ══════ Zustand je Kämpfer ══════
+// Kanäle: 0 tiefer 1 Neigung 2 Hüfte vor 3 Vorlage 4,5 Kopf 6 Kopfdrehung 7,8,9 Fuß vorn 10,11,12 Fuß hinten (am Boden) 13,14 vordere Hand 15,16 hintere Hand 17 Winkel der Waffe
+const KN=18,WINKEL={1:1,6:1,9:1,12:1,17:1},MERK=new WeakMap();let kampf=null;
+const neuerStand=()=>({t:-1e9,gut:false,p:new Float64Array(KN),v:new Float64Array(KN),o:new Float64Array(KN),ov:new Float64Array(KN),t0:new Float64Array(KN),T:new Float64Array(KN),q:new Array(KN).fill('alt'),da:0,facing:0,ang:null,geht:false,vorn:false,
+ X:0,Y:0,zug:null,key:null,seit:0,schlag:null,fuss:{r:null,l:null}});
+function kopiere(z,s){z.t=s.t;z.gut=s.gut;for(const k of['p','v','o','ov','t0','T'])z[k].set(s[k]);for(let i=0;i<KN;i++)z.q[i]=s.q[i];z.da=s.da;z.facing=s.facing;z.ang=s.ang;z.geht=s.geht;z.vorn=s.vorn;z.zug=s.zug;z.key=s.key;z.seit=s.seit;z.schlag=s.schlag&&{...s.schlag};z.X=s.X;z.Y=s.Y;z.fuss={r:s.fuss.r&&{...s.fuss.r},l:s.fuss.l&&{...s.fuss.l}}}
+// Rest eines Wechsels: beginnt bei x0 mit Tempo v0, endet nach T ruhig bei 0 und geht nie auf die andere Seite
+function rest(x0,v0,T,t){if(t>=T||T<=0)return 0;if(x0*v0>0)v0=0;if(v0&&x0)T=Math.min(T,-4*x0/v0);if(t>=T)return 0;const u=t/T,a=v0*T;return x0*(1-u*u*u*(10-15*u+6*u*u))+a*(u-u*u*u*(6-8*u+3*u*u))}
+class Bild{
+ constructor(){this.vor=neuerStand();this.nun=neuerStand()}
+ // Ein Kanal: wert von der Quelle q. Gibt den gemalten Wert zurück
+ kanal(i,wert,q,weich){const V=this.vor,S=this.nun,t=S.t,dt=t-V.t;
+  if(!V.gut||!(V.da&1<<i)){S.o[i]=S.ov[i]=0;S.q[i]=q;S.p[i]=wert;S.v[i]=0;S.da|=1<<i;return wert}
+  if(V.q[i]!==q){let d=V.p[i]-wert;if(WINKEL[i])d=dreh(d);let v=V.v[i];const x=d+v*dt;if(Math.abs(x)<1e-6){S.o[i]=0;S.ov[i]=0}else{S.o[i]=x;S.ov[i]=v}S.t0[i]=t;S.T[i]=weich;S.q[i]=q}
+  else{S.o[i]=V.o[i];S.ov[i]=V.ov[i];S.t0[i]=V.t0[i];S.T[i]=V.T[i];S.q[i]=q}
+  const r=S.o[i]?rest(S.o[i],S.ov[i],S.T[i],t-S.t0[i]):0;if(!r&&S.o[i]&&t-S.t0[i]>=S.T[i])S.o[i]=0;const x=r?wert+r:wert;S.p[i]=x;if(dt>0){let d=x-V.p[i];if(WINKEL[i])d=dreh(d);S.v[i]=d/dt}S.da|=1<<i;return x}
+ // ── Anschlüsse in arena.js, in dieser Reihenfolge gerufen ──
+ lift(v){return this.L=this.kanal(0,this.K?this.K.t:v,this.qk,this.T)}
+ tilt(v){return this.N=this.kanal(1,this.K?this.K.n:v,this.qk,this.T)}
+ tx(){return this.X=this.kanal(2,this.K?this.K.x:0,this.qk,this.T)}
+ lean(v){return this.l=this.kanal(3,this.K?this.K.l:v,this.qk,this.T)}
+ // Gedreht wird im Nacken (10 unter der Kopfmitte); arena.js dreht um die Kopfmitte, der Versatz steckt in der Lage. So stimmt auch die Trefferstelle
+ kopf(h,c){const k=this.K&&this.K.k;let x=h.x-this.l-1,y=h.y-c.y+16,w=0;if(k){w=k[0];x=k[1]+10*Math.sin(w);y=k[2]+10*(1-Math.cos(w))}
+  this.dreh=this.kanal(6,w,this.qk,this.T);if(Math.abs(this.dreh)<.004)this.dreh=0;h.x=this.l+1+this.kanal(4,x,this.qk,this.T);h.y=c.y-16+this.kanal(5,y,this.qk,this.T)}
+ // Punkt am Boden (Figurenmaß, vor der Neigung) ↔ Punkt in der Figur
+ zuBoden(x,y){const c=Math.cos(this.N),s=Math.sin(this.N);return[c*x-s*y+this.X,s*x+c*y+this.L]}
+ vonBoden(x,y){const c=Math.cos(this.N),s=Math.sin(this.N),X=x-this.X,Y=y-this.L;return[c*X+s*Y,-s*X+c*Y]}
+ leg(side,hip,foot,knee,ft){const R=side==='r',i=R?7:10,S=this.nun,V=this.vor,P=this.B&&this.B[R?'r':'f'];
+  if(!P){// heutiges Bein, beim Zurückgehen weich und leicht angehoben
+   S.fuss[side]=null;if(!this.ruht)return this.altBein(i,foot,knee,hip,ft);const g=this.zuBoden(foot.x,foot.y);for(const[k,w]of[[0,g[0]],[1,g[1]],[2,ft+this.N]]){this.kanal(i+k,w,'alt',this.T)}return ft}
+  const c=this.c,t=S.t,F=S.fuss[side]=V.gut&&V.fuss[side]&&V.facing===S.facing?{...V.fuss[side]}:null,zx=P[0]*c.fx,zy=P[1]+P[0]*c.fy,frei=P[1]<-.5,W=q=>[(q[0]-c.X)/c.sx,(q[1]-c.Y)/c.sy],O=(x,y)=>[c.X+x*c.sx,c.Y+y*c.sy];
+  let f=F,gx=zx,gy=zy;
+  if(!f){// Beginn: der Fuß steht noch, wo er zuletzt gemalt wurde
+   const da=V.gut&&V.da&1<<i&&V.facing===S.facing,s=da?O(V.p[i],V.p[i+1]):O(zx,zy);if(da){s[0]=c.VX+V.p[i]*c.sx;s[1]=c.VY+V.p[i+1]*c.sy}f=S.fuss[side]={x:s[0],y:s[1],seit:-1,hoch:0,dauer:SCHRITT}}
+  const[lx,ly]=W([f.x,f.y]),ab=Math.hypot(zx-lx,(zy-ly)*1.3),andere=S.fuss[R?'l':'r']||V.fuss[R?'l':'r'],anderer=andere&&andere.seit>=0&&t-andere.seit<andere.dauer;
+  if(f.seit<0&&!frei&&(ab>HALT&&!anderer||ab>13)){f.seit=t;f.dauer=SCHRITT*kl(.75+ab/30,.8,1.5);if(this.eile>0)f.dauer=Math.min(f.dauer,Math.max(.07,this.eile*.8))}
+  if(frei){gx=zx;gy=zy;const d=Math.hypot(gx-lx,gy-ly),e=kl((t-(f.frei??(f.frei=t)))/.06,0,1);gx=lx+(gx-lx)*e;gy=ly+(gy-ly)*e;if(e>=1||d<.3){[f.x,f.y]=O(gx,gy)}f.seit=-1}
+  else{if(f.frei!=null){f.frei=null;if(ab>1.5||ly<-.5){f.seit=t;f.dauer=.09}}
+   if(f.seit>=0){const u=kl((t-f.seit)/f.dauer,0,1),e=sanft(u);gx=lx+(zx-lx)*e;gy=ly+(zy-ly)*e-Math.sin(Math.PI*u)*Math.min(3.6,.7+ab*.28);if(u>=1){gx=zx;gy=zy;[f.x,f.y]=O(zx,zy);f.seit=-1}}else{gx=lx;gy=ly}}
+  // Reicht das Bein nicht, kommt der Fuß am Boden heran
+  {const h=this.zuBoden(hip.x,hip.y),dy=gy-h[1],m=Math.sqrt(Math.max(0,BEIN*BEIN-dy*dy)),d=gx-h[0];if(Math.abs(d)>m){gx=h[0]+Math.sign(d)*m;if(f.seit<0){f.x=O(gx,gy)[0];if(Math.abs(d)-m>1&&!anderer){f.seit=t;f.dauer=SCHRITT}}}}
+  // Der Merker im Feld ersetzt die Überblendung; der Kanal merkt sich nur die Lage
+  S.p[i]=gx;S.p[i+1]=gy;S.v[i]=S.v[i+1]=0;S.o[i]=S.o[i+1]=0;S.q[i]=S.q[i+1]='fuss';S.da|=3<<i;const z=this.kanal(i+2,P[2],this.qb,this.T);
+  const q=this.vonBoden(gx,gy);foot.x=q[0];foot.y=q[1];const kn=gelenk(hip,foot,16,-1);knee.x=kn.x;knee.y=kn.y;return z-this.N}
+ altBein(i,foot,knee,hip,ft){const g=this.zuBoden(foot.x,foot.y),V=this.vor;let x0=g[0],y0=g[1];const x=this.kanal(i,x0,'alt',this.T),S=this.nun,y=this.kanal(i+1,y0,'alt',this.T),w=this.kanal(i+2,ft+this.N,'alt',this.T)-this.N;if(!S.o[i]&&!S.o[i+1])return w;
+  const u=kl((S.t-S.t0[i])/Math.max(.01,S.T[i]),0,1),heb=Math.abs(S.o[i])>2?Math.sin(Math.PI*u)*Math.min(3,Math.abs(S.o[i])*.35):0,q=this.vonBoden(x,y-heb);foot.x=q[0];foot.y=q[1];const dx=foot.x-hip.x,dy=foot.y-hip.y,d=Math.hypot(dx,dy);if(d>BEIN){foot.x=hip.x+dx/d*BEIN;foot.y=hip.y+dy/d*BEIN}const kn=gelenk(hip,foot,16,-1);knee.x=kn.x;knee.y=kn.y;return w}
+ hands(m,o,wa,sh){const A=this.A,S=this.nun,c=this.c;let M1=A&&A.m?{x:A.m[0],y:A.m[1]}:{x:m.x,y:m.y},O1=A&&A.o?{x:A.o[0],y:A.o[1]}:{x:o.x,y:o.y},w=A&&A.w!==undefined?A.w:wa,k=0;
+  if(A){if(c.tief&&!c.hinten){const q=c.tief*3;M1.y+=q*.6;O1.y+=q*.6}
+   const Z=this.Z;if(Z&&Z.k>0){k=Z.k;const li=Z.links,H=li?O1:M1,root=li?sh.l:sh.r,p=this.vonBoden((Z.x-c.X)/c.sx,(Z.y-c.Y)/c.sy),dx=p[0]-root.x,dy=p[1]-root.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+    if(c.spitze){const r=kl(d-c.spitze+Z.tief,-22,ARM);const T={x:root.x+ux*r,y:root.y+uy*r};H.x+=(T.x-H.x)*k;H.y+=(T.y-H.y)*k;const an=Math.atan2(p[1]-H.y,p[0]-H.x);w+=dreh(an-w)*k}
+    else{const r=kl(d-Z.dick-FAUST+1.5,6,ARM);H.x+=(root.x+ux*r-H.x)*k;H.y+=(root.y+uy*r-H.y)*k}}}
+  this.zk=k;const T=this.T,q=this.qa;if(k>.5&&this.vor.q[13]==='gedreht')for(let i=13;i<18;i++)this.vor.da&=~(1<<i);      // dreht er sich genau im Treffer um, zählt die Trefferstelle
+M1.x=this.kanal(13,M1.x,q,T);M1.y=this.kanal(14,M1.y,q,T);O1.x=this.kanal(15,O1.x,q,T);O1.y=this.kanal(16,O1.y,q,T);w=this.kanal(17,w,q,T);
+  for(const[H,r]of[[M1,sh.r],[O1,sh.l]]){const dx=H.x-r.x,dy=H.y-r.y,d=Math.hypot(dx,dy);if(d>27){H.x=r.x+dx/d*27;H.y=r.y+dy/d*27}}
+  // Greift die hintere Hand vor den Körper? Mit Spielraum, damit es nicht flackert; den Wechsel selbst regelt ebenen.js
+  S.vorn=!!A&&O1.x>this.l+(this.vor.vorn?-1:4);if(!A&&!S.o[13]&&!S.o[14]&&!S.o[15]&&!S.o[16]&&!S.o[17])return null;return{m:M1,o:O1,a:w,front:S.vorn}}
+}
+function gelenk(r,z,l,b){const dx=z.x-r.x,dy=z.y-r.y,d=Math.hypot(dx,dy);if(d>=l*2-.2)return{x:(r.x+z.x)/2,y:(r.y+z.y)/2};const a=Math.atan2(dy,dx),q=Math.acos(kl(d/(2*l),-1,1));return{x:r.x+Math.cos(a+q*b)*l,y:r.y+Math.sin(a+q*b)*l}}
+
+// ══════ Wann bleibt das heutige Bild? ══════
+const SPERRE=['fallTimer','kneeTimer','netTimer','jumpTimer','dodgeTimer','kickTimer','postKickPose','shieldBashTimer','riseHold','wipeTimer','mercyTimer','sandKick','neckFinishTimer','stagger'],
+ FEST=['down','grabbedBy','rearFinish','finishPush','finisher','stowed','lift','lieWarp','draggedBy','pinnedBy','pierceContact','splitPiece','reach','armYankAt'],ZUSTAND=new Set(['fallen','crawl','rising','grabbed','reargrab','finishpush','mercy','celebrate','bandage','reload','charge','execute']);
+function gesperrt(a,c){const g=a.g;if(!g||g.dead||g.bisected||a.lion||a.rex||a.hahn||c.grounded||c.rising)return'fest';for(const k of FEST)if(a[k]!=null&&a[k]!==false&&a[k]!==0)return k;if(ZUSTAND.has(a.state))return a.state;for(const k of SPERRE)if(a[k]>0)return k;
+ if(a.technique==='groundFinish'&&a.wind>0||a.swingKind==='groundFinish'&&a.swing>0)return'groundFinish';return null}
+// Steht der Gegner näher, als die Haltungen gedacht sind, kommt der Körper weniger weit nach vorn und die Hüfte etwas zurück, sonst steckten die Köpfe ineinander. Getroffen wird trotzdem genau, das macht das Zielen
+const enger=(P,e)=>{if(!(e>0))return P;const q=1-.85*e,z=3.5*e,o=Object.assign({},P);if(P.l!==undefined)o.l=P.l>0?P.l*q-z:P.l-z;if(P.n>0)o.n=P.n*q;o.x=(P.x>0?P.x*q:P.x||0)-6*e;const d=(P.l||0)-(o.l||0);for(const k of['m','o'])if(P[k])o[k]=[P[k][0]-d,P[k][1]];for(const k of['r','f'])if(P[k])o[k]=[P[k][0]-5*e,P[k][1],P[k][2]];return o};
+const heil=(g,L)=>{for(const k of L){const p=g.body[k];if(p&&(p.missing||p.fracture))return false}return true},ARMR=['rs','rua','rfa','rh'],ARML=['ls','lua','lfa','lh'],BEINE=['lt','rt','lsh','rsh','lf','rf'];
+// RN: rennt er gerade im neuen Lauf, gehört ihm der ganze Körper
+const rennt=(a,w)=>{const B=window.AT3LAUF&&AT3LAUF.bild;if(!B||!B.hol||!(a.moveSpeed>1.5))return false;try{const q=B.hol(a,w);return!!q&&q.k>.05}catch(e){return false}};
+const spitze=w=>w.id==='fist'?0:(M.bladeSurface?.(w.id,w.item?.q||0,w.item)?.tip||({mace:32,hammer:33,club:30})[w.id]||30)*(w.id==='greatsword'?1.22:w.sprite===1?1.1:1);
+const fest=(a,k,v)=>{if(a[k]===v)return;if(Object.prototype.hasOwnProperty.call(a,k))a[k]=v;else if(v!==undefined)Object.defineProperty(a,k,{value:v,writable:true,configurable:true,enumerable:false})};
+
+// ══════ Der laufende Schlag: ab dem Ausholen, bis die nächste Bewegung kommt ══════
+function schlagVon(a,w,S,V,t){const nah=!w.ammo&&!['shoot','groundFinish','kick','shieldBash'].includes(a.wind>0?a.technique:a.swingKind),wi=a.wind>0&&nah,sw=a.swing>0&&nah,p=a.pendingStrike,R=TEMPO();let s=V.gut?V.schlag&&{...V.schlag}:null;
+ const neu=wi&&(!s||s.traf||s.phase!=='w'||a.wind>s.uhr+.02)||sw&&!wi&&(!s||s.traf&&s.phase==='s'&&a.swing>s.uhr+.02||s.traf&&s.phase==='aus');
+ let bis=null;if(wi){let T=.3;try{T=M.meleeTiming(a.g,w,a.technique).swing}catch(e){}bis=(a.wind+.55*T)/R}else if(sw&&p)bis=Math.max(0,p.left)/R;
+ if(neu&&bis!=null)s={nr:(s?s.nr:0)+1,art:wi?a.technique:a.swingKind,tT:t+bis,t0:t,gesamt:Math.max(.05,bis),traf:false,phase:'',uhr:0,stelle:null,wen:null};
+ if(!s)return null;
+ if(!s.traf){if(bis!=null){const d=t+bis-s.tT;if(Math.abs(d)>.034)s.tT+=d;else s.tT+=d*.15}else if(sw||s.phase==='s'){s.traf=true;s.tT=Math.min(s.tT,t)}else return null}      // Ausholen abgebrochen
+ if(p&&sw){s.stelle=p.ef&&p.ef.partId||s.stelle;s.wen=p.target&&p.target.id||p.target}
+ s.phase=wi?'w':sw?'s':'aus';s.uhr=wi?a.wind:sw?a.swing:0;s.bis=s.traf?0:Math.max(.001,s.tT-t);s.nach=s.traf?Math.max(0,t-s.tT):0;s.rest=sw?a.swing/R:0;return s.nach>3?null:s}
+function trefferVon(a,t){const L=TREFFER.get(a);if(!L)return null;const u=M.s.battle?.time||0;for(let i=L.length-1;i>=0;i--){const e=L[i],d=u-e.t;if(d>=-1e-6&&d<2.5)return Object.assign({},e,{seit:Math.max(0,d)})}return null}
+// Wo ist eine Stelle gerade gemalt? Beine kennt gangarten.js nur ungefähr (Mitte des Körpers), darum hier aus den gemerkten Gelenken
+function stelle(v,id){const q=/^[lr](t|sh|f)$/.test(id)&&v._vK&&v._anch&&v._anch[id];if(q){const m=v._vK;return{x:v.x+m.a*q.x+m.c*q.y+m.e,y:v.y+m.b*q.x+m.d*q.y+m.f}}return M.gait?.anchor?.(v,id)||M.contactAnchor?.(v,id)||null}
+const streu=(a,n)=>{const s=String(a.id);let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h=Math.imul(h^(n|0)+0x9e37,0x5bd1e995);h^=h>>>13;h=Math.imul(h,0x5bd1e995);return((h^h>>>15)>>>0)/4294967296};
+
+// ══════ Ein Bild vorbereiten, gerufen aus drawGladiatorBody. null = heutiges Bild ══════
+function bild(a,w,t,c){if(!reihe.length||!M.s.battle||!(t===t))return null;if(kampf!==M.s.battle){kampf=M.s.battle}
+ let B=MERK.get(a);if(!B)MERK.set(a,B=new Bild());
+ // Dasselbe Bild noch einmal gemalt: vom vorigen Bild aus neu rechnen. Zeitsprung (Wiederholung, lange nicht gemalt): neu anfangen
+ if(B.nun.t!==t){const V=B.vor;B.vor=B.nun;B.nun=V;const d=t-B.vor.t;if(!(d>0&&d<LUECKE))B.vor.gut=false}
+ const V=B.vor,S=B.nun;kopiere(S,V);S.t=t;S.gut=true;S.da=0;S.facing=c.facing;
+ const X=a.x+c.ox,Y=a.y+c.oy;
+ if(V.gut&&V.facing!==c.facing){for(const i of[1,2,3,4,6,13,15]){V.p[i]=-V.p[i];V.v[i]=-V.v[i]}V.p[17]=Math.PI-V.p[17];V.facing=c.facing;V.fuss={r:null,l:null};V.da&=~(63<<7);for(let i=0;i<KN;i++)V.q[i]='gedreht'}      // umgedreht: von der gespiegelten Haltung aus weiter
+ let an=a.a||0;if(V.gut&&V.ang!=null)an=V.ang+dreh(an-V.ang)*(1-Math.exp(-14*(t-V.t)));S.ang=an;S.geht=a.moveSpeed>(V.gut&&V.geht?6:16);
+ const co=Math.abs(Math.cos(an)),si=Math.sin(an);B.c={X,Y,VX:V.gut?V.X:X,VY:V.gut?V.Y:Y,sx:c.sx,sy:c.sy,fx:.55+.45*co,fy:.28*si*(1-co*.5),tief:si,hinten:c.back,spitze:0};S.X=X;S.Y=Y;
+ S.schlag=schlagVon(a,w,S,V,t);const sperre=gesperrt(a,c),lauf=!sperre&&rennt(a,w);
+ const z={a,w,t,seit:0,geht:S.geht,vor:Math.cos(an)*c.facing,tief:si,hinten:c.back,schlag:S.schlag,treffer:trefferVon(a,t),wurf:n=>streu(a,n),abstand:999,block:!!(M.blockContact?.ownsStrike?.(a)||M.blockContact?.planned?.(a)),arm:{r:heil(a.g,ARMR),l:heil(a.g,ARML)}};
+ {const g=a.target!=null&&M.s.battle.actors.find(x=>x.id===(a.target.id||a.target));if(g&&!g.down&&!(g.g&&g.g.dead)&&!(g.fallTimer>0))z.abstand=Math.hypot((g.x-a.x)/c.sx,(g.y-a.y)/c.sy*1.4)}
+ let D=null,P=null,li=false;if(sperre!=='fest'&&!lauf)for(const q of reihe){if(sperre&&!(q.trotz&&q.trotz.includes(sperre))||S.geht&&!q.lauf)continue;try{let g=q.gilt(z);if(g===false||g==null)continue;if(typeof g==='object'){li=!!g.links;g=g.key??1}else li=false;if(w.id==='fist'&&S.schlag&&(li?!z.arm.l&&z.arm.r:!z.arm.r&&z.arm.l))li=!li;/* gebrochener oder fehlender Arm: die andere Hand schlägt */const key=q.id+'|'+g+(li?'|l':'');z.seit=S.key===key?t-S.seit:0;const h=q.haltung(z);if(!h)continue;if(S.key!==key){S.key=key;S.seit=t}D=q;P=li?links(h):h;if(q.platz!==false)P=enger(P,sanft((PLATZ[1]-z.abstand)/(PLATZ[1]-PLATZ[0])));break}catch(e){aus[q.id]=e;console.error('FS3 Bewegung '+q.id+' abgeschaltet:',e);ordnen();return bild(a,w,t,c)}}
+ S.zug=D?D.id:null;if(!D)S.key=null;
+ const s=S.schlag,q=D?S.key:'alt',eile=s&&!s.traf?s.bis:0;B.eile=D?eile:0;B.T=Math.max(.03,Math.min(D&&D.weich||.16,eile>0&&D?Math.max(.05,eile*.75):9));
+ const body=D&&P,aR=z.arm.r,aL=z.arm.l,arm=body&&(P.m||P.o)&&(aR||aL)&&(!spitze(w)||(w.hand==='l'?aL:aR))&&!(z.block&&(w.id!=='fist'||M.usableShield?.(a)))/* Klinge oder Schild im Block: die Arme gehören block-contact.js */,bein=body&&P.r&&P.f&&!S.geht&&heil(a.g,BEINE)&&!(M.legImpairment&&(M.legImpairment(a.g,'l')>.5||M.legImpairment(a.g,'r')>.5));
+ B.K=body&&P.t!==undefined?{t:P.t,n:(P.n||0)*(.5+.5*co),x:(P.x||0)*(.4+.6*co),l:P.l||0,k:P.k||[0,0,0]}:null;B.A=arm?(aR&&aL?P:Object.assign({},P,{m:aR?P.m:undefined,o:aL?P.o:undefined})):null;B.B=bein?P:null;B.qk=B.K?q:'alt';B.qa=arm?q:'alt';B.qb=bein?q:'alt';B.koerper=!!B.K;B.dreh=0;
+ // Trefferstelle: dort, wo sie gerade gemalt ist. Vor dem Treffer wächst das Zielen, danach klebt die Faust noch kurz daran
+ B.Z=null;B.c.spitze=spitze(w);if(arm&&s&&D.ziel!==false&&s.stelle&&s.wen!=null){const v=M.s.battle.actors.find(x=>x.id===s.wen);let g=null;try{g=v&&stelle(v,s.stelle)}catch(e){}
+  const k=s.traf?1-sanft((s.nach-.04)/.13):sanft(1-(s.bis-.012)/Math.min(.13,s.gesamt*.5));if(g&&k>0){B.Z={x:g.x,y:g.y,k,links:li,dick:HALB[s.stelle]??5,tief:0};
+   // Reicht der Arm nicht, geht die Hüfte mit
+   if(B.K){const cc=Math.cos(B.K.n),ss=Math.sin(B.K.n),rx=B.K.l+(li?-9:9),ry=-49,gx=cc*rx-ss*ry+B.K.x,gy=ss*rx+cc*ry+B.K.t,dx=(g.x-X)/c.sx-gx,dy=(g.y-Y)/c.sy-gy,d=Math.hypot(dx,dy)-(B.c.spitze||B.Z.dick+FAUST-1.5),m=d-ARM+.5;if(m>0){const v=Math.min(13,m)*k,ux=Math.abs(dx/(Math.hypot(dx,dy)||1)),uy=Math.max(0,dy/(Math.hypot(dx,dy)||1));B.K.x+=v*.6*ux;B.K.l+=v*.4*ux+v*.35*uy;B.K.t+=v*.7*uy}else if(d<9){B.K.l-=Math.min(5,9-d)*k}}}}
+ // Weit auseinander stehende Füße: der Körper geht so tief, dass beide Beine reichen, statt einen Fuß nachzuziehen
+ if(B.K&&bein){const c1=Math.cos(B.K.n),s1=Math.sin(B.K.n);let t1=B.K.t;for(const[sd,hx,Q]of[['r',6,P.r],['l',-6,P.f]]){const F=V.gut&&V.fuss[sd],gx=F&&F.seit<0?(F.x-X)/c.sx:Q[0]*B.c.fx,gy=F&&F.seit<0?(F.y-Y)/c.sy:Q[1]+Q[0]*B.c.fy,d=Math.min(29,Math.abs(gx-c1*hx-30*s1-B.K.x));t1=Math.max(t1,Math.min(15,gy-Math.sqrt((BEIN-.3)*(BEIN-.3)-d*d)-s1*hx+30*c1))}B.K.t=t1}
+ const st=!!(arm&&s);fest(a,'fsHand',st&&li?'l':undefined);fest(a,'fsSchlag',st&&(!s.traf||s.nach<.16)||undefined);fest(a,'fsStoss',st&&(s.traf?s.nach<.05:s.bis<.03)||undefined);fest(a,'fsZiel',st&&s.stelle&&(!s.traf||s.nach<.3)?s.stelle:undefined);
+ B.ruht=!D&&V.gut&&V.q.every((x,i)=>x==='alt'&&!V.o[i]);return B}
+N.kern={zug,ohne,zuege,aus,bild,kurve,mische,links,federn,schlagzeit,stelle,RUHE,HALT,vergiss(){for(const b of M.s.battle?.actors||[])MERK.delete(b)},von:a=>MERK.get(a)};
+})();

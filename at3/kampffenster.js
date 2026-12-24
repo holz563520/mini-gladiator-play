@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='93d820a5';
+var BUILD='3450455c';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -89,6 +89,7 @@ var BUILD='93d820a5';
   if(n==='schild-art'){const h=document.createElement('script');h.async=false;h.src='../guertel-art.js?v='+V;document.body.appendChild(h);}/* GU2: Gürtel; fehlt die Datei, bleibt das braune Band */
   if(n==='injury-shots'){const h=document.createElement('script');h.async=false;h.src='../guertel-nah.js?v='+V;h.onerror=()=>console.warn('guertel-nah');document.body.appendChild(h);}/* GU5: Gürtel in den Nahaufnahmen */
   if(n==='koennen-spiel'&&FS(2)){const h=document.createElement('script');h.async=false;h.src='../natur/ebenen.js?v='+V;h.onerror=()=>console.warn('FS2');document.body.appendChild(h);}/* FS2: Drunter und drüber */
+  if(n==='koennen-spiel'&&FS(3)){const h=document.createElement('script');h.async=false;h.src='../natur/kern.js?v='+V;h.onerror=()=>console.warn('FS3');document.body.appendChild(h);}/* FS3: Bewegungskern */
   if(n==='koennen-spiel'){const h=document.createElement('script');h.async=false;h.src='kampfansturm.js?v='+V;document.body.appendChild(h);}/* Ansturm: Waffe schwingt nach hinten, Gebrüll; ?ansturm=0 */
   if(n==='koennen-spiel'&&!/[?&]ankunft=0(?![0-9])/.test(location.search)){const h=document.createElement('script');h.async=false;h.src='kampfankunft.js?v='+V;document.body.appendChild(h);}/* Schlag bei der Ankunft; ?ankunft=0 */}));
 
