@@ -94,5 +94,9 @@
 {"id":"dingo","name":"Dingo","q":2.7162162162162162,"skulls":3,"kg":18,"kraft":36},
 {"id":"carolinadog","name":"Carolina Dog","q":1.3783783783783787,"skulls":2,"kg":17,"kraft":30},
 {"id":"basenji","name":"Basenji","q":0.8243243243243245,"skulls":2,"kg":11,"kraft":22},
-{"id":"catahoula","name":"Catahoula Leopard Dog","q":3.6621621621621614,"skulls":4,"kg":34,"kraft":52}
+{"id":"catahoula","name":"Catahoula Leopard Dog","q":3.6621621621621614,"skulls":4,"kg":34,"kraft":52},
+{"id":"dachshund","name":"Dachshund","q":1.3918918918918914,"skulls":2,"kg":9,"kraft":16},
+{"id":"jackrussell","name":"Jack Russell Terrier","q":1.594594594594594,"skulls":2,"kg":7,"kraft":14},
+{"id":"jagdterrier","name":"Jagdterrier","q":2.8918918918918917,"skulls":3,"kg":9,"kraft":20},
+{"id":"pug","name":"Pug","q":-1,"skulls":1,"kg":8,"kraft":14}
 ]}

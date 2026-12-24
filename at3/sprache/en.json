@@ -444,6 +444,7 @@
   "tier.rasse.bordercollie": "Border Collie", "tier.rasse.cattledog": "Australian Cattle Dog", "tier.rasse.beauceron": "Beauceron", "tier.rasse.bouvier": "Bouvier des Flandres",
   "tier.rasse.xolo": "Xoloitzcuintli", "tier.rasse.poodle": "Standard Poodle", "tier.rasse.bobtail": "Old English Sheepdog", "tier.rasse.bergamasco": "Bergamasco",
   "tier.rasse.dingo": "Dingo", "tier.rasse.carolinadog": "Carolina Dog", "tier.rasse.basenji": "Basenji", "tier.rasse.catahoula": "Catahoula Leopard Dog",
+  "tier.rasse.dachshund": "Dachshund", "tier.rasse.jackrussell": "Jack Russell Terrier", "tier.rasse.jagdterrier": "Jagdterrier", "tier.rasse.pug": "Pug",
   "glad.kurz": "{a} years, {h} cm", "glad.talent": "talent {t}", "glad.werte": "Strength {s} · Stamina {a} · Agility {g} · Dexterity {d}",
   "glad.her1": "From {o} ({a}), born there too.", "glad.her2": "From {o} ({a}), born in {b}.",
   "glad.ort.dorf": "village", "glad.ort.stadt": "town", "glad.ort.hafen": "port", "glad.ort.schule": "school", "glad.ort.burg": "castle", "glad.ort.wildnis": "wilderness", "glad.ort.labor": "test pit",

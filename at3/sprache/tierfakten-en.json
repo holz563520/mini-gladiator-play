@@ -718,5 +718,25 @@
   {"t": "Webbed toes let it walk easily on swamp mud. You will find it standing beside you while you go down.", "q": "https://gardenandgun.com/an-ode-to-the-catahoula-leopard-dog-louisianas-swamp-pup"},
   {"t": "Often it has one eye of cracked blue glass and one of brown. One is for you. The other is for the way out.", "q": "https://be.chewy.com/behavior-breeds-catahoula-leopard-dog-breed/"},
   {"t": "Its speciality is wild boar. It has watched you eat and sees no reason to change jobs.", "q": "https://www.purina.com/dogs/dog-breeds/catahoula-leopard-dog"}
+ ]},
+ "hund.dachshund": {"fakten": [
+  {"t": "The name is German for badger dog. Nobody asked the badger. Nobody is going to ask you either.", "q": "https://www.akc.org/expert-advice/dog-breeds/dachshund-history-badger-dog-breed/"},
+  {"t": "Breeders call its jutting breastbone the prow. It comes in at shin height and it does not drop anchor.", "q": "https://www.akc.org/expert-advice/dog-breeds/dachshund-history-badger-dog-breed/"},
+  {"t": "Its bark is far too big for it, so hunters above ground could hear it below. Good. Somebody will know where you are.", "q": "https://www.purina.com/dogs/dog-breeds/dachshund"}
+ ]},
+ "hund.jackrussell": {"fakten": [
+  {"t": "The whole breed goes back to one terrier a parson got from his milkman in 1819. The milk round was never this lively again.", "q": "https://www.mentalfloss.com/article/67654/10-energetic-facts-about-jack-russell-terrier"},
+  {"t": "It can jump about five times its own height. Measure that against a wall. Now find your throat.", "q": "https://www.mentalfloss.com/article/67654/10-energetic-facts-about-jack-russell-terrier"},
+  {"t": "The first dog to visit both poles was one of these. It has already looked in the places you plan to hide.", "q": "https://www.smalldogplace.com/jack-russell-terrier-facts.html"}
+ ]},
+ "hund.jagdterrier": {"fakten": [
+  {"t": "One of the four dogs the breed began with was named Werewolf. People saw that and carried on.", "q": "https://nationalpurebreddogday.com/?p=22246"},
+  {"t": "It was started by hunters who walked out of the fox terrier club. The club kept the ribbons. They kept the teeth.", "q": "https://www.royalcanin.com/ca/en_ca/dogs/breeds/breed-library/jagd-terrier"},
+  {"t": "It distrusts strangers but seldom barks at them. You will have to work out the rest from the pain.", "q": "https://www.dogster.com/dog-breeds/jagdterrier/"}
+ ]},
+ "hund.pug": {"fakten": [
+  {"t": "Bred to warm the laps of Chinese emperors. The emperors are gone. It is still looking for something warm.", "q": "https://www.akc.org/expert-advice/lifestyle/things-you-didnt-know-about-the-pug/"},
+  {"t": "In 1572 a pug is said to have barked a Dutch prince awake before the killers reached his tent. You are not a prince.", "q": "https://www.akc.org/expert-advice/lifestyle/things-you-didnt-know-about-the-pug/"},
+  {"t": "Several pugs together are called a grumble. Several gladiators beaten by one are called a disgrace.", "q": "https://www.mentalfloss.com/animals/dogs/12-snuffly-facts-about-pugs"}
  ]}
 }
