@@ -173,11 +173,13 @@ function bau(o, M, B0, faktor) { let folge = null, folgeA = null, folgeN = null,
 
 /* ---------- Höhen und Sicht: zur Mitte höher, aber kein Haus verschwindet ganz hinter einem anderen ---------- */
 const TURM = { 'royal-palace': 84, governor: 60, senate: 58, temple: 82, theatre: 34, 'town-arena': 66, bathhouse: 40, barracks: 32, forum: 30, market: 14, aqueduct: 34, mill: 44, 'watch-house': 42, granary: 26, cemetery: 8, well: 8, shrine: 14, cistern: 6, palazzo: 46, villa: 24 };
-function sicht(P) { const { B, N, o } = P, H = new Float32Array(N * N), steil = ['palisade', 'stilts', 'style-09', 'fieldstone', 'pagoda'].includes(o.stil); // Steildächer zählen als Stockwerk, damit Tempel, Forum und Arena alles überragen
+// Arena und Bad sind je Baustil verschieden hoch (wahrzeichen.js): danach Schatten und wer dahinter verschwindet
+const HOEHE = { marble: [62, 34], mudbrick: [50, 26], palisade: [48, 26], fieldstone: [26, 24], pagoda: [40, 28], 'step-pyramid': [36, 28], tents: [42, 28], stilts: [40, 26], 'style-09': [27, 20], 'style-10': [52, 36], 'style-11': [25, 28], 'style-12': [36, 30] };
+function sicht(P) { const { B, N, o } = P, H = new Float32Array(N * N), eigen = HOEHE[o.stil] || [66, 40], hoch = l => l === 'town-arena' ? eigen[0] : l === 'bathhouse' ? eigen[1] : TURM[l], steil = ['palisade', 'stilts', 'style-09', 'fieldstone', 'pagoda'].includes(o.stil); // Steildächer zählen als Stockwerk, damit Tempel, Forum und Arena alles überragen
   for (const b of B) { const cx = b.i + b.w / 2, cy = b.j + b.h / 2, m = P.aussen(cx, cy), r = hash(b.nr, o.seed), l = b.id; let s = 1;
     if (l === 'tenement') s = Math.round(4.6 - 1.9 * m + (r - .5) * 1.6); else if (l === 'townhouse') s = Math.round(3.4 - 1.7 * m + (r - .5) * 1.4); else if (l === 'domus') s = Math.round(2.3 - .9 * m + (r - .5)); else if (l === 'cottage') s = r < .22 ? 2 : 1; else if (l === 'shack') s = 1; else if (b.lage === 'umland') s = 1; else s = Math.round(2.3 - .8 * m + (r - .5) * 1.1);
     if (l === 'tenement') s = Math.max(2, Math.min(steil ? 3 : 4, s)); else s = Math.max(1, Math.min(3, s)); if (l === 'villa') s = steil ? 1 : Math.min(2, s); if (P.g <= 3) s = Math.min(2, s); b.stock = s; b.plus = s > 3 ? 0 : Math.floor(hash(b.nr, 9) * 4); b.m = m;
-    b.hoch = b.lage === 'umland' ? 11 : TURM[l] || (l === 'shack' ? 8 : 3 + s * STOCK + b.plus + 7) }
+    b.hoch = b.lage === 'umland' ? 11 : hoch(l) || (l === 'shack' ? 8 : 3 + s * STOCK + b.plus + 7) }
   const legen = b => { for (let y = b.j; y < b.j + b.h; y++) for (let x = b.i; x < b.i + b.w; x++) H[y * N + x] = b.hoch };
   B.forEach(legen); P.H = H;
   // Blick zum Betrachter: gleicher Bildpunkt liegt je Feld (1, 1) um 16 höher
@@ -203,6 +205,7 @@ function feld(P) { const Q = P.sicht, fl = (Q.u1 - Q.u0) * (Q.v1 - Q.v0) / 8, z 
 /* ---------- Spielplan (SD5a): derselbe Plan im alten Format, zum Laufen statt zum Malen ---------- */
 // Feld (i, j) des Spielplans = Planfeld (i + ab, j + ab); Mitte W/2 = Ortspunkt, 1 Feld = 1 Weltfeld wie ortsbild.js lage(). Jedes Haus: bauten[nr − 1] mit genau einer Tür an einem
 // Weg, der zum Forum führt; hinein und hinaus geht es nur dort (ortssperre.js). Forum und Markt sind begehbare Plätze, am Brunnen steht man davor. Neutral gegen P: ändert nichts am Plan
+const FORUMECKE = { 'step-pyramid': 4, tents: 4, 'style-11': 4 }; // so viele Felder breit steht der große Bau in der hinteren Ecke
 const OFFEN = { forum: 1, market: 1, well: 1 }, SEITEN = [[0, 1], [1, 0], [0, -1], [-1, 0]], ZEICHEN_F = { [T.HAUPT]: 's', [T.GASSE]: 's', [T.PLATZ]: 'o', [T.KAI]: 'q', [T.FELDWEG]: 'h', [T.FELS]: 'x' };
 // Tür: ein Feld am Rand des Hauses und die Richtung hinaus. Am liebsten zum Betrachter (unten im Bild), an der größten Straße, in der Mitte der Wand
 function tuer(P, b) { const { F, N, erreicht } = P; let best = 1e9, t = null; SEITEN.forEach(([x, y], s) => { const l = x ? b.h : b.w; for (let q = 0; q < l; q++) { const i = x ? (x > 0 ? b.i + b.w - 1 : b.i) : b.i + q, j = y ? (y > 0 ? b.j + b.h - 1 : b.j) : b.j + q, k = (j + y) * N + i + x; if (!erreicht[k] || !WEG[F[k]]) continue; const f = F[k], v = (s > 1 ? 4 : s * .5) + (f === T.HAUPT || f === T.PLATZ ? 0 : f === T.BRUECKE ? 6 : 1) + Math.abs(q - (l - 1) / 2) * .3; if (v < best) { best = v; t = [i, j, x, y] } } }); return t }
@@ -227,11 +230,11 @@ function spielplan(P) { const { F, N, C, B, erreicht, o, M } = P, { h, E, tueren
     if (f === T.WALL) { wehr.k.push(y * W + x); wehr.f += 'm000' } else if (M.mauer && WEG[f] && E[k] && P.tore.some(t => Math.hypot(i + .5 - t.i, j + .5 - t.j) < 3) && [1, -1, N, -N].some(d => F[k + d] === T.WALL || F[k + 2 * d] === T.WALL)) { wehr.k.push(y * W + x); wehr.f += 't000' } }
   // Bäume und Denkmäler stehen im Weg (nie auf einer Straße)
   for (const b of P.baeume) { const i = Math.floor(b.i), j = Math.floor(b.j); if (i >= ab && j >= ab && i < ab + W && j < ab + W && !WEG[F[j * N + i]] && !P.WEM[j * N + i] && F[j * N + i] !== T.WASSER && nah[j * N + i] <= 15) Z[k1(i, j)] = 'x' } for (const m of P.monumente) for (let y = 0; y < m.w; y++) for (let x = 0; x < m.w; x++) Z[k1(m.i + x, m.j + y)] = 'x';
-  const bauten = [], dinge = [], ding = (b, i, j) => dinge.push({ id: b.id, rolle: b.id, i: i - ab, j: j - ab, nr: b.nr });
+  const ecke = FORUMECKE[o.stil] || 2, bauten = [], dinge = [], ding = (b, i, j) => dinge.push({ id: b.id, rolle: b.id, i: i - ab, j: j - ab, nr: b.nr });
   B.forEach((b, n) => { const t = tueren[n], vor = t && [t[0] + t[2], t[1] + t[3]]; if (!OFFEN[b.id] || !t) { bauten.push({ rolle: b.id === 'shack' ? 'shack' : b.haupt === 'households' ? 'house' : 'bau', id: b.id, nr: b.nr, q: b.q, i: b.i - ab, j: b.j - ab, w: b.w, h: b.h, g: b.stock, tuer: t ? [t[0] - ab, t[1] - ab, t[2], t[3]] : null }); return }
     if (b.id === 'well') { Z[k1(b.i, b.j)] = 'x'; ding(b, vor[0], vor[1]); return }
-    // Forum: Säulenhallen hinten und links (gewerbe.js), sonst frei. Markt: Budenreihen, dazwischen frei
-    const zu = (x, y) => b.id === 'forum' ? x < 2 || y < 2 : y % 2 === 0 && y < b.h - 1, frei = []; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { Z[k1(b.i + x, b.j + y)] = zu(x, y) ? 'x' : 'm'; if (!zu(x, y)) frei.push([b.i + x, b.j + y]) }
+    // Forum: Bauten in den hinteren zwei Reihen und der hinteren Ecke, etwas in der Mitte (wahrzeichen.js), sonst frei. Markt: Budenreihen, dazwischen frei
+    const zu = (x, y) => b.id === 'forum' ? x < 2 || y < 2 || x < ecke && y < ecke || x === b.w >> 1 && y === b.h >> 1 : y % 2 === 0 && y < b.h - 1, frei = []; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { Z[k1(b.i + x, b.j + y)] = zu(x, y) ? 'x' : 'm'; if (!zu(x, y)) frei.push([b.i + x, b.j + y]) }
     // Treffpunkt: freies Feld nahe der Mitte, das von einem Weg aus zu erreichen ist
     const da = new Set(), st = frei.filter(([i, j]) => SEITEN.some(([x, y]) => erreicht[(j + y) * N + i + x])); st.forEach(e => da.add(e[1] * N + e[0])); for (let c = 0; c < st.length; c++) for (const [x, y] of SEITEN) { const i = st[c][0] + x, j = st[c][1] + y; if (!da.has(j * N + i) && frei.some(e => e[0] === i && e[1] === j)) { da.add(j * N + i); st.push([i, j]) } }
     const mi = b.i + b.w / 2, mj = b.j + b.h / 2; st.sort((p, q) => Math.hypot(p[0] + .5 - mi, p[1] + .5 - mj) - Math.hypot(q[0] + .5 - mi, q[1] + .5 - mj) || p[1] - q[1] || p[0] - q[0]); ding(b, ...(st[0] || vor)) });

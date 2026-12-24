@@ -16,6 +16,8 @@ ST.DATEIEN = [
   'maler.js',    // Flächen, Licht, Schatten, Reihenfolge des Malens
   'beiwerk.js',  // Fässer, Schilder, Fahnen, Denkmäler, Schiffe, Rauch (SD3)
   'gewerbe.js',  // Gebäudearten, öffentliche Bauten, Werkstätten (SD3)
+  'wahrzeichen2.js', // Forum, Bad und Arena je Baustil, zweite Hälfte (vor wahrzeichen.js)
+  'wahrzeichen.js',  // Forum, Bad und Arena je Baustil, dazu das Werkzeug dafür
   'wohnen.js',   // Grundrisse der Wohnhäuser, je Baustil ersetzbar (SD1a bis SD1c)
   ...ST.BAUSTILE.map(s => 'stil/' + s + '.js'), // Haus, Tempel, Turmdach je Baustil (SD1a bis SD1c)
   'speicher.js'  // Auftrag, Drucken, Merken, PNG, Ersatzplan (SD4)

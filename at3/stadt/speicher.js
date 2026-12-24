@@ -12,7 +12,7 @@ if (typeof importScripts === 'function' && !self.AT3STADT) { const Q = self.loca
 'use strict';
 // FASSUNG erhöhen, sobald sich nach dem Einbau (SD5b) am Aussehen etwas ändert, sonst zeigt das Gerät alte Bilder; alte Fassungen werden beim nächsten Ablegen gelöscht.
 // FORMAT = Aufbau der abgelegten Daten. GRENZE = Obergrenze des Speichers in Byte, RUHE = Druckkern endet nach so vielen ms ohne Arbeit (Vorschläge, Regel 11)
-const FASSUNG = 2, FORMAT = 4, VORSATZ = FORMAT + '.' + FASSUNG + '|', RUHE = 30000, { T, RGBA, HEX } = ST; ST.GRENZE = 24e6;
+const FASSUNG = 3, FORMAT = 4, VORSATZ = FORMAT + '.' + FASSUNG + '|', RUHE = 30000, { T, RGBA, HEX } = ST; ST.GRENZE = 24e6;
 
 /* ---------- Auftrag ---------- */
 // e = Ort (k, seed, zelle, g, stufen, leit [[id, n]], biom, boden, stil, fluss, kueste, huegel), x = Wünsche (boden, stil, wuchs in Zehnteln, felder, punkte)

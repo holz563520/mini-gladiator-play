@@ -138,7 +138,7 @@ function wunsch(A,p,B,q){const a=info(A),b=info(B),d=B.ding||A.ding?A.y-B.y:(A.y
 let GEMERKT=new Map(),NEU=new Map();const RUECKEN=new Map();
 const teileVon=F=>F.reihe||(F.reihe=Object.values(F.teile).filter(T=>T.op.length).sort((s,t)=>(F.back?HINTEN:VORN)[s.n]-(F.back?HINTEN:VORN)[t.n]));
 // Alle Teile einer Gruppe in eine Reihe. Zwischen Figuren gelten nur Paare, die sich berühren. In der Figur steht die Folge fest, zwischen Figuren sagt sie wunsch() und danach das Gedächtnis.
-// Widersprechen sich drei Paare im Kreis, gibt das leichteste nach: neuer Wunsch 1, Tiefe zwischen Nichtgegnern 5, zustoßende Hand 8, gemerkt 10, in der Figur 1000 (gibt nie nach)
+// Widersprechen sich drei Paare im Kreis, gibt das leichteste nach: neuer Wunsch 1 (FS20: schlagender hinterer Arm gegen ruhende Hand 0,5), Tiefe zwischen Nichtgegnern 5, zustoßende Hand 8, gemerkt 10, in der Figur 1000 (gibt nie nach)
 const KOPF={kopf:1,armN:1,vorn:1};
 // FS41: Die Ringseile kommen erst danach dazwischen. So bleibt die Folge der Kämpfer genau dieselbe wie ohne Ring. Jedes Stück Seil liegt über allem, was weiter hinten steht, und unter allem, was weiter vorn steht,
 // soweit es sich berührt. Geht beides zugleich nicht, gibt die Hand nach, die zum Gegner hinüberreicht: sie ist dort in dessen Tiefe
@@ -154,12 +154,14 @@ function folge(L){const Z=N.eb.zahl;for(const F of L)if(!F.ding){F.gedreht=RUECK
  const R=L.map(teileVon),aus=[],alle=[];
  for(const r of R)for(const T of r)if(T.n==='boden')aus.push(T);
  const ord=L.map((F,i)=>i).sort((a,b)=>L[a].y-L[b].y||a-b);for(const i of ord)for(const T of R[i])if(T.n!=='boden'){T.unter=[];T.da=false;alle.push(T)}
- for(const r of R)for(let i=0;i<r.length;i++)if(r[i].n!=='boden')for(let j=i+1;j<r.length;j++)r[j].unter.push(r[i],1000,null,0);
+ for(const r of R)for(let i=0;i<r.length;i++)if(r[i].n!=='boden')for(let j=i+1;j<r.length;j++)if(!(r[i].n==='foreF'&&r[j].n==='kopf'&&r[i].F.a.fsHand==='l'&&!beruehrt(r[i],r[j]))/* FS20: schlägt die hintere Hand und liegt sie nicht am eigenen Kopf, darf die Klinge des Gegners dazwischen liegen: über dem Kopf, unter der Schlaghand */)r[j].unter.push(r[i],1000,null,0);
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],ia=info(A),ib=info(B),fl=ia&&ib&&ia.liegt!==ib.liegt;for(const S of R[i])for(const T of R[j]){if(S.n==='boden'||T.n==='boden')continue;
    const ding=A.ding||B.ding;if(!ding&&!beruehrt(S,T))continue;let w=wunsch(A,S.n,B,T.n);
    if(!ding){const h=A.a.id<B.a.id,k=h?A.a.id+'|'+B.a.id+'|'+S.n+'|'+T.n:B.a.id+'|'+A.a.id+'|'+T.n+'|'+S.n,v=h?1:-1,g=A.gedreht||B.gedreht?undefined/* wer sich vom Betrachter weg- oder zu ihm hindreht, wird ganz neu gemalt und neu einsortiert */:GEMERKT.get(k);let gw=g!==undefined||fl?10:ia.gegen===B.a.id||ib.gegen===A.a.id?1:5;const sa=ia.stoss&&ia.gegen===B.a.id,sb=ib.stoss&&ib.gegen===A.a.id;if(sa&&ia.schlag===S.n&&w>0||sb&&ib.schlag===T.n&&w<0)gw=Math.max(gw,8);if(g!==undefined&&!fl/* wer hinfällt, kommt sofort nach unten und bleibt dort, bis er sich gelöst hat */&&g*v!==w){
      // Zweite Ausnahme: im Augenblick des Stoßes kommt die schlagende Hand vor die Stelle, die sie trifft. Trifft sie den Kopf, ordnet sich der ganze Kopf neu (er fliegt ohnehin zur Seite)
      if(sa&&(ia.schlag===S.n&&w>0||(ia.oben||ia.arm)&&KOPF[T.n])||sb&&(ib.schlag===T.n&&w<0||(ib.oben||ib.arm)&&KOPF[S.n])){gw=8;if(Z)Z.stoss++}else{if(Z)Z.wartet++;w=g*v}}
+    // FS20: schlägt der hintere Arm (Linkshänder), liegt er hinter dem eigenen Körper. Mit der ruhenden Hand des Gegners streitet er sich dann nicht: sonst zöge er den eigenen Kopf mit über dessen Klinge
+    if(ia.schlag==='armF'&&S.n==='armF'&&w>0&&T.n==='armN'&&ib.schlag!=='armN'&&ia.zielArm!=='armN'||ib.schlag==='armF'&&T.n==='armF'&&w<0&&S.n==='armN'&&ia.schlag!=='armN'&&ib.zielArm!=='armN')gw=.5;
     NEU.set(k,w*v);(w>0?S:T).unter.push(w>0?T:S,gw,k,w*v);continue}
    (w>0?S:T).unter.push(w>0?T:S,1,null,0)}}
  // Der Reihe nach das Nächste nehmen, unter dem alles schon liegt. Geht nichts mehr, steckt ein Kreis darin: ihn suchen und genau seine leichteste Kante lösen
