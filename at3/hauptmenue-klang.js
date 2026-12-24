@@ -7,7 +7,7 @@
 // · ende(): binnen 0,25 s still, alle Quellen angehalten, Klänge und Anmeldungen weg. Den Tonkanal schließt hauptmenue.js.
 // Notausschalter ?hmklang=0. Prüfen: _.schreibe(uhr) spielt nichts, sondern schreibt mit; _.nachspielen(…) rechnet daraus genau diesen Ton.
 (function(root){'use strict';
-var ABSTAND=11,DECKE=-25,LUECKE=.6,HOECHSTENS=16,ORDNER='hauptmenue/',V='687e3d14';
+var ABSTAND=11,DECKE=-25,LUECKE=.6,HOECHSTENS=16,ORDNER='hauptmenue/',V='659f319f';
 var D=null,BUF={},LADT={},ctx=null,MO=null,AUS=false,VOL=0,LOG=null,UHR=null,DUCK=-1,Z=null,M={gespielt:{},ausgelassen:0,bytes:0,ms:0,max:0,n:0,fehler:'',laufend:0};
 var P=null,ENDEN=[],SPAETER=[];
 function zeit(){return UHR?UHR():ctx?ctx.currentTime:0}

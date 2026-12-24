@@ -5,7 +5,7 @@
 //   auftrag({id, seed, form, kader, per, platz, worte}) → dasselbe mit eigener Form · platz(ort, {seed, uhr, bytes}) → Beschreibung des Schauplatzes aus bossquest.ort() · pruefe(form, kader) → '' oder Grund
 //   oeffne(auftrag, {v, pause, weiter}) → ansehen · nur(auftrag, v) → „nur Ergebnis“ · befehl(auftrag, erg, {q, k, tag}) → Daten für kern.befehl('bqErgebnis', …)
 // Kampfform (Schnittstelle im Fahrplan): {wir:{min,max,muss,ohne}, sie:[{boss:id}|{bande:n,…}|{eigen:pid}], art:'duell'|'gruppe'|'wellen'|'faust', welle:[…], schutz:[pid], schonen:[pid], zustand:{rasend,gift,angebissen,gefesselt:[pid]}}
-//   sie: {boss:id, basis} mit freiwillig eigenem Grundwert (daten/bossquest.json, sonst der seiner Stufe) · bande:n mit freiwillig {stufe 0–5 (Kampfkraft wie Berüchtigte mit so vielen Totenköpfen), namen:[…], waffen:[def], schild:0|1, schwer:0|1}. Dazu {gast:{name,g}} für fertige Kämpfer (z. B. aus betriebe.gegner). · welle = Kopfzahl je Welle in der Reihenfolge von sie, z. B. [3,2]
+//   sie: {boss:id, basis} mit freiwillig eigenem Grundwert (daten/bossquest.json, sonst der seiner Stufe) · bande:n mit freiwillig {stufe 0–5 (Kampfkraft wie Berüchtigte mit so vielen Totenköpfen), namen:[…], waffen:[def], schild:0|1, schwer:0|1, figuren:[je Mann null oder {g:{height, weight, sex …}, mal:{Wert: Faktor}, koerper: Faktor, waffe:'Name'}] (BO12)}. Dazu {gast:{name,g}} für fertige Kämpfer (z. B. aus betriebe.gegner). · welle = Kopfzahl je Welle in der Reihenfolge von sie, z. B. [3,2]
 //   zustand.rasend, .gift, .angebissen: 1 = der Boss (gift:'alle' = alle Gegner), sonst Kennung aus sie wie 'boss:wirtin' · gefesselt = eigene Leute, zusätzlich zum Trupp, mitten unter den Gegnern · karawane:{wagen, ochsen:[{sorte,name}]} = Kampf auf der Straße
 //   art faust: Alle kämpfen mit leeren Händen und ohne Rüstung, niemand stirbt daran. Kommt danach eine Welle mit Boss, hebt jeder seine Waffe wieder auf; ab da gelten die gewöhnlichen Regeln (nur Rüstung zieht keiner mehr an).
 // Regeln: eine Schlacht, kein Neubeginn zwischen den Wellen: Wunden, Puste und Tote bleiben. Kein Urteil der Menge, wer liegt, lebt. schutz und schonen setzen g.lebt3 nur auf der Kopie im Kampf und nehmen es im Ergebnis IMMER wieder weg;
@@ -19,7 +19,7 @@
 var D=G.document,Q=G.location&&G.location.search||'',NODE=typeof module!=='undefined'&&!!module.exports&&!D;
 var A={VERSION:1,an:!/[?&]bo(4a)?=0(?![0-9])/.test(Q)};
 var Z={haerter:1.15,decke:.75,gift:2.2,giftMax:9,biss:{lsh:30,rsh:30,lfa:25,rfa:20},bissBlut:88,bissBlutet:1.2,frei:95,block:[150,105],pause:.9};
-var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'687e3d14',LADT={},DATEN={},TX=null;
+var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'659f319f',LADT={},DATEN={},TX=null;
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
@@ -50,6 +50,8 @@ function bandit(w,nr,key,seed){var s=w.stufe==null?1:kl(w.stufe,0,5),T=DATEN['da
  g.id=key;g.role=/^(bow|crossbow)$/.test(def)?'Fernkämpfer':'Soldat';for(k in g.stats)g.stats[k]=kl(Math.round(basis+hash(key+':'+seed+':'+k)%11-5),5,95);for(k in g.body){var b=g.body[k];b.strength=b.agility=b.robust=T.koerper-8}for(k in g.moves)g.moves[k]=Math.max(0,T.zuege-8);
  if(def)g.mastery[def]=T.kunst-8;
  g.enemyGear={weapon:def?stueck(key,'weapon',def,q,'w'):null,secondary:null,shield:w.schild&&!/^(spear|trident|long|greatsword|hammer|bow|crossbow)$/.test(def)?stueck(key,'shield','smallshield',q,'s'):null,armor:{}};if(w.schwer)['chestplate','helm'].forEach(function(n){g.enemyGear.armor[n]=stueck(key,'armor',n,q,n,'leather')});
+ var F=liste(w.figuren)[nr];if(F){for(k in F.g||{})g[k]=k==='appearance'?Object.assign(g[k]||{},kopie(F.g[k])):kopie(F.g[k]);for(k in F.mal||{})if(g.stats[k]!=null)g.stats[k]=kl(Math.round(g.stats[k]*F.mal[k]),5,95);if(F.koerper)for(k in g.body)g.body[k].strength=kl(Math.round(g.body[k].strength*F.koerper),5,95);
+  if(F.waffe&&g.enemyGear.weapon)g.enemyGear.weapon.story={acquired:0,owners:[],owner:null,fights:0,wins:0,kills:0,stage:0,name:F.waffe,events:[],vor:0}}
  return{id:key,name:name,art:'human',herkunft:{art:'stadt',ortId:0,name:'?'},geburtsort:{ortId:0,name:'?'},g:g}}
 function eigener(e){var h=e.her&&e.her.name&&e.her.ortId!=null?e.her:{art:'schule',ortId:0,name:'The Ludus'},b=e.geb&&e.geb.name&&e.geb.ortId!=null?e.geb:{ortId:h.ortId,name:h.name};return{id:String(e.g.id),name:e.g.name,art:'human',herkunft:{art:h.art||'stadt',ortId:h.ortId,name:h.name},geburtsort:b,g:kopie(e.g)}}
 // '' = passt, sonst Grund in einem Wort (englisch, für die Oberfläche): art, animals, few, many, must, not, own, wave, tied

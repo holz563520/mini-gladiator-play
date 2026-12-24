@@ -1,0 +1,527 @@
+{
+ "_info": "BO12 Berta the Innkeeper, nach dem Muster zahnlos-en.json. Berta nennt jeden love und setzt alles auf die Rechnung. brief.posten und summe = die Rechnung als Tabelle. heim = der Betrunkene des Tages (buch, bericht; ...Fest = ein Geschuetzter, der trotzdem trainiert), lieder = was er am Tor singt, schild = das Wirtshausschild No Refunds am Spielfeld (bossquest/schenke.js). Kein fester Ort in den Texten. Platzhalter: {mann}, {zwei}, {tage}, {name}, {n}, {gold}. Vorschlaege (Regel 11).",
+ "kontakt": "{mann} and {zwei} came home singing last night. This morning a bill came after them. It is taller than {zwei}.",
+ "kontaktWieder": "Somebody is knocking with something heavy. She calls through the gate that the door is on your bill as well.",
+ "brief": {
+  "titel": "The bill",
+  "von": "For the owner of the two singers",
+  "siegel": "krug",
+  "zeilen": [
+   "Itemised, love. I don't cheat. I count."
+  ],
+  "posten": [
+   [
+    "Beer, eleven",
+    "22"
+   ],
+   [
+    "Chairs, four",
+    "16"
+   ],
+   [
+    "Window, one",
+    "9"
+   ],
+   [
+    "The song",
+    "5"
+   ],
+   [
+    "The second verse",
+    "50"
+   ],
+   [
+    "My good opinion",
+    "sold out"
+   ],
+   [
+    "One tenth of your debt",
+    "1,000"
+   ]
+  ],
+  "summe": [
+   "Total, love",
+   "1,102"
+  ],
+  "gruss": "Come and pay. Bring everyone.",
+  "name": "Berta, Innkeeper",
+  "ps": "P.S. I like a full house. The last man who came alone is still here. He is the coat stand.",
+  "knopf": "Pay a visit",
+  "nochmal": "The bill"
+ },
+ "auftritt": [
+  "So you're the one they belong to. They drank like orphans, love. I had to look twice.",
+  "I bought a tenth of your debt off a man called Clawback. He didn't finish his soup. I put that on your bill too.",
+  "Until it's paid, one of yours comes home drunk every night. He won't be training the day after. He won't be doing much the day after.",
+  "You have {tage}. Weapons stay at the door. I am the door."
+ ],
+ "wieder": [
+  "Back again, love? Your seats are still warm. We never got the stain out of one.",
+  "Same bill, new chairs. The chairs are on it. You have {tage}.",
+  "I kept your teeth behind the bar. People ask about them. It's good for business."
+ ],
+ "warnung": [
+  "Every evening",
+  "one drunk",
+  "who skips training"
+ ],
+ "wege": {
+  "regulars": {
+   "name": "Thin out the regulars",
+   "bild": "hart",
+   "bringt": "25 gold each, and they miss the brawl.",
+   "kostet": "One a night. The fallen in the brawl: up to 10 days in bed.",
+   "schritte": {
+    "beer": "Stop the beer cart",
+    "tom": "Long Tom, walking home",
+    "kegg": "Widow Kegg, walking home",
+    "bert": "Quiet Bert, walking home"
+   },
+   "zu": {
+    "tom": "Long Tom got home. He had to duck.",
+    "kegg": "Widow Kegg got home. So did the jug.",
+    "bert": "Quiet Bert got home. He had one more."
+   },
+   "kampf": "A fistfight with whoever is left, then Berta"
+  },
+  "barrel": {
+   "name": "Swap the last barrel",
+   "bild": "tausch",
+   "bringt": "No brawl. A duel. Then a very good morning for all your men.",
+   "kostet": "One man alone against Berta and her axes.",
+   "schritte": {
+    "beer": "Stop the beer cart",
+    "swap": "Water for beer, at night"
+   },
+   "kampf": "One on one with Berta"
+  },
+  "straight": {
+   "name": "In through the door",
+   "bild": "kampf",
+   "bringt": "You keep the inn sign.",
+   "kostet": "Fists, then Berta. The fallen: up to 10 days in bed.",
+   "schritte": {
+    "beer": "Stop the beer cart"
+   },
+   "kampf": "A fistfight, then Berta"
+  }
+ },
+ "kampfzeile": {
+  "faust5": "Five against five, bare fists. Then Berta, with axes.",
+  "faust4": "Four against four, bare fists. Then Berta, with axes.",
+  "faust3": "Three against three, bare fists. Then Berta, with axes.",
+  "faust2": "Two against two, bare fists. Then Berta, with axes.",
+  "faust5Zorn": "Five against five, then Berta in a rage: hits 15% harder, guards 25% worse.",
+  "faust4Zorn": "Four against four, then Berta in a rage: hits 15% harder, guards 25% worse.",
+  "faust3Zorn": "Three against three, then Berta in a rage: hits 15% harder, guards 25% worse.",
+  "faust2Zorn": "Two against two, then Berta in a rage: hits 15% harder, guards 25% worse.",
+  "duell": "One on one with Berta. Nobody else is thirsty.",
+  "duellZorn": "One on one. She hits 15% harder and guards 25% worse."
+ },
+ "folge": {
+  "sieg": "Fine. On the house. Don't get used to it, love.",
+  "kerker": "She was already in your cells, charging the rats for the straw. The paper was in her apron.",
+  "verloren": "That's four more chairs, love. I'll add them at the bottom. There is always room at the bottom.",
+  "frist": "Nobody came. I had the good candles out and everything. That's on the bill.",
+  "yield": "Very sensible, love. Mind the step. Everyone minds it once."
+ },
+ "allgemein": {
+  "frist": "left to pay her",
+  "eilig": "{name} is still waiting. She has started charging for it.",
+  "folge.zu": "She can wait",
+  "warte.bald": "She may come any morning",
+  "ruf.kurz": "She comes at once",
+  "grund.off": "She cannot be found right now.",
+  "grund.soon": "She is on the road to your cells.",
+  "rettung.yield.text": "The house wins this one. She leaves for {n} days.",
+  "tafel.offen": "{name} wants her money. {zeit} left."
+ },
+ "zugabe": {
+  "regulars": "{n} slates at the inn have been wiped clean. The names are still in there, underneath.",
+  "regulars.eins": "One slate at the inn has been wiped clean. The other two look nervous.",
+  "regulars.leer": "You left all three regulars alone until the end. They said it was the nicest thing anyone had ever done to them. Then they passed out.",
+  "barrel": "Berta's Barrel is yours, the real one. All your men are in the best mood they can manage. The morning after is not included.",
+  "straight": "You carried out the inn sign. It says No Refunds. It now hangs at your place, where it is even truer."
+ },
+ "extra": {
+  "bruch": "{name} met a chair. {n} days in bed.",
+  "runde": "You bought a round. Someone put {name} back together with it. No days in bed."
+ },
+ "zettel": "Sir Pell will challenge you. Be kind. He had a horse once. It was a donkey.",
+ "heim": {
+  "buch": [
+   "{name} came home singing last night. No training for him today.",
+   "{name} is lying down and has asked the ceiling to stop. No training today.",
+   "{name} greeted the gatepost by name. No training for him today."
+  ],
+  "buchFest": [
+   "{name} came home singing and trains anyway. The dummies are winning."
+  ],
+  "bericht": [
+   "{name} came home from Berta's, singing. He skips training today.",
+   "{name} came home from Berta's with somebody else's hat. He skips training today.",
+   "{name} came home from Berta's and lost an argument with the stairs. He skips training today."
+  ],
+  "berichtFest": [
+   "{name} came home from Berta's, singing. He trains anyway, with his eyes closed."
+  ],
+  "lieder": [
+   "Oh, the widow had a cellar, and the cellar had a door …",
+   "I'm not drunk. The gate moved.",
+   "… and nobody came up agaaain!",
+   "Shh. If I'm quiet, I'm not here.",
+   "She's a lovely woman. She threw an axe at me. Lovely.",
+   "I only had one. It was a barrel."
+  ],
+  "name": "Home from Berta's"
+ },
+ "schild": [
+  "No Refunds. It has never been wrong.",
+  "It used to hang over a bar. Now it hangs over your business model.",
+  "A widow asked about her deposit. You pointed at the sign.",
+  "Three axe marks and one tooth. The tooth is not for sale."
+ ],
+ "gang": {
+  "schritt": {
+   "beer": {
+    "titel": "The beer cart",
+    "satz": "As long as the beer flows, nobody in that inn ever stands up. The cart comes once a day: three barrels, two drivers, one ox. The ox is sober.",
+    "gegner": "Foam Hatty and Spillage Sam",
+    "los": "Stop the cart",
+    "wahl": {
+     "rob": [
+      "Rob them",
+      "{gold} gold for the barrels. The drivers walk home."
+     ],
+     "kill": [
+      "Kill them",
+      "{gold} gold, barrels and purses. Berta fights in a rage. Someone writes it down."
+     ]
+    },
+    "worte": {
+     "titel": "The beer cart",
+     "laedt": "Something is sloshing up the road …",
+     "gegner": {
+      "wachen": "The drivers",
+      "alle": "The rest"
+     },
+     "rueckfrage": "Everyone who can walk goes home and drags the rest along. The beer goes to the inn. It always does.",
+     "aus": {
+      "sieg": [
+       "Last delivery",
+       [
+        "The barrels are yours. The ox looks at you, then at the drivers, and changes employers.",
+        "“That's Berta's beer,” says the one on the ground. He sounds sorry for you."
+       ]
+      ],
+      "verloren": [
+       "Delivered on time",
+       [
+        "Your men are carried home. The cart was not even late.",
+        "The drivers left one mug each beside your men. It was empty. It was the thought."
+       ]
+      ],
+      "rueckzug": [
+       "Called off",
+       [
+        "You left quickly. The ox was faster than some of you."
+       ]
+      ]
+     }
+    },
+    "sieg": {
+     "rob": [
+      "Dry season",
+      "{gold} gold for three barrels. By evening the inn is quiet enough to hear people think. It does not take long."
+     ],
+     "kill": [
+      "Dry season",
+      "{gold} gold. The ox walked back to the inn alone, with an empty cart. Berta counted the drivers. It did not take long either."
+     ]
+    },
+    "verloren": [
+     "The cart got through",
+     "The inn is as full as ever. There is another cart tomorrow, on another road."
+    ]
+   },
+   "tom": {
+    "titel": "Long Tom",
+    "satz": "He is always sitting down, so nobody ever warns you. On the way home he stands. It goes on for a while.",
+    "gegner": "Long Tom, all of him",
+    "los": "Wait for him",
+    "warten": [
+     "Not tonight",
+     "One regular a night. If two go missing, the others start looking up from their mugs. Come back tomorrow."
+    ],
+    "wahl": {
+     "rob": [
+      "Rob him",
+      "{gold} gold bar money. He sleeps through the brawl."
+     ],
+     "kill": [
+      "Kill him",
+      "{gold} gold. He never sits there again. Berta fights in a rage. Someone writes it down."
+     ]
+    },
+    "worte": {
+     "titel": "Long Tom goes home",
+     "laedt": "A tree is walking down the road. It is humming …",
+     "gegner": {
+      "wachen": "Long Tom",
+      "alle": "The rest"
+     },
+     "rueckfrage": "You can still run. He is tall, not fast.",
+     "aus": {
+      "sieg": [
+       "Timber",
+       [
+        "Long Tom falls over in two parts. First the knees, then the news reaches the top."
+       ]
+      ],
+      "verloren": [
+       "He stood up",
+       [
+        "Your man is carried home. He keeps saying “and there was more of him”."
+       ]
+      ],
+      "rueckzug": [
+       "Called off",
+       [
+        "You ran. Long Tom waved over the trees."
+       ]
+      ]
+     }
+    },
+    "sieg": {
+     "rob": [
+      "Lying down",
+      "{gold} gold. He takes up most of the ditch. He will not be at the brawl."
+     ],
+     "kill": [
+      "Lying down",
+      "{gold} gold. The carpenter charges by the length. Berta has heard."
+     ]
+    },
+    "verloren": [
+     "He got home",
+     "He will be at the brawl. Sitting, at first."
+    ]
+   },
+   "kegg": {
+    "titel": "Widow Kegg",
+    "satz": "Four husbands, all of them accidents, all of them near the same jug. She takes it home with her every night. For company.",
+    "gegner": "Widow Kegg and the jug",
+    "los": "Wait for her",
+    "warten": [
+     "Not tonight",
+     "You have already had one regular today. Greed is Berta's department. Come back tomorrow."
+    ],
+    "wahl": {
+     "rob": [
+      "Rob her",
+      "{gold} gold bar money. She sleeps through the brawl. So does the jug."
+     ],
+     "kill": [
+      "Kill her",
+      "{gold} gold. Number five would have been grateful. Berta fights in a rage. Someone writes it down."
+     ]
+    },
+    "worte": {
+     "titel": "Widow Kegg goes home",
+     "laedt": "Someone is swinging something, to see if it still swings …",
+     "gegner": {
+      "wachen": "Widow Kegg",
+      "alle": "The rest"
+     },
+     "rueckfrage": "You can still run. Four men wish they had.",
+     "aus": {
+      "sieg": [
+       "Jug down",
+       [
+        "The widow is on her back. The jug does not have a scratch. It never does."
+       ]
+      ],
+      "verloren": [
+       "Number five",
+       [
+        "Your man is carried home with a handle-shaped mark. She has asked if he is married."
+       ]
+      ],
+      "rueckzug": [
+       "Called off",
+       [
+        "You ran from a widow with a jug. That is what the jug is for."
+       ]
+      ]
+     }
+    },
+    "sieg": {
+     "rob": [
+      "Put to bed",
+      "{gold} gold. Your man brought the jug back to her. He did not want to be the one who kept it."
+     ],
+     "kill": [
+      "Reunited",
+      "{gold} gold. She is with her husbands now. They were not asked. Berta has heard."
+     ]
+    },
+    "verloren": [
+     "She got home",
+     "She will be at the brawl. She has filled the jug with something heavier."
+    ]
+   },
+   "bert": {
+    "titel": "Quiet Bert",
+    "satz": "Nine years ago he said “just one more”. He is still having it. Hitting him works, but he takes some time to notice.",
+    "gegner": "Quiet Bert, eventually",
+    "los": "Wait for him",
+    "warten": [
+     "Not tonight",
+     "One regular is already missing today. Bert is having one more, for him. Come back tomorrow."
+    ],
+    "wahl": {
+     "rob": [
+      "Rob him",
+      "{gold} gold bar money. He sleeps through the brawl. He sleeps through most things."
+     ],
+     "kill": [
+      "Kill him",
+      "{gold} gold. It takes him a while to notice that too. Berta fights in a rage. Someone writes it down."
+     ]
+    },
+    "worte": {
+     "titel": "Quiet Bert goes home",
+     "laedt": "He is coming. He has stopped. He is coming …",
+     "gegner": {
+      "wachen": "Quiet Bert",
+      "alle": "The rest"
+     },
+     "rueckfrage": "You can still run. He has not seen you yet.",
+     "aus": {
+      "sieg": [
+       "That was the one",
+       [
+        "Quiet Bert sits down in the road. “All right,” he says. “Just one more.” Then he falls over."
+       ]
+      ],
+      "verloren": [
+       "One more",
+       [
+        "Your man is carried home. He hit Bert eleven times. Bert asked if it was raining."
+       ]
+      ],
+      "rueckzug": [
+       "Called off",
+       [
+        "You ran. Bert wished you a good evening, about an hour later."
+       ]
+      ]
+     }
+    },
+    "sieg": {
+     "rob": [
+      "Last orders",
+      "{gold} gold. Nine years on the slate and he paid in one evening."
+     ],
+     "kill": [
+      "Last orders",
+      "{gold} gold. They put a full mug on his stool. By midnight it was empty. Nobody likes to talk about it."
+     ]
+    },
+    "verloren": [
+     "He got home",
+     "He will be at the brawl. He never actually left the inn in his head."
+    ]
+   },
+   "swap": {
+    "titel": "Who goes down to the cellar?",
+    "satz": "With the cart gone, there is one barrel left. It goes out, and one full of water goes in. This calls for soft feet. The softest are at the top.",
+    "los": "Send him tonight",
+    "titel2": "The swapped barrel",
+    "danach": [
+     "{name} rolled one barrel out and one barrel in. A man in the corner of the cellar watched him do it. He was a very quiet guest.",
+     "At noon the regulars drank. At five past noon they were sober, for the first time in years, and saw the inn.",
+     "They saw each other, too. Then they went home, one by one, to people they had forgotten. Berta is alone, and she has tasted the water."
+    ]
+   }
+  },
+  "kampf": {
+   "titel": {
+    "faust5": "House rules",
+    "faust4": "House rules",
+    "faust3": "House rules",
+    "faust2": "House rules",
+    "faust5Zorn": "No more house rules",
+    "faust4Zorn": "No more house rules",
+    "faust3Zorn": "No more house rules",
+    "faust2Zorn": "No more house rules",
+    "duell": "After closing time",
+    "duellZorn": "After closing time, and furious"
+   },
+   "satz": {
+    "faust5": "Weapons and armour stay at the door. Five guests get up, so five of yours may come in. When the last one is under the table, Berta comes out with her axes. Then you may fetch your weapons.",
+    "faust4": "One stool is empty. Four get up, so four of yours may come in. Bare fists first. When they are done, Berta comes out with her axes, and you may fetch your weapons.",
+    "faust3": "Two stools are empty. Three get up, so three of yours may come in. Bare fists first. Then Berta, with axes. Then your weapons, if you are quick.",
+    "faust2": "Three empty stools and two men who hardly know each other. Two of yours may come in. Bare fists first, then Berta with her axes, then your weapons.",
+    "faust5Zorn": "Five guests against five of yours, bare fists. Berta is not watching the brawl. She is watching you. She lost people on the road, and she knows what they owed.",
+    "faust4Zorn": "Four guests against four of yours, bare fists. One stool has a black ribbon on it. Berta comes next, and she has stopped saying love.",
+    "faust3Zorn": "Three guests against three of yours, bare fists. The others are on the wall, in charcoal, with their tabs. Berta comes next, with axes and a grudge.",
+    "faust2Zorn": "Two guests against two of yours, bare fists. It is the quietest brawl in the history of the inn. Then Berta comes out, and it is not quiet.",
+    "duell": "The inn is empty and everyone in it is sober. That means Berta. One man, his own weapon, and a woman who throws axes at people she likes.",
+    "duellZorn": "The inn is empty. She has drunk water today and buried a friend. She hits 15% harder and guards 25% worse. She has not said love once."
+   },
+   "gegner": {
+    "faust5": "5 guests, then Berta",
+    "faust4": "4 guests, then Berta",
+    "faust3": "3 guests, then Berta",
+    "faust2": "2 guests, then Berta",
+    "faust5Zorn": "5 guests, then furious Berta",
+    "faust4Zorn": "4 guests, then furious Berta",
+    "faust3Zorn": "3 guests, then furious Berta",
+    "faust2Zorn": "2 guests, then furious Berta",
+    "duell": "Berta",
+    "duellZorn": "Berta, furious"
+   },
+   "worte": {
+    "laedt": "Someone is moving the good chairs out of the way. There are two …",
+    "welle": "The last guest is under the table. Berta comes out, with axes. Fetch your weapons.",
+    "rueckfrage": "Under the table, everyone. It counts as a defeat, but nobody down there gets hit with a chair.",
+    "aus": {
+     "sieg": [
+      "Closing time",
+      [
+       "Berta sits down on the only chair that still has four legs. Then it has three.",
+       "“Right,” says Berta from the floor. “Who's having what?”"
+      ]
+     ],
+     "verloren": [
+      "Thrown out",
+      [
+       "The door opens, your side comes out through the air, and the door closes. It is a well-practised door.",
+       "Berta shuts the door. Then she opens it again and throws out a boot."
+      ]
+     ],
+     "rueckzug": [
+      "Under the table",
+      [
+       "It is dark down there, and sticky, and surprisingly full. Everyone gets home in one piece."
+      ]
+     ]
+    }
+   }
+  },
+  "arzt": {
+   "titel": "Broken by furniture",
+   "eins": "{name} is lying between the chairs. Some of the chairs are lying in him. Without help that means 3 to 10 days in bed.",
+   "viele": "{namen} are lying between the chairs. It is hard to tell who broke what. Without help that means 3 to 10 days in bed for each of them.",
+   "ja": [
+    "Buy a round",
+    "The whole room lends a hand. Nobody has to stay in bed for it."
+   ],
+   "nein": [
+    "Carry them home",
+    "No gold. 3 to 10 days in bed each."
+   ]
+  }
+ }
+}

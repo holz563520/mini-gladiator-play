@@ -10,6 +10,7 @@
 //     Wer das Fenster zumacht, bekommt die Frage beim nächsten Go wieder. Heute schon falsch geraten: gang.raetsel.morgen. Wer Crispins Bettler am Tor hat (faden.bettler), wird vorher gefragt, ob sie helfen sollen (bqHilfe).
 //     Köpfe im Rätsel: KOPF[Art], für Bettler bossquest/bettler-tor.js. Ohne gang.raetsel gilt: raten, richtig weiter, falsch Weg zu.
 //     art 'tat' mit form.rang:[pid] = diese Leute stehen oben, der erste ist vorgewählt.
+//     form.warten = heute geht es nicht: nur die Nachricht schritt.<id>.warten (BO12) · form.uhr = feste Tageszeit am Kampfort
 //  kampf(d)  Aufstellung, bqKampf, auf die Antwort warten (dort entstehen die Geschützten neu), Kampf ansehen oder nur Ergebnis, bei form.arzt und Liegenden die Frage nach dem Zahnarzt (wahl.arzt), dann bqErgebnis. Die Folge zeigt das Buch.
 //  Kampfform art 'turnier' (BO13): die Seite macht bossquest/turnierbaum.js, sie bekommt dafür die Bausteine von hier.
 //     form.wahl:[{id, gold, schonen:[pid], sie:[…]}] (BO14) = vor dem Kampf entscheiden, Texte kampf.wahl.<id>:[Name, Zeile]; schonen und sie ersetzen die der Form, die Wahl kommt als wahl.wahl beim Boss an.
@@ -28,8 +29,8 @@ var SK=D&&D.currentScript&&D.currentScript.src||'',BASIS=SK.replace(/bossquest\/
 var O=null,SB=null,_=null,TX=null,S=null,HK=null;
 
 // ══ Rechnung (auch in Node) ══
-// Siegchance der Gewählten gegen eine Schwierigkeit „basis“, zwischen den Stufen der Arena ausgemittelt (wie bossquest.js chance). max = so viele dürfen mit; wer mit weniger geht, hat es schwerer
-function chance(C,L,basis,max){if(!C||!L.length||!(basis>0))return null;var i=0,u,v,k,p;while(i<3&&STUFEN[i+1]<basis)i++;u=C.schaetze(L,i+1);v=C.schaetze(L,i+2);if(u.unbekannt||v.unbekannt)return{unbekannt:1,wort:C.WORT_UNBEKANNT};
+// Siegchance der Gewählten gegen eine Schwierigkeit „basis“, zwischen den Stufen der Arena ausgemittelt (wie bossquest.js chance). max = so viele dürfen mit; wer mit weniger geht, hat es schwerer. Die Arena ist nur bis drei Mann eingemessen: Bei mehr zählen die drei stärksten (BO12)
+function chance(C,L,basis,max){if(!C||!L.length||!(basis>0))return null;var i=0,u,v,k,p,E=L;if(L.length>3)E=L.slice().sort(function(a,b){return C.staerke(b.g)-C.staerke(a.g)}).slice(0,3);while(i<3&&STUFEN[i+1]<basis)i++;u=C.schaetze(E,i+1);v=C.schaetze(E,i+2);if(u.unbekannt||v.unbekannt)return{unbekannt:1,wort:C.WORT_UNBEKANNT};
  k=Math.max(-.5,Math.min(1,(basis-STUFEN[i])/(STUFEN[i+1]-STUFEN[i])));function lo(x){x=Math.min(.999,Math.max(.001,x));return Math.log(x/(1-x))}p=lo(u.sieg)+(lo(v.sieg)-lo(u.sieg))*k-1.6*Math.max(0,max-L.length);p=1/(1+Math.exp(-p));return{sieg:p,wort:C.reihe(p)[2],skulls:C.reihe(p)[1]}}
 // Vorname, bei zwei gleichen im Ludus der ganze Name
 function rufname(n){n=String(n||'?');var v=n.split(' ')[0],P=O&&O.glad()&&O.glad().per||{};return Object.keys(P).filter(function(i){return String(P[i].name||'').split(' ')[0]===v}).length>1?n:v}
@@ -127,7 +128,7 @@ function welt(){var G=O.glad();return G&&G.wseed||0}
 function eigene(id){return S.dat[id]||null}
 
 // ── Schritt im Buch ──
-function schritt(d,w,s){var x=(G(d).schritt||{})[s.id]||{},f=s.form;if(!f)throw new Error('no form '+s.id);
+function schritt(d,w,s){var x=(G(d).schritt||{})[s.id]||{},f=s.form;if(!f)throw new Error('no form '+s.id);if(f.warten)return meldung(x.warten||['',t('fehler')],{szene:'night'}).then(zumBuch);
  if(f.art==='warte')return meldung(x.warte,{szene:'night'}).then(zumBuch);
  if(f.art==='tat'){if(f.schon)return meldung([x.titel2||x.titel,x.schon],{szene:'night',kopf:x.titel2||x.titel,knopf:x.schonlos||t('weiter')}).then(function(){return schicke('bqTat',{tat:s.id,daten:{ok:1}})}).then(zumBuch);
   return aufstellung(d,{titel:x.titel,satz:x.satz,los:x.los,max:1,einfach:1,rang:f.rang,szene:'night'}).then(function(r){var p=r.kader[0],n=rufname(p.g.name);return schicke('bqTat',{tat:s.id,daten:{ok:1,pid:p.pid}}).then(function(){return meldung([x.titel2||x.titel].concat(x.danach.map(function(z){return f1(z,{name:n})})),{szene:'night',kopf:x.titel2||x.titel})})}).then(zumBuch)}
@@ -135,7 +136,7 @@ function schritt(d,w,s){var x=(G(d).schritt||{})[s.id]||{},f=s.form;if(!f)throw 
   if(f.art==='hunde')return hundWahl(d,s,x).then(function(r){warten(t('laedt'));return A.auftrag({id:'bq:'+d.q+':'+s.id,form:{art:'hunde',sie:f.sie},tiere:{hunde:[r.hund]},platz:BK.platz(s.ort,{uhr:tick()}),worte:x.worte}).then(function(a){return fechte(A,a,r.sehen)}).then(function(e){
     return schicke('bqTat',{tat:s.id,ort:s.ort.id,daten:A.tat(e)}).then(function(){return meldung(e.sieger===0?x.sieg:x.verloren)})})}).then(zumBuch);
   return aufstellung(d,{titel:x.titel,satz:x.satz,gegner:x.gegner,los:x.los,max:f.wir.max,wahl:f.wahl,wahltext:x.wahl,basis:f.basis,wo:_.ortName(s.ort)}).then(function(r){warten(t('laedt'));f.schutz=(d.schutz&&d.schutz.leute||[]).slice();
-   return A.auftrag({id:'bq:'+d.q+':'+s.id+':'+s.ort.id,form:f,kader:r.kader,per:eigene,platz:BK.platz(s.ort,{uhr:tick(),strasse:f.strasse}),welt:welt(),worte:x.worte}).then(function(a){if(r.wahl&&!r.wahl.hart)a.boss.schonen=a.boss.schonen.concat(a.spec.red.map(function(u){return u.key}));return fechte(A,a,r.sehen).then(function(e){
+   return A.auftrag({id:'bq:'+d.q+':'+s.id+':'+s.ort.id,form:f,kader:r.kader,per:eigene,platz:BK.platz(s.ort,{uhr:f.uhr||tick(),strasse:f.strasse}),welt:welt(),worte:x.worte}).then(function(a){if(r.wahl&&!r.wahl.hart)a.boss.schonen=a.boss.schonen.concat(a.spec.red.map(function(u){return u.key}));return fechte(A,a,r.sehen).then(function(e){
      var b=A.befehl(a,e,{q:d.q,k:1}),ok=e.sieger===0?1:0,wt=r.wahl?{wahl:r.wahl.id}:{};if(ok&&r.wahl&&r.wahl.hart)wt.hart=1;return schicke('bqTat',{tat:s.id,ort:s.ort.id,daten:Object.assign({ok:ok},wt),kampf:{sieger:b.sieger,einheiten:b.einheiten,wk:b.wk}}).then(function(){
       var T=ok?r.wahl&&!Array.isArray(x.sieg)?x.sieg[r.wahl.id]:x.sieg:x.verloren;return meldung([T[0],f1(T[1],{gold:r.wahl&&r.wahl.gold})])})})})}).then(zumBuch)})}
 
