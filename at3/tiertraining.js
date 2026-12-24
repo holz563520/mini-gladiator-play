@@ -1,9 +1,9 @@
 // WAS DIE DATEI TUT: Tiertraining im Beastrium (Schritt BT2, TIERTRAINING_FAHRPLAN.md; self.AT3TIERTRAINING). Freigabe je Tier, Paare des Tages, Buchen, Lernen, Erholen. Nur Rechnung im Weltkern,
 // über gladiatoren.js, Spielstand z.gla.bt (optional, entsteht mit der ersten Freigabe). Gekämpft wird mit tieruebung.js (BT1) in einem eigenen Kampfkern (Worker im Weltkern), nie im Hauptkern.
 //
-// Tageslauf (Ticks des Spieltags, 12000 = 24 Stunden): 0 Heilen (+15 je Nacht, bis 100) · 3000 (6 Uhr) Paare: fest aus Welt-Seed und Tag, gleiche Sorte, das leichtere wiegt mindestens 60 % des
+// Tageslauf (Ticks des Spieltags, 12000 = 24 Stunden): 0 Heilen (+15 je Nacht, bis 100) · 3000 (6 Uhr) Paare: fest aus Welt-Seed und Tag, gleiche Sorte, das leichtere wiegt mindestens 40 % des
 // schwereren, beide ab 90 % · 4000 bis 10000 (8 bis 20 Uhr) ein Kampf nach dem anderen, jeder in seinem Zeitfenster: HOLEN Ticks hinführen, KAMPF Ticks kämpfen, am Ende wird genau einmal gebucht.
-// Sieger rest × 0,93, Verlierer und Unentschieden rest × 0,96 (Regel des Hundes aus 1.0, writeBack). rest = offener Teil der Lücke zur Anlage in Tausendsteln, 1000 = ungelernt.
+// Sieger rest × 0,93, Verlierer und Unentschieden rest × 0,96 (Regel des Hundes aus 1.0, writeBack); Rinder halb so viel (0,965 und 0,98), weil sie sich kaum verletzen und fast jeden Tag kämpfen. rest = offener Teil der Lücke zur Anlage in Tausendsteln, 1000 = ungelernt.
 //
 // Schnittstelle (fest, siehe Fahrplan):
 //  stufe({stufe, rest}) → Stufe mit Gelerntem = 6 − (6 − stufe) × rest / 1000 · stufeVon(z, id) dasselbe für ein eigenes Tier (null = gibt es nicht)
@@ -22,12 +22,12 @@
 // Speichern: Paare samt Auftrag stehen im Stand. Fehlende Ergebnisse werden nach dem Laden mit demselben Auftrag neu gerechnet, also gleich. Verhindert nie das Laden.
 // Fehlt am Ende eines Kampfs noch sein Ergebnis (sehr langsames Gerät), wartet die Weltuhr darauf (vorab, wie bei marktreise.js), damit gleiche Welt immer Gleiches rechnet; nach WARTE ms fällt er aus.
 // Kosten: ohne Freigabe nichts; sonst alle 20 Ticks ein Blick auf höchstens 18 Tiere, 40 Hähne und 9 Paare. Nichts wächst mit der Welt. Zahlen sind Vorschläge (Regel 11).
-// Notausschalter ?bt=0, ?bt2=0 (auch ?bt1=0, ohne Übungskampf kein Training): nichts läuft, der Stand bleibt liegen. ?bt7=0: ohne Katzen und Hähne, die Fighting Pit kämpft wie vorher.
+// Notausschalter ?bt=0, ?bt2=0 (auch ?bt1=0, ohne Übungskampf kein Training): nichts läuft, der Stand bleibt liegen. ?bt7=0: ohne Katzen und Hähne, die Fighting Pit kämpft wie vorher. ?bt8=0: Gewicht 60 % und volles Lernen der Rinder wie bis 23.12.2026.
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'';
-var AUS=/[?&]bt[12]?=0(?![0-9])/.test(Q),OHNE7=/[?&]bt7=0(?![0-9])/.test(Q),STAND=1,TAG=12000,TAKT=20;
-var MORGEN=3000,AUF=4000,ZU=10000,HOLEN=240,KAMPF=400,HEIL=15,BEREIT=90,UNTEN=50,GEWICHT=.6,SIEG=.93,SONST=.96,MAX=128,PLATZ=Math.floor((ZU-AUF)/(HOLEN+KAMPF)),WARTE=30000,PAUSE=300;
+var AUS=/[?&]bt[12]?=0(?![0-9])/.test(Q),OHNE7=/[?&]bt7=0(?![0-9])/.test(Q),OHNE8=/[?&]bt8=0(?![0-9])/.test(Q),STAND=1,TAG=12000,TAKT=20;
+var MORGEN=3000,AUF=4000,ZU=10000,HOLEN=240,KAMPF=400,HEIL=15,BEREIT=90,UNTEN=50,GEWICHT=OHNE8?.6:.4,SIEG=.93,SONST=.96,LERNT=OHNE8?{}:{rind:[.965,.98]},MAX=128,PLATZ=Math.floor((ZU-AUF)/(HOLEN+KAMPF)),WARTE=30000,PAUSE=300;
 var SORTE={hund:'hund',baer:'baer',stier:'rind',katze:'katze'},KANN=OHNE7?{hund:1,baer:1,rind:1}:{hund:1,baer:1,rind:1,katze:1,hahn:1},AUSF=['gone','off','harness','pit','away','rest','soon','error'];
 var GEH={};
 function mod(g,f){if(root[g])return root[g];if(NODE)return require('./'+f);if(!GEH[g]&&typeof root.importScripts==='function'){GEH[g]=1;try{root.importScripts(f+Q)}catch(e){}}return root[g]||null}
@@ -132,9 +132,11 @@ function vorab(z,weck){var S=buch(z);if(AUS||!S||!S.p.length)return true;for(var
   bestellen(p.w);if(!ergebnis(p)){WECK=weck;return false}}return true}
 
 // ── Buchen: genau einmal, am Ende der Zeit ──
+// Was nach einem Kampf von der Lücke zur Anlage offen bleibt; auch für den Tagesbericht (tierbericht.js)
+function offenNach(srt,sieg){return(LERNT[srt]||[SIEG,SONST])[sieg?0:1]}
 function buchen(z,S,p,r){var A=S.t[p.a],B=S.t[p.b],d=Math.floor(p.von/TAG);if(!offen(p)||!A||!B||A.tag>=d||B.tag>=d){p.x=p.x||'gone';return}
  [[A,r.a.hp,0],[B,r.b.hp,1]].forEach(function(x){var e=x[0],s=r.sieger===-1?2:r.sieger===x[2]?0:1;e.hp=Math.max(UNTEN,Math.min(e.hp,x[1]));e.kb[s]++;e.tag=d;
-  if(p.s==='hahn')(p.n||(p.n=[0,0]))[x[2]]=stufe({stufe:0,rest:HOF().lerne(z,x[2]?p.b:p.a,(x[2]?r.b:r.a).lern)});else e.rest=Math.round(e.rest*(s===0?SIEG:SONST)*1000)/1000});
+  if(p.s==='hahn')(p.n||(p.n=[0,0]))[x[2]]=stufe({stufe:0,rest:HOF().lerne(z,x[2]?p.b:p.a,(x[2]?r.b:r.a).lern)});else e.rest=Math.round(e.rest*offenNach(p.s,s===0)*1000)/1000});
  p.e=kopie(r)}
 function nacht(z,S,d){var D=lebt(z);S.p.forEach(function(p){if(offen(p))p.x='error';p.st=3});if(S.p.length)S.l={tag:S.tag,p:S.p};S.p=[];
  var n=Math.max(0,d-S.tag);S.tag=d;for(var id in S.t){var e=S.t[id];e.hp=Math.min(100,e.hp+HEIL*n);if(e.pit!=null&&e.pit<d)delete e.pit;delete e.o;delete e.v;
@@ -186,7 +188,7 @@ function ausStand(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;if
   var o=S.t[id]={an:e.an===1?1:0,hp:Math.max(UNTEN,e.hp),rest:e.rest,tag:ganz(e.tag,-1,1e9)?e.tag:-1,kb:e.kb.slice()};if(ganz(e.pit,0,1e9))o.pit=e.pit;if(txt(e.pk,24))o.pk=e.pk;if(ganz(e.o,0,1e9))o.o=e.o;if(ganz(e.v,0,1e9))o.v=e.v;k++}
  if(Array.isArray(d.p))S.p=kopie(d.p.filter(istPaar).slice(0,MAX));if(d.l&&ganz(d.l.tag,0,1e9)&&Array.isArray(d.l.p))S.l={tag:d.l.tag,p:kopie(d.l.p.filter(istPaar).slice(0,MAX))};return S}
 
-var BT={AUS:AUS,ARTEN:ARTEN,stufe:stufe,stufeVon:stufeVon,gelerntVon:gelerntVon,ruht:ruht,wartet:wartet,befehl:befehl,schritt:schritt,vorab:vorab,daten:daten,kennung:kennung,stand:stand,ausStand:ausStand,abdruck:abdruck,
+var BT={AUS:AUS,ARTEN:ARTEN,stufe:stufe,stufeVon:stufeVon,gelerntVon:gelerntVon,ruht:ruht,wartet:wartet,offenNach:offenNach,befehl:befehl,schritt:schritt,vorab:vorab,daten:daten,kennung:kennung,stand:stand,ausStand:ausStand,abdruck:abdruck,
  ZEIT:{MORGEN:MORGEN,AUF:AUF,ZU:ZU,HOLEN:HOLEN,KAMPF:KAMPF},rechner:function(f){EIGEN=f||null;ERG={};ERGN=0},_tiere:function(z){return tiere(z).filter(function(o){return !o.h})},_kilo:kilo,_paaren:paaren};
 if(NODE)module.exports=BT;else root.AT3TIERTRAINING=BT;
 })(typeof self!=='undefined'?self:this);
