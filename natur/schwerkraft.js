@@ -141,5 +141,5 @@ F0.pose=function(a,time){const alt=rufe.call(this,a,time);if(aus.fehler||!alt||a
 {const d0=M.figureDecor;M.figureDecor=function(a,P){const r=d0&&d0.apply(this,arguments);if(P&&P.layer==='front'&&!P.portrait&&a&&a.g&&!aus.fehler&&M.s.battle)try{if(a.fallTimer>0||a.down||a.g.dead)staub(a,P);else merke(a,P)}catch(e){aus.fehler=e;console.error('FS11 abgeschaltet:',e)}return r}}
 // Beim Laden ein paarmal vorrechnen, damit der erste Sturz im Kampf nicht der langsamste ist
 for(let i=0;i<12;i++)rechne(STAND,{rolle:i/11,schlaff:i%4===3,stoss:i/11,z:()=>.5,ende:-LIEGT});
-N.schwerkraft={rechne,bei,lage,raus,rein,T,KAN,LIEGT,liegeHuefte,aus,von:a=>FALL.get(a)};
+N.schwerkraft={rechne,bei,lage,raus,rein,T,KAN,LIEGT,liegeHuefte,aus,von:a=>FALL.get(a),/* FS12 */STAND,streu,bild:a=>BILD.get(a),hieb:a=>HIEB.get(a)};
 })();

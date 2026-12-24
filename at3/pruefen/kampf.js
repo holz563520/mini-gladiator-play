@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 if(!window.AT3PRUEF)return;
-var V='659f319f',D=document,art=(/[?&]kampf=([a-z]+)/.exec(location.search)||[])[1]||'rennen',aus=D.getElementById('aus'),neu=D.getElementById('neu'),nr=0;
+var V='7dc08a66',D=document,art=(/[?&]kampf=([a-z]+)/.exec(location.search)||[])[1]||'rennen',aus=D.getElementById('aus'),neu=D.getElementById('neu'),nr=0;
 // n je Seite, Stufe der Kämpfer, Arena (Klasse, Stufe, Baustoff)
 var A={ring:{n:1,q:3,szene:'faust',platz:{klasse:1,stufe:2,stil:'holz'}},sturz:{n:3,q:2,platz:{klasse:1,stufe:2,stil:'stein'}},schwert:{n:2,q:5,waffen:['gladius','long'],platz:{klasse:1,stufe:2,stil:'stein'}},faust:{n:1,q:4,platz:{klasse:1,stufe:2,stil:'lehm'}},mut:{n:2,q:3,mut:1,waffen:['gladius','long'],platz:{klasse:1,stufe:2,stil:'stein'}},rennen:{n:6,q:3,platz:{klasse:2,stufe:3,stil:'stein'}},sand:{n:2,q:3}}[art];
 var SAND=[{klasse:1,stufe:2,stil:'lehm'},{klasse:1,stufe:3,stil:'holz'},{klasse:2,stufe:5,stil:'stein'}];
