@@ -102,7 +102,7 @@ if(!(root.location&&/[?&]na(0|1|2|8|10|12|13)?=0(?![0-9])/.test(root.location.se
   if(N&&N.st)return{ja:false,warum:tx('warum.nachttrupp',{name:N.name||'?'})};(B&&B.traeger||[]).forEach(function(q){n+=q.ids.length});return gladGrund(n?{glad:L.glad,frei:Math.max(0,L.frei-n)}:L)},
  oeffne:function(){var s=S();return Promise.all([hol('herrscher.js','AT3HERRSCHER'),hol('stadtfigur.js','AT3STADTFIGUR').catch(function(){}),hol('nachtbuch.js','AT3NACHTBUCH')]).then(function(a){return a[2].spiel({kern:s.kern(),glad:function(){return s.glad}})}).then(function(w){if(!w)return{ok:false,warum:'zu'};
   var V=root.AT3VB,e=D.getElementById('welt');if(V&&V.an){if(V.ansicht!=='welt')V.zeige('welt')}else if(e&&e.scrollIntoView)e.scrollIntoView({block:'start'});return{ok:true,ziel:w}},function(e){if(root.console)console.warn('Night work:',e);throw e})}});
-var GRUPPEN=['forderung','schulden','raids','beasts','arenas'];      // BO3: schulden = „The Debt Book“, meldet ludus/schuldenbuch.js an (gruppenName, knopf, still); AP12: forderung = Zettel einer fremden Schule, meldet ../herausforderung-ui.js an (zeigt() = nur, solange einer hängt)
+var GRUPPEN=['ziele','forderung','schulden','raids','beasts','arenas'];      // S6: ziele = drei kleine Ziele als Zettel, meldet ludus/ziele.js an; BO3: schulden = „The Debt Book“, meldet ludus/schuldenbuch.js an (gruppenName, knopf, still); AP12: forderung = Zettel einer fremden Schule, meldet ../herausforderung-ui.js an (zeigt() = nur, solange einer hängt)
 
 // ── Tafel-Ansicht in der Spielfeldkarte ──
 var stat={tafel:0,go:0,baueMs:0,ereignisse:0},OFFEN=null;

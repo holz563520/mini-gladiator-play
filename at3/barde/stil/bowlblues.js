@@ -4,7 +4,7 @@
 // Danach der Schlussakkord und das böse Ende: SCHLUSS in Achteln nach der letzten Zeile. Dieselben Zahlen stehen in ludus/barde-bowlblues.js (Bild), tests/at3-bowlblues.cjs vergleicht beide.
 // In melodien.json unter band freiwillig: "laute", "harfe", "trommel", "kette", "hund", "rabe", "ende" (Anteile, sonst 1). Keine Aufnahmen, alles gerechnet. Gleicher Seed, gleicher Ton.
 'use strict';
-if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=7dc08a66');
+if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=664df3aa');
 (()=>{
  const {zufall,rassel,dumpf,stampf}=self.AT3STIL.shanty.teile,{sin,cos,exp,min,max,floor,round,PI,abs,tanh,ceil}=Math,TAU=2*PI,hz=m=>440*2**((m-69)/12),weich=x=>{x=max(0,min(1,x));return x*x*(3-2*x);};
  // ---------- Wer wann brummt, krächzt, plätschert: [Zeile, Achtel, Dauer, …]; Zeile −1 = Vorspiel (negativ bis 0), 6 = nach dem letzten Takt ----------

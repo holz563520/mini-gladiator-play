@@ -66,6 +66,9 @@ var G=[
   los:function(H){return H.ort('forge')}}
 ]},
 {name:'Kämpfe und Arenen',punkte:[
+ {id:'ziele',titel:'Kleine Ziele',schritte:['S6'],stand:'tag',
+  achte:'Tipp nacheinander auf alle drei Zettel und achte darauf, ob jeder dich dorthin bringt, wo du ihn erfüllen kannst, und ob dir die Sprüche gefallen.',dann:'Die Zettel hängen ganz oben an der Missionstafel. Ein früher Spielstand hat das meiste schon still erledigt; ganz neu siehst du sie nach der Führung in einem neuen Spiel.',selbst:'Missionstafel links neben dem Tor antippen.',
+  vor:ohneTutorials,los:function(H,W){return H.bis(function(){return W.L4ZIELE&&W.L4ZIELE.stand()&&W.L4MISSION}).then(function(){W.L4.fokus('mission-board',1);W.L4MISSION.tafel()})}},
  {id:'arenen',titel:'Fremde Arenen und Hausregeln',schritte:['AP8b','AP10','AP12'],stand:'tag',
   achte:'Wähl Mann und Arena und achte darauf, ob du Hausregel, Chance und Preis sofort verstehst.',dann:'„All“ zeigt alle Arenen. Ein Bote mit einer Herausforderung kommt erst nach einigen Spieltagen.',selbst:'Tor antippen, dann „Away Fixture“.',
   los:function(H,W){W.L4MISSION.go('foreign-arena');return H.da('#awF .haupt',60)}},

@@ -1,0 +1,28 @@
+{
+ "_info": "S6 Kleine Ziele nach der Führung (AT3_FAHRPLAN.md): Zettel an der Missionstafel, englisch, Vorschläge (Regel 11). ziele.<Kennung> = {name, text, fertig}. Platzhalter in geschweiften Klammern.",
+ "gruppe": "Small Ambitions",
+ "knopf": "Show me",
+ "lohn": "Pays {gold} gold. Once.",
+ "neu": "Three notes are nailed to the mission board. No rush. They are going nowhere. Neither are you.",
+ "erledigt": "Done: {name}. +{gold} gold.",
+ "mehrere": "{n} notes off the board. +{gold} gold.",
+ "alle": "That was the last note. The board has nothing left to teach you.",
+ "auf": "Open the board",
+ "fehler": "That way is shut right now. Try later. Or sulk.",
+ "ziele": {
+  "sweat": {"name": "Break a sweat", "text": "Get one man through a day in the training cellar. Sweat is cheaper than bandages.", "fertig": "Somebody trained. The smell is progress."},
+  "away": {"name": "Win away from home", "text": "Win a fight in someone else’s arena. They will clap. Slowly.", "fertig": "Won away. Leave before they count the silver."},
+  "grom": {"name": "Fresh off the anvil", "text": "Put a weapon Grom made in a man’s hand. Handle first.", "fertig": "Grom’s work is in good hands. In hands, anyway."},
+  "raid": {"name": "Borrow without asking", "text": "Win one raid. The owners will understand, or they won’t.", "fertig": "First raid won. Technically it was a delivery."},
+  "market": {"name": "Honest trade", "text": "Sell one thing at your own market. Don’t say where it came from.", "fertig": "First sale. The customer asked no questions. Good customer."},
+  "bunks": {"name": "Eight at the table", "text": "Have eight men alive at the same time. The second half is the hard part.", "fertig": "Eight men, all breathing. The cook has resigned."},
+  "beast": {"name": "Something that bites", "text": "Catch one animal. Any animal. Count your fingers after.", "fertig": "First animal caught. It is still deciding who caught whom."},
+  "bed": {"name": "Back on his feet", "text": "Get one man out of the Medicus’ beds. Through the door, not the cellar.", "fertig": "One man walked out of the Medicus. The Medicus is as surprised as you."},
+  "night": {"name": "Work late", "text": "Do one job of Night Work and come home. Wipe your feet on the way out.", "fertig": "First night shift done. Everybody slept badly."},
+  "purse": {"name": "Three thousand reasons", "text": "Hold 3,000 gold at once. Then try to sleep.", "fertig": "3,000 gold. You now have friends you never met."},
+  "head": {"name": "Heads of business", "text": "Sell a head at the head stand. The former owner no longer minds.", "fertig": "First head sold. The body wants no share."},
+  "ambush": {"name": "A ditch with a view", "text": "Win one ambush by the road. Bring patience. And a shovel.", "fertig": "Ambush won. The ditch gets three stars."},
+  "cup": {"name": "Still in it", "text": "Win one round of a tournament. One. Let’s not get carried away. Or carried out.", "fertig": "One round won. Somebody has already carved the wrong name."},
+  "grave": {"name": "The first stone", "text": "Sooner or later one of yours moves into the Hall of the Dead. No hurry.", "fertig": "The first grave is taken. He never paid rent before either."}
+ }
+}
