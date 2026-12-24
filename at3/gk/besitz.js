@@ -28,7 +28,7 @@ if (!root.document) {
 const GK = root.GK; GK.teil('besitz', K => {
   if (!GK.schalter(41)) return {};
   const { ZF, GW, um, kl } = GK, L = K.lage, zeile = root.location.search, AN = !/[?&](ap|ap0|ap9)=0(&|$)/.test(zeile), PLATZ = !/[?&](ap3a?)=0(&|$)/.test(zeile);
-  const AB = [0, 5, 3, 2, 1], NAH = 5, NAMEN = 6, HOECHST = 90, AB_LUDUS = [0, 1, 1, 1, 2, 2, 3, 3, 4, 4], AB_ARENA = [0, 0, 0, 0, 1, 1, 1, 2, 3, 4], HALB = [0, 0, .3, .4, .55, .7, .88, 1.1], NAME = [0, 0, .13, .17, .23, .31, .39, .5];      // HALB, NAME: halbe Stadtbreite und Namensabstand wie schilder.js
+  const AB = [0, 5, 3, 2, 1], NAH = 5, NAMEN = 6, HOECHST = 90, AB_LUDUS = [0, 1, 1, 1, 2, 2, 3, 3, 4, 4], SCHRAEG = GK.schalter(56) ? [, , , , , 5, 6, 6, 7, 7] : [], AB_ARENA = [0, 0, 0, 0, 1, 1, 1, 2, 3, 4], HALB = [0, 0, .3, .4, .55, .7, .88, 1.1], NAME = [0, 0, .13, .17, .23, .31, .39, .5];      // HALB, NAME: halbe Stadtbreite und Namensabstand wie schilder.js
   let T = null, W = null, blatt = null, J = null, arenen = [], je = new Map(), eigen = [], wahl = null, treff = [], an = true, spielAn = true, letzt = 0, schlaf = 0, kern = null, gefragt = new Set(), tot = false; const M = { lageMs: [], fehler: [] };
   const V = GK.v ? '?v=' + GK.v : '', hol = u => fetch(GK.basis + u + V).then(r => { if (!r.ok) throw Error(u + ' fehlt'); return r }); hol('../sprache/gk-besitz-en.json').then(r => r.json()).then(j => { T = j; K.neu = true }).catch(() => { }); if (GK.schalter(33)) hol('../sprache/gk-wege-en.json').then(r => r.json()).then(j => { W = j }).catch(() => { });
   Promise.all([hol('bild/besitz.json').then(r => r.json()), hol('bild/besitz.webp').then(r => r.blob()).then(b => createImageBitmap(b))]).then(([j, b]) => { if (tot) return b.close(); J = j.bilder; blatt = b; K.neu = true }).catch(() => { });      // ohne Tafel bleibt das alte Ludusschild
@@ -58,7 +58,7 @@ const GK = root.GK; GK.teil('besitz', K => {
         const t = lege(id, a, x, y); if (drin(t)) { A.push(t); n++ } } if (fehlt.length && PLATZ) frage({ art: 'lage', ks: fehlt }) }
     A.sort((a, b) => a[7] + a[3] - b[7] - b[3]);
     for (const e of eigen) { const p = L.aufZ(e.x, e.y), t = p && lege(`${e.art}-${AB_LUDUS[st]}`, e, ...p); if (drin(t)) A.push(t) }
-    const o = ludusOrt(), p = o && L.aufZ(...o), t = p && lege('ludus-' + AB_LUDUS[st], LUDUS, ...p); if (drin(t)) A.push(t); return A };
+    const o = ludusOrt(), p = o && L.aufZ(...o), t = p && (J['ludus-' + SCHRAEG[st]] && lege('ludus-' + SCHRAEG[st], LUDUS, ...p) || lege('ludus-' + AB_LUDUS[st], LUDUS, ...p)); if (drin(t)) A.push(t); return A };
 
   const schrift = (g, n) => { g.font = n + 'px ' + K.schrift; g.textAlign = 'center'; g.textBaseline = 'middle' };
   // Straße als Satz: höchste Verbindung am Ausgang q der Stadtzelle (Ränge und Namen wie GK33)
