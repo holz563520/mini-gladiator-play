@@ -66,7 +66,7 @@ function programm(o,r){var m=waehle(o.L,o.mal,o.zuletzt),neu=!!m&&!o.mal[m.id],n
 function wer(n,m,l,r){if(n>2)return'TGD';if(n===2)return r()<.5?'TG':'TD';if(kampf(m)||eigenerTot(m)||l.zeilen.some(function(z){return/\b(strings?|lute|widow)\b/i.test(z.text)}))return'T';return r()<.3?r()<.5?'G':'D':'T'}
 function saenger(l){return ALLE.filter(function(k){return l.zeilen.some(function(z){return(z.wer||['T']).indexOf(k)>=0})})}
 // Verpasste Einsätze: ein Einsatz = aufeinanderfolgende Zeilen mit Dormius in gleicher Besetzung → {lied: Kopie mit den anderen in seinen Zeilen, aus: {Zeile: 1}}. Nie allein, nie bei ernsten Liedern und Trauer, nie in den Geschichten der Mönche (BD18b, dort zählt jede Antwort), nie in einer Szene (NACH), nie bei freien (dort hat jede Zeile eigene Noten)
-function verschlafe(l,r){var S=saenger(l),andere=S.filter(function(k){return k!=='D'}),aus={},n=0,weg=false,vor='';if(S.indexOf('D')<0||!andere.length||l.ernst||l.frei||l.ab||NACH[l.id]||l.melodie==='trauer'||/^(satz|wild)-/.test(l.melodie)||/^choral-(loeffel|gebote|fasten|wunder|beichte)$/.test(l.melodie))return{lied:l,aus:aus,n:0};
+function verschlafe(l,r){var S=saenger(l),andere=S.filter(function(k){return k!=='D'}),aus={},n=0,weg=false,vor='';if(S.indexOf('D')<0||!andere.length||l.ernst||l.frei||l.ab||l.nickt||NACH[l.id]||l.melodie==='trauer'||/^(satz|wild)-/.test(l.melodie)||/^choral-(loeffel|gebote|fasten|wunder|beichte)$/.test(l.melodie))return{lied:l,aus:aus,n:0};
  var Z=l.zeilen.map(function(z,i){var k=z.wer.join('');if(z.wer.indexOf('D')<0){vor='';weg=false;return z}if(k!==vor){vor=k;weg=r()<VERSCHLAFEN;if(weg)n++}if(!weg)return z;aus[i]=1;var y={},q;for(q in z)y[q]=z[q];y.wer=z.wer.length>1?z.wer.filter(function(w){return w!=='D'}):andere.slice();y.art=y.wer.length>1?'zusammen':z.art==='ruf'?'ruf':'solo';return y});
  if(!n)return{lied:l,aus:aus,n:0};var neu={},k;for(k in l)neu[k]=l[k];neu.zeilen=Z;return{lied:neu,aus:aus,n:n}}
 // Lage für das Liederbuch: nur was in den Meldungen steht. gold null = unbekannt, heute = Tag
@@ -197,6 +197,7 @@ function aufstellen(z){var A=Z.auf,l=Z.lied,W=z<0?[]:werJetzt(z),n=l.zeilen.leng
   if(k==='T'){stelleHin('T','singen');return}
   if(k==='D'&&A.aus[z]){stelleHin('D','schlafen','umgesunken');return}      // er sinkt über die Harfe, darum klingt sie weiter
   if(k==='D'&&(A.traum||A.medicus&&z<7)&&W.indexOf('D')<0&&!(z+1<n&&werJetzt(z+1).indexOf('D')>=0)){stelleHin('D','schlafen','angelehnt');return}
+  if(k==='D'&&l.nickt&&z>=l.nickt[0]&&z<=l.nickt[1]&&W.indexOf('D')<0){stelleHin('D','schlafen','angelehnt');return}      // BD21: der Dudelsack jault dazu aus
   if(k==='D'&&z>0&&A.aus[z-1]&&W.indexOf('D')<0){stelleHin('D','wecken');return}
   if(W.indexOf(k)>=0)stelleHin(k,'singen');else if(!(k==='D'&&figur('D').lage().haltung==='wecken'))stelleHin(k,A.spielt.indexOf(k)>=0?'spielen':'sitzen')})}
 function werJetzt(i){var W=Z.ton&&Z.nurT?['T']:Z.lied.zeilen[i].wer||['T'],A=Z.auf;return A&&A.gast?GA.wer(W,A,i):W}
@@ -239,7 +240,7 @@ function bereitmachen(A){var W=root.L4BARDETRIO.texte(),spricht=false;stumm();A.
 // Der Zweite stimmt erst, wenn er wach ist, und greift erst dann nach dem neuen Instrument (im Schlaf sähe das falsch aus)
 function nachstimmen(){var A=Z.auf,k=A&&A.band[A.band.length-1];if(!A||Z.gestimmt)return;Z.gestimmt=1;werkzeug(A);if(A.band.length<2||A.werkzeug)return;figur(k).haltung('spielen',1100);if(stimme()&&root.AT3GESANG&&root.AT3GESANG.ton)root.AT3GESANG.ton('stimmen-'+k,.5)}
 function anfangen(t){var G=root.AT3GESANG;Z.zeile=-2;Z.nr=0;LAUT=-1;Z.zu=0;Z.hieb={T:0,G:0,D:0};Z.ruht={T:t,G:t,D:t};Z.ton=!!(Z.bereit&&Z.bereit.ok&&stimme()&&G);if(Z.ton){lautstellen();Z.ton=G.spiele(Z.ab)}Z.bereit=null;
- Z.start=t-(Z.ab?Z.P.z[Z.ab].ab-4*Z.P.s:0);phase('singen',t);Z.nurT=!!(Z.ton&&G.zustand().nurTullius);if(Z.auf)aufstellen(-1);else B.haltung('singen',0);M.lieder++;schleife()}
+ Z.start=t-(Z.ab?Z.P.z[Z.ab].ab-4*Z.P.s:0);if(Z.auf&&!Z.gestimmt)werkzeug(Z.auf);phase('singen',t);Z.nurT=!!(Z.ton&&G.zustand().nurTullius);if(Z.auf)aufstellen(-1);else B.haltung('singen',0);M.lieder++;schleife()}
 function lautstellen(){var v=lautJetzt();if(Math.abs(v-LAUT)>.02){LAUT=v;root.AT3GESANG.laut(v)}}
 function stand(t){return Z.ton?root.AT3GESANG.lage():stelle(Z.P,t-Z.start)}
 function zeige(t,l){var z=Z.lied.zeilen[l.zeile];if(!z||karteAuf())return;var ms=Z.ton?z.takte*2800:Math.max(400,(NACH[Z.lied.id]?Z.P.z[l.zeile].ab+8*Z.P.s:Z.P.z[l.zeile].bis)-(t-Z.start));redet(Z.auf?werJetzt(l.zeile):['T'],z.text,ms+250);Z.offen=true}

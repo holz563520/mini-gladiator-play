@@ -1,5 +1,5 @@
 // WAS DIE DATEI TUT: Spielfeld 4.0, Phase BD „The Skeleton Crew“ (BARDE_FAHRPLAN.md, Schritt BD20): die neuen Instrumente in den Händen der drei. self.L4BARDEHAENDE, reine Darstellung.
-// · L4BARDETRIO.spielt({T:'drehleier'|'leier', G:'rahmentrommel', D:'floete'}) wechselt die Instrumente, spielt() stellt alles zurück; wer nicht genannt ist, nimmt sein gewohntes Instrument. Die Namen stehen in
+// · L4BARDETRIO.spielt({T:'drehleier'|'leier', G:'rahmentrommel', D:'floete'}) wechselt die Instrumente (seit BD21 auch T:'fidel', G:'maultrommel', D:'dudelsack'), spielt() stellt alles zurück; wer nicht genannt ist, nimmt sein gewohntes Instrument. Die Namen stehen in
 //   barde/melodien.json unter band.spieler. Antwort: Promise, true sobald alle fertig sind, false, wenn ein Bild fehlt (dann bleibt das alte Instrument in der Hand). ersatz() (Tuch) läuft von selbst mit, und wer nur L4BARDETRIO.ersatz({drehleier:true, …}) ruft, bekommt denselben Wechsel.
 // · Haltungen, Mund und Schlag bleiben wie bisher (L4BARDE und L4BARDETRIO); hier wechselt nur der Bildbogen. Dormius bläst in „spielen“, in „singen“ hält er die Flöte in der Hand.
 // · Handgriff (1,1 s, die drei leicht versetzt): altes Instrument hinlegen, zum Tuch greifen, mit dem neuen hochkommen. Solange lehnt die Laute am Pfahl, steht der Kessel auf dem Platz der Trommel und die Harfe
@@ -9,10 +9,10 @@
 // Nichts im Spielstand. Notausschalter ?bd20=0 (dann verschwindet wie in BD15 nur das Instrument vom Tuch), ?bd11=0, ?bd3=0, ?bd=0.
 (function(root){
 'use strict';
-var WER={drehleier:'T',leier:'T',rahmentrommel:'G',floete:'D'},FIG=['T','G','D'],ZEITEN={ab:300,nimm:500,liegt:520,hoch:760,ende:1100},VERSATZ={T:0,G:150,D:300},FREI=90000;
+var WER={drehleier:'T',leier:'T',rahmentrommel:'G',floete:'D',fidel:'T',maultrommel:'G',dudelsack:'D'},FIG=['T','G','D'],ZEITEN={ab:300,nimm:500,liegt:520,hoch:760,ende:1100},VERSATZ={T:0,G:150,D:300},FREI=90000;
 // Wohin das gewohnte Instrument kommt (Mitte unten, Reihenfolge fy), wo es vorher in der Hand war (Mitte), wohin die Hand zum Tuch reicht und die Mitte jedes Instruments auf dem Tuch
 var ABLAGE={T:{x:890,y:1491,fy:1489.5},G:{x:907,y:1513.5,fy:1515.5},D:{x:923,y:1483,fy:1482.5}},HAND={T:{x:872,y:1467},G:{x:904,y:1487},D:{x:916,y:1457}},GRIFF={T:{x:887,y:1482},G:{x:900,y:1492},D:{x:916,y:1467}};
-var TUCH={drehleier:{x:898,y:1508},leier:{x:887.5,y:1506},rahmentrommel:{x:907.5,y:1506.5},floete:{x:899,y:1513}};
+var TUCH={drehleier:{x:898,y:1508},leier:{x:887.5,y:1506},rahmentrommel:{x:907.5,y:1506.5},floete:{x:899,y:1513},fidel:{x:887,y:1512.5},maultrommel:{x:909,y:1513.5},dudelsack:{x:897,y:1504}};
 function wunsch(w){var o={T:null,G:null,D:null};if(w)FIG.forEach(function(k){if(WER.hasOwnProperty(w[k])&&WER[w[k]]===k)o[k]=w[k]});return o}
 // {drehleier:true, …} vom Tuch genommen → wer es spielt
 function vomTuch(w){var o={};for(var n in WER)if(w&&w[n]&&!o[WER[n]])o[WER[n]]=n;return o}

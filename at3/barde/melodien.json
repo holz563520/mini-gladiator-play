@@ -444,6 +444,58 @@
     {"toene": [[60,60,64,62],[60,58,57,57]], "akkorde": ["C","F"]}],
    "refrain": [
     {"toene": [[57,60,60,58],[57,55,57,57]], "akkorde": ["F","Dm"]},
-    {"toene": [[58,57,55,53],[53,52,50,50]], "akkorde": ["Gm","Dm"]}]}
+    {"toene": [[58,57,55,53],[53,52,50,50]], "akkorde": ["Gm","Dm"]}]},
+  "blase": {"name": "Bladder Pipe Dance", "bpm": 118, "vorspiel": "Dm C", "hoechstens": 58, "stil": "notmusik", "band": {"spieler":{"T":"leier","G":"rahmentrommel","D":"dudelsack"},"takt":"tanz","schlaf":[6,9],"trommel":0.8,"leier":0.85},
+   "strophe": [
+    {"toene": [[50,53,57,57],[55,53,52,52]], "akkorde": ["Dm", "C"]},
+    {"toene": [[53,57,60,57],[57,55,53,53]], "akkorde": ["F", "Dm"]},
+    {"toene": [[57,57,62,60],[59,57,55,55]], "akkorde": ["Dm", "G"]},
+    {"toene": [[60,57,55,57],[53,52,50,50]], "akkorde": ["C", "Dm"]},
+    {"toene": [[62,60,57,55],[53,52,50,50]], "akkorde": ["Dm", "Dm"], "danach": "Dm"},
+    {"toene": [[55,55,58,55],[57,55,52,52]], "akkorde": ["Gm", "A"]},
+    {"toene": [[50,57,50,57],[50,57,62,62]], "akkorde": ["Dm", "Dm"]},
+    {"toene": [[60,60,55,55],[57,60,62,62]], "akkorde": ["C", "Dm"]}],
+   "refrain": [
+    {"toene": [[60,64,65,62],[64,62,60,60]], "akkorde": ["F", "C"]},
+    {"toene": [[58,62,62,58],[57,55,50,50]], "akkorde": ["Bb", "Dm"]}]},
+  "maul": {"name": "Stuck Twang", "bpm": 116, "vorspiel": "G G", "hoechstens": 58, "stil": "notmusik", "band": {"spieler":{"T":"leier","G":"maultrommel","D":"floete"},"takt":"tanz","klemmt":4},
+   "strophe": [
+    {"toene": [[55,55,59,62],[60,57,53,53]], "akkorde": ["G", "F"]},
+    {"toene": [[52,55,60,55],[59,57,55,55]], "akkorde": ["C", "G"]},
+    {"toene": [[52,55,59,55],[57,54,50,50]], "akkorde": ["Em", "D"]},
+    {"toene": [[55,60,64,60],[62,59,55,55]], "akkorde": ["C", "G"]},
+    {"toene": [[57,57,60,57],[55,52,48,48]], "akkorde": ["F", "C"]},
+    {"toene": [[57,60,60,57],[59,59,62,62]], "akkorde": ["F", "G"]},
+    {"toene": [[59,55,52,55],[60,60,64,64]], "akkorde": ["Em", "C"]},
+    {"toene": [[62,62,57,60],[59,57,55,55]], "akkorde": ["D", "G"]}],
+   "refrain": [
+    {"toene": [[62,62,59,62],[60,60,57,57]], "akkorde": ["G", "F"]},
+    {"toene": [[64,60,64,60],[62,57,55,55]], "akkorde": ["C", "G"], "danach": "G"}]},
+  "fidel": {"name": "One-String Lament", "bpm": 108, "vorspiel": "Am E", "hoechstens": 58, "stil": "notmusik", "schwung": 640, "band": {"spieler":{"T":"fidel","G":"rahmentrommel","D":"harfe"},"takt":"schenke","trommel":0.75},
+   "strophe": [
+    {"toene": [[57,57,60,64],[62,59,55,55]], "akkorde": ["Am", "G"]},
+    {"toene": [[57,60,57,53],[55,55,52,52]], "akkorde": ["F", "C"]},
+    {"toene": [[62,62,65,62],[60,59,57,57]], "akkorde": ["Dm", "Am"]},
+    {"toene": [[56,59,56,52],[57,59,57,57]], "akkorde": ["E", "Am"]},
+    {"toene": [[52,57,60,57],[60,57,53,53]], "akkorde": ["Am", "F"]},
+    {"toene": [[55,59,62,59],[60,55,52,52]], "akkorde": ["G", "C"]},
+    {"toene": [[65,64,60,57],[62,60,57,57]], "akkorde": ["F", "Dm"]},
+    {"toene": [[59,56,52,56],[60,59,57,57]], "akkorde": ["E", "Am"]}],
+   "refrain": [
+    {"toene": [[64,64,60,64],[62,62,59,59]], "akkorde": ["C", "G"]},
+    {"toene": [[62,60,57,53],[52,59,57,57]], "akkorde": ["Dm", "Am"]}]},
+  "wunsch": {"name": "Roses, Almost", "bpm": 114, "vorspiel": "F C", "hoechstens": 58, "stil": "notmusik", "band": {"spieler":{"T":"fidel","G":"maultrommel","D":"dudelsack"},"takt":"tanz","klemmt":0,"falsch":1},
+   "strophe": [
+    {"toene": [[57,60,65,64],[60,58,55,55]], "akkorde": ["F", "C"]},
+    {"toene": [[58,62,58,55],[57,55,53,53]], "akkorde": ["Bb", "F"]},
+    {"toene": [[62,60,57,53],[55,58,62,62]], "akkorde": ["Dm", "Gm"]},
+    {"toene": [[60,60,60,60],[60,64,60,60]], "akkorde": ["C", "C"]},
+    {"toene": [[62,62,57,57],[61,61,57,57]], "akkorde": ["Dm", "A"]},
+    {"toene": [[58,58,62,58],[57,60,57,57]], "akkorde": ["Bb", "F"]},
+    {"toene": [[57,60,65,64],[64,62,60,60]], "akkorde": ["F", "C"]},
+    {"toene": [[60,58,55,52],[55,52,48,48]], "akkorde": ["C", "C"]}],
+   "refrain": [
+    {"toene": [[60,53,60,53],[55,57,60,60]], "akkorde": ["F", "C"]},
+    {"toene": [[58,58,62,58],[57,55,53,53]], "akkorde": ["Bb", "F"]}]}
  }
 }

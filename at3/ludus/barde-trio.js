@@ -52,26 +52,31 @@ function blaseMalen(r){return bild(14,14,2,function(g){g.beginPath();g.arc(7,7,r
 
 // Tuch mit den Ersatzinstrumenten, flach vor Gluttonius neben dem Helm, 32 × 17 Weltpunkte. weg = was gerade gespielt wird
 var TUCH={x:881,y:1500,w:32,h:17,fy:1515};
-function ersatzMalen(weg,nur){return bild(TUCH.w,TUCH.h,2,function(g){var i,a;
+function ersatzMalen(weg,nur){if(OHNE21)weg=Object.assign({},weg,{dudelsack:1,maultrommel:1,fidel:1});return bild(TUCH.w,TUCH.h,2,function(g){var i,a;
  function rund(x,y,r,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,ry,0,0,7);g.fill()}
  function strich(p,b,c){g.strokeStyle=c;g.lineWidth=b;g.lineCap='round';g.lineJoin='round';g.beginPath();for(var j=0;j<p.length;j+=2)g[j?'lineTo':'moveTo'](p[j],p[j+1]);g.stroke()}
  // Zerlumptes Tuch mit Flicken und ausgefransten Rändern
  if(!nur){[[2,8,28,7,O],[2.6,8.6,26.8,5.8,'#6d3a34'],[3.4,9,24,1,'#85493f'],[20,12,4,2,'#8a7a52']].forEach(function(r){R(g,r[0],r[1],r[2],r[3],r[4])});for(i=0;i<9;i++)R(g,2.5+i*3.1,14.4,1.4,1+(i*5%3)*.6,i%2?'#6d3a34':'#57302b')}
+ // BD21, hinten in der Mitte: Dudelsack aus einer Schweineblase, schlaff, mit zwei Brummern und Ringelschwanz
+ if(!weg.dudelsack){strich([18.4,3.4,23,.9],2.4,O);strich([18.4,3.4,23,.9],1.1,'#a0713f');strich([17.6,2.6,20.8,.7],2.2,O);strich([17.6,2.6,20.8,.7],1,'#7a5230');rund(15.4,4,5,3.2,O);rund(15.4,4,4.3,2.5,'#c98f84');rund(14.8,3.4,3.2,1.5,'#dba99a');rund(14.2,2.9,1.3,.6,'#f0cdbc');R(g,16,3.4,1.8,1.5,'#8a7a52');strich([11.2,3.8,10.4,3,11,2.2],.9,'#dba99a')}
  // Leier, liegt links: zwei Arme, Joch, vier Saiten, Schallkasten
  if(!weg.leier){strich([4,9,2.4,5,3.4,1.8],2.4,O);strich([9,9,10.6,5,9.6,1.8],2.4,O);strich([2,2,11,2],2.4,O);strich([4,9,2.4,5,3.4,1.8],1.1,'#c08a4a');strich([9,9,10.6,5,9.6,1.8],1.1,'#a87238');strich([2,2,11,2],1.1,'#d9aa62');for(i=0;i<4;i++)R(g,4.4+i*1.35,2.4,.5,7,'#efe6cc');rund(6.5,9.6,4.6,2.8,O);rund(6.5,9.6,3.8,2,'#8a5a2c');R(g,5,9,3,.6,'#e9dcb4')}
  // Rahmentrommel lehnt rechts hinten, Fell nach vorn
  if(!weg.rahmentrommel){rund(26.5,6.4,5.2,5.8,O);rund(26.5,6.4,4.6,5.1,'#a8713a');rund(26.7,6.6,3.6,4.1,'#e6d5ae');rund(27.2,7.6,1.8,2,'#d2bb8c');for(i=0;i<7;i++){a=i*.9+.3;R(g,26.1+Math.cos(a)*4.1,6+Math.sin(a)*4.6,.7,.7,'#3a2512')}}
  // Drehleier in der Mitte: Bauch, Rad, Tasten, Kurbel
  if(!weg.drehleier){strich([11.6,8.6,9.6,8.6,9.6,5.8],1.8,O);rund(15.4,8.4,5.4,3.2,O);R(g,18.6,6.4,7,4,O);rund(15.4,8.4,4.6,2.4,'#9c4a24');rund(15,7.8,3.6,1.3,'#c26a35');R(g,18.6,7.2,6.2,2.4,'#b98448');for(i=0;i<4;i++)R(g,19.4+i*1.4,6.4,.7,1.3,i%2?'#e9dcb4':'#3a2512');rund(13.6,8.2,1.2,1.9,O);rund(13.6,8.2,.6,1.3,'#dcc79a');R(g,13,7.9,11.6,.4,'#efe6cc');strich([11.6,8.6,9.6,8.6,9.6,5.8],.8,'#b9b4a4');rund(9.6,5.6,1,1,'#6e4a28')}
+ // BD21, vorn links die Fidel mit ihrer einen Saite, vorn rechts die Maultrommel
+ if(!weg.fidel){strich([5.4,13.4,10.6,11.2],2.4,O);rund(3.9,13.9,3.2,2.3,O);strich([5.4,13.4,10.6,11.2],1.1,'#a0713f');rund(3.9,13.9,2.5,1.6,'#9c5a2c');rund(3.6,13.6,1.6,.9,'#bf7a3c');strich([2.4,14.4,10.4,11.2],.4,'#efe6cc');R(g,10,10,1.2,1,'#d8cba0')}
+ if(!weg.maultrommel){strich([25.6,13.2,28,13,29.4,12.2,30.6,13.3,29.4,14.6,28,14,25.6,13.9],1.9,O);strich([25.6,13.2,28,13,29.4,12.2,30.6,13.3,29.4,14.6,28,14,25.6,13.9],.8,'#c3c9c4');strich([30.4,13.4,25.2,13.5],.5,'#d8ac3c')}
  // Knochenflöte vorn quer
  if(!weg.floete){strich([12,13.6,24,12.2],2.6,O);strich([12,13.6,24,12.2],1.4,'#efe8d2');rund(11.8,13.6,1.4,1.4,O);rund(11.8,13.6,.8,.8,'#efe8d2');for(i=0;i<4;i++)R(g,15+i*1.9,12.9-i*.22,.6,.6,'#3a2512')}
 })}
-var ERSATZ=null,WEG='',EINZELN={};
-function ersatzBild(n){return EINZELN[n]||(EINZELN[n]=ersatzMalen({drehleier:n!=='drehleier',leier:n!=='leier',rahmentrommel:n!=='rahmentrommel',floete:n!=='floete'},true))}      // ein Instrument allein, gleicher Ausschnitt wie das Tuch
+var ERSATZ=null,WEG='',EINZELN={},INSTR=['drehleier','leier','rahmentrommel','floete','dudelsack','maultrommel','fidel'],OHNE21=/[?&]bd21=0(?![0-9])/.test(root.location&&root.location.search||'');
+function ersatzBild(n){return EINZELN[n]||(EINZELN[n]=ersatzMalen(INSTR.reduce(function(o,k){o[k]=k!==n;return o},{}),true))}      // ein Instrument allein, gleicher Ausschnitt wie das Tuch
 // Von außen heißt ersatz({drehleier:true, …}) dasselbe wie spielt(…): wer das Instrument vom Tuch nimmt, hat es auch in der Hand (BD20). Nur ohne barde-haende.js ändert sich allein das Tuch
 function ersatzAussen(w){var H=root.L4BARDEHAENDE;if(!H||!ERSATZ)return ersatz(w);H.ausTuch(w);return true}
 function spielt(w){var H=root.L4BARDEHAENDE,o={};if(H)return H.spielt(w);for(var k in w||{})o[w[k]]=true;ersatz(o);return Promise.resolve(false)}
-function ersatz(w){w=w||{};var k=['drehleier','leier','rahmentrommel','floete'].filter(function(n){return w[n]}).join();if(!ERSATZ)return false;if(k!==WEG){WEG=k;ERSATZ.img=ersatzMalen(w);ERSATZ._zi=null;ERSATZ._zq=null;L4.neuStelle('bd11-ersatz');L4.neuStelle({x:TUCH.x,y:TUCH.y,w:TUCH.w,h:TUCH.h})}return true}
+function ersatz(w){w=w||{};var k=INSTR.filter(function(n){return w[n]}).join();if(!ERSATZ)return false;if(k!==WEG){WEG=k;ERSATZ.img=ersatzMalen(w);ERSATZ._zi=null;ERSATZ._zq=null;L4.neuStelle('bd11-ersatz');L4.neuStelle({x:TUCH.x,y:TUCH.y,w:TUCH.w,h:TUCH.h})}return true}
 function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-ort.y,vorn=wer==='G',I=this;
  this.wer=wer;this.ort=ort;this.mess={bilder:0,ms:0,max:0};this.bogen=null;
  var Z={n:'sitzen',t:0,d:0},E=['sitzen',0],ART=0,HA=null,SZENE=null,SB_=null,TIEFER=0,MUND=0,MT=-1e9,ST=-1e9,SA=600,HAND=0,TAKT=0,AUSSEN=-1e9,NAECHST=0,SPRICHT=-1e9,LETZT={};

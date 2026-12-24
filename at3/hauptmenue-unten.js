@@ -10,7 +10,7 @@ var FAHRT={id:'kaserne',lied:'panis',ab:12.4,an:4.6,auf:4.6,tief:10.6,tor:{x:329
 var TS=2,LANG=3,NAH=.3,SICHT=2.05,ABST=.55,PRUEF=1.1;      // Sekunden im Schacht · Länge des Schachts · Abstand, ab dem die Öffnung das Bild deckt · ab hier sieht man das untere Fenster · Abstand der Bögen · so lange vor der Tür muss die Karte fertig sein
 FAHRT.len=FAHRT.an+TS+FAHRT.tief+TS+FAHRT.auf;FAHRT.da=FAHRT.ab+FAHRT.len;
 if(typeof module!=='undefined'&&module.exports){module.exports={FAHRT:FAHRT,TS:TS};return}
-var D=root.document,V='2e72ca32',DAT=null,BILD=null,E=null,LAD=null,FLAECHE=330000;
+var D=root.document,V='9beb4986',DAT=null,BILD=null,E=null,LAD=null,FLAECHE=330000;
 var Z=null,NEIN=false,LANGSAM='',M={fahrten:0,abbruch:0,grund:'',oeffnenMs:0,bereitS:-1,ms:0,max:0,n:0,fehler:''};
 function fehl(e){M.fehler=String(e&&e.stack||e).slice(0,300);if(root.console)console.warn('HM6c:',e)}
 function klemm(x){return x<0?0:x>1?1:x}
