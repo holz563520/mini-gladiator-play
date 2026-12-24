@@ -1,5 +1,5 @@
 // WAS DIE DATEI TUT: Natürliches Rennen im Arena-Kampf, Schritt RN1 (RENNEN_FAHRPLAN.md): der Lauf des Taschendiebs (ludus/dieb-figur.js, LAUF und rennBild) als stufenlose Rechnung nach Tempo und Beinlänge, ohne Rutschen.
-// Reine Rechnung (self.AT3LAUF, in Node module.exports), dazu unten der Anschluss ans Bild (RN3, nur im Kampffenster, geladen von kampffenster.js). Bis zur Freigabe (RN_FREI) aus, ?rn=1 an, ?rn=0 aus. Kein Zufall, keine Uhr, kein Feld am Kämpfer, nichts im Spielstand.
+// Reine Rechnung (self.AT3LAUF, in Node module.exports), dazu unten der Anschluss ans Bild (RN3, nur im Kampffenster, geladen von kampffenster.js). Seit RN12 im Spiel an (RN_FREI), ?rn=0 aus. Kein Zufall, keine Uhr, kein Feld am Kämpfer, nichts im Spielstand.
 // RN15 Schwerkraft: Im Flug fällt der Körper mit fester Erdbeschleunigung (SCHWERE), beim Aufkommen sackt er schnell ein, danach drückt er sich langsamer ab. Brust, Kopf, Arme und Waffe folgen mit Verzögerung.
 // · Gewicht (überall letzte, freiwillige Angabe; Vorgabe GEWICHT): 0 = leicht (fliegt länger, federt) bis 1 = schwer (fliegt kürzer, kommt härter auf). RN6 setzt es je Mann in vor(L) mit L.gew.
 // · schritt(v, bein) → {weg, boden, flug}: Doppelschritt in Weltpunkten, Anteil am Boden je Fuß, Anteil ganz in der Luft.
@@ -133,7 +133,11 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
   return droh.M.has(a.id)?droh.M.get(a.id):9}
  // Wer hält die Arme? 1 = Einhandwaffe mit Schild (hier, RN3), sonst der Teil „waffen“ (RN5), null = bleibt wie heute
  function armart(a,w){if(w.ammo){var A=!aus.schuetzen&&teile.schuetzen;return A&&A.gilt&&A.gilt(a,w)?A:null}var s=!w.twoHand&&!!M.usableShield(a),T=!aus.waffen&&teile.waffen;if(s&&w.id!=='fist'&&w.hand!=='l'&&w.sprite!==1&&w.sprite!==5)return 1;return T&&T.gilt&&T.gilt(a,w,s)?T:null}
- function darf(a,w){if(!a.g||a.g.dead||a.lion||a.D||!w||!armart(a,w)||a._ksFade!=null||!(M.gait&&M.gait.active)||!(w.ammo?API.schuetzen.frei(a,w):KS.applies(a,w,'step')))return false;
+ // Je Bild einmal gefragt, danach gemerkt (RN12): Lauf und Übergänge (RN4) fragen beide
+ var erlaubt=new WeakMap();
+ function darf(a,w){var b=M.s&&M.s.battle,t=b?uhr(b):null,E=erlaubt.get(a);if(E&&E.b===b&&E.t===t&&E.w===w&&E.wind===a.wind&&E.swing===a.swing&&E.state===a.state&&E.hit===a.hit&&E.down===a.down)return E.ja;
+  if(!E)erlaubt.set(a,E={});E.b=b;E.t=t;E.w=w;E.wind=a.wind;E.swing=a.swing;E.state=a.state;E.hit=a.hit;E.down=a.down;return E.ja=pruefe(a,w)}
+ function pruefe(a,w){if(!a.g||a.g.dead||a.lion||a.D||!w||!armart(a,w)||a._ksFade!=null||!(M.gait&&M.gait.active)||!(w.ammo?API.schuetzen.frei(a,w):KS.applies(a,w,'step')))return false;
   for(var i=0;i<FEST.length;i++)if(a[FEST[i]])return false;for(i=0;i<HART.length;i++)if(a[HART[i]]>0)return false;
   // Verletztes Bein: eigener Lauf aus koerper.js (RN6); ohne diesen Teil und bei Brüchen das heutige Hinken
   var X={ql:M.limb(a.g,LB),qr:M.limb(a.g,RB),il:M.legImpairment(a.g,'l'),ir:M.legImpairment(a.g,'r')};return(X.ql>.85&&X.qr>.85&&!(X.il>.15||X.ir>.15)||!!API.hinken&&API.hinken(X))&&X}
@@ -193,7 +197,7 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
  KS.pose=function(a,w,o,mh,oh,an){var r=pose.apply(this,arguments),q=holen(a,w);if(!q)return r;try{return arme(a,w,o,r,mh,oh,an,q)}catch(e){kaputt(e);return r}};
  BILD.hol=hol;BILD.darf=darf;BILD.bald=bald;BILD.uhr=uhr;if(innen)innen.nach();return true}
 
-// RN_FREI: erst nach der Freigabe von RN3 durch Thomas auf true
-var API={TEILE:TEILE,EINHEIT:EINHEIT,SCHWERE:SCHWERE,SEITE:SEITE,GEWICHT:GEWICHT,RN_FREI:false,teile:teile,aus:aus,teil:teil,schritt:schritt,haltung:haltung,lage:lage,start:null,bild:BILD,anschluss:anschluss,einsetzen:einsetzen,stellen:stellen};
+// RN_FREI: RN3 am 23.12.2026 von Thomas freigegeben, nach der Schlussprüfung (RN12) am 24.12.2026 im Spiel an. Aus mit ?rn=0
+var API={TEILE:TEILE,EINHEIT:EINHEIT,SCHWERE:SCHWERE,SEITE:SEITE,GEWICHT:GEWICHT,RN_FREI:true,teile:teile,aus:aus,teil:teil,schritt:schritt,haltung:haltung,lage:lage,start:null,bild:BILD,anschluss:anschluss,einsetzen:einsetzen,stellen:stellen};
 root.AT3LAUF=API;if(typeof module==='object'&&module.exports)module.exports=API;
 })(typeof self!=='undefined'?self:globalThis);

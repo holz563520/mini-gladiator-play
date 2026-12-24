@@ -14,6 +14,9 @@ function uhr(b,s){var R=G.MG&&G.MG.kinoReplay;return b?R&&R.active&&R.t!=null?R.
 // Schalter stehen auch auf der Elternseite (wie in kampffenster.js)
 function aus(n){var q='';try{q=G.location.search;q+='&'+G.parent.location.search.slice(1)}catch(e){}return new RegExp('[?&]'+n+'=0(?![0-9])').test(q)}
 
+// Läuft er vorwärts? Beim Wenden (RN8) spiegelt die Figur erst später als a.a: Bis dahin zählt die gemalte Seite, sonst wehte das Tuch kurz nach vorn (RN12)
+function vorwaerts(a){var v=a.gaitForward!=null?a.gaitForward:1,R=K.richtung,s=R&&!K.aus.richtung&&R.seite?R.seite(a):0;return s&&s!==(Math.cos(a.a||0)>=0?1:-1)?-v:v}
+
 // ── Eigener Takt ──
 var EIGEN=new WeakMap(),wer=new WeakMap(),feld=[],feldKampf=null,S={an:true,gewand:!aus('gewand'),STAUB:STAUB};
 function eigen(a){var e=EIGEN.get(a);if(e)return e;var s=String(a.g.id||a.id)+'/'+a.id,h=2166136261,i;for(i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
@@ -91,7 +94,7 @@ K.staub=function(ctx,b,O){if(!S.an||G.MG.kinoCam&&G.MG.kinoCam.hideScenery||G.MG
 // ── Stoff und Haare ── Federn: [Frequenz (1/s), Dämpfung, Zug nach hinten bei Tempo 125]
 var FED={m:[12,.4,2.5],r:[19,.34,2],h:[17,.3,6.5]},TUCH=new WeakMap();
 function stoff(a){if(!S.an||!a||!a.g||!K.bild.hol||!G.MG||K.menge&&K.menge.viele&&K.menge.viele())return null;var q=K.bild.hol(a,G.MG.weapon(a)),T=TUCH.get(a);if(!q||!(q.o>.01)){if(T)TUCH.delete(a);return null}
- var b=kampf(),t=uhr(b,0),dt=T?t-T.t:0,H=q.H,v=(a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/Math.max(.3,a.renderScale||1),quer=(a.gaitForward!=null?a.gaitForward:1);
+ var b=kampf(),t=uhr(b,0),dt=T?t-T.t:0,H=q.H,v=(a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/Math.max(.3,a.renderScale||1),quer=vorwaerts(a);
  if(!T||dt<0||dt>.3){T={t:t,y:H.t,hx:0,hy:0,rx:0,ry:0,mx:0,my:0,_:{h:[0,0,H.t,0],r:[0,0,H.t,0],m:[0,0,H.t,0]},o:0,p:0};TUCH.set(a,T);dt=0}
  if(dt>0){var n=Math.ceil(dt/.017),d=dt/n,y0=T.y,i,k;for(i=1;i<=n;i++){var y=y0+(H.t-y0)*i/n;for(k in FED){var F=FED[k],z=T._[k],w=F[0];z[1]+=((-F[2]*Math.min(1.5,v/125)*quer-z[0]-.45*(y-3)*quer)*w*w-2*F[1]*w*z[1])*d;z[0]+=z[1]*d;z[3]+=((y-z[2])*w*w-2*F[1]*w*z[3])*d;z[2]+=z[3]*d}}T.y=H.t;T.t=t}
  else if(T.p===q.p&&T.o===q.o)return T;
@@ -125,7 +128,7 @@ function takt(a,alt){var T=stoff(a);return T?alt+abstand(T.p,alt/P2)*P2*T.o:alt}
 // · Rock: fünf überlappende Streifen, jeder eine geschlossene Fläche mit einem Knick. Der Schenkel hebt sie an (sofort), zurück fallen sie von selbst (Pendel). Dahinter dunkles Futter, damit nirgends ein Loch ist.
 // · AT3LAUF.menge.viele() oder einfache Figur: gleiche Form ohne Wellen, Nachschwingen und Feinheiten.
 var GEW=new WeakMap(),SP=5,RE=6,GX=new Float64Array(SP*(RE+1)),GY=new Float64Array(SP*(RE+1)),PX=0,PY=0,UMRISS='#29332d',TON=new Map();
-function ton(c,k){var s=c+k,t=TON.get(s);if(t)return t;t='#'+[1,3,5].map(function(i){var x=parseInt(String(c).slice(i,i+2),16)||0;return Math.round(k<1?x*k:x+(255-x)*(k-1)).toString(16).padStart(2,'0')}).join('');TON.set(s,t);return t}
+function ton(c,k){var N=TON.get(k),t;if(!N)TON.set(k,N=new Map());t=N.get(c);if(t)return t;t='#'+[1,3,5].map(function(i){var x=parseInt(String(c).slice(i,i+2),16)||0;return Math.round(k<1?x*k:x+(255-x)*(k-1)).toString(16).padStart(2,'0')}).join('');N.set(c,t);return t}
 function einfach(lod){return!!(lod||K.menge&&K.menge.viele&&K.menge.viele())}
 function gewandAn(){return S.an&&S.gewand&&!!G.MG}
 function mantel(a){return gewandAn()&&!!a.g&&!!G.MG.mantle(a.g)}
@@ -133,7 +136,7 @@ function tempo(a){return Math.max(0,a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0
 function akte(a){var t=uhr(kampf(),0),k=a.g||a,W=GEW.get(k);if(!W||t<W.t||t-W.t>.6){var h=2166136261,s=String(a.id||k.id||''),i;for(i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
   W={t:t,tm:-9,tr:-9,gew:kl(((k.weight||80)-62)/46,0,1),saat:((h>>>0)%1000)/1000,w:[0,0,0,0],v:[0,0,0,0],ph:((h>>>0)%628)/100,cx:null,cy:0,vx:0,vy:0,sturm:0,s:[0,0,0,0,0],sv:[0,0,0,0,0]};GEW.set(k,W)}W.t=t;return W}
 // Winkel der vier Glieder weiterrechnen. cx, cy = Brust im Bild des Körpers, hub = Körper tiefer, kipp = Neigung des ganzen Körpers
-function schwinge(a,W,cx,cy,hub,kipp,ruhig,lang){var neu=W.cx===null,dt=neu?0:kl(W.t-W.tm,0,.1),v=tempo(a),r=kl(v/125,0,1.45),quer=(a.gaitForward!=null?a.gaitForward:1)*(.3+.7*Math.abs(Math.cos(a.a||0))),steht=1-kl((Math.abs(kipp)-.5)/.5,0,1),y=cy+hub,i;
+function schwinge(a,W,cx,cy,hub,kipp,ruhig,lang){var neu=W.cx===null,dt=neu?0:kl(W.t-W.tm,0,.1),v=tempo(a),r=kl(v/125,0,1.45),quer=vorwaerts(a)*(.3+.7*Math.abs(Math.cos(a.a||0))),steht=1-kl((Math.abs(kipp)-.5)/.5,0,1),y=cy+hub,i;
  W.tm=W.t;if(neu){W.cx=cx;W.cy=y}
  if(dt>0){W.vx+=(kl((cx-W.cx)/dt,-160,160)-W.vx)*(1-Math.exp(-22*dt));W.vy+=(kl((y-W.cy)/dt,-160,160)-W.vy)*(1-Math.exp(-22*dt));W.cx=cx;W.cy=y}
  W.sturm=a.state==='charge'?W.sturm+dt:0;W.r=r;W.steht=steht;
@@ -192,7 +195,7 @@ function umhang(a,ctx,back,brust,hub,kipp,lod){var m=G.MG.mantle(a.g);if(!m)retu
  if(back){ctx.fillStyle=m.trim;punkt(-1,0);ctx.fillRect(PX-.5,PY-1.5,3,3);punkt(1,0);ctx.fillRect(PX-2.5,PY-1.5,3,3)}ctx.lineJoin=fuge}
 // ── Rock ── Winkel plus = nach vorn. Streifen von hinten (0) nach vorn (4)
 var LANG=[12.5,11.2,13.4,11.6,12.8],LAST=[.95,.75,.5,.8,1],Q=[];for(var i1=0;i1<5;i1++)Q.push(new Float64Array(10));
-function rockNeu(a,ctx,x0,tuch,A,lod){if(!A.l_kn||!A.r_kn||!A.l_hp||!A.r_hp)return false;var W=akte(a),ruhig=einfach(lod),dt=W.tr<0?0:kl(W.t-W.tr,0,.1),r=kl(tempo(a)/125,0,1.3),quer=a.gaitForward!=null?a.gaitForward:1,i,n,k;
+function rockNeu(a,ctx,x0,tuch,A,lod){if(!A.l_kn||!A.r_kn||!A.l_hp||!A.r_hp)return false;var W=akte(a),ruhig=einfach(lod),dt=W.tr<0?0:kl(W.t-W.tr,0,.1),r=kl(tempo(a)/125,0,1.3),quer=vorwaerts(a),i,n,k;
  var l=Math.atan2(A.l_kn.x-A.l_hp.x,Math.max(1,A.l_kn.y-A.l_hp.y)),re=Math.atan2(A.r_kn.x-A.r_hp.x,Math.max(1,A.r_kn.y-A.r_hp.y)),hin=kl(Math.min(l,re),-1.1,1.15),vo=kl(Math.max(l,re),-1.1,1.15),neu=W.tr<0;W.tr=W.t;
  var haengt=-.2*r*quer,f=19-7*W.gew,da=.3+.12*W.gew;n=Math.max(1,Math.ceil(dt/.017));
  for(i=0;i<5;i++){var auf=i<2?Math.min(hin,0)*LAST[i]+Math.max(hin,0)*.8:i>2?Math.max(vo,0)*LAST[i]+Math.min(vo,0)*.8:(hin+vo)*.5;

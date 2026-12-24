@@ -5,7 +5,7 @@
 // · Regel 5: Rumpf, Hände und Waffe sind im Treffer genau wie ohne diesen Teil. Das Ausholen kommt in arena.js (stellen) erst nach der Glättung dazu und ist RUHE Sekunden vorher zu Ende, das Nachlaufen beginnt erst mit dem ersten gemalten Bild danach und ist weg, bevor ein anderer trifft oder der nächste Schlag kommt.
 // Zustand nur in einer WeakMap, kein Zufall, kein Feld am Kämpfer. Bei sehr vielen Läufern (menge.viele, RN7) fällt der Schlag weg, der Lauf bleibt. Alle Zahlen sind Vorschläge (Regel 11).
 (function(K){'use strict';
-var W={KURZ:.34,SCHRITT:[.03,.07],TIEF:2.2,VOR:3.4,KNIE:.08,JAGD:3,FLUCHT:3.5,RUHE:.045,HOLEN:{lean:11,tief:2.4,x:-3,y:-3,an:-.2},NACH:{lean:9,tief:3.4,nick:1.4,x:2.5,y:4,an:.22,auf:.07,halt:.12,ab:.32},FUSS:[7,.17],fehler:null};
+var W={KURZ:.34,SCHRITT:[.03,.07],TIEF:2.2,VOR:3.4,KNIE:.08,JAGD:3,FLUCHT:3.5,RUHE:.045,HOLEN:{lean:11,tief:2.4,x:-3,y:-3,an:-.2},ZWEI:[-8,0]/* Zweihänder ziehen die Hände beim Ausholen weiter zurück, sonst ginge die lange Klinge vor dem eigenen Gesicht vorbei (RN12) */,NACH:{lean:9,tief:3.4,nick:1.4,x:2.5,y:4,an:.22,auf:.07,halt:.12,ab:.32},FUSS:[7,.17],fehler:null};
 var MG=null,merk=new WeakMap(),lauf=new WeakMap();
 function klemm(x,u,o){return x<u?u:x>o?o:x}
 function sanft(x){x=klemm(x,0,1);return x*x*(3-2*x)}
@@ -79,7 +79,7 @@ function haenge(M){MG=M;var KS=M.skillMoves,evade=KS.evade,pose=KS.pose,kopf=K.k
  K.schlag=function(a,w){var S=holen(a,w);if(!S||!S.h&&!S.n)return null;var h=S.h*S.s,n=S.n*S.s,x=(W.HOLEN.lean*h+W.NACH.lean*n)*(.4+.6*Math.abs(Math.cos(a.a||0))),y=W.NACH.nick*n,stich=(a.wind>0?a.technique:a.swingKind)==='thrust';
   function um(c,k,s,v){c.x+=v*x;k.x+=v*x;k.y+=v*y;s.l.x+=v*x;s.r.x+=v*x}
   return{lift:W.HOLEN.tief*h+W.NACH.tief*n,tilt:.03*h+.05*n,hin:function(c,k,s){um(c,k,s,1)},weg:function(c,k,s){um(c,k,s,-1)},
-   hand:function(m,o,wi){var dx=S.rund?0:W.HOLEN.x*h+W.NACH.x*n*(stich?1.6:1),dy=S.rund||stich?0:W.HOLEN.y*h+W.NACH.y*n;m.x+=x+dx;m.y+=dy;o.x+=x+(w.twoHand?dx:0);if(w.twoHand)o.y+=dy;return S.rund||stich?wi:wi+W.HOLEN.an*h+(wi<1?W.NACH.an*n:0)}}}}
+   hand:function(m,o,wi){var zw=!!w.twoHand&&!stich,dx=S.rund?0:(zw?W.ZWEI[0]:W.HOLEN.x)*h+W.NACH.x*n*(stich?1.6:1),dy=S.rund||stich?0:(zw?W.ZWEI[1]:W.HOLEN.y)*h+W.NACH.y*n;m.x+=x+dx;m.y+=dy;o.x+=x+(w.twoHand?dx:0);if(w.twoHand)o.y+=dy;return S.rund||stich?wi:wi+W.HOLEN.an*h+(wi<1?W.NACH.an*n:0)}}}}
 
 K.rueckwaerts=rueck;K.sturmform=form;K.ansturm=W;W.zustand=function(a){return merk.get(a)};W.lauf=function(a){return lauf.get(a)};
 K.teil('ansturm',{vor:vor,nach:form,stellen:[
