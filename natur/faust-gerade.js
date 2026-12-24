@@ -33,18 +33,20 @@ function federt(p,T,r){const s=T.seit;if(s>.62)return p;const g=Math.exp(-6.5*s)
  if(kopf){p.l-=9*g;p.n-=.09*g;p.x-=2*g;p.t+=1.5*Math.abs(g);p.k=[p.k[0]-(T.geblockt?.06:.42)*g,p.k[1]-3*g,p.k[2]];p.m[0]-=6*g;p.o[0]-=6*g}
  else{p.l+=5*g;p.n+=.05*g;p.x-=5*g;p.t+=5*Math.max(0,g);p.k=[p.k[0]+.12*g,p.k[1]+1.5*g,p.k[2]+2*g];p.m[1]+=7*g;p.o[1]+=7*g;p.m[0]-=5*g}return p}
 
+// Steht der Gegner sehr nah, bleibt der vordere Fuß auf der eigenen Seite. Sonst stünden die Schienbeine ineinander, und die Beine hielten fest, wessen Faust vorn liegt
+function fussfrei(p,ab){const max=Math.max(3,ab/2-10),d=p.r[0]-max;if(d>0){p.r=[max,p.r[1],p.r[2]];p.x-=d*.5}return p}
 const faust=z=>z.w.id==='fist'&&z.a.target!=null&&!z.a.surrendered;
 // Ein anderer Schlag (Haken, Schwinger, Brustschlag bis FS6 und FS7 im heutigen Bild): Platz machen, bis der Schwung vorbei ist
-const andererSchlag=z=>{const s=z.schlag;return!!s&&(!s.traf||s.rest>0)};
+const andererSchlag=z=>{const s=z.schlag;return!!s&&s.art!=='thrust'&&(!s.traf||s.rest>0)};
 zug('faust-deckung',{rang:0,weich:.22,lauf:true,ellbogen:true,gilt:z=>faust(z)&&!andererSchlag(z)?1:false,
- haltung:z=>{const l=z.koennen?z.koennen.eigen:6,p=stand(z.t,l,z.wurf(1)*6);return z.treffer?federt(p,z.treffer,regler(l)):p}});
+ haltung:z=>{const l=z.koennen?z.koennen.eigen:6,p=stand(z.t,l,z.wurf(1)*6);return fussfrei(z.treffer?federt(p,z.treffer,regler(l)):p,z.abstand)}});
 // ══════ Kopfschlag: Schlüsselbilder [ms, Haltung], Treffer bei hit ══════ m = schlagende Faust, o = die andere, für rechts gezeichnet
 const GERADE=[
  // Die volle Gerade: Faust zur Schulter, Hüfte und Schulter hinterher
  {name:'Gerade aus der Schulter',hit:300,K:[[0,G],
-  [105,P({t:5,l:0,n:-.01,x:-1,m:[13,-54],o:[19,-61],r:[10,0,0],f:[-10,0,.05],k:[.02,-.3,.4]})],
-  [190,P({t:6.5,l:-4,n:-.04,x:-2.5,m:[0,-52],o:[22,-61],r:[13,-2,-.15],f:[-12,0,.05],k:[.04,-.5,.6]})],
-  [246,P({t:5.5,l:3,n:.01,x:3,m:[10,-55],o:[19,-60],r:[17,-.4,-.05],f:[-12,0,.4],k:[.01,-.5,.4]})],
+  [105,P({t:5,l:0,n:-.01,x:-1,m:[12,-49],o:[19,-61],r:[10,0,0],f:[-10,0,.05],k:[.02,-.3,.4]})],
+  [190,P({t:6.5,l:-4,n:-.04,x:-2.5,m:[-4,-44],o:[22,-61],r:[13,-2,-.15],f:[-12,0,.05],k:[.04,-.5,.6]})],
+  [246,P({t:5.5,l:3,n:.01,x:3,m:[8,-51],o:[19,-60],r:[17,-.4,-.05],f:[-12,0,.4],k:[.01,-.5,.4]})],
   [300,P({t:3,l:10,n:.06,x:5,m:[43,-66],o:[14,-58],r:[17,0,0],f:[-12,0,.65],k:[-.05,-1,.6]})],
   [338,P({t:3,l:11,n:.07,x:6,m:[44,-66],o:[13,-58],r:[17,0,0],f:[-12,0,.68],k:[-.05,-1,.6]})],
   [430,P({t:4,l:7,n:.035,x:4,m:[25,-59],o:[16,-59],r:[16,0,0],f:[-11,0,.35],k:[-.02,-.3,.5]})],
@@ -99,6 +101,6 @@ zug('faust-gerade',{rang:20,weich:.12,lauf:true,ellbogen:true,
  gilt:z=>{const s=z.schlag;if(z.w.id!=='fist'||!s||s.art!=='thrust')return false;const q=wahl(z),S=GERADE[q.i],K=forme(S,z.koennen?z.koennen.stufe:6,q.hand==='l');return s.nach*1000>K[K.length-1][0]-S.hit?false:{key:s.nr,links:q.hand==='l'}},
  haltung:z=>{const s=z.schlag,q=wahl(z),S=GERADE[q.i],ms=schlagzeit(s,S.hit),p=kurve(forme(S,z.koennen?z.koennen.stufe:6,q.hand==='l'),ms);
   // Der Schwung reißt ihn nicht in den Gegner hinein: nah dran fängt er sich früher
-  if(ms>S.hit){const nah=kl((66-z.abstand)/26,0,1),u=sanft((ms-S.hit)/110),g=(v,max)=>v>max?v-(v-max)*nah*u:v;p.l=g(p.l,7);p.x=g(p.x,2);p.n=g(p.n,.035)}return p}});
-N.faust={deckung,stand,regler,federt,GERADE,forme,setze,wahl,nur:null,hand:null};
+  if(ms>S.hit){const nah=kl((66-z.abstand)/26,0,1),u=sanft((ms-S.hit)/110),g=(v,max)=>v>max?v-(v-max)*nah*u:v;p.l=g(p.l,7);p.x=g(p.x,2);p.n=g(p.n,.035)}return fussfrei(p,z.abstand)}});
+N.faust={deckung,stand,regler,federt,GERADE,forme,setze,wahl,fussfrei,nur:null,hand:null};
 })();

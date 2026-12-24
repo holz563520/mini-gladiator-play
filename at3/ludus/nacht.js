@@ -4,13 +4,15 @@
 //   kern.js legt es je Bild einmal über die geänderten Stellen (L4.nachtbild), vor allem, was selbst leuchtet oder gelesen wird (hell()): Lichtscheine, Sprechblasen, Gold, Schilder.
 // · Lichter: Tabelle LICHT. Ein Licht zählt nur, wenn sein bewegtes Teil wirklich angemeldet ist (altes Haus, ausgeschaltete Datei, gelöschte Marktlaterne: kein Licht). immer = brennt auch vor 19:36 Uhr.
 // · Nur Anzeige: keine Spielregel, nichts im Spielstand, unter Tage und auf der Weltkarte ändert sich nichts. Tagsüber kostet es nichts.
+// · Tiefe Nacht (TIEF) seit „Nacht am Marktplatz“ (24.12.2026) etwas heller, damit Gesichter und Schilder lesbar bleiben; ?mvn=0 = dunkel wie bei GB14.
 // Notausschalter: ?gb14=0, ?gb14n=0. Werkzeug tools/gb14-nacht.cjs, Test tests/at3-gb14.cjs.
 (function(root){
 'use strict';
 var L4=root.L4;if(!L4||!L4.lebendes||/[?&]gb14n?=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var F=4,W=L4.W,H=L4.H,BW=Math.ceil(W/F),BH=Math.ceil(H/F);
 // Farbe der Dunkelheit je Stunde: [Stunde, rot, grün, blau, Deckkraft]; dazwischen gleitend. Nacht heißt 19,6 bis 6,3 wie bei den Häusern und am Markt
-var VERLAUF=[[0,4,8,38,.66],[4.6,4,8,38,.66],[5.6,20,14,48,.5],[6.3,58,26,40,.3],[7.6,90,50,40,0],[17.4,140,56,10,0],[18.6,118,40,16,.2],[19.6,44,14,42,.38],[20.6,14,9,40,.56],[21.4,4,8,38,.66],[24,4,8,38,.66]];
+var HELLER=!/[?&]mvn=0(?![0-9])/.test(root.location&&root.location.search||''),TIEF=HELLER?.56:.66;
+var VERLAUF=[[0,4,8,38,TIEF],[4.6,4,8,38,TIEF],[5.6,20,14,48,HELLER?.44:.5],[6.3,58,26,40,.3],[7.6,90,50,40,0],[17.4,140,56,10,0],[18.6,118,40,16,.2],[19.6,44,14,42,HELLER?.35:.38],[20.6,14,9,40,HELLER?.48:.56],[21.4,4,8,38,TIEF],[24,4,8,38,TIEF]];
 function ton(h){for(var i=1;i<VERLAUF.length;i++){var b=VERLAUF[i];if(h<=b[0]){var a=VERLAUF[i-1],u=(h-a[0])/(b[0]-a[0]||1),o=[];for(var k=1;k<5;k++)o.push(a[k]+(b[k]-a[k])*u);return o}}return VERLAUF[0].slice(1)}
 // Lichter: [Kennung des Teils, Form, x, y, Breite, Höhe, Helligkeit, Farbe, Stärke der Farbe, immer]. Form 'o' = weicher Schein um x, y (halbe Maße), 'r' = Fläche (Fenster, Leuchtschrift) ab x, y
 var WARM='255,170,70',ROT='255,90,50',KALT='120,200,255',GRUEN='150,240,130';
@@ -80,7 +82,7 @@ var FARBE='',E={c:null,farbe:'',hell:hell,w:BW,h:BH,felder:[],weich:true,schwenk
 // Beim Wischen und Zoomen (zwei Kamerawechsel dicht hintereinander) wird hart gestreckt, spätestens eine halbe Sekunde nach dem letzten kommt einmal das weiche Bild
 var KX=0,KY=0,KS=0,KT=-1e9;
 function schwenk(x,y,s){if(x===KX&&y===KY&&s===KS){if(jetzt()-KT>200)E.weich=true;return}KX=x;KY=y;KS=s;var t=jetzt();E.weich=t-KT>200;KT=t}
-function stufe(h){var s=Math.floor(h*10+1e-6),q=ton(s/10)[3];return q<=.004?-1:q>=.66?(nacht(h)?1000:s):s}      // tiefe Nacht ist eine einzige Stufe: kein Neumalen
+function stufe(h){var s=Math.floor(h*10+1e-6),q=ton(s/10)[3];return q<=.004?-1:q>=TIEF?(nacht(h)?1000:s):s}      // tiefe Nacht ist eine einzige Stufe: kein Neumalen
 // Nur ein ganz neu gemaltes Bild darf die Farbe wechseln, sonst stünden zwei Dunkelheiten nebeneinander
 L4.nachtbild=function(ganz){if(ganz){var h=stunde(),s=stufe(h);if(s<0){STUFE=-1;AN='';E.c=null;return null}anlegen();var l=lichter(nacht(h));
   if(l.k!==AN||s!==STUFE){if(l.k!==AN||STUFE<0){lichterMalen(l.A);E.felder=aufteilen(l.A);MESS.lichter=l.A.length}AN=l.k;STUFE=s;mischen(s===1000?0:s/10)}E.c=bild;E.farbe=FARBE}

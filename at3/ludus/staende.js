@@ -234,8 +234,8 @@ function lagerDa(d){if(!d)return;var s=JSON.stringify(d.waren);LAGER=d;if(lagerD
 var SOUV=[null,null,null],SB={},SLAEUFT=false;
 function geschichte(s){return(s.stufe|0)>0||(s.kills|0)>0||!!s.name||!!(s.tr&&s.tr.length)}      // MV6: auch, was eigene Kämpfer in einen Kampf trugen (Fanware)
 function rang(s){return(s.name?1000:0)+(s.stufe|0)*100+Math.min(99,s.kills|0)}
-// Für kunden.js: welche Stücke hier ausliegen. frei = Kennungen, die gerade ein Kunde bekommt (liegen für ihn auf dem Tisch von Arms)
-function nimmt(ware,frei){var L=ware.filter(function(s){return geschichte(s)&&frei.indexOf(s.id)<0}).sort(function(a,b){return rang(b)-rang(a)||(a.id<b.id?-1:1)}).slice(0,3),da={},M={},alt=SOUV.map(function(s){return s?s.id+':'+s.kills:''}).join(),i;
+// Für kunden.js: welche Stücke hier ausliegen. frei = Kennungen, die gerade ein Kunde bekommt (liegen für ihn auf dem Tisch von Arms), fest = Stücke, die gerade ein Fan hier am Schrein bekommt
+function nimmt(ware,frei,fest){var L=(fest||[]).concat(ware.filter(function(s){return geschichte(s)&&frei.indexOf(s.id)<0}).sort(function(a,b){return rang(b)-rang(a)||(a.id<b.id?-1:1)})).slice(0,3),da={},M={},alt=SOUV.map(function(s){return s?s.id+':'+s.kills:''}).join(),i;
  L.forEach(function(s){da[s.id]=s;M[s.id]=1});var neu=SOUV.map(function(s){var q=s&&da[s.id]||null;if(q)delete da[s.id];return q});L.forEach(function(s){if(!da[s.id])return;for(i=0;i<3;i++)if(!neu[i]){neu[i]=s;break}});SOUV=neu;
  if(alt!==SOUV.map(function(s){return s?s.id+':'+s.kills:''}).join()){souvMalen();souvHolen()}return M}
 function sKey(s){var z=s.zustand==null?100:s.zustand;return[s.kind,s.def,s.q|0,s.mat||'metal',z>=60?0:z>=25?1:2,Math.min(5,s.stufe|0)].join('|')+(s.modell?'|'+s.modell:'')}
@@ -310,7 +310,10 @@ function goodsSchritt(dt){var p=GURGES,W=WA;W.t-=dt;
  TR.ring+=dt;if(TR.y<0){TR.t-=dt;if(TR.t<=0){TR.y=0;TR.v=0}}else{TR.v+=240*dt;TR.y+=TR.v*dt;if(TR.y>11){TR.y=-1;TR.t=.9+zf()*1.4;TR.ring=0}}
  // Ratte kauft ein: hin, zugreifen, mit dem Käse zurück, alle 13 bis 22 Sekunden
  RA.t+=dt;if(RA.t>4.4)RA.t=-13-zf()*9}
-function veraSchritt(dt){var p=VERA,P=PV;if(G0.leben.lehen.vera){p.t+=dt;P.z='pruefen';P.t=1.2;return}P.t-=dt;if(P.z==='schreiben'){p.pose='tun';bildVon(p,dt,.8);if(P.t<=0){P.n++;P.z='pruefen';P.t=2.6;p.t=0;if(P.n>7){P.n=3;wirf(296,FY-46,1,'blatt');sage(p.fig,spruch('vera.weg'),2600)}else if(P.n&1)sage(p.fig,spruch('vera'),2800)}}
+// Ein Fan steht am Schrein (kunden.js): Sie wendet sich ihm zu; das Gespräch führt feilschszene.js
+function fanDa(){var K=root.AT3KUNDEN;return !!(K&&K.schrein&&K.leute().some(function(q){return q.fig&&q.st==='zahlt'&&K.amSchrein(q)}))}
+function veraDa(){return VERA.fig?{x:VERA.x,da:!G0.leben.lehen.vera&&Math.abs(VERA.x-VERA.x0)<1.5&&!G0.leben.nacht.souvenirs}:null}
+function veraSchritt(dt){var p=VERA,P=PV;if(G0.leben.lehen.vera){p.t+=dt;P.z='pruefen';P.t=1.2;return}if(fanDa()){p.t+=dt;p.dir=1;p.pose='stehen';P.z='pruefen';P.t=1.2;return}p.dir=0;P.t-=dt;if(P.z==='schreiben'){p.pose='tun';bildVon(p,dt,.8);if(P.t<=0){P.n++;P.z='pruefen';P.t=2.6;p.t=0;if(P.n>7){P.n=3;wirf(296,FY-46,1,'blatt');sage(p.fig,spruch('vera.weg'),2600)}else if(P.n&1)sage(p.fig,spruch('vera'),2800)}}
  else{p.pose=P.t>1.4?'umschauen':'stehen';p.t+=dt;if(P.t<=0){P.z='schreiben';P.t=3.8+zf()*2.4;p.t=0}}}
 // MV9 (beutezug.js): Ein Reisender erkennt seine eigene Ware. Er schreit (a), Nemo leugnet (b), die Plane fällt, das Schild klappt auf FISH, danach murmelt er (c). Nur, wenn man es sieht
 var ER=null;function erkannt(f,a,b,c){if(!E.bereit||!E.figuren||!NEMO.fig||!f||!offenF()||ER||PF.z==='fisch'||PF.z==='achtung'||!sichtbar(f.x)||!sichtbar(NEMO.x))return false;REDE=0;sage(f,a,2800);ER={t:3.2,b:b,c:c,n:0};E.erkannt=(E.erkannt|0)+1;return true}
@@ -339,7 +342,7 @@ function uhr(){var K=kern(),Z=K&&K.zustand;return{tick:Z?Z.tick|0:0,tempo:Z&&Z.t
 function kunde(nr){var K=root.AT3KUNDEN,S=K&&K.stand&&K.stand(),L=S&&S.kunden||[];for(var i=0;i<L.length;i++)if(L[i].mr===nr)return L[i];return null}
 function alsKunde(nr){var K=root.AT3KUNDEN;if(root.L4KOEPFE&&L4KOEPFE.istDa(nr))return true;return !!K&&K.leute().some(function(q){return q.k.mr===nr&&q.fig})}
 // Sekunden, die er noch am Zelt bleiben kann. Vor dem Einkauf (vor): bis er als Kunde zu Arms aufbrechen muss; danach bis zur Abreise
-function bleibt(b,k,vor,u){var f=20*(u.tempo||1),K=root.AT3KUNDEN;return vor?(K.buchung(k)-u.tick-K.vorlauf(u.tempo,4))/f-7:(b.ab-u.tick)/f}
+function bleibt(b,k,vor,u){var f=20*(u.tempo||1),K=root.AT3KUNDEN;return vor?(K.buchung(k)-u.tick-K.vorlauf(u.tempo,K.weit?K.weit(k):4))/f-7:(b.ab-u.tick)/f}
 // Wer hat Zeit für einen Auftritt? Wer wirklich am Markt steht, ein Handwerk hat und gerade nicht als Kunde auf dem Platz ist
 function frisch(u){var gut=null;BES.forEach(function(b){if(b.stand!==1)return;var k=kunde(b.nr);if(!k||alsKunde(b.nr)||!ladungVon(b))return;var vor=k.kam<0,rest=bleibt(b,k,vor,u);if(rest<12||gut&&gut.rest>=rest)return;gut={b:b,k:k,rest:rest,vor:vor}});return gut}
 var WEGF=[[844,2034],[844,1600],[868,1588],[1082,1588],[1082,1552],[ZX+3,1544]];
@@ -462,7 +465,7 @@ root.addEventListener('ludus4:tap',function(e){var m=/^stall-(\w+)$/.exec(e.deta
 if(D.head&&!D.getElementById('mv4Css')){var cs=D.createElement('style');cs.id='mv4Css';cs.textContent='#ludus4 .mv4liste{max-height:26vh;overflow:auto;margin:4px 0}#ludus4 .mv4w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px dotted var(--rand);padding:4px 2px}#ludus4 .mv4w b{font-weight:normal}#ludus4 .mv4w button,#ludus4 .mv4leiste button{min-height:44px;min-width:44px}#ludus4 .mv4k{display:flex;gap:4px;margin-left:auto}#ludus4 .mv4w button{padding-left:7px;padding-right:7px;white-space:nowrap}#ludus4 .mv4w [data-zur]{margin-left:auto}#ludus4 .mv4leiste{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0 0}#ludus4 .mv4leiste button{flex:1 1 auto;padding-left:1px;padding-right:1px;font-size:13px;letter-spacing:-.3px}#ludus4 .mv4leiste .an{opacity:.55}';D.head.appendChild(cs)}
 
 // MV13b: weitere Stände melden sich mit dazu(Kennung, Ansicht) an (ludus/koepfe.js); wer gerade dort steht, gilt auch hier als da
-root.L4STAENDE={erkannt:erkannt,mess:E,nimmt:nimmt,istDa:function(nr){return istDa(nr)||!!root.L4KOEPFE&&L4KOEPFE.istDa(nr)},istDaFremd:istDa,dazu:function(id,f){if(STAENDE.indexOf(id)<0)STAENDE.push(id);MEHR[id]=f},leiste:leiste,steht:function(nr){return istDa(nr)?{x:FREMD.x,fy:FREMD.fy}:root.L4KOEPFE?L4KOEPFE.steht(nr):null},ansicht:ansicht,holen:holen,schritt:schritt,pause:function(an){PAUSE=!!an;if(!an)planen()},probe:function(k){PROBE=k;if(!k){fremdFort();BES=[];lagerDa({waren:[]})}},lagerDa:lagerDa,lagerFragen:lagerFragen,besucherFragen:besucherFragen,warenLaden:warenLaden,ladungVon:ladungVon,wareMalen:wareMalen,waehle:waehle,warenTeil:warenTeil,
+root.L4STAENDE={vera:veraDa,erkannt:erkannt,mess:E,nimmt:nimmt,istDa:function(nr){return istDa(nr)||!!root.L4KOEPFE&&L4KOEPFE.istDa(nr)},istDaFremd:istDa,dazu:function(id,f){if(STAENDE.indexOf(id)<0)STAENDE.push(id);MEHR[id]=f},leiste:leiste,steht:function(nr){return istDa(nr)?{x:FREMD.x,fy:FREMD.fy}:root.L4KOEPFE?L4KOEPFE.steht(nr):null},ansicht:ansicht,holen:holen,schritt:schritt,pause:function(an){PAUSE=!!an;if(!an)planen()},probe:function(k){PROBE=k;if(!k){fremdFort();BES=[];lagerDa({waren:[]})}},lagerDa:lagerDa,lagerFragen:lagerFragen,besucherFragen:besucherFragen,warenLaden:warenLaden,ladungVon:ladungVon,wareMalen:wareMalen,waehle:waehle,warenTeil:warenTeil,
  fremder:function(){return FREMD},auslage:function(){return{goods:WG,fenced:WF,souvenirs:SOUV}},leute:function(){return LEUTE.concat(FREMD.fig?[FREMD]:[])},plane:function(){return PF},waage:function(){return WA},ratte:RA,teile:function(){return TEIL.filter(function(q){return q.an}).length},
  bilderFertig:function(){return !SLAEUFT},uhr:function(){return UHR},texte:function(){return TX},wegFremd:WEGF};
 })(typeof self!=='undefined'?self:this);

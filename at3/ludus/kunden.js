@@ -11,6 +11,7 @@
 // MV3 (MARKT_FAHRPLAN.md): echte Reisende (k.heim, k.pid) sehen aus wie ihr Porträt (ludus/marktgast.js figur, Kampfkern leute:true: Gesicht, Haar, Kleid, Hut), Antippen öffnet ihre Karte, Stammkunden
 // grüßen. halt(an): der Platz steht still, solange man bei jemandem zu Hause ist, und läuft genau dort weiter. Ohne marktgast.js (?mv3=0) wie MV1.
 // MV12: In der Phase „zahlt“ wird gefeilscht (ludus/feilschszene.js): Worte, Gesten, Handschlag; so lange dauert sie (zahlZeit, greifZeit). Einer nach dem anderen, die übrigen warten.
+// Nacht am Marktplatz (24.12.2026): Fans gehen zum Schrein (Souvenirs) statt zu Arms. Plätze 10 bis 12 liegen dort; auf Platz 10 wird mit Vera Falsa gefeilscht, ihr Stück liegt im Schrein. Notausschalter ?mvn=0.
 // Nichts im Spielstand. Notausschalter ?wk5=0 und ?wk=0: Datei wird nicht geladen, der Stand sieht aus wie vorher, gekauft wird trotzdem. Werkzeug tools/wk-kunden.cjs.
 (function(root){
 'use strict';
@@ -29,7 +30,8 @@ function zahlZeit(k){return redet(k)?FS.ende(k):ZAHL}
 function greifZeit(k){if(!redet(k))return GREIF;var g=FS.greif(k);return g==null?1e9:g}
 function eile(k,tempo){return redet(k)?FS.eile(tempo):1}
 function stueckId(k){return k.kauft.length?k.kauft[0].id:redet(k)&&k.handel.was?k.handel.was.id:null}      // worum es geht, auch wenn der Handel platzt
-function platzX(i){return TX0+i*DX}
+var SX=[225,312,346],SPLATZ=10;      // Schrein: vor dem linken Türflügel (Vera steht bei x 272) und zwei Plätze zum Schauen
+function platzX(i){return i>=SPLATZ?SX[i-SPLATZ]:TX0+i*DX}
 function pfad(P){var p={pt:P,l:[0],len:0};for(var i=1;i<P.length;i++){p.len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);p.l.push(p.len)}return p}
 function wegRein(i){return pfad(REIN.concat([[platzX(i),GANG],[platzX(i),STEH]]))}
 // MV0: Wer geht, nimmt eine eigene Spur (weiter vorn in der Gasse, am linken Straßenrand), sonst wartet er am Tisch, bis alle Kommenden vorbei sind
@@ -60,7 +62,7 @@ function tischPlan(alt,ware,fest){var da={},neu=[],benutzt={},sorte={},i;ware.fo
  var R=ware.filter(function(s){return !benutzt[s.id]}).sort(function(a,b){return(b.stufe|0)-(a.stufe|0)||(b.power|0)-(a.power|0)||(a.id<b.id?-1:a.id>b.id?1:0)});
  [0,5,2,7,4,9,1,6,3,8].forEach(function(p){if(neu[p]||!R.length)return;var b=0,bn=1e9;for(var j=0;j<R.length;j++){var n=sorte[R[j].def]||0;if(n<bn){bn=n;b=j}if(!n)break}var s=R.splice(b,1)[0];neu[p]=s;sorte[s.def]=(sorte[s.def]||0)+1});
  return neu}
-var RE={TAG:TAG,STUNDE:STUNDE,V:V,SCHAU:SCHAU,ZAHL:ZAHL,GREIF:GREIF,PLAETZE:PLAETZE,MAXK:MAXK,platzX:platzX,wegRein:wegRein,wegRaus:wegRaus,wegSeit:wegSeit,auf:auf,wegFrei:wegFrei,stoss:stoss,buchung:buchung,
+var RE={SPLATZ:SPLATZ,TAG:TAG,STUNDE:STUNDE,V:V,SCHAU:SCHAU,ZAHL:ZAHL,GREIF:GREIF,PLAETZE:PLAETZE,MAXK:MAXK,platzX:platzX,wegRein:wegRein,wegRaus:wegRaus,wegSeit:wegSeit,auf:auf,wegFrei:wegFrei,stoss:stoss,buchung:buchung,
  zahlZeit:zahlZeit,greifZeit:greifZeit,schluessel:schluessel,einstieg:einstieg,vorlauf:vorlauf,tischPlan:tischPlan};
 if(typeof module!=='undefined'&&module.exports){module.exports=RE;return}
 
@@ -89,6 +91,8 @@ function frage(art,wunsch){return anschluss().then(function(a){var k=a.k.starteK
 // ══════ Ware auf dem Tisch ══════
 var O=L4.ortVon('market-stall');if(!O)return;
 var FY=O.rect.y+O.rect.h,TISCHY=FY-Math.round(MASS*.5),PLANE=FY-Math.round(MASS*1.6)+7,BX=MARKT?MARKT.arms.x0:1022,BW=MARKT?MARKT.arms.x1-MARKT.arms.x0:352,HOCH={spear:1,trident:1,halberd:1,javelin:1,greatsword:1,bow:1};
+var SAUS=/[?&]mvn=0(?![0-9])/.test(root.location&&root.location.search||'');function zumSchrein(k){return !SAUS&&!!MARKT&&!!k&&k.art==='fan'&&!!(root.L4STAENDE&&L4STAENDE.vera&&L4STAENDE.vera())}
+function amSchrein(q){return q.platz!=null&&q.platz>=SPLATZ}
 var STAND=null,TISCH=[],TISCHBILD=false,DEKO=null,WB={},WBn=0,WBlaeuft=false,PREIS={},M={tisch:0,tischMs:0,schritt:0,schrittMax:0,n:0,fehler:'',kunden:0};
 for(var pi=0;pi<PLAETZE;pi++)TISCH.push(null);
 function zst(z){return z>=60?0:z>=25?1:2}      // wie KK.waffenSchluessel, hier Zustand in Prozent
@@ -97,11 +101,11 @@ function fuerKern(s){return{kind:s.kind,def:s.def,q:s.q|0,mat:s.mat||'metal',zus
 function bilderHolen(){if(WBlaeuft)return;var L=TISCH.filter(function(s){return s&&WB[wbKey(s)]===undefined});if(!L.length)return;WBlaeuft=true;if(WBn>120){var b={};TISCH.forEach(function(s){if(s&&WB[wbKey(s)])b[wbKey(s)]=WB[wbKey(s)]});WB=b;WBn=Object.keys(b).length}
  frage('waffenbild',{stuecke:L.map(fuerKern),hoch:1}).then(function(r){L.forEach(function(s){var k=wbKey(s),q=r.teile[k];if(WB[k]!==undefined)return;WB[k]=null;if(!q)return;var c=leinwand(q.w,q.h);c.getContext('2d').drawImage(r.bild,q.x,q.y,q.w,q.h,0,0,q.w,q.h);WB[k]=c;WBn++});if(r.bild.close)r.bild.close()},
   function(e){M.fehler=String(e&&e.message||e);L.forEach(function(s){if(WB[wbKey(s)]===undefined)WB[wbKey(s)]=null})}).then(function(){WBlaeuft=false;tischMalen();bilderHolen()})}
-function reserviert(){var f=[];LEUTE.forEach(function(q){if(q.st==='weg'||q.k.kam!==1||q.hat||!q.k.kauft.length)return;var p=q.platz,s=q.k.kauft[0];TISCH.forEach(function(x,i){if(x&&x.id===s.id)p=i});if(p!=null)f.push({platz:p,s:s})});
- LEUTE.forEach(function(q){var h=q.k.handel;if(!redet(q.k)||h.ausgang!=='geplatzt'||!h.was||q.k.kam!==1||q.platz==null||q.st==='geht'||q.st==='weg'||f.some(function(x){return x.s.id===h.was.id}))return;var p=q.platz;TISCH.forEach(function(x,i){if(x&&x.id===h.was.id)p=i});f.push({platz:p,s:h.was})});return f}
+function reserviert(){var f=[];LEUTE.forEach(function(q){if(q.st==='weg'||q.k.kam!==1||q.hat||!q.k.kauft.length)return;var p=q.platz,s=q.k.kauft[0];if(!amSchrein(q))TISCH.forEach(function(x,i){if(x&&x.id===s.id)p=i});if(p!=null)f.push({platz:p,s:s})});
+ LEUTE.forEach(function(q){var h=q.k.handel;if(!redet(q.k)||h.ausgang!=='geplatzt'||!h.was||q.k.kam!==1||q.platz==null||q.st==='geht'||q.st==='weg'||f.some(function(x){return x.s.id===h.was.id}))return;var p=q.platz;if(!amSchrein(q))TISCH.forEach(function(x,i){if(x&&x.id===h.was.id)p=i});f.push({platz:p,s:h.was})});return f}
 function reserviertN(){var n=0;LEUTE.forEach(function(q){if(q.st!=='weg'&&q.k.kam===1&&!q.hat)n+=q.k.kauft.length});return n}
 function anzahl(){return(STAND?STAND.n|0:0)+reserviertN()}
-function tischNeu(){var alt=TISCH.map(function(s){return s?s.id:''}).join()+'#'+TISCHBILD;(STAND&&STAND.ware||[]).forEach(function(s){PREIS[s.id]=s.preis});var RV=reserviert(),SO=root.L4STAENDE?L4STAENDE.nimmt(STAND&&STAND.ware||[],RV.map(function(f){return f.s.id})):null;      // MV4: Stücke mit Geschichte liegen am Stand Souvenirs, nie doppelt
+function tischNeu(){var alt=TISCH.map(function(s){return s?s.id:''}).join()+'#'+TISCHBILD;(STAND&&STAND.ware||[]).forEach(function(s){PREIS[s.id]=s.preis});var RA=reserviert(),RV=RA.filter(function(f){return f.platz<SPLATZ}),RS=RA.filter(function(f){return f.platz>=SPLATZ}).map(function(f){return f.s}),SO=root.L4STAENDE?L4STAENDE.nimmt(STAND&&STAND.ware||[],RA.map(function(f){return f.s.id}),RS):null;      // MV4: Stücke mit Geschichte liegen am Stand Souvenirs, nie doppelt
  TISCH=tischPlan(TISCH,(STAND&&STAND.ware||[]).filter(function(s){return !SO||!SO[s.id]}),RV);
  var an=TISCH.some(Boolean),n=anzahl();if(alt===TISCH.map(function(s){return s?s.id:''}).join()+'#'+an&&n===tischNeu.n)return;tischNeu.n=n;TISCHBILD=an;tischMalen();bilderHolen()}
 function dekoWeg(weg){var b=L4.bilder().filter(function(x){return x.id==='sf3-market-stall-deko'})[0];if(weg&&b){DEKO=b;L4.entferne(b.id)}else if(!weg&&DEKO&&!b){L4.bild(DEKO);DEKO=null}}
@@ -188,7 +192,7 @@ function imFeld(){return LEUTE.filter(function(q){return q.fig})}
 function belegt(i,ohne){return LEUTE.some(function(q){return q!==ohne&&q.platz===i&&q.st!=='geht'&&q.st!=='weg'})}
 // Platz zum Schauen: möglichst vor einem Stück, das zu ihm passt
 var MAG={bauer:function(s){return s.def==='club'||s.def==='axe'},soeldner:function(s){return /^(dagger|short|gladius|long|greatsword)$/.test(s.def)},ehemann:function(s){return s.def==='dagger'},witwe:function(s){return s.stufe>0||s.kills>0},schule:function(s){return s.kind==='shield'||s.def==='helm'},sammler:function(s){return s.stufe>=2},lump:function(){return true}};
-function waehlePlatz(q){var b=null,bw=-1;var sid=q.k.kam===1?stueckId(q.k):null;if(sid)for(var j=0;j<PLAETZE;j++)if(TISCH[j]&&TISCH[j].id===sid&&!belegt(j,q))return j;
+function waehlePlatz(q){var b=null,bw=-1;if(zumSchrein(q.k)){var S=q.k.kam===1?[10,11,12]:[11,12,10];for(var n=0;n<3;n++)if(!belegt(S[n],q))return S[n];return null}var sid=q.k.kam===1?stueckId(q.k):null;if(sid)for(var j=0;j<PLAETZE;j++)if(TISCH[j]&&TISCH[j].id===sid&&!belegt(j,q))return j;
  for(var i=0;i<PLAETZE;i++){if(belegt(i,q))continue;var s=TISCH[i],w=s?(MAG[q.k.art]&&MAG[q.k.art](s)?20:2):0;w-=i*.1;if(w>bw||b==null){bw=w;b=i}}return b}
 // Wer sonst unterwegs ist, als Funktion der Zeit ab jetzt
 function andere(ohne){var A=[];LEUTE.forEach(function(q){if(q===ohne||!q.fig)return;if(q.pf&&!q.leih&&(q.st==='kommt'||q.st==='geht'||q.st==='seit')){var d0=q.d,p=q.pf,ende=q.st==='geht';A.push({rx:17,ry:8,pos:function(t){var d=d0+t*V;return ende&&d>p.len?null:auf(p,d)}})}else A.push({rx:17,ry:8,pos:function(){return{x:q.x,y:q.fy}}})});
@@ -208,22 +212,22 @@ function spruch(k){var m=/^(\w+)\.(\d+)$/.exec(k.sk||''),L=m&&TX&&TX['spruch.'+m
 function goldFlug(q){var s=t('gold',{g:q.k.gold});if(!s)return;var c=leinwand(160,24),g=c.getContext('2d');g.font='20px '+FONT;var w=Math.ceil(g.measureText(s).width)+6;g.textBaseline='top';g.fillStyle='#241608';[[0,2],[4,2],[2,0],[2,4]].forEach(function(o){g.fillText(s,o[0],o[1])});g.fillStyle='#f0c94a';g.fillText(s,2,2);
  var x=Math.round(q.dir?q.x-14-w/2:q.x+14),y=TISCHY-8,t0=UHR,id='wk5-gold-'+q.k.nr;L4.leben({id:id,ebene:'oben',fps:15,rect:{x:x,y:y-16,w:80,h:30},male:function(gg){var u=Math.min(1,(UHR-t0)/1.6);gg.globalAlpha=u>.7?(1-u)/.3:1;gg.drawImage(c,x,y-Math.round(u*10),80,12);gg.globalAlpha=1}});q.gold=UHR+1.8;q.goldId=id}
 
-var UHR=0;
+var UHR=0;function weit(k){return zumSchrein(k)?SPLATZ+1:4}
 function schritt(dt){var u=uhr(),i;UHR+=dt;if(FS&&FS.nebenher)FS.nebenher(dt);
  for(i=LEUTE.length-1;i>=0;i--){var q=LEUTE[i],k=q.k,b=buchung(k);q.t+=dt;if(q.goldId&&UHR>q.gold){L4.entferne(q.goldId);q.goldId=null}
   if(q.leih)continue;      // TD5: steht gerade in einer Szene der Diebe, danach geht er genau hier weiter
   if(q.st==='draussen'){
    if(k.kam===0||k.kam===1&&!k.kauft.length||k.kam<0&&u.tick>b+2*STUNDE){LEUTE.splice(i,1);continue}      // kam gar nicht oder fand nichts, bevor ihn jemand sah
    if(k.mr&&root.L4STAENDE&&L4STAENDE.istDa(k.mr))continue;      // MV4: steht noch als The Stranger am Zelt
-   if(k.kam<0&&(!u.tempo||!STAND||!STAND.n||k.art==='lump'&&STAND.n<=40||b-u.tick>vorlauf(u.tempo,4)+60*(u.tempo||1)))continue;
-   holeBild(q,false);if(k.kam===1)holeBild(q,true);if(!q.leer&&!q.ohne||k.kam<0&&b-u.tick>vorlauf(u.tempo,4)||imFeld().length>=MAXK||torBelegt())continue;
+   if(k.kam<0&&(!u.tempo||!STAND||!STAND.n||k.art==='lump'&&STAND.n<=40||b-u.tick>vorlauf(u.tempo,weit(k))+60*(u.tempo||1)))continue;
+   holeBild(q,false);if(k.kam===1)holeBild(q,true);if(!q.leer&&!q.ohne||k.kam<0&&b-u.tick>vorlauf(u.tempo,weit(k))||imFeld().length>=MAXK||torBelegt())continue;
    var p=waehlePlatz(q);if(p==null)continue;if(los(q,wegRein(p),'kommt')){q.platz=p;q.x=REIN[0][0];q.fy=REIN[0][1];q.dir=0;zeigen(q,true);if(k.kam===1)tischNeu()}continue}
   if(q.st==='kommt'||q.st==='seit'||q.st==='geht'){if(root.L4KARREN&&q.fy>1780&&(q.halt||0)<20&&L4KARREN.imWeg(q.fy,auf(q.pf,q.d+1).y-q.fy)){q.halt=(q.halt||0)+dt;q.col=8;setze(q);continue}      // MV5: lässt einen Karren vorbei
    if(root.L4SCHAU&&(q.shalt||0)<3){var sv=auf(q.pf,q.d+2);if(L4SCHAU.imWeg(q.x,q.fy,sv.x-q.x,sv.y-q.fy)){q.shalt=(q.shalt||0)+dt;q.col=8;setze(q);continue}}      // TD10: ein Schaulustiger geht gerade beiseite; zusammen höchstens 3 s, dann kommt der Kunde auf jeden Fall an
    q.d+=V*dt;q.weg+=V*dt;var a=auf(q.pf,q.d);if(Math.abs(a.dx)>.5)q.dir=a.dx<0?1:0;q.x=a.x;q.fy=a.y;q.col=Math.floor(q.weg/4.2)&7;
-   if(q.d>=q.pf.len){if(q.st==='geht'){fort(q);continue}q.st=k.kam===1&&q.st==='seit'&&!redet(k)?'zahlt':'schaut';q.t=0;q.col=8;q.dir=q.platz>6?1:0}setze(q);continue}
+   if(q.d>=q.pf.len){if(q.st==='geht'){fort(q);continue}q.st=k.kam===1&&q.st==='seit'&&!redet(k)?'zahlt':'schaut';q.t=0;q.col=8;q.dir=q.platz>6&&q.platz!==SPLATZ?1:0}setze(q);continue}
   if(q.st==='schaut'){q.col=q.t%5>3.4?(q.t%5>4.2?11:10):8;if(!q.gesagt&&q.t>.8&&k.kam<0)q.gesagt=sage(q,gast(k)&&gast(k).gruss(k)||t('schau.'+k.art),4200)||q.t>4;
-   if(k.kam===1&&(k.kauft.length||redet(k))){if(k.kauft.length)holeBild(q,true);if(q.t<1.2)continue;var j=-1,sid=stueckId(k);TISCH.forEach(function(s,n){if(s&&s.id===sid)j=n});
+   if(k.kam===1&&(k.kauft.length||redet(k))){if(k.kauft.length)holeBild(q,true);if(q.t<1.2)continue;var j=-1,sid=stueckId(k);if(amSchrein(q)){j=SPLATZ;if(q.platz!==j&&belegt(j,q)||!L4STAENDE.vera().da&&q.t<40)continue}else TISCH.forEach(function(s,n){if(s&&s.id===sid)j=n});
     if(j>=0&&j!==q.platz&&!belegt(j,q)){var alt=q.platz;if(los(q,wegSeit(alt,j),'seit'))q.platz=j;continue}      // hinüber zu seinem Stück
     if(redet(k)&&!FS.frei(q))continue;      // MV12: Der Händler kann nur mit einem zugleich streiten
     still(q);q.st='zahlt';q.t=0;tischNeu();continue}
@@ -252,7 +256,7 @@ function daten(d){STAND=d;ERSTE=false;var L=d&&d.kunden||[];
 function neuAnfang(L){if(FS&&FS.neu)FS.neu();LEUTE.slice().forEach(function(q){if(q.goldId)L4.entferne(q.goldId);fort(q)});LEUTE.length=0;GESEHEN={};var u=uhr(),da=!!(STAND&&STAND.n);
  L.forEach(function(k){var q=neuerKunde(k),p=waehlePlatz(q),e=einstieg(k,u.tick,u.tempo,p==null?0:p,da&&(k.art!=='lump'||STAND.n>40));if(e.st==='weg'){LEUTE.splice(LEUTE.indexOf(q),1);return}if(e.st==='draussen'||p==null||imFeld().length>=MAXK)return;
   q.platz=p;q.hat=!!e.hat;q.st=e.st;q.t=e.t||0;if(e.st==='kommt'||e.st==='geht'){var pf=e.st==='kommt'?wegRein(p):wegRaus(p);if(wegFrei(pf,e.d,andere(q))&&!torBelegt()){q.pf=pf;q.d=e.d;var a=auf(pf,e.d);q.x=a.x;q.fy=a.y;q.dir=a.dx<0?1:0}else{q.st=e.st==='geht'&&k.kauft.length?'zahlt':'schaut';q.t=e.st!=='geht'?0:redet(k)?zahlZeit(k):GREIF;q.x=platzX(p);q.fy=STEH}}
-  else{q.x=platzX(p);q.fy=STEH}
+  else{q.x=platzX(p);q.fy=STEH;if(p>SPLATZ)q.dir=1}
   if(q.hat)q.sprach=q.st==='geht';holeBild(q,false);if(k.kam===1&&k.kauft.length)holeBild(q,true);zeigen(q,true)})}
 var HALT=false,NACH=false;      // MV3
 function melde(){if(HALT){NACH=true;return}if(ERSTE||L4.laeuft())hole();else FRISCH=true}
@@ -304,7 +308,7 @@ if(D.head&&!D.getElementById('wk5Css')){var cs=D.createElement('style');cs.id='w
   '#ludus4 .wk5arms button,#ludus4 [data-wk5="stand"]{min-height:44px;min-width:44px;flex:none}#ludus4 .wk5s{display:flex;justify-content:space-between;align-items:center}#ludus4 .wk5arms summary{min-height:44px;line-height:44px;cursor:pointer}#ludus4 .mv12buch table{width:100%;border-collapse:collapse}#ludus4 .mv12buch th{font-weight:normal;text-align:right;color:var(--blut)}#ludus4 .mv12buch th:first-child{text-align:left}#ludus4 .mv12buch td{border-top:1px dotted var(--rand);padding:4px 2px;text-align:right;vertical-align:top}#ludus4 .mv12buch td:first-child{text-align:left}#ludus4 .mv12buch td b{font-weight:normal;color:var(--tinte)}#ludus4 .mv12buch .buchgut b{color:#3f6b2a}#ludus4 .mv12buch .buchmies b{color:var(--blut)}';D.head.appendChild(cs)}
 
 // ── Für lagerhaus.js, Werkzeuge und Tests ──
-root.AT3KUNDEN=Object.assign({platz:platz,gezeichnet:gezeichnet,hatWare:hatWare,leute:function(){return LEUTE},tisch:function(){return TISCH},stand:function(){return STAND},mess:M,anzahl:anzahl,texte:function(){return TX},streifen:streifen,LOOK:LOOK,karte:karte,stueckName:stueckName,spruch:spruch,
+root.AT3KUNDEN=Object.assign({zumSchrein:zumSchrein,amSchrein:function(q){return !!q&&amSchrein(q)},schrein:function(){return LEUTE.some(function(q){return q.fig&&amSchrein(q)&&q.st!=='geht'})},weit:weit,platz:platz,gezeichnet:gezeichnet,hatWare:hatWare,leute:function(){return LEUTE},tisch:function(){return TISCH},stand:function(){return STAND},mess:M,anzahl:anzahl,texte:function(){return TX},streifen:streifen,LOOK:LOOK,karte:karte,stueckName:stueckName,spruch:spruch,
  // MV3: kunde(nr) = Kunde des Besuchers nr aus der letzten Meldung; halt(an) = Platz anhalten und genau dort weiterlaufen lassen
  kunde:function(nr){return STAND&&(STAND.kunden||[]).filter(function(k){return k.mr===nr})[0]||null},halt:function(an){if(HALT===!!an)return;HALT=PAUSE=!!an;if(!an){LETZT=0;if(NACH){NACH=false;if(L4.laeuft())hole();else FRISCH=true}planen(0)}},
  // TD5: Wer mit seinem Kauf schon auf dem Heimweg ist, lässt sich kurz ausleihen

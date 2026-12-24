@@ -20,6 +20,8 @@ var G=[
   achte:'Achte darauf, ob ein Getroffener schwer und natürlich nach hinten fällt: erst langsam, dann schnell, mit nachschlagenden Beinen.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
  {id:'schwerter',titel:'Neue Schwertschläge',schritte:['FS20'],halt:'Darauf warten die Schläge aller anderen Waffen (FS21 bis FS26).',seite:'pruefen/kampf.html',frage:'kampf=schwert&fs=1',
   achte:'Achte darauf, ob Hieb, Stich und Drehschlag Kraft haben, flüssig ineinander übergehen und die Klinge trifft.',dann:'Gladius mit Schild und Langschwert ohne Schild. Mit „Zoom“ kommst du näher heran.'},
+ {id:'faeuste',titel:'Deckung und Kopfschlag',schritte:['FS5'],halt:'Darauf warten Haken, Schwinger, Brustschlag, Tritt, Blocken und die Antwort des Getroffenen (FS6 bis FS10).',seite:'pruefen/kampf.html',frage:'kampf=faust&fs=1',
+  achte:'Achte darauf, ob die Fäuste in der Deckung federn und die gerade Faust mit Gewicht ins Ziel geht und sofort zurückkommt.',dann:'Haken, Schwinger und das Taumeln sind noch die alten Bilder. Mit „Zoom“ kommst du näher heran.'},
  {id:'boxring',titel:'Boxring',schritte:['FS41'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=ring&fs=1',
   achte:'Schau, ob die Seile vor und hinter den Boxern richtig liegen und dir Ring, Ecken und Publikum gefallen.',dann:'Die beiden kämpfen noch mit den alten Schlägen, das ändert erst FS42.'}
 ]},

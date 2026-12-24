@@ -19,6 +19,8 @@ GEO.lampeAn=function(h){return h<6.2||h>=19.7};
 // Nächste Szene: K = mögliche [{n, art}], L = {Name: Zeit des letzten Starts}, zf = Zufall. Am längsten nicht gesehene zuerst, unter den ersten vier wird gemischt, nie zweimal dieselbe Art hintereinander
 GEO.naechste=function(K,L,t,zf,vorige){var A=K.filter(function(d){return L[d.n]==null||t-L[d.n]>=(d.ruhe||RUHE)});if(!A.length)return null;var B=A.filter(function(d){return d.art!==vorige});if(B.length)A=B;
  A=A.map(function(d){return{d:d,w:(L[d.n]==null?-1e6:L[d.n])+zf()*40}}).sort(function(a,b){return a.w-b.w});return A[Math.floor(zf()*Math.min(4,A.length))].d};
+// Nachts, wenn sonst nichts möglich ist: die am längsten nicht gesehene Szene, frühestens nach NOTRUHE Sekunden (nie zweimal in einer Minute)
+var NOTRUHE=GEO.NOTRUHE=66;GEO.notfalls=function(K,L){var b=null;K.forEach(function(d){if(!b||(L[d.n]==null?-1e9:L[d.n])<(L[b.n]==null?-1e9:L[b.n]))b=d});return b};
 var DEFS=GEO.DEFS=[];
 // n Name, b Bereich, x/y Ort, art, o: {tag, nacht, wenn, braucht:[…], ruhe, k:[Textschlüssel]}, f = Ablauf
 function szene(n,b,x,y,art,o,f){o=o||{};o.n=n;o.b=b;o.x=x;o.y=y;o.art=art;o.f=f;o.braucht=o.braucht||[];o.k=o.k||[];DEFS.push(o)}
@@ -27,6 +29,7 @@ var NODE=typeof module!=='undefined'&&module.exports,G0=root.L4MARKT,L4=root.L4,
 var AUS=!NODE&&(/[?&]mv11=0(?![0-9])/.test(root.location&&root.location.search||'')||!L4||!WZ||!WZ.MV4||!ST||!LB||!LB.tier);
 if(AUS)return;
 var ML7AUS=/[?&]ml7?=0(?![0-9])/.test(root.location&&root.location.search||'');
+var MVN=!/[?&]mvn=0(?![0-9])/.test(root.location&&root.location.search||'');      // Nacht am Marktplatz: mehr Szenen, kürzere Pausen
 var FY=1560,MASS=52,UHR=0,TX=null,E={bereit:false,fehler:'',bytes:0,n:0,summe:0,schrittMax:0,szenen:0,abbruch:0,steck:0,blasen:0},PROT=[],ZN=20261221;
 function zf(){ZN=(ZN*16807)%2147483647;return ZN/2147483647}      // nur Darstellung, kein Spielzufall
 function zw(a,b){return a+zf()*(b-a)}
@@ -123,7 +126,7 @@ bau.push(function(){var g=B['tuch-heads'].c.getContext('2d');klein(g,'SHHH.',34,
 var NR=0;
 function boden(o){o.z=o.z||0;o.weg=0;o.fig=L4.figur({id:'mv11-'+(++NR),art:'tier',x:o.x,y:o.y,fy:o.y,bw:o.w,bh:o.h,unten:o.u||6,tw:o.tw,th:o.th,male:function(g){o.mal(g,Math.round(o.x),Math.round(o.y-o.z),o)},tippen:o.tippen});stell(o);return o}
 function stell(o){var f=o.fig;if(!f)return;if(o.luft){f.rect.x=Math.round(o.x)-o.w;f.rect.y=Math.round(o.y)-o.h;f.rect.w=2*o.w;f.rect.h=o.h+(o.u||4);f.fy=o.fy;return}f.x=Math.round(o.x);f.y=Math.round(o.y);f.fy=Math.round(o.y)+(o.vor||0);f.bw=o.w;f.bh=o.h+Math.max(0,Math.ceil(o.z))+Math.max(0,Math.ceil(o.vor||0));f.unten=(o.u||6)+Math.max(0,Math.ceil(-(o.vor||0)))}
-function luft(o){o.luft=true;o.fig=L4.leben({id:'mv11-'+(++NR),ebene:o.oben?'oben':'sortiert',fy:o.fy||o.y,fps:o.fps||30,rect:{x:Math.round(o.x)-o.w,y:Math.round(o.y)-o.h,w:2*o.w,h:o.h+(o.u||4)},male:function(g,t){o.mal(g,Math.round(o.x),Math.round(o.y),o,t)}});return o}
+function luft(o){o.luft=true;o.fig=L4.leben({hell:o.hell,id:'mv11-'+(++NR),ebene:o.oben?'oben':'sortiert',fy:o.fy||o.y,fps:o.fps||30,rect:{x:Math.round(o.x)-o.w,y:Math.round(o.y)-o.h,w:2*o.w,h:o.h+(o.u||4)},male:function(g,t){o.mal(g,Math.round(o.x),Math.round(o.y),o,t)}});return o}
 function fort(o){if(o&&o.fig){L4.entferne(o.fig.id);o.fig=null}}
 function schatten(g,x,y,rx,a){g.globalAlpha=a||.24;g.fillStyle='#1d160c';g.fillRect(x-rx,y-1,2*rx,2);g.fillRect(x-rx+2,y-2,2*rx-4,4);g.globalAlpha=1}
 function ding(S,n,x,y,o){o=Object.assign({n:n,i:0,x:x,y:y},o);var b=B[n];o.ax=o.ax==null?b.w>>1:o.ax;o.ay=o.ay==null?b.h-1:o.ay;o.w=b.w;o.h=b.h+4;o.mal=function(g,X,Y){if(o.sch!==0)schatten(g,X,Math.round(o.y),o.sch||Math.max(3,b.w*.32|0),.22);anker(g,n,o.i%b.n,X,Y,o.ax,o.ay,o.li)};boden(o);S.akt.push(o);return o}
@@ -154,7 +157,7 @@ function rede(id,k,ms){var p=wer(id);if(!p||schlaeft(id))return false;
 function lkey(id){return id==='lucius'||id==='titus'?'knechte':id}
 function schlaeft(id){return LH[lkey(id)]==='nacht'||id==='nemo'&&!!LEBEN.nacht.fenced}
 // Hat er gerade zu tun? Dann wird er nicht ausgeliehen, und eine laufende Szene mit ihm endet
-function zuTun(id,laeuft){var p=wer(id);if(!p||schlaeft(id))return true;var K=root.AT3KUNDEN;
+function zuTun(id,laeuft){var p=wer(id);if(!p||schlaeft(id))return true;var K=root.AT3KUNDEN;if(id==='vera')return !!(K&&K.schrein&&K.schrein());      // ein Fan am Schrein
  if(id==='gaius'){var F=root.AT3FEILSCHSZENE;return !!(F&&F.haendler&&F.haendler())||!!(K&&K.leute().some(function(q){return q.fig&&(q.st==='zahlt'||q.st==='schaut')}))||Math.abs(p.x-p.x0)>1}
  if(id==='calvus'){var q=L4KOEPFE.kaeufer();return q.st!=='weg'||!laeuft&&(p.z!=='laden'||Math.abs(p.x-p.x0)>1)}
  if(id==='nemo'){var P=ST.plane();return P.z!=='auf'}
@@ -350,6 +353,27 @@ szene('schnarchen','platz',300,1500,'reden',{nacht:1,ruhe:9,frei:1,immer:1,k:['s
 szene('fledermaus','platz',800,1480,'vogel',{nacht:1,frei:1},function*(S){var cx=(KAM.x0+KAM.x1)/2,cy=1480,A=[0,1,2,3].map(function(i){var q={p:zf()*9,t:-i*.4,a:luft({x:-99,y:cy,fy:1900,w:9,h:8,u:6,fps:30,oben:true,mal:function(g,X,Y){anker(g,'fleder',((UHR*12+i)|0)&1,X,Y,7,4)}})};S.akt.push(q.a);return q}),t=0;while(t<11){var dt=yield;t+=dt;A.forEach(function(q,i){q.t+=dt;if(q.t<0)return;q.a.x=cx-360+q.t*70+Math.sin(q.t*2.3+q.p)*46;q.a.y=cy+Math.sin(q.t*3.1+q.p*2)*38+pend(q.t*7+i)*5;stell(q.a)})}});
 szene('nachtraben','heads',1250,1470,'ding',{nacht:1,wenn:function(){return root.L4KOEPFE&&L4KOEPFE.leine().filter(Boolean).length>2}},function*(S){var L=[];L4KOEPFE.leine().forEach(function(k,i){if(k)L.push(L4KOEPFE.haltung[i])});for(var i=0;i<L.length;i++){L[i].v+=i&1?.8:-.8;yield* warte(.3)}yield* warte(1);L.forEach(function(h){h.gier=0});yield* warte(4)});
 
+// ── Nacht am Marktplatz (24.12.2026): sechs weitere Nachtszenen gegen den Leerlauf ── Was leuchtet, liegt über der Dunkelheit (hell, nacht.js). Notausschalter ?mvn=0
+if(MVN){
+szene('gluehwuermchen','platz',0,0,'licht',{nacht:1,frei:1,wenn:function(){return !!(this.o=fleck(40))}},function*(S){var x=S.def.o[0],y=S.def.o[1],V=[],t=0;for(var i=0;i<8;i++)V.push([zf()*9,zf()*9,zw(.5,1.1),zw(14,46),zw(6,18)]);
+ S.akt.push(luft({x:x,y:y,fy:y,w:56,h:58,u:2,fps:12,oben:true,hell:true,mal:function(g,X,Y){var a=Math.min(1,t/2,(12-t)/2);if(a<=0)return;V.forEach(function(q){var b=Math.sin(UHR*q[2]*2.4+q[0]);if(b<-.2)return;var px=Math.round(X+Math.sin(UHR*q[2]*.6+q[0])*q[3]),py=Math.round(Y-26+Math.cos(UHR*q[2]*.8+q[1])*q[4]);g.globalAlpha=a*.22*(b+.2);g.fillStyle='#c8f060';g.fillRect(px-3,py-1,8,4);g.fillRect(px-1,py-3,4,8);g.globalAlpha=a*Math.min(1,b+.4);g.fillStyle='#eaff9a';g.fillRect(px,py,2,2)});g.globalAlpha=1}}));while(t<12)t+=yield});
+szene('augen-dunkel','platz',0,0,'augen',{nacht:1,frei:1,wenn:function(){return !!(this.o=fleck(44))}},function*(S){var x=S.def.o[0],y=S.def.o[1],A=[[-26,-9,0],[4,-14,.9],[30,-7,1.7]],t=0;      // drei Paar, eines hat ein Auge zu viel
+ S.akt.push(luft({x:x,y:y,fy:y,w:44,h:26,u:2,fps:10,oben:true,hell:true,mal:function(g,X,Y){A.forEach(function(q,i){var u=t-q[2],zu=u<.3||u>8.2-q[2]||(u*1.3+i*2.1)%3.4<.14;if(zu)return;var b=Math.sin(UHR*.9+i*2)>.3?1:Math.sin(UHR*.9+i*2)<-.3?-1:0;for(var j=0;j<(i===1&&t>4?3:2);j++){var ex=X+q[0]+j*6,ey=Y+q[1]-(j===2?3:0);g.fillStyle=i===1?'#ff9a4a':'#f0e070';g.fillRect(ex,ey,3,2);g.fillStyle='#1a1208';g.fillRect(ex+1+b,ey,1,2)}})}}));while(t<8.4)t+=yield});
+// Hinter einem Tuch geht Licht an: Schattenspiel mit den Händen. Hase, Beil, kein Hase
+szene('schattenspiel','platz',0,0,'schatten',{nacht:1,frei:1,wenn:function(){var L=[['arms',42,56],['goods',100,56],['souvenirs',62,61]].map(function(q){return[TUCH[q[0]].x+q[1],TUCH[q[0]].y+q[2],q[0]]}).filter(function(q){return LEBEN.nacht[q[2]]&&TZ[q[2]]&&TZ[q[2]].p>=1&&imBild(q[0],q[1],-34)});this.o=L.length?eins(L):null;return !!L.length}},function*(S){var x=S.def.o[0],y=S.def.o[1],t=0;
+ S.akt.push(luft({x:x,y:y,fy:y,w:36,h:28,u:28,fps:12,oben:true,hell:true,mal:function(g,X,Y){var a=t<.6?((t*9|0)&1?.5:.2):t>10.6?0:.8+.12*pend(t*8);if(a<=0)return;g.globalAlpha=a;for(var r=0;r<6;r++){g.globalAlpha=a*.13;oval(g,X,Y,32-r*3,23-r*2.4,'#ffc060')}g.save();g.beginPath();g.rect(X-32,Y-23,64,46);g.clip();g.globalAlpha=a*.72;var F='#2a1206',h=Math.round(Math.sin(t*3)*1.5);
+  if(t>1.4&&t<7.6){var tot=t>6.1,d=tot?Math.min(9,(t-6.1)*22):0;g.fillStyle=F;g.fillRect(X-9,Y+8,15,8);g.fillRect(X-6,Y+2,9,8);if(!tot||d<9){g.fillRect(X-8+d,Y-5+h+d,11,8);g.fillRect(X-7+d,Y-14+h+d,3,10);g.fillRect(X-1+d,Y-13-h+d,3,9);g.fillRect(X-10+d,Y-2+h+d,3,3)}}
+  if(t>4.8&&t<8.6){var s=t<6?-1.1:Math.min(.5,-1.1+(t-6)*14);g.save();g.translate(X+21,Y+8);g.rotate(s);g.fillStyle=F;g.fillRect(-22,-2,24,3);g.fillRect(-24,-7,8,11);g.restore()}
+  if(t>9&&t<10.5){g.fillStyle=F;for(var j=0;j<4;j++)g.fillRect(X-9+j*5,Y-4-(j===1||j===2?3:0)+h,3,12);g.fillRect(X-9,Y+6,18,9)}g.restore();g.globalAlpha=1}}));while(t<11)t+=yield});
+szene('motten','platz',0,0,'motte',{nacht:1,frei:1,wenn:function(){var L=LAMPEN.filter(function(l,i){return LEBEN.lampe&&LEBEN.lampe[i]===1&&imBild(l[0],l[1],-24)});this.o=L.length?eins(L):null;return !!L.length}},function*(S){var x=S.def.o[0],y=S.def.o[1],t=0,puff=0;
+ S.akt.push(luft({x:x,y:y,fy:y,w:34,h:30,u:40,fps:15,oben:true,hell:true,mal:function(g,X,Y){for(var i=0;i<4;i++){if(i===0&&t>6){var u=t-6;if(u<.35){g.fillStyle='#fff0b0';g.fillRect(X-2,Y-2,5,5);g.fillStyle='#ff9030';g.fillRect(X-1,Y-4,2,2)}else if(u<3){g.globalAlpha=Math.max(0,.6-u*.2);g.fillStyle='#b8b0a4';g.fillRect(X+Math.round(Math.sin(u*4)*2),Y-Math.round(u*8),2,2);g.globalAlpha=1;g.fillStyle='#3a3028';g.fillRect(X+Math.round(u*2),Math.min(Y+36,Y+Math.round(u*u*14)),2,1)}continue}
+   var w=t*(3+i*.6)+i*1.7,r=11+i*4+Math.sin(t*2+i)*4-(i===0?Math.max(0,t-4)*5:0),f=(t*16+i|0)&1,px=Math.round(X+Math.cos(w)*r),py=Math.round(Y+Math.sin(w*1.3)*r*.7);g.fillStyle='#e8dcc0';g.fillRect(px-(f?2:1),py,f?5:3,2);g.fillStyle='#8a7a60';g.fillRect(px,py,1,3)}}}));while(t<10)t+=yield});
+// Eine Ratte trägt eine Kerze vorbei, bleibt stehen, schaut den Betrachter an, bläst sie aus. Man hört nur noch Füße
+szene('kerzenratte','platz',0,0,'ratte',{nacht:1,frei:1,wenn:function(){return !!(this.o=fleck(58))}},function*(S){var x=S.def.o[0],y=S.def.o[1],an=1,q=ratte(S,x-52,y,{traegt:function(g,X,Y,o){var h=X+(o.li?-9:9);g.fillStyle='#f0e6c8';g.fillRect(h-1,Y-9,2,6)}}),L=luft({x:q.x,y:y,fy:y,w:41,h:32,u:12,fps:12,oben:true,hell:true,mal:function(g,X,Y){if(!an)return;var f=(UHR*11|0)%3;if(B.schein){g.globalAlpha=.5+.08*f;g.drawImage(B.schein.c,0,0,120,84,X+(q.li?-39:-21),Y-31,60,42);g.globalAlpha=1}var h=X+(q.li?-9:9);g.fillStyle='#f6b040';g.fillRect(h-1,Y-13-(f===1?1:0),2,4);g.fillStyle='#fff4c0';g.fillRect(h,Y-11,1,2)}});S.akt.push(L);
+ var m=lauf(q,x+6,y+3,24),r=m.next();while(!r.done){r=m.next(yield);L.x=q.x;L.y=q.y;stell(L)}q.k=1;yield* warte(1.4);q.li=true;yield* warte(1.2);q.li=false;yield* warte(.8);an=0;for(var i=0;i<3;i++){wirf(q.x+9,q.y-10,1,'staub');yield* warte(.25)}yield* warte(.9);yield* lauf(q,x+70,y+4,110)});
+szene('boe-nacht','platz',800,1580,'wind',{nacht:1,frei:1},function*(S){yield* boe(S,zf()<.5?1:-1,170)});
+}
+
 // ══════ Morgen und Abend ══════ Tücher, Knechte, Laternen
 var TUCH={goods:{x:60,y:FY-77},arms:{x:401,y:FY-75},souvenirs:{x:228,y:FY-83},heads:{x:1126,y:FY-81}},TZ={};
 function kundeVor(s,kauft){var g=G0.staende.filter(function(q){return q.id===s.id})[0];if(!g)return false;return HIND.some(function(h){return !(kauft&&h.sw)&&h.x>g.x-g.b/2-20&&h.x<g.x+g.b/2+20&&h.y>1561&&h.y<1630})}
@@ -386,7 +410,8 @@ function moeglich(d){var n=GEO.istNacht(stunde());if(d.tag&&(n||LEBEN.nacht.arms
  for(var i=0;i<d.braucht.length;i++){var b=d.braucht[i];if(b==='hund'){if(!HU||HU.s)return false}else if(b==='kraehe'){if(!kraeheFrei())return false}else if(LH[lkey(b)]||zuTun(b))return false}
  if(d.b!=='platz'&&LAEUFT.some(function(S){return S.def.b===d.b||S.def.b!==''&&S.def.x&&!d.frei&&!S.def.frei&&Math.abs(S.def.x-d.x)<150&&Math.abs(S.def.y-d.y)<110}))return false;if(d.art==='wind'&&WI.an)return false;return !d.wenn||d.wenn()}      // d.wenn() mit d als this: d.o merkt sich den gefundenen Fleck
 function regie(dt){PAUSE1-=dt;if(PAUSE1>0||KAM.z<.4)return;var max=KAM.w>850?3:2,n=LAEUFT.filter(function(S){return S.def.art!=='zeit'&&S.def.art!=='heim'}).length;if(n>=max){PAUSE1=.6;return}
- var K=DEFS.filter(function(d){return(LETZTE[d.n]==null||UHR-LETZTE[d.n]>=(d.ruhe||RUHE))&&!LAEUFT.some(function(S){return S.def===d})&&moeglich(d)}),d=GEO.naechste(K,LETZTE,UHR,zf,VORIGE);PAUSE1=d?zw(1.2,3.4):1;if(d){VORIGE=d.art;starte(d)}}
+ var K=DEFS.filter(function(d){return(LETZTE[d.n]==null||UHR-LETZTE[d.n]>=(d.ruhe||RUHE))&&!LAEUFT.some(function(S){return S.def===d})&&moeglich(d)}),d=GEO.naechste(K,LETZTE,UHR,zf,VORIGE),kn=MVN&&GEO.istNacht(stunde());
+ if(!d&&kn)d=GEO.notfalls(DEFS.filter(function(d){return(!d.ruhe||d.ruhe===RUHE)&&!LAEUFT.some(function(S){return S.def===d})&&(LETZTE[d.n]==null||UHR-LETZTE[d.n]>=NOTRUHE)&&moeglich(d)}),LETZTE);PAUSE1=d?kn?zw(.6,1.6):zw(1.2,3.4):kn?.4:1;if(d){VORIGE=d.art;starte(d)}}
 var ERST=true,SEITWEG=9;
 function schritt(dt){if(!E.bereit||!TX)return;kamera();UHR+=dt;HT-=dt;if(HT<=0){HT=.12;hindernisse()}var i,S,sofort=ERST||SEITWEG>4;SEITWEG=0;
  if(ERST){ERST=false;hundNeu();kraeheNeu(0);kraeheNeu(1)}

@@ -2,12 +2,12 @@
 (function(){
 'use strict';
 if(!window.AT3PRUEF)return;
-var V='700af0ef',D=document,art=(/[?&]kampf=([a-z]+)/.exec(location.search)||[])[1]||'rennen',aus=D.getElementById('aus'),neu=D.getElementById('neu'),nr=0;
+var V='5eddbd99',D=document,art=(/[?&]kampf=([a-z]+)/.exec(location.search)||[])[1]||'rennen',aus=D.getElementById('aus'),neu=D.getElementById('neu'),nr=0;
 // n je Seite, Stufe der Kämpfer, Arena (Klasse, Stufe, Baustoff)
-var A={ring:{n:1,q:3,szene:'faust',platz:{klasse:1,stufe:2,stil:'holz'}},sturz:{n:3,q:2,platz:{klasse:1,stufe:2,stil:'stein'}},schwert:{n:2,q:5,waffen:['gladius','long'],platz:{klasse:1,stufe:2,stil:'stein'}},rennen:{n:6,q:3,platz:{klasse:2,stufe:3,stil:'stein'}},sand:{n:2,q:3}}[art];
+var A={ring:{n:1,q:3,szene:'faust',platz:{klasse:1,stufe:2,stil:'holz'}},sturz:{n:3,q:2,platz:{klasse:1,stufe:2,stil:'stein'}},schwert:{n:2,q:5,waffen:['gladius','long'],platz:{klasse:1,stufe:2,stil:'stein'}},faust:{n:1,q:4,platz:{klasse:1,stufe:2,stil:'lehm'}},rennen:{n:6,q:3,platz:{klasse:2,stufe:3,stil:'stein'}},sand:{n:2,q:3}}[art];
 var SAND=[{klasse:1,stufe:2,stil:'lehm'},{klasse:1,stufe:3,stil:'holz'},{klasse:2,stufe:5,stil:'stein'}];
 function auftrag(){var s=1000+nr*37+Math.floor(Math.random()*30);return window.AT3Kampf.erzeuge({seed:s,teams:{blau:{art:'human',n:A.n,stufe:A.q},rot:{art:'human',n:A.n,stufe:A.q}}},'../',V).then(function(T){
- var seite=function(L,k){return L.map(function(e,i){var g=e.kaempfer.g;if(art==='ring'){g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};if(g.equipment)g.equipment={weapon:null,secondary:null,shield:null,armor:{}}}if(A.waffen){var st=function(id,kind,def){return{id:id,kind:kind,def:def,q:3,durability:130,maxDurability:130,up:{sharp:0,durable:0,balance:0,penetration:0}}};g.role='Soldat';g.enemyGear=Object.assign({},g.enemyGear,{weapon:null,secondary:st('pw'+k+i,'weapon',A.waffen[i%2]),shield:i%2?null:st('ps'+k+i,'shield','scutum')})}
+ var seite=function(L,k){return L.map(function(e,i){var g=e.kaempfer.g;if(art==='ring'||art==='faust'){g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};if(g.equipment)g.equipment={weapon:null,secondary:null,shield:null,armor:{}}}if(A.waffen){var st=function(id,kind,def){return{id:id,kind:kind,def:def,q:3,durability:130,maxDurability:130,up:{sharp:0,durable:0,balance:0,penetration:0}}};g.role='Soldat';g.enemyGear=Object.assign({},g.enemyGear,{weapon:null,secondary:st('pw'+k+i,'weapon',A.waffen[i%2]),shield:i%2?null:st('ps'+k+i,'shield','scutum')})}
   return{kind:'human',key:k+i,row:g.role==='Fernkämpfer'?'back':'front',g:g}})};
  var a={id:'pruef-'+art+'-'+s,seed:s,spec:{title:'',blue:seite(T.blau,'b'),red:seite(T.rot,'r')},platz:Object.assign({spiele:3,seed:5+nr},A.platz||SAND[nr%3])};if(A.szene)a.szene=A.szene;return a})}
 // Sobald das Kampffenster steht: Vorstellung überspringen, für „ring“ den Ring darunter legen und beide hineinstellen (im Spiel macht das erst FS42)

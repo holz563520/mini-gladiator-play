@@ -102,7 +102,7 @@ function beruehrt(S,T){const A=stuecke(S),B=stuecke(T),a=S.box,b=T.box;if(!A.len
 const ARM=new Map();
 Blatt.prototype.arme=function(p){const F=this.F,a=p.a;F.back=p.back;F.w=p.w;F.schild=p.schild;if(p.back)return false;                 // Rückansicht: beide Arme sind vor dem Körper, der Rücken verdeckt sie ganz
  if(p.schild)return false;                                                                                   // der Schild hängt am hinteren Arm, Rumpf und Kopf liegen davor (KS-Schild 2)
- const alt=ARM.get(a.id),w=!!p.greift;       // nur wer wirklich nach vorn greift; die Lage der Hand allein genügt nicht, sonst ginge der Arm vom Rücken aus durch den Körper (24.12.2026)
+ const alt=ARM.get(a.id),w=!!p.greift&&!(!p.w.twoHand&&(p.ellbogen||ellbogen(p.sh,p.off)).x<p.sh.x-1)/* FS5: Zeigt der Ellbogen hinter den Rücken (Aufstützen, Taumeln), bleibt der Arm hinter dem Körper (Regel 3) */;       // nur wer wirklich nach vorn greift; die Lage der Hand allein genügt nicht, sonst ginge der Arm vom Rücken aus durch den Körper (24.12.2026)
  if(!alt||alt.w!==p.w.id||alt.steht!==p.lage){ARM.set(a.id,{v:w,w:p.w.id,steht:p.lage});return w}
  if(alt.v!==w){const el=p.ellbogen||ellbogen(p.sh,p.off),U=[K(el,p.off,4.6)];if(!w&&el.x<p.sh.x-1||!trifft(U,rumpfKap(p.chest,p.pelvis))&&!trifft(U,rockKap))alt.v=w;else if(N.eb.zahl)N.eb.zahl.wartetArm++}
  return alt.v};
