@@ -545,6 +545,9 @@ function drawBull(c,a,px,py,k,face,opt={}){const hm=opt.hornMode||a.hornMode;if(
  const FB=col.wool?col.wool:bull&&col.fore?mix(base,col.fore,.85):base,FN=FB===base?nearC:mix(FB,light,.24),FL=FB===base?nearLo:mix(FB,light,.34),FJ=FB===base?jcN:mix(FB,light,.42);
  const PX=(x,y,z)=>x*cX-(z-lam*y)*sX,DY=(x,z)=>dkk*(x*sX+z*cD);
  const lay=z=>{if(plain){TM=null;return;}LT[0]=cX;LT[1]=dkk*sX;LT[2]=lam*sX;LT[4]=-z*sX;LT[5]=dkk*z*cD;TM=LT;};
+ // ST20c: Joch zwischen Hals und Kopf (nur mit opt.joch, sonst bildgleich): fern = Jochbogen hinter dem Hals, nah = Balken und naher Bogen auf dem Hals, unter Kopf und Hörnern.
+ // Gezeichnet wird in den Bildpunkten des Aufrufers (stier-zug.js, STIER.Z.jochOpt), darum mit der Zeichenfläche von vorher.
+ const jM=opt.joch&&!HORN_ONLY&&c.getTransform?c.getTransform():null,joch=w=>{if(!jM||!opt.joch[w])return;c.save();c.setTransform(jM);opt.joch[w](c);c.restore();};
  c.save();c.translate(px,py);c.scale(k,k);
  if(!opt.noShadow){c.fillStyle='#1c140c50';c.beginPath();c.ellipse(face*PX(R.cx+5,0,0)*sz,1,((L*.5+19+R.lie*4)*aX+13*(1-aX))*sz,(3.8+R.lie+2.5*(1-aX))*sz,0,0,TAU);c.fill();}
  c.scale(face*sz,sz);GS=(opt.px||STIER.PX)/sz;TM=null;TS=1;
@@ -625,7 +628,8 @@ function drawBull(c,a,px,py,k,face,opt={}){const hm=opt.hornMode||a.hornMode;if(
   // Schnauben: Staub und Atem vor den Nüstern
   if(R.face.puff>0&&!opt.noFx){const u=R.face.puff,d=aH>=.5?(cH<0?-1:1):0;for(let j=0;j<5;j++){const h=hrand(j*5.3+seed);rr(c,mzx+d*(2+u*(7+6*h))+(d?0:(h-.5)*8*u),Math.min(mzy+1+u*(2+5*h),G-1),1.2,1.2,j%2?'#e6dcc4':'#cdbf9f');}}}
  };
- if(back){neckDraw();crestDraw();headDraw();}// ST6 von hinten: Kopf und Hals liegen hinter dem Rumpf, der Schwanz davor
+ if(back){joch('fern');neckDraw();crestDraw();const zur=jM&&hornCurve(SH,D.appearance.horn||1).at(-1)[0]<-18;if(zur)joch('nah');headDraw();if(!zur)joch('nah');}// ST20c: von hinten liegt das Joch über dem Kopf, nur weit zurückgeschwungene Hörner (Wasserbüffel) reichen über das Joch
+// ST6 von hinten: Kopf und Hals liegen hinter dem Rumpf, der Schwanz davor
  for(const l of LS)if(dep(l)<0)drawLeg(l);
  if(!back)tailDraw();
  // ---- Rumpf: gerade Rückenlinie vom Hüftgelenk zur Schulter, tiefer Brustkorb, Widerrist, aufgezogene Flanke
@@ -645,7 +649,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const hm=opt.hornMode||a.hornMode;if(
  // Hodensack (nur Stier) und Pinselhaare am Bauch
  if(bull&&aX>.3)blob(hx+4.5,gy(hy+(8.8+4.4)*bk+2.2-C.sag*5),3*bk,4.2*bk,mix(base,shade,.5));
  if(strip)seg(c,hx+L*.52,gy(bot[6][1]-.4),hx+L*.52-.6,gy(bot[6][1]+2.4),.8,col.tuft);
- if(!back)neckDraw();
+ if(!back){joch('fern');neckDraw();}
  // Lichter und Schatten: heller Rücken, dunkle Unterseite (damit auch ein schwarzes Tier Form hat)
  if(strip){poly(c,top.slice(1,n).concat(top.slice(1,n).reverse().map(([x,y])=>[x-Nx*2.2,gy(y-Ny*2.2)])),mix(base,light,.5));
   poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*2.4,gy(y+Ny*2.4)]).concat(bot.slice(1,n).reverse()),mix(base,shade,.6));}
@@ -674,7 +678,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const hm=opt.hornMode||a.hornMode;if(
  if(SH.shagNeck&&!back)neckHair();
  // ---- Nackenkamm (Stier): der Nackenmuskel steht als hoher Wulst über Hals und Widerrist
  if(!back)crestDraw();
- if(!back)headDraw();else tailDraw();
+ if(!back){joch('nah');headDraw();}else tailDraw();
  // Sand: spritzt, wo ein Huf rutscht oder scharrt
  if(!opt.noFx)for(const l of R.legs)if(l.sl>.05){const X=PX(l.fx,0,l.fz),o=DY(l.fx,l.fz),dir=R.sand*cX;for(let j=0;j<7;j++){const ph=t*2.4+j*.143,age=ph%1,h=hrand(j*7.7+l.i*3.1+Math.floor(ph)*1.37),h2=hrand(j*3.3+l.i+Math.floor(ph)*2.1);if(h2>l.sl+.2)continue;
    rr(c,X+dir*(3+(6+18*h)*age*l.sl)+(h2-.5)*3,Math.min(G-1,-1-(8+12*h2)*age+17*age*age)+o,h>.6?1.6:1,1,SAND[j%3]);}}

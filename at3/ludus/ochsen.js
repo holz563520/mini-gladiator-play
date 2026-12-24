@@ -156,7 +156,8 @@ function zeichnerKern(G){
    o={k:[r1(k*sz*hx),r1(k*sz*(R.hcy+dk*hz))]};
   if(zug&&Z){R.SHneckW=SH.neckW*SH.bulk;var Y=Z.yokePoints(a,R,sz),v=Z.view(0,0,k,R.th,dk),P=function(x,y,z){var p=Z.P(v,x,y,z);return[r1(p[0]),r1(p[1])]};o.j=P(Y.x,Y.y,-Y.half).concat(P(Y.x,Y.y,Y.half),P(Y.x,Y.y,0))}return o}
  function satz(d,leinwand){var S=G.STIER,Z=S.Z,D=S.create(d.rasse,d.seed>>>0,d.form),k=d.k,dk=d.dk,th=d.th,F=[],Mt=[],Wd=320,Hd=260,OX=160,OY=180,zug=d.satz==='zug',clips={},n0,i;
-  function bild(a,t){var c=leinwand(Wd,Hd),g=c.getContext('2d');g.imageSmoothingEnabled=false;try{if(zug){var v=Z.view(OX,OY,k,a.th,dk),weg=Math.sin(a.th)<-.002;if(weg)Z.drawYoke(g,a,v,t);S.draw(g,a,OX,OY,k,1,{time:t,dk:dk,back:true,noShadow:true});if(!weg)Z.drawYoke(g,a,v,t)}
+  function bild(a,t){var c=leinwand(Wd,Hd),g=c.getContext('2d');g.imageSmoothingEnabled=false;try{if(zug){var v=Z.view(OX,OY,k,a.th,dk),weg=Math.sin(a.th)<-.002,neu=Z.ST20C&&Z.jochOpt;      // ST20c: Joch zwischen Hals und Kopf (stier-zug.js)
+    if(weg&&!neu)Z.drawYoke(g,a,v,t);S.draw(g,a,OX,OY,k,1,{time:t,dk:dk,back:true,noShadow:true,joch:neu?Z.jochOpt(a,v,t):null});if(!weg&&!neu)Z.drawYoke(g,a,v,t)}
    else S.draw(g,a,OX,OY,k,1,{time:t,dk:dk,back:true,noShadow:true})}catch(x){}F.push(c);Mt.push(punkte(S,Z,a,t,k,dk,zug))}
   var r=neu(S,D,th,zug),a=r.a,t=r.t;
   function lauf(n,dt){for(var j=0;j<n;j++){t+=dt;if(zug&&a.go){a.hl=Z.HALTUNG.hl;a.aq=Z.HALTUNG.aq}S.step(a,dt,t);a.th=a.thT=th}}

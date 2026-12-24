@@ -12,7 +12,7 @@ var STAND=['fehlt','teile','skizze','ueberarbeitet','fertig','keinbild'];
 var STAND_DE={fehlt:'fehlt noch',teile:'aus Teilen',skizze:'Skizze',ueberarbeitet:'überarbeitet',fertig:'fertig',keinbild:'kein Bild nötig'};
 var ANSICHT_STAND=['auto','skizze','ueberarbeitet','fertig'];
 var GRUPPEN=['Gebäude','Bauteil','Boden','Einrichtung','Ware','Figur','Tier','Natur','Fahrzeug','Variante','Ortsbild','Stadtteil','Außenposten','Straße','Marktstand'];
-var KAT_GRUPPE={wand:'Bauteil',dach:'Bauteil',boden:'Boden',einrichtung:'Einrichtung',ware:'Ware',figur:'Figur',tier:'Tier',baum:'Natur',blume:'Natur',karren:'Fahrzeug'};
+var KAT_GRUPPE={wand:'Bauteil',dach:'Bauteil',boden:'Boden',einrichtung:'Einrichtung',ware:'Ware',figur:'Figur',tier:'Tier',baum:'Natur',blume:'Natur',karren:'Fahrzeug',grosstier:'Tier',grossgespann:'Fahrzeug'};
 var ETAPPEN=['vorhanden','W2a2','N5a','N6b','N6c','N6d','N6e','N6f','N7d','N7e','N7f','N8a','N12','B'];
 // Früher W2c (AT3_WIRTSCHAFT.md 14): was davon auf dem Arena-Gelände steht, kommt mit dem ersten Kreislauf N12, das übrige Arena-Gelände mit Phase B.
 var W2C=['woodcutter','forester','sawmill','firewood-yard','quarry','well','latrine','shrine','wheat-farm','mill','bakery','barley-farm','malthouse','brewery','oat-farm',
@@ -99,8 +99,8 @@ function vorschlag(e){var i=e.info||{},id=e.id,m=/^bk-(lehm|ziegel|marmor)-(.+)$
   case 'boden':return 'Bodenfliese „'+i.name+'“: kachelt nahtlos, ohne sichtbare Wiederholung über viele Felder; ruhig halten, damit Figuren davor lesbar bleiben. In First Person nur eine Farbfläche.';
   case 'baum':case 'blume':return '„'+i.name+'“ in der Natur, 4 Kartenrichtungen: die Umrisse müssen auch klein und aus der Ferne erkennbar sein, Einzelheiten sind zweitrangig. Wird ins Bodenbild gebacken, kommt tausendfach vor.';
   case 'figur':return 'Steuerbare Figur „'+i.name+'“: muss auf jedem Boden lesbar sein und scheint hinter Verdeckendem als Punktmuster durch. Posen (Gehen, Stehen, Tragen, Arbeiten) kommen aus F1, das Grundbild gibt Maß und Farben vor.';
-  case 'tier':return 'Tier „'+i.name+'“: Umriss sofort erkennbar, Größe im Verhältnis zur Kartenfigur (14 × 24) stimmig. Jagbar und anklickbar, darf ruhig etwas ahnungslos dreinschauen.';
-  case 'karren':return 'Fahrzeug „'+i.name+'“ in 4 Richtungen: Ladefläche gut sichtbar, weil Lasten darauf gelegt werden. Ochse und Karren müssen zusammen wie ein Gespann wirken.';
+  case 'tier':case 'grosstier':return 'Tier „'+i.name+'“: Umriss sofort erkennbar, Größe im Verhältnis zur Kartenfigur (14 × 24) stimmig. Jagbar und anklickbar, darf ruhig etwas ahnungslos dreinschauen.';
+  case 'karren':case 'grossgespann':return 'Fahrzeug „'+i.name+'“ in 4 Richtungen: Ladefläche gut sichtbar, weil Lasten darauf gelegt werden. Ochse und Karren müssen zusammen wie ein Gespann wirken.';
   case 'ware':return 'Ware „'+i.name+'“: klein, auf einen Blick erkennbar im Lager, auf dem Karren und als Last auf der Schulter.';
   case 'wand':case 'dach':return 'Bauteil „'+i.name+'“ aus dem Bauen (G5): fügt sich nahtlos an Nachbarteile, wird ins Bodenbild gebacken.';
   default:return 'Einrichtung „'+i.name+'“: zeigt, wozu der Ort da ist. '+(i.text?'Stimmung wie im Text: „'+i.text+'“':'')}}

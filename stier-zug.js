@@ -79,29 +79,36 @@ Z.drawCart=(c,v,x0,o={})=>{const K=CART,{L,W,fl,top,xb,xa}=Z.cartFaces(x0),R=K.w
  if(o.pole){const e=o.pole,a=[x0+u(2),fl+u(6),0];items.push({d:o.poleD!=null?o.poleD:depth(v,(a[0]+e[0])/2,0),shaft:true,f:()=>line(c,P(v,...a),P(v,...e),C.holzM,Math.max(1,v.s*u(9)))});}
  return items;};
 // Alle Teile nach Tiefe zeichnen (fern zuerst)
-Z.paint=(items)=>{items.sort((a,b)=>a.d-b.d);for(const it of items)it.f();};
+Z.paint=(items,c)=>{items.sort((a,b)=>a.d-b.d);for(const it of items)it.f(c);};
 
 // ---------------------------------------------------------------- Joch: Nackenjoch (Balken quer über dem Nacken vor dem Widerrist), Jochbögen um den Hals, Zughaltung
 // Lage aus dem Skelett (STIER.rig), Bildpunkte wie STIER.draw(c,a,px,py,k,1,{dk}): Punkte des Rinds werden mit der Größe sz multipliziert.
 Z.yokePoints=(a,R,sz)=>{const t=.3,x=lerp(R.nbx,R.hcx,t),y=lerp(R.nby,R.hcy,t),nw=21*R.SHneckW*.5;
  return {x:x*sz,y:(y-nw*.62)*sz,half:u(46),neckY:y*sz,nw:nw*sz};};
-Z.drawYoke=(c,a,v,t=0,o={})=>{const D=a.cat,SH=a.SH||S.shapeOf(D),sz=S.szOf(D,SH),R=S.rig(a,t);R.SHneckW=SH.neckW*SH.bulk;
+Z.drawYoke=(c0,a,v,t=0,o={})=>{const D=a.cat,SH=a.SH||S.shapeOf(D),sz=S.szOf(D,SH),R=S.rig(a,t);R.SHneckW=SH.neckW*SH.bulk;
  const Y=Z.yokePoints(a,R,sz),h=Y.half,items=[];
  // Balken: leicht gebogen, an den Enden höher, mit Eisenband in der Mitte
  const pts=[];for(let i=0;i<=8;i++){const q=i/8*2-1;pts.push([Y.x,Y.y-u(5)*q*q,q*h]);}
- const seg=(i)=>{const a0=pts[i],a1=pts[i+1],d=depth(v,a0[0],(a0[2]+a1[2])/2);items.push({d:d+.2,f:()=>{line(c,P(v,...a0),P(v,...a1),C.holzM,Math.max(1,v.s*u(9)));line(c,P(v,a0[0],a0[1]-u(3),a0[2]),P(v,a1[0],a1[1]-u(3),a1[2]),C.holzL);}});};
+ const seg=(i)=>{const a0=pts[i],a1=pts[i+1],d=depth(v,a0[0],(a0[2]+a1[2])/2);items.push({d:d+.2,f:(c=c0)=>{line(c,P(v,...a0),P(v,...a1),C.holzM,Math.max(1,v.s*u(9)));line(c,P(v,a0[0],a0[1]-u(3),a0[2]),P(v,a1[0],a1[1]-u(3),a1[2]),C.holzL);}});};
  for(let i=0;i<8;i++)seg(i);
- items.push({d:depth(v,Y.x,0)+.3,f:()=>{const m=P(v,Y.x,Y.y,0);c.fillStyle=C.eisen;c.fillRect(Math.round(m[0]),Math.round(m[1]-1),1,2);}});
+ items.push({d:depth(v,Y.x,0)+.3,f:(c=c0)=>{const m=P(v,Y.x,Y.y,0);c.fillStyle=C.eisen;c.fillRect(Math.round(m[0]),Math.round(m[1]-1),1,2);}});
  // Jochbögen: links und rechts am Hals hinunter
- for(const zs of [-1,1]){const z=zs*Y.nw*1.05,a0=[Y.x,Y.y,z],a1=[Y.x+u(4),Y.neckY+Y.nw*.7,z*.9];items.push({d:depth(v,Y.x,z)+.25,f:()=>line(c,P(v,...a0),P(v,...a1),C.holzD)});}
+ for(const zs of [-1,1]){const z=zs*Y.nw*1.05,a0=[Y.x,Y.y,z],a1=[Y.x+u(4),Y.neckY+Y.nw*.7,z*.9];items.push({d:depth(v,Y.x,z)+.25,fern:bogenFern(v,zs),f:(c=c0)=>line(c,P(v,...a0),P(v,...a1),C.holzD)});}
  if(o.items)return items;Z.paint(items);return items;};
+// ST20c (24.12.2026): Joch richtig zwischen Hals und Kopf. Vorher lag es von vorn als Ganzes über Kopf und Hörnern und verschwand von hinten ganz hinter dem Tier, der ferne Jochbogen lag auf dem Hals.
+// Z.jochOpt liefert STIER.draw die Teile für opt.joch: fern (Bogen hinter dem Hals) und nah (Balken, Band, naher Bogen). Notausschalter ?stierST20c=0 (Reihenfolge wie vorher).
+Z.ST20C=1;try{if(new URLSearchParams(location.search).get('stierST20c')==='0')Z.ST20C=0;}catch{}
+const bogenFern=(v,zs)=>zs*v.c<-.05;// von genau vorn oder hinten liegen beide Bögen neben dem Hals
+Z.jochOpt=(a,v,t=0)=>{const I=Z.drawYoke(null,a,v,t,{items:true});return {fern:c=>Z.paint(I.filter(i=>i.fern),c),nah:c=>Z.paint(I.filter(i=>!i.fern),c)};};
 // Ende eines Deichselarms am Joch (für drawCart)
 Z.shaftEnd=(a,t=0)=>{const D=a.cat,SH=a.SH||S.shapeOf(D),sz=S.szOf(D,SH),R=S.rig(a,t);R.SHneckW=SH.neckW*SH.bulk;const Y=Z.yokePoints(a,R,sz);
  return zs=>[Y.x-u(4),Y.y+u(6),zs*(Y.half-u(6))];};
 // Zughaltung: Schritt mit tief gelegtem Hals, die Hinterhand schiebt (Werte für den Zeichner, vom Werkzeug bzw. ab ST5 vom Zug gesetzt)
 Z.HALTUNG={hl:.38,aq:.3};
 // Vorderkante des Karrens hinter dem Rind (Einheiten, ohne Größe): hinter der Kruppe plus Abstand
-Z.cartFront=(a)=>{const D=a.cat,SH=a.SH||S.shapeOf(D),sz=S.szOf(D,SH),R=S.rig(a,0);return (R.hx-12*SH.rump)*sz-CART.gap;};
+// ST20c: Rassen mit langem Schritt bekommen etwas mehr Abstand (cm), sonst tritt der Hinterhuf ins Rad (gemessen über den ganzen Gang: jetzt überall mindestens 16 cm Luft)
+const LUFT={chianina:{bull:10,ox:20},latifrons:{bull:4,ox:12},pelorovis:{bull:4,ox:12}};
+Z.cartFront=(a)=>{const D=a.cat,SH=a.SH||S.shapeOf(D),sz=S.szOf(D,SH),R=S.rig(a,0),l=Z.ST20C&&LUFT[D.breed];return (R.hx-12*SH.rump)*sz-CART.gap-(l?u(l[D.form]):0);};
 
 // ================================================================ ST5 Ziehen (07.12.2026): Zugrechnung, Zugbewegung (Anziehen, Zug, Bocken, Rast), Paar am Doppeljoch, Anschluss der Weltbilder
 // Alle Zahlen sind Vorschläge (Regel 11), eingemessen wird in ST19. Tempo und Ladung der Karren in AT3 bleiben bis Phase D unberührt (Regel 6).
@@ -190,20 +197,23 @@ Z.schritt=(g,dt)=>{if(dt<=0)return;g.t+=dt;g.zt+=dt;const O=g.o,calc=g.calc=Z.re
 
 // ---------------------------------------------------------------- Zeichnen: Gespann mit Karren in der Seitenansicht des Zeichners (v = Z.view mit Ort des ersten Tiers)
 // Einzeln: Nackenjoch und Gabeldeichsel. Paar: Doppeljoch über beide Nacken, eine Deichsel in der Mitte.
-Z.drawYoke2=(c,g,v,t)=>{const a=g.acts[0],D=a.cat,SH=a.SH,sz=a.sz,R=S.rig(a,t);R.SHneckW=SH.neckW*SH.bulk;const Y=Z.yokePoints(a,R,sz),zp=g.zp,h=zp+Y.nw*1.5,items=[];
+Z.drawYoke2=(c0,g,v,t)=>{const a=g.acts[0],D=a.cat,SH=a.SH,sz=a.sz,R=S.rig(a,t);R.SHneckW=SH.neckW*SH.bulk;const Y=Z.yokePoints(a,R,sz),zp=g.zp,h=zp+Y.nw*1.5,items=[];
  const pts=[];for(let i=0;i<=12;i++){const q=i/12*2-1;pts.push([Y.x,Y.y-u(4)*q*q+u(3)*Math.sin(q*Math.PI*2)*0,q*h]);}
- for(let i=0;i<12;i++){const a0=pts[i],a1=pts[i+1];items.push({d:depth(v,a0[0],(a0[2]+a1[2])/2)+.2,f:()=>{line(c,P(v,...a0),P(v,...a1),C.holzM,Math.max(1,v.s*u(10)));line(c,P(v,a0[0],a0[1]-u(3),a0[2]),P(v,a1[0],a1[1]-u(3),a1[2]),C.holzL);}});}
- for(const zc of [-zp,zp])for(const zs of [-1,1]){const z=zc+zs*Y.nw*1.05,a0=[Y.x,Y.y,z],a1=[Y.x+u(4),Y.neckY+Y.nw*.7,zc+zs*Y.nw*.95];items.push({d:depth(v,Y.x,z)+.25,f:()=>line(c,P(v,...a0),P(v,...a1),C.holzD)});}
+ for(let i=0;i<12;i++){const a0=pts[i],a1=pts[i+1];const zm=(a0[2]+a1[2])/2,tier=Math.abs(Math.abs(zm)-zp)<=Y.nw*1.25||Math.abs(zm)>zp?(zm<0?0:1):-1;items.push({tier,d:depth(v,a0[0],zm)+.2,f:(c=c0)=>{line(c,P(v,...a0),P(v,...a1),C.holzM,Math.max(1,v.s*u(10)));line(c,P(v,a0[0],a0[1]-u(3),a0[2]),P(v,a1[0],a1[1]-u(3),a1[2]),C.holzL);}});}
+ for(const zc of [-zp,zp])for(const zs of [-1,1]){const z=zc+zs*Y.nw*1.05,a0=[Y.x,Y.y,z],a1=[Y.x+u(4),Y.neckY+Y.nw*.7,zc+zs*Y.nw*.95];items.push({tier:zc<0?0:1,fern:bogenFern(v,zs),d:depth(v,Y.x,z)+.25,f:(c=c0)=>line(c,P(v,...a0),P(v,...a1),C.holzD)});}
  // Eisenring für die Deichsel in der Mitte
- items.push({d:depth(v,Y.x,0)+.3,f:()=>{const m=P(v,Y.x,Y.y+u(4),0);c.fillStyle=C.eisen;c.fillRect(Math.round(m[0])-1,Math.round(m[1]),2,2);}});
+ items.push({tier:-1,d:depth(v,Y.x,0)+.3,f:(c=c0)=>{const m=P(v,Y.x,Y.y+u(4),0);c.fillStyle=C.eisen;c.fillRect(Math.round(m[0])-1,Math.round(m[1]),2,2);}});
  return {items,pole:[Y.x-u(2),Y.y+u(6),0]};};
-Z.drawTeam=(c,g,v,t,opt={})=>{const items=[];
+Z.drawTeam=(c,g,v,t,opt={})=>{const items=[],Y2=g.paar?Z.drawYoke2(c,g,v,t):null;
  g.acts.forEach((a,i)=>{const z=g.paar?(i?g.zp:-g.zp):0,o=P(v,0,0,z),d=depth(v,S.rig(a,t).cx*a.sz,z);
-  items.push({d,f:()=>S.draw(c,a,o[0],o[1],v.s,1,{time:t,dk:v.dk,noShadow:opt.noShadow,back:opt.back})});});
+  // ST20c: jedes Tier trägt sein Stück Joch zwischen Hals und Kopf
+  let joch=null;if(Z.ST20C){if(Y2){const L=Y2.items.filter(q=>q.tier===i);joch={fern:c=>Z.paint(L.filter(q=>q.fern),c),nah:c=>Z.paint(L.filter(q=>!q.fern),c)};}else joch=Z.jochOpt(a,v,t);}
+  items.push({d,f:()=>S.draw(c,a,o[0],o[1],v.s,1,{time:t,dk:v.dk,noShadow:opt.noShadow,back:opt.back,joch})});});
  const x0=g.cs-g.x;// Vorderkante des Karrens relativ zum ersten Tier
- if(g.paar){const Y2=Z.drawYoke2(c,g,v,t);items.push(...Y2.items);items.push(...Z.drawCart(c,v,x0,{pole:Y2.pole,poleD:0,rot:g.rot}));}
+ if(g.paar){const mitte=depth(v,S.rig(g.acts[0],t).cx*g.acts[0].sz,0),M=Z.ST20C?Y2.items.filter(q=>q.tier<0).map(q=>({...q,d:mitte+.1+q.d*1e-3})):Y2.items;// Mitte des Doppeljochs: zwischen den beiden Tieren, über der Deichsel
+  items.push(...M);items.push(...Z.drawCart(c,v,x0,{pole:Y2.pole,poleD:Z.ST20C?mitte:0,rot:g.rot}));}
  else{const a=g.acts[0],bD=depth(v,S.rig(a,t).cx*a.sz,0);items.push(...Z.drawCart(c,v,x0,{shaftEnd:Z.shaftEnd(a,t),bullD:bD,rot:g.rot}));
-  const yk=Z.drawYoke(c,a,v,t,{items:true});yk.forEach(it=>{it.d=bD+(Math.sin(v.th)<-.002?-1:1)+it.d*1e-3});items.push(...yk);}
+  if(!Z.ST20C){const yk=Z.drawYoke(c,a,v,t,{items:true});yk.forEach(it=>{it.d=bD+(Math.sin(v.th)<-.002?-1:1)+it.d*1e-3});items.push(...yk);}}
  Z.paint(items);return items;};
 
 // ---------------------------------------------------------------- Anschluss der Weltbilder (ST6) an die Zugbewegung: welche Kartei-Bilder wo, für Karte und Phase D

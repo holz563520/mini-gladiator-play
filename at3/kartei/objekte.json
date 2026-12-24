@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 44288,
+ "typMax": 44378,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -53726,6 +53726,96 @@
    "datei": "obj/steppe-weizen-j-c.json"
   },
   {
+   "id": "stier-aurochs-bull",
+   "version": 1,
+   "typ": 44349,
+   "kat": "grosstier",
+   "name": "Aurochs",
+   "status": "uebernommen",
+   "datei": "obj/stier-aurochs-bull.json"
+  },
+  {
+   "id": "stier-aurochs-bull-gespann",
+   "version": 1,
+   "typ": 44353,
+   "kat": "grossgespann",
+   "name": "Aurochs Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-aurochs-bull-gespann.json"
+  },
+  {
+   "id": "stier-aurochs-bull-grasen",
+   "version": 1,
+   "typ": 44351,
+   "kat": "grosstier",
+   "name": "Aurochs, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-aurochs-bull-grasen.json"
+  },
+  {
+   "id": "stier-aurochs-bull-liegen",
+   "version": 1,
+   "typ": 44350,
+   "kat": "grosstier",
+   "name": "Aurochs, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-aurochs-bull-liegen.json"
+  },
+  {
+   "id": "stier-aurochs-bull-zug",
+   "version": 1,
+   "typ": 44352,
+   "kat": "grosstier",
+   "name": "Aurochs in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-aurochs-bull-zug.json"
+  },
+  {
+   "id": "stier-aurochs-ox",
+   "version": 1,
+   "typ": 44354,
+   "kat": "grosstier",
+   "name": "Aurochs Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-aurochs-ox.json"
+  },
+  {
+   "id": "stier-aurochs-ox-gespann",
+   "version": 1,
+   "typ": 44358,
+   "kat": "grossgespann",
+   "name": "Aurochs Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-aurochs-ox-gespann.json"
+  },
+  {
+   "id": "stier-aurochs-ox-grasen",
+   "version": 1,
+   "typ": 44356,
+   "kat": "grosstier",
+   "name": "Aurochs Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-aurochs-ox-grasen.json"
+  },
+  {
+   "id": "stier-aurochs-ox-liegen",
+   "version": 1,
+   "typ": 44355,
+   "kat": "grosstier",
+   "name": "Aurochs Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-aurochs-ox-liegen.json"
+  },
+  {
+   "id": "stier-aurochs-ox-zug",
+   "version": 1,
+   "typ": 44357,
+   "kat": "grosstier",
+   "name": "Aurochs Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-aurochs-ox-zug.json"
+  },
+  {
    "id": "stier-bison-bull",
    "version": 2,
    "typ": 41344,
@@ -53736,11 +53826,11 @@
   },
   {
    "id": "stier-bison-bull-gespann",
-   "version": 2,
+   "version": 3,
    "typ": 41348,
    "kat": "karren",
    "name": "American Bison Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-bison-bull-gespann.json"
   },
   {
@@ -53763,11 +53853,11 @@
   },
   {
    "id": "stier-bison-bull-zug",
-   "version": 2,
+   "version": 3,
    "typ": 41347,
    "kat": "tier",
    "name": "American Bison in Yoke",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-bison-bull-zug.json"
   },
   {
@@ -53776,16 +53866,16 @@
    "typ": 41349,
    "kat": "tier",
    "name": "American Bison Ox",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-bison-ox.json"
   },
   {
    "id": "stier-bison-ox-gespann",
-   "version": 2,
+   "version": 3,
    "typ": 41353,
    "kat": "karren",
    "name": "American Bison Ox Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-bison-ox-gespann.json"
   },
   {
@@ -53794,7 +53884,7 @@
    "typ": 41351,
    "kat": "tier",
    "name": "American Bison Ox, Grazing",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-bison-ox-grasen.json"
   },
   {
@@ -53803,12 +53893,12 @@
    "typ": 41350,
    "kat": "tier",
    "name": "American Bison Ox, Lying",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-bison-ox-liegen.json"
   },
   {
    "id": "stier-bison-ox-zug",
-   "version": 2,
+   "version": 3,
    "typ": 41352,
    "kat": "tier",
    "name": "American Bison Ox in Yoke",
@@ -53817,7 +53907,7 @@
   },
   {
    "id": "stier-brahman-bull",
-   "version": 1,
+   "version": 2,
    "typ": 40046,
    "kat": "tier",
    "name": "Brahman",
@@ -53826,7 +53916,7 @@
   },
   {
    "id": "stier-brahman-bull-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 40050,
    "kat": "karren",
    "name": "Brahman Cart",
@@ -53835,7 +53925,7 @@
   },
   {
    "id": "stier-brahman-bull-grasen",
-   "version": 1,
+   "version": 2,
    "typ": 40048,
    "kat": "tier",
    "name": "Brahman, Grazing",
@@ -53844,7 +53934,7 @@
   },
   {
    "id": "stier-brahman-bull-liegen",
-   "version": 1,
+   "version": 2,
    "typ": 40047,
    "kat": "tier",
    "name": "Brahman, Lying",
@@ -53853,7 +53943,7 @@
   },
   {
    "id": "stier-brahman-bull-zug",
-   "version": 1,
+   "version": 2,
    "typ": 40049,
    "kat": "tier",
    "name": "Brahman in Yoke",
@@ -53862,7 +53952,7 @@
   },
   {
    "id": "stier-brahman-ox",
-   "version": 1,
+   "version": 2,
    "typ": 40051,
    "kat": "tier",
    "name": "Brahman Ox",
@@ -53871,7 +53961,7 @@
   },
   {
    "id": "stier-brahman-ox-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 40055,
    "kat": "karren",
    "name": "Brahman Ox Cart",
@@ -53880,7 +53970,7 @@
   },
   {
    "id": "stier-brahman-ox-grasen",
-   "version": 1,
+   "version": 2,
    "typ": 40053,
    "kat": "tier",
    "name": "Brahman Ox, Grazing",
@@ -53889,7 +53979,7 @@
   },
   {
    "id": "stier-brahman-ox-liegen",
-   "version": 1,
+   "version": 2,
    "typ": 40052,
    "kat": "tier",
    "name": "Brahman Ox, Lying",
@@ -53898,7 +53988,7 @@
   },
   {
    "id": "stier-brahman-ox-zug",
-   "version": 1,
+   "version": 2,
    "typ": 40054,
    "kat": "tier",
    "name": "Brahman Ox in Yoke",
@@ -53916,7 +54006,7 @@
   },
   {
    "id": "stier-camargue-bull-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 40020,
    "kat": "karren",
    "name": "Camargue Bull Cart",
@@ -53943,7 +54033,7 @@
   },
   {
    "id": "stier-camargue-bull-zug",
-   "version": 1,
+   "version": 2,
    "typ": 40019,
    "kat": "tier",
    "name": "Camargue Bull in Yoke",
@@ -53961,7 +54051,7 @@
   },
   {
    "id": "stier-camargue-ox-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 40025,
    "kat": "karren",
    "name": "Camargue Bull Ox Cart",
@@ -53988,7 +54078,7 @@
   },
   {
    "id": "stier-camargue-ox-zug",
-   "version": 1,
+   "version": 2,
    "typ": 40024,
    "kat": "tier",
    "name": "Camargue Bull Ox in Yoke",
@@ -54006,11 +54096,11 @@
   },
   {
    "id": "stier-cape-bull-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 41328,
    "kat": "karren",
    "name": "Cape Buffalo Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-cape-bull-gespann.json"
   },
   {
@@ -54033,11 +54123,11 @@
   },
   {
    "id": "stier-cape-bull-zug",
-   "version": 1,
+   "version": 2,
    "typ": 41327,
    "kat": "tier",
    "name": "Cape Buffalo in Yoke",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-cape-bull-zug.json"
   },
   {
@@ -54051,11 +54141,11 @@
   },
   {
    "id": "stier-cape-ox-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 41333,
    "kat": "karren",
    "name": "Cape Buffalo Ox Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-cape-ox-gespann.json"
   },
   {
@@ -54078,12 +54168,192 @@
   },
   {
    "id": "stier-cape-ox-zug",
-   "version": 1,
+   "version": 2,
    "typ": 41332,
    "kat": "tier",
    "name": "Cape Buffalo Ox in Yoke",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-cape-ox-zug.json"
+  },
+  {
+   "id": "stier-chianina-bull",
+   "version": 1,
+   "typ": 44309,
+   "kat": "grosstier",
+   "name": "Chianina",
+   "status": "uebernommen",
+   "datei": "obj/stier-chianina-bull.json"
+  },
+  {
+   "id": "stier-chianina-bull-gespann",
+   "version": 1,
+   "typ": 44313,
+   "kat": "grossgespann",
+   "name": "Chianina Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-chianina-bull-gespann.json"
+  },
+  {
+   "id": "stier-chianina-bull-grasen",
+   "version": 1,
+   "typ": 44311,
+   "kat": "grosstier",
+   "name": "Chianina, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-chianina-bull-grasen.json"
+  },
+  {
+   "id": "stier-chianina-bull-liegen",
+   "version": 1,
+   "typ": 44310,
+   "kat": "grosstier",
+   "name": "Chianina, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-chianina-bull-liegen.json"
+  },
+  {
+   "id": "stier-chianina-bull-zug",
+   "version": 1,
+   "typ": 44312,
+   "kat": "grosstier",
+   "name": "Chianina in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-chianina-bull-zug.json"
+  },
+  {
+   "id": "stier-chianina-ox",
+   "version": 1,
+   "typ": 44314,
+   "kat": "grosstier",
+   "name": "Chianina Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-chianina-ox.json"
+  },
+  {
+   "id": "stier-chianina-ox-gespann",
+   "version": 1,
+   "typ": 44318,
+   "kat": "grossgespann",
+   "name": "Chianina Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-chianina-ox-gespann.json"
+  },
+  {
+   "id": "stier-chianina-ox-grasen",
+   "version": 1,
+   "typ": 44316,
+   "kat": "grosstier",
+   "name": "Chianina Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-chianina-ox-grasen.json"
+  },
+  {
+   "id": "stier-chianina-ox-liegen",
+   "version": 1,
+   "typ": 44315,
+   "kat": "grosstier",
+   "name": "Chianina Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-chianina-ox-liegen.json"
+  },
+  {
+   "id": "stier-chianina-ox-zug",
+   "version": 1,
+   "typ": 44317,
+   "kat": "grosstier",
+   "name": "Chianina Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-chianina-ox-zug.json"
+  },
+  {
+   "id": "stier-gaur-bull",
+   "version": 1,
+   "typ": 44339,
+   "kat": "grosstier",
+   "name": "Gaur",
+   "status": "uebernommen",
+   "datei": "obj/stier-gaur-bull.json"
+  },
+  {
+   "id": "stier-gaur-bull-gespann",
+   "version": 1,
+   "typ": 44343,
+   "kat": "grossgespann",
+   "name": "Gaur Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-gaur-bull-gespann.json"
+  },
+  {
+   "id": "stier-gaur-bull-grasen",
+   "version": 1,
+   "typ": 44341,
+   "kat": "grosstier",
+   "name": "Gaur, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-gaur-bull-grasen.json"
+  },
+  {
+   "id": "stier-gaur-bull-liegen",
+   "version": 1,
+   "typ": 44340,
+   "kat": "grosstier",
+   "name": "Gaur, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-gaur-bull-liegen.json"
+  },
+  {
+   "id": "stier-gaur-bull-zug",
+   "version": 1,
+   "typ": 44342,
+   "kat": "grosstier",
+   "name": "Gaur in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-gaur-bull-zug.json"
+  },
+  {
+   "id": "stier-gaur-ox",
+   "version": 1,
+   "typ": 44344,
+   "kat": "grosstier",
+   "name": "Gaur Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-gaur-ox.json"
+  },
+  {
+   "id": "stier-gaur-ox-gespann",
+   "version": 1,
+   "typ": 44348,
+   "kat": "grossgespann",
+   "name": "Gaur Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-gaur-ox-gespann.json"
+  },
+  {
+   "id": "stier-gaur-ox-grasen",
+   "version": 1,
+   "typ": 44346,
+   "kat": "grosstier",
+   "name": "Gaur Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-gaur-ox-grasen.json"
+  },
+  {
+   "id": "stier-gaur-ox-liegen",
+   "version": 1,
+   "typ": 44345,
+   "kat": "grosstier",
+   "name": "Gaur Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-gaur-ox-liegen.json"
+  },
+  {
+   "id": "stier-gaur-ox-zug",
+   "version": 1,
+   "typ": 44347,
+   "kat": "grosstier",
+   "name": "Gaur Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-gaur-ox-zug.json"
   },
   {
    "id": "stier-highland-bull",
@@ -54091,16 +54361,16 @@
    "typ": 41149,
    "kat": "tier",
    "name": "Highland",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-highland-bull.json"
   },
   {
    "id": "stier-highland-bull-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 41153,
    "kat": "karren",
    "name": "Highland Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-highland-bull-gespann.json"
   },
   {
@@ -54109,7 +54379,7 @@
    "typ": 41151,
    "kat": "tier",
    "name": "Highland, Grazing",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-highland-bull-grasen.json"
   },
   {
@@ -54118,12 +54388,12 @@
    "typ": 41150,
    "kat": "tier",
    "name": "Highland, Lying",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-highland-bull-liegen.json"
   },
   {
    "id": "stier-highland-bull-zug",
-   "version": 1,
+   "version": 2,
    "typ": 41152,
    "kat": "tier",
    "name": "Highland in Yoke",
@@ -54136,16 +54406,16 @@
    "typ": 41154,
    "kat": "tier",
    "name": "Highland Ox",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-highland-ox.json"
   },
   {
    "id": "stier-highland-ox-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 41158,
    "kat": "karren",
    "name": "Highland Ox Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-highland-ox-gespann.json"
   },
   {
@@ -54154,7 +54424,7 @@
    "typ": 41156,
    "kat": "tier",
    "name": "Highland Ox, Grazing",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-highland-ox-grasen.json"
   },
   {
@@ -54163,21 +54433,111 @@
    "typ": 41155,
    "kat": "tier",
    "name": "Highland Ox, Lying",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-highland-ox-liegen.json"
   },
   {
    "id": "stier-highland-ox-zug",
-   "version": 1,
+   "version": 2,
    "typ": 41157,
    "kat": "tier",
    "name": "Highland Ox in Yoke",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-highland-ox-zug.json"
   },
   {
+   "id": "stier-hungrey-bull",
+   "version": 1,
+   "typ": 44289,
+   "kat": "grosstier",
+   "name": "Hungarian Grey",
+   "status": "uebernommen",
+   "datei": "obj/stier-hungrey-bull.json"
+  },
+  {
+   "id": "stier-hungrey-bull-gespann",
+   "version": 1,
+   "typ": 44293,
+   "kat": "grossgespann",
+   "name": "Hungarian Grey Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-hungrey-bull-gespann.json"
+  },
+  {
+   "id": "stier-hungrey-bull-grasen",
+   "version": 1,
+   "typ": 44291,
+   "kat": "grosstier",
+   "name": "Hungarian Grey, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-hungrey-bull-grasen.json"
+  },
+  {
+   "id": "stier-hungrey-bull-liegen",
+   "version": 1,
+   "typ": 44290,
+   "kat": "grosstier",
+   "name": "Hungarian Grey, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-hungrey-bull-liegen.json"
+  },
+  {
+   "id": "stier-hungrey-bull-zug",
+   "version": 1,
+   "typ": 44292,
+   "kat": "grosstier",
+   "name": "Hungarian Grey in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-hungrey-bull-zug.json"
+  },
+  {
+   "id": "stier-hungrey-ox",
+   "version": 1,
+   "typ": 44294,
+   "kat": "grosstier",
+   "name": "Hungarian Grey Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-hungrey-ox.json"
+  },
+  {
+   "id": "stier-hungrey-ox-gespann",
+   "version": 1,
+   "typ": 44298,
+   "kat": "grossgespann",
+   "name": "Hungarian Grey Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-hungrey-ox-gespann.json"
+  },
+  {
+   "id": "stier-hungrey-ox-grasen",
+   "version": 1,
+   "typ": 44296,
+   "kat": "grosstier",
+   "name": "Hungarian Grey Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-hungrey-ox-grasen.json"
+  },
+  {
+   "id": "stier-hungrey-ox-liegen",
+   "version": 1,
+   "typ": 44295,
+   "kat": "grosstier",
+   "name": "Hungarian Grey Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-hungrey-ox-liegen.json"
+  },
+  {
+   "id": "stier-hungrey-ox-zug",
+   "version": 1,
+   "typ": 44297,
+   "kat": "grosstier",
+   "name": "Hungarian Grey Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-hungrey-ox-zug.json"
+  },
+  {
    "id": "stier-kangayam-bull",
-   "version": 2,
+   "version": 3,
    "typ": 40026,
    "kat": "tier",
    "name": "Kangayam Bull",
@@ -54186,7 +54546,7 @@
   },
   {
    "id": "stier-kangayam-bull-gespann",
-   "version": 2,
+   "version": 3,
    "typ": 40030,
    "kat": "karren",
    "name": "Kangayam Bull Cart",
@@ -54195,7 +54555,7 @@
   },
   {
    "id": "stier-kangayam-bull-grasen",
-   "version": 2,
+   "version": 3,
    "typ": 40028,
    "kat": "tier",
    "name": "Kangayam Bull, Grazing",
@@ -54204,7 +54564,7 @@
   },
   {
    "id": "stier-kangayam-bull-liegen",
-   "version": 2,
+   "version": 3,
    "typ": 40027,
    "kat": "tier",
    "name": "Kangayam Bull, Lying",
@@ -54213,7 +54573,7 @@
   },
   {
    "id": "stier-kangayam-bull-zug",
-   "version": 2,
+   "version": 3,
    "typ": 40029,
    "kat": "tier",
    "name": "Kangayam Bull in Yoke",
@@ -54222,7 +54582,7 @@
   },
   {
    "id": "stier-kangayam-ox",
-   "version": 2,
+   "version": 3,
    "typ": 40031,
    "kat": "tier",
    "name": "Kangayam Bull Ox",
@@ -54231,7 +54591,7 @@
   },
   {
    "id": "stier-kangayam-ox-gespann",
-   "version": 2,
+   "version": 3,
    "typ": 40035,
    "kat": "karren",
    "name": "Kangayam Bull Ox Cart",
@@ -54240,7 +54600,7 @@
   },
   {
    "id": "stier-kangayam-ox-grasen",
-   "version": 2,
+   "version": 3,
    "typ": 40033,
    "kat": "tier",
    "name": "Kangayam Bull Ox, Grazing",
@@ -54249,7 +54609,7 @@
   },
   {
    "id": "stier-kangayam-ox-liegen",
-   "version": 2,
+   "version": 3,
    "typ": 40032,
    "kat": "tier",
    "name": "Kangayam Bull Ox, Lying",
@@ -54258,7 +54618,7 @@
   },
   {
    "id": "stier-kangayam-ox-zug",
-   "version": 2,
+   "version": 3,
    "typ": 40034,
    "kat": "tier",
    "name": "Kangayam Bull Ox in Yoke",
@@ -54275,6 +54635,96 @@
    "datei": "obj/stier-karren.json"
   },
   {
+   "id": "stier-latifrons-bull",
+   "version": 1,
+   "typ": 44359,
+   "kat": "grosstier",
+   "name": "Giant Long-horned Bison",
+   "status": "uebernommen",
+   "datei": "obj/stier-latifrons-bull.json"
+  },
+  {
+   "id": "stier-latifrons-bull-gespann",
+   "version": 1,
+   "typ": 44363,
+   "kat": "grossgespann",
+   "name": "Giant Long-horned Bison Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-latifrons-bull-gespann.json"
+  },
+  {
+   "id": "stier-latifrons-bull-grasen",
+   "version": 1,
+   "typ": 44361,
+   "kat": "grosstier",
+   "name": "Giant Long-horned Bison, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-latifrons-bull-grasen.json"
+  },
+  {
+   "id": "stier-latifrons-bull-liegen",
+   "version": 1,
+   "typ": 44360,
+   "kat": "grosstier",
+   "name": "Giant Long-horned Bison, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-latifrons-bull-liegen.json"
+  },
+  {
+   "id": "stier-latifrons-bull-zug",
+   "version": 1,
+   "typ": 44362,
+   "kat": "grosstier",
+   "name": "Giant Long-horned Bison in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-latifrons-bull-zug.json"
+  },
+  {
+   "id": "stier-latifrons-ox",
+   "version": 1,
+   "typ": 44364,
+   "kat": "grosstier",
+   "name": "Giant Long-horned Bison Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-latifrons-ox.json"
+  },
+  {
+   "id": "stier-latifrons-ox-gespann",
+   "version": 1,
+   "typ": 44368,
+   "kat": "grossgespann",
+   "name": "Giant Long-horned Bison Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-latifrons-ox-gespann.json"
+  },
+  {
+   "id": "stier-latifrons-ox-grasen",
+   "version": 1,
+   "typ": 44366,
+   "kat": "grosstier",
+   "name": "Long-horned Bison Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-latifrons-ox-grasen.json"
+  },
+  {
+   "id": "stier-latifrons-ox-liegen",
+   "version": 1,
+   "typ": 44365,
+   "kat": "grosstier",
+   "name": "Long-horned Bison Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-latifrons-ox-liegen.json"
+  },
+  {
+   "id": "stier-latifrons-ox-zug",
+   "version": 1,
+   "typ": 44367,
+   "kat": "grosstier",
+   "name": "Long-horned Bison Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-latifrons-ox-zug.json"
+  },
+  {
    "id": "stier-lidia-bull",
    "version": 2,
    "typ": 34018,
@@ -54285,7 +54735,7 @@
   },
   {
    "id": "stier-lidia-bull-gespann",
-   "version": 2,
+   "version": 3,
    "typ": 34022,
    "kat": "karren",
    "name": "Spanish Fighting Bull Cart",
@@ -54312,7 +54762,7 @@
   },
   {
    "id": "stier-lidia-bull-zug",
-   "version": 2,
+   "version": 3,
    "typ": 34021,
    "kat": "tier",
    "name": "Spanish Fighting Bull in Yoke",
@@ -54330,7 +54780,7 @@
   },
   {
    "id": "stier-lidia-ox-gespann",
-   "version": 2,
+   "version": 3,
    "typ": 34027,
    "kat": "karren",
    "name": "Spanish Fighting Bull Ox Cart",
@@ -54357,7 +54807,7 @@
   },
   {
    "id": "stier-lidia-ox-zug",
-   "version": 2,
+   "version": 3,
    "typ": 34026,
    "kat": "tier",
    "name": "Spanish Fighting Bull Ox in Yoke",
@@ -54365,8 +54815,188 @@
    "datei": "obj/stier-lidia-ox-zug.json"
   },
   {
-   "id": "stier-minizebu-bull",
+   "id": "stier-longhorn-bull",
    "version": 1,
+   "typ": 44329,
+   "kat": "grosstier",
+   "name": "Texas Longhorn",
+   "status": "uebernommen",
+   "datei": "obj/stier-longhorn-bull.json"
+  },
+  {
+   "id": "stier-longhorn-bull-gespann",
+   "version": 1,
+   "typ": 44333,
+   "kat": "grossgespann",
+   "name": "Texas Longhorn Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-longhorn-bull-gespann.json"
+  },
+  {
+   "id": "stier-longhorn-bull-grasen",
+   "version": 1,
+   "typ": 44331,
+   "kat": "grosstier",
+   "name": "Texas Longhorn, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-longhorn-bull-grasen.json"
+  },
+  {
+   "id": "stier-longhorn-bull-liegen",
+   "version": 1,
+   "typ": 44330,
+   "kat": "grosstier",
+   "name": "Texas Longhorn, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-longhorn-bull-liegen.json"
+  },
+  {
+   "id": "stier-longhorn-bull-zug",
+   "version": 1,
+   "typ": 44332,
+   "kat": "grosstier",
+   "name": "Texas Longhorn in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-longhorn-bull-zug.json"
+  },
+  {
+   "id": "stier-longhorn-ox",
+   "version": 1,
+   "typ": 44334,
+   "kat": "grosstier",
+   "name": "Texas Longhorn Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-longhorn-ox.json"
+  },
+  {
+   "id": "stier-longhorn-ox-gespann",
+   "version": 1,
+   "typ": 44338,
+   "kat": "grossgespann",
+   "name": "Texas Longhorn Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-longhorn-ox-gespann.json"
+  },
+  {
+   "id": "stier-longhorn-ox-grasen",
+   "version": 1,
+   "typ": 44336,
+   "kat": "grosstier",
+   "name": "Texas Longhorn Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-longhorn-ox-grasen.json"
+  },
+  {
+   "id": "stier-longhorn-ox-liegen",
+   "version": 1,
+   "typ": 44335,
+   "kat": "grosstier",
+   "name": "Texas Longhorn Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-longhorn-ox-liegen.json"
+  },
+  {
+   "id": "stier-longhorn-ox-zug",
+   "version": 1,
+   "typ": 44337,
+   "kat": "grosstier",
+   "name": "Texas Longhorn Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-longhorn-ox-zug.json"
+  },
+  {
+   "id": "stier-maremmana-bull",
+   "version": 1,
+   "typ": 44299,
+   "kat": "grosstier",
+   "name": "Maremmana",
+   "status": "uebernommen",
+   "datei": "obj/stier-maremmana-bull.json"
+  },
+  {
+   "id": "stier-maremmana-bull-gespann",
+   "version": 1,
+   "typ": 44303,
+   "kat": "grossgespann",
+   "name": "Maremmana Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-maremmana-bull-gespann.json"
+  },
+  {
+   "id": "stier-maremmana-bull-grasen",
+   "version": 1,
+   "typ": 44301,
+   "kat": "grosstier",
+   "name": "Maremmana, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-maremmana-bull-grasen.json"
+  },
+  {
+   "id": "stier-maremmana-bull-liegen",
+   "version": 1,
+   "typ": 44300,
+   "kat": "grosstier",
+   "name": "Maremmana, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-maremmana-bull-liegen.json"
+  },
+  {
+   "id": "stier-maremmana-bull-zug",
+   "version": 1,
+   "typ": 44302,
+   "kat": "grosstier",
+   "name": "Maremmana in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-maremmana-bull-zug.json"
+  },
+  {
+   "id": "stier-maremmana-ox",
+   "version": 1,
+   "typ": 44304,
+   "kat": "grosstier",
+   "name": "Maremmana Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-maremmana-ox.json"
+  },
+  {
+   "id": "stier-maremmana-ox-gespann",
+   "version": 1,
+   "typ": 44308,
+   "kat": "grossgespann",
+   "name": "Maremmana Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-maremmana-ox-gespann.json"
+  },
+  {
+   "id": "stier-maremmana-ox-grasen",
+   "version": 1,
+   "typ": 44306,
+   "kat": "grosstier",
+   "name": "Maremmana Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-maremmana-ox-grasen.json"
+  },
+  {
+   "id": "stier-maremmana-ox-liegen",
+   "version": 1,
+   "typ": 44305,
+   "kat": "grosstier",
+   "name": "Maremmana Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-maremmana-ox-liegen.json"
+  },
+  {
+   "id": "stier-maremmana-ox-zug",
+   "version": 1,
+   "typ": 44307,
+   "kat": "grosstier",
+   "name": "Maremmana Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-maremmana-ox-zug.json"
+  },
+  {
+   "id": "stier-minizebu-bull",
+   "version": 2,
    "typ": 40036,
    "kat": "tier",
    "name": "Miniature Zebu",
@@ -54375,7 +55005,7 @@
   },
   {
    "id": "stier-minizebu-bull-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 40040,
    "kat": "karren",
    "name": "Miniature Zebu Cart",
@@ -54384,7 +55014,7 @@
   },
   {
    "id": "stier-minizebu-bull-grasen",
-   "version": 1,
+   "version": 2,
    "typ": 40038,
    "kat": "tier",
    "name": "Miniature Zebu, Grazing",
@@ -54393,7 +55023,7 @@
   },
   {
    "id": "stier-minizebu-bull-liegen",
-   "version": 1,
+   "version": 2,
    "typ": 40037,
    "kat": "tier",
    "name": "Miniature Zebu, Lying",
@@ -54402,7 +55032,7 @@
   },
   {
    "id": "stier-minizebu-bull-zug",
-   "version": 1,
+   "version": 2,
    "typ": 40039,
    "kat": "tier",
    "name": "Miniature Zebu in Yoke",
@@ -54411,7 +55041,7 @@
   },
   {
    "id": "stier-minizebu-ox",
-   "version": 1,
+   "version": 2,
    "typ": 40041,
    "kat": "tier",
    "name": "Miniature Zebu Ox",
@@ -54420,7 +55050,7 @@
   },
   {
    "id": "stier-minizebu-ox-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 40045,
    "kat": "karren",
    "name": "Miniature Zebu Ox Cart",
@@ -54429,7 +55059,7 @@
   },
   {
    "id": "stier-minizebu-ox-grasen",
-   "version": 1,
+   "version": 2,
    "typ": 40043,
    "kat": "tier",
    "name": "Miniature Zebu Ox, Grazing",
@@ -54438,7 +55068,7 @@
   },
   {
    "id": "stier-minizebu-ox-liegen",
-   "version": 1,
+   "version": 2,
    "typ": 40042,
    "kat": "tier",
    "name": "Miniature Zebu Ox, Lying",
@@ -54447,12 +55077,102 @@
   },
   {
    "id": "stier-minizebu-ox-zug",
-   "version": 1,
+   "version": 2,
    "typ": 40044,
    "kat": "tier",
    "name": "Miniature Zebu Ox in Yoke",
    "status": "uebernommen",
    "datei": "obj/stier-minizebu-ox-zug.json"
+  },
+  {
+   "id": "stier-pelorovis-bull",
+   "version": 1,
+   "typ": 44369,
+   "kat": "grosstier",
+   "name": "Giant Horned Buffalo",
+   "status": "uebernommen",
+   "datei": "obj/stier-pelorovis-bull.json"
+  },
+  {
+   "id": "stier-pelorovis-bull-gespann",
+   "version": 1,
+   "typ": 44373,
+   "kat": "grossgespann",
+   "name": "Giant Horned Buffalo Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-pelorovis-bull-gespann.json"
+  },
+  {
+   "id": "stier-pelorovis-bull-grasen",
+   "version": 1,
+   "typ": 44371,
+   "kat": "grosstier",
+   "name": "Giant Horned Buffalo, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-pelorovis-bull-grasen.json"
+  },
+  {
+   "id": "stier-pelorovis-bull-liegen",
+   "version": 1,
+   "typ": 44370,
+   "kat": "grosstier",
+   "name": "Giant Horned Buffalo, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-pelorovis-bull-liegen.json"
+  },
+  {
+   "id": "stier-pelorovis-bull-zug",
+   "version": 1,
+   "typ": 44372,
+   "kat": "grosstier",
+   "name": "Giant Horned Buffalo in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-pelorovis-bull-zug.json"
+  },
+  {
+   "id": "stier-pelorovis-ox",
+   "version": 1,
+   "typ": 44374,
+   "kat": "grosstier",
+   "name": "Giant Horned Buffalo Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-pelorovis-ox.json"
+  },
+  {
+   "id": "stier-pelorovis-ox-gespann",
+   "version": 1,
+   "typ": 44378,
+   "kat": "grossgespann",
+   "name": "Giant Horned Buffalo Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-pelorovis-ox-gespann.json"
+  },
+  {
+   "id": "stier-pelorovis-ox-grasen",
+   "version": 1,
+   "typ": 44376,
+   "kat": "grosstier",
+   "name": "Giant Horned Buffalo Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-pelorovis-ox-grasen.json"
+  },
+  {
+   "id": "stier-pelorovis-ox-liegen",
+   "version": 1,
+   "typ": 44375,
+   "kat": "grosstier",
+   "name": "Giant Horned Buffalo Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-pelorovis-ox-liegen.json"
+  },
+  {
+   "id": "stier-pelorovis-ox-zug",
+   "version": 1,
+   "typ": 44377,
+   "kat": "grosstier",
+   "name": "Giant Horned Buffalo Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-pelorovis-ox-zug.json"
   },
   {
    "id": "stier-waterbuffalo-bull",
@@ -54465,11 +55185,11 @@
   },
   {
    "id": "stier-waterbuffalo-bull-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 41318,
    "kat": "karren",
    "name": "Water Buffalo Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-waterbuffalo-bull-gespann.json"
   },
   {
@@ -54492,11 +55212,11 @@
   },
   {
    "id": "stier-waterbuffalo-bull-zug",
-   "version": 1,
+   "version": 2,
    "typ": 41317,
    "kat": "tier",
    "name": "Water Buffalo in Yoke",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-waterbuffalo-bull-zug.json"
   },
   {
@@ -54505,16 +55225,16 @@
    "typ": 41319,
    "kat": "tier",
    "name": "Water Buffalo Ox",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-waterbuffalo-ox.json"
   },
   {
    "id": "stier-waterbuffalo-ox-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 41323,
    "kat": "karren",
    "name": "Water Buffalo Ox Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-waterbuffalo-ox-gespann.json"
   },
   {
@@ -54523,7 +55243,7 @@
    "typ": 41321,
    "kat": "tier",
    "name": "Water Buffalo Ox, Grazing",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-waterbuffalo-ox-grasen.json"
   },
   {
@@ -54537,12 +55257,102 @@
   },
   {
    "id": "stier-waterbuffalo-ox-zug",
-   "version": 1,
+   "version": 2,
    "typ": 41322,
    "kat": "tier",
    "name": "Water Buffalo Ox in Yoke",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-waterbuffalo-ox-zug.json"
+  },
+  {
+   "id": "stier-watusi-bull",
+   "version": 1,
+   "typ": 44319,
+   "kat": "grosstier",
+   "name": "Ankole-Watusi",
+   "status": "uebernommen",
+   "datei": "obj/stier-watusi-bull.json"
+  },
+  {
+   "id": "stier-watusi-bull-gespann",
+   "version": 1,
+   "typ": 44323,
+   "kat": "grossgespann",
+   "name": "Ankole-Watusi Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-watusi-bull-gespann.json"
+  },
+  {
+   "id": "stier-watusi-bull-grasen",
+   "version": 1,
+   "typ": 44321,
+   "kat": "grosstier",
+   "name": "Ankole-Watusi, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-watusi-bull-grasen.json"
+  },
+  {
+   "id": "stier-watusi-bull-liegen",
+   "version": 1,
+   "typ": 44320,
+   "kat": "grosstier",
+   "name": "Ankole-Watusi, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-watusi-bull-liegen.json"
+  },
+  {
+   "id": "stier-watusi-bull-zug",
+   "version": 1,
+   "typ": 44322,
+   "kat": "grosstier",
+   "name": "Ankole-Watusi in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-watusi-bull-zug.json"
+  },
+  {
+   "id": "stier-watusi-ox",
+   "version": 1,
+   "typ": 44324,
+   "kat": "grosstier",
+   "name": "Ankole-Watusi Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-watusi-ox.json"
+  },
+  {
+   "id": "stier-watusi-ox-gespann",
+   "version": 1,
+   "typ": 44328,
+   "kat": "grossgespann",
+   "name": "Ankole-Watusi Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-watusi-ox-gespann.json"
+  },
+  {
+   "id": "stier-watusi-ox-grasen",
+   "version": 1,
+   "typ": 44326,
+   "kat": "grosstier",
+   "name": "Ankole-Watusi Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-watusi-ox-grasen.json"
+  },
+  {
+   "id": "stier-watusi-ox-liegen",
+   "version": 1,
+   "typ": 44325,
+   "kat": "grosstier",
+   "name": "Ankole-Watusi Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-watusi-ox-liegen.json"
+  },
+  {
+   "id": "stier-watusi-ox-zug",
+   "version": 1,
+   "typ": 44327,
+   "kat": "grosstier",
+   "name": "Ankole-Watusi Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-watusi-ox-zug.json"
   },
   {
    "id": "stier-wisent-bull",
@@ -54555,11 +55365,11 @@
   },
   {
    "id": "stier-wisent-bull-gespann",
-   "version": 2,
+   "version": 3,
    "typ": 41338,
    "kat": "karren",
    "name": "European Bison Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-wisent-bull-gespann.json"
   },
   {
@@ -54582,7 +55392,7 @@
   },
   {
    "id": "stier-wisent-bull-zug",
-   "version": 2,
+   "version": 3,
    "typ": 41337,
    "kat": "tier",
    "name": "European Bison in Yoke",
@@ -54595,16 +55405,16 @@
    "typ": 41339,
    "kat": "tier",
    "name": "European Bison Ox",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-wisent-ox.json"
   },
   {
    "id": "stier-wisent-ox-gespann",
-   "version": 2,
+   "version": 3,
    "typ": 41343,
    "kat": "karren",
    "name": "European Bison Ox Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-wisent-ox-gespann.json"
   },
   {
@@ -54613,7 +55423,7 @@
    "typ": 41341,
    "kat": "tier",
    "name": "European Bison Ox, Grazing",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-wisent-ox-grasen.json"
   },
   {
@@ -54622,16 +55432,16 @@
    "typ": 41340,
    "kat": "tier",
    "name": "European Bison Ox, Lying",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-wisent-ox-liegen.json"
   },
   {
    "id": "stier-wisent-ox-zug",
-   "version": 2,
+   "version": 3,
    "typ": 41342,
    "kat": "tier",
    "name": "European Bison Ox in Yoke",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-wisent-ox-zug.json"
   },
   {
@@ -54645,11 +55455,11 @@
   },
   {
    "id": "stier-yak-bull-gespann",
-   "version": 2,
+   "version": 3,
    "typ": 41143,
    "kat": "karren",
    "name": "Yak Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-yak-bull-gespann.json"
   },
   {
@@ -54672,11 +55482,11 @@
   },
   {
    "id": "stier-yak-bull-zug",
-   "version": 2,
+   "version": 3,
    "typ": 41142,
    "kat": "tier",
    "name": "Yak in Yoke",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-yak-bull-zug.json"
   },
   {
@@ -54685,16 +55495,16 @@
    "typ": 41144,
    "kat": "tier",
    "name": "Yak Ox",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-yak-ox.json"
   },
   {
    "id": "stier-yak-ox-gespann",
-   "version": 2,
+   "version": 3,
    "typ": 41148,
    "kat": "karren",
    "name": "Yak Ox Cart",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-yak-ox-gespann.json"
   },
   {
@@ -54712,16 +55522,16 @@
    "typ": 41145,
    "kat": "tier",
    "name": "Yak Ox, Lying",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-yak-ox-liegen.json"
   },
   {
    "id": "stier-yak-ox-zug",
-   "version": 2,
+   "version": 3,
    "typ": 41147,
    "kat": "tier",
    "name": "Yak Ox in Yoke",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-yak-ox-zug.json"
   },
   {

@@ -42,6 +42,9 @@ var GROESSEN={
  figur: {w:16,h:32, text:'Figur auf der Karte, so groß wie in 2.0 (rund 22 Bildpunkte hoch, Thomas 15.11.2026), hinter Wänden als Umriss sichtbar'},
  tier:  {w:32,h:32, text:'Tier auf der Karte'},
  karren:{w:48,h:40, text:'Karren, Fahrzeug'},
+ // ST20c (24.12.2026, Vorschlag seit ST11): eigene Arten für Riesenrinder und ihre Gespanne im selben Maßstab wie alle anderen Tiere, nie verkleinert. Nur Kartenansicht (Regel 26: First Person pausiert).
+ grosstier:{w:52,h:44, text:'Großes Tier auf der Karte (Riesenrinder, z. B. Auerochse, Chianina)'},
+ grossgespann:{w:72,h:48, text:'Gespann mit großem Tier vor dem Karren'},
  anlage:{w:3840,h:1984,text:'Große Anlage (Arena, Rennbahn): ein großes vorgezeichnetes Bild je Ausbaustufe, Anker = Mitte des Mittelfelds (AR1a; AR4: bis 3072 × 1600 für das Great Amphitheatre auf eckigem Platz 47 × 47 Felder; N12j2: bis 3840 × 1984 für das Great Amphitheatre mit Steinviertel 71 × 47, Vorschlag zur Freigabe)'}
 };
 
@@ -97,7 +100,7 @@ function bytes(b){return b&&b.z?b.w*b.h:0}
 // Kartenrichtungen je Art (Thomas 15.11.2026: Natur 4 wie Gebäude). Richtung 1 = o.bild, Richtungen 2… in o.richtungen.
 // Ein Eintrag ist ein eigenes Bild oder ein Verweis {von:0, spiegel:true}: kostet keinen Speicher, wird beim Laden einmal aufgelöst.
 // First Person: o.fp = {nah: Bild oder {von:0} (= Kartenbild Richtung 1), fern: Bild, fernAuto: true (aus nah verkleinert)}.
-var RICHTUNGEN={boden:1,blume:4,baum:4,wand:1,dach:4,einrichtung:4,ware:1,figur:4,tier:4,karren:4,anlage:1};   // AR1a: große Anlagen nur eine Richtung (rund bzw. fest ausgerichtet)
+var RICHTUNGEN={boden:1,blume:4,baum:4,wand:1,dach:4,einrichtung:4,ware:1,figur:4,tier:4,karren:4,grosstier:4,grossgespann:4,anlage:1};   // AR1a: große Anlagen nur eine Richtung (rund bzw. fest ausgerichtet)
 function spiegelBild(b){return{kat:b.kat,w:b.w,h:b.h,ax:Math.max(0,b.w-1-b.ax),ay:b.ay,z:b.z.map(function(r){return r.split('').reverse().join('')})}}
 // Halbe Größe, nur Palettenfarben: je 2 × 2 Bildpunkte die häufigste Farbe; weniger als 2 gefüllte Punkte = durchsichtig. Einmal im Editor, nie im Spiel.
 function halbBild(b){var w=Math.ceil(b.w/2),h=Math.ceil(b.h/2),z=[];
@@ -149,19 +152,20 @@ function pruefeAnsichten(o){var f=[],R=RICHTUNGEN[o.kat]||1,n=(o.richtungen||[])
 //  · Figur/Tier: vorn (schaut zur Kamera) oder hinten, Bild nach rechts gewandt, nach links gespiegelt. Pose 0 = Stehen (Kartenbild Richtung 1 und 3),
 //    Posen 1… = o.fp.posen[i] {vorn, hinten} (Laufbilder). Tiere bekommen später dieselbe Form.
 //  · Karren: Seite = Kartenbild (nach rechts, links gespiegelt), dazu o.fp.vorn / o.fp.hinten für „kommt auf mich zu“ / „fährt weg“.
-var BEWEGT={figur:1,tier:1,karren:1};
+var BEWEGT={figur:1,tier:1,karren:1,grosstier:1,grossgespann:1};
+function istKarren(o){return o.kat==='karren'||o.kat==='grossgespann'}
 function istBewegt(o){return !!(o&&BEWEGT[o.kat])}
 // Welches Bild? zu: Anteil der Blickrichtung zur Kamera hin, re: Anteil nach rechts (Bildschirm). Ergebnis {b, spiegel} oder null.
 function bewegtWahl(o,pose,zu,re){var sp=re<0,f=o.fp||{};
- if(o.kat==='karren'){var l=Math.hypot(zu,re)||1;if(zu/l>.7071&&f.vorn&&f.vorn.z)return{b:f.vorn,spiegel:false};if(-zu/l>.7071&&f.hinten&&f.hinten.z)return{b:f.hinten,spiegel:false};return{b:o.bild,spiegel:sp}}
+ if(istKarren(o)){var l=Math.hypot(zu,re)||1;if(zu/l>.7071&&f.vorn&&f.vorn.z)return{b:f.vorn,spiegel:false};if(-zu/l>.7071&&f.hinten&&f.hinten.z)return{b:f.hinten,spiegel:false};return{b:o.bild,spiegel:sp}}
  var vorn=zu>=0,P=pose>0&&f.posen&&f.posen[pose-1];if(P){var e=vorn?P.vorn:P.hinten;if(e&&e.z)return{b:e,spiegel:sp}}
  var b=vorn?o.bild:(richtungsBild(o,2)||o.bild);return{b:b,spiegel:sp}}
 function posenZahl(o){return 1+((o&&o.fp&&o.fp.posen)||[]).length}
 function pruefeBewegt(o,f){var p=o.fp;if(!p)return;
- if(p.posen){if(!istBewegt(o)||o.kat==='karren'||!Array.isArray(p.posen)||p.posen.length>4)f.push('First Person Posen: höchstens 4, nur bei Figuren und Tieren');
+ if(p.posen){if(!istBewegt(o)||istKarren(o)||!Array.isArray(p.posen)||p.posen.length>4)f.push('First Person Posen: höchstens 4, nur bei Figuren und Tieren');
   else p.posen.forEach(function(e,i){['vorn','hinten'].forEach(function(w){var b=e&&e[w];if(!b||!b.z){f.push('First Person Pose '+(i+1)+' '+w+' fehlt');return}
    pruefe(b).forEach(function(x){f.push('First Person Pose '+(i+1)+' '+w+': '+x)});if(b.kat!==o.kat)f.push('First Person Pose '+(i+1)+' '+w+': falsche Art')})})}
- ['vorn','hinten'].forEach(function(w){var b=p[w];if(!b)return;if(o.kat!=='karren'||!b.z){f.push('First Person '+w+': nur eigenes Bild, nur bei Karren');return}
+ ['vorn','hinten'].forEach(function(w){var b=p[w];if(!b)return;if(!istKarren(o)||!b.z){f.push('First Person '+w+': nur eigenes Bild, nur bei Karren');return}
   pruefe(b).forEach(function(x){f.push('First Person '+w+': '+x)});if(b.kat!==o.kat)f.push('First Person '+w+': falsche Art')})}
 // Speicher aller Ansichten eines Objekts (Verweise zählen 0).
 function ansichtenBytes(o){var k=bytes(o.bild),fp=0;(o.richtungen||[]).forEach(function(e){if(!istVerweis(e))k+=bytes(e)});

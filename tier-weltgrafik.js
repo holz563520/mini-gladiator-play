@@ -37,8 +37,8 @@ TW.reiter=async function(box,o){const B=o.basis||'at3/';if(!window.AT3_64)await 
  function probe(){const Z=2,FW=64,FH=32,n=4,c=boden,ox=n*FW/2+10,oy=40;c.width=(n*FW+20)*Z;c.height=(n*FH+70)*Z;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#1b1712';x.fillRect(0,0,c.width,c.height);
   const pos=(i,j)=>[ox+(i-j)*FW/2,oy+(i+j)*FH/2],gc=S.zuCanvas(hilf.gras,PAL),wc=S.zuCanvas(hilf.weg,PAL);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const[p,q]=pos(i,j);x.drawImage(j===3?wc:gc,(p-FW/2)*Z,q*Z,FW*Z,FH*Z)}
-  const L=ids.filter(id=>obj[id].kat!=='karren').slice(0,8),set=[];L.forEach((id,k)=>set.push({i:.4+(k%4)*.9+(k>3?.45:0),j:.4+Math.floor(k/4)*1.2+(k%2)*.3,b:S.richtungsBild(obj[id],k%4)}));
-  const kar=ids.filter(id=>obj[id].kat==='karren');kar.forEach((id,k)=>set.push({i:.6+k*1.3,j:3.5,b:S.richtungsBild(obj[id],k%2?3:0)}));set.push({i:3.6,j:1.6,b:hilf.figur.bild});
+  const L=ids.filter(id=>!/^(karren|grossgespann)$/.test(obj[id].kat)).slice(0,8),set=[];L.forEach((id,k)=>set.push({i:.4+(k%4)*.9+(k>3?.45:0),j:.4+Math.floor(k/4)*1.2+(k%2)*.3,b:S.richtungsBild(obj[id],k%4)}));
+  const kar=ids.filter(id=>/^(karren|grossgespann)$/.test(obj[id].kat));kar.forEach((id,k)=>set.push({i:.6+k*1.3,j:3.5,b:S.richtungsBild(obj[id],k%2?3:0)}));set.push({i:3.6,j:1.6,b:hilf.figur.bild});
   set.sort((a,b)=>(a.i+a.j)-(b.i+b.j)).forEach(s=>{const[p,q]=pos(s.i,s.j),b=s.b;x.drawImage(S.zuCanvas(b,PAL),(p-b.ax)*Z,(q+FH/2-b.ay)*Z,b.w*Z,b.h*Z)})}
  knopf.onclick=()=>{const oo=obj[wahl.value],cv=el('canvas');cv.width=800;cv.height=600;const x=cv.getContext('2d'),L=[0,1,2,3].map(r=>S.zuCanvas(S.richtungsBild(oo,r),PAL));
   const N=500,t0=performance.now();for(let k=0;k<20;k++)for(let i=0;i<N;i++){const b=L[i&3];x.drawImage(b,(i*37)%760,(i*53)%560)}const ms=(performance.now()-t0)/20;
