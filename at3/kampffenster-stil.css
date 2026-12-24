@@ -144,3 +144,10 @@ body.at3-kampffenster #sprechFace{background:var(--papier2);border-color:var(--r
 body.at3-kampffenster #app .section-tabs{display:none}
 /* Querformat: Geldanzeige über dem Feld statt über der Karte des Moderators */
 @media(min-aspect-ratio:11/10){body.at3-kampffenster.bhud .mg-gold.floating{right:calc(clamp(300px,34vw,430px) + 12px)}}
+/* VB9: Handy quer: Auf der Karte des Ansagers blieben für seinen Satz nur anderthalb Zeilen (nichts zu rollen). Die Kästchen mit den Zahlen weichen dort dem Satz; die Überlebenschance steht weiter am Bild. */
+@media(min-aspect-ratio:11/10) and (max-height:480px){body.at3-kampffenster #modCard .mod-stats{display:none}body.at3-kampffenster #modCard .mod-main canvas{max-height:31vh}
+ body.at3-kampffenster #modCard{grid-template-columns:minmax(0,1fr)}body.at3-kampffenster #modCard .mod-name{padding:3px 8px}body.at3-kampffenster #modCard .mod-name h3{font-size:17px}body.at3-kampffenster #modCard:not(.start) .mod-name :is(h3,p){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.at3-kampffenster #modCard .mod-top span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}body.at3-kampffenster #modCard .mod-top :is(i,u){flex:none;white-space:nowrap}
+ body.at3-kampffenster .fight-controls .btn{font-size:9.5px!important;letter-spacing:0!important;padding:4px 1px!important}}
+/* VB9: „Main menu“ aus 1.0 gab den Kampf ohne Nachfrage auf (arena-ui.js) und führt hier nirgendwohin. Aufgeben kann man mit „Surrender“, das nachfragt. */
+body.at3-kampffenster #battleView [data-action=profilemenu]{display:none!important}

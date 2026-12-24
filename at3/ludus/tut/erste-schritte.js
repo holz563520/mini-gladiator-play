@@ -47,6 +47,11 @@ function wohin(){return zug()?'uhr':'tafel'}
 function uhrNoetig(){return !!(root.AT3VB&&root.AT3VB.an)&&S().tempo()!==3&&zug()&&!frage()}
 function menueZu(){if(root.AT3VB&&root.AT3VB.an)root.AT3VB.menue(false)}
 
+// VB9: Nach Continue auf einem langsamen Gerät fehlten Keller, Menüs oder Kampfwahl noch; die Führung hielt sie für „gibt es nicht“ und übersprang eine ganze Station. Darum erst beginnen, wenn alles da ist,
+// spätestens nach GEDULD_LADEN (dann gilt wieder: was fehlt, wird ausgelassen).
+var GEDULD_LADEN=60000,gefragt=0;
+function geladen(){if(keller()&&menue()&&!!root.AT3TALENT&&(kannKampf()||zug()))return true;if(!gefragt)gefragt=Date.now();return Date.now()-gefragt>GEDULD_LADEN}
+
 // Skip am Sklavenmarkt gilt für die ganze Führung; jede Station wird sofort gespeichert
 if(root.addEventListener)root.addEventListener('at3:tutorial',function(e){var d=e.detail||{},P;
  if(d.id==='sklavenmarkt'&&d.art==='skip'&&!T.gesehen(ID))T.stand(T.stand().filter(function(x){return x.indexOf(ID+'@')!==0}).concat([ID]));
@@ -54,7 +59,7 @@ if(root.addEventListener)root.addEventListener('at3:tutorial',function(e){var d=
 var SICHER=['waehle','bett','center','keller','tor','uhr','marsch'];
 
 T.neu({id:ID,ort:'gate',titel:'Gaius shows you around',kopf:'sf6-haendler',
- bedingung:function(){var g=G();return !!g&&(g.heute|0)<3&&T.gesehen('sklavenmarkt')&&!!mann()},      // nur am Anfang eines Spiels, nach Station 1
+ bedingung:function(){var g=G();return !!g&&(g.heute|0)<3&&T.gesehen('sklavenmarkt')&&!!mann()&&geladen()},      // nur am Anfang eines Spiels, nach Station 1
  anfang:function(){t0=0},
  werte:function(){var m=mann(),w=wahl();return{name:m?String(m.name).split(' ')[0]:'him',held:w&&w.los?w.los.name:'your man'}},
  schritte:[

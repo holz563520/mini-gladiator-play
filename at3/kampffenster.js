@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='42363d0a';
+var BUILD='c088d344';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -98,14 +98,17 @@ var BUILD='42363d0a';
  let auftrag=null,bid=null,spec=null,kampf=null,aus=null,gesendet=false,t0=0;
  function bereit(){
   const M=window.MG,S=M&&M.s;if(!M||!window.AN){fehler('1.0 nicht vollständig geladen');return;}
-  S.started=true;S.schoolName=S.schoolName||'Ludus';S.lanista=S.lanista||{name:'Lanista',height:180,weight:85,veteran:true,appearance:{skin:'#d9ac82',shade:'#9c7353',hair:'#443025',style:1,beard:2,cloth:'#435e6a'}};
+  S.started=true;S.schoolName='Your ludus';try{const P=eltern&&eltern.AT3SPIEL&&eltern.AT3SPIEL.spielstand();if(P&&P.name)S.schoolName=P.name;}catch(e){}/* VB9: 1.0 hieße hier immer „Ludus Holz“ */S.lanista=S.lanista||{name:'Lanista',height:180,weight:85,veteran:true,appearance:{skin:'#d9ac82',shade:'#9c7353',hair:'#443025',style:1,beard:2,cloth:'#435e6a'}};
   try{const W=M.workshop;if(!W.state.master)W.hireMaster(W.sketch());W.state.intro='done';}catch(e){}
   try{M.trader.state.intro='done';}catch(e){}
   if(S.hall)S.hall.tut='done';else S.hall={tut:'done',recruit:null,tag:{}};
   S.lion={stage:'done',recruits:[],base:[]};S.medic=Object.assign(S.medic||{},{stage:'skip'});S.archerPlot={seen:0,asked:true,state:'declined'};S.wanderers={version:1,next:(S.day||1)+99999,group:null,known:[]};
   // G9d4c (Thomas 17.11.2026): Anführer wie in 1.0 aktiv (ab 5 eigenen Kämpfern), Texte englisch über arena-leader-ui/outside-leader.json
   // Kampfbericht von 1.0 abwarten: manager.js zeigt nach jedem Kampf die gewohnte Berichtsseite (M.onFinish → page 'report')
-  const fin=M.onFinish;M.onFinish=function(report){const r=fin?fin.apply(this,arguments):undefined;if(report&&bid&&report.id===bid)setTimeout(zurueckKnopf,0);return r;};
+  const fin=M.onFinish;M.onFinish=function(report){
+   // VB9: Prämie und Ruhm aus AT3 statt der Zahlen aus 1.0; Beute und Rezepte aus 1.0 gibt es dort nicht (nur Anzeige, gebucht wird im Weltkern)
+   const L=auftrag&&auftrag.lohn;if(L&&report&&bid&&report.id===bid){S.gold+=(report.won?L.gold|0:0)-(report.gold|0);report.gold=report.won?L.gold|0:0;report.fame=report.won?L.ruhm|0:0;report.crowdDouble=false;report.loot=[];report.recipes=[];}
+   const r=fin?fin.apply(this,arguments):undefined;if(report&&bid&&report.id===bid)setTimeout(zurueckKnopf,0);return r;};
   // G9d4d: Gesprochenes ebenfalls mit englischen Begriffen (Moderator-Sätze mit Verletzungen, Körperteilen aus 1.0-Daten)
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   {const F=M.faceShot,m=F&&F.paint;if(m)F.paint=function(g,w,h,o,t){return m.call(this,g,w,h,o&&o.g&&o.g.dokCross&&!o.crossEyes?{...o,crossEyes:true}:o,t);};}      // KH5: Hirngeschädigte vom Behandlungsstuhl schielen auch in den Großaufnahmen
@@ -186,13 +189,13 @@ var BUILD='42363d0a';
    // Die eigenen Gladiatoren sind der Kader dieses abgeschotteten Ludus (Kampfbericht und Lernen wie im Spiel)
    S.roster=spec.blue.filter(u=>u.kind==='human'&&u.g).map(u=>{u.g.enemy=false;return u.g;});
    for(const u of spec.red)if(u.g)u.g.enemy=true;
-   S.rng=(a.seed>>>0)||1;S.gold=S.gold|0;
+   S.rng=(a.seed>>>0)||1;S.gold=a.lohn&&a.lohn.kasse!=null?a.lohn.kasse|0:S.gold|0;
    S.battle=null;try{M.ui.click('nav:home');}catch(e){console.warn(e);}
    try{window.HahnArena?.resetScene?.();}catch(e){}
    M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;for(const p of [...(M.fx||[]),...(M.shots||[])])p.active=false;
    window.AT3TOETER?.an(M);window.AT3CHRONIK?.an(M);      // WS4: Töter und Waffe je Totem · TH2: Taten je Kämpfer
    if(WL)window.AT3WEGKAMPF.fenster(M,a.wl,spec,WL);
-   spec.league=0;const MS=window.AT3MITSCHRIFT,b=MS?MS.bau(M,a.seed,()=>AN.build(spec)):AN.build(spec);b.league=0;S.battle=b;bid=b.id;kampf=b;window.AT3MITSCHRIFT?.start(M,b,mitschrift(a));
+   spec.league=0;const MS=window.AT3MITSCHRIFT,b=MS?MS.bau(M,a.seed,()=>AN.build(spec)):AN.build(spec);b.league=0;if(a.rot)b.opponent=a.rot;S.battle=b;bid=b.id;kampf=b;window.AT3MITSCHRIFT?.start(M,b,mitschrift(a));
    AN.listeners.push(o=>{if(S.battle===b||b.id===bid)aus=o;});
    document.getElementById('kfBoot')?.remove();t0=performance.now();
    M.ui.render();melde({art:'laeuft'});

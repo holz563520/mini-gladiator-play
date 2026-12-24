@@ -20,7 +20,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='42363d0a', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='c088d344', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 var ORT=location.search||'', FEST=!/[?&]seedwahl=1\b/.test(ORT)&&(/[?&]vb4=1\b/.test(ORT)||!(/[?&]vb4?=0\b/.test(ORT)||navigator.webdriver)), BASIS=((document.currentScript&&document.currentScript.src)||'').replace(/[^/?#]*([?#].*)?$/,''), KARTE_P=null;
 // Die feste Karte: einmal geholt, nach einem Fehler beim nächsten Antippen noch einmal
@@ -133,7 +133,10 @@ function start(opt){T=opt.t||T;if(window.AT3ANKUNFT)window.AT3ANKUNFT.texte(T); 
      return startkarte().then(function(ks){if(ks.seed===erg.seed&&ks.dichte===erg.dichte)erg.start={x:ks.x,y:ks.y};los(q,erg)})})}).catch(function(x){meldung[q]=T('start.fehler',{e:x.message});zeige()});return}});
   el.addEventListener('keydown',function(e){if(e.key==='Enter'&&neu&&e.target.tagName==='INPUT'){var b=el.querySelector('[data-los]');if(b)b.click()}});
   zeige();
-  Promise.all([koepfe(),belegte()]).then(function(r){k=r[0];frei=r[1];bereit=true;zeige()},function(){ohne=true;zeige()})})}
+  Promise.all([koepfe(),belegte()]).then(function(r){k=r[0];frei=r[1];bereit=true;zeige()},function(){ohne=true;zeige()});
+  // VB9: Die Sperre des geschlossenen Spiels löst sich oft erst kurz nach dem Neuladen. Solange ein Platz als „in einem anderen Tab offen“ gilt, jede Sekunde nachsehen (mit frischen Köpfen: das alte Spiel hat noch gesichert)
+  var nach=setInterval(function(){if(!el.isConnected){clearInterval(nach);return}if(!bereit||!PLAETZE.some(function(n){return frei[n]}))return;
+   belegte().then(function(b){if(!el.isConnected||!PLAETZE.some(function(n){return frei[n]&&!b[n]}))return;return koepfe().then(function(x){if(!el.isConnected)return;k=x;PLAETZE.forEach(function(n){if(frei[n]&&!b[n])meldung[n]=''});frei=b;merken();zeige()})}).catch(function(){})},1000)})}
 
 // ── Im Spiel: automatisch speichern ──
 // a = {platz, seed, dichte, name}, kern = Griff aus kernstart.js, extra() = {stimme}, anzeigen(text, schlecht)
@@ -159,7 +162,7 @@ function anschliessen(a,kern,extra0,anzeigen){
  L4GI=a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4gi?1:0;
  tutStand(a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4t||null);try{window.dispatchEvent(new Event('at3:l4t'))}catch(e){}   // VB7
  var extra=function(){var e=extra0();if(L4S)e.l4s=L4S;if(L4U_ST)e.l4u=L4U_ST;if(L4GI)e.l4gi=1;if(L4T)e.l4t=L4T;if(L4V)e.l4v=L4V;return e};
- var S={platz:a.platz,mal:0,ms:0,kernMs:0,bytes:0,fehler:'',zuletzt:0,tick:-1,laeuft:null,ganz:true,speichern:speichern};
+ var S={platz:a.platz,name:a.name||'',mal:0,ms:0,kernMs:0,bytes:0,fehler:'',zuletzt:0,tick:-1,laeuft:null,ganz:true,speichern:speichern};
  if(!a.platz){anzeigen(T(a.ohne?'speicher.ohne':'speicher.test'),!!a.ohne);return S}
  var gesichertTick=-1, extraAlt='', versuch=Date.now();
  function speichern(){if(S.laeuft)return S.laeuft.then(speichern);versuch=Date.now();

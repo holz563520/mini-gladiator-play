@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='42363d0a', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='c088d344', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -225,8 +225,8 @@ function kernLos(w){WSEED=w.seed>>>0;PT_STAND=w.daten&&w.daten.spiel&&w.daten.sp
 
  var s=document.createElement('script'),s2=document.createElement('script'),da=0;s.src='kernstart.js?v='+V;s2.src='weltkarte.js?v='+V;s.onerror=function(){kernAusfall('kernstart.js')};s2.onerror=function(){kernAusfall('weltkarte.js')};
  s.onload=s2.onload=function(){if(++da<2)return;KERN=window.AT3KERNE.starten({seed:w.seed,stand:w.daten&&w.daten.kern,ortsPort:true,beiBild:uhrZeigen,beiAusfall:kernAusfall,beiHebel:beiHebel,beiWs:function(d){if(KARTE)KARTE.beiWs(d)},beiBau:beiBau,beiBru:function(d){if(BRW)BRW.beiBru(d)},beiGel:beiGel,beiWeg:beiWeg,beiKarren:function(d){if(KARTE)KARTE.karren(d)},beiStrassenRang:beiStrassenRang,beiHandelEchte:function(d){if(KARTE&&KARTE.handelEchte)KARTE.handelEchte(d.buf)},beiPersonen:function(d){if(KARTE)KARTE.personen(d)},beiTiere:function(d){if(KARTE)KARTE.tiere(d)},beiWild:function(d){if(KARTE&&KARTE.wild){KARTE.wild(d);lwWild(d);t4Wild(d)}},beiBesucher:function(d){if(KARTE&&KARTE.besucher)KARTE.besucher(d)},beiWaren:beiWaren,beiGladiatoren:beiGladiatoren,beiKomplett:beiKomplett,beiLupanar:beiLupanar,
-  beiBereit:function(){[].forEach.call(uhrKnoepfe(),function(k){k.disabled=false;k.onclick=function(){KERN.befehl('tempo',+k.dataset.tempo)}});
-   SPIELSTAND=window.AT3SPIELSTAND.anschliessen(w,KERN,function(){return{stimme:stimmeGewuenscht,kam:KARTE?KARTE.kam():null,start:START,mp:mpStand(),bm:window.AT3PLANTISCH&&PT_O?window.AT3PLANTISCH.stand():PT_STAND,apk:window.AT3APKUI?window.AT3APKUI.stand():undefined}},speicherAnzeige);SPIELSTAND.zusatz=function(){return KARTE&&KARTE.marktSichern?KARTE.marktSichern():null};if(w.platz&&!w.daten)SPIELSTAND.speichern();   // N15b2c2: Marktstand mitspeichern
+  beiBereit:function(){uhrNachLaden(w.daten&&w.daten.spiel);[].forEach.call(uhrKnoepfe(),function(k){k.disabled=false;k.onclick=function(){KERN.befehl('tempo',+k.dataset.tempo)}});
+   SPIELSTAND=window.AT3SPIELSTAND.anschliessen(w,KERN,function(){return{stimme:stimmeGewuenscht,kam:KARTE?KARTE.kam():null,start:START,mp:mpStand(),bm:window.AT3PLANTISCH&&PT_O?window.AT3PLANTISCH.stand():PT_STAND,apk:window.AT3APKUI?window.AT3APKUI.stand():undefined,uhrT:!VB9_AUS&&arenaHalt>0&&arenaTempo||undefined}},speicherAnzeige);SPIELSTAND.zusatz=function(){return KARTE&&KARTE.marktSichern?KARTE.marktSichern():null};if(w.platz&&!w.daten)SPIELSTAND.speichern();   // N15b2c2: Marktstand mitspeichern
    karteStarten(w);if(w.daten)w.daten.markt=null;   // N15b2c2: an die Karte übergeben, hier nicht weiter festhalten
    window.AT3SPIEL_KERN=true}})};
  document.head.appendChild(s);document.head.appendChild(s2)}
@@ -1436,7 +1436,11 @@ function attZustand(A){return A.offen?t('att.offen',{n:A.schlange}):t('att.zu.'+
 // N18c5-Uhr (09.12.2026): Anhalten gezählt. Fragen und Kampffenster (Heimarena, fremde Arena, Angriff) können sich überlappen;
 // ohne Zählung merkte sich das zweite Anhalten Tempo 0, und die Weltuhr blieb danach für immer stehen. Notausschalter ?uhrzaehl=0.
 var arenaHalt=0,UHR_ZAEHL=!/[?&]uhrzaehl=0/.test(location.search);
-function arenaPause(){if(UHR_ZAEHL&&arenaHalt++>0)return;arenaTempo=KERN.zustand.tempo;if(arenaTempo)KERN.befehl('tempo',0)}
+// VB9 (24.12.2026): Wer das Spiel schließt, während eine Frage, ein Kampf oder der Film die Uhr anhält, speichert Tempo 0. Das eigentliche Tempo steht darum als uhrT daneben und läuft nach dem Laden weiter;
+// uhrSoll überbrückt die Zeit, bis der Weltkern es übernommen hat (kommt die Frage vorher wieder, merkt sich arenaPause das richtige). Selbst gewählte Pause bleibt Pause. Notausschalter ?vb9=0.
+var uhrSoll=0,VB9_AUS=/[?&]vb9=0(?![0-9])/.test(location.search);
+function uhrNachLaden(sp){var n=sp&&sp.uhrT|0;if(VB9_AUS||n<1||n>3)return;uhrSoll=n;KERN.befehl('tempo',n);setTimeout(function(){uhrSoll=0},8000)}
+function arenaPause(){if(UHR_ZAEHL&&arenaHalt++>0)return;arenaTempo=KERN.zustand.tempo||uhrSoll;uhrSoll=0;if(arenaTempo)KERN.befehl('tempo',0)}
 function arenaWeiter(){if(UHR_ZAEHL){if(arenaHalt<=0)return;if(--arenaHalt>0)return}if(arenaTempo)KERN.befehl('tempo',arenaTempo);arenaTempo=0}
 function arenaMeld(){var A=GLAD&&GLAD.arena,T=A&&A.termin,M=GLAD&&GLAD.meld,m=M&&M[M.length-1];
  if(m&&m.arena&&m.tick!==arenaMeld.letzt){arenaMeld.letzt=m.tick;

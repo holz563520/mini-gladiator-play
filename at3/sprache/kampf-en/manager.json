@@ -1,5 +1,10 @@
 {
 "t": {
+"</h2><button class=\"btn ghost\" data-action=\"close\" aria-label=\"Fenster schließen\">Schließen</button></div>": "</h2><button class=\"btn ghost\" data-action=\"close\" aria-label=\"Close window\">Close</button></div>",
+"SCHLIESSEN": "CLOSE",
+"Dein Team zurückziehen?": "Pull your team out?",
+"<p>Der Kampf zählt als Niederlage. Bewusstlose Verlierer sind dem zufälligen Urteil des Publikums ausgeliefert. Bereits gestorbene Gladiatoren bleiben verloren.</p>": "<p>It counts as a defeat. Whoever is lying around unconscious is at the mercy of the crowd, and the crowd rolls dice. The dead stay dead.</p>",
+"KAMPF AUFGEBEN": "GIVE UP THE FIGHT",
 "† GEFALLEN": "† FALLEN",
 "SPANNT ARMBRUST": "COCKING CROSSBOW",
 "STEHT AUF": "GETTING UP",

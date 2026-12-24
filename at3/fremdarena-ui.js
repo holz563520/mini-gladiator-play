@@ -121,6 +121,8 @@ function HRG(){return root.AT3HAUSREGEL||req('./hausregel.js')}
 function regelVon(Z){var H=HRG();return Z&&Z.hr&&H&&H.gueltig(Z.hr)?Z.hr:0}
 function mitRegel(o,KA,D,T){var r=regelVon(D.zug),H=HRG(),w;if(!r)return Promise.resolve(T);w=H.tierWunsch(r,D.zug.stufe,D.zug.seed);return(w?KA.erzeuge(w,'',o.V):Promise.resolve(null)).then(function(t){return H.trupps(T,r,D.zug.stufe,t,D.zug.seed)})}
 function platzVon(Z,ws,stil){return{klasse:kl((Z.gr|0)-3,1,4),stufe:Z.s==null?0:Z.stufe|0,stil:stil||'stein',spiele:Z.dop?1:0,seed:(ws^Math.imul((Z.k|0)+1,0x9e3779b1))>>>0}}
+// VB9: gleich nach dem Kampf sichern. Wer die Seite in den nächsten zehn Sekunden schloss, stand sonst wieder vor demselben Kampf und Sieg oder Toter waren fort. Notausschalter ?vb9=0
+function sichern(){if(/[?&]vb9=0(?![0-9])/.test(root.location&&root.location.search||''))return;setTimeout(function(){var S=root.AT3SPIEL,P=S&&S.spielstand&&S.spielstand();if(P&&P.platz)P.speichern()},400)}
 function inDerGrube(t){return t.s!=null&&(t.gr|0)===4&&(t.stufe|0)===1&&!(root.location&&/[?&]kp1?=0(?![0-9])/.test(root.location.search||''))}
 // ── Kampf eines fälligen Zugs: o = {kern (befehl, glaDaten), anschluss(), json, V, pause, weiter, info(text), sprich(text), ruhm(n), wseed} ──
 function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=true;var D=null,ws=0,KA=null;
@@ -128,9 +130,10 @@ function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=tr
   if(!D||!D.zug||!D.kader||!D.kader.length)throw new Error('no data');return Promise.all([D.zug.s==null?null:herkunft(D.zug.k,D.zug.gk,D.zug.s,root.AT3SPIEL&&root.AT3SPIEL.glad),kartenFrage({was:'platz',k:D.zug.k})])}).then(function(x){var H=x[0];D.stil=x[1]&&x[1].stil;if(H)D.her=H.L;ws=o.wseed!=null?o.wseed>>>0:0;return mitRegel(o,KA,D,teams(D,ws))}).then(function(T){if(!T.rot.length)throw new Error('nobody');
   var A=KA.auftrag(q,D.zug.seed,T,D.zug.s==null?tx('fa.titel.kampf',{ort:D.zug.ort}):tx('f6.titel.kampf',{schule:D.zug.schule||tx('f6.rot0',{ort:D.zug.ort}),arena:D.zug.arena||D.zug.ort})+(regelVon(D.zug)&&HRG().text(D.zug.hr)?' · '+HRG().text(D.zug.hr).name:''));A.platz=platzVon(D.zug,ws,D.stil);
   if(D.zug.s!=null&&D.zug.schule)A.spec.title=D.zug.schule;      // AP10: 1.0 zeigt spec.title als Namen der Gegner (rote Seite, „… triumphs“), nicht als Überschrift
- 
+  // VB9: auch ohne Schule (Stadtgladiatoren) ein Name statt des Titels, und das Kampffenster zeigt das Preisgeld, das es wirklich gibt
+  A.rot=D.zug.schule||tx('f6.rot0',{ort:D.zug.ort});A.lohn={kasse:root.AT3SPIEL&&root.AT3SPIEL.gold?root.AT3SPIEL.gold():null,gold:D.zug.s==null?preis(D.zug.gr,D.kader.length):D.zug.preis|0,ruhm:SIEG_RUHM+(D.zug.hf?FA().HF_RUHM|0:0)};
   return modus==='kampf'?KA.fenster(A,{basis:'',v:o.V,pause:o.pause,weiter:o.weiter}):KA.rechne(A,'',o.V)}).then(function(erg){UI.laeuft=false;
-  if(regelVon(D.zug))erg=HRG().zurueck(erg,D.kader,D.zug.hr);var B=ergebnisBefehl(D,erg);UI.fertig[q]=1;o.kern.befehl('fremdErgebnis',B);if(B.sieger===0&&o.ruhm)o.ruhm(SIEG_RUHM+(D.zug.hf?FA().HF_RUHM|0:0));
+  if(regelVon(D.zug))erg=HRG().zurueck(erg,D.kader,D.zug.hr);var B=ergebnisBefehl(D,erg);UI.fertig[q]=1;o.kern.befehl('fremdErgebnis',B);sichern();if(B.sieger===0&&o.ruhm)o.ruhm(SIEG_RUHM+(D.zug.hf?FA().HF_RUHM|0:0));
   var s=satz(D,B);o.info(s);if(o.sprich)o.sprich(s);return B},
   function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){if(root.console)console.warn('Away fixture:',e);o.info(tx('fa.fehler',{e:x}))}return null})}
 function frageOffen(){var d=root.document;return !d||!!(d.getElementById('fremdFrage')||d.getElementById('turnierFrage')||d.getElementById('angriffFrage')||d.getElementById('arenaFrage'))}
