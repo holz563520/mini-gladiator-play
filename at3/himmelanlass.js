@@ -32,7 +32,7 @@ function stelle(n){var h=himmel();if(h&&h.schalte)h.schalte(AN);else if(n>0)setT
 function sicht(){if(!KN)return;var K=O.karte(),k=K&&K.kamera&&K.kamera(),h=!(k&&k.globus);if(KN.hidden!==h)KN.hidden=h}
 function starten(o){O=o;var b=o.knopf,VB=root.AT3VB,wi=document.getElementById('weltInfo');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;      // „weniger Bewegung“: Der Himmel steht ohnehin still
  try{AN=localStorage.getItem('at3.himmel')!=='0'}catch(e){}
- KN=b;b.textContent=o.text;b.type='button';b.style.minHeight='48px';b.setAttribute('aria-pressed',AN?'true':'false');
+ KN=b;b.textContent=o.text;b.title=o.text+" events";b.type='button';b.style.minHeight='48px';b.setAttribute('aria-pressed',AN?'true':'false');
  if(VB&&VB.an&&VB.vb2){var st=document.createElement('style');st.textContent='#himmelKnopf{position:fixed;z-index:4;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));min-width:52px}#himmelKnopf[aria-pressed=true]{background:var(--knopf-an)}#himmelKnopf[hidden],html:not([data-vbsicht=welt]) #himmelKnopf,html.vbWahl #himmelKnopf,html.vbBlatt #himmelKnopf{display:none!important}';document.head.appendChild(st);document.body.appendChild(b)}
  b.onclick=function(){AN=!AN;b.setAttribute('aria-pressed',AN?'true':'false');try{localStorage.setItem('at3.himmel',AN?'1':'0')}catch(e){}stelle(60)};
  // Jeder Stufenwechsel schreibt die Zeile weltInfo neu: Das genügt als Zeichen, ohne eine weitere Stelle in spiel.js

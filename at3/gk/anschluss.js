@@ -92,7 +92,7 @@ const starten = async A => {
     // Nach jedem Bild der alten Karte: Sind alle Stücke da, geht der Untergrund schlafen
     nach(ersatz, zahl, stuecke) { if (frisch && !gleit && !ersatz && zahl && stuecke >= 49) { frisch = false; A.plan() } },
     weltBei(cx, cy) { const r = gcv.getBoundingClientRect(), w = L.zu(cx - r.left, cy - r.top); return w && { x: Math.floor(w.x), y: Math.min(F * 300 - 1, Math.floor(w.y)) } },
-    satz() { const e = document.getElementById('weltInfo'); if (e) e.textContent = 'The whole world. Drag to spin it, pinch or scroll to zoom, tap land to see who owns it.' },      // der alte Satz verspricht einen Sprung
+    satz() { const e = document.getElementById('weltInfo'); const leer = voll && GK.schalter(54); if (e && !(leer && !e.textContent)) e.textContent = leer ? '' : 'The whole world. Drag to spin it, pinch or scroll to zoom, tap land to see who owns it.' },      // der alte Satz verspricht einen Sprung
     // GK33: Straße, Brücke, Mühle … unter dem Finger? Dann zeigt GK die Karte dazu (wege.js)
     strasse(cx, cy) { const r = gcv.getBoundingClientRect(); return !!k.wege.tipp?.(cx - r.left, cy - r.top) },
     ludus(q) { ludus = q; if (k.erde) { k.ludus = q && [q.x / F, q.y / F]; k.neu = true } },

@@ -1,6 +1,6 @@
 {
 "_": "Texte der Herrscherleiste und der Grenzschilder auf der Globuskarte (GK48). vices: je Laster (Reihenfolge person.laster.0 bis 11) mindestens 4 Sätze, offices: je Hofamt [Name, mindestens 4 Sätze], fences: mindestens 8 je Nachbarschaft. Spott nur über Obrigkeit, Geiz und Eitelkeit.",
-"title": "Who rules here",
+"title": "Who rules here", "rulerOf": "Who rules {n}",
 "inView": "{n} in view",
 "find": "Find a ruler, realm or town",
 "findLabel": "Find a ruler, realm or town",
@@ -60,7 +60,7 @@
   "spymaster": ["Spymaster",["Already knows you opened this.","Reads your letters. Corrects the spelling.","Has a man in every tavern. The reports are blurry.","Uncovered nine plots, seven of them his own.","Officially does not exist. Unofficially overpaid."]]},
 "fences": ["{n} leagues of fence, all on the wrong side.","{n} leagues of border. Both sides claim the ditch.","{n} leagues. At peace until someone measures again.","{n} leagues of border, not one of them straight.","{n} leagues. The treaty is missing a page. The good page.","{n} leagues, moved a little every night.","{n} leagues of watchtowers, watching each other.","{n} leagues. The smugglers ask for a wider road.","{n} leagues of friendship. The spikes are decorative.","{n} leagues. One goat crossed. Talks are ongoing.","{n} leagues of wall. Each side billed the other.","{n} leagues, agreed at a wedding, disputed since dessert.","{n} leagues. Ambassadors were exchanged, then most of them returned.","{n} leagues of border guards, all asleep in shifts."],
 "posts": ["Border. Wipe Your Feet.","Welcome. Reconsider.","Toll. Both Directions.","Disputed Ditch","No Man’s Land (Taxed)","Smugglers: Side Gate","Leaving? Pay There.","Border Moved Nightly","Passports Eaten Daily","Peace Treaty: See Reverse"],
-"up": "More",
+"up": "Details",
 "upLabel": "Show everything about this ruler",
 "upAll": "Show all",
 "down": "Map",

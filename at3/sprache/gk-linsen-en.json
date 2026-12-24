@@ -3,9 +3,9 @@
 "knopf": "Map colours: {name}",
 "titel": "Colour the map by",
 "zu": "Close",
-"ganzZu": "Back to realm colours",
+"kurz": "Colours", "weg": "Reset", "ganzZu": "Back to realm colours",
 "je": ["by empire", "by realm", "by province", "by county"],
-"namen": { "reiche": "Realms", "reich": "Wealth", "truppen": "Troops", "leute": "People", "kultur": "Culture", "glaube": "Faith", "arena": "Arena mood", "du": "You", "aus": "No colours" },
+"namen": { "reiche": "Realms", "reich": "Wealth", "truppen": "Troops", "leute": "People", "kultur": "Culture", "glaube": "Faith", "arena": "Arena mood", "du": "Your influence", "aus": "No colours" },
 "was": { "reich": "Gold's worth of goods in all its towns", "truppen": "Garrison spears in all its towns", "leute": "Souls in all its towns", "kultur": "Culture of whoever rules", "glaube": "Strongest faith among its people", "arena": "What its ruler thinks of the arena", "du": "Share of each land inside your spheres" },
 "spott": {
 "reich": "Counted by the tax collectors, so everyone lied downwards.",

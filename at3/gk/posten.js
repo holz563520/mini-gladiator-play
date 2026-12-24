@@ -26,10 +26,13 @@ GK.teil('posten', K => {
     zeilen.forEach(([s, n], i) => { schrift(g, n); g.fillStyle = n > 17 ? '#2e1c0e' : '#5f3d23'; g.fillText(s, x + b / 2, y + 18 + i * 21) }) };
   // Im Spiel: vorhandene Auskunft über denselben Weg wie jedes Antippen (anschluss.js, Rang 100). Lage weit außerhalb des Bilds, damit dort weder Stadt noch Reisender dazwischenkommt; die Weltstelle sagt, worum es geht
   const spiel = () => GK.tipps.find(t => t.art === 'spiel'), besetzt = () => { const S = window.AT3SPIEL, W = window.AT3WEGKARTE; return !!(spiel() && (S?.karte?.() && !S.karte().kam() || W?.zustand?.().an)) };
-  const auskunft = e => { const s = spiel(); if (!s) return; const nah = L.stufe() >= 7; s.fn(K, -1e5, -1e5, nah ? [(e.x + .5) / ZF, (e.y + .5) / ZF] : [(e.ort[0] + .5) / ZF, (e.ort[1] + .5) / ZF]); for (const ms of [250, 900]) setTimeout(() => { K.neu = true }, ms) };      // das Textblatt geht erst danach auf: Schild rückt daneben
+  let fenster = 0;      // 1 = Betrieb angetippt, 2 = sein Fenster ist offen
+  const auskunft = e => { const s = spiel(); if (!s) return; const nah = L.stufe() >= 7; fenster = nah && GK.schalter(54) ? 1 : 0; s.fn(K, -1e5, -1e5, nah ? [(e.x + .5) / ZF, (e.y + .5) / ZF] : [(e.ort[0] + .5) / ZF, (e.ort[1] + .5) / ZF]); for (const ms of [250, 900]) setTimeout(() => { K.neu = true }, ms) };      // das Textblatt geht erst danach auf: Schild rückt daneben
   const bei = (px, py) => { const t = K.bedienung.treffer(treff, px, py); return t && t[4] };
   GK.tipp('posten', 110, (k, px, py) => { if (k !== K || besetzt()) return false; const e = L.stufe() < AB ? null : bei(px, py); if (!e) { if (wahl) { wahl = null; K.neu = true } return false } waehle(e); auskunft(e); return true });
-  return { alle, bei, waehle, wahl: () => wahl, sichtbar: () => treff.map(t => t[4]),
+  // „Back“ aus dem Fenster des Betriebs führt auf die Karte, nicht erst in den Feldtext dahinter, den niemand geöffnet hat (GK54)
+  const nachFenster = () => { const V = window.AT3VB, a = !!V?.blatt?.(), F = !!document.getElementById('rwF') || a && (V.weltkarten?.offen() || []).some(i => !['karte', 'weltInfo', 'nahKarte'].includes(i)); if (F) fenster = 2; else if (fenster === 2) { fenster = 0; if (a) V.blatt(false) } };
+  return { alle, bild() { if (fenster) nachFenster() }, bei, waehle, wahl: () => wahl, sichtbar: () => treff.map(t => t[4]),
     beschriften(g) { treff = sicht(); if (L.stufe() >= NAMEN) { const lang = L.stufe() > 7; let n = 0; schrift(g, 16); for (const t of treff) { if (n >= HOECHST) break; if (t[4] === wahl) continue; const s = lang ? t[4].name : t[4].kurz, w = g.measureText(s).width / 2 + 5;
           for (const y of [t[5] + 11, t[1] - t[3] / 2 - 12]) { if (!K.schilder.platz([t[0] - w, y - 10, t[0] + w, y + 10])) continue; g.fillStyle = '#2e1c0edd'; g.fillRect(Math.round(t[0] - w), Math.round(y - 9), Math.round(w * 2), 18); g.fillStyle = '#f3e3b9'; g.fillText(s, t[0], y + 1); n++; break } } }
-      if (wahl) { const t = treff.find(q => q[4] === wahl); if (t) tafel(g, t) } } } });
+      if (wahl) { const t = treff.find(q => q[4] === wahl); const f = K.suche?.fund?.(); if (t && !(GK.schalter(54) && f && f.a === 'posten' && f.id === wahl.key)) tafel(g, t) } } } });
