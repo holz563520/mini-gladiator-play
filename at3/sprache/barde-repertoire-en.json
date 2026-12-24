@@ -642,7 +642,7 @@
   ["TGD","Dum patescat nobis via.","DUM pa-TES-cat NO-bis VI-a","until the road opens for us."],
   ["D","Nubes transit, transit fumus:","NU-bes TRAN-sit TRAN-sit FU-mus","Clouds pass, smoke passes:"],
   ["TGD","Cras redibis. Nos hic sumus.","CRAS re-DI-bis NOS hic SU-mus","Tomorrow you will be back. We are here."]]},
-{"id":"voxmuro","titel":"Vox in Muro (The Voice in the Wall)","thema":"freiheit","melodie":"satz-vox","satz":[6,8,8,9,6,7,8,12],"selten":1,"kehr":[1],"ernst":1,"z":[
+{"id":"voxmuro","titel":"Vox in Muro (The Voice in the Wall)","thema":"freiheit","melodie":"satz-vox","satz":[6,8,8,9,6,7,8,12],"selten":1,"spieler":{},"kehr":[1],"ernst":1,"z":[
   ["D","Murus altus, porta clausa,","MU-rus AL-tus POR-ta CLAU-sa","A high wall, a locked gate,"],
   ["DT","Vox exire tamen ausa.","VOX ex-I-re TA-men AU-sa","yet the voice dared to go out."],
   ["TGD","Vola, vox, quo nos non imus,","VO-la VOX quo NOS non I-mus","Fly, voice, where we do not go:"],

@@ -13,13 +13,19 @@
   "The fifth string is on loan. So is my patience.",
   "She was fine until I touched her.",
   "That was an A. It has seen things.",
-  "Hush. The Widow is thinking."
+  "Hush. The Widow is thinking.",
+  "The Widow has opinions about this weather.",
+  "Lower. Lower. There. Now it is honestly bad.",
+  "One string is flat. The other three agree with it."
  ],
  "verbeugen": [
   "Thank you. The exit is where you came from.",
   "You are too kind. And too far away.",
   "I accept your silence as applause.",
-  "Leaving already? I bow to your back."
+  "Leaving already? I bow to your back.",
+  "I would bow lower, but the chain says no.",
+  "Do not get up. I see you never sat down.",
+  "That bow was free. The next one is a coin."
  ],
  "meckern": [
   "I am the only artist here with a permanent position.",
@@ -28,7 +34,11 @@
   "At court I had two sleeves.",
   "The chain is the only thing here that keeps time.",
   "I rhymed the truth once. Look where it got me.",
-  "They feed the ox first. The ox cannot even hum."
+  "They feed the ox first. The ox cannot even hum.",
+  "I asked for a stage. They gave me a stick with a sign.",
+  "My best audience is a pigeon, and he comes for the crumbs.",
+  "I have three songs about freedom. None from experience.",
+  "They call it a residency. The rats call it Tuesday."
  ],
  "wischen": [
   "Not on the lute. Never on the lute.",
@@ -38,44 +48,74 @@
  "schlafen": [
   "Encore... no... put down the turnip...",
   "Zzz... in F minor... zzz...",
-  "Five more verses, mother..."
+  "Five more verses, mother...",
+  "Louder... no, the applause, not me...",
+  "Zzz... that is my sleeve, your majesty...",
+  "Zzz... rhymes with nothing... zzz..."
  ],
  "stehen": [
   "Yes, it is a real chain. No, you may not pluck it.",
   "Stand closer. The pot is deaf.",
   "I take coins. I also take criticism, but only in coins.",
-  "Look all you like. Listening costs extra."
+  "Look all you like. Listening costs extra.",
+  "The lute is called The Widow. She has buried two bards.",
+  "If you hum along, I shall charge you for the lesson.",
+  "You may touch the pole. Everyone else has.",
+  "Lost? The exit is the direction I cannot go."
  ],
  "auftritt": {
   "_info": "BD5: Sprüche rund ums Lied. frischTot nur, wenn im neuen Kampf jemand gestorben ist, frisch sonst. leererPlatz nur, wenn an seinen sechs Plätzen niemand steht.",
   "frischTot": [
    "Wait. Fresh corpse.",
    "Stop. Somebody just died in a better key.",
-   "Hold that note. The cast just got smaller."
+   "Hold that note. The cast just got smaller.",
+   "Quiet. Somebody has just become a chorus.",
+   "Wait. The ending just changed. For him, mostly.",
+   "Stop the music. A name just became available."
   ],
   "frisch": [
    "Wait. Fresh news.",
    "Stop. They have been at it again.",
-   "Hold on. This verse just expired."
+   "Hold on. This verse just expired.",
+   "Wait. The facts have moved.",
+   "Hush. History is being rude again.",
+   "One moment. I have to rhyme something new."
   ],
   "danach": [
    "That was art. You may recover now.",
    "No refunds. No encores. No keys, apparently.",
    "Thank you. The last line was true, sadly.",
-   "Applause goes in the helmet."
+   "Applause goes in the helmet.",
+   "You may clap. It does not hurt. Much.",
+   "That one had a tune. I hope you caught it.",
+   "Remember my name. Spell it on a coin.",
+   "Every word was true. I apologise for the rhymes.",
+   "You stayed to the end. Are you chained as well?",
+   "The Widow thanks you. I merely tolerate you.",
+   "Another one for the ages. Mostly the dark ones.",
+   "And that was the short version."
   ],
-  "verschlafen": ["Are we starting?", "Good tuning. When do we begin?", "Wake me when it is my line.", "I dreamt we sang. We were better."],
+  "verschlafen": ["Are we starting?", "Good tuning. When do we begin?", "Wake me when it is my line.", "I dreamt we sang. We were better.", "Did I come in? I dreamt I came in.", "I was with you in spirit. The rest of me was asleep.", "Again from the top? No? Good night."],
   "leererPlatz": [
    "A full house. Of air.",
    "Nobody came. Nobody left early, either.",
-   "I have played to worse. They were awake."
+   "I have played to worse. They were awake.",
+   "Six good places. Six good reasons not to come.",
+   "The front row is grass. It leaned in, once.",
+   "Play to the pole, they say. The pole never pays.",
+   "Silence. Either deep emotion, or nobody."
   ],
   "meckern": [
    "Four strings, one chain, no manager.",
    "At court they threw flowers. Still in the pot, but flowers.",
    "They die once. I have to rhyme it three times.",
    "The post gets more compliments than I do.",
-   "My contract ends when the chain does."
+   "My contract ends when the chain does.",
+   "I had a patron once. He had an axe once.",
+   "Every other singer gets to leave the stage.",
+   "I tune, I sing, I bow. The turnip soup stays the same.",
+   "The flies know all my songs. They still prefer Gluttonius.",
+   "A bard needs three things. I have the pole."
   ]
  },
  "karte": {

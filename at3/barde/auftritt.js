@@ -28,6 +28,8 @@
 // Gast (BG9, barde/boss-auftritt.js): gast(o) meldet den Boss am Pfosten an. Singt er (A.gast), heißt er in werJetzt 'X', Tullius steht in der Besetzung und spielt nur. Ohne Anmeldung (GA leer) läuft hier jeder Weg wie vorher.
 // Gezänk (BD14, barde/gezaenk.js): zank(o) meldet die Wortwechsel zwischen den Liedern an, sie laufen nur in der Pause. eigene() und eigenesLied(id) sind die eigenen Lieder für das Liederbuch, singe({eigen:id}) singt eines davon Wort für Wort.
 //   lieder() dazu wer = wer es zuletzt gesungen hat. Ohne Anmeldung (ZK leer) läuft hier jeder Weg wie vorher.
+// Eingemessen (BD9): Eigene Lieder haben ihre eigene Besetzung (EIGENSOLL, gezählt in EZAHL), sonst bräuchten die großen Siege alle Auftritte zu dritt auf und die Lieder für drei kämen nie. Die Zahlen 60/28/12 gelten für Lieder aus Meldungen.
+//   Eine schon besungene Meldung ruht ABSTAND Auftritte, so lange singen sie lieber ein eigenes. Von den eigenen ruhen die letzten EIGENRUHE. Nach einer Szene mit Gast oder Tier kommt mindestens ein gewöhnliches Lied. Zählen: tools/bd-einmessen.cjs. ?bd9=0 wie vorher.
 // Leistung: gesungen wird in der Bildschleife (nur dann läuft sie), sonst zweimal je Sekunde ein kurzer Blick. Nichts im Spielstand. Texte: sprache/barde-en.json „auftritt“. Notausschalter ?bd5=0, ?bd=0.
 (function(root){
 'use strict';
@@ -55,13 +57,14 @@ function restTakt(P,t){var T=4*P.s,r=T-(t%T);return r<300?r+T:r}
 // Lautstärke: Barde im Feld, Betrachter schwebt je nach Zoom höher oder tiefer
 function laut(dx,dy,z){var h=260/Math.max(.05,z),e=(dx*dx+dy*dy+h*h)/(460*460);return 1/(1+e)}
 // ── Zu dritt (BD13), reine Rechnung. r() = Zufall 0 bis 1 ──
-var ALLE=['T','G','D'],SOLL=[.6,.28,.12],EIGEN=[.66,.34],GROSS=4,VERSCHLAFEN=.25,DOESEN=.55,MEDICUS=.08,MEDICUSRUHE=8,VOGEL=.27,VOGELRUHE=3,BLUES=.07,BLUESRUHE=8,POLE=.066,POLERUHE=5,TANGO=.082,TANGORUHE=8,BATTLE=.1,BATTLERUHE=6,PROPHET=.055,PROPHETRUHE=12;      // MEDICUS: Anteil der Auftritte, davor mindestens MEDICUSRUHE andere
+var ALLE=['T','G','D'],SOLL=[.6,.28,.12],EIGENSOLL=[.32,.22,.46],ABSTAND=5,EIGENRUHE=14,EIGEN=[.66,.34],GROSS=4,VERSCHLAFEN=.25,DOESEN=.55,MEDICUS=.08,MEDICUSRUHE=8,VOGEL=.27,VOGELRUHE=3,BLUES=.07,BLUESRUHE=8,POLE=.066,POLERUHE=5,TANGO=.082,TANGORUHE=8,BATTLE=.1,BATTLERUHE=6,PROPHET=.055,PROPHETRUHE=12;      // MEDICUS: Anteil der Auftritte, davor mindestens MEDICUSRUHE andere
 // Ziehung mit Gedächtnis: was bisher zu selten kam, kommt eher. zahl = wie oft jede Möglichkeit schon dran war → Nummer
 function ziehe(soll,zahl,r){var n=4,i,s=0,x,W;for(i=0;i<soll.length;i++)n+=zahl[i]||0;W=soll.map(function(p,i){var g=Math.max(.03,p*n-(zahl[i]||0));s+=g;return g});x=r()*s;for(i=0;i<W.length-1&&x>=W[i];i++)x-=W[i];return i}
 function eigenerTot(m){return(m.wir||[]).some(function(p){return p[2]})}
 function gross(m){return eigenerTot(m)||m.sieg===1&&+m.sk>=GROSS}
-// Was kommt als Nächstes? o = {L, mal, zuletzt, zahl:[einer, zwei, drei], eigen:[Meldungen, eigene]} → {m: Meldung oder null, eigen: eigenes Lied, n: wie viele singen}
-function programm(o,r){var m=waehle(o.L,o.mal,o.zuletzt),neu=!!m&&!o.mal[m.id],n=ziehe(SOLL,o.zahl,r)+1,e=neu&&kampf(m)?false:m?ziehe(EIGEN,o.eigen,r)===1:r()<.67;if(neu&&!e&&gross(m))n=3;return{m:m,eigen:e,n:n}}
+// Was kommt als Nächstes? o = {L, mal, zuletzt, zahl:[einer, zwei, drei], eigen:[Meldungen, eigene]}, seit BD9 dazu ruht = [Kennungen, die gerade erst besungen wurden] und ezahl = [einer, zwei, drei] der eigenen → {m: Meldung oder null, eigen: eigenes Lied, n: wie viele singen}
+function programm(o,r){var m=waehle(o.L,o.mal,o.zuletzt),alt=false;if(o.ruht&&m&&o.mal[m.id]&&o.ruht.indexOf(m.id)>=0){m=waehle(o.L.filter(function(x){return o.ruht.indexOf(x.id)<0}),o.mal,o.zuletzt);alt=!m}
+ var neu=!!m&&!o.mal[m.id],n=ziehe(SOLL,o.zahl,r)+1,e=neu&&kampf(m)?false:m?ziehe(EIGEN,o.eigen,r)===1:alt||r()<.67;if(neu&&!e&&gross(m))n=3;if(e&&o.ezahl)n=ziehe(EIGENSOLL,o.ezahl,r)+1;return{m:m,eigen:e,n:n}}
 // Wer singt ein Lied über eine Meldung? Kleine Ereignisse auch einmal ein anderer, aber nie eines über Tullius' Laute
 function wer(n,m,l,r){if(n>2)return'TGD';if(n===2)return r()<.5?'TG':'TD';if(kampf(m)||eigenerTot(m)||l.zeilen.some(function(z){return/\b(strings?|lute|widow)\b/i.test(z.text)}))return'T';return r()<.3?r()<.5?'G':'D':'T'}
 function saenger(l){return ALLE.filter(function(k){return l.zeilen.some(function(z){return(z.wer||['T']).indexOf(k)>=0})})}
@@ -86,7 +89,7 @@ function pole(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=
 function tango(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=TANGORUHE&&r()<TANGO}
 function battle(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=BATTLERUHE&&r()<BATTLE}
 function prophet(P,neu,lage,seit,r){return!neu&&!lage.gefallen&&!lage.abend&&seit>=PROPHETRUHE&&r()<PROPHET}
-var REIN={prophet:prophet,PROPHET:PROPHET,PROPHETRUHE:PROPHETRUHE,battle:battle,BATTLE:BATTLE,BATTLERUHE:BATTLERUHE,kaltKommt:kaltKommt,KALT:KALT,tango:tango,TANGO:TANGO,TANGORUHE:TANGORUHE,pole:pole,POLE:POLE,POLERUHE:POLERUHE,blues:blues,BLUES:BLUES,BLUESRUHE:BLUESRUHE,vogel:vogel,VOGEL:VOGEL,VOGELRUHE:VOGELRUHE,hundKommt:hundKommt,HUND:HUND,medicus:medicus,MEDICUS:MEDICUS,MEDICUSRUHE:MEDICUSRUHE,ziehe:ziehe,programm:programm,wer:wer,verschlafe:verschlafe,saenger:saenger,gross:gross,lageAus:lageAus,SOLL:SOLL,waehle:waehle,plan:plan,stelle:stelle,restTakt:restTakt,laut:laut,letzterKampf:letzterKampf,MAL:MAL,PAUSE:PAUSE};
+var REIN={EIGENSOLL:EIGENSOLL,ABSTAND:ABSTAND,EIGENRUHE:EIGENRUHE,prophet:prophet,PROPHET:PROPHET,PROPHETRUHE:PROPHETRUHE,battle:battle,BATTLE:BATTLE,BATTLERUHE:BATTLERUHE,kaltKommt:kaltKommt,KALT:KALT,tango:tango,TANGO:TANGO,TANGORUHE:TANGORUHE,pole:pole,POLE:POLE,POLERUHE:POLERUHE,blues:blues,BLUES:BLUES,BLUESRUHE:BLUESRUHE,vogel:vogel,VOGEL:VOGEL,VOGELRUHE:VOGELRUHE,hundKommt:hundKommt,HUND:HUND,medicus:medicus,MEDICUS:MEDICUS,MEDICUSRUHE:MEDICUSRUHE,ziehe:ziehe,programm:programm,wer:wer,verschlafe:verschlafe,saenger:saenger,gross:gross,lageAus:lageAus,SOLL:SOLL,waehle:waehle,plan:plan,stelle:stelle,restTakt:restTakt,laut:laut,letzterKampf:letzterKampf,MAL:MAL,PAUSE:PAUSE};
 if(typeof module!=='undefined'&&module.exports){module.exports=REIN;return}
 
 var D=root.document,B=root.L4BARDE,L4=root.L4,SKRIPT=D.currentScript&&D.currentScript.src||'',HIER=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),Q=(SKRIPT.match(/\?v=[^&#]+/)||[''])[0];
@@ -102,12 +105,13 @@ var ZK=null,BAND={};      // BD14: Gezänk; BAND = {Meldung: wer sie zuletzt san
 var GA=null;      // BG9: der Gast, siehe barde/boss-auftritt.js
 function karteAuf(){return KARTE||!!GA&&GA.karteOffen()}
 // ── Laden: Dichter und Texte mit dem ersten Blick, der Gesang erst mit eingeschalteter Stimme ──
+var OHNE9=/[?&]bd9=0(?![0-9])/.test(root.location.search||''),EZAHL=[0,0,0],RUHT=[],SZENEWAR=false;      // BD9
 var KALTTAG=-1,OHNEKALT=/[?&]bdcold=0(?![0-9])/.test(root.location.search||'');
 var HL=null,HUNDTAG=-1,OHNEHUND=/[?&]hundelied=0(?![0-9])/.test(root.location.search||'');
 // Statt des nächsten Lieds: true = der Hund übernimmt. Gewürfelt wird je Auftritt einmal
 function hundDran(t,muss){if(!muss&&GA&&GA.premiere())return false;if(!muss&&!WUNSCH&&!REST&&REP&&!OHNEKALT&&lageJetzt().abend){if(!VOR)VOR=auftritt(null)||null;if(KALTTAG===heute()||VOR&&VOR.lied.id==='coldballad')return false}      // das Windspiel wird zuerst ausgewürfelt, nie beide an einem Abend
- if(OHNEHUND||!REP||!stimme()||!muss&&(WUNSCH||REST))return false;var m=waehle(DAT&&DAT.L,MAL_,ZULETZT);if(!muss&&!hundKommt(!!m&&!MAL_[m.id],lageJetzt(),HUNDTAG===heute(),zufall))return false;
- HUNDTAG=heute();VOR=null;Z.auf=null;Z.lied=null;phase('hund',t);skript('../ludus/hundelied.js','L4HUNDELIED').then(function(h){if(Z.ph!=='hund')return;HL=h;if(!h)throw new Error('hundelied');return h.starte({ctx:spiel().ton(),zeige:function(W,x,ms){if(!W)stumm();else if(!karteAuf())redet(W,x,ms)}}).then(function(ok){if(ok&&Z.ph==='hund'){M.lieder++;schleife()}})}).catch(function(e){M.fehler=String(e&&e.message||e);if(Z.ph==='hund'){OHNEHUND=true;pause(jetzt(),WIEDER)}});return true}
+ if(OHNEHUND||!REP||!stimme()||!muss&&(WUNSCH||REST||SZENEWAR))return false;var m=waehle(DAT&&DAT.L,MAL_,ZULETZT);if(!muss&&!hundKommt(!!m&&!MAL_[m.id],lageJetzt(),HUNDTAG===heute(),zufall))return false;
+ HUNDTAG=heute();SZENEWAR=!OHNE9;VOR=null;Z.auf=null;Z.lied=null;phase('hund',t);skript('../ludus/hundelied.js','L4HUNDELIED').then(function(h){if(Z.ph!=='hund')return;HL=h;if(!h)throw new Error('hundelied');return h.starte({ctx:spiel().ton(),zeige:function(W,x,ms){if(!W)stumm();else if(!karteAuf())redet(W,x,ms)}}).then(function(ok){if(ok&&Z.ph==='hund'){M.lieder++;schleife()}})}).catch(function(e){M.fehler=String(e&&e.message||e);if(Z.ph==='hund'){OHNEHUND=true;pause(jetzt(),WIEDER)}});return true}
 var LAD={};function skript(n,g){return LAD[n]||(LAD[n]=root[g]?Promise.resolve(root[g]):new Promise(function(ok,no){var s=D.createElement('script');s.src=HIER+n+Q;s.onload=function(){ok(root[g])};s.onerror=function(){LAD[n]=null;s.remove();no(new Error(n))};D.head.appendChild(s)}))}
 var DA=0;function laden(){if(DA)return;DA=1;Promise.all([skript('dichter.js','AT3DICHTER').then(function(d){return d.lade(HIER+'../')}),B.bereit,trioLaden()]).then(function(){TX=(B.texte()||{}).auftritt||{};DA=2},function(e){M.fehler=String(e&&e.message||e);if(root.console)console.warn('BD5 Barde:',e)})}
 // Fehlt etwas davon, singt Tullius allein
@@ -159,7 +163,7 @@ var EILIG=0;      // BG10: Kam der neue Gast mitten in einem Lied oder beim Stim
 function pause(t,ms){phase('pause',t);if(ms==null&&EILIG>0){EILIG=GA&&GA.premiere()?EILIG-1:0;if(EILIG)ms=GASTRUHE}NAECHST=t+(ms==null?zf(PAUSE[0],PAUSE[1]):ms)}
 // ── Zu dritt: Lied, Besetzung und Nebenrollen eines Auftritts. Z.auf = null heißt: Tullius allein wie in BD5 ──
 function stunde(){var G=root.L4GEB;return G&&G.stunde?G.stunde():12}
-function lageJetzt(){var S=spiel(),g=S&&S.gold?S.gold():null,R=lageAus(DAT&&DAT.L,g,heute(),stunde());R.zuletzt=EIG;R.paare=EINSCHUB;return R}
+function lageJetzt(){var S=spiel(),g=S&&S.gold?S.gold():null,R=lageAus(DAT&&DAT.L,g,heute(),stunde());R.zuletzt=EIG;R.paare=EINSCHUB;if(!OHNE9){R.ruhe=EIGENRUHE;R.bunt=true;if(!OHNEVOGEL)R.ohne=['noblebird']}return R}      // der Vogel würfelt für sich
 function zufall(){return Math.random()}      // nur Darstellung
 function spieler(l){var b=MEL[l.melodie]&&MEL[l.melodie].band;return l.spieler||b&&b.spieler||null}
 function liedSaat(){return seed()+'|'+heute()}
@@ -167,7 +171,7 @@ function eigeneMeldung(id,l){return{nr:-(++LEER),id:'eigen-'+id,tag:heute(),art:
 // Lieder, die sonst nur als Überraschung kommen (Medicus, Rap-Battle …), stehen erst im Buch, wenn man sie in dieser Sitzung gehört hat
 function eigene(){return!REP||ALLEIN?[]:REP.liste().filter(function(l){return!l.ereignis||MAL_['eigen-'+l.id]}).map(function(l){return{id:l.id,titel:l.titel,thema:l.thema,wer:l.wer,ernst:l.ernst,mal:MAL_['eigen-'+l.id]||0}})}
 // m = gewünschte Meldung (Songbook) oder null: dann entscheidet das Programm
-function auftritt(m,wunsch){var frei=!wunsch&&!m&&!(GA&&GA.premiere()),P=wunsch||(m?{m:m,eigen:false,n:ziehe(SOLL,ZAHL,zufall)+1}:programm({L:DAT&&DAT.L,mal:MAL_,zuletzt:ZULETZT,zahl:ZAHL,eigen:EIGENE},zufall)),l=null,x,id,G;if(m&&m.eigen){l=REP.lied(m.eigen,liedSaat());if(!l)return null;P={m:m,eigen:true,n:3}}      // aus dem Liederbuch: genau der Text, der dort steht
+function auftritt(m,wunsch){var frei=!wunsch&&!m&&!SZENEWAR&&!(GA&&GA.premiere()),P=wunsch||(m?{m:m,eigen:false,n:ziehe(SOLL,ZAHL,zufall)+1}:programm(OHNE9?{L:DAT&&DAT.L,mal:MAL_,zuletzt:ZULETZT,zahl:ZAHL,eigen:EIGENE}:{L:DAT&&DAT.L,mal:MAL_,zuletzt:ZULETZT,zahl:ZAHL,eigen:EIGENE,ruht:RUHT,ezahl:EZAHL},zufall)),l=null,x,id,G;if(m&&m.eigen){l=REP.lied(m.eigen,liedSaat());if(!l)return null;P={m:m,eigen:true,n:3}}      // aus dem Liederbuch: genau der Text, der dort steht
  if(frei&&!OHNEDOK&&medicus(P,!!P.m&&!MAL_[P.m.id],lageJetzt(),SEITDOK,zufall)&&REP.lied('freestyle',1))P={m:null,eigen:true,id:'freestyle',n:3};
  else if(frei&&!OHNEVOGEL&&vogel(P,!!P.m&&!MAL_[P.m.id],lageJetzt(),SEITVOGEL,zufall)&&REP.lied('noblebird',1))P={m:null,eigen:true,id:'noblebird',n:3};
  else if(frei&&!OHNEBLUES&&blues(P,!!P.m&&!MAL_[P.m.id],lageJetzt(),SEITBLUES,zufall)&&REP.lied('bowlblues',1))P={m:null,eigen:true,id:'bowlblues',n:3};
@@ -187,7 +191,7 @@ function gastFehlt(A){return!!(A&&A.gast&&(!GA||GA.da()!==A.gast))}
 // Wer nicht singt: schlafen von Anfang an, mitten im Lied einnicken, zuhören oder meckern. Zu zweit schläft der Dritte immer und schnarcht
 function nebenrollen(V,S){var l=V.lied,n=l.zeilen.length,A={band:S,spielt:saenger(l),aus:V.aus,verpasst:V.n,zu:{},werkzeug:spieler(l),medicus:!!l.medicus,traum:l.id==='playagain'||l.id==='saintdormius'||l.melodie==='wild-langeweile'};
  ALLE.forEach(function(k){if(S.indexOf(k)>=0)return;var x=zufall();A.zu[k]=S.length===2||x<DOESEN?-1:x<DOESEN+.25?1+Math.floor(zufall()*(n-2)):x<DOESEN+.33?'meckern':n});return A}
-function zaehle(m,l,A){BAND[m.id]=A.gast&&GA?[GA.name()].concat(A.band.filter(function(k){return k!=='T'})):A.band.slice();if(GA)GA.zaehle(!!A.gast);SEITDOK=l.medicus?0:SEITDOK+1;SEITVOGEL=l.id==='noblebird'?0:SEITVOGEL+1;SEITBLUES=l.id==='bowlblues'?0:SEITBLUES+1;SEITPOLE=l.id==='poleswing'?0:SEITPOLE+1;SEITTANGO=l.id==='sausagetango'?0:SEITTANGO+1;SEITBATTLE=l.id==='streetbattle'?0:SEITBATTLE+1;SEITPROPHET=l.id==='turnipprophet'?0:SEITPROPHET+1;if(l.id==='coldballad')KALTTAG=heute();if(!SZENEN[l.id]){ZAHL[(A.zahl||A.band.length)-1]++;EIGENE[m.eigen?1:0]++}if(m.eigen)EIG=EIG.filter(function(x){return x!==m.eigen}).concat(m.eigen).slice(-40);if(m.eigen)EINSCHUB=EINSCHUB.concat(l.paare).slice(-40);if(l.stil)STILE=STILE.concat({stil:l.stil,melodie:l.melodie,paare:l.paare}).slice(-24)}
+function zaehle(m,l,A){BAND[m.id]=A.gast&&GA?[GA.name()].concat(A.band.filter(function(k){return k!=='T'})):A.band.slice();if(GA)GA.zaehle(!!A.gast);SEITDOK=l.medicus?0:SEITDOK+1;SEITVOGEL=l.id==='noblebird'?0:SEITVOGEL+1;SEITBLUES=l.id==='bowlblues'?0:SEITBLUES+1;SEITPOLE=l.id==='poleswing'?0:SEITPOLE+1;SEITTANGO=l.id==='sausagetango'?0:SEITTANGO+1;SEITBATTLE=l.id==='streetbattle'?0:SEITBATTLE+1;SEITPROPHET=l.id==='turnipprophet'?0:SEITPROPHET+1;if(l.id==='coldballad')KALTTAG=heute();SZENEWAR=!OHNE9&&!!(SZENEN[l.id]||l.medicus);RUHT=RUHT.concat(m.id).slice(-ABSTAND);if(!SZENEN[l.id]){(m.eigen&&!OHNE9?EZAHL:ZAHL)[(A.zahl||A.band.length)-1]++;EIGENE[m.eigen?1:0]++}if(m.eigen)EIG=EIG.filter(function(x){return x!==m.eigen}).concat(m.eigen).slice(-40);if(m.eigen)EINSCHUB=EINSCHUB.concat(l.paare).slice(-40);if(l.stil)STILE=STILE.concat({stil:l.stil,melodie:l.melodie,paare:l.paare}).slice(-24)}
 function schlaeft(k){return figur(k).lage().haltung==='schlafen'}
 function stelleHin(k,n,art){if(!istSchon(k,n))figur(k).haltung(n,k==='T'&&n==='meckern'?4800:null,art)}
 function istSchon(k,n){var h=figur(k).lage().haltung;return h===n||n==='schlafen'&&h==='schlafen'}
@@ -202,6 +206,9 @@ function aufstellen(z){var A=Z.auf,l=Z.lied,W=z<0?[]:werJetzt(z),n=l.zeilen.leng
   if(W.indexOf(k)>=0)stelleHin(k,'singen');else if(!(k==='D'&&figur('D').lage().haltung==='wecken'))stelleHin(k,A.spielt.indexOf(k)>=0?'spielen':'sitzen')})}
 function werJetzt(i){var W=Z.ton&&Z.nurT?['T']:Z.lied.zeilen[i].wer||['T'],A=Z.auf;return A&&A.gast?GA.wer(W,A,i):W}
 // Instrumente vom Tuch nehmen (A) und zurücklegen (null). Seit BD20 wechseln damit auch die Bilder in der Hand
+// BD9: Lied ganz ohne Instrumente (spieler: {}): die Hände ruhen, auch das Anschlagen von selbst
+function leer(l){var s=l&&l.spieler;return!!s&&!OHNE9&&!Object.keys(s).length}
+function haendeRuhen(an){B.ruhig(an);if(REP){figur('G').ruhig(an);figur('D').ruhig(an)}}
 function werkzeugVon(A){var w={},k;if(A&&A.werkzeug)for(k in A.werkzeug)if(A.spielt.indexOf(k)>=0)w[k]=A.werkzeug[k];return w}
 function werkzeug(A){var T=root.L4BARDETRIO,w=werkzeugVon(A),t={},k;if(!T||!REP)return;for(k in w)t[w[k]]=true;k=Object.keys(t).sort().join();if(k===WZ)return;WZ=k;if(T.spielt)k?T.spielt(w):T.spielt();else T.ersatz(t)}
 var WZ='';
@@ -214,7 +221,7 @@ function szeneFuehren(t,l){var P=Z.P;if(!Z.ton&&!P.z0)P.z0=P.z.map(function(z){r
 // Was die Tiere der Szene rufen, solange keine Zeile gesungen wird (nur Szenen mit ruf)
 var TIER=null;function tierruf(){var r=karteAuf()?null:SZ.ruf();if(r&&!r[3])r=null;if((r&&r[0])===TIER)return;TIER=r&&r[0];if(r)redet(['T'],r[0],Math.max(500,r[1]*Z.P.s))}
 function szeneWeg(ende){TIER=null;if(!SZ)return;if(ende)SZ.ende();else{SZ.weg();SZ=null}}
-function abbau(){var A=Z.auf;if(!A||A.weg)return;A.weg=true;if(A.gast)GA.fertig();if(A.medicus&&DOK)DOK.geh();szeneWeg(Z.ph==='bogen');if(Z.ph!=='bogen')werkzeug(null);stumm();['G','D'].forEach(function(k){if(A.band.indexOf(k)>=0&&!schlaeft(k))stelleHin(k,'sitzen')})}
+function abbau(){var A=Z.auf;if(!A||A.weg)return;A.weg=true;haendeRuhen(false);if(A.gast)GA.fertig();if(A.medicus&&DOK)DOK.geh();szeneWeg(Z.ph==='bogen');if(Z.ph!=='bogen')werkzeug(null);stumm();['G','D'].forEach(function(k){if(A.band.indexOf(k)>=0&&!schlaeft(k))stelleHin(k,'sitzen')})}
 // Vorher schon wählen und rechnen lassen, damit niemand minutenlang stimmt
 function vorbereiten(wunsch){VOR=auftritt(null,wunsch)||null;if(VOR&&VOR.auf.werkzeug&&root.L4BARDEHAENDE)root.L4BARDEHAENDE.lade(werkzeugVon(VOR.auf));if(!VOR||VOR.auf.band.join()==='T'&&!wunsch||!stimme())return null;var v=VOR;return skript('gesang.js','AT3GESANG').then(function(G){if(v===VOR&&G&&G.ein(spiel().ton()))return G.bereite(v.lied,seed())}).catch(function(){})}
 // Für den Lieder-Editor (editor.html): genau dieses Lied, dieselbe Regie. o = {ab: Zeile, sofort: ohne langes Stimmen, verschlafen: Dormius darf Einsätze verpassen, zu: {G: -1}} (Nebenrollen wie in nebenrollen). false = noch nicht geladen. Danach schweig(), sonst singt er nach der Pause selbst weiter
@@ -240,7 +247,7 @@ function bereitmachen(A){var W=root.L4BARDETRIO.texte(),spricht=false;stumm();A.
 // Der Zweite stimmt erst, wenn er wach ist, und greift erst dann nach dem neuen Instrument (im Schlaf sähe das falsch aus)
 function nachstimmen(){var A=Z.auf,k=A&&A.band[A.band.length-1];if(!A||Z.gestimmt)return;Z.gestimmt=1;werkzeug(A);if(A.band.length<2||A.werkzeug)return;figur(k).haltung('spielen',1100);if(stimme()&&root.AT3GESANG&&root.AT3GESANG.ton)root.AT3GESANG.ton('stimmen-'+k,.5)}
 function anfangen(t){var G=root.AT3GESANG;Z.zeile=-2;Z.nr=0;LAUT=-1;Z.zu=0;Z.hieb={T:0,G:0,D:0};Z.ruht={T:t,G:t,D:t};Z.ton=!!(Z.bereit&&Z.bereit.ok&&stimme()&&G);if(Z.ton){lautstellen();Z.ton=G.spiele(Z.ab)}Z.bereit=null;
- Z.start=t-(Z.ab?Z.P.z[Z.ab].ab-4*Z.P.s:0);if(Z.auf&&!Z.gestimmt)werkzeug(Z.auf);phase('singen',t);Z.nurT=!!(Z.ton&&G.zustand().nurTullius);if(Z.auf)aufstellen(-1);else B.haltung('singen',0);M.lieder++;schleife()}
+ Z.start=t-(Z.ab?Z.P.z[Z.ab].ab-4*Z.P.s:0);if(Z.auf&&!Z.gestimmt)werkzeug(Z.auf);phase('singen',t);if(Z.auf)haendeRuhen(leer(Z.lied));Z.nurT=!!(Z.ton&&G.zustand().nurTullius);if(Z.auf)aufstellen(-1);else B.haltung('singen',0);M.lieder++;schleife()}
 function lautstellen(){var v=lautJetzt();if(Math.abs(v-LAUT)>.02){LAUT=v;root.AT3GESANG.laut(v)}}
 function stand(t){return Z.ton?root.AT3GESANG.lage():stelle(Z.P,t-Z.start)}
 function zeige(t,l){var z=Z.lied.zeilen[l.zeile];if(!z||karteAuf())return;var ms=Z.ton?z.takte*2800:Math.max(400,(NACH[Z.lied.id]?Z.P.z[l.zeile].ab+8*Z.P.s:Z.P.z[l.zeile].bis)-(t-Z.start));redet(Z.auf?werJetzt(l.zeile):['T'],z.text,ms+250);Z.offen=true}
@@ -309,7 +316,7 @@ root.AT3AUFTRITT={
  gastNeu:function(){var t=jetzt();VOR=null;EILIG=5;if(ZK)ZK.still();if(NAECHST!=null&&(Z.ph==='pause'||Z.ph==='meckern'))NAECHST=t+GASTRUHE},      // so lange braucht sein erster Satz
  schweig:function(){if(ZK)ZK.still();STUMM=heute();DOCH=null;if(Z.ph!=='pause')unterbrich(jetzt());REST=null;VOR=null;return true},
  lieder:function(){return(DAT&&DAT.L||[]).slice().sort(function(a,b){return b.nr-a.nr}).map(function(m){return{nr:m.nr,tag:m.tag,art:m.art,lied:GEDICHT[m.id]||null,mal:MAL_[m.id]||0,wer:BAND[m.id]||null}})},
- zustand:function(){return{phase:Z.ph,grund:M.grund,ton:Z.ton,naechst:NAECHST==null?null:NAECHST-jetzt(),meldung:Z.m,titel:Z.lied&&Z.lied.titel,mess:M,bd1:!!DAT,geladen:DA===2,rest:REST&&REST.zeile,auf:Z.auf,trio:!!REP,zahl:ZAHL.slice(),eigene:EIGENE.slice()}},
+ zustand:function(){return{phase:Z.ph,grund:M.grund,ton:Z.ton,naechst:NAECHST==null?null:NAECHST-jetzt(),meldung:Z.m,titel:Z.lied&&Z.lied.titel,mess:M,bd1:!!DAT,geladen:DA===2,rest:REST&&REST.zeile,auf:Z.auf,trio:!!REP,zahl:ZAHL.slice(),eigene:EIGENE.slice(),ezahl:EZAHL.slice()}},
  _zeit:function(t){ZEIT=t;if(t!=null){takt(t);schritt(t)}return ZEIT},_daten:nimm,_bald:function(){NAECHST=jetzt()},_vergiss:function(){REST=null;VOR=null},_vor:function(P){var p=vorbereiten(P);return Promise.resolve(p).then(function(){return VOR&&{lied:VOR.lied,auf:VOR.auf}})},      // P = {m} oder {eigen:true, id}, dazu n: nächster Auftritt für Tests und Video
  _hund:function(){var t=jetzt();if(Z.ph!=='pause')unterbrich(t);REST=null;return hundDran(t,true)},      // sofort, für Tests und Video
  _rein:REIN,_ende:function(){clearInterval(UHR)}};

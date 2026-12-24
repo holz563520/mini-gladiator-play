@@ -12,13 +12,13 @@
 // meldung.art: jeder Kampf hat sieg 0|1|2. Ereignisse (sieg null): gefallen, waffenname, rekrut, annaehen, kopfverkauf, hahn, verkauf, kasse, leer; ähnliche Wörter siehe ART. Unbekannt → neutrales Lied mit Warnung.
 (function(root){
 'use strict';
-var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,BPM=100,MAXTAKTE=14;
+var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,ZEILEN={},BPM=100,MAXTAKTE=14;
 var GRUPPE={short:'schwert',gladius:'schwert',long:'schwert',greatsword:'schwert',dagger:'dolch',axe:'axt',doubleaxe:'axt',throwaxe:'axt',club:'wucht',mace:'wucht',hammer:'wucht',spear:'stange',trident:'stange',halberd:'stange',javelin:'stange',bow:'schuss',crossbow:'schuss',net:'netz','':'faust'};
 var WORT={club:'club',mace:'mace',hammer:'maul'};
 var WERT={geteilt:100,kopf:90,kehle:80,schaedel:70,kill:60,verblutet:50,glied:40,umgehauen:10};
 var ART=[['hahn',/hahn|rooster/],['gefallen',/gefallen|toter|fallen|^tot$/],['waffenname',/waffe(?!n?(stand|verk))|named?.*weapon/],['annaehen',/ann(ä|ae)h|naht|sewn/],['kopfverkauf',/kopf.*verk|koepfe|head.*s(ale|old)/],['verkauf',/verkauf|stand|sale/],['rekrut',/rekrut|neuer|gladiator|recruit/],['kasse',/kasse|leergold|broke/],['leer',/leer|nichts|langeweile|wetter|ruhe/]];
 function aus(){return /[?&]bd2?=0(?![0-9])/.test(root.location&&root.location.search||'')}
-function texte(t){if(!t||!t.paare||!t.silben)throw new Error('barde-lieder-en.json passt nicht');TX=t;return t}
+function texte(t){if(!t||!t.paare||!t.silben)throw new Error('barde-lieder-en.json passt nicht');TX=t;ZEILEN={};return t}
 function lade(basis){if(TX)return Promise.resolve(TX);return LADT||(LADT=fetch((basis||'')+'sprache/barde-lieder-en.json').then(function(r){if(!r.ok)throw new Error('barde-lieder-en.json: '+r.status);return r.json()}).then(texte).catch(function(e){LADT=null;throw e}))}
 function daten(){if(!TX&&NODE)texte(require('../sprache/barde-lieder-en.json'));if(!TX)throw new Error('AT3DICHTER: erst texte() oder lade()');return TX}
 
@@ -110,7 +110,9 @@ function lied(m,seed,alt){
   if(/\b(he|his|him)\b/i.test(q)&&S.length){var wa=weiblich(a),wb=weiblich(b);if(wa||wb){var beide=/\$[AB]/.test(q)?/\$A/.test(q)&&/\$B/.test(q):true;      // Taten nennen immer beide Beteiligten
     if(beide&&a&&b&&wa!==wb)return null;if(beide?(wa||!a)&&(wb||!b):/\$A/.test(q)?wa:wb)p=[p[0],p[1],er(p[2]),er(p[3])]}}
   var z=[zeile(p[2],teil,reim),zeile(p[3],teil,reim)];return{id:p[0],z:z,t:z[0].takte+z[1].takte,bed:bed,namen:S.length}}
+ // Zeilen ohne Namen sind immer gleich: einmal zerlegt gemerkt (BD9), nimm() macht aus der gewählten eine eigene Kopie
  function zeile(v,teil,reim){
+  var m=ZEILEN[v];if(m)return{text:m.text,silben:m.silben,schlag:m.schlag,teil:teil,reim:reim,takte:m.takte,betont:m.betont,gesungen:m.gesungen,teilung:m.teilung};
   var silben=[],schlag=[],betont=[],gesungen=[],teilung=[],pos=0,takt=0;
   (v.match(/\$[A-Z]|[A-Za-z']+/g)||[]).forEach(function(w){
    var t,name=null;if(w[0]==='$'){name=slots[w[1]];t=w[1]==='W'?[name]:silbenVon(name).t}else{var d=TX.silben[w.toLowerCase()];t=d?d.split('-'):[w]}
@@ -122,7 +124,7 @@ function lied(m,seed,alt){
     silben.push(kl[i]);schlag.push(pos);betont.push(be);pos++;if(!name)takt++});
    if(name)takt+=2});
   var text=v.replace(/\$([A-Z])/g,function(x,k){return slots[k]});
-  return{text:text,silben:silben,schlag:schlag,teil:teil,reim:reim,takte:Math.max(2,Math.ceil(pos/4)),betont:betont,gesungen:gesungen.join(' '),teilung:teilung.join(' ')}}
+  var z={text:text,silben:silben,schlag:schlag,teil:teil,reim:reim,takte:Math.max(2,Math.ceil(pos/4)),betont:betont,gesungen:gesungen.join(' '),teilung:teilung.join(' ')};if(v.indexOf('$')<0)ZEILEN[v]=z;return z}
  function ende(z){return z.gesungen.split(' ').pop()}
  function waehle(L,teil,reim,max,vorzug){
   var K=(L||[]).map(function(p){return bau(p,teil,reim)}).filter(function(k){return k&&k.t<=max&&benutzt.indexOf(k.id)<0});
@@ -134,7 +136,7 @@ function lied(m,seed,alt){
  // Listen der Reihe nach: die erste mit einem frischen Paar gewinnt, sonst das älteste überhaupt
  function aus_(listen,teil,reim,max){var best=null;for(var i=0;i<listen.length;i++){var e=waehle(listen[i][0],teil,reim,max,listen[i][1]);if(!e)continue;if(e.alt<0){best=e;break}if(!best||e.alt<best.alt)best=e}
   return best&&best.k}
- function nimm(k){if(!k)return;benutzt.push(k.id);takte+=k.t;enden[ende(k.z[0])]=enden[ende(k.z[1])]=1;return k}
+ function nimm(k){if(!k)return;k.z=k.z.map(function(z){var y={},q;for(q in z)y[q]=Array.isArray(z[q])?z[q].slice():z[q];return y});benutzt.push(k.id);takte+=k.t;enden[ende(k.z[0])]=enden[ende(k.z[1])]=1;return k}
  function istLage(k){return k.bed.some(function(x){return lage.indexOf(x)>=0})}
  function mitNamen(k){return k.namen>0}
 

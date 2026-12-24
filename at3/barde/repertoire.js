@@ -1,7 +1,7 @@
 // WAS DIE DATEI TUT: Das eigene Liederbuch der Skeleton Crew (AT3 Schritt BD10, BARDE_FAHRPLAN.md): fertige Lieder über Lanista, Freiheit, Hunger, Schlaf und den Pfahl, verteilt auf T (Tullius), G (Gluttonius), D (Dormius). Reine Rechnung, auch in Node.
 // lied(id, seed, lage?) → wie AT3DICHTER.lied, dazu id, thema, ernst und je Zeile wer:['T','G','D'], art:'solo'|'ruf'|'zusammen' (ruf = antwortet dem Sänger davor). Nur mit lage kommt manchmal ein Einschub dazu, seine Kennung steht in paare. Unbekannte id → null.
 // waehle(lage, seed) → id oder null. lage = {gold, serie, gefallen, abend, zuletzt:[id, das neueste am Ende]}, alles freiwillig: was fehlt, wird nicht behauptet. Fremde Kennungen in zuletzt zählen nicht mit.
-//   Die letzten fünf verschiedenen eigenen Lieder sind gesperrt, länger nicht gesungene kommen eher. Freiwillig dazu: sk (Totenköpfe des letzten Kampfs), rekrut, frau (die Gefallene ist eine Frau), paare ([zuletzt gesungene Einschübe]), stimmen: 1|2|3 (Besetzung, wenn eine frei ist).
+//   Die letzten fünf verschiedenen eigenen Lieder sind gesperrt, länger nicht gesungene kommen eher. Freiwillig dazu: sk (Totenköpfe des letzten Kampfs), rekrut, frau (die Gefallene ist eine Frau), paare ([zuletzt gesungene Einschübe]), stimmen: 1|2|3 (Besetzung, wenn eine frei ist). BD9: ruhe (so viele der letzten eigenen Lieder sind gesperrt statt SPERRE), bunt (seltene Lieder zählen immer und halb so viel wie gewöhnliche, sonst kämen sie zu dritt kaum dran; Abendlieder am Abend deutlich zuerst), ohne ([id], die nicht drankommen).
 // besetze(lied, wer) → Kopie mit wer und art; wer = 'TGD' oder ['T','G']. Kampflied: Strophe der Erste (Tullius, wenn er dabei ist), zweite Strophe mit Zwischenruf der anderen, Refrain gemeinsam. Eigenes Lied: Zeilen eines Fehlenden (schläft) übernimmt der Erste. Der Wortlaut ändert sich nie.
 // kampfshanty(lied, meldung, seed, immer?) → Shanty über genau diesen Kampf oder null. lied = AT3DICHTER.lied(meldung, …): seine vier Tatsachenzeilen bleiben Wort für Wort (Tullius ruft, die anderen antworten), dazu Seemannsgarn und Refrain zu dritt.
 //   Ohne immer nur bei etwa jedem fünften Kampf, sonst null; nie bei Trauerliedern (eigener Toter im Mittelpunkt) und Ereignissen ohne Kampf. Sieg und Unentschieden flott (seemann), Niederlage betrunken (seemann-blau). Gleicher Seed, gleiche Meldung, gleiches Lied.
@@ -86,16 +86,16 @@ function lied(id,seed,lage){
 
 function waehle(lage,seed){
  if(aus())return null;daten();lage=lage||{};
- var f=flaggen(lage),alt=(Array.isArray(lage.zuletzt)?lage.zuletzt:[]).filter(finde),gesperrt=[],i;
- for(i=alt.length-1;i>=0&&gesperrt.length<SPERRE;i--)if(gesperrt.indexOf(alt[i])<0)gesperrt.push(alt[i]);
+ var f=flaggen(lage),alt=(Array.isArray(lage.zuletzt)?lage.zuletzt:[]).filter(finde),gesperrt=[],i,sperre=lage.ruhe>0?lage.ruhe:SPERRE;
+ for(i=alt.length-1;i>=0&&gesperrt.length<sperre;i--)if(gesperrt.indexOf(alt[i])<0)gesperrt.push(alt[i]);
  var n=+lage.stimmen,F=!n||n===3?TX.lieder.filter(function(l){return l.frei&&!l.ereignis&&da(l)&&gilt(l.bed,f)}):[];
  if(F.length&&!alt.some(function(id){return finde(id).frei})&&wuerfel(String(seed)+'|frei|'+alt.slice(-12).join())(SELTEN)===0)return F[wuerfel(String(seed)+'|welches')(F.length)].id;
- var rar=wuerfel(String(seed)+'|selten')(3)===0,L=TX.lieder.filter(function(l){return !l.frei&&!l.ereignis&&(rar||!(l.selten>1))&&da(l)&&gilt(l.bed,f)&&gesperrt.indexOf(l.id)<0}),B=n?L.filter(function(l){return saenger(l).length===n}):[];
+ var rar=!!lage.bunt||wuerfel(String(seed)+'|selten')(3)===0,L=TX.lieder.filter(function(l){return !l.frei&&!l.ereignis&&(rar||!(l.selten>1))&&da(l)&&gilt(l.bed,f)&&gesperrt.indexOf(l.id)<0&&!(lage.ohne&&lage.ohne.indexOf(l.id)>=0)}),B=n?L.filter(function(l){return saenger(l).length===n}):[];
  if(B.length)L=B;if(!L.length)return null;
  var summe=0,G=L.map(function(l){var g=4;
   if(f.leer||f.pech||f.reich)g+=l.thema==='lanista'?4:0;if(f.leer&&l.thema==='hunger')g+=4;
   if(f.gefallen)g+=l.ernst?10:0;if(f.abend)g+=/abend/.test(l.bed||'')?8:l.thema==='schlaf'||l.melodie==='wiege'?3:0;
-  if(einschuebe(l,f).length)g+=2;if(alt.indexOf(l.id)>=0)g=Math.ceil(g/4);if(l.selten)g=l.satz&&f.abend&&/abend/.test(l.bed||'')?4:1;summe+=g;return g});
+  if(einschuebe(l,f).length)g+=2;if(alt.indexOf(l.id)>=0)g=Math.ceil(g/4);if(lage.bunt&&f.abend&&/(^| )abend/.test(l.bed||''))g=24;else if(l.selten)g=l.satz&&f.abend&&/abend/.test(l.bed||'')?4:lage.bunt?(alt.indexOf(l.id)>=0?1:2):1;summe+=g;return g});
  var w=wuerfel(String(seed)+'|'+alt.slice(-12).join())(summe);for(i=0;w>=G[i];i++)w-=G[i];return L[i].id}
 
 function besetze(l,wer){

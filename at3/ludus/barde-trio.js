@@ -105,7 +105,8 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  this.gesicht=function(){var p=(SB_||HA||DATEN[wer]).p[bildNr()];return{x:ort.x+p.mund[0],y:ort.y+p.mund[1]-3}};
  this.haltung=function(n,d,art){if(!DAUER.hasOwnProperty(n))return false;AUSSEN=jetzt();if(RISS){RN=n;RD=d||0;RA=art;return true}setze(n,d,art);return true};
  this.mund=function(v){if(RISS)return;AUSSEN=MT=jetzt();MUND=Math.max(0,Math.min(1,+v||0))};
- this.schlag=function(s){if(RISS)return;var t=jetzt(),a=t-ST;AUSSEN=t;if(a>220&&a<1600)SA=a;ST=t;HAND^=1;if(Z.n==='spielen'||Z.n==='singen')STOSS=Math.max(STOSS,vorn?.25*(s==null?.6:Math.max(0,Math.min(1,+s||0))):0)};
+ var RUHIG=false;this.ruhig=function(an){RUHIG=!!an};      // BD9: Lied ohne Instrumente, die Hände ruhen
+ this.schlag=function(s){if(RISS||RUHIG)return;var t=jetzt(),a=t-ST;AUSSEN=t;if(a>220&&a<1600)SA=a;ST=t;HAND^=1;if(Z.n==='spielen'||Z.n==='singen')STOSS=Math.max(STOSS,vorn?.25*(s==null?.6:Math.max(0,Math.min(1,+s||0))):0)};
  function spruch(k){var L=TX&&TX[wer][k];if(!L||!L.length)return'';var i=Math.floor(zf()*(L.length-1));if(LETZT[k]!=null&&i>=LETZT[k])i++;LETZT[k]=i;return L[i]}
  function wo(){return vorn?{x:ort.x+5,y:ort.y-40}:{x:ort.x,y:ort.y-64}}      // die Blase von G geht nach rechts über das Zelt, sonst verdeckt sie die Gesichter der beiden anderen
  function sage(s,ms,o){if(!s||!L4.zeige)return false;var t=jetzt();SPRICHT=t+ms*.8;REDET=t+ms;return L4.zeige(wo(),s,{ms:ms,breit:o&&o.breit||(vorn?88:128),bei:o&&o.bei||(vorn?.1:.5)})}
@@ -113,11 +114,11 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  this.tippen=function(){var n=Z.n==='schlafen'?'schlafen':'sitzen';sage(spruch(n),3200);return true};      // BD14 ersetzt das durch die Karte
  // Zeitvertreib, nur wenn sie niemand führt: gut die Hälfte der Zeit schläft er
  function selbst(t){if(t-AUSSEN<60000){NAECHST=0;return}if(!NAECHST||NAECHST<t-20000){NAECHST=t+(vorn?6000:3000)+zf()*9000;return}if(t<NAECHST||Z.d)return;var still=t<REDET||tulliusSingt(),n=Z.n;
-  NAECHST=t+15000+zf()*22000;if(nacht()){if(n!=='schlafen')setze('schlafen');else if(!still&&zf()<.4)sage(spruch('schlafen'),3200);return}
+  NAECHST=t+15000+zf()*22000;if(nacht()){if(n!=='schlafen')setze('schlafen');else if(!still&&zf()<.2)sage(spruch('schlafen'),3200);return}
   if(n==='schlafen'){if(zf()<.4){setze('wecken');if(!still)sage(spruch('wecken'),2800)}else if(!still&&zf()<.4)sage(spruch('schlafen'),3000);return}
   if(zf()<.62){setze('schlafen');return}if(!still){if(zf()<.5){setze('meckern');sage(spruch('meckern'),4000)}else sage(spruch('sitzen'),3400)}}
  function mundJetzt(t,n){if(t-MT<700)return MUND;if(n==='singen')return[.9,.3,.7,0,.8,.4,0,.6][Math.floor(t/150)%8];if(t<SPRICHT)return[.7,0,.4,.8,0,.5][Math.floor(t/120)%6];return 0}
- function schlagJetzt(t){var a=t-ST,h=HAND,p=SA;if(a>2200){p=600;a=(t-TAKT)%600;h=Math.floor((t-TAKT)/600)&1}return a<Math.min(170,p*.4)?h*2+1:(h^1)*2}      // getroffen, dann holt die andere Hand aus
+ function schlagJetzt(t){if(RUHIG)return 0;var a=t-ST,h=HAND,p=SA;if(a>2200){p=600;a=(t-TAKT)%600;h=Math.floor((t-TAKT)/600)&1}return a<Math.min(170,p*.4)?h*2+1:(h^1)*2}      // getroffen, dann holt die andere Hand aus
  this.szene=function(f){SZENE=f||null;SB_=null};      // Lied mit eigener Szene (barde-vogel.js): f(E, Mundbild) setzt E und gibt es zurück oder null, siehe barde.js. Mit eigenem Bogen (barde-bowlblues.js, barde-sausagetango.js) gibt f ihn zurück: {bogen, col, p, …}, dazu dx, dy (steht neben seinem Platz) und boden (so viel tiefer liegt die Kette an seinem Fuß)
  this.haende=function(h){HA=h||null;SART=-1};      // BD20: Bogen mit dem neuen Instrument, null = gewohnt
  function bildNr(){var k=(SB_||HA||DATEN).col[E[0]];return k[0]+Math.min(k[1]-1,E[1])}

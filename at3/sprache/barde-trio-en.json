@@ -9,24 +9,37 @@
    "The kettle was full once. I heard it from the kettle.",
    "I was a royal taster. Nobody was ever poisoned. Tragic.",
    "That is mud. We agreed it is mud.",
-   "The flies are with the band. They do the high notes."
+   "The flies are with the band. They do the high notes.",
+   "I named the kettle. Then I got hungry and forgot the name.",
+   "If you see a cook, tell him I am still waiting. Since spring.",
+   "I can smell five kitchens from here. I know them by name."
   ],
   "meckern": [
    "I lost my shirt at dice. Then my trousers. The barrel I won.",
    "They call it a drum. I call it a broken promise with a lid.",
    "The ox gets seconds. I got a spoon. Two spoons. No soup.",
    "Tullius sings of glory. Nobody sings of gravy.",
-   "One bean soup in a month, and it did not even stay."
+   "One bean soup in a month, and it did not even stay.",
+   "The mice bring their own food now. They feel sorry for me.",
+   "Second Helping, they call it. There was never a first.",
+   "My spoons are worn out from drumming. From drumming!"
   ],
   "schlafen": [
    "Zzz... with butter... zzz...",
    "Just one more potato... no, the big one...",
-   "Mmm... the drum tastes of tent..."
+   "Mmm... the drum tastes of tent...",
+   "Zzz... pass the... pass all of it...",
+   "No, waiter... leave the pot...",
+   "Zzz... dumplings... so many... zzz..."
   ],
   "wecken": [
    "Is it soup?",
    "Who said ham?",
-   "I was chewing! Why did you wake me?"
+   "I was chewing! Why did you wake me?",
+   "Did I miss a meal? I dreamt I did not.",
+   "Is it my turn? Is it my turn to eat?",
+   "Who moved my spoon?",
+   "I am up. Where is the smell coming from?"
   ],
   "karte": {
    "nahText": "Talk to Gluttonius",
@@ -77,23 +90,36 @@
    "I am not tired. I am rehearsing.",
    "Nice pole. Good back. Best bed I ever stood in.",
    "Somebody should tell me how I got here. Gently.",
-   "My chain is so shiny. I must have been very still."
+   "My chain is so shiny. I must have been very still.",
+   "Wake me if something happens. Something small.",
+   "I counted sheep. They were chained as well. We nodded.",
+   "This blanket has more holes than blanket. I use the holes."
   ],
   "meckern": [
    "I sleep upwind of the drummer. It took planning.",
    "Every verse is one verse too long for my eyelids.",
    "If I am a prisoner, why is it so loud in here?",
-   "The drum again. I had almost reached the sea."
+   "The drum again. I had almost reached the sea.",
+   "Clapping. Such a violent way to say good night.",
+   "I was asleep first. The song came later.",
+   "They keep singing about dawn. I have never seen it."
   ],
   "schlafen": [
    "Zzz... past the hill... zzz...",
    "The gate is open... mind the step...",
-   "Five more years, please..."
+   "Five more years, please...",
+   "Zzz... not the bell... not the bell...",
+   "Zzz... just the chorus... then the hill...",
+   "The sea... somebody turn it down..."
   ],
   "wecken": [
    "Are we free? No? Good night.",
    "I was winning.",
-   "Is it the chorus? Was it the chorus?"
+   "Is it the chorus? Was it the chorus?",
+   "Oh. Here again.",
+   "I was only resting my ears.",
+   "Which century is it?",
+   "I heard my name. Or a yawn. They are close."
   ],
   "karte": {
    "nahText": "Talk to Dormius",
@@ -201,6 +227,49 @@
   {"b": "schlaf:D", "z": [["T", "He sleeps like a king."], ["G", "Kings get breakfast."], ["D", "Zzz... two eggs..."], ["G", "He is doing it on purpose!"]]},
   {"b": "schlaf:D", "z": [["G", "I could eat his cap."], ["T", "It is wool."], ["G", "I have had wool."], ["D", "Zzz... not the bobble..."]]},
   {"b": "schlaf:G", "z": [["T", "Peace. The drum is asleep."], ["G", "Zzz... more gravy..."], ["D", "Even his dreams have crumbs."]]},
-  {"b": "schlaf:G", "z": [["D", "He chews in his sleep."], ["T", "On what?"], ["G", "Zzz... tent..."], ["T", "That was our drum skin."]]}
+  {"b": "schlaf:G", "z": [["D", "He chews in his sleep."], ["T", "On what?"], ["G", "Zzz... tent..."], ["T", "That was our drum skin."]]},
+  {"z": [["G", "What do rich people eat?"], ["T", "Whatever they want."], ["G", "I also eat that. I just never get it."]]},
+  {"z": [["T", "Name something that rhymes with chain."], ["D", "Again."], ["T", "Not quite."], ["D", "Again, tomorrow."]]},
+  {"z": [["D", "Did I sing well?"], ["T", "You were asleep."], ["D", "So nobody complained."]]},
+  {"z": [["G", "The pole smells of pine today."], ["T", "Do not lick it."], ["G", "Too late. It is oak."]]},
+  {"z": [["T", "I once played for three kings."], ["G", "Together?"], ["T", "One after the other. They did not last."]]},
+  {"z": [["D", "What is the song about?"], ["T", "Glory."], ["D", "And after that?"], ["T", "The bill."]]},
+  {"z": [["G", "If I sold my hat, what would I get?"], ["T", "Cold."], ["G", "And a sandwich?"]]},
+  {"z": [["T", "The audience was moved."], ["D", "They moved away."], ["T", "That counts."]]},
+  {"z": [["D", "I had the strangest dream. We had shoes."], ["G", "What did they taste like?"]]},
+  {"z": [["T", "Do you two even read the lyrics?"], ["G", "I read mine. Then I ate it."]]},
+  {"z": [["G", "Tullius, what is an encore?"], ["T", "A second helping."], ["G", "You mean it exists?"]]},
+  {"z": [["D", "How far does the chain reach?"], ["T", "To the helmet."], ["D", "And the pillow?"]]},
+  {"z": [["T", "History will judge us."], ["G", "Will history bring snacks?"]]},
+  {"z": [["G", "My flies had children."], ["T", "How do you know?"], ["G", "The high notes got better."]]},
+  {"z": [["D", "Tell me when it is over."], ["T", "The song?"], ["D", "Anything."]]},
+  {"z": [["T", "A true artist suffers."], ["D", "Could he suffer in a whisper?"]]},
+  {"z": [["G", "I am thinking of a word. It begins with B."], ["T", "Beauty."], ["G", "Bacon."]]},
+  {"z": [["T", "We should rehearse."], ["D", "We are rehearsing. This is the quiet part."]]},
+  {"z": [["D", "Is that the moon?"], ["T", "That is a cheese. On a cart."], ["G", "Where? WHERE?"]]},
+  {"z": [["G", "What would you do with a gold coin?"], ["T", "Buy a string."], ["G", "Buy a cow. Eat the change."]]},
+  {"z": [["T", "You drummed four beats too many."], ["G", "They were on special offer."]]},
+  {"z": [["D", "Who is that on the sign?"], ["T", "Us."], ["D", "We look tired."]]},
+  {"z": [["T", "I need silence to compose."], ["G", "I need compost to... no. Wait. Compote."]]},
+  {"z": [["G", "They say hunger is the best cook."], ["T", "And?"], ["G", "He burns everything."]]},
+  {"z": [["D", "I found a hole in my blanket."], ["T", "There are twelve."], ["D", "This one is new. I like him."]]},
+  {"z": [["T", "What is our motto?"], ["G", "Is it lunch?"], ["T", "It is art."], ["G", "Art, then lunch."]]},
+  {"z": [["D", "If I snore in tune, is it music?"], ["T", "It is an improvement."]]},
+  {"z": [["G", "Did a lady just smile at me?"], ["T", "She smelled you. That was wincing."]]},
+  {"z": [["T", "My name will live forever."], ["D", "Then it will be very tired."]]},
+  {"z": [["G", "Is there soup in your songs?"], ["T", "Never."], ["G", "That is what is wrong with them."]]},
+  {"z": [["D", "Someone left the sun on."], ["T", "It does that. Every day."], ["D", "So wasteful."]]},
+  {"z": [["T", "Smile, there is a customer."], ["G", "I am smiling."], ["T", "With your mouth closed."]]},
+  {"z": [["G", "I would share my last bread with you."], ["T", "You have bread?"], ["G", "No. That is why I would."]]},
+  {"z": [["D", "What comes after the last verse?"], ["T", "The first one."], ["D", "I walked into that."]]},
+  {"b": "leer", "z": [["T", "How is the helmet?"], ["G", "Same as me."], ["T", "Empty?"], ["G", "And dented."]]},
+  {"b": "leer", "z": [["D", "Someone dropped something in the pot!"], ["T", "A leaf."], ["D", "Whose leaf?"]]},
+  {"b": "voll", "z": [["G", "The helmet jingles."], ["T", "Do not shake it."], ["G", "It started it."]]},
+  {"b": "voll", "z": [["D", "Are we rich?"], ["T", "The Lanista is."], ["D", "Tell him congratulations. Quietly."]]},
+  {"b": "tot", "z": [["G", "One bed is empty tonight."], ["T", "It was one of ours."], ["G", "I will drum softly today."]]},
+  {"b": "tot", "z": [["T", "One of ours owed me a drink. Now this."], ["D", "Do not wake the dead over wine."]]},
+  {"b": "schlaf:D", "z": [["G", "Shall I wake him?"], ["T", "Why?"], ["G", "I am lonely."], ["D", "Zzz... I am not..."]]},
+  {"b": "schlaf:D", "z": [["T", "Dormius! The gate is open!"], ["D", "Zzz... close it... there is a draft..."]]},
+  {"b": "schlaf:G", "z": [["T", "Say something nice while he sleeps."], ["D", "He is quiet."], ["G", "Zzz... quiche..."]]}
  ]
 }

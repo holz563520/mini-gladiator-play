@@ -42,7 +42,12 @@
  ["si38","rache","They had won the time before.","Now we came and closed the door."],
  ["si39","serie","Won again! I have run dry.","Losing rhymes much better. Try."],
  ["si40","serie","One more win, and one more song.","Boys, this cannot last for long."],
- ["si41","leicht","We have beaten someone weak.","Let us brag for half a week."]
+ ["si41","leicht","We have beaten someone weak.","Let us brag for half a week."],
+ ["si42","","We have won, and here's the proof:","Someone's hat is on the roof."],
+ ["si43","","We have won. Now kiss the cook.","He is why the others shook."],
+ ["si44","","Ring the bells and wake the town!","We have won. Now please sit down."],
+ ["si45","","We have won. I checked it twice.","Once for truth, and once for price."],
+ ["si46","","Raise a cup for those who won.","Then go home. The wine is done."]
 ],
 "niederlage":[
  ["ni01","duell","$A lost and $B won.","I have seen it better done."],
@@ -84,7 +89,12 @@
  ["ni37","rache","We came back to pay our debt.","Now we owe them more, I bet."],
  ["ni38","rache","Beaten once, we came for more.","More we got. It's on the floor."],
  ["ni39","pech","Lost again! I keep one song.","Saves me work. It's not too long."],
- ["ni40","pech","Lost again. I told you so.","Wrote the song three weeks ago."]
+ ["ni40","pech","Lost again. I told you so.","Wrote the song three weeks ago."],
+ ["ni41","","We have lost. The drinks are warm.","Both of these are quite the norm."],
+ ["ni42","","We have lost. I blame the shoes.","Good ones cost. And so we lose."],
+ ["ni43","","We have lost. The crowd was kind:","Only turnips, from behind."],
+ ["ni44","","Do not ask me who has won.","Ask me who can really run."],
+ ["ni45","","We have lost the fight today.","Found it rather hard to stay."]
 ],
 "unentschieden":[
  ["un01","duell","$A drew, and $B too.","Nothing won, and nothing new."],
@@ -97,7 +107,11 @@
  ["un08","","Was it won or was it lost?","Ask the coin that no one tossed."],
  ["un09","","Nothing settled, no one crowned.","Wake me for the second round."],
  ["un10","","Both sides say they won the day.","Both are wrong, I'm glad to say."],
- ["un11","","Two sides fought and none came first.","As for endings, that's the worst."]
+ ["un11","","Two sides fought and none came first.","As for endings, that's the worst."],
+ ["un12","","Neither side can claim the prize.","Both go home with swollen eyes."],
+ ["un13","","All that noise and all that sweat.","No result. I lost my bet."],
+ ["un14","keintot","Half the crowd has gone to bed.","Not a winner. No one dead."],
+ ["un15","","All is even. What a score.","Nobody should ask for more."]
 ],
 "toter":[
  ["to01","","$A died, as heroes do.","He had owed me money, too."],
@@ -219,7 +233,13 @@
  ["gr08","niederlage","Out we marched in rank and file.","Losing took a little while."],
  ["gr09","niederlage","All together, side by side,","We have lost. But how we tried!"],
  ["gr10","niederlage","Teamwork is a lovely word.","Ours looked more like half a herd."],
- ["gr11","unentschieden a3","$A and the others drew.","So did those they hit. Who knew?"]
+ ["gr11","unentschieden a3","$A and the others drew.","So did those they hit. Who knew?"],
+ ["gr12","sieg","Count the helmets, count the men.","We have won it. Count again."],
+ ["gr13","sieg","Some in front and most behind:","We have won, if you don't mind."],
+ ["gr14","sieg","Side by side and back to back,","We have won, and brought a snack."],
+ ["gr15","niederlage","Someone shouted: Follow me!","We have lost. He hit a tree."],
+ ["gr16","niederlage","Strong in number, weak in plan:","We have lost it, man by man."],
+ ["gr17","unentschieden","Crowd met crowd and crowd met wall.","No one won a thing at all."]
 ],
 "tier":[
  ["ti01","sieg","Beast has lost and man has won.","Ask the fleas. They had their fun."],
@@ -230,7 +250,13 @@
  ["ti06","niederlage","We went hunting. So did they.","They were better, shame to say."],
  ["ti07","niederlage","Never pet what you can't name.","Beast has won. And who's to blame?"],
  ["ti08","niederlage A-","Something out there has been fed.","We have lost. Let that be said."],
- ["ti09","unentschieden keintot","Beast and man both walk away.","Neither wants a second day."]
+ ["ti09","unentschieden keintot","Beast and man both walk away.","Neither wants a second day."],
+ ["ti10","sieg","Big old teeth and dreadful breath.","We have won. It smelled like death."],
+ ["ti11","sieg","It had claws and we had none.","Even so, the ludus won."],
+ ["ti12","niederlage","It had claws and we had pride.","We have lost. The pride has died."],
+ ["ti13","niederlage","Something growled and something bit.","We have lost. It would not sit."],
+ ["ti14","unentschieden keintot","Teeth on this side, steel on that.","No one won. The beast just sat."],
+ ["ti15","unentschieden","Fur and sweat and lots of noise.","No one won. Well tried, my boys."]
 ],
 "kommentar":[
  ["ko01","","Every scar will tell a tale.","Most of them are going stale."],
@@ -242,7 +268,19 @@
  ["ko07","","Rules are simple, so they say:","Be the one who walks away."],
  ["ko08","","Fame is like a loaf of bread.","Fresh today, tomorrow dead."],
  ["ko09","","Sand is patient, sand is deep.","What it swallows, it will keep."],
- ["ko10","","Wounds will heal and coins will rust.","Trust the rust. It's all I trust."]
+ ["ko10","","Wounds will heal and coins will rust.","Trust the rust. It's all I trust."],
+ ["ko11","","Shields are heavy, shields are round.","Most of them end on the ground."],
+ ["ko12","","Some men train and some men pray.","Both get hit the same old way."],
+ ["ko13","","Every crowd will want its blood.","Then complain about the mud."],
+ ["ko14","","Bravery is mostly smell.","Ask the laundry. It can tell."],
+ ["ko15","","Talk is cheap and steel is dear.","That is why they keep me here."],
+ ["ko16","","Fight like lions, eat like mice:","That's the job. The view is nice."],
+ ["ko17","","Every man has got a plan.","Then he meets the other man."],
+ ["ko18","","Win or lose, the sand stays hot.","Win or lose, I guard the pot."],
+ ["ko19","","Pain is short and pride is long.","Neither fits inside a song."],
+ ["ko20","","Ask the loser how it went.","Ask the winner what he spent."],
+ ["ko21","","Gods are watching, so they say.","Gods have better things today."],
+ ["ko22","","Luck is blind and so is fate.","Both arrive a little late."]
 ],
 "ereignis":[
  ["er01","waffenname","Weapons now have names, I see.","More than anyone gave me."],
@@ -266,7 +304,29 @@
  ["er19","leer","Turnip soup and turnip bread.","Turnips, turnips, till I'm dead."],
  ["er20","leer","No one fought and no one fell.","I have nothing much to tell."],
  ["er21","leer","Weather: some. And news: there's none.","This has been my song. I'm done."],
- ["er22","leer","Let me sing about my chain,","Link by link, and then again."]
+ ["er22","leer","Let me sing about my chain,","Link by link, and then again."],
+ ["er23","waffenname","Now this weapon has a name.","What it does is just the same."],
+ ["er24","waffenname","Name a weapon, feed a bard.","Guess which one they find too hard."],
+ ["er25","waffenname","Famous weapon, famous grip.","I would settle for a tip."],
+ ["er26","rekrut","$A came and shook a hand.","That was brave. Or badly planned."],
+ ["er27","rekrut","Look at $A, clean and bright.","Look again tomorrow night."],
+ ["er28","rekrut","One more bowl and one more bed.","One more mouth that must be fed."],
+ ["er29","annaehen","What was off is on once more.","Do not ask what it was for."],
+ ["er30","annaehen","Needle, thread and steady hand:","$A has been built as planned."],
+ ["er32","kopfverkauf","Somebody took home a head.","Nice to have, the buyer said."],
+ ["er33","kopfverkauf","One head sold. It smiled a bit.","He had no more use for it."],
+ ["er34","kopfverkauf","Heads for sale! The price is fair.","Some of them still come with hair."],
+ ["er35","hahn","Our brave rooster lost his fight.","Soup is served at eight tonight."],
+ ["er36","hahn","Feathers here and feathers there.","I have feathers in my hair."],
+ ["er37","hahn","Say goodbye to beak and comb.","Someone take the best bits home."],
+ ["er38","verkauf","Good day at the stall, I hear.","Not a coin has wandered here."],
+ ["er39","verkauf","Off it went, and gold came in.","That explains the master's grin."],
+ ["er40","verkauf","Gold for this and gold for that.","Nothing, sadly, for my hat."],
+ ["er41","kasse","Not a coin in all the place.","You should see the master's face."],
+ ["er42","kasse","Shake the chest and hear it sigh.","Even mice have waved goodbye."],
+ ["er43","leer","News today: a fly flew past.","It was news. It went too fast."],
+ ["er44","leer","I have watched the grass all day.","It has grown, I'm proud to say."],
+ ["er45","leer","Nobody was stabbed today.","What a waste of sand, I say."]
 ],
 "refrain":[
  ["re01","","Drop a coin and hear the tale.","Heads next door are all for sale."],
@@ -290,7 +350,17 @@
  ["re19","","Kings have jesters, you have me.","Nothing good was ever free."],
  ["re20","","Fill the helmet, fill it high!","Its last owner had to die."],
  ["re21","","Here's my song, and here's my cup.","Cough up coins, or just cough up."],
- ["re22","","Every fighter I outlive.","Drop a coin. It's good to give."]
+ ["re22","","Every fighter I outlive.","Drop a coin. It's good to give."],
+ ["re23","","Clink goes coin and clank goes chain.","Stand there, even in the rain."],
+ ["re24","","Songs are cheap and chains are free.","Take them all, but leave the key."],
+ ["re25","","Sing it, neighbor! Sing it, friend!","Every song must have an end."],
+ ["re26","","I have sung it, you have heard.","Pay me, or I'll add a third."],
+ ["re27","","Fill the pot, and fill it twice!","Once for us, and once for mice."],
+ ["re28","","Here I stand, and here I stay.","Someone threw the key away."],
+ ["re29","","Tell your mother, tell your aunt:","Come and listen. Leave? We can't."],
+ ["re30","","Hear the truth, and hear it sung.","Truth is easy on the tongue."],
+ ["re31","","Turnip, turnip, bread and ale!","Next week's song is now on sale."],
+ ["re32","","Bring a friend and bring a chair.","Bring some money, if you dare."]
 ]
 },
 "titel":[
@@ -338,8 +408,32 @@
  ["verkauf","Sold!"],
  ["kasse","The Empty Chest"],
  ["leer","Nothing, a Song"],
- ["leer","Turnips"]
+ ["leer","Turnips"],
+ ["sieg","Luck Has a Name"],
+ ["sieg","Told You So"],
+ ["niederlage","Not Our Day"],
+ ["unentschieden","Too Close to Care"],
+ ["toter","Gone Too Cheap"],
+ ["kopf","Off the Top"],
+ ["kehle","A Very Close Shave"],
+ ["schaedel","Food for Thought"],
+ ["geteilt","Two for the Price of One"],
+ ["geteilt","Divided Opinions"],
+ ["verblutet","Running Dry"],
+ ["glied","Something Missing"],
+ ["umgehauen","A Short Nap"],
+ ["gruppe","Elbows Everywhere"],
+ ["tier","Teeth and Regret"],
+ ["waffenname","Named and Feared"],
+ ["rekrut","$A Moves In"],
+ ["rekrut","The New Face"],
+ ["annaehen","Good as Used"],
+ ["kopfverkauf","One Careful Owner"],
+ ["hahn","The Last Crow"],
+ ["verkauf","Everything Must Go"],
+ ["kasse","Moths and Echoes"],
+ ["leer","Slow News Day"]
 ],
-"silben":{"about":"a-BOUT","absent":"AB-sent","afford":"af-FORD","after":"AF-ter","again":"a-GAIN","ago":"a-GO","alas":"a-LAS","almost":"AL-most","alone":"a-LONE","along":"a-LONG","also":"AL-so","always":"AL-ways","among":"a-MONG","angels":"AN-gels","answered":"AN-swered","anyone":"AN-y-one","arrows":"AR-rows","artist":"AR-tist","ashamed":"a-SHAMED","aside":"a-SIDE","away":"a-WAY","axes":"AX-es","banner":"BAN-ner","beaten":"BEAT-en","beating":"BEAT-ing","bedtime":"BED-time","before":"be-FORE","began":"be-GAN","behaved":"be-HAVED","behind":"be-HIND","believed":"be-LIEVED","below":"be-LOW","beneath":"be-NEATH","better":"BET-ter","bigger":"BIG-ger","body":"BOD-y","borrows":"BOR-rows","breakfast":"BREAK-fast","broken":"BRO-ken","bruises":"BRUIS-es","business":"BUS-iness","cannot":"CAN-not","clapping":"CLAP-ping","clever":"CLEV-er","courage":"COU-rage","cover":"COV-er","critics":"CRIT-ics","decide":"de-CIDE","defeat":"de-FEAT","different":"DIF-ferent","display":"dis-PLAY","easy":"EA-sy","elbows":"EL-bows","else's":"ELS-e's","empty":"EM-pty","endings":"END-ings","eternal":"e-TER-nal","even":"EV-en","ever":"EV-er","every":"EV-ery","exits":"EX-its","explain":"ex-PLAIN","explains":"ex-PLAINS","extra":"EX-tra","fighter":"FIGHT-er","final":"FI-nal","flattened":"FLAT-tened","flowers":"FLO-wers","follow":"FOL-low","foolish":"FOO-lish","funny":"FUN-ny","geniuses":"GEN-ius-es","getting":"GET-ting","giving":"GI-ving","gladiators":"GLAD-i-a-tors","glory":"GLO-ry","going":"GO-ing","gravy":"GRA-vy","growing":"GROW-ing","handsome":"HAND-some","happened":"HAP-pened","helmet":"HEL-met","hero":"HE-ro","heroes":"HE-roes","honor":"HON-or","however":"how-EV-er","hunting":"HUN-ting","ignore":"ig-NORE","impressed":"im-PRESSED","inside":"in-SIDE","instead":"in-STEAD","interest":"IN-terest","jesters":"JES-ters","lasting":"LAST-ing","learning":"LEARN-ing","lighter":"LIGHT-er","listed":"LIST-ed","little":"LIT-tle","living":"LIV-ing","longer":"LONG-er","losing":"LO-sing","lovely":"LOVE-ly","marble":"MAR-ble","maybe":"MAY-be","message":"MES-sage","modesty":"MOD-es-ty","money":"MON-ey","morning":"MOR-ning","mostly":"MOST-ly","nature":"NA-ture","neither":"NEI-ther","never":"NEV-er","newest":"NEW-est","nobody":"NO-bod-y","noisy":"NOI-sy","nothing":"NO-thing","only":"ON-ly","open":"O-pen","opened":"O-pened","others":"OTH-ers","outlive":"out-LIVE","over":"O-ver","owner":"OWN-er","patient":"PA-tient","perfect":"PER-fect","plenty":"PLEN-ty","poster":"POST-er","posters":"POST-ers","practice":"PRAC-tice","quickly":"QUICK-ly","quiet":"QUI-et","rather":"RA-ther","rattle":"RAT-tle","remain":"re-MAIN","replied":"re-PLIED","retreat":"re-TREAT","revenge":"re-VENGE","rooster":"ROOS-ter","second":"SE-cond","selling":"SEL-ling","settled":"SET-tled","shallow":"SHAL-low","shorter":"SHOR-ter","simple":"SIM-ple","simply":"SIM-ply","singing":"SING-ing","slightly":"SLIGHT-ly","softly":"SOFT-ly","someone":"SOME-one","someone's":"SOME-one's","something":"SOME-thing","sooner":"SOO-ner","standard":"STAN-dard","standing":"STAND-ing","stories":"STO-ries","story":"STO-ry","surprise":"sur-PRISE","swallows":"SWAL-lows","sweeter":"SWEET-er","sympathize":"SYM-pa-thize","talent":"TA-lent","tasted":"TAST-ed","taxes":"TA-xes","teamwork":"TEAM-work","thicker":"THICK-er","thinly":"THIN-ly","today":"to-DAY","together":"to-GETH-er","tomorrow":"to-MOR-row","tonight":"to-NIGHT","travels":"TRAV-els","turnip":"TUR-nip","turnips":"TUR-nips","ugly":"UG-ly","under":"UN-der","upon":"u-PON","valid":"VAL-id","very":"VER-y","victory":"VIC-to-ry","weapon":"WEAP-on","weapons":"WEAP-ons","weather":"WEATH-er","winners":"WIN-ners","without":"with-OUT","yesterday":"YES-ter-day","ludus":"LUD-us"},
+"silben":{"helmets":"HEL-mets","swollen":"SWOL-len","result":"re-SULT","winner":"WIN-ner","shouted":"SHOUT-ed","number":"NUM-ber","dreadful":"DREAD-ful","heavy":"HEAV-y","complain":"com-PLAIN","bravery":"BRAV-er-y","laundry":"LAUN-dry","lions":"LI-ons","other":"OTH-er","loser":"LOS-er","watching":"WATCH-ing","arrive":"ar-RIVE","famous":"FA-mous","settle":"SET-tle","badly":"BAD-ly","needle":"NEE-dle","steady":"STEAD-y","somebody":"SOME-bod-y","buyer":"BUY-er","feathers":"FEATH-ers","goodbye":"good-BYE","wandered":"WAN-dered","master's":"MAS-ter's","sadly":"SAD-ly","neighbor":"NEIGH-bor","mother":"MOTH-er","listen":"LIS-ten","really":"REAL-ly","about":"a-BOUT","absent":"AB-sent","afford":"af-FORD","after":"AF-ter","again":"a-GAIN","ago":"a-GO","alas":"a-LAS","almost":"AL-most","alone":"a-LONE","along":"a-LONG","also":"AL-so","always":"AL-ways","among":"a-MONG","angels":"AN-gels","answered":"AN-swered","anyone":"AN-y-one","arrows":"AR-rows","artist":"AR-tist","ashamed":"a-SHAMED","aside":"a-SIDE","away":"a-WAY","axes":"AX-es","banner":"BAN-ner","beaten":"BEAT-en","beating":"BEAT-ing","bedtime":"BED-time","before":"be-FORE","began":"be-GAN","behaved":"be-HAVED","behind":"be-HIND","believed":"be-LIEVED","below":"be-LOW","beneath":"be-NEATH","better":"BET-ter","bigger":"BIG-ger","body":"BOD-y","borrows":"BOR-rows","breakfast":"BREAK-fast","broken":"BRO-ken","bruises":"BRUIS-es","business":"BUS-iness","cannot":"CAN-not","clapping":"CLAP-ping","clever":"CLEV-er","courage":"COU-rage","cover":"COV-er","critics":"CRIT-ics","decide":"de-CIDE","defeat":"de-FEAT","different":"DIF-ferent","display":"dis-PLAY","easy":"EA-sy","elbows":"EL-bows","else's":"ELS-e's","empty":"EM-pty","endings":"END-ings","eternal":"e-TER-nal","even":"EV-en","ever":"EV-er","every":"EV-ery","exits":"EX-its","explain":"ex-PLAIN","explains":"ex-PLAINS","extra":"EX-tra","fighter":"FIGHT-er","final":"FI-nal","flattened":"FLAT-tened","flowers":"FLO-wers","follow":"FOL-low","foolish":"FOO-lish","funny":"FUN-ny","geniuses":"GEN-ius-es","getting":"GET-ting","giving":"GI-ving","gladiators":"GLAD-i-a-tors","glory":"GLO-ry","going":"GO-ing","gravy":"GRA-vy","growing":"GROW-ing","handsome":"HAND-some","happened":"HAP-pened","helmet":"HEL-met","hero":"HE-ro","heroes":"HE-roes","honor":"HON-or","however":"how-EV-er","hunting":"HUN-ting","ignore":"ig-NORE","impressed":"im-PRESSED","inside":"in-SIDE","instead":"in-STEAD","interest":"IN-terest","jesters":"JES-ters","lasting":"LAST-ing","learning":"LEARN-ing","lighter":"LIGHT-er","listed":"LIST-ed","little":"LIT-tle","living":"LIV-ing","longer":"LONG-er","losing":"LO-sing","lovely":"LOVE-ly","marble":"MAR-ble","maybe":"MAY-be","message":"MES-sage","modesty":"MOD-es-ty","money":"MON-ey","morning":"MOR-ning","mostly":"MOST-ly","nature":"NA-ture","neither":"NEI-ther","never":"NEV-er","newest":"NEW-est","nobody":"NO-bod-y","noisy":"NOI-sy","nothing":"NO-thing","only":"ON-ly","open":"O-pen","opened":"O-pened","others":"OTH-ers","outlive":"out-LIVE","over":"O-ver","owner":"OWN-er","patient":"PA-tient","perfect":"PER-fect","plenty":"PLEN-ty","poster":"POST-er","posters":"POST-ers","practice":"PRAC-tice","quickly":"QUICK-ly","quiet":"QUI-et","rather":"RA-ther","rattle":"RAT-tle","remain":"re-MAIN","replied":"re-PLIED","retreat":"re-TREAT","revenge":"re-VENGE","rooster":"ROOS-ter","second":"SE-cond","selling":"SEL-ling","settled":"SET-tled","shallow":"SHAL-low","shorter":"SHOR-ter","simple":"SIM-ple","simply":"SIM-ply","singing":"SING-ing","slightly":"SLIGHT-ly","softly":"SOFT-ly","someone":"SOME-one","someone's":"SOME-one's","something":"SOME-thing","sooner":"SOO-ner","standard":"STAN-dard","standing":"STAND-ing","stories":"STO-ries","story":"STO-ry","surprise":"sur-PRISE","swallows":"SWAL-lows","sweeter":"SWEET-er","sympathize":"SYM-pa-thize","talent":"TA-lent","tasted":"TAST-ed","taxes":"TA-xes","teamwork":"TEAM-work","thicker":"THICK-er","thinly":"THIN-ly","today":"to-DAY","together":"to-GETH-er","tomorrow":"to-MOR-row","tonight":"to-NIGHT","travels":"TRAV-els","turnip":"TUR-nip","turnips":"TUR-nips","ugly":"UG-ly","under":"UN-der","upon":"u-PON","valid":"VAL-id","very":"VER-y","victory":"VIC-to-ry","weapon":"WEAP-on","weapons":"WEAP-ons","weather":"WEATH-er","winners":"WIN-ners","without":"with-OUT","yesterday":"YES-ter-day","ludus":"LUD-us"},
 "namen":{"cassius":"CAS-sius","varro":"VAR-ro","drusus":"DRU-sus","titus":"TI-tus","aelius":"AE-lius","brutus":"BRU-tus","crixus":"CRIX-us","marcellus":"mar-CEL-lus","aquila":"a-QUIL-a","felix":"FE-lix","lucius":"LU-cius","gaius":"GAI-us","severus":"se-VE-rus","decimus":"DEC-i-mus","flavius":"FLA-vius","marius":"MA-rius","damon":"DA-mon","atticus":"AT-ti-cus","cato":"CA-to","rufus":"RU-fus","valerius":"va-LE-rius","silvanus":"sil-VA-nus","tiberius":"ti-BE-rius","nero":"NE-ro","dorian":"DO-rian","leontius":"le-ON-tius","aster":"AS-ter","corvinus":"cor-VI-nus","maximus":"MAX-i-mus","trajan":"TRA-jan","varrus":"VAR-rus","corvus":"COR-vus","ferox":"FE-rox","gallus":"GAL-lus","nerva":"NER-va","lupus":"LU-pus","fortis":"FOR-tis","aurelius":"au-RE-lius","macer":"MA-cer","vindex":"VIN-dex","scaeva":"SCAE-va","rutilus":"RU-ti-lus"}
 }

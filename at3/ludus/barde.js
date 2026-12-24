@@ -106,17 +106,18 @@ function grund(){return nacht()?'schlafen':'stehen'}
 function haltung(n,d){if(!DAUER.hasOwnProperty(n))return false;AUSSEN=jetzt();if(RISS){RN=n;RD=d||0;return true}setze(n,d);return true}
 function mund(v){if(RISS)return;AUSSEN=MT=jetzt();MUND=Math.max(0,Math.min(1,+v||0))}
 function klopf(s){var t=jetzt(),a=t-ST;if(a>220&&a<1600)SA=a;ST=t;SK=Math.max(0,Math.min(1,s==null?.6:+s||0));KSTOSS=.5+SK}
-function schlag(s){if(RISS)return;AUSSEN=jetzt();klopf(s)}
+var RUHIG=false;      // BD9: Lied ohne Instrumente, die Hand ruht auf der Laute, die Kette klopft nicht mit
+function schlag(s){if(RISS||RUHIG)return;AUSSEN=jetzt();klopf(s)}
 function spruch(k){var L=TX&&TX[k];if(!L||!L.length)return'';var i=Math.floor(zf()*(L.length-1));if(i>=(spruch[k]==null?L.length:spruch[k]))i++;spruch[k]=i;return L[i]}
 function sage(s,ms,o){if(!s||!L4.zeige)return false;L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},null);SPRICHT=jetzt()+ms*.8;return L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},s,{ms:ms,breit:o&&o.breit||128,bei:o&&o.bei||.72})}
 function blase(s,ms,o){      // o (BD5, freiwillig): {breit, bei}, damit die Blase in einen schmalen Ausschnitt passt
  AUSSEN=jetzt();if(RISS)return false;if(!s){SPRICHT=-1e9;return L4.zeige?L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},null):false}return sage(s,ms||2800,o)}
 // Zeitvertreib, nur wenn ihn niemand führt und man ihn sieht
 function selbst(t){if(t-AUSSEN<60000){NAECHST=0;return}if(!NAECHST||NAECHST<t-20000){NAECHST=t+5000+zf()*8000;return}if(t<NAECHST||Z.d)return;var k;
- if(nacht()){NAECHST=t+25000+zf()*35000;if(Z.n==='schlafen')sage(spruch('schlafen'),3200);return}
+ if(nacht()){NAECHST=t+50000+zf()*50000;if(Z.n==='schlafen')sage(spruch('schlafen'),3200);return}
  k=['stimmen','meckern','verbeugen','stehen','stimmen','meckern'][Math.floor(zf()*6)];if(k===selbst.k)k='stehen';selbst.k=k;NAECHST=t+16000+zf()*18000;if(k!=='stehen')setze(k);if(k==='stehen'||zf()<.6)sage(spruch(k),k==='meckern'?3800:3000)}
 function mundJetzt(t,n){if(t-MT<700)return MUND;if(n==='singen')return[.9,.3,.7,0,.8,.4,0,.6][Math.floor(t/150)%8];if(t<SPRICHT)return[.7,0,.4,.8,0,.5][Math.floor(t/120)%6];return 0}
-function schlagJetzt(t){var a=t-ST;if(a>2200){if(!TAKT||t-TAKT>=600){TAKT=t;KSTOSS=.8;TAKTT=t}a=t-TAKTT;return a<100?2:a<230?3:a<380?0:a<540?0:1}return a<100?2:a<240?3:a>SA*.62&&a<SA*1.15?1:0}
+function schlagJetzt(t){if(RUHIG)return 0;var a=t-ST;if(a>2200){if(!TAKT||t-TAKT>=600){TAKT=t;KSTOSS=.8;TAKTT=t}a=t-TAKTT;return a<100?2:a<230?3:a<380?0:a<540?0:1}return a<100?2:a<240?3:a>SA*.62&&a<SA*1.15?1:0}
 var TAKTT=0,ZZZ=[0,0,5, 3,1,1, 2,2,1, 1,3,1, 0,4,5];
 function male(g){if(!BOGEN){R(g,ORT.x-11,ORT.y-1,22,3,'rgba(20,16,10,.28)');return}var t0=root.performance.now(),t=jetzt(),n=Z.n;if(RISS){rissEnde(t);n=Z.n}
  if(Z.d&&t-Z.t>=Z.d||t<Z.t)setze(grund(),0);else if(!Z.d&&(n==='stehen'||n==='schlafen')&&t-AUSSEN>=(n==='stehen'?60000:8000)&&n!==grund())setze(grund(),0);
@@ -140,7 +141,7 @@ function aufstellen(){var P=bild(PW,PH,1,pfahlMalen),S=scheinMalen(),i;GLIEDER=g
  MESS.bytes=(P.width*P.height+S.width*S.height+BOGEN.width*BOGEN.height+4*TW*TH*4)*4;MESS.bereit=true;setze(grund(),0);AUSSEN=-1e9}
 // BD8 ersetzt das durch die Karte; bis dahin ein Spruch
 function antippen(){var n=Z.n==='schlafen'?'schlafen':'stehen';sage(spruch(n),3200);return true}
-var API=root.L4BARDE={AUSSEHEN:AUSSEHEN,ort:ORT,topf:TOPF,zuhoerer:ZUHOERER,haltung:haltung,mund:mund,schlag:schlag,blase:blase,reisst:reisst,fuellung:fuellung,tippen:antippen,haende:function(h){HA=h||null},szene:function(f){SZENE=f||null},pfahlTeil:pfahlTeil,texte:function(){return TX},
+var API=root.L4BARDE={AUSSEHEN:AUSSEHEN,ort:ORT,topf:TOPF,zuhoerer:ZUHOERER,haltung:haltung,mund:mund,schlag:schlag,blase:blase,reisst:reisst,ruhig:function(an){RUHIG=!!an},fuellung:fuellung,tippen:antippen,haende:function(h){HA=h||null},szene:function(f){SZENE=f||null},pfahlTeil:pfahlTeil,texte:function(){return TX},
  lage:function(){return{haltung:Z.n,bild:E[1],reihe:E[0],vor:E[2],fuellung:FUELL,nacht:nacht()}},mess:MESS,
  _zeit:function(t){ZEIT=t;return ZEIT},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT},_kette:function(){var s=0;for(var i=1;i<KETTE;i++)s+=Math.hypot(KX[i]-KX[i-1],KY[i]-KY[i-1]);return{laenge:s,x:Array.from(KX),y:Array.from(KY),max:(KETTE-1)*GLIED}}};
 function json(u){return root.fetch(u+Q).then(function(r){if(!r.ok)throw Error(u+' '+r.status);return r.json()})}
