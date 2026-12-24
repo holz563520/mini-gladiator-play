@@ -25,7 +25,7 @@ function GES(){if(!root.AT3GESCHICHTE&&typeof module!=='undefined'&&module.expor
 function ARS(){if(!root.AT3ARSENAL&&typeof module!=='undefined'&&module.exports)return require('./arsenal.js');if(!root.AT3ARSENAL&&typeof root.importScripts==='function'){try{root.importScripts('arsenal.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENAL||null}      // NG1
 function RANG(){if(!root.AT3RANGFOLGE&&typeof module!=='undefined'&&module.exports)return require('./rangfolge.js');if(!root.AT3RANGFOLGE&&typeof root.importScripts==='function'){try{root.importScripts('rangfolge.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3RANGFOLGE||null}      // GM1
 function NUM(){if(!root.AT3NUMERIUS&&typeof module!=='undefined'&&module.exports)return require('./numerius-kern.js');if(!root.AT3NUMERIUS&&typeof root.importScripts==='function'){try{root.importScripts('numerius-kern.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3NUMERIUS||null}      // GM7
-function modellOk(s){if(s.modell!==undefined&&(typeof s.modell!=='string'||!/^n[wsrb]\d{3}$/.test(s.modell)))delete s.modell;return s}
+function modellOk(s){if(s.modell!==undefined&&(typeof s.modell!=='string'||!/^n[wsrb]\d{3}$/.test(s.modell)))delete s.modell;if(s.modell&&s.q===6&&ARS())ARS().erneuere(s);return s}      // NG10: alte Werte von 6+, 6++ und T beim Laden und Einräumen umstellen
 function ANG(){var a=mod('AT3ANGRIFFZUG','angriffzug.js');return a&&!a.AUS?a:null}
 var AUS=!!(root.location&&/[?&](ws0?=0|park=1)\b/.test(root.location.search||''));
 var AUS4=!!(root.location&&/[?&]ws4=0\b/.test(root.location.search||''));
@@ -100,6 +100,8 @@ function raus(z,id){var wk=z.wk;if(!wk||!stueck(z,id))return null;var t=traeger(
 function woanders(z){var R={},P=z.prk;function nimm(e){if(e&&e.r)R[e.id]=e.r}if(!P)return R;
  if(P.gr){P.gr.zug.forEach(function(t){t.L.forEach(nimm)});for(var k in P.gr.bei)P.gr.bei[k].forEach(nimm)}
  if(P.tu){if(P.tu.t)P.tu.t.L.forEach(function(x){nimm(x.e)});P.tu.gs.forEach(function(g){g.L.forEach(function(x){nimm(x.e)})})}return R}
+// NG10: nach dem Laden auch, was die Leute gerade am Leib haben (sonst käme es erst mit der nächsten Spielstunde)
+function nachLaden(z){var wk=z.wk,p,r;if(wk)for(p in wk.trag)if((r=rec(z,p))&&r.g&&r.g.enemyGear)RU().stuecke(r.g).forEach(modellOk)}
 function rec(z,pid){return z.gla&&z.gla.per[pid]||woanders(z)[pid]||null}
 function setze(g,p,s){var e=g.enemyGear;if(!e){if(!s)return;e=g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}}}if(DEF.armor[p]){if(!e.armor)e.armor={};if(s)e.armor[p]=kopie(s);else delete e.armor[p]}else e[p]=s?kopie(s):null}
 function ablegen(z,pid,p){var wk=z.wk,T=wk.trag[pid],id=T&&T[p];if(!id)return '';delete T[p];if(!Object.keys(T).length)delete wk.trag[pid];var r=rec(z,pid);if(r&&r.g){setze(r.g,p,null);r.gv=(r.gv|0)+1}wk.neu=1;return id}
@@ -246,6 +248,6 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.l
  wk.np=G(d.np,0,M31)?d.np:0;wk.h=G(d.h,-M31-1,M31)?d.h:0;wk.t=G(d.t,-1,M31)?d.t:-1;wk.neu=d.neu?1:0;wk.alt=d.alt?1:0;return wk}
 
 var W={NUM:NUM,MAX:MAX,PLATZ:PLATZ,DEF:DEF,ARTEN:ARTEN,neu:neu,rein:rein,raus:raus,stueck:stueck,liste:liste,gib:gib,nimm:nimm,festhalten:festhalten,klasse:klasse,gesperrt:gesperrt,person:rec,istLeer:function(z,pid,p){return !!z.wk&&istLeer(z.wk,pid,p)},talent:talent,verteilen:verteilen,ausKampf:ausKampf,ausErgebnis:ausErgebnis,schritt:schritt,ausWare:ausWare,ausBogen:ausBogen,
- passt:passt,platzVon:platzVon,preis:preis,wert:wert,zustand:zustand,rente:rente,ruht:function(z,id){return !!z.wk&&ruht(z.wk,id)},schild:schild,ehre:ehre,ehrenpreis:ehrenpreis,arsenal:ARS,geschuetzt:function(z,s){return !!z.wk&&(geschuetzt(z.wk,s)||ehre(s))},traeger:function(z){return z.wk?traeger(z.wk):{}},rang:function(z){return RANG()?RANG().auskunft(z,HAND):null},STUFE1:STUFE1,ANKAUF:ANKAUF,befehl:befehl,meld:meld,alteForm:alteForm,abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v},aus4:function(v){AUS4=!!v},aus8:function(v){AUS8=!!v}};
+ modellOk:modellOk,nachLaden:nachLaden,passt:passt,platzVon:platzVon,preis:preis,wert:wert,zustand:zustand,rente:rente,ruht:function(z,id){return !!z.wk&&ruht(z.wk,id)},schild:schild,ehre:ehre,ehrenpreis:ehrenpreis,arsenal:ARS,geschuetzt:function(z,s){return !!z.wk&&(geschuetzt(z.wk,s)||ehre(s))},traeger:function(z){return z.wk?traeger(z.wk):{}},rang:function(z){return RANG()?RANG().auskunft(z,HAND):null},STUFE1:STUFE1,ANKAUF:ANKAUF,befehl:befehl,meld:meld,alteForm:alteForm,abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v},aus4:function(v){AUS4=!!v},aus8:function(v){AUS8=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=W;else root.AT3WAFFEN=W;
 })(typeof self!=='undefined'?self:this);

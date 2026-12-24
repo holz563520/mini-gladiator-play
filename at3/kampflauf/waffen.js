@@ -12,16 +12,18 @@ function spiess(w){return w.sprite===1||w.sprite===5}
 function amArm(h,x){var dx=h.x-x,dy=h.y-1,e=Math.hypot(dx,dy);if(e>ARM){h.x=x+dx/e*ARM;h.y=1+dy/e*ARM}return h}
 // Freier Arm im vollen Schwung, von der Brust aus. u = 1 hinten: Ellbogen weit zurück, Hand an der Hüfte; −1 vorn: Faust vor der Brust. Die Hand läuft unter der Schulter durch, nie dicht an ihr vorbei,
 // sonst klappt der Ellbogen vors Gesicht. Der ferne Arm greift weiter vor, damit man die Faust neben dem Rumpf sieht
-function frei(u,fern,tief){return amArm({x:fern?FERN+5.5-15.5*u:NAH+3-11.5*u-1.5*u*u,y:18+8*u-10*u*u+tief},fern?FERN:NAH)}
+// FS16: Beim Gehen (geh = 1) hängt der Arm locker herunter und pendelt aus der Schulter, der Ellbogen ist nur leicht gebeugt
+function frei(u,fern,tief,geh){var F=lauf(u,fern,tief),x,y;if(!(geh>0))return F;x=2.5-15*u;y=1+Math.sqrt(24.8*24.8-x*x)-1.6*Math.max(0,-u)+.5*tief;x+=fern?FERN:NAH;return amArm({x:F.x+(x-F.x)*geh,y:F.y+(y-F.y)*geh},fern?FERN:NAH)}
+function lauf(u,fern,tief){return amArm({x:fern?FERN+5.5-15.5*u:NAH+3-11.5*u-1.5*u*u,y:18+8*u-10*u*u+tief},fern?FERN:NAH)}
 // Mehr als der volle Schwung (Wut und fehlender Arm in koerper.js) läuft weich aus, statt den Arm zu überdrehen
 function weich(s){var b=Math.abs(s);return b<=.7?s:(s<0?-1:1)*(.7+.3*Math.tanh((b-.7)/.3))}
 function haltung(w,H,schild){
- var s0=(2-H.m.x)/19,mt=H.m.y-4-9*s0,ot=H.o.y-4+9*s0,s=weich(s0),zug=H.an+1.05+.28*s0,links=w.hand==='l',zwei=!!w.twoHand,last=Math.min(1,(w.weight||1)/6),
+ var geh=H.geh||0,s0=(2-H.m.x)/19,mt=H.m.y-4-9*s0,ot=H.o.y-4+9*s0,s=weich(s0),zug=H.an+1.05+.28*s0,links=w.hand==='l',zwei=!!w.twoHand,last=Math.min(1,(w.weight||1)/6),
   u=links?-s:s,                                             // Rückschwung der Waffenhand: der ferne Arm läuft gegen den nahen
   wt=links?ot:mt,m,o,an;
  // Die freie Hand schwingt voll. Mit Schild wie in RN3
- o=links?frei(s,0,mt):schild?{x:8+5*s,y:11-2*s+ot}:frei(-s,1,ot);
- if(w.id==='fist')return{m:links?frei(-s,1,ot):frei(s,0,mt),o:o,an:H.an,dick:0};
+ o=links?frei(s,0,mt,geh):schild?{x:8+5*s,y:11-2*s+ot}:frei(-s,1,ot,geh);
+ if(w.id==='fist')return{m:links?frei(-s,1,ot,geh):frei(s,0,mt,geh),o:o,an:H.an,dick:0};
  if(zwei){// Beide Hände am Griff vor dem Bauch, die Schultern drehen den ganzen Block; Schweres schwingt weniger, die Hellebarde liegt flacher
   var flach=spiess(w);m={x:(w.id==='doubleaxe'?16:13.5)-3.5*u*(1.2-.5*last),y:Math.min(16,(flach?13:12)+1.6*u+wt)};an=(flach?-.5:-.92)+.17*u*(1.3-.5*last)+zug;an=Math.min(an,flach?.02:-.4);
   // so weit zurück, dass auch die zweite Hand (neun Punkte weiter hinten am Schaft) an ihren Arm passt

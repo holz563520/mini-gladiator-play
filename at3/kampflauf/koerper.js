@@ -43,13 +43,13 @@ function vor(L){var a=L.a,S=merk.get(a),i,f,t=L.seit;
 
 // Fuß: Am Boden ändert sich nur ein fester Abstand und das Maß, darum rutscht nichts. In der Luft höher, tiefer, weiter oder kürzer
 function fuss(F,p,seite,s,b,Z,krank){var m=-1+K.SEITE*seite,q=p-MITTE+b/2,x=(F[0]-m)*s,y=F[1]*s*Z.fers,w=0;q-=Math.floor(q);
- if(q>b){q=(q-b)/(1-b);w=Math.sin(Math.PI*q);w*=w*2*q;y-=Math.max(0,Z.knie)*w;y*=1+.05*Math.min(0,Z.knie)*w;x+=(.55*Z.knie-4.5*krank)*w;q=-1}else q/=b;
+ if(q>b){q=(q-b)/(1-b);w=Math.sin(Math.PI*q);w*=w*2*q*(1-.75*(F[3]||0)/* FS16: beim Gehen kaum */);y-=Math.max(0,Z.knie)*w;y*=1+.05*Math.min(0,Z.knie)*w;x+=(.55*Z.knie-4.5*krank)*w;q=-1}else q/=b;
  // Kranke Seite: setzt später auf und geht früher weg
  if(krank>0)y-=2.6*krank*(q<0?1:1-sanft(q/.3)*sanft((1-q)/.42));
  if(y<-15.5)y=-18.5+3*Math.exp((y+15.5)/3);      // Ferse nie ganz an der Hüfte, sonst klappt das Knie um
  F[0]=m+x+Z.breit*seite;F[1]=Math.min(0,y);F[2]*=1-.35*(1-Math.min(1,Z.fers))}
 
-function form(L){var S=merk.get(L.a),H=L.H;if(!S||!H)return;var Z=S.ist,s=Z.s,b=K.schritt(L.v,L.bein,L.gew).boden,p=L.p,krank=Math.abs(Z.lahm),re=Z.lahm>0,c=Math.cos(P2*(p-MITTE)),
+function form(L){var S=merk.get(L.a),H=L.H;if(!S||!H)return;var Z=S.ist,s=Z.s,b=K.schritt(L.v,L.bein,L.gew,L.geh).boden,p=L.p,krank=Math.abs(Z.lahm),re=Z.lahm>0,c=Math.cos(P2*(p-MITTE)),
   w=(2-H.m.x)/19,n=w*Z.arm,mt=H.m.y-4-9*w,ot=H.o.y-4+9*w,fest=1-.4*Z.steif,k,u;
  fuss(H.r,p,1,s,b,Z,re?krank:0);fuss(H.l,p+.5,-1,s,b,Z,re?0:krank);
  H.t*=s;
@@ -59,7 +59,7 @@ function form(L){var S=merk.get(L.a),H=L.H;if(!S||!H)return;var Z=S.ist,s=Z.s,b=
  H.m.x=2-19*n;H.m.y=4+9*n+mt+Z.tief;H.o.x=17*n;H.o.y=4-9*n+ot+Z.tief;H.an+=-.28*(n-w)+Z.an;
  // Kein Bein länger, als es ist: sonst zöge arena.js das Knie gerade
  var co=Math.cos(H.tilt),si=Math.sin(H.tilt),t=Math.max(tief(H.r,6),tief(H.l,-6));H.t+=t>H.t-2?.35*Math.log(1+Math.exp(Math.min(40,(t-H.t)/.35))):0;
- function tief(F,x){var d=F[0]-x*co-30*si;return F[1]-x*si+30*co-Math.sqrt(Math.max(400,BEIN*BEIN-d*d))}
+ function tief(F,x){var g=F[3]>0,d=F[0]+(g?K.gehen.rollX(F):0)-x*co-30*si;return F[1]+(g?K.gehen.rollY(F):0)/* FS16 */-x*si+30*co-Math.sqrt(Math.max(400,BEIN*BEIN-d*d))}
  frei(H.r,6);frei(H.l,-6);
  // … und kein Fuß so nah an der Hüfte, dass das Knie herumklappt
  function frei(F,x){if(F[1]>-6)return;var hx=x*co+30*si,hy=x*si-30*co+H.t,dx=F[0]-hx,dy=F[1]-hy,d=Math.hypot(dx,dy)||1,n=d<11?8.5+2.5*Math.exp((d-11)/2.5):d;F[0]=hx+dx/d*n;F[1]=Math.min(0,hy+dy/d*n)}

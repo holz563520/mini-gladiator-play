@@ -481,6 +481,7 @@ function ausStand(d,version){
  if(d.dwi){z.dwi=DWI()?DWI().ausStand(d.dwi):null;if(!z.dwi)return{fehler:'Deal with it'}}      // N10a2
  if(d.lag){z.lag=LAG()?LAG().ausStand(d.lag):null}      // LB3: kaputtes Lager fällt allein weg, der Stand lädt trotzdem
  if(d.trb){z.trb=TBR()?TBR().ausStand(d.trb):null}      // LB2: kaputte Berichte fallen allein weg
+ if(z.wk&&WAF().nachLaden)WAF().nachLaden(z);      // NG10
  z.geladen=1;
  var auftraege=[];z.offen=d.offen.map(function(o){
   auftraege.push({nr:o[0],version:z.version,vorrang:0,art:'probe',region:o[1],ein:o[3],runden:o[4],faellig:o[2]});

@@ -30,7 +30,7 @@ function nachbarn(W,f){for(var i=feld.length-1;i>=0;i--){var N=feld[i];if(N===W)
 function vor(L){if(!S.an)return;var a=L.a,b=kampf(),t=uhr(b,L.seit),E=eigen(a),W=wer.get(a),neu=L.seit===0;
  if(feldKampf!==b){feldKampf=b;feld.length=0}
  if(!W||t<W.t){W={t:-9,pt:-9,rate:1,x:0,y:0,p:0,f:1+.022*E.schritt,z:1+.022*E.schritt,next:0,druck:0,dt:0,r:-1,l:-1,E:E};wer.set(a,W);neu=true}else if(neu&&t-W.t<.25)neu=false;
- var dt=kl(t-W.t,0,.1);W.rate=L.v/K.schritt(L.v,L.bein,L.gew).weg;      // Doppelschritte je Sekunde ohne Ausweichen
+ var dt=kl(t-W.t,0,.1);W.rate=L.v/K.schritt(L.v,L.bein,L.gew,L.geh).weg;      // Doppelschritte je Sekunde ohne Ausweichen
  W.t=t;W.dt=dt;W.x=a.x;W.y=a.y;if(feld.indexOf(W)<0)feld.push(W);
  if(neu){W.r=W.l=-1;W.next=0;
   W.p=L.p;W.pt=t}
@@ -43,7 +43,7 @@ function vor(L){if(!S.an)return;var a=L.a,b=kampf(),t=uhr(b,L.seit),E=eigen(a),W
 
 // ── Gewicht: zusätzliches Einsacken in der ersten Hälfte der Standzeit, Brust, Kopf und Hände folgen später. Im Flug bleibt die Wurfbahn, wie sie ist ──
 function puls(z,auf){var u=z/auf;return u>0&&u<1?u*Math.sqrt(u)*(1-u)*(1-u)*(1-u)/.05703:0}
-function nachform(L){var H=L.H,W=wer.get(L.a);if(!S.an||!H||!W)return;var E=W.E,f=W.f,C=K.schritt(L.v,L.bein,L.gew),b=C.boden,c=C.weg/Math.max(L.v,45),h=c/2,auf=b*c,
+function nachform(L){var H=L.H,W=wer.get(L.a);if(!S.an||!H||!W)return;var E=W.E,f=W.f,C=K.schritt(L.v,L.bein,L.gew,L.geh),b=L.geh>0?Math.min(C.boden,.495):C.boden/* FS16 */,c=C.weg/Math.max(L.v,45),h=c/2,auf=b*c,
   zr=rund(L.p-MITTE+b/2),z=(zr>=.5?zr-.5:zr)*c,A=(.5+.7*L.gew+1.1*L.gew*L.gew)*kl(L.v/110,.35,1)*(1+.18*E.bein*(zr>=.5?-1:1)),co,si,t,s,m;
  function spaet(d){return puls((z-d+h)%h,auf)}
  H.r[0]=nachM(H.r[0],1);H.l[0]=nachM(H.l[0],-1);function nachM(x,v){var m=-1+K.SEITE*v;return m+(x-m)*f}
@@ -51,12 +51,12 @@ function nachform(L){var H=L.H,W=wer.get(L.a);if(!S.an||!H||!W)return;var E=W.E,
  var u=spaet(0),br=spaet(.035),ko=spaet(.065),ha=spaet(.055);H.t+=A*u;H.brust+=A*(1.15*br-u);H.nick+=A*(1.3*ko-u);H.lean+=A*.75*(br-.25);H.m.y+=A*1.1*(ha-br);H.o.y+=A*1.2*(ha-br);
  // Kein Bein länger, als es ist (wie koerper.js): sonst zöge arena.js das Knie gerade
  co=Math.cos(H.tilt);si=Math.sin(H.tilt);t=Math.max(tief(H.r,6),tief(H.l,-6));if(t>H.t-2)H.t+=.35*Math.log(1+Math.exp(Math.min(40,(t-H.t)/.35)));
- function tief(F,x){var d=F[0]-x*co-30*si;return F[1]-x*si+30*co-Math.sqrt(Math.max(400,BEIN*BEIN-d*d))}
+ function tief(F,x){var g=F[3]>0,d=F[0]+(g?K.gehen.rollX(F):0)-x*co-30*si;return F[1]+(g?K.gehen.rollY(F):0)/* FS16 */-x*si+30*co-Math.sqrt(Math.max(400,BEIN*BEIN-d*d))}
  frei(H.r,6);frei(H.l,-6);
  function frei(F,x){if(F[1]>-6)return;var hx=x*co+30*si,hy=x*si-30*co+H.t,dx=F[0]-hx,dy=F[1]-hy,d=Math.hypot(dx,dy)||1,n=d<11?8.5+2.5*Math.exp((d-11)/2.5):d;F[0]=hx+dx/d*n;F[1]=Math.min(0,hy+dy/d*n)}
  W.b=b}
 function nach(L){if(!S.an)return;nachform(L);var W=wer.get(L.a),r=rund(L.p-MITTE+W.b/2),l=rund(r+.5);
- if(L.k>.5&&L.seit>.05){if(W.r>.6&&r<.4)tritt(L,L.H.r,1);if(W.l>.6&&l<.4)tritt(L,L.H.l,-1)}W.r=r;W.l=l;
+ if(L.k>.5&&L.seit>.05&&!(L.geh>.5/* FS16: Gehen staubt nicht */)){if(W.r>.6&&r<.4)tritt(L,L.H.r,1);if(W.l>.6&&l<.4)tritt(L,L.H.l,-1)}W.r=r;W.l=l;
  // Sind beide Füße in der Luft, darf der Takt etwas schneller oder langsamer weitergehen: Dort rutscht nichts
  if(r%.5>W.b)L.p=rund(L.p+W.druck*SCHUB*W.dt);W.p=L.p;W.pt=W.t}
 

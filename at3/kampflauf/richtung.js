@@ -47,7 +47,7 @@ function lage(a){var W=stand(a);if(!W||!(W.dx===W.dx))return null;W.L.vor=W.dx*W
 function wende(a){var W=stand(a);if(!W||W.u<0)return null;var c=Math.abs(Math.cos(Math.PI*W.u));return{c:c,breite:mix(S.SCHMAL,1,c)}}
 
 // ── Haltung ── nach allen anderen Teilen außer Schützen und Schwung; waagerecht geradeaus bleibt sie genau, wie sie war
-function nach(L){var W=stand(L.a);if(!W)return;W.p=L.p;W.weg=K.schritt(L.v,L.bein,L.gew).weg;kipp(L)}
+function nach(L){var W=stand(L.a);if(!W)return;W.p=L.p;W.weg=K.schritt(L.v,L.bein,L.gew,L.geh).weg;kipp(L)}
 function kipp(L){var W=merk.get(L.a),H=L.H;if(!S.an||!W||!H||!(W.dx===W.dx))return;W.lauf=W.t;var td=W.cy,q=W.cx,n=Math.abs(td),s=(2-H.m.x)/19,z=(H.o.x)/17,lean=H.lean;
  if(n>.02){H.lean*=q;H.tilt*=q;var tief=lean*td*(td>0?S.BEUGE[0]:S.BEUGE[1]);H.brust+=tief*.8;H.nick+=tief*1.15;
   // Arme: was nicht mehr zur Seite schwingt, schwingt in die Tiefe
@@ -55,13 +55,13 @@ function kipp(L){var W=merk.get(L.a),H=L.H;if(!S.an||!W||!H||!(W.dx===W.dx))retu
   H.tilt+=S.WIEGE*n*Math.cos(P2*(L.p-MITTE));
   H.r[2]*=mix(1,.6,n);H.l[2]*=mix(1,.6,n);heben(H.r,1);heben(H.l,-1)}
  // Steht ein Fuß weit unten im Bild, sähe das Bein zu lang aus: Dort setzt er etwas später auf oder löst sich früher, in der Luft rutscht nichts
- function heben(F,v){var y=(F[0]+1-K.SEITE*v)*W.dy;if(y>S.UNTEN)F[1]-=6.5*sanft(n*1.4)*sanft((y-S.UNTEN)/9)}
+ function heben(F,v){var y=(F[0]+1-K.SEITE*v)*W.dy;if(y>S.UNTEN)F[1]-=6.5*sanft(n*1.4)*sanft((y-S.UNTEN)/9)*(1-.7*(F[3]||0)/* FS16 */)}
  var ax=-W.dy*W.bogen,k=kl(ax*W.s,-S.HOECHST,S.HOECHST);if(k){H.tilt+=k;H.t+=Math.abs(k)*9;H.nick-=Math.abs(k)*2}
  var ay=W.dx*W.bogen;if(ay){ay=kl(ay,-S.HOECHST,S.HOECHST);H.brust+=ay*9;H.nick+=ay*14}}
 
 // ── Knie und Füße in arena.js ── Der Fuß liegt um dep Punkte in der Tiefe. Hüfte, Knie und Fuß werden räumlich gerechnet (Ober- und Unterschenkel je 16) und dann ins Bild gelegt
 function knie(a,side,hip,foot,knee,tiefer){var W=merk.get(a);if(!S.an||!W||!(W.dx===W.dx)||!(a.moveSpeed>1.5))return;var n=Math.abs(W.dy);if(n<.06)return;var q=K.bild.hol&&W.q;if(!q||!(q.k>.02))return;
- var F=q.H[side],vx=W.dx*W.s,ty=W.dy,dep=foot.y+tiefer-F[1],dx=foot.x-hip.x,sg=Math.cos(a.a||0)*W.dx+Math.sin(a.a||0)*W.dy<-.25?-1:1,f=(dx*vx+dep*ty)*sg,Z=Math.max(4,foot.y-dep-hip.y),lat=dx-f*sg*vx,len=Math.hypot(f,Z)||1,h=Math.sqrt(Math.max(0,256-(len*len+lat*lat)/4)),kf=f/2+h*Z/len,kz=h*f/len,w=sanft((n-.06)/.4)*q.k;
+ var F=q.H[side],vx=W.dx*W.s,ty=W.dy,dep=foot.y+tiefer-F[1]-(F[3]>0?K.gehen.rollY(F)*q.k:0)/* FS16 */,dx=foot.x-hip.x,sg=Math.cos(a.a||0)*W.dx+Math.sin(a.a||0)*W.dy<-.25?-1:1,f=(dx*vx+dep*ty)*sg,Z=Math.max(4,foot.y-dep-hip.y),lat=dx-f*sg*vx,len=Math.hypot(f,Z)||1,h=Math.sqrt(Math.max(0,256-(len*len+lat*lat)/4)),kf=f/2+h*Z/len,kz=h*f/len,w=sanft((n-.06)/.4)*q.k;
  knee.x=mix(knee.x,hip.x+kf*sg*vx+lat/2,w);knee.y=mix(knee.y,hip.y+Z/2-kz+kf*sg*ty,w)}
 function fussbreite(a){var W=merk.get(a),q=W&&W.q;if(!S.an||!q||!(W.dx===W.dx))return 1;var w=W.u<0?1:Math.abs(Math.cos(Math.PI*W.u));return Math.min(mix(1,mix(S.FUSS,1,Math.abs(W.dx)),q.k),mix(S.FUSS,1,w))}
 // Je Figur einmal vor dem Malen: Stärke des Laufs in diesem Bild

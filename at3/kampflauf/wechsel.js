@@ -36,10 +36,11 @@ function ziele(M,a,w,r,q){var g=a.g,rs=Math.max(.3,a.renderScale||1),geht=a.move
  var H=q.lauf&&q.lauf.k>.5?q.lauf.H:null;
  return{seite:seite,fx:sc*breit*rs*seite,fy:sc*rs,geht:geht,r:fuss(1,qr,q.ir,H&&H.r),l:fuss(-1,ql,q.il,H&&H.l)}}
 // Ein Fuß: liegt er (halt), bleibt er an seiner Stelle im Feld; sonst klingt der Abstand ox, oy zum Ziel in der Luft ab. hoch = so hoch wird dabei gehoben
-function los(f,t,dauer,hoch){f.halt=false;f.ax=f.ox;f.ay=f.oy;f.t0=t;f.t1=t+dauer;f.hoch=hoch}
+var ZEIT=1;/* FS16: beim Gehen setzt der Fuß ruhiger um */
+function los(f,t,dauer,hoch){dauer*=ZEIT;f.halt=false;f.ax=f.ox;f.ay=f.oy;f.t0=t;f.t1=t+dauer;f.hoch=hoch}
 function schritt(f,P,a,t,dt,rest,frei){
  var dx=P.x-f.px,dy=P.y-f.py,g=dt*60;
- if(f.halt){f.ox=f.qx-a.x-P.x;f.oy=f.qy-a.y-P.y;if(!P.steht){var o=Math.hypot(f.ox,f.oy);los(f,t,klemm(o/70,W.SCHWUNG,.2),o>3?klemm(1.5+o*.25,2,5):0);f.fest=o>3}}
+ if(f.halt){f.ox=f.qx-a.x-P.x;f.oy=f.qy-a.y-P.y;if(!P.steht){var o=Math.hypot(f.ox,f.oy);los(f,t,klemm(o/70,W.SCHWUNG,.2),o>3?klemm(1.5+o*.25,2,5)*(ZEIT>1?.3:1)/* FS16: Der Gehschritt hebt den Fuß schon selbst */:0);f.fest=o>3}}
  else if(Math.hypot(dx,dy)>5.2*Math.max(1,g)){var n=Math.hypot(f.dx-P.x,f.dy-P.y);f.ox=f.dx-P.x;f.oy=f.dy-P.y;los(f,t,klemm(n/190,.08,.2),f.hoehe>1.5?0:3);f.fest=true}      // anderer Zeichner, Ziel springt: von der jetzigen Stelle aus hin
  var weit=Math.hypot(f.ox,f.oy);
  if(f.halt&&frei&&(weit>(P.vorn&&!f.griff?3:W.WEIT)||weit>1.5&&!P.geht)){los(f,t,P.vorn?.18:klemm(weit/200,.1,.2),klemm(1.8+weit*.2,2.5,6));f.fest=true;if(P.vorn)f.griff=true}
@@ -58,7 +59,7 @@ function haenge(M){MG=M;var KS=M.skillMoves,B=K.bild,motion=KS.motion,evade=KS.e
   var ok=B.darf(a,w),dt=S?t-S.t:0,seite=seiteVon(a);if(!ok){merk.set(a,{b:b,t:t,x:a.x,y:a.y,wind:a.wind,swing:a.swing,state:a.state,ok:null});return null}
   if(S&&(!S.ok||S.b!==b||!(dt>=0&&dt<.2)||S.seite!==seite&&!(K.richtung&&K.richtung.wende(a)/* mitten im Wenden: Füße bleiben liegen und steigen um */)||S.w!==w.id||Math.hypot(a.x-S.x,a.y-S.y)>40))S=null;
   if(!S){S={b:b,ok:null,v:null,acc:0,n:0,r:null,l:null,hand:null,lean:null,tilt:0,ft:-1,ht:-1,lt:-1,stand:-9,lief:-9,tief:0,frei:1e9};merk.set(a,S);dt=0}
-  var v=(a.gaitSpeed||0)/Math.max(.3,a.renderScale||1);if(dt>0){S.acc+=((v-S.v)/dt-S.acc)*(1-Math.exp(-22*dt));var z=klemm(S.acc>0?S.acc/150:S.acc/260,-1,1);if(S.acc>0)z*=1-.85*sanft((v-70)/60);S.n+=(z-S.n)*(1-Math.exp(-13*dt))}
+  var v=(a.gaitSpeed||0)/Math.max(.3,a.renderScale||1);if(dt>0){S.acc+=((v-S.v)/dt-S.acc)*(1-Math.exp(-22*dt));var z=klemm(S.acc>0?S.acc/150:S.acc/260,-1,1);if(S.acc>0)z*=1-.85*sanft((v-70)/60);if(K.gehen&&a.gaitW)z*=1-.7*klemm((a.gaitW.walk||0)+(a.gaitW.guard||0),0,1);/* FS16: Wer nur gehen will, wirft sich nicht nach vorn */S.n+=(z-S.n)*(1-Math.exp(-13*dt))}
   S.lt=S.ht=-1;/* In der Zeitlupe steht die Kampfuhr, das Ausholen geht weiter: Hand und Rumpf dann neu */S.v=v;S.ok=ok;S.dt=dt;S.t=t;S.x=a.x;S.y=a.y;S.wind=a.wind;S.swing=a.swing;S.state=a.state;S.seite=seite;S.w=w.id;if(a.moveSpeed>20)S.lief=t;S.T=t-S.lief<W.NACH&&!(a.stagger>0||a.block||a.guardTime>0||a.hit>0)?B.bald(b,t,a):0;var L=sanft((S.T-W.LEIB[0])/W.LEIB[1]);S.leib=S.leib==null?L:L<S.leib?Math.max(L,Math.min(S.leib-dt/.1,klemm((S.T-W.LOS[0])/W.LOS[1],0,1))):L;S.frei=klemm((S.T-W.LOS[0])/W.LOS[1],0,1);S.frei=S.frei>.03?Math.max(dt,1/240)*60/S.frei:1e9;return S}
  function holen(a,w){if(!an)return null;try{return stand(a,w)}catch(e){kaputt(e);return null}}
  KS.motion=function(a,w,m){var S=m&&m.enabled?holen(a,w):null,r=motion.apply(this,arguments);if(!S||!r)return r;var n=S.n*S.leib,vor=a.gaitForward!=null?a.gaitForward:1,RI=K.richtung&&!K.aus.richtung?K.richtung.lage(a):null;if(RI)vor=RI.vor;
@@ -67,7 +68,7 @@ function haenge(M){MG=M;var KS=M.skillMoves,B=K.bild,motion=KS.motion,evade=KS.e
  KS.evade=function(a,w){var r=evade.apply(this,arguments),S=holen(a,w);if(!S)return r;try{
   if(S.ft!==S.t){var q=S.ok;q.lauf=B.hol(a,w);if(!(a.moveSpeed>1.5))S.stand=S.t;q.aus=a.moveSpeed>1.5&&S.t-S.stand<W.AUS.zeit&&!(q.lauf&&q.lauf.k>.5)&&S.T>.2&&a.state!=='retreat';S.tief+=((q.aus?1:0)-S.tief)*(1-Math.exp(-14*S.dt));var P=ziele(M,a,w,r,q),rest=S.T-W.FUSS;P.r.geht=P.l.geht=P.geht;if(!q.aus&&S.r)S.r.griff=S.l.griff=false;
    if(!S.r){S.r=neu(P.r,a);S.l=neu(P.l,a)}
-   else{var ri=Math.hypot(S.r.ox,S.r.oy)>=Math.hypot(S.l.ox,S.l.oy),e=ri?'r':'l',z=ri?'l':'r';schritt(S[e],P[e],a,S.t,S.dt,rest,S[z].halt);schritt(S[z],P[z],a,S.t,S.dt,rest,S[e].halt)}
+   else{ZEIT=K.gehen&&S.T>.5?1+.9*klemm((75-S.v)/20,0,1):1;var ri=Math.hypot(S.r.ox,S.r.oy)>=Math.hypot(S.l.ox,S.l.oy),e=ri?'r':'l',z=ri?'l':'r';schritt(S[e],P[e],a,S.t,S.dt,rest,S[z].halt);schritt(S[z],P[z],a,S.t,S.dt,rest,S[e].halt)}
    S.ft=S.t;S.fx=P.fx;S.fy=P.fy}
   var n=S.n*S.leib,tief=n>0?n*W.TIEF[0]:-n*W.TIEF[1],tief=tief+S.tief*W.AUS.tief*S.leib*Math.max(0,n),f=r&&r.feet||{r:{x:0,y:0,toe:0},l:{x:0,y:0,toe:0}};
   if(!tief&&!S.r.vx&&!S.r.vy&&!S.l.vx&&!S.l.vy)return r;

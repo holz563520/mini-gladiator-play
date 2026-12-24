@@ -31,7 +31,9 @@ function mittel(o){var s=0,n=0;for(var k in o){s+=zahl(o[k],0);n++}return n?s/n:
 // NG9: Ein Arsenal-Stück verschiebt Schaden gegen Tempo, Reichweite und Durchschlag; sein Schaden allein sagte bis zu 24 % zu wenig oder 22 % zu viel. Es zählt die Stärke seiner Stufe (arsenal.js rang). Ohne rolls ist das Modell
 // nur ein Bild (Gegner, NG5) und zählt wie die Grundwaffe. Im Hauptkern hat angriff.js das Arsenal schon geladen; fehlt es, gilt der Schaden wie vorher.
 function ARS(){return root.AT3ARSENAL||(typeof module!=='undefined'&&module.exports?require('./arsenal.js'):null)}
-function wurf(i,rolle){var v=i.rolls&&i.rolls[rolle],A=v!=null&&i.modell&&rolle==='damage'?ARS():null;return v==null?1:A&&A.rang?A.rang(i):v}
+function wurf(i,rolle){var v=i.rolls&&i.rolls[rolle];if(rolle==='protection'&&vorteil(i))return 1;var A=v!=null&&i.modell&&rolle==='damage'?ARS():null;return v==null?1:A&&A.rang?A.rang(i):v}
+// NG10: Schild und Rüstung der Stufen 6+, 6++ und T zählen mit der gemessenen Stärke ihrer Stufe (die Waffe tut es schon über rang), Rüstung je Teil ein Achtel; ihr Schutz gilt dann wie der des gewöhnlichen Legendary
+function vorteil(i){var A=i&&i.modell&&i.rolls?ARS():null;return A&&A.vorteil?Math.log(A.vorteil(i)):0}
 // Güte und Zustand wie itemStats in 1.0
 function guete(i,rolle){rolle=rolle||'damage';return(i.q===0?.78:Math.pow(4,(zahl(i.q,0)-1)/5))*(.55+.45*kl(zahl(i.durability/i.maxDurability,1),0,1))*(1+kl(i.forgeQuality||0,-.1,.1)+kl(i.refinement&&i.refinement.bonus||0,0,.1))*(rolle==='damage'?1+(i.up&&i.up.sharp||0)*.005:1)*wurf(i,rolle)}
 // Schutz aller getragenen Teile zusammen (Grundschutz und Stoff aus data.js, 1.0)
@@ -48,6 +50,7 @@ function staerke(g){var W=GEWICHT,B=g.body,e=g.enemyGear||{},st=Math.max(1,mitte
  if(nah)s+=WAFFE[nah.def]||0;if(fern)s+=WAFFE[fern.def]||0;if(nah&&e.weapon&&e.weapon.def==='net')s+=W.net;
  s+=W.hp*Math.log(Math.max(20,m?hp/m:0)/100)+W.minpart*Math.log(Math.max(5,min)/100)+W.blood*Math.log(kl(zahl(g.blood,100),30,100)/100)-W.fat*kl(zahl(g.fatigue,0),0,100)/100;
  s+=W.armor*Math.log(1+schutz(e.armor)/20);
+ s+=W.q*vorteil(e.shield);for(k in e.armor||{})s+=W.q*vorteil(e.armor[k])/8;
  var ab=function(x){return !!(B[x]&&B[x].missing)};
  for(k=0;k<2;k++){if(ARM[k].some(ab))s-=W.arm;else if(ab(HAND[k]))s-=W.hand;if(BEIN[k].some(ab))s-=W.leg;else if(ab(FUSS[k]))s-=W.foot}
  return s}

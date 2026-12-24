@@ -19,6 +19,8 @@ function herkunft(b){var w={wer:b.maker,tag:b.forgedDay,von:b.von,ort:b.ort},s=b
  if(s==='loot')return t(b.von?'her.loot.von':b.ort?'her.loot.ort':'her.loot',w);if(s==='boss')return t(b.von?'her.boss.von':'her.boss',w);if(s==='prize'&&b.von)return t('her.prize',w);return t('her.old')}      // NG7
 function pz(x){return String(Math.round(x*10)/10)}
 function boni(b){var A=[],o=b.boni||{},sch=(o.up&&o.up.sharp||0)*.5+(b.stufe===5?10:0);if(sch)A.push(t('boni.schaden',{n:pz(sch)}));for(var k in o.rolls||{})A.push(t('boni.'+k,{n:pz((o.rolls[k]-1)*100)}));return A.join(', ')}
+// NG10: 6+, 6++ und T: was gegenüber einem gewöhnlichen Legendary anders ist, genau wie im Kampf
+function merkmale(b){var L=b.mm.map(function(m){return t('mm.'+m[0],{n:(m[1]>0?'+':'−')+pz(Math.abs(m[1]))})}).join(', ');return t(b.kind==='weapon'&&b.def!=='net'?'mm.waffe':'mm.sonst',{w:L})}
 // Opfer aus der Chronik, neueste zuerst; was dort nicht mehr steht, wird nur gezählt
 function opfer(b){var T=_.tx(),A=[],n=0;(b.story&&b.story.events||[]).forEach(function(e){var w=e.w||{};if(['first','kill','beast','many'].indexOf(e.key)<0)return;var o=e.key==='many'?t('opfer.viele',{n:w.n}):w.o||(w.a?T['opfer.tier'][w.a]||T['opfer.tier'].beast:t('opfer.fremd'));n+=e.key==='many'?w.n|0:1;A.push(w.ort?t('opfer.ort',{o:o,ort:w.ort}):o)});
  return{L:A,rest:Math.max(0,b.kills-n)}}
@@ -31,6 +33,7 @@ function zeichne(){var e=leib(),b=B,T=_.tx(),h='',y=e.scrollTop;if(!b)return;if(
   (b.guertel?dl(t('guertel.schutz'),'<b>'+_.eine(b.guertel.schutz)+'</b> · '+ESC(t('guertel.schutz.text')))+dl(t('guertel.glance'),'<b>'+_.eine(b.guertel.glance)+' %</b> · '+ESC(t('guertel.glance.text')))+dl(t('guertel.hold'),'<b>'+_.eine(b.guertel.hold)+' %</b> · '+ESC(t('guertel.hold.text'))):'')+
   dl(t('brief.zustand'),'<span class="wk4balken"><i style="width:'+b.zustand+'%"'+(b.zustand<25?' class="schlecht"':'')+'></i></span> '+b.zustand+' %<br><span class="leise">'+ESC(T[b.kind==='weapon'?'brief.zustand.text':'brief.zustand.textR'][b.zustand>=60?0:b.zustand>=25?1:2])+'</span>')+
   dl(t('brief.arbeit'),ESC(b.arbeit>.0005?t('brief.arbeit.gut',{n:pz(b.arbeit*100)}):b.arbeit<-.0005?t('brief.arbeit.schlecht',{n:pz(-b.arbeit*100)}):t('brief.arbeit.null')))+
+  (b.mm?dl(t('brief.mm'),ESC(merkmale(b))):'')+
   dl(t('brief.traeger'),ESC(b.pid?_.wer(b)+(b.fest?', '+t('brief.fest'):''):t('brief.niemand')))+
   dl(t('brief.her'),ESC(herkunft(b)))+dl(t('brief.preis'),ESC(t('brief.gold',{g:_.zahl(b.listenpreis)})))+dl(t('brief.wert'),ESC(b.unver?t('nein.prize'):t('brief.wert.text',{g:_.zahl(b.schaetzung)})))+'</dl>';
  if(b.kind==='weapon'){h+='<h3>'+ESC(t('brief.stufe'))+(b.stufe?': '+ESC(T.stufen[b.stufe]):'')+'</h3>';if(!b.stufe)h+='<p class="leise">'+ESC(t('brief.stufe0'))+'</p>';

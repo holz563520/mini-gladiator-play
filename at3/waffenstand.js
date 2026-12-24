@@ -194,7 +194,7 @@ function stand(wv){var r={format:STAND,teile:wv.teile,kunden:wv.kunden,tag:wv.ta
 function okS(s){var W=WAF()||mod('AT3WAFFEN','waffen.js');return !!s&&typeof s==='object'&&okId(s.id)&&!!W&&!!W.DEF[s.kind]&&Object.prototype.hasOwnProperty.call(W.DEF[s.kind],s.def)&&G(s.q,0,6)&&Z(s.maxDurability,1,10000)&&Z(s.durability,0,s.maxDurability)}
 // Kaputte Einträge fallen einzeln weg, das Spiel lädt immer; ein unlesbarer Abschnitt beginnt leer (die Ware wäre dann verloren, darum nur bei falschem Format)
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.length>MAX||!G(d.tag,-1,M31))return null;var wv=neu(),da={};
- d.teile.forEach(function(p){if(p&&okS(p.s)&&!da[p.s.id]&&G(p.preis,1,M31)&&G(p.seit,0,M31)){da[p.s.id]=1;wv.teile.push({s:kopie(p.s),preis:p.preis,seit:p.seit})}});
+ d.teile.forEach(function(p){if(p&&okS(p.s)&&!da[p.s.id]&&G(p.preis,1,M31)&&G(p.seit,0,M31)){da[p.s.id]=1;wv.teile.push({s:WAF().modellOk(kopie(p.s)),preis:p.preis,seit:p.seit})}});
  wv.tag=d.tag;wv.erl=G(d.erl,0,1e15)?d.erl:0;wv.lt=G(d.lt,-M31,M31)?d.lt:-LUMP_TAGE;
  if(Array.isArray(d.kunden)&&d.kunden.length<=96)d.kunden.forEach(function(k){if(k&&typeof k.art==='string'&&SPRUCH[k.art]&&G(k.um,0,M31)&&G(k.pct,1,100)&&G(k.max,1,LUMP_N)&&G(k.kam,-1,1)&&Array.isArray(k.kauft)){var c=kopie(k),F=mod('AT3FEILSCHEN','feilschen.js');if(c.handel&&!(F&&F.ok(c.handel)&&c.handel.was&&typeof c.handel.was.def==='string'))delete c.handel;wv.kunden.push(c)}});
  if(wv.kunden.length!==(Array.isArray(d.kunden)?d.kunden.length:0)){wv.kunden=[];wv.tag=-1}      // Liste kaputt: der Tag wird neu geplant

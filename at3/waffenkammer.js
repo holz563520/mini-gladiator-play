@@ -126,6 +126,7 @@ function brief(z,id){var W=WAF(),H=GES(),s=z.wk&&W.stueck(z,id);if(!s)return nul
  else{r.kaempfe=0;r.siege=0;r.vor=0;r.traeger=[];r.rang=0;r.chronik=[]}
  r.gold=r.schaetzung;r.ort=s.ort||'';r.von=s.von||'';if(h)r.story=JSON.parse(JSON.stringify(h));if(r.pid){r.wer=wer(z,r.pid);r.weg=W.gesperrt(z,r.pid)?1:0}
  if(S&&s.kind==='weapon'&&st<5)r.naechste={stufe:st+1,name:S[st+1].name,ab:S[st+1].ab,fehlt:S[st+1].ab-r.kills};
+ if(s.modell&&s.q===6&&W.arsenal()){var mm=W.arsenal().merkmale(s);if(mm.length)r.mm=mm}      // NG10: Unterschied zum gewöhnlichen Legendary, aus denselben rolls wie im Kampf
  if(H&&s.kind==='weapon')r.boni=H.boni(s);if(s.def==='belt')r.guertel=guertel(s);return r}
 
 // ── Sammelauswahl fürs Ausmisten ──
