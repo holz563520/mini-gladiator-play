@@ -11,6 +11,8 @@ const F = 1024, NAH = 4, NAHT = 32768, GLEIT = 220, jetzt = () => performance.no
 
 const starten = async A => {
   if (!window.GK) await lade(A.basis + 'gk/gk.js?v=' + A.v); if (!GK.teile.kugel) await GK.laden(A.basis + 'gk/', A.v);
+  // GK57: Erst soll die alte Ansicht zu sehen sein (Blende weg, ein Bild gezeigt), dann beginnt der Aufbau; er hält den Hauptkern kurz fest
+  if (GK.schalter(57)) { for (let i = 0; i < 50 && window.AT3VB?.blende; i++) await new Promise(g => setTimeout(g, 20)); if (!document.hidden) await new Promise(g => { const u = setTimeout(g, 200); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(u); g() })) }) }
   const { cv, cam, M } = A, voll = !!(window.AT3VB && AT3VB.an && AT3VB.vb2), kasten = document.createElement('div'), gcv = document.createElement('canvas'), warCv = cv.style.cssText;
   kasten.id = 'gkWelt'; kasten.style.cssText = `position:${voll ? 'fixed;inset:0' : 'absolute'};z-index:0;overflow:hidden;visibility:hidden`; gcv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:grab'; gcv.setAttribute('aria-label', 'World map'); kasten.append(gcv);
   // randlos: außerhalb von <main>, dort öffnet jede neue Zeile das Textblatt (vollbild.js); im alten Kasten genau hinter der Karte
@@ -57,8 +59,8 @@ const starten = async A => {
     return {
       welt() { K.ludus = ludus && [ludus.x / F, ludus.y / F] },
       bild(t) { if (tot) return;
-        if (!da) { if (!K.erde || K.kugel.verloren()) return; if (fern()) { const n = ziel(); if (L.k.x !== n.x / F || Math.abs(L.k.y - n.y / F) > 1e-9 || L.k.z !== n.z) stelle(n.x, n.y, n.z) } K.still = true;
-          if (K.mess.kacheln.length && !K.mess.fehlt && K.kugel.fertig() && !finger.size) { da = true; K.ob.style.visibility = 'hidden'; if (!fern()) K.wolken.staerke?.(0); A.plan() } return }
+        if (!da) { if (!K.erde || K.kugel.verloren()) return; if (fern()) { const n = ziel(); if (L.k.x !== n.x / F || Math.abs(L.k.y - n.y / F) > 1e-9 || L.k.z !== n.z) stelle(n.x, n.y, n.z) } K.still = K.verdeckt = true;
+          if (K.mess.kacheln.length && !K.mess.fehlt && K.kugel.fertig() && !finger.size) { da = true; K.verdeckt = false; K.ob.style.visibility = 'hidden'; if (!fern()) K.wolken.staerke?.(0); A.plan() } return }
         zeige(); if (verborgen()) return; if (!voll && (sicht || unter) && t - legeT > 200) { legeT = t; lege() } pflege();
         if (sicht) { abgleich(); if (sicht) { M.fertig = !flug && K.kugel.fertig(); if (M.fertig) A.fertig() } return }
         if (gleit) { const f = gleit, a = Math.min(1, (jetzt() - f.t) / GLEIT); if (cam.lod !== NAH - 1 || a >= 1) { gleit = null; cv.style.opacity = ''; A.plan() } else { const z = f.zS * (f.zE / f.zS) ** (1 - (1 - a) ** 2), q = (1 / z - 1 / f.zE) / (1 / f.zS - 1 / f.zE || 1); stelle(f.x + f.dx * q, f.y + f.dy * q, z) } return }
@@ -82,7 +84,7 @@ const starten = async A => {
   const ende = grund => { if (tot) return; tot = true; sicht = unter = da = false; for (const f of ab) f(); try { api.aus() } catch { } kasten.remove(); cv.style.cssText = warCv; if (grund) A.ausfall(grund) };
   // HI4 Himmel: Anlässe aus dem Spiel, Knopf „Sky“ (himmelanlass.js), Knöpfe und Textblatt über der Karte bleiben frei
   const himmelAn = () => { try { return localStorage.getItem('at3.himmel') !== '0' } catch { return true } }, knoepfe = () => [...document.querySelectorAll('body>button,#vbMenu,html.vb2.vbBlatt main>.papier,html.vb2.vbBlatt #vbBlattKopf,html.vb2.vbWahl #welt>.kopf,#at3Wahl')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
-  let api; try { const n = A.glob() ? A.globNach() : cam; api = GK.starten(gcv, { seed: A.seed, welt: A.welt, rang: A.rang?.(), markt: A.markt, ludus, ort: { x: n.x, y: n.y, stufe: !A.glob() && cam.lod >= NAH ? 13 - cam.lod : 0 }, kerne: (navigator.hardwareConcurrency || 2) > 4 ? 2 : 1, ausfall: ende, himmelAn: himmelAn(), anlass: () => window.AT3HIMMELANLASS?.liste(), knoepfe }) } catch (e) { tot = true; for (const f of ab) f(); kasten.remove(); cv.style.cssText = warCv; throw e }
+  let api; try { const n = A.glob() ? A.globNach() : cam; api = GK.starten(gcv, { vorlauf: window.AT3GKVOR?.nimm(A.seed), seed: A.seed, welt: A.welt, rang: A.rang?.(), markt: A.markt, ludus, ort: { x: n.x, y: n.y, stufe: !A.glob() && cam.lod >= NAH ? 13 - cam.lod : 0 }, kerne: (navigator.hardwareConcurrency || 2) > 4 ? 2 : 1, ausfall: ende, himmelAn: himmelAn(), anlass: () => window.AT3HIMMELANLASS?.liste(), knoepfe }) } catch (e) { tot = true; for (const f of ab) f(); kasten.remove(); cv.style.cssText = warCv; throw e }
   k.reiche.an?.(reicheAn);
   return { api, k, ende, eben, zf: () => NAHT * teiler() / L.k.z, get sicht() { return sicht }, get unter() { return unter }, get da() { return da },
     stufen: () => globus().map(z => z * L.RAD), flug: () => flug || !!gleit,

@@ -69,10 +69,10 @@ GK.teil = (name, bauen) => { TEILE[name] = bauen };
 // ── Laden (Hauptkern). Reihenfolge = Reihenfolge beim Bauen. ──
 GK.DATEIEN = ['nah', 'lage', 'handy', 'sparen', 'kugel', 'wolken', 'licht', 'bedienung', 'schilder', 'wappen', 'reichdaten', 'reiche', 'linsen', 'leiste', 'posten', 'suche', 'besitz', 'reisende', 'stadtkarte', 'wege', 'finden', 'himmel'];
 if (/[?&]hi=0\b/.test(ORTSZEILE)) GK.DATEIEN.pop();               // ?hi=0: Himmel genau wie vor Phase HI (HIMMEL_FAHRPLAN.md)
-GK.laden = async (basis = '', v = '') => { GK.basis = basis; GK.v = v; for (const d of GK.DATEIEN) await new Promise((ok, nein) => { const s = document.createElement('script'); s.src = basis + d + '.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = () => nein(new Error('GK: ' + d + '.js lädt nicht')); document.head.append(s) }); return GK };
+GK.laden = async (basis = '', v = '') => { GK.basis = basis; GK.v = v; await Promise.all(GK.DATEIEN.map(d => new Promise((ok, nein) => { const s = document.createElement('script'); s.src = basis + d + '.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = () => nein(new Error('GK: ' + d + '.js lädt nicht')); s.async = false; document.head.append(s) }))); return GK };      // alle zugleich holen, ausgeführt wird in der Reihenfolge der Liste (GK57)
 
 // o: { seed, erde (fertiges Raster aus gelaende.js, sonst rechnet es der Helferkern), welt (Erdraster des Spiels, Uint8Array, statt es aus dem Seed neu zu rechnen: gleiche Ortsdichte, GK5), rang (Straßenränge nach Verkehr N15d3, [Verbindung, Stufen]*, GK33), ort: {x, y, stufe}, ludus: {x, y}, rahmen (Element für Leiste und Knöpfe; ohne: nur Karte),
-//      schrift, kerne, still (keine Eigenbewegung), hinweis(text), ohneReiche, ohneLeiste, ohneKoepfe, frei ([x0, y0, x1, y1] ohne Schrift), probe: { mp, pal, orte } nur für Tests }
+//      vorlauf (Helferkern aus vorlauf.js, der Welt und Globus schon im Ludus gerechnet hat, GK57), schrift, kerne, still (keine Eigenbewegung), hinweis(text), ohneReiche, ohneLeiste, ohneKoepfe, frei ([x0, y0, x1, y1] ohne Schrift), probe: { mp, pal, orte } nur für Tests }
 GK.starten = (cv, o = {}) => {
   if (!TEILE.kugel) fehler('erst GK.laden(), dann GK.starten()');
   const k = { cv, o, teile: [], neu: true, tot: false, erde: null, zonen: null, bio: null, orte: [], ludus: null, signs: {}, still: !!o.still || matchMedia('(prefers-reduced-motion:reduce)').matches, B: 1, H: 1, dpr: 1 };
@@ -92,8 +92,8 @@ GK.starten = (cv, o = {}) => {
     M.erde = performance.now() - M.start; k.rufe('welt'); for (const q of kerne.alle) if (q !== w) q.postMessage({ art: 'erde', erde: d.erde }); k.neu = true });
   kerne.auf('bereit', (d, w) => { k.kugel.farbtafel(d.lut); kerne.frei.push(w); beenden(); k.neu = true });
   kerne.auf('biom', d => { k.signs[d.zone] = d.schilder; k.neu = true });
-  for (let i = 0; i < zahl; i++) { const w = new Worker(GK.basis + 'kern.js?v=' + GK.v + zeile); kerne.alle.push(w); w.onerror = e => kerne.hoerer.fehler({ text: e.message || 'Helferkern lädt nicht' }); w.onmessage = e => { if (!k.tot) (kerne.hoerer[e.data.art] || (() => {}))(e.data, w) };
-    w.postMessage({ art: 'start', seed: o.seed >>> 0, rechne: i === 0 && !o.erde, welt: i === 0 && !o.erde ? o.welt : undefined, rang: i === 0 && !o.erde ? o.rang : undefined, probe: o.probe && { mp: o.probe.mp, pal: o.probe.pal } }) }
+  for (let i = 0; i < zahl; i++) { const vor = i === 0 && !o.erde && o.vorlauf, w = vor || new Worker(GK.basis + 'kern.js?v=' + GK.v + zeile); kerne.alle.push(w); w.onerror = e => kerne.hoerer.fehler({ text: e.message || 'Helferkern lädt nicht' }); w.onmessage = e => { if (!k.tot) (kerne.hoerer[e.data.art] || (() => {}))(e.data, w) };
+    if (vor) w.postMessage({ art: 'oeffnen', rang: o.rang }); else w.postMessage({ art: 'start', seed: o.seed >>> 0, rechne: i === 0 && !o.erde, welt: i === 0 && !o.erde ? o.welt : undefined, rang: i === 0 && !o.erde ? o.rang : undefined, probe: o.probe && { mp: o.probe.mp, pal: o.probe.pal } }) }
   for (const [n, bauen] of Object.entries(TEILE)) { const t = bauen(k) || {}; k[n] = t; k.teile.push(t) }
   if (o.erde) kerne.hoerer.erde({ erde: o.erde }, null);
   // Zeichenfläche der Kugel: 1 Bildpunkt = 2 CSS-Punkte, in der letzten Sparstufe 3 (GK51)

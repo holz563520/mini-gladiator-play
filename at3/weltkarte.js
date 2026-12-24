@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='785c6500', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='ec595283', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -73,7 +73,7 @@ function starten(o){
  var SB19=!/[?&]sb19=0/.test(location.search);M.bereit=false;M.sb19={bereitMs:null,fertigMs:null,weiter:0};
  if(o.kam&&o.kam.length===3&&o.kam[0]>=0&&o.kam[0]<WX&&o.kam[1]>=0&&o.kam[1]<WY){cam.x=o.kam[0];cam.y=halteY(o.kam[1]);cam.lod=Math.max(0,Math.min(MAXL,o.kam[2]|0));hatKam=true}
 
- function ende(g2){if(tot)return;tot=true;if(GA)GA.ende();try{mkern&&mkern.terminate()}catch(e){}mkern=null;try{bk&&bk.terminate()}catch(e){}bk=null;if(okern&&kern&&kern.ortskernWeg)kern.ortskernWeg();try{okern&&okern.terminate()}catch(e){}okern=null;if(o.beiAusfall)o.beiAusfall(g2)}
+ function ende(g2){if(tot)return;tot=true;if(GA)GA.ende();if(window.AT3GKVOR)AT3GKVOR.ende();try{mkern&&mkern.terminate()}catch(e){}mkern=null;try{bk&&bk.terminate()}catch(e){}bk=null;if(okern&&kern&&kern.ortskernWeg)kern.ortskernWeg();try{okern&&okern.terminate()}catch(e){}okern=null;if(o.beiAusfall)o.beiAusfall(g2)}
  try{bk=new Worker(BASIS+'bildkern.js?v='+V+(location.search.match(/[?&](sd|n2[bcd]|n4b|n5d|n7a2[a-z0-9]*|n7a3[a-z0-9]*|n7a5a[0-9][a-z]?|n7a5b[0-9]|n7a5d|n7a5e2?|n7a5f|n7b1|n7b2|n7b3|n7h2|n7d1?|n7d2b?|n7d3a|n7d3b|n7d4|n7e1|n7e2a|n7e2c|n7e3|n11b3|n11b5|n12c2b2b|n12c2b|sb24|ap|ap0|ap2|ap3a?|ap4|ap5|ap11)=0/g)||[]).join('').replace(/\?/g,'&'))}catch(e){setTimeout(function(){ende('no picture core')},0)}
  if(bk){bk.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ende('picture core failed')};bk.onmessage=vomBildkern;
   var F=S.PALETTEN[S.PALETTE].farben,pal=new Uint32Array(64),du=new Uint8Array(64),he=new Uint8Array(64);
@@ -120,8 +120,12 @@ function starten(o){
  function gkFarbe(e){var r=gkReich(e);return r?'r'+r.farbe.join():0}
  function gkBanner(m,e){var r=gkReich(e);if(!r)return null;var sold=m&4?1:0,key=r.farbe.join()+sold+(r.vasall?1:0),b=GKB.get(key);if(b)return b;b=document.createElement('canvas');b.width=10;b.height=12;var q=b.getContext('2d'),k;q.fillStyle='#24140a';q.fillRect(0,0,1,12);q.fillRect(1,0,9,sold?7:6);q.fillStyle='rgb('+r.farbe.join()+')';q.fillRect(1,1,8,sold?5:4);q.fillStyle=r.vasall?'#e2d2aa':'#d9a441';q.fillRect(1,1,8,1);if(sold){q.clearRect(8,3,2,1);q.clearRect(9,2,1,3)}else{q.fillStyle='#24140a';for(k=1;k<9;k+=2)q.fillRect(k,6,1,1)}GKB.set(key,b);return b}
  function gkFolge(R){if(!FOLGE)return;var p=R.ort(FOLGE.platz,FOLGE.kenn,vkTempo);if(p){cam.x=umX(p[0]);cam.y=halteY(p[1]);M.folgeX=cam.x;M.folgeY=cam.y}}
- function gkErde(b){var nr=++gkNr,w=b.slice(),s0=seed;if(GA){GA.ende();GA=null}      // erst laden, wenn die Welt zu sehen ist und die Karte steht (oder gleich in den Fernstufen)
-  (function warte(){if(tot||nr!==gkNr)return;var VB=window.AT3VB;if(document.hidden||cv.hidden||(VB&&VB.an&&VB.ansicht!=='welt')||!(M.bereit||glob||cam.lod>=STUFEN)){setTimeout(warte,300);return}
+ // GK57: Vorarbeit im Ludus (gk/vorlauf.js): Welt und Globus rechnet ein Helferkern vor, solange die Karte zu ist. Notausschalter ?gk57=0
+ var GKV=!/[?&]gk57=0\b/.test(location.search||'');
+ function gkVor(nr,w,s0){if(window.AT3GKVOR)AT3GKVOR.ende();if(!GKV)return;var los=function(){if(!tot&&nr===gkNr&&!GA)window.AT3GKVOR.starten({basis:BASIS,v:V,seed:s0,welt:w,rang:o.strassenRang,ort:function(){return glob?globNach():cam},steht:function(){return M.bereit}})};
+  if(window.AT3GKVOR){los();return}var s=document.createElement('script');s.src=BASIS+'gk/vorlauf.js?v='+V;s.onload=los;document.head.appendChild(s)}
+ function gkErde(b){var nr=++gkNr,w=b.slice(),s0=seed;if(GA){GA.ende();GA=null}gkVor(nr,w,s0);      // erst laden, wenn die Welt zu sehen ist und die Karte steht (oder gleich in den Fernstufen)
+  (function warte(){if(tot||nr!==gkNr)return;var VB=window.AT3VB;if(document.hidden||cv.hidden||(VB&&VB.an&&VB.ansicht!=='welt')||!(M.bereit||glob||cam.lod>=STUFEN)){setTimeout(warte,GKV?60:300);return}
    var p=window.AT3GKAN?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src=BASIS+'gk/anschluss.js?v='+V;s.onload=ok;s.onerror=function(){no(new Error('gk/anschluss.js'))};document.head.appendChild(s)});
    p.then(function(){if(!tot&&nr===gkNr)return window.AT3GKAN.starten({basis:BASIS,v:V,seed:s0,welt:w,ludus:LUDQ,reiche:gkRe,cv:cv,g:g,cam:cam,M:M,umX:umX,halteY:halteY,plan:plan,melden:melden,globNach:globNach,alt:gkAlt,tipp:gkTipp,malen:gkMalen,markt:gkMarkt,rang:o.strassenRang,
      glob:function(){return glob},setzeGlob:function(q){glob=q},zfNah:function(){return cam.nah===2?.25:cam.nah?.5:1<<cam.lod},nah:function(){zFest=false;blickK=-1;zoomZeit=performance.now();blick();melden()},
