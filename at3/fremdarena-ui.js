@@ -57,7 +57,7 @@ var NEU={
  'f6.z.wartet':'{n} of yours are camping at the arena until the games {wann}.'};
 var UI={T:null,L:null,laeuft:false,fertig:{},F:null,n:0,wartet:{},letztQ:''};
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)s=NEU[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
-function laden(json){if(UI.L)return UI.L;return UI.L=json('sprache/fremdarena-en.json').then(function(d){UI.T=d.texte;return stufeLaden()},function(x){UI.L=null;throw x})}
+function laden(json){if(UI.L)return UI.L;return UI.L=json('sprache/fremdarena-en.json').then(function(d){UI.T=d.texte;return Promise.all([stufeLaden(),arsenalLaden()])},function(x){UI.L=null;throw x})}
 
 // ── Schalter und Erkennung ──
 function an(G){var F=FA();return !AUS&&!!F&&!F.AUS&&!!G&&!!G.fa&&!G.fa.aus}
@@ -85,6 +85,9 @@ function kaempfer(k,ort,gr,nr,ws){var h=kenn(ws,k,nr),f=SF();gr=kl(gr|0,5,7);
 function ST(){return root.AT3ARENASTUFE||req('./arenastufe.js')}
 function stufeLaden(){if(ST()||!SRC)return Promise.resolve(true);return UI.S||(UI.S=new Promise(function(gut){var s=root.document.createElement('script');s.src=SRC.replace('fremdarena-ui.js','arenastufe.js');
  s.onload=function(){gut(true)};s.onerror=function(){UI.S=null;gut(true)};root.document.head.appendChild(s)}))}
+// Fremde tragen echte Gürtel: arenastufe.js würfelt die Modelle (NG9) nur, wenn arsenal.js da ist. Im Hauptkern lud das bisher nur angriff.js; ging man gleich in die Arena, trugen dort alle Grundstücke. Fehlt die Datei, bleibt es dabei
+function arsenalLaden(){if(!SRC||/[?&]ng5?=0(?![0-9])/.test(root.location&&root.location.search||''))return Promise.resolve(true);
+ return new Promise(function(gut){if(root.AT3ARSENAL)return gut();var s=root.document.createElement('script');s.src=SRC.replace('fremdarena-ui.js','arsenal.js');s.onload=s.onerror=function(){gut()};root.document.head.appendChild(s)}).then(function(){return root.AT3ARSENAL?root.AT3ARSENAL.laden():null})}
 // Z = Zug mit s, gk, gort, stufe. Der Kämpfer ist derselbe wie in schulen.js (gleiche Rechnung aus Seed, Heimatstadt und Nummer), anwenden setzt Werte und Ausrüstung der Stufe
 function ausSchule(Z,nr,ws,her){var K=kaempfer(Z.gk,Z.gort||Z.ort,Z.gr,Z.s*BLOCK+nr,ws),b=her&&her[nr];if(Z.stufe){if(!ST())throw new Error('no levels');K=ST().anwenden(K,Z.stufe)}if(b&&b.geb)K.geburtsort=b.geb;return K}
 function klar(s){return String(s||'').replace(/\u0001[^\u0002]*\u0002([^\u0003]*)\u0003/g,'$1')}

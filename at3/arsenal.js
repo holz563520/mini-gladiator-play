@@ -10,6 +10,7 @@
 //   bleiben. Kein Modell gleicher Stufe: gewürfelt wird bei Gürteln nur die Zwischenstufe. Notausschalter ?gu9=0, ?gu=0: guertel() leer, nichts Neues gewürfelt; was man hat, behält Namen und Werte.
 //  da(nr) → Zeichnung gebaut? · rang(s) → Wurf fürs Vergleichen (waffen.js wert): bei Waffen und Schilden zählt die Stärke der Stufe, nicht der verschobene Grundschaden.
 //  gueltig(nr,kind) → richtige Form. Unbekanntes Modell: Werte am Stück bleiben, sonst geschieht nichts.
+//  laden() → Promise, holt die drei Verzeichnisse vorab (fremdarena-ui.js, wegbeute.js)
 // Geladen wird erst, wenn ein Stück ein Modell hat oder gewürfelt wird; der Katalog (rund 100 KB) dann einmal je Kern, wie nachtregeln.js. Kosten je Aufruf fest (Regel 14).
 // Anteile sind Vorschläge (Regel 11). Notausschalter ?ng=0 oder ?ng1=0: es wird nichts Neues gewürfelt, vorhandene Stücke behalten ihre Werte.
 (function(root){
@@ -17,7 +18,7 @@
 var NODE=typeof module!=='undefined'&&!!module.exports,ORT=root.location||{},AUS=/[?&]ng1?=0(?![0-9])/.test(ORT.search||'');
 var DOK=root.document,BASIS=DOK&&DOK.currentScript&&DOK.currentScript.src?DOK.currentScript.src.replace(/[^\/]*$/,''):'';      // im Kern: neben dem Kern (at3/)
 var AUSG=/[?&]gu9?=0(?![0-9])/.test(ORT.search||''),GKAT=null;      // GU9
-var KAT=null,DA=null,SATZ={},TOPF=null,FORM=/^n[wsrb]\d{3}$/,KIND={weapon:'w',shield:'s',armor:'r'};
+var KAT=null,DA=null,SATZ={},TOPF=null,IDX=null,LADEN=null,FORM=/^n[wsrb]\d{3}$/,KIND={weapon:'w',shield:'s',armor:'r'};
 // [gleiche Stufe 0–3, Zwischenstufe 0+–3+, gleiche Stufe 4–5, Zwischenstufe 4+–5+]
 var ANTEIL={grom:[.17,.03,.10,0],orontes:[.17,.03,.10,0],beute:[.17,.03,.10,.01],gegner:[.17,.03,.10,.01],boss:[.17,.03,.10,.01]};
 
@@ -25,7 +26,10 @@ function hole(f){if(NODE)return require('./arsenal/'+f);try{var x=new XMLHttpReq
 function kat(){if(!KAT)KAT=hole('katalog.json')||{};return KAT}
 function gkat(){if(!GKAT)GKAT=hole('guertel.json')||{};return GKAT}
 function guertel(){return AUSG?[]:Object.keys(gkat()).sort()}
-function gebaut(){if(!DA){DA={};var L=hole('index.json');(L&&L.da||[]).forEach(function(n){DA[n]=1});SATZ=L&&L.satz||{}}return DA}
+// Vorab im Hintergrund holen (Hauptkern, vor Kämpfen gegen Fremde): Danach würfelt wuerfle ohne Nachladen. Scheitert nie, notfalls holt hole() wie bisher
+function laden(){return LADEN||(LADEN=NODE||!root.fetch||AUS?Promise.resolve(P):Promise.all(['katalog','guertel','index'].map(function(f){return root.fetch(BASIS+'arsenal/'+f+'.json'+(ORT.search||'')).then(function(r){return r.ok?r.json():null})})).then(function(r){
+ if(!KAT&&r[0])KAT=r[0];if(!GKAT&&r[1])GKAT=r[1];if(r[2])IDX=r[2];return P},function(){LADEN=null;return P}))}
+function gebaut(){if(!DA){DA={};var L=IDX||hole('index.json');(L&&L.da||[]).forEach(function(n){DA[n]=1});SATZ=L&&L.satz||{}}return DA}
 function alle(){return Object.keys(kat()).sort()}
 function satz(nr){if(gueltig(nr)&&nr[1]==='b')return hat(gkat(),nr)?String(gkat()[nr].satz):'';gebaut();return hat(SATZ,nr)?String(SATZ[nr]):''}
 function hat(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
@@ -52,7 +56,7 @@ function wuerfle(s,seed,quelle){var A=hat(ANTEIL,quelle)?ANTEIL[quelle]:null;if(
  var hoch=s.q>=4,t='ng:'+(seed>>>0)+':'+s.id+':'+s.kind+':'+s.def,u=hash(t)/4294967296,plus=u<A[hoch?3:1];if(!plus&&u>=A[hoch?3:1]+A[hoch?2:0])return '';
  var L=topf()[schluessel(s.kind,s.kind==='armor'?(s.def==='belt'?'belt/':'')+(s.material||'leather'):s.def,s.q,plus)];return L?L[hash(t+':n')%L.length]:''}
 
-var P={eintrag:eintrag,setze:setze,wuerfle:wuerfle,da:da,alle:alle,guertel:guertel,satz:satz,rang:rang,gueltig:gueltig,ANTEIL:ANTEIL,get AUS(){return AUS},aus:function(v){AUS=!!v},get AUSG(){return AUSG},ausG:function(v){AUSG=!!v;TOPF=null},
+var P={laden:laden,eintrag:eintrag,setze:setze,wuerfle:wuerfle,da:da,alle:alle,guertel:guertel,satz:satz,rang:rang,gueltig:gueltig,ANTEIL:ANTEIL,get AUS(){return AUS},aus:function(v){AUS=!!v},get AUSG(){return AUSG},ausG:function(v){AUSG=!!v;TOPF=null},
  probe:function(L){DA=null;TOPF=null;if(L){DA={};L.forEach(function(n){DA[n]=1})}}};      // probe(Nummern): nur für Tests, tut so, als wären diese gezeichnet
 if(NODE)module.exports=P;else root.AT3ARSENAL=P;
 })(typeof self!=='undefined'?self:this);

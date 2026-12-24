@@ -8,7 +8,7 @@
 // Jeder fällt nur einmal je Welt: einraeumen() führt das Verzeichnis im neuesten Eintrag weiter (Feld boss, reist mit A.beute im Spielstand); kam er doch ein zweites Mal, ist die Waffe gewöhnliche
 // Beute. Das Spiel erfährt es über die Gladiatorenmeldung: Diese Datei hängt die Liste an AT3ANGRIFFZUG.kurz an (glad.ang.boss, auch was noch auf dem Heimweg ist).
 // GU4: Gürtel kommen nach allem anderen dran und haben eigene Plätze (MAXGU, höchstens 12 Gegner). So bleibt die übrige Beute Stück für Stück, wie sie ohne Gürtel wäre.
-// NG5: Trug der Besiegte ein Arsenal-Modell (angriff.js, schulen.js: nur das Bild), bekommt das Stück hier dessen Werte. Wer nicht gewürfelt wurde (Straße, Wegelagerer), wird hier gewürfelt; es ist überall
+// NG5: Trug der Besiegte ein Arsenal-Modell (angriff.js, schulen.js: nur das Bild), bekommt das Stück hier dessen Werte. Wer nicht gewürfelt wurde (Straße: alles außer dem Gürtel), wird hier gewürfelt; es ist überall
 // derselbe Wurf aus Stück und Träger, darum bekommt niemand eine zweite Chance. Boss-Waffen nie. GU9: Gürtel auch, aber nur Zwischenstufen (0+ bis 3+ 3 %, 4+ und 5+ 1 %). Notausschalter ?ng5=0, ?ng=0, nur Gürtel ?gu9=0.
 // NG6: Kommt die Waffe eines Berüchtigten zum ersten Mal heim, geht auch seine Truhe auf (truhen.js): einmalige Legendäre, im Eintrag als tr = {von, L:[Name]}. Notausschalter ?ng6=0, ?ng=0.
 // Notausschalter ?gu=0 (keine Gürtel), ?ws8=0 (Boss-Waffen werden gewöhnliche Beute), ?ws3=0, ?ws=0 (keine neue Beute; was schon unterwegs ist, kommt noch an).

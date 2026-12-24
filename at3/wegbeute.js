@@ -17,7 +17,7 @@
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'';
-var AUS=/[?&]wl2?=0\b/.test(Q),AUSGU=/[?&]gu=0(?![0-9])/.test(Q);      // AUSGU: GU4, keine neuen Gürtel
+var AUS=/[?&]wl2?=0\b/.test(Q),AUSGU=/[?&]gu=0(?![0-9])/.test(Q),AUS5=/[?&]ng5?=0(?![0-9])/.test(Q);      // AUSGU: GU4, keine neuen Gürtel · AUS5: NG5, keine neuen Arsenal-Stücke
 function mod(n,f){return root[n]||(NODE?require('./'+f):null)}
 function VK(){return mod('AT3VERKEHR','verkehr.js')}
 function RS(){return mod('AT3REISEN','reisen.js')}
@@ -32,6 +32,7 @@ function PR(){return mod('AT3ARENAPROG','arenaprogramm.js')}
 function FA(){return mod('AT3FREMDARENA','fremdarena.js')}
 function AG(){return mod('AT3ANGRIFF','angriff.js')}
 function BEU(){return mod('AT3BEUTE','beute.js')}
+function ARS(){return mod('AT3ARSENAL','arsenal.js')}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 var LOS=8192,VERSUCHE=40,SO_LOS=128;      // Lose der Reisen haben 13 Bit, die der Einheiten 7: darüber beginnt niemandes eigenes Los
 
@@ -42,12 +43,12 @@ var STEILE=['AT3ORTE:orte','AT3ORTSNAMEN:ortsnamen','AT3HERRSCHAFT:herrschaften'
 function schulen(json){return Promise.resolve().then(function(){if(!NODE)STEILE.forEach(function(t){t=t.split(':');if(!root[t[0]])root.importScripts(t[1]+'.js'+Q)});return SU().laden(json)}).then(function(){SDA=true},function(e){if(root.console)console.warn('Guest schools:',e)})}
 function laden(){if(LADEN)return LADEN;var kern=typeof root.importScripts==='function';
  if(NODE){D=require('./daten/wegbeute.json');HJ=require('./daten/handlungen.json');return LADEN=Promise.all([LEU().bereit(),schulen(function(f){return Promise.resolve(require('./'+f))})]).then(function(r){LD=r[0]})}
- var F=[['AT3STADTFIGUR','stadtfigur.js'],['AT3ANGRIFF','angriff.js'],['AT3BEUTE','beute.js']];if(kern)F.push(['AT3VERKEHR','verkehr.js'],['AT3HERRSCHAFT','herrschaften.js'],['AT3ORTSNAMEN','ortsnamen.js'],['AT3DWI','dealwithit.js'],['AT3LEUTE','stadtleute.js']);      // verkehr.js fehlt, solange die Karte nie nach Reisenden gefragt hat
+ var F=[['AT3STADTFIGUR','stadtfigur.js']].concat(AUS5?[]:[['AT3ARSENAL','arsenal.js']],[['AT3ANGRIFF','angriff.js'],['AT3BEUTE','beute.js']]);if(kern)F.push(['AT3VERKEHR','verkehr.js'],['AT3HERRSCHAFT','herrschaften.js'],['AT3ORTSNAMEN','ortsnamen.js'],['AT3DWI','dealwithit.js'],['AT3LEUTE','stadtleute.js']);      // verkehr.js fehlt, solange die Karte nie nach Reisenden gefragt hat
  F=F.filter(function(f){return !root[f[0]]}).map(function(f){return f[1]+Q});
  var json=function(f){return root.fetch('daten/'+f+'.json'+Q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})};
  LADEN=Promise.resolve().then(function(){if(!F.length)return;if(kern){root.importScripts.apply(root,F);return}
    return F.reduce(function(p,f){return p.then(function(){return new Promise(function(ja,nein){var s=root.document.createElement('script');s.src=f;s.onload=ja;s.onerror=function(){nein(new Error(f))};root.document.head.appendChild(s)})})},Promise.resolve())})
-  .then(function(){return Promise.all([json('wegbeute'),json('handlungen'),kern?LEU().bereit():null,kern?schulen(function(f){return root.fetch(f+Q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})}):null])}).then(function(r){HJ=r[1];LD=r[2];D=r[0]});
+  .then(function(){return kern||AUS5||!root.AT3ARSENAL?null:root.AT3ARSENAL.laden()}).then(function(){return Promise.all([json('wegbeute'),json('handlungen'),kern?LEU().bereit():null,kern?schulen(function(f){return root.fetch(f+Q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})}):null])}).then(function(r){HJ=r[1];LD=r[2];D=r[0]});
  LADEN.then(null,function(){LADEN=null});return LADEN}
 
 // ── Personen ──
@@ -111,7 +112,9 @@ function grund(z,platz,kenn){return gruppe(z,platz,kenn)?'':WARUM}
 // ── Gegner ──
 function stueck(id,kind,def,q,stoff){var o={id:id,kind:kind,def:def,q:q,durability:100+q*10,maxDurability:100+q*10,up:{sharp:0,durable:0,balance:0,penetration:0}};if(kind==='armor')o.material=stoff;return o}
 function kleiden(k,R,q,stoff){var id=k.g.id,e=k.g.enemyGear={weapon:R.waffe?stueck(id+':w','weapon',R.waffe,q):null,secondary:null,shield:R.schild?stueck(id+':s','shield',R.schild,q):null,armor:{}};
- (R.ruestung||[]).forEach(function(t){e.armor[t]=stueck(id+':'+t,'armor',t,q,stoff)});if(R.guertel&&!AUSGU)e.armor.belt=stueck(id+':belt','armor','belt',q,stoff);if(R.tuch)k.g.tuch=R.tuch;k.waffe=R.waffe||''}
+ (R.ruestung||[]).forEach(function(t){e.armor[t]=stueck(id+':'+t,'armor',t,q,stoff)});if(R.guertel&&!AUSGU)e.armor.belt=guertel(k.g,stueck(id+':belt','armor','belt',q,stoff));if(R.tuch)k.g.tuch=R.tuch;k.waffe=R.waffe||''}
+// Fremde tragen echte Gürtel: derselbe Wurf, mit dem beute.js bei der Beute entscheidet, schon beim Anziehen. Nur das Feld modell, also nur das Bild (wie NG5); die Werte bekommt das Stück erst als Beute. Aus mit ?gu9=0, ?ng5=0
+function guertel(g,s){var A=AUS5?null:ARS(),nr=A?A.wuerfle({id:s.id+'|'+g.name,kind:s.kind,def:s.def,q:s.q,material:s.material},0,'beute'):'';if(nr)s.modell=nr;return s}
 function schluessel(m){return m.rolle==='gladiator'?'f:'+m.nr:'r:'+m.ort+'.'+m.nr}
 function kaempfer(gr){if(!D||!HJ||!gr)return[];return gr.leute.map(function(m){if(m.fertig)return{kaempfer:Object.assign({rolle:m.rolle},JSON.parse(JSON.stringify(m.fertig))),reihe:'front'};
   var tr=m.truppe||(gr.klasse==='soldaten'?gr.truppe:''),ru=(m.ruest!=null?m.ruest:gr.ruest)|0,s=!!tr,wache=m.rolle==='wache',p=Object.assign({k:m.ort,nr:m.nr,alter:30,stand:2},m.p,{id:m.ort+'.'+m.nr,name:m.name});if(s)p.zweig=tr==='recruit'?'economy':'military';if(wache)p.wache=true;
