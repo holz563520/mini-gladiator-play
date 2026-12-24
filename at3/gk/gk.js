@@ -67,7 +67,7 @@ GK.tipp = (art, rang, fn) => { const i = T.findIndex(q => q.art === art); if (i 
 GK.teil = (name, bauen) => { TEILE[name] = bauen };
 
 // ── Laden (Hauptkern). Reihenfolge = Reihenfolge beim Bauen. ──
-GK.DATEIEN = ['nah', 'lage', 'sparen', 'kugel', 'wolken', 'licht', 'bedienung', 'schilder', 'wappen', 'reichdaten', 'reiche', 'linsen', 'leiste', 'posten', 'suche', 'besitz', 'reisende', 'stadtkarte', 'wege', 'finden', 'himmel'];
+GK.DATEIEN = ['nah', 'lage', 'handy', 'sparen', 'kugel', 'wolken', 'licht', 'bedienung', 'schilder', 'wappen', 'reichdaten', 'reiche', 'linsen', 'leiste', 'posten', 'suche', 'besitz', 'reisende', 'stadtkarte', 'wege', 'finden', 'himmel'];
 if (/[?&]hi=0\b/.test(ORTSZEILE)) GK.DATEIEN.pop();               // ?hi=0: Himmel genau wie vor Phase HI (HIMMEL_FAHRPLAN.md)
 GK.laden = async (basis = '', v = '') => { GK.basis = basis; GK.v = v; for (const d of GK.DATEIEN) await new Promise((ok, nein) => { const s = document.createElement('script'); s.src = basis + d + '.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = () => nein(new Error('GK: ' + d + '.js lädt nicht')); document.head.append(s) }); return GK };
 

@@ -1,6 +1,7 @@
 {
  "hinweis": "WL6 Hinterhalt auf der Weltkarte (wegkarte.js). Spiel nur Englisch. {a} {b} Orte, {n} Zahl, {h} Dauer, {o} Ort, {s} Straßenart, {g} Gelände.",
  "knopf": "Set an ambush",
+"knopf.kurz": "Ambush",
  "knopf.1": "Gang: {h} to go",
  "knopf.2": "Gang: lying in wait",
  "knopf.3": "Gang: somebody is coming!",

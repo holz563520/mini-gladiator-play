@@ -98,6 +98,11 @@ GK.teil('licht', k => {
   { const n = 192, D = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const t = ton((i + .5) / n * 24); D.set([t[0] * 127.5, t[1] * 127.5, t[2] * 127.5, t[3] * 255].map(Math.round), i * 4) } k.kugel.textur('lichtTag', { breite: n, hoehe: 1, daten: D, wdh: true, glatt: true }) }
   { const D = new Uint8Array(1024); FOLGEN.forEach((f, i) => D.set(f, codeVon(i) * 4)); k.kugel.textur('lichtWellen', { breite: 256, hoehe: 1, daten: D }) }
   const NACHTREICH = GK.schalter(54);      // GK54: Auch ohne Auswahl müssen die Reichsfarben nachts zu unterscheiden sein (Vorschlag, Regel 11)
+  // GK55 Erster Blick: Ein neues Spiel beginnt nachts. Wer die Karte dieses Spiels zum ersten Mal öffnet, sieht sie bis zum nächsten Morgen (7 Uhr) fast taghell, danach gilt die Nacht wie immer.
+  // Die Spieluhr läuft unverändert. Gemerkt wird im Browser (Beginn und Ende in Takten), nichts im Spielstand; geht das nicht, bleibt die erste Nacht einfach hell. Notausschalter ?gk55=0
+  const ERST = .12, SCHLUESSEL = 'at3-gk-erstblick'; let erste = null, fuer = ''; const erstblick = () => { const S = root.AT3SPIEL, z = S?.kern?.()?.zustand; if (!GK.schalter(55) || fest != null || tag || !z || k.o.rahmen || root.AT3VB?.ansicht !== 'welt' || !S.karte?.()?.gk?.()?.sicht) return false;
+    const w = S.wahl?.() || {}, name = w.seed + '|' + w.name, t = z.tick | 0; if (fuer !== name || t < erste[0]) { let M = {}; try { M = JSON.parse(localStorage.getItem(SCHLUESSEL)) || {} } catch { } erste = M[name]; if (!Array.isArray(erste) || t < erste[0]) { const h = t % 12000 / 500, d = t - t % 12000; erste = [t, h < 7 ? d + 3500 : h > 18 ? d + 15500 : t]; delete M[name]; M[name] = erste; const N = Object.keys(M); if (N.length > 20) delete M[N[0]]; try { localStorage.setItem(SCHLUESSEL, JSON.stringify(M)) } catch { } } if (t < erste[1] && fuer !== name) da = Math.min(da, ERST); fuer = name }
+    return t < erste[1] };
   // Spieluhr: 12.000 Takte = ein Tag (wie ludus/gebaeude.js). Ohne Spiel gilt Mittag, damit Prüfbilder und Tests hell bleiben
   const spieluhr = t => { if (fest != null) return fest; if (tag) return (8 + t / 1000 / tag * 24) % 24; const s = root.AT3SPIEL?.kern?.()?.zustand; return s ? (s.tick | 0) % 12000 / 500 : 12 };
   return { ton, werte: () => ({ lichtStd: std, lichtKraft: da * naeh, lichtBreit: 2.6, lichtUhr: ruhe ? uhr0 : k.uhr }), stunde: h => { if (h !== undefined) { fest = h; k.neu = true } return std }, nacht: v => { if (v !== undefined) { an = !!v; k.neu = true } return an },
@@ -106,6 +111,6 @@ GK.teil('licht', k => {
       // Zum Spielfeld hin (1/64 bis 1/16) wird die Nacht schwächer, weil 1/8 immer hell ist: kein Sprung bei der Übergabe
       const z = k.lage.k.z; if (z !== z0) { z0 = z; const s = Math.log2(z / k.lage.rast[0]); naeh = 1 - GK.weich(5, 9, s); polarNah = 1 - GK.weich(2.6, 3.8, s) }
       // Kartenbrille oder Auswahl: Lesen geht vor, die Nacht tritt zurück
-      const soll = !an ? 0 : k.gewaehlt || k.linsen?.an?.() ? .45 : NACHTREICH && k.reiche?.an?.() ? .68 : 1; if (da !== soll) { da = Math.abs(soll - da) < .05 ? soll : da + Math.sign(soll - da) * dt / 500; k.neu = true }
+      let soll = !an ? 0 : k.gewaehlt || k.linsen?.an?.() ? .45 : NACHTREICH && k.reiche?.an?.() ? .68 : 1; if (soll > ERST && erstblick()) soll = ERST; if (da !== soll) { da = Math.abs(soll - da) < .05 ? soll : da + Math.sign(soll - da) * dt / 500; k.neu = true }
       const s = Math.floor(std * 10); if (s !== stufe) { stufe = s; if (k.still && !(std > 9.2 && std < 16.4)) k.neu = true } } } });
 })(typeof self !== 'undefined' ? self : globalThis);
