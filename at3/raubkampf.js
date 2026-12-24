@@ -16,7 +16,7 @@
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',A={VERSION:1,an:!/[?&]rz5?=0(?![0-9])/.test(Q)};
 var Z={renn:235,hutRenn:265,geh:105,budget:4};
-var NODE=typeof module!=='undefined'&&!!module.exports&&!D,SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'9beb4986',TX=null,LADT={},DATEN={};
+var NODE=typeof module!=='undefined'&&!!module.exports&&!D,SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'93d820a5',TX=null,LADT={},DATEN={};
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
