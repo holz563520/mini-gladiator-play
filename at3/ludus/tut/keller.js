@@ -20,7 +20,7 @@ function anKarte(){return unten()&&T.karteAuf(FAUST)}
 if(root.addEventListener&&!/[?&]sl14=0(?![0-9])/.test(root.location&&root.location.search||''))root.addEventListener('ludus4u:auf',function(){if(T.gesehen(ID)||T.laeuft())return;
  root.setTimeout(function(){if(unten()&&!T.gesehen(ID)&&!T.laeuft()&&!T.karteAuf()&&!blatt())T.starte(ID).catch(function(e){if(root.console)console.warn('SL14:',e)})},900)});
 
-T.neu({id:ID,ort:ORT,titel:'The Training Cellar',
+T.neu({figur:{d:function(){var f=drill();return f.indexOf('figur:')===0?f:null}},id:ID,ort:ORT,titel:'The Training Cellar',
  bedingung:function(){return false},
  anfang:function(){direkt=T.karteAuf(ORT)},
  schritte:[

@@ -27,7 +27,7 @@ function bahn(){var b=root.L4.bilder().filter(function(x){return x.id==='sf3-bow
 function getroffen(){if(!geschossen&&root.L4.lebendes().some(function(l){return l.id==='sf6-pfeil'}))geschossen=Date.now();return geschossen?Date.now()-geschossen>2200:Date.now()-ab>12000}
 function imLaden(name,o){o.name=name;o.karte=true;o.wenn=o.wenn||offen;o.braucht=offen;o.zurueck='laden';o.fokus=ORT;o.zoom=1;return o}
 
-T.neu({id:ID,ort:ORT,titel:'Orontes explains his bows and crossbows',kopf:'sf6-orontes',
+T.neu({figur:{g:'sf4-schmied'},id:ID,ort:ORT,titel:'Orontes explains his bows and crossbows',kopf:'sf6-orontes',
  bedingung:function(){var b=B();if(!b)return false;if(T.stand().some(function(x){return String(x).indexOf(ID+'@')===0}))return true;if(!b.mess().offen)return false;
   if(b.offen()&&!T.laeuft()){T.starte(ID);return false}return true},      // im Laden ist das Feld verdeckt, das Gerüst finge erst nach dem Schließen an
  anfang:function(){raus()},

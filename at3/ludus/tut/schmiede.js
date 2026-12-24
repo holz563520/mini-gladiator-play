@@ -58,7 +58,7 @@ if(root.addEventListener){
  if(L()&&L().zeige){var zeige=L().zeige;L().zeige=function(o){if(o||!SELBST||offen()||T.laeuft()||T.gesehen(ID)||!grom()||!neun())return zeige.apply(this,arguments);T.starte(ID).catch(function(x){if(root.console)console.warn('SL11:',x);zeige()});return true}}
  root.addEventListener('at3:tutorial',function(e){var d=e.detail||{};if(d.id===ID&&(d.art==='ende'||d.art==='skip')){halt(false);weg()}})}
 
-T.neu({id:ID,ort:'forge',titel:'Grom explains the forge',kopf:'sf4-schmied',
+T.neu({figur:{h:'sl11-0'},id:ID,ort:'forge',titel:'Grom explains the forge',kopf:'sf4-schmied',
  bedingung:function(){return false},      // nie von selbst, erst beim Antippen (oben)
  anfang:function(){weg();t0=0;warteT=0;var g=grom();if(g){halt(true);g.haltung='stand';holen()}},
  schritte:[

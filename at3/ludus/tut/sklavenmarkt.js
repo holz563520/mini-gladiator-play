@@ -17,7 +17,7 @@ function offen(){return da()&&T.karteAuf('haendler')}
 function zurueck(){return da()?'waehle':'schluss'}
 function gekauft(){var L=lot();if(!vorher)return false;for(var i=0;i<vorher.length;i++)if(vorher[i]&&!L[i]){neu=i;return true}return false}
 
-T.neu({id:'sklavenmarkt',ort:ORT,titel:'Gaius explains the slave market',
+T.neu({id:'sklavenmarkt',ort:ORT,titel:'Gaius explains the slave market',figur:{g:GAIUS},
  bedingung:function(){var g=G();return !!g&&(g.heute|0)<3&&da()},      // erste drei Spieltage: ältere Spielstände werden nicht belästigt
  anfang:function(){vorher=null;neu=-1},
  werte:function(){return{preis:preis()}},

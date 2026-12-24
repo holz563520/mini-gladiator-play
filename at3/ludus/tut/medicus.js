@@ -6,6 +6,7 @@
 // · Anstoß: Etage 0 fertig gezeichnet, keine Karte offen, nur beim Öffnen über das Haus. Wer gleich auf eine andere Etage geht, wird nicht aufgehalten. Wiederholen: „?“ in der Kopfzeile (Explain this place).
 // · Etagenwechsel wie im Spiel (Q.gehe): immer nur eine Etage geladen; die Bilder der Darsteller bleiben bis zum Ende der Vorstellung und werden dann freigegeben (speicher()).
 // · Stand: AT3SPIELSTAND.untenLage('kh-intro') = [['s', Szene, 0, 0]] (optional), 10 = fertig. Nach Hinausgehen oder Neuladen beginnt dieselbe Szene von vorn.
+// · SPR3a (SPRECHBLASEN_FAHRPLAN.md): die Sätze stehen als L4BLASE (../sprechblase.js) in der Deckschicht; erster Tipp = ganzer Satz, zweiter = weiter; Stehzeit = Erscheinen + Lesezeit. Alte Blase mit ?spr3a=0, ?spr=0.
 // Texte sprache/tut-medicus-en.json. Notausschalter ?kh10=0 (auch ?kh=0, ?kh1=0, ?khh=0). Werkzeug tools/kh-intro.cjs, Test tests/at3-kh10.cjs.
 (function(root){
 'use strict';
@@ -63,7 +64,8 @@ function stumm(){var K=U.instanz();if(!K||!A)return;K.lebendes().concat(K.figure
   var alt=l.male;l._khi=1;l.male=function(g,t){if(A)return;return alt.call(this,g,t)}})}
 
 // ── Deckschicht, Blase, Knöpfe ──
-var DECK=null,BL=null;
+var DECK=null,BL=null,SB=null,SPR=!/[?&]spr(3a)?=0(?![0-9])/.test(root.location.search);
+function neuB(){return SPR&&!!root.L4BLASE}
 function stil(){if(D.getElementById('khi-stil'))return;var s=D.createElement('style');s.id='khi-stil';s.textContent=
  '.khi-deck{position:absolute;inset:0;z-index:6;touch-action:none;cursor:pointer;overflow:hidden}'+
  '#ludus4 .knopf.klein.khi-skip{position:absolute;top:6px;right:6px;z-index:8;min-height:44px;min-width:72px;margin:0}'+
@@ -81,9 +83,14 @@ function deckAn(){var fe=feld();if(!fe)return false;stil();deckAb();fe.classList
  // touchstart nicht unterdrücken: sonst kommt auf dem Handy kein click
  function knopf(e){return e.target.closest&&e.target.closest('.khi-skip')}
  ['pointerdown','pointermove','pointerup','touchstart','touchmove','wheel','mousedown','mouseup'].forEach(function(n){DECK.addEventListener(n,function(e){if(knopf(e))return;e.stopPropagation();if(e.cancelable&&n!=='touchstart')e.preventDefault()},{passive:false})});
- DECK.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();if(knopf(e))ueberspringen();else tippe()});fe.appendChild(DECK);var t=DECK.querySelector('.khi-tipp'),s=fe.querySelector('.khEtagen');if(s&&s.offsetWidth>s.offsetHeight)t.style.bottom=s.offsetHeight+10+'px';if(A)A.rand=(s&&s.offsetWidth>s.offsetHeight?s.offsetHeight+10:8)+20;return true}
-function deckAb(){if(DECK&&DECK.parentNode){DECK.parentNode.classList.remove('khi-an');DECK.parentNode.removeChild(DECK)}DECK=BL=null}
-function blase(){if(!BL||!A)return;var z=A.zeile,K=U.instanz();if(!z||!K){if(!BL.hidden)BL.hidden=true;return}var c=K.kamera(),s=A.ak[z.wer],key=z.wer+'|'+z.text;
+ DECK.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();if(knopf(e))ueberspringen();else if(!(SB&&SB.fertig()))tippe()});fe.appendChild(DECK);var t=DECK.querySelector('.khi-tipp'),s=fe.querySelector('.khEtagen');if(s&&s.offsetWidth>s.offsetHeight)t.style.bottom=s.offsetHeight+10+'px';if(A)A.rand=(s&&s.offsetWidth>s.offsetHeight?s.offsetHeight+10:8)+20;return true}
+function deckAb(){if(SB){SB.zu();SB=null}if(DECK&&DECK.parentNode){DECK.parentNode.classList.remove('khi-an');DECK.parentNode.removeChild(DECK)}DECK=BL=null}
+// Neue Blase: Platz wie bisher (unten unter den Füßen, im Haus über dem Kopf), Zipfel zum Kopf; unten läuft er hinter dem Rücken des Sprechers hinauf
+function rede(){var z=A.zeile,K=U.instanz();if(BL&&!BL.hidden)BL.hidden=true;if(!z||!K){if(SB){SB.zu();SB=null;A.sbk=''}return}var k=z.wer+'|'+z.text;if(A.sbk===k&&SB)return;if(SB)SB.zu();A.sbk=k;var s=A.ak[z.wer],n=TX.namen[z.wer],u=ETAGE[A.szene]!=='shop',c=K.kamera();
+ A.lese=root.L4BLASE.mass(z.text,{name:n,cw:c.cw}).dauer/1000;
+ SB=root.L4BLASE.sag(function(){return s.sicht?{x:s.x,y:s.y-KOPF[z.wer]}:null},z.text,{wo:K,host:DECK,vor:BL,name:n,ms:0,fest:true,seitlich:u?-s.dir:0,
+  platz:function(o){if(!A||!DECK)return null;var c=K.kamera(),x=Math.max(8+o.rand,Math.min(o.cw-o.w-8-o.rand,o.x-o.w/2));return{x:x,y:u?Math.min(o.ch-RAND()-o.h-o.rand,(A.fuss-c.y)*c.z+c.ch/2+18+o.rand):Math.max(54+o.rand,o.y-o.h-26-o.rand)}}})}
+function blase(){if(!BL||!A)return;if(neuB()){rede();return}var z=A.zeile,K=U.instanz();if(!z||!K){if(!BL.hidden)BL.hidden=true;return}var c=K.kamera(),s=A.ak[z.wer],key=z.wer+'|'+z.text;
  if(BL._k!==key){BL._k=key;BL._l='';BL.className='khi-blase'+(/[A-Z]{4}/.test(z.text)&&z.text===z.text.toUpperCase()?' laut':'');BL.innerHTML='<b>'+ESC(TX.namen[z.wer])+'</b>'+ESC(z.text);BL.hidden=false;BL._w=BL.offsetWidth;BL._h=BL.offsetHeight}else if(BL.hidden)BL.hidden=false;
  var u=ETAGE[A.szene]!=='shop',sx=(s.x-c.x)*c.z+c.cw/2,w=BL._w,l=Math.max(w/2+6,Math.min(c.cw-w/2-6,sx)),fern=sx<0||sx>c.cw,o,kl;      // fern = Sprecher nicht im Bild: Blase ohne Spitze
  // Unten liegt die Blase unter den Füßen, damit nichts Erklärtes verdeckt ist; oben im Haus über dem Kopf, nie unter dem Skip-Knopf
@@ -135,7 +142,7 @@ function weiter(){A.bi++;A.bt=0;A.gezeigt=0;A.gelesen=false;var b=A.beats[A.bi];
  A.zeile=b.zeile||null;Object.keys(A.ak).forEach(function(k){if(b.zeile)A.ak[k].pose=''});if(b.tu)b.tu();
  if(b.blick)Object.keys(b.blick).forEach(function(k){if(!A.ak[k].weg.length)A.ak[k].dir=b.blick[k]});if(b.pose)Object.keys(b.pose).forEach(function(k){A.ak[k].pose=b.pose[k];A.ak[k].at=0});
  if(A.zeile){var S=root.AT3SPIEL;if(S&&S.sprich)try{S.sprich(A.zeile.text)}catch(e){}}A.neu=true}
-function brauche(t){return Math.max(2.2,1+t.length*.062)}      // Lesezeit wie in 1.0 und TH6
+function brauche(t){return Math.max(2.2,1+t.length*.062,neuB()&&A.lese||0)}      // Lesezeit wie in 1.0 und TH6
 function tippe(){if(A&&A.zeile&&A.gezeigt>.3)A.gelesen=true}
 function takt(dt){if(!A||A.auf||!A.beats.length)return;var K=U.instanz();if(!K||!offen())return;var t0=root.performance.now(),b=A.beats[A.bi],lauf=false;A.bt+=dt;A.uhr+=dt;
  Object.keys(A.ak).forEach(function(k){var s=A.ak[k];if(bewege(s,dt))lauf=true;s.at+=dt});
@@ -174,6 +181,7 @@ root.addEventListener('ludus4u:zu',function(ev){if(ev.detail&&ev.detail.id===ID)
 P.laeuft=function(){return!!A};P.stufe=stufe;P.lage=function(){return A?{szene:A.szene,takt:A.bi,etage:Q.etage(),wartet:A.auf,zeile:A.zeile}:{szene:0,takt:-1,zeile:null}};
 P.tippe=function(){if(A&&A.zeile)A.gelesen=true};P.ueberspringen=ueberspringen;P.nochmal=nochmal;P.uebersicht=uebersicht;P.speicher=speicher;P.versuch=versuch;P.setze=function(n){MEM=n|0};
 P.leute=function(){return A?Object.keys(A.ak).filter(function(k){return A.ak[k].sicht}).map(function(k){var s=A.ak[k];return{id:k,x:s.x,y:s.y,geht:!!s.weg.length}}):[]};
+if(root.L4TON)root.L4TON.laden();
 P.bereit=root.fetch(AT3+'sprache/tut-medicus-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error('tut-medicus-en.json '+r.status);return r.json()}).then(function(t){TX=t;return Q.bereit}).then(function(){if(offen()){frageAn();versuch()}}).catch(function(e){if(root.console)console.warn('KH10:',e)});
 root.L4KHINTRO=P;
 })(typeof self!=='undefined'?self:this);

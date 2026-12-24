@@ -8,6 +8,7 @@
 // · Speicher: Szene in AT3SPIELSTAND.untenLage('th-intro') = [['s', Szene, 0, 0]] (optional), 10 = fertig. Jede Szene setzt nach Neuladen oder Hinaufgehen von vorn an.
 // · Überspringen geht immer (Knopf oben rechts), danach ist alles wie ohne Intro. Während des Intros fängt eine Deckschicht alle Berührungen ab (Tippen = Satz weiter).
 // · Kosten: nur solange das Intro läuft, je Bild höchstens drei drawImage und eine Textblase im DOM; danach wird alles freigegeben.
+// · SPR3a (SPRECHBLASEN_FAHRPLAN.md): die Sätze stehen als L4BLASE (../sprechblase.js) in der Deckschicht, der Geist flüstert; erster Tipp = ganzer Satz, zweiter = weiter. Alte Blase mit ?spr3a=0, ?spr=0.
 // Texte sprache/tut-totenhalle-en.json. Notausschalter ?th6=0 (auch ?th=0). Werkzeug tools/th-intro.cjs, Test tests/at3-th6.cjs.
 (function(root){
 'use strict';
@@ -46,7 +47,7 @@ function fanG(B){var g=B.freiwilliger((saat()*7+13)%2147483646+1);g.id='th-traue
 function streifenLaden(){if(LB)return Promise.resolve(LB);if(LBL)return LBL;
  return LBL=skript(AT3+'totenbuch.js','AT3TOTENBUCH').then(function(B){return anschluss().then(function(a){var k=a.k.starteKern(a.b,V);return k.bereit.then(function(){return new Promise(function(ok,no){var n=++a.k.nr;a.k.warte[n]={ok:ok,nein:no};
   k.w.postMessage({art:'ludusbild',nr:n,wunsch:{gs:[{id:'fw',g:B.freiwilliger(saat())},{id:'fan',g:fanG(B)}],schmal:1}})})})})}).then(function(r){LB=r&&r.bilder||[];LBL=null;return LB},function(e){LBL=null;P.mess.fehler='Bildstreifen: '+(e&&e.message||e);LB=[];return LB})}
-function bereit(){return Promise.all([TX?TX:json(AT3+'sprache/tut-totenhalle-en.json').then(function(t){TX=t}),gromLaden(),streifenLaden()])}
+function bereit(){return Promise.all([root.L4TON&&neuB()?root.L4TON.laden():0,TX?TX:json(AT3+'sprache/tut-totenhalle-en.json').then(function(t){TX=t}),gromLaden(),streifenLaden()])}
 
 // ── Darsteller ──
 function darsteller(id,art,x,y,dir){var K=U.instanz(),s={id:id,art:art,x:x,y:y,dir:dir||1,weg:[],tempo:44,lauf:0,anim:'',at:0,sicht:true};
@@ -64,7 +65,8 @@ function bewege(s,dt){if(!s.weg.length)return false;var z=s.weg[0],dx=z[0]-s.x,d
  if(d<=st){s.x=z[0];s.y=z[1];s.weg.shift()}else{s.x+=dx/d*st;s.y+=dy/d*st}s.lauf+=Math.min(st,d);lage(s);return true}
 
 // ── Deckschicht, Blase, Knopf, Blende ──
-var DECK=null,BL=null,BLENDE=null;
+var DECK=null,BL=null,BLENDE=null,SB=null,SPR=!/[?&]spr(3a)?=0(?![0-9])/.test(SU);
+function neuB(){return SPR&&!!root.L4BLASE}
 function stil(){if(D.getElementById('thi-stil'))return;var s=D.createElement('style');s.id='thi-stil';s.textContent=
  '.thi-deck{position:absolute;inset:0;z-index:6;touch-action:none;cursor:pointer}'+
  '#ludus4 .knopf.klein.thi-skip{position:absolute;top:6px;right:6px;z-index:8;min-height:44px;min-width:72px;pointer-events:auto}'+
@@ -83,11 +85,18 @@ function deckAn(){var fe=feld();if(!fe)return false;stil();if(root.getComputedSt
  DECK.innerHTML='<button type="button" class="knopf klein thi-skip">'+ESC(T().skip)+'</button><div class="thi-tipp">'+ESC(T().tippen)+'</div>';
  BL=D.createElement('div');BL.className='thi-blase';BL.hidden=true;BL.setAttribute('aria-live','polite');DECK.appendChild(BL);BLENDE=D.createElement('div');BLENDE.className='thi-blende';DECK.appendChild(BLENDE);
  var halt=function(e){e.stopPropagation();e.preventDefault()};['pointerdown','pointermove','pointerup','touchstart','touchmove','wheel','mousedown','mouseup'].forEach(function(n){DECK.addEventListener(n,function(e){if(e.target.closest&&e.target.closest('.thi-skip'))return;halt(e)},{passive:false})});
- DECK.addEventListener('click',function(e){halt(e);if(e.target.closest&&e.target.closest('.thi-skip')){ueberspringen();return}if(A&&A.zeile&&A.gezeigt>.35)A.gelesen=true});
+ DECK.addEventListener('click',function(e){halt(e);if(e.target.closest&&e.target.closest('.thi-skip')){ueberspringen();return}if(A&&A.zeile&&A.gezeigt>.35&&!(SB&&SB.fertig()))A.gelesen=true});
  fe.appendChild(DECK);return true}
-function deckAb(){if(DECK&&DECK.parentNode)DECK.parentNode.removeChild(DECK);DECK=BL=BLENDE=null;var k=kartEl();if(k)k.classList.remove('thi-sperr');hlWeg()}
+function deckAb(){if(SB){SB.zu();SB=null}if(DECK&&DECK.parentNode)DECK.parentNode.removeChild(DECK);DECK=BL=BLENDE=null;var k=kartEl();if(k)k.classList.remove('thi-sperr');hlWeg()}
 function kartEl(){return D.querySelector('#ludus4 .l4u .l4karte')}
-function blase(){if(!BL||!A)return;var z=A.zeile;if(!z){if(!BL.hidden)BL.hidden=true;return}var K=U.instanz();if(!K)return;var c=K.kamera(),wer=z.wer,s=A.ak[wer],x,y,oben=!!A.karteOffen;
+// Neue Blase: über dem Kopf, neben Skip; mit offener Karte unten, liegt dort gerade die erklärte Zeile, dann über den gesperrten Knöpfen; ohne Zipfel (Grom steht hinter der Karte)
+function nebenKarte(o){var y=o.ch-o.h-26,fe=feld(),t=fe?fe.getBoundingClientRect().top:0;return HL.some(function(n){var b=n.getBoundingClientRect();return b.bottom-t>y-4&&b.top-t<y+o.h+4})?Math.min(o.ch-o.h-8,ueberKnoepfen()):y}
+function rede(){var z=A.zeile,K=U.instanz();if(!BL.hidden)BL.hidden=true;if(!z||!K){if(SB){SB.zu();SB=null;A.sbk=''}return}var k=z.wer+'|'+z.text;if(A.sbk===k&&SB)return;if(SB)SB.zu();A.sbk=k;var g=z.wer==='geist',s=A.ak[z.wer],ton=g?'fluester':undefined;
+ A.lese=root.L4BLASE.mass(z.text,{name:z.name,ton:ton,cw:K.kamera().cw}).dauer/1000;
+ SB=root.L4BLASE.sag(function(){if(g){var q=H().geist(z.nr||0),p=H().stelle(z.nr||0);return{x:p.x+8,y:q&&q.l&&q.l.rect?q.l.rect.y+4:p.y-68}}return s?{x:s.x,y:kopfY(s)}:{x:0,y:0}},z.text,{wo:K,host:DECK,vor:BL,name:z.name,ton:ton,ms:0,fest:true,toenung:A.karteOffen?'rgba(16,10,8,.93)':'',
+  platz:function(o){if(!A||!DECK)return null;var x=Math.max(8+o.rand,Math.min(o.cw-o.w-8-o.rand,o.x-o.w/2));if(A.karteOffen)return{x:(o.cw-o.w)/2,y:nebenKarte(o),ohne:true};
+   var y=o.y-o.h-26-o.rand,eng=o.cw-86-o.w-o.rand;if(y<54+o.rand){if(eng>=6){x=Math.min(x,eng);y=Math.max(8+o.rand,y)}else y=54+o.rand}return{x:x,y:y,ohne:!g&&!s}}})}
+function blase(){if(!BL||!A)return;if(neuB()){rede();return}var z=A.zeile;if(!z){if(!BL.hidden)BL.hidden=true;return}var K=U.instanz();if(!K)return;var c=K.kamera(),wer=z.wer,s=A.ak[wer],x,y,oben=!!A.karteOffen;
  if(wer==='geist'){var q=H().geist(z.nr||0),p=H().stelle(z.nr||0);x=p.x+8;y=p.y-74;if(q&&q.l&&q.l.rect)y=q.l.rect.y-2}else if(s){x=s.x;y=kopfY(s)}else{x=c.x;y=c.y;oben=true}
  var sx=(x-c.x)*c.z+c.cw/2,sy=(y-c.y)*c.z+c.ch/2,key=wer+'|'+z.text;if(BL._k!==key){BL._k=key;BL.innerHTML='<b>'+ESC(z.name)+'</b>'+ESC(z.text);BL.className='thi-blase'+(wer==='geist'?' geist':'')}
  if(oben){BL.classList.add('oben');BL.style.left=(c.cw/2)+'px';BL.style.top=A.karteOffen?ueberKnoepfen()+'px':'8px'}else{BL.classList.remove('oben');var w=Math.min(230,BL.offsetWidth||200),l=Math.max(w/2+4,Math.min(c.cw-w/2-4,sx));BL.style.left=Math.round(l)+'px';BL.style.top=Math.round(Math.max(BL.offsetHeight+4,sy-4))+'px';BL.style.setProperty('--z',Math.round(Math.max(10,Math.min(w-10,sx-l+w/2)))+'px')}
@@ -158,7 +167,7 @@ function weiter(){A.bi++;A.bt=0;A.gezeigt=0;A.gelesen=false;var b=A.beats[A.bi];
  if(A.zeile){var S=root.AT3SPIEL;if(S&&S.sprich&&A.zeile.wer!=='geist')try{S.sprich(A.zeile.text)}catch(e){}}blase()}
 function naechste(){var n=A.szene;if(n===1){zahlHolen().then(function(m){if(!A)return;szene(m||ersterEintrag()?4:2)});return}
  if(n===2)return szene(3);if(n>=9){ende(true);return}szene(n+1)}
-function brauche(t){return Math.max(2.2,1+t.length*.062)}
+function brauche(t){return Math.max(2.2,1+t.length*.062,neuB()&&A.lese||0)}
 function takt(dt){if(!A)return;var K=U.instanz();if(!K||U.offen()!=='totenhalle'){abbruch();return}A.t+=dt;A.bt+=dt;var b=A.beats[A.bi],lauf=false;
  Object.keys(A.ak).forEach(function(k){var s=A.ak[k];if(bewege(s,dt))lauf=true;if(s.anim){s.at+=dt;if(s.anim==='hammer'&&s.at>1.25)s.anim=''}});
  if(A.kam){var q=A.kam;q.t+=dt/q.d;var u=Math.min(1,q.t),w=u*u*(3-2*u);K.kamera({x:q.x0+(q.x1-q.x0)*w,y:q.y0+(q.y1-q.y0)*w,z:q.z0+(q.z1-q.z0)*w});if(u>=1)A.kam=null}

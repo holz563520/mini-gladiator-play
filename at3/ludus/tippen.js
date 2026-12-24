@@ -139,7 +139,7 @@ L4.zeige=function(wo,text,opt){opt=opt||{};
  var key=typeof wo==='string'?wo:'p'+Math.round(wo.x)+','+Math.round(wo.y),alt=BLASEN[key];if(alt){L4.entferne(alt.lid);clearTimeout(alt.uhr);delete BLASEN[key]}
  if(!text)return true;var a=typeof wo==='string'?L4.anker(wo):wo;if(!a)return false;
  var B=blaseBacken(text,opt.breit,opt.bei),x=Math.max(2,Math.min(L4.W-B.w-2,Math.round(a.x-(opt.bei==null?B.w/2:B.tx)))),y=Math.max(2,Math.round(a.y-B.h)),r={x:x,y:y,w:B.w,h:B.h},lid='sf8-blase-'+(bn++);
- L4.leben({id:lid,rect:r,ebene:'oben',fps:2,male:function(g){g.drawImage(B.c,r.x,r.y,r.w,r.h)}});stat.blasen++;
+ L4.leben({id:lid,rect:r,ebene:'oben',fps:2,male:function(g){if(root.L4TUT&&root.L4TUT.still&&root.L4TUT.still())return;g.drawImage(B.c,r.x,r.y,r.w,r.h)}});stat.blasen++;      // SPR3a: im Tutorial redet nur die Blase dort
  var o={lid:lid,rect:r,text:text,uhr:0};BLASEN[key]=o;if(opt.ms>0)o.uhr=setTimeout(function(){if(BLASEN[key]===o){L4.entferne(lid);delete BLASEN[key]}},opt.ms);
  if(opt.fokus)L4.fokus(typeof wo==='string'?wo:wo,opt.zoom);return true};
 

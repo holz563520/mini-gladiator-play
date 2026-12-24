@@ -36,7 +36,7 @@ function bildLaden(){if(PB||!SK||!root.Image)return;var i=new root.Image(),v=(SK
 
 function u(n,s){s.wenn=s.wenn||im(n);s.braucht=s.braucht||unten;s.zurueck=s.zurueck||'tuer';return s}      // Schritt unter Tage: wer hinaufgeht, steht wieder am Eingang
 function rede(name,wer,mehr){return u(2,Object.assign({name:name,wer:wer,hell:szene,zoom:1.5,zeige:name},mehr))}
-T.neu({id:ID,ort:ORT,titel:'Placida explains the Beastrium',
+T.neu({figur:{p:'sl12-placida',g:'sl12-grom',r:'sl12-r0'},id:ID,ort:ORT,titel:'Placida explains the Beastrium',
  bedingung:function(){return !/[?&]sl12=0(?![0-9])/.test(Q)&&geht()&&T.stand().some(function(x){return String(x).indexOf(ID+'@')===0})},      // von selbst nur Angefangenes; der erste Start kommt beim Hinabsteigen
  anfang:function(){var s=T.stand().filter(function(x){return String(x).indexOf(ID+'@')===0})[0]||'';teil=/@gruft$/.test(s)?1:/@loewe$/.test(s)?2:0;bildLaden()},
  schritte:[
