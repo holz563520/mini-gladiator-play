@@ -31,7 +31,7 @@ label{display:block;margin-top:12px;font-weight:600}[hidden]{display:none!import
 <section id="ende"><h2>Fertig?</h2><p>Kopiere alle Antworten und füge sie im Chat ein. Du musst nicht alles auf einmal prüfen, die Antworten bleiben hier gespeichert.</p><button id="kopf2" type="button">Alle Antworten kopieren</button><div id="zumKopieren" hidden><label>Bitte von Hand kopieren<textarea id="kopie" readonly rows="8"></textarea></label></div><button id="leer" type="button">Antworten löschen</button></section>
 </main>
 <div class="leiste"><div><span id="stand" role="status"></span><button id="kopf1" type="button">Kopieren</button></div></div>
-<script src="pruefen/punkte.js?v=9eec03d8"></script>
+<script src="pruefen/punkte.js?v=c2d10d76"></script>
 <script>
 (function(){'use strict';
 var P=window.AT3PRUEFPUNKTE,K='at3-pruefen-antworten',D=document,$=function(i){return D.getElementById(i)},A={};
@@ -53,7 +53,7 @@ P.GRUPPEN.forEach(function(g){var s=mach('section');s.appendChild(mach('h2','',g
 P.PAPIER.forEach(function(e){D.querySelector('#papier ul').appendChild(mach('li','',e.text))});
 var pt=$('papierText');pt.value=A.papier&&A.papier.t||'';pt.oninput=function(){if(pt.value.trim())A.papier={t:pt.value};else delete A.papier;merk();stand()};
 function stand(){var n=P.L.filter(function(e){return A[e.id]&&A[e.id].w}).length;$('stand').textContent=n+' von '+P.L.length+' beantwortet'}
-function text(){var ja=[],nein=[],Z=['Antworten von der Prüfseite ('+new Date().toLocaleDateString('de-DE')+', Fassung 9eec03d8)'];P.L.forEach(function(e){var r=A[e.id];if(!r||!r.w)return;var n=e.titel+(e.schritte.length?' ('+e.schritte.join(', ')+')':'');if(r.w==='ja')ja.push('- '+n);else nein.push('- '+n+': '+(String(r.t||'').trim()||'ohne Begründung'))});
+function text(){var ja=[],nein=[],Z=['Antworten von der Prüfseite ('+new Date().toLocaleDateString('de-DE')+', Fassung c2d10d76)'];P.L.forEach(function(e){var r=A[e.id];if(!r||!r.w)return;var n=e.titel+(e.schritte.length?' ('+e.schritte.join(', ')+')':'');if(r.w==='ja')ja.push('- '+n);else nein.push('- '+n+': '+(String(r.t||'').trim()||'ohne Begründung'))});
  if(nein.length)Z.push('','Passt nicht:',nein.join('\n'));if(ja.length)Z.push('','Passt, freigegeben:',ja.join('\n'));if(A.papier&&A.papier.t.trim())Z.push('','Zu den Entscheidungen:',A.papier.t.trim());
  var o=P.L.filter(function(e){return!(A[e.id]&&A[e.id].w)&&!e.frei}).map(function(e){return e.titel});if(o.length)Z.push('','Noch nicht geprüft: '+o.join(', '));return Z.join('\n')}
 function kopieren(q){var b=q.currentTarget,s=b.textContent,t=text(),gut=function(){$('zumKopieren').hidden=true;b.textContent='Kopiert';setTimeout(function(){b.textContent=s},2000)},hand=function(){$('zumKopieren').hidden=false;var k=$('kopie');k.value=t;k.focus();k.select();try{if(D.execCommand('copy'))gut()}catch(e){}};

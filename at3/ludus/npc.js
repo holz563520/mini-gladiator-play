@@ -19,12 +19,14 @@
 //   Antippen zeigt Name und Spruch in der vorhandenen Medicus-Karte (tippen.js) mit ihrem Knopf zur Heilung; Heilung und Preise unverändert.
 // · NF5 (Thomas 15.12.2026, SPIELFELD2_FAHRPLAN.md): der Lanista aus 1.0 schlendert zwischen Ludus-Haus, Hofplatz und Trainingskeller, bleibt stehen, schaut dem nächsten Gladiator zu und
 //   kommentiert. Figur aus den 1.0-Funktionen randomOwner und ownerFigure (kampfkern.js KK.lanista), Würfe nur aus dem Welt-Seed: gleiche Welt = gleicher Lanista, nichts gespeichert.
+// · NF4 (Thomas, SPIELFELD2_FAHRPLAN.md): Gaius ist der Sklavenhändler aus 1.0 (roter Turban mit Goldband, Peitsche, Tunika), gezeichnet von M.trader.figure und renderLudusActors
+//   (kampfkern.js KK.haendler), Gesten und Dauer nach trader.js: rufen, schimpfen, zeigen, Münzen zählen, Peitsche. Alter Gaius: ?nf4=0. Werkzeug: tools/nf4-haendler.cjs.
 // Notausschalter: ?sf6=0, nur Orontes wie vorher: ?nf2=0, alter Medicus: ?nf3=0, ohne Lanista: ?nf5=0, Hühnerfrau und Wagen wie vor NF1: ?nf1=0. Werkzeuge: tools/sf6-npc.cjs, tools/nf1-huhn.cjs, tools/nf2-orontes.cjs, tools/nf3-doktor.cjs, tools/nf5-lanista.cjs.
 (function(root){
 'use strict';
 var L4=root.L4;if(!L4)return;
 var LOC=root.location&&root.location.search||'';if(/[?&]sf6=0\b/.test(LOC))return;
-var NF1=!/[?&]nf1=0\b/.test(LOC),NF2=!/[?&]nf2=0\b/.test(LOC),NF3=!/[?&]nf3=0\b/.test(LOC),NF5=!/[?&]nf5=0\b/.test(LOC);
+var NF1=!/[?&]nf1=0\b/.test(LOC),NF2=!/[?&]nf2=0\b/.test(LOC),NF3=!/[?&]nf3=0\b/.test(LOC),NF5=!/[?&]nf5=0\b/.test(LOC),NF4=!/[?&]nf4=0\b/.test(LOC);
 var MASS=L4.MASS,W4=root.L4WEST||{},D=root.document,TAU=Math.PI*2;
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var jetzt=function(){return root.performance?root.performance.now():Date.now()};
@@ -81,16 +83,25 @@ function person(spec){var p=PERS[spec.id];if(p)return p;p={id:spec.id,spec:spec,
 var BNR=0;      // MF1: Kennung je Bogen für gleich()
 function zeige(p,an){if(an===p.an)return;p.an=an;if(!an){L4.entferne('sf6-'+p.id);blase(p,null);p.fig=null;return}
  var bh=(NF1&&p.spec.huhn?86:Math.round(MASS*1.5))+(p.spec.podest?(W4.podest?W4.podest.hoehe:18):0);
- p.fig=L4.figur({id:'sf6-'+p.id,x:Math.round(p.x),y:Math.round(p.fy),fy:Math.round(p.fy),bw:p.spec.bw||Math.round(MASS*(p.spec.kette?.9:.6)),bh:p.spec.bh||bh,male:p.spec.rolle==='lanista'?function(g){maleLan(g,p)}:function(g){malePerson(g,p)},gleich:function(){var B=p.bild;return p.pose==='gehen'||p.beutel||!B?null:(B.nr||(B.nr=++BNR))+'|'+spalte(p)+'|'+p.dir+'|'+p.lift+'|'+p.fy+(p.kette?'|'+p.kette.x+','+p.kette.y:'')},tippen:function(){tippePerson(p)}})}
-function setze(p){if(!p.fig)return;if(p.spec.kette)p.fig.bw=Math.round(MASS*(p.kette?.9:.6));p.fig.x=Math.round(p.x);p.fig.fy=p.fig.y=Math.round(p.sortY!=null?p.sortY:p.fy)}
+ p.fig=L4.figur({id:'sf6-'+p.id,x:Math.round(p.x),y:Math.round(p.fy),fy:Math.round(p.fy),bw:p.spec.bw||Math.round(MASS*(p.spec.kette?.9:.6)),bh:p.spec.bh||bh,male:p.spec.rolle==='lanista'?function(g){maleLan(g,p)}:function(g){if(p.bild&&p.bild.hieb)maleHdl(g,p);else malePerson(g,p)},gleich:function(){var B=p.bild;return p.pose==='gehen'||p.beutel||!B?null:(B.nr||(B.nr=++BNR))+'|'+spalte(p)+'|'+p.dir+'|'+p.lift+'|'+p.fy+(p.kette?'|'+p.kette.x+','+p.kette.y:'')},tippen:function(){tippePerson(p)}})}
+function setze(p){if(!p.fig)return;if(p.spec.kette)p.fig.bw=Math.round(MASS*(p.kette?.9:.6));else if(p.bild&&p.bild.hieb){var hb=p.pose==='peitsche';p.fig.bw=hb?78:35;p.fig.tw=hb?17:0;p.fig.kopf=60;p.fig.gesicht=gesichtHdl}p.fig.x=Math.round(p.x);p.fig.fy=p.fig.y=Math.round(p.sortY!=null?p.sortY:p.fy)}
 // NF5: Schatten und Figur stecken schon im Streifen (1.0-Zeichner), bis er da ist nur der Schatten
 function maleLan(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),B=p.bild;if(!B){g.drawImage(SCHATTEN,x-11,fy-3,22,6);return}
  L4.zelle(g,B.img,spalte(p)*B.fw,B.links&&p.dir?B.fh:0,B.fw,B.fh,x-B.ax/B.sk,fy-B.ay/B.sk,B.fw/B.sk,B.fh/B.sk)}
+// NF4: Gaius, Schatten steckt im Bild (1.0-Zeichner). Takt der Gesten wie trader.js (sin(Uhr · 9)), ein Peitschenschlag dauert .95 s; nur dafür ist sein Kasten breit (Schnur), die Antippfläche bleibt
+var HIEB=.95,TAKT9={zeigen:TAU/9,schimpfen:TAU/9,muenzen:Math.PI/9};
+function spalteHdl(p){var B=p.bild,k=B.col[p.pose],T;if(p.pose==='gehen')return Math.floor(UHR*7/TAU*8)%8;if(p.pose==='peitsche')return Math.min(B.hieb-1,Math.floor((p.t2||0)/HIEB*B.hieb));
+ if(!k||p.dir&&k[0]>B.sp)return 8;T=TAKT9[p.pose];return k[0]+(T?Math.floor(UHR/T*k[1])%k[1]:0)}
+function maleHdl(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),B=p.bild,c=spalteHdl(p),h=B.fh/B.sk,y=fy-B.ay/B.sk;
+ if(p.pose==='peitsche')L4.zelle(g,B.peitsche,c*B.pw,0,B.pw,B.fh,x-B.pax/B.sk,y,B.pw/B.sk,h);
+ else L4.zelle(g,B.img,c%B.sp*B.fw,(c<B.sp?p.dir:Math.floor(c/B.sp))*B.fh,B.fw,B.fh,x-B.ax/B.sk,y,B.fw/B.sk,h)}
+// Sein Gesicht neben der Tutorialblase (tutorial.js kopfMalen): immer stehend nach rechts, sonst wäre mitten in einer Geste die Hand davor
+function gesichtHdl(g){var p=HAENDLER,a=p.pose,d=p.dir;p.pose='stehen';p.dir=0;try{maleHdl(g,p)}finally{p.pose=a;p.dir=d}}
 // NF3: Haltungen aus medicus-leute.png im Takt von 1.0 (stehen 2 Bilder je Sekunde, winken sin(t*12), Hammer sin(t*10), Blinzeln alle 4,3 s)
 function spalteBlatt(p){var c=p.bild.col,k;if(p.pose==='gehen')return c.gehen[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='umschauen')return c.umschauen[0]+Math.min(1,Math.floor(p.t2||0));
  if(p.pose==='hammer'&&c.hammer)return c.hammer[0]+Math.floor(UHR*10/TAU*4)%4;if(p.winkt>UHR)return c.winken[0]+Math.floor(UHR*12/TAU*4)%4;
  if(c.blinzeln&&UHR%4.3<.12)return c.blinzeln[0];k=c.stehen;return k[0]+Math.floor(UHR*2)%k[1]}
-function spalte(p){if(p.spec.blatt)return spalteBlatt(p);var B=p.bild,c=B.col,k=c[p.pose]||c.stehen;if(p.pose==='gehen')return k[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='arbeiten'||p.pose==='umschauen'||B.orig)return k[0]+Math.min(k[1]-1,Math.floor(p.t2||0)%k[1]);return k[0]}
+function spalte(p){if(p.bild.hieb)return spalteHdl(p);if(p.spec.blatt)return spalteBlatt(p);var B=p.bild,c=B.col,k=c[p.pose]||c.stehen;if(p.pose==='gehen')return k[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='arbeiten'||p.pose==='umschauen'||B.orig)return k[0]+Math.min(k[1]-1,Math.floor(p.t2||0)%k[1]);return k[0]}
 function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.round(p.lift);if(p.beutel&&root.L4TOTFANS)root.L4TOTFANS.beutel(g,x,y,p.dir?-1:1,p.beutel);
  var B=p.bild;if(!B||!B.orig&&!B.schatten)g.drawImage(SCHATTEN,x-11,y-3,22,6);      // NF1, NF3: die Originalfiguren bringen ihren Schatten mit
  if(B){var c=spalte(p),w=B.fw/B.sk,h=B.fh/B.sk,ax=B.ax/B.sk,ay=B.ay/B.sk;
@@ -113,10 +124,12 @@ function weiterHolen(){if(LAEUFT||!SCHLANGE.length)return;var q=QUELLE||spielQue
  .then(function(){LAEUFT=0;setTimeout(weiterHolen,30)})}
 function spielQuelle(){var S=root.AT3SPIEL,A=S&&(S.anschluss||S.lf&&S.lf.anschluss);if(!A||!S.kern||!root.AT3_64)return null;var VV=S.lf&&S.lf.V||V;return function(spec){
  if(spec.rolle==='lanista')return A().then(function(KA){var sd=spec.seed;return KA.lanista({seed:sd,wahl:spec.wahl},'',VV).then(function(r){return{img:r.bild,fw:r.fw,fh:r.fh,ax:r.ax,ay:r.ay,sk:r.sk,col:r.col,links:true,seed:sd,owner:r.owner,g:r.g,ms:r.ms}})});
- return gVon(spec,S).then(function(g){return A().then(function(KA){var w={stufe:4,lasten:false,ohneArbeit:!spec.arbeit,palette:PAL()};
+ if(NF4&&spec.rolle==='haendler')return A().then(function(KA){return KA.haendler({person:{name:spec.name,height:spec.height,weight:spec.weight,appearance:spec.ap}},'',VV)}).then(function(r){return{img:r.bild,peitsche:r.peitsche,fw:r.fw,fh:r.fh,ax:r.ax,ay:r.ay,pw:r.pw,pax:r.pax,sk:r.sk,sp:r.sp,hieb:r.hieb,col:r.col,g:r.g,ms:r.ms}},function(e){console.warn('NF4 Gaius: Original nicht zeichenbar, Ersatzfigur:',e);NF4=false;return alt(spec)});
+ return alt(spec);
+ function alt(spec){return gVon(spec,S).then(function(g){return A().then(function(KA){var w={stufe:4,lasten:false,ohneArbeit:!spec.arbeit,palette:PAL()};
    if(NF2&&spec.rolle==='orontes'){w.palette=oroPal();w.direkt=1;w.gs=[{pid:spec.id,g:g,haltung:0}]}      // NF2: aufrecht wie 1.0 (sonst „gebeugt“ ab 55 Jahren)
    else if(g)w.gs=[{pid:spec.id,g:g}];else{w.btypen=[spec.typ||13];w.bseed=0x4C34}
-   return KA.knah(w,'',VV)})}).then(function(r){return ausBlatt(r,NF2&&spec.rolle==='orontes')})}}
+   return KA.knah(w,'',VV)})}).then(function(r){return ausBlatt(r,NF2&&spec.rolle==='orontes')})}}}
 // Palette: 64 Farben aus Palette A plus 6 × 6 × 5 Farbwürfel (244 Farben), damit die Figur fast so bunt bleibt wie in 1.0 (Spielfeld: volle Farben, nicht AT3-64)
 var PALC=null;function PAL(){if(PALC)return PALC;var f=(root.AT3_64.PALETTEN.A.farben||[]).slice(0,64),h=function(n){return('0'+n.toString(16)).slice(-2)};
  for(var r=0;r<6;r++)for(var gg=0;gg<6;gg++)for(var b=0;b<5;b++)f.push('#'+h(r*51)+h(gg*51)+h(Math.round(b*63.75)));PALC={name:'L4-244',farben:f};return PALC}
@@ -241,7 +254,7 @@ function weg(a,b){var w=L4.weg(a,b);return w?w.map(function(q){return{x:Math.rou
 function gehe(p,pf,d,altD){var q=auf(pf,d);if(Math.abs(q.dx)>.5)p.dir=q.dx<0?1:0;p.x=q.x;p.fy=q.y;p.pose=q.ende?'stehen':'gehen';p.phase+=Math.abs(d-(altD==null?d:altD))*(p.spec.schritt||7/64);return q.ende}
 
 var SPR3B=!/[?&]spr(3b)?=0(?![0-9])/.test(root.location&&root.location.search||'');
-function scheitel(p){return p.id==='graeber'?MASS-10:MASS}      // der Totengräber steht gebückt
+function scheitel(p){return p.id==='graeber'?MASS-10:p.bild&&p.bild.hieb?60:MASS}      // der Totengräber steht gebückt
 // ── Sprechblasen: einmal gemaltes Bild über dem Kopf (L4.leben 'oben'); nur, solange die Person steht ──
 function blase(p,text,dauer){var id='sf6-sb-'+p.id;if(text&&root.L4TUT&&root.L4TUT.laeuft())text='';      // VB7: im Tutorial redet nur die Blase dort
  if(!text){if(p.sagt){if(p.sagt.h)p.sagt.h.zu();else L4.entferne(id);p.sagt=null}return}
@@ -296,7 +309,8 @@ function einzug(G){var lot=(G.lot||[]).slice(0,LOT);M.modus='einzug';M.tag=G.tag
  M.cue=0;handelLaden();brauche(HAENDLER);M.kand.forEach(brauche)}
 // SF9: Abzug mitten im Einzug (neuer Spieltag, während der Zug noch unterwegs ist) geht den eigenen Weg zurück, statt schräg durch die Mauer zum Markt zu laufen
 function zurueck(pf,d,von){var pts=[von];for(var i=pf.pt.length-1;i>=0;i--)if(pf.l[i]<d)pts.push(pf.pt[i]);return pts}
-function auszug(){var imZug=M.modus==='einzug';M.modus='auszug';var hd=M.d;M.d=0;blase(HAENDLER,null);M.kand=M.kand.filter(function(p){if(!p.an&&!p.weg){zeige(p,false);return false}return true});
+function gesteEnde(){if(M.akt&&M.akt.hdl){M.akt=null;HAENDLER.pose='stehen'}}      // ausverkauft oder neuer Tag mitten in einer Geste
+function auszug(){gesteEnde();var imZug=M.modus==='einzug';M.modus='auszug';var hd=M.d;M.d=0;blase(HAENDLER,null);M.kand=M.kand.filter(function(p){if(!p.an&&!p.weg){zeige(p,false);return false}return true});
  var hv={x:Math.round(HAENDLER.x),y:Math.round(HAENDLER.fy)};M.pfadH=pfad(imZug?zurueck(M.pfadH,hd,hv):[hv].concat(HWEG.slice().reverse(),RUECK));
  M.kand.forEach(function(p,j){if(p.weg)return;p.kette=null;var pv={x:Math.round(p.x),y:Math.round(p.fy)};p.pf=pfad(imZug&&p.d<p.pf.len?zurueck(p.pf,p.d,pv):[pv,DECK,OBEN].concat(RUECK));p.d=-60-34*j})}
 function gekauft(p){p.weg=true;p.kette=null;p.d=0;p.raus=pfad([{x:p.x,y:p.fy},DECK,OBEN,FUSS,{x:560,y:1284}].concat(weg({x:590,y:1262},'barracks')));M.raus.push(p);blase(HAENDLER,wahl(TX.haendler.sold),5)}
@@ -308,23 +322,30 @@ function haendlerSchritt(dt){var G=glad(),lot=G&&G.lot&&G.lot.length?G.lot.slice
  var alt=M.d;
  if(M.modus==='einzug'){M.d+=64*dt;var hEnde=gehe(HAENDLER,M.pfadH,M.d,alt),alle=hEnde;
   M.kand.forEach(function(p){if(p.weg)return;var ad=p.d;p.d=Math.min(M.d-p.abstand,p.pf.len);var ende=p.d>=p.pf.len;if(p.d>0){zeige(p,true);gehe(p,p.pf,p.d,ad);p.lift=hebung(p)}
-   if(ende){p.pose='stehen';p.dir=0;p.kette=null}else if(p.an){var v=p.nach,kx=v?Math.round(v.x)+(v.dir?7:-7):0,ky=v?Math.round(v.fy-v.lift-MASS*.45):0;p.kette=v&&v.an&&Math.hypot(kx-p.x,ky-(p.fy-p.lift-MASS*.45))<44?{x:kx,y:ky}:null}alle=alle&&ende});
+   if(ende){p.pose='stehen';p.dir=0;p.kette=null}else if(p.an){var v=p.nach,kx=v?Math.round(v.x)+(v.dir?7:-7):0,ky=v?Math.round(v.fy-v.lift-(v.bild&&v.bild.hieb?22:MASS*.45)):0;p.kette=v&&v.an&&Math.hypot(kx-p.x,ky-(p.fy-p.lift-MASS*.45))<44?{x:kx,y:ky}:null}alle=alle&&ende});
   if(!M.cue&&M.d>90){M.cue=1}
   if(hEnde){HAENDLER.dir=0;HAENDLER.pose='stehen'}
-  if(alle){M.modus='markt';M.ruhe=1.5;blase(HAENDLER,wahl(TX.haendler.hello),5)}}
- else if(M.modus==='markt'){if(!n&&!M.raus.length){M.modus='leer';M.warte=4;blase(HAENDLER,wahl(TX.haendler.empty),4)}else markt(dt)}
+  if(alle){M.modus='markt';M.ruhe=1.5;if(HAENDLER.bild&&HAENDLER.bild.hieb)geste('peitsche');blase(HAENDLER,wahl(TX.haendler.hello),5)}}
+ else if(M.modus==='markt'){if(!n&&!M.raus.length){M.modus='leer';M.warte=4;gesteEnde();blase(HAENDLER,wahl(TX.haendler.empty),4)}else markt(dt)}
  else if(M.modus==='leer'){M.warte-=dt;if(M.warte<=0)auszug()}
  else if(M.modus==='auszug'){M.d+=78*dt;var fertig=gehe(HAENDLER,M.pfadH,M.d,alt);
   M.kand.forEach(function(p){if(p.weg)return;var ad=p.d;p.d+=78*dt;if(p.d>0){gehe(p,p.pf,p.d,ad);p.lift=hebung(p)}if(p.d<p.pf.len)fertig=false});
   if(fertig){zeige(HAENDLER,false);M.kand.forEach(function(p){if(!p.weg)zeige(p,false)});M.kand=M.kand.filter(function(p){return p.weg});M.modus='weg'}}
  for(var r=M.raus.length-1;r>=0;r--){var w=M.raus[r],od=w.d;w.d+=70*dt;var ok=gehe(w,w.raus,w.d,od);w.lift=hebung(w);if(ok){zeige(w,false);M.raus.splice(r,1);var k=M.kand.indexOf(w);if(k>=0)M.kand.splice(k,1)}}}
 // Am Markt (trader.js idle): auf und ab gehen, anpreisen, schimpfen, umschauen; Kandidaten stehen, schauen sich ab und zu um
-function markt(dt){var h=HAENDLER,a=M.akt;M.quote-=dt;
+// NF4: Gesten aus trader.js begin/idle mit ihrer Dauer dort; Häufigkeit wie dort (mustern, tätscheln, ziehen fehlen: dafür müsste er auf dem Podest neben dem Mann stehen, sein Platz ist daneben)
+var GESTE={rufen:2.2,schimpfen:2,zeigen:1.9,muenzen:2.6,peitsche:HIEB};
+// Arm und Schnur reichen bis vor die Bühne: dafür tritt er erst vor ihre Vorderkante (VORN, noch im Bereich, in dem er sonst auf und ab geht), sonst verschwänden sie hinter der Säule
+var VORN=HP.y+11,WEIT={zeigen:1,schimpfen:1,peitsche:1};
+function geste(k){var h=HAENDLER;if(WEIT[k]&&h.fy<VORN){M.akt={art:'gehen',t:0,d:0,dann:k,hdl:1,pf:pfad([{x:Math.round(h.x),y:Math.round(h.fy)},{x:Math.round(h.x),y:VORN}])};return}
+ h.dir=0;h.pose=k;h.t2=0;M.akt={art:k,t:0,dauer:GESTE[k],hdl:1};if(k==='rufen'||k==='zeigen')blase(h,wahl(TX.haendler.pitch),5);else if(k==='schimpfen')blase(h,wahl(TX.haendler.scold),4)}
+function markt(dt){var h=HAENDLER,a=M.akt,neu=h.bild&&h.bild.hieb;M.quote-=dt;
  M.kand.forEach(function(p){if(p.weg)return;if(p.pose==='umschauen'){p.t2+=dt*1.5;if(p.t2>=2){p.pose='stehen';p.t2=0}}else if(R()<dt*.04){p.pose='umschauen';p.t2=0}});
- if(!a){M.ruhe-=dt;h.pose='stehen';if(M.ruhe>0)return;var k=wahl(['gehen','gehen','rufen','rufen','schimpfen','schauen']);a=M.akt={art:k,t:0};
+ if(!a){M.ruhe-=dt;h.pose='stehen';if(M.ruhe>0)return;var k=wahl(neu?['gehen','gehen','rufen','rufen','schimpfen','muenzen','peitsche','zeigen','zeigen']:['gehen','gehen','rufen','rufen','schimpfen','schauen']);a=M.akt={art:k,t:0};
   if(k==='gehen'){var zx=Math.round(spanne(HP.x-16,HP.x+6));a.pf=pfad([{x:Math.round(h.x),y:Math.round(h.fy)},{x:zx,y:HP.y+Math.round(spanne(0,12))}]);a.d=0;blase(h,null)}
+  else if(neu){geste(k);a=M.akt}
   else if(k==='rufen'){h.dir=0;blase(h,wahl(TX.haendler.pitch),5);a.dauer=3}else if(k==='schimpfen'){h.dir=0;blase(h,wahl(TX.haendler.scold),4);a.dauer=2.5}else{h.pose='umschauen';h.t2=0;a.dauer=2}}
- a.t+=dt;if(a.art==='gehen'){var od=a.d;a.d+=46*dt;if(gehe(h,a.pf,a.d,od)){h.dir=0;fertig()}}else{if(a.art==='schauen')h.t2=a.t;if(a.t>=a.dauer)fertig()}
+ a.t+=dt;if(a.art==='gehen'){var od=a.d;a.d+=46*dt;if(gehe(h,a.pf,a.d,od)){h.dir=0;if(a.dann)geste(a.dann);else fertig()}}else{if(a.art==='schauen'||a.hdl)h.t2=a.t;if(a.t>=a.dauer)fertig()}
  function fertig(){M.akt=null;M.ruhe=spanne(.8,3);if(h.pose!=='gehen')h.pose='stehen'}}
 var MK=0;
 function marktKarte(){var G=glad(),T=TX.karte,lot=G&&G.lot?G.lot.slice(0,LOT):[],n=lot.filter(Boolean).length;
@@ -494,5 +515,5 @@ root.L4NPC={leihe:leihe,TX:TX,personen:function(){return LISTE},wagen:function()
  specs:function(){return LISTE.map(function(p){return p.spec})},
  quelle:function(f){QUELLE=f;LISTE.forEach(function(p){if(!p.bild&&!p.spec.blatt&&!(NF1&&p.spec.huhn)){p.frage=0;if(SCHLANGE.indexOf(p)<0)SCHLANGE.push(p)}});LAEUFT=0;weiterHolen()},
  pause:function(an){PAUSE=!!an;if(!PAUSE)planen()},schritt:function(dt){start();schritt(dt)},uhr:function(t){if(t!=null)UHR=t;return UHR},
- nf1:function(){return{an:NF1,malen:NFM,vor:NFV}},nf2:NF2,nf3:NF3,tippe:tippePerson,haus:haus,BLATT:BLATT,nf5:NF5,lanista:function(){return LAN},lanWege:function(){return{orte:LANORT,weg:lanWeg}},lanSchritt:lanSchritt,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){STEHER.forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
+ nf1:function(){return{an:NF1,malen:NFM,vor:NFV}},nf2:NF2,nf3:NF3,tippe:tippePerson,haus:haus,BLATT:BLATT,nf5:NF5,nf4:function(){return NF4},haendler:HAENDLER,geste:geste,lanista:function(){return LAN},lanWege:function(){return{orte:LANORT,weg:lanWeg}},lanSchritt:lanSchritt,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){STEHER.forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
 })(typeof self!=='undefined'?self:this);

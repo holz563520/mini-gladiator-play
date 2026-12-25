@@ -711,6 +711,31 @@ KK.lanista=function(w){var t0=(G.performance||Date).now(),F=KK.lanistaFigur(w.se
   for(var d=0;d<2;d++){for(var f=0;f<8;f++)zelle(f,d,geht,{state:'move',moveSpeed:40,phase:f/8*2*P});zelle(8,d,steht,{});zelle(9,d,steht,{a:d?P-1:1});zelle(10,d,steht,{a:d?P+.35:-.35});}}
  finally{M.s.rng=rng;Math.random=mr;}
  return {owner:F.owner,g:F.g,bild:c.transferToImageBitmap(),fw:fw,fh:fh,ax:ax,ay:ay,sk:S,col:{gehen:[0,8],stehen:[8,1],umschauen:[9,2]},ms:(G.performance||Date).now()-t0};};
+// NF4 (SPIELFELD2_FAHRPLAN.md): der Sklavenhändler aus 1.0 für Spielfeld 4.0 (ludus/npc.js). Ruft die unveränderten 1.0-Funktionen selbst auf: M.trader.figure (trader.js) macht aus der Person die Figur,
+// renderLudusActors (arena.js) malt sie mit trader:true (Tunika, Turban, Peitsche, Maßstab 0,69), die Gesten mit traderPose, poseK und gest wie in trader.js. Alle Würfe (Vorlage aus makeGladiator)
+// kommen nur während des Aufrufs aus einem festen Wert, danach ist jeder Zufall und die Person in MG.s.trader wie vorher: gleicher Mann in jeder Welt, nichts gespeichert.
+// wunsch {person:{name, height, weight, appearance}} → {bild, peitsche, fw, fh, ax, ay, pw, pax, sk, col, ms}. bild: Zeile 0 geht (0–7) und steht (8) nach rechts, Zeile 1 dasselbe nach links,
+// ab Zeile 2 die Gesten (nur nach rechts, zum Podest): col[pose] = [erste Zelle, Anzahl], 9 Zellen je Zeile. peitsche: ein Schlag in 12 breiten Zellen (pw, pax). sk Bildpunkte je Weltpunkt.
+var HDL={W:64,H:75,AX:30,AY:67,PW:120,PAX:43,SK:1.6,SP:9,ZEILEN:4,HIEB:12};KK.HAENDLER=HDL;
+KK.haendlerFigur=function(person){vorbereiten();var M=G.MG,T=M.trader.state,alt=T.person,rng=M.s.rng,mr=Math.random,c=G.crypto,eigen=c&&Object.prototype.hasOwnProperty.call(c,'randomUUID'),ru=c&&c.randomUUID,z=0x47414955,n=0;
+ try{Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  if(c)c.randomUUID=function(){return 'l4-haendler-'+(n++);};
+  M.s.rng=0x47414955;T.person=JSON.parse(JSON.stringify(person));return JSON.parse(JSON.stringify(M.trader.figure()));}
+ finally{T.person=alt;M.s.rng=rng;Math.random=mr;if(c){if(eigen)c.randomUUID=ru;else delete c.randomUUID;}}};
+KK.haendler=function(w){var t0=(G.performance||Date).now(),g=KK.haendlerFigur(w.person),M=G.MG,rng=M.s.rng,mr=Math.random,P=Math.PI,Z=HDL,S=Z.SK,R=Math.round,fw=R(Z.W*S),fh=R(Z.H*S),ax=R(Z.AX*S),ay=R(Z.AY*S),pw=R(Z.PW*S),pax=R(Z.PAX*S),
+  c=new G.OffscreenCanvas(fw*Z.SP,fh*Z.ZEILEN),k=c.getContext('2d'),c2=new G.OffscreenCanvas(pw*Z.HIEB,fh),k2=c2.getContext('2d'),col={gehen:[0,8],stehen:[8,1]},nr=2*Z.SP;
+ var zelle=function(k,x,y,b,a0,dir,x0){k.save();k.beginPath();k.rect(x,y,b,fh);k.clip();k.translate(x+a0,y+ay);k.scale(S,S);
+  M.renderLudusActors(k,[Object.assign({g:g,trader:true,team:0,ammo:0,energy:100,index:40,x:0,y:0,a:dir?P:0,state:'idle',moveSpeed:0,phase:0},x0)]);k.restore();},
+  geste=function(name,n,x0){col[name]=[nr,n];for(var i=0;i<n;i++,nr++)zelle(k,nr%Z.SP*fw,Math.floor(nr/Z.SP)*fh,fw,ax,0,x0(i));};
+ var ok=M.torsoNeu;      // der neue Oberkörper (OK1, OK2) gilt nur in AT3 und schöbe Schultern und Arme nach außen: Gaius bleibt genau wie in 1.0
+ try{Math.random=function(){return .25;};M.torsoNeu=false;
+  for(var d=0;d<2;d++){for(var f=0;f<8;f++)zelle(k,f*fw,d*fh,fw,ax,d,{state:'move',moveSpeed:10,phase:f/8*2*P});zelle(k,8*fw,d*fh,fw,ax,d,{});}
+  // gest so, dass sin(gest·9) aus 1.0 in gleichen Schritten einmal herumläuft (Münzen: |sin|, halber Umlauf)
+  geste('rufen',1,function(){return{traderPose:'shout',poseK:.5,gest:0}});geste('zeigen',4,function(i){return{traderPose:'point',poseK:.5,gest:i/4*2*P/9}});
+  geste('schimpfen',6,function(i){return{traderPose:'rant',poseK:.5,gest:i/6*2*P/9}});geste('muenzen',4,function(i){return{traderPose:'coins',poseK:.5,gest:i/4*P/9}});
+  for(f=0;f<Z.HIEB;f++)zelle(k2,f*pw,0,pw,pax,0,{traderPose:'whip',poseK:(f+.5)/Z.HIEB,gest:0});}
+ finally{M.s.rng=rng;Math.random=mr;M.torsoNeu=ok;}
+ return {g:g,bild:c.transferToImageBitmap(),peitsche:c2.transferToImageBitmap(),fw:fw,fh:fh,ax:ax,ay:ay,pw:pw,pax:pax,sk:S,sp:Z.SP,hieb:Z.HIEB,col:col,ms:(G.performance||Date).now()-t0};};
 // MV13b (MARKT_FAHRPLAN.md): Schrumpfkopf aus der Figur. Grundlage ist der abgeschlagene Kopf aus 1.0 (arena.js drawDetached über M.renderForgeEffects): Gesichtszüge, Haar, Bart und Haut genau die des
 // Kämpfers, hier nur verändert wie beim Trocknen: Gesicht schmaler und kürzer, Haar und Bart nicht (darum wirken sie zu lang), Haut ledrig und faltig, Augen und Lippen zugenäht, Narbe am selben Fleck wie in arena.js.
 // frisch = noch nicht getrocknet: blass, nichts genäht, blutiger Hals. wunsch {gs:[{id, g (AT3KOEPFE.figur, narben in g.scars), frisch}] (höchstens 12), gross: auch das große Bild und das Porträt zu Lebzeiten}
@@ -849,6 +874,7 @@ if(imWorker){
   if(d.art==='liegebild'){try{var rk=KK.liegebild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rk},[rk.bild].concat(rk.glied?[rk.glied.bild]:[]));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // KH6a
   if(d.art==='uebungsfilm'){try{var rf=KK.uebungsfilm(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rf},(rf.bilder||[]).filter(Boolean));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // BT4
   if(d.art==='lanista'){try{var rn=KK.lanista(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rn},[rn.bild]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // NF5
+  if(d.art==='haendler'){try{var rh=KK.haendler(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rh},[rh.bild,rh.peitsche]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // NF4
   if(d.art==='nahbild'){try{var r=KK.nahbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:r},r.bild?[r.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS3a
   if(d.art==='stuhlbild'){try{var rs=KK.stuhlbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rs},rs.bild?[rs.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // KH5
   if(d.art==='malbild'){try{var rm=KK.malbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rm},rm.img?[rm.img]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // ML2
