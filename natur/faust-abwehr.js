@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS9 (NATUERLICH_FAHRPLAN.md): Abwehr mit bloßen Händen: Doppeldeckung, Unterarm, Wischen, Wegducken, Zurücklehnen, Bauch einziehen, Seitschritt, Rückschritt, Klammern und der Konter aus dem Ducken. Stufe 1 bis 10. Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs9=0.
+// WAS DIE DATEI TUT: FS9 (NATUERLICH_FAHRPLAN.md): Abwehr mit bloßen Händen: Doppeldeckung, Unterarm, Wischen, Wegducken, Zurücklehnen, Bauch einziehen, Seitschritt, Rückschritt, Klammern und der Konter aus dem Ducken. Stufe 1 bis 10. Nur Bild, nur im Kampffenster von AT3, seit FS10 für Faustkämpfer eingeschaltet, aus mit ?fs9=0.
 // Was geschieht, entscheidet allein der Kampf, hier wird es nur gemalt:
 //   geblockt  steht fest, sobald die Faust losfliegt (blockContact.plan): die Arme sind rechtzeitig oben, die Faust landet auf Unterarm oder Faust statt im Gesicht (ziel)
 //   vorbei    steht erst im Treffer fest (combatResponses.evade): er taucht ab oder lehnt sich weg, die Faust geht dorthin, wo er eben noch war

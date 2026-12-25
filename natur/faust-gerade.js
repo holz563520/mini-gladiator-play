@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS5 (NATUERLICH_FAHRPLAN.md): federnde Deckung mit den Fäusten und der Kopfschlag (gerade Faust), das Muster für alle Faustschläge. Links und rechts, drei Ausführungen, Stufe 1 bis 10. Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs5=0.
+// WAS DIE DATEI TUT: FS5 (NATUERLICH_FAHRPLAN.md): federnde Deckung mit den Fäusten und der Kopfschlag (gerade Faust), das Muster für alle Faustschläge. Links und rechts, drei Ausführungen, Stufe 1 bis 10. Nur Bild, nur im Kampffenster von AT3, seit FS10 für Faustkämpfer eingeschaltet, aus mit ?fs5=0.
 // Deckung: Knie federn, das Gewicht wandert von Fuß zu Fuß, die Fäuste kreisen gegeneinander. Dem Anfänger sinken die Hände und er reißt sie wieder hoch, der Veteran steht tief und ruhig und pendelt mit dem Kopf. Ein Treffer drückt ihn kurz zurück, er federt wieder vor (nur das Nötigste, richtig antwortet er mit FS8).
 // Kopfschlag: Die Faust kommt gerade vom Kinn, nicht im Bogen. Erst drückt der hintere Fuß, dann geht die Hüfte vor, dann die Schulter, zuletzt streckt sich der Arm, die andere Faust bleibt am Kinn. Sofort zurück in die Deckung.
 // Links schlägt der hintere Arm: Seine Schulter ist weiter weg, darum dreht der Mann sie dafür nach vorn (DREH) und geht weiter hinein (HINEIN). Der Arm bleibt hinter dem eigenen Körper (Regel 3). Nach einer Faust kommt gern die andere (wahl).
@@ -99,7 +99,7 @@ const LETZTE=new WeakMap();
 function wahl(z){const s=z.schlag,q=LETZTE.get(z.a);if(q&&q.nr===s.nr&&Math.abs(q.tT-s.tT)<.5)return q;const r=regler(z.koennen?z.koennen.stufe:6),stark=z.w.hand==='l'?'l':'r',x=z.wurf(s.nr*7+3),y=z.wurf(s.nr*7+5),schnell=q&&s.t0-q.tT<1.2&&s.t0>=q.tT,F=N.faust;
  // Der Könner sticht oft kurz und setzt nach, dem Anfänger bleibt meist der volle Schlag mit der starken Faust
  let i=x<zw(.62,.3,r.s)?0:x<zw(.8,.7,r.s)?1:2;if(schnell&&q.i===i&&y<.6)i=(i+1)%3;let hand=schnell?(y<zw(.5,.85,r.s)?(q.hand==='r'?'l':'r'):q.hand):y<zw(.75,.55,r.s)?stark:stark==='r'?'l':'r';
- if(hand==='l'&&kreuzt(z))hand='r';if(F.nur!=null)i=F.nur;if(F.hand)hand=F.hand;const e={nr:s.nr,tT:s.tT,i,hand};LETZTE.set(z.a,e);return e}
+ if(hand==='l'&&kreuzt(z))hand='r';if(F.gesund)hand=F.gesund(z,hand);/* FS10 */if(F.nur!=null)i=F.nur;if(F.hand)hand=F.hand;const e={nr:s.nr,tT:s.tT,i,hand};LETZTE.set(z.a,e);return e}
 zug('faust-gerade',{rang:20,weich:.12,lauf:true,ellbogen:true,
  gilt:z=>{const s=z.schlag;if(z.w.id!=='fist'||!s||s.art!=='thrust')return false;const q=wahl(z),S=GERADE[q.i],K=forme(S,z.koennen?z.koennen.stufe:6,q.hand==='l');return s.nach*1000>K[K.length-1][0]-S.hit?false:{key:s.nr,links:q.hand==='l'}},
  haltung:z=>{const s=z.schlag,q=wahl(z),S=GERADE[q.i],ms=schlagzeit(s,S.hit),p=kurve(forme(S,z.koennen?z.koennen.stufe:6,q.hand==='l'),ms);

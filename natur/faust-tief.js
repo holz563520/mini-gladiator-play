@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS7 (NATUERLICH_FAHRPLAN.md): Brustschlag, Aufwärtshaken (beide spin) und Tritt ohne Waffe. Die Schläge links und rechts, je drei Ausführungen, Stufe 1 bis 10. Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs7=0.
+// WAS DIE DATEI TUT: FS7 (NATUERLICH_FAHRPLAN.md): Brustschlag, Aufwärtshaken (beide spin) und Tritt ohne Waffe. Die Schläge links und rechts, je drei Ausführungen, Stufe 1 bis 10. Nur Bild, nur im Kampffenster von AT3, seit FS10 für Faustkämpfer eingeschaltet, aus mit ?fs7=0.
 // Brustschlag: abtauchen, der Kopf geht aus der Linie, dann drückt der hintere Fuß und die Faust kommt von unten in die Rippen. Aufwärtshaken: gleicher Anfang, dann richten sich die Beine auf und tragen die Faust unters Kinn.
 // Bis der Schwung beginnt, weiß das Bild nicht, wohin der Kampf trifft. Darum holen beide gleich aus (VOR), danach entscheidet die wirkliche Trefferstelle: Kopf und Hals der Aufwärtshaken, alles andere der Brustschlag.
 // Tritt: erst das Gewicht auf das Standbein, Knie hoch, dann schiebt die Hüfte nach und die Sohle trifft. Danach Knie zurück und absetzen. Zeiten aus dem Kampf (Treffer 0,24 s nach dem Beginn, wie KS9), der Fuß zielt selbst auf die Trefferstelle.
@@ -84,7 +84,7 @@ const LETZTE=new WeakMap(),KOPF=new Set(['head','neck']);
 function wahl(z){const s=z.schlag,q=LETZTE.get(z.a);if(q&&q.nr===s.nr&&Math.abs(q.tT-s.tT)<.5)return q;const r=regler(z.koennen?z.koennen.stufe:6),stark=z.w.hand==='l'?'l':'r',x=z.wurf(s.nr*7+3),y=z.wurf(s.nr*7+5),T=N.tief;
  // Der Könner schlägt kurz, den langen Schritt wagt er, wenn der andere weiter weg steht. Von unten schlägt oft die hintere Faust
  let i=x<zw(.6,.34,r.s)?0:x<zw(.76,.74,r.s)?1:2;if(z.abstand<46&&i===2)i=1;if(z.abstand>66&&i===1)i=2;let hand=y<zw(.72,.5,r.s)?stark:stark==='r'?'l':'r';
- if(T.nur!=null)i=T.nur;if(T.hand)hand=T.hand;const e={nr:s.nr,tT:s.tT,i,hand};LETZTE.set(z.a,e);return e}
+ if(N.faust.gesund)hand=N.faust.gesund(z,hand);/* FS10 */if(T.nur!=null)i=T.nur;if(T.hand)hand=T.hand;const e={nr:s.nr,tT:s.tT,i,hand};LETZTE.set(z.a,e);return e}
 // Geht der Schlag ans Bein, nimmt er immer die vordere Faust: die hintere käme hinter dem eigenen Körper nicht davor (gewechselt wird tief unten, ehe eine Faust unterwegs ist)
 const linke=(z,q)=>q.hand==='l'&&!/^[lr](t|sh|f)$/.test(z.schlag.stelle||'');
 const art=z=>KOPF.has(z.schlag.stelle)?KINN:BRUST,stufe=z=>z.koennen?z.koennen.stufe:6;

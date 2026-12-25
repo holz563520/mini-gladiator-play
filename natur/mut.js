@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS4 (NATUERLICH_FAHRPLAN.md): Selbstsicherheit je Kämpfer, 0 (Todesangst) bis 100 (unerschütterlich), M.natur.mut. Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs4=0 (dann ist jeder bei 50).
+// WAS DIE DATEI TUT: FS4 (NATUERLICH_FAHRPLAN.md): Selbstsicherheit je Kämpfer, 0 (Todesangst) bis 100 (unerschütterlich), M.natur.mut. Nur Bild, nur im Kampffenster von AT3, seit FS10 für Faustkämpfer eingeschaltet, aus mit ?fs4=0 (dann ist jeder bei 50).
 // Hat nichts mit der Könnerstufe zu tun: Ein Anfänger kann übermütig sein, ein Könner unter Druck geraten. Ändert nie die Kampfkraft.
 //
 // In einer Bewegung (kern.js): z.mut. Allein: von(a) = geglätteter Wert · teile(a) = woraus er sich gerade ergibt · angst(m) und sicher(m) = 0 bis 1 zum Mischen von Haltungen (dazwischen, 45 bis 55, beide 0).

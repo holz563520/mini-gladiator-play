@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='fcd0291c';
+var BUILD='b3cf7c3d';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -73,8 +73,9 @@ var BUILD='fcd0291c';
   await hole('kampfplatz');const K=window.AT3KAMPFPLATZ,w=K.wahl(P);if(K.aus(w,location.search))return;const vor=K.male(w,{v:'?v='+V});
   const r=await fetch('../arena.js?v='+V),t=r.ok&&K.einsetzen(await r.text());if(!t)throw Error('Anschluss in arena.js fehlt');ARENA=t;
   blob.arena=URL.createObjectURL(new Blob([t+'\n//# sourceURL=kp/arena.js'],{type:'text/javascript'}));KP={w,vor};}
- // FS (NATUERLICH_FAHRPLAN.md): natürliche Kampfbewegungen, nur Bild. Bis zum Einschalten der Welle nur mit ?fs=1, ?fs=0 aus, ?fs2=0 usw. je Schritt; auch von der Elternseite gelesen.
- const FS_FREI=false,FS=n=>{let q=location.search;try{q+='&'+(eltern?eltern.location.search.slice(1):'');}catch(e){}const da=s=>new RegExp('[?&]'+s+'(?![0-9])').test(q);return!da('fs=0')&&!da('fs'+n+'=0')&&(FS_FREI||da('fs=1'));};
+ // FS (NATUERLICH_FAHRPLAN.md): natürliche Kampfbewegungen, nur Bild. ?fs=0 alles aus, ?fs2=0 usw. je Schritt; auch von der Elternseite gelesen.
+ // FS10: Eingeschaltet sind nur die Schritte in FS_AN, das Prügeln mit den Fäusten. Dann wirken Ebenen und Kern auch nur bei Faustkämpfern (FSNUR, gelesen in natur/ebenen.js und kern.js). Alles andere bleibt hinter ?fs=1.
+ const FS_AN=[2,3,4,5,6,7,8,9,10],fsQ=(()=>{let q=location.search;try{q+='&'+(eltern?eltern.location.search.slice(1):'');}catch(e){}return s=>new RegExp('[?&]'+s+'(?![0-9])').test(q);})(),FS=n=>!fsQ('fs=0')&&!fsQ('fs'+n+'=0')&&(FS_AN.includes(n)||fsQ('fs=1'));window.FSNUR=fsQ('fs=1')?null:'fist';
  // RN3 (RENNEN_FAHRPLAN.md): natürliches Rennen, nur Bild. Aus bis zur Freigabe (RN_FREI in kampflauf.js), ?rn=1 an, ?rn=0 aus, ?rn3=0 bis ?rn11=0 je Schritt; gelesen auch von der Elternseite, weil L3AUS nur bekannte Schalter durchlässt.
  // Hier werden die Teile geladen und ihre Stellen in arena.js eingesetzt, angeschlossen wird in bereit(), also nach koennen-spiel, kampfansturm und kampfankunft.
  let RN=false;
@@ -100,6 +101,7 @@ var BUILD='fcd0291c';
   if(n==='koennen-spiel'&&FS(3)&&FS(5)&&FS(8)){const h=document.createElement('script');h.async=false;h.src='../natur/faust-treffer.js?v='+V;h.onerror=()=>console.warn('FS8');document.body.appendChild(h);}/* FS8: der Getroffene */
   if(n==='koennen-spiel'&&FS(3)&&FS(5)&&FS(7)){const h=document.createElement('script');h.async=false;h.src='../natur/faust-tief.js?v='+V;h.onerror=()=>console.warn('FS7');document.body.appendChild(h);}/* FS7: Brustschlag, Aufwärtshaken, Tritt */
   if(n==='koennen-spiel'&&FS(3)&&FS(5)&&FS(6)){const h=document.createElement('script');h.async=false;h.src='../natur/faust-haken.js?v='+V;h.onerror=()=>console.warn('FS6');document.body.appendChild(h);}/* FS6: Haken und Schwinger */
+  if(n==='koennen-spiel'&&FS(3)&&FS(5)&&FS(10)){const h=document.createElement('script');h.async=false;h.src='../natur/faust.js?v='+V;h.onerror=()=>console.warn('FS10');document.body.appendChild(h);}/* FS10: Abstand im Bild, fehlende Arme, mehrere gegen einen */
   if(n==='koennen-spiel'&&FS(3)&&FS(4)&&FS(34)){const h=document.createElement('script');h.async=false;h.src='../natur/haltung.js?v='+V;h.onerror=()=>console.warn('FS34');document.body.appendChild(h);}/* FS34: selbstsicher und ängstlich */
   if(n==='koennen-spiel'){const h=document.createElement('script');h.async=false;h.src='kampfansturm.js?v='+V;document.body.appendChild(h);}/* Ansturm: Waffe schwingt nach hinten, Gebrüll; ?ansturm=0 */
   if(n==='koennen-spiel'&&!/[?&]ankunft=0(?![0-9])/.test(location.search)){const h=document.createElement('script');h.async=false;h.src='kampfankunft.js?v='+V;document.body.appendChild(h);}/* Schlag bei der Ankunft; ?ankunft=0 */}));

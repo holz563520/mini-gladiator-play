@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS4 (NATUERLICH_FAHRPLAN.md): Könnerstufe als Regler für jede natürliche Kampfbewegung (M.natur.koennen). Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs4=0 (dann bewegt sich jeder wie Stufe 6).
+// WAS DIE DATEI TUT: FS4 (NATUERLICH_FAHRPLAN.md): Könnerstufe als Regler für jede natürliche Kampfbewegung (M.natur.koennen). Nur Bild, nur im Kampffenster von AT3, seit FS10 für Faustkämpfer eingeschaltet, aus mit ?fs4=0 (dann bewegt sich jeder wie Stufe 6).
 // Die Stufe 1 bis 10 kommt aus koennen-stufen.js (Technik und Waffenbeherrschung). Je Schlag weicht sie ab wie dort: 78 % eigene Stufe, 15 % eine höher, 4 % zwei höher, 3 % eine tiefer, aus eigenem Darstellungszufall.
 //
 // In einer Bewegung (kern.js) steht alles in z.koennen = {eigen, stufe dieses Schlags, r Regler}. Allein: von(a, schlag).

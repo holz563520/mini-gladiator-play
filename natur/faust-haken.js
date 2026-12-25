@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS6 (NATUERLICH_FAHRPLAN.md): Haken (slash) und Schwinger (overhead) mit den Fäusten, links und rechts, je drei Ausführungen, Stufe 1 bis 10, samt Nachstolpern beim Danebenschlagen. Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs6=0.
+// WAS DIE DATEI TUT: FS6 (NATUERLICH_FAHRPLAN.md): Haken (slash) und Schwinger (overhead) mit den Fäusten, links und rechts, je drei Ausführungen, Stufe 1 bis 10, samt Nachstolpern beim Danebenschlagen. Nur Bild, nur im Kampffenster von AT3, seit FS10 für Faustkämpfer eingeschaltet, aus mit ?fs6=0.
 // Haken: kurz, aus der Hüfte, um die Deckung herum. Erst dreht die Hüfte, dann die Schulter, die Faust kommt im Bogen hinterher. Der Veteran schlägt ihn fast ohne Ausholen.
 // Schwinger: der Mann lehnt sich zurück, die Faust ist weit hinter dem Kopf, dann fällt das ganze Gewicht hinterher. Der Anfänger steht lange so da und verrät ihn.
 // Daneben: Nichts hält die Faust auf. Sie zieht den Mann mit, der hintere Fuß muss nachsetzen, die andere Hand rudert. Der Tölpel stolpert weit, die Legende fängt sich im ersten Schritt.
@@ -112,7 +112,7 @@ function wahl(z){const s=z.schlag,L=F.letzte,q=L.get(z.a);if(q&&q.nr===s.nr&&Mat
  // Haken: der Könner schlägt meist den kurzen. Schwinger: fast immer die starke Faust, der Könner nimmt den Schritt dazu
  let i=s.art==='slash'?(x<zw(.55,.25,r.s)?0:x<zw(.7,.75,r.s)?1:2):x<zw(.5,.3,r.s)?0:x<zw(.85,.55,r.s)?1:2;if(schnell&&q.art===s.art&&q.i===i&&y<.6)i=(i+1)%3;
  let hand=schnell?(y<zw(.55,.85,r.s)?(q.hand==='r'?'l':'r'):q.hand):y<(s.art==='slash'?zw(.7,.45,r.s):.8)?stark:stark==='r'?'l':'r';
- if(hand==='l'&&F.kreuzt(z))hand='r';if(F.nur!=null)i=F.nur;if(F.hand)hand=F.hand;const e={nr:s.nr,tT:s.tT,art:s.art,i,hand,vorbei:null};L.set(z.a,e);return e}
+ if(hand==='l'&&F.kreuzt(z))hand='r';if(F.gesund)hand=F.gesund(z,hand);/* FS10 */if(F.nur!=null)i=F.nur;if(F.hand)hand=F.hand;const e={nr:s.nr,tT:s.tT,art:s.art,i,hand,vorbei:null};L.set(z.a,e);return e}
 const bild=(z,q)=>forme(SCHLAG[q.art][q.i],z.koennen?z.koennen.stufe:6,q.hand==='l',vorbei(z,q));
 zug('faust-haken',{rang:20,weich:.12,lauf:true,ellbogen:true,daneben:z=>vorbei(z,wahl(z)),
  gilt:z=>{const s=z.schlag;if(z.w.id!=='fist'||!s||!SCHLAG[s.art])return false;const q=wahl(z),K=bild(z,q);return s.nach*1000>K[K.length-1][0]-SCHLAG[q.art][q.i].hit?false:{key:s.nr,links:q.hand==='l'}},
