@@ -1,6 +1,6 @@
 {
  "v": 1,
- "hinweis": "Die lauten Lieder der Skeleton Crew (Techno, Rock, Punk, Heavy Metal), eigene Melodien, Ablauf fest an den Text in sprache/barde-repertoire-en.json gebunden. akkorde: je Takt einer, D/G = halber Takt. teile: Abschnitt und erster Takt. zeilen: ab = Schlag seit Anfang, noten = MIDI:Schläge (r = Pause), je Silbe eine Note. wie: übernimmt alles von dort, dur: Moll wird Dur. fx: echo, menge (klingt nach mehr Leuten). solo: [Schlag, Länge, Ton, gezogen von]. Punk: aus = Schlag, auf dem alle aufhören, wirbel = Takt, ab dem der Kessel anschwillt, pegel, stimme und staerke (je Abschnitt) = Mischung. solo2: zweite Gitarre dazu (nur metal). hoch: so hoch darf Tullius ohne Oktavsprung. chor: feste Lagen neben der Hauptstimme. nach: Ausklang in Sekunden. fx halle: große Halle.",
+ "hinweis": "Die lauten Lieder der Skeleton Crew (Techno, Rock, Punk, Heavy Metal, Death Metal), eigene Melodien, Ablauf fest an den Text in sprache/barde-repertoire-en.json gebunden. akkorde: je Takt einer, D/G = halber Takt. teile: Abschnitt und erster Takt. zeilen: ab = Schlag seit Anfang, noten = MIDI:Schläge (r = Pause), je Silbe eine Note. wie: übernimmt alles von dort, dur: Moll wird Dur. fx: echo, menge (klingt nach mehr Leuten). solo: [Schlag, Länge, Ton, gezogen von]. Punk: aus = Schlag, auf dem alle aufhören, wirbel = Takt, ab dem der Kessel anschwillt, pegel, stimme und staerke (je Abschnitt) = Mischung. solo2: zweite Gitarre dazu (nur metal). hoch: so hoch darf Tullius ohne Oktavsprung. chor: feste Lagen neben der Hauptstimme. nach: Ausklang in Sekunden. fx halle: große Halle. fx growl, rede, hall, schrei, laut je Zeile und riff: nur Death Metal, erklärt in wild.js.",
  "lieder": {
   "wild-techno": {"name": "Techno, hard", "stil": "techno", "fassung": "hart", "bpm": 130, "takte": 32, "laut": 1,
    "teile": [["intro",0],["strophe",2],["aufbau",10],["pause",14],["drop",18],["schluss",26],["stille",29]],
@@ -105,7 +105,30 @@
    "solo2": [[84,0.75,69],[84.75,0.25,72],[85,1,74],[86,0.5,72],[86.5,0.5,69],[87,0.5,69],[87.5,0.5,69],
     [88,0.5,70],[88.5,0.5,74],[89,1,77],[90,0.5,77],[90.5,0.5,76],[91,0.5,74],[91.5,0.5,76],
     [92,0.5,77],[92.5,0.25,72],[92.75,0.25,77],[93,0.5,81],[93.5,0.25,77],[93.75,0.25,72],[94,0.5,76],[94.5,0.25,72],[94.75,0.25,76],[95,0.5,79],[95.5,0.25,76],[95.75,0.25,72],
-    [96,0.25,69],[96.25,0.25,73],[96.5,0.25,76],[96.75,0.25,76],[97,0.5,81],[97.5,0.5,79],[98,2,73,71]]}
+    [96,0.25,69],[96.25,0.25,73],[96.5,0.25,76],[96.75,0.25,76],[97,0.5,81],[97.5,0.5,79],[98,2,73,71]]},
+  "wild-death": {"name": "Death Metal", "stil": "death", "fassung": "death", "bpm": 200, "takte": 47, "laut": 0.9,
+   "teile": [["zaehlen",0],["rasen",1],["strophe",4],["refrain",12],["langsam",20],["strophe",30],["refrain",34],["ende",42],["stille",44]],
+   "akkorde": ["Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","G","D","A","G","A","Bm","F#","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","Bm","G","D","A","G","A","Bm","F#","Bm","Bm","Bm","Bm","Bm"],
+   "riff": {"rasen": ["0000110066665533","0000110033331166","0000110066668855"], "strophe": ["x0xxx0xxx1xx33xx","x0xxx0xxx6xx55xx"], "langsam": [[[0,3,0],[3,1,1]],[[0,2,6],[2,1,5],[3,1,1]]]},
+   "zeilen": [
+    {"ab": 8, "noten": "40:5", "fx": "growl", "laut": 1.4},
+    {"ab": 15.25, "noten": "38:.75 40:1.25 38:.75 41:1.25 38:.75 40:1.25 38:.75 37:1.25", "fx": "growl", "laut": 1.15},
+    {"ab": 23.25, "noten": "38:.75 40:1.25 38:.75 41:1.25 38:.75 39:1.25 38:.75 36:1.25", "fx": "growl", "laut": 1.15},
+    {"ab": 31.25, "noten": "38:.75 41:1.25 38:.75 41:1.25 38:.75 40:1.25 38:.75 37:1.25", "fx": "growl", "laut": 1.15},
+    {"ab": 39.25, "noten": "38:.75 40:1.25 38:.75 39:1.25 38:.75 38:1.25 37:.75 36:1.25", "fx": "growl", "laut": 1.15},
+    {"ab": 48, "noten": "62:2 66:3 64:2 62:4", "fx": "hall", "kraft": "normal", "laut": 1.25},
+    {"ab": 60, "noten": "62:1 57:1.5", "fx": "schrei", "kraft": "strong", "laut": 1.25},
+    {"ab": 64, "noten": "62:2 64:1 64:3 61:2 62:4", "fx": "hall", "kraft": "normal", "laut": 1.25},
+    {"ab": 77, "noten": "62:1 57:1.5", "fx": "schrei", "kraft": "strong", "laut": 1.25},
+    {"ab": 88, "noten": "38:2 38:2 40:2 37:4", "fx": "growl", "laut": 1.15},
+    {"ab": 104, "noten": "39:2 38:2 37:2 36:5", "fx": "growl", "laut": 1.15},
+    {"ab": 119.25, "noten": "38:.75 40:1.25 38:.75 41:1.25 38:.75 40:1.25 38:.75 37:1.25", "fx": "growl", "laut": 1.15},
+    {"ab": 127.25, "noten": "38:.75 40:1.25 38:.75 41:1.25 38:.75 39:1.25 38:.75 36:1.25", "fx": "growl", "laut": 1.15},
+    {"ab": 136, "noten": "62:2 66:3 64:2 62:4", "fx": "hall", "kraft": "normal", "laut": 1.25},
+    {"ab": 148, "noten": "62:1 57:1.5", "fx": "schrei", "kraft": "strong", "laut": 1.25},
+    {"ab": 152, "noten": "62:2 64:1 64:3 61:2 62:4", "fx": "hall", "kraft": "normal", "laut": 1.25},
+    {"ab": 165, "noten": "62:1 57:1.5", "fx": "schrei", "kraft": "strong", "laut": 1.25},
+    {"ab": 179, "noten": "50:.6 50:.9 50:.7 50:.6 50:2.2", "fx": "rede"}]}
  },
  "kampf_": "Techno über echte Kämpfe (BD16), Ablauf und Text kommen aus kampftechno.js, hier nur die Noten, alles in A gedacht, das Lied verschiebt um bis zu zwei Halbtöne. folgen: Akkord je Takt. bass und schlag: 16 Schritte je Takt, 0 3 5 8 = Stufe im Akkord, - hält, . Pause. riff: 2 Takte, 1 3 5 8 9 c = Akkordtöne nach oben. melodien: Wunschton je Silbe (a und b nach der Stelle im Raster des Dichters), wild.js rückt auf den Schlägen zum nächsten Akkordton, sonst zum nächsten Ton der Leiter.",
  "kampf": {
