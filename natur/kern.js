@@ -213,7 +213,7 @@ function schritt10(B,V,S,P,a,v,s,g,li,c,X,Y,dick,an){const t=S.t,d=t-V.t;if(!(d>
 // ══════ Ein Bild vorbereiten, gerufen aus drawGladiatorBody. null = heutiges Bild ══════
 // FS10: Sind nur die Fäuste eingeschaltet, läuft der Kern nur, solange im Kampf jemand mit bloßen Händen dabei ist (einmal je Bilduhr nachgesehen). Dann für alle, damit einer, dem die Waffe aus der Hand fällt, weich in die Deckung kommt
 const NUR=window.FSNUR||null;let nurT=-1,nurDa=false;
-const dabei=t=>{if(!NUR)return true;if(t!==nurT){nurT=t;nurDa=M.s.battle.actors.some(a=>a.g&&a.g.body&&!a.g.dead&&!a.down&&M.weapon(a).id===NUR)}return nurDa};
+const dabei=t=>{if(!NUR||N.jubel&&N.jubel.laeuft()/* JB1: beim Jubeln alle */)return true;if(t!==nurT){nurT=t;nurDa=M.s.battle.actors.some(a=>a.g&&a.g.body&&!a.g.dead&&!a.down&&M.weapon(a).id===NUR)}return nurDa};
 function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)||!dabei(t))return null;if(kampf!==M.s.battle){kampf=M.s.battle}
  let B=MERK.get(a);if(!B){MERK.set(a,B=new Bild());B.a=a/* FS23 */}
  // Dasselbe Bild noch einmal gemalt: vom vorigen Bild aus neu rechnen. Zeitsprung (Wiederholung, lange nicht gemalt): neu anfangen
@@ -256,6 +256,7 @@ function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)
    if(B.K){const cc=Math.cos(B.K.n),ss=Math.sin(B.K.n),sd=(P.s||0)*B.dr,rx=B.K.l+(li?sd-9:9-sd*.7),ry=-49,gx=cc*rx-ss*ry+B.K.x,gy=ss*rx+cc*ry+B.K.t,dx=(g.x-X)/c.sx-gx,dy=(g.y-Y)/c.sy-gy,LT=B.Z.ende||B.c.spitze/* FS25 */,d=Math.hypot(dx,dy)-(LT||B.Z.dick+FAUST-1.5);let m=d-ARM+.5;if(B.Z.gl){/* FS25: die führende Hand greift am Schaft und muss auch reichen */const rx=B.K.l+sd-9,ex=(g.x-X)/c.sx-(cc*rx-ss*ry+B.K.x),ey=(g.y-Y)/c.sy-(ss*rx+cc*ry+B.K.t);m=Math.max(m,Math.hypot(ex,ey)-LT-ARM+(B.Z.ende?-6:6.5))}if(B.Z.zwei){/* FS23: die hintere Schulter muss auch reichen */const rx=B.K.l+(li?9-sd*.7:sd-9),ex=(g.x-X)/c.sx-(cc*rx-ss*ry+B.K.x),ey=(g.y-Y)/c.sy-(ss*rx+cc*ry+B.K.t);m=Math.max(m,Math.hypot(ex,ey)-B.c.spitze-ARM-8.5)}if(m>0){const v=Math.min(B.Z.zwei||B.Z.stich?13+7*sanft((z.abstand-52)/20):13,m)*k,ux=(N.kern.naeher?dx/* FS10: steht er schon hinter ihm, beugt er sich nicht noch weiter weg */:Math.abs(dx))/(Math.hypot(dx,dy)||1),uy=Math.max(0,dy/(Math.hypot(dx,dy)||1));B.K.x+=v*.6*ux;B.K.l+=v*.4*ux+v*.35*uy;B.K.t+=v*.7*uy}else if(d<9&&!B.Z.stich){B.K.l-=Math.min(5,9-d)*k}}}}
  // FS10: kein Schlag, der Reichweite braucht: der Versatz im Bild klingt ab, er geht zurück an seinen Platz
  if(!ab&&t-V.t<LUECKE&&t>V.t&&(V.vx||V.vy)/* auch wenn er sich gerade umdreht und die Haltung neu beginnt: sein Platz springt nicht */){const e=Math.exp(-ZURUECK*(t-V.t));S.nx=S.vx=Math.abs(V.vx)<.15?0:V.vx*e;S.ny=S.vy=Math.abs(V.vy)<.15?0:V.vy*e;S.nt=0;X+=S.vx;Y+=S.vy}else if(!ab)S.nx=S.ny=S.nt=S.vx=S.vy=0;
+ /* JB1: der Jubelnde tritt im Bild neben den Liegenden; danach klingt der Versatz wie oben ab */{const q=N.jubel&&N.jubel.versatz(a);if(q){X+=q[0]-S.vx;Y+=q[1]-S.vy;S.vx=q[0];S.vy=q[1]}}
  B.vx=S.vx;B.vy=S.vy;B.c.X=S.X=X;B.c.Y=S.Y=Y;
  if(AN){B.S=null;B.Z=AN.k>0&&B.A?{x:AN.x,y:AN.y,k:AN.k,links:li,am:AN.am,dick:0,tief:0}:null}/* FS23 */
  // Weit auseinander stehende Füße: der Körper geht so tief, dass beide Beine reichen, statt einen Fuß nachzuziehen

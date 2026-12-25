@@ -64,7 +64,7 @@ function schritt(dt){var M=G.MG,b=X.b,T=X.T,N=M.natur,t,i;if(X.halt)return;X.uhr
  if(X.faellt&&t>=X.faellt.t){umfallen(X.faellt.e);X.faellt=null}/* zwei Bilder später, damit man die Faust noch ankommen sieht */
  if(T.ko!=null)M.battleTempo=t>T.ko&&t<T.ko+.6?.45:1;/* dieselbe Zeitlupe wie im Boxkampf aus 1.0 */
  if(X.jubelt==null&&T.f.result.winner>=0&&t>(T.ko!=null?T.ko+1.7:T.ende+.35)){X.jubelt=T.f.result.winner;var w=b.actors[X.jubelt];w.wind=w.swing=0;w.pendingStrike=null;w.stagger=0}
- if(t>T.ende+(T.ko!=null?1.4:NACH))tafel()}
+ if(t>T.ende+(T.ko!=null?1.4:NACH)&&!(X.jubelt!=null&&M.natur.jubel&&M.natur.jubel.haelt())/* JB1: erst zu Ende jubeln */)tafel()}
 function schlagen(a,g,i,t,dt){var L=X.L[i],s=L[X.nr[i]],R=R112(),C=G.MG.combatResponses,N=G.MG.natur;
  if(a.swing>0&&!a.pendingStrike)a.swing=Math.max(0,a.swing-dt*R);
  while(s&&(s.t!=null?t>=s.t:t>=s.ab)){// der Treffer selbst: Zeitpunkt und Ergebnis der Engine
@@ -104,7 +104,7 @@ function tonAn(){if(!X||!X.ton||!G.BXS)return;try{if(G.BXS.unlock())G.BXS.enable
 
 // ══════ Kamera ══════ erst der ganze Ring, dann beide aus der Nähe, beim Niederschlag auf den Liegenden
 function kamera(b,w,h,W,H){var A0=b.actors[0],B0=b.actors[1],N=G.MG.natur.kern,vx=function(a){var q=N.von(a);return q&&q.vx||0},mx=(A0.x+B0.x+vx(A0)+vx(B0))/2,my=(A0.y+B0.y)/2,ab=Math.abs(A0.x-B0.x),hoch=h>w*1.15,feld=X.t<-.35||X.t==null?hoch?430:470:kl(ab+(hoch?150:165),205,300),K=X.kam,ko=X.T.ko!=null&&X.t>X.T.ko,l=ko&&b.actors.filter(function(a){return a.down})[0];
- if(l){mx=(l.x*1.2+(l===A0?B0:A0).x*.8)/2;my=l.y;feld=X.jubelt!=null?300:235}if(X.feld)feld=X.feld;
+ if(l){mx=(l.x*1.2+(l===A0?B0:A0).x*.8)/2;my=l.y;feld=X.jubelt!=null?G.MG.natur.jubel?230:300:235;if(X.jubelt!=null&&G.MG.natur.jubel)mx=(A0.x+vx(A0)+B0.x+vx(B0))/2/* JB1 */}if(X.feld)feld=X.feld;
  var zy=my-(feld>400?-4:34);if(!K)K=X.kam={x:mx,y:zy,feld:feld,t:performance.now()};var jetzt=performance.now(),d=kl((jetzt-K.t)/1000,0,.1),e=1-Math.exp(-2.6*d),e2=1-Math.exp(-1.7*d);K.t=jetzt;K.x+=(mx-K.x)*e;K.y+=(zy-K.y)*e;K.feld+=(feld-K.feld)*e2;
  return{zoom:Math.min(w,h)/K.feld/Math.min(w/W,h/H),x:K.x,y:K.y}}
 
@@ -131,7 +131,7 @@ function tafel(){if(X.fertig)return;X.fertig=true;var r=X.T.f.result,n=X.namen,w
 // ══════ Anschlüsse im Kampffenster ══════
 function anschluss(){var M=G.MG,N=M.natur,b=X.b,mein=function(){return X&&M.s.battle===X.b};
  var f0=M.fixedStep;M.fixedStep=function(dt){if(!mein())return f0.apply(this,arguments);if(!b.paused)schritt(dt||DT)};
- var p0=M.presentationStep;M.presentationStep=function(dt){if(!mein())return p0&&p0.apply(this,arguments);anzeigen();if(T1()&&!b.paused)try{var z=X.T.z[kl(Math.floor((X.t||0)/DT),0,X.T.n-1)];G.BXS.crowd(X.t<0?.2:X.t>X.T.ende?.5:z[6],X.t<X.T.ende)}catch(e){}};
+ var p0=M.presentationStep;M.presentationStep=function(dt){if(!mein())return p0&&p0.apply(this,arguments);if(N.jubel&&X.jubelt!=null)N.jubel.takt(dt);/* JB1 */anzeigen();if(T1()&&!b.paused)try{var z=X.T.z[kl(Math.floor((X.t||0)/DT),0,X.T.n-1)];G.BXS.crowd(X.t<0?.2:X.t>X.T.ende?.5:z[6],X.t<X.T.ende)}catch(e){}};
  var h0=M.updateBattleHUD;M.updateBattleHUD=function(){return mein()?undefined:h0&&h0.apply(this,arguments)};
  ['speakLine','scream'].forEach(function(k){var s=M[k];if(typeof s==='function')M[k]=function(){return mein()?undefined:s.apply(this,arguments)}});M.modIntro=function(){return false};
  M.battleCamera=kamera;

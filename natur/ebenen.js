@@ -226,7 +226,7 @@ function folge(L){const Z=N.eb.zahl;for(const F of L)if(!F.ding){F.gedreht=RUECK
 
 // ══════ Anschlüsse für arena.js ══════
 // FS10: Ohne ?fs=1 sind nur die Fäuste eingeschaltet (FSNUR aus kampffenster.js). Teil für Teil gemalt wird dann nur, wer mit bloßen Händen kämpft, und wer dicht bei ihm steht; alle anderen Figuren malt arena.js wie bisher
-const NUR=window.FSNUR||null,fuer=a=>!NUR||!!(a.g&&a.g.body)&&M.weapon(a).id===NUR;
+const NUR=window.FSNUR||null,fuer=a=>!NUR||!!(a.g&&a.g.body)&&(M.weapon(a).id===NUR||!!(N.jubel&&N.jubel.laeuft())/* JB1 */);
 const LEER=[],holen=()=>LEER.pop()||new Blatt(),zurueck=B=>{B.leer();LEER.push(B)};
 // Eine Figur allein (auch in die Zwischenbilder von arena.js)
 function einzeln(a,echt,setze,male){const B=holen();B.auf(echt);const F=B.figur(a);F.y=a.y;const zw=a._paintCtx===echt;if(zw)a._paintCtx=B;/* Zwischenbild: gangarten.js erkennt die Fläche daran und rechnet Waffenspitze und Trefferstelle zurück ins Feld */
