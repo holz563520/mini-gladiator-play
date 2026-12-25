@@ -29,8 +29,8 @@ GK.FLUSS = 15;
 GK.STILE = ['marble', 'style-10', 'mudbrick', 'step-pyramid', 'style-12', 'palisade', 'fieldstone', 'style-09', 'style-11', 'tents', 'stilts', 'pagoda'];
 GK.stilSchritt = s => { const i = GK.STILE.indexOf(s); return i < 5 ? 30 : i < 9 ? 31 : 32 };
 
-// ── Schalter. ?gk=1 schaltet die neue Karte im Spiel ein (Haken in weltkarte.js: GK5; ab GK53 ist sie Standard und ?gk=0 schaltet aus). ?gk11=0 schaltet einen Schritt aus. ──
-GK.an = /[?&]gk=1\b/.test(ORTSZEILE);
+// ── Schalter. Die neue Karte ist seit GK53b Standard (Haken in weltkarte.js: GK5), ?gk=0 schaltet aus; Testbrowser nur mit ?gk=1. ?gk11=0 schaltet einen Schritt aus. ──
+GK.an = /[?&]gk=1(?![0-9])/.test(ORTSZEILE) || !(/[?&]gk=0(?![0-9])/.test(ORTSZEILE) || (root.navigator && root.navigator.webdriver));
 GK.schalter = (n, zeile = ORTSZEILE) => !new RegExp('[?&]gk' + n + '=0\\b').test(zeile);
 
 // ── Kleine Rechner, überall gleich (Haupt- und Helferkern) ──

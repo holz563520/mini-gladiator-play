@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='291a9d74', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='672c942a', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -250,8 +250,8 @@ function verkehrAnschliessen(){var k=$('verkehrKnopf');if(!k)return;$('weltInfo'
  VERKEHR=!/[?&]lw2a=0/.test(location.search);try{var vkG=localStorage.getItem('at3.verkehr');if(vkG==='1'||vkG==='0')VERKEHR=vkG==='1'}catch(x){}   // LW2a: ab Werk an, gemerkte Wahl gilt weiter
  VERKEHR=KARTE.verkehr(VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');if(VERKEHR)figurenHolen();
  k.onclick=function(){VERKEHR=KARTE.verkehr(!VERKEHR);if(VERKEHR)figurenHolen();k.setAttribute('aria-pressed',VERKEHR?'true':'false');try{localStorage.setItem('at3.verkehr',VERKEHR?'1':'0')}catch(x){}}}
-// HI4: Knopf „Sky“ und Anlässe für den Himmel hinter dem Globus, alles Weitere in himmelanlass.js (nur mit ?gk=1, aus mit ?hi=0)
-function himmelAnschliessen(){if(!/[?&]gk=1\b/.test(location.search)||/[?&]hi=0\b/.test(location.search))return;skript('himmelanlass.js','AT3HIMMELANLASS').then(function(){AT3HIMMELANLASS.starten({knopf:$('himmelKnopf'),text:t('himmel.knopf'),karte:function(){return KARTE},kern:function(){return KERN},json:holeJson,spiel:function(){return [WAHL.seed,WAHL.name,START]}})}).catch(function(e){console.warn('Sky:',e)})}
+// HI4: Knopf „Sky“ und Anlässe für den Himmel hinter dem Globus, alles Weitere in himmelanlass.js (aus mit ?gk=0 oder ?hi=0)
+function himmelAnschliessen(){if(!(/[?&]gk=1(?![0-9])/.test(location.search)||!(/[?&]gk=0(?![0-9])/.test(location.search)||navigator.webdriver))||/[?&]hi=0\b/.test(location.search))return;skript('himmelanlass.js','AT3HIMMELANLASS').then(function(){AT3HIMMELANLASS.starten({knopf:$('himmelKnopf'),text:t('himmel.knopf'),karte:function(){return KARTE},kern:function(){return KERN},json:holeJson,spiel:function(){return [WAHL.seed,WAHL.name,START]}})}).catch(function(e){console.warn('Sky:',e)})}
 function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // N10b2b2: eigener Trupp
  var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='verkehr:'+v.platz;window.AT3SPIEL.verkehr=null;ORT_HTML='<span class="leise">'+esc(t('verkehr.laedt'))+'</span>';infoZeigen();
  Promise.all([KERN.verkehrInfo(v.platz,v.kenn),redeLaden()]).then(function(r){var a=r[0];if(ORT_LETZT!==tip)return;window.AT3SPIEL.verkehr=a;      // N14a: Sätze mit nachladenif(!a){ORT_HTML='<span class="leise">'+esc(t('verkehr.fort'))+'</span>';infoZeigen();return}

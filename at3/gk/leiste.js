@@ -2,7 +2,7 @@
 // Schnittstelle: waehle(u, ort) (u = Einheit oder −1, ort = Ortsnummer) · rang(−1 Auto … 3) setzt, rang() liefert den gezeigten Rang · rand() → [rechts, unten] verdeckte CSS-Punkte · flug(u) · sichtbar() · mess · element · texte()
 // Kartenbrillen (linsen.js, GK49): Die Liste folgt k.linsen.ordnung(…), unter dem Herrscher steht k.linsen.text(u); neu gebaut wird beim Haken brille().
 // Texte: ../sprache/gk-reiche-en.json. Köpfe: echte Porträts aus dem Kampfkern (KK.leutebild wie stadtansicht.js), nur sichtbare, in Schritten zu 4, gemerkt.
-// Im Spiel (randlos, nur ?gk=1) hängt sie fest über der Karte vom Globus bis 1/16; ab 1/8, bei der Startplatz-Wahl, hinter offenen Karten und mit „Realm colours“ aus ist sie weg. Sie greift nur über öffentliche Stellen zu:
+// Im Spiel (randlos, aus mit ?gk=0) hängt sie fest über der Karte vom Globus bis 1/16; ab 1/8, bei der Startplatz-Wahl, hinter offenen Karten und mit „Realm colours“ aus ist sie weg. Sie greift nur über öffentliche Stellen zu:
 //   Antippen: karte().gk().strasse ist der letzte Haken vor „wem gehört das Land“, dort hängt sich land() an (bis 1/128; näher bleibt die Feldkarte des Spiels samt Plündern) · Ort: der Tipp „spiel“ mit dem Ort statt eines Bildpunkts.
 //   Kamera: Bis 1/256 steht die Karte in der freien Mitte, ab 1/128 in der Bildmitte, sonst läge sie nicht genau auf 1/8. lage.js hält beim Wechsel den Boden fest, nichts springt. Suchfeld im Spiel bleibt „Find“ (suche.js), es gilt auch in 1/8 und näher.
 // Hauptkern: Neuaufbau höchstens 5-mal je Sekunde, nur wenn sich die Kamera bewegt hat, nie beim Ziehen oder im Flug und nie, während jemand in der Leiste tippt oder rollt. Nichts im Spielstand. Notausschalter ?gk48=0 (keine Leiste). Besitzer: GK48.

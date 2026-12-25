@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: Vorarbeit für die neue Weltkarte, solange der Ludus zu sehen ist (Phase GK, GK57, nur mit ?gk=1): Ein Helferkern (kern.js) rechnet die Welt und malt den Globus in kleinen Stücken mit Pausen vor. Beim Öffnen übernimmt GK.starten genau diesen Kern.
+// WAS DIE DATEI TUT: Vorarbeit für die neue Weltkarte, solange der Ludus zu sehen ist (Phase GK, GK57, aus mit ?gk=0): Ein Helferkern (kern.js) rechnet die Welt und malt den Globus in kleinen Stücken mit Pausen vor. Beim Öffnen übernimmt GK.starten genau diesen Kern.
 // Der Hauptkern startet nur den Kern und bekommt bis zum Öffnen keine einzige Antwort: kein Auspacken, keine Grafik, kein Ruckeln. Gebaut wird die Anzeige wie bisher erst beim Öffnen.
 // Schnittstelle: AT3GKVOR.starten({ basis, v, seed, welt, rang(), ort() → {x, y} in Feldern, steht() }) · nimm(seed) → Helferkern | null · ende() · stand() → '' | 'wartet' | 'laeuft'
 // Wann: Ludus offen, Seite sichtbar, Ankunft vorbei, alte Karte vorgezeichnet (spätestens nach 6 s), das alles seit 2 s. Nicht auf Geräten mit höchstens 2 GB (ein Kern belegt über 100 MB). Notausschalter ?gk57=0. Hauptkern. Besitzer: GK57.

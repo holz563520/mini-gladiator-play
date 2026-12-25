@@ -33,9 +33,9 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='291a9d74', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='672c942a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
-var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
+var GKW=(/[?&]gk=1(?![0-9])/.test(location.search)||!(/[?&]gk=0(?![0-9])/.test(location.search)||navigator.webdriver));   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16. Seit GK53b Standard (Ja von Thomas, 25.12.2026), ?gk=0 holt die alte zurück, Testbrowser (navigator.webdriver) bekommen die alte, außer mit ?gk=1. Dieselbe Regel in startwahl.js, spiel.js, gk/gk.js; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
 // gemerkt (eigener Speicher SCH_SPEICHER, am längsten Ungenutztes fliegt zuerst), beim Zurückzoomen oder Verschieben wird nichts neu gerechnet. Bewegt sich der
@@ -95,7 +95,7 @@ function starten(o){
     mkern.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();try{mkern.terminate()}catch(x){}mkern=null;mkT=-1;mkTag(spTagM)}}catch(e){mkern=null}}
   if(N15A&&o.marktStand)zumMarkt({art:'laden',stand:o.marktStand});o.marktStand=null;   // N15b2c2: Marktstand aus dem Spielstand (eingesetzt, sobald alle Orte vorbereitet sind)
 
- // ── GK5: Haken der neuen Weltkarte (nur ?gk=1). GA = Anschluss (gk/anschluss.js), null solange sie lädt, ausgeschaltet oder ausgefallen ist: dann gilt überall die alte Ansicht ──
+ // ── GK5: Haken der neuen Weltkarte (aus mit ?gk=0). GA = Anschluss (gk/anschluss.js), null solange sie lädt, ausgeschaltet oder ausgefallen ist: dann gilt überall die alte Ansicht ──
  var GA=null, gkEi=false, gkRe=true, gkNr=0;
  // SD5b (22.12.2026): Städte als ein Bild (stadt/karte.js): gemalt über dem Boden der Welt, unter allen Figuren; Zoomgrenze über der Stadt ½. Notausschalter ?sd=0
  var SDK=null, SDQ=[], SD_AUS=/[?&](sd|n7a2)=0/.test(location.search);

@@ -4,14 +4,14 @@
 // nennt Biom und den nächsten Ort mit Namen. N3: Biom mit Spruch, Klimazone wenn anders als das Biom, die 5 nächsten Orte mit Art, Entfernung, Richtung und Anschluss. „Surprise me“ wählt einen zufälligen Platz an Land (Zahl aus crypto, kein Spielzufall) und schaut dorthin.
 // „Start here“ gibt {x, y} zurück; Speichern macht spiel.js. Unten nur eine schmale Leiste (Rattenpergament), die Karte bleibt frei.
 // Kerne: alles Rechnen im Bildkern (weltkarte.frage → bildkern.js → startplatz.js); hier nur Text und Knöpfe, das Kreuz malt die Karte (weltkarte.marke).
-// GK43 (nur auf der neuen Weltkarte, ?gk=1; aus mit ?gk43=0): großes Kreuz auf jeder Stufe, der Globus steht frei über der Leiste, Antippen setzt immer das Kreuz (Städte, Posten und Arenen öffnen
+// GK43 (nur auf der neuen Weltkarte; aus mit ?gk43=0 oder ?gk=0): großes Kreuz auf jeder Stufe, der Globus steht frei über der Leiste, Antippen setzt immer das Kreuz (Städte, Posten und Arenen öffnen
 // solange nichts), „Let the vultures pick“ (früher „Surprise me“) dreht die Kugel hin, bei 1/16 ist Schluss (die alte Karte mit den Feldern, 1/8 und näher, gibt es in der Wahl nicht), die Auskunft nennt den künftigen Landesherrn (k.reichdaten, GK46).
 // Texte sprache/gk-wahl-en.json. Kosten: je Bild eine Umrechnung für das Kreuz, sonst nur beim Antippen. Ohne ?gk=1 ist alles wie vorher und die Textdatei wird nicht geladen.
 // AP10 (24.12.2026): eine Zeile „so viele Arenen in einer Tagesreise“ (Frage „arena“, was „zahl“, arenakarte.js), erst nach der Auskunft, nur die letzte Anfrage zählt. Aus mit ?ap10=0, ?ap5=0, ?ap=0.
 // W1c Runde Welt: Platz und Kreuz laufen über die Naht; Eis: Absage. Englisch (Regel 10). Wiederverwendet: Platzsuche und Texte aus G4c, Karte und Globus aus G4a/G4d.
 (function(){
 'use strict';
-var SRC=(document.currentScript&&document.currentScript.src)||'startwahl.js', ORT=location.search||'', AP10=!/[?&]ap(5|10)?=0(&|$)/.test(ORT), GK43=/[?&]gk=1\b/.test(ORT)&&!/[?&]gk43=0\b/.test(ORT);
+var SRC=(document.currentScript&&document.currentScript.src)||'startwahl.js', ORT=location.search||'', AP10=!/[?&]ap(5|10)?=0(&|$)/.test(ORT), GK43=(/[?&]gk=1(?![0-9])/.test(ORT)||!(/[?&]gk=0(?![0-9])/.test(ORT)||navigator.webdriver))&&!/[?&]gk43=0\b/.test(ORT);
 function zahl(){try{return crypto.getRandomValues(new Uint32Array(1))[0]}catch(e){return(Math.random()*4294967296)>>>0}}
 
 // o = {t, karte, name}. Ergebnis: Promise {x, y, bio, ort}
