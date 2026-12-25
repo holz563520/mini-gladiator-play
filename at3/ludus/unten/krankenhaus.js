@@ -287,7 +287,7 @@ function zahlen(){if(!ES)return;[].forEach.call(ES.children,function(b){var id=b
 var MS={wechsel:0,aufbau:0,fertig:false,schritt:0,sofort:false};
 function kopf(){var d=U.karteVon(ORT);if(!d||d.id!==ID)return;var L=lage(JETZT),t=text(JETZT);d.name=schildname(JETZT);d.sign=t.sign;d.w=L.w;d.h=L.h;d.zoom=L.zoom;d.fokus=L.fokus;d.farben=L.farben;d.boden=JETZT==='shop'?feldBoden:bodenMaler(JETZT);d.treppe=null}
 function gehe(id,o){etagenNeu();if(ETAGEN.indexOf(id)<0)return false;o=o||{};if(id===JETZT&&U.offen()===ID&&!o.neu)return true;var offen=U.offen()===ID;JETZT=id;kopf();if(offen){if(K&&K.karteZu)K.karteZu();U.oeffne(ID,{sofort:!!o.sofort})}return true}
-function wegRaeumen(){LAUF++;if(LEBEN)LEBEN.ende();LEBEN=null;if(HAUS)HAUS.width=HAUS.height=0;HAUS=null;K=null;ES=null;NAMEN=[];wandWeg()}
+function wegRaeumen(){LAUF++;REDE.still();if(LEBEN)LEBEN.ende();LEBEN=null;if(HAUS)HAUS.width=HAUS.height=0;HAUS=null;K=null;ES=null;NAMEN=[];wandWeg()}
 function anmeldenKarte(k){wegRaeumen();K=k;etagenNeu();var id=JETZT,a=art(id),n=station(id),t0=performance.now();
  // Kleines auf Etage 0 und alle Dinge: der Finger trifft im Umkreis von 22 Bildschirmpunkten das Nächste (Regel 8)
  var tr=K.treffer;K.treffer=function(x,y){var t=tr(x,y);if(t&&t.figur)return t;if(t&&!t.ort.flach&&t.ort.box.w*K.kamera().z>=44&&t.ort.box.h*K.kamera().z>=44&&!/^kh-khh-schild/.test(t.ort.id)){var enger=naechster(x,y,0);return enger?{ort:enger}:t}var o=naechster(x,y,22/K.kamera().z);return o?{ort:o}:t};
@@ -313,11 +313,21 @@ function tipp(ev){var d=ev.detail||{};if(d.karte!==ID||!TX||!K)return;var id=d.i
  if(id==='kh-treppab'){nimm();gehe(idVon(nr(JETZT)+1))}else if(id==='kh-treppauf'){nimm();gehe(idVon(nr(JETZT)-1))}else if(id==='kh-buecher'){nimm();regal()}
  else if(id==='kh-tuer'){nimm();var t=TX.orte.tuer;zeige(id,'<b>'+ESC(t.name)+'</b><p class="leise">'+ESC(t.sub)+'</p>',[[TX['knopf.raus'],function(){U.zu()}]])}}
 root.addEventListener('ludus4u:tap',tipp);
+
+// ══════ Sprechblasen ══════ SPR4b (SPRECHBLASEN_FAHRPLAN.md): Doktor, Valeria, Grom und die Patienten reden mit L4BLASE (../sprechblase.js). kh-op, kh-tisch, kh-leben, kh-valeria und kh-stationen melden ihre Sätze hier,
+// damit jede Datei die Blasen der anderen zählen kann. Notausschalter ?spr4b=0 (nur das Krankenhaus) und ?spr=0: dann malen sie ihre alten Blasen selbst.
+var SPR4B=!/[?&]spr4b=0(?![0-9])/.test(root.location&&root.location.search||''),RED=[],LH=[-14,-23,-24,-25];      // LH: Körpermitte des Liegenden über der Fußlinie je Bettstufe (LAGEY in kh-betten.js)
+var REDE={an:function(){return SPR4B&&!!root.L4BLASE},STEHT:61,SITZT:44,GROM:55,      // Scheitel über der Fußlinie
+ // wer → Kopf (Funktion → {x,y} oder null), o: ms, weit, unten, meiden wie in L4BLASE.sag
+ sag:function(quelle,wer,text,o){if(!K||!text)return null;var h=root.L4BLASE.sag(function(){return wer()},text,Object.assign({ruf:true,wo:K},o));if(h)RED.push({q:quelle,h:h});return h},
+ fremde:function(quelle){RED=RED.filter(function(r){return r.h.lebt});return RED.filter(function(r){return r.q!==quelle}).length},
+ still:function(){RED.forEach(function(r){r.h.zu()});RED=[]},
+ bett:function(i,guete){var b=PLAETZE.wards.betten[i];return{x:b.x+9,y:b.y+LH[guete|0]-7,rx:9,ry:7,welt:true}}};      // der Kopf liegt links im Bett
 root.addEventListener('ludus4u:zu',function(e){if(e.detail&&e.detail.id===ID){wegRaeumen();JETZT='shop';kopf()}});
 
 function probe(o){PROBE=o||null;etagenNeu();return ETAGEN.length}
 function lade(p){return root.fetch(BASIS+'../../'+p+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(p+' '+r.status);return r.json()})}
-root.L4KRANKENHAUS={ETAGEN:ETAGEN,PLAETZE:PLAETZE,JE_ETAGE:JE,LIEGE:LIEGE,etage:function(){return JETZT},gehe:gehe,anmelden:anmelden,weg:weg,zahl:function(id,fn){ZAHL[id]=fn;zahlen()},zaehle:zaehle,bettMalen:bettMalen,bettKasten:BK,buch:buch,karte:zeige,nr:nr,idVon:idVon,texte:function(){return TX},
+root.L4KRANKENHAUS={ETAGEN:ETAGEN,PLAETZE:PLAETZE,JE_ETAGE:JE,LIEGE:LIEGE,etage:function(){return JETZT},gehe:gehe,anmelden:anmelden,weg:weg,zahl:function(id,fn){ZAHL[id]=fn;zahlen()},zaehle:zaehle,bettMalen:bettMalen,bettKasten:BK,rede:REDE,buch:buch,karte:zeige,nr:nr,idVon:idVon,texte:function(){return TX},
  plaetze:function(id){return PLAETZE[art(id||JETZT)]},offen:function(){return U.offen()===ID},instanz:function(){return U.offen()===ID?K:null},probe:probe,mess:MS,
  speicher:function(){if(U.offen()!==ID)return 0;var b=U.speicher();if(LEBEN)b+=LEBEN.bytes();return b},
  bereit:lade('sprache/unten-krankenhaus-en.json').then(function(t){TX=t;var o=L4.ortVon(ORT);if(!o)return;U.karte({id:ID,ort:ORT,name:'',w:640,h:512,anmelden:anmeldenKarte});kopf();o.unten=true}).catch(function(e){if(root.console)console.warn('KH1:',e)})};      // der Abgang kommt erst mit der Karte: ohne sie bleibt der Medicus wie in KH0

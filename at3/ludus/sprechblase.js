@@ -7,6 +7,8 @@
 //   für Vorleser. wer darf dafür {x,y,bild:true,rx,ry} liefern: Bildschirmpunkte und halbe Breite und Höhe dessen, worauf der Zipfel zeigt. L4BLASE.mass(text,{ton,name,breit,cw}) → {w,h,rand,teile,dauer} vorab.
 //   ruf = Zuruf auf dem Feld (SPR3b, über L4.zeige und npc.js): bis vier Wörter sofort da, längere erscheinen in höchstens gut einem Drittel von ms, ms ist hier die ganze Zeit. Steht der Rufer nicht im Bild oder ist kein Platz frei,
 //   bleibt die Blase unsichtbar, statt etwas zu verdecken; im Tutorial schweigt sie. b.welt(): Kasten in Weltpunkten oder null.
+//   Für Szenen im Krankenhaus (SPR4b), nur mit ruf: weit = der Zipfel darf lang sein, und wer nicht im Bild steht, redet vom Rand her; unten = der Kasten steht am liebsten unter dem Kopf; meiden = Funktion → [{x,y,w,h}] in Weltpunkten, dort steht nie ein Kasten.
+//   wer darf {x,y,welt:true,rx,ry} liefern: halbe Breite und Höhe des Kopfs in Weltpunkten (liegender Kopf).
 // · Höchstens drei Blasen bewegen sich zugleich (BEWEGT), jede weitere steht sofort still da.
 //   b.fertig(): ganzer Text sofort, bei langen Texten danach der nächste Teil; false, wenn schon alles zu sehen war. b.zu(): blendet aus. b.dauer: Erscheinen + Lesezeit in ms.
 // · Kamera: kern.js meldet nach jedem gemalten Bild die gemalte Kamera (L4.nachBild). Kopf und Kamera werden genau dann gelesen, darum schwimmt beim Wischen und Zoomen nichts nach.
@@ -104,7 +106,7 @@ function nachBild(F,ts,K){F.K=K;var z=K.s/K.dpr,x=sx(K,0),y=sy(K,0);if(x!==F.kx|
  if(F.raf){root.cancelAnimationFrame(F.raf);F.raf=0}clearTimeout(F.uhr);F.uhr=0;      // ab jetzt immer nach dem Feld an der Reihe
  for(var i=0;i<F.L.length;i++)lies(F,F.L[i]);zeichne(F,ts,true);if(F.L.length&&!F.raf)lauf(F)}
 function lies(F,B){var p=null;try{p=kopfVon(F,B.wer)}catch(e){}if(!p||!isFinite(p.x)||!isFinite(p.y)){if(B.hx!=null&&!B.aus)B.zu();return}      // auch beim Ausblenden: der Zipfel bleibt am Kopf
- var K=F.K;B.krx=p.rx;B.kry=p.ry;if(p.bild&&K){B.hx=(p.x*K.dpr-K.ox)/K.s;B.hy=(p.y*K.dpr-K.oy)/K.s}else{B.hx=p.x;B.hy=p.y}if(B.wx==null){B.wx=p.x;B.wy=p.y}}
+ var K=F.K,kz=p.welt&&K?K.s/K.dpr:1;B.krx=p.rx==null?p.rx:p.rx*kz;B.kry=p.ry==null?p.ry:p.ry*kz;if(p.bild&&K){B.hx=(p.x*K.dpr-K.ox)/K.s;B.hy=(p.y*K.dpr-K.oy)/K.s}else{B.hx=p.x;B.hy=p.y}if(B.wx==null){B.wx=p.x;B.wy=p.y}}
 function alleWeg(F){F.L.slice().forEach(function(B){weg(F,B)});if(FELDER.indexOf(F)>=0)feldWeg(F)}
 function weg(F,B){B.tot=true;if(B.ruf&&F.ruf.textContent===B.text)F.ruf.textContent='';if(B.c){B.c.width=B.c.height=0;if(B.c.parentNode)B.c.parentNode.removeChild(B.c)}[B.blatt,B.glas,B.nb].forEach(function(c){if(c)c.width=c.height=0});B.c=B.blatt=B.glas=B.nb=null;var i=F.L.indexOf(B);if(i>=0)F.L.splice(i,1);M.blasen=F.L.length}
 
@@ -125,7 +127,7 @@ function zeichne(F,ts,feldNeu){var t0=jetzt(),dt=F.ts===ts?0:F.letzt?Math.min(10
 function breiteMax(cw,ton,b){return Math.min(330,cw*(ton==='schrei'?.76:.88),b||1e9)-2*PX}
 function anlegen(F,B){B.dpr=Math.min(2,root.devicePixelRatio||1);var cw=F.K.cw;B.max=breiteMax(cw,B.ton,B.breit);B.teile=teile(B.woerter,B.T,B.max,B.ruf);if(B.ruf&&B.teile.length>1){B.max=breiteMax(cw,B.ton);B.teile=teile(B.woerter,B.T,B.max,true)}
  B.c=leinwand(1,1);B.g=null;B.c.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;opacity:0';F.el.insertBefore(B.c,F.ruf.nextSibling);stelle(B)      /* Jüngere liegen darunter: ein Zipfel läuft nie über die Schrift eines anderen */}
-function draussen(F,B){var x=sx(F.K,B.hx),y=sy(F.K,B.hy);return x<-4||y<-4||x>F.K.cw+4||y>F.K.ch+4}
+function draussen(F,B){if(B.weit)return false;var x=sx(F.K,B.hx),y=sy(F.K,B.hy);return x<-4||y<-4||x>F.K.cw+4||y>F.K.ch+4}
 function zeit(F,B,dt){if(B.ruf&&tutRedet())return true;if(B.aus){B.a-=dt/WEG;return B.a<=0}
  if(B.ruf&&!B.da&&B.hr&&imWeg(F,B))dt=0;      // erst, wenn der vorige Satz an dieser Stelle ganz weg ist
  B.t+=dt;if(!B.voll&&B.t>=B.ersch){B.voll=true}
@@ -141,7 +143,7 @@ function ueber(a,b){return a[0]+SPALT<b[2]&&a[2]-SPALT>b[0]&&a[1]+SPALT<b[3]&&a[
 function imWeg(F,B){for(var i=0;i<F.L.length;i++){var q=F.L[i];if(q!==B&&q.aus&&q.a>0&&q.hr&&ueber(q.hr,B.hr))return true}return false}
 // Zurufe: nur dort, wo der Zipfel kurz bleibt und weder er noch ein älterer Zipfel über eine Blase läuft. Sonst lieber gar nicht
 function schneidet(ax,ay,bx,by,x,y,w,h){for(var k=0;k<=10;k++){var X=ax+(bx-ax)*k/10,Y=ay+(by-ay)*k/10;if(X>x&&X<x+w&&Y>y&&Y<y+h)return true}return false}
-function gehtRuf(F,B,nr,x,y,w,h){var K=F.K,gx=sx(K,B.hx),gy=sy(K,B.hy)+(B.kry===0?0:11*F.kz),ax=klemm(gx,x+20,x+w-20),ay=klemm(gy,y,y+h);if(Math.hypot(ax-gx,ay-gy)>ZIPFEL+11*F.kz)return false;
+function gehtRuf(F,B,nr,x,y,w,h){var K=F.K,gx=sx(K,B.hx),gy=sy(K,B.hy)+(B.kry===0?0:11*F.kz),ax=klemm(gx,x+20,x+w-20),ay=klemm(gy,y,y+h);if(!B.weit&&Math.hypot(ax-gx,ay-gy)>ZIPFEL+11*F.kz)return false;
  for(var i=0;i<nr;i++){var q=F.L[i];if(!q.c||q.aus||unsichtbar(q)||!q.hr)continue;if(schneidet(ax,ay,gx,gy,q.hr[0],q.hr[1],q.hr[2]-q.hr[0],q.hr[3]-q.hr[1])||q.zx!=null&&!q.ohne&&schneidet(q.x+q.rx,q.y+q.ry,q.zx,q.zy,x,y,w,h))return false}return true}
 function unsichtbar(q){return q.a<=0&&(q.fern>DRAUSSEN||q.eng)}
 var BX=new Float64Array(64),BY=new Float64Array(64),HI=[];
@@ -153,19 +155,19 @@ function ort(F,B,nr,dt){var K=F.K,z=F.kz,k,i,r=B.rand,w=B.w+2*r,h=B.h+2*r;
  if(still())k=1;else k=1-Math.exp(-dt/1000/FOLGE);B.wx+=(B.hx-B.wx)*k;B.wy+=(B.hy-B.wy)*k;var dx=(B.hx-B.wx)*z,dy=(B.hy-B.wy)*z,l=Math.hypot(dx,dy);if(l>LEINE){B.wx=B.hx-dx/l*LEINE/z;B.wy=B.hy-dy/l*LEINE/z}else if(l<.25){B.wx=B.hx;B.wy=B.hy}
  var px=sx(K,B.wx),py=sy(K,B.wy);
  if(B.neuTeil&&B.sx!=null){B.sx+=(B.wAlt-B.w)/2;B.sy+=B.hAlt-B.h}B.neuTeil=false;B.wAlt=B.w;B.hAlt=B.h;
- var neu=B.sx==null;if(neu){B.sx=-B.w/2;B.sy=-B.h-LUECKE-3-(r>9?4:0)}
+ var neu=B.sx==null;if(neu){B.sx=-B.w/2;B.sy=B.unten?22*z+LUECKE:-B.h-LUECKE-3-(r>9?4:0)}
  // Hindernisse: ältere Blasen, alle sprechenden Gesichter, Bedienung
  HI.length=0;for(i=0;i<F.L.length;i++){var q=F.L[i];if(q.aus&&q.a>0&&q.hr&&B.ruf&&B.da){HI.push(q.hr);continue}if(!q.c||q.aus||q!==B&&unsichtbar(q))continue;if(i<nr&&q.x!=null){var o=q.hr;HI.push(o)}o=gesicht(F,q,q.ge||(q.ge=[]));if(q===B)o[3]+=LUECKE-6;HI.push(o)}
- for(i=0;i<F.hin.length;i++)HI.push(F.hin[i]);if(F.alt)for(i=0;i<F.alt.length;i++){o=F.alt[i];HI.push([sx(K,o.x)-SPALT,sy(K,o.y)-SPALT,sx(K,o.x+o.w)+SPALT,sy(K,o.y+o.h)+SPALT])}
+ for(i=0;i<F.hin.length;i++)HI.push(F.hin[i]);if(B.meiden){var me=B.meiden();for(i=0;me&&i<me.length;i++){o=me[i];HI.push([sx(K,o.x),sy(K,o.y),sx(K,o.x+o.w),sy(K,o.y+o.h)])}}if(F.alt)for(i=0;i<F.alt.length;i++){o=F.alt[i];HI.push([sx(K,o.x)-SPALT,sy(K,o.y)-SPALT,sx(K,o.x+o.w)+SPALT,sy(K,o.y+o.h)+SPALT])}
  var x0=RAUM,y0=RAUM,x1=K.cw-RAUM-w,y1=K.ch-RAUM-h,wx=klemm(px+B.sx-r,x0,x1),wy=klemm(py+B.sy-r,y0,y1),x=wx,y=wy;
  if(!frei(wx,wy,w,h)||B.ruf&&!gehtRuf(F,B,nr,wx,wy,w,h)){var nx=0,ny=0,best=1e9,ax=B.vx==null?wx:px+B.vx,ay=B.vy==null?wy:py+B.vy,gx=sx(K,B.hx),gy=sy(K,B.hy);BX[nx++]=wx;BY[ny++]=wy;if(neu){BX[nx++]=klemm(px-w*.24,x0,x1);BX[nx++]=klemm(px-w*.76,x0,x1)}else{BX[nx++]=klemm(ax,x0,x1);BY[ny++]=klemm(ay,y0,y1)}
   for(i=0;i<HI.length&&nx<62;i++){o=HI[i];BX[nx++]=klemm(o[0]-w,x0,x1);BX[nx++]=klemm(o[2],x0,x1);BY[ny++]=klemm(o[1]-h,y0,y1);BY[ny++]=klemm(o[3],y0,y1)}
-  for(i=0;i<nx;i++)for(var j=0;j<ny;j++){var X=BX[i],Y=BY[j],c=Math.hypot(X-wx,Y-wy)+(neu?0:1.6*Math.hypot(X-ax,Y-ay));if(Y+h/2>gy)c+=neu?70:10;if(neu)c+=.5*Math.hypot(X+w/2-gx,0);if(c>=best||!frei(X,Y,w,h)||B.ruf&&!gehtRuf(F,B,nr,X,Y,w,h))continue;if(neu&&quert(X+w/2,Y+h,gx,gy,nr,F))c+=260;if(c<best){best=c;x=X;y=Y}}
+  for(i=0;i<nx;i++)for(var j=0;j<ny;j++){var X=BX[i],Y=BY[j],c=Math.hypot(X-wx,Y-wy)+(neu?0:1.6*Math.hypot(X-ax,Y-ay));if(Y+h/2>gy!==B.unten)c+=neu?70:10;if(neu)c+=.5*Math.hypot(X+w/2-gx,0);if(c>=best||!frei(X,Y,w,h)||B.ruf&&!gehtRuf(F,B,nr,X,Y,w,h))continue;if(neu&&quert(X+w/2,Y+h,gx,gy,nr,F))c+=260;if(c<best){best=c;x=X;y=Y}}
   B.sx+=x-wx;B.sy+=y-wy;B.eng=best===1e9;      // Regel 6: die Ausweichstelle gilt weiter
  }else B.eng=false;
  if(B.ruf&&B.eng){neu=true;B.a=0;B.engBis=F.t+300;B.sx=B.sy=B.vx=B.vy=null}
  // langer Zipfel und Platz da: langsam wieder heran
- if(!neu&&dt&&!still()){var zx=-B.w/2,zy=-B.h-LUECKE-3-(r>9?4:0),fx=B.sx-zx,fy=B.sy-zy,fl=Math.hypot(fx,fy);if(fl>55){var m=Math.min(fl-55,dt*.06),qx=klemm(px+B.sx-fx/fl*m-r,x0,x1),qy=klemm(py+B.sy-fy/fl*m-r,y0,y1);if(frei(qx,qy,w,h)&&(!B.ruf||gehtRuf(F,B,nr,qx,qy,w,h))){B.sx-=fx/fl*m;B.sy-=fy/fl*m;x=qx;y=qy}}}
+ if(!neu&&dt&&!still()){var zx=-B.w/2,zy=B.unten?22*z+LUECKE:-B.h-LUECKE-3-(r>9?4:0),fx=B.sx-zx,fy=B.sy-zy,fl=Math.hypot(fx,fy);if(fl>55){var m=Math.min(fl-55,dt*.06),qx=klemm(px+B.sx-fx/fl*m-r,x0,x1),qy=klemm(py+B.sy-fy/fl*m-r,y0,y1);if(frei(qx,qy,w,h)&&(!B.ruf||gehtRuf(F,B,nr,qx,qy,w,h))){B.sx-=fx/fl*m;B.sy-=fy/fl*m;x=qx;y=qy}}}
  var vx=x-px,vy=y-py;if(!neu&&B.vx!=null&&B.a>.05&&Math.hypot(vx-B.vx,vy-B.vy)>26){var kx=Math.abs(F.kx-B.kx)+Math.abs(F.ky-B.ky)+Math.abs(F.kz-B.kz)*400;if(Math.hypot(vx-B.vx,vy-B.vy)>26+kx){B.a=0;B.hopp=140;M.spruenge++}}
  B.vx=vx;B.vy=vy;B.kx=F.kx;B.ky=F.ky;B.kz=F.kz;x+=r;y+=r;
  hinstellen(B,x,y);o=B.hr||(B.hr=[0,0,0,0]);o[0]=B.vx+px-SPALT;o[1]=B.vy+py-SPALT;o[2]=o[0]+w+2*SPALT;o[3]=o[1]+h+2*SPALT;
@@ -256,10 +258,10 @@ function rufZeit(W,ton,ms){var l=lesezeit(W),ges=ms>0?+ms:l*1.4,s=W.length<=KURZ
 
 // ── Schnittstelle ──
 var API=root.L4BLASE={TON:Object.keys(TON),mess:M,marke:false,
- hindernis:'#vbMenuKnopf,#vbLudusKnopf:not([hidden]),#vbMenu:not([hidden]),#vbKarte:not([hidden]),.l4rahmen>.l4karte:not([hidden]),.lb2karte:not([hidden])',
+ hindernis:'.l4u-feld>button,.khEtagen,.khsTafel,#vbMenuKnopf,#vbLudusKnopf:not([hidden]),#vbMenu:not([hidden]),#vbKarte:not([hidden]),.l4rahmen>.l4karte:not([hidden]),.lb2karte:not([hidden])',
  sag:function(wer,text,o){o=o||{};var U=root.L4U,wo=o.wo&&o.wo._cv?o.wo:U&&U.offen&&U.offen()&&U.instanz()||root.L4,F=feld(wo);if(!F||!text||wer==null)return null;var ziel=o.host||F.cv.parentNode;if(F.el.parentNode!==ziel||o.host&&o.vor&&F.el.nextSibling!==o.vor)ziel.insertBefore(F.el,o.host?o.vor||null:F.cv.nextSibling);
   for(var i=0;i<F.L.length;i++)if(F.L[i].wer===wer&&!F.L[i].aus)F.L[i].zu();      // wer neu ansetzt, bricht seinen alten Satz ab
-  var tn=tonVon(String(text),o.ton),W=woerter(text,tn.w,tn.t),R=o.ruf?rufZeit(W,tn.t,o.ms):null,B={nr:++NR,wer:wer,ton:tn.t,T:TON[tn.t],woerter:W,zeichen:zeichen(W),ms:o.ms,msGes:R?R.lese:o.ms>0?+o.ms:lesezeit(W),ruf:!!R,eil:R?R.eil:1,mehr:R?R.mehr:0,sofort:!!R&&R.sofort,engBis:0,stumm:!!o.stumm,breit:o.breit||(R?RUFBREIT:0),name:o.name||'',platz:o.platz||null,fest:!!o.fest,seitlich:o.seitlich||0,toenung:o.toenung||'',teil:0,a:0,t:0,text:String(text).replace(/\*/g,'')};if(!W.length)return null;
+  var tn=tonVon(String(text),o.ton),W=woerter(text,tn.w,tn.t),R=o.ruf?rufZeit(W,tn.t,o.ms):null,B={nr:++NR,wer:wer,ton:tn.t,T:TON[tn.t],woerter:W,zeichen:zeichen(W),ms:o.ms,msGes:R?R.lese:o.ms>0?+o.ms:lesezeit(W),ruf:!!R,eil:R?R.eil:1,mehr:R?R.mehr:0,sofort:!!R&&R.sofort,engBis:0,stumm:!!o.stumm,breit:o.breit||(R?RUFBREIT:0),name:o.name||'',platz:o.platz||null,fest:!!o.fest,seitlich:o.seitlich||0,weit:!!(R&&o.weit),unten:!!(R&&o.unten),meiden:R&&o.meiden||null,toenung:o.toenung||'',teil:0,a:0,t:0,text:String(text).replace(/\*/g,'')};if(!W.length)return null;
   B.zu=function(){B.aus=true;if(!B.c)B.a=0};
   var h={get dauer(){return o.ms===0?Infinity:R?Math.round((still()?0:R.ersch)+R.lese+R.mehr):Math.round((still()?0:erscheinen(W.map(function(x){return{s:x.s}}),tn.t))+B.msGes)},get lebt(){return !B.tot&&!B.aus},zu:B.zu,welt:function(){var K=F.K,r=B.hr;if(!K||!r||B.tot||B.aus||unsichtbar(B))return null;return{x:(r[0]*K.dpr-K.ox)/K.s,y:(r[1]*K.dpr-K.oy)/K.s,w:(r[2]-r[0])*K.dpr/K.s,h:(r[3]-r[1])*K.dpr/K.s}},
    fertig:function(){if(B.tot||B.aus)return false;if(!B.c){if(B.sofort)return false;B.sofort=true;return true}if(!B.voll){B.voll=true;B.t=B.ersch;return true}if(B.teil<B.teile.length-1){B.teil++;stelle(B);B.neuTeil=true;return true}return false}};

@@ -88,15 +88,20 @@ function tragen(g,x,y,d,art,t){function q(a,b,w,h,c){R(g,d>0?x+a:x-a-w,y+b,w,h,c
 function p5(t){return Math.round(Math.sin(t*14))}
 
 // ══════ Sprechblasen ══════ zwei feste Leinwände, nie mehr als zwei zugleich
-var BL=[],BLALT=[];
-function blasenAn(){BL=[0,1].map(function(i){var b={c:U.leinwand(300,96),r:{x:-99,y:-99,w:0,h:0},bis:-1,wer:null};b.l=K.leben({id:'khv-blase-'+i,rect:b.r,fps:.2,ebene:'oben',male:function(g){if(b.r.w)g.drawImage(b.c,0,0,b.r.w*2,b.r.h*2,b.r.x,b.r.y,b.r.w,b.r.h)}});return b});BLALT=BL}
-function sag(wer,x,y,t,s){if(!t||!K||fern())return false;var b=BL.filter(function(q){return q.r.w&&q.wer===wer})[0]||BL.filter(function(q){return!q.r.w})[0];if(!b)return false;var g=b.c.getContext('2d'),z=[''],mx=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,96);g.font='18px "AT3 Text",monospace';
+var BL=[],BLALT=[],REDE=X.rede;
+function blasenAn(){if(REDE.an()){BL=[0,1].map(function(){return{r:{x:-99,y:-99,w:0,h:0},bis:-1,wer:null,h:null}});BLALT=[];return}BL=[0,1].map(function(i){var b={c:U.leinwand(300,96),r:{x:-99,y:-99,w:0,h:0},bis:-1,wer:null};b.l=K.leben({id:'khv-blase-'+i,rect:b.r,fps:.2,ebene:'oben',male:function(g){if(b.r.w)g.drawImage(b.c,0,0,b.r.w*2,b.r.h*2,b.r.x,b.r.y,b.r.w,b.r.h)}});return b});BLALT=BL}
+function sag(wer,x,y,t,s){if(!t||!K||fern())return false;var b=BL.filter(function(q){return q.r.w&&q.wer===wer})[0]||BL.filter(function(q){return!q.r.w})[0];if(!b)return false;if(!b.c)return neuSag(b,wer,x,y,t,s);var g=b.c.getContext('2d'),z=[''],mx=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,96);g.font='18px "AT3 Text",monospace';
  t.split(' ').forEach(function(w){var v=z[z.length-1]?z[z.length-1]+' '+w:w;if(g.measureText(v).width>250&&z[z.length-1])z.push(w);else z[z.length-1]=v});z=z.slice(0,3);z.forEach(function(q){mx=Math.max(mx,g.measureText(q).width)});
  var w=Math.ceil(mx/2)+12,h=z.length*11+8,bx=Math.round(Math.max(4,Math.min(K.W-w-4,x-w/2))),m=Math.max(6,Math.min(w-6,Math.round(x-bx)));g.scale(2,2);R(g,1,0,w-2,h,'#3a2616');R(g,0,1,w,h-2,'#3a2616');R(g,2,1,w-4,h-2,'#f3e2b8');R(g,1,2,w-2,h-4,'#f3e2b8');R(g,m-3,h-1,6,2,'#3a2616');R(g,m-1,h+1,2,3,'#3a2616');R(g,m-2,h-2,4,2,'#f3e2b8');
  g.setTransform(1,0,0,1,0,0);g.font='18px "AT3 Text",monospace';g.textBaseline='top';g.fillStyle='#2a1a10';z.forEach(function(q,i){g.fillText(q,12,8+i*22)});
  var by=Math.max(2,y-h-5),o=BL[b===BL[0]?1:0];if(o.r.w&&bx<o.r.x+o.r.w&&o.r.x<bx+w&&by<o.r.y+o.r.h&&o.r.y<by+h+5)by=Math.max(2,o.r.y-h-6);      // nie übereinander
  b.r.x=bx;b.r.y=by;b.r.w=w;b.r.h=h+5;b.wer=wer;b.bis=uhr+(s||2+t.length*.05);b.l._fi=-1;LOG.push({t:uhr,satz:t,wer:wer});return true}
-function stumm(b){b.r.x=b.r.y=-99;b.r.w=b.r.h=0;b.wer=null}
+// SPR4b: L4BLASE hängt am Kopf (Valeria sitzt beim Essen tiefer). Im Saal redet der Doktor vom Annähtisch (KH6a), hinter der Kammertür (t) sieht man niemanden: Der Zipfel zeigt oben auf die Tür
+function kopfVon(wer,x,y){var f=wer==='v'?V:wer==='d'?DOK:wer==='g'?GR:null,l,i;if(f&&f.fig)return{x:f.x,y:f.y-(f===GR?REDE.GROM:f.st&&f.st.sitzt?REDE.SITZT:REDE.STEHT)};
+ if(wer==='d'&&ETAGE==='hall'){l=K&&K.lebendes().filter(function(q){return/^kh-(tisch|op)-doktor$/.test(q.id)})[0];return l?{x:l.rect.x+24,y:l.fy-REDE.STEHT}:null}
+ if(wer==='t')return{x:x,y:72,rx:0,ry:0};if(f)return null;i=+wer.slice(1);l=liegende().filter(function(s){return s.i===i})[0];return l?REDE.bett(i,l.guete):null}
+function neuSag(b,wer,x,y,t,s){if(b.h)stumm(b);var d=s||2+t.length*.05,h=REDE.sag('khv',function(){return kopfVon(wer,x,y)},t,{ms:d*1000});if(!h)return false;b.h=h;b.r.x=x;b.r.y=y;b.r.w=b.r.h=1;b.wer=wer;b.bis=uhr+Math.max(d,h.dauer/1000);LOG.push({t:uhr,satz:t,wer:wer});return true}
+function stumm(b){if(b.h){b.h.zu();b.h=null}b.r.x=b.r.y=-99;b.r.w=b.r.h=0;b.wer=null}
 function blasenTakt(){BL.forEach(function(b){if(b.r.w&&uhr>b.bis)stumm(b)})}
 function sagV(t,s){return sag('v',V.x,V.y-(V.st&&V.st.sitzt?72:90),t,s)}
 function sagP(i,t){var b=bett(i);return sag('p'+i,b.x+12,b.y-40,t)}
@@ -282,7 +287,7 @@ function aufbau(k){LAUF++;var id=X.etage(),neu=!K,von=ETAGE;K=k;ETAGE=id;V.fig=D
  // Doktor: oben am Tresen; im Saal am Tisch, auch wenn sie nicht dort ist; sonst nirgends
  DOK.modus='';if(id==='shop'){if(neu||uhr-DOK.gesehen<5){DOK.modus='kommt';DOK.t=neu?4:3;DOK.vonE=neu?'tuer':'treppab'}else dokAn(NETZ.empfang.x,NETZ.empfang.y,1)}
  U.takt(takt);planen()}
-function abbau(){if(V.fig||V.modus==='heim')V.gesehen=uhr;if(DOK.fig||ETAGE==='hall')DOK.gesehen=uhr;if(V.modus==='zurkammer'){V.modus='ruf';V.t=3}else if(V.modus==='ruf'&&V.t>90)V.t=5;K=null;TV=null;V.fig=DOK.fig=GR.fig=null;BL=[];DINGL={};ZU_=null}
+function abbau(){if(V.fig||V.modus==='heim')V.gesehen=uhr;if(DOK.fig||ETAGE==='hall')DOK.gesehen=uhr;if(V.modus==='zurkammer'){V.modus='ruf';V.t=3}else if(V.modus==='ruf'&&V.t>90)V.t=5;K=null;TV=null;V.fig=DOK.fig=GR.fig=null;BL.forEach(function(b){if(b.h)stumm(b)});BL=[];DINGL={};ZU_=null}
 root.addEventListener('ludus4u:zu',function(e){if(!e.detail||e.detail.id!=='krankenhaus'||!K)return;abbau();ETAGE='';var n=N4();LAUF++;
  if(n){n.haus('medicus',true,true);n.haus('valeria',true,true);var l=LAUF;root.setTimeout(function(){if(l===LAUF)n.haus('medicus',false)},2500);root.setTimeout(function(){if(l!==LAUF)return;if(!G&&V.modus!=='ruf'){n.haus('valeria',false);V.modus='feld'}},5000)}
  if(V.modus!=='ruf'&&V.modus!=='wartet'&&V.modus!=='kammer')V.modus='drin';if(PAUS&&FILM){PAUS=FILM=false;if(root.L4KHTISCH)root.L4KHTISCH.leute(true)}letzt=0;planen()});
@@ -296,6 +301,6 @@ root.L4KHVALERIA={SZENEN:SZENEN,PAUSE:PAUSE,mess:M,log:LOG,tausch:TAUSCH,besuch:
  probe:function(o){PROBE=o||null;BESUCHT.tag=-1;wettNeu()},netz:function(){return NETZ},_vor:function(s,dt){dt=dt||1/30;for(var i=0;i<s/dt;i++)takt(dt)},_alles:function(){WANN={};SATZ={}},texte:function(){return TX},
  stand:function(){return{uhr:uhr,etage:ETAGE,v:{modus:V.modus,sz:V.sz||'',x:V.x,y:V.y,da:!!V.fig,trag:V.st&&V.st.trag||''},d:{modus:DOK.modus,x:DOK.x,y:DOK.y,da:!!DOK.fig},g:G?{art:G.art,i:G.i,leg:LEGS[G.i],u:G.u,x:GR.x,y:GR.y,da:!!GR.fig,verkehrt:GF.verkehrt}:null,zu:!!ZU,blasen:BL.filter(function(b){return b.r.w}).length,glocken:GL,kissen:KI,wett:WETT.slice(),vase:!!VASE}},
  bereit:Promise.all([root.fetch(BASIS+'../../sprache/kh-valeria-en.json'+(V0?'?v='+V0:'')).then(function(r){if(!r.ok)throw new Error('kh-valeria-en.json '+r.status);return r.json()}),X.bereit]).then(function(j){TX=j[0];['shop','assess','hall','wards'].forEach(an);planen()}).catch(function(e){if(root.console)console.warn('KH9a:',e)})};
-function blasenWeg(){BLALT.forEach(function(b){b.c.width=0});['khv-blase-0','khv-blase-1'].forEach(function(i){var k=X.instanz();if(k)k.entferne(i)})}
+function blasenWeg(){BL.forEach(function(b){if(b.h)stumm(b)});BLALT.forEach(function(b){b.c.width=0});['khv-blase-0','khv-blase-1'].forEach(function(i){var k=X.instanz();if(k)k.entferne(i)})}
 function aufbau2(){var k=X.instanz();if(!k)return;var t=U.takt;U.takt=function(){};try{aufbau(k)}finally{U.takt=t}}
 })(typeof self!=='undefined'?self:this);

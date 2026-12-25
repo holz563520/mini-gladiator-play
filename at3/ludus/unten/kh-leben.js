@@ -50,26 +50,30 @@ function fuell(z,w){var ok=true,t=z.replace(/\{(\w)\}/g,function(a,k){if(w[k]==n
 function frisch(L,w){var f=[];(L||[]).forEach(function(z){if(SATZ[z]!=null&&uhr-SATZ[z]<PAUSE)return;var t=fuell(z,w||{});if(t)f.push([z,t])});return f.length?wahl(f):null}
 
 // ══════ Sprechblasen ══════ zwei feste Leinwände, zusammen mit den fremden nie mehr als zwei zugleich
-var BL=[];
-function blasenAn(){BL=[0,1].map(function(i){var b={c:U.leinwand(300,96),r:{x:WEG,y:WEG,w:0,h:0},bis:-1,wer:''};K.leben({id:'khl-blase-'+i,rect:b.r,fps:.2,ebene:'oben',male:function(g){if(b.r.w)g.drawImage(b.c,0,0,b.r.w*2,b.r.h*2,b.r.x,b.r.y,b.r.w,b.r.h)}});return b})}
-function blasenWeg(){BL.forEach(function(b,i){b.c.width=b.c.height=0;if(K)K.entferne('khl-blase-'+i)});BL=[]}
+var BL=[],REDE=X.rede;
+function blasenAn(){if(REDE.an()){BL=[0,1].map(function(){return{r:{x:WEG,y:WEG,w:0,h:0},bis:-1,wer:'',h:null}});return}BL=[0,1].map(function(i){var b={c:U.leinwand(300,96),r:{x:WEG,y:WEG,w:0,h:0},bis:-1,wer:''};K.leben({id:'khl-blase-'+i,rect:b.r,fps:.2,ebene:'oben',male:function(g){if(b.r.w)g.drawImage(b.c,0,0,b.r.w*2,b.r.h*2,b.r.x,b.r.y,b.r.w,b.r.h)}});return b})}
+function blasenWeg(){if(BL.length&&!BL[0].c){BL.forEach(stumm);BL=[];return}BL.forEach(function(b,i){b.c.width=b.c.height=0;if(K)K.entferne('khl-blase-'+i)});BL=[]}
 function fremde(){return K.lebendes().filter(function(l){return l.rect.w>0&&/blase/i.test(l.id)&&!/^khl-/.test(l.id)}).map(function(l){return l.rect})}
 function kreuzt(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
-function stumm(b){b.r.x=b.r.y=WEG;b.r.w=b.r.h=0;b.wer=''}
+function stumm(b){if(b.h){b.h.zu();b.h=null}b.r.x=b.r.y=WEG;b.r.w=b.r.h=0;b.wer=''}
 function offene(){return BL.filter(function(b){return b.r.w})}
 function redet(w){return BL.some(function(b){return b.r.w&&b.wer===w})}
 // Linke Kante der Blase: auf der Karte und, wenn der Sprecher zu sehen ist, ganz im Bild (Handy)
 function links(x,w){var c=K.kamera(),h=c.cw/2/c.z,a=4,b=K.W-w-4;if(Math.abs(x-c.x)<h&&w<2*h-8){a=Math.max(a,c.x-h+4);b=Math.min(b,c.x+h-w-4)}return Math.round(Math.max(a,Math.min(b,x-w/2)))}
-function sag(wer,x,y,z,s){if(!z||!BL.length||fern())return false;var F=fremde(),m=offene(),b=BL.filter(function(q){return !q.r.w})[0],mx=0,zl=[''];if(!b||F.length+m.length>1)return false;
+function sag(wer,x,y,z,s){if(!z||!BL.length||fern())return false;var F=fremde(),m=offene(),b=BL.filter(function(q){return !q.r.w})[0],mx=0,zl=[''];if(!b||F.length+m.length+(b.c?0:REDE.fremde('khl'))>1)return false;if(!b.c)return neuSag(b,wer,x,y,z,s);
  var g=b.c.getContext('2d'),t=z[1];g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,96);g.font='18px "AT3 Text",monospace';
  t.split(' ').forEach(function(w){var v=zl[zl.length-1]?zl[zl.length-1]+' '+w:w;if(g.measureText(v).width>250&&zl[zl.length-1])zl.push(w);else zl[zl.length-1]=v});if(zl.length>3)M.fehler='zu lang: '+t;zl.forEach(function(q){mx=Math.max(mx,g.measureText(q).width)});
  var w=Math.ceil(mx/2)+12,h=zl.length*11+8,bx=links(x,w),p=Math.max(6,Math.min(w-6,Math.round(x-bx))),r={x:bx,y:Math.max(2,y-h-5),w:w,h:h+5};
  F.concat(m.map(function(q){return q.r})).forEach(function(q){if(kreuzt(r,q))r.y=q.y-r.h-2});if(r.y<2||F.concat(m.map(function(q){return q.r})).some(function(q){return kreuzt(r,q)}))return false;
  g.scale(2,2);R(g,1,0,w-2,h,'#3a2616');R(g,0,1,w,h-2,'#3a2616');R(g,2,1,w-4,h-2,'#f3e2b8');R(g,1,2,w-2,h-4,'#f3e2b8');R(g,p-3,h-1,6,2,'#3a2616');R(g,p-1,h+1,2,3,'#3a2616');R(g,p-2,h-2,4,2,'#f3e2b8');
  g.setTransform(1,0,0,1,0,0);g.textBaseline='top';g.fillStyle='#2a1a10';zl.forEach(function(q,i){g.fillText(q,12,8+i*22)});
- b.r.x=r.x;b.r.y=r.y;b.r.w=r.w;b.r.h=r.h;b.wer=wer;b.bis=uhr+(s||2.2+t.length*.05);SATZ[z[0]]=uhr;M.saetze++;LOG.push({t:uhr,satz:z[0],text:t,wer:wer,etage:ETAGE,i:/^p/.test(wer)?+wer.slice(1):null});K.neuZeichnen();return true}
-function blasenTakt(){var m=offene(),F;if(!m.length)return;m.forEach(function(b){if(uhr>b.bis||fern())stumm(b)});m=offene();if(!m.length)return;F=fremde();if(!F.length)return;
- m.forEach(function(b){if(F.some(function(q){return kreuzt(b.r,q)}))stumm(b)});m=offene().sort(function(a,b){return a.bis-b.bis});while(m.length&&m.length+F.length>2)stumm(m.shift())}
+ b.r.x=r.x;b.r.y=r.y;b.r.w=r.w;b.r.h=r.h;b.wer=wer;b.bis=uhr+(s||2.2+t.length*.05);gesagt(wer,z,t);K.neuZeichnen();return true}
+// SPR4b: Wer redet, bestimmt nur noch, wann. Aussehen, Platz und Zipfel macht L4BLASE; die Stelle b.r ist nur zum Nachsehen
+function kopfVon(wer){if(wer==='d')return DOK.fig?{x:DOK.x,y:DOK.y-REDE.STEHT}:null;var i=+wer.slice(1),s=PL.filter(function(q){return q.i===i})[0];return s?REDE.bett(i,s.guete):null}
+function neuSag(b,wer,x,y,z,s){if(redet(wer))return false;var t=z[1],d=s||2.2+t.length*.05,h=REDE.sag('khl',function(){return kopfVon(wer)},t,{ms:d*1000});if(!h)return false;b.h=h;b.r.x=x;b.r.y=y;b.r.w=b.r.h=1;b.wer=wer;b.bis=uhr+Math.max(d,h.dauer/1000);gesagt(wer,z,t);return true}
+function gesagt(wer,z,t){SATZ[z[0]]=uhr;M.saetze++;LOG.push({t:uhr,satz:z[0],text:t,wer:wer,etage:ETAGE,i:/^p/.test(wer)?+wer.slice(1):null})}
+function blasenTakt(){var m=offene(),F;if(!m.length)return;m.forEach(function(b){var w=b.h&&b.h.welt();if(w){b.r.x=w.x;b.r.y=w.y;b.r.w=w.w;b.r.h=w.h}});m.forEach(function(b){if(uhr>b.bis||fern())stumm(b)});m=offene();if(!m.length)return;F=fremde();var fr=F.length+(m[0].c?0:REDE.fremde('khl'));if(!fr)return;
+ m.forEach(function(b){if(F.some(function(q){return kreuzt(b.r,q)}))stumm(b)});m=offene().sort(function(a,b){return a.bis-b.bis});while(m.length&&m.length+fr>2)stumm(m.shift())}
 function sagP(s,z){var b=bett(s.i);return sag('p'+s.i,b.x+12,b.y-40,z)}
 
 // ══════ Die Patienten jammern ══════
@@ -138,7 +142,7 @@ function dokTakt(dt){var m=DOK.modus;if(m==='weg'){DOK.t-=dt;if(DOK.t<=0){if(dok
  if(m==='ab'){if(!DOK.ruft&&!DOK.eilt&&DOK.W.length<4)DOK.ruft=sagD(TX.visite.gehen)||DOK.W.length<2;if(gehen(DOK,DOK.eilt?DTEMPO*2.2:DTEMPO*1.2,dt)){DOK.eilt=false;dokWeg(45+rnd()*30);return}dokSetzen();blaseMit();return}
  amBett(dt)}
 // Wer im Gehen redet, nimmt die Blase mit
-function blaseMit(){BL.forEach(function(b){if(!b.r.w||b.wer!=='d')return;var x=links(DOK.x,b.r.w),y=Math.max(2,Math.round(DOK.y-88-b.r.h));b.r.x=x;b.r.y=y;var o=offene().filter(function(q){return q!==b&&kreuzt(q.r,b.r)})[0];if(o)stumm(o)})}
+function blaseMit(){BL.forEach(function(b){if(!b.r.w||b.wer!=='d'||b.h)return;var x=links(DOK.x,b.r.w),y=Math.max(2,Math.round(DOK.y-88-b.r.h));b.r.x=x;b.r.y=y;var o=offene().filter(function(q){return q!==b&&kreuzt(q.r,b.r)})[0];if(o)stumm(o)})}
 
 // ══════ Tropfen ══════
 var TR=[],FARBE=[['#9a2a1e','#c04a38'],['#7f8f4a','#b8c860'],['#5d8791','#a9d0d8']];
@@ -226,12 +230,12 @@ function takt(dt){if(!K)return;var f=filmAn();if(f&&!PAUS)pause(true,true);else 
  tropfenTakt(dt);eimerTakt(dt);rattenTakt(dt);if(betten()){fliegenTakt(dt);dokTakt(dt);klageTakt(dt);blasenTakt()}M.takt+=(performance.now()-t0-M.takt)*.02}
 function auf(k,n){zu();K=k;N=n;ETAGE=X.etage();A=/^wards/.test(ETAGE)?'wards':ETAGE;var lauf=++LAUF;KT=4;RT=0;RZAHL=0;if(filmAn()&&!PAUS)PAUS=FILM=true;if(!PAUS)dingeAn();
  Promise.resolve().then(function(){if(lauf===LAUF&&K===k)U.takt(function(dt){if(K===k)takt(dt)})})}      // als Letzter im Takt: sieht die Blasen aller anderen
-function zu(){LAUF++;K=null;DOK.fig=null;DOK.modus='weg';DOK.t=9;DOK.eilt=false;BL=[];TR=[];RA=[];SZ=null;E=null;FL=null;PL=[];KURZ={};PERS=[];HOLT=false;NETZ=null}
+function zu(){LAUF++;BL.forEach(stumm);K=null;DOK.fig=null;DOK.modus='weg';DOK.t=9;DOK.eilt=false;BL=[];TR=[];RA=[];SZ=null;E=null;FL=null;PL=[];KURZ={};PERS=[];HOLT=false;NETZ=null}
 root.addEventListener('ludus4u:zu',function(e){if(!e.detail||e.detail.id!=='krankenhaus')return;zu();ETAGE=A='';if(PAUS&&FILM)PAUS=FILM=false});
 
 root.L4KHLEBEN={PAUSE:PAUSE,SZENEN:SZENEN,ORTE:ORTE,log:LOG,mess:M,pause:function(an){pause(an)},texte:function(){return TX},befund:befund,netz:function(){return NETZ},
  visite:function(){if(!K||PAUS||!betten()||DOK.fig||!dokFrei())return false;dokKommt();return true},ratte:function(id){return !!K&&!PAUS&&!SZ&&ratteLos(id)},
- probe:function(o){PROBE=o||null;KURZ={}},_vor:function(s,dt){dt=dt||1/30;for(var i=0;i<s/dt;i++)takt(dt)},_alles:function(){SATZ={};WANN={};DOK.da={}},
+ probe:function(o){PROBE=o||null;KURZ={}},_vor:function(s,dt){dt=dt||1/30;for(var i=0;i<s/dt;i++)takt(dt)},_sag:function(i,t){return sagP({i:i},[t,t])},_alles:function(){SATZ={};WANN={};DOK.da={}},
  stand:function(){return{uhr:uhr,etage:ETAGE,pause:PAUS,d:{modus:DOK.modus,da:!!DOK.fig,x:DOK.x,y:DOK.y,st:DOK.st,pose:DOK.pose,i:DOK.s?DOK.s.i:-1},blasen:offene().map(function(b){return{wer:b.wer,x:b.r.x,y:b.r.y,w:b.r.w,h:b.r.h}}),eimer:E&&{modus:E.modus,x:E.x,y:E.y,kn:E.kn,zuege:E.zuege,hub:E.hub,halt:E.halt||0},ratten:RA.filter(function(q){return q.an&&!(q.wartet>0)}).map(function(q){return{x:q.x,y:q.y,trag:q.trag,sitzt:q.sitzt>0}}),szene:SZ?SZ.id:'',rzahl:RZAHL,tropfen:TR.map(function(d){return{x:d.x,y:d.y,t:d.t,n:d.n,fang:d.fang,rot:d.rot}}),fliegen:FL&&{da:FL.da,i:FL.i,x:FL.x,y:FL.y}}},
  bereit:Promise.all([root.fetch(BASIS+'../../sprache/kh-leben-en.json'+(V0?'?v='+V0:'')).then(function(r){if(!r.ok)throw new Error('kh-leben-en.json '+r.status);return r.json()}),X.bereit]).then(function(j){TX=j[0];['shop','assess','hall','wards'].forEach(function(id){X.anmelden(id,auf)})}).catch(function(e){if(root.console)console.warn('KH9b:',e)})};
 })(typeof self!=='undefined'?self:this);
