@@ -32,7 +32,7 @@ var A={VERSION:1,an:!/[?&]bo(4b)?=0(?![0-9])/.test(Q)};
 var Z={raus:60,unten:50,gibtAuf:35,wund:20,blut:75,blutMensch:20,sek:90,abstand:170,reihe:75,bereit:90,hilfe:18,hilfeBlut:62};
 // Molar: gleicher Seed im Kampf, im Zwinger und im Tieralbum. Welche Rasse aus einem Zwingerseed wird, hängt an der Rassenliste (tieralbum.js hund); darum sucht fest() ab zw den ersten, der eine Hündin ihrer Rasse ergibt (BO10)
 var TIER={molar:{sorte:'boxer',seed:1147730146,zw:100,stufe:1,namen:['Molar'],max:1},harl:{sorte:'ridgeback',seed:8101,stufe:2,namen:['Sit','Stay','Fetch','Heel'],max:3},hund:{sorte:'lurcher',seed:7101,stufe:2,namen:['Receipt','Invoice','Reminder'],max:3}};
-var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'4dcc7eab',LADT={},TX=null,HTX=null;
+var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'e1cd3eeb',LADT={},TX=null,HTX=null;
 function kopie(x){return x===undefined?x:JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
@@ -116,7 +116,7 @@ function grenze(o,k,min){var w=Math.max(min,+o[k]);Object.defineProperty(o,k,{co
 // Untergrenzen wie tieruebung.js schone: Ein tödlicher Treffer ist schon im Kampf nur ein schwerer
 function schone(x,hp,unten,blut){var h=kl(hp==null?100:+hp||0,unten,100)/100;for(var p in x.max){x.tissue[p]=x.max[p]*h;grenze(x.tissue,p,x.max[p]*unten/100)}grenze(x,'blood',blut)}
 function raus(x){return x.dog?G.DOG.out(x):x.down||x.surrendered||x.g.dead}
-function gibAuf(b,x){b.actors.forEach(function(y){if(y.dog&&(y===x||y.victim===x.id))G.DOG.release(y)});x.heldBy=null;x.down=false;x.submit=true;x.mode='submit';x.clock=0;x.duration=99;b.log&&b.log.unshift({time:Math.floor(b.time),text:x.g.name+' wirft sich winselnd auf den Rücken.'})}
+function gibAuf(b,x){b.actors.forEach(function(y){if(y.dog&&(y===x||y.victim===x.id))G.DOG.release(y)});x.heldBy=null;x.down=false;x.submit=true;x.mode='submit';x.clock=0;x.duration=99;b.log&&b.log.unshift({time:Math.floor(b.time),text:x.g.name+' rolls onto its back and whimpers. Very wise.'})}
 function kraft(b,t){return b.actors.reduce(function(s,x){return x.team!==t||x.dog&&x.fled?s:s+(x.dog?G.DOG.health(x):0)},0)}
 // ── Die einsame Jagd (BO17) ── Die Helfer stehen beim Aufbau auf dem Platz (Mitschrift und Kennungen wie bei allen) und gehen dann wieder heraus, bis sie gerufen werden
 function lebend(X,k,an){var C=X.a.bt,x=X.b.actors.filter(function(y){return y.unitKey===k})[0];if(!x||liste(C.schutz).indexOf(k)>=0)return;if(an&&!x.g.lebt3){x.g.lebt3=1;X.lebt3.push(k)}else if(!an&&X.lebt3.indexOf(k)>=0)delete x.g.lebt3}

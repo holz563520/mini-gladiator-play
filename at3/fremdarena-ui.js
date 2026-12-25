@@ -149,7 +149,7 @@ function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=tr
   return modus==='kampf'?KA.fenster(A,{basis:'',v:o.V,pause:o.pause,weiter:o.weiter}):KA.rechne(A,'',o.V)}).then(function(erg){UI.laeuft=false;
   if(regelVon(D.zug))erg=HRG().zurueck(erg,D.kader,D.zug.hr);var B=ergebnisBefehl(D,erg);UI.fertig[q]=1;o.kern.befehl('fremdErgebnis',B);sichern();if(B.sieger===0&&o.ruhm)o.ruhm(SIEG_RUHM+(D.zug.hf?FA().HF_RUHM|0:0));
   var s=satz(D,B);o.info(s);if(o.sprich)o.sprich(s);return B},
-  function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){if(root.console)console.warn('Away fixture:',e);o.info(tx('fa.fehler',{e:x}))}return null})}
+  function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){if(root.console)console.warn('Away fixture:',e);o.info(tx('fa.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(x):x)}))}return null})}
 function frageOffen(){var d=root.document;return !d||!!(d.getElementById('fremdFrage')||d.getElementById('turnierFrage')||d.getElementById('angriffFrage')||d.getElementById('arenaFrage'))}
 // AP6: Kampfansage in der Frage bei der Ankunft: beide Seiten mit Herkunft und Besitzer. Steht sofort da, Namen und Geburtsorte kommen nach, sobald die Kerne geantwortet haben
 function regelBrett(r){var H=HRG();if(!r||!H||!H.gueltig(r))return'';H.stil();return H.brett(SRC.replace(/[^\/]*$/,''),(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'',r)}

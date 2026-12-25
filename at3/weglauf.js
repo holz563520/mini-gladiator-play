@@ -86,7 +86,7 @@ function knopf(k,text,klein,haupt){return'<button type="button" class="knopf'+(h
 function klick(d,f){d.onclick=function(ev){var b=ev.target.closest&&ev.target.closest('[data-wl10]');if(b){d.onclick=null;f(b.dataset.wl10)}}}
 function ende(){zu();REGIE=null;U.offen='';halt(false);blick()}
 function lahm(text){var d=el('wegKasten')||box('');d.onclick=null;d.querySelector('.arena-frage-box').innerHTML='<b>'+O.esc(tx('titel'))+'</b><p>'+O.esc(text)+'</p>'}
-function fehler(x){var m=x&&x.message||String(x);if(wartet(M))U.spaeter=schluessel(M);if(m!=='closed'&&m!=='abgebrochen'){console.warn('WL10',x);O.info(TX?tx('fehler',{e:m}):m)}ende()}
+function fehler(x){var m=x&&x.message||String(x);if(wartet(M))U.spaeter=schluessel(M);if(m!=='closed'&&m!=='abgebrochen'){console.warn('WL10',x);O.info(TX?tx('fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(m):m)}):(typeof AT3KLAR==='function'?AT3KLAR(m):m))}ende()}
 // Nach dem Kampf und bei Alarm: wohin jetzt?
 function alarmText(a){return'<p class="warn">'+O.esc(tx(a.n===1?'alarm.text.1':'alarm.text',{n:a.n,z:zeit(a.rest)})+' '+tx('alarm.echt',{z:echt(a.rest)}))+'</p>'}
 function knoepfe(alarm,beute){return(alarm?knopf('umzug',tx('umzug'),tx('umzug.klein'),1):'')+(beute?knopf('lager',tx('lager'),tx('lager.klein'),!alarm):'')}

@@ -20,7 +20,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='4dcc7eab', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='e1cd3eeb', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 var ORT=location.search||'', FEST=!/[?&]seedwahl=1\b/.test(ORT)&&(/[?&]vb4=1\b/.test(ORT)||!(/[?&]vb4?=0\b/.test(ORT)||navigator.webdriver)), BASIS=((document.currentScript&&document.currentScript.src)||'').replace(/[^/?#]*([?#].*)?$/,''), KARTE_P=null;
 // Die feste Karte: einmal geholt, nach einem Fehler beim nächsten Antippen noch einmal
@@ -109,7 +109,7 @@ function start(opt){T=opt.t||T;if(window.AT3ANKUNFT)window.AT3ANKUNFT.texte(T); 
   function festLos(n){var ks=null,b=el.querySelectorAll('button');[].forEach.call(b,function(q){q.disabled=true});
    startkarte().then(function(x){ks=x;return n?sperren(n):true}).then(function(ok){if(!ok){frei[n]=1;meldung[n]=T('start.andererTab');zeige();return}
     return(n&&k[n-1]?loeschen(n):Promise.resolve()).then(function(){los(n,{platz:n,seed:ks.seed>>>0,dichte:ks.dichte,name:n?T('start.platzName',{n:ROEM[n-1]}):'',daten:null,ohne:!n,ersetzt:!!(n&&k[n-1]),start:{x:ks.x,y:ks.y}})})})
-    .catch(function(x){meldung[n]=T('start.fehler',{e:x.message});zeige()})}
+    .catch(function(x){meldung[n]=T('start.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(x.message):x.message)});zeige()})}
   el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;merken();
    if(d.ohne!=null){if(FEST){festLos(0);return}los(0,{platz:0,seed:zufallsSeed(),dichte:1,name:'',daten:null,ohne:true});return}
    if(d.nein!=null){frage=null;neu=null;zeige();return}
@@ -119,10 +119,10 @@ function start(opt){T=opt.t||T;if(window.AT3ANKUNFT)window.AT3ANKUNFT.texte(T); 
     frage=null;if(FEST){festLos(n);return}neu={n:n,name:T('start.platzName',{n:ROEM[n-1]}),dichte:1,seed:''};zeige();return}
    if(d.ja){var m=+d.ja,art=frage&&frage.art;frage=null;
     if(art==='neu'){if(FEST){festLos(m);return}neu={n:m,name:(k[m-1]&&k[m-1].name)||T('start.platzName',{n:ROEM[m-1]}),dichte:1,seed:''};zeige();return}
-    loeschen(m).then(function(){k[m-1]=null;meldung[m]='';zeige()},function(x){meldung[m]=T('start.fehler',{e:x.message});zeige()});return}
+    loeschen(m).then(function(){k[m-1]=null;meldung[m]='';zeige()},function(x){meldung[m]=T('start.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(x.message):x.message)});zeige()});return}
    if(d.los){var p=+d.los;b.disabled=true;sperren(p).then(function(ok){if(!ok){frei[p]=1;neu=null;meldung[p]=T('start.andererTab');zeige();return}
      // ersetzte Welt erst jetzt löschen (Thomas hat nachgefragt bestätigt), damit keine alte Fassung als Rückfall zur neuen Welt gilt
-     return(k[p-1]?loeschen(p):Promise.resolve()).then(function(){los(p,{platz:p,seed:seedAus(neu.seed),dichte:neu.dichte,name:String(neu.name||'').trim().slice(0,24)||T('start.platzName',{n:ROEM[p-1]}),daten:null,ersetzt:!!k[p-1]})})}).catch(function(x){meldung[p]=T('start.fehler',{e:x.message});neu=null;zeige()});return}
+     return(k[p-1]?loeschen(p):Promise.resolve()).then(function(){los(p,{platz:p,seed:seedAus(neu.seed),dichte:neu.dichte,name:String(neu.name||'').trim().slice(0,24)||T('start.platzName',{n:ROEM[p-1]}),daten:null,ersetzt:!!k[p-1]})})}).catch(function(x){meldung[p]=T('start.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(x.message):x.message)});neu=null;zeige()});return}
    if(d.weiter){var q=+d.weiter;b.disabled=true;
     // Ton darf das Handy nur direkt im Antippen starten: Wunsch weiterreichen, spiel.js schaltet die Stimme im selben Antippen ein
     if(opt.imAntippen)opt.imAntippen(k[q-1]);
@@ -130,7 +130,7 @@ function start(opt){T=opt.t||T;if(window.AT3ANKUNFT)window.AT3ANKUNFT.texte(T); 
      if(r.fehler){meldung[q]=T(r.fehler==='newer'?'start.neuer':r.fehler==='older'?altText(r.schema):'start.kaputt');zeige();return}
      var erg={platz:q,seed:r.daten.welt.seed,dichte:r.daten.welt.dichte,name:r.kopf.name,daten:r.daten,wieder:r.wieder},sp=r.daten.spiel;
      if(!FEST||sp&&(sp.start||sp.kam)){los(q,erg);return}      // VB4: Stand der festen Karte, geschlossen noch vor der Ankunft → derselbe Platz statt der Wahl
-     return startkarte().then(function(ks){if(ks.seed===erg.seed&&ks.dichte===erg.dichte)erg.start={x:ks.x,y:ks.y};los(q,erg)})})}).catch(function(x){meldung[q]=T('start.fehler',{e:x.message});zeige()});return}});
+     return startkarte().then(function(ks){if(ks.seed===erg.seed&&ks.dichte===erg.dichte)erg.start={x:ks.x,y:ks.y};los(q,erg)})})}).catch(function(x){meldung[q]=T('start.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(x.message):x.message)});zeige()});return}});
   el.addEventListener('keydown',function(e){if(e.key==='Enter'&&neu&&e.target.tagName==='INPUT'){var b=el.querySelector('[data-los]');if(b)b.click()}});
   zeige();
   Promise.all([koepfe(),belegte()]).then(function(r){k=r[0];frei=r[1];bereit=true;zeige()},function(){ohne=true;zeige()});
@@ -174,7 +174,7 @@ function anschliessen(a,kern,extra0,anzeigen){
    S.ms=performance.now()-t0;S.kernMs=r.ms;S.packMs=r.packMs||0;S.roh=r.roh||0;S.bytes=text.length+(kp?kp.bytes.length:0);S.ganz=kp?r.ganz:r.stand.ganz;
    return schreiben(a.platz,kopf,text,kp).then(function(){gesichertTick=r.tick;extraAlt=JSON.stringify(ex);S.mal++;S.zuletzt=Date.now();S.tick=r.tick;S.fehler='';
     anzeigen(T('speicher.ok',{b:(S.bytes/1024).toFixed(1)}),false)})})
-  .catch(function(e){var m=e&&e.message==='newer'?T('speicher.neuer'):e&&e.name==='QuotaExceededError'?T('speicher.voll'):T('speicher.fehler',{e:e&&e.message||e});S.fehler=m;anzeigen(m,true)})
+  .catch(function(e){var m=e&&e.message==='newer'?T('speicher.neuer'):e&&e.name==='QuotaExceededError'?T('speicher.voll'):T('speicher.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(e&&e.message||e):e&&e.message||e)});S.fehler=m;anzeigen(m,true)})
   .then(function(){S.laeuft=null});return S.laeuft}
  function noetig(){return kern.zustand.laeuft&&(kern.zustand.tick!==gesichertTick||JSON.stringify(extra())!==extraAlt)}
  var leer=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:2000})}:function(f){setTimeout(f,0)}, wartet=false;

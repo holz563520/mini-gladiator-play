@@ -1,6 +1,8 @@
 {
 "_info": "L3 (LOEWE_FAHRPLAN.md): Löwen aus 1.0 (arena-beasts.js) englisch im Kampffenster. Todesursachen bleiben im Code deutsch (Vergleiche) und werden über begriffe.json („Ursachen“) erst bei der Anzeige englisch.",
 "t": {
+" streckt ": " puts ",
+" nieder.": " in the sand.",
 "die linke Hand": "the left hand",
 "die rechte Hand": "the right hand",
 "den linken Fuß": "the left foot",

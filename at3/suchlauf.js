@@ -86,7 +86,7 @@ function kasten(selbst){U.offen='kasten';halt(true);return laden().then(holen).t
    klick(x,function(w){if(w==='rohr')rohr(d,P);else if(w==='nur')nur(d,P);else if(w==='spaeter'){U.spaeter=k;ende()}else{clearTimeout(U.auto);var l=x.querySelector('.lauf');if(l)l.remove()}});
    O.sprich(tx('fund')+'. '+was(d,U.name));if(selbst)U.auto=setTimeout(function(){if(U.offen==='kasten')rohr(d,P)},WARTE);warteBlick()})}).catch(function(x){fehler(x)})}
 function platz(d){var f=d.fund.tiere[0];return root.AT3FANGPLATZ.lesen(d.stueck,f.x,f.y,O.kern.zustand.tick)}
-function fehler(x){var m=x&&x.message||String(x);if(M&&M.trupp&&M.trupp.fund)U.spaeter=schluessel(M.trupp);if(m!=='closed'&&m!=='abgebrochen'){console.warn('TF8',x);if(O)O.info(TX?tx('fehler',{e:m}):m)}ende()}
+function fehler(x){var m=x&&x.message||String(x);if(M&&M.trupp&&M.trupp.fund)U.spaeter=schluessel(M.trupp);if(m!=='closed'&&m!=='abgebrochen'){console.warn('TF8',x);if(O)O.info(TX?tx('fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(m):m)}):(typeof AT3KLAR==='function'?AT3KLAR(m):m))}ende()}
 // Auftrag für Fernrohr und Kampf: gleicher Fund = gleicher Kampf
 function auftrag(d,P){var KA;return O.anschluss().then(function(k){KA=k;return O.skript('fangtier.js','AT3FANGTIER')}).then(function(){return O.skript('fangkampf.js','AT3FANGKAMPF')}).then(function(){return Promise.all([arten(),O.skript('kampfkarte.js','AT3KAMPFKARTE').then(function(){return root.AT3KAMPFKARTE.lade(root.AT3FANGPLATZ.datei(P))}).catch(function(e){console.warn('TF8 Kampfkarte',e)})])})
  .then(function(a){var T=d.fund.tiere;return KA.fangtier(T.map(function(t){return wunsch(d.klasse,t,a[0])}),'',O.V)}).then(function(L){return root.AT3FANGKAMPF.auftrag(kampfwunsch(d,L,P))})}

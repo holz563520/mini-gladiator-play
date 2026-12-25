@@ -2,7 +2,7 @@
 "_info": "G9d4d: Schlüsseltexte aus 1.0-Daten, die im Code deutsch bleiben (Vergleiche, Spielstände) und erst bei der Anzeige im Kampffenster übersetzt werden (Text auf der Seite, Canvas, Stimme). Ganze Wörter, längste zuerst; Großschreibung (ab 5 Zeichen) wird mit übersetzt.",
 "gruppen": {
 "Körperteile": {
-"Kopf": "Head",
+"Rüde":"Male","Hündin":"Female","Flanke":"Flank","Vorderlauf":"Foreleg","Hinterlauf":"Hind leg","Kopf": "Head",
 "Hals": "Neck",
 "Brust": "Chest",
 "Bauch": "Belly",
@@ -71,7 +71,7 @@
 "Urteil": "Verdict"
 },
 "Verletzungen": {
-"Trümmerbruch am Bein": "Shattered leg",
+"Tiefe Stichwunde":"Deep stab wound","Stichwunde":"Stab wound","Kritische Bauchverletzung":"Critical belly wound","leicht verletzt":"lightly wounded","schwer verletzt":"badly wounded","unverletzt":"unhurt","verletzt":"wounded","Trümmerbruch am Bein": "Shattered leg",
 "Trümmerbruch": "Shattered bone",
 "Schwere innere Verletzung": "Severe internal injury",
 "Tiefe Bauchwunde": "Deep belly wound",
@@ -117,7 +117,7 @@
 "Amputation": "Amputation"
 },
 "Ursachen": {
-"Massive Blutung": "Massive bleeding",
+"Umgerannt":"Run over","Schlag auf den Hinterkopf":"Blow to the back of the head","Hieb in den Rücken":"Slash across the back","Kehle durchgeschnitten":"Throat cut","Von hinten gepackt":"Grabbed from behind","Kehle durchgebissen":"Throat bitten through","Im Kampf gestorben":"Died on the job","Getötet von":"Killed by","Urteil der Menge":"Verdict of the crowd","Mit dem Schild umgestoßen":"Knocked over by a shield","Umgestoßen":"Knocked over","gefallen":"fallen","Massive Blutung": "Massive bleeding",
 "Abschlussangriff": "Finishing blow",
 "Durchtrennung": "Cut in half",
 "Enthauptung": "Beheading",
@@ -455,7 +455,7 @@
 "Fatum – Schicksalsnetz": "Fatum – Net of Fate"
 },
 "Anzeigen im Kampf (VB9)": {
-"niedergestreckt": "felled",
+"Schaden nach Klasse":"Damage by class","SCHADEN":"DAMAGE","niedergestreckt": "felled",
 "DAS PUBLIKUM ENTSCHEIDET": "THE CROWD DECIDES",
 "ANGST / RÜCKZUG": "FEAR / RETREAT",
 "ERSCHÖPFT": "EXHAUSTED",

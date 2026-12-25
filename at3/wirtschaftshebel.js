@@ -34,7 +34,7 @@ function fenster(){zu();var d=document.createElement('div');d.id='hebelBox';d.cl
  d.addEventListener('click',klick);return d.querySelector('#hebel')}
 function zu(){if(UI.box){UI.box.remove();UI.box=null}if(root.AT3SPIEL)root.AT3SPIEL.hebel=null}
 function oeffnen(o,ort){if(AUS)return Promise.resolve(false);UI.o=o;UI.ort=ort;UI.msg='';var el=fenster(),e=o.esc;el.innerHTML='<p class="leise">…</p>';
- return laden(o).then(function(){el.innerHTML='<p class="leise">'+e(tx('heb.laedt'))+'</p>';return neuLaden()}).then(function(){return true},function(x){el.innerHTML='<p>'+e(tx('heb.fehler',{g:x&&x.message||x}))+'</p>';return false})}
+ return laden(o).then(function(){el.innerHTML='<p class="leise">'+e(tx('heb.laedt'))+'</p>';return neuLaden()}).then(function(){return true},function(x){el.innerHTML='<p>'+e(tx('heb.fehler',{g:(typeof AT3KLAR==='function'?AT3KLAR(x&&x.message||x):x&&x.message||x)}))+'</p>';return false})}
 function neuLaden(){return markt({op:'info',k:UI.ort.k}).then(function(I){UI.info=I;if(!UI.B||!I)return zeigen();return markt({op:'rinfo',k:UI.ort.k,cut:UI.B.mono.cut}).then(function(R){UI.R=R;zeigen()})})}   // N16b: Herrschaft, Rechte, Einfuhr
 function zeigen(){var el=document.getElementById('hebel');if(!el)return;var e=UI.o.esc,I=UI.info,C=UI.C;
  var h='<h3>'+e(tx('heb.titel',{ort:UI.ort.name||(I&&I.name)||'?'}))+'</h3>';
@@ -167,7 +167,7 @@ function klick(ev){var d=UI.box,b=ev.target&&ev.target.closest?ev.target.closest
   h==='mangel'?mangel(x):h==='beute'?beute(+b.dataset.id):
   h==='mono'?recht('mono',{gr:(UI.R.gruppen||[]).filter(function(g){return g.id===b.dataset.g})[0]}):h==='maut'?recht('maut',{s:+b.dataset.s}):h==='sperre'?recht('sperre',{t:+b.dataset.t}):
   h==='gpreis'||h==='gmenge'||h==='gziel'?recht(h,{x:x}):h==='einzug'?einzug(+b.dataset.id):h==='kredit'?kredit(b.dataset.an,+b.dataset.s,I.betriebe[+b.dataset.i]):null;   // N16bif(!p)return;BUSY=true;b.disabled=true;
- p.then(function(){BUSY=false},function(err){BUSY=false;UI.msg=tx('heb.fehler',{g:err&&err.message||err});zeigen()})}
+ p.then(function(){BUSY=false},function(err){BUSY=false;UI.msg=tx('heb.fehler',{g:(typeof AT3KLAR==='function'?AT3KLAR(err&&err.message||err):err&&err.message||err)});zeigen()})}
 
 var API={AUS:AUS,AUS_B:AUS_B,kostMono:kostMono,kostMaut:kostMaut,kostSperre:kostSperre,kostGilde:kostGilde,risikoHerr:risikoHerr,risikoBetr:risikoBetr,oeffnen:oeffnen,zu:zu,beiMeld:beiMeld,preisBetr:preisBetr,preisMangel:preisMangel,_ui:UI};
 root.AT3HEBELUI=API;

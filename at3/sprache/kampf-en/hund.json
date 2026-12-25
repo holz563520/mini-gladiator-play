@@ -1,5 +1,12 @@
 {
 "t": {
+"NETZ VERFEHLT": "NET MISSED",
+"ZÄHNE AUF METALL": "TEETH ON METAL",
+"ZÄHNE AUF SCHIENE": "TEETH ON A GREAVE",
+" (flieht)": " (off home)",
+"flieht": "off home",
+" (unterwirft sich)": " (gives in)",
+"unterwirft sich": "gives in",
 " tötet ": " kills ",
 " verblutet im Sand.": " bleeds to death.",
 "IM NETZ": "NETTED",

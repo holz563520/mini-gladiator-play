@@ -57,7 +57,7 @@ function stand(o,k,platz){var d={frage:'ziel',k:k|0,dwi:1};if(platz!=null)d.plat
 function zeigen(o,Z,a){var el=document.getElementById('zielDwi');if(!el)return;Z.einw=a.ort&&a.ort.einw;var D=a.ort&&a.ort.dwi;if(!D)throw new Error('no data');
  var V=v(Z,D,{gold:o.gold(),esc:o.esc,befehl:o.befehl,angriff:o.angriff,nachher:function(q){return stand(o,Z.k,Z.platz).then(function(b){V.ORT.dwi=b.ort.dwi;var L=b.ort.dwi.log||[];return L.filter(function(l){return l.q===q})[0]||null},function(){return null})}});
  if(root.AT3SPIEL)root.AT3SPIEL.ziel={art:Z.art,id:Z.ziel.id,k:Z.k,name:Z.name,leute:Z.obj.leute.length,wachen:Z.obj.wachen};root.AT3DWI.zeigen(el,V)}
-function fehler(o,e){var el=document.getElementById('zielDwi');if(el)el.innerHTML='<p>'+o.esc(tx(UI.C,'z.fehler',{e:e&&e.message||e}))+'</p><p><button class="knopf klein" data-z="zu">'+o.esc(tx(UI.C,'z.zu'))+'</button></p>';console.warn('Deal with it:',e)}
+function fehler(o,e){var el=document.getElementById('zielDwi');if(el)el.innerHTML='<p>'+o.esc(tx(UI.C,'z.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(e&&e.message||e):e&&e.message||e)}))+'</p><p><button class="knopf klein" data-z="zu">'+o.esc(tx(UI.C,'z.zu'))+'</button></p>';console.warn('Deal with it:',e)}
 function warten(o){var el=fenster(o);el.innerHTML='<p class="leise">'+o.esc(tx(UI.C,'z.laedt'))+'</p>';return el}
 // Karawane: a = Auskunft aus verkehr.js
 function oeffneKarawane(o,a){return Promise.all([json(o),o.laden()]).then(function(){warten(o);return stand(o,a.heim,a.platz)}).then(function(r){

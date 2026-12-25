@@ -28,7 +28,7 @@ function zeigen(still,notiz,ziel){var K=O.kern();if(!K||!K.anschluss)return;S.st
   if(!S.offen||O.ist()!=='anschluss')return;karte(d,notiz)})}
 function karte(d,notiz){var el=O.el();S.d=d;
  if(d.fehler||(!d.neu&&!(d.haus&&d.haus.length)&&!(d.fehlt&&d.fehlt.length))){   // SB10: fehlt etwas, den Grund zeigen statt „nichts zu bauen“
-var K=O.karte();if(K&&K.geist)K.geist(null);var tx=d.fehler?(T['f.'+d.fehler]?t(tk('f.'+d.fehler)):t('f.sonst',{g:d.fehler})):t('f.nothing');el.innerHTML='<b>'+esc(t('titel'))+'</b><br>'+esc(tx)+
+var K=O.karte();if(K&&K.geist)K.geist(null);var tx=d.fehler?(T['f.'+d.fehler]?t(tk('f.'+d.fehler)):t('f.sonst',{g:(typeof AT3KLAR==='function'?AT3KLAR(d.fehler):d.fehler)})):t('f.nothing');el.innerHTML='<b>'+esc(t('titel'))+'</b><br>'+esc(tx)+
   '<br><button class="knopf klein" id="asvZu">'+esc(t('abbrechen'))+'</button>';el.querySelector('#asvZu').onclick=zu;return}
  geist(d);var kann=d.gruen&&d.kosten<=d.gold,h='<b>'+esc(t('titel'))+'</b>'+(notiz?'<br><span class="schlecht">'+esc(notiz)+'</span>':'');
  d.teile.forEach(function(p){if(p.felder.length)h+='<br>'+esc(t('teil.'+p.zweck,{n:p.felder.length>>1}))});

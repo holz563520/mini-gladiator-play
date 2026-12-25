@@ -288,7 +288,7 @@ function dwiOeffnen(z){var el=document.getElementById('leuteDwi'),D=root.AT3DWI,
 function dwiNachher(q){var tip=O;return frage({frage:'ort',mitKopf:true}).then(function(a){if(O!==tip)return null;ORT=a.ort;nummern(ORT);Z=zweige(ORT);GEB={};
   var x=STAPEL[STAPEL.length-1],pr=x&&x.art==='person'&&x.p&&(x.p.k==null||x.p.k===ORT.k)?frage({frage:'person',nr:x.p.nr}).then(function(b){if(b.person)x.p=b.person}):null;
   return Promise.resolve(pr).then(function(){zeigen();var L=(ORT.dwi&&ORT.dwi.log)||[];return L.filter(function(l){return l.q===q})[0]||null})},function(){return null})}
-function fehler(x){var I=document.getElementById('leuteInhalt');if(I)I.innerHTML='<p class="leise">'+e(t('leute.fehler',{g:String(x&&x.message||x)}))+'</p>'}
+function fehler(x){var I=document.getElementById('leuteInhalt');if(I)I.innerHTML='<p class="leise">'+e(t('leute.fehler',{g:(typeof AT3KLAR==='function'?AT3KLAR(String(x&&x.message||x)):String(x&&x.message||x))}))+'</p>'}
 function frage(d){d.k=O.k;if(DWB)d.dwi=1;return O.kern.leute(d).then(function(a){if(!a)throw new Error('no world');if(a.fehler)throw new Error(a.fehler);return a})}
 function gebHolen(nr){if(GEB[nr])return Promise.resolve(GEB[nr]);return frage({frage:'geb',geb:nr}).then(function(a){GEB[nr]=a.geb;return a.geb})}
 function seiteHolen(nr,s){return frage({frage:'seite',geb:nr,seite:s}).then(function(a){return a.leute})}

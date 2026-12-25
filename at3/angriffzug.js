@@ -180,7 +180,7 @@ function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=tr
   return modus==='kampf'?KA.fenster(A,{basis:'',v:o.V,pause:o.pause,weiter:o.weiter}):KA.rechne(A,'',o.V)}).then(function(erg){UI.laeuft=false;
   var B=ergebnisBefehl(H,K,D.W,D,erg,o.CTX);UI.fertig[q]=1;o.kern.befehl('angriffErgebnis',B.w);
   var s=tx(erg.sieger===0?'ang.sieg':erg.sieger===1?'ang.niederlage':'ang.offen',{ort:D.zug.ort,name:D.zug.ziel.name,n:B.w.gtot});o.info(s);if(o.sprich)o.sprich(s);return B},
-  function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){console.warn('Angriff:',e);o.info(tx('ang.fehler',{e:x}))}return null})}
+  function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){console.warn('Angriff:',e);o.info(tx('ang.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(x):x)}))}return null})}
 // Frage bei der Ankunft (wie die Arena: ansehen oder nur Ergebnis); einmal je Trupp, solange sie offen ist, steht die Weltuhr
 function melden(G,o){var Z=G&&G.ang&&G.ang.zug||[],t=null;Z.forEach(function(x){if(x.zu===1&&!t&&!UI.fertig[x.q])t=x});if(!t||UI.laeuft||document.getElementById('angriffFrage')||document.getElementById('arenaFrage')||document.getElementById('fremdFrage'))return;   // nie zwei Fragen (Weltuhr)
  laden(o.json).then(function(){if(UI.laeuft||document.getElementById('angriffFrage')||document.getElementById('arenaFrage')||document.getElementById('fremdFrage'))return;o.pause();var d=document.createElement('div');d.id='angriffFrage';d.className='arena-frage';UI.frage=t.q;

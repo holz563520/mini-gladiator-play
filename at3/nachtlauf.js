@@ -94,7 +94,7 @@ function klick(d,f){d.onclick=function(ev){var b=ev.target.closest&&ev.target.cl
 function liste(L){return L.length?'<ul>'+L.map(function(z){return'<li'+(z[2]?' class="tot"':'')+'><span>'+O.esc(z[0])+'</span><span>'+O.esc(z[1])+'</span></li>'}).join('')+'</ul>':''}
 function ende(){zu();U.offen='';if(root.AT3NACHTHAUS)root.AT3NACHTHAUS.loesen();halt(false);blick()}
 function lahm(text){var d=el('nachtKasten')||box('');d.onclick=null;d.querySelector('.arena-frage-box').innerHTML='<b>'+O.esc(M&&M.name||'')+'</b><p>'+O.esc(text)+'</p>'}
-function fehler(x){var m=x&&x.message||String(x);if(wartet(M))U.spaeter=schluessel(M);if(m!=='closed'&&m!=='abgebrochen'){console.warn('NA12',x);O.info(TX?tx('fehler',{e:m}):m)}ende()}
+function fehler(x){var m=x&&x.message||String(x);if(wartet(M))U.spaeter=schluessel(M);if(m!=='closed'&&m!=='abgebrochen'){console.warn('NA12',x);O.info(TX?tx('fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(m):m)}):(typeof AT3KLAR==='function'?AT3KLAR(m):m))}ende()}
 function bis(f,n){n=n||0;return O.kern.nacht().then(function(R){if(f(R))return R;if(n>160)throw new Error('no answer');return new Promise(function(ja){root.setTimeout(ja,50)}).then(function(){return bis(f,n+1)})})}
 
 // ── Im Haus: nachthaus.js spielt alles, hier nur Uhr und Übergang. Regeln zuerst: Bei der Automatik meldet der Weltkern schon Züge, während das Haus noch lädt ──

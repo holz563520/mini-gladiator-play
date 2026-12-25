@@ -126,7 +126,7 @@ function kampf(o,T,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=tr
   var A=KA.auftrag(D.q+'#'+D.n,D.seed>>>0,teams(D),tx('k.titel',{gast:D.gastName||pname(D.gast)}));var Gl=root.AT3SPIEL&&root.AT3SPIEL.glad;if(KA.eigenPlatz)A.platz=KA.eigenPlatz(Gl,(Gl&&Gl.wseed>>>0)+(D.gast|0));      // KP6
   return modus==='kampf'?KA.fenster(A,{basis:'',v:o.V,pause:o.pause,weiter:o.weiter}):KA.rechne(A,'',o.V)}).then(function(erg){UI.laeuft=false;
   var B=ergebnisBefehl(D,erg);UI.fertig[D.q+'#'+D.n]=1;o.kern.befehl('parkTurnierKampf',B);var s=satz(D,B);o.info(s);if(o.sprich)o.sprich(s);return B},
-  function(e){UI.laeuft=false;delete UI.modus[T.q];var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){if(root.console)console.warn('Park tournament:',e);o.info(tx('k.fehler',{e:x}))}return null})}
+  function(e){UI.laeuft=false;delete UI.modus[T.q];var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){if(root.console)console.warn('Park tournament:',e);o.info(tx('k.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(x):x)}))}return null})}
 function frageOffen(){var d=root.document;return !d||!!(d.getElementById('turnierFrage')||d.getElementById('fremdFrage')||d.getElementById('angriffFrage')||d.getElementById('arenaFrage'))}
 // Bei jeder neuen Gladiatorenmeldung: Ende melden, fälligen Kampf fragen oder (Art schon gewählt) gleich austragen
 function melden(Gl,o){var tu=Gl&&Gl.tu;if(!an(tu))return;

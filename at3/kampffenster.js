@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='4dcc7eab';
+var BUILD='e1cd3eeb';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -20,7 +20,7 @@ var BUILD='4dcc7eab';
  const mem=new Map(),fake={getItem:k=>mem.has(k)?mem.get(k):null,setItem:(k,v)=>{mem.set(String(k),String(v));},removeItem:k=>{mem.delete(k);},clear:()=>mem.clear(),key:i=>[...mem.keys()][i]??null,get length(){return mem.size;}};
  try{Object.defineProperty(window,'localStorage',{configurable:true,get:()=>fake});}catch{}
  let dicht=false;try{dicht=window.localStorage===fake;}catch{}
- const fehler=t=>{const b=document.getElementById('kfBoot');if(b)b.innerHTML='<b>ARENA THEORY</b><em>The arena would not open: '+String(t).replace(/</g,'&lt;')+'</em><button id="kfAbbruch">Back to the world</button>';
+ const fehler=t=>{if(typeof AT3KLAR==='function')t=AT3KLAR(t);const b=document.getElementById('kfBoot');if(b)b.innerHTML='<b>ARENA THEORY</b><em>The arena would not open: '+String(t).replace(/</g,'&lt;')+'</em><button id="kfAbbruch">Back to the world</button>';
   const k=document.getElementById('kfAbbruch');if(k)k.onclick=()=>melde({art:'abbruch',text:String(t)});melde({art:'fehler',text:String(t)});};
  if(!dicht){fehler('Speicher ließ sich nicht abschotten');throw Error('Kampffenster: Speicher nicht abgeschottet');}
  // IndexedDB von 1.0 (boot.js „mini-gladiator-saves“) wird nie geöffnet: MGSave liegt nur im Arbeitsspeicher
@@ -49,11 +49,11 @@ var BUILD='4dcc7eab';
  let BG=null;
  function begriffeAn(tr){if(!tr||!tr.zahl)return;BG=tr;EN.begriffe=tr.zahl;EN.begriffeMs=0;
   const tx=n=>{const v=n.nodeValue,r=tr(v);if(r!==v)n.nodeValue=r;};
-  const ti=e=>{const v=e.getAttribute&&e.getAttribute('title');if(v){const r=tr(v);if(r!==v)e.setAttribute('title',r);}};
+  const ti=e=>{if(e.getAttribute)for(const k of ['title','aria-label']){const v=e.getAttribute(k);if(v){const r=tr(v);if(r!==v)e.setAttribute(k,r);}}};
   const lauf=root=>{if(root.nodeType===3){tx(root);return;}if(root.nodeType!==1||root.tagName==='SCRIPT'||root.tagName==='STYLE')return;ti(root);
    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while((n=w.nextNode())){if(n.nodeType===3){const p=n.parentNode;if(p&&p.tagName!=='SCRIPT'&&p.tagName!=='STYLE')tx(n);}else ti(n);}};
   new MutationObserver(ms=>{const t0=performance.now();for(const m of ms){if(m.type==='characterData')tx(m.target);else if(m.type==='attributes')ti(m.target);else for(const n of m.addedNodes)lauf(n);}EN.begriffeMs+=performance.now()-t0;})
-   .observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title']});
+   .observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label']});
   lauf(document.body);
   const P=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;
   if(P)for(const k of ['fillText','strokeText','measureText']){const o=P[k];P[k]=function(t){if(typeof t==='string'){const r=tr(t);if(r!==t){const a=[...arguments];a[0]=r;return o.apply(this,a);}}return o.apply(this,arguments);};}}

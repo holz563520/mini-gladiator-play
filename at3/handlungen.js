@@ -96,9 +96,11 @@ function grund(H,K,W,ctx,auf){var h=ids(H.handlungen)[auf.handlung],r=ziel(W,auf
  if(preis(H,K,W,ctx,auf)>((W.spieler||{}).gold|0))return'gold';
  return''}
 var GRUND_EN={schutz:null,kommt:'Not yet. The plan is still being drawn.',tot:'Already dead. Bribes do not reach that far.',unbestechlich:'Incorruptible. Rare, inconvenient, admirable.',
- gold:'Not enough gold. Corruption is a cash business.','kein Ansprechpartner':'Nobody there to take the money.'};
+ gold:'Not enough gold. Corruption is a cash business.','kein Ansprechpartner':'Nobody there to take the money.',
+ 'kein Ziel':'Nobody there to be unpleasant to.','unbekanntes Ziel':'Nobody there to be unpleasant to.','unbekannte Handlung':'Nobody in the ludus knows how to do that.','passt nicht zum Ziel':'Wrong victim for this sort of thing.',
+ 'Gerücht wählen':'Pick a rumour first.','Gerücht passt nicht zum Ziel':'Not even your best liar could make that one stick.'};
 function grundEn(H,g){if(g==='schutz')return (H.schutz||{}).gesperrt||'Off limits.';if(GRUND_EN[g])return GRUND_EN[g];
- for(var k in EXTRA)if(EXTRA[k].grundEn&&EXTRA[k].grundEn[g])return EXTRA[k].grundEn[g];return g}
+ for(var k in EXTRA)if(EXTRA[k].grundEn&&EXTRA[k].grundEn[g])return EXTRA[k].grundEn[g];return /^[A-Z].* /.test(g)&&!/[äöüß]/.test(g)?g:'Not possible right now. Nobody wants to say why.'}
 
 // Handlungsmenü für ein Ziel: höchstens menue.max Einträge, bereit → gesperrt → kommt, „braucht“ unerfüllt ganz hinten.
 function menue(H,K,W,ctx,z,alle){var r=ziel(W,z),max=(H.menue||{}).max||5,BZ=liste(W.beziehungen);

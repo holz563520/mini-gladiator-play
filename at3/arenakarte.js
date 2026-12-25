@@ -162,7 +162,7 @@ function zeigen(hin){if(VIER)return zeigen4(hin);var x=UI.W[UI.W.length-1],nr=++
   if(!d){I.innerHTML='<p>'+e(tx('ak.keine'))+'</p>';spiel(x,null);return false}
   D.getElementById('akTitel').textContent=x.art==='liste'?tx('ak.titel'):x.art==='karte'?d.name:d.schule.name;
   if(x.art==='karte')UI.karte=d;I.innerHTML=x.art==='liste'?listeHtml(x,d):x.art==='karte'?karteHtml(d):kaderHtml(d);if(hin)UI.el.scrollIntoView({block:'start'});spiel(x,d);if(x.art==='karte'){neu();if(hin&&UI.o.sprich)UI.o.sprich(d.name)}return true},
-  function(y){if(nr===UI.nr)I.innerHTML='<p>'+e(tx('ak.fehler',{e:String(y&&y.message||y)}))+'</p>';console.warn('Arenas:',y);return true})}
+  function(y){if(nr===UI.nr)I.innerHTML='<p>'+e(tx('ak.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(String(y&&y.message||y)):String(y&&y.message||y))}))+'</p>';console.warn('Arenas:',y);return true})}
 // AP8b
 function HRG(){var H=root.AT3HAUSREGEL;return H&&H.zeigt&&H.zeigt()?H:null}
 function brett(d){var H=HRG();if(!H||!d.regel)return'';H.stil();return H.brett(basis,V4,d.regel)}
@@ -280,7 +280,7 @@ function zeigen4(hin){var x=UI.W[UI.W.length-1],nr=++UI.nr,I=D4.getElementById('
   if(!d){if(x.art==='karte')voll4(false);I.innerHTML='<p class="ak-warte">'+e(tx('ak.keine'))+'</p>';spiel(x,null);return false}UI.letzt=d;
   if(x.art==='liste')liste4(x,d);else if(x.art==='karte'){UI.karte=d;T.textContent=d.name;I.innerHTML=karte4(d);duell([],d.gold,d.stufe,'',d.regel)}else{T.textContent=d.schule.name;I.innerHTML=kader4(d,x)}
   spiel(x,d);if(x.art==='karte'){neu();if(D4.getElementById('akFa'))gegnerWahl();hauswaffe4(d);if(hin&&UI.o.sprich)UI.o.sprich(d.name)}bilder4();if(hin)el.scrollIntoView({block:'start'});return true},
-  function(y){if(nr===UI.nr)I.innerHTML='<p class="ak-warte">'+e(tx('ak.fehler',{e:String(y&&y.message||y)}))+'</p>';console.warn('Arenas:',y);return true})}
+  function(y){if(nr===UI.nr)I.innerHTML='<p class="ak-warte">'+e(tx('ak.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(String(y&&y.message||y)):String(y&&y.message||y))}))+'</p>';console.warn('Arenas:',y);return true})}
 // ── Liste: oben eine Zeile (zurück, Filter, für wen die Totenköpfe gelten), darunter gleich die Arenen ──
 function liste4(x,d){var T=D4.getElementById('akTitel'),I=D4.getElementById('akInhalt'),M=gewaehlt(),n=Math.max(1,M.length),h='',st=x.stufe;
  T.innerHTML='<button type="button" class="ak-klapp" data-ak="klapp" id="akKlapp" aria-expanded="'+!!UI.klapp+'" aria-controls="akFilter"><small>'+e(tx('ak.titel'))+'</small>'+e(st?stufeText(st):tx('ak.f.'+x.filter))+'<i aria-hidden="true"></i></button>'+

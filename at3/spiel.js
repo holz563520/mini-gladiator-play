@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='4dcc7eab', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='e1cd3eeb', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -185,7 +185,7 @@ var STIMME=null, stimmeLaedt=null, tonCtx=null, ersatzGesagt=false, stimmeGewuen
 function sprich(x){if(STIMME&&STIMME.istAn())STIMME.sag(x)}
 function stimmeAn(){return STIMME&&STIMME.istAn()?STIMME:null}      // Grom (ludus/grom.js): Mund folgt der Stimme
 function stimmeKnopf(){var z=STIMME&&STIMME.zustand(),an=!!(STIMME&&STIMME.istAn()),k=$('stimmeKnopf');k.textContent=t(an?'stimme.an':'stimme.aus');k.setAttribute('aria-pressed',an?'true':'false');
- if(z&&z.fehler)$('status').innerHTML='<span class="schlecht">'+esc(t('stimme.fehlt',{e:z.fehler}))+'</span>';
+ if(z&&z.fehler)$('status').innerHTML='<span class="schlecht">'+esc(t('stimme.fehlt',{e:(typeof AT3KLAR==='function'?AT3KLAR(z.fehler):z.fehler)}))+'</span>';
  if(!$('mess').hidden)messZeigen()}
 // N12h: Todesursachen aus 1.0 (sim.js, deutsch, z. B. „Halsschnitt“, „Tödlicher Stich: Hals“) bei der Anzeige englisch, mit den Begriffen des Kampffensters
 // (kampf-en.js + sprache/kampf-en/begriffe.json, einmal geladen, sobald das Spiel läuft). Vor dem Laden oder mit ?n12h=0 bleibt der Text, wie er ist.
@@ -201,7 +201,7 @@ function stimmeUmschalten(){
  if(tonCtx.state==='suspended')tonCtx.resume();stimmeGewuenscht=true;
  var erstes=!STIMME||!STIMME.zustand().geladen;if(erstes)$('status').textContent=t('stimme.laedt');
  stimmeLaden().then(function(S){if(!S.ein(tonCtx))return;return S.sag(t('stimme.gruss')).then(function(ok){if(ok||!S.zustand().fehler)$('status').textContent=t('spiel.bereit');dateienZaehlen();stimmeKnopf()})})
- .catch(function(e){$('status').innerHTML='<span class="schlecht">'+esc(t('stimme.fehlt',{e:e.message}))+'</span>'})}
+ .catch(function(e){$('status').innerHTML='<span class="schlecht">'+esc(t('stimme.fehlt',{e:(typeof AT3KLAR==='function'?AT3KLAR(e.message):e.message)}))+'</span>'})}
 
 // ── Spielkern (G2): Welt im Hintergrundkern, hier nur Uhr-Leiste und Befehle ──
 var KARTE=null, KERN=null, kernAbdruck=null, uhrSek=-1, uhrTempo=-1, uhrLage='';
@@ -212,7 +212,7 @@ function uhrZeigen(Z){var sek=Math.floor(Z.tick/20);if(window.AT3SPIEL)window.AT
  if(sek!==uhrSek){uhrSek=sek;$('uhrZeit').textContent=t('uhr.zeit',{t:zeitText(sek)})}
  if(Z.tempo!==uhrTempo){uhrTempo=Z.tempo;[].forEach.call(uhrKnoepfe(),function(k){k.setAttribute('aria-pressed',+k.dataset.tempo===Z.tempo?'true':'false')})}
  var lage=Z.tempo===0?'uhr.pausiert':Z.ueber?'uhr.ueberlast':'';if(lage!==uhrLage){uhrLage=lage;$('uhrInfo').textContent=lage?t(lage):''}}
-function kernAusfall(g){[].forEach.call(uhrKnoepfe(),function(k){k.disabled=true});$('uhrInfo').innerHTML='<span class="schlecht">'+esc(t('uhr.ausfall',{e:g}))+'</span>';uhrLage='aus';window.AT3SPIEL_KERN_AUS=g;if(!$('mess').hidden)messZeigen()}
+function kernAusfall(g){[].forEach.call(uhrKnoepfe(),function(k){k.disabled=true});$('uhrInfo').innerHTML='<span class="schlecht">'+esc(t('uhr.ausfall',{e:(typeof AT3KLAR==='function'?AT3KLAR(g):g)}))+'</span>';uhrLage='aus';window.AT3SPIEL_KERN_AUS=g;if(!$('mess').hidden)messZeigen()}
 // ── Spielstände (G3): Wahl im Startbild, danach Kern mit Seed und Zustand, automatisch speichern ──
 var WAHL=null, SPIELSTAND=null, platzP=null, START=null;
 function speicherAnzeige(x,schlecht){var e=$('speicherInfo');e.textContent=x;e.className=schlecht?'schlecht':'leise'}
@@ -695,7 +695,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  if(sp&&sp.start)START=sp.start;
  mpStarten(sp&&sp.mp);   // N19
  KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,marktStand:w.daten&&w.daten.markt||null,waehlen:waehlen,beiErde:startWaehlen,
-  beiAusfall:function(g){if(g)$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:g}))+'</span>'},
+  beiAusfall:function(g){if(g)$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:(typeof AT3KLAR==='function'?AT3KLAR(g):g)}))+'</span>'},
   beiNahFehlt:function(){figurenNahPflegen()},
   beiZoom:function(l,z){if(!(window.AT3VB&&AT3VB.weltkarten&&AT3VB.weltkarten.haelt()))/* VB3b */$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4);var hk=$('hwegeKnopf');if(hk)hk.hidden=!(l>=4);var sk=$('suchtKnopf');if(sk)sk.hidden=$('maerkteKnopf').hidden;if(window.AT3PREISE)window.AT3PREISE.sicht($('maerkteKnopf').hidden);var vk=$('verkehrKnopf');if(vk)vk.hidden=!!vk.dataset.aus||l<0||l>(KARTE&&KARTE.VK_BIS!=null?KARTE.VK_BIS:9)},   // N13d1: „Traffic“ bis ⅟512, nicht am Globus   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
     // N4c1: Knopf „Realms“ nur in den Fernstufen und am Globus
@@ -745,7 +745,7 @@ var LP_FEST=[];
 function lasttest(K){if(/[?&]n12e0=0/.test(location.search)){window.AT3SPIEL.lasttest={aus:true};$('weltInfo').textContent=t('probe.lastAus');return}      // Notausschalter ?n12e0=0
  var k=KARTE.kam();if(!k||!KERN.lastpark)return;$('weltInfo').textContent=t('probe.lastSucht',{k:K});
  KERN.lastpark({K:K,x:k[0],y:k[1]}).then(function(d){var e=d&&d.erg;window.AT3SPIEL.lasttest=d||{fehler:'none'};
-  if(!e){$('weltInfo').textContent=t(d&&d.aus?'probe.lastAus':'probe.lastFehler',{e:d&&d.fehler||'?'});return}
+  if(!e){$('weltInfo').textContent=t(d&&d.aus?'probe.lastAus':'probe.lastFehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(d&&d.fehler||'?'):d&&d.fehler||'?')});return}
   LP_FEST=e.fest;e.fest.forEach(function(f){spaetObjekt(f.art)});festAlle(FEST_BASIS);KARTE.geh(e.mx,e.my);
   $('weltInfo').textContent=t('probe.lastFertig',{k:K,b:e.zahl.bauten,w:e.zahl.wege,x:e.w,y:e.h});
   if(e.lauf&&!/[?&]n12e0b=0/.test(location.search))skript('lastbesucher.js','AT3LASTBES').then(function(){window.AT3LASTBES.start(e,KARTE,{t:t,v:V,el:$('weltInfo'),beiFehlt:lbPflegen})},function(x){console.warn('Lasttest-Besucher:',x)})})}      // N12e0b
@@ -1008,7 +1008,7 @@ function kbVorschau(d,notiz){var el=$('karte');window.AT3SPIEL.kbPlan=d;if(windo
  if(!d.plan){KARTE&&KARTE.geist&&KARTE.geist(null);var anders=KBV.nicht.length>0,keiner=false;
   if(KBV.weiter){if(KBV.wi<KB_WEITER.length-1){KBV.wi++;KBV.mitte=KB_WEITER[KBV.wi];kbHolen('');return}KBV.weiter=false;KBV.mitte=null;KBV.wd=1;keiner=true}      // SB4: nächster Rahmen
   var weiter=!anders&&!KBV.wd&&!SB4_AUS&&!KB_GAUS&&!KBV.hand;
-  el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br>'+esc(anders?t('kb.anderswo.keiner'):keiner?t('kb.weiter.keiner'):t('kb.keinPlan',{g:d.grund||d.fehler||'?'}))+(weiter?'<br><span class="leise">'+esc(t('kb.weiter.hinweis'))+'</span>':'')+'<br>'+(anders?knopf('kbZurueck','kb.anderswo.zurueck'):'')+(weiter?knopf('kbWeiter','kb.weiter'):'')+knopf('kbZu','kb.abbrechen');
+  el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br>'+esc(anders?t('kb.anderswo.keiner'):keiner?t('kb.weiter.keiner'):t('kb.keinPlan',{g:(typeof AT3KLAR==='function'?AT3KLAR(d.grund||d.fehler||'?'):d.grund||d.fehler||'?')}))+(weiter?'<br><span class="leise">'+esc(t('kb.weiter.hinweis'))+'</span>':'')+'<br>'+(anders?knopf('kbZurueck','kb.anderswo.zurueck'):'')+(weiter?knopf('kbWeiter','kb.weiter'):'')+knopf('kbZu','kb.abbrechen');
   if(anders)$('kbZurueck').onclick=function(){KBV.nicht=[];kbHolen('')};if(weiter)$('kbWeiter').onclick=function(){KBV.weiter=true;KBV.wi=0;KBV.mitte=KB_WEITER[0];kbHolen('')};$('kbZu').onclick=kbZu;return}
  KBV.weiter=false;
  KB_PLAN=d;var p=d.plan,q=d.pruef||{},b=p.bauten[0],kann=!!(q.ok&&q.kosten<=d.gold),preis=(q.wege+q.felder)>0?q.kosten/(q.wege+q.felder):1;
@@ -1090,7 +1090,7 @@ function mpsZu(){MPS.offen=false;window.AT3SPIEL.angetippt=null;if(KARTE&&KARTE.
 function mpsZeigen(v){var el=$('karte');if(!KERN||!KERN.masterpark||!GLAD||!GLAD.markt)return;MPS.offen=true;MPS.d=null;window.AT3SPIEL.angetippt='masterstufe';
  el.innerHTML='<b>'+esc(v.name)+'</b><br><span class="leise">'+esc(t('kb.plant'))+'</span>';
  KERN.masterpark(Object.assign(kbAuftrag(),{geist:v.stufe})).then(function(r){if(!MPS.offen||window.AT3SPIEL.angetippt!=='masterstufe')return;var g=r&&r.geist;MPS.d=g;window.AT3SPIEL.mpsGeist=g||null;
-  if(!g||!g.plan){el.innerHTML='<b>'+esc(v.name)+'</b><br>'+esc(t('mps.keinPlan',{g:(g&&g.grund)||(r&&r.fehler)||'?'}))+'<br><button class="knopf klein" id="mpsZu">'+esc(t('kb.abbrechen'))+'</button>';$('mpsZu').onclick=mpsZu;return}
+  if(!g||!g.plan){el.innerHTML='<b>'+esc(v.name)+'</b><br>'+esc(t('mps.keinPlan',{g:(typeof AT3KLAR==='function'?AT3KLAR((g&&g.grund)||(r&&r.fehler)||'?'):(g&&g.grund)||(r&&r.fehler)||'?')}))+'<br><button class="knopf klein" id="mpsZu">'+esc(t('kb.abbrechen'))+'</button>';$('mpsZu').onclick=mpsZu;return}
   MPS.k[v.stufe]=g.kosten;var p=g.plan,b=p.bauten[0];if(b&&KARTE)KARTE.geh(kbUm(p.x0+b.x+(b.w>>1)),p.y0+b.y+(b.h>>1));
   if(!KB_GAUS&&KARTE&&KARTE.geist)Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json')]).then(function(x){KB_T=x[1];if(MPS.d!==g||!MPS.offen)return;
    var W=[],L=[],i;for(i=0;i<p.wege.length;i+=3)W.push(kbUm(p.x0+p.wege[i]),p.y0+p.wege[i+1],p.wege[i+2]);
@@ -1541,7 +1541,7 @@ function arenaFenster(modus){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q
    var A25=GLAD&&GLAD.arena;$('weltInfo').textContent=t('arena.gebucht',{tag:D.heute+2})+(SB25_AN&&A25&&A25.gross&&A25.anlage&&!A25.anlage.offen?' '+sb25Zeile(A25,null):'');sprich(t('arena.termin.kurz',{tag:D.heute+2}))}      // SB25: Hinweis, wenn die Arena beim Buchen zu ist
   else if(modus==='kampf'&&erg&&erg.arena){
    arenaSenden(D,erg);var txt=t(erg.gewonnen?'arena.sieg':'arena.niederlage',{g:erg.praemie|0});$('weltInfo').textContent=txt;sprich(txt)}
-  fin()},function(e){fin();var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){console.warn('Arena:',e);$('weltInfo').textContent=t('arena.fehler',{e:x})}})}
+  fin()},function(e){fin();var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){console.warn('Arena:',e);$('weltInfo').textContent=t('arena.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(x):x)})}})}
 // ── G9d3 Ergebnis und Folgen (Thomas 17.11.2026). Ergebnis genau einmal mit arenaErgebnis in den Weltkern, dazu Spektakel (×100) und Ruhmfaktor (×1000) aus 1.0 für die
 // Tickets (arena.js). Ist der Kampf fällig, fragt das Spiel: ansehen (Kampffenster wie G9d2) oder nur Ergebnis (KA.arena im Kampfkern, ohne Fenster, die Weltuhr läuft
 // weiter, danach kurzer Ergebnisbericht). Solange die Frage offen ist, steht die Weltuhr. ──
@@ -1564,7 +1564,7 @@ function arenaNurErgebnis(){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q.
   if(!erg)return;if(erg.fehler){$('weltInfo').textContent=erg.fehler==='unfit'?t('arena.unfit',{n:erg.name}):t('arena.nein.nobody2');arenaAuto='';return}
   arenaSenden(D,erg);BERICHT={erg:erg,id:D.termin.id,label:D.termin.label,skulls:D.termin.skulls};arenaBericht();
   var txt=t(erg.gewonnen?'arena.sieg':'arena.niederlage',{g:erg.praemie|0});$('weltInfo').textContent=txt;sprich(txt)},
-  function(e){fin();arenaAuto='';console.warn('Arena:',e);$('weltInfo').textContent=t('arena.fehler',{e:e&&e.message||''})})}
+  function(e){fin();arenaAuto='';console.warn('Arena:',e);$('weltInfo').textContent=t('arena.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(e&&e.message||''):e&&e.message||'')})})}
 // Kurzer englischer Ergebnisbericht nach „Result only“: Sieg/Niederlage, Prämie und Tickets (sobald der Weltkern sie gebucht hat), je Kämpfer Zustand und Kills
 var BERICHT=null;
 function arenaBericht(){var B=BERICHT;if(!B)return;var e=$('karte'),erg=B.erg,A=GLAD&&GLAD.arena,L=A&&A.letzt&&A.letzt.id===B.id?A.letzt:null;window.AT3SPIEL.angetippt='bericht';
@@ -1814,7 +1814,7 @@ function startWaehlen(){if(wahlLaeuft)return;wahlLaeuft=true;lb5Wahl=true;lb5Fel
  new Promise(function(ok,no){if(window.AT3STARTWAHL)return ok();var s=document.createElement('script');s.src='startwahl.js?v='+V;s.onload=ok;s.onerror=function(){no(new Error('startwahl.js'))};document.head.appendChild(s)})
  .then(function(){return window.AT3STARTWAHL.zeigen({t:t,karte:KARTE,name:WAHL&&WAHL.name})}))
  .then(function(p){fpWahl=false;lb5Wahl=false;$('fpKnopf').disabled=false;START=[p.x,p.y];SB8.neu=true;KERN.befehl('wirtschaft',{x:p.x,y:p.y});KERN.befehl('ketten',{an:1});KERN.befehl('gladiatoren',{an:1});if(!/[?&]n12b=0/.test(location.search))KERN.befehl('einkauf',{an:1});if(GES_AN)KERN.befehl('gestAn',{an:1});KARTE.geh(p.x+.5,p.y+.5,0);$('weltInfo').textContent=t('welt.tippen');if(tempo)KERN.befehl('tempo',tempo);window.AT3SPIEL_START=START;if(SPIELSTAND&&SPIELSTAND.platz)SPIELSTAND.speichern();lb5Feld(true,true)})
- .catch(function(e){lb5Wahl=false;lb5Feld(true);$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:e.message}))+'</span>'})}
+ .catch(function(e){lb5Wahl=false;lb5Feld(true);$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:(typeof AT3KLAR==='function'?AT3KLAR(e.message):e.message)}))+'</span>'})}
 function karteText(){var m0=KARTE&&KARTE.mess;return karteText0()+(m0?' · nature '+m0.naturArten+' kinds, '+m0.naturErsatz+' grey, '+m0.natur+' baked':'')}
 function karteText0(){var m=KARTE&&KARTE.mess;if(!m)return t('mess.karteAus');var u=function(v){return(v/1000).toFixed(2)+' ms'};
  return t('mess.karte',{s:m.stuecke,n:m.bilder,b:zahl(m.bytes,'B'),g:m.gerechnet,a:u(m.gerechnet?m.rechenUs/m.gerechnet:0),m:u(m.maxRechenUs),z:(m.zeichnen?m.zeichenMs/m.zeichnen:0).toFixed(2)+' ms',x:m.maxZeichenMs.toFixed(2)+' ms',e:m.ersatz})}
@@ -1869,7 +1869,7 @@ function fpUmschalten(){if(fpBusy||!KARTE)return;var k=$('fpKnopf');
  fpBusy=true;k.disabled=true;$('weltInfo').textContent=t('fp.laedt');
  fpLaden().then(function(){return window.AT3FP.an({karte:KARTE,objekte:geladen.objekte,cv:$('fpCv'),rahmen:$('fpRahmen'),stick:$('fpStick'),beiObjekt:fpObjekt,beiBewegt:fpBewegt,beiStadt:stadtKarte,json:holeJson,anlage:function(){var AR=GLAD&&GLAD.arena;return AR&&AR.gross&&AR.anlage&&AR.anlage.x>=0?AR.anlage:null}})})
  .then(function(){fpAn=true;$('weltCv').hidden=true;$('fpRahmen').hidden=false;try{$('fpRahmen').scrollIntoView({block:'nearest'})}catch(x){}$('zoomRein').disabled=$('zoomRaus').disabled=true;k.textContent=t('fp.zurueck');k.setAttribute('aria-pressed','true');$('weltInfo').textContent=t('fp.tippen');fjAn()})
- .catch(function(e){var m=e&&e.message;$('weltInfo').textContent=m==='globe'?t('fp.globus'):m==='no ground'?t('fp.keinBoden'):t('fp.fehler',{e:m})})
+ .catch(function(e){var m=e&&e.message;$('weltInfo').textContent=m==='globe'?t('fp.globus'):m==='no ground'?t('fp.keinBoden'):t('fp.fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(m):m)})})
  .then(function(){fpBusy=false;k.disabled=fpWahl})}
 // T3d: Jagd in First Person (fpjagd.js): Fadenkreuz, Speer, Netz, Schleichen über dem FP-Bild. Notausschalter ?t3d=0
 var FJ_AUS=/[?&](t3d|t2)=0/.test(location.search);
@@ -1914,7 +1914,7 @@ Promise.all([holeJson('sprache/en.json'),holeJson('kartei/text-en.json'),holeJso
  return bilderMessen()})
 .then(function(){var nach=speicherBild(),n=0,k;for(k in nach)if(SPEICHER_VOR[k]!==nach[k])n++;for(k in SPEICHER_VOR)if(!(k in nach))n++;mess.geschrieben=n;
  dateienZaehlen();mess.fertig=true;if(!$('mess').hidden)messZeigen();kernAbdruckHolen();window.AT3SPIEL_GEMESSEN=true})
-.catch(function(e){$('status').innerHTML='<span class="schlecht">'+esc('The gods dropped something: '+e.message)+'</span>';window.AT3SPIEL_FEHLER=e.message});
+.catch(function(e){$('status').innerHTML='<span class="schlecht">'+esc('The gods dropped something: '+(typeof AT3KLAR==='function'?AT3KLAR(e.message):e.message))+'</span>';window.AT3SPIEL_FEHLER=e.message});
 
 $('messAuf').onclick=function(){$('mess').hidden=false;kernAbdruckHolen();messZeigen();$('mess').scrollIntoView({block:'start'})};
 $('messZu').onclick=function(){$('mess').hidden=true};

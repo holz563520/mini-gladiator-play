@@ -73,7 +73,7 @@ function knopf(k,text,klein,haupt){return'<button type="button" class="knopf'+(h
 function klick(d,f){d.onclick=function(ev){var b=ev.target.closest&&ev.target.closest('[data-rz8]');if(b){d.onclick=null;f(b.dataset.rz8)}}}
 function ende(){zu();REGIE=null;U.offen='';halt(false);blick()}
 function lahm(text){var d=el('raubKasten');if(!d)d=box('');d.onclick=null;d.querySelector('.arena-frage-box').innerHTML='<b>'+O.esc(M&&M.ziel&&M.ziel.name||'')+'</b><p>'+O.esc(text)+'</p>'}
-function fehler(x){var m=x&&x.message||String(x);if(wartet(M))U.spaeter=schluessel(M);if(m!=='closed'&&m!=='abgebrochen'){console.warn('RZ8',x);O.info(TX?tx('fehler',{e:m}):m)}ende()}
+function fehler(x){var m=x&&x.message||String(x);if(wartet(M))U.spaeter=schluessel(M);if(m!=='closed'&&m!=='abgebrochen'){console.warn('RZ8',x);O.info(TX?tx('fehler',{e:(typeof AT3KLAR==='function'?AT3KLAR(m):m)}):(typeof AT3KLAR==='function'?AT3KLAR(m):m))}ende()}
 
 function kasten(){U.offen='kasten';halt(true);var r=M,k=schluessel(r);return laden().then(function(){if(U.offen!=='kasten')return;if(!wartet(M)||schluessel(M)!==k){ende();return}
   var n=r.ids.length,H,kopf,leise;if(r.st===DA){kopf=tx(r.nacht?'nacht':'da');leise=r.nacht?tx('nacht.leise',{n:n}):n===1?tx('da.einer'):tx(r.karren.length>1?'da.leise.2':'da.leise',{n:n});H=knopf('rohr',tx('rohr'),tx('rohr.klein'),1)+knopf('blind',tx('blind'))}
