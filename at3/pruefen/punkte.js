@@ -21,7 +21,7 @@ var G=[
   vor:function(d){var b=d.kern.bq;b.nr=1;b.id='bettelkoenig';b.fertig=[{id:'zahnlos',tag:0,weg:'straight'}];b.orte=['steppe','quarry']},
   los:function(H,W){return H.bis(function(){return H.kern().zustand.bossquest&&W.AT3SCHULDENBUCH}).then(function(){H.kern().befehl('bqRuf',{q:H.kern().zustand.bossquest.q});return H.bis(function(){return W.AT3SCHULDENBUCH.zustand().karte==='kontakt'},60)})}},
  {id:'berta',titel:'Boss Berta',schritte:['BO12'],halt:'Der dritte Boss, gebaut nach dem Muster Odo.',stand:'tag',
-  achte:'Halt den Bierkarren an und kämpf dich durch die Schlägerei. Achte darauf, ob die Fäuste Spaß machen, ob Berta danach fair ist und ob die drei Stammgäste sich verschieden anfühlen.',dann:'Lies die Rechnung, dann such dir im Schuldenbuch einen der drei Wege aus. Um 22 Uhr Spielzeit schwankt einer deiner Leute hinter dem Tor (antippen!).',selbst:'Missionstafel am Tor, „The Debt Book“, „Send for the next one“, sobald Odo und Crispin bezahlt sind.',
+  achte:'Halt den Bierkarren an und kämpf dich durch die Schlägerei und achte darauf, ob die Fäuste Spaß machen, ob Berta danach fair ist und ob die drei Stammgäste sich verschieden anfühlen.',dann:'Lies die Rechnung, dann such dir im Schuldenbuch einen der drei Wege aus. Um 22 Uhr Spielzeit schwankt einer deiner Leute hinter dem Tor (antippen!).',selbst:'Missionstafel am Tor, „The Debt Book“, „Send for the next one“, sobald Odo und Crispin bezahlt sind.',
   // Wie bei Wim: die Leute der Probe sind stark gestellt, hier dazu mit einem einfachen Gladius, sonst wäre das Duell gegen die Äxte nicht zu gewinnen
   vor:function(d){var b=d.kern.bq,P=d.kern.gla.per,i,g,k;for(i=1;i<=10;i++){g=P[i]&&P[i].g;if(!g)continue;for(k in g.stats)g.stats[k]=Math.max(g.stats[k],75);for(k in g.body)g.body[k].strength=g.body[k].agility=g.body[k].robust=70;g.mastery.gladius=70;if(g.enemyGear&&!g.enemyGear.weapon)g.enemyGear.weapon={id:'pruef-w'+i,kind:'weapon',def:'gladius',q:2,durability:120,maxDurability:120,up:{sharp:0,durable:0,balance:0,penetration:0}}}
    b.nr=2;b.id='wirtin';b.fertig=[{id:'zahnlos',tag:0,weg:'straight'},{id:'bettelkoenig',tag:0,weg:'straight'}];b.orte=['steppe','quarry','gasse','markt']},
@@ -64,7 +64,7 @@ var G=[
  {id:'stuerze',titel:'Hinfallen mit Gewicht',schritte:['FS11'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=sturz&fs=1',
   achte:'Achte darauf, ob ein Getroffener schwer und natürlich nach hinten fällt: erst langsam, dann schnell, mit nachschlagenden Beinen.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
  {id:'sturzarten',titel:'Alle Arten zu fallen',schritte:['FS12'],seite:'pruefen/kampf.html',frage:'kampf=sturz&fs=1',
-  achte:'Achte darauf, ob jeder anders fällt: aufs Gesicht, auf die Hüfte, in die Knie, mit weggezogenen Beinen oder schlaff. Waffe und Schild fallen für sich und bleiben liegen.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
+  achte:'Achte darauf, ob jeder anders fällt: aufs Gesicht, auf die Hüfte, in die Knie, mit weggezogenen Beinen oder schlaff, und ob Waffe und Schild für sich fallen und liegen bleiben.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
  {id:'liegen',titel:'Richtig liegen',schritte:['FS13'],seite:'pruefen/kampf.html',frage:'kampf=sturz&fs=1',
   achte:'Achte darauf, ob jeder anders daliegt, die Beine am Boden sind, Verletzte atmen, sich krümmen und die Wunde halten und Tote ganz still sind.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
  {id:'schwerter',titel:'Neue Schwertschläge',schritte:['FS20'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=schwert&fs=1',
@@ -88,7 +88,7 @@ var G=[
  {id:'mut',titel:'Selbstsicher und ängstlich',schritte:['FS34'],halt:'Darauf warten Drohen, Jubeln, Aufgeben und Trösten (FS35 bis FS39).',seite:'pruefen/kampf.html',frage:'kampf=mut&fs=1',
   achte:'Achte darauf, ob du sofort siehst, wer Angst hat und wer sich sicher ist, und ob es umkippt, wenn sich das Blatt wendet.',dann:'Blau sind Neulinge, Rot ist stärker. Mit „Zoom“ kommst du näher heran.'},
  {id:'kampfschritt',titel:'Gehen und Kampfschritt',schritte:['FS16','FS17'],halt:'Darauf wartet das Einschalten von Fallen und Gehen (FS19).',seite:'pruefen/kampf.html',frage:'kampf=schritt&fs=1',
-  achte:'Achte nah am Gegner auf die Füße: kleine Gleitschritte, zur Seite wirklich zur Seite, rückwärts tastet der Fuß. Täuschen sie ab und zu einen Schlag an, und steht jede Waffe anders da?',dann:'Im Kampf sind es oft kurze Stücke, darum mit „Zoom“ nah herangehen. „Neuer Kampf“ bringt andere Kämpfer.'},
+  achte:'Achte nah am Gegner auf die Füße: kleine Gleitschritte, zur Seite wirklich zur Seite, rückwärts tastet der Fuß, dazu ab und zu ein angetäuschter Schlag und je Waffe eine eigene Haltung.',dann:'Im Kampf sind es oft kurze Stücke, darum mit „Zoom“ nah herangehen. „Neuer Kampf“ bringt andere Kämpfer.'},
  {id:'boxkampf',titel:'Boxkampf im Ring',schritte:['FS42'],halt:'Darauf warten Einmarsch, Auszählen und Ecke (FS43) und das Ablösen der alten Boxbilder (FS44).',seite:'pruefen/kampf.html',frage:'kampf=box',
   achte:'Achte darauf, ob jeder Schlag ankommt, ob Block, Ducken und Zurückweichen zum Schlag passen, ob die Lederriemen gefallen und ob die Seile richtig vor und hinter den Boxern liegen.',dann:'Regeln und Gegner sind die vom alten Boxkampf. „Neuer Kampf“ bringt andere Männer und andere Grade.'},
  {id:'boxring',titel:'Boxring',schritte:['FS41'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=ring&fs=1',
@@ -186,9 +186,12 @@ var G=[
   los:function(H,W){return H.welt().then(function(){return H.tipp('[data-f=welt]',60)}).then(function(){return H.w(2500)})}}
 ]}
 ];
+// Am 25.12.2026 hat Thomas alles bis dahin Gebaute pauschal freigegeben. Kommt bei einem dieser Punkte etwas Neues dazu, das er ansehen soll: Kennung hier streichen und „halt“ oder „achte“ anpassen.
+var FREI2512='blasen weltkarte crispin berta pell wim nella corvo harl gorb sturzarten liegen aexte speere schilde faust-haken faust-tief pruegeln mut kampfschritt boxkampf hauptmenue neuesspiel tutorials ziele buecher arenen kampf-kaufen turnier rennen sand kampfkarten raetsel betriebe wachen hinterhalt nacht maenner waffenbuch guertel kerker medicus markt karten diebe ludus bericht huehner training tierfang hunde stiere lieder barden staedte himmel'.split(' ');
+G.forEach(function(g){g.punkte.forEach(function(e){if(FREI2512.indexOf(e.id)>=0){delete e.halt;e.frei='Am 25.12. freigegeben. Du kannst es hier noch einmal ansehen.'}})});
 var L=[];G.forEach(function(g){g.punkte.forEach(function(e){e.gruppe=g.name;L.push(e)})});
 // Wartet, aber ohne etwas zum Anfassen: Entscheidungen auf Papier. Stehen nur als Hinweis unten auf der Seite
-var PAPIER=[{schritte:['S0'],text:'Geschichte von AT3: 18 Entscheidungen im Entwurf AT3_STORY.md.'},{schritte:[],text:'Maler: ein Vorschlag für neue Preise (ML7, MALER_FAHRPLAN.md).'},{schritte:[],text:'Stürze: Soll jeder vom Schlag weg fallen? Dann gehen Kämpfe anders aus als bisher (FS11).'}];
+var PAPIER=[{schritte:[],text:'Stürze: Soll jeder vom Schlag weg fallen? Dann gehen Kämpfe anders aus als bisher (FS11).'}];
 var P={GRUPPEN:G,L:L,PAPIER:PAPIER,finde:function(id){return L.filter(function(e){return e.id===id})[0]}};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else window.AT3PRUEFPUNKTE=P;
 })();
