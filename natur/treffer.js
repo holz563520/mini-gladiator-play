@@ -174,7 +174,7 @@ function frei(z,p){if(!p.m||p.w===undefined)return p;const T=spitze(z.w);if(!T)r
 
 const HAENGT=['sandKick','wipeTimer','jumpTimer','postKickPose','kickTimer','dodgeTimer'];
 zug('waffen-treffer',{rang:31,weich:.07,lauf:true,ellbogen:true,ziel:false,trotz:['stagger'].concat(HAENGT),
- gilt:z=>{const a=z.a;if(!(a.stagger>0)&&HAENGT.some(k=>a[k]>0))return false;const q=von(z);if(!q||eigener(z,q.seit))return false;const e=ende(kform(q,z));if(a.stagger>0)return q.seit<e+1?{key:q.nr,links:z.w.hand==='l'}:false;
+ gilt:z=>{const a=z.a;if(!(a.stagger>0)&&HAENGT.some(k=>a[k]>0))return false;const q=von(z);if(!q||eigener(z,q.seit)||q.seit>.12&&N.parade&&N.parade.deckt(z)/* FS30: er blockt schon wieder */)return false;const e=ende(kform(q,z));if(a.stagger>0)return q.seit<e+1?{key:q.nr,links:z.w.hand==='l'}:false;
   if(q.seit>.3&&(a.block||a.guardTime>0||a.shieldBashTimer>0||a.fullDraw||a.reloadTimer>0))return false;return q.seit<e?{key:q.nr,links:z.w.hand==='l'}:false},
  haltung:z=>{const q=von(z),a=z.a,l=stufe(z),r=regler(l),s=r.s,li=z.w.hand==='l',B=basis(z),K=kform(q,z),A=ANTWORT[q.id],d=kurve(K,q.seit*1000),p=Object.assign({},B),sch=!!z.fs27a;
   p.t=Math.min(15,B.t+d.t);p.l=(B.l||0)+d.l;p.n=(B.n||0)+d.n;p.x=(B.x||0)+d.x;p.s=(B.s||0)+(li?-d.s*.45:d.s);p.um=d.um;p.k=(B.k||[0,0,0]).map((v,i)=>v+d.k[i]);for(const k of['r','f'])p[k]=B[k].map((v,i)=>i===1?Math.min(0,v+d[k][1]):v+d[k][i]);

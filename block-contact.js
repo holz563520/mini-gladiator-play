@@ -232,7 +232,7 @@ function shieldAim(a,st,c,root,tipL,toL0,toW0,nat){const Fw=wldOf(a,c,toL0,toW0)
 
 // ---------------------------------------------------------------- 5. Pose (arena.js drawGladiator, vor limitArm)
 let lastBattle=null;
-/* KS-Schild: hat diese Figur gerade einen geplanten Block? (arena.js rechnet dann die bisherige Schild-Ruhelage mit) */BC.planned=a=>plans.has(a.id);/* FS27 (natur/schild.js) */BC.planVon=a=>plans.get(a.id)||null;BC.schlagVon=a=>strikes.get(a.id)||null;
+/* KS-Schild: hat diese Figur gerade einen geplanten Block? (arena.js rechnet dann die bisherige Schild-Ruhelage mit) */BC.planned=a=>plans.has(a.id);/* FS27 (natur/schild.js) */BC.planVon=a=>plans.get(a.id)||null;BC.schlagVon=a=>strikes.get(a.id)||null;/* FS30 (natur/parade.js) */BC.bindVon=a=>binds.get(a.id)||null;
 BC.pose=(a,main,off,angle,c)=>{
  if(!BC.active||!S.battle)return null;
  if(S.battle!==lastBattle){lastBattle=S.battle;plans.clear();strikes.clear();binds.clear();drawn.clear();flags.clear();flicks.clear();}
