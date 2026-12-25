@@ -730,6 +730,17 @@
   ["TGD","All the stars are on our side."],
   ["T","Driver, where does this road end?"],
   ["G","At the next fight. Sleep well, friend."]]},
+ {"id":"brotherwolf","titel":"Brother Wolf","thema":"freiheit","melodie":"satz-nord-brother","spieler":{"T":"drehleier","G":"rahmentrommel"},"satz":[6,12,6,6,6,6,6,12,6,12],"singt":6,"bed":"abend","selten":1,"kehr":[1,3],"ernst":1,"z":[
+  ["T","A shadow stands beyond the light,"],
+  ["TD","He lifts his head and wakes the night."],
+  ["TGD","O brother, howl, the moon is high,"],
+  ["TGD","And teach us how to split the sky."],
+  ["TD","No master ever knew his name,"],
+  ["TD","No iron ever made him tame."],
+  ["TGD","O brother, howl, the moon is high,"],
+  ["TGD","And teach us how to split the sky."],
+  ["T","He leaves as free as he was made,"],
+  ["TGD","And we sing on, and are not paid."]]},
  {"id":"wolvesgate","titel":"Wolves at the Gate","thema":"arena","melodie":"satz-nord-wolves","spieler":{"T":"drehleier","G":"rahmentrommel"},"satz":[6,6,6,6,6,6,6,6,6,6,6,9],"selten":1,"kehr":[2,4,5],"ernst":1,"z":[
   ["T","The snow lies deep, the night is long,"],
   ["T","And far away I hear their song."],

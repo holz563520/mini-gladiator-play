@@ -15,6 +15,7 @@
 // Raps (rap = Beat und Ablauf für kampfrap.js, Melodie rap-…): frei wie oben, z = [wer, Zeile mit * und -, teil, reim, Takt der ersten Eins, fx]. Ohne kampfrap.js oder mit ?bd17=0 stehen sie nicht im Liederbuch.
 // Ausgeschriebene mehrstimmige Lieder (BD22 bis BD24, Melodie satz-…): satz = Länge jeder Zeile in Viertelschlägen, beliebig viele Silben je Zeile, Noten in satz.json, nie ein Einschub, nie andere Instrumente. spieler = was sie dabei in den Händen haben, für L4BARDETRIO.spielt (fehlt: die gewohnten).
 //   Englische Sätze (Melodie satz-synth-…) haben keinen Sinn darunter, dafür laut am Lied: Lautschrift für Wörter, die Astra nicht kennt.
+// singt = höchstens so viele Schläge verteilen sich die Silben ohne Ton (der Rest der Zeile gehört dem Wolf aus „Brother Wolf“).
 // Nordische Lieder (Melodie satz-nord-…) und Geisterballaden (satz-geist-…): dasselbe auf Englisch, also ohne Trennung und Sinn je Zeile; mehrsilbige Wörter stehen in silben.
 // Lateinische Zeile: [wer, Text, Trennung mit betonten Silben groß, englischer Sinn], im Lied dann laut (Lautschrift je Wort für den Gesang) und sinn.
 // Ereignis (ereignis, BD25, coldballad): waehle nimmt es nie, auftritt.js entscheidet selbst, wann es drankommt. ab = Schlag, an dem jede Zeile beginnt (sonst Zeile an Zeile), für auftritt.js ohne Ton. wer darf dann 'M' (Doktor Hirnhammer) sein, tanz = [[Schlag, Figur], …] für L4DOKTANZ.
@@ -24,7 +25,7 @@
 // Notausschalter ?bd=0, ?bd10=0: lied und waehle geben null, besetze gibt das Lied unverändert zurück.
 (function(root){
 'use strict';
-var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,tausch:130,vinum:138,quid:112,via:88,seemann:152,'seemann-blau':106,'see-helm':146,'see-wal':150,'see-nixe':108,'see-muschel':108,'see-tau':120,vogel:118,bowlblues:144,poleswing:168,sausagetango:122,'ballade-cold':76,blase:118,maul:116,fidel:108,wunsch:114,western:86,choral:72,'choral-loeffel':74,'choral-gebote':90,'choral-fasten':88,'choral-wunder':88,'choral-beichte':90,'satz-luna':111,'satz-vox':69,'satz-cras':132,'satz-synth-torchlight':104,'satz-nord-wolves':88,'satz-geist-lantern':102},ALLE=['T','G','D'];
+var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,tausch:130,vinum:138,quid:112,via:88,seemann:152,'seemann-blau':106,'see-helm':146,'see-wal':150,'see-nixe':108,'see-muschel':108,'see-tau':120,vogel:118,bowlblues:144,poleswing:168,sausagetango:122,'ballade-cold':76,blase:118,maul:116,fidel:108,wunsch:114,western:86,choral:72,'choral-loeffel':74,'choral-gebote':90,'choral-fasten':88,'choral-wunder':88,'choral-beichte':90,'satz-luna':111,'satz-vox':69,'satz-cras':132,'satz-synth-torchlight':104,'satz-nord-wolves':88,'satz-nord-brother':92,'satz-geist-lantern':102},ALLE=['T','G','D'];
 function aus(){return /[?&]bd(10)?=0(?![0-9])/.test(root.location&&root.location.search||'')}
 function texte(t){if(!t||!t.lieder||!t.einschuebe||!t.silben)throw new Error('barde-repertoire-en.json passt nicht');TX=t;return t}
 // Dateien der Kampfstile: lädt lade() mit, fehlt eine, gibt es nur diesen Stil nicht
@@ -81,7 +82,7 @@ function lied(id,seed,lage){
   var min=Math.min.apply(null,E.map(function(e){return alt.lastIndexOf(e[0])}));E=E.filter(function(e){return alt.lastIndexOf(e[0])===min});      // zuerst nie gesungene, sonst der älteste
   var e=E[rnd(E.length)];P.splice(l.ein/2,0,[[e[2],e[3]],[e[4],e[5]],'wit']);paare.push(e[0])}
  var Z=[];P.forEach(function(p,n){var r='ABCDEFG'[n];Z.push(mach(p[0],p[2],r),mach(p[1],p[2],r))});
- if(l.satz)Z.forEach(function(z,i){var b=l.satz[i],n=z.silben.length;z.takte=b/4;z.schlag=z.silben.map(function(s,j){return Math.round(100*j*(b-1.5)/n)/100})});      // ohne Ton: Silben gleichmäßig über die Zeile
+ if(l.satz)Z.forEach(function(z,i){var b=l.satz[i],d=Math.min(b,l.singt||b),n=z.silben.length;z.takte=b/4;z.schlag=z.silben.map(function(s,j){return Math.round(100*j*(d-1.5)/n)/100})});      // ohne Ton: Silben gleichmäßig über die Zeile
  if(l.laut)Z.forEach(function(z){z.laut=l.laut});      // Aussprache einzelner Wörter, die Astra nicht kennt
  if(l.takt)Z.forEach(function(z,i){z.schlag=l.takt[i].slice()});      // eigener Rhythmus, auch auf halben Schlägen (Melodie mit "frei")
  if(l.schlag)Z.forEach(function(z,i){if(l.schlag[i])z.schlag=l.schlag[i].slice()});      // einzelne Zeile mit eigenen Schlägen, sonst Silbe auf Schlag

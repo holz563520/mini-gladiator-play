@@ -4,6 +4,7 @@
 //   zeilen: ab (Einheit), je Sänger T, G, D „Ton:Länge …“ mit MIDI-Zahl, r = Pause, +Ton = Bindung auf derselben Silbe; vor = führende Stimme; worte {T:[von, bis]} = singt nur diese Wörter; v = Lautstärke.
 //   Nordisch (satz-nord-…, alles freiwillig, ohne die Felder bleibt jeder Ton wie er war): brummen {laut, stellen:[[von, bis, Ton, Stärke], …]} = Gluttonius brummt ohne Worte fast wie Kehlgesang (nie, während er singt), kehle 0–1 = dasselbe Knurren eine Oktave tiefer in seinen gesungenen Tönen,
 //   schwellen [[Einheit, Faktor], …] = Lautstärke der Begleitung, dazwischen gleitend; trommel.tief (Faktor der Tonhöhe), trommel.lang (Nachklang), trommel.fell (Obertöne des tiefen Schlags, damit ihn auch ein Handy hörbar macht), trommel.hall.
+//   wolf {laut, stellen:[[ab, Noten, Stärke, Nähe 0–1], …]}: ein Wolf heult als eigene Stimme in der Tonart, gleitet von Ton zu Ton und fällt am Ende ab; Nähe 0 = nur noch als Hall aus der Ferne. Sein Maul geht als kopf.tiere.W hinaus (Bild: ludus/barde-wolf.js).
 //   summen: je Sänger [[ab, Noten, Stärke], …], tief gesummt unter den Zeilen der anderen, ohne Worte und ohne Mundbewegung (Geisterballaden). floete: nah, fern = trockener Anteil und Anteil im Hall, hell = Grenze in Hz (klingt wie aus der Ferne).
 //   floete, leier, trommel, bordun: Begleitung (siehe spiele). synth: Synthesizer-Band aus stil/synth.js (Melodie „satz-synth-…“). hall.echo = [Einheiten, Stärke]: Nachklang der Stimmen. hall: sek, nass, dunkel. wie = übernimmt alles von dort. Alles gerechnet, gleicher Seed = gleicher Ton, höchstens 60 s, 32.000 Hz, 16 Bit.
 // Benutzt aus dem Kern: SR, VOR, BLENDE, WER, sprache, singbar, deckel, luft, weg, schwinge, pegle, holeStil (Klänge aus stil/spielleute.js, Gewölbe aus stil/choral.js).
@@ -91,6 +92,25 @@ self.AstraSatz=(()=>{
   }
   // Schwellen: erst jetzt, die Stimmen kommen danach dazu
   if(S.schwellen){const P=S.schwellen;let q=0;const O=P.map(x=>at(x[0]));for(let i=0;i<n;i++){while(q+1<P.length&&i>=O[q+1])q++;const g=q+1<P.length&&i>O[q]?P[q][1]+(P[q+1][1]-P[q][1])*weich((i-O[q])/(O[q+1]-O[q])):P[q][1];mix[i]*=g;raum[i]*=g;}}
+  // Wolf: Grundton stark, wenige Obertöne, die mit dem offenen Maul kommen; schwingt sich hinauf, steht, sinkt. Nach den Schwellen, er gehört nicht zur Begleitung
+  if(S.wolf){
+   const x=new Float32Array(n),fern=new Float32Array(n),je=.02,W=new Uint8Array(Math.ceil(n/SR/je)+1);
+   for(const [ab,noten,v=1,nah=1] of S.wolf.stellen){
+    const N=lies(noten),a=at(ab);let u=ab,vor=N[0].midi-4,ph=0,j1=0,j2=0,r1=0,r2=0;const P=N.map(q=>{const p=[at(u),q.midi];u+=q.b;return p;}),e=Math.min(n,at(u)),L=e-a;
+    for(let i=0,k=0;i<L;i++){
+     if(k+1<P.length&&a+i>=P[k+1][0]){vor=P[k][1];k++;}
+     if(!(i&63)){j1+=.05*(z()-.5-j1);j2+=.02*(z()-.5-j2);}
+     const t=i/SR,rest=(L-i)/SR,ende=k+1<P.length?P[k+1][0]:e,g=Math.min(SR*.5,.75*(ende-P[k][0]));
+     const m=vor+(P[k][1]-vor)*weich((a+i-P[k][0])/g)-5*(1-weich(rest/.5))+.2*weich((t-.9)/1.4)*Math.sin(2*Math.PI*4.6*t+3*j2)+1.1*j1;
+     ph+=hz(m)/SR;ph-=ph|0;const o=weich(t/.38)*weich(rest/.7)*(.82+.18*weich(t/1.6)),q=2*Math.PI*ph;
+     r1+=.12*(z()-.5-r1);r2+=.02*(r1-r2);
+     const y=v*o*(Math.sin(q)+.46*o*Math.sin(2*q)+.27*o*Math.sin(3*q)+.13*o*o*Math.sin(4*q)+.05*o*o*Math.sin(5*q)+.22*(r1-r2));
+     x[a+i]+=nah*y;fern[a+i]+=y;
+     if(!(i%640)&&nah>.3){const j=Math.round((a+i)/SR/je);W[j]=Math.max(W[j],Math.round(255*Math.min(1,o)));}
+    }}
+   for(let i=0;i<n;i++){mix[i]+=.13*S.wolf.laut*x[i];raum[i]+=.12*S.wolf.laut*fern[i];}
+   B.tiere={je,W,E:new Uint8Array(0)};
+  }
  }
  // Kehle: im gesungenen Ton schlägt die halbe Tonhöhe mit, dem echten Verlauf (Gleiten, Beben) nach; die Lautheit bleibt
  function knurre(a,tiefe){
@@ -133,14 +153,14 @@ self.AstraSatz=(()=>{
    partien.push({k:Infinity,w,summt:true,z:{},text:N.filter(q=>q.art==='note').map(()=>'moo').join(' '),split:'',events,von:at(ab)-VOR,v:.27*v,viele:1});}
   await luft();if(weg.delete(id))return;
   const klang=holeStil('spielleute').klang,gewoelbe=holeStil('choral').gewoelbe;
-  const brummt=[];spiele(S,{n,at,mix,raum,spiel,klang,brummt},seed+17);
+  const brummt=[],gibt={n,at,mix,raum,spiel,klang,brummt};spiele(S,gibt,seed+17);
   if(S.synth){if(!self.AstraWild)importScripts('wild.js?v='+V);if(!self.AT3STIL.synth)importScripts('stil/synth.js?v='+V);AT3STIL.synth.spiele(S,{n,at,mix,raum,spiel},seed+17);}
   await luft();if(weg.delete(id))return;
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.05);for(const w of WER)spiel[w]=ordne(spiel[w]);
   // Zeilenanfang = Einsatz der führenden Stimme
   const base=S.zeilen.map((q,k)=>partien.find(p=>p.k===k&&p.haupt).von),grenze=[0,...base.slice(1).map(b=>b+VOR-BLENDE),n],werZ=S.zeilen.map((q,k)=>WER.filter(w=>partien.some(p=>p.k===k&&p.w===w)));
   self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.bpm,melodie:name,stimme:st.role,vor:VOR/SR,taktS:S.takt*S.eh/480*60/S.bpm,schlag:spiel.T.map(([a,v])=>[a,v,0]),start:grenze.slice(0,-1).map(x=>x/SR),zeile0:base.map(b=>(b+VOR)/SR),bandMs:performance.now()-t0,
-   mehr:!nurT,nurT,spiel,wer:werZ,satz:true,rollen:{T:stimmen.T.role,G:stimmen.G.role,D:stimmen.D.role}}});
+   mehr:!nurT,nurT,spiel,wer:werZ,satz:true,...(gibt.tiere?{tiere:gibt.tiere}:{}),rollen:{T:stimmen.T.role,G:stimmen.G.role,D:stimmen.D.role}}});
   const mundN=Math.ceil(n/SR/.02)+2,mund={T:new Uint8Array(mundN),G:new Uint8Array(mundN),D:new Uint8Array(mundN)},H=S.hall,halle=gewoelbe(SR,H.sek,H.dunkel??.6,H.vorlauf??.03),aus=new Float32Array(n);
   for(const [a,e,v] of brummt)for(let j=Math.round(a/.02);j<e/.02&&j<mundN;j++){const t=j*.02;mund.G[j]=Math.round(255*(.1+.16*Math.min(1,v)*(.5-.5*Math.cos(2*Math.PI*(t-a)/5.6)))*Math.min(1,(t-a)/.6,Math.max(0,(e-t)/.4)));}
   let fertig=0;const offen=partien.slice().sort((a,b)=>a.von-b.von),zu=new Map();
