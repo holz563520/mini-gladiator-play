@@ -93,11 +93,11 @@ function schritt(ts){RAF=0;var z=ZUG;if(!z)return;var dt=LETZT?Math.min(.1,(ts-L
  z.d=Math.min(z.len,z.d+46*dt);var i=1;while(i<z.l.length-1&&z.l[i]<z.d)i++;var a=z.P[i-1],b=z.P[i],s=z.l[i]-z.l[i-1]||1,u=(z.d-z.l[i-1])/s,dx=(b.x-a.x)/s;z.x=a.x+(b.x-a.x)*u;z.y=a.y+(b.y-a.y)*u;if(dx>.2)z.dir=0;else if(dx<-.2)z.dir=1;
  z.m=z.seil?mann(z.vor):null;if(z.m&&Math.hypot(z.m.x-z.x,z.m.y-z.y)>96||z.seil&&!z.m&&z.d>90){z.seil=false;z.m=null}      // der Vordermann biegt ab: Strick los
  z.f.x=Math.round(z.x);z.f.y=z.f.fy=Math.round(z.y);if(!z.gesagt&&z.y<1500){z.gesagt=1;sagen(z)}mitBlase(z);RAF=root.requestAnimationFrame(schritt)}
-// Seine Sprechblase geht mit ihm mit, sonst läuft er dahinter
+// Seine Sprechblase geht mit ihm mit, sonst läuft er dahinter (nur noch die alte Blase; die neue hängt mit L4.sprecher an ihm, SPR3c)
 function mitBlase(z){var l=z.bl,r=l&&l.rect,x,y;if(!r)return;if(L4.lebendes().indexOf(l)<0){z.bl=null;return}x=Math.max(2,Math.min(L4.W-r.w-2,Math.round(z.x-r.w/2)));y=Math.max(2,Math.round(z.y-z.b.ch-4-r.h));if(x===r.x&&y===r.y)return;var x0=Math.min(x,r.x),y0=Math.min(y,r.y),w=r.w+Math.abs(x-r.x),h=r.h+Math.abs(y-r.y);r.x=x;r.y=y;L4.neuStelle({x:x0,y:y0,w:w,h:h})}
 function rede(){if(root.AT3BOSSREDE)return root.AT3BOSSREDE.laden();return REDE||(REDE=new Promise(function(ok,nein){var s=D.createElement('script');s.src=BASIS+'../../bossrede.js'+Q;s.onload=ok;s.onerror=function(){REDE=null;nein(Error('bossrede.js'))};D.head.appendChild(s)}).then(function(){return root.AT3BOSSREDE.laden()}))}
 function sagen(z){var e=z.n.e;rede().then(function(){if(ZUG!==z||!L4.zeige)return;var s=root.AT3BOSSREDE.satz(e.id,'ankunft',{wer:e.wer,ort:typeof e.ort==='string'?e.ort:null,tage:e.tage,wunden:e.wunden},{saat:GEHABT.length+saat(e.id)},GEHABT);if(!s||!s.text)return;GEHABT.push(s.kennung);MESS.satz=s.text;
- L4.zeige({x:Math.round(z.x),y:Math.round(z.y-z.b.ch-4)},s.text,{ms:4500});var A=L4.lebendes(),l=A[A.length-1];z.bl=l&&/^sf8-blase-/.test(l.id)?l:null}).catch(fehler)}
+ L4.zeige({x:Math.round(z.x),y:Math.round(z.y-z.b.ch-4)},s.text,{ms:4500,wer:L4.sprecher&&L4.sprecher(z,function(){return{x:z.x,y:z.y-z.b.ch-4}})});var A=L4.lebendes(),l=A[A.length-1];z.bl=l&&/^sf8-blase-/.test(l.id)?l:null}).catch(fehler)}
 
 root.addEventListener('at3:kerker',lesen);
 root.addEventListener('ludus4u:zu',function(e){if(e.detail&&e.detail.id==='kerker'){leeren();K=null}});

@@ -122,6 +122,11 @@ function satz(D,B){var Z=D.zug,n=D.kader.length,p6=Z.s!=null,s=p6?tx(B.sieger===
 // KP6 (KAMPFPLATZ_FAHRPLAN.md): welche Arena man im Kampf sieht: Klasse nach Ortsgröße (G4–G7), Stufe, Baustil wie auf der Weltkarte, Kampftag voller. Nur Bild
 function HRG(){return root.AT3HAUSREGEL||req('./hausregel.js')}
 function regelVon(Z){var H=HRG();return Z&&Z.hr&&H&&H.gueltig(Z.hr)?Z.hr:0}
+// P3: gekaufter Gegner (kampfkauf.js): D.zug.kf, gilt nach der Hausregel und nur an Kopien der Gegner
+function KFK(){return root.AT3KAMPFKAUF||req('./kampfkauf.js')}
+function kaufVon(Z){var K=KFK();return Z&&Z.kf&&Z.s!=null&&!Z.tr&&K&&!K.AUS&&K.ANGEBOTE[Z.kf.a]?Z.kf.a:0}
+function gekauft(Z,T){var a=kaufVon(Z);return a?KFK().trupps(T,a):T}
+function kaufZeile(t,es){var a=kaufVon(t),x=a&&KFK().text(a);return x?'<b>'+es(KFK().tx('bezahlt',{was:x.name}))+'</b><br><span class="leise">'+es(x.kurz)+(t.kf.f?' '+es(KFK().tx('spiele')):'')+'</span><br>':''}
 function mitRegel(o,KA,D,T){var r=regelVon(D.zug),H=HRG(),w;if(!r)return Promise.resolve(T);w=H.tierWunsch(r,D.zug.stufe,D.zug.seed);return(w?KA.erzeuge(w,'',o.V):Promise.resolve(null)).then(function(t){return H.trupps(T,r,D.zug.stufe,t,D.zug.seed)})}
 function platzVon(Z,ws,stil){return{klasse:kl((Z.gr|0)-3,1,4),stufe:Z.s==null?0:Z.stufe|0,stil:stil||'stein',spiele:Z.dop?1:0,seed:(ws^Math.imul((Z.k|0)+1,0x9e3779b1))>>>0}}
 // VB9: gleich nach dem Kampf sichern. Wer die Seite in den nächsten zehn Sekunden schloss, stand sonst wieder vor demselben Kampf und Sieg oder Toter waren fort. Notausschalter ?vb9=0
@@ -131,11 +136,11 @@ function inDerGrube(t){return t.s!=null&&(t.gr|0)===4&&(t.stufe|0)===1&&!(root.l
 function chanceLaden(){if(root.AT3CHANCE||!SRC||/[?&]quote=0(?![0-9])/.test(root.location&&root.location.search||''))return Promise.resolve(true);
  return new Promise(function(gut){var s=root.document.createElement('script');s.src=SRC.replace('fremdarena-ui.js','kampfchance.js');s.onload=s.onerror=function(){gut(true)};root.document.head.appendChild(s)})}
 function chanceVon(D,G){var C=root.AT3CHANCE,Z=D.zug,per=G&&G.per||{},c;if(!C||C.AUS||Z.s==null||!Z.stufe||/[?&]quote=0(?![0-9])/.test(root.location&&root.location.search||''))return null;
- c=C.schaetze(D.kader.map(function(k){return{g:k.g,id:k.id!=null?k.id:k.pid,u:(per[k.id!=null?k.id:k.pid]||{}).u}}),Z.stufe,regelVon(Z));return c.unbekannt?{unbekannt:1}:{sieg:c.sieg,wort:c.wort,skulls:c.skulls}}
+ c=C.schaetze(D.kader.map(function(k){return{g:k.g,id:k.id!=null?k.id:k.pid,u:(per[k.id!=null?k.id:k.pid]||{}).u}}),Z.stufe,regelVon(Z),kaufVon(Z));return c.unbekannt?{unbekannt:1}:{sieg:c.sieg,wort:c.wort,skulls:c.skulls}}
 // ── Kampf eines fälligen Zugs: o = {kern (befehl, glaDaten), anschluss(), json, V, pause, weiter, info(text), sprich(text), ruhm(n), wseed} ──
 function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=true;var D=null,ws=0,KA=null;
  return laden(o.json).then(stufeLaden).then(modus==='kampf'?chanceLaden:null).then(function(){return Promise.all([o.anschluss(),o.kern.glaDaten({fremd:q})])}).then(function(r){KA=r[0];D=r[1];
-  if(!D||!D.zug||!D.kader||!D.kader.length)throw new Error('no data');return Promise.all([D.zug.s==null?null:herkunft(D.zug.k,D.zug.gk,D.zug.s,root.AT3SPIEL&&root.AT3SPIEL.glad),kartenFrage({was:'platz',k:D.zug.k})])}).then(function(x){var H=x[0];D.stil=x[1]&&x[1].stil;if(H)D.her=H.L;ws=o.wseed!=null?o.wseed>>>0:0;return mitRegel(o,KA,D,teams(D,ws))}).then(function(T){if(!T.rot.length)throw new Error('nobody');
+  if(!D||!D.zug||!D.kader||!D.kader.length)throw new Error('no data');return Promise.all([D.zug.s==null?null:herkunft(D.zug.k,D.zug.gk,D.zug.s,root.AT3SPIEL&&root.AT3SPIEL.glad),kartenFrage({was:'platz',k:D.zug.k})])}).then(function(x){var H=x[0];D.stil=x[1]&&x[1].stil;if(H)D.her=H.L;ws=o.wseed!=null?o.wseed>>>0:0;return mitRegel(o,KA,D,teams(D,ws))}).then(function(T){T=gekauft(D.zug,T);if(!T.rot.length)throw new Error('nobody');
   var A=KA.auftrag(q,D.zug.seed,T,D.zug.s==null?tx('fa.titel.kampf',{ort:D.zug.ort}):tx('f6.titel.kampf',{schule:D.zug.schule||tx('f6.rot0',{ort:D.zug.ort}),arena:D.zug.arena||D.zug.ort})+(regelVon(D.zug)&&HRG().text(D.zug.hr)?' · '+HRG().text(D.zug.hr).name:''));A.platz=platzVon(D.zug,ws,D.stil);
   if(D.zug.s!=null&&D.zug.schule)A.spec.title=D.zug.schule;      // AP10: 1.0 zeigt spec.title als Namen der Gegner (rote Seite, „… triumphs“), nicht als Überschrift
   // VB9: auch ohne Schule (Stadtgladiatoren) ein Name statt des Titels, und das Kampffenster zeigt das Preisgeld, das es wirklich gibt
@@ -148,7 +153,7 @@ function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=tr
 function frageOffen(){var d=root.document;return !d||!!(d.getElementById('fremdFrage')||d.getElementById('turnierFrage')||d.getElementById('angriffFrage')||d.getElementById('arenaFrage'))}
 // AP6: Kampfansage in der Frage bei der Ankunft: beide Seiten mit Herkunft und Besitzer. Steht sofort da, Namen und Geburtsorte kommen nach, sobald die Kerne geantwortet haben
 function regelBrett(r){var H=HRG();if(!r||!H||!H.gueltig(r))return'';H.stil();return H.brett(SRC.replace(/[^\/]*$/,''),(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'',r)}
-function ansageKopf(t,es){return'<b>'+es(tx('f6.frage',{arena:t.arena||t.ort}))+'</b><br>'+(inDerGrube(t)?'<span class="leise">'+es(tx('fa.grube'))+'</span><br>':'')+(t.spaet?'<span class="leise">'+es(tx('f6.spaet'))+'</span><br>':'')+(t.hf?'<span class="leise">'+es(tx('f6.hf.ansage'))+'</span><br>':'')+regelBrett(t.hr)+'<div class="fa-ansage">'+ansageSeiten(t,null,null,es)+'</div><b>'+
+function ansageKopf(t,es){return'<b>'+es(tx('f6.frage',{arena:t.arena||t.ort}))+'</b><br>'+(inDerGrube(t)?'<span class="leise">'+es(tx('fa.grube'))+'</span><br>':'')+(t.spaet?'<span class="leise">'+es(tx('f6.spaet'))+'</span><br>':'')+(t.hf?'<span class="leise">'+es(tx('f6.hf.ansage'))+'</span><br>':'')+regelBrett(t.hr)+kaufZeile(t,es)+'<div class="fa-ansage">'+ansageSeiten(t,null,null,es)+'</div><b>'+
  es(tx(t.dop?'f6.dop':'f6.gold',{gold:t.preis}))+'</b><br><span class="leise">'+es(tx('fa.frage.leise',{n:t.ids.length}))+'</span><br>'}
 function mannZeile(n,ort,es){return'<li>'+es(tx(ort?'f6.mann':'f6.mann0',{name:n,ort:ort}))+'</li>'}
 function ansageSeiten(t,D,R,es){var B=D?trupp(D.kader):[],rot=t.schule?tx('f6.rot',{schule:t.schule,ort:t.gort||t.ort}):tx('f6.rot0',{ort:t.ort});

@@ -117,7 +117,7 @@ function karteOffen(){return !!(root.AT3LIEDERBUCH&&root.AT3LIEDERBUCH.offen())}
 function passend(x,breit,bei){var k=kam(),b=Math.max(70,Math.min(breit,k.x1-k.x0-24)),g=b+14;return{breit:b,bei:Math.max(.08,Math.min(.92,Math.max(1-(k.x1-3-x)/g,Math.min(bei,(x-k.x0-3)/g))))}}
 // Blase des Besuchers, von Tullius weg
 var SPRICHT=-9;
-function sag(q,s,ms){still(q);var k=kam();if(!s||!L4.zeige||k.z<.5||q.x<k.x0+6||q.x>k.x1-6)return;var o=passend(q.x,118,q.li?.08:.92);o.ms=ms;SPRICHT=UHR+ms/1000;q.bl={x:Math.round(q.x),y:Math.round(q.y-MASS*(q.b&&q.b.mass||1)-10)};L4.zeige(q.bl,s,o);M.log.push([q.id,q.art,s]);if(M.log.length>60)M.log.shift()}
+function sag(q,s,ms){still(q);var k=kam();if(!s||!L4.zeige||k.z<.5||q.x<k.x0+6||q.x>k.x1-6)return;var o=passend(q.x,118,q.li?.08:.92);o.ms=ms;o.wer=L4.sprecher&&L4.sprecher(q,function(){return{x:q.x,y:q.y-MASS*(q.b&&q.b.mass||1)-10}});      /* SPR3c */SPRICHT=UHR+ms/1000;q.bl={x:Math.round(q.x),y:Math.round(q.y-MASS*(q.b&&q.b.mass||1)-10)};L4.zeige(q.bl,s,o);M.log.push([q.id,q.art,s]);if(M.log.length>60)M.log.shift()}
 function still(q){if(q.bl){L4.zeige(q.bl,null);q.bl=null}}
 function lied(){var A=root.AT3AUFTRITT;return A&&A.lage?A.lage():null}
 // Tullius unterbricht sein Lied, sagt etwas und singt weiter (reisst aus TD6). Mit Ton lässt er sich nicht stören: dann nur die Blase, während er weitersingt

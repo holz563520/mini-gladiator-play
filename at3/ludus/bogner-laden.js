@@ -129,7 +129,7 @@ function auffrischen(){if(!EL)return;var R=rue(),gd=gold(),q=R&&R.bq;
  [].forEach.call(EL.querySelectorAll('[data-bgkauf]'),function(b){var a=b.dataset.bgkauf.split(':'),p=preis(a[0],+a[1],SEL[a[0]+a[1]]||START[a[0]]);b.disabled=!!WARTE||!R||gd<p;b.classList.toggle('primaer',!b.disabled)})}
 // Sprechblase über Orontes auf dem Spielfeld (L4.zeige, einmal vorgezeichnet), 6 s; Kamera auf Orontes, damit sie nicht am Bildrand abgeschnitten wird
 function blase(s){var N=root.L4NPC,p=N&&N.personen?N.personen().filter(function(x){return x.id==='orontes'})[0]:null;
- var wo=p&&p.an?{x:Math.round(p.x),y:Math.round(p.fy-MASS*1.3)}:L4.anker('bowyer');var c=L4.kamera?L4.kamera():null;if(wo&&L4.zeige)L4.zeige(wo,s,{ms:6000,fokus:true,zoom:Math.min(c&&c.z||1.3,1.3)})}      // Blase bis 200 Weltpunkte breit: Zoom höchstens 1,3
+ var wo=p&&p.an?{x:Math.round(p.x),y:Math.round(p.fy-MASS*1.3)}:L4.anker('bowyer');var c=L4.kamera?L4.kamera():null;if(wo&&L4.zeige)L4.zeige(wo,s,{ms:6000,wer:p&&p.an&&L4.sprecher?L4.sprecher('figur:sf6-orontes'):undefined,fokus:true,zoom:Math.min(c&&c.z||1.3,1.3)})}      // Blase bis 200 Weltpunkte breit: Zoom höchstens 1,3
 
 // ── Antippen: Gebäude (Ereignis ludus4:tap) und Orontes selbst (Figur aus npc.js) ──
 // Das Gebäude leuchtet und zeigt seine SF8-Karte wie bisher (kein preventDefault), der Laden liegt darüber; jedes andere Antippen schließt ihn.

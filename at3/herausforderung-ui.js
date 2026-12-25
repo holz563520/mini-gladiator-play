@@ -75,7 +75,7 @@ function boteWeg(){if(!S)return;clearInterval(S.uhr);if(S.blase)root.L4.zeige(S.
 function pfad(P){var p={pt:P,l:[0],len:0};for(var i=1;i<P.length;i++){p.len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);p.l.push(p.len)}return p}
 // Straße herauf (linke Seite wie die Kunden), durchs Tor, an der Tafel vorbei auf ihre linke Seite (rechts stünde er hinter dem Turm)
 function strecke(hin){var A=root.L4MARKT?root.L4MARKT.ankunft:{x:804,y:root.L4.H-20},b=root.L4MISSION.bild,P=[[A.x,A.y],[A.x,1440],[790,1400],[790,1300],[772,1268],[b.x+b.w+4,b.fy+6],[b.x-9,b.fy+6]];if(!hin){P=P.slice().reverse();P[P.length-1]=[760,A.y];P[P.length-2]=[762,1640]}return pfad(P)}
-function sage(s,ms,bei){var L=root.L4;if(!L.zeige||!S.fig)return;if(S.blase)L.zeige(S.blase,null);S.blase={x:Math.round(S.x),y:Math.round(S.y-L.MASS-8)};L.zeige(S.blase,s,{ms:ms,breit:150,bei:bei});O.sprich(s)}
+function sage(s,ms,bei){var L=root.L4;if(!L.zeige||!S.fig)return;if(S.blase)L.zeige(S.blase,null);S.blase={x:Math.round(S.x),y:Math.round(S.y-L.MASS-8)};var z=S;L.zeige(S.blase,s,{ms:ms,breit:150,bei:bei,wer:L.sprecher&&L.sprecher(z,function(){return{x:z.x,y:z.y-L.MASS-8}})});O.sprich(s)}
 function frei(p){var K=root.AT3KUNDEN,N=root.L4NPC,m=N&&N.modus?N.modus():'';try{return m!=='einzug'&&m!=='auszug'&&K.wegFrei(p,0,K.andere(null))}catch(e){return true}}
 function lauf(dt){var a;S.d+=GEHT*dt;S.weg+=GEHT*dt;a=root.AT3KUNDEN.auf(S.pf,S.d);if(Math.abs(a.dx)>.5)S.dir=a.dx<0?1:0;S.x=a.x;S.y=a.y;S.col=Math.floor(S.weg/4.2)&7;return S.d>=S.pf.len}
 function los(p,st){S.pf=p;S.d=0;S.st=st;S.t=0}

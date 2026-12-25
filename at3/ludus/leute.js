@@ -8,7 +8,7 @@
 // · Wie: Wege über das Wegnetz (L4.weg), Ecken abgerundet, unnötige erste/letzte Knoten weggelassen, wenn die Abkürzung frei ist; jede Figur hat ihre eigene Spur im Weg
 //   und schlingert leicht (Welle aus Kennung und Weg), weicht Entgegenkommenden und Stehenden seitlich aus; Gangart, Tempo, Wippen und Pausen (stehen, umschauen, staunen)
 //   aus gang.js (BW0). Tempo wie die 1.0-Figuren (nur Darstellung), die Spielzeit läuft wie in AT3. Paare beim Reden: englische Sprüche mit schwarzem Humor in Sprechblasen
-//   (vorgezeichnete Blasen als L4.leben 'oben', 4 Bilder je Sekunde, Bild nur beim Start eines Spruchs gezeichnet).
+//   (L4BLASE aus sprechblase.js, SPR3c; ohne sie vorgezeichnete Blasen als L4.leben 'oben', 4 Bilder je Sekunde).
 //   SF5 Nachtrag Gespräche (14.12.2026): 150 Gespräche aus gespraeche.js, je nach Lage (Sparren, Bank, Olivenbaum, Schmied, verletzt, nachts) aus plan.js, 6 Blasen.
 // · Antippen: Namenskarte mit Name, Zustand und dem, was er gerade tut.
 // · Kosten (Regel 5, 13): je Bild je Figur ein drawImage aus dem Streifen, Lage auf ganze Punkte; Rechnen nur Zahlen, keine Objekte je Bild (Wege nur bei neuem Ziel).
@@ -33,7 +33,7 @@ var SUCHE=root.location&&root.location.search||'';if(/[?&]sf5=0\b/.test(SUCHE))r
 var VOR=root.L4PLAN&&root.L4PLAN.PLAETZE.bankVor||14,MASS=L4.MASS,TEMPO=46,SCHRITT=4.2,BW=36,BH=96,SITZ=17,LB={CW:68,CH:92,AX:34,AY:86};
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var jetzt=function(){return root.performance.now()};
-var UG0=!/[?&](ug|ug0)=0\b/.test(SUCHE),MB=1048576,GR={ganz:45*MB,grund:31*MB,uebung:44,frei:8,ruhe:20000};
+var UG0=!/[?&](ug|ug0)=0\b/.test(SUCHE),SPR3C=!/[?&]spr(3c)?=0(?![0-9])/.test(SUCHE),MB=1048576,GR={ganz:45*MB,grund:31*MB,uebung:44,frei:8,ruhe:20000};
 var HIER={schlafen:'is asleep. Allegedly.',medicus:'is with the Medicus. Pray for the Medicus.',keller:'is training in the cellar.',sparren:'is sparring in the yard.',
  schmied:'is watching the smith. Taking notes on what not to touch.',sitzen:'is sitting on a bench, saving his strength for something.',olive:'is loitering under the olive tree.',
  reden:'is chatting. Morale is a rumour.',schlendern:'is strolling about, as if he had somewhere to be.',malen:'is at his easel by the market. Do not look at it yet.'};
@@ -76,7 +76,14 @@ function neueFigur(id,e){var f={id:id,name:e.name||('Gladiator '+id),z:e.z,x:0,y
    if(b&&c>=b.n){var u=UE.get(f.id);if(u&&u.b&&u.u==='sparren'){b=u.b;c-=12}else c=8}      // UG0: Sparren hat einen eigenen Streifen
    if(b&&b.bild)malen(g,b,c,f.row,x,y);else g.drawImage(ERSATZ,x-8,y-49)},
   tippen:function(){karte(f)}};
+ if(SPR3C)Object.defineProperty(f.fig,'kopf',{get:function(){return scheitel(f)+(f.lift||0)-(f.bob||0)}});      // Kopfhöhe über fig.fy, für die Sprechblase
  return f}
+// SPR3c: Scheitel über dem Fuß, einmal je Bildstreifen und Haltung (stehen, sitzen, sparren) aus dem Bild gelesen: Die Gladiatoren sind 140 bis 215 cm groß, L4.MASS träfe nur den mittleren
+var SM=null;function scheitel(f){var b=f.b,c=f.col,h=c===9?9:c>11?12:8,u=h===12&&UE.get(f.id);if(b&&c>=b.n)if(u&&u.b&&u.u==='sparren'){b=u.b;c=0}else c=h=8;else c=h;if(!b||!b.bild)return 47;
+ if(b.smBild!==b.bild){b.smBild=b.bild;b.sm={}}if(b.sm[h])return b.sm[h];var y=0,x,n,k=b.k||1,w=Math.max(3,Math.round(7/k)),r=0;
+ try{if(!SM)SM=L4._leinwand(LB.CW,LB.CH);SM.width=w*2;SM.height=b.ch;var g=SM.getContext('2d',{willReadFrequently:true});g.drawImage(b.bild,c*b.cw+Math.round(b.ax)-w,0,w*2,b.ch,0,0,w*2,b.ch);var d=g.getImageData(0,0,w*2,b.ch).data;
+  for(;y<b.ch&&!r;y++){for(n=0,x=0;x<w*2;x++)if(d[(y*w*2+x)*4+3]>120)n++;if(n>=3)r=(b.ay-y)*k}}catch(e){}
+ return b.sm[h]=r>24&&r<72?Math.round(r):MASS}
 function malen(g,b,c,r,x,y){var k=b.k||1;g.drawImage(b.bild,c*b.cw,r*b.ch,b.cw,b.ch,x-b.ax*k,y-b.ay*k,b.cw*k,b.ch*k)}
 // Ein- und Ausblenden ohne L4.figur/L4.entferne (die malen das ganze Feld neu): die Figur bleibt angemeldet und wird nur weit außerhalb geparkt, dort zeichnet der Kern nichts
 function zeigen(f,an){if(!f.an){f.an=true;f.fig.x=f.fig.y=f.fig.fy=-9999;L4.figur(f.fig)}f.will=an;an=an&&!f.zuviel;if(an===f.sicht)return;f.sicht=an;
@@ -195,7 +202,7 @@ var gespr=new Map(),BL=[];
 var NBL=6;
 function blasenAnlegen(){for(var i=0;i<NBL;i++)(function(i){var B={i:i,c:L4._leinwand(320,96),rect:{x:0,y:0,w:10,h:10},start:-1,ende:-1};BL.push(B);
  L4.leben({id:'sf5-blase-'+i,rect:B.rect,fps:4,ebene:'oben',male:function(g,tq){if(tq>=B.start&&tq<B.ende)g.drawImage(B.c,0,0,B.w2,B.h2,B.rect.x,B.rect.y,B.rect.w,B.rect.h)}})})(i)}
-function blase(f,text,t,dauer){var B=null;for(var i=0;i<BL.length;i++)if(BL[i].ende<=t-.6){B=BL[i];break}if(!B)return false;
+function blase(f,text,t,dauer){var B=null;if(!BL.length)blasenAnlegen();for(var i=0;i<BL.length;i++)if(BL[i].ende<=t-.6){B=BL[i];break}if(!B)return false;
  var NB=root.L4TIPPEN&&L4TIPPEN.blasen?L4TIPPEN.blasen():[];if(NB.some(function(b){var r=b.rect;return b.neu&&f.x+78>r.x&&f.x-78<r.x+r.w&&f.fy-MASS-6>r.y&&f.fy-MASS-52<r.y+r.h}))return false;      // SPR3b: nicht unter eine neue Blase, gleich noch einmal
  var g=B.c.getContext('2d'),S=2;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,B.c.width,B.c.height);g.font=(9*S)+'px "AT3 Text",monospace';
  var w=text.split(' '),zl=[''],mx=0;for(var k=0;k<w.length;k++){var v=zl[zl.length-1]?zl[zl.length-1]+' '+w[k]:w[k];if(g.measureText(v).width>140*S&&zl[zl.length-1])zl.push(w[k]);else zl[zl.length-1]=v}
@@ -219,12 +226,22 @@ function topfGS(){if(root.L4GESPRAECHE)return root.L4GESPRAECHE;if(!ALT){var A=S
  nimm:function(seed,w,k){return A[(streu(seed,7,Math.floor(k/A.length))+k)%A.length]}}}return ALT}
 function naechstes(seed,G){var GS=topfGS(),w=G.wo&&G.wo!=='alle'&&!(G.k&1)&&GS.topf(G.wo).length?G.wo:'alle',c=zaehl[w]|0;zaehl[w]=c+1;G.k++;G.pool=w;return GS.nimm(seed,w,c)}
 function dauer(s){return Math.min(4.6,Math.max(2.6,1.8+s.length*.06))}
-function reden(t,seed){stempel++;
+// SPR3c (SPRECHBLASEN_FAHRPLAN.md): Die Paare reden mit L4BLASE (sprechblase.js), der Zipfel hängt an der Figur, auch wenn das Paar mitten im Satz auseinandergeht. Stehzeit = Erscheinen + Lesezeit, erst dann antwortet der andere.
+// War für einen Satz kein Platz (Blasen verdecken einander nie), wird er nachgeholt, nicht übersprungen: Sonst stünde die Pointe ohne ihre Vorlage da. Im Tutorial schweigen alle. Notausschalter ?spr3c=0, ?spr=0 (dann blase() oben)
+var RUFE=[],SATZ={};
+function sagNeu(f,s,ms){RUFE=RUFE.filter(function(h){return h.lebt});if(RUFE.length>=NBL)return null;var h=root.L4BLASE.sag('figur:'+f.fig.id,s,{ms:Math.max(ms,SATZ[s]||(SATZ[s]=root.L4BLASE.mass(s).dauer)),wo:L4,ruf:true,geduld:3000});if(h){h.wer=f;RUFE.push(h)}return h}
+function redet(G){return RUFE.some(function(h){return h.lebt&&(h.wer===G.a||h.wer===G.b)})}
+function imBild(f){var c=L4.kamera(),y=f.fy-MASS-c.y;return Math.abs(f.x-c.x)<c.cw/2/c.z&&Math.abs(y)<c.ch/2/c.z}
+function nachholen(G,t){var o=G.offen;if(!o)return;if(o.h.da){G.offen=null;G.vers=0;return}if(t<o.t+1.5)return;if(!imBild(o.f)){o.t=t-1;return}      // außerhalb des Bilds läuft das Gespräch einfach weiter
+ o.h.zu();G.offen=null;if(++G.vers>4){G.vers=0;G.g=null;G.next=t+7;return}G.g=o.g;G.z=o.z;G.next=t+.8}
+function reden(t,seed){var N=SPR3C&&root.L4BLASE,T=root.L4TUT;if(N&&T&&T.still&&T.still())return;stempel++;
  for(var i=0;i<FA.length;i++){var f=FA[i],l=f.l;if(!l||!l.gp||l.gs!==0||f.mode!=='da')continue;var p=F.get(l.gp);if(!p||p.mode!=='da'||!p.l||p.l.gp!==f.id||f.zuviel||p.zuviel)continue;
-  var k=l.gk+':'+(l.wo||''),G=gespr.get(k);if(!G){G={a:f,b:p,wo:l.wo||'alle',next:t+1+(streu(seed,f.id,l.slot)%30)/10,z:0,g:null,k:0,n:0};gespr.set(k,G)}
-  G.st=stempel;if(t<G.next)continue;if(!G.g){G.g=naechstes(seed,G);G.z=0}var s=G.g.z[G.z];if(!blase(G.z&1?G.b:G.a,s,t,dauer(s))){G.next=t+.5;continue}
+  var k=l.gk+':'+(l.wo||''),G=gespr.get(k);if(!G){G={a:f,b:p,wo:l.wo||'alle',next:t+1+(streu(seed,f.id,l.slot)%30)/10,z:0,g:null,k:0,n:0,vers:0,offen:null};gespr.set(k,G)}
+  G.st=stempel;if(N)nachholen(G,t);if(t<G.next||N&&redet(G))continue;      // SPR3c: erst ausreden lassen, auch wenn sich das Paar gerade erst wieder gefunden hat
+  if(!G.g){G.g=naechstes(seed,G);G.z=0}var s=G.g.z[G.z],w=G.z&1?G.b:G.a,d=dauer(s),h=N?sagNeu(w,s,d*1000):null;if(N&&h){G.offen={h:h,f:w,t:t,g:G.g,z:G.z};d=h.dauer/1000+.05}
+  if(N?!h:!blase(w,s,t,d)){G.next=t+.5;continue}
   G.letzt={t:t,text:s,wer:(G.z&1?G.b:G.a).id,pool:G.pool};
-  if(G.z+1<G.g.z.length){G.z++;G.next=t+dauer(s)+.2}else{G.n++;G.g=null;G.next=t+dauer(s)+7+(streu(seed,f.id,G.n)%80)/10}}
+  if(G.z+1<G.g.z.length){G.z++;G.next=t+d+.2}else{G.n++;G.g=null;G.next=t+d+7+(streu(seed,f.id,G.n)%80)/10}}
  if(gespr.size)gespr.forEach(function(G,k){if(G.st!==stempel)gespr.delete(k)})}
 
 // ── UG8 Andrang: wie viele sind zu sehen? ──
@@ -289,7 +306,7 @@ function update(ts){var t=ts/1000,t0=jetzt(),dt=Math.min(.1,Math.max(0,t-tLetzt)
  if(t-tReden>.25){tReden=t;reden(t,seed)}var d=jetzt()-t0;M.update=M.update*.95+d*.05;M.n=n;M.je=n?M.update/n:0}
 function schleife(ts){raf=0;if(!L4.laeuft||!L4.laeuft()){setTimeout(wecken,400);return}AND.bild('oben',ts/1000);try{update(ts)}catch(e){M.fehler=String(e&&e.stack||e).slice(0,400);M.fehlerZahl=(M.fehlerZahl|0)+1}raf=root.requestAnimationFrame(schleife)}
 function wecken(){if(raf)return;if(!root.L4PLAN||!L4.laeuft||!L4.laeuft()){setTimeout(wecken,400);return}if(!bereit)start();raf=root.requestAnimationFrame(schleife)}
-function start(){bereit=true;ERSATZ=ersatz();blasenAnlegen();tLetzt=-1e9;
+function start(){bereit=true;ERSATZ=ersatz();tLetzt=-1e9;
  if(!root.AT3GANG&&!D.getElementById('l4Gang')){var s=D.createElement('script');s.id='l4Gang';s.src=BASIS+'../gang.js'+(V?'?v='+V:'');D.head.appendChild(s)}}
 setTimeout(wecken,0);
 
@@ -322,6 +339,6 @@ root.L4LEUTE={mess:M,LB:LB,SPRUCH:SPRUCH,
  uebung:uebung,uebungFrei:uebungFrei,male:malen,speicher:speicher,GRENZE:GR,ug0:UG0,
  nahe:function(ids){var ix={},q=quelle();(ids||[]).forEach(function(id,i){ix[id]=i});NAH={ix:ix,t:jetzt()};if(q&&UG0)laden(q)},
  gespraeche:function(){var a=[];gespr.forEach(function(G,k){a.push({paar:k,a:G.a.id,b:G.b.id,wo:G.wo,pool:G.pool,zeile:G.z,n:G.n,letzt:G.letzt||null})});return{paare:a,zaehl:JSON.parse(JSON.stringify(zaehl)),quelle:root.L4GESPRAECHE?'gespraeche.js':'alt'}},
- blasen:function(){return BL.map(function(B){return{x:B.rect.x,y:B.rect.y,w:B.rect.w,h:B.rect.h,start:B.start,ende:B.ende}})},redend:function(){var a=[];for(var i=0;i<BL.length;i++)if(BL[i].ende>uhrT&&BL[i].start<=uhrT+.1)a.push(BL[i].rect);return a}};      // redend: SPR3b
+ blasen:function(){return BL.map(function(B){return{x:B.rect.x,y:B.rect.y,w:B.rect.w,h:B.rect.h,start:B.start,ende:B.ende}})},rufe:function(){return RUFE.filter(function(h){return h.lebt})},redend:function(){var a=[];for(var i=0;i<BL.length;i++)if(BL[i].ende>uhrT&&BL[i].start<=uhrT+.1)a.push(BL[i].rect);return a}};      // redend: SPR3b
 if(!root.L4AUSZUG&&!/[?&]sl9=0(?![0-9])/.test(SUCHE)){var s9=D.createElement('script');s9.src=BASIS+'auszug.js'+(V?'?v='+V:'');D.head.appendChild(s9)}      // SL9
 })(typeof self!=='undefined'?self:this);

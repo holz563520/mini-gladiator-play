@@ -10,6 +10,7 @@
 //  Rüstung zählt seit TR6 mit (Schutz aller Teile zusammen, gleiche Rechnung wie itemStats in 1.0), weil sie seit „Rüstung schützt“ (ruestregel.js) wirklich hilft. Ein Schild änderte die Siegquote in keiner Messung nachweisbar.
 // ACHTUNG: Die Schwellen gelten für die STUFEN aus arenastufe.js in EICHUNG. Ändert sich dort etwas, neu einmessen (tools/at3-aw1-messen.cjs, tools/at3-tr6-messen.cjs, tools/at3-aw1-anpassen.py); tests/at3-aw1.cjs schlägt dann an.
 //  AP8b: schaetze(eigene, stufe, regel) mit Hausregel (hausregel.js): gerechnet wird mit der Ausrüstung nach der Regel und den dort eingemessenen Schwellen. Ohne regel ist alles wie vorher.
+//  P3: vierter Wert kauf = Angebot aus kampfkauf.js: die Schwelle sinkt um den dort eingemessenen Wert (hub). Ohne kauf ist alles wie vorher.
 // Reine Rechnung ohne Zufall, ohne Bildschirm, ohne Spielstand; rechnet nur auf Anfrage. Noch von niemandem geladen (kommt mit AW2). Notausschalter ?aw=0.
 (function(root){
 'use strict';
@@ -57,14 +58,15 @@ function staerke(g){var W=GEWICHT,B=g.body,e=g.enemyGear||{},st=Math.max(1,mitte
 function daten(x){return x&&x.g&&typeof x.g==='object'?x.g:x}
 function kennt(x){if(!x.g)return true;if(x.u)return false;var A=root.AT3ASSESS;return !(A&&A.bekannt&&x.id!=null&&!A.bekannt(x.id,'kampfwert'))}
 function reihe(p){for(var i=0;i<REIHEN.length;i++)if(p>=REIHEN[i][0])return REIHEN[i];return REIHEN[4]}
-function schaetze(eigene,stufe,regel){if(regel)return mitRegel(eigene,stufe,regel);var n=Array.isArray(eigene)?eigene.length:0,s=0,i,x,g;if(AUS||n<1||n>3||SCHWELLE[stufe]==null)return{unbekannt:1};
+function hub(kauf,stufe,regel){var K=kauf?root.AT3KAMPFKAUF||(typeof module!=='undefined'&&module.exports?require('./kampfkauf.js'):null):null;return K?K.hub(kauf,stufe,regel):0}      // P3
+function schaetze(eigene,stufe,regel,kauf){if(regel)return mitRegel(eigene,stufe,regel,kauf);var n=Array.isArray(eigene)?eigene.length:0,s=0,i,x,g;if(AUS||n<1||n>3||SCHWELLE[stufe]==null)return{unbekannt:1};
  for(i=0;i<n;i++){x=eigene[i];g=daten(x);if(!g||!g.stats||!g.body||g.dead||!kennt(x))return{unbekannt:1};s+=staerke(g)}
- var z=STEIL[n]*(s/n-SCHWELLE[stufe]),p=1/(1+Math.exp(-z)),r=reihe(p);
+ var z=STEIL[n]*(s/n-SCHWELLE[stufe]+hub(kauf,stufe)),p=1/(1+Math.exp(-z)),r=reihe(p);
  return{sieg:p,tod:TOD[0]/(1+Math.exp(TOD[1]*(z-TOD[2]-(n>1?TOD[3]:0)))),wort:r[2],skulls:r[1]}}
 
 // AP8b: todesgefahr (tod) ist mit Regel nicht eingemessen und fehlt darum
-function mitRegel(eigene,stufe,regel){var H=root.AT3HAUSREGEL||(typeof module!=='undefined'&&module.exports?require('./hausregel.js'):null),c=schaetze(eigene,stufe),S=H&&H.SCHWELLEN[regel],n,s=0,p,r;if(c.unbekannt||!S||S[stufe]==null)return{unbekannt:1};n=eigene.length;
- eigene.forEach(function(x){s+=staerke(H.anlegen(JSON.parse(JSON.stringify(daten(x))),regel,stufe,'x'))});p=1/(1+Math.exp(-STEIL[n]*(H.STEIL[regel]||1)*(s/n-S[stufe])));r=reihe(p);return{sieg:p,wort:r[2],skulls:r[1]}}
+function mitRegel(eigene,stufe,regel,kauf){var H=root.AT3HAUSREGEL||(typeof module!=='undefined'&&module.exports?require('./hausregel.js'):null),c=schaetze(eigene,stufe),S=H&&H.SCHWELLEN[regel],n,s=0,p,r;if(c.unbekannt||!S||S[stufe]==null)return{unbekannt:1};n=eigene.length;
+ eigene.forEach(function(x){s+=staerke(H.anlegen(JSON.parse(JSON.stringify(daten(x))),regel,stufe,'x'))});p=1/(1+Math.exp(-STEIL[n]*(H.STEIL[regel]||1)*(s/n-S[stufe]+hub(kauf,stufe,regel))));r=reihe(p);return{sieg:p,wort:r[2],skulls:r[1]}}
 
 var P={schaetze:schaetze,SCHWELLE:SCHWELLE,staerke:staerke,schutz:schutz,reihe:reihe,REIHEN:REIHEN,WORT_UNBEKANNT:WORT_UNBEKANNT,EICHUNG:EICHUNG,aus:function(v){if(v!=null)AUS=!!v;P.AUS=AUS;return AUS}};
 P.AUS=AUS;

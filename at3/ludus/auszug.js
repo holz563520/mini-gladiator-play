@@ -43,7 +43,8 @@ var TX={
 var TUN={sammeln:'is waiting outside the gate for the others. Nobody is in a hurry.',raus:'is off to see the world. The world has been warned.',heim:'is back from the world. Some of him, anyway.',medicus:'is limping to the Medicus. Don’t point.',
  schieben:'is pushing the loot. He was promised the light end.',karren:'is hauling loot to the warehouse. The owner no longer needs it.',tier:'is walking his new friend to the Beastrium. The friend picked the pace.',neu:'is being shown to his bunk. He did not book.'};
 var zn=0;function spruch(a){var L=TX[a];return L[(zn++*7+Math.floor(jetzt()))%L.length]}
-function sage(x,y,s){if(!s||!L4.zeige||!L4.laeuft())return;L4.zeige({x:Math.round(x),y:Math.round(y-MASS-10)},s,{ms:3000});M.sprueche++}
+function sage(x,y,s,wer){if(!s||!L4.zeige||!L4.laeuft())return;L4.zeige({x:Math.round(x),y:Math.round(y-MASS-10)},s,{ms:3000,wer:wer});M.sprueche++}
+function mund(e){return L4.sprecher?L4.sprecher('figur:'+e.figId):undefined}      // SPR3c: der Zipfel geht mit
 
 // ── Zustand ──
 var W={},WN=0,ST=0,GR=[],Z={},WEGZ={},bekannt={},erst=true,altG=null,altMeld=null;
@@ -93,7 +94,7 @@ function strasseFrei(P){var N=root.L4NPC,m=N&&N.modus?N.modus():'',C=root.AT3KUN
  if(!C||!C.wegFrei||!C.andere||!A||!A.pfad)return true;try{return C.wegFrei(A.pfad(P),0,C.andere(null))}catch(e){return true}}
 function rausSchritt(g,L,t){var da=g.ids.filter(function(id){return W[id]});g.ids=da;if(!da.length)return true;
  if(g.phase==='sammeln'){var voll=da.every(function(id){var e=L[id];return !e||e.mode==='da'});if(!voll&&t-g.t<SAMMELN)return false;
-  var e=L[da[0]];if(e&&e.sicht)sage(e.x,e.fy,spruch(g.art==='foreign-arena'?'arena':g.art==='search-wilds'?'wild':'los'));g.phase='raus';g.naechst=t+2.4;g.warte=0;return false}
+  var e=L[da[0]];if(e&&e.sicht)sage(e.x,e.fy,spruch(g.art==='foreign-arena'?'arena':g.art==='search-wilds'?'wild':'los'),mund(e));g.phase='raus';g.naechst=t+2.4;g.warte=0;return false}
  if(t<g.naechst)return false;var id=da.filter(function(i){return W[i].z==='sammeln'})[0];
  if(id==null)return da.every(function(i){var q=L[i];return !q||q.mode==='drinnen'});
  var p=W[id].platz;if(!strasseFrei([p,[X0-4,1592],[X0-4,Y0]])&&g.warte<STAU){g.warte+=.5;return false}
@@ -104,7 +105,7 @@ function heimkehr(d){var G=glad();if(!G||!G.per)return;var z=zugVon(d.q),erg=d.b
  if(d.art==='dog-hatz'){if(z&&z.hunde&&sichtbar())meute(z.hunde,false,d.q);return}
  var tote=erg&&erg.tote?erg.tote.length:0,fang=d.art==='search-wilds'&&d.beute&&d.beute.fang||[];if(fang.length){tote=(d.beute.tote||[]).length;fang=fang.filter(function(f){return f.wo!=='rabies'})}
  var unter=ids.filter(function(id){return W[id]&&(W[id].z==='sammeln'||W[id].geht&&(leute()[id]||{}).mode!=='drinnen')});      // noch gar nicht fort: umdrehen
- if(unter.length){var e=leute()[unter[0]];if(e&&e.sicht)sage(e.x,e.fy,spruch('abbruch'));unter.forEach(frei);ids=ids.filter(function(id){return unter.indexOf(id)<0});if(!ids.length)return}
+ if(unter.length){var e=leute()[unter[0]];if(e&&e.sicht)sage(e.x,e.fy,spruch('abbruch'),mund(e));unter.forEach(frei);ids=ids.filter(function(id){return unter.indexOf(id)<0});if(!ids.length)return}
  if(!sichtbar()){ids.forEach(frei);return}
  if(!ids.length){if(tote||d.ids&&!d.ids.length)sage(X0,1400,spruch('keiner'));return}
  M.heim++;var beute=z&&z.beute||0,g={phase:'heim',ids:ids,t:t,naechst:t+.4,warte:0,rein:[],gesagt:false};
@@ -125,7 +126,7 @@ function heimSchritt(g,L,t){var G=glad(),id;
   else{g.warte=0;g.naechst=t+(draussen.length===2&&(g.zieht||g.fuehrt)?ABSTAND*2:ABSTAND);var ziel=id===g.zieht?'warehouse':id===g.fuehrt?'beastrium':id===g.neu?'barracks':verletzt(G&&G.per[id])?'medicus':null;
    g.rein.push(id);if(ziel)setze(id,'heim',{ziel:ziel,was:id===g.zieht?'karren':id===g.fuehrt?'tier':id===g.neu?'neu':ziel});else frei(id);
    if(id===g.zieht&&g.schiebt!=null&&W[g.schiebt]&&C&&C.r){g.rein.push(g.schiebt);setze(g.schiebt,'heim',{ziel:'warehouse',was:'schieben'})}}}
- if(!g.gesagt)for(var i=0;i<g.rein.length;i++){var e=L[g.rein[i]];if(e&&e.sicht&&e.fy<1560){g.gesagt=true;sage(e.x,e.fy-24,spruch(g.spruch));break}}
+ if(!g.gesagt)for(var i=0;i<g.rein.length;i++){var e=L[g.rein[i]];if(e&&e.sicht&&e.fy<1560){g.gesagt=true;sage(e.x,e.fy-24,spruch(g.spruch),mund(e));break}}
  g.rein.forEach(function(i){var w=W[i],q=L[i];if(w&&w.z==='heim'&&(!q||q.mode==='drinnen'&&t-w.t>3||t-w.t>FERN)){if(!w.da)w.da=t;if(t-w.da>(w.ziel==='medicus'?30:4))frei(i)}});
  return !draussen.length&&(g.gesagt||t-g.t>90)&&!g.rein.some(function(i){return W[i]&&W[i].z==='heim'})}
 
@@ -327,7 +328,7 @@ function leine(id,fang,z){var L=z&&z.ladung||[];fang.forEach(function(f,i){var e
   tierNeu(a,{an:null,mann:id,hinter:46+i*52,spur:[],seed:(f.id||1)%4294967296,stufe:e.stufe,sorte:e.sorte||(e.klasse==='wolf'?'wolf':a==='hund'?'molosser':null)})})}
 function tierSchritt(q,dt){var f=q.fig,ox=q.x,i;
  if(q.pf){q.d+=q.v*dt;if(q.d>=q.pf.len||jetzt()-q.t>FERN){tierWeg(q);return}if(q.d<=0)return;i=1;while(i<q.pf.l.length-1&&q.pf.l[i]<q.d)i++;var a=q.pf.P[i-1],b=q.pf.P[i],s=q.pf.l[i]-q.pf.l[i-1]||1,u=(q.d-q.pf.l[i-1])/s,dx=(b.x-a.x)/s,dy=(b.y-a.y)/s,e=Math.min(1,q.d/30,(q.pf.len-q.d)/30);
-  q.x=a.x+(b.x-a.x)*u-dy*q.quer*e;q.y=a.y+(b.y-a.y)*u+dx*q.quer*e;if(dx>.2)q.dir=0;else if(dx<-.2)q.dir=1;if(q.spruch&&q.y<1500&&dy<0){sage(q.x,q.y,spruch(q.spruch));q.spruch=null}}
+  q.x=a.x+(b.x-a.x)*u-dy*q.quer*e;q.y=a.y+(b.y-a.y)*u+dx*q.quer*e;if(dx>.2)q.dir=0;else if(dx<-.2)q.dir=1;if(q.spruch&&q.y<1500&&dy<0){sage(q.x,q.y,spruch(q.spruch),L4.sprecher&&L4.sprecher(q,function(){return{x:q.fig.x,y:q.fig.y-HALS[q.a][1]-16}}));q.spruch=null}}
  else{var m=figur(q.mann);if(!m){f.x=f.y=f.fy=-9999;q.an=null;if(q.war&&(!W[q.mann]||W[q.mann].da))tierWeg(q);return}q.an=m;q.war=true;var S=q.spur,n=S.length;if(!n||Math.hypot(S[n-1][0]-m.x,S[n-1][1]-m.fy)>=2)S.push([m.x,m.fy]);
   var rest=q.hinter,x=m.x,y=m.fy;for(i=S.length-1;i>=0;i--){var l=Math.hypot(S[i][0]-x,S[i][1]-y);if(l>=rest){x+=(S[i][0]-x)*rest/l;y+=(S[i][1]-y)*rest/l;rest=0;break}rest-=l;x=S[i][0];y=S[i][1]}if(i>4)S.splice(0,i-3);
   if(rest>0)y+=rest;var g=Math.hypot(x-(q.x||x),y-(q.y||y));q.d+=g;q.x=x;q.y=y;if(m.x-x>8)q.dir=0;else if(m.x-x<-8)q.dir=1;

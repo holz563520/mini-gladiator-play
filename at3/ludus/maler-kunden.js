@@ -56,7 +56,7 @@ root.fetch(BASIS+'../sprache/maler-en.json'+(VS?'?v='+VS:'')).then(function(r){i
 
 // ── Sprechblasen ── je Staffelei immer nur eine
 function sage(p,wer,text,sek){if(p.bl){L4.zeige(p.bl,null);p.bl=null}if(!text||!L4.zeige)return;var o=ORT[p.i],m=MA(),l=m&&m.lage(p.i),s=p.s,a;
- if(wer==='kunde'){if(!s||!s.fig)return;a={x:Math.round(s.x),y:Math.round(s.fy-MASS-8)};L4.zeige(a,text,{ms:sek*1000,breit:112,bei:s.st==='geht'?.5:o.bk})}
+ if(wer==='kunde'){if(!s||!s.fig)return;a={x:Math.round(s.x),y:Math.round(s.fy-MASS-8)};L4.zeige(a,text,{ms:sek*1000,breit:112,bei:s.st==='geht'?.5:o.bk,wer:L4.sprecher&&L4.sprecher(s,function(){return s.fig?{x:s.x,y:s.fy-MASS-8}:null})})}
  else{if(!l||!l.bereit||l.heim)return;a={x:Math.round(l.x),y:Math.round(l.y-MASS-12-l.kiste)};L4.zeige(a,text,{ms:sek*1000,breit:112,bei:o.bm})}
  p.bl=a;M.zeilen++;VERLAUF.push({nr:s?s.b.nr:0,platz:p.i,wer:wer,text:text});if(VERLAUF.length>300)VERLAUF.shift()}
 function still(p){if(p.bl){L4.zeige(p.bl,null);p.bl=null}}

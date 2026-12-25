@@ -217,7 +217,8 @@ function ruebenSchritt(dt){RUEB.forEach(function(r){if(!r.an)return;r.vy+=220*dt
 
 // ── Sprüche ──
 var zuletzt={},REDE=0,BLASE=null;function spruch(k){var A=TX&&TX[k];return A&&A.length?M.stapel(zuletzt,k,A,zf):''}
-function sage(q,k,ms,vor){var s=spruch(k);if(!s||!L4.zeige||!q||q.aus||UHR<REDE&&!vor)return false;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(q.x),y:Math.round(q.y-q.auf-L4.MASS-(q.halt&&q.pose==='tragen'?30:9))};ms=ms||2400;L4.zeige(BLASE,s,{ms:ms});REDE=UHR+ms/1000+.4;return true}
+function mund(q){return L4.sprecher?L4.sprecher(q.wer||q,function(){return q.aus?null:{x:q.x,y:q.y-(q.auf||0)-L4.MASS-(q.halt&&q.pose==='tragen'?30:9)}}):undefined}      // SPR3c: der Zipfel geht mit
+function sage(q,k,ms,vor){var s=spruch(k);if(!s||!L4.zeige||!q||q.aus||UHR<REDE&&!vor)return false;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(q.x),y:Math.round(q.y-q.auf-L4.MASS-(q.halt&&q.pose==='tragen'?30:9))};ms=ms||2400;L4.zeige(BLASE,s,{ms:ms,wer:mund(q)});REDE=UHR+ms/1000+.4;return true}
 function t(k,p){var s=TX&&TX[k];if(s==null)return k;return String(s).replace(/\{(\w+)\}/g,function(m,n){return p&&p[n]!=null?p[n]:m})}
 
 // ── Vorausschau: Wo ist jeder in t Sekunden? (Feldpunkte, halbe Breiten beider zusammen) ──
@@ -362,7 +363,7 @@ function knechteSchritt(dt){if(!KN.an)return;var L3=M.leute(),A=[L3[1],L3[2]],zu
  A.forEach(function(p,i){if(!p.fig)return;var zx=zurueck?p.x0:KPL[i][0],zy=zurueck?KPL0[i]:KPL[i][1],dx=zx-p.x,dy=zy-p.fig.fy0,l;if(p.fig.fy0==null)p.fig.fy0=p.fig.fy;dy=zy-p.fig.fy0;l=Math.hypot(dx,dy);p.weg=(p.weg||0);
   if(l>1.2){var s=Math.min(l,56*dt);p.x+=dx/l*s;p.fig.fy0+=dy/l*s;p.weg+=s;p.pose='gehen';if(Math.abs(dx)>2)p.dir=dx<0?1:0;fertig=false}else{p.pose=(UHR*.4+i*.5)%2<.8?'umschauen':'stehen';p.t+=dt;p.dir=KPL[i][2]}p.fig.y=p.fig.fy=Math.round(p.fig.fy0)});
  if(zurueck&&fertig){KN.an=false;KNR=0;A.forEach(function(p){if(p.fig)p.fig.y=p.fig.fy=p.fy});M.muster.still=false;M.musterAnfang()}
- else if(!zurueck&&fertig&&KN.t>KN.gesagt&&UHR>REDE){KN.gesagt=KN.t+9+zf()*8;var w=zf()<.5?0:1;if(A[w].fig)sage({x:A[w].x,y:A[w].fig.fy,auf:0},'zuschauer',2400)}}
+ else if(!zurueck&&fertig&&KN.t>KN.gesagt&&UHR>REDE){KN.gesagt=KN.t+9+zf()*8;var w=zf()<.5?0:1;if(A[w].fig)sage({get x(){return A[w].fig?A[w].x:-9999},get y(){return A[w].fig?A[w].fig.fy:0},auf:0,wer:A[w].fig},'zuschauer',2400)}}
 var KPL0=[M.karren[2].y+1,M.karren[2].y+1];
 
 // ── Aufbau ──
@@ -462,6 +463,6 @@ if(D.head&&!D.getElementById('mv5Css')){var cs=D.createElement('style');cs.id='m
 
 function mannNeu(id,fid,tip){var m=mannHolen(id,true),q={id:id,m:m,nr:0,x:-999,y:-999,dir:0,rueck:false,pose:'stehen',b:0,weg:0,halt:null,auf:0,pf:null,d:0,fig:null,aus:false,vor:0};
  q.fig=L4.figur({id:fid,art:'karren',x:-999,y:-999,fy:-999,bw:36,bh:100,tw:13,th:54,unten:6,male:function(g){mannMalen(g,q)},tippen:tip||function(){}});return q}
-root.L4KARREN=Object.assign(GEO,{wirf:function(x,y,n,a,d){wirf(x,y,n,a,d)},leutchen:{neu:mannNeu,setze:setzeMann,weg:weg,streifen:function(q,u,r){return streifen(q.m,u,r)},bereit:function(q){return !!q.m.grund||q.m.fehlt},sage:function(q,s,ms){if(!L4.zeige||!q||q.aus)return;L4.zeige({x:Math.round(q.x),y:Math.round(q.y-L4.MASS-9)},s,{ms:ms||2400})}},mitKunden:function(){return mitKunden(null)},stoss:stoss,gasseFrei:function(hin){return ZUG.every(function(o){return !rollt(o)||(o.ph==='fort')===hin})},rollt:function(nr){return rollt(ZUG[nr-1])},stempel:function(){return STEMPEL},imWeg:imWeg,mess:E,zug:function(){return ZUG},schritt:schritt,hat:function(id){return ZUG.some(function(Z){return Z.leute.some(function(q){return q.id===id})})},andere:function(){return andere(null).map(function(o){o.mv5=1;return o})},oeffne:oeffne,wahl:function(){return WAHL},texte:function(){return TX},
+root.L4KARREN=Object.assign(GEO,{wirf:function(x,y,n,a,d){wirf(x,y,n,a,d)},leutchen:{neu:mannNeu,setze:setzeMann,weg:weg,streifen:function(q,u,r){return streifen(q.m,u,r)},bereit:function(q){return !!q.m.grund||q.m.fehlt},sage:function(q,s,ms){if(!L4.zeige||!q||q.aus)return;L4.zeige({x:Math.round(q.x),y:Math.round(q.y-L4.MASS-9)},s,{ms:ms||2400,wer:mund(q)})}},mitKunden:function(){return mitKunden(null)},stoss:stoss,gasseFrei:function(hin){return ZUG.every(function(o){return !rollt(o)||(o.ph==='fort')===hin})},rollt:function(nr){return rollt(ZUG[nr-1])},stempel:function(){return STEMPEL},imWeg:imWeg,mess:E,zug:function(){return ZUG},schritt:schritt,hat:function(id){return ZUG.some(function(Z){return Z.leute.some(function(q){return q.id===id})})},andere:function(){return andere(null).map(function(o){o.mv5=1;return o})},oeffne:oeffne,wahl:function(){return WAHL},texte:function(){return TX},
  pause:function(an){PAUSE=!!an;if(!an){LETZT=0;planenBild()}},probe:function(k){PROBE=k;FRISCH=true;LEER=false;STAND=null;if(!k&&STEHT)neuAnfang()},frisch:function(){FRISCH=true},aufbauen:function(){L4.baue(bau,1/0);aufbauen();L4.baue(bau,1/0)},malKarren:malKarren,ware:ware,radMalen:radMalen,bau:bau,teile:function(){return TEIL.filter(function(q){return q.an}).length},leute:function(){var A=[];ZUG.forEach(function(Z){Z.leute.forEach(function(q){if(!q.aus)A.push(q)})});return A},uhr:function(){return UHR}});
 })(typeof self!=='undefined'?self:this);

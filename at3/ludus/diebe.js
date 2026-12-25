@@ -161,7 +161,7 @@ function kern(){var S=root.AT3SPIEL;return S&&S.kern?S.kern():null}
 function stunde(){if(PROBE&&PROBE.stunde!=null)return PROBE.stunde;var k=kern(),Z=k&&k.zustand;return Z?((Z.tick|0)%12000)/500:12}
 function tag(){var k=kern(),Z=k&&k.zustand;return Z?Math.floor((Z.tick|0)/12000):1}
 function imBild(p){var c=L4.kamera(),w=c.cw/2/c.z,h=c.ch/2/c.z;return Math.abs(p.x-c.x)<w+20&&Math.abs(p.y-30-c.y)<h+40}
-function sag(p,k,sofort){if(!TX||!L4.zeige||!sofort&&(UHR-sagT<9||!imBild(p)))return false;var f=p.fig;if(!p.sicht)return false;sagT=UHR;return L4.zeige({x:f.x,y:f.y-(f._td3?56:MASS+14)},L4MARKT.stapel(STAPEL,k,TX[k],zf),{ms:2600,breit:128})}
+function sag(p,k,sofort){if(!TX||!L4.zeige||!sofort&&(UHR-sagT<9||!imBild(p)))return false;var f=p.fig;if(!p.sicht)return false;sagT=UHR;return L4.zeige({x:f.x,y:f.y-(f._td3?56:MASS+14)},L4MARKT.stapel(STAPEL,k,TX[k],zf),{ms:2600,breit:128,wer:L4.sprecher&&L4.sprecher(p,function(){return p.sicht?{x:f.x,y:f.y-(f._td3?56:MASS+14)}:null})})}
 function geh(p,x,y,o){o=o||{};p.W=route(p.x,p.y,x,y);p.wi=0;p.da=false;p.gang=o.gang||'gehen';p.soll=o.soll||GEH*(p.tempo||1)*p.eile;p.streng=o.streng;p.fliegend=o.fliegend;p.nahe=o.nahe;p.fN=0;p.rMin=1e9;p.rT=p.rN=0;p.tL=0;p.fT=0;p.fx=p.x;p.fy=p.y}
 function* hin(p,x,y,o){geh(p,x,y,o);while(!p.da)yield 0}
 function tut(p,t){p.tut=t;p.tutT=UHR;if(M.log.length>400)M.log.shift();M.log.push([+UHR.toFixed(1),p.nr,t])}

@@ -253,7 +253,7 @@ function tuerSatz(){sag('t',1190,60,frisch(TX.besuch.tuer),2.4)}
 // Allein in der Schmiede
 function lehrling(){var S=schmiede(),l=S.lehrling&&S.lehrling();if(!l||K||!L4.zeige||!L4.laeuft())return;if(G.l1&&uhr>G.l1){G.l1=0;ruf(l,frisch(TX.lehrling.allein))}else if(G.l2&&uhr>G.l2){G.l2=uhr+20;ruf(l,frisch(TX.lehrling.allein))}
  if(!G.hin&&V.modus==='drin'&&G.u>.12){var n=N4();if(n)n.haus('valeria',false);V.modus='feld'}}
-function ruf(p,t){if(t)L4.zeige({x:p.x,y:p.fy-72},t,{ms:3600})}
+function ruf(p,t){if(t)L4.zeige({x:p.x,y:p.fy-72},t,{ms:3600,wer:L4.sprecher&&L4.sprecher(p,function(){return{x:p.x,y:p.fy-72}})})      /* SPR3c */}
 function fertig(){var S=schmiede(),f=G.f,h=L4.schmiede.heiz,l=S.lehrling();f.x=h.x;f.y=f.fy=h.y;f.lauf=0;S.daheim();if(!K&&L4.laeuft()&&L4.zeige){ruf(f,frisch(TX.besuch.zurueck));setTimeout(function(){if(!K&&L4.laeuft())ruf(l,frisch(TX.lehrling.erwischt))},2600)}
  if(V.modus==='drin'){var n=N4();if(n)n.haus('valeria',false,!L4.laeuft());V.modus='feld'}G=null;LETZTER=uhr;VASE_NEU=uhr+60}
 var VASE_NEU=0;

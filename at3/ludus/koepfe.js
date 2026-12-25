@@ -159,7 +159,7 @@ function caMalen(g){var MY=Math.round(CA.fig.fy);var b=CA.grund,c=CA.pose==='geh
  if(CA.pose==='kaemmt'&&b.hand&&b.hand[c]){var X=Math.round(CA.fig.x+b.hand[c][0]),Y=Math.round(MY+b.hand[c][1]);R(g,X+1,Y-7,4,13,O);R(g,X+2,Y-6,2,11,'#e0c07a');for(var j=0;j<6;j++)R(g,X+4,Y-6+j*2,3,1,'#b08c4a');R(g,X,Y-2,4,4,CALVUS.ap.skin);R(g,X,Y+1,4,1,CALVUS.ap.shade)}}
 var zuletzt={},REDE=0,BLASE=null;function spruch(k){var A=TX&&TX['calvus.'+k]||TX&&TX[k];return Array.isArray(A)?G0.stapel(zuletzt,k,A,zf):''}
 var WACH=false;function sichtbar(x){var c=L4.kamera();return WACH||c.z>.5&&Math.abs(x-c.x)<c.cw/2/c.z+40}
-function sage(f,s,ms,vor,bei){if(!s||!L4.zeige||!f||UHR<REDE&&!vor||!sichtbar(f.x))return;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(f.x),y:Math.round(f.fy-MASS-9)};L4.zeige(BLASE,s,bei!=null?{ms:ms,breit:134,bei:bei}:{ms:ms});REDE=UHR+ms/1000+.4}
+function sage(f,s,ms,vor,bei){if(!s||!L4.zeige||!f||UHR<REDE&&!vor||!sichtbar(f.x))return;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(f.x),y:Math.round(f.fy-MASS-9)};var mund=L4.sprecher&&L4.sprecher(f,function(){return{x:f.x,y:f.fy-MASS-9}});L4.zeige(BLASE,s,bei!=null?{ms:ms,breit:134,bei:bei,wer:mund}:{ms:ms,wer:mund});REDE=UHR+ms/1000+.4}
 function geheZu(ziel,dt){var dx=ziel-CA.x;if(Math.abs(dx)<.6){CA.x=ziel;return true}var v=Math.min(Math.abs(dx),44*dt);CA.pose='gehen';CA.dir=dx<0?1:0;CA.x+=dx<0?-v:v;CA.weg+=v;return false}
 function calvusSchritt(dt){CA.t-=dt;CA.uh+=dt;if(!CA.fig)return;if(G0.leben.lehen.calvus){CA.z='laden';CA.t=Math.max(CA.t,2);CA.slot=-1;caStelle();return}if(KF.st==='kommt'||KF.st==='zahlt'){CA.z='kunde';CA.slot=-1;
    if(geheZu(Math.min(LX1-8,KF.platz+47),dt)){CA.dir=1;CA.da=true;var c=KF.st==='zahlt'?handelGeste():null;CA.pose=c==null?'stehen':'geste';CA.gc=c||0}else CA.da=false;caStelle();return}
@@ -194,7 +194,7 @@ function kaeuferSchritt(dt){var F=root.AT3FEILSCHSZENE,q=KF;if(!SOLD)return;if(q
  if(q.st==='kommt'||q.st==='geht'){if(root.L4KARREN&&q.fy>1780&&(q.halt||0)<20&&L4KARREN.imWeg(q.fy,root.AT3KUNDEN.auf(q.pf,q.d+1).y-q.fy)){q.halt=(q.halt||0)+dt;q.col=8;return}q.d+=46*dt;var a=root.AT3KUNDEN.auf(q.pf,q.d);if(Math.abs(a.dx)>.5)q.dir=a.dx<0?1:0;q.x=a.x;q.fy=a.y;q.col=Math.floor(q.d/4.2)&7;
   if(q.d>=q.pf.len){q.col=8;q.dir=0;if(q.st==='geht'){verkaufFertig();return}q.st='zahlt';q.t=0;sage(CA.fig,spruch('kunde'),2200)}stelle();return}
  if(q.st==='zahlt'){var P=F?F.plan(q.k):null;if(!q.fda){if(CA.da&&(q.w=(q.w||0)+dt)>1.6){q.fda=true;q.t=0;q.w=0}return}q.t+=dt*(F?F.eile(uhr().tempo):1);if(!P){q.hat=true;weg();return}
-  var z=F.zeileBei(P,q.t),X=feilschTexte();if(q.t<P.ende&&q.fz!==z.i&&X){q.fz=z.i;var s=F.text(q.k,z,X);REDE=0;if(s)sage(z.wer==='kunde'?{x:q.x,fy:q.fy}:CA.fig,s,(z.dauer-(q.t-z.von))*1000+250,true,z.wer==='kunde'?.82:.2)}
+  var z=F.zeileBei(P,q.t),X=feilschTexte();if(q.t<P.ende&&q.fz!==z.i&&X){q.fz=z.i;var s=F.text(q.k,z,X);REDE=0;if(s)sage(z.wer==='kunde'?q:CA.fig,s,(z.dauer-(q.t-z.von))*1000+250,true,z.wer==='kunde'?.82:.2)}
   if(!q.hat&&P.greif!=null&&q.t>=P.greif){q.hat=true;goldFlug();H[SOLD.platz].v=0}if(q.t>=P.ende){if(P.danach&&X&&X[P.danach]){var A=X[P.danach];q.nach={t:UHR+1.6,s:A[P.nr%A.length]}}weg()}}}
 function weg(){var q=KF;q.pf=pfadVon([[q.platz,1574],[q.platz,1604],[868,1604],[762,1640],[760,2034]]);q.d=0;q.st='geht';SOLD.weg=true;var s=SOLD;STAND=STAND.filter(function(k){return k!==s.kopf});LEINE[s.platz]=null;setze(STAND)}
 function stelle(){var f=KF.fig;if(f){f.x=Math.round(KF.x);f.y=f.fy=Math.round(KF.fy)}if(KF.nach&&UHR>KF.nach.t){sage(CA.fig,KF.nach.s,2800,true);KF.nach=null}}

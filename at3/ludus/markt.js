@@ -307,7 +307,7 @@ var LAPPEN=[-6,-3,0,3,5,3,0,-3,-6,-3,1,-2];
 if(root.fetch)root.fetch(BASIS+'../sprache/markt-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j},function(e){E.fehler='texts '+e});
 var zuletzt={},ZN=1;function zf(){ZN=(ZN*16807)%2147483647;return ZN/2147483647}ZN=20261216;      // nur Darstellung, kein Spielzufall
 function spruch(k){var A=TX&&TX[k];return A?GEO.stapel(zuletzt,k,A,zf):''}
-var REDE=0,BLASE=null;function sage(p,s,ms){if(!s||!L4.zeige||!p.fig||UHR<REDE)return;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(p.fig.x),y:Math.round(p.fig.fy-MASS-9)};L4.zeige(BLASE,s,{ms:ms||2600});REDE=UHR+(ms||2600)/1000}
+var REDE=0,BLASE=null;function sage(p,s,ms){if(!s||!L4.zeige||!p.fig||UHR<REDE)return;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(p.fig.x),y:Math.round(p.fig.fy-MASS-9)};L4.zeige(BLASE,s,{ms:ms||2600,wer:L4.sprecher&&L4.sprecher(p.fig,function(){return p.fig&&{x:p.fig.x,y:p.fig.fy-MASS-9}})});REDE=UHR+(ms||2600)/1000}
 var ESC=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function antippen(p){var e=D.querySelector('#ludus4 .l4karte');if(!e)return;var s=spruch('tipp.'+p.id);e.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(p.name)+'</b><br><span class="leise">'+ESC(p.sub)+'</span>'+(s?'<p class="l4schild">“'+ESC(s)+'”</p>':'');e.hidden=false;e.dataset.id='mv-'+p.id}
 

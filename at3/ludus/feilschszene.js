@@ -51,7 +51,7 @@ var L4=root.L4,D=root.document;if(!L4||!D||/[?&]mv(0|12)?=0(?![0-9])/.test(root.
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),VS=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',MASS=L4.MASS,X=null,M={gespraeche:0,zeilen:0,fehler:''};
 if(root.fetch&&SKRIPT)root.fetch(BASIS+'../sprache/feilschen-en.json'+(VS?'?v='+VS:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){X=j},function(e){M.fehler='texts '+e;if(root.console)console.warn('MV12 texts:',e)});
 var BL=null,UHR=0,NACH=null,HX=694,HY=1533,VERLAUF=[];
-function blase(wo,s,ms){if(BL){L4.zeige(BL,null);BL=null}if(!s||!L4.zeige)return;BL={x:Math.round(wo.x),y:Math.round(wo.y)};L4.zeige(BL,s,{ms:ms,breit:134,bei:wo.bei});M.zeilen++}
+function blase(wo,s,ms){if(BL){L4.zeige(BL,null);BL=null}if(!s||!L4.zeige)return;BL={x:Math.round(wo.x),y:Math.round(wo.y)};L4.zeige(BL,s,{ms:ms,breit:134,bei:wo.bei,wer:wo.wer&&L4.sprecher?L4.sprecher(wo.wer,function(){return{x:wo.wer.x,y:wo.wer.fy-MASS-(wo.kunde?8:9)}}):undefined});M.zeilen++}
 function haendlerFig(){var K=root.L4MARKT,L=K&&K.leute?K.leute():[];return L[0]&&L[0].fig?L[0]:null}
 // Fans feilschen am Schrein mit Vera (kunden.js, amSchrein); Gaius bleibt dann bei Arms
 function schrein(q){var K=root.AT3KUNDEN;return !!(K&&K.amSchrein&&K.amSchrein(q))}
@@ -66,7 +66,7 @@ function haendler(){var a=aktiv(),K=root.AT3KUNDEN;if(a&&!schrein(a)){var P=plan
 function schritt(q,dt){var P=plan(q.k),h=gegenueber(q),z;if(!q.fda){if(q.t>dt*2+.01)q.fsofort=true;      // mitten hineingeschaut: der Händler steht schon da
   if(h&&Math.abs(h.x-(q.x+ABSTAND))>2&&(q.fwart=(q.fwart||0)+dt)<7){if(!q.fsofort)q.t=0;return false}q.fda=true;M.gespraeche++}
  q.dir=0;if(q.t>=P.ende){if(q.fz!=null){q.fz=null;blase(q,null);if(P.danach)NACH={wer:q.key,vera:schrein(q),x:q.x+ABSTAND,t:UHR+(P.ausgang==='schlecht'?2.6:1),art:P.danach,k:q.k,da:false,g:P.ausgang==='traum'?'zaehlen':P.ausgang==='schlecht'?'leiden':'nein'}}return true}
- z=zeileBei(P,q.t);if(q.fz!==z.i&&(X||M.fehler)){q.fz=z.i;var s=frisch(q.k,z,X),wo=z.wer==='kunde'?{x:q.x,y:q.fy-MASS-8,bei:.82}:{x:h?h.x:q.x+ABSTAND,y:HY-MASS-9,bei:.2};blase(wo,s,(z.dauer-(q.t-z.von))*1000+250);VERLAUF.push({key:q.key,wer:z.wer,art:z.art,gold:z.gold,text:s});if(VERLAUF.length>200)VERLAUF.shift()}
+ z=zeileBei(P,q.t);if(q.fz!==z.i&&(X||M.fehler)){q.fz=z.i;var s=frisch(q.k,z,X),wo=z.wer==='kunde'?{x:q.x,y:q.fy-MASS-8,bei:.82,wer:q,kunde:1}:{x:h?h.x:q.x+ABSTAND,y:HY-MASS-9,bei:.2};blase(wo,s,(z.dauer-(q.t-z.von))*1000+250);VERLAUF.push({key:q.key,wer:z.wer,art:z.art,gold:z.gold,text:s});if(VERLAUF.length>200)VERLAUF.shift()}
  return false}
 // Nachspiel (der Händler merkt es erst, wenn der Kunde weg ist) und Aufräumen, einmal je Schritt der Kunden
 function nebenher(dt){UHR+=dt;if(BL&&!aktiv()&&!NACH){blase(null,null)}if(!NACH)return;if(!NACH.da&&UHR>=NACH.t){NACH.da=true;NACH.bis=UHR+2.8;var L=X&&X[NACH.art],h=NACH.vera?null:haendlerFig();if(L)blase({x:h?h.x:NACH.x,y:HY-MASS-9,bei:.2},L[(NACH.art==='schlecht.danach'?plan(NACH.k).nr:hash(kenn(NACH.k)+NACH.art))%L.length],2800)}

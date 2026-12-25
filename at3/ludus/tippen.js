@@ -137,6 +137,10 @@ function blaseBacken(text,breit,bei){var S2=3,c=L4._leinwand?L4._leinwand(10,10)
 // SPR3b (SPRECHBLASEN_FAHRPLAN.md): Alle Rufe über L4.zeige stehen als L4BLASE (sprechblase.js) über dem Feld. Die Stelle der Aufrufer liegt knapp über dem Scheitel, bei Häusern (Name statt Stelle) am Anker.
 // opt.wer = Sprecher für L4BLASE.sag (Funktion oder 'figur:<id>', dann hängt der Zipfel an der Figur, SPR3c), opt.ton = Tonlage. breit und bei gelten nur für die alte Blase. Notausschalter ?spr3b=0, ?spr=0
 var SPR3B=!/[?&]spr(3b)?=0(?![0-9])/.test(root.location&&root.location.search||''),NEU={},LUFT=8;
+// SPR3c: Wer beim Reden läuft, gibt L4.zeige opt.wer=L4.sprecher(o,wo): o = der Sprecher (dasselbe Objekt = derselbe Mund, ein neuer Satz löst seinen alten ab), wo() → Stelle knapp über dem Scheitel wie bei L4.zeige, in jedem Bild gelesen
+// (null oder weit draußen geparkt = er ist weg, die Blase blendet aus). Statt o auch 'figur:<id>' (Kopfhöhe aus f.kopf). Notausschalter ?spr3c=0: alle Rufe bleiben an ihrer Stelle, die Paare haben die alte Blase
+var SPR3C=!/[?&]spr(3c)?=0(?![0-9])/.test(root.location&&root.location.search||''),MUND=new WeakMap();
+L4.sprecher=function(o,wo){if(!SPR3C||!o)return undefined;if(typeof o==='string')return o;var m=MUND.get(o);if(!m){m=function(){var p=m.wo(o);return p&&p.x>-5000?{x:Math.round(p.x),y:Math.round(p.y)+LUFT}:null};MUND.set(o,m)}m.wo=wo;return m};
 function neuWeg(k){if(NEU[k]){NEU[k].h.zu();delete NEU[k]}}
 function neuZeige(wo,text,opt){var k;if(wo==null){for(k in NEU)neuWeg(k);return true}for(k in NEU)if(!NEU[k].h.lebt)delete NEU[k];
  var haus=typeof wo==='string',key=haus?wo:'p'+Math.round(wo.x)+','+Math.round(wo.y);neuWeg(key);if(!text)return true;var a=haus?L4.anker(wo):wo;if(!a)return false;

@@ -51,7 +51,9 @@ function name(d){return DINGE&&DINGE[d]?DINGE[d][0]:d}
 // ══════ Sagen und Zeichen ══════
 function imBild(x,y){return R.imBild({x:x,y:y})&&L4.kamera().z>=.5}
 function text(k){var L=k.split('.').reduce(function(o,n){return o&&o[n]},X);return Array.isArray(L)?root.L4MARKT.stapel(STAPEL,k,L,zf):L||''}
-function sag(o,k,w,sek){if(!L4.zeige||!imBild(o.x,o.y))return false;return L4.zeige({x:Math.round(o.x),y:Math.round(o.y-(o.hoch||MASS+14))},gross(fuell(text(k),w)),{ms:(sek||2.8)*1000,breit:136})}
+// SPR3c: der Zipfel geht mit, auch wenn er wegläuft (dasselbe Objekt wie in diebe.js und schaulust.js)
+function mund(o){return L4.sprecher?L4.sprecher(o.f||o,function(){return o.sicht===false?null:{x:o.x,y:o.y-(o.hoch||MASS+14)}}):undefined}
+function sag(o,k,w,sek){if(!L4.zeige||!imBild(o.x,o.y))return false;return L4.zeige({x:Math.round(o.x),y:Math.round(o.y-(o.hoch||MASS+14))},gross(fuell(text(k),w)),{ms:(sek||2.8)*1000,breit:136,wer:mund(o)})}
 // Kleines Zeichen über dem Kopf, damit man das Ergebnis ohne Text sieht: Münze, Ausrufezeichen, Mausefalle, Goldzahl
 function zeichen(x,y,art,wort){if(!R.imBild({x:x,y:y}))return;var id='td5-zeichen-'+(++NR%6),t0=U(),c=null;x=Math.round(x);y=Math.round(y);
  if(wort){c=D.createElement('canvas');c.width=120;c.height=24;var q=c.getContext('2d');q.font='20px "AT3 Text",monospace';q.textAlign='center';q.textBaseline='top';q.fillStyle='#241608';[[58,2],[62,2],[60,0],[60,4]].forEach(function(o){q.fillText(wort,o[0],o[1])});q.fillStyle='#f0c94a';q.fillText(wort,60,2)}

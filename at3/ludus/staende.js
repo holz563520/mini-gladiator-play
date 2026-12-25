@@ -288,7 +288,7 @@ function bildVon(p,dt,tempo){p.t+=dt*tempo;var d=p.ueb.dauer,s=p.t*1000,g=0,i;fo
 // ── Sprüche ── immer nur einer am ganzen neuen Markt zugleich
 var zuletzt={},ZN=20261216;function zf(){ZN=(ZN*16807)%2147483647;return ZN/2147483647}      // nur Darstellung, kein Spielzufall
 function spruch(k){var A=TX&&TX[k];return A?G0.stapel(zuletzt,k,A,zf):''}
-var REDE=0,BLASE=null;function sage(f,s,ms){if(!s||!L4.zeige||!f||UHR<REDE||!sichtbar(f.x))return;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(f.x),y:Math.round(f.fy-MASS-9)};L4.zeige(BLASE,s,{ms:ms||2600});REDE=UHR+(ms||2600)/1000+1.5}
+var REDE=0,BLASE=null;function sage(f,s,ms){if(!s||!L4.zeige||!f||UHR<REDE||!sichtbar(f.x))return;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(f.x),y:Math.round(f.fy-MASS-9)};L4.zeige(BLASE,s,{ms:ms||2600,wer:L4.sprecher&&L4.sprecher(f,function(){return{x:f.x,y:f.fy-MASS-9}})});REDE=UHR+(ms||2600)/1000+1.5}
 function sichtbar(x){var c=L4.kamera();return c.z>.5&&Math.abs(x-c.x)<c.cw/2/c.z+40}
 
 // ══════ Bewegung ══════

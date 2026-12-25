@@ -36,10 +36,12 @@ var O='#22150c';
 function fuell(s,w){return String(s).replace(/\{(\w+)\}/g,function(m,n){return w&&w[n]!=null?w[n]:m})}
 function zieh(k){var L=k.split('.').reduce(function(o,n){return o&&o[n]},X);return Array.isArray(L)?root.L4MARKT.stapel(STAPEL,k,L,zf):L||''}
 function imBild(o){return R.imBild({x:o.x,y:o.y})&&L4.kamera().z>=.5}
+// SPR3c: der Zipfel geht mit, auch wenn er wegläuft (dasselbe Objekt wie in diebe.js und schaulust.js)
+function mund(o){return L4.sprecher&&o.figId?L4.sprecher('figur:'+o.figId):L4.sprecher?L4.sprecher(o.f||o,function(){return o.sicht===false?null:{x:o.x,y:o.y-(o.hoch||MASS+14)}}):undefined}
 // Eine Blase je Szene: Die nächste nimmt die vorige weg. Gibt die Lesezeit zurück
-function sprich(z,o,s,sek){sek=sek||dauer(s);if(z.bl){L4.zeige(z.bl,null);z.bl=null}z.v.s.push(s);if(!L4.zeige||!imBild(o))return sek;var w={x:Math.round(o.x),y:Math.round(o.y-(o.hoch||MASS+14))};L4.zeige(w,s,{ms:sek*1000,breit:136});z.bl=w;return sek}
+function sprich(z,o,s,sek){sek=sek||dauer(s);if(z.bl){L4.zeige(z.bl,null);z.bl=null}z.v.s.push(s);if(!L4.zeige||!imBild(o))return sek;var w={x:Math.round(o.x),y:Math.round(o.y-(o.hoch||MASS+14))};L4.zeige(w,s,{ms:sek*1000,breit:136,wer:mund(o)});z.bl=w;return sek}
 function sag(z,o,k,w,sek){return sprich(z,o,fuell(zieh(k),w),sek)}
-function ruf(o,k){if(!L4.zeige||!imBild(o))return'';var s=zieh(k);L4.zeige({x:Math.round(o.x),y:Math.round(o.y-(o.hoch||MASS+14))},s,{ms:dauer(s)*1000,breit:136});return s}      // Zwischenruf aus der Umgebung
+function ruf(o,k){if(!L4.zeige||!imBild(o))return'';var s=zieh(k);L4.zeige({x:Math.round(o.x),y:Math.round(o.y-(o.hoch||MASS+14))},s,{ms:dauer(s)*1000,breit:136,wer:mund(o)});return s}      // Zwischenruf aus der Umgebung
 // Gespräch: eine von mehreren Fassungen, abwechselnd a und b
 function* rede(z,a,b,k,w){var L=zieh(k),i;for(i=0;i<L.length;i++){var o=i%2?b:a,u=i%2?a:b;if(!o.drin&&!o.fest)o.li=u.x<o.x;yield sprich(z,o,fuell(L[i],w))+.15}}
 
@@ -103,9 +105,9 @@ function tier(n,wer,f){var m=ML();return m?m.leih({n:'td6-'+n,braucht:[wer],f:f}
 function ochsen(){return root.L4OCHSEN?root.L4OCHSEN.ochsen().filter(function(o){return o.st==='ring'&&!o.job&&!o.ru&&!o.lieg}):[]}
 function ochsTut(o,c){if(o.st!=='ring'||o.job||o.ru||o.clip!=='ruhe'&&o.clip!=='ears'&&o.clip!=='tail')return false;o.clip=c;o.cf=0;o.ct=0;if(c==='fressen'){o.kau=2.6;o.runter=true}o.neu=true;return true}
 var STAND={goods:'gurges',souvenirs:'vera',arms:'gaius',heads:'calvus'};
-function haendler(id){var m=ML(),p=m&&m.wer(STAND[id]);return p&&p.fig&&p.fig.x>0?{x:p.fig.x,y:p.fig.fy==null?p.fig.y:p.fig.fy,hoch:MASS+16}:null}
+function haendler(id){var m=ML(),p=m&&m.wer(STAND[id]);return p&&p.fig&&p.fig.x>0?{f:p.fig,get x(){return this.f.x},get y(){return this.f.fy==null?this.f.y:this.f.fy},hoch:MASS+16}:null}
 function deckt(id,sek){var m=ML();return !!(m&&m.decke(id,sek))}
-function maenner(x,y,r){var N=root.L4LEUTE&&L4LEUTE.liste?L4LEUTE.liste():[];return N.filter(function(f){return f.sicht&&!f.zuviel&&Math.hypot(f.x-x,f.fy-y)<r}).map(function(f){return{x:f.x,y:f.fy}}).sort(function(a,b){return Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)})}
+function maenner(x,y,r){var N=root.L4LEUTE&&L4LEUTE.liste?L4LEUTE.liste():[];return N.filter(function(f){return f.sicht&&!f.zuviel&&Math.hypot(f.x-x,f.fy-y)<r}).map(function(f){return{x:f.x,y:f.fy,figId:f.figId}}).sort(function(a,b){return Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)})}
 // Schaulustige in der Nähe drehen sich um (geliehen, höchstens n). Wer gleich bestohlen wird, bleibt außen vor
 function gaffer(x,y,n,sek){var N=root.L4SCHAU;if(!N)return[];var d=kern(),G=d&&d.zustand&&d.zustand.diebe&&d.zustand.diebe.G||[],tabu={};G.forEach(function(g){if(!g.b)tabu[g.besuch]=1});var S5=root.L4DIEBSZENEN;if(S5)S5._.S.forEach(function(z){if(z.g)tabu[z.g.besuch]=1});
  var L=N.leute().filter(function(v){return v.tut!=='leih'&&!tabu[v.nr]&&Math.hypot(v.x-x,v.y-y)<200}).sort(function(a,b){return Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)}).slice(0,n),c=[];

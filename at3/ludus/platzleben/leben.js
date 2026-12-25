@@ -102,8 +102,10 @@ var STAUB=['#d9bd84','#c4a268','#b8965c'];
 function staub(x,y,n){spritz(x,y-3,n||8,STAUB,{v:34,l:.55,schwer:30,streu:3,gross:4,boden:y,fy:y+1})}
 function funken(x,y,fy){spritz(x,y,9,['#fff6c8','#ffd45a','#ff9a2a'],{v:95,l:.32,streu:6,boden:fy,fy:fy+2})}
 function blut(x,y,fy,r){spritz(x,y,9,['#8a1c14','#b3261c','#6a120e'],{v:75,l:.6,w:r?-.5:-2.6,streu:1.4,boden:fy,fy:fy+2})}
+// SPR3c: der Zipfel geht mit. a = Akteur oder {x, y, wer: Figur, die läuft}
+function mund(a){var p=a.wer||a;return L4.sprecher&&p.fig?L4.sprecher(p,function(){return{x:p.fig.x,y:p.fig.y-MASS*(p.r&&p.r.mass||1)-12+(a.wer?0:p.dy||0)}}):undefined}
 function blase(S,a,s,sek,o){o=Object.assign({},o);if(DAUER){var kx=L4.kamera(),kb=o.breit||118,ax=a.fig?a.fig.x:a.x,kl=(ax-kx.x+kx.cw/2/kx.z-3)/kb,kr=(kx.x+kx.cw/2/kx.z-3-ax)/kb,be=o.bei==null?.5:o.bei;if(kl>0&&kr>0&&kl+kr>1)o.bei=Math.max(.06,Math.min(.94,Math.max(1-kr,Math.min(kl,be))))}      // HM6b1: im Menü bleibt die Blase im Bild
- var y=a.fig?a.fig.y-MASS*(a.r&&a.r.mass||1)-12+(a.dy||0):a.y;var w={x:Math.round(a.fig?a.fig.x:a.x),y:Math.round(y)};BL=BL.filter(function(b){return b.w.x!==w.x||b.w.y!==w.y});L4.zeige(w,s,{ms:0,breit:o.breit||118,bei:o.bei,hm3:S.name});BL.push({w:w,bis:UHR+(sek||2.6),S:S})}
+ var y=a.fig?a.fig.y-MASS*(a.r&&a.r.mass||1)-12+(a.dy||0):a.y;var w={x:Math.round(a.fig?a.fig.x:a.x),y:Math.round(y)};BL=BL.filter(function(b){return b.w.x!==w.x||b.w.y!==w.y});L4.zeige(w,s,{ms:0,breit:o.breit||118,bei:o.bei,hm3:S.name,wer:mund(a)});BL.push({w:w,bis:UHR+(sek||2.6),S:S})}
 function sag(S,a,k,i,sek,o){var L=TX&&TX[S.name]&&TX[S.name][k],s=Array.isArray(L)?L[(i==null?S.lauf:i)%L.length]:L;if(!s)return 0;blase(S,a,s,sek,o);return sek||2.6}
 function klang(S,n,x,y,st){var e={t:Math.round((UHR-S.t0)*100)/100,klang:n,x:Math.round(x),y:Math.round(y),st:st==null?.7:st};S.log.push(e);if(API.klang)try{API.klang(e,S.name)}catch(f){fehl(f)}}
 
@@ -192,14 +194,14 @@ DEF.diebe={buehne:[1005,1614,80,22],rollen:{l18:G0.concat('meckern','rennen','dr
  D.nimm(0);P.gang='schleichen';P.li=false;var ab=P.b.halt.greifen&&P.b.halt.greifen.abst||20,zx=a.x-ab-5;for(i=0;i<70&&Math.hypot(P.x-zx,P.y-a.y-1)>1.6;i++){var e=Math.atan2(a.y+1-P.y,zx-P.x);P.x+=Math.cos(e)*.9;P.y+=Math.sin(e)*.9;P.v=26;P.weg+=.9;P.a=e;yield 1/30}P.v=0;P.li=false;P.gang='gehen';P.tat='greifen';P.hT=W.uhr();S.griff=1;yield .95;klang(S,'beutel-schnur',a.x,a.y,.4);yield 1.05;
  a.li=true;tut(a,'meckern');sag(S,a,'merkt',null,2,{bei:.5});klang(S,'aufschrei',a.x,a.y,.9);yield .45;P.tat='stehen';abbau(S);
  S.jagd=D.renne([0,{id:'hm3a',g:a.r.g,leute:true,x:a.x,y:a.y},{id:'hm3h',g:h.r.g,leute:true,stock:1,x:h.x,y:h.y}],{punkte:[[930,1592],[880,1640],[822,1720],[806,1660],[856,1604],[960,1612],[1130,1608],[1330,1604]],ende:'fang',danach:'bleibt'});var los=false;S.jagd.bereit.then(function(){los=true});yield function(){return los&&W.JAG.length>1&&W.JAG[0].b};weg(a);weg(h);tut(z,'lachen');klang(S,'rennen',P.x,P.y,.8);
- var fertig=null;S.jagd.fertig.then(function(r){fertig=r});blase(S,{x:h.x,y:h.y-MASS-12},text(S,'helfer'),1.5,{bei:.5});yield function(){return fertig};S.was=fertig.was;
+ var fertig=null;S.jagd.fertig.then(function(r){fertig=r});blase(S,{x:h.x,y:h.y-MASS-12,wer:W.JAG[1]},text(S,'helfer'),1.5,{bei:.5});yield function(){return fertig};S.was=fertig.was;
  // Prügel
  var J=W.JAG.slice(0,2);fest(P);J.forEach(fest);buehne(S,P.x,P.y+12,40,22);sagD(S,P,'erwischt',2);for(i=0;i<J.length;i++){var p=J[i],s=i?1:-1;p.W=null;yield* ruecke(p,P.x+s*25,P.y+(i?1:-1));p.li=p.x>P.x}
  yield* warteAuf(L4holeJ(J));for(i=0;i<5;i++){J.forEach(function(j,k){j.tat=(i+k)&1&&i>1?'treten':'schlagen';j.hT=W.uhr()});P.tat=i<3?'geschlagen':'liegen';P.li=!!(i&1);P.hT=W.uhr();klang(S,'faust',P.x,P.y,.9);staub(P.x,P.y,8);yield .32;klang(S,'stoehnen',P.x,P.y,.6);yield .4}
  J.forEach(function(j){j.tat='schnaufen';j.hT=W.uhr()});P.tat='liegen';yield 1;blase(S,J[0],text(S,'zurueck'),2.6,{bei:.4});yield 2;var q=J.map(function(j){return[j.x,j.y,j.li]});S.jagd.beende();S.jagd=null;D.nimm(0);fest(P);P.tat='liegen';
  var a2=akteur(S,'l18',q[0][0],q[0][1],{li:q[0][2]}),h2=akteur(S,'l19',q[1][0],q[1][1],{li:q[1][2]});yield .4;heim(a2);heim(h2);heim(z);yield 1.2;sagD(S,P,'dieb',2.6);yield 2.4;P.weichT=0;D.frei(0);yield .4}};
 function L4holeJ(J){return Promise.all(J.map(function(j){return L4MARKT.werk.frage('verfolgerbild',{id:j.fig.id,g:j.g,leute:j.leute,stock:j.stock,nur:['schlagen','treten']}).then(function(r){Object.assign(j.b.halt,r.bilder[0].halt)})}))}
-function sagD(S,P,k,sek){blase(S,{x:P.x,y:P.y-MASS-10},text(S,k),sek,{bei:.5})}
+function sagD(S,P,k,sek){blase(S,{x:P.x,y:P.y-MASS-10,wer:P},text(S,k),sek,{bei:.5})}
 function* ruecke(p,x,y){for(var i=0;i<40;i++){var d=Math.hypot(x-p.x,y-p.y);if(d<1.5)break;p.x+=(x-p.x)/d*Math.min(d,1.6);p.y+=(y-p.y)/d*Math.min(d,1.6);yield 1/30}}
 function* warteAuf(P){offen(P);var ok=false;P.then(function(){ok=true},function(e){ok=true;fehl(e)});yield function(){return ok}}
 

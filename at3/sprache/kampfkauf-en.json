@@ -1,0 +1,16 @@
+{
+ "hinweis": "P3 Kampf kaufen (kampfkauf.js). Spiel nur Englisch, Vorschläge (Regel 11). name und satz auf „Kampf wählen“, kurz in der Frage bei der Ankunft. Gilt für einen bis drei Gegner.",
+ "texte": {
+  "tired.name": "A sleepless night",
+  "tired.satz": "Rented baby. Good lungs.",
+  "tired.kurz": "They yawn during the salute.",
+  "blade.name": "A neglected weapon",
+  "blade.satz": "Sharpened. On a rock.",
+  "blade.kurz": "It would lose to warm butter.",
+  "helm.name": "A generous helmet",
+  "helm.satz": "Too big. Dark in there.",
+  "helm.kurz": "They salute the wrong side of the arena.",
+  "spiele": "The games pay double today. Your friend keeps the extra.",
+  "bezahlt": "Paid for: {was}"
+ }
+}

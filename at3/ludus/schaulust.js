@@ -234,7 +234,7 @@ function still(v){if(v.bl){if(L4.zeige)L4.zeige(v.bl,null);v.bl=null}}
 function darf(v){if(!L4.zeige||KAM.z<.5||v.x<KAM.x0+10||v.x>KAM.x1-10||v.y-70<KAM.y0||v.y>KAM.y1||v.leih)return false;var n=0;LEUTE.forEach(function(q){if(q.bl&&UHR<q.blBis)n++;else if(q.bl)q.bl=null});return n<2}
 function sag(v,k,ms){return darf(v)&&passt(v,TX.spruch[k]?96:0)?sagText(v,ziehe(k),ms):false}
 function passt(v,w){var L=root.L4TIPPEN&&L4TIPPEN.blasen?L4TIPPEN.blasen():[],x=v.x,y=v.y-MASS-8;for(var i=0;i<L.length;i++){var r=L[i].rect;if(x+w>r.x&&x-w<r.x+r.w&&y>r.y-3&&y-48<r.y+r.h)return false}return true}
-function sagText(v,s,ms){if(!s||!darf(v))return false;var w=Math.min(176,s.length*6.4+16)/2+3;if(!passt(v,w))return false;still(v);v.bl={x:Math.round(v.x),y:Math.round(v.y-(v.col===9?40:MASS+8))};v.blBis=UHR+ms/1000;v.wort=s;v.wortT=UHR;L4.zeige(v.bl,s,{ms:ms,breit:162});M.blasen++;if(M.log)M.log.push([UHR,s]);return true}
+function sagText(v,s,ms){if(!s||!darf(v))return false;var w=Math.min(176,s.length*6.4+16)/2+3;if(!passt(v,w))return false;still(v);v.bl={x:Math.round(v.x),y:Math.round(v.y-(v.col===9?40:MASS+8))};v.blBis=UHR+ms/1000;v.wort=s;v.wortT=UHR;L4.zeige(v.bl,s,{ms:ms,breit:162,wer:L4.sprecher&&L4.sprecher(v,function(){return{x:v.x,y:v.y-(v.col===9?40:MASS+8)}})});M.blasen++;if(M.log)M.log.push([UHR,s]);return true}
 
 // ══════ Schild an der Straße ══════
 var SB=null,SN=-1;function schildNeu(){if(!SB||!TX||SN===GESAMT)return;SN=GESAMT;var g=SB.img.getContext('2d');g.clearRect(0,0,SB.w,SB.h);R(g,8,22,4,26,O);R(g,9,22,2,25,'#6b4a2c');R(g,60,22,4,26,O);R(g,61,22,2,25,'#5a3e24');R(g,0,2,72,25,O);R(g,1,3,70,23,'#7a5632');R(g,1,3,70,1,'#a07a4c');R(g,1,14,70,1,'#5a3e24');R(g,3,5,1,1,'#22150c');R(g,68,23,1,1,'#22150c');

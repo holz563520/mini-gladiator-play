@@ -115,7 +115,7 @@ function fuehre(o){if(!DAT)return;if(!AN){AN=true;ENDE=null;frage(true)}var s=o.
  tullius(ST,0,0,E.T);if(!gluttonius(ST,0,E.G))E.G[0]='';if(!dormius(ST,0,E.D))E.D[0]='';lagen();spricht(o.blase)}
 // Was der Rabe krächzt, steht in einer kleinen Blase über ihm; „Soup!“ sagt Gluttonius selbst
 function spricht(an){var i=an?rabeText(ST):-1;if(an&&i<0&&ST.k===6&&ST.b>=S.suppe&&ST.b<S.suppe+2)i=99;if(i===BLASE)return;still();BLASE=i;if(i<0||!L4.zeige)return;if(i===99){root.L4BARDETRIO.G.blase('Soup!',2.4*ST.s*1000);return}
- var k=L4.kamera(),l=k.x-k.cw/k.z/2,n=RABE[i][2],e=n[n.length-1],b=RABE[i][1].length>14?84:62;BORT.x=R.x+3;BORT.y=R.y-DAT.rabe.ay*.62;L4.zeige(BORT,RABE[i][1],{ms:(e[0]+e[1]-ST.b)*ST.s*1000+150,breit:b,bei:Math.max(.12,Math.min(.5,(BORT.x-l-4)/(b+14)))})}
+ var k=L4.kamera(),l=k.x-k.cw/k.z/2,n=RABE[i][2],e=n[n.length-1],b=RABE[i][1].length>14?84:62;BORT.x=R.x+3;BORT.y=R.y-DAT.rabe.ay*.62;L4.zeige(BORT,RABE[i][1],{ms:(e[0]+e[1]-ST.b)*ST.s*1000+150,breit:b,bei:Math.max(.12,Math.min(.5,(BORT.x-l-4)/(b+14))),wer:L4.sprecher&&L4.sprecher(R,function(){return{x:R.x+3,y:R.y-DAT.rabe.ay*.62}})})}      // SPR3c: der Rabe hüpft
 function still(){if(BLASE>=0&&BLASE<99&&L4.zeige)L4.zeige(BORT,null);BLASE=-1}
 function ende(){if(!AN)return;frage(false);still();if(ST.k<6){weg();return}H.da=R.da=false;N.strahl=0;N.tropf=-1;ENDE=jetzt();lagen();schleife()}
 function nach(){if(ENDE==null)return;var u=(jetzt()-ENDE)/NACH;if(u>=1||u<0)weg();else{N.a=klemm((1-u)*2);if(FN)lagen();if(L4.neuStelle)L4.neuStelle({x:N.x-14,y:N.y-14,w:28,h:20})}}
