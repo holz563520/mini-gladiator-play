@@ -22,7 +22,7 @@ function zf(){return hs(nr++,7,472)}      // nur fürs Bild, kein Spielzufall
 function von(a,b){return a+(b-a)*zf()}
 function LU(){return root.L4LEUTE||null}
 var tab={};['puppe','kopf','sack','kette','brett'].forEach(function(a){tab[a]=KE.pendel(a)});
-var redePause=0;function sage(m,k,immer){if(!m||!m.sicht||redePause>0&&!immer)return;redePause=6.5+zf()*5;KE.sage(m.f.x,m.f.yy-m.hoch-MASS-10,aus(k),2.7)}
+var redePause=0;function sage(m,k,immer){if(!m||!m.sicht||redePause>0&&!immer)return;redePause=6.5+zf()*5;KE.sage(m.f.x,m.f.yy-m.hoch-MASS-10,aus(k),2.7,KE.kopfVon(m))}
 function wirf(b,art,x,y,bo,n,ri,st){if(teile.zahl()>38)n=Math.ceil(n/2);teile.wirf({bereich:b,art:art,x:x,y:y,boden:bo,n:n,richtung:ri||0,staerke:st||.6})}
 function neu(w,h){var c=U.leinwand(w,h),g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g]}
 // Bewegtes mit Ruhebild: steht es still (ruht() gibt einen Schlüssel statt null), genügt ein drawImage; neu gemalt wird das Bild nur, wenn sich der Schlüssel ändert

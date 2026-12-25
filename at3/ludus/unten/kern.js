@@ -87,12 +87,21 @@ if(root.addEventListener){
 function karteEl(){return UI&&UI.querySelector('.l4karte')}
 L4U.hinweis=function(text){var k=karteEl();if(!k)return;k.innerHTML='<button class="l4zu" aria-label="Close">×</button><p>'+ESC(text)+'</p>';k.hidden=false;k.dataset.id=''};
 
+// ── SPR4a (SPRECHBLASEN_FAHRPLAN.md): neue Blasen unter Tage. L4U.blaseNeu('spr4a') = Baustein da und ?spr4a=0 nicht gesetzt (jeder Schritt hat seinen Schalter); L4U.ruf(wer,text,{ms,ton}) = L4BLASE.sag als Zuruf auf der offenen Karte,
+//    wer = Funktion → {x,y} Scheitel oder {x,y}; L4U.fluester(text) = Ton für Geister, das betonte Wort aus der Tonliste bleibt ──
+L4U.blaseNeu=function(s){return !!root.L4BLASE&&!new RegExp('[?&]'+s+'=0(?![0-9])').test(root.location&&root.location.search||'')};
+L4U.ruf=function(wer,text,o){o=o||{};return K&&root.L4BLASE?root.L4BLASE.sag(wer,text,{ms:o.ms>0?o.ms:0,ton:o.ton,stumm:o.stumm,wo:K,ruf:true}):null};
+L4U.fluester=function(text){var t=root.L4TON&&root.L4TON.fuer?root.L4TON.fuer(text):null;return['fluester',t&&t.wort||0]};
+function neuZeige(K,N,wo,text,o){var k;if(wo==null){for(k in N){N[k].zu();delete N[k]}return true}for(k in N)if(!N[k].lebt)delete N[k];
+ var haus=typeof wo==='string',key=haus?wo:'p'+Math.round(wo.x)+','+Math.round(wo.y);if(N[key]){N[key].zu();delete N[key]}if(!text)return true;var a=haus?K.anker(wo):wo;if(!a)return false;
+ var h=L4U.ruf(o.wer||(haus?{x:a.x,y:a.y,rx:0,ry:0}:{x:a.x,y:a.y+8}),text,o);if(h)N[key]=h;if(o.fokus)K.fokus(wo,o.zoom);return true}      // wie L4.zeige (tippen.js): die Stelle der Aufrufer liegt knapp über dem Scheitel
+
 // ── zeige und sperre auf der Instanz (oben kommen sie aus tippen.js): Sprechblase einmal vorgezeichnet als stilles Leben über allem; nur diese Orte/Figuren antippbar ──
-function ausstatten(K){var BL={},BC={},bn=0,SP=null,tr=K.treffer;
+function ausstatten(K){var BL={},BC={},NE={},bn=0,SP=null,tr=K.treffer;
  K.treffer=function(x,y){var t=tr(x,y);if(!SP||!t)return t;var id=t.ort?t.ort.id:t.figur.id;if(SP.has(id))return t;setTimeout(function(){L4U.hinweis('Not now.')},0);return null};
  K.sperre=function(ids){SP=ids&&ids.length?new Set(ids):null;return SP?Array.from(SP):null};
  function blaseWeg(k){var id=BL[k];if(!id)return;K.entferne(id);delete BL[k];if(BC[id]){leinwandFrei(BC[id]);delete BC[id]}}
- K.zeige=function(wo,text,o){o=o||{};if(wo==null){Object.keys(BL).forEach(blaseWeg);return true}
+ K.zeige=function(wo,text,o){o=o||{};if(L4U.blaseNeu('spr4a'))return neuZeige(K,NE,wo,text,o);if(wo==null){Object.keys(BL).forEach(blaseWeg);return true}
   var key=typeof wo==='string'?wo:'p'+Math.round(wo.x)+','+Math.round(wo.y);blaseWeg(key);if(!text)return true;
   var a=typeof wo==='string'?K.anker(wo):wo;if(!a)return false;var S2=3,F=11,c=L4U.leinwand(10,10),g=c.getContext('2d');g.font=(F*S2)+'px "AT3 Text",monospace';
   var w=String(text).split(/\s+/),zl=[''];for(var i=0;i<w.length;i++){var v=zl[zl.length-1]?zl[zl.length-1]+' '+w[i]:w[i];if(g.measureText(v).width>190*S2&&zl[zl.length-1])zl.push(w[i]);else zl[zl.length-1]=v}

@@ -185,9 +185,15 @@ function streifen(b){var cw=118,ch=b.ch+12,ax=48,ay=b.ay+10,c=U.leinwand(cw*12,c
  return{bild:c,cw:cw,ch:ch,ax:ax,ay:ay,n:12,treffer:7}}
 
 // ══════ Sprechblase (eine, wiederverwendet) ══════
+// SPR4a: neue Blase (L4U.ruf). wer = Funktion → Scheitel, dann hängt der Zipfel an der Figur; ohne wer an der Stelle der Aufrufer. Notausschalter ?spr4a=0
 var BLASE=null;
-function blaseAn(K){var c=U.leinwand(330,110);BLASE={c:c,bis:0,rect:{x:-99,y:-99,w:0,h:0}};BLASE.l=K.leben({id:'ug1-blase',rect:BLASE.rect,fps:4,ebene:'oben',male:function(g){var r=BLASE.rect;if(r.w)g.drawImage(c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h)}})}
-function sage(x,y,text,s){if(!BLASE||!text)return;var S=2,g=BLASE.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,330,110);g.font=(9*S)+'px "AT3 Text",monospace';var z=umbruch(g,text,140*S).slice(0,3),mx=0;z.forEach(function(q){mx=Math.max(mx,g.measureText(q).width)});
+// Scheitel einer Kellerfigur m {f,hoch,rot,pf,sitz,tief,links,sp}, auch wenn sie liegt, sitzt, klettert oder kopfüber hängt (gedreht wird wie in den male-Funktionen der Hallen); weg → null
+function scheitel(x,y,rot,pf,tiefer){var mi=0,s=0;if(Math.abs(rot)>.015){mi=pf*24;s=Math.min(1,Math.abs(rot)/(Math.PI/2))*pf*15}var h=MASS-mi-8;return{x:x+Math.sin(rot)*h,y:y-mi+s-Math.cos(rot)*h-8+(tiefer||0)}}
+function kopfVon(m){return m._kopf||(m._kopf=function(){var f=m.f;if(!f||f.aus||f.x<-5000)return null;return scheitel(f.x,(f.yy!=null?f.yy:f.fy)-(m.hoch||0),(m.rot||0)*(m.links&&!m.sp?-1:1),m.pf||0,(m.sitz||0)*13+Math.max(0,m.tief||0))})}
+function blaseAn(K){if(U.blaseNeu&&U.blaseNeu('spr4a')){BLASE={neu:true,h:null,bis:0,rect:{x:-99,y:-99,w:0,h:0}};return}
+ var c=U.leinwand(330,110);BLASE={c:c,bis:0,rect:{x:-99,y:-99,w:0,h:0}};BLASE.l=K.leben({id:'ug1-blase',rect:BLASE.rect,fps:4,ebene:'oben',male:function(g){var r=BLASE.rect;if(r.w)g.drawImage(c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h)}})}
+function sage(x,y,text,s,wer){if(!BLASE||!text)return;if(BLASE.neu){if(BLASE.h)BLASE.h.zu();BLASE.h=U.ruf(wer||{x:x,y:y+10},text,{ms:(s||2.6)*1000});BLASE.bis=uhr+(s||2.6);return}
+ var S=2,g=BLASE.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,330,110);g.font=(9*S)+'px "AT3 Text",monospace';var z=umbruch(g,text,140*S).slice(0,3),mx=0;z.forEach(function(q){mx=Math.max(mx,g.measureText(q).width)});
  var w=Math.ceil(mx/S)+12,h=z.length*11+8,t=w>>1;g.scale(S,S);R(g,1,0,w-2,h,'#3a2616');R(g,0,1,w,h-2,'#3a2616');R(g,2,1,w-4,h-2,'#f3e2b8');R(g,1,2,w-2,h-4,'#f3e2b8');R(g,t-3,h-1,6,2,'#3a2616');R(g,t-2,h+1,4,2,'#3a2616');R(g,t-1,h+3,2,1,'#3a2616');R(g,t-2,h-2,4,2,'#f3e2b8');R(g,t-1,h,2,2,'#f3e2b8');
  g.setTransform(1,0,0,1,0,0);g.font=(9*S)+'px "AT3 Text",monospace';g.textBaseline='top';g.textAlign='left';g.fillStyle='#2a1a10';z.forEach(function(q,i){g.fillText(q,6*S,(4+i*11)*S)});
  var r=BLASE.rect;r.x=Math.max(2,Math.round(x-t));r.y=Math.max(2,Math.round(y-h-5));r.w=w;r.h=h+5;BLASE.bis=uhr+(s||2.6);BLASE.l._fi=-1}
@@ -264,7 +270,7 @@ function uebender(K,w,P,Z){var f=U.figur({id:'ug1-uebt',name:w.name,bild:w.bild,
   S.st=streifen(b);S.l.streifen=S.st}
  function steh(col,row){f.b=S.b;f.row=row||0;f.col=col==null?8:col}
  function geh(x,y,dann){S.z='geht';S.ziel=[x,y];S.dann=dann}
- function text(k){var a=T(k);if(Array.isArray(a))sage(S.z==='aufsetzen'?f.x-34:f.x,S.z==='aufsetzen'?DY-64:f.fy-MASS-12,a[hs(S.nr,k.length,171)*a.length|0],2.6)}
+ function text(k){var a=T(k);if(Array.isArray(a))sage(S.z==='aufsetzen'?f.x-34:f.x,S.z==='aufsetzen'?DY-64:f.fy-MASS-12,a[hs(S.nr,k.length,171)*a.length|0],2.6,S.z==='aufsetzen'?null:kopfVon({f:f}))}
  f.zustand=S;
  // UG3c: alle Attacken (keller-attacken.js). Der Kopf fällt nur beim letzten Treffer einer Attacke oder Combo ab, dann hört er auf und holt ihn
  var A=root.L4ATTACKEN&&root.L4LEUTE&&root.L4LEUTE.uebung?root.L4ATTACKEN.neu({id:w.id,seed:U.seed|0,bereich:'dummies',platz:0,richtung:0,anlauf:40,ort:function(){return[f.x,f.fy]},
@@ -372,7 +378,7 @@ function karteAn(){var st=rect('stairs');U.karte({id:'keller',ort:'training-cell
  anmelden:anmelden})}
 
 root.L4KELLER={verteilt:verteilt,BEREICHE:BEREICHE,WAND:WAND,G:G,NETZ:NETZ,rect:rect,bereich:bereich,angemeldet:function(id){return !!DEF[id]},pendel:pendel,ausschlag:ausschlag,teile:teile,treffer:treffer,
- schlag:schlag,schlagfolge:schlagfolge,streifen:streifen,sage:sage,szene:function(s){SZENEN.push(s)},szenen:SZENEN,WARTE:WARTE,_def:DEF,umsetzen:umsetzen,schicht:function(){return WER},zuSehen:function(){return SICHT},hinten:function(id){return !!HINTEN[id]},auswahl:auswahl,vorziehen:function(id){var K=U.instanz();if(!K||U.offen()!=='keller'||!SCHICHT.da||!HINTEN[id])return false;WUNSCH=id;SCHICHT.max=-1;verteilen(K,OFFENE,false);return !HINTEN[id]},neuVerteilen:function(){var K=U.instanz();if(K&&U.offen()==='keller'&&SCHICHT.da)verteilen(K,OFFENE,false)},
+ schlag:schlag,schlagfolge:schlagfolge,streifen:streifen,sage:sage,scheitel:scheitel,kopfVon:kopfVon,szene:function(s){SZENEN.push(s)},szenen:SZENEN,WARTE:WARTE,_def:DEF,umsetzen:umsetzen,schicht:function(){return WER},zuSehen:function(){return SICHT},hinten:function(id){return !!HINTEN[id]},auswahl:auswahl,vorziehen:function(id){var K=U.instanz();if(!K||U.offen()!=='keller'||!SCHICHT.da||!HINTEN[id])return false;WUNSCH=id;SCHICHT.max=-1;verteilen(K,OFFENE,false);return !HINTEN[id]},neuVerteilen:function(){var K=U.instanz();if(K&&U.offen()==='keller'&&SCHICHT.da)verteilen(K,OFFENE,false)},
  malen:{R:R,hs:hs,flaeche:flaeche,oval:oval,kasten:kasten,fleck:fleck,linie:linie,umriss:umriss,schrift:schrift,brett:brett,umbruch:umbruch,rumpf:rumpfMalen,kopf:kopfMalen,biege:biege,strichliste:dekoAn,regal:regalAn,STROH:STROH,SAND:SAND,BRETT:BRETT,BLUT:BLUT,KREIDE:KREIDE},
  bereit:(root.fetch?root.fetch(BASIS+'../../sprache/unten-keller-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j;karteAn()}):Promise.reject(new Error('fetch'))).catch(function(e){if(root.console)console.warn('UG1 texts:',e)})};
 })(typeof self!=='undefined'?self:this);

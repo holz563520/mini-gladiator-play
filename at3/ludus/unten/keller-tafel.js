@@ -145,7 +145,7 @@ function halten(){for(var i=0;i<HALT.length;i++)if(HALT[i].bis()){HALT.splice(i-
 function geher(){var b=null;[root.L4KGRUBE,root.L4KKRAFT,root.L4KBAHN].forEach(function(H){var M=H&&H.leute();for(var k in M||{}){var m=M[k];if(m.weg&&!(m.spaet>0)&&m.f&&!m.f.aus&&m.x<290&&m.y>120&&m.y<300&&(!b||hs(m.id,wurf,706)>hs(b.id,wurf,706)))b=m}});return b}
 var warRuf=0;
 function takt(dt){if(!GL)return;schwinge(dt);if(STROM>0&&--STROM===0)strom();
- if(REDE.length){for(var i=0;i<REDE.length;i++)REDE[i]-=dt;if(REDE[0]<=0){REDE.shift();var m=geher();if(m)KE.sage(m.f.x,m.f.fy-L4.MASS-12,t('murren'),2.4)}}}
+ if(REDE.length){for(var i=0;i<REDE.length;i++)REDE[i]-=dt;if(REDE[0]<=0){REDE.shift();var m=geher();if(m)KE.sage(m.f.x,m.f.fy-L4.MASS-12,t('murren'),2.4,KE.kopfVon(m))}}}
 function wechsel(K,l,o){if(!o||!o.sofort||o.vorher)root.setTimeout(uebernehmen,0);var G=ruf(),an=G?G.nr():0;if(warRuf&&!an)KE.sage(GLOCKE.x-18,GLOCKE.fy-GLOCKE.hoch-10,t('ende'),3.2);warRuf=an;schreibe();if(BL.an==='wo')blattNeu()}
 
 // ══════ Blatt ══════

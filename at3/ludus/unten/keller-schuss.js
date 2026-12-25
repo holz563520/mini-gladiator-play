@@ -155,7 +155,7 @@ var S=null;
 function neuS(){return{K:null,ziele:[],tafel:null,leute:[],flug:[],wand:[],boden:[[],[],[],[],[],[]],wl:null,bl:[],pause:false,ruhe:0,liegt:0,sag:0,uhr:0,last:0,nr:0}}
 function steckend(){var n=S.wand.length;S.ziele.forEach(function(z){n+=z.pf.length});S.boden.forEach(function(b){n+=b.length});return n}
 function fliegt(){var n=0;S.flug.forEach(function(f){if(f.an)n++});return n}
-function sagen(wer,k,s){if(S.uhr<S.sag)return false;var a=T(k);if(!a||!a.length)return false;var t=typeof a==='string'?a:a[zuf()*a.length|0];KE.sage(wer.f.x,wer.f.fy-64,t.replace('{n}',wer.w.name),s||2.4);S.sag=S.uhr+6+zuf()*5;return true}
+function sagen(wer,k,s){if(S.uhr<S.sag)return false;var a=T(k);if(!a||!a.length)return false;var t=typeof a==='string'?a:a[zuf()*a.length|0];KE.sage(wer.f.x,wer.f.fy-64,t.replace('{n}',wer.w.name),s||2.4,KE.kopfVon(wer));S.sag=S.uhr+6+zuf()*5;return true}
 function flugAnlegen(K){for(var i=0;i<9;i++)(function(i){var o={an:false,rect:{x:-99,y:-99,w:0,h:0}};o.l=K.leben({id:'ug3b-flug-'+i,rect:o.rect,fps:30,ebene:'sortiert',fy:r.y+2,male:function(g){if(o.an)pfeil(g,o.steckt?steck(o.art):o.art,o.x,o.y,o.a+(o.steckt?zittern(o.s):0))}});S.flug.push(o)})(i)}
 function kasten(o){var q=o.rect;if(!o.an){q.x=q.y=-99;q.w=q.h=0;return}q.x=Math.round(o.x)-30;q.y=Math.round(o.y)-30;q.w=60;q.h=60}
 function frei(){for(var i=0;i<S.flug.length;i++)if(!S.flug[i].an)return S.flug[i];return null}

@@ -125,15 +125,20 @@ function einbauen(e){if(!offen(e.nr))return;var k=kartEl();if(k.querySelector('.
  punkte(e.nr);if(ZAHL.nr===e.nr&&ZAHL.n>=5){ZAHL.n=0;AKT.geschichte={id:'fuenf',anlass:'fuenf',text:TX.fuenf};sprich(TX.fuenf)}else erzaehle()}
 
 // ── Blase über dem Geist: kurzer Spruch oder Redepunkte ──
+// SPR4a: neue Blase (L4U.ruf), Geister flüstern immer; die Redepunkte sind eine kleine stehende Blase „...“. Notausschalter ?spr4a=0
 var BL=null,uhr=0,WANN=6,SNR=0;
-function blaseAn(K){var c=U.leinwand(330,90);BL={c:c,bis:0,rect:{x:-99,y:-99,w:0,h:0},nr:-1,pkt:false};BL.l=K.leben({id:'th4-blase',rect:BL.rect,fps:4,ebene:'oben',male:function(g,t){var r=BL.rect;if(!r.w)return;g.drawImage(c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h);
+function neuRuf(nr,text,o){if(BL.h)BL.h.zu();o.ton=U.fluester(text);BL.h=U.ruf(function(){var q=H()&&H().geist(nr);return q&&q.l?{x:q.gx,y:q.l.rect.y+4}:null},text,o);BL.nr=BL.h?nr:-1;return BL.h}
+function blaseAn(K){if(U.blaseNeu&&U.blaseNeu('spr4a')){BL={neu:true,h:null,bis:0,rect:{x:-99,y:-99,w:0,h:0},nr:-1,pkt:false};return}
+ var c=U.leinwand(330,90);BL={c:c,bis:0,rect:{x:-99,y:-99,w:0,h:0},nr:-1,pkt:false};BL.l=K.leben({id:'th4-blase',rect:BL.rect,fps:4,ebene:'oben',male:function(g,t){var r=BL.rect;if(!r.w)return;g.drawImage(c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h);
   if(BL.pkt){var n=root.AT3NAH&&root.AT3NAH.zustand(),an=n&&n.spricht,i=Math.floor(t*4)%3;for(var j=0;j<3;j++){g.fillStyle=an&&j===i?'#1d3a5e':'#8fa9c6';g.fillRect(r.x+6+j*6,r.y+5-(an&&j===i?1:0),3,3)}}}})}
 function rahmen(w,h){var g=BL.c.getContext('2d'),t=w>>1,R=function(x,y,b,z,c){g.fillStyle=c;g.fillRect(x,y,b,z)};g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,330,90);g.scale(2,2);R(1,0,w-2,h,'#20354f');R(0,1,w,h-2,'#20354f');R(2,1,w-4,h-2,'#d5e4f4');R(1,2,w-2,h-4,'#d5e4f4');R(t-3,h-1,6,2,'#20354f');R(t-2,h+1,4,2,'#20354f');R(t-1,h+3,2,1,'#20354f');R(t-2,h-2,4,2,'#d5e4f4');R(t-1,h,2,2,'#d5e4f4');g.setTransform(1,0,0,1,0,0);return g}
 function setze(nr,w,h,sek){var q=H().geist(nr),r=BL.rect,K=U.instanz(),b=q.l.rect;r.x=Math.max(2,Math.min(K.W-w-2,Math.round(b.x+(q.b?(q.dir?q.b.cw-q.b.ax:q.b.ax):10)-w/2)));r.y=Math.max(2,Math.round(b.y-h+2));r.w=w;r.h=h+4;BL.nr=nr;BL.bis=uhr+sek;BL.l._fi=-1;K.neuZeichnen()}
-function blase(nr,text,sek){if(!BL||!text||!H().geist(nr))return false;BL.pkt=false;var m=BL.c.getContext('2d');m.setTransform(1,0,0,1,0,0);m.font='18px '+SCHR;var z=[''],mx=0;text.split(' ').forEach(function(x){var v=z[z.length-1]?z[z.length-1]+' '+x:x;if(m.measureText(v).width>264&&z[z.length-1])z.push(x);else z[z.length-1]=v});z=z.slice(0,3);z.forEach(function(q){mx=Math.max(mx,m.measureText(q).width)});
+// neu: gibt zurück, wie lange der Satz zum Lesen steht (Sekunden), sonst true
+function blase(nr,text,sek){if(!BL||!text||!H().geist(nr))return false;BL.pkt=false;if(BL.neu){var h0=neuRuf(nr,text,{ms:sek*1000});if(!h0)return false;sek=Math.max(sek,h0.dauer/1000);BL.bis=uhr+sek;return sek}
+ var m=BL.c.getContext('2d');m.setTransform(1,0,0,1,0,0);m.font='18px '+SCHR;var z=[''],mx=0;text.split(' ').forEach(function(x){var v=z[z.length-1]?z[z.length-1]+' '+x:x;if(m.measureText(v).width>264&&z[z.length-1])z.push(x);else z[z.length-1]=v});z=z.slice(0,3);z.forEach(function(q){mx=Math.max(mx,m.measureText(q).width)});
  var w=Math.ceil(mx/2)+12,h=z.length*11+7,g=rahmen(w,h);g.font='18px '+SCHR;g.textBaseline='top';g.textAlign='left';g.fillStyle='#14233a';z.forEach(function(q,i){g.fillText(q,12,8+i*22)});setze(nr,w,h,sek);return true}
-function punkte(nr){if(!BL||!H().geist(nr))return;rahmen(27,12);BL.pkt=true;setze(nr,27,12,1e9)}
-function blaseZu(){if(!BL)return;var r=BL.rect,K=U.instanz();BL.bis=0;BL.nr=-1;BL.pkt=false;if(r.w){r.x=r.y=-99;r.w=r.h=0;if(K)K.neuZeichnen()}}
+function punkte(nr){if(!BL||!H().geist(nr))return;if(BL.neu){BL.pkt=!!neuRuf(nr,'...',{ms:0,stumm:true});BL.bis=1e9;return}rahmen(27,12);BL.pkt=true;setze(nr,27,12,1e9)}
+function blaseZu(){if(!BL)return;var r=BL.rect,K=U.instanz();BL.bis=0;BL.nr=-1;BL.pkt=false;if(BL.h){BL.h.zu();BL.h=null}if(r.w){r.x=r.y=-99;r.w=r.h=0;if(K)K.neuZeichnen()}}
 function nacht(){var S=root.AT3SPIEL,t=S&&S.tick;if(!(t>=0))return false;var m=t%12000/12000*24;return m>=20||m<5}
 // TH6: im Intro (L4THINTRO.laeuft) redet nur, wer dran ist: keine kurzen Sprüche, die Karte bleibt still (einbauen)
 function naechsterSpruch(min){WANN=uhr+Math.max(min||0,(nacht()?5:10)+hash('p'+(++SNR))%(nacht()?5:8))}
@@ -147,6 +152,6 @@ root.addEventListener('ludus4u:auf',function(ev){if(!ev.detail||ev.detail.id!=='
 root.addEventListener('ludus4u:zu',function(ev){if(ev.detail&&ev.detail.id==='totenhalle'){stoppNah();AKT=null;BL=null;clearInterval(WACHT);WACHT=0}});
 anmelden();
 P.bereit=root.fetch(AT3+'sprache/geister-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error('geister-en.json '+r.status);return r.json()}).then(function(t){TX=t}).catch(function(e){if(root.console)console.warn('TH4 texts:',e)});
-P.lage=function(){return{nr:AKT?AKT.nr:-1,satz:AKT?AKT.satz:'',geschichte:AKT&&AKT.geschichte||null,blase:BL&&BL.rect.w?BL.nr:-1,punkte:!!(BL&&BL.pkt)}};P.blase=blase;P._takt=takt;P._figur=figur;P.vergiss=function(){GED={};try{root.localStorage.removeItem('at3-geister')}catch(e){}};
+P.lage=function(){return{nr:AKT?AKT.nr:-1,satz:AKT?AKT.satz:'',geschichte:AKT&&AKT.geschichte||null,blase:BL&&(BL.h||BL.rect.w)?BL.nr:-1,punkte:!!(BL&&BL.pkt)}};P.blase=blase;P._takt=takt;P._figur=figur;P.vergiss=function(){GED={};try{root.localStorage.removeItem('at3-geister')}catch(e){}};
 root.L4GEISTER=P;
 })(typeof self!=='undefined'?self:this);

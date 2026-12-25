@@ -25,7 +25,7 @@ function klemm(x,a,b){return x<a?a:x>b?b:x}
 var C=KE.rect('course'),B=KE.rect('beam'),Q=KE.rect('benches');
 function gangY(id){var k=KE.NETZ.knoten.filter(function(q){return q.id==='m-'+id})[0];return k.gy||k.y}
 var GC=gangY('course'),GB=gangY('beam'),GQ=gangY('benches');
-var redePause=0;function sage(m,k,immer){if(!m.sicht||redePause>0&&!immer)return;redePause=7+zf()*6;KE.sage(m.f.x,m.f.yy-MASS-12-m.hoch,aus(k),2.7)}
+var redePause=0;function sage(m,k,immer){if(!m.sicht||redePause>0&&!immer)return;redePause=7+zf()*6;KE.sage(m.f.x,m.f.yy-MASS-12-m.hoch,aus(k),2.7,KE.kopfVon(m))}
 function wirf(b,a,x,y,boden,n,ri,st){if(teile.zahl()>36)n=Math.max(1,n>>1);teile.wirf({bereich:b,art:a,x:x,y:y,boden:boden,n:n,richtung:ri||0,staerke:st||.6})}
 function balken(g,x,y,w,h,f){R(g,x,y,w,h,O);R(g,x+1,y+1,w-2,h-2,f||HOLZ[0]);if(w>h){R(g,x+1,y+1,w-2,1,HOLZ[1]);R(g,x+1,y+h-2,w-2,1,HOLZ[2])}else{R(g,x+1,y+1,1,h-2,HOLZ[1]);R(g,x+w-2,y+1,1,h-2,HOLZ[2])}}
 function schraeg(g,x0,y0,x1,y1,d){var n=Math.abs(y1-y0);for(var i=0;i<=n;i++){var x=Math.round(x0+(x1-x0)*i/n),y=y0+(y1>y0?i:-i);R(g,x-1,y,d+2,1,O);R(g,x,y,d,1,HOLZ[0]);R(g,x,y,1,1,HOLZ[1])}}

@@ -217,18 +217,22 @@ function besuchTakt(dt){for(var i=BES.length-1;i>=0;i--){var f=BES[i];f.al=Math.
   if(f.st==='dort'){f.t-=dt;if(f.antwort&&f.t<1.6){if(VW)sage(VW,f.antwort,'verwalter');f.antwort=null}if(f.t<=0){f.st='weg';f.weg=[[f.x,f.fy],[f.x,f.fy]];f.i=0;f.d=0}}}}
 
 // ── Blasen: zwei Plätze, gemeinsame Grenze mit anderen Teilen (L4KBLASEN) ──
-function blasenAn(){BLASE=[0,1].map(function(i){var c=U.leinwand(330,90),b={nr:i,c:c,rect:{x:-99,y:-99,w:0,h:0},f:null,bis:0};b.l=K.leben({id:'wk7-blase-'+i,rect:b.rect,fps:4,ebene:'oben',male:function(g){var r=b.rect;if(r.w)g.drawImage(c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h)}});return b})}
+// SPR4a: neue Blasen (L4U.ruf), der Zipfel geht mit Numerius, den Gladiatoren und der Ratte mit. Notausschalter ?spr4a=0
+function kopfVon(f){return f._kopf||(f._kopf=f.rat?function(){return f.raus?{x:f.x+4,y:f.y-6,rx:4,ry:2}:null}:function(){return f.al>0?{x:f.x,y:f.fy-root.L4.MASS}:null})}
+function blasenAn(){if(U.blaseNeu&&U.blaseNeu('spr4a')){BLASE=[0,1].map(function(i){return{nr:i,neu:true,h:null,rect:{x:-99,y:-99,w:0,h:0},f:null,bis:0}});return}
+ BLASE=[0,1].map(function(i){var c=U.leinwand(330,90),b={nr:i,c:c,rect:{x:-99,y:-99,w:0,h:0},f:null,bis:0};b.l=K.leben({id:'wk7-blase-'+i,rect:b.rect,fps:4,ebene:'oben',male:function(g){var r=b.rect;if(r.w)g.drawImage(c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h)}});return b})}
 function nah(f){var c=K.kamera();if(c.z<1)return false;var bw=c.cw/c.z/2,bh=c.ch/c.z/2;return Math.abs(f.x-c.x)<bw+40&&f.fy>c.y-bh-20&&f.fy-110<c.y+bh}
 function sage(f,text,wer,immer){if(!f||!text||!BLASE.length)return false;if(!immer&&!nah(f)){M.stumm++;return false}
  var b=BLASE.filter(function(x){return x.f===f})[0]||BLASE.filter(function(x){return!x.f})[0];if(!b){M.stumm++;return false}
  if(!b.f&&!BL.belegen('wk7-'+b.nr)){M.stumm++;return false}
+ if(b.neu){var sek=Math.min(5,2.1+String(text).length*.045);if(b.h)b.h.zu();b.f=f;b.h=U.ruf(kopfVon(f),String(text),{ms:sek*1000});b.bis=uhr+(b.h?Math.max(sek,b.h.dauer/1000):sek);M.saetze++;if(M.zeilen.length<400)M.zeilen.push({wer:wer,text:String(text)});M.maxBlasen=Math.max(M.maxBlasen,BL.zahl());return true}
  var g=b.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.font='18px '+SCHR;var z=[''],mx=0;String(text).split(' ').forEach(function(x){var v=z[z.length-1]?z[z.length-1]+' '+x:x;if(g.measureText(v).width>264&&z[z.length-1])z.push(x);else z[z.length-1]=v});z=z.slice(0,3);z.forEach(function(s){mx=Math.max(mx,g.measureText(s).width)});
  var w=Math.ceil(mx/2)+12,h=z.length*11+9;g.clearRect(0,0,b.c.width,b.c.height);g.fillStyle=wer==='gladiator'?'#5a2a1a':'#3a2616';g.fillRect(2,0,w*2-4,h*2);g.fillRect(0,2,w*2,h*2-4);g.fillStyle=wer==='gladiator'?'#f1dcc4':'#f3e2b8';g.fillRect(4,2,w*2-8,h*2-4);g.fillRect(2,4,w*2-4,h*2-8);
  var t=w;for(var s=0;s<4;s++){g.fillStyle=wer==='gladiator'?'#5a2a1a':'#3a2616';g.fillRect(t-(4-s)*2-2,h*2-2+s*2,(4-s)*4+4,2);g.fillStyle=wer==='gladiator'?'#f1dcc4':'#f3e2b8';if(s<3)g.fillRect(t-(4-s)*2+2,h*2-2+s*2,(4-s)*4-4,2)}
  g.textBaseline='top';g.textAlign='left';g.fillStyle='#2a1a10';z.forEach(function(s2,i){g.fillText(s2,12,8+i*22)});
  b.f=f;b.rect.w=w;b.rect.h=h+5;b.bis=uhr+Math.min(5,2.1+String(text).length*.045);blaseOrt(b);b.l._fi=-1;M.saetze++;if(M.zeilen.length<400)M.zeilen.push({wer:wer,text:String(text)});M.maxBlasen=Math.max(M.maxBlasen,BL.zahl());if(K)K.neuZeichnen();return true}
-function blaseOrt(b){var r=b.rect,f=b.f;r.x=Math.max(2,Math.min(K.W-r.w-2,Math.round(f.x-r.w/2)));r.y=Math.max(2,Math.round(f.fy-66-r.h))}
-function blaseZu(b){if(!b.f)return;b.f=null;b.rect.x=b.rect.y=-99;b.rect.w=b.rect.h=0;BL.frei('wk7-'+b.nr);if(K)K.neuZeichnen()}
+function blaseOrt(b){if(b.neu)return;var r=b.rect,f=b.f;r.x=Math.max(2,Math.min(K.W-r.w-2,Math.round(f.x-r.w/2)));r.y=Math.max(2,Math.round(f.fy-66-r.h))}
+function blaseZu(b){if(!b.f)return;b.f=null;if(b.h){b.h.zu();b.h=null}b.rect.x=b.rect.y=-99;b.rect.w=b.rect.h=0;BL.frei('wk7-'+b.nr);if(K)K.neuZeichnen()}
 function blaseLos(f){BLASE.forEach(function(b){if(b.f===f)blaseZu(b)})}
 function blasenTakt(){BLASE.forEach(function(b){if(!b.f)return;if(uhr>=b.bis||!nah(b.f)&&b.f!==VW&&!b.f.rat){blaseZu(b);return}blaseOrt(b)})}
 
@@ -275,7 +279,7 @@ root.addEventListener('ludus4u:auf',function(ev){if(ev.detail&&ev.detail.id==='w
 root.addEventListener('ludus4u:zu',function(ev){if(ev.detail&&ev.detail.id==='waffenkammer')zu7()});
 // Antippen bricht nichts ab; ist das Gewölbe schon offen, wenn die Datei kommt (Werkzeuge), gleich anfangen
 bereit.then(function(){if(U.offen&&U.offen()==='waffenkammer'&&!K)auf7()});
-P.bereit=bereit;P.mess=M;P.blasen=function(){return BLASE.filter(function(b){return b.f}).map(function(b){return{wer:b.f.wer||(b.f.rat?'ratte':'gladiator'),x:b.rect.x,y:b.rect.y}})};
+P.bereit=bereit;P.mess=M;P.blasen=function(){return BLASE.filter(function(b){return b.f}).map(function(b){return{wer:b.f.wer||(b.f.rat?'ratte':'gladiator'),x:b.neu?b.f.x:b.rect.x,y:b.neu?b.f.fy:b.rect.y}})};
 P.lage=function(){return{offen:!!K,verwalter:VW?{x:VW.x,fy:VW.fy,geht:!!VW.weg,traegt:VW.traegt?(VW.traegt.id!=null?VW.traegt.id:'buendel'):null,aufgaben:AUFG.length+(VW.plan.length?1:0),bild:!!keeperBild}:null,
  besucher:BES.map(function(f){return{pid:f.e.pid,art:f.e.art,st:f.st,x:f.x,fy:f.fy,traegt:f.traegt?f.traegt.id:null}}),warten:WARTE.length,ratten:RAT.map(function(a){return{raus:a.raus,x:Math.round(a.x)}}),blasen:BL.zahl(),uhr:uhr}};
 P.punkte=function(){return PKT};P.regalPunkt=function(id){return K?regalPunkt(id):null};P.route=function(a,b){return K?route(a,b):null};P.offen=function(x,y){return K?offen(x,y):null};

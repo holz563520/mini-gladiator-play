@@ -19,7 +19,7 @@ function leinwand(w,h){var c=document.createElement('canvas');c.width=w;c.height
 function zuLw(px,W,H){var P=S().PALETTEN[S().PALETTE].farben.map(S().farbe),c=leinwand(W,H),x=c.getContext('2d'),im=x.createImageData(W,H);
  for(var i=0;i<px.length;i++){var n=px[i];if(n===255)continue;var f=P[n],o=i*4;im.data[o]=f[0];im.data[o+1]=f[1];im.data[o+2]=f[2];im.data[o+3]=255}x.putImageData(im,0,0);return c}
 // Kampfkern einmal starten (1.0 liegt dort), Aufträge der Reihe nach
-function kern(){if(E.w)return E.w;E.w=new Worker('kampfkern.js?v='+V+(/[?&]arm1=0(?![0-9])/.test(location.search)?'&arm1=0':'')+(/[?&]ok=0(?![0-9])/.test(location.search)?'&ok=0':''));E.nr=0;E.warte={};E.w.onmessage=function(e){var d=e.data,f=E.warte[d.nr];if(!f)return;delete E.warte[d.nr];d.fehler?f[1](new Error(d.fehler)):f[0](d.ergebnis)};return E.w}
+function kern(){if(E.w)return E.w;E.w=new Worker('kampfkern.js?v='+V+(/[?&]arm1=0(?![0-9])/.test(location.search)?'&arm1=0':'')+(/[?&]ok=0(?![0-9])/.test(location.search)?'&ok=0':'')+(/[?&]ok2=0(?![0-9])/.test(location.search)?'&ok2=0':''));E.nr=0;E.warte={};E.w.onmessage=function(e){var d=e.data,f=E.warte[d.nr];if(!f)return;delete E.warte[d.nr];d.fehler?f[1](new Error(d.fehler)):f[0](d.ergebnis)};return E.w}
 function frag(art,wunsch){var w=kern(),n=++E.nr;return new Promise(function(ok,no){E.warte[n]=[ok,no];w.postMessage({art:art,nr:n,wunsch:wunsch})})}
 // Alle Blätter holen: neu (ksitz 1×/2×/4× + vorn/hinten), alt (Kartenblatt 1×, Nahblätter 2×/4×, Zuschauerbild vorn/hinten)
 function holen(){if(E.daten)return E.daten;var t=performance.now();

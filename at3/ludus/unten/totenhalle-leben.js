@@ -85,15 +85,20 @@ var RECHTS=0;      // dir-Wert, mit dem ein Geist nach rechts schaut (Bild unges
 var K=null,uhr=0,WANN=0,PRUEF=0,NR=0,GS=null,BL=null,BEKANNT=null,WARTEN=[],M={gespraeche:0,gruesse:0,zeilen:0,maxBlasen:0,tafel:0};
 
 // ── Blase (wie TH4, eigenes Bild) ──
-function blaseAn(){var c=U.leinwand(330,90);BL={c:c,rect:{x:-99,y:-99,w:0,h:0},nr:-1};BL.l=K.leben({id:'th7-blase',rect:BL.rect,fps:4,ebene:'oben',male:function(g){var r=BL.rect;if(r.w)g.drawImage(c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h)}})}
+// SPR4a: neue Blase (L4U.ruf), geflüstert; der nächste redet erst, wenn der Satz gelesen sein kann. Notausschalter ?spr4a=0
+function blaseAn(){if(U.blaseNeu&&U.blaseNeu('spr4a')){BL={neu:true,h:null,rect:{x:-99,y:-99,w:0,h:0},nr:-1};return}
+ var c=U.leinwand(330,90);BL={c:c,rect:{x:-99,y:-99,w:0,h:0},nr:-1};BL.l=K.leben({id:'th7-blase',rect:BL.rect,fps:4,ebene:'oben',male:function(g){var r=BL.rect;if(r.w)g.drawImage(c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h)}})}
 function rahmen(w,h){var g=BL.c.getContext('2d'),t=w>>1,R=function(x,y,b,z,c){g.fillStyle=c;g.fillRect(x,y,b,z)};g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,330,90);g.scale(2,2);
  R(1,0,w-2,h,'#20354f');R(0,1,w,h-2,'#20354f');R(2,1,w-4,h-2,'#d5e4f4');R(1,2,w-2,h-4,'#d5e4f4');R(t-3,h-1,6,2,'#20354f');R(t-2,h+1,4,2,'#20354f');R(t-1,h+3,2,1,'#20354f');R(t-2,h-2,4,2,'#d5e4f4');R(t-1,h,2,2,'#d5e4f4');g.setTransform(1,0,0,1,0,0);return g}
-function blase(nr,text){var q=H().geist(nr);if(!BL||!q||!text)return false;var m=BL.c.getContext('2d');m.setTransform(1,0,0,1,0,0);m.font='18px '+SCHR;var z=[''],mx=0;
+function neuBlase(nr,text,sek){if(BL.h)BL.h.zu();sek=sek||zeit(text);BL.h=U.ruf(function(){var q=H()&&H().geist(nr);return q&&q.l?{x:q.gx,y:q.l.rect.y+4}:null},text,{ms:sek*1000,ton:U.fluester(text)});if(!BL.h){BL.nr=-1;return false}
+ BL.nr=nr;M.maxBlasen=Math.max(M.maxBlasen,1+(th4().blase>=0?1:0));return Math.max(sek,BL.h.dauer/1000)}
+function zeit(text){return Math.min(5,2.2+text.length*.045)}
+function blase(nr,text,sek){var q=H().geist(nr);if(!BL||!q||!text)return false;if(BL.neu)return neuBlase(nr,text,sek);var m=BL.c.getContext('2d');m.setTransform(1,0,0,1,0,0);m.font='18px '+SCHR;var z=[''],mx=0;
  text.split(' ').forEach(function(x){var v=z[z.length-1]?z[z.length-1]+' '+x:x;if(m.measureText(v).width>264&&z[z.length-1])z.push(x);else z[z.length-1]=v});z=z.slice(0,3);z.forEach(function(s){mx=Math.max(mx,m.measureText(s).width)});
  var w=Math.ceil(mx/2)+12,h=z.length*11+7,g=rahmen(w,h);g.font='18px '+SCHR;g.textBaseline='top';g.textAlign='left';g.fillStyle='#14233a';z.forEach(function(s,i){g.fillText(s,12,8+i*22)});
  var r=BL.rect,b=q.l.rect;r.x=Math.max(2,Math.min(K.W-w-2,Math.round(b.x+(q.b?(q.dir?q.b.cw-q.b.ax:q.b.ax):10)-w/2)));r.y=Math.max(2,Math.round(b.y-h+2));r.w=w;r.h=h+4;BL.nr=nr;BL.l._fi=-1;K.neuZeichnen();
  var n=1+(th4().blase>=0?1:0);if(n>M.maxBlasen)M.maxBlasen=n;return true}
-function blaseZu(){if(!BL)return;var r=BL.rect;BL.nr=-1;if(r.w){r.x=r.y=-99;r.w=r.h=0;if(K)K.neuZeichnen()}}
+function blaseZu(){if(!BL)return;var r=BL.rect;BL.nr=-1;if(BL.h){BL.h.zu();BL.h=null}if(r.w){r.x=r.y=-99;r.w=r.h=0;if(K)K.neuZeichnen()}}
 
 // ── Gespräche ──
 function sichtbar(nr,c){var s=H().stelle(nr),bw=c.cw/c.z/2-40,bh=c.ch/c.z/2-30;return Math.abs(s.x-c.x)<bw&&Math.abs(s.y-50-c.y)<bh}
@@ -111,7 +116,7 @@ function gespraechSuchen(){var T=H(),c=K.kamera();if(!ruhig()||th4().blase>=0)re
  L.forEach(function(e){var p=T.platz(e.nr),n=da[e.nr+1];if(n&&p.platz%6!==5)paare.push([e,n])});if(!paare.length)return false;
  var p=paare[hash('p'+NR)%paare.length],g=gespraech(p[0],p[1],NR);if(!g)return false;M.gespraeche++;starte({wer:[p[0].nr,p[1].nr],zeilen:g.zeilen,thema:g.thema,dirs:{}});return true}
 function zeileWeiter(){var G=GS;G.i++;if(G.i>=G.zeilen.length){ende();return}var z=G.zeilen[G.i],nr=G.wer[z.wer];if(!H().geist(nr)){ende();return}
- if(G.wer.length>1)schauHin(nr,G.wer[1-z.wer]);blase(nr,z.text);M.zeilen++;G.bis=uhr+Math.min(5,2.2+z.text.length*.045)}
+ if(G.wer.length>1)schauHin(nr,G.wer[1-z.wer]);var s=blase(nr,z.text);M.zeilen++;G.bis=uhr+(s>1?s:zeit(z.text))}
 function ende(still){var G=GS;GS=null;blaseZu();if(!G)return;if(!still&&H()&&H().offen())Object.keys(G.dirs).forEach(function(n){var q=H().geist(+n);if(!q)return;var x=G.gx&&G.gx[n]!=null?G.gx[n]:q.gx;if(q.dir!==G.dirs[n]||q.gx!==x){q.gx=x;H().dreh(+n,G.dirs[n])}});naechsterWann(4)}
 
 // ── Einzug: alle der Kammer drehen sich nach dem Neuen um, ein Nachbar begrüßt ihn ──
@@ -180,7 +185,7 @@ root.addEventListener('ludus4u:zu',function(ev){if(ev.detail&&ev.detail.id==='to
 root.addEventListener('ludus4u:tap',function(ev){var d=ev.detail||{};if(d.karte!=='totenhalle'||!K)return;if(GS&&/^th-geist-/.test(d.id))ende(false);
  if(d.id==='th-ding-tafel'&&TX){ev.preventDefault();setTimeout(function(){var k=kartEl();if(k)k.classList.remove('thKarte');tafelKarte(0)},0)}},true);
 laden();
-P.lage=function(){return{gespraech:GS?{wer:GS.wer.slice(),thema:GS.thema,zeile:GS.i,neu:GS.neu}:null,blase:BL&&BL.rect.w?BL.nr:-1,warten:WARTEN.map(function(e){return e.nr}),tafel:TAFEL,mess:M}};
+P.lage=function(){return{gespraech:GS?{wer:GS.wer.slice(),thema:GS.thema,zeile:GS.i,neu:GS.neu}:null,blase:BL&&(BL.h||BL.rect.w)?BL.nr:-1,warten:WARTEN.map(function(e){return e.nr}),tafel:TAFEL,mess:M}};
 P.sprich=function(a,b){if(!K)return false;var e1=H().geist(a),e2=H().geist(b);if(!e1||!e2)return false;var g=gespraech(e1.e,e2.e,++NR);if(!g)return false;if(GS)ende();starte({wer:[a,b],zeilen:g.zeilen,thema:g.thema,dirs:{}});return g};
 P.einzug=function(nr){var q=H()&&H().geist(nr);if(!q)return false;einzug(q.e);return true};P.blase=blase;P.musik=musik;P._takt=takt;P.tafelKarte=tafelKarte;P.RECHTS=function(v){if(v!=null)RECHTS=v;return RECHTS};
 root.L4TOTLEBEN=P;

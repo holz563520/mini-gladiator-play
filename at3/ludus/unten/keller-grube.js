@@ -23,7 +23,7 @@ function zf(){return hs(nr++,7,372)}      // nur fürs Bild, kein Spielzufall
 var LU=function(){return root.L4LEUTE||null};
 var tab={};['puppe','kopf','sack','kette','brett'].forEach(function(a){tab[a]=KE.pendel(a)});
 // Sprechblase: nur eine für alle, mit Pause dazwischen
-var redePause=0;function sage(m,k,immer){if(!m.sicht||redePause>0&&!immer)return;redePause=6.5+zf()*5;KE.sage(m.f.x,m.f.yy-MASS-10,aus(k),2.7)}
+var redePause=0;function sage(m,k,immer){if(!m.sicht||redePause>0&&!immer)return;redePause=6.5+zf()*5;KE.sage(m.f.x,m.f.yy-MASS-10,aus(k),2.7,KE.kopfVon(m))}
 
 // ══════ Boden der Puppenhalle ══════
 // Plätze: [Puppe x, y, Art, Variante]. Gang (Mittellinie y 266) und Bogen nach unten (x 480–540) bleiben frei.
