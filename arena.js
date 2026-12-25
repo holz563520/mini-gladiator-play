@@ -680,6 +680,22 @@ function drawBisected(a,portrait){const t=a.splitProgress??1;drawGladiator({...a
 function renderMantle(canvas,tier){if(!canvas)return;const old=ctx;canvas.width=72;canvas.height=100;ctx=canvas.getContext('2d');rect(0,0,72,100,'#172327');ctx.save();ctx.translate(36,12);ctx.scale(1.7,1.7);ctx.translate(0,51);drawMantle({fame:M.mantles[tier-1].fame},{bodyView:true},true);ctx.restore();ctx=old}
 
 function scarVisible(g,id,a={}){const p=g.body[id];if(!p||p.missing||p.fracture)return false;if(a.unarmored)return true;if(M.armorItems(g).some(i=>M.definition(i).parts.includes(id)))return false;return !['chest','belly','lt','rt','lf','rf'].includes(id);}
+// Steckender Pfeil oder Bolzen im Körper: zeigt mit dem Heck dorthin, woher geschossen wurde (arrow.von = Flugrichtung gegen die Blickrichtung des
+// Getroffenen, sim.js embedArrow; ohne Angabe von vorn), Spitze im Fleisch, am Einstich Blut. Wer von der abgewandten Seite getroffen wurde, zeigt nur, was über den Umriss ragt.
+// Je Körperteil: Einstich vor der Mitte, Streuung quer zum Pfeil, bei Rumpf und Kopf der Umriss (dort zählt die abgewandte Seite)
+const STUCK_AT={head:[2,2.5,8],neck:[1,.5,4],chest:[-3,3,11],belly:[-2.5,2.5,9],s:[2,1.5],ua:[1,2.5],fa:[1,2.5],h:[1,.5],t:[1.5,4],sh:[1,3.5],f:[1,.3]};
+function stuckArrow(arrow,id,back){const P=STUCK_AT[id]||STUCK_AT[id.slice(1)]||STUCK_AT.chest,von=arrow.von??Math.PI,cv=Math.cos(von),front=cv<=0,dir=front?1:-1,quer=1-Math.abs(cv),
+  weg=!!P[2]&&quer<.65&&front===back,bolt=arrow.kind==='crossbow'||arrow.kind==='bolt',k=(arrow.offset||0)/4,L=(bolt?10:P[0]<0?20.5:18)*(1-.35*quer)-(weg?bolt?3:5:0),x=weg?dir*P[2]:dir*(P[0]-(bolt&&P[0]<0?3:0))*(1-quer),y=k*P[1]-(id==='chest'?2:0),
+  F=bolt?4:6.5,V=bolt?2:2.9,poly=(c,...q)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)ctx.lineTo(q[i],q[i+1]);ctx.closePath();ctx.fill();};
+ ctx.save();ctx.translate(x,y);
+ if(!weg&&!figLod){/* Einstich und Rinnsal, fallen am Körper herab */ctx.fillStyle='#8f2a22';ctx.fillRect(-1.6,-1.5,3.2,3.2);ctx.fillRect(-.5,1.5,1,3+Math.abs(k)*3);ctx.fillStyle='#35100f';ctx.fillRect(-1,-1,2,2);}
+ ctx.scale(dir,1);ctx.rotate(-.16-(arrow.angle||0)*.55+quer*.3);
+ line(0,0,L,0,'#2b2016',bolt?2.7:2.1);line(0,0,L-.4,0,bolt?'#8a6236':'#b08a50',bolt?1.7:1.2);
+ /* Befiederung: Pfeil mit Federn (Leitfeder rot), Bolzen mit kurzen Lederflügeln */
+ poly('#2b2016',L-F-.8,0,L-F+1,-V-.5,L+.2,-V-.7,L-.6,0,L+.2,V+.5,L-F+1.2,V+.3);
+ poly(bolt?'#a5713f':'#efe7d0',L-F,-.5,L-F+1.4,-V,L-.6,-V-.1,L-1.2,-.5);poly(bolt?'#6e4526':'#b5402f',L-F,.5,L-F+1.5,V-.2,L-.6,V,L-1.2,.5);
+ if(!figLod){if(!weg)line(0,0,2.4,0,'#7d241d',bolt?1.7:1.2);/* Blut am Schaft */line(3,-.35,L-F,-.35,bolt?'#b98a52':'#dcb878',.45);if(!bolt){line(L-F-1.6,-.6,L-F-1.6,.6,'#d8c79c',.9);/* Wicklung */line(L-3.6,-.7,L-2.9,-V+.3,'#b9ae90',.4);line(L-3.6,.7,L-2.9,V-.4,'#7c241b',.4);}}
+ line(L-1.2,0,L+.5,0,'#3a2a1a',bolt?1.6:1.3);ctx.restore();}
 // Paint marks while their body part is current, before nearer limbs, hair or shields.
 // Only injured parts create a small clip; healthy figures do no offscreen or readback work.
 function figureSurface(a,id,pt,item=null,from=null,to=null,width=6,box=null,clip=null){
@@ -718,7 +734,7 @@ function figureSurface(a,id,pt,item=null,from=null,to=null,width=6,box=null,clip
   for(let n=0;n<Math.min(3,punctures+1);n++){const t=(time*(held?.65:1.5)+n*.37+(a.seed||0)*.03)%1;rect(n-1,3+t*12*flow,held?1:2,2,'#a84435');}
  M.layerTap?.();}
  M.layerTap?.();/* KS14 */if(arrows?.length){if(clip){ctx.restore();ctx.save();ctx.translate(pt.x,pt.y);}/* Pfeile stecken heraus: nicht beschneiden */M.layerTap?.('arrow');}
- for(const arrow of arrows||[]){ctx.save();ctx.translate(arrow.offset||0,0);ctx.rotate((arrow.angle||0)*.3);line(-19,0,2,0,'#a2845a',2);line(-19,0,-15,-3,'#ece4cc',2);line(-19,0,-15,3,'#ece4cc',2);line(-16,0,-13,-2,'#d1c5a1',1);line(-16,0,-13,2,'#d1c5a1',1);ctx.restore();}
+ for(const arrow of arrows||[])stuckArrow(arrow,id,Math.sin(a.a||0)<-.42);
  if(arrows?.length)M.layerTap?.();/* KS14 */ctx.restore();
 }
 /* KS14: zeichnet figureSurface an diesem Teil etwas? (gleiche Bedingung wie dort, nur damit der Rumpf-Umriss nur bei Bedarf entsteht) */
