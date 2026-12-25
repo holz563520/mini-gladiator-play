@@ -20,7 +20,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='181c7a4e', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='590aec13', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 var ORT=location.search||'', FEST=!/[?&]seedwahl=1\b/.test(ORT)&&(/[?&]vb4=1\b/.test(ORT)||!(/[?&]vb4?=0\b/.test(ORT)||navigator.webdriver)), BASIS=((document.currentScript&&document.currentScript.src)||'').replace(/[^/?#]*([?#].*)?$/,''), KARTE_P=null;
 // Die feste Karte: einmal geholt, nach einem Fehler beim nächsten Antippen noch einmal

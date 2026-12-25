@@ -180,7 +180,7 @@ function planen(){if(A&&!RAF)RAF=root.requestAnimationFrame(bild)}
 function bild(ts){RAF=0;if(!A)return;var k=K(),ganz_=A.s.seite;if(!ganz_&&(!k||!k.laeuft())){if(A.s.braucht&&!A.s.braucht()){zurueckGehen();return}if(A.art==='fn'&&A.s.warte()){weiter();return}A.letzt=0;setTimeout(planen,250);return}      // Weltkarte offen oder Seite verborgen: warten
  var t0=root.performance.now(),dt=A.letzt?Math.min(.1,(ts-A.letzt)/1000):0;A.letzt=ts;A.zeit+=dt;if(!deckAn()){planen();return}if(TEIL.neu)text();
  var s=A.s;if(s.braucht&&!s.braucht()){zurueckGehen();return}
- if(A.getan||A.art==='ms'&&A.zeit*1000>=Math.max(s.warte,TEIL.rede?TEIL.dauer:0)||A.art==='fn'&&s.warte()||A.art==='karte'&&karteAuf(s.warte.slice(6))){weiter();return}
+ if(A.getan||A.art==='ms'&&A.zeit*1000>=Math.max(s.warte,TEIL.rede?TEIL.dauer:0)&&!(TEIL.rede&&TEIL.rede.redet)||A.art==='fn'&&s.warte()||A.art==='karte'&&karteAuf(s.warte.slice(6))){weiter();return}
  if(!A.karte&&karteAuf())k.karteZu();
  if(s.leicht){zeigen(TEIL.bl,k.laeuft());DECK.classList.toggle('still',TEIL.bl.hidden)}
  var c=ganz_?{x:0,y:0,z:1,cw:DECK.clientWidth,ch:DECK.clientHeight}:k.kamera();if(TEIL.cw!==c.cw||TEIL.ch!==c.ch){TEIL.cw=c.cw;TEIL.ch=c.ch;TEIL.lage={};A.ruh=null;if(TEIL.rede&&TEIL.rcw!==DECK.clientWidth)rede(true);TEIL.bl.style.left=TEIL.bl.style.top='0px';TEIL.bw=TEIL.bl.offsetWidth;TEIL.bh=TEIL.bl.offsetHeight}

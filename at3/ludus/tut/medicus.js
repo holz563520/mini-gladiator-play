@@ -150,7 +150,7 @@ function takt(dt){if(!A||A.auf||!A.beats.length)return;var K=U.instanz();if(!K||
  else if(A.halt){var c=K.kamera();if(!A.ruh||Math.abs(c.x-A.ruh.x)+Math.abs(c.y-A.ruh.y)>.5)K.kamera({x:A.halt[0],y:A.halt[1],z:nah()});A.ruh=K.kamera()}
  A.bild+=dt;if(lauf||A.kam||A.neu||A.bild>.125){A.bild=0;A.neu=false;K.neuZeichnen()}      // Stehende: acht Bilder je Sekunde
  A.still-=dt;if(A.still<0){A.still=.5;stumm()}if(A.zeile)A.gezeigt+=dt;blase();
- if((!A.zeile||A.gelesen||A.gezeigt>=brauche(A.zeile.text))&&(!lauf||b.frei)&&A.bt>=(b.dauer||0))weiter();P.mess.takt=P.mess.takt*.95+(root.performance.now()-t0)*.05}
+ if((!A.zeile||A.gelesen||A.gezeigt>=brauche(A.zeile.text)&&!(SB&&SB.redet))&&(!lauf||b.frei)&&A.bt>=(b.dauer||0))weiter();P.mess.takt=P.mess.takt*.95+(root.performance.now()-t0)*.05}
 
 // ── Anfang und Ende ──
 function start(n,wieder){if(A||!TX||!offen())return false;var K=U.instanz();if(K.karteZu)K.karteZu();P.mess.szenen=[];
