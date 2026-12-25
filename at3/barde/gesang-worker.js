@@ -3,7 +3,7 @@
 // Zu zweit und zu dritt (BD12): Zeilen mit wer:['T','G','D'] und art, jeder mit eigener Stimme, Lage und eigenem Mund, dazu Harfe (Dormius) und Kessel (Gluttonius).
 // Lieder ohne wer (oder nur mit Tullius) laufen unverändert durch singe().
 // Eigener Stil: Melodien mit "stil":"name" in melodien.json holen ihre Begleitung aus stil/name.js statt von Laute, Harfe und Kessel (Anschluss siehe holeStil). Nur dann wird die Datei geladen.
-// Die zwei lauten Lieder (Melodie „wild-…“, Techno und Rock) rechnet wild.js, erst bei Bedarf geladen.
+// Die lauten Lieder (Melodie „wild-…“, Techno, Rock und Heavy Metal) rechnet wild.js, erst bei Bedarf geladen.
 // Den Sprechgesang (Melodie „rap-…“, BD17) rechnet rap.js, ebenso erst bei Bedarf geladen; Schlagzeug und Filter kommen aus wild.js.
 // Die ernsten mehrstimmigen Lieder (Melodie „satz-…“, BD22 bis BD24) rechnet satz.js, ebenso erst bei Bedarf geladen.
 // Gast (BG4, GEFAENGNIS_FAHRPLAN.md): mit gast:<Kennung> singt einer der 90 Bosse alles, was sonst Tullius singt, Stimme aus boss-stimmen.json (erst dann geladen). Ohne gast bleibt jeder Weg, wie er war.
@@ -12,7 +12,7 @@
 // Hinaus: {id, kopf} mit Zeiten, Schlägen und Takten, dann je Zeile {id, stueck}, am Ende {id, fertig}, für Töne {id, tonstueck}, bei Fehlern {id, fehler}.
 'use strict';
 self.window=self;
-const V='acd2a746', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
+const V='435e47a5', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
 importScripts(...['stimme-en-lex','stimme-en','partitur','ausdruck','singen','instrumente','ensemble'].map(n=>'astra/'+n+'.js?v='+V));
 let MEL=null;
 const holeMelodien=()=>MEL?Promise.resolve(MEL):fetch('melodien.json?v='+V).then(r=>{if(!r.ok)throw Error('melodien.json '+r.status);return r.json();}).then(j=>MEL=j);
