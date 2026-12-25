@@ -5,6 +5,7 @@
 // Gast am Pfahl (BD25): Zeilen mit wer 'M' rappt Doktor Hirnhammer (Stimme und Höhe in DOKTOR), sein Hammer klopft auf q.hammer = [Schlag, …] (kopf.spiel.M). Ein teil darf als drittes Feld die Spuren nennen, die spielen (bumm klapp hut bass T D leier floete); ohne = alle.
 // Passant (Rap-Battle auf dem Marktplatz): Zeilen mit wer 'P', Stimme aus lied.stueck.passant = {role, hoch}. q.box = [[wer, von, bis], …] (Schläge): dieser Mund macht Beatbox, solange er nicht rappt (kopf.spiel.P und kopf.spiel.X_G für die Mundbewegung).
 // Straßenrap mit Megabass (BD27): Klang „prophet“ hat seinen eigenen Beat in stil/prophet.js, die Stimmen kommen von hier. Der Prophet ist die Gaststimme P.
+// Crew-Rap „School of the Rusty Spoon“: Klang „crew“ hat Beat und Stimmstile (sprich) in stil/crew.js. Der Lanista am Schluss ist die Gaststimme P.
 // Ablauf und Silbenplätze kommen als lied.stueck aus kampfrap.js. Klänge: battle, albern (dasselbe Battle, übertrieben), star, sieg, niederlage, alltag. „rap-battle-albern“ tauscht nur Klang und Tempo, der Text bleibt.
 // Benutzt aus dem Kern: SR, VOR, BLENDE, WER, werVon, singbar, zerlege, deckel, luft, weg, kette, kesselschlag, schwinge, pegle, holeStil; Klänge aus wild.js. Gleicher Seed, gleicher Ton. Höchstens 60 s (q.lang erlaubt mehr, nur „freestyle“), 32.000 Hz, 16 Bit.
 'use strict';
@@ -31,7 +32,8 @@ self.AstraRap=(()=>{
   gasse:{bpm:94,swing:.06,akkorde:['Am','F'],bumm:['x..x......x.....','x..x...o..x..x..'],klapp:'....x.......x...',hut:'x.x.x.x.x.x.x.x.',hut2:'x.x.x.x.x.x.r.xr',fein:'...o...o.o.....o',rand:'..x..x....x..x..',
    bass:'1..1...8..5.3...1..1...8..9.8.5.',schleife:{T:'8-..5.8-..3.5-..8-..5.8-9-c-9.8.',D:'....8.......9.......8.......5...'},spread:1.5,dunkel:3300,kratzt:true,
    extra:[['T','leier','1.5.8.5.1.5.8.5.1.5.8.5.1.5.9.8.','leier',.2],['D','floete','8---....9-8-5---c---....9-c-8---','floete',.13]]},
-  prophet:{bpm:140,swing:0,akkorde:['Em','F'],spread:1.6,tief:true,stil:'prophet'}};      // BD27: gefühlt 70, der ganze Beat steht in stil/prophet.js
+  prophet:{bpm:140,swing:0,akkorde:['Em','F'],spread:1.6,tief:true,stil:'prophet'},      // BD27: gefühlt 70, der ganze Beat steht in stil/prophet.js
+  crew:{bpm:90,swing:.03,akkorde:['Dm','D#'],spread:1.35,stil:'crew'}};      // Crew-Rap: Beat und Stimmstile stehen in stil/crew.js
  const DOKTOR={role:'moderator',hoch:3.5,laut:1.02},ALLE4=[...WER,'M','P'],GAST=z=>Array.isArray(z.wer)&&(z.wer.includes('M')||z.wer.includes('P')),werAlle=z=>GAST(z)?ALLE4.filter(w=>z.wer.includes(w)):werVon(z);
  const GRUND=n=>({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]+(n[1]==='#'?1:n[1]==='b'?-1:0)),MOLL=n=>/m$/.test(n);
  const stufe=(c,z)=>({1:0,3:MOLL(c)?3:4,5:7,6:9,8:12,9:MOLL(c)?15:16,c:19})[z];
@@ -182,13 +184,13 @@ self.AstraRap=(()=>{
   const schlag=ordne([...spiel.T.map(([a,v])=>[a,v,0]),...kettenT.map(([a,v])=>[a/SR,0,v])]),base=Z.map(z=>at(z.ab)-VOR-VORAUS),grenze=[0,...base.slice(1).map(b=>b+VOR-BLENDE),n];
   self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.bpm,melodie:name,stimme:st.role,vor:VOR/SR,taktS:240/S.bpm,schlag,start:grenze.slice(0,-1).map(x=>x/SR),zeile0:base.map(b=>(b+VOR)/SR),bandMs:performance.now()-t0,
    mehr:!nurT,nurT,spiel,wer:Z.map(z=>z.wer),teile:S.teile.map(([k,b])=>[k,at(b*4)/SR]),rollen:{T:stimmen.T.role,G:stimmen.G.role,D:stimmen.D.role}}});
-  const vorrat=new Map();
+  const vorrat=new Map(),EIGEN=S.k.stil&&holeStil(S.k.stil).sprich;      // ein eigener Klangstil darf auch die Stimmen formen (stil/crew.js)
   for(let k=0;k<Z.length;k++){
    await luft();if(weg.delete(id))return;
    const t1=performance.now(),z=Z[k],b=base[k],letzte=k===Z.length-1,von=grenze[k],bis=letzte?n:grenze[k+1]+BLENDE,muender={},lage={};let silben=null;
    const mundN=Math.ceil(((letzte?n:base[k+1]+VOR)-b)/SR/.02)+1,mund=new Uint8Array(mundN);StimmeEN.setAccent(st.accent);
    for(const w of z.wer){
-    const key=w+JSON.stringify([lied.zeilen[k].text,z.b,z.ende,z.ab%1]);let a=vorrat.get(key);if(!a){a=sprich(lied.zeilen[k],z,S,stimmen[w]);vorrat.set(key,a);}
+    const key=w+JSON.stringify([lied.zeilen[k].text,z.b,z.ende,z.ab%1]);let a=vorrat.get(key);if(!a){a=EIGEN?EIGEN(sprich,lied.zeilen[k],z,S,stimmen[w],w):sprich(lied.zeilen[k],z,S,stimmen[w]);vorrat.set(key,a);}
     const m=z.wer.length,g=1.62*[1,.74,.6,.52][m-1]*({T:1,G:1.08,D:1,M:DOKTOR.laut,P:PASSANT.laut}[w]);const dazu=(g,ab)=>{const e=Math.min(a.data.length,n-ab);for(let i=0;i<e;i++)mix[ab+i]+=g*a.data[i];};
     dazu(g,b);if(m>1)dazu(g*.3,b+620);                                  // zusammen klingt es nach mehr Leuten
     if(z.fx==='echo'&&!letzte)for(let j=1;j<3;j++){const e=at(.75)-VOR,ab=Math.round((z.b.at(-1))*60/S.bpm*SR)+VOR-300,h=tief(1800);for(let i=Math.max(0,ab);i<a.data.length&&b+j*e+i<n;i++)mix[b+j*e+i]+=g*.3**j*h(a.data[i])*1.5*Math.min(1,(i-ab)/400);}
