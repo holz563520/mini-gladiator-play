@@ -28,8 +28,10 @@ U.funkeln=function(g,x,y,t,c){var u=(t*.9)%1.6;if(u>.7)return;var n=Math.sin(u/.
 U.z=function(g,x,y,gr,c){var R=werk().R,d=Math.max(1,gr/6),i;[[-.5,0],[.5,0],[0,-.5],[0,.5]].forEach(function(v){z1(x+v[0]*2,y+v[1]*2,'#14101a')});z1(x,y,c||'#e8ecf6');function z1(x,y,c){R(g,x,y,gr,d,c);for(i=0;i<gr;i+=d/2)R(g,x+gr-d-i*(gr-d)/gr,y+i,d,d,c);R(g,x,y+gr-d/2,gr,d,c)}};
 U.schweiss=function(g,x,y,t){var R=werk().R,i;for(i=0;i<2;i++){var u=(t*.8+i*.5)%1;R(g,x+(i?9:-10)+(i?u*3:-u*3),y-3+u*u*13,1.5,2.5,'#9fd4ff');R(g,x+(i?9:-10)+(i?u*3:-u*3),y-3+u*u*13,.5,1,'#ffffff')}};
 U.fragt=function(g,x,y,s,c,px){var Q=werk(),d;for(d=0;d<4;d++)Q.text(g,s,x+[-1,1,0,0][d],y+[0,0,-1,1][d],px||22,'#14101a');Q.text(g,s,x,y,px||22,c||'#ffe9a8')};
-// Sprechblase (Pergament) mit Zipfel nach unten zu (zx, zy)
-U.blase=function(g,x,y,w,h,zx,zy){var R=werk().R,i,n=10;for(i=0;i<n;i++){var u=i/n,bx=x+w/2+(zx-x-w/2)*u,by=y+h-1+(zy-y-h)*u,d=(1-u)*9+2;R(g,bx-d/2-1,by-1,d+2,(zy-y-h)/n+2.5,'#24160c')}R(g,x+2,y-1,w-4,h+2,'#24160c');R(g,x-1,y+2,w+2,h-4,'#24160c');R(g,x,y+1,w,h-2,'#24160c');R(g,x+2,y,w-4,h,'#f2e8cc');R(g,x,y+2,w,h-4,'#f2e8cc');R(g,x+1,y+1,w-2,h-2,'#f2e8cc');R(g,x+2,y+h-2,w-4,1,'#c9b98e');
+// Sprechblase mit Zipfel nach unten zu (zx, zy): SPR7 dunkles Glas mit gestrichelter Linie (er redet im Schlaf), sonst Pergament. U.neu() = neue Blase an? Notausschalter ?spr7=0, ?spr=0
+function neu(){return /[?&]spr7=0(?![0-9])/.test(root.location&&root.location.search||'')?null:root.L4BLASE||null}
+U.neu=function(){return !!neu()};
+U.blase=function(g,x,y,w,h,zx,zy){var N=neu();if(N){N.rahmen(g,x,y,w,h,zx,zy,'fluester',.62);return}var R=werk().R,i,n=10;for(i=0;i<n;i++){var u=i/n,bx=x+w/2+(zx-x-w/2)*u,by=y+h-1+(zy-y-h)*u,d=(1-u)*9+2;R(g,bx-d/2-1,by-1,d+2,(zy-y-h)/n+2.5,'#24160c')}R(g,x+2,y-1,w-4,h+2,'#24160c');R(g,x-1,y+2,w+2,h-4,'#24160c');R(g,x,y+1,w,h-2,'#24160c');R(g,x+2,y,w-4,h,'#f2e8cc');R(g,x,y+2,w,h-4,'#f2e8cc');R(g,x+1,y+1,w-2,h-2,'#f2e8cc');R(g,x+2,y+h-2,w-4,1,'#c9b98e');
  for(i=0;i<n;i++){u=i/n;bx=x+w/2+(zx-x-w/2)*u;by=y+h-1.5+(zy-y-h)*u;d=(1-u)*9;R(g,bx-d/2,by-1,d,(zy-y-h)/n+1.5,'#f2e8cc')}};
 U.schluessel=function(g,x,y,k,r){var R=r||werk().R;function q(a,b,w,h,c){R(g,x+a*k,y+b*k,w*k,h*k,c)}q(-1,-1,9,9,O);q(7,1.5,14,5,O);q(14,5,3,5,O);q(18,5,3,6,O);q(0,0,7,7,'#e0b64c');q(2,2,3,3,O);q(0,0,7,1,'#fff0b0');q(7,2.5,13,2.5,'#e0b64c');q(7,2.5,13,.8,'#fff0b0');q(15,5,1.5,4,'#c8962e');q(19,5,1.5,5,'#c8962e')};
 

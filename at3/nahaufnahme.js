@@ -104,7 +104,7 @@ function mitTro(f){return function(M,g){if(!g||!g.relic||g.notorious)return f.ap
 if(typeof root.importScripts==='function'&&root.AT3Kampfkern){root.AT3NAHKERN={male:mitTro(male),standbild:mitTro(standbild)};return}
 
 // ── Hauptkern ──
-var AKT=null;
+var AKT=null,LEERSATZ='<span></span><span class="kommt"></span>';
 // GS4: Gesten (gesicht.js) nur einmal laden; bis dahin wartet das erste Bild kurz. Fehlt die Datei, bleibt alles wie in GS3.
 var G4AUS=AUS||!!(root.location&&/[?&]gs4=0(?![0-9])/.test(root.location.search||'')),G4L=null,G4FERTIG=false,SKR=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
 function g4laden(){if(G4AUS||root.AT3GESICHT)return Promise.resolve(root.AT3GESICHT||null);return G4L||(G4L=new Promise(function(ok){var s=root.document.createElement('script');s.src=SKR?SKR.replace(/nahaufnahme\.js/,'gesicht.js'):'gesicht.js';s.onload=s.onerror=function(){G4FERTIG=true;ok(root.AT3GESICHT||null)};root.document.head.appendChild(s)}))}
@@ -113,7 +113,8 @@ function verdeckt(S){return root.document.hidden||!S.sicht||!!(root.AT3Kampf&&ro
 function lege(S,b){S.cv.getContext('2d').drawImage(b,(S.cv.width-W)/2,0)}      // schmalere Leinwand: Mitte
 function jetzt(){return root.performance.now()}
 function ersatz(cv){var x=cv.getContext('2d');x.setTransform(1,0,0,1,(cv.width-W)/2,0);x.fillStyle='#15110e';x.fillRect(0,0,W,H);x.fillStyle='#2a231d';x.beginPath();x.ellipse(W/2,86,54,66,0,0,7);x.fill();x.fillRect(W/2-28,130,56,50);x.beginPath();x.ellipse(W/2,H+14,140,52,0,0,7);x.fill();x.setTransform(1,0,0,1,0,0)}
-function text(S,n){if(!S.satz||n===S.n)return;S.n=n;S.satz.firstChild.textContent=S.P.s.slice(0,n);S.satz.lastChild.textContent=S.P.s.slice(n)}
+// SPR7 (ludus/tonschrift.js): Hat der Satz einen Tonfall oder ein betontes Wort, malt L4TONSCHRIFT die Schrift; der Takt bleibt der des Munds. Geister flüstern
+function text(S,n){if(!S.satz)return;var T=root.L4TONSCHRIFT;if(T&&S.tsSatz!==S.P.s){S.tsSatz=S.P.s;S.n=-1;var h=T.an(S.satz,S.P.s,{ton:S.g.geist?'fluester':''});if(!h&&S.ts)S.satz.innerHTML=LEERSATZ;S.ts=h}if(n===S.n)return;S.n=n;if(S.ts){S.ts.bis(n);return}S.satz.firstChild.textContent=S.P.s.slice(0,n);S.satz.lastChild.textContent=S.P.s.slice(n)}
 // SPR6: Liest die Stimme genau diesen Satz vor, erscheint jedes Wort, wenn man es hört (stimme.js lage()), Bild für Bild und nicht nur im Takt der Nahaufnahme. Gezeigtes bleibt stehen. Notausschalter ?spr6=0
 function vorgelesen(S){var V=root.AT3STIMME,L=V&&V.zeichen&&V.lage();return L&&L.worte&&V.gleich(L.text,S.P.s)?L:null}
 // Kommt die Stimme gleich, nicht erst auf das nächste Bild des Gesichts warten
@@ -145,13 +146,13 @@ function ortVon(S,w){var u=S.kuAb==null?1:(S.t-S.kuAb)/BLENDE;if(u>=1){S.kuAb=nu
 // o = {cv (Leinwand 320 × 208), satz (Element für den Satz), text, g (stadtfigur gladiator), p (Person), bild(w) → Promise {bild, ms}, fertig(S), fehler(x)}
 function zeige(o){stopp();var i,h=0,S={cv:o.cv,satz:o.satz,P:plan(o.text||''),g:o.g,m:mimik(o.p),bild:o.bild,fertig:o.fertig,fehler:o.fehler,p:o.p,wesen:o.wesen,frei:o.frei,ku:o.ku,t:0,z:jetzt(),start:jetzt(),ab:0,n:-1,talk:0,bilder:0,spricht:false,sicht:true,kennt:false};
  for(i=0;i<S.g.id.length;i++)h=h*31+S.g.id.charCodeAt(i)>>>0;S.ph=h%628/100;
- ersatz(S.cv);if(S.satz){S.satz.innerHTML='<span></span><span class="kommt"></span>';text(S,S.P.s.length)}
+ ersatz(S.cv);if(S.satz){S.satz.innerHTML=LEERSATZ;text(S,S.P.s.length)}
  if(root.IntersectionObserver){S.io=new root.IntersectionObserver(function(e){S.sicht=e[e.length-1].isIntersecting});S.io.observe(S.cv)}
  AKT=S;lauf(S);root.requestAnimationFrame(function(){lausche(S)});return S}
 // GS4: dieselbe Person auf einer neu geschriebenen Karte: Leinwand tauschen, letztes Bild mitnehmen, weiterleben. false = ist gerade nicht zu sehen
 function umzug(cv,id,ku){var S=AKT;if(!S||S.g.id!==id||!S.bilder)return false;cv.getContext('2d').drawImage(S.cv,0,0);S.cv=cv;if(S.io){S.io.disconnect();S.io.observe(cv)}S.sicht=true;if(ku){S.ku=ku;S.kuNaechste=null}return true}
 function zustand(){var S=AKT;return S?{id:S.g.id,bilder:S.bilder,spricht:S.spricht,talk:S.talk,kernMs:S.kernMs,ersteMs:S.ersteMs,n:S.n,laenge:S.P.s.length,t:S.t,ku:S.kuJetzt,kuAn:S.kuAb!=null,geste:S.leben&&S.leben.n||'',gesten:S.leben&&S.leben.liste||[]}:null}
 function geste(n){return !!(AKT&&AKT.leben&&AKT.leben.zeige(n,AKT.t/1000))}      // nur Prüfer und Tests
-var A={AUS:AUS,W:W,H:H,ZUG:ZUG,mimik:mimik,stimmung:stimmung,plan:plan,stelle:stelle,mund:mund,zeige:zeige,stopp:stopp,sag:sag,zustand:zustand,umzug:umzug,geste:geste,gesten:g4laden};
+var A={AUS:AUS,W:W,H:H,ZUG:ZUG,mimik:mimik,stimmung:stimmung,plan:plan,stelle:stelle,mund:mund,zeige:zeige,stopp:stopp,sag:sag,zustand:zustand,umzug:umzug,geste:geste,gesten:g4laden,satz:function(S,n){if(S&&S.satz){S.n=-1;text(S,n)}}};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.AT3NAH=A;
 })(typeof self!=='undefined'?self:this);

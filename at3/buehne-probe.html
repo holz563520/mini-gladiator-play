@@ -6,7 +6,7 @@ N12i2c2: Volunteer Execution mit einem Gast vom Platz (Platz, Weg und Besucherty
 Kamera folgt ihm von den Rängen auf die Bühne und bei der Flucht. -->
 <style>@font-face{font-family:'AT3 Text';src:url(fonts/at3-text-vt323.woff) format('woff');font-display:swap}body{margin:0;padding:12px;background:#17110c;color:#e8d9b5;font:15px/1.4 'Courier New',monospace}main{max-width:1280px;margin:auto}h1{font-size:21px;margin:0 0 4px;color:#e0b565}
 p{margin:4px 0 8px}#leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}select,button{font:inherit;background:#2a1d14;color:#e8d9b5;border:2px solid #6b5537;padding:7px 10px;min-height:40px}
-button{font-weight:bold;cursor:pointer}canvas{display:block;width:100%;image-rendering:pixelated;background:#a8946a;border:2px solid #6b5537}#zeile{min-height:44px;margin:6px 0;color:#f2dfb3}#info{color:#9c8a68;font-size:13px}</style></head><body><main>
+button{font-weight:bold;cursor:pointer}#cv{display:block;width:100%;image-rendering:pixelated;background:#a8946a;border:2px solid #6b5537}#zeile{min-height:44px;margin:6px 0;color:#f2dfb3}#info{color:#9c8a68;font-size:13px}</style></head><body><main>
 <h1>Bühnen-Probe</h1><p>Das Theater des Parks spielt Vorstellung um Vorstellung. Jede Wiederholung eines Stücks läuft in einer anderen Fassung.</p>
 <div id="leiste"><label>Stück <select id="st"><option value="">reihum<option value="execution">The Execution<option value="volunteer">Volunteer Execution<option value="tragedy">Tragedy with Real Knives<option value="comedy">Comedy</select></label>
 <label>Reaktion <select id="erg"><option value="0">gewürfelt<option value="1">Applaus<option value="2">faules Obst</select></label>
@@ -15,7 +15,7 @@ button{font-weight:bold;cursor:pointer}canvas{display:block;width:100%;image-ren
 <button id="pause">Pause</button><button id="vor">+30 s</button><button id="naechste">Nächste Vorstellung</button></div>
 <div id="zeile"></div><canvas id="cv" width="1280" height="720"></canvas><div id="info"></div>
 </main>
-<script src="at3-64.js?v=c2d10d76"></script><script src="theatershow.js?v=c2d10d76"></script><script src="theater-sitze.js?v=c2d10d76"></script><script src="theatergaeste.js?v=c2d10d76"></script><script src="herrscher.js?v=c2d10d76"></script><script src="theaterbuehne.js?v=c2d10d76"></script><script src="kampfanschluss.js?v=c2d10d76"></script>
+<script src="at3-64.js?v=a6800c21"></script><script src="theatershow.js?v=a6800c21"></script><script src="theater-sitze.js?v=a6800c21"></script><script src="theatergaeste.js?v=a6800c21"></script><script src="herrscher.js?v=a6800c21"></script><script src="theaterbuehne.js?v=a6800c21"></script><script src="ludus/ton.js?v=a6800c21"></script><script src="ludus/sprechblase.js?v=a6800c21"></script><script src="kampfanschluss.js?v=a6800c21"></script>
 <script>
 (function(){'use strict';
 var S=window.AT3_64,TS=window.AT3THEATERSHOW,TB=window.AT3THEATERBUEHNE,KA=window.AT3Kampf,$=function(i){return document.getElementById(i)};
@@ -25,8 +25,9 @@ var WITZ={execution:['Der Kopf rollt über den Bühnenrand in die Orchestra. Ers
  volunteer:['Der Freiwillige wollte nur sehen, wie es von oben aussieht. Jetzt sieht er die Orchestra.','Der Kopf bleibt auf der Bühne. Die nächsten Freiwilligen melden sich zögerlicher.','Der Kopf geht ins Publikum zurück, woher er kam.'],
  tragedy:['König und Rivale sterben. Der Rächer verbeugt sich mit fremdem Blut an den Händen.','Alle tot. Das Publikum ruft nach Zugabe, die Darsteller nicht mehr.','Alle tot. Der Haken macht heute Überstunden.'],
  comedy:['Die Keule war zu viel. Gelacht wird bis zum Abtransport.','Nur Nasenbluten. Die Witze tun mehr weh.','Nur Nasenbluten. Der Dicke steht wieder auf, zum Bedauern der Kritik.']};
-var W=1280,H=720,Z=.25,cam={x:6.4,y:2.5,z:0,nah:2,lod:0},BILD=null,HOOK=null,NR=0,TICK=0,O=0,ST='execution',ERG=1,pause=false,tempo=2,letzt=0,SEED=Math.floor(Math.random()*1000);
-var g=$('cv').getContext('2d');g.imageSmoothingEnabled=false;
+if(window.L4TON)L4TON.laden();      // SPR7: Tonfall der Sprechblasen; ?hoch=1 zeigt die Bühne bildschirmfüllend (Handy hochkant), ?spr7=0 die alten Blasen
+var HOCH=/[?&]hoch=1/.test(location.search),W=HOCH?innerWidth*2:1280,H=HOCH?innerHeight*2:720,Z=.25,cam={x:6.4,y:2.5,z:0,nah:2,lod:0},BILD=null,HOOK=null,NR=0,TICK=0,O=0,ST='execution',ERG=1,pause=false,tempo=2,letzt=0,SEED=Math.floor(Math.random()*1000);
+if(HOCH){$('cv').width=W;$('cv').height=H;$('cv').style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0'}var g=$('cv').getContext('2d');g.imageSmoothingEnabled=false;
 // N12i2c2: Gast vom Platz wie im Weltkern (theatershow.js kurz fw): Platz fest aus der Nummer, Weg aus theatergaeste.js, Name aus herrscher.js (Kultur und Name gewürfelt)
 var ORTE=['Lower Soggington','Mudwick','Grimsby-on-Bile','Little Gallows','Rotbury','Soggy Bottom','Wartham','Nettlebum'];
 function fw(nr){if(ST!=='volunteer')return null;var L=window.AT3SITZE_THEATER&&AT3SITZE_THEATER['theater-hinten'],G=window.AT3THEATERGAESTE;if(!L||!G)return null;var s=Math.floor(wuerfel(nr*3+1)*L.plaetze.length),W=G.weg(L,s).W.slice(3).reverse(),H=window.AT3HERRSCHER,TBv=window.AT3THEATERBUEHNE;
@@ -43,7 +44,7 @@ function bild(){var CX=(cam.x-cam.y)*32,CY=(cam.x+cam.y)*16-cam.z*8;g.fillStyle=
  if(BILD){var sx=((6.5-4.5)*32-CX)/Z+W/2,sy=((6.5+4.5)*16-CY)/Z+H/2;g.drawImage(BILD.c,Math.round(sx-BILD.ax/Z),Math.round(sy-BILD.ay/Z),BILD.w/Z,BILD.h/Z)}
  if(HOOK)HOOK.malen(A,CX,CY,Z,W,H)}
 // N12i2c2: Kamera folgt dem Freiwilligen (Lage hinten: Feld x = a, y = 9 − b), sonst ruhig auf der Bühne
-function kamera(){var y0=Z===.25?2.5:Z===.5?3.9:5,x0=6.4;if(FOLGE&&ST==='volunteer'){var t=(TS.lauf(TICK,0,O).ph-TS.EINLASS)/20,e=TB.szene(ST,t,0,NR,0).filter(function(q){return q.r==='freiwilliger'})[0];
+function kamera(){var y0=Z===.25?2.5:Z===.5?3.9:5,x0=HOCH?4.9:6.4;if(FOLGE&&ST==='volunteer'){var t=(TS.lauf(TICK,0,O).ph-TS.EINLASS)/20,e=TB.szene(ST,t,0,NR,0).filter(function(q){return q.r==='freiwilliger'})[0];
   if(e){var zx=e.a+.4,zy=9-e.b-1.4-e.z/16;x0=Math.max(2.5,Math.min(10.5,zx));y0=Math.max(-1,Math.min(y0+2.5,zy))}}cam.x+=(x0-cam.x)*.08;cam.y+=(y0-cam.y)*.08}
 function schleife(t){var dt=letzt?Math.min(100,t-letzt):0;letzt=t;if(!pause){TICK+=dt/50*tempo;if(TICK>=TS.beginn(NR,0,O)+TS.EINLASS+TB.tE(ST)*20)neu(NR+1)}kamera();bild();
  var z=TB.zustand(),L=TS.lauf(TICK,0,O);$('info').textContent='Sekunde '+((L.ph-TS.EINLASS)/20).toFixed(1)+' · Figuren '+z.liste.filter(function(e){return e.r}).length+' · Blut '+z.liste.filter(function(e){return e.blut||e.kopf}).length+' · Blätter '+z.blaetter.length+' · Blasen '+z.liste.filter(function(e){return e.blase}).length+' · Zeichnen '+z.mess.ms.toFixed(2)+' ms';
@@ -51,7 +52,7 @@ function schleife(t){var dt=letzt?Math.min(100,t-letzt):0;letzt=t;if(!pause){TIC
 $('pause').onclick=function(){pause=!pause;this.textContent=pause?'Weiter':'Pause'};$('naechste').onclick=function(){neu(NR+1)};$('tempo').onchange=function(){tempo=+this.value};$('zoom').onchange=function(){var z=+this.value;Z=1/z;cam.nah=z===4?2:z===2?1:0;cam.y=z===4?2.5:z===2?3.9:5};$('vor').onclick=function(){TICK+=600};
 $('st').onchange=$('erg').onchange=function(){neu(NR+1)};tempo=+$('tempo').value;
 window.PROBE={folge:function(f){FOLGE=!!f},fw:function(){return FW},neu:neu,zustand:function(){return{nr:NR,st:ST,erg:ERG,tick:TICK,bild:!!BILD,b:TB.zustand()}},springe:function(sek){TICK=TS.beginn(NR,0,O)+TS.EINLASS+sek*20},zoom:function(z){$('zoom').value=String(z);$('zoom').onchange()},pause:function(p){pause=p}};
-fetch('kartei/obj/theater-hinten.json?v=c2d10d76').then(function(r){return r.json()}).then(function(o){BILD={c:S.zuCanvas(o.bild,S.PALETTE),w:o.bild.w,h:o.bild.h,ax:o.bild.ax,ay:o.bild.ay}});
-TB.start({karte:{buehne:function(f){HOOK=f}},kern:{leute:function(){return AT3SPIEL.showFrage()}},skript:function(){return Promise.resolve()},anschluss:function(){return Promise.resolve(KA)},V:'c2d10d76'});
+fetch('kartei/obj/theater-hinten.json?v=a6800c21').then(function(r){return r.json()}).then(function(o){BILD={c:S.zuCanvas(o.bild,S.PALETTE),w:o.bild.w,h:o.bild.h,ax:o.bild.ax,ay:o.bild.ay}});
+TB.start({karte:{buehne:function(f){HOOK=f}},kern:{leute:function(){return AT3SPIEL.showFrage()}},skript:function(){return Promise.resolve()},anschluss:function(){return Promise.resolve(KA)},V:'a6800c21'});
 neu(SEED*3);requestAnimationFrame(schleife)})();
 </script></body></html>

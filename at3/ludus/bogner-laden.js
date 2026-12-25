@@ -104,7 +104,7 @@ function oeffne(){if(!TX)return false;var host=D.querySelector('#ludus4 .l4karte
  var h='<button class="l4zu" aria-label="'+ESC(t('zu'))+'">×</button><h3>'+ESC(t('titel'))+'</h3><canvas class="bgk" width="320" height="208"></canvas>'+
   '<p class="bgs"><b>'+ESC(t('name'))+':</b> “<span class="bgsp">'+ESC(SPRUCH)+'</span>”</p><p class="bgg"></p><div class="bgbx"></div>'+
   '<p class="leise">'+ESC(t('tipp'))+'</p><p class="leise">'+ESC(t('lager'))+'</p>';
- ARTEN.forEach(function(d){for(var q=0;q<=6;q++)h+=zeile(d,q)});EL.innerHTML=h;host.appendChild(EL);
+ ARTEN.forEach(function(d){for(var q=0;q<=6;q++)h+=zeile(d,q)});EL.innerHTML=h;host.appendChild(EL);ton();
  var cv=EL.querySelector('.bgk'),g=cv.getContext('2d');g.fillStyle='#15110e';g.fillRect(0,0,320,208);g.drawImage(pfeile(),0,0);      // Ersatzbild, bis das Gesicht da ist
  EL.addEventListener('click',klick);EL.addEventListener('change',wechsel);D.addEventListener('keydown',taste);
  GOLD=-1;BQ=-1;auffrischen();UHR=root.setInterval(auffrischen,400);gesicht(cv);
@@ -113,7 +113,8 @@ function oeffne(){if(!TX)return false;var host=D.querySelector('#ludus4 .l4karte
 function zu(){if(!EL)return;root.clearInterval(UHR);UHR=0;D.removeEventListener('keydown',taste);if(root.AT3NAH)root.AT3NAH.stopp();EL.remove();EL=null;WARTE=null;
  var k=D.querySelector('#ludus4 .l4karte');if(k&&k.dataset.id==='bowyer')k.hidden=true;if(DANKE){blase(DANKE);DANKE=''}}
 function taste(e){if(e.key==='Escape')zu()}
-function spruch(s){SPRUCH=s;var e=EL&&EL.querySelector('.bgsp');if(e)e.textContent=s;if(root.AT3NAH&&root.AT3NAH.sag)root.AT3NAH.sag()}
+function ton(){var e=EL&&EL.querySelector('.bgsp');if(e&&root.L4TONSCHRIFT)root.L4TONSCHRIFT.zeig(e,SPRUCH)}      // SPR7
+function spruch(s){SPRUCH=s;var e=EL&&EL.querySelector('.bgsp');if(e)e.textContent=s;ton();if(root.AT3NAH&&root.AT3NAH.sag)root.AT3NAH.sag()}
 function wechsel(e){var s=e.target;if(!s||!s.dataset||!s.dataset.bglb)return;var a=s.dataset.bglb.split(':'),d=a[0],q=+a[1];SEL[d+q]=+s.value;
  var z=s.closest('.bgz'),n=D.createElement('div');n.innerHTML=zeile(d,q);z.replaceWith(n.firstChild);GOLD=-1;auffrischen()}
 function klick(e){var b=e.target;if(!b)return;if(b.classList&&b.classList.contains('l4zu')){zu();return}

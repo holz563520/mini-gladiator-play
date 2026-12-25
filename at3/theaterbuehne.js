@@ -294,7 +294,22 @@ function spitze(px){if(SPITZE[px])return SPITZE[px];var u=Math.max(1,Math.round(
 // Spitze zeigt auf den Sprechenden (x), die Blase bleibt im Bild
 function blaseMalen(g,B,x,y,W,H){var S=B.sp,bx=Math.round(Math.max(2,Math.min(W-B.w-2,x-S.w))),by=Math.round(Math.max(2,y-B.h-S.h+S.u)),sx=Math.round(Math.max(bx+2*B.u,Math.min(bx+B.w-S.w-2*B.u,x-S.u)));
  g.drawImage(B.c,bx,by);g.drawImage(S.c,sx,by+B.h-2*S.u);return{x:bx,y:by,w:B.w,h:B.h+S.h-2*S.u,spitze:sx}}
+// Wie schnell läuft die Bühne gerade (Weltuhr gegen echte Uhr)? Damit erscheinen die Worte auch bei doppelter Geschwindigkeit rechtzeitig
+function tempoMessen(t,a,nr,n){var k=a+':'+nr;if(!TEMPT||TEMPT.k!==k||n-TEMPT.n>3000||t<TEMPT.t)TEMPT={k:k,t:t,n:n};else if(n-TEMPT.n>700){var v=(t-TEMPT.t)*1000/(n-TEMPT.n);if(v>.05)TEMPO=Math.max(.5,Math.min(8,v));TEMPT={k:k,t:t,n:n}}}
 function pxKarte(g){var c=g.canvas,f=c&&c.clientWidth?c.width/c.clientWidth:1;return Math.round(17*Math.max(1,Math.min(3,f)))}
+// ── SPR7 (SPRECHBLASEN_FAHRPLAN.md): dieselben Zeilen als L4BLASE (ludus/sprechblase.js) über der Weltkarte: Umriss mit Zipfel am Kopf, Tonfall aus der Tonliste. Der Name steht golden darin.
+// Weltpunkte der Blase = Kartenpunkte vor dem Zoom (Z = 1), so rechnen Karte und Blase mit derselben Kamera. Eine Zeile bleibt, bis die Bühne sie wegnimmt, auch wenn die Weltuhr steht.
+// Notausschalter ?spr7=0, ?spr=0: Pergament wie bisher. First Person bleibt unverändert (Regel 26).
+var NEUAUS=/[?&]spr7?=0(?![0-9])/.test(root.location&&root.location.search||''),NF=null,NZ={},NS_=0,TEMPO=1,TEMPT=null;
+var TONFEST={'jubel.4':'schrei','coTot.0':'angst'};      // nur aus Namen gebaut, die Tonliste kann sie nicht nachschlagen (SPR5h)
+function neuDa(cv){if(NEUAUS||!root.L4BLASE||!root.L4BLASE.flaeche||!cv||!cv.parentNode)return null;if(!NF||NF._cv()!==cv)NF=root.L4BLASE.flaeche(cv,{hindernis:'#vbMenuKnopf,#vbLudusKnopf:not([hidden]),#vbMenu:not([hidden]),#vbKarte:not([hidden])'});return NF}
+// Scheitel im gemalten Bild: höchster Punkt der Pose, gemerkt je Blatt; bei Liegenden das Kopfende
+function scheitel(B,M,sp,re){var K=B.sch||(B.sch={}),k=re+':'+sp;if(K[k])return K[k];for(var y=0;y<M.h;y++){var a=-1,b=-1;for(var x=0;x<M.w;x++)if(B.p64[(re*M.h+y)*B.w+sp*M.w+x]!==255){if(a<0)a=x;b=x}if(a>=0)return K[k]=[(a+b)/2+.5-M.ax,y-M.ay]}return K[k]=[0,-M.ay]}
+function kopfOrt(e){var B=blatt(e.r,e.v,1),M=MASS[1];if(!B||!M)return[0,-20,4,4];if(e.pose==='l'){var re=e.re|0,l=scheitel(B,M,M.P.stehen,re);return[(re?1:-1)*(-l[1]-5),-9,5,4]}var s=scheitel(B,M,spalte(M.P,e),e.re|0);return[s[0],s[1],4,4]}
+function neuRede(F,z,o,T,a,S){var key=a+':'+z.n,id=S.nr+'|'+z.k+'|'+z.i+'|'+z.t0,q=NZ[key];if(!q||q.id!==id){if(q&&q.h)q.h.zu();
+  q=NZ[key]={id:id,o:o,h:null};var i=z.i,Z=zeilen(z.k),ton=TONFEST[z.k+'.'+(Z?i%Z.length:i)];q.h=root.L4BLASE.sag(function(){return q.o},T.s,{wo:F,ruf:true,halt:true,weit:true,unten:z.n<0,name:T.kopf,breit:300,ton:ton,ms:Math.max(600,(z.t1-Math.max(z.t0,S.t))*1000/TEMPO)})}
+ q.o=o;q.da=NS_}
+function neuEnde(alle){for(var k in NZ)if(alle||NZ[k].da!==NS_){if(NZ[k].h)NZ[k].h.zu();delete NZ[k]}}
 // ── Faules Obst: Sorte, Abwurf auf den Rängen, Ziel auf der Bühne, fest aus der Nummer der Vorstellung ──
 function zz(nr,i,q){var h=Math.imul((nr+1)|0,0x9e3779b1)^Math.imul(i+1,0x85ebca77)^Math.imul(q+1,0x51ed27);h=Math.imul(h^h>>>15,0x2c1b3c6d);h=Math.imul(h^h>>>12,0x297a2d39);return((h^h>>>15)>>>0)/4294967296}
 function obst(t,erg,nr,n,st){var T_SHOW=tS(st),L=[];if(erg!==2||t<T_SHOW+1||t>=tE(st)-1.5)return L;var m=Math.min(OBST_MAX,3+(n>>2));
@@ -348,7 +363,7 @@ function gastAuf(a,nr,fw){var key=a+':'+nr,alt=GI[key];if(alt&&alt.kenn===fw.ken
  if(!O||!O.kern||!O.kern.leute)return;if(!GNAME[fw.kenn]){GNAME[fw.kenn]=Promise.all([O.skript?O.skript('herrscher.js','AT3HERRSCHER').catch(function(){return null}):null,O.kern.leute({frage:'ledger',teil:'gast',kenn:fw.kenn})]).then(function(r){
    var g=r[1]&&r[1].gast,H=root.AT3HERRSCHER;return g&&g.p&&H&&H.name?{name:H.name(g.p),ort:g.ort||''}:null}).catch(function(){return null});var GK=Object.keys(GNAME);if(GK.length>16)delete GNAME[GK[0]]}
  GNAME[fw.kenn].then(function(n){if(n&&GI[key]&&GI[key].kenn===fw.kenn){GAST[key]={name:n.name,ort:n.ort||gast(a,nr).ort};if(LA)LA.plan()}})}
-function takt(){if(AUS)return;if(!bauten().length){D=null;return}var nah=Date.now()-sichtT<6000;if(Date.now()-letzt>=(nah?950:4950))fragen();if(nah&&LA&&D&&bauten().some(function(T){return stand(T,LA.tick())}))LA.plan()}
+function takt(){if(AUS)return;if(Date.now()-sichtT>2500)neuEnde(true);if(!bauten().length){D=null;return}var nah=Date.now()-sichtT<6000;if(Date.now()-letzt>=(nah?950:4950))fragen();if(nah&&LA&&D&&bauten().some(function(T){return stand(T,LA.tick())}))LA.plan()}
 // Stand eines Theaters zur Weltuhr: {st, t, erg, nr, n} oder null (Einlass, Pause). Reaktion nur aus einer Antwort derselben Phase
 function stand(T,tick){var S=TS(),x=D&&D[T.a];if(!S||!x)return null;var L=S.lauf(tick,T.a,x.o);if(L.ph<S.EINLASS)return null;var M=DNR[T.a];
  if(!M||M.nr!==L.nr)M=DNR[T.a]={nr:L.nr,st:null,n:0,erg:0};      // neue Vorstellung: nichts von der letzten übernehmen
@@ -397,7 +412,7 @@ function kopf(B,M,re,dr){var K=B.kopf||(B.kopf={}),k=re+':'+dr;if(K[k])return K[
  for(var i=0;i<dr;i++){var p2=new Uint8Array(w*h);for(y=0;y<h;y++)for(x=0;x<w;x++)p2[x*h+(h-1-y)]=px[y*w+x];px=p2;var t=w;w=h;h=t}      // je 90° im Uhrzeigersinn
  return K[k]={w:w,h:h,ax:w>>1,ay:h-1,px:px,k:'thkopf'+re+dr,c:leinwand(w,h,px)}}
 // Karte (weltkarte.js je Bild): true = auf einer Bühne im Bild bewegt sich etwas
-function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];if(AUS||!D||!TS())return false;var t0=performance.now(),cam=A.cam(),tk=A.tick(),g=A.g,geht=false,nS=cam.nah&&cam.lod===0?(cam.nah===2?4:2):1;
+function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];if(AUS||!D||!TS()){neuEnde(true);return false}NS_++;var NB=BLASEN_AUS?null:neuDa(A.cv||A.g.canvas),t0=performance.now(),cam=A.cam(),tk=A.tick(),g=A.g,geht=false,nS=cam.nah&&cam.lod===0?(cam.nah===2?4:2):1;
  bauten().forEach(function(T){var m=lokal(T.d,CA,CB),X=T.x+m[0],Y=T.y+m[1];X+=Math.round((cam.x-X)/A.WX)*A.WX;var bx=((X-Y)*32-CX)/Z+W/2,by=((X+Y)*16-cam.z*8-CY)/Z+H/2,rr=260/Z;if(bx<-rr||bx>W+rr||by<-rr||by>H+rr)return;      // Bühne nicht im Bild: nichts rechnen
   sichtT=Date.now();var S=stand(T,tk);if(!S)return;geht=true;var T0a=T.a;var hb=A.hoeheBei(A.umX(Math.floor(T.x+(T.b.w>>1))),Math.floor(T.y+(T.b.h>>1)));if(hb==null)hb=cam.z;
   var ux=T.b.w&1?0:.5,uy=T.b.h&1?0:.5;      // das Ganzbild steht auf der Mitte seines Ankerfelds: bei gerader Breite ½ Feld weiter (wie rennhunde.js)
@@ -410,15 +425,18 @@ function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];if(AUS||!D||!TS())return false;var t
    if(e.bl){var KB=blatt(e.r,e.v,1),Kh=KB&&MASS[1]?kopf(KB,MASS[1],0,e.dreh|0):null;LISTE.push({kopf:e.r,sx:sx,sy:sy});if(Kh)g.drawImage(Kh.c,Math.round(sx-Kh.ax/Z),Math.round(sy-Kh.ay/Z),Math.max(1,Math.round(Kh.w/Z)),Math.max(1,Math.round(Kh.h/Z)));return}
    if(e.ob){var F=fruechte()[e.s][e.fleck];g.drawImage(F.c,Math.round(sx-F.ax/Z),Math.round(sy-F.ay/Z),Math.max(1,Math.round(F.w/Z)),Math.max(1,Math.round(F.h/Z)));LISTE.push({obst:e.s,fleck:e.fleck,sx:sx,sy:sy});return}
    var h=dreh(T.d,e.da,e.db),re=h[0]-h[1]>=0?0:1,B1=blatt(e.r,e.v,1),s=1,B=B1;if(nS>1&&B1){var Q=blatt(e.r,e.v,nS);if(Q){B=Q;s=nS}else if(nS===4&&(Q=BL.get(e.r+':'+e.v+':2'))){B=Q;s=2}}
-   LISTE.push({r:e.r,v:e.v,pose:e.pose,sx:sx,sy:sy,a:e.a,b:e.b,s:B?s:0});
+   e.re=re;LISTE.push({r:e.r,v:e.v,pose:e.pose,sx:sx,sy:sy,a:e.a,b:e.b,s:B?s:0});
    e.top=sy-(B?MASS[s].ay*(s===1?1/Z:1/(Z*s)):20/Z);e.sicht=1;      // N12i2c1: Scheitel für die Sprechblase
    if(!B){g.fillStyle='#3e3934';g.fillRect(Math.round(sx-3/Z),Math.round(sy-(e.pose==='l'?5:20)/Z),Math.max(2,Math.round(6/Z)),Math.max(2,Math.round((e.pose==='l'?5:20)/Z)));return}
    var M=MASS[s],k=s===1?1/Z:1/(Z*s);      // Nahblatt: ein Blattpunkt = ein Bildpunkt bei 2× bzw. 4×
    if(e.pose==='l'){var I=liegt(B,M,re,e.kl);g.drawImage(I.c,Math.round(sx-I.ax*k),Math.round(sy-(I.ay-2*s)*k),Math.max(1,Math.round(I.w*k)),Math.max(1,Math.round(I.h*k)));return}
    g.drawImage(B.c,spalte(M.P,e)*M.w,re*M.h,M.w,M.h,Math.round(sx-M.ax*k),Math.round(sy-M.ay*k),Math.max(1,Math.round(M.w*k)),Math.max(1,Math.round(M.h*k)))});
+  if(NB){tempoMessen(S.t,T.a,S.nr,t0);if(!BLASEN_AUS)rede(S.st,S.t,S.erg,S.nr,S.a).forEach(function(z){var e=z.n<0?null:L.filter(function(x){return x.r&&!x.bl&&!x.ob&&x.n===z.n&&x.sicht})[0],T1=(e||z.n<0)&&text(z,T0a,S.nr);if(!T1)return;
+    var p=e?e.o:PUB(ort).o,q=e?kopfOrt(e):[0,-6,14,5];neuRede(NB,z,{x:(p[0]-W/2)*Z+CX+q[0],y:(p[1]-H/2)*Z+CY+q[1],welt:true,rx:q[2],ry:q[3]},T1,T0a,S);LISTE.push({blase:z.k,sprecher:z.r,i:z.i,text:T1.s,sx:p[0],sy:p[1],neu:1})});return}
   // N12i2c1: Sprechblasen über den Sprechenden, nur wenn die Figur zu sehen ist (verdeckt das Bühnenhaus sie, auch die Blase)
   if(!BLASEN_AUS)rede(S.st,S.t,S.erg,S.nr,S.a).forEach(function(z){var e=z.n<0?PUB(ort):L.filter(function(x){return x.r&&!x.bl&&!x.ob&&x.n===z.n&&x.sicht})[0],T=e&&text(z,T0a,S.nr);if(!T)return;
    var Bl=blase(T,A.blasePx||pxKarte(g));if(Bl){var r=blaseMalen(g,Bl,e.o[0],e.top-2/Z,W,H);LISTE.push({blase:z.k,sprecher:z.r,i:z.i,text:T.s,sx:r.x,sy:r.y,w:r.w,h:r.h})}})});
+ if(NB){neuEnde();var fak=NB._cv(),dp=W/(fak&&fak.clientWidth||W);NB.bild(t0,{ox:W/2-CX/Z,oy:H/2-CY/Z,s:1/Z,dpr:dp,cw:W/dp,ch:H/dp})}
  bestellen();mess.ms=performance.now()-t0;if(mess.ms>mess.max)mess.max=mess.ms;return geht}
 // First Person (weltkarte.js bewegte → fpspiel.js): je Figur und Frucht Ort, Höhe in Feldern über dem Grund und nb(Kamera, x, y) = Bild in Farbnummern
 function fp(A){LA=A;var aus=[];if(AUS||!D||!TS())return aus;var tk=A.tick();bauten().forEach(function(T){sichtT=Date.now();var S=stand(T,tk);if(!S)return;var K={art:['theater-vorn','theater-vorn-i','theater-hinten','theater-hinten-i'][T.d],info:{kb:1,id:'park-theatre'}};

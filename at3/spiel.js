@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='c2d10d76', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='a6800c21', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1188,7 +1188,8 @@ function gm6Laden(){return !window.AT3MANN||/[?&]gm6?=0(?![0-9])/.test(location.
 if(!/[?&]gm[28]?=0(?![0-9])/.test(location.search))window.AT3GM8={fertig:false,w:null,warte:function(fn){if(this.fertig)return false;this.w=fn;return true}};
 function gm8Fertig(){var G=window.AT3GM8;if(!G)return null;return Promise.race([new Promise(function(ok){setTimeout(ok,8000)}),Promise.all(['AT3MANN','AT3MEN','AT3NUMERIUSSEITE'].map(function(n){return window[n]&&window[n].bereit}))]).catch(function(){}).then(function(){G.fertig=true;var f=G.w;G.w=null;if(f)f()})}
 // SPR3a Sprechblasen (ludus/ton.js Tonliste, ludus/sprechblase.js Baustein, SPRECHBLASEN_FAHRPLAN.md): vor den Tutorials, damit schon das erste die neue Blase hat. Notausschalter ?spr=0, nur Tutorials ?spr3a=0
-function sprLaden(){return /[?&]spr=0(?![0-9])/.test(location.search)?null:skript('ludus/ton.js','L4TON').then(function(){window.L4TON.laden();return skript('ludus/sprechblase.js','L4BLASE')}).catch(function(e){console.warn('SPR:',e)})}
+// SPR7 (ludus/tonschrift.js): in Nahaufnahme und Bossrede bekommt nur die Schrift den Tonfall. Notausschalter ?spr7=0 (auch Theater und Nachtraub)
+function sprLaden(){return /[?&]spr=0(?![0-9])/.test(location.search)?null:skript('ludus/ton.js','L4TON').then(function(){window.L4TON.laden();return skript('ludus/sprechblase.js','L4BLASE')}).then(function(){return /[?&]spr7=0(?![0-9])/.test(location.search)?null:skript('ludus/tonschrift.js','L4TONSCHRIFT')}).catch(function(e){console.warn('SPR:',e)})}
 function vb7Laden(){return /[?&]vb7=0(?![0-9])/.test(location.search)||!window.L4TIPPEN?null:skript('ludus/tutorial.js','L4TUT').catch(function(e){console.warn('VB7:',e)})}
 // S6 Kleine Ziele nach der Führung (ludus/ziele.js, Rechnung ziele.js im Weltkern): nach den Tutorials, damit bekannt ist, ob die Führung noch läuft. Notausschalter ?s6=0
 function s6Laden(){return /[?&](s6|sl2)=0(?![0-9])/.test(location.search)?null:skript('ludus/ziele.js','L4ZIELE').catch(function(e){console.warn('S6:',e)})}

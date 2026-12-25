@@ -88,11 +88,11 @@ function nahZeige(o){if(NAUS||typeof document==='undefined')return false;var tex
  return true}
 // Ist die Stimme an, spricht die Nahaufnahme erst los, wenn der Ton kommt (höchstens 4 s warten, dann wie ohne Stimme mit dem Text)
 function stimmeAbwarten(S){var o=NK.o,St=o&&o.stimme&&o.stimme();if(!St||!NK.gesagt||stimmeLage())return;S.spricht=false;S.n=-1;
- if(S.satz){S.satz.firstChild.textContent='';S.satz.lastChild.textContent=S.P.s}clearTimeout(NK.warte);NK.warte=setTimeout(function(){if(NK.S===S&&!stimmeLage()&&root.AT3NAH)root.AT3NAH.sag()},4000)}
+ root.AT3NAH.satz(S,0);clearTimeout(NK.warte);NK.warte=setTimeout(function(){if(NK.S===S&&!stimmeLage()&&root.AT3NAH)root.AT3NAH.sag()},4000)}
 // neuer Satz auf derselben Karte („Talk more“, Satz kam nachgeladen): Text tauschen, neu sprechen
 function nahText(text,still){var S=NK.S,N=root.AT3NAH;text=norm(text);if(!NK.o||!text)return false;NK.text=text;NK.sync='';
  if(!S||!N){var e=document.getElementById('nahSatz');if(e)e.textContent='“'+text+'”';if(!still&&NK.o.sprich){NK.gesagt=text;NK.o.sprich(text)}return true}
- S.P=N.plan(text);S.n=-1;if(S.bilder){N.sag();}else if(S.satz){S.satz.firstChild.textContent='';S.satz.lastChild.textContent=text}
+ S.P=N.plan(text);S.n=-1;if(S.bilder){N.sag();}else N.satz(S,0);
  if(!still&&NK.o.sprich){NK.gesagt=text;NK.o.sprich(text);if(S.bilder)stimmeAbwarten(S)}return true}
 function nahZustand(){var N=root.AT3NAH,z=N&&NK.key?N.zustand():null;return{key:NK.key,text:NK.text,offen:!!(NK.el&&!NK.el.hidden),nah:z,stimme:!!stimmeLage()}}
 // ── BW6 (07.12.2026): Zeile „Doing now“ auf jeder Antipp-Karte (Parkgast, Zuschauer, Arbeiter, Gladiator, Reisender, Soldat, eigener Trupp): Tätigkeit, Ziel, Gang, Gemüt.
