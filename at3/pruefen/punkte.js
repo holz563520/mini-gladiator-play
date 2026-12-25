@@ -78,8 +78,10 @@ var G=[
   achte:'Achte darauf, ob du sofort siehst, wer Angst hat und wer sich sicher ist, und ob es umkippt, wenn sich das Blatt wendet.',dann:'Blau sind Neulinge, Rot ist stärker. Mit „Zoom“ kommst du näher heran.'},
  {id:'kampfschritt',titel:'Gehen und Kampfschritt',schritte:['FS16','FS17'],halt:'Darauf wartet das Einschalten von Fallen und Gehen (FS19).',seite:'pruefen/kampf.html',frage:'kampf=schritt&fs=1',
   achte:'Achte nah am Gegner auf die Füße: kleine Gleitschritte, zur Seite wirklich zur Seite, rückwärts tastet der Fuß. Täuschen sie ab und zu einen Schlag an, und steht jede Waffe anders da?',dann:'Im Kampf sind es oft kurze Stücke, darum mit „Zoom“ nah herangehen. „Neuer Kampf“ bringt andere Kämpfer.'},
+ {id:'boxkampf',titel:'Boxkampf im Ring',schritte:['FS42'],halt:'Darauf warten Einmarsch, Auszählen und Ecke (FS43) und das Ablösen der alten Boxbilder (FS44).',seite:'pruefen/kampf.html',frage:'kampf=box',
+  achte:'Achte darauf, ob jeder Schlag ankommt, ob Block, Ducken und Zurückweichen zum Schlag passen, ob die Lederriemen gefallen und ob die Seile richtig vor und hinter den Boxern liegen.',dann:'Regeln und Gegner sind die vom alten Boxkampf. „Neuer Kampf“ bringt andere Männer und andere Grade.'},
  {id:'boxring',titel:'Boxring',schritte:['FS41'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=ring&fs=1',
-  achte:'Schau, ob die Seile vor und hinter den Boxern richtig liegen und dir Ring, Ecken und Publikum gefallen.',dann:'Die beiden kämpfen noch mit den alten Schlägen, das ändert erst FS42.'}
+  achte:'Schau, ob die Seile vor und hinter den Boxern richtig liegen und dir Ring, Ecken und Publikum gefallen.',dann:'Den echten Boxkampf darin zeigt der Punkt „Boxkampf im Ring“.'}
 ]},
 {name:'Neues Spiel',punkte:[
  {id:'hauptmenue',titel:'Hauptmenü',schritte:['HM6a','HM6b1','HM6b2','HM6c','HM6d'],stand:'leer',

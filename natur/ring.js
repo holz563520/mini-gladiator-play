@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS41 (NATUERLICH_FAHRPLAN.md): der neue Boxring im Kampffenster. Nur Bild. Muster, wartet auf Freigabe: im Spiel ruft ihn noch niemand auf, das macht FS42.
+// WAS DIE DATEI TUT: FS41 (NATUERLICH_FAHRPLAN.md): der neue Boxring im Kampffenster. Nur Bild. Gerufen vom Boxkampf (natur/boxkampf.js, FS42).
 // Zwei Hälften in einer Datei, wie bei kampfplatz/publikum.js:
 //  · Hintergrundkern von at3/kampfplatz.js: malt einmal Boden (Sand mit Relief aus KP8, Blut, Spuren) und setzt die Plätze für das Publikum aus KP7 dicht um den Ring (id „box“).
 //  · Kampffenster: M.natur.ring.starte({seed}) legt das Bild unter den Kampf. dinge(b) gibt arena.js in jedem Bild Pfosten, Seile, Ecken, Gong, Fackeln und Schild mit ihrer Tiefe, sie werden mit den Kämpfern einsortiert.
