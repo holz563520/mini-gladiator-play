@@ -5,7 +5,7 @@
 // Kerne: Die Skripte des Spielfelds meldet der Hauptkern an (preload), alles andere holt ein kleiner Hintergrundkern (dieselbe Datei), der Hauptkern bekommt davon nur „fertig“.
 // Mit Schaltern in der Adresse haben die Kerne andere Adressen, dann nur feld und unten. Datensparmodus: nur feld. Aus mit ?schnell=0. Kosten: nur Netz, keine Rechnung.
 (function(root){'use strict';
-var D=root.document,V='a953898a';
+var D=root.document,V='f9393d5c';
 if(!D){root.onmessage=function(e){var A=e.data.liste,i=0,s=[],k;function strang(){return i<A.length?root.fetch(A[i++],{priority:'low'}).then(function(r){return r.arrayBuffer()}).catch(function(){}).then(strang):null}
   for(k=0;k<e.data.zugleich;k++)s.push(strang());Promise.all(s).then(function(){root.postMessage(e.data.nr)})};return}
 var Q=root.location.search,L=null,DA={},c=root.navigator.connection,SPAR=!!(c&&c.saveData),W=null,warte={},nr=0;

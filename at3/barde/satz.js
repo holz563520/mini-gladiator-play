@@ -6,7 +6,7 @@
 //   schwellen [[Einheit, Faktor], …] = Lautstärke der Begleitung, dazwischen gleitend; trommel.tief (Faktor der Tonhöhe), trommel.lang (Nachklang), trommel.fell (Obertöne des tiefen Schlags, damit ihn auch ein Handy hörbar macht), trommel.hall.
 //   wolf {laut, stellen:[[ab, Noten, Stärke, Nähe 0–1], …]}: ein Wolf heult als eigene Stimme in der Tonart, gleitet von Ton zu Ton und fällt am Ende ab; Nähe 0 = nur noch als Hall aus der Ferne. Sein Maul geht als kopf.tiere.W hinaus (Bild: ludus/barde-wolf.js).
 //   summen: je Sänger [[ab, Noten, Stärke], …], tief gesummt unter den Zeilen der anderen, ohne Worte und ohne Mundbewegung (Geisterballaden). floete: nah, fern = trockener Anteil und Anteil im Hall, hell = Grenze in Hz (klingt wie aus der Ferne).
-//   floete, leier, trommel, bordun: Begleitung (siehe spiele). synth: Synthesizer-Band aus stil/synth.js (Melodie „satz-synth-…“). hall.echo = [Einheiten, Stärke]: Nachklang der Stimmen. hall: sek, nass, dunkel. wie = übernimmt alles von dort. Alles gerechnet, gleicher Seed = gleicher Ton, höchstens 60 s, 32.000 Hz, 16 Bit.
+//   floete, leier, trommel, bordun: Begleitung (siehe spiele). synth: Synthesizer-Band aus stil/synth.js (Melodie „satz-synth-…“). reggae: Reggae-Band aus stil/reggae.js (Melodie „satz-reggae-…“). hall.echo = [Einheiten, Stärke]: Nachklang der Stimmen. hall: sek, nass, dunkel. wie = übernimmt alles von dort. Alles gerechnet, gleicher Seed = gleicher Ton, höchstens 60 s, 32.000 Hz, 16 Bit.
 // Benutzt aus dem Kern: SR, VOR, BLENDE, WER, sprache, singbar, deckel, luft, weg, schwinge, pegle, holeStil (Klänge aus stil/spielleute.js, Gewölbe aus stil/choral.js).
 'use strict';
 self.AstraSatz=(()=>{
@@ -155,6 +155,7 @@ self.AstraSatz=(()=>{
   const klang=holeStil('spielleute').klang,gewoelbe=holeStil('choral').gewoelbe;
   const brummt=[],gibt={n,at,mix,raum,spiel,klang,brummt};spiele(S,gibt,seed+17);
   if(S.synth){if(!self.AstraWild)importScripts('wild.js?v='+V);if(!self.AT3STIL.synth)importScripts('stil/synth.js?v='+V);AT3STIL.synth.spiele(S,{n,at,mix,raum,spiel},seed+17);}
+  if(S.reggae){if(!self.AstraWild)importScripts('wild.js?v='+V);if(!self.AT3STIL.reggae)importScripts('stil/reggae.js?v='+V);AT3STIL.reggae.spiele(S,{n,at,mix,raum,spiel},seed+17);}
   await luft();if(weg.delete(id))return;
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.05);for(const w of WER)spiel[w]=ordne(spiel[w]);
   // Zeilenanfang = Einsatz der führenden Stimme

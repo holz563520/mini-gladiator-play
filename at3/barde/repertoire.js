@@ -14,7 +14,7 @@
 // Freie Lieder (frei, Techno, Rock, Punk, Heavy Metal und Death Metal mit Melodie wild-…): z = [wer, Zeile, teil, reim], beliebig lange Zeilen, eigene Schlagzahl, Noten und Ablauf in wild.json, nie ein Einschub. waehle nimmt sie selten: jedes SELTEN-te Mal, nur wenn alle drei singen dürfen und keines in zuletzt steht.
 // Raps (rap = Beat und Ablauf für kampfrap.js, Melodie rap-…): frei wie oben, z = [wer, Zeile mit * und -, teil, reim, Takt der ersten Eins, fx]. Ohne kampfrap.js oder mit ?bd17=0 stehen sie nicht im Liederbuch.
 // Ausgeschriebene mehrstimmige Lieder (BD22 bis BD24, Melodie satz-…): satz = Länge jeder Zeile in Viertelschlägen, beliebig viele Silben je Zeile, Noten in satz.json, nie ein Einschub, nie andere Instrumente. spieler = was sie dabei in den Händen haben, für L4BARDETRIO.spielt (fehlt: die gewohnten).
-//   Englische Sätze (Melodie satz-synth-…) haben keinen Sinn darunter, dafür laut am Lied: Lautschrift für Wörter, die Astra nicht kennt.
+//   Englische Sätze (Melodie satz-synth-… und satz-reggae-…) haben keinen Sinn darunter, dafür laut am Lied: Lautschrift für Wörter, die Astra nicht kennt.
 // singt = höchstens so viele Schläge verteilen sich die Silben ohne Ton (der Rest der Zeile gehört dem Wolf aus „Brother Wolf“).
 // Nordische Lieder (Melodie satz-nord-…) und Geisterballaden (satz-geist-…): dasselbe auf Englisch, also ohne Trennung und Sinn je Zeile; mehrsilbige Wörter stehen in silben.
 // Lateinische Zeile: [wer, Text, Trennung mit betonten Silben groß, englischer Sinn], im Lied dann laut (Lautschrift je Wort für den Gesang) und sinn.
@@ -25,7 +25,7 @@
 // Notausschalter ?bd=0, ?bd10=0: lied und waehle geben null, besetze gibt das Lied unverändert zurück.
 (function(root){
 'use strict';
-var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,tausch:130,vinum:138,quid:112,via:88,seemann:152,'seemann-blau':106,'see-helm':146,'see-wal':150,'see-nixe':108,'see-muschel':108,'see-tau':120,vogel:118,bowlblues:144,poleswing:168,sausagetango:122,'ballade-cold':76,blase:118,maul:116,fidel:108,wunsch:114,western:86,choral:72,'choral-loeffel':74,'choral-gebote':90,'choral-fasten':88,'choral-wunder':88,'choral-beichte':90,'satz-luna':111,'satz-vox':69,'satz-cras':132,'satz-synth-torchlight':104,'satz-nord-wolves':88,'satz-nord-brother':92,'satz-geist-lantern':102},ALLE=['T','G','D'];
+var NODE=typeof module!=='undefined'&&!!module.exports,TX=null,LADT=null,SPERRE=5,SELTEN=25,REICH=5000,MAXZEILEN=10,BPM={spott:112,marsch:120,klage:100,trauer:88,freiheit:88,wiege:88,tausch:130,vinum:138,quid:112,via:88,seemann:152,'seemann-blau':106,'see-helm':146,'see-wal':150,'see-nixe':108,'see-muschel':108,'see-tau':120,vogel:118,bowlblues:144,poleswing:168,sausagetango:122,'ballade-cold':76,blase:118,maul:116,fidel:108,wunsch:114,western:86,choral:72,'choral-loeffel':74,'choral-gebote':90,'choral-fasten':88,'choral-wunder':88,'choral-beichte':90,'satz-luna':111,'satz-vox':69,'satz-cras':132,'satz-synth-torchlight':104,'satz-nord-wolves':88,'satz-nord-brother':92,'satz-geist-lantern':102,'satz-reggae-nohurry':76},ALLE=['T','G','D'];
 function aus(){return /[?&]bd(10)?=0(?![0-9])/.test(root.location&&root.location.search||'')}
 function texte(t){if(!t||!t.lieder||!t.einschuebe||!t.silben)throw new Error('barde-repertoire-en.json passt nicht');TX=t;return t}
 // Dateien der Kampfstile: lädt lade() mit, fehlt eine, gibt es nur diesen Stil nicht
