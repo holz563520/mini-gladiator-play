@@ -81,6 +81,8 @@ var G=[
   achte:'Achte darauf, ob jeder anders fällt: aufs Gesicht, auf die Hüfte, in die Knie, mit weggezogenen Beinen oder schlaff, und ob Waffe und Schild für sich fallen und liegen bleiben.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
  {id:'liegen',titel:'Richtig liegen',schritte:['FS13'],seite:'pruefen/kampf.html',frage:'kampf=sturz&fs=1',
   achte:'Achte darauf, ob jeder anders daliegt, die Beine am Boden sind, Verletzte atmen, sich krümmen und die Wunde halten und Tote ganz still sind.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
+ {id:'aufstehen',titel:'Aufstehen',schritte:['FS14'],seite:'pruefen/kampf.html',frage:'kampf=sturz&fs=1',
+  achte:'Achte darauf, ob jeder passend zu seiner Lage hochkommt, das Gewicht sichtbar über die Füße geht, Anfänger ihre Waffe suchen und Veteranen abrollen.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
  {id:'schwerter',titel:'Neue Schwertschläge',schritte:['FS20'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=schwert&fs=1',
   achte:'Achte darauf, ob Hieb, Stich und Drehschlag Kraft haben, flüssig ineinander übergehen und die Klinge trifft.',dann:'Gladius mit Schild und Langschwert ohne Schild. Mit „Zoom“ kommst du näher heran.'},
  {id:'zweihaender',titel:'Neues Zweihandschwert',schritte:['FS22'],seite:'pruefen/kampf.html',frage:'kampf=zweihand&fs=1',

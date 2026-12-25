@@ -130,5 +130,5 @@ function ueber(a,b,d){for(const x of d<0?[a,b]:[b,a])if(!NR.has(x))NR.set(x,++za
 function zugleich(a,b,v){if(!v||!WANN.has(a)||!WANN.has(b)||Math.abs(WANN.get(a)-WANN.get(b))>.05||ueber(a,b,0)===v)return;const n=NR.get(a);NR.set(a,NR.get(b));NR.set(b,n)}
 // Bewegt er sich gerade sichtbar? Dann malt arena.js ihn in jedem Bild, sonst genügt das Zwischenbild achtmal je Sekunde
 const regt=a=>{const R=VON.get(a);return!!R&&!a.g.dead&&!aus.fehler&&(R.krumm>.02||R.zug>.02||R.ein<1)};
-N.liegen={regt,HALTUNG,NAMEN,WAHL,ORT,KRIECH,waehle,stellung,knie,wunde,ueber,zugleich,aus,wunsch:null,tut:null/* beide nur für tools/fs-liegen.cjs */,von:a=>VON.get(a)};
+N.liegen={zuletzt:a=>NR.set(a,++zaehler)/* FS14: sackt er beim Aufstehen zusammen, liegt er obenauf */,regt,HALTUNG,NAMEN,WAHL,ORT,KRIECH,waehle,stellung,knie,wunde,ueber,zugleich,aus,wunsch:null,tut:null/* beide nur für tools/fs-liegen.cjs */,von:a=>VON.get(a)};
 })();

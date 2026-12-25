@@ -183,6 +183,6 @@ F0.pose=function(a,time){if(aus.fehler)return rufe.call(this,a,time);let st,q=nu
  if(!H){H=rufe.call(this,a,time);if(!H||!H.fs11)return H}
  try{if(!q.art&&!q.stuecke)zuFS11(a,st,q);if(q.stuecke){const s=phase(q,st.p),t=s*T,U=q.stuecke;H.losW=!!U.W&&t>=U.W.ab;H.losS=!!U.S&&t>=U.S.ab;H.hold=!(H.losW||!U.W)||!(H.losS||!U.S);H.frei=C=>{try{male(a,q,s,C)}catch(e){ab(e)}}}}catch(e){ab(e)}return H};
 {const d0=M.figureDecor;M.figureDecor=function(a,P){const r=d0&&d0.apply(this,arguments);if(P&&P.layer==='front'&&!P.portrait&&a&&a.g&&!aus.fehler&&M.s.battle&&(a.fallTimer>0||a.down||a.g.dead))try{staub(a,P)}catch(e){ab(e)}return r}}
-N.fallen={rechne,bei,flug,waehle,T,NB,KAN,aus,wunsch:null,VOR:['brett','haende','schild','schulter','knie','beine','seite','schlaff','kniend'],ZURUECK:['knie','beine','gehoben','seite','schlaff','kniend'],von:a=>VON.get(a)};
+N.fallen={rechne,bei,flug,waehle,T,NB,KAN,aus,wunsch:null,VOR:['brett','haende','schild','schulter','knie','beine','seite','schlaff','kniend'],ZURUECK:['knie','beine','gehoben','seite','schlaff','kniend'],von:a=>VON.get(a),/* FS14 */male,ruht,masse};
 for(let i=0;i<14;i++)rechne((i%2?N.fallen.VOR:N.fallen.ZURUECK)[i%6],Q.STAND,{rolle:i/13,schlaff:false,stoss:.5,z:()=>.5,ende:i%2?LIEGT:-LIEGT});
 })();

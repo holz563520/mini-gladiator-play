@@ -138,7 +138,7 @@ function staub(a,P){const q=FALL.get(a);if(!q)return;const c=P.ctx,B=c.istEbenen
 // ══════ Anschluss ══════
 const aus={fehler:null},rufe=F0.pose;
 F0.pose=function(a,time){const alt=rufe.call(this,a,time);if(aus.fehler||!alt||alt.S||alt.C)return alt;try{const st=F0.state(a);if(!st||st.kind!=='fall'||st.knee||(a.fallSide||-1)>0)return alt;const q=sturz(a,st,time);return q?haltung(a,st,q):alt}catch(e){aus.fehler=e;console.error('FS11 abgeschaltet:',e);return alt}};
-{const d0=M.figureDecor;M.figureDecor=function(a,P){const r=d0&&d0.apply(this,arguments);if(P&&P.layer==='front'&&!P.portrait&&a&&a.g&&!aus.fehler&&M.s.battle)try{if(a.fallTimer>0||a.down||a.g.dead)staub(a,P);else merke(a,P)}catch(e){aus.fehler=e;console.error('FS11 abgeschaltet:',e)}return r}}
+{const d0=M.figureDecor;M.figureDecor=function(a,P){const r=d0&&d0.apply(this,arguments);if(P&&P.layer==='front'&&!P.portrait&&a&&a.g&&!aus.fehler&&M.s.battle)try{if(a.fallTimer>0||a.down||a.g.dead)staub(a,P);if(!(a.fallTimer>0||a.down||a.g.dead)||N.aufstehen&&a.state==='rising'&&!a.down&&!a.g.dead/* FS14: geben beim Aufstehen die Beine nach, fällt er aus dieser Haltung */)merke(a,P)}catch(e){aus.fehler=e;console.error('FS11 abgeschaltet:',e)}return r}}
 // Beim Laden ein paarmal vorrechnen, damit der erste Sturz im Kampf nicht der langsamste ist
 for(let i=0;i<12;i++)rechne(STAND,{rolle:i/11,schlaff:i%4===3,stoss:i/11,z:()=>.5,ende:-LIEGT});
 N.schwerkraft={rechne,bei,lage,raus,rein,T,KAN,LIEGT,liegeHuefte,aus,von:a=>FALL.get(a),/* FS12 */STAND,streu,bild:a=>BILD.get(a),hieb:a=>HIEB.get(a)};
