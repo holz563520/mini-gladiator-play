@@ -99,8 +99,10 @@ function bis(MD,M,k,zt,faktor,EPOCHE){var n=0;EPOCHE=EPOCHE||10;while(M.tag[k]<z
   var ab=(M.sab&&M.sab.length)||(M.hb&&M.hb.length)?abzug(M,k,t):null;if(ab)M.ruh[k]=0;   // N10d2b2 (N16a: auch Überschwemmen und zurückgehaltene Betriebsware): Sabotage drückt das Angebot, solange sie wirkt (keine Ruhe)
   var mb=M.bed?M.bed(k,t):null;if(mb)M.ruh[k]=0;   // N16c: Mode hebt die Nachfrage (hebel-n16c.js), solange sie wirkt (keine Ruhe)
   var er=M.ere?M.ere(k,t):null;if(er)M.ruh[k]=0;   // B11d: Missernte, Seuche, Fest … (ortsereignisse.js), beginnt und endet nur an Epochengrenzen
+  var sh=M.scha?M.sch.get(k):null;if(sh)M.ruh[k]=0;   // I16b: Schattenmarkt ohne Lügenbücher (hebel-n16c.js), nur an Orten mit Buch
   if(M.ruh[k]){M.tag[k]=Math.min(zt,(e+1)*EPOCHE);if(M.nach)M.nach(k);continue}
-  if(schritt(MD,M,k,M.f[k],ab,mb,er)<RUHE&&!er)M.ruh[k]=1;n++;if(M.nach)M.nach(k)}return n}   // N15c: M.nach(k) holt die Stadtrechnung nach (stadtrechnung.js)
+  if(sh){M.scha.vor(sh,k,t,ab,er);mb=M.bed?M.bed(k,t):null}
+  if(schritt(MD,M,k,M.f[k],ab,mb,er)<RUHE&&!er)M.ruh[k]=1;if(sh)M.scha.nach(sh,k);n++;if(M.nach)M.nach(k)}return n}   // N15c: M.nach(k) holt die Stadtrechnung nach (stadtrechnung.js)
 // N10d2b2: Sabotage-Folgen im Markt. M.sab = flache Liste [k, Gruppe, Menge je Tag (ohne Einwohnerfaktor), ab Tag, bis Tag]*; höchstens SABMAX Einträge.
 // Kosten nur für Orte mit Eintrag (eine kurze Liste), sonst ein Längenvergleich je Ort und Tag. Abgelaufenes fällt beim nächsten Eintrag weg. Kommt mit dem Marktstand (N15b2c2).
 var SABMAX=256,SL=5;

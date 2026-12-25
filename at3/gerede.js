@@ -4,7 +4,7 @@
 // neu gefasst, in sprache/gerede-en.json (erst beim ersten Antippen geladen). Auswahl wie 2.0: alle passenden Sätze mit Gewicht, zufällig gezogen, die letzten
 // (bis 8) je Person werden nicht wiederholt. Reine Rechnung im Hauptkern, nur beim Antippen; ändert keinen Spielstand, kein Gameplay. Notausschalter ?n14a=0.
 //   AT3GEREDE.laden(json) → Promise · alle(k) → [{art,t,w}] · satz(k) → Text · knopf() → Beschriftung
-//   k: {key, art:'zuschauer'|'gast'|'reise'|'soldat'|'probe'|'person', st, stand (0–6), stunde, ort, nach, von, glad:[Namen], ich, grund, rueck, p, sart, zug, rng}
+//   k: {key, art:'zuschauer'|'gast'|'reise'|'soldat'|'probe'|'person', st, stand (0–6), stunde, ort, nach, von, glad:[Namen], ich, grund, rueck, p, sart, zug, rng, buch:[Zitate]}
 // GS3b (07.12.2026): sprechende Nahaufnahme auf allen übrigen Antipp-Karten (Parkgäste, Zuschauer, Reisende, Soldaten, eigene Arbeiter und Gladiatoren), wie GS3a
 // im Stadtprofil: nahaufnahme.js (nur benutzt), gezeichnet im Kampfkern (KK.nahbild), erst beim Antippen geladen, immer nur eine. Sie steht über der Karte (#nahKarte),
 // damit das ständige Neuschreiben der Karte sie nicht abbricht, und geht zu, sobald etwas anderes angetippt wird. Spricht die Stimme (stimme.js lage()), läuft der Mund
@@ -37,6 +37,7 @@ function alle(k){var out=[],rng=k.rng||Math.random,glad=(k.glad||[]).filter(func
  if(k.ort)add('herkunft','herkunft',1);
  var h=k.stunde;if(h!=null){if(h>=21||h<5)add('zeit','zeit.nacht',2);else if(h<8)add('zeit','zeit.morgen',2);else if(h>=12&&h<13.5)add('zeit','zeit.mittag',2);else if(h>=18)add('zeit','zeit.abend',2)}
  add('allgemein','allgemein',1);
+ if(k.buch&&k.buch.length){var su=0;out.forEach(function(x){su+=x.w});k.buch.forEach(function(t){out.push({art:'buch',t:t,w:su*0.8/k.buch.length})})}      // I16b: rund vier von neun Sätzen aus dem Lügenbuch der Heimatstadt (buecher.js zitate)
  return out}
 function pick(list,key,rng){var last=recent.get(key)||[],pool=list.filter(function(x){return last.indexOf(x.t)<0}),sum=0,i,r,hit;if(!pool.length)pool=list;
  for(i=0;i<pool.length;i++)sum+=pool[i].w;r=rng()*sum;hit=pool[pool.length-1];for(i=0;i<pool.length;i++){r-=pool[i].w;if(r<=0){hit=pool[i];break}}

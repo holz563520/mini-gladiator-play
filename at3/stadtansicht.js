@@ -197,7 +197,8 @@ function arbeitZeile(p){var g=!WAUS&&p.reich==null&&p.geb>=0&&ORT&&(p.k==null||p
  return '<p>'+e(t('arbeit.geht'))+' <button class="knopf klein" data-l="geb" data-v="'+p.geb+'">'+e(gebTitel(g))+'</button>'+(O.zeigeHeim?' <button class="knopf klein" data-l="heim" data-v="'+i+'">'+e(t('arbeit.zeige'))+'</button>':'')+'</p>'}
 // ── N9c Figuren und Profile: Gesicht und ganze Figur aus 1.0 (Kampfkern, KK.leutebild), Profil wie ein Gladiator, Satz mit schwarzem Humor (stadtfigur.js) ──
 var BILD=new Map(), BMAX=32;
-function profilHtml(p,ueber,nr){var F=O.F,P=F.profil(p),N=!NAUS&&!!O.nah,satz='<p class="satz">'+e((!N&&P.satz.gruppe==='talent'?'Talent '+P.talent+' ('+F.stufe(P.talent)+'). ':'')+t(P.satz.key))+'</p>',bt='<p class="leise" id="leuteBildText">'+e(t('figur.laedt'))+'</p>',z=function(k,v){return '<tr><th>'+e(t('figur.'+k))+'</th><td>'+e(v)+'</td></tr>'};
+function buchSatz(p){var B=root.AT3BUECHER;return B&&p&&p.nr!=null&&ORT&&p.reich==null&&(p.k==null||p.k===ORT.k)?B.zitat(ORT.k,p.nr):''}      // I16b: zitiert das Lügenbuch dieser Stadt
+function profilHtml(p,ueber,nr){var F=O.F,P=F.profil(p),N=!NAUS&&!!O.nah,satz='<p class="satz">'+e((!N&&P.satz.gruppe==='talent'&&!buchSatz(p)?'Talent '+P.talent+' ('+F.stufe(P.talent)+'). ':'')+(buchSatz(p)||t(P.satz.key)))+'</p>',bt='<p class="leise" id="leuteBildText">'+e(t('figur.laedt'))+'</p>',z=function(k,v){return '<tr><th>'+e(t('figur.'+k))+'</th><td>'+e(v)+'</td></tr>'};
  if(root.AT3SPIEL)root.AT3SPIEL.leute.profil={kennung:P.kennung,satz:P.satz.key,bild:false};
  var h=antw(ueber.length?ueber:[])+(N?'<div class="profil nahp"><div class="nahl"><button type="button" class="nah" data-l="sprich" aria-label="'+e(t('figur.nah'))+'"><canvas id="leuteNah" width="320" height="208"></canvas></button>'+satz+bt+'</div>':'<div class="profil"><div class="bilder"><canvas id="leuteGesicht" width="80" height="100" aria-label="'+e(t('figur.gesicht'))+'"></canvas>'+
   '<canvas id="leuteFigur" width="48" height="84" aria-label="'+e(t('figur.ganz'))+'"></canvas></div>')+'<div class="werte"><b>'+e(name(p))+'</b><br>'+e(rolle(p))+'<table>'+
@@ -208,7 +209,7 @@ function profilHtml(p,ueber,nr){var F=O.F,P=F.profil(p),N=!NAUS&&!!O.nah,satz='<
  return h}
 // GS3a: Nahaufnahme starten. Bis das erste Bild da ist (Kampfkern lädt), steht ein Schattenriss und der Satz ist schon lesbar.
 function profilNah(p,nr){var P=O.F.profil(p),g=O.F.figur(p,name(p)),o=O,tx=function(k){var el=document.getElementById('leuteBildText');if(el)el.textContent=t(k)},pr=root.AT3SPIEL&&root.AT3SPIEL.leute.profil;
- return o.nah().then(function(N){if(nr!==FERTIG)return;N.zeige({cv:document.getElementById('leuteNah'),satz:document.querySelector('#leuteInhalt .satz'),text:t(P.satz.key),g:g,p:p,bild:o.nahBild,
+ return o.nah().then(function(N){if(nr!==FERTIG)return;N.zeige({cv:document.getElementById('leuteNah'),satz:document.querySelector('#leuteInhalt .satz'),text:buchSatz(p)||t(P.satz.key),g:g,p:p,bild:o.nahBild,
    fertig:function(S){tx(S.m.stumm?'figur.stumm':'figur.nochmal');if(pr){pr.bild=true;pr.ms=Math.round(S.ersteMs);pr.kernMs=S.kernMs}},
    fehler:function(x){tx('figur.fehlt');console.warn('Nahaufnahme:',x)}})}).catch(function(x){if(nr===FERTIG)tx('figur.fehlt');console.warn('Nahaufnahme:',x)})}
 function malen(b){var g=document.getElementById('leuteGesicht'),f=document.getElementById('leuteFigur');if(!g||!f)return;

@@ -13,6 +13,8 @@ var AUS=!!(root.location&&/[?&](dealWithIt|n10a2)=0/.test(root.location.search||
 var HATZ_AUS=!!(root.location&&/[?&](n10c2|hundeHetzen)=0/.test(root.location.search||''));   // N10c2: ohne Zwinger zeigt Hunde hetzen wieder „kommt“
 var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde','sabotage','ueberfall','angreifen','entfuehren','einladen','einfluss'];   // N10e3b: Einladen, Druck aus dem Buch (lupanarbuch.js)   // N10d3a: Entführen (handlungen-n10d3.js)   // N10b2: Angreifen (Folgen aus dem Kampf, Preis schon beim Aufbruch bezahlt)   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js); N10d2: Sabotage, Überfall (handlungen-n10d2.js)
 HAND.push('anfixen');   // N15e4b: Anfixen (handlungen-n10d4.js)
+HAND.push('buch');      // I16b: Lügenbücher (buecher.js), Feld bu; Bücher liegen in z.dwi.bu
+var BUE_V=false;function BUE(){if(root.AT3BUECHER)return root.AT3BUECHER;if(typeof module!=='undefined'&&module.exports)return require('./buecher.js');if(!BUE_V&&typeof root.importScripts==='function'){BUE_V=true;try{root.importScripts('buecher.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3BUECHER||null}
 var STUFEN=['chef','leiter','vorarbeiter','arbeiter'];
 var NR_POSTEN=4000000, ERS0=4192000, ERS_MAX=2300;   // N10b2b2: Nummern der Außenposten-Leute (angriffziel.js NR0) haben keinen Platz in der Stadt; Neueingestellte ab ERS0, je Ort fortlaufend
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
@@ -30,7 +32,7 @@ var ARTEN={dwi:function(w){return !!w&&typeof w==='object'&&ganz(w.k,0,1048575)&
  L(w.gef,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&ganz(e[1],-100,100)&&BIS(e[2])})&&
  L(w.ein,8,function(e){return Array.isArray(e)&&e.length===3&&BILANZ.indexOf(e[0])>=0&&ganz(e[1],-200,200)&&BIS(e[2])})&&
  L(w.ger,4,function(e){return Array.isArray(e)&&e.length===4&&typeof e[0]==='string'&&e[0].length<=60&&typeof e[1]==='string'&&e[1].length<=24&&ganz(e[2],0,100000)&&BIS(e[3])})&&
- L(w.bez,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&NR(e[1])&&ganz(e[2],-100,100)})&&L(w.kon,MAXL,NR)&&
+ L(w.bez,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&NR(e[1])&&ganz(e[2],-100,100)})&&L(w.kon,MAXL,NR)&&(w.h==='buch'?!!w.bu&&!!BUE()&&BUE().pruefe(w):w.bu==null)&&
  (w.pat==null||L(w.pat,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&ganz(e[1],-100,100)&&BIS(e[2])}))&&
  (w.tot==null||L(w.tot,12,NR))&&(w.nf==null||L(w.nf,12,function(e){return Array.isArray(e)&&e.length===2&&NR(e[0])&&ganz(e[1],-1,4194303)}))&&(w.zw==null||ZW(w.zw))&&(w.bt==null||(w.h==='ueberfall'||w.h==='entfuehren')&&ganz(w.bt,0,10000000))&&(w.weg==null||w.h==='entfuehren'&&L(w.weg,4,function(e){return Array.isArray(e)&&e.length===2&&NR(e[0])&&ganz(e[1],1,3)}))&&(w.su==null||w.h==='anfixen'&&L(w.su,4,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&ganz(e[1],1,15)&&ganz(e[2],1,100)}))}};   // N10d3a: bt = Erlös, weg = Entführte [Nummer, Weg 1 Block, 2 Lösegeld, 3 Ludus]   // N10d2b: bt = Hehlergold nach dem Überfall   // N10c2: tot = Getötete (Personennummern), zw = Zwinger nach der Hatz
 // N10c2: Zwinger [Kennung, Name, Seed, Stufe 0–6, Hatzen, Bisse], höchstens 6 Hunde
@@ -42,6 +44,7 @@ function putzen(O,tag){var k;O.ein=O.ein.filter(function(e){return e[2]>tag});O.
  for(k in O.gef)if(O.gef[k][1]<=tag)delete O.gef[k];if(O.pat)for(k in O.pat)if(O.pat[k][1]<=tag)delete O.pat[k]}
 function befehl(z,art,w,LEU){if(art!=='dwi')return;if(!z.dwi)z.dwi=neu();var D=z.dwi,tag=tagVon(z),key=String(w.k);
  var ok=!!z.bau&&(z.bau.gold|0)>=w.preis&&(D.o[key]||Object.keys(D.o).length<MAXORT);
+ if(ok&&w.h==='buch')ok=!!BUE()&&BUE().darf(D,w,tag);      // I16b: höchstens drei zugleich, jede Kennung einmal; sonst nichts gebucht und nichts bezahlt
  D.log.push({q:w.q,tag:tag,k:w.k,h:w.h,a:w.a,ziel:w.ziel.art+':'+w.ziel.id,preis:w.preis,ok:ok?1:0});if(D.log.length>MAXLOG)D.log.splice(0,D.log.length-MAXLOG);D.n++;
  if(ok&&w.bt)D.log[D.log.length-1].bt=w.bt;if(!ok)return;z.bau.gold-=w.preis;if(w.bt)z.bau.gold+=w.bt;if(z.bau.zaehler!=null)z.bau.zaehler++;
  var O=D.o[key]||(D.o[key]=ortNeu());putzen(O,tag);
@@ -53,6 +56,7 @@ function befehl(z,art,w,LEU){if(art!=='dwi')return;if(!z.dwi)z.dwi=neu();var D=z
  w.bez.forEach(function(e){var s=e[0]+'>'+e[1];if(O.bez[s]!=null||Object.keys(O.bez).length<MAXPER)O.bez[s]=e[2]});
  if(w.tot){if(!O.tot)O.tot={};w.tot.forEach(function(nr){if(O.tot[nr]==null&&Object.keys(O.tot).length<MAXPER)O.tot[nr]=tag})}   // N10c2: Tote bleiben tot
  if(w.nf)w.nf.forEach(function(e){nachruecken(O,e[0],e[1],tag)});   // N10b2b2: Nachfolger an Stelle des Toten
+ if(w.h==='buch')BUE().buche(z,D,w,tag,function(k){var s=String(k);if(!D.o[s]&&Object.keys(D.o).length>=MAXORT)return null;var X=D.o[s]||(D.o[s]=ortNeu());putzen(X,tag);return X});      // I16b
  if(w.zw)D.zw=w.zw.map(function(e){return e.slice()});
  if(w.weg){if(!O.weg)O.weg={};w.weg.forEach(function(e){if(O.weg[e[0]]||Object.keys(O.weg).length<MAXPER)O.weg[e[0]]=[tag,e[1]]})}   // N10d3a: Entführte mit Tag und Weg
  if(w.su){if(!O.su)O.su={};w.su.forEach(function(e){if(!O.su[e[0]]&&Object.keys(O.su).length<MAXPER)O.su[e[0]]=[tag,e[1],e[2]]})}   // N15e4b: Angefixte [Tag, Ware, Stärke], bleiben
@@ -74,6 +78,7 @@ function istTot(z,k,nr){var O=z&&z.dwi&&z.dwi.o[String(k)];return !!(O&&O.tot&&O
 function fuerOrt(z,k){var tag=tagVon(z),seed=z.wg?z.wg.seed>>>0:z.seed>>>0,r={tag:tag,seed:seed,basis:basis(seed,k),per:{},gef:{},ein:[],ger:[],bez:{},pat:{},tot:{},weg:{},zw:null,log:[]};r.gold=kasse(z);r.heim=z.gla?[z.gla.sx,z.gla.sy]:z.war?[z.war.sx,z.war.sy]:null;var GZ=root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null);r.zwTor=z.gla&&GZ&&GZ.zgTor?GZ.zgTor(z.gla):r.heim;   // N10c2b2a: Meute startet am Zwinger   // N10b2: Park für die Reisezeit
 var D=z.dwi;if(!D)return r;
  var O=D.o[String(k)];if(O){putzen(O,tag);r.per=JSON.parse(JSON.stringify(O.per));r.gef=JSON.parse(JSON.stringify(O.gef));r.ein=O.ein.slice();r.ger=O.ger.slice();r.bez=JSON.parse(JSON.stringify(O.bez));r.pat=JSON.parse(JSON.stringify(O.pat||{}));r.tot=JSON.parse(JSON.stringify(O.tot||{}));r.weg=JSON.parse(JSON.stringify(O.weg||{}))}
+ if(D.bu&&BUE())r.bu=BUE().fuerOrt(D,k|0,tag);      // I16b
  if(D.zw)r.zw=D.zw.map(function(e){return e.slice()});
  r.log=D.log.filter(function(e){return e.k===(k|0)}).slice(-10);return r}
 // Kasse des Spielers (Gold im Bau; ohne Bau das Startgold, das der Befehl anlegen würde)
@@ -85,9 +90,9 @@ function an(z,k,p){var LPK=p&&z&&z.lup?root.AT3LUPPARK||(typeof module!=='undefi
 // N15e4b: Sucht einer angefixten Person für das Profil (sucht.js): Ware nach Code wie handlungen-n10d4.json, Lieferant = der Spieler
 var SU_W=['','opium','hashish','henbane','mandrake'],SU_N=['','Opium','Hashish','Henbane','Mandrake'];
 function suchtVon(su,tag){var c=su[1]|0;return{v:-1,code:c,ware:SU_W[c]||'drug'+c,name:SU_N[c]||'Something',staerke:su[2]|0,tag:su[0]|0,tageHer:Math.max(1,(tag|0)-(su[0]|0)),entzug:false,lieferant:'spieler'}}
-function stand(D,z){var tag=z?tagVon(z):0,o={};Object.keys(D.o).forEach(function(k){var O=D.o[k];if(z)putzen(O,tag);o[k]=O});var r={format:1,o:o,log:D.log,n:D.n};if(D.zw)r.zw=D.zw;return r}
+function stand(D,z){var tag=z?tagVon(z):0,o={};Object.keys(D.o).forEach(function(k){var O=D.o[k];if(z)putzen(O,tag);o[k]=O});var r={format:1,o:o,log:D.log,n:D.n};if(D.zw)r.zw=D.zw;if(D.bu&&D.bu.length)r.bu=D.bu;return r}
 function ausStand(d){if(!d||d.format!==1||!d.o||typeof d.o!=='object'||!Array.isArray(d.log)||d.log.length>MAXLOG)return null;var ks=Object.keys(d.o);if(ks.length>MAXORT)return null;
- if(d.zw!=null&&!ZW(d.zw))return null;var X=neu();X.n=d.n|0;if(d.zw)X.zw=d.zw.map(function(e){return e.slice()});X.log=d.log.filter(function(e){return e&&typeof e==='object'}).map(function(e){return{q:String(e.q||''),tag:e.tag|0,k:e.k|0,h:String(e.h||''),a:String(e.a||''),ziel:String(e.ziel||''),preis:e.preis|0,ok:e.ok?1:0,bt:e.bt|0||undefined}});
+ if(d.zw!=null&&!ZW(d.zw))return null;var X=neu();X.n=d.n|0;if(d.bu){var BX=BUE()?BUE().ausStand(d.bu):d.bu;if(BX.length)X.bu=BX}if(d.zw)X.zw=d.zw.map(function(e){return e.slice()});X.log=d.log.filter(function(e){return e&&typeof e==='object'}).map(function(e){return{q:String(e.q||''),tag:e.tag|0,k:e.k|0,h:String(e.h||''),a:String(e.a||''),ziel:String(e.ziel||''),preis:e.preis|0,ok:e.ok?1:0,bt:e.bt|0||undefined}});
  for(var i=0;i<ks.length;i++){var O=d.o[ks[i]];if(!O||typeof O!=='object'||!/^\d+$/.test(ks[i]))return null;
   if(!O.per||!O.gef||!O.bez||!Array.isArray(O.ein)||!Array.isArray(O.ger)||O.pat!=null&&typeof O.pat!=='object'||O.tot!=null&&typeof O.tot!=='object')return null;if(O.weg!=null&&typeof O.weg!=='object')return null;X.o[ks[i]]={per:O.per,gef:O.gef,ein:O.ein,ger:O.ger,bez:O.bez,pat:O.pat||{},tot:O.tot||{}};if(O.weg)X.o[ks[i]].weg=O.weg;if(O.su!=null){if(typeof O.su!=='object'||!Object.keys(O.su).every(function(k){var e=O.su[k];return /^\d+$/.test(k)&&Array.isArray(e)&&e.length===3&&BIS(e[0])&&ganz(e[1],1,15)&&ganz(e[2],1,100)}))return null;X.o[ks[i]].su=O.su}   // N15e4b
   if(O.nf!=null){if(typeof O.nf!=='object'||typeof O.es!=='object'||!O.es||!ganz(O.en,0,ERS_MAX))return null;var ok=Object.keys(O.nf).every(function(k){var e=O.nf[k];return /^\d+$/.test(k)&&Array.isArray(e)&&e.length===4&&NR(e[0])&&BIS(e[1])&&NR(e[2])&&(e[3]===1||e[3]===2)});if(!ok)return null;X.o[ks[i]].nf=O.nf;X.o[ks[i]].es=O.es;X.o[ks[i]].en=O.en}}   // N10b2b2
@@ -216,6 +221,7 @@ function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=
  el.innerHTML=h;if(root.AT3SPIEL)root.AT3SPIEL.dwi=stat}
 function klick(ev){var b=ev.target.closest('[data-d]');if(!b||!ZU.v)return;var a=b.dataset.d,v=b.dataset.v;
  if(a==='zu')return zu();if(a==='zurueck'){ZU.stufe=ZU.stufe==='vor'&&(ZU.h==='geruecht'||WG(ZU.h))?'art':ZU.stufe==='vor'&&ZU.h==='angreifen'&&AZ()?'trupp':'menue';return malen()}
+ if(a==='h'&&v==='buch'&&root.AT3BUECHER){var bv=ZU.v;return root.AT3BUECHER.oeffnen(ZU.el,bv,function(){zeigen(ZU.el,bv)})}      // I16b: eigene Schritte
  if(a==='h'){ZU.h=v;ZU.a='';ZU.tr=[];ZU.stufe=v==='geruecht'||WG(v)?'art':v==='angreifen'&&AZ()?'trupp':'vor';return malen()}
  if(a==='t'){var id=+v,i=ZU.tr.indexOf(id);if(i>=0)ZU.tr.splice(i,1);else if(ZU.tr.length<AZ().MAXT)ZU.tr.push(id);return malen()}   // N10b2
  if(a==='weiter'){ZU.stufe='vor';return malen()}
@@ -267,7 +273,7 @@ function personZeile(p,tag){if(!UI.T||!p)return '';var d=p.dwi||{};if(d.weg&&d.w
  if(d.gef&&d.gef[1]>tag)s+=' '+tx('dwi.schuldet',{tage:d.gef[1]-tag});if(d.pat&&d.pat[1]>tag&&UI.T['dwi.angeworben'])s+=' '+tx('dwi.angeworben',{tage:d.pat[1]-tag});if(d.weg&&d.weg[1]===2&&UI.T['dwi.weg.2'])s+=' '+tx('dwi.weg.2',{tag:d.weg[0]});if(d.su&&UI.T['dwi.hooked'])s+=' '+tx('dwi.hooked',{ware:(SU_N[d.su[1]|0]||'').toLowerCase(),tag:d.su[0]|0});if(d.lup&&d.lup.staerke&&UI.T['dwi.lupanar'])s+=' '+tx(d.lup.m.length?'dwi.lupanar.m':'dwi.lupanar',{tage:d.lup.tage,st:d.lup.staerke,m:d.lup.m.join(' and ')});return s}      // N10e2b
 // Ortsbilanz und Gerüchte im Kopf der Stadtansicht
 function ortZeilen(D){if(!UI.T||!D)return [];var B=bilanz(D,UI.H),R=[tx('dwi.ort',{w:B.wohlstand.wert+(B.wohlstand.d?' ('+plus(B.wohlstand.d)+')':''),s:B.stimmung.wert+(B.stimmung.d?' ('+plus(B.stimmung.d)+')':''),h:B.handel.wert+(B.handel.d?' ('+plus(B.handel.d)+')':'')})];
- (D.ger||[]).forEach(function(g){if(g[3]>D.tag)R.push(tx('dwi.geruecht',{art:tx('dwi.art.'+g[1]),n:g[2],tage:g[3]-D.tag}))});return R}
+ (D.ger||[]).forEach(function(g){if(g[3]>D.tag)R.push(tx('dwi.geruecht',{art:tx('dwi.art.'+g[1]),n:g[2],tage:g[3]-D.tag}))});if(root.AT3BUECHER)R=R.concat(root.AT3BUECHER.ortZeilen(D));return R}
 
 var DW={ctx:ctx,AUS:AUS,TAG:TAG,ARTEN:ARTEN,BILANZ:BILANZ,STUFEN:STUFEN,CTX:CTX,basis:basis,neu:neu,befehl:befehl,fuerOrt:fuerOrt,an:an,stand:stand,ausStand:ausStand,
  welt:welt,nachruecken:nachruecken,platzVon:platzVon,inhaber:inhaber,platz:platz,ersatzPlatz:ersatzPlatz,istTot:istTot,ERS0:ERS0,zwinger:zwinger,zwNach:zwNach,HATZ_AUS:HATZ_AUS,kampfQuelle:null,gruppen:gruppen,befehlAus:befehlAus,bilanz:bilanz,rufVon:rufVon,halVon:halVon,laden:laden,zeigen:zeigen,zu:zu,personZeile:personZeile,ortZeilen:ortZeilen,folgenText:folgenText,_ui:UI};

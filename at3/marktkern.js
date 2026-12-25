@@ -21,7 +21,7 @@
 // N16b: hebel mit op rinfo, mono, maut, sperre, gpreis, gmenge, gziel, einzug (hebel-n16b.js): Monopol, Zoll und Sperre, Gilde; Aufkaufen mit Gildenrabatt. ?n16b=0 aus.
 // N16a: hebel {id, op, k, kid (Kennung von Betrieb oder Versteck), …} → markt {id, tag, heb} (hebelAn): Wirtschaft manipulieren (aufkaufen, verkaufen, überschwemmen, Betriebe, künstlicher Mangel). ?n16a=0 aus.
 // N16c: hebel {id, h, …} → markt {id, tag, hebel} (hebel-n16c.js): h vorschau {k, e, tage} · sabotage {k, a speicher|brunnen, g} · mode {zelle, ruhm, g} ·
-// geruecht {k, a, g} · geruechte {k} · ziele {schl} · umleiten {schl, ziel} · umgeleitet {schl}; Zustand mit dem Marktstand (o.hb). Notausschalter ?n16c=0.
+// buecher {l} · nachbarn {k} (I16b Lügenbücher) · geruecht {k, a, g} · geruechte {k} · ziele {schl} · umleiten {schl, ziel} · umgeleitet {schl}; Zustand mit dem Marktstand (o.hb). Notausschalter ?n16c=0.
 // N15d2: Preisverlauf je Ort und Spieltag (preise.js, Ring der letzten 30 Tage, nur mit Händlern); Antwort „markt“ trägt verlauf, Schildart „preis:<Gruppe>“. ?n15d2=0 aus.
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 // B11d: Ereignisse (ortsereignisse.js, daten/ortsereignisse.json) am Haken M.ere; Antworten „markt“ tragen er {id, wo, rest}. ?b11=0 aus.
@@ -103,32 +103,37 @@ var N16B=N16A&&!/[?&]n16b=0/.test(Q);if(N16B&&!self.AT3HEBEL16B)importScripts('h
 function fl16(k){return MK.fluss(MD,LW,O.bilanz(seed,O.roh(seed,A,k,ON),PD))}
 
 function wPreis(k,w){var g=MD.wg[w],W=MD.W[w];if(g==null||!W)return null;var o=k*M.NG+g,f=M.f[k];return{g:g,b:W.preis||1,p:M.p[o],v:M.v[o],an:M.an[o]*f,be:M.be[o]*f}}
+// I16b: Handelt der Spieler selbst, wo eines seiner Lügenbücher den Preis verschoben hat, zählt der schlechtere Preis; nur Kauf und Verkauf geben bis zum Deckel des Buchs etwas ab
+function wEhrlich(k,w,kauf){var x=wPreis(k,w);return x&&HBM?HBM.ehrlich(M,k,x,kauf):x}
 function zielNach(x,dv){return MK.ziel(MD.MJ,Math.max(0,x.v+dv),x.an,x.be)}
 function hebelInfo(k){var r=O.roh(seed,A,k,ON),b=O.bilanz(seed,r,PD),fl=MK.fluss(MD,LW,b),t=M.tag[k],W=[],B=[];
  Object.keys(fl.waren).forEach(function(w){var x=wPreis(k,w);if(!x)return;var e=fl.waren[w];W.push({id:w,name:MD.W[w].name,g:MD.GR[x.g].id,b:x.b,p:Math.round(x.p*1000)/1000,v:Math.floor(x.v),an:e.an*M.f[k],be:e.be*M.f[k],
   zKauf:Math.round(zielNach(x,-x.v)*1000)/1000,zFlut:Math.round(zielNach(x,x.be*10)*1000)/1000})});
  W.sort(function(a,c){return(c.be+c.an)-(a.be+a.an)||(a.id<c.id?-1:1)});
- (b.leit||[]).forEach(function(l){var R=MK.gebAus(MD,l.id),aus=[],wert=0,basis=0,pm=9;Object.keys(R).forEach(function(w){var x=wPreis(k,w);if(!x)return;aus.push([w,R[w]]);wert+=R[w]*x.b*x.p;basis+=R[w]*x.b;if(x.p<pm)pm=x.p});
+ (b.leit||[]).forEach(function(l){var R=MK.gebAus(MD,l.id),aus=[],wert=0,basis=0,pm=9;Object.keys(R).forEach(function(w){var x=wEhrlich(k,w,true);if(!x)return;aus.push([w,R[w]]);wert+=R[w]*x.b*x.p;basis+=R[w]*x.b;if(x.p<pm)pm=x.p});
   if(aus.length)B.push({typ:l.id,name:l.name,n:l.n|0,aus:aus,wert:wert,basis:basis,pmin:Math.round(pm*1000)/1000})});
- return{k:k,tag:t,name:r.name,waren:W.slice(0,16),betriebe:B.slice(0,12),verstecke:MK.verstecke(M,k).map(function(v){var p=M.p[k*M.NG+v.g];return{id:v.id,g:MD.GR[v.g].id,m:v.m,bis:v.bis,p0:v.p0,p:p,gewinn:Math.floor(v.m*MD.GR[v.g].basis*Math.max(0,p-v.p0))}}),
+ return{k:k,tag:t,name:r.name,waren:W.slice(0,16),betriebe:B.slice(0,12),verstecke:MK.verstecke(M,k).map(function(v){var p=pEhrlich(k,v.g);return{id:v.id,g:MD.GR[v.g].id,m:v.m,bis:v.bis,p0:v.p0,p:p,gewinn:Math.floor(v.m*MD.GR[v.g].basis*Math.max(0,p-v.p0))}}),
   flut:gid(MK.zufuhrAktiv(M,k,t)),sab:gid(MK.sabAktiv(M,k,t))}}
+function pEhrlich(k,g){var o=k*M.NG+g,x={g:g,p:M.p[o],v:M.v[o]};return HBM?HBM.ehrlich(M,k,x,false).p:x.p}
 function gid(o){var r={};Object.keys(o).forEach(function(g){r[MD.GR[+g].id]=o[g]});return r}
 function hebelAn(d){var k=d.k|0,op=d.op;if(!M||k<0||k>=n)return null;if(!H)vor(k);if(!M.hat[k]||(H&&PH===0))return null;
  if(op==='info')return hebelInfo(k);
- if(op==='angebot'){var AG={k:k,tag:M.tag[k],mj:{sollTage:MD.MJ.sollTage,elast:MD.MJ.elast,pMin:MD.MJ.pMin,pMax:MD.MJ.pMax},w:{}};(Array.isArray(d.l)?d.l.slice(0,16):[]).forEach(function(w){var y=wPreis(k,String(w));if(y)AG.w[String(w)]=y});return AG}   // RZ7 (raubmarkt.js): was op verkauf heute zahlen würde, ändert nichts
- if(HB16&&HB16.OPS[op]){if(H)H.r16M=M;return HB16.an({M:M,MK:MK,MD:MD,H:H,HA:HA,A:A,n:n,wPreis:wPreis,fluss:fl16,name:nameVon},d)}   // N16b
- var x=d.w!=null?wPreis(k,String(d.w)):null,m=Math.max(0,+d.m||0),t=M.tag[k];
- if(op==='kauf'){if(!x||!(m>0))return null;var mm=Math.min(m,Math.max(0,Math.floor(x.v)));if(!(mm>0))return{m:0,gold:0};var rb=HB16?HB16.rabatt(M,k,x.g):0,kost=function(q){return Math.ceil(q*x.b*(x.p+Math.max(x.p,zielNach(x,-q)))/2*(1-rb))};   // N16b: bestochene Gilde verkauft billiger
+ if(op==='angebot'){var AG={k:k,tag:M.tag[k],mj:{sollTage:MD.MJ.sollTage,elast:MD.MJ.elast,pMin:MD.MJ.pMin,pMax:MD.MJ.pMax},w:{}};(Array.isArray(d.l)?d.l.slice(0,16):[]).forEach(function(w){var y=wEhrlich(k,String(w),false);if(y)AG.w[String(w)]=y});return AG}   // RZ7 (raubmarkt.js): was op verkauf heute zahlen würde, ändert nichts
+ if(HB16&&HB16.OPS[op]){if(H)H.r16M=M;return HB16.an({M:M,MK:MK,MD:MD,H:H,HA:HA,A:A,n:n,wPreis:function(k,w){return wEhrlich(k,w,true)},fluss:fl16,name:nameVon},d)}   // N16b
+ var x=d.w!=null?wPreis(k,String(d.w)):null,bu=x&&HBM&&M.bu&&M.bu.length>0,br=bu?HBM.rest(M,k,x.g):0,m=Math.max(0,+d.m||0),t=M.tag[k];
+ if(op==='kauf'){if(!x||!(m>0))return null;var mm=Math.min(m,Math.max(0,Math.floor(x.v)));if(!(mm>0))return{m:0,gold:0};var rb=HB16?HB16.rabatt(M,k,x.g):0,kostV=function(x,q){return Math.ceil(q*x.b*(x.p+Math.max(x.p,zielNach(x,-q)))/2*(1-rb))},xe=bu&&HBM.schatten(M,k,x)||x,kost=function(q){var c=kostV(x,q);return xe===x?c:Math.max(c,Math.ceil(kostV(xe,q)-br))};   // N16b: bestochene Gilde verkauft billiger
  
   var gm=d.gmax!=null?Math.max(0,+d.gmax||0):Infinity;if(kost(mm)>gm){var lo=0,hi=mm;for(var it=0;it<24&&hi-lo>1;it++){var mi=Math.floor((lo+hi)/2);if(kost(mi)<=gm)lo=mi;else hi=mi}mm=lo;if(!(mm>0))return{m:0,gold:0,arm:1}}   // gmax: höchstens so viel Gold
-  var z=Math.max(x.p,zielNach(x,-mm));MK.vorratWeg(M,k,x.g,mm);return{m:mm,gold:kost(mm),p:x.p,ziel:z,rabatt:rb}}
- if(op==='verkauf'||op==='dazu'){if(!x||!(m>0))return null;var z2=Math.min(x.p,zielNach(x,m));MK.vorratDazu(M,k,x.g,m);return{m:m,gold:op==='dazu'?0:Math.floor(m*x.b*(x.p+z2)/2),p:x.p,ziel:z2}}
+  if(xe!==x)HBM.verbrauche(M,k,x.g,kostV(xe,mm)-kost(mm));var z=Math.max(x.p,zielNach(x,-mm));MK.vorratWeg(M,k,x.g,mm);return{m:mm,gold:kost(mm),p:x.p,ziel:z,rabatt:rb}}
+ if(op==='verkauf'||op==='dazu'){if(!x||!(m>0))return null;var z2=Math.min(x.p,zielNach(x,m)),vg=Math.floor(m*x.b*(x.p+z2)/2);
+  if(bu&&op==='verkauf'){var xv=HBM.schatten(M,k,x);if(xv){var ve=Math.floor(m*x.b*(xv.p+Math.min(xv.p,zielNach(xv,m)))/2);vg=Math.min(vg,Math.floor(ve+br));HBM.verbrauche(M,k,x.g,vg-ve)}}
+  MK.vorratDazu(M,k,x.g,m);return{m:m,gold:op==='dazu'?0:vg,p:x.p,ziel:z2}}
  if(op==='flut'){var tg=Math.max(1,Math.min(30,d.t|0));if(!x||!(m>0))return null;if(!MK.zufuhr(M,k,x.g,m/tg,t,t+tg))return null;var dump=Math.max(0.1,Math.min(1,+d.dump||0.5));
-  return{m:m,bis:t+tg,gold:Math.floor(m*x.b*x.p*dump),p:x.p,ziel:zielNach(x,x.be*tg)}}
+  return{m:m,bis:t+tg,gold:Math.floor(m*x.b*(bu?HBM.ehrlich(M,k,x,false).p:x.p)*dump),p:x.p,ziel:zielNach(x,x.be*tg)}}
  if(op==='halten'){var L=[];(Array.isArray(d.l)?d.l.slice(0,6):[]).forEach(function(e){var g=MD.wg[String(e[0])];if(g!=null&&+e[1]>0)L.push([g,+e[1]])});MK.halten(M,k,d.kid|0,L);return{ok:1,n:L.length}}
  if(op==='mangel'){if(!x)return null;var a=Math.max(0,Math.min(0.9,+d.anteil||0)),tg2=Math.max(1,Math.min(30,d.t|0)),mv=Math.floor(x.v*a);if(!(mv>0))return{m:0};
   var gm=MK.verstecken(M,k,x.g,mv,t+tg2,d.kid|0);return{m:gm,bis:t+tg2,p:x.p,ziel:zielNach(x,-gm),wert:Math.floor(gm*x.b*x.p)}}
- if(op==='beute'){var V=MK.versteckHolen(M,d.kid|0);if(!V)return null;var gr=MD.GR[V.g],p=M.p[V.k*M.NG+V.g];MK.vorratDazu(M,V.k,V.g,V.m);   // freigegeben: Ware zum heutigen Preis auf den Markt, Spieler bekommt (Anteil vom) Aufschlag
+ if(op==='beute'){var V=MK.versteckHolen(M,d.kid|0);if(!V)return null;var gr=MD.GR[V.g],p=pEhrlich(V.k,V.g);MK.vorratDazu(M,V.k,V.g,V.m);   // freigegeben: Ware zum heutigen Preis auf den Markt, Spieler bekommt (Anteil vom) Aufschlag
   return{m:V.m,g:gr.id,gold:Math.floor(V.m*gr.basis*Math.max(0,p-V.p0)),p:p,p0:V.p0}}
  return null}
 // N15e5: Weltkarten-Schalter „Addiction“: Schilder mit Abhängigen in % und häufigstem Vice (Ampel cheap < 2 %, fair < 8 %, dear ab 8 %; Vorschlag); Statistik je Herrschaft und Welt
@@ -228,6 +233,8 @@ function hebel(d){if(!HB||!M)return null;var k=d.k|0,R=null,gi=function(id){var 
  if(h==='vorschau'){if(k>=0&&k<n){if(!H)vor(k);var e=d.e&&typeof d.e==='object'?Object.assign({},d.e,{g:d.e.g==null||d.e.g===-1?-1:gi(d.e.g)}):null;R=HBM.vorschau(HB,MK,MD,M,H,k,e,Math.min(60,d.tage|0))}}
  else if(h==='sabotage'){if(k>=0&&k<n){if(!H)vor(k);R=HBM.sabotage(HB,MK,MD,M,k,d.a,gi(d.g))}}
  else if(h==='mode'){if(!H||PH>0)R=HBM.mode(HB,A,M,n,d.zelle|0,+d.ruhm||0,gi(d.g),H?T:ZIEL)}
+ else if(h==='nachbarn'){if(k>=0&&k<n)R=HBM.nachbarn(HB,A,M,n,k,Math.min(8,d.max|0||5)).map(function(x){return{k:x.k,d:Math.round(x.d*10)/10,name:nameVon(x.k)}})}
+ else if(h==='buecher'){if(!H||PH>0)R=HBM.buecher(HB,M,H,(Array.isArray(d.l)?d.l.slice(-16):[]).map(function(e){return{b:String(e.b||'').slice(0,40),k:e.k|0,g:e.g==null?-1:gi(e.g)<0?-2:gi(e.g),plus:Math.max(-0.9,Math.min(2,+e.plus||0)),von:e.von|0,bis:e.bis|0,max:+e.max||0}}),H?T:ZIEL)}   // I16b: Abgleich mit dem Spielstand
  else if(H&&PH>0){if(h==='geruecht'&&k>=0&&k<n)R=HBM.geruecht(HB,H,k,d.a,gi(d.g),T);else if(h==='geruechte')R=HBM.geruechte(H,k,T);
   else if(h==='ziele'&&s)R=HBM.ziele(HB,A,M,n,s[5],s[6]).map(function(x){return{k:x.k,d:x.d,name:nameVon(x.k)}});
   else if(h==='umleiten'&&s){R=HBM.umleiten(HB,HA,MD,M,H,s,d.ziel|0);if(R)R.zielName=nameVon(R.ziel)}
