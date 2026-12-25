@@ -196,6 +196,7 @@ var NBL=6;
 function blasenAnlegen(){for(var i=0;i<NBL;i++)(function(i){var B={i:i,c:L4._leinwand(320,96),rect:{x:0,y:0,w:10,h:10},start:-1,ende:-1};BL.push(B);
  L4.leben({id:'sf5-blase-'+i,rect:B.rect,fps:4,ebene:'oben',male:function(g,tq){if(tq>=B.start&&tq<B.ende)g.drawImage(B.c,0,0,B.w2,B.h2,B.rect.x,B.rect.y,B.rect.w,B.rect.h)}})})(i)}
 function blase(f,text,t,dauer){var B=null;for(var i=0;i<BL.length;i++)if(BL[i].ende<=t-.6){B=BL[i];break}if(!B)return false;
+ var NB=root.L4TIPPEN&&L4TIPPEN.blasen?L4TIPPEN.blasen():[];if(NB.some(function(b){var r=b.rect;return b.neu&&f.x+78>r.x&&f.x-78<r.x+r.w&&f.fy-MASS-6>r.y&&f.fy-MASS-52<r.y+r.h}))return false;      // SPR3b: nicht unter eine neue Blase, gleich noch einmal
  var g=B.c.getContext('2d'),S=2;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,B.c.width,B.c.height);g.font=(9*S)+'px "AT3 Text",monospace';
  var w=text.split(' '),zl=[''],mx=0;for(var k=0;k<w.length;k++){var v=zl[zl.length-1]?zl[zl.length-1]+' '+w[k]:w[k];if(g.measureText(v).width>140*S&&zl[zl.length-1])zl.push(w[k]);else zl[zl.length-1]=v}
  zl=zl.slice(0,3);for(k=0;k<zl.length;k++)mx=Math.max(mx,g.measureText(zl[k]).width);
@@ -321,6 +322,6 @@ root.L4LEUTE={mess:M,LB:LB,SPRUCH:SPRUCH,
  uebung:uebung,uebungFrei:uebungFrei,male:malen,speicher:speicher,GRENZE:GR,ug0:UG0,
  nahe:function(ids){var ix={},q=quelle();(ids||[]).forEach(function(id,i){ix[id]=i});NAH={ix:ix,t:jetzt()};if(q&&UG0)laden(q)},
  gespraeche:function(){var a=[];gespr.forEach(function(G,k){a.push({paar:k,a:G.a.id,b:G.b.id,wo:G.wo,pool:G.pool,zeile:G.z,n:G.n,letzt:G.letzt||null})});return{paare:a,zaehl:JSON.parse(JSON.stringify(zaehl)),quelle:root.L4GESPRAECHE?'gespraeche.js':'alt'}},
- blasen:function(){return BL.map(function(B){return{x:B.rect.x,y:B.rect.y,w:B.rect.w,h:B.rect.h,start:B.start,ende:B.ende}})}};
+ blasen:function(){return BL.map(function(B){return{x:B.rect.x,y:B.rect.y,w:B.rect.w,h:B.rect.h,start:B.start,ende:B.ende}})},redend:function(){var a=[];for(var i=0;i<BL.length;i++)if(BL[i].ende>uhrT&&BL[i].start<=uhrT+.1)a.push(BL[i].rect);return a}};      // redend: SPR3b
 if(!root.L4AUSZUG&&!/[?&]sl9=0(?![0-9])/.test(SUCHE)){var s9=D.createElement('script');s9.src=BASIS+'auszug.js'+(V?'?v='+V:'');D.head.appendChild(s9)}      // SL9
 })(typeof self!=='undefined'?self:this);

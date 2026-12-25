@@ -109,7 +109,7 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  this.schlag=function(s){if(RISS||RUHIG)return;var t=jetzt(),a=t-ST;AUSSEN=t;if(a>220&&a<1600)SA=a;ST=t;HAND^=1;if(Z.n==='spielen'||Z.n==='singen')STOSS=Math.max(STOSS,vorn?.25*(s==null?.6:Math.max(0,Math.min(1,+s||0))):0)};
  function spruch(k){var L=TX&&TX[wer][k];if(!L||!L.length)return'';var i=Math.floor(zf()*(L.length-1));if(LETZT[k]!=null&&i>=LETZT[k])i++;LETZT[k]=i;return L[i]}
  function wo(){return vorn?{x:ort.x+5,y:ort.y-40}:{x:ort.x,y:ort.y-64}}      // die Blase von G geht nach rechts über das Zelt, sonst verdeckt sie die Gesichter der beiden anderen
- function sage(s,ms,o){if(!s||!L4.zeige)return false;var t=jetzt();SPRICHT=t+ms*.8;REDET=t+ms;return L4.zeige(wo(),s,{ms:ms,breit:o&&o.breit||(vorn?88:128),bei:o&&o.bei||(vorn?.1:.5)})}
+ function sage(s,ms,o){if(!s||!L4.zeige)return false;var t=jetzt();SPRICHT=t+ms*.8;REDET=t+ms;return L4.zeige(wo(),s,{ms:ms,breit:o&&o.breit||(vorn?88:128),bei:o&&o.bei||(vorn?.1:.5),ton:o&&o.ton})}
  this.blase=function(s,ms,o){AUSSEN=jetzt();if(RISS)return false;if(!s){SPRICHT=-1e9;return L4.zeige?L4.zeige(wo(),null):false}return sage(s,ms||2800,o)};
  this.tippen=function(){var n=Z.n==='schlafen'?'schlafen':'sitzen';sage(spruch(n),3200);return true};      // BD14 ersetzt das durch die Karte
  // Zeitvertreib, nur wenn sie niemand führt: gut die Hälfte der Zeit schläft er

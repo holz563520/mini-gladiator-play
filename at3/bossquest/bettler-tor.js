@@ -26,7 +26,7 @@ function male(id,voll,links){return root.L4MARKT.werk.frage('ludusbild',{gs:[{id
   // Schale vor den Füßen
   R(g,26,fy-3,11,6,'#24140a');R(g,27,fy-3,9,4,'#7a4a24');R(g,28,fy+1,7,1,'#4a2b14');R(g,27,fy-3,9,1,voll?'#e0b23c':'#2f1c0e');if(voll){R(g,28,fy-5,3,2,'#e0b23c');R(g,32,fy-4,3,1,'#f2d27a')}return c})}
 function sprich(id){if(!DA[id])return;var L=TX[M&&M.treu?'treu':M&&M.n<5?'stumm':'alle']||[],i=0;if(!L.length)return;do{i=Math.floor(Math.random()*L.length)}while(L.length>1&&L[i]===LETZT);LETZT=L[i];var f=DA[id];if(f.blase&&f.blase.zu)f.blase.zu();
- if(root.L4BLASE)f.blase=root.L4BLASE.sag({x:f.x,y:f.y-44},L[i],{ms:2600});else if(root.L4.zeige)root.L4.zeige({x:f.x,y:f.y-50},'“'+L[i]+'”',{ms:3800})}      // ohne SPR1 (?spr=0) die alte Blase
+ if(root.L4BLASE)f.blase=root.L4BLASE.sag({x:f.x,y:f.y-44},L[i],{ms:2600,ruf:true});else if(root.L4.zeige)root.L4.zeige({x:f.x,y:f.y-50},'“'+L[i]+'”',{ms:3800})}      // ohne SPR1 (?spr=0) die alte Blase
 function weg(id){var f=DA[id];if(!f)return;delete DA[id];if(f.blase&&f.blase.zu)f.blase.zu();if(root.L4)root.L4.entferne('bo11-'+id)}
 function meld(d,o){if(o)O=o;M=d&&d.tor||null;var W=M?M.wer:[];Object.keys(DA).forEach(function(id){if(W.indexOf(id)<0)weg(id)});if(!W.length||!O)return Promise.resolve(false);
  return lade().then(function(){if(!root.L4||!root.L4MARKT||!root.L4.figur)return false;return W.reduce(function(p,id,i){return p.then(function(){if(!M||M.wer.indexOf(id)!==i)return;var v=M.voll&&M.voll[i]?1:0,k=id+':'+i+':'+v,P=PLATZ[i];if(!P||DA[id]&&DA[id].k===k)return;

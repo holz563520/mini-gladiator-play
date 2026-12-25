@@ -134,7 +134,15 @@ function blaseBacken(text,breit,bei){var S2=3,c=L4._leinwand?L4._leinwand(10,10)
  var tx2=bei==null?Math.round(bw/2):Math.max(sp+3,Math.min(bw-sp-3,Math.round(bw*bei)));for(var s=0;s<sp;s++){var hb=Math.max(1,sp-s-1);g.fillStyle='#3a2616';g.fillRect((tx2-hb-1)*S2,(bh-1+s)*S2,(2*hb+2)*S2,S2);if(hb>1){g.fillStyle='#f3e2b8';g.fillRect((tx2-hb+1)*S2,(bh-1+s)*S2,(2*hb-2)*S2,S2)}}
  g.fillStyle='#2a1a10';g.font=(F*S2)+'px "AT3 Text",monospace';g.textBaseline='top';g.textAlign='left';for(k=0;k<zl.length;k++)g.fillText(zl[k],7*S2,(5+k*(F+2))*S2);
  return{c:c,w:bw,h:bh+sp,tx:tx2}}
-L4.zeige=function(wo,text,opt){opt=opt||{};
+// SPR3b (SPRECHBLASEN_FAHRPLAN.md): Alle Rufe über L4.zeige stehen als L4BLASE (sprechblase.js) über dem Feld. Die Stelle der Aufrufer liegt knapp über dem Scheitel, bei Häusern (Name statt Stelle) am Anker.
+// opt.wer = Sprecher für L4BLASE.sag (Funktion oder 'figur:<id>', dann hängt der Zipfel an der Figur, SPR3c), opt.ton = Tonlage. breit und bei gelten nur für die alte Blase. Notausschalter ?spr3b=0, ?spr=0
+var SPR3B=!/[?&]spr(3b)?=0(?![0-9])/.test(root.location&&root.location.search||''),NEU={},LUFT=8;
+function neuWeg(k){if(NEU[k]){NEU[k].h.zu();delete NEU[k]}}
+function neuZeige(wo,text,opt){var k;if(wo==null){for(k in NEU)neuWeg(k);return true}for(k in NEU)if(!NEU[k].h.lebt)delete NEU[k];
+ var haus=typeof wo==='string',key=haus?wo:'p'+Math.round(wo.x)+','+Math.round(wo.y);neuWeg(key);if(!text)return true;var a=haus?L4.anker(wo):wo;if(!a)return false;
+ if(!(root.L4TUT&&root.L4TUT.still&&root.L4TUT.still())){var h=root.L4BLASE.sag(opt.wer||(haus?{x:a.x,y:a.y,rx:0,ry:0}:{x:a.x,y:a.y+LUFT}),text,{ms:opt.ms>0?opt.ms:0,ton:opt.ton,wo:L4,ruf:true});if(h){NEU[key]={h:h,text:text,x:a.x,y:a.y};stat.blasen++}}      // SPR3a: im Tutorial redet nur die Blase dort
+ if(opt.fokus)L4.fokus(wo,opt.zoom);return true}
+L4.zeige=function(wo,text,opt){opt=opt||{};if(SPR3B&&root.L4BLASE)return neuZeige(wo,text,opt);
  if(wo==null){Object.keys(BLASEN).forEach(function(k){L4.entferne(BLASEN[k].lid);clearTimeout(BLASEN[k].uhr)});BLASEN={};return true}
  var key=typeof wo==='string'?wo:'p'+Math.round(wo.x)+','+Math.round(wo.y),alt=BLASEN[key];if(alt){L4.entferne(alt.lid);clearTimeout(alt.uhr);delete BLASEN[key]}
  if(!text)return true;var a=typeof wo==='string'?L4.anker(wo):wo;if(!a)return false;
@@ -184,5 +192,5 @@ function beiGladiator(e){var d=e.detail;if(!d||!S()||!S().glad)return;
 if(root.addEventListener){root.addEventListener('ludus4:gladiator',beiGladiator);root.addEventListener('ludus4:tap',beiTap);root.addEventListener('ludus4:unten',beiUnten)}
 laden();malerKarte();fundKarte();
 root.L4TIPPEN={einteilung:einteilung,TUTORIALS:TUTORIALS,texte:function(j){if(j)TX=j;return TX},teileVon:teileVon,leuchten:leuchten,karte:karte,oeffner:oeffner,gladiatoren:gladiatoren,
- blasen:function(){var a=[];for(var k in BLASEN)a.push({wo:k,rect:BLASEN[k].rect,text:BLASEN[k].text});return a},glanz:function(){return GLANZ.slice()},stat:stat};
+ blasen:function(){var a=[];for(var k in BLASEN)a.push({wo:k,rect:BLASEN[k].rect,text:BLASEN[k].text});for(k in NEU)if(NEU[k].h.lebt)a.push({wo:k,rect:NEU[k].h.welt()||{x:NEU[k].x,y:NEU[k].y,w:0,h:0},text:NEU[k].text,neu:true});return a},glanz:function(){return GLANZ.slice()},stat:stat};
 })(typeof self!=='undefined'?self:this);

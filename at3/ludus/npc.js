@@ -240,9 +240,12 @@ function auf(p,d){var P=p.pt;if(d<=0){LAGE.x=P[0].x;LAGE.y=P[0].y;LAGE.dx=P.leng
 function weg(a,b){var w=L4.weg(a,b);return w?w.map(function(q){return{x:Math.round(q.x),y:Math.round(q.y)}}):[a,b]}
 function gehe(p,pf,d,altD){var q=auf(pf,d);if(Math.abs(q.dx)>.5)p.dir=q.dx<0?1:0;p.x=q.x;p.fy=q.y;p.pose=q.ende?'stehen':'gehen';p.phase+=Math.abs(d-(altD==null?d:altD))*(p.spec.schritt||7/64);return q.ende}
 
+var SPR3B=!/[?&]spr(3b)?=0(?![0-9])/.test(root.location&&root.location.search||'');
+function scheitel(p){return p.id==='graeber'?MASS-10:MASS}      // der Totengräber steht gebückt
 // ── Sprechblasen: einmal gemaltes Bild über dem Kopf (L4.leben 'oben'); nur, solange die Person steht ──
 function blase(p,text,dauer){var id='sf6-sb-'+p.id;if(text&&root.L4TUT&&root.L4TUT.laeuft())text='';      // VB7: im Tutorial redet nur die Blase dort
- if(!text){if(p.sagt){L4.entferne(id);p.sagt=null}return}
+ if(!text){if(p.sagt){if(p.sagt.h)p.sagt.h.zu();else L4.entferne(id);p.sagt=null}return}
+ if(SPR3B&&root.L4BLASE){if(p.sagt&&p.sagt.h)p.sagt.h.zu();var d3=dauer||Math.min(9,3.5+text.length*.06),h3=root.L4BLASE.sag(function(){return p.an?{x:p.x,y:p.fy-p.lift-scheitel(p)}:null},text,{ms:d3*1000,wo:L4,ruf:true});p.sagt=h3?{h:h3,bis:UHR+Math.max(d3,h3.dauer/1000)}:null;return}      // SPR3b: neue Blase, der Zipfel hängt an der Figur. Notausschalter ?spr3b=0, ?spr=0
  var px=2,fs=9,mw=150,c0=leinwand(10,10).getContext('2d');c0.font=fs*px+'px "AT3 Text",monospace';var worte=String(text).split(' '),zl=[''],i;
  for(i=0;i<worte.length;i++){var v=zl[zl.length-1]?zl[zl.length-1]+' '+worte[i]:worte[i];if(c0.measureText(v).width/px>mw&&zl[zl.length-1])zl.push(worte[i]);else zl[zl.length-1]=v}
  var bw=0;zl.forEach(function(z){bw=Math.max(bw,c0.measureText(z).width/px)});bw=Math.ceil(bw)+10;var bh=zl.length*(fs+2)+8,c=leinwand((bw)*px,(bh+6)*px),g=c.getContext('2d');

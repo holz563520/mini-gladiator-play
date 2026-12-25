@@ -109,7 +109,7 @@ function klopf(s){var t=jetzt(),a=t-ST;if(a>220&&a<1600)SA=a;ST=t;SK=Math.max(0,
 var RUHIG=false;      // BD9: Lied ohne Instrumente, die Hand ruht auf der Laute, die Kette klopft nicht mit
 function schlag(s){if(RISS||RUHIG)return;AUSSEN=jetzt();klopf(s)}
 function spruch(k){var L=TX&&TX[k];if(!L||!L.length)return'';var i=Math.floor(zf()*(L.length-1));if(i>=(spruch[k]==null?L.length:spruch[k]))i++;spruch[k]=i;return L[i]}
-function sage(s,ms,o){if(!s||!L4.zeige)return false;L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},null);SPRICHT=jetzt()+ms*.8;return L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},s,{ms:ms,breit:o&&o.breit||128,bei:o&&o.bei||.72})}
+function sage(s,ms,o){if(!s||!L4.zeige)return false;L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},null);SPRICHT=jetzt()+ms*.8;return L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},s,{ms:ms,breit:o&&o.breit||128,bei:o&&o.bei||.72,ton:o&&o.ton})}
 function blase(s,ms,o){      // o (BD5, freiwillig): {breit, bei}, damit die Blase in einen schmalen Ausschnitt passt
  AUSSEN=jetzt();if(RISS)return false;if(!s){SPRICHT=-1e9;return L4.zeige?L4.zeige({x:ORT.x-6,y:ORT.y-MASS-9},null):false}return sage(s,ms||2800,o)}
 // Zeitvertreib, nur wenn ihn niemand führt und man ihn sieht

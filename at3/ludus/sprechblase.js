@@ -5,6 +5,9 @@
 //   Für Tutorials und Vorführungen (SPR3a): name = kleine Zeile oben im Kasten, platz(o) → {x,y} linke obere Ecke auf dem Bildschirm (dann weicht der Baustein nicht selbst aus; ohne:true = kein Zipfel; links, rechts = so viel bleibt unten frei für Knöpfe; ist der Sprecher nicht im Bild, zeigt nur ein kurzer Zipfel in seine Richtung),
 //   fest = alle Teile gleich groß, seitlich ±1 = Zipfel von unten seitlich am Körper vorbei zum Kopf, host und vor = Element, in dem die Blase liegt (über einer Deckschicht), toenung, stumm = ohne eigene Meldung
 //   für Vorleser. wer darf dafür {x,y,bild:true,rx,ry} liefern: Bildschirmpunkte und halbe Breite und Höhe dessen, worauf der Zipfel zeigt. L4BLASE.mass(text,{ton,name,breit,cw}) → {w,h,rand,teile,dauer} vorab.
+//   ruf = Zuruf auf dem Feld (SPR3b, über L4.zeige und npc.js): bis vier Wörter sofort da, längere erscheinen in höchstens gut einem Drittel von ms, ms ist hier die ganze Zeit. Steht der Rufer nicht im Bild oder ist kein Platz frei,
+//   bleibt die Blase unsichtbar, statt etwas zu verdecken; im Tutorial schweigt sie. b.welt(): Kasten in Weltpunkten oder null.
+// · Höchstens drei Blasen bewegen sich zugleich (BEWEGT), jede weitere steht sofort still da.
 //   b.fertig(): ganzer Text sofort, bei langen Texten danach der nächste Teil; false, wenn schon alles zu sehen war. b.zu(): blendet aus. b.dauer: Erscheinen + Lesezeit in ms.
 // · Kamera: kern.js meldet nach jedem gemalten Bild die gemalte Kamera (L4.nachBild). Kopf und Kamera werden genau dann gelesen, darum schwimmt beim Wischen und Zoomen nichts nach.
 //   Der Kasten folgt der Figur weich in der Welt, nicht auf dem Bildschirm: Kamerabewegung geht ohne Verzug durch, nur das Gehen wird geglättet.
@@ -18,7 +21,7 @@ var SCHRIFT='"AT3 Text",monospace',DUNKEL='#1a0f07',HELL='#fff6dc',LINIE='#fff0c
 // Ton: gr Schriftgröße, zh Zeilenhöhe, takt Faktor der Pausen, st Größe beim Einschlag, sd Dauer des Einschlags, fps so oft bewegt sich die Schrift (0 = nie), rand Platz für Zacken
 var TON={normal:{gr:20,zh:22,takt:1,st:1.22,sd:130,fps:0},schrei:{gr:26,zh:26,takt:.6,st:2,sd:130,fps:14,rand:27},zorn:{gr:20,zh:24,takt:1,st:1.22,sd:130,fps:14,em:'#ff6b4d',emGr:25},angst:{gr:20,zh:22,takt:1.1,st:1.15,sd:130,fps:14},
  fluester:{gr:17,zh:20,takt:1.4,st:1,sd:280,fps:0},singen:{gr:20,zh:24,takt:1,st:1.22,sd:130,fps:30},betrunken:{gr:20,zh:24,takt:1.4,st:1.22,sd:130,fps:30},sterbend:{gr:20,zh:22,takt:2.6,st:1.1,sd:320,fps:0}};
-var PX=13,PY=9,ECK=12,LUECKE=17,SPALT=6,RAUM=6,NAMEH=17,FOLGE=.18,LEINE=40,DRAUSSEN=500,WEG=220,RUHE_NACH=1500,GEISTER=3;
+var PX=13,PY=9,ECK=12,LUECKE=17,SPALT=6,RAUM=6,NAMEH=17,FOLGE=.18,LEINE=40,DRAUSSEN=500,WEG=220,RUHE_NACH=1500,BEWEGT=3,KURZ=4,RUFBREIT=250,ZIPFEL=95;
 var jetzt=function(){return root.performance.now()},rnd=function(s){var v=Math.sin(s*127.1+3.7)*43758.5;return v-Math.floor(v)},klemm=function(v,a,b){return b<a?(a+b)/2:v<a?a:v>b?b:v};
 var MX={a:1,b:0,c:0,d:1,e:0,f:0},FELDER=[],NR=0,TMP=null,STILL=null,RM=root.matchMedia?root.matchMedia('(prefers-reduced-motion:reduce)'):{matches:false};
 var M={ms:0,max:0,bilder:0,gemalt:0,glas:0,spruenge:0,blasen:0};
@@ -40,7 +43,7 @@ function tonVon(text,t){var w=0;if(t==null&&root.L4TON&&root.L4TON.fuer)try{t=ro
 function woerter(text,w,ton){var L=String(text).trim().split(/\s+/).map(function(s,i){var e=/\*/.test(s)||i+1===w;return{s:s.replace(/\*/g,''),em:e}}).filter(function(o){return o.s});
  if(ton==='zorn'&&L.length&&!L.some(function(o){return o.em})){var b=0;L.forEach(function(o,i){if(o.s.length>=L[b].s.length)b=i});L[b].em=true}return L}
 function pause(s,k){var e=s.replace(/["”’')]+$/,'').slice(-1);return /[.!?…]/.test(e)?320*k:/[,;:]/.test(e)?150:0}
-function erscheinen(L,ton){var T=TON[ton],t=0;L.forEach(function(o,i){o.t=t;t+=210*T.takt*(ton==='angst'?.7+rnd(i+5)*.8:1)+pause(o.s,T.takt)});return L.length?L[L.length-1].t+T.sd:0}
+function erscheinen(L,ton,f){var T=TON[ton],t=0;f=f||1;L.forEach(function(o,i){o.t=t;t+=f*(210*T.takt*(ton==='angst'?.7+rnd(i+5)*.8:1)+pause(o.s,T.takt))});return L.length?L[L.length-1].t+T.sd:0}
 function lesezeit(L){var n=0;L.forEach(function(o){n+=o.s.length+1});return Math.max(1500,700+n*42)}
 function wortBreite(o,T){return breite(o.s,o.em&&T.emGr||T.gr)}
 // so wenige Zeilen wie möglich, dann möglichst gleich lang; null = passt nicht in drei
@@ -49,7 +52,7 @@ function zeilen(L,T,max){var lw=breite(' ',T.gr);function bruch(m){var z=[[]],x=
  var r=bruch(max);if(r.z.length>3)return null;var n=r.z.length;if(n>1){var u=0,o=max;L.forEach(function(w){u=Math.max(u,wortBreite(w,T))});for(var k=0;k<9;k++){var m=(u+o)/2,q=bruch(m);if(q.z.length<=n){o=m;r=q}else u=m}}
  return r}
 // Zu lang für drei Zeilen: in Teile nacheinander, am liebsten am Satzende, sonst am Komma
-function teile(L,T,max){var aus=[];while(L.length){var n=L.length;while(n>1&&!zeilen(L.slice(0,n),T,max))n--;if(n<L.length){var b=0,i;for(i=Math.ceil(n*.35);i<=n;i++)if(/[.!?…]["”’')]*$/.test(L[i-1].s))b=i;if(!b)for(i=Math.ceil(n*.5);i<=n;i++)if(/[,;:]$/.test(L[i-1].s))b=i;if(b)n=b}
+function teile(L,T,max,ruf){var aus=[];while(L.length){var n=L.length;while(n>1&&!zeilen(L.slice(0,n),T,max))n--;if(n<L.length){var b=0,i;for(i=Math.ceil(n*.35);i<=n;i++)if(/[.!?…]["”’')]*$/.test(L[i-1].s))b=i;if(!b)for(i=Math.ceil(n*.5);i<=n;i++)if(/[,;:]$/.test(L[i-1].s))b=i;if(b)n=b;if(ruf&&L.length-n<3&&n>6)n-=3-(L.length-n)}      // kein einzelnes Wort als letzter Teil
   aus.push(L.slice(0,n));L=L.slice(n)}return aus}
 
 // ── Buchstaben einmal vorzeichnen: ein Blatt je Blase, nur die Zeichen, die vorkommen ──
@@ -64,12 +67,12 @@ function blatt(B){var T=B.T,d=B.dpr,G={},x=0,mh=0,L=[];B.b.forEach(function(c){v
 function groesse(L,T,max,name){var r=zeilen(L,T,max)||{z:[L],b:max};return{r:r,w:Math.max(44,Math.ceil(Math.max(r.b,name?breite(name,14):0))+2*PX),h:r.z.length*T.zh+2*PY+(name?NAMEH:0)}}
 function groessen(P,T,max,name){var w=0,h=0;P.forEach(function(L){var q=groesse(L,T,max,name);w=Math.max(w,q.w);h=Math.max(h,q.h)});return{w:w,h:h}}
 function namensbild(B){var d=B.dpr,c=leinwand((breite(B.name,14)+8)*d,20*d),g=c.getContext('2d');g.setTransform(d,0,0,d,3*d,3*d);g.font='14px '+SCHRIFT;g.fillStyle=DUNKEL;[[1,0],[-1,0],[0,-1],[0,1]].forEach(function(v){g.fillText(B.name,v[0],11+v[1])});g.fillStyle='#ffcf6b';g.fillText(B.name,0,11);return c}
-function stelle(B){var T=B.T,gm=groesse(B.teile[B.teil],T,B.max,B.name),r=gm.r,oy=B.name?NAMEH:0,lw=breite(' ',T.gr),n=0,i;B.L=B.teile[B.teil];B.ersch=erscheinen(B.L,B.ton);B.b=[];
+function stelle(B){var T=B.T,gm=groesse(B.teile[B.teil],T,B.max,B.name),r=gm.r,oy=B.name?NAMEH:0,lw=breite(' ',T.gr),n=0,i;B.L=B.teile[B.teil];B.ersch=erscheinen(B.L,B.ton,B.eil);B.starr=false;B.b=[];
  B.w=gm.w;B.h=gm.h;if(B.fest){var F0=groessen(B.teile,T,B.max,B.name);B.w=F0.w;oy+=(F0.h-B.h)/2;B.h=F0.h}if(B.name&&!B.nb)B.nb=namensbild(B);B.rand=T.rand||2;B.zeilen=r.z.length;
  r.z.forEach(function(z,zi){var x=PX,y=PY+oy+zi*T.zh+(T.zh-T.gr)/2;z.forEach(function(o){var gr=o.em&&T.emGr||T.gr,f=o.em?T.em||'#ffb08f':HELL,w0=x,wb=breite(o.s,gr);
    Array.from(o.s).forEach(function(c){var b=breite(c,gr);B.b.push({z:c,k:c+(o.em?1:0),gr:gr,f:f,x:x,y:y+(T.gr-gr)*.75,b:b,o:o,i:n++,mx:w0+wb/2,my:y+T.gr/2});x+=b});x+=lw})});
  B.b.forEach(function(c){c.u=c.i/n});B.t=0;B.voll=B.sofort||still();if(B.voll)B.t=B.ersch;B.frisch=true;blatt(B);
- B.lese=B.ms===0&&B.teil===B.teile.length-1?Infinity:B.msGes*zeichen(B.L)/B.zeichen;if(B.teile.length>1&&B.lese!==Infinity)B.lese=Math.max(1200,B.lese)}
+ B.lese=B.ms===0&&B.teil===B.teile.length-1?Infinity:B.ruf?B.msGes*(zeichen(B.L)+25)/(B.zeichen+25*B.teile.length):B.msGes*zeichen(B.L)/B.zeichen;if(B.teile.length>1&&B.lese!==Infinity&&!B.ruf)B.lese=Math.max(1200,B.lese);if(B.ruf&&B.teil===B.teile.length-1)B.lese+=B.mehr}
 function zeichen(L){return L.reduce(function(s,o){return s+o.s.length+1},0)}
 
 // ── Sprecher ──
@@ -85,7 +88,8 @@ function feld(L4){for(var i=0;i<FELDER.length;i++)if(FELDER[i].L4===L4)return FE
 function feldWeg(F){if(F.tot)return;F.tot=true;if(F.raf)root.cancelAnimationFrame(F.raf);clearTimeout(F.uhr);F.raf=0;if(F.L4.nachBild===F.nach)F.L4.nachBild=null;if(F.el.parentNode)F.el.parentNode.removeChild(F.el);FELDER.splice(FELDER.indexOf(F),1);if(!FELDER.length&&TMP){TMP.width=TMP.height=0;TMP=null}}
 function masse(F){var K=F.K,c=F.cv,l=c.offsetLeft+c.clientLeft,t=c.offsetTop+c.clientTop,s=l+','+t+','+K.cw+','+K.ch;if(s!==F.masse){F.masse=s;F.el.style.left=l+'px';F.el.style.top=t+'px';F.el.style.width=K.cw+'px';F.el.style.height=K.ch+'px'}}
 // ☰ und offene Karten: zwei- bis dreimal je Sekunde nachsehen, nicht je Bild
-function hindernisse(F){if(F.t-F.hinT<400)return;F.hinT=F.t;masse(F);var r0=F.el.getBoundingClientRect(),L=D.querySelectorAll(API.hindernis);F.hin.length=0;
+function hindernisse(F){var G=root.L4LEUTE;F.alt=F.L4===root.L4&&G&&G.redend?G.redend():null;      // die Paare reden bis SPR3c noch mit der alten Blase: nicht darüber
+ if(F.t-F.hinT<400)return;F.hinT=F.t;masse(F);var r0=F.el.getBoundingClientRect(),L=D.querySelectorAll(API.hindernis);F.hin.length=0;
  for(var i=0;i<L.length;i++){var r=L[i].getBoundingClientRect();if(r.width<2||r.height<2||r.right<r0.left||r.left>r0.right||r.bottom<r0.top||r.top>r0.bottom)continue;if(r.width*r.height>r0.width*r0.height*.75)continue;F.hin.push([r.left-r0.left-SPALT,r.top-r0.top-SPALT,r.right-r0.left+SPALT,r.bottom-r0.top+SPALT])}}
 
 // Bildschirmpunkte (CSS) aus Weltpunkten, genau wie kern.js sie malt
@@ -102,26 +106,44 @@ function nachBild(F,ts,K){F.K=K;var z=K.s/K.dpr,x=sx(K,0),y=sy(K,0);if(x!==F.kx|
 function lies(F,B){var p=null;try{p=kopfVon(F,B.wer)}catch(e){}if(!p||!isFinite(p.x)||!isFinite(p.y)){if(B.hx!=null&&!B.aus)B.zu();return}      // auch beim Ausblenden: der Zipfel bleibt am Kopf
  var K=F.K;B.krx=p.rx;B.kry=p.ry;if(p.bild&&K){B.hx=(p.x*K.dpr-K.ox)/K.s;B.hy=(p.y*K.dpr-K.oy)/K.s}else{B.hx=p.x;B.hy=p.y}if(B.wx==null){B.wx=p.x;B.wy=p.y}}
 function alleWeg(F){F.L.slice().forEach(function(B){weg(F,B)});if(FELDER.indexOf(F)>=0)feldWeg(F)}
-function weg(F,B){B.tot=true;if(B.c){B.c.width=B.c.height=0;if(B.c.parentNode)B.c.parentNode.removeChild(B.c)}[B.blatt,B.glas,B.nb].forEach(function(c){if(c)c.width=c.height=0});B.c=B.blatt=B.glas=B.nb=null;var i=F.L.indexOf(B);if(i>=0)F.L.splice(i,1);M.blasen=F.L.length}
+function weg(F,B){B.tot=true;if(B.ruf&&F.ruf.textContent===B.text)F.ruf.textContent='';if(B.c){B.c.width=B.c.height=0;if(B.c.parentNode)B.c.parentNode.removeChild(B.c)}[B.blatt,B.glas,B.nb].forEach(function(c){if(c)c.width=c.height=0});B.c=B.blatt=B.glas=B.nb=null;var i=F.L.indexOf(B);if(i>=0)F.L.splice(i,1);M.blasen=F.L.length}
 
+function tutRedet(){var T=root.L4TUT;return !!(T&&T.still&&T.still())}
+// Bewegt sich an dieser Blase etwas (Stempeln, Zittern, Welle, Sinken)?
+function rege(B){return !!B.c&&!B.aus&&!B.starr&&!still()&&B.a>0&&(!B.voll||B.T.fps>0||B.ton==='sterbend')}
 function zeichne(F,ts,feldNeu){var t0=jetzt(),dt=F.ts===ts?0:F.letzt?Math.min(100,Math.max(0,ts-F.letzt)):0;F.ts=ts;F.letzt=ts;F.t+=dt;hindernisse(F);var i,B;
- for(i=0;i<F.L.length;i++){B=F.L[i];if(!B.c){if(!schrift())continue;if(B.hx==null)lies(F,B);if(B.hx==null){if((B.warte=(B.warte||0)+dt)>1000){weg(F,B);i--}continue}anlegen(F,B)}
-  if(zeit(F,B,dt,i)){weg(F,B);i--}}
+ for(i=0;i<F.L.length;i++){B=F.L[i];if(!B.c){if(!schrift())continue;if(B.hx==null)lies(F,B);if(B.hx==null){if((B.warte=(B.warte||0)+dt)>1000){weg(F,B);i--}continue}
+   if(B.ruf&&draussen(F,B)){B.vorbei=(B.vorbei||0)+dt;if(B.ms!==0&&B.vorbei>B.msGes||tutRedet()||B.aus){weg(F,B);i--}continue}      // niemand sieht ihn: nichts vorzeichnen, nur die Zeit läuft
+   anlegen(F,B);if(B.vorbei){B.t=B.vorbei;if(B.t>=B.ersch)B.voll=true}}
+  if(zeit(F,B,dt)){weg(F,B);i--}}
  for(i=0;i<F.L.length;i++)if(F.L[i].c)ort(F,F.L[i],i,dt);
- if(feldNeu)for(i=0;i<F.L.length;i++)if(F.L[i].c&&F.L[i].a>0&&glasFaellig(F,F.L[i])){glasNeu(F,ts);break}
- for(i=0;i<F.L.length;i++){B=F.L[i];if(!B.c||B.a<=0)continue;male(F,B)}
+ var n=0;for(i=0;i<F.L.length;i++){B=F.L[i];if(rege(B)&&++n>BEWEGT){n--;B.starr=true;B.voll=true;B.t=Math.max(B.t,B.ersch);B.frisch=true}}
+ if(feldNeu)for(i=0;i<F.L.length;i++)if(F.L[i].c&&F.L[i].a>0&&glasFaellig(F,F.L[i])){glasNeu(F,ts,F.L[i].ruf?F.L[i]:null);break}
+ for(i=0;i<F.L.length;i++){B=F.L[i];if(!B.c)continue;if(B.a<=0){if(B.av){B.av=0;B.c.style.opacity=0}continue}male(F,B)}
  if(!F.L.length)feldWeg(F);var d=jetzt()-t0;M.ms+=d;M.max=Math.max(M.max,d);if(dt)M.bilder++}
 
 function breiteMax(cw,ton,b){return Math.min(330,cw*(ton==='schrei'?.76:.88),b||1e9)-2*PX}
-function anlegen(F,B){B.dpr=Math.min(2,root.devicePixelRatio||1);var cw=F.K.cw;B.max=breiteMax(cw,B.ton,B.breit);B.teile=teile(B.woerter,B.T,B.max);
+function anlegen(F,B){B.dpr=Math.min(2,root.devicePixelRatio||1);var cw=F.K.cw;B.max=breiteMax(cw,B.ton,B.breit);B.teile=teile(B.woerter,B.T,B.max,B.ruf);if(B.ruf&&B.teile.length>1){B.max=breiteMax(cw,B.ton);B.teile=teile(B.woerter,B.T,B.max,true)}
  B.c=leinwand(1,1);B.g=null;B.c.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;opacity:0';F.el.insertBefore(B.c,F.ruf.nextSibling);stelle(B)      /* Jüngere liegen darunter: ein Zipfel läuft nie über die Schrift eines anderen */}
-function zeit(F,B,dt,i){B.rang=i;if(B.aus){B.a-=dt/WEG;return B.a<=0}
+function draussen(F,B){var x=sx(F.K,B.hx),y=sy(F.K,B.hy);return x<-4||y<-4||x>F.K.cw+4||y>F.K.ch+4}
+function zeit(F,B,dt){if(B.ruf&&tutRedet())return true;if(B.aus){B.a-=dt/WEG;return B.a<=0}
+ if(B.ruf&&!B.da&&B.hr&&imWeg(F,B))dt=0;      // erst, wenn der vorige Satz an dieser Stelle ganz weg ist
  B.t+=dt;if(!B.voll&&B.t>=B.ersch){B.voll=true}
  if(B.voll&&B.t>=B.ersch+B.lese){if(B.teil<B.teile.length-1){B.teil++;stelle(B);B.neuTeil=true}else B.zu()}
- var x=sx(F.K,B.hx),y=sy(F.K,B.hy),d=!B.platz&&(x<-4||y<-4||x>F.K.cw+4||y>F.K.ch+4);B.fern=d?(B.fern||0)+dt:0;
+ var d=!B.platz&&draussen(F,B);B.fern=d?B.ruf&&!B.da?DRAUSSEN+1:(B.fern||0)+dt:0;
+ if(B.ruf){if(!B.da&&B.voll&&B.t-B.ersch>B.lese-900&&B.t>1000&&B.teil===B.teile.length-1)return true;      /* zu spät: nicht mehr aufblitzen */
+  if(B.fern>DRAUSSEN&&!B.da)return false;if(B.eng||F.t<B.engBis||B.hr==null||!B.da&&imWeg(F,B)){B.a=0;return false}
+  if(!B.da){B.da=true;if(!B.stumm)F.ruf.textContent=B.text}}
  var soll=B.fern>DRAUSSEN?0:1,v=dt/(still()?1:soll?B.hopp||90:WEG);B.a=soll?Math.min(1,B.a+v):Math.max(0,B.a-v);if(B.a===1)B.hopp=0;return false}
 
 // ── Wo steht der Kasten? ──
+function ueber(a,b){return a[0]+SPALT<b[2]&&a[2]-SPALT>b[0]&&a[1]+SPALT<b[3]&&a[3]-SPALT>b[1]}
+function imWeg(F,B){for(var i=0;i<F.L.length;i++){var q=F.L[i];if(q!==B&&q.aus&&q.a>0&&q.hr&&ueber(q.hr,B.hr))return true}return false}
+// Zurufe: nur dort, wo der Zipfel kurz bleibt und weder er noch ein älterer Zipfel über eine Blase läuft. Sonst lieber gar nicht
+function schneidet(ax,ay,bx,by,x,y,w,h){for(var k=0;k<=10;k++){var X=ax+(bx-ax)*k/10,Y=ay+(by-ay)*k/10;if(X>x&&X<x+w&&Y>y&&Y<y+h)return true}return false}
+function gehtRuf(F,B,nr,x,y,w,h){var K=F.K,gx=sx(K,B.hx),gy=sy(K,B.hy)+(B.kry===0?0:11*F.kz),ax=klemm(gx,x+20,x+w-20),ay=klemm(gy,y,y+h);if(Math.hypot(ax-gx,ay-gy)>ZIPFEL+11*F.kz)return false;
+ for(var i=0;i<nr;i++){var q=F.L[i];if(!q.c||q.aus||unsichtbar(q)||!q.hr)continue;if(schneidet(ax,ay,gx,gy,q.hr[0],q.hr[1],q.hr[2]-q.hr[0],q.hr[3]-q.hr[1])||q.zx!=null&&!q.ohne&&schneidet(q.x+q.rx,q.y+q.ry,q.zx,q.zy,x,y,w,h))return false}return true}
+function unsichtbar(q){return q.a<=0&&(q.fern>DRAUSSEN||q.eng)}
 var BX=new Float64Array(64),BY=new Float64Array(64),HI=[];
 function frei(x,y,w,h){for(var i=0;i<HI.length;i++){var o=HI[i];if(x<o[2]-.01&&x+w>o[0]+.01&&y<o[3]-.01&&y+h>o[1]+.01)return false}return true}
 function gesicht(F,B,o){var z=F.kz,x=sx(F.K,B.hx),y=sy(F.K,B.hy),r=Math.max(5,9*z);o=o||[];o[0]=x-r-4;o[1]=y-4;o[2]=x+r+4;o[3]=y+Math.max(10,22*z)+4;return o}
@@ -133,24 +155,25 @@ function ort(F,B,nr,dt){var K=F.K,z=F.kz,k,i,r=B.rand,w=B.w+2*r,h=B.h+2*r;
  if(B.neuTeil&&B.sx!=null){B.sx+=(B.wAlt-B.w)/2;B.sy+=B.hAlt-B.h}B.neuTeil=false;B.wAlt=B.w;B.hAlt=B.h;
  var neu=B.sx==null;if(neu){B.sx=-B.w/2;B.sy=-B.h-LUECKE-3-(r>9?4:0)}
  // Hindernisse: ältere Blasen, alle sprechenden Gesichter, Bedienung
- HI.length=0;for(i=0;i<F.L.length;i++){var q=F.L[i];if(!q.c||q.aus||q.a<=0&&q.fern>DRAUSSEN)continue;if(i<nr&&q.x!=null){var o=q.hr;HI.push(o)}o=gesicht(F,q,q.ge||(q.ge=[]));if(q===B)o[3]+=LUECKE-6;HI.push(o)}
- for(i=0;i<F.hin.length;i++)HI.push(F.hin[i]);
+ HI.length=0;for(i=0;i<F.L.length;i++){var q=F.L[i];if(q.aus&&q.a>0&&q.hr&&B.ruf&&B.da){HI.push(q.hr);continue}if(!q.c||q.aus||q!==B&&unsichtbar(q))continue;if(i<nr&&q.x!=null){var o=q.hr;HI.push(o)}o=gesicht(F,q,q.ge||(q.ge=[]));if(q===B)o[3]+=LUECKE-6;HI.push(o)}
+ for(i=0;i<F.hin.length;i++)HI.push(F.hin[i]);if(F.alt)for(i=0;i<F.alt.length;i++){o=F.alt[i];HI.push([sx(K,o.x)-SPALT,sy(K,o.y)-SPALT,sx(K,o.x+o.w)+SPALT,sy(K,o.y+o.h)+SPALT])}
  var x0=RAUM,y0=RAUM,x1=K.cw-RAUM-w,y1=K.ch-RAUM-h,wx=klemm(px+B.sx-r,x0,x1),wy=klemm(py+B.sy-r,y0,y1),x=wx,y=wy;
- if(!frei(wx,wy,w,h)){var nx=0,ny=0,best=1e9,ax=B.vx==null?wx:px+B.vx,ay=B.vy==null?wy:py+B.vy,gx=sx(K,B.hx),gy=sy(K,B.hy);BX[nx++]=wx;BY[ny++]=wy;if(neu){BX[nx++]=klemm(px-w*.24,x0,x1);BX[nx++]=klemm(px-w*.76,x0,x1)}else{BX[nx++]=klemm(ax,x0,x1);BY[ny++]=klemm(ay,y0,y1)}
+ if(!frei(wx,wy,w,h)||B.ruf&&!gehtRuf(F,B,nr,wx,wy,w,h)){var nx=0,ny=0,best=1e9,ax=B.vx==null?wx:px+B.vx,ay=B.vy==null?wy:py+B.vy,gx=sx(K,B.hx),gy=sy(K,B.hy);BX[nx++]=wx;BY[ny++]=wy;if(neu){BX[nx++]=klemm(px-w*.24,x0,x1);BX[nx++]=klemm(px-w*.76,x0,x1)}else{BX[nx++]=klemm(ax,x0,x1);BY[ny++]=klemm(ay,y0,y1)}
   for(i=0;i<HI.length&&nx<62;i++){o=HI[i];BX[nx++]=klemm(o[0]-w,x0,x1);BX[nx++]=klemm(o[2],x0,x1);BY[ny++]=klemm(o[1]-h,y0,y1);BY[ny++]=klemm(o[3],y0,y1)}
-  for(i=0;i<nx;i++)for(var j=0;j<ny;j++){var X=BX[i],Y=BY[j],c=Math.hypot(X-wx,Y-wy)+(neu?0:1.6*Math.hypot(X-ax,Y-ay));if(Y+h/2>gy)c+=neu?70:10;if(neu)c+=.5*Math.hypot(X+w/2-gx,0);if(c>=best||!frei(X,Y,w,h))continue;if(neu&&quert(X+w/2,Y+h,gx,gy,nr,F))c+=260;if(c<best){best=c;x=X;y=Y}}
+  for(i=0;i<nx;i++)for(var j=0;j<ny;j++){var X=BX[i],Y=BY[j],c=Math.hypot(X-wx,Y-wy)+(neu?0:1.6*Math.hypot(X-ax,Y-ay));if(Y+h/2>gy)c+=neu?70:10;if(neu)c+=.5*Math.hypot(X+w/2-gx,0);if(c>=best||!frei(X,Y,w,h)||B.ruf&&!gehtRuf(F,B,nr,X,Y,w,h))continue;if(neu&&quert(X+w/2,Y+h,gx,gy,nr,F))c+=260;if(c<best){best=c;x=X;y=Y}}
   B.sx+=x-wx;B.sy+=y-wy;B.eng=best===1e9;      // Regel 6: die Ausweichstelle gilt weiter
  }else B.eng=false;
+ if(B.ruf&&B.eng){neu=true;B.a=0;B.engBis=F.t+300;B.sx=B.sy=B.vx=B.vy=null}
  // langer Zipfel und Platz da: langsam wieder heran
- if(!neu&&dt&&!still()){var zx=-B.w/2,zy=-B.h-LUECKE-3-(r>9?4:0),fx=B.sx-zx,fy=B.sy-zy,fl=Math.hypot(fx,fy);if(fl>55){var m=Math.min(fl-55,dt*.06),qx=klemm(px+B.sx-fx/fl*m-r,x0,x1),qy=klemm(py+B.sy-fy/fl*m-r,y0,y1);if(frei(qx,qy,w,h)){B.sx-=fx/fl*m;B.sy-=fy/fl*m;x=qx;y=qy}}}
+ if(!neu&&dt&&!still()){var zx=-B.w/2,zy=-B.h-LUECKE-3-(r>9?4:0),fx=B.sx-zx,fy=B.sy-zy,fl=Math.hypot(fx,fy);if(fl>55){var m=Math.min(fl-55,dt*.06),qx=klemm(px+B.sx-fx/fl*m-r,x0,x1),qy=klemm(py+B.sy-fy/fl*m-r,y0,y1);if(frei(qx,qy,w,h)&&(!B.ruf||gehtRuf(F,B,nr,qx,qy,w,h))){B.sx-=fx/fl*m;B.sy-=fy/fl*m;x=qx;y=qy}}}
  var vx=x-px,vy=y-py;if(!neu&&B.vx!=null&&B.a>.05&&Math.hypot(vx-B.vx,vy-B.vy)>26){var kx=Math.abs(F.kx-B.kx)+Math.abs(F.ky-B.ky)+Math.abs(F.kz-B.kz)*400;if(Math.hypot(vx-B.vx,vy-B.vy)>26+kx){B.a=0;B.hopp=140;M.spruenge++}}
  B.vx=vx;B.vy=vy;B.kx=F.kx;B.ky=F.ky;B.kz=F.kz;x+=r;y+=r;
  hinstellen(B,x,y);o=B.hr||(B.hr=[0,0,0,0]);o[0]=B.vx+px-SPALT;o[1]=B.vy+py-SPALT;o[2]=o[0]+w+2*SPALT;o[3]=o[1]+h+2*SPALT;
  zipfel(F,B)}
 // Ruck beim Schreien: nur der Kasten, der Zipfel bleibt am Kopf (Regel 7 und 1)
-function hinstellen(B,x,y){if(B.ton==='schrei'&&!still()&&B.teil===0&&B.t<300){var i=Math.floor(B.t/60);x+=[-5,5,-3,3,-1][i]||0;y+=[3,-4,-2,2,1][i]||0}var d=B.dpr;B.x=Math.round(x*d)/d;B.y=Math.round(y*d)/d}
+function hinstellen(B,x,y){if(B.ton==='schrei'&&!still()&&!B.starr&&B.teil===0&&B.t-(B.sofort?B.ersch:0)<300){var i=Math.floor((B.t-(B.sofort?B.ersch:0))/60);x+=[-5,5,-3,3,-1][i]||0;y+=[3,-4,-2,2,1][i]||0}var d=B.dpr;B.x=Math.round(x*d)/d;B.y=Math.round(y*d)/d}
 // kreuzt der Zipfel eine ältere Blase?
-function quert(ax,ay,bx,by,nr,F){for(var i=0;i<nr;i++){var o=F.L[i].hr;if(!o||F.L[i].aus)continue;for(var k=1;k<8;k++){var x=ax+(bx-ax)*k/8,y=ay+(by-ay)*k/8;if(x>o[0]&&x<o[2]&&y>o[1]&&y<o[3])return true}}return false}
+function quert(ax,ay,bx,by,nr,F){for(var i=0;i<nr;i++){var o=F.L[i].hr;if(!o||F.L[i].aus||unsichtbar(F.L[i]))continue;for(var k=1;k<8;k++){var x=ax+(bx-ax)*k/8,y=ay+(by-ay)*k/8;if(x>o[0]&&x<o[2]&&y>o[1]&&y<o[3])return true}}return false}
 // Regel 1: Spitze am Rand des Kopfs, dort, wo der Kasten steht; nur 3 Punkte Luft
 function zipfel(F,B){var K=F.K,z=F.kz,hx=sx(K,B.hx),hy=sy(K,B.hy),cy=hy+(B.kry==null?11*z:B.kry),rx=(B.krx==null?9*z:B.krx)+3,ry=(B.kry==null?11*z:B.kry)+3,q=ECK+9,wx,wy,s,un=cy-(B.y+B.h),ob=B.y-cy,li=B.x-hx,re=hx-(B.x+B.w),m=Math.max(un,ob,li,re);
  B.bogen=0;if(B.ohne){B.s=-1;B.rx=B.w/2;B.ry=B.h/2;B.zx=B.x+B.rx;B.zy=B.y+B.ry;return}
@@ -166,16 +189,17 @@ function zipfel(F,B){var K=F.K,z=F.kz,hx=sx(K,B.hx),hy=sy(K,B.hy),cy=hy+(B.kry==
 
 // ── Milchglas ──
 function glasFaellig(F,B){var g=B.gr;if(!B.glas)return true;var alt=F.t-g.t,x=F.K,l=sx(x,g.x),t=sy(x,g.y),r=sx(x,g.x+g.w),u=sy(x,g.y+g.h),e=B.rand>9?B.rand-6:3;
- if(l>Math.min(B.x-e,B.zx-3)||t>Math.min(B.y-e,B.zy-3)||r<Math.max(B.x+B.w+e,B.zx+3)||u<Math.max(B.y+B.h+e,B.zy+3))return alt>100;return F.t-F.bew>160&&alt>=500}
+ if(l>Math.min(B.x-e,B.zx-3)||t>Math.min(B.y-e,B.zy-3)||r<Math.max(B.x+B.w+e,B.zx+3)||u<Math.max(B.y+B.h+e,B.zy+3))return alt>(B.ruf?250:100);return !B.ruf&&F.t-F.bew>160&&alt>=500}
 function nichts(){}
 var GF=2.4,GV=2.2;
-function glasNeu(F,ts){var K=F.K,L4=F.L4,z=F.kz,m=F.t-F.bew<160?34:10,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,i,B,e,q;
- for(i=0;i<F.L.length;i++){B=F.L[i];if(!B.c||B.a<=0)continue;e=B.rand+m;q=B.gq||(B.gq=[0,0,0,0]);q[0]=Math.min(B.x-e,B.zx-12);q[1]=Math.min(B.y-e,B.zy-12);q[2]=Math.max(B.x+B.w+e,B.zx+12);q[3]=Math.max(B.y+B.h+e,B.zy+12);x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[2]);y1=Math.max(y1,q[3])}
+// nur = Zuruf (SPR3b): Rufer stehen weit auseinander, die Gegend aller wäre der halbe Markt. Jeder bekommt sein eigenes Stück, höchstens eines je Bild. Ein Ruf steht nur kurz: Sein Glas wird einmal gemalt und nur erneuert, wenn die Kamera es verlässt (höchstens viermal je Sekunde)
+function glasNeu(F,ts,nur){var K=F.K,L4=F.L4,z=F.kz,m=F.t-F.bew<160?34:10,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,i,B,e,q;
+ for(i=0;i<F.L.length;i++){B=F.L[i];if(!B.c||B.a<=0||nur&&B!==nur)continue;e=B.rand+m;q=B.gq||(B.gq=[0,0,0,0]);q[0]=Math.min(B.x-e,B.zx-12);q[1]=Math.min(B.y-e,B.zy-12);q[2]=Math.max(B.x+B.w+e,B.zx+12);q[3]=Math.max(B.y+B.h+e,B.zy+12);x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[2]);y1=Math.max(y1,q[3])}
  // Das Feld malt die Gegend aller Blasen noch einmal, einmal für alle und nur winzig. Aus der großen Leinwand kopieren wäre teurer: Der Browser müsste sie dafür jedes Mal fertig malen.
  GF=(x1-x0)*(y1-y0)>90000?3.2:2.4;var a=Math.ceil((x1-x0)/GF),b=Math.ceil((y1-y0)/GF),wx=(x0*K.dpr-K.ox)/K.s,wy=(y0*K.dpr-K.oy)/K.s,N=L4.nachtbild,n;if(!TMP)TMP=leinwand(170,120);if(TMP.width<a||TMP.height<b){TMP.width=Math.max(TMP.width,a);TMP.height=Math.max(TMP.height,b)}
  var g=TMP.getContext('2d');if(N){n=N(false);if(n)n=Object.assign({},n,{weich:true,schwenk:nichts});L4.nachtbild=function(){return n}}      // die Nacht nimmt, wie sie ist, ohne ihr Bild oder ihre Merker anzufassen
  try{L4.ausschnitt(g,{cam:{x:wx+a*GF/2/z,y:wy+b*GF/2/z,z:z/GF},bw:a,bh:b,dpr:1,t:ts/1000})}finally{if(N)L4.nachtbild=N}
- for(i=0;i<F.L.length;i++){B=F.L[i];if(!B.c||B.a<=0)continue;q=B.gq;var u=Math.floor((q[0]-x0)/GF),v=Math.floor((q[1]-y0)/GF),w=Math.min(a-u,Math.ceil((q[2]-q[0])/GF)+1),h=Math.min(b-v,Math.ceil((q[3]-q[1])/GF)+1),p=Math.ceil(w/GV),r=Math.ceil(h/GV);
+ for(i=0;i<F.L.length;i++){B=F.L[i];if(!B.c||B.a<=0||nur&&B!==nur)continue;q=B.gq;var u=Math.floor((q[0]-x0)/GF),v=Math.floor((q[1]-y0)/GF),w=Math.min(a-u,Math.ceil((q[2]-q[0])/GF)+1),h=Math.min(b-v,Math.ceil((q[3]-q[1])/GF)+1),p=Math.ceil(w/GV),r=Math.ceil(h/GV);
   if(!B.glas){B.glas=leinwand(p+6,r+4);B.gr={n:0}}else if(B.glas.width<p||B.glas.height<r){B.glas.width=p+12;B.glas.height=r+8}
   g=B.glas.getContext('2d');g.globalCompositeOperation='copy';g.imageSmoothingEnabled=true;g.drawImage(TMP,u,v,w,h,0,0,p,r);g.globalCompositeOperation='source-over';g.fillStyle=B.toenung||TOENUNG;g.fillRect(0,0,p,r);
   var o=B.gr;o.x=wx+u*GF/z;o.y=wy+v*GF/z;o.w=w*GF/z;o.h=h*GF/z;o.p=p;o.r=r;o.t=F.t;o.n++;o.mu=g.createPattern(B.glas,'no-repeat')}
@@ -193,11 +217,11 @@ function zacken(g,B,tx,ty,v){var s0=B.s,N=Math.max(18,Math.min(26,Math.round((B.
  g.beginPath();for(i=0;i<N*2;i++){var x=i===b?tx:P[i*2],y=i===b?ty:P[i*2+1];if(i)g.lineTo(x,y);else g.moveTo(x,y)}g.closePath()}
 
 // ── Eine Blase malen: nur, wenn sich etwas geändert hat; sonst wird höchstens geschoben ──
-function male(F,B){var d=B.dpr,T=B.T,c=B.c,ruhig=still(),tx=B.zx-B.x,ty=B.zy-B.y,r=B.rand+4,l=Math.floor(Math.min(-r,tx-6)/8)*8,o=Math.floor(Math.min(-r,ty-6)/8)*8,re=Math.ceil(Math.max(B.w+r,tx+6)/8)*8,u=Math.ceil(Math.max(B.h+r,ty+6)/8)*8;
+function male(F,B){var d=B.dpr,T=B.T,c=B.c,ruhig=still()||B.starr,tx=B.zx-B.x,ty=B.zy-B.y,r=B.rand+4,l=Math.floor(Math.min(-r,tx-6)/8)*8,o=Math.floor(Math.min(-r,ty-6)/8)*8,re=Math.ceil(Math.max(B.w+r,tx+6)/8)*8,u=Math.ceil(Math.max(B.h+r,ty+6)/8)*8;
  // Leinwand wächst in Stufen mit dem Zipfel, schrumpft erst, wenn viel Luft ist
  var M0=B.m;if(!M0||l<M0[0]||o<M0[1]||re>M0[2]||u>M0[3]||(re-l)*(u-o)<.72*(M0[2]-M0[0])*(M0[3]-M0[1])){B.m=M0=[l,o,re,u];c.width=(re-l)*d;c.height=(u-o)*d;c.style.width=re-l+'px';c.style.height=u-o+'px';B.g=c.getContext('2d');B.frisch=true}
  var pos='translate('+(B.x+M0[0])+'px,'+(B.y+M0[1])+'px)';if(pos!==B.pos){B.pos=pos;c.style.transform=pos}var a=Math.round(B.a*50)/50;if(a!==B.av){B.av=a;c.style.opacity=a}
- var tief=B.voll?B.t-B.ersch:0,wild=T.fps&&!ruhig&&B.rang<GEISTER,ph=wild?Math.floor(F.t/1000*(B.ton==='schrei'&&tief>RUHE_NACH?7:T.fps)):0,z=B.ton==='schrei'&&wild&&tief<RUHE_NACH?Math.floor(F.t/90)%3:0,sink=B.ton==='sterbend'&&!ruhig&&tief>500?Math.floor((tief-500)/33):0;
+ var tief=B.voll?B.t-B.ersch:0,wild=T.fps&&!ruhig,ph=wild?Math.floor(F.t/1000*(B.ton==='schrei'&&tief>RUHE_NACH?7:T.fps)):0,z=B.ton==='schrei'&&wild&&tief<RUHE_NACH?Math.floor(F.t/90)%3:0,sink=B.ton==='sterbend'&&!ruhig&&tief>500?Math.floor((tief-500)/33):0;
  if(sink>130)sink=130;var laeuft=!B.voll&&!ruhig?B.t:-1;if(laeuft>=0){var n=0,imSchlag=false;for(var i=0;i<B.L.length;i++)if(B.L[i].t<=B.t){n++;if(B.t-B.L[i].t<T.sd)imSchlag=true}if(!imSchlag)laeuft=-2-n}
  // das Glas liegt fest in der Welt: verschiebt es sich gegen den Kasten, muss neu gemalt werden
  var K=F.K,G=B.gr,gx=0,gy=0,gw=0,gh=0;if(B.glas){gx=sx(K,G.x)-B.x;gy=sy(K,G.y)-B.y;gw=G.w*F.kz;gh=G.h*F.kz}
@@ -227,16 +251,19 @@ function schreibe(F,B,g,ruhig,wild,ph,tief,sink){var T=B.T,d=B.dpr,A=B.blatt,L=B
   else{var ux=s*Math.cos(w),uy=s*Math.sin(w),mx=ox+(c.mx+(c.x+c.b/2-c.mx)*s+dx)*d,my=oy+(c.my+(c.y+c.gr/2-c.my)*s+dy)*d;gerade=false;g.setTransform(ux,uy,-uy,ux,mx,my);g.drawImage(A,q.x,q.y,q.w,q.h,-(c.b/2+3)*d,-(c.gr/2+3)*d,q.w,q.h)}
   if(al!==1)g.globalAlpha=1}}
 
+// Zurufe: Die Szenen rechnen mit ms für den ganzen Satz. Er erscheint darin entsprechend schneller; reicht die Zeit zum Lesen nicht, bleibt der letzte Teil länger, bis die Szene ihn wegnimmt
+function rufZeit(W,ton,ms){var l=lesezeit(W),ges=ms>0?+ms:l*1.4,s=W.length<=KURZ,e=s?0:erscheinen(W.map(function(x){return{s:x.s}}),ton),m=ges*(ton==='singen'?.7:.35),f=e>m?m/e:1;e*=f;return{sofort:s,eil:f,ersch:e,lese:Math.max(300,ges-e),mehr:ton==='singen'||!(ms>0)?0:Math.max(0,l-(ges-e))}}
+
 // ── Schnittstelle ──
 var API=root.L4BLASE={TON:Object.keys(TON),mess:M,marke:false,
  hindernis:'#vbMenuKnopf,#vbLudusKnopf:not([hidden]),#vbMenu:not([hidden]),#vbKarte:not([hidden]),.l4rahmen>.l4karte:not([hidden]),.lb2karte:not([hidden])',
  sag:function(wer,text,o){o=o||{};var U=root.L4U,wo=o.wo&&o.wo._cv?o.wo:U&&U.offen&&U.offen()&&U.instanz()||root.L4,F=feld(wo);if(!F||!text||wer==null)return null;var ziel=o.host||F.cv.parentNode;if(F.el.parentNode!==ziel||o.host&&o.vor&&F.el.nextSibling!==o.vor)ziel.insertBefore(F.el,o.host?o.vor||null:F.cv.nextSibling);
   for(var i=0;i<F.L.length;i++)if(F.L[i].wer===wer&&!F.L[i].aus)F.L[i].zu();      // wer neu ansetzt, bricht seinen alten Satz ab
-  var tn=tonVon(String(text),o.ton),W=woerter(text,tn.w,tn.t),B={nr:++NR,wer:wer,ton:tn.t,T:TON[tn.t],woerter:W,zeichen:zeichen(W),ms:o.ms,msGes:o.ms>0?+o.ms:lesezeit(W),breit:o.breit,name:o.name||'',platz:o.platz||null,fest:!!o.fest,seitlich:o.seitlich||0,toenung:o.toenung||'',teil:0,a:0,t:0,rang:9,text:String(text).replace(/\*/g,'')};if(!W.length)return null;
+  var tn=tonVon(String(text),o.ton),W=woerter(text,tn.w,tn.t),R=o.ruf?rufZeit(W,tn.t,o.ms):null,B={nr:++NR,wer:wer,ton:tn.t,T:TON[tn.t],woerter:W,zeichen:zeichen(W),ms:o.ms,msGes:R?R.lese:o.ms>0?+o.ms:lesezeit(W),ruf:!!R,eil:R?R.eil:1,mehr:R?R.mehr:0,sofort:!!R&&R.sofort,engBis:0,stumm:!!o.stumm,breit:o.breit||(R?RUFBREIT:0),name:o.name||'',platz:o.platz||null,fest:!!o.fest,seitlich:o.seitlich||0,toenung:o.toenung||'',teil:0,a:0,t:0,text:String(text).replace(/\*/g,'')};if(!W.length)return null;
   B.zu=function(){B.aus=true;if(!B.c)B.a=0};
-  var h={get dauer(){return o.ms===0?Infinity:Math.round((still()?0:erscheinen(W.map(function(x){return{s:x.s}}),tn.t))+B.msGes)},get lebt(){return !B.tot&&!B.aus},zu:B.zu,
+  var h={get dauer(){return o.ms===0?Infinity:R?Math.round((still()?0:R.ersch)+R.lese+R.mehr):Math.round((still()?0:erscheinen(W.map(function(x){return{s:x.s}}),tn.t))+B.msGes)},get lebt(){return !B.tot&&!B.aus},zu:B.zu,welt:function(){var K=F.K,r=B.hr;if(!K||!r||B.tot||B.aus||unsichtbar(B))return null;return{x:(r[0]*K.dpr-K.ox)/K.s,y:(r[1]*K.dpr-K.oy)/K.s,w:(r[2]-r[0])*K.dpr/K.s,h:(r[3]-r[1])*K.dpr/K.s}},
    fertig:function(){if(B.tot||B.aus)return false;if(!B.c){if(B.sofort)return false;B.sofort=true;return true}if(!B.voll){B.voll=true;B.t=B.ersch;return true}if(B.teil<B.teile.length-1){B.teil++;stelle(B);B.neuTeil=true;return true}return false}};
-  F.L.push(B);M.blasen=F.L.length;if(!o.stumm)F.ruf.textContent=B.text;if(!F.raf&&!F.uhr)lauf(F);if(wo.neuZeichnen)wo.neuZeichnen();return h},
+  F.L.push(B);M.blasen=F.L.length;if(!o.stumm&&!R)F.ruf.textContent=B.text;if(!F.raf&&!F.uhr)lauf(F);if(wo.neuZeichnen)wo.neuZeichnen();return h},
  mass:function(text,o){o=o||{};var tn=tonVon(String(text),o.ton),T=TON[tn.t],W=woerter(text,tn.w,tn.t),max=breiteMax(o.cw||390,tn.t,o.breit),P=teile(W,T,max),g=groessen(P,T,max,o.name);
   return{w:g.w,h:g.h,rand:T.rand||2,ton:tn.t,teile:P.length,dauer:Math.round((still()?0:P.reduce(function(s,L){return s+erscheinen(L.map(function(x){return{s:x.s}}),tn.t)},0))+lesezeit(W))}},
  bereit:function(){return schrift()},
@@ -244,7 +271,8 @@ var API=root.L4BLASE={TON:Object.keys(TON),mess:M,marke:false,
  // Calm speech: Text steht sofort still (auch bei „Bewegung reduzieren“ im Gerät); Schalter im Menü ☰ unten
  ruhig:function(an){if(an!==undefined){STILL=!!an;try{root.localStorage.setItem('at3-calm-speech',an?'1':'0')}catch(e){}}return still()},
  speicher:function(){var b=0,z=function(c){if(c)b+=c.width*c.height*4};z(TMP);FELDER.forEach(function(F){F.L.forEach(function(B){z(B.c);z(B.blatt);z(B.glas);z(B.nb)})});return b},
- lage:function(){var a=[];FELDER.forEach(function(F){F.L.forEach(function(B){if(B.c)a.push({nr:B.nr,ton:B.ton,text:B.text,x:B.x,y:B.y,w:B.w,h:B.h,rand:B.rand,a:B.a,aus:!!B.aus,voll:B.voll,teil:B.teil,teile:B.teile.length,zeilen:B.zeilen,zx:B.zx,zy:B.zy,seite:B.s,eng:!!B.eng,gesicht:gesicht(F,B),kasten:B.hr&&B.hr.slice(),buch:B.b.map(function(c){return c.x|0}).join()+';'+B.b.map(function(c){return c.y|0}).join()})})});return a}};
+ lage:function(){var a=[];FELDER.forEach(function(F){F.L.forEach(function(B){if(B.c)a.push({nr:B.nr,m:B.m&&[-B.m[0],-B.m[1]],ton:B.ton,text:B.text,x:B.x,y:B.y,w:B.w,h:B.h,rand:B.rand,a:B.a,aus:!!B.aus,ruf:B.ruf,rege:rege(B),starr:!!B.starr,voll:B.voll,teil:B.teil,teile:B.teile.length,zeilen:B.zeilen,zx:B.zx,zy:B.zy,seite:B.s,eng:!!B.eng,gesicht:gesicht(F,B),kasten:B.hr&&B.hr.slice(),buch:B.b.map(function(c){return c.x|0}).join()+';'+B.b.map(function(c){return c.y|0}).join()})})});return a}};
+API.lage.von=function(c){for(var i=0;i<FELDER.length;i++)for(var j=0;j<FELDER[i].L.length;j++)if(FELDER[i].L[j].c===c)return FELDER[i].L[j].nr;return 0};      // für Tests: welche Blase zeigt diese Leinwand?
 // SPR3a: Schalter „Calm speech“ im Menü ☰ (vollbild.js), gemerkt im Browser wie die Stimme
 (function(){var k=/[?&]spr3a=0(?![0-9])/.test(root.location.search)?null:D.querySelector('#vbMenu .vbKnoepfe');if(!k)return;var b=D.createElement('button');b.id='sprRuhe';b.type='button';b.className='knopf klein';
  function t(){b.textContent='Calm speech: '+(STILL?'on':'off');b.setAttribute('aria-pressed',STILL?'true':'false')}b.onclick=function(){API.ruhig(!STILL);t()};t();k.appendChild(b)})();

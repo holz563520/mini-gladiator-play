@@ -80,7 +80,7 @@ function mund(v){AUSSEN=MT=jetzt();MUND=Math.max(0,Math.min(1,+v||0))}
 function schlag(){var t=jetzt(),a=t-ST;AUSSEN=t;if(a>220&&a<1600)SA=a;ST=t;SZ++;if(Z.n==='singen'&&SZ%4===1)STOSS=Math.max(STOSS,.2)}      // nur auf die Eins, dazwischen ruht die Kette (BG9: spart die Hälfte)
 function wo(){return{x:ORT.x,y:ORT.y+(GAST?GAST.m[8]:-40)-7}}
 function blase(s,ms,o){AUSSEN=jetzt();if(!L4.zeige)return false;if(!s||!GAST){SPRICHT=-1e9;return L4.zeige(wo(),null)}return sage(s,ms||3000,o)}
-function sage(s,ms,o){SPRICHT=jetzt()+ms*.8;return L4.zeige(wo(),s,{ms:ms,breit:o&&o.breit||128,bei:o&&o.bei||.5})}
+function sage(s,ms,o){SPRICHT=jetzt()+ms*.8;return L4.zeige(wo(),s,{ms:ms,breit:o&&o.breit||128,bei:o&&o.bei||.5,ton:o&&o.ton})}
 function reihum(L){return L[NR++%L.length]}
 // Antippen: ein Satz über den Pfosten aus bossrede.js, mit den Tatsachen aus dem Kerkerbuch. BG9 ersetzt das durch die Karte
 var REDE=null;
