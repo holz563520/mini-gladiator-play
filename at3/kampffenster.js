@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='e5d6d8bb';
+var BUILD='9b65e7bc';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -108,6 +108,7 @@ var BUILD='e5d6d8bb';
   if(n==='koennen-spiel'&&FS(3)&&FS(5)&&FS(6)){const h=document.createElement('script');h.async=false;h.src='../natur/faust-haken.js?v='+V;h.onerror=()=>console.warn('FS6');document.body.appendChild(h);}/* FS6: Haken und Schwinger */
   if(n==='koennen-spiel'&&FS(3)&&FS(5)&&FS(10)){const h=document.createElement('script');h.async=false;h.src='../natur/faust.js?v='+V;h.onerror=()=>console.warn('FS10');document.body.appendChild(h);}/* FS10: Abstand im Bild, fehlende Arme, mehrere gegen einen */
   if(n==='koennen-spiel'&&FS(3)&&FS(4)&&FS(34)){const h=document.createElement('script');h.async=false;h.src='../natur/haltung.js?v='+V;h.onerror=()=>console.warn('FS34');document.body.appendChild(h);}/* FS34: selbstsicher und ängstlich */
+  if(n==='koennen-spiel'&&FS(3)&&FS(31)){const h=document.createElement('script');h.async=false;h.src='../natur/treffer.js?v='+V;h.onerror=()=>console.warn('FS31');document.body.appendChild(h);}/* FS31: getroffen von Waffen; nach faust-treffer.js, es hängt sich an dessen Zucken */
   if(n==='koennen-spiel'){const h=document.createElement('script');h.async=false;h.src='kampfansturm.js?v='+V;document.body.appendChild(h);}/* Ansturm: Waffe schwingt nach hinten, Gebrüll; ?ansturm=0 */
   if(n==='koennen-spiel'&&!/[?&]ankunft=0(?![0-9])/.test(location.search)){const h=document.createElement('script');h.async=false;h.src='kampfankunft.js?v='+V;document.body.appendChild(h);}/* Schlag bei der Ankunft; ?ankunft=0 */}));
 

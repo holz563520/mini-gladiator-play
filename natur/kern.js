@@ -75,7 +75,7 @@ const ohne=id=>{zuege.delete(id);ordnen()};
 // ══════ Treffer mitlesen: nur merken, nie eingreifen ══════
 const TREFFER=new WeakMap();let trefferNr=0;
 {const R=M.combatResponses,merke=(b,e)=>{if(!b||typeof b!=='object'||!reihe.length)return;let L=TREFFER.get(b);if(!L)TREFFER.set(b,L=[]);e.t=M.s.battle?.time||0;e.nr=++trefferNr;L.push(e);if(L.length>6)L.shift()};
- if(R){const i0=R.impact,b0=R.block;if(i0)R.impact=function(a,b,dmg,proj,w,part){const r=i0.apply(this,arguments);try{merke(b,{von:a,stelle:part||'chest',schaden:dmg||0,fern:!!proj,art:a&&a.swingKind,geblockt:false})}catch(e){}return r};
+ if(R){const i0=R.impact,b0=R.block;if(i0)R.impact=function(a,b,dmg,proj,w,part){const r=i0.apply(this,arguments);try{merke(b,{von:a,stelle:part||'chest',schaden:dmg||0,fern:!!proj,art:a&&a.swingKind,geblockt:false,waffe:w&&w.id/* FS31 */})}catch(e){}return r};
   if(b0)R.block=function(a,b,proj,w){const r=b0.apply(this,arguments);try{merke(b,{von:a,stelle:null,schaden:0,fern:!!proj,art:a&&a.swingKind,geblockt:true})}catch(e){}return r}}}
 
 // ══════ Zustand je Kämpfer ══════
@@ -170,6 +170,8 @@ function gleite(m,w,L,g){const ux=Math.cos(w),uy=Math.sin(w),qx=m.x-L.x,qy=m.y-L
 // FS20: Beugung des Ellbogens, 1 wie bisher (Hand vorn: nach unten), −1 andersherum, dazwischen zeigt er zum Betrachter. Nur für Bewegungen mit ellbogen:true
 function bug(x,y){const w=Math.atan2(y,x)*57.3;return w<-140||w>172?-1:w<-65?1-2*sanft((-65-w)/75):w>125?1-2*sanft((w-125)/47):1}
 Bild.prototype.beuge=function(side,r,z){const b=this.nun.bug[side];if(!this.ellbogen&&b>.985)return null;const dx=z.x-r.x,dy=z.y-r.y,d=Math.hypot(dx,dy)||1,q=Math.sqrt(Math.max(0,196-d*d/4))*b;return{x:(r.x+z.x)/2-dy/d*q,y:(r.y+z.y)/2+dx/d*q}};
+// FS31: beim Griff an die Wunde entscheidet der wirklich gemalte Ellbogen, ob der Unterarm vor dem Körper liegen darf
+Bild.prototype.ell=function(r,z){return this.nun.zug==='waffen-treffer'&&this.nun.vorn&&this.beuge('l',r,z)||undefined};
 function gelenk(r,z,l,b){const dx=z.x-r.x,dy=z.y-r.y,d=Math.hypot(dx,dy);if(d>=l*2-.2)return{x:(r.x+z.x)/2,y:(r.y+z.y)/2};const a=Math.atan2(dy,dx),q=Math.acos(kl(d/(2*l),-1,1));return{x:r.x+Math.cos(a+q*b)*l,y:r.y+Math.sin(a+q*b)*l}}
 
 // ══════ Wann bleibt das heutige Bild? ══════
@@ -232,7 +234,7 @@ function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)
  S.zug=D?D.id:null;if(!D)S.key=null;
  // FS34: Färbung aus der Selbstsicherheit (haltung.js)
  let A=null;if(N.kern.ausdruck&&(!lauf||a.moveSpeed<50)&&(D?D.ausdruck!==false:!sperre))try{A=N.kern.ausdruck(z);if(A&&lauf){/* FS16: im neuen Gehen gehören Arme, Beine und das Pendeln dem Lauf, nur Rumpf, Schultern und Kopf färben sich */A.arme=null;A.t[0]*=.2}}catch(e){aus.ausdruck=e;N.kern.ausdruck=null;console.error('FS34 abgeschaltet:',e)}
- /* FS24: ein Schlag mit Keule, Streitkolben oder Hammer drückt ihn zusammen */if(N.wucht&&sperre!=='fest'&&!lauf)try{A=N.wucht.stauch(a,A)}catch(e){aus.stauch=e;N.wucht.stauch=(a,A)=>A;console.error('FS24 Stauchen abgeschaltet:',e)}
+ /* FS24: ein Schlag mit Keule, Streitkolben oder Hammer drückt ihn zusammen */if(N.wucht&&sperre!=='fest'&&!lauf&&!(D&&D.id==='waffen-treffer')/* FS31: die eigene Antwort staucht schon */)try{A=N.wucht.stauch(a,A)}catch(e){aus.stauch=e;N.wucht.stauch=(a,A)=>A;console.error('FS24 Stauchen abgeschaltet:',e)}
  /* FS17 (at3/kampflauf/schritt.js): Gewicht, Laufrichtung und Antäuschen färben die Grundhaltung */const KS17=window.AT3LAUF&&AT3LAUF.kampfschritt,W17=KS17&&KS17.an&&P?KS17:null;if(D&&P&&N.schild&&z.fs27a&&!li&&(D.rang||0)<24&&!/^schild-/.test(D.id))P=P0=N.schild.trage(z,P0,D.rang||0);/* FS27 */if(W17&&(D.rang||0)<=0)P=P0=W17.haltung(z,P0,V.tr);
  if(A&&P)P=P0=koerper(P0,A);if(P&&D.platz!==false){/* FS8: fällt der Gegner um oder wechselt das Ziel, springt der Abstand; der Körper braucht dafür einen Augenblick */const e=sanft((PLATZ[1]-z.abstand)/(PLATZ[1]-PLATZ[0])),h=V.gut&&V.zug?7*(t-V.t):9;S.eng=kl(e,V.eng-h,V.eng+h);P=enger(P,S.eng)}
  {const d=V.gut?1-Math.exp(-24*(t-V.t)):1;S.um+=(Math.max(A?A.um:0,P&&P.um||0/* FS8 */)-S.um)*(P&&P.um?1-Math.exp(-48*(V.gut?t-V.t:1)):d);S.sch+=((A?A.sch:0)-S.sch)*d;if(S.um<.002)S.um=0;if(Math.abs(S.sch)<.01)S.sch=0;/* Kopf wenden: erst schmal, dann nach hinten */B.um=S.um?(S.um<.5?1-S.um*1.1:-.45-(S.um-.5)*1.1):1}
