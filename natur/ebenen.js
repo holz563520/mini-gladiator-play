@@ -162,6 +162,7 @@ function wunsch(A,p,B,q){const a=info(A),b=info(B),d=B.ding||A.ding?A.y-B.y:(A.y
  if(a.liegt!==b.liegt)return a.liegt?-1:1;
  if(a.liegt||A.back||B.back)return Math.sign(y);
  const gegner=a.gegen===B.a.id||b.gegen===A.a.id;if(!gegner||Math.abs(d)>NAH*2)return Math.sign(y);   // Teil für Teil nur zwischen Gegnern, wer nur danebensteht, liegt nach seiner Tiefe im Feld
+ /* FS27: Beim Schildstoß liegt der Schild am hinteren Arm vor dem Leib des Gegners, aber wie sonst auch hinter dessen vorderem Arm */if(M.natur.schild){if(p==='armF'&&q==='armN'&&A.a.shieldBashTimer>0)return-1;if(q==='armF'&&p==='armN'&&B.a.shieldBashTimer>0)return 1}
  const sp=a.schlag===p,sq=b.schlag===q,hp=!!HAND[p]||sp,hq=!!HAND[q]||sq/* FS6: beide ja oder nein, sonst galten hinterer Schlagarm und vorderer Arm als ungleich und jeder wollte oben liegen */;
  /* FS9: Landet die hintere Faust auf dem deckenden Arm des Gegners, liegt alles, was beim Schläger noch weiter vorn ist, auch über diesem Arm. Sonst steckte die Faust dahinter */
  const frei=(I,J)=>!(J.stoss&&J.dran>=I.dran)/* FS6: außer dieser Arm trifft selbst gerade */;if(a.stoss&&a.gegen===B.a.id&&a.schlag==='armF'&&a.zielArm===q&&KOPF[p]&&(!sq||frei(a,b)))return 1;if(b.stoss&&b.gegen===A.a.id&&b.schlag==='armF'&&b.zielArm===p&&KOPF[q]&&(!sp||frei(b,a)))return-1;

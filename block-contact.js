@@ -232,7 +232,7 @@ function shieldAim(a,st,c,root,tipL,toL0,toW0,nat){const Fw=wldOf(a,c,toL0,toW0)
 
 // ---------------------------------------------------------------- 5. Pose (arena.js drawGladiator, vor limitArm)
 let lastBattle=null;
-/* KS-Schild: hat diese Figur gerade einen geplanten Block? (arena.js rechnet dann die bisherige Schild-Ruhelage mit) */BC.planned=a=>plans.has(a.id);
+/* KS-Schild: hat diese Figur gerade einen geplanten Block? (arena.js rechnet dann die bisherige Schild-Ruhelage mit) */BC.planned=a=>plans.has(a.id);/* FS27 (natur/schild.js) */BC.planVon=a=>plans.get(a.id)||null;BC.schlagVon=a=>strikes.get(a.id)||null;
 BC.pose=(a,main,off,angle,c)=>{
  if(!BC.active||!S.battle)return null;
  if(S.battle!==lastBattle){lastBattle=S.battle;plans.clear();strikes.clear();binds.clear();drawn.clear();flags.clear();flicks.clear();}
@@ -275,7 +275,7 @@ BC.pose=(a,main,off,angle,c)=>{
      let O0=off;if(c.offOld){const h=t<=pl.tc?sm((t-pl.t0)/Math.max(.05,pl.tc-pl.t0)):1-sm((t-pl.tc)/.35);O0={x:off.x+(c.offOld.x-off.x)*h,y:off.y+(c.offOld.y-off.y)*h};}
      out={main,off:{x:lerp(O0.x,C.x,g),y:lerp(O0.y,C.y,g)},angle};
      /* Könnensstufen KS6 (nur Könnensstufen-Editor, koennen-stufen.js): Weg, Schildlage, Waffenhand je Stufe; im Kontakt genau wie hier */
-     const KSm=M.skillMoves;if(KSm?.active&&KSm.shieldPose){const o2=KSm.shieldPose(a,w,{pl,GL,Ct:Cc,base:out,main,off:O0/* KS-Schild */,angle,t,t0:pl.t0,tc:pl.tc,delay,tip:tipL,done:pl.done,res:pl.res,dL:{x:dx*fs,y:dy},root:c.shoulders?.l||{x:-4,y:-56},mroot:root,busy:a.wind>0||a.swing>0,sid:pl.sid,sitem:pl.sitem});if(o2)out=o2;}
+     const KSm=M.skillMoves;if(KSm?.active&&KSm.shieldPose&&!M.natur?.kern?.von(a)?.SH/* FS27: dann führt natur/schild.js den Schild */){const o2=KSm.shieldPose(a,w,{pl,GL,Ct:Cc,base:out,main,off:O0/* KS-Schild */,angle,t,t0:pl.t0,tc:pl.tc,delay,tip:tipL,done:pl.done,res:pl.res,dL:{x:dx*fs,y:dy},root:c.shoulders?.l||{x:-4,y:-56},mroot:root,busy:a.wind>0||a.swing>0,sid:pl.sid,sitem:pl.sitem});if(o2)out=o2;}
      /* KS6b (Thomas 14.12.): der Schild steht dort, wo arena.js ihn zeichnet (Armlänge 27 um die hintere Schulter) – diese Lage merken, die Klinge des Angreifers endet an ihrem Rand */
      {const sl=c.shoulders?.l||{x:-4,y:-56},o=out.off,ex=o.x-sl.x,ey=o.y-sl.y,ed=Math.hypot(ex,ey);if(ed>27)out={...out,off:{x:sl.x+ex/ed*27,y:sl.y+ey/ed*27}};
       const Fw=wldOf(a,c,toL,toW),Fs=scrOf(c);pl.S=Fw.toW(out.off);pl.Sg=g;pl.Sf={ch:chestOf(c),w:{...Fw,S:pl.S},s:Fs?{...Fs,S:Fs.toW(out.off)}:null};}}
@@ -305,7 +305,7 @@ BC.pose=(a,main,off,angle,c)=>{
     if(o==='broken'){const kb=sm(tau/.18);H={x:tg.H.x+ux*6*kb,y:tg.H.y+uy*6*kb};}}
    if(st.shield){a._aimK=0;/* das genaue Zielen auf den Körper (Gangarten, arena.js) gilt beim Schildblock nicht */
 }
-   out={main:{x:lerp(main.x,H.x,k),y:lerp(main.y,H.y,k)},off,angle:lerpA(angle,aim,k)};}}
+   st.Z={x:H.x,y:H.y,w:aim,t};/* FS27: Lage der Klinge am Schildrand, gelesen von natur/kern.js */out={main:{x:lerp(main.x,H.x,k),y:lerp(main.y,H.y,k)},off,angle:lerpA(angle,aim,k)};}}
  // gezeichnete Waffenlage merken (für Richtung der Deckung des Gegners)
  const fm=out?out.main:main,fa=out?out.angle:angle;drawn.set(a.id,{hand:toW(fm),dir:{x:Math.cos(fa)*fs,y:Math.sin(fa)},t});
  return out;};
