@@ -70,6 +70,7 @@ function blendeAn(a,fertig){var nr=++bNr,k=karte(),z0=k?k.mess.zeichnen:0,t0=per
  bUhr=setTimeout(function(){if(nr!==bNr)return;fertig();warten()},ruhig||blende.dataset.voll?0:BLENDE_EIN);
  function warten(){if(nr!==bNr)return;blende.dataset.voll='1';var t=performance.now()-t0,k=karte(),m=k&&k.mess,ms=a==='welt'&&mission();M0=M0||ms;
   if(ms&&t>400){var w=$('weltInfo');blende.textContent=w?w.textContent:''}
+  var kat=a==='welt'&&window.AT3SPIEL_KATALOG===false;if(kat&&t<MISSION_MAX){bUhr=setTimeout(warten,60);return}      // Spielstart schneller: Bäume und Karren sind unterwegs
   var steht=a!=='welt'||m&&m.zeichnen>z0+1&&m.sichtbar>0&&!m.ersatz&&!m.rand;
   if(ms?t<MISSION_MAX:!steht&&t<(M0?MISSION_MAX:BLENDE_MAX)){if(k&&a==='welt')k.plan();if(!ms&&M0){M0=false;t0=performance.now()-BLENDE_MAX/2;z0=m?m.zeichnen:0}bUhr=setTimeout(warten,60);return}
   VB.blendeMs=Math.round(t);blende.classList.remove('an');delete blende.dataset.voll;VB.blende=false}}
@@ -98,7 +99,7 @@ function vb2Start(){
   }).observe(main,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  // Nach einer Mission das Blatt mit dem Ergebnis zeigen; Vorzeichnen der Karte, solange der Ludus offen ist
  var alteM=null;setInterval(function(){var S=window.AT3SPIEL,m=S&&S.mission;if(m&&m!==alteM&&m.phase!=='sucht'){alteM=m;if(VB.ansicht==='welt')blattZeige(true)}
-  if(VB.vorFertig||d.hidden||window.AT3ANKUNFT&&AT3ANKUNFT.beschaeftigt()/* VB6: erst Film und Ludus */||VB.ansicht!=='ludus'||!ludus())return;var k=karte();if(!k||!k.plan)return;if(k.mess.bereit||k.mess.fertig){VB.vorFertig=true;return}vorlauf=true;k.plan()},250)}
+  if(VB.vorFertig||d.hidden||window.AT3SPIEL_KATALOG===false||window.L4&&L4.eile&&L4.eile()/* erst das Spielfeld */||window.AT3ANKUNFT&&AT3ANKUNFT.beschaeftigt()/* VB6: erst Film und Ludus */||VB.ansicht!=='ludus'||!ludus())return;var k=karte();if(!k||!k.plan)return;if(k.mess.bereit||k.mess.fertig){VB.vorFertig=true;return}vorlauf=true;k.plan()},250)}
 function zeige(a){gewollt=a==='welt'?'welt':'ludus';if(gewollt==='ludus'){var l=ludus();if(l&&l.style.display==='none')return anwenden()}if(V2)wechsel(wirklich());else anwenden()}
 VB.zeige=zeige;
 heim.onclick=function(){zeige('ludus')};

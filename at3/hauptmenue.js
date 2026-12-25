@@ -14,7 +14,7 @@
 // Gemerkt im Browser (localStorage at3.menue, erst wenn man etwas ändert): Lautstärke, Untertitel, Bild. Nichts im Spielstand.
 // Notausschalter ?hm=0 (Startbild wie bisher), auch ?vb=0 und ?ludus4=0. ?hm=still erzwingt das Standbild, ?hm=live das Spielfeld. Testbrowser (navigator.webdriver) bekommen das alte Startbild, außer mit ?hm=1, still oder live.
 (function(root){'use strict';
-var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='0f070526',ORDNER='hauptmenue/';
+var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='2794fc2a',ORDNER='hauptmenue/';
 if(HM==='0'||/[?&](vb|ludus4)=0(?![0-9])/.test(Q)||/[?&]nosave\b/.test(Q)||(root.navigator.webdriver&&!/^(1|still|live)$/.test(HM)))return;
 var LIEDER=[{id:'salutem',titel:'Ad nostram salutem',T:'leier'},{id:'canis',titel:'Canis Cantor',T:'leier',hund:true,nacht:true},{id:'famous',titel:"He Said He'd Make Us Famous",T:'leier'},{id:'panis',titel:'Panis nullus',T:'drehleier'},{id:'master',titel:'Be a Better Master',T:'leier'}];
 var NAME={T:'Tullius',G:'Gluttonius',D:'Dormius'},PAUSE=7,RUNDEN=3,FAHRT=1700,ROEM=['I','II','III'];
@@ -58,7 +58,7 @@ function posterLage(){var n=root.innerWidth<=600&&root.innerHeight>root.innerWid
 // ── Feld übernehmen, sobald spiel.js es gestartet hat ──
 var ort='pfahl',L4=null,KAM0=null,fahrt=null,zu=false,blasen=null,LIVE=false,bereitT=0,ENDE=false;
 function feldDa(){return root.L4&&root.L4.laeuft&&root.L4.start&&D.getElementById('l4Cv')&&root.L4BARDE&&root.L4BARDE.mess.bereit&&root.L4BARDETRIO&&root.L4BARDETRIO.mess.bereit}
-function uebernimm(){L4=root.L4;KAM0=L4.kamera();licht();var z=L4.zeige;if(z){blasen=L4.zeige=function(w,s,o){return zu&&s&&!(o&&/^(spucken|meckerer)$/.test(o.hm3))?true:z.call(this,w,s,o)};zu=true;z.call(L4,null)}
+function uebernimm(){L4=root.L4;if(ton&&ton.preload==='none')ton.preload='auto';KAM0=L4.kamera();licht();var z=L4.zeige;if(z){blasen=L4.zeige=function(w,s,o){return zu&&s&&!(o&&/^(spucken|meckerer)$/.test(o.hm3))?true:z.call(this,w,s,o)};zu=true;z.call(L4,null)}
  if(still){L4.ruhe(true);return}
  L4.kamera(blick('pfahl'));instrumente(true);lebenHolen()}
 // HM6c: Fahrt unter die Erde. Geladen, kurz bevor sie an der Reihe ist; ein langsames Gerät bleibt oben
@@ -110,7 +110,8 @@ function licht(){var h=STUNDE,G=root.L4GEB,t=farbe(h);TIEF=Math.min(1,t[3]/.66);
 function zeitAus(k){var z=null,h;(k||[]).forEach(function(q){if(q&&q.tick>=0&&(!ST||q.schema===ST.schema)&&(!z||(q.zeit||0)>(z.zeit||0)))z=q});h=FEST==='0'?12:FEST!=null?FEST%24:z?Math.floor((z.tick%12000)/50)/10:12;if(h!==STUNDE){STUNDE=h;licht()}}
 function nachtLage(){var f=flaeche('pfahl');nachtE.style.setProperty('--x',Math.round(f.x+f.w/2)+'px');nachtE.style.setProperty('--y',Math.round(f.y+f.h/2)+'px');nachtE.style.setProperty('--r',Math.round(Math.max(150,f.h*.75))+'px')}
 // Ton: ein einziges Element für alle Lieder (das Handy gibt nur das angetippte frei)
-function tonNeu(){if(ton)return;ton=new root.Audio();ton.preload='auto';ton.src=ORDNER+LIEDER[U.nr].id+'.mp3?v='+V;ton.onerror=function(){blind=true;M.fehler='mp3'}}
+var SPS0=/[?&]schnell=0(?![0-9])/.test(Q);      // Spielstart schneller: Das Lied (1,4 MB) lädt erst, wenn das Feld steht oder jemand tippt
+function tonNeu(){if(ton)return;ton=new root.Audio();ton.preload=an||L4||SPS0?'auto':'none';ton.src=ORDNER+LIEDER[U.nr].id+'.mp3?v='+V;ton.onerror=function(){blind=true;M.fehler='mp3'}}
 function laut(){if(!ton)return;ton.muted=stumm||vol===0;var v=vol*(ort==='pfahl'?1:.6);if(KLANG)KLANG.laut(ENDE||stumm||!an?0:v);if(!regler&&Math.abs(v-.8)>.05&&an){try{ton.volume=v;if(Math.abs(ton.volume-v)>.02)reglerHolen()}catch(e){}}if(regler)regler.gain.value=v;else try{ton.volume=v}catch(e){}}
 // Geräusche des Platzes. Der Tonkanal muss beim Antippen selbst entstehen, sonst bleibt er auf dem iPhone stumm
 var KLANG=null,KLANGLAD=false;

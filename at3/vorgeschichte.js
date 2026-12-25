@@ -9,7 +9,7 @@
 (()=>{
 // ---------- Reihenfolge ----------
 const DA=['heim','02','03','04','05','06','07','08','09','10'];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
-const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'0f070526',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
+const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'2794fc2a',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({vg:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 const TX={laden:'Finding a chair for you. You will not need it for long.',zu:'Skip',tonAn:'Sound on',tonAus:'Sound off',fehler:'The memory would not open. Probably for the best.',zurueck:'Back',nochmal:'Watch again',neu:'Choose again'};
@@ -158,6 +158,8 @@ VG.start=ids=>{letzterPlan=ids.slice();PLAN.length=0;PLAN.push(...ids);lage=null
 VG.reihe=()=>['jung',...(DA.length?DA:['probe'])];
 // ---------- Laden ----------
 const KERN=['data','household','management','scout','sim','benchmark','school','world','kampfsound','weapon-art','schild-art','arena','face-shots'];// für Auswahl und alle Figuren; der Rest kommt mit seiner Sequenz
+// Spielstart schneller: Ohne Schulen erzeugt world.js beim Laden 30 Schulen mit 540 Gladiatoren, die der Film nie zeigt (Handy: Sekunden Stillstand vor der Auswahl). Dieselbe leere Welt wie in kampfkern.js. Aus mit ?schnell=0
+function leereWelt(){const S=window.MG?.s;if(!S||/[?&]schnell=0(?![0-9])/.test(eltern?eltern.location.search:location.search))return;S.world={version:1,schools:[{id:'at3-leer',name:'',roster:[],teams:[],history:[],strength:1,rankPoints:0,fame:0,wins:0,losses:0}],people:{},teams:{},weapons:{},names:{},lastDay:S.day,log:[],spyReports:[]};}
 const geladen=new Map(),skript=(u,danach)=>{if(!geladen.has(u))geladen.set(u,new Promise((ok,nein)=>{const s=document.createElement('script');s.async=false;s.src=u+'?v='+V;s.onload=()=>{danach?.();ok();};s.onerror=()=>nein(new Error(u));document.head.appendChild(s);}));return geladen.get(u);};
 VG.skript=skript;const luft=VG.luft=()=>new Promise(o=>setTimeout(o,0));
 const DATEI={jung:'lanistawahl.js',bewegung:'vorgeschichte-probe.js'};
@@ -170,7 +172,7 @@ async function vorab(){if(PLAN.length)return;for(const id of DA.slice(0,2))await
 VG.stelle=(sek,bild=true)=>{let ok=true;while(ok&&T<sek-1e-6)ok=schritt(Math.min(1/60,sek-T));if(bild&&ok)malen();return VG.lauf();};VG.malen=malen;
 VG.ganz=async ids=>{await VG.start(ids);for(let i=1;i<ids.length;i++)await vorladen(i);return PLAN.reduce((a,id)=>a+SEQS[id].dauer,0);};
 (async()=>{const a=performance.now(),balken=k=>{const b=$('vgLaden').querySelector('b');if(b)b.style.width=Math.round(k*100)+'%';};let n=0;const alle=KERN.length+2;
- await Promise.all(KERN.map(f=>skript('../'+f+'.js',()=>{if(f==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};balken(++n/alle);})));
+ await Promise.all(KERN.map(f=>skript('../'+f+'.js',()=>{if(f==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};if(f==='school')leereWelt();balken(++n/alle);})));
  await skript('vorgeschichte-kern.js');await window.VGKERN.bereit;await skript('lanistawahl.js');messen();try{await document.fonts.load('25px "AT3 Text"');}catch(e){}
  (async()=>{try{if(TEST)return;await skript('stimme.js');while(!AC&&!aus)await new Promise(o=>setTimeout(o,400));if(ton&&!aus)AT3STIMME.ein(ACF);}catch(e){console.warn('Forty Silver voice:',e);}})();
  VG.ladeMs=performance.now()-a;balken(1);const weg=()=>{$('vgLaden').style.opacity=0;setTimeout(()=>{$('vgLaden').style.display='none';},420);};

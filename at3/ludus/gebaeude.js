@@ -81,7 +81,8 @@ function naechster(){var k=L4.kamera(),b=-1;for(var i=0;i<jobs.length;i++){if(!j
 var OFFEN=null;   // GB14: angefangener Auftrag, der zuerst weitergeht (L4.arbeit, kern.js)
 function arbeite(bis){var i=OFFEN?jobs.indexOf(OFFEN):naechster();if(i<0){OFFEN=null;return false}var j=jobs[i],t0=jetzt(),ganz=true;try{ganz=(j.a||(j.a=L4.arbeit(j.f))).weiter(bis||1/0)}catch(x){klage(j.d.e.id,x)}
  var ms=jetzt()-t0;OFFEN=ganz?null:j;if(ganz)jobs.splice(jobs.indexOf(j),1);letztes=ms;E.bauMs+=ms;E.bauMax=Math.max(E.bauMax,ms);E.haeppchen++;if(!jobs.some(function(q){return q.d===j.d}))j.d.fertig=true;return true}
-var letztes=0;function lauf(){uhr=0;var t0=jetzt(),n=0;while((!n++||jetzt()-t0+letztes<ARB)&&arbeite(t0+ARB*.8));if(jobs.length)planen();else verwalte()}
+var letztes=0;L4._eileNoch=function(){var k=L4.kamera();return jobs.some(function(j){return sichtbar(j.d,k)})};      // Spielstart schneller: fehlt im Bild noch ein Haus?
+function lauf(){uhr=0;var t0=jetzt(),n=0,arb=L4.eile&&L4.eile()?16:ARB;while((!n++||jetzt()-t0+letztes<arb)&&arbeite(t0+arb*.8));if(jobs.length)planen();else verwalte()}
 function planen(){if(!uhr&&jobs.some(function(j){return j.d.tx}))uhr=root.setTimeout(lauf,0)}
 var offen0=L4._offen,alles0=L4._allesVorzeichnen,render0=L4._render;
 L4._offen=function(){return(offen0?offen0():0)+jobs.length};

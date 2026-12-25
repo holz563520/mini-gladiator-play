@@ -105,7 +105,12 @@ L4.entferne=function(id){var o=idMap[id];if(!o)return false;delete idMap[id];
 
 // ── Boden: Maler (SF1) und gebackene Bilder ──
 L4.bodenMaler=function(m){if(!m||!m.id||!m.male)throw new Error('L4.bodenMaler: id und male nötig');L4.entferne(m.id);m.z=m.z||0;idMap[m.id]=m;m._a='m';maler.push(m);maler.sort(function(a,b){return a.z-b.z});kachelnNeu(null);return m};
-function kachelnNeu(b){for(var i=0;i<kacheln.length;i++){var k=kacheln[i];if(b&&(b.x>=k.x+KACHEL||b.x+b.w<=k.x||b.y>=k.y+KACHEL||b.y+b.h<=k.y))continue;
+// Spielstart schneller (25.12.2026): Kommt oder geht ein Bodenbild, nur die Streifen neu malen, die es berührt (vorher immer die ganze Kachel, beim Laden ein Dutzend Mal, so lange stand dort nur die Ersatzfarbe).
+// Wartende oder angefangene Streifen bleiben, wie sie sind: Bodenbilder kommen erst ganz zum Schluss darauf. Aus mit ?schnell=0
+var SCHNELL=!/[?&]schnell=0(?![0-9])/.test(root.location&&root.location.search||'');
+function streifenNeu(b){for(var i=0;i<kacheln.length;i++){var k=kacheln[i];if(b.x>=k.x+KACHEL||b.x+b.w<=k.x||b.y>=k.y+KACHEL||b.y+b.h<=k.y)continue;
+  for(var st=0;st<KACHEL/STREIFEN;st++){if(b.y>=k.y+(st+1)*STREIFEN||b.y+b.h<=k.y+st*STREIFEN)continue;k.fertig&=~(1<<st);if(!schlange.some(function(a){return a.k===k&&a.s===st}))schlange.push({art:'k',k:k,s:st})}}neu()}
+function kachelnNeu(b){if(b&&SCHNELL)return streifenNeu(b);for(var i=0;i<kacheln.length;i++){var k=kacheln[i];if(b&&(b.x>=k.x+KACHEL||b.x+b.w<=k.x||b.y>=k.y+KACHEL||b.y+b.h<=k.y))continue;
   for(var s=schlange.length-1;s>=0;s--)if(schlange[s].k===k){if(schlange[s].arb)schlange[s].arb.weiter(1/0);schlange.splice(s,1)}k.fertig=0;for(var st=0;st<KACHEL/STREIFEN;st++)schlange.push({art:'k',k:k,s:st})}neu()}
 function streifenMalen(k,s){if(!k.c)k.c=kachelLeinwand();var g=k.c.getContext('2d'),y0=k.y+s*STREIFEN;
  g.save();g.beginPath();g.rect(0,s*STREIFEN,KACHEL,STREIFEN);g.clip();g.translate(-k.x,-k.y);g.imageSmoothingEnabled=false;
@@ -135,7 +140,7 @@ function streifenStueck(a,bis){var k=a.k,oben=a.s*STREIFEN,m,g,sh,i,b;if(!k.c)k.
 function aufgabe(a,bis){if(a.art==='k'){if(L4.stueck)return streifenStueck(a,bis);streifenMalen(a.k,a.s)}else if(!a.b.img)return bildStueck(a,bis);return true}
 function aufgabeSichtbar(a,v){var x,y,w,h;if(a.art==='k'){x=a.k.x;y=a.k.y+a.s*STREIFEN;w=KACHEL;h=STREIFEN}else{x=a.b.x;y=a.b.y;w=a.b.w;h=a.b.h}return !(x>v[2]||x+w<v[0]||y>v[3]||y+h<v[1])}
 // SF9: zählt nur Häppchen im Bildausschnitt; liegt das fertige Häppchen außer Sicht, braucht das Bild kein Neumalen (vorher: ganzes Bild nach jedem Häppchen)
-function arbeiten(ms,v){if(!schlange.length)return 0;var t0=jetzt(),n=0;
+function arbeiten(ms,v){if(!schlange.length)return 0;letztesStueck=Math.min(letztesStueck,ms*.75);/* nach einem größeren Zeitanteil (Eile, Film) passte sonst nie mehr ein Stück hinein und der Rest blieb liegen */var t0=jetzt(),n=0;
  while(schlange.length&&jetzt()-t0+(L4.stueck?letztesStueck:0)<ms){var w=schlange[0].arb?0:-1;if(v&&w<0)for(var i=0;i<schlange.length;i++)if(aufgabeSichtbar(schlange[i],v)){w=i;break}var a=schlange.splice(w<0?0:w,1)[0],t1=jetzt(),voll=aufgabe(a,t0+ms*.5);letztesStueck=Math.min(ms*.75,jetzt()-t1);if(!voll){schlange.unshift(a);continue}if(!v||aufgabeSichtbar(a,v))n++}
  return n}
 L4._allesVorzeichnen=function(){while(schlange.length){var a=schlange.shift();if(!aufgabe(a,1/0))schlange.unshift(a)}};
@@ -178,6 +183,11 @@ function bewegung(){if(cam.x===bewX&&cam.y===bewY&&cam.z===bewZ)return;var t=jet
 function groesse(){if(!cv)return;var r=cv.getBoundingClientRect();cw=Math.max(1,Math.round(r.width));ch=Math.max(1,Math.round(r.height));dpr=dichte();
  var bw=Math.round(cw*dpr),bh=Math.round(ch*dpr);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}grenzen();neu()}
 L4.kamera=function(c){if(c){if(c.x!=null)cam.x=c.x;if(c.y!=null)cam.y=c.y;if(c.z!=null)cam.z=c.z;grenzen();neu()}return{x:cam.x,y:cam.y,z:cam.z,zmin:zmin,zmax:zmax,cw:cw,ch:ch,dpr:Math.min(2,root.devicePixelRatio||1)}};   // VB2: dpr = Dichte in Ruhe, damit beim Wischen kein Haus seine Fassung wechselt
+// Spielstart schneller (25.12.2026): Solange nach dem Start im Bildausschnitt noch Stücke fehlen und niemand das Feld berührt hat, darf das Vorzeichnen je Bild EILE_MS dauern, bei langsamen Bildern bis zur Hälfte des Abstands, höchstens EILE_BIS (sonst ARBEIT_MS), sonst steht
+// das Feld auf langsamen Geräten eine halbe Minute lückenhaft da. Danach nie wieder. Nur das Spielfeld selbst, nicht unter Tage. Aus mit ?schnell=0
+var EILE_MS=24,EILE_BIS=150,EILE_MAX=20000,eileAb=0,eileAn=EV==='ludus4'&&SCHNELL;
+function lueckeImBild(){var v=[cam.x-cw/2/cam.z,cam.y-ch/2/cam.z,cam.x+cw/2/cam.z,cam.y+ch/2/cam.z];return schlange.some(function(a){return aufgabeSichtbar(a,v)})}
+L4.eile=function(){if(!eileAn||!eileAb)return false;if(jetzt()-eileAb>EILE_MAX||!lueckeImBild()&&!(L4._eileNoch&&L4._eileNoch()))eileAn=false;return eileAn};      // _eileNoch: Häuser und Gelände, die im Bild noch fehlen (gebaeude.js, gelaende.js)
 L4._zmax=function(z){if(z>0){zmax=z;grenzen()}return zmax};      // HM6c: Das Hauptmenü fährt durch eine Tür und braucht dafür kurz mehr Zoom
 L4.welt=function(sx,sy){return{x:cam.x+(sx-cw/2)/cam.z,y:cam.y+(sy-ch/2)/cam.z}};
 function zoomUm(z,sx,sy){var p=L4.welt(sx,sy);cam.z=Math.max(zmin,Math.min(zmax,z));cam.x=p.x-(sx-cw/2)/cam.z;cam.y=p.y-(sy-ch/2)/cam.z;grenzen();neu()}
@@ -207,7 +217,7 @@ L4.karte=karte;L4.karteZu=karteZu;
 
 function eingabe(){var zg={},n=0,st=null,pinch=null;
  function lokal(e){var r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
- cv.addEventListener('pointerdown',function(e){try{cv.setPointerCapture(e.pointerId)}catch(x){}var p=lokal(e);zg[e.pointerId]=p;n++;
+ cv.addEventListener('pointerdown',function(e){eileAn=false;try{cv.setPointerCapture(e.pointerId)}catch(x){}var p=lokal(e);zg[e.pointerId]=p;n++;
   if(n===1)st={x:p[0],y:p[1],t:jetzt(),cx:cam.x,cy:cam.y,weit:0};
   else if(n===2){var a=[],k;for(k in zg)a.push(zg[k]);var mx=(a[0][0]+a[1][0])/2,my=(a[0][1]+a[1][1])/2;pinch={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,z:cam.z,p:L4.welt(mx,my)};if(st)st.weit=99}});
  cv.addEventListener('pointermove',function(e){if(!zg[e.pointerId])return;var p=lokal(e);zg[e.pointerId]=p;
@@ -332,8 +342,8 @@ var zu=null,zuUhr=0;L4.verdeckt=function(o){zu=o||null;clearTimeout(zuUhr);zuUhr
 function verdecktBild(){arbeiten(zu.ms,[cam.x-cw/2/cam.z,cam.y-ch/2/cam.z,cam.x+cw/2/cam.z,cam.y+ch/2/cam.z]);dreck=true;if(!zuUhr)zuUhr=setTimeout(function(){zuUhr=0;planen()},schlange.length?zu.alle:200)}
 function bild(ts){raf=0;if(!laeuft())return;if(zu){if(!zuUhr)verdecktBild();return}var an=figuren.length+lebenL.length>0;
  if(!dreck&&!schlange.length&&!stellen.length){if(!an)return;if(ts-letzt<1000/((VBB&&bandB===bandZ&&bandZ>1?FIG_FPS*2:FIG_FPS)+1)){planen();return}}
- if(VBB)bewegung();letzt=ts;var t=ts/1000,t0=jetzt(),vw=[cam.x-cw/2/cam.z,cam.y-ch/2/cam.z,cam.x+cw/2/cam.z,cam.y+ch/2/cam.z];
- var na=arbeiten(ARBEIT_MS,vw),t1=jetzt();if(na)dreck=true;
+ if(VBB)bewegung();var abstand=ts-letzt;letzt=ts;var t=ts/1000,t0=jetzt(),vw=[cam.x-cw/2/cam.z,cam.y-ch/2/cam.z,cam.x+cw/2/cam.z,cam.y+ch/2/cam.z];
+ var na=arbeiten(eileAn&&L4.eile()&&lueckeImBild()?Math.max(EILE_MS,Math.min(EILE_BIS,abstand*.5)):ARBEIT_MS,vw),t1=jetzt();if(na)dreck=true;
  var voll=dreck,nn=sammeln(t,voll),kn=0,fl=1,sichtAn;
  if(!voll){var a=0,i;for(i=0;i<altN*4;i++)alleK[i]=altK[i];for(i=0;i<nn*4;i++)alleK[altN*4+i]=neuK[i];kn=altN+nn;
   if(UG8){fl=kn||rOffen?raster(alleK,kn,cv.width,cv.height):0;if(fl>RVOLL||nn>=KMAX){voll=true;fl=1}else if(fl)kn=rasterKaesten(cv.width,cv.height);else kn=0}
@@ -368,7 +378,7 @@ L4.start=function(o){if(gestartet)return L4;opt=o||{};var d=root.document,basis=
  if(root.ResizeObserver){var ro=new root.ResizeObserver(groesse);ro.observe(cv);beob.push(ro)}else root.addEventListener('resize',groesse);
  if(root.IntersectionObserver){var io=new root.IntersectionObserver(function(es){sichtbar=es[es.length-1].isIntersecting;if(sichtbar)neu()});io.observe(cv);beob.push(io)}
  d.addEventListener('visibilitychange',sichtWechsel);
- gestartet=true;if(opt.zmax>0)zmax=opt.zmax;groesse();cam.z=opt.zoom||Math.max(zmin,Math.min(zmax,.55));if(opt.fokus)L4.fokus(opt.fokus);else{grenzen()}
+ gestartet=true;eileAb=jetzt();if(opt.zmax>0)zmax=opt.zmax;groesse();cam.z=opt.zoom||Math.max(zmin,Math.min(zmax,.55));if(opt.fokus)L4.fokus(opt.fokus);else{grenzen()}
  if(/[?&]sf=mess\b/.test(root.location&&root.location.search||''))messAnzeige();
  neu();return L4};
 function sichtWechsel(){if(!root.document.hidden)neu()}

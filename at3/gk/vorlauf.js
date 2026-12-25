@@ -9,7 +9,7 @@ let kern = null, saat = 0, nr = 0, warten = false;
 const ende = () => { nr++; warten = false; if (kern) kern.terminate(); kern = null };
 const zeile = location.search.replace(/^\?/, '&').replace(/&v=[^&]*/g, '');      // dieselben Schalter wie in GK.starten
 const starten = o => { ende(); if (navigator.deviceMemory <= 2) return; const n = nr, t0 = performance.now(); let seit = 0; warten = true;
-  const ruhig = () => { const B = window.AT3VB; return !document.hidden && B && B.an && B.ansicht === 'ludus' && !(window.AT3ANKUNFT && AT3ANKUNFT.beschaeftigt()) && (o.steht() || performance.now() - t0 > 6000) };
+  const ruhig = () => { const B = window.AT3VB; return !document.hidden && B && B.an && B.ansicht === 'ludus' && !(window.L4 && L4.eile && L4.eile()) && !(window.AT3ANKUNFT && AT3ANKUNFT.beschaeftigt()) && (o.steht() || performance.now() - t0 > 6000) };
   (function schau() { if (n !== nr) return; if (!ruhig()) { seit = 0; setTimeout(schau, 250); return } seit ||= performance.now(); if (performance.now() - seit < RUHE) { setTimeout(schau, 250); return } warten = false; const q = o.ort(), w = new Worker(o.basis + 'gk/kern.js?v=' + o.v + zeile); kern = w; saat = o.seed >>> 0;
     const aus = e => { if (kern !== w) return; console.warn('GK Vorlauf:', e.message || e.data && e.data.text || e); w.terminate(); kern = null }; w.onerror = aus; w.onmessage = e => { if (e.data.art === 'vorlaufAus') aus(e) };      // misslingt er, öffnet die Karte wie ohne Vorlauf
     w.postMessage({ art: 'start', seed: saat, rechne: true, welt: o.welt, rang: o.rang && o.rang(), vorrat: { x: q.x / 1024, y: q.y / 1024, v: o.v } }) })() };

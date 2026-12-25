@@ -252,10 +252,14 @@ function istStadtteil(id){return STADTTEIL.test(id)}
 // die Startseite auch sie nicht mehr mit; alte Parks holen ihre Bilder einzeln (spiel.js stadtNetz), die Packung legt sie in eigene Dateien park-…
 var PARKTEIL=/^(arena|rennbahn|menagerie|beastrium|theater|halle-tote|fighting-pit|sklavenmarkt|lupanar|massage|weinpresse|oelmuehle|vicezelt|apotheke|marktstand|baustelle|ehrensaeule)(-|$)/;
 function istParkteil(id){return PARKTEIL.test(id)}
+// SPS Spielstart schneller (25.12.2026): große Bilder, die der Hauptkern beim Start nie zeigt. Die Weltkarte (Bildkern), Kampfwahl und Arenakarte holen ihre Bilder daraus selbst und einzeln, der Rest gehört
+// zu alten Parks. Die Startseite lädt sie nicht mehr mit, spiel.js holt ein einzelnes nach, sobald jemand danach fragt (stadtNetz); die Packung legt sie in eigene Dateien selten-…
+var SELTEN=/^(arenapark-welt|ludus|armoury|bad-dampf|barracks|drafting-shed|hall-of-fallen|hofpresse|kennels|savanne-schattenbaum|slave-market|stands-wood|training-yard|weg-(caravanserai|fort|inn)|wueste-(brunnen|karawanserei|windturm|zisterne))(-|$)/;
+function istSelten(id){return SELTEN.test(id)}
 var PALETTE='A';   // Entscheidung Thomas 15.11.2026 (E5)
 var AT3_64={PALETTE:PALETTE,STATUS:STATUS,naechste:naechste,pruefeObjekt:pruefeObjekt,ZEICHEN:ZEICHEN,LEER:LEER,REIHEN:REIHEN,PALETTEN:PALETTEN,FELD:FELD,HOEHE:HOEHE,GESCHOSS:GESCHOSS,GROESSEN:GROESSEN,
  START:START,nummer:function(reihe,stufe){return START[reihe]+stufe},
  dunkler:function(n){for(var r=REIHEN.length-1;r>=0;r--)if(n>=START[r])return n>START[r]?n-1:n;return n},farbe:farbe,pruefe:pruefe,pruefePunkte:pruefePunkte,zuCanvas:zuCanvas,bytes:bytes,
- RICHTUNGEN:RICHTUNGEN,FELDER:FELDER,ordne:ordne,signatur:signatur,dateiBytes:dateiBytes,nachAenderung:nachAenderung,budgetGruppe:budgetGruppe,bewerte:bewerte,ladbar:ladbar,ladeUebernommene:ladeUebernommene,ladeKatalog:ladeKatalog,istStadtteil:istStadtteil,istParkteil:istParkteil,spiegelBild:spiegelBild,istBewegt:istBewegt,bewegtWahl:bewegtWahl,posenZahl:posenZahl,halbBild:halbBild,istVerweis:istVerweis,richtungsBild:richtungsBild,fpBild:fpBild,FP_SEITEN:FP_SEITEN,fpSeiten:fpSeiten,zwischenBild:zwischenBild,ansichtenErgaenzen:ansichtenErgaenzen,pruefeAnsichten:pruefeAnsichten,ansichtenBytes:ansichtenBytes};
+ RICHTUNGEN:RICHTUNGEN,FELDER:FELDER,ordne:ordne,signatur:signatur,dateiBytes:dateiBytes,nachAenderung:nachAenderung,budgetGruppe:budgetGruppe,bewerte:bewerte,ladbar:ladbar,ladeUebernommene:ladeUebernommene,ladeKatalog:ladeKatalog,istStadtteil:istStadtteil,istParkteil:istParkteil,istSelten:istSelten,spiegelBild:spiegelBild,istBewegt:istBewegt,bewegtWahl:bewegtWahl,posenZahl:posenZahl,halbBild:halbBild,istVerweis:istVerweis,richtungsBild:richtungsBild,fpBild:fpBild,FP_SEITEN:FP_SEITEN,fpSeiten:fpSeiten,zwischenBild:zwischenBild,ansichtenErgaenzen:ansichtenErgaenzen,pruefeAnsichten:pruefeAnsichten,ansichtenBytes:ansichtenBytes};
 if(typeof module!=='undefined'&&module.exports)module.exports=AT3_64;else G.AT3_64=AT3_64;
 })(typeof window!=='undefined'?window:globalThis);

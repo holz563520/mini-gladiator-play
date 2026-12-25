@@ -30,7 +30,8 @@ function sichtbar(r,k){if(!r||!k.cw)return !r;var w=k.cw/k.z/2,h=k.ch/k.z/2;retu
 var OFFEN=null,letztes=0;   // GB14: angefangener Auftrag geht zuerst weiter (L4.arbeit, kern.js)
 function arbeite(bis){if(!jobs.length||!TX)return false;var k=L4.kamera(),i=0;for(var n=0;n<jobs.length;n++)if(jobs[n].r&&sichtbar(jobs[n].r,k)){i=n;break}
  if(OFFEN&&(i=jobs.indexOf(OFFEN))<0)i=0;var j=jobs[i],t0=jetzt(),ganz=true;try{ganz=(j.a||(j.a=L4.arbeit(j.f))).weiter(bis||1/0)}catch(x){if(root.console)root.console.error('L4GEB: gelaende',x)}var ms=jetzt()-t0;OFFEN=ganz?null:j;if(ganz)jobs.splice(jobs.indexOf(j),1);letztes=ms;E.bauMs+=ms;E.bauMax=Math.max(E.bauMax,ms);E.haeppchen++;return true}
-function lauf(){uhr=0;var t0=jetzt(),n=0;while((!n++||jetzt()-t0+letztes<3)&&arbeite(t0+2.4));if(jobs.length)planen()}
+var noch0=L4._eileNoch;L4._eileNoch=function(){var k=L4.kamera();return !!(noch0&&noch0())||jobs.some(function(j){return j.r&&sichtbar(j.r,k)})};
+function lauf(){uhr=0;var t0=jetzt(),n=0,arb=L4.eile&&L4.eile()?12:3;while((!n++||jetzt()-t0+letztes<arb)&&arbeite(t0+arb*.8));if(jobs.length)planen()}
 function planen(){if(!uhr&&TX&&jobs.length)uhr=root.setTimeout(lauf,0)}
 var offen0=L4._offen,alles0=L4._allesVorzeichnen;
 L4._offen=function(){return(offen0?offen0():0)+jobs.length};
