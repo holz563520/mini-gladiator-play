@@ -1,9 +1,10 @@
-// WAS DIE DATEI TUT: Die ernsten, schönen Lieder der Skeleton Crew (BD22 bis BD24, BARDE_FAHRPLAN.md): mehrstimmig ausgeschriebene Sätze, jede Stimme mit eigenen Tönen, Längen und Einsätzen.
+// WAS DIE DATEI TUT: Die ernsten, schönen Lieder der Skeleton Crew (BD22 bis BD24, nordische Lieder, Geisterballaden, BARDE_FAHRPLAN.md): mehrstimmig ausgeschriebene Sätze, jede Stimme mit eigenen Tönen, Längen und Einsätzen.
 // Teil des Hintergrundkerns: gesang-worker.js lädt diese Datei und satz.json erst, wenn ein Lied mit der Melodie „satz-…“ kommt; alle anderen Lieder gehen ihren alten Weg. Nie im Hauptkern laden.
 // satz.json, je Lied: bpm (Viertel), eh (Ticks je Zähleinheit, 480 = Viertel, 240 = Achtel), takt (Einheiten je Takt), takte, tempo [[Einheit, Faktor], …] (dazwischen gleitend), akkorde (je Takt, „F/E“ = halber Takt),
 //   zeilen: ab (Einheit), je Sänger T, G, D „Ton:Länge …“ mit MIDI-Zahl, r = Pause, +Ton = Bindung auf derselben Silbe; vor = führende Stimme; worte {T:[von, bis]} = singt nur diese Wörter; v = Lautstärke.
 //   Nordisch (satz-nord-…, alles freiwillig, ohne die Felder bleibt jeder Ton wie er war): brummen {laut, stellen:[[von, bis, Ton, Stärke], …]} = Gluttonius brummt ohne Worte fast wie Kehlgesang (nie, während er singt), kehle 0–1 = dasselbe Knurren eine Oktave tiefer in seinen gesungenen Tönen,
 //   schwellen [[Einheit, Faktor], …] = Lautstärke der Begleitung, dazwischen gleitend; trommel.tief (Faktor der Tonhöhe), trommel.lang (Nachklang), trommel.fell (Obertöne des tiefen Schlags, damit ihn auch ein Handy hörbar macht), trommel.hall.
+//   summen: je Sänger [[ab, Noten, Stärke], …], tief gesummt unter den Zeilen der anderen, ohne Worte und ohne Mundbewegung (Geisterballaden). floete: nah, fern = trockener Anteil und Anteil im Hall, hell = Grenze in Hz (klingt wie aus der Ferne).
 //   floete, leier, trommel, bordun: Begleitung (siehe spiele). synth: Synthesizer-Band aus stil/synth.js (Melodie „satz-synth-…“). hall.echo = [Einheiten, Stärke]: Nachklang der Stimmen. hall: sek, nass, dunkel. wie = übernimmt alles von dort. Alles gerechnet, gleicher Seed = gleicher Ton, höchstens 60 s, 32.000 Hz, 16 Bit.
 // Benutzt aus dem Kern: SR, VOR, BLENDE, WER, sprache, singbar, deckel, luft, weg, schwinge, pegle, holeStil (Klänge aus stil/spielleute.js, Gewölbe aus stil/choral.js).
 'use strict';
@@ -42,7 +43,7 @@ self.AstraSatz=(()=>{
    for(const [ab,noten,v=1] of S.floete.stellen){let u=ab;for(const q of lies(noten)){
     if(q.art!=='rest'){const p=at(u),e=at(u+q.b)-260;K.halte(x,K.ROHR,p,e,hz(q.midi),v,SR*.06,SR*.07,SR,12);let a=0,b=0;for(let i=p;i<e&&i<n;i++){const h=Math.min(1,(i-p)/1500,(e-i)/1500);a+=.3*(z()-.5-a);b+=.05*(a-b);x[i]+=v*.13*h*(a-b);}spiel.D.push([p/SR,Math.min(1,v*.8)]);}
     u+=q.b;}}
-   dazu(pegle(K.tiefpass(x,2300,SR),.1*S.floete.laut),1,.9);
+   dazu(pegle(K.tiefpass(x,S.floete.hell||2300,SR),.1*S.floete.laut),S.floete.nah??1,S.floete.fern??.9);
   }
   // Brummen (Gluttonius, ohne Worte): Stimmbänder als Obertonreihe über der halben Tonhöhe, der Rachen öffnet und schließt sich langsam. Weich gedeckelt bei 1.700 Hz, damit nichts pfeift
   if(S.brummen){
@@ -127,6 +128,9 @@ self.AstraSatz=(()=>{
     for(;i<N.length;i++){u+=N[i].b;const e=Math.round((at(u)-at(ab))/tick);events.push({kind:N[i].art,midi:N[i].midi+(N[i].art==='rest'?0:hoch),ticks:e-bis});bis=e;}
     partien.push({k,w:nurT?'T':w,haupt:w===vor,z,text:teil?worte.slice(teil[0],teil[1]).join(' ').replace(/[,:;]$/,'.'):worte.join(' '),split:trenn.length===worte.length?trenn.slice(...(teil||[])).join(' '):'',events,von:at(ab)-VOR,v:(q.v??1)*(q.laut?.[w]??1),viele:nurT?1:wer.length});
    }});
+  if(S.summen&&!nurT)for(const w of WER)for(const [ab,noten,v=1] of S.summen[w]||[]){const N=lies(noten),events=[];let u=ab,bis=0;       // mit geschlossenem Mund: führt keine Zeile, bewegt keine Lippen
+   for(const q of N){u+=q.b;const e=Math.round((at(u)-at(ab))/tick);events.push({kind:q.art,midi:q.midi,ticks:e-bis});bis=e;}
+   partien.push({k:Infinity,w,summt:true,z:{},text:N.filter(q=>q.art==='note').map(()=>'moo').join(' '),split:'',events,von:at(ab)-VOR,v:.27*v,viele:1});}
   await luft();if(weg.delete(id))return;
   const klang=holeStil('spielleute').klang,gewoelbe=holeStil('choral').gewoelbe;
   const brummt=[];spiele(S,{n,at,mix,raum,spiel,klang,brummt},seed+17);
@@ -146,6 +150,7 @@ self.AstraSatz=(()=>{
    while(offen.length&&(offen[0].von+VOR<bis||offen[0].k<=k)){
     await luft();if(weg.delete(id))return;
     const p=offen.shift(),a=stimmeVon(p,p.w,stimmen[p.w],stimmen[p.w].power,S.bpm,WER.indexOf(p.w)),g=1.3*a.g*p.v*[1,.86,.76][p.viele-1]*(p.viele>1?(p.haupt?1.12:.88):1)*(S.stimmen?.[p.w]??1),m=Math.min(a.data.length,n-p.von);
+    if(p.summt){const y=klang.tiefpass(klang.tiefpass(a.data,520,SR),900,SR);let e=0,c=0;for(const x of y)if(Math.abs(x)>.004){e+=x*x;c++;}const h=c?1.3*.125/Math.sqrt(e/c)*p.v:0;for(let i=0;i<m;i++){mix[p.von+i]+=h*y[i];raum[p.von+i]+=h*y[i]*(H.stimmen??1);}continue;}
     if(S.kehle&&p.w==='G')knurre(a,S.kehle);
     for(let i=0;i<m;i++){const x=g*a.data[i];mix[p.von+i]+=x;raum[p.von+i]+=x*(H.stimmen??1);}
     if(H.echo)for(let j=1,d=Math.round(SR*60/S.bpm*S.eh/480*H.echo[0]);j<4;j++)for(let i=0,e=g*H.echo[1]**j;i<m&&p.von+i+j*d<n;i++)raum[p.von+i+j*d]+=e*a.data[i];
