@@ -2,6 +2,8 @@
 // Teil des Hintergrundkerns: gesang-worker.js lädt diese Datei und satz.json erst, wenn ein Lied mit der Melodie „satz-…“ kommt; alle anderen Lieder gehen ihren alten Weg. Nie im Hauptkern laden.
 // satz.json, je Lied: bpm (Viertel), eh (Ticks je Zähleinheit, 480 = Viertel, 240 = Achtel), takt (Einheiten je Takt), takte, tempo [[Einheit, Faktor], …] (dazwischen gleitend), akkorde (je Takt, „F/E“ = halber Takt),
 //   zeilen: ab (Einheit), je Sänger T, G, D „Ton:Länge …“ mit MIDI-Zahl, r = Pause, +Ton = Bindung auf derselben Silbe; vor = führende Stimme; worte {T:[von, bis]} = singt nur diese Wörter; v = Lautstärke.
+//   Nordisch (satz-nord-…, alles freiwillig, ohne die Felder bleibt jeder Ton wie er war): brummen {laut, stellen:[[von, bis, Ton, Stärke], …]} = Gluttonius brummt ohne Worte fast wie Kehlgesang (nie, während er singt), kehle 0–1 = dasselbe Knurren eine Oktave tiefer in seinen gesungenen Tönen,
+//   schwellen [[Einheit, Faktor], …] = Lautstärke der Begleitung, dazwischen gleitend; trommel.tief (Faktor der Tonhöhe), trommel.lang (Nachklang), trommel.fell (Obertöne des tiefen Schlags, damit ihn auch ein Handy hörbar macht), trommel.hall.
 //   floete, leier, trommel, bordun: Begleitung (siehe spiele). synth: Synthesizer-Band aus stil/synth.js (Melodie „satz-synth-…“). hall.echo = [Einheiten, Stärke]: Nachklang der Stimmen. hall: sek, nass, dunkel. wie = übernimmt alles von dort. Alles gerechnet, gleicher Seed = gleicher Ton, höchstens 60 s, 32.000 Hz, 16 Bit.
 // Benutzt aus dem Kern: SR, VOR, BLENDE, WER, sprache, singbar, deckel, luft, weg, schwinge, pegle, holeStil (Klänge aus stil/spielleute.js, Gewölbe aus stil/choral.js).
 'use strict';
@@ -42,15 +44,34 @@ self.AstraSatz=(()=>{
     u+=q.b;}}
    dazu(pegle(K.tiefpass(x,2300,SR),.1*S.floete.laut),1,.9);
   }
+  // Brummen (Gluttonius, ohne Worte): Stimmbänder als Obertonreihe über der halben Tonhöhe, der Rachen öffnet und schließt sich langsam. Weich gedeckelt bei 1.700 Hz, damit nichts pfeift
+  if(S.brummen){
+   const x=new Float32Array(n),STUFEN=9;
+   for(const [von,bis,m,v=1] of S.brummen.stellen){
+    const a=at(von),e=Math.min(n,at(bis)),f=hz(m)/2,K0=Math.floor(1700/f),tafeln=[];
+    for(let q=0;q<STUFEN;q++){const u=q/(STUFEN-1),F1=300+190*u,F2=620+360*u,T=new Float32Array(2049);let kraft=0;
+     for(let k=1;k<=K0;k++){const h=k*f,g=(k%2?.62:1)*Math.max(1,k/2)**-.75*(.16+Math.exp(-(((h-F1)/120)**2))+.75*Math.exp(-(((h-F2)/110)**2)))*(1-(h/1750)**4);kraft+=g*g/2;for(let i=0;i<2049;i++)T[i]+=g*Math.sin(2*Math.PI*k*i/2048+k*k*.045);}
+     const g=1/Math.sqrt(kraft);for(let i=0;i<2049;i++)T[i]*=g;tafeln.push(T);}
+    let p=0,w=0,z1=0,z2=0;const an=SR*.9,ab=SR*.55,L=e-a;
+    for(let i=0;i<L;i++){
+     if(!(i&31)){z1+=.004*(z()-.5-z1);z2+=.01*(z()-.5-z2);}
+     p+=f*(1+.35*z1)/SR;p-=p|0;const t=i/SR;w=(STUFEN-1.001)*(.5-.5*Math.cos(2*Math.PI*t/5.6));
+     const j=w|0,q=p*2048,o=q|0,r=q-o,A=tafeln[j],B2=tafeln[j+1],s0=A[o]+r*(A[o+1]-A[o]),s1=B2[o]+r*(B2[o+1]-B2[o]);
+     x[a+i]+=v*weich(i/an)*weich((L-i)/ab)*(1+1.5*z2)*(s0+(w-j)*(s1-s0));
+    }
+    B.brummt.push([a/SR,e/SR,v]);
+   }
+   dazu(K.tiefpass(x,1900,SR),.06*S.brummen.laut,.045*S.brummen.laut);
+  }
   // Rahmentrommel (Gluttonius): Muster je Takt, + = tiefer Schlag, − = Finger am Rand
   if(S.trommel){
    const x=new Float32Array(n);
    for(const [von,bis,muster,kraft=1] of S.trommel.takte)for(let k=von;k<bis;k++)for(const [u,w] of S.trommel.muster[muster]){
     const p=at(k*T+u)+Math.floor(SR*.004*z()),d=1+.03*(z()-.5),v=Math.abs(w)*kraft,tief=w>0;if(p>=n-400)continue;
-    for(const [f,tau,g] of tief?[[88,.15,1],[141,.09,.38],[188,.05,.15]]:[[236,.04,.5],[371,.024,.28],[545,.012,.12]])schwinge(x,p,f*d,tau,v*g);
+    for(const [f,tau,g] of tief?[[88,.15,1],[141,.09,.38],[188,.05,.15]]:[[236,.04,.5],[371,.024,.28],[545,.012,.12]])schwinge(x,p,f*d*(S.trommel.tief??1),tau*(S.trommel.lang??1),v*g*(f>88?S.trommel.fell??1:1));
     let y=0;const L=tief?600:380;for(let i=0;i<L&&p+i<n;i++){y+=(tief?.1:.2)*(z()-.5-y);x[p+i]+=v*(tief?1:.7)*y*Math.min(1,i/24)*(1-i/L)**2;}
     spiel.G.push([p/SR,Math.min(1,v)]);}
-   dazu(pegle(K.tiefpass(x,2600,SR),.3*S.trommel.laut),1,.35);
+   dazu(pegle(K.tiefpass(x,2600,SR),.3*S.trommel.laut),1,S.trommel.hall??.35);
   }
   // Bordun der Drehleier: lange Töne [[von, bis, "Töne" | "akkord", Stärke], …] in Einheiten; schwillt an und ab, auf Wunsch mit Puls auf den Schlägen
   if(S.bordun){
@@ -67,6 +88,14 @@ self.AstraSatz=(()=>{
    const x=new Float32Array(n);for(const [ab,noten,v=1] of S.drehleier.stellen){let u=ab;for(const q of lies(noten)){if(q.art!=='rest'){const p=at(u);K.halte(x,K.SAITE,p,at(u+q.b)-300,hz(q.midi),v,900,1300,SR,8,null);spiel.T.push([p/SR,.8*v]);}u+=q.b;}}
    dazu(pegle(K.tiefpass(x,S.drehleier.hell||1900,SR),.11*S.drehleier.laut),1,.5);
   }
+  // Schwellen: erst jetzt, die Stimmen kommen danach dazu
+  if(S.schwellen){const P=S.schwellen;let q=0;const O=P.map(x=>at(x[0]));for(let i=0;i<n;i++){while(q+1<P.length&&i>=O[q+1])q++;const g=q+1<P.length&&i>O[q]?P[q][1]+(P[q+1][1]-P[q][1])*weich((i-O[q])/(O[q+1]-O[q])):P[q][1];mix[i]*=g;raum[i]*=g;}}
+ }
+ // Kehle: im gesungenen Ton schlägt die halbe Tonhöhe mit, dem echten Verlauf (Gleiten, Beben) nach; die Lautheit bleibt
+ function knurre(a,tiefe){
+  const x=a.data,R=a.rows.filter(r=>r.hz);let j=0,ph=0,vor=0,nach=0;
+  for(let i=0;i<x.length;i++){const t=i/SR;while(j+1<R.length&&t>=R[j].t1)j++;ph+=AstraAusdruck.pitch(R[j],t)*2**((R[j].cents||0)/1200)/2/SR;ph-=ph|0;const y=x[i],g=1-tiefe*(.5+.5*Math.cos(2*Math.PI*ph));vor+=y*y;x[i]=y*g;nach+=x[i]*x[i];}
+  const g=nach?Math.sqrt(vor/nach):1;for(let i=0;i<x.length;i++)x[i]*=g;
  }
 
  // ---------- Singen ----------
@@ -100,7 +129,7 @@ self.AstraSatz=(()=>{
    }});
   await luft();if(weg.delete(id))return;
   const klang=holeStil('spielleute').klang,gewoelbe=holeStil('choral').gewoelbe;
-  spiele(S,{n,at,mix,raum,spiel,klang},seed+17);
+  const brummt=[];spiele(S,{n,at,mix,raum,spiel,klang,brummt},seed+17);
   if(S.synth){if(!self.AstraWild)importScripts('wild.js?v='+V);if(!self.AT3STIL.synth)importScripts('stil/synth.js?v='+V);AT3STIL.synth.spiele(S,{n,at,mix,raum,spiel},seed+17);}
   await luft();if(weg.delete(id))return;
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.05);for(const w of WER)spiel[w]=ordne(spiel[w]);
@@ -109,6 +138,7 @@ self.AstraSatz=(()=>{
   self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.bpm,melodie:name,stimme:st.role,vor:VOR/SR,taktS:S.takt*S.eh/480*60/S.bpm,schlag:spiel.T.map(([a,v])=>[a,v,0]),start:grenze.slice(0,-1).map(x=>x/SR),zeile0:base.map(b=>(b+VOR)/SR),bandMs:performance.now()-t0,
    mehr:!nurT,nurT,spiel,wer:werZ,satz:true,rollen:{T:stimmen.T.role,G:stimmen.G.role,D:stimmen.D.role}}});
   const mundN=Math.ceil(n/SR/.02)+2,mund={T:new Uint8Array(mundN),G:new Uint8Array(mundN),D:new Uint8Array(mundN)},H=S.hall,halle=gewoelbe(SR,H.sek,H.dunkel??.6,H.vorlauf??.03),aus=new Float32Array(n);
+  for(const [a,e,v] of brummt)for(let j=Math.round(a/.02);j<e/.02&&j<mundN;j++){const t=j*.02;mund.G[j]=Math.round(255*(.1+.16*Math.min(1,v)*(.5-.5*Math.cos(2*Math.PI*(t-a)/5.6)))*Math.min(1,(t-a)/.6,Math.max(0,(e-t)/.4)));}
   let fertig=0;const offen=partien.slice().sort((a,b)=>a.von-b.von),zu=new Map();
   for(let k=0;k<S.zeilen.length;k++){
    const t1=performance.now(),letzte=k===S.zeilen.length-1,von=grenze[k],bis=letzte?n:grenze[k+1]+BLENDE;
@@ -116,6 +146,7 @@ self.AstraSatz=(()=>{
    while(offen.length&&(offen[0].von+VOR<bis||offen[0].k<=k)){
     await luft();if(weg.delete(id))return;
     const p=offen.shift(),a=stimmeVon(p,p.w,stimmen[p.w],stimmen[p.w].power,S.bpm,WER.indexOf(p.w)),g=1.3*a.g*p.v*[1,.86,.76][p.viele-1]*(p.viele>1?(p.haupt?1.12:.88):1)*(S.stimmen?.[p.w]??1),m=Math.min(a.data.length,n-p.von);
+    if(S.kehle&&p.w==='G')knurre(a,S.kehle);
     for(let i=0;i<m;i++){const x=g*a.data[i];mix[p.von+i]+=x;raum[p.von+i]+=x*(H.stimmen??1);}
     if(H.echo)for(let j=1,d=Math.round(SR*60/S.bpm*S.eh/480*H.echo[0]);j<4;j++)for(let i=0,e=g*H.echo[1]**j;i<m&&p.von+i+j*d<n;i++)raum[p.von+i+j*d]+=e*a.data[i];
     for(const x of a.mouth){const j=Math.round((x.t+p.von/SR)/.02);if(j>=0&&j<mundN)mund[p.w][j]=Math.max(mund[p.w][j],Math.round(255*Math.max(0,Math.min(1,x.o))));}
