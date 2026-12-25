@@ -14,13 +14,16 @@ function flasche(){var c=D.createElement('canvas');c.width=c.height=15;c.setAttr
 // Hackbeil (BO18), Holzgriff unten
 function beil(){var c=D.createElement('canvas');c.width=c.height=15;c.setAttribute('aria-hidden','true');var g=c.getContext('2d');function R(x,y,w,h,f){g.fillStyle=f;g.fillRect(x,y,w,h)}
  R(1,1,13,8,'#24140a');R(2,2,11,6,'#aab4b6');R(2,2,11,1,'#dfe7e8');R(2,7,11,1,'#e9f0f0');R(11,3,1,2,'#24140a');R(5,5,3,2,'#a3241a');R(4,6,2,2,'#a3241a');R(1,8,4,7,'#24140a');R(2,8,2,6,'#7d5834');R(2,8,1,6,'#a87a48');return c}
+// Richtblock mit Schwert (BO19)
+function block(){var c=D.createElement('canvas');c.width=c.height=15;c.setAttribute('aria-hidden','true');var g=c.getContext('2d'),i;function R(x,y,w,h,f){g.fillStyle=f;g.fillRect(x,y,w,h)}
+ R(1,7,13,8,'#24140a');R(2,8,11,6,'#7d5834');R(2,8,11,1,'#a87a48');R(5,7,5,3,'#24140a');R(5,8,5,1,'#4a3018');R(3,11,9,1,'#5f3d23');R(9,11,3,2,'#a3241a');for(i=0;i<9;i++){R(3+i,i<7?i:6,3,2,'#24140a')}for(i=0;i<7;i++){R(4+i,i,1,1,'#dfe7e8');R(3+i,i,1,1,'#8d989c')}R(1,2,4,1,'#c49a3c');R(0,0,3,2,'#24140a');R(1,0,1,1,'#c49a3c');return c}
 function tx(k,w){var T=M&&SB.eigen(M).uhr||{},s=T[k+'.'+(M&&M.gefahr&&M.gefahr.art)]||T[k];return s?SB._.fuell(s,w)||'':''}
 function tick(){var z=O.kern().zustand;return z&&z.tick||0}
 function rest(){return Math.max(0,M.gefahr.bis-tick())}
 function stand(){var g=M.gefahr,r=rest();return M.frage||!r?tx('jetzt'):g.wartet?tx('steht'):tx(g.wache&&g.wache.leute.length?'rest.wache':'rest',{zeit:SB.dauer(r)})}
 function weg(){root.clearInterval(UHR);UHR=0;LETZT='';if(E){var c=E.querySelector('canvas');if(c)c.width=c.height=0;E.remove();E=null}}
 function zeig(){if(!M||D.hidden)return;var n=SB._.kurz(M.gefahr.name),s=stand(),k=n+'|'+s;if(k===LETZT&&E)return;LETZT=k;
- if(!E){if(!D.getElementById('guCss')){var st=D.createElement('style');st.id='guCss';st.textContent=CSS;D.head.appendChild(st)}E=D.createElement('button');E.type='button';E.id='guS';var t=D.createElement('span');t.appendChild(D.createElement('span'));t.appendChild(D.createElement('b'));E.appendChild(((SB.eigen(M).uhr||{}).bild==='beil'?beil:flasche)());E.appendChild(t);E.onclick=function(){SB.auf(M&&M.gefahr?'frage':'')};D.body.appendChild(E)}
+ if(!E){if(!D.getElementById('guCss')){var st=D.createElement('style');st.id='guCss';st.textContent=CSS;D.head.appendChild(st)}E=D.createElement('button');E.type='button';E.id='guS';var t=D.createElement('span');t.appendChild(D.createElement('span'));t.appendChild(D.createElement('b'));E.appendChild(({beil:beil,block:block}[(SB.eigen(M).uhr||{}).bild]||flasche)());E.appendChild(t);E.onclick=function(){SB.auf(M&&M.gefahr?'frage':'')};D.body.appendChild(E)}
  E.querySelector('span span').textContent=tx('titel',{name:n});E.querySelector('b').textContent=s;E.setAttribute('aria-label',tx('titel',{name:n})+', '+s)}
 function meld(d,o,sb){O=o;SB=sb;if(!d||!d.uhr||!d.gefahr||d.st<2||d.st>4){M=null;weg();return}M=d;zeig();if(!UHR)UHR=root.setInterval(zeig,1000)}
 root.addEventListener('ludus4:gladiator',function(ev){var x=ev.detail||{},e=x.karte;if(!M||!e||+x.id!==M.gefahr.pid||e.querySelector('.guzeile'))return;var V=root.AT3MANN&&root.AT3MANN.SEITE_VON,p=D.createElement('p');if(V&&!V.some(function(q){return q[0]==='.guzeile'}))V.push(['.guzeile','body']);p.className='guzeile leise';p.textContent=M.gefahr.wartet?tx('karte.steht'):tx('karte',{zeit:SB.dauer(rest())});e.appendChild(p)});

@@ -1,0 +1,636 @@
+{
+ "_info": "BO19 Malchus the Headsman, nach dem Muster zahnlos-en.json. Malchus ist ein hoeflicher Handwerker, der auf jeden Hals schaut. Frist und Gefahr stehen immer klar da. gang.gericht = der Prozess (bossquest/gericht.js): taten = zu jeder Kennung aus daten/bossquest/scharfrichter.json [Titel, was Malchus vorliest]; der Satz darf nur behaupten, was mit dieser Kennung sicher geschehen ist. zeugen = [Name, streicht einen Punkt, nichts zu streichen]. schluss = Papier, letzter Brief, Abrechnung (bossquest/schluss.js); wege = eine Zeile je Boss und gewaehltem Weg, kerker = sass schon. Platzhalter: {name}, {wer}, {tage}, {zeit}, {gold}, {n}. Vorschlaege (Regel 11).",
+ "kontakt": "Somebody has nailed a verdict to your door. Four nails, one in each corner, all exactly straight.",
+ "kontaktWieder": "Somebody is knocking. He knocks once. He only ever needs one.",
+ "brief": {
+  "titel": "A verdict",
+  "von": "In the matter of the Lanista's tenth and last piece of paper",
+  "zeilen": [
+   "One man of this house is sentenced to death.",
+   "The trial follows in five days. In that order. It saves time.",
+   "The famous ones are excused. They have lawyers."
+  ],
+  "gruss": "Respectfully,",
+  "name": "Malchus, Headsman",
+  "ps": "P.S. Please have him washed. The neck will do.",
+  "siegel": "schwert",
+  "knopf": "Open the gate",
+  "nochmal": "Read the verdict again"
+ },
+ "auftritt": [
+  "Good morning. Which one is he? Ah. Seventeen inches round the neck. Lovely. I'll bring the big one.",
+  "What is he accused of? We'll find something. I have never not found something.",
+  "I own the last tenth of your debt. One thousand. I'll take it in one piece. Well. In two.",
+  "He stays in my cell until the trial. You have {tage}. After that I am finished with him, and he is finished."
+ ],
+ "wieder": [
+  "Good morning. Me again. Mind your head.",
+  "The law only allows one swing per sentence. So I wrote a new sentence.",
+  "I still have your last piece of paper. You have {tage}. Chin up."
+ ],
+ "warnung": [
+  "He comes back",
+  "until it is done",
+  "He is very thorough"
+ ],
+ "warnungVorbei": [
+  "The cell",
+  "is empty now",
+  "He won't take another"
+ ],
+ "gefahr": "{name} loses his head",
+ "gefahr.tot": "{name} loses his head",
+ "grund": {
+  "closed": "You accused the wrong one. The court does not listen to you twice."
+ },
+ "uhr": {
+  "bild": "block",
+  "titel": "{name} is sentenced",
+  "rest": "{zeit} to the block",
+  "jetzt": "He is kneeling",
+  "steht": "The clock waits",
+  "karte": "Sentenced to death by Malchus. {zeit} left.",
+  "karte.steht": "Sentenced to death. The clock waits: too few healthy men.",
+  "liegt": "sentenced"
+ },
+ "letzte": {
+  "frueh": [
+   "{name} is still in one piece",
+   "The trial ends when the time is up, and it ends with {name}. Fight Malchus before that, on any way, and he comes home: the law allows one swing per sentence. Or settle it here."
+  ],
+  "jetzt": [
+   "{name} is kneeling",
+   "The basket is in place. Malchus has asked him twice if he is comfortable. Whatever you do now is final. The world has stopped for it."
+  ],
+  "lass": "Let it fall on {name}",
+  "sicher": "Yes. We will need two boxes."
+ },
+ "rettung": {
+  "last": [
+   "Storm the scaffold",
+   "No gold. Up to 5 of yours, today. {name} comes home, even if you lose."
+  ],
+  "pay": [
+   "Bribe Tidy",
+   "Tidy sweeps up behind Malchus. For this he will sweep {name} out of the back door. He is safe for good."
+  ],
+  "yield": [
+   "Plead guilty",
+   "Malchus keeps the paper and lets {name} go. He likes a confession. Expect him back in three days."
+  ]
+ },
+ "post": {
+  "tot": {
+   "titel": "Two boxes",
+   "von": "Delivered to the back door. The larger one is heavier.",
+   "zeilen": [
+    "{wer}, as sentenced. One swing. He did not feel a thing. I asked him, but he was quick.",
+    "Please put both boxes in the same grave. People forget, and then I get letters.",
+    "I won't take another one of yours. I was only ever owed one."
+   ],
+   "gruss": "Respectfully,",
+   "name": "Malchus, Headsman",
+   "siegel": "schwert",
+   "ps": "P.S. Tidy sends his regards. He cried on the broom.",
+   "knopf": "Bury him, twice"
+  },
+  "bett": {
+   "titel": "A correction",
+   "von": "Nailed to the door. Three nails this time. He was upset.",
+   "zeilen": [
+    "The court had {wer} on the block when it noticed the seal on him. One does not touch those. They have lawyers.",
+    "He got up too quickly and fell off the scaffold. It is a high scaffold. I like people to see.",
+    "Ten days in bed. I am sorry. I have never sent anyone home before. I don't know how it is done."
+   ],
+   "gruss": "Respectfully,",
+   "name": "Malchus, Headsman",
+   "siegel": "schwert",
+   "ps": "P.S. The scaffold has a railing now.",
+   "knopf": "Open the Debt Book"
+  }
+ },
+ "wege": {
+  "acquittal": {
+   "name": "Win the case",
+   "bild": "raetsel",
+   "bringt": "Whoever stood trial gets a Letter of Acquittal. No boss can ever take him again.",
+   "kostet": "One riddle, one answer. Then the accused fights Malchus himself, and he can die.",
+   "schritte": {
+    "convoy": "Raid the prison convoy",
+    "trial": "Attend the trial",
+    "riddle": "Find out who is lying"
+   },
+   "kampf": "One on one"
+  },
+  "free": {
+   "name": "Open the cell",
+   "bild": "tausch",
+   "bringt": "He is home tonight. Tidy starts working for you: 3 gold a day.",
+   "kostet": "Malchus comes to fetch him back. 4 of yours against 4.",
+   "schritte": {
+    "convoy": "Raid the prison convoy",
+    "key": "Use Tidy's key at night"
+   },
+   "kampf": "4 against 4"
+  },
+  "storm": {
+   "name": "Storm the scaffold",
+   "bild": "kampf",
+   "bringt": "400 gold. The crowd throws it. They throw it at you, but still.",
+   "kostet": "5 of yours against 5, and one more for every open charge.",
+   "schritte": {
+    "convoy": "Raid the prison convoy",
+    "trial": "Attend the trial"
+   },
+   "kampf": "5 of yours against Malchus and his boys"
+  },
+  "last": {
+   "name": "Storm the scaffold",
+   "bild": "hart",
+   "bringt": "He comes home, however it ends. And 400 gold if you win.",
+   "kostet": "5 of yours against 5, and one more for every open charge. It has to be today.",
+   "warnung": [
+    "No more waiting",
+    "today or never",
+    "He is kneeling already"
+   ],
+   "kampf": "5 of yours against Malchus and his boys"
+  }
+ },
+ "kampfzeile": {
+  "acquittal": "One on one, in front of everybody.",
+  "free": "4 against 4: Malchus and three of his boys.",
+  "storm0": "5 against 5: Malchus and four of his boys.",
+  "storm1": "5 against 6: Malchus and five of his boys.",
+  "storm2": "5 against 7: Malchus and six of his boys.",
+  "storm3": "5 against 8: Malchus and seven of his boys.",
+  "storm4": "5 against 9: Malchus and eight of his boys."
+ },
+ "folge": {
+  "sieg": "The elbow was out and the feet were wrong. And it worked. I could weep.",
+  "kerker": "He was already in your cells. He had folded the paper very neatly and was using it to measure necks.",
+  "verloren": "Good clean work. Not yours. I'll keep the paper.",
+  "frist": "I waited on the scaffold. The crowd went home. Do you know how that feels?",
+  "yield": "Thank you for being so reasonable. I'll sharpen it anyway. See you soon."
+ },
+ "zugabe": {
+  "acquittal": "{name} has a Letter of Acquittal. No boss can ever take him again. He keeps it under his pillow and reads it to people.",
+  "acquittal.leer": "The Letter of Acquittal is made out to you. It says you are innocent. Nobody in the house has stopped laughing.",
+  "free": "Tidy has moved in. He sweeps the yard and finds 3 gold in the sand every day. Thirty years he waited for somebody to walk free. He would like to see it again.",
+  "free.schon": "Tidy is still sweeping your yard. He has asked Malchus to lift his feet.",
+  "storm": "The crowd threw {gold} gold. Some of it was fruit. The two bookkeepers counted it and gave you a receipt.",
+  "last": "The crowd threw {gold} gold. They had come to see a head roll and were happy to pay for something longer."
+ },
+ "extra": {
+  "heim": "{name} is home. He keeps touching the back of his neck.",
+  "schlag": "{name} is home. The law allows one swing per sentence, and Malchus had used it.",
+  "vertagt": "{name} walked home. The court had been adjourned, and nobody had told the door.",
+  "tot": "{name} did not come back from it.",
+  "rein": "The court had nothing on you, and the whole town heard it. Your men walk taller: +{n} morale for everybody."
+ },
+ "besitz": {
+  "wege": [
+   "free"
+  ],
+  "faden": "tidy",
+  "voll": "Tidy sweeps your yard and finds 3 gold a day in the sand. He has never asked who loses it.",
+  "leer": "Tidy has gone. The yard is still clean."
+ },
+ "zettel": "There is no name on the back of this one. Turn it round again.",
+ "gang": {
+  "gericht": {
+   "titel": "The trial",
+   "leiter": "The court is one man",
+   "liste": "The charges",
+   "keine": "No charges so far.",
+   "gestrichen": "struck out",
+   "weiter": "Next charge",
+   "zeuge": "Call the next witness",
+   "urteil": "Hear the result",
+   "fertig": "Leave the court",
+   "auf": [
+    "The court is in session. The court is me.",
+    "Let us see what you did to the other nine. I only read out what is true. The truth is usually enough."
+   ],
+   "aufWieder": [
+    "The court is in session again. Please sit where you sat last time. It is still warm."
+   ],
+   "leer": "There is nothing on this page. … There is nothing on the back either. Tidy, is this the right book? … It is the right book.",
+   "mehr": "There are {n} more on the list. I never read out more than four. People faint, and then somebody has to carry them.",
+   "taten": {
+    "scharfrichter:left": [
+     "The last case",
+     "You were asked twice if you wanted your man back. You said no, twice. I had to do it with nobody there from his side. It spoils the mood."
+    ],
+    "schlachter:left": [
+     "The man in the cellar",
+     "Gorb had one of yours in his cellar. You knew the day. He was still alive on that day, and he was still waiting."
+    ],
+    "saujaeger:left": [
+     "The man in the woods",
+     "Harl hunted one of yours. One man on foot against a spear and two hounds. You were asked. You had other plans."
+    ],
+    "rattenfaenger:own": [
+     "The sleepwalker",
+     "One of your own stood on the wrong side, because somebody had whistled. You could have said “Don't kill him”. It is only three words."
+    ],
+    "saujaeger:decoy": [
+     "The foreman",
+     "There was a hunting sign, and it was meant for one man. You hung it on another one. You told him it said “Foreman”."
+    ],
+    "zahnlos:molar": [
+     "The empty bowl",
+     "Odo had one friend in the world, and she had four legs. You sent a man at night. In the morning there was only the bowl."
+    ],
+    "saujaeger:sow": [
+     "The empty bed",
+     "Mother was a pig. She slept in a proper bed, under a blanket. She did not wake up again. I have never had one that quiet."
+    ],
+    "giftmischerin:rue": [
+     "The first sister",
+     "Rue, sister of Nella. Clean pots, neat handwriting. You killed her. It was about a jar of sulphur."
+    ],
+    "giftmischerin:tansy": [
+     "The second sister",
+     "Tansy, sister of Nella. She dried roots and minded her own business. You killed her. It was about a bundle of roots."
+    ],
+    "giftmischerin:wormwood": [
+     "The third sister",
+     "Wormwood, sister of Nella. She pressed grapes, and now and then a husband. You killed her. It was about a bottle of wine."
+    ],
+    "scharfrichter:convoy": [
+     "My own guards",
+     "Shackle, Rivet and Gravel. They were bringing me two bookkeepers. You killed all three guards. The bookkeepers have written it down."
+    ],
+    "wirtin:kegg": [
+     "The widow",
+     "Widow Kegg. She had buried five husbands and was on her way home from the inn. She did not get to a sixth."
+    ],
+    "wirtin:tom": [
+     "The tall one",
+     "Long Tom, a regular at Berta's. He was walking home and needed the whole road for it. You killed him on it."
+    ],
+    "wirtin:bert": [
+     "The quiet one",
+     "Quiet Bert, a regular at Berta's. You killed him on his way home. Nobody heard a thing. That was how he had lived, too."
+    ],
+    "saujaeger:lodge": [
+     "Three chairs",
+     "Harl's beaters sat in the lodge and looked after the fire. Three of them. You killed all three. The kettle was still on."
+    ],
+    "schlachter:brisket": [
+     "The oldest master",
+     "Master Brisket. You killed him at work. I respect a man who dies at work. I respect the work."
+    ],
+    "schlachter:tripe": [
+     "The thin master",
+     "Master Tripe. You killed him. I am told the smell has not noticed yet."
+    ],
+    "schlachter:mince": [
+     "The short master",
+     "Master Mince. You killed him. He used to hum. I hum too, sometimes. I have stopped."
+    ],
+    "schlachter:ranch": [
+     "The cattle ranch",
+     "Two drovers and a bookkeeper, killed between the cows. There were witnesses. They mooed, and I could not write it down."
+    ],
+    "bettelkoenig:straight": [
+     "The beggars",
+     "A row of beggars sat at your gate. One of them was a king. You could not tell which one, so you beat them all."
+    ],
+    "rattenfaenger:queen": [
+     "Her Majesty",
+     "A rat, I grant you. But she wore a crown, and the law is very clear about crowns."
+    ],
+    "rattenfaenger:cart": [
+     "The cage wagon",
+     "Wim's drivers. The last one told you the address before you had asked. You killed him anyway. That is bad manners."
+    ],
+    "zahnlos:cart": [
+     "The Denture Run",
+     "Three people and a cart full of other people's teeth. There are three graves by that road now. All with a full set."
+    ],
+    "wirtin:beer": [
+     "The beer cart",
+     "Berta's drivers. The ox walked back to the inn alone. He has not said a word about it since."
+    ],
+    "bettelkoenig:taxmen": [
+     "The taxmen",
+     "You killed Crispin's tax collectors. I have not had one complaint from the town. It is still a crime."
+    ],
+    "haken:beach": [
+     "The smugglers",
+     "Corvo's smugglers. One of them told you everything first. You killed them all the same. Next time, nobody will tell you anything."
+    ],
+    "nirgendritter:keep": [
+     "The donkey",
+     "Sir Reginald, a donkey of good family. He belongs to Sir Pell. You put him in front of your cart. He would like it called kidnapping."
+    ]
+   },
+   "zeugen": {
+    "pell": [
+     "Sir Pell of Nowhere",
+     "“This man brought my donkey home. I ask the court to look at the donkey.” The court looks at the donkey. The donkey looks at the court. One charge is struck out.",
+     "“This man brought my donkey home. I ask the court to look at the donkey.” There is nothing to strike out. The court looks at the donkey anyway."
+    ],
+    "judge": [
+     "The old judge",
+     "“I know that name. I wrote it down. It was not on the list of the accused, for once.” He strikes out one charge and asks if there is cake.",
+     "“I know that name. I wrote it down.” He would like to strike something out, but there is nothing there. He asks if there is cake."
+    ],
+    "rags": [
+     "Crispin's beggars",
+     "Four beggars wipe their feet and point at you. “He could have beaten all of us. Everybody else does.” One charge is struck out.",
+     "Four beggars wipe their feet and point at you. “He could have beaten all of us. He didn't.” They stay for the whole trial. It is warm in here."
+    ]
+   },
+   "ohneZeugen": "Nobody has come to speak for you. A dog barks outside. It is not clear for which side.",
+   "ende": {
+    "rein": [
+     "No charges",
+     "“Not one. I have never had an empty page before.” He turns away for a moment. Then he folds it up and puts it in his pocket. If you storm the scaffold, no extra men will stand on it."
+    ],
+    "weg": [
+     "All struck out",
+     "“You have friends. I don't see that often. Mostly I see necks.” If you storm the scaffold, no extra men will stand on it."
+    ],
+    "eins": [
+     "1 open charge",
+     "“That will do. One is all I need.” If you storm the scaffold, one more of his boys will be standing on it."
+    ],
+    "viele": [
+     "{n} open charges",
+     "“That will do nicely.” If you storm the scaffold, {n} more of his boys will be standing on it."
+    ]
+   },
+   "amtlich": "None of this is the official charge, by the way. Officially, your man stole a meal."
+  },
+  "raetsel": {
+   "sieg": [
+    "Case solved",
+    "The thief is somebody else, and everybody saw the crumbs. Malchus is disappointed. He has already brought the block, and it was heavy. So he offers a trial by combat instead. The law is very old and allows it."
+   ]
+  },
+  "schritt": {
+   "convoy": {
+    "titel": "The prison convoy",
+    "satz": "One cart, three guards, two men in chains. They forged a tax return. They are the only people in the world who are looking forward to seeing you.",
+    "gegner": "Three prison guards",
+    "los": "Stop the cart",
+    "titel2": "The prison convoy",
+    "schon": "The cart is still lying there. The two bookkeepers have been with you since then. They have reorganised your cutlery by weight.",
+    "schonlos": "Leave it there",
+    "wahl": {
+     "rob": [
+      "Rob them",
+      "{gold} gold. The guards live, and walk home in their own chains."
+     ],
+     "kill": [
+      "Kill them",
+      "{gold} gold. Malchus gets furious. It will be read out in court."
+     ]
+    },
+    "worte": {
+     "titel": "The prison convoy",
+     "laedt": "Two men in chains are discussing whether this counts as overtime …",
+     "gegner": {
+      "wachen": "The prison guards",
+      "alle": "The rest"
+     },
+     "rueckfrage": "Everyone who can walk goes home. The two prisoners wave. It rattles.",
+     "aus": {
+      "sieg": [
+       "The cart has stopped",
+       [
+        "The guards are lying in the road. The two prisoners step over them carefully and say sorry to each one.",
+        "One of the prisoners asks if there is a form for this. There is not. He offers to design one."
+       ]
+      ],
+      "verloren": [
+       "The cart rolls on",
+       [
+        "Your men are lying in the road. The cart drives round them. The two prisoners look back for a long time."
+       ]
+      ],
+      "rueckzug": [
+       "Called off",
+       [
+        "You let the cart pass and greeted politely. The guards greeted back. It was very awkward."
+       ]
+      ]
+     }
+    },
+    "sieg": {
+     "rob": [
+      "Two free men",
+      "{gold} gold from the guards' boots. The two prisoners insist on fighting for you at the end. They have only ever learned bookkeeping. You could not talk them out of it."
+     ],
+     "kill": [
+      "Two free men, three dead ones",
+      "{gold} gold from the guards' boots. The two prisoners insist on fighting for you at the end. They have only ever learned bookkeeping. They have entered the guards under losses."
+     ]
+    },
+    "verloren": [
+     "The cart got through",
+     "The next one takes another road. You know when it leaves. You can try again."
+    ]
+   },
+   "key": {
+    "titel": "Who opens the cell?",
+    "satz": "Tidy sweeps up behind Malchus. For thirty years he has been hoping that somebody walks free. He has left the key under the broom. This calls for light fingers. The lightest are at the top.",
+    "los": "Send him, on tiptoe",
+    "titel2": "Tidy's key",
+    "danach": [
+     "{name} found the key, the cell and your man, in that order. He was asleep. He asked for five more minutes.",
+     "Tidy held the door open for them. Then he swept up the footprints.",
+     "He is home. Malchus has already noticed. He counts heads for a living."
+    ],
+    "schon": "There is nobody in the cell. Tidy has given you the key anyway. He wanted to see somebody walk out of there so much that he did it himself, twice. Malchus has noticed.",
+    "schonlos": "Take the key"
+   }
+  },
+  "kampf": {
+   "titel": {
+    "acquittal": "Trial by combat",
+    "acquittalMatt": "Trial by combat",
+    "acquittalLeer": "Trial by combat",
+    "free": "He wants him back",
+    "freeWeg": "He wants him back",
+    "storm": "The scaffold",
+    "stormMatt": "The scaffold",
+    "stormLeer": "The scaffold",
+    "last": "The last moment",
+    "lastMatt": "The last moment",
+    "lastLeer": "The last moment"
+   },
+   "satz": {
+    "acquittal": "If {name} wins, he is innocent. If he loses, he was guilty. That is the whole law. Malchus has never fought anybody who was standing up. {name} can still die here.",
+    "acquittalMatt": "{name} is too weak to stand, and Malchus does not fight people who are lying down. It feels like work. The law allows you to send somebody else. If he wins, {name} is innocent.",
+    "acquittalLeer": "There is nobody left in the cell, so this time the accused is you. The law allows a lanista to send somebody else. It was written by a lanista.",
+    "free": "Malchus is at your gate with three of his boys and an empty sack. He is not angry. He would just like to finish what he started.",
+    "freeWeg": "Malchus has caught up with you, with three of his boys and an empty sack. He is not angry. He would just like to finish what he started.",
+    "storm": "The seats are sold out. {name} is kneeling at the block with empty hands. Reach him, and he gets a weapon and fights with you. He cannot die here.",
+    "stormMatt": "The seats are sold out. {name} is lying next to the block, too weak to kneel. Malchus finds that untidy. Whatever happens, he comes home.",
+    "stormLeer": "The seats are sold out, and there is nobody on the block. Malchus has asked the crowd for a volunteer. You are late, but you are welcome.",
+    "last": "The sword is already in the air. {name} is kneeling at the block with empty hands. Reach him, and he gets a weapon and fights with you. He cannot die here, and he comes home however it ends.",
+    "lastMatt": "The sword is already in the air. {name} is lying next to the block, too weak to kneel. He comes home, however it ends.",
+    "lastLeer": "The sword is already in the air, and there is nobody under it. Malchus is holding it up out of habit."
+   },
+   "dazu": {
+    "rein": "The court found nothing, so nobody extra has come.",
+    "gestrichen": "Every charge was struck out, so nobody extra has come.",
+    "punkt": "One open charge: one more of his boys.",
+    "punkte": "{n} open charges: {n} more of his boys.",
+    "buch": "The two bookkeepers fight on your side. They are not good. They are very grateful."
+   },
+   "gegner": {
+    "acquittal": "Malchus",
+    "free": "Malchus and three of his boys",
+    "storm0": "Malchus and four of his boys",
+    "storm1": "Malchus and five of his boys",
+    "storm2": "Malchus and six of his boys",
+    "storm3": "Malchus and seven of his boys",
+    "storm4": "Malchus and eight of his boys"
+   },
+   "hinweis": {
+    "wild": "Malchus is furious about his guards. He hits 15% harder and guards 25% worse."
+   },
+   "worte": {
+    "laedt": "Somebody is asking if everybody can see all right …",
+    "rueckfrage": "Home, everyone who can walk. It counts as a defeat. Malchus is used to people leaving early.",
+    "aus": {
+     "sieg": [
+      "The court rises",
+      [
+       "Malchus is lying on his back with his hood on crooked, looking up. He says he has never seen it from this side.",
+       "It is very quiet. Then somebody claps, once. Nobody here has ever seen the second half before."
+      ]
+     ],
+     "verloren": [
+      "Sentence carried out",
+      [
+       "Malchus wipes the blade and says thank you for coming. Your men are carried home, in one piece each. He counts it as a warm-up.",
+       "Your men lost. Malchus corrects their stance on the way out. He means it kindly."
+      ]
+     ],
+     "rueckzug": [
+      "Adjourned",
+      [
+       "You left before the verdict. Malchus has never seen the door used from the inside."
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "schluss": {
+  "knopf": "Put the ten pieces together",
+  "nochmal": "Read the small print again",
+  "buch": "Back to the Debt Book",
+  "weiter": "Read the small print",
+  "papier": {
+   "titel": "All ten pieces",
+   "kopf": "PROMISSORY NOTE",
+   "text": [
+    "The Lanista owes the bearer",
+    "ten thousand gold.",
+    "Payable in full, in gold,",
+    "or in whatever he has left."
+   ],
+   "unter": "P. Clawback, Executor",
+   "klein": "Page 1 of 9.",
+   "satz": "They fit. A bit of wax, a bit of blood, one bite. Nobody owns you any more.",
+   "lupe": "Then you see something, bottom right, very small.",
+   "los": "There is a letter, too"
+  },
+  "brief": {
+   "titel": "One last letter",
+   "von": "Probus Clawback, Executor of Estates",
+   "zeilen": [
+    "Congratulations! You have settled the first page.",
+    "I must confess I sold the other eight as well. I needed a new roof."
+   ],
+   "rein": "I asked around about you. Not one complaint, from any of the ten. My clerk thought the file was missing.",
+   "wenig": "I asked around about you. The ten had one or two things to say. I have had worse references myself.",
+   "hart": "I asked around about you. Some of the people I wanted to ask were no longer available. You seem to know why.",
+   "gruss": "Kind regards,",
+   "name": "P. Clawback",
+   "ps": "P.S. The roof is lovely. You must come and see it.",
+   "los": "How it all ended"
+  },
+  "ende": {
+   "titel": "Page one, settled",
+   "rein": [
+    "The good name",
+    "You paid ten monsters and did not become the eleventh. People take their hats off when your cart goes by. One of them threw flowers. It turned out they were for you."
+   ],
+   "wenig": [
+    "Mostly clean hands",
+    "You paid all ten. There are one or two things you would rather not hear read out again. The town has looked at both lists and decided to like you. It checks again now and then."
+   ],
+   "hart": [
+    "Nobody owes you anything",
+    "You paid all ten. Nobody will ever hang a bill on your door again, because nobody dares to go near it. It is very quiet. Your men sleep well. You own yourself, every single piece."
+   ],
+   "liste": "How they were paid",
+   "los": "Close the book"
+  },
+  "kerker": "He was already in your cells.",
+  "wege": {
+   "zahnlos": {
+    "fair": "Dog against dog. Nobody's dog died.",
+    "cruel": "You killed his dog. He came anyway.",
+    "straight": "You went straight in."
+   },
+   "bettelkoenig": {
+    "crown": "You stole his crown and left his beggars alone.",
+    "expose": "You shouted his name in the street.",
+    "straight": "You beat all the beggars, to be sure."
+   },
+   "wirtin": {
+    "regulars": "You went in past her regulars.",
+    "barrel": "You watered the last barrel.",
+    "straight": "You went in through the door, fists first."
+   },
+   "nirgendritter": {
+    "back": "You brought his donkey home and won.",
+    "keep": "You kept his donkey and won.",
+    "straight": "You won his tournament and forgot his donkey."
+   },
+   "rattenfaenger": {
+    "flute": "You played his tune backwards.",
+    "queen": "You killed the Queen of the Rats.",
+    "straight": "You did not listen. It helped."
+   },
+   "giftmischerin": {
+    "drink": "You drank from the right goblet.",
+    "sisters": "You visited all three of her sisters.",
+    "straight": "You skipped dinner and went straight in."
+   },
+   "haken": {
+    "judge": "You beat him with a judge at the table.",
+    "pickles": "You took his monkey first.",
+    "straight": "You sat down and let him cheat."
+   },
+   "saujaeger": {
+    "hunt": "You hunted the hunter.",
+    "lodge": "You went straight for him.",
+    "mother": "You killed Mother. He came furious.",
+    "decoy": "You hung his sign on somebody else.",
+    "alone": "One of yours went alone, and came back."
+   },
+   "schlachter": {
+    "cellar": "You found the right cellar.",
+    "duchess": "You stole his pig.",
+    "guild": "You took on the Guild of Meat.",
+    "storm": "You kicked in his cellar door."
+   },
+   "scharfrichter": {
+    "acquittal": "You won the case. Then you won the fight.",
+    "free": "You opened the cell and he came running.",
+    "storm": "You stormed his scaffold.",
+    "last": "You came at the very last moment."
+   }
+  }
+ }
+}
