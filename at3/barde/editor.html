@@ -16,7 +16,7 @@ main{max-width:1240px;margin:auto;padding:0 10px 30px}h1{font-size:16px;margin:6
 button,select,input[type=search]{font:inherit;min-height:44px;color:#f2dfb3;background:#3a2817;border:2px solid var(--rand);padding:6px 10px;border-radius:0}button{cursor:pointer;font-weight:bold}button:disabled{opacity:.45}button[aria-pressed=true]{background:var(--gold);color:#17110c}
 .reihe{display:flex;gap:6px;flex-wrap:wrap}.reihe>button{flex:1 1 auto}#spielen{background:#7a2a1e}
 .nah,#stand{z-index:2}.nah{position:absolute;left:0;right:0;bottom:0;gap:0!important;flex-wrap:nowrap!important}.nah button{min-height:44px;font-size:14px;padding:4px 2px;background:rgba(42,29,20,.88);border-width:2px 1px 0}.nah button[aria-pressed=true]{background:var(--gold)}
-#tabs{margin-top:6px}#tabs button{min-height:44px;padding:4px;background:var(--dunkel)}#tabs button[aria-pressed=true]{background:var(--gold)}.filter{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.filter select{width:100%;min-width:0}
+#tabs{margin-top:6px}#tabs button{min-height:44px;padding:4px;background:var(--dunkel)}#tabs button[aria-pressed=true]{background:var(--gold)}.filter{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.filter input{grid-column:1/-1}.filter select{width:100%;min-width:0}
 @media(max-width:899px){#unten[data-tab=lieder] #rechts,#unten[data-tab=text] #sLieder,#unten[data-tab=text] #sOpt,#unten[data-tab=opt] #sLieder,#unten[data-tab=opt] #sText{display:none}}
 .wahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 14px}.wahl label{display:flex;align-items:center;gap:9px;min-height:44px}.wahl input{width:22px;height:22px;accent-color:var(--gold)}.wahl select{flex:1;min-width:0}
 input[type=search]{width:100%;background:var(--dunkel)}
@@ -33,7 +33,7 @@ input[type=search]{width:100%;background:var(--dunkel)}
 <div class="reihe"><button id="spielen" disabled>▶ Abspielen</button><button id="zurueck" aria-label="Voriges Lied">⏮</button><button id="vor" aria-label="Nächstes Lied">⏭</button></div>
 <div class="reihe" id="tabs"><button data-tab="lieder" aria-pressed="true">Lieder</button><button data-tab="text" aria-pressed="false">Text</button><button data-tab="opt" aria-pressed="false">Einstellungen</button></div></div></div>
 <div id="unten" data-tab="lieder"><div id="sLieder">
-<h2>Lieder</h2><div class="filter"><input type="search" id="suche" placeholder="Suchen" aria-label="Titel suchen"><select id="gruppe" aria-label="Gruppe"><option value="">Alle Lieder</option></select></div><div id="liste"></div></div>
+<h2>Lieder</h2><div class="filter"><input type="search" id="suche" placeholder="Suchen" aria-label="Titel suchen"><select id="ordnung" aria-label="Lieder ordnen"><option value="genre">nach Genre</option><option value="thema">nach Thema</option></select><select id="gruppe" aria-label="Nur diese Gruppe zeigen"><option value="">Alle Genres</option></select></div><div id="liste"></div></div>
 <div id="rechts"><div id="sOpt"><h2>Einstellungen</h2><div class="wahl">
 <label>Es singen<select id="band"><option value="">wie im Lied</option><option value="T">nur Tullius</option><option value="TG">Tullius, Gluttonius</option><option value="TD">Tullius, Dormius</option><option value="GD">Gluttonius, Dormius</option><option value="TGD">alle drei</option></select></label>
 <label>Hauptstimme<select id="gast"><option value="">Tullius</option></select></label>
@@ -42,4 +42,4 @@ input[type=search]{width:100%;background:var(--dunkel)}
 <p id="hinweis" class="leise"></p><p class="leise"><a href="probe.html">Zur Hörprobe</a> (Stimmen vergleichen, Rechenzeit messen)</p></div>
 <div id="sText"><h2>Text</h2><p class="leise">Zeile antippen: ab dort singen.</p><div id="text"></div></div></div></div>
 </main>
-<script src="editor.js?v=3e2cee6c"></script></body></html>
+<script src="editor.js?v=cd556d8c"></script></body></html>

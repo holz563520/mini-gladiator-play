@@ -3,10 +3,15 @@
 // Gerechnet wird vor dem Auftritt (AT3GESANG.bereite), solange warten die drei. Kein Spielstand, kein Weltkern.
 (function(){
 'use strict';
-var V='3e2cee6c',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius',M:'Medicus',P:'Passant'};
+var V='cd556d8c',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius',M:'Medicus',P:'Passant'};
 var THEMA={lanista:'Über den Lanista',freiheit:'Freiheit',hunger:'Hunger',schlaf:'Schlaf',pfahl:'Der Pfahl',arena:'Arena'};
 var KLANG={spott:'Spottlied',trauer:'Trauerlied',marsch:'Siegesmarsch',klage:'Klage',freiheit:'Freiheitslied',wiege:'Schlaflied',seemann:'Shanty, flott','seemann-blau':'Shanty, betrunken','see-helm':'Shanty, Pfütze','see-wal':'Shanty, Waljagd','see-nixe':'Shanty, verliebt und betrunken','see-muschel':'Shanty, ruhig und ernst','see-tau':'Shanty, schwerer Zug',vogel:'Heldenlied mit Vogel',bowlblues:'Blues mit Mastino und Rabe',poleswing:'Swing mit Husky und Specht',sausagetango:'Tango mit Barsoi und Pfau','ballade-cold':'Rockballade mit Windspiel und Eule',western:'Western, langsam',westerngalopp:'Western, Galopp',choral:'Mönchsgesang mit Beat','choral-still':'Mönchsgesang ohne Beat','choral-loeffel':'Mönchslied, Klage','choral-gebote':'Mönchslied, prächtig','choral-fasten':'Mönchslied, düster','choral-wunder':'Mönchslied, ganz leise','choral-beichte':'Mönchslied, Prozession',
  'wild-techno':'Techno, hart','wild-techno-albern':'Techno, albern','wild-rock':'Rock','rap-battle':'Rap-Battle, lässig','rap-battle-albern':'Rap-Battle, albern','rap-star':'Hip-Hop, tiefer Bass','rap-freestyle':'Freestyle des Medicus mit Breakdance','rap-gasse':'Rap-Battle auf dem Marktplatz, mit Beatbox','rap-prophet':'Der Rübenprophet, harter Rap mit Megabass','rap-sieg':'Hip-Hop, Sieg','rap-niederlage':'Hip-Hop, Niederlage','rap-alltag':'Hip-Hop, Alltag',blase:'Dudelsack aus einer Schweineblase',maul:'Maultrommel',fidel:'Klage mit einer Saite',wunsch:'Wunschlied, alle drei neuen Instrumente',tausch:'Tauschtanz',vinum:'Tavernenlied, lateinisch',quid:'Pompöser Marsch, lateinisch',via:'Ballade, lateinisch','satz-luna':'Nachtlied, voller Klang','satz-luna-still':'Nachtlied, schlicht','satz-vox':'Chor, nur Stimmen','satz-vox-bordun':'Chor mit Bordun','satz-cras':'Tanzlied, sanfter Beginn','satz-cras-tanz':'Tanzlied, gleich voller Tanz'};
+// Genre je Melodie, in dieser Reihenfolge in der Liste. Es gilt der erste Eintrag, dessen Muster passt; eine neue Melodie ohne Eintrag landet unter „Andere Klänge“
+var GENRE=[['Hip-Hop & Rap',/^rap-/],['Techno',/^wild-techno/],['Rock',/^(wild-rock|ballade-)/],['Blues, Swing & Tango',/^(bowlblues|poleswing|sausagetango)$/],['Western',/^western/],['Shantys',/^see/],
+ ['Mönchsgesang',/^choral/],['Latein & Mittelalter',/^(satz-|(vinum|quid|via|vicit|victus|nuntius|epitaphium)$)/],['Spottlieder',/^(spott|vogel)$/],['Märsche',/^marsch$/],['Freiheitslieder',/^freiheit$/],['Schlaflieder',/^wiege$/],['Klagen & Trauerlieder',/^(klage|trauer|fidel)$/],['Seltsame Instrumente',/^(tausch|blase|maul|wunsch)$/],['Andere Klänge',/./]];
+var STILGENRE={shanty:'Shantys',latein:'Latein & Mittelalter',techno:'Techno',moench:'Mönchsgesang',rap:'Hip-Hop & Rap'};
+function genre(m){return GENRE.filter(function(g){return g[1].test(m||'-')})[0][0]}
 // Zweite Fassungen: Lied → weitere Melodien
 var FASSUNG={shanty:['seemann-blau'],longstare:['westerngalopp'],playagain:['wild-techno-albern'],battle:['rap-battle-albern'],turnip:['choral-still'],luna:['satz-luna-still'],voxmuro:['satz-vox-bordun'],saltabimus:['satz-cras-tanz']};
 var INSTR={drehleier:'Drehleier',leier:'Leier',rahmentrommel:'Rahmentrommel',floete:'Knochenflöte',fidel:'Fidel mit einer Saite',maultrommel:'Maultrommel',dudelsack:'Dudelsack'};
@@ -43,16 +48,24 @@ function blasen(){if(self.AT3AUFTRITT)AT3AUFTRITT.karte(!$('blasen').checked||KA
 // ── Liste ──
 function bauen(){var R=AT3REPERTOIRE.liste(),G={};
  R.forEach(function(x){var g=THEMA[x.thema]||x.thema,f=[x.melodie].concat(FASSUNG[x.id]||[]);f.forEach(function(m){(G[g]=G[g]||[]).push({id:x.id,titel:x.titel,mel:m,erst:m===x.melodie,wer:x.wer,unter:KLANG[m]||MEL[m]&&MEL[m].name||m})})});
- L=[];Object.keys(G).forEach(function(g){G[g].forEach(function(e){e.gruppe=g;L.push(e)})});
- MELDUNG.forEach(function(k,i){var l=AT3DICHTER.lied(k.m,k.seed,[]);if(l)STIL.forEach(function(s){var x=s[2](l,k.m,k.seed);if(x)L.push({gruppe:'Über Kämpfe und Ereignisse: '+k.name,bericht:k.bericht,kampf:i,stil:s,titel:x.titel,wer:saenger(x),unter:s[1]})})});
- var g='';L.forEach(function(e){if(e.gruppe!==g){g=e.gruppe;$('gruppe').add(new Option(g.replace('Über Kämpfe und Ereignisse: ','Kampf: '),g))}});malen()}
+ L=[];Object.keys(G).forEach(function(g){G[g].forEach(function(e){e.gruppe=g;e.genre=genre(e.mel);L.push(e)})});
+ MELDUNG.forEach(function(k,i){var l=AT3DICHTER.lied(k.m,k.seed,[]);if(l)STIL.forEach(function(s){var x=s[2](l,k.m,k.seed);if(x)L.push({gruppe:'Über Kämpfe und Ereignisse: '+k.name,bericht:k.bericht,kampf:i,stil:s,titel:x.titel,wer:saenger(x),unter:s[1],genre:STILGENRE[s[0]]||genre(x.melodie)})})});
+ ordnen()}
+// Ordnen nach Genre oder Thema: REIHE hält die Nummern der Stücke, die Nummern selbst bleiben. In jedem Genre zuerst das Liederbuch nach Titel, dann die Kampflieder
+var REIHE=[];
+function nachGenre(){return $('ordnung').value==='genre'}
+function gruppe(e){return nachGenre()?e.genre:e.gruppe}
+function ordnen(){var n={},O=GENRE.map(function(g){return g[0]}),s=$('gruppe');REIHE=L.map(function(e,i){return i});
+ if(nachGenre())REIHE.sort(function(a,b){var x=L[a],y=L[b];return O.indexOf(x.genre)-O.indexOf(y.genre)||(x.kampf!=null)-(y.kampf!=null)||(x.kampf==null?x.titel.localeCompare(y.titel,'en'):0)||a-b});
+ L.forEach(function(e){n[gruppe(e)]=(n[gruppe(e)]||0)+1});s.length=1;s.options[0].text=nachGenre()?'Alle Genres':'Alle Themen';
+ REIHE.forEach(function(i){var g=gruppe(L[i]);if(n[g]){s.add(new Option(g.replace('Über Kämpfe und Ereignisse: ','Kampf: ')+' ('+n[g]+')',g));n[g]=0}});malen()}
 function saenger(l){return['T','G','D'].filter(function(k){return l.zeilen.some(function(z){return z.wer.indexOf(k)>=0})})}
-function malen(){var el=$('liste'),s=$('suche').value.trim().toLowerCase(),g='',nur=$('gruppe').value;el.textContent='';L.forEach(function(e,i){if(nur&&e.gruppe!==nur||s&&(e.titel+' '+e.unter+' '+e.gruppe).toLowerCase().indexOf(s)<0)return;
- if(e.gruppe!==g){g=e.gruppe;var h=document.createElement('h2');h.textContent=g;el.append(h);if(e.bericht){var p=document.createElement('p');p.className='leise';p.textContent=e.bericht;el.append(p);var w=document.createElement('button');w.textContent='Neu würfeln';w.style.marginBottom='6px';w.onclick=(function(k){return function(){wuerfeln(k)}})(e.kampf);el.append(w)}}
- var b=document.createElement('button'),k=document.createElement('small');b.className='lied'+(i===AKT?' an':'');b.dataset.nr=i;b.textContent=e.titel;k.textContent=e.unter+' · '+e.wer.map(function(x){return W[x]}).join(', ');b.append(k);b.onclick=function(){waehle(i);start()};el.append(b)});
+function malen(){var el=$('liste'),s=$('suche').value.trim().toLowerCase(),g='',nur=$('gruppe').value;el.textContent='';REIHE.forEach(function(i){var e=L[i];if(nur&&gruppe(e)!==nur||s&&(e.titel+' '+e.unter+' '+e.gruppe+' '+e.genre).toLowerCase().indexOf(s)<0)return;
+ if(gruppe(e)!==g){g=gruppe(e);var h=document.createElement('h2');h.textContent=g;el.append(h);if(e.bericht&&!nachGenre()){var p=document.createElement('p');p.className='leise';p.textContent=e.bericht;el.append(p);var w=document.createElement('button');w.textContent='Neu würfeln';w.style.marginBottom='6px';w.onclick=(function(k){return function(){wuerfeln(k)}})(e.kampf);el.append(w)}}
+ var b=document.createElement('button'),k=document.createElement('small');b.className='lied'+(i===AKT?' an':'');b.dataset.nr=i;b.textContent=e.titel;k.textContent=e.unter+' · '+(nachGenre()&&e.kampf!=null?'Kampf: '+MELDUNG[e.kampf].name+' · ':'')+e.wer.map(function(x){return W[x]}).join(', ');b.append(k);b.onclick=function(){waehle(i);start()};el.append(b)});
  if(!el.firstChild)el.textContent='Kein Lied mit diesem Namen.'}
 // Andere Worte über denselben Kampf
-function wuerfeln(k){WUERFEL[k]=(WUERFEL[k]||0)+1;var m=MELDUNG[k],seed=m.seed+WUERFEL[k]*101,l=AT3DICHTER.lied(m.m,seed,[]);L.forEach(function(e){if(e.kampf!==k)return;var x=e.stil[2](l,m.m,seed);if(x){e.titel=x.titel;e.seed=seed;e.wer=saenger(x)}});malen();if(AKT>=0&&L[AKT].kampf===k&&!LAUFT)waehle(AKT)}
+function wuerfeln(k){WUERFEL[k]=(WUERFEL[k]||0)+1;var m=MELDUNG[k],seed=m.seed+WUERFEL[k]*101,l=AT3DICHTER.lied(m.m,seed,[]);L.forEach(function(e){if(e.kampf!==k)return;var x=e.stil[2](l,m.m,seed);if(x){e.titel=x.titel;e.seed=seed;e.wer=saenger(x);e.genre=STILGENRE[e.stil[0]]||genre(x.melodie)}});malen();if(AKT>=0&&L[AKT].kampf===k&&!LAUFT)waehle(AKT)}
 
 // ── Das gewählte Lied mit den Einstellungen ──
 function kopie(l){var n={},k;for(k in l)n[k]=l[k];return n}
@@ -96,7 +109,7 @@ function anzeige(){if(LAUFT===2){var z=AT3AUFTRITT.zustand(),l=AT3AUFTRITT.lage(
 // ── Bedienung ──
 $('spielen').onclick=function(){if(LAUFT)still();else start()};$('vor').onclick=function(){weiter(1)};$('zurueck').onclick=function(){weiter(-1)};$('suche').oninput=malen;
 document.querySelectorAll('[data-nah]').forEach(function(b){b.onclick=function(){kamera(b.dataset.nah)}});
-$('blasen').onchange=blasen;$('gruppe').onchange=malen;
+$('blasen').onchange=blasen;$('gruppe').onchange=malen;$('ordnung').onchange=function(){$('gruppe').value='';ordnen()};
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){$('unten').dataset.tab=b.dataset.tab;document.querySelectorAll('#tabs button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
 ['band','gast','instrumente','schlaf'].forEach(function(n){$(n).onchange=function(){if(AKT<0)return;var war=LAUFT;waehle(AKT);if(war)start()}});
 window.addEventListener('resize',function(){if(self.L4)kamera()});
