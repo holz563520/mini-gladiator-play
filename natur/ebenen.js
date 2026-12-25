@@ -159,7 +159,7 @@ const HAND={armN:1,foreF:1};
 const trifftKopf=(a,B)=>a.stoss&&(a.oben||a.arm)&&a.gegen===B.a.id;
 // +1: Teil p von A liegt über Teil q von B
 function wunsch(A,p,B,q){const a=info(A),b=info(B),d=B.ding||A.ding?A.y-B.y:(A.y-B.y)/(A.mass||1),y=d||(A.i-B.i)*1e-6;if(!a||!b)return Math.sign(y);
- if(a.liegt!==b.liegt)return a.liegt?-1:1;
+ if(a.liegt!==b.liegt)return a.liegt?-1:1;if(a.liegt&&N.liegen)return N.liegen.ueber(A.a,B.a,d);/* FS13: wer später fiel, liegt als Ganzes obenauf */
  if(a.liegt||A.back||B.back)return Math.sign(y);
  const gegner=a.gegen===B.a.id||b.gegen===A.a.id;if(!gegner||Math.abs(d)>NAH*2)return Math.sign(y);   // Teil für Teil nur zwischen Gegnern, wer nur danebensteht, liegt nach seiner Tiefe im Feld
  /* FS27: Beim Schildstoß liegt der Schild am hinteren Arm vor dem Leib des Gegners, aber wie sonst auch hinter dessen vorderem Arm */if(M.natur.schild){if(p==='armF'&&q==='armN'&&A.a.shieldBashTimer>0)return-1;if(q==='armF'&&p==='armN'&&B.a.shieldBashTimer>0)return 1}
@@ -197,7 +197,7 @@ function folge(L){const Z=N.eb.zahl;for(const F of L)if(!F.ding){F.gedreht=RUECK
  for(const r of R)for(const T of r)if(T.n==='boden')aus.push(T);
  const ord=L.map((F,i)=>i).sort((a,b)=>L[a].y-L[b].y||a-b);for(const i of ord)for(const T of R[i])if(T.n!=='boden'){T.unter=[];T.da=false;alle.push(T)}
  for(const r of R)for(let i=0;i<r.length;i++)if(r[i].n!=='boden')for(let j=i+1;j<r.length;j++)if(!(r[i].n==='foreF'&&r[j].n==='kopf'&&r[i].F.a.fsHand==='l'&&!beruehrt(r[i],r[j]))/* FS20: schlägt die hintere Hand und liegt sie nicht am eigenen Kopf, darf die Klinge des Gegners dazwischen liegen: über dem Kopf, unter der Schlaghand */)r[j].unter.push(r[i],1000,null,0);
- for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],ia=info(A),ib=info(B),fl=ia&&ib&&ia.liegt!==ib.liegt;if(!A.ding&&!B.ding&&fern(ganz(A),ganz(B)))continue;/* FS10 */const na=nummerVon(A.a),nb=nummerVon(B.a),v=na<nb?1:-1,pk=(v>0?na*65536+nb:nb*65536+na)*256;for(const S of R[i])for(const T of R[j]){if(S.n==='boden'||T.n==='boden')continue;
+ for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],ia=info(A),ib=info(B),fl=ia&&ib&&(ia.liegt!==ib.liegt||ia.liegt&&!!N.liegen/* FS13 */);if(!A.ding&&!B.ding&&fern(ganz(A),ganz(B)))continue;/* FS10 */const na=nummerVon(A.a),nb=nummerVon(B.a),v=na<nb?1:-1,pk=(v>0?na*65536+nb:nb*65536+na)*256;if(fl&&ia.liegt&&ib.liegt){/* FS13: wer lag bisher vorn? */let s=0;for(let k=0;k<256;k++)s+=GEMERKT.get(pk+k)||0;if(s)N.liegen.zugleich(A.a,B.a,Math.sign(s)*v)}for(const S of R[i])for(const T of R[j]){if(S.n==='boden'||T.n==='boden')continue;
    const ding=A.ding||B.ding;if(!ding&&!beruehrt(S,T))continue;let w=wunsch(A,S.n,B,T.n);
    if(!ding){const k=v>0?pk+TNR[S.n]*16+TNR[T.n]:pk+TNR[T.n]*16+TNR[S.n],g=A.gedreht||B.gedreht?undefined/* wer sich vom Betrachter weg- oder zu ihm hindreht, wird ganz neu gemalt und neu einsortiert */:GEMERKT.get(k);const gg=ia.gegen===B.a.id||ib.gegen===A.a.id;let gw=g!==undefined||fl?10:gg?1:5;const sa=ia.stoss&&ia.gegen===B.a.id,sb=ib.stoss&&ib.gegen===A.a.id;if(sa&&ia.schlag===S.n&&w>0||sb&&ib.schlag===T.n&&w<0)gw=Math.max(gw,8);if(g!==undefined&&!fl/* wer hinfällt, kommt sofort nach unten und bleibt dort, bis er sich gelöst hat */&&g*v!==w){
      // Zweite Ausnahme: im Augenblick des Stoßes kommt die schlagende Hand vor die Stelle, die sie trifft. Trifft sie den Kopf, ordnet sich der ganze Kopf neu (er fliegt ohnehin zur Seite)
@@ -230,7 +230,7 @@ const NUR=window.FSNUR||null,fuer=a=>!NUR||!!(a.g&&a.g.body)&&M.weapon(a).id===N
 const LEER=[],holen=()=>LEER.pop()||new Blatt(),zurueck=B=>{B.leer();LEER.push(B)};
 // Eine Figur allein (auch in die Zwischenbilder von arena.js)
 function einzeln(a,echt,setze,male){const B=holen();B.auf(echt);const F=B.figur(a);F.y=a.y;const zw=a._paintCtx===echt;if(zw)a._paintCtx=B;/* Zwischenbild: gangarten.js erkennt die Fläche daran und rechnet Waffenspitze und Trefferstelle zurück ins Feld */
- setze(B);try{male()}finally{if(zw)a._paintCtx=echt;setze(echt);try{const L=reihe([F]);N.eb.pruef?.(B,L,[F]);B.male(L)}finally{zurueck(B)}}}
+ setze(B);try{male()}finally{if(zw)a._paintCtx=echt;setze(echt);try{const L=reihe([F]);N.eb.pruef?.(B,L,[F]);const b2=a._fsBoden;if(b2){/* FS13: Zwischenbild eines Liegenden in zwei Schichten, damit Schatten und Waffe nie auf einem anderen liegen */B.echt=b2;B.male(L.filter(T=>T.n==='boden'));B.echt=echt;B.male(L.filter(T=>T.n!=='boden'))}else B.male(L)}finally{zurueck(B)}}}
 const mensch=a=>!a.rex&&!a.hahn&&!a.draggedBy&&!a.grabbedBy&&a.g&&a.g.body;
 // Fasst nahe Figuren zusammen. O = Liste der Dinge im Bild {y, x, a, render}. Aufgezeichnet wird jeder an seinem alten Platz in der Reihe (Waffen zielen auf das eben Gemalte), wirklich gemalt beim letzten der Gruppe
 // FS10: gemalt wird er, wo der Bewegungskern ihn hinstellt (Schritt auf den Gegner zu, nur im Bild)
@@ -238,7 +238,7 @@ const vers=a=>{const q=N.kern&&N.kern.von(a);return q&&(q.vx||q.vy)?q:null};
 function gruppen(O,b,echt,setze){NEU=new Map();if(b.actors.length>60||b.verdictCamera||NUR&&!b.actors.some(a=>mensch(a)&&fuer(a)))return void(GEMERKT=NEU);
  const F=O.filter(o=>o.a&&mensch(o.a)&&!(M.battleHidden?.(o.a))),el=new Map(F.map(o=>[o,o])),wurzel=o=>{while(el.get(o)!==o)o=el.get(o);return o},gr=new Map(F.map(o=>[o,1])),P=[];
  const weite=a=>{const w=M.weapon(a);return(['spear','trident','halberd','javelin'].includes(w.id)?84:w.id==='fist'?46:72)*Math.max(1,a.renderScale||1)};
- for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const p=F[i],q=F[j],vp=vers(p.a),vq=vers(q.a),dx=Math.abs(p.a.x+(vp?vp.vx:0)-q.a.x-(vq?vq.vx:0)),dy=Math.abs(p.a.y+(vp?vp.vy:0)-q.a.y-(vq?vq.vy:0));if(dy>46||dx>Math.max(weite(p.a),weite(q.a))+34||!fuer(p.a)&&!fuer(q.a))continue;if(liegt(p.a)&&liegt(q.a))continue;P.push([dx+dy*1.5,p,q])}
+ for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const p=F[i],q=F[j],vp=vers(p.a),vq=vers(q.a),dx=Math.abs(p.a.x+(vp?vp.vx:0)-q.a.x-(vq?vq.vx:0)),dy=Math.abs(p.a.y+(vp?vp.vy:0)-q.a.y-(vq?vq.vy:0));const beide=liegt(p.a)&&liegt(q.a);if(beide){/* FS13: Liegende übereinander, zuletzt geprüft */if(N.liegen&&dy<44&&dx<150)P.push([1e4+dx+dy*1.5,p,q]);continue}if(dy>46||dx>Math.max(weite(p.a),weite(q.a))+34||!fuer(p.a)&&!fuer(q.a))continue;P.push([dx+dy*1.5,p,q])}
  if(!P.length)return void(GEMERKT=NEU);P.sort((s,t)=>s[0]-t[0]);for(const[,p,q]of P){const s=wurzel(p),t=wurzel(q);if(s===t||gr.get(s)+gr.get(t)>8)continue;el.set(t,s);gr.set(s,gr.get(s)+gr.get(t))}
  const G=new Map();for(const o of F){const w=wurzel(o);if(gr.get(w)<2)continue;(G.get(w)||G.set(w,[]).get(w)).push(o)}let offen=G.size;
  for(const L of G.values()){L.sort((s,t)=>s.y-t.y);const y0=L[0].y,y1=L[L.length-1].y;
@@ -250,5 +250,5 @@ function gruppen(O,b,echt,setze){NEU=new Map();if(b.actors.length>60||b.verdictC
  if(!offen)GEMERKT=NEU}
 // Faust: beide Hände gleich, solange er mit bloßen Händen aufrecht kämpft. R = rect aus arena.js
 function faust(R,h,haut,fern){R(h.x-4,h.y-4,8,8,'#22150c');R(h.x-3,h.y-3,6,6,haut);R(h.x-3,h.y-3,6,1,fern?'#d9ac8166':'#eac39a');R(h.x-1,h.y,1,3,'#22150c55');R(h.x+1,h.y,1,3,'#22150c55')}
-N.eb={fuer,nur:NUR,Blatt,einzeln,gruppen,faust,VORN,HINTEN,wunsch,beruehrt,pruef:null,zahl:null,vergiss(){GEMERKT=new Map();NEU=new Map();ARM.clear();RUECKEN.clear();STOSS.clear()},merk:()=>GEMERKT};
+N.eb={fuer,neuerUmriss:b=>UMRISS.delete(b)/* FS13 */,nur:NUR,Blatt,einzeln,gruppen,faust,VORN,HINTEN,wunsch,beruehrt,pruef:null,zahl:null,vergiss(){GEMERKT=new Map();NEU=new Map();ARM.clear();RUECKEN.clear();STOSS.clear()},merk:()=>GEMERKT};
 })();

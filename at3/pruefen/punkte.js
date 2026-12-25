@@ -65,6 +65,8 @@ var G=[
   achte:'Achte darauf, ob ein Getroffener schwer und natürlich nach hinten fällt: erst langsam, dann schnell, mit nachschlagenden Beinen.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
  {id:'sturzarten',titel:'Alle Arten zu fallen',schritte:['FS12'],seite:'pruefen/kampf.html',frage:'kampf=sturz&fs=1',
   achte:'Achte darauf, ob jeder anders fällt: aufs Gesicht, auf die Hüfte, in die Knie, mit weggezogenen Beinen oder schlaff. Waffe und Schild fallen für sich und bleiben liegen.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
+ {id:'liegen',titel:'Richtig liegen',schritte:['FS13'],seite:'pruefen/kampf.html',frage:'kampf=sturz&fs=1',
+  achte:'Achte darauf, ob jeder anders daliegt, die Beine am Boden sind, Verletzte atmen, sich krümmen und die Wunde halten und Tote ganz still sind.',dann:'Nach dem Kampf startet „Neuer Kampf“ den nächsten.'},
  {id:'schwerter',titel:'Neue Schwertschläge',schritte:['FS20'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=schwert&fs=1',
   achte:'Achte darauf, ob Hieb, Stich und Drehschlag Kraft haben, flüssig ineinander übergehen und die Klinge trifft.',dann:'Gladius mit Schild und Langschwert ohne Schild. Mit „Zoom“ kommst du näher heran.'},
  {id:'aexte',titel:'Neue Axtschläge',schritte:['FS23'],seite:'pruefen/kampf.html',frage:'kampf=axt&fs=1',
