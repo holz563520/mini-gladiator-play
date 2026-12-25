@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='f9393d5c';
+var BUILD='d54c09fb';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -115,6 +115,7 @@ var BUILD='f9393d5c';
   if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0'))for(const t of['kern','muster']){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/'+t+'.js?v='+V;h.onerror=()=>console.warn('JB1');document.body.appendChild(h);}/* JB1 (JUBEL_FAHRPLAN.md): Jubeln, bis JB7 nur mit ?jb=1 */
   if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0')&&!fsQ('jb4=0')){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/spotten.js?v='+V;h.onerror=()=>console.warn('JB4');document.body.appendChild(h);}/* JB4: Beleidigen und Drohen */
   if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0')&&!fsQ('jb2=0')){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/springen.js?v='+V;h.onerror=()=>console.warn('JB2');document.body.appendChild(h);}/* JB2: Springen und Akrobatik */
+  if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0')&&!fsQ('jb3=0')){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/tanzen.js?v='+V;h.onerror=()=>console.warn('JB3');document.body.appendChild(h);}/* JB3: Tanzen */
   if(n==='koennen-spiel'){const h=document.createElement('script');h.async=false;h.src='kampfansturm.js?v='+V;document.body.appendChild(h);}/* Ansturm: Waffe schwingt nach hinten, Gebrüll; ?ansturm=0 */
   if(n==='koennen-spiel'&&!/[?&]ankunft=0(?![0-9])/.test(location.search)){const h=document.createElement('script');h.async=false;h.src='kampfankunft.js?v='+V;document.body.appendChild(h);}/* Schlag bei der Ankunft; ?ankunft=0 */}));
 

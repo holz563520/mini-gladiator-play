@@ -2,10 +2,10 @@
 // Übernommen: Knurren, Schlürfen aus stil/bowlblues.js (der Mastino), Jaulen aus stil/poleswing.js (der Husky), Schnarchen aus stil/sausagetango.js, Schritte und Klirren aus stil/shanty.js. Das Bellen ist das Lautpaket der Rasse „bulldogge“ aus dist/hund.js (Grundton 130 Hz, dieselben Mundräume), hier nachgerechnet statt über WebAudio.
 // Neu: Hecheln (im Takt der Hi-Hat), Lefzen als Trommelwirbel, Rülpser, Furz, Schluchzen für Gluttonius. Keine Aufnahmen, alles gerechnet. Gleicher Seed, gleicher Ton.
 'use strict';
-if(!(self.AT3STIL&&self.AT3STIL.bowlblues))importScripts('stil/bowlblues.js?v=f9393d5c');
-if(!self.AT3STIL.poleswing)importScripts('stil/poleswing.js?v=f9393d5c');
-if(!self.AT3STIL.sausagetango)importScripts('stil/sausagetango.js?v=f9393d5c');
-if(!self.AT3HOUND)importScripts('stil/hound-takt.js?v=f9393d5c');
+if(!(self.AT3STIL&&self.AT3STIL.bowlblues))importScripts('stil/bowlblues.js?v=d54c09fb');
+if(!self.AT3STIL.poleswing)importScripts('stil/poleswing.js?v=d54c09fb');
+if(!self.AT3STIL.sausagetango)importScripts('stil/sausagetango.js?v=d54c09fb');
+if(!self.AT3HOUND)importScripts('stil/hound-takt.js?v=d54c09fb');
 (()=>{
  const {sin,cos,exp,min,max,floor,PI,abs,tanh}=Math,TAU=2*PI,weich=x=>{x=max(0,min(1,x));return x*x*(3-2*x);},T=self.AT3HOUND,{rassel}=self.AT3STIL.shanty.teile,{brumm,schluerf}=self.AT3STIL.bowlblues.teile,{husky}=self.AT3STIL.poleswing.teile,{schnarch}=self.AT3STIL.sausagetango.teile;
  // Drei Mundräume als Bandfilter (Chamberlin, zwei Durchläufe je Wert)
