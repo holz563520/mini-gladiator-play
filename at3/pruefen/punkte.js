@@ -73,6 +73,8 @@ var G=[
   achte:'Achte darauf, ob der schwere Axtkopf erst ganz zum Schluss umschlägt, tief einschlägt und mit einem Ruck wieder herauskommt.',dann:'Axt mit Rundschild und Doppelaxt. Trifft einer den Schild, hakt er sich manchmal am Rand ein. Mit „Zoom“ kommst du näher heran.'},
  {id:'speere',titel:'Neue Speerstöße',schritte:['FS25'],seite:'pruefen/kampf.html',frage:'kampf=speer&fs=1',
   achte:'Achte darauf, ob der Schaft beim Stich durch die vordere Hand gleitet, die Spitze sofort zurückkommt und mit Schild über den Rand gestochen wird.',dann:'Speer mit Schild und Dreizack mit beiden Händen. Mit „Zoom“ kommst du näher heran.'},
+ {id:'wucht',titel:'Neue Schläge mit Streitkolben und Hammer',schritte:['FS24'],seite:'pruefen/kampf.html',frage:'kampf=wucht&fs=1',
+  achte:'Achte darauf, ob er weit ausholt, der Schlag den anderen zusammendrückt und die Waffe danach zurückprallt. Beim Hammer: beide Hände, erst der Schritt, dann der Schlag.',dann:'Streitkolben mit Rundschild und Hammer mit beiden Händen. Mit „Zoom“ kommst du näher heran.'},
  {id:'schilde',titel:'Neue Schilde',schritte:['FS27'],seite:'pruefen/kampf.html',frage:'kampf=schild&fs=1',
   achte:'Achte darauf, ob ein geblockter Schlag Schild, Arm und Schulter sichtbar zurückdrückt, ob sie sich hinter dem Schild klein machen und ob der Schildstoß Gewicht hat.',dann:'Alle fünf Schilde sind dabei, drei gegen drei. Mit „Zoom“ kommst du näher heran.'},
  {id:'faeuste',titel:'Deckung und Kopfschlag',schritte:['FS5'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=faust&fs=1',

@@ -34,7 +34,7 @@ function trage(z,P,rang){const A=z.fs27a;if(!A||!P||!P.o&&!z.w.ammo||!P.o&&M.wou
 
 // ══════ Die Waffenhand hinter dem Schild ══════ dieselbe Grundhaltung wie sonst, nur zurückgenommen. Meldet eine neue Waffe eine eigene Wache an, hier eintragen
 const NORM={t:3,l:3,n:0,x:0,r:[10,0,0],f:[-10,0,.05],m:[16,-44],o:[18,-50],k:[0,0,0],w:-.6};
-function grund(z){const l=stufe(z),w=z.w,K=window.AT3LAUF&&AT3LAUF.kampfschritt;let B=null;if(w.id==='fist')B=N.faust&&N.faust.deckung(l);else if(N.schwert&&N.schwert.WAFFEN[w.id])B=N.schwert.wache(l);else if(N.axt&&w.id==='axe')B=N.axt.wache('axe',l);else if(N.speer&&(w.id==='spear'||w.id==='trident'))B=N.speer.wache(w.id,false,l);else if(K&&K.form)B=K.form(w,l,true);const p=Object.assign({},NORM,B||{});if(w.ammo){delete p.m;delete p.w}return p}
+function grund(z){const l=stufe(z),w=z.w,K=window.AT3LAUF&&AT3LAUF.kampfschritt;let B=null;if(w.id==='fist')B=N.faust&&N.faust.deckung(l);else if(N.schwert&&N.schwert.WAFFEN[w.id])B=N.schwert.wache(l);else if(N.axt&&w.id==='axe')B=N.axt.wache('axe',l);else if(N.wucht&&(w.id==='club'||w.id==='mace'))B=N.wucht.wache(w.id,l)/* FS24 */;else if(N.speer&&(w.id==='spear'||w.id==='trident'))B=N.speer.wache(w.id,false,l);else if(K&&K.form)B=K.form(w,l,true);const p=Object.assign({},NORM,B||{});if(w.ammo){delete p.m;delete p.w}return p}
 // Die Waffe steckt nie im Gegner: steht er zu nah, zeigt sie steiler
 function frei(z,p){if(!p.m||p.w===undefined)return p;const L=N.kern.spitze(z.w);if(!L)return p;const v=p.m[0]+(p.x||0)+Math.cos(p.w)*L-(z.abstand-14);if(!(v>0))return p;const zu=Math.min(v,8);p.m=plus(p.m,-zu,0);const c=(z.abstand-14-(p.x||0)-p.m[0])/L;if(Math.cos(p.w)>c)p.w=-Math.min(1.5,Math.max(Math.acos(kl(c,.07,1)),-p.w));return p}
 

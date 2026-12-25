@@ -119,11 +119,12 @@ function sprite(item,blood,age){const mo=item.modell&&M.modellBild?.(item)||null
  while(cache.size>MAX_CACHE||cachePixels*4>MAX_BYTES){const first=cache.keys().next().value,old=cache.get(first);cachePixels-=old.canvas.width*old.canvas.height;cache.delete(first);}return result;
 }
 function draw(ctx,item,opt={}){const blood=item.trainingWood?0:clamp(opt.blood??item.blood??0,0,1),angle=opt.angle||0,scale=opt.scale??1,x=opt.x||0,y=opt.y||0,t=opt.time||0,s=sprite(item,blood,opt.age||0);
-ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.imageSmoothingEnabled=false;ctx.drawImage(s.canvas,-s.ox,-s.oy);
+/* FS24 (natur/wucht.js, nur Kampffenster von AT3): Hammer umgedreht gehalten, die Schlagfläche geht beim Schlag voraus */const kehr=M.hammerKehrt&&item.def==='hammer'?-1:1;
+ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale*kehr);ctx.imageSmoothingEnabled=false;ctx.drawImage(s.canvas,-s.ox,-s.oy);
 if(item.def==='bow'||item.def==='crossbow'){const bow=item.def==='bow',pose=opt.pose||{},nock=bow?-4-18*(pose.tension||0):12-17*(pose.tension??1),ax=bow?-4:11;ctx.strokeStyle='#dccdab';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,-22);ctx.lineTo(nock,0);ctx.lineTo(ax,22);ctx.stroke();if(pose.loaded){ctx.fillStyle='#ac9069';ctx.fillRect(nock,-1,34,2);ctx.fillStyle='#d7e1cc';ctx.fillRect(nock+31,-2,5,4)}}if(s.modell?.lebt){try{ctx.save();s.modell.lebt(ctx,opt.time??M.s?.battle?.time??0,{...opt.pose,angle});}catch(e){s.modell.lebt=null;console.warn('NG2 '+item.modell,e);}finally{ctx.restore();}}ctx.restore();
 if(opt.drips===false||blood<.5||(opt.age||0)>.65||!s.dripPoints.length||['javelin','throwaxe'].includes(item.def))return;
 // Pick the actual lowest blood-bearing point after rotation, so gravity stays vertical.
-const eligible=s.dripPoints,cs=Math.cos(angle),sn=Math.sin(angle);let tip=eligible[0];if(!tip)return;for(const p of eligible)if(p[0]*sn+p[1]*cs>tip[0]*sn+tip[1]*cs)tip=p;if(!tip)return;
+const eligible=kehr<0?s.dripPoints.map(p=>[p[0],-p[1]]):s.dripPoints,cs=Math.cos(angle),sn=Math.sin(angle);let tip=eligible[0];if(!tip)return;for(const p of eligible)if(p[0]*sn+p[1]*cs>tip[0]*sn+tip[1]*cs)tip=p;if(!tip)return;
 const tx=x+(tip[0]*cs-tip[1]*sn)*scale,ty=y+(tip[0]*sn+tip[1]*cs)*scale,period=3.8-blood*1.7,phase=(t+seed(item.def)%23*.13)%period;
 if(phase<.65){const sz=(.45+phase)*scale;ctx.fillStyle='#8c2430';ctx.fillRect(Math.round(tx),Math.round(ty),Math.max(1,scale*.7),Math.max(1,sz));}
 for(let i=0;i<2;i++){const age=phase-.65-i*.13;if(age<0||age>.7)continue;const dy=(6*age+72*age*age)*scale;ctx.fillStyle=i?'#691e28':'#ae3039';ctx.fillRect(Math.round(tx+i*.7*scale),Math.round(ty+dy),Math.max(1,scale*.7),Math.max(1,scale*(1+age*2.2)));}

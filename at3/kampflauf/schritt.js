@@ -1,5 +1,5 @@
 // WAS DIE DATEI TUT: FS17 (NATUERLICH_FAHRPLAN.md): Kampfschritt nah am Gegner: Belauern in kleinen Gleitschritten, echter Seitschritt, Kreisen, rückwärts mit tastendem Fuß, Antäuschen, je Waffe eine eigene Haltung. Nur Bild, nur mit ?fs=1, aus mit ?fs17=0.
-// Weiter weg geht er wie in gehen.js (FS16), ab NAH übernimmt der Bewegungskern (natur/kern.js) mit diesen Schritten. Arme und Rumpf kommen aus der laufenden Bewegung dort (Fäuste FS5, Gladius und Langschwert FS20, Äxte FS23, Speer und Dreizack FS25), für alle anderen Waffen aus HALTUNG.
+// Weiter weg geht er wie in gehen.js (FS16), ab NAH übernimmt der Bewegungskern (natur/kern.js) mit diesen Schritten. Arme und Rumpf kommen aus der laufenden Bewegung dort (Fäuste FS5, Gladius und Langschwert FS20, Äxte FS23, Speer und Dreizack FS25, Keule, Streitkolben und Hammer FS24), für alle anderen Waffen aus HALTUNG.
 // · Füße (plan): kein Takt nach der Uhr, sondern echte Schritte. Ein stehender Fuß bleibt auf seinem Fleck im Feld. Hängt er weit genug zurück, hebt er sich knapp vom Boden und setzt dort auf, wo der Mann gleich steht. Immer nur einer, der in Laufrichtung zuerst,
 //   der andere zieht nach. Darum kreuzen sich die Beine nie, und zur Seite geht es wirklich zur Seite. Rückwärts sucht der Ballen erst den Boden (tastet), dann kommt die Ferse herunter und zuletzt das Gewicht.
 // · Beine (bein): räumlich gerechnet (Ober- und Unterschenkel je 16), weil der Fuß beim Seitschritt vor oder hinter dem Mann steht. tief(): so tief muss der Körper, damit beide Beine reichen.
@@ -121,7 +121,7 @@ function gilt(z){var a=z.a,w=z.w,rs=Math.max(.3,a.renderScale||1),q=z.schlag;if(
  if(z.abstand>150&&!schritthaft(z)||a.wind>0||a.swing>0||a.pendingStrike||a.warCry>0||a.shoutTimer>0&&a.moveSpeed<2||a.fullDraw||a.reloadTimer>0||a.postKickPose>0||a.stun>0)return false;
  if(q&&(!q.traf||q.rest>0)||z.treffer&&z.treffer.seit<.4)return false;      // Schläge und Treffer dieser Waffen malt noch das heutige Bild (FS21 bis FS30)
  return{key:'b',links:w.hand==='l'&&!w.twoHand}}
-function wache(z){var a=z.a,w=z.w,l=z.koennen?z.koennen.eigen:6,s=(l-1)/9,v=z.wurf(1)*6,schwert=N.schwert&&N.schwert.WAFFEN[w.id]&&!w.twoHand,schild=!w.twoHand&&!!(M.usableShield&&M.usableShield(a)),axt=N.axt&&(w.id==='axe'||w.id==='doubleaxe'),B=schwert?N.schwert.wache(l):axt?N.axt.wache(w.id,l):form(w,l,schild),
+function wache(z){var a=z.a,w=z.w,l=z.koennen?z.koennen.eigen:6,s=(l-1)/9,v=z.wurf(1)*6,schwert=N.schwert&&N.schwert.WAFFEN[w.id]&&!w.twoHand,schild=!w.twoHand&&!!(M.usableShield&&M.usableShield(a)),axt=N.axt&&(w.id==='axe'||w.id==='doubleaxe'),B=schwert?N.schwert.wache(l):axt?N.axt.wache(w.id,l):N.wucht&&N.wucht.SCHLAG[w.id]?N.wucht.wache(w.id,l)/* FS24 */:form(w,l,schild),
   p=N.kern.federn(z.t,v,{takt:zw(1.45,.8,s)*(w.weight>5?.8:1),stark:zw(.95,.45,s),basis:Object.assign({m:[17,-44],o:[13,-51]},B)});
  z.ks=1;if(!B.m||a.block||a.guardTime>0||M.woundCare&&M.woundCare(a)&&M.woundCare(a).holding){delete p.m;delete p.o;delete p.w;return p}
  p.w=B.w+Math.sin(z.t*zw(3.1,1.9,s)+v)*zw(.1,.035,s);if(w.id==='club'||w.id==='trident')p.w+=.05*Math.sin(z.t*2.2+v);if(w.twoHand)p.o=griff(p.m,p.w);return p}
