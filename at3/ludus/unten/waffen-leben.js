@@ -138,20 +138,48 @@ function route(von,nach){if(!von||!nach)return null;var w=weg(von[0],von[1],nach
 var ERS=null;
 function ersatz(){if(ERS)return ERS;var c=U.leinwand(16,50),g=c.getContext('2d');R(g,4,46,8,3,'rgba(0,0,0,.25)');R(g,5,30,2,16,'#5a4a38');R(g,9,30,2,16,'#5a4a38');R(g,4,14,8,17,'#5b4a36');R(g,4,28,8,3,'#3f3326');R(g,2,15,2,11,'#a07850');R(g,12,15,2,11,'#a07850');
  R(g,5,4,6,9,'#b58a5e');R(g,5,3,6,3,'#8f8a86');R(g,6,8,1,1,'#2a1a10');R(g,9,8,1,1,'#2a1a10');ERS=c;return c}
-function figurNeu(id,o){var f={id:id,x:Math.round(o.x),y:Math.round(o.y),fy:Math.round(o.y),bw:36,bh:96,col:8,row:0,al:1,art:o.art||'gladiator',gladiator:!!o.gladiator,bildVon:o.bildVon,traegt:null,
+function figurNeu(id,o){var f={id:id,x:Math.round(o.x),y:Math.round(o.y),fy:Math.round(o.y),bw:46,bh:96,col:8,row:0,al:1,art:o.art||'gladiator',gladiator:!!o.gladiator,bildVon:o.bildVon,traegt:null,
   male:function(g){var b=f.bildVon&&f.bildVon(),k=b&&b.k||1;if(f.al<1)g.globalAlpha=Math.max(0,f.al);
+   var tb=f.traegt&&f.tragVon&&f.tragVon(stilVon(f.traegt));if(tb&&tb.bild&&tb.haende){tragend(g,f,tb);if(f.al<1)g.globalAlpha=1;return}
    if(f.traegt&&f.row===1)traegtMalen(g,f);
    if(b&&b.bild)g.drawImage(b.bild,f.col*b.cw,f.row*b.ch,b.cw,b.ch,f.x-b.ax*k,f.fy-b.ay*k,b.cw*k,b.ch*k);else g.drawImage(ersatz(),f.x-8,f.fy-49);
    if(f.traegt&&f.row!==1)traegtMalen(g,f);
    if(f.funken&&(f.funken*7|0)%2)R(g,f.x+(f.row?-9:9),f.fy-37,1,1,'#ffe9a8');if(f.al<1)g.globalAlpha=1},
   tippen:o.tippen};K.figur(f);return f}
-// Was er trägt: das echte Waffenbild (wenn schon geholt), sonst ein Bündel in Sackleinen. Vor dem Körper in Gehrichtung
+// ── Tragen (Rückmeldung Thomas 25.12.2026): eigene Haltung aus dem Kampfkern (KK.uebungsbild 'bringen' und 'schultern'), das Ding liegt wirklich in den Händen. Lange Waffen über der Schulter, Klingen flach auf beiden Händen,
+//    Schild und Rüstung vor dem Leib, mehrere Stücke in der Kiste. Nach links wird alles zusammen gespiegelt. Bis der Streifen da ist (und mit ?trg=0) wie vorher ──
+var TRG=!/[?&]trg=0(?![0-9])/.test(root.location&&root.location.search||''),LANG={spear:1,trident:1,halberd:1,greatsword:1,long:1,javelin:1},VTRAG={};
+function stilVon(s){return s&&!(s.n>1)&&s.kind==='weapon'&&LANG[s.def]?'schultern':'bringen'}
+// Hebt er gerade etwas auf oder legt er es ab? 10 = ans Regal reichen, 11 = bücken
+function tragSpalte(f){return f.reicht>0?10:f.hebt>0?11:Math.min(9,f.col===10?9:f.col)}
+function finger(g,x,y,haut){x=Math.round(x);y=Math.round(y);R(g,x-2,y-1,4,3,'#2a1c12');R(g,x-1,y-1,3,2,haut||'#b89066')}
+function tragend(g,f,b){var c=tragSpalte(f),h=b.haende[c]||b.haende[8],k=b.k||1,s=f.traegt,t=s&&s.id!=null?WB[schl(s)]:null,mx=(h[0]+h[2])/2,my=(h[1]+h[3])/2;if(t&&!t.b)t=null;
+ g.save();g.translate(f.x,f.fy);if(f.row===1)g.scale(-1,1);g.drawImage(b.bild,c*b.cw,0,b.cw,b.ch,-b.ax*k,-b.ay*k,b.cw*k,b.ch*k);
+ function teil(x,y,w,ax,ay){g.save();g.translate(x,y);if(w)g.rotate(w);g.drawImage(t.b,t.x,t.y,t.w,t.h,-ax,-ay,t.w,t.h);g.restore()}
+ if(s.n>1||!t){kiste(g,Math.round(mx),Math.round(my),t,teil,s)}
+ else if(s.kind==='shield')teil(mx,my-3,0,t.w/2,t.h/2);
+ else if(s.kind!=='weapon'||s.def==='net')teil(mx,my+2,0,t.w/2,t.h);
+ else if(LANG[s.def]&&c<10)teil(h[0],h[1],1.77,t.ax,t.ay);
+ else teil(mx,my-1,-Math.PI/2-.1,t.w/2,t.h/2);
+ finger(g,h[0],h[1],b.haut);if(c>9||!LANG[s.def]||s.n>1||s.kind!=='weapon')finger(g,h[2],h[3],b.haut);g.restore()}
+// Mehrere Stücke (oder das Bild fehlt noch): offene Kiste auf den Unterarmen, zwei Stücke schauen heraus
+function kiste(g,x,y,t,teil,s){if(t){g.save();g.beginPath();g.rect(x-30,y-70,60,63);g.clip();if(s.kind==='weapon'){teil(x-4,y-13,.16,t.ax,t.ay);teil(x+4,y-12,-.14,t.ax,t.ay)}else{teil(x-3,y-4,-.1,t.w/2,t.h);teil(x+3,y-3,.12,t.w/2,t.h)}g.restore()}
+ R(g,x-10,y-9,20,11,'#24170d');R(g,x-9,y-8,18,9,'#7c5530');R(g,x-9,y-8,18,1,'#a87848');R(g,x-9,y-4,18,1,'#4a2d16');R(g,x-7,y-8,2,9,'#5e3d20');R(g,x+5,y-8,2,9,'#5e3d20');if(!t)R(g,x-7,y-11,14,3,'#8a6e45')}
+// Streifen des Verwalters: einmal geholt, frei mit der Karte
+function tragLaden(){if(!TRG||VTRAG.lade)return;VTRAG.lade=1;var lauf=LAUF;frageKern('uebungsbild',{gs:['bringen','schultern'].map(function(u){return{id:'wk7'+u,g:gVon(),uebung:u,dir:0}})}).then(function(r){var L=r&&r.bilder||[];if(lauf!==LAUF){L.forEach(function(b){if(b&&b.bild&&b.bild.close)b.bild.close()});return}
+  L.forEach(function(b){if(b)VTRAG[b.uebung]=b});if(K)K.neuZeichnen()},function(e){M.fehler='carry: '+e})}
+function tragFrei(){['bringen','schultern'].forEach(function(u){var b=VTRAG[u];if(b&&b.bild&&b.bild.close)b.bild.close()});VTRAG={}}
+// Gladiatoren: die Übungsstreifen aus leute.js, je Haltung ein Fach; jedes Bild nachgefragt, solange er da ist
+function gladTrag(pid){return function(u){var LL=root.L4LEUTE;return TRG&&LL&&LL.uebung?LL.uebung(pid,u,0,u==='schultern'?2:1)||null:null}}
+function gladFrei(pid){var LL=root.L4LEUTE;if(LL&&LL.uebungFrei){LL.uebungFrei(pid,1);LL.uebungFrei(pid,2)}}
+
+// Bis dahin: das echte Waffenbild (wenn schon geholt), sonst ein Bündel in Sackleinen. Vor dem Körper in Gehrichtung
 function traegtMalen(g,f){var s=f.traegt,t=s&&s.id!=null?WB[schl(s)]:null,dx=f.row?-7:7;
  if(t&&t.b){g.save();g.translate(f.x+dx,f.fy-36);g.rotate(f.row?-1.2:1.2);var k=Math.min(1,30/Math.max(t.w,t.h));g.drawImage(t.b,t.x,t.y,t.w,t.h,-t.ax*k,-t.ay*k,t.w*k,t.h*k);g.restore();return}
  var x=f.x+dx-5,y=f.fy-42;R(g,x,y,11,9,'#3a2a18');R(g,x+1,y+1,9,7,'#8a6e45');R(g,x+1,y+1,9,1,'#a8885a');R(g,x+5,y-1,1,3,'#5a4630');if(s&&s.n>1){R(g,x+3,y-3,6,3,'#3a2a18');R(g,x+4,y-2,4,1,'#9a7c50')}}
 function schl(s){return H&&H.schluessel?H.schluessel(s):String(s.id)}
-function bildHolen(L){if(!H||!H.frage)return;var neu=L.filter(function(s){return s&&s.id!=null&&WB[schl(s)]===undefined&&!WBL[schl(s)]});if(!neu.length)return;neu.forEach(function(s){WBL[schl(s)]=1});var lauf=LAUF;
- H.frage(neu.slice(0,6),1).then(function(r){if(lauf!==LAUF||!r||!r.teile)return;for(var k in r.teile){var t=r.teile[k];t.b=r.bild;WB[k]=t}},function(){});}
+function bildHolen(L){if(!H||!H.frage)return;var neu=L.filter(function(s){return s&&s.id!=null&&WB[schl(s)]===undefined&&!WBL[schl(s)]}).slice(0,6);if(!neu.length)return;neu.forEach(function(s){WBL[schl(s)]=1});var lauf=LAUF;
+ H.frage(neu,1).then(function(r){if(lauf!==LAUF||!r||!r.teile)return;for(var k in r.teile){var t=r.teile[k];t.b=r.bild;WB[k]=t}},function(){});}
 // Gehen: Weg ablaufen, Bild und Richtung setzen; fertig → true
 function gehe(f,dt){var w=f.weg;if(!w)return true;var a=w[f.i],z=w[f.i+1];if(!z){f.weg=null;f.col=8;return true}var l=Math.hypot(z[0]-a[0],z[1]-a[1])||1;f.d+=V_GEH*dt;f.s=(f.s||0)+V_GEH*dt;
  while(f.d>=l){f.d-=l;f.i++;a=w[f.i];z=w[f.i+1];if(!z){f.x=Math.round(a[0]);f.y=f.fy=Math.round(a[1]);f.weg=null;f.col=8;return true}l=Math.hypot(z[0]-a[0],z[1]-a[1])||1}
@@ -171,14 +199,14 @@ function frageKern(art,wunsch){return anschluss().then(function(a){var k=a.k.sta
 function keeperLaden(){if(keeperBild||keeperLade)return;keeperLade=1;var lauf=LAUF;frageKern('ludusbild',{gs:[{id:'wk7',g:gVon()}]}).then(function(r){var b=r&&r.bilder&&r.bilder[0];if(!b)throw new Error('ludusbild');if(lauf!==LAUF){if(b.bild&&b.bild.close)b.bild.close();keeperLade=0;return}keeperBild=b;M.keeperBild=1},function(e){keeperLade=0;M.fehler='keeper: '+e})}
 function verwalterKarte(){var k=D.querySelector('.l4u .l4karte');if(!k||!TX)return;var t=TX.verwalter,s=pultZeile()||t.tipp[(NR++)%t.tipp.length];
  k.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(t.name)+', '+ESC(t.sub)+'</b><p class="l4schild">“'+ESC(s)+'”</p>';var NS=root.AT3NUMERIUSSEITE;if(NS){var nb=D.createElement('button');nb.type='button';nb.className='knopf';nb.id='gm7Unten';nb.textContent='What he decides';nb.onclick=function(){NS.auf()};k.appendChild(nb)}/* GM7 */k.hidden=false;k.dataset.id='wk7-verwalter';sage(VW,s,'verwalter',true)}
-function verwalterAn(){var p=PKT.pult;VW=figurNeu('wk7-verwalter',{x:p[0],y:p[1],art:'npc',bildVon:function(){return keeperBild},tippen:verwalterKarte});VW.wer='verwalter';VW.plan=[];VW.warte=0;keeperLaden()}
+function verwalterAn(){var p=PKT.pult;VW=figurNeu('wk7-verwalter',{x:p[0],y:p[1],art:'npc',bildVon:function(){return keeperBild},tippen:verwalterKarte});VW.wer='verwalter';VW.tragVon=function(u){return VTRAG[u]||null};tragLaden();VW.plan=[];VW.warte=0;keeperLaden()}
 
 // ── Aufgaben des Verwalters: Schritte {geh:[x,y]}, {warte:s, sag:text, nimmt, legt, staub} ──
 function plane(schritte){if(!VW)return;if(AUFG.length>=6)AUFG.shift();AUFG.push(schritte)}
 function zuRegal(id){return regalPunkt(id)}
 function aufgabeVon(e){var nr=++NR,p,s;M.ereignisse++;
  switch(e.art){
-  case'rein':p=zuRegal(e.regal);if(!p)return;bildHolen(e.stuecke||[]);s={n:e.n,id:e.s?e.s.id:null};if(e.s)s=Object.assign({n:1},e.s);
+  case'rein':p=zuRegal(e.regal);if(!p)return;bildHolen(e.stuecke||[]);s={n:e.n,id:e.s?e.s.id:null};if(e.s)s=Object.assign({n:1},e.s);else{var st=e.stuecke&&e.stuecke[0]||(ALT&&ALT.regale[e.regal]&&ALT.regale[e.regal].wand||[]).filter(Boolean)[0];if(st){s=Object.assign({},st,{n:e.n,id:'buendel'});bildHolen([s])}}      /* die Kiste zeigt dieselbe Sorte, auch wenn die Stücke gleich in die Truhe gehen */
    plane([{geh:PKT.pult},{warte:.6,nimmt:s},{geh:p},{warte:2.4,sag:ereignisZeile(e,nr),legt:1,staub:p}]);break;
   case'zurueck':p=zuRegal(e.regal);if(!p)return;plane([{geh:PKT.klappe},{warte:.6,nimmt:Object.assign({n:e.n},e.stuecke&&e.stuecke[0]||{})},{geh:p},{warte:2.2,sag:ereignisZeile(e,nr),legt:1,staub:p}]);break;
   case'stand':p=zuRegal(e.regal);if(!p)return;bildHolen(e.stuecke||[]);s=e.s?Object.assign({n:1},e.s):Object.assign({n:e.n},e.stuecke&&e.stuecke[0]||{});
@@ -197,24 +225,24 @@ function leerlaufen(){var nr=++NR,h=hash('ll'+nr)%10,d=ALT;
  if(h<7){plane([{geh:PKT.pult},{warte:2.2,sag:waehle(zeilen('pult','wetzen',{}),nr),wetzt:1}]);return}
  if(h<9){plane([{geh:PKT.pult},{warte:2.4,sag:pultZeile()}]);return}}
 function verwalterTakt(dt){var f=VW;if(!f)return;if(f.weg){if(gehe(f,dt))f.schritt=null;return}
- if(f.warte>0){f.warte-=dt;f.funken=f.wetzt?(f.funken||0)+dt:0;if(f.warte<=0){f.wetzt=0;f.funken=0;f.col=8;var sch=f.akt;if(sch&&sch.legt){f.traegt=null;if(sch.staub)staub(sch.staub)}}return}
+ if(f.warte>0){f.warte-=dt;f.hebt=Math.max(0,(f.hebt||0)-dt);f.reicht=f.akt&&f.akt.legt&&f.warte<.6?f.warte:0;f.funken=f.wetzt?(f.funken||0)+dt:0;if(f.warte<=0){f.wetzt=0;f.funken=0;f.col=8;f.hebt=f.reicht=0;var sch=f.akt;if(sch&&sch.legt){f.traegt=null;if(sch.staub)staub(sch.staub)}}return}
  if(!f.plan.length){if(AUFG.length){f.plan=AUFG.shift().slice()}else{var heim=Math.hypot(f.x-PKT.pult[0],f.fy-PKT.pult[1])>4;if(heim){losgehen(f,PKT.pult);return}
    leerlauf-=dt;if(leerlauf<=0){leerlauf=9+hash('lz'+NR)%8;leerlaufen()}f.col=(uhr%11)>9.6?10:8;f.row=0;return}}
  var s=f.plan.shift();f.akt=s;if(s.geh){if(!losgehen(f,s.geh))f.plan=[];return}
- if(s.nimmt){f.traegt=s.nimmt;if(s.staub)staub(s.staub)}if(s.sag)sage(f,s.sag,'verwalter');f.wetzt=s.wetzt||0;f.warte=s.warte||1;if(s.nimmt)f.row=f.x<PKT.treppe[0]?0:f.row}
+ if(s.nimmt){f.traegt=s.nimmt;f.hebt=.45;if(s.staub)staub(s.staub)}if(s.sag)sage(f,s.sag,'verwalter');f.wetzt=s.wetzt||0;f.warte=s.warte||1;if(s.nimmt)f.row=f.x<PKT.treppe[0]?0:f.row}
 
 // ── Gladiatoren holen und bringen ──
 function besuch(e,nr){if(!lebt(e.pid)&&root.AT3SPIEL)return;if(BES.length>=2){if(WARTE.length<6)WARTE.push([e,nr]);return}var LL=root.L4LEUTE,p=zuRegal(e.regal);if(!p)return;
  var a=[PKT.oben[0],PKT.oben[1]],f=figurNeu('wk7-glad-'+e.pid+'-'+nr,{x:a[0],y:a[1],gladiator:true,bildVon:function(){return LL&&LL.bild?LL.bild(e.pid):null},tippen:function(){var n=vorname(e.pid);if(n)U.hinweis(n+' · '+(e.art==='bringen'?'returning':'fetching')+' a '+(TX.stueck[(e.s||e.neu).def]||'piece'))}});
- f.e=e;f.nr=nr;f.st='runter';f.al=0;f.weg=[a,PKT.treppe];f.i=0;f.d=0;f.ziel=p;if(e.art==='bringen')f.traegt=e.s;else if(e.art==='tausch')f.traegt=e.alt;bildHolen([e.s,e.neu,e.alt].filter(Boolean));BES.push(f);M.besuche++}
-function besuchTakt(dt){for(var i=BES.length-1;i>=0;i--){var f=BES[i];f.al=Math.min(1,Math.max(0,(f.fy-PKT.oben[1])/30));
+ f.e=e;f.nr=nr;f.st='runter';f.al=0;f.weg=[a,PKT.treppe];f.i=0;f.d=0;f.ziel=p;if(e.art==='bringen')f.traegt=e.s;else if(e.art==='tausch')f.traegt=e.alt;bildHolen([e.s,e.neu,e.alt].filter(Boolean));f.tragVon=gladTrag(e.pid);BES.push(f);M.besuche++}
+function besuchTakt(dt){for(var i=BES.length-1;i>=0;i--){var f=BES[i];f.al=Math.min(1,Math.max(0,(f.fy-PKT.oben[1])/30));f.hebt=Math.max(0,(f.hebt||0)-dt);[f.e.s,f.e.alt,f.e.neu].forEach(function(s){if(s)f.tragVon(stilVon(s))});
   if(f.weg){if(!gehe(f,dt))continue;if(f.st==='runter'){f.st='hin';if(!losgehen(f,f.ziel)){f.st='heim';f.weg=[[f.x,f.fy],PKT.oben];f.i=0;f.d=0}}
    else if(f.st==='hin'){f.st='dort';f.t=2.8;f.row=f.x<f.ziel[0]?0:f.row;sage(f,gladiatorZeile(f.e,f.nr),'gladiator');
-    if(f.e.art!=='holen'){f.traegt=null;staub(f.ziel)}if(f.e.art!=='bringen')f.traegt=f.e.art==='tausch'?f.e.neu:f.e.s;
+    f.tauscht=true;f.reicht=f.traegt?1:0;
     var z=ereignisZeile(f.e,f.nr+1);if(z)f.antwort=z}
    else if(f.st==='weg'){f.st='hoch';var w=route([f.x,f.fy],PKT.treppe);f.weg=(w||[[f.x,f.fy]]).concat([PKT.oben]);f.i=0;f.d=0}
-   else if(f.st==='hoch'){K.entferne(f.id);BES.splice(i,1);blaseLos(f);if(WARTE.length){var w2=WARTE.shift();besuch(w2[0],w2[1])}}continue}
-  if(f.st==='dort'){f.t-=dt;if(f.antwort&&f.t<1.6){if(VW)sage(VW,f.antwort,'verwalter');f.antwort=null}if(f.t<=0){f.st='weg';f.weg=[[f.x,f.fy],[f.x,f.fy]];f.i=0;f.d=0}}}}
+   else if(f.st==='hoch'){K.entferne(f.id);BES.splice(i,1);if(!BES.some(function(x){return x.e.pid===f.e.pid}))gladFrei(f.e.pid);blaseLos(f);if(WARTE.length){var w2=WARTE.shift();besuch(w2[0],w2[1])}}continue}
+  if(f.st==='dort'){f.t-=dt;if(f.tauscht&&f.t<2.1){f.tauscht=false;f.reicht=0;if(f.traegt)staub(f.ziel);f.traegt=null;if(f.e.art!=='bringen'){f.traegt=f.e.art==='tausch'?f.e.neu:f.e.s;f.hebt=.45}}      /* erst ablegen, dann das Neue nehmen */if(f.antwort&&f.t<1.6){if(VW)sage(VW,f.antwort,'verwalter');f.antwort=null}if(f.t<=0){f.st='weg';f.weg=[[f.x,f.fy],[f.x,f.fy]];f.i=0;f.d=0}}}}
 
 // ── Blasen: zwei Plätze, gemeinsame Grenze mit anderen Teilen (L4KBLASEN) ──
 // SPR4a: neue Blasen (L4U.ruf), der Zipfel geht mit Numerius, den Gladiatoren und der Ratte mit. Notausschalter ?spr4a=0
@@ -273,16 +301,17 @@ function takt(dt){if(!K||U.instanz()!==K)return;var t0=jetzt();uhr+=dt;if(uhr>=n
 var jetzt=root.performance&&root.performance.now?function(){return root.performance.now()}:function(){return Date.now()};
 function auf7(){var k=U.instanz();H=root.L4KAMMER;if(!k||!H||!TX)return;K=k;LAUF++;uhr=0;neuDaten=.5;ALT=null;ALTK='';TRAG=null;HOLT=false;STANDA=stand();AUFG=[];BES=[];WARTE=[];WB={};WBL={};STAUB=[];leerlauf=5;GESAGT={};
  punkte();verwalterAn();blasenAn();rattenAn();lichtStaubAn();if(TAKTK!==K){TAKTK=K;U.takt(takt)}M.offen=1}
-function zu7(){LAUF++;ERS=null;BLASE.forEach(function(b){BL.frei('wk7-'+b.nr)});K=TAKTK=VW=null;BLASE=[];RAT=[];BES=[];AUFG=[];WARTE=[];STAUB=[];WB={};WBL={};ALT=null;ALTK='';
+function zu7(){LAUF++;tragFrei();BES.forEach(function(f){gladFrei(f.e.pid)});ERS=null;BLASE.forEach(function(b){BL.frei('wk7-'+b.nr)});K=TAKTK=VW=null;BLASE=[];RAT=[];BES=[];AUFG=[];WARTE=[];STAUB=[];WB={};WBL={};ALT=null;ALTK='';
  if(keeperBild&&keeperBild.bild&&keeperBild.bild.close)try{keeperBild.bild.close()}catch(x){}keeperBild=null;keeperLade=0;M.offen=0}
 root.addEventListener('ludus4u:auf',function(ev){if(ev.detail&&ev.detail.id==='waffenkammer')bereit.then(function(){if(U.offen()==='waffenkammer'&&U.instanz()&&!K)auf7()})});
 root.addEventListener('ludus4u:zu',function(ev){if(ev.detail&&ev.detail.id==='waffenkammer')zu7()});
 // Antippen bricht nichts ab; ist das Gewölbe schon offen, wenn die Datei kommt (Werkzeuge), gleich anfangen
 bereit.then(function(){if(U.offen&&U.offen()==='waffenkammer'&&!K)auf7()});
-P.bereit=bereit;P.mess=M;P.blasen=function(){return BLASE.filter(function(b){return b.f}).map(function(b){return{wer:b.f.wer||(b.f.rat?'ratte':'gladiator'),x:b.neu?b.f.x:b.rect.x,y:b.neu?b.f.fy:b.rect.y}})};
+P.bereit=bereit;P.mess=M;P._trag=function(){return VTRAG};P._holen=function(L){bildHolen(L);return L.every(function(s){return s.id==null||WB[schl(s)]})};P._male=function(g,s,c,row,alt){var b=VTRAG[stilVon(s)],f={x:0,fy:0,row:row,col:c,traegt:s},k=keeperBild;if(alt&&k){g.drawImage(k.bild,c*k.cw,row*k.ch,k.cw,k.ch,-k.ax,-k.ay,k.cw,k.ch);traegtMalen(g,f)}else if(b)tragend(g,f,b);return!!b};      // für tools/tragen-bilder.cjs
+P.blasen=function(){return BLASE.filter(function(b){return b.f}).map(function(b){return{wer:b.f.wer||(b.f.rat?'ratte':'gladiator'),x:b.neu?b.f.x:b.rect.x,y:b.neu?b.f.fy:b.rect.y}})};
 P.lage=function(){return{offen:!!K,verwalter:VW?{x:VW.x,fy:VW.fy,geht:!!VW.weg,traegt:VW.traegt?(VW.traegt.id!=null?VW.traegt.id:'buendel'):null,aufgaben:AUFG.length+(VW.plan.length?1:0),bild:!!keeperBild}:null,
  besucher:BES.map(function(f){return{pid:f.e.pid,art:f.e.art,st:f.st,x:f.x,fy:f.fy,traegt:f.traegt?f.traegt.id:null}}),warten:WARTE.length,ratten:RAT.map(function(a){return{raus:a.raus,x:Math.round(a.x)}}),blasen:BL.zahl(),uhr:uhr}};
 P.punkte=function(){return PKT};P.regalPunkt=function(id){return K?regalPunkt(id):null};P.route=function(a,b){return K?route(a,b):null};P.offen=function(x,y){return K?offen(x,y):null};
 P._takt=takt;P.tragQuelle=function(f){TRAGQ=f||null};P._daten=function(){return Promise.resolve(datenTakt())};P.aufgabe=function(e){aufgabeVon(e)};P.sage=function(wer,text){return sage(wer==='verwalter'?VW:BES[wer|0],text,wer==='verwalter'?'verwalter':'gladiator',true)};
-P.speicher=function(){return keeperBild&&keeperBild.bild?keeperBild.cw*keeperBild.ch*24*4:0};
+P.speicher=function(){return(keeperBild&&keeperBild.bild?keeperBild.cw*keeperBild.ch*24*4:0)+(VTRAG.bringen?VTRAG.bringen.bytes:0)+(VTRAG.schultern?VTRAG.schultern.bytes:0)};
 })(typeof self!=="undefined"?self:typeof globalThis!=="undefined"?globalThis:this);
