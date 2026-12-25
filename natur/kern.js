@@ -30,6 +30,7 @@
 //   e  FS6: {r, l} Beugung des Ellbogens (freiwillig, nach kurve() selbst setzen): 1 nach unten wie immer, 0 zum Betrachter, −1 nach oben (Haken)
 //   vorn:true  die hintere Hand greift vor den eigenen Körper (freiwillig, nach kurve() selbst setzen). Sonst liegt der hintere Arm samt Hand hinter Rumpf und Kopf und ist nur zu sehen, wo er darüber hinausragt
 //   g  FS25: der Schaft gleitet durch die andere Hand (freiwillig, nur rechts geführt): so viele Punkte vor der Waffenhand greift sie. Reicht ihr Arm nicht, rutscht sie am Schaft, bis er reicht (dazu vorn:true)
+//   el FS28: {x, y, k} Ellbogen des hinteren Arms neben der Schulter, k = wie sehr · fern FS28: Bogen und Armbrust (Anleitung oben in bogen.js)
 //   Fehlt etwas, bleibt dort das heutige Bild.
 // z = {a, w Waffe, t Bilduhr, seit Sekunden seit Beginn der Bewegung, geht, vor/tief Blickrichtung (−1 hinten … 1 zum Betrachter), hinten, abstand zum Gegner im Figurenmaß, arm {r, l} heil?, block hier wird gleich oder gerade geblockt,
 //      schlag: null oder {art, nr, bis Sekunden bis zum Treffer, nach Sekunden danach, gesamt Sekunden vom Ausholen bis zum Treffer, stelle, wen, rest}, treffer: null oder {seit, stelle, schaden, art, von, geblockt, nr}, wurf(n) eigener Darstellungszufall 0 bis 1,
@@ -114,10 +115,11 @@ class Bild{
   if(!f){// Beginn: der Fuß steht noch, wo er zuletzt gemalt wurde
    const da=V.gut&&V.da&1<<i&&V.facing===S.facing,s=da?O(V.p[i],V.p[i+1]):O(zx,zy);if(da){s[0]=c.VX+V.p[i]*c.sx;s[1]=c.VY+V.p[i+1]*c.sy}f=S.fuss[side]={x:s[0],y:s[1],seit:-1,hoch:0,dauer:SCHRITT}}
   const[lx,ly]=W([f.x,f.y]),ab=Math.hypot(zx-lx,(zy-ly)*1.3),andere=S.fuss[R?'l':'r']||V.fuss[R?'l':'r'],anderer=andere&&andere.seit>=0&&t-andere.seit<andere.dauer;
+  /* FS28: kommt der Schütze aus dem Lauf, setzt er schwebende Füße sofort auf */if(this.A&&this.A.fern&&!frei&&f.seit<0&&ly<zy-1.2){f.seit=t;f.dauer=.07;f.tief=true}
   if(f.seit<0&&!frei&&(ab>HALT&&!anderer||ab>13)){f.seit=t;f.dauer=SCHRITT*kl(.75+ab/30,.8,1.5);if(this.eile>0)f.dauer=Math.min(f.dauer,Math.max(.07,this.eile*.8))}
   if(frei){gx=zx;gy=zy;const d=Math.hypot(gx-lx,gy-ly),e=kl((t-(f.frei??(f.frei=t)))/.06,0,1);gx=lx+(gx-lx)*e;gy=ly+(gy-ly)*e;if(e>=1||d<.3){[f.x,f.y]=O(gx,gy)}f.seit=-1}
   else{if(f.frei!=null){f.frei=null;if(ab>1.5||ly<-.5){f.seit=t;f.dauer=.09}}
-   if(f.seit>=0){const u=kl((t-f.seit)/f.dauer,0,1),e=sanft(u);gx=lx+(zx-lx)*e;gy=ly+(zy-ly)*e-Math.sin(Math.PI*u)*Math.min(3.6,.7+ab*.28);if(u>=1){gx=zx;gy=zy;[f.x,f.y]=O(zx,zy);f.seit=-1}}else{gx=lx;gy=ly}}
+   if(f.seit>=0){const u=kl((t-f.seit)/f.dauer,0,1),e=sanft(u);gx=lx+(zx-lx)*e;gy=ly+(zy-ly)*e-(f.tief?0:Math.sin(Math.PI*u)*Math.min(3.6,.7+ab*.28));if(u>=1){f.tief=false;gx=zx;gy=zy;[f.x,f.y]=O(zx,zy);f.seit=-1}}else{gx=lx;gy=ly}}
   // Reicht das Bein nicht, kommt der Fuß am Boden heran
   {const h=this.zuBoden(hip.x,hip.y),dy=gy-h[1],m=Math.sqrt(Math.max(0,BEIN*BEIN-dy*dy)),d=gx-h[0];if(Math.abs(d)>m){gx=h[0]+Math.sign(d)*m;if(f.seit<0){f.x=O(gx,gy)[0];if(Math.abs(d)-m>1&&!anderer){f.seit=t;f.dauer=SCHRITT}}}}
   // Der Merker im Feld ersetzt die Überblendung; der Kanal merkt sich nur die Lage
@@ -149,6 +151,7 @@ class Bild{
 M1.x=this.kanal(13,M1.x,q,T);M1.y=this.kanal(14,M1.y,q,T);O1.x=this.kanal(15,O1.x,q,T);O1.y=this.kanal(16,O1.y,q,T);w=this.kanal(17,w,q,T);
   /* FS22 */{const v=this.kanal(23,A&&A.v!==undefined?A.v+(1-A.v)*k:1,q,T);this.lang=v>.995?1:Math.max(.2,v)}
   for(const[H,r]of[[M1,sh.r],[O1,sh.l]]){const dx=H.x-r.x,dy=H.y-r.y,d=Math.hypot(dx,dy);if(d>27){H.x=r.x+dx/d*27;H.y=r.y+dy/d*27}}
+  /* FS28 (bogen.js): Zughand und Sehne, Armbrust unter dem Fuß */this.fern=this.pfeil=this.ort=null;if(N.bogen&&w===w)w=N.bogen.hand(this,M1,O1,w,sh);
   // FS25: die führende Hand liegt immer auf dem Schaft, er gleitet durch sie hindurch
   {const g=A&&A.g!==undefined&&!c.links&&c.spitze?A.g:null,dt=this.vor.gut?S.t-this.vor.t:9;let P=null;if(g!==null){P=gleite(M1,w,sh.l,g);S.gk+=((P[2]>9?0:1)-S.gk)*(1-Math.exp(-(P[2]>9?16:40)*dt))}else S.gk=0;if(P){O1.x+=(P[0]-O1.x)*S.gk;O1.y+=(P[1]-O1.y)*S.gk;S.p[15]=O1.x;S.p[16]=O1.y;S.o[15]=S.o[16]=S.o[15]&&S.gk<.9?S.o[15]:0}this.gleit=g!==null&&S.gk>.6}
   /* FS22: beide Hände sitzen genau am Griff, auch wenn das Zielen oder ein Übergang sie verschoben hat (dieselbe Rechnung wie danach in arena.js) */if(A&&this.griff&&M.supportGrip){const li=c.links,H=li?O1:M1,R=li?M1:O1,a=li?15:13,b=li?13:15,r=li?sh.l:sh.r,z=li?sh.r:sh.l;M.supportGrip(H,R,r,z,w,this.lang);S.p[a]=H.x;S.p[a+1]=H.y;S.p[b]=R.x;S.p[b+1]=R.y;S.v[b]=S.v[b+1]=0;this.streck=Math.hypot(R.x-z.x,R.y-z.y)}
@@ -169,9 +172,9 @@ function stich(p,root,H,T,sup,seite){let x=H.x,y=H.y,a=0;const zu=(cx,cy)=>{cons
 function gleite(m,w,L,g){const ux=Math.cos(w),uy=Math.sin(w),qx=m.x-L.x,qy=m.y-L.y,b=qx*ux+qy*uy,D=b*b-(qx*qx+qy*qy-ARM*ARM),r=D>0?Math.sqrt(D):0,v=kl(kl(g,-b-r,-b+r),GLEIT[0],GLEIT[1]),x=m.x+ux*v,y=m.y+uy*v;return[x,y,Math.max(0,Math.hypot(x-L.x,y-L.y)-ARM)]}
 // FS20: Beugung des Ellbogens, 1 wie bisher (Hand vorn: nach unten), −1 andersherum, dazwischen zeigt er zum Betrachter. Nur für Bewegungen mit ellbogen:true
 function bug(x,y){const w=Math.atan2(y,x)*57.3;return w<-140||w>172?-1:w<-65?1-2*sanft((-65-w)/75):w>125?1-2*sanft((w-125)/47):1}
-Bild.prototype.beuge=function(side,r,z){const b=this.nun.bug[side];if(!this.ellbogen&&b>.985)return null;const dx=z.x-r.x,dy=z.y-r.y,d=Math.hypot(dx,dy)||1,q=Math.sqrt(Math.max(0,196-d*d/4))*b;return{x:(r.x+z.x)/2-dy/d*q,y:(r.y+z.y)/2+dx/d*q}};
+Bild.prototype.beuge=function(side,r,z){const E=side==='l'&&this.A&&this.A.el;if(E){/* FS28: Ellbogen beim Ziehen hoch und nach hinten */const q=gelenk(r,z,14,1);const X=E.am?E.am[0]:r.x+E.x,Y=E.am?E.am[1]:r.y+E.y;return{x:q.x+(X-q.x)*E.k,y:q.y+(Y-q.y)*E.k}}const b=this.nun.bug[side];if(!this.ellbogen&&b>.985)return null;const dx=z.x-r.x,dy=z.y-r.y,d=Math.hypot(dx,dy)||1,q=Math.sqrt(Math.max(0,196-d*d/4))*b;return{x:(r.x+z.x)/2-dy/d*q,y:(r.y+z.y)/2+dx/d*q}};
 // FS31: beim Griff an die Wunde entscheidet der wirklich gemalte Ellbogen, ob der Unterarm vor dem Körper liegen darf
-Bild.prototype.ell=function(r,z){return this.nun.zug==='waffen-treffer'&&this.nun.vorn&&this.beuge('l',r,z)||undefined};
+Bild.prototype.ell=function(r,z){if(this.A&&this.A.el)return this.beuge('l',r,z);/* FS28 */return this.nun.zug==='waffen-treffer'&&this.nun.vorn&&this.beuge('l',r,z)||undefined};
 function gelenk(r,z,l,b){const dx=z.x-r.x,dy=z.y-r.y,d=Math.hypot(dx,dy);if(d>=l*2-.2)return{x:(r.x+z.x)/2,y:(r.y+z.y)/2};const a=Math.atan2(dy,dx),q=Math.acos(kl(d/(2*l),-1,1));return{x:r.x+Math.cos(a+q*b)*l,y:r.y+Math.sin(a+q*b)*l}}
 
 // ══════ Wann bleibt das heutige Bild? ══════

@@ -250,5 +250,5 @@ function gruppen(O,b,echt,setze){NEU=new Map();if(b.actors.length>60||b.verdictC
  if(!offen)GEMERKT=NEU}
 // Faust: beide Hände gleich, solange er mit bloßen Händen aufrecht kämpft. R = rect aus arena.js
 function faust(R,h,haut,fern){R(h.x-4,h.y-4,8,8,'#22150c');R(h.x-3,h.y-3,6,6,haut);R(h.x-3,h.y-3,6,1,fern?'#d9ac8166':'#eac39a');R(h.x-1,h.y,1,3,'#22150c55');R(h.x+1,h.y,1,3,'#22150c55')}
-N.eb={fuer,neuerUmriss:b=>UMRISS.delete(b)/* FS13 */,nur:NUR,Blatt,einzeln,gruppen,faust,VORN,HINTEN,wunsch,beruehrt,pruef:null,zahl:null,vergiss(){GEMERKT=new Map();NEU=new Map();ARM.clear();RUECKEN.clear();STOSS.clear()},merk:()=>GEMERKT};
+N.eb={fuer,vorn:a=>ARM.get(a.id)?.v/* FS28: liegt sein hinterer Unterarm gerade vor dem Körper? */,neuerUmriss:b=>UMRISS.delete(b)/* FS13 */,nur:NUR,Blatt,einzeln,gruppen,faust,VORN,HINTEN,wunsch,beruehrt,pruef:null,zahl:null,vergiss(){GEMERKT=new Map();NEU=new Map();ARM.clear();RUECKEN.clear();STOSS.clear()},merk:()=>GEMERKT};
 })();

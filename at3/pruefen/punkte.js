@@ -93,6 +93,8 @@ var G=[
   achte:'Achte darauf, ob der Schaft beim Stich durch die vordere Hand gleitet, die Spitze sofort zurückkommt und mit Schild über den Rand gestochen wird.',dann:'Speer mit Schild und Dreizack mit beiden Händen. Mit „Zoom“ kommst du näher heran.'},
  {id:'wucht',titel:'Neue Schläge mit Streitkolben und Hammer',schritte:['FS24'],seite:'pruefen/kampf.html',frage:'kampf=wucht&fs=1',
   achte:'Achte darauf, ob er weit ausholt, der Schlag den anderen zusammendrückt und die Waffe danach zurückprallt. Beim Hammer: beide Hände, erst der Schritt, dann der Schlag.',dann:'Streitkolben mit Rundschild und Hammer mit beiden Händen. Mit „Zoom“ kommst du näher heran.'},
+ {id:'schuetzen',titel:'Bogen und Armbrust',schritte:['FS28'],seite:'pruefen/kampf.html',frage:'kampf=schuetzen&fs=1',
+  achte:'Achte darauf, ob der Schütze den Pfeil über die Schulter holt, mit dem Rücken zieht und nach dem Schuss kurz nachschaut, und ob der Armbruster mit dem Fuß im Bügel spannt.',dann:'Zwei gegen zwei, Bogen und Armbrust. Mit „Zoom“ kommst du näher heran.'},
  {id:'schilde',titel:'Neue Schilde',schritte:['FS27'],seite:'pruefen/kampf.html',frage:'kampf=schild&fs=1',
   achte:'Achte darauf, ob ein geblockter Schlag Schild, Arm und Schulter sichtbar zurückdrückt, ob sie sich hinter dem Schild klein machen und ob der Schildstoß Gewicht hat.',dann:'Alle fünf Schilde sind dabei, drei gegen drei. Mit „Zoom“ kommst du näher heran.'},
  {id:'wunden',titel:'Getroffen von Waffen',schritte:['FS31'],seite:'pruefen/kampf.html',frage:'kampf=wunden&fs=1',
