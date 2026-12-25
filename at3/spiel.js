@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='036e6841', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='415253ee', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -386,8 +386,12 @@ function stadtKarte(r,haus,hafen,auf,zus){if(!r)return;STADT_LETZT=r;var tip=r;P
   '<br>'+esc(hw?t('stadt.herr',{wer:hw}):t('stadt.niemand'))+'<br><span class="leise">'+esc(witz)+'</span>'+(LEUTE_AUS||!KERN||!KERN.leute?'':'<br><button class="knopf klein" id="leuteKnopf">'+esc(t('leute.knopf'))+'</button>');
  if($('leuteKnopf'))$('leuteKnopf').onclick=function(){var zu=zus||{};zus=null;leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt,person:zu.person||null,reich:zu.reich})};      // AP5: zus = gleich die Person oder Herrschaft zeigen
  if(haus&&$('leuteKnopf')){KARTE.hausMarke(haus);leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt,haus:haus})}   // N9a2: Wohnhaus angetippt → seine Bewohner
- if(MP_O)MP_O.stadtKarte($('karte'),{k:r.k,name:name,punkt:r.punkt});if(auf&&$('leuteKnopf'))$('leuteKnopf').click();   // N19: „Remember“ und Öffnen aus My Places
+ if(MP_O)MP_O.stadtKarte($('karte'),{k:r.k,name:name,punkt:r.punkt});d1Karte(r.k);if(auf&&$('leuteKnopf'))$('leuteKnopf').click();   // N19: „Remember“ und Öffnen aus My Places   // D1
  sprich(name+'. '+gr+'. '+(hw?t('stadt.herr',{wer:hw})+'. ':'')+witz);if(hafen)hafenZeile(hafen,name)},function(){})}
+// D1: Ruf je Stadt mit Gründen auf der Stadtkarte (stadtruf.js, Zahlen aus dem Weltkern, nichts gespeichert). Schließt der Spieler „The Pecking Order“, wird neu gefragt (vielleicht hat er gerade jemanden bestochen). Notausschalter ?d1=0
+var D1_AUS=/[?&]d1=0(?![0-9])/.test(location.search);
+function d1Karte(k){if(D1_AUS||!KERN||!KERN.leute)return;skript('stadtruf.js','AT3STADTRUF').then(function(){return window.AT3STADTRUF.karte($('karte'),k,{kern:KERN,json:holeJson,esc:esc})}).catch(function(x){console.warn('Town standing:',x)})}
+document.addEventListener('click',function(e){var b=e.target&&e.target.id==='leuteZu'&&$('d1Ruf');if(b)d1Karte(+b.dataset.k)});
 // N9b: Stadtansicht „The Pecking Order“ (stadtansicht.js, erst beim ersten Antippen des Knopfs geladen; Leute aus dem Weltkern über KERN.leute). Notausschalter ?n9b=0
 var LEUTE_AUS=/[?&](n9b|n9a)=0/.test(location.search), LEUTE_L=null;
 // N10a2: „Deal with it“ in der Stadtansicht (dealwithit.js + handlungen.js + politik.js, erst beim ersten Öffnen geladen). Gold bucht der Weltkern (Befehl dwi). Notausschalter ?dealWithIt=0 / ?n10a2=0

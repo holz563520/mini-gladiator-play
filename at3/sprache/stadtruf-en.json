@@ -1,0 +1,28 @@
+{
+"_": "Texte zum Ruf je Stadt (stadtruf.js, Schritt D1). gruende: [einer, mehrere, mit Namen, mit Namen und weiteren]. {n} Zahl, {m} Zahl minus eins, {wer} Name.",
+"stufen": ["Cursed", "Disliked", "Tolerated", "Welcome", "Beloved"],
+"unbekannt": "Unheard of",
+"zeile": "Your name here:",
+"niemand": "Nobody here has heard of you. Enjoy it while it lasts.",
+"gruende": {
+"sieg": ["You won a fight in their arena. The losing side is still being swept up.", "You won {n} fights in their arena. The sand has been changed {n} times."],
+"niederlage": ["You lost a fight in their arena. They thought it was charming.", "You lost {n} fights in their arena. They ask when you are coming back."],
+"gegner": ["One of their gladiators died on your account. His landlord was very upset.", "{n} of their gladiators died on your account. The coffin maker sends his regards."],
+"bestochen": ["Someone here took your bribe and speaks well of you.", "{n} people here took your bribes and speak well of you.", "{wer} took your bribe and speaks well of you.", "{wer} and {m} more took your bribes and speak well of you."],
+"gezwungen": ["Someone here owes you a favour and hates every day of it.", "{n} people here owe you favours and hate every day of it.", "{wer} owes you a favour and hates every day of it.", "{wer} and {m} more owe you favours and hate every day of it."],
+"diener": ["Someone here is on your payroll and claps when told.", "{n} people here are on your payroll and clap when told.", "{wer} is on your payroll and claps when told.", "{wer} and {m} more are on your payroll and clap when told."],
+"gern": ["One local thinks well of you. The others are working on him.", "{n} locals think well of you. Nobody has checked their reasons."],
+"ungern": ["One local cannot stand you, and he talks a lot.", "{n} locals cannot stand you. They hold meetings."],
+"gemischt": ["One local has met you and is still deciding.", "{n} locals have an opinion of you. They cancel each other out."],
+"tote": ["One citizen is dead because of you. The grave is fresh, so is the grudge.", "{n} citizens are dead because of you. The graveyard needed a second gate."],
+"entfuehrt": ["You had someone taken from here. Dinner is still on the table.", "You had {n} people taken from here. They now count the children twice."],
+"sucht": ["You got someone here hooked. He sold his shoes.", "You got {n} people here hooked. The shoe market has collapsed."]
+},
+"buch": {
+"lob": "They are reading the book you paid for. Half of them believe it.",
+"glaube": "They are reading your holy book. The other gods have complained.",
+"hetze": "Your book ruined a good local product. The seller can read, sadly.",
+"stadt": "They are reading your book about the neighbours. They always suspected it.",
+"opfer": "You paid for a book of lies about this town. It is selling well elsewhere."
+}
+}
