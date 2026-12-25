@@ -4,7 +4,7 @@
 // Danach der Schlussakkord und das böse Ende: SCHLUSS in Achteln nach der letzten Zeile. Dieselben Zahlen stehen in ludus/barde-bowlblues.js (Bild), tests/at3-bowlblues.cjs vergleicht beide.
 // In melodien.json unter band freiwillig: "laute", "harfe", "trommel", "kette", "hund", "rabe", "ende" (Anteile, sonst 1). Keine Aufnahmen, alles gerechnet. Gleicher Seed, gleicher Ton.
 'use strict';
-if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=84b1fbbc');
+if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=ff501fe4');
 (()=>{
  const {zufall,rassel,dumpf,stampf}=self.AT3STIL.shanty.teile,{sin,cos,exp,min,max,floor,round,PI,abs,tanh,ceil}=Math,TAU=2*PI,hz=m=>440*2**((m-69)/12),weich=x=>{x=max(0,min(1,x));return x*x*(3-2*x);};
  // ---------- Wer wann brummt, krächzt, plätschert: [Zeile, Achtel, Dauer, …]; Zeile −1 = Vorspiel (negativ bis 0), 6 = nach dem letzten Takt ----------
@@ -151,5 +151,5 @@ if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=84b1fbbc
   const napf=ganz?[wann(2,-.3),wann(2,9)]:null,stimme=(x,w,von)=>{if(!napf||w!=='G'||von<napf[0]-SR||von>napf[1])return;const a=round(.0042*SR),c=round(60/h.bpm*SR*.66),y=x.slice();for(let i=0;i<x.length;i++)x[i]=y[i]*.85+(i>=a?.42*x[i-a]:0)-(i>=2*a?.12*x[i-2*a]:0)+(i>=c?.3*y[i-c]:0);let p=0,q=0;for(let i=0;i<x.length;i++){p=max(p,abs(x[i]));q=max(q,abs(y[i]));}if(p>q)for(let i=0;i<x.length;i++)x[i]*=q/p;};
   return {mix,spiel,kette:ketteS,mund,stimme,_spuren:h.spuren?{laute,hund,luft,rabe,ende,ruf,suppe,trommel,boden,eisen}:null};
  }
- self.AT3STIL.bowlblues={band,tafel:{HUND,SEUFZER,RABE,SCHLUSS,VORSPIEL,LACHEN}};
+ self.AT3STIL.bowlblues={band,tafel:{HUND,SEUFZER,RABE,SCHLUSS,VORSPIEL,LACHEN},teile:{brumm,schluerf}};      // teile: benutzt auch stil/hound.js
 })();

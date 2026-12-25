@@ -5,9 +5,9 @@
 // Die Tierstimmen stehen in melodien.json unter band, k = Zeile (−1 Vorspiel, dort Schläge vor der ersten Zeile), b = Schlag: "hund":[[k, von, bis, Stärke, höchster Ton, Fall in Halbtönen]], "pfau":[[k, b, Stärke]], "gluck":[[k, b]].
 //   Dieselben Zahlen stehen in ludus/barde-sausagetango.js, danach öffnen sich Maul und Schnabel (tests/at3-sausagetango.cjs vergleicht beide). Gleicher Seed, gleicher Ton. Keine Aufnahmen, alles gerechnet.
 'use strict';
-if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=84b1fbbc');
-if(!self.AT3STIL.vogel)importScripts('stil/vogel.js?v=84b1fbbc');
-if(!self.AT3STIL.spielleute)importScripts('stil/spielleute.js?v=84b1fbbc');
+if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=ff501fe4');
+if(!self.AT3STIL.vogel)importScripts('stil/vogel.js?v=ff501fe4');
+if(!self.AT3STIL.spielleute)importScripts('stil/spielleute.js?v=ff501fe4');
 (()=>{
  const {zufall,rassel,dumpf,stampf}=self.AT3STIL.shanty.teile,{knack,kau,schluck}=self.AT3STIL.vogel.teile,{halte,SAITE}=self.AT3STIL.spielleute.klang,{sin,exp,min,max,floor,PI,abs}=Math,TAU=2*PI,hz=m=>440*2**((m-69)/12);
  const weich=x=>{x=max(0,min(1,x));return x*x*(3-2*x);};
@@ -157,5 +157,5 @@ if(!self.AT3STIL.spielleute)importScripts('stil/spielleute.js?v=84b1fbbc');
   const stimme=(ton,wer,von)=>{if(wer!=='T')return;for(let i=0;i<ton.length;i++){const u=(((von+i-null0)/schlag)%1+1)%1;if(u>.8)ton[i]*=1-.5*sin(PI*(u-.8)/.2)**2;}};
   return {mix,spiel,kette:ketteS,mund,stimme};
  }
- self.AT3STIL.sausagetango={band,ablauf:E};
+ self.AT3STIL.sausagetango={band,ablauf:E,teile:{schnarch}};      // teile: benutzt auch stil/hound.js
 })();

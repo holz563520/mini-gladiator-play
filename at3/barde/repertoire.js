@@ -74,7 +74,7 @@ function da(l){return l.bd21?!ohne21():!l.rap||!!rap()}
 function lied(id,seed,lage){
  if(aus())return null;daten();var l=finde(id);if(!l||!da(l)&&l.bd21)return null;
  if(l.rap)return rap()?rap().fest(l,seed):null;
- if(l.frei)return{format:'astra-lyrics/1',id:l.id,thema:l.thema,ernst:false,frei:true,titel:l.titel,zeilen:arten(l.z.map(function(z){return zeile(z[0],z[1],z[2],z[3])})),paare:[],melodie:l.melodie,bpm:l.bpm,warnungen:[]};
+ if(l.frei)return{format:'astra-lyrics/1',id:l.id,thema:l.thema,ernst:false,frei:true,titel:l.titel,zeilen:arten(l.z.map(function(z){return zeile(z[0],z[1],z[2],z[3])})),paare:[],melodie:l.melodie,bpm:l.bpm,warnungen:[],...(l.ab?{ab:l.ab.slice()}:{})};
  var P=[],kehr=[].concat(l.kehr==null?l.z.length/2-1:l.kehr),rnd=wuerfel(String(seed)+'|'+id),paare=[],i,E,alt;
  for(i=0;i<l.z.length;i+=2)P.push([l.z[i],l.z[i+1],kehr.indexOf(i/2)>=0?'chorus':'verse']);
  E=lage?einschuebe(l,flaggen(lage)):[];

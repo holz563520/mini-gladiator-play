@@ -4,6 +4,7 @@
 // Rock: Laute verzerrt mit Quintakkorden und Solo, Harfe = Bass, Kessel und Kette = Schlagzeug. Es spielen immer alle drei, auch wenn einer nicht singt.
 // Punk: Laute schrammelt drei Akkorde, Harfe = polternder Bass, Kessel = Schlagzeug, dazu Klatschen; aus = Schlag, auf dem alle aufhören (nur einer nicht).
 // Heavy Metal (Melodie „wild-metal“): metal(). Zwei Gitarren im Galopp mit eigenem, warmem Verstärker, Doppelschläge, Eisen auf der Zwei und Vier, zweistimmiges Solo (solo und solo2). Weitere Metal-Lieder: Noten in wild.json, fertig.
+// Metal mit Hund (Melodie „wild-metal-hound“, "hund":1): dieselbe Band, dazu Pudding aus stil/hound.js nach dem Plan in stil/hound-takt.js: Schritte statt Trommel, Hecheln statt Hi-Hat, Knurren unter dem Bass, Bellen statt Eisen auf der Zwei und Vier, Lefzen statt Wirbel, Jaulen statt zweiter Sologitarre. Eigene Teile suppe und ruhe, fx weint (Gluttonius schluchzt) und fluester.
 // Death Metal (Melodie „wild-death“): death() spielt, rachen() macht aus Gluttonius einen Growl oder lässt ihn höflich sprechen, halle() gibt Dormius einen Kirchenhall. fx je Zeile: growl, rede, hall, schrei, dazu laut = Lautstärke der Zeile. Hörprobe: tools/bd-wild.cjs.
 // Techno über echte Kämpfe (BD16, Melodie „wild-sieg“, „wild-gross“, „wild-niederlage“, „wild-alltag“, „wild-langeweile“): Lieder mit stueck aus kampftechno.js, Ablauf und Länge beweglich, Klang in kampf(). Flöte und Drehleier aus stil/spielleute.js.
 // Benutzt aus dem Kern: schwinge, holeStil, SR, VOR, BLENDE, WER, werVon, singbar, zerlege, lagen, deckel, luft, weg, kesselschlag, kette, schnarche, pegle. Gleicher Seed, gleicher Ton. Höchstens 60 s, 32.000 Hz, 16 Bit.
@@ -237,23 +238,37 @@ self.AstraWild=(()=>{
   const kick=(b,v=1)=>{tritt(tr,at(b),v,sd());spiel.G.push([at(b)/SR,Math.min(1,v)]);},schlag=(b,v=1)=>{snare(tr,at(b),.72*v,sd());spiel.G.push([at(b)/SR,Math.min(1,v)]);},amboss=(b,v)=>{eisen(tr,at(b),v,sd());kettenT.push([at(b),Math.min(1,v)]);},krach=(b,v=1)=>zisch(tr,at(b),.3*v,.6,sd());
   const GAL=[[0,.5],[.5,.25],[.75,.25]],galopp=(b,c,ab=0,bis=4)=>{for(let q=ab;q<bis;q++)for(const [o,l] of GAL)griff(b+q+o,l,c,true,o?.85:1);},galoppB=(b,c,c2)=>{for(let q=0;q<4;q++)for(const [o,l] of GAL)zupf(b+q+o,l,tiefer(q<2?c:c2),o?.75:1);};
   const wirbel=(b,len)=>{const T=[190,150,118,92],m=Math.round(len*4);for(let i=0;i<m;i++){const f=T[Math.min(3,Math.floor(i/m*4))];tom(tr,at(b+i/4),.55+.35*i/m,f,sd());spiel.G.push([at(b+i/4)/SR,.8]);}};
-  const T=S.takte;
+  const T=S.takte,hund=!!S.hund,klar=hund&&new Float32Array(n);
   for(let k=0;k<T;k++){
    const b=k*4,t=teilBei(S,b),[c,c2=c]=(S.akkorde[k]||S.akkorde.at(-1)).split('/'),rel=k-S.teile.find(x=>x[0]===t&&x[1]<=k&&!S.teile.some(y=>y[1]>x[1]&&y[1]<=k))[1],neu=!rel,letzter=k+1<T&&teilBei(S,b+4)!==t;
-   if(t==='riff'){                                            // Vorspiel: Galopp auf D, dann drei Griffe
+   if(hund&&t==='riff'){                                      // Mit Hund: erst nur seine Schritte, dann kommt die Band aus der Tiefe dazu
+    if(rel===1){galopp(b,c,0,4);galoppB(b,c,c);for(let i=0;i<4;i++)zisch(tr,at(b+i),.05+.03*i,.06,sd());}
+    else if(rel===2){griff(b,1,c);griff(b+1,.5,c,true);griff(b+1.5,.5,c,true);griff(b+2,.5,'F');griff(b+2.5,.5,'G');griff(b+3,1,c);for(const [q,l,x] of [[0,1,c],[1,.5,c],[1.5,.5,c],[2,.5,'F'],[2.5,.5,'G'],[3,1,c]])zupf(b+q,l,tiefer(x));krach(b);for(const q of [0,1,2,3])schlag(b+q,.45+.15*q);amboss(b,.8);}
+   }else if(hund&&t==='strophe'&&rel<4){                      // Halbes Tempo, schwer: der Hund ist die Trommel
+    griff(b,1.5,c);griff(b+1.5,.5,c,true);galopp(b,c,2,4);zupf(b,1.45,tiefer(c));zupf(b+1.5,.48,tiefer(c));for(const q of [2,3])for(const [o,l] of GAL)zupf(b+q+o,l,tiefer(c),o?.7:.9);
+    kick(b,.8);kick(b+3.5,.6);kick(b+3.75,.6);schlag(b+2,1);for(let i=0;i<4;i++)zisch(tr,at(b+i),.12,.09,sd());if(neu)krach(b);
+   }else if(t==='suppe'){                                     // Er frisst, die Band hält den Atem an
+    griff(b,rel?2.4:1,c,false,.75);kick(b,.8);kick(b+2,.55);if(!rel){schlag(b+3,.35);}for(let q=0;q<(rel?2.5:4);q+=.5)zupf(b+q,.46,tiefer(c),q%1?.6:.85);
+   }else if(t==='ruhe'){                                      // Ruhige Stelle: Zupfgitarre ohne Verstärker, sein Schnarchen gibt den Takt
+    const w=wurzel(c)+12,L=[0,7,12,moll(c)?15:16,19,moll(c)?15:16,12,7];for(let i=0;i<8;i++){saite(klar,at(b+i/2),SR*1.6|0,w+L[i],i%2?.55:.8,1.5,.1,sd());spiel.T.push([at(b+i/2)/SR,.45]);}zupf(b,3.8,tiefer(c),.6);kick(b+2,.3);if(!neu)kick(b,.35);
+   }else if(hund&&t==='stille'){}
+   else if(hund&&t==='ende'){                                 // Schluss: zwei Schläge auf F, ein Wirbel, dann steht E-Dur
+    if(!rel){griff(b,2,c,false,1.15);zupf(b,1.9,tiefer(c));kick(b);schlag(b);krach(b,1.1);amboss(b,1);griff(b+2,1,c,false,1.1);zupf(b+2,.9,tiefer(c));for(const q of [1,1.5,2,2.25,2.5,2.75])kick(b+q,.85);wirbel(b+2,1);
+     const a=at(b+3);griff(b+3,5+S.nach*S.bpm/60,c2,false,1.3);saite(bass,a,n-a,tiefer(c2),1.2,2.4,.1,sd());spiel.D.push([a/SR,1]);kick(b+3,1.2);schlag(b+3,1.1);zisch(tr,a,.4,.9,sd());amboss(b+3,1.3);tom(tr,a,1,92,sd());}
+   }else if(t==='riff'){                                            // Vorspiel: Galopp auf D, dann drei Griffe
     galopp(b,c,0,2);if(rel%2){griff(b+2,.5,'F');griff(b+2.5,.5,'C');griff(b+3,1,c);}else{griff(b+2,.5,'C');griff(b+2.5,.5,'Bb');griff(b+3,.5,'C');griff(b+3.5,.5,c,true);}
     galoppB(b,c,c);for(const q of [0,.5,.75,2,2.5,2.75])kick(b+q);schlag(b+1);schlag(b+3);for(let i=0;i<4;i++)zisch(tr,at(b+i),.17,.06,sd());if(neu)krach(b);
    }else if(t==='strophe'){                                   // Strophe: offener Griff auf der Eins, sonst Handballen, Platz für die Worte
     griff(b,.5,c);for(const [o,l] of GAL.slice(1))griff(b+o,l,c,true,.85);galopp(b,c,1,rel%2?3:4);if(rel%2){griff(b+3,.5,c);griff(b+3.5,.5,c,true);}
-    galoppB(b,c,c);for(const q of [0,.75,2,2.5,2.75])kick(b+q,q%1?.8:1);schlag(b+1,.9);schlag(b+3,.9);for(let i=0;i<8;i++)zisch(tr,at(b+i/2),i%2?.09:.14,.022,sd());if(neu)krach(b,.9);if(rel%4===3)amboss(b+3,.8);
+    galoppB(b,c,c);for(const q of [0,.75,2,2.5,2.75])kick(b+q,q%1?.8:1);schlag(b+1,.9);schlag(b+3,.9);if(!hund)for(let i=0;i<8;i++)zisch(tr,at(b+i/2),i%2?.09:.14,.022,sd());if(neu)krach(b,.9);if(rel%4===3)amboss(b+3,.8);
    }else if(t==='steigerung'){                                // Steigerung: Achtel zu zweit nach oben, dann steht der Akkord unter dem langen Ton
     if(!rel){for(let i=0;i<8;i++){griff(b+i/2,.5,i<4?c:c2,false,.55);zupf(b+i/2,.48,tiefer(i<4?c:c2));}for(let i=0;i<4;i++){kick(b+i);schlag(b+i+.5,.35+.08*i);}}
     else if(rel===1){griff(b,8,c,false,1.1);zupf(b,3.9,tiefer(c));kick(b);krach(b);amboss(b,1);for(const q of [1,2,3])kick(b+q,.8);}
-    else{for(let i=0;i<8;i++)zupf(b+i/2,.48,tiefer(c),.7+.04*i);for(let i=0;i<8;i++){kick(b+i/2,.7+.04*i);}for(let i=0;i<14;i++){snare(tr,at(b+i/4),.12+.032*i,sd());}spiel.G.push([at(b+3.5)/SR,1]);}
+    else{for(let i=0;i<8;i++)zupf(b+i/2,.48,tiefer(c),.7+.04*i);for(let i=0;i<8;i++){kick(b+i/2,.7+.04*i);}for(let i=0;i<(hund?0:14);i++){snare(tr,at(b+i/4),.12+.032*i,sd());}spiel.G.push([at(b+3.5)/SR,1]);}
    }else if(t==='refrain'){                                   // Refrain: offene Griffe, durchgehende Doppelschläge, Eisen auf der Zwei und Vier
     griff(b,1.5,c);griff(b+1.5,.5,c);griff(b+2,1,c2);griff(b+3,.5,c2);griff(b+3.5,.5,c2);galoppB(b,c,c2);
     for(let q=0;q<4;q++)for(const [o] of GAL)if(!(letzter&&q>1))kick(b+q+o,o?.72:1);
-    for(const q of [1,3])if(!(letzter&&q===3)){schlag(b+q);amboss(b+q,.75);}for(let i=0;i<4;i++)zisch(tr,at(b+i),.19,.16,sd());if(rel%2===0)krach(b);if(letzter)wirbel(b+2,2);
+    for(const q of [1,3])if(!(letzter&&q===3)){schlag(b+q);if(!hund)amboss(b+q,.75);}for(let i=0;i<4;i++)zisch(tr,at(b+i),.19,.16,sd());if(rel%2===0)krach(b);if(letzter)wirbel(b+2,2);
    }else if(t==='solo'){                                      // Solo: Galopp darunter, die zwei Melodien darüber
     griff(b,.5,c);for(const [o,l] of GAL.slice(1))griff(b+o,l,c,true,.85);galopp(b,c,1,2);griff(b+2,.5,c2);for(const [o,l] of GAL.slice(1))griff(b+2+o,l,c2,true,.85);galopp(b,c2,3,4);galoppB(b,c,c2);
     for(let q=0;q<4;q++)for(const [o] of GAL)kick(b+q+o,o?.7:.95);schlag(b+1);if(!letzter){schlag(b+3);}else wirbel(b+3,1);for(let i=0;i<4;i++)zisch(tr,at(b+i),.17,.12,sd());if(neu)krach(b);
@@ -269,12 +284,14 @@ self.AstraWild=(()=>{
   const solo=new Float32Array(n),leit=(L,wer,laut)=>{const x=new Float32Array(n);let p=0;
    for(const [b,len,m,von] of L){const a=at(b),z=Math.min(n-a,at(b+len)-a+120);for(let i=0;i<z;i++){const t=i/SR,w=Math.min(1,t/.11),zug=von?(von-m)*(1-w*w*(3-2*w)):0,vib=len>=1?.26*Math.sin(TAU*5.4*t)*Math.min(1,Math.max(0,(t-.2)/.25)):0,u=hz(m)*2**((zug+vib)/12);p=(p+u/SR)%1;x[a+i]+=(.5*saege(p,u/SR)+.5*Math.sin(TAU*p))*(.6+.4*Math.exp(-t/.3))*Math.min(1,i/60,(z-i)/160);}spiel[wer].push([a/SR,1]);}
    const v=at(L[0][0]),e=L.at(-1);roehre(x,2.6,2700,v,Math.min(n,at(e[0]+e[1])+3000));for(let i=v;i<n;i++)solo[i]+=laut*x[i];};
-  leit(S.solo,'T',1);leit(S.solo2,'D',.85);
+  leit(S.solo,'T',1);if(S.solo2)leit(S.solo2,'D',.85);
   {const d=Math.round(SR*45/S.bpm);for(let i=n-1;i>=d;i--)solo[i]+=.26*solo[i-d]+(i>=2*d?.1*solo[i-2*d]:0);}
   // Mischen: solange gesungen wird, weichen die Gitarren zurück, am meisten dort, wo die Worte liegen
   const lp=tief(1400),tb=tief(110),m1=filter(1),aus=at(T*4)-SR*.4,rein=hoch(28);
+  let P=null;if(hund){if(!self.AT3HUNDELAUT)importScripts('stil/hound.js?v='+V);P=self.AT3HUNDELAUT.spur({n,at,SR,seed:s0,zufall,sek:x=>x*60/S.bpm,kette:kettenT,luft:i=>1-(1-B.platz(i))/.34});B.rufe=P.rufe;}
   for(let i=0;i<n;i++){const pl=B.platz(i),g=g1[i]+.9*g2[i],w=(1-pl)/.34,f=i>aus?Math.max(0,1-(i-aus)/(n-aus))**1.5:1;
-   mix[i]+=f*((.23*(g-.85*w*m1(g,1900).b)*(1-.25*w)+.17*solo[i])+.27*rein(Math.tanh(1.7*lp(bass[i])))+.33*(tr[i]-.35*tb(tr[i])));}
+   mix[i]+=f*((.23*(g-.85*w*m1(g,1900).b)*(1-.25*w)+.17*solo[i])+.27*rein(Math.tanh(1.7*lp(bass[i])))+.33*(tr[i]-.35*tb(tr[i])));
+   if(P)mix[i]+=f*(S.pegel.tief*P.tief[i]+S.pegel.hund*P.laut[i]+S.pegel.weint*P.G[i]+.3*klar[i]);}
  }
 
  // ---------- Techno über echte Kämpfe (BD16) ----------
@@ -422,6 +439,8 @@ self.AstraWild=(()=>{
   for(let i=0;i<n;i++){if(i%64===0){const b=Math.max(0,(i-VOR)/SR*S.bpm/60),x=S.teile.filter(y=>y[1]*4<=b).at(-1);ziel=x[0]==='refrain'&&(Math.floor(b/4)-x[1])%4<3?.42:teilG[x[0]]||1;}g+=(ziel-g)*.002;const pl=B.platz(i),leer=i<aus?1:Math.max(0,1-(i-aus)/1900);
    mix[i]+=leer*rein(.21*git[i]*g*pl+.3*bass[i]*(.6+.4*pl)+2.4*h[i]+.44*tr[i]*(.72+.28*pl));}
  }
+ // Weinerlich: die Stimme zittert in der Tonhöhe und bricht kurz ein, mal mehr, mal weniger
+ function weint(x){const y=new Float32Array(x.length);let p=0;for(let i=0;i<x.length;i++){const t=i/SR,s=.5+.5*Math.sin(TAU*.9*t);p+=TAU*(6.1+.8*Math.sin(3*t))/SR;const q=i-150-(34+58*s)*(1+Math.sin(p)),j=Math.floor(q),f=q-j;y[i]=(j<0?0:x[j]+((x[j+1]||0)-x[j])*f)*(1-(.12+.24*s)*(.5+.5*Math.sin(p+1.2)));}return y;}
  // Gleichmäßig laut: laute Töne etwas zurück, leise Mitlaute nach vorn, damit kein einzelner Ton heraussticht
  function eben(a){const h=tief(9),x=a.data;let e=0,c=0;const y=x.map(v=>{const n=h(Math.abs(v)*a.g);return v/(.03+n)**.78;});for(const v of y)if(Math.abs(v)>.01){e+=v*v;c++;}const g=c?.125/Math.sqrt(e/c)/a.g:1;return y.map(v=>v*g);}
  // Kirchenhall für die eine schöne Stimme: vier Kammfilter und zwei Allpässe, 1,6 s Ausklang
@@ -435,12 +454,12 @@ self.AstraWild=(()=>{
  // ---------- Growl und Sprechen (nur Death Metal, fx „growl“ und „rede“) ----------
  // Growl: Astra spricht die Zeile auf einem tiefen, fast festen Ton, mit halb so schnell flatternden Taschenfalten und viel Atem im Rachen; danach Übersteuern und Klarheit in den Mitten, damit man die Worte versteht.
  // Rede: Astras eigene Sprechmelodie, höflich und trocken. Für die Dauer der Zeile gibt es eine Rolle mehr, danach ist die Besetzung wieder wie vorher.
- const RACHEN={growl:{pitch:92,size:1.08,rough:.22,growl:0,slur:0,breath:.12,fx:[1,1,1],creak:0,presence:.9,oq:.4},rede:{pitch:104,size:1,rough:.03,growl:0,slur:0,breath:.06,fx:[1,1,1],creak:0,presence:.8,oq:.44}};
+ const RACHEN={growl:{pitch:92,size:1.08,rough:.22,growl:0,slur:0,breath:.12,fx:[1,1,1],creak:0,presence:.9,oq:.4},rede:{pitch:104,size:1,rough:.03,growl:0,slur:0,breath:.06,fx:[1,1,1],creak:0,presence:.8,oq:.44},fluester:{pitch:112,size:1,rough:0,growl:0,slur:0,breath:.1,fx:[1,1,1],creak:0,presence:1,oq:.5}};
  function rachen(z,v,seed){
   const E=StimmeEN,X=AstraAusdruck,form=X.shape,tiefe=z.fx==='growl',l=z.s.lines[0],singer={role:'rachen',accent:z.s.singer.accent,power:'normal'};
   E.PRESETS.rachen={...E.PRESETS[v.role],role:'rachen',...RACHEN[z.fx]};E.ORDER.push('rachen');
   X.shape=(T,rows,segs,f,voice)=>{
-   const rede=T.f0.slice(0,T.n);form(T,rows,segs,f,voice);const N=rows.filter(r=>r.kind==='note'),h=Array.from(rede).filter((_,i)=>i%10===0&&T.AV[i]>.2).sort((a,b)=>a-b),mitte=h[h.length>>1]||104;let j=0;
+   const rede=T.f0.slice(0,T.n);form(T,rows,segs,f,voice);if(z.fx==='fluester')for(let i=0;i<T.n;i++){T.AH[i]+=.34*T.AV[i];T.AV[i]=0;}const N=rows.filter(r=>r.kind==='note'),h=Array.from(rede).filter((_,i)=>i%10===0&&T.AV[i]>.2).sort((a,b)=>a-b),mitte=h[h.length>>1]||104;let j=0;
    for(let i=0;i<T.n;i++){const t=i*.001;while(j+1<N.length&&t>=N[j+1].t0)j++;const r=N[j],w=r?t-r.v0:0;
     if(tiefe){T.f0[i]=T.clockF0[i]=r.hz*2**((1.6*Math.exp(-Math.max(0,w)/.05)-1.5*Math.min(1,Math.max(0,w)/1.2))/12);T.SUB[i]=.75;T.CHA[i]=.5;T.BR[i]=.5;T.AV[i]*=1.05;}
     else T.f0[i]=T.clockF0[i]=108*2**(Math.max(-7,Math.min(9,1.25*12*Math.log2(Math.max(40,rede[i])/mitte)))/12);}};
@@ -488,14 +507,15 @@ self.AstraWild=(()=>{
   const platz=i=>{if(!i){fi=0;pl=1;}while(fi<fenster.length-1&&i>=fenster[fi][1])fi++;const ziel=i>=fenster[fi][0]-900&&i<fenster[fi][1]?.66:1;return pl+=(ziel-pl)*.0009;};
   await luft();if(weg.delete(id))return;
   if(S.q)holeStil('spielleute');
-  (S.q?kampf:S.stil==='rock'?rock:S.stil==='punk'?punk:S.stil==='metal'?metal:S.stil==='death'?death:techno)(S,{n,at,mix,spiel,kettenT,platz,wer:Z.map(z=>z.wer)},(seed>>>0)+17);
+  const B={n,at,mix,spiel,kettenT,platz,wer:Z.map(z=>z.wer)};
+  (S.q?kampf:S.stil==='rock'?rock:S.stil==='punk'?punk:S.stil==='metal'?metal:S.stil==='death'?death:techno)(S,B,(seed>>>0)+17);
   await luft();if(weg.delete(id))return;
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.05);
   for(const w of WER)spiel[w]=ordne(spiel[w]);
   const schlag=ordne([...spiel.T.map(([a,v])=>[a,v,0]),...kettenT.map(([a,v])=>[a/SR,0,v])]);
   const base=Z.map(z=>at(z.ab)-VOR),grenze=[0,...base.slice(1).map(b=>b+VOR-BLENDE),n];
   self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.bpm,melodie:name,stimme:st.role,vor:VOR/SR,taktS:240/S.bpm,schlag,start:grenze.slice(0,-1).map(x=>x/SR),zeile0:base.map(b=>(b+VOR)/SR),bandMs:performance.now()-t0,
-   mehr:!nurT,nurT,spiel,wer:Z.map(z=>z.wer),teile:S.teile.map(([k,b])=>[k,at(b*4)/SR]),rollen:{T:stimmen.T.role,G:stimmen.G.role,D:stimmen.D.role}}});
+   mehr:!nurT,nurT,spiel,wer:Z.map(z=>z.wer),teile:S.teile.map(([k,b])=>[k,at(b*4)/SR]),rollen:{T:stimmen.T.role,G:stimmen.G.role,D:stimmen.D.role},...(B.rufe?{rufe:B.rufe}:{})}});      // rufe: Maul des Hundes, siehe gesang.js
   const vorrat=new Map(),dazu=(x,g,a,schritt=1)=>{const m=Math.min(Math.floor((x.length-2)/schritt),n-a);for(let i=0;i<m;i++){const p=i*schritt,j=p|0;mix[a+i]+=g*(schritt===1?x[j]:x[j]+(x[j+1]-x[j])*(p-j));}};
   for(let k=0;k<Z.length;k++){
    await luft();if(weg.delete(id))return;
@@ -505,7 +525,7 @@ self.AstraWild=(()=>{
    const kehle=RACHEN[z.fx];
    for(const {w,p,haupt} of kehle?z.wer.map((w,i)=>({w,haupt:!i})):lagen(z.s,AstraEnsemble.timeline(z.s),0,0,z.wer,S.hoch?{...stimmen,T:{...stimmen.T,high:S.hoch}}:stimmen,S.chor)){
     const a=kehle?rachen(z,stimmen[w],(seed>>>0)+k*131):stimmeVon(z,w,p,stimmen,vorrat),m=z.wer.length,g=1.38*a.g*[1,.8,.68][m-1]*(m>1?(haupt?1.12:.88):1)*({T:1,G:1.08,D:1}[w])*(z.mehr||1);
-    const ton=S.stil==='punk'?(a.rotz=a.rotz||rotz(a.data)):z.fx==='schrei'?a.data.map(x=>.42*Math.tanh(3.4*a.g*x)/a.g):z.fx==='hall'?eben(a):a.data;
+    const ton=S.stil==='punk'?(a.rotz=a.rotz||rotz(a.data)):z.fx==='schrei'?a.data.map(x=>.42*Math.tanh(3.4*a.g*x)/a.g):z.fx==='hall'?eben(a):z.fx==='weint'?weint(a.data):a.data;
     dazu(ton,g*(S.stimme?.[teilBei(S,z.ab)]||1),b);
     if(z.fx==='hall')dazu(halle(ton),g*.5,b);
     if(z.fx==='menge'){dazu(a.data,g*.36,b+560,1.007);dazu(a.data,g*.3,b+930,.9935);}                                          // klingt nach einer ganzen Kneipe

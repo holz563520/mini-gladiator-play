@@ -3,8 +3,8 @@
 // Wann etwas klingt, steht nur in stil/poleswing-takt.js; die Szene (ludus/barde-poleswing.js) liest dieselben Listen. In melodien.json unter band freiwillig: "laute", "harfe", "trommel", "husky", "specht" (Anteile, sonst 1).
 // Gleicher Seed, gleicher Ton. Keine Aufnahmen, alles gerechnet.
 'use strict';
-if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=84b1fbbc');
-if(!self.AT3POLESWING)importScripts('stil/poleswing-takt.js?v=84b1fbbc');
+if(!(self.AT3STIL&&self.AT3STIL.shanty))importScripts('stil/shanty.js?v=ff501fe4');
+if(!self.AT3POLESWING)importScripts('stil/poleswing-takt.js?v=ff501fe4');
 (()=>{
  const {zufall,rassel,dumpf,stampf}=self.AT3STIL.shanty.teile,T=self.AT3POLESWING,{sin,exp,min,max,floor,round,PI,abs}=Math,TAU=2*PI,hz=m=>440*2**((m-69)/12),weich=x=>{x=max(0,min(1,x));return x*x*(3-2*x);};
 
@@ -121,5 +121,5 @@ if(!self.AT3POLESWING)importScripts('stil/poleswing-takt.js?v=84b1fbbc');
   for(const w of ['T','G','D'])spiel[w].sort((x,y)=>x[0]-y[0]);ketteS.sort((x,y)=>x[0]-y[0]);
   return {mix,spiel,kette:ketteS,mund,_spuren:{hund,holz,ruf}};
  }
- self.AT3STIL.poleswing={band};
+ self.AT3STIL.poleswing={band,teile:{husky}};      // teile: benutzt auch stil/hound.js
 })();
