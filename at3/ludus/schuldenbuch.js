@@ -15,9 +15,10 @@
 //  Platzhalter: alles Kleine aus kontakt(z) des Bosses (dort auch art:'knock|letter|bill|night', tage:Frist in Tagen, zug:Charakter 0 bis 15), dazu {name}, {tage}. Fehlt ein Wert, fällt der Satz weg (Regel 9 des Fahrplans).
 //  Dazu seit BO10 (MUSTER sprache/bossquest/zahnlos-en.json), auch freiwillig: brief:{titel, von, zeilen, gruss, name, ps, knopf, nochmal, siegel:'knopf' (BO11)|'krug' (BO12), posten:[[Text, Betrag] …], summe:[Text, Betrag] (BO12)} = ganze Seite vor dem ersten Auftritt, wenn kontakt.art 'letter' oder 'bill' ist (dann kontakt.dann = Art
 //   des Auftritts) · warnung:[drei kurze Zeilen] = rote Kachel neben der Frist, solange niemand bestimmter in Gefahr ist · grund:{<Kennung aus geht(z)>:'Satz'} · wege.<weg>.zu:{<schritt>:'Satz'} für einen verlorenen freiwilligen Schritt ·
-//   kampfzeile:{<kampf.text>:'Zeile unter FIGHT'} · zugabe:{<zugabe.text>} geht vor <weg> · extra:{<k>:'Satz'} für zugabe.extra:[{k, name, n}] · zettel:'Hinweis auf den Nächsten' · gang:{…} = Bedienung über bossquest/ablauf.js (lädt damit).
+//   wege.<weg>.warnung ersetzt warnung, solange dieser Weg gewählt ist (BO17) · kampfzeile:{<kampf.text>:'Zeile unter FIGHT'} · zugabe:{<zugabe.text>} geht vor <weg> · extra:{<k>:'Satz'} für zugabe.extra:[{k, name, n}] · zettel:'Hinweis auf den Nächsten' · gang:{…} = Bedienung über bossquest/ablauf.js (lädt damit).
 //  Seit BO16: kontakt.art 'hook' = leerer Haken in der Waffenkammer, sonst wie 'letter' (mit brief) · Platzhalter auch in brief.zeilen · brief.siegel 'haken' · daten.affe = was Pickles heute gestohlen hat, eine Zeile im Tagesbericht.
 //  Seit BO14, freiwillig: vorbote:['Zeile je Tag des Vorlaufs'] für den Tagesbericht · letzte:{frueh:[Titel, Satz], jetzt:[Titel, Satz], lass, sicher} = eigene Worte der Seite „letzte Frage“ (Platzhalter {name}) · post:{<kontakt.post>:{wie brief}} = ein Brief
+//   (BO17: kontakt.art 'sign' = das Jagdschild; kontakt.schild:1 = es hängt am Bild dessen, der in Gefahr ist)
 //   mitten in der Quest, geht einmal von selbst auf, sobald kontakt(z).post gesetzt ist.
 // Bilder: Gesicht = Originalfigur aus 1.0 (daten/beruechtigte.json, beruechtigte.js kaempfer). Kennzeichen und Trophäe malen outside-notorious.js, relics.js und bosses-N.js unverändert; sie laufen hier in einem eigenen
 //  leeren MG, damit im Spiel nichts davon angemeldet wird. Geladen erst mit dem ersten Gesicht. Kontaktbild, Papier und Zeichen einmal vorgezeichnet. Keine gemalten Menschen oder Tiere (Regel 22).
@@ -27,7 +28,7 @@
 'use strict';
 var D=root.document,NODE=typeof module!=='undefined'&&module.exports,TAG=12000,Q=root.location&&root.location.search||'',AUS=/[?&]bo3?=0(?![0-9])/.test(Q);
 var IDS='zahnlos bettelkoenig wirtin nirgendritter rattenfaenger giftmischerin haken saujaeger schlachter scharfrichter'.split(' ');
-var BILDART=['knock','letter','bill','night','hook'],KU={knock:'hof',letter:'stadt',bill:'dorf',night:'hof-n',hook:'hof-n'};
+var BILDART=['knock','letter','bill','night','hook','sign'],KU={sign:'hof',knock:'hof',letter:'stadt',bill:'dorf',night:'hof-n',hook:'hof-n'};
 
 // ══ Rechnung und Texte (auch in Node) ══
 var TX=null,BT={};
@@ -105,6 +106,11 @@ function bossStand(c,id,ku){standbild(c,'b'+id+ku,function(){return bossFigur(id
 function mannStand(c,pid,bang){var p=O.glad()&&O.glad().per[pid];standbild(c,'m'+pid+(p?p.gv|0:0)+bang,function(){return O.nah().then(function(N){return Promise.all([O.kern().glaDaten({person:pid}),O.anschluss(),N.gesten()])}).then(function(r){var g=r[0]&&r[0].g;if(!g||!root.AT3GESICHT)return null;var kn=root.AT3GESICHT.knapp(g);return r[1].nahbild({id:'bo3',g:kn,gs4:1,t:0,yaw:0,eng:1,ku:'kaserne',mood:bang?'scared':'calm'},'',O.v)})})}
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 // Kontaktbild 130 × 56, ohne Menschen
+// Harls Schild IN SEASON (BO17), 62 × 27, von Hand gemalt und ungleich
+var BUCH={I:'111010010010111',N:'1001110110111001',S:'011100010001110',E:'111100110100111',A:'010101111101101',O:'010101101101010'};
+function jagdschild(g,x,y,k){function q(a,b,w,h,f){R(g,x+a*k,y+b*k,w*k,h*k,f)}for(var i=0;i<11;i++){q(8+i,6-i*.55,1,1,'#c9b083');q(53-i,6-i*.55,1,1,'#c9b083')}q(1,8,62,21,'#1a0f08');q(0,6,62,21,'#7d5834');q(0,6,62,1,'#a87a48');q(0,13,62,1,'#6b4a2c');q(0,20,62,1,'#6b4a2c');q(0,26,62,1,'#4a3018');q(2,8,2,2,'#3a3a3e');q(58,8,2,2,'#3a3a3e');q(0,17,1,3,'#1a0f08');q(61,10,1,2,'#1a0f08');
+ [['IN',24,8],['SEASON',8,17]].forEach(function(z){z[0].split('').forEach(function(b,n){var m=BUCH[b],s=n%3-1,u=m.length/5,h=6/u;for(var p=0;p<m.length;p++)if(m[p]==='1')q(z[1]+n*8+(p%u)*h,z[2]+(s>0?1:0)+(p/u|0)*1.6,h,1.7,'#f3e6bf')})});q(26,15.6,1,1,'#f3e6bf');q(49,25,1,1.5,'#f3e6bf')}
+function schildAm(d,b,gross){if(!d.kontakt||!d.kontakt.schild||!d.gefahr)return;var c=leinwand(64,30,'jschild');jagdschild(c.getContext('2d'),0,0,1);c.style.cssText='position:absolute;left:'+(gross?'78%':'50%')+';transform:translateX(-50%) rotate(-3deg);bottom:'+(gross?'5%':'4px')+';width:'+(gross?'38%':'92%')+';height:auto;background:none;border:0;image-rendering:pixelated;pointer-events:none';b.appendChild(c)}
 function kontaktBild(art){var c=leinwand(130,56,'szene'),g=c.getContext('2d'),i,j;
  function bretter(x,y,w,h,L){for(i=0;i<w;i+=11){var f=L[(rausch(i,3)*L.length)|0];R(g,x+i,y,Math.min(11,w-i),h,f);R(g,x+i,y,1,h,'#24160c');for(j=0;j<h;j+=5)if(rausch(i,j)>.62)R(g,x+i+3+rausch(j,i)*5,y+j,1,4,'#3a2414')}}
  function mauer(L,fu){R(g,0,0,130,56,fu);for(j=0;j<56;j+=8)for(i=-((j/8)&1)*8;i<130;i+=16)R(g,i+1,j+1,15,7,L[(rausch(i,j)*L.length)|0])}
@@ -113,7 +119,8 @@ function kontaktBild(art){var c=leinwand(130,56,'szene'),g=c.getContext('2d'),i,
   [24,65,106].forEach(function(x,n){R(g,x-3,8,7,7,'#3a3a3e');R(g,x-3,8,7,1,'#8d989c');R(g,x,15,2,5,'#8d989c');R(g,x-4,19,6,2,'#8d989c');R(g,x-5,16,2,4,'#c3ccce');if(n===1)return;
    R(g,x-1,18,3,8,'#7d5834');R(g,x-1,20,3,1,'#24160c');R(g,x-1,23,3,1,'#24160c');R(g,x-7,26,15,3,n?'#8d989c':'#c49a3c');for(i=0;i<22;i++)R(g,x-2+(i>18?i-18:0),29+i,5-(i>18?(i-18)*1.6:0),1,'#aab4b6');R(g,x,29,1,19,'#dfe7e8')});
   for(i=0;i<23;i++)if(i%2)R(g,63+(i%4===1?-1:0),22+i,1,1,'#2b1d11');R(g,51,21,30,25,'#1c120a');R(g,50,20,30,25,'#e8d9b0');R(g,50,20,30,1,'#f6ecd0');R(g,64,18,3,5,'#c3ccce');for(i=0;i<4;i++)R(g,54,27+i*4,14+rausch(i,5)*8,1,'#5f3d23');R(g,70,40,5,2,'#8e1a0e')}
- else if(art==='letter'||art==='bill'){
+ else if(art==='sign'){bretter(0,0,130,56,['#4b3a28','#554230','#433322']);R(g,0,0,130,3,'#24160c');R(g,64,3,3,5,'#8d989c');R(g,63,6,5,2,'#5d666a');jagdschild(g,19,1,1.5);return c}
+ if(art==='letter'||art==='bill'){
   if(art==='letter'){bretter(0,0,130,56,['#6b4a2c','#74512f','#5f4126']);R(g,33,13,66,34,'#2b1a0d');R(g,31,11,66,34,'#e8d9b0');R(g,31,11,66,1,'#f6ecd0');R(g,31,44,66,1,'#b79f6c');for(i=0;i<33;i++){R(g,31+i,11+i*.62,2,1,'#b79f6c');R(g,95-i,11+i*.62,2,1,'#b79f6c')}
    for(i=-8;i<=8;i++){var b=Math.sqrt(66-i*i)|0;R(g,64-b,31+i,2*b,1,i<-3?'#b3261a':'#8e1a0e')}R(g,60,27,3,3,'#4d0a05');R(g,66,27,3,3,'#4d0a05');R(g,63,32,3,2,'#4d0a05');R(g,60,35,9,2,'#4d0a05');for(i=0;i<3;i++)R(g,61+i*3,35,1,3,'#8e1a0e');R(g,112,6,3,40,'#d9cdb2');for(i=0;i<20;i++)R(g,113-i*.22,6+i,6-i*.18,1,i%3?'#efe6cc':'#c9b78c')}
   else{mauer(['#6e6154','#776a5b','#665a4e'],'#3c342c');R(g,43,8,47,46,'#231a13');R(g,41,5,47,46,'#e8d9b0');for(i=0;i<47;i+=3)R(g,41+i,51,3,1+rausch(i,9)*3,'#e8d9b0');R(g,46,11,25,2,'#5f3d23');for(i=0;i<5;i++){R(g,46,18+i*5,16+rausch(i,2)*9,1,'#7d6646');R(g,76,18+i*5,7,1,'#7d6646')}R(g,46,44,37,1,'#8e1a0e');R(g,66,46,17,3,'#b3261a');
@@ -268,7 +275,7 @@ function buehne(B,id,ku,klein,nr,eng,ohne){var b=el('div','buehne'+(eng?' eng':'
 function balken(u){var b=el('div','balken'),i=el('i');i.style.width=Math.max(3,Math.min(100,u*100))+'%';b.appendChild(i);return b}
 function bossSeite(B,d){var X=S,r=el('div','rolle'),f=el('div','frist'),g=d.gefahr,steht=g&&g.wartet,w=d.wege.filter(function(w){return w.id===d.weg})[0];buehne(B,d.id,KU[auftrittArt(d)],null,d.nr,!!w);
  var z=dazu(el('div',d.rest<TAG?'knapp':''),zeichen('uhr'),dazu(el('div'),el('b','',dauer(d.rest)),el('span','',steht?t('frist.steht'):t('frist')),balken(d.rest/Math.max(d.rest,TAG*5))));f.appendChild(z);
- if(g){var c=leinwand(108,124),q=dazu(el('button','rot'),c,dazu(el('div'),el('span','',gefahrText(d)),el('b','',g.rest?t('gefahr.in',{zeit:dauer(g.rest)}):t('gefahr.jetzt')),(d.rettung||[]).length?el('u','',t('gefahr.weg')+' ›'):null));mannStand(c,g.pid,1);f.appendChild(klick(q,function(){X.seite='frage';X.vomBuch=true;mal()}))}else if(eigen(d).warnung){var wa=eigen(d).warnung;f.appendChild(dazu(el('div','warn'),zeichen('tropfen'),dazu(el('div'),el('span','',wa[0]),el('b','',wa[1]),el('span','',wa[2]))))}r.appendChild(f);
+ if(g){var c=leinwand(108,124),q=dazu(el('button','rot'),c,dazu(el('div'),el('span','',gefahrText(d)),el('b','',g.rest?t('gefahr.in',{zeit:dauer(g.rest)}):t('gefahr.jetzt')),(d.rettung||[]).length?el('u','',t('gefahr.weg')+' ›'):null));mannStand(c,g.pid,1);if(d.kontakt&&d.kontakt.schild){var rk=el('div');rk.style.cssText='position:relative;flex:none;line-height:0;padding:0';q.replaceChild(rk,c);rk.appendChild(c);schildAm(d,rk)}f.appendChild(klick(q,function(){X.seite='frage';X.vomBuch=true;mal()}))}else if(eigen(d).warnung){var wa=w&&((eigen(d).wege||{})[w.id]||{}).warnung||eigen(d).warnung;f.appendChild(dazu(el('div','warn'),zeichen('tropfen'),dazu(el('div'),el('span','',wa[0]),el('b','',wa[1]),el('span','',wa[2]))))}r.appendChild(f);
  // Wege: der eigene aufgeklappt, die anderen klein zum Wechseln
  var W=w?[w].concat(d.wege.filter(function(x){return x!==w})):d.wege;W.forEach(function(x){r.appendChild(x===w?deinWeg(d,x):wegKarte(d,x,!!w))});if(d.heim&&heimText(d,'buch'))r.insertBefore(el('p','extra',heimText(d,'buch')),f.nextSibling);sagen(r);
  var L=(d.schutz&&d.schutz.leute||[]).slice(0,5);if(L.length){var s=el('div','schutz'),h=el('div');L.forEach(function(p){var c=leinwand(60,68);mannStand(c,p,0);h.appendChild(c)});dazu(s,zeichen('siegel'),el('span','',t('siegel')),h);r.appendChild(s)}B.appendChild(r)}
@@ -292,7 +299,7 @@ function preisKarte(id,x){var c=leinwand(96,96);trophaeeMalen(c,id);return dazu(
 
 // ── 4 Letzte Frage (oder früher: „Save him“) ──
 function frage(B){var X=S,d=M,g=d.gefahr;if(!g){X.seite='buch';return buch(B)}var b=el('div','buehne'),c=leinwand(320,208,'gesicht'),f=el('div','frage'),n={name:kurz(g.name)},art=g.was==='tot'||g.was==='verletzt'?g.was:'sonst';mannStand(c,g.pid,1);
- dazu(b,c,dazu(el('div','wer'),el('b','',g.name),el('small','',gefahrText(d)+' '+(g.rest?t('gefahr.in',{zeit:dauer(g.rest)}):t('gefahr.jetzt')))));var le=g.was!=='verletzt'&&eigen(d).letzte||{},LT=le[d.frage?'jetzt':'frueh']||[];dazu(f,el('h2','',LT[0]&&fuell(LT[0],n)||t(d.frage?'frage.'+art:'frage.frueh',n)),el('p','',LT[1]&&fuell(LT[1],n)||t(d.frage?'frage.satz':'frage.frueh.satz')));
+ dazu(b,c);schildAm(d,b,1);dazu(b,dazu(el('div','wer'),el('b','',g.name),el('small','',gefahrText(d)+' '+(g.rest?t('gefahr.in',{zeit:dauer(g.rest)}):t('gefahr.jetzt')))));var le=g.was!=='verletzt'&&eigen(d).letzte||{},LT=le[d.frage?'jetzt':'frueh']||[];dazu(f,el('h2','',LT[0]&&fuell(LT[0],n)||t(d.frage?'frage.'+art:'frage.frueh',n)),el('p','',LT[1]&&fuell(LT[1],n)||t(d.frage?'frage.satz':'frage.frueh.satz')));
  auswege(d,O.gold(),3).forEach(function(a){var k=dazu(el('button','aus'),el('b','',a.name),el('span','',a.text));k.dataset.aus=a.id;if(a.gold){var p=dazu(el('div','preis'),dazu(el('div'),bildchen('muenze')),el('div','',String(a.gold)));if(a.borg)p.appendChild(el('small','',t('rettung.borg',{n:a.borg})));k.appendChild(p)}f.appendChild(sperren(klick(k,function(){schick('bqRettung',{id:a.id})}),!a.geht||X.wartet))});
  if(d.frage){var l=el('button','lass'+(X.frag?' frag':''),X.frag?le.sicher||t('rettung.nein.sicher'):le.lass&&fuell(le.lass,n)||t('rettung.nein',{was:gefahrText(d)}));l.dataset.aus='0';f.appendChild(sperren(klick(l,function(){if(!X.frag){X.frag=true;X.sperre=Date.now()+350;return mal()}schick('bqRettung',{id:0})}),X.wartet))}sagen(f);dazu(B,kopf(t('buch')),b,f)}
 

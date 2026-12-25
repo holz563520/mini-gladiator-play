@@ -11,6 +11,7 @@
 // Regeln: eine Schlacht, kein Neubeginn zwischen den Wellen: Wunden, Puste und Tote bleiben. Kein Urteil der Menge, wer liegt, lebt. schutz und schonen setzen g.lebt3 nur auf der Kopie im Kampf und nehmen es im Ergebnis IMMER wieder weg;
 //   wer es schon vorher trug (Bosse, BG1), behält es. Ansehen und „nur Ergebnis“ gehen gleich aus (dieselbe Rechnung und Mitschrift wie RZ5).
 // Aufbau: Der Kampf ist ein Auftrag von raubkampf.js (Kampfkern KK.raub, Kampffenster Modus „raub“) mit dem Feld boss; dort ruft je eine Zeile vor(), start(), schritt() und nach() hier auf. Auf Geländekarten führt wegkampf.js die Leute
+//   zustand.mitten:[pid] (BO17, der Lockvogel) = eigene Leute zusätzlich zum Trupp, bewaffnet, beginnen aber mitten zwischen den Gegnern.
 //   um Bäume, Wagen und Wasser herum. 1.0 bleibt unverändert, Kämpfe ohne Feld boss laufen durch keine Zeile dieser Datei.
 // bande nimmt seit BO13 auch basis (genauer Grundwert statt stufe).
 // Kosten: ohne Bosskampf nichts geladen; im Kampf je Rechenschritt ein Blick auf höchstens 20 Kämpfer. Zahlen in Z sind Vorschläge (Regel 11). Notausschalter ?bo4a=0, ?bo=0 (an = false, alles lehnt mit „off“ ab).
@@ -19,7 +20,7 @@
 var D=G.document,Q=G.location&&G.location.search||'',NODE=typeof module!=='undefined'&&!!module.exports&&!D;
 var A={VERSION:1,an:!/[?&]bo(4a)?=0(?![0-9])/.test(Q)};
 var Z={haerter:1.15,decke:.75,gift:2.2,giftMax:9,biss:{lsh:30,rsh:30,lfa:25,rfa:20},bissBlut:88,bissBlutet:1.2,frei:95,block:[150,105],pause:.9};
-var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'c7a53821',LADT={},DATEN={},TX=null;
+var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'379e1a04',LADT={},DATEN={},TX=null;
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
@@ -55,7 +56,7 @@ function bandit(w,nr,key,seed){var s=w.stufe==null?1:kl(w.stufe,0,5),T=DATEN['da
  return{id:key,name:name,art:'human',herkunft:{art:'stadt',ortId:0,name:'?'},geburtsort:{ortId:0,name:'?'},g:g}}
 function eigener(e){var h=e.her&&e.her.name&&e.her.ortId!=null?e.her:{art:'schule',ortId:0,name:'The Ludus'},b=e.geb&&e.geb.name&&e.geb.ortId!=null?e.geb:{ortId:h.ortId,name:h.name};return{id:String(e.g.id),name:e.g.name,art:'human',herkunft:{art:h.art||'stadt',ortId:h.ortId,name:h.name},geburtsort:b,g:kopie(e.g)}}
 // '' = passt, sonst Grund in einem Wort (englisch, für die Oberfläche): art, animals, few, many, must, not, own, wave, tied
-A.pruefe=function(f,kader){var w=f&&f.wir||{},P=liste(kader).map(function(e){return e.pid}),z=f&&f.zustand||{},n=0,eig=[],wel=liste(f&&f.welle);if(!f||['duell','gruppe','wellen','faust'].indexOf(f.art)<0)return'art';
+A.pruefe=function(f,kader){var w=f&&f.wir||{},P=liste(kader).map(function(e){return e.pid}),z=f&&f.zustand||{},n=0,eig=[],wel=liste(f&&f.welle);if(f&&f.zustand&&liste(f.zustand.mitten).length)z=Object.assign({},z,{gefesselt:liste(z.gefesselt).concat(z.mitten)});if(!f||['duell','gruppe','wellen','faust'].indexOf(f.art)<0)return'art';
  var gf=liste(z.gefesselt),T=P.filter(function(p){return gf.indexOf(p)<0});
  for(var i=0;i<liste(f.sie).length;i++){var s=f.sie[i];if(s.tier)return'animals';n+=s.bande!=null?s.bande|0:1;if(s.eigen!=null)eig.push(s.eigen)}
  if(!T.length||T.length<(w.min||1))return'few';if(P.length>10||T.length>(w.max||10)||f.art==='duell'&&(T.length>1||n>1))return'many';if(!n||n>10)return n?'many':'few';
@@ -65,7 +66,7 @@ A.pruefe=function(f,kader){var w=f&&f.wir||{},P=liste(kader).map(function(e){ret
 A.auftrag=function(o){if(!A.an)return Promise.reject(new Error('off'));var f=o.form,g=A.pruefe(f,o.kader);if(g)return Promise.reject(new Error(g));if(!o.platz)return Promise.reject(new Error('no place'));
  return lade().then(function(){var F=G.AT3FANGPLATZ,B=G.AT3BETRIEBPLATZ,b=o.platz.betrieb?B.mach(o.platz,{typ:o.platz.betrieb,stufe:o.platz.stufe|0,nacht:o.platz.zeit==='nacht'?1:0,waren:[],tiere:null}):F.fest(o.platz);if(o.platz.betrieb&&!b.betrieb)b.betrieb=o.platz.betrieb;
   return(NODE?Promise.resolve():(b.betrieb?B:F).lade(b)).then(function(){return baue(o,f,b)})})};
-function baue(o,f,b){var F=G.AT3FANGPLATZ,B=G.AT3BETRIEBPLATZ,P=b.betrieb&&B.gilt(b)?B:F,m=F.groesse(b),id=String(o.id),seed=(o.seed==null?hash(id):o.seed)>>>0||1,z=f.zustand||{},per=o.per||function(){return null},K={},gf=liste(z.gefesselt);
+function baue(o,f,b){var F=G.AT3FANGPLATZ,B=G.AT3BETRIEBPLATZ,P=b.betrieb&&B.gilt(b)?B:F,m=F.groesse(b),id=String(o.id),seed=(o.seed==null?hash(id):o.seed)>>>0||1,z=f.zustand||{},per=o.per||function(){return null},K={},mi=liste(z.mitten),gf=liste(z.gefesselt).concat(mi);
  o.kader.forEach(function(e){K[e.pid]=e});function mann(p){var e=K[p]||per(p);if(!e||!e.g)throw new Error('bosskampf: nobody '+p);return e}
  gf.forEach(function(p){K[p]=mann(p)});var frei=o.kader.filter(function(e){return gf.indexOf(e.pid)<0}),blau=frei.concat(gf.map(mann)).map(eigener),rot=[],nr=0,ersterBoss='',eig=[];
  f.sie.forEach(function(s){if(s.boss){var k=boss(s.boss,o.welt||0,s.basis);if(!ersterBoss)ersterBoss=k.id;rot.push(k)}else if(s.eigen!=null){var e=eigener(mann(s.eigen));eig.push(e.id);rot.push(e)}else if(s.gast)rot.push(Object.assign(kopie(s.gast),{id:String(s.gast.id||'g'+rot.length)}));else for(var i=0;i<s.bande;i++)rot.push(bandit(s,i,'b'+(nr++),seed))});
@@ -79,7 +80,7 @@ function baue(o,f,b){var F=G.AT3FANGPLATZ,B=G.AT3BETRIEBPLATZ,P=b.betrieb&&B.gil
  // Plätze: Schützen hinten wie in raubkampf.js, spätere Wellen kommen vom rechten Rand, Gefesselte stehen mitten unter den Gegnern
  var platzR=ge.map(function(p){return{x:p.x,y:p.y}});
  a.raub={name:chef.name,leer:0,W:m.W,H:m.H,g:m.g,h:h,trupp:tr,gegner:platzR,gegnerName:worte.gegner.wachen.replace('{boss}',chef.name),boss:ersterBoss,nr:{},leute:[]};
- a.boss={art:f.art,name:chef.name,wellen:wel,schutz:kenn(f.schutz),schonen:kenn(f.schonen),rasend:wen(z.rasend),gift:wen(z.gift),angebissen:wen(z.angebissen),gefesselt:kenn(gf),eigen:eig,faust:f.art==='faust'?1:0,worte:worte};
+ a.boss={art:f.art,name:chef.name,wellen:wel,schutz:kenn(f.schutz),schonen:kenn(f.schonen),rasend:wen(z.rasend),gift:wen(z.gift),angebissen:wen(z.angebissen),gefesselt:kenn(z.gefesselt),mitten:kenn(mi),eigen:eig,faust:f.art==='faust'?1:0,worte:worte};
  if(!b.betrieb||!B.gilt(b)){var X=G.AT3WEGKAMPF;
   if(f.karawane){a.spec.blue.forEach(function(u){u.g.enemy=false});a.spec.red.forEach(function(u){u.g.enemy=true});a.wl=Object.assign({platz:b,g:m.g,W:m.W,H:m.H,feld:m.feld.slice(),ochsen:liste(f.karawane.ochsen),klasse:''},X.aufstellung(b,h,{bande:blau.length,gegner:rot.length,wagen:f.karawane.wagen|0,richtung:1}))}
   else a.wl={platz:b,g:m.g,W:m.W,H:m.H,feld:m.feld.slice(),ochsen:[],klasse:'',sperre:0,gespanne:[],wasser:X.ufer(b),bande:tr.map(function(p){return[p.x,p.y,0]}),gegner:platzR.map(function(p){return[p.x,p.y,Math.PI]})};
@@ -115,6 +116,7 @@ A.arena=function(M,b,o){var W={},alt=M.s.battle;b.actors.forEach(function(x){W[x
 // Nach dem Aufbau (Plätze stehen, Mitschrift hat ihre Kennungen)
 A.start=function(X){var M=G.MG,b=X.b,C=X.a.boss,n=X.bk,m=X.a.raub,W={},cx=m.W/2,cy=X.a.wl?X.a.wl.feld[1]+(X.a.wl.feld[3]-X.a.wl.feld[1])/2:m.H*.55;b.boss={X:X};b.actors.forEach(function(x){W[x.unitKey]=x});
  C.gefesselt.forEach(function(k,i){var x=W[k];if(!x)return;x.x=cx+Z.block[0]+(i>>1)*70;x.y=cy+(i%2?1:-1)*Z.block[1];x.a=Math.PI;x._px=x.x;x._py=x.y;x.surrendered=true;x.bkFest=1});
+ liste(C.mitten).forEach(function(k,i){var x=W[k];if(!x)return;x.x=cx+Z.block[0]+(i>>1)*70;x.y=cy+(i%2?60:0);x.a=0;x._px=x.x;x._py=x.y});
  var alt=M.s.battle;M.s.battle=b;try{
   C.rasend.forEach(function(k){wild(M,b,W[k],n,k)});
  }finally{M.s.battle=alt}

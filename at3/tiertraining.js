@@ -138,8 +138,10 @@ function buchen(z,S,p,r){var A=S.t[p.a],B=S.t[p.b],d=Math.floor(p.von/TAG);if(!o
  [[A,r.a.hp,0],[B,r.b.hp,1]].forEach(function(x){var e=x[0],s=r.sieger===-1?2:r.sieger===x[2]?0:1;e.hp=Math.max(UNTEN,Math.min(e.hp,x[1]));e.kb[s]++;e.tag=d;
   if(p.s==='hahn')(p.n||(p.n=[0,0]))[x[2]]=stufe({stufe:0,rest:HOF().lerne(z,x[2]?p.b:p.a,(x[2]?r.b:r.a).lern)});else e.rest=Math.round(e.rest*offenNach(p.s,s===0)*1000)/1000});
  p.e=kopie(r)}
+// BO17: Harl's Horn (faden.horn), eigene Hunde sind jeden Morgen ausgeruht
+function horn(z){return !!(z.bq&&z.bq.faden&&z.bq.faden.horn)&&!/[?&]bo(17)?=0(?![0-9])/.test(root.location&&root.location.search||'')}
 function nacht(z,S,d){var D=lebt(z);S.p.forEach(function(p){if(offen(p))p.x='error';p.st=3});if(S.p.length)S.l={tag:S.tag,p:S.p};S.p=[];
- var n=Math.max(0,d-S.tag);S.tag=d;for(var id in S.t){var e=S.t[id];e.hp=Math.min(100,e.hp+HEIL*n);if(e.pit!=null&&e.pit<d)delete e.pit;delete e.o;delete e.v;
+ var H={},n=Math.max(0,d-S.tag);S.tag=d;if(n&&horn(z))tiere(z).forEach(function(o){if(o.srt==='hund')H[o.id]=1});for(var id in S.t){var e=S.t[id];e.hp=Math.min(100,e.hp+(H[id]?100:HEIL*n));if(e.pit!=null&&e.pit<d)delete e.pit;delete e.o;delete e.v;
   if(!D['$'+id]||!e.an&&e.hp===100&&e.rest===1000&&!(e.kb[0]+e.kb[1]+e.kb[2]))delete S.t[id]}}
 // Kämpft eins der Tiere gerade in der Fighting Pit? Jede Kampfnummer zählt einmal, für den Tag, an dem ihre Tür zuging
 function grube(z,S,d){var g=z.pbt&&z.pbt.kg;if(!g||!g.v)return;for(var a in g.v){var k=g.v[a];if(!k||!k.tk||!k.ti)continue;var nr=a+':'+k.nr;
@@ -168,7 +170,7 @@ function befehl(z,art,w){var a=z.gla;if(!a||!a.platz)return;var grund='',zahl=0,
 // ── Auskunft ──
 function zeigen(p){var o={nr:p.nr,a:p.a,b:p.b,namen:p.na,sorte:p.s,von:p.von,ab:p.von+HOLEN,bis:p.bis,st:p.st,erg:p.e,aus:p.x};if(p.n)o.n=p.n;if(p.st>=1&&(!p.x||p.e))o.auftrag=p.w;return o}
 function daten(z){var a=z&&z.gla,S=buch(z);if(AUS||!a||!a.platz)return null;var d=tagVon(z),durch=!!S&&S.pt>=d;
- return kopie({tag:d,tiere:tiere(z).map(function(o){var e=ist(S,o.id),hp=o.h?Math.min(e.hp,o.h.gesund):e.hp,rest=offenVon(S,o),p=S&&paarVon(S,o.id),da=!!p&&offen(p),g=da?'':sperre(z,o,e),n=Math.max(0,Math.ceil((BEREIT-e.hp)/HEIL));
+ return kopie({tag:d,tiere:tiere(z).map(function(o){var e=ist(S,o.id),hp=o.h?Math.min(e.hp,o.h.gesund):e.hp,rest=offenVon(S,o),p=S&&paarVon(S,o.id),da=!!p&&offen(p),g=da?'':sperre(z,o,e),n=Math.max(0,Math.ceil((BEREIT-e.hp)/(o.srt==='hund'&&horn(z)?100:HEIL)));
    if(!g&&!da)g=e.hp<BEREIT?'rest':durch&&e.v===d?'queue':durch&&e.o===d?'nomate':'';
    return{id:o.id,name:o.name,sorte:o.srt,an:e.an,hp:hp,bereitIn:da?0:Math.max(durch?1:0,n),stufe:Math.round(stufe({stufe:o.stufe,rest:rest})*100)/100,gelernt:Math.round((1000-rest)/10),kb:e.kb,grund:g}}),
   paare:S?S.p.map(zeigen):[],letzter:S&&S.l?{tag:S.l.tag,paare:S.l.p.map(zeigen)}:null,meld:a.btM||null})}

@@ -1,0 +1,252 @@
+{
+ "_info": "BO17 Harl the Boar Hunter, nach dem Muster zahnlos-en.json. Harl sagt nur Grunt, sein Treiber uebersetzt mit Amtston. Hoechstens zwei Witze je Auftritt, die Drohung bleibt echt. letzte = Seite ueber den Mann mit dem Schild. Mothers Ende ist ein Satz und ein leeres Bett (Regel 4). Platzhalter: {name}, {wer} der Mann mit dem Schild, {tage}, {gold}, {n}. Vorschlaege (Regel 11).",
+ "kontakt": "{wer} woke up with a sign round his neck. It is hand-painted. He cannot read it. Nobody wants to be the one to tell him.",
+ "auftritt": [
+  "Grunt.",
+  "He says good morning. I am his beater. He does the grunting, I do the grammar. He owns a tenth of your debt.",
+  "He says {wer} has lovely hindquarters. That is why there is a sign on him. It says IN SEASON.",
+  "He says {tage}. Then the hunt opens, and your man runs. He gets a head start. It would be cruel otherwise."
+ ],
+ "wieder": [
+  "Grunt.",
+  "He says you again. He means it kindly. He says that about everything he has shot at twice.",
+  "{wer} is wearing the sign now. He says it is nothing personal. He says it never is.",
+  "He still has your paper. He keeps it over the fire, between two heads. There is a gap. He says {tage}."
+ ],
+ "warnung": ["Harl is waiting", "nobody is marked", "His hounds are not patient"],
+ "gefahr": "{name} is in season. The hunt opens",
+ "letzte": {
+  "frueh": ["{name} is wearing the sign", "When the time is up, he runs through the woods and Harl runs behind him. Beat Harl first, hang the sign on somebody else, or give him something else to think about. Or settle it here."],
+  "jetzt": ["The horn has sounded", "{name} is at the edge of the woods in his good shoes. He asks if there is a second place in this. Whatever you do now is final. The world has stopped for it."],
+  "lass": "Let {name} run alone",
+  "sicher": "Yes. Close the gate behind him."
+ },
+ "rettung": {
+  "rescue": ["Send two men after him", "No gold. They arrive half-way through the fight. He cannot die. They can."],
+  "pay": ["Pay the poaching fine", "You own a man without a hunting licence. The sign comes off, and you get three more days."],
+  "yield": ["Let Harl have this one", "He keeps the paper and takes the sign off. He is back in three days."]
+ },
+ "grund": {
+  "jagd": "The hunt is on. There is no time for that now.",
+  "kein.mann": "Everybody left is under your seal. The sign does not fit over it."
+ },
+ "wege": {
+  "hunt": {
+   "name": "Hunt the hunter",
+   "bild": "raetsel",
+   "bringt": "Harl's Horn. Your dogs wake up rested every morning.",
+   "kostet": "One riddle. Get it wrong and somebody finds the pit.",
+   "schritte": {"trail": "Find his trail", "pack": "Your dogs against his"},
+   "zu": {"pack": "His hounds won. They will be standing next to him."},
+   "kampf": "One on one"
+  },
+  "lodge": {
+   "name": "Raid his lodge",
+   "bild": "kampf",
+   "bringt": "110 gold in furs. You can also go straight for him.",
+   "kostet": "Without the raid it is 3 of yours against 5.",
+   "schritte": {"lodge": "Raid the lodge while he is out"},
+   "zu": {"lodge": "The Beaters held the lodge. They have moved the furs."},
+   "kampf": "Harl and everyone who fetches things for him"
+  },
+  "mother": {
+   "name": "Kill Mother",
+   "bild": "hart",
+   "bringt": "He forgets the hunt. Your men eat well: +5 morale.",
+   "kostet": "She is a pig, and he loves her. He comes furious. Someone writes it down.",
+   "schritte": {"sow": "One man, past her two hounds"},
+   "kampf": "One on one. He hits 15% harder and guards 25% worse."
+  },
+  "decoy": {
+   "name": "Hang the sign on another",
+   "bild": "tausch",
+   "bringt": "150 gold. The marked man is safe.",
+   "kostet": "The other one starts in the middle of them and can die. Someone writes it down.",
+   "schritte": {"bait": "Choose who gets the sign"},
+   "kampf": "3 against 4. One of yours is already there."
+  },
+  "alone": {
+   "name": "The lonely hunt",
+   "bild": "hart",
+   "bringt": "If he wins, he is a legend.",
+   "kostet": "He is alone against Harl and two hounds. You have one day.",
+   "warnung": ["The hunt is on", "he is out there", "It ends tonight"],
+   "kampf": "1 against 3, in the dark"
+  }
+ },
+ "kampfzeile": {
+  "hunt": "One on one. The hounds have had enough.",
+  "huntPack": "2 against 3: Harl and two hounds.",
+  "huntHalb": "2 against 2: Harl and his last hound.",
+  "lodge": "2 against 2: Harl and his last hound.",
+  "straight": "3 against 5: Harl, two Beaters, two hounds.",
+  "mother": "One on one. He is furious.",
+  "decoy": "3 against 4. One of yours starts among them.",
+  "decoyOhne": "2 against 2. One of yours starts among them.",
+  "decoyLeer": "3 against 4: Harl and three Beaters.",
+  "decoyOhneLeer": "2 against 2: Harl and his nephew.",
+  "alone": "1 against 3, in the dark. Nobody is on the way yet.",
+  "aloneMit": "1 against 3. Two men are on the way."
+ },
+ "folge": {
+  "sieg": "… Grunt. — He says well played.",
+  "kerker": "He was already in your cells. He grunted once and pushed the paper through the bars. The beater was not there, so nobody knows what he said.",
+  "verloren": "Grunt. — He says no hard feelings. He says you all run very nicely.",
+  "frist": "Grunt. — He says the season is closed. He says there is always another season.",
+  "yield": "Grunt. — He says that was a wise decision. I made that up. He was only clearing his throat."
+ },
+ "zugabe": {
+  "hunt": "Harl's Horn is yours. Blow it every morning and your dogs get up as if nothing had happened yesterday. The neighbours get up too.",
+  "hunt.schon": "He had a second horn. You already have the first. The neighbours have sent a letter about it.",
+  "lodge": "Nobody was guarding the lodge any more. The furs fetched {gold} gold. One of them was still warm, and answered to Colin.",
+  "lodge.raub": "The furs were yours already. He asked for one back. For Mother, for the winter.",
+  "lodge.leer": "There was nothing left in the lodge, and nobody to ask. The kettle was still on.",
+  "mother": "Sunday Roast. Your men eat well for three days: +{n} morale. Nobody says a word. Somebody asks for seconds.",
+  "decoy": "{gold} gold from Harl's cash box. The sign was in it, too. He had already painted the next one.",
+  "alone": "Harl's men carried their own master to your gate. They asked your man politely if he would mind walking behind."
+ },
+ "extra": {
+  "stumm": "{name} is alive. He handed you the sign and has not spoken to you since. He will not start again.",
+  "koederTot": "{name} is dead. He never found out what the sign said.",
+  "legende": "{name} came out of the woods alone. +{n} morale. The others stand up when he comes in. So does the cook.",
+  "gerettet": "{name} is home. He has twigs in places he will not discuss.",
+  "gelaufen": "{name} ran home and hit the gate at full speed. Ten days in bed. It was still the better direction.",
+  "kamin": "{name} hangs over Harl's fireplace, between a stag and a tax collector. It is a good likeness. You had been asked twice."
+ },
+ "zettel": "A gift is on its way. Do not chew too hard.",
+ "gang": {
+  "raetsel": {
+   "titel": "Who walks in front?",
+   "satz": "Four trails leave the clearing, and three of them end in a hole. One man walks in front. The others walk behind him and are very supportive.",
+   "satzMolar": "Four trails leave the clearing. Molar has sniffed at one of them and sat down on it. That one is wrong. One man walks in front of her, in case she is not.",
+   "los": "Send him ahead",
+   "sieg": ["This is him", "Fresh smoke, wet dog, and somebody grunting at a tree. The tree has nothing to say to that. He has not heard you yet. His hounds have."],
+   "morgen": ["It is getting dark", "Nobody walks through these woods at night who still has other plans. The prints will be fresh again tomorrow."],
+   "falsch": {
+    "titel": "A hole",
+    "satz": "{name} is at the bottom of a pit. There is a stool in it, and a guest book. It ends quite suddenly.",
+    "gold": 20,
+    "geschuetzt": "Not for this one.",
+    "wahl": {
+     "pay": ["Buy the ladder", "A man is standing next to the pit and sells ladders. He comes out in one piece."],
+     "climb": ["Let him climb", "No gold. He gets out alone, at 60% health at best. It takes him three tries."]
+    },
+    "danach": {
+     "pay": ["He is out", "{name} climbed out and thanked the salesman. They want to stay in touch. Tomorrow you can read the prints again."],
+     "climb": ["He is out", "{name} is out. He signed the guest book. Under “comments” he wrote “deep”. Tomorrow you can read the prints again."]
+    }
+   }
+  },
+  "schritt": {
+   "pack": {
+    "titel": "Pack against pack",
+    "satz": "Sit, Stay and Fetch. Harl named them after the only words he can say. None of them does any of it. Win, and he stands alone. Lose, and two of them stand next to him.",
+    "gegner": "and the rest of the pack",
+    "los": "Let them off",
+    "worte": {
+     "laedt": "Six dogs are looking at each other. Somebody is holding all the leads …",
+     "aus": {
+      "sieg": ["The pack has had enough", ["Three hounds are lying on their backs. Fetch has brought a stick, as a peace offer.", "Stay has gone. That was always going to happen."]],
+      "verloren": ["Their woods, their rules", ["Your dogs would like to go home now. There will be soup.", "Sit stood up for the first time in years. It was enough."]],
+      "rueckzug": ["Called off", ["You whistled, and yours came back. So did one of his. He was sent home."]]
+     }
+    },
+    "sieg": ["He is alone now", "All the hounds have gone home with their tails in. Harl whistles for them once. Then he takes the spear in the other hand."],
+    "verloren": ["He is not alone", "His hounds are back with him, and they look pleased. Your dogs are home, in one piece each. Take a second man along."]
+   },
+   "lodge": {
+    "titel": "The lodge",
+    "satz": "Harl is out in the woods. The lodge is full of furs, antlers and heads with a surprised look. Three Beaters are minding the fire. Beat them now, and they are missing later. So is most of the pack.",
+    "gegner": "Rustle, Thicket and Bob",
+    "los": "Knock, then don't wait",
+    "wahl": {
+     "rob": ["Rob them", "{gold} gold in furs. They live, but they stay home."],
+     "kill": ["Kill them", "{gold} gold, everything. Harl gets furious. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "The lodge",
+     "laedt": "Something is hanging over the door. It used to be a visitor …",
+     "gegner": {"wachen": "The Beaters", "alle": "The rest"},
+     "rueckfrage": "Everyone who can walk goes home and drags the rest along. The heads on the wall will remember you.",
+     "aus": {
+      "sieg": ["The lodge is yours", ["The Beaters lie between the furs, and for a moment it is hard to tell which is which.", "It is quiet. Only the heads on the wall still look surprised. They had seen it coming before."]],
+      "verloren": ["No vacancies", ["Your men are thrown out one by one. The last one had been measured for the wall.", "The Beaters shut the door. They had wiped their feet first."]],
+      "rueckzug": ["Called off", ["You left through the window. One of the heads was put up by somebody who had tried the door."]]
+     }
+    },
+    "sieg": {
+     "rob": ["Furs for everybody", "{gold} gold in furs. The Beaters limp off home. Two hounds go with them, because nobody has told them to stay. One is called Stay."],
+     "kill": ["Nobody is minding the fire", "{gold} gold, down to the last coat hook. Three chairs are empty now. When Harl comes home, he counts them. He can count to three."]
+    },
+    "verloren": ["They held it", "The lodge is bolted shut, and the furs are under the bed. You will have to take Harl as he comes: with everybody."]
+   },
+   "sow": {
+    "titel": "Mother",
+    "satz": "A sow the size of a sofa. She sleeps in his bed, and he sleeps in front of it. Two hounds guard her. One man goes, quietly. If he wins, Harl forgets the hunt. He will not forget anything else.",
+    "gegner": "Sit and Stay, on duty",
+    "los": "Go in on tiptoe",
+    "titel2": "The empty bed",
+    "schon": "The bed is made. There is still a dent in it. Nobody has dared to turn the mattress.",
+    "schonlos": "Go and face him",
+    "worte": {
+     "titel": "Mother",
+     "laedt": "Something large is asleep in Harl's bed. It has the better half of the blanket …",
+     "gegner": "Sit and Stay",
+     "rueckfrage": "Out through the window. Mother goes back to sleep, and this way is closed.",
+     "aus": {
+      "sieg": ["The hounds have had enough", ["Sit is lying down. Stay has left. Nobody is standing in front of the bed any more.", "It is quiet in the room, apart from the snoring. She has not noticed a thing."]],
+      "verloren": ["Mother slept through it", ["Your man is carried home. Mother turned over once.", "The hounds put him outside the door, next to the milk."]],
+      "rueckzug": ["Called off", ["You left on tiptoe. Mother snored. The hounds did not."]]
+     }
+    },
+    "sieg": ["An empty bed", "It was quick, and she did not wake up. In the evening Harl comes home and stands in front of the bed for a long time. He does not grunt."],
+    "verloren": ["She is awake now", "The bed has moved to another room, and the door has a chair behind it. This way is closed."]
+   },
+   "bait": {
+    "titel": "Who gets the sign?",
+    "satz": "It is only a sign. Whoever wears it stands in the woods until Harl comes, and you come right after. He starts in the middle of them, and he can die. The men under your seal are not available.",
+    "los": "Hang it on him",
+    "titel2": "It suits him",
+    "danach": [
+     "{name} asked what it says. You told him it says “Foreman”.",
+     "He has been walking up and down the yard with it all day. He gave two orders. One was quite good."
+    ]
+   }
+  },
+  "kampf": {
+   "titel": {"hunt": "One on one", "huntPack": "He brought the hounds", "huntHalb": "One hound left", "lodge": "One hound left", "straight": "Everybody at once", "mother": "He is not grunting", "decoy": "The man with the sign", "decoyOhne": "The man with the sign", "decoyLeer": "A sign without a man", "decoyOhneLeer": "A sign without a man", "alone": "{name}, alone", "aloneMit": "{name}, with a head start"},
+   "satz": {
+    "hunt": "No hounds, no Beaters. Just a man with a spear who has never had to explain himself. He nods at you. From him, that is a speech.",
+    "huntPack": "Your trail was right. His hounds thought so, too. Harl points at you, then at them, then at the ground.",
+    "huntHalb": "The Beaters are gone, and so is most of the pack. One hound has stayed. It is the one called Fetch.",
+    "lodge": "He came home to a cold fire. The Beaters are gone, and so is most of the pack. One hound has stayed. He looks at you as if you owed him furniture.",
+    "straight": "You have announced yourself, so everybody has come. Harl in the middle, Rustle and Thicket at the sides, and two hounds wherever they like.",
+    "mother": "He has come on foot, without hounds and without a word. He is wearing his good hat. He hits 15% harder and guards 25% worse.",
+    "decoy": "{name} is standing in the clearing with the sign. Harl and three Beaters have just come out of the trees on every side of him. He is waving. Bring two more.",
+    "decoyOhne": "{name} is standing in the clearing with the sign. Harl has only his nephew left to help him. They are already on both sides. Bring one more.",
+    "decoyLeer": "The sign is hanging on a tree. Harl has shot at it twice. Now he has seen you, and so have three Beaters.",
+    "decoyOhneLeer": "The sign is hanging on a tree. Harl and his nephew are looking at it. Now they are looking at you.",
+    "alone": "Harl and two hounds behind him, woods in front of him. Half-way through you will be asked once more. If you say no then as well, and he loses, he is dead.",
+    "aloneMit": "Harl and two hounds behind him, woods in front of him. Two of your men are looking for the right trees. They arrive half-way through. He cannot die."
+   },
+   "gegner": {"hunt": "Harl", "huntPack": "Harl and two hounds", "huntHalb": "Harl and one hound", "lodge": "Harl and one hound", "straight": "Harl, two Beaters, two hounds", "mother": "Harl, furious", "decoy": "Harl and three Beaters", "decoyOhne": "Harl and his nephew", "decoyLeer": "Harl and three Beaters", "decoyOhneLeer": "Harl and his nephew", "alone": "Harl and two hounds", "aloneMit": "Harl and two hounds"},
+   "hinweis": {"wild": "Harl is furious. He hits 15% harder and guards 25% worse."},
+   "worte": {
+    "laedt": "The moon is out. Somewhere in the leaves, somebody is trying not to breathe …",
+    "rueckfrage": "Home, everyone who can walk. It counts as a defeat. Harl likes it when they run.",
+    "rettung": {
+     "titel": "Half-time",
+     "satz": "Two of your men are standing at the edge of the woods with a lantern. They can hear him. They are looking at you.",
+     "ja": ["Send them in", "Two more against the rest. He cannot die. They can."],
+     "nein": ["Leave him", "They go home. If he loses now, he is dead."],
+     "da": "Two men with a lantern come out of the trees."
+    },
+    "aus": {
+     "sieg": ["The hunter is down", ["Harl sits against a tree and looks at his spear. It is in two places.", "“Grunt,” says Harl. Nobody translates. It was clear enough."]],
+     "verloren": ["A good day's hunting", ["Your side is carried out of the woods. Somebody has tied a ribbon on every foot.", "Harl leans on his spear and counts. He is not disappointed."]],
+     "rueckzug": ["Called off", ["You ran. Harl watched and gave points.", "You left the woods faster than you came. The hounds saw you to the gate."]]
+    }
+   }
+  }
+ }
+}

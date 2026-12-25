@@ -2,6 +2,7 @@
  "hinweis": "BO4b Kampfformen der Bosse mit Tieren (bosstier.js). Spiel nur Englisch. {wir} eigene Tiere, {sie} die Gegner, {boss} Name des Bosses. Jeder Boss kann eigene Worte mitgeben (Auftrag, Feld worte).",
  "alle": {
   "gegner": "{sie}", "genug": "Has had enough", "weiter": "Back to the book ▸", "rueckruf": "Retreat", "ruf": {"genug": "gives up", "weg": "runs home"},
+  "rettung": {"titel": "Half-time", "satz": "Two of your men are standing at the edge of the wood with a lantern. They are looking at you.", "ja": ["Send them in", "Two against the rest. He cannot die."], "nein": ["Leave him", "Nobody comes. If he loses, he is dead."], "da": "Two men with a lantern come out of the trees."},
   "sie": {"genug": "has had enough", "weg": "ran home", "steht": "still standing", "unten": "down", "tot": "dead"}
  },
  "hunde": {

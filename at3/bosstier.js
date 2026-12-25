@@ -11,6 +11,10 @@
 // Kampfform: sie:[{boss}|{bande}|{tier:'molar'|'harl'|'mother'|'hund', n, name, sorte, seed, stufe}|{hahn:{name, rasse, seed, stufe}}], art:'hunde' (nur Hunde) | 'duell'|'gruppe' (mit Menschen) | 'wette'.
 //   zustand:{rasend:1} geht auch mit Hunden (BO10): der Boss, gleich gerechnet wie in bosskampf.js; gift, angebissen und gefesselt nicht.
 //   wette: sie = Hahn, Hund und Boss; geschenkt:['hahn'|'hund'|'mann'] = Runde geht kampflos an uns (Pickles). Zwei Siege reichen, dann fällt die dritte Runde weg. Fehlt Hahn oder Hund, ist die Runde kampflos verloren.
+//   BO17, die einsame Jagd: helfer:[pid] = Männer, die erst nach der Hälfte (Z.hilfe Sekunden, oder sobald der Gejagte liegt oder viel Blut verloren hat) aus dem Wald kommen; rettung 'ja' | 'nein' | '' = noch nicht entschieden.
+//    '' = beim Ansehen steht der Kampf und fragt (worte.rettung {titel, satz, ja, nein}); „nur Ergebnis“ hört dort auf (Ergebnis halt:1), die Seite fragt, setzt auftrag.bt.rettung.antwort und rechnet noch einmal von vorn, das geht gleich aus.
+//    Bis zur Frage und nach einem Ja kann der Gejagte (der erste Mann) nicht sterben. Ergebnis rettung:'ja'|'nein'|''. Wer nicht kam, steht nicht im Ergebnis.
+//   mother: stufe gilt auch für ihre Hunde · {tier:'harl', n:3} = ganze Meute.
 //   Schummelt Corvo, gibt sein Schritt dem Tier eine Stufe mehr (stufe: Hund 0–6, Hahn 1–5 Totenköpfe).
 // Ergebnis wie bosskampf.js, dazu tiere:[{art:'hund'|'hahn', id, s:1 Sieg, hp | hahn}] = eigene Tiere zum Buchen; bei der Wette runden:[{art, sieger, kampflos, erg}] und stand:[wir, sie].
 //
@@ -25,10 +29,10 @@
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',NODE=typeof module!=='undefined'&&!!module.exports&&!D;
 var A={VERSION:1,an:!/[?&]bo(4b)?=0(?![0-9])/.test(Q)};
-var Z={raus:60,unten:50,gibtAuf:35,wund:20,blut:75,blutMensch:20,sek:90,abstand:170,reihe:75,bereit:90};
+var Z={raus:60,unten:50,gibtAuf:35,wund:20,blut:75,blutMensch:20,sek:90,abstand:170,reihe:75,bereit:90,hilfe:18,hilfeBlut:62};
 // Molar: gleicher Seed im Kampf, im Zwinger und im Tieralbum. Welche Rasse aus einem Zwingerseed wird, hängt an der Rassenliste (tieralbum.js hund); darum sucht fest() ab zw den ersten, der eine Hündin ihrer Rasse ergibt (BO10)
 var TIER={molar:{sorte:'boxer',seed:1147730146,zw:100,stufe:1,namen:['Molar'],max:1},harl:{sorte:'ridgeback',seed:8101,stufe:2,namen:['Sit','Stay','Fetch','Heel'],max:3},hund:{sorte:'lurcher',seed:7101,stufe:2,namen:['Receipt','Invoice','Reminder'],max:3}};
-var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'c7a53821',LADT={},TX=null,HTX=null;
+var SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'379e1a04',LADT={},TX=null,HTX=null;
 function kopie(x){return x===undefined?x:JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
@@ -66,8 +70,10 @@ function hunde(o,f){var F=G.AT3FANGPLATZ,B=G.AT3BETRIEBPLATZ,p=o.platz,b=p.betri
   a.platz=b;a.spec.platz={hindernisse:P.hindernisse(b),g:m.g};return kopie(a)})}
 // Mit Menschen: bosskampf.js baut Trupp, Boss, Bande und Plätze; für jeden Hund steht dort ein Platzhalter, der hier ersetzt wird
 function jagd(o,f){var H=hundeVon(f),S=liste(f.sie),M=S.filter(function(s){return !s.tier}),mutter=S.some(function(s){return s.tier==='mother'}),nurP=function(L){return liste(L).filter(function(x){return typeof x==='number'})};
- return G.AT3BOSSKAMPF.auftrag({id:o.id,seed:o.seed,kader:o.kader,per:o.per,platz:o.platz,welt:o.welt,form:{art:'gruppe',wir:f.wir,sie:M.concat({bande:H.length}),schutz:nurP(f.schutz),schonen:nurP(f.schonen)}}).then(function(b){
+ var HP=liste(f.helfer).filter(function(p){return !o.kader.some(function(e){return e.pid===p})}).map(function(p){var e=o.per&&o.per(p);return e&&e.g?Object.assign({},e,{pid:p}):null}).filter(Boolean),wir=HP.length?{min:1,max:o.kader.length+HP.length}:f.wir;
+ return G.AT3BOSSKAMPF.auftrag({id:o.id,seed:o.seed,kader:o.kader.concat(HP),per:o.per,platz:o.platz,welt:o.welt,form:{art:'gruppe',wir:wir,sie:M.concat({bande:H.length}),schutz:nurP(f.schutz),schonen:nurP(f.schonen)}}).then(function(b){
   var rot=b.spec.red.slice(0,b.spec.red.length-H.length),chef=rot.length?b.raub.name:namen(H.map(function(t){return t.name})),W=worte(mutter?'mutter':'jagd',o,{sie:chef,boss:chef}),a=kern(o,'jagd',W.titel,{wir:[],sie:H,worte:W,W:b.raub.W,H:b.raub.H,trupp:b.raub.trupp,gegner:b.raub.gegner,boss:rot.length?b.raub.boss:'',schutz:b.boss.schutz.concat(b.boss.schonen),mutter:mutter?1:0,rasend:f.zustand&&f.zustand.rasend===1&&rot.length?b.raub.boss:''});
+  if(HP.length)a.bt.rettung={mann:String(o.kader[0].g.id),helfer:HP.map(function(e){return String(e.g.id)}),antwort:f.rettung||''};
   a.platz=b.platz;a.spec.blue=b.spec.blue;a.spec.red=rot;a.spec.platz={hindernisse:b.raub.h,g:b.raub.g};return kopie(a)})}
 function hahn(o,s,eigen){var h=Object.assign({name:'Alibi',seed:7201,stufe:2},s.hahn),W=worte('hahn',o,{wir:eigen.name,sie:h.name});return kern(o,'hahn',W.titel,{worte:W,wir:{id:String(eigen.id),hahn:kopie(eigen.hahn),name:eigen.name},sie:{name:h.name,rasse:h.rasse||'',seed:h.seed>>>0,stufe:kl(h.stufe|0,1,5)},tag:o.tiere.tag|0})}
 // Wette: drei eigene Aufträge, eigene Seeds; Runden ohne Kampf haben auftrag null und sieger 0 (geschenkt) oder 1 (kein Tier)
@@ -94,7 +100,7 @@ var CSS='@font-face{font-family:"AT3 Text";src:url('+BASIS+'fonts/at3-text-vt323
 '.bt{--papier:#d8c499;--papier2:#b49c6c;--tinte:#24140a;--tinte2:#5f3d23;--blut:#5d0b07;--rand:#412614;--knopf:#c09a6c;--knopf-an:#f6ecd0;position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:rgba(14,12,11,.7);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));font:20px/1.15 "AT3 Text",ui-monospace,monospace;color:var(--tinte);font-variant-ligatures:none}'+
 '.bt>div{box-sizing:border-box;width:min(460px,100%);max-height:100%;overflow-y:auto;background:var(--papier);border:3px solid var(--rand);box-shadow:inset 0 0 0 3px var(--papier2),0 8px 0 rgba(0,0,0,.4);padding:14px 16px}.bt h2{margin:0;font:normal 34px/1 "AT3 Text",ui-monospace,monospace;color:var(--blut)}.bt p{margin:6px 0 10px}'+
 '.bt ol{list-style:none;margin:0;padding:0}.bt li{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:7px 0;border-top:2px dotted var(--papier2)}.bt li b{font-weight:normal;color:var(--blut)}.bt li small{grid-column:1/-1;font-size:18px;color:var(--tinte2);overflow-wrap:anywhere}.bt li.jetzt{background:var(--knopf-an);box-shadow:-8px 0 0 var(--knopf-an),8px 0 0 var(--knopf-an)}.bt li.weg{opacity:.75}.bt .st{font-size:44px;line-height:1;text-align:center;margin:8px 0 2px}'+
-'.bt button{display:block;width:100%;min-height:50px;margin-top:12px;font:22px/1.1 "AT3 Text",ui-monospace,monospace;color:#f6ecd0;background:var(--blut);border:3px solid var(--rand);box-shadow:inset 0 0 0 2px var(--knopf-an);cursor:pointer}';
+'.bt button{display:block;width:100%;min-height:50px;margin-top:12px;font:22px/1.1 "AT3 Text",ui-monospace,monospace;color:#f6ecd0;background:var(--blut);border:3px solid var(--rand);box-shadow:inset 0 0 0 2px var(--knopf-an);cursor:pointer}.bt button.leise{background:#c09a6c;color:#24140a}.bt button+p{margin:2px 0 6px}';
 function stil(){if(D.getElementById('btStil'))return;var s=D.createElement('style');s.id='btStil';s.textContent=CSS;D.head.appendChild(s)}
 function zettel(w,E,ende,naechste){stil();var W=w.worte,v=D.createElement('div'),k=ende?E.sieger?'verloren':'sieg':'',T=ende?W.aus[k]:[W.titel,W.zwischen[E.runden.length]||W.zwischen[0]],satz=Array.isArray(T[1])?T[1][hash(w.id)%T[1].length]:T[1];
  v.className='bt';v.id='btZettel';v.innerHTML='<div role="dialog" aria-labelledby="btT"><h2 id="btT">'+esc(T[0])+'</h2><p>'+esc(satz)+'</p><div class="st" aria-label="'+esc(fuell(W.stand,{wir:E.stand[0],sie:E.stand[1]}))+'">'+E.stand[0]+' : '+E.stand[1]+'</div><ol>'+w.runden.map(function(r,i){var e=E.runden[i],z=e?e.kampflos?e.sieger?'fehlt-'+r.art:'geschenkt':e.sieger?'verloren':'gewonnen':r===naechste?'jetzt':ende?'unnoetig':'offen';
@@ -112,7 +118,14 @@ function schone(x,hp,unten,blut){var h=kl(hp==null?100:+hp||0,unten,100)/100;for
 function raus(x){return x.dog?G.DOG.out(x):x.down||x.surrendered||x.g.dead}
 function gibAuf(b,x){b.actors.forEach(function(y){if(y.dog&&(y===x||y.victim===x.id))G.DOG.release(y)});x.heldBy=null;x.down=false;x.submit=true;x.mode='submit';x.clock=0;x.duration=99;b.log&&b.log.unshift({time:Math.floor(b.time),text:x.g.name+' wirft sich winselnd auf den Rücken.'})}
 function kraft(b,t){return b.actors.reduce(function(s,x){return x.team!==t||x.dog&&x.fled?s:s+(x.dog?G.DOG.health(x):0)},0)}
-function nach(b){var C=b.bt.a.bt,H=C.art==='hunde';if(b.ende)return;b.actors.forEach(function(x){if(x.dog&&!raus(x)&&G.DOG.health(x)<(H?Z.raus:Z.gibtAuf))gibAuf(b,x)});
+// ── Die einsame Jagd (BO17) ── Die Helfer stehen beim Aufbau auf dem Platz (Mitschrift und Kennungen wie bei allen) und gehen dann wieder heraus, bis sie gerufen werden
+function lebend(X,k,an){var C=X.a.bt,x=X.b.actors.filter(function(y){return y.unitKey===k})[0];if(!x||liste(C.schutz).indexOf(k)>=0)return;if(an&&!x.g.lebt3){x.g.lebt3=1;X.lebt3.push(k)}else if(!an&&X.lebt3.indexOf(k)>=0)delete x.g.lebt3}
+function rufe(X,w){var b=X.b,R=X.a.bt.rettung;X.gefragt=w;if(w!=='ja'){lebend(X,R.mann,false);return}b.actors=b.actors.concat(X.fern);X.fern=[];b.endAt=null;b.log&&b.log.unshift({time:b.time,text:X.a.bt.worte.rettung.da});if(D&&G.MG.ui&&G.MG.ui.render)G.MG.ui.render()}
+function halbzeit(X){var b=X.b,R=X.a.bt.rettung,x;if(!R||X.gefragt||b.ende)return;x=b.actors.filter(function(y){return y.unitKey===R.mann})[0];if(!b.actors.some(function(y){return y.team===1&&!raus(y)})||!(b.time-b.startTime>=Z.hilfe||raus(x)||x.g.blood<Z.hilfeBlut))return;
+ if(R.antwort)return rufe(X,R.antwort);if(!X.fenster){X.halt=1;b.ende={winner:-1,at:b.time,timeout:false};return}frageRettung(X)}
+function frageRettung(X){var b=X.b,W=X.a.bt.worte.rettung,v=D.createElement('div');if(X.offen)return;X.offen=1;b.paused=true;v.className='bt';v.id='btRettung';v.innerHTML='<div role="dialog" aria-labelledby="btR"><h2 id="btR">'+esc(W.titel)+'</h2><p>'+esc(W.satz)+'</p><button type="button" data-r="ja">'+esc(W.ja[0])+'</button><p><small>'+esc(W.ja[1])+'</small></p><button type="button" class="leise" data-r="nein">'+esc(W.nein[0])+'</button><p><small>'+esc(W.nein[1])+'</small></p></div>';
+ stil();D.body.appendChild(v);v.onclick=function(e){var k=e.target.closest&&e.target.closest('[data-r]');if(!k)return;v.remove();b.paused=false;rufe(X,k.dataset.r)}}
+function nach(b){var C=b.bt.a.bt,H=C.art==='hunde';if(b.ende)return;if(C.rettung){halbzeit(b.bt);if(b.ende||b.paused)return}b.actors.forEach(function(x){if(x.dog&&!raus(x)&&G.DOG.health(x)<(H?Z.raus:Z.gibtAuf))gibAuf(b,x)});
  if(H&&b.time-b.startTime>=Z.sek-1e-6)b.ende={winner:kraft(b,0)>=kraft(b,1)?0:1,at:b.time,timeout:true}}
 // Außen um alle Hüllen von M.fixedStep, auch wenn fangtier.js oder kampfmitschrift.js sich später neu darumlegen (wie tieruebung.js)
 function huelle(){var M=G.MG;if(M.fixedStep===meins)return;var innen=M.fixedStep;meins=M.fixedStep=function(dt){var b=M.s.battle;if(!b||!b.bt||drin)return innen.apply(this,arguments);if(b.paused||b.ende)return;drin=true;try{var r=innen.apply(this,arguments);nach(b);return r}finally{drin=false}};if(innen.at3)meins.at3=innen.at3}
@@ -126,11 +139,12 @@ function baue(X,s){var a=X.a,C=a.bt,M=G.MG,U={},W={},b;X.lebt3=[];s.blue.concat(
  if(C.art==='hunde')[C.wir,C.sie].forEach(function(L,t){L.forEach(function(w,i){setz(w.key,C.cx+(t?1:-1)*(Z.abstand+(i>1?70:0)),C.cy+(L.length<2||i>1?0:(i?1:-1)*Z.reihe),t)})});
  else{s.blue.forEach(function(u,i){var p=C.trupp[i];if(p)setz(u.key,p.x,p.y,0)});s.red.forEach(function(u,i){var p=C.gegner[i];if(p)setz(u.key,p.x,p.y,1)})}
  if(C.rasend&&W[C.rasend]){X.werte={};var alt=M.s.battle;M.s.battle=b;try{G.AT3BOSSKAMPF._wild(M,b,W[C.rasend],{werte:X.werte},C.rasend)}finally{M.s.battle=alt}}
- C.wir.concat(C.sie).forEach(function(w){if(C.art==='hunde')schone(W[w.key],w.hp,Z.unten,Z.blut);else schone(W[w.key],w.hp,Z.wund,Z.blutMensch)});if(MS)MS.start(M,b,{seed:sd,stoss:true,kern:true});huelle();return b}      // kern: die Zusatzdateien des Fensters rechnen nicht mit (wie raubkampf.js)
+ C.wir.concat(C.sie).forEach(function(w){if(C.art==='hunde')schone(W[w.key],w.hp,Z.unten,Z.blut);else schone(W[w.key],w.hp,Z.wund,Z.blutMensch)});if(MS)MS.start(M,b,{seed:sd,stoss:true,kern:true});if(C.rettung){X.fern=b.actors.filter(function(x){return C.rettung.helfer.indexOf(x.unitKey)>=0});b.actors=b.actors.filter(function(x){return X.fern.indexOf(x)<0});lebend(X,C.rettung.mann,true)}huelle();return b}      // kern: die Zusatzdateien des Fensters rechnen nicht mit (wie raubkampf.js)
 function ergebnis(X,rueckzug){var a=X.a,C=a.bt,b=X.b,w=b.ende?b.ende.winner:-1,A1={},vor={},e,sieg;
  if(X.werte)b.actors.forEach(function(x){var v=X.werte[x.unitKey];if(v){x.g.stats.strength=v.strength;x.g.stats.block=v.block}});
  if(!rueckzug&&w===-1)w=C.art==='hunde'?kraft(b,0)>kraft(b,1)?0:1:1;if(b.ende)b.ende.winner=w;
- e=F0.ergebnis(b,a.id);b.actors.forEach(function(x){A1[x.unitKey]=x});a.spec.blue.concat(a.spec.red).forEach(function(u){vor[u.key]=u.g});sieg=w===0;
+ var FERN=X.fern||[];if(FERN.length)b.actors=b.actors.concat(FERN);
+ e=F0.ergebnis(b,a.id);if(FERN.length){b.actors=b.actors.filter(function(x){return FERN.indexOf(x)<0});e.einheiten=e.einheiten.filter(function(u){return !FERN.some(function(x){return x.unitKey===u.key})});e.nichtDa=FERN.length}if(C.rettung){e.rettung=X.gefragt||'';if(X.halt)e.halt=1}b.actors.forEach(function(x){A1[x.unitKey]=x});a.spec.blue.concat(a.spec.red).forEach(function(u){vor[u.key]=u.g});sieg=w===0;
  if(G.AT3TOETER)G.AT3TOETER.eintragen(G.MG,b,e.einheiten);if(G.AT3CHRONIK)G.AT3CHRONIK.eintragen(G.MG,b,e.einheiten);
  e.einheiten.forEach(function(u){var g=vor[u.key];delete u.fang;if(!g||!u.g)return;['stimmlage','startVals','locks','available','ammoLoad','smithAssigned'].forEach(function(k){if(g[k]===undefined)delete u.g[k]});if(g.enemyGear&&u.g.enemyGear)['weapon','secondary','shield'].forEach(function(k){if(g.enemyGear[k]&&!u.g.enemyGear[k])u.g.enemyGear[k]=kopie(g.enemyGear[k])});if(X.lebt3.indexOf(u.key)>=0)delete u.g.lebt3});
  // Siege, Moral, Erschöpfung, Gelerntes der Menschen wie bei allen Bosskämpfen (nachtkampf.js)
@@ -150,7 +164,7 @@ A.rechne=function(a){a=kopie(a);if(a.bt.art==='hahn')return hahnkampf(a);FT();va
 // ══════ Kampffenster ══════
 // Hunde und Menschen zeigt fangkampf.js (Platz, Kampftafel, Nahaufnahmen, Rückzug, Schlusstafel); Aufbau, Regeln, Ergebnis und Worte kommen von hier
 A.start=function(a,K){var boot=D.getElementById('kfBoot'),em=boot&&boot.querySelector('em');if(em)em.textContent=a.bt.worte.laedt;if(a.bt.art==='hahn')return hahnFenster(a,K,boot);
- return ['nachtkampf','fangplatz','fangtier','fangtier/wolf','fangkampf'].concat(a.bt.rasend?['bosskampf']:[]).reduce(function(p,f){return p.then(function(){return K.hole(f)})},Promise.resolve()).then(function(){var F=FT(),FK=G.AT3FANGKAMPF,X={a:a},b=Object.assign(kopie(a),{spec:spec(a),ohneFernrohr:1,fang:{},tiere:[]}),W=a.bt.worte;
+ return ['nachtkampf','fangplatz','fangtier','fangtier/wolf','fangkampf'].concat(a.bt.rasend?['bosskampf']:[]).reduce(function(p,f){return p.then(function(){return K.hole(f)})},Promise.resolve()).then(function(){var F=FT(),FK=G.AT3FANGKAMPF,X={a:a,fenster:1},b=Object.assign(kopie(a),{spec:spec(a),ohneFernrohr:1,fang:{},tiere:[]}),W=a.bt.worte;
   var M=G.MG,mal=M.drawRex;M.drawRex=function(c,x){if(!x||!x.dog||!x.fled&&!x.submit)return mal.apply(this,arguments);var f=c.fillText;c.fillText=function(t,x0,y0){return f.call(c,x.submit?W.ruf.genug:W.ruf.weg,x0,y0)};try{return mal.apply(this,arguments)}finally{delete c.fillText}};      // 1.0 schreibt „unterwirft sich“ über den Hund
   F.bau=function(s){return baue(X,s)};F.ergebnis=function(){return ergebnis(X,!!FK.stand().rueckzug)};
   F.ausgang=function(e){return{a:e.ausgang==='rueckzug'?'verloren':e.ausgang,tiere:e.einheiten.filter(function(u){return u.team===1}).map(function(u){return{key:u.key,a:u.art==='dog'?u.weg?'weg':u.aufgabe?'genug':'steht':u.tot?'tot':u.unten?'unten':'steht'}})}};
