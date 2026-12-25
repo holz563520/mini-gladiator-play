@@ -16,6 +16,7 @@
 //  Dazu seit BO10 (MUSTER sprache/bossquest/zahnlos-en.json), auch freiwillig: brief:{titel, von, zeilen, gruss, name, ps, knopf, nochmal, siegel:'knopf' (BO11)|'krug' (BO12), posten:[[Text, Betrag] …], summe:[Text, Betrag] (BO12)} = ganze Seite vor dem ersten Auftritt, wenn kontakt.art 'letter' oder 'bill' ist (dann kontakt.dann = Art
 //   des Auftritts) · warnung:[drei kurze Zeilen] = rote Kachel neben der Frist, solange niemand bestimmter in Gefahr ist · grund:{<Kennung aus geht(z)>:'Satz'} · wege.<weg>.zu:{<schritt>:'Satz'} für einen verlorenen freiwilligen Schritt ·
 //   kampfzeile:{<kampf.text>:'Zeile unter FIGHT'} · zugabe:{<zugabe.text>} geht vor <weg> · extra:{<k>:'Satz'} für zugabe.extra:[{k, name, n}] · zettel:'Hinweis auf den Nächsten' · gang:{…} = Bedienung über bossquest/ablauf.js (lädt damit).
+//  Seit BO16: kontakt.art 'hook' = leerer Haken in der Waffenkammer, sonst wie 'letter' (mit brief) · Platzhalter auch in brief.zeilen · brief.siegel 'haken' · daten.affe = was Pickles heute gestohlen hat, eine Zeile im Tagesbericht.
 //  Seit BO14, freiwillig: vorbote:['Zeile je Tag des Vorlaufs'] für den Tagesbericht · letzte:{frueh:[Titel, Satz], jetzt:[Titel, Satz], lass, sicher} = eigene Worte der Seite „letzte Frage“ (Platzhalter {name}) · post:{<kontakt.post>:{wie brief}} = ein Brief
 //   mitten in der Quest, geht einmal von selbst auf, sobald kontakt(z).post gesetzt ist.
 // Bilder: Gesicht = Originalfigur aus 1.0 (daten/beruechtigte.json, beruechtigte.js kaempfer). Kennzeichen und Trophäe malen outside-notorious.js, relics.js und bosses-N.js unverändert; sie laufen hier in einem eigenen
@@ -26,7 +27,7 @@
 'use strict';
 var D=root.document,NODE=typeof module!=='undefined'&&module.exports,TAG=12000,Q=root.location&&root.location.search||'',AUS=/[?&]bo3?=0(?![0-9])/.test(Q);
 var IDS='zahnlos bettelkoenig wirtin nirgendritter rattenfaenger giftmischerin haken saujaeger schlachter scharfrichter'.split(' ');
-var BILDART=['knock','letter','bill','night'],KU={knock:'hof',letter:'stadt',bill:'dorf',night:'hof-n'};
+var BILDART=['knock','letter','bill','night','hook'],KU={knock:'hof',letter:'stadt',bill:'dorf',night:'hof-n',hook:'hof-n'};
 
 // ══ Rechnung und Texte (auch in Node) ══
 var TX=null,BT={};
@@ -107,7 +108,12 @@ function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Mat
 function kontaktBild(art){var c=leinwand(130,56,'szene'),g=c.getContext('2d'),i,j;
  function bretter(x,y,w,h,L){for(i=0;i<w;i+=11){var f=L[(rausch(i,3)*L.length)|0];R(g,x+i,y,Math.min(11,w-i),h,f);R(g,x+i,y,1,h,'#24160c');for(j=0;j<h;j+=5)if(rausch(i,j)>.62)R(g,x+i+3+rausch(j,i)*5,y+j,1,4,'#3a2414')}}
  function mauer(L,fu){R(g,0,0,130,56,fu);for(j=0;j<56;j+=8)for(i=-((j/8)&1)*8;i<130;i+=16)R(g,i+1,j+1,15,7,L[(rausch(i,j)*L.length)|0])}
- if(art==='letter'||art==='bill'){
+ // BO16: Waffenwand mit drei Haken, am mittleren hängt nur noch ein Zettel
+ if(art==='hook'){bretter(0,0,130,56,['#4a3320','#52391f','#43301f']);R(g,0,9,130,5,'#24160c');R(g,0,9,130,1,'#6d5126');
+  [24,65,106].forEach(function(x,n){R(g,x-3,8,7,7,'#3a3a3e');R(g,x-3,8,7,1,'#8d989c');R(g,x,15,2,5,'#8d989c');R(g,x-4,19,6,2,'#8d989c');R(g,x-5,16,2,4,'#c3ccce');if(n===1)return;
+   R(g,x-1,18,3,8,'#7d5834');R(g,x-1,20,3,1,'#24160c');R(g,x-1,23,3,1,'#24160c');R(g,x-7,26,15,3,n?'#8d989c':'#c49a3c');for(i=0;i<22;i++)R(g,x-2+(i>18?i-18:0),29+i,5-(i>18?(i-18)*1.6:0),1,'#aab4b6');R(g,x,29,1,19,'#dfe7e8')});
+  for(i=0;i<23;i++)if(i%2)R(g,63+(i%4===1?-1:0),22+i,1,1,'#2b1d11');R(g,51,21,30,25,'#1c120a');R(g,50,20,30,25,'#e8d9b0');R(g,50,20,30,1,'#f6ecd0');R(g,64,18,3,5,'#c3ccce');for(i=0;i<4;i++)R(g,54,27+i*4,14+rausch(i,5)*8,1,'#5f3d23');R(g,70,40,5,2,'#8e1a0e')}
+ else if(art==='letter'||art==='bill'){
   if(art==='letter'){bretter(0,0,130,56,['#6b4a2c','#74512f','#5f4126']);R(g,33,13,66,34,'#2b1a0d');R(g,31,11,66,34,'#e8d9b0');R(g,31,11,66,1,'#f6ecd0');R(g,31,44,66,1,'#b79f6c');for(i=0;i<33;i++){R(g,31+i,11+i*.62,2,1,'#b79f6c');R(g,95-i,11+i*.62,2,1,'#b79f6c')}
    for(i=-8;i<=8;i++){var b=Math.sqrt(66-i*i)|0;R(g,64-b,31+i,2*b,1,i<-3?'#b3261a':'#8e1a0e')}R(g,60,27,3,3,'#4d0a05');R(g,66,27,3,3,'#4d0a05');R(g,63,32,3,2,'#4d0a05');R(g,60,35,9,2,'#4d0a05');for(i=0;i<3;i++)R(g,61+i*3,35,1,3,'#8e1a0e');R(g,112,6,3,40,'#d9cdb2');for(i=0;i<20;i++)R(g,113-i*.22,6+i,6-i*.18,1,i%3?'#efe6cc':'#c9b78c')}
   else{mauer(['#6e6154','#776a5b','#665a4e'],'#3c342c');R(g,43,8,47,46,'#231a13');R(g,41,5,47,46,'#e8d9b0');for(i=0;i<47;i+=3)R(g,41+i,51,3,1+rausch(i,9)*3,'#e8d9b0');R(g,46,11,25,2,'#5f3d23');for(i=0;i<5;i++){R(g,46,18+i*5,16+rausch(i,2)*9,1,'#7d6646');R(g,76,18+i*5,7,1,'#7d6646')}R(g,46,44,37,1,'#8e1a0e');R(g,66,46,17,3,'#b3261a');
@@ -126,6 +132,7 @@ var ZF={'#':'#24140a',r:'#a3241a',g:'#d9a53a',w:'#f3e6bf',b:'#7d5834',s:'#8d989c
  raetsel:['..########..','.#wwwwwwww#.','.#ww####ww#.','.#w##ww##w#.','.#wwwww##w#.','.#wwww##ww#.','.#www##www#.','.#wwwwwwww#.','.#www##www#.','.#wwwwwwww#.','..########..','............'],
  hart:['...######...','..#wwwwww#..','.#wwwwwwww#.','.#w##ww##w#.','.#wrrwwrrw#.','.#www##www#.','..#wwwwww#..','...#w#w#w#..','...#wwwww#..','....#####...','..r...r.....','......r..r..'],
  tausch:['............','............','.bb......bb.','.bwb....bwb.','..bwwbbwwb..','..wwwwwwww..','.wwwwwwwwww.','..ww#w#ww#..','...w#w#w#...','....#.#.....','............','............'],
+ affe:['............','...bbbbbb...','..bbbbbbbb..','..bbwwwwbb..','bbbw#ww#wbbb','bwbw#ww#wbwb','bbbwwwwwwbbb','..bww##wwb..','..bwwwwwwb..','...bw##wb...','....bbbb....','............'],
  uhr:['.##########.','..bbbbbbbb..','..#wwwwww#..','..#wggggw#..','...#wggw#...','....#gg#....','....#wg#....','...#wwgw#...','..#wwggww#..','..#gggggg#..','..bbbbbbbb..','.##########.'],
  schloss:['....####....','...#....#...','..#......#..','..#......#..','.##########.','.#gggggggg#.','.#ggg##ggg#.','.#ggg##ggg#.','.#gggg#ggg#.','.#gggggggg#.','.##########.','............'],
  siegel:['....rrrr....','..rrrrrrrr..','.rrrwwwwrrr.','.rrwrrrrwrr.','rrrwrwrwrrrr','rrrwrwrwrrrr','rrrwwwwwwrrr','rrrwwwwwrrrr','.rrrwwwwrrr.','.rrrrrrrrrr.','..rrrrrrrr..','....r..rr...'],
@@ -199,7 +206,7 @@ function auf(seite){if(AUS||!M||!O)return Promise.resolve(false);return bereit()
    var vb=root.AT3VB&&root.AT3VB.karten;if(vb)try{vb.zu()}catch(e){}if(root.L4&&root.L4.karteZu)root.L4.karteZu();var F=el('div');F.id='sbF';F.tabIndex=-1;F.setAttribute('role','dialog');F.setAttribute('aria-modal','true');F.setAttribute('aria-label',t('buch'));
    S={F:F,vorher:D.activeElement,sperre:0,wartet:null,zeigt:'',nr:null,frag:false};D.body.appendChild(F);D.addEventListener('keydown',taste,true);O.pause();F.focus({preventScroll:true})}
   S.seite=seite&&seite!=='buch'?seite:erste();if(S.seite==='folge')MERK.folge=M.q;if(S.seite==='frage'&&M.frage)MERK.frage=M.q+':'+heute();if(S.seite==='post'){MERK.post=postKey(M);try{root.localStorage.setItem('at3.bo14',MERK.post)}catch(e){}}mal();mess.auf=root.performance.now()-t0;mess.laengster=Math.max(mess.laengster,mess.auf);return true})}
-function hatBrief(){return !!eigen(M).brief&&/^(letter|bill)$/.test(kontaktArt(M))&&M.st===1}
+function hatBrief(){return !!eigen(M).brief&&/^(letter|bill|hook)$/.test(kontaktArt(M))&&M.st===1}
 function erste(){return M.st===5?'folge':M.frage?'frage':M.st===1||M.st===2&&!M.weg&&MERK.gesehen!==M.q+':'+M.frist?hatBrief()?'brief':'auftritt':postKey(M)&&MERK.post!==postKey(M)?'post':'buch'}
 function stumm(){if(root.AT3NAH&&S&&S.nah){root.AT3NAH.stopp();S.nah=null}}
 function zu(){var X=S;if(!X)return;stumm();S=null;D.removeEventListener('keydown',taste,true);for(var k in STAND){STAND[k].width=STAND[k].height=0;delete STAND[k]}[].forEach.call(X.F.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.remove();clearTimeout(X.uhr);O.weiter();
@@ -226,9 +233,9 @@ function sagen(B){if(S.sagt)B.appendChild(el('p','sagen',S.sagt)).setAttribute('
 function nahaufnahme(cv,satz,text,id,ku,fertig){var X=S;X.los=function(){X.nah=1;Promise.all([O.nah(),bossFigur(id)]).then(function(r){var N=r[0],F=r[1];if(S!==X||!cv.isConnected)return;N.zeige({cv:cv,satz:satz,text:text,g:F.g,p:{zug:M.kontakt&&M.kontakt.zug>=0?M.kontakt.zug:6,dwi:{}},ku:function(){return ku},bild:function(w){return bossBild(F,w)},fertig:fertig,fehler:function(e){satz.textContent=text;console.warn('BO3 close-up:',e)}});if(O.sprich)O.sprich(text)}).catch(function(e){if(satz.isConnected)satz.textContent=text;console.warn('BO3 close-up:',e)})}}
 
 // ── Brief vor dem ersten Auftritt (BO10: Clawback), später im Buch noch einmal zu lesen (nr = Seite eines Besiegten) ──
-function brief(B){var X=S,id=X.briefVon||M.id,b=BT[id]&&BT[id].brief,p=el('div','brief'),z=el('div','rolle');if(!b){X.seite='auftritt';return auftritt(B)}
- dazu(p,el('p','von',b.von));b.zeilen.forEach(function(s,i){p.appendChild(el('p',i?'':'erst',s))});if(b.posten)p.appendChild(rechnung(b));dazu(p,dazu(el('div','gruss'),dazu(el('div'),el('p','',b.gruss),el('p','name',b.name)),b.siegel==='knopf'?knopfBild():b.siegel==='krug'?krugBild():siegelBild()),b.ps?el('p','ps',b.ps):null);z.appendChild(p);
- dazu(B,kopf(b.titel),z,dazu(el('div','fuss'),klick(el('button','haupt',X.vomBuch?t('buch'):b.knopf),function(){if(X.vomBuch)return zurueck();X.seite='auftritt';mal()})));if(!X.vomBuch&&O.sprich)O.sprich(b.zeilen.join(' '))}
+function brief(B){var X=S,id=X.briefVon||M.id,b=BT[id]&&BT[id].brief,p=el('div','brief'),z=el('div','rolle'),w=id===M.id?werte(M):{},Z;if(!b){X.seite='auftritt';return auftritt(B)}Z=b.zeilen.map(function(s){return fuell(s,w)}).filter(Boolean);
+ dazu(p,el('p','von',b.von));Z.forEach(function(s,i){p.appendChild(el('p',i?'':'erst',s))});if(b.posten)p.appendChild(rechnung(b));dazu(p,dazu(el('div','gruss'),dazu(el('div'),el('p','',b.gruss),el('p','name',b.name)),b.siegel==='knopf'?knopfBild():b.siegel==='krug'?krugBild():b.siegel==='haken'?hakenBild():siegelBild()),b.ps?el('p','ps',b.ps):null);z.appendChild(p);
+ dazu(B,kopf(b.titel),z,dazu(el('div','fuss'),klick(el('button','haupt',X.vomBuch?t('buch'):b.knopf),function(){if(X.vomBuch)return zurueck();X.seite='auftritt';mal()})));if(!X.vomBuch&&O.sprich)O.sprich(Z.join(' '))}
 // BO14: Post mitten in der Quest, gleiches Blatt
 function post(B){var X=S,d=M,b=(eigen(d).post||{})[d.kontakt&&d.kontakt.post],p=el('div','brief'),z=el('div','rolle'),w=werte(d);if(!b){X.seite='buch';return buch(B)}var L=b.zeilen.map(function(s){return fuell(s,w)}).filter(Boolean);
  dazu(p,el('p','von',b.von));L.forEach(function(s,i){p.appendChild(el('p',i?'':'erst',s))});dazu(p,dazu(el('div','gruss'),dazu(el('div'),el('p','',b.gruss),el('p','name',b.name)),siegelBild()),b.ps?el('p','ps',b.ps):null);z.appendChild(p);
@@ -236,6 +243,9 @@ function post(B){var X=S,d=M,b=(eigen(d).post||{})[d.kontakt&&d.kontakt.post],p=
 // BO12: Rechnung mit Posten; Berta siegelt mit dem Boden eines nassen Krugs
 function rechnung(b){var t=el('div');t.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:21px;line-height:1.02';b.posten.concat(b.summe?[b.summe]:[]).forEach(function(z,i){var s=b.summe&&i===b.posten.length;z.forEach(function(x,j){var e=el('span','',x);e.style.cssText=(j?'text-align:right;':'')+(s?'border-top:2px solid var(--b);padding-top:5px;color:var(--b);font-size:25px':'');t.appendChild(e)})});return t}
 function krugBild(){var c=leinwand(48,48,'siegel'),g=c.getContext('2d'),x,y,r,w;for(y=0;y<48;y++)for(x=0;x<48;x++){r=Math.hypot(x-23.5,y-23.5);w=Math.atan2(y-23.5,x-23.5);if(r>15.5+Math.sin(w*3)*.7&&r<20.5+Math.sin(w*4+1)*.9&&!(w>.5&&w<.95)&&rausch(x,y)>.12)R(g,x,y,1,1,r>19.4||r<16.6?'#8a5a24':'#b98a48')}[[40,40,3],[44,35,2],[35,45,2],[9,43,2]].forEach(function(p){R(g,p[0],p[1],p[2],p[2],'#a87838')});return c}
+// BO16: Corvo siegelt gar nicht, er hängt auf: ein Haken durch das Papier
+function hakenBild(){var c=leinwand(48,48,'siegel'),g=c.getContext('2d'),i,a;function p(x,y){R(g,x-1,y-1,6,6,'#24140a')}function q(x,y,k){R(g,x,y,4,4,k>.5?'#8d989c':'#6f797d');R(g,x,y,2,2,'#dfe7e8')}var P=[];for(i=0;i<14;i++)P.push([27,6+i]);for(i=0;i<=26;i++){a=i/26*3.9;P.push([17+Math.cos(a)*10,20+Math.sin(a)*13])}
+ P.forEach(function(e){p(Math.round(e[0]),Math.round(e[1]))});P.forEach(function(e,j){q(Math.round(e[0]),Math.round(e[1]),(j%5)/5)});R(g,22,2,14,7,'#24140a');R(g,23,3,12,5,'#7d5834');R(g,23,3,12,1,'#b08050');return c}
 // BO11: Crispin siegelt mit einem Knopf
 function knopfBild(){var c=leinwand(48,48,'siegel'),g=c.getContext('2d'),x,y,r;for(y=0;y<48;y++)for(x=0;x<48;x++){r=Math.hypot(x-23.5,y-23.5);if(r<20)R(g,x,y,1,1,r>18.4?'#24140a':r>15?(y<20?'#a98a5c':'#7d5834'):r>13.6?'#4a3220':y<18?'#96764a':'#8a6a40')}
  [[18,18],[28,18],[18,28],[28,28]].forEach(function(p){R(g,p[0]-1,p[1]-1,4,4,'#24140a')});for(x=0;x<11;x++){R(g,18+x,18+x,2,2,'#e8d9b0');R(g,29-x,18+x,2,2,'#cbb891')}return c}
@@ -291,7 +301,7 @@ function folge(B){var X=S,d=M;if(d.st!==5){X.seite='buch';return buch(B)}var sie
  satz.textContent=text;dazu(f,el('h2','',t('folge.'+d.aus)),satz);if(x)f.appendChild(preisKarte(d.id,x));
  var u=sieg&&zugabeText(d,z,w);if(u)f.appendChild(el('p','extra',u));else if(sieg&&z&&z.gold){var p=el('p','extra');dazu(p,bildchen('muenze'),D.createTextNode('+'+z.gold));f.appendChild(p)}
  if(z&&z.opfer){f.appendChild(el('p','extra',t('folge.opfer.'+(z.was==='tot'||z.was==='verletzt'?z.was:'sonst'),{name:OPFER.pid===z.opfer?kurz(OPFER.name):'One of yours'})))}
- extraText(d,z).forEach(function(s){f.appendChild(dazu(el('p','extra rot'),zeichen('tropfen'),el('span','',s)))});if(d.aus==='sieg'||d.aus==='kerker'){if(e.zettel)f.appendChild(zettelKarte(e.zettel))}
+ (z&&z.extra||[]).forEach(function(x){extraText(d,{extra:[x]}).forEach(function(s){f.appendChild(x.k==='pfand'||x.k==='pfandk'?el('p','extra',s):dazu(el('p','extra rot'),zeichen('tropfen'),el('span','',s)))})});if(d.aus==='sieg'||d.aus==='kerker'){if(e.zettel)f.appendChild(zettelKarte(e.zettel))}
  if(!sieg)f.appendChild(el('p','',t('folge.wieder',{n:3})));f.appendChild(sperren(klick(el('button','haupt',t(sieg?'folge.auf':'folge.zu')),function(){schick('bqGesehen',{})}),X.wartet));sagen(f);
  dazu(B,kopf(t('buch')),dazu(n,cv,werSchild(d.id)),f);if(sieg)B.appendChild(wand(d,d.fertig.length-1,true));if(!X.wartet)nahaufnahme(cv,satz,text,d.id,sieg?'keller':KU[auftrittArt(d)])}
 
@@ -302,7 +312,10 @@ function tafel(){if(TAFEL||!TX)return;var T=root.L4MISSION;if(!T||!T.art){TAFEL=
  T.art({id:'debt-book',gruppe:'schulden',gruppenName:t('tafel.gruppe'),knopf:t('tafel.auf'),still:true,name:function(){return t('buch')},text:function(){return M&&M.st===0&&!M.ende?t('tafel.warte',{n:M.fertig.length}):M&&M.nr!=null&&NAMEN[M.id]&&M.st!==1?NAMEN[M.id].name:''},
   bereit:function(){var l=lage(M);return{ja:!!l,rot:l&&l.rot,warum:M&&M.st===0&&!M.ende?'':l?l.text:''}},oeffne:function(){return auf('').then(function(ok){return{ok:!!ok}})}})}
 // Tagesbericht: höchstens zwei Zeilen und der Knopf, nur im Bericht von gestern
-function bericht(R){if(AUS||!M||!TX||!R||heute()-R.t>1)return'';var bt=root.L4BETTLER&&root.L4BETTLER.bericht(M);if(bt)return'<p class="lb2z">'+bt.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>';var vb=M.vor>0&&(eigen(M).vorbote||[]);if(vb&&vb[M.vor-1])return'<p class="lb2z">'+vb[M.vor-1].replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>';if(M.st<1||M.st>4)return'';var ht=heimText(M,'bericht'),n={name:kurz(name(M.id)),zeit:dauer(M.rest||0)},L=[M.st===1?t('bericht.kontakt'):t('bericht.offen',n)];if(ht)L.push(ht);if(M.gefahr&&M.st>1)L.push(t('bericht.gefahr',{opfer:M.gefahr.name,zeit:dauer(M.gefahr.rest||0)}));
+function bericht(R){return affenZeile(R)+bericht0(R)}
+// BO16: was Pickles heute gestohlen hat
+function affenZeile(R){var a=M&&M.affe;if(AUS||!a||!TX||!R||heute()-R.t>1||a.tag<R.t)return'';var s=a.gold?t(a.gold>0?'affe.her':'affe.weg',{gold:Math.abs(a.gold)},a.tag):t('affe.nichts');return'<h4>'+t('affe.titel')+'</h4><p class="lb2z">'+s.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>'}
+function bericht0(R){if(AUS||!M||!TX||!R||heute()-R.t>1)return'';var bt=root.L4BETTLER&&root.L4BETTLER.bericht(M);if(bt)return'<p class="lb2z">'+bt.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>';var vb=M.vor>0&&(eigen(M).vorbote||[]);if(vb&&vb[M.vor-1])return'<p class="lb2z">'+vb[M.vor-1].replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>';if(M.st<1||M.st>4)return'';var ht=heimText(M,'bericht'),n={name:kurz(name(M.id)),zeit:dauer(M.rest||0)},L=[M.st===1?t('bericht.kontakt'):t('bericht.offen',n)];if(ht)L.push(ht);if(M.gefahr&&M.st>1)L.push(t('bericht.gefahr',{opfer:M.gefahr.name,zeit:dauer(M.gefahr.rest||0)}));
  return'<h4>'+t('buch')+'</h4>'+L.map(function(s){return'<p class="lb2z">'+s.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'</p>'}).join('')+'<p class="lb2z"><button class="knopf klein" data-sb-auf style="min-height:44px">'+t('bericht.auf')+'</button></p>'}
 D.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-sb-auf]');if(!b)return;if(root.AT3BERICHT)root.AT3BERICHT.zu();auf('')});
 

@@ -1,0 +1,227 @@
+{
+ "_info": "BO16 Corvo Hook-Hand, nach dem Muster zahnlos-en.json. Corvo ist hoeflich, redet und raeumt dabei Taschen aus. Hoechstens zwei Witze je Auftritt, der Einsatz (die Hand) steht immer klar da. Platzhalter: {waffe} die gestohlene Waffe, {wer} ihr Traeger, {nichts} und {verloren} nur Schalter fuer Saetze, {name}, {tage}, {gold}. Fehlt ein Wert, faellt der Satz weg. gang.wette = Seite der Wette (bossquest/wettisch.js). Feste Ortsnamen nur dort, wo der Ort nicht wechselt. Vorschlaege (Regel 11).",
+ "kontakt": "There is an empty hook in the armoury. On the hook hangs a note. The lock is fine. It has been polished.",
+ "brief": {
+  "titel": "On the empty hook",
+  "von": "A note, hung up neatly. Your pen, your ink, your paper.",
+  "zeilen": [
+   "I have {waffe}. It is safe, it is warm, and I am told it misses you.",
+   "I went through your whole armoury and found {nichts} worth the walk. I left a small donation.",
+   "I need a hand. You have plenty. Three rounds: rooster, dog, man. Two wins take the table.",
+   "You win, I pay. I win, I get a hand. Not the left. I know what that is like."
+  ],
+  "gruss": "With all five fingers,",
+  "name": "Corvo",
+  "ps": "P.S. Whatever happens, you get your things back. I am a thief, not an animal. The animal is called Pickles.",
+  "knopf": "Look behind you",
+  "nochmal": "Read the note again",
+  "siegel": "haken"
+ },
+ "auftritt": [
+  "Do not get up. Here is your purse. And your belt. You really should get up now.",
+  "I bought a tenth of your debt. One thousand. A judge once took my left hand over less.",
+  "So we play for a right one. One of your men puts his on the table. If he loses, it stays there.",
+  "You have {tage}. My friends on the beach know where the table is. They will not want to say."
+ ],
+ "wieder": [
+  "Me again. I knocked this time. I also brought back your door handle.",
+  "You lost {verloren} last time, so now you get a proper fight. I am in a wonderful mood.",
+  "You have {tage}. Same debt, same hook."
+ ],
+ "warnung": ["He plays for", "one right hand", "Only if you lose"],
+ "grund": {
+  "kein.tier": "The judge only watches a real bet. Bring a rooster or a dog that is fit to fight."
+ },
+ "wege": {
+  "judge": {
+   "name": "Bring the old judge",
+   "bild": "tausch",
+   "bringt": "Corvo cannot cheat. The judge remembers your name.",
+   "kostet": "Lose, and it costs 300 gold. No hand.",
+   "schritte": {"beach": "Stop his smugglers", "judge": "Talk to the old judge"},
+   "kampf": "The bet, three rounds. An honest table."
+  },
+  "pickles": {
+   "name": "Catch Pickles",
+   "bild": "affe",
+   "bringt": "Round one is yours. The monkey stays, and steals.",
+   "kostet": "Lose, and a hand is on the table.",
+   "schritte": {"beach": "Stop his smugglers", "pickles": "Catch the monkey"},
+   "kampf": "The bet, three rounds. The first one is yours."
+  },
+  "straight": {
+   "name": "Sit down and play",
+   "bild": "kampf",
+   "bringt": "200 gold from the table.",
+   "kostet": "He cheats: one of his animals is stronger. Lose, and a hand is on the table.",
+   "schritte": {"beach": "Stop his smugglers"},
+   "kampf": "The bet, three rounds. He cheats in one."
+  }
+ },
+ "kampfzeile": {
+  "gruppe": "No more games. 3 against 4. One of them limps.",
+  "gruppeOhne": "No more games. 2 against 2. Corvo is furious.",
+  "gruppeLeer": "No rooster, no dog, no bet. 3 against 4. One of them limps.",
+  "gruppeOhneLeer": "No rooster, no dog, no bet. 2 against 2. Corvo is furious."
+ },
+ "folge": {
+  "sieg": "Good game. I'd shake your hand, but one of us would keep it.",
+  "kerker": "He was already in your cells. He had the paper, the key and the guard's lunch.",
+  "verloren": "You played very well. I say that to everyone. It is in the rules, I wrote them.",
+  "frist": "I laid the table. I even washed. You did not come, so I ate the prize.",
+  "yield": "A pleasure. Check your pockets when you get home."
+ },
+ "zugabe": {
+  "judge": "The judge wrote your name down. For once it was not a list of the accused. He may remember it when it matters.",
+  "pickles": "Pickles has moved in. He steals something every day. From someone. Mostly not from you.",
+  "straight": "{gold} gold from the table. You counted it twice. It was a different sum each time."
+ },
+ "extra": {
+  "pfand": "Back on its hook, polished: {waffe}.",
+  "pfandk": "Back on its hook, with scratches: {waffe}. He says it was like that.",
+  "hand": "{name} has lost his right hand. The Medicus has a replacement. It is made of wood.",
+  "handlinks": "{name} has lost his last hand. The Medicus has a pair now. Both are made of wood.",
+  "gold": "{gold} gold, and {name} keeps his hand. He keeps looking at it.",
+  "schoen": "“Too pretty. I'll take {gold}.” {name} keeps his hand.",
+  "wenig": "You are short of hands already. He took {gold} gold instead of one from {name}.",
+  "richter": "The judge ruled. {gold} gold, and nobody loses a hand. {name} thanked him twice.",
+  "duell": "{name} keeps his hand. Somebody else won it back for him. That will come up at dinner."
+ },
+ "zettel": "The season opens on Thursday. One of your men is in season.",
+ "gang": {
+  "schritt": {
+   "beach": {
+    "titel": "The smugglers",
+    "satz": "Three of the Fingerless are unloading a boat. Twelve watches, eleven of them still on the arm. They steal for Corvo and know where he sets his table.",
+    "gegner": "Three smugglers, about 26 fingers",
+    "los": "Stop them",
+    "titel2": "The boat",
+    "schon": "The boat is still there and nobody has come back for it. The way to his table is scratched into the bench. So is his price list.",
+    "schonlos": "Follow the directions",
+    "wahl": {
+     "rob": ["Rob them", "{gold} gold in stolen goods. They live."],
+     "kill": ["Kill them", "{gold} gold. Corvo is furious: 15% harder, guards 25% worse. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "The smugglers",
+     "laedt": "Somebody is counting watches out loud and getting it wrong …",
+     "gegner": {"wachen": "The Fingerless", "alle": "The rest"},
+     "rueckfrage": "Everyone who can walk goes home and drags the rest along. The boat will be somewhere else tomorrow.",
+     "aus": {
+      "sieg": ["The boat is yours", ["All three put their hands up. It takes a while to add them together.", "The twelfth watch turns up in a boot. It is the only one that works."]],
+      "verloren": ["They got away", ["Your men are carried home. Lighter than they left.", "They took the boat, the watches and one left sandal. It must be a hobby."]],
+      "rueckzug": ["Called off", ["You left quickly. One of them waved, with most of a hand."]]
+     }
+    },
+    "sieg": {
+     "rob": ["They talked", "{gold} gold in stolen goods. They drew you a map to his table and asked if they could keep the pencil. It was yours."],
+     "kill": ["One of them talked first", "{gold} gold. The last one gave you the way to his table and did not get anything for it. Corvo heard by evening. He has stopped handing things back."]
+    },
+    "verloren": ["They got away", "They will unload somewhere else tomorrow. You can try again there."]
+   },
+   "judge": {
+    "titel": "Who talks to the judge?",
+    "satz": "He is ninety, and he is the one who sentenced Corvo. Corvo visits him every Sunday and steals his cake. Send someone who can sit through a long story.",
+    "los": "Send him",
+    "titel2": "The old judge",
+    "danach": [
+     "{name} listened for three hours. Then the judge asked what he wanted.",
+     "“Corvo? Lovely boy. Never misses a Sunday. I have not had cake since the trial.”",
+     "He will sit at the table and watch both sleeves. He says one of them was always the easier job."
+    ],
+    "schon": "He has already packed a cushion. He says he will come again, and that he would like to be driven slower this time.",
+    "schonlos": "Fetch him"
+   },
+   "pickles": {
+    "titel": "Who catches the monkey?",
+    "satz": "Pickles is a monkey without a tail who steals everything twice. You need light fingers and something worth stealing. The lightest fingers are at the top.",
+    "los": "Send him, with a shiny button",
+    "titel2": "Pickles",
+    "danach": [
+     "{name} held out a button. Pickles took it. Then he took it again.",
+     "The third time, {name} held on to the button, and Pickles held on too. That was the whole plan.",
+     "He is in a basket now. He has the key to the basket. He seems to like it in there."
+    ]
+   }
+  },
+  "kampf": {
+   "titel": {"gruppe": "No more games", "gruppeOhne": "No more games", "gruppeLeer": "No animals, no bet", "gruppeOhneLeer": "No animals, no bet"},
+   "satz": {
+    "gruppe": "The table is firewood. He brought three friends and is in a wonderful mood. Pick up to three.",
+    "gruppeOhne": "The table is firewood. His old friends are dead, so he brought a new one. He is not handing anything back tonight. Pick up to two.",
+    "gruppeLeer": "You came to a rooster-and-dog bet with neither. He was so touched that he turned the table over. Pick up to three.",
+    "gruppeOhneLeer": "You came to a rooster-and-dog bet with neither. He turned the table over, and he was not laughing. Pick up to two."
+   },
+   "gegner": {
+    "gruppe": "Corvo and three of the Fingerless",
+    "gruppeOhne": "Corvo, furious, and one friend",
+    "gruppeLeer": "Corvo and three of the Fingerless",
+    "gruppeOhneLeer": "Corvo, furious, and one friend"
+   },
+   "worte": {
+    "titel": "Corvo Hook-Hand",
+    "laedt": "Somebody is checking your men for valuables …",
+    "gegner": {"wachen": "The Fingerless", "alle": "The rest"},
+    "rueckfrage": "Everyone who can walk goes home and drags the rest along. It counts as a defeat. Corvo will send your belts after you.",
+    "aus": {
+     "sieg": ["Corvo is down", ["He hands over his hook. Then your ring, your keys, and a spoon.", "He surrenders with one hand up. It is the best he can do."]],
+     "verloren": ["Corvo wins", ["Your men are carried home. He had them carried carefully. They had nothing left to drop.", "He bows. Three purses fall out of his sleeve. He keeps two."]],
+     "rueckzug": ["Called off", ["You left in a hurry. He was already wearing your hat."]]
+    }
+   }
+  },
+  "wette": {
+   "titel": "The bet",
+   "satz": "Rooster, dog, man. Two wins take the table.",
+   "judge": "The judge has both of Corvo's sleeves on the table. No cheating today.",
+   "pickles": "Pickles has Corvo's lucky coin and is eating it. Corvo cannot look away. Round one is yours.",
+   "straight": "Corvo smiles too much. One of his animals is stronger than it should be.",
+   "rasend": "He has not forgotten the beach. In round three he hits 15% harder and guards 25% worse.",
+   "runde": {"hahn": "1. Rooster", "hund": "2. Dog", "mann": "3. Man"},
+   "gegen": "against {name}",
+   "corvo": "against Corvo himself",
+   "dein": "Yours already",
+   "ohne": {"hahn": "No rooster fit to fight. This round is lost.", "hund": "No dog fit to fight. This round is lost."},
+   "wechseln": "Change",
+   "kommt": "You pick him next",
+   "einsatz": "If you lose",
+   "einsatzHand": "The man of round three loses his right hand, for good. You get one last chance to save it. For a man with the seal he wants {gold} gold.",
+   "einsatzGold": "It costs {gold} gold. Nobody loses a hand.",
+   "tiere": "No animal dies in this bet, and neither does your man.",
+   "weiter": "Pick the man",
+   "weiterHand": "His hand is the stake",
+   "weiterGold": "The stake is {gold} gold",
+   "waehle": {"hahn": "Which rooster?", "hund": "Which dog?"},
+   "stufe": "{n} skulls",
+   "ruht": "resting",
+   "mann": "Whose hand is on the table?",
+   "mannGold": "Who plays round three?",
+   "mannSatz": "He fights Corvo in round three. If it comes to that.",
+   "mannWarnung": "His right hand is the stake. Lose the bet, and it can stay here for good. For a man with the seal, Corvo takes {gold} gold instead.",
+   "mannSatzGold": "He fights Corvo in round three. Lose the bet, and it costs {gold} gold. The judge holds the purse. Nobody loses a hand.",
+   "mannGegner": "Corvo, in round three",
+   "los": "Sit down",
+   "kampf": "{name} and Corvo, for a hand",
+   "letzte": {
+    "titel": "He wants {name}'s hand",
+    "satz": "You lost the bet. {name} has his right hand flat on the table and is looking at you. Corvo has put down a clean cloth. This is the last chance.",
+    "titel2": "Still {name}'s hand",
+    "satz2": "That did not help. Corvo has moved the cloth a little closer. He says he has all evening.",
+    "duell": ["Fight him for it", "No gold. Another of your men fights Corvo at once. Win, and {name} keeps his hand."],
+    "pay": ["Buy the hand back", "{name} keeps it. Corvo wants it in small coins."],
+    "hand": ["Let Corvo have it", "{name} loses his right hand, for good."]
+   },
+   "sicher": {
+    "titel": "Are you sure?",
+    "satz": "{name} will fight with one hand for the rest of his life. It does not grow back. The Medicus has checked.",
+    "ja": ["Yes. Take it.", "He closes his eyes. Corvo says thank you."],
+    "nein": ["No. Wait.", "Back to the question."]
+   },
+   "amTisch": "at the table",
+   "duellWahl": "Who fights for his hand?",
+   "duellSatz": "One man against Corvo, right now. He is still warm from the table. Nobody dies in this one.",
+   "duellLos": "Fight for it",
+   "duellSieg": ["He keeps it", "Corvo folds the cloth, slowly. “A shame. I had already measured it.” {name} is going to sleep with gloves on."]
+  }
+ }
+}

@@ -1,4 +1,4 @@
-{"format": 1, "hinweis": "BO0 Quest-Kern (bossquest.js). Alle Zahlen sind Vorschlaege (Regel 11). da: 1 = Datei bossquest/<id>.js gibt es (setzt der Schritt des Bosses). basis = Grundwert, ziel = Siegchance in Prozent [vorbereitet, gerader Weg], gold = Preis der letzten Rettung (0 = keine mit Gold noetig). orte: plan = Nummer des Bosses, fuer den der Fahrplan diesen Ort vorsieht (0 = frei, wird zuerst als Ersatz genommen); bio = Biome aus fangplatz.js; bei = stadt, dorf oder heim.", "pause": 3, "spaet": 12, "kaempfe": 3, "etwa": 5, "maenner": 3, "verletzt": 10, "weit": 2, "schutz": 3,
+{"format": 1, "hinweis": "BO0 Quest-Kern (bossquest.js). Alle Zahlen sind Vorschlaege (Regel 11). da: 1 = Datei bossquest/<id>.js gibt es (setzt der Schritt des Bosses). basis = Grundwert, ziel = Siegchance in Prozent [vorbereitet, gerader Weg], gold = Preis der letzten Rettung (0 = keine mit Gold noetig). orte: plan = Nummer des Bosses, fuer den der Fahrplan diesen Ort vorsieht (0 = frei, wird zuerst als Ersatz genommen); bio = Biome aus fangplatz.js; bei = stadt, dorf oder heim. kratzer = eine gestohlene Waffe kommt nach einer Niederlage mit so viel weniger Zustand zurueck (zweite Zahl, in Prozent), aber nie unter der ersten. affe = Pickles: uns = Prozent der Tage, an denen er uns bestiehlt, weg und her = Gold je Tag (BO16).", "pause": 3, "spaet": 12, "kaempfe": 3, "etwa": 5, "maenner": 3, "verletzt": 10, "weit": 2, "schutz": 3, "kratzer": [60, 15], "affe": {"uns": 20, "weg": [1, 4], "her": [2, 9]},
  "liste":[
   {"id": "zahnlos", "name": "Odo the Toothless", "basis": 28, "ziel": [80, 60], "gold": 20, "da": 1},
   {"id": "bettelkoenig", "name": "Crispin the Beggar King", "basis": 30, "ziel": [78, 55], "gold": 15, "da": 1},
@@ -6,7 +6,7 @@
   {"id": "nirgendritter", "name": "Sir Pell of Nowhere", "basis": 36, "ziel": [72, 50], "gold": 0, "da": 1},
   {"id": "rattenfaenger", "name": "Wim the Ratcatcher", "basis": 39, "ziel": [72, 48], "gold": 80, "da": 1},
   {"id": "giftmischerin", "name": "Nella the Poisoner", "basis": 42, "ziel": [70, 45], "gold": 150, "da": 0},
-  {"id": "haken", "name": "Corvo Hook-Hand", "basis": 44, "ziel": [70, 45], "gold": 300, "da": 0},
+  {"id": "haken", "name": "Corvo Hook-Hand", "basis": 44, "ziel": [70, 45], "gold": 300, "da": 1},
   {"id": "saujaeger", "name": "Harl the Boar Hunter", "basis": 47, "ziel": [68, 42], "gold": 200, "da": 0},
   {"id": "schlachter", "name": "Gorb the Butcher", "basis": 51, "ziel": [66, 40], "gold": 200, "da": 0},
   {"id": "scharfrichter", "name": "Malchus the Headsman", "basis": 54, "ziel": [65, 35], "gold": 350, "da": 0}],
