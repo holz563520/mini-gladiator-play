@@ -86,7 +86,7 @@ var CSS='#ludus4 .awFight{position:absolute;left:20px;right:20px;bottom:max(28px
  '#ludus4 .awFight.siegel,#ludus4 .awFight.siegel:active,#ludus4 .awFight.siegel[aria-busy]{display:block;background:none;border:0;outline:0}#ludus4 .awFight.siegel[hidden]{display:none}#ludus4 .awFight.siegel:focus-visible{outline:3px solid #fff3d2;outline-offset:6px}'+
  '#ludus4 .awFight.siegel>*{position:absolute;display:block;pointer-events:none}#ludus4 .awFight.siegel canvas{display:block;image-rendering:pixelated}#ludus4 .awFight.siegel .awGl{overflow:hidden}'+
  '#ludus4 .awFight.siegel .awGl.an canvas{animation:awGlanz .98s steps(10) 1}@keyframes awGlanz{to{transform:translateX(-100%)}}@media (prefers-reduced-motion:reduce){#ludus4 .awFight.siegel .awGl{display:none}}';
-function frei(){return[].every.call(rahmen.children,function(e){return e===knopf||e.tagName==='CANVAS'||e.classList.contains('l4mess')||e.hidden||root.getComputedStyle(e).display==='none'})}
+function frei(){return[].every.call(rahmen.children,function(e){return e===knopf||e.tagName==='CANVAS'||e.classList.contains('l4mess')||e.classList.contains('l4blasen')/* SPR8: Sprechblasen halten den Knopf nicht auf, sie weichen ihm aus */||e.hidden||root.getComputedStyle(e).display==='none'})}
 function pruefen(){if(knopf)knopf.hidden=!frei()}
 function sehen(){beob.disconnect();beob.observe(rahmen,{childList:true});[].forEach.call(rahmen.children,function(e){if(e!==knopf)beob.observe(e,{attributes:true,attributeFilter:['hidden','style','class']})});pruefen()}
 // Startblick (Hofplatz): Auf hohen Bildschirmen läge das Tor genau unter dem Knopf. Bis zur ersten Berührung rückt der Blick darum so weit nach unten, dass die Schwerter über dem Knopf stehen
