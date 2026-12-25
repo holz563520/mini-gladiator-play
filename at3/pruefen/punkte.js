@@ -66,6 +66,8 @@ var G=[
   achte:'Achte auf den, der getroffen wird: Fliegt der Kopf je nach Schlag anders, klappt er bei Körpertreffern zusammen, und taumelt er glaubhaft?',dann:'Mit „Zoom“ kommst du näher heran, mit „Neuer Kampf“ siehst du andere Kämpfer.'},
  {id:'mut',titel:'Selbstsicher und ängstlich',schritte:['FS34'],halt:'Darauf warten Drohen, Jubeln, Aufgeben und Trösten (FS35 bis FS39).',seite:'pruefen/kampf.html',frage:'kampf=mut&fs=1',
   achte:'Achte darauf, ob du sofort siehst, wer Angst hat und wer sich sicher ist, und ob es umkippt, wenn sich das Blatt wendet.',dann:'Blau sind Neulinge, Rot ist stärker. Mit „Zoom“ kommst du näher heran.'},
+ {id:'kampfschritt',titel:'Gehen und Kampfschritt',schritte:['FS16','FS17'],halt:'Darauf wartet das Einschalten von Fallen und Gehen (FS19).',seite:'pruefen/kampf.html',frage:'kampf=schritt&fs=1',
+  achte:'Achte nah am Gegner auf die Füße: kleine Gleitschritte, zur Seite wirklich zur Seite, rückwärts tastet der Fuß. Täuschen sie ab und zu einen Schlag an, und steht jede Waffe anders da?',dann:'Im Kampf sind es oft kurze Stücke, darum mit „Zoom“ nah herangehen. „Neuer Kampf“ bringt andere Kämpfer.'},
  {id:'boxring',titel:'Boxring',schritte:['FS41'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=ring&fs=1',
   achte:'Schau, ob die Seile vor und hinter den Boxern richtig liegen und dir Ring, Ecken und Publikum gefallen.',dann:'Die beiden kämpfen noch mit den alten Schlägen, das ändert erst FS42.'}
 ]},

@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='379e1a04';
+var BUILD='8db900a6';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -79,7 +79,7 @@ var BUILD='379e1a04';
  // Hier werden die Teile geladen und ihre Stellen in arena.js eingesetzt, angeschlossen wird in bereit(), also nach koennen-spiel, kampfansturm und kampfankunft.
  let RN=false;
  async function kampflauf(kp){await 0;let q=location.search;try{q+='&'+(eltern?eltern.location.search.slice(1):'');}catch(e){}const aus=n=>new RegExp('[?&]rn'+n+'=0(?![0-9])').test(q);if(aus('')||aus(3))return;
-  await hole('kampflauf');const K=window.AT3LAUF;if(!K.RN_FREI&&!/[?&]rn=1(?![0-9])/.test(q))return;await Promise.all(K.TEILE.map((n,i)=>aus(i+4)?0:hole('kampflauf/'+n).catch(e=>console.warn('RN3',e))));if(FS(16))await hole('kampflauf/gehen').catch(e=>console.warn('FS16',e));/* FS16: Gehen */RN=true;
+  await hole('kampflauf');const K=window.AT3LAUF;if(!K.RN_FREI&&!/[?&]rn=1(?![0-9])/.test(q))return;await Promise.all(K.TEILE.map((n,i)=>aus(i+4)?0:hole('kampflauf/'+n).catch(e=>console.warn('RN3',e))));if(FS(16))await hole('kampflauf/gehen').catch(e=>console.warn('FS16',e));/* FS16: Gehen */if(FS(3)&&FS(17))await hole('kampflauf/schritt').catch(e=>console.warn('FS17',e));/* FS17: Kampfschritt */RN=true;
   await kp;if(!K.stellen())return;const r=ARENA?null:await fetch('../arena.js?v='+V);if(r&&!r.ok)throw Error('arena.js fehlt');const t=K.einsetzen(ARENA||await r.text());if(blob.arena)URL.revokeObjectURL(blob.arena);blob.arena=URL.createObjectURL(new Blob([t+'\n//# sourceURL=rn/arena.js'],{type:'text/javascript'}));}
  // WS7: Waffe des Tages (waffe-des-tages.js) samt Texten daneben laden; fehlt sie, bleibt die Karte von 1.0
  const kpLos=kampfplatz().catch(e=>console.warn('KP6',e));

@@ -24,7 +24,7 @@ function vorwaerts(a){var W,w;if(!S.an||a.state==='circle'||a.state==='retreat'|
  return sanft(((a.gaitForward==null?1:a.gaitForward)*Math.abs(Math.cos(w))+(a.gaitDepth||0)*Math.sin(w)-.1)/.4)*kl(1-1.6*((W.side||0)+(W.back||0)),0,1)}
 function anteil(a,v){var f=vorwaerts(a);return f?f*(1-sanft((v-S.LAUF[0])/(S.LAUF[1]-S.LAUF[0]))):0}
 // So stark ist der neue Zeichner beim Gehen da
-function staerke(a,v){return v>2?vorwaerts(a)*sanft((v-2)/6):0}
+function staerke(a,v){return v>2?vorwaerts(a)*sanft((v-2)/6)*(K.kampfschritt?1-K.kampfschritt.nah(a):1)/* FS17: nah am Gegner Kampfschritt */:0}
 function arm(a,b){var i,x,d=1e9,rs=Math.max(.3,a.renderScale||1);for(i=0;i<b.actors.length;i++){x=b.actors[i];if(x.team===a.team||x.down||x.g&&x.g.dead)continue;d=Math.min(d,Math.hypot(x.x-a.x,x.y-a.y))}return sanft((d/rs-S.NAH[0])/(S.NAH[1]-S.NAH[0]))}
 
 // ── Schritt ── Einheiten wie schritt() in kampflauf.js
