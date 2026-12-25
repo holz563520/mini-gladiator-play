@@ -1,0 +1,396 @@
+{
+ "_info": "BO18 Gorb the Butcher, nach dem Muster zahnlos-en.json. Gorb steht froehlich hinter der Theke, wiegt jeden mit den Augen und sagt nie, was in der Wurst ist. Hoechstens zwei Witze je Auftritt, Frist und Gefahr stehen immer klar da. gefahr, letzte, rettung und uhr gibt es je Art: weg = seine Gesellen kommen nachts in den Medicus, tot = der Verschwundene hat drei Tage. post = Brief danach (weg = verschwunden, tot = geliefert, bett = fallen gelassen). wacht = Zeile zu den Nachtwachen. gang.wache = Nachtwachen einteilen und der Kampf im eigenen Hof. Platzhalter: {name}, {wer}, {tote} der Gefallene, dem der Ring gehoerte, {bettler}, {wache}, {tage}, {zeit}, {gold}, {n}. Vorschlaege (Regel 11).",
+ "kontakt": "A basket of sausages on the doorstep, free of charge. Your men are delighted. That should have been the first warning.",
+ "kontaktWieder": "Somebody is whistling at the gate and sharpening something in time with it.",
+ "brief": {
+  "titel": "A gift",
+  "von": "Tied to the basket with a bow. The bow is very clean. The card is not.",
+  "zeilen": [
+   "Compliments of the Guild of Meat. You train them so well. Firm, lean, hardly any gristle.",
+   "I now own a tenth of you. I would like to choose which tenth.",
+   "One of your men has bitten on a ring. It belonged to {tote}. You buried him with it. His coffin has become very light.",
+   "One of your men has bitten on a ring. It belonged to {bettler}. Nobody had reported him missing. He was a beggar."
+  ],
+  "gruss": "Yours, by the pound,",
+  "name": "Gorb",
+  "ps": "P.S. Please return the basket. The basket is worth something.",
+  "siegel": "wurst",
+  "knopf": "Stop chewing",
+  "nochmal": "Read the card again"
+ },
+ "auftritt": [
+  "Morning! Did you like them? Everybody likes them. Nobody ever asks twice.",
+  "I bought a tenth of your debt. One thousand. That is about two men, if they are well fed.",
+  "I am no monster. I only take what is lying around. Your infirmary, for example, has a lot lying around.",
+  "My lads come at night, from tomorrow. You have {tage} to talk me out of it. Lovely shoulders, by the way."
+ ],
+ "wieder": [
+  "Morning! Same again?",
+  "No hard feelings about last time. I have had worse from customers.",
+  "I still have your paper. It is a bit greasy. You have {tage}."
+ ],
+ "warnung": ["From the second night", "they come for your wounded", "The infirmary is empty now"],
+ "warnungVorbei": ["The nights", "are quiet again", "They won't be back"],
+ "gefahr": "{name} is in danger",
+ "gefahr.weg": "They come for {name}",
+ "gefahr.tot": "{name} is in Gorb's cellar. He dies",
+ "wacht": {
+  "ja": "On guard in the infirmary: {wache}.",
+  "nein": "Nobody is guarding the infirmary. {name} cannot run away. He can hardly sit."
+ },
+ "uhr": {
+  "bild": "beil",
+  "titel.weg": "They come for {name}",
+  "titel.tot": "{name} is with Gorb",
+  "rest.weg": "in {zeit}, no guards",
+  "rest.wache.weg": "in {zeit}, guarded",
+  "rest.tot": "{zeit} left to live",
+  "rest.wache.tot": "{zeit} left to live",
+  "jetzt.weg": "They are here",
+  "jetzt.tot": "Now",
+  "steht": "The clock waits",
+  "karte.weg": "Gorb's apprentices come for him in {zeit}.",
+  "karte.tot": "In Gorb's cellar. {zeit} left to live.",
+  "karte.steht": "In danger. The clock waits: too few healthy men.",
+  "liegt.weg": "in the infirmary",
+  "liegt.tot": "with Gorb"
+ },
+ "letzte.weg": {
+  "frueh": ["They want {name}", "At ten in the evening Gorb's apprentices climb into your infirmary. If nobody stops them, {name} is gone. If he is back on his feet before that, he is safe."],
+  "fruehWache": ["Somebody is awake", "On guard: {wache}. They will be waiting when the apprentices come for {name}. They will not train the next day."],
+  "jetzt": ["The window is open", "Men with a stretcher are standing in your yard. They have wiped their feet. Nobody is on guard, and {name} is asleep. The world has stopped for it."],
+  "jetztWache": ["The window is open", "Men with a stretcher are standing in your yard. They have not seen {wache} yet. {name} is asleep and will hear about it at breakfast."],
+  "lass": "Let them take {name}",
+  "sicher": "Yes. Close the window behind them."
+ },
+ "rettung.weg": {
+  "guard": ["Post guards", "No gold. Up to three men. They do not train the next day."],
+  "guard.da": ["Change the guards", "No gold. Up to three men. They do not train the next day."],
+  "guard.nacht": ["Wake somebody up", "No gold. Two men at most, and they are not in a good mood."],
+  "guard.kampf": ["Now!", "Your guards against his apprentices. Win, and they never come back."],
+  "pay": ["Three pigs instead", "He takes the pigs and calls off his apprentices. For good."]
+ },
+ "letzte.tot": {
+  "frueh": ["{name} is still alive", "Gorb is a busy man. He gets to {name} when the time is up. Fight Gorb before that, on any way, and {name} comes home. Or settle it here."],
+  "jetzt": ["The apron is on", "Gorb has cleared the table. {name} is asking whether this is about the ring. Whatever you do now is final. The world has stopped for it."],
+  "lass": "Leave {name} there",
+  "sicher": "Yes. We never liked sausage anyway."
+ },
+ "rettung.tot": {
+  "storm": ["Storm the cellar", "No gold, no riddle. 4 against 5, today. {name} gets out, even if you lose."],
+  "pay": ["Trade him for three pigs", "{name} goes free, for good. The pigs were not asked."],
+  "yield": ["Let Gorb have this one", "He keeps the paper and sends your man back. Expect Gorb again in three days."]
+ },
+ "post": {
+  "weg": {
+   "titel": "In the morning",
+   "von": "A receipt on an empty bed. Written in something brown.",
+   "zeilen": [
+    "Received with thanks: {wer}. He did not run. They never do, the ones with the bandages.",
+    "He is alive. He is downstairs, he is warm, and he is eating for two. I have a very full week.",
+    "Three days. After that I have time for him."
+   ],
+   "gruss": "Yours, by the pound,",
+   "name": "Gorb",
+   "siegel": "wurst",
+   "ps": "P.S. Don't waste your time looking for the cellar. I have four. It is all in the delivery book, and the book is at the ranch. I really must stop writing these.",
+   "knopf": "Open the Debt Book"
+  },
+  "tot": {
+   "titel": "A delivery",
+   "von": "A parcel on the doorstep. No bow this time.",
+   "zeilen": [
+    "{wer}, as agreed. I counted three days, and nobody came. I waited until after lunch.",
+    "You will recognise the tattoo. I left it on. Some people like to know.",
+    "This one is on the house."
+   ],
+   "gruss": "With sympathy, by the pound,",
+   "name": "Gorb",
+   "siegel": "wurst",
+   "ps": "P.S. I won't take another one. You are my customer. One has principles.",
+   "knopf": "Bury him"
+  },
+  "bett": {
+   "titel": "In the morning",
+   "von": "Pinned to a stretcher. The stretcher is broken.",
+   "zeilen": [
+    "My lads had {wer} half-way over the wall when they saw your seal on him. So they let go.",
+    "It is a high wall. I am sorry. They are good boys, but they have butter on their hands. It comes with the trade.",
+    "Ten days in bed, I would say. I know a bit about bones."
+   ],
+   "gruss": "Yours, by the pound,",
+   "name": "Gorb",
+   "siegel": "wurst",
+   "ps": "P.S. The stretcher was new.",
+   "knopf": "Open the Debt Book"
+  }
+ },
+ "wege": {
+  "cellar": {
+   "name": "Find the cellar",
+   "bild": "raetsel",
+   "bringt": "Whoever he took comes home with +4 pain. Nothing scares him now.",
+   "kostet": "One riddle. Get it wrong and Gorb brings one more man.",
+   "schritte": {"ranch": "Raid the Guild's cattle ranch", "book": "Read the delivery book"},
+   "kampf": "4 against 4"
+  },
+  "duchess": {
+   "name": "Kidnap Duchess",
+   "bild": "tier",
+   "bringt": "He comes alone. The pig is yours, or 100 gold.",
+   "kostet": "One of yours has to carry her. She is not light.",
+   "schritte": {"ranch": "Raid the Guild's cattle ranch", "sow": "Steal the prize sow at night"},
+   "kampf": "One on one"
+  },
+  "guild": {
+   "name": "Take the Guild apart",
+   "bild": "kampf",
+   "bringt": "70 gold for each master. Or go straight in.",
+   "kostet": "4 of yours against 5. One less for each master you beat first.",
+   "schritte": {"ranch": "Raid the Guild's cattle ranch", "brisket": "Master Brisket", "tripe": "Master Tripe", "mince": "Master Mince"},
+   "zu": {"brisket": "Brisket won. He sharpens for Gorb now.", "tripe": "Tripe won. He never looked the type.", "mince": "Mince won. He is telling everyone."},
+   "kampf": "Gorb and what is left of the Guild"
+  },
+  "storm": {
+   "name": "Storm the cellar",
+   "bild": "hart",
+   "bringt": "Whoever he took gets out, however it ends.",
+   "kostet": "No time to read. 4 of yours against 5, and it has to be today.",
+   "warnung": ["No more waiting", "today or never", "He has cleared the table"],
+   "kampf": "4 against 5"
+  }
+ },
+ "kampfzeile": {
+  "cellar": "4 against 4: Gorb and three apprentices.",
+  "cellarPlus": "4 against 5: Gorb and four apprentices.",
+  "storm": "4 against 5: Gorb and four apprentices.",
+  "duchess": "One on one. He is alone.",
+  "guild4": "4 against 5: Gorb, three masters, one apprentice.",
+  "guild3": "4 against 4: Gorb, two masters, one apprentice.",
+  "guild2": "4 against 3: Gorb, one master, one apprentice.",
+  "guild1": "4 against 2: Gorb and one apprentice."
+ },
+ "folge": {
+  "sieg": "Don't let me hang too long. It spoils the texture.",
+  "kerker": "He was already in your cells. He had wrapped the paper round a sausage. Nobody has asked about the sausage.",
+  "verloren": "Lovely exercise. Keeps the meat tender. I'll hang on to the paper.",
+  "frist": "I waited behind the counter. You didn't come. I sold your turn to somebody else.",
+  "yield": "The customer is king. I'll be back when you have fattened up a bit."
+ },
+ "zugabe": {
+  "cellar": "Nobody has asked for sausages since. The cook has taken up fish.",
+  "cellar.leer": "There was nobody to set free. The delivery book fetched {gold} gold. The customers bought it. They would rather not be in it.",
+  "duchess": "Duchess lives behind the kitchen now. She eats the scraps. All of them. That saves you 2 gold a day, and one of the cook's boots.",
+  "duchess.back": "Gorb paid {gold} gold to know she is in good hands. He cried a little. She did not.",
+  "guild": "The Guild of Meat has been dissolved. The town will eat vegetables until it can agree on a new one.",
+  "guild.ganz": "You took on the whole Guild at once. The town is impressed. The town is also out of ham.",
+  "storm": "Nobody had read the book. Nobody will, now. It was used to light the stove."
+ },
+ "extra": {
+  "schmerz": "{name} is home. +{n} pain. He sleeps with the light on and is afraid of nothing else.",
+  "heim": "{name} is home. He has gained weight. Nobody congratulates him.",
+  "rutsche": "{name} is home. He left by the coal chute while everybody was busy with you. He would like to say thank you, from a distance.",
+  "gelangweilt": "{name} walked home. Gorb had been called away, and the door was open. He even brought the basket back.",
+  "tot": "{name} did not make it out."
+ },
+ "besitz": {
+  "wege": ["duchess"],
+  "faden": "duchess",
+  "voll": "Duchess lives behind the kitchen. 2 gold a day in scraps you no longer throw away. Nobody dares to say the word.",
+  "leer": "Duchess went home. She has been seen at the market, looking at the prices."
+ },
+ "zettel": "Case number ten. The court will see you now. The court is one man. He brought his own block.",
+ "gang": {
+  "raetsel": {
+   "sieg": ["That's the one", "The numbers don't add up, and neither do the animals. In that cellar, more sausage comes out than ever went in on four legs. Bring four men. Leave your appetite here."],
+   "morgen": ["Wrong cellar", "There were only apprentices in it, and they were very surprised. Gorb knows now that you can read. He will bring one more man. Tomorrow there is a new page in the book."]
+  },
+  "wache": {
+   "titel": "Who stays awake?",
+   "satz": "Up to three men sit in the infirmary that night, in the dark, next to {name}. If they win, the apprentices never come back. They do not train the next day.",
+   "los": "Post them",
+   "danach": ["Somebody will be awake", "On guard: {wache}. They have been given a candle, a chair and a clear description.", "{name} asked what the fuss was about. They told him it was about draughts."],
+   "nacht": {
+    "titel": "Visitors",
+    "wach": "They come over the wall with a stretcher and a shopping list. {name} is on the list. Your guards are sitting in the dark and have been looking forward to this for hours.",
+    "geweckt": "They are already in the yard, with a stretcher and a shopping list. {name} is on the list. You have time to wake two men. One of them will ask for breakfast.",
+    "gegner": "Gorb's apprentices",
+    "worte": {
+     "titel": "The night watch",
+     "laedt": "Somebody is oiling the hinge of your infirmary door. That is thoughtful of him …",
+     "gegner": {"wachen": "Gorb's apprentices", "alle": "The rest"},
+     "rueckfrage": "Your men go back to bed. The apprentices take what they came for.",
+     "aus": {
+      "sieg": ["The bed is still taken", ["The apprentices leave the way they came, but slower. One of them is on the stretcher. It was a good idea to bring it.", "It is quiet in the yard. In the infirmary somebody turns over and asks who is making all that noise."]],
+      "verloren": ["One bed is free", ["They step over your guards politely. One of them says sorry. Then they go in and choose.", "They take their time. The stretcher is heavier on the way back."]],
+      "rueckzug": ["Called off", ["Your men pretended to be asleep. It was very convincing. The apprentices even tucked one in."]]
+     }
+    },
+    "sieg": ["They won't be back", "{name} slept through all of it. Gorb's apprentices have asked for a transfer to vegetables. Your guards may sleep in tomorrow."],
+    "verloren": ["{name} is gone", "The blanket is folded. There is a receipt on the pillow. He is alive, and Gorb has a full week: you have three days to get him back."],
+    "bett": ["They dropped him", "They saw your seal on {name} when he was half-way over the wall, and let go of him at once. It was meant politely. Ten days in bed."]
+   }
+  },
+  "schritt": {
+   "ranch": {
+    "titel": "The cattle ranch",
+    "satz": "Everything that ends up in a pie starts here, or so it says on the gate. The delivery book lies between two cows. They are very nervous. They can count, too.",
+    "gegner": "Two drovers and a bookkeeper",
+    "los": "Go in between the cows",
+    "titel2": "The cattle ranch",
+    "schon": "The gate is still open, and the cows have left. You have the delivery book already. There is a thumbprint on every page. It is never the same thumb.",
+    "schonlos": "Take the book along",
+    "wahl": {
+     "rob": ["Rob them", "{gold} gold. They live and look for honest work."],
+     "kill": ["Kill them", "{gold} gold. Gorb gets furious. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "The cattle ranch",
+     "laedt": "A cow is looking at you as if you had come to help …",
+     "gegner": {"wachen": "The Guild's men", "alle": "The rest"},
+     "rueckfrage": "Everyone who can walk goes home and drags the rest along. The cows watch them go, with envy.",
+     "aus": {
+      "sieg": ["The book is yours", ["The bookkeeper held on to it until the end. He had just finished a column.", "It is quiet on the ranch. The cows form a queue at the gate. They have waited years for this."]],
+      "verloren": ["Not on the list", ["Your men are carried out through the gate for people. They were lucky. There is a second gate.", "The bookkeeper writes down your names. He leaves a column free for the weight."]],
+      "rueckzug": ["Called off", ["You left between two cows. They tried to come along."]]
+     }
+    },
+    "sieg": {
+     "rob": ["Everything in writing", "{gold} gold and the delivery book. Every pig, every goat, every pound. He is a crook, but a tidy one."],
+     "kill": ["Nobody left to count", "{gold} gold and the delivery book. The last entry is only half finished. When Gorb hears about it, he puts down the knife and picks up the axe."]
+    },
+    "verloren": ["They still have the book", "They have moved the book and the cows. You know where to look now. You can try again."]
+   },
+   "sow": {
+    "titel": "Who carries the pig?",
+    "satz": "Duchess has won three ribbons and sleeps on straw that is changed daily. She is the only one in the whole business who is safe. This calls for light fingers and a strong back. The lightest fingers are at the top.",
+    "los": "Send him, with an apple",
+    "titel2": "Duchess",
+    "danach": [
+     "{name} offered her an apple. She took the apple, the bag and part of a sleeve, and then she came along.",
+     "You left a note on the straw: “We have the pig. Come alone.” Gorb has not opened the shop today. That has never happened before."
+    ]
+   },
+   "brisket": {
+    "titel": "Master Brisket",
+    "satz": "The Guild's oldest master. He has a hand like a shovel and an opinion about every part of the cow. Beat him now, and there is one man less at the end.",
+    "gegner": "Brisket and his apprentice",
+    "los": "Ask for a thick slice",
+    "wahl": {
+     "rob": ["Rob him", "{gold} gold. He lives, and stays at home."],
+     "kill": ["Kill him", "{gold} gold. Gorb gets furious. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "Master Brisket",
+     "laedt": "Somebody is hitting something flat. He does not stop when you come in …",
+     "gegner": {"wachen": "The Guild", "alle": "The rest"},
+     "rueckfrage": "Home, everyone. Brisket goes back to work. This way in is closed.",
+     "aus": {
+      "sieg": ["Well done", ["Brisket lies down slowly, the way a barn does. His apprentice asks if he can have the rest of the day off."]],
+      "verloren": ["Flattened", ["Brisket wipes his hands and says you were a bit tough. He means it as advice."]],
+      "rueckzug": ["Called off", ["You left before he asked how you wanted it cut."]]
+     }
+    },
+    "sieg": {
+     "rob": ["One master less", "{gold} gold from under the chopping block. Brisket says he had been thinking about retirement. Since about a minute ago."],
+     "kill": ["One master less", "{gold} gold from under the chopping block. The Guild lowers its flag. It has a ham on it, so it is hard to be solemn."]
+    },
+    "verloren": ["Brisket holds the fort", "Your men are home and tender. Brisket will be standing next to Gorb."]
+   },
+   "tripe": {
+    "titel": "Master Tripe",
+    "satz": "Thin as a string, and nobody has ever seen him eat. He does the inside work. The others don't like to sit next to him at the Guild dinner.",
+    "gegner": "Tripe and his apprentice",
+    "los": "Hold your breath",
+    "wahl": {
+     "rob": ["Rob him", "{gold} gold. He lives, and stays at home."],
+     "kill": ["Kill him", "{gold} gold. Gorb gets furious. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "Master Tripe",
+     "laedt": "The smell got here first …",
+     "gegner": {"wachen": "The Guild", "alle": "The rest"},
+     "rueckfrage": "Home, everyone. Tripe waves with something. This way in is closed.",
+     "aus": {
+      "sieg": ["Cleaned out", ["Tripe folds up very small. His apprentice opens a window. Everybody thanks him."]],
+      "verloren": ["Hard to stomach", ["Your men are carried out. Two of them had stopped fighting earlier, to be sick."]],
+      "rueckzug": ["Called off", ["You left for some fresh air and simply kept going."]]
+     }
+    },
+    "sieg": {
+     "rob": ["One master less", "{gold} gold in a bucket. You did not look into the other buckets."],
+     "kill": ["One master less", "{gold} gold in a bucket. Nobody came to his funeral. They sent soup."]
+    },
+    "verloren": ["Tripe has the guts", "He will be standing next to Gorb. At least you will notice him early."]
+   },
+   "mince": {
+    "titel": "Master Mince",
+    "satz": "Short, wide and fast. Whatever the other two leave over goes to him, and he has never sent anything back. He hums while he works.",
+    "gegner": "Mince and his apprentice",
+    "los": "Stop the handle",
+    "wahl": {
+     "rob": ["Rob him", "{gold} gold. He lives, and stays at home."],
+     "kill": ["Kill him", "{gold} gold. Gorb gets furious. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "Master Mince",
+     "laedt": "A handle is turning, and somebody is humming along …",
+     "gegner": {"wachen": "The Guild", "alle": "The rest"},
+     "rueckfrage": "Home, everyone, in one piece. Mince looks disappointed. This way in is closed.",
+     "aus": {
+      "sieg": ["The handle stops", ["Mince sits on the floor and hums the last bit. His apprentice claps, out of habit."]],
+      "verloren": ["In small steps", ["Your men are carried out one after another. Mince had offered to make it easier to carry them."]],
+      "rueckzug": ["Called off", ["You left in good order and with all your fingers. He counted them, too."]]
+     }
+    },
+    "sieg": {
+     "rob": ["One master less", "{gold} gold. It was at the bottom of the machine, and so was a button. You kept the gold."],
+     "kill": ["One master less", "{gold} gold. The humming has stopped. The neighbours have already noticed, and are pleased."]
+    },
+    "verloren": ["Mince keeps humming", "He will be standing next to Gorb. You can now hum it yourself."]
+   }
+  },
+  "kampf": {
+   "titel": {"cellar": "He is still in there", "cellarMatt": "He is still in there", "cellarLeer": "The right cellar", "storm": "No time to read", "stormMatt": "No time to read", "stormLeer": "No time to read", "duchess": "He wants his pig back", "guild4": "The whole Guild", "guild3": "Two masters left", "guild2": "One master left", "guild1": "What is left of the Guild"},
+   "satz": {
+    "cellar": "Gorb heard you at the cellar door and came up to serve you himself. {name} stands in the middle of them, tied up. Reach him, and he fights with you. He cannot die here.",
+    "cellarMatt": "Gorb heard you at the cellar door and came up to serve you himself. {name} is in the back room, too weak to stand. He is shouting advice. Win, and he comes home.",
+    "cellarLeer": "Gorb heard you at the cellar door and came up to serve you himself. He has put on a fresh apron. It is not fresh.",
+    "storm": "You kicked in four doors, and this was the fourth. {name} stands in the middle of them, tied up. Reach him, and he fights with you. He cannot die, and he gets out however it ends.",
+    "stormMatt": "You kicked in four doors, and this was the fourth. {name} is in the back room, too weak to stand. He gets out, however it ends.",
+    "stormLeer": "You kicked in four doors, and this was the fourth. Gorb asks if you have an appointment.",
+    "duchess": "He has come alone, on foot, with a clean collar. Duchess stands next to you and is chewing something. Decide now what happens to her when he loses.",
+    "guild4": "Gorb, Brisket, Tripe, Mince and a boy who holds the string. They have closed four shops for you. The town is going hungry today.",
+    "guild3": "Two masters are standing next to Gorb, and an apprentice. There is a gap in the row. They keep looking at it.",
+    "guild2": "One master is left, and one apprentice. Gorb calls it a small family business.",
+    "guild1": "Gorb and an apprentice who was only hired on Monday. The other aprons are hanging on their hooks."
+   },
+   "fort": {
+    "duchess": "{name} is sitting on the cart behind him, alive. He goes home with you, however it ends.",
+    "guild4": "{name} is still in the cellar, alive. He gets out, however this ends.",
+    "guild3": "{name} is still in the cellar, alive. He gets out, however this ends.",
+    "guild2": "{name} is still in the cellar, alive. He gets out, however this ends.",
+    "guild1": "{name} is still in the cellar, alive. He gets out, however this ends."
+   },
+   "gegner": {"cellar": "Gorb and three apprentices", "cellarPlus": "Gorb and four apprentices", "storm": "Gorb and four apprentices", "duchess": "Gorb", "guild4": "Gorb, three masters, an apprentice", "guild3": "Gorb, two masters, an apprentice", "guild2": "Gorb, one master, an apprentice", "guild1": "Gorb and an apprentice"},
+   "hinweis": {
+    "wild": "Gorb is furious. He hits 15% harder and guards 25% worse.",
+    "gewarnt": "You raided the wrong cellar first. He was warned: one more man.",
+    "beides": "He was warned: one more man. And he is furious: he hits 15% harder and guards 25% worse."
+   },
+   "wahl": {
+    "keep": ["Keep Duchess", "She moves in behind the kitchen and eats the scraps. 2 gold a day."],
+    "back": ["Give her back", "{gold} gold from Gorb, and he stops crying."]
+   },
+   "worte": {
+    "laedt": "Somebody is wiping a table. He takes his time. He wants it to be nice …",
+    "rueckfrage": "Home, everyone who can walk. It counts as a defeat. Gorb wraps up the rest.",
+    "aus": {
+     "sieg": ["Closed until further notice", ["Gorb lies on his back and looks at the sky. “Nine pounds,” he says. He means your last blow.", "The shop is shut. A queue has formed anyway. Nobody has told them why."]],
+     "verloren": ["Next, please", ["Gorb wipes the axe on the apron. It makes neither of them any cleaner.", "Your men are carried home. Somebody has tied a string round each of them. With a loop, for hanging."]],
+     "rueckzug": ["Called off", ["You left the shop without buying anything. Gorb says that is the worst kind of customer."]]
+    }
+   }
+  }
+ }
+}
