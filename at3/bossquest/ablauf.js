@@ -23,6 +23,8 @@
 // TEXTE gang: {schritt:{<id>:{titel, satz, gegner, los, wahl:{<id>:[Name, Zeile]}, worte (geht an den Kampf), sieg, verloren:[Titel, Satz] oder je Wahl, danach:[Sätze], titel2, schon, schonlos}},
 //   satzErsatz statt satz, wenn der Kampfort nicht der geplante ist. ACHTUNG: Kein Ort kommt zweimal, beim zweiten Anlauf kämpft man woanders: feste Ortsnamen gehören nicht in die Texte.
 //   kampf:{titel, satz, gegner, hinweis:{<text>:…}, worte}, arzt:{titel, eins, viele, ja:[Name, Zeile], nein:[Name, Zeile]}}. Allgemeines steht in sprache/bossablauf-en.json.
+//  Seit BO15: Rätselschritt mit form.siegel:[pid] = diese dürfen nicht hingehen (Zeile gang.raetsel.siegel) · gang.gift:{gift, frei, matt:[Titel, Satz], tag, geheilt} = was der falsche Becher (zugabe.fall) und danach jede Zutat bewirkt hat ({name}, {zeit}, {hp}).
+//   Läuft eine Uhr (daten.uhr), steht die Frist des Vergifteten auch über jeder Aufstellung, und er selbst kann nicht gewählt werden (uhr.liegt).
 // Wer ein Kampffenster zumacht, bevor er fertig ist, bekommt das Ergebnis trotzdem: Zumachen ist kein Ausweg (Rückzug im Kampf schon). Solange hier etwas offen ist, steht die Weltuhr.
 // Zähne: Fehlen einem Mann welche (1.0-Feld g.teeth), steht es auf der Gladiatorkarte (Seite Body).
 // Kosten: geschlossen nichts; offen nichts je Bild, Gesichter als Standbilder nacheinander, der Hund einmal in einem kurzen eigenen Hintergrundkern. Nichts im Spielstand. Notausschalter ?bo10=0, ?bo=0.
@@ -84,7 +86,7 @@ function kader(){var GL=O.glad(),L=[],k,p;return O.skript('fremdarena.js','AT3FR
 function person(id){var X=S;return X.dat[id]?Promise.resolve(X.dat[id]):O.kern().glaDaten({person:id}).then(function(r){if(r&&r.g)X.dat[id]=r;return r&&r.g?r:null})}
 // Aufstellung → {kader:[{pid, g, her, geb}], sehen, wahl}. o = {titel, satz, gegner, los, max, wahl, warnung, basis, einfach (nur wählen, kein Kampf)}
 function aufstellung(d,o){var X=S,C=null,L=[],wahl=o.wahl?o.wahl[0]:null;X.sel=[];
- return Promise.all([kader(),O.skript('kampfchance.js','AT3CHANCE').then(function(){C=root.AT3CHANCE},function(){})]).then(function(r){if(S!==X)throw zurueckFehler();L=r[0];if(o.rang)L.forEach(function(m){if(o.rang.indexOf(m.id)>=0&&m.grund===t('grund.arbeit'))m.grund=''});if(o.ohne)L.forEach(function(m){if(o.ohne.indexOf(m.id)>=0)m.grund=o.ohneText||t('grund.arbeit')});      // angestellte Taschendiebe sind „busy“, genau dafür
+ return Promise.all([kader(),O.skript('kampfchance.js','AT3CHANCE').then(function(){C=root.AT3CHANCE},function(){})]).then(function(r){if(S!==X)throw zurueckFehler();L=r[0];if(o.rang)L.forEach(function(m){if(o.rang.indexOf(m.id)>=0&&m.grund===t('grund.arbeit'))m.grund=''});if(o.ohne)L.forEach(function(m){if(o.ohne.indexOf(m.id)>=0)m.grund=o.ohneText||t('grund.arbeit')});if(d.uhr&&d.gefahr)L.forEach(function(m){if(m.id===d.gefahr.pid)m.grund=(SB.eigen(d).uhr||{}).liegt||t('grund.ruht')});      // angestellte Taschendiebe sind „busy“, genau dafür
  return Promise.all(L.filter(function(m){return !m.grund}).slice(0,60).map(function(m){return person(m.id).then(function(p){m.g=p&&p.g;m.st=0;
    var u=(O.glad().per[m.id]||{}).u||0;m.u=u;if(m.g&&C&&C.staerke&&!C.schaetze([{g:m.g,id:m.id,u:u}],2).unbekannt)m.st=C.staerke(m.g)})}))}).then(function(){if(S!==X)throw zurueckFehler();
   if(o.nur)L.forEach(function(m){m.grund=o.nur.indexOf(m.id)<0?m.grund||t((d.schutz&&d.schutz.leute||[]).indexOf(m.id)>=0?'grund.siegel':'grund.nicht'):o.einfach?m.grund:''});
@@ -95,6 +97,7 @@ function aufstellung(d,o){var X=S,C=null,L=[],wahl=o.wahl?o.wahl[0]:null;X.sel=[
    function mal(){var B=seite(),r=el('div','rolle'),g=el('div','leute'),M=gewaehlt(),c=!o.einfach&&chance(C,M.map(function(m){return{g:m.g,id:m.id,u:m.u}}),o.basis,o.max),duo,fuss=el('div','fuss');
     dazu(B,kopf(o.titel,function(){if(o.halt)return ja(null);nein(zurueckFehler());zumBuch()}),o.szene?_.kontaktBild(o.szene):buehne(d,o.wo));if(o.satz)r.appendChild(el('p','satzk',o.satz));
     if(o.gegner){duo=dazu(el('div','duo'),dazu(el('div'),el('small','',t('gegen')),el('b','',o.gegner)));if(c){var s=el('div','sk'),i;if(c.skulls)for(i=1;i<=5;i++){var q=_.bildchen('schaedel');if(i>c.skulls)q.className='blass';s.appendChild(q)}duo.appendChild(dazu(el('div','ch'),el('small','',t('chance')),el('b','',c.wort),s));duo.dataset.p=c.sieg==null?'':c.sieg.toFixed(3)}r.appendChild(duo)}
+    if(d.uhr&&d.gefahr)r.appendChild(el('p','warnz uhrz',giftSatz('{titel}: {rest}',d)));
     if(o.warnung)r.appendChild(el('p','warnz',o.warnung));
     if(o.wahl){var e=el('div','entw');o.wahl.forEach(function(w){var x=o.wahltext[w.id],b=klick(dazu(el('button'),el('b','',x[0]),el('span','',f1(x[1],{gold:w.gold,name:o.name}))),function(){wahl=w;mal()});b.dataset.wahl=w.id;b.setAttribute('aria-pressed',String(w===wahl));e.appendChild(b)});r.appendChild(e)}
     r.appendChild(dazu(el('div','zaehl'),el('span','',o.max===1?t('waehle1'):t('waehle',{n:o.max})),el('span','',o.max===1?'':t('gewaehlt',{n:M.length,max:o.max}))));if(!frei.length)r.appendChild(el('p','satzk',t('leer')));
@@ -130,30 +133,33 @@ function lib(f){return O.skript('bosskampf.js','AT3BOSSKAMPF').then(function(){r
 function fechte(A,a,sehen){var X=S;function nur(){warten(t('rechnet'));return A.nur(a,O.v)}if(!sehen)return nur();if(X.F)X.F.hidden=true;return A.oeffne(a,{v:O.v}).catch(function(e){if(/^(closed|abgebrochen)$/.test(e&&e.message))return nur();throw e}).then(function(e){if(X.F)X.F.hidden=false;return e})}
 // Befehl schicken, auf die Antwort des Weltkerns warten → neue Meldung. Die Uhr steht dabei; Befehle nimmt der Kern auch dann an
 function schicke(art,w){var n=_.meldung()&&_.meldung().meld?_.meldung().meld.n:0,q=_.meldung().q;w=Object.assign({q:q},w);O.kern().befehl(art,w);return new Promise(function(ja,nein){var i=0,u=root.setInterval(function(){var d=O.kern().zustand.bossquest,m=d&&d.meld;if(m&&m.n>n){root.clearInterval(u);return m.ok?ja(d):nein(new Error('refused '+m.grund))}if(++i>300){root.clearInterval(u);nein(new Error('no answer'))}},50)})}
+// BO15: Sätze zum Vergifteten mit Name und Restzeit
+function giftSatz(s,d,n){var g=d.gefahr,U=SB.eigen(d).uhr||{},w={name:n||(g?rufname(g.name):''),zeit:g?SB.dauer(Math.max(1,g.bis-tick())):'',hp:(d.zugabe||{}).hp};w.titel=f1(U.titel,w);w.rest=f1(U.rest,w);return f1(s,w)}
+function aufschub(vor,n){var X=G(n).gift;return vor.uhr&&vor.gefahr&&X?giftSatz(n.gefahr?X.tag:X.geheilt,n,rufname(vor.gefahr.name)):''}
 function welt(){var G=O.glad();return G&&G.wseed||0}
 function eigene(id){return S.dat[id]||null}
 
 // ── Schritt im Buch ──
 function schritt(d,w,s){var x=(G(d).schritt||{})[s.id]||{},f=s.form;if(!f)throw new Error('no form '+s.id);if(f.warten)return meldung(x.warten||['',t('fehler')],{szene:'night'}).then(zumBuch);
  if(f.art==='warte')return meldung(x.warte,{szene:'night'}).then(zumBuch);
- if(f.art==='tat'){if(f.schon)return meldung([x.titel2||x.titel,x.schon],{szene:f.szene||'night',kopf:x.titel2||x.titel,knopf:x.schonlos||t('weiter')}).then(function(){return schicke('bqTat',{tat:s.id,daten:{ok:1}})}).then(zumBuch);
+ if(f.art==='tat'){if(f.schon)return meldung([x.titel2||x.titel,x.schon],{szene:f.szene||'night',kopf:x.titel2||x.titel,knopf:x.schonlos||t('weiter')}).then(function(){return schicke('bqTat',{tat:s.id,daten:{ok:1}})}).then(function(n){var a=aufschub(d,n);return a?meldung([x.titel2||x.titel,a]):null}).then(zumBuch);
   return aufstellung(d,{titel:x.titel,satz:x.satz,los:x.los,max:1,einfach:1,rang:f.rang,nur:f.nur,szene:f.szene||'night'}).then(function(r){var p=r.kader[0],n=rufname(p.g.name);return schicke('bqTat',{tat:s.id,daten:{ok:1,pid:p.pid}}).then(function(){return meldung([x.titel2||x.titel].concat(x.danach.map(function(z){return f1(z,{name:n})})),{szene:f.szene||'night',kopf:x.titel2||x.titel})})}).then(zumBuch)}
  return lib(f).then(function(A){var BK=root.AT3BOSSKAMPF;
   if(f.art==='hunde')return hundWahl(d,s,x).then(function(r){warten(t('laedt'));return A.auftrag({id:'bq:'+d.q+':'+s.id,form:{art:'hunde',sie:f.sie},tiere:{hunde:r.hunde},platz:BK.platz(s.ort,{uhr:tick()}),worte:x.worte}).then(function(a){return fechte(A,a,r.sehen)}).then(function(e){
     return schicke('bqTat',{tat:s.id,ort:s.ort.id,daten:A.tat(e)}).then(function(){return meldung(e.sieger===0?x.sieg:x.verloren)})})}).then(zumBuch);
   return aufstellung(d,{titel:x.titel,satz:x.satz,gegner:x.gegner,los:x.los,max:f.wir.max,wahl:f.wahl,wahltext:x.wahl,basis:f.basis,wo:_.ortName(s.ort)}).then(function(r){warten(t('laedt'));f.schutz=(d.schutz&&d.schutz.leute||[]).slice();
    return A.auftrag({id:'bq:'+d.q+':'+s.id+':'+s.ort.id,form:f,kader:r.kader,per:eigene,platz:BK.platz(s.ort,{uhr:f.uhr||tick(),strasse:f.strasse}),welt:welt(),worte:x.worte}).then(function(a){if(r.wahl&&!r.wahl.hart)a.boss.schonen=a.boss.schonen.concat(a.spec.red.map(function(u){return u.key}));return fechte(A,a,r.sehen).then(function(e){
-     var b=A.befehl(a,e,{q:d.q,k:1}),ok=e.sieger===0?1:0,wt=r.wahl?{wahl:r.wahl.id}:{};if(ok&&r.wahl&&r.wahl.hart)wt.hart=1;return schicke('bqTat',{tat:s.id,ort:s.ort.id,daten:Object.assign({ok:ok},wt),kampf:{sieger:b.sieger,einheiten:b.einheiten,wk:b.wk}}).then(function(){
-      var T=ok?r.wahl&&!Array.isArray(x.sieg)?x.sieg[r.wahl.id]:x.sieg:x.verloren;return meldung([T[0],f1(T[1],{gold:r.wahl&&r.wahl.gold})])})})})}).then(zumBuch)})}
+     var b=A.befehl(a,e,{q:d.q,k:1}),ok=e.sieger===0?1:0,wt=r.wahl?{wahl:r.wahl.id}:{};if(ok&&r.wahl&&r.wahl.hart)wt.hart=1;return schicke('bqTat',{tat:s.id,ort:s.ort.id,daten:Object.assign({ok:ok},wt),kampf:{sieger:b.sieger,einheiten:b.einheiten,wk:b.wk}}).then(function(n){
+      var T=ok?r.wahl&&!Array.isArray(x.sieg)?x.sieg[r.wahl.id]:x.sieg:x.verloren;return meldung([T[0],f1(T[1],{gold:r.wahl&&r.wahl.gold}),ok?aufschub(d,n):''])})})})}).then(zumBuch)})}
 
 // ── Rätsel (BO11) ──
 var KOPF={bettler:function(){return O.skript('bossquest/bettler-tor.js','L4BETTLER').then(function(){return root.L4BETTLER?function(id){return root.L4BETTLER.kopf(id)}:null},function(){return null})}};
 function raetsel(d,s){var g=G(d).raetsel||{},R=d.rstand||{},X=S;
  if(R.offen)return falsch(d,g,R.offen);if(R.morgen)return meldung(g.morgen||['',t('fehler')]).then(zumBuch);if(!d.raetsel)throw new Error('no puzzle');
- return hilfe(d).then(function(n){d=n;return g.titel?aufstellung(d,{titel:g.titel,satz:d.kontakt&&d.kontakt.molar&&g.satzMolar||g.satz,los:g.los,max:1,einfach:1,szene:'knock'}).then(function(r){return r.kader[0]}):null}).then(function(m){warten(t('laedt'));
+ return hilfe(d).then(function(n){d=n;return g.titel?aufstellung(d,{titel:g.titel,satz:d.kontakt&&d.kontakt.molar&&g.satzMolar||g.satz,los:g.los,max:1,einfach:1,szene:'knock',ohne:s.form&&s.form.siegel,ohneText:g.siegel}).then(function(r){return r.kader[0]}):null}).then(function(m){warten(t('laedt'));
   return O.skript('ludus/raetsel-tafel.js','L4RAETSEL').then(function(){return KOPF[d.raetsel.art]?KOPF[d.raetsel.art]():null}).then(function(bild){if(S!==X)throw zurueckFehler();if(X.F)X.F.hidden=true;
    return root.L4RAETSEL.zeige({raetsel:d.raetsel,bild:bild,pruefe:function(a){var w={antwort:a};if(m)w.pid=m.pid;return schicke('bqRaetsel',w).then(function(){return true},function(e){if(/^refused wrong$/.test(e.message))return false;throw e})}})})
-  .then(function(e){if(X.F)X.F.hidden=false;if(!e)return zumBuch();if(e.richtig)return(g.sieg?meldung(g.sieg):Promise.resolve()).then(zumBuch);var o=_.meldung().rstand;return o&&o.offen?falsch(_.meldung(),g,o.offen):zumBuch()})})}
+  .then(function(e){if(X.F)X.F.hidden=false;if(!e)return zumBuch();if(e.richtig)return(g.sieg?meldung(g.sieg):Promise.resolve()).then(zumBuch);var N=_.meldung(),o=N.rstand,q=(N.zugabe||{}).fall,Y=G(d).gift;if(o&&o.offen)return falsch(N,g,o.offen);if(m&&q&&Y&&Y[q])return meldung(Y[q].map(function(s){return giftSatz(s,N,rufname(m.g.name))})).then(zumBuch);return zumBuch()})})}
 // Crispins Bettler bieten ihren einen Hinweis an; „Keep it“ hebt ihn auf → Meldung, mit der es weitergeht
 function hilfe(d){if(!(d.faden&&d.faden.bettler)||d.rstand&&d.rstand.hilfe)return Promise.resolve(d);return frageKarte(d,t('rags.titel'),t('rags.satz'),[['ja',t('rags.ja'),t('rags.ja.text')],['nein',t('rags.nein'),t('rags.nein.text')]],'knock').then(function(w){return w==='ja'?schicke('bqHilfe',{}):d})}
 // Falsch geraten: Was wird aus dem Mann? Zurück = später, die Frage bleibt offen

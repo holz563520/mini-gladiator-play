@@ -183,7 +183,8 @@ KA.zurueckschreiben=function(buch,auftrag,ergebnis,kaempfer){
  if(ergebnis.auftrag!==auftrag.id)throw new Error('Ergebnis gehört zu einem anderen Auftrag');
  buch.erledigt=buch.erledigt||{};
  if(buch.erledigt[auftrag.id])return false;
- var o=auftrag.ch,C=o?CHR():null,T={};if(C)(o.w||[]).forEach(function(e){T[e.key]=e.taten;});
+ var o=auftrag.ch,C=o?CHR():null,T={};if(o&&o.z&&o.z.bq&&o.z.bq.faden&&o.z.bq.faden.gegengift){var BQ=G.AT3BOSSQUEST||(typeof module!=='undefined'&&module.exports?require('./bossquest.js'):null);if(BQ)try{BQ.gegengift(o.z,ergebnis.einheiten,kaempfer)}catch(e){if(G.console)G.console.warn('BO15',e)}}      // BO15: Nellas Gegengift, genau einmal
+ if(C)(o.w||[]).forEach(function(e){T[e.key]=e.taten;});
  ergebnis.einheiten.forEach(function(e){var k=kaempfer[e.key];if(!k||!e.g)return;var alt=k.g;
   k.g=JSON.parse(JSON.stringify(e.g));
   if(C)C.buchen(k.g,alt,T[e.key],{tag:o.tag,kampf:o.kampf,skulls:o.skulls,id:auftrag.id,sieg:typeof o.sieg==='function'?o.sieg(e.key):o.sieg});

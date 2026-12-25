@@ -1,0 +1,13 @@
+{"format": 1, "hinweis": "BO15 Nella the Poisoner (bossquest/giftmischerin.js). Alle Zahlen sind Vorschlaege (Regel 11), gemessen mit tools/bo15-messen.cjs. frist = Tage ab offener Seite. gift = Tage bis zum Tod, je Zutat einer mehr. zehrt = hoechste Gesundheit, wenn noch mehr als 2, 1, 0 Tage und wenn nichts mehr bleibt. matt = Gesundheit nach dem zweiten falschen Becher (hoechstens ein Mann je Boss ist in Gefahr). nella = Grundwert je Kampf. schwestern = Rue, Tansy, Wormwood im geraden Kampf, stufe und basis je Kampf. ueberfall = je Schwester ein eigener Angriff. gold: rob und kill je Schwester, kochbuch = Zugabe des geraden Wegs, gegengift = beim Medicus. rechnung = Grundwert eines gleich grossen Arena-Trupps, der gleich schwer waere (Wort zur Siegchance).",
+ "frist": 8, "gift": 3, "zehrt": [80, 55, 30, 10], "matt": 45,
+ "nella": {"drink": 78, "sisters": 55, "sistersHart": 50, "straight": 64, "straightMatt": 58, "straight2": 37, "straight1": 84, "straight0": 59},
+ "schwestern": {"stufe": {"straight": 3, "straightMatt": 2, "straight2": 2, "straight1": 3}, "basis": {"straight": 46, "straightMatt": 36, "straight2": 36, "straight1": 44}, "namen": ["Rue", "Tansy", "Wormwood"], "waffen": ["dagger", "short", "club"], "figuren": [
+  {"sex": "female", "age": 44, "height": 168, "weight": 58, "muscle": 46, "fat": 16, "appearance": {"skin": "#c98f74", "shade": "#97654e", "hair": "#8a3a22", "style": 3, "beard": 0, "cloth": "#8a7a2a"}},
+  {"sex": "female", "age": 41, "height": 161, "weight": 60, "muscle": 46, "fat": 20, "appearance": {"skin": "#d8ab8e", "shade": "#a67d62", "hair": "#c8a24a", "style": 3, "beard": 0, "cloth": "#4a6a5a"}},
+  {"sex": "female", "age": 50, "height": 171, "weight": 63, "muscle": 48, "fat": 17, "appearance": {"skin": "#b98468", "shade": "#875b45", "hair": "#2e2a2a", "style": 3, "beard": 0, "cloth": "#5a2a4a"}}]},
+ "ueberfall": {
+  "rue": {"ort": "sulphur-pit", "trupp": 2, "namen": ["Rue", "Smelly Gus"], "waffen": ["dagger", "club"], "stufe": 3},
+  "tansy": {"ort": "reed-cutter", "trupp": 2, "namen": ["Tansy", "Basket Bert"], "waffen": ["short", "spear"], "stufe": 3},
+  "wormwood": {"ort": "vineyard", "trupp": 3, "namen": ["Wormwood", "First Husband", "Second Husband"], "waffen": ["club", "short", "dagger"], "stufe": 3}},
+ "gold": {"rob": 30, "kill": 70, "kochbuch": 150, "gegengift": 150},
+ "rechnung": {"rue": 37, "tansy": 39, "wormwood": 33, "drink": 46, "sisters": 48, "sistersHart": 48, "straight": 47, "straightMatt": 42, "straight2": 49, "straight1": 44, "straight0": 51}}

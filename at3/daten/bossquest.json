@@ -5,7 +5,7 @@
   {"id": "wirtin", "name": "Berta the Innkeeper", "basis": 33, "ziel": [75, 52], "gold": 40, "da": 1},
   {"id": "nirgendritter", "name": "Sir Pell of Nowhere", "basis": 36, "ziel": [72, 50], "gold": 0, "da": 1},
   {"id": "rattenfaenger", "name": "Wim the Ratcatcher", "basis": 39, "ziel": [72, 48], "gold": 80, "da": 1},
-  {"id": "giftmischerin", "name": "Nella the Poisoner", "basis": 42, "ziel": [70, 45], "gold": 150, "da": 0},
+  {"id": "giftmischerin", "name": "Nella the Poisoner", "basis": 42, "ziel": [70, 45], "gold": 150, "da": 1},
   {"id": "haken", "name": "Corvo Hook-Hand", "basis": 44, "ziel": [70, 45], "gold": 300, "da": 1},
   {"id": "saujaeger", "name": "Harl the Boar Hunter", "basis": 47, "ziel": [68, 42], "gold": 200, "da": 1},
   {"id": "schlachter", "name": "Gorb the Butcher", "basis": 51, "ziel": [66, 40], "gold": 200, "da": 0},

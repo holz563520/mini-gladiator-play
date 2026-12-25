@@ -140,6 +140,7 @@
  "bericht.kontakt": "Someone was at the gate and will be back.",
  "bericht.offen": "{name} is still waiting: {zeit} left.",
  "bericht.gefahr": "{opfer} is in danger: {zeit} left.",
+ "bericht.gegengift": "{name} was as good as dead. Nella's Antidote was not. The bottle is empty, and he will not stop talking.",
  "bericht.auf": "Open the Debt Book",
  "affe.titel": "Pickles",
  "affe.her": ["Pickles stole a purse from a priest and put it in your boot. {gold} gold.", "Pickles came home with a hat. There were {gold} gold in it. And a note that said “thief”.", "Pickles stole {gold} gold from a banker. The banker said it was the going rate.", "A gold tooth on your pillow. The dentist gave you {gold} gold for it and asked no questions.", "Pickles stole a wedding ring, twice. {gold} gold. The wedding is off."],

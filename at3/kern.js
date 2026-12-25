@@ -253,7 +253,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
   else if(WEG_ARTEN[b.art])WEG().befehl(z,b.art,b.wert,b.nr);
-  else if(WAR_ARTEN[b.art]){var hw=b.art==='glaHeil'&&z.tr&&ATR()?ATR().heilung(z,b.wert):b.wert;if(b.art==='glaHeil'&&z.bq&&z.bq.r&&z.bq.r.tu&&BQU())hw=BQU().heilung(z,hw);/* BO13 */WAR().befehl(z,b.art,hw);if(z.ges)GES().merk(z,b.art,b.wert)}
+  else if(WAR_ARTEN[b.art]){var hw=b.art==='glaHeil'&&z.tr&&ATR()?ATR().heilung(z,b.wert):b.wert;if(b.art==='glaHeil'&&z.bq&&z.bq.r&&(z.bq.r.tu||z.bq.r.gef)&&BQU())hw=BQU().heilung(z,hw);/* BO13, BO15 */WAR().befehl(z,b.art,hw);if(z.ges)GES().merk(z,b.art,b.wert)}
   else if(EIN_ARTEN[b.art])EIN().befehl(z,b.art,b.wert);      // N17b
   else if(PRK_ARTEN[b.art]){if(z.bau)PRK().befehl(z,b.art,b.wert)}      // N18a: nur mit Kasse (z.bau)
   else if(HEB_ARTEN[b.art]){if(!z.bau&&BAU())z.bau=BAU().neu();HEB().befehl(z,b.art,b.wert,b.nr)}      // N16a

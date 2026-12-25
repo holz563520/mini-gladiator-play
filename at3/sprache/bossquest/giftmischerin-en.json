@@ -1,0 +1,296 @@
+{
+ "_info": "BO15 Nella the Poisoner, nach dem Muster zahnlos-en.json. Nella ist muetterlich, sagt poppet und bietet jedem etwas zu trinken an. Hoechstens zwei Witze je Auftritt, Frist und Gefahr stehen immer klar da. allgemein = allgemeine Saetze aus schuldenbuch-en.json in weiblicher Form. post.tot = Brief, wenn der Vergiftete gestorben ist. uhr = Schild im Ludus (bossquest/gift-uhr.js). besitz = Zeile auf der Seite der besiegten Nella, solange das Gegengift voll ist und danach. gang.gift = was nach dem falschen Becher und nach einer Zutat gesagt wird. Platzhalter: {name}, {wer}, {tage}, {gold}, {zeit}. Vorschlaege (Regel 11).",
+ "allgemein": {
+  "frist": "left to answer her",
+  "tafel.offen": "{name} wants her answer. {zeit} left.",
+  "eilig": "{name} has already laid the table. One place has no spoon.",
+  "folge.zu": "She can wait",
+  "zettel": "On the back of the recipe",
+  "grund.wrong": "Wrong goblet. Dinner is over.",
+  "folge.opfer.tot": "{name} is dead. Nella sent a casserole."
+ },
+ "kontakt": "A very polite invitation, with pressed flowers. The messenger touched the flowers. He is still scratching.",
+ "kontaktWieder": "Someone is knocking with an elbow. Her hands are full of soup.",
+ "brief": {
+  "titel": "An invitation",
+  "von": "On good paper, with pressed flowers. Do not touch the flowers.",
+  "zeilen": [
+   "Dear Lanista, do come to dinner.",
+   "Four goblets, one of them safe. One of your men may choose. I find it breaks the ice.",
+   "I have bought a tenth of your debt, so we are practically family. I used to have a great deal of family.",
+   "It would be rude to refuse, and I take rudeness personally."
+  ],
+  "gruss": "Warmly,",
+  "name": "Nella",
+  "ps": "P.S. If the rash turns green, that is only the glue.",
+  "knopf": "Wash your hands",
+  "nochmal": "Read her invitation again",
+  "siegel": "blume"
+ },
+ "auftritt": [
+  "There you are, poppet. You look thin. Never mind, that can be arranged in both directions.",
+  "I own a tenth of you. One thousand. You can win it back over dinner, if one of yours picks the right goblet.",
+  "If he picks the wrong one, he has three days. I am strict about bedtimes.",
+  "You have {tage} to answer. My sisters say hello. They have never agreed on anything else."
+ ],
+ "wieder": [
+  "Me again, poppet. I have washed up. Most of it came off.",
+  "Same table, same four goblets. You have {tage}.",
+  "And do sit up straight this time. It goes down faster."
+ ],
+ "warnung": ["Wrong goblet:", "3 days left", "Never your best"],
+ "warnungWeg": "drink",
+ "gefahr": "{name} is poisoned. He dies",
+ "letzte": {
+  "frueh": ["{name} is poisoned", "He gets weaker every day. Each sister you visit buys him one more day, and all three ingredients cure him. So does the fight with Nella, whoever wins it."],
+  "jetzt": ["{name} is out of time", "He has asked for a priest and a biscuit. The world has stopped for this. Whatever you do now is final."],
+  "lass": "Hold {name}'s hand and do nothing",
+  "sicher": "Yes. Let him go."
+ },
+ "rettung": {
+  "yield": ["Say she has won", "No gold. She brings him a spoonful herself and leaves for 3 days. He lives."],
+  "antidote": ["Antidote from the Medicus", "He lives. The Medicus calls the price a coincidence."]
+ },
+ "post": {
+  "tot": {
+   "titel": "With sympathy",
+   "von": "A black-edged card. It comes with a casserole.",
+   "zeilen": [
+    "I was so sorry to hear about {wer}. I heard it on Tuesday, when I poured it.",
+    "He was a polite boy. He said it tasted of almonds. The others never notice the almonds.",
+    "I will not take another of yours. One from each house, that has always been my rule. It keeps the neighbours talking to me."
+   ],
+   "gruss": "Thinking of you,",
+   "name": "Nella",
+   "ps": "P.S. The casserole is perfectly safe. The dish is not.",
+   "knopf": "Bury the casserole",
+   "siegel": "blume"
+  },
+  "bett": {
+   "titel": "Get well soon",
+   "von": "A card with a hand-painted liver on it.",
+   "zeilen": [
+    "Your seal worked, poppet. {wer} is not dead. He only wishes he were, quite loudly, into a bucket.",
+    "Ten days in bed. No wine, no meat, and nobody is to describe food to him.",
+    "I am not offended. I have made a note about the dose."
+   ],
+   "gruss": "Get well soon,",
+   "name": "Nella",
+   "ps": "P.S. Keep the bucket.",
+   "knopf": "Open a window",
+   "siegel": "blume"
+  }
+ },
+ "uhr": {
+  "rest": "{zeit} left",
+  "steht": "clock waits",
+  "jetzt": "decide now",
+  "liegt": "poisoned",
+  "titel": "{name} is poisoned",
+  "karte": "Poisoned: {zeit} left",
+  "karte.steht": "Poisoned. The clock waits: too few healthy men."
+ },
+ "besitz": {
+  "wege": ["drink", "sisters"],
+  "faden": "gegengift",
+  "voll": "Nella's Antidote: still corked. The next man who would bleed to death, or be poisoned, lives instead. Once.",
+  "leer": "Nella's Antidote: empty. Somebody owes it his life. He says it tasted awful."
+ },
+ "grund": {
+  "trauer": "There has been a death in the family. She is not entertaining."
+ },
+ "wege": {
+  "drink": {
+   "name": "Accept the invitation",
+   "bild": "raetsel",
+   "bringt": "Her antidote. It saves one dying man. Once.",
+   "kostet": "One riddle. Wrong goblet: 3 days to live, unless you save him.",
+   "schritte": {"dinner": "One man picks a goblet"},
+   "kampf": "One on one. She has wiped the dagger."
+  },
+  "sisters": {
+   "name": "Visit her sisters",
+   "bild": "karren",
+   "bringt": "The antidote, and gold from each of the 3.",
+   "kostet": "3 raids first. Then one on one, against a poisoned dagger.",
+   "schritte": {"rue": "Rue, for the sulphur", "tansy": "Tansy, for the roots", "wormwood": "Wormwood, for the wine"},
+   "kampf": "One on one. Every hit keeps bleeding."
+  },
+  "straight": {
+   "name": "Straight in",
+   "bild": "kampf",
+   "bringt": "Her cookbook, worth 150 gold. Chapter 1: Relatives.",
+   "kostet": "3 of yours against 4. Every blade is poisoned.",
+   "kampf": "Nella and all her sisters"
+  }
+ },
+ "kampfzeile": {
+  "drink": "One on one. She has wiped the dagger.",
+  "sisters": "One on one. Every hit keeps bleeding.",
+  "sistersHart": "One on one. Poisoned dagger, and she is furious.",
+  "straight": "3 against 4. Every blade is poisoned.",
+  "straight2": "2 against 3. All poisoned, and Nella is furious.",
+  "straight1": "2 against 2. Both poisoned, and Nella is furious.",
+  "straight0": "One on one. Poisoned dagger, and she is furious."
+ },
+ "folge": {
+  "sieg": "Lovely fight. You'll feel it on Thursday.",
+  "kerker": "She was in your cells all along, poppet. Has nobody wondered about the soup?",
+  "verloren": "There, there. You did your best, and it was sweet to watch. Do finish your drink.",
+  "frist": "I kept it warm for you, poppet. It has grown a skin. So has the cat.",
+  "yield": "There's a good Lanista. Open wide."
+ },
+ "zugabe": {
+  "drink": "Nella's Antidote is yours. It saves the next man who would bleed to death or die of poison. Once. She filled it to the brim, out of respect.",
+  "sisters": "Three ingredients, one small bottle: Nella's Antidote. It saves the next man who would bleed to death or die of poison. Once. Do not ask what the third ingredient was called.",
+  "straight": "Her cookbook fetched {gold} gold. Chapter 1: Relatives. The buyer did not haggle. He asked how long it takes."
+ },
+ "extra": {
+  "geheilt": "{name} got his spoonful. He is cured, and he will never say “cheers” again.",
+  "loeffel": "Nella won, so she could afford to be nice. {name} got his spoonful. He is cured."
+ },
+ "zettel": "Count your weapons. Then count your fingers.",
+ "gang": {
+  "gift": {
+   "gift": ["{name} drank the wrong one", "He says he feels fine. He says it from the floor. He has {zeit}. Each sister has one ingredient: every ingredient buys a day, all three cure him. Beating Nella cures him too, and the Medicus sells an antidote."],
+   "frei": ["{name} drank the wrong one", "He went green, then grey, then you remembered the three jars in your cellar. He is cured. Nella is impressed and a little hurt. Dinner is over."],
+   "matt": ["{name} drank the wrong one", "One from each house, that is her rule, so this one only tasted like it. He is at {hp}% and holding a bucket. Dinner is over."],
+   "tag": "One ingredient, one more day: {name} has {zeit}.",
+   "geheilt": "That was the third ingredient. {name} is cured. He would like it known that it was worse than the poison."
+  },
+  "raetsel": {
+   "titel": "Who comes to dinner?",
+   "satz": "He picks one of four goblets, and you do the thinking. If you think wrong, he has three days to live. He has washed his neck for this.",
+   "los": "Send him to the table",
+   "siegel": "Under seal: never drinks",
+   "sieg": ["He put the goblet down", "It was wine. Nella claps, slowly, with real warmth. Then she wipes the green off her dagger, because now it would be cheating. “Outside, poppet. Not on the rug.”"]
+  },
+  "schritt": {
+   "rue": {
+    "titel": "Rue",
+    "satz": "The eldest. She cooks sulphur and has not smelled anything since. She has not spoken to Tansy for nine years. She says that is the best part of the family.",
+    "gegner": "Rue and a man who has stopped washing",
+    "los": "Pay her a visit",
+    "titel2": "Rue's kitchen",
+    "schon": "Nobody has been here since you were. The pots are cold. The jar is still on the shelf, labelled in very neat handwriting.",
+    "schonlos": "Take the jar",
+    "wahl": {
+     "rob": ["Rob her", "{gold} gold and the sulphur. She lives. In a straight fight later she limps."],
+     "kill": ["Kill her", "{gold} gold and the sulphur. Nella is furious: she hits 15% harder and guards 25% worse. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "Rue",
+     "laedt": "It smells of eggs. There are no eggs …",
+     "gegner": {"wachen": "Rue's household", "alle": "The rest"},
+     "rueckfrage": "Out, everyone, and breathe later. You can come back. She will have moved the pots by then.",
+     "aus": {
+      "sieg": ["The jar is yours", ["Rue wants to know which sister sent you. You say Tansy. She nods for a long time.", "The sulphur comes in a jar marked “Birthdays”."]],
+      "verloren": ["Shown the door", ["Your men are carried out, bright yellow. It washes off. The smell is with them for life.", "Rue did not notice the smell. She has not noticed one in years."]],
+      "rueckzug": ["Called off", ["You left holding your breath. It was the best idea anyone had all day."]]
+     }
+    },
+    "sieg": {
+     "rob": ["One jar of sulphur", "{gold} gold from the tea tin. Rue asks you to give Wormwood something from her. It is a slap."],
+     "kill": ["One jar of sulphur", "{gold} gold. Two sisters will send flowers. The same flowers, separately."]
+    },
+    "verloren": ["She was not in the mood", "Your men came home yellow. Rue has moved her pots. You can try again somewhere else."]
+   },
+   "tansy": {
+    "titel": "Tansy",
+    "satz": "The pretty one, she says. She digs up roots that only grow where people have drowned. She knows the names of the roots. And of the people.",
+    "gegner": "Tansy and a man who only carries the basket",
+    "los": "Ask about the roots",
+    "titel2": "Tansy's hut",
+    "schon": "The hut is empty. The roots are still hanging there to dry, in order of size and guilt.",
+    "schonlos": "Take the roots",
+    "wahl": {
+     "rob": ["Rob her", "{gold} gold and the roots. She lives. In a straight fight later she limps."],
+     "kill": ["Kill her", "{gold} gold and the roots. Nella is furious: she hits 15% harder and guards 25% worse. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "Tansy",
+     "laedt": "Something is boiling in her pot. It has just stopped knocking …",
+     "gegner": {"wachen": "Tansy's household", "alle": "The rest"},
+     "rueckfrage": "Out of there, everyone. You can come back. She knows where you live anyway.",
+     "aus": {
+      "sieg": ["The roots are yours", ["Tansy asks who sent you. You say Rue. “She was always jealous of my ankles,” says Tansy.", "The roots are tied up with a ribbon. The ribbon was somebody's."]],
+      "verloren": ["Counted and returned", ["Your men are sent home one by one. Tansy counts them and looks disappointed.", "One of them was given a root to chew. He has been very quiet since."]],
+      "rueckzug": ["Called off", ["You left the way you came, only faster. One of the roots waved."]]
+     }
+    },
+    "sieg": {
+     "rob": ["One bundle of roots", "{gold} gold, slightly damp. Tansy wants to know what Rue said about her. You tell her. She is delighted."],
+     "kill": ["One bundle of roots", "{gold} gold, slightly damp. By next spring there will be a root with her name."]
+    },
+    "verloren": ["She sent them back", "Your men came home pale. Tansy is digging somewhere else now. You can try again."]
+   },
+   "wormwood": {
+    "titel": "Wormwood",
+    "satz": "The youngest. She has married three times, always in the autumn, and owns a vineyard for each. Two husbands are still on their feet. They help with the harvest and do not drink.",
+    "gegner": "Wormwood and two husbands",
+    "los": "Interrupt the toast",
+    "titel2": "The quiet cellar",
+    "schon": "The cellar is open and nobody is pressing anything. The bitter barrel is at the back, under a wedding veil.",
+    "schonlos": "Take a bottle",
+    "wahl": {
+     "rob": ["Rob her", "{gold} gold and the bitter wine. She lives. In a straight fight later she limps."],
+     "kill": ["Kill her", "{gold} gold and the bitter wine. Nella is furious: she hits 15% harder and guards 25% worse. Someone writes it down."]
+    },
+    "worte": {
+     "titel": "Wormwood",
+     "laedt": "Somebody is proposing a toast. Somebody else is asking them not to …",
+     "gegner": {"wachen": "Wormwood's household", "alle": "The rest"},
+     "rueckfrage": "Leave the wine and go. You can come back. She is always looking for company, in the autumn.",
+     "aus": {
+      "sieg": ["The wine is yours", ["The First Husband asks if he may go home now. Nobody can remember where that was.", "The bottle has a small skull on it. Wormwood says it is a family portrait."]],
+      "verloren": ["Sent home sober", ["Your men are rolled out to the road in empty barrels. The barrels want to be returned.", "One of them has been proposed to. He is thinking about it."]],
+      "rueckzug": ["Called off", ["You left before the toast. That is how people get old around here."]]
+     }
+    },
+    "sieg": {
+     "rob": ["One bottle of bitter wine", "{gold} gold from the dowry. She does not mind. She has two more dowries."],
+     "kill": ["One bottle of bitter wine", "{gold} gold from the dowry. The husbands stand around for a while. Then one of them pours himself a drink."]
+    },
+    "verloren": ["She is taken", "Your men came home smelling of grapes. She has moved on, as she does. You can try again elsewhere."]
+   }
+  },
+  "kampf": {
+   "titel": {
+    "drink": "After dinner",
+    "sisters": "Against the clock",
+    "sistersHart": "She has stopped saying poppet",
+    "straight": "The whole family",
+    "straight2": "Two sisters left",
+    "straight1": "One sister left",
+    "straight0": "No sisters left"
+   },
+   "satz": {
+    "drink": "She has wiped her dagger on her apron, out of respect. The apron has a hole in it now. One man, and a clean fight.",
+    "sisters": "Her sisters are not coming. Her dagger is as green as ever. Every hit keeps bleeding, so win quickly or not at all.",
+    "sistersHart": "She has baked something for the funeral. She hits 15% harder and guards 25% worse. Every hit keeps bleeding, so win quickly.",
+    "straight": "You did not come to dinner, so dinner has come to you. Nella and three sisters who agree for once. Every hit keeps bleeding.",
+    "straight2": "There is an empty chair, and everyone is looking at you. Nella hits 15% harder and guards 25% worse. Every hit keeps bleeding.",
+    "straight1": "They have not spoken for years. They are not speaking now. Nella hits 15% harder and guards 25% worse. Every hit keeps bleeding.",
+    "straight0": "She always complained about her sisters. She hits 15% harder and guards 25% worse, and every hit keeps bleeding."
+   },
+   "gegner": {
+    "drink": "Nella, with a clean dagger",
+    "sisters": "Nella, with a poisoned dagger",
+    "sistersHart": "Nella, poisoned dagger, furious",
+    "straight": "Nella, Rue, Tansy and Wormwood",
+    "straight2": "Furious Nella and two sisters",
+    "straight1": "Furious Nella and one sister",
+    "straight0": "Nella, poisoned dagger, furious"
+   },
+   "worte": {
+    "laedt": "She has brought a picnic basket. The flies around it are lying on their backs …",
+    "rueckfrage": "Home, everyone. It counts as a defeat. Do not accept anything for the road.",
+    "aus": {
+     "sieg": ["She has dropped the dagger", ["Where it fell, the ground has gone black. Nella asks if anybody is hurt, and sounds hopeful.", "She hands over the paper. You take it with a pair of tongs."]],
+     "verloren": ["Second helpings", ["Your men are carried home, tucked in up to the chin. Nella puts a biscuit into every pocket.", "The Medicus has collected the biscuits. He is keeping them away from the flame."]],
+     "rueckzug": ["Called off", ["You left without saying goodbye. She waved with the hand that was not holding the dagger."]]
+    }
+   }
+  }
+ }
+}
