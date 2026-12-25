@@ -2,7 +2,7 @@
 // Teil des Hintergrundkerns: gesang-worker.js lädt diese Datei und satz.json erst, wenn ein Lied mit der Melodie „satz-…“ kommt; alle anderen Lieder gehen ihren alten Weg. Nie im Hauptkern laden.
 // satz.json, je Lied: bpm (Viertel), eh (Ticks je Zähleinheit, 480 = Viertel, 240 = Achtel), takt (Einheiten je Takt), takte, tempo [[Einheit, Faktor], …] (dazwischen gleitend), akkorde (je Takt, „F/E“ = halber Takt),
 //   zeilen: ab (Einheit), je Sänger T, G, D „Ton:Länge …“ mit MIDI-Zahl, r = Pause, +Ton = Bindung auf derselben Silbe; vor = führende Stimme; worte {T:[von, bis]} = singt nur diese Wörter; v = Lautstärke.
-//   floete, leier, trommel, bordun: Begleitung (siehe spiele). hall: sek, nass, dunkel. wie = übernimmt alles von dort. Alles gerechnet, gleicher Seed = gleicher Ton, höchstens 60 s, 32.000 Hz, 16 Bit.
+//   floete, leier, trommel, bordun: Begleitung (siehe spiele). synth: Synthesizer-Band aus stil/synth.js (Melodie „satz-synth-…“). hall.echo = [Einheiten, Stärke]: Nachklang der Stimmen. hall: sek, nass, dunkel. wie = übernimmt alles von dort. Alles gerechnet, gleicher Seed = gleicher Ton, höchstens 60 s, 32.000 Hz, 16 Bit.
 // Benutzt aus dem Kern: SR, VOR, BLENDE, WER, sprache, singbar, deckel, luft, weg, schwinge, pegle, holeStil (Klänge aus stil/spielleute.js, Gewölbe aus stil/choral.js).
 'use strict';
 self.AstraSatz=(()=>{
@@ -101,6 +101,7 @@ self.AstraSatz=(()=>{
   await luft();if(weg.delete(id))return;
   const klang=holeStil('spielleute').klang,gewoelbe=holeStil('choral').gewoelbe;
   spiele(S,{n,at,mix,raum,spiel,klang},seed+17);
+  if(S.synth){if(!self.AstraWild)importScripts('wild.js?v='+V);if(!self.AT3STIL.synth)importScripts('stil/synth.js?v='+V);AT3STIL.synth.spiele(S,{n,at,mix,raum,spiel},seed+17);}
   await luft();if(weg.delete(id))return;
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.05);for(const w of WER)spiel[w]=ordne(spiel[w]);
   // Zeilenanfang = Einsatz der führenden Stimme
@@ -116,6 +117,7 @@ self.AstraSatz=(()=>{
     await luft();if(weg.delete(id))return;
     const p=offen.shift(),a=stimmeVon(p,p.w,stimmen[p.w],stimmen[p.w].power,S.bpm,WER.indexOf(p.w)),g=1.3*a.g*p.v*[1,.86,.76][p.viele-1]*(p.viele>1?(p.haupt?1.12:.88):1)*(S.stimmen?.[p.w]??1),m=Math.min(a.data.length,n-p.von);
     for(let i=0;i<m;i++){const x=g*a.data[i];mix[p.von+i]+=x;raum[p.von+i]+=x*(H.stimmen??1);}
+    if(H.echo)for(let j=1,d=Math.round(SR*60/S.bpm*S.eh/480*H.echo[0]);j<4;j++)for(let i=0,e=g*H.echo[1]**j;i<m&&p.von+i+j*d<n;i++)raum[p.von+i+j*d]+=e*a.data[i];
     for(const x of a.mouth){const j=Math.round((x.t+p.von/SR)/.02);if(j>=0&&j<mundN)mund[p.w][j]=Math.max(mund[p.w][j],Math.round(255*Math.max(0,Math.min(1,x.o))));}
     const y=a.rows.filter(r=>r.kind==='note').map(r=>[r.t0+p.von/SR,r.t1+p.von/SR,r.txt,r.note]),q=zu.get(p.k)||zu.set(p.k,{lage:{},silben:null}).get(p.k);q.lage[p.w]=y.map(x=>x[3]);if(p.haupt)q.silben=y;
    }
