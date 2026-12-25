@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='672c942a', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='45acde90', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1399,8 +1399,11 @@ FIGUREN_N13D2B.forEach(function(b){['a','b'].forEach(function(v){SPAET['figur-'+
 // SD7 (22.12.2026): Die alten Einzelbilder der Städte (rund drei Viertel des Katalogs) lädt das Spiel nicht mehr beim Start, seit eine Stadt ein Bild ist. Sicherheitsnetz: Fragt doch jemand
 // nach so einem Bild, kommt genau dieses einzeln nach (wie SPAET), bis dahin steht das Ersatzbild da. Notausschalter ?sd=0 oder ?sd7=0 (alles beim Start wie vorher).
 var SD7=!/[?&](sd|sd7)=0/.test(location.search||''), SD7_GEFRAGT={};
-function stadtNetz(objekte){if(!SD7||!S.istStadtteil||typeof Proxy==='undefined')return;Object.setPrototypeOf(objekte,new Proxy({},{get:function(z,id){
- if(typeof id==='string'&&S.istStadtteil(id)&&!SD7_GEFRAGT[id]){SD7_GEFRAGT[id]=1;if((kartei.objekte||[]).some(function(e){return e.id===id&&e.status==='uebernommen'})){SPAET[id]=1;spaetObjekt(id)}}return z[id]}}))}
+// Ebenso alles, was nur ein selbst gebauter Park braucht (Theater, Rennbahn, Buden …), solange der Park-Bau stillgelegt ist. Notausschalter ?ab1=0 (und alles, was LB4 ausschaltet, z. B. ?park=1)
+var AB1=LB4&&!/[?&]ab1=0/.test(location.search||'');
+function ruht(id){return !!(SD7&&S.istStadtteil&&S.istStadtteil(id)||AB1&&S.istParkteil&&S.istParkteil(id))}
+function stadtNetz(objekte){if(!SD7&&!AB1||typeof Proxy==='undefined')return;Object.setPrototypeOf(objekte,new Proxy({},{get:function(z,id){
+ if(typeof id==='string'&&ruht(id)&&!SD7_GEFRAGT[id]){SD7_GEFRAGT[id]=1;if((kartei.objekte||[]).some(function(e){return e.id===id&&e.status==='uebernommen'})){SPAET[id]=1;spaetObjekt(id)}}return z[id]}}))}
 function figurenHolen(){if(!N13D2B||!geladen)return;for(var id in SPAET)if(/^figur-(reise|truppe)-/.test(id))spaetObjekt(id)}
 function spaetObjekt(id){if(!SPAET[id]||geladen.objekte[id]||SPAETL[id])return;SPAETL[id]=holeJson('kartei/obj/'+id+'.json').then(function(o){var e=(kartei.objekte||[]).filter(function(x){return x.id===id})[0],f=e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen'];
   if(f.length){geladen.abgelehnt.push({id:id,gruende:f});return}geladen.objekte[id]=o;if(KARTE&&KARTE.festNeu)KARTE.festNeu(id)}).catch(function(e){SPAETL[id]=null;console.warn('Objekt:',id,e)})}
@@ -1899,7 +1902,7 @@ window.AT3SPIEL={sprich:sprich,stimme:stimmeAn,ton:function(){return tonCtx},gol
 
 Promise.all([holeJson('sprache/en.json'),holeJson('kartei/text-en.json'),holeJson('kartei/objekte.json'),holeJson('kartei/budgets.json'),holeJson('spiel-budgets.json')])
 .then(function(d){TXT=d[0].texte;OBJTXT=d[1].texte;kartei=d[2];B=d[3];BUDGETS=d[4];mess.datenMs=performance.now();texteSetzen();platzWaehlen();
- return (S.ladeKatalog||S.ladeUebernommene)({objekte:kartei.objekte.filter(function(e){return !SPAET[e.id]&&!(SD7&&S.istStadtteil&&S.istStadtteil(e.id))})},function(datei){return holeJson('kartei/'+datei)},B,ladeHinweis)})      // AR4: SPAET erst bei Bedarf (spaetObjekt)  SB14: gepackter Katalog (at3-64.js ladeKatalog, ?sb14=0)
+ return (S.ladeKatalog||S.ladeUebernommene)({objekte:kartei.objekte.filter(function(e){return !SPAET[e.id]&&!ruht(e.id)})},function(datei){return holeJson('kartei/'+datei)},B,ladeHinweis)})      // AR4: SPAET erst bei Bedarf (spaetObjekt)  SB14: gepackter Katalog (at3-64.js ladeKatalog, ?sb14=0)
 .then(function(g){geladen=g;stadtNetz(g.objekte);mess.objekteMs=performance.now();if(KARTE)KARTE.natur(g.objekte);if(VERKEHR)figurenHolen();
  var f=document.fonts&&document.fonts.load?document.fonts.load('18px "AT3 Text"').catch(function(){}):Promise.resolve();
  return Promise.race([f,new Promise(function(r){setTimeout(r,3000)})])})

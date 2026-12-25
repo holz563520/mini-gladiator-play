@@ -248,10 +248,14 @@ function ladeKatalog(kartei,holen,B,fortschritt){var L=(kartei&&kartei.objekte)|
 // ein Bild sind (stadt/), lädt die Startseite sie nicht mehr mit (spiel.js), die Packung legt sie in eigene Dateien stadt-… (tools/at3-katalogpack.cjs). Marktstände nicht: die baut der Spieler.
 var STADTTEIL=/^(hauptstadt|tempel|ort|bk|wehr|hof|posten|elend|koenigspalast|senat|statthalter|forum|torhaus|mauer|pferch)-/;
 function istStadtteil(id){return STADTTEIL.test(id)}
+// Aufgeräumt (Thomas, 25.12.2026): Bilder, die nur ein selbst gebauter Arena-Park braucht (Theater, Rennbahn, Menagerie, Bäder, Buden …). Der Park-Bau ist stillgelegt (LB4), darum lädt
+// die Startseite auch sie nicht mehr mit; alte Parks holen ihre Bilder einzeln (spiel.js stadtNetz), die Packung legt sie in eigene Dateien park-…
+var PARKTEIL=/^(arena|rennbahn|menagerie|beastrium|theater|halle-tote|fighting-pit|sklavenmarkt|lupanar|massage|weinpresse|oelmuehle|vicezelt|apotheke|marktstand|baustelle|ehrensaeule)(-|$)/;
+function istParkteil(id){return PARKTEIL.test(id)}
 var PALETTE='A';   // Entscheidung Thomas 15.11.2026 (E5)
 var AT3_64={PALETTE:PALETTE,STATUS:STATUS,naechste:naechste,pruefeObjekt:pruefeObjekt,ZEICHEN:ZEICHEN,LEER:LEER,REIHEN:REIHEN,PALETTEN:PALETTEN,FELD:FELD,HOEHE:HOEHE,GESCHOSS:GESCHOSS,GROESSEN:GROESSEN,
  START:START,nummer:function(reihe,stufe){return START[reihe]+stufe},
  dunkler:function(n){for(var r=REIHEN.length-1;r>=0;r--)if(n>=START[r])return n>START[r]?n-1:n;return n},farbe:farbe,pruefe:pruefe,pruefePunkte:pruefePunkte,zuCanvas:zuCanvas,bytes:bytes,
- RICHTUNGEN:RICHTUNGEN,FELDER:FELDER,ordne:ordne,signatur:signatur,dateiBytes:dateiBytes,nachAenderung:nachAenderung,budgetGruppe:budgetGruppe,bewerte:bewerte,ladbar:ladbar,ladeUebernommene:ladeUebernommene,ladeKatalog:ladeKatalog,istStadtteil:istStadtteil,spiegelBild:spiegelBild,istBewegt:istBewegt,bewegtWahl:bewegtWahl,posenZahl:posenZahl,halbBild:halbBild,istVerweis:istVerweis,richtungsBild:richtungsBild,fpBild:fpBild,FP_SEITEN:FP_SEITEN,fpSeiten:fpSeiten,zwischenBild:zwischenBild,ansichtenErgaenzen:ansichtenErgaenzen,pruefeAnsichten:pruefeAnsichten,ansichtenBytes:ansichtenBytes};
+ RICHTUNGEN:RICHTUNGEN,FELDER:FELDER,ordne:ordne,signatur:signatur,dateiBytes:dateiBytes,nachAenderung:nachAenderung,budgetGruppe:budgetGruppe,bewerte:bewerte,ladbar:ladbar,ladeUebernommene:ladeUebernommene,ladeKatalog:ladeKatalog,istStadtteil:istStadtteil,istParkteil:istParkteil,spiegelBild:spiegelBild,istBewegt:istBewegt,bewegtWahl:bewegtWahl,posenZahl:posenZahl,halbBild:halbBild,istVerweis:istVerweis,richtungsBild:richtungsBild,fpBild:fpBild,FP_SEITEN:FP_SEITEN,fpSeiten:fpSeiten,zwischenBild:zwischenBild,ansichtenErgaenzen:ansichtenErgaenzen,pruefeAnsichten:pruefeAnsichten,ansichtenBytes:ansichtenBytes};
 if(typeof module!=='undefined'&&module.exports)module.exports=AT3_64;else G.AT3_64=AT3_64;
 })(typeof window!=='undefined'?window:globalThis);
