@@ -1,6 +1,6 @@
 {"format": 1, "hinweis": "BO13 Sir Pell of Nowhere (bossquest/nirgendritter.js, turnierbaum.js). Alle Zahlen sind Vorschlaege (Regel 11), gemessen mit tools/bo13-messen.cjs. frist = Tage ab offener Seite. pell = Grundwert im Endkampf je Lage. runden = die zwei Gegner vor dem Endkampf. rest = die uebrigen Plaetze auf dem Turnierbaum, sie kaempfen nie gegen uns. preise = Gold fuer Runde 1, Runde 2 und den Turniersieg; ohne Esel zaehlt Runde 1 doppelt. hof = Leute auf dem Ziegenhof. stolpern = was die Knappen vor dem Endkampf anrichten (Gesundheit je Koerperteil). rechnung = Grundwert, bei dem die Siegchance der gemessenen Quote entspricht (nur fuer das Wort in der Aufstellung).",
  "frist": 6,
- "pell": {"ehrlich": 42, "rasend": 40, "gestolpert": 55},
+ "pell": {"ehrlich": 40, "rasend": 28, "gestolpert": 52},
  "runden": [
   {"id": "cuthbert", "name": "Cuthbert the Lost", "waffe": "club", "basis": 36},
   {"id": "oswin", "name": "Oswin the Bystander", "waffe": "spear", "basis": 46}],
@@ -12,4 +12,4 @@
  "preise": [30, 40, 60],
  "hof": {"trupp": 3, "bande": 3, "stufe": 0, "namen": ["Goatherd Bill", "Billy", "The Other Bill"], "waffen": ["club", "spear", "club"]},
  "stolpern": {"lt": 25, "lsh": 30, "lh": 15},
- "rechnung": {"hof": 22, "runde1": 14, "runde2": 30, "ehrlich": 35, "rasend": 36, "gestolpert": 39, "ganzEhrlich": 40, "ganzRasend": 41, "ganzGestolpert": 46}}
+ "rechnung": {"hof": 21, "runde1": 6, "runde2": 26, "ehrlich": 31, "rasend": 28, "gestolpert": 38, "ganzEhrlich": 40, "ganzRasend": 36, "ganzGestolpert": 46}}

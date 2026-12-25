@@ -1,10 +1,10 @@
 {"format": 1, "hinweis": "BO17 Harl the Boar Hunter (bossquest/saujaeger.js). Alle Zahlen sind Vorschlaege (Regel 11), gemessen mit tools/bo17-messen.cjs. frist = Tage bis zur Jagd, zugleich Frist der Seite. mehr = Tage, die das Strafgeld bringt. harl = Grundwert je Kampf (…Wild = rasend). treiber = seine Beaters, Staerke je Kampf. meute = seine Hunde: pack = Hundekampf davor, boss = neben Harl, mother = Mothers Leibwache. huette = der Ueberfall. gold: huette ausgeraubt, huetteHart getoetet, felle = am Ende, wenn die Huette nie ueberfallen wurde, koeder = Lockvogel, straf = Strafgeld, leiter = Leiter aus der Fallgrube. grube = Gesundheit dessen, der hineinfaellt. braten, legende = Moral. rechnung = Grundwert eines gleich grossen Arena-Trupps, der gleich schwer waere (Wort zur Siegchance).",
  "frist": 3, "mehr": 3,
- "harl": {"hunt": 48, "huntWild": 47, "huntPack": 82, "huntHalb": 82, "huntHalbWild": 84, "lodge": 82, "lodgeWild": 84, "straight": 49, "mother": 47, "decoy": 46, "decoyOhne": 50, "decoyOhneWild": 48, "alone": 28},
+ "harl": {"hunt": 52, "huntWild": 51, "huntPack": 82, "huntHalb": 82, "huntHalbWild": 84, "lodge": 74, "lodgeWild": 75, "straight": 49, "mother": 47, "decoy": 46, "decoyOhne": 50, "decoyOhneWild": 48, "alone": 28},
  "treiber": {"namen": ["Rustle", "Thicket", "Bob"], "waffen": ["club", "spear", "club"], "stufe": {"straight": 2, "decoy": 2}},
  "neffe": {"namen": ["The Nephew"], "waffen": ["spear"], "stufe": 4},
  "meute": {"pack": {"n": 3, "stufe": 1}, "boss": 2, "halb": 4, "alone": 0, "mother": 3},
  "huette": {"trupp": 3, "bande": 3, "stufe": 3},
  "gold": {"huette": 110, "huetteHart": 190, "felle": 110, "koeder": 150, "straf": 200, "leiter": 20},
  "grube": 60, "braten": 5, "legende": 20,
- "rechnung": {"huette": 38, "mother": 53, "hunt": 51, "huntPack": 52, "huntHalb": 48, "lodge": 48, "straight": 53, "motherBoss": 52, "decoy": 48, "decoyOhne": 52, "decoyOhneWild": 51, "alone": 59, "aloneMit": 35}}
+ "rechnung": {"huette": 40, "mother": 50, "hunt": 48, "huntPack": 51, "huntHalb": 48, "lodge": 45, "straight": 52, "motherBoss": 45, "decoy": 46, "decoyOhne": 53, "decoyOhneWild": 51, "alone": 61, "aloneMit": 37}}

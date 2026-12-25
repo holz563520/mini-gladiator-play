@@ -47,8 +47,8 @@ BQ.melde({id:ID,nr:0,frist:D().frist,
    kampf:function(){return form([boss('rasend')],'duell',1,'rasend',{zustand:{rasend:1}})},
    zugabe:function(z){return{gold:gold(z,D().gold.glas)}}},
   {id:'straight',gerade:1,schritte:[{id:'cart',ort:'steppe',frei:1,form:function(z){if(tat(z,'cart'))return null;var k=kopie(D().karren),G=D().gold;return{art:'gruppe',wir:{min:1,max:k.trupp,muss:[],ohne:[]},sie:[{bande:k.bande,stufe:k.stufe,namen:k.namen,waffen:k.waffen}],karawane:{wagen:k.wagen,ochsen:k.ochsen},zustand:{},schonen:[],strasse:1,basis:D().rechnung.karren,wahl:[{id:'rob',gold:G.karren},{id:'kill',hart:1,gold:G.karrenHart}]}}}],
-   kampf:function(z){var S=[boss('gruppe')],n=1,l=luecken(z),m=!molarTot(z);if(l){S.push(kopie(D().luecken));n+=2}if(m){S.push(molar());n++}
-    return form(S,'gruppe',Math.min(3,n+1),l?'gruppe':'ohneLuecken',{zustand:tat(z,'cart')||!m?{rasend:1}:{},text:l?m?'gruppe':'ohneMolar':m?'ohneLuecken':'allein'})},
+   kampf:function(z){var l=luecken(z),m=!molarTot(z),w=l?'gruppe':m?'ohneLuecken':'allein',S=[boss(w)];if(l)S.push(kopie(D().luecken));if(m)S.push(molar());
+    return form(S,'gruppe',D().trupp[w],w,{zustand:tat(z,'cart')||!m?{rasend:1}:{},text:l?m?'gruppe':'ohneMolar':m?'ohneLuecken':'allein'})},
    zugabe:function(z){return tat(z,'cart')?{text:'straight.leer'}:z.bq.r.tat.indexOf('straight/cart')>=0?{gold:gold(z,D().gold.luecken),text:'straight.socken'}:{gold:gold(z,D().gold.luecken)}}}],
  // Nach dem ersten Hundekampf stehen die Starthunde fest im Spielstand (gleiche Einträge wie hundfang.js)
  tat:function(z,t){var DW,s;if(t==='cart'&&tat(z,'cart'))return false;if(t==='dogfight'&&!(z.dwi&&Array.isArray(z.dwi.zw))&&(s=start(z))){DW=mod('AT3DWI','dealwithit.js');if(!z.dwi)z.dwi=DW.neu();z.dwi.zw=s;z.gla.zaehler=(z.gla.zaehler|0)+1}return true},

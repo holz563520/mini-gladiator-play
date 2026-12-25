@@ -1,6 +1,6 @@
 {"format": 1, "hinweis": "BO12 Berta the Innkeeper (bossquest/wirtin.js). Alle Zahlen sind Vorschlaege (Regel 11), gemessen mit tools/bo12-messen.cjs. frist = Tage ab offener Seite. berta = Grundwert je Kampf (faustN = nach einer Schlaegerei gegen N Gaeste, Zorn = rasend). kraft = Faktor auf die Werte der Gaeste in der Schlaegerei je Kopfzahl. gaeste = wer in der Schenke sitzt, die ersten drei sind die Stammgaeste (trupp = so viele duerfen ihm auflauern, heim = seine Stufe allein auf dem Heimweg, figur siehe bosskampf.js figuren). karren = Bierkarawane. gold: Beute, Hart = getoetet. runde = eine Runde ausgeben statt Bettruhe. bruch = Tage im Bett, bruchHp = Gesundheit danach hoechstens. nacht = Tageszeit der Heimwege. rechnung = Grundwert eines gleich grossen Arena-Trupps, der gleich schwer waere (Wort zur Siegchance).",
- "frist": 8, "stufe": 1, "kraft": {"5": 1.23, "4": 1.21, "3": 0.95, "2": 0.8},
- "berta": {"duell": 112, "duellZorn": 104, "faust5": 100, "faust4": 90, "faust3": 45, "faust2": 20},
+ "frist": 8, "stufe": 1, "kraft": {"5": 1.5, "4": 1.02, "3": 0.8, "2": 0.67},
+ "berta": {"duell": 98, "duellZorn": 104, "faust5": 100, "faust4": 90, "faust3": 45, "faust2": 20},
  "gaeste": [
   {"name": "Long Tom", "waffe": "club", "trupp": 1, "heim": 4, "ort": "orchard", "figur": {"g": {"height": 214, "weight": 118, "muscle": 58, "fat": 20, "age": 44}, "mal": {"strength": 1.6, "toughness": 1.4, "agility": 0.6, "reflex": 0.6, "balance": 0.6}, "koerper": 1.3, "waffe": "The Bar Stool"}},
   {"name": "Widow Kegg", "waffe": "mace", "trupp": 1, "heim": 3, "ort": "barley-farm", "figur": {"g": {"sex": "female", "height": 158, "weight": 71, "muscle": 38, "fat": 30, "age": 61, "appearance": {"hair": "#b9b4a8", "style": 3, "beard": 0, "silhouette": 1}}, "mal": {"aggression": 1.9, "precision": 1.5, "dexterity": 1.4, "stamina": 0.8}, "waffe": "The Jug"}},
@@ -10,4 +10,4 @@
  "karren": {"trupp": 2, "bande": 2, "stufe": 1, "namen": ["Foam Hatty", "Spillage Sam"], "waffen": ["club", "short"], "wagen": 1, "ochsen": [{"sorte": "maremmana", "name": "Hangover"}]},
  "gold": {"karren": 60, "karrenHart": 140, "gast": 25, "gastHart": 60},
  "runde": 40, "bruch": [3, 10], "bruchHp": 50, "nacht": 11250,
- "rechnung": {"duell": 37, "duellZorn": 39, "faust5": 38, "faust4": 35, "faust3": 35, "faust2": 36, "karren": 23, "tom": 39, "kegg": 24, "bert": 33}}
+ "rechnung": {"duell": 37, "duellZorn": 39, "faust5": 34, "faust4": 26, "faust3": 28, "faust2": 27, "karren": 24, "tom": 34, "kegg": 23, "bert": 32}}

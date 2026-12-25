@@ -1,10 +1,11 @@
-{"format": 1, "hinweis": "BO10 Odo the Toothless (bossquest/zahnlos.js). Alle Zahlen sind Vorschlaege (Regel 11), gemessen mit tools/bo10-messen.cjs. frist = Tage ab offener Seite. basis = Grundwert je Kampf (fehlt er, gilt daten/bossquest.json). gold = Zugaben und Beute. zaehne = wie viele, wer gegen Odo zu Boden geht, verliert (von acht sichtbaren). arzt = Zahnarztrechnung. rechnung = Grundwert eines gleich grossen Arena-Trupps, der gleich schwer waere (nur fuer das Wort zur Siegchance in der Aufstellung).",
+{"format": 1, "hinweis": "BO10 Odo the Toothless (bossquest/zahnlos.js). Alle Zahlen sind Vorschlaege (Regel 11), gemessen mit tools/bo10-messen.cjs. frist = Tage ab offener Seite. basis = Grundwert je Kampf (fehlt er, gilt daten/bossquest.json). trupp = so viele duerfen beim geraden Weg mit (ohneLuecken = Karawane abgefangen, allein = dazu Molar tot). gold = Zugaben und Beute. zaehne = wie viele, wer gegen Odo zu Boden geht, verliert (von acht sichtbaren). arzt = Zahnarztrechnung. rechnung = Grundwert eines gleich grossen Arena-Trupps, der gleich schwer waere (nur fuer das Wort zur Siegchance in der Aufstellung).",
  "frist": 6,
- "odo": {"duell": 46, "rasend": 44, "gruppe": 39},
- "luecken": {"bande": 2, "stufe": 0, "namen": ["Gappy Tom", "Gappy Jill"], "waffen": ["club"]},
+ "odo": {"duell": 71, "rasend": 59, "gruppe": 57, "ohneLuecken": 66, "allein": 59},
+ "trupp": {"gruppe": 3, "ohneLuecken": 2, "allein": 1},
+ "luecken": {"bande": 2, "stufe": 0, "namen": ["Gappy Tom", "Gappy Jill"], "waffen": ["club"], "basis": 26},
  "karren": {"trupp": 3, "bande": 3, "stufe": 0, "namen": ["Gappy Tom", "Gappy Jill", "Gums the Carter"], "waffen": ["club", "club", "short"], "wagen": 1, "ochsen": [{"sorte": "maremmana", "name": "Dentine"}]},
  "molar": {"stufe": 1},
  "gold": {"glas": 60, "luecken": 40, "karren": 50, "karrenHart": 120},
  "zaehne": [1, 3],
  "arzt": 20,
- "rechnung": {"duell": 31, "rasend": 31, "gruppe": 32, "ohneLuecken": 14, "karren": 18}}
+ "rechnung": {"duell": 30, "rasend": 28, "gruppe": 30, "ohneLuecken": 26, "allein": 31, "karren": 6}}
