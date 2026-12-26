@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='1cd22104';
+var BUILD='3b1ea539';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -30,6 +30,8 @@ var BUILD='1cd22104';
  window.ARENA_NEU_TEST=true;   // Anschlüsse an echte 1.0-Spielstände (arena-game, aufstellung-game, box-game, hunderennen) bleiben aus
  window.ArenaCareer={test:true,startHidden:true,gold:0,fights:0,wins:0,roosters:[],lions:[],dogs:[],fallen:[],log:[],settle(){},record(){},addFallen(){},nextDay(){},close(){}};
  window.ArenaTheoryIntro={active:()=>false,finish(){}};
+ // Kampfeditor (kampfeditor.js): Kino-Einstellung und Tempo vor dem Laden von 1.0 in den Speicher dieses Rahmens legen. Im Spiel gibt niemand etwas mit, dann ändert sich nichts.
+ Promise.resolve().then(()=>{const o=eltern&&eltern.AT3Kampf&&eltern.AT3Kampf.offen,s=o&&o.speicher;if(s)for(const k in s)if(k.startsWith('mg-kino')||k==='mg-tempo2')mem.set(k,String(s[k]));}).catch(()=>{});
  // ---------- Spieldateien: dieselbe Liste wie boot.js (ohne Pixel-Varianten), ohne die Teile, die 1.0-Spielstände oder Seiten von 1.0 ansteuern ----------
  // Test at3-g9d1 prüft, dass diese Liste mit boot.js übereinstimmt (bis auf AUSSER). skalp: in 1.0 noch ausgeschaltet (SK3a), hier nicht geladen.
  // KS15b: Könnensstufen (koennen-spiel.js) wie in 1.0 an, Regeln und Grenzen dort; Notausschalter ?koennen=0 an der Adresse von AT3.

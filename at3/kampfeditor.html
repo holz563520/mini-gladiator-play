@@ -1,0 +1,16 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e0c0b"><meta name="robots" content="noindex"><title>Arena Theory · Kampfeditor</title>
+<!-- WAS DIE DATEI TUT: Kampfeditor für den Kampf von Arena Theory 3.0 (Thomas, 26.12.2026): beide Seiten aufstellen, ausrüsten, Arena und Kino wählen, im echten Kampffenster ansehen oder viele Male rechnen. Bedienung in kampfeditor.js. Schreibt nichts in einen Spielstand. -->
+<link rel="stylesheet" href="spiel.css?v=3b1ea539"><link rel="stylesheet" href="kampfeditor.css?v=3b1ea539"></head><body class="ke">
+<header class="papier"><h1>Kampfeditor</h1><p class="unter">Der Kampf, wie er im Spiel läuft: Kinoansichten, Nahaufnahmen, Arenen.</p></header>
+<main>
+<section class="papier"><h2>Schnell loslegen</h2><div class="kreihe" id="vorlagen"></div></section>
+<section class="papier blau"><div class="kopf"><h2>Blau</h2><button class="knopf klein" data-plus="0">+ Mann</button></div><div class="leute" id="seite0"></div></section>
+<section class="papier rot"><div class="kopf"><h2>Rot</h2><button class="knopf klein" data-plus="1">+ Mann</button></div><div class="leute" id="seite1"></div></section>
+<section class="papier"><h2>Arena</h2><div class="felder" id="arena"></div></section>
+<section class="papier"><h2>Kino</h2><div class="felder" id="kino"></div></section>
+<section class="papier" id="ergebnis" hidden><h2>Ergebnis</h2><div id="aus" role="status"></div></section>
+<section class="papier"><details><summary>Mehr: Zufall, Link, andere Kämpfe</summary><div class="felder"><label>Kampfnummer<input id="seed" inputmode="numeric" maxlength="6"></label><button class="knopf klein" id="wurf">Neue Nummer</button></div><p class="leise">Gleiche Nummer und gleiche Leute: „Ansehen“ zeigt denselben Kampf wieder. „100-mal rechnen“ nimmt 100 andere Nummern.</p><div class="kreihe"><button class="knopf klein" id="link">Link zu dieser Aufstellung</button><button class="knopf klein" id="leer">Alles zurücksetzen</button></div><p class="leise" id="linkText" role="status"></p><p>Kämpfe draußen und mit Tieren haben eigene Seiten:</p><ul id="mehr"></ul></details></section>
+</main>
+<footer id="fuss"><button class="knopf" id="rechne">100-mal rechnen</button><button class="knopf rotknopf" id="los">⚔ Ansehen</button></footer>
+<dialog id="blatt" aria-label="Kämpfer"></dialog>
+<script src="kampfanschluss.js?v=3b1ea539"></script><script src="gesicht.js?v=3b1ea539"></script><script src="arsenal.js?v=3b1ea539"></script><script src="kampfeditor.js?v=3b1ea539"></script></body></html>

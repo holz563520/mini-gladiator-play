@@ -8,6 +8,7 @@
 // G9b: Knopf „Kampf-Labor (AT3)“ lädt kampfanschluss.js und menue/kampflabor.js erst beim Antippen; gerechnet wird im Kampfkern (kampfkern.js).
 AT3ED.menue('kampf',function(el){
  el.innerHTML='<p>Die Kampfmechanik aus Arena Theory 1.0 zieht hier ein. Blut wird mitgeliefert.</p>'+
+  '<p><a class="knopf" href="kampfeditor.html" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">⚔ Kampfeditor<small>Aufstellung, Waffen, Arena, Kino · ansehen oder 100-mal rechnen</small></a></p>'+
   '<p><button class="knopf" id="kLabor">Kampf-Labor (AT3)<small>Mensch, Hund, Löwe · Seed · Kampf rechnen · Nochmal gleich · Ladezeit</small></button> '+
   '<button class="knopf" id="kProbe">Probekampf ansehen<small>Kampffenster · 1.0 unverändert · gewürfelt wie am Sklavenmarkt · 1–5 je Team</small></button></p><div id="kInhalt"></div>'+
   '<p class="leise">Alte Labore aus 1.0, unverändert. Öffnen sich in einem neuen Tab, der Editor bleibt offen.</p>';

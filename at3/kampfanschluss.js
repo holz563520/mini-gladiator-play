@@ -145,7 +145,7 @@ KA.fenster=function(auftrag,opt){
    else if(d.art==='fehler'&&!laeuft){/* Rahmen zeigt die Meldung mit Zurück-Knopf; ✕ bleibt */}}
   G.addEventListener('message',hoer);
   try{opt.pause&&opt.pause();}catch(e){}
-  huelle.appendChild(rahmen);if(!auftrag.modus||auftrag.wieder)huelle.appendChild(ab);/* G9d2: die Arena hat den ◀-Knopf der 1.0-Aufstellung, kein ✕ darüber */D.body.appendChild(huelle);KA.offen={auftrag:auftrag.id,rahmen:rahmen,platz:auftrag.platz||null};}));};
+  huelle.appendChild(rahmen);if(!auftrag.modus||auftrag.wieder)huelle.appendChild(ab);/* G9d2: die Arena hat den ◀-Knopf der 1.0-Aufstellung, kein ✕ darüber */D.body.appendChild(huelle);KA.offen={auftrag:auftrag.id,rahmen:rahmen,platz:auftrag.platz||null,speicher:opt.speicher||null/* Kampfeditor: Voreinstellungen (Kino, Tempo) für den abgeschotteten Speicher des Rahmens */};}));};
 
 // KP6 (KAMPFPLATZ_FAHRPLAN.md): Feld platz {klasse, stufe, stil, spiele, seed} am Auftrag = welche Arena man sieht (kampfplatz.js wahl). Nur Bild, kein Rechenkern liest es.
 // Eigene Arena nach ihrem Ausbau (Meldung der Gladiatoren, arena.anlage aus attraktion.js): Great Amphitheatre oder Sand Pit. seed: Weltseed
