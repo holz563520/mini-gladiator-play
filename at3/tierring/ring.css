@@ -1,0 +1,87 @@
+/* WAS DIE DATEI TUT: Aussehen des Tierkampfs zum Ansehen (TIERTURNIER_FAHRPLAN.md, TK1, at3/tierring/ansicht.js). Rattenpergament wie die übrigen Seiten: harte Kanten, keine Verläufe, keine runden Ecken.
+   Aufbau hochkant: Kopf · Bühne (darunter liegt der Rahmen des Kampffensters) · Ansager · Baum · Knöpfe. Quer: Bühne links, der Rest als Spalte rechts. Nichts bewegt sich hinter Text. */
+.tkr{--papier:#d8c499;--papier2:#b49c6c;--hell:#f6ecd0;--tinte:#24140a;--tinte2:#5f3d23;--blut:#8e1f2a;--rand:#412614;--knopf:#c09a6c;--blau:#1c527c;--blauhell:#2f7fc0;--gold:#f0cc5a;
+ position:fixed;inset:0;z-index:2147483001;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-columns:minmax(0,1fr);gap:0;
+ font:20px/1.12 "AT3 Text",ui-monospace,monospace;color:var(--tinte);-webkit-font-smoothing:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:"AT3 Text";src:url(../fonts/at3-text-vt323.woff) format("woff");font-display:swap}
+.tkr *{box-sizing:border-box}
+.tkr>:not(.tkr-buehne){background-color:#0e0c0b}
+/* Der Rahmen des Kampffensters (kampfanschluss.js) liegt unter der Bühne, sein Abbruchknopf bleibt weg: den macht diese Seite */
+#at3Kampffenster.tkr-rahmen{inset:auto!important;left:var(--tkr-x,0)!important;top:var(--tkr-y,0)!important;width:var(--tkr-w,100%)!important;height:var(--tkr-h,100%)!important;background:#0e0c0b!important}
+#at3Kampffenster.tkr-rahmen>button{display:none!important}
+
+.tkr-kopf{display:flex;align-items:center;gap:8px;min-height:50px;margin-top:env(safe-area-inset-top);padding:3px 6px 3px 10px;background:var(--papier)!important;border:3px solid var(--rand);box-shadow:inset 0 0 0 3px var(--papier2)}
+.tkr-kopf b{flex:1;min-width:0;font-size:23px;font-weight:normal;color:var(--blut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkr-kopf span{white-space:nowrap}
+.tkr-k{font:21px/1.1 "AT3 Text",ui-monospace,monospace;color:var(--tinte);background:var(--knopf);border:3px solid;border-color:var(--hell) var(--tinte2) var(--tinte2) var(--hell);box-shadow:0 3px 0 #0e0c0b;min-height:48px;padding:4px 10px;cursor:pointer}
+.tkr-k:active{background:var(--hell)}
+.tkr-k.rot{background:var(--blut);color:#fff4d8;border-color:#d8b04a #5d0b07 #5d0b07 #d8b04a}
+.tkr-k.rot:active{background:#5d0b07}
+.tkr-k:disabled{opacity:.55;cursor:default}
+.tkr-kopf .tkr-k{min-height:44px;min-width:44px;padding:0 8px}
+
+.tkr-buehne{position:relative;min-height:200px;overflow:hidden;cursor:pointer}
+.tkr-leben{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.tkr-platte{flex:1;min-width:0;background:var(--tinte);color:#fff4d8;padding:3px 8px 6px;border:2px solid var(--blau);font-size:19px}
+.tkr-platte.rot{border-color:var(--blut)}
+.tkr-platte>div:first-child{display:flex;justify-content:space-between;gap:6px}
+.tkr-platte b{font-weight:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tkr-platte span{color:var(--papier)}
+.tkr-balken{position:relative;height:8px;margin-top:3px;background:#4a3a2a}
+.tkr-balken i{display:block;height:8px;width:100%;background:var(--blauhell)}
+.tkr-platte.rot .tkr-balken i{background:#b02c38}
+.tkr-balken u{position:absolute;top:-3px;width:2px;height:14px;margin-left:-1px;background:var(--gold);box-shadow:0 0 0 1px var(--tinte)}
+/* Rinder: wer schiebt wen. Ein Klotz auf einer Schiene zwischen den beiden Platten */
+.tkr-schub{position:relative;flex:0 0 34px;height:8px;margin-top:27px;background:#4a3a2a;box-shadow:0 0 0 2px var(--tinte)}
+.tkr-schub i{position:absolute;top:-3px;left:50%;width:6px;height:14px;margin-left:-3px;background:var(--gold);box-shadow:0 0 0 1px var(--tinte)}
+.tkr-lade{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:70px 16px 16px;background:#0e0c0b;color:var(--papier);text-align:center;font-size:22px}
+.tkr.laeuft .tkr-lade{display:none}
+.tkr-tafel{position:absolute;left:8px;right:8px;bottom:8px;background:var(--papier);border:3px solid var(--rand);box-shadow:inset 0 0 0 3px var(--papier2),0 5px 0 rgba(0,0,0,.4);padding:9px 14px 10px;cursor:default}
+.tkr-tafel[hidden]{display:none}
+.tkr-tafel h2{margin:0;font:normal 32px/1 "AT3 Text",ui-monospace,monospace;color:var(--blut);overflow-wrap:anywhere}
+.tkr-tafel p{margin:4px 0 6px}
+.tkr-tafel .klein{margin:6px 0 0;font-size:17px;color:var(--tinte2)}
+.tkr-tafel ul{list-style:none;margin:0;padding:0}
+.tkr-tafel li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-top:2px dotted var(--papier2)}
+.tkr-tafel li b{font-weight:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkr-tafel li span{white-space:nowrap;color:var(--tinte2)}
+
+.tkr-ansager{height:88px;overflow:hidden;padding:6px 10px;background:var(--papier)!important;border:3px solid var(--rand);box-shadow:inset 0 0 0 3px var(--papier2)}
+.tkr-ansager b{display:block;font-weight:normal;font-size:21px;line-height:1.05}
+.tkr-ansager span{display:block;font-size:17px;color:var(--tinte2)}
+
+.tkr-feld{padding:7px 8px 0}
+.tkr-feld:empty{padding:0}
+.tkr-baum{padding:7px 6px 5px;background:var(--papier);border:3px solid var(--rand);box-shadow:inset 0 0 0 3px var(--papier2);text-align:center}
+.tkr-reihe{display:flex;justify-content:space-between}
+.tkr-reihe.oben{justify-content:space-around;margin-bottom:5px}
+.tkr-klammern{display:flex;justify-content:space-around;height:8px}
+.tkr-klammern i{width:25%;max-width:60px;border:2px solid var(--tinte2);border-bottom:0}
+.tkr-tier{position:relative;display:flex;align-items:flex-end;justify-content:center;width:42px;height:34px;max-width:11.5%;background:#c8a469;border:3px solid var(--tinte2);overflow:hidden}
+.tkr-reihe.oben .tkr-tier{max-width:none}
+.tkr-tier img{max-width:100%;max-height:100%;image-rendering:pixelated}
+.tkr-tier.ich{border-color:var(--blauhell)}
+.tkr-tier.gegner{border-color:var(--blut)}
+.tkr-tier.raus{background:#bfae8a;border-color:#9a8a6c}
+.tkr-tier.raus img{opacity:.4}
+.tkr-tier.raus::after{content:"×";position:absolute;inset:0;font-size:30px;line-height:26px;color:var(--blut)}
+.tkr-baum p{margin:5px 0 0;font-size:16px;color:var(--tinte2)}
+
+.tkr-knoepfe{display:flex;gap:8px;padding:9px 8px calc(10px + env(safe-area-inset-bottom))}
+.tkr-knoepfe .tkr-k{flex:1}
+.tkr-knoepfe .tkr-k.rot{flex:1.3}
+
+/* kleines Handy: Baum und Ansager etwas enger, die Bühne behält ihre Höhe */
+@media(max-height:700px) and (max-aspect-ratio:11/10){.tkr-kopf{min-height:46px}.tkr-ansager{height:80px;padding:4px 10px}.tkr-feld{padding-top:5px}.tkr-baum{padding:5px 6px 3px}.tkr-tier{height:30px}.tkr-baum p{margin-top:3px;font-size:15px}.tkr-knoepfe{padding:6px 8px calc(7px + env(safe-area-inset-bottom))}}
+/* quer: Bühne links über die ganze Höhe, rechts die Spalte */
+@media(min-aspect-ratio:11/10){
+ .tkr{grid-template-columns:minmax(0,1fr) minmax(260px,34%);grid-template-rows:auto auto minmax(0,1fr) auto}
+ .tkr-buehne{grid-column:1;grid-row:1/-1}
+ .tkr-kopf,.tkr-ansager,.tkr-feld,.tkr-knoepfe{grid-column:2}
+ .tkr-kopf{min-height:50px}.tkr-kopf b{font-size:21px}
+ .tkr-ansager{height:106px}
+ .tkr-feld{padding:5px 6px 0}.tkr-baum{padding:5px 5px 3px}.tkr-tier{height:30px}.tkr-baum p{font-size:15px;margin-top:3px}
+ .tkr-knoepfe{padding:6px 6px 7px}.tkr-knoepfe .tkr-k{min-height:46px;font-size:19px;padding:2px 4px}
+ .tkr-tafel{left:auto;width:min(360px,calc(100% - 16px))}
+}
+@media(prefers-reduced-motion:no-preference){.tkr-balken i{transition:width .2s steps(4)}.tkr-schub i{transition:left .2s steps(4)}}
