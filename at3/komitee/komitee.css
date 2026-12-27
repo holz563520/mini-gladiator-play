@@ -1,0 +1,91 @@
+/* WAS DIE DATEI TUT: KO1 (KOMITEE_FAHRPLAN.md): Aussehen der Präsentation (komitee/buehne.js, komitee/tafel.js) und von The Big Board mit Zettel (komitee/wand.js). Rattenpergament, Handy 390 × 844 zuerst, dazu 360 × 640 und quer. Alles unter .ko, damit nichts nach außen wirkt. */
+@font-face{font-family:"KO Text";src:url(../fonts/at3-text-vt323.woff)}
+.ko{--tinte:#24140a;--rot:#8e1f2a;--blut:#5d0b07;--blass:#5f3d23;--pap:#efe0b6;--dunkel:#d8c499;--knopf:#c09a6c;--gut:#3b5517;--faser:repeating-linear-gradient(0deg,#0000 0 3px,#5f3d2312 3px 4px),repeating-linear-gradient(90deg,#0000 0 7px,#fff3 7px 8px);position:absolute;inset:0;display:flex;flex-direction:column;background:#0d0a08;color:var(--tinte);font:19px/1.14 "AT3 Text","KO Text",monospace;-webkit-font-smoothing:none;overflow:hidden;text-align:left;user-select:none;-webkit-user-select:none}
+.ko *{box-sizing:border-box}
+.ko :where(h1,h2,h3,p){margin:0;padding:0;font:inherit}
+.ko b,.ko h1,.ko h2,.ko h3{font-weight:700}
+.ko button{font:inherit;color:var(--tinte);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:0}
+.ko button:focus-visible{outline:3px solid #f0cc5a;outline-offset:1px}
+.ko-kopf{flex:none;display:flex;align-items:center;gap:8px;height:54px;padding:0 6px;background:var(--dunkel);background-image:var(--faser);border:3px solid #412614;box-shadow:inset 0 0 0 2px #b49c6c;position:relative;z-index:5}
+.ko-kopf h1{flex:1;font-size:24px;color:var(--blut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ko-kopf span{font-size:21px;white-space:nowrap}
+.ko-k{min-height:44px;padding:4px 10px;background:var(--knopf);border:3px solid;border-color:#f6ecd0 #5f3d23 #5f3d23 #f6ecd0}
+.ko-k:active{border-color:#5f3d23 #f6ecd0 #f6ecd0 #5f3d23;transform:translateY(1px)}
+.ko-k.rot{background:var(--rot);color:#fff4d8;border-color:#d8b04a #5d0b07 #5d0b07 #d8b04a}
+.ko-k[disabled]{background:#a8967a;color:#4b3a28;border-color:#cbbd9c #7a6a52 #7a6a52 #cbbd9c;cursor:default}
+.ko-k.schmal{min-width:44px;padding:4px 6px}
+/* Bühne: drei Leinwände übereinander (hinten, lebt, vorn), die Schautafel dazwischen */
+.ko-buehne{flex:none;position:relative;height:470px;overflow:hidden;background:#15100d;border-bottom:3px solid #412614}
+.ko-raum{position:absolute;left:50%;top:0;width:390px;height:470px;margin-left:-195px;transition:transform .35s steps(7)}
+.ko-raum canvas{position:absolute;left:0;top:0;image-rendering:pixelated;display:block}
+.ko-raum .ko-leb{cursor:pointer}
+.ko-tafel{position:absolute;left:140px;top:50px;width:224px;height:204px;overflow:hidden;pointer-events:none}
+.ko-tafel canvas{position:static;image-rendering:auto}
+.ko-ruf{position:absolute;z-index:4;width:max-content;max-width:250px;background:#f6ecd0;border:3px solid var(--tinte);padding:4px 9px 5px;font-size:19px;line-height:1.02;box-shadow:3px 3px 0 #0006;pointer-events:none;transform:translate(-50%,-100%)}
+.ko-ruf i{display:block;font-style:normal;font-size:15px;color:var(--blut)}
+.ko-ruf::after{content:"";position:absolute;left:calc(50% + var(--spitze,0px));bottom:-11px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--tinte);border-bottom:0}
+.ko-ruf.seite{transform:none;max-width:226px}.ko-ruf.seite::after{left:-13px;bottom:auto;top:16px;margin:0;border:6px solid transparent;border-right:10px solid var(--tinte);border-left:0}
+.ko-hinweis{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:#24140ae6;color:#f6ecd0;border:2px solid #b49c6c;padding:4px 9px;font-size:18px;line-height:1.05;pointer-events:none}
+.ko-pap{position:relative;margin:6px 6px 0;padding:9px 13px 10px;background:var(--pap);background-image:var(--faser);border:3px solid #412614;box-shadow:inset 0 0 0 2px #b49c6c}
+.ko-rede{flex:1;min-height:0;cursor:pointer;overflow:hidden}
+.ko-rede h2{color:var(--blut);font-size:21px;line-height:1.1;margin-bottom:5px}
+.ko-satz{font-size:25px;line-height:1.08;min-height:82px}
+.ko-satz span{visibility:hidden}.ko-satz span.an{visibility:visible}
+.ko-kurz{color:var(--blass);font-size:19px;line-height:1.1;margin-top:8px}
+.ko-fuss{flex:none;display:flex;gap:8px;padding:8px 8px 10px;align-items:stretch}
+.ko-fuss .ko-k{flex:1;line-height:1}.ko-fuss .ko-k.breit{flex:2}
+/* Die Wege */
+.ko-wahl .ko-buehne{height:196px}
+.ko-wahl .ko-raum{transform:translateY(-142px)}
+.ko-wege{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a5c30 #0d0a08;padding-bottom:4px}
+.ko-weg{display:block;width:calc(100% - 12px);margin:6px 6px 0;padding:7px 12px 8px;text-align:left;background:var(--dunkel);background-image:var(--faser);border:3px solid #412614;box-shadow:inset 0 0 0 2px #b49c6c;position:relative}
+.ko-weg h3{font-size:24px;line-height:1;color:var(--blut);margin-bottom:3px}
+.ko-weg dl{margin:0;display:grid;grid-template-columns:86px 1fr;column-gap:8px;row-gap:2px;font-size:18px;line-height:1.04}
+.ko-weg dt{color:#3c5a1e}.ko-weg dt.p{color:var(--blut)}.ko-weg dt.v{color:var(--blass)}
+.ko-weg dd{margin:0}
+.ko-weg .ko-s{border-bottom:2px dashed #8a6a44}
+.ko-weg[aria-pressed=true]{background-color:var(--pap);border-color:var(--rot);box-shadow:inset 0 0 0 2px #d8b04a,0 0 0 2px var(--rot)}
+.ko-weg[aria-pressed=true]::after{content:"";position:absolute;right:12px;top:9px;width:9px;height:17px;border:solid var(--tinte);border-width:0 4px 4px 0;transform:rotate(40deg)}
+.ko-klein{color:#d8c499;font-size:17px;line-height:1.08;padding:7px 12px 0}
+/* The Big Board */
+.ko-brett{flex:1;min-height:0;position:relative;overflow:hidden;background:#6d4a2a}
+.ko-brett canvas{position:absolute;left:50%;top:0;image-rendering:pixelated;display:block}
+.ko-flaeche{position:absolute;left:50%;top:0;height:100%}
+.ko-brett canvas.ko-faeden{pointer-events:none;z-index:2}
+.ko-notiz::before{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;background:#d8b04a;box-shadow:0 0 0 2px #22150c,inset 2px 2px 0 #fff0b0}
+.ko-notiz{position:absolute;left:92px;top:126px;width:206px;padding:10px 12px 11px;background:var(--pap);background-image:var(--faser);border:0;box-shadow:4px 5px 0 #0006,inset 0 0 0 2px #cdb98c;transform:rotate(-1.6deg);text-align:left;font-size:18px;line-height:1.06}
+.ko-notiz h3{font-size:23px;color:var(--blut);line-height:1;margin-bottom:5px}
+.ko-notiz.neu{animation:ko-pin .5s steps(5) both}
+@keyframes ko-pin{from{transform:translateY(-70px) rotate(-9deg) scale(1.15);opacity:0}}
+.ko-balken{height:12px;background:#b49c6c;border:2px solid #412614;margin:2px 0 6px;position:relative}
+.ko-balken i{position:absolute;left:0;top:0;bottom:0;background:var(--gut);transition:width .6s steps(8)}
+.ko-notiz .n{color:var(--blass)}
+.ko-kachel{position:absolute;width:74px;text-align:center;color:#f3e2b8;font-size:17px;line-height:1.02;background:none;border:0;padding:0}
+.ko-kachel canvas{position:static;margin:0 auto 3px;display:block;width:64px;height:64px;background:#d8c499;border:3px solid #cdb98c;box-shadow:3px 3px 0 #0005}
+.ko-kachel.s canvas{border-style:dashed;border-color:#412614}
+.ko-kachel span{color:#f3e2b8}
+.ko-frei{position:absolute;color:#e9d6a6;font-size:17px;line-height:1.02;width:150px;text-align:center;opacity:.92}
+.ko-fertig{flex:none;background:#0d0a08;padding:8px 10px 10px;color:#f0c46a}
+.ko-fertig h2{font-size:23px;margin-bottom:5px}.ko-fertig p{color:#d8c499;font-size:18px;line-height:1.08}
+.ko-fertig .ko-k{display:block;width:100%;margin-top:9px;cursor:default}
+/* Der Zettel, geöffnet */
+.ko-zettel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#6d4a2a;background-image:radial-gradient(#0003 1px,#0000 1.5px);background-size:8px 8px;padding:10px 8px 6px;scrollbar-width:thin;scrollbar-color:#8a5c30 #0d0a08}
+.ko-blatt{background:var(--pap);background-image:var(--faser);padding:12px 14px 12px;box-shadow:4px 5px 0 #0006}
+.ko-wer{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.ko-wer canvas{flex:none;width:72px;height:72px;image-rendering:pixelated;background:#d8c499;border:3px solid #cdb98c}
+.ko-wer p{font-size:21px;line-height:1.08}.ko-wer .n{font-size:17px;color:var(--blass);margin-top:3px}
+.ko-blatt h3{font-size:21px;color:var(--blut);margin:7px 0 2px}
+.ko-zeile{display:flex;justify-content:space-between;gap:8px;font-size:21px}
+.ko-wirk{display:grid;grid-template-columns:1fr auto auto;column-gap:10px;align-items:center;border-bottom:2px dotted #a58a5c;padding:4px 0 5px;font-size:19px;line-height:1.02}
+.ko-wirk b.g{color:#3c5a1e}
+.ko-wirk small{grid-column:1/3;font-size:16px;color:var(--blass)}
+.ko-st{font-size:15px;line-height:1;padding:2px 5px 1px;white-space:nowrap;font-weight:700;letter-spacing:.5px;justify-self:end;grid-row:span 2}
+.ko-st.b{background:var(--gut);color:#f6ecd0;border:2px solid var(--gut)}
+.ko-st.w{border:2px solid var(--tinte)}
+.ko-st.s{border:2px dashed var(--tinte)}
+.ko-lauf{height:112px;margin-top:6px}
+.ko-frage{background:var(--dunkel);border:3px solid var(--rot);padding:8px 10px;margin-top:8px;font-size:19px;line-height:1.08}
+@media(max-width:375px){.ko-kopf h1{font-size:21px}.ko-kopf span{font-size:19px}.ko-kopf{gap:5px}}
+@media(max-height:700px){.ko-buehne{height:314px}.ko-kopf{height:50px}.ko-satz{font-size:21px;min-height:66px}.ko-kurz{font-size:17px;margin-top:5px}.ko-pap{padding:7px 11px 8px}.ko-wahl .ko-buehne{height:132px}.ko-wahl .ko-raum{transform:translateY(-180px)}.ko-weg{padding:5px 10px 6px}.ko-weg h3{font-size:21px}.ko-weg dl{font-size:17px;grid-template-columns:80px 1fr}.ko-fuss{padding:6px 6px 7px}}
+@media(orientation:landscape) and (max-height:520px){.ko{display:grid;grid-template-columns:390px 1fr;grid-template-rows:auto 1fr auto}.ko-kopf{grid-column:1/3;height:46px}.ko-buehne{grid-row:2/4;height:auto;border-bottom:0;border-right:3px solid #412614}.ko-rede,.ko-wege,.ko-zettel{grid-column:2}.ko-fuss{grid-column:2}.ko-brett{grid-column:1;grid-row:2/4;border-right:3px solid #412614}.ko-fertig{grid-column:2;grid-row:2/4}.ko-wahl .ko-buehne{height:auto}.ko-wahl .ko-raum{transform:none}.ko-voll{grid-column:1/3!important}.ko-satz{font-size:21px;min-height:0}}
+@media(prefers-reduced-motion:reduce){.ko-raum,.ko-balken i{transition:none}.ko-notiz.neu{animation:none}}

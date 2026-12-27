@@ -1,0 +1,121 @@
+{
+ "_info": "BS4 (BOGENTURNIER_FAHRPLAN.md): Sprüche der zehn Originale, von Vito Stillwell und vom Ausrufer. 120 Zeilen, je Figur zehn. marotte = je eine Zeile zu m1, m2, m3 in originale.json; treffer, daneben = nach dem eigenen Schuss; sieg, niederlage = gegen das Haus des Spielers ({h} = Name des Hauses); quintus = was Quintus über ihn sagt. {n} = Zahl. Kein Spott über Herkunft, Aussehen oder Gebrechen.",
+ "leute": {
+  "almost": {
+   "name": "Titus Almost",
+   "schild": "SEVEN SILVER. ROOM FOR ONE MORE.",
+   "marotte": ["Thank you. Thank you. I have not shot yet, but thank you.", "Seven. All silver. Silver goes with everything.", "It fits. I am only keeping it warm for the winner. Who is me."],
+   "treffer": ["As rehearsed.", "I would like to thank my bow, my mother, and whoever comes second."],
+   "daneben": ["That was the speech arrow. The real one comes next.", "Second place is first place with better manners."],
+   "sieg": "I beat {h}! Somebody write it down before the final.",
+   "niederlage": "{h} again. I have a silver with your name on the back.",
+   "quintus": "Titus has prepared a winner's speech every year for nine years, my friend. It is very moving. Nobody has heard it."
+  },
+  "witwe": {
+   "name": "Widow Arsinoe",
+   "schild": "THREE HUSBANDS. ONE HOBBY.",
+   "marotte": ["I am inconsolable. Is this dry? It is dry.", "One. Two. Three. And room on the chain.", "A good apple needs a steady man under it. You look steady."],
+   "treffer": ["They stood very still. Afterwards.", "He would have been so proud. All three."],
+   "daneben": ["I missed. I never used to miss. Ask anyone. You cannot.", "The apple moved. Gaius never moved. Not once."],
+   "sieg": "{h} shoots nicely. Do any of your men need a wife?",
+   "niederlage": "Beaten by {h}. I shall wear black. I was going to anyway.",
+   "quintus": "She shoots best at apples, my friend. Practice. A great deal of practice. Do not stand near her at lunch."
+  },
+  "ox": {
+   "name": "Ox Merula",
+   "schild": "BOWS WANTED. ANY CONDITION. BRIEFLY.",
+   "marotte": ["Sorry. Sorry. It was like that when I pulled it.", "There, there. You were a good bow. For a morning.", "A ribbon fixes it. See? Oh."],
+   "treffer": ["It went! All the way! And the bow is still one bow!", "I only pulled a little. Honest."],
+   "daneben": ["I was gentle. That is what went wrong.", "The arrow went that way. The bow went two ways."],
+   "sieg": "I beat {h}. Gently.",
+   "niederlage": "{h} wins. Their bows last all day. How?",
+   "quintus": "Nobody shoots farther. Nobody buys more bows. The bowyers love him like a rainy summer."
+  },
+  "gallus": {
+   "name": "Gallus the Breezy",
+   "schild": "RESULTS SUBJECT TO WEATHER.",
+   "marotte": ["North by north-east. Possibly. It is hiding.", "Straight down. That is the worst kind of wind.", "You saw that. The flag saw that. The flag is in on it."],
+   "treffer": ["I read the wind. It was an open book.", "The wind and I have an understanding today."],
+   "daneben": ["A gust. A small one. Very personal.", "There is a draught in this field. I have said so in writing."],
+   "sieg": "I beat {h} and the wind. Mostly the wind.",
+   "niederlage": "{h} had the wind behind them. I had it against me. Same wind.",
+   "quintus": "He waits. Then he waits some more. Bring a chair, my friend. He once blamed a gale inside a wine cellar."
+  },
+  "lucan": {
+   "name": "Lucan Softhand",
+   "schild": "NEPHEW OF THE COUNT. THE SERVANT IS INCLUDED.",
+   "marotte": ["Archery is exhausting. Look at my nails. Look at him.", "Fan. No, the other air.", "The sun was rude. You were asleep. One of you is dismissed."],
+   "treffer": ["I let go beautifully.", "We did that. I did the important part."],
+   "daneben": ["Again. He pulled it crooked. I only let go.", "That one does not count. My uncle will explain it to the judge."],
+   "sieg": "{h} lost to me. Well, to us. Well, to him. To me.",
+   "niederlage": "{h} wins. Their men pull their own strings. How common.",
+   "quintus": "The servant draws, the nephew lets go, and the Count pays the judge. A team sport, my friend."
+  },
+  "bartholo": {
+   "name": "Bartholo Quill",
+   "schild": "EVERY ARROW HAS A NAME. PLEASE RETURN THEM.",
+   "marotte": ["Goodbye, Prudence. Fly straight. Write if you can.", "There she goes. They grow up so fast.", "This one is Otho. He is new. Be kind to him."],
+   "treffer": ["Well done, Prudence! Stay there, I am coming.", "She did it. I only stood behind her."],
+   "daneben": ["Felix is in the hedge. Felix is ALONE in the hedge.", "Not the fifth. Anyone but the fifth. He was my favourite."],
+   "sieg": "We beat {h}. All twenty-four of us.",
+   "niederlage": "{h} wins. Their arrows have no names. Poor things.",
+   "quintus": "He weeps when they leave and weeps when he fetches them. The fifth arrow shakes. He loves it too much to let go properly."
+  },
+  "decimus": {
+   "name": "Decimus Nine",
+   "schild": "SAFETY FIRST. ASK ME HOW I KNOW.",
+   "marotte": ["RULE ONE! NEVER POINT AT WHAT YOU WISH TO KEEP!", "Six, seven, eight, nine. Nine. As planned.", "SHARP. I checked. THE ARROW IS SHARP, EVERYONE."],
+   "treffer": ["SAFE AND CORRECT!", "THAT IS HOW IT IS DONE! NOTE THE FINGERS! ALL NINE!"],
+   "daneben": ["A SAFE MISS! NOBODY WAS STANDING THERE!", "I MISSED RESPONSIBLY!"],
+   "sieg": "{h} LOST SAFELY. WELL DONE, EVERYONE.",
+   "niederlage": "{h} WINS. I WISH TO INSPECT THEIR FINGERS.",
+   "quintus": "He lost the finger during the lecture, my friend. Rule four. He was demonstrating rule four. He is, annoyingly, very good."
+  },
+  "tacet": {
+   "name": "Brother Tacet",
+   "schild": "FORMERLY A PAIR.",
+   "marotte": ["…", "He stood about here. A little taller.", "… the orchard. No."],
+   "treffer": ["We always hit that one.", "…"],
+   "daneben": ["He would have said something.", "… left. He always said left."],
+   "sieg": "{h}. Good shooting. He would have liked you.",
+   "niederlage": "{h}. … Well shot.",
+   "quintus": "They were a pair with one bearer between them. Were. He shoots everything but the apple. He just looks at it for a long time."
+  },
+  "evaristo": {
+   "name": "Master Evaristo",
+   "schild": "DO NOT WAKE. EXCEPT FOR HIS TURN.",
+   "marotte": ["Zzz… mnh. Zzz.", "Is it my turn? Which year is it? Never mind, I will ask the target.", "Pfff. Pfff. Somebody move this tassel."],
+   "treffer": ["Mm. Good. Wake me for the next.", "I dreamt that one."],
+   "daneben": ["Who shot that? Was it me? I was not here.", "That one went off in my sleep. It happens after eighty."],
+   "sieg": "I beat {h}? When? Lovely. Tell me again tomorrow.",
+   "niederlage": "{h} won. Good. Young people should win something.",
+   "quintus": "Eighty-one, my friend, and he has slept through four emperors. Every tenth arrow leaves without him. The others do not miss."
+  },
+  "baecker": {
+   "name": "The Masked Bowman",
+   "schild": "IDENTITY UNKNOWN. ROLLS TWO FOR ONE g.",
+   "marotte": ["Flour? What flour? This is… mystery dust.", "The sand! The loaves! I mean: my secret business.", "Behold, I vanish into the… that is not my bread."],
+   "treffer": ["Nobody knows who I am!", "Risen to the occasion. That is not a clue."],
+   "daneben": ["A masked man misses in mysterious ways.", "The crust distracted me. What crust. There is no crust."],
+   "sieg": "{h} beaten by a stranger! A total stranger! Open tomorrow at six.",
+   "niederlage": "{h} wins. I must go. Something is… burning. Elsewhere.",
+   "quintus": "Everyone knows it is the baker, my friend. Nobody says it. The bread is too good. When it is done, so is he."
+  }
+ },
+ "vito": {
+  "name": "Vito Stillwell",
+  "schild": "{a} APPLES, {n} SCARS",
+  "marotte": ["One, two… that one is from Tuesday… nine. Still nine.", "Hm hm hmm. Hm.", "One more turn. It keeps the draught out."],
+  "treffer": ["Apple. Good. I felt nothing. That is the job.", "Next."],
+  "daneben": ["Left a bit. No, your left. No. Ow.", "That is a bandage. Add it to the bill."],
+  "stufen": ["Good as new. Nearly.", "It only hurts when they shoot.", "The arm is resting. The rest of me is working.", "I can see fine. With this one.", "Hmm hm hmm. Mm-hm."],
+  "quintus": "Two hundred and fourteen apples, nine scars, and he has never once ducked. He does not die, my friend. He invoices."
+ },
+ "ausrufer": {
+  "name": "The Crier",
+  "schild": "LOUD BY APPOINTMENT.",
+  "marotte": ["Ahem. Ahem. Mi mi mi. Glrrgl. Ready.", "The list of today's archers… is longer than… where does it end?", "CLANG! CLANG! What? I said CLANG."],
+  "ansage": ["Ladies, gentlemen, next of kin!", "Next to shoot: {s}. Next to stand very still: {t}.", "A new record: {n} steps! The bearer wishes it known that he is fine.", "Please keep your seats, your heads, and your children.", "The management reminds you: the apple is the red one."],
+  "trauer": ["Hats off. Thank you. Hats on. Next!", "A short silence. Shorter. Thank you."]
+ }
+}
