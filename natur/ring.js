@@ -61,7 +61,8 @@ function neueSeile(){var L=[];for(var s=0;s<4;s++)for(var k=0;k<3;k++)L.push({s:
 var FED=2*Math.PI*4.6,DAEMPF=.13,MAXI=36;                      // Schwingungen je Sekunde, Dämpfung, weiteste Auslenkung
 // Körper als schiefe Säule: Mitte und halbe Breite in der Höhe h
 function koerper(a){var L=a.lift,f=Math.cos(a.a||0)>=0?1:-1,w=a.fsNeig!=null?a.fsNeig:L?(L.r||0)*f:0,k=((a.g&&a.g.height)||180)/180*(a.renderScale||1);
- return{x:a.x+(L&&L.dx||0),y:a.y,w:w,k:k,tief:Math.tan(Math.max(-1,Math.min(1,a.fsNeigTief||0))),bei:function(h){return[this.x+Math.tan(Math.max(-1.1,Math.min(1.1,w)))*h,(h<26?8:h<42?9:11.5)*k]}}}
+ var js=N.jubel&&N.jubel.amSeil&&N.jubel.amSeil(a);/* JB5: der Sieger lehnt sich im Bild an die Seile */if(js)w=js.w;
+ return{x:a.x+(L&&L.dx||0)+(js?js.x:0),y:a.y+(js?js.y:0),w:w,k:k,tief:Math.tan(Math.max(-1,Math.min(1,a.fsNeigTief||0))),bei:function(h){return[this.x+Math.tan(Math.max(-1.1,Math.min(1.1,w)))*h,(h<26?8:h<42?9:11.5)*k]}}}
 function liegt(a){return!!(a.g&&a.g.dead||a.down||a.state==='fallen'||a.state==='crawl')}
 function innen(a){if(a.ringAussen){S.drin.delete(a.id);return false}var x=Math.abs(a.x-CX)-kante(a.y),y=Math.max(MASS.y0-a.y,a.y-MASS.y1),d=Math.max(x,y);if(d<=0)S.drin.add(a.id);else if(d>45)S.drin.delete(a.id);return S.drin.has(a.id)}
 function rechne(b,dt){var A=S.leute,i,j;for(i=0;i<S.seile.length;i++)S.seile[i].druck=0;
@@ -137,7 +138,7 @@ function dinge(b,flaeche){if(!S||!S.an||!M.arenaPlaetze||M.arenaPlaetze.key!==S.
  for(i=0;i<FESTE.length;i++)dazu(FESTE[i].n,FESTE[i].y,FESTE[i].x,FESTE[i].m);
  dazu('hinten',ya-2,null,function(){for(var k=0;k<3;k++)seil(S.seile[k],0,S.seile[k].l);tropfen(0);fackelarm(0,1);fackelarm(1,2);pfosten(0);pfosten(1)});
  // Seiten: an jedem Kämpfer geteilt, der bis an dieses Seil reichen kann
- [3,1].forEach(function(s){var X=s===3?MASS.x0:MASS.x1,Y=A.filter(function(a){return Math.abs(a.x-X)<(liegt(a)?120:95)}).map(function(a){return a.y}).filter(function(y){return y>y0&&y<y1}).sort(function(p,q){return p-q}),K=[y0].concat(Y,[y1]);
+ [3,1].forEach(function(s){var X=s===3?MASS.x0:MASS.x1,Y=A.map(function(a){var js=N.jubel&&N.jubel.amSeil&&N.jubel.amSeil(a);return js?{a:a,x:a.x+js.x,y:a.y+js.y}:{a:a,x:a.x,y:a.y}}/* JB5 */).filter(function(q){return Math.abs(q.x-X)<(liegt(q.a)?120:95)}).map(function(q){return q.y}).filter(function(y){return y>y0&&y<y1}).sort(function(p,q){return p-q}),K=[y0].concat(Y,[y1]);
   for(var j=0;j<K.length-1;j++){if(K[j+1]-K[j]<.01)continue;(function(von,bis,erstes){dazu(s===3?'links':'rechts',(von+bis)/2,X,function(){for(var k=0;k<3;k++)seil(S.seile[s*3+k],von-y0+(erstes?3:0),bis-y0)},von,bis)})(K[j],K[j+1],!j)}});
  dazu('vorn',yb+2,null,function(){for(var k=0;k<3;k++)seil(S.seile[6+k],0,S.seile[6+k].l);tropfen(2);pfosten(3);pfosten(2)});
  return L}
