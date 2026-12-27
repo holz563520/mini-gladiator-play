@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='0e7f7d24';
+var BUILD='3559fd9d';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -118,6 +118,7 @@ var BUILD='0e7f7d24';
   if(n==='koennen-spiel'&&FS(3)&&FS(31)){const h=document.createElement('script');h.async=false;h.src='../natur/treffer.js?v='+V;h.onerror=()=>console.warn('FS31');document.body.appendChild(h);}/* FS31: getroffen von Waffen; nach faust-treffer.js, es hängt sich an dessen Zucken */
   if(n==='koennen-spiel'&&FS(3)&&FS(15)){const h=document.createElement('script');h.async=false;h.src='../natur/gleichgewicht.js?v='+V;h.onerror=()=>console.warn('FS15');document.body.appendChild(h);}/* FS15: taumeln, knien, zurücklehnen, stolpern */
   if(n==='koennen-spiel'&&FS(3)&&FS(4)&&FS(35)){const h=document.createElement('script');h.async=false;h.src='../natur/drohen.js?v='+V;h.onerror=()=>console.warn('FS35');document.body.appendChild(h);}/* FS35: sich bedrohen */
+  if(n==='koennen-spiel'&&FS(2)&&FS(3)&&FS(32)){const h=document.createElement('script');h.async=false;h.src='../natur/ende.js?v='+V;h.onerror=()=>console.warn('FS32');document.body.appendChild(h);}/* FS32: Abstechen, Urteil und Hinrichtung */
   if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0'))for(const t of['kern','muster']){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/'+t+'.js?v='+V;h.onerror=()=>console.warn('JB1');document.body.appendChild(h);}/* JB1 (JUBEL_FAHRPLAN.md): Jubeln, bis JB7 nur mit ?jb=1 */
   if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0')&&!fsQ('jb4=0')){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/spotten.js?v='+V;h.onerror=()=>console.warn('JB4');document.body.appendChild(h);}/* JB4: Beleidigen und Drohen */
   if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0')&&!fsQ('jb2=0')){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/springen.js?v='+V;h.onerror=()=>console.warn('JB2');document.body.appendChild(h);}/* JB2: Springen und Akrobatik */

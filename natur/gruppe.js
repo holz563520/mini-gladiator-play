@@ -102,7 +102,7 @@ arten.verlierer={titel:'Verlierer mit hängendem Kopf',dauer:4.4,
 const unter=n=>n!=='armN'&&n!=='kopf'&&n!=='vorn';
 // ══════ Wer mit wem? ══════
 let Z=null;/* {b, uhr, plan nächste Suche, S: Map Kämpfer → Platz, G: Gruppen, ort: Map Kämpfer → wo er danach stehen bleibt, zuletzt} */
-const mensch=a=>a.g&&a.g.body&&a.g.appearance&&!a.lion&&!a.rex&&!a.hahn&&!a.dog&&!a.D,liegt=a=>!!(a.down||a.g&&a.g.dead),jubelt=a=>!!(N.jubel&&N.jubel.von(a)),box=b=>b.actors.length===2&&!!b.actors[0].riemen;
+const mensch=a=>a.g&&a.g.body&&a.g.appearance&&!a.lion&&!a.rex&&!a.hahn&&!a.dog&&!a.D,liegt=a=>!!(a.down||a.g&&a.g.dead),jubelt=a=>!!(N.jubel&&N.jubel.von(a)||N.ende&&N.ende.tut(a)/* FS32: er zieht noch die Waffe heraus und macht sie sauber */),box=b=>b.actors.length===2&&!!b.actors[0].riemen;
 const steht=a=>mensch(a)&&!liegt(a)&&!(a.fallTimer>0||a.kneeTimer>0||a.netTimer>0||a.wind>0||a.swing>0)&&!['fallen','crawl','rising','mercy','execute'].includes(a.state)&&!M.battleHidden?.(a);
 const jetzt=a=>{const B=N.kern.von(a);return[a.x+(B&&B.vx||0),a.y+(B&&B.vy||0)]},siegerVon=b=>b.finale?b.finale.winner:(b.actors.find(a=>a.state==='celebrate')||{}).team;
 const wund=a=>M.health(a.g)<62||a.g.blood<52||!!(M.legImpairment&&Math.max(M.legImpairment(a.g,'l'),M.legImpairment(a.g,'r'))>.3);

@@ -103,6 +103,8 @@ var G=[
   achte:'Achte darauf, ob ein geblockter Schlag Schild, Arm und Schulter sichtbar zurückdrückt, ob sie sich hinter dem Schild klein machen und ob der Schildstoß Gewicht hat.',dann:'Alle fünf Schilde sind dabei, drei gegen drei. Mit „Zoom“ kommst du näher heran.'},
  {id:'wunden',titel:'Getroffen von Waffen',schritte:['FS31'],seite:'pruefen/kampf.html',frage:'kampf=wunden&fs=1',
   achte:'Achte darauf, ob Schnitt, Stich und Wucht verschieden wirken: wegdrehen, über der Klinge zusammenklappen, zurücktaumeln, den Arm hängen lassen, im Knie einknicken.',dann:'Drei gegen drei mit Klingen, Speer, Kolben und Hammer. Wer eine Hand frei hat, greift bei schweren Wunden hin. Mit „Zoom“ kommst du näher heran.'},
+ {id:'abstechen',titel:'Abstechen und letzter Stoß',schritte:['FS32'],halt:'Darauf wartet das Einschalten aller Waffen (FS33).',seite:'pruefen/kampf.html',frage:'kampf=abstechen&fs=1',
+  achte:'Achte darauf, wie er über dem Liegenden steht: Zögert er oder sticht er kalt zu, steht der Fuß richtig auf dem Körper, zieht er die Waffe mit Mühe heraus und macht er sie danach sauber?',dann:'Dafür muss einer am Boden liegen, notfalls „Neuer Kampf“. Am Kampfende kommt das Urteil. Mit „Zoom“ kommst du näher heran.'},
  {id:'faeuste',titel:'Deckung und Kopfschlag',schritte:['FS5'],frei:'Diesen Punkt hast du am 24.12. schon freigegeben. Du kannst ihn hier noch einmal ansehen.',seite:'pruefen/kampf.html',frage:'kampf=faust&fs=1',
   achte:'Achte darauf, ob die Fäuste in der Deckung federn und die gerade Faust mit Gewicht ins Ziel geht und sofort zurückkommt.',dann:'Mit „Zoom“ kommst du näher heran.'},
  {id:'faust-haken',titel:'Haken und Schwinger',schritte:['FS6'],seite:'pruefen/kampf.html',frage:'kampf=faust&fs=1',
