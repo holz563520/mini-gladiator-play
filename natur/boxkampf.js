@@ -131,7 +131,7 @@ function tafel(){if(X.fertig)return;X.fertig=true;var r=X.T.f.result,n=X.namen,w
 // ══════ Anschlüsse im Kampffenster ══════
 function anschluss(){var M=G.MG,N=M.natur,b=X.b,mein=function(){return X&&M.s.battle===X.b};
  var f0=M.fixedStep;M.fixedStep=function(dt){if(!mein())return f0.apply(this,arguments);if(!b.paused)schritt(dt||DT)};
- var p0=M.presentationStep;M.presentationStep=function(dt){if(!mein())return p0&&p0.apply(this,arguments);if(N.jubel&&N.jubel.kurz)N.jubel.kurz.takt(dt);/* JB6 */if(N.jubel&&X.jubelt!=null)N.jubel.takt(dt);/* JB1 */anzeigen();if(T1()&&!b.paused)try{var z=X.T.z[kl(Math.floor((X.t||0)/DT),0,X.T.n-1)];G.BXS.crowd(X.t<0?.2:X.t>X.T.ende?.5:z[6],X.t<X.T.ende)}catch(e){}};
+ var p0=M.presentationStep;M.presentationStep=function(dt){if(!mein())return p0&&p0.apply(this,arguments);if(N.jubel&&N.jubel.kurz)N.jubel.kurz.takt(dt);/* JB6 */if(N.jubel&&X.jubelt!=null)N.jubel.takt(dt);/* JB1 */if(N.gruppe&&X.jubelt!=null)N.gruppe.takt(dt);/* FS39 */anzeigen();if(T1()&&!b.paused)try{var z=X.T.z[kl(Math.floor((X.t||0)/DT),0,X.T.n-1)];G.BXS.crowd(X.t<0?.2:X.t>X.T.ende?.5:z[6],X.t<X.T.ende)}catch(e){}};
  var h0=M.updateBattleHUD;M.updateBattleHUD=function(){return mein()?undefined:h0&&h0.apply(this,arguments)};
  ['speakLine','scream'].forEach(function(k){var s=M[k];if(typeof s==='function')M[k]=function(){return mein()?undefined:s.apply(this,arguments)}});M.modIntro=function(){return false};
  M.battleCamera=kamera;

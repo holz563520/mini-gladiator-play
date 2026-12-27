@@ -161,6 +161,7 @@ const trifftKopf=(a,B)=>a.stoss&&(a.oben||a.arm)&&a.gegen===B.a.id;
 function wunsch(A,p,B,q){const a=info(A),b=info(B),d=B.ding||A.ding?A.y-B.y:(A.y-B.y)/(A.mass||1),y=d||(A.i-B.i)*1e-6;if(!a||!b)return Math.sign(y);
  if(a.liegt!==b.liegt)return a.liegt?-1:1;if(a.liegt&&N.liegen)return N.liegen.ueber(A.a,B.a,d);/* FS13: wer später fiel, liegt als Ganzes obenauf */
  if(a.liegt||A.back||B.back)return Math.sign(y);
+ if(N.gruppe){const g=N.gruppe.ueber(A.a,p,B.a,q);if(g)return g}/* FS39: Kameraden, Handschlag */
  const gegner=a.gegen===B.a.id||b.gegen===A.a.id;if(!gegner||Math.abs(d)>NAH*2)return Math.sign(y);   // Teil für Teil nur zwischen Gegnern, wer nur danebensteht, liegt nach seiner Tiefe im Feld
  /* FS27: Beim Schildstoß liegt der Schild am hinteren Arm vor dem Leib des Gegners, aber wie sonst auch hinter dessen vorderem Arm */if(M.natur.schild){if(p==='armF'&&q==='armN'&&A.a.shieldBashTimer>0)return-1;if(q==='armF'&&p==='armN'&&B.a.shieldBashTimer>0)return 1}
  const sp=a.schlag===p,sq=b.schlag===q,hp=!!HAND[p]||sp,hq=!!HAND[q]||sq/* FS6: beide ja oder nein, sonst galten hinterer Schlagarm und vorderer Arm als ungleich und jeder wollte oben liegen */;
@@ -236,7 +237,7 @@ const mensch=a=>!a.rex&&!a.hahn&&!a.draggedBy&&!a.grabbedBy&&a.g&&a.g.body;
 // Fasst nahe Figuren zusammen. O = Liste der Dinge im Bild {y, x, a, render}. Aufgezeichnet wird jeder an seinem alten Platz in der Reihe (Waffen zielen auf das eben Gemalte), wirklich gemalt beim letzten der Gruppe
 // FS10: gemalt wird er, wo der Bewegungskern ihn hinstellt (Schritt auf den Gegner zu, nur im Bild)
 const vers=a=>{const q=N.kern&&N.kern.von(a);return q&&(q.vx||q.vy)?q:null};
-function gruppen(O,b,echt,setze){NEU=new Map();if(b.actors.length>60||b.verdictCamera||NUR&&!b.actors.some(a=>mensch(a)&&fuer(a)))return void(GEMERKT=NEU);
+function gruppen(O,b,echt,setze){NEU=new Map();if(b.actors.length>60||b.verdictCamera&&!N.gruppe?.laeuft()/* FS39 */||NUR&&!b.actors.some(a=>mensch(a)&&fuer(a)))return void(GEMERKT=NEU);
  const F=O.filter(o=>o.a&&mensch(o.a)&&!(M.battleHidden?.(o.a))),el=new Map(F.map(o=>[o,o])),wurzel=o=>{while(el.get(o)!==o)o=el.get(o);return o},gr=new Map(F.map(o=>[o,1])),P=[];
  const weite=a=>{const w=M.weapon(a);return(['spear','trident','halberd','javelin'].includes(w.id)?84:w.id==='fist'?46:72)*Math.max(1,a.renderScale||1)};
  for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const p=F[i],q=F[j],vp=vers(p.a),vq=vers(q.a),dx=Math.abs(p.a.x+(vp?vp.vx:0)-q.a.x-(vq?vq.vx:0)),dy=Math.abs(p.a.y+(vp?vp.vy:0)-q.a.y-(vq?vq.vy:0));const beide=liegt(p.a)&&liegt(q.a);if(beide){/* FS13: Liegende übereinander, zuletzt geprüft */if(N.liegen&&dy<44&&dx<150)P.push([1e4+dx+dy*1.5,p,q]);continue}if(dy>46||dx>Math.max(weite(p.a),weite(q.a))+34||!fuer(p.a)&&!fuer(q.a))continue;P.push([dx+dy*1.5,p,q])}
@@ -251,5 +252,5 @@ function gruppen(O,b,echt,setze){NEU=new Map();if(b.actors.length>60||b.verdictC
  if(!offen)GEMERKT=NEU}
 // Faust: beide Hände gleich, solange er mit bloßen Händen aufrecht kämpft. R = rect aus arena.js
 function faust(R,h,haut,fern){R(h.x-4,h.y-4,8,8,'#22150c');R(h.x-3,h.y-3,6,6,haut);R(h.x-3,h.y-3,6,1,fern?'#d9ac8166':'#eac39a');R(h.x-1,h.y,1,3,'#22150c55');R(h.x+1,h.y,1,3,'#22150c55')}
-N.eb={fuer,vorn:a=>ARM.get(a.id)?.v/* FS28: liegt sein hinterer Unterarm gerade vor dem Körper? */,neuerUmriss:b=>UMRISS.delete(b)/* FS13 */,nur:NUR,Blatt,einzeln,gruppen,faust,VORN,HINTEN,wunsch,beruehrt,pruef:null,zahl:null,vergiss(){GEMERKT=new Map();NEU=new Map();ARM.clear();RUECKEN.clear();STOSS.clear()},merk:()=>GEMERKT};
+N.eb={fuer,vorn:a=>ARM.get(a.id)?.v/* FS28: liegt sein hinterer Unterarm gerade vor dem Körper? */,neuerUmriss:b=>UMRISS.delete(b)/* FS13 */,nur:NUR,Blatt,einzeln,gruppen,faust,VORN,HINTEN,wunsch,beruehrt,pruef:null,zahl:null,vergiss(){GEMERKT=new Map();NEU=new Map();ARM.clear();RUECKEN.clear();STOSS.clear()},merk:()=>GEMERKT,/* FS39: 1 = Teil p von a liegt gerade über Teil q von b, −1 darunter, 0 = sie berühren sich nicht */gemerkt(a,p,b,q){const x=nummerVon(a),y=nummerVon(b),v=x<y?1:-1;return v*(GEMERKT.get((v>0?x*65536+y:y*65536+x)*256+(v>0?TNR[p]*16+TNR[q]:TNR[q]*16+TNR[p]))||0)}};
 })();
