@@ -12,7 +12,7 @@
 // Hinaus: {id, kopf} mit Zeiten, Schlägen und Takten, dann je Zeile {id, stueck}, am Ende {id, fertig}, für Töne {id, tonstueck}, bei Fehlern {id, fehler}.
 'use strict';
 self.window=self;
-const V='886bed41', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
+const V='d68724e5', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
 importScripts(...['stimme-en-lex','stimme-en','partitur','ausdruck','singen','instrumente','ensemble'].map(n=>'astra/'+n+'.js?v='+V));
 let MEL=null;
 const holeMelodien=()=>MEL?Promise.resolve(MEL):fetch('melodien.json?v='+V).then(r=>{if(!r.ok)throw Error('melodien.json '+r.status);return r.json();}).then(j=>MEL=j);
@@ -172,6 +172,7 @@ async function singe(d){
  const {id}=d,M=await holeMelodien(),t=performance.now();
  if(/^wild-/.test(d.melodie||d.lied?.melodie||'')){if(!self.AstraWild)importScripts('wild.js?v='+V);return AstraWild.singe(d,M,t);}   // Techno und Rock: eigener Weg
  if(/^rap-/.test(d.melodie||d.lied?.melodie||'')){if(!self.AstraWild)importScripts('wild.js?v='+V);if(!self.AstraRap)importScripts('rap.js?v='+V);return AstraRap.singe(d,M,t);}   // Sprechgesang (BD17): eigener Weg
+ if(/^keller-/.test(d.melodie||d.lied?.melodie||'')){if(!self.AstraWild)importScripts('wild.js?v='+V);if(!self.AstraKeller)importScripts('kellerband.js?v='+V);return AstraKeller.singe(d,M,t);}   // Band im Trainingskeller (Phase KM): eigener Weg
  if(/^satz-/.test(d.melodie||d.lied?.melodie||'')){if(!self.AstraSatz)importScripts('satz.js?v='+V);return AstraSatz.singe(d,M,t);}   // Ausgeschriebene mehrstimmige Sätze: eigener Weg
  if((d.melodie||d.lied?.melodie)==='ballade-cold'){if(!self.AT3STIL?.coldballad)importScripts('stil/coldballad.js?v='+V);return AT3STIL.coldballad.singe(d,M,t);}   // „Hold Me (I Am Cold)“: eigener Weg, mit Windspiel und Eule
  const L=bauen(M,d),{score,band,plaene,st}=L;
