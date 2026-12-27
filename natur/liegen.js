@@ -48,6 +48,7 @@ function stellung(P,o){const s=P.s,K=o.krumm||0,atem=(o.atem||0)*(o.tief||.4),t0
  let m=P.m.slice(),h=P.o.slice();if(s>0&&K){m=zp(m,[15+l,-36],K*(o.wunde?0:.8))}
  if(o.zug){const u=Math.max(0,o.zug);m=zp(m,[17,-73],u);h=zp(h,[-6,-70],Math.max(0,-o.zug))}
  if(o.wunde&&o.halt){const w=o.wunde;m=zp(m,[w[0]+l*kl((-w[1]-30)/20,0,1),w[1]],o.halt*(1-Math.abs(o.zug||0)))}
+ /* FS38 (angst.js): Kopf heben und umsehen, den Arm um Gnade nach oben strecken */if(o.kopf){k[0]+=(s<0?4.5:-3.5)*o.kopf;k[1]+=(s<0?2:-1)*o.kopf+(o.dreh||0)*1.2}if(o.fleh){const z=o.zitt||[0,0];m=zp(m,s<0?[l+33+z[0],-56+z[1]]:[l-3+z[0],-74+z[1]],o.fleh)}
  return{s,t,X,l,k,r:b[0],f:b[1],m:reicht(m[0]+(o.wunde&&o.halt?0:l),m[1],l+9),o:reicht(h[0]+l,h[1],l-9),H,flach:!!P.flach}}
 
 // ══════ Welche Wunde? ══════ nur was die vordere Hand erreicht
@@ -69,10 +70,10 @@ function lebt(a,R,time,liegt){const dt=kl(time-R.time,0,.15);R.time=time;const g
  // Hand an die Wunde
  if(!R.ohne){const w=wunde(g),Z=w&&ORT[w];if(Z){if(!R.ort)R.ort=Z.slice();const u=1-Math.exp(-dt*4);R.ort=zp(R.ort,Z,u)}R.halt+=((Z&&(t>.25)?1:0)-R.halt)*(1-Math.exp(-dt*3.2));if(!R.ort)R.halt=0;o.wunde=R.ort;o.halt=R.halt}
  // Krümmen und Kriechen wechseln sich ab, dazwischen liegt er still
- R.krumm=R.zug=0;if(!R.ohne&&t>.6){const D=3.4+2.6*R.z(11),q=(t-.6)/D,c=q|0,u=q-c;if(c!==R.zyk){R.weg+=R.teil||0;R.teil=0;R.zyk=c;const x=R.z(20+c),b=g.body,kann=a.down&&R.weg<KRIECH-4&&(g.blood??100)>18&&!['lt','rt'].every(p=>b[p].missing)&&!b.rua.fracture&&!b.rfa.fracture;R.tut=N.liegen.tut?N.liegen.tut(a):x<.45?'krumm':x<.8&&kann?'kriech':''}
+ R.krumm=R.zug=0;if(!R.ohne&&t>.6){const D=3.4+2.6*R.z(11),q=(t-.6)/D,c=q|0,u=q-c;if(c!==R.zyk){R.weg+=R.teil||0;R.teil=0;R.zyk=c;const x=R.z(20+c),b=g.body,kann=a.down&&R.weg<KRIECH-4&&(g.blood??100)>18&&!['lt','rt'].every(p=>b[p].missing)&&!b.rua.fracture&&!b.rfa.fracture;R.tut=N.liegen.tut?N.liegen.tut(a):N.angst?.still(a)/* FS38: stellt sich tot */?'':x<.45?'krumm':x<.8&&kann?'kriech':''}
   if(R.tut==='krumm')R.krumm=sanft(u/.28)*(1-sanft((u-.55)/.4))*(.65+.35*R.z(40+R.zyk))*(1+.05*Math.sin(uhr*11)*(u<.6?1:0));
   else if(R.tut==='kriech'){if(R.s>0){R.zug=sanft(u/.3)*(1-sanft((u-.4)/.5));R.teil=6*sanft((u-.36)/.42)}else{R.krumm=.55*sanft(u/.3)*(1-sanft((u-.42)/.4));R.teil=4.5*sanft((u-.42)/.36)}}}
- o.krumm=R.krumm;o.zug=R.zug;o.weg=R.weg+(R.teil||0);return o}
+ o.krumm=R.krumm;o.zug=R.zug;o.weg=R.weg+(R.teil||0);if(N.angst&&a.down)N.angst.lage(a,R,o,time,dt);/* FS38: totstellen, um Gnade flehen */return o}
 
 // ══════ Anschluss an arena.js: ein Paket wie in sturz-fx.js ══════ g = Anteil dieser Haltung, H = was vorher malte (oder null)
 function paket(a,R,V,g,H,extra){const Y=H?Object.create(H):{T:V.X,S:false,C:false,sh:1,hold:false},hw=H?H.w||0:0,mix=(name,ziel)=>x=>{const v=H?H[name](zw(x,ziel,hw)):x;return zw(v,ziel,g)},b=a.g.body;let T=V.t,kipp=null;
@@ -129,6 +130,6 @@ function ueber(a,b,d){for(const x of d<0?[a,b]:[b,a])if(!NR.has(x))NR.set(x,++za
 // Fallen zwei im selben Augenblick, bleibt oben, wer schon vorher vorn lag (v: +1 = a, −1 = b), sonst tauschten sie sichtbar den Platz
 function zugleich(a,b,v){if(!v||!WANN.has(a)||!WANN.has(b)||Math.abs(WANN.get(a)-WANN.get(b))>.05||ueber(a,b,0)===v)return;const n=NR.get(a);NR.set(a,NR.get(b));NR.set(b,n)}
 // Bewegt er sich gerade sichtbar? Dann malt arena.js ihn in jedem Bild, sonst genügt das Zwischenbild achtmal je Sekunde
-const regt=a=>{const R=VON.get(a);return!!R&&!a.g.dead&&!aus.fehler&&(R.krumm>.02||R.zug>.02||R.ein<1)};
+const regt=a=>{const R=VON.get(a);return!!R&&!a.g.dead&&!aus.fehler&&(R.krumm>.02||R.zug>.02||R.ein<1||!!N.angst?.regt(a)/* FS38 */)};
 N.liegen={zuletzt:a=>NR.set(a,++zaehler)/* FS14: sackt er beim Aufstehen zusammen, liegt er obenauf */,regt,HALTUNG,NAMEN,WAHL,ORT,KRIECH,waehle,stellung,knie,wunde,ueber,zugleich,aus,wunsch:null,tut:null/* beide nur für tools/fs-liegen.cjs */,von:a=>VON.get(a)};
 })();

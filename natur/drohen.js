@@ -160,6 +160,6 @@ function fliegt(c,unten){const b=M.s.battle;if(!b)return;for(const a of b.actors
 for(const[n,unten]of[['battleOverlay',0],['battleUnderlay',1]]){const o=M[n];M[n]=function(c){const r=o&&o.apply(this,arguments);if(!D.aus)try{c.save();fliegt(c,unten);c.restore()}catch(e){D.aus=e;console.error('FS35 abgeschaltet:',e)}return r}}
 // Wer droht, wird in jedem Bild frisch gemalt, nicht 15-mal je Sekunde aus dem Zwischenspeicher
 if(M.fallFx&&M.fallFx.busy){const b0=M.fallFx.busy;M.fallFx.busy=function(a){return !!nun(a)||b0.apply(this,arguments)}}
-const D=N.drohen={arten:ART,passt,P:P0,wunsch:null,immer:false,stumm:false,aus:null,miene,griff,hand,von:nun,rolle,pause,stelle(a,id){const B=K.von(a),S=stand(a);S.b=M.s.battle;schluss(S,B?B.nun.t:0);const e=beginne(S,ART.get(id),B?B.nun.t+1e-4:0);S.pause=true;S.t=e.ab;return e},vergiss(a){WER.delete(a);GRIFF.delete(a)}};
+const D=N.drohen={arten:ART,passt,P:P0,wunsch:null,immer:false,stumm:false,aus:null,miene,griff,hand,von:nun,rolle,pause,haende,platz:frei/* beide für angst.js, FS38 */,stelle(a,id){const B=K.von(a),S=stand(a);S.b=M.s.battle;schluss(S,B?B.nun.t:0);const e=beginne(S,ART.get(id),B?B.nun.t+1e-4:0);S.pause=true;S.t=e.ab;return e},vergiss(a){WER.delete(a);GRIFF.delete(a)}};
 {let q=location.search;try{q+='&'+window.parent.location.search.slice(1)}catch(e){}const w=/[?&]droh=([a-z]+)/.exec(q);if(w){D.immer=true;if(ART.has(w[1]))D.wunsch=w[1]}}
 })();

@@ -132,7 +132,7 @@ const STOLPER=new WeakMap(),TAKT=1.5,LANG=.86;
 const schlaegt=x=>!!x&&(x.wind>0||x.swing>0||!!x.pendingStrike||x.kickTimer>0||x.shieldBashTimer>0);
 function stolpert(z){const a=z.a,W=stand(z),t=z.t;if(!W)return null;let q=STOLPER.get(a);if(q&&(t<q.t-1e-6||t-q.t>.5))q=null;if(!q)STOLPER.set(a,q={t,ab:-9,letzt:Math.floor(t/TAKT+z.wurf(61)),sprung:a.backsteps||0,nr:0});
  const g=a.target!=null&&M.s.battle.actors.find(x=>x.id===(a.target.id||a.target)),frei=!schlaegt(a)&&!schlaegt(g)&&!a.block&&!(a.guardTime>0)&&!(a.jumpTimer>0)&&!(a.dodgeTimer>0)&&!(z.schlag&&z.schlag.nach<.3)&&!(z.treffer&&z.treffer.seit<.5)&&!a.surrendered&&z.w.id!=='fist',s=koennen(z),i=Math.floor(t/TAKT+z.wurf(61)),muede=kl((a.g.fatigue||0)/100,0,1)*.15+kl(a.daze||0,0,1)*.2;
- const wurf=N.gleich.immer?0:z.wurf(i*17+11);if(frei&&t-q.ab>2.4&&(i!==q.letzt&&W.rueck>.3&&wurf<zw(.5,.02,s)+muede||(a.backsteps||0)!==q.sprung&&wurf<zw(.5,0,s))){q.ab=t;q.nr++}if(i!==q.letzt&&W.rueck>.3&&frei)q.letzt=i;/* einmal gewürfelt je Takt, in dem er wirklich zurückgeht */if(!(a.jumpTimer>0))q.sprung=a.backsteps||0;q.t=t;
+ const wurf=N.gleich.immer?0:z.wurf(i*17+11);if(frei&&t-q.ab>2.4&&(i!==q.letzt&&W.rueck>.3&&wurf<zw(.5,.02,s)+muede+(N.angst?N.angst.wackelt(z):0)/* FS38 */||(a.backsteps||0)!==q.sprung&&wurf<zw(.5,0,s))){q.ab=t;q.nr++}if(i!==q.letzt&&W.rueck>.3&&frei)q.letzt=i;/* einmal gewürfelt je Takt, in dem er wirklich zurückgeht */if(!(a.jumpTimer>0))q.sprung=a.backsteps||0;q.t=t;
  if(!frei&&t-q.ab<LANG)q.ab=-9;return t-q.ab<LANG?q:null}
 zug('gleich-stolpern',{rang:2,weich:.1,lauf:true,beine:true,ellbogen:true,griff:z=>!!z.w.twoHand,ziel:false,ausdruck:false,
  gilt:z=>{const q=stolpert(z);return q?{key:'s'+q.nr,links:links(z)}:false},
@@ -149,5 +149,5 @@ zug('gleich-lehnen',{rang:3,weich:.08,lauf:true,ellbogen:true,griff:z=>!!z.w.two
 // Gerufen aus parade.js beim Zurücklehnen: Die Hüfte schiebt sich nach vorn unter den Oberkörper und hält ihn im Gleichgewicht. Dem Anfänger reicht das nicht, er braucht einen Schritt nach hinten und die Arme
 function lehne(z,p,ms){const b=1-koennen(z),u=sanft(ms/95)*(1-sanft((ms-190)/170)),v=sanft((ms-120)/80)*(1-sanft((ms-380)/160))*kl(b*1.35-.25,0,1);p.x+=3.5*u;p.t=Math.min(15,p.t+3*u);p.n-=.02*u;if(v>0){p.n*=1-.4*v;p.l*=1-.4*v;wanke(z,p,v,{stoss:-10*(1-sanft((ms-230)/140)),schlingern:0});p.x+=2*v}return fertig(z,p)}
 
-N.gleich={UNTEN,wanke,lehne,versuch,stand,kniet:a=>KNIET.get(a)||null,schwer:a=>WANK.get(a)||null,stolpert:a=>STOLPER.get(a)||null,vergiss:a=>{for(const Q of[KNIET,WANK,STOLPER,LEHN,EIN,WINK])Q.delete(a)},nur:null,immer:false};
+N.gleich={UNTEN,setze:(p,z)=>setze(p,mass(z))/* FS38 */,wanke,lehne,versuch,stand,kniet:a=>KNIET.get(a)||null,schwer:a=>WANK.get(a)||null,stolpert:a=>STOLPER.get(a)||null,vergiss:a=>{for(const Q of[KNIET,WANK,STOLPER,LEHN,EIN,WINK])Q.delete(a)},nur:null,immer:false};
 })();
