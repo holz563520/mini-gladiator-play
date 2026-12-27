@@ -31,9 +31,14 @@ function hell1(px,py,pz){const drau=px>WX+.5;let I=drau?px<WX+45&&TI1>TA?TA+(TI1
    if(LP[o+5]&&py<29.5){const s=(30-py)/ey,tx=px+ex*s,tz=pz+ez*s;if(tx>-33&&tx<33&&tz>9&&tz<43)continue;}
    let zu=false;for(let k=0;k<nw;k++){const W=WP[k],ww=W.w;let s,u;if(W.a){if(pz>ww-W.ab||LP[o+2]<ww)continue;s=(ww-pz)/ez;u=px+ex*s;}else{const d=ww-px;if((d>0)===(LP[o]<ww)||(d<0?-d:d)<W.ab)continue;s=d/ex;u=pz+ez*s;}const bx=(u*W.e+W.ox)|0;if(bx<0||bx>=W.bw)continue;const by=(W.oy-(py+ey*s)*W.e)|0;if(by>=0&&by<W.bh&&W.d[by*W.bw+bx]){zu=true;break;}}
    if(!zu)I+=LP[o+3]/q0;}return I;}
-const B8=new Float64Array(16);BAY.forEach((v,i)=>{B8[i]=v*.62+.5;});
-function punktLicht(c,j,I,Y,X0){let n=(I*8+B8[(Y&3)*4+(X0&3)])|0;if(n>8)n=8;n<<=8;const q=c[j];let r=q&255,g=q>>8&255,b=q>>16&255;if(r<62&&g>r+3&&g<78){r=44;g=34;b=28;}/* 1.0 malt Umrisse dunkelgrün: im Feuerlicht dunkelbraun */c[j]=0xff000000|LB[n|b]<<16|LG[n|g]<<8|LR[n|r];}
-function licht(Q,S){const {w,h,c,z,ca,sa,cp,sp,cx,cy}=Q,f1=1/Q.f,CX=Q.C[0],CY=Q.C[1],CZ=Q.C[2],WU=S.wurf;nl=S.lichter.length;nw=WU.length;TI1=S.innen;TA=S.aussen;
+const B8=new Float64Array(16);BAY.forEach((v,i)=>{B8[i]=v*.5+.5;});
+// Ruhe (VB5-14): Jeder Bildpunkt merkt sich seine Lichtstufe und wechselt erst, wenn das Licht deutlich (TRAEG Stufen) darüber hinaus ist. Vorher sprangen beim Flackern der Kerze überall Rasterpunkte hin und her
+let STU=null,INNEN=false;const TRAEG=.42,ruheAuf=n=>{if(STU?.length!==n)STU=new Int8Array(n).fill(-1);},stufeRuhig=(M,j,v)=>{const a=M[j];if(a>=0&&v>a-TRAEG&&v<a+1+TRAEG)return a;return M[j]=v<0?0:v>8?8:v|0;};
+function punktLicht(c,j,I,Y,X0){const v=I*8+B8[(Y&3)*4+(X0&3)];let n=STU[j];if(n<0||v<=n-TRAEG||v>=n+1+TRAEG)STU[j]=n=v<0?0:v>8?8:v|0;n<<=8;const q=c[j];let r=q&255,g=q>>8&255,b=q>>16&255;if(INNEN?r<96&&g>=r-1&&g<r+24&&g>=b:r<62&&g>r+3&&g<78){r=INNEN?74:44;g=INNEN?46:34;b=INNEN?34:28;}/* 1.0 malt Umrisse dunkelgrün: im Feuerlicht dunkelbraun */c[j]=0xff000000|LB[n|b]<<16|LG[n|g]<<8|LR[n|r];}
+// Kein Punkt blitzt nur für ein Bild auf: Ein leicht anderer Farbwert (nächste Lichtstufe, Maserung) gilt erst, wenn er ein zweites Mal kommt, also höchstens ein Bild später. Kräftige Unterschiede (Kanten, Augen, Umrisse) gelten sofort, darum verschmiert nichts
+const RU={},GRENZE=125;
+function beruhigen(c,n){let o=RU[n];if(o?.z.length!==c.length||o.neu){RU[n]={z:c.slice(),r:c.slice(),w:new Uint8Array(c.length)};return;}const {z,r,w}=o;for(let j=0,l=c.length;j<l;j++){const v=c[j],a=z[j];if(v===a){w[j]=0;r[j]=v;continue;}if(!w[j]&&v!==r[j]){const x=(v&255)-(a&255),y=(v>>8&255)-(a>>8&255),e=(v>>16&255)-(a>>16&255);if((x<0?-x:x)+(y<0?-y:y)+(e<0?-e:e)<GRENZE){w[j]=1;r[j]=v;c[j]=a;continue;}}w[j]=0;z[j]=r[j]=v;}}
+function licht(Q,S){const {w,h,c,z,ca,sa,cp,sp,cx,cy}=Q,f1=1/Q.f,CX=Q.C[0],CY=Q.C[1],CZ=Q.C[2],WU=S.wurf;nl=S.lichter.length;nw=WU.length;ruheAuf(w*h);INNEN=Q.C[0]<WX;TI1=S.innen;TA=S.aussen;
  S.lichter.forEach((L,i)=>{const o=i*8;LP[o]=L.x;LP[o+1]=L.y;LP[o+2]=L.z;LP[o+3]=L.k;LP[o+4]=L.r2;LP[o+5]=L.tisch?1:0;LP[o+6]=L.k/.03;});WU.forEach((W,k)=>{const q=W.b,e=q.bp/W.s;WP[k]={a:W.a?1:0,w:W.w,ab:W.ab||(W.a?8:13),e,ox:q.ox-W.u*e,oy:q.oy+W.y*e,bw:q.w,bh:q.h,d:q.d};});
  for(let Y=0;Y<h;Y+=2){const b=(cy-Y-1)*f1,vz=cp+b*sp,dy=b*cp-sp,zw=Y+1<h?w:0;let j=Y*w;for(let X0=0;X0<w;X0+=2,j+=2){const re=X0+1<w?1:0,z0=z[j],z1=z[j+re],z2=z[j+zw],z3=z[j+zw+re];if(z0>1e5&&z1>1e5&&z2>1e5&&z3>1e5)continue;const a=(X0+1-cx)*f1,ex=a*ca-vz*sa,ez=-a*sa-vz*ca,to=z0*.02;let I=z0>1e5?0:hell1(CX+ex*z0,CY+dy*z0,CZ+ez*z0);if(z0<1e5)punktLicht(c,j,I,Y,X0);
    if(re&&z1<1e5)punktLicht(c,j+1,z1-z0<to&&z0-z1<to?I:hell1(CX+ex*z1,CY+dy*z1,CZ+ez*z1),Y,X0+1);if(zw){if(z2<1e5)punktLicht(c,j+zw,z2-z0<to&&z0-z2<to?I:hell1(CX+ex*z2,CY+dy*z2,CZ+ez*z2),Y+1,X0);if(re&&z3<1e5)punktLicht(c,j+zw+1,z3-z0<to&&z0-z3<to?I:hell1(CX+ex*z3,CY+dy*z3,CZ+ez*z3),Y+1,X0+1);}}}}
@@ -90,7 +95,7 @@ let BAU=null;const vorab=()=>BAU??=(async()=>{D=window.VGDREH;R=window.VGRAUM;P=
  HAUTK=R.toene('#c8966c',9,.2);AERMEL=R.toene('#6e2028',9);BORTE=R.toene('#d8a838');LEDER=R.toene('#7a4a28',7);EISEN=R.toene('#8d9184',7);WACHS=R.toene('#e2d2a6',5,.3);HOLZ=R.toene('#7a5230',6,.2);STROH=R.toene('#a58450',6,.2);FAUST=R.toene('#9a6444',9,.2);AERMELD=R.toene('#5a1c22',9);
  MU.wand=R.bild(lehm(256,128,3));MU.vorn=giebel(true);await luft();MU.giebel=giebel(false);await luft();MU.tuer=tuerBild();MU.diele=dielen();MU.holz=R.bild(bretter(64,64,16,'#80582f',2));MU.balken=R.bild(bretter(64,64,32,'#5a3d24',6,true));await luft();MU.stroh=strohBild();MU.erde=erde();MU.weg=wegBild();await luft();MU.nacht=nacht();MU.baum=[1,2,3].map(s=>R.bild(baum(s*17)));
  {const c=mk(64,64,{willReadFrequently:true}),g=X(c);/* Bord mit Krügen, darunter ein Mantel am Haken */F(g,2,24,60,3,'#5a3d24');F(g,2,24,60,1,'#86623c');for(const [x,s,f] of [[9,.9,'#a0573a'],[24,1.15,'#b5683f'],[40,.8,'#8c4a32'],[53,1,'#a86a44']])for(let y=0;y<18*s;y++){const u=y/(18*s),b=u<.15?3:u<.28?2:Math.sin((u-.28)/.72*2.6+.3)*5.4*s;F(g,x-b,24-18*s+y,b*2,1,VG.mixHex(f,'#3a1a10',.35));F(g,x-b+1,24-18*s+y,b*1.2,1,f);}MU.bord=R.bild(c);}
- {const c=mk(40,20,{willReadFrequently:true}),g=X(c);F(g,1,9,17,2,'#b08a58');F(g,2,11,15,4,'#8a6438');F(g,5,15,9,2,'#6b4a28');F(g,3,8,13,2,'#5a3018');F(g,22,8,15,9,'#b87c3c');F(g,24,6,11,3,'#cc9450');for(let i=0;i<3;i++)F(g,25+i*4,7,1,5,'#8a5424');MU.essen=D.ding(c,{x:0,z:0,m:.34});}
+ MU.ton1=R.toene('#a8583a',8,.25);MU.ton2=R.toene('#8a6a48',7,.25);MU.ton3=R.toene('#c4a274',7,.3);MU.kruste=R.toene('#b87c3c',7,.25);MU.krume=R.toene('#e0b878',5);MU.suppe=[pack(150,112,58),pack(190,150,84)];MU.wein=[pack(92,34,38),pack(122,50,50)];MU.wachsF=[pack(214,194,140),pack(232,216,170)];geschirrBauen();
  FB={dach:feuer(128,128,1.12),boden:feuer(64,64,1.55),fackel:feuer(32,32,2.7)};for(let x=4;x<60;x++)for(let j=0;j<3;j++)FB.boden.saat[(63-j)*64+x]=30+26*Math.sin(x/64*PI);for(let x=12;x<21;x++)for(let j=0;j<2;j++)FB.fackel.saat[(31-j)*32+x]=54;for(let i=0;i<60;i++){FB.boden.schritt(1/26);FB.fackel.schritt(1/26);}await luft();
  const FLA={licht:[.35,.5,.8],grund:[.72,.7,.72],sonneLicht:[.42,.4,.36],saum:[255,200,120]};MU.FL=FLA;const bew=window.VGBEW,wer=(look,q,rq,saat)=>{const g=VG.mensch({look});VG.ruesten(g,q,rq);return bew.neu(g,{stufe:4,saat,tempo:0});};
  const ab=async(k,nur,bp=1.7)=>{const o=[],L=nur||[...Array(16).keys()];for(let i=0;i<L.length;i+=3){R.ansichten(k,FLA,L.slice(i,i+3),bp).forEach((b,n)=>{if(b)o[n]=b;});await luft();}return o;};
@@ -100,19 +105,21 @@ let BAU=null;const vorab=()=>BAU??=(async()=>{D=window.VGDREH;R=window.VGRAUM;P=
  // Der Mann mit den Ringen: Statur, Haar und Mantel des Käufers
  {const g=VG.mensch({look:{skin:'#d2a27a',shade:'#9a6c4c',hair:'#8d8a86',style:1,beard:0}});g.enemyGear=VG.leer();const f=bew.neu(g,{stufe:3,saat:21});for(let j=0;j<20;j++)f.schritt(1/60);const k=D.koerper(g,f.a,{});k.fassen();await luft();const tuch=D.mantel(33,{koerper:k});for(let i=0;i<150;i++){tuch.schritt(1/60,[30,0,-120]);if(i%40===39)await luft();}MU.herr=await ab({malen(Q,o){k.malen(Q,o);tuch.malen(Q,o);}},null,1.8);}
  // Das Spielzeug: ein echter Gladiator aus 1.0, in Holz umgefärbt
- {const g=VG.mensch({look:{skin:'#c0a078',shade:'#8a6a48',hair:'#6a4a2a',style:1}});VG.ruesten(g,5,{waffe:'gladius',schild:'roundshield'});let f;try{f=bew.neu(g,{stufe:5,saat:2,kampf:1});}catch(e){f=bew.neu(g,{stufe:5,saat:2});}for(let j=0;j<40;j++)f.schritt(1/60);const k=D.koerper(g,f.a,{});k.fassen();await luft();MU.toy=await ab(k,null,1.5);const T=['#4a2e16','#6d4722','#8f6232','#b08046','#cfa468'].map(D.packHex);for(const b of MU.toy)for(let i=0;i<b.d.length;i++){const c=b.d[i];if(c){const l=(c&255)*.4+(c>>8&255)*.45+(c>>16&255)*.15;b.d[i]=T[l<48?0:l<88?1:l<132?2:l<180?3:4];}}}
+ {const g=VG.mensch({look:{skin:'#c0a078',shade:'#8a6a48',hair:'#6a4a2a',style:1}});VG.ruesten(g,5,{waffe:'gladius',schild:'roundshield'});let f;try{f=bew.neu(g,{stufe:5,saat:2,kampf:1});}catch(e){f=bew.neu(g,{stufe:5,saat:2});}for(let j=0;j<40;j++)f.schritt(1/60);const k=D.koerper(g,f.a,{});k.fassen();await luft();MU.toy=await ab(k,null,1.5);const T=['#4a2e16','#6d4722','#8f6232','#b08046','#cfa468'].map(D.packHex);const he=c=>(c&255)*.4+(c>>8&255)*.45+(c>>16&255)*.15,to=l=>T[l<48?0:l<88?1:l<132?2:l<180?3:4],
+  /* geschnitztes Holz statt Kettenhemd-Gekrissel: über die Nachbarn mitteln; kl = halb so groß für die Ferne, sonst flimmert es */glatt=(b,m)=>{const w=Math.ceil(b.w/m),h=Math.ceil(b.h/m),d=new Uint32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let n=0,l=0,g=0;for(let v=-1;v<=m;v++)for(let u=-1;u<=m;u++){const a=x*m+u,e=y*m+v,c=a<0||e<0||a>=b.w||e>=b.h?0:b.d[e*b.w+a];if(c){const g2=u>=0&&v>=0&&u<m&&v<m?(m>1?2:5):1;l+=he(c)*g2;n+=g2;if(u>=0&&v>=0&&u<m&&v<m)g++;}}if(g*2>=m*m)d[y*w+x]=to(l/n);}return {w,h,d,ox:b.ox/m,oy:b.oy/m,bp:b.bp/m};};MU.toyKl=MU.toy.map(b=>b&&glatt(b,2));MU.toy=MU.toy.map(b=>b&&glatt(b,1));}
  MU.mhaut=null;})();
-function heldBauen(){const j=VG.held.jung,g={...j,appearance:{...j.appearance}};g.equipment=VG.leer();g.enemyGear=VG.leer();g.scars=[];const q={stufe:1,saat:11,tempo:0},f=window.VGBEW.neu(g,q);f.haltung({m:{x:12,y:-42},o:{x:-9,y:-40}});for(let i=0;i<60;i++)f.schritt(1/60);const k=D.koerper(g,f.a,{trocken:true});k.fassen();HAUT=R.toene(j.appearance.skin,8,.25);HELD={f,k,q,g,letzt:0,maske:R.ansichten(k,MU.FL,[0],1)[0],kreis:null,x:0,y:-15,z:0,dreh:0,neig:0};}
+function heldBauen(){const j=VG.held.jung,g={...j,appearance:{...j.appearance}};g.equipment=VG.leer();g.enemyGear=VG.leer();g.scars=[];const q={stufe:1,saat:11,tempo:0},f=window.VGBEW.neu(g,q);f.haltung({m:{x:12,y:-42},o:{x:-9,y:-40}});for(let i=0;i<60;i++)f.schritt(1/60);const k=D.koerper(g,f.a,{trocken:true});k.fassen();HAUT=R.toene(j.appearance.skin,8,.25);HELD={f,k,q,g,schopf:window.VGHAAR.schopf(k,j.appearance),letzt:0,maske:R.ansichten(k,MU.FL,[0],1)[0],kreis:null,x:0,y:-15,z:0,dreh:0,neig:0};}
 
 // Sein Laufkreis rückwärts (zwölf Haltungen), vorab abgenommen: bei der Fahrt um ihn herum wäre das laufende Abnehmen zu teuer
 const HALT_LOS={m:{x:20,y:-60},o:{x:-17,y:-52}};
 async function kreisBauen(){const H=HELD,f=window.VGBEW.neu(H.g,{stufe:1,saat:11,tempo:250}),k=D.koerper(H.g,f.a,{trocken:true}),L=[];f.haltung(HALT_LOS);f.gehe(-1e5,'back');for(let i=0;i<80;i++){f.a.facePain=1;f.schritt(1/60);}const p0=f.a.phase,v=Math.sign((f.schritt(1/240),f.a.phase-p0))||1;let n=0,g=0;while(n<12&&g++<4000){f.a.facePain=1;if((f.a.phase-p0)*v>=n/12*TAU){k.fassen();L.push(k.merken());n++;await VG.luft();}f.schritt(1/240);}H.kreis={L,p0};}
 // ---------- Zustand je Filmschritt (T = Sekunde der Szene) ----------
+const STUG=new Int8Array(160*104).fill(-1);
 let T=0,Z0=null,FUNK=[],SPLIT=[],RAUCH=[],KS=0;const DREHE=bahn([[0,{w:0}],[1.9,{w:0}],[2.6,{w:.42}],[3.95,{w:.55}],[4.22,{w:1.25}],[4.36,{w:1.25}],[4.72,{w:-PI/2}],[9,{w:-PI/2}]]);
 const NEIG=bahn([[0,{n:0}],[4.3,{n:0}],[4.6,{n:-.12}],[5.02,{n:-.2}],[HANDAUF+.04,{n:-.02}],[RISS,{n:.02}],[RISS+.16,{n:.42}],[HALT-.15,{n:.3}],[HALT+.05,{n:.44}],[LOS,{n:.3}],[LOS+.18,{n:.46}],[7.4,{n:.3}],[10,{n:.3}]]);
 const HOCH=bahn([[0,{y:-15}],[4.12,{y:-15}],[4.42,{y:0}],[10,{y:0}]]),FLUCHT=bahn([[0,{x:0,z:0}],[4.42,{x:0,z:0}],[4.62,{x:-5,z:-7}],[5.0,{x:-17,z:-15}],[HANDAUF+.05,{x:-20,z:-16}],[RISS,{x:-19,z:-16}],[10,{x:-19,z:-16}]]),HERR=bahn([[4.0,{x:128,z:5}],[4.3,{x:112,z:4}],[4.75,{x:52,z:-6}],[HANDAUF-.05,{x:8,z:-24}],[RISS,{x:9,z:-24}],[RISS+.75,{x:128,z:-4}],[HALT+.35,{x:131,z:-6}],[LOS+.1,{x:134,z:-20}],[7.3,{x:134,z:-39}],[10,{x:134,z:-39}]]);
 const WA=[bahn([[4,{x:104,z:-7}],[4.5,{x:86,z:-9}],[5.0,{x:92,z:-30}],[5.6,{x:128,z:-35}],[6.6,{x:124,z:-34}],[10,{x:124,z:-34}]]),bahn([[4,{x:120,z:20}],[4.6,{x:104,z:19}],[5.2,{x:112,z:36}],[5.8,{x:140,z:34}],[6.6,{x:142,z:26}],[10,{x:142,z:26}]])];
-function setze(){T=0;FUNK=[];SPLIT=[];RAUCH=[];KS=0;Z0={brand:0,innen:0,first:FIRST,kerze:0};const H=HELD;H.q.tempo=0;H.f.a.x=0;H.f.v=0;H.f.halt();H.lauf=0;H.x=0;H.letzt=-1;}
+function setze(){T=0;STU=null;STUG.fill(-1);for(const n in RU)RU[n].neu=1;FUNK=[];SPLIT=[];RAUCH=[];KS=0;Z0={brand:0,innen:0,first:FIRST,kerze:0};const H=HELD;H.q.tempo=0;H.f.a.x=0;H.f.v=0;H.f.halt();H.lauf=0;H.x=0;H.letzt=-1;}
 const fund=(x,y,z,n,v,l,hoch=60)=>{for(let i=0;i<n;i++)FUNK.push({x:x+VG.rnd(-1,1)*8,y:y+VG.rnd(-1,1)*4,z:z+VG.rnd(-1,1)*8,vx:VG.rnd(-1,1)*v,vy:VG.rnd(.2,1)*hoch,vz:VG.rnd(-1,1)*v,l:VG.rnd(.5,1)*l,t:0,g:VG.rnd(.5,1.2)});};
 function uhr(t,dt){T=t;const H=HELD,f=H.f;FB.fackel.schritt(dt);if(t>4.8)FB.boden.schritt(dt);
  // Er: am Tisch, auf der Flucht, dann rückwärts gezerrt. Die Schritte rechnet VGBEW nach dem wirklichen Weg
@@ -120,6 +127,7 @@ function uhr(t,dt){T=t;const H=HELD,f=H.f;FB.fackel.schritt(dt);if(t>4.8)FB.bode
  f.schritt(dt);
  if(t>=RISS){if(!H.start){H.start=1;H.f0=f.a.x;H.x0=H.x;}H.x=H.x0+(H.f0-f.a.x);H.z=t<HALT?mix(-16,5,sm(rampe(H.x,-20,70))):5;}
  if(t>RISS)f.a.facePain=1;H.y=HOCH(t).y;H.dreh=DREHE(t).w;H.neig=NEIG(t).n+(t>LOS+.3?Math.sin(t*13)*.035:0);
+ {const o=H.k.ort.kopf,huf=t<KNALL?toyHub(t)*9:0,boe=t<KNALL?0:t<KNALL+.7?-190*(1-rampe(t,KNALL,KNALL+.7)):t>LOS?70+40*Math.sin(t*3.3):0;H.schopf.schritt(dt,amHeld(o.x,o.y,0),H.dreh,[boe+huf-6,huf*.6]);}
  Z0.kerze=sm(rampe(t,.22,.55))*(1-sm(rampe(t,KNALL+.03,KNALL+.12)));Z0.innen=sm(rampe(t,4.74,5.12));Z0.brand=sm(rampe(t,5.7,7.3));Z0.first=mix(FIRST,112,Math.pow(rampe(t,STURZ,STURZ+.28),2));if(t>6){saaten(Z0.first,Z0.brand);FB.dach.schritt(dt,.8+.2*Z0.brand);}
  for(const p of FUNK){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx+=Math.sin(p.t*9+p.g*20)*60*dt;p.vy*=1-.5*dt;}FUNK=FUNK.filter(p=>p.t<p.l);
  for(const p of SPLIT){p.t+=dt;p.vy-=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.6){p.y=.6;p.vx*=.5;p.vz*=.5;p.vy=0;p.dr*=.6;}p.w+=p.dr*dt;}
@@ -141,14 +149,25 @@ const Q4=(a,b,y0,y1)=>[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1
 const wand=(Q,a,b,y0,y1,m,u0,u1,k,hell)=>R.flaeche(Q,Q4(a,b,y0,y1),[[u0,m.h-y0*k-.01],[u1,m.h-y0*k-.01],[u1,m.h-y1*k],[u0,m.h-y1*k]],m,{hell});
 const boden=(Q,x0,x1,z0,z1,y,m,k=1,hell=1)=>R.flaeche(Q,[[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0]],[[x0*k+4096,z1*k+4096],[x1*k+4096,z1*k+4096],[x1*k+4096,z0*k+4096],[x0*k+4096,z0*k+4096]],m,{hell});
 function stube(Q){const V=vorn(Q);for(let i=0;i<2;i++){const a=-95+i*87.5;wand(Q,[a,-62],[a+87.5,-62],0,88,MU.wand,i*128,i*128+127.9,1.45,.98);}wand(Q,[-95,70],[-95,-62],0,88,MU.wand,0,190,1.45,.86);wand(Q,[80,70],[-95,70],0,88,MU.wand,0,255,1.45,.9);wand(Q,[WX,-62],[WX,70],0,88,MU.vorn,0,132*K15,K15,1);
- for(let i=0;i<3;i++)boden(Q,-95+i*58.4,-95+(i+1)*58.4,-62,70,0,MU.diele,1,1);for(const x of [-70,-20,30])if(V(x,0)>-80)R.kasten(Q,x,80,4,7,8,132,MU.balken,{});R.flaeche(Q,[[-95,88,-62],[80,88,-62],[80,88,70],[-95,88,70]],[[0,0],[175,0],[175,132],[0,132]],MU.stroh,{hell:.6});
+ for(let i=0;i<3;i++)boden(Q,-95+i*58.4,-95+(i+1)*58.4,-62,70,0,MU.diele,1,1);for(const x of [-70,-20,30])if(V(x,0)>-80)R.kasten(Q,x,80,4,7,8,132,MU.balken,{});for(let i=0;i<6;i++){/* in Streifen, damit jeder die passende Verkleinerungsstufe bekommt */const a=i*22;R.flaeche(Q,[[-95,88,-62+a],[80,88,-62+a],[80,88,-40+a],[-95,88,-40+a]],[[0,a],[175,a],[175,a+22],[0,a+22]],MU.stroh,{hell:.6});}
  // Bord an der Rückwand, Bett in der Ecke
  R.flaeche(Q,Q4([18,-60],[62,-60],36,80),[[0,63.9],[63.9,63.9],[63.9,0],[0,0]],MU.bord,{hell:1});R.kasten(Q,-68,0,-44,48,16,30,MU.holz,{});R.kasten(Q,-68,16,-44,46,5,28,MU.wand,{hell:1.1});}
 const vorn=Q=>(x,z)=>(Q.C[0]-x)*Q.sa+(Q.C[2]-z)*Q.ca;
-function tisch(Q,t){R.kasten(Q,0,27,26,66,3,34,MU.holz,{});R.kasten(Q,0,0,26,58,27,27,MU.holz,{hell:.8});D.dingMalen(Q,{...MU.essen,x:9,y:30,z:31},{grund:[1,1,1],sonneLicht:[0,0,0]});if(t<KNALL+.35||t>99)R.kasten(Q,0,0,-3,20,13,16,MU.holz,{hell:.9});else{const u=cl((t-KNALL-.35)/.3);R.kasten(Q,-2-u*16,0,-8-u*20,16,13-u*3,20,MU.holz,{hell:.9,dreh:u*1.3});}
- const [x,,z]=KERZE;R.glied(Q,[x,30.4,z],[x,30.6,z],3.4,3.2,HOLZ,[0,.8,.6]);R.glied(Q,[x,31,z],[x,36.4,z],1.55,1.45,WACHS,[.2,.9,.4],{glanz:1});R.glied(Q,[x+1.5,34.4,z+.5],[x+1.7,32,z+.6],.5,.7,WACHS,[.2,.9,.4]);R.glied(Q,[x,36.6,z],[x+.1,38,z],.16,.13,R.toene('#2a1a12',3),[0,1,0]);
+// Geschirr (VB5-14): echte runde Gefäße. Jeder Boden liegt genau auf der Platte (Höhe 30), jedes wirft seinen Schatten von der Kerze weg
+const GESCHIRR=[['krug',6.4,20,3.7,5],['schuessel',-3.4,32,4.2,2.2],['becher',-7.8,22.5,1.9,2.6],['brot',6.2,33.5,3.6,1.6]];
+const lichtAuf=(x,z)=>[(KERZE[0]-x)*.09,.7,(KERZE[2]-z)*.09+.35];
+function geschirrBauen(){const V=window.VGHAAR,L=n=>{const g=GESCHIRR.find(v=>v[0]===n);return lichtAuf(g[1],g[2]);};MU.teller=V.topf([[0,2.4],[.5,3.4],[1.3,3.9]],MU.ton2,[.1,.9,.5],{voll:[.7,MU.wachsF]});
+ MU.krug=V.topf([[0,2.3],[.6,2.6],[2.6,3.6],[4.6,3.5],[6.6,2.2],[7.6,1.8],[8.6,2.1],[9.2,2.4]],MU.ton1,L('krug'),{streif:[4.1,4.9,MU.ton3]});MU.schuessel=V.topf([[0,1.7],[.5,1.9],[1,3],[2.2,3.9],[3,4.2]],MU.ton2,L('schuessel'),{voll:[2.2,MU.suppe]});MU.becher=V.topf([[0,1.5],[.4,1.6],[2,1.7],[3.8,1.95]],MU.ton3,L('becher'),{streif:[2.6,3.1,MU.ton1],voll:[3.45,MU.wein]});
+ MU.platte=V.platte(MU.holz,[-33,33,9,43],GESCHIRR.map(([,x,z,r,l])=>[x,z,r+.35,l]).concat([[KERZE[0],KERZE[2],4.2,0]]),KERZE);}
+function geschirr(Q){R.flaeche(Q,[[-33,30.03,43],[33,30.03,43],[33,30.03,9],[-33,30.03,9]],[[0,255.9],[511.9,255.9],[511.9,0],[0,0]],MU.platte,{hell:1.12});
+ for(const [n,x,z] of GESCHIRR){const L=lichtAuf(x,z);
+  if(n!=='brot')MU[n](Q,x,30,z);if(n==='krug')for(let i=0;i<6;i++){const p=w=>[x+2.4+Math.sin(w)*2.5,34.2+(1-Math.cos(w))*1.9,z+.4];R.glied(Q,p(i/6*PI),p((i+1)/6*PI),.52,.52,MU.ton1,L);}
+  if(n==='schuessel')R.glied(Q,[x+1,32.4,z+.4],[x+5.4,35.2,z-2.2],.34,.42,HOLZ,L);
+  if(n==='brot'){R.kasten(Q,x,30,z,8.4,.7,5.6,MU.holz,{hell:.85});R.glied(Q,[x-1.7,31.9,z],[x+1.5,31.9,z-.3],1.55,1.7,MU.kruste,L,{hoehe:.9});for(let i=-1;i<2;i++)R.glied(Q,[x+i*1.3-.4,33.2,z+.7],[x+i*1.3+.2,33.3,z-.9],.2,.2,MU.krume,L);}}}
+function tisch(Q,t){R.kasten(Q,0,27,26,66,3,34,MU.holz,{});R.kasten(Q,0,0,26,58,27,27,MU.holz,{hell:.8});geschirr(Q);if(t<KNALL+.35||t>99)R.kasten(Q,0,0,-3,20,13,16,MU.holz,{hell:.9});else{const u=cl((t-KNALL-.35)/.3);R.kasten(Q,-2-u*16,0,-8-u*20,16,13-u*3,20,MU.holz,{hell:.9,dreh:u*1.3});}
+ const [x,,z]=KERZE;MU.teller(Q,x,30,z);R.glied(Q,[x,31,z],[x,36.4,z],1.55,1.45,WACHS,[.2,.9,.4],{glanz:1});R.glied(Q,[x+1.5,34.4,z+.5],[x+1.9,31.2,z+.7],.5,.8,WACHS,[.2,.9,.4]);R.glied(Q,[x,36.6,z],[x+.1,38,z],.16,.13,R.toene('#2a1a12',3),[0,1,0]);
  // Spielzeug: wackelt bei jedem Hufschlag, fliegt beim Knall vom Tisch
- const u=t-KNALL-.02;let p={x:TOY[0],y:30+toyHub(t),z:TOY[2],dreh:.15,b:MU.toy,gr:.2};if(u>0){const w=cl(u/.6);p.x-=w*22;p.z-=w*9;p.y=Math.max(.2,30+44*u-190*u*u);p.dreh=u<.6?u*14:8.4;}R.tafel(Q,p,{hell:1.5});}
+ const u=t-KNALL-.02;let p={x:TOY[0],y:30+toyHub(t),z:TOY[2],dreh:.15,b:MU.toy,gr:.2};if(u>0){const w=cl(u/.6);p.x-=w*22;p.z-=w*9;p.y=Math.max(.2,30+44*u-190*u*u);p.dreh=u<.6?u*14:8.4;}p.b=Q.ort(p.x,p.y,p.z,T0)[2]>66?MU.toyKl:MU.toy;R.tafel(Q,p,{hell:1.5});}
 const HUF=[];{let t=1.15;for(let i=0;t<2.95;i++){HUF.push(t);t+=i%3===2?.2:.105;}}
 const toyHub=t=>{let h=0;for(const z of HUF){const u=t-z;if(u>0&&u<.1)h=Math.max(h,Math.sin(u/.1*PI)*.9*rampe(z,1.6,2.8));}return h;};
 function tuerMalen(Q,t){const u=t-KNALL,w=u<0?0:u<.11?1.9*sm(u/.11):1.9-.35*Math.sin(Math.min(1,(u-.11)/.3)*PI);const c=Math.cos(w),s=Math.sin(w),L=38,a=[WX+.5,TZ0],b=[WX+.5-s*L,TZ0+c*L];R.flaeche(Q,Q4(a,b,.5,TH),[[0,127.9],[63.9,127.9],[63.9,0],[0,0]],MU.tuer,{beid:1,hell:1});}
@@ -164,7 +183,7 @@ function draussen(Q){const V=vorn(Q);for(const h of HUETTEN){const v=V(h[0],h[1]
 function himmel(Q){const [x,y,z]=Q.C,r=1000,u=-140,o=1000,O={fest:9e8,beid:1};for(let k=0;k<4;k++){const w=k*PI/2,c=Math.cos(w),s=Math.sin(w),V=(a,b)=>[x+a*c-r*s,y+b,z-a*s-r*c];R.flaeche(Q,[V(-r,u),V(r,u),V(r,o),V(-r,o)],[[0,255.9],[255.9,255.9],[255.9,0],[0,0]],MU.nacht,O);}R.flaeche(Q,[[x-r,y+o,z+r],[x+r,y+o,z+r],[x+r,y+o,z-r],[x-r,y+o,z-r]],[[0,.5],[.4,.5],[.4,0],[0,0]],MU.nacht,O);}
 // woher das stärkste Licht auf ihn fällt: Fackeln in der Tür, dann der Brand im Zimmer, dann das Dach
 const zuLicht=t=>{const a=sm(rampe(t,4.72,5.06)),b=sm(rampe(t,LOS,LOS+.5)),v=[118,80,5],i=[-80,50,-30],d=[90,120,4];return v.map((q,n)=>mix(mix(q,i[n],a),d[n],b));};
-function heldMalen(Q,t,li){const H=HELD;if(t>8.6){armMalen(Q,t,[-.8,.5,.3]);return;}/* ab jetzt sehen wir mit seinen Augen */const V=Q.versetzt({x:H.x,y:H.y,z:H.z,dreh:H.dreh});if(t>LOS+.3){const K0=H.kreis,n=((Math.round((H.f.a.phase-K0.p0)/TAU*12)%12)+12)%12;H.k.setzen(K0.L[n]);H.letzt=T;}else H.k.setzen(null);const takt=t<KNALL?.16:t<HANDAUF-.1||t>RISS?.048:.09;if(T-H.letzt>takt||T<H.letzt){H.k.fassen(Q.winkel-H.dreh);H.letzt=T;}V.winkel=Q.winkel-H.dreh;const c=Math.cos(H.dreh),s=Math.sin(H.dreh),dx=li[0]-H.x,dy=li[1]-50,dz=li[2]-H.z,n=Math.hypot(dx,dy,dz),L=[dx/n,dy/n,dz/n],l=[L[0]*c-L[2]*s,L[1],L[0]*s+L[2]*c];H.k.malen(V,{licht:l,grund:[.6,.58,.62],sonneLicht:[.62,.58,.5],saum:[255,190,110],atem:Math.sin(t*4),neig:H.neig,ohne:t>ARMAB?'armR':undefined});if(t>ARMAB)armMalen(Q,t,L);}
+function heldMalen(Q,t,li){const H=HELD;if(t>8.6){armMalen(Q,t,[-.8,.5,.3]);return;}/* ab jetzt sehen wir mit seinen Augen */const V=Q.versetzt({x:H.x,y:H.y,z:H.z,dreh:H.dreh});if(t>LOS+.3){const K0=H.kreis,n=((Math.round((H.f.a.phase-K0.p0)/TAU*12)%12)+12)%12;H.k.setzen(K0.L[n]);H.letzt=T;}else H.k.setzen(null);const takt=t<KNALL?.16:t<HANDAUF-.1||t>RISS?.048:.09;if(T-H.letzt>takt||T<H.letzt){H.k.fassen(Q.winkel-H.dreh);H.letzt=T;}V.winkel=Q.winkel-H.dreh;const c=Math.cos(H.dreh),s=Math.sin(H.dreh),dx=li[0]-H.x,dy=li[1]-50,dz=li[2]-H.z,n=Math.hypot(dx,dy,dz),L=[dx/n,dy/n,dz/n],l=[L[0]*c-L[2]*s,L[1],L[0]*s+L[2]*c];H.k.malen(V,{licht:l,grund:[.6,.58,.62],sonneLicht:[.62,.58,.5],saum:[255,190,110],atem:Math.sin(t*4),neig:H.neig,ohne:t>ARMAB?'armR':undefined});H.schopf.malen(Q,amHeld,H.k.ort,Math.sin(t*4)*.35);if(t>ARMAB)armMalen(Q,t,L);}
 // Sein freier Arm: greift nach dem Türpfosten, rutscht ab, streckt sich nach dem Haus
 const ARMAB=5.95,PFOSTEN=[84.6,49,22];
 function armMalen(Q,t,L){const O=HELD.k.ort,s=amHeld(O.sr.x+1.5,O.sr.y-2,0),an=sm(rampe(t,ARMAB,HALT)),frei=sm(rampe(t,LOS-.03,LOS+.2)),wi=Math.sin(t*11)*2*frei,ziel=[s[0]-28,s[1]+mix(3,6,Math.sin(t*3)*.5+.5)+wi,s[2]+3+Math.sin(t*7)*2*frei],start=amHeld(O.hr.x+2,O.hr.y,12);let h=start.map((v,i)=>mix(v,PFOSTEN[i],an));if(frei>0)h=h.map((v,i)=>mix(v,ziel[i],frei));const ich=sm(rampe(t,8.22,8.4));if(ich>0){const a=blick(Q,-1.5+Math.sin(t*7)*.7,-5.5+Math.sin(t*9.5)*.6,25),b=blick(Q,-9,-17,9);h=h.map((v,i)=>mix(v,a[i],ich));for(let i=0;i<3;i++)s[i]=mix(s[i],b[i],ich);}
@@ -187,7 +206,7 @@ const wurf=u=>[mix(96,-84,u),mix(70,34,u)+Math.sin(u*PI)*22,mix(14,-52,u)];
 // Splitter der Tür
 const SPL=[];function knall(){for(let i=0;i<16;i++)SPLIT.push({x:WX-2,y:VG.rnd(10,70),z:VG.rnd(TZ0+3,TZ1-3),vx:-VG.rnd(60,190),vy:VG.rnd(10,110),vz:VG.rnd(-60,60),w:VG.rnd(0,3),dr:VG.rnd(-14,14),l:VG.rnd(5,15),t:0});for(let i=0;i<6;i++)RAUCH.push({x:WX-4,y:VG.rnd(4,60),z:VG.rnd(TZ0,TZ1),vx:-VG.rnd(20,60),vy:VG.rnd(0,14),vz:VG.rnd(-14,14),r:VG.rnd(4,9),t:0,l:.42,hell:1});}
 
-function szene(t,o={}){puffer();const k=o.kamera||kamera(t);P.frei({brenn:.93,...k});P.z.fill(1e9);if(t<ANFANG)P.c.fill(0xff000000);const drin=P.C[0]<WX+2,wk=Z0.kerze,fl=.94+.06*Math.sin(t*11)*Math.sin(t*7.3),zuk=toyHub(t),L=[],W=[];
+function szene(t,o={}){puffer();const k=o.kamera||kamera(t);P.frei({brenn:.93,...k});P.weich=.45;P.z.fill(1e9);if(t<ANFANG)P.c.fill(0xff000000);const drin=P.C[0]<WX+2,wk=Z0.kerze,fl=.96+.04*Math.sin(t*5.2)*Math.sin(t*3.1),zuk=toyHub(t),L=[],W=[];
  // Türmaske dieses Augenblicks
  if(t<KNALL)TUER.set(RITZ);else TUER.fill(1);
  const gross=t>LOS+.1&&P.C[0]>WX;
@@ -196,7 +215,7 @@ function szene(t,o={}){puffer();const k=o.kamera||kamera(t);P.frei({brenn:.93,..
  for(const p of SPLIT){const c=Math.cos(p.w)*p.l/2,s=Math.sin(p.w)*p.l/2;R.flaeche(P,[[p.x-c,p.y-s-.9,p.z],[p.x+c,p.y+s-.9,p.z+s*.5],[p.x+c,p.y+s+.9,p.z+s*.5],[p.x-c,p.y-s+.9,p.z]],[[0,8],[30,8],[30,0],[0,0]],MU.holz,{beid:1});}
  if(P.C[0]<WX+40)stube(P);else R.flaeche(P,Q4([40,70],[40,-62],0,88),[[0,0],[2,0],[2,2],[0,2]],SCHWARZ??=einfarbig('#7a3a1c'),{hell:1});if(t>=ANFANG){haus(P);draussen(P);himmel(P);}
  // Lichtquellen
- if(wk>.02)L.push({x:KERZE[0]+Math.sin(t*9)*.25,y:KERZE[1]+1.6+zuk*.4,z:KERZE[2],k:1.04*wk*fl,r2:1/(84*84),tisch:1});
+ if(wk>.02)L.push({x:KERZE[0]+Math.sin(t*2.6)*.1,y:KERZE[1]+1.6,z:KERZE[2],k:1.04*wk*fl,r2:1/(84*84),tisch:1});
  if(t<KNALL){const a=rampe(t,1.9,2.3);if(a>0){const f=fackelZug(t);L.push({x:150,y:62,z:f,k:.62*a,r2:1/(420*420)});}}
  else if(t<LOS+.4){const f=MU.fackelOrt[0]||[110,80,0];L.push({x:Math.max(f[0],WX+14),y:f[1]+4,z:f[2],k:1.05*(1-sm(rampe(t,LOS,LOS+.4))),r2:1/(105*105)});}
  {const u=rampe(t,4.38,4.9);if(u>0&&u<1){const p=wurf(u);if(p[0]<WX)L.push({x:p[0],y:p[1],z:p[2],k:1.1*sm(rampe(p[0],WX,50)),r2:1/(60*60)});}}
@@ -204,7 +223,7 @@ function szene(t,o={}){puffer();const k=o.kamera||kamera(t);P.frei({brenn:.93,..
  if(t>LOS-.4){L.push({x:98,y:118,z:4,k:1.0*Z0.brand*(.94+.06*Math.sin(t*19)*Math.sin(t*7)),r2:1/(150*150)});}
  if(t>LOS+.4&&MU.fackelOrt[0]&&L.length<3){const f=MU.fackelOrt[0];L.push({x:f[0],y:f[1]+6,z:f[2],k:.55,r2:1/(38*38)});}
  // Schattenwerfer
- if(wk>.02){const b=MU.toy[0];W.push({a:1,w:TOY[2],u:TOY[0],y:30+zuk,s:.2,sp:1,b,ab:45});W.push({a:1,w:0,u:HELD.x,y:HELD.y,s:1,sp:1,b:HELD.maske});}
+ if(wk>.02){const b=MU.toy[0];W.push({a:1,w:TOY[2],u:TOY[0],y:30,s:.2,sp:1,b,ab:45});W.push({a:1,w:0,u:HELD.x,y:HELD.y,s:1,sp:1,b:HELD.maske});}
  else{W.push({w:HELD.x,u:HELD.z,y:HELD.y,s:1,sp:1,b:HELD.maske,ab:34});if(t<RISS){const h=HERR(t);W.push({w:h.x,u:h.z,y:0,s:1,sp:1,b:MU.herr[0]});const a=WA[1](t);W.push({w:a.x,u:a.z,y:0,s:1,sp:1,b:MU.wache[1].fackel[0]});}else if(t>LOS+.2){W.push({w:HELD.x+30,u:-15,y:0,s:1,sp:1,b:MU.wache[0].lauf[0][0]});W.push({w:HELD.x+46,u:-38,y:0,s:1,sp:1,b:MU.wache[1].lauf[0][0]});}}
  licht(P,{lichter:L,wurf:W,tisch:1,innen:t<KNALL?.055*sm(rampe(t,.3,.7)):mix(.2,.3,Z0.innen),aussen:.1});
  // Feuerschein am Himmel: Ringe fester Farbe um den Brand, nur auf dem Himmel (liegt also hinter allem)
@@ -218,7 +237,7 @@ function szene(t,o={}){puffer();const k=o.kamera||kamera(t);P.frei({brenn:.93,..
   for(const [x,z0,z1] of [[95,HM+96,HM-96],[30,HM-96,HM+96]])R.flaeche(P,Q4([x,z0],[x,z1],0,192),[[0,127.9],[127.9,127.9],[127.9,0],[0,0]],FB.dach,{beid:1});}
  for(const p of RAUCH){const u=p.t/p.l;wolke(P,p.x,p.y,p.z,p.r*(.6+u),p.hell?0xff5a7896:u<.35?0xff1c2440:0xff1a1620,(p.hell?.6:.75)*(1-u)*Math.min(1,u*8));}
  for(const p of FUNK){const u=p.t/p.l;D.punkt(P,p.x,p.y,p.z,p.g*1.1,u<.4?0xff7ae0ff:u<.75?0xff2a90f4:0xff1c4cc0);}
- return k;}
+ if(t<ANFANG)beruhigen(P.c,o.leer?'zimmer':'kerze');return k;}
 let GLUTT=null,SCHWARZ=null;const einfarbig=f=>{const c=mk(4,4);F(c.getContext('2d'),0,0,4,4,f);return R.bild(c);};
 // Reiter mit Fackeln ziehen am Haus vorbei: drei Durchgänge, der letzte bleibt stehen
 const FZ=bahn([[1.9,{z:-190}],[2.55,{z:120}],[2.75,{z:150}],[3.35,{z:-60}],[3.62,{z:6}],[4.1,{z:4}]]);const fackelZug=t=>FZ(t).z;
@@ -234,12 +253,12 @@ function kerzeBild(t){szene(t);zeigen();// die Pupille zieht vorbei: ihr Rand, d
 // ---------- 2 · Augen ----------
 let zimmerZ=-1;function augenBild(t0){const t=t0+2.95;if(!(t-zimmerZ<.06&&t>=zimmerZ)||t0<.02){/* das Zimmer hinter ihm genügt 15-mal je Sekunde */zimmerZ=t;szene(t,{leer:true,kamera:{x:-4,y:58,z:70,tx:-2,ty:58,tz:0}});}zeigen();
  const h=VG.hoch(),zug=mix(1.12,1.24,sm(t0)),s=(h?Math.min(B.W/84,B.H*.5/92):Math.min(B.H/98,B.W*.5/92)*1.1)*zug,X0=B.W*.5-80*s,Y0=B.H*(h?.47:.5)-(46+Math.sin(t0*3)*.4)*s,zur=sm(rampe(t0,.16,.3)),dr=sm(rampe(t0,.3,.62));
- VG.wahl.gesicht(GES,VG.held.jung,{yaw:Math.round(dr*.5*20)/20,blick:[mix(-.7,1,zur),mix(.7,-.1,zur)],mood:t0<.14?'calm':t0<.62?'nervous':'scared'},6);const g=GF.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,160,104);g.drawImage(GES,0,0);const im=g.getImageData(0,0,160,104),d=new Uint32Array(im.data.buffer),mz=80+dr*6,fz=fackelZug(t);
+ VG.wahl.gesicht(GES,VG.held.jung,{yaw:Math.round(dr*.5*20)/20,blick:[mix(-.7,1,zur),mix(.7,-.1,zur)],mood:t0<.14?'calm':t0<.62?'nervous':'scared'},6);const g=GF.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,160,104);g.drawImage(GES,0,0);const im=g.getImageData(0,0,160,104),d=new Uint32Array(im.data.buffer),mz=80+dr*6,fz=fackelZug(t);window.VGHAAR.nah(d,160,104,VG.held.jung.appearance,t,-.35+.5*dr);
  for(let y=0;y<104;y++)for(let x=0;x<160;x++){const i=y*160+x,c=d[i];if(!(c>>>24))continue;const u=(x-mz)/29,v=(y-44)/46,ti=Math.sqrt(Math.max(0,1-u*u*.9))*Math.sqrt(Math.max(.05,1-v*v*.55));/* Tiefe des Kopfs: biegt die Streifen */
-   let I=.1+Math.max(0,.62-.42*u+.24*v)*(.55+.5*ti)*(.96+.04*Math.sin(t*13));// Kerze von links unten
+   let I=.1+Math.max(0,.62-.42*u+.24*v)*(.55+.5*ti)*(.98+.02*Math.sin(t*5.2));// Kerze von links unten
    if(y>78)I*=.75;const mx=Math.round((9+(x-80)*.52+ti*7-fz*.33)),my=Math.min(MH-1,Math.max(0,150-y));const q=((mx%MW)+MW)%MW;if(RITZ[my*MW+q]&&(q>2&&q<MW-3||true)&&u>-1.05)I+=.55*(.6+.4*u);
-   let n=(I*8+BAY[(y&3)*4+(x&3)]*.6+.5)|0;n=(n>8?8:n<0?0:n)<<8;d[i]=0xff000000|LB[n|c>>16&255]<<16|LG[n|c>>8&255]<<8|LR[n|c&255];}
- g.putImageData(im,0,0);VG.flach();G.drawImage(GF,Math.round(X0),Math.round(Y0),Math.round(160*s),Math.round(104*s));G.drawImage(GF,0,103,160,1,Math.round(X0),Math.round(Y0)+Math.round(104*s)-1,Math.round(160*s),B.H);VG.rand(.6,true,180);}
+   const n=stufeRuhig(STUG,i,I*8+BAY[(y&3)*4+(x&3)]*.5+.5)<<8;d[i]=0xff000000|LB[n|c>>16&255]<<16|LG[n|c>>8&255]<<8|LR[n|c&255];}
+ beruhigen(d,'gesicht');g.putImageData(im,0,0);VG.flach();G.drawImage(GF,Math.round(X0),Math.round(Y0),Math.round(160*s),Math.round(104*s));G.drawImage(GF,0,103,160,1,Math.round(X0),Math.round(Y0)+Math.round(104*s)-1,Math.round(160*s),B.H);VG.rand(.6,true,180);}
 
 // ---------- 3 · Geholt ----------
 // Der Sack von innen: grobes Gewebe, durch dessen Löcher das Feuer glüht. ab 0 = Saum am oberen Bildrand … 1 = ganz unten; zu = Dunkel
@@ -272,7 +291,7 @@ Object.assign(VG.EIGEN,{
  sackatem(A,z,t,v){for(const [d,l,f0,f1] of [[0,.26,300,700],[.34,.3,620,260]]){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=VG.rauschen(A,.6);f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(f0,t+d);f.frequency.linearRampToValueAtTime(f1,t+d+l);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(v,t+d+l*.4);g.gain.linearRampToValueAtTime(0,t+d+l);s.connect(f);f.connect(g);g.connect(z);s.start(t+d);s.stop(t+d+l+.02);}}});
 
 const e1=(k,t,ab,f)=>VG.einmal(k,t,ab,f);
-VG.sequenz({id:'heim',laden:['../sturz-fx.js','../gangarten.js','../koennen-stufen.js','vorgeschichte-dreh.js','vorgeschichte-bewegung.js','vorgeschichte-raum.js'],klang:['hitBlunt','warcry2','effort','cry','step','throw','boneCrack','fall'],
+VG.sequenz({id:'heim',laden:['../sturz-fx.js','../gangarten.js','../koennen-stufen.js','vorgeschichte-dreh.js','vorgeschichte-bewegung.js','vorgeschichte-raum.js','vorgeschichte-haar.js'],klang:['hitBlunt','warcry2','effort','cry','step','throw','boneCrack','fall'],
  vorab,async bauen(){await vorab();await VG.luft();try{IRIS=M.faceTraits(VG.held.jung).iris||IRIS;}catch(e){}GES=mk(160,104);GF=mk(160,104,{willReadFrequently:true});heldBauen();await VG.luft();await kreisBauen();setze();},
  szenen:[
  {id:'kerze',len:2.95,an(){setze();VG.raumLaut('wind',.12,.4);},schritt(t,dt){uhr(t,dt);e1('an',t,.2,()=>{VG.eigen('hauch',.22);VG.raumLaut('knistern',.55,.2);});HUF.forEach((z,i)=>e1('h'+i,t,z,()=>VG.eigen('huf',mix(.12,.75,rampe(z,1.1,2.9)))));e1('b1',t,1.75,()=>VG.eigen('hund',.35));e1('b2',t,2.4,()=>VG.eigen('hund',.6));},malen:kerzeBild},
