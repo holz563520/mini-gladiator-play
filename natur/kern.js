@@ -219,8 +219,8 @@ function schritt10(B,V,S,P,a,v,s,g,li,c,X,Y,dick,an){const t=S.t,d=t-V.t;if(!(d>
 // ══════ Ein Bild vorbereiten, gerufen aus drawGladiatorBody. null = heutiges Bild ══════
 // FS10: Sind nur die Fäuste eingeschaltet, läuft der Kern nur, solange im Kampf jemand mit bloßen Händen dabei ist (einmal je Bilduhr nachgesehen). Dann für alle, damit einer, dem die Waffe aus der Hand fällt, weich in die Deckung kommt
 const NUR=window.FSNUR||null;let nurT=-1,nurDa=false;
-const dabei=t=>{if(!NUR||N.jubel&&N.jubel.laeuft()/* JB1: beim Jubeln alle */)return true;if(t!==nurT){nurT=t;nurDa=M.s.battle.actors.some(a=>a.g&&a.g.body&&!a.g.dead&&!a.down&&M.weapon(a).id===NUR)}return nurDa};
-function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)||!dabei(t))return null;if(kampf!==M.s.battle){kampf=M.s.battle}
+const dabei=(t,a)=>{if(!NUR||N.jubel&&N.jubel.laeuft(a)/* JB1: beim Jubeln alle, JB6: mitten im Kampf nur der eine */)return true;if(t!==nurT){nurT=t;nurDa=M.s.battle.actors.some(a=>a.g&&a.g.body&&!a.g.dead&&!a.down&&M.weapon(a).id===NUR)}return nurDa};
+function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)||!dabei(t,a))return null;if(kampf!==M.s.battle){kampf=M.s.battle}
  let B=MERK.get(a);if(!B){MERK.set(a,B=new Bild());B.a=a/* FS23 */}
  // Dasselbe Bild noch einmal gemalt: vom vorigen Bild aus neu rechnen. Zeitsprung (Wiederholung, lange nicht gemalt): neu anfangen
  if(B.nun.t!==t){const V=B.vor;B.vor=B.nun;B.nun=V;const d=t-B.vor.t;if(!(d>0&&d<LUECKE))B.vor.gut=false}
@@ -244,7 +244,7 @@ function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)
  /* FS17 (at3/kampflauf/schritt.js): Gewicht, Laufrichtung und Antäuschen färben die Grundhaltung */const KS17=window.AT3LAUF&&AT3LAUF.kampfschritt,W17=KS17&&KS17.an&&P?KS17:null;if(D&&P&&N.schild&&z.fs27a&&!li&&(D.rang||0)<24&&!/^schild-/.test(D.id))P=P0=N.schild.trage(z,P0,D.rang||0);/* FS27 */if(W17&&(D.rang||0)<=0)P=P0=W17.haltung(z,P0,V.tr);
  if(A&&P)P=P0=koerper(P0,A);if(P&&D.platz!==false){/* FS8: fällt der Gegner um oder wechselt das Ziel, springt der Abstand; der Körper braucht dafür einen Augenblick */const e=sanft((PLATZ[1]-z.abstand)/(PLATZ[1]-PLATZ[0])),h=V.gut&&V.zug?7*(t-V.t):9;S.eng=kl(e,V.eng-h,V.eng+h);P=enger(P,S.eng)}
  {const d=V.gut?1-Math.exp(-24*(t-V.t)):1;S.um+=(Math.max(A?A.um:0,P&&P.um||0/* FS8 */)-S.um)*(P&&P.um?1-Math.exp(-48*(V.gut?t-V.t:1)):d);S.sch+=((A?A.sch:0)-S.sch)*d;if(S.um<.002)S.um=0;if(Math.abs(S.sch)<.01)S.sch=0;/* Kopf wenden: erst schmal, dann nach hinten */B.um=S.um?(S.um<.5?1-S.um*1.1:-.45-(S.um-.5)*1.1):1}
- const s=S.schlag,q=D?S.key:'alt',mit=A?'~':'',eile=s&&!s.traf?s.bis:0;B.eile=D?eile:0;B.T=Math.max(.03,Math.min(D&&D.weich||.16,eile>0&&D?Math.max(.05,eile*.75):9));
+ const s=S.schlag,q=D?S.key:'alt',mit=A?'~':'',eile=s&&!s.traf?s.bis:0;B.eile=D?eile:0;B.T=Math.max(.03,Math.min(D&&D.weich||.16,eile>0&&(D||V.zug==='jubel-kurz'/* JB6: der Rest des Jubels ist vor dem eigenen Schlag weg */)?Math.max(.05,eile*.75):9));
  /* FS23 */let AN=null;if(D&&D.anker&&s)try{AN=D.anker(z)}catch(e){}
  /* FS27: blockt nur der Schild, bleibt die Waffenhand bei ihrer Bewegung, den Schild führt schild.js am Kontaktpunkt weiter */const SB=!!(D&&P&&N.schild&&z.fs27a&&!li&&z.arm.l&&!M.blockContact?.ownsStrike?.(a)),
   /* … und schlägt er selbst auf einen Schild, führt seine Bewegung den Arm, bis die Klinge am gemalten Schildrand (block-contact.js) ankommt */GS=D&&P&&N.schild&&!AN&&s?N.schild.klinge(a,s,z,D):null;
@@ -273,6 +273,6 @@ function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)
 // FS20: gerufen aus arena.js, bevor die Figur gemalt wird: um wie viel ist sie gedreht? Immer erst der Rücken. schmal macht sie dabei seitlich schmaler
 function wende(a,t){const B=MERK.get(a);if(!B)return 0;B.wende=0;if(N.parade&&t-B.nun.t<LUECKE){/* FS30: dreht sich beim Ausweichen weg */const u=N.parade.wende(a,t);if(u>0)return B.wende=(Math.cos(a.a||0)>=0?-1:1)*2*Math.PI*u}const S=B.nun,s=S.schlag,D=s&&S.zug&&t-S.t<LUECKE&&(!s.traf||zuege.get(S.zug)?.wendeNach/* FS22 */)&&zuege.get(S.zug);if(!D||!D.wende||aus[D.id])return 0;const bis=s.tT-t,u=D.wende(a,{...s,bis:Math.max(0,bis),nach:Math.max(0,-bis)});if(!(u>0&&u<1))return 0;return B.wende=(Math.cos(a.a||0)>=0?-1:1)*2*Math.PI*u}
 Bild.prototype.schmal=function(){return this.wende?this.nun.zug==='waffen-weichen'?.66+.34*Math.abs(Math.cos(this.wende))/* FS30 */:.45+.55*Math.abs(Math.cos(this.wende)):1};
-N.kern={spitze/* FS17 */,zug,wende,ohne,zuege,aus,bild,kurve,mische,links,federn,schlagzeit,stelle,RUHE,HALT,vergiss(){for(const b of M.s.battle?.actors||[])MERK.delete(b)},von:a=>MERK.get(a)};
+N.kern={spitze/* FS17 */,gesperrt/* JB6 */,zug,wende,ohne,zuege,aus,bild,kurve,mische,links,federn,schlagzeit,stelle,RUHE,HALT,vergiss(){for(const b of M.s.battle?.actors||[])MERK.delete(b)},von:a=>MERK.get(a)};
 if(window.AT3LAUF&&AT3LAUF.kampfschritt)AT3LAUF.kampfschritt.haenge(M,N);/* FS17 */
 })();

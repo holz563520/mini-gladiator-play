@@ -73,7 +73,7 @@ const gilt=a=>Z&&Z.b===M.s.battle&&Z.S.get(a)||null;
 
 // ══════ Anschlüsse ══════
 // Läuft im Kampf schon der Jubel (oder gleich)? Dann malen Kern und Ebenen alle Leute, auch wenn sonst nur die Fäuste eingeschaltet sind. b.endAt = der letzte Gegner ist gefallen, so beginnt der Jubel aus der letzten Kampfhaltung
-JB.laeuft=()=>{const b=M.s.battle;return !!b&&arten.size>0&&!!(b.finale||b.endAt!=null&&b.time-b.endAt>.75/* der letzte Treffer bleibt, wie er ist */||box(b))&&b.actors.length<=GROSS};
+JB.laeuft=a=>{const b=M.s.battle;if(a&&JB.kurz&&JB.kurz.malt(a))return true;/* JB6: nur dieser eine */return !!b&&arten.size>0&&!!(b.finale||b.endAt!=null&&b.time-b.endAt>.75/* der letzte Treffer bleibt, wie er ist */||box(b))&&b.actors.length<=GROSS};
 JB.haelt=()=>{if(!Z||Z.b!==M.s.battle||Z.weiter||!Z.key)return false;for(const S of Z.S.values())if(seit(S)<S.q.dauer+NACH)return true;return false};
 // Die Rechnung wartet kurz vor dem Schluss (sim.js: 2,1 s ohne, 2,2 s vor einem Urteil)
 JB.wartet=()=>{const b=M.s.battle,f=b&&b.finale;if(!f||b.result||JB.halten===false||!JB.haelt())return false;const j=f.judgments[f.index];return j?f.stage==='cheer'&&!f.index&&f.elapsed>=2.15&&f.elapsed<2.19:f.elapsed>2.05&&f.elapsed<2.1};
@@ -89,9 +89,9 @@ const rest=a=>Z&&Z.b===M.s.battle&&a.state==='celebrate'&&!liegt(a)&&Z.ort.get(a
 JB.wende=a=>{const S=gilt(a),r=S?null:rest(a);if(!S&&!r)return 0;const v=S?seit(S):-1,geht=v<0,b=S&&S.um&&geht?Math.sign(S.dx):(S||r).blick*(geht||!S.q.blick||v>S.q.dauer?1:S.q.blick(v)),soll=b>0?.16:Math.PI-.16;return Math.atan2(Math.sin(soll-(a.a||0)),Math.cos(soll-(a.a||0)))||1e-9};
 JB.versatz=a=>{const S=gilt(a);if(!S){const r=rest(a);return r?[r.x,r.y]:null}const u=Z.uhr-S.ab-VOR,v=S.weg?kl(u/S.weg,0,1):1,e=S.weg?v*v*(3-2*v)*.55+v*.45:1;return[S.v0[0]+S.dx*e,S.v0[1]+S.dy*e+(S.um?22*Math.sin(Math.PI*e):0)]};
 JB.miene=a=>{const S=gilt(a);if(!S){return Z&&Z.b===M.s.battle&&!Z.key&&a.state==='celebrate'?'focused':null}const v=seit(S);return v<0||v>S.q.dauer+.6?'happy':S.q.miene?S.q.miene(v,S.q.dauer):'laugh'};
-JB.schatten=a=>{const S=gilt(a);if(!S||!S.q.hoch)return 1;const v=seit(S),h=v<0||v>S.q.dauer?0:S.q.hoch(v);return 1/(1+.035*Math.max(0,h))};
+JB.schatten=a=>{const k6=JB.kurz&&JB.kurz.von(a);if(k6)return k6.q.hoch?1/(1+.035*Math.max(0,k6.q.hoch(k6.v))):1;/* JB6 */const S=gilt(a);if(!S||!S.q.hoch)return 1;const v=seit(S),h=v<0||v>S.q.dauer?0:S.q.hoch(v);return 1/(1+.035*Math.max(0,h))};
 // Finger: R = rect aus arena.js, e Ellbogen, h Hand. Gleich nach der Hand gerufen, also auf derselben Ebene
-JB.hand=(a,side,R,e,h,haut,fern)=>{const S=gilt(a);if(!S||!S.q.finger)return;const v=seit(S);if(v<0||v>S.q.dauer)return;const f=S.q.finger(v);const H=S.J&&S.J.daumen&&f==='daumen'?'nah':S.J&&S.J.hand;if(!f||!H||!S.J.frei&&f!=='daumen'||(H==='nah'?'r':'l')!==side)return;const dx=h.x-e.x,dy=h.y-e.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+JB.hand=(a,side,R,e,h,haut,fern)=>{const k6=JB.kurz&&JB.kurz.von(a)/* JB6 */,S=k6||gilt(a);if(!S||!S.q.finger)return;const v=k6?0:seit(S);if(v<0||v>S.q.dauer)return;const f=S.q.finger(k6?k6.v/k6.dauer:v);const H=S.J&&S.J.daumen&&f==='daumen'?'nah':S.J&&S.J.hand;if(!f||!H||!S.J.frei&&f!=='daumen'||(H==='nah'?'r':'l')!==side)return;const dx=h.x-e.x,dy=h.y-e.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
  if(f==='zeig'){const n=7;for(let i=0;i<n;i++)R(h.x+ux*(3+i*.9)-1.7,h.y+uy*(3+i*.9)-1.7,3.4,3.4,'#22150c');for(let i=0;i<n;i++)R(h.x+ux*(2.6+i*.9)-1,h.y+uy*(2.6+i*.9)-1,2,2,haut)}
  else if(f==='offen'){/* JB4: offene Hand, vier Finger */const qx=-uy,qy=ux;for(const[b,c]of[[3.4,'#22150c'],[2,haut]])for(let j=0;j<4;j++)for(let i=0;i<5;i++){const s=(j-1.5)*(1.5+i*.28);R(h.x+ux*(2.4+i)+qx*s-b/2,h.y+uy*(2.4+i)+qy*s-b/2,b,b,c)}}
  else{/* Daumen nach oben am Hals entlang */R(h.x-2.6,h.y-8.4,4,6,'#22150c');R(h.x-1.7,h.y-7.6,2.2,5.4,haut)}};
@@ -105,7 +105,7 @@ function haltung(z){const S=Z.S.get(z.a);z.J=rolle(z.a,z.w,z.arm);z.uhr=Z.uhr;if
 // Wer jubelt, wird in jedem Bild frisch gemalt, nicht 15-mal je Sekunde aus dem Zwischenspeicher
 if(M.fallFx&&M.fallFx.busy){const b0=M.fallFx.busy;M.fallFx.busy=function(a){return !!gilt(a)||b0.apply(this,arguments)}}
 document.addEventListener('pointerdown',e=>{if(JB.haelt()&&!(e.target.closest&&e.target.closest('button,a,input,select')))Z.weiter=true},true);
-Object.assign(JB,{G,melde(id,q){arten.set(id,Object.assign({},q,{id}))},arten,gross,sprung,flug,feder,huepf,rollen,haengt,schulter,stand,sanft,stand0:()=>Z,von:gilt,seit,wunsch:null,halten:true,neu(){Z=null}});
+Object.assign(JB,{G,rolle/* JB6 */,melde(id,q){arten.set(id,Object.assign({},q,{id}))},arten,gross,sprung,flug,feder,huepf,rollen,haengt,schulter,stand,sanft,stand0:()=>Z,von:gilt,seit,wunsch:null,halten:true,neu(){Z=null}});
 {let q=location.search;try{q+='&'+window.parent.location.search.slice(1)}catch(e){}const w=/[?&]jbart=([a-z]+)/.exec(q);if(w)JB.wunsch=w[1]}
 N.jubel=JB;
 })();
