@@ -42,12 +42,15 @@ var ARTEN={
   Array.isArray(w.text)&&w.text.length<=MAXTXT&&w.text.every(function(s){return txt(s,200)})}};
 function neu(){return{n:1,zug:[],letzt:null}}
 function melde(a,m){if(!a.meld)a.meld=[];m.hz=1;a.meld.push(m);if(a.meld.length>8)a.meld.shift();a.zaehler++}
+// TK8: Hunde mit Turnierplan bleiben daheim (tierstall.js hatz), ohne Plan nie gefragt
+function TST(z){return z.tks||z.tkt||root.AT3EINSATZ?root.AT3TIERSTALL||(typeof module!=='undefined'&&module.exports?require('./tierstall.js'):null):null}
 function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.hz||(a.hz=neu());
  if(art==='hatz'){
   if(A.zug.length>=MAXZ){melde(a,{tick:z.tick,ok:0,grund:'busy',q:w.q});return}
   if(!z.bau&&BAU())z.bau=BAU().neu();      // wie Befehl dwi: Kasse mit Startgold
+  var w0,S0=tor(a),T=ticks(weit(S0,[w.x,w.y])),TS=TST(z),bis=tagVon(z.tick+2*T+40);if(TS&&!(w=TS.hatz(z,w0=w,bis))){melde(a,{tick:z.tick,ok:0,grund:'busy',q:w0.q});return}
   if(!z.bau||(z.bau.gold|0)<w.preis){melde(a,{tick:z.tick,ok:0,grund:'gold',q:w.q});return}
-  z.bau.gold-=w.preis;z.bau.zaehler=(z.bau.zaehler|0)+1;var S0=tor(a),T=ticks(weit(S0,[w.x,w.y]));
+  z.bau.gold-=w.preis;z.bau.zaehler=(z.bau.zaehler|0)+1;if(TS)TS.mit(z,w.hunde,bis);
   A.zug.push({q:w.q,k:w.k,ort:w.ort,ziel:{art:w.ziel.art,id:w.ziel.id,name:w.ziel.name||''},x0:S0[0],y0:S0[1],x:w.x,y:w.y,hunde:w.hunde.map(function(e){return e.slice()}),
    ab:z.tick,an:z.tick+T,t:T,preis:w.preis,snap:w.snap,zu:0,heim:0,erg:null});A.n++;
   melde(a,{tick:z.tick,ok:1,q:w.q,an:z.tick+T});return}

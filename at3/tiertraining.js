@@ -19,6 +19,8 @@
 //  Ihre stufe ist 6 × Anteil der geschlossenen Lücke; nach dem Buchen steht im Paar n = [Stufe a, Stufe b]. Echte Wunden (unter 90 %) gehen vor: grund pit.
 // Fighting Pit (tierkampf.js): gelerntVon(z, Tiereintrag) = Stufe mit Gelerntem, ruht(z, id) = erholt sich oder ist gerade in der Sandgrube, wartet(z) = im Training ist etwas im Gang, Kämpfe erst nach Türschluss rechnen.
 // Tiere: Wildfang (z.gla.wf.tiere) und Zwingerhunde (z.dwi.zw). Ein Tier auf Reise zwischen eigenen Parks behält sein Gelerntes, verkauft oder tot ist es vergessen.
+// TK8 (Tierturniere, tierstall.js): turnier(z, id, {sieg, hp, lern, wasser}) bucht einen Turnierkampf wie einen Übungskampf, nur ohne Untergrenze 50. Wer im Turnierplan ruht, reist oder kämpft, übt nicht
+//  (grund rest oder away); unterwegs heilt er langsamer. Notausschalter ?tk8=0, ?tk=0.
 // Speichern: Paare samt Auftrag stehen im Stand. Fehlende Ergebnisse werden nach dem Laden mit demselben Auftrag neu gerechnet, also gleich. Verhindert nie das Laden.
 // Fehlt am Ende eines Kampfs noch sein Ergebnis (sehr langsames Gerät), wartet die Weltuhr darauf (vorab, wie bei marktreise.js), damit gleiche Welt immer Gleiches rechnet; nach WARTE ms fällt er aus.
 // Kosten: ohne Freigabe nichts; sonst alle 20 Ticks ein Blick auf höchstens 18 Tiere, 40 Hähne und 9 Paare. Nichts wächst mit der Welt. Zahlen sind Vorschläge (Regel 11).
@@ -84,8 +86,11 @@ function offenVon(S,o){return o.h?o.h.rest:ist(S,o.id).rest}
 function gelerntVon(z,t){var S=AUS||OHNE7?null:buch(z),s=t.stufe|0;return S&&eigen(S.t,t.id)?stufe({stufe:s,rest:S.t[t.id].rest}):Math.max(0,Math.min(6,s))}
 function ruht(z,id){var S=AUS||OHNE7?null:buch(z);if(!S)return false;if(ist(S,id).hp<BEREIT)return true;return S.p.some(function(p){return offen(p)&&(p.a===id||p.b===id)&&z.tick>=p.von})}
 function wartet(z){var S=AUS||OHNE7?null:buch(z);if(!S)return false;for(var id in S.t)if(S.t[id].an||S.t[id].hp<BEREIT)return true;return false}
+// TK8: Turnierplan, nur gefragt, wenn es einen gibt
+function TST(z){return z.tks||z.tkt||root.AT3EINSATZ?mod('AT3TIERSTALL','tierstall.js'):null}
+function imPlan(z,o){var S=TST(z),id=(o.h?'t:hahn:':o.e?'h:':'t:')+o.id;if(!S||!S.fort(z,id))return '';var p=S.plan(z,id)[0];return p&&p.tag===tagVon(z)&&p.was==='rest'?'rest':'away'}
 // Was hält ein Tier heute vom Training ab, außer Gesundheit und Partner?
-function sperre(z,o,e){var d=tagVon(z),x;if(!KANN[o.srt])return 'soon';if(!e.an)return 'off';
+function sperre(z,o,e){var d=tagVon(z),x;if(!KANN[o.srt])return 'soon';if(x=imPlan(z,o))return x;if(!e.an)return 'off';
  if(o.srt==='rind'){x=z.ost&&z.ost.t&&z.ost.t[o.id];if(o.t.joch>0||x&&(x.k>0||x.o===1))return 'harness'}
  if(o.h)return o.h.gesund<BEREIT?'pit':'';
  if(e.pit===d||o.t&&(o.t.wund|0)>d)return 'pit';
@@ -138,10 +143,14 @@ function buchen(z,S,p,r){var A=S.t[p.a],B=S.t[p.b],d=Math.floor(p.von/TAG);if(!o
  [[A,r.a.hp,0],[B,r.b.hp,1]].forEach(function(x){var e=x[0],s=r.sieger===-1?2:r.sieger===x[2]?0:1;e.hp=Math.max(UNTEN,Math.min(e.hp,x[1]));e.kb[s]++;e.tag=d;
   if(p.s==='hahn')(p.n||(p.n=[0,0]))[x[2]]=stufe({stufe:0,rest:HOF().lerne(z,x[2]?p.b:p.a,(x[2]?r.b:r.a).lern)});else e.rest=Math.round(e.rest*offenNach(p.s,s===0)*1000)/1000});
  p.e=kopie(r)}
+// TK8: ein Turnierkampf, gleiche Regeln wie oben. hp null = die Wunden führt der Hahnenhof; wasser = so viel darf ein Tier zwischen zwei Runden zugelegt haben
+function turnier(z,id,r){var a=z.gla,o=finde(tiere(z),id),S=buch(z),e,s=r.sieg===1?0:r.sieg===0?1:2;if(AUS||!o||a.bt&&a.bt.roh)return 0;if(!S)S=a.bt=neu(z);
+ if(!eigen(S.t,id)){if(Object.keys(S.t).length>=MAX)return 0;S.t[id]=leer()}e=S.t[id];if(r.hp!=null)e.hp=Math.max(0,Math.min(e.hp+(r.wasser|0),r.hp));e.kb[s]++;e.tag=tagVon(z);
+ if(o.h){if(r.lern)HOF().lerne(z,id,r.lern)}else e.rest=Math.round(e.rest*offenNach(o.srt,s===0)*1000)/1000;S.n++;a.zaehler=(a.zaehler|0)+1;return 1}
 // BO17: Harl's Horn (faden.horn), eigene Hunde sind jeden Morgen ausgeruht
 function horn(z){return !!(z.bq&&z.bq.faden&&z.bq.faden.horn)&&!/[?&]bo(17)?=0(?![0-9])/.test(root.location&&root.location.search||'')}
 function nacht(z,S,d){var D=lebt(z);S.p.forEach(function(p){if(offen(p))p.x='error';p.st=3});if(S.p.length)S.l={tag:S.tag,p:S.p};S.p=[];
- var H={},n=Math.max(0,d-S.tag);S.tag=d;if(n&&horn(z))tiere(z).forEach(function(o){if(o.srt==='hund')H[o.id]=1});for(var id in S.t){var e=S.t[id];e.hp=Math.min(100,e.hp+(H[id]?100:HEIL*n));if(e.pit!=null&&e.pit<d)delete e.pit;delete e.o;delete e.v;
+ var H={},n=Math.max(0,d-S.tag),W=TST(z);S.tag=d;if(n&&horn(z))tiere(z).forEach(function(o){if(o.srt==='hund')H[o.id]=1});for(var id in S.t){var e=S.t[id];e.hp=Math.min(100,e.hp+(W&&W.heilt(z,id,d-1)<HEIL?W.heilt(z,id,d-1)*n:H[id]?100:HEIL*n));if(e.pit!=null&&e.pit<d)delete e.pit;delete e.o;delete e.v;
   if(!D['$'+id]||!e.an&&e.hp===100&&e.rest===1000&&!(e.kb[0]+e.kb[1]+e.kb[2]))delete S.t[id]}}
 // Kämpft eins der Tiere gerade in der Fighting Pit? Jede Kampfnummer zählt einmal, für den Tag, an dem ihre Tür zuging
 function grube(z,S,d){var g=z.pbt&&z.pbt.kg;if(!g||!g.v)return;for(var a in g.v){var k=g.v[a];if(!k||!k.tk||!k.ti)continue;var nr=a+':'+k.nr;
@@ -187,10 +196,10 @@ function istPaar(p){return !!p&&ganz(p.nr,0,MAX)&&eigen(KANN,p.s)&&txt(p.a,40)&&
 function ausStand(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;if(d.format!==STAND||AUS)return{roh:kopie(d)};
  var S={format:STAND,n:ganz(d.n,0,1e12)?d.n:0,tag:ganz(d.tag,0,1e9)?d.tag:0,pt:ganz(d.pt,-1,1e9)?d.pt:-1,t:{},p:[],l:null},id,k=0;
  for(id in d.t||{}){var e=d.t[id];if(!txt(id,40)||!e||k>=MAX||!Array.isArray(e.kb)||e.kb.length!==3||!e.kb.every(function(v){return ganz(v,0,1e9)})||!(typeof e.rest==='number'&&e.rest>=0&&e.rest<=1000)||!ganz(e.hp,0,100))continue;
-  var o=S.t[id]={an:e.an===1?1:0,hp:Math.max(UNTEN,e.hp),rest:e.rest,tag:ganz(e.tag,-1,1e9)?e.tag:-1,kb:e.kb.slice()};if(ganz(e.pit,0,1e9))o.pit=e.pit;if(txt(e.pk,24))o.pk=e.pk;if(ganz(e.o,0,1e9))o.o=e.o;if(ganz(e.v,0,1e9))o.v=e.v;k++}
+  var o=S.t[id]={an:e.an===1?1:0,hp:e.hp,rest:e.rest,tag:ganz(e.tag,-1,1e9)?e.tag:-1,kb:e.kb.slice()};if(ganz(e.pit,0,1e9))o.pit=e.pit;if(txt(e.pk,24))o.pk=e.pk;if(ganz(e.o,0,1e9))o.o=e.o;if(ganz(e.v,0,1e9))o.v=e.v;k++}
  if(Array.isArray(d.p))S.p=kopie(d.p.filter(istPaar).slice(0,MAX));if(d.l&&ganz(d.l.tag,0,1e9)&&Array.isArray(d.l.p))S.l={tag:d.l.tag,p:kopie(d.l.p.filter(istPaar).slice(0,MAX))};return S}
 
 var BT={AUS:AUS,ARTEN:ARTEN,stufe:stufe,stufeVon:stufeVon,gelerntVon:gelerntVon,ruht:ruht,wartet:wartet,offenNach:offenNach,befehl:befehl,schritt:schritt,vorab:vorab,daten:daten,kennung:kennung,stand:stand,ausStand:ausStand,abdruck:abdruck,
- ZEIT:{MORGEN:MORGEN,AUF:AUF,ZU:ZU,HOLEN:HOLEN,KAMPF:KAMPF},rechner:function(f){EIGEN=f||null;ERG={};ERGN=0},_tiere:function(z){return tiere(z).filter(function(o){return !o.h})},_kilo:kilo,_paaren:paaren};
+ ZEIT:{MORGEN:MORGEN,AUF:AUF,ZU:ZU,HOLEN:HOLEN,KAMPF:KAMPF},rechner:function(f){EIGEN=f||null;ERG={};ERGN=0},_tiere:function(z){return tiere(z).filter(function(o){return !o.h})},_kilo:kilo,_paaren:paaren,_alle:tiere,turnier:turnier,lebt:lebt,horn:horn,KANN:KANN};
 if(NODE)module.exports=BT;else root.AT3TIERTRAINING=BT;
 })(typeof self!=='undefined'?self:this);

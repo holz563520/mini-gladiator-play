@@ -28,13 +28,15 @@ function ALB(){return root.AT3TIERALBUM||(typeof module!=='undefined'&&module.ex
 function BT(z){return z&&z.gla&&z.gla.bt?root.AT3TIERTRAINING||(typeof module!=='undefined'&&module.exports?require('./tiertraining.js'):null):null}      // BT7: im Weltkern lädt es gladiatoren.js; ohne Trainingsstand nie gefragt
 function ruht(z,t){var B=BT(z);return !!(B&&B.ruht&&B.ruht(z,t.id))}
 function gelernt(z,t){var B=BT(z);return B&&B.gelerntVon?B.gelerntVon(z,t):stufe(t)}
+// TK8: im Turnierplan verplant oder heute schon geübt? Ohne Plan nie gefragt, im Weltkern lädt es kern.js
+function TKD(z,id){var S=z.tks||z.tkt||root.AT3EINSATZ?root.AT3TIERSTALL||(typeof module!=='undefined'&&module.exports?require('./tierstall.js'):null):null;return !!(S&&S.dran(z,id))}
 function wartet(z){var B=AUS?null:BT(z);return !!(B&&B.wartet&&B.wartet(z)&&liste(z)&&liste(z).some(kann))}
 function tagVon(z){return Math.floor((z.tick|0)/TAG)}
 function liste(z){return z&&z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:null}
 function kann(t){return !!t&&t.gefangen===1&&typeof t.id==='string'&&D().kampfart.hasOwnProperty(t.art)&&(t.art!=='katze'||istLoewe(t))}
 // TF3b: Der Kampfkern kennt als Katze nur den Löwen; andere gefangene Raubkatzen kämpfen nicht in der Grube (ohne Artnummer: alter Eintrag, Löwe)
 function istLoewe(t){var T=t.wa==null?null:TI(),s=T&&T.D().arten[t.wa];return !s||s.id==='loewe'||!s.quelle||s.quelle.datei!=='katze.js'}
-function fit(z,t){return kann(t)&&tagVon(z)>=(t.wund|0)&&!ruht(z,t)}
+function fit(z,t){return kann(t)&&tagVon(z)>=(t.wund|0)&&!ruht(z,t)&&!TKD(z,'t:'+t.id)}
 function stufe(t){var s=t.stufe|0;return s<0?0:s>6?6:s}
 // Kampffähige eigene Tiere (Reihenfolge wie in z.tsc.tiere)
 function faehig(z){var L=liste(z);if(AUS||!L)return[];return L.filter(function(t){return fit(z,t)})}

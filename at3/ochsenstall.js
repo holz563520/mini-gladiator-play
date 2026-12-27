@@ -86,9 +86,11 @@ function befehl(z,art,w){if(AUS||!ARTEN[art]||!ARTEN[art](w))return;var t=tierVo
  if(art==='ostUmzug'){var nach=w.nach==='stall'?1:0;if(o.o===nach){melde(z,art,w.id,'');return}
   if(nach===1&&!platz(z,t)){melde(z,art,w.id,'stall_full');return}o.o=nach;if(nach===1)parkLos(t);melde(z,art,w.id,'');logDazu(z,{tag:tagVon(z),id:t.id,name:t.name,was:nach?'stall':'beastrium'})}}
 
+// TK8: im Turnierplan verplant oder heute schon geübt? Ohne Plan nie gefragt, im Weltkern lädt es kern.js
+function TKD(z,id){var S=z.tks||z.tkt||root.AT3EINSATZ?root.AT3TIERSTALL||(typeof module!=='undefined'&&module.exports?require('./tierstall.js'):null):null;return !!(S&&S.dran(z,id))}
 // ── Für die Fuhren (fuhren.js): Zieher sind die Nummern n aus der Kennung 'w<n>' ──
 function frei(z,nr){if(AUS)return 'off';var t=tierVon(z,'w'+nr);if(!t)return 'gone';if(!rasseVon(t))return 'not_cattle';var o=ist(z,t.id);
- if(o.k)return 'away';if(!o.a)return 'not_draft';if(o.o!==1)return 'not_in_stall';if(o.m>=Z.mudeMax)return 'tired';if(o.h>=Z.hungerTage)return 'hungry';return ''}
+ if(o.k||TKD(z,'t:'+t.id))return 'away';if(!o.a)return 'not_draft';if(o.o!==1)return 'not_in_stall';if(o.m>=Z.mudeMax)return 'tired';if(o.h>=Z.hungerTage)return 'hungry';return ''}
 function paarKraft(f1,f2){var lo=Math.min(f1,f2),hi=Math.max(f1,f2);return 2*lo*1.08+(hi-lo)*.35}      // wie stier-zug.js Z.paarKraft
 // Gespann aus ein oder zwei Tieren: last = Einheiten Ware, tf = Tempo gegen vier Menschen in Promille (0 = zu schwach)
 function team(z,nrs){var d=D(),W=nrs.map(function(n){var t=tierVon(z,'w'+n);return t&&zug(t,ist(z,t.id))});if(!W.length||W.some(function(w){return !w}))return null;
