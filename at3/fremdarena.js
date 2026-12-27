@@ -21,6 +21,8 @@
 // AP8b (23.12.2026): Feld hr = Hausregel der Arena (hausregel.js, 1–9), wie sie beim Losschicken zu sehen war. Der Weltkern merkt sie nur und gibt sie an den Kampf weiter. Fehlt es, wird ohne Hausregel gekämpft.
 // P3 (25.12.2026): Feld kf = gekaufter Gegner {a: Angebot, p: bezahltes Gold, d: Preis für Spiele} aus kampfkauf.js. Bezahlt wird genau einmal, wenn der Zug losgeht; fehlt Gold oder stimmt der Preis nicht, geht niemand los.
 //  Danach hängt der Kauf am Zug (Spielstand), der Kampf liest ihn. Nur für Arena-Parks mit Stufe, nie im Turnier (tr) oder bei einer Herausforderung (hf). Fehlt es, gilt alles wie vorher.
+// BS5 (BOGENTURNIER_FAHRPLAN.md, 27.12.2026): Zug zu einem Bogenturnier, erkennbar an bs=1 statt tr=1. Reise und Heimkehr wie bei TR1, alles dort führt bogenturnier.js. buchen schreibt für ihn verletzte und tote Träger zurück
+//  (Halle, Totenbuch, Bett), aber keinen Kampf: Buch, Chronik, Barde, Waffengeschichte, Köpfe, Ruf und Ruhm bleiben, wie sie sind.
 // Wiederverwendet: angriffzug.js (Befehl, Zurückschreiben, Halle, Heimkehr, Schätzung), parkreise.js (knoten, lebt, meile, Verkehrsauskunft), reisen.js, personen.js.
 (function(root){
 'use strict';
@@ -58,7 +60,7 @@ function gegnerNr(seed,k,tot,n){var L=kaderNr(k,tot),m=Math.max(0,Math.min(L.len
 // AP6: Tote einer Schule als Nummern 0–4095 aus der Liste ihrer Heimatstadt; ohne Schule (alter Zug) die Liste, wie sie ist
 function totVon(T,s){T=T||[];return s==null?T.slice():T.filter(function(v){return Math.floor(v/BLOCK)===s}).map(function(v){return v%BLOCK})}
 function heimat(t){return t.s==null||t.gk==null?t.k:t.gk}
-function preisZug(t){if(t.tr)return 0;if(t.s==null)return preis(t.gr,t.n0);var K=ARP()&&ARP().KLASSEN[t.gr-3],g=t.stufe&&STU()?STU().STUFEN[t.stufe].preis*t.n0:(K?K.preis:0)*t.n0;return Math.round(g*(t.dop?2:1)*(t.hf?HF_FAKTOR:1))}
+function preisZug(t){if(t.tr||t.bs)return 0;if(t.s==null)return preis(t.gr,t.n0);var K=ARP()&&ARP().KLASSEN[t.gr-3],g=t.stufe&&STU()?STU().STUFEN[t.stufe].preis*t.n0:(K?K.preis:0)*t.n0;return Math.round(g*(t.dop?2:1)*(t.hf?HF_FAKTOR:1))}
 function preis(gr,n){return 100*Math.max(0,n|0)*Math.max(0,(gr|0)-4)}
 
 // ── Zustand ──
@@ -110,7 +112,7 @@ function welt(z){return z.wg&&z.wg.ans?{seed:z.wg.seed>>>0,A:z.wg.ans}:null}
 
 // Einen Kampf genau einmal zurückschreiben: Kämpfer, Halle, Totenbuch, Waffen, Köpfe, Tote und Ruf der Schule. t2 = Zug (oder im Turnier eine Kopie mit Gegnerschule gk, s und den Kämpfern ids).
 // o (nur Turnier) = {id, kampf, art, sieg, eigen (beide Seiten eigene Leute)}. null = schon gebucht, sonst {tote (Namen), gt (tote Gegner), wb}
-function buchen(z,a,F,t2,w,o){o=o||{};var P=PERS(),id=o.id||t2.q,wo=o.kampf||'Town Arena of '+t2.ort;
+function buchen(z,a,F,t2,w,o){o=o||{};if(t2.bs)return ohneKampf(z,a,t2,w,o);var P=PERS(),id=o.id||t2.q,wo=o.kampf||'Town Arena of '+t2.ort;
   var k={};t2.ids.forEach(function(id){var p=a.per[id];if(p&&p.g&&p.g.id!=null)k[String(p.g.id)]=p});
   var erg={auftrag:id,sieger:w.sieger,zeit:0,einheiten:w.einheiten.filter(function(e){return k[e.key]}).map(function(e){return{key:e.key,g:e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,
    verletzt:!!e.verletzt,schwer:!!e.schwer,verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:txt(e.ursache,120)?e.ursache:''}})};
@@ -132,9 +134,16 @@ function buchen(z,a,F,t2,w,o){o=o||{};var P=PERS(),id=o.id||t2.q,wo=o.kampf||'To
   if(t2.s!=null&&(w.sieger===0||w.sieger===1)){var RS2=F.rs||(F.rs={}),rk=h+'.'+t2.s;(RS2[rk]||(RS2[rk]=[0,0]))[w.sieger]++}      // AP6: Ruf je Schule
   if(w.sieger===0||w.sieger===1)F.ruf[s][w.sieger]++;var au=r&&r.auf;if(w.sieger===0&&au&&typeof au.fame==='number'&&isFinite(au.fame))au.fame+=RUHM_SIEG+(t2.hf?HF_RUHM:0);
   return{tote:tote,gt:gt,wb:wb}}
+// BS5: Träger eines Bogenturniers. Genau einmal, weil die Leiter mit dem Treffer endet; wer schon tot ist, zählt nicht noch einmal
+function ohneKampf(z,a,t2,w,o){var P=PERS(),tote=[],r=a.ar;t2.ids.forEach(function(id){var p=a.per[id],e=p&&p.g&&!p.g.dead?w.einheiten.filter(function(x){return x.key===String(p.g.id)&&x.g})[0]:null;if(!e)return;
+  p.g=JSON.parse(JSON.stringify(e.g));p.gv=(p.gv|0)+1;if(!e.tot&&!p.g.dead){p.hp=Math.max(0,Math.min(100,Math.round(+e.leben)||0));p.ruht=e.schwer?1:0;return}
+  p.g.dead=true;var name=String(p.g.name||'?').slice(0,80);if(z.per&&P.finde(z.per,id))P.weg(z,id);delete a.per[id];tote.push(name);
+  if(TOB())TOB().eintragen(z,{g:p.g,r:p,pid:id,e:e,ursache:e.ursache,ort:t2.ort,kampf:o.kampf});
+  if(r&&r.gef){r.gef.push({name:name,ursache:String(e.ursache||'').slice(0,120),tag:tagVon(z.tick),kampf:o.kampf,skulls:0});if(r.gef.length>MAX_GEF)r.gef.shift()}});
+ a.zaehler++;return{tote:tote,gt:[],wb:null}}
 // Heimreise eines Zugs antreten; wer keinen Lebenden mehr hat, verschwindet mit dem nächsten Schritt
 function zugHeim(z,a,t,erg){t.zu=2;t.erg=erg;t.heim=t.ids.length?plan(z,a,t,false):z.tick}
-function zugLos(z,w){var F=z.gla&&z.gla.fa;befehl(z,'fremdKampf',w,true);F=z.gla&&z.gla.fa;return F&&F.zug.filter(function(t){return t.q===w.q&&t.tr})[0]||null}
+function zugLos(z,w,feld){var F=z.gla&&z.gla.fa;feld=feld==='bs'?'bs':'tr';befehl(z,'fremdKampf',w,feld);F=z.gla&&z.gla.fa;return F&&F.zug.filter(function(t){return t.q===w.q&&t[feld]})[0]||null}
 
 // ── Befehle ──
 var ARTEN={
@@ -157,10 +166,10 @@ function befehl(z,art,w,tr){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||
   if(w.s!=null){t.s=w.s;t.gk=hk;t.stufe=w.stufe===0||!STU()?0:STU().von(wl,w.k);t.dop=w.spieltag!=null?1:0;if(w.spieltag!=null)t.sp=w.spieltag;if(w.tor)t.tor=w.tor.slice();NAMEN.forEach(function(f){if(w[f])t[f]=w[f]})}
   if(w.hr!=null&&!tr)t.hr=w.hr;      // AP8b; Turniere kennen keine Hausregel
   if(w.kf!=null)t.kf={a:w.kf.a,p:w.kf.p,d:w.kf.d};      // P3
-  if(tr){t.tr=1;t.dop=0}
+  if(tr){t[tr]=1;t.dop=0}      // tr = 'tr' oder 'bs' (BS5)
   if(w.hf!=null&&!tr){t.hf=w.hf;HFO().angenommen(z)}      // AP12
   t.an=plan(z,a,t,true);F.zug.push(t);melde(a,{tick:z.tick,ok:1,q:w.q,an:t.an});return}
- if(art==='fremdErgebnis'){var t2=null;F.zug.forEach(function(x){if(x.q===w.q&&x.zu===1&&!x.tr)t2=x});if(!t2)return;
+ if(art==='fremdErgebnis'){var t2=null;F.zug.forEach(function(x){if(x.q===w.q&&x.zu===1&&!x.tr&&!x.bs)t2=x});if(!t2)return;
   var b=buchen(z,a,F,t2,w);if(!b)return;var geld=0,r=a.ar;
   if(w.sieger===0){geld=preisZug(t2);if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){z.bau.gold=(z.bau.gold|0)+geld;z.bau.zaehler=(z.bau.zaehler|0)+1}else geld=0}
   var LG=F.log||(F.log=[]),tg=tagVon(z.tick);LG.push({hf:t2.hf?1:undefined,tag:tg,ort:t2.ort,arena:t2.arena||'',schule:t2.schule||'',gort:t2.gort||'',n:t2.n0,sieger:w.sieger,preis:geld,dop:t2.dop?1:0,tote:b.tote.slice(),gtot:b.gt.length});      // AP6: für den Tagesbericht
@@ -168,7 +177,7 @@ function befehl(z,art,w,tr){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||
   var er={sieger:w.sieger,tote:b.tote,gtot:b.gt.length,preis:geld};if(b.wb)er.wk=b.wb;zugHeim(z,a,t2,er);
   melde(a,{tick:z.tick,ok:1,q:t2.q,ende:1,preis:geld})}}
 // AP6: Der Kampf ist fällig. Kampftag heute? Gastschule verpasst (nach ihrem Spieltag angekommen)? Dann stellt sich die Hausschule, niemand reist umsonst
-function da(z,t){if(t.s==null||t.tr)return;var w=welt(z),d=tagVon(z.tick);if(t.sp!=null&&d>t.sp&&t.gk!==t.k){t.s=0;t.gk=t.k;t.spaet=1;t.schule=t.hn||'';t.gort=t.ort;t.bes=''}
+function da(z,t){if(t.s==null||t.tr||t.bs)return;var w=welt(z),d=tagVon(z.tick);if(t.sp!=null&&d>t.sp&&t.gk!==t.k){t.s=0;t.gk=t.k;t.spaet=1;t.schule=t.hn||'';t.gort=t.ort;t.bes=''}
  t.dop=w&&ARP()&&ARP().kampftag(w,t.k,d)?1:0;if(t.dop&&t.kf&&!t.kf.d){t.dop=0;t.kf.f=1}}      // P3: zum einfachen Preis gekauft und zufällig an einem Kampftag da: das doppelte Preisgeld behält der Freund (sonst lohnte sich der Kauf als Geschäft)
 // alle 20 Ticks: Ankunft (Kampf fällig), Heimkehr (wieder an die Arbeit)
 function schritt(z){var a=z.gla,F=a&&a.fa;if(AUS||!F||!F.zug.length||z.tick%20)return;
@@ -186,12 +195,12 @@ function satz(e){var wo=e.arena||'the Town Arena of '+e.ort,geg=e.schule?e.schul
   (e.tote.length?' Fallen: '+e.tote.join(', ')+'.':'')+(e.gtot?' '+(e.gtot===1?'One of theirs':e.gtot+' of theirs')+' will not fight again.':'')+' '+L[(e.tag+e.ort.length+e.n)%L.length]}
 
 // ── An das Spiel ──
-function park(t){var r={s:t.s,gk:t.gk,stufe:t.stufe,dop:t.dop};if(t.tr)r.tr=1;if(t.hf)r.hf=t.hf;if(t.hr)r.hr=t.hr;if(t.kf)r.kf={a:t.kf.a,p:t.kf.p,d:t.kf.d,f:t.kf.f?1:0};['sp','spaet'].concat(NAMEN).forEach(function(f){if(t[f]!=null)r[f]=t[f]});return r}      // AP6
+function park(t){var r={s:t.s,gk:t.gk,stufe:t.stufe,dop:t.dop};if(t.tr)r.tr=1;if(t.bs)r.bs=1;if(t.hf)r.hf=t.hf;if(t.hr)r.hr=t.hr;if(t.kf)r.kf={a:t.kf.a,p:t.kf.p,d:t.kf.d,f:t.kf.f?1:0};['sp','spaet'].concat(NAMEN).forEach(function(f){if(t[f]!=null)r[f]=t[f]});return r}      // AP6
 function kurz(z){if(AUS)return{aus:true};var F=z.gla&&z.gla.fa,r={maxt:MAXT,maxz:MAXZ,kader:KADER,zug:[],letzt:F?F.letzt:null,ruf:{},tot:{},rs:{},log:[],meld:F?F.meld:null};if(!F)return r;
- F.zug.forEach(function(t){r.zug.push(Object.assign({q:t.q,k:t.k,ort:t.ort,gr:t.gr,ids:t.ids.slice(),ab:t.ab,an:t.an,heim:t.heim,zu:t.tr&&t.zu===1?3:t.zu,preis:preisZug(t),erg:t.erg,echt:t.ri>=0?1:0},t.s==null?null:park(t)))});for(var s3 in F.rs||{})r.rs[s3]=F.rs[s3].slice();(F.log||[]).forEach(function(e){r.log.push({tag:e.tag,text:satz(e)})});
+ F.zug.forEach(function(t){r.zug.push(Object.assign({q:t.q,k:t.k,ort:t.ort,gr:t.gr,ids:t.ids.slice(),ab:t.ab,an:t.an,heim:t.heim,zu:(t.tr||t.bs)&&t.zu===1?3:t.zu,preis:preisZug(t),erg:t.erg,echt:t.ri>=0?1:0},t.s==null?null:park(t)))});for(var s3 in F.rs||{})r.rs[s3]=F.rs[s3].slice();(F.log||[]).forEach(function(e){r.log.push({tag:e.tag,text:satz(e)})});
  for(var s in F.ruf)r.ruf[s]=F.ruf[s].slice();for(var s2 in F.tot)r.tot[s2]=F.tot[s2].slice();return r}
 // volle Daten für den Kampf (nur auf Nachfrage, nur ein fälliger Zug): Kämpfer mit 1.0-Daten und Herkunft, tote Stadtgladiatoren
-function daten(z,q){var a=z.gla,F=a&&a.fa;if(AUS||!F)return null;var t=null;F.zug.forEach(function(x){if(x.q===q&&x.zu===1&&!x.tr)t=x});if(!t)return null;
+function daten(z,q){var a=z.gla,F=a&&a.fa;if(AUS||!F)return null;var t=null;F.zug.forEach(function(x){if(x.q===q&&x.zu===1&&!x.tr&&!x.bs)t=x});if(!t)return null;
  return JSON.parse(JSON.stringify({zug:Object.assign({q:t.q,k:t.k,ort:t.ort,gr:t.gr,seed:t.seed,ids:t.ids},t.s==null?null:Object.assign({preis:preisZug(t)},park(t))),
   kader:t.ids.map(function(id){var p=a.per[id];return p&&p.g?{pid:id,g:p.g,her:p.her,geb:p.geb}:null}).filter(Boolean),tot:totVon(F.tot[String(heimat(t))],t.s)}))}
 // verkehr.js info: ist Platz i mit Kennung kenn ein Zug zur fremden Arena? Dann Auskunft (Park ohne Namen: verkehr.js setzt PARK)
@@ -202,11 +211,11 @@ function verkehr(z,i,kenn){var a=z.gla,F=a&&a.fa;if(AUS||!F)return null;for(var 
 // ── Fingerabdruck und Spielstand ──
 function abdruck(F,f){if(!F)return;f(-1855);f(F.n);f(F.zug.length);F.zug.forEach(function(t){f(t.k);f(t.gr);f(t.an);f(t.heim);f(t.zu);f(t.ri);f(t.m2);f(t.ids.length);t.ids.forEach(f)});
  f(Object.keys(F.buch.erledigt).length);f(F.ro.length);F.ro.forEach(function(k){var s=String(k),R=F.ruf[s]||[0,0],T=F.tot[s]||[];f(k);f(R[0]);f(R[1]);f(T.length);T.forEach(f)});
- F.zug.forEach(function(t){if(t.tr)f(-8);if(t.hf){f(-9);f(t.hf)}if(t.hr){f(-10);f(t.hr)}if(t.kf){f(-11);f(t.kf.a);f(t.kf.p);f(t.kf.f|0)}if(t.s!=null){f(-6);f(t.s);f(t.gk);f(t.stufe);f(t.dop);f(t.sp==null?-1:t.sp);f(t.spaet|0)}});if(F.log&&F.log.length){f(-7);f(F.log.length);F.log.forEach(function(e){f(e.tag);f(e.preis)})}
+ F.zug.forEach(function(t){if(t.tr)f(-8);if(t.bs)f(-12);if(t.hf){f(-9);f(t.hf)}if(t.hr){f(-10);f(t.hr)}if(t.kf){f(-11);f(t.kf.a);f(t.kf.p);f(t.kf.f|0)}if(t.s!=null){f(-6);f(t.s);f(t.gk);f(t.stufe);f(t.dop);f(t.sp==null?-1:t.sp);f(t.spaet|0)}});if(F.log&&F.log.length){f(-7);f(F.log.length);F.log.forEach(function(e){f(e.tag);f(e.preis)})}
  Object.keys(F.rs||{}).sort().forEach(function(k){f(F.rs[k][0]);f(F.rs[k][1])})}
 function stand(F){return F?JSON.parse(JSON.stringify({format:STAND,n:F.n,zug:F.zug,buch:F.buch,letzt:F.letzt,ruf:F.ruf,ro:F.ro,tot:F.tot,td:F.td,rs:F.rs,log:F.log})):null}
 // AP6: Züge mit Schule brauchen gültige Zusatzfelder; Todestage, Ruf je Schule und Kampfliste sind Beiwerk: was davon kaputt ist, fällt weg, der Stand lädt trotzdem
-function parkOk(t){return t.s==null?t.tr==null:(t.tr==null||t.tr===1)&&zusatz({hf:t.hf,hr:t.hr,kf:t.kf,s:t.s,gk:t.gk,spieltag:t.sp,tor:t.tor,stufe:t.stufe,arena:t.arena,schule:t.schule,gort:t.gort,bes:t.bes,hn:t.hn})&&t.gk!=null&&t.stufe!=null&&ganz(t.dop,0,1)}
+function parkOk(t){return t.s==null?t.tr==null&&t.bs==null:(t.tr==null||t.tr===1)&&(t.bs==null||t.bs===1&&t.tr==null)&&zusatz({hf:t.hf,hr:t.hr,kf:t.kf,s:t.s,gk:t.gk,spieltag:t.sp,tor:t.tor,stufe:t.stufe,arena:t.arena,schule:t.schule,gort:t.gort,bes:t.bes,hn:t.hn})&&t.gk!=null&&t.stufe!=null&&ganz(t.dop,0,1)}
 function logOk(e){return !!e&&ganz(e.tag,0,1e9)&&txt(e.ort,80)&&['arena','schule','gort'].every(function(f){return txt(e[f],120)})&&ganz(e.n,1,MAXT)&&ganz(e.sieger,-1,2)&&ganz(e.preis,0,1e9)&&ganz(e.dop,0,1)&&ganz(e.gtot,0,KADER)&&
  Array.isArray(e.tote)&&e.tote.length<=MAXT&&e.tote.every(function(s){return txt(s,80)})}
 function dazu(F,d){var k,L;if(d.td&&typeof d.td==='object')for(k in d.td){L=d.td[k];if(F.tot[k]&&Array.isArray(L)&&L.length===F.tot[k].length&&L.every(function(v){return ganz(v,-1,1e9)}))(F.td||(F.td={}))[k]=L.slice()}
@@ -215,7 +224,7 @@ function dazu(F,d){var k,L;if(d.td&&typeof d.td==='object')for(k in d.td){L=d.td
 // null = fehlt (älterer Stand), false = kaputt
 function ausStand(d){if(d==null)return null;if(!d||d.format!==STAND||!Array.isArray(d.zug)||d.zug.length>MAXZ||!d.buch||typeof d.buch.erledigt!=='object'||!d.buch.erledigt||
   !Array.isArray(d.ro)||d.ro.length>MAX_RUF||!d.ruf||typeof d.ruf!=='object'||!d.tot||typeof d.tot!=='object')return false;
- d.zug.forEach(function(t){if(t&&t.kf!=null&&(t.s==null||t.tr||t.hf!=null||!kfOk(t.kf)))delete t.kf});      // P3: ein kaputter Kauf fällt weg, der Stand lädt trotzdem
+ d.zug.forEach(function(t){if(t&&t.kf!=null&&(t.s==null||t.tr||t.bs||t.hf!=null||!kfOk(t.kf)))delete t.kf});      // P3: ein kaputter Kauf fällt weg, der Stand lädt trotzdem
  var ok=d.zug.every(function(t){return !!t&&txt(t.q,40)&&ganz(t.k,0,16777215)&&txt(t.ort,80)&&ganz(t.gr,t.s==null?5:4,7)&&parkOk(t)&&ganz(t.x,0,WX-1)&&ganz(t.y,0,1e9)&&ganz(t.seed,0,4294967295)&&
   Array.isArray(t.ids)&&t.ids.length<=MAXT&&t.ids.every(function(i){return ganz(i,1,M31)})&&ganz(t.n0,1,MAXT)&&ganz(t.ab,0,4e15)&&ganz(t.an,0,4e15)&&ganz(t.heim,0,4e15)&&ganz(t.zu,0,2)&&
   ganz(t.ri,-1,M31)&&ganz(t.rk,-M31-1,4294967295)&&ganz(t.ep,0,4294967295)&&ganz(t.m2,0,4e15)});if(!ok)return false;

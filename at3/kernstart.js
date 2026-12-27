@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='c47c56f3', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='3e27500c', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -47,6 +47,7 @@ function starten(opt){opt=opt||{};
   kopf:function(nr){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.kopf)};welt.postMessage({art:'koepfeFrage',id:id,kopf:nr|0})})},      // MV13a: Karte des Kriegers
   waffenstandDaten:function(o){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'waffenstandDaten',id:id,o:o||{}})})},      // WK1
   turnierDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'turnierDaten',id:id})})},      // TR1: offener Turnierkampf (arenaturnier.js daten), null = keiner
+  bogenDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'bogenDaten',id:id})})},      // BS5: Bogenturnier mit allem, was das Bild braucht (bogenturnier.js daten), null = noch keins
   diebeDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'diebeDaten',id:id})})},      // TD1: Plätze, Griffe, Regal, Sammelbuch, Männer nach Können
   malerDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'malerDaten',id:id})})},      // ML1: Staffeleien, Zaun, Album, Männer nach Potenzial
   schmiedDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'schmiedDaten',id:id})})},      // WS2
@@ -114,6 +115,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='koepfe'){Z.koepfe=d.meld;try{window.dispatchEvent(new CustomEvent('at3:koepfe',{detail:d.meld}))}catch(x){}}   // MV13a: Köpfe, nur bei Änderung
    else if(d.art==='herausforderung'){Z.herausforderung=d.meld;try{window.dispatchEvent(new CustomEvent('at3:herausforderung',{detail:d.meld}))}catch(x){}}   // AP12
    else if(d.art==='arenaturnier'){Z.arenaturnier=d.meld;try{window.dispatchEvent(new CustomEvent('at3:arenaturnier',{detail:d.meld}))}catch(x){}}   // TR1: Turniere in fremden Arenen, nur bei Änderung
+   else if(d.art==='bogenturnier'){Z.bogenturnier=d.meld;try{window.dispatchEvent(new CustomEvent('at3:bogenturnier',{detail:d.meld}))}catch(x){}}   // BS5: Bogenturniere, nur bei Änderung
    else if(d.art==='maler'){Z.maler=d.meld;try{window.dispatchEvent(new CustomEvent('at3:maler',{detail:d.meld}))}catch(x){}}   // ML1: Maler am Markt, nur bei Änderung (zustand.maler)
    else if(d.art==='diebe'){Z.diebe=d.meld;try{window.dispatchEvent(new CustomEvent('at3:diebe',{detail:d.meld}))}catch(x){}}   // TD1: Taschendiebe, nur bei Änderung (zustand.diebe)
    else if(d.art==='fuhren'){Z.fuhren=d.meld;fuhrBedienen(d.meld);try{window.dispatchEvent(new CustomEvent('at3:fuhren',{detail:d.meld}))}catch(x){}}   // MV2: Karren, nur bei Änderung
@@ -141,7 +143,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='rw'){if(opt.beiRw)try{opt.beiRw(d)}catch(x){}if(d.bild&&welt)welt.postMessage({art:'rwBild',buf:d.bild},[d.bild.buffer])}
    else if(d.art==='ws'||d.art==='wsErde'||d.art==='wsStueck'){if(opt.beiWs)try{opt.beiWs(d)}catch(x){}}
    else if(d.art==='standFehler'){ausfall('save not readable: '+d.grund)}
-   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='lagerDaten'||d.art==='berichtDaten'||d.art==='schmiedDaten'||d.art==='malerDaten'||d.art==='diebeDaten'||d.art==='turnierDaten'||d.art==='waffenstandDaten'||d.art==='koepfeAntwort'||d.art==='marktBesucher'||d.art==='schaulustige'||d.art==='fuhrenAntwort'||d.art==='ochsenAntwort'||d.art==='fuhrZiele'||d.art==='reiseInfo'||d.art==='strasseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'||d.art==='pfadsinn'||d.art==='lastpark'||d.art==='komplett'||d.art==='masterpark'||d.art==='einzel'||d.art==='anschluss'||d.art==='versetzPruefen'||d.art==='einflussRand'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
+   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='lagerDaten'||d.art==='berichtDaten'||d.art==='schmiedDaten'||d.art==='malerDaten'||d.art==='diebeDaten'||d.art==='turnierDaten'||d.art==='bogenDaten'||d.art==='waffenstandDaten'||d.art==='koepfeAntwort'||d.art==='marktBesucher'||d.art==='schaulustige'||d.art==='fuhrenAntwort'||d.art==='ochsenAntwort'||d.art==='fuhrZiele'||d.art==='reiseInfo'||d.art==='strasseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'||d.art==='pfadsinn'||d.art==='lastpark'||d.art==='komplett'||d.art==='masterpark'||d.art==='einzel'||d.art==='anschluss'||d.art==='versetzPruefen'||d.art==='einflussRand'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
   welt.postMessage({art:'start',seed:(opt.seed==null?1:opt.seed)>>>0,stand:opt.stand||null,ports:ports,ortsPort:!!opt.ortsPort},ports);   // N7a4a2: ortsPort = Kanal zum Ortskern kommt von der Karte
   document.addEventListener('visibilitychange',sicht);sicht();
  }catch(e){setTimeout(function(){ausfall('no background cores')},0)}
@@ -169,6 +171,6 @@ function BTAUS(){return ((location.search||'').match(/[?&]bt([0-9]+[a-z]?)?=0(?!
 // TF3a: Notausschalter der Phase TF (?tf=0, ?tf0=0, ?tf3a=0 …) an den Weltkern
 function TFAUS(){return ((location.search||'').match(/[?&]tf([0-9]+[a-z]?)?=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}
 // WS0: Notausschalter der Phase WS (?ws=0, ?ws0=0, ?ws3=0 …) an den Weltkern (waffen.js und die folgenden Schritte lesen dort self.location)
-function WSAUS(){return ((location.search||'').match(/[?&]((ws|wk|mv|bd|ng|gu|gm|bg)[0-9]*[ab]?|th8?)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}      // WK0, WK1: ?wk=0, ?wk0=0, ?wk1=0 …, TH8: ?th=0, ?th8=0 gleich mit · BG10: ?bg=0, ?bg2=0 (kerker.js, kam vorher nie an) · BD1: ?bd=0, ?bd1=0 · NG1: ?ng=0, ?ng1=0 · GU4: ?gu=0, ?gu3=0 · GM1: ?gm=0, ?gm1=0
+function WSAUS(){return ((location.search||'').match(/[?&]((ws|wk|mv|bd|ng|gu|gm|bg|bs)[0-9]*[ab]?|th8?)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}      // WK0, WK1: ?wk=0, ?wk0=0, ?wk1=0 …, TH8: ?th=0, ?th8=0 gleich mit · BG10: ?bg=0, ?bg2=0 (kerker.js, kam vorher nie an) · BD1: ?bd=0, ?bd1=0 · BS5: ?bs=0, ?bs3=0, ?bs5=0 · NG1: ?ng=0, ?ng1=0 · GU4: ?gu=0, ?gu3=0 · GM1: ?gm=0, ?gm1=0
 // LW3b: Notausschalter der Phase LW (?lw1a=0, ?lw3b=0 …) auch an den Weltkern (verkehr.js, strassenlinie.js lesen dort self.location; vorher kamen sie nicht an)
 function LWAUS(){return ((location.search||'').match(/[?&]lw[0-9][a-z0-9]*=0/g)||[]).filter(function(x){return !/lw3a=/.test(x)}).join('').replace(/\?/g,'&')}

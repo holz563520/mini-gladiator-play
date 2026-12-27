@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="pruefen/schutz.js?v=3e27500c"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script>
+<!-- WAS DIE DATEI TUT: Physik-Probe, Schritt a (Messung): altes Zeichnen auf 1, 2, 4 oder allen Kernen. Eigene Testseite, das Spiel lädt nichts davon. Teile in physik-probe/. -->
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Physik-Probe · Arena Theory</title>
+<script>try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){};Storage.prototype.getItem=function(){return null}}catch(e){}</script>
+<style>
+@font-face{font-family:'Courier Prime';src:url(../fonts/courier-prime-400.woff) format('woff')}
+*{box-sizing:border-box}body{margin:0;background:#160c0a;color:#eae4cd;font:15px/1.45 'Courier Prime',monospace}
+main{max-width:1060px;margin:0 auto;padding:12px 12px 48px}h1{font-size:22px;margin:4px 0 2px;color:#dfb66d}h2{font-size:17px;margin:26px 0 4px;color:#dfb66d}p{margin:4px 0 10px;color:#b9aea2;max-width:70ch}
+.feld{border:2px solid #4b3434;background:#0d0a07}#arenaCanvas{display:block;width:100%;aspect-ratio:1040/720;image-rendering:pixelated}
+#werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));border:2px solid #4b3434;border-top:0;background:#211515;font-size:13px;color:#b9aea2}#werte div{padding:6px 9px}#werte b{display:block;color:#eae4cd;font-size:17px;font-weight:400;white-space:nowrap}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#b9aea2;flex:1 1 150px}
+select,button{font:inherit;color:#eae4cd;background:#2a1c1c;border:2px solid #4b3434;padding:9px 10px;min-height:44px;border-radius:0}button{cursor:pointer}button.haupt{border-color:#dfb66d;color:#dfb66d}button:disabled{opacity:.45}button:focus-visible,select:focus-visible{outline:2px solid #dfb66d;outline-offset:2px}
+.rolle{overflow-x:auto;border:2px solid #4b3434}table{border-collapse:collapse;width:100%;min-width:660px;font-size:13.5px}th,td{padding:6px 9px;text-align:right;border-bottom:1px solid #362525;white-space:nowrap}th{color:#b9aea2;font-weight:400}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+#stand{min-height:1.5em;color:#dfb66d}
+</style></head><body><main>
+<h1>Physik-Probe, Schritt a: Zeichnen auf mehreren Kernen</h1>
+<p>Die Figuren kommen unverändert aus dem Spiel. Gemessen wird, ob mehrere Zeichenkerne sie schneller malen als der Hauptkern allein. Die neue Physik kommt erst im nächsten Schritt.</p>
+<div class="feld"><canvas id="arenaCanvas" width="1040" height="720"></canvas></div><div id="battleView" hidden></div>
+<div id="werte"></div>
+<div class="reihe">
+<label>Kampf<select id="kampf"><option value="1,1">1 gegen 1</option><option value="1,10">1 gegen 10</option><option value="5,5">5 gegen 5</option><option value="10,10" selected>10 gegen 10</option><option value="20,20">20 gegen 20</option><option value="50,50">50 gegen 50</option><option value="100,100">100 gegen 100</option><option value="m1000">1000 gegen 1000 (nur zeichnen)</option><option value="m10000">10000 gegen 10000 (nur zeichnen)</option></select></label>
+<label>Zeichnen auf<select id="kerne"><option value="0">Hauptkern, wie heute</option><option value="1">1 Zeichenkern</option><option value="2" selected>2 Zeichenkernen</option><option value="4">4 Zeichenkernen</option><option value="alle">allen Kernen</option></select></label>
+<label>Zeichenkern malt mit<select id="art"><option value="rechner" selected>Rechenkern</option><option value="chip">Grafikchip</option></select></label>
+<label>Bewegungen<select id="neu"><option value="0" selected>wie heute im Spiel</option><option value="1">neue aus dist/natur</option></select></label>
+</div>
+<div class="reihe"><button id="nochmal">Noch einmal</button><button id="pause">Pause</button></div>
+<h2>Messreihe</h2>
+<p>Dauert etwa 3 Minuten. Bitte den Bildschirm anlassen und die Seite nicht wechseln. Danach „Ergebnis kopieren“ und in den Chat einfügen.</p>
+<div class="reihe"><button id="messen" class="haupt">Messreihe starten</button><button id="riesen">Nur 1000 und 10000 messen</button><button id="kopieren" disabled>Ergebnis kopieren</button></div>
+<div id="stand" role="status"></div><div class="rolle"><table id="tabelle"></table></div>
+<p style="margin-top:10px">„Figurenbild fertig“ ist die Zeit vom Abschicken bis zum letzten fertigen Streifen, beim Hauptkern die reine Zeichenzeit. „Hauptkern belegt“ ist die Zeit, in der Bedienung und Kampf warten müssen.</p>
+</main><script src="physik-probe/laden.js?v=3e27500c"></script><script src="physik-probe/haupt.js?v=3e27500c"></script></body></html>
