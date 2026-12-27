@@ -1,5 +1,5 @@
 // NW340 The Critic (Bogen T, Turnierpreis). Ganz erfunden: eine Lyra als Bogen, auf die Seite gelegt. Vorn sitzt der Klangkörper mit Schildkrötenpanzer, zwei geschwungene Arme mit eingerollten Enden tragen die Sehne, das Querjoch ist der Griff. Dazwischen drei Ziersaiten, mit denen nicht geschossen wird.
-// Solange kein Pfeil aufliegt, also gleich nach dem Schuss, zittern die drei Ziersaiten; mit Pfeil auf der Sehne schweigen sie.
+// Gleich nach dem Schuss, solange auch die Sehne nachschwingt und noch kein neuer Pfeil aufliegt, zittern die drei Ziersaiten; sonst schweigen sie.
 AT3ARSENALBILD.neu('nw340',{
  satz:'One note, one star, one funeral.',
  spitze:24,
@@ -29,6 +29,6 @@ AT3ARSENALBILD.neu('nw340',{
   // Griff: purpurnes Leder mit Goldfaden
   z.rect(2,-6,7,13,R);z.rect(3,-5,5,11,r);z.line(7,-5,7,5,t);z.line(3,-5,3,5,'#54102a');for(let y=-3;y<5;y+=3){z.line(3,y+1,7,y-1,G)}z.rect(3,-5,5,1,C);z.rect(3,5,5,1,G)},
  // Ziersaiten: drei Stücke je Saite, das mittlere schlägt um einen Bildpunkt aus
- lebt(c,t,p){const an=p.tension!=null&&!p.loaded&&p.tension<.4;
+ lebt(c,t,p){const an=!!p.tension&&!p.loaded&&p.tension<.4;
   c.fillStyle='#fff6d0';for(let i=0;i<3;i++){const y=(i-1)*4,d=an?Math.round(Math.sin(t*41+i*2.1)*1.4):0;if(!d)c.fillRect(8,y,6,1);else{c.fillRect(8,y,1,1);c.fillRect(9,y+d,4,1);c.fillRect(13,y,1,1)}}}
 });
