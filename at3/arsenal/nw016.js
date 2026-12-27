@@ -3,7 +3,8 @@
 (function(){
 const R='#14161c',H='#f7fbfc',L='#c5d0d7',M='#8d9ba7',D='#55636f',U='#fff0b0',G='#e2b146',B='#90621f';
 // Außenklingen in sechs Öffnungen vorgezeichnet (ein Bild je Stufe, das hält die Zeichenzeit klein), Drehpunkt (10, ±3)
-const STUFEN=[3,10,17,24,31,37].map(g=>{const w=g*Math.PI/180,c=Math.cos(w),d=Math.sin(w),F=new Map;
+// Erst beim ersten Zeichnen, denn tools/arsenal-index.cjs liest die Datei ohne Browser.
+let STUFEN=null;const vorzeichnen=()=>[3,10,17,24,31,37].map(g=>{const w=g*Math.PI/180,c=Math.cos(w),d=Math.sin(w),F=new Map;
  for(const s of[-1,1]){for(let y=-2;y<17;y++)for(let x=7;x<30;x++){const u=(x-10)*c+(y-2)*d,v=-(x-10)*d+(y-2)*c,b=u<3?3.2:3.2*(16.5-u)/13.5;if(u<-1.5||u>16.5||v<-.6||v>b)continue;
    F.set(x+','+s*y,u>14?H:v>b-1.05?(s<0?H:L):v<.45?(s<0?D:M):u<6&&u>1&&v>1?(Math.round(u)%2?G:B):s<0?L:M)}}
  const O=new Set;for(const k of F.keys()){const[x,y]=k.split(',').map(Number);for(const[a,e]of[[1,0],[-1,0],[0,1],[0,-1]])if(!F.has((x+a)+','+(y+e)))O.add((x+a)+','+(y+e))}
@@ -24,6 +25,6 @@ AT3ARSENALBILD.neu('nw016',{
   for(const y of[-2,0,2]){p(-2,y,'#aeb9c1');p(-1,y,'#aeb9c1');p(0,y,'#aeb9c1')}rand();
   // Bügel mit den Drehzapfen und einem Rubin
   for(let y=-7;y<8;y++)for(let x=8;x<11;x++)if(x<10||Math.abs(y)<5)p(x,y,x===8?(y<0?'#7c8a9a':k):Math.abs(y)>4?B:y<0?G:B);for(const s of[-1,1]){p(9,s*3,U);p(10,s*3,G)}p(9,0,'#ff8a78');p(10,0,'#b3202c');p(9,1,'#b3202c');p(9,-1,U);rand()},
- lebt(c,t,p){const s=Math.abs(Math.sin(p.angle||0)),o=p.sieg?(Math.sin(t*7)>0?1:0):Math.max(0,Math.min(1,(.42-s)/.2));c.imageSmoothingEnabled=false;c.drawImage(STUFEN[Math.round(o*5)],4,-21)}
+ lebt(c,t,p){const s=Math.abs(Math.sin(p.angle||0)),o=p.sieg?(Math.sin(t*7)>0?1:0):Math.max(0,Math.min(1,(.42-s)/.2));STUFEN=STUFEN||vorzeichnen();c.imageSmoothingEnabled=false;c.drawImage(STUFEN[Math.round(o*5)],4,-21)}
 });
 })();
