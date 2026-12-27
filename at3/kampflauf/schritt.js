@@ -47,7 +47,7 @@ function plan(alt,O){var T,i,n,F,t=O.t,m=O.m;
 // ── Stand je Mann ── wird vom Kern in jedem Bild gerufen: V, B = sein voriger und jetziger Stand, c = Maße. Gibt tr zurück: ab geglätteter Abstand, g Gewicht (+1 über dem vorderen Fuß), r und l nur, wenn wirklich geschritten wird
 function lage(V,B,c,z,P,D){var alt=V.gut&&V.tr||null,t=B.t,dt=V.gut?t-V.t:0,a=z.a,rs=Math.max(.3,a.renderScale||1),v=(a.moveSpeed||0)/rs,T=null,s=z.koennen?z.koennen.r.s:.5;
  // Rumpf und Grundhaltung: nur sie; ein Schlag bekommt die Schritte nur, wenn er dabei wirklich geht (sonst stehen die Füße wie in seiner Datei)
- if(P&&P.r&&P.f&&v>(alt&&alt.r?S.AB[1]:S.AB[0])&&((D.rang||0)<=0||B.geht)&&!D.beine){var m=c.sy,H=function(q){return[q[0]*c.fx*c.sx,q[0]*c.fy*c.sy]},O={t:t,dt:dt,X:c.X,Y:c.Y,m:m,r:H(P.r),l:H(P.f),vor:[Math.cos(B.ang),Math.sin(B.ang)],s:s,vx:0,vy:0,wo:null};
+ if(P&&P.r&&P.f&&v>(alt&&alt.r?S.AB[1]:S.AB[0])&&((D.rang||0)<=0||B.geht)&&!D.beine&&!P.beine/* FS15 */){var m=c.sy,H=function(q){return[q[0]*c.fx*c.sx,q[0]*c.fy*c.sy]},O={t:t,dt:dt,X:c.X,Y:c.Y,m:m,r:H(P.r),l:H(P.f),vor:[Math.cos(B.ang),Math.sin(B.ang)],s:s,vx:0,vy:0,wo:null};
   if(dt>0&&dt<.25){O.vx=(c.X-c.VX)/dt;O.vy=(c.Y-c.VY)/dt;var w=Math.hypot(O.vx,O.vy),x=140*m;if(w>x){O.vx*=x/w;O.vy*=x/w}}
   if(!(alt&&alt.r)){var wo=function(sd,i,h){var F=V.gut&&V.fuss[sd];if(F&&V.facing===B.facing)return[F.x,F.y];if(V.gut&&V.da&1<<i&&V.facing===B.facing)return[c.VX+V.p[i]*c.sx,c.VY+V.p[i+1]*c.sy];return[c.X+h[0],c.Y+h[1]]};O.wo={r:wo('r',7,O.r),l:wo('l',10,O.l)}}
   T=plan(alt,O)}

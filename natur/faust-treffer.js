@@ -109,7 +109,7 @@ zug('faust-treffer',{rang:30,weich:.09,lauf:true,ellbogen:true,ziel:false,trotz:
  haltung:z=>{const q=von(z),a=z.a,l=z.koennen?z.koennen.eigen:6,r=regler(l);let p=kurve(kform(q,z),q.seit*1000);
   // Rudern: Dem Anfänger fliegen nach einem guten Treffer die Arme
   {const u=(q.seit-.09)/.55,A=r.rudern*kl((q.g-.7)/.5,0,1)*(ANTWORT[q.id].kopf?1:.45);if(A>.03&&u>0&&u<1){const e=Math.sin(Math.PI*u)*A,w=q.seit*17+q.nr;p.m=[p.m[0]+Math.cos(w)*5*e,p.m[1]+(Math.sin(w)*8-5)*e];p.o=[p.o[0]-(5-Math.cos(w)*5)*e,p.o[1]-(Math.sin(w)*8+3)*e]}}
-  p=taumel(p,z.t,z.wurf(4)*6,l,wieweit(a,z.t,q.seit),a.daze||0);
+  p=N.gleich?N.gleich.wanke(z,p,wieweit(a,z.t,q.seit))/* FS15: mit Nachschritten */:taumel(p,z.t,z.wurf(4)*6,l,wieweit(a,z.t,q.seit),a.daze||0);
   return fussfrei(p,z.abstand)}});
 
 // ══════ Mitten im eigenen Schlag getroffen ══════ Nur Kopf und Brust zucken, Faust und Ziel bleiben

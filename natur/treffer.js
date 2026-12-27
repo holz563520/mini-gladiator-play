@@ -186,7 +186,7 @@ zug('waffen-treffer',{rang:31,weich:.07,lauf:true,ellbogen:true,ziel:false,trotz
   if(A.arme){const v=(q.seit-.09)/.6,e0=r.rudern*kl((q.g-.75)/.4,0,1);if(e0>.03&&v>0&&v<1){const e=Math.sin(Math.PI*v)*e0,c=q.seit*16+q.nr;if(p.m){p.m=[p.m[0]+Math.cos(c)*4*e,p.m[1]+(Math.sin(c)*7-4)*e];if(p.w!==undefined)p.w-=.35*Math.sin(c)*e}if(p.o&&!zwei&&!sch)p.o=[p.o[0]-(5-Math.cos(c)*5)*e,p.o[1]-(Math.sin(c)*8+3)*e]}}
   // Der getroffene Arm hängt, die Waffe sinkt, der Schild rutscht tiefer
   if(A.haengt){const h=A.haengt*sanft((u-.08)/.2)*(1-sanft((u-.62)/.38))*kl(w*1.05,0,1),M0=(li?p.l-9:p.l+9),O0=li?p.l+9:p.l-9;q.h=h;if(q.arm==='m'&&p.m){p.m=[zw(p.m[0],M0+4,h),zw(p.m[1],-25,h)];if(p.w!==undefined)p.w=zw(p.w,zwei?.35:.95,h)}else if(q.arm==='o'&&p.o&&!zwei)p.o=sch?[zw(p.o[0],Math.max(p.l+6,B.o[0]-5),h),zw(p.o[1],B.o[1]+13,h)]:[zw(p.o[0],O0-3,h),zw(p.o[1],-23,h)]}
-  const kw=wieweit(a,z.t,q.seit);taumel(p,z.t,z.wurf(4)*6,r,kw);
+  const kw=wieweit(a,z.t,q.seit);if(N.gleich)N.gleich.wanke(z,p,kw);/* FS15: mit Nachschritten */else taumel(p,z.t,z.wurf(4)*6,r,kw);
   // Griff an die Wunde: Zeiten. Der Waffenarm sinkt dabei nach vorn, damit er sie nicht verdeckt
   const G=p.o?greift(q,z,s)*(1-kw*.4):0,e=ende(K)*1000,ms=q.seit*1000,zu=sanft((ms-60)/80),an=sanft((ms-150)/130),ab=1-sanft((ms-(e-330))/130),los=1-sanft((ms-(e-150))/150),halt=an*ab;
   if(G>.05&&p.m&&q.arm!=='m'&&!zwei&&!li){const h=G*halt*(KOPF[q.stelle]?.45:.85);p.m=[zw(p.m[0],p.l+20,h),zw(p.m[1],-31,h)];if(p.w!==undefined)p.w=zw(p.w,.3,h)}
