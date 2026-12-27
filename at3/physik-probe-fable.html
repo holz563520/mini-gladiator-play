@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script>
+<!-- WAS DIE DATEI TUT: PHYSIK-PROBE (Fable-Vergleich, Wunsch Thomas 27.12.2026). Eigene Testseite, das Spiel lädt nichts davon, Spielstände bleiben unberührt.
+Schritt a (Messung): zeichnet die ORIGINALFIGUREN aus arena.js einmal wie heute auf dem Hauptkern und einmal verteilt auf 1, 2, 4 oder alle Zeichenkerne
+(physik-probe-fable/zeichenkern.js, je Kern ein ImageBitmap je Bild) und misst Bilder je Sekunde, Zeichenzeit und Zusammensetzen. Größen 1 gegen 1 bis 10000 gegen 10000.
+Die Physik aus prototypes/kampf-3d/ kommt mit Schritt b dazu. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physik-Probe (Fable) · Arena Theory</title>
+<script>window.PP_ERR=[];function ppErr(t){PP_ERR.push(String(t).slice(0,300));var m=document.getElementById('fehler');if(m)m.textContent='Fehler: '+PP_ERR.slice(0,3).join(' · ');}
+addEventListener('error',function(e){ppErr((e.message||'Ladefehler')+(e.filename?' ('+e.filename.split('/').pop().split('?')[0]+':'+e.lineno+')':e.target&&e.target.src?' ('+e.target.src.split('/').pop()+')':''))},true);addEventListener('unhandledrejection',function(e){ppErr(e.reason&&e.reason.message||e.reason)});</script>
+<script>try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){};Storage.prototype.getItem=function(){return null;};}catch(e){}</script>
+<style>
+@font-face{font-family:'Courier Prime';src:url(../fonts/courier-prime-400.woff) format('woff');font-weight:400}
+@font-face{font-family:'Courier Prime';src:url(../fonts/courier-prime-700.woff) format('woff');font-weight:700}
+:root{--line:#4b3434;--gold:#dfb66d;--cream:#eae4cd;--muted:#a99f97;--panel:#2a1c1c;--panel2:#1e1414;--blood:#b8372e;--ok:#8fc28a;--bad:#e0705f;--mid:#d9b25e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#3a1612,#120807 60%);color:var(--cream);font-family:'Courier Prime',ui-monospace,monospace;min-height:100vh}
+header{padding:14px 16px 4px;text-align:center}
+header small{display:block;letter-spacing:3px;color:var(--muted);font-size:11px}
+header h1{margin:4px 0 0;font-size:22px;letter-spacing:5px;color:var(--blood);text-shadow:3px 3px 0 #000}
+header p{margin:6px auto 0;max-width:860px;font-size:13px;color:var(--muted);line-height:1.45}
+main{max-width:1240px;margin:0 auto;padding:6px 12px 40px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}
+@media (max-width:940px){.top{grid-template-columns:1fr}}
+.stage{position:relative;border:3px solid #6b3030;box-shadow:6px 6px 0 #000a;background:#0d0a07}
+#pp{display:block;width:100%;height:auto;aspect-ratio:1040/720;image-rendering:pixelated}
+#meter{z-index:5;position:absolute;left:6px;top:6px;font-size:12px;line-height:1.4;background:#000b;padding:5px 7px;pointer-events:none;text-shadow:1px 1px 0 #000}
+#meter b{color:var(--gold);font-weight:700}
+.schicht{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#fehler{color:var(--bad);font-size:12.5px;margin:6px 4px;min-height:1em}
+.panel{background:#2a1c1cdd;border:2px solid var(--line);box-shadow:3px 3px 0 #0008;padding:10px 12px;margin-bottom:10px}
+.panel h3{margin:0 0 8px;font-size:12px;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:7px 0;color:var(--muted)}
+select{font:inherit;font-size:13px;color:var(--cream);background:var(--panel2);border:1px solid var(--line);padding:6px 4px;min-width:150px;min-height:36px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+button{font:inherit;font-size:13px;color:var(--cream);background:var(--panel);border:2px solid var(--line);padding:7px 10px;min-height:40px;box-shadow:3px 3px 0 #0008;cursor:pointer}
+button.on{border-color:var(--blood);color:#ffb1a4;background:#3a1a18}
+button.main{border-color:var(--gold);color:var(--gold)}
+button:disabled{opacity:.5;cursor:default}
+h2{font-size:13px;letter-spacing:3px;color:var(--gold);margin:22px 4px 6px;text-transform:uppercase}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55;margin:4px 4px 8px}
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:2px solid var(--line);background:#1e1414cc}
+table.res{border-collapse:collapse;font-size:12px;width:100%;min-width:640px}
+.res th,.res td{border:1px solid #3a2626;padding:5px 6px;text-align:center}
+.res th{color:var(--muted);font-weight:400;background:#1e1414}
+.res td.l{text-align:left;color:var(--gold)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mid{color:var(--mid)}
+</style></head>
+<body>
+<header><small>ARENA THEORY · KAMPF-WERKSTATT · STAND c47c56f3</small><h1>PHYSIK-PROBE (FABLE)</h1>
+<p>Schritt a, die Messung: die alten Figuren des Spiels, einmal wie heute auf einem Kern gezeichnet und einmal auf mehrere Kerne verteilt. Die Figuren stehen hier nur in Übungshaltungen (Stehen, Gehen, Deckung, Schlag). Der echte Kampf mit der neuen Physik kommt mit Schritt b. Am Spiel und an Spielständen ändert die Seite nichts.</p></header>
+<main>
+<div id="fehler"></div>
+<div class="top">
+ <div>
+  <div class="stage"><canvas id="pp" width="1040" height="720"></canvas><div id="meter">Lädt …</div></div>
+  <div class="btns"><button id="pause">⏸ Pause</button><button id="lupe">Zeitlupe</button><button id="nochmal" class="main">↻ Noch einmal</button></div>
+ </div>
+ <div>
+  <div class="panel"><h3>Kampfgröße</h3>
+   <label>Kämpfer je Seite <select id="groesse"><option value="1">1 gegen 1</option><option value="5">5 gegen 5</option><option value="10" selected>10 gegen 10 (20 Figuren)</option><option value="20">20 gegen 20</option><option value="50">50 gegen 50</option><option value="100">100 gegen 100</option><option value="1000">1000 gegen 1000</option><option value="10000">10000 gegen 10000</option></select></label>
+   <label>Figuren <select id="figuren"><option value="voll" selected>volle Figuren</option><option value="einfach">einfache Figuren (heute ab 61 Kämpfern)</option></select></label>
+  </div>
+  <div class="panel"><h3>Kerne</h3>
+   <label>Zeichnen auf <select id="kerne"><option value="0" selected>Hauptkern (wie heute)</option><option value="1">1 Zeichenkern</option><option value="2">2 Zeichenkerne</option><option value="4">4 Zeichenkerne</option><option value="alle">alle freien Kerne</option></select></label>
+   <label>Art <select id="art"><option value="streifen" selected>Streifen (Hauptkern sortiert)</option><option value="ebene">Ebenen (je Kern ein Band)</option><option value="direkt">Direkt (jeder Kern malt selbst ins Bild)</option></select></label>
+   <p class="note" style="margin:6px 0 0">Streifen: jeder Zeichenkern schickt seine Figuren nebeneinander in einem Bild, der Hauptkern setzt jede an ihren Platz. Ebenen: jeder Zeichenkern malt ein Band der Bühne fertig, der Hauptkern legt nur die Bänder übereinander. Direkt: jeder Zeichenkern malt sein Band selbst auf eine eigene durchsichtige Ebene über der Bühne, der Hauptkern setzt gar nichts zusammen (die Bänder können dabei um ein Bild versetzt sein). Fällt ein Zeichenkern aus, zeichnet der Hauptkern wie heute.</p>
+  </div>
+ </div>
+</div>
+<h2>Messreihe: 20 Figuren</h2>
+<p class="note">Misst 10 gegen 10 mit vollen Figuren: Hauptkern, dann 1, 2, 4 und alle Zeichenkerne, je in allen drei Arten. Dauert etwa eine Minute. Bildschirm an lassen, Seite nicht wechseln, Handy nicht am Ladekabel heiß laufen lassen.</p>
+<div class="btns"><button id="reihe" class="main">▶ 20 Figuren messen</button><button id="gross" class="main">▶ Große Kämpfe messen (100, 1000, 10000 je Seite)</button><button id="kopie" disabled>Ergebnis kopieren</button></div>
+<p class="note" id="lauf"></p>
+<div class="wrap"><table class="res" id="res"></table></div>
+<p class="note"><b style="color:var(--gold)">Bilder/s</b>: fertige Bilder je Sekunde (60 = ganz flüssig). <b style="color:var(--gold)">Zeichnen</b>: so lange malen alle Kerne zusammen an einem Bild. <b style="color:var(--gold)">längster Kern</b>: so lange braucht der langsamste Zeichenkern, darauf wartet das Bild. <b style="color:var(--gold)">Setzen</b>: so lange braucht der Hauptkern, um die fertigen Teile zusammenzusetzen. <b style="color:var(--gold)">Umlauf</b>: vom Abschicken bis alle Teile zurück sind. Der Browser malt zum Teil erst nach dem Messen fertig; darum zählt am Ende vor allem die Zahl der Bilder je Sekunde. Große Kämpfe mit vollen Figuren dauern je Bild sehr lange; die Messung nimmt dann wenige Bilder und bricht nach 20 Sekunden ab.</p>
+</main>
+<canvas id="arenaCanvas" width="1040" height="720" style="display:none"></canvas>
+<script src="../data.js?v=c47c56f3"></script>
+<script src="../household.js?v=c47c56f3"></script>
+<script src="../management.js?v=c47c56f3"></script>
+<script src="../scout.js?v=c47c56f3"></script>
+<script src="../sim.js?v=c47c56f3"></script>
+<script src="../benchmark.js?v=c47c56f3"></script>
+<script src="../school.js?v=c47c56f3"></script>
+<script src="../weapon-art.js?v=c47c56f3"></script>
+<script src="../arena.js?v=c47c56f3"></script>
+<script src="physik-probe-fable/seite.js?v=c47c56f3"></script>
+</body></html>
