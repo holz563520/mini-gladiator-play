@@ -91,6 +91,8 @@ var G=[
   achte:'Achte darauf, ob der schwere Axtkopf erst ganz zum Schluss umschlägt, tief einschlägt und mit einem Ruck wieder herauskommt.',dann:'Axt mit Rundschild und Doppelaxt. Trifft einer den Schild, hakt er sich manchmal am Rand ein. Mit „Zoom“ kommst du näher heran.'},
  {id:'speere',titel:'Neue Speerstöße',schritte:['FS25'],seite:'pruefen/kampf.html',frage:'kampf=speer&fs=1',
   achte:'Achte darauf, ob der Schaft beim Stich durch die vordere Hand gleitet, die Spitze sofort zurückkommt und mit Schild über den Rand gestochen wird.',dann:'Speer mit Schild und Dreizack mit beiden Händen. Mit „Zoom“ kommst du näher heran.'},
+ {id:'hellebarde',titel:'Neue Hellebarde',schritte:['FS26'],seite:'pruefen/kampf.html',frage:'kampf=hellebarde&fs=1',
+  achte:'Achte darauf, ob die Hände am Schaft wandern, das Eisen in großen Bögen kommt und der Haken nach dem Bein glaubhaft zieht.',dann:'Zwei gegen zwei, alle mit Hellebarde. Der Haken kommt nur, wenn ein Hieb ein Bein trifft, notfalls „Neuer Kampf“. Mit „Zoom“ kommst du näher heran.'},
  {id:'wucht',titel:'Neue Schläge mit Streitkolben und Hammer',schritte:['FS24'],seite:'pruefen/kampf.html',frage:'kampf=wucht&fs=1',
   achte:'Achte darauf, ob er weit ausholt, der Schlag den anderen zusammendrückt und die Waffe danach zurückprallt. Beim Hammer: beide Hände, erst der Schritt, dann der Schlag.',dann:'Streitkolben mit Rundschild und Hammer mit beiden Händen. Mit „Zoom“ kommst du näher heran.'},
  {id:'schuetzen',titel:'Bogen und Armbrust',schritte:['FS28'],seite:'pruefen/kampf.html',frage:'kampf=schuetzen&fs=1',

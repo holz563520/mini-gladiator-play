@@ -79,7 +79,7 @@ function haltung(z,P,T){T=T||{k:0,g:0,vor:0,ab:Math.min(z.abstand,220)};var s=z.
   if(p.w!==undefined&&z.w.id!=='fist')p.w+=(f.art===0?.75*luft*Math.max(0,-p.w):f.art===2?-.3:.08)*q}
  return spitze(z,p,T)}
 // Die Waffe steckt nie im Gegner: Steht er zu nah, zieht er sie erst zurück, dann stellt er sie steiler
-function spitze(z,p,T){var L=N.kern.spitze?N.kern.spitze(z.w):0,links=z.w.hand==='l',h=links?p.o:p.m;if(!L||!h||p.w===undefined||!z.ks)return p;var max=T.ab-13-(p.x||0),v=h[0]+Math.cos(p.w)*L-max;if(!(v>0))return p;
+function spitze(z,p,T){if(p.g!==undefined&&z.w.id==='halberd')return N.hellebarde.halte(p,z);/* FS26: Abstand halten mit dem Schaft in den Händen */var L=N.kern.spitze?N.kern.spitze(z.w):0,links=z.w.hand==='l',h=links?p.o:p.m;if(!L||!h||p.w===undefined||!z.ks)return p;var max=T.ab-13-(p.x||0),v=h[0]+Math.cos(p.w)*L-max;if(!(v>0))return p;
  var zu=Math.min(v,Math.max(0,h[0]-5)*(z.w.twoHand?.5:.7)),w=p.w,x=h[0]-zu,c=(max-x)/L;if(Math.cos(w)>c)w=-Math.max(Math.acos(kl(c,.12,1)),Math.abs(Math.min(0,w)));
  // … und bleibt dabei neben dem eigenen Gesicht
  var kx=(p.l||0)+1-x,ky=-66-h[1],e=Math.hypot(kx,ky);if(e>13)w=Math.max(w,Math.atan2(ky,kx)+Math.asin(13/e));
@@ -121,10 +121,10 @@ function gilt(z){var a=z.a,w=z.w,rs=Math.max(.3,a.renderScale||1),q=z.schlag;if(
  if(z.abstand>150&&!schritthaft(z)||a.wind>0||a.swing>0||a.pendingStrike||a.warCry>0||a.shoutTimer>0&&a.moveSpeed<2||a.fullDraw||a.reloadTimer>0||a.postKickPose>0||a.stun>0)return false;
  if(q&&(!q.traf||q.rest>0)||z.treffer&&z.treffer.seit<.4)return false;      // Schläge und Treffer dieser Waffen malt noch das heutige Bild (FS21 bis FS30)
  return{key:'b',links:w.hand==='l'&&!w.twoHand}}
-function wache(z){var a=z.a,w=z.w,l=z.koennen?z.koennen.eigen:6,s=(l-1)/9,v=z.wurf(1)*6,schwert=N.schwert&&N.schwert.WAFFEN[w.id]&&!w.twoHand,schild=!w.twoHand&&!!(M.usableShield&&M.usableShield(a)),axt=N.axt&&(w.id==='axe'||w.id==='doubleaxe'),zh=N.zweihand&&w.id==='greatsword'/* FS22 */,B=zh?N.zweihand.wache(l):N.kurz&&N.kurz.WAFFEN[w.id]?N.kurz.wacheVon(z)/* FS21 */:schwert?N.schwert.wache(l):axt?N.axt.wache(w.id,l):N.wucht&&N.wucht.SCHLAG[w.id]?N.wucht.wache(w.id,l)/* FS24 */:form(w,l,schild),
+function wache(z){var a=z.a,w=z.w,l=z.koennen?z.koennen.eigen:6,s=(l-1)/9,v=z.wurf(1)*6,schwert=N.schwert&&N.schwert.WAFFEN[w.id]&&!w.twoHand,schild=!w.twoHand&&!!(M.usableShield&&M.usableShield(a)),axt=N.axt&&(w.id==='axe'||w.id==='doubleaxe'),zh=N.zweihand&&w.id==='greatsword'/* FS22 */,B=zh?N.zweihand.wache(l):N.kurz&&N.kurz.WAFFEN[w.id]?N.kurz.wacheVon(z)/* FS21 */:schwert?N.schwert.wache(l):axt?N.axt.wache(w.id,l):N.wucht&&N.wucht.SCHLAG[w.id]?N.wucht.wache(w.id,l)/* FS24 */:N.hellebarde&&w.id==='halberd'?N.hellebarde.griffe(N.hellebarde.wache(l),w.hand!=='l'&&z.arm.l&&z.arm.r)/* FS26 */:form(w,l,schild),
   p=N.kern.federn(z.t,v,{takt:zw(1.45,.8,s)*(w.weight>5?.8:1),stark:zw(.95,.45,s),basis:Object.assign({m:[17,-44],o:[13,-51]},B)});
  z.ks=1;if(!B.m||a.block||a.guardTime>0||M.woundCare&&M.woundCare(a)&&M.woundCare(a).holding){delete p.m;delete p.o;delete p.w;return p}
- p.w=B.w+Math.sin(z.t*zw(3.1,1.9,s)+v)*zw(.1,.035,s);if(w.id==='club'||w.id==='trident')p.w+=.05*Math.sin(z.t*2.2+v);if(w.twoHand)p.o=griff(p.m,p.w);return p}
+ p.w=B.w+Math.sin(z.t*zw(3.1,1.9,s)+v)*zw(.1,.035,s);if(w.id==='club'||w.id==='trident')p.w+=.05*Math.sin(z.t*2.2+v);if(w.id==='halberd'&&B.g!==undefined);/* FS26: beide Hände stehen schon in p */else if(w.twoHand)p.o=griff(p.m,p.w);return p}
 
 // ── Beine malen ── gerufen aus leg() im Kern: B sein Bild. Hüfte, Knie und Fuß räumlich, dann ins Bild gelegt
 function bein(B,side,hip,foot,knee){var n=B.nun,c=B.c,F=n.tr[side],i=side==='r'?7:10,gx=(F.x-c.X)/c.sx,D=(F.y-c.Y)/c.sy,h=B.zuBoden(hip.x,hip.y),dx=gx-h[0],Z=-F.hub-h[1],m=Math.sqrt(Math.max(0,BEIN*BEIN-Z*Z)),q=Math.hypot(dx,D);

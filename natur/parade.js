@@ -12,13 +12,13 @@
 const M=window.MG,N=M&&M.natur;if(!N||!N.kern||N.parade)return;const{kurve,zug,stelle}=N.kern;
 const kl=(x,a,b)=>x<a?a:x>b?b:x,zw=(a,b,u)=>a+(b-a)*u,sanft=u=>{u=kl(u,0,1);return u*u*(3-2*u)},jetzt=()=>M.s.battle?.time||0;
 const OHNE={stufe:6,s:5/9,offen:.38,zurueck:.96},regler=l=>N.koennen?N.koennen.regler(l):OHNE,stufe=z=>z.koennen?z.koennen.eigen:6,stufeVon=a=>N.koennen?N.koennen.von(a,null)?.eigen||6:6;
-const STANGE={spear:1,trident:1,halberd:1,javelin:1},EIGEN={axe:1,doubleaxe:1,club:1,mace:1,hammer:1,spear:1,trident:1}/* prallen nach ihren eigenen Schlüsselbildern ab (FS23, FS24, FS25) */;
+const STANGE={spear:1,trident:1,halberd:1,javelin:1},EIGEN={axe:1,doubleaxe:1,club:1,mace:1,hammer:1,spear:1,trident:1,halberd:N.hellebarde?1:0/* FS26 */}/* prallen nach ihren eigenen Schlüsselbildern ab (FS23, FS24, FS25) */;
 
 // ══════ Grundhaltung ══════ dieselbe wie sonst, je Waffe aus ihrer Datei
 const NORM={t:3,l:3,n:0,x:0,r:[10,0,0],f:[-10,0,.05],m:[17,-44],o:[13,-51],k:[0,0,0],w:-.72};
-const links=z=>z.w.hand==='l'&&!z.w.twoHand,schild=z=>!z.w.twoHand&&!!z.fs27a,beide=z=>!!(N.speer&&N.speer.SCHLAG[z.w.id]&&z.w.hand!=='l'&&z.arm.l&&z.arm.r&&!M.usableShield?.(z.a));
+const links=z=>z.w.hand==='l'&&!z.w.twoHand,schild=z=>!z.w.twoHand&&!!z.fs27a,beide=z=>!!((N.speer&&N.speer.SCHLAG[z.w.id]||N.hellebarde&&z.w.id==='halberd'/* FS26 */)&&z.w.hand!=='l'&&z.arm.l&&z.arm.r&&!M.usableShield?.(z.a));
 const griff=p=>{p.o=[p.m[0]-9*Math.cos(p.w),p.m[1]-9*Math.sin(p.w)];p.vorn=true;return p};
-function wache(z){const w=z.w,l=stufe(z),K=window.AT3LAUF&&AT3LAUF.kampfschritt;let B=null;if(N.schwert&&N.schwert.WAFFEN[w.id]&&!w.twoHand)B=N.schwert.wache(l);else if(N.kurz&&N.kurz.WAFFEN[w.id])B=N.kurz.wacheVon(z)/* FS21 */;else if(N.zweihand&&w.id==='greatsword')B=N.zweihand.wache(l);else if(N.axt&&(w.id==='axe'||w.id==='doubleaxe'))B=N.axt.wache(w.id,l);else if(N.wucht&&N.wucht.SCHLAG[w.id])B=N.wucht.wache(w.id,l);else if(N.speer&&N.speer.SCHLAG[w.id])B=N.speer.wache(w.id,beide(z),l);else if(K&&K.form)B=K.form(w,l,schild(z));
+function wache(z){const w=z.w,l=stufe(z),K=window.AT3LAUF&&AT3LAUF.kampfschritt;let B=null;if(N.schwert&&N.schwert.WAFFEN[w.id]&&!w.twoHand)B=N.schwert.wache(l);else if(N.kurz&&N.kurz.WAFFEN[w.id])B=N.kurz.wacheVon(z)/* FS21 */;else if(N.zweihand&&w.id==='greatsword')B=N.zweihand.wache(l);else if(N.axt&&(w.id==='axe'||w.id==='doubleaxe'))B=N.axt.wache(w.id,l);else if(N.wucht&&N.wucht.SCHLAG[w.id])B=N.wucht.wache(w.id,l);else if(N.speer&&N.speer.SCHLAG[w.id])B=N.speer.wache(w.id,beide(z),l);else if(N.hellebarde&&w.id==='halberd')B=N.hellebarde.griffe(N.hellebarde.wache(l),beide(z));else if(K&&K.form)B=K.form(w,l,schild(z));
  const p=Object.assign({},NORM,B||{});delete p.v;delete p.q;if(w.ammo){delete p.m;delete p.o;delete p.w}return p}
 // Zum Schluss: zweite Hand an die Waffe, Schild vor den Körper, Spitze weder im Gegner noch im Sand
 function fertig(z,p,frei=1){const L=N.kern.spitze(z.w);p.t=Math.min(p.t,18);p.l=weich(p.l,-5.5,-11);p.n=weich(p.n,-.08,-.14);
