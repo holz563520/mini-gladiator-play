@@ -1,0 +1,127 @@
+{
+ "format": "at3-finanzen-en",
+ "hinweis": "Texte der Phase FI (FINANZEN_FAHRPLAN.md), Schritt FI2: The Counting Chair, The Books, The Trades, Cut or Feed. {x} wird ersetzt. Sprüche höchstens 80 Zeichen, nie über Herkunft, Glauben oder echte Personen. Zahlen in Sprüchen kommen nur als Platzhalter.",
+ "seite": {
+  "books": "The Books", "trades": "The Trades", "cutfeed": "Cut or Feed", "whatif": "What if…", "ideas": "What We Could Do",
+  "back": "Back", "close": "Close", "days": ["7 days", "30", "60"], "dayOne": "only today", "daysLong": "last {n} days", "since": "Counting since day {d}",
+  "chest": "In the chest", "today": "today", "in": "In", "out": "Out", "reserve": "{g} locked away",
+  "ahead": "A week from now: about {g}", "aheadNote": "Dashes: a guess, give or take {g}.", "noAhead": "Ask me on day 5.", "noAheadNote": "Too little to lie about.", "broke": "A week from now: moths",
+  "day": "day {d}", "plus7": "+7", "now": "today",
+  "best": "Best earner", "worst": "Worst earner", "share": "{n} of every 100 gold", "worstNote": {"musik": "in {t} days. Loudly.", "_": "in {t} days. Bless them."},
+  "moneyIn": "Money in", "moneyOut": "Money out", "arrows": "Arrows: against the {n} days before.", "noArrows": "No arrows yet: nothing to compare with.", "same": "same", "nothingIn": "Nothing came in. Not even an apology.", "nothingOut": "Nothing went out. I am so proud.",
+  "tradesBtn": "The Trades", "ideasBtn": "What we could do", "whatifBtn": "What if…",
+  "whatifHead": "Take one away. Only a look, nobody gets hurt.", "without": "Without {q}", "withAll": "With everybody", "whatifGuess": "about {g} in a week", "whatifLess": "{g} less", "whatifMore": "{g} more",
+  "inDays": "in {n} days", "bestDay": "Best day: day {d}, {g} gold.", "before": "{g} in the {n} days before.", "noBefore": "", "todayN": "today: {g}",
+  "leave": "Leave them", "doIt": "Do it", "pick": "Pick one", "soon": "He is still sharpening the feathers.", "gain": "You gain", "costs": "It costs", "then": "But then", "running": "Running until day {d}", "stop": "Stop it", "rest": "Resting for {n} days",
+  "noIdeas": "No tricks here. This one belongs to the men.", "elsewhere": "Else",
+  "flow": "{n} days, every coin", "flowNote": "Left: where it comes from. Right: where it goes.", "net": "What each trade leaves us", "netNote": "in minus out", "kept": "Kept", "fromChest": "From the chest", "small": "Small change",
+  "thisWeek": "now", "lastWeek": "before", "cameIn": "came in", "wentOut": "went out", "who": "Who belongs here", "verdict": "His verdict", "allTrades": "All trades", "cutfeedBtn": "Cut or feed",
+  "cut": "Cut", "cutNote": "stop feeding these", "feed": "Feed", "feedNote": "comes back with friends", "leaveAlone": "leave them alone", "why": "Why", "hurts": "It hurts", "aWeek": "~ {g} a week", "pays": "pays from day ~{d}", "goldAxis": "gold", "wave": "Not now", "waved": "Fine. Five days of silence.",
+  "rich": "You are rich, partner. Saving now is just a hobby.", "noTips": "Too little to lie about.", "record": "Was he right?", "recordLine": "said ~{a}, was {b}", "recordOpen": "said ~{a}, still counting", "adviceAt": "day {d}", "guessNote": "All of this is a guess. A good one. Mine.",
+  "table": "Numbers as a table", "source": "Source", "gold": "Gold", "stage": "Silvius at his stall. Tap him.", "tapNext": "Tap for the next page"
+ },
+ "stempel": {"booked": "BOOKED", "measured": "MEASURED", "guess": "OUR GUESS"},
+ "quellen": {
+  "arena": ["Arena", "Prize money. Men go in, gold comes out."], "turnier": ["Tournaments", "Prizes from other people's sand."], "leute": ["New men", "Bought at the slave market, by the head."], "medicus": ["Medicus", "Sewing things back on. Mostly the right things."],
+  "stand": ["Weapon stall", "Swords, barely used. Sold to people who will use them."], "grom": ["Grom, material", "Iron, coal, leather and one large appetite."],
+  "raub": ["Raids", "Other people's furniture."], "strasse": ["Road work", "We ask travellers nicely. Once."], "nacht": ["Night work", "What happens in the dark is booked in the morning."], "diebe": ["Pickpockets", "Small hands, large sleeves."], "hehler": ["The Fence", "He asks nothing, he pays little."],
+  "maler": ["Painters", "Portraits. Brave people buy them."], "musik": ["Musicians", "Coins from market visitors. Some are meant to hurt."],
+  "tote": ["Hall of the Dead", "Mourners tip. The dead never haggle."], "koepfe": ["Heads", "Sold by size and by expression."], "kram": ["Trinkets", "Splinters, tufts of hair, certificates."],
+  "tiere": ["Beasts", "Caught, fed, sold. In that order, ideally."], "karren": ["Carts", "Goods out, gold back. Wheels extra."],
+  "intrige": ["Persuasion", "Envelopes. Very thick envelopes."], "komitee": ["The Committee", "Chairs, wine and opinions."], "massnahme": ["Our bright ideas", "What my advice cost. I regret nothing."], "boss": ["Bosses", "Large men with large pockets."], "ziele": ["Errands", "Small jobs, small thanks."],
+  "alt": ["Before my time", "Older than my books."], "boot": ["Loose coins", "Nobody knows. I checked behind every ear."]
+ },
+ "sektoren": {
+  "sand": ["The Sand", "“Men go in, gold comes out. Do not look at the bit in between.”", "“Keep them breathing. A dead man fights only once.”", "This is where the gold is born. Screaming, like everybody."],
+  "eisen": ["Iron", "“He melts gold into swords. I sell them back as gold. Smaller.”", "“Cut his iron by half. He will cry. It rusts, but it is free.”", "A minus here is not a loss: our own men carry some of those swords."],
+  "raubgut": ["Theft", "“Honest work. We are honestly good at it.”", "“More pockets, partner. The world is full of trousers.”", "Costs nothing but sleep and somebody's good name."],
+  "kunst": ["Culture", "“Beauty is priceless. That is exactly the problem.”", "“Keep the painters. Hide the lute.”", "It feeds the soul. The soul does not pay rent."],
+  "reste": ["Leftovers", "“Nobody is worthless, partner. Everybody has a head.”", "“Waste nothing. Not even the nothing.”", "What is left of people when the applause is over."],
+  "vieh": ["Beasts and Carts", "“The bear pays better than you. He also bites less.”", "“Never lend money to an ox. He will say he forgot.”", "Everything here eats, even when nobody is buying."],
+  "plaene": ["Schemes", "“It is not a bribe. It is a gift with expectations.”", "“Fewer envelopes. Or thinner ones.”", "Gold spent so that something does not happen. Hard to count."],
+  "sonst": ["Everything else", "“I found it in the sofa. We do not own a sofa.”", "“Do not ask. I did not.”", "Too small, too old or too odd for a drawer of its own."]
+ },
+ "sprueche_seite": {
+  "auf": ["“Look at her. {g}. No sudden movements.”", "“{g}, partner. I only licked some of it.”"],
+  "ab": ["“{g}. She is not smaller. She is further away.”", "“We lost a little. I wore black all morning.”"],
+  "leer": ["“We are not poor. We are pre-rich.”", "“Even my moths left.”"],
+  "trades": "“Everything flows, partner. Mostly out of people.”", "cutfeed": "“Spending is a sin, partner. Investing is a sin with paperwork.”", "whatif": "“Close your eyes. Now imagine less.”", "ideas": "“Nobody will be hurt. Much. Emotionally.”",
+  "quelle": {"musik": "“{g} gold. The dog made nine. The dog cannot sing either.”", "arena": "“{g}. Hold me. No, not the sack. Me.”", "grom": "“{a} for iron. We will get through this together.”", "tote": "“They tip better than the living. And they never haggle.”", "stand": "“{g} for used swords. Used once is still new.”", "maler": "“Art takes time. So does prison.”", "diebe": "“Such small hands. Such large futures.”", "leute": "“{a} for new men. Not one of them came with a warranty.”", "_": "“{g}, partner. Every coin kissed goodnight.”", "_aus": "“{a} gone. I closed their eyes myself.”"}
+ },
+ "massnahmen": {
+  "peitsche": ["Whip them, with feathers", "~ +0.9 gold a day, for 3 days.", "No gold. He brings his own whip.", "3 days of sulking. Flat notes, more spit.", "Fetch the feathers"],
+  "anfeuern": ["Cheer them on", "~ +0.4 gold a day, for 2 days.", "No gold. Some dignity.", "They believe you. Encores until dark.", "Cheer, but quietly"],
+  "bezahlen": ["Pay them properly", "~ +0.5 gold a day, fewer insults.", "2 gold a day, for 5 days.", "It costs more than it brings. Obviously.", "Pay. I will look away"],
+  "teurer": ["Dearer", "Price tags +20%, for 5 days.", "No gold.", "More haggling ends in shouting. Worse name in their towns.", "Paint new tags"],
+  "billiger": ["Cheaper", "Better name, later more visitors.", "15% less for each piece, for 5 days.", "Rag men buy the good pieces first.", "Paint smaller tags"],
+  "schneller": ["Faster and uglier", "Twice the customers, for 5 days.", "Half the price for each picture.", "Your album fills with sketches. Of you.", "Hide the good brushes"],
+  "rahmen": ["A golden frame", "Price tags +20%, for 5 days.", "3 gold for every picture sold.", "Poor customers can no longer afford themselves.", "Order the frames"],
+  "taschen": ["Two more pockets", "Seven grabs a day instead of five.", "No gold.", "More beatings, more beds at the medicus.", "Sew the pockets"],
+  "schale": ["Polish the bowl", "A quarter more for every coin, 5 days.", "10 gold for the polish.", "Then fewer mourners. “They noticed.”", "Polish it"],
+  "schrank": ["Lock his cupboard", "At most half the iron, for 5 days.", "No gold.", "Fewer new weapons. Louder sighing.", "Turn the key"]
+ },
+ "tipps": {
+  "schrank": ["Grom's cupboard", "He eats {aus}, his stall returns {ein}.", "Fewer new swords after five days.", "Lock it"],
+  "tote": ["Dead before breakfast", "{n} of the last five men died in their first five days.", "Somebody has to train them. Properly.", "To the cellar"],
+  "stopp": ["Stop paying them", "It costs {aus} a day and brings {ein}.", "They will play it anyway. For free.", "Stop it"],
+  "intrige": ["Persuasion", "Every fourth coin goes into an envelope.", "Some doors close again. Loudly.", "To the map"],
+  "mann": ["A new man, trained", "The Sand leaves the most: {rest} in {t} days.", "{preis} gold, and 20 days of hearing him snore.", "To the slave market", "If he lives. About 1 in 100 dies per fight at that skull.", "trains, eats, dreams"],
+  "rahmen": ["A golden frame", "Painters sell almost every day.", "3 gold for each picture.", "Order it", "", "gold leaf, mostly leaf"],
+  "eisen": ["Iron for the best", "Your best three fight with cutlery.", "{preis} gold. Grom will hum.", "To the armoury", "If they win. They might also keep the sword.", "hammering"],
+  "welt": ["Tell the World", "The market brings over 500 a week.", "Posters, and one lie per poster.", "To the committee", "", "gluing"],
+  "musik": ["Musicians", "{ein} gold in {t} days, costs nothing. “Like mould.”"],
+  "ruhig": ["Nobody", "“They are all doing their best. That is the sad part.”"]
+ },
+ "stand": {
+  "name": "The Counting Chair",
+  "sprueche": {
+   "geld": ["I never spend. I visit.", "Gold is shy. Speak softly.", "Every coin has two faces. I kiss both.", "One for you. Nine for safety.", "Money talks. Mine says: stay.", "I count sheep. Then I sell them.", "She is warm. I sat on her."],
+   "partner": ["What is yours is ours, partner. What is mine is complicated.", "Trust me. My mother did. Once.", "Lean in, partner. Closer. Not that close.", "I would lend you a hand. Five percent.", "You look rich today. Is it the light?", "My handshake is a contract. Check your ring."],
+   "ein": ["I only licked it. Twice.", "It came in! I heard it through two walls.", "New gold. It still smells of somebody.", "Look, she brought friends."],
+   "aus": ["Grom bought iron. We will get through this together.", "Gone. So young. So round.", "I lit a candle. A small one. They cost.", "Say nothing. Let us sit with the loss."],
+   "schlecht": ["Seven coins. The dog made nine.", "They tried. That was the expensive part.", "Not worthless. Just worth very little.", "I believe in them. As a warning."],
+   "selbst": ["Seven strands. I know them all by name.", "This is not sweat. This is interest.", "Lamp oil. Very expensive. Slightly flammable.", "The shirt did not shrink. I prospered.", "The bearers? They walked. On principle.", "I had partners once. Loose bricks, partner. Loose bricks."],
+   "ware": ["Need a sundial? It fell off a tower.", "The shoe comes alone. So did its owner.", "Hope is in the jar. Do not shake it.", "Teeth, one set. The smile is extra.", "One ring, one careful widow.", "The eye? It keeps an eye on things."],
+   "rat": ["The number was right. The week was wrong.", "Buy low, sell to somebody lower.", "Never put all your eggs in one Grom.", "Save for a rainy day. Then sell umbrellas."]
+  },
+  "szenen": {
+   "fliege": ["A visitor! She sticks. That is income.", "One fly. Entry: livestock."],
+   "refund": ["Refund! Where did you... no. Do not tell me.", "One bone. One receipt. We are professionals."],
+   "falle": ["A free coin. Who would be so careless?", "PAPER CUT! No. TRAP CUT!", "I do not let go. It is GOLD."],
+   "kraehe": ["The gold tooth! Madam! We can talk about this!", "Two spoons and a shoe. Final offer.", "Kraa.", "She drives a hard bargain. I may be in love."],
+   "traeger": ["About my wages, sir.", "He moved away. Far. He is also dead.", "Four months, sir. My purse has an echo.", "Such loyalty. You cannot buy that. I checked."],
+   "wind": ["Intentional. This is how they wear it at court.", "Hold the receipts! Let go of me!"],
+   "schwein": ["Tell me honestly. Should we invest?", "He nodded. You all saw it. He nodded."],
+   "muenze": ["Shh. Copper. No... GOLD.", "She fell. Alone. In the dirt."],
+   "waage": ["Fair weight, partner. Always fair.", "Exactly right. It usually is."],
+   "augen": ["Closed. How much, though?"],
+   "hand": ["Come home, sweetheart."],
+   "ratte": ["Put it on her bill."]
+  },
+  "marotten": {
+   "kaemmen": ["Seven. Still seven. Good.", "Down, boys."],
+   "daumen": ["One lick for luck. One for taste."],
+   "riechen": ["Mmm. Previous owner: nervous.", "Vintage. With a hint of pocket."],
+   "zwinkern": ["You and me, ox. You and me.", "I wink at everybody. Some pay."],
+   "mantel": ["Sundial? Spoon? Slightly used receipt?", "Everything must go. Before he comes back."],
+   "stirn": ["Bills. Finally useful."],
+   "finger": ["Five of yours. Five of mine. For now.", "Always count after shaking."],
+   "lauschen": ["Did you hear that? Somebody dropped a coin. Two towns away."]
+  },
+  "tippen": {
+   "silvius": ["Yes, partner? Closer.", "Careful. I bruise. And I invoice.", "Touch the coat, buy the coat."],
+   "geld": ["Do not breathe on them.", "Look with your eyes. Your EYES.", "They know me. They do not know you."],
+   "schwein": ["He is on a diet. Of gold.", "Oink. That means no."],
+   "waage": ["It is not broken. It is on my side.", "The thumb is decorative."],
+   "brett": ["Seven days, seven strings. All real teeth.", "The gold one was my uncle. Generous man."],
+   "kerze": ["One candle. We share it with the neighbours.", "It burns money. Slowly. I watch it."],
+   "regal": ["Ears. For advice nobody took.", "The portrait is accurate. The painter was poor."],
+   "dach": ["Velvet. The moths pay rent.", "The feathers were ostrich. The ostrich was furious."],
+   "schild": ["It is written there. So it is true.", "I painted it myself. I billed myself too."],
+   "falle": ["For thieves. So, for my cousins."],
+   "teppich": ["Worn by kneeling. Theirs, mostly."],
+   "hund": ["That is Refund. The only one you will get here."],
+   "nacht": ["“Zzz... mine... zzz.”", "Something counts in there. It does not stop."]
+  }
+ }
+}
