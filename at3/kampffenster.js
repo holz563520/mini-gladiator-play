@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='3b1ea539';
+var BUILD='e2891650';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -99,6 +99,7 @@ var BUILD='3b1ea539';
   if(n==='koennen-spiel'&&FS(2)&&FS(11)&&FS(13)){const h=document.createElement('script');h.async=false;h.src='../natur/liegen.js?v='+V;h.onerror=()=>console.warn('FS13');document.body.appendChild(h);}/* FS13: richtig liegen */
   if(n==='koennen-spiel'&&FS(2)&&FS(11)&&FS(13)&&FS(14)){const h=document.createElement('script');h.async=false;h.src='../natur/aufstehen.js?v='+V;h.onerror=()=>console.warn('FS14');document.body.appendChild(h);}/* FS14: aufstehen */
   if(n==='koennen-spiel'&&FS(3)&&FS(20)){const h=document.createElement('script');h.async=false;h.src='../natur/schwert.js?v='+V;h.onerror=()=>console.warn('FS20');document.body.appendChild(h);}/* FS20: Gladius und Langschwert */
+  if(n==='koennen-spiel'&&FS(3)&&FS(21)){const h=document.createElement('script');h.async=false;h.src='../natur/kurz.js?v='+V;h.onerror=()=>console.warn('FS21');document.body.appendChild(h);}/* FS21: Dolch und Kurzschwert */
   if(n==='koennen-spiel'&&FS(3)&&FS(22)){const h=document.createElement('script');h.async=false;h.src='../natur/zweihand.js?v='+V;h.onerror=()=>console.warn('FS22');document.body.appendChild(h);}/* FS22: Zweihandschwert */
   if(n==='koennen-spiel'&&FS(3)&&FS(23)){const h=document.createElement('script');h.async=false;h.src='../natur/axt.js?v='+V;h.onerror=()=>console.warn('FS23');document.body.appendChild(h);}/* FS23: Axt, Doppelaxt, Wurfaxt in der Hand */
   if(n==='koennen-spiel'&&FS(3)&&FS(25)){const h=document.createElement('script');h.async=false;h.src='../natur/speer.js?v='+V;h.onerror=()=>console.warn('FS25');document.body.appendChild(h);}/* FS25: Speer, Dreizack, Wurfspeer in der Hand */
