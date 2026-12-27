@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- WAS DIE DATEI TUT: Prüfseite zu The Orchard (BOGENTURNIER_FAHRPLAN.md, BS1), vom Spiel nicht geladen. Beispieldaten genau im Format der Schnittstelle. Gibt es ../bogenkern.js (BS2), kommen Chance und Schuss von dort,
+     sonst aus der kleinen Abschrift der 1.0-Rechnung unten. Angaben: ?seite=wahl|leiter|runde &traeger=stroh|vito|m:14 &topf=0|1 &aus=apfel,apfel,daneben,topf,verletzt,tot &n=Stein &stunde=12 &rein=1 (ohne Prüfleiste) -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Orchard</title>
+<link rel="stylesheet" href="bogen.css">
+<style>html,body{margin:0;height:100%;background:#0e0c0b}#alles{display:flex;flex-direction:column;height:100dvh}#pruef{flex:none;background:#2a211b;color:#d8c499;font:14px/1.4 ui-monospace,monospace;padding:6px 8px}#pruef summary{min-height:32px;cursor:pointer;display:flex;align-items:center}#pruef div{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}#pruef button{font:inherit;min-height:44px;padding:4px 9px;background:#5f3d23;color:#fff4d8;border:2px solid #b49c6c}#pruef button.an{background:#8e1f2a}#platz{flex:1;min-height:0}</style></head>
+<body><div id="alles"><details id="pruef" lang="de"><summary>Prüfleiste (nur hier): Ausgang, Träger, Tageszeit</summary><div id="k1"></div><div id="k2"></div><div id="k3"></div></details><main id="platz"></main></div>
+<script src="buehne.js"></script><script src="orchard.js"></script>
+<script>
+(async function(){
+'use strict';
+const Q=new URLSearchParams(location.search),STEINE=[10,15,20,30,40,55,75,100,130,170],GOLD=[20,20,30,40,50,70,100,140,200,300];
+await new Promise(ok=>{fetch('../bogenkern.js',{method:'HEAD'}).then(r=>{if(!r.ok)return ok();const s=document.createElement('script');s.src='../bogenkern.js';s.onload=s.onerror=ok;document.head.appendChild(s)}).catch(ok)});
+// Ersatzrechnung für die Prüfseite, abgeschrieben aus 1.0 (dist/apfelschuss.html, CFG, spread, classify)
+const C={apple:.045,headY:-.115,headR:.095,bodyX:.21,bodyTop:-.24,bellyY:-.62,hipY:-1.05,armX:.33,feetY:-1.9,tod:{Brust:.12,Bauch:.06,Arm:.005,Bein:.012}};
+const zuf=s=>()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296},ga=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(6.283185*r());
+const sig=(S,d)=>{const k=1-S/100;return Math.hypot(.004+.03*Math.pow(k,1.5),(.27+6.2*Math.pow(k,2.5))*d/1000)};
+const teil=(x,y)=>{const a=Math.abs(x);if(a<=C.bodyX&&y<=C.bodyTop&&y>C.bellyY)return'Brust';if(a<=C.bodyX&&y<=C.bellyY&&y>=C.hipY)return'Bauch';if(a>C.bodyX&&a<=C.armX&&y<=-.28&&y>=-.95)return'Arm';if(a<=C.bodyX-.01&&y<C.hipY&&y>=C.feetY)return'Bein';return null};
+const wo=(x,y)=>Math.hypot(x,y)<=C.apple?'apfel':Math.hypot(x,y-C.headY)<=C.headR||Math.abs(x)<=.055&&y<=-.2&&y>=-.25?'kopf':teil(x,y)?'koerper':'daneben';
+const ERSATZ={chance(S,d,topf){const r=zuf(20241019),s=sig(S,d),o={apfel:0,kopf:0,koerper:0,daneben:0,verletzt:0,tot:0},n=6000;for(let i=0;i<n;i++){const x=ga(r)*s,y=ga(r)*s,a=wo(x,y);o[a]+=1/n;const t=a==='kopf'?(topf?.125:1):a==='koerper'?C.tod[teil(x,y)]:0;o.tot+=t/n;if(a==='kopf'||a==='koerper')o.verletzt+=(1-t)/n}return o},
+ schuss(art,S,o,saat){const r=zuf(saat),s=sig(S.wert,o.schritte),x=ga(r)*s,y=ga(r)*s,aus=wo(x,y),t=teil(x,y);return{x,y,aus,wert:aus==='apfel'?1:0,teil:aus==='koerper'?t:null,tot:(aus==='kopf'?r()<(o.topf?.125:1):aus==='koerper'?r()<C.tod[t]:false)?1:0}}};
+const KERN=window.AT3BOGEN&&AT3BOGEN.chance&&AT3BOGEN.schuss?AT3BOGEN:ERSATZ,chance=(w,d,t)=>KERN.chance(w,d,t),SCH={wer:'m:12',name:'Nero',wert:50,kraft:55,pfund:50,waffe:'bow',rek:20};
+// Gestellte Ausgänge: dieselben Felder wie ein echter Schuss, x und y in Metern um die Apfelmitte
+const GESTELLT={apfel:{x:.01,y:.012,aus:'apfel',teil:null,tot:0},daneben:{x:.21,y:-.05,aus:'daneben',teil:null,tot:0},links:{x:-.4,y:-.3,aus:'daneben',teil:null,tot:0},weit:{x:.9,y:.7,aus:'daneben',teil:null,tot:0},topf:{x:.02,y:-.1,aus:'kopf',teil:null,tot:0},verletzt:{x:.06,y:-.75,aus:'koerper',teil:'Bauch',tot:0},bein:{x:.05,y:-1.4,aus:'koerper',teil:'Bein',tot:0},tot:{x:0,y:-.12,aus:'kopf',teil:null,tot:1}};
+const Z={seite:Q.get('seite')||'wahl',traeger:Q.get('traeger')||'m:14',topf:Q.get('topf')==='0'?0:1,stunde:Q.has('stunde')?+Q.get('stunde'):12,aus:(Q.get('aus')||'').split(',').filter(Boolean),n:+Q.get('n')||0,saat:+Q.get('saat')||7};
+const W=document.getElementById('platz'),P=document.getElementById('pruef');if(Q.get('rein')==='1')P.remove();
+let jetzt=null;const VITO={aepfel:214,narben:9},NAME={stroh:'Straw',vito:'Vito','m:14':'Harrow'},faktor=(t,topf)=>t==='stroh'?.5:t==='vito'?.75:topf?1:2;
+// Leiter bis zum dritten Stein, dann aufhören: ein Fehlschuss frei
+function gefahr(topf){let lebt=1,v=0,t=0;for(let i=0;i<3;i++){const c=chance(SCH.wert,STEINE[i],topf),f=1/(1-c.daneben);v+=lebt*c.verletzt*(1+c.daneben);t+=lebt*c.tot*(1+c.daneben);lebt*=c.apfel*(1+c.daneben)}return[Math.round(v*100),Math.round(t*100)]}
+function weg(){if(jetzt)jetzt.zu();jetzt=null}
+function wahl(){weg();Z.seite='wahl';jetzt=L4BOGEN.traeger(W,{schuetze:SCH,traeger:[{id:'stroh',name:'Straw'},{id:'vito',name:'Vito'},{id:'m:14',name:'Harrow',gefahr:{topf:gefahr(1),ohne:gefahr(0)}}],topf:Z.topf,wahl:Q.has('traeger')?Z.traeger:'stroh',vito:VITO,stunde:Z.stunde},{nein:wahl,nimm(id,topf){Z.traeger=id;Z.topf=topf;leiter()}});window.PROBE=jetzt}
+function leiter(){weg();Z.seite='leiter';const f=faktor(Z.traeger,Z.topf),topf=Z.traeger==='m:14'?Z.topf:1,gold=GOLD.map(g=>Math.round(g*f)),st={n:Z.n,gold:gold.slice(0,Z.n).reduce((a,b)=>a+b,0),fehl:0,ende:null,rek:0},aus=Z.aus.slice();let nr=0;
+ // Was im Spiel der Weltkern tut (BS5): Lage der Leiter nach jedem Schuss
+ const weiter=e=>{const mann=Z.traeger==='m:14';if(e.aus==='apfel'){st.gold+=gold[st.n];st.n++;st.fehl=0;st.rek=STEINE[st.n-1]>SCH.rek?1:0;if(st.n>9)st.ende='oben'}else if(e.aus==='daneben'||Z.traeger==='stroh'){if(st.fehl)st.ende='daneben';else st.fehl=1}else if(mann&&e.tot){st.ende='tot';st.gold=0}else{st.ende='verletzt';st.gold=Math.floor(st.gold/2)}return Object.assign({},st)};
+ jetzt=L4BOGEN.leiter(W,{schuetze:SCH,traeger:{id:Z.traeger,name:NAME[Z.traeger]},topf,chancen:STEINE.map(d=>chance(SCH.wert,d,topf)),gold,stand:Object.assign({},st),vito:VITO,stunde:Z.stunde},
+  {schuss(n){const k=aus.shift(),e=k?Object.assign({},GESTELLT[k]||GESTELLT.apfel):Object.assign({},KERN.schuss('orchard',SCH,{schritte:STEINE[n],topf},Z.saat*1009+n*97+(nr++)*13));if(Z.traeger!=='m:14')e.tot=0;e.stand=weiter(e);return e},nimm(){st.ende='genommen';return Object.assign({},st)},fertig:wahl});window.PROBE=jetzt}
+function runde(){weg();W.textContent='';W.className='bo';jetzt=L4BOGEN.spiele(W,{art:'orchard',schuesse:[['o:witwe','apfel'],['o:gallus','daneben'],['m:12','apfel'],['o:witwe','apfel'],['o:gallus','verletzt'],['m:12','apfel']].map((q,i)=>Object.assign({wer:q[0],nr:i,wert:1},GESTELLT[q[1]])),platz:['m:12','o:witwe','o:gallus']},{tempo:+Q.get('tempo')||1,blau:['m:12'],fertig(){window.RUNDE_FERTIG=1}});window.PROBE=jetzt}
+if(P.isConnected){const reihe=(id,L)=>{const e=document.getElementById(id);for(const[t,f]of L){const b=document.createElement('button');b.textContent=t;b.onclick=f;e.append(b)}},stell=(...a)=>()=>{Z.aus=a;leiter()};
+ reihe('k1',[['Zufall',()=>{Z.aus=[];Z.saat=Date.now()%99991;leiter()}],['Ganze Leiter',stell(...Array(10).fill('apfel'))],['Apfel',stell('apfel')],['Daneben',stell('daneben','daneben')],['Über die Wand',stell('weit')],['Topf',stell('topf')],['Verletzt',stell('verletzt')],['Tot',stell('tot')],['Runde',runde]]);
+ reihe('k2',[['Trägerwahl',wahl],['Stroh',()=>{Z.traeger='stroh';leiter()}],['Vito',()=>{Z.traeger='vito';leiter()}],['Eigener Mann',()=>{Z.traeger='m:14';leiter()}],['Topf an/aus',()=>{Z.topf=Z.topf?0:1;leiter()}],['Stein +1',()=>{Z.n=(Z.n+1)%10;leiter()}]]);
+ reihe('k3',[['Tag',12],['Abend',19],['Nacht',22]].map(([t,h])=>[t,()=>{Z.stunde=h;Z.seite==='wahl'?wahl():leiter()}]))}
+if(Z.seite==='runde')runde();else if(Z.seite==='leiter')leiter();else wahl();
+if(jetzt.warte)await jetzt.warte;window.PROBE_BEREIT=true;
+})();
+</script></body></html>

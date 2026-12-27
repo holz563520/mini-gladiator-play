@@ -1,0 +1,50 @@
+/* WAS DIE DATEI TUT: Seiten der Bogenturniere (BOGENTURNIER_FAHRPLAN.md, BS1) im Rattenpergament: Kopfzeile, Bühne, Blatt darunter (hochkant) oder daneben (quer), Trägerwahl, Leiter, drei Zahlen. Gebaut in orchard.js. */
+.bo{position:relative;display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;background:#0e0c0b;color:#24140a;font:19px/1.12 'AT3 Text',ui-monospace,monospace;-webkit-font-smoothing:none;-webkit-text-size-adjust:100%}
+.bo *{box-sizing:border-box}
+.bo b{font-weight:bold}
+.bo .t{color:#5d0b07}.bo .g{color:#5f3d23;font-size:17px}
+.bo-kopf{flex:none;height:54px;display:flex;align-items:center;gap:8px;padding:0 6px;background:#d8c499;border:3px solid #412614;box-shadow:inset 0 0 0 2px #b49c6c;position:relative;z-index:3}
+.bo-titel{flex:1;font-size:22px;color:#5d0b07;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bo-neben{color:#5f3d23;font-size:17px;white-space:nowrap}
+.bo-buehne{position:relative;flex:1;min-height:0;overflow:hidden;background:#3d4a26}
+.bo-platz{position:absolute;left:0;top:0;display:block;touch-action:none;image-rendering:pixelated;cursor:grab}
+.bo-blatt{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 54px - 128px);overflow:auto;overscroll-behavior:contain;background:#0e0c0b;border-top:3px solid #412614;padding:0 0 max(8px,env(safe-area-inset-bottom));z-index:2;transition:transform .22s steps(6)}
+.bo-blatt.weg{transform:translateY(102%);pointer-events:none}
+.bo-pap{display:block;width:calc(100% - 14px);background:#efe0b6;border:3px solid #412614;box-shadow:inset 0 0 0 2px #b49c6c;padding:9px 12px;margin:7px 7px 0;text-align:left;color:inherit;font:inherit}
+.bo-dunkel{background:#d8c499}
+.bo-sagt{display:flex;gap:10px;align-items:center}
+.bo-gesicht{flex:none;display:block;border:3px solid #5f3d23;image-rendering:pixelated;box-sizing:content-box!important}
+.bo-sagt .bo-gesicht{border-color:#b49c6c}
+.bo-knopf{font:20px/1.1 'AT3 Text',ui-monospace,monospace;background:#c09a6c;border:3px solid;border-color:#f6ecd0 #5f3d23 #5f3d23 #f6ecd0;border-radius:0;color:#24140a;min-height:52px;padding:4px 8px;cursor:pointer;touch-action:manipulation}
+.bo-knopf:active{border-color:#5f3d23 #f6ecd0 #f6ecd0 #5f3d23}
+.bo-knopf:focus-visible,.bo-wahl:focus-visible{outline:3px solid #f0cc5a;outline-offset:-1px}
+.bo-knopf.klein{min-height:44px;white-space:nowrap}.bo-knopf.eng{width:44px}
+.bo-knopf.rot{background:#8e1f2a;color:#fff4d8;border-color:#d8b04a #5d0b07 #5d0b07 #d8b04a}
+.bo-knopf small{font-size:18px}
+.bo-knoepfe{display:flex;gap:8px;padding:9px 7px 5px;position:sticky;bottom:0;background:#0e0c0b;z-index:1}.bo-knoepfe .bo-knopf{flex:1;min-width:0}.bo-knoepfe .breit{flex:1.45}
+.bo-wahl{display:flex;gap:11px;padding:8px 9px;cursor:pointer;touch-action:manipulation}
+.bo-wahl.an{border-color:#d8b04a;box-shadow:inset 0 0 0 3px #8e1f2a}
+.bo-wahl .bo-text{flex:1;min-width:0}.bo-wahl .t{font-size:22px}.bo-wahl .bo-text>div{margin-bottom:3px}
+.bo-zeile{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bo-topf{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bo-knopf.schalter{width:78px;min-height:44px;background:#b49c6c;border:3px solid #24140a;text-align:right;flex:none}
+.bo-knopf.schalter.an{background:#4d7a2a;color:#fff4d8;text-align:left}.bo-knopf.schalter:disabled{opacity:.6;cursor:default}
+.bo-warn{background:#5d0b07;color:#fff4d8;border-color:#d8b04a;box-shadow:none}
+.bo-gross{font-size:24px}
+.bo-geld{display:inline-flex;align-items:center;gap:5px;font-size:22px;white-space:nowrap}
+.bo-gold{display:inline-block;width:18px;height:18px;vertical-align:-3px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' shape-rendering='crispEdges'%3E%3Cpath d='M5 1h8v2h2v2h2v8h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z' fill='%235a3a10'/%3E%3Cpath d='M5 3h8v2h2v8h-2v2H5v-2H3V5h2z' fill='%23f0c23e'/%3E%3Cpath d='M5 5h3v6H5z' fill='%23fbe7a4'/%3E%3C/svg%3E")}
+.bo-geld .bo-gold{width:24px;height:24px}
+.bo-leiter{display:flex;gap:3px;margin-top:7px;align-items:flex-end}
+.bo-leiter div{flex:1;min-width:0;text-align:center;line-height:1;display:flex;flex-direction:column}
+.bo-leiter span{font-size:17px;white-space:nowrap}.bo-leiter span:last-child{font-size:18px}
+.bo-leiter i{font-style:normal;font-size:17px;margin:3px 0;background:#c9b27e;border:2px solid #8a6a40;display:flex;align-items:center;justify-content:center}
+.bo-leiter .da i{background:#d8b04a;border-color:#24140a}.bo-leiter .jetzt i{background:#8e1f2a;border-color:#24140a;color:#fff4d8}
+.bo-rek{margin-top:7px;padding:4px 8px;background:#d8b04a;border:2px solid #24140a;text-align:center}
+.bo-drei{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;gap:4px}
+.bo-drei b{display:block;font-size:26px}.bo-drei .mann{color:#8e1f2a}.bo-drei span{font-size:17px}
+.bo-klein{color:#d8c499;padding:7px 12px 0;font-size:17px}
+@media (max-height:700px) and (orientation:portrait){.bo-kopf{height:50px}.bo-blatt{max-height:calc(100% - 50px - 104px)}.bo-pap{padding:6px 9px;margin-top:5px}.bo-leiter i{max-height:34px}.bo-klein{display:none}.bo-knopf{min-height:48px}.bo-sagt{font-size:18px}}
+@media (max-width:374px){.bo-titel{font-size:20px}.bo-neben{font-size:16px}.bo-leiter span,.bo-leiter i{font-size:15px}.bo-drei span{font-size:16px}}
+@media (orientation:landscape) and (min-width:620px){.bo-blatt{left:auto;top:54px;right:0;width:min(390px,48%);max-height:none;border-top:0;border-left:3px solid #412614;display:flex;flex-direction:column}.bo-blatt>*{flex:none}.bo-blatt.weg{transform:translateX(102%)}}
+@media (orientation:landscape) and (max-height:480px){.bo-kopf{height:50px}.bo-blatt{top:50px}.bo-pap{padding:6px 9px;margin-top:5px}.bo-klein{display:none}}
+@media (prefers-reduced-motion:reduce){.bo-blatt{transition:none}}
