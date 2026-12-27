@@ -1,4 +1,4 @@
-// NW116 Butterfly of Knossos (Doppelaxt 5+). Vorbild: minoische Kultaxt, Kreta, um 1500 v. Chr.: Doppelaxt mit verdoppelten Schneiden, auf jeder Seite zwei Blätter, wie sie auf dem bemalten Sarkophag von Agia Triada stehen; dünnes, getriebenes Blatt mit eingeritzten Randlinien, runder Stiel mit Goldringen. Hier als Kampfwaffe aus vergoldeter Bronze.
+// NW116 Butterfly of Knossos (Doppelaxt 5+). Vorbild: minoische Kultaxt, Kreta, um 1400 v. Chr.: Doppelaxt mit verdoppelten Schneiden, auf jeder Seite zwei Blätter, wie sie auf dem bemalten Sarkophag von Agia Triada stehen; dünnes, getriebenes Blatt mit eingeritzten Randlinien, runder Stiel mit Goldringen. Hier als Kampfwaffe aus vergoldeter Bronze.
 AT3ARSENALBILD.neu('nw116',{
  satz:'Four wings, no flight. Someone else ascends.',
  spitze:36,

@@ -1,4 +1,4 @@
-// NW312 Weighted Ring Net (Netz 3+). Vorbild: runde Wurfnetze der Fischer, deren Saum mit Gewichten besetzt ist, damit sie sich öffnen und schneller sinken, als das Opfer schwimmt; statt Bleikugeln sitzen hier acht schwere Bronzeringe (Bronze- und Bleiringe sind als antike Netzgewichte belegt). Zwischen den Ringen zieht sich der Saum nach innen, so entsteht ein Stern.
+// NW312 Weighted Ring Net (Netz 3+). Vorbild: runde Wurfnetze der Fischer, deren Saum mit Gewichten besetzt ist, damit sie sich öffnen und schneller sinken, als das Opfer schwimmt; statt Bleikugeln sitzen hier acht schwere Bronzeringe (belegt sind aus der Antike Bleigewichte, die Bronze ist erfunden). Zwischen den Ringen zieht sich der Saum nach innen, so entsteht ein Stern.
 AT3ARSENALBILD.neu('nw312',{
  satz:'Falls faster than you think. Then you fall too.',
  spitze:27,
