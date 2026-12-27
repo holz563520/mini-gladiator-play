@@ -1,0 +1,273 @@
+{
+ "hinweis": "TK3 Tierturniere: Besitzer und Macken der 25 bekannten Gegner (gegner.<id>, Kennung ohne Zusatz aus tierfeld.js wer), 60 Sätze des Ansagers, 50 von Quintus (höchstens 95 Zeichen mit Namen). Spiel nur Englisch. Entwurf (Regel 11). ansager: {a} vorn oder Sieger, {b} der andere, {besitzer} Besitzer (bei tuch und ohne: der von {b}, sonst der von {a}), {kg} Gewicht von {a}. quintus: {name} das eigene Tier. Am Todestag nur ansager.tot und quintusTot, sonst schweigen beide.",
+ "tuch": {
+  "45": "Early towel",
+  "35": "Fair towel",
+  "25": "Rather late towel",
+  "15": "Late towel",
+  "0": "No towel"
+ },
+ "gegner": {
+  "offence": {
+   "satz": "Has never used his name.",
+   "macke": "No towel. He is looking the other way. It is how he was promoted."
+  },
+  "lien": {
+   "satz": "The dog is collateral.",
+   "macke": "Early towel. The dog is due back on Monday, undamaged."
+  },
+  "nofault": {
+   "satz": "Insists it is not a wolf.",
+   "macke": "Late towel. Stopping it sooner would mean admitting what it is."
+  },
+  "review": {
+   "satz": "Critic. Has walked out of three funerals, one of them his own.",
+   "macke": "Early towel. He never stays past the first act."
+  },
+  "eviction": {
+   "satz": "Landlady. Charges the dog rent, and the fleas extra.",
+   "macke": "A little late. Anything sooner would count as a refund."
+  },
+  "husband": {
+   "satz": "Three husbands, no witnesses.",
+   "macke": "No towel. She has never stopped anything halfway."
+  },
+  "networth": {
+   "satz": "Counts his fingers after shaking hands.",
+   "macke": "Early towel. The cat is insured. The senator tried, and was refused."
+  },
+  "softly": {
+   "satz": "Forgives nobody, in advance.",
+   "macke": "A fair towel. She counts the threads before and after."
+  },
+  "alimony": {
+   "satz": "Divorced twice, by the same woman.",
+   "macke": "Early towel. He has learned to leave before it gets expensive."
+  },
+  "shortbreak": {
+   "satz": "Runs a quarry. Never reported an accident. Nobody was left to sign.",
+   "macke": "A little late. Breaks are for the end of the shift."
+  },
+  "concern": {
+   "satz": "Prescribes bear.",
+   "macke": "Early towel, at the first drop of blood. He is not that kind of doctor."
+  },
+  "bishop": {
+   "satz": "Undertaker. Gets paid either way.",
+   "macke": "No towel. He brought a tape measure instead."
+  },
+  "unpaid": {
+   "satz": "Bankrupt in two empires.",
+   "macke": "Late towel. He had to borrow it, and it must go back clean."
+  },
+  "silence": {
+   "satz": "Librarian. Has had people removed for breathing.",
+   "macke": "A fair towel, thrown without a sound. She would rather stop the crowd."
+  },
+  "comfort": {
+   "satz": "Sells ice in winter and excuses in summer.",
+   "macke": "A little late. He was still haggling over the towel."
+  },
+  "sirloin": {
+   "satz": "Sells the losers by the pound.",
+   "macke": "Trained harder than the rest. Lean meat costs more."
+  },
+  "gravy": {
+   "satz": "Fat Ollo again. He brings his own scales.",
+   "macke": "Always at the top of the weight limit. The scales are very polite."
+  },
+  "common": {
+   "satz": "Share one coat and one bull.",
+   "macke": "Badly trained. Each thought it was the other one's turn."
+  },
+  "insult": {
+   "satz": "Fights duels with people for standing near him.",
+   "macke": "Drilled every day at dawn. So was the whole street."
+  },
+  "loadbearing": {
+   "satz": "Architect. Never enters her own buildings.",
+   "macke": "Big, but untested. She finds that sort of thing out on opening day."
+  },
+  "sunday": {
+   "satz": "Knits him collars. Asks about your neck size.",
+   "macke": "A fair towel, knitted. He is well trained. Nobody says no to Granny."
+  },
+  "alarm": {
+   "satz": "His neighbours have moved.",
+   "macke": "No towel. He is still asleep."
+  },
+  "witness": {
+   "satz": "Was never here.",
+   "macke": "Early towel, and he is gone. He missed training too, and can prove it."
+  },
+  "encore": {
+   "satz": "Sings at funerals. Uninvited.",
+   "macke": "Late towel. He rehearses all night and never knows when to stop."
+  },
+  "change": {
+   "satz": "Toll keeper. Has bitten every coin in the province.",
+   "macke": "A little late, she was counting. Training was cut to save money."
+  }
+ },
+ "ansager": {
+  "auftritt": [
+   "{a}! Brought to you by {besitzer}. Complaints go to the same address.",
+   "Here comes {a}. Please keep your hands inside your sleeves.",
+   "{a} has entered the ring. The ring has asked for a moment.",
+   "From the left, {a}. From the right, second thoughts.",
+   "Welcome {a}! No applause near the bars, please. It gives ideas.",
+   "A cheerful wave from {besitzer}. Nothing from {a}. One of them understands the situation.",
+   "Next is {a}. The front row now costs less.",
+   "{a}, everybody. {kg} kilos, and every one of them has read the rules and declined.",
+   "A warm hand for {besitzer}, who will be watching from a safe distance.",
+   "{a} against {b}. The owners shook hands. Both are counting their rings."
+  ],
+  "start": [
+   "The gate is open. The gatekeeper is on the roof.",
+   "Begin! That was for them. You may stay seated.",
+   "They have seen each other. It is not love.",
+   "Bets are closed. So is the exit.",
+   "And they are off. The owners took one step back, together.",
+   "No biting, no scratching. Only joking. Begin!"
+  ],
+  "mitte": [
+   "{a} makes a good point. {b} is wearing it.",
+   "That was close. The man selling sausages has stopped selling sausages.",
+   "{b} would like to discuss this. {a} would not.",
+   "The owners are shouting advice. The beasts are pretending not to know them.",
+   "{a} leads. For {besitzer}, the prize is already spent.",
+   "A pause. Somebody in row three has started to pray, and row two has joined.",
+   "Both are thinking. That puts them ahead of the owners.",
+   "{b} is back on the feet! The bookmaker is not.",
+   "This is art. The cheap seats call it Thursday.",
+   "Nobody tell {besitzer} the score. The purse is already open."
+  ],
+  "tuch": [
+   "The towel is in! {b} goes home, and gets the good blanket.",
+   "Towel! Somebody reminded {besitzer} what the beast cost.",
+   "A towel lands in the sand. It is the cleanest thing here.",
+   "That is the towel. {b} is fine. The owner needs to sit down.",
+   "Towel for {b}. Early, says the crowd. The crowd is not in there.",
+   "It is over, there is linen on the floor.",
+   "The towel! Late, like every payment from {besitzer}.",
+   "Towel. {a} looks at it, sniffs it, and accepts the surrender."
+  ],
+  "ohne": [
+   "No towel in that corner. The cart driver would like a word with {besitzer}.",
+   "No towel from {besitzer}. The crowd has gone quiet, and it is not a quiet crowd."
+  ],
+  "aufgabe": [
+   "{b} has had enough. That makes one adult in the ring.",
+   "{b} sits down. The debate is closed.",
+   "{b} is leaving. Nobody is standing in the way. Nobody would.",
+   "{b} gives up. The owner calls it strategy."
+  ],
+  "schub": [
+   "{b} has been moved. This was not on the plan.",
+   "{a} pushes. {b} is now in another district.",
+   "Horn to horn. It is the most honest conversation in town.",
+   "{b} walks away with dignity, and quite fast."
+  ],
+  "ko": [
+   "{b} is asleep. For once, it is quiet at dawn.",
+   "Feathers down! {b} will wake up with questions.",
+   "{b} is out. The hens will hear a different version.",
+   "Knocked out. Somebody put a hat over {b} and lower your voices."
+  ],
+  "sieg": [
+   "{a} wins! Applause for {besitzer}, who did nothing, and did it well.",
+   "The winner is {a}. The loser is whoever sat behind the pillar.",
+   "Victory for {a}! Please do not try to hug the winner.",
+   "{a} wins the prize. By tonight it belongs to {besitzer}.",
+   "{a} wins and wants dinner. Clear the first two rows.",
+   "It is {a}! The bookmaker has left by the window."
+  ],
+  "pause": [
+   "Ten minutes. A bucket of water for the beasts, a barrel for the owners.",
+   "We are raking the sand. If you find a tooth, it is yours.",
+   "Next round soon. The beasts are calm. Check on the owners.",
+   "Short break. The pies are safe. I am told to say that."
+  ],
+  "tot": [
+   "{b} is dead. The ring is closed for a moment.",
+   "{b} will not get up. Hats off, please."
+  ]
+ },
+ "quintus": {
+  "vorschlag": [
+   "Send {name}. Never lost an argument, or returned one.",
+   "{name}, my friend. Good teeth, no opinions. I wish I had cousins like that.",
+   "I looked {name} in the eye. Briefly. We have an understanding: I leave first.",
+   "Trust me, {name} is ready. I would bet money on it. Yours.",
+   "{name} only wants to please you. The rest of us, {name} wants to eat.",
+   "Take {name}. The others looked at me as if I were lunch. {name} asked for sauce."
+  ],
+  "muede": [
+   "{name} is resting. I asked twice. From outside.",
+   "{name} needs sleep. I sang a lullaby. The cage next door surrendered.",
+   "Not today, my friend. {name} yawned at me, and I saw my whole career.",
+   "Let {name} lie. I tucked the blanket in myself. With a rake."
+  ],
+  "klein": [
+   "{name} is not small. {name} is far away. From winning.",
+   "{name} has a big heart. The other one has a big everything.",
+   "Lovely beast. In that ring we would call it a garnish."
+  ],
+  "hund": [
+   "Teach a dog and he gets better. I tried it with my nephew. I have a dog now.",
+   "A dog trusts you completely. I had to look the word up.",
+   "Practice, my friend! He bites better every day. I keep the trousers as proof.",
+   "He would die for you. I told him to win for you. It is cheaper."
+  ],
+  "katze": [
+   "Training a cat, my friend, is mostly being watched.",
+   "Send the heavy one, rested. The rest is luck, and I sell that separately.",
+   "She practised all week. At ignoring me. She is ready.",
+   "I respect cats. From the top of this ladder.",
+   "She will win if she feels like it. I have that clause in my marriage too."
+  ],
+  "baer": [
+   "A rested bear wins. A tired bear is a carpet with regrets.",
+   "I do not fear the bear. I respect him. My legs respect him faster.",
+   "Let him sleep, my favourite client. You wake him. I insist.",
+   "You cannot teach a bear much. Mine already knows where I live."
+  ],
+  "rind": [
+   "He does not bleed, he does not lose, he does not care. I want to be him.",
+   "A mountain of no. My first wife would have liked him.",
+   "He pushes, they leave. That is how I got this office.",
+   "Nobody gets hurt, my friend. I was disappointed too."
+  ],
+  "hahn": [
+   "Two kilos of hatred. I have dated heavier.",
+   "He wakes at four and is angry by five. A born tax man.",
+   "Small, loud, and sure of himself. I see a seat in the senate.",
+   "He attacked his own shadow. He won. I have it in writing."
+  ],
+  "ohnetuch": [
+   "No towel. Bold. I shall stand further back.",
+   "No towel, my friend? I have packed a shovel. Just to be tidy.",
+   "No towel it is. I said nothing. Remember that I said nothing."
+  ],
+  "sieg": [
+   "First! I wept. {name} licked it off. I am still weeping.",
+   "I always believed in {name}. Since about a minute ago.",
+   "We won! I say we. {name} was also there.",
+   "Gold, my friend! I carried it for you. It got lighter on the way.",
+   "{name} won. I hugged the cage. We are both seeing the doctor."
+  ],
+  "niederlage": [
+   "{name} lost, my friend. I blame the sand. I have already written to it.",
+   "Second place! Out of two. Let me hold you while you do the sums.",
+   "{name} is alive and annoyed. I am only one of those. Shall we rest?",
+   "A lesson for {name}. A small bill for you. Nothing for me, I am fine."
+  ],
+  "keintier": [
+   "A beast fair without a beast is just a queue.",
+   "We need a beast, my friend. Rabies has heard growling. It was not his stomach.",
+   "An empty cage. So clean. So quiet. So useless to me.",
+   "I could enter myself. I bite. Ask my last three partners."
+  ]
+ },
+ "quintusTot": "{name} is dead. The plan has been updated."
+}
