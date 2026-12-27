@@ -1,4 +1,4 @@
-{"da":["nr001","nr003","nr004","nr006","nr007","nr010","nr011","nr021","nr023","nr024","nr026","nr027","nr030","nr031","nr043","nr044","nr046","nr047","nr050","nr051","ns001","ns002","ns003","ns004","ns006","ns007","ns010","ns011","ns021","ns022","ns023","ns024","ns026","ns027","ns030","ns031","ns041","ns042","ns043","ns044","ns046","ns047","ns050","ns051","ns061","ns063","ns064","ns066","ns067","ns070","ns071","ns081","ns083","ns084","ns086","ns087","ns090","ns091","nw001","nw002","nw003","nw005","nw006","nw007","nw008","nw009","nw011","nw012","nw014","nw016","nw021","nw022","nw023","nw024","nw025","nw026","nw027","nw028","nw029","nw030","nw031","nw032","nw034","nw036","nw041","nw042","nw043","nw044","nw045","nw046","nw047","nw048","nw049","nw050","nw051","nw052","nw054","nw056","nw061","nw062","nw063","nw064","nw065","nw066","nw067","nw068","nw069","nw070","nw071","nw072","nw074","nw076","nw080","nw081","nw082","nw083","nw084","nw085","nw086","nw087","nw088","nw089","nw090","nw091","nw092","nw094","nw096","nw101","nw102","nw103","nw104","nw105","nw106","nw107","nw108","nw109","nw110","nw111","nw112","nw114","nw116","nw121","nw122","nw123","nw124","nw125","nw126","nw127","nw128","nw129","nw130","nw131","nw132","nw134","nw136","nw141","nw142","nw143","nw144","nw145","nw146","nw147","nw148","nw149","nw150","nw151","nw152","nw154","nw156","nw161","nw162","nw163","nw165","nw166","nw167","nw168","nw169","nw170","nw171","nw172","nw174","nw176","nw181","nw182","nw183","nw184","nw185","nw186","nw187","nw188","nw189","nw190","nw191","nw192","nw194","nw196","nw201","nw202","nw203","nw204","nw205","nw206","nw207","nw208","nw209","nw210","nw211","nw212","nw214","nw216","nw221","nw222","nw223","nw224","nw225","nw226","nw227","nw228","nw229","nw230","nw231","nw232","nw234","nw236","nw241","nw242","nw243","nw244","nw245","nw246","nw247","nw248","nw249","nw250","nw251","nw252","nw254","nw256","nw261","nw262","nw263","nw264","nw265","nw266","nw267","nw268","nw269","nw270","nw271","nw272","nw274","nw276","nw281","nw282","nw283","nw284","nw285","nw286","nw287","nw288","nw289","nw291","nw292","nw294","nw296","nw301","nw302","nw303","nw304","nw305","nw306","nw307","nw308","nw309","nw310","nw311","nw312","nw314","nw316","nw321","nw322","nw323","nw324","nw325","nw326","nw327","nw328","nw329","nw330","nw331","nw332","nw334","nw341","nw342","nw343","nw344","nw345","nw346","nw347","nw348","nw349","nw350","nw351","nw352","nw354"],
+{"da":["nr001","nr003","nr004","nr006","nr007","nr010","nr011","nr021","nr023","nr024","nr026","nr027","nr030","nr031","nr043","nr044","nr046","nr047","nr050","nr051","ns001","ns002","ns003","ns004","ns006","ns007","ns010","ns011","ns021","ns022","ns023","ns024","ns026","ns027","ns030","ns031","ns041","ns042","ns043","ns044","ns046","ns047","ns050","ns051","ns061","ns063","ns064","ns066","ns067","ns070","ns071","ns081","ns083","ns084","ns086","ns087","ns090","ns091","nw001","nw002","nw003","nw005","nw006","nw007","nw008","nw009","nw011","nw012","nw013","nw014","nw016","nw021","nw022","nw023","nw024","nw025","nw026","nw027","nw028","nw029","nw030","nw031","nw032","nw033","nw034","nw036","nw041","nw042","nw043","nw044","nw045","nw046","nw047","nw048","nw049","nw050","nw051","nw052","nw053","nw054","nw056","nw061","nw062","nw063","nw064","nw065","nw066","nw067","nw068","nw069","nw070","nw071","nw072","nw074","nw076","nw080","nw081","nw082","nw083","nw084","nw085","nw086","nw087","nw088","nw089","nw090","nw091","nw092","nw094","nw096","nw101","nw102","nw103","nw104","nw105","nw106","nw107","nw108","nw109","nw110","nw111","nw112","nw114","nw116","nw121","nw122","nw123","nw124","nw125","nw126","nw127","nw128","nw129","nw130","nw131","nw132","nw134","nw136","nw141","nw142","nw143","nw144","nw145","nw146","nw147","nw148","nw149","nw150","nw151","nw152","nw154","nw156","nw161","nw162","nw163","nw165","nw166","nw167","nw168","nw169","nw170","nw171","nw172","nw174","nw176","nw181","nw182","nw183","nw184","nw185","nw186","nw187","nw188","nw189","nw190","nw191","nw192","nw194","nw196","nw201","nw202","nw203","nw204","nw205","nw206","nw207","nw208","nw209","nw210","nw211","nw212","nw214","nw216","nw221","nw222","nw223","nw224","nw225","nw226","nw227","nw228","nw229","nw230","nw231","nw232","nw234","nw236","nw241","nw242","nw243","nw244","nw245","nw246","nw247","nw248","nw249","nw250","nw251","nw252","nw254","nw256","nw261","nw262","nw263","nw264","nw265","nw266","nw267","nw268","nw269","nw270","nw271","nw272","nw274","nw276","nw281","nw282","nw283","nw284","nw285","nw286","nw287","nw288","nw289","nw291","nw292","nw294","nw296","nw301","nw302","nw303","nw304","nw305","nw306","nw307","nw308","nw309","nw310","nw311","nw312","nw314","nw316","nw321","nw322","nw323","nw324","nw325","nw326","nw327","nw328","nw329","nw330","nw331","nw332","nw334","nw336","nw341","nw342","nw343","nw344","nw345","nw346","nw347","nw348","nw349","nw350","nw351","nw352","nw354","nw356"],
 "satz":{
 "nr001":"Fifty pounds of barley died for this.",
 "nr003":"Worn under the armour. The armour was sold.",
@@ -68,6 +68,7 @@
 "nw009":"Swiss-made. Neutral until drawn.",
 "nw011":"No edge at all. It only has one point to make.",
 "nw012":"A comb for swords. They come out shorter.",
+"nw013":"Seven waves. You are washed out by the third.",
 "nw014":"For people who already punch, but want it to count.",
 "nw016":"One goes in. Three have a look around.",
 "nw021":"The first sword ever made. The second was better.",
@@ -82,6 +83,7 @@
 "nw030":"Named after a cat fight. The cats were not consulted.",
 "nw031":"The bird has seen everything and recommends the neck.",
 "nw032":"The bird on the grip has seen everything. It repeats most of it.",
+"nw033":"For finishing off game. Nobody said which game.",
 "nw034":"It has two ears and still ignores every plea.",
 "nw036":"One of a pair. The other one is still in somebody.",
 "nw041":"They gave him his freedom. He added a nail and came back.",
@@ -96,6 +98,7 @@
 "nw050":"Sharp on the inside, like the people who swing it.",
 "nw051":"The pommel is screaming. Soon it will have company.",
 "nw052":"Ends in two curves. Necks end in one.",
+"nw053":"His arms are up. It helped him about as much as it will you.",
 "nw054":"The camel can go a week without a drink. The blade cannot.",
 "nw056":"Knocks on the shield. Then comes in around the back.",
 "nw061":"Harvest came early. So did the landlord.",
@@ -292,6 +295,7 @@
 "nw331":"Relaxed, it curls up. Tense, somebody else does.",
 "nw332":"A bow with a smaller bow. Management, but useful.",
 "nw334":"Big ears. Hears you beg from two hundred paces.",
+"nw336":"The ravens on the tips pick the target. You just hold it.",
 "nw341":"Somewhere, a cart is limping.",
 "nw342":"The last man who found it found it with his shin.",
 "nw343":"Loaded by leaning on it. Dinner helps.",
@@ -304,5 +308,6 @@
 "nw350":"For small birds and large witnesses.",
 "nw351":"Twelve turns of the crank. Use them to apologise.",
 "nw352":"Ten bolts in a hurry. Aiming is for people with one.",
-"nw354":"Two bolts, one trigger. Apologies must be made in pairs."
+"nw354":"Two bolts, one trigger. Apologies must be made in pairs.",
+"nw356":"Runs on twisted tendons. Donors were not consulted."
 }}
