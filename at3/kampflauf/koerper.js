@@ -39,7 +39,7 @@ function stil(z){var m=z.mued,r=z.ruest,l=Math.abs(z.lahm),A=z.angst,W=z.wut,x=z
 function vor(L){var a=L.a,S=merk.get(a),i,f,t=L.seit;
  if(!S||t<S.t||t-S.t>1){f=stil(art(a));S={t:t,neu:t,ziel:f,ist:Object.assign({},f),z:null};merk.set(a,S)}
  else if(t>S.t){if(t-S.neu>=.25){S.neu=t;S.ziel=stil(art(a))}var g=1-Math.exp(-4*(t-S.t));for(i=0;i<FELD.length;i++)S.ist[FELD[i]]+=(S.ziel[FELD[i]]-S.ist[FELD[i]])*g;S.t=t}
- L.gew=S.ist.gew;L.bein*=S.ist.s}
+ L.gew=S.ist.gew;L.bein*=S.ist.s;if(K.manier)K.manier.vor(L)/* FS18 */}
 
 // Fuß: Am Boden ändert sich nur ein fester Abstand und das Maß, darum rutscht nichts. In der Luft höher, tiefer, weiter oder kürzer
 function fuss(F,p,seite,s,b,Z,krank){var m=-1+K.SEITE*seite,q=p-MITTE+b/2,x=(F[0]-m)*s,y=F[1]*s*Z.fers,w=0;q-=Math.floor(q);
@@ -49,7 +49,7 @@ function fuss(F,p,seite,s,b,Z,krank){var m=-1+K.SEITE*seite,q=p-MITTE+b/2,x=(F[0
  if(y<-15.5)y=-18.5+3*Math.exp((y+15.5)/3);      // Ferse nie ganz an der Hüfte, sonst klappt das Knie um
  F[0]=m+x+Z.breit*seite;F[1]=Math.min(0,y);F[2]*=1-.35*(1-Math.min(1,Z.fers))}
 
-function form(L){var S=merk.get(L.a),H=L.H;if(!S||!H)return;var Z=S.ist,s=Z.s,b=K.schritt(L.v,L.bein,L.gew,L.geh).boden,p=L.p,krank=Math.abs(Z.lahm),re=Z.lahm>0,c=Math.cos(P2*(p-MITTE)),
+function form(L){var S=merk.get(L.a),H=L.H;if(!S||!H)return;var Z=S.ist,s=Z.s,b=K.schritt(L.v,L.bein,L.gew,L.geh,L.mal).boden,p=L.p,krank=Math.abs(Z.lahm),re=Z.lahm>0,c=Math.cos(P2*(p-MITTE)),
   w=(2-H.m.x)/19,n=w*Z.arm,mt=H.m.y-4-9*w,ot=H.o.y-4+9*w,fest=1-.4*Z.steif,k,u;
  fuss(H.r,p,1,s,b,Z,re?krank:0);fuss(H.l,p+.5,-1,s,b,Z,re?0:krank);
  H.t*=s;
@@ -57,6 +57,7 @@ function form(L){var S=merk.get(L.a),H=L.H;if(!S||!H)return;var Z=S.ist,s=Z.s,b=
  H.lean=Math.min(18,H.lean*Z.lean);H.tilt=H.tilt*(.4+.6*Z.lean)+Z.roll*c-.05*Z.ein*(.6+Math.cos(P2*p));      // schwerer Mann wankt, Einarmiger dreht den Rumpf gegen
  H.brust=H.brust*fest+Z.brust;H.nick=H.nick*fest+Z.nick;
  H.m.x=2-19*n;H.m.y=4+9*n+mt+Z.tief;H.o.x=17*n;H.o.y=4-9*n+ot+Z.tief;H.an+=-.28*(n-w)+Z.an;
+ if(K.manier)K.manier.form(L,b);/* FS18 */
  // Kein Bein länger, als es ist: sonst zöge arena.js das Knie gerade
  var co=Math.cos(H.tilt),si=Math.sin(H.tilt),t=Math.max(tief(H.r,6),tief(H.l,-6));H.t+=t>H.t-2?.35*Math.log(1+Math.exp(Math.min(40,(t-H.t)/.35))):0;
  function tief(F,x){var g=F[3]>0,d=F[0]+(g?K.gehen.rollX(F):0)-x*co-30*si;return F[1]+(g?K.gehen.rollY(F):0)/* FS16 */-x*si+30*co-Math.sqrt(Math.max(400,BEIN*BEIN-d*d))}

@@ -28,7 +28,7 @@ function staerke(a,v){return v>2?vorwaerts(a)*sanft((v-2)/6)*(K.kampfschritt?1-K
 function arm(a,b){var i,x,d=1e9,rs=Math.max(.3,a.renderScale||1);for(i=0;i<b.actors.length;i++){x=b.actors[i];if(x.team===a.team||x.down||x.g&&x.g.dead)continue;d=Math.min(d,Math.hypot(x.x-a.x,x.y-a.y))}return sanft((d/rs-S.NAH[0])/(S.NAH[1]-S.NAH[0]))}
 
 // ── Schritt ── Einheiten wie schritt() in kampflauf.js
-function schritt(v){var weg=S.WEG[0]+S.WEG[1]*v;return{weg:weg,boden:Math.min(S.BODEN[0]-S.BODEN[1]*v,36/weg)}}
+function schritt(v,mal){var weg=(S.WEG[0]+S.WEG[1]*v)*(mal||1)/* FS18 */;return{weg:weg,boden:Math.min(S.BODEN[0]-S.BODEN[1]*v,36/weg)}}
 
 // ── Fuß ── Stand: gleichmäßig nach hinten. Zehe: Ferse setzt auf (Spitze oben), Sohle flach, Ferse löst sich, Abdruck über den Ballen
 var BQ=[0,.13,.3,.56,.82,1],BZ=[-.34,-.05,0,.03,.34,.74],SQ=[0,.22,.48,.74,.92,1],SX=[-1,-.83,-.08,.68,1.03,1],SY=[0,-.72,-1,-.62,-.22,0],SZ=[.74,.82,.2,-.24,-.36,-.34];

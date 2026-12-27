@@ -134,12 +134,12 @@ function beruehrt(S,T){const A=striche(S),B=striche(T),a=S.box,b=T.box;if(!A.len
 function ganz(F){if(F.box)return F.box;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const T of teileVon(F)){if(T.n==='boden')continue;striche(T);const b=T.box;if(b[0]<x0)x0=b[0];if(b[1]<y0)y0=b[1];if(b[2]>x1)x1=b[2];if(b[3]>y1)y1=b[3]}return F.box=[x0,y0,x1,y1]}
 
 // ══════ In der Figur: liegt der hintere Unterarm vor dem Körper? ══════
-const ARM=new Map();
+const ARM=new Map(),RUECK=.6;      // FS18: etwas vor der Grenze der Prüfung (1 Punkt, gemessen am gemalten Gelenk, das bis 0,3 Punkte daneben liegt), sonst schaltet er ein Bild zu spät um
 Blatt.prototype.arme=function(p){const F=this.F,a=p.a;F.back=p.back;F.w=p.w;F.schild=p.schild;if(p.back)return false;                 // Rückansicht: beide Arme sind vor dem Körper, der Rücken verdeckt sie ganz
  if(p.schild)return false;                                                                                   // der Schild hängt am hinteren Arm, Rumpf und Kopf liegen davor (KS-Schild 2)
- const alt=ARM.get(a.id),w=!!p.greift&&!(!p.w.twoHand&&(p.ellbogen||ellbogen(p.sh,p.off)).x<p.sh.x-1)/* FS5: Zeigt der Ellbogen hinter den Rücken (Aufstützen, Taumeln), bleibt der Arm hinter dem Körper (Regel 3) */;       // nur wer wirklich nach vorn greift; die Lage der Hand allein genügt nicht, sonst ginge der Arm vom Rücken aus durch den Körper (24.12.2026)
+ const alt=ARM.get(a.id),w=!!p.greift&&!(!p.w.twoHand&&(p.ellbogen||ellbogen(p.sh,p.off)).x<p.sh.x-RUECK)/* FS5: Zeigt der Ellbogen hinter den Rücken (Aufstützen, Taumeln), bleibt der Arm hinter dem Körper (Regel 3) */;       // nur wer wirklich nach vorn greift; die Lage der Hand allein genügt nicht, sonst ginge der Arm vom Rücken aus durch den Körper (24.12.2026)
  if(!alt||alt.w!==p.w.id||alt.steht!==p.lage){ARM.set(a.id,{v:w,w:p.w.id,steht:p.lage});return w}
- if(alt.v!==w){const el=p.ellbogen||ellbogen(p.sh,p.off),U=[K(el,p.off,4.6)];if(!w&&el.x<p.sh.x-1||!trifft(U,rumpfKap(p.chest,p.pelvis))&&!trifft(U,rockKap))alt.v=w;else if(N.eb.zahl)N.eb.zahl.wartetArm++}
+ if(alt.v!==w){const el=p.ellbogen||ellbogen(p.sh,p.off),U=[K(el,p.off,4.6)];if(!w&&el.x<p.sh.x-RUECK||!trifft(U,rumpfKap(p.chest,p.pelvis))&&!trifft(U,rockKap))alt.v=w;else if(N.eb.zahl)N.eb.zahl.wartetArm++}
  return alt.v};
 // Fertige Haltung: wie hoch steht der Kopf über dem Boden (in Figurenmaß)? kopf = Lage in der Figur, gemessen mit dem Zustand, in dem er gemalt wurde
 Blatt.prototype.form=function(kopf){const F=this.F,T=F.teile.kopf,s=this.st,B=this.basis;F.mass1=Math.hypot(s[1],s[3])||1;if(T&&T.m){const m=T.m;const q=N.kern?.von(F.a);F.hoch=(B[1]*F.a.x+B[3]*(F.a.y+(q&&q.vy||0)/* FS10 */)+B[5]-m[1]*kopf.x-m[3]*(kopf.y-1)-m[5])/F.mass1}};

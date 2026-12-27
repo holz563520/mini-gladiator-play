@@ -13,6 +13,7 @@
 //   Andere Waffen bringt der Teil „waffen“ (RN5) mit: gilt(a, w, schild) → ja oder nein, arme(a, w, H, schild) → {m, o:{x, y} von der Brust aus, an, dick} (dick = halbe Breite der Waffe am Kopf vorbei), sturm(w) → ob die Armhaltung aus kampfansturm.js passt.
 //   Bogen, Armbrust und Wurfwaffen (w.ammo) bringt der Teil „schuetzen“ (RN9) mit, gleich gebaut; dazu AT3LAUF.schuetzen {frei, bald, form}. Im Zustand retreat rennen sonst nur Leute, die wirklich rückwärts laufen (RN10, ansturm.js: rueckwaerts, sturmform).
 // · Gehen (FS16, kampflauf/gehen.js, nur mit ?fs=1): letzte, freiwillige Angabe geh an schritt() und haltung(), 0 = Lauf wie bisher, 1 = Gehen; in der Lage L.geh. Fehlt die Datei, ist alles wie ohne sie.
+// · Gangarten (FS18, kampflauf/gang.js, nur mit ?fs=1): K.manier, dazu die letzte, freiwillige Angabe mal an schritt() und haltung() = Schrittlänge des Manns beim Gehen (1 = wie immer); in der Lage L.mal.
 // · gangart(a), stil(a), sturmlauf(a), richt(a): Gangart, Körperhaltung des heutigen Zeichners, Ansturm und Laufrichtung eines Manns. In der Arena kommen sie aus gangarten.js (1.0). In Raubzug, Nachtarbeit,
 //   Bosskampf mit Tieren und beim Wiederansehen von „nur Ergebnis“ schweigt gangarten.js im Rechenschritt (kampfmitschrift.js, kern); dort liest gang(a) alles beim Zeichnen aus der Bewegung ab. Die Rechnung merkt davon nichts. Notausschalter ?rn12=0.
 // · einsetzen(text): setzt die stellen der Teile in den Text von arena.js; fehlt eine Stelle, ist nur dieser Teil aus.
@@ -36,7 +37,7 @@ var SCHWERE=9.81*47.5,FLUGZEIT=[[45,.08],[90,.152],[125,.178],[160,.182],[230,.1
  FLUGW=[1.1,1,.87],HOCH=[.42,.35,.27],FEDER=[.5,.6,.64],FRUEH=[.27,.3,.27],GEWICHT=.5;
 function dreier(A,g){return g<.5?A[0]+(A[1]-A[0])*g*2:A[1]+(A[2]-A[1])*(g*2-1)}
 function gewicht(g){return klemm(zahl(g,GEWICHT),0,1)}
-function schritt(v,bein,gew,geh){v=klemm(zahl(v,0),0,400);bein=zahl(bein,1);gew=gewicht(gew);if(geh>0&&API.gehen){var u=v/bein,G=API.gehen.schritt(u),Q=schritt(v,1,gew),W=mix(Q.weg,G.weg,geh),B=Math.min(mix(Q.boden,G.boden,geh),38/W);return{weg:W*bein,boden:B,flug:Math.max(0,1-2*B)}}/* FS16 */var weg=33+.48*v,b=.5-stufe(FLUGZEIT,v)*dreier(FLUGW,gew)*Math.max(v,45)/weg;b=Math.min(b,38/weg);return{weg:weg*bein,boden:b,flug:Math.max(0,1-2*b)}}
+function schritt(v,bein,gew,geh,mal/* FS18: Schrittlänge des Manns beim Gehen */){v=klemm(zahl(v,0),0,400);bein=zahl(bein,1);gew=gewicht(gew);if(geh>0&&API.gehen){var u=v/bein,G=API.gehen.schritt(u,mal),Q=schritt(v,1,gew),W=mix(Q.weg,G.weg,geh),B=Math.min(mix(Q.boden,G.boden,geh),38/W);return{weg:W*bein,boden:B,flug:Math.max(0,1-2*B)}}/* FS16 */var weg=33+.48*v,b=.5-stufe(FLUGZEIT,v)*dreier(FLUGW,gew)*Math.max(v,45)/weg;b=Math.min(b,38/weg);return{weg:weg*bein,boden:b,flug:Math.max(0,1-2*b)}}
 // Körperhöhe eines Schritts (Figurenmaß, + = tiefer), Zeit ab dem Aufsetzen: Aufprall → tiefster Punkt → Abdrücken → Wurfbahn. Höhe und Geschwindigkeit gehen überall glatt ineinander über
 function federn(v,bein,gew,b,halb,tilt){var c=schritt(v,1).weg*bein/Math.max(v,45),g=SCHWERE/(EINHEIT.y*bein),auf=b*c,flug=(.5-b)*c,hoch=g*flug*dreier(HOCH,gew),ab=g*flug-hoch,tief=auf*dreier(FRUEH,gew),
  co=Math.cos(tilt),si=Math.sin(tilt),x=-1+VORN-halb-30*si,r=x+SEITE-6*co,l=x-SEITE+6*co,B2=BEIN*BEIN,
@@ -62,8 +63,8 @@ function fuss(p,halb,weit,b,hoch,seite){var q=rund(p-MITTE+b/2),x=-1+VORN+seite;
  var s=1-b,r=-2*halb*s/b;q=(q-b)/s;sx[0]=-halb;sx[5]=halb;for(var i=1;i<5;i++)sx[i]=SX[i]*weit;
  return[x+kurve(SQ,sx,6,r,r,q),Math.min(0,hoch*kurve(SQ,SY,6,-2.4,2.4,q)),kurve(SQ,SZ,6,1.4*s/b,2*s/b,q)]}
 
-function haltung(p,v,bein,gew,geh){v=klemm(zahl(v,0),0,400);bein=zahl(bein,1);p=zahl(p,0);gew=gewicht(gew);
- if(geh>0&&API.gehen){var C=schritt(v,bein,gew,geh);C.weg/=bein;var Z=API.gehen.haltung(p,v,bein,gew,C);return geh>=1?Z:API.gehen.mische(haltungLauf(p,v,bein,gew,C),Z,geh)}/* FS16 */
+function haltung(p,v,bein,gew,geh,mal){v=klemm(zahl(v,0),0,400);bein=zahl(bein,1);p=zahl(p,0);gew=gewicht(gew);
+ if(geh>0&&API.gehen){var C=schritt(v,bein,gew,geh,mal);C.weg/=bein;var Z=API.gehen.haltung(p,v,bein,gew,C);return geh>=1?Z:API.gehen.mische(haltungLauf(p,v,bein,gew,C),Z,geh)}/* FS16 */
  return haltungLauf(p,v,bein,gew)}
 function haltungLauf(p,v,bein,gew,C){
  var u=v/bein,S=C||schritt(v,1,gew),b=S.boden,halb=b*S.weg/EINHEIT.x/2,weit=reich(v),hoch=stufe(FERSE,u),lean=stufe(VORLAGE,u),s=Math.cos(P2*p)*stufe(SCHWUNG,u),tilt=.12*lean/14,
@@ -111,7 +112,7 @@ function staerke(a,v,w){var W,z,g=API.gehen&&!a.gaitOff&&!a.down&&LAUFEN[a.state
 function staerkeLauf(a,v,w){var W,z;if(a.gaitOff||a.down||!(LAUFEN[a.state]||a.runAttack&&a.wind>0)||!(W=gangart(a)))return 0;
  var u=klemm((v-FLUG_VON)/(FLUG_BIS-FLUG_VON),0,1);z=(W.back||0)+(W.guard||0)>0?zurueck(a,w):0;return(a.state==='charge'||w&&w.ammo&&a.state==='retreat'?1:klemm((W.jog||0)+(W.sprint||0)+(z?z*((W.back||0)+(W.guard||0)):0),0,1))*u*u*(3-2*u)}
 // Um d Weltpunkte weiter. Der Standfuß liegt weg × (p − MITTE) hinter der Mitte: wird weg größer oder kleiner, rückt p zur Mitte hin oder von ihr weg, der Fuß bleibt liegen
-function weiter(S,d,v,bein,gew,geh){var c=schritt(S.v,S.L.bein,S.L.gew,S.L.geh),n=schritt(v,bein,gew,geh),p=rund(S.p+d/c.weg),h=rund((p-MITTE+.25)*2)/2-.25;
+function weiter(S,d,v,bein,gew,geh,mal){var c=schritt(S.v,S.L.bein,S.L.gew,S.L.geh,S.L.mal),n=schritt(v,bein,gew,geh,mal),p=rund(S.p+d/c.weg),h=rund((p-MITTE+.25)*2)/2-.25;
  return Math.abs(h)<=c.boden/2?rund(p-h+h*c.weg/n.weg):p}
 
 function lage(a,w,zeit){
@@ -124,9 +125,9 @@ function lage(a,w,zeit){
  if(S&&dt>0){var g=1-Math.exp(-10*dt),dr=Math.atan2(Math.sin(ri-S.ri),Math.cos(ri-S.ri));N.acc+=((v-S.v)/dt-S.acc)*g;N.dreh+=(dr/dt-S.dreh)*g}
  merk.set(a,N);if(!(k>0))return null;
  var alt=S&&S.L?S:null,L;if(alt)N.von=alt.von;
- do{L={a:a,w:w,k:k,p:alt?alt.p:rund(zahl(API.start?API.start(a,v,zeit):null,zahl(a.phase,0)/P2)),v:v,bein:(a.g.height||180)/180,gew:GEWICHT,geh:API.gehen?API.gehen.anteil(a,v):0,H:null,seit:zeit-N.von,acc:N.acc,dreh:N.dreh,tiefe:klemm(zahl(a.gaitDepth,0),-1,1)};
+ do{L={a:a,w:w,k:k,p:alt?alt.p:rund(zahl(API.start?API.start(a,v,zeit):null,zahl(a.phase,0)/P2)),v:v,bein:(a.g.height||180)/180,gew:GEWICHT,geh:API.gehen?API.gehen.anteil(a,v):0,mal:1,H:null,seit:zeit-N.von,acc:N.acc,dreh:N.dreh,tiefe:klemm(zahl(a.gaitDepth,0),-1,1)};
   if(!rufe('vor',L))continue;
-  if(alt)L.p=weiter(alt,d,v,L.bein,L.gew,L.geh);L.H=haltung(L.p,v,L.bein,L.gew,L.geh);
+  if(alt)L.p=weiter(alt,d,v,L.bein,L.gew,L.geh,L.mal);L.H=haltung(L.p,v,L.bein,L.gew,L.geh,L.mal);
   if(rufe('nach',L))break}while(true);
  N.p=L.p;N.L=L;return L}
 
@@ -188,16 +189,16 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
   if(S&&(t<S.t||t-S.t>.5||weit(a,S)>40))S=null;
   if(!(S&&S.u>0)&&!((a.gaitSpeed||a.moveSpeed||0)>(API.gehen?1.5:FLUG_VON*.3))){if(S)Z.delete(a);return null}      // steht: nichts zu tun
   var ok=darf(a,w),T=ok?bald(b,t,a):0,L=ok?lage(a,w,t):null,dt=S?t-S.t:0,ruhig=ok&&T>.5?1+.6*(L?L.geh:S&&S.geh||0):1/* FS16: Losgehen und Anhalten sachter, außer vor einem Schwung */,an=!!L&&L.k>=(S&&S.an?BILD.AB:BILD.AN)&&!(a.stagger>0||a.block||a.guardTime>0)&&(a.state!=='retreat'||!!w.ammo||zurueck(a,w)>.5),
-   u=stark(BILD.BEINE,S?S.u:0),o=Math.min(u,stark(BILD.OBEN,S?S.o:0,.12*(L?L.geh:S&&S.geh||0))),N={t:t,x:a.x,y:a.y,wind:a.wind,swing:a.swing,state:a.state,w:w.id,an:an,u:u,o:o,p:0,weg:1,v:0,bein:1,gew:GEWICHT,geh:0,st:0,q:null};
+   u=stark(BILD.BEINE,S?S.u:0),o=Math.min(u,stark(BILD.OBEN,S?S.o:0,.12*(L?L.geh:S&&S.geh||0))),N={t:t,x:a.x,y:a.y,wind:a.wind,swing:a.swing,state:a.state,w:w.id,an:an,u:u,o:o,p:0,weg:1,v:0,bein:1,gew:GEWICHT,geh:0,mal:1,st:0,q:null};
   // Neue Stärke aus der alten: nach der Zeit hinauf oder hinab, nie über das, was bis zum Schwung noch bleibt; kein kurzes Aufflackern davor
   function stark(P,vor,eher){var h=ok?Math.min(klemm((T-P[0]-(eher||0)/* FS16: Aus dem Gehen gehen Rumpf und Hände früher in die heutige Haltung, sonst hinge ein Rest bis in den Treffer */)/P[1],0,1),a.wind>0?1-((a.windMax||.3)-a.wind)/((a.windMax||.3)*P[2]):1):0;return klemm(Math.min(vor+(an&&!((h<.9||a.wind>0)&&vor<=.5)?dt/BILD.EIN/ruhig:an?0:-dt/BILD.AUS/ruhig),h),0,1)}
-  if(L){N.p=L.p;N.v=L.v;N.bein=L.bein;N.gew=L.gew;N.geh=L.geh;N.staerke=klemm(L.k/BILD.AB,0,1)}
-  else if(S&&u>0){N.p=rund(S.p+weit(a,S)/S.weg);N.v=S.v;N.bein=S.bein;N.gew=S.gew;N.geh=S.geh;N.staerke=S.staerke}      // Lauf zu Ende: Er klingt im eigenen Takt aus
+  if(L){N.p=L.p;N.v=L.v;N.bein=L.bein;N.gew=L.gew;N.geh=L.geh;N.mal=L.mal;N.staerke=klemm(L.k/BILD.AB,0,1)}
+  else if(S&&u>0){N.p=rund(S.p+weit(a,S)/S.weg);N.v=S.v;N.bein=S.bein;N.gew=S.gew;N.geh=S.geh;N.mal=S.mal;N.staerke=S.staerke}      // Lauf zu Ende: Er klingt im eigenen Takt aus
   else N.u=N.o=u=0;
-  if(u>0){N.weg=schritt(N.v,N.bein,N.gew,N.geh).weg;var k=sanft(u)*N.staerke;if(k>.004){N.st=Math.min(sturm(a,w),S&&S.o>0?S.st+Math.max(0,dt)/BILD.WUT:1);N.q={k:k,st:N.st,o:sanft(o)*N.staerke,arm:N.geh>0&&API.gehen?mix(1,API.gehen.arm(a,b),N.geh):1,p:N.p,B:ok,H:L?L.H:klang(a,w,N)}}}
+  if(u>0){N.weg=schritt(N.v,N.bein,N.gew,N.geh,N.mal).weg;var k=sanft(u)*N.staerke;if(k>.004){N.st=Math.min(sturm(a,w),S&&S.o>0?S.st+Math.max(0,dt)/BILD.WUT:1);N.q={k:k,st:N.st,o:sanft(o)*N.staerke,arm:N.geh>0&&API.gehen?mix(1,API.gehen.arm(a,b),N.geh):1,p:N.p,B:ok,H:L?L.H:klang(a,w,N)}}}
   Z.set(a,N);return N.q}
  // Haltung beim Ausklingen, mit dem Stil des Mannes (koerper.js), sonst spränge er im letzten Augenblick in den Normallauf
- function klang(a,w,N){var L={a:a,w:w,p:N.p,v:N.v,bein:N.bein,gew:N.gew,geh:N.geh,H:haltung(N.p,N.v,N.bein,N.gew,N.geh)};if(API.form&&!aus.koerper)API.form(L);if(w.ammo&&API.schuetzen&&!aus.schuetzen)API.schuetzen.form(L);if(API.richtung&&!aus.richtung)API.richtung.kipp(L);if(API.sturmform&&!aus.ansturm)API.sturmform(L);if(API.nachform&&!aus.schwung)API.nachform(L);return L.H}
+ function klang(a,w,N){var L={a:a,w:w,p:N.p,v:N.v,bein:N.bein,gew:N.gew,geh:N.geh,mal:N.mal,H:haltung(N.p,N.v,N.bein,N.gew,N.geh,N.mal)};if(API.form&&!aus.koerper)API.form(L);if(w.ammo&&API.schuetzen&&!aus.schuetzen)API.schuetzen.form(L);if(API.richtung&&!aus.richtung)API.richtung.kipp(L);if(API.sturmform&&!aus.ansturm)API.sturmform(L);if(API.nachform&&!aus.schwung)API.nachform(L);return L.H}
  // Ansturm (kampfansturm.js): Seine Armhaltung bleibt, schwingt aber im Takt der neuen Beine
  function sturm(a,w){var A=M.ansturm;return A&&A.an&&A.staerke&&A.haltung?A.staerke(a,w,gang(a)):0}
  function rumpf(a,w,m,v,q){var H=q.H,k=q.o,G=stil(a),i;for(i in v)m[i]=mix(m[i],v[i],k);var geht=a.moveSpeed>1.5;

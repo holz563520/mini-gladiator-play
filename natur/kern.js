@@ -243,6 +243,7 @@ function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)
  S.zug=D?D.id:null;if(!D)S.key=null;
  // FS34: Färbung aus der Selbstsicherheit (haltung.js)
  let A=null;if(N.kern.ausdruck&&(!lauf||a.moveSpeed<50)&&(D?D.ausdruck!==false:!sperre))try{A=N.kern.ausdruck(z);if(A&&lauf){/* FS16: im neuen Gehen gehören Arme, Beine und das Pendeln dem Lauf, nur Rumpf, Schultern und Kopf färben sich */A.arme=null;A.t[0]*=.2}}catch(e){aus.ausdruck=e;N.kern.ausdruck=null;console.error('FS34 abgeschaltet:',e)}
+ /* FS18 (at3/kampflauf/gang.js): Atem, Schwanken, Last */const G18=window.AT3LAUF&&AT3LAUF.manier;if(G18&&G18.an&&!imLauf/* FS35 bringt seine Farbe mit */&&(!lauf||a.moveSpeed<50)&&(D?D.ausdruck!==false:!sperre))try{A=G18.faerbe(z,A,lauf,!!(P&&P.vorn))}catch(e){aus.manier=e;G18.an=false;console.error('FS18 abgeschaltet:',e)}
  if(imLauf)A=imLauf.farbe;/* FS35 */
  /* FS24: ein Schlag mit Keule, Streitkolben oder Hammer drückt ihn zusammen */if(N.wucht&&sperre!=='fest'&&!lauf&&!(D&&D.id==='waffen-treffer')/* FS31: die eigene Antwort staucht schon */)try{A=N.wucht.stauch(a,A)}catch(e){aus.stauch=e;N.wucht.stauch=(a,A)=>A;console.error('FS24 Stauchen abgeschaltet:',e)}
  /* FS17 (at3/kampflauf/schritt.js): Gewicht, Laufrichtung und Antäuschen färben die Grundhaltung */const KS17=window.AT3LAUF&&AT3LAUF.kampfschritt,W17=KS17&&KS17.an&&P?KS17:null;if(D&&P&&N.schild&&z.fs27a&&!li&&(D.rang||0)<24&&!/^schild-/.test(D.id)&&!D.eigenerSchild/* FS35 */)P=P0=N.schild.trage(z,P0,D.rang||0);/* FS27 */if(W17&&(D.rang||0)<=0)P=P0=W17.haltung(z,P0,V.tr);
@@ -279,4 +280,5 @@ function wende(a,t){const B=MERK.get(a);if(!B)return 0;B.wende=0;if(N.parade&&t-
 Bild.prototype.schmal=function(){return this.wende?this.nun.zug==='waffen-weichen'?.66+.34*Math.abs(Math.cos(this.wende))/* FS30 */:.45+.55*Math.abs(Math.cos(this.wende)):1};
 N.kern={spitze/* FS17 */,gesperrt/* JB6 */,zug,wende,ohne,zuege,aus,bild,kurve,mische,links,federn,schlagzeit,stelle,RUHE,HALT,vergiss(){for(const b of M.s.battle?.actors||[])MERK.delete(b)},von:a=>MERK.get(a)};
 if(window.AT3LAUF&&AT3LAUF.kampfschritt)AT3LAUF.kampfschritt.haenge(M,N);/* FS17 */
+if(window.AT3LAUF&&AT3LAUF.manier)AT3LAUF.manier.haenge(M,N);/* FS18 */
 })();
