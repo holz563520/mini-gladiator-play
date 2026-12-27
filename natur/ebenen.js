@@ -152,10 +152,10 @@ const STOSS=new Map();
 function info(F){const a=F.a;if(F.ding||F.info)return F.info;const w=F.w||{},H=F.back?HINTEN:VORN,s1=a.pendingStrike,z0=a._hitAim,zt=z0?M.s.battle.time-z0.at:9,za=zt>=0&&zt<.3?z0:null,l=liegt(a);let st=s1;
  // Im Bild des Treffers ist pendingStrike schon weg: kurz merken
  if(s1&&a.swing>0)STOSS.set(a.id,{t:M.s.battle.time,st:s1});else{const q=STOSS.get(a.id);if(q){const v=M.s.battle.time-q.t;if(v>=0&&v<.1&&a.swing>0)st=q.st;else STOSS.delete(a.id)}}const eben=st&&!s1;
- let art=null;if(a.shieldBashTimer>0)art='foreF';else if(a.kickTimer>0)art='beinN';else if(a.fsSchlag||a.swing>0||a.wind>0||a.pierceContact)art=a.fsHand==='l'||w.hand==='l'&&!a.fsHand?'foreF':'armN';
+ let art=null;if(a.shieldBashTimer>0)art='foreF';else if(a.kickTimer>0)art='beinN';else if((a.fsSchlag||a.swing>0||a.wind>0||a.pierceContact)&&!(N.wurf&&N.wurf.ART[w.id])/* FS29: wer wirft, schlägt nicht nach dem Gegner */)art=a.fsHand==='l'||w.hand==='l'&&!a.fsHand?'foreF':'armN';
  if(art==='foreF'&&!(F.teile.foreF&&F.teile.foreF.op.length))art='armF';
  const ziel=a.fsZiel||st&&st.ef&&st.ef.partId||za&&za.part||(a.kickTimer>0?'belly':null)/* FS7: der Tritt geht in den Leib */;
- return F.info={H,dran:l?0:eben||za&&zt<.06?9:st&&a.swing>0?3-Math.min(2,a.swing/(a.swingMax||1)):a.fsStoss?2:0,/* wie nah am Treffer */stoss:!l&&!!(a.fsStoss||a.swing>0&&(st||za)),liegt:l,schlag:l?null:art,oben:!ziel||ziel==='head'||ziel==='neck',gegen:st&&(st.target&&st.target.id||st.target)||za&&za.v||a.target&&(a.target.id||a.target)||null,arm:/^[lr](s|ua|fa|h)$/.test(ziel||''),zielArm:/^r(s|ua|fa|h)$/.test(ziel||'')?'armN':/^l(s|ua|fa|h)$/.test(ziel||'')?'armF':null,leib:ziel==='chest'||ziel==='belly',hoch:F.hoch??99,tief:!l&&!F.back&&F.hoch<TIEF}}
+ return F.info={H,dran:l?0:eben||za&&zt<.06?9:st&&a.swing>0?3-Math.min(2,a.swing/(a.swingMax||1)):a.fsStoss?2:0,/* wie nah am Treffer */netz:!!N.wurf&&a.netTimer>0&&!l/* FS29 */,stoss:!l&&!!(a.fsStoss||a.swing>0&&(st||za)),liegt:l,schlag:l?null:art,oben:!ziel||ziel==='head'||ziel==='neck',gegen:st&&(st.target&&st.target.id||st.target)||za&&za.v||a.target&&(a.target.id||a.target)||null,arm:/^[lr](s|ua|fa|h)$/.test(ziel||''),zielArm:/^r(s|ua|fa|h)$/.test(ziel||'')?'armN':/^l(s|ua|fa|h)$/.test(ziel||'')?'armF':null,leib:ziel==='chest'||ziel==='belly',hoch:F.hoch??99,tief:!l&&!F.back&&F.hoch<TIEF}}
 const HAND={armN:1,foreF:1};
 // stößt a gerade zu und trifft den Kopf oder einen Arm von B?
 const trifftKopf=(a,B)=>a.stoss&&(a.oben||a.arm)&&a.gegen===B.a.id;
@@ -164,6 +164,7 @@ function wunsch(A,p,B,q){const a=info(A),b=info(B),d=B.ding||A.ding?A.y-B.y:(A.y
  if(a.liegt!==b.liegt)return a.liegt?-1:1;if(a.liegt&&N.liegen)return N.liegen.ueber(A.a,B.a,d);/* FS13: wer später fiel, liegt als Ganzes obenauf */
  if(a.liegt||A.back||B.back)return Math.sign(y);
  if(N.gruppe){const g=N.gruppe.ueber(A.a,p,B.a,q);if(g)return g}/* FS39: Kameraden, Handschlag */
+ /* FS29: Das Netz liegt um den ganzen Mann. Hand und Waffe des anderen sind davor, sein Körper dahinter (die Hände des Gefangenen liegen davor), für jedes Teil gleich */if(a.netz!==b.netz){if(Math.abs(d)>NAH*2)return Math.sign(y);const vor=n=>n==='armN'||n==='foreF'||n==='vorn';return a.netz?vor(q)?-1:1:vor(p)?1:-1}
  const gegner=a.gegen===B.a.id||b.gegen===A.a.id;if(!gegner||Math.abs(d)>NAH*2)return Math.sign(y);   // Teil für Teil nur zwischen Gegnern, wer nur danebensteht, liegt nach seiner Tiefe im Feld
  /* FS27: Beim Schildstoß liegt der Schild am hinteren Arm vor dem Leib des Gegners, aber wie sonst auch hinter dessen vorderem Arm */if(M.natur.schild){if(p==='armF'&&q==='armN'&&A.a.shieldBashTimer>0)return-1;if(q==='armF'&&p==='armN'&&B.a.shieldBashTimer>0)return 1}
  const sp=a.schlag===p,sq=b.schlag===q,hp=!!HAND[p]||sp,hq=!!HAND[q]||sq/* FS6: beide ja oder nein, sonst galten hinterer Schlagarm und vorderer Arm als ungleich und jeder wollte oben liegen */;

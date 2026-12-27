@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='f0466229';
+var BUILD='0991c50b';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -106,6 +106,7 @@ var BUILD='f0466229';
   if(n==='koennen-spiel'&&FS(3)&&FS(25)){const h=document.createElement('script');h.async=false;h.src='../natur/speer.js?v='+V;h.onerror=()=>console.warn('FS25');document.body.appendChild(h);}/* FS25: Speer, Dreizack, Wurfspeer in der Hand */
   if(n==='koennen-spiel'&&FS(3)&&FS(26)){const h=document.createElement('script');h.async=false;h.src='../natur/hellebarde.js?v='+V;h.onerror=()=>console.warn('FS26');document.body.appendChild(h);}/* FS26: Hellebarde */
   if(n==='koennen-spiel'&&FS(3)&&FS(28)){const h=document.createElement('script');h.async=false;h.src='../natur/bogen.js?v='+V;h.onerror=()=>console.warn('FS28');document.body.appendChild(h);}/* FS28: Bogen und Armbrust */
+  if(n==='koennen-spiel'&&FS(3)&&FS(29)){const h=document.createElement('script');h.async=false;h.src='../natur/wurf.js?v='+V;h.onerror=()=>console.warn('FS29');document.body.appendChild(h);}/* FS29: Wurfspeer, Wurfaxt, Netz */
   if(n==='koennen-spiel'&&FS(3)&&FS(24)){const h=document.createElement('script');h.async=false;h.src='../natur/wucht.js?v='+V;h.onerror=()=>console.warn('FS24');document.body.appendChild(h);}/* FS24: Keule, Streitkolben, Hammer */
   if(n==='koennen-spiel'&&FS(3)&&FS(27)){const h=document.createElement('script');h.async=false;h.src='../natur/schild.js?v='+V;h.onerror=()=>console.warn('FS27');document.body.appendChild(h);}/* FS27: Schilde */
   if(n==='koennen-spiel'&&FS(3)&&FS(30)){const h=document.createElement('script');h.async=false;h.src='../natur/parade.js?v='+V;h.onerror=()=>console.warn('FS30');document.body.appendChild(h);}/* FS30: Waffenblock, Ausweichen, Kontern */

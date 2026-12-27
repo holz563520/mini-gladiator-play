@@ -99,7 +99,7 @@ function platz(z,a){if(a.platz)return;if(z.tick%20)return;var s=standFeld(z,a.sx
 function schritt(z){var a=z.gla;if(!a)return;platz(z,a);if(!a.platz)return;var d=tag(z);
  if(a.tag!==d&&a.frage!==d){a.frage=d;a.zaehler++}
  if(a.hl<0){a.hl=d;a.zaehler++}else if(a.hl<d&&a.hf!==d){a.hf=d;a.zaehler++}      // G9d3: Heilung fällig (einmal melden)
- AR().schritt(z);medPlatz(z,a);bhPlatz(z,a);bhSperren(z,a);ludPlatz(z,a);zgPlatz(z,a);if(ANG())ANG().schritt(z);if(FA())FA().schritt(z);if(HZ())HZ().schritt(z);if(z.tick%500===0&&RUE())RUE().schritt(z,a);if(WF())WF().schritt(z);if(a.su&&SUT())SUT().schritt(z);if(a.wl&&WLG())WLG().schritt(z);if(a.na&&NAZ())NAZ().schritt(z);if(a.rz&&RZG())RZG().schritt(z);if(a.hu&&HUH())HUH().schritt(z);if(a.bt&&BTT())BTT().schritt(z);if((a.zg||a.hu||a.ce)&&ALB())ALB().schritt(z)}      // HU2      // WL3      // TF3a      // T3a: Wildfang      // B6      // N10b2: Angriff (Ankunft, Heimkehr)      // G9d2: Arena und Kampftermin; K0: Medicus; N12f2c: Bauhütte
+ AR().schritt(z);medPlatz(z,a);bhPlatz(z,a);bhSperren(z,a);ludPlatz(z,a);zgPlatz(z,a);zgSperren(z,a);if(ANG())ANG().schritt(z);if(FA())FA().schritt(z);if(HZ())HZ().schritt(z);if(z.tick%500===0&&RUE())RUE().schritt(z,a);if(WF())WF().schritt(z);if(a.su&&SUT())SUT().schritt(z);if(a.wl&&WLG())WLG().schritt(z);if(a.na&&NAZ())NAZ().schritt(z);if(a.rz&&RZG())RZG().schritt(z);if(a.hu&&HUH())HUH().schritt(z);if(a.bt&&BTT())BTT().schritt(z);if((a.zg||a.hu||a.ce)&&ALB())ALB().schritt(z)}      // HU2      // WL3      // TF3a      // T3a: Wildfang      // B6      // N10b2: Angriff (Ankunft, Heimkehr)      // G9d2: Arena und Kampftermin; K0: Medicus; N12f2c: Bauhütte
 // K0: Platz des Medicus, sobald Marktstand und Arena stehen (einmal je Sekunde versuchen, nach 10 s neben den Startplatz)
 function medPlatz(z,a){if(a.md||!a.ar||!a.ar.platz||z.tick%20)return;var P=PERS(),r=a.ar,f=null;
  for(var q=0;q<=6&&!f;q++)for(var dy=-q;dy<=q&&!f;dy++)for(var dx=-q;dx<=q;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==q)continue;
@@ -139,13 +139,29 @@ function bhPlatz(z,a){if(a.bh||a.bhv>=10||!a.platz||z.tick%20)return;var P=PERS(
 // höchstens 10 Versuche. Alle Felder und das Feld vor dem Tor gangbar, nicht auf Marktstand, Medicus, Arena oder Bauhütte. Wie die Bauhütte nur Platz und Bild, die Fläche
 // wird noch nicht gesperrt. Vor dem Tor startet die Meute (hatzzug.js). Notausschalter im Spiel ?n10c2b2=0 (Spiel zeigt ihn nicht, Meute startet am Ludus-Platz).
 var ZG_W=5,ZG_H=4,ZG_AUS=!!(root.location&&/[?&](n10c2b2|n10c2b|n10c2|hundeHetzen)=0/.test(root.location.search||''));
-function zgPlatz(z,a){if(ZG_AUS||a.zg||a.zgv>=10||!a.platz||(!a.bh&&(a.bhv|0)<10)||z.tick%20)return;var P=PERS(),r=a.ar||{},f=null;if(!P)return;
+// HR0 (27.12.2026, HUNDERENNEN_FAHRPLAN.md): Der Zwinger fand auf der festen Startkarte nie Platz, weil auf jedem dritten bis vierten Feld ein Baum steht (alle 289
+// Plätze scheiterten, zehn Versuche, dann für immer Schluss). Jetzt wie bei der Bauhütte (N12h): unter dem Zwinger zählt nur der Boden (anlageBoden frei=true, höchstens
+// eine Stufe Höhenunterschied), Bäume und Sträucher rodet zgSperren, das die Fläche einmal als Anlage sperrt (eigener Raum ZG_RAUM). Das Feld vor dem Tor bleibt
+// begehbar (dort startet die Meute) und wird nicht angefasst. Noch nicht geladenes Gelände zählt nicht als Versuch. Alte Stände: zgv beginnt beim Laden bei 0, sie
+// suchen also neu; ein vorhandener Zwinger bleibt, wo er ist, und wird nachträglich gesperrt (Felder mit Weg, Gebautem oder eigener Gestaltung bleiben unberührt).
+// Notausschalter ?hr0=0 (auch ?hr=0): Suche wie bisher, keine Sperre.
+var ZG_RAUM=0x3b00002,HR0_AUS=!!(root.location&&/[?&]hr0?=0/.test(root.location.search||''));
+function zgRaum(){return(BAU().RAUM_ANL|ZG_RAUM)>>>0}
+function zgSperren(z,a){if(HR0_AUS||ZG_AUS||!a.zg||a.zgs||z.tick%20)return;var B=BAU(),G=GES(),C=new Map(),r=zgRaum(),L=[];
+ for(var j=0;j<ZG_H;j++)for(var i=0;i<ZG_W;i++){var X=um(a.zg[0]+i),Y=a.zg[1]+j,b=B.anlageBoden(z,X,Y,C,r,0,true);if(b==='too_far')return;
+  if(typeof b==='string'||(z.ges&&G&&G.geschuetzt(z,X,Y)))continue;L.push(X,Y)}
+ if(L.length)B.anlageSchreiben(z,L,B.A_ANLAGE,r);a.zgs=1;a.zaehler++}
+function zgPlatz(z,a){if(ZG_AUS||a.zg||a.zgv>=10||!a.platz||(!a.bh&&(a.bhv|0)<10)||z.tick%20)return;var P=PERS(),r=a.ar||{},f=null,C=new Map(),warte=0;if(!P)return;
  function inBh(X,Y){if(!a.bh)return false;var u=((X-a.bh[0])%WX+WX)%WX,v=Y-a.bh[1];return u<=BH_W&&v>=-1&&v<=BH_H}
- function frei(x0,y0){for(var j=0;j<=ZG_H;j++)for(var i=0;i<ZG_W;i++){if(j===ZG_H&&i!==2)continue;var X=um(x0+i),Y=y0+j;
-   if((X===a.mx&&Y===a.my)||(a.md&&X===a.md[0]&&Y===a.md[1])||(r.ax!=null&&X===r.ax&&Y===r.ay)||inBh(X,Y)||ludIn(a,X,Y)||!P.gangbar(z,X,Y))return false}return true}      // LB7a: nicht auf den Ludus
- for(var q=0;q<=8&&!f;q++)for(var dy=-q;dy<=q&&!f;dy++)for(var dx=-q;dx<=q;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==q)continue;
-  var X0=um(a.sx-10+dx),Y0=a.sy+1+dy;if(frei(X0,Y0)){f=[X0,Y0];break}}
- a.zgv=(a.zgv|0)+1;if(f){a.zg=f;a.zaehler++}}
+ function frei(x0,y0,alt){for(var j=0;j<=ZG_H;j++)for(var i=0;i<ZG_W;i++){if(j===ZG_H&&i!==2)continue;var X=um(x0+i),Y=y0+j;
+   if((X===a.mx&&Y===a.my)||(a.md&&X===a.md[0]&&Y===a.md[1])||(r.ax!=null&&X===r.ax&&Y===r.ay)||inBh(X,Y)||ludIn(a,X,Y))return false;      // LB7a: nicht auf den Ludus
+   if(j<ZG_H&&!alt){var g=BAU().anlageBoden(z,X,Y,C,zgRaum(),0,true);if(g==='too_far')warte=1;if(typeof g==='string'||g[1]-g[0]>1)return false;continue}      // HR0: Bäume rodet zgSperren, hier zählt nur der Boden
+   if(!P.gangbar(z,X,Y))return false}return true}
+ for(var alt=HR0_AUS?1:0;alt<2&&!f;alt++){      // erst nach der neuen Regel; findet die nichts (steiles Gelände), wie bisher: alle Felder begehbar. So verliert keine Welt ihren Zwinger.
+  for(var q=0;q<=8&&!f;q++)for(var dy=-q;dy<=q&&!f;dy++)for(var dx=-q;dx<=q;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==q)continue;
+   var X0=um(a.sx-10+dx),Y0=a.sy+1+dy;if(frei(X0,Y0,alt)){f=[X0,Y0];break}}
+  if(!f&&warte)return}
+ a.zgv=(a.zgv|0)+1;if(f){a.zg=f;a.zgs=0;a.zaehler++}}      // HR0: Gelände noch nicht geladen (too_far) zählt nicht als Versuch
 // ── LB7a (15.12.2026): Lage des eigenen Ludus (ludus-welt, 12 × 10 Felder, ludusplatz.js) im Weltkern. Eine Lage, eine Quelle: gesucht wird hier einmal je Spiel
 // mit derselben Suche wie in LB6 (ludusplatz.js setze: Marktstand ein Feld vor dem Tor, sonst der billigste Platz in der Nähe), sobald Marktstand und Bauhütte
 // stehen (die Bauhütte steht als Anlage in z.bau und wird so gemieden; nach 30 s auch ohne sie). Fehlende Kartenstücke rechnet der Weltkern dafür selbst aus dem
@@ -314,7 +330,7 @@ function abdruck(a,f){f(a.platz?1:0);f(a.mx);f(a.my);f(a.tag);f(a.frage);f(a.ver
  a.lot.forEach(function(r){f(r?(r.her?r.her.ortId:-1)+1:0)});if(a.zl&&a.zl.length)a.zl.forEach(function(e){f(e?e.bis:-1);f(e&&e.r.her?e.r.her.ortId:-1)});AR().abdruck(a.ar,f);if(a.md){f(a.md[0]);f(a.md[1])}if(a.bh){f(a.bh[0]);f(a.bh[1]);if(a.bhs)f(1)}if(a.zg){f(a.zg[0]);f(a.zg[1])}if(a.lud)a.lud.forEach(f);if(a.ang&&ANG())ANG().abdruck(a.ang,f);if(a.fa&&FA())FA().abdruck(a.fa,f);if(a.hz&&HZ())HZ().abdruck(a.hz,f);if(a.fang&&HF())HF().abdruck(a.fang,f);if(a.wf&&WF())WF().abdruck(a.wf,f);if(a.bst&&BMS())BMS().abdruck(a.bst,f);if(a.su&&SUT())SUT().abdruck(a.su,f);if(a.wl&&WLG())WLG().abdruck(a.wl,f);if(a.na&&NAZ())NAZ().abdruck(a.na,f);if(a.rz&&RZG())RZG().abdruck(a.rz,f);if(a.hu&&HUH())HUH().abdruck(a.hu,f);if(a.bt&&BTT())BTT().abdruck(a.bt,f);if(a.ce&&ALB())ALB().abdruck(a.ce,f);      /* HU2 */      // T3a
 if(a.rue&&RUE())RUE().abdruck(a.rue,f)}      // N10b2: nur mit Angriff      // K0: Medicus; N12f2c: Bauhütte
 function stand(a){var r={format:STAND,zaehler:a.zaehler,mx:a.mx,my:a.my,orte:a.orte.map(function(o){return o.slice()}),tag:a.tag,frage:a.frage,lot:a.lot.slice(),per:Object.assign({},a.per),verkauft:a.verkauft,
- sx:a.sx,sy:a.sy,platz:a.platz,versuche:a.versuche|0,hl:a.hl,hf:a.hf|0,ar:AR().stand(a.ar),md:a.md?a.md.slice():null,mdv:a.mdv|0,bh:a.bh?a.bh.slice():null,bhv:a.bhv|0,bhs:a.bhs?1:0,zg:a.zg?a.zg.slice():null,zgv:a.zgv|0,lud:a.lud?a.lud.slice():null,ang:a.ang&&ANG()?ANG().stand(a.ang):null,hz:a.hz&&HZ()?HZ().stand(a.hz):null};if(a.fang&&HF())r.fang=HF().stand(a.fang);if(a.wf&&WF())r.wf=WF().stand(a.wf);if(a.bst&&BMS())r.bst=BMS().stand(a.bst);if(a.fa&&FA())r.fa=FA().stand(a.fa);if(a.su&&SUT())r.su=SUT().stand(a.su);if(a.wl){var ws=WLG()?WLG().stand(a.wl):a.wl;if(ws)r.wl=ws}if(a.na){var ns=NAZ()?NAZ().stand(a.na):a.na;if(ns)r.na=ns}if(a.rz){var rs=RZG()?RZG().stand(a.rz):a.rz;if(rs)r.rz=rs}if(a.hu){var hs=HUH()?HUH().stand(a.hu):a.hu;if(hs)r.hu=hs}if(a.bt)r.bt=BTT()?BTT().stand(a.bt):a.bt;if(a.ce)r.ce=ALB()?ALB().stand(a.ce):a.ce;      /* HU2 */      // T3a
+ sx:a.sx,sy:a.sy,platz:a.platz,versuche:a.versuche|0,hl:a.hl,hf:a.hf|0,ar:AR().stand(a.ar),md:a.md?a.md.slice():null,mdv:a.mdv|0,bh:a.bh?a.bh.slice():null,bhv:a.bhv|0,bhs:a.bhs?1:0,zg:a.zg?a.zg.slice():null,zgv:a.zgv|0,zgs:a.zgs?1:0,lud:a.lud?a.lud.slice():null,ang:a.ang&&ANG()?ANG().stand(a.ang):null,hz:a.hz&&HZ()?HZ().stand(a.hz):null};if(a.fang&&HF())r.fang=HF().stand(a.fang);if(a.wf&&WF())r.wf=WF().stand(a.wf);if(a.bst&&BMS())r.bst=BMS().stand(a.bst);if(a.fa&&FA())r.fa=FA().stand(a.fa);if(a.su&&SUT())r.su=SUT().stand(a.su);if(a.wl){var ws=WLG()?WLG().stand(a.wl):a.wl;if(ws)r.wl=ws}if(a.na){var ns=NAZ()?NAZ().stand(a.na):a.na;if(ns)r.na=ns}if(a.rz){var rs=RZG()?RZG().stand(a.rz):a.rz;if(rs)r.rz=rs}if(a.hu){var hs=HUH()?HUH().stand(a.hu):a.hu;if(hs)r.hu=hs}if(a.bt)r.bt=BTT()?BTT().stand(a.bt):a.bt;if(a.ce)r.ce=ALB()?ALB().stand(a.ce):a.ce;      /* HU2 */      // T3a
 if(a.rue&&RUE())r.rue=RUE().stand(a.rue);if(a.zl&&a.zl.length)r.zl=a.zl.slice();return r}      // N10c2b2c: nur mit Fang
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.orte)||!Array.isArray(d.lot)||!d.per||typeof d.per!=='object')return null;
  var okR=function(r){return r===null||(r&&istG(r.g))};if(!d.lot.every(okR))return null;for(var id in d.per)if(!okR(d.per[id])||d.per[id]===null)return null;
@@ -327,10 +343,10 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.orte)||!Array.isA
   sx:d.sx|0,sy:d.sy|0,platz:!!d.platz,versuche:d.versuche|0,hl:typeof d.hl==='number'&&d.hl===Math.floor(d.hl)&&d.hl>=-1?d.hl:-1,hf:d.hf|0,
   md:Array.isArray(d.md)&&d.md.length===2&&d.md.every(function(v){return v===Math.floor(v)&&v>=0})?d.md.slice():null,mdv:d.mdv|0,
   bh:Array.isArray(d.bh)&&d.bh.length===2&&d.bh.every(function(v){return v===Math.floor(v)&&v>=0})?d.bh.slice():null,bhv:0,bhs:d.bhs===1?1:0,
-  zg:Array.isArray(d.zg)&&d.zg.length===2&&d.zg.every(function(v){return v===Math.floor(v)&&v>=0})?d.zg.slice():null,zgv:0,
+  zg:Array.isArray(d.zg)&&d.zg.length===2&&d.zg.every(function(v){return v===Math.floor(v)&&v>=0})?d.zg.slice():null,zgv:0,zgs:d.zgs===1?1:0,      /* HR0: ohne zgs = Fläche wird einmal gesperrt */
   lud:Array.isArray(d.lud)&&d.lud.length===5&&d.lud.every(function(v){return v===Math.floor(v)&&v>=0&&v<2147483647})&&d.lud[0]<WX&&d.lud[1]<307200&&d.lud[3]<2?d.lud.slice():null}}      // LB7a: ohne lud = Lage wird einmal gesucht      // N10c2b2a: ohne zg = Zwinger entsteht von selbst      // N12f2c: ohne bh = Bauhütte entsteht von selbst      // K0: ohne md = Medicus entsteht von selbst      // G9d3: ohne hl = ab dem nächsten Tag
 
 var GL={unterwegs:unterwegs,KLASSEN:KLASSEN,ludLage:ludLage,ludTor:ludTor,LB7:LB7,MED_MAX:MED_MAX,STAND:STAND,HEIL_MAX:HEIL_MAX,heil:heil,PREIS:PREIS,LOT:LOT,ORTE:ORTE,GLEICH:GLEICH,ARTEN:ARTEN,start:start,schritt:schritt,befehl:befehl,braucht:braucht,meld:meld,daten:daten,
- abdruck:abdruck,stand:stand,rekrut:rekrut,ausStand:ausStand,orteUm:orteUm,istG:istG,MAX_G:MAX_G,zgTor:zgTor,ZG_W:ZG_W,ZG_H:ZG_H,BH_RAUM:BH_RAUM,bhRaum:bhRaum,aus:function(v){if(v!=null)BH_AUS=!!v;return BH_AUS}};
+ abdruck:abdruck,stand:stand,rekrut:rekrut,ausStand:ausStand,orteUm:orteUm,istG:istG,MAX_G:MAX_G,zgTor:zgTor,ZG_W:ZG_W,ZG_H:ZG_H,BH_RAUM:BH_RAUM,bhRaum:bhRaum,ZG_RAUM:ZG_RAUM,zgRaum:zgRaum,hr0Aus:function(v){if(v!=null)HR0_AUS=!!v;return HR0_AUS},aus:function(v){if(v!=null)BH_AUS=!!v;return BH_AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=GL;else root.AT3GLAD=GL;
 })(typeof self!=='undefined'?self:this);

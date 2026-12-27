@@ -97,6 +97,8 @@ var G=[
   achte:'Achte darauf, ob er weit ausholt, der Schlag den anderen zusammendrückt und die Waffe danach zurückprallt. Beim Hammer: beide Hände, erst der Schritt, dann der Schlag.',dann:'Streitkolben mit Rundschild und Hammer mit beiden Händen. Mit „Zoom“ kommst du näher heran.'},
  {id:'schuetzen',titel:'Bogen und Armbrust',schritte:['FS28'],seite:'pruefen/kampf.html',frage:'kampf=schuetzen&fs=1',
   achte:'Achte darauf, ob der Schütze den Pfeil über die Schulter holt, mit dem Rücken zieht und nach dem Schuss kurz nachschaut, und ob der Armbruster mit dem Fuß im Bügel spannt.',dann:'Zwei gegen zwei, Bogen und Armbrust. Mit „Zoom“ kommst du näher heran.'},
+ {id:'werfen',titel:'Werfen: Wurfspeer, Wurfaxt, Netz',schritte:['FS29'],seite:'pruefen/kampf.html',frage:'kampf=werfen&fs=1',
+  achte:'Achte darauf, ob er anläuft, der Arm peitscht und die Hand danach leer ist, ob das Netz über dem Kopf kreist und ob der Gefangene glaubhaft zappelt.',dann:'Drei gegen drei: Wurfspeer, Netz und Wurfaxt. Geworfen wird vor allem am Anfang, danach „Zoom“ für den Gefangenen.'},
  {id:'parade',titel:'Klinge an Klinge und Ausweichen',schritte:['FS30'],seite:'pruefen/kampf.html',frage:'kampf=parade&fs=1',
   achte:'Achte darauf, ob sich die Waffen beim Blocken wirklich berühren, ob das Kräftemessen Gewicht hat und ob sie glaubhaft abtauchen, sich wegdrehen und zurückspringen.',dann:'Langschwert und Speer ohne Schilde, zwei gegen zwei. Mit „Zoom“ kommst du näher heran.'},
  {id:'schilde',titel:'Neue Schilde',schritte:['FS27'],seite:'pruefen/kampf.html',frage:'kampf=schild&fs=1',
