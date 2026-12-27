@@ -240,7 +240,7 @@ const WCM={
  crossbow:{pierce:26,proj:true,parts:[['head',0,3,1.9],['shaft',3,26,1.3],['fletch',26,34,2.4]]},
  throwaxe:{pierce:6,proj:true,parts:[['spike',0,6,2.2],['axe',6,20,3],['shaft',20,52,2.2]]}};
 const PXCM={head:2.4,neck:2.6,chest:2.2,belly:2.2,shoulder:2.4,upperarm:2.8,forearm:3,hand:3.4,thigh:2.4,shin:2.8,foot:3.2};
-const NGK={dagger:1.2,short:1.4,gladius:1.45,long:1.9,greatsword:2.3};/* cm je Bildpunkt der Waffe */
+const NGK={dagger:1.2,short:1.4,gladius:1.45,long:1.9,greatsword:2.3,throwaxe:1.05};/* cm je Bildpunkt der Waffe */
 function throughFx(T,V,k,C){const MK=V.mask,inside=(x,y)=>{x=Math.round(x);y=Math.round(y);return !!MK&&x>=0&&y>=0&&x<FW&&y<FH&&MK[y*FW+x]===1;};
  const vw=V.view,A0=V.A0||(V.A0={x:V.A.x,y:V.A.y});let u=vw==='head'?{x:1,y:-.1}:vw==='neck'?{x:1,y:.03}:['chest','belly'].includes(vw)?{x:1,y:.18}:Math.abs(V.dir.y)>.35?{x:1,y:.15}:{x:-V.dir.y,y:V.dir.x};if(u.x<0)u={x:-u.x,y:-u.y};const ul=Math.hypot(u.x,u.y);u={x:u.x/ul,y:u.y/ul};if(V.U)u=V.U;let nx=-u.y,ny=u.x;
  const tubeV=['upperarm','forearm','thigh','shin'].includes(vw)&&V.P?.length>1,front=['chest','belly','head','hand','foot','shoulder'].includes(vw)||tubeV;
@@ -271,7 +271,7 @@ function throughFx(T,V,k,C){const MK=V.mask,inside=(x,y)=>{x=Math.round(x);y=Mat
  const tx=E.x+u.x*tipD,ty=E.y+u.y*tipD,bloodTo=Math.max(0,Math.min(tipD,pen)),wet=k>=0;
  const dot=(x,y,c,along)=>{if(!hidden(x,y,along))T.r(x,y,1,1,c);};
  const total=Math.min(Math.max(...W.parts.map(p=>p[2]))*S,260);
- const NG=!W.proj&&C.stueck&&M.modellBild?.(C.stueck)&&window.AT3ARSENALBILD?.raster(C.stueck,{x:tx,y:ty,ang:Math.atan2(u.y,u.x),k:S*(NGK[wid]||1.5),durch:Math.max(0,tipD),schaft:W.pierce===Infinity||wid==='trident'||wid==='halberd'?260:0,blut:k>.16?.8:0},(x,y,c,h)=>dot(x,y,c,tipD-h));/* NG2: Arsenal-Stück */
+ const NG=(!W.proj||wid==='throwaxe')&&C.stueck&&M.modellBild?.(C.stueck)&&window.AT3ARSENALBILD?.raster(C.stueck,{x:tx,y:ty,ang:Math.atan2(u.y,u.x),k:S*(NGK[wid]||1.5),durch:Math.max(0,tipD),schaft:W.pierce===Infinity||wid==='trident'||wid==='halberd'?260:0,blut:k>.16?.8:0},(x,y,c,h)=>dot(x,y,c,tipD-h));/* NG2: Arsenal-Stück */
  for(let d=NG?total:0;d<total;d+=.7){const cm=d/S,part=W.parts.find(p=>cm>=p[1]&&cm<p[2]);if(!part)break;const [kind,from,to,wcm0]=part,wcm=kind==='bar'||kind==='guard'?wcm0*.8:wcm0*.62,x=tx-u.x*d,y=ty-u.y*d,along=tipD-d;let half=wcm*S/2,c=look.metal,ce=look.edge;
   if(kind==='head'){const f=(cm-from)/(to-from);half=Math.max(.6,(f<.65?f/.65:1-(f-.65)/.35*.55)*wcm*S/2);}
   else if(kind==='blade'&&cm<6)half=Math.max(.5,cm/6*wcm*S/2);
@@ -459,6 +459,7 @@ function viewOptions(kind,part,k,o){const v={face:{mood:k<0?'calm':'pain',t:k}},
 // ---------- Waffe im Anflug (vor dem Treffer) und im Kontakt ----------
 function weaponFx(q,T,V,cls,wid,t,kind,stueck){const k=t-HIT,A=V.A;if(cls==='none')return;
  if(cls==='throwaxe'){/* Wurfaxt: fliegt sich drehend herein und bleibt mit dem Blatt in der Wunde stecken, Stiel ragt heraus */
+  if(stueck&&M.modellBild?.(stueck)&&window.AT3ARSENALBILD?.wurf?.(T,V,stueck,k))return;/* Arsenal-Stück: Ring, Stern oder Wurfmesser statt der gemalten Axt */
   const fly=k<0?cl(-k/.22,0,1):0,rot=k<0?-0.7-fly*9:-0.7+Math.sin(k*30)*Math.exp(-k*6)*.18,cx=A.x-fly*110,cy=A.y-fly*70,co=Math.cos(rot),si=Math.sin(rot),P=(u,v)=>({x:cx+co*u-si*v,y:cy+si*u+co*v});
   for(let u=4;u<40;u++){const p=P(-u,0);T.r(p.x-1.5,p.y-1.5,3.5,3.5,u%6<1?'#4a3220':'#6e5230');}const e=P(-40,0);T.r(e.x-2,e.y-2,4,4,'#3a2a1c');
   for(let u=-3;u<=5;u++)for(let v=-7;v<=7;v++){if(k>=0&&u<1)continue;/* Blatt steckt im Körper */const w=Math.abs(v)<=4+u*.6;if(!w)continue;const p=P(u,v);T.r(p.x,p.y,1.4,1.4,u>3?'#eef2e2':Math.abs(v)>5?'#dfe4d2':'#8f9a95');}

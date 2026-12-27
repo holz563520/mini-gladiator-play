@@ -69,6 +69,10 @@ function treffer(q,T,V,cls,it,k){var A=V.A,d=modellBild(it),def=it.def,x,y,co,si
  if(k<(ax?.2:.12)){var bi=ax&&k>=0?Math.min(4,k*60):0;x=A.x+ux*sw;y=A.y+uy*sw;raster(it,{x:x,y:y+bi*.6,ang:-2.2+Math.PI,k:ax?2:1.4,an:schneide(d,def),schaft:ax?130:0,blut:k>=0?.6:0},put)}
  if(k>=0&&k<.16){q.globalAlpha=1-k/.16;T.line(A.x-ux*30,A.y-uy*30,A.x+ux*30,A.y+uy*30,'#fffbe8',2)}
  return true}
-var B={neu:neu,eintrag:eintrag,hole:hole,lade:lade,modellBild:modellBild,raster:raster,faust:faust,treffer:treffer,frisch:frisch,get aus(){return AUS},stand:function(){return{da:Object.keys(DA),laeuft:Object.keys(LAUF),fehlt:Object.keys(FEHL)}}};
+// Wurfwaffe: fliegt um ihre Mitte wirbelnd herein (Bahn und Zeit wie die Grundwaffe) und bleibt mit der Spitze in der Wunde stecken, am Rand der Wunde blutig
+function wurf(T,V,it,k){var A=V.A,d=modellBild(it);if(!d)return false;var kk=1.3,tief=8,fl=k<0?Math.min(1,-k/.22):0,w=.55,ang=k<0?w-fl*9:w+Math.sin(k*30)*Math.exp(-k*6)*.14,m=d.spitze*.42,l=(d.spitze-m)*kk-tief,o={ang:ang,k:kk,blut:k>=0?.7:0};
+ if(k<0){o.an=[m,0];o.x=A.x-Math.cos(w)*l-fl*110;o.y=A.y-Math.sin(w)*l-fl*70}else{o.x=A.x+Math.cos(ang)*tief;o.y=A.y+Math.sin(ang)*tief}
+ return raster(it,o,function(x,y,c,h){if(k<0||h>=tief)T.r(x,y,1,1,k>=0&&h<tief+1.4?'#6a1610':c)})}
+var B={neu:neu,eintrag:eintrag,hole:hole,lade:lade,modellBild:modellBild,raster:raster,faust:faust,treffer:treffer,wurf:wurf,frisch:frisch,get aus(){return AUS},stand:function(){return{da:Object.keys(DA),laeuft:Object.keys(LAUF),fehlt:Object.keys(FEHL)}}};
 G.AT3ARSENALBILD=B;if(G.MG)G.MG.modellBild=modellBild;
 })(typeof window!=='undefined'?window:self);
