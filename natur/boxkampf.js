@@ -5,9 +5,9 @@
 // Abwehr: Block → Deckung aus FS9 · duck → ducken oder unten durch · slip → zurücklehnen oder ducken · Rückwärtssprung → Rückschritt. K.O.: fällt mit Schwerkraft (FS11, FS12), hier auch ohne ?fs=1 geladen.
 // Die Kämpfer hängen an keiner Rechnung von 1.0 mehr: fixedStep stellt nur, was box-engine.js vorgibt. Sie boxen mit Kopien, gebucht wird hier nichts. Preisgeld, Lernen und Verletzungen schreibt weiter box-game.js (Anschluss: FS44).
 // Auftrag {id, modus:'box', seed, stufe 1 bis 15, own: Gladiator, gegner: Gladiator oder nichts (dann BX.makeOpponent), platz:{box:1}, wieder?}. Zurück: {auftrag, box:1, ergebnis: f.result der Engine, seed}.
-// Für FS43: AT3BOXKAMPF.stand() (Uhr, Ablauf, Männer), ablauf(...).ev, VOR (Sekunden vor dem Gong). Notausschalter ?fs42=0, ?fs41=0 oder ?fs=0: derselbe Kampf mit dem Bild aus 1.0 (box-art.js). Zahlen sind Vorschläge (Regel 11). Prüfen: tools/fs-boxkampf.cjs, tests/fs42.cjs.
+// FS43 (natur/boxszenen.js, ohne ?fs=1, aus mit ?fs43=0): Einmarsch, Ringrichter, Ecken, Seile, Anzählen und Armheben hängen an den mit FS43 beschrifteten Stellen; ohne die Datei läuft alles wie in FS42. AT3BOXKAMPF.stand() (Uhr, Ablauf, Männer), ablauf(...).ev, VOR (Sekunden vor dem Gong). Notausschalter ?fs42=0, ?fs41=0 oder ?fs=0: derselbe Kampf mit dem Bild aus 1.0 (box-art.js). Zahlen sind Vorschläge (Regel 11). Prüfen: tools/fs-boxkampf.cjs, tests/fs42.cjs.
 (function(G){'use strict';
-var D=G.document,A={},X=null,TX={},DT=1/60,MASSSTAB=.54/* Engine-Punkt in Feldpunkten */,VOR=1.5,NACH=3.4;
+var D=G.document,A={},X=null,SZ=null/* FS43 */,TX={},DT=1/60,MASSSTAB=.54/* Engine-Punkt in Feldpunkten */,VOR=1.5,NACH=3.4;
 function kl(x,a,b){return x<a?a:x>b?b:x}
 function wurf(s,n){var x=Math.sin(s*12.9898+n*78.233)*43758.5453;return x-Math.floor(x)}      // eigener Darstellungszufall
 function kopie(o){return JSON.parse(JSON.stringify(o))}
@@ -36,10 +36,11 @@ A.ablauf=function(BX,gA,gB,seed){var f=BX.createFight(gA,gB,seed),x=[[f.b[0].x],
  var W=[];for(i=-7;i<=7;i++)W.push(Math.exp(-i*i/18));x=x.map(function(L){return L.map(function(_,j){var a=0,b=0;for(var k=-7;k<=7;k++){var q=L[kl(j+k,0,L.length-1)];a+=q*W[k+7];b+=W[k+7]}return a/b})});
  return{f:f,n:n,x:x,z:z,schlaege:S,ev:ev,ende:n*DT,ko:(ev.filter(function(e){return e.type==='down'})[0]||{}).t}};
 
-// ══════ Wo stehen sie im Feld? ══════ Im Kampf der Engine gibt es nur eine Linie. Im Bild wandert sie langsam durch den Ring, wer weiter hinten steht, bleibt es (sonst wechselten dauernd die Ebenen)
+// ══════ Wo stehen sie im Feld? ══════ Im Kampf der Engine gibt es nur eine Linie. Im Bild wandert sie langsam durch den Ring, wer weiter hinten steht, bleibt es (sonst wechselten dauernd die Ebenen). T.seil (FS43): schwere Treffer landen in den Seilen
 A.ort=function(T,seed,i,t){var u=kl(t,0,T.ko!=null?T.ko+.25:T.ende),j=kl(u/DT,0,T.n),k=Math.floor(j),q=j-k,von=function(L){return L[k]+(L[Math.min(T.n,k+1)]-L[k])*q},x=von(T.x[i]),y=von(T.x[1-i]),s=wurf(seed%9973,3)<.5?-1:1,p=wurf(seed%9973,4)*6.283,w=s*(.15+.09*Math.sin(u*.41+p)),g=Math.min(1,u/3),dx=(34*Math.sin(u*.23+p)-34*Math.sin(p))*g;
  dx=kl(dx,-138-Math.min(x,y)*MASSSTAB,138-Math.max(x,y)*MASSSTAB);/* nie bis in die Seile an den Seiten, das macht FS43 */
- return{x:1040+dx+x*MASSSTAB*Math.cos(w),y:776+(34*Math.sin(u*.31+p*2)-14*Math.sin(p*2))*g+x*MASSSTAB*Math.sin(w)}};
+ var y0=776+(34*Math.sin(u*.31+p*2)-14*Math.sin(p*2))*g;if(T.seil){y0+=10;var z=i?[y,x]:[x,y];dx=SZ.seil(T.seil,u,dx,function(n){return z[n]*MASSSTAB*Math.cos(w)},function(n){return y0+z[n]*MASSSTAB*Math.sin(w)})}/* FS43 */
+ return{x:1040+dx+x*MASSSTAB*Math.cos(w),y:y0+x*MASSSTAB*Math.sin(w)}};
 
 // ══════ Lederriemen ══════ Gerufen aus arena.js (FS42), gleich nach der Hand, auf derselben Ebene. R, L = Rechteck und Linie von arena.js, e Ellbogen, h Hand, fern = hintere Hand
 var LEDER=['#4a2c18','#8a5a34','#b5814f'],FERN=['#38210f','#6a4427','#7f5937'];
@@ -54,17 +55,18 @@ function riemen(R,L,e,h,fern){var F=fern?FERN:LEDER,dx=h.x-e.x,dy=h.y-e.y,d=Math
 var R112=function(){return G.MG.combatStepRate||1.12};
 function ohneZusatz(f){var M=G.MG,L=['gait','blockContact','hitContact'].map(function(k){return M[k]}),w=L.map(function(o){return o&&o.active});L.forEach(function(o){if(o)o.active=false});var r=M.s.rng;try{return f()}finally{L.forEach(function(o,i){if(o)o.active=w[i]});M.s.rng=r}}
 function dauer(a,art){try{return G.MG.meleeTiming(a.g,G.MG.weapon(a),art).swing}catch(e){return .3}}
-function schritt(dt){var M=G.MG,b=X.b,T=X.T,N=M.natur,t,i;if(X.halt)return;X.uhr+=dt;b.time+=dt;t=X.t=X.uhr-VOR;if(M.groundPools)M.groundPools(dt);
+function schritt(dt){var M=G.MG,b=X.b,T=X.T,N=M.natur,t,i;if(X.halt)return;X.uhr+=dt;b.time+=dt;t=X.t=Math.round((X.uhr-X.vor)*6000)/6000/* FS43: gerundet, damit der Kampf mit längerem Einmarsch auf denselben Rechenschritten liegt */;if(M.groundPools)M.groundPools(dt);
  if(!X.gong&&t>=0){X.gong=1;N.ring.gong(1.2);ton('bell',1)}
- for(i=0;i<2;i++){var a=b.actors[i],g=b.actors[1-i],o=A.ort(T,X.seed,i,t);M.combatResponses.tick(a,dt);a.x=o.x;a.y=o.y;a.moveSpeed=0;/* die kleinen Schritte setzt der Bewegungskern selbst */a.hit=Math.max(0,(a.hit||0)-dt);a.facePain=Math.max(0,(a.facePain||0)-dt)}
- for(i=0;i<2;i++){a=b.actors[i];g=b.actors[1-i];if(a.down)continue;a.a=Math.atan2(g.y-a.y,g.x-a.x);a.target=g.id;
+ for(i=0;i<2;i++){var a=b.actors[i],g=b.actors[1-i],o=A.ort(T,X.seed,i,t);if(SZ)o=SZ.ort(i,t,o);M.combatResponses.tick(a,dt);a.x=o.x;a.y=o.y;a.moveSpeed=0;/* die kleinen Schritte setzt der Bewegungskern selbst */a.hit=Math.max(0,(a.hit||0)-dt);a.facePain=Math.max(0,(a.facePain||0)-dt)}
+ if(SZ)SZ.schritt(dt);/* FS43 */
+ for(i=0;i<2;i++){a=b.actors[i];g=b.actors[1-i];if(a.down||a.state==='rising'&&a.fallTimer>0/* FS43: Aufstehversuch */)continue;a.a=Math.atan2(g.y-a.y,g.x-a.x);if(SZ){var wi=SZ.winkel(i);if(wi!=null)a.a=wi}a.target=g.id;
   var z=T.z[kl(Math.floor(t/DT),0,T.n-1)];if(t>=0)a.energy=z[i*3+1]*100;var st=t>=0&&t<T.ende?z[i*3+2]:0;a.stagger=st>.03?st*R112():0;a.state=X.jubelt===i?'celebrate':a.stagger>0?'stagger':'guard';
   schlagen(a,g,i,t,dt)}
- while(X.ev<T.ev.length&&T.ev[X.ev].t<=t+1e-6){var e=T.ev[X.ev++];if(e.type==='down')X.faellt={e:e,t:e.t+.034};ereignis(e)}
+ while(X.ev<T.ev.length&&(SZ&&T.ko!=null&&T.ev[X.ev].type==='end'?SZ.plan().aus/* FS43: erst wird ausgezählt */:T.ev[X.ev].t)<=t+1e-6){var e=T.ev[X.ev++];if(SZ)SZ.ereignis(e);if(e.type==='down')X.faellt={e:e,t:e.t+.034};ereignis(e)}
  if(X.faellt&&t>=X.faellt.t){umfallen(X.faellt.e);X.faellt=null}/* zwei Bilder später, damit man die Faust noch ankommen sieht */
  if(T.ko!=null)M.battleTempo=t>T.ko&&t<T.ko+.6?.45:1;/* dieselbe Zeitlupe wie im Boxkampf aus 1.0 */
- if(X.jubelt==null&&T.f.result.winner>=0&&t>(T.ko!=null?T.ko+1.7:T.ende+.35)){X.jubelt=T.f.result.winner;var w=b.actors[X.jubelt];w.wind=w.swing=0;w.pendingStrike=null;w.stagger=0}
- if(t>T.ende+(T.ko!=null?1.4:NACH)&&!(X.jubelt!=null&&M.natur.jubel&&M.natur.jubel.haelt())/* JB1: erst zu Ende jubeln */)tafel()}
+ if(X.jubelt==null&&T.f.result.winner>=0&&t>(SZ?SZ.plan().jubel:T.ko!=null?T.ko+1.7:T.ende+.35)){X.jubelt=T.f.result.winner;var w=b.actors[X.jubelt];w.wind=w.swing=0;w.pendingStrike=null;w.stagger=0}
+ if(t>(SZ?SZ.plan().tafel:T.ende+(T.ko!=null?1.4:NACH))&&!(X.jubelt!=null&&M.natur.jubel&&M.natur.jubel.haelt())/* JB1: erst zu Ende jubeln */)tafel()}
 function schlagen(a,g,i,t,dt){var L=X.L[i],s=L[X.nr[i]],R=R112(),C=G.MG.combatResponses,N=G.MG.natur;
  if(a.swing>0&&!a.pendingStrike)a.swing=Math.max(0,a.swing-dt*R);
  while(s&&(s.t!=null?t>=s.t:t>=s.ab)){// der Treffer selbst: Zeitpunkt und Ergebnis der Engine
@@ -88,7 +90,7 @@ function ereignis(e){var M=G.MG,b=X.b,a=b.actors[e.who],W=T1();
  else if(e.type==='hit'){var g=b.actors[1-e.who];if(e.power>7||e.crit){M.crowdEvent('hit',{team:e.who});if(M.s.options.shake)M.shake=Math.min(2.2,e.power*.18)}if(e.crit)tropfen(g,5,'#8f2f26',70)}
  else if(e.type==='Platzwunde'||e.type==='Schädelbruch'||e.type==='Nasenbruch'){/* Verletzungen kommen als eigene Ereignisse mit ihrem Namen als Art */a.bloodMarks=Object.assign({},a.bloodMarks,{head:1});tropfen(a,8,'#8f2f26',80)}
  else if(e.type==='nose')a.g.nose={type:e.form,dir:e.dir,k:e.k,bend:e.bend};
- else if(e.type==='tooth'){a.g.teeth=a.g.teeth||{missing:[],gold:[]};a.g.teeth.missing=(a.g.teeth.missing||[]).concat(e.tooth);tropfen(a,2,'#efe6cf',95)}
+ else if(e.type==='tooth'){a.g.teeth=a.g.teeth||{missing:[],gold:[]};a.g.teeth.missing=(a.g.teeth.missing||[]).concat(e.tooth);if(SZ)tropfen(a,3,'#8f2f26',90);else tropfen(a,2,'#efe6cf',95)}
  else if(e.type==='down')M.crowdEvent('kill',{team:1-e.who});
  else if(e.type==='end'){M.natur.ring.gong(1.4);if(X.T.ko==null)M.crowdEvent('kill',{team:e.winner})}
  if(W)try{G.BXS.event(e,X.T.f)}catch(q){}}
@@ -105,7 +107,7 @@ function tonAn(){if(!X||!X.ton||!G.BXS)return;try{if(G.BXS.unlock())G.BXS.enable
 // ══════ Kamera ══════ erst der ganze Ring, dann beide aus der Nähe, beim Niederschlag auf den Liegenden
 function kamera(b,w,h,W,H){var A0=b.actors[0],B0=b.actors[1],N=G.MG.natur.kern,vx=function(a){var q=N.von(a);return q&&q.vx||0},mx=(A0.x+B0.x+vx(A0)+vx(B0))/2,my=(A0.y+B0.y)/2,ab=Math.abs(A0.x-B0.x),hoch=h>w*1.15,feld=X.t<-.35||X.t==null?hoch?430:470:kl(ab+(hoch?150:165),205,300),K=X.kam,ko=X.T.ko!=null&&X.t>X.T.ko,l=ko&&b.actors.filter(function(a){return a.down})[0];
  if(l){mx=(l.x*1.2+(l===A0?B0:A0).x*.8)/2;my=l.y;feld=X.jubelt!=null?G.MG.natur.jubel?kl(Math.abs(A0.x+vx(A0)-B0.x-vx(B0))+130,230,320)/* JB7: lehnt er an den Seilen, bleiben beide im Bild */:300:235;if(X.jubelt!=null&&G.MG.natur.jubel)mx=(A0.x+vx(A0)+B0.x+vx(B0))/2/* JB1 */}if(X.feld)feld=X.feld;
- var zy=my-(feld>400?-4:34);if(!K)K=X.kam={x:mx,y:zy,feld:feld,t:performance.now()};var jetzt=performance.now(),d=kl((jetzt-K.t)/1000,0,.1),e=1-Math.exp(-2.6*d),e2=1-Math.exp(-1.7*d);K.t=jetzt;K.x+=(mx-K.x)*e;K.y+=(zy-K.y)*e;K.feld+=(feld-K.feld)*e2;
+ var zy=my-(feld>400?-4:34),sk=SZ&&!X.feld&&SZ.kamera(hoch);if(sk){mx=sk.x;zy=sk.y;feld=sk.feld}/* FS43 */if(!K)K=X.kam={x:mx,y:zy,feld:feld,t:performance.now()};var jetzt=performance.now(),d=kl((jetzt-K.t)/1000,0,.1),e=1-Math.exp(-2.6*d),e2=1-Math.exp(-1.7*d);K.t=jetzt;K.x+=(mx-K.x)*e;K.y+=(zy-K.y)*e;K.feld+=(feld-K.feld)*e2;
  return{zoom:Math.min(w,h)/K.feld/Math.min(w/W,h/H),x:K.x,y:K.y}}
 
 // ══════ Tafel und Knöpfe ══════
@@ -136,29 +138,30 @@ function anschluss(){var M=G.MG,N=M.natur,b=X.b,mein=function(){return X&&M.s.ba
  ['speakLine','scream'].forEach(function(k){var s=M[k];if(typeof s==='function')M[k]=function(){return mein()?undefined:s.apply(this,arguments)}});M.modIntro=function(){return false};
  M.battleCamera=kamera;
  // Ringe am Boden bleiben (wer ist blau, wer rot), dazu was im Sand liegt und was gerade fliegt
- var u0=M.battleUnderlay,o0=M.battleOverlay;M.battleUnderlay=function(c,q){var r=u0&&u0.apply(this,arguments);if(mein()){var n=X.bild==null?0:kl(X.uhr-X.bild,0,.05);X.bild=X.uhr;X.dt=n;X.unten=1;spritzer(c,n)}return r};
- M.battleOverlay=function(c){var r=o0&&o0.apply(this,arguments);if(mein()){X.unten=0;spritzer(c,0)}return r};
+ var u0=M.battleUnderlay,o0=M.battleOverlay;M.battleUnderlay=function(c,q){var r=u0&&u0.call(this,c,SZ&&mein()?Object.assign(Object.create(q),{actors:q.actors.slice(0,2)})/* FS43: kein Ring um die Helfer */:q);if(mein()){var n=X.bild==null?0:kl(X.uhr-X.bild,0,.05);X.bild=X.uhr;X.dt=n;X.unten=1;spritzer(c,n);if(SZ)SZ.unten(c)}return r};
+ M.battleOverlay=function(c){var r=o0&&o0.apply(this,arguments);if(mein()){X.unten=0;spritzer(c,0);if(SZ)SZ.oben(c)}return r};
  // Welche Hand schlägt, sagt die Engine. Zwei hintere Fäuste zugleich gehen nicht (FS6)
  var F=N.faust,g0=F.gesund;F.gesund=function(z,hand){var h=X&&X.hand.get(z.a);if(h){hand=h;if(h==='l'&&F.kreuzt(z))hand='r'}return g0?g0(z,hand):hand};
  var z0=N.abwehr.ziel;N.abwehr.ziel=function(v,a,s,g){var q=X&&X.ziel.get(a);return q?{x:q.x,y:q.y,dick:q.dick}:z0(v,a,s,g)};
  N.kern.ohne('faust-klammern')/* die Engine kennt kein Klammern. Hugging is extra */}
 
 function lade(src,K){return K.hole(src)}
-function dateien(K){var N=G.MG.natur||{},L=[];if(!N.ring)L.push('../natur/ring');if(!aus('fs11')&&!N.schwerkraft)L.push('../natur/schwerkraft');if(!aus('fs11')&&!aus('fs12')&&!N.fallen)L.push('../natur/fallen');return L.reduce(function(p,n){return p.then(function(){return lade(n,K)})},Promise.resolve())}
+function dateien(K){var N=G.MG.natur||{},L=[];if(!N.ring)L.push('../natur/ring');if(!aus('fs11')&&!N.schwerkraft)L.push('../natur/schwerkraft');if(!aus('fs11')&&!aus('fs12')&&!N.fallen)L.push('../natur/fallen');if(!aus('fs43')){/* FS43: der Aufstehversuch beim Anzählen braucht Liegen und Aufstehen (FS13, FS14) */if(!aus('fs11')&&!aus('fs12')&&!aus('fs13')){if(!N.liegen)L.push('../natur/liegen');if(!aus('fs14')&&!N.aufstehen)L.push('../natur/aufstehen')}if(!N.boxszenen)L.push('../natur/boxszenen')}return L.reduce(function(p,n){return p.then(function(){return lade(n,K)})},Promise.resolve())}
 // Eigene Boxwerte ergänzen wie prep() in box-game.js, aber mit festem Zufall und nur an der Kopie
 function bereite(BX,g,seed){var s=g.stats||{};g.moves=g.moves||{};if(!g.boxing||!g.teeth||g.moves.backstep==null)BX.ensureBoxing(g,Math.max(12,.6*((s.strength||20)+(s.dexterity||20)+(s.reflex||20))/3),BX.rng(seed^0x5bd1));return g}
 function nackt(g){g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};g.equipment={weapon:null,secondary:null,shield:null,armor:{}};return g}
 A.start=function(a,K){var M=G.MG,St=M.s,BX=G.BX,seed=(a.seed>>>0)||1,own=nackt(bereite(BX,kopie(a.own),seed)),geg;own.enemy=false;
  var neu=!aus('fs')&&!aus('fs41')&&!aus('fs42');
- return fetch('sprache/boxkampf-en.json?v='+K.v).then(function(r){return r.json()}).then(function(t){TX=t;var em=D.querySelector('#kfBoot em');if(em)em.textContent=TX.laedt;return neu?dateien(K):0}).then(function(){
+ return fetch('sprache/boxkampf-en.json?v='+K.v).then(function(r){return r.json()}).then(function(t){TX=t;var em=D.querySelector('#kfBoot em');if(em)em.textContent=TX.laedt;return neu?dateien(K).then(function(){SZ=!aus('fs43')&&G.MG.natur.boxszenen||null;return SZ?SZ.lade(function(n){return fetch(n+'?v='+K.v)}):0}):0}).then(function(){
   St.rng=seed;geg=a.gegner?bereite(BX,kopie(a.gegner),seed+1):BX.makeOpponent(own,a.stufe||8,seed,function(){return M.makeGladiator(0,true)});nackt(geg);geg.enemy=true;
-  var T=A.ablauf(BX,kopie(own),kopie(geg),seed);X={a:a,K:K,seed:seed,T:T,namen:[own.name,geg.name],uhr:0,t:-VOR,ev:0,nr:[0,0],L:[0,1].map(function(i){return T.schlaege.filter(function(s){return s.wer===i})}),hand:new WeakMap(),ziel:new Map(),spritzer:[],ton:St.options.sound!==false&&!St.options.mute};
+  var T=A.ablauf(BX,kopie(own),kopie(geg),seed);X={a:a,K:K,seed:seed,T:T,namen:[own.name,geg.name],uhr:0,vor:SZ?SZ.VOR:VOR,t:-(SZ?SZ.VOR:VOR),ev:0,nr:[0,0],L:[0,1].map(function(i){return T.schlaege.filter(function(s){return s.wer===i})}),hand:new WeakMap(),ziel:new Map(),spritzer:[],ton:St.options.sound!==false&&!St.options.mute};
   St.battle=null;St.roster=[];try{M.ui.click('nav:home')}catch(e){console.warn(e)}M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;[].concat(M.fx||[],M.shots||[]).forEach(function(p){p.active=false});
   Object.assign(St.options,{closeups:'off',speed:1});var st=D.createElement('style');st.textContent=CSS;D.head.appendChild(st);D.addEventListener('pointerdown',tonAn,true);
   return neu&&M.natur&&M.natur.faust&&M.natur.abwehr&&M.natur.eb?M.natur.ring.starte({seed:seed,basis:'.',v:'?v='+K.v}):null}).then(function(r){
-  if(!r)return altesBild(own,geg,K);
+  if(!r){SZ=null;return altesBild(own,geg,K)}
+  if(SZ)X.T.seil=SZ.seile(X.T);
   var b=G.AN.build({title:'Boxing',blue:[{kind:'human',key:'b0',row:'front',g:own}],red:[{kind:'human',key:'r0',row:'front',g:geg}]});b.league=0;b.lesson=true;b.obstacles=[];b.leaders=null;b.lead=null;X.b=b;
-  b.actors.sort(function(p,q){return p.team-q.team});b.actors.forEach(function(q,i){var o=A.ort(X.T,seed,i,0);q.x=o.x;q.y=o.y;q.riemen=1;q.state='guard';q.wind=q.swing=0;q.pendingStrike=null;q.warCry=0;q.a=i?Math.PI:0});
+  b.actors.sort(function(p,q){return p.team-q.team});b.actors.forEach(function(q,i){var o=A.ort(X.T,seed,i,0);q.x=o.x;q.y=o.y;q.riemen=1;q.state='guard';q.wind=q.swing=0;q.pendingStrike=null;q.warCry=0;q.a=i?Math.PI:0});if(SZ)SZ.start(X,b,function(i,t){return A.ort(X.T,seed,i,t)});/* FS43 */
   M.battleTempo=1;M.natur.box={riemen:riemen};anschluss();D.body.classList.add('at3-box');St.battle=b;var boot=D.getElementById('kfBoot');if(boot)boot.remove();M.ui.render();leiste();tonAn();K.melde({art:'laeuft'})})};
 // Notausschalter: derselbe Kampf mit dem Bild aus 1.0
 function altesBild(own,geg,K){var v=D.createElement('div');v.id='bkAlt';v.innerHTML='<canvas width="1280" height="720"></canvas>';D.body.appendChild(v);var boot=D.getElementById('kfBoot');if(boot)boot.remove();var f=G.BX.createFight(kopie(own),kopie(geg),X.seed),s=new G.BXA.Scene(v.firstChild),alt=performance.now(),rest=0;X.alt=f;s.setFight(f,X.namen);s.intro=null;s.showBars=false;leiste();tonAn();K.melde({art:'laeuft'});

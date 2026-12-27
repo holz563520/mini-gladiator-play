@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../pruefen/schutz.js?v=ec5880b9"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: The Ten-Day Drill</title>
+<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../pruefen/schutz.js?v=9cea5283"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: The Ten-Day Drill</title>
 <!-- WAS DIE DATEI TUT: KO1 (KOMITEE_FAHRPLAN.md): Prüfseite für das Musterstück des Komitees: Quintus Synergus hält The Ten-Day Drill ganz vor (Kurzfassung, Balken, Verlauf, drei Wege), danach hängt der Zettel mit Fäden an The Big Board und lässt sich öffnen. Beispieldaten genau im Format der Schnittstelle. Dazu alle Folgen und Marotten von Quintus und der Maßstab neben Silvius. Nicht im Spiel verlinkt, wartet auf Freigabe. -->
-<link rel="stylesheet" href="komitee.css?v=ec5880b9">
+<link rel="stylesheet" href="komitee.css?v=9cea5283">
 <style>
 @font-face{font-family:"AT3 Text";src:url(../fonts/at3-text-vt323.woff)}
 html,body{height:100%}body{margin:0;background:#2b2118;color:#f0dfb4;font:19px/1.25 "AT3 Text",monospace;-webkit-font-smoothing:none}main{max-width:1100px;margin:0 auto;padding:14px 10px 60px}
@@ -20,7 +20,7 @@ h1{font-size:30px;margin:0;color:#f0c46a}h2{font-size:24px;margin:26px 0 6px;col
 <h2>Quintus Synergus: Folgen und Marotten</h2><div class="klein" id="folgen"></div>
 <h2>Neben Silvius, derselbe Maßstab</h2><canvas id="neben" width="560" height="170"></canvas>
 </main><div id="handy"><div id="rahmen"></div><div id="spaeter"></div></div>
-<script src="tafel.js?v=ec5880b9"></script><script src="buehne.js?v=ec5880b9"></script><script src="wand.js?v=ec5880b9"></script>
+<script src="tafel.js?v=9cea5283"></script><script src="buehne.js?v=9cea5283"></script><script src="wand.js?v=9cea5283"></script>
 <script>
 (function(){'use strict';var Q=new URLSearchParams(location.search),$=function(i){return document.getElementById(i)},rahmen=$('rahmen'),handy=$('handy');if(Q.get('nur'))document.body.className='nur';
 // ══════ Texte der Phase (später sprache/komitee-manager-en.json) ══════
@@ -51,7 +51,7 @@ var STAND={0:{teil:0,schritt:['ma.drill.s.start',{}],spieler:null,faeden:FAEDEN,
 function ziel(weg,tag){var w=VORTRAG.wege.filter(function(e){return e.id===weg})[0]||VORTRAG.wege[0];return{id:'z-drill',phase:'MA',figur:'synergus',weg:w.id,name:w.name,start:38,tage:w.tage,verzicht:w.verzicht,lauf:{k:'st.block',ehr:'b',p:tag?[[38,33],[39,33.1],[40,33.4],[41,33.5],[42,33.8],[43,34],[44,34.2]]:[[38,33]],s:tag?[[44,34.2],[48,35.2]]:null}}}
 // ══════ Figuren laden ══════
 var FIG={},BEFEHLE=[];window.KO_PROBE={befehle:BEFEHLE,fertig:false,buehne:null,wand:null,t0:0,sekunden:0};
-function lade(k,pfad){return fetch(pfad+'.json?v=ec5880b9').then(function(r){return r.json()}).then(function(j){return new Promise(function(ok){var i=new Image();i.onload=function(){FIG[k]={j:j,img:i,bild:pfad+'.png?v=ec5880b9',daten:j};ok()};i.onerror=function(){ok()};i.src=pfad+'.png?v=ec5880b9'})}).catch(function(){})}
+function lade(k,pfad){return fetch(pfad+'.json?v=9cea5283').then(function(r){return r.json()}).then(function(j){return new Promise(function(ok){var i=new Image();i.onload=function(){FIG[k]={j:j,img:i,bild:pfad+'.png?v=9cea5283',daten:j};ok()};i.onerror=function(){ok()};i.src=pfad+'.png?v=9cea5283'})}).catch(function(){})}
 var still=!!Q.get('still'),weg='shields';
 function zu(){handy.className='';rahmen.textContent='';KO_PROBE.buehne=KO_PROBE.wand=null}
 function vortrag(seite,nachher){handy.className='an';KO_PROBE.wand=null;KO_PROBE.buehne=L4KOBUEHNE.oeffne(rahmen,{vortrag:VORTRAG,id:'MA:drill',figur:'synergus',figuren:FIG,t:t,seite:seite||0,sofort:still,

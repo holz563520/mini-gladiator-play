@@ -45,7 +45,7 @@ function tanz(id,q){q.dauer=q.an+q.takte*q.bt+q.ende;const u=()=>JETZT?tapsig(st
  for(const k of['wende','miene','schatten']){const f=J[k];J[k]=a=>{const S=J.von(a);JETZT=S&&S.q.tanz?{S,a}:null;try{return f(a)}finally{JETZT=null}}}}
 // Freie Strecke am Boden: wie weit kann a aus seinem Tanzplatz in Richtung ri gehen, ohne an jemanden oder an den Rand zu stoßen?
 const mitte=S=>[S.v0[0]+S.dx,S.v0[1]+S.dy];
-function frei(a,S,ri,max){const b=M.s.battle,c=mitte(S),x=a.x+c[0],y=a.y+c[1],ring=b.actors.length===2&&b.actors[0].riemen,l=ring?895:50,r=ring?1185:(b.width||1040)-50;let d=ri>0?r-x:x-l;for(const g of b.actors){if(g===a||Math.abs(g.y-y)>20)continue;const w=g.down||g.g&&g.g.dead?88:34,q=(g.x-x)*ri;if(q>0)d=Math.min(d,q-w)}return kl(d,0,max)}
+function frei(a,S,ri,max){const b=M.s.battle,c=mitte(S),x=a.x+c[0],y=a.y+c[1],ring=b.actors[0].riemen,l=ring?895:50,r=ring?1185:(b.width||1040)-50;let d=ri>0?r-x:x-l;for(const g of b.actors){if(g===a||Math.abs(g.y-y)>20)continue;const w=g.down||g.g&&g.g.dead?88:34,q=(g.x-x)*ri;if(q>0)d=Math.min(d,q-w)}return kl(d,0,max)}
 
 // ══════ 1. Hüftschwung ══════ erst kreist das Becken, immer tiefer und schneller, dann Stoß links, Stoß rechts mit der Hand am Hinterkopf
 tanz('huefte',{titel:'Hüftschwung',an:.4,takte:8,bt:.46,ende:.8,miene:b=>b>3.9?'laugh':'happy',
@@ -107,7 +107,7 @@ tanz('schulter',{titel:'Schulterwackeln',an:.4,takte:8,bt:.44,ende:.8,miene:b=>b
 // ══════ 8. Im Kreis um den Liegenden ══════ Hopserlauf hinter ihm vorbei und vorn zurück
 const KZ=9,KBT=.42,KL=.24,tri=u=>{const s=Math.asin(.985*sin(2*PI*(u-.25)))/Math.asin(.985);return(s+1)/2},hoehe=u=>{const q=sin(2*PI*u);return Math.sign(q)*Math.pow(Math.abs(q),1.3)};
 function kreis(S,a){const b=M.s.battle,g=S.g,c=mitte(S),x=a.x+c[0],y=a.y+c[1],gr=S.gross,ri=S.blick;let x0=1e9,x1=-1e9;for(const k of['head','chest','belly','lf','rf','lsh','rsh']){let p=null;try{p=K.stelle(g,k)}catch(e){}if(p&&isFinite(p.x)&&Math.abs(p.x-g.x)<130){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x)}}if(x1<x0){x0=g.x-45;x1=g.x+45}
- const ring=b.actors.length===2&&b.actors[0].riemen,l=ring?890:46,r=ring?1190:(b.width||1040)-46,w=kl(ri>0?Math.min(x1+30*gr,r)-x:x-Math.max(x0-30*gr,l),0,240),hin=g.y-20-y,vor=g.y+18-y,da=d=>b.actors.some(q=>q!==a&&q!==g&&Math.abs(q.y-y-d)<16&&(q.x-x)*ri>-30&&(q.x-x)*ri<w+30);
+ const ring=b.actors[0].riemen,l=ring?890:46,r=ring?1190:(b.width||1040)-46,w=kl(ri>0?Math.min(x1+30*gr,r)-x:x-Math.max(x0-30*gr,l),0,240),hin=g.y-20-y,vor=g.y+18-y,da=d=>b.actors.some(q=>q!==a&&q!==g&&Math.abs(q.y-y-d)<16&&(q.x-x)*ri>-30&&(q.x-x)*ri<w+30);
  const H=da(hin),V=da(vor);return S.kr=H&&V?{w:0,hin:0,vor:0}:{w,hin:H?vor:hin,vor:V?hin:vor}/* steht hinten oder vorn jemand, geht er auf der freien Seite hin und zurück */}
 tanz('kreis',{titel:'Im Kreis um den Liegenden',boden:true,an:.3,takte:KZ,bt:KBT,ende:.9,blick:b=>b>KZ/2&&b<KZ-.12?-1:1,hoch:b=>b<KZ?-hops(b%1,KBT,KL).t:0,staub:Array.from({length:KZ},(_,i)=>[i+.05,.35]),miene:b=>b>KZ?'laugh':'happy',
  ort(b,S,a){const k=S.kr||kreis(S,a),u=b/KZ,g=1-KL/KBT,h=hoehe(b>=KZ?1:(Math.floor(b)+sanft((b%1-g)/(1-g)))/KZ);/* nach hinten und vorn nur in der Luft */return[S.blick*k.w*tri(u),h>=0?k.hin*h:-k.vor*h]},

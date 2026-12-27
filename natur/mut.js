@@ -16,7 +16,7 @@ const erfahren=a=>kl((a.g?.stats?.experience??40)/100,0,1),gesund=g=>{try{return
 function staerke(a){if(a.rex)return 100;if(a.lion)return 85;if(a.hahn)return 5;const g=a.g;if(!g||!g.stats)return 50;return(mittel(g.stats,KOERPER)*.5+mittel(g.moves,ANGRIFF)*.3+(g.stats.experience??50)*.2)*(.6+.4*gesund(g)/100)}
 function gegnerVon(a){const t=a.target;if(t==null)return null;const id=t.id||t,g=M.s.battle?.actors.find(x=>x.id===id);return g&&g!==a&&da(g)?g:null}
 function teile(a){const g=a.g,st=g&&g.stats,b=M.s.battle,o={mitte:P.mitte,erfahrung:0,moral:0,gegner:0,ueberzahl:0,wunden:0,blut:0,puste:0,gefallen:0};if(!st||!b)return Object.assign(o,{summe:P.mitte});
- const e=erfahren(a),halt=1-P.halt*e,geg=gegnerVon(a);let ich=0,wir=0,sie=0;for(const x of b.actors){if(x.team===a.team){ich++;if(da(x))wir++}else if(da(x))sie++}
+ const e=erfahren(a),halt=1-P.halt*e,geg=gegnerVon(a);let ich=0,wir=0,sie=0;for(const x of b.actors){if(x.fs43)continue;/* Ringrichter und Betreuer zählen nicht */if(x.team===a.team){ich++;if(da(x))wir++}else if(da(x))sie++}
  o.erfahrung=P.erfahrung[0]+(P.erfahrung[1]-P.erfahrung[0])*e;
  o.moral=(kl((st.morale??50)+(b.moraleBonus?.[a.team]||0)-(b.moralePressure?.[a.team]||0),0,100)-50)*P.moral;
  if(geg)o.gegner=kl((staerke(a)-staerke(geg))*P.gegner,-P.gegnerMax,P.gegnerMax);

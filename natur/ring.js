@@ -78,11 +78,13 @@ function rechne(b,dt){var A=S.leute,i,j;for(i=0;i<S.seile.length;i++)S.seile[i].
  var g=S.gong;if(g.a||g.v){for(u=0;u<4;u++){g.v+=(-90*g.a-1.5*g.v)*dt/4;g.a+=g.v*dt/4}if(Math.abs(g.a)<.004&&Math.abs(g.v)<.05)g.a=g.v=0}}
 // Form: gespanntes Dreieck um die Druckstelle, nach dem Loslassen geht es in eine runde Schwingung über
 function bauch(T,t){var a=T.c-T.w,b=T.c+T.w,e=t<a?t/a:t>b?(T.l-t)/(T.l-b):1,r=Math.sin(Math.PI*t/T.l),m=Math.max(0,Math.min(1,T.frei*5));e=e<0?0:e;if(e<1)e=e*e*(.35)+e*.65;return T.q*(e+(r-e)*m)}
-function ort(T,t,o){var q=bauch(T,t),haeng=2.2*4*t*(T.l-t)/(T.l*T.l)*(1-Math.min(1,Math.abs(T.q)/14)),h=T.h-haeng-Math.max(0,q)*.14,le=T.h/MASS.pfosten;
+// FS43: wer durch die Seile steigt, drückt das mittlere hinunter und hebt das obere
+var HUB=[-5,-14,15],HUBX=[-2,-8,10];function hub(T,t){var u=S.hub[T.s];if(!u||!u.k)return 0;var e=1-Math.abs(t-u.c)/46;return e>0?u.k*e*e*(3-2*e):0}
+function ort(T,t,o){var q=bauch(T,t),haeng=2.2*4*t*(T.l-t)/(T.l*T.l)*(1-Math.min(1,Math.abs(T.q)/14)),h=T.h-haeng-Math.max(0,q)*.14,le=T.h/MASS.pfosten,u=hub(T,t);h+=u*HUB[T.k];
  if(T.s===0||T.s===2){var p=t/T.l,li=(T.s?S.pf[3]:S.pf[0])*le,re=(T.s?S.pf[2]:S.pf[1])*le;o[0]=CX-T.l/2+t+li+(re-li)*p;o[1]=(T.s?MASS.y1+q:MASS.y0-q)-h}
- else{o[0]=CX+(T.s===1?1:-1)*(kante(MASS.y0+t,T.h)+q)+S.pf[T.s===1?1:0]*le*(1-Math.min(1,Math.abs(q)/20));o[1]=MASS.y0+t-h}}
+ else{o[0]=CX+(T.s===1?1:-1)*(kante(MASS.y0+t,T.h)+q+u*HUBX[T.k])+S.pf[T.s===1?1:0]*le*(1-Math.min(1,Math.abs(q)/20));o[1]=MASS.y0+t-h}}
 var PT=[0,0];
-function seil(T,von,bis){var L=[von],n=T.q?14:6,i,t;for(i=1;i<n;i++){t=T.l*i/n;if(t>von+1&&t<bis-1)L.push(t)}if(T.q){for(i=-1;i<2;i++){t=T.c+i*T.w;if(t>von&&t<bis)L.push(t)}L.sort(function(a,b){return a-b})}L.push(bis);
+function seil(T,von,bis){var L=[von],n=S.hub[T.s]&&S.hub[T.s].k?26:T.q?14:6,i,t;for(i=1;i<n;i++){t=T.l*i/n;if(t>von+1&&t<bis-1)L.push(t)}if(T.q){for(i=-1;i<2;i++){t=T.c+i*T.w;if(t>von&&t<bis)L.push(t)}L.sort(function(a,b){return a-b})}L.push(bis);
  ctx.beginPath();for(i=0;i<L.length;i++){ort(T,L[i],PT);i?ctx.lineTo(PT[0],PT[1]):ctx.moveTo(PT[0],PT[1])}
  ctx.lineJoin='round';ctx.lineCap='butt';ctx.strokeStyle=PR||RAND;ctx.lineWidth=5;ctx.stroke();if(PR)return;ctx.strokeStyle=T.k===2?'#a9824c':'#97733f';ctx.lineWidth=3;ctx.stroke();
  ctx.setLineDash([2.4,3]);ctx.lineDashOffset=-von;ctx.strokeStyle=T.k===2?'#dcbd84':'#c6a368';ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
@@ -138,7 +140,7 @@ function dinge(b,flaeche){if(!S||!S.an||!M.arenaPlaetze||M.arenaPlaetze.key!==S.
  for(i=0;i<FESTE.length;i++)dazu(FESTE[i].n,FESTE[i].y,FESTE[i].x,FESTE[i].m);
  dazu('hinten',ya-2,null,function(){for(var k=0;k<3;k++)seil(S.seile[k],0,S.seile[k].l);tropfen(0);fackelarm(0,1);fackelarm(1,2);pfosten(0);pfosten(1)});
  // Seiten: an jedem Kämpfer geteilt, der bis an dieses Seil reichen kann
- [3,1].forEach(function(s){var X=s===3?MASS.x0:MASS.x1,Y=A.map(function(a){var js=N.jubel&&N.jubel.amSeil&&N.jubel.amSeil(a);return js?{a:a,x:a.x+js.x,y:a.y+js.y}:{a:a,x:a.x,y:a.y}}/* JB5 */).filter(function(q){return Math.abs(q.x-X)<(liegt(q.a)?120:95)}).map(function(q){return q.y}).filter(function(y){return y>y0&&y<y1}).sort(function(p,q){return p-q}),K=[y0].concat(Y,[y1]);
+ [3,1].forEach(function(s){var X=s===3?MASS.x0:MASS.x1,Y=A.concat(b.actors.filter(function(a){return a.ringAussen})/* FS43: auch wer draußen dicht am Seil steht */).map(function(a){var js=N.jubel&&N.jubel.amSeil&&N.jubel.amSeil(a);return js?{a:a,x:a.x+js.x,y:a.y+js.y}:{a:a,x:a.x,y:a.y}}/* JB5 */).filter(function(q){return Math.abs(q.x-X)<(liegt(q.a)?120:95)}).map(function(q){return q.y}).filter(function(y){return y>y0&&y<y1}).sort(function(p,q){return p-q}),K=[y0].concat(Y,[y1]);
   for(var j=0;j<K.length-1;j++){if(K[j+1]-K[j]<.01)continue;(function(von,bis,erstes){dazu(s===3?'links':'rechts',(von+bis)/2,X,function(){for(var k=0;k<3;k++)seil(S.seile[s*3+k],von-y0+(erstes?3:0),bis-y0)},von,bis)})(K[j],K[j+1],!j)}});
  dazu('vorn',yb+2,null,function(){for(var k=0;k<3;k++)seil(S.seile[6+k],0,S.seile[6+k].l);tropfen(2);pfosten(3);pfosten(2)});
  return L}
@@ -156,8 +158,8 @@ function aus(n){var q=G.location&&G.location.search||'';try{if(G.parent!==G)q+='
 function starte(o){o=o||{};var K=G.AT3KAMPFPLATZ;if(!K||aus('fs')||aus('fs41'))return Promise.resolve(null);var basis=o.basis||'.',v=o.v||'';
  var text=fetch(new URL(basis,G.location.href).href.replace(/\/?$/,'/')+'sprache/kampfplatz-box-en.json'+v).then(function(r){return r.json()}).then(function(t){TX=t}).catch(function(){});
  return K.starte(M,{id:'box',datei:'../../natur/ring',stil:'holz',voll:.97,spiele:0,seed:(o.seed>>>0)||1,dicht:1,steht:1,kp8:1,kp7:1},{basis:basis,v:v}).then(function(r){return text.then(function(){if(!r)return null;ende();
-  S={an:true,key:M.arenaPlaetze.key,seile:neueSeile(),pf:[0,0,0,0],gong:{a:0,v:0},drin:new Set(),leute:[],t:null,jetzt:0,nacht:nachtBild(),schein:scheinBild()};
+  S={an:true,key:M.arenaPlaetze.key,seile:neueSeile(),pf:[0,0,0,0],gong:{a:0,v:0},drin:new Set(),hub:{},leute:[],t:null,jetzt:0,nacht:nachtBild(),schein:scheinBild()};
   var male=M.arenaKulisse;M.arenaKulisse=function(c,x){var r=male(c,x);if(S&&S.an)licht(c);return r};return r})})}
 function ende(){if(S){S.nacht.close();S.schein.close();S=null}}
-N.ring={MASS:MASS,starte:starte,ende:ende,dinge:dinge,gong:function(k){if(S)S.gong.v+=(k||1)*5.2},zustand:function(){return S&&{seile:S.seile.map(function(T){return{s:T.s,k:T.k,q:T.q,druck:T.druck}}),pf:S.pf.slice(),gong:S.gong.a,drin:[...S.drin]}},uhr:null,pruef:null};
+N.ring={MASS:MASS,starte:starte,ende:ende,dinge:dinge,hub:function(s,y,k){if(S)S.hub[s]=Math.abs(k)>.004?{c:y-MASS.y0,k:k}:null}/* FS43: Seite 1 rechts, 3 links; Tiefe; wie weit offen */,gong:function(k){if(S)S.gong.v+=(k||1)*5.2},zustand:function(){return S&&{seile:S.seile.map(function(T){return{s:T.s,k:T.k,q:T.q,druck:T.druck}}),pf:S.pf.slice(),gong:S.gong.a,drin:[...S.drin]}},uhr:null,pruef:null};
 })(typeof self!=='undefined'?self:this);

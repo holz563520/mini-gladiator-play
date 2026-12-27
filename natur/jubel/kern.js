@@ -48,7 +48,7 @@ function gang(z,S){const P=stand(z),L=19,w=S.lauf*(1/S.gross),p=w/(2*L),rueck=S.
 
 // ══════ Wer jubelt, und wie? ══════
 let Z=null;/* {b, uhr, key, S: Map Kämpfer → Auftritt, zuletzt: Map Kämpfer → Name, ort: Map Kämpfer → wo er danach stehen bleibt, weiter, staub} */
-const mensch=a=>a.g&&a.g.body&&a.g.appearance&&!a.lion&&!a.rex&&!a.hahn&&!a.dog&&!a.D,liegt=a=>!!(a.down||a.g&&a.g.dead),box=b=>b.actors.length===2&&!!b.actors[0].riemen;
+const mensch=a=>!a.fs43/* Ringrichter, Betreuer */&&a.g&&a.g.body&&a.g.appearance&&!a.lion&&!a.rex&&!a.hahn&&!a.dog&&!a.D,liegt=a=>!!(a.down||a.g&&a.g.dead),box=b=>!!b.actors[0].riemen;
 const jubler=b=>b.actors.filter(a=>a.state==='celebrate'&&mensch(a)&&!liegt(a)&&!a.netTimer);
 // Auftritt: 'vor' = vor dem ersten Urteil, 'ende' = danach ist der Kampf aus, null = jetzt wird nicht getanzt
 function auftritt(b){if(box(b))return'ende';const f=b.finale;if(!f||b.result||b.cinematic)return Z.key==='ende'&&f?'ende':null;const j=f.judgments[f.index];return !j?'ende':f.stage==='cheer'&&!f.index?'vor':null}

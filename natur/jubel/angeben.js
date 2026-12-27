@@ -11,7 +11,7 @@
 const M=window.MG,N=M&&M.natur,J=N&&N.jubel;if(!J||J.angeben)return;{let q=location.search;try{q+='&'+window.parent.location.search.slice(1)}catch(e){}if(/[?&]jb5=0/.test(q))return}
 const{sanft,G,schulter}=J,K=N.kern,PI=Math.PI,sin=Math.sin,cos=Math.cos,kl=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,u)=>a+(b-a)*u,m2=(p,q,u)=>p.map((x,i)=>mix(x,q[i],u)),auf=(v,a,d)=>sanft((v-a)/d),zwischen=(v,a,b,d=.2)=>auf(v,a,d)*(1-auf(v,b-d,d)),welle=(v,f)=>sin(2*PI*f*v);
 const stufeVon=a=>{const S=J.von(a);if(S&&S.stufe5)return S.stufe5;const l=J.stufe||(N.koennen?N.koennen.von(a,null).eigen:6);if(S)S.stufe5=l;return l};
-const ring=b=>b.actors.length===2&&!!b.actors[0].riemen,mass=a=>{const B=K.von(a);return B&&B.c?Math.abs(B.c.sx):(a.g.height||180)/180*1.14};
+const ring=b=>!!b.actors[0].riemen,mass=a=>{const B=K.von(a);return B&&B.c?Math.abs(B.c.sx):(a.g.height||180)/180*1.14};
 const heil=(a,L)=>L.every(k=>{const p=a.g.body[k];return!(p&&(p.missing||p.fracture))}),ARML=['ls','lua','lfa','lh'],ARMR=['rs','rua','rfa','rh'];
 
 // ══════ Stationen → Haltung ══════

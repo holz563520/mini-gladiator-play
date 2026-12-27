@@ -26,7 +26,7 @@ const nachStufe=(k,l)=>{const q=STUFE[k];return l<=2?q[0]:l<5?mix(q[0],q[1],(l-2
 const WESEN={Aggressiv:{droh:1.8,spott:1.3,tanz:.6},'Blutrünstig':{droh:2.2,spott:1.7,tanz:.5,leise:.6},Berserker:{wild:2,sprung:1.3,leise:.6},Mutig:{stolz:1.4,droh:1.2},Feige:{droh:.4,leise:1.6,wild:1.3},Diszipliniert:{leise:1.8,tanz:.5,spott:.6},Gelassen:{leise:1.9,wild:.5,droh:.6},Loyal:{spott:.5,droh:.6},Teamspieler:{spott:.6,stolz:.8,wild:1.3},Egoistisch:{stolz:2,spott:1.3},Taktiker:{leise:1.4,sprung:.7}};
 const hat=(g,w)=>Array.isArray(g.traits)&&g.traits.includes(w),gesund=g=>{try{return kl(M.health(g),0,100)}catch(e){return 100}};
 const boese=(g,l)=>hat(g,'Blutrünstig')||l<8&&(hat(g,'Aggressiv')||hat(g,'Berserker')||hat(g,'Egoistisch'))&&!hat(g,'Loyal')&&!hat(g,'Gelassen')&&!hat(g,'Diszipliniert');
-const ring=b=>b.actors.length===2&&!!b.actors[0].riemen;
+const ring=b=>!!b.actors[0].riemen;
 function lage(a,b){const g=a.g,R=ring(b),w=M.weapon(a);let stufe=5,mut=50,h=gesund(g),blut=g.blood??100,knapp=0,leicht=0;try{if(J.stufe)stufe=J.stufe;else if(N.koennen)stufe=N.koennen.eigen(a)}catch(e){}try{if(N.mut)mut=N.mut.von(a)}catch(e){}
  if(R){/* im Ring sagt die Engine, wie viel Kraft jedem blieb (Boxer kämpfen mit Kopien, ihr Körper zeigt es nicht) */const X=window.AT3BOXKAMPF&&AT3BOXKAMPF.stand(),T=X&&X.T,z=T&&T.z[T.n-1],i=b.actors.indexOf(a);if(z){const ich=z[i*3],er=z[(1-i)*3];knapp=ich<.35||T.ko==null&&Math.abs(ich-er)<.15?1:0;leicht=!knapp&&ich>.7?1:0}}
  else{knapp=h<62||blut<70?1:0;leicht=!knapp&&h>86&&blut>92?1:0}

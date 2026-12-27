@@ -73,7 +73,7 @@ melde('nick',{titel:'Knappes Nicken',gewicht:l=>l>7?2.6:l>5?.7:0,miene:()=>'focu
 // ══════ Mitlesen: wer trifft wen wie stark ══════
 let Z=null;/* {b, uhr, S: Map Kämpfer → {q, ab, v, dauer, aus, nr, …}, L: offene Anlässe, zuletzt: Map → {id, t}, nr, n, voll} */
 const box=()=>{const X=window.AT3BOXKAMPF&&AT3BOXKAMPF.stand();return X&&X.b===M.s.battle&&X.T?X:null};
-const mensch=a=>a.g&&a.g.body&&a.g.appearance&&!a.lion&&!a.rex&&!a.hahn&&!a.dog&&!a.D,raus=a=>!!(a.down||a.g&&a.g.dead),unten=a=>raus(a)||a.fallTimer>0||a.kneeTimer>0/* auf den Knien */;
+const mensch=a=>!a.fs43/* Ringrichter, Betreuer */&&a.g&&a.g.body&&a.g.appearance&&!a.lion&&!a.rex&&!a.hahn&&!a.dog&&!a.D,raus=a=>!!(a.down||a.g&&a.g.dead),unten=a=>raus(a)||a.fallTimer>0||a.kneeTimer>0/* auf den Knien */;
 {const R=M.combatResponses,i0=R&&R.impact;if(i0)R.impact=function(a,g,dmg,proj,w,part){const lag=!!g&&unten(g),r=i0.apply(this,arguments);try{const b=M.s.battle;if(Z&&b&&Z.b===b&&a&&g&&a!==g&&a.team!==g.team&&mensch(a)){let e=Z.L.find(e=>e.a===a&&e.g===g&&Z.uhr-e.t<.2);if(!e)Z.L.push(e={a,g,d:0,t:Z.uhr,lag,fiel:false});e.d+=(dmg||0)*(box()?5:M.weapon(a).id==='fist'?4.6:1)/* Fäuste schaden viel weniger, gemessen */}}catch(e){}return r}}
 
 // ══════ Ist gerade Pause? ══════

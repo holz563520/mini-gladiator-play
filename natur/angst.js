@@ -11,7 +11,7 @@ const M=window.MG,N=M&&M.natur;if(!N||!N.kern||!N.eb||N.angst)return;
 const K=N.kern,PI=Math.PI,G=412,kl=(x,a,b)=>x<a?a:x>b?b:x,zw=(a,b,u)=>a+(b-a)*u,sanft=u=>{u=kl(u,0,1);return u*u*(3-2*u)},auf=(v,a,d)=>sanft((v-a)/d),zwischen=(v,a,b,d=.15)=>auf(v,a,d)*(1-auf(v,b-d,d)),welle=(v,f)=>Math.sin(2*PI*f*v),m2=(p,q,u)=>p.map((x,i)=>zw(x,q[i],u));
 const wuerfel=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>13;h=Math.imul(h,0x5bd1e995);return((h^h>>>15)>>>0)/4294967296};
 const uhr=()=>M.battleTempo||.7,stufe=a=>N.koennen?N.koennen.von(a,null).eigen:6,mutVon=a=>N.mut?N.mut.von(a):50,angstVon=m=>N.haltung?N.haltung.angst(m):N.mut?N.mut.angst(m):0;
-const mensch=a=>a.g&&a.g.body&&a.g.appearance&&!a.lion&&!a.rex&&!a.hahn&&!a.dog&&!a.D&&!a.riemen,liegt=a=>!!(a.down||a.g&&a.g.dead);
+const mensch=a=>!a.fs43/* Ringrichter, Betreuer */&&a.g&&a.g.body&&a.g.appearance&&!a.lion&&!a.rex&&!a.hahn&&!a.dog&&!a.D&&!a.riemen,liegt=a=>!!(a.down||a.g&&a.g.dead);
 const steht=a=>mensch(a)&&!liegt(a)&&!a.bkFest/* gefesselt, bosskampf.js */&&!(a.fallTimer>0||a.kneeTimer>0||a.netTimer>0)&&!['fallen','crawl','rising','mercy','execute','celebrate'].includes(a.state);
 let aus=null;const stopp=e=>{if(!aus)console.error('FS38 abgeschaltet:',e);aus=e;Z=null};
 
