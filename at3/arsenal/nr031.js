@@ -11,7 +11,7 @@ AT3ARSENALBILD.neu('nr031',{
  nah:{farben:{grund:'#6f7d84',metall:'#b4c0c4',kante:'#eef5f5',besatz:'#e0b04a',dunkel:'#2c363c',leder:'#6a3d25',stoff:'#1f6a58',niete:'#ffe9a0'}},
  helm(z,k,hinten){
   // Kettenbehang: vom Glockenrand bis auf die Schulter, unten in Zacken; vorn bleibt das Gesicht frei
-  const x0=-9,x1=hinten?9:1,zack=x=>9+[0,2,4,2][((x+44)%4)],drin=(x,y)=>x>=x0+(y>9?1:0)&&x<=(hinten?x1-(y>9?1:0):y<4?-1:y<7?0:y<10?1:-1)&&y<=zack(x);
+  const x0=-9,x1=hinten?9:1,zack=x=>8+[0,2,4,2][((x+44)%4)],drin=(x,y)=>x>=x0+(y>9?1:0)&&x<=(hinten?x1-(y>9?1:0):y<4?-1:y<7?0:y<10?1:-1)&&y<=zack(x);
   for(let y=-2;y<=14;y++)for(let x=x0-1;x<=x1+1;x++)if(drin(x,y)||drin(x-1,y)||drin(x+1,y)||drin(x,y-1))z.pix(x,y,R);
   kette(z,x0,-2,x1,14,drin);for(let x=x0;x<=x1;x++)if(((x+44)%4)===2&&drin(x,12))z.pix(x,12,G);
   // Federhülse mit weißer Reiherfeder, steht vor der Glocke hoch
@@ -61,11 +61,11 @@ AT3ARSENALBILD.neu('nr031',{
    const e=y=>Math.round(l*.62)+[0,1,2,1][(Math.round(y)+40)&3];z.rect(-1,-h-2,Math.round(l*.62)+1,br+4,R);kette(z,-1,-h-1,l,h,(x,y)=>x<=e(y));for(let y=Math.round(-h-1);y<=h;y++){z.pix(e(y)+1,y,R);z.pix(e(y),y,G)}}
   else{// Wadenschiene mit Goldrand, darüber die runde Kniescheibe
    z.rect(1,-h-1,l-2,br+2,R);kette(z,1,-h,l-3,h-1);z.rect(3,-h,l-6,br-1,M);z.line(3,-h,l-4,-h,H);z.line(3,h-2,l-4,h-2,D);z.rect(l-4,-h,1,br,G);z.line(5,0,l-6,0,g);for(let x=6;x<l-5;x+=3)z.pix(x,0,G);
-   z.kreis(0,0,h+2,R);z.kreis(0,0,h+1,G);z.kreis(0,0,h,M);z.line(-2,-1,-1,-2,H);z.pix(-1,-1,H);z.pix(0,-1,L);z.pix(1,1,D);z.pix(0,0,U)}},
+   z.kreis(0,0,h+1,R);z.kreis(0,0,h,G);z.kreis(0,0,h-1,M);z.pix(-1,-1,H);z.pix(0,-1,L);z.pix(1,1,D);z.pix(0,0,U)}},
  schulter(z,x,y){// Kettenschulter, unten in Zacken mit Goldringen, oben der Riemen der Brustplatte
-  const drin=(a,c)=>c>=-5+Math.max(0,Math.abs(a)-2)&&Math.abs(a)<=5&&c<=3+[0,1,2,1][(a+40)&3];
+  const drin=(a,c)=>c>=-5+Math.max(0,Math.abs(a)-2)&&Math.abs(a)<=5&&c<=2+[0,1,2,1][(a+40)&3];
   for(let c=-6;c<=6;c++)for(let a=-7;a<=7;a++)if(drin(a,c)||drin(a-1,c)||drin(a+1,c)||drin(a,c-1)||drin(a,c+1))z.pix(x+a,y+c,R);
-  kette(z,x-6,y-5,x+6,y+5,(p,q)=>drin(p-x,q-y));for(let a=-5;a<=5;a++)if(((a+40)&3)===2)z.pix(x+a,y+5,G);
+  kette(z,x-6,y-5,x+6,y+5,(p,q)=>drin(p-x,q-y));for(let a=-5;a<=5;a++)if(((a+40)&3)===2)z.pix(x+a,y+4,G);
   z.line(x-3,y-4,x+3,y-4,'#c3ced2');z.line(x-5,y-1,x-5,y+1,'#aab6ba')}
 });
 })();
