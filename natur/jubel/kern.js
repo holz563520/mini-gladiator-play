@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: JB1 (JUBEL_FAHRPLAN.md): Grundlage für alle Jubel (M.natur.jubel). Nur Bild, nur im Kampffenster von AT3, Arena und Boxring. Nur mit ?jb=1, aus mit ?jb=0, ?jb1=0 oder ?fs=0.
+// WAS DIE DATEI TUT: JB1 (JUBEL_FAHRPLAN.md): Grundlage für alle Jubel (M.natur.jubel). Nur Bild, nur im Kampffenster von AT3, Arena und Boxring. Seit JB7 eingeschaltet, aus mit ?jb=0, ?jb1=0 oder ?fs=0.
 // Selbst zeigt die Datei nichts: Jeder Jubel meldet sich aus seiner eigenen Datei an (dist/natur/jubel/*.js, Vorbild muster.js).
 //
 // M.natur.jubel.melde('name',{…}) meldet einen Jubel an:
@@ -15,7 +15,7 @@
 // So geht es: Wer jubelt, steht im Zustand „celebrate“ (sim.js, boxkampf.js), daran ändert sich nichts. Vor jedem Bild (M.presentationStep) wird nachgesehen, wer das ist, und einmal je Auftritt ein Jubel gewählt (eigener Darstellungszufall aus Kennungen, kein Kampfzufall).
 // Auftritte in der Arena: vor dem ersten Urteil und ganz am Ende. Während Urteil, Gnade und Nahaufnahmen steht er ruhig. Die Uhr ist die echte Zeit, nicht das Kampftempo von 70 %, sonst schwebte er.
 // Zeit am Ende: Reichen die rund zwei Sekunden der Rechnung nicht, wartet sie (Hülle um M.fixedStep, sie rechnet in der Zeit nichts), bis der Jubel zu Ende ist. Antippen beendet das Warten. Im Boxring wartet die Tafel (haelt()).
-// Nichts steht am Kämpfer. In großen Kämpfen jubeln höchstens VOLL Leute ganz, die anderen wie bisher.
+// Nichts steht am Kämpfer. Höchstens VOLL Leute jubeln ganz, die anderen einfach (wahl.js, JB7). Wer was jubelt, entscheidet wahl.js; ohne sie lost kern.js.
 (()=>{
 const M=window.MG,N=M&&M.natur;if(!N||!N.kern||N.jubel)return;
 const G=412/* Punkte je s², 42 Punkte sind ein Meter */,VOLL=3,NAEHE=95,TEMPO=72,VOR=.12,NACH=.3,GROSS=60;
@@ -61,12 +61,13 @@ function daneben(b,a,g,besetzt,q){const[x0,x1]=strecke(g),ab=(q&&q.ab||25)*gross
 // Freier Platz für alles andere: steht er in einem Liegenden, tritt er heraus
 function freier(b,a){let x=a.x,y=a.y;const w=17*gross(a),[l,r]=grenzen(b);for(const g of b.actors){if(g===a||!liegt(g)||!g.g||g.g.bisected||Math.abs(g.y-y)>15)continue;const[x0,x1]=strecke(g);if(x<x0-w||x>x1+w)continue;const v=g.y+17-y,li=x0-w-x,re=x1+w-x;if(v<=Math.min(Math.abs(li),re))y+=v;else x=kl(Math.abs(li)<re?x+li:x+re,l,r)}return[x,y,Math.cos(a.a||0)>=0?1:-1]}
 function waehle(b,a,nr,schon,besetzt){const leute=b.actors.filter(g=>g.team!==a.team&&g.g&&liegt(g)&&!g.g.bisected&&mensch(g)).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)),beine=heil(a.g,BEINE),arme=heil(a.g,['rs','rua','rfa','rh'])||heil(a.g,['ls','lua','lfa','lh']);if(!arme)return null;
- const wunsch=JB.wunsch&&arten.has(JB.wunsch)&&!nr?JB.wunsch:null,L=[...arten.values()].map(q=>[q,q.id===wunsch?-1:wuerfel(b.id+'|'+a.id+'|'+Z.key+'|'+q.id)]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);
- // Einen Toten verspottet hier noch keiner von selbst (Regel 6), das entscheidet JB7
- for(const streng of[true,false])for(const q of L){const w=q.id===wunsch;if(q.passt&&!q.passt(a,b)||!w&&q.fuer&&JB.fuer5&&!JB.fuer5(q,a))continue;/* JB5 */if(q.beine&&!beine||streng&&!w&&(schon.has(q.id)||Z.zuletzt.get(a)===q.id))continue;if(!q.boden)return{q,ort:freier(b,a),g:null};for(const g of leute.slice(0,3)){if(g.g.dead&&!w)continue;const ort=daneben(b,a,g,besetzt,q);if(ort)return{q,ort,g}}}
+ const wunsch=JB.wunsch&&arten.has(JB.wunsch)&&!nr?JB.wunsch:null,L=JB.wahl?JB.wahl.reihe(b,a,schon)/* JB7 */:[...arten.values()].map(q=>[q,wuerfel(b.id+'|'+a.id+'|'+Z.key+'|'+q.id)]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);if(wunsch)L.unshift(arten.get(wunsch));
+ // Einen Toten verspottet nur, wer böse ist (Regel 6, wahl.js), ohne JB7 keiner von selbst
+ const toteAuch=!!JB.wahl&&JB.wahl.boese(a);
+ for(const streng of[true,false])for(const q of L){const w=q.id===wunsch;if(q.passt&&!q.passt(a,b)||!w&&q.fuer&&JB.fuer5&&!JB.fuer5(q,a))continue;/* JB5 */if(q.beine&&!beine||streng&&!w&&(schon.has(q.id)||Z.zuletzt.get(a)===q.id||JB.wahl&&JB.wahl.gerade(a,q.id)))continue;if(!q.boden)return{q,ort:freier(b,a),g:null};for(const g of leute.slice(0,3)){if(g.g.dead&&!w&&!toteAuch)continue;const ort=daneben(b,a,g,besetzt,q);if(ort)return{q,ort,g}}}
  return null}
 function plane(b){Z.S=new Map();Z.weiter=false;if(!Z.key||!arten.size||b.actors.length>GROSS)return;const L=jubler(b),tief=b.actors.filter(liegt),nah=a=>tief.reduce((m,g)=>Math.min(m,Math.hypot(g.x-a.x,g.y-a.y)),1e9),schon=new Set(),orte=[];L.sort((p,q)=>nah(p)-nah(q)||(String(p.id)<String(q.id)?-1:1));
- for(const a of L.slice(0,VOLL)){const w=waehle(b,a,Z.S.size,schon,orte);if(!w)continue;schon.add(w.q.id);orte.push(w.ort);Z.zuletzt.set(a,w.q.id);const B=N.kern.von(a),v0=B?[B.vx||0,B.vy||0]:[0,0],dx=w.ort[0]-a.x-v0[0],dy=w.ort[1]-a.y-v0[1],d=Math.hypot(dx,dy),um=!!w.q.kopf&&dx*w.ort[2]<0&&d>30/* JB4: um den Liegenden herum */;
+ for(const a of L.slice(0,VOLL)){const w=waehle(b,a,Z.S.size,schon,orte);if(!w)continue;schon.add(w.q.id);orte.push(w.ort);Z.zuletzt.set(a,w.q.id);if(JB.wahl)JB.wahl.merke(a,w.q.id,Z.S.size===0);const B=N.kern.von(a),v0=B?[B.vx||0,B.vy||0]:[0,0],dx=w.ort[0]-a.x-v0[0],dy=w.ort[1]-a.y-v0[1],d=Math.hypot(dx,dy),um=!!w.q.kopf&&dx*w.ort[2]<0&&d>30/* JB4: um den Liegenden herum */;
   Z.S.set(a,{q:w.q,g:w.g,ab:Z.uhr,v0,dx,dy,d,weg:d>2?Math.max(.3,d/(um?TEMPO*1.35:TEMPO)+.12):0,blick:w.ort[2],um,richtung:um?1:dx*w.ort[2],gross:gross(a),lauf:0,gehK:0,staub:0})}}
 const seit=S=>Z.uhr-S.ab-VOR-S.weg;
 const gilt=a=>Z&&Z.b===M.s.battle&&Z.S.get(a)||null;
@@ -96,9 +97,9 @@ JB.hand=(a,side,R,e,h,haut,fern)=>{const k6=JB.kurz&&JB.kurz.von(a)/* JB6 */,S=k
  else if(f==='offen'){/* JB4: offene Hand, vier Finger */const qx=-uy,qy=ux;for(const[b,c]of[[3.4,'#22150c'],[2,haut]])for(let j=0;j<4;j++)for(let i=0;i<5;i++){const s=(j-1.5)*(1.5+i*.28);R(h.x+ux*(2.4+i)+qx*s-b/2,h.y+uy*(2.4+i)+qy*s-b/2,b,b,c)}}
  else{/* Daumen nach oben am Hals entlang */R(h.x-2.6,h.y-8.4,4,6,'#22150c');R(h.x-1.7,h.y-7.6,2.2,5.4,haut)}};
 N.kern.zug('jubel',{rang:90,weich:.28,platz:false,ziel:false,ausdruck:false,lauf:true,beine:true,trotz:['celebrate','finisher','riseHold','postKickPose','shieldBashTimer','sandKick'],
- gilt(z){if(z.a.state!=='celebrate'||!Z||Z.b!==M.s.battle)return false;const S=Z.S.get(z.a);if(S){const v=seit(S);return S.q.id+(v<0?'|kommt':v>S.q.dauer?'|steht':'')}/* andere Kennung: weicher Übergang */return Z.key?false:Z.b.actors.length<=GROSS&&arten.size?'ruhig':false},
+ gilt(z){if(z.a.state!=='celebrate'||!Z||Z.b!==M.s.battle)return false;const S=Z.S.get(z.a);if(S){const v=seit(S);return S.q.id+(v<0?'|kommt':v>S.q.dauer?'|steht':'')}/* andere Kennung: weicher Übergang */return Z.key?(JB.einfach&&arten.size&&Z.b.actors.length<=GROSS?JB.einfach.gilt(z):false)/* JB7 */:Z.b.actors.length<=GROSS&&arten.size?'ruhig':false},
  haltung(z){const P=haltung(z);if(P&&z.J.bogen&&P.w!==undefined)P.w=(P.w+1.5)*.5;/* ein Bogen wird aufrecht gehalten, wo eine Klinge nach oben zeigt */return P}});
-function haltung(z){const S=Z.S.get(z.a);z.J=rolle(z.a,z.w,z.arm);z.uhr=Z.uhr;if(!S)return stand(z);S.J=z.J;z.g=S.g;z.v=seit(S);z.dauer=S.q.dauer;if(z.v<0)return S.weg?gang(z,S):stand(z);return(z.v>S.q.dauer?S.q.ruhe||stand:S.q.haltung)(z)}
+function haltung(z){const S=Z.S.get(z.a);z.J=rolle(z.a,z.w,z.arm);z.uhr=Z.uhr;if(!S)return Z.key&&JB.einfach?JB.einfach.haltung(z):stand(z);S.J=z.J;z.g=S.g;z.v=seit(S);z.dauer=S.q.dauer;if(z.v<0)return S.weg?gang(z,S):stand(z);return(z.v>S.q.dauer?S.q.ruhe||stand:S.q.haltung)(z)}
 {const p0=M.presentationStep;M.presentationStep=function(dt){try{JB.takt(dt)}catch(e){console.error('JB1 abgeschaltet:',e);arten.clear();Z=null}return p0&&p0.apply(this,arguments)};if(p0&&p0.at3)M.presentationStep.at3=p0.at3}
 // Sand, der bei harten Landungen aufwirbelt, unter den Figuren
 {const u0=M.battleUnderlay;M.battleUnderlay=function(c){const r=u0&&u0.apply(this,arguments);if(Z&&Z.b===M.s.battle&&Z.staub.length){c.save();for(const p of Z.staub){const k=1-p.t/p.T;c.globalAlpha=.75*k;c.fillStyle='#d8bd8c';const g=p.g*(1+p.t*2.2);c.fillRect(p.x-g/2,p.y-g/2,g,g*.7)}c.restore()}return r}}

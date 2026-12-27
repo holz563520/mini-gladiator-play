@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='fb4edb34';
+var BUILD='51ab7118';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -78,6 +78,7 @@ var BUILD='fb4edb34';
  // FS (NATUERLICH_FAHRPLAN.md): natürliche Kampfbewegungen, nur Bild. ?fs=0 alles aus, ?fs2=0 usw. je Schritt; auch von der Elternseite gelesen.
  // FS10: Eingeschaltet sind nur die Schritte in FS_AN, das Prügeln mit den Fäusten. Dann wirken Ebenen und Kern auch nur bei Faustkämpfern (FSNUR, gelesen in natur/ebenen.js und kern.js). Alles andere bleibt hinter ?fs=1.
  const FS_AN=[2,3,4,5,6,7,8,9,10],fsQ=(()=>{let q=location.search;try{q+='&'+(eltern?eltern.location.search.slice(1):'');}catch(e){}return s=>new RegExp('[?&]'+s+'(?![0-9])').test(q);})(),FS=n=>!fsQ('fs=0')&&!fsQ('fs'+n+'=0')&&(FS_AN.includes(n)||fsQ('fs=1'));window.FSNUR=fsQ('fs=1')?null:'fist';
+ const JB=n=>FS(2)&&FS(3)&&!['jb','jb1','jb'+n].some(k=>fsQ(k+'=0'));/* JB7: Jubeln eingeschaltet */
  // RN3 (RENNEN_FAHRPLAN.md): natürliches Rennen, nur Bild. Aus bis zur Freigabe (RN_FREI in kampflauf.js), ?rn=1 an, ?rn=0 aus, ?rn3=0 bis ?rn11=0 je Schritt; gelesen auch von der Elternseite, weil L3AUS nur bekannte Schalter durchlässt.
  // Hier werden die Teile geladen und ihre Stellen in arena.js eingesetzt, angeschlossen wird in bereit(), also nach koennen-spiel, kampfansturm und kampfankunft.
  let RN=false;
@@ -119,12 +120,13 @@ var BUILD='fb4edb34';
   if(n==='koennen-spiel'&&FS(3)&&FS(15)){const h=document.createElement('script');h.async=false;h.src='../natur/gleichgewicht.js?v='+V;h.onerror=()=>console.warn('FS15');document.body.appendChild(h);}/* FS15: taumeln, knien, zurücklehnen, stolpern */
   if(n==='koennen-spiel'&&FS(3)&&FS(4)&&FS(35)){const h=document.createElement('script');h.async=false;h.src='../natur/drohen.js?v='+V;h.onerror=()=>console.warn('FS35');document.body.appendChild(h);}/* FS35: sich bedrohen */
   if(n==='koennen-spiel'&&FS(2)&&FS(3)&&FS(32)){const h=document.createElement('script');h.async=false;h.src='../natur/ende.js?v='+V;h.onerror=()=>console.warn('FS32');document.body.appendChild(h);}/* FS32: Abstechen, Urteil und Hinrichtung */
-  if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0'))for(const t of['kern','muster']){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/'+t+'.js?v='+V;h.onerror=()=>console.warn('JB1');document.body.appendChild(h);}/* JB1 (JUBEL_FAHRPLAN.md): Jubeln, bis JB7 nur mit ?jb=1 */
-  if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0')&&!fsQ('jb4=0')){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/spotten.js?v='+V;h.onerror=()=>console.warn('JB4');document.body.appendChild(h);}/* JB4: Beleidigen und Drohen */
-  if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0')&&!fsQ('jb2=0')){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/springen.js?v='+V;h.onerror=()=>console.warn('JB2');document.body.appendChild(h);}/* JB2: Springen und Akrobatik */
-  if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0')&&!fsQ('jb3=0')){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/tanzen.js?v='+V;h.onerror=()=>console.warn('JB3');document.body.appendChild(h);}/* JB3: Tanzen */
-  if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0')&&!fsQ('jb5=0')){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/angeben.js?v='+V;h.onerror=()=>console.warn('JB5');document.body.appendChild(h);}/* JB5: Angeben und Publikum */
-  if(n==='koennen-spiel'&&FS(2)&&FS(3)&&fsQ('jb=1')&&!fsQ('jb=0')&&!fsQ('jb1=0')&&!fsQ('jb6=0')){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/kurz.js?v='+V;h.onerror=()=>console.warn('JB6');document.body.appendChild(h);}/* JB6: kurzer Jubel mitten im Kampf */
+  if(n==='koennen-spiel'&&JB(1))for(const t of['kern','muster']){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/'+t+'.js?v='+V;h.onerror=()=>console.warn('JB1');document.body.appendChild(h);}/* JB1 (JUBEL_FAHRPLAN.md): Jubeln, seit JB7 eingeschaltet, aus mit ?jb=0, je Schritt ?jb1=0 bis ?jb7=0 */
+  if(n==='koennen-spiel'&&JB(4)){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/spotten.js?v='+V;h.onerror=()=>console.warn('JB4');document.body.appendChild(h);}/* JB4: Beleidigen und Drohen */
+  if(n==='koennen-spiel'&&JB(2)){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/springen.js?v='+V;h.onerror=()=>console.warn('JB2');document.body.appendChild(h);}/* JB2: Springen und Akrobatik */
+  if(n==='koennen-spiel'&&JB(3)){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/tanzen.js?v='+V;h.onerror=()=>console.warn('JB3');document.body.appendChild(h);}/* JB3: Tanzen */
+  if(n==='koennen-spiel'&&JB(5)){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/angeben.js?v='+V;h.onerror=()=>console.warn('JB5');document.body.appendChild(h);}/* JB5: Angeben und Publikum */
+  if(n==='koennen-spiel'&&JB(6)){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/kurz.js?v='+V;h.onerror=()=>console.warn('JB6');document.body.appendChild(h);}/* JB6: kurzer Jubel mitten im Kampf */
+  if(n==='koennen-spiel'&&JB(7)){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/wahl.js?v='+V;h.onerror=()=>console.warn('JB7');document.body.appendChild(h);}/* JB7: wer jubelt wie, Kamera am Kampfende */
   if(n==='koennen-spiel'&&FS(2)&&FS(3)&&FS(39)){const h=document.createElement('script');h.async=false;h.src='../natur/gruppe.js?v='+V;h.onerror=()=>console.warn('FS39');document.body.appendChild(h);}/* FS39: Kameraden und Verlierer */
   if(n==='koennen-spiel'){const h=document.createElement('script');h.async=false;h.src='kampfansturm.js?v='+V;document.body.appendChild(h);}/* Ansturm: Waffe schwingt nach hinten, Gebrüll; ?ansturm=0 */
   if(n==='koennen-spiel'&&!/[?&]ankunft=0(?![0-9])/.test(location.search)){const h=document.createElement('script');h.async=false;h.src='kampfankunft.js?v='+V;document.body.appendChild(h);}/* Schlag bei der Ankunft; ?ankunft=0 */}));

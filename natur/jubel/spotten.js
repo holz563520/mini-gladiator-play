@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: JB4 (JUBEL_FAHRPLAN.md): zwölf Arten, den Besiegten am Boden zu verspotten und ihm zu drohen, dazu die Rufe als Sprechblase. Nur Bild, nur mit ?jb=1, aus mit ?jb4=0.
+// WAS DIE DATEI TUT: JB4 (JUBEL_FAHRPLAN.md): zwölf Arten, den Besiegten am Boden zu verspotten und ihm zu drohen, dazu die Rufe als Sprechblase. Nur Bild, seit JB7 eingeschaltet, aus mit ?jb4=0.
 // lach (Bauch halten) · affen (nachäffen, wie er umfiel) · sand (Sand auf ihn scharren) · gaehn · ohr (Hand ans Ohr) · wink (hinunterbeugen, winken) · fuss (Fuß auf die Brust) · nase (Faust unter die Nase) · klinge (Waffe neben den Kopf in den Sand, ohne Waffe die Faust) · hand (aufhelfen und wegziehen) · staub (Hände abklopfen, abwinken) · schlaf (Schlaflied)
 // Aufbau siehe kern.js daneben. Alles im Figurenmaß, Blick nach rechts, Boden 0, Schulterhöhe −49, der Arm reicht 26 Punkte weit. Rufe: at3/sprache/jubel-en.json, höchstens vier Wörter.
 (()=>{

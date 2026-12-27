@@ -104,7 +104,7 @@ function tonAn(){if(!X||!X.ton||!G.BXS)return;try{if(G.BXS.unlock())G.BXS.enable
 
 // ══════ Kamera ══════ erst der ganze Ring, dann beide aus der Nähe, beim Niederschlag auf den Liegenden
 function kamera(b,w,h,W,H){var A0=b.actors[0],B0=b.actors[1],N=G.MG.natur.kern,vx=function(a){var q=N.von(a);return q&&q.vx||0},mx=(A0.x+B0.x+vx(A0)+vx(B0))/2,my=(A0.y+B0.y)/2,ab=Math.abs(A0.x-B0.x),hoch=h>w*1.15,feld=X.t<-.35||X.t==null?hoch?430:470:kl(ab+(hoch?150:165),205,300),K=X.kam,ko=X.T.ko!=null&&X.t>X.T.ko,l=ko&&b.actors.filter(function(a){return a.down})[0];
- if(l){mx=(l.x*1.2+(l===A0?B0:A0).x*.8)/2;my=l.y;feld=X.jubelt!=null?G.MG.natur.jubel?230:300:235;if(X.jubelt!=null&&G.MG.natur.jubel)mx=(A0.x+vx(A0)+B0.x+vx(B0))/2/* JB1 */}if(X.feld)feld=X.feld;
+ if(l){mx=(l.x*1.2+(l===A0?B0:A0).x*.8)/2;my=l.y;feld=X.jubelt!=null?G.MG.natur.jubel?kl(Math.abs(A0.x+vx(A0)-B0.x-vx(B0))+130,230,320)/* JB7: lehnt er an den Seilen, bleiben beide im Bild */:300:235;if(X.jubelt!=null&&G.MG.natur.jubel)mx=(A0.x+vx(A0)+B0.x+vx(B0))/2/* JB1 */}if(X.feld)feld=X.feld;
  var zy=my-(feld>400?-4:34);if(!K)K=X.kam={x:mx,y:zy,feld:feld,t:performance.now()};var jetzt=performance.now(),d=kl((jetzt-K.t)/1000,0,.1),e=1-Math.exp(-2.6*d),e2=1-Math.exp(-1.7*d);K.t=jetzt;K.x+=(mx-K.x)*e;K.y+=(zy-K.y)*e;K.feld+=(feld-K.feld)*e2;
  return{zoom:Math.min(w,h)/K.feld/Math.min(w/W,h/H),x:K.x,y:K.y}}
 

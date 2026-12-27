@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: JB5 (JUBEL_FAHRPLAN.md): Angeben und Publikum, fünfzehn Posen zur Tribüne, in Arena und Boxring. Nur Bild, nur mit ?jb=1, aus mit ?jb5=0. Grundlage: kern.js daneben.
+// WAS DIE DATEI TUT: JB5 (JUBEL_FAHRPLAN.md): Angeben und Publikum, fünfzehn Posen zur Tribüne, in Arena und Boxring. Nur Bild, seit JB7 eingeschaltet, aus mit ?jb5=0. Grundlage: kern.js daneben.
 // Laut: muskel (Muskeln zeigen) · kuss (Kuss zur Tribüne) · beuge (tiefe Verbeugung) · trommel (auf die Brust, mit Schild auf den Schild) · wurf (Waffe hochwerfen und fangen, ohne Waffe eine Münze; Stufe 1 bis 3 lässt sie fallen) · anfeuern (Publikum anfeuern) · runde (Ehrenrunde) · riemen (Klinge oder Lederriemen küssen) · seil (auf die Seile lehnen, nur im Boxring)
 // Leise: schweiss (Schweiß abwischen) · unglaub (ungläubig auf die Hände schauen, Stufe 1 bis 3) · stuetz (erschöpft auf die Waffe gestützt) · nick (knappes Nicken, ab Stufe 8) · gruss (stummer Gruß mit der Klinge, ab Stufe 8) · wund (hält sich die Seite, für Verletzte, auch mit gebrochenem Bein)
 //

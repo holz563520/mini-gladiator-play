@@ -3,7 +3,7 @@
 // So geht es: Sobald die Waffen ruhen (b.finale, im Boxring der Zustand celebrate), sucht takt() Leute, die ohnehin nebeneinander stehen (NAEHE), und stellt sie im Bild die letzten Schritte zusammen. Kampf, Zeiten und Orte in der Rechnung bleiben, wie sie sind.
 // Bei zweien steht der Handelnde (Rolle A) immer etwas näher am Betrachter. Sein Arm liegt dann von selbst auf dem Rücken des anderen (Rolle B). Einzige Ausnahme ist ueber(): der Arm geht hinter dem Kopf des anderen durch.
 // Hände, die jemanden berühren, werden aus dessen Haltung gerechnet (feld, lokal), darum rutschen sie nicht. Handelt nur, wer eine Hand frei hat; mit Schild und Waffe bleibt rempel.
-// Wer gerade jubelt (natur/jubel, ?jb=1), gehört dem Jubel. Der Vollstrecker eines Urteils verlässt seine Gruppe sofort. Auswahl aus Kennungen (eigener Darstellungszufall), kein Kampfzufall, nichts steht am Kämpfer.
+// Wer gerade jubelt (natur/jubel), gehört dem Jubel. Der Vollstrecker eines Urteils verlässt seine Gruppe sofort. Auswahl aus Kennungen (eigener Darstellungszufall), kein Kampfzufall, nichts steht am Kämpfer.
 // M.natur.gruppe: von(a) → {G, rolle, q} oder null · seit(G) Sekunden seit Beginn (unter 0 = noch auf dem Weg) · wunsch = Name einer Geste für Prüfstand und Tests · arten
 (()=>{
 const M=window.MG,N=M&&M.natur;if(!N||!N.kern||!N.eb||N.gruppe)return;

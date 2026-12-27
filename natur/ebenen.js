@@ -24,12 +24,14 @@ const URFORM=new Map(),urform=g=>{const P=Object.getPrototypeOf(g);let U=URFORM.
 const DASH=6+NE,CLIP=DASH+1,LAGE=DASH+2,ART=DASH+3;let nummer=1;
 class Blatt{
  constructor(){this.istEbenen=true;this.leer()}
- leer(){this.echt=null;this.st=null;this.fest=false;this.stapel=[];this.figuren=[];this.F=null;this.T=null;this.pf=null;this.vorMal=null;this.f='#000000';this.vorF=null}
+ leer(){this.echt=null;this.st=null;this.fest=false;this.stapel=[];this.figuren=[];this.F=null;this.T=null;this.pf=null;this.vorMal=null;this.arm=null;this.f='#000000';this.vorF=null}
  auf(echt){this.leer();this.echt=echt;const m=echt.getTransform(),s=[m.a,m.b,m.c,m.d,m.e,m.f];for(const k of EIG)s.push(echt[k]);s.push(null,null,++nummer,++nummer);this.st=s;this.f=s[6];this.basis=s;this.fest=true}
  figur(a){const F={a,i:this.figuren.length,teile:{},reihe:null,info:null,hoch:null,back:false};this.figuren.push(F);this.F=F;this.teil('boden');return F}
  teil(n){if(this.vorMal){this.st=this.vorMal;this.f=this.vorF;this.vorMal=null;this.fest=true}const F=this.F;this.T=F.teile[n]||(F.teile[n]={n,F,op:[],m:null,st:null})}
  // Male, Wunden, Pfeile und Verbände gehen in das Teil, auf dem sie sitzen; an den Armen stimmt es schon (paintArm)
- teilVon(p,m){const n=MAL[p]||(m==='guts'||m==='bruiseHip'?'rock':m==='throat'||m==='mouthBlood'||m==='bruiseHead'?'kopf':null);if(n)this.teil(n);if(n==='kopf'&&this.F.dreh){/* FS3: Wunden drehen sich mit dem Kopf */const[h,w]=this.F.dreh;this.vorMal=this.st;this.vorF=this.f;this.translate(h.x,h.y);this.rotate(w);this.translate(-h.x,-h.y)}}
+ // JB7: Die Schulter gehört zum Rumpf; was danach kommt (Wunden weiter unten am Arm, Schild), geht zurück auf den Arm. Vorher landete es im Rumpf und damit unter oder über dem Arm
+ armZu(){if(this.arm){const n=this.arm;this.arm=null;this.teil(n)}}
+ teilVon(p,m){if((p==='ls'||p==='rs')&&this.T&&/^(arm|fore)/.test(this.T.n))this.arm=this.T.n;else if(this.arm&&/^[lr](ua|fa|h)$/.test(p))this.armZu();const n=MAL[p]||(m==='guts'||m==='bruiseHip'?'rock':m==='throat'||m==='mouthBlood'||m==='bruiseHead'?'kopf':null);if(n)this.teil(n);if(n==='kopf'&&this.F.dreh){/* FS3: Wunden drehen sich mit dem Kopf */const[h,w]=this.F.dreh;this.vorMal=this.st;this.vorF=this.f;this.translate(h.x,h.y);this.rotate(w);this.translate(-h.x,-h.y)}}
  kopfLage(h,w){this.F.dreh=[{x:h.x,y:h.y},w]}
  get canvas(){return this.echt.canvas}
  z(){if(this.fest){this.st=this.st.slice();this.fest=false}return this.st}

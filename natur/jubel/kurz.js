@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: JB6 (JUBEL_FAHRPLAN.md): kurzer Jubel mitten im Kampf, unter einer Sekunde, nach einem starken Treffer oder einem gefallenen Gegner (M.natur.jubel.kurz). Nur Bild, Arena und Boxring, nur mit ?jb=1, aus mit ?jb6=0, ?jb=0, ?jb1=0 oder ?fs=0.
+// WAS DIE DATEI TUT: JB6 (JUBEL_FAHRPLAN.md): kurzer Jubel mitten im Kampf, unter einer Sekunde, nach einem starken Treffer oder einem gefallenen Gegner (M.natur.jubel.kurz). Nur Bild, Arena und Boxring, seit JB7 eingeschaltet, aus mit ?jb6=0, ?jb=0, ?jb1=0 oder ?fs=0.
 // Elf Arten: faust (Faust hoch), schrei, huepf (Hüpfer), rang (zur Tribüne zeigen), horch (Hand ans Ohr), abwink (abwinken), brust (Faust auf die Brust), komm (heranwinken), waffe (Waffe hoch), achsel (Achselzucken), nick (knappes Nicken der Könner).
 //
 // kurz.melde('name',{…}):
