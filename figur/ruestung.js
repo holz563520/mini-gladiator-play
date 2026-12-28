@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: Muster der Rüstungen für den neuen Körper (KOERPER_FAHRPLAN.md, freigegeben mit PK1b): Leder, gemischt und Metall in Güte 0 bis 6, Rock, Schulterstück, drei Arsenal-Sätze mit abstehenden Teilen, drei Gürtel. Gehört zu teile.js und wird vor ihr geladen; vom Spiel noch nicht geladen (PK2b, PK3a). MG.figurRuestung, in Node module.exports.
+// WAS DIE DATEI TUT: Muster der Rüstungen für den neuen Körper (KOERPER_FAHRPLAN.md, freigegeben mit PK1b): Leder, gemischt und Metall in Güte 0 bis 6, Rock, Schulterstück, drei Arsenal-Sätze mit abstehenden Teilen, drei Gürtel. Dazu für das Spiel (PK3a, nur mit ?pk=1): die Güte an der Form (Rocksaum, Schulterkappe, Knie, Schulterkamm), Löcher in zerbrochener Rüstung und Gebrauchsspuren in groben Punkten. Gehört zu teile.js und wird vor ihr geladen. MG.figurRuestung, in Node module.exports.
 // Wort für Wort aus prototypes/koerper-skizze/ruestung.js, damit sich Änderungen am Muster leicht übertragen lassen. Unterschiede: Das hintere Glied dunkelt teile.js ab (hier steht immer der volle Ton), F ist die Figur aus teile.js, Q die Quelle (itemLook, beltArt, armorItems).
 // Gibt nur Farben je Körperpunkt zurück, die Form gehört dem Körper: null = Haut oder Kleid darunter, undefined = kennt das Stück nicht (übrige Arsenal-Sätze, dann nimmt teile.js deren Bild).
 // Gröbe wie am runden Kopf: Flächen und Bänder von mindestens zwei Punkten, je Fläche Grund, Schatten, ein Licht. Was absteht, malen nur abArm, abBein und abRumpf: eigene Lage mit eigenem Umriss, fest am Gelenk.
@@ -48,7 +48,7 @@ R.toene=toene;R.glied=(m,p,q,o,teil)=>{const T=toene(m),A=art(m),u=o.u,L=o.len,t
  return z(sch?T.d:t<-.1&&rand<2.7?T.h:li?T.l:T.g)};
 
 // ══════ Schulterstück ══════ e.u Weg vom Gelenk, L Länge der Kappe; x0…y1 Kasten der Kappe
-R.kappe=m=>m&&!m.NR&&m.q>=4?8:7.2;
+R.kappe=m=>m&&m.form&&!m.NR?[5,6.2,7.2,7.2,8,8.8,9.4][m.q]:m&&!m.NR&&m.q>=4?8:7.2;/* PK3a: je besser, desto weiter reicht das Schulterstück */
 R.schulter=(m,x,y,e,k,side,back)=>{const T=toene(m),A=art(m),Q=m.q,u=e.u,ende=k.L-u,mx=(k.x0+k.x1+1)/2,b=(k.x1-k.x0+1)/2,f=(x+.5-mx)/b,z=y-k.y0,sch=x<=k.x0+1+(z>3?1:0),li=f>-.25&&f<.62&&z>=1&&z<3,cy=(k.y0+k.y1)/2+.5;
  if(A)return A.schulter(T,{u,ende,f,z,sch,li,x,y,mx,cy,side,back});if(m.NR)return undefined;
  const F=m.mat==='medium'?T.e:T,rand=G=>sch?G.d:f>-.1&&f<.6?G.l:G.g,stein=Q===6&&Math.abs(x+.5-mx)<2&&Math.abs(y+.5-cy)<2;if(stein)return Math.abs(x+.5-mx)<1&&Math.abs(y+.5-cy)<1?T.s:T.b.g;
@@ -89,8 +89,8 @@ R.zier=(m,c,Q,psi,set)=>{const A=art(m),T=toene(m),q=m.q;if(m.NR&&!A)return;cons
   for(let j=0;j<h;j++){const z=Q.find(z=>z.y===y0+j);for(let i=0;i<b;i++){const k=Z[j][Math.min(b0-1,Math.floor((i+.5)/b*b0))],x=x0+i;if(k==='.'||x<z.l||x>z.r)continue;set(x,z.y,k==='s'?T.s:T.b[k])}}}};
 
 // ══════ Rock ══════ Streifen vier breit, unten ein Beschlag. X Lage auf dem Rock, y Zeile, l/r Rand, bis letzte Zeile
-R.rock=(m,X,x,y,l,r,bis,cloth)=>{const s=((X%5)+5)%5,sch=x-l<2,Q=m?m.q:0,A=m&&art(m),T=m&&toene(m);if(A)return A.rock(T,{s,X,x,y,l,r,bis,sch,cloth});const g=m.mat==='metal'?'#6b4e34':m.mat==='medium'?m.L.leather:m.NR?m.L.leather||'#51463a':m.grund,d=dunkel(g,.3),tuch=y>-26&&x>l+2&&x<r-2;
- if(s===0)return tuch&&Q?cloth:d;if(sch)return d;if(Q>=2&&y>=bis-1&&!m.NR){const F=m.mat==='leather'?Q>=5?T.b:null:Q>=4?T.b:T.e;if(F)return y===bis?F.d:F.g}if(Q===0&&s===3&&y>-23)return misch(g,d,.5);return y===-27?d:g};
+R.rock=(m,X,x,y,l,r,bis,cloth)=>{const s=((X%5)+5)%5,sch=x-l<2,Q=m?m.q:0,A=m&&art(m),T=m&&toene(m),F=m&&m.form&&!A;if(A)return A.rock(T,{s,X,x,y,l,r,bis,sch,cloth});const g=m.mat==='metal'?'#6b4e34':m.mat==='medium'?m.L.leather:m.NR?m.L.leather||'#51463a':m.grund,d=dunkel(g,.3),tuch=y>-26&&x>l+2&&x<r-2;
+ if(F&&s===1&&tuch&&y>-26)return cloth;/* PK3a: Streifen der Mannschaft zwei Punkte breit und in jeder Güte */if(s===0)return tuch&&(Q||F)?cloth:d;if(sch)return d;if(Q>=2&&y>=bis-1&&!m.NR){const F=m.mat==='leather'?Q>=5?T.b:null:Q>=4?T.b:T.e;if(F)return y===bis?F.d:F.g}if(Q===0&&s===3&&y>-23)return misch(g,d,.5);return y===-27?d:g};
 
 // ══════ Ruhe ══════ (Thomas, 28.12.2026: so verpixelt wie die Köpfe) Ein Punkt ohne gleichfarbigen Nachbarn nimmt die häufigste Farbe um sich an, bis keiner mehr allein steht. Haut bleibt, wie PK1a sie malt
 // F = Farben der Lage, haut = Farben, die bleiben. Verglichen wird die Farbe, nicht die Nummer
@@ -161,6 +161,30 @@ SAETZE.nr051={farben:{...satz('#a3b2b9','#eaf3f3',.36),b:satz('#d0a046','#ffe39a
  ab:{schulter(T,o){const s=o.aus||-Math.sign(o.S||1)*.5,x=o.x+Math.round(s*2.4*o.d),y=o.y-1-Math.round(2*(o.d-.75));o.stueck([[x-3,y+1],[x-1+s*3,y-5],[x+1+s*3,y-5],[x+3,y+1]],(X,Y)=>Y>=y?T.b.g:X<x+s*1.5?T.g:T.l,o.far)},
   ellbogen(T,o){muschel(T,o,2.6*o.d,5.6)},knie(T,o){muschel(T,o,3*o.d,6.4)}}};
 function muschel(T,o,tief,weit){const{p,hin,quer}=o;o.stueck([pkt(p,hin,-tief*.5,quer,-3.4),pkt(p,hin,tief*.6,quer,-3.2),pkt(p,hin,weit,quer,0),pkt(p,hin,tief*.6,quer,3.2),pkt(p,hin,-tief*.5,quer,3.4)],(X,Y)=>{const a=(X+.5-p.x)*hin.x+(Y+.5-p.y)*hin.y,b=(X+.5-p.x)*quer.x+(Y+.5-p.y)*quer.y;return Math.abs(b)<.8&&a>-1?T.l:a<-tief*.5+1.2?T.b.g:(X+.5-p.x)+(Y+.5-p.y)<-2.4&&hin.x>0||Y>p.y+1?T.d:T.g},o.far)}
-R.SAETZE=SAETZE;R.GURT=GURT;return R};
+R.SAETZE=SAETZE;R.GURT=GURT;
+
+// ══════ PK3a: Güte an der Form ══════ nur mit m.form (maler.js). Leiter: 0 zerfetzter Saum · 1 glatter Saum · 2 geschlitzter Saum · 3 Saum in Spitzen, Kniebuckel · 4 breite Zungen, etwas länger, Kniebuckel · 5 dazu Kamm auf der Schulter · 6 hoher Kamm, Spitze am Ellbogen, lange Spitzen
+R.rockLang=m=>m.q===0?-2:m.q===4?1:0;
+R.rockWeg=(m,X,x,y,l,r,bis)=>{const s=((X%5)+5)%5,u=bis-y,k=Math.floor(X/5),Q=m.q;if(y<=-22)return false;/* bis hierher reicht das Tuch darunter */if(m.kaputt&&((k%3)+3)%3===1)return true;/* zerbrochen: Streifen fehlen, das Bein darunter ist zu sehen */
+ if(Q===0)return u<[0,3,1,4,2][((k*3+(s>1?1:0))%5+5)%5]-1||u<0&&(x<l+1||x>r-1);if(u<0)return true;
+ if(Q===2)return s<2&&u<4;if(Q===3||Q===5)return s===0&&u<4||(s===1||s===4)&&u<(Q===3?3:2);if(Q===6)return s===0&&u<5||(s===1||s===4)&&u<3;if(Q===4)return s<2&&u<3&&(k&1)===0;return false};
+// Abstehende Teile je Güte: Knie, Schulter, Ellbogen. Gemalt um 0,0, P = Vieleck, f = Farbe(x,y). vx = Seite, nach der es zeigt (-1 links, 0 zum Betrachter, 1 rechts)
+R.ab=(m,ort,vx)=>{const Q=m.q,T=toene(m),F=m.mat==='medium'?T.e:T,Z=Q>=5?T.b:F;
+ if(ort==='knie'&&Q>=3){const v=vx*1.6;return{P:[[-3.4+v,-2],[-2+v,-4],[2+v,-4],[3.6+v,-2],[3.6+v,1],[2+v,3],[-2+v,3],[-3.4+v,1]],f:(x,y)=>y>=1?Z.d:x<-1+v?F.g:y<-1?Z.l:F.l}}
+ if(ort==='schulter'&&Q>=5){/* Kamm: ein stehender Rand auf der Kappe, nach außen höher; Güte 6 höher und geschwungen */const v=vx<0?-1:1,h=!vx?2:Q===6?6:3/* von der Seite flach, sonst läge er vor dem Kinn */,P=Q===6&&vx?[[-3.6,1],[-3,-2],[0,-3],[1.4,-h],[4.4,-h],[5,-3],[4.4,1]]:[[-3.6,1],[-3.6,-h+1],[-2,-h],[4,-h],[4.6,-h+1],[4.6,1]];return{P:P.map(([x,y])=>[x*v,y]),f:(x,y)=>y>=0?Z.d:y<-h+2?Z.l:Z.g}}
+ if(ort==='ellbogen'&&Q===6){const v=vx||-1;return{P:[[-v*2,-3],[v*2,-3],[v*6,0],[v*6,1],[v*2,3],[-v*2,3]],f:(x,y)=>y>=1?Z.d:x*v>2?Z.l:Z.g}}return null};
+
+// ══════ PK3a: zerbrochen ══════ Haltbarkeit null: Stücke fehlen, darunter ist der richtige Körper zu sehen. Zackiger Rand, zwei Punkte je Zacke
+const zacke=s=>(Math.floor((s+40)/2)&1)*2;
+R.loch=(e,teil)=>{const k=teil.slice(1),L=e.len;return k==='ua'||k==='t'?e.u>L*.45+zacke(e.s):e.u<L*.5+zacke(e.s)};
+R.lochSchulter=(x,y,K)=>y>(K.y0+K.y1)/2+zacke(x)-1;
+const RISSB=[[3,4],[2,4],[-1,7],[0,5],[-2,3],[-6,4],[-3,3],[-4,1],[-2,2],[-3,-1],[-3,-2]];/* je Zeile von, bis */
+// 1 = Loch, 2 = dunkler Rand darum
+R.lochBrust=(P,q,c)=>{if(P.st>2.6)return 0;const j=q.y-c.br+6,dx=Math.floor(P.s*q.a*(P.vorn?1:-1)),da=(x,z)=>{const r=RISSB[z];return!!r&&x>=r[0]&&x<=r[1]};return da(dx,j)?1:da(dx-1,j)||da(dx+1,j)||da(dx,j-1)||da(dx,j+1)?2:0};
+
+// ══════ PK3a: Gebrauchsspuren ══════ Stempel [x, y, breit, hoch, Ton], kein Punkt allein: d dunkler, D fast schwarz, l heller, b Blut, B dunkles Blut. Sie liegen nur auf dem Teil, zu dem sie gehören
+R.SPUR={kratzer:[[-3,-2,2,1,'l'],[-3,-1,3,1,'d'],[-1,-1,2,1,'l'],[-1,0,3,1,'d'],[1,0,2,1,'l'],[1,1,2,1,'d']],delle:[[-1,-1,3,2,'d'],[-1,1,3,1,'l']],loch:[[-1,-1,2,2,'D'],[-1,1,2,1,'l']],riss:[[-2,-3,2,2,'D'],[-1,-1,2,2,'D'],[-2,1,2,2,'D']],
+ schnitt:[[-3,-1,2,1,'D'],[-1,0,2,1,'D'],[1,1,2,1,'D'],[-3,0,2,1,'l'],[-1,1,2,1,'l']],blut:[[-1,-1,3,2,'b'],[0,1,2,2,'B']],lache:[[-2,-2,5,3,'b'],[-1,1,2,3,'B'],[2,1,1,2,'B']]};
+return R};
 if(typeof module==='object'&&module.exports)module.exports=bauen;else(W.MG??={}).figurRuestung=bauen;
 })(typeof self!=='undefined'?self:globalThis);

@@ -21,6 +21,7 @@
 // CE5: neue und verlorene Haken der Liste „Cage 'Em All“ (tieralbum.js z.gla.ce) → optionales Feld al = {n:[[Name, 0–3]], w:[[Name, 0–3]]} (1 Männchen, 2 Weibchen, 3 Hahn), je Haken eine Zeile.
 //   Verglichen wird mit dem gemerkten Stand der Haken im laufenden Tag (h.ak, im Spielstand, höchstens rund 4 KB). Alte Spielstände melden nichts, was schon da war. ?ce=0, ?ce1=0 und ?ce5=0 aus.
 // BG6: neue Insassen des Kerkers (kerker.js z.bg) → optionales Feld bo = [Kennung], je Kopf eine Zeile; verglichen mit h.gk (Insassen beim letzten Blick, höchstens 90 Kennungen). ?bg=0 und ?bg6=0 aus.
+// HR7: eigene Hunde beim Hunderennen, aus rennturnier.js z.hrt → optionales Feld hr = {a: Rennart, g: Gold, d: [[Name, 0 Vorlauf | 1 Halbfinale | 3 letzte Runde | 9 daheim, Platz, weiter]]}, eine Zeile; Text in rennen/turnier-ui.js. ?hr7=0 und ?hr=0 aus.
 // UG8: Kam das Training erst nach dem Bericht seines Tags an (langsames Gerät, viele Gladiatoren), wird es dort nachgetragen (nachtrag), damit Tafel und Anschlagtafel nichts auslassen.
 // UG6: Panne des Tages (panne): aus Tag und Feld o ausgelost, wer und welche Szene; nichts gespeichert, gleicher Bericht = gleiche Panne. keller-szenen.js spielt dieselbe am selben Tag unten vor. ?ug6=0 aus.
 // Hauptkern-Teil: Ereignis at3:tagesbericht (kernstart.js) zeigt die Karte, kern().berichtDaten() holt alle Berichte. Texte in sprache/bericht-en.json.
@@ -37,6 +38,7 @@ var ML6=!(root.location&&/[?&]ml6?=0(?![0-9])/.test(root.location.search||''));
 var SUT=!(root.location&&/[?&]tf(8|3a?)?=0(?![0-9])/.test(root.location.search||'')),KLS=['wildhund','wolf','baer','rind','katze'],GRD=['caught','fought','dead','recalled','none','range','spared','passed'],WOH=['beastrium','zwinger','stall','rabies'];
 var BG6=!(root.location&&/[?&]bg6?=0(?![0-9])/.test(root.location.search||''));
 var CE5=!(root.location&&/[?&]ce[15]?=0(?![0-9])/.test(root.location.search||''));
+var HR7=!(root.location&&/[?&]hr7?=0(?![0-9])/.test(root.location.search||''));
 var TAG=12000,MAXL=7,MAXP=160,MAXE=40,MAXW=120,MAXK=96,MAXV=200,MAXB=8,ORTE=['dummies','range','strength','pit','wall','course','beam','fists','benches'];
 var PANNEN={dummies:['dreh','sorry','nickerchen'],range:['geladen','dienstag','blind'],strength:['regret','fuss','stuetze'],pit:['griff','doppelt','gruss','goldzahn'],wall:['duft','schildkroete'],course:['anlauf','kopfueber','sackritt'],beam:['angeln','ruhig'],fists:['mauer','selbst','tanz'],benches:['puppenschlaf','brei','wecken']};
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
@@ -71,6 +73,11 @@ function album(z,a,h){if(!CE5)return;var B=a.ce&&a.ce.a,T=a.wf&&a.wf.tiere||[];
 function schmiedMaterial(z,d){var N=WS10&&z.smi&&z.smi.n9,SM=root.AT3SCHMIED||(typeof module!=='undefined'&&module.exports?require('../schmied.js'):null);if(!N||!SM||SM.AUS||SM.AUS9)return null;var S={n:0,g:0,l:0,w:[]},M={};
  N.frisch.forEach(function(e){if(e.tag!==d||e.g)return;S.n++;S.g+=e.gold|0;(e.mat||[]).forEach(function(x){var w=M[x[0]];if(!w)S.w.push(w=M[x[0]]=[x[0],0]);w[1]+=x[1];S.l+=x[2]*(SM.WARE[x[0]]|0)})});
  if(!S.n)return null;S.w.sort(function(a,b){return b[1]*SM.WARE[b[0]]-a[1]*SM.WARE[a[0]]||(a[0]<b[0]?-1:1)});return S}
+// HR7: wie weit die eigenen Hunde an diesem Tag kamen (Finale von Tag 26 zählt am Tag danach), sonst die Heimkehr. Gelesen wird erst beim Schreiben des Berichts, nichts wird mitgeschrieben
+function rennzeile(z,d){var T=z.hrt,R=null;if(!HR7||!T||T.roh)return null;[T.st?T:null,T.letzt].forEach(function(o){if(R||!o||!Array.isArray(o.erg)||!Array.isArray(o.eig))return;var gr=o.form==='gross',ende=gr?2:o.form==='tag'?1:0,L=[];
+  o.eig.forEach(function(id,nr){var x=null;o.erg.forEach(function(e){var b=e.i.indexOf(nr);if(b>=0&&d===o.tag+(gr&&e.r===2?1:0))x=[kurz(o.nm[nr]),e.r===ende?3:e.r,e.p[b],e.w&&e.w.indexOf(b)>=0?1:0]});if(x)L.push(x)});
+  if(!L.length&&o===T.letzt&&o.heim===d&&!o.aus&&o.erg.length)L=o.hunde.filter(function(h){return !h.raus}).map(function(h){return[kurz(h.name),9,h.platz|0,0]});if(L.length)R={a:o.art,g:L[0][1]===9?o.gold|0:0,d:L}});return R}
+function gutRennen(o){return o==null||typeof o==='object'&&['dash','mile','long','weight'].indexOf(o.a)>=0&&ganz(o.g,0,2e9)&&Array.isArray(o.d)&&o.d.length>=1&&o.d.length<=2&&o.d.every(function(e){return Array.isArray(e)&&e.length===4&&txt(e[0],80)&&[0,1,3,9].indexOf(e[1])>=0&&ganz(e[2],0,8)&&(e[3]===0||e[3]===1)})}
 function training(){return root.AT3TRAINING||null}
 function z10(v){return Math.round(v*10)}
 // Gelerntes eines Gladiators: Körperteile je Eigenschaft zum Mittel zusammengefasst ([pfad, vorher×10, nachher×10, Teile]), sonst Wert für Wert; nur was sich sichtbar bewegt hat
@@ -94,6 +101,7 @@ function baue(z,a,p,E){var R={t:p.t,n:Object.keys(p.r).length,N:{},l:[],k:[],s:[
  var AS2=root.AT3ASSESS,as=AS2&&z.kh?AS2.fuerBericht(z,p.t):[];if(as.length){R.as=as.slice(-MAXP);R.as.forEach(function(e){name(e[0])})}      // KH2: heute geprüft, optionales Feld as
  var vk=(z.wv&&z.wv.tage||[]).filter(function(e){return e.tag===p.t})[0];if(vk&&vk.n>0)R.d=[vk.n,vk.gold];      // WK5: am Marktstand verkauft
  var sm=schmiedMaterial(z,p.t);if(sm)R.sm=sm;      // WS10
+ var hr=rennzeile(z,p.t);if(hr)R.hr=hr;      // HR7
  var TF8=root.AT3TOTENFANS,of=TF8&&TF8.fuerBericht(z,p.t);if(of)R.of=of;      // TH8
  var MO8=root.AT3ORDENKASSE,or=MO8&&MO8.fuerBericht(z,p.t);if(or)R.or=or;      // MO8: Aufschlag der Mönche, optionales Feld or = [gesammelt, abgeliefert, Tonart] in Hundertstel Gold
  var HH=root.AT3HAHNHOF,hu=HU6&&HH&&HH.fuerBericht&&HH.fuerBericht(z,p.t);if(hu)R.hu=hu;      // HU6c
@@ -127,7 +135,7 @@ function gutBoss(L,n){return L==null||Array.isArray(L)&&L.length<=n&&L.every(fun
 function gutTag(h){return !!h&&gutBoss(h.gk,90)&&gutBoss(h.bo,MAXB)&&gutMaler(h.ml)&&gutAlbum(h.al)&&(h.ak==null||Array.isArray(h.ak)&&h.ak.length<=2000&&h.ak.every(function(k){return txt(k,50)}))&&gutBeute(h.a)&&gutSuche(h.su)&&ganz(h.t,0,1e9)&&ganz(h.ab,0,1e13)&&namen(h.r)&&namen(h.N)&&!!h.hp&&typeof h.hp==='object'&&Object.keys(h.hp).every(function(k){return /^\d+$/.test(k)&&ganz(h.hp[k],-1e4,1e4)})&&zahlen(h.b,2,MAXE)&&zahlen(h.m,3,MAXE)&&worte(h.x)&&(h.h==null||zahlen(h.h,4,MAXP))}
 function gutOrte(L){return Array.isArray(L)&&L.length<=MAXV&&L.every(function(e){return Array.isArray(e)&&e.length>2&&e.length<=2+ORTE.length&&ganz(e[0],1,1e9)&&ganz(e[1],0,1)&&e.slice(2).every(function(b){return ORTE.indexOf(b)>=0})})}
 function gutHahn(h){var P=function(L){return Array.isArray(L)&&L.length<=MAXE&&L.every(function(e){return Array.isArray(e)&&e.length===2&&txt(e[0],80)&&ganz(e[1],0,1e9)})};return h==null||!!h&&P(h.k)&&P(h.v)&&worte(h.x)}
-function gutBericht(R){return !!R&&gutSchmied(R.sm)&&gutBoss(R.bo,MAXB)&&gutMaler(R.ml)&&gutAlbum(R.al)&&gutSuche(R.su)&&(R.sd==null||Array.isArray(R.sd)&&R.sd.length===2&&KLS.indexOf(R.sd[0])>=0&&ganz(R.sd[1],1,1e6))&&(R.ba==null||zahlen([R.ba],3,1)&&R.ba.every(function(v){return v>=0}))&&(R.di==null||zahlen([R.di],8,1)&&R.di.every(function(v){return v>=0}))&&gutHahn(R.hu)&&gutBeute(R.a)&&ganz(R.t,0,1e9)&&ganz(R.n,0,1e6)&&namen(R.N)&&zahlen(R.k,5,MAXK)&&zahlen(R.s,3,MAXP)&&zahlen(R.h,4,MAXP)&&zahlen(R.m,3,MAXE)&&zahlen(R.b,2,MAXE)&&(R.v==null||zahlen(R.v,2,MAXV))&&(R.o==null||gutOrte(R.o))&&(R.d==null||Array.isArray(R.d)&&R.d.length===2&&ganz(R.d[0],1,1e9)&&ganz(R.d[1],0,1e12))&&(R.as==null||zahlen(R.as,2,MAXP))&&(R.of==null||zahlen([R.of],3,1))&&(R.or==null||zahlen([R.or],3,1)&&R.or[0]>=0&&R.or[2]>=0&&R.or[2]<3)&&worte(R.x)&&ganz(R.f,0,2)&&
+function gutBericht(R){return !!R&&gutRennen(R.hr)&&gutSchmied(R.sm)&&gutBoss(R.bo,MAXB)&&gutMaler(R.ml)&&gutAlbum(R.al)&&gutSuche(R.su)&&(R.sd==null||Array.isArray(R.sd)&&R.sd.length===2&&KLS.indexOf(R.sd[0])>=0&&ganz(R.sd[1],1,1e6))&&(R.ba==null||zahlen([R.ba],3,1)&&R.ba.every(function(v){return v>=0}))&&(R.di==null||zahlen([R.di],8,1)&&R.di.every(function(v){return v>=0}))&&gutHahn(R.hu)&&gutBeute(R.a)&&ganz(R.t,0,1e9)&&ganz(R.n,0,1e6)&&namen(R.N)&&zahlen(R.k,5,MAXK)&&zahlen(R.s,3,MAXP)&&zahlen(R.h,4,MAXP)&&zahlen(R.m,3,MAXE)&&zahlen(R.b,2,MAXE)&&(R.v==null||zahlen(R.v,2,MAXV))&&(R.o==null||gutOrte(R.o))&&(R.d==null||Array.isArray(R.d)&&R.d.length===2&&ganz(R.d[0],1,1e9)&&ganz(R.d[1],0,1e12))&&(R.as==null||zahlen(R.as,2,MAXP))&&(R.of==null||zahlen([R.of],3,1))&&(R.or==null||zahlen([R.or],3,1)&&R.or[0]>=0&&R.or[2]>=0&&R.or[2]<3)&&worte(R.x)&&ganz(R.f,0,2)&&
  Array.isArray(R.w)&&R.w.length<=MAXE&&R.w.every(function(e){return Array.isArray(e)&&e.length===3&&txt(e[0],40)&&ganz(e[1],0,1e9)&&ganz(e[2],0,1e9)})&&
  Array.isArray(R.l)&&R.l.length<=MAXP&&R.l.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],1,1e9)&&Array.isArray(e[1])&&e[1].length<=MAXW&&e[1].every(function(x){return Array.isArray(x)&&(x.length===3||x.length===4)&&txt(x[0],40)&&ganz(x[1],-1e6,1e6)&&ganz(x[2],-1e6,1e6)&&(x.length===3||ganz(x[3],1,99))})})}
 function ausStand(d){if(!d||typeof d!=='object'||d.v!==1)return null;return{h:gutTag(d.h)?kopie(d.h):null,p:gutTag(d.p)?kopie(d.p):null,L:Array.isArray(d.L)?kopie(d.L.filter(gutBericht).slice(-MAXL)):[]}}
@@ -244,6 +252,7 @@ function html(R){var h='<p class="lb2s">'+ESC(satz(R))+'</p>';
  h+=teil('tote',R.x.map(function(n){return zeile(ESC(t('tot',{n:n})))}).join('')+(Array.isArray(R.e)?R.e:[]).filter(function(n){return txt(n,80)}).map(function(n){return zeile(ESC(t('einzug',{name:n})))}).join(''));      // TH7
  var FL=root.AT3SPIEL&&root.AT3SPIEL.glad&&root.AT3SPIEL.glad.fa;FL=(FL&&FL.log||[]).filter(function(e){return e.tag===R.t});if(FL.length)h+='<h4>Away arenas</h4>'+FL.map(function(e){return zeile(ESC(e.text))}).join('');      // AP6: Kämpfe in fremden Arenen (fremdarena.js satz)
  var BS=!/[?&]bs8?=0(?![0-9])/.test(root.location&&root.location.search||'')&&root.AT3SPIEL&&root.AT3SPIEL.kern&&root.AT3SPIEL.kern(),bt=BS&&BS.zustand&&BS.zustand.bogenturnier,bl=bt&&(bt.t&&bt.t.st&&bt.t.tag===R.t?bt.t:bt.letzt&&bt.letzt.tag===R.t?bt.letzt:null);if(bl)h+='<h4>Archery</h4>'+zeile(ESC(bl.E.filter(function(e){return e.f}).map(function(e){return e.nm+(e.p===1?' wins':' '+(e.p?'comes '+e.p+(['','st','nd','rd'][e.p]||'th'):'shoots'))}).join(', ')+' in '+bl.ort+'. '+bl.gold+' gold.'+(bl.tote.length?' '+bl.tote.join(' and ')+' died under the apple.':bl.verl.length?' '+bl.verl.join(' and ')+' held the apple. Badly.':'')));      // BS8: höchstens eine Zeile
+ if(R.hr&&HR7&&root.L4RENNTURNIER)h+=root.L4RENNTURNIER.bericht(R.hr,R.t);      // HR7
  h+=teil('panne',pannenZeile(R));      // UG6: gleich oben, sonst findet sie bei vielen Gladiatoren niemand
  var O={},da={};(R.o||[]).forEach(function(e){O[e[0]]=e});var l=R.l.map(function(e,i){var L=e[1];da[e[0]]=1;return '<div class="lb2g">'+nm(R,e[0])+orte(O[e[0]])+'<br>'+werte(L.slice(0,3),e[0])+(L.length>3?'<details><summary>'+ESC(t('mehr',{n:L.length-3}))+'</summary>'+werte(L.slice(3),e[0])+'</details>':'')+ortSpruch(R,O[e[0]],i)+'</div>'}).join('');
  l+=(R.o||[]).filter(function(e){return !da[e[0]]}).map(function(e){return '<div class="lb2g">'+nm(R,e[0])+orte(e)+'<br><span class="leise">'+ESC(t(e[2]==='benches'?'ort.bank':'ort.nichts'))+'</span></div>'}).join('');
@@ -314,7 +323,7 @@ if(D&&L4&&!AUS){
    '#ludus4 .lb2n{font:inherit;background:none;border:0;border-bottom:1px solid var(--rand);padding:4px 0;margin:0;color:var(--tinte);cursor:pointer;text-align:left}#ludus4 .lb2a{display:block;width:100%;font:inherit;text-align:left;background:none;border:0;border-bottom:1px dotted var(--rand);color:var(--tinte);padding:6px 2px;min-height:40px;cursor:pointer}#ludus4 .lb2f{margin:4px 0 0}';
   D.head.appendChild(st)}}
 
-var API={AUS:AUS,TAG:TAG,MAXL:MAXL,schritt:schritt,stand:stand,ausStand:ausStand,daten:daten,lernListe:lernListe,panne:panne,PANNEN:PANNEN,html:html,satz:satz,lage:lage,wertName:wertName,
+var API={AUS:AUS,TAG:TAG,MAXL:MAXL,schritt:schritt,stand:stand,ausStand:ausStand,daten:daten,lernListe:lernListe,panne:panne,PANNEN:PANNEN,html:html,rennzeile:rennzeile,gutRennen:gutRennen,satz:satz,lage:lage,wertName:wertName,
  texte:function(j){if(j)TX=j;return TX},zeige:zeige,tafel:tafel,neuer:neuer,zu:zu,offen:offen,stat:stat};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3BERICHT=API;
 })(typeof window!=='undefined'?window:typeof self!=='undefined'?self:this);

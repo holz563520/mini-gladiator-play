@@ -1,0 +1,86 @@
+{
+ "hinweis": "MA4 (MANAGER_FAHRPLAN.md): Texte für What's On im Spiel (ludus/kalender.js) und den Turniertag nur zum Lesen (manager/kalender.js), ergänzt manager-en.json. Spiel nur Englisch, Vorschläge (Regel 11). Listen sind Sprüche von Quintus: höchstens 95 Zeichen, ohne Zahlen, gewählt nach dem Spieltag. {n} Zahl, {name} Turnier, {weg} Fußweg.",
+ "texte": {
+  "tafel.name": "What’s On",
+  "tafel.gruppe": "Your Manager",
+  "tafel.text": "Thirty days of other people’s funerals. Quintus has drawn little swords on yours.",
+  "tafel.frage": "Quintus is looking for his pencil.",
+  "tafel.nichts": "Nothing within reach for thirty days.",
+  "tafel.heute": "Today: {name}",
+  "tafel.1": "Tomorrow: {name}",
+  "tafel.n": "In {n} days: {name}",
+  "tafel.zu": "The calendar has gone missing. Try again.",
+
+  "bs.name.city.rings": "The Archers’ Meet",
+  "bs.name.province.rings": "The Feather Meet",
+  "bs.regel.city.rings": "Ten Rings on straw. The straw is ahead.",
+  "bs.regel.province.rings": "For men with a feather. Without one, the open field.",
+
+  "les.regel.hr.dash": "A short sprint. Blink and you owe somebody money.",
+  "les.regel.hr.mile": "All around the market. The butcher closes early.",
+  "les.regel.hr.long": "Once round everything. Long legs, short memories.",
+  "les.regel.hr.weight": "They pull. The coffin is usually occupied.",
+  "les.regel.tk.bite": "Two beasts, one fight, very little small talk.",
+  "les.regel.tk.last": "Eight beasts, three rounds, one appetite.",
+  "les.regel.tk.dinner": "One beast, a queue of others, table manners optional.",
+  "les.regel.tk.ark": "Sixteen beasts in two days. It does not end like the story.",
+
+  "les.nichts": "No tournament within reach. Everyday fights still go on at the gate.",
+  "les.wer": "Who may go",
+  "les.wer.1": "1 man",
+  "les.wer.n": "{n} men",
+  "les.wer.bis": "up to {n} men",
+  "les.wer.1.race": "1 dog",
+  "les.wer.n.race": "{n} dogs",
+  "les.wer.bis.race": "up to {n} dogs",
+  "les.wer.1.beast": "1 beast",
+  "les.wer.n.beast": "{n} beasts",
+  "les.wer.bis.beast": "up to {n} beasts",
+  "les.stufe": "How rough",
+  "les.stufe.n": "level {n} of 5",
+  "les.tage": "Days worth remembering",
+  "les.schild": "The sign goes up",
+  "les.schild.satz": "until then the place may still move",
+  "les.los": "Last day to leave",
+  "les.los.vorbei": "Too late to leave",
+  "les.los.satz": "{weg}, one way",
+  "les.kampf": "The fight",
+  "les.kampf.satz": "bring somebody you can spare",
+  "les.kampf.archer": "The shooting",
+  "les.kampf.archer.satz": "stand behind them, never beside",
+  "les.kampf.race": "The race",
+  "les.kampf.race.satz": "nobody dies, some are disappointed",
+  "les.kampf.beast": "The beasts",
+  "les.kampf.beast.satz": "front seats are cheap for a reason",
+  "les.sprung.gladiator": "To the tournament",
+  "les.sprung.archer": "To the tournament",
+  "les.sprung.race": "To the dog races",
+  "les.sprung.beast": "To the beast fair",
+  "les.spruch.blei": [
+   "The day is certain. The place depends on who still has a roof by then.",
+   "I write it in pencil, my friend. Like your men’s names.",
+   "Plenty of time. For us. I would not say it to the men."
+  ],
+  "les.spruch.tinte": [
+   "The sign is up. Somebody has already been sick against it. It is official.",
+   "Ink, my friend. From now on only the men are erasable.",
+   "They have ordered the sand. And the shovels. Pick somebody nice."
+  ],
+  "les.spruch.einlass": [
+   "They will not let us in. I offered them my smile. They have seen it.",
+   "Closed doors, my friend. I have a foot in several. Not in this one."
+  ],
+  "les.spruch.niemand": [
+   "We have nobody for this. I could go. I have a note from my mother.",
+   "Nobody to send, my friend. I looked twice. Then I looked at the cook."
+  ],
+  "les.spruch.spaet": [
+   "Too late, my friend. We would arrive for the sweeping up.",
+   "That ship has sailed. I sold two tickets for it."
+  ],
+  "les.spruch.heute": [
+   "It is today. Listen. That is either applause or somebody’s ribs.",
+   "Today, my friend. I am wearing the toga that does not show the stains."
+  ]
+ }
+}
