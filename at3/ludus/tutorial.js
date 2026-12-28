@@ -41,7 +41,7 @@ function merke(id,schritt){if(gesehen(id))return;stand(stand().filter(function(x
 function neu(t){t.schritte.forEach(function(s,i){if(!s.name)s.name=String(i)});TUT[t.id]=t;return t}
 function laden(id){if(LADE[id])return LADE[id];var v=V?'?v='+V:'';
  return LADE[id]=Promise.all([TUT[id]||new Promise(function(ok,no){var s=D.createElement('script');s.src=BASIS+'tut/'+id+'.js'+v;s.onload=ok;s.onerror=function(){s.remove();no(new Error(s.src))};D.head.appendChild(s)}),
-  root.fetch(BASIS+'../sprache/tut-'+id+'-en.json'+v).then(function(r){if(!r.ok)throw new Error('tut-'+id+'-en.json '+r.status);return r.json()})]).then(function(a){var t=TUT[id];if(!t)throw new Error('tut/'+id+'.js: L4TUT.neu fehlt');t.TX=a[1];return schriftDa().then(function(){return t})}).catch(function(e){LADE[id]=null;throw e})}
+  root.fetch(BASIS+'../sprache/tut-'+id+'-en.json'+v).then(function(r){if(!r.ok)throw new Error('tut-'+id+'-en.json '+r.status);return r.json()})]).then(function(a){var t=TUT[id];if(!t)throw new Error('tut/'+id+'.js: L4TUT.neu fehlt');t.TX=a[1];return Promise.all([schriftDa()].concat(Object.keys(KB).map(function(k){return KB[k].da}))).then(function(){return t})}).catch(function(e){LADE[id]=null;throw e})}
 // Schrift und Tonliste, höchstens 3 s: vorher stünde die Größe der Blase nicht fest
 function schriftDa(){if(!neuB())return Promise.resolve();return Promise.race([Promise.all([D.fonts&&D.fonts.load?D.fonts.load('20px "AT3 Text"').catch(function(){}):0,root.L4TON&&root.L4TON.laden()]),new Promise(function(ok){setTimeout(ok,3000)})]).then(function(){root.L4BLASE.bereit()})}
 function fuer(ort){var e=LISTE.filter(function(x){return x.ort===ort})[0];return e?e.id:null}
@@ -208,7 +208,11 @@ function frage(){if(A||WARTET||D.hidden)return;var offen=LISTE.filter(function(e
 function zeitgeber(){if(SELBST&&!UHR)UHR=setInterval(frage,1000)}
 root.addEventListener('at3:l4t',zeitgeber);
 
-root.L4TUT={neu:neu,starte:starte,laeuft:function(){return A?A.t.id:null},gesehen:gesehen,fuer:fuer,
+// Fertiges Gesicht 96 × 96 aus ludus/<datei> für das Kopffeld kopf; der erste Aufruf lädt, laden() wartet darauf (null, solange es fehlt)
+var KB={};
+function kopfBild(datei){var b=KB[datei];if(!b){b=KB[datei]={im:new root.Image()};b.da=new Promise(function(ok){b.im.onload=b.im.onerror=function(){ok()}});b.im.src=BASIS+datei+(V?'?v='+V:'')}
+ if(!b.im.complete||!b.im.naturalWidth)return null;var c=D.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(b.im,0,0);return c}
+root.L4TUT={neu:neu,kopfBild:kopfBild,starte:starte,laeuft:function(){return A?A.t.id:null},gesehen:gesehen,fuer:fuer,
  erklaere:function(ort){var id=fuer(ort);return id?starte(id,true).catch(function(e){if(root.console)console.warn('VB7:',e);return false}):Promise.resolve(false)},
  still:function(){return !!A&&neuB()},weiter:weiter,ueberspringen:ueberspringen,karteAuf:karteAuf,stand:stand,mess:mess,LISTE:LISTE,
  lage:function(){return A?{id:A.t.id,i:A.i,schritt:A.s.name,art:A.art,text:TEIL?TEIL.text.textContent:'',schleife:!!RAF,uhr:!!UHR}:{id:null,schleife:!!RAF,uhr:!!UHR}}};

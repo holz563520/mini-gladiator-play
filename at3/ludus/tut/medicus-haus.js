@@ -8,8 +8,9 @@
 var T=root.L4TUT;if(!T)return;
 var ID='medicus-haus',BETTEN='medicus-betten',ORT='medicus',FIG='sf6-medicus',folge=false;
 function doktor(){var f=root.L4&&root.L4.figuren().filter(function(x){return x.id===FIG&&!x.aus&&x.x>0})[0];return f?'figur:'+FIG:ORT}
-// Sein Gesicht für die Blase: der Kopf aus medicus-leute.png (npc.js, NF3), Stehen von vorn links; ohne das Bild bleibt es weg
-function gesicht(){var N=root.L4NPC,p=N&&N.personen?N.personen().filter(function(x){return x.id==='medicus'&&x.bild&&x.bild.img&&x.spec.blatt})[0]:null;if(!p)return null;
+// Sein Gesicht für die Blase: die Großaufnahme wie am Stuhl (doktor-kopf.png aus at3/doktor-nah.js); bis das Bild da ist, bleibt es weg. ?dn=0: der Kopf aus medicus-leute.png wie bisher
+var NAH=!/[?&]dn=0(?![0-9])/.test(root.location&&root.location.search||'');if(NAH&&T.kopfBild)T.kopfBild('doktor-kopf.png');
+function gesicht(){if(NAH)return T.kopfBild?T.kopfBild('doktor-kopf.png'):null;var N=root.L4NPC,p=N&&N.personen?N.personen().filter(function(x){return x.id==='medicus'&&x.bild&&x.bild.img&&x.spec.blatt})[0]:null;if(!p)return null;
  var c=root.document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=96;g.imageSmoothingEnabled=false;g.drawImage(p.bild.img,8*48+11,21,30,30,0,0,96,96);return c}
 function drin(){return !!(root.L4U&&root.L4U.offen()==='krankenhaus')}
 function abgang(){var k=root.L4U&&root.L4U.karteVon&&root.L4U.karteVon(ORT);return !!k&&k.id==='krankenhaus'}

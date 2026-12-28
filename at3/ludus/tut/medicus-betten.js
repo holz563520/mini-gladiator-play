@@ -24,8 +24,9 @@ function suche(){bett=unten()?patient():null}
 // Sichtbarer Teil der Auswahl im Fenster des Stuhls, höchstens zwei Fünftel der Seite, damit die Blase daneben passt
 function auswahl(){var f=fenster(),e=f&&f.querySelector('.kh5r'),b=e&&e.getBoundingClientRect();return b&&b.width?{x:b.left,y:b.top,w:b.width,h:Math.min(b.height,root.innerHeight*.4),bild:true}:null}
 
-// Sein Gesicht für die Blase: der Kopf aus medicus-leute.png (npc.js, NF3), Stehen von vorn links; ohne das Bild bleibt es weg
-function gesicht(){var N=root.L4NPC,p=N&&N.personen?N.personen().filter(function(x){return x.id==='medicus'&&x.bild&&x.bild.img&&x.spec.blatt})[0]:null;if(!p)return null;
+// Sein Gesicht für die Blase: die Großaufnahme wie am Stuhl (doktor-kopf.png); ?dn=0: der Kopf aus medicus-leute.png
+var NAH=!/[?&]dn=0(?![0-9])/.test(root.location&&root.location.search||'');if(NAH&&T.kopfBild)T.kopfBild('doktor-kopf.png');
+function gesicht(){if(NAH)return T.kopfBild?T.kopfBild('doktor-kopf.png'):null;var N=root.L4NPC,p=N&&N.personen?N.personen().filter(function(x){return x.id==='medicus'&&x.bild&&x.bild.img&&x.spec.blatt})[0]:null;if(!p)return null;
  var c=root.document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=96;g.imageSmoothingEnabled=false;g.drawImage(p.bild.img,8*48+11,21,30,30,0,0,96,96);return c}
 // Der Fingertipp, der den Stuhl trifft, darf nicht zugleich einen Mann in der Liste wählen, die darunter aufgeht (quer und am PC)
 var halt=null;
