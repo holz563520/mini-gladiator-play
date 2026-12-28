@@ -63,7 +63,8 @@ function rufVon(z,k){if(!z)return 0;var t=tagVon(z),r=z.mg?eff(z.mg.ruf[k],t):0;
 function rufDieb(z,k,v){var R=z.td.ruf,t=tagVon(z),w=klemm(eff(R[k],t)+v);if(w)R[k]=[w,t];else delete R[k]}
 function rufDazu(z,k,v){var m=z.mg,t=tagVon(z),w=Math.max(-Z.ruf.max,Math.min(Z.ruf.max,eff(m.ruf[k],t)+v));if(w)m.ruf[k]=[w,t];else delete m.ruf[k]}
 // marktreise.js aufbruch: Gewichte der Orte ringsum. Ohne Ruf dieselbe Liste wie vorher
-function gewichte(z,L,alle){var D=alle&&z.td&&z.td.ruf;if(AUS||!z.mg&&!D)return L.slice();var R=z.mg?z.mg.ruf:{},t=tagVon(z),n=0,k;for(k in R)n++;if(D)for(k in D)n++;if(!n)return L.slice();
+function gewichte(z,L,alle){var FZ=z&&(z.ko||z.fi&&z.fi.r)&&mod('AT3FINANZZIEL','komitee/finanzen.js');if(FZ&&FZ.gewichte)L=FZ.gewichte(z,L);      // FI9 (Tell the World): die eine Stelle; ohne Ziel dieselbe Liste
+ var D=alle&&z.td&&z.td.ruf;if(AUS||!z.mg&&!D)return L.slice();var R=z.mg?z.mg.ruf:{},t=tagVon(z),n=0,k;for(k in R)n++;if(D)for(k in D)n++;if(!n)return L.slice();
  return L.map(function(e){var r=D?rufVon(z,e[0]):eff(R[e[0]],t);return r?[e[0],e[1],e[2]*Math.max(.2,1+r/Z.ruf.zug)]:e})}
 
 // ══════ Bestellungen ══════
