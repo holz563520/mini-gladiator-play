@@ -240,7 +240,7 @@ const LEER=[],holen=()=>LEER.pop()||new Blatt(),zurueck=B=>{B.leer();LEER.push(B
 // Eine Figur allein (auch in die Zwischenbilder von arena.js)
 function einzeln(a,echt,setze,male){const B=holen();B.auf(echt);const F=B.figur(a);F.y=a.y;const zw=a._paintCtx===echt;if(zw)a._paintCtx=B;/* Zwischenbild: gangarten.js erkennt die Fläche daran und rechnet Waffenspitze und Trefferstelle zurück ins Feld */
  setze(B);try{male()}finally{if(zw)a._paintCtx=echt;setze(echt);try{const L=reihe([F]);N.eb.pruef?.(B,L,[F]);const b2=a._fsBoden;if(b2){/* FS13: Zwischenbild eines Liegenden in zwei Schichten, damit Schatten und Waffe nie auf einem anderen liegen */B.echt=b2;B.male(L.filter(T=>T.n==='boden'));B.echt=echt;B.male(L.filter(T=>T.n!=='boden'))}else B.male(L)}finally{zurueck(B)}}}
-const mensch=a=>!a.rex&&!a.hahn&&!a.draggedBy&&!a.grabbedBy&&a.g&&a.g.body;
+const mensch=a=>!a.rex&&!a.hahn&&(!a.draggedBy&&!a.grabbedBy||!!N.geschleift?.an(a)/* FS55 */)&&a.g&&a.g.body;
 // Fasst nahe Figuren zusammen. O = Liste der Dinge im Bild {y, x, a, render}. Aufgezeichnet wird jeder an seinem alten Platz in der Reihe (Waffen zielen auf das eben Gemalte), wirklich gemalt beim letzten der Gruppe
 // FS10: gemalt wird er, wo der Bewegungskern ihn hinstellt (Schritt auf den Gegner zu, nur im Bild)
 const vers=a=>{const q=N.kern&&N.kern.von(a);return q&&(q.vx||q.vy)?q:null};
