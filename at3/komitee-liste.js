@@ -1,0 +1,10 @@
+// WAS DIE DATEI TUT: Wer im Komitee reden darf (AT3 Schritt KO2, KOMITEE_FAHRPLAN.md, Schnittstelle). Je Phase genau eine Zeile, sonst fasst sie nichts vom Komitee an. self.AT3KOMITEELISTE, geladen von komitee.js im Weltkern.
+// {id: Kürzel der Phase, figur: 'voss'|'greasepalm'|'synergus'|'keeneye'|'bliss'|'overdraft', kern: Weltkern-Datei (ruft AT3KOMITEE.melde), text: Sprachdatei für den Hauptkern, aus: Notausschalter der Phase, 'ma' = ?ma=0}
+// Beispiel: {id:'MA',figur:'synergus',kern:'komitee/manager.js',text:'sprache/komitee-manager-en.json',aus:'ma'}
+// Steht eine Phase nicht (mehr) hier, ist ihr Schalter aus oder lädt ihre Datei nicht, ruhen ihre laufenden Ziele und bleiben gespeichert.
+(function(root){
+'use strict';
+var L=[
+];
+if(typeof module!=='undefined'&&module.exports)module.exports=L;root.AT3KOMITEELISTE=L;
+})(typeof self!=='undefined'?self:globalThis);

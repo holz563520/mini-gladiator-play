@@ -1,8 +1,10 @@
-// WAS DIE DATEI TUT: Klang der Band im Trainingskeller (Phase KM, KELLERMUSIK_FAHRPLAN.md): schwerer Marsch mit Schleifrad, Sackpfeife, Trommeln, tiefem Gesang mit gerolltem R und Männerchor in alten Quinten. self.AstraKeller = {singe, stimme}.
-// Eigener Weg im Hintergrundkern, nur für Lieder mit der Melodie „keller-…“: gesang-worker.js lädt dann wild.js (Klänge) und diese Datei. Alle anderen Lieder rührt sie nicht an. Nie im Hauptkern laden.
-// Noten, Text und Ablauf: kellerband.json. Je Lied: bpm, takte, ausklang (Sekunden), laut, teile [[Name, ab Takt], …], hebt [ab Takt, Halbtöne] = alles ab dort höher, riff, akkorde (je Teil), thema (Sackpfeife),
-//   zeilen: ab (Schlag ab 0), wer (G Gravius, C Chor mit Gravius, T Corporal Thud, R ein Mann beim Training), noten „MIDI:Schläge …“ (r = Pause) oder rede:1 = gesprochen, text, teilung, latein {wort: Lautschrift}, sinn, v = Lautstärke.
-// Heraus wie bei allen Liedern: kopf (dazu kopf.keller = Schläge je Musiker für das Bild), je Zeile ein stueck, fertig. Die Stimmen sind frei gebaute Rollen aus Astra, kein Nachbau eines echten Sängers. Keine Aufnahmen. Gleicher Seed = gleicher Ton.
+// WAS DIE DATEI TUT: Klang der Band im Trainingskeller (Phase KM, KELLERMUSIK_FAHRPLAN.md): Motivations-Death-Metal. Tiefe Gitarrenwand, Doppelbass, schwerer Marsch, acht Instrumente aus dem Ludus, Growl und tiefer Gesang mit gerolltem R. self.AstraKeller = {singe, stimme, namen}.
+// Eigener Weg im Hintergrundkern, nur für Lieder mit der Melodie „keller-…“: gesang-worker.js lädt dann wild.js (Klänge, Growl) und diese Datei. Alle anderen Lieder rührt sie nicht an. Nie im Hauptkern laden.
+// Auftrag: {lied:{melodie:'keller-<name>', namen:['Brutus', …]}, seed}. namen: 0 bis 6 Leute, die gerade üben; weniger als sechs wiederholen sich, ganz ohne ruft Gravius „Nobody!“. spur:'band' oder 'stimme' = nur diese Hälfte (Messen).
+// Noten, Text und Ablauf: kellerband.json. Je Lied: tempo [[ab Takt, Schläge je Minute], …], takte, ausklang (Sekunden), laut, teile [[Name, ab Takt], …],
+//   riff {Teil: [Takt, …]} = Sechzehntel „MIDI:Länge“, x = Handballen, r = Pause; solo [[Instrument, ab Schlag, Noten „MIDI:Schläge“, Stärke], …]; pegel je Spur,
+//   zeilen: ab (Schlag ab 0), wer (G Gravius, C Chor mit Gravius), art (growl, gesang, rede), noten „MIDI:Schläge …“, text (mit {name1} … {name6}, dann platz = Schläge statt noten), latein {wort: Lautschrift}, sinn, v = Lautstärke.
+// Heraus wie bei allen Liedern: kopf (dazu kopf.keller = Schläge je Musiker für das Bild, kopf.zeilen = gesungener Text mit Namen), je Zeile ein stueck, fertig. Die Stimmen sind frei gebaute Rollen aus Astra, kein Nachbau eines echten Sängers. Keine Aufnahmen. Gleicher Seed = gleicher Ton.
 'use strict';
 self.AstraKeller=(()=>{
  const TAU=2*Math.PI,SEK=125,weich=x=>x<=0?0:x>=1?1:x*x*(3-2*x),hz=m=>440*2**((m-69)/12);
@@ -42,77 +44,186 @@ self.AstraKeller=(()=>{
   a.g=c?.125/Math.sqrt(e/c):1;return a;
  }
 
- // ---------- Band ----------
- function band(S,B,seed){
-  const {n,at,mix,raum,spiel}=B,{filter,hoch,tief,zufall,saite,saege,bummH,hat,schlagzeug}=AstraWild.klang,F=()=>new Float32Array(n);
-  const git=F(),rad=F(),bass=F(),tr=F(),pf=F(),brumm=F();let nr=0;const sd=()=>((seed>>>0)+Math.imul(++nr,7919))>>>0,z=zufall(seed+5),sb=60/S.bpm;
-  const teil=k=>{let t=S.teile[0];for(const x of S.teile)if(x[1]<=k)t=x;return t;},endet=k=>{for(const x of S.teile)if(x[1]>k)return x[1];return S.takte;},hebt=k=>S.hebt&&k>=S.hebt[0]&&k<(S.hebt[2]||1e9)?S.hebt[1]:0,merk=(w,b,v)=>spiel[w].push([at(b)/SR,Math.min(1,v)]);
-  // Trommeln: große Trommel, Marschtrommel mit Teppich, Stiefel auf Stein, Amboss
-  const marsch=schlagzeug('kmt',.3,(x,s)=>{const r=zufall(s),a=hoch(1500),b=tief(7600);let p=0;for(let i=0;i<x.length;i++){const t=i/SR;p+=(196+70*Math.exp(-t/.012))/SR;x[i]=(.85*b(a(r()*2-1))*(Math.exp(-t/.045)+.25*Math.exp(-t/.12))+.7*Math.sin(TAU*p)*Math.exp(-t/.055))*Math.min(1,i/8,(x.length-i)/300);}});
-  const stiefel=schlagzeug('kms',.3,(x,s)=>{const r=zufall(s);for(let q=0;q<5;q++){const o=r()*.034*SR|0,f=tief(900+500*r()),h=hoch(130);let p=0;for(let i=0;i+o<x.length;i++){const t=i/SR;p+=(74+45*Math.exp(-t/.02))/SR;x[i+o]+=(.8*h(f(r()*2-1))*Math.exp(-t/.032)+.24*Math.sin(TAU*p)*Math.exp(-t/.06))*Math.min(1,i/14,(x.length-i-o)/300);}}});
-  const amboss=schlagzeug('kma',.9,(x,s)=>{const r=zufall(s),T=[[611,.2,.4],[1532,.28,.3],[2417,.2,.2],[3391,.11,.1]].map(q=>[q[0]*(1+.008*r()),q[1],q[2]]);for(let i=0;i<x.length;i++){const t=i/SR;let y=0;for(const [f,d,g] of T)y+=g*Math.sin(TAU*f*t)*Math.exp(-t/d);x[i]=y*Math.min(1,i/16,(x.length-i)/600);}});
-  const kick=(b,v)=>{bummH(tr,at(b),v,sd());merk('T',b,v);},snare=(b,v)=>{marsch(tr,at(b),v,sd());merk('T',b,v*.9);},tritt=(b,v)=>{stiefel(tr,at(b),v,sd());spiel.S.push([at(b)/SR,v]);},wirbel=(b,l,v)=>{const N=Math.round(l*8);for(let i=0;i<N;i++)snare(b+i/8,v*(.35+.65*(i+1)/N)*(i%2?.72:1));};
-  // Schleifrad: gezupfter Anschlag wie eine dicke Saite, darüber der gestrichene Ton des Rads. Beides läuft durch denselben Verstärker
-  const akk=(b,len,m,v,zu)=>{const a=at(b),e=Math.min(n,at(b+len));if(e-a<200)return;
-   for(let k=0;k<2;k++)[0,7,12].forEach((q,j)=>saite(git,a+k*190+j*24,e-a-(zu?420:40),m+q+(k?.06:-.05),v*[1,.85,.6][j],zu?.13:2.2,zu?.2:.07,sd()));
-   if(!zu){const P=[0,7,12].map(()=>z()),D=[0,7.02,11.97].map(q=>hz(m+q)/SR);for(let i=a;i<e;i++){const t=(i-a)/SR,h=v*Math.min(1,t/.03,(e-i)/500)*(.8+.2*Math.sin(TAU*7.3*t+.7*Math.sin(TAU*1.1*t)));for(let j=0;j<3;j++){P[j]+=D[j];if(P[j]>=1)P[j]-=1;rad[i]+=h*[.5,.4,.26][j]*saege(P[j],D[j]);}}}
-   merk('R',b,zu?v*.6:v);};
-  {const f=filter(.5),lp=tief(1400);let p=0;B.tiefton=(b,len,m,v)=>{const a=at(b),e=Math.min(n,at(b+len))-a;for(let i=0;i<e;i++){const t=i/SR,u=hz(m)/SR;p=(p+u)%1;bass[a+i]+=v*Math.min(1,i/60,(e-i)/200)*(.55*Math.sin(TAU*p)+.6*lp(Math.tanh(2.3*f(saege(p,u),300+900*Math.exp(-t/.08)).l)));}};}
-  const griff=(b,len,m,v,zu)=>{akk(b,len,m,v,zu);B.tiefton(b,len*.96,m<33?m+12:m,zu?.8:1);};
-  // Sackpfeife „Gerald“: enge Spielpfeife mit zwei festen Resonanzen, kurzer Vorschlag vor langen Tönen, drei Brummpfeifen
-  const pfeife=(b,len,m,v,dt=0)=>{const spiele=(p0,p1,q,g)=>{const e=Math.min(n,p1);let p=z();const f=hz(q)*(1+dt)/SR,r1=filter(.32),r2=filter(.4);for(let i=p0;i<e;i++){const t=(i-p0)/SR,d=f*2**((-.35*Math.exp(-t/.018)+.07*Math.sin(TAU*5.3*t)*Math.min(1,t/.4))/12);p+=d;if(p>=1)p-=1;const y=(p<.24?1:-.32)*.5+.35*saege(p,d);pf[i]+=g*Math.min(1,(i-p0)/90,(e-i)/110)*(.34*y+.55*r1(y,1180).b+.62*r2(y,2500).b);}};
-   const a=at(b),e=at(b+len)-60,vs=len>=.99?SR*.034|0:0;if(vs)spiele(a,a+vs,m+(m%12===4||m%12===9?3:2),v*.75);spiele(a+vs,e,m,v);merk('F',b,v);};
-  const brumme=(von,bis,m,v)=>{const a=Math.max(0,at(von)-SR*.25|0),e=Math.min(n,at(bis));[[0,.5],[7,.26],[12,.34]].forEach(([q,g],j)=>{const d=hz(m+q+[0,.03,-.04][j])/SR;let p=z();for(let i=a;i<e;i++){const u=weich((i-a)/(SR*.3))*weich((e-i)/(SR*.18)),x=d*2**(-3*(1-weich((i-a)/(SR*.26)))/12);p+=x;if(p>=1)p-=1;brumm[i]+=v*g*u*(saege(p,x)*.6+.4*Math.sin(TAU*p));}});};
+ // Growl aus wild.js (rachen), hier zweimal übereinander: einmal der Riese, einmal tiefer und später. Das R rollt auch im Growl.
+ function growl(z,bpm,noten,seed){
+  const E=StimmeEN,X=AstraAusdruck,form=X.shape,G=AstraGesang,satz=G.phrase,{hoch,tief}=AstraWild.klang;if(z.latein)E.setLexicon(z.latein);
+  X.shape=(T,rows,segs,f,voice)=>{form(T,rows,segs,f,voice);for(const s of segs)if(s.p==='r'){const a=Math.floor(s.t0*1000),e=Math.min(T.n,Math.ceil(s.t1*1000)+12);for(let i=Math.max(0,a);i<e;i++){T.AV[i]*=.14+1.1*(.5+.5*Math.cos(TAU*24*(i-a)/1000))**.7;T.AH[i]*=.3;T.F2[i]=T.F2[i]*.4+.6*1350;T.F3[i]=Math.max(T.F3[i],2450);}}};
+  G.phrase=(s,l,p,...r)=>{for(const g of p.groups)for(const q of g.parts)if(q.p==='r')q.d*=1.8;return satz(s,l,p,...r);};
+  const eine=(role,q)=>AstraWild.rachen({fx:'growl',s:{bpm,singer:{accent:z.latein?'us':'uk'},lines:[{text:z.text,events:noten.map(n=>({kind:n.kind,midi:n.midi+q,ticks:Math.round(n.b*480)}))}]}},{role},seed+q);
+  try{const a=eine('schmied',0),b=eine('krassus',-5),n=a.data.length,x=new Float32Array(n),sp=SR*.011|0,h=hoch(70),t=tief(420);let e=0,c=0;
+   for(let i=0;i<n;i++){const y=.78*a.g*a.data[i]+(i>=sp&&i-sp<b.data.length?.55*b.g*b.data[i-sp]:0);x[i]=Math.tanh(2.2*h(y+.5*t(y)));if(Math.abs(x[i])>.02){e+=x[i]*x[i];c++;}}
+   return{data:x,rows:a.rows,mouth:a.mouth,g:c?.14/Math.sqrt(e/c):1};
+  }finally{X.shape=form;G.phrase=satz;if(z.latein)E.setLexicon({});}
+ }
+ // Ein Name, gleich wie lang, passt in seinen Platz: kurze Silben vorn, die letzte bleibt liegen. Beinamen fallen weg, wenn es sonst zu eng wird.
+ function namen(roh,platz){
+  let t=String(roh??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z' -]/g,'').replace(/-/g,' ').trim().replace(/\s+/g,' ')||'Nobody';
+  const zaehle=x=>zerlege(x,{},{role:'schmied',accent:'uk',power:'normal'}).groups.length;let n;
+  try{n=zaehle(t);if(n>5){t=t.split(' ')[0];n=zaehle(t);}}catch(e){t='Nobody';n=3;}
+  const kurz=n>1?Math.min(.5,(platz-.7)/(n-1)):0,rest=platz-kurz*(n-1),noten=Array.from({length:n},(_,i)=>({kind:'note',midi:i===n-1?38:i?40:41,b:i===n-1?rest:kurz}));
+  return{text:t+'!',noten};
+ }
 
-  for(let k=0;k<S.takte;k++){
-   const b=k*4,[t,t0]=teil(k),rel=k-t0,H=hebt(k),letzter=k+1===endet(k),A=S.akkorde[t]?.[rel%S.akkorde[t].length];
-   if(t==='schritt'){for(let i=0;i<4;i++)tritt(b+i,i%2?.62:.8);if(rel){kick(b,.6);kick(b+2,.6);if(letzter)wirbel(b+3,1,.4);}continue;}
-   if(t==='rede'){for(let i=0;i<4;i++)tritt(b+i,i%2?.4:.52);if(rel===0){amboss(tr,at(b),.55,sd());griff(b,3.4,38,.55,false);}if(letzter){wirbel(b+2,2,.62);}continue;}
-   if(t==='zahl'){for(let i=0;i<4;i++)tritt(b+i,.55);if(rel<2)for(const q of [0,1,2]){kick(b+q,.95);amboss(tr,at(b+q),.42,sd());griff(b+q,.5,[38,39,41][q],.9,true);}if(letzter)wirbel(b+3,1,.7);continue;}
-   if(t==='frage'){if(rel===0){kick(b,1);hat(tr,at(b),.26,.5,sd());griff(b,1.2,38+H,.8,false);}else if(rel<3){tritt(b,.5);tritt(b+2,.4);}else if(rel===3){kick(b,1.1);snare(b,.8);amboss(tr,at(b),.8,sd());hat(tr,at(b),.34,.5,sd());griff(b,3.6,38+H,1.1,false);}continue;}
-   const gross=t==='refrain'||t==='finale',Z=gross?S.riff.gross:t==='vers'?S.riff.vers:S.riff.thema;
-   if(rel===0){hat(tr,at(b),.3,.5,sd());amboss(tr,at(b),.5,sd());}
-   if(gross){const L=String(A).split('/').map(Number),w=4/L.length;L.forEach((m,j)=>{griff(b+j*w,w*.985,m+H,.82,false);});if(rel%2)for(const q of [.5,1.5,2.5])B.tiefton(b+q,.3,L[0]+H,.4);}
-   else for(const [q,len,m,v,zu] of Z[rel%Z.length])griff(b+q,len,m+H,v,!!zu);
-   // Marsch: schwere Eins und Drei, Teppich auf Zwei und Vier, Stiefel auf jedem Schlag
-   kick(b,1);kick(b+2,.92);if(t!=='vers'){kick(b+1.5,.62);if(rel%2)kick(b+3.5,.6);}
-   snare(b+1,t==='vers'?.72:.86);if(!letzter)snare(b+3,t==='vers'?.72:.86);
-   if(t!=='vers')for(const q of rel%2?[2.75,3.5]:[1.75])snare(b+q,.3);
-   for(let i=0;i<4;i++){tritt(b+i,.3);if(t!=='vers')hat(tr,at(b+i+.5),.075,.03,sd());}
-   if(letzter)wirbel(b+3,1,.75);
-  }
-  for(const [ab,noten,v=1,brummt=1] of S.pfeife){let u=ab;const N=lies(noten),k=Math.floor(ab/4),H=hebt(k);for(const q of N){if(q.kind==='note'){pfeife(u,q.b,q.midi+H,v);if(k>=(S.zweite??1e9))pfeife(u,q.b,q.midi+H-5,v*.42,.0013);}u+=q.b;}if(brummt)brumme(ab,u,50+H,v);}
+ // Growl aus wild.js (rachen), hier zweimal übereinander: einmal der Riese, einmal tiefer und später. Das R rollt auch im Growl.
+ function growl(z,bpm,noten,seed){
+  const E=StimmeEN,X=AstraAusdruck,form=X.shape,G=AstraGesang,satz=G.phrase,{hoch,tief}=AstraWild.klang;if(z.latein)E.setLexicon(z.latein);
+  X.shape=(T,rows,segs,f,voice)=>{form(T,rows,segs,f,voice);for(const s of segs)if(s.p==='r'){const a=Math.floor(s.t0*1000),e=Math.min(T.n,Math.ceil(s.t1*1000)+12);for(let i=Math.max(0,a);i<e;i++){T.AV[i]*=.14+1.1*(.5+.5*Math.cos(TAU*24*(i-a)/1000))**.7;T.AH[i]*=.3;T.F2[i]=T.F2[i]*.4+.6*1350;T.F3[i]=Math.max(T.F3[i],2450);}}};
+  G.phrase=(s,l,p,...r)=>{for(const g of p.groups)for(const q of g.parts)if(q.p==='r')q.d*=1.8;return satz(s,l,p,...r);};
+  const eine=(role,q)=>AstraWild.rachen({fx:'growl',s:{bpm,singer:{accent:z.latein?'us':'uk'},lines:[{text:z.text,events:noten.map(n=>({kind:n.kind,midi:n.midi+q,ticks:Math.round(n.b*480)}))}]}},{role},seed+q);
+  try{const a=eine('schmied',0),b=eine('krassus',-5),n=a.data.length,x=new Float32Array(n),sp=SR*.011|0,h=hoch(70),t=tief(420);let e=0,c=0;
+   for(let i=0;i<n;i++){const y=.78*a.g*a.data[i]+(i>=sp&&i-sp<b.data.length?.55*b.g*b.data[i-sp]:0);x[i]=Math.tanh(2.2*h(y+.5*t(y)));if(Math.abs(x[i])>.02){e+=x[i]*x[i];c++;}}
+   return{data:x,rows:a.rows,mouth:a.mouth,g:c?.14/Math.sqrt(e/c):1};
+  }finally{X.shape=form;G.phrase=satz;if(z.latein)E.setLexicon({});}
+ }
+ // Ein Name, gleich wie lang, passt in seinen Platz: kurze Silben vorn, die letzte bleibt liegen. Beinamen fallen weg, wenn es sonst zu eng wird.
+ function namen(roh,platz){
+  let t=String(roh??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z' -]/g,'').replace(/-/g,' ').trim().replace(/\s+/g,' ')||'Nobody';
+  const zaehle=x=>zerlege(x,{},{role:'schmied',accent:'uk',power:'normal'}).groups.length;let n;
+  try{n=zaehle(t);if(n>5){t=t.split(' ')[0];n=zaehle(t);}}catch(e){t='Nobody';n=3;}
+  const kurz=n>1?Math.min(.5,(platz-.7)/(n-1)):0,rest=platz-kurz*(n-1),noten=Array.from({length:n},(_,i)=>({kind:'note',midi:i===n-1?38:i?40:41,b:i===n-1?rest:kurz}));
+  return{text:t+'!',noten};
+ }
+
+ // Growl aus wild.js (rachen), hier zweimal übereinander: einmal der Riese, einmal tiefer und später. Das R rollt auch im Growl.
+ function growl(z,bpm,noten,seed){
+  const E=StimmeEN,X=AstraAusdruck,form=X.shape,G=AstraGesang,satz=G.phrase,{hoch,tief}=AstraWild.klang;if(z.latein)E.setLexicon(z.latein);
+  X.shape=(T,rows,segs,f,voice)=>{form(T,rows,segs,f,voice);for(const s of segs)if(s.p==='r'){const a=Math.floor(s.t0*1000),e=Math.min(T.n,Math.ceil(s.t1*1000)+12);for(let i=Math.max(0,a);i<e;i++){T.AV[i]*=.14+1.1*(.5+.5*Math.cos(TAU*24*(i-a)/1000))**.7;T.AH[i]*=.3;T.F2[i]=T.F2[i]*.4+.6*1350;T.F3[i]=Math.max(T.F3[i],2450);}}};
+  G.phrase=(s,l,p,...r)=>{for(const g of p.groups)for(const q of g.parts)if(q.p==='r')q.d*=1.8;return satz(s,l,p,...r);};
+  const eine=(role,q)=>AstraWild.rachen({fx:'growl',s:{bpm,singer:{accent:z.latein?'us':'uk'},lines:[{text:z.text,events:noten.map(n=>({kind:n.kind,midi:n.midi+q,ticks:Math.round(n.b*480)}))}]}},{role},seed+q);
+  try{const a=eine('schmied',0),b=eine('krassus',-5),n=a.data.length,x=new Float32Array(n),sp=SR*.011|0,h=hoch(70),t=tief(420),zahn=AstraWild.klang.filter(.8);let e=0,c=0;
+   for(let i=0;i<n;i++){const y=.78*a.g*a.data[i]+(i>=sp&&i-sp<b.data.length?.55*b.g*b.data[i-sp]:0);x[i]=Math.tanh(2*h(y+.4*t(y)+1.5*zahn(y,2300).b));if(Math.abs(x[i])>.02){e+=x[i]*x[i];c++;}}
+   return{data:x,rows:a.rows,mouth:a.mouth,g:c?.14/Math.sqrt(e/c):1};
+  }finally{X.shape=form;G.phrase=satz;if(z.latein)E.setLexicon({});}
+ }
+ // Ein Name, gleich wie lang, passt in seinen Platz: kurze Silben vorn, die letzte bleibt liegen. Beinamen fallen weg, wenn es sonst zu eng wird.
+ function namen(roh,platz){
+  let t=String(roh??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z' -]/g,'').replace(/-/g,' ').trim().replace(/\s+/g,' ')||'Nobody';
+  const zaehle=x=>zerlege(x,{},{role:'schmied',accent:'uk',power:'normal'}).groups.length;let n;
+  try{n=zaehle(t);if(n>5){t=t.split(' ')[0];n=zaehle(t);}}catch(e){t='Nobody';n=3;}
+  const kurz=n>1?Math.min(.5,(platz-.7)/(n-1)):0,rest=platz-kurz*(n-1),noten=Array.from({length:n},(_,i)=>({kind:'note',midi:i===n-1?38:i?40:41,b:i===n-1?rest:kurz}));
+  return{text:t+'!',noten};
+ }
+
+ // Growl aus wild.js (rachen), hier zweimal übereinander: einmal der Riese, einmal tiefer und später. Das R rollt auch im Growl.
+ function growl(z,bpm,noten,seed){
+  const E=StimmeEN,X=AstraAusdruck,form=X.shape,G=AstraGesang,satz=G.phrase,{hoch,tief}=AstraWild.klang;if(z.latein)E.setLexicon(z.latein);
+  X.shape=(T,rows,segs,f,voice)=>{form(T,rows,segs,f,voice);for(const s of segs)if(s.p==='r'){const a=Math.floor(s.t0*1000),e=Math.min(T.n,Math.ceil(s.t1*1000)+12);for(let i=Math.max(0,a);i<e;i++){T.AV[i]*=.14+1.1*(.5+.5*Math.cos(TAU*24*(i-a)/1000))**.7;T.AH[i]*=.3;T.F2[i]=T.F2[i]*.4+.6*1350;T.F3[i]=Math.max(T.F3[i],2450);}}};
+  G.phrase=(s,l,p,...r)=>{for(const g of p.groups)for(const q of g.parts)if(q.p==='r')q.d*=1.8;return satz(s,l,p,...r);};
+  const eine=(role,q)=>AstraWild.rachen({fx:'growl',s:{bpm,singer:{accent:z.latein?'us':'uk'},lines:[{text:z.text,events:noten.map(n=>({kind:n.kind,midi:n.midi+q,ticks:Math.round(n.b*480)}))}]}},{role},seed+q);
+  try{const a=eine('schmied',0),b=eine('krassus',-5),n=a.data.length,x=new Float32Array(n),sp=SR*.011|0,h=hoch(70),t=tief(420),zahn=AstraWild.klang.filter(.8);let e=0,c=0;
+   for(let i=0;i<n;i++){const y=.78*a.g*a.data[i]+(i>=sp&&i-sp<b.data.length?.55*b.g*b.data[i-sp]:0);x[i]=Math.tanh(2*h(y+.4*t(y)+1.5*zahn(y,2300).b));if(Math.abs(x[i])>.02){e+=x[i]*x[i];c++;}}
+   return{data:x,rows:a.rows,mouth:a.mouth,g:c?.14/Math.sqrt(e/c):1};
+  }finally{X.shape=form;G.phrase=satz;if(z.latein)E.setLexicon({});}
+ }
+ // Ein Name, gleich wie lang, passt in seinen Platz: kurze Silben vorn, die letzte bleibt liegen. Beinamen fallen weg, wenn es sonst zu eng wird.
+ function namen(roh,platz){
+  let t=String(roh??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z' -]/g,'').replace(/-/g,' ').trim().replace(/\s+/g,' ')||'Nobody';
+  const zaehle=x=>zerlege(x,{},{role:'schmied',accent:'uk',power:'normal'}).groups.length;let n;
+  try{n=zaehle(t);if(n>5){t=t.split(' ')[0];n=zaehle(t);}}catch(e){t='Nobody';n=3;}
+  const kurz=n>1?Math.min(.5,(platz-.7)/(n-1)):0,rest=platz-kurz*(n-1),noten=Array.from({length:n},(_,i)=>({kind:'note',midi:i===n-1?38:i?40:41,b:i===n-1?rest:kurz}));
+  return{text:t+'!',noten};
+ }
+
+ // ---------- Band ----------
+ // Verstärker für die ganz tiefen Saiten: doppelte Abtastrate, zwei Stufen, dann ein großer Kasten (Wumms bei 110, Mitten zurück, Zähne bei 2.500 Hz, oben steil zu)
+ function wand(x,vor,zu){
+  const {hoch,tief,filter}=AstraWild.klang,a=hoch(150),v=filter(.9),k=1-Math.exp(-Math.PI*6500/SR),e=hoch(48),c=[tief(zu),tief(zu),tief(zu*1.15)],u1=filter(.8),m=filter(.8),o=filter(.7),mi=filter(.9);let alt=0,l1=0,l2=0;
+  for(let i=0;i<x.length;i++){const r=a(x[i]),y=(r+.7*v(r,800).b)*vor;for(const u of [(alt+y)/2,y]){const z=Math.tanh(2.2*Math.tanh(1.3*u+.1)-.22);l1+=k*(z-l1);l2+=k*(l1-l2);}alt=y;let q=e(l2);q=q+.55*u1(q,112).b-.45*m(q,430).b+.7*mi(q,1250).b+1.9*o(q,2700).b;x[i]=c[2](c[1](c[0](q)));}
+ }
+ function band(S,B,seed){
+  const {n,at,mix,raum,spiel}=B,{filter,hoch,tief,zufall,saite,saege,hat,schlagzeug,eisen,dum}=AstraWild.klang,F=()=>new Float32Array(n);
+  const g1=F(),g2=F(),bass=F(),tr=F(),leit=F(),pf=F(),metall=F(),orgel=F(),trocken=F(),krug=F();let nr=0;const sd=()=>((seed>>>0)+Math.imul(++nr,7919))>>>0,z=zufall(seed+5),merk=(w,b,v)=>spiel[w].push([at(b)/SR,Math.min(1,v)]);
+
+  // Thud: Fußtrommeln mit Schnabel, Fell auf Zwei und Vier, Kessel, Stiefel, Blech
+  const kick=schlagzeug('kbk',.22,(x,s)=>{const r=zufall(s),b=tief(5200),h=hoch(1800);let p=0;for(let i=0;i<x.length;i++){const t=i/SR;p+=(48+190*Math.exp(-t/.009))/SR;x[i]=(1.05*Math.tanh(1.9*Math.sin(TAU*p)*Math.exp(-t/.062))+.9*h(b(r()*2-1))*Math.exp(-t/.0045)+.25*Math.sin(TAU*3100*t)*Math.exp(-t/.003))*Math.min(1,i/10,(x.length-i)/300);}});
+  const fell=schlagzeug('kbf',.5,(x,s)=>{const r=zufall(s),a=hoch(700),b=tief(6800);for(let i=0;i<x.length;i++){const t=i/SR;x[i]=(b(a(r()*2-1))*(1.05*Math.exp(-t/.075)+.22*Math.exp(-t/.2))+.85*Math.sin(TAU*(172*t+1.1*(1-Math.exp(-t/.013))))*Math.exp(-t/.075))*Math.min(1,i/8,(x.length-i)/400);}});
+  const KE={},kessel=(at0,f,v)=>(KE[f]=KE[f]||schlagzeug('kbt'+f,.8,(x,s)=>{const r=zufall(s),b=tief(1900);let p=0;for(let i=0;i<x.length;i++){const t=i/SR;p+=f*(1+.55*Math.exp(-t/.035))/SR;x[i]=(Math.tanh(1.4*Math.sin(TAU*p)*Math.exp(-t/.2))+.5*b(r()*2-1)*Math.exp(-t/.02))*Math.min(1,i/14,(x.length-i)/600);}}))(tr,at0,v,sd());
+  const BE={},blech=(b,v,tau)=>(BE[tau]=BE[tau]||schlagzeug('kbb'+tau,Math.min(2.8,tau*5),(x,s)=>{const r=zufall(s),a=hoch(3200),h=hoch(4200),c=tief(9500),m=filter(.35);for(let i=0;i<x.length;i++){const w=r()*2-1;x[i]=(1.7*c(h(a(w)))+.12*m(w,1150).b)*Math.exp(-i/SR/tau)*Math.min(1,i/8,(x.length-i)/300);}}))(tr,at(b),v,sd());
+  const stiefel=schlagzeug('kms',.3,(x,s)=>{const r=zufall(s);for(let q=0;q<5;q++){const o=r()*.034*SR|0,f=tief(900+500*r()),h=hoch(130);let p=0;for(let i=0;i+o<x.length;i++){const t=i/SR;p+=(74+45*Math.exp(-t/.02))/SR;x[i+o]+=(.8*h(f(r()*2-1))*Math.exp(-t/.032)+.24*Math.sin(TAU*p)*Math.exp(-t/.06))*Math.min(1,i/14,(x.length-i-o)/300);}}});
+  const K=(b,v=1)=>{kick(tr,at(b),v,sd());merk('T',b,v);},FE=(b,v=1)=>{fell(tr,at(b),.8*v,sd());merk('T',b,v);},tritt=(b,v)=>{stiefel(tr,at(b),v,sd());merk('S',b,v);},E=(b,v)=>eisen(tr,at(b),v,sd()),kette=(b,v)=>hat(tr,at(b),v,.05,sd());
+  const doppel=(b,l,v=.8,je=4)=>{for(let i=0;i<l*je;i++)K(b+i/je,v*(i%je?.8:1));},wirbel=(b,l,v=.8)=>{const T=[176,138,104,78],N=Math.round(l*4);for(let i=0;i<N;i++){kessel(at(b+i/4),T[Math.min(3,i/N*4|0)],v*(.65+.35*i/N));merk('T',b+i/4,v);}};
+
+  // Gitarrenwand: zwei Verstärker, jeder mit eigener, leicht verstimmter Hand; darunter der Bass
+  const griff=(b,len,m,v,zu)=>{const a=at(b),l=at(b+len)-a;[[g1,0,-.05],[g1,310,.07],[g2,150,.02],[g2,460,-.08]].forEach(([g,dt,c])=>[0,7,12].forEach((q,j)=>{if(zu&&j===2)return;saite(g,a+dt+j*(zu?8:30),l-(zu?Math.min(l*.2,300):60),m+q+c,v*[1,.85,.6][j]*(zu?.9:1),zu?.1:3,zu?.15:.035,sd());}));};
+  {const f=filter(.6),lp=tief(1700);let p=0;B.tiefton=(b,len,m,v)=>{const a=at(b),e=Math.min(n,at(b+len))-a,u=hz(m)/SR;for(let i=0;i<e;i++){const t=i/SR;p=(p+u)%1;bass[a+i]+=v*Math.min(1,i/60,(e-i)/200)*(.62*Math.sin(TAU*p)+.6*lp(Math.tanh(2.6*f(saege(p,u),350+1300*Math.exp(-t/.06)).l)));}};}
+  const riff=(b,zeile,v=1)=>{let u=0;for(const w of zeile.split(' ')){const [m,l]=w.split(':'),q=l/4;if(m!=='r'){const zu=m.endsWith('x'),k=parseInt(m,10);griff(b+u,q*.99,k,v*(u%1?.9:1),zu);B.tiefton(b+u,q*.95,k,v*(zu?.85:1));}u+=q;}};
+
+  // Gravius: Schmiede-Orgel, Pfeifen aus Beinschienen. Jede spricht mit einem Schnaufer an und steht ein wenig schief
+  const orgeln=(b,len,L,v)=>{const a=at(b),e=Math.min(n,at(b+len)+SR*.05|0);L.forEach((m,j)=>{const f=hz(m+[.05,-.06,.03,-.04][j%4])/SR,h=filter(.5),r=zufall(sd());let p=z(),q=z();for(let i=a;i<e;i++){const t=(i-a)/SR,u=Math.min(1,t/.07,(e-i)/1800),w=1+.0016*Math.sin(TAU*4.1*t+j);p+=f*w;q+=f*2.003*w;if(p>=1)p-=1;if(q>=1)q-=1;
+    orgel[i]+=v*u*(.42*Math.sin(TAU*p)+.3*Math.sin(TAU*3*p)+.24*saege(p,f)+.2*saege(q,f*2)+.12*Math.sin(TAU*5*p)+.5*h(r()*2-1,hz(m)*3).b*Math.exp(-t/.05))/Math.sqrt(L.length);}});merk('O',b,v);};
+  // Tintina: Glocken mit Riss. Unterton, kleine Terz, Quinte, Oktave und zwei schiefe Töne, die gegeneinander schlagen
+  const glocke=(b,m,v,lang=1)=>{const a=at(b),f=hz(m),N=Math.min(n-a,SR*4.5*lang|0),T=[[.5,2.4,.5],[1,1.7,.5],[1.004,1.5,.3],[1.19,1.3,.45],[1.5,.9,.25],[2,.8,.4],[2.51,.45,.22],[2.67,.4,.2],[3.03,.3,.18],[4.2,.16,.14]];for(const [q,d,g] of T){const w=TAU*f*q/SR;if(f*q>12000)continue;const c=2*Math.cos(w),k=Math.exp(-1/(SR*d*lang));let y1=-Math.sin(w),y0=0,h=v*g;for(let i=0;i<N;i++){const y=c*y0-y1;y1=y0;y0=y;metall[a+i]+=h*y0*Math.min(1,i/12,(N-i)/900);h*=k;}}E(b,.35*v);merk('B',b,v);};
+  // Ossian: Rippen mit Suppenlöffeln. Trocken, hohl, sofort wieder weg
+  const knochen=(b,m,v)=>{const a=at(b),f=hz(m),N=Math.min(n-a,SR*.32|0),r=zufall(sd()),h=filter(.25);for(let i=0;i<N;i++){const t=i/SR;trocken[a+i]+=v*(.8*Math.sin(TAU*f*t)*Math.exp(-t/.055)+.5*Math.sin(TAU*f*2.74*t)*Math.exp(-t/.022)+.28*Math.sin(TAU*f*5.3*t)*Math.exp(-t/.009)+.9*h(r()*2-1,1150).b*Math.exp(-t/.007))*Math.min(1,i/6,(N-i)/200);}merk('K',b,v);};
+  // Cordula: Harfe aus einem Geschütz. Hart gerissen, die Sehne knallt nach
+  const harfe=(b,len,m,v)=>{const a=at(b),l=Math.min(n-a,SR*(m<50?2.6:1.9)|0),r=zufall(sd()),h=filter(.4);saite(trocken,a,l,m,1.15*v,1.3,.045,sd());saite(trocken,a+70,l,m+.06,.6*v,1,.03,sd());saite(trocken,a+25,l,m+12,.3*v,.5,.08,sd());for(let i=0;i<900&&a+i<n;i++)trocken[a+i]+=v*.7*h(r()*2-1,1700).b*Math.exp(-i/160);if(m<42){dum(tr,a,.5*v,sd());E(b,.35*v);}merk('H',b,v);};
+  // Quietus: Tonkrüge mit alten Beschwerden. Deckel auf, die Klage kommt heraus, Deckel zu
+  const klage=(b,len,m,v)=>{const a=at(b),l=Math.min(n,at(b+len)-300)-a,V1=[[430,860,2300],[720,1150,2500],[340,720,2250]],r=zufall(sd()),h1=filter(.13),h2=filter(.12),h3=filter(.16),br=hoch(900);let p=z();for(let i=0;i<l;i++){const t=i/SR,u=i/l,q=m-2.2*Math.exp(-t/.07)-(u>.72?3.5*((u-.72)/.28)**1.6:0)+.38*Math.sin(TAU*5.6*t)*Math.min(1,t/.25),d=hz(q)/SR;p+=d;if(p>=1)p-=1;
+    const w=u<.45?weich(u/.45):1-weich((u-.45)/.55),x=u<.45?V1[0]:V1[2],F3=[0,1,2].map(k=>x[k]+(V1[1][k]-x[k])*w),y=saege(p,d)*.7+.1*br(r()*2-1);krug[a+i]+=v*Math.min(1,i/700,(l-i)/500)*(h1(y,F3[0]).b*.5+h2(y,F3[1]).b*.42+h3(y,F3[2]).b*.2);}
+   const deck=(o,g)=>{const c=filter(.09);for(let i=0;i<1500&&a+o+i<n;i++)krug[a+o+i]+=g*c(i<30?r()*2-1:0,980+260*z()*0).b*Math.exp(-i/420);};deck(0,.5*v);deck(Math.max(0,l),.8*v);merk('Q',b,v);};
+  // Fistula: Sackpfeife „Gerald“, enge Pfeife mit zwei festen Resonanzen, kurzer Vorschlag vor langen Tönen, drei Brummpfeifen
+  const pfeife=(b,len,m,v)=>{const spiele=(p0,p1,q,g)=>{const e=Math.min(n,p1);let p=z();const f=hz(q)/SR,r1=filter(.32),r2=filter(.4);for(let i=p0;i<e;i++){const t=(i-p0)/SR,d=f*2**((-.35*Math.exp(-t/.018)+.07*Math.sin(TAU*5.3*t)*Math.min(1,t/.4))/12);p+=d;if(p>=1)p-=1;const y=(p<.24?1:-.32)*.5+.35*saege(p,d);pf[i]+=g*Math.min(1,(i-p0)/90,(e-i)/110)*(.34*y+.55*r1(y,1180).b+.62*r2(y,2500).b);}};
+   const a=at(b),e=at(b+len)-60,vs=len>=.99?SR*.034|0:0;if(vs)spiele(a,a+vs,m+3,v*.75);spiele(a+vs,e,m,v);merk('F',b,v);};
+  const brumme=(von,bis,m,v)=>{const a=Math.max(0,at(von)-SR*.2|0),e=Math.min(n,at(bis));[[0,.5],[7,.26],[12,.34]].forEach(([q,g],j)=>{const d=hz(m+q+[0,.03,-.04][j])/SR;let p=z();for(let i=a;i<e;i++){const u=weich((i-a)/(SR*.3))*weich((e-i)/(SR*.18));p+=d*2**(-3*(1-weich((i-a)/(SR*.26)))/12);if(p>=1)p-=1;pf[i]+=.3*v*g*u*(saege(p,d)*.6+.4*Math.sin(TAU*p));}});};
+  // Ruptura: Schleifstein auf Klinge. Gestrichen, zieht sich in jeden Ton hinein, kratzt und sprüht
+  let vor=0;const stein=(b,len,m,v)=>{const a=at(b),e=Math.min(n,at(b+len)+200),r=zufall(sd()),h=filter(.35),von=vor||m-3;let p=z(),q=z();vor=m;for(let i=a;i<e;i++){const t=(i-a)/SR,d=hz(m+(von-m)*Math.exp(-t/.05)+.32*Math.sin(TAU*5.8*t)*Math.min(1,Math.max(0,(t-.18)/.25)))/SR;p+=d;q+=d*1.4983;if(p>=1)p-=1;if(q>=1)q-=1;const rad=.78+.22*Math.sin(TAU*11*t);leit[i]+=v*Math.min(1,(i-a)/220,(e-i)/260)*rad*(.6*saege(p,d)+.22*saege(q,d*1.5)+.35*h(r()*2-1,3100).b*(.35+.65*Math.exp(-t/.08)));}merk('R',b,v);};
+  const SPIEL={stein,knochen:(b,l,m,v)=>knochen(b,m,v),harfe,klage,pfeife,glocke:(b,l,m,v)=>glocke(b,m,v)};
+
+  const T=S.teile,endet=i=>T[i+1]?T[i+1][1]:S.takte;
+  T.forEach(([t,ab],i)=>{const bis=endet(i),R=S.riff[t]||[];for(let k=ab;k<bis;k++){
+   const b=k*4,rel=k-ab,letzter=k+1===bis,Z=R[rel%(R.length||1)];
+   if(Z)riff(b,Z,t==='schwer'?1.05:1);
+   if(t==='einzug'){for(let q=0;q<4;q++){tritt(b+q,.55+.1*rel);kette(b+q+.5,.16);}kessel(at(b),62,.7+.15*rel);kessel(at(b+2),62,.6+.15*rel);glocke(b,45,.5);if(letzter){wirbel(b+2,2,.95);for(let q=0;q<8;q++)FE(b+2+q/4,.2+.08*q);}}
+   else if(t==='wucht'||t==='finale'){doppel(b,letzter?2:4,.86);if(letzter)wirbel(b+2,2,1);
+    FE(b+1);if(!letzter)FE(b+3);E(b+1,.55);E(b+3,.55);for(let q=0;q<4;q++){tritt(b+q,.35);blech(b+q,t==='finale'?.2:.14,.14);}if(rel%2===0)blech(b,.42,.7);}
+   else if(t==='namen'||t==='namen2'){               // Schlag, Name, Antwort: die Band lässt ihm die Luft
+    K(b);FE(b,.6);blech(b,.34,.5);E(b,.6);for(const q of [.5,1,1.5])tritt(b+q,.5);if(letzter&&t==='namen'){doppel(b,2,.7);for(const q of [.5,.75,1.25])FE(b+q,.55);wirbel(b+2,2,1.05);doppel(b+2,2,.7);}   // Thud allein
+    else{K(b+1.5,.7);K(b+1.75,.7);for(const q of [2,2.5,3]){K(b+q);FE(b+q,q===3?1:.8);}blech(b+3,.3,.4);E(b+2,.6);}}
+   else if(t==='gerald'){K(b);K(b+.75,.75);K(b+2);K(b+2.5,.75);K(b+2.75,.75);if(rel%2){doppel(b+3,1,.7);}FE(b+1);FE(b+3);for(let q=0;q<4;q++){tritt(b+q,.45);kette(b+q+.5,.2);dum(tr,at(b+q+(q%2?.5:0)),.3,sd());}if(!rel)blech(b,.42,.7);}
+   else if(t==='spruch'){for(let q=0;q<4;q++)tritt(b+q,.62);kessel(at(b),62,1);kessel(at(b+2.5),78,.7);if(rel===0){K(b);blech(b,.4,.8);}if(letzter){wirbel(b+2.5,1.5,.9);}}
+   else if(t==='jagd'){doppel(b,4,rel<4?.5:.72,4);FE(b+1,.9);if(!(letzter))FE(b+3,.9);for(let q=0;q<4;q++)blech(b+q,rel<4?.09:.16,.09);if(rel%4===0)blech(b,.42,.7);if(letzter){wirbel(b+2,2,1);}}
+   else if(t==='schwer'){K(b,1.15);kessel(at(b),58,1.1);K(b+1.5,.9);K(b+1.75,.9);FE(b+2,1.15);kessel(at(b+2),78,.8);E(b+2,.8);K(b+3.5,.85);blech(b,.45,.9);for(let q=0;q<4;q++)blech(b+q,.13,.2);glocke(b,rel%2?40:45,1);if(letzter)doppel(b+3,1,.8);}
+   else if(t==='leer'){kessel(at(b),58,.55);tritt(b+2,.5);if(letzter)glocke(b,45,.45);}
+   else if(t==='schluss'&&!rel){for(const q of [0,.5,1])(K(b+q,1.1),FE(b+q,1.05),blech(b+q,.4,.6),kessel(at(b+q),62,1));glocke(b+1,45,1.1,1.3);E(b+1,1);}
+  }});
+  for(const [w,ab,noten,v=1] of S.solo){let u=ab;vor=0;for(const q of lies(noten)){if(q.kind==='note')SPIEL[w](u,q.b,q.midi,v);u+=q.b;}if(w==='pfeife')brumme(ab,u,45,v);}
+  for(const [ab,len,L,v] of S.orgel)orgeln(ab,len,L,v);
   // Am Ende geht Gerald die Luft aus
-  if(S.luft!=null){const a=at(S.luft),L=Math.min(n-a,SR*1.9|0),r1=filter(.3);let p=0;for(let i=0;i<L;i++){const u=i/L,f=hz(74)*2**((-19*u**1.5+(.3+1.6*u)*Math.sin(TAU*(5+4*u)*i/SR))/12)/SR;p+=f;if(p>=1)p-=1;const y=saege(p,f);pf[a+i]+=.6*Math.min(1,i/700)*(1-u)**.8*(.35*y+.6*r1(y,1100).b);}merk('F',S.luft,.7);}
-  const amp=(x,vor)=>{const a=hoch(95),b1=tief(5200),c=tief(5000),d=tief(5000),e=hoch(70),m=filter(.9);for(let i=0;i<n;i++){let y=a(x[i])*vor;y=Math.tanh(y+.18)-.178;y=Math.tanh(b1(y)*2.4);y=e(d(c(y)));x[i]=y+.75*m(y,2300).b;}};
-  for(let i=0;i<n;i++)git[i]+=.55*rad[i];amp(git,3.6);const rein=hoch(32),pt=tief(6500),bt=tief(1500),L=S.pegel||{};
-  for(let i=0;i<n;i++){const u=B.platz(i),g=(L.rad??.21)*git[i]*u,t=(L.trommel??.5)*tr[i],p=pt(pf[i])*(L.pfeife??.2)*(.45+.55*u),d=bt(brumm[i])*(L.brumm??.09)*u;
-   mix[i]+=rein(g+(L.bass??.27)*bass[i]*(.65+.35*u)+t*(.8+.2*u)+p+d);raum[i]+=.25*t+.55*p+.12*g;}
+  if(S.luft!=null){const a=at(S.luft),L=Math.min(n-a,SR*1.7|0),r1=filter(.3);let p=0;for(let i=0;i<L;i++){const u=i/L,f=hz(69)*2**((-19*u**1.5+(.3+1.6*u)*Math.sin(TAU*(5+4*u)*i/SR))/12)/SR;p+=f;if(p>=1)p-=1;const y=saege(p,f);pf[a+i]+=.5*Math.min(1,i/700)*(1-u)**.8*(.35*y+.6*r1(y,1100).b);}merk('F',S.luft,.7);}
+
+  wand(g1,3.4,5600);wand(g2,2.8,4800);wand(leit,1.5,3600);
+  const d=Math.round(SR*.28);for(let i=n-1;i>=d;i--)leit[i]+=.24*leit[i-d];
+  const rein=hoch(30),bt=tief(1800),mt=tief(7000),L=S.pegel,P={};
+  for(let i=0;i<n;i++){const u=B.platz(i),s=B.solo(i),w=(L.wand*(g1[i]+.9*g2[i]))*(.35+.65*u)*s*(u<.99?u:1),t=L.trommel*tr[i]*(.72+.28*u),o=L.orgel*orgel[i]*(.4+.6*u),q=L.glocke*mt(metall[i])*(.5+.5*u),f=L.pfeife*pf[i]*(.35+.65*u),k=L.trocken*trocken[i],y=L.krug*krug[i],l=L.stein*leit[i];
+   mix[i]+=rein(w+L.bass*bt(bass[i])*(.6+.4*u)*(.5+.5*s)+t+o+q+f+k+y+l);raum[i]+=.05*w+.22*t+.5*o+.6*q+.5*f+.4*k+.6*y+.3*l;}
  }
 
  // ---------- Lied ----------
  async function singe(d,M,t0){
   const {id}=d,seed=d.seed>>>0,name=String(d.melodie||d.lied.melodie).replace(/^keller-/,''),A=await hole(),S=Object.hasOwn(A.lieder,name)&&A.lieder[name];if(!S)throw Error('Unknown cellar song: '+name);
-  const je=SR*60/S.bpm,at=b=>VOR+Math.round(b*je),n=at(S.takte*4)+Math.round(SR*S.ausklang),Z=S.zeilen.map(z=>({...z}));if(n>SR*SEK)throw Error('Song longer than '+SEK+' s');
-  const mix=new Float32Array(n),raum=new Float32Array(n),spiel={R:[],F:[],T:[],S:[]};
-  for(const z of Z)z.dauer=z.noten?lies(z.noten).reduce((a,q)=>a+q.b,0):z.dauer;
-  // Platz für die Worte: solange jemand singt, geht das Schleifrad zurück
-  const P=new Float32Array((n>>6)+2).fill(1);for(const z of Z){const a=at(z.ab)-SR*.06>>6,e=at(z.ab+z.dauer)>>6;for(let i=Math.max(0,a);i<e&&i<P.length;i++)P[i]=z.wer==='C'?.66:.5;}for(let i=1;i<P.length;i++)P[i]=P[i-1]+(P[i]-P[i-1])*.07;
+  // Tempo: Stücke mit eigenem Schlag; at() rechnet Schläge in Abtastwerte um
+  const TE=S.tempo.map(([k,bpm])=>({b:k*4,bpm,s:0}));for(let i=1;i<TE.length;i++)TE[i].s=TE[i-1].s+(TE[i].b-TE[i-1].b)*60/TE[i-1].bpm;
+  const bei=b=>{let t=TE[0];for(const x of TE)if(x.b<=b+1e-6)t=x;return t;},at=b=>{const t=bei(b);return VOR+Math.round((t.s+(b-t.b)*60/t.bpm)*SR);},n=at(S.takte*4)+Math.round(SR*S.ausklang);if(n>SR*SEK)throw Error('Song longer than '+SEK+' s');
+  const wer6=(d.lied?.namen||S.namen).filter(Boolean).slice(0,6),Z=S.zeilen.map(q=>{const y={...q},m=/^\{name(\d)\}$/.exec(q.text);if(m){const e=namen(wer6.length?wer6[(m[1]-1)%wer6.length]:'',q.platz);y.text=e.text;y.N=e.noten;}else y.N=q.noten&&lies(q.noten);y.dauer=y.N?y.N.reduce((a,x)=>a+x.b,0):q.dauer;return y;});
+  const mix=new Float32Array(n),raum=new Float32Array(n),spiel={O:[],R:[],F:[],T:[],S:[],H:[],B:[],K:[],Q:[]};
+  // Platz für die Worte und für die Soli: solange jemand vorn steht, geht die Wand zurück
+  const huelle=(L)=>{const P=new Float32Array((n>>6)+2).fill(1);for(const [a,e,v] of L)for(let i=Math.max(0,a>>6);i<e>>6&&i<P.length;i++)P[i]=Math.min(P[i],v);for(let i=1;i<P.length;i++)P[i]=P[i-1]+(P[i]-P[i-1])*(P[i]<P[i-1]?.16:.06);return P;};
+  const P=huelle(Z.map(z=>[at(z.ab)-SR*.04,at(z.ab+z.dauer),z.wer==='C'?S.weicht[1]:S.weicht[0]])),Q=huelle(S.solo.map(([w,ab,noten,v,unter=.5])=>[at(ab)-SR*.03,at(ab+lies(noten).reduce((a,q)=>a+q.b,0)),unter]));
   await luft();if(weg.delete(id))return;
-  band(S,{n,at,mix,raum,spiel,platz:i=>P[i>>6]},seed+17);await luft();if(weg.delete(id))return;
+  if(d.spur!=='stimme')band(S,{n,at,mix,raum,spiel,platz:i=>P[i>>6],solo:i=>Q[i>>6]},seed+17);await luft();if(weg.delete(id))return;
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.04);for(const w in spiel)spiel[w]=ordne(spiel[w]);
   const grenze=[0,...Z.slice(1).map(z=>at(z.ab)-VOR-BLENDE),n];
-  self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.bpm,melodie:'keller-'+name,titel:S.titel,stimme:'keller',vor:VOR/SR,taktS:240/S.bpm,schlag:spiel.T.map(([a,v])=>[a,v,0]),start:grenze.slice(0,-1).map(x=>x/SR),zeile0:Z.map(z=>at(z.ab)/SR),bandMs:performance.now()-t0,keller:spiel,teile:S.teile.map(([t,k])=>[t,at(k*4)/SR]),wer:Z.map(z=>[...z.wer])}});
+  self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.tempo[1][1],tempo:TE.map(t=>[t.s,t.bpm]),melodie:'keller-'+name,titel:S.titel,stimme:'keller',vor:VOR/SR,taktS:240/S.tempo[1][1],schlag:spiel.T.map(([a,v])=>[a,v,0]),start:grenze.slice(0,-1).map(x=>x/SR),zeile0:Z.map(z=>at(z.ab)/SR),bandMs:performance.now()-t0,keller:spiel,teile:S.teile.map(([t,k])=>[t,at(k*4)/SR]),wer:Z.map(z=>[...z.wer]),zeilen:Z.map(z=>({wer:z.wer,text:z.text,sinn:z.sinn||'',von:at(z.ab)/SR,bis:at(z.ab+z.dauer)/SR}))}});
   const halle=holeStil('choral').gewoelbe(SR,S.hall.sek,S.hall.dunkel,S.hall.vorlauf),mundN=Math.ceil(n/SR/.02)+2,mund={};let fertig=0;const vorrat=new Map();
   for(let k=0;k<Z.length;k++){
-   const t1=performance.now(),z=Z[k],letzte=k===Z.length-1,bis=letzte?n:grenze[k+1]+BLENDE,von=grenze[k],H=z.noten&&S.hebt&&z.ab>=S.hebt[0]*4&&z.ab<(S.hebt[2]||1e9)*4?S.hebt[1]:0,ab=at(z.ab)-VOR;let silben=null;
-   const wer=z.wer==='C'?[['G','schmied',0,1.12,0],...CHOR.map(([r,q,v,s])=>['C',r,q,v*.62,s])]:[[z.wer,{G:'schmied',T:'wirt',R:'rekrut'}[z.wer],0,1.25,0]];
-   for(const [art,rolle,q,v,spaet] of wer){
+   const t1=performance.now(),z=Z[k],letzte=k===Z.length-1,bis=letzte?n:grenze[k+1]+BLENDE,von=grenze[k],bpm=bei(z.ab).bpm,ab=at(z.ab)-VOR;let silben=null;
+   const G=['G','schmied',0,1.12,0],chor=CHOR.map(([r,q,v,s])=>['C',r,q,v*.62,s]),wer=z.art==='growl'?[['X','',0,1.25,0]]:z.wer==='C'?[['X','',-7,.75,0],G,...chor]:[[...G.slice(0,3),1.25,0]];
+   if(d.spur!=='band')for(const [art,rolle,q,v,spaet] of wer){
     await luft();if(weg.delete(id))return;
-    const key=[z.text,z.noten,art,rolle,H].join('|');let a=vorrat.get(key);if(!a)vorrat.set(key,a=stimme(z,S.bpm,art,rolle,q+H));
-    const g=(S.gesang??1)*1.3*a.g*v*(z.v??1),m=Math.min(a.data.length,n-ab-spaet),nass=art==='C'?.9:z.rede?.35:.42;
+    const key=[z.text,z.noten||z.platz,z.art,art,rolle,bpm].join('|');let a=vorrat.get(key);if(!a)vorrat.set(key,a=art==='X'?growl(z,bpm,z.N.map(x=>({...x,midi:x.midi+q})),seed+31):stimme(z.art==='rede'?{...z,rede:1}:z,bpm,art,rolle,q));
+    const g=(S.gesang??1)*1.3*a.g*v*(z.v??1),m=Math.min(a.data.length,n-ab-spaet),nass=art==='C'?.9:z.art==='rede'?.3:.4;
     for(let i=0;i<m;i++){const x=g*a.data[i];mix[ab+spaet+i]+=x*(art==='C'?.8:1);raum[ab+spaet+i]+=x*nass;}
-    if(art!=='C'||z.wer==='C'){const w=art,X=mund[w]=mund[w]||new Uint8Array(mundN);for(const x of a.mouth){const j=Math.round((x.t+ab/SR)/.02);if(j>=0&&j<mundN)X[j]=Math.max(X[j],Math.round(255*Math.max(0,Math.min(1,x.o))));}}
+    const w=art==='X'?'G':art;if(art!=='X'||z.art==='growl'){const X=mund[w]=mund[w]||new Uint8Array(mundN);for(const x of a.mouth){const j=Math.round((x.t+ab/SR)/.02);if(j>=0&&j<mundN)X[j]=Math.max(X[j],Math.round(255*Math.max(0,Math.min(1,x.o))));}}
     if(!silben)silben=a.rows.filter(r=>r.kind==='note').map(r=>[r.t0+ab/SR,r.t1+ab/SR,r.txt,r.note]);
    }
    const w=halle(raum.slice(fertig,bis)),pcm=new Int16Array(bis-von);
@@ -123,5 +234,5 @@ self.AstraKeller=(()=>{
   }
   self.postMessage({id,fertig:true,ms:performance.now()-t0});
  }
- return{singe,stimme};
+ return{singe,stimme,namen};
 })();
