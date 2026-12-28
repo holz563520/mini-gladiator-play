@@ -8,13 +8,14 @@
 // · Bild folgt dem Ton: spielen nach dem Schlag (vier Bilder je Schlag), wer länger schweigt, steht; wer singt, bekommt die Mundform aus dem Stück.
 // · Wird ein Mann besungen, bleibt er bis zum Ende des Lieds an seinem Platz: keller.js fragt haelt() vor jedem Umverteilen, die Szenen aus UG6 leihen ihn nicht aus. Die Drillglocke beendet das Lied am Taktende, dann erst wird verteilt.
 // · Nie zusammen mit dem Barden: Der schweigt unten schon, auftritt.js wartet zusätzlich auf klingt(). Beim Hinausgehen 1,2 s ausblenden, der Hintergrundkern endet sofort. Ein fertiges Stück bleibt drei Minuten liegen.
-// Schnittstelle: lage() platz|pause · ort() · besetzung() · lied() {name, art, zeile, takt, mann} oder null · schlag() 1 beim Trommelschlag, fällt auf 0 · weg() Somewhere Else · still() Silence · lauter() · haelt(glocke) · klingt() · podest(g).
-// Texte sprache/keller-band-en.json. Notausschalter ?km=0 (alles) und ?km4=0.
+// · Unterwegs (KM5): keller-band-weg.js sagt, wann sie wohin marschiert; hier stehen nur die Haken (HAKEN). m.p = Ort des Musikers, m.platz = seine Stelle in PLATZ, m.links = gespiegelt. Stück, Rauch und Besetzungswechsel fragen WEG.
+// Schnittstelle: lage() platz|marsch|halt|pause|essen|schlaf · ort() · besetzung() · lied() {name, art, zeile, takt, mann} oder null · schlag() 1 beim Trommelschlag, fällt auf 0 · weg() Somewhere Else · still() Silence · lauter() · haelt(glocke) · klingt() · podest(g).
+// Texte sprache/keller-band-en.json. Notausschalter ?km=0 (alles), ?km4=0, ?km5=0 (sie bleibt auf dem Stammplatz).
 (function(root){
 'use strict';
 var KE=root.L4KELLER,U=root.L4U,L4=root.L4,D=root.document;if(!KE||!U||!KE.malen||!D)return;
 if(/[?&](ug|ug1|km|km4)=0(?![0-9])/.test(root.location&&root.location.search||''))return;
-var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',VQ=V?'?v='+V:'';
+var SKRIPT=D.currentScript&&D.currentScript.src||'',WEG=null,WTX=null,OHNEWEG=/[?&]km5=0(?![0-9])/.test(root.location&&root.location.search||''),BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',VQ=V?'?v='+V:'';
 var Z=KE.malen,R=Z.R,hs=Z.hs,O='#191512',GEBAUT=['iterum','three'];      // „onemore“ kommt dazu, sobald Thomas KM13 dafür freigibt
 var PLATZ=[{id:'hinten',x:186,y:214,wer:['gravius','quietus']},{id:'rechts',x:232,y:250,wer:['ruptura','cordula']},{id:'vorn',x:178,y:251,wer:['ossian']},{id:'links',x:78,y:255,wer:['thud','tintina']}];
 var FERTIG={gravius:1,ruptura:1,thud:1};
@@ -93,7 +94,7 @@ function kram(k){
  // Socke am Schild: trocknet im Dampf der Pfeifen und schwingt
  k.leben({id:'km4-socke',rect:{x:165,y:113,w:44,h:18},fps:4,ebene:'sortiert',fy:128.4,male:function(g,t){[[169,0,'#8c8a7e','#b5b2a2'],[200,1.7,'#7d4a3a','#a5664f']].forEach(function(q){var s=Math.round(Math.sin(t*1.9+q[1])*1.6),x=q[0],y=114;R(g,x+1,y,3,2,'#b98f55');for(var i=0;i<9;i++)R(g,x+Math.round(s*i/9),y+1+i,6,1,O);for(i=0;i<8;i++){R(g,x+1+Math.round(s*i/9),y+1+i,4,1,q[2]);R(g,x+1+Math.round(s*i/9),y+1+i,1,1,q[3])}R(g,x+s,y+9,9,4,O);R(g,x+1+s,y+9,7,3,q[2]);R(g,x+1+s,y+9,3,1,q[3]);R(g,x+6+s,y+11,1,1,O)})}});
  // Rauch zieht aus der längsten Pfeife ins Loch
- k.leben({id:'km4-rauch',rect:{x:164,y:28,w:48,h:92},fps:6,ebene:'sortiert',fy:214.5,male:function(g,t){if(!da('gravius'))return;for(var i=0;i<4;i++){var u=(t*.23+i/4)%1,y=Math.round(116-u*82),r=Math.round(2+u*3),x=Math.round(176+u*u*28+Math.sin(u*7+i*2)*3*u);R(g,x-r,y-1,2*r,2,'rgba(150,142,134,'+(u<.8?.26:.12)+')');R(g,x-r+1,y-2,2*r-2,4,'rgba(150,142,134,.14)')}}});
+ k.leben({id:'km4-rauch',rect:{x:164,y:28,w:48,h:92},fps:6,ebene:'sortiert',fy:214.5,male:function(g,t){if(!da('gravius')||WEG&&!/stairs|bett/.test(WEG.stand().ort)||WEG&&WEG.lage()==='marsch')return;for(var i=0;i<4;i++){var u=(t*.23+i/4)%1,y=Math.round(116-u*82),r=Math.round(2+u*3),x=Math.round(176+u*u*28+Math.sin(u*7+i*2)*3*u);R(g,x-r,y-1,2*r,2,'rgba(150,142,134,'+(u<.8?.26:.12)+')');R(g,x-r+1,y-2,2*r-2,4,'rgba(150,142,134,.14)')}}});
  // Zwei Fliegen um Gerald
  k.leben({id:'km4-fliegen',rect:{x:26,y:190,w:44,h:26},fps:8,ebene:'sortiert',fy:251,male:function(g,t){for(var i=0;i<2;i++){var x=Math.round(47+Math.sin(t*2.3+i*2.6)*14+Math.sin(t*7+i)*3),y=Math.round(203+Math.cos(t*3.1+i)*6+Math.sin(t*9)*2);R(g,x,y,2,1,'#0d0a08');R(g,x+((t*8|0)&1),y-1,1,1,'rgba(200,205,215,.6)')}}});
  [['schild',{x:162,y:76,w:49,h:40}],['schale',{x:204,y:244,w:18,h:13}],['wachs',{x:265,y:241,w:23,h:17}]].forEach(function(o){var q=T('ort/'+o[0]),r=o[1];k.ort({id:'km4-'+o[0],name:q.name,sub:q.sub,platzhalter:false,rect:r,tuer:{x:200,y:262},anker:{x:r.x+r.w/2,y:r.y-2}})});
@@ -112,20 +113,21 @@ function streif(n,f){var k=n+'/'+f,s=STREIF[k],B=root.L4KELLERBANDFIG,F=B.folge(
  s=STREIF[k]={k:k,p:l,m:null};s.da=new Promise(function(ja,nein){s.ja=ja;s.nein=nein});s.da.catch(function(){});var id=++NR;FRAGT[id]=s;SCHERE.postMessage({id:id,url:new URL(BASIS+'keller-band-'+n+'.webp'+VQ,root.location.href).href,b:l,w:w,h:y+h});return s.da}
 function streifWeg(k){var s=STREIF[k];if(!s)return;delete STREIF[k];if(s.m)s.m.close();s.m=null}
 function streifenFrei(){Object.keys(STREIF).forEach(streifWeg);if(SCHERE){SCHERE.terminate();SCHERE=null}FRAGT={}}
-function malen(g,n,f,k,x,y){var B=root.L4KELLERBANDFIG,s=STREIF[n+'/'+f],q,b;if(!s||!s.m){if(schere())return;B.male(g,n,f,k,x,y);return}q=s.p[k];b=B.kasten(n,f,k);if(q&&b)g.drawImage(s.m,q[4],q[5],q[2],q[3],x-b[4],y-b[5],q[2],q[3])}
+function malen(g,n,f,k,x,y,links){var B=root.L4KELLERBANDFIG,s=STREIF[n+'/'+f],q,b;if(!s||!s.m){if(schere())return;B.male(g,n,f,k,x,y,links);return}q=s.p[k];b=B.kasten(n,f,k);if(!q||!b)return;if(links){g.translate(x,0);g.scale(-1,1);g.drawImage(s.m,q[4],q[5],q[2],q[3],-b[4],y-b[5],q[2],q[3]);g.scale(-1,1);g.translate(-x,0)}else g.drawImage(s.m,q[4],q[5],q[2],q[3],x-b[4],y-b[5],q[2],q[3])}
 function streifMB(){var b=0;for(var k in STREIF)if(STREIF[k].m)b+=STREIF[k].m.width*STREIF[k].m.height*4;return b/1048576}
 
 // ══════ Figuren ══════
 function da(n){return LEUTE.some(function(m){return m.n===n})}
 function finde(n){for(var i=0;i<LEUTE.length;i++)if(LEUTE[i].n===n)return LEUTE[i];return null}
-function hin(p,n){var B=root.L4KELLERBANDFIG,W=WER[n],m={n:n,p:p,f:'stehen',k:0,t:zf()*3,marotte:null};
- m.fig={id:'km4-'+n,x:p.x,y:p.y,fy:p.y,bw:58,bh:107,unten:6,tw:W.tw||24,th:W.th||54,art:'musiker',name:n,gleich:function(){return m.f+m.k},
-  male:function(g){g.scale(.5,.5);B.schatten(g,p.x*2,p.y*2-2,W.schatten||50);malen(g,n,m.f,m.k,p.x*2,p.y*2)},tippen:function(){angetippt(m)}};
- m.scheitel=function(){return LEUTE.indexOf(m)<0||!K?null:{x:p.x+(n==='gravius'?6:4),y:p.y-(W.kopf||60)}};
+function hin(platz,n){var B=root.L4KELLERBANDFIG,W=WER[n],p={x:platz.x,y:platz.y},m={n:n,p:p,platz:platz,links:false,g:null,f:'stehen',k:0,t:zf()*3,marotte:null};
+ m.fig={id:'km4-'+n,x:p.x,y:p.y,fy:p.y,bw:58,bh:107,unten:6,tw:W.tw||24,th:W.th||54,art:'musiker',name:n,gleich:function(){return m.f+m.k+(m.links?'l':'')},
+  male:function(g){g.scale(.5,.5);B.schatten(g,p.x*2,p.y*2-2,m.f==='kleingehen'?46:W.schatten||50);malen(g,n,m.f,m.k,p.x*2,p.y*2,m.links)},tippen:function(){angetippt(m)}};
+ m.scheitel=function(){return LEUTE.indexOf(m)<0||!K?null:{x:p.x+(n==='gravius'?6:4)*(m.links?-1:1),y:p.y-(W.kopf||60)}};
  K.figur(m.fig);LEUTE.push(m);streif(n,'stehen').then(function(){return streif(n,'spielen')}).then(function(){if(K)K.neuZeichnen()},function(){});return m}
 var SLOT=-1;
-function besetze(){var B=besetzungFuer(SLOT=abschnitt(),kann);PLATZ.forEach(function(p,i){var alt=LEUTE.filter(function(m){return m.p===p})[0];if(alt&&alt.n===B[i])return;if(alt){K.entferne(alt.fig.id);LEUTE.splice(LEUTE.indexOf(alt),1)}if(B[i])hin(p,B[i])})}
-function zeig(m,f,k){m.f=f;m.k=k}
+function besetze(){var B=besetzungFuer(SLOT=abschnitt(),kann);PLATZ.forEach(function(p,i){var alt=LEUTE.filter(function(m){return m.platz===p})[0];if(alt&&alt.n===B[i])return;if(alt){K.entferne(alt.fig.id);LEUTE.splice(LEUTE.indexOf(alt),1)}if(B[i])hin(p,B[i])})}
+// Solange ein Streifen noch fehlt, bleibt das alte Bild stehen, nie eine Lücke
+function zeig(m,f,k){if(f!==m.f&&schere()){var s=STREIF[m.n+'/'+f];if(!s||!s.m){if(!s)streif(m.n,f).catch(function(){});return}}m.f=f;m.k=k}
 function marotte(m,f){var F=root.L4KELLERBANDFIG.folge(m.n,f),k=K,nr;if(!F||f==='stehen')return;nr=m.nr=(m.nr|0)+1;streif(m.n,f).then(function(){if(K!==k||LEUTE.indexOf(m)<0||m.nr!==nr||m.spaet&&uhr>m.spaet){aufraeumen(m,f);return}if(m.marotte&&m.marotte!==f)aufraeumen(m,m.marotte,true);m.marotte=f;m.t=0},function(){})}
 // Streifen einer Marotte wieder hergeben, sobald sie vorbei ist
 function aufraeumen(m,f,sofort){if(FEST[f])return;if(m.marotte===f&&!sofort)return;streifWeg(m.n+'/'+f)}
@@ -145,7 +147,7 @@ function imLied(m,z){var P=S.P,W=WER[m.n],B=root.L4KELLERBANDFIG,F,k,v,h,i,s=P.k
  // Lange nicht dran (Solo eines anderen): eine Marotte, die sicher vor dem nächsten Einsatz fertig ist
  if(S.bis==null&&uhr>(m.wann||0)){m.wann=uhr+2+zf()*5;var L=WER[m.n].marotten.filter(function(f){var e=B.dauer(m.n,f)+.7;return !MITRUHE[f]&&(i<h.length?h[i][0]-z:S.P.dauer-z)>e});if(m.warte&&L.length){m.warte=false;m.spaet=uhr+.3;marotte(m,wahl(L))}else m.warte=true}
  F=B.folge(m.n,'stehen');zeig(m,'stehen',Math.floor(uhr*F.fps)%F.b.length)}
-function figurenTakt(dt){var B=root.L4KELLERBANDFIG,z=S&&!S.halt&&!S.warte?liedzeit():null;LEUTE.forEach(function(m){m.t+=dt;
+function figurenTakt(dt){var B=root.L4KELLERBANDFIG,z=S&&!S.halt&&!S.warte?liedzeit():null;LEUTE.forEach(function(m){m.t+=dt;if(z==null&&WEG&&WEG.bild(m))return;
   if(m.marotte){var F=B.folge(m.n,m.marotte),n=F.b.length,k=Math.floor(m.t*F.fps);if(k<n){zeig(m,m.marotte,k);return}marotteAus(m)}
   if(z!=null){imLied(m,z);return}
   if(m.n==='thud'&&NACHSCHLAG&&uhr<NACHSCHLAG.bis){var S8=B.folge('thud','spielen');zeig(m,'spielen',Math.floor((uhr-NACHSCHLAG.ab)/NACHSCHLAG.je*4)%Math.min(8,S8.b.length));return}
@@ -180,17 +182,18 @@ function regie(){if(!TX||DA<2||S)return;if(stillHeute()){if(N){kernAus();N=null}
  if(N&&N.stumm&&TON&&ctxDa())N=null;      // Ton wurde inzwischen eingeschaltet
  if(N&&N.e.mann&&!uebende().some(function(p){return p.id===N.e.mann.id&&p.bereich===N.e.mann.bereich})){kernAus();N=null}      // er ist fort, das Lied passt nicht mehr
  if(!N&&uhr>1.5){if(uhr>=PRUEF){PRUEF=uhr+3;vorbereiten()}}
- if(N&&N.fertig&&uhr>=naechst&&!szeneLaeuft())beginne()}
+ if(N&&N.fertig&&uhr>=naechst&&!szeneLaeuft()&&(!WEG||WEG.darf(N.e,WUNSCH||N.e.zugabe)))beginne()}
 var PRUEF=0;
 
 // ══════ Abspielen ══════
 var REGLER=null,AN=null,AUSGANG=null,takt=0,LAUTER=1,VOLL=1;      // REGLER = Entfernung und Lautstärke, S.g = dieses Stück
-function entfernung(){var c=K&&K.kamera();if(!c)return 0;var h=260/Math.max(.05,c.z),dx=c.x-MITTE.x,dy=c.y-MITTE.y;return 1/(1+(dx*dx+dy*dy+h*h)/(430*430))}
+function mitte(){if(!WEG||!LEUTE.length)return MITTE;var x=0,y=0;LEUTE.forEach(function(m){x+=m.p.x;y+=m.p.y});return{x:x/LEUTE.length,y:y/LEUTE.length-20}}
+function entfernung(){var c=K&&K.kamera(),MITTE=mitte();if(!c)return 0;var h=260/Math.max(.05,c.z),dx=c.x-MITTE.x,dy=c.y-MITTE.y;return 1/(1+(dx*dx+dy*dy+h*h)/(430*430))}
 function pegel(){if(!REGLER)return;var v=(ctxDa()?1:0)*Math.min(1,entfernung()*1.25)*(LAUTER>1?1:.72);if(Math.abs(v-VOLL)>.015){VOLL=v;REGLER.gain.setTargetAtTime(v,AN.currentTime,.15)}}
 function anschluss(c){if(AN===c&&REGLER)return;AN=c;REGLER=c.createGain();REGLER.gain.value=0;VOLL=0;REGLER.connect(c.destination)}
 function stumm8(L){var j=NOTEN&&NOTEN.lieder[L.e.lied]||{tempo:[[0,110],[1,110]],takte:32,ausklang:2,teile:[]},b=j.tempo[1][1],d=j.takte*240/b+(j.ausklang||2);return{tempo:[[0,b]],vor:0,dauer:d,taktS:240/b,keller:null,kopf:null}}
 var NOTEN=null;
-function beginne(){var L=N,c=ctxDa(),e=L.e;N=null;WUNSCH=false;ZULETZT=e;if(!e.zugabe)GESAGT=root.AT3KELLERTEXT.merke(gedaechtnis(),e);M.stuecke++;LEUTE.forEach(marotteAus);szeneWeg();
+function beginne(){var L=N,c=ctxDa(),e=L.e;N=null;WUNSCH=false;ZULETZT=e;if(!e.zugabe)GESAGT=root.AT3KELLERTEXT.merke(gedaechtnis(),e);M.stuecke++;LEUTE.forEach(marotteAus);szeneWeg();if(WEG){WEG.begonnen();LEUTE.forEach(function(m){streif(m.n,'spielen').catch(function(){})})}
  var h=L.kopf;S={L:L,e:e,ton:false,z:0,k:0,q:[],at0:0,g:null,halt:false,zeile:-1,P:h?{tempo:h.tempo,vor:h.vor,dauer:h.dauer,taktS:h.taktS,keller:h.keller,kopf:h}:stumm8(L)};
  if(!L.stumm&&c&&c.state!=='running'&&c.resume)c.resume();
  if(!L.stumm&&c&&c.state==='running'){anschluss(c);S.ton=true;abZeit(0)}
@@ -224,8 +227,8 @@ var BLENDET=0,liegt=0;
 function verlassen(){var A=S;S=null;clearInterval(takt);clearTimeout(liegt);kernAus();if(N&&!N.fertig)N=null;
  if(A&&!N&&A.ton&&A.bis==null&&liedAnteil(A)<.5&&!A.e.mann){N=A.L;N.fertig=true;if(!A.e.zugabe&&GESAGT)GESAGT.lieder=GESAGT.lieder.filter(function(x){return x!==A.e.lied})}
  if(N&&!N.stumm)liegt=setTimeout(function(){if(!K)N=null},LIEGT*1000);else N=null;
- if(REGLER&&AN){var t=AN.currentTime,r=REGLER;try{r.gain.cancelScheduledValues(t);r.gain.setValueAtTime(r.gain.value,t);r.gain.linearRampToValueAtTime(0,t+AUSKLANG)}catch(e){}BLENDET=A&&A.ton&&A.q.length?Date.now()+AUSKLANG*1000:0;REGLER=null;setTimeout(function(){if(A&&A.ton)quellenAus(A);try{r.disconnect()}catch(e){}},AUSKLANG*1000+80)}
- K=null;LEUTE=[];AKT=null;UT=null;NACHSCHLAG=null;streifenFrei()}
+ if(REGLER&&AN){var t=AN.currentTime,r=REGLER;try{r.gain.cancelScheduledValues(t);r.gain.setValueAtTime(r.gain.value,t);r.gain.linearRampToValueAtTime(0,t+AUSKLANG)}catch(e){}BLENDET=A&&A.ton&&A.q.length||WEG&&WEG.lage()==='marsch'&&VOLL>0?Date.now()+AUSKLANG*1000:0;REGLER=null;setTimeout(function(){if(A&&A.ton)quellenAus(A);try{r.disconnect()}catch(e){}},AUSKLANG*1000+80)}
+ K=null;LEUTE=[];AKT=null;UT=null;NACHSCHLAG=null;WEG=null;streifenFrei()}
 function liedAnteil(A){return A.ton&&!A.halt?(AN.currentTime-A.at0)/A.P.dauer:A.z/A.P.dauer}
 
 // ══════ Stück, Zeile, Untertitel ══════
@@ -246,12 +249,12 @@ function szeneLaeuft(){return !!AKT}
 function szeneWeg(){if(AKT&&AKT.h)AKT.h.zu();AKT=null}
 function neuer(t){var X=root.L4KSZENEN;return !X||!X.gesagt(t)}
 function sagt(m,t,s){if(!t||!m)return null;if(root.L4KSZENEN)root.L4KSZENEN.merke(t);GEREDET=uhr;return U.ruf(m.scheitel,t,{ms:(s||Math.min(4,1.5+t.length*.05))*1000,stumm:true})}
-function sichtbar(){if(!K)return false;var c=K.kamera(),b=c.cw/c.z/2,h=c.ch/c.z/2;return c.z>=.5&&c.x-b<288&&c.x+b>32&&c.y-h<258&&c.y+h>110}
+function sichtbar(){if(!K)return false;var c=K.kamera(),b=c.cw/c.z/2,h=c.ch/c.z/2;if(WEG&&!WEG.daheim())return c.z>=.5&&LEUTE.some(function(m){return m.p.x>c.x-b&&m.p.x<c.x+b&&m.p.y-40>c.y-h&&m.p.y-40<c.y+h});return c.z>=.5&&c.x-b<288&&c.x+b>32&&c.y-h<258&&c.y+h>110}
 function schritt(){var A=AKT,s=A&&A.l[A.i];if(!A)return;if(!s){AKT=null;return}var m=finde(s[0]);A.i++;if(!m){schritt();return}
  var d=s[1]!=='stehen'?root.L4KELLERBANDFIG.dauer(m.n,s[1]):0,r=s[2]?Math.min(4,1.5+s[2].length*.05):0,w=s[1]!=='stehen'?.42*d:0;
  m.spaet=0;if(d)marotte(m,s[1]);A.rede=s[2]?{m:m,t:s[2],um:uhr+w,s:r}:null;A.bis=uhr+Math.max(d*.95,w+r*.85)}
 function szenenTakt(){if(AKT){if(AKT.rede&&uhr>=AKT.rede.um){AKT.h=sagt(AKT.rede.m,AKT.rede.t,AKT.rede.s);AKT.rede=null}if(uhr>=AKT.bis)schritt();return}
- if(S||uhr<SZ_NAECHST||!sichtbar()||karteOffen())return;var X=root.L4KSZENEN;if(X&&X.laeuft&&X.laeuft().length>1){SZ_NAECHST=uhr+2;return}
+ if(S||uhr<SZ_NAECHST||WEG&&!WEG.daheim()||!sichtbar()||karteOffen())return;var X=root.L4KSZENEN;if(X&&X.laeuft&&X.laeuft().length>1){SZ_NAECHST=uhr+2;return}
  var nur=N&&N.fertig&&uhr+6>naechst&&!NACH,l=NACH?TX.nach:nur?TX.vor:null;
  if(l){NACH=false;l=l.filter(function(s){return da(s[0])&&neuer(s[1])});if(l.length){var q=wahl(l);AKT={l:[[q[0],q[0]==='gravius'&&l!==TX.vor&&zf()<.4?'nicken':'stehen',q[1]]],i:0};schritt()}SZ_NAECHST=uhr+(nur?20:3);return}
  var C=TX.szene.map(function(s,i){return i}).filter(function(i){var s=TX.szene[i];return !(uhr-(SZ_LETZT[i]==null?-1e9:SZ_LETZT[i])<240)&&s.every(function(b){return da(b[0])&&(!b[2]||neuer(b[2]))})});
@@ -263,15 +266,15 @@ function szenenTakt(){if(AKT){if(AKT.rede&&uhr>=AKT.rede.um){AKT.h=sagt(AKT.rede
 function karteEl(){return D.querySelector('#ludus4 .l4u .l4karte')}
 function karteOffen(){var k=karteEl();return !!k&&!k.hidden}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function lageText(){if(stillHeute())return T('karte/ruhe');if(S)return T('karte/spielt').replace('{lied}',KTX&&KTX.titel[S.e.lied]||S.e.lied)+(ctxDa()?'':' '+T('karte/stumm'));
+function lageText(){if(stillHeute())return T('karte/ruhe');var l=WEG&&!S&&WTX&&WTX.karte[WEG.lage()];if(l)return l;if(S)return T('karte/spielt').replace('{lied}',KTX&&KTX.titel[S.e.lied]||S.e.lied)+(ctxDa()?'':' '+T('karte/stumm'));
  if(N&&!N.fertig)return T('karte/stimmt');if(N)return T('karte/pause');return T(zeit()==='abend'||zeit()==='nacht'?'karte/spaet':'karte/pause')}
 function karte(kopf,sub,text){var k=karteEl();if(!k)return;css();var ruhe=stillHeute();
  k.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+esc(kopf)+'</b><br><span class="leise">'+esc(sub)+'</span><p>'+esc(text||lageText())+'</p><div class="km4k">'+(ruhe?'<button class="knopf klein" data-km4="doch">'+esc(T('karte/doch'))+'</button>':['lauter','weg','still'].map(function(a){return'<button class="knopf klein" data-km4="'+a+'">'+esc(T('karte/'+a))+'</button>'}).join(''))+'</div>';
  k.hidden=false;k.dataset.id='km4-band';[].forEach.call(k.querySelectorAll('[data-km4]'),function(b){b.onclick=function(){var a=b.getAttribute('data-km4');karte(kopf,sub,API[a]())}})}
 function angetippt(m){var q=T('wer/'+m.n)||{name:TX.name,sub:TX.sub};karte(q.name,q.sub);if(S&&S.ton)return;var l=(T('tipp/'+m.n)||[]).filter(neuer);if(!l.length)l=T('tipp/'+m.n);szeneWeg();var s=l&&l.length?wahl(l):'';
- m.spaet=0;if(!S)marotte(m,wahl(WER[m.n].marotten));if(s)sagt(m,s)}
+ m.spaet=0;if(!S&&(!WEG||/platz|halt/.test(WEG.lage())))marotte(m,wahl(WER[m.n].marotten));if(s)sagt(m,s)}
 function lauter(){if(zeit()==='nacht')return wahl(T('antwort/lauter.nacht'));var voll=LAUTER>1&&S;LAUTER=2;pegel();if(!S){WUNSCH=true;PRUEF=0;naechst=Math.min(naechst,uhr+2)}return wahl(T(voll?'antwort/lauter.max':'antwort/lauter'))}
-function weg(){var s=wahl(T('antwort/weg'));LAUTER=1;WUNSCH=false;if(S)abbrechen({lang:true});else naechst=uhr+60;return s}
+function weg(){var s=wahl(T('antwort/weg'));LAUTER=1;WUNSCH=false;if(WEG)WEG.fort();if(S)abbrechen({lang:true});else naechst=uhr+60;return s}
 function still(){STILL=tag();try{root.localStorage.setItem('at3-km4-still',seed()+':'+tag())}catch(e){}WUNSCH=false;kernAus();N=null;if(S)abbrechen({dann:vierSchlaege});else vierSchlaege();return wahl(T('antwort/still'))}
 function doch(){STILL=-1;try{root.localStorage.removeItem('at3-km4-still')}catch(e){}WUNSCH=true;PRUEF=0;naechst=uhr+2;return wahl(T('antwort/doch'))}
 if(root.addEventListener){
@@ -286,21 +289,31 @@ function json(p){return root.fetch(BASIS+p+VQ).then(function(r){if(!r.ok)throw n
 var KTX=null;
 // Erst beim ersten Besuch im Keller: Maler, Bildbögen, Auswahl. Ein fehlender Bogen lässt nur seine Stelle leer
 function laden(){if(DA)return;DA=1;Promise.all([skript('keller-band-figuren.js','L4KELLERBANDFIG').then(function(){return Promise.all(Object.keys(FERTIG).map(function(n){return root.L4KELLERBANDFIG.laden(n).catch(function(e){M.fehler=String(e&&e.message||e);if(root.console)console.warn('KM4:',e)})}))}),
-  skript('../../barde/kellertext.js','AT3KELLERTEXT').then(function(){return json('../../sprache/kellerband-en.json')}).then(function(j){KTX=root.AT3KELLERTEXT.texte(j)}),json('../../barde/kellerband.json').then(function(j){NOTEN=j}).catch(function(){})]).then(function(){return melden()}).then(function(){DA=2;if(K&&U.offen()==='keller')besetze()},function(e){DA=0;M.fehler=String(e&&e.message||e);if(root.console)console.warn('KM4:',e)})}
+  skript('../../barde/kellertext.js','AT3KELLERTEXT').then(function(){return json('../../sprache/kellerband-en.json')}).then(function(j){KTX=root.AT3KELLERTEXT.texte(j)}),json('../../barde/kellerband.json').then(function(j){NOTEN=j}).catch(function(){}),
+  OHNEWEG?null:Promise.all([skript('keller-band-weg.js','L4KELLERWEG'),json('../../sprache/keller-band-weg-en.json').then(function(j){WTX=j})]).catch(function(e){WTX=null;M.fehler=String(e&&e.message||e);if(root.console)console.warn('KM5:',e)})]).then(function(){return melden()}).then(function(){DA=2;if(K&&U.offen()==='keller'){besetze();losWeg()}},function(e){DA=0;M.fehler=String(e&&e.message||e);if(root.console)console.warn('KM4:',e)})}
 // UG6 leiht sich Darsteller aus: den Besungenen nie
 function szenenSchutz(){var X=root.L4KSZENEN;if(!X||!X.szenen)return;X.szenen.forEach(function(d){if(d.km4||!d.besetze)return;d.km4=true;var alt=d.besetze;d.besetze=function(){var w=alt.apply(this,arguments),h=besungen();if(!w||h==null)return w;return(w.l||w).some(function(c){return c&&c.id===h})?null:w}})}
 function besungen(){return S&&S.e.mann?S.e.mann.id:null}
-function an(){if(!TX)return;K=U.instanz();clearTimeout(liegt);uhr=0;LEUTE=[];AKT=null;UT=null;utText='';SZ_NAECHST=N?9:3+zf()*2;SZ_LETZT={};naechst=N?4:3;PRUEF=0;NACH=false;NACHSCHLAG=null;WUNSCH=false;REGLER=null;BLENDET=0;kram(K);laden();if(DA===2)besetze();szenenSchutz();melden();
+function an(){if(!TX)return;K=U.instanz();clearTimeout(liegt);uhr=0;LEUTE=[];AKT=null;UT=null;utText='';SZ_NAECHST=N?9:3+zf()*2;SZ_LETZT={};naechst=N?4:3;PRUEF=0;NACH=false;NACHSCHLAG=null;WUNSCH=false;REGLER=null;BLENDET=0;kram(K);laden();if(DA===2){besetze();losWeg()}szenenSchutz();melden();
  var ich=K;U.takt(function(dt){if(K!==ich)return;uhr+=dt;if(S&&!S.ton&&!S.halt)S.z+=dt;if(DA<2||!LEUTE.length)return;if(D.documentElement.classList.contains('hm')){figurenTakt(dt);return}
-  if(!S&&!AKT&&SLOT!==abschnitt())besetze();regie();szenenTakt();figurenTakt(dt);untertitelTakt()})}
+  if(!S&&!AKT&&SLOT!==abschnitt()&&(!WEG||WEG.daheim()))besetze();if(WEG)WEG.takt(dt);regie();szenenTakt();figurenTakt(dt);untertitelTakt()})}
 function haelt(glocke){if(!S||!S.e.mann)return false;if(glocke&&S.bis==null){var m=finde('gravius');abbrechen({dann:function(){if(m&&K)sagt(m,wahl(T('glocke')))}})}return true}
 
+// ══════ Haken für keller-band-weg.js (KM5) ══════
+var WEGE=null;
+function losWeg(){if(OHNEWEG||!WTX||!root.L4KELLERWEG||!LEUTE.length)return;if(!WEGE)WEGE=root.L4KELLERWEG.neu(HAKEN);WEG=WEGE;WEG.auf()}
+var HAKEN={texte:function(){return WTX},karte:function(){return K},leute:function(){return LEUTE},finde:finde,uhr:function(){return uhr},uhrzeit:function(){var q=quelle();return q?q.uhr:0},minute:minute,tag:tag,zf:zf,wahl:wahl,neuer:neuer,
+ rect:function(h){return KE.rect(h)},leuteJeHalle:function(){return KE.zuSehen()},folge:function(n,f){return root.L4KELLERBANDFIG.folge(n,f)},zeig:zeig,streif:streif,streifWeg:function(m,f){if(m.f!==f)streifWeg(m.n+'/'+f)},
+ marotte:function(m){marotte(m,wahl(WER[m.n].marotten))},marotteAus:marotteAus,sagt:sagt,zuSehen:sichtbar,akt:szeneLaeuft,spielt:function(){return !!S},mann:function(){return N&&N.e.mann&&!stillHeute()?N.e.mann.bereich:null},
+ stueckKommt:function(){return !!N&&!stillHeute()&&uhr>=naechst-8},
+ klang:function(nr){var c=ctxDa();if(!c||c.state!=='running'||S||stillHeute())return;anschluss(c);pegel();if(VOLL>.02)root.L4KELLERWEG.klang(c,REGLER,c.currentTime+.03,nr,da('ruptura'))}};
+
 var API=root.L4KELLERBAND={GEBAUT:GEBAUT,PLATZ:PLATZ,FERTIG:FERTIG,WER:WER,PODEST:PODEST,SPITZE:SPITZE,besetzungFuer:besetzungFuer,mundform:mundform,podest:function(g){if(TX)podest(g)},
- lage:function(){return S&&!S.halt?'platz':'pause'},ort:function(){return'stairs'},besetzung:function(){return LEUTE.map(function(m){return m.n})},
+ lage:function(){var l=WEG?WEG.lage():'platz';return l==='platz'?(S&&!S.halt?'platz':'pause'):l},ort:function(){return WEG?WEG.ort():'stairs'},_weg:function(){return WEG},besetzung:function(){return LEUTE.map(function(m){return m.n})},
  lied:function(){if(!S)return null;var z=liedzeit();return{name:S.e.lied,art:S.e.art,zeile:S.zeile,takt:Math.max(0,Math.floor(schlagZeit(S.P,z)/4)),mann:S.e.mann}},
  schlag:function(){if(!S||S.halt)return 0;var z=liedzeit(),h=S.P.keller&&S.P.keller.T,i;if(!h){var b=schlagZeit(S.P,z);return Math.exp(-(b-Math.floor(b))*60/S.P.tempo[0][1]/.12)}i=bisher(h,z);return i?Math.min(1,h[i-1][1])*Math.exp(-(z-h[i-1][0])/.12):0},
  weg:weg,still:still,lauter:lauter,doch:doch,haelt:haelt,klingt:function(){return !!S||Date.now()<BLENDET},mess:M,
- stand:function(){return{da:DA,uhr:uhr,z:S?liedzeit():null,dauer:S?S.P.dauer:null,ton:!!(S&&S.ton),halt:!!(S&&S.halt),kern:!!KERN,naechstes:N?{lied:N.e.lied,fertig:N.fertig,stumm:!!N.stumm,mann:N.e.mann}:null,um:naechst,laut:VOLL,akt:!!AKT,streifen:+streifMB().toFixed(2),leute:LEUTE.map(function(m){return{n:m.n,f:m.f,k:m.k,x:m.p.x,y:m.p.y}}),still:stillHeute()}},
+ stand:function(){return{da:DA,uhr:uhr,z:S?liedzeit():null,dauer:S?S.P.dauer:null,ton:!!(S&&S.ton),halt:!!(S&&S.halt),kern:!!KERN,naechstes:N?{lied:N.e.lied,fertig:N.fertig,stumm:!!N.stumm,mann:N.e.mann}:null,um:naechst,laut:VOLL,akt:!!AKT,streifen:+streifMB().toFixed(2),leute:LEUTE.map(function(m){return{n:m.n,f:m.f,k:m.k,x:m.p.x,y:m.p.y,links:m.links}}),still:stillHeute()}},
  _probe:function(e){kernAus();N={e:Object.assign({art:'spiel',mann:null,strophe:null,namen:[]},e),kopf:null,st:[],fertig:false,seit:Date.now()};rechne(N);if(N.stumm)N.fertig=true;WUNSCH=true;naechst=uhr},
  _ausgang:function(){return REGLER},_stueck:function(){return S&&{kopf:S.P.kopf,st:S.L.st}},
  bereit:json('../../sprache/keller-band-en.json').then(function(j){TX=j}).catch(function(e){if(root.console)console.warn('KM4 texts:',e)})};
