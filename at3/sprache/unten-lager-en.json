@@ -1,0 +1,826 @@
+{
+ "_info": "LH4 (LAGERHALLE_FAHRPLAN.md): The Stockpile unter dem Warehouse (ludus/unten/lagerhalle.js, lager-haufen.js). Vorschläge (Regel 11). raum = Schilder der Gewölbe in Kleinschrift, dinge = Antworten beim Antippen, waren = Namen aus daten/waren.json, kurz = Kurzform für die Zettel. {m} Menge, {w} Ware, {n} Stück, {k} Sorten, {g} Wert, alles aus dem echten Lager. Höchstens 80 Zeichen je Blase.",
+ "karte": "The Stockpile",
+ "spruch": "Everything Here Was Lost by Somebody.",
+ "treppe": "Up. Empty your pockets first.",
+ "tafel": {
+  "titel": "IN STOCK",
+  "sorten": "KINDS",
+  "stueck": "PIECES",
+  "wert": "WORTH",
+  "modius": "MODIUS OWES",
+  "modiusW": "WHO ASKED?"
+ },
+ "klappe": {
+  "schild": [
+   "TO THE STALL",
+   "NO TAKING BACK. MUCH."
+  ]
+ },
+ "pult": {
+  "ours": "OURS",
+  "mine": "MINE",
+  "schild": [
+   "THUMB",
+   "INCLUDED"
+  ]
+ },
+ "kran": {
+  "kiste": [
+   "FRAGILE",
+   "ANGRY"
+  ],
+  "leer": "NEXT CRATE: SOON"
+ },
+ "karre": [
+  "NOT A",
+  "RIDE"
+ ],
+ "ratten": [
+  "RATS:",
+  "ALSO LEFT"
+ ],
+ "unlabelled": [
+  "UNLABELLED"
+ ],
+ "beschwerden": [
+  "BOX",
+  "COMPLAINTS"
+ ],
+ "leer": {
+  "alle": [
+   "NONE",
+   "ALAS",
+   "GONE",
+   "SOON?",
+   "SIGH",
+   "HA",
+   "NONE"
+  ],
+  "cellar": [
+   "NONE",
+   "ALAS",
+   "DRY",
+   "SOON?",
+   "SIGH",
+   "HA",
+   "NONE"
+  ],
+  "larder": [
+   "NONE",
+   "EATEN",
+   "GONE",
+   "SOON?",
+   "SIGH",
+   "HA",
+   "ATE IT"
+  ],
+  "bites": [
+   "NONE",
+   "ESCAPED",
+   "GONE",
+   "SOON?",
+   "RAN",
+   "HA",
+   "NONE"
+  ]
+ },
+ "ware.da": [
+  "{m} of {w}. I know each one by name.",
+  "{w}: {m}. I counted twice. The second time for joy.",
+  "{m} {w}. Do not touch. I will know.",
+  "{w}. {m} of it. All of it innocent.",
+  "{m}. That is {w}. That is love.",
+  "{w}, {m}. One of them winked at me."
+ ],
+ "ware.leer": [
+  "{w}? None. I looked under the word.",
+  "No {w}. I have kept its bed warm.",
+  "{w}: gone, or never born.",
+  "{w}. We had some once. It was a good hour.",
+  "No {w}. The dust there is ours, though.",
+  "{w}? Bring me one. I will do the rest."
+ ],
+ "boden.da": [
+  "Mind your feet. The floor is also stock.",
+  "Do not lean on that. Or that. Or think near that.",
+  "If it rolls, let it. It always comes back."
+ ],
+ "boden.leer": [
+  "Mind the emptiness. I just swept it.",
+  "You can hear the shelves from here. They hum.",
+  "Nothing. Well arranged, though."
+ ],
+ "modius": [
+  [
+   "Dust. Our finest dust. I have weighed it.",
+   "I kept every shelf ready. Nobody came.",
+   "Bring me anything. A turnip. A rumour.",
+   "I am not crying. I am watering the floor."
+  ],
+  [
+   "{n} pieces. I have named most of them.",
+   "{k} kinds! Look at them. Mingling.",
+   "My thumb? It is resting. It had a hard week.",
+   "I am not fat. I am ahead."
+  ],
+  [
+   "{n} pieces and not one of them argues.",
+   "Worth {g} gold. I say it to myself at night.",
+   "Six keys. Five keys. ... Ah. It was in my cheek.",
+   "Nothing is missing. I would know. I have it here."
+  ],
+  [
+   "{n} pieces! I walk sideways now. Out of love.",
+   "No more room. Put it on me. I will hold it.",
+   "I asked the wall to move. It is considering.",
+   "{k} kinds. {g} gold. One sausage. Mine."
+  ]
+ ],
+ "ein.tafel": [
+  "The numbers are true. The handwriting is mine.",
+  "Kinds, pieces, worth. My weight is not on there.",
+  "I do not owe. I am holding."
+ ],
+ "ein.klappe": [
+  "This way to the stall. They never look back.",
+  "I wave at every barrel. Some wave longer."
+ ],
+ "ein.pult": [
+  "Two books. One is ours. The other is thicker.",
+  "The thumb is included in every price. Mine, usually."
+ ],
+ "ein.kran": [
+  "It growls. We do not open it. It opens us.",
+  "Same crate as upstairs. It takes the rope. For fun."
+ ],
+ "ein.kranLeer": [
+  "The rope waits. I wait. We do not talk.",
+  "The next crate is on its way. So was the last."
+ ],
+ "ein.karre": [
+  "It is not a ride. I had to add that sign.",
+  "It squeaks. So does my knee. We work in pairs."
+ ],
+ "ein.ueberlauf": [
+  "It would not fit. So it lives here now. Like me.",
+  "I sleep on that one. It has a good back."
+ ],
+ "ein.ratten": [
+  "The rats packed on Tuesday. One left a note.",
+  "They said it was not me. It was the shelves."
+ ],
+ "ein.beschwerden": [
+  "Complaints go in. Then they go down.",
+  "We take every complaint. The drain takes the rest."
+ ],
+ "ein.unlabelled": [
+  "Nobody wrote it down. So nobody can ask.",
+  "It has no name. I call it Later."
+ ],
+ "raum": {
+  "granary": {
+   "tafel": [
+    "MICE",
+    "LEFT",
+    "THIN",
+    "FAT",
+    "KINGS"
+   ],
+   "kasten": [
+    "ANY DAY NOW",
+    "A HANDFUL",
+    "HALF A CITY",
+    "ALL OF IT"
+   ],
+   "berg": [
+    "NOT",
+    "SAND"
+   ],
+   "berg2": [
+    "NOT",
+    "SNOW"
+   ],
+   "stab": [
+    "BAIT",
+    "STOLEN"
+   ]
+  },
+  "larder": {
+   "tafel": [
+    "SMELL",
+    "SAD",
+    "FINE",
+    "BOLD",
+    "LOUD"
+   ],
+   "klotz": [
+    "LAST SEEN:",
+    "HAM"
+   ],
+   "bottich": [
+    "DO NOT",
+    "WAKE"
+   ],
+   "stab": [
+    "DRIPS.",
+    "DON'T ASK"
+   ]
+  },
+  "cloth": {
+   "tafel": [
+    "MOTHS",
+    "POOR",
+    "FED",
+    "FAT",
+    "CHIC"
+   ],
+   "puppe0": [
+    "NAKED.",
+    "LIKE US."
+   ],
+   "puppe1": [
+    "ROPE:",
+    "A START."
+   ],
+   "puppe2": [
+    "ONE",
+    "OWNER."
+   ],
+   "puppe3": [
+    "A SENATOR",
+    "MISSES IT."
+   ],
+   "stuhl": [
+    "NEARLY",
+    "A SOCK"
+   ],
+   "stab": [
+    "LOST SOCK.",
+    "FOUND FOOT."
+   ]
+  },
+  "metal": {
+   "tafel": [
+    "RUST",
+    "ALL",
+    "MOST",
+    "SOME",
+    "CHIC"
+   ],
+   "amboss0": [
+    "RUST IS",
+    "A COLOUR"
+   ],
+   "amboss1": [
+    "HIT HERE.",
+    "NOT HIM."
+   ],
+   "gold": [
+    "COUNTED.",
+    "TWICE."
+   ],
+   "barren": [
+    "NOT GOLD.",
+    "SORRY."
+   ],
+   "nagel": [
+    "OUR",
+    "NAIL"
+   ],
+   "stab": [
+    "LUCK:",
+    "SOLD OUT"
+   ]
+  },
+  "yard": {
+   "tafel": [
+    "TEMPLES",
+    "NONE",
+    "NONE",
+    "SOON",
+    "HALF"
+   ],
+   "saeule": [
+    "ONE COLUMN.",
+    "NO TEMPLE."
+   ],
+   "saeulen": [
+    "TWO COLUMNS.",
+    "STILL NONE."
+   ],
+   "stapel": [
+    "SOME TEMPLE",
+    "FELL OVER."
+   ],
+   "sand": [
+    "ARENA",
+    "UNUSED"
+   ],
+   "karre": [
+    "CARRIES",
+    "REGRET"
+   ],
+   "stab": [
+    "A WALL.",
+    "ONCE."
+   ]
+  },
+  "curio": {
+   "tafel": [
+    "GENUINE",
+    "NONE",
+    "ONE",
+    "SOME",
+    "SURE"
+   ],
+   "sockel": [
+    "OUR HERO, IN PART"
+   ],
+   "rest": [
+    "WHERE IS",
+    "THE REST?"
+   ],
+   "sarg0": [
+    "VACANT"
+   ],
+   "sarg1": [
+    "TAKEN"
+   ],
+   "stab": [
+    "GRANDPA.",
+    "DO NOT STIR."
+   ]
+  },
+  "bites": {
+   "tafel": [
+    "FINGERS",
+    "TEN",
+    "NINE",
+    "SIX",
+    "TWO"
+   ],
+   "kaefig0": [
+    "IT LEFT",
+    "YESTERDAY"
+   ],
+   "kaefig1": [
+    "IT CAME BACK",
+    "FOR ITS BOWL"
+   ],
+   "kaefig2": [
+    "IT IS AWAKE.",
+    "SO ARE YOU."
+   ],
+   "kaefig3": [
+    "IT KNOWS",
+    "YOUR NAME"
+   ],
+   "napf": [
+    "BOB"
+   ],
+   "topf": [
+    "SOUP?",
+    "NO."
+   ],
+   "stab": [
+    "ONE BOOT.",
+    "ONE LEG."
+   ]
+  }
+ },
+ "dinge": {
+  "cellar": {
+   "schild": [
+    "Anything that leaks goes here. My cousin applied.",
+    "I carved the sign. Then I drank the carver's share."
+   ],
+   "wahr": [
+    "Ours. The chalk says so. I hold the chalk.",
+    "Knock first. If it knocks back, leave."
+   ],
+   "tafel": [
+    "We write leaks down. Then they are paperwork.",
+    "The slate is honest. It cannot reach the shelf."
+   ],
+   "tisch": [
+    "One sip each. The cup is chained to my heart."
+   ]
+  },
+  "granary": {
+   "schild": [
+    "Could feed a city. The city has asked. Twice.",
+    "We sell hope by the sack. The sack is extra."
+   ],
+   "wahr": [
+    "I swam in it once. I was looking for my ring.",
+    "There is a man in there somewhere. He owes me rent."
+   ],
+   "tafel": [
+    "The mice keep their own books. Better than mine.",
+    "The king mouse and I have an understanding."
+   ],
+   "rand": [
+    "The bait was cheese. The trap was my idea. Both gone.",
+    "It caught my thumb. We are on speaking terms again."
+   ]
+  },
+  "larder": {
+   "schild": [
+    "Smell is just flavour that could not wait.",
+    "Travelling flavour. It has reached the stairs."
+   ],
+   "wahr": [
+    "Fresh today. Which day, I would rather not say.",
+    "I talk to the hams. They are good listeners."
+   ],
+   "tafel": [
+    "If it smells louder than you, bow.",
+    "The scale stops at loud. We had to stop somewhere."
+   ],
+   "rand": [
+    "It catches the drips. Nobody catches the bucket.",
+    "I emptied it once. It was not grateful."
+   ]
+  },
+  "cloth": {
+   "schild": [
+    "Worn once. The holes are from the leaving.",
+    "He was taller. Then he was shorter. Then we got the coat."
+   ],
+   "wahr": [
+    "She never complains about the fit. Hire her.",
+    "The weaver quit. The loom did not notice."
+   ],
+   "tafel": [
+    "The moths dress better than the guards.",
+    "One moth has a tailor. The tailor is also a moth."
+   ],
+   "rand": [
+    "We found the foot first. The sock is still missed.",
+    "Left foot. If yours is missing, ask upstairs."
+   ]
+  },
+  "metal": {
+   "schild": [
+    "Heavy, sharp or both. Like my mother.",
+    "If it rings, it is metal. If it screams, put it down."
+   ],
+   "wahr": [
+    "Bite it. If your tooth stays, it is not gold.",
+    "I polish them at night. They know my breath."
+   ],
+   "tafel": [
+    "Rust is only iron, remembering.",
+    "We charge extra for rust. It is antique dirt."
+   ],
+   "rand": [
+    "The horse had four. The horse is not here.",
+    "Lucky for us. Not for the horse."
+   ]
+  },
+  "yard": {
+   "schild": [
+    "Formerly somebody's wall. Formerly somebody's somebody.",
+    "He said take what you can carry. He was asleep."
+   ],
+   "wahr": [
+    "The temple is fine. It is lying down.",
+    "The gods have not asked for it back. Loudly."
+   ],
+   "tafel": [
+    "Half a temple is a wall with opinions.",
+    "One day we will finish it. Not this one."
+   ],
+   "rand": [
+    "Three bricks. The wall was longer, before us.",
+    "It held up a roof. Then it met me."
+   ]
+  },
+  "curio": {
+   "schild": [
+    "Priceless. We asked around. Forty gold.",
+    "Every piece has a story. Do not ask the piece."
+   ],
+   "wahr": [
+    "The leg is upstairs. It went up on its own.",
+    "Nobody has found the rest. Nobody has looked up."
+   ],
+   "tafel": [
+    "Genuine. The man who sold it wept.",
+    "If it is fake, it is a genuine fake."
+   ],
+   "rand": [
+    "He liked it quiet. And dry. Mostly dry.",
+    "Do not shake him. He settles."
+   ]
+  },
+  "bites": {
+   "schild": [
+    "Do not feed. Do not lick. I had to add the second one.",
+    "Everything here bites. Some of it is a plant."
+   ],
+   "wahr": [
+    "It hums at night. It hums my name. Off key.",
+    "The bowl says Bob. There was a Bob."
+   ],
+   "tafel": [
+    "We started with ten. I count them every morning.",
+    "Nine is plenty. You only lose what you point with."
+   ],
+   "rand": [
+    "One boot. The other one is running.",
+    "Size nine. Nobody has claimed the contents."
+   ]
+  }
+ },
+ "kurz": {
+  "fine-wine": "FINE WINE",
+  "grilled-fish": "GRILLED",
+  "silver-bars": "SILVER",
+  "gold-bars": "GOLD",
+  "iron-bars": "IRON",
+  "purple-toga": "PURPLE",
+  "arena-sand": "ARENA",
+  "lethe-water": "LETHE",
+  "spit-roasted-ox": "SPIT OX",
+  "volcanic-ash": "VOLCANIC",
+  "arena-programmes": "PROGRAMS",
+  "roast-peacock": "PEACOCK",
+  "stuffed-dormice": "DORMICE",
+  "clay-gladiators": "CLAY MEN",
+  "champion-busts": "CHAMPS",
+  "polished-mirrors": "MIRRORS",
+  "fieldstone": "FIELDST.",
+  "gravestones": "GRAVES",
+  "sparsiones": "SPARSIO",
+  "prostheses": "LIMBS",
+  "seat-cushions": "CUSHIONS",
+  "selenes-creeper": "SELENE",
+  "creeper-leaves": "CREEPER",
+  "fur-mantles": "MANTLES",
+  "oysters-on-ice": "ON ICE",
+  "rotten-fruit": "ROTTEN",
+  "vegetables": "VEGGIES",
+  "salted-rations": "RATIONS",
+  "lion-steak": "LION",
+  "bear-ham": "BEAR",
+  "flamingo-tongues": "TONGUES",
+  "honey-cakes": "CAKES",
+  "silk-robes": "ROBES",
+  "bloodied-rags": "RAGS",
+  "rough-tunic": "TUNIC",
+  "bows-arrows": "ARROWS",
+  "wood-ash": "ASH",
+  "cut-stone": "CUT ST.",
+  "roof-tiles": "TILES",
+  "firewood": "FIREW.",
+  "limestone": "LIMEST.",
+  "concrete": "CONCR.",
+  "gladiator-portraits": "PORTRAIT",
+  "training-dummies": "DUMMIES",
+  "victors-wreath": "WREATH",
+  "betting-tokens": "TOKENS",
+  "flower-petals": "PETALS",
+  "gladiator-lamps": "LAMPS",
+  "oil-lamps": "OIL LAMP",
+  "bottled-sweat": "SWEAT",
+  "bone-dice": "DICE",
+  "writing-tablets": "TABLETS",
+  "wild-beasts": "BEASTS",
+  "murex-snails": "SNAILS",
+  "gorgon-ore": "GORG.ORE",
+  "gorgon-dust": "G. DUST",
+  "bacchant-berries": "BERRIES",
+  "bacchants-tears": "TEARS",
+  "hydra-reeds": "REEDS",
+  "hydra-smoke": "SMOKE",
+  "cerberus-root": "ROOT",
+  "beast-carcass": "CARCASS",
+  "glassware": "GLASS",
+  "jewellery": "JEWELS",
+  "statues": "STATUES",
+  "coffins": "COFFINS",
+  "iron-ore": "IRON O.",
+  "copper-ore": "COPPER O",
+  "tin-ore": "TIN ORE",
+  "silver-ore": "SILVER O",
+  "gold-dust": "G. DUST",
+  "dyed-cloth": "DYED",
+  "goat-hide": "GOAT",
+  "mushrooms": "SHROOMS",
+  "henbane": "HENBANE",
+  "mandrake": "MANDRAKE",
+  "columns": "COLUMNS",
+  "charcoal": "CHARCOAL"
+ },
+ "waren": {
+  "logs": "Logs",
+  "firewood": "Firewood",
+  "fieldstone": "Fieldstone",
+  "rubble": "Rubble",
+  "clay": "Clay",
+  "sand": "Sand",
+  "limestone": "Limestone",
+  "volcanic-ash": "Volcanic Ash",
+  "chalk": "Chalk",
+  "natron": "Natron",
+  "marble": "Marble",
+  "iron-ore": "Iron Ore",
+  "copper-ore": "Copper Ore",
+  "tin-ore": "Tin Ore",
+  "silver-ore": "Silver Ore",
+  "gold-dust": "Gold Dust",
+  "salt": "Salt",
+  "sulphur": "Sulphur",
+  "peat": "Peat",
+  "reed": "Reed",
+  "resin": "Resin",
+  "water": "Water",
+  "ochre": "Ochre",
+  "bark": "Bark",
+  "wheat": "Wheat",
+  "barley": "Barley",
+  "oats": "Oats",
+  "vegetables": "Vegetables",
+  "grapes": "Grapes",
+  "olives": "Olives",
+  "fruit": "Figs and Apples",
+  "flax": "Flax",
+  "hemp": "Hemp",
+  "herbs": "Herbs",
+  "lavender": "Lavender",
+  "madder": "Madder",
+  "woad": "Woad",
+  "saffron": "Saffron",
+  "flowers": "Flowers",
+  "mushrooms": "Mushrooms",
+  "hay": "Hay",
+  "pepper": "Pepper",
+  "silk": "Silk",
+  "papyrus": "Papyrus",
+  "sheep": "Sheep",
+  "cattle": "Cattle",
+  "pigs": "Pigs",
+  "chickens": "Chickens",
+  "horses": "Horses",
+  "donkeys": "Donkeys",
+  "oxen": "Oxen",
+  "dogs": "Dogs",
+  "wild-beasts": "Wild Beasts",
+  "peacocks": "Peacocks",
+  "dormice": "Dormice",
+  "murex-snails": "Murex Snails",
+  "oysters": "Oysters",
+  "fish": "Fish",
+  "mackerel": "Mackerel",
+  "wool": "Wool",
+  "milk": "Milk",
+  "goat-milk": "Goat Milk",
+  "goat-hide": "Goat Hide",
+  "eggs": "Eggs",
+  "feathers": "Feathers",
+  "honey": "Honey",
+  "wax": "Wax",
+  "hides": "Hides",
+  "furs": "Furs",
+  "horn": "Horn",
+  "bones": "Bones",
+  "offal": "Offal",
+  "lard": "Lard",
+  "pork": "Pork",
+  "beef": "Beef",
+  "mutton": "Mutton",
+  "meat": "Meat",
+  "beast-carcass": "Beast Carcass",
+  "planks": "Planks",
+  "beams": "Beams",
+  "sawdust": "Sawdust",
+  "charcoal": "Charcoal",
+  "bricks": "Bricks",
+  "roof-tiles": "Roof Tiles",
+  "cut-stone": "Cut Stone",
+  "columns": "Columns",
+  "lime": "Lime",
+  "concrete": "Concrete",
+  "iron-bars": "Iron Bars",
+  "copper": "Copper",
+  "bronze": "Bronze",
+  "silver-bars": "Silver Bars",
+  "gold-bars": "Gold Bars",
+  "glass": "Glass",
+  "leather": "Leather",
+  "yarn": "Yarn",
+  "linen": "Linen",
+  "cloth": "Cloth",
+  "dyed-cloth": "Dyed Cloth",
+  "purple-dye": "Purple Dye",
+  "wood-ash": "Wood Ash",
+  "rope": "Rope",
+  "flour": "Flour",
+  "malt": "Malt",
+  "must": "Must",
+  "tallow": "Tallow",
+  "glue": "Glue",
+  "amphorae": "Amphorae",
+  "barrels": "Barrels",
+  "tools": "Tools",
+  "nails": "Nails",
+  "carts": "Carts",
+  "ships": "Ships",
+  "puls": "Puls",
+  "bread": "Bread",
+  "grilled-fish": "Grilled Fish",
+  "sausages": "Sausages",
+  "stew": "Stew",
+  "meal": "Meal",
+  "spit-roasted-ox": "Spit-Roasted Ox",
+  "salted-rations": "Salted Rations",
+  "cheese": "Cheese",
+  "pies": "Pies",
+  "honey-cakes": "Honey Cakes",
+  "garum": "Garum",
+  "olive-oil": "Olive Oil",
+  "stuffed-dormice": "Stuffed Dormice",
+  "roast-peacock": "Roast Peacock",
+  "flamingo-tongues": "Flamingo Tongues",
+  "bear-ham": "Bear Ham",
+  "oysters-on-ice": "Oysters on Ice",
+  "lion-steak": "Lion Steak",
+  "posca": "Posca",
+  "beer": "Beer",
+  "mead": "Mead",
+  "wine": "Wine",
+  "fine-wine": "Fine Wine",
+  "spiced-wine": "Spiced Wine",
+  "rough-tunic": "Rough Tunic",
+  "sandals": "Sandals",
+  "cloaks": "Cloaks",
+  "fur-mantles": "Fur Mantles",
+  "toga": "Toga",
+  "purple-toga": "Purple Toga",
+  "silk-robes": "Silk Robes",
+  "oil-lamps": "Oil Lamps",
+  "incense": "Incense",
+  "candles": "Candles",
+  "soap": "Soap",
+  "pottery": "Pottery",
+  "furniture": "Furniture",
+  "writing-tablets": "Writing Tablets",
+  "glassware": "Glassware",
+  "jewellery": "Jewellery",
+  "polished-mirrors": "Polished Mirrors",
+  "perfume": "Perfume",
+  "statues": "Statues",
+  "busts": "Busts",
+  "gladiator-portraits": "Gladiator Portraits",
+  "chariots": "Chariots",
+  "victors-wreath": "Victor's Wreath",
+  "creeper-leaves": "Creeper Leaves",
+  "selenes-creeper": "Selene's Creeper",
+  "gorgon-ore": "Gorgon Ore",
+  "gorgon-dust": "Gorgon Dust",
+  "lethe-spring-water": "Spring Water of Lethe",
+  "lethe-water": "Lethe Water",
+  "bacchant-berries": "Bacchant Berries",
+  "bacchants-tears": "Bacchant's Tears",
+  "hydra-reeds": "Hydra Reeds",
+  "hydra-smoke": "Hydra Smoke",
+  "cerberus-root": "Cerberus Root",
+  "opium": "Opium",
+  "hashish": "Hashish",
+  "henbane": "Henbane",
+  "mandrake": "Mandrake",
+  "arena-sand": "Arena Sand",
+  "training-dummies": "Training Dummies",
+  "seat-cushions": "Seat Cushions",
+  "awnings": "Awnings",
+  "banners": "Banners",
+  "torches": "Torches",
+  "arena-programmes": "Arena Programmes",
+  "betting-tokens": "Betting Tokens",
+  "sparsiones": "Sparsiones",
+  "flower-petals": "Flower Petals",
+  "rotten-fruit": "Rotten Fruit",
+  "bandages": "Bandages",
+  "salves": "Salves",
+  "coffins": "Coffins",
+  "gravestones": "Gravestones",
+  "prostheses": "Prostheses",
+  "gladius": "Gladius",
+  "spear": "Spear",
+  "trident": "Trident",
+  "nets": "Nets",
+  "shields": "Shields",
+  "helmets": "Helmets",
+  "greaves": "Greaves",
+  "bows-arrows": "Bows and Arrows",
+  "whips": "Whips",
+  "bloodied-rags": "Bloodied Rags",
+  "clay-gladiators": "Clay Gladiators",
+  "gladiator-lamps": "Gladiator Lamps",
+  "bottled-sweat": "Bottled Sweat",
+  "bone-dice": "Bone Dice",
+  "champion-busts": "Champion Busts"
+ }
+}

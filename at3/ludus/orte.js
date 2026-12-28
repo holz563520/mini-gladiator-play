@@ -24,7 +24,7 @@ var ORTE=[
  ['courtyard','Courtyard','Heart of the ludus','Loitering Encouraged',null,[380,450,910,775],null,0,{flach:true,anker:[712,520],poly:[[400,470],[620,445],[890,470],[905,700],[760,775],[460,770],[385,640]]}],
  ['troop-yard','Troop Yard','Squads & formation','Plans Subject to Death','trupps',[500,780,690,905],[600,918],1.0,{offen:true,farbe:['#8d6c45','#6d5133','#4a3826']}],
  ['slave-market','Slave Market','Today’s merchandise','No Refunds','kauf',[85,815,455,1000],[300,1012],1.8,{offen:true,farbe:['#9c7a50','#b8473a','#5a4026']}],
- ['warehouse','Warehouse','Goods','Inventory: Everything but Hope','waren',[740,690,1065,860],[880,873],2.4,{farbe:['#9d7b52','#9a4a30','#5a4026']}],
+ ['warehouse','Warehouse','Goods','Inventory: Everything but Hope','waren',[740,690,1065,860],[880,873],2.4,{unten:!/[?&](lh|lh1|lh4)=0(?![0-9])/.test(root.location&&root.location.search||''),farbe:['#9d7b52','#9a4a30','#5a4026']}],
  ['market-stall','Market Stall','Buying & selling','All Sales Final. Like Everything Here.','verkauf',[790,878,1085,1005],[930,1016],1.8,{offen:true,farbe:['#a3805a','#b8473a','#5a4026']}],
  ['gate','Gate to the World','Missions','Exit at Your Own Risk','welt',[505,1005,750,1090],[627,992],2.4,{durchgang:true,offen:true,farbe:['#b9ad90','#8a8170','#5c5446']}],
  ['chicken-woman','Chicken Woman','Roosters, daily','Fresh Roosters. Fresher Gossip.','haehne',[735,745,790,790],[762,800],0,{flach:true,beweglich:true}]   // fährt ab SF6 als Figur umher; bis dahin nur ein Bodenzeichen

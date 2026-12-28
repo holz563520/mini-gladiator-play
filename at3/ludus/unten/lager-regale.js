@@ -1,6 +1,7 @@
-// WAS DIE DATEI TUT: Regale der Lagerhalle „The Stockpile“ unter Tage (LAGERHALLE_FAHRPLAN.md, Schritt LH2, Musterstück Weinkeller): self.L4LAGERREGAL. Noch nicht im Spiel, geladen nur von lagerhalle/probe.html, bis LH4 es einbindet.
+// WAS DIE DATEI TUT: Regale der Lagerhalle „The Stockpile“ unter Tage (LAGERHALLE_FAHRPLAN.md, Schritte LH2 und LH4): self.L4LAGERREGAL. Geladen von lagerhalle.js im Spiel und von lagerhalle/probe.html.
 // · Je Gewölbe drei fertige Bilder: zwei Bretter an der Wand, davor eine Pritsche. Jede Ware hat ihren festen Platz (Reihenfolge aus daten/lagerhalle.json), leere Plätze behalten Zettel und Staubrand.
 // · STK: die 22 Waren des Weinkellers, jede mit eigener Form (Legionskrug, Bierfass mit Schaum, liegende Weinfässer, Flaschen, Bottich, Eimer …). Fremde Waren malt weiter L4STAENDE.wareMalen; LH3 zieht die Bilder nach warenbild.js um.
+// · LH4: Fremde Waren werden einmal ausgemessen (Umriss von wareMalen mit 1 und mit 7 Stück): daraus folgen Breite, Höhe, Versatz, ob man sie stapeln kann (flach) und ob sie ein Behälter sind (Korb, Kiste: gleicher Umriss bei mehr Inhalt). Mit LH3 (warenbild.js) kommen Maße und Stücke fertig von dort, ausgemessen wird nur noch mit ?lh3=0.
 // · Füllstufen 0 bis 5 genau aus uebersicht().gew.<id>.plaetze [[id, Menge, Stufe]]: 1 = so viele Stücke, wie da sind (höchstens drei), 2 = Grüppchen, 3 = voller Platz, 4 und 5 = zweite Reihe dahinter; was davor steht, malt lager-haufen.js.
 // · baue(K, {id, x0, fy, n, schild}) legt die Bilder an, daten(id, G) malt nur geänderte Bretter neu: in Häppchen von höchstens 4 ms auf eine neue Leinwand, die am Ende getauscht wird (kein Flackern).
 // · Leistung: je Bild nur drawImage; Stücke liegen beim Malen als kleine Vorlagen bereit und werden danach freigegeben. Texte auf der Karte englisch, Kleinschrift aus markt.js.
@@ -71,36 +72,44 @@ var STK={
  // Wasser der Lethe: bauchige Glaskolben, die leise leuchten. Wofür, weiß keiner mehr
  'lethe-spring-water':{w:13,h:20,kiste:1,m:function(x,b,s){ov(x,b-6,7,6,O);p(x-2,b-18,5,8,O);p(x-3,b-19,7,2,O);ov(x,b-6,6,5,'#2f8a94');ov(x,b-5,5,3.6,'#58d0cc');p(x-1,b-17,3,8,'#4a9aa0');p(x-1,b-17,1,8,'#bdf6f0');p(x-4,b-9,2,2,'#e8fffc');p(x-5,b-7,1,3,'#bdf6f0');p(x+2,b-3,2,1,'#1f6a74');p(x-2,b-19,5,1,'#c9a468');p(x-1,b-8,1,1,'#17444a');p(x,b-9,2,1,'#17444a');p(x+2,b-8,1,2,'#17444a');p(x+1,b-6,1,1,'#17444a');p(x+1,b-4,1,1,'#17444a')}}
 };
-var FREMD={w:20,h:22,fremd:1};
-function art(id){return STK[id]||FREMD}
+// Fremde Ware: Maße aus dem Bild selbst, einmal je Sorte. behaelter = Korb oder Kiste, deren Inhalt mit der Menge wächst; flach = lässt sich stapeln; Zerbrechliches kommt in Haufen in Kisten
+var MASSE={},ZART=/glass|tears|smoke|gorgon-dust|opium|hashish|lamps|salves|sweat|mirrors|lethe/;
+function wb(id){var W=root.L4WARENBILD;return W&&W.hat(id)?W:null}      // LH3: Maße und fertige Stücke aller 207 Waren
+function malFremd(G,x,b,id,m,s){if(root.L4STAENDE)root.L4STAENDE.wareMalen(G,x,b,id,m,s)}
+function kasten(id,m){var c=L4._leinwand(VW,VH),G=(c._gb14echt||c.getContext).call(c,'2d',{willReadFrequently:true}),d,x,y,x0=VW,x1=-1,y0=VH;malFremd(G,VW/2,VH-2,id,m,1);d=G.getImageData(0,0,VW,VH).data;for(y=0;y<VH;y++)for(x=0;x<VW;x++)if(d[(y*VW+x)*4+3]>90){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y}c.width=c.height=0;return x1<0?null:{x0:x0,x1:x1,w:x1-x0+1,h:VH-2-y0}}
+function art(id){if(STK[id])return STK[id];var a=MASSE[id],W=wb(id);if(a)return a;if(W){a=W.art(id);a=MASSE[id]={w:a.w,h:a.h,liegt:a.liegt,kiste:a.kiste,fremd:1,dx:0};return a}var e=kasten(id,1),v=e&&kasten(id,7);if(!e)return{w:20,h:22,fremd:1,dx:0};
+ var beh=v.w<=e.w*1.12+1&&v.h<=e.h*1.75,q=beh?v:e;a=MASSE[id]={w:Math.max(9,q.w),h:q.h,dx:Math.round(VW/2-(q.x0+q.x1+1)/2),fremd:1,beh:beh};if(!beh&&e.h<=11)a.liegt=Math.max(4,e.h-2);if(ZART.test(id))a.kiste=1;return a}
 
 // Vorlagen: jedes Stück einmal je Helligkeit und Spielart; frei() gibt sie nach dem Malen zurück
-var VOR={},VW=36,VH=34;
-function stueck(id,ton,s){s=((s|0)%3+3)%3;var k=id+'|'+ton+'|'+s,c=VOR[k];if(c)return c;c=VOR[k]=L4._leinwand(VW,VH);var a=g,t=T;g=c.getContext('2d');T=ton;
- if(STK[id])STK[id].m(VW/2,VH-2,s+1);else if(root.L4STAENDE){root.L4STAENDE.wareMalen(g,VW/2,VH-2,id,1,s);if(ton<1){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(12,7,4,'+(1-ton)+')';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over'}}
+var VOR={},VW=48,VH=46;
+function stueck(id,ton,s,m){s=((s|0)%3+3)%3;m=STK[id]?1:Math.max(1,Math.min(7,m||(art(id).beh?7:1)));if(ton<1&&!STK[id])s=0;var k=id+'|'+ton+'|'+s+'|'+m,c=VOR[k];if(c)return c;c=VOR[k]=L4._leinwand(VW,VH);var a=g,t=T;g=c.getContext('2d');T=ton;
+ if(STK[id])STK[id].m(VW/2,VH-2,s+1);else if(wb(id))g.drawImage(wb(id).stueck(id,ton,s),VW/2-19,VH-36);else if(ton===1)malFremd(g,VW/2+art(id).dx,VH-2,id,m,s);else{g.drawImage(stueck(id,1,s,m),0,0);if(ton<1){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(12,7,4,'+(1-ton)+')';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over'}}
  g=a;T=t;return c}
-function setze(G,id,x,b,ton,s){G.drawImage(stueck(id,ton||1,s),Math.round(x)-VW/2,Math.round(b)-VH+2)}
+function setze(G,id,x,b,ton,s,m){G.drawImage(stueck(id,ton||1,s,m),Math.round(x)-VW/2,Math.round(b)-VH+2)}
 function frei(){for(var k in VOR){VOR[k].width=VOR[k].height=0}VOR={}}
+function genug(){if(Object.keys(VOR).length>36)frei()}      // nach jedem Brett: Vorlagen nie für die ganze Halle auf einmal halten
 
 // Anordnung auf einem Platz: [dx, dy, Helligkeit] von hinten nach vorn. platz = verfügbare Höhe
-function anordnung(id,m,st,hoch){var d=art(id),L=[],w=d.w,i,r,n=Math.min(3,m);if(!m||!st)return L;
+function anordnung(id,m,st,hoch,platz){var d=art(id),L=[],w=d.w,i,r,n=Math.min(3,m),B=platz||45;if(!m||!st)return L;
+ if(d.beh&&st<3)return st===1||m<20?[[0,0,1,Math.min(7,m)]]:[[-w*.28,-4,.74,7],[w*.24,0,1,7]];
  function reihe(k,dy,ton,ab,eng){for(var j=0;j<k;j++)L.push([(j-(k-1)/2)*w*(eng||.96)+(ab||0),dy,ton])}
- if(d.liegt){var Z=st===1?[[1],[2],[2,1]][n-1]:st===2?[2,1]:w<17?[3,2]:[2,2,1],dy=d.liegt;if(st>=4)for(r=0;r<Z.length;r++)if(r*dy+d.h+4<=hoch+2)reihe(Z[r],-r*dy-4,.6,5);
+ if(d.liegt){var Z=st===1?[[1],[2],[2,1]][n-1]:st===2?[2,1]:w<13&&d.fremd?[3,3,2]:w<17?[3,2]:w*2>B+3?[1,1,1]:[2,2,1],dy=d.liegt;if(st>=4)for(r=0;r<Z.length;r++)if(r*dy+d.h+4<=hoch+2)reihe(Z[r],-r*dy-4,.6,5);
   for(r=0;r<Z.length;r++)if(r*dy+d.h<=hoch+2)reihe(Z[r],-r*dy,1,0,.98);
-  if(st>=3&&d.liegt===7)for(r=3;r*7+d.h<=hoch;r++)reihe(1,-r*7,1,r%2?2:-2);return L}
- var k=Math.max(2,Math.min(5,Math.floor(45/(w*.96)))),frei=Math.max(3,Math.min(10,hoch-d.h));
- if(st===1){reihe(n,0,1);return L}
- if(st===2){reihe(k>2?k-2:1,-Math.min(5,frei),.74);reihe(2,0,1,0,1.02);return L}
+  if(st>=3&&(d.liegt===7||d.fremd))for(r=3;r*d.liegt+d.h<=(d.fremd?Math.min(hoch,st>=4?32:24):hoch);r++)reihe(1,-r*d.liegt,1,r%2?2:-2);return L}
+ var k=Math.max(2,Math.min(5,Math.floor(B/(w*.96)))),frei=Math.max(3,Math.min(10,hoch-d.h));
+ var eng=function(z){return z<2?1:Math.min(.98,(B-w+3)/(w*(z-1)))};      // nie in den Nachbarplatz hinein
+ if(st===1){reihe(n,0,1,0,eng(n));return L}
+ if(st===2){reihe(k>2?k-2:1,-Math.min(5,frei),.74);reihe(2,0,1,0,Math.min(1.02,eng(2)));return L}
  if(st>=4)reihe(k,-frei,.56,w*.2,.9);
- reihe(k-1,-Math.round(frei*(st>=4?.55:.7)),.76,0,.98);reihe(k,0,1,0,Math.min(.98,44/(w*k)));return L}
+ reihe(k-1,-Math.round(frei*(st>=4?.55:.7)),.76,0,.98);reihe(k,0,1,0,Math.min(.98,(B-1)/(w*k)));return L}
 
 // ══════ Zettel, Staub, Spinnweben ══════
 var KURZ={'spiced-wine':'SPICED','lethe-spring-water':'LETHE','purple-dye':'PURPLE'},LEER=['NONE','ALAS','DRY','SOON?','SIGH','HA','NONE'];
-function kurz(name,id,max){if(KURZ[id])return KURZ[id];var s=String(name||id).toUpperCase().replace(/[^A-Z0-9 &'.-]/g,'');if(kb(s)<=max)return s;var w=s.split(' ');s=w.length>1&&w[w.length-1].length>2?w[w.length-1]:w[0];while(s.length>2&&kb(s+'.')>max)s=s.slice(0,-1);return kb(s)>max?s+'.':s}
+function kurz(name,id,max){if(KURZ[id]&&kb(KURZ[id])<=max)return KURZ[id];var s=String(name||id).toUpperCase().replace(/[^A-Z0-9 &'.-]/g,'');if(kb(s)<=max)return s;var w=s.split(' ');s=w.length>1&&w[w.length-1].length>2?w[w.length-1]:w[0];while(s.length>2&&kb(s+'.')>max)s=s.slice(0,-1);return kb(s)>max?s+'.':s}
 function zahl(n){return n<10000?String(n).replace(/\B(?=(\d{3})+$)/g,','):Math.floor(n/1000)+'K'}
-function zettel(G,x,y,w,name,m,s){var c=m?'#eedfb6':'#94896c',j=(s*7)%3-1;x=Math.round(x-w/2);y+=j===1?1:0;R(G,x+1,y+1,w+1,15,'rgba(8,5,3,.55)');R(G,x-1,y-1,w+2,15,'#2a1b10');R(G,x,y,w,13,c);R(G,x,y,w,1,shade(c,1.1));R(G,x,y+12,w,1,shade(c,.84));
+function zettel(G,x,y,w,name,m,s,leer){leer=leer||LEER;var c=m?'#eedfb6':'#94896c',j=(s*7)%3-1;x=Math.round(x-w/2);y+=j===1?1:0;R(G,x+1,y+1,w+1,15,'rgba(8,5,3,.55)');R(G,x-1,y-1,w+2,15,'#2a1b10');R(G,x,y,w,13,c);R(G,x,y,w,1,shade(c,1.1));R(G,x,y+12,w,1,shade(c,.84));
  if(s%3===0){R(G,x+w-3,y+10,3,3,shade(c,.7));R(G,x+w-1,y+12,1,1,'#2a1b10')}if(s%4===1&&m){R(G,x+2,y+8,3,2,'#c98a7a');R(G,x+3,y+9,3,2,'#c98a7a')}      // Eselsohr, Weinfleck
- R(G,x+w/2-1,y-2,2,2,'#8d8a80');R(G,x+w/2-1,y-2,1,1,'#d8d4c6');kl(G,name,x+w/2,y+1,m?'#2a1a10':'#4c402e');kl(G,m?zahl(m):LEER[s%LEER.length],x+w/2,y+7,m?'#a02418':'#665942')}
+ R(G,x+w/2-1,y-2,2,2,'#8d8a80');R(G,x+w/2-1,y-2,1,1,'#d8d4c6');kl(G,name,x+w/2,y+1,m?'#2a1a10':'#4c402e');kl(G,m?zahl(m):leer[s%leer.length],x+w/2,y+7,m?'#a02418':'#665942')}
 function web(G,x,y,sx,gr){var i,r,n=gr||24;al(G,.55,function(){for(i=0;i<5;i++)linie(G,x,y,x+sx*n*(.25+i*.19),y+n*(1-i*.2),'#cfcac0',1);for(r=5;r<n;r+=5)for(i=0;i<=8;i++){var u=i/8,q=r*(1-.16*Math.sin(u*Math.PI*4)*Math.sin(u*Math.PI*4));R(G,x+sx*q*(.25+u*.76),y+q*(1-u*.8),1,1,'#dcd8ce')}})}
 function staub(G,x,b,w,s){al(G,.5,function(){oval(G,x,b-1,w,1.8,'#a4957a');oval(G,x,b-1,w-3,1,'#3a281a');for(var i=0;i<5;i++)R(G,x-w-3+hs(i+s)*(2*w+6),b-1-hs(i*3+s)*2,1,1,'#b8aa8c')})}
 
@@ -113,22 +122,22 @@ function brettMaler(B,z){return function*(G){var q,y,i,x0=B.xs,bw=B.bw,b=B.b[z],
  R(G,x0-6,oben-2,bw+12,b-oben+8,O);for(y=oben;y<b;y+=9){for(q=-5;q<bw+5;q+=46){if(q>150&&q<197)yield;planke(G,x0+q,y,Math.min(45,bw+5-q),Math.min(8,b-y),shade('#573a24',.62+.26*hs(y+q*3)+.16*Math.abs(q/bw-.5)),y+q+B.x0)}yield}
  al(G,.5,function(){R(G,x0-5,oben,bw+10,5,'#0c0705')});al(G,.28,function(){R(G,x0-5,oben+5,bw+10,4,'#0c0705')});
  for(i=0;i<B.n;i++){var P=B.G.plaetze[z*B.n+i];if(!P)continue;var X=Math.round(x0+B.dx*(i+.5)),s=z*B.n+i;if(!P[1]){if(hs(s*3+B.x0)>.5)web(G,X-B.dx/2+3,oben+1,1,20+hs(s)*8);else if(hs(s*5)>.7)web(G,X+B.dx/2-4,oben+1,-1,16);if(s%6===2){R(G,X-6,b-3,3,2,'#c9b690');R(G,X+5,b-2,2,1,'#c9b690')}staub(G,X,b,11,s)}
-  else{al(G,.5,function(){R(G,X-19,b-3,39,3,'#0c0705')});for(var A=anordnung(P[0],P[1],P[2],b-oben-2),j=0;j<A.length;j++){setze(G,P[0],X+A[j][0],b+A[j][1],A[j][2],s+j);yield}}yield}
+  else{al(G,.5,function(){R(G,X-19,b-3,39,3,'#0c0705')});for(var A=anordnung(P[0],P[1],P[2],b-oben-2,B.dx-1),j=0;j<A.length;j++){setze(G,P[0],X+A[j][0],b+A[j][1],A[j][2],s+j,A[j][3]);yield}}yield}
  // Pfosten vor der Ware, dann das Brett mit Zetteln
  B.pf.forEach(function(q){R(G,x0+q,oben-2,6,b-oben+9,O);for(var y=oben-2;y<b+7;y++)R(G,x0+q+1,y,4,1,shade('#82592f',.94+hs(y*1.3+q)*.2));R(G,x0+q+1,oben-2,1,b-oben+9,'#b98a52');R(G,x0+q+4,oben-2,1,b-oben+9,'#533618');R(G,x0+q+2,b+2,1,1,'#1d1a17')});
  yield;R(G,x0-6,b,bw+12,7,O);planke(G,x0-5,b,bw+10,5,'#9c6d3e',b+7);R(G,x0-5,b,bw+10,1,'#d6a664');for(i=0;i<14;i++){R(G,x0+hs(i+z*9)*bw,b,2+hs(i)*4,1,'#7a5230')}
- for(i=0;i<B.n;i++){P=B.G.plaetze[z*B.n+i];if(P){zettel(G,Math.round(x0+B.dx*(i+.5)),b+2,2*Math.floor((B.dx-4)/2),kurz(B.name(P[0]),P[0],B.dx-6),P[1],z*B.n+i);if(i%3===2)yield}}}}
-function pritscheMaler(B){return function*(G){var V=B.G.plaetze.slice(2*B.n),b=B.bild[2],vx=b.x+8,vb=V.length*42+6,vy=B.fy+66,i;G.translate(-b.x,-b.y);al(G,.42,function(){R(G,vx-5,vy+4,vb+10,6,'#0c0705')});
- for(i=0;i<=V.length;i+=2){var fx=vx+Math.min(i*42,vb-7);R(G,fx-1,vy-3,7,10,O);R(G,fx,vy-3,5,9,'#6a4628');R(G,fx,vy-3,1,9,'#96683c')}
+ for(i=0;i<B.n;i++){P=B.G.plaetze[z*B.n+i];if(P){zettel(G,Math.round(x0+B.dx*(i+.5)),b+2,2*Math.floor((B.dx-4)/2),kurz(B.name(P[0]),P[0],B.dx-6),P[1],z*B.n+i,B.leer);if(i%3===2)yield}}genug()}}
+function pritscheMaler(B){return function*(G){var V=B.G.plaetze.slice(2*B.n),b=B.bild[2],dx=B.vdx,vx=b.x+8,vb=V.length*dx+6,vy=B.fy+66,i;G.translate(-b.x,-b.y);al(G,.42,function(){R(G,vx-5,vy+4,vb+10,6,'#0c0705')});
+ for(i=0;i<=V.length;i+=2){var fx=vx+Math.min(i*dx,vb-7);R(G,fx-1,vy-3,7,10,O);R(G,fx,vy-3,5,9,'#6a4628');R(G,fx,vy-3,1,9,'#96683c')}
  R(G,vx-4,vy-9,vb+8,8,O);planke(G,vx-3,vy-8,vb+6,6,'#96683c',B.x0+3);R(G,vx-3,vy-8,vb+6,1,'#d6a664');yield;
- for(i=0;i<V.length;i++){var P=V[i],X=vx+3+42*(i+.5);if(!P[1])staub(G,X,vy-7,11,i+40);else{al(G,.4,function(){R(G,X-18,vy-8,37,2,'#0c0705')});for(var A=anordnung(P[0],P[1],P[2],38),j=0;j<A.length;j++){setze(G,P[0],X+A[j][0],vy-7+A[j][1],A[j][2],i+j);yield}}yield}
- for(i=0;i<V.length;i++)zettel(G,vx+3+42*(i+.5),vy-5,38,kurz(B.name(V[i][0]),V[i][0],36),V[i][1],i+30)}}
+ for(i=0;i<V.length;i++){var P=V[i],X=Math.round(vx+3+dx*(i+.5));if(!P[1])staub(G,X,vy-7,11,i+40);else{al(G,.4,function(){R(G,X-dx/2+3,vy-8,dx-5,2,'#0c0705')});for(var A=anordnung(P[0],P[1],P[2],38,dx+1),j=0;j<A.length;j++){setze(G,P[0],X+A[j][0],vy-7+A[j][1],A[j][2],i+j,A[j][3]);yield}}yield}
+ for(i=0;i<V.length;i++){zettel(G,vx+3+dx*(i+.5),vy-5,dx-4,kurz(B.name(V[i][0]),V[i][0],dx-6),V[i][1],i+30,B.leer);if(i%3===2)yield}genug()}}
 function kennung(P){return P.map(function(e){return e[1]}).join(',')}
 
 // o: {id, x0 (linke Raumkante), fy (Wandfuß), xs (Beginn des Regals), bw (Breite), n (Plätze je Brett), name(id), G (Eintrag aus uebersicht().gew)}
-function baue(K,o){var B=BAU[o.id]={K:K,id:o.id,x0:o.x0,fy:o.fy,xs:o.xs,bw:o.bw,n:o.n,dx:o.bw/o.n,name:o.name||function(i){return i},G:o.G,b:[o.fy-58,o.fy-10],pf:[-6,Math.round(o.bw/3)-2,Math.round(o.bw*2/3)-2,o.bw+1]};
+function baue(K,o){var B=BAU[o.id]={K:K,id:o.id,x0:o.x0,fy:o.fy,xs:o.xs,bw:o.bw,n:o.n,dx:o.bw/o.n,name:o.name||function(i){return i},G:o.G,b:[o.fy-58,o.fy-10],leer:o.leer,vx:o.vx==null?o.x0+22:o.vx,vdx:o.vdx||42,pf:[-6,Math.round(o.bw/o.n*(o.n===8?3:o.n/3))-2,Math.round(o.bw/o.n*(o.n===8?6:o.n*2/3))-2,o.bw+1]};
  var nv=Math.max(0,o.G.plaetze.length-2*o.n);
- B.bild=[{x:o.xs-8,y:o.fy-96,w:o.bw+18,h:55,fy:o.fy},{x:o.xs-8,y:o.fy-56,w:o.bw+18,h:64,fy:o.fy}];if(nv)B.bild.push({x:o.x0+14,y:o.fy+18,w:nv*42+24,h:62,fy:o.fy+66});
+ B.bild=[{x:o.xs-8,y:o.fy-96,w:o.bw+18,h:55,fy:o.fy},{x:o.xs-8,y:o.fy-56,w:o.bw+18,h:64,fy:o.fy}];if(nv)B.bild.push({x:B.vx-8,y:o.fy+18,w:nv*B.vdx+24,h:62,fy:o.fy+66});
  B.k=B.bild.map(function(b,z){return kennung(teil(B,z))});
  // das untere Brett zuerst: die Zettel des oberen hängen darüber
  [1,0,2].forEach(function(z){var b=B.bild[z];if(!b)return;b.id='lh-'+o.id+'-'+z;b.ebene=z<2?'hinten':'sortiert';if(z===2)b.fuss={x:b.x+8,y:b.fy-6,w:b.w-16,h:8};b.male=z<2?brettMaler(B,z):pritscheMaler(B);K.bild(b)});return B}
@@ -137,10 +146,16 @@ function teil(B,z){return z<2?B.G.plaetze.slice(z*B.n,(z+1)*B.n):B.G.plaetze.sli
 function daten(id,G){var B=BAU[id],n=0;if(!B)return 0;B.G=G;B.bild.forEach(function(b,z){var k=kennung(teil(B,z));if(k===B.k[z])return;B.k[z]=k;neu(B.K,b);n++});return n}
 // Ein Bild in Häppchen neu malen und erst am Ende tauschen (auch für lager-haufen.js)
 function neu(K,b){WART=WART.filter(function(a){return a.b!==b});WART.push({K:K,b:b});if(!lauf)lauf=root.requestAnimationFrame(weiter)}
-function weiter(){lauf=0;var bis=jetzt()+M.ms,A;while((A=WART[0])&&jetzt()<bis){if(!A.c){A.c=L4._leinwand(A.b.w,A.b.h);A.g=A.c.getContext('2d');A.g.imageSmoothingEnabled=false;A.it=A.b.male(A.g)}
+// Beim Öffnen: Bilder zusätzlich zum Vorzeichner des Kerns malen, Nahes zuerst (der Kern überspringt, was schon da ist). Die Halle ist so in einem Bruchteil der Zeit gefüllt
+function vorab(K,L){L.forEach(function(b){WART.push({K:K,b:b,vor:1})});if(!lauf&&WART.length)lauf=root.requestAnimationFrame(weiter)}
+function weiter(){lauf=0;var bis=jetzt()+M.ms,A;while((A=WART[0])&&jetzt()<bis){if(A.vor&&A.b.img){WART.shift();continue}if(!A.c){A.c=L4._leinwand(A.b.w,A.b.h);A.g=A.c.getContext('2d');A.g.imageSmoothingEnabled=false;A.it=A.b.male(A.g)}
   var q,t=jetzt();do{q=A.it&&A.it.next?A.it.next():{done:true};M.max=Math.max(M.max,jetzt()-t);t=jetzt()}while(!q.done&&t<bis);if(q.done){WART.shift();var alt=A.b.img;A.b.img=A.c;A.b._eigen=1;if(alt&&alt!==A.c)alt.width=alt.height=0;M.neu++;A.K.neuStelle(A.b)}}
  if(WART.length)lauf=root.requestAnimationFrame(weiter);else frei()}
 var M={ms:4,max:0,neu:0};
-root.L4LAGERREGAL={STK:STK,art:art,setze:setze,anordnung:anordnung,baue:baue,daten:daten,neu:neu,offen:function(){return WART.length},frei:frei,web:web,planke:planke,zahl:zahl,kurz:kurz,mess:M,
- bildchen:function(id,m,st,w,h){var c=L4._leinwand(w||46,h||36),G=c.getContext('2d');anordnung(id,m,Math.min(3,st||3),(h||36)-4).forEach(function(e,j){setze(G,id,c.width/2+e[0],c.height-2+e[1],e[2],j)});return c}};
+root.L4LAGERREGAL={STK:STK,art:art,setze:setze,anordnung:anordnung,baue:baue,daten:daten,neu:neu,vorab:vorab,offen:function(){return WART.length},frei:frei,genug:genug,web:web,planke:planke,zahl:zahl,kurz:kurz,mess:M,
+ bildchen:function(id,m,st,w,h){var c=L4._leinwand(w||46,h||36),G=c.getContext('2d');anordnung(id,m,Math.min(3,st||3),(h||36)-4).forEach(function(e,j){setze(G,id,c.width/2+e[0],c.height-2+e[1],e[2],j,e[3])});return c},
+ koerper:function(G,x,y,h,w,c,o){var a=g,t=T;g=G;T=1;koerper(x,y,h,w,c,o);g=a;T=t},fass:function(G,x,b,w,h,c,s){var a=g,t=T;g=G;T=1;fass(x,b,w,h,c,s);g=a;T=t},
+ kurznamen:function(o){for(var k in o)KURZ[k]=o[k]},zettel:zettel,bau:BAU,platz:function(id,i){var B=BAU[id],V=B.vx+3+B.vdx*(i-2*B.n+.5);return i<2*B.n?{x:B.xs+B.dx*(i%B.n+.5),b:B.b[i<B.n?0:1]}:{x:V,b:B.fy+59}},
+ leeren:function(){WART=[];frei();for(var k in BAU)delete BAU[k]}};
+if(root.L4LAGERHAUFEN_WARTET){root.L4LAGERHAUFEN_WARTET();root.L4LAGERHAUFEN_WARTET=null}
 })(typeof self!=='undefined'?self:this);

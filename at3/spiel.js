@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='e22f88f1', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='4dd2f01d', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1207,6 +1207,8 @@ function ludus4Laden(){if(/[?&]ludus4=0\b/.test(location.search))return;skript('
 // LH6 Preise und Verkaufsorte der Lagerhalle (lagerpreis.js, LAGERHALLE_FAHRPLAN.md): reine Rechnung und Boten, nichts zu sehen. Geladen beim ersten Lager- oder Tagesereignis, spätestens kurz nach dem Start; ?lh=0 und ?lh6=0 aus
 var LH6_P=null;function lh6Laden(){if(/[?&](lh|lh6)=0(?![0-9])/.test(location.search))return Promise.resolve(null);return LH6_P||(LH6_P=skript('lagerpreis.js','AT3LAGERPREIS').then(function(){window.AT3LAGERPREIS.starten();return window.AT3LAGERPREIS}).catch(function(e){console.warn('LH6:',e);return null}))}
 ['at3:lager','at3:tagesbericht'].forEach(function(n){window.addEventListener(n,function f(){window.removeEventListener(n,f);lh6Laden()})});setTimeout(lh6Laden,6000);
+// LH4 Die Lagerhalle unter dem Warehouse (ludus/unten/lagerhalle.js, LAGERHALLE_FAHRPLAN.md): geladen, sobald die Bausteine der Karten unter Tage da sind; Notausschalter ?lh=0, ?lh4=0
+(function lh4Laden(){if(/[?&](lh|lh1|lh4|sl0|ludus4)=0(?![0-9])/.test(location.search))return;if(!window.L4UBAU||!window.L4MARKT||!window.L4STAENDE)return setTimeout(lh4Laden,1500);skript('ludus/unten/lager-regale.js','L4LAGERREGAL').then(function(){return skript('ludus/unten/lager-haufen.js','L4LAGERHAUFEN')}).then(function(){return skript('ludus/unten/lagerhalle.js','L4LAGERHALLE')}).catch(function(e){console.warn('LH4:',e)})})();
 // SL2 Missionstafel am Tor (ludus/missionen.js, SPIELFELD2_FAHRPLAN.md): Go öffnet nur vorhandene Abläufe: Weltkarte, nächstes passendes Ziel zur Heimat (Park), dann
 // „Deal with it“ an Karawane (Traffic an) oder Außenposten, Stadtansicht (Haus, Besuch, fremde Arena ab Größe 5), Hundefang-Karren, Fallen, Beastmaster. Keine neuen Regeln. ?sl2=0 aus
 var SL2_AUS=/[?&]sl2=0\b/.test(location.search);
