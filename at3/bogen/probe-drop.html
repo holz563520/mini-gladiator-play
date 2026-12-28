@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- WAS DIE DATEI TUT: Prüfseite zu The Tax Collector und The Drop (BOGENTURNIER_FAHRPLAN.md, BS7), vom Spiel nicht geladen. Das Feld ist ein Beispiel, die Runde rechnet ../bogenkern.js (AT3BOGEN.runde),
+     die Bühne spielt sie über L4BOGEN.spiele nur ab. Angaben: ?art=taxman|drop &n=2–8 Schützen &saat=Zahl &tempo=1|2|4 &stunde=12 &sturz=1–4 (welcher Sturz zuerst) &feld=0,3,1 (wer antritt, Nummern im Beispielfeld) &leben=1 (nur der Platz, keine Runde) &rein=1 (ohne Prüfleiste) -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Tax Collector · The Drop</title>
+<link rel="stylesheet" href="bogen.css">
+<style>html,body{margin:0;height:100%;background:#0e0c0b}#alles{display:flex;flex-direction:column;height:100dvh}#pruef{flex:none;background:#2a211b;color:#d8c499;font:14px/1.4 ui-monospace,monospace;padding:6px 8px}#pruef summary{min-height:32px;cursor:pointer;display:flex;align-items:center}#pruef div{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}#pruef button{font:inherit;min-height:44px;padding:0 10px;background:#4a3a2c;color:#f0e0b8;border:2px solid #7a6248}#seite{flex:1;min-height:0}#platz{position:relative;flex:1;min-height:0;overflow:hidden;background:#3d4a26}.bo-tempo{display:flex;gap:4px}.bo-tempo .bo-knopf{min-height:44px;min-width:44px;padding:2px 6px}.bo-tempo .an{background:#d8b04a}</style></head>
+<body><div id="alles"><details id="pruef" lang="de"><summary>Prüfleiste (nur hier): Wettbewerb, Feld, Sturz, Tageszeit</summary><div id="k1"></div><div id="k2"></div><div id="k3"></div></details>
+<main id="seite" class="bo"><div class="bo-kopf"><div class="bo-titel" id="titel"></div><div class="bo-tempo" id="tempo"></div></div><div id="platz"></div></main></div>
+<script src="../bogenkern.js"></script><script src="buehne.js"></script><script src="taxman.js"></script><script src="drop.js"></script>
+<script>
+(async function(){
+'use strict';
+const Q=new URLSearchParams(location.search),P=document.getElementById('pruef'),W=document.getElementById('platz');if(Q.get('rein')==='1')P.remove();
+// Beispielfeld: ein eigener Mann (m:12, blau), vier Originale, dazu Einheimische. Werte in der Spanne der Stadt (BS3), Format S aus der Schnittstelle
+const FELD=[{wer:'m:12',wert:58},{wer:'o:witwe',wert:66},{wer:'o:merula',wert:47},{wer:'o:gallus',wert:55},{wer:'o:diener',wert:41},{wer:'f:1',wert:52},{wer:'f:2',wert:44},{wer:'f:3',wert:60}].map(s=>Object.assign({kraft:55,pfund:55,waffe:'bow',plus:{}},s));
+const Z={art:Q.get('art')==='drop'?'drop':'taxman',n:kl(+Q.get('n')||0,0,8),saat:+Q.get('saat')||7,tempo:+Q.get('tempo')||1,stunde:Q.has('stunde')?+Q.get('stunde'):12,sturz:+Q.get('sturz')||0,leben:Q.get('leben')==='1'};
+function kl(x,a,b){return x<a?a:x>b?b:x}
+let jetzt=null;
+function start(){if(jetzt)jetzt.zu();jetzt=null;window.RUNDE_FERTIG=0;W.textContent='';const n=Z.n||(Z.art==='drop'?4:5),feld=Q.get('feld')?Q.get('feld').split(',').map(i=>FELD[+i]).filter(Boolean):FELD.slice(0,n),runde=AT3BOGEN.runde(Z.art,feld,AT3BOGEN.saat('probe',Z.saat)),tx=L4BOGEN.bs7&&L4BOGEN.bs7.T;
+ document.getElementById('titel').textContent=Z.art==='drop'?'The Drop':'The Tax Collector';
+ if(Z.leben){const K=L4BOGEN.auf(W,Z.art,{stunde:Z.stunde});jetzt={zu(){K.frei()},warte:L4BOGEN.bs7.laden()}}
+ else jetzt=L4BOGEN.spiele(W,runde,{tempo:Z.tempo,blau:['m:12'],stunde:Z.stunde,sturz:Z.sturz,fertig(){window.RUNDE_FERTIG=1}});
+ window.PROBE={runde,feld,Z,buehne:()=>L4BOGEN.stand().buehnen[0],spiel:jetzt};tempo()}
+function tempo(){const e=document.getElementById('tempo');e.textContent='';for(const n of[1,2,4]){const b=document.createElement('button');b.type='button';b.className='bo-knopf'+(Z.tempo===n?' an':'');b.textContent=n+'×';b.setAttribute('aria-pressed',Z.tempo===n);b.onclick=()=>{Z.tempo=n;jetzt&&jetzt.tempo&&jetzt.tempo(n);tempo()};e.append(b)}}
+if(P.isConnected){const reihe=(id,L)=>{const e=document.getElementById(id);for(const[t,f]of L){const b=document.createElement('button');b.textContent=t;b.onclick=f;e.append(b)}};
+ reihe('k1',[['Tax Collector',()=>{Z.art='taxman';Z.n=0;Z.leben=false;start()}],['The Drop (2)',()=>{Z.art='drop';Z.n=2;Z.leben=false;start()}],['The Drop (4)',()=>{Z.art='drop';Z.n=4;Z.leben=false;start()}],['The Drop (8)',()=>{Z.art='drop';Z.n=8;Z.leben=false;start()}],['Neue Saat',()=>{Z.saat=Date.now()%99991;start()}],['Nur der Platz',()=>{Z.leben=!Z.leben;start()}]]);
+ reihe('k2',[1,2,3,4].map(i=>['Sturz '+i,()=>{Z.art='drop';Z.n=2;Z.sturz=i;Z.leben=false;start()}]).concat([['Feld +1',()=>{Z.n=Z.n>=8?2:(Z.n||4)+1;start()}]]));
+ reihe('k3',[['Tag',12],['Abend',19],['Nacht',22]].map(([t,h])=>[t,()=>{Z.stunde=h;start()}]))}
+await L4BOGEN.laden();if(L4BOGEN.bs7)await L4BOGEN.bs7.laden();start();if(jetzt.warte)await Promise.race([jetzt.warte,new Promise(ok=>setTimeout(ok,1500))]);await new Promise(ok=>{const f=()=>{const K=window.PROBE.buehne();K&&K.fertig7?ok():setTimeout(f,30)};f()});window.PROBE_BEREIT=true;
+})();
+</script></body></html>

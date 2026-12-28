@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- WAS DIE DATEI TUT: Prüfseite zu Ten Rings und The Next Village (BOGENTURNIER_FAHRPLAN.md, BS6), vom Spiel nicht geladen. Die Runde rechnet ../bogenkern.js (AT3BOGEN.runde), die Bühne spielt sie nur ab.
+     Angaben: ?art=rings|village &feld=2…12 (Zahl der Schützen) &saat=Zahl &stunde=12 &tempo=1|2|4 &eigen=1|2 (eigene Schützen) &rein=1 (ohne Prüfleiste) -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ten Rings · The Next Village</title>
+<link rel="stylesheet" href="bogen.css">
+<style>html,body{margin:0;height:100%;background:#0e0c0b}#alles{display:flex;flex-direction:column;height:100dvh}#pruef{flex:none;background:#2a211b;color:#d8c499;font:14px/1.4 ui-monospace,monospace;padding:6px 8px}#pruef summary{min-height:32px;cursor:pointer;display:flex;align-items:center}#pruef div{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}#pruef button{font:inherit;min-height:44px;padding:4px 9px;background:#5f3d23;color:#fff4d8;border:2px solid #b49c6c}#pruef button.an{background:#8e1f2a}#platz{flex:1;min-height:0;position:relative;overflow:hidden;background:#3d4a26}</style></head>
+<body><div id="alles"><details id="pruef" lang="de"><summary>Prüfleiste (nur hier): Wettbewerb, Feld, Tageszeit, Tempo</summary><div id="k1"></div><div id="k2"></div><div id="k3"></div></details><main id="platz"></main></div>
+<script src="buehne.js"></script><script src="rings.js"></script><script src="village.js"></script><script src="../bogenkern.js"></script>
+<script>
+(async function(){
+'use strict';
+const Q=new URLSearchParams(location.search),W=document.getElementById('platz'),P=document.getElementById('pruef');if(Q.get('rein')==='1')P.remove();
+const Z={art:Q.get('art')==='village'?'village':'rings',feld:Math.max(2,Math.min(12,+Q.get('feld')||5)),saat:+Q.get('saat')||7,stunde:Q.has('stunde')?+Q.get('stunde'):12,tempo:+Q.get('tempo')||1,eigen:+Q.get('eigen')||1};
+// Beispielfeld im Format der Schnittstelle: S = {wer, wert, kraft, pfund, waffe}. Vorn die Eigenen und die Originale, die schon Bildstreifen haben.
+const LEUTE=[{wer:'m:12',wert:52,kraft:58,pfund:55,waffe:'bow'},{wer:'o:witwe',wert:64,kraft:52,pfund:50,waffe:'bow'},{wer:'o:gallus',wert:46,kraft:66,pfund:60,waffe:'bow'},{wer:'o:merula',wert:41,kraft:72,pfund:65,waffe:'bow'},{wer:'o:diener',wert:57,kraft:48,pfund:45,waffe:'crossbow'},{wer:'o:neffe',wert:30,kraft:44,pfund:40,waffe:'bow'},
+ {wer:'m:14',wert:44,kraft:61,pfund:55,waffe:'bow'},{wer:'f:1',wert:49,kraft:55,pfund:50,waffe:'bow'},{wer:'f:2',wert:38,kraft:63,pfund:55,waffe:'bow'},{wer:'f:3',wert:55,kraft:50,pfund:45,waffe:'crossbow'},{wer:'f:4',wert:35,kraft:57,pfund:50,waffe:'bow'},{wer:'f:5',wert:60,kraft:46,pfund:45,waffe:'bow'}];
+function feld(){const A=LEUTE.filter(s=>s.wer!=='m:14'||Z.eigen>1);return A.slice(0,Z.feld)}
+let jetzt=null;
+function los(){if(jetzt)jetzt.zu();W.textContent='';window.RUNDE_FERTIG=0;const F=feld(),r=AT3BOGEN.runde(Z.art,F,AT3BOGEN.saat('probe',Z.saat,Z.art));window.RUNDE=r;
+ jetzt=L4BOGEN.spiele(W,r,{tempo:Z.tempo,blau:F.filter(s=>s.wer.startsWith('m:')).map(s=>s.wer),stunde:Z.stunde,fertig(){window.RUNDE_FERTIG=1}});window.PROBE=jetzt;return jetzt.warte}
+// Tageszeit: spiele() kennt nur tempo, blau, fertig; die Stunde setzt die Prüfseite an der offenen Bühne
+const stunde=()=>{for(const k of L4BOGEN.stand().buehnen)k.stunde=Z.stunde};
+if(P.isConnected){const reihe=(id,L)=>{const e=document.getElementById(id);for(const[t,f]of L){const b=document.createElement('button');b.textContent=t;b.onclick=f;e.append(b)}};
+ reihe('k1',[['Ten Rings',()=>{Z.art='rings';los()}],['The Next Village',()=>{Z.art='village';los()}],['Neue Runde',()=>{Z.saat=Date.now()%99991;los()}]]);
+ reihe('k2',[2,4,5,8,12].map(n=>[n+' Schützen',()=>{Z.feld=n;los()}]).concat([['2 Eigene',()=>{Z.eigen=Z.eigen>1?1:2;los()}]]));
+ reihe('k3',[['Tag',12],['Abend',19],['Nacht',22]].map(([t,h])=>[t,()=>{Z.stunde=h;stunde()}]).concat([1,2,4].map(n=>['Tempo '+n,()=>{Z.tempo=n;jetzt&&jetzt.tempo(n)}])))}
+await L4BOGEN.laden();await L4BOGEN.b6.txt();los();stunde();window.PROBE_BEREIT=true;
+})();
+</script></body></html>

@@ -1,0 +1,227 @@
+{
+ "titel": {
+  "rings": "Ten Rings",
+  "village": "The Next Village"
+ },
+ "rings": {
+  "schild": {
+   "tor": "TEN RINGS",
+   "unter": "AIM FOR HIS NOSE.",
+   "ex": [
+    "FORMER MAYOR",
+    "LOST BY 3 VOTES"
+   ],
+   "seil": [
+    "HAY IS NOT",
+    "A SOUVENIR"
+   ]
+  },
+  "spricht": {
+   "ex": [
+    "I commissioned that portrait. It was meant for the hall.",
+    "They said the nose was the easy part. Thank you. Thank you all.",
+    "Four years of drains and bridges. This is the thanks.",
+    "The left ear is still mine. Leave me the left ear.",
+    "I shall be re-elected. Then we shoot at the baker.",
+    "It was three votes. Two of them were my cousins.",
+    "Smile for the artist, they said. Now look at me smiling.",
+    "I can hear every one of them land."
+   ],
+   "richter": [
+    "Ten for the nose. Nine for the regret.",
+    "Hay is free. Points are not.",
+    "I count once. Complaints I count twice.",
+    "Closer to the middle wins a tie. Closer to me wins nothing.",
+    "Five arrows each. Bring back the ones you find.",
+    "The tall bar is winning. That is all the science there is.",
+    "A miss still counts. It counts as a miss.",
+    "Somebody feed that dog an arrow he is allowed to keep."
+   ],
+   "quintus": [
+    "Look at the middle, my friend. Then pay somebody to hit it.",
+    "Fifty paces. From here I could not hit the mayor, and he is enormous.",
+    "A blue bar is a beautiful thing. A tall blue bar is a pension.",
+    "I would shoot myself. I mean I would take part. Words are difficult.",
+    "Every ring is a coin. The hay pays nothing, I asked.",
+    "Clap for our man. It costs nothing, which is why I recommend it."
+   ],
+   "gast": [
+    "Right in the mayor! I voted for him, too.",
+    "He looked better before the arrows. Not much better.",
+    "My boy could do that. My boy is in the hay somewhere.",
+    "Nose! Nose! Nose!",
+    "That one went to the next village.",
+    "I only came for the mayor.",
+    "Is the gold flag ours? Then I was always for them.",
+    "Shoot the ear! Nobody ever shoots the ear."
+   ],
+   "wartet": [
+    "Wind from the left. Excuses from the right.",
+    "I aim at the nose and trust the rest of him to be nearby.",
+    "My string is damp. Remember I said that.",
+    "After you. No, really, I enjoy watching a mistake.",
+    "Five arrows. I counted them twice, I do not trust the hay.",
+    "It is only a face. A face I owe money."
+   ],
+   "hund": [
+    "That is evidence, Refund!",
+    "Refund! He takes one a round. We budget for it."
+   ]
+  },
+  "tipp": {
+   "scheibe": [
+    "Ten rings. The middle one is his nose.",
+    "Fifty paces away and it still looks disappointed.",
+    "Painted by the artist who lost the other election."
+   ],
+   "stroh": [
+    "Straw. It forgives everyone.",
+    "Second prize is not hitting this."
+   ],
+   "tafel": [
+    "One block for every arrow. Taller is better.",
+    "The gold flag goes to whoever leads. It is fickle.",
+    "Five lamps, five rounds."
+   ],
+   "heu": [
+    "Last year's misses. Some of them are still warm.",
+    "Behind the hay is a goat with opinions."
+   ],
+   "fass": [
+    "Arrows. Sharp end forward, mostly."
+   ],
+   "gras": [
+    "Grass. It has seen things.",
+    "Nothing here. Nothing is also a miss."
+   ]
+  }
+ },
+ "village": {
+  "schild": {
+   "tor": "THE NEXT VILLAGE",
+   "unter": "THEY STARTED IT.",
+   "seil": [
+    "BETWEEN",
+    "THE ROPES",
+    "OR NOT AT ALL"
+   ],
+   "zaun": [
+    "FARMER'S",
+    "FIELD. HE",
+    "COUNTS THEM"
+   ],
+   "waesche": [
+    "DRYING.",
+    "PLEASE."
+   ],
+   "stall": "COW (1)",
+   "ort": [
+    "LOWER SNIDE",
+    "TWINNED",
+    "WITH NOBODY"
+   ],
+   "tage": [
+    "DAYS SINCE",
+    "LAST ARROW: 0"
+   ],
+   "brunnen": "WISHES 1 g",
+   "zurueck": [
+    "ARROWS",
+    "RETURNED",
+    "AT COST"
+   ],
+   "start": "NO RUN-UP"
+  },
+  "spricht": {
+   "richter": [
+    "Between the ropes it counts. Outside it is gardening.",
+    "Best of three. The other two are for the farmer.",
+    "The far flag wins. I do not walk further than that.",
+    "Heavy bow, long arrow, short apology.",
+    "Mind the washing. We are still paying for the last shirt.",
+    "Two hundred and twenty and they write back. They always write back.",
+    "A flag is a flag. A flag in a roof is an incident.",
+    "If you hear the cow, add ten paces. If she hears you, run."
+   ],
+   "quintus": [
+    "Further, my friend! Distance is just accuracy with ambition.",
+    "The next village owes me money. Aim for the tall house.",
+    "I sold him the heavy bow. You are welcome, both of you.",
+    "The blue flag at the back is ours. The back is the front here.",
+    "Strength, they say. I say a good shove and a tailwind.",
+    "Do not hit the cow. She is not insured. I checked, I was selling."
+   ],
+   "gast": [
+    "There it goes. Say hello to my sister!",
+    "Outside the rope. That one is a carrot now.",
+    "Further! They have nothing we want!",
+    "I can not see that far. Is it good? I shall clap.",
+    "Last year one came back with a note.",
+    "That flag is in Lower Snide. They will charge rent.",
+    "Three arrows and one counts. Like my husbands."
+   ],
+   "wartet": [
+    "I do not aim. I point it at the horizon and resent it.",
+    "My bow is heavier than my conscience.",
+    "The trick is the wind. The other trick is lying about the wind.",
+    "I once reached the village. I am not allowed back.",
+    "Short and straight or long and somewhere. Choose."
+   ],
+   "kuh": [
+    "Moo.",
+    "MOO.",
+    "Moo?"
+   ],
+   "dorf": [
+    "OI!",
+    "Not again!",
+    "We have children here! Somewhere!",
+    "That was a good roof!"
+   ],
+   "brief": [
+    "A letter from Lower Snide: “Stop it.”",
+    "They write: “We have counted your arrows. We are keeping them.”",
+    "Lower Snide regrets to inform us that it is furious."
+   ],
+   "antwort": [
+    "They have answered. With an arrow.",
+    "They have returned it. In a cow.",
+    "That one is theirs. It does not count for anybody."
+   ],
+   "hund": [
+    "Refund! Bring it back! No. The other way.",
+    "He fetches. He does not return. It is in the name."
+   ]
+  },
+  "tipp": {
+   "seil": [
+    "Two ropes. Between them is sport.",
+    "Outside the rope it is the farmer's arrow."
+   ],
+   "zaun": [
+    "A fence. It keeps the cow in and nothing else out."
+   ],
+   "waesche": [
+    "Nine holes in one shirt. A local record."
+   ],
+   "stall": [
+    "Something in there is chewing. Slowly, and at you."
+   ],
+   "dorf": [
+    "Lower Snide. Population: nervous.",
+    "They built the houses close together. Smaller target."
+   ],
+   "fahne": [
+    "Where it landed. The far one wins.",
+    "A flag and a face. Nobody argues with a flag."
+   ],
+   "stein": [
+    "Paces. Somebody walked all of them."
+   ],
+   "gras": [
+    "Grass. Long, quiet, full of arrows.",
+    "Nothing here yet."
+   ]
+  }
+ }
+}

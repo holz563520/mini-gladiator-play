@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><meta name="robots" content="noindex"><title>Arena Theory: Kampfprobe in 3D</title>
+<!-- WAS DIE DATEI TUT: Probeseite der 3D-Kampfprobe mit Originalfiguren. Der Kampf (kampf3d/sim.js) ist unverändert aus der Vorlage prototypes/kampf-3d; neu sind der Schalter „Alte Würfelfigur / Originalfigur“,
+     die Ansicht Original neben 3D und die Messanzeige mit „Ergebnis kopieren“. Das Spiel lädt nichts davon; die Seite schreibt nichts in einen Spielstand (setItem ist hier abgeschaltet). -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--papier:#f2e6c4;--papier2:#e2d1a4;--tinte:#2a1710;--rand:#43261a;--blut:#8a1f1a;--blau:#23597f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#2a1c14;color:var(--tinte);font:500 16px/1.4 "Pixelify Sans",ui-monospace,Menlo,monospace;overflow:hidden;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);height:100dvh}
+#buehne{position:relative;overflow:hidden;touch-action:none;cursor:grab}
+#bild{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.tafel{position:absolute;top:12px;padding:6px 12px;background:var(--papier);border:3px solid var(--rand);box-shadow:inset 0 0 0 2px var(--papier2)}
+#stand{left:12px;font-size:18px}#stand b{font-weight:600}.bl{color:var(--blau)}.ro{color:var(--blut)}
+#mess{right:12px;font-size:14px;text-align:right}
+#ansage{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:clamp(24px,5vw,44px);font-weight:600;color:var(--papier);text-shadow:3px 3px 0 #1a0d08,-2px 0 0 #1a0d08,0 -2px 0 #1a0d08;text-align:center;white-space:nowrap;pointer-events:none}
+#ansage.klein{font-size:20px}
+#pult{background:var(--papier);border-top:4px solid var(--rand);padding:10px 14px 12px;display:grid;gap:10px;max-height:46dvh;overflow-y:auto;grid-auto-rows:max-content;align-content:start}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;color:var(--tinte);background:var(--papier2);border:3px solid var(--rand);min-height:44px;padding:4px 14px;cursor:pointer}
+button:hover{background:#eedfb3}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+button[aria-pressed=true]{background:var(--blut);color:#fdf3d6}
+#regler{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 18px;padding-top:8px}
+label{display:grid;grid-template-columns:1fr auto;font-size:15px}label input{grid-column:1/-1;width:100%;accent-color:var(--blut);height:28px;margin:0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+#erg{font-size:15px}
+#vgl{display:grid;grid-template-columns:repeat(2,minmax(0,150px)) minmax(0,1fr);gap:8px;align-items:start;padding-top:8px}#vgl figure{margin:0;border:3px solid var(--rand);background:#8a7a5a}#vgl canvas{display:block;width:100%;image-rendering:pixelated;touch-action:none;cursor:grab}#vgl figcaption{background:var(--papier2);font-size:13px;padding:2px 6px}#vgT{font-size:14px;display:grid;gap:6px}#kopiert{font-size:14px}
+#mess{white-space:pre-line}
+@media(max-width:600px){#vgl{grid-template-columns:1fr 1fr}#vgT{grid-column:1/-1}}
+@media(max-width:600px){#kaempfe,#massen{flex-wrap:nowrap;overflow-x:auto;padding:3px 0 6px}#kaempfe>*,#massen>*{flex:none}button{padding:4px 9px;font-size:15px}#mess{top:auto;bottom:10px}#stand{font-size:15px}}
+</style></head><body>
+<div id="buehne"><canvas id="bild"></canvas><div class="tafel" id="stand" aria-live="off"></div><div class="tafel" id="mess" aria-live="off">lädt …</div><div id="ansage" aria-live="polite"></div></div>
+<div id="pult">
+ <div class="reihe" id="kaempfe"></div>
+ <div class="reihe" id="massen"></div>
+ <div class="reihe" id="figur" role="group" aria-label="Figur"><button data-f="wuerfel" aria-pressed="false">Alte Würfelfigur</button><button data-f="original" aria-pressed="true">Originalfigur</button><button id="kopie">Ergebnis kopieren</button><span id="kopiert" role="status"></span></div>
+ <div class="reihe"><button id="neu">Noch einmal</button><button data-v="0">Pause</button><button data-v=".15">Zeitlupe</button><button data-v="1" aria-pressed="true">Normal</button><button id="grob">Pixel: mittel</button></div>
+ <details id="vg"><summary>Original aus dem Spiel neben der 3D-Figur</summary>
+  <div id="vgl"><figure><canvas id="vgA" width="150" height="190"></canvas><figcaption>Original</figcaption></figure><figure><canvas id="vgN" width="150" height="190"></canvas><figcaption id="vgNt">3D</figcaption></figure>
+   <div id="vgT"><span id="vgWer"></span><div class="reihe"><button id="vgZ">Voriger Mann</button><button id="vgV">Nächster Mann</button></div><div class="reihe" id="vgS"></div><span>Ziehen dreht beide. Das Original kennt nur vorn und hinten, nach links oder rechts gewandt.</span></div></div>
+ </details>
+ <details id="schr"><summary>Schrauben stellen und Testreihe rechnen</summary>
+  <div id="regler"></div>
+  <div class="reihe" style="padding-top:10px"><button id="reihe">200 Kämpfe rechnen</button><button id="zurueck">Regler zurück</button><span id="erg">Rechnet den gewählten Kampf mit den Reglern oben auf allen Kernen und zeigt, wer wie oft gewinnt.</span></div>
+ </details>
+</div>
+<canvas id="arenaCanvas" width="960" height="600" hidden style="display:none"></canvas>
+<script>try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){}}catch(e){}</script>
+<!-- Die Kampffigur des Spiels, unverändert: dieselben Dateien, mit denen das Spiel seine Figuren zeichnet -->
+<script src="../data.js?v=f733b515"></script><script>if(window.MG)MG.benchmarkActive=true</script><script src="../household.js?v=f733b515"></script><script src="../sim.js?v=f733b515"></script><script src="../weapon-art.js?v=f733b515"></script><script src="../schild-art.js?v=f733b515"></script><script src="../arena.js?v=f733b515"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script>window.KAMPF3D={sim:'kampf3d/sim.js?v=f733b515',art:'original'}</script>
+<script src="kampf3d/sim.js?v=f733b515"></script><script src="kampf3d/figur.js?v=f733b515"></script><script src="kampf3d/original.js?v=f733b515"></script><script src="kampf3d/schlacht.js?v=f733b515"></script>
+<script>
+{
+const T=THREE,$=i=>document.getElementById(i),Q=new URLSearchParams(location.search),STR=SIM3D.STRIDE,ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+T.ColorManagement.enabled=false;
+const KAMPF=[
+ ['Legende gegen 10',{blau:{n:1,stufe:10,waffe:'gladius',schild:'scutum'},rot:{n:10,stufe:1}}],
+ ['Veteran gegen 10',{blau:{n:1,stufe:8,waffe:'axt',schild:'rund'},rot:{n:10,stufe:1}}],
+ ['Hammer gegen 10',{blau:{n:1,stufe:10,waffe:'hammer'},rot:{n:10,stufe:1}}],
+ ['Zwei Legenden',{blau:{n:1,stufe:10,waffe:'gladius',schild:'scutum'},rot:{n:1,stufe:10,waffe:'axt',schild:'rund'}}],
+ ['Zwei Anfänger',{blau:{n:1,stufe:1,waffe:'gladius',schild:'rund'},rot:{n:1,stufe:1,waffe:'keule'}}],
+ ['5 gegen 5',{blau:{n:5,stufe:5},rot:{n:5,stufe:5}}],
+ ['10 gegen 10',{blau:{n:10,stufe:3},rot:{n:10,stufe:3}}]];
+const MASSEN=[50,100,250,500,1000];let masse=+Q.get('m')||0;
+const REG=[['koennen','Können zählt',.4,1.4,.05],['wucht','Wucht der Schläge',.4,2,.05],['panzer','Rüstung schützt',0,2,.05],['mut','Mut der Männer',.3,2,.05],['meute','So viele greifen zugleich an',1,8,1],['tempo','Kampftempo',.6,1.4,.05],['blut','Bluten',0,3,.1]];
+let wahl=+Q.get('k')||0,saat=+Q.get('s')||5,r={...SIM3D.SCHRAUBEN},tempo=1,pix=1,art=Q.get('fig')==='w'?'wuerfel':'original';KAMPF3D.art=art;const orig=()=>art==='original';
+// Originalfarben für Blut und Wunden (figureSurface in arena.js), sonst die Farben der Vorlage
+const BLUT=()=>orig()?['#a84435','#87352e','#71302d','#943e34']:['#9c1b15','#7d1410','#7d1712','#93211a'];
+const auftrag=()=>({...KAMPF[wahl][1],radius:KAMPF[wahl][1].blau.n+KAMPF[wahl][1].rot.n>12?7.6:6.6,schrauben:{...r},seed:saat});
+
+// ── Bild ──
+const ren=new T.WebGLRenderer({canvas:$('bild'),antialias:false,powerPreference:'high-performance'});ren.outputColorSpace=T.LinearSRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=T.BasicShadowMap;hilfen(T);
+const sz=new T.Scene();sz.background=new T.Color('#2a1c14');
+const cam=new T.OrthographicCamera(-4,4,3,-3,.1,60);let cy=.6,cp=.60,czoom=1,selbst=true;const mitte=new T.Vector3(0,.8,0);let breite=6;
+sz.add(new T.HemisphereLight('#fffaf0','#b8a48c',2.15));const so=new T.DirectionalLight('#fff4dc',1.45);so.position.set(-5,11,4);so.castShadow=true;so.shadow.mapSize.set(1024,1024);Object.assign(so.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:30});so.shadow.normalBias=.03;so.shadow.bias=-.002;sz.add(so,so.target);
+// Sand im Punktraster des Spiels, Flecken kommen in ein zweites Bild
+const G=768,GM=18,sand=document.createElement('canvas');sand.width=sand.height=G;const sc=sand.getContext('2d');let sandT;
+function sandMalen(){const z=zufall(4711);sc.fillStyle='#a98650';sc.fillRect(0,0,G,G);const t=['#b48f57','#9f7d4a','#ba9760','#967544','#a88450'];for(let y=0;y<G;y+=4)for(let x=0;x<G;x+=4){const w=Math.sin(x*.021+y*.013)+Math.sin(y*.031-x*.017);if(z()<.42+.12*w){sc.fillStyle=t[Math.floor(z()*5)];sc.fillRect(x,y,4,4)}}for(let i=0;i<260;i++){sc.fillStyle=['#7d6038','#6b5a45','#c9a86c'][i%3];sc.fillRect(Math.floor(z()*G/2)*2,Math.floor(z()*G/2)*2,z()<.3?6:4,2)}if(sandT)sandT.needsUpdate=true}
+sandMalen();sandT=new T.CanvasTexture(sand);sandT.magFilter=T.NearestFilter;sandT.minFilter=T.LinearFilter;sandT.generateMipmaps=false;const bo=new T.Mesh(new T.PlaneGeometry(GM,GM).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:sandT}));bo.receiveShadow=true;sz.add(bo);
+// Boden der Massenschlacht: ein kleines Stück Sand, immer wiederholt
+let weit=null;function weiterBoden(an){if(an&&!weit){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),z=zufall(815);x.fillStyle='#a98650';x.fillRect(0,0,512,512);const t=['#b48f57','#9f7d4a','#ba9760','#967544','#a88450'];for(let b=0;b<512;b+=4)for(let a=0;a<512;a+=4)if(z()<.42){x.fillStyle=t[Math.floor(z()*5)];x.fillRect(a,b,4,4)}const m=new T.CanvasTexture(c);m.wrapS=m.wrapT=T.RepeatWrapping;m.repeat.set(24,24);m.magFilter=T.NearestFilter;m.minFilter=T.LinearMipmapLinearFilter;weit=new T.Mesh(new T.PlaneGeometry(288,288).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:m}));sz.add(weit)}if(weit)weit.visible=an;bo.visible=!an}
+let sandNeu=0,sandZeit=0;function fleck(x,z,c,n,w){const u=(x/GM+.5)*G,v=(z/GM+.5)*G;sc.fillStyle=c;for(let i=0;i<n;i++){const a=Math.random()*6.28,d=Math.random()*w*G/GM,s=2+2*Math.floor(Math.random()*3);sc.fillRect(Math.floor((u+Math.cos(a)*d)/2)*2,Math.floor((v+Math.sin(a)*d)/2)*2,s,s)}sandNeu=1}
+// Rand: Mauer, Pfähle, Volk (Platzhalter für die echten Arenen und Zuschauer)
+let rand=null,volk=null,volkD=[];function arena(R){if(rand)sz.remove(rand);rand=new T.Group();const g=new T.BoxGeometry(1,1,1),mt=new T.MeshLambertMaterial(),o=new T.Object3D(),c=new T.Color(),z=zufall(99),n=Math.round(R*2*Math.PI/.36),W=new T.InstancedMesh(g,mt,n*4);let k=0;
+ for(let i=0;i<n;i++)for(let y=0;y<4;y++){const a=(i+(y&1)*.5)/n*6.2832,rr=R+.55+z()*.05;o.position.set(Math.sin(a)*rr,.13+y*.26,Math.cos(a)*rr);o.rotation.set(0,a,0);o.scale.set(.35,.25,.34);o.updateMatrix();W.setMatrixAt(k,o.matrix);c.set(y===3?['#a08158','#b08f63'][i&1]:['#7c5e40','#8a6a48','#6d5238','#80634a'][Math.floor(z()*4)]);W.setColorAt(k++,c)}
+ W.castShadow=W.receiveShadow=true;rand.add(W);const m=170;volk=new T.InstancedMesh(g,mt,m*3);volkD=[];k=0;for(let i=0;i<m;i++){const re=i%3,a=(i/m)*6.2832*1+z()*.02,rr=R+1.15+re*.62;volkD.push({a,rr,y:.55+re*.42,p:z()*9,f:z()});}
+ for(let i=0;i<m;i++){c.set(['#c98e60','#f0c9a4','#8f5a37'][Math.floor(z()*3)]);volk.setColorAt(i*3,c);c.set(['#8c3b38','#2f7f78','#b99a5a','#5e4a6d','#6b5a3e','#35597a'][Math.floor(z()*6)]);volk.setColorAt(i*3+1,c);c.set(HAAR[Math.floor(z()*5)]);volk.setColorAt(i*3+2,c)}
+ volk.frustumCulled=false;rand.add(volk);for(let re=0;re<3;re++){const s=new T.Mesh(new T.CylinderGeometry(R+1.45+re*.62,R+1.45+re*.62,.3+re*.42,64,1,false),new T.MeshLambertMaterial({color:['#5a4330','#4d3928','#403022'][re]}));s.position.y=-.35+re*.0;s.visible=false;rand.add(s)}
+ for(let re=0;re<3;re++){const s=new T.Mesh(new T.RingGeometry(R+.8+re*.62,R+1.45+re*.62,64).rotateX(-Math.PI/2),new T.MeshLambertMaterial({color:['#5a4330','#4d3928','#403022'][re]}));s.position.y=.28+re*.42;rand.add(s)}
+ sz.add(rand)}
+let jubelT=0;const _o=new T.Object3D();function volkMalen(t){jubelT=Math.max(0,jubelT-.012);for(let i=0;i<volkD.length;i++){const v=volkD[i],vorn=Math.cos(v.a-cy)>.30,hu=vorn?0:Math.max(0,Math.sin(t*(6+v.f*4)+v.p))*(.02+.22*jubelT)*(v.f<.35+jubelT?1:0),s=vorn?0:1,x=Math.sin(v.a)*v.rr,z=Math.cos(v.a)*v.rr;
+ _o.rotation.set(0,v.a,0);_o.position.set(x,v.y+.50+hu,z);_o.scale.set(.25*s,.25*s,.24*s);_o.updateMatrix();volk.setMatrixAt(i*3,_o.matrix);_o.position.y=v.y+.17+hu;_o.scale.set(.42*s,.42*s,.26*s);_o.updateMatrix();volk.setMatrixAt(i*3+1,_o.matrix);_o.position.y=v.y+.645+hu;_o.scale.set(.27*s,.09*s,.27*s);_o.updateMatrix();volk.setMatrixAt(i*3+2,_o.matrix)}volk.instanceMatrix.needsUpdate=true}
+// Teilchen: Blut, Funken, Staub, Splitter
+const PN=700,pt=[],pm=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial(),PN);pm.frustumCulled=false;sz.add(pm);for(let i=0;i<PN;i++){pt.push({l:0});pm.setColorAt(i,new T.Color('#a01d16'))}let pi=0;const _c=new T.Color();
+function teil(x,y,z,vx,vy,vz,l,s,c,art){const p=pt[pi];Object.assign(p,{x,y,z,vx,vy,vz,l,s,art});pm.setColorAt(pi,_c.set(c));pm.instanceColor.needsUpdate=true;pi=(pi+1)%PN}
+function teilchen(dt){for(let i=0;i<PN;i++){const p=pt[i];if(p.l<=0){_o.scale.setScalar(0);_o.updateMatrix();pm.setMatrixAt(i,_o.matrix);continue}p.l-=dt;if(p.art!==2)p.vy-=9.8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.02){if(p.art===0&&masse)SL.fleck(p.x,p.z,.04+Math.random()*.05);else if(p.art===0)fleck(p.x,p.z,BLUT()[Math.random()<.5?2:3],2,.05);p.l=0}_o.rotation.set(0,0,0);_o.position.set(p.x,p.y,p.z);_o.scale.setScalar(p.s*(p.art?Math.min(1,p.l*4):1));_o.updateMatrix();pm.setMatrixAt(i,_o.matrix)}pm.instanceMatrix.needsUpdate=true}
+// Ausgabe: grob rechnen, dunkle Umrisse aus der Tiefe, dann hart vergrößern
+let rt,qb,qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);const qm=new T.ShaderMaterial({uniforms:{a:{value:null},d:{value:null},g:{value:new T.Vector2()},t:{value:59.9},e:{value:0.},ur:{value:art==='original'?1:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`varying vec2 u;uniform sampler2D a,d;uniform vec2 g;uniform float t,e,ur;float D(vec2 o){return texture2D(d,u+o/g).r*t;}
+ void main(){vec3 c=texture2D(a,u).rgb;float m=D(vec2(0)),l=D(vec2(-1,0)),r=D(vec2(1,0)),o=D(vec2(0,1)),n=D(vec2(0,-1));
+ float h=max(l+r-2.*m,o+n-2.*m),v=-min(l+r-2.*m,o+n-2.*m);// h: Kante des Vordermanns
+ float q=max(max(l,r),max(o,n))-m;float k=smoothstep(.075+e,.10+e*1.3,h)*step(.075+e,q);c=mix(c,mix(c*.18+vec3(.035,.022,.016),vec3(.161,.2,.176),ur),k);// ur: Umriss in der Farbe des Originals (#29332d)
+
+ float w=smoothstep(.03+e,.07+e*1.3,h)*(1.-k);c*=1.-.28*w;c=floor(c*28.+.5)/28.;gl_FragColor=vec4(c,1.);}`,depthTest:false});qs.add(new T.Mesh(new T.PlaneGeometry(2,2),qm));
+let W=0,H=0,vor=null;function groesse(){const b=$('buehne').getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,3),f=[1.4,2.2,3.6][pix]*dpr;W=Math.max(80,Math.round(b.width*dpr/f));H=Math.max(80,Math.round(b.height*dpr/f));if(rt){rt.depthTexture.dispose();rt.dispose()}rt=new T.WebGLRenderTarget(W,H,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(W,H,T.UnsignedIntType)});ren.setPixelRatio(1);ren.setSize(W,H,false);qm.uniforms.a.value=rt.texture;qm.uniforms.d.value=rt.depthTexture;qm.uniforms.g.value.set(W,H)}
+const ro=new ResizeObserver(groesse);ro.observe($('buehne'));groesse();
+
+// ── Kämpfer ──
+let leute=[],fig=[],lauf=0,A=null,Bn=null,warte=null,offen=false,acc=0,schr=1,zeit=0,ende=-1,simMs=0,gezeigt=false;
+const matF=new T.MeshLambertMaterial({vertexColors:true});
+// Originalfigur: dieselben Farben wie im Spiel. Das Licht hellt nur wenig auf und dunkelt wenig ab (abgewandt 0,86, zur Sonne 1,0, oben 1,2), ohne die Farbe zu tönen.
+const matO=new T.MeshLambertMaterial({vertexColors:true});matO.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','float hell=dot(outgoingLight,vec3(.3333))/max(dot(diffuseColor.rgb,vec3(.3333)),.004);outgoingLight=diffuseColor.rgb*min(.5+.65*hell,1.22);\n#include <opaque_fragment>')};
+function leeren(){for(const f of fig){sz.remove(f.m,f.ring);f.m.geometry.dispose();f.m.skeleton.dispose()}fig=[]}
+function aufbauen(L){leeren();leute=L;L.forEach((d,i)=>{const g=figurBauen(T,d,i,saat),kn=[];for(let k=0;k<17;k++){const b=new T.Bone();b.matrixAutoUpdate=false;kn.push(b)}const m=new T.SkinnedMesh(g,g.userData.original?matO:matF),e=[];for(let k=0;k<17;k++)e.push(new T.Matrix4());m.bind(new T.Skeleton(kn,e),new T.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=undefined;
+ const ring=new T.Mesh(new T.RingGeometry(.36,.42,20).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:d.team?'#d9483c':'#3f9fdb'}));ring.position.y=.012;sz.add(m,ring);fig.push({m,kn,ring})});VG.neu=true}
+const inv=new T.Matrix4(),vp=new T.Vector3();
+function wunde(e){const f=fig[e.f];if(!f)return;const K={kopf:[4],hals:[4,0],rumpf:[0,1],armL:[5,6],armR:[7,8],beinL:[9,10,2],beinR:[11,12,3]}[e.teil],P=f.m.geometry.attributes.position,C=f.m.geometry.attributes.color,S=f.m.geometry.attributes.skinIndex,w=.05+.05*e.s;let da=0;
+ for(const k of K){inv.copy(f.kn[k].matrixWorld).invert();vp.set(e.x,e.y,e.z).applyMatrix4(inv);// auf die Oberfläche ziehen
+  let bd=9,bi=-1;for(let i=0;i<P.count;i+=4)if(S.getX(i)===k){const d=(P.getX(i)-vp.x)**2+(P.getY(i)-vp.y)**2+(P.getZ(i)-vp.z)**2;if(d<bd){bd=d;bi=i}}if(bi<0||bd>.05)continue;const x=P.getX(bi),y=P.getY(bi),z=P.getZ(bi);
+  for(let i=0;i<P.count;i+=4)if(S.getX(i)===k){const d=Math.hypot(P.getX(i)-x,(P.getY(i)-y)*(P.getY(i)<y?.55:1),P.getZ(i)-z);if(d<w*(.6+.7*Math.random())){const t=orig()?(Math.random()<.4?[.443,.188,.176]:[.659,.267,.208]):Math.random()<.4?[.42,.06,.05]:[.60,.10,.08];for(let q=0;q<4;q++)C.setXYZ(i+q,...t);da=1}}}if(da)C.needsUpdate=true}
+const SLH={matF:orig()?matO:matF,ev:L=>{let k=0;for(const e of L){const s=['tod','gibauf','staub'].includes(e.k);if(e.k==='blut'||e.k==='kopf')for(let i=0;i<(e.k==='kopf'?9:3);i++)SL.fleck(e.x+zufr()*.7+(e.dx||0)*.4,e.z+zufr()*.7+(e.dz||0)*.4,.04+Math.random()*.07);if(s||k>24||Math.hypot(e.x-mitte.x,e.z-mitte.z)>breite/czoom*.75||breite/czoom>45)continue;k++;ereignis({...e,s:Math.min(e.s,.6)*(breite/czoom<12?1.4:.7),f:-1})}},fehler:()=>{$('ansage').textContent='Hier startet kein zweiter Kern'}},SL=Schlacht(T,sz,SLH);
+let kamStoss=0;const zufr=()=>Math.random()-.5;
+function ereignis(e){const n=ruhig?.4:1;if(e.k==='blut'){for(let i=0;i<(6+14*e.s)*n;i++)teil(e.x,e.y,e.z,e.dx*(1+2.5*Math.random())+zufr()*1.6,1+Math.random()*2.2,e.dz*(1+2.5*Math.random())+zufr()*1.6,2,.03+.03*Math.random(),BLUT()[Math.random()<.5?0:1],0);wunde(e);kamStoss=Math.max(kamStoss,.02*e.s);if(e.d>45)jubelT=1}
+ else if(e.k==='dumpf'){for(let i=0;i<8;i++)teil(e.x,e.y,e.z,zufr()*2,1+Math.random(),zufr()*2,.5,.03,'#d8c49a',1);kamStoss=Math.max(kamStoss,.012*e.s)}
+ else if(e.k==='funke'||e.k==='schild'){for(let i=0;i<9*e.s;i++)teil(e.x,e.y,e.z,zufr()*4,1+Math.random()*2,zufr()*4,.28,.028,i&1?'#fff3c4':e.k==='funke'?'#ffc24d':'#b98a58',1)}
+ else if(e.k==='tropf')teil(e.x,e.y,e.z,zufr()*.3,0,zufr()*.3,2,.03,BLUT()[1],0);
+ else if(e.k==='staub'||e.k==='sturz'){for(let i=0;i<(e.k==='sturz'?14:4);i++)teil(e.x+zufr()*.5,.05,e.z+zufr()*.5,zufr()*1.2,.3+Math.random()*.4,zufr()*1.2,.5,.05,'#c9a86c',2)}
+ else if(e.k==='kopf'){jubelT=1;kamStoss=.05;for(let i=0;i<40;i++)teil(e.x,e.y,e.z,zufr()*1.4,2+Math.random()*3,zufr()*1.4,3,.045,BLUT()[0],0)}else if(e.k==='tod')jubelT=1}
+
+// ── Kerne: ein Worker rechnet den Kampf, weitere die Testreihen ──
+let kern=null;try{kern=new Worker(KAMPF3D.sim);kern.onerror=()=>{if(kern){kern=null;start()}};kern.onmessage=e=>antwort(e.data)}catch(e){kern=null}
+let ersatz=null;function senden(d){if(kern){kern.postMessage(d,d.a?[d.a.buffer]:[]);return}if(d.t==='neu'){ersatz=SIM3D.Kampf(Object.assign({leute:SIM3D.aufstellen(d.o)},d.o));antwort({t:'da',leute:SIM3D.aufstellen(d.o),id:d.id})}else if(d.t==='takt'){const t=performance.now();for(let i=0;i<d.n;i++)ersatz.schritt();antwort({t:'bild',a:ersatz.schreib(new Float32Array(ersatz.laenge)),ev:ersatz.ev.splice(0),zeit:ersatz.zeit,ende:ersatz.ende,ms:performance.now()-t,n:d.n,id:d.id})}else if(d.t==='schrauben')Object.assign(ersatz.R,d.r)}
+function antwort(d){if(d.id!==lauf)return;if(d.t==='da'){aufbauen(d.leute);holen(1)}else if(d.t==='bild'){warte=d;offen=false;simMs+=(d.ms/d.n-simMs)*.05}}
+function holen(n){offen=true;senden({t:'takt',n,id:lauf})}
+function massenStart(){lauf++;leeren();leute=[];A=Bn=warte=null;gezeigt=false;$('ansage').textContent='';if(rand)sz.remove(rand);rand=null;volk=null;weiterBoden(true);ren.shadowMap.enabled=false;matF.needsUpdate=matO.needsUpdate=true;for(const p of pt)p.l=0;selbst=false;const hoch=W<H;cp=.62;cy=hoch?.35:Math.PI/2-.35;czoom=1;breite=hoch?12:26;mitte.set(0,.8,0);SL.start(masse,saat,{...r});const id=lauf;$('ansage').classList.add('klein');$('ansage').innerHTML='Ein Finger schiebt,<br>zwei Finger zoomen und drehen';setTimeout(()=>{if(id===lauf&&!gezeigt)$('ansage').textContent=''},4500)}
+function start(){if(masse){massenStart();return}SL.ende();$('ansage').classList.remove('klein');weiterBoden(false);ren.shadowMap.enabled=true;matF.needsUpdate=matO.needsUpdate=true;selbst=true;lauf++;cp=KAMPF[wahl][1].blau.n+KAMPF[wahl][1].rot.n===2?.38:.62;A=Bn=warte=null;acc=0;ende=-1;gezeigt=false;$('ansage').textContent='';sandMalen();const o=auftrag();arena(o.radius);breite=o.blau.n+o.rot.n>12?8.6:o.blau.n+o.rot.n>4?6.6:3.4;mitte.set(0,.8,0);for(const p of pt)p.l=0;senden({t:'neu',o,id:lauf})}
+const M_=new Float32Array(STR*40);let fps=60,letzt=performance.now(),uhr=0;
+// Miene aus dem Zustand der Kampfrechnung (nur Bild): tot, am Boden, gibt auf, eben getroffen, jubelt, schlägt, holt aus, schwer verletzt
+function mieneVon(f,o,dt){const z=M_[o+60],hp=M_[o+61],ph=M_[o+62];if(f.hp!==undefined&&hp<f.hp-.02)f.weh=.7;f.hp=hp;f.weh=Math.max(0,(f.weh||0)-dt*Math.max(tempo,.15));
+ return z===5?'tot':z===1?(hp<.3?'bewusstlos':'schmerz'):z===3?'angst':f.weh>0?'schmerz':z===4||ph===2?'schrei':ph>0?'wuetend':hp<.35?'angst':'ruhig'}
+function malen(dt){if(!A||!Bn||!fig.length)return;const u=Math.min(1,acc/schr),n=leute.length*STR;for(let i=0;i<n;i++)M_[i]=A[i]+(Bn[i]-A[i])*u;for(let i=0;i<leute.length;i++)for(let k=60;k<68;k++)if(k!==65)M_[i*STR+k]=Bn[i*STR+k];
+ let sx=0,sz_=0,g=0,da=[0,0],mi=[9,9],ma=[-9,-9];fig.forEach((f,i)=>{const o=i*STR;knochenSetzen(f.kn,M_,o,leute[i].gr);f.m.skeleton.update();const z=M_[o+60];if(f.m.geometry.userData.original)KAMPF3D.orig.miene(f.m.geometry,mieneVon(f,o,dt));f.ring.visible=z<3;f.ring.position.x=M_[o];f.ring.position.z=M_[o+2];if(z<3||z===4)da[leute[i].team]++;if(z<3||z===4){const w=leute[i].team===0&&KAMPF[wahl][1].blau.n===1&&leute.length>2?6:1;sx+=M_[o]*w;sz_+=M_[o+2]*w;g+=w;}});
+ if(g){const k=1-Math.exp(-dt*2.2);mitte.x+=(sx/g-mitte.x)*k;mitte.z+=(sz_/g-mitte.z)*k}
+ if(selbst&&leute.length===2&&da[0]&&da[1]){const a=Math.atan2(M_[STR]-M_[0],M_[STR+2]-M_[2])+Math.PI/2;let d=(a-cy)%Math.PI;if(d>Math.PI/2)d-=Math.PI;if(d<-Math.PI/2)d+=Math.PI;cy+=d*(1-Math.exp(-dt*1.6))}
+ $('stand').innerHTML=`<b class="bl">${da[0]}</b> gegen <b class="ro">${da[1]}</b> · ${zeit.toFixed(0)} s`;
+ if(ende>=0&&!gezeigt){gezeigt=true;jubelT=1;$('ansage').textContent=ende===2?'Unentschieden':(ende?'Rot':'Blau')+' gewinnt nach '+zeit.toFixed(0)+' s'}}
+function kamera(){const a=W/H,b=breite/czoom*(a<1?.95:1),fern=masse?130:20;cam.far=masse?300:60;qm.uniforms.t.value=cam.far-.1;cam.top=b/2*(a<1?1/a:1);cam.bottom=-cam.top;cam.right=cam.top*a;cam.left=-cam.right;cam.updateProjectionMatrix();kamStoss*=.86;const c=Math.cos(cp),px=(cam.right-cam.left)/W;qm.uniforms.e.value=Math.max(0,px*1.6/Math.tan(cp)-.05);cam.position.set(mitte.x+Math.sin(cy)*c*fern+zufr()*kamStoss,mitte.y+Math.sin(cp)*fern+zufr()*kamStoss,mitte.z+Math.cos(cy)*c*fern);cam.lookAt(mitte.x,mitte.y,mitte.z);so.position.set(mitte.x-5,11,mitte.z+4);so.target.position.set(mitte.x,0,mitte.z)}
+function massenBild(dt){uhr+=dt;teilchen(dt*tempo);kamera();SL.bild(dt,tempo,cam,mitte,cam.right-cam.left,cam.top-cam.bottom,cy,cp);const g=SL.stand;$('stand').innerHTML=`<b class="bl">${g[0]}</b> gegen <b class="ro">${g[1]}</b> · ${SL.zeit.toFixed(0)} s`;if(SL.fertig>=0&&!gezeigt){gezeigt=true;$('ansage').classList.remove('klein');$('ansage').textContent=(SL.fertig?'Rot':'Blau')+' gewinnt nach '+SL.zeit.toFixed(0)+' s'}}
+ren.info.autoReset=false;
+function bild(dt){ren.info.reset();if(masse){massenBild(dt);ren.setRenderTarget(rt);ren.render(sz,cam);window.ZAHL={...ren.info.render};ren.setRenderTarget(null);ren.render(qs,qc);return}acc+=dt*60*tempo;if(warte&&(!A||!Bn||acc>=schr)){if(Bn)acc=Math.min(acc-schr,2);A=Bn||warte.a;Bn=warte.a;schr=warte.n;zeit=warte.zeit;ende=warte.ende;for(const e of warte.ev)ereignis(e);warte=null}
+ if(!offen&&!warte&&fig.length&&tempo>0)holen(Math.max(1,Math.min(4,Math.round(dt*60*tempo))));
+ uhr+=dt;teilchen(dt*tempo);volkMalen(uhr);malen(dt);kamera();if(sandNeu&&uhr-sandZeit>.12){sandT.needsUpdate=true;sandNeu=0;sandZeit=uhr}
+ ren.setRenderTarget(rt);ren.render(sz,cam);ren.setRenderTarget(null);ren.render(qs,qc)}
+window.PROBE={SL,bild,ereignis,get fig(){return fig},get leute(){return leute},figur:a=>figurWahl(a),ergebnis:()=>ergebnis(),vgl:o=>{Object.assign(VG,o);VG.neu=true;vglMalen()},set:o=>{if('cy'in o){cy=o.cy;selbst=false}if('cp'in o)cp=o.cp;if('zoom'in o)czoom=o.zoom;if('tempo'in o)tempo=o.tempo;if('pix'in o){pix=o.pix;groesse()}if('wahl'in o)wahl=o.wahl;if('masse'in o)masse=o.masse;if('saat'in o)saat=o.saat;if('kampf'in o){KAMPF.push(['Probe',o.kampf]);wahl=KAMPF.length-1}if('selbst'in o)selbst=o.selbst;if(o.mitte){mitte.set(...o.mitte)}},start,get bereit(){return!offen&&!!warte},get da(){return!!(A&&Bn)},get zeit(){return zeit},get ende(){return ende},get B(){return Bn},info(){return ren.info.render},get ren(){return ren},ohneSchleife:Q.has('hand')};
+// Messung: Zeit zwischen zwei Bildern (die letzten 600) und Rechenzeit des Zeichnens auf dem Hauptkern (ohne die Arbeit des Grafikchips)
+const MZ=new Float32Array(600);let mzN=0,bildMs=0;
+function schleife(t){const roh=(t-letzt)/1000,dt=Math.min(.1,roh);letzt=t;fps+=(1/Math.max(dt,.001)-fps)*.05;if(!document.hidden){MZ[mzN++%600]=roh*1000;const t0=performance.now();bild(dt);bildMs+=(performance.now()-t0-bildMs)*.05;if(VG.neu)vglMalen()}requestAnimationFrame(schleife)}
+function messwerte(){const n=Math.min(mzN,600),a=Array.from(MZ.subarray(0,n)).sort((x,y)=>x-y),sum=a.reduce((x,y)=>x+y,0);return n?{n,mittel:sum/n,fps:1000*n/sum,median:a[n>>1],p99:a[Math.min(n-1,Math.floor(n*.99))],max:a[n-1]}:null}
+setInterval(()=>{if(masse){$('mess').innerHTML=`${Math.min(fps,240).toFixed(0)} Bilder/s · ${(1000/Math.max(fps,1)).toFixed(1)} ms je Bild · Tempo ${Math.round(SL.tempo*100)} %<br>Kampf ${SL.ms.toFixed(1)} ms auf ${SL.kerne} ${SL.kerne===1?'Kern':'Kernen'}`;return}$('mess').textContent=`${Math.min(fps,240).toFixed(0)} Bilder/s · ${(1000/Math.max(fps,1)).toFixed(1)} ms je Bild\nZeichnen ${bildMs.toFixed(1)} ms · Kampf ${simMs.toFixed(1)} ms`+(kern?' auf Kern 2':' (kein zweiter Kern)')},500);
+// ── Original aus dem Spiel neben der 3D-Figur: gleicher Mann, gleiche Größe (ein Punkt der Kampffigur = VZ Bildpunkte), drehbar ──
+const VB=190,VHo=200,VZ=2,VG={i:0,w:-.7,z:VZ,hoch:0,neu:false,fig:null,key:''},vsz=new T.Scene();vsz.background=new T.Color('#8a7a5a');vsz.add(new T.HemisphereLight('#fffaf0','#b8a48c',2.15));{const l=new T.DirectionalLight('#fff4dc',1.45);l.position.set(-5,11,4);vsz.add(l)}
+const vcam=new T.OrthographicCamera(-1,1,1,-1,.1,60),vrt=new T.WebGLRenderTarget(VB,VHo,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(VB,VHo,T.UnsignedIntType)}),vrt2=new T.WebGLRenderTarget(VB,VHo,{minFilter:T.NearestFilter,magFilter:T.NearestFilter}),vqm=qm.clone(),vqs=new T.Scene(),vpx=new Uint8Array(VB*VHo*4);vqs.add(new T.Mesh(new T.PlaneGeometry(2,2),vqm));
+const VS=[['Vorn',0],['Halb',-.7],['Seite',-Math.PI/2],['Halb hinten',-2.4],['Hinten',Math.PI]];
+function vglMalen(){VG.neu=false;for(const c of['vgA','vgN']){$(c).width=VB;$(c).height=VHo}if(!$('vg').open||!leute.length||masse)return;const nr=VG.i=((VG.i%leute.length)+leute.length)%leute.length,d=leute[nr],key=[nr,saat,art,wahl].join(),pxm=VG.z/.025,boden=VHo-14+VG.hoch;/* z, hoch: nur für Prüfbilder (größer, verschoben) */
+ if(VG.key!==key){if(VG.fig){vsz.remove(VG.fig.m);VG.fig.m.geometry.dispose();VG.fig.m.skeleton.dispose()}const g=figurBauen(T,d,nr,saat),kn=[],e=[];for(let k=0;k<17;k++){const b=new T.Bone();b.matrixAutoUpdate=false;kn.push(b);e.push(new T.Matrix4())}const m=new T.SkinnedMesh(g,g.userData.original?matO:matF);m.bind(new T.Skeleton(kn,e),new T.Matrix4());m.frustumCulled=false;vsz.add(m);
+  const K=SIM3D.Kampf({leute:[Object.assign({},d,{x:0,z:0,yaw:0})],seed:1}),a=K.schreib(new Float32Array(K.laenge));knochenSetzen(kn,a,0,d.gr);m.skeleton.update();VG.fig={m,kn,g:g.userData.g||KAMPF3D.orig.mann(MG,d,nr,saat)};VG.key=key}
+ if(VG.fig.m.geometry.userData.original)KAMPF3D.orig.miene(VG.fig.m.geometry,VG.miene||'ruhig');/* miene: nur für Prüfbilder */
+ // 3D: von der Seite gesehen wie das Original, Boden auf derselben Zeile
+ const hb=VB/2/pxm,hh=VHo/2/pxm,my=hh-(VHo-boden)/pxm;vcam.left=-hb;vcam.right=hb;vcam.top=hh;vcam.bottom=-hh;vcam.updateProjectionMatrix();vcam.position.set(Math.sin(VG.w)*20,my,Math.cos(VG.w)*20);vcam.lookAt(0,my,0);
+ vqm.uniforms.a.value=vrt.texture;vqm.uniforms.d.value=vrt.depthTexture;vqm.uniforms.g.value.set(VB,VHo);vqm.uniforms.t.value=59.9;vqm.uniforms.e.value=0;vqm.uniforms.ur.value=orig()?1:0;
+ const sch=ren.shadowMap.enabled;ren.shadowMap.enabled=false;ren.setRenderTarget(vrt);ren.render(vsz,vcam);ren.setRenderTarget(vrt2);ren.render(vqs,qc);ren.readRenderTargetPixels(vrt2,0,0,VB,VHo,vpx);ren.setRenderTarget(null);ren.shadowMap.enabled=sch;
+ const xn=$('vgN').getContext('2d'),im=xn.createImageData(VB,VHo);for(let y=0;y<VHo;y++)im.data.set(vpx.subarray((VHo-1-y)*VB*4,(VHo-y)*VB*4),y*VB*4);xn.putImageData(im,0,0);
+ // Original: die Kampffigur zeichnet sich selbst (arena.js, unverändert)
+ const xa=$('vgA').getContext('2d'),g=VG.fig.g,hinten=Math.cos(VG.w)<0,rechts=Math.sin(VG.w)<=0;xa.fillStyle='#8a7a5a';xa.fillRect(0,0,VB,VHo);xa.imageSmoothingEnabled=false;
+ try{KAMPF3D.orig.zeichne(MG,g,d.team,xa,VB/2,boden,VG.z,hinten?(rechts?-1:-2.14):(rechts?0:Math.PI),VG.miene)}catch(e){console.error(e)}
+ $('vgNt').textContent=orig()?'3D: Originalfigur':'3D: alte Würfelfigur';$('vgWer').textContent=`Mann ${nr+1} von ${leute.length} (${d.team?'Rot':'Blau'}): ${g.name}, ${g.height} cm, ${g.weight} kg, Könnerstufe ${d.stufe}`}
+$('vg').ontoggle=()=>{VG.neu=true};$('vgZ').onclick=()=>{VG.i--;VG.neu=true};$('vgV').onclick=()=>{VG.i++;VG.neu=true};
+$('vgS').innerHTML=VS.map((v,i)=>`<button data-w="${i}">${v[0]}</button>`).join('');$('vgS').onclick=e=>{const b=e.target.closest('[data-w]');if(b){VG.w=VS[+b.dataset.w][1];VG.neu=true}};
+for(const c of['vgA','vgN']){let an=null;const o=$(c);o.onpointerdown=e=>{an=[e.clientX,VG.w];o.setPointerCapture(e.pointerId)};o.onpointermove=e=>{if(!an)return;VG.w=an[1]-(e.clientX-an[0])*.02;VG.w=Math.atan2(Math.sin(VG.w),Math.cos(VG.w));VG.neu=true};o.onpointerup=o.onpointercancel=()=>{an=null}}
+// ── Schalter Würfelfigur / Originalfigur: derselbe Kampf läuft weiter, nur die Figuren werden neu gebaut ──
+function figurWahl(a){art=a;KAMPF3D.art=a;SLH.matF=orig()?matO:matF;qm.uniforms.ur.value=orig()?1:0;for(const b of $('figur').querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',b.dataset.f===a);if(masse)start();else if(leute.length)aufbauen(leute);VG.key='';VG.neu=true;mzN=0}
+$('figur').onclick=e=>{const b=e.target.closest('[data-f]');if(b&&b.dataset.f!==art)figurWahl(b.dataset.f)};for(const b of $('figur').querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',b.dataset.f===art);
+function ergebnis(){const m=messwerte(),i=ren.info.render,n=masse?masse*2:leute.length,z=masse?SL.stand[0]+SL.stand[1]:fig.reduce((a,f,k)=>a+(M_[k*STR+60]<5?1:0),0),dr=fig.reduce((a,f)=>a+f.m.geometry.index.count/3,0),f=x=>x.toFixed(1).replace('.',',');
+ return['Arena Theory, Kampfprobe 3D','Figur: '+(orig()?'Originalfigur':'Alte Würfelfigur')+(KAMPF3D.fehler?' (Originalfigur ging nicht: '+KAMPF3D.fehler.message+')':''),'Kampf: '+(masse?masse+' gegen '+masse:KAMPF[wahl][0])+', '+n+' Männer, davon leben '+z+', Tempo '+(tempo===1?'normal':tempo?'Zeitlupe':'Pause'),
+  m?'Bilder pro Sekunde: '+f(m.fps)+' (Mittel der letzten '+m.n+' Bilder)':'Bilder pro Sekunde: noch nicht gemessen',m?'Zeit je Bild: Mittel '+f(m.mittel)+' ms, mittleres Bild '+f(m.median)+' ms, 99 von 100 unter '+f(m.p99)+' ms, längstes '+f(m.max)+' ms':'',
+  'Zeichnen auf dem Hauptkern: '+f(bildMs)+' ms je Bild (ohne Grafikchip), Kampfrechnung: '+f(masse?SL.ms:simMs)+' ms'+(masse?' auf '+SL.kerne+' Kernen':kern?' auf eigenem Kern':' ohne eigenen Kern'),
+  'Zeichenbefehle je Bild: '+i.calls+', Dreiecke je Bild: '+i.triangles+(fig.length?', Dreiecke je Figur im Mittel: '+Math.round(dr/fig.length):''),'Pixel: '+['fein','mittel','grob'][pix]+', gerechnet '+W+' × '+H+', Fenster '+innerWidth+' × '+innerHeight+', Pixeldichte '+(devicePixelRatio||1),
+  'Gerät: '+navigator.userAgent+', Kerne '+(navigator.hardwareConcurrency||'?'),'Seite: '+location.pathname+' · '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC'].filter(Boolean).join('\n')}
+$('kopie').onclick=async()=>{const t=ergebnis();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(e2){}a.remove()}$('kopiert').textContent=ok?'Kopiert.':'Kopieren geht hier nicht: '+t};
+// ── Bedienung ──
+$('kaempfe').innerHTML=KAMPF.map((k,i)=>`<button data-k="${i}" aria-pressed="${i===wahl}">${k[0]}</button>`).join('');
+$('kaempfe').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;wahl=+b.dataset.k;masse=0;druck();czoom=1;saat++;start()};
+$('massen').innerHTML='<span>Massenschlacht:</span>'+MASSEN.map(n=>`<button data-m="${n}" aria-pressed="${n===masse}">${n} gegen ${n}</button>`).join('');
+const druck=()=>{for(const q of $('kaempfe').children)q.setAttribute('aria-pressed',!masse&&+q.dataset.k===wahl);for(const q of document.querySelectorAll('[data-m]'))q.setAttribute('aria-pressed',+q.dataset.m===masse);$('reihe').disabled=!!masse};druck();
+$('massen').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;masse=+b.dataset.m;saat++;druck();start()};
+$('neu').onclick=()=>{saat++;start()};for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{tempo=+b.dataset.v;for(const q of document.querySelectorAll('[data-v]'))q.setAttribute('aria-pressed',q===b)};
+$('grob').onclick=()=>{pix=(pix+1)%3;$('grob').textContent='Pixel: '+['fein','mittel','grob'][pix];groesse()};
+function regler(){$('regler').innerHTML=REG.map(([k,n,a,b,s])=>`<label for="r-${k}">${n}<output id="o-${k}">${r[k]}</output><input type="range" id="r-${k}" min="${a}" max="${b}" step="${s}" value="${r[k]}"></label>`).join('')}regler();
+$('regler').oninput=e=>{const k=e.target.id.slice(2);r[k]=+e.target.value;$('o-'+k).textContent=r[k]};$('regler').onchange=()=>start();$('zurueck').onclick=()=>{r={...SIM3D.SCHRAUBEN};regler();start()};
+$('reihe').onclick=()=>{const n=Math.max(1,Math.min(8,(navigator.hardwareConcurrency||4)-1)),N=200,o=auftrag(),t0=performance.now();let naechst=0,E=[];const w=[];$('reihe').disabled=true;const zeig=()=>{const s=E.filter(e=>e.sieger===0).length,z=E.reduce((a,e)=>a+e.zeit,0)/E.length;$('erg').textContent=`Blau gewinnt ${Math.round(100*s/E.length)} % von ${E.length} Kämpfen, im Schnitt ${z.toFixed(0)} s je Kampf. Gerechnet in ${((performance.now()-t0)/1000).toFixed(1)} s auf ${n} ${n===1?'Kern':'Kernen'}.`};
+ const mehr=k=>{if(naechst>=N){k&&k.terminate();return}const saaten=[];for(let i=0;i<5&&naechst<N;i++)saaten.push(1000+naechst++*17);k.postMessage({t:'reihe',o,saaten})};
+ try{for(let i=0;i<n;i++){const k=new Worker(KAMPF3D.sim);w.push(k);k.onmessage=e=>{E.push(...e.data.r);zeig();if(E.length>=N)$('reihe').disabled=false;mehr(k)};k.onerror=()=>{$('erg').textContent='Testreihe geht hier nicht: Der Browser startet keine weiteren Kerne.';$('reihe').disabled=false};mehr(k)}}catch(e){$('erg').textContent='Testreihe geht hier nicht: Der Browser startet keine weiteren Kerne.';$('reihe').disabled=false}};
+// Maus und Finger: kleine Kämpfe drehen, große Schlacht verschieben (Drehen dort mit rechter Maustaste oder zwei Fingern)
+{const f=new Map(),b=$('buehne');let ab=0,wi=0;const zoom=k=>{czoom=Math.max(masse?.2:.5,Math.min(masse?8:5,czoom*k))},drehen=(x,y)=>{selbst=false;cy-=x*.008;cp=Math.max(.15,Math.min(1.35,cp+y*.006))};
+const schieben=(x,y)=>{const p=(cam.right-cam.left)/b.clientWidth,g=SL.feld;x*=p;y*=p/Math.sin(cp);mitte.x-=Math.cos(cy)*x+Math.sin(cy)*y;mitte.z-=-Math.sin(cy)*x+Math.cos(cy)*y;if(g){mitte.x=Math.max(-g.hx,Math.min(g.hx,mitte.x));mitte.z=Math.max(-g.hz,Math.min(g.hz,mitte.z))}};
+b.oncontextmenu=e=>e.preventDefault();b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);f.set(e.pointerId,[e.clientX,e.clientY,e.button]);ab=0};b.onpointerup=b.onpointercancel=e=>{f.delete(e.pointerId);ab=0};
+b.onpointermove=e=>{const p=f.get(e.pointerId);if(!p)return;const x=e.clientX-p[0],y=e.clientY-p[1];if(f.size===1){if(masse&&p[2]!==2)schieben(x,y);else drehen(x,y)}p[0]=e.clientX;p[1]=e.clientY;if(f.size===2){const[q,s]=[...f.values()],d=Math.hypot(q[0]-s[0],q[1]-s[1]),w=Math.atan2(q[1]-s[1],q[0]-s[0]);if(ab){zoom(d/ab);if(masse){let k=w-wi;if(k>Math.PI)k-=2*Math.PI;if(k<-Math.PI)k+=2*Math.PI;cy+=k;schieben(x/2,y/2)}}ab=d;wi=w}};
+b.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0012))},{passive:false})}
+start();if(!Q.has('hand'))requestAnimationFrame(schleife);
+}
+</script></body></html>

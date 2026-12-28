@@ -256,6 +256,7 @@ function schritt(z){var a=z.gla;if(AUS||!a||!a.platz||z.tick%STUNDE)return;var B
  if(!B){if(!bossDa(0))return;B=z.bq=neu(z);anders(z)}
  var luecke=z.tick-B.dran-STUNDE;B.dran=z.tick;if(luecke>0&&B.st>=2&&B.st<=4){B.frist+=luecke;if(B.r.gef)B.r.gef.bis+=luecke;if(B.r.kt)B.r.kt+=luecke;anders(z)}      // Zeit ohne diesen Kern zählt nicht
  if(B.schuld&&z.bau&&(z.bau.gold|0)>=B.schuld){z.bau.gold-=B.schuld;z.bau.zaehler=(z.bau.zaehler|0)+1;B.schuld=0;anders(z)}
+ if(u===MORGEN&&typeof AT3KASSENBUCH!=="undefined")AT3KASSENBUCH.jetzt(z);      // FI1: Schuld (Ausgabe) und Geschenke am Morgen (Einnahme) getrennt ins Kassenbuch
  if(B.fort){if(!lebt(z,B.fort)){B.fort=0;anders(z)}else if(fort(z))wegbringen(z)}
  if(B.faden.pickles&&!AUS16&&u===MORGEN)affe(z);
  if(B.faden.duchess&&!AUS18&&u===MORGEN&&z.bau){z.bau.gold+=2;z.bau.zaehler=(z.bau.zaehler|0)+1}      // BO18

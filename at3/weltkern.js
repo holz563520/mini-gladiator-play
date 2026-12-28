@@ -6,6 +6,7 @@
 // Ergebnisse der Helfer werden an festen Ticks übernommen (fehlt eines, wartet die Welt), ohne Helfer rechnet der Weltkern die Aufträge selbst
 // in kleinen Scheiben. Zahlenfelder werden übergeben statt kopiert und wiederverwendet. Warteschlangen sind begrenzt.
 'use strict';
+if(!/[?&]fi1?=0(?![0-9])/.test(self.location.search)){importScripts('kassenbuch.js'+self.location.search);self.AT3KASSENBUCH.an()}   // FI1: Kassenbuch vor allen anderen Dateien (legt Hüllen um alles, was danach geladen wird). Notausschalter ?fi=0
 importScripts('kern.js'+self.location.search);
 importScripts('tierkatalog.js'+self.location.search);   // T4: Tierkatalog mischt sich in tiere.js, sobald es geladen wird (lädt selbst nichts vorher)
 importScripts('wildnis.js'+self.location.search);       // TF0: wo Tiere leben (Zahlen erst bei der ersten Frage); gleich zu Beginn, damit tiere.js und suchtrupp.js immer dasselbe rechnen
@@ -104,7 +105,8 @@ var bqLetzt='';function bqSenden(){var S=self.AT3BOSSQUEST,k=S&&z.gla?S.schluess
 var buLetzt='';function buSenden(){var B=self.AT3BUECHER,D=z.dwi&&z.dwi.bu&&z.dwi.bu.length&&B?z.dwi.bu:null;if(!D&&!buLetzt)return;var t=Math.floor(z.tick/12000),L=D&&B.meld(z),k=L?t+'|'+L.map(function(b){return b.q}).join():'';if(k===buLetzt)return;buLetzt=k;self.postMessage({art:'buecher',tag:t,l:L||[]})}
 // S6: kleine Ziele (ziele.js), Meldung nur bei einer Änderung
 var ziLetzt='';function ziSenden(){var S=self.AT3ZIELE,k=S&&z.gla?S.schluessel(z):'';if(k===ziLetzt)return;ziLetzt=k;self.postMessage({art:'ziele',meld:k?S.kurz(z):null,tick:z.tick})}
-var glaLetzt='';function glaSenden(){buSenden();kerSenden();bqSenden();ziSenden();suSenden();wlSenden();naSenden();rzSenden();huSenden();btSenden();tksSenden();ceSenden();smiSenden();stdSenden();fuSenden();kpfSenden();malSenden();diebSenden();trSenden();bsSenden();hfSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
+var fiLetzt='';function fiSenden(){var S=self.AT3KASSENBUCH,k=S&&!S.AUS?S.kennung(z):'';if(k===fiLetzt)return;fiLetzt=k;if(k)self.postMessage({art:'kassenbuch',meld:S.meld(z)})}      // FI1: höchstens einmal je Spielstunde und bei jedem Befehl
+var glaLetzt='';function glaSenden(){fiSenden();buSenden();kerSenden();bqSenden();ziSenden();suSenden();wlSenden();naSenden();rzSenden();huSenden();btSenden();tksSenden();ceSenden();smiSenden();stdSenden();fuSenden();kpfSenden();malSenden();diebSenden();trSenden();bsSenden();hfSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
  var gm=self.AT3GLAD.meld(z);self.postMessage({art:'gladiatoren',meld:self.AT3KH?self.AT3KH.meld(z,gm):gm})}      // KH0: Betten dazu
 function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
  if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}
@@ -349,6 +351,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='turnierDaten')self.postMessage({art:'turnierDaten',id:d.id,daten:z&&z.tr&&self.AT3ARENATURNIER?self.AT3ARENATURNIER.daten(z):null});      // TR1: offener Turnierkampf mit allen Kämpferdaten
  else if(d.art==='bogenDaten')self.postMessage({art:'bogenDaten',id:d.id,daten:z&&z.bs&&self.AT3BOGENTURNIER?self.AT3BOGENTURNIER.daten(z):null});      // BS5: Treffen mit Feld, Runden, Leiter und Schützen
  else if(d.art==='diebeDaten'){if(!self.AT3DIEBE)try{importScripts('diebe.js'+self.location.search)}catch(e){}self.postMessage({art:'diebeDaten',id:d.id,daten:z&&z.gla&&self.AT3DIEBE?self.AT3DIEBE.daten(z):null})}      // TD1: Plätze, Griffe, Regal, Sammelbuch und alle Männer mit Können
+ else if(d.art==='kassenbuchDaten'){var FB=self.AT3KASSENBUCH;self.postMessage({art:'kassenbuchDaten',id:d.id,daten:FB&&z?FB.frage(z,d.o):null})}      // FI1: liest nur
  else if(d.art==='malerDaten'){if(!self.AT3MALER)try{importScripts('maler.js'+self.location.search)}catch(e){}self.postMessage({art:'malerDaten',id:d.id,daten:z&&z.gla&&self.AT3MALER?self.AT3MALER.daten(z):null})}      // ML1: Staffeleien, Zaun, Album und alle Männer mit Können und Potenzial
  else if(d.art==='schmiedDaten')self.postMessage({art:'schmiedDaten',id:d.id,daten:z&&z.smi&&self.AT3SCHMIED?self.AT3SCHMIED.daten(z):null});      // WS2: Auslage, Können, Rezepte
  else if(d.art==='berichtDaten'){var tbd=null;try{tbd=z&&!TBR_AUS?berichtLaden().daten(z):null}catch(x){tbd=null}self.postMessage({art:'berichtDaten',id:d.id,daten:tbd})}      // LB2: Anschlagtafel, nur auf Nachfrage

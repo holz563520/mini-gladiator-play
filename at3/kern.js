@@ -160,6 +160,9 @@ var HEB_ARTEN={hebel:1};
 // N18a Mehrere Arena-Parks: parks.js (nur Weltkern), erst mit dem Befehl parkGruenden. Ohne ihn bleibt z.prk leer und Spielstand und Fingerabdruck wie bisher.
 function PRK(){if(root.AT3PARKS)return root.AT3PARKS;if(typeof module!=='undefined'&&module.exports)return require('./parks.js');if(typeof root.importScripts==='function'){root.importScripts('parks.js'+(root.location&&root.location.search||''));return root.AT3PARKS}return null}
 // T6c Tiere als Handelsware und Geschenk: tierhandel.js (nur Weltkern), erst mit dem ersten Befehl. Ohne ihn bleibt z.thd leer und der Fingerabdruck wie bisher.
+// FI1: Kassenbuch (kassenbuch.js). Liest nur, ändert nie Gold. Notausschalter ?fi=0: nicht geladen (immer = nur zum Laden und Sichern eines Stands, der schon ein Buch hat)
+var FI_AUS=/[?&]fi1?=0(?![0-9])/.test(root.location&&root.location.search||''),FI_V=false;
+function FIB(immer){if(FI_AUS&&!immer)return null;if(root.AT3KASSENBUCH)return root.AT3KASSENBUCH;if(typeof module!=='undefined'&&module.exports){var f=require('./kassenbuch.js');f.an();return f}if(!FI_V&&typeof root.importScripts==='function'){FI_V=true;try{root.importScripts('kassenbuch.js'+(root.location&&root.location.search||''));root.AT3KASSENBUCH.an()}catch(e){}}return root.AT3KASSENBUCH||null}
 function THD(){if(root.AT3TIERHANDEL)return root.AT3TIERHANDEL;if(typeof module!=='undefined'&&module.exports)return require('./tierhandel.js');if(typeof root.importScripts==='function'){try{root.importScripts('tierhandel.js'+(root.location&&root.location.search||''))}catch(e){return null}return root.AT3TIERHANDEL}return null}
 var THD_ARTEN={tierVerkauf:1,tierGeschenk:1,thAuto:1};
 var PRK_ARTEN={parkGruenden:1,parkWechsel:1,parkGold:1,parkReise:1,parkFracht:1,parkTurnier:1,parkTurnierKampf:1,parkGast:1};      // N18c4: parkTurnier, parkTurnierKampf, parkGast      // N18c3: parkFracht      // N18c2a: parkReise      // N10e3b: lupBuch (Folgen von Einladen und Druck aus dem Buch)
@@ -178,6 +181,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.rw=null;                           // Riesenwelt-Probe (MK1), entsteht erst mit dem ersten Riesenwelt-Befehl
  z.wg=null;                           // Weltgenerator (W1a), entsteht erst mit dem ersten Befehl weltseed oder blick
  z.bau=null;                          // Bauen (G5a), entsteht erst mit dem ersten Bau-Befehl
+ z.fi=null;                           // Kassenbuch (FI1), entsteht mit dem ersten Blick auf die Kasse; nicht im Fingerabdruck
  z.weg=null;                          // Wegsuche (G6b), entsteht erst mit dem ersten Befehl wegProbe
  z.kar=null;                          // Karren (G6c), entsteht erst mit dem ersten Lager mit fertigem Tor
  z.war=null;z.per=null;                // Waren und Arbeiter (G7), entstehen erst mit dem Befehl wirtschaft
@@ -248,13 +252,13 @@ function befehl(z,b){if(!b)return'unbekannter Befehl';
  z.warte.push({nr:b.nr,tick:t<z.tick?z.tick:t,art:b.art,wert:b.wert});return null}
 function anwenden(z){if(!z.warte.length)return 0;
  var jetzt=[],rest=[],i;for(i=0;i<z.warte.length;i++)(z.warte[i].tick<=z.tick?jetzt:rest).push(z.warte[i]);
- if(!jetzt.length)return 0;jetzt.sort(function(a,b){return a.nr-b.nr});z.warte=rest;
+ if(!jetzt.length)return 0;jetzt.sort(function(a,b){return a.nr-b.nr});z.warte=rest;var FK=FIB();
  for(i=0;i<jetzt.length;i++){var b=jetzt[i];
   if((z.tks||z.tkt)&&TKS()&&TKS().sperrt(z,b.art,b.wert)){z.angewandt++;continue}      // TK8: verplante Tiere werden nicht verkauft oder verschickt
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.zi=null;z.kh=null;z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.mr=null;z.fu=null;z.tb=null;z.kpf=null;z.ml=null;z.tks=null;z.tr=null;z.ost=null;z.bd=null;z.bg=null;z.tro=null;z.bq=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.zi=null;z.kh=null;z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.mr=null;z.fu=null;z.tb=null;z.kpf=null;z.ml=null;z.tks=null;z.tr=null;z.ost=null;z.bd=null;z.bg=null;z.tro=null;z.bq=null;z.fi=null}}   // neue Welt = Gebautes weg (FI1: auch das Kassenbuch)
   else if(BAU_ARTEN[b.art]){BAU().befehl(z,b.art,b.wert,b.nr);if(z.ges)GES().merk(z,b.art,b.wert)}      // N12ga: eigene Gestaltung schützen
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -300,6 +304,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(DWI_ARTEN[b.art]){if(!z.bau&&BAU())z.bau=BAU().neu();DWI().befehl(z,b.art,b.wert,LEU())}      // N10a2: Deal with it
   else if(LAG_ARTEN[b.art])LAG().befehl(z,b.art,b.wert);      // LB3: Lagerhaus (nach dwi in Reihenfolge der Laufnummer)
   else RW().befehl(z,b.art,b.wert);
+  if(FK)FK.schluss(z,b.art);      // FI1: Rest dieses Befehls ins Kassenbuch
   z.angewandt++}
  return jetzt.length}
 function lastSetzen(z,n){var alt=z.e,vor=alt.length/5,e=new Int32Array(n*5);e.set(n<vor?alt.subarray(0,n*5):alt);
@@ -372,6 +377,7 @@ function schritt(z,holen){
  if(z.zi&&z.tick%100===0&&ZIE())ZIE().schritt(z);      // S6: nach allen Ständen, was heute von selbst fertig wurde
  if(z.rei){REI().vorab(z);REI().schritt(z,neuL)}      // N13a: Ereignisse dieses Ticks, dann Routenaufträge
  if(z.gla&&z.tick%100===0&&BRD())BRD().schritt(z);      // BD1: ganz zum Schluss, was es Neues für den Barden gibt
+ var FK=FIB();if(FK)FK.schluss(z,'tick');      // FI1: Rest dieses Ticks, Tagesabschluss, Stichzeit
  z.tick++;return neuL}
 
 // ── Fingerabdruck: Prüfsumme über den ganzen Zustand ──
@@ -438,7 +444,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{zi:z.zi?ZIE()?ZIE().stand(z.zi):z.zi:undefined,tro:z.tro?TRO()?TRO().stand(z.tro):z.tro:undefined,bq:z.bq?BQU()?BQU().stand(z.bq):z.bq:undefined,bg:z.bg?KER()?KER().stand(z.bg):z.bg:undefined,hf:z.hf?HFO()?HFO().stand(z.hf):z.hf:undefined,tr:z.tr?ATR()?ATR().stand(z.tr):z.tr:undefined,tks:z.tks?TKS()?TKS().stand(z.tks):z.tks:undefined,bs:z.bs?BST()?BST().stand(z.bs):z.bs:undefined,bd:z.bd?BRD()?BRD().stand(z.bd):z.bd:undefined,kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,ml:z.ml?MAL()?MAL().stand(z.ml):z.ml:undefined,td:z.td?DIE()?DIE().stand(z.td):z.td:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{fi:z.fi?FIB(1)?FIB(1).stand(z.fi):z.fi:undefined,zi:z.zi?ZIE()?ZIE().stand(z.zi):z.zi:undefined,tro:z.tro?TRO()?TRO().stand(z.tro):z.tro:undefined,bq:z.bq?BQU()?BQU().stand(z.bq):z.bq:undefined,bg:z.bg?KER()?KER().stand(z.bg):z.bg:undefined,hf:z.hf?HFO()?HFO().stand(z.hf):z.hf:undefined,tr:z.tr?ATR()?ATR().stand(z.tr):z.tr:undefined,tks:z.tks?TKS()?TKS().stand(z.tks):z.tks:undefined,bs:z.bs?BST()?BST().stand(z.bs):z.bs:undefined,bd:z.bd?BRD()?BRD().stand(z.bd):z.bd:undefined,kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,ml:z.ml?MAL()?MAL().stand(z.ml):z.ml:undefined,td:z.td?DIE()?DIE().stand(z.td):z.td:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined,smi:z.smi&&SMI()?SMI().stand(z.smi):undefined,wv:z.wv&&STD()?STD().stand(z.wv):undefined,tb:z.tb?TOB()?TOB().stand(z.tb):z.tb:undefined}}
@@ -503,6 +509,7 @@ function ausStand(d,version){
  if(d.lag){z.lag=LAG()?LAG().ausStand(d.lag):null}      // LB3: kaputtes Lager fällt allein weg, der Stand lädt trotzdem
  if(d.trb){z.trb=TBR()?TBR().ausStand(d.trb):null}      // LB2: kaputte Berichte fallen allein weg
  if(z.wk&&WAF().nachLaden)WAF().nachLaden(z);      // NG10
+ if(d.fi)z.fi=FIB(1)?FIB(1).ausStand(d.fi,z):d.fi;      // FI1: kaputtes Kassenbuch beginnt still neu; mit ?fi=0 kommt nur die Rücklage zurück in die Kasse
  z.geladen=1;
  var auftraege=[];z.offen=d.offen.map(function(o){
   auftraege.push({nr:o[0],version:z.version,vorrang:0,art:'probe',region:o[1],ein:o[3],runden:o[4],faellig:o[2]});

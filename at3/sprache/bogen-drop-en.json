@@ -1,0 +1,213 @@
+{
+ "taxman": {
+  "titel": "The Tax Collector",
+  "schild": {
+   "titel": "THE TAX COLLECTOR",
+   "schuppen": "REFUNDS",
+   "schuppen2": "CLOSED",
+   "steckbrief": "OWED",
+   "ziel": "STRAW ONLY",
+   "tempo": "LATE FEE",
+   "amt": [
+    "TAX OFFICE",
+    "OPEN: NEVER"
+   ],
+   "zurueck": "BACK SOON",
+   "ersatz": "SPARES",
+   "fehl": "MISS = TAX"
+  },
+  "spricht": {
+   "gast": [
+    "Hit him in the receipts!",
+    "That one was for my goat.",
+    "He taxed my roof. I do not have a roof.",
+    "Lower! That is where he keeps it.",
+    "I paid to throw tomatoes. Then I paid tomato tax.",
+    "Faster! He is getting away with my money. Again.",
+    "My grandmother could hit that. He took her bow.",
+    "Aim for the purse, it is the vital organ.",
+    "Best day of the fiscal year.",
+    "I brought my own tomatoes. They were assessed at the gate.",
+    "Shoot him once for every window I own. Two.",
+    "It looks just like him. More honest, though.",
+    "The straw one never sent a reminder.",
+    "Somebody count those coins. Somebody else."
+   ],
+   "schuetze": [
+    "It is nothing personal. It is entirely personal.",
+    "I lead the target. He leads the town.",
+    "One arrow per pass. He charges for the second.",
+    "Fast little bailiff.",
+    "I have dreamt of this. With more arrows.",
+    "Hold still, straw. Think of the paperwork."
+   ],
+   "eigen": [
+    "For the Ludus. And the deductible.",
+    "Quintus says every coin is training expenses.",
+    "I aim where he will be. In debt.",
+    "Blue feathers. So he knows who to bill."
+   ],
+   "richter": [
+    "Coins that fall out are prize money. Coins that fall in are mine.",
+    "Five passes. Each one faster. Like a deadline.",
+    "The dummy is deductible. I asked.",
+    "No shooting at officials. It is not covered.",
+    "I count every hit twice. Once for the crown."
+   ],
+   "amt": [
+    "What is all this, then?"
+   ],
+   "flieht": "This is NOT deductible!",
+   "hund": "Refund found a coin. Refund keeps it.",
+   "tor": "The bell means he is coming. Hide your goats.",
+   "puppe": [
+    "…",
+    "Straw. Fully depreciated.",
+    "It rattles. So do his knees.",
+    "Someone drew a smile on it. It was assessed."
+   ]
+  },
+  "ruf": {
+   "weit": [
+    "Hey! That is my chimney!",
+    "Was that an arrow or a notice?",
+    "Missed! Like his audit.",
+    "My washing!"
+   ]
+  },
+  "tipp": {
+   "hund": [
+    "Refund. Named after something nobody has ever seen.",
+    "He guards the coins. From their owners."
+   ],
+   "kraehe": [
+    "The crow collects shiny things. It has an office now."
+   ],
+   "ballen": [
+    "Straw bales. They take the arrows the dummy declines.",
+    "Every miss ends here. Then it is taxed."
+   ],
+   "schuppen": [
+    "The refund hut. The dummy goes in. Nothing comes out.",
+    "Closed for lunch since the last king."
+   ],
+   "mauer": [
+    "The wall keeps the crowd out of the arrows.",
+    "Yesterday's tomatoes. Still more popular than him."
+   ],
+   "amt": [
+    "The tax office. The queue is the only free thing in town."
+   ],
+   "ersatz": [
+    "Spare heads. He has been through several."
+   ],
+   "sonst": [
+    "Trampled sand and loose change.",
+    "Nothing here. He already took it."
+   ]
+  }
+ },
+ "drop": {
+  "titel": "The Drop",
+  "schild": {
+   "turmL": "NO DIVING",
+   "turmR": [
+    "SOFT LANDING",
+    "HARD SMELL"
+   ],
+   "bad": [
+    "BATHS 2 g",
+    "QUEUE HERE"
+   ]
+  },
+  "spricht": {
+   "gast": [
+    "Front row was a mistake.",
+    "Hit the plate, not the manners.",
+    "I had a cousin in that cart. We still smell him at weddings.",
+    "Smaller plate! Bigger splash!",
+    "Two gold says the tall one drops.",
+    "They both hit. Boo. Nobody fell.",
+    "It is a coin now. I could not hit my own purse.",
+    "Best seats in town. Worst air.",
+    "The straw wall is the only one here with a safe job.",
+    "Do it again! I blinked!",
+    "My wife wanted the theatre. This has a plot.",
+    "Careful, the plank on the left remembers things.",
+    "He climbs like a winner. He will fall like the rest.",
+    "Someone should clean that cart. Someone else."
+   ],
+   "schuetze": [
+    "I do not look down. Down looks at me.",
+    "Just a plate. Just a plank. Just a cart.",
+    "After you. Please. I insist.",
+    "I have fallen in love softer than this.",
+    "Steady hands. Unsteady floor.",
+    "If I drop, tell nobody. They will smell it anyway."
+   ],
+   "eigen": [
+    "Quintus said the view is free. The exit is not.",
+    "For the Ludus. And a long bath.",
+    "Blue feathers stay clean. That is the plan.",
+    "Nero never falls. Nero descends."
+   ],
+   "richter": [
+    "The cart is mine. The contents are a service.",
+    "Each loser raises the price. Supply and demand.",
+    "Both hit, nobody drops, I earn nothing. Shoot worse.",
+    "Five arrows, then I measure. My ruler, my rules.",
+    "Nobody is hurt. Dignity is not covered.",
+    "Rinsing is extra. Looking is free."
+   ],
+   "mist": [
+    "Soft landing.",
+    "Hard smell.",
+    "I meant to do that.",
+    "Is it over? Tell me when it is over.",
+    "Warm. I will give it that.",
+    "Do not help. Do not look. Do not breathe.",
+    "I can taste the judge's fee."
+   ],
+   "karren": [
+    "…blub.",
+    "It is settling.",
+    "Something in there just agreed."
+   ],
+   "fliege": [
+    "That fly has been in the cart. Do not let it land.",
+    "Shoo! Shoo! It knows where it has been."
+   ],
+   "hund": "Refund sneezed. Refund regrets nothing.",
+   "horn": "One blast: shoot. Two blasts: someone fell on the hornblower."
+  },
+  "tipp": {
+   "hund": [
+    "Refund will not go near the carts. Refund is the clever one.",
+    "Good dog. Bad breeze."
+   ],
+   "kraehe": [
+    "The crow has the best seat and no sense of smell."
+   ],
+   "karren": [
+    "The judge's manure cart. The price goes up with every guest.",
+    "Fresh today. Fresher by evening."
+   ],
+   "saeule": [
+    "A wall of straw between the archers. Every arrow ends here.",
+    "Plate, saucer, coin. The targets shrink, the wall does not."
+   ],
+   "tafel": [
+    "The ladder of names. Up is glory. Down is the cart.",
+    "A brown mark means he has landed."
+   ],
+   "turm": [
+    "Hinged planks. Somebody oiled them. Nobody asked for that.",
+    "The rope from each plate runs to the other man's plank."
+   ],
+   "sonst": [
+    "Mud, mostly. Mostly mud.",
+    "Mind your sandals."
+   ]
+  }
+ }
+}

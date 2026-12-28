@@ -46,7 +46,7 @@ function befehl(z,art,w,LEU){if(art!=='dwi')return;if(!z.dwi)z.dwi=neu();var D=z
  var ok=!!z.bau&&(z.bau.gold|0)>=w.preis&&(D.o[key]||Object.keys(D.o).length<MAXORT);
  if(ok&&w.h==='buch')ok=!!BUE()&&BUE().darf(D,w,tag);      // I16b: höchstens drei zugleich, jede Kennung einmal; sonst nichts gebucht und nichts bezahlt
  D.log.push({q:w.q,tag:tag,k:w.k,h:w.h,a:w.a,ziel:w.ziel.art+':'+w.ziel.id,preis:w.preis,ok:ok?1:0});if(D.log.length>MAXLOG)D.log.splice(0,D.log.length-MAXLOG);D.n++;
- if(ok&&w.bt)D.log[D.log.length-1].bt=w.bt;if(!ok)return;z.bau.gold-=w.preis;if(w.bt)z.bau.gold+=w.bt;if(z.bau.zaehler!=null)z.bau.zaehler++;
+ if(ok&&w.bt)D.log[D.log.length-1].bt=w.bt;if(!ok)return;z.bau.gold-=w.preis;if(w.bt&&typeof AT3KASSENBUCH!=="undefined")AT3KASSENBUCH.jetzt(z);/* FI1: Preis und Beute getrennt ins Kassenbuch */if(w.bt)z.bau.gold+=w.bt;if(z.bau.zaehler!=null)z.bau.zaehler++;
  var O=D.o[key]||(D.o[key]=ortNeu());putzen(O,tag);
  w.per.forEach(function(e){if(O.per[e[0]]||Object.keys(O.per).length<MAXPER)O.per[e[0]]=[e[1],e[2]]});
  w.gef.forEach(function(e){if(e[2]>tag)O.gef[e[0]]=[e[1],e[2]]});
