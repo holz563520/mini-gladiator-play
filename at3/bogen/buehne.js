@@ -40,7 +40,9 @@ function drehungen(w,n,m){const A=[];for(let i=0;i<n;i++){const c=leinwand(w,w),
 const E={bereit:null,bild:null,wiese:null,F:null,TX:null,pixel:0};
 const bildLaden=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error(u));i.src=u});
 const holen=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()});
-function laden(){return E.bereit||(E.bereit=Promise.all([bildLaden(MIT('leute/orchard.webp')),holen(MIT('leute/orchard.json')),bildLaden(MIT('leute/wiese.webp')),holen(MIT('../sprache/bogen-orchard-en.json')),schrift()]).then(a=>{E.bild=a[0];E.F=a[1].figuren;E.wiese=a[2];E.TX=a[3];E.pixel=a[0].width*a[0].height}).catch(e=>{E.bereit=null;throw e}))}
+function laden(){return E.bereit||(E.bereit=Promise.all([bildLaden(MIT('leute/orchard.webp')),holen(MIT('leute/orchard.json')),bildLaden(MIT('leute/wiese.webp')),holen(MIT('../sprache/bogen-orchard-en.json')),schrift(),leben()]).then(a=>{E.bild=a[0];E.F=a[1].figuren;E.wiese=a[2];E.TX=a[3];E.pixel=a[0].width*a[0].height}).catch(e=>{E.bereit=null;throw e}))}
+// BS11: Szenen, Marotten und Leute am Rand (leben.js); fehlt die Datei oder steht ?bs11=0, bleibt alles wie in BS8
+let LEBEN=null;const leben=()=>LEBEN||(LEBEN=/[?&]bs11=0(?![0-9])/.test(SUCH)?Promise.resolve():new Promise(ok=>{const s=D.createElement('script');s.src=MIT('leben.js');s.onload=()=>Promise.resolve(root.L4BOGEN.leben&&root.L4BOGEN.leben.bereit).then(ok,ok);s.onerror=()=>{LEBEN=null;ok()};D.head.appendChild(s)}));
 function schrift(){if(!root.FontFace)return null;const L=[['AT3 Tiny','tiny5.woff2'],['AT3 Text','at3-text-vt323.woff']].map(([n,f])=>new FontFace(n,'url('+MIT('../fonts/'+f)+')').load().then(x=>D.fonts.add(x)));return Promise.all(L).catch(()=>{})}
 const T=(k,o)=>{let v=E.TX;for(const q of k.split('.'))v=v&&v[q];if(v==null)return'';if(typeof v==='string'&&o)for(const q in o)v=v.split('{'+q+'}').join(o[q]);return v};
 
@@ -98,7 +100,8 @@ let SCHEIN=null;function schein(){if(SCHEIN)return SCHEIN;const N=48,c=D.createE
 
 // ══════ Eine Bühne im Fenster ══════
 const ARTEN={},OFFEN=new Set;let HAND=false;
-function auf(el,art,vor){const A=ARTEN[art];if(!A)throw Error('Bühne fehlt: '+art);
+function auf(el,art,vor){if(!ARTEN[art])throw Error('Bühne fehlt: '+art);const A=(root.L4BOGEN.leben||(a=>a))(ARTEN[art],art);   // BS11: Leben auf dem Festplatz legt sich um die Bühne (leben.js)
+
  const cv=D.createElement('canvas');cv.className='bo-platz';cv.setAttribute('aria-hidden','true');el.appendChild(cv);const g=cv.getContext('2d',{alpha:false});
  const K={el,cv,g,art,vor:vor||{},t:0,dt:0,W:0,H:0,dpr:1,cam:{x:0,y:0,z:2},ziel:{x:0,y:0,z:2},rand:{o:0,u:0,r:0},stunde:12,grau:0,wackel:0,zu:false,teile:[],blasen:[],laeufe:[],licht:[],mess:{n:0,summe:0,max:0},werk:W,hs,zf,zw,eins,T,figur,tempo:1};
  K.sieh=(x,y,z,hart)=>{K.ziel.x=x;K.ziel.y=y;if(z)K.ziel.z=z;if(hart){if(K.randZiel&&!K.steht)Object.assign(K.rand,K.randZiel);K.steht=1;K.cam.x=x;K.cam.y=y;K.cam.z=K.ziel.z}};
