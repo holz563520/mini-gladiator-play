@@ -34,7 +34,7 @@ function tag(z){var B=z.tb,T=B&&B.t,d=Math.floor(z.tick/TAG);if(AUS||!T)return f
  var f=B.f;if(f.d===d)return false;var gold=0,i,e,s,R=[],F=0,V=0;
  for(i=0;i<T.length;i++)gold+=leeren(T[i]);
  buche(z,gold);f.L.push([f.d,gold+f.h,f.n,f.g]);if(f.L.length>MAXL)f.L.splice(0,f.L.length-MAXL);
- for(i=0;i<T.length;i++){e=T[i];s=e.t<d?fanstufe(e):0;R.push(s?andrang(s,d-1-e.t):0);if(s===1)V+=R[i];else F+=R[i]}
+ for(i=0;i<T.length;i++){e=T[i];s=e.t<d?fanstufe(e):0;R.push(s?(typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'tote.andrang',andrang(s,d-1-e.t)):andrang(s,d-1-e.t)):0);if(s===1)V+=R[i];else F+=R[i]}
  // Deckel: ein paar Plätze am Tag bleiben den Verirrten, sonst käme zu den Namenlosen in einer vollen Halle nie jemand
  var D=DECKEL*1000,fF=Math.min(F,D-Math.min(V,IRR_MIN*1000)),fV=Math.min(V,D-fF),K=[],summe=0,n;
  for(i=0;i<T.length;i++){e=T[i];if(!R[i]){delete e.fh;continue}s=fanstufe(e);if(e.fr==null)e.fr=misch(z.seed,e.nr,1,0)%1000;
@@ -42,7 +42,7 @@ function tag(z){var B=z.tb,T=B&&B.t,d=Math.floor(z.tick/TAG);if(AUS||!T)return f
  if(summe>DECKEL){K.sort(function(a,b){return a[2]-b[2]||a[0].nr-b[0].nr});for(i=0;summe>DECKEL;i=(i+1)%K.length)if(K[i][1]){K[i][1]--;summe--}}      // wer nicht mehr hineinpasst, kommt morgen
  f.d=d;f.h=0;f.n=summe;f.g=0;
  K.forEach(function(k){var e=k[0],n=k[1],s=fanstufe(e),b=ganz(e.b),zahlt=Array.isArray(e.z)&&e.z[0]<2?Math.max(0,Math.min(n,EINMAL_MAX-b)):n;if(!n){delete e.fh;return}
-  e.fr-=n*1000;e.b=b+n;e.fh=[d,n];f.g++;if(zahlt*MUENZE[s])e.sch=ganz(e.sch)+zahlt*MUENZE[s]});
+  e.fr-=n*1000;e.b=b+n;e.fh=[d,n];f.g++;if(zahlt*MUENZE[s])e.sch=ganz(e.sch)+(typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'tote.muenze',zahlt*MUENZE[s]):zahlt*MUENZE[s])});
  return true}
 function schritt(z){return z.tb&&z.tb.t&&z.tb.t.length?tag(z):false}
 var ARTEN={totenSchale:function(w){return !!w&&typeof w==='object'&&typeof w.nr==='number'&&w.nr===Math.floor(w.nr)&&w.nr>=0&&w.nr<1e7}};

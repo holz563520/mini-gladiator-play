@@ -113,7 +113,7 @@ function will(z,b){return !!b.gn||strom(seedVon(z),b.nr,10)()*100<(D.kunden[b.ar
 // Neuer Auftrag an Staffelei s. Rückgabe: 1 angenommen, 0 geht jetzt nicht (später noch einmal), −1 kann sich nichts leisten
 function auftrag(z,s,b,d){var M=z.ml,nr=M.n,t=z.tick,zu=d*TAG+D.offen[1]*STUNDE,lang=t+D.dauer[0]<=zu,g=mann(z,s.pid).g,k=punkte(werte(g).k),r=strom(seedVon(z),nr,20),m,q,ga,kl,sch,h,a;
  if(t+D.dauer[1]>zu)return 0;m=wen(z,b,d,r);if(!m)return 0;q=wunschVon(b,m,r);ga=gueteVon(g,k,r);
- sch=schild(ga.g,m.r,0);kl=lang&&sch<=b.beutel?0:1;if(kl)sch=schild(ga.g,m.r,1);if(sch>b.beutel)return -1;h=handel(z,b,nr,sch,d);var preis=geplatzt(h)?0:h?h.preis:sch;if(preis>b.beutel)return -1;
+ var mr=(typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'maler.schild',m.r):m.r);sch=schild(ga.g,mr,0);kl=(typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'maler.skizze',(lang&&sch<=b.beutel?0:1)):(lang&&sch<=b.beutel?0:1));if(kl)sch=schild(ga.g,mr,1);if(sch>b.beutel)return -1;h=handel(z,b,nr,sch,d);var preis=geplatzt(h)?0:h?h.preis:sch;if(preis>b.beutel)return -1;
  a={bild:{nr:nr,maler:{pid:s.pid,name:txt(g.name,80)||'?',k:werte(g).k},wen:{id:m.id,name:m.name,tot:m.tot,look:m.look},wunsch:q,guete:ga.g,seed:Math.floor(r()*M31),klein:kl,schild:sch,preis:preis,kunde:{ort:b.ort,pid:b.pid,name:txt(b.name,80)},tag:d},
   besuch:b.nr,von:t,bis:t+D.dauer[kl],handel:h};if(q==='with weapon')a.bild.waffe=m.w;if(ga.fall)a.bild.fall=ga.fall;
  if(!MR().warten(z,b.nr,a.bis+D.danach+mix(nr)%STUNDE,preis))return 0;      // seine Heimreise lässt sich gerade nicht verschieben

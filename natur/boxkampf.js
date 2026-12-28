@@ -8,6 +8,7 @@
 // FS43 (natur/boxszenen.js, ohne ?fs=1, aus mit ?fs43=0): Einmarsch, Ringrichter, Ecken, Seile, Anzählen und Armheben hängen an den mit FS43 beschrifteten Stellen; ohne die Datei läuft alles wie in FS42. AT3BOXKAMPF.stand() (Uhr, Ablauf, Männer), ablauf(...).ev, VOR (Sekunden vor dem Gong). Notausschalter ?fs42=0, ?fs41=0 oder ?fs=0: derselbe Kampf mit dem Bild aus 1.0 (box-art.js). Zahlen sind Vorschläge (Regel 11). Prüfen: tools/fs-boxkampf.cjs, tests/fs42.cjs.
 // FS44, freiwillige Felder am Auftrag (nur Bild): sprache:'de' (Knöpfe und Zurufe deutsch, natur/boxkampf-de.json, fürs Menü BOXKÄMPFE in 1.0) · direkt:1 (keine Tafel, das Ergebnis geht gleich zurück, 1.0 hat seine eigene) · kurz:1 (ohne Einmarsch, los kurz vor dem Gong) ·
 //   ton:false · ownSaat, gegnerSaat (fehlende Boxwerte eines Manns immer gleich ergänzen). box-art.js (Bild aus 1.0) lädt nur noch, wenn ein Notausschalter es verlangt.
+// FS53 (Nacharbeit, aus mit ?fs53=0): Ein Schlag daneben geht knapp am Gesicht vorbei (er zuckt zurück) oder, wenn der andere selbst gerade schlägt, über dessen Schulter; danach reißt es den Schläger nach vorn (box-daneben). Einen abgebrochenen Schlag sieht man als Finte: Schulter und Faust zucken vor und gehen wieder zurück (box-finte, s.fin = Beginn). Ausholen, Schwung und Treffer am Kämpfer bleiben dieselben.
 (function(G){'use strict';
 var D=G.document,A={},X=null,SZ=null/* FS43 */,TX={},DT=1/60,MASSSTAB=.54/* Engine-Punkt in Feldpunkten */,VOR=1.5,NACH=3.4;
 function kl(x,a,b){return x<a?a:x>b?b:x}
@@ -16,6 +17,8 @@ function kopie(o){return JSON.parse(JSON.stringify(o))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fuell(s,o){return String(s||'').replace(/\{(\w+)\}/g,function(a,k){return o[k]!=null?o[k]:a})}
 function aus(n){var q=G.location&&G.location.search||'';try{if(G.parent!==G)q+='&'+G.parent.location.search.slice(1)}catch(e){}return new RegExp('[?&]'+n+'=0(?![0-9])').test(q)}
+
+A.fs53=!aus('fs53');
 
 // ══════ Den Kampf vorausrechnen ══════ Reine Rechnung ohne Browser (tests/fs42.cjs). Dieselben Schritte wie BX.simulate, dazwischen wird nur gelesen
 // → {f, n, x:[Orte], z:[je Schritt [Kraft, Ausdauer, Taumeln, Jubel]], schlaege, ev, ende}
@@ -34,9 +37,17 @@ A.ablauf=function(BX,gA,gB,seed){var f=BX.createFight(gA,gB,seed),x=[[f.b[0].x],
   s.teil=s.aus==='hit'?s.kopf?'head':s.kind==='uppercut'?'belly':'chest':s.aus==='block'&&wurf(seed%9973,k+.5)<.22?'chest':'head'});
  // Schlagen beide zugleich, nimmt jeder, der die hintere Faust nähme, im Bild die vordere: Eine hintere läge hinter dem eigenen Körper und zugleich vor dem Arm des anderen (Regel 3 gegen Regel 4, wie kreuzt in FS6)
  var bisT=function(s){return s.t!=null?s.t:s.ab};S.forEach(function(s){s.faust=s.hand==='lead'||S.some(function(q){return q.wer!==s.wer&&q.von<bisT(s)+.02&&bisT(q)>s.von})?'r':'l'});
+ if(A.fs53)planeRest(S,ev,bisT);/* FS53 */
  // Orte weich: Die Engine rückt in Stufen, Füße können das nicht. Glockenkurve über ein Zehntel, der Abstand bleibt derselbe
  var W=[];for(i=-7;i<=7;i++)W.push(Math.exp(-i*i/18));x=x.map(function(L){return L.map(function(_,j){var a=0,b=0;for(var k=-7;k<=7;k++){var q=L[kl(j+k,0,L.length-1)];a+=q*W[k+7];b+=W[k+7]}return a/b})});
  return{f:f,n:n,x:x,z:z,schlaege:S,ev:ev,ende:n*DT,ko:(ev.filter(function(e){return e.type==='down'})[0]||{}).t}};
+
+// FS53: Wann beginnt die Finte (fin), und wie lange darf es ihn nach einem Schlag ins Leere nach vorn reißen (nach)? Beides endet, bevor ihn die Engine wieder braucht
+var FINTE=.46,NACHSCHWUNG=.5;
+function planeRest(S,ev,bisT){S.forEach(function(s){if(s.t==null){var a=s.ab-FINTE;S.forEach(function(q){if(q!==s&&q.wer===s.wer&&bisT(q)<=s.ab)a=Math.max(a,bisT(q)+.12)});ev.forEach(function(e){if(e.type==='hit'&&e.who!==s.wer&&e.t<s.ab-.03)a=Math.max(a,e.t+.2)});s.fin=Math.min(a,s.t0)}
+ else if(s.aus!=='hit'&&s.aus!=='block'){var n=s.t+NACHSCHWUNG;S.forEach(function(q){if(q!==s&&q.wer===s.wer&&bisT(q)>s.t)n=Math.min(n,q.t==null?q.fin||q.von:q.von)});s.nach=n-s.t;
+  // Hat der andere gerade keine Zeit zurückzuzucken? Dann geht die Faust über seine Schulter
+  s.eng=S.some(function(q){return q.wer!==s.wer&&q.von<s.t+.06&&bisT(q)>s.t-.14})||ev.some(function(e){return e.type==='hit'&&e.who===s.wer&&e.t<s.t&&e.t>s.t-.45})}})}
 
 // ══════ Wo stehen sie im Feld? ══════ Im Kampf der Engine gibt es nur eine Linie. Im Bild wandert sie langsam durch den Ring, wer weiter hinten steht, bleibt es (sonst wechselten dauernd die Ebenen). T.seil (FS43): schwere Treffer landen in den Seilen
 A.ort=function(T,seed,i,t){var u=kl(t,0,T.ko!=null?T.ko+.25:T.ende),j=kl(u/DT,0,T.n),k=Math.floor(j),q=j-k,von=function(L){return L[k]+(L[Math.min(T.n,k+1)]-L[k])*q},x=von(T.x[i]),y=von(T.x[1-i]),s=wurf(seed%9973,3)<.5?-1:1,p=wurf(seed%9973,4)*6.283,w=s*(.15+.09*Math.sin(u*.41+p)),g=Math.min(1,u/3),dx=(34*Math.sin(u*.23+p)-34*Math.sin(p))*g;
@@ -86,7 +97,29 @@ function schlagen(a,g,i,t,dt){var L=X.L[i],s=L[X.nr[i]],R=R112(),C=G.MG.combatRe
   if(s.aus==='block')N.abwehr.plane(g,a,s.teil,s.art,bis);
   else if(s.aus!=='hit'){var h=N.kern.stelle(g,'head');
    if(s.aus==='dodge'){var y=wurf(X.seed%9973,s.nr+.25),wie=s.wie==='duck'?s.art==='thrust'||y<.45?'ducken':'rollen':s.art==='spin'||y<.6?'lehnen':'ducken';N.abwehr.kurz(g,null,'head',s.art,bis,wie)}
-   if(h){/* vorbei: dorthin, wo der Kopf eben noch war, höchstens so weit der Arm reicht; ohne Ausweichen knapp darüber */var r=(a.g.height||180)/180*1.14,vor=Math.sign(g.x-a.x)||1,x=h.x+(s.aus==='dodge'?vor*3:0),weit=Math.abs(x-a.x),max=44*r;if(s.aus==='evade'&&weit>max)x=a.x+vor*max;X.ziel.set(a,{x:x,y:h.y-(s.aus==='miss'?14*r:s.aus==='dodge'?1:0),dick:-1})}}}}
+   if(h&&A.fs53&&s.aus==='miss')X.ziel.set(a,daneben(a,g,s,h,bis));/* FS53 */else if(h){/* vorbei: dorthin, wo der Kopf eben noch war, höchstens so weit der Arm reicht; ohne Ausweichen knapp darüber */var r=(a.g.height||180)/180*1.14,vor=Math.sign(g.x-a.x)||1,x=h.x+(s.aus==='dodge'?vor*3:0),weit=Math.abs(x-a.x),max=44*r;if(s.aus==='evade'&&weit>max)x=a.x+vor*max;X.ziel.set(a,{x:x,y:h.y-(s.aus==='miss'?14*r:s.aus==='dodge'?1:0),dick:-1})}}}}
+// FS53: wohin geht die Faust, die nicht trifft? Nie über den Kopf, das sah nach Winken aus
+function daneben(a,g,s,h,bis){var r=(a.g.height||180)/180*1.14,vor=Math.sign(g.x-a.x)||1,N=G.MG.natur;
+ if(!s.eng&&!(g.stagger>0)&&!g.down){/* er zuckt zurück, die Faust bleibt eine Handbreit vor dem Gesicht stehen */N.abwehr.kurz(g,null,'head',s.art,bis,'lehnen');return{x:h.x+vor*r,y:h.y+(s.art==='spin'?1:3)*r,dick:-1}}
+ /* über die Schulter, neben dem Hals vorbei: hängt am Kopf des anderen, weil der sich selbst bewegt */s.schulter=1;return{x:h.x+vor*19*r,y:h.y+7*r,dick:-1,an:g,dx:vor*19*r,dy:7*r}}
+function zuege(){var K=G.MG.natur.kern,F=G.MG.natur.faust,P0={t:3,l:3,n:.005,x:0,r:[9,0,0],f:[-9,0,.06],m:[25,-53],o:[18,-61],k:[0,0,.4],s:0},P=function(o){return Object.assign({},P0,o)},GEDAECHTNIS={};
+ // [Anteil der Zeit, Haltung]: m = die Faust, um die es geht. Finte: laden, vorzucken und aufstampfen, stehen, zurück ans Kinn
+ var B={finte:[[0,P({})],[.3,P({t:6.5,l:-1,n:-.02,x:-1.5,m:[13,-51],o:[19,-61],r:[12,-2.4,-.18],f:[-11,0,.05],k:[.03,-.6,.8],s:-4})],[.56,P({t:7,l:9.5,n:.05,x:5,m:[36,-59],o:[15,-60],r:[17,0,0],f:[-11,0,.45],k:[-.06,1.6,1],s:4})],[.68,P({t:7,l:9,n:.045,x:4.6,m:[35,-59],o:[15,-60],r:[17,0,0],f:[-11,0,.42],k:[-.06,1.4,1],s:4})],[1,P({t:5,l:-1,n:-.03,x:-1.5,m:[15,-57],o:[15,-62],r:[14,0,0],f:[-11,0,.05],k:[.03,-.8,1]})]],
+  thrust:[[0,P({t:3.2,l:11,n:.07,x:6,m:[44,-62],o:[13,-57],r:[17,0,0],f:[-12,0,.66],k:[-.04,-.6,.6]})],[.2,P({t:5.5,l:15,n:.14,x:9,m:[42,-51],o:[1,-52],r:[18,0,0],f:[-8,-2,.75],k:[.05,1.6,1.3]})],[.48,P({t:8,l:14,n:.14,x:10,m:[26,-43],o:[-7,-53],r:[18,0,0],f:[1,-3.5,.35],k:[.08,2,2]})],[.76,P({t:6,l:8,n:.06,x:6,m:[20,-49],o:[8,-57],r:[15,0,0],f:[-3,0,.1],k:[.03,.8,1]})],[1,P({})]],
+  spin:[[0,P({t:1.5,l:8,n:.03,x:5,m:[31,-63],o:[13,-56],r:[14,0,0],f:[-10,0,.7],k:[-.08,-1,-.2]})],[.24,P({t:0,l:4,n:-.03,x:5,m:[23,-64],o:[3,-49],r:[13,0,.15],f:[-8,0,.75],k:[-.12,-1.2,-.4]})],[.56,P({t:6,l:8,n:.05,x:6,m:[18,-52],o:[2,-53],r:[15,0,0],f:[-4,-2,.3],k:[.05,1,1.4]})],[1,P({})]]};
+ // stark = wie viel davon übrig bleibt, wenn die Zeit knapp ist. Der Anfang (die Faust ist gerade dort) bleibt
+ function kurve(n,u,stark,l){stark=Math.round(kl(stark,.4,1.1)*10)/10;var k=n+stark+'|'+l,q=GEDAECHTNIS[k];if(!q){var D=Object.assign({},P0,F.deckung(l),{s:0});q=GEDAECHTNIS[k]=B[n].map(function(b,i){return[b[0]*1000,i===B[n].length-1&&n!=='finte'?D:!i?n==='finte'?D:b[1]:K.mische(D,b[1],stark)]})}return K.kurve(q,u*1000)}
+ function meiner(z){if(!X||G.MG.s.battle!==X.b||z.w.id!=='fist')return-1;return z.a===X.b.actors[0]?0:z.a===X.b.actors[1]?1:-1}
+ function stufe(z){return z.koennen?z.koennen.eigen:6}
+ K.zug('box-finte',{rang:23,weich:.07,lauf:true,ellbogen:true,ziel:false,
+  gilt:function(z){var i=meiner(z),s=i>=0&&X.L[i][X.nr[i]];if(!s||s.t!=null||s.fin==null||X.t<s.fin||X.t>=s.ab||s.ab-s.fin<.1)return false;return{key:'f'+s.nr,links:s.faust==='l'}},
+  haltung:function(z){var i=meiner(z),s=X.L[i][X.nr[i]],w=s.ab-s.fin;return F.fussfrei(kurve('finte',(X.t-s.fin)/w,w/.36,stufe(z)),z.abstand)}});
+ K.zug('box-daneben',{rang:22,weich:.06,lauf:true,ellbogen:true,daneben:function(){return true},
+  gilt:function(z){var i=meiner(z),s=i>=0&&X.L[i][X.nr[i]-1];if(!s||!(s.nach>=.16)||!B[s.art]||X.t>=s.t+s.nach||a53(z.a))return false;return{key:'d'+s.nr,links:s.faust==='l'}},
+  haltung:function(z){var i=meiner(z),s=X.L[i][X.nr[i]-1],l=stufe(z);return F.fussfrei(kurve(s.art,(X.t-s.t)/s.nach,(1.15-.045*l)*kl(s.nach/.36,.5,1),l),z.abstand)}});
+ // Schlägt er selbst, kann er nicht weg, aber der Kopf geht zur Seite: gerufen aus kern.js über jeder eigenen Faust (FS8)
+ var z8=K.zucken;K.zucken=function(z,p,id){p=z8?z8(z,p,id):p;var i=meiner(z);if(i<0||!p||!p.k)return p;var L=X.L[1-i];for(var j=Math.max(0,X.nr[1-i]-1);j<=X.nr[1-i];j++){var s=L[j];if(!s||!s.schulter)continue;var v=X.t-s.t,e=v<-.13||v>.24?0:v<0?Math.sin((v+.13)/.13*Math.PI/2):Math.cos(v/.24*Math.PI/2);if(e>0){p=Object.assign({},p);p.k=[p.k[0]-.3*e,p.k[1]-5.5*e,p.k[2]+.5*e];p.l=(p.l||0)-2.5*e}}return p};
+ function a53(a){return a.stagger>0||a.down}}
 function ereignis(e){var M=G.MG,b=X.b,a=b.actors[e.who],W=T1();
  if(e.type==='backstep'&&!a.down&&M.natur.abwehr)M.natur.abwehr.kurz(a,null,'head','thrust',.09,'rueck');
  else if(e.type==='hit'){var g=b.actors[1-e.who];if(e.power>7||e.crit){M.crowdEvent('hit',{team:e.who});if(M.s.options.shake)M.shake=Math.min(2.2,e.power*.18)}if(e.crit)tropfen(g,5,'#8f2f26',70)}
@@ -145,7 +178,7 @@ function anschluss(){var M=G.MG,N=M.natur,b=X.b,mein=function(){return X&&M.s.ba
  M.battleOverlay=function(c){var r=o0&&o0.apply(this,arguments);if(mein()){X.unten=0;spritzer(c,0);if(SZ)SZ.oben(c)}return r};
  // Welche Hand schlägt, sagt die Engine. Zwei hintere Fäuste zugleich gehen nicht (FS6)
  var F=N.faust,g0=F.gesund;F.gesund=function(z,hand){var h=X&&X.hand.get(z.a);if(h){hand=h;if(h==='l'&&F.kreuzt(z))hand='r'}return g0?g0(z,hand):hand};
- var z0=N.abwehr.ziel;N.abwehr.ziel=function(v,a,s,g){var q=X&&X.ziel.get(a);return q?{x:q.x,y:q.y,dick:q.dick}:z0(v,a,s,g)};
+ var z0=N.abwehr.ziel;N.abwehr.ziel=function(v,a,s,g){var q=X&&X.ziel.get(a);if(q&&q.an){var h=N.kern.stelle(q.an,'head');if(h){q.x=h.x+q.dx;q.y=h.y+q.dy}}/* FS53 */return q?{x:q.x,y:q.y,dick:q.dick}:z0(v,a,s,g)};if(A.fs53)zuege();/* FS53 */
  N.kern.ohne('faust-klammern')/* die Engine kennt kein Klammern. Hugging is extra */}
 
 function lade(src,K){return K.hole(src)}

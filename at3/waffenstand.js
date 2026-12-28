@@ -119,7 +119,7 @@ function geschmack(wv,k,z){var W=WAF(),F=FEI(),U=k.art==='fan'&&z?SOU():null,L=[
   if(k.art==='bauer')ok=s.kind==='weapon'&&!!BAUER[s.def];else if(k.art==='soeldner')ok=s.kind==='weapon'&&!!KLINGE[s.def];else if(k.art==='ehemann')ok=s.kind==='weapon'&&s.def==='dagger';
   else if(k.art==='witwe')ok=!!(s.story&&(s.story.owners||[]).some(function(o){return o&&o.dead}));else if(k.art==='schule')ok=s.kind==='shield'||(s.kind==='armor'&&s.def==='helm');
   else if(k.art==='sammler')ok=stufe(s)>=2;else if(k.art==='lump')ok=stufe(s)<1&&kills(s)<(WAF()&&WAF().STUFE1||5)&&s.src!=='boss';else if(k.art==='fan')ok=!!U&&U.getragen(s,k.fav);
-  if(ok)L.push({i:i,p:p,w:W.wert(s),v:U?U.fanPreis(z,s,F?p.preis:zahl(s,k.pct,true),k):F&&!k.lump?p.preis:zahl(s,k.pct,!k.lump)})});
+  if(ok)L.push({i:i,p:p,w:W.wert(s),v:(typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'stand.schild',(U?U.fanPreis(z,s,F?p.preis:zahl(s,k.pct,true),k):F&&!k.lump?p.preis:zahl(s,k.pct,!k.lump))):(U?U.fanPreis(z,s,F?p.preis:zahl(s,k.pct,true),k):F&&!k.lump?p.preis:zahl(s,k.pct,!k.lump)))})});      // FI7: die eine Zeile (Dearer, Cheaper)
  function id(a,b){return a.p.s.id<b.p.s.id?-1:a.p.s.id>b.p.s.id?1:0}
  if(k.art==='bauer'||k.art==='schule')L.sort(function(a,b){return a.v-b.v||id(a,b)});      // das Billigste
  else if(k.art==='lump')L.sort(function(a,b){return a.w-b.w||id(a,b)});      // das Schlechteste

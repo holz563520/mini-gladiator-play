@@ -6,6 +6,7 @@
 // Ringrichter und Betreuer sind Arena-Figuren (AN.build) als Kämpfer 3 bis 5 in b.actors, mit a.fs43 = 'richter'|'blau'|'rot'. Kleidung über figureDecor auf der Ebene ihres Körperteils. Betreuer haben a.ringAussen.
 // Drunter und drüber: Der Ringrichter hält im Kampf Abstand in der Tiefe und steht immer dahinter, so bleibt die Folge der Boxer unberührt. Beim Armheben entscheidet die Tiefe im Feld (ebenen.js), er steht 3 Punkte davor.
 // Prüfen und ansehen: tools/fs-boxszenen.cjs, tests/fs43.cjs. Texte: at3/sprache/boxszenen-en.json. Zahlen sind Vorschläge (Regel 11).
+// FS53 (Nacharbeit, aus mit ?fs53=0): Für die Seile werden die Treffer gewählt, nach denen die Engine am längsten Zeit lässt. Kommt gleich die nächste Faust, bleibt er mit den Armen im Seil hängen und bekommt sie dort (r.tief = bis dahin liegt er weit zurück). Beim Anstarren steht der Ringrichter neben den beiden statt dahinter und geht erst zum Trennen dazwischen.
 (()=>{
 const M=window.MG,N=M&&M.natur;if(!N||!N.kern||!N.ring||N.boxszenen)return;
 const PI=Math.PI,VOR=6.6,CX=1040,CY=784,kl=(x,a,b)=>x<a?a:x>b?b:x,sanft=u=>{u=kl(u,0,1);return u*u*(3-2*u)},auf=(v,a,d)=>sanft((v-a)/d),zw=(v,a,b,d=.2)=>auf(v,a,d)*(1-auf(v,b-d,d)),mix=(a,b,u)=>Array.isArray(a)?a.map((x,i)=>x+(b[i]-x)*u):a+(b-a)*u;
@@ -20,9 +21,15 @@ function lies(T,seed){const r=T.f.result,ko=T.ko,E={};if(ko!=null){E.verl=1-r.wi
  else{E.sieg=r.winner;E.verl=r.winner<0?-1:1-r.winner;E.aus=T.ende;E.hoch=T.ende+2.1}
  E.jubel=E.hoch+1.9;E.tafel=E.jubel+1.1;return E}
 // Welche schweren Treffer enden in den Seilen? Nur wo die Engine ihn lange taumeln lässt. Der Getroffene fliegt vom Schläger weg, also immer auf seine eigene Seite
-function seile(T){const L=[];for(const e of T.ev){if(e.type!=='hit'||e.ko||L.length>=3)continue;const q=T.z[Math.min(T.n-1,Math.floor((e.t+.05)*60))],wer=1-e.who;if(!(q[wer*3+2]>.4)||e.t<3.4||e.t>T.ende-2||T.ko!=null&&e.t>T.ko-3.4||L.length&&e.t<L[L.length-1].t+5.6)continue;{// Trifft ihn der nächste Schlag schon in den Seilen? Dann muss er rechtzeitig wieder stehen, sonst käme die Faust nicht an (Regel 2)
+const neu=()=>!window.AT3BOXKAMPF||window.AT3BOXKAMPF.fs53!==false;/* FS53 */
+function seile53(T){const L=[],Q=T.schlaege;for(const e of T.ev){if(e.type!=='hit'||e.ko||e.t<3.4||e.t>T.ende-2||T.ko!=null&&e.t>T.ko-3.4)continue;const q=T.z[Math.min(T.n-1,Math.floor((e.t+.05)*60))],wer=1-e.who;if(!(q[wer*3+2]>.4))continue;let tief=9,D=1.5;
+  for(const s of Q){if(s.wer===wer){const v=s.t==null?s.fin??s.von:s.von;if(v>e.t)D=Math.min(D,v-e.t-.02)}else if(s.t>e.t+.02){if(s.aus==='hit')tief=Math.min(tief,s.t-e.t-.1);else if(s.aus==='block'||s.aus==='dodge')D=Math.min(D,s.t-e.t-.12)}}
+  if(D>=.6&&Math.min(tief,D)>=.26)L.push({t:e.t,wer,D,tief:Math.min(tief,D)})}
+ // höchstens drei, weit genug auseinander, zusammen möglichst lange zu sehen
+ let best=[],wert=0;const such=(i,W,w)=>{if(w>wert){wert=w;best=W}if(W.length<3)for(let j=i;j<L.length;j++){const v=W[W.length-1];if(!v||L[j].t-v.t>=5.6+Math.max(0,v.D-1.05))such(j+1,W.concat(L[j]),w+L[j].D)}};such(0,[],0);return best}
+function seile(T){if(neu())return seile53(T);const L=[];for(const e of T.ev){if(e.type!=='hit'||e.ko||L.length>=3)continue;const q=T.z[Math.min(T.n-1,Math.floor((e.t+.05)*60))],wer=1-e.who;if(!(q[wer*3+2]>.4)||e.t<3.4||e.t>T.ende-2||T.ko!=null&&e.t>T.ko-3.4||L.length&&e.t<L[L.length-1].t+5.6)continue;{// Trifft ihn der nächste Schlag schon in den Seilen? Dann muss er rechtzeitig wieder stehen, sonst käme die Faust nicht an (Regel 2)
   const n=T.schlaege.reduce((m,s)=>s.wer===e.who&&s.t>e.t+.02&&s.aus!=='evade'&&s.aus!=='miss'?Math.min(m,s.t):m,1e9),D=Math.min(1.08,n-e.t-.1);if(D<.5)continue;L.push({t:e.t,wer,D})}}return L}
-const zug=(r,u)=>u<r.t?sanft((u-r.t+3.2)/3.2):1-sanft((u-r.t-1.05)/3.1);
+const zug=(r,u)=>u<r.t?sanft((u-r.t+3.2)/3.2):1-sanft((u-r.t-Math.max(1.05,r.D))/3.1);
 // Gerufen aus AT3BOXKAMPF.ort: neue Mitte dx. xi = Lage des Getroffenen neben der Mitte, y = seine Tiefe
 function seil(L,u,dx,xi,y){for(const r of L){const e=zug(r,u);if(!(e>0))continue;const s=r.wer?1:-1,luft=10+15*(1-sanft((u-r.t)/.22));dx+=(s*(rand(y(r.wer))-luft)-xi(r.wer)-dx)*e}return dx}
 
@@ -30,7 +37,7 @@ function seil(L,u,dx,xi,y){for(const r of L){const e=zug(r,u);if(!(e>0))continue
 const WER={richter:{h:176,w:74,haut:['#c99a72','#8f6547'],haar:'#b9b3a4',stil:1,bart:2,cloth:'#d9cdb0'},blau:{h:168,w:96,haut:['#d3a27a','#98694a'],haar:'#4a3526',stil:0,bart:1,cloth:'#6d5338'},rot:{h:172,w:88,haut:['#b98560','#7d553a'],haar:'#7a756b',stil:0,bart:2,cloth:'#5f4a35'}};
 function leute(b,seed){const r0=M.s.rng,L=[];M.s.rng=(seed^0x43f5)>>>0||1;try{for(const k of['richter','blau','rot']){const w=WER[k],g=M.makeGladiator(0,true);g.sex='male';g.height=w.h;g.weight=w.w;g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};g.equipment={weapon:null,secondary:null,shield:null,armor:{}};g.scars=[];Object.assign(g.appearance,{skin:w.haut[0],shade:w.haut[1],hair:w.haar,style:w.stil,beard:w.bart,cloth:w.cloth});g.stats.morale=50;
    const a=window.AN.build({title:'Box',blue:[{kind:'human',key:'x'+k,row:'front',g}],red:[]}).actors[0];a.id='fs43-'+k;a.team=2;a.fs43=k;a.warCry=0;a.state='guard';a.wind=a.swing=0;a.pendingStrike=null;a.a=k==='rot'?PI:0;a.moveSpeed=0;if(k!=='richter')a.ringAussen=true;L.push(a)}}finally{M.s.rng=r0}
- [L[0].x,L[0].y]=[CX,706];[L[1].x,L[1].y]=[826,688];[L[2].x,L[2].y]=[1262,851];b.actors.push(...L);return L}
+ [L[0].x,L[0].y]=[neu()?CX+(wurf(seed%9973,5)<.5?-1:1)*66/* FS53 */:CX,706];[L[1].x,L[1].y]=[826,688];[L[2].x,L[2].y]=[1262,851];b.actors.push(...L);return L}
 
 // ══════ Wege ══════ jeder merkt sich, wie weit er gegangen ist, daraus kommt der Gang
 const neuS=a=>({a,px:a.x,py:a.y,lauf:0,tempo:0,vx:0,vy:0});
@@ -48,6 +55,7 @@ let WEG=null;
 function ort(i,t,o){const s=i?1:-1;if(t<0){if(!WEG){const h=[Math.abs(Z.o0[0].x-CX),Math.abs(Z.o0[1].x-CX)];WEG=h.map((h,j)=>{const D=24,m=Z.mitte,q=j?1:-1;return[[EIN.gasse,{x:238,t:798}],[EIN.seil,{x:199,t:798}],[EIN.drin,{x:160,t:797}],[EIN.mitte,{x:q*(m[0]-CX)+D,t:m[1]+q*1.5}],[EIN.weg,{x:q*(m[0]-CX)+D,t:m[1]+q*1.5}],[EIN.platz,{x:q*(Z.o0[j].x-CX),t:Z.o0[j].y}],[0,{x:q*(Z.o0[j].x-CX),t:Z.o0[j].y}]].map(([a,b])=>[a*1000,b])})}const w=N.kern.kurve(WEG[i],t*1000);return{x:CX+s*w.x,y:w.t}}
  const E=Z.E,T=X.T;if(T.ko!=null){const k=t-T.ko;if(i!==E.sieg||k<1)return o;if(!Z.zu){/* der Sieger geht rückwärts in den freien Ring */const r=i?1:-1,v=X.b.actors[E.verl],x=kl(v.x+r*108,CX-136,CX+136),eng=Math.abs(x-v.x)<104||Math.abs(x+r*HEB-CX)>150;/* reicht der Platz daneben nicht für ihn, den Liegenden und den Ringrichter, geht er schräg nach hinten weg: keiner steht in ihm (Regel 5) */Z.zu={x,y:kl(eng?v.y-37:o.y-6,700,846)}}const u=sanft((k-1)/1.3);return{x:o.x+(Z.zu.x-o.x)*u,y:o.y+(Z.zu.y-o.y)*u}}
  const p=t-T.ende;if(p<.45)return o;if(!Z.reihe){const a=A.ort2(0),b=A.ort2(1),m=kl((a.x+b.x)/2,CX-95,CX+95),y=(a.y+b.y)/2;Z.reihe={m,y}}/* links und rechts neben den Ringrichter, erst mit Abstand, dann heran */const u=sanft((p-.45)/.75),ab=AB+3-(AB+3-(i===E.verl?51:HEB))*sanft((p-1.55)/.45);/* der Verlierer hält Abstand */return{x:o.x+(Z.reihe.m+s*ab-o.x)*u,y:o.y+(Z.reihe.y-o.y)*u}}
+const NEBEN=66;/* FS53 */
 const HEB=33,AB=57;                                  // Abstand Boxer zum Ringrichter beim Armheben
 const A={ort2:i=>X.ort(i,X.t)};
 
@@ -62,8 +70,8 @@ function schritt(dt){const b=X.b,T=X.T,t=X.t,E=Z.E,[a0,a1]=b.actors,R=Z.R,ref=R.
   else if(Z.auf===1){Z.auf=2;v.riseHold=0;v.fallTimer=0;v.fallSide=1;v.kneeTimer=.1;M.fallFx.onDown(v);v.kneeTimer=0;v.down=true;v.state='down';if(M.s.options.shake)M.shake=1.2}}
  // Ringrichter
  const mx=(a0.x+a1.x)/2,yo=Math.min(a0.y,a1.y);let zx,zy,tempo=92,sieht=null;R.tut='folgt';
- if(t<EIN.weg-.35){zx=mx;zy=yo-49;if(t<EIN.mitte-.6){zx=CX;zy=706}R.tut=t<EIN.mitte?'wartet':'mahnt';sieht=a1}
- else if(t<EIN.platz){zx=mx;zy=yo-49;R.tut='trennt';sieht=a1}
+ if(t<EIN.weg-.35){zx=mx;zy=yo-49;if(neu()){/* FS53: neben den beiden, frei zu sehen */if(!R.seite)R.seite=wurf(Z.s,5)<.5?-1:1;zx=mx+R.seite*NEBEN;zy=yo-24}if(t<EIN.mitte-.6){zx=neu()?CX+R.seite*NEBEN:CX;zy=706}R.tut=t<EIN.mitte?'wartet':'mahnt';sieht=neu()?{x:mx}:a1}
+ else if(t<EIN.platz){zx=mx;zy=yo-49;R.tut='trennt';sieht=a1;if(neu())tempo=190/* FS53: er kommt von der Seite */}
  else if(t<=(T.ko!=null?T.ko:T.ende)){if(t<.25){R.tut='frei';sieht=a1}
   // hinter beiden, zur Mitte des Rings hin versetzt; gewechselt wird erst, wenn es sich lohnt
   const m=mx-CX;if(!R.seite)R.seite=wurf(Z.s,5)<.5?-1:1;if(m*R.seite>34)R.seite=-R.seite;zx=mx+R.seite*62;zy=yo-52;tempo=78;sieht={x:mx}}
@@ -106,6 +114,10 @@ function gang(S,P,hoch=1){const L=16,p=S.lauf/(2*L),rueck=S.tempo>4&&(S.vor0||1)
 const schwing=(P,g=5)=>{const w=P.pendel||0;P.m=[P.m[0]-g*w,P.m[1]];P.o=[P.o[0]+g*w,P.o[1]];return P};
 const sicher=z=>kl((z.mut-50)/35,-1,1),stufe=z=>z.koennen?z.koennen.eigen:5;
 
+// FS53: h = Arme im Seil, d = liegt weit zurück. Schnell hinein, deutlich halten, spät heraus. Bekommt er dort die nächste Faust, richtet er sich vorher halb auf, die Arme bleiben eingehängt, der Kopf schlägt zurück
+function haengt(z){const r=z.r,v=z.t-r.t,h=sanft((v-.04)/.13)*(1-sanft((v-r.D+.24)/.24)),d=h*(1-sanft((v-r.tief+.2)/.2)),ve=(stufe(z)-1)/9,at=Math.sin(v*9),q=h-d,P=stand(z,{t:3+2.2*d+3.4*q,l:2-4*d-1.5*q,n:-.4*d-.09*q,x:-1.5*h,r:[12,0,0],f:[-7,0,.05]});
+ P.k=[-.3*d+(.2-.15*ve)*q,-1.5*d+.8*q,1.2*d+(1.8+.5*at)*q];P.m=mix(mix([19,-52],[-15,-46],h),[-13,-45],q);P.o=mix(mix([13,-50],[-27,-47],h),[-24,-46],q);P.e={r:1-2*h};P.r[1]=-3.5*h*Math.sin(PI*kl(v/.45,0,1));
+ const T=z.treffer;if(T&&!T.geblockt&&T.seit<.4&&T.seit<v-.12){const e=(T.seit<.04?T.seit/.04:1-sanft((T.seit-.04)/.34))*h;if(T.stelle==='head'||T.stelle==='neck'){P.k[0]-=.42*e;P.k[1]-=3*e;P.l-=3*e;P.n-=.06*e}else{P.l+=5*e;P.t+=2.5*e;P.k[0]+=.2*e;P.k[2]+=2*e}}return P}
 const BOXER={
  // Durch die Gasse: der Sichere grüßt die Menge, der Ängstliche sieht sich um
  gasse(z){const P=gang(z.S,stand(z,{l:3})),c=sicher(z);if(c>.1)P.m=[17,-72+2*Math.sin(Z.uhr*9)];else if(c<-.1){P.l+=2;P.k=[.16,1,2.5];P.um=.4*zw(z.t,-6.4,-5.9)}return c>.1?P:schwing(P)},
@@ -119,7 +131,7 @@ const BOXER={
   const f=zw(v,.3,1.5,.2);P.m[1]-=1.5*Math.sin(v*19)*f*.4;P.o[1]+=1.5*Math.sin(v*17)*f*.4;return P},
  weg(z){const u=auf(z.t,EIN.weg,.7);return gang(z.S,stand(z,{l:3-1.5*(1-u),t:2.5,m:mix([14,-38],[20,-55],u),o:mix([-10,-37],[14,-52],u),vorn:u>.75}),.7)},
  // In den Seilen: er fliegt rückwärts hinein, die Arme rutschen über das obere Seil, das Seil gibt nach und wirft ihn zurück
- seile(z){const v=z.t-z.r.t,h=sanft((v-.05)/.2)*(1-sanft((v-z.r.D+.38)/.27)),ab=zw(v,z.r.D-.3,z.r.D+.04,.15),nach=Math.sin(kl((v-.24)/(z.r.D-.68>.2?z.r.D-.68:.2),0,1)*PI)*(z.r.D>.8?1:0),ve=(stufe(z)-1)/9,P=stand(z,{t:3+1.5*h+1.5*nach*(1-ve*.6),l:2-4*h+3*ab,n:-.4*h-.05*nach+.1*ab,x:-1.5*h,r:[12,0,0],f:[-7,0,.05]});P.k=[(-.3+.38*nach*(1-ve))*h+.1*ab,-1.5*h,1.2*h+2*nach*h];P.m=mix([19,-52],[-15-3*nach,-46],h);P.o=mix([13,-50],[-27,-47+2*nach],h);P.e={r:1-2*h};P.r[1]=-3.5*h*Math.sin(PI*kl(v/.45,0,1));return P},
+ seile(z){if(z.r.tief!=null)return haengt(z);const v=z.t-z.r.t,h=sanft((v-.05)/.2)*(1-sanft((v-z.r.D+.38)/.27)),ab=zw(v,z.r.D-.3,z.r.D+.04,.15),nach=Math.sin(kl((v-.24)/(z.r.D-.68>.2?z.r.D-.68:.2),0,1)*PI)*(z.r.D>.8?1:0),ve=(stufe(z)-1)/9,P=stand(z,{t:3+1.5*h+1.5*nach*(1-ve*.6),l:2-4*h+3*ab,n:-.4*h-.05*nach+.1*ab,x:-1.5*h,r:[12,0,0],f:[-7,0,.05]});P.k=[(-.3+.38*nach*(1-ve))*h+.1*ab,-1.5*h,1.2*h+2*nach*h];P.m=mix([19,-52],[-15-3*nach,-46],h);P.o=mix([13,-50],[-27,-47+2*nach],h);P.e={r:1-2*h};P.r[1]=-3.5*h*Math.sin(PI*kl(v/.45,0,1));return P},
  // Nach dem Niederschlag: rückwärts weg, die Fäuste sinken, er pumpt und schaut hinunter
  wartet(z){const v=z.t-X.T.ko-.6,at=Math.sin(Z.uhr*4.2),u=auf(v,.2,1),P=gang(z.S,stand(z,{t:2.4+.7*at,l:3.5-.5*at,m:mix([20,-54],[15,-35+.6*at],u),o:mix([-4,-46],[-11,-34+.6*at],u)}),.8);P.k=[.16*u,1,.8*at];return P},
  schluss(z){const v=z.t-X.T.ende,at=Math.sin(Z.uhr*4.6+z.i),u=auf(v,.05,.7),P=gang(z.S,stand(z,{t:3+.9*at,l:5-.7*at,m:mix([20,-54],[15,-33+.6*at],u),o:mix([-3,-46],[-9,-32+.6*at],u)}),.8);P.k=[.14*u,1.2,1+.9*at];return P},
@@ -136,7 +148,7 @@ const RICHTER={
  wartet:z=>stand(z,{t:1.5,l:-.5,m:[8,-33],o:[-9,-31]}),
  mahnt(z){const v=z.t-EIN.mitte,P=stand(z,{l:2.5}),f=zw(v,.35,1.35,.2);P.m=mix([14,-36],[21,-55+4*Math.sin(v*13)],f);P.k[0]+=.05*Math.sin(v*6.5)*f;return P},
  // beide Arme zur Seite, eine Hand vor jede Brust
- trennt(z){const v=z.t-EIN.weg+.35,k=zw(v,0,1.35,.25),P=stand(z,{t:2.5,l:1});P.m=mix([14,-36],[30,-50],k);P.o=mix([-12,-36],[-29,-50],k);return P},
+ trennt(z){const v=z.t-EIN.weg+.35,k=zw(v,neu()?.3:0/* FS53: erst dazwischen gehen */,1.35,.25),P=stand(z,{t:2.5,l:1});P.m=mix([14,-36],[30,-50],k);P.o=mix([-12,-36],[-29,-50],k);return P},
  frei(z){const v=z.t,k=auf(v,-.6,.35),h=auf(v,-.06,.14),P=stand(z,{t:2+1.5*h,l:1+4*h});P.m=mix(mix([14,-36],[11,-75],k),[29,-36],h);return P},
  folgt(z){const P=gang(z.S,stand(z,{t:4.2,l:4.5,m:[17,-39],o:[-6,-40],r:[9,0,0],f:[-9,0,.05]}));P.k[0]+=.05;return schwing(P,3)},
  eilt:z=>schwing(gang(z.S,stand(z,{t:3,l:5,n:.03,m:[16,-40],o:[-10,-38]})),6),
@@ -201,7 +213,7 @@ const fort=a=>{const q=Z&&a.fs43&&Z.sicht;return!!q&&(a.x<q[0]-48||a.x>q[1]+48||
 {const h0=M.battleHidden;M.battleHidden=function(a){return!!(a&&a.fs43)&&fort(a)||!!h0&&h0.apply(this,arguments)}}
 
 // ══════ Kamera ══════ {x, y, feld} oder null
-function kamera(hoch){const t=X.t,E=Z.E,T=X.T,[a,b]=X.b.actors;if(t>E.jubel&&N.jubel)return null;/* JB7: der Jubel hat seine eigene Kamera */if(t<EIN.drin-.1)return{x:CX,y:770,feld:hoch?590:470};if(t<EIN.mitte-.5)return{x:CX,y:(a.y+b.y)/2-34,feld:330};if(t<EIN.weg+.2)return{x:(a.x+b.x)/2,y:(a.y+b.y)/2-38,feld:185};
+function kamera(hoch){const t=X.t,E=Z.E,T=X.T,[a,b]=X.b.actors;if(t>E.jubel&&N.jubel)return null;/* JB7: der Jubel hat seine eigene Kamera */if(t<EIN.drin-.1)return{x:CX,y:770,feld:hoch?590:470};if(t<EIN.mitte-.5)return{x:CX,y:(a.y+b.y)/2-34,feld:330};if(t<EIN.weg+.2)return{x:(a.x+b.x)/2+(neu()?(Z.R.seite||0)*12*(1-auf(t,EIN.weg-.3,.5)):0)/* FS53 */,y:(a.y+b.y)/2-38,feld:neu()?200:185};
  if(T.ko!=null&&t>T.ko){const v=X.b.actors[E.verl],w=X.b.actors[E.sieg];if(t<T.ko+.75)return null;if(t<E.aus+.3)return{x:(kopfVon(v).x+v.x)/2+(w.x-v.x)*.12,y:v.y-34,feld:215}}
  if(t>E.aus+.3){const w=E.sieg>=0?X.b.actors[E.sieg]:Z.R.a;return{x:(w.x+Z.R.a.x)/2+(T.ko!=null?(X.b.actors[E.verl].x-w.x)*.18:0),y:w.y-38,feld:235}}return null}
 

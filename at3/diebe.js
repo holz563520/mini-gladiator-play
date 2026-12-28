@@ -114,7 +114,7 @@ function stunde(z,T){var d=tagVon(z),h=(z.tick%TAG)/STUNDE,O=Z0.offen,m=z.mr?MR(
  T.P.forEach(function(s,i){if(!s.pid)return;var g=hindert(z,s.pid);if(!mann(z,s.pid)||g!=='stealing'&&g!=='hurt'){frei(z,i);return}      // tot, verkauft oder (nur nach ?td=0 möglich) inzwischen anders vergeben
   if(h<O[0]||h>=O[1]||liegt(z,s.pid))return;if(s.d!==d){s.d=d;s.n=0}
   if(m&&!L){L=m.alleBesucher(z);var da={};L.forEach(function(b){da[b.nr]=1});T.b=T.b.filter(function(n){return da[n]})}
-  if(L&&s.n<Z0.griffe&&strom(z,z.tick,10+i)()<(Z0.griffe-s.n)/(O[1]-h))plane(z,s,i,d,L);
+  var gr=(typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'diebe.griffe',Z0.griffe):Z0.griffe);if(L&&s.n<gr&&strom(z,z.tick,10+i)()<(gr-s.n)/(O[1]-h))plane(z,s,i,d,L);      // FI7: die eine Zeile (Two more pockets)
   if(h===O[1]-1){var r=z.gla.per[s.pid],n=1+(s.ab<d?Z0.griffe-s.n:0),u=strom(z,z.tick,20+i);while(n-->0)lernt(r,'mantel',u());geaendert(z)}});      // Feierabend: einmal üben, dazu für jeden Griff, zu dem niemand da war
  if(h>=O[1])T.R.filter(function(r){return r.tag<d&&!r.lt}).forEach(function(r){hehler(z,r);geaendert(z)})}
 

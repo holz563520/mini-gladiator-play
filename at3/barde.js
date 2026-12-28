@@ -140,7 +140,7 @@ function chancen(m,d,wer){var a=25,b=10,c=5;
   var p=wer.fan&&m.wir.filter(function(q){return q[0]===wer.fan})[0];if(p){if(p[2]){a-=12;b+=15;c+=8}else if(m.sieg!==0)a+=20}}
  return[Math.max(2,a),Math.max(2,b),Math.max(1,c)]}
 // Eine Reaktion würfeln und im selben Zug buchen. rest = Hundertstel, die er höchstens geben kann
-function reagiere(z,B,d,besuch,person,wer,rest){var C=chancen(thema(B,d),d,wer),x=wurf(z,d,besuch,1)%100,a=x<C[0]?0:x<C[0]+C[1]?1:x<C[0]+C[1]+C[2]?2:3,g=0;
+function reagiere(z,B,d,besuch,person,wer,rest){var C=(typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'musik.chancen',chancen(thema(B,d),d,wer)):chancen(thema(B,d),d,wer)),x=wurf(z,d,besuch,1)%100,a=x<C[0]?0:x<C[0]+C[1]?1:x<C[0]+C[1]+C[2]?2:3,g=0;
  if(a===0){g=Math.min(MUENZE[0]+wurf(z,d,besuch,2)%(MUENZE[1]-MUENZE[0]+1),rest,TOPFTAG-B.tag.g);if(g<MUENZE[0]){g=0;a=3}}
  B.topf+=g;B.tag.g+=g;if(a===1)B.tag.sch++;if(a===2)B.tag.sp++;(B.r||(B.r=[])).push([besuch,person,z.tick,a,g])}
 // Wann ist ein Marktbesucher heute dran? [Tick, Münze möglich] oder null
