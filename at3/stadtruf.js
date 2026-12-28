@@ -17,6 +17,8 @@ function stufe(p){return p<=STUFEN[0]?0:p<=STUFEN[1]?1:p<STUFEN[2]?2:p<STUFEN[3]
 // ── 1) Weltkern ──
 function je(r,n){return Math.max(-r.max,Math.min(r.max,r.je*n))}
 function anzahl(o){return o?Object.keys(o).length:0}
+// PM5: Tote und Entführte unter falscher Flagge (glied-wort.js, Vermerk bez [Nr, Nr, −100]) zählen dem Sündenbock, nicht uns
+function unsere(O,o){var n=0;for(var nr in o||{})if(!(O.bez&&O.bez[nr+'>'+nr]===-100))n++;return n}
 function arena(z){var F=root.AT3FREMDARENA;return F&&F.AUS?null:z.gla&&z.gla.fa||null}
 function taten(z){var D=root.AT3DWI;return D&&D.AUS?null:z.dwi||null}
 function buecher(D,tag){var B=root.AT3BUECHER;return B&&B.AUS||!D||!D.bu?[]:D.bu.filter(function(b){return b.bis>tag})}
@@ -36,8 +38,8 @@ function spuren(z,k,tag){var L=[],s=String(k),F=arena(z),D=taten(z),O=D&&D.o&&D.
   var n=0,sum=0,gern=0,un=0,schon=b.concat(g,d);      // wer schon als Grund dasteht, zählt nur bei den Punkten mit
   for(nr in O.per||{})if(!weg(nr)){var h=O.per[nr][1]|0;n++;sum+=h;if(schon.indexOf(+nr)>=0)continue;if(h>0)gern++;else if(h<0)un++}
   if(n){var p=Math.round(sum/n*Math.min(1,n/P.haltung.ab));p=Math.max(-P.haltung.max,Math.min(P.haltung.max,p));var m=p>0?gern:p<0?un:n-schon.length;dazu(p>0?'gern':p<0?'ungern':'gemischt',p,m,m>0?null:{still:1})}
-  if(n=anzahl(O.tot))dazu('tote',je(P.tote,n),n);
-  if(n=anzahl(O.weg))dazu('entfuehrt',je(P.entfuehrt,n),n);
+  if(n=unsere(O,O.tot))dazu('tote',je(P.tote,n),n);
+  if(n=unsere(O,O.weg))dazu('entfuehrt',je(P.entfuehrt,n),n);
   if(n=anzahl(O.su))dazu('sucht',je(P.sucht,n),n)}
  buecher(D,tag).forEach(function(b){if(b.k===k&&P.buch[b.t]!=null)dazu('buch',P.buch[b.t],1,{t:b.t});if(b.t==='stadt'&&b.zk===k)dazu('buch',P.buch.opfer,1,{t:'opfer'})});
  return L}

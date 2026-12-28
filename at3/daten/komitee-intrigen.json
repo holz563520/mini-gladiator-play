@@ -1,7 +1,15 @@
 {
  "format": 1,
- "hinweis": "Zahlen des Intrigenplaners Cassian Voss (INTRIGENPLANER_FAHRPLAN.md, Phase PM). Alle Zahlen sind Vorschläge (Regel 11). deckel (PM2): rueck = Rückfluss aus Hebeln höchstens so viel Mal der bezahlte Preis; jeTag = höchstens so viel Gold Gewinn je Tag Laufzeit, Rückfluss und Mehrpreis beim eigenen Verkauf zusammen; betriebe = so viele Betriebe zugleich aus Cassians Hand, betriebJeTag = ihr Ertrag zusammen je Tag. buch (PM2): offen = offene Aufträge zugleich, jeZiel = Zeilen je Ziel, bytes = Größe von z.pm im Spielstand. wirkung (PM2): so viele Tage wirkt ein Hebel, wenn der Auftrag selbst keine Dauer t nennt; so lange läuft der Schattenmarkt mindestens mit. Jeder weitere Schritt bekommt einen eigenen Abschnitt (markt, wort, maenner, s1 …).",
+ "hinweis": "Zahlen des Intrigenplaners Cassian Voss (INTRIGENPLANER_FAHRPLAN.md, Phase PM). Alle Zahlen sind Vorschläge (Regel 11). deckel (PM2): rueck = Rückfluss aus Hebeln höchstens so viel Mal der bezahlte Preis; jeTag = höchstens so viel Gold Gewinn je Tag Laufzeit, Rückfluss und Mehrpreis beim eigenen Verkauf zusammen; betriebe = so viele Betriebe zugleich aus Cassians Hand, betriebJeTag = ihr Ertrag zusammen je Tag. buch (PM2): offen = offene Aufträge zugleich, jeZiel = Zeilen je Ziel, bytes = Größe von z.pm im Spielstand. wirkung (PM2): so viele Tage wirkt ein Hebel, wenn der Auftrag selbst keine Dauer t nennt; so lange läuft der Schattenmarkt mindestens mit. Jeder weitere Schritt bekommt einen eigenen Abschnitt (markt, wort, maenner, s1 …). wort (PM5): alter = Mindestalter; buch.stufe = wie dick gelogen wird (1–3), buch.warten = Tage bis zum nächsten Glied (das Buch wirkt länger); kampf = Angebot aus kampfkauf.js und Zahl der Gegner; tage = Dauer je Glied; preis = Gold für die Handlungen, die es im Menü nicht gibt; flagge: freund = ab so viel Vertrauen gilt jemand als Freund, trauen = so viel Vertrauen zerbricht, hass und ruf treffen den Sündenbock, dank, dankTage, haltung = der große Gefallen, gross = ab diesem Wert ist ein Gefallen groß, stadt = Folgen je Stadt, wenn eine Stadt beschuldigt wird.",
  "deckel": {"rueck": 1.25, "jeTag": 60, "betriebe": 3, "betriebJeTag": 60},
  "buch": {"offen": 32, "jeZiel": 64, "bytes": 16000},
- "wirkung": {"geruecht": 10, "sabotage": 10, "mode": 20, "umleiten": 5, "sonst": 1}
+ "wirkung": {"geruecht": 10, "sabotage": 10, "mode": 20, "umleiten": 5, "sonst": 1},
+ "wort": {
+  "alter": 18,
+  "buch": {"stufe": 2, "warten": 3},
+  "kampf": {"a": 1, "n": 1},
+  "tage": {"E25": 1, "E26": 2, "E27": 1, "E28": 2, "E30": 1, "E31": 1, "E32": 1, "E33": 4, "E34": 1, "ueberfall": 1},
+  "preis": {"E30": 60, "E31": 40, "E32": 30, "E34": 50},
+  "flagge": {"freund": 50, "trauen": -30, "hass": -80, "ruf": -20, "dank": 80, "dankTage": 60, "haltung": 25, "gross": 75, "stadt": {"handel": -20, "stimmung": -10, "tage": 20}}
+ }
 }
