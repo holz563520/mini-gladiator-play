@@ -45,7 +45,7 @@ function reihe(pid){if(!R){holen();return null}var L=leute(),A=alle(),ids=L.map(
 function bauen(){if(P)return true;var L=D.getElementById('ludus4');if(!L)return false;stil();P=D.createElement('div');P.id='gmm';P.hidden=true;P.tabIndex=-1;P.setAttribute('role','dialog');P.setAttribute('aria-label',t('titel'));
  P.innerHTML='<div class="gmmkopf"><button type="button" class="knopf" data-gmm="back">‹ '+ESC(t('zurueck'))+'</button><b>'+ESC(t('titel'))+'</b><button type="button" class="knopf" data-gmm="zu" aria-label="'+ESC(t('zu'))+'">×</button></div>'+
   '<div class="gmmroll"><div class="gmmbuehne">'+[2,3,1].map(function(n){return '<button type="button" class="gmmpod p'+n+'" data-gmm="mann" hidden><canvas width="464" height="320" aria-hidden="true"></canvas><span><b>'+n+'</b><i></i></span></button>'}).join('')+'</div>'+
-  '<div class="gmmleib"><div class="gmmwahl" role="status" hidden></div><div class="gmmnot" hidden></div><div class="gmmrang" hidden></div><div class="gmmfilter" hidden></div><div class="gmmliste"></div></div></div><div class="gmmundo" role="status" hidden></div>';
+  '<div class="gmmleib"><div class="gmmwahl" role="status" hidden></div><div class="gmmfab" hidden></div><div class="gmmnot" hidden></div><div class="gmmrang" hidden></div><div class="gmmfilter" hidden></div><div class="gmmliste"></div></div></div><div class="gmmundo" role="status" hidden></div>';
  el('.gmmbuehne').style.backgroundImage='url("'+BASIS+'gm/men.webp'+VS+'")';ROLL=el('.gmmroll');LI=el('.gmmliste');L.appendChild(P);P.addEventListener('click',klick);
  D.addEventListener('keydown',function(e){if(e.key==='Escape'&&OFFEN&&!e.defaultPrevented){e.preventDefault();zurueck()}});root.addEventListener('resize',function(){if(OFFEN)MA.ruhe(true)});
  var K=root.AT3VB&&root.AT3VB.karten;if(K&&K.dazu){K.dazu('#gmm',function(){if(OFFEN)zu()});if(K.beobachte)K.beobachte(P)}
@@ -67,7 +67,7 @@ function zurueck(){var h=HEIM&&HEIM.fn;zu();if(h)h()}
 // Zum Mann und genau hierher zurück
 function mann(pid,seite){if(!per(pid))return;var y=ROLL.scrollTop,h=HEIM;verdecke();if(!MA.auf(pid,{seite:seite||h&&h.seite,gear:!seite&&h&&h.gear||null,stueck:h&&h.wahl&&h.wahl.id||'',satz:function(i){return root.L4LEUTE&&root.L4LEUTE.satz?root.L4LEUTE.satz(i):''},heim:function(){HEIM=h;MED.clear();zeige();ROLL.scrollTop=y;alles();ROLL.scrollTop=y;holen().then(function(){if(OFFEN)alles()})}})){zeige();ROLL.scrollTop=y}}
 function klick(e){var b=e.target.closest&&e.target.closest('[data-gmm]');if(!b||!P.contains(b))return;var a=b.dataset.gmm,w=b.dataset.w;
- if(a==='zu')zu();else if(a==='back')zurueck();else if(a==='mann')mann(+b.dataset.pid);else if(a==='lieb')lieb(+b.dataset.pid,b.getAttribute('aria-pressed')==='true'?0:1,true);
+ if(a==='zu')zu();else if(a==='fabian')zuFabian();else if(a==='back')zurueck();else if(a==='mann')mann(+b.dataset.pid);else if(a==='lieb')lieb(+b.dataset.pid,b.getAttribute('aria-pressed')==='true'?0:1,true);
  else if(a==='art')befehl('rangArt',{m:w});else if(a==='fak'){var k=w[0],n=(R[k]|0)+(w[1]==='+'?1:-1),o={};if(n<1||n>5)return;o[k]=n;befehl('rangArt',o)}
  else if(a==='filter'){FI=w;liste();filter();var y=ROLL.scrollTop+el('.gmmfilter').getBoundingClientRect().top-ROLL.getBoundingClientRect().top-8;if(ROLL.scrollTop>y)ROLL.scrollTop=y}
  else if(a==='frage')frage(b);else if(a==='spaeter')spaeter(b.dataset.k);else if(a==='undo'&&UN){var u=UN;undoWeg();lieb(u.pid,u.an?0:1,false)}}
@@ -83,7 +83,10 @@ function undoWeg(){clearTimeout(UNuhr);UN=null;if(P)el('.gmmundo').hidden=true}
 
 // ══════ Inhalt ══════
 function setze(e,h){if(e._h!==h){e._h=h;e.innerHTML=h}}
-function alles(){var w=el('.gmmwahl'),W=HEIM&&HEIM.wahl;w.hidden=!W;if(W)setze(w,'<b>'+ESC(t('wahl',{s:W.name}))+'</b><small>'+ESC(t('wahlText'))+'</small>');treppe();rang();filter();liste();fragen()}
+function alles(){var w=el('.gmmwahl'),W=HEIM&&HEIM.wahl;w.hidden=!W;if(W)setze(w,'<b>'+ESC(t('wahl',{s:W.name}))+'</b><small>'+ESC(t('wahlText'))+'</small>');fabian();treppe();rang();filter();liste();fragen()}
+// TS5: Knopf Ask Fabian (scout.js), Back führt genau hierher zurück
+function fabian(){var F=root.AT3SCOUTSEITE,e=el('.gmmfab');e.hidden=!(F&&F.da())||!!(HEIM&&HEIM.wahl);if(!e.hidden)setze(e,F.knopf('data-gmm="fabian"'))}
+function zuFabian(){var y=ROLL.scrollTop,h=HEIM;function her(){HEIM=h;zeige();alles();ROLL.scrollTop=y}verdecke();if(!root.AT3SCOUTSEITE.auf({heim:her}))her()}
 function treppe(){var L=leute(),N=L.slice(0,3).map(function(l){return vor(per(l.pid))}),oft=function(v){return N.filter(function(x){return x===v}).length>1};el('.gmmbuehne').classList.toggle('gleich',N.some(oft));
  [1,2,3].forEach(function(n){var b=el('.gmmpod.p'+n),l=L[n-1],p=l&&per(l.pid);b.hidden=!p;if(!p)return;if(+b.dataset.pid!==l.pid){b.dataset.pid=l.pid;b._k='';b.querySelector('canvas').getContext('2d').clearRect(0,0,464,320)}setze(b.querySelector('i'),ESC(vor(p))+(oft(vor(p))?'<br>'+ESC(String(p.name).slice(vor(p).length+1)):''));b.setAttribute('aria-label',t('platz',{p:n,n:p.name}));figur(b,l.pid)})}
 function rang(){var e=el('.gmmrang');e.hidden=!R||!!R.ohne;if(e.hidden)return;

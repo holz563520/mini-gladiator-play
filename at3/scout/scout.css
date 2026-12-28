@@ -50,6 +50,7 @@
 .tat .c{flex:1;min-width:0}.tat .c>*{display:block}.tat .c>b{font-size:20px;line-height:20px}.tat .n{color:var(--rot);font-size:18px;line-height:18px}.tat .r{flex:none;text-align:right;max-width:46%}.tat .r>*{display:block}.tat .r b{font-size:21px;line-height:21px}
 .tat .r b.ohne{font-size:18px}
 .ts .plus{color:var(--gut)}.ts .minus{color:var(--rot)}.ts .ohne{color:var(--blass)}
+.tat .hin{flex:none;color:var(--rot);font-size:26px;line-height:26px}
 /* Bedarf */
 .ts-neu .kopf{display:flex;gap:14px;align-items:center;padding-bottom:9px}.ts-neu .gross{font-size:66px;line-height:46px;color:var(--blut);white-space:nowrap}.ts-neu .kopf div>b{font-size:21px}.ts-neu .kopf p{margin-top:3px;font-size:19px;line-height:18px}
 .ts-neu .art{display:grid;grid-template-columns:1fr auto;gap:1px 8px;border-top:2px dotted #a58a5c;padding:6px 0 5px}.ts-neu .art b{font-size:20px}.ts-neu .art .u{grid-column:1/-1}
