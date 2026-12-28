@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='938a17c5', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='66717449', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1159,6 +1159,8 @@ var TR_O=null;
 if(!/[?&](tr|ap)=0(&|$)/.test(location.search))window.addEventListener('at3:arenaturnier',function(ev){var m=ev.detail;if(!window.AT3ARENATURNIERUI&&!(m&&(m.plan||m.t)))return;skript('arenaturnier-ui.js','AT3ARENATURNIERUI').then(function(){var a=akO();
  TR_O=TR_O||{json:holeJson,v:V,bereit:function(){return !!KARTE&&!!GLAD&&!!GLAD.platz},glad:a.glad,kern:KERN,frage:a.frage,heim:a.heim,fa:a.fa,skript:skript,anschluss:anschluss,pause:arenaPause,weiter:arenaWeiter,sprich:sprich,info:function(x){$('weltInfo').textContent=x},ruhm:function(n){if(!SB17_AUS)RUHM.s+=n}};
  return window.AT3ARENATURNIERUI.meld(KERN.zustand.arenaturnier,TR_O)}).catch(function(e){console.warn('Tournament:',e)})});
+// BS8 Bogenturniere (bogenturnier-ui.js, BOGENTURNIER_FAHRPLAN.md): Schild am Tor, Anmeldung, Festplatz, Apfelbude. Nur Laden, erst wenn ein Treffen ansteht. Notausschalter ?bs8=0 (auch ?bs=0, ?ap=0)
+if(!/[?&](bs|bs1|bs8|ap)=0(&|$)/.test(location.search))window.addEventListener('at3:bogenturnier',function(ev){var m=ev.detail;if(!window.AT3BOGENUI&&!(m&&(m.plan||m.t)))return;skript('bogenturnier-ui.js','AT3BOGENUI').then(function(){var a=akO();return window.AT3BOGENUI.meld(KERN.zustand.bogenturnier,{json:holeJson,v:V,bereit:function(){return !!KARTE&&!!GLAD&&!!GLAD.platz},glad:a.glad,kern:KERN,fa:a.fa,skript:skript,anschluss:anschluss,pause:arenaPause,weiter:arenaWeiter,sprich:sprich,info:function(x){$('weltInfo').textContent=x}})}).catch(function(e){console.warn('Archery:',e)})});
 // AP12 Fremde Schulen fordern heraus (herausforderung-ui.js, ARENAPARK_FAHRPLAN.md): Bote, Zettel an der Missionstafel, Brief. Nur Laden, erst mit der ersten Herausforderung. Notausschalter ?ap12=0 (auch ?ap=0, ?ap6=0, ?ap11=0)
 var HF_O=null;
 if(!AK_AUS&&!FA_AUS&&!/[?&]ap(6|11|12)?=0(&|$)/.test(location.search))window.addEventListener('at3:herausforderung',function(ev){if(!window.AT3FORDERUNGUI&&!(ev.detail&&(ev.detail.offen||ev.detail.brief)))return;skript('herausforderung-ui.js','AT3FORDERUNGUI').then(function(){var a=akO();

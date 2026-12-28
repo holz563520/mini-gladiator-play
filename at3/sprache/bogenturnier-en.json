@@ -1,0 +1,33 @@
+{
+ "hinweis": "BS8 Bogenturnier im Spiel (bogenturnier-ui.js). Spiel nur Englisch, Vorschläge (Regel 11). Bilder statt Text: kurze Knöpfe, je Seite ein Satz von Quintus. {name} Schütze, {n} Zahl, {ort} Stadt, {t} Tage. Namen der Wettbewerbe und Stufen stehen in bogen-orte-en.json, die Texte am Apfel in bogen-orchard-en.json.",
+ "texte": {
+  "schild.0": "Archery today", "schild.1": "Archery tomorrow", "schild.n": "Archery in {n} days", "schild.los": "The archers wait for you", "schild.bude": "The apple stall is open", "schild.weg": "Archers on the road",
+  "zurueck": "Back", "laedt": "Tuning the strings …", "gold": "gold", "preis": "First prize: {n} gold",
+  "platz1": "shoots", "platz2": "shoots too", "still": "holds still", "leer": "A second shooter, or somebody who holds still.",
+  "ziel": "Aim {n}", "ziel.wort": "aim", "feder.1": "Town feather", "feder.2": "Province feather", "feld.offen": "starts in The Heat", "feld.gross": "gives up his feather",
+  "chance": "to win", "los.1": "SEND {name}", "los.2": "SEND BOTH", "wann.0": "Today. {w} on the road.", "wann.1": "Tomorrow. {w} on the road.", "wann.n": "In {t} days. {w} on the road.", "weg.h": "{n} hours", "weg.1": "One day", "weg.t": "{n} days",
+  "keiner": "NO ARCHER AT HOME", "keiner.satz": "Hurt, away or busy.", "voll": "ALL ROADS TAKEN", "voll.satz": "Wait for one to limp home.", "spaet": "TOO LATE", "spaet.satz": "The last arrow has landed.",
+  "zwei": "The cart has two seats", "einer": "Somebody has to shoot", "hurt": "hurt", "away": "away", "busy": "busy", "apfelmann": "apple",
+  "unterwegs.1": "{name} is on the road", "unterwegs.2": "Two men are on the road", "da.0": "First arrow today.", "da.1": "First arrow tomorrow.", "da.n": "First arrow in {n} days.", "ludus": "BACK TO THE LUDUS",
+  "nein": "The gate stays shut", "nein.late": "Too late for that one", "nein.busy": "All roads are taken", "nein.nobody": "He is not free any more", "nein.unfit": "He has no bow", "nein.feather": "That needs a feather", "nein.done": "He has had his turn", "nein.hurt": "He is hurt", "nein.shooting": "He is still in the meet", "nein.closed": "The stall is closed",
+  "treten": "{n} step up, {w} stay in", "finale": "{n} step up, one goes home happy", "zusehen": "WATCH", "naechster": "NEXT: {art}", "ergebnis": "Just the result", "rest": "Just the rest",
+  "bude": "The Orchard: {name}", "bude.weiter": "BACK TO THE APPLE", "bude.offen": "{name} is at stone {n}. {g} gold so far.", "bude.zu": "The apple stall is closed today.", "stopp": "Colleague Straw, stop at stone", "stopp.0": "not today",
+  "tempo": "Speed {n}", "ueberspringen": "Skip", "weiter": "GO ON", "bleibt": "stays in", "raus": "out", "platz": "Place {n}", "heim": "HEAD HOME",
+  "sieg.1": "{name} WINS", "sieg.stadt": "The town feather is his. It opens the province.", "sieg.provinz": "The province feather is his. It opens the final.", "sieg.finale": "{name} {titel}. Nobody is left to beat.",
+  "platz.1": "First", "gewinnt": "wins", "platz.2": "Second", "platz.3": "Third", "platz.n": "{n}th", "verloren": "{name} wins {ort}", "punkte": "{n} points in Ten Rings", "weite": "{n} steps far", "apfel": "Apple at {n} steps", "apfel.stroh": "Apple at {n} steps, with Straw", "muenzen": "{n} coins from the tax man", "platte": "one plate broken", "muenze": "one coin from the tax man", "platten": "{n} plates broken",
+  "verletzt": "hurt, and off to bed", "tot": "{name} stays here.", "tot.satz": "The cart goes home with one seat empty.",
+  "info.sieg": "{name} wins the archery in {ort}. {g} gold.", "info.heim": "The archers head home from {ort}. {g} gold.", "info.tot": "{name} died at the apple stall in {ort}.",
+  "fehler": "The gate is stuck. Try again.",
+  "podest": ["MIND THE DUNG", "WINNERS UP", "LOSERS: ALSO WELCOME"], "ausruf": ["{name}! OF ALL PEOPLE!", "THE WINNER IS {name}! SORRY, EVERYBODY ELSE!", "{name}! HIS MOTHER ALWAYS SAID NO!"], "ausruf.still": "Hats off."
+ },
+ "quintus": {
+  "melden": ["He is ready, my friend. I told him so myself, several times.", "Fresh air, honest sport, a dung cart. What could go wrong? I made a list.", "Send him. If he wins, I trained him. If not, there was wind."],
+  "leer": ["Bows we have. Arms to pull them, not today."],
+  "tag": ["Look at them. Twelve men and not one plan. We fit right in.", "Do not look at the others. I did. I would not.", "Remember: the pointed end goes away from us.", "Breathe in. Breathe out. Then blame the wind."],
+  "weiter": ["He is still in! I never doubted it. Loudly.", "They clapped. For us. I checked behind me.", "One more round, my friend, and I shall say I knew."],
+  "raus": ["Out with honour. Honour pays nothing, I asked.", "He lost, but he lost facing the right way.", "There is always the apple stall. For the pride. And the gold."],
+  "sieg": ["I wept. Then I counted. Then I wept again.", "I taught him everything he knows, and he won anyway.", "Tell them you know me. No, tell them after we are paid."],
+  "niederlage": ["We came, we shot, we found most of the arrows.", "It is a long road home, my friend. Let us call it scenic.", "Next time. I say that every time, and there always is one."],
+  "still": ["Quintus takes off his hat and says nothing."]
+ }
+}
