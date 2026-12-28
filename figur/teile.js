@@ -37,7 +37,7 @@ const FORM={
  // Rumpf von der Seite, halbe Maße je Stützzeile: V Brust und Bauch, H Schulterblatt, hohles Kreuz, Gesäß. Die Breite von vorn ist S.w (torsoStatur)
  tiefe:S=>{const m=S.mk,f=S.fat,d=S.duenn;return{V:[2.6,4.8+m,6.4+m-d,7.5+1.5*m-1.2*d+f*.6,7.5+1.6*m-1.2*d+f*1.4,6.2+.3*m-.8*d+f*3.6,5-.4*d+f*6.6,5+f*5,5.4+f*2.4],H:[3.2,5.8+m,7.2+m-.6*d,7.8+.9*m-.6*d,7.1+.7*m-.6*d,5+.3*m-.3*d+f*.8,3.7+f*1.4,5.7-.4*d+f*.8,7.4-.6*d+f*.6]}},
  stuetzen:cy=>[-5.5,-2.8,-.4,2.5,6.5,11].map(v=>cy+v).concat([-34.5,-30,-24]),
- brustUnten:(cy,mk,fat)=>Math.round(cy+8+mk*1.2+fat),gurtO:-31,gurtU:-28,rockBis:-18,lendeBis:-22,
+ brustUnten:(cy,mk,fat)=>Math.round(cy+8+mk*1.2+fat),gurtO:-31,gurtU:-28,schnitt:-34/* PK2b: hier teilt der Teilespeicher den Rumpf, oben Brust und Bauch, unten Hüfte und Rock */,rockBis:-18,lendeBis:-22,
  // Wie weit die Brustmitte (erst) und die Wirbelsäule (dann) bei einem Winkel zur Seite rückt: 0 Mitte, 1 Rand. Halb vorn liegt sie in der Mitte der Brust, die man zwischen den Armen sieht. Dicke Arme verdecken mehr Brust, dünne weniger
  quer:[[[0,0],[20,.155],[45,.157],[60,.242],[75,.74],[90,1]],[[0,0],[20,.16],[45,.25],[60,.32],[75,.74],[90,1]]],
  querStatur:(S,y,hinten)=>hinten?-.12*S.duenn*sinG(2*y)**2:.06*(S.mk-.45)*(S.mk>.45?1:cl((y-40)/15,0,1))*sinG(2*y)**2-.06*S.duenn*cl((y-40)/15,0,1)*cl((85-y)/15,0,1),
@@ -104,7 +104,10 @@ function panzerFarben(F,P,m,f){if(m.haut)return;const z=c=>f?dunkel(c,f):c;F[P]=
 const hautFarben=(F,h,hd,l)=>{F[HAUT]=h;F[HAUT+HALB]=misch(h,hd,.5);F[HAUT+SCHATTEN]=hd;F[HAUT+LICHT]=hell(h,l)},tuchFarben=(F,c)=>{F[TUCH]=c;const s=F[TUCH+SCHATTEN]=dunkel(c,.27);F[TUCH+HALB]=misch(c,s,.5);F[TUCH+FALTE]=misch(c,s,.6);F[TUCH+LICHT]=hell(c,.13)};
 
 // ── Punktfeld einer Lage ── m gesetzt, f Farbnummer, t Teil
-class Feld{constructor(){this.m=new Uint8Array(N);this.f=new Uint16Array(N);this.t=new Uint8Array(N);this.als=0;this.y0=H;this.y1=-1}
+// Der Teilespeicher (maler.js, PK2b) malt viele Stücke hintereinander: frei() gibt ein Feld zurück, danach darf es niemand mehr benutzen
+const FREI=[];
+class Feld{constructor(){const v=FREI.pop();if(v)return v;this.m=new Uint8Array(N);this.f=new Uint16Array(N);this.t=new Uint8Array(N);this.als=0;this.y0=H;this.y1=-1}
+ frei(){const a=Math.max(0,this.y0-2)*B,b=Math.min(N,(this.y1+3)*B);this.m.fill(0,a,b);this.f.fill(0,a,b);this.t.fill(0,a,b);this.als=0;this.y0=H;this.y1=-1;FREI.push(this)}
  set(x,y,f){if(x<-OX+1||x>=B-OX-1||y<-OY+1||y>=H-OY-1)return;const r=y+OY,i=r*B+x+OX;this.m[i]=1;this.f[i]=f;this.t[i]=this.als;if(r<this.y0)this.y0=r;if(r>this.y1)this.y1=r}
  hat(x,y){return this.m[(y+OY)*B+x+OX]===1}
  von(){return Math.max(B,(this.y0-1)*B)}bis(){return Math.min(N-B,(this.y1+2)*B)}
@@ -146,7 +149,7 @@ const RU=(typeof module==='object'&&module.exports?require('./ruestung.js'):W.MG
 const PIX=new WeakMap(),pixel=b=>b.c.getContext('2d').getImageData(0,0,b.w,b.h).data;
 // ════════ Eine Figur ════════
 class Figur{
- constructor(a,Q){this.a=a;this.Q=Q;this.th=this.th0=basis(a);this.spin=null;this.lang=1/* Waffe zeigt auf den Betrachter zu: im Bild kürzer */;this.lagen=[];this.gelenke={};this.beine={};this.beinM={};this.radius={l:10,r:10.5};this.zeichen=null;this.zl=null;this.um=null;this.wartet=true}
+ constructor(a,Q){this.a=a;this.Q=Q;this.th=this.th0=basis(a);this.spin=null;this.lang=1/* Waffe zeigt auf den Betrachter zu: im Bild kürzer */;this.lagen=[];this.gelenke={};this.beine={};this.beinM={};this.radius={l:10,r:10.5};this.zeichen=null;this.zl=null;this.um=null;this.wartet=true;this.einmal=false/* true: Felder gleich zurückgeben, rumpfM gilt dann nicht */}
  stoffe(it){return stoffe(it,this.Q)}waffeHinten(){return!!this.a.umdrehen&&!vonHinten(this.a)&&cosG(this.th)<-.09}
  get winkel(){return this.th}get kopf(){return this.spin!=null?kopfWinkel(this.th,this.th):kopfWinkel(this.th0,this.th)}
  fern(s){const v=sinG(this.th);return s==='r'?v<-.02:v>=-.02}rFern(){return sinG(this.th)<-.02}zeigtRuecken(){return cosG(this.th)<-.09}
@@ -154,7 +157,7 @@ class Figur{
  lege(name,seite,T,farben,z,o={}){const m=T.m,A=T.von(),E=T.bis(),zahlT=new Uint32Array(TEIL.length+1),zahlR=new Uint32Array(TEIL.length+1),R=[];let n=0;for(let i=A;i<E;i++){if(m[i]){n++;zahlT[T.t[i]+1]++}else{const j=m[i-1]?i-1:m[i+1]?i+1:m[i-B]?i-B:m[i+B]?i+B:0;if(j){R.push(i,T.t[j]);zahlR[T.t[j]+1]++}}}
   for(let k=1;k<=TEIL.length;k++){zahlT[k]+=zahlT[k-1];zahlR[k]+=zahlR[k-1]}const an=ansicht(this.th),links=this.rFern(),L={name,seite,ebene:this.lagen.length,z,winkel:this.th,ansicht:an,links,punkte:new Uint16Array(n),nr:new Uint16Array(n),rand:new Uint16Array(R.length/2),farben,teile:[],...o};
   for(let k=1;k<TEIL.length;k++)if(zahlT[k+1]>zahlT[k])L.teile.push({name:TEIL[k],seite,ansicht:an,von:zahlT[k],bis:zahlT[k+1],randVon:zahlR[k],randBis:zahlR[k+1]});
-  for(let i=A;i<E;i++)if(m[i]){const k=zahlT[T.t[i]]++;L.punkte[k]=i;L.nr[k]=T.f[i]}for(let k=0;k<R.length;k+=2)L.rand[zahlR[R[k+1]]++]=R[k];this.lagen.push(L);return L}
+  for(let i=A;i<E;i++)if(m[i]){const k=zahlT[T.t[i]]++;L.punkte[k]=i;L.nr[k]=T.f[i]}for(let k=0;k<R.length;k+=2)L.rand[zahlR[R[k+1]]++]=R[k];this.lagen.push(L);if(this.einmal)T.frei();return L}
  // Farben einer Lage, mit Platz für die Bilder der Arsenal-Sätze
  palette(){const Q=this.Q,F=[],K=new Map(),K2=new Map();let n0=BILD;F.rollen=[];return{F,
   /* Farbe aus ruestung.js, T = ihre Töne, f = Verdunklung am hinteren Glied */ton(T,c,f){let n=K2.get(c);if(n==null){n=n0++;K2.set(c,n);F[n]=f?dunkel(c,f):c;F.rollen[n]=RU.rolle(T,c)}return n},
@@ -201,7 +204,7 @@ class Figur{
   let{V,R,v,r,k0,k1}=FORM.bein(d,mk);if(o.links){[V,R]=[R,V];[v,r]=[r,v]}
   const fo=(x,y,e)=>{let c=imSchatten(hip,knee,e)?HAUT+SCHATTEN:HAUT;if(mt)return this.stahl(mt,o.rt,hip,knee,e,s+'t',7,f,c,PANZER,P);if(c===HAUT&&(MUSKEL.muskelSchenkel(cl(e.u/e.len,0,1),cl(e.s/(e.h||1),-1,1)*vz,mk)||imSchatten(hip,knee,e,2.7)))c=HAUT+HALB;return c};
   const fu=(x,y,e)=>{let c=imSchatten(knee,foot,e)?HAUT+SCHATTEN:HAUT;if(ms)return this.stahl(ms,o.rsh,knee,foot,e,s+'sh',6,f,c,PANZER2,P);if(c===HAUT){const l=MUSKEL.muskelWade(cl(e.u/e.len,0,1),cl(e.s/(e.h||1),-1,1)*vz,mk);c=l===-1&&!far?HAUT+LICHT:l===1||imSchatten(knee,foot,e,2.6)?HAUT+HALB:HAUT}return c};
-  let ortU=null;T.als=tn.schenkel;const ortO=glied(hip,knee,V,R,k0,k1,(x,y,e)=>T.set(x,y,fo(x,y,e)));T.als=tn.wade;if(o.unten)ortU=glied(knee,foot,v,r,0,0,(x,y,e)=>T.set(x,y,fu(x,y,e)));T.glatt();
+  let ortU=null;T.als=tn.schenkel;const ortO=glied(hip,knee,V,R,k0,k1,o.oben===false?()=>{}:(x,y,e)=>T.set(x,y,fo(x,y,e)));T.als=tn.wade;if(o.unten)ortU=glied(knee,foot,v,r,0,0,(x,y,e)=>T.set(x,y,fu(x,y,e)));T.glatt();
   if(mt?.dick||ms?.dick)T.dicker((x,y)=>{const a=ortO(x,y),b=ortU&&ortU(x,y),unten=b&&b.u>-1&&(a.u>a.len-1||Math.abs(b.s)-b.h<Math.abs(a.s)-a.h),e=unten?b:a,m=unten?ms:mt;if(!m?.dick||e.u<-1||unten&&e.u>e.len-1)return 0;T.als=unten?tn.wade:tn.schenkel;return unten?fu(x,y,e):fo(x,y,e)});
   if(o.fuss){const c=Math.cos(o.tilt||0),s=Math.sin(o.tilt||0),pv=o.pivot||0,E=FORM.fuss.map(([x,y])=>{x=o.fx(x)-pv;return[foot.x+pv+x*c-y*s,foot.y+x*s+y*c]}),zu=!!o.rf,led=zu&&stoffe(o.rf,Q);if(zu){const lc=KLEID.schuh(led),z=c=>far?dunkel(c,.16):c;F[SCHUH]=z(lc);F[SCHUH+SCHATTEN]=z(dunkel(lc,.3))}F[SCHUH+TIEF]=KLEID.sohle;F[BAND]=KLEID.riemen;T.als=tn.fuss;
    vieleck(E,(x,y)=>{const a=x+.5-foot.x-pv,b=y+.5-foot.y,ly=-a*s+b*c,lx=o.fi(a*c+b*s+pv);let f=ly>1.9?SCHUH+TIEF:zu?(ly>.9||lx<-1.6?SCHUH+SCHATTEN:SCHUH):lx<-1.8?HAUT+SCHATTEN:HAUT;if(!zu&&!o.a.unarmored&&lx>=1&&lx<2.6)f=BAND;T.set(x,y,f)})}
@@ -210,7 +213,7 @@ class Figur{
  // Punkt der Rüstung am Glied
  stahl(m,it,p,q,e,teil,breite,f,haut,P0,P){const c=RU.glied(m,p,q,e,teil);return c===undefined?KLEID.glied(m,it,p,q,e,teil,breite,f,haut,P0,P):c===null?haut:P.ton(RU.toene(m),c,f)}
  // ── Arm mit Schulterstück und Hand ──
- arm(o){const side=o.side,t=this.th,root={...o.root},target={...o.target},elbow=ellbogen({root,target,seite:side,winkel:t,elbow:o.elbow,umdrehen:this.a.umdrehen}),nah=this.nah(side),far=this.fern(side)||!this.zeichen/* liegt hinter dem Rumpf */,back=Math.abs(t-180)<60,verdeckt=this.zeichen&&this.waffeHinten()?this.rumpfM:null/* greift er vor den Bauch, liegen Unterarm und Hand hinter dem Rücken */;this.armGelenke(side,root,elbow,target);
+ arm(o){const side=o.side,t=this.th,root={...o.root},target={...o.target},elbow=o.stueck?{...o.elbow}/* Stück für den Teilespeicher: Gelenke und Lage stehen schon fest */:ellbogen({root,target,seite:side,winkel:t,elbow:o.elbow,umdrehen:this.a.umdrehen}),nah=this.nah(side),far=o.stueck?!!o.far:this.fern(side)||!this.zeichen/* liegt hinter dem Rumpf */,back=Math.abs(t-180)<60,verdeckt=this.zeichen&&this.waffeHinten()?this.rumpfM:null/* greift er vor den Bauch, liegen Unterarm und Hand hinter dem Rücken */;this.armGelenke(side,root,elbow,target);
   const{skin,skinShade}=this.ton(o,nah,far),{thin:d,mk,flex}=o,T=new Feld(),Q=this.Q,P=this.palette(),F=P.F,f=far?.16:0,h=far?skinShade:skin,hd=far?dunkel(skinShade,.2):skinShade,mo=o.rua&&stoffe(o.rua,Q),mu=o.rfa&&stoffe(o.rfa,Q);let ortO=null,ortU=null;
   hautFarben(F,h,hd,.28);F[BAND]=KLEID.armband;if(mo)panzerFarben(F,PANZER,mo,f);if(mu)panzerFarben(F,PANZER2,mu,f);
   // kurzer Ärmel, der hintere dunkler: Schatten links, Saum unten, eine Falte
@@ -228,7 +231,7 @@ class Figur{
   if(kappe){const m=ms,G=kappe,bild=m.NR&&m.NR.bild(o.rs,side+'s',{hinten:back});panzerFarben(F,SCHULTER,m,f);if(f)F[HAUT+TIEF]=dunkel(h,f);G.dicker((x,y)=>ortO(x,y).u<kL?1:0);const K={L:kL,x0:1e9,x1:-1e9,y0:1e9,y1:-1e9},alle=[];for(let i=G.von(),E=G.bis();i<E;i++)if(G.m[i]){const x=i%B-OX,y=(i/B|0)-OY;alle.push(x,y);K.x0=Math.min(K.x0,x);K.x1=Math.max(K.x1,x);K.y0=Math.min(K.y0,y);K.y1=Math.max(K.y1,y)}
    T.als=tn.schulter;for(let j=0;j<alle.length;j+=2){const x=alle[j],y=alle[j+1];const c=RU.schulter(m,x,y,ortO(x,y),K,side,back);T.set(x,y,c===undefined?KLEID.schulter(m,bild,x,y,K,f,SCHULTER,P):c===null?HAUT+(f?TIEF:GRUND):P.ton(RU.toene(m),c,f))}}
   if(o.hand)this.haendeMalen(T,target);if(verdeckt)for(let i=T.von(),E=T.bis();i<E;i++)if(T.m[i]&&verdeckt[i]){const e=ortO?ortO(i%B-OX,(i/B|0)-OY):null;if(!e||e.u>e.len-1||Math.abs(e.s)>e.h+.6)T.m[i]=0}
-  if(o.tuch&&far)this.streifen(o,T);if(o.rs||o.rua||o.rfa)RU.ruhig(T,F,[h,hd,F[HAUT+HALB],F[HAUT+LICHT]]);
+  if(o.tuch&&far&&!o.stueck)this.streifen(o,T);if(o.rs||o.rua||o.rfa)RU.ruhig(T,F,[h,hd,F[HAUT+HALB],F[HAUT+LICHT]]);
   this.lege('arm',side,T,F,this.gelenke[(o.oben?'schulter':'hand')+side.toUpperCase()].z,{fern:far,oben:!!o.oben,unten:!!o.unten,nachRumpf:!!this.zeichen});RU.abArm(this,{...o,root,elbow,target,far})}
  // Tiefe am Arm: die Schulter liegt auf dem Kreis um die Rumpfmitte. Was einem Knochen im Bild an Länge fehlt, geht in die Tiefe: der Ellbogen vom Betrachter weg, die Hand zu ihm hin (von hinten umgekehrt, von der Seite gar nicht)
  armGelenke(s,r,e,h){const c=voll(cosG(this.th)),L=FORM.knochen,G=s.toUpperCase(),t=(p,q)=>Math.sqrt(Math.max(0,L*L-(q.x-p.x)**2-(q.y-p.y)**2)),z=this.radius[s]*this.nah(s),ze=z-c*t(r,e);this.gelenke['schulter'+G]={...r,z};this.gelenke['ellbogen'+G]={...e,z:ze};this.gelenke['hand'+G]={...h,z:ze+c*t(e,h)}}
@@ -251,7 +254,7 @@ class Figur{
   this.gelenke.brust={...chest,z:0};this.gelenke.becken={...pelvis,z:0};this.gelenke.kopf={...head,z:0};hautFarben(F,skin,hd,.28);tuchFarben(F,cloth);if(m)panzerFarben(F,PANZER,m,0);
   if(o.hals){T.als=tn.hals;const gr=Qe.grom?.is(g)?6:3,ob=Math.round(head.y+7),un=Math.round(cy-3);for(let y=ob;y<=un;y++){const f=(y-ob)/Math.max(1,un-ob),x=Math.round(head.x+(chest.x-head.x)*f);for(let i=-gr;i<gr;i++)T.set(x+i,y,i<-gr+2||y<ob+5?HAUT+SCHATTEN:HAUT)}}
   const br=FORM.brustUnten(cy,mk,fat),vz=Q[0].y,un=gurtO-2-vz,mR=Math.max(mk,.42)/* Rücken auch bei Normalen lesbar */;
-  const heb={r:this.gehoben('r'),l:this.gehoben('l')},muskel=(P,y,w,k,f,d)=>{const s=P.s*w,v=P.vorn;let q=MUSKEL[v?'muskelVorn':'muskelHinten'](s-(v?.5:0),w,y-vz,br-vz,un,k,f,d,heb[s<0===v?'r':'l']);if(P.st>2.4)q=q>0?1:0;if(P.st>4)q=0;/* am Rand gestaucht: nur weich */if(q>0&&P.st<2.4&&Math.abs(s)<2)ZE[v?'brust':'ruecken']++;return q};
+  const heb=o.heb||{r:this.gehoben('r'),l:this.gehoben('l')},muskel=(P,y,w,k,f,d)=>{const s=P.s*w,v=P.vorn;let q=MUSKEL[v?'muskelVorn':'muskelHinten'](s-(v?.5:0),w,y-vz,br-vz,un,k,f,d,heb[s<0===v?'r':'l']);if(P.st>2.4)q=q>0?1:0;if(P.st>4)q=0;/* am Rand gestaucht: nur weich */if(q>0&&P.st<2.4&&Math.abs(s)<2)ZE[v?'brust':'ruecken']++;return q};
   const koerper=(x,q,P)=>{const y=q.y,w=q.a,links=x-q.l,rand=links-(1.6+(y>cy+1&&y<cy+9?1:0));let c=X0;if(rand<0)c=X0+SCHATTEN;else{let k=0;
     if(haut||mk>.12||fat>.4||!P.vorn){k=muskel(P,y,w,haut?mk:P.vorn?Math.max(.22,mk*.7):mR,fat,haut?S.duenn:0);if(!haut){if(P.vorn&&y>br+1&&fat<=.4)k=0;const wirbel=!P.vorn&&Math.abs(P.s*w)<.7;k=k===2&&!wirbel?1:k===-1&&mk<.6?0:k}}
     if(!P.vorn&&k===0&&y>=-37&&y<gurtO-1&&P.st<2.2){const s=Math.abs(P.s*w),e=(y+37)*.34;if(s>1.1+e&&s<2.2+e&&mk>.1)k=1}/* hohles Kreuz: zwei weiche Falten zum Gurt */
@@ -276,7 +279,7 @@ class Figur{
   else for(const q of Q)if(q.y>=-30&&q.y<=gurtU)for(let x=q.l;x<=q.r;x++)T.set(x,q.y,x-q.l<3?GURT+SCHATTEN:GURT);
   // Schließen des Umhangs an beiden Schultern, von vorn zu sehen
   const mt=!nackt&&Qe.mantle(g);if(mt&&cosG(t)>.2){T.als=tn.brust;F[UMHANG+SAUM]=mt.trim;for(const s of[-1,1]){const q=Q[2],P=cl(Math.cos((s>0?48:132)*RAD-psi),-1,1),x=Math.round((q.l+q.r)/2+P*(q.r-q.l)/2);for(let b=0;b<2;b++)for(let c=0;c<2;c++)T.set(cl(x+c-1,q.l,q.r),q.y+b,UMHANG+SAUM)}}
-  ZE.l=U.l;ZE.r=U.r;this.rumpfM=T.m;if(m||GU)RU.ruhig(T,F,[skin,hd,F[HAUT+HALB],F[HAUT+LICHT]]);if(m){T.als=tn.brust;RU.zier(m,RC,Q,psi,(x,y,c)=>T.set(x,y,PA.ton(TO,c,0)))}this.lege('rumpf',null,T,F,0,{fernBis:gurtU});if(!nackt)RU.abRumpf(this,o,{l:U.l-1,r:U.r+1-bauch},psi,t,GU);if(this.um)this.umhangLage(true)}
+  ZE.l=U.l;ZE.r=U.r;if(o.nur)/* oben: Hals, Brust, Bauch · unten: Hüfte, Gurt, Rock; dazwischen liegt im Kampf das vordere Bein */for(let i=0,g=(FORM.schnitt+OY)*B;i<N;i++)if(o.nur==='oben'?i>=g+B:i<g)T.m[i]=0;this.rumpfM=T.m;if(m||GU)RU.ruhig(T,F,[skin,hd,F[HAUT+HALB],F[HAUT+LICHT]]);if(m){T.als=tn.brust;RU.zier(m,RC,Q,psi,(x,y,c)=>T.set(x,y,PA.ton(TO,c,0)))}this.lege('rumpf',null,T,F,0,{fernBis:gurtU});if(!nackt)RU.abRumpf(this,o,{l:U.l-1,r:U.r+1-bauch},psi,t,GU);if(this.um)this.umhangLage(true)}
  // ── Umhang ── ein Bogen um den Rücken, von Schulter zu Schulter. über = nur der Teil, der dem Betrachter zugewandt ist und vor dem Rumpf liegt
  umhang(o){if(!this.Q.mantle(o.g)||this.um)return;this.um={...o,chest:{...o.chest}};if(this.zeichen)this.umhangLage(true)}
  umhangLage(ueber){const{g,a,chest,time,S}=this.um,mt=this.Q.mantle(g),t=this.th,C=voll(cosG(t)),Sv=voll(sinG(t)),s=sinG(t),c=cosG(t),T=new Feld(),F=this.palette().F,sp=Math.max(0,a.gaitSpeed??a.moveSpeed??0)/Math.max(.3,a.renderScale||1),run=cl(sp/150,0,1.1),trail=-Math.min(1.2,run)*9*Sv,ph=time*(2.1+run*6.5)+(a.seed||0),amp=.9+run*1.6,ob=Math.round(chest.y-4),n=mt.length+2,W=S.w,H=FORM.tiefe(S).H,ps=-Math.sin(winkelTex(t,S));let was=false;T.als=tn.umhang;F[UMHANG]=mt.color;F[UMHANG+SCHATTEN]=dunkel(mt.color,.27);F[UMHANG+SAUM]=mt.trim;
@@ -292,6 +295,6 @@ function zusammensetzen(F,je){const px=new Uint32Array(N),farbe=new Uint32Array(
   for(const i of L.rand)if(wer[i]===1)px[i]=L.dunkel||f&&(i<bis||fern[i])?u:kante(farbe[i]);else{wer[i]=2;px[i]=u}
   if(L.fern)for(const i of P)fern[i]=1;je?.(L,E)}return E}
 const rolle=(L,nr)=>nr>=BILD?L.farben.rollen[nr]:ROLLE[nr&15];
-const API={B,H,OX,OY,TEIL:TEIL.slice(1),STOFF,TON,BILD,FORM,MUSKEL,KLEID,RUESTUNG:RU,figur:(a,quelle)=>new Figur(a,quelle||W.MG),zusammensetzen,rolle,ellbogen,beuge,knick,vonHinten,ansicht,kopfWinkel,wenden,brustQuer};
+const API={B,H,OX,OY,misch,dunkel,hautFarben,tuchFarben,HAUT,TUCH,SCHATTEN,TIEF,imSchatten,kante,zahl,voll,TEIL:TEIL.slice(1),STOFF,TON,BILD,FORM,MUSKEL,KLEID,RUESTUNG:RU,figur:(a,quelle)=>new Figur(a,quelle||W.MG),zusammensetzen,rolle,ellbogen,beuge,knick,vonHinten,ansicht,kopfWinkel,wenden,brustQuer};
 if(typeof module==='object'&&module.exports)module.exports=API;else(W.MG??={}).figurTeile=API;
 })(typeof self!=='undefined'?self:globalThis);

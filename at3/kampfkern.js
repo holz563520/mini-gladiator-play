@@ -25,6 +25,7 @@ KK.lade=function(laufe){DATEIEN.forEach(function(n){if(n==='world'){var S=G.MG.s
 KK.th5b=!/[?&]th5b=0(?![0-9])/.test(G.location&&G.location.search||'');
 KK.PROBE=['reach-ai','hit-contact','block-contact','gangarten'];KK.PROBE_LOEWE=['gladiator-boden','katze-boden'];
 var v='';if(imWorker){G.window=G;v=(G.location.search.match(/[?&]v=([^&]*)/)||[])[1]||'';KK.lade(function(n){importScripts('../'+n+'.js?v='+v);});
+ if(/[?&]pk=1(?![0-9])/.test(G.location.search))importScripts('../figur/ruestung.js?v='+v,'../figur/teile.js?v='+v,'../figur/maler.js?v='+v);      // PK2b (KOERPER_FAHRPLAN.md): neuer Körper in den Bildern, rechnet nichts
  if(/[?&]probe=1/.test(G.location.search)){KK.PROBE.forEach(function(n){importScripts('../'+n+'.js?v='+v);});KK.wieFenster=true;}}
 // G9b: Erzeugung der Laborkämpfer braucht zusätzlich arena-challenges.js aus 1.0 (Bausteine der Herausforderungen: Gladiator mit Ausrüstung nach
 // Stufe, Löwe nach Stärke, Kampfwert). Erst bei der ersten Erzeugung geladen; ändert an der Kampfrechnung nichts. In Node lädt der Test die Datei vorher.

@@ -118,8 +118,10 @@ function hebelInfo(k){var r=O.roh(seed,A,k,ON),b=O.bilanz(seed,r,PD),fl=MK.fluss
   flut:gid(MK.zufuhrAktiv(M,k,t)),sab:gid(MK.sabAktiv(M,k,t))}}
 function pEhrlich(k,g){var o=k*M.NG+g,x={g:g,p:M.p[o],v:M.v[o]};return HBM?HBM.ehrlich(M,k,x,false).p:x.p}
 function gid(o){var r={};Object.keys(o).forEach(function(g){r[MD.GR[+g].id]=o[g]});return r}
+var PM13=/[?&]pm13=1\b/.test(Q);   // PM13: Reisezeit der Karren mit Hebelware (hebel.js), Tempo 1 wie fuhren.js
 function hebelAn(d){var k=d.k|0,op=d.op;if(!M||k<0||k>=n)return null;if(!H)vor(k);if(!M.hat[k]||(H&&PH===0))return null;
  if(op==='info')return hebelInfo(k);
+ if(op==='weg'){if(!PM13)return null;var WG={};(Array.isArray(d.von)?d.von.slice(0,16):[]).forEach(function(v){v=v|0;if(v<0||v>=n)return;var dw=H&&RS&&v!==k?RS.dauer(v,k,1):null;WG[v]={t:dw?dw.t:-1,name:nameVon(v)}});return{k:k,w:WG}}
  if(op==='angebot'){var AG={k:k,tag:M.tag[k],mj:{sollTage:MD.MJ.sollTage,elast:MD.MJ.elast,pMin:MD.MJ.pMin,pMax:MD.MJ.pMax},w:{}};(Array.isArray(d.l)?d.l.slice(0,16):[]).forEach(function(w){var y=wEhrlich(k,String(w),false);if(y)AG.w[String(w)]=y});return AG}   // RZ7 (raubmarkt.js): was op verkauf heute zahlen würde, ändert nichts
  if(HB16&&HB16.OPS[op]){if(H)H.r16M=M;return HB16.an({M:M,MK:MK,MD:MD,H:H,HA:HA,A:A,n:n,wPreis:function(k,w){return wEhrlich(k,w,true)},fluss:fl16,name:nameVon},d)}   // N16b
  var x=d.w!=null?wPreis(k,String(d.w)):null,bu=x&&HBM&&M.bu&&M.bu.length>0,br=bu?HBM.rest(M,k,x.g):0,m=Math.max(0,+d.m||0),t=M.tag[k];

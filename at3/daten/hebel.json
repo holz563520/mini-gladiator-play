@@ -7,5 +7,22 @@
  "flutDump": 0.5,
  "betrieb": {"preisTage": 30, "marge": 0.4, "pleiteP": 0.6, "pleiteRabatt": 0.5, "liefer": [100, 50, 0]},
  "mangel": {"anteil": 0.5, "tage": 7, "bestechungGrund": 20, "bestechungAnteil": 0.1, "beuteAnteil": 0.6},
- "maxWaren": 10
+ "maxWaren": 10,
+ "pm13": {"hinweis": "PM13, nur mit ?pm13=1, Vorschläge (Regel 11): deckel = versteckter Vorrat zahlt höchstens das Vielfache der Bestechung; jeTag = alle Verstecke zusammen höchstens so viel Gewinn je Tag, angespart bis topf (7 Tage); pleiteRabatt ersetzt betrieb.pleiteRabatt (30 Tage × 0,55 : 0,4 = 41 Tage bis bezahlt); karren = gemietete Karren zugleich, jeKarren = Stück je Karren, miete = Gold je Karren und Reisetag. deckel, jeTag, topf, karren und jeKarren stehen auch fest in hebel.js, der Test vergleicht.", "deckel": 1.25, "jeTag": 60, "topf": 420, "pleiteRabatt": 0.55, "karren": 5, "jeKarren": 60, "miete": 4,
+  "text": {
+   "heb.pm13.deckel": "However dear it gets, you see {g} gold at most.",
+   "heb.pm13.haendler": "The middlemen kept {g} gold. They always do.",
+   "heb.pm13.leer": "Nothing of yours is stored in this town.",
+   "heb.pm13.woanders": "Stored in other towns",
+   "heb.pm13.text": "Goods stay where you bought them. To sell them here, hire carts to bring them: {n} carts at most, {j} pieces each, {f} free right now.",
+   "heb.pm13.nichts": "Nothing waits for you elsewhere, except creditors.",
+   "heb.pm13.zeile": "{ort}: {m} {name}",
+   "heb.pm13.keinWeg": "No road leads here.",
+   "heb.pm13.knopf": "Cart {m} here · carts {n}, days {t}, {g} gold",
+   "heb.pm13.ok": "{m} {name} are on the road. Days until arrival: {t}, longer if the carter finds a tavern.",
+   "heb.pm13.kommt": "On the road to this town: {m} {name}, due on day {an}",
+   "heb.pm13.unterwegs": "On the road elsewhere: {m} {name}, due on day {an}",
+   "heb.grund.no_cart": "all your hired carts are on the road",
+   "heb.betr.pleite": "bankrupt, going cheap",
+   "heb.betr.berater": "Advisor: hoarded output is stored in that town and missing from the market, so the price climbs. The workers take their share in kind."}}
 }

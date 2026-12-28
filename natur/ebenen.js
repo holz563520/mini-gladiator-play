@@ -56,6 +56,7 @@ class Blatt{
  fill(a,b){typeof a==='object'&&a?this.strich([2,this.st,'fill',b?[a,b]:[a],this.f]):this.strich([1,this.st,this.weg(),'fill',a,this.f])}
  stroke(a){a?this.strich([2,this.st,'stroke',[a]]):this.strich([1,this.st,this.weg(),'stroke'])}
  clip(a,b){const o=typeof a==='object'&&a,c={vor:this.st[CLIP],st:this.st,p:o?null:this.weg(),q:o?a:null,r:o?b:a};this.fest=true;const s=this.z();s[CLIP]=c;s[ART]=s[SELTEN]=++nummer}
+ /* PK2b (figur/maler.js, nur mit ?pk=1): eine Lage des neuen Körpers, zusammengesetzt wird sie erst in male() */koerper(L){this.strich([3,this.st,L])}
  fillRect(x,y,w,h){this.strich([0,this.st,x,y,w,h,this.f])}
  setLineDash(d){const s=this.z();s[DASH]=d.length?d.slice():null;s[ART]=s[SELTEN]=++nummer}getLineDash(){return(this.st[DASH]||[]).slice()}
  // ══════ Wirklich malen: Teile in der Reihenfolge L ══════
@@ -70,10 +71,11 @@ class Blatt{
   const sammle=(f,x,y,w,h)=>{let k=-1;for(let i=gn-1;i>=0;i--){const q=G[i];if(q.f===f){k=i;break}const R=q.r;let auf=false;for(let t=0;t<q.n;t+=4)if(x<R[t]+R[t+2]&&R[t]<x+w&&y<R[t+1]+R[t+3]&&R[t+1]<y+h){auf=true;break}if(auf)break}
    if(k<0){k=gn++;if(!G[k])G[k]={f:'',n:0,r:[]};G[k].f=f;G[k].n=0}const q=G[k];q.r[q.n++]=x;q.r[q.n++]=y;q.r[q.n++]=w;q.r[q.n++]=h};
   const deckt=(s,f)=>typeof f==='string'&&f.charCodeAt(0)===35&&(f.length===7||f.length===4)&&s[9]===1&&s[10]==='source-over';
-  try{for(const T of L)for(let n=0,O=T.op;n<O.length;n++){const o=O[n],s=o[1];
+  /* PK2b: Lagen desselben Manns sammeln sich in seinem Feld und kommen in einem Zug ins Bild, sobald etwas anderes gemalt wird. Der Umriss weiß so, was vom selben Mann darunter liegt */let ks=null,ko=null;const KP=new Map(),koerper=()=>{if(!ko)return;stelle(ks);if(voll){g.beginPath();voll=false}lage(ks);ko.zeigen(g,Math.hypot(ks[0],ks[1]));ko=null};
+  try{for(const T of L)for(let n=0,O=T.op;n<O.length;n++){const o=O[n],s=o[1];if(o[0]===3){let f=KP.get(T.F);if(!f)KP.set(T.F,f=M.koerperNeu.feld());if(ko&&(ko!==f||ks[LAGE]!==s[LAGE]||ks[ART]!==s[ART]))koerper();ko=f;ks=s;f.legen(o[2]);continue}if(ko)koerper();
    if(o[0]===0&&n+1<O.length&&O[n+1][0]===0&&O[n+1][1][LAGE]===s[LAGE]&&O[n+1][1][ART]===s[ART]&&deckt(s,o[6])){stelle(s);if(voll){g.beginPath();voll=false}lage(s);let e=n;for(;e<O.length;e++){const q=O[e],z=q[1];if(q[0]!==0||z[LAGE]!==s[LAGE]||z[ART]!==s[ART]||!deckt(z,q[6]))break;if(q[4]>0&&q[5]>0)sammle(q[6],q[2],q[3],q[4],q[5])}
     leeren();n=e-1;continue}
-   if(s!==j)stelle(s);switch(o[0]){case 0:if(voll){g.beginPath();voll=false}farb(o[6]);lage(s);rechteck.call(g,o[2],o[3],o[4],o[5]);break;case 1:voll=true;pfad(o[2]);lage(s);if(o[3]==='fill')farb(o[5]),o[4]?g.fill(o[4]):fuelle.call(g);else g.stroke();break;default:farb(o[4]??jf);lage(s);g[o[2]](...o[3])}}}finally{g.restore()}}
+   if(s!==j)stelle(s);switch(o[0]){case 0:if(voll){g.beginPath();voll=false}farb(o[6]);lage(s);rechteck.call(g,o[2],o[3],o[4],o[5]);break;case 1:voll=true;pfad(o[2]);lage(s);if(o[3]==='fill')farb(o[5]),o[4]?g.fill(o[4]):fuelle.call(g);else g.stroke();break;default:farb(o[4]??jf);lage(s);g[o[2]](...o[3])}}if(ko)koerper()}finally{for(const f of KP.values())M.koerperNeu.weg(f);g.restore()}}
 }
 Object.defineProperty(Blatt.prototype,'fillStyle',{get(){return this.f},set(v){this.f=v}});
 for(let i=1;i<NE;i++)Object.defineProperty(Blatt.prototype,EIG[i],{get(){return this.st[6+i]},set(v){if(this.st[6+i]!==v){const s=this.z();s[6+i]=v;s[ART]=++nummer;if(i>2)s[SELTEN]=nummer}}});
@@ -106,6 +108,7 @@ function striche(T){if(T.st)return T.st;const R=T.st=[];let X0=1e9,Y0=1e9,X1=-1e
   if(cl&&umrissig(cl)){if(cl===zuletzt)continue;zuletzt=cl;form=p=cl.p}/* Brustpanzer: auf den Rumpf beschnitten, also zählt der Rumpf */
   else if(klar(s,o)&&!(netz&&o[0]===1&&o[3]==='stroke'&&s[9]>=.5))continue;
   else if(o[0]===0){kasten=true;bx=o[2];by=o[3];bw=o[4];bh=o[5]}
+  else if(o[0]===3){const K=o[2].stk;kasten=true;bx=by=1e9;bw=bh=-1e9;for(let i=0;i<K.length;i+=4){const q=K[i];if(!q.off.length)continue;bx=Math.min(bx,K[i+1]+q.x0);by=Math.min(by,K[i+2]+q.y0);bw=Math.max(bw,K[i+1]+q.x1+1);bh=Math.max(bh,K[i+2]+q.y1+1)}if(bw<bx)continue;bw-=bx;bh-=by}/* PK2b */
   else if(o[0]===2){const x=o[3];if(o[2]==='drawImage'){kasten=true;if(x.length>5){bx=x[5];by=x[6];bw=x[7];bh=x[8]}else{bx=x[1];by=x[2];bw=x[3]??x[0].width;bh=x[4]??x[0].height}}else if(o[2]==='strokeRect'){kasten=true;bx=x[0];by=x[1];bw=x[2];bh=x[3]}else continue}
   else{p=o[2];if(o[3]==='stroke')rand=s[8]*Math.hypot(s[0],s[1])*.72}
   const eck=(q,x,y,w,h)=>{const a=q[0]*x+q[2]*y+q[4],b=q[1]*x+q[3]*y+q[5],ax=q[0]*w,ay=q[1]*w,cx=q[2]*h,cy=q[3]*h,l=a+(ax<0?ax:0)+(cx<0?cx:0),r=a+(ax>0?ax:0)+(cx>0?cx:0),o=b+(ay<0?ay:0)+(cy<0?cy:0),u=b+(ay>0?ay:0)+(cy>0?cy:0);if(l<x0)x0=l;if(r>x1)x1=r;if(o<y0)y0=o;if(u>y1)y1=u};
@@ -121,6 +124,7 @@ function vielecke(S){if(S.Q)return S.Q;const R=S.Q=[],zu=(P,roh=0)=>{let x0=1e9,
   scheiben=P=>{const n=P.length/2;for(let i=0;i<n/2-1;i++){const j=n-1-i;zu([P[2*i],P[2*i+1],P[2*i+2],P[2*i+3],P[2*j-2],P[2*j-1],P[2*j],P[2*j+1]],2)}},o=S.o,s=o[1];
  if(S.form){const p=S.form,P=[];for(let i=0;i<p.length;i+=3){const q=p[i],x=p[i+2];if(x.length===2)P.push(q[0]*x[0]+q[2]*x[1]+q[4],q[1]*x[0]+q[3]*x[1]+q[5])}scheiben(P);return R}
  if(o[0]===0){eck(s,o[2],o[3],o[4],o[5]);return R}
+ if(o[0]===3){const K=o[2].stk;for(let k=0;k<K.length;k+=4){const U=M.koerperNeu.huelle(K[k]),Q=[];for(let i=0;i<U.length;i+=2){const a=K[k+1]+U[i],b=K[k+2]+U[i+1];Q.push(s[0]*a+s[2]*b+s[4],s[1]*a+s[3]*b+s[5])}if(Q.length)zu(Q)}return R}/* PK2b */
  if(o[0]===2){if(o[2]==='drawImage'){const x=o[3],v=x.length>5,[X,Y,W,H]=v?[x[5],x[6],x[7],x[8]]:[x[1],x[2],x[3]??x[0].width,x[4]??x[0].height],U=v?umriss(x[0],x[1],x[2],x[3],x[4]):umriss(x[0],0,0,x[0].width||1,x[0].height||1),Q=[];for(let i=0;i<U.length;i+=2){const a=X+U[i]*W,b=Y+U[i+1]*H;Q.push(s[0]*a+s[2]*b+s[4],s[1]*a+s[3]*b+s[5])}if(Q.length)zu(Q)}else if(o[2]==='strokeRect')eck(s,...o[3]);return R}
  const p=o[2],strich=o[3]==='stroke';let P=[],alt=null;const fertig=()=>{const n=P.length/2;if(n>=8&&n%2===0)scheiben(P);/* Rumpf und Glieder: Umriss hin und zurück, also Scheibe für Scheibe */else if(n>=3)zu(P,1);P=[]},dick=s[8]*Math.hypot(s[0],s[1])/2;
  for(let i=0;i<p.length;i+=3){const q=p[i],k=p[i+1],x=p[i+2],pkt=(u,v)=>{const X=q[0]*u+q[2]*v+q[4],Y=q[1]*u+q[3]*v+q[5];if(strich){if(alt){const dx=X-alt[0],dy=Y-alt[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*dick,ny=dx/l*dick,e=s[11]==='butt'?0:1,ex=ny*e,ey=-nx*e;zu([alt[0]+nx-ex,alt[1]+ny-ey,X+nx+ex,Y+ny+ey,X-nx+ex,Y-ny+ey,alt[0]-nx-ex,alt[1]-ny-ey])}alt=[X,Y]}else P.push(X,Y)};

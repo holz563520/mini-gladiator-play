@@ -230,7 +230,7 @@ K.teil('schwung',{vor:vor,nach:nach,stellen:[
  ['return{x:cx+s*half+trail*Math.pow(u,1.6)+wave,y:u*len*','return{x:cx+s*half+trail*Math.pow(u,1.6)+wave+(RS?RS.mx*u*u:0),y:(RS?RS.my*u*u:0)+u*len*'],
  ['if(!a.unarmored&&!(BG&&M.beltArt.deckt(BG)))for(','if(!a.unarmored&&!(BG&&M.beltArt.deckt(BG))&&!(!portrait&&'+AL+'?.rock?.(a,rect,pelvis.x,cloth,anchors,ctx,figLod)))for('],
  // Gewand: von vorn liegt der Umhang hinter allem, wird aber erst gemalt, wenn die Schultern feststehen; von hinten über Rumpf und Armen
- ['if(!a.unarmored&&!back)drawMantle(g,a,back);const anchors={};','const GW=!a.unarmored&&!portrait&&!a.bodyView&&'+AL+'?.mantel?.(a);if(!a.unarmored&&!back&&!GW)drawMantle(g,a,back);const anchors={};'],
+ ['if(!a.unarmored&&!back)drawMantle(g,a,back);const anchors={};','const GW=!KN&&!a.unarmored&&!portrait&&!a.bodyView&&'+AL+'?.mantel?.(a);if(!a.unarmored&&!back&&!GW)drawMantle(g,a,back);const anchors={};'],
  ["if(M.figureDecor&&!a.bodyView)M.figureDecor(a,{layer:'back',","if(GW&&!back)"+AL+".umhang(a,ctx,false,chest,bodyLift,bodyTilt,figLod);if(M.figureDecor&&!a.bodyView)M.figureDecor(a,{layer:'back',"],
  ['if(!a.unarmored&&back)drawMantle(g,a,true);','if(GW&&back)'+AL+'.umhang(a,ctx,true,chest,bodyLift,bodyTilt,figLod);else if(GW)'+AL+'.schulter(a,ctx,chest);else if(!a.unarmored&&back)drawMantle(g,a,true);'],
  ['beine:anchors,phase,geht:moving?Math.max(.45,stride):0','beine:anchors,phase:'+AL+'?.takt&&!portrait?'+AL+'.takt(a,phase):phase,geht:moving?Math.max(.45,stride):0'],
