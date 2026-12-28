@@ -269,14 +269,18 @@ if(!B27_OFF&&!B15_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF
 // (Gladiator-Wert GE zwischen k−0,5 und k+0,5, Toleranz 0,15). Werte und Siegquoten: BAER_SORTEN.md, Abschnitt „Einmessen (B28)“. Notausschalter ?baerB28=0.
 const B28_OFF=typeof location!=='undefined'&&/[?&]baerB28=0/.test(location.search);
 const B28_SKULLS=B28_OFF?{}:{blacknewfoundland:2,cantabrian:2,marsican:2,pizzly:5,alaska:5};
-const B28_BAL=B28_OFF?{}:{grizzly:1.25,californiagrizzly:1.2};// Ausnahme Thomas (27.11.2026): Grizzlys auf Augenhöhe mit Eisbär und Kodiak
-const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls0,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);const skulls=B28_SKULLS[id]??skulls0;
+// B30 (Wunsch von Thomas, 28.12.2026): so realistisch wie möglich, das Gewicht entscheidet, kein Bär bekommt einen Zuschlag. Ersetzt die Ausnahme für die Grizzlys vom 27.11.2026.
+// Totenköpfe nach dem Gewicht der Sorte: ☠1 bis 80 kg · ☠2 bis 150 · ☠3 bis 300 · ☠4 unter 500 · ☠5 ab 500. Die Kampfstärke nach Gewicht rechnet baer-kampf.js (K.gewicht). Notausschalter ?baerB30=0 (Stand B28).
+const B30_OFF=B28_OFF||typeof location!=='undefined'&&/[?&]baerB30=0/.test(location.search);
+const skullsKg=kg=>kg<=80?1:kg<=150?2:kg<=300?3:kg<500?4:5;
+const B28_BAL=B28_OFF||!B30_OFF?{}:{grizzly:1.25,californiagrizzly:1.2};// nur noch mit ?baerB30=0
+const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls0,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);const skulls=B30_OFF?B28_SKULLS[id]??skulls0:skullsKg(kg0);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,skulls0,bal:B28_BAL[id]??1,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
 const shapeOf=d=>{const B=breed((d?.bear||d)?.breed||d);return B._sh||(B._sh={...SHAPE0,...(B.shape||{})});};
 BAER.BREEDS=BREEDS;BAER.STATS=STATS;BAER.KAMPF=KAMPF;BAER.kampfOf=kampfOf;BAER.BAUART=BAUART;BAER.SHAPE0=SHAPE0;BAER.SHAPE_INFO=SHAPE_INFO;BAER.breed=breed;BAER.shapeOf=shapeOf;
-BAER.skullsOf=B=>(typeof B==='string'?breed(B):B).skulls;// seit B28 nach gemessener Kampfstärke (skulls0: Tabelle aus B0)
-BAER.BAL=B28_BAL;BAER.B28_SKULLS=B28_SKULLS;BAER.B28_OFF=B28_OFF;
+BAER.skullsOf=B=>(typeof B==='string'?breed(B):B).skulls;// seit B30 nach Gewicht (skulls0: Tabelle aus B0)
+BAER.BAL=B28_BAL;BAER.B28_SKULLS=B28_SKULLS;BAER.B28_OFF=B28_OFF;BAER.B30_OFF=B30_OFF;BAER.skullsKg=skullsKg;
 
 // ---------------------------------------------------------------- Fell und Köpfe (Sorten tragen sich in dist/baer-koepfe.js ein)
 BAER.COATS={_:[{id:'brown',name:'Brown',w:1,base:'#6b4a2e',light:'#8c6843',shade:'#4c3320',dark:'#2c1d12',muzzle:'#a78760',claw:'#d8c8a2'}]};

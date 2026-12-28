@@ -19,9 +19,9 @@ const seite=(p,q,o)=>{const dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1,v=dy/l*
 const oval=(a,b,A,Bb,r,s)=>((a-A)/r)**2+((b-Bb)/s)**2<1,ton=(T,sch,li)=>sch?T.d:li?T.l:T.g;
 
 // ══════ Glieder ══════ teil: ua Oberarm, fa Unterarm, t Schenkel, sh Schienbein. u Weg vom Körper weg, L Länge
-R.toene=toene;R.glied=(m,p,q,o,teil)=>{const T=toene(m),A=art(m),u=o.u,L=o.len,t=seite(p,q,o),rand=o.h-Math.abs(o.s),sch=t<0&&rand<1.6,k=teil.slice(1),z=c=>c||null;
+R.WERK={satz,oval,ton,muschel:(...a)=>muschel(...a)};/* PK3b: für arsenal.js und neue Sätze */R.toene=toene;R.glied=(m,p,q,o,teil)=>{const T=toene(m),A=art(m),u=o.u,L=o.len,t=seite(p,q,o),rand=o.h-Math.abs(o.s),sch=t<0&&rand<1.6,k=teil.slice(1),z=c=>c||null;
  const unten=k==='fa'||k==='sh',knoechel=k==='sh'&&L-u<2.4,ende=k==='sh'?L-u-2.4:L-u,li=t>.05&&t<.85&&u>(k==='sh'?5:2)&&u<(k==='sh'?5:2)+Math.min(5,L*.4);
- if(A)return z(knoechel?sch?T.d:T.g:A.glied(T,{u,L,t,sch,li,ende,k,teil,unten,rand,s:o.s,h:o.h}));if(m.NR)return undefined;
+ if(A)return z(knoechel&&!A.eigen/* PK3b: neue Sätze malen auch den Knöchel selbst, dort kann Haut sein */?sch?T.d:T.g:A.glied(T,{knoechel,u,L,t,sch,li,ende,k,teil,unten,rand,s:o.s,h:o.h}));if(m.NR)return undefined;
  if(knoechel)return z(sch?T.d:T.g);/* über dem Fuß nichts Kleines */const Q=m.q,mitte=Math.abs(u-L*.52),band=F=>ton(F,sch,t>.1&&t<.8);
  if(m.mat==='leather'){
   if(unten&&Q===6&&mitte<2&&Math.abs(o.s)<2)return z(mitte<1&&Math.abs(o.s)<1?T.s:band(T.b));
@@ -89,7 +89,7 @@ R.zier=(m,c,Q,psi,set)=>{const A=art(m),T=toene(m),q=m.q;if(m.NR&&!A)return;cons
   for(let j=0;j<h;j++){const z=Q.find(z=>z.y===y0+j);for(let i=0;i<b;i++){const k=Z[j][Math.min(b0-1,Math.floor((i+.5)/b*b0))],x=x0+i;if(k==='.'||x<z.l||x>z.r)continue;set(x,z.y,k==='s'?T.s:T.b[k])}}}};
 
 // ══════ Rock ══════ Streifen vier breit, unten ein Beschlag. X Lage auf dem Rock, y Zeile, l/r Rand, bis letzte Zeile
-R.rock=(m,X,x,y,l,r,bis,cloth)=>{const s=((X%5)+5)%5,sch=x-l<2,Q=m?m.q:0,A=m&&art(m),T=m&&toene(m),F=m&&m.form&&!A;if(A)return A.rock(T,{s,X,x,y,l,r,bis,sch,cloth});const g=m.mat==='metal'?'#6b4e34':m.mat==='medium'?m.L.leather:m.NR?m.L.leather||'#51463a':m.grund,d=dunkel(g,.3),tuch=y>-26&&x>l+2&&x<r-2;
+R.rock=(m,X,x,y,l,r,bis,cloth)=>{const s=((X%5)+5)%5,sch=x-l<2,Q=m?m.q:0,A=m&&art(m),T=m&&toene(m),F=m&&m.form&&!A;if(A){if(m.form&&s<2&&y>-26&&x>l+2&&x<r-2)return cloth;/* PK3b: Mannschaftsfarbe auch bei jedem Arsenal-Satz */if(A.rock)return A.rock(T,{s,X,x,y,l,r,bis,sch,cloth});const g=T.rock;return sch||s===0||y===-27?dunkel(g,.3):y>=bis-1&&s!==1?y===bis?dunkel(g,.3):hell(g,.12):g}const g=m.mat==='metal'?'#6b4e34':m.mat==='medium'?m.L.leather:m.NR?m.L.leather||'#51463a':m.grund,d=dunkel(g,.3),tuch=y>-26&&x>l+2&&x<r-2;
  if(F&&s===1&&tuch&&y>-26)return cloth;/* PK3a: Streifen der Mannschaft zwei Punkte breit und in jeder Güte */if(s===0)return tuch&&(Q||F)?cloth:d;if(sch)return d;if(Q>=2&&y>=bis-1&&!m.NR){const F=m.mat==='leather'?Q>=5?T.b:null:Q>=4?T.b:T.e;if(F)return y===bis?F.d:F.g}if(Q===0&&s===3&&y>-23)return misch(g,d,.5);return y===-27?d:g};
 
 // ══════ Ruhe ══════ (Thomas, 28.12.2026: so verpixelt wie die Köpfe) Ein Punkt ohne gleichfarbigen Nachbarn nimmt die häufigste Farbe um sich an, bis keiner mehr allein steht. Haut bleibt, wie PK1a sie malt
@@ -100,12 +100,12 @@ R.ruhig=(T,F,haut=[])=>{const m=T.m,f=T.f,D=[-1,1,-B,B],D8=[...D,-B-1,-B+1,B-1,B
 // ══════ Abstehende Teile ══════ eigenes Teil, eigener Umriss. F(x,y) → Farbe
 // F.anbau(P,fn,far,seite,z,T) rastert das Vieleck P und legt es als eigene Lage ab
 const richt=(x,y)=>{const l=Math.hypot(x,y)||1;return{x:x/l,y:y/l}},pkt=(p,d,a,e,b)=>[p.x+d.x*a+e.x*b,p.y+d.y*a+e.y*b];
-R.abArm=(F,o)=>{const stueckT=(T,k)=>(P,fn,far)=>F.anbau(P,fn,far,o.side,F.gelenke[k+o.side.toUpperCase()].z,T);const f=t=>{const m=t&&F.stoffe(t);return m&&art(m)?.ab?{A:art(m),T:toene(m)}:null},t=F.winkel,S=voll(sinG(t)),aus=-Math.sign(cosG(t)||1)*(o.side==='r'?1:-1)*(1-Math.abs(S));
+R.abArm=(F,o)=>{if(F.Q.form)return;/* PK3b: im Spiel legt maler.js Abstehendes selbst ab, gemerkt */const stueckT=(T,k)=>(P,fn,far)=>F.anbau(P,fn,far,o.side,F.gelenke[k+o.side.toUpperCase()].z,T);const f=t=>{const m=t&&F.stoffe(t);return m&&art(m)?.ab?{A:art(m),T:toene(m)}:null},t=F.winkel,S=voll(sinG(t)),aus=-Math.sign(cosG(t)||1)*(o.side==='r'?1:-1)*(1-Math.abs(S));
  // Ellbogen: nach hinten; aus = zur Außenseite des Körpers
  const mi={x:(o.root.x+o.target.x)/2,y:(o.root.y+o.target.y)/2},hin=richt((o.elbow.x-mi.x)*.6-S*2.2+aus*2.6,(o.elbow.y-mi.y)*.6+.2),s=o.oben&&f(o.rs);
  if(s&&s.A.ab.schulter)s.A.ab.schulter(s.T,{x:Math.round(o.root.x),y:Math.round(o.root.y),aus,S,side:o.side,far:o.far,d:o.thin,stueck:stueckT(s.T,'schulter')});const e=o.oben&&o.unten&&f(o.rfa);if(e&&e.A.ab.ellbogen)e.A.ab.ellbogen(e.T,{p:{x:Math.round(o.elbow.x),y:Math.round(o.elbow.y)},hin,quer:{x:-hin.y,y:hin.x},far:o.far,d:o.thin,stueck:stueckT(e.T,'ellbogen')})};
 const voll=v=>cl(v*1.4143,-1,1);
-R.abBein=(F,o)=>{if(!o.unten||!o.rsh)return;const m=F.stoffe(o.rsh),A=art(m);if(!A?.ab?.knie)return;const T=toene(m),t=F.winkel,S=voll(sinG(t)),aus=-Math.sign(cosG(t)||1)*(o.side==='r'?1:-1)*(1-Math.abs(S)),hin=richt(S*2+aus*2,-.25);A.ab.knie(T,{p:{x:Math.round(o.knee.x),y:Math.round(o.knee.y)},hin,quer:{x:-hin.y,y:hin.x},far:o.far,side:o.side,vorn:cosG(t)>-.09,d:o.thin,stueck:(P,fn,far)=>F.anbau(P,fn,far,o.side,F.gelenke['knie'+o.side.toUpperCase()].z,T)})};
+R.abBein=(F,o)=>{if(F.Q.form||!o.unten||!o.rsh)return;const m=F.stoffe(o.rsh),A=art(m);if(!A?.ab?.knie)return;const T=toene(m),t=F.winkel,S=voll(sinG(t)),aus=-Math.sign(cosG(t)||1)*(o.side==='r'?1:-1)*(1-Math.abs(S)),hin=richt(S*2+aus*2,-.25);A.ab.knie(T,{p:{x:Math.round(o.knee.x),y:Math.round(o.knee.y)},hin,quer:{x:-hin.y,y:hin.x},far:o.far,side:o.side,vorn:cosG(t)>-.09,d:o.thin,stueck:(P,fn,far)=>F.anbau(P,fn,far,o.side,F.gelenke['knie'+o.side.toUpperCase()].z,T)})};
 // Ort am Rumpf: Winkel w rundum (90 Bauchmitte, 0 im Bild rechts, 180 links, 270 Kreuz, so wie man ihn von vorn sieht) → x und wie weit er zum Betrachter zeigt
 const ort=(q,w,psi)=>{const t=w*RAD-psi,b=(q.r-q.l+1)/2;return{x:(q.l+q.r+1)/2+Math.cos(t)*b,zu:Math.sin(t)}};
 
@@ -117,7 +117,7 @@ R.gurtFarbe=(G,x,q,l,r,psi)=>{const T=G.T,y=q.y,sch=x-l<2,v=y-G.oben,h=G.unten-G
 // Schnalle oder Scheibe: nur auf der Bauchseite, beim Drehen schmaler, von hinten nichts
 R.schnalle=(G,U,psi,t,set)=>{const c=cosG(t);if(c<=-.09)return[];const b0=G.scheibe?9:6,b=Math.max(1,Math.round(b0*Math.min(1,Math.max(0,c)*1.15))),o=ort(U,90,psi),x0=Math.round(cl(o.x-b/2,U.l,U.r+1-b)),y0=G.scheibe?-34:G.oben-1,h=G.scheibe?9:G.unten-G.oben+2,L=[],T=G.T;
  for(let i=0;i<b;i++)for(let j=0;j<h;j++){const f=(i+.5-b/2)/(b/2),v=(j+.5-h/2)/(h/2),ra=Math.hypot(f,v);let k;if(G.scheibe){if(ra>1.04)continue;k=ra>.74?(j<h/2?T.gold.l:T.gold.d):ra>.42?T.gold.g:T.rot.g}else{const e=i===0||i===b-1||j===0||j===h-1;if(e&&(i===0||i===b-1)&&(j===0||j===h-1)&&b>3)continue;k=b<3||e?(j===0?T.b.l:j===h-1?T.b.d:T.b.g):T.d}set(x0+i,y0+j,k);L.push([x0+i,y0+j])}return L};
-R.abRumpf=(F,o,U,psi,t,G)=>{const leg=T=>(P,fn,far)=>F.anbau(P,fn,far,null,1,T),bein=s=>{const b=F.beinM[s];if(!b)return 0;return cl((b.knee.x-b.hip.x)/Math.max(6,b.knee.y-b.hip.y),-.36,.36)};
+R.abRumpf=(F,o,U,psi,t,G)=>{if(F.Q.form&&o.nur==='oben')return;const leg=T=>(P,fn,far)=>F.anbau(P,fn,far,null,1,T),bein=s=>{const b=F.beinM[s];if(!b)return 0;return cl((b.knee.x-b.hip.x)/Math.max(6,b.knee.y-b.hip.y),-.36,.36)};
  if(G){const T=G.T,stueck=leg(T);if(G.teile==='riemen'){/* drei Riemen vorn, unten ein Beschlag, schwingen mit dem Bein */[118,90,62].forEach((w,i)=>{const q=ort(U,w,psi);if(q.zu<.3)return;const k=bein(q.x<(U.l+U.r)/2?'r':'l')*.5,x=Math.round(q.x)-1,y=G.unten+1,b=q.zu>.55?3:2;stueck([[x,y],[x+b,y],[x+b+k*8,y+9],[x+k*8,y+9]],(X,Y)=>Y>=y+7?Y===y+8?T.b.d:T.b.l:X-x-k*(Y-y)<1?T.d:T.g)})}
   else{const tuch=G.scheibe&&ort(U,90,psi);if(tuch&&tuch.zu>.1){const b=Math.max(2,Math.round(7*tuch.zu)),x=Math.round(cl(tuch.x-b/2,U.l,U.r+2-b)),y=G.unten,k=(bein('l')+bein('r'))*.25;stueck([[x,y],[x+b,y],[x+b+k*11,y+12],[x+k*11,y+12]],(X,Y)=>{const f=X-x-k*(Y-y);return Y>=y+10?Y===y+11?T.b.d:T.l:f<2?T.rot.d:f>=b-3&&f<b-1?T.rot.l:T.rot.g})}
    for(const[w,s]of[[0,'l'],[180,'r']]){const q=ort(U,w,psi);if(q.zu<-.35)continue;const b=q.zu>.5?7:q.zu>.1?6:4,rn=w===0?q.x>(U.l+U.r)/2:q.x>(U.l+U.r)/2,x=Math.round(q.x-(q.zu>.5?b/2:rn?b-2:2)),y=G.unten,k=bein(s),h=11;stueck([[x,y],[x+b,y],[x+b+k*h,y+h-2],[x+b-1+k*h,y+h],[x+1+k*h,y+h],[x+k*h,y+h-2]],(X,Y)=>{const f=X-x-k*(Y-y);return Y>=y+h-2?Y===y+h-1?T.b.d:T.b.g:f<1.5?T.d:f>=b-3&&f<b-1&&Y>y+1&&Y<y+7?T.l:T.g},F.fern(s)&&q.zu<.3)}}}
@@ -164,8 +164,8 @@ function muschel(T,o,tief,weit){const{p,hin,quer}=o;o.stueck([pkt(p,hin,-tief*.5
 R.SAETZE=SAETZE;R.GURT=GURT;
 
 // ══════ PK3a: Güte an der Form ══════ nur mit m.form (maler.js). Leiter: 0 zerfetzter Saum · 1 glatter Saum · 2 geschlitzter Saum · 3 Saum in Spitzen, Kniebuckel · 4 breite Zungen, etwas länger, Kniebuckel · 5 dazu Kamm auf der Schulter · 6 hoher Kamm, Spitze am Ellbogen, lange Spitzen
-R.rockLang=m=>m.q===0?-2:m.q===4?1:0;
-R.rockWeg=(m,X,x,y,l,r,bis)=>{const s=((X%5)+5)%5,u=bis-y,k=Math.floor(X/5),Q=m.q;if(y<=-22)return false;/* bis hierher reicht das Tuch darunter */if(m.kaputt&&((k%3)+3)%3===1)return true;/* zerbrochen: Streifen fehlen, das Bein darunter ist zu sehen */
+R.rockLang=m=>art(m)?0:m.q===0?-2:m.q===4?1:0;
+R.rockWeg=(m,X,x,y,l,r,bis)=>{const s=((X%5)+5)%5,u=bis-y,k=Math.floor(X/5),A=art(m),Q=A?A.saum??1:m.q;/* PK3b: Arsenal-Sätze haben einen glatten Saum, sonst Feld saum 0 bis 6 */if(y<=-22)return false;/* bis hierher reicht das Tuch darunter */if(m.kaputt&&((k%3)+3)%3===1)return true;/* zerbrochen: Streifen fehlen, das Bein darunter ist zu sehen */
  if(Q===0)return u<[0,3,1,4,2][((k*3+(s>1?1:0))%5+5)%5]-1||u<0&&(x<l+1||x>r-1);if(u<0)return true;
  if(Q===2)return s<2&&u<4;if(Q===3||Q===5)return s===0&&u<4||(s===1||s===4)&&u<(Q===3?3:2);if(Q===6)return s===0&&u<5||(s===1||s===4)&&u<3;if(Q===4)return s<2&&u<3&&(k&1)===0;return false};
 // Abstehende Teile je Güte: Knie, Schulter, Ellbogen. Gemalt um 0,0, P = Vieleck, f = Farbe(x,y). vx = Seite, nach der es zeigt (-1 links, 0 zum Betrachter, 1 rechts)

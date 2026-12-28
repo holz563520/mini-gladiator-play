@@ -74,7 +74,9 @@ const HOLD=['pin','tear','crush','flay','grapple','drag','bein','nape','toss','c
 const PART_MAX={kopf:30,hals:26,brust:44,bauch:40,vl:24,hl:24},PARTS=Object.keys(PART_MAX);K.PARTS=PARTS;
 K.PART_DE={kopf:'Kopf',hals:'Hals',brust:'Brust',bauch:'Flanke',vl:'Vorderpranke',hl:'Hinterlauf'};
 const PART_EN={kopf:'head',hals:'neck',brust:'chest',bauch:'flank',vl:'forepaw',hl:'hind leg'};
-function params(D){const s=D.stats,f=v=>v/50,Br=B.breed(D.breed),wf=Math.pow(D.weight/250,.6)*(K.OPT.bal===0?1:Br.bal||1);// B28: Ausgleich je Sorte (BAER.BAL, Vorschlag)
+// B30 (Wunsch von Thomas, 28.12.2026): Das Gewicht entscheidet. Bis 250 kg wie bisher, darüber zählt jedes Kilo mehr. Notausschalter ?baerB30=0
+K.SCHWER=B.B30_OFF?.6:2;K.gewicht=kg=>Math.pow(kg/250,kg>250?(K.OPT.schwer??K.SCHWER):.6);
+function params(D){const s=D.stats,f=v=>v/50,Br=B.breed(D.breed),wf=K.gewicht(D.weight)*(K.OPT.bal===0?1:Br.bal||1);// Ausgleich je Sorte (BAER.BAL): seit B30 leer
  const swipe=100*(.5+.5*f(s.pranke))*(.7+.3*f(s.kraft))*wf,bite=85*(.5+.5*f(s.biss))*(.8+.2*f(s.kraft))*wf;
  return {swipe,slam:swipe*1.5,bite,shake:bite*.4,ram:30*(.5+.5*f(s.kraft))*wf*wf,res:32*(.6+.4*f(s.zaeh))*wf,mass:D.weight*(.6+.4*f(s.kraft)),
   pace:cl(.7+.3*f(s.tempo),.6,1.25),stam:.7+.3*f(s.ausdauer),wild:cl(s.wild/100,0,1),mut:cl(s.mut/100,0,1),interrupt:26*(.7+.3*f(s.zaeh))*wf,
@@ -112,7 +114,9 @@ function grabLimb(b,V){const L=M.limbs?.[M.limbs.length-1];if(L&&L.owner===V.id&
 function holdLimb(b){const L=b.carry;if(!L)return;const m=mawWorld(b),f=B.facing(b.fig),sh=Math.sin((S.battle?.time||0)*38);L.x=m.x+f*2;L.y=b.y+1;L.z=Math.max(0,m.z-5);L.vx=L.vy=L.vz=0;L.t=0;L.angle=(f>0?.5:2.64)+.5*sh;}
 function tossLimb(b){const L=b.carry;b.carry=null;if(!L)return;holdLimb(b);delete L.carried;const f=B.facing(b.fig),side=Math.random()<.5?-1:1;L.vx=-f*rnd(110,170);L.vy=side*rnd(160,230);L.vz=rnd(95,110);L.t=0;/* landet, bevor die Bewegung des Spiels nach 1,5 s endet */
  b.tossed=(b.tossed||0)+1;log(b.g.name+' shakes the '+(LIMB_EN[L.part]||'limb')+' like a rag and flings it into the sand.');}
-function napeChance(b,V){if(!K.OPT.genick||!human(V)||V.g.dead||V.napeTried||V.g.body.neck?.missing||V.g.body.head?.missing)return 0;return M.health(V.g)<K.OPT.genickHp?.35:0;}
+function napeChance(b,V){if(!K.OPT.genick||!human(V)||V.g.dead||V.napeTried||V.g.body.neck?.missing||V.g.body.head?.missing)return 0;const n=nacken(b.bear.weight);return M.health(V.g)<K.OPT.genickHp*n?Math.min(.8,.35*n):0;}
+// B30: Je schwerer der Bär, desto früher reicht es fürs Genick (380 kg: unter 53 statt 40 Gesundheit, 500 kg: 65, 1200 kg: 92). Sonst stünde er minutenlang über einem Liegenden.
+function nacken(kg){return B.B30_OFF?1:Math.min(2.3,Math.pow(Math.max(1,K.gewicht(kg)),.35));}
 K.napeChance=napeChance;K.mawWorld=mawWorld;
 
 // ---------------------------------------------------------------- Sand (B3c2): spritzt unter den Pranken beim Anrennen, beim Schlag auf den Boden und beim Aufprall.
