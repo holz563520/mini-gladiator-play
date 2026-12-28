@@ -5,6 +5,7 @@
 // 2) Marktkern (hebel-n16c.js buecher): bekommt von spiel.js die Liste aus markt(bu); der Spielstand ist die Wahrheit, der Markt wird nur abgeglichen (nie doppelt, auch nach dem Laden).
 //    Ware loben oder schlechtmachen = Mode in genau einem Ort, Stadt verleumden = Händler meiden sie, Glaube = nur Haltungen aus z.dwi. Deckel für eigene Geschäfte: deckel(b).
 // 3) Hauptkern: Menü (oeffnen), Zitate beim Antippen (zitate für gerede.js, zitat für die Stadtansicht). Texte in sprache/buecher-en.json, erst beim ersten Buch oder Menü geladen.
+// PM2: Feld bu.vor = Kennung eines Auftrags des Intrigenplaners, der beim Anheften schon bezahlt ist: Preis 0, gilt nur, während komitee/intrigen/buch.js genau diesen Auftrag ausführt (gilt), Deckel 0 (sein Gewinn zählt im Topf des Ziels).
 // Nur erfundene Waren, Orte und ein erfundener Kult, nie wirkliche Gruppen. Niemand rächt sich am Spieler, Orte mit eigenem Betrieb bleiben von übler Nachrede verschont (E15).
 // Kosten: nichts je Bild, nichts je Tick; ein Abgleich je Spieltag, sonst nur beim Antippen. Notausschalter ?i16=0: kein Menü, keine Zitate, keine Wirkung im Markt; Bücher bleiben gespeichert.
 (function(root){
@@ -23,12 +24,13 @@ function text(v,n){return typeof v==='string'&&v.length<=n}
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 function werte(b){return STUFEN[b.s][b.t]}
 function preis(s){return STUFEN[s].preis}
-function deckel(b){return b.t==='glaube'?0:Math.round(preis(b.s)*DECKEL)}
+function deckel(b){return b.t==='glaube'||b.vor!=null?0:Math.round(preis(b.s)*DECKEL)}
 
 // ── 1) Weltkern ──
 function form(b){return !!b&&typeof b==='object'&&THEMEN.indexOf(b.t)>=0&&ganz(b.s,1,3)&&ganz(b.c,0,15)&&text(b.on,60)&&
- (b.t==='lob'||b.t==='hetze'?GRUPPEN.indexOf(b.g)>=0:!b.g)&&(b.t==='stadt'?ganz(b.zk,0,1048575)&&text(b.zn,60):b.zk==null)}
-function pruefe(w){return form(w.bu)&&w.preis===preis(w.bu.s)&&(w.bu.t!=='stadt'||w.bu.zk!==w.k)}
+ (b.t==='lob'||b.t==='hetze'?GRUPPEN.indexOf(b.g)>=0:!b.g)&&(b.t==='stadt'?ganz(b.zk,0,1048575)&&text(b.zn,60):b.zk==null)&&(b.vor==null||text(b.vor,40)&&!!b.vor)}
+function gilt(w){var P=root.AT3PMBUCH||(typeof module!=='undefined'&&module.exports?require('./komitee/intrigen/buch.js'):null);return !!P&&w.q===w.bu.vor&&P.gilt(w.bu.vor)}      // PM2
+function pruefe(w){return form(w.bu)&&w.preis===(w.bu.vor!=null?0:preis(w.bu.s))&&(w.bu.vor==null||gilt(w))&&(w.bu.t!=='stadt'||w.bu.zk!==w.k)}
 function laufend(L,tag){return (L||[]).filter(function(b){return b.bis>tag})}
 // Warum geht dieses Buch gerade nicht? '' = geht
 function sperre(L,k,b,tag){L=L||[];if(laufend(L,tag).length>=MAX)return 'voll';
@@ -36,8 +38,8 @@ function sperre(L,k,b,tag){L=L||[];if(laufend(L,tag).length>=MAX)return 'voll';
  if(b.t==='stadt')return L.some(function(x){return x.t==='stadt'&&x.zk===b.zk&&x.bis+NACH>tag})?'stadt':'';
  return L.some(function(x){return x.t==='glaube'&&x.k===k&&x.bis>tag})?'glaube':''}
 // Vor dem Bezahlen fragen (darf), danach eintragen (buche). D = z.dwi
-function darf(D,w,tag){return !(D.bu||[]).some(function(b){return b.q===w.q})&&!sperre(D.bu,w.k,w.bu,tag)}
-function buche(z,D,w,tag,ort){var b=w.bu,W=werte(b),n={q:w.q,t:b.t,k:w.k,on:b.on,c:b.c,s:b.s,von:tag,bis:tag+W.tage};if(b.g)n.g=b.g;
+function darf(D,w,tag){return (w.bu.vor==null||w.preis===0&&gilt(w))&&!(D.bu||[]).some(function(b){return b.q===w.q})&&!sperre(D.bu,w.k,w.bu,tag)}
+function buche(z,D,w,tag,ort){var b=w.bu,W=werte(b),n={q:w.q,t:b.t,k:w.k,on:b.on,c:b.c,s:b.s,von:tag,bis:tag+W.tage};if(b.g)n.g=b.g;if(b.vor!=null)n.vor=b.vor;
  if(b.t==='stadt'){n.zk=b.zk;n.zn=b.zn;var O=ort(b.zk);if(O)[['handel',W.handel],['stimmung',W.stimmung]].forEach(function(e){if(O.ein.length<64)O.ein.push([e[0],e[1],n.bis,w.q])})}
  D.bu=(D.bu||[]).filter(function(x){return x.bis+HALL>tag});D.bu.push(n);return n}
 function kopie(b){return JSON.parse(JSON.stringify(b))}

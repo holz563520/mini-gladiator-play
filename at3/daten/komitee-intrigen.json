@@ -1,0 +1,7 @@
+{
+ "format": 1,
+ "hinweis": "Zahlen des Intrigenplaners Cassian Voss (INTRIGENPLANER_FAHRPLAN.md, Phase PM). Alle Zahlen sind Vorschläge (Regel 11). deckel (PM2): rueck = Rückfluss aus Hebeln höchstens so viel Mal der bezahlte Preis; jeTag = höchstens so viel Gold Gewinn je Tag Laufzeit, Rückfluss und Mehrpreis beim eigenen Verkauf zusammen; betriebe = so viele Betriebe zugleich aus Cassians Hand, betriebJeTag = ihr Ertrag zusammen je Tag. buch (PM2): offen = offene Aufträge zugleich, jeZiel = Zeilen je Ziel, bytes = Größe von z.pm im Spielstand. wirkung (PM2): so viele Tage wirkt ein Hebel, wenn der Auftrag selbst keine Dauer t nennt; so lange läuft der Schattenmarkt mindestens mit. Jeder weitere Schritt bekommt einen eigenen Abschnitt (markt, wort, maenner, s1 …).",
+ "deckel": {"rueck": 1.25, "jeTag": 60, "betriebe": 3, "betriebJeTag": 60},
+ "buch": {"offen": 32, "jeZiel": 64, "bytes": 16000},
+ "wirkung": {"geruecht": 10, "sabotage": 10, "mode": 20, "umleiten": 5, "sonst": 1}
+}

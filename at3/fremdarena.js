@@ -20,6 +20,7 @@
 // AP12 (23.12.2026): Feld hf = Nummer der angenommenen Herausforderung (herausforderung.js prüft sie und schließt sie): Preisgeld × HF_FAKTOR (am Kampftag zusätzlich doppelt), Sieg bringt HF_RUHM Ruhm mehr. Fehlt es, gilt alles wie vorher.
 // AP8b (23.12.2026): Feld hr = Hausregel der Arena (hausregel.js, 1–9), wie sie beim Losschicken zu sehen war. Der Weltkern merkt sie nur und gibt sie an den Kampf weiter. Fehlt es, wird ohne Hausregel gekämpft.
 // P3 (25.12.2026): Feld kf = gekaufter Gegner {a: Angebot, p: bezahltes Gold, d: Preis für Spiele} aus kampfkauf.js. Bezahlt wird genau einmal, wenn der Zug losgeht; fehlt Gold oder stimmt der Preis nicht, geht niemand los.
+// PM2: kf.vor = Kennung eines Auftrags „kampfkauf“ des Intrigenplaners (komitee/intrigen/buch.js), beim Anheften schon bezahlt: Der Zug zieht nichts mehr ab und löst den Auftrag genau einmal ein. Preis und Regeln bleiben, die Kennung kommt nie an den Zug.
 //  Danach hängt der Kauf am Zug (Spielstand), der Kampf liest ihn. Nur für Arena-Parks mit Stufe, nie im Turnier (tr) oder bei einer Herausforderung (hf). Fehlt es, gilt alles wie vorher.
 // BS5 (BOGENTURNIER_FAHRPLAN.md, 27.12.2026): Zug zu einem Bogenturnier, erkennbar an bs=1 statt tr=1. Reise und Heimkehr wie bei TR1, alles dort führt bogenturnier.js. buchen schreibt für ihn verletzte und tote Träger zurück
 //  (Halle, Totenbuch, Bett), aber keinen Kampf: Buch, Chronik, Barde, Waffengeschichte, Köpfe, Ruf und Ruhm bleiben, wie sie sind.
@@ -43,8 +44,9 @@ function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length<=n}
 function ARP(){return lade('AT3ARENAPARK','arenapark.js')}      // AP6: Größe und Kampftage
 function HFO(){return lade('AT3FORDERUNG','herausforderung.js')}      // AP12
+function PMB(){return lade('AT3PMBUCH','komitee/intrigen/buch.js')}      // PM2
 function KFK(){return lade('AT3KAMPFKAUF','kampfkauf.js')}      // P3
-function kfOk(k){return !!k&&typeof k==='object'&&!Array.isArray(k)&&ganz(k.a,1,3)&&ganz(k.d,0,1)&&ganz(k.p,1,1e6)}
+function kfOk(k){return !!k&&typeof k==='object'&&!Array.isArray(k)&&ganz(k.a,1,3)&&ganz(k.d,0,1)&&ganz(k.p,1,1e6)&&(k.vor==null||txt(k.vor,40)&&!!k.vor)}
 function STU(){return lade('AT3ARENASTUFE','arenastufe.js')}      // AP6: Stufe und Preisgeld
 function istG(g){return !!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.name==='string'&&!!g.stats&&typeof g.stats==='object'}
 function tagVon(t){return Math.floor(t/TAG)}
@@ -159,8 +161,8 @@ function befehl(z,art,w,tr){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||
   var wl=welt(z),hk=w.gk==null?w.k:w.gk;if(w.s!=null&&!(wl&&ARP()&&ARP().hat(wl,w.k)&&ARP().hat(wl,hk))){melde(a,{tick:z.tick,ok:0,grund:'invalid',q:w.q});return}      // AP6: dort steht kein Arena-Park
   if(!z.per||!w.ids.every(function(id){return frei(z,a,id)})){melde(a,{tick:z.tick,ok:0,grund:'nobody',q:w.q});return}
   if(w.hf!=null&&!(HFO()&&HFO().gilt(z,w))){melde(a,{tick:z.tick,ok:0,grund:'invalid',q:w.q});return}      // AP12: verfallen, abgelehnt oder falsche Zahl
-  if(w.kf!=null){var nk=tr||!STU()||w.stufe===0||!KFK()||(w.spieltag!=null?1:0)!==w.kf.d||!KFK().gueltig(w.kf,STU().von(wl,w.k),w.ids.length,w.hr||0)?'price':!z.bau||(z.bau.gold|0)<w.kf.p?'gold':'';if(nk){melde(a,{tick:z.tick,ok:0,grund:nk,q:w.q});return}
-   z.bau.gold=(z.bau.gold|0)-w.kf.p;z.bau.zaehler=(z.bau.zaehler|0)+1}      // P3: hier und nur hier wird bezahlt, der Zug geht im selben Schritt los
+  if(w.kf!=null){var nk=tr||!STU()||w.stufe===0||!KFK()||(w.spieltag!=null?1:0)!==w.kf.d||!KFK().gueltig(w.kf,STU().von(wl,w.k),w.ids.length,w.hr||0)?'price':w.kf.vor!=null?PMB()&&PMB().loese(z,w.kf.vor,w)?'':'price':!z.bau||(z.bau.gold|0)<w.kf.p?'gold':'';if(nk){melde(a,{tick:z.tick,ok:0,grund:nk,q:w.q});return}
+   if(w.kf.vor==null){z.bau.gold=(z.bau.gold|0)-w.kf.p;z.bau.zaehler=(z.bau.zaehler|0)+1}}      // P3: hier und nur hier wird bezahlt, der Zug geht im selben Schritt los
   var ab0=w.s!=null&&GLA().ludTor(z)||[a.sx,a.sy];w.ids.forEach(function(id){var c=P.finde(z.per,id);P.los(z.per,c);c.auf=A_FORT;P.geh(z,c,ab0[0],ab0[1])});           // zum Parkausgang (AP6: zum Tor des Ludus), dann fort
   var t={q:w.q,k:w.k,ort:w.ort,gr:w.gr,x:w.x,y:w.y,seed:w.seed>>>0,ids:w.ids.slice(),n0:w.ids.length,ab:z.tick,an:0,heim:0,zu:0,ri:-1,rk:0,ep:0,m2:0,erg:null};
   if(w.s!=null){t.s=w.s;t.gk=hk;t.stufe=w.stufe===0||!STU()?0:STU().von(wl,w.k);t.dop=w.spieltag!=null?1:0;if(w.spieltag!=null)t.sp=w.spieltag;if(w.tor)t.tor=w.tor.slice();NAMEN.forEach(function(f){if(w[f])t[f]=w[f]})}

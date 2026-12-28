@@ -22,6 +22,8 @@
 // N16a: hebel {id, op, k, kid (Kennung von Betrieb oder Versteck), …} → markt {id, tag, heb} (hebelAn): Wirtschaft manipulieren (aufkaufen, verkaufen, überschwemmen, Betriebe, künstlicher Mangel). ?n16a=0 aus.
 // N16c: hebel {id, h, …} → markt {id, tag, hebel} (hebel-n16c.js): h vorschau {k, e, tage} · sabotage {k, a speicher|brunnen, g} · mode {zelle, ruhm, g} ·
 // buecher {l} · nachbarn {k} (I16b Lügenbücher) · geruecht {k, a, g} · geruechte {k} · ziele {schl} · umleiten {schl, ziel} · umgeleitet {schl}; Zustand mit dem Marktstand (o.hb). Notausschalter ?n16c=0.
+// PM2 (Intrigenplaner): hebel {…, pm: Kennung, pz: {z Ziel, ab, n, je, c, bis}, orte} → markt {id, tag, pm: Antwort} (pmAn): ein Auftrag von Cassian Voss, je Kennung genau einmal; die letzten 64 Kennungen samt Antwort liegen
+// im Marktstand (o.pm). pm null = noch nicht so weit, noch einmal fragen; {nein:1} = abgelehnt. An jedem betroffenen Ort läuft der Schattenmarkt aus I16b ohne seinen Eingriff mit, ein Topf je Ziel deckelt den Vorteil des Spielers. Ohne pm alles wie bisher.
 // N15d2: Preisverlauf je Ort und Spieltag (preise.js, Ring der letzten 30 Tage, nur mit Händlern); Antwort „markt“ trägt verlauf, Schildart „preis:<Gruppe>“. ?n15d2=0 aus.
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 // B11d: Ereignisse (ortsereignisse.js, daten/ortsereignisse.json) am Haken M.ere; Antworten „markt“ tragen er {id, wo, rest}. ?b11=0 aus.
@@ -121,10 +123,10 @@ function hebelAn(d){var k=d.k|0,op=d.op;if(!M||k<0||k>=n)return null;if(!H)vor(k
  if(op==='angebot'){var AG={k:k,tag:M.tag[k],mj:{sollTage:MD.MJ.sollTage,elast:MD.MJ.elast,pMin:MD.MJ.pMin,pMax:MD.MJ.pMax},w:{}};(Array.isArray(d.l)?d.l.slice(0,16):[]).forEach(function(w){var y=wEhrlich(k,String(w),false);if(y)AG.w[String(w)]=y});return AG}   // RZ7 (raubmarkt.js): was op verkauf heute zahlen würde, ändert nichts
  if(HB16&&HB16.OPS[op]){if(H)H.r16M=M;return HB16.an({M:M,MK:MK,MD:MD,H:H,HA:HA,A:A,n:n,wPreis:function(k,w){return wEhrlich(k,w,true)},fluss:fl16,name:nameVon},d)}   // N16b
  var x=d.w!=null?wPreis(k,String(d.w)):null,bu=x&&HBM&&M.bu&&M.bu.length>0,br=bu?HBM.rest(M,k,x.g):0,m=Math.max(0,+d.m||0),t=M.tag[k];
- if(op==='kauf'){if(!x||!(m>0))return null;var mm=Math.min(m,Math.max(0,Math.floor(x.v)));if(!(mm>0))return{m:0,gold:0};var rb=HB16?HB16.rabatt(M,k,x.g):0,kostV=function(x,q){return Math.ceil(q*x.b*(x.p+Math.max(x.p,zielNach(x,-q)))/2*(1-rb))},xe=bu&&HBM.schatten(M,k,x)||x,kost=function(q){var c=kostV(x,q);return xe===x?c:Math.max(c,Math.ceil(kostV(xe,q)-br))};   // N16b: bestochene Gilde verkauft billiger
+ if(op==='kauf'){if(!x||!(m>0))return null;var mm=Math.min(m,Math.max(0,Math.floor(x.v)));if(!(mm>0))return{m:0,gold:0};var rb=HB16?HB16.rabatt(M,k,x.g):0,rbE=M.pmz&&rb>0?pmRabatt(k,x.g):rb,kostV=function(x,q,e){return Math.ceil(q*x.b*(x.p+Math.max(x.p,zielNach(x,-q)))/2*(1-(e?rbE:rb)))},xe=bu&&HBM.schatten(M,k,x)||x,kost=function(q){var c=kostV(x,q);return xe===x?c:Math.max(c,Math.ceil(kostV(xe,q,1)-br))};   // N16b: bestochene Gilde verkauft billiger
  
   var gm=d.gmax!=null?Math.max(0,+d.gmax||0):Infinity;if(kost(mm)>gm){var lo=0,hi=mm;for(var it=0;it<24&&hi-lo>1;it++){var mi=Math.floor((lo+hi)/2);if(kost(mi)<=gm)lo=mi;else hi=mi}mm=lo;if(!(mm>0))return{m:0,gold:0,arm:1}}   // gmax: höchstens so viel Gold
-  if(xe!==x)HBM.verbrauche(M,k,x.g,kostV(xe,mm)-kost(mm));var z=Math.max(x.p,zielNach(x,-mm));MK.vorratWeg(M,k,x.g,mm);return{m:mm,gold:kost(mm),p:x.p,ziel:z,rabatt:rb}}
+  if(xe!==x)HBM.verbrauche(M,k,x.g,kostV(xe,mm,1)-kost(mm));var z=Math.max(x.p,zielNach(x,-mm));MK.vorratWeg(M,k,x.g,mm);return{m:mm,gold:kost(mm),p:x.p,ziel:z,rabatt:rb}}
  if(op==='verkauf'||op==='dazu'){if(!x||!(m>0))return null;var z2=Math.min(x.p,zielNach(x,m)),vg=Math.floor(m*x.b*(x.p+z2)/2);
   if(bu&&op==='verkauf'){var xv=HBM.schatten(M,k,x);if(xv){var ve=Math.floor(m*x.b*(xv.p+Math.min(xv.p,zielNach(xv,m)))/2);vg=Math.min(vg,Math.floor(ve+br));HBM.verbrauche(M,k,x.g,vg-ve)}}
   MK.vorratDazu(M,k,x.g,m);return{m:m,gold:op==='dazu'?0:vg,p:x.p,ziel:z2}}
@@ -207,13 +209,13 @@ function ausText(t){if(!t||t.form!==SFORM||typeof t.kopf!=='string'||typeof t.d!
   if(!o||o.seed!==t.seed||o.n!==t.n||o.T!==t.T)throw new Error('kopf');return o})}
 function sichern(){if(!N15B2C2)return Promise.resolve(null);if(LADEP)return Promise.resolve(LADEP);if(!H||!M||PH===0)return Promise.resolve(null);var t0=performance.now();
  while(!sauber()&&einSchritt()){}if(!sauber())return Promise.resolve(null);
- var o={seed:seed,n:n,T:T,m:MK.sichern(M),h:HA.standSichern(H,PK)};if(S)o.s=SR.sichern(S,PK);if(HB)o.hb=HBM.sichern(M,H);ST.sichernMs=performance.now()-t0;ST.sichern=(ST.sichern||0)+1;
+ var o={seed:seed,n:n,T:T,m:MK.sichern(M),h:HA.standSichern(H,PK)};if(S)o.s=SR.sichern(S,PK);if(HB){o.hb=HBM.sichern(pmOhne(),H);var pmo=pmSichern();if(pmo)o.pm=pmo}ST.sichernMs=performance.now()-t0;ST.sichern=(ST.sichern||0)+1;
  return zuText(o).then(function(x){ST.sichernText=x.d.length;ST.packMs=performance.now()-t0;return x})}
 function einsetzen(){var o=LADE;LADE=null;LADEP=null;if(!o||(o.seed>>>0)!==seed||o.n!==n||!(o.T>=0)){ST.ladenFehler='passt nicht';return}
  var t0=performance.now();if(!MK.laden(M,o.m)){ST.ladenFehler='markt';return}
- if(!HA.standLaden(H,o.h,PK)){ST.ladenFehler='handel';M.hat.fill(0);cur=0;handelNeu();return}   // Markt schon überschrieben: sauber von Tag 0 neu
+ if(!HA.standLaden(H,o.h,PK)){ST.ladenFehler='handel';if(HB)pmLaden(o.pm?{k:o.pm.k}:null);M.hat.fill(0);cur=0;handelNeu();return}   // Markt schon überschrieben: sauber von Tag 0 neu
  if(S&&!(o.s&&SR.laden(S,o.s,PK)))SR.abHeute(S,M);
- if(HB)HBM.laden(HB,M,H,o.hb);   // N16c: Gerüchte, Umleitungen, Moden (alte Stände ohne: leer)   // N15c: alter Stand ohne Stadtrechnung: ab heute frisch
+ if(HB){HBM.laden(HB,M,H,o.hb);pmLaden(o.pm)}   // N16c: Gerüchte, Umleitungen, Moden (alte Stände ohne: leer)   // N15c: alter Stand ohne Stadtrechnung: ab heute frisch
  T=o.T|0;PH=1;cur=0;ANK=false;ck=0;if(VL)PR.leeren(VL);ST.geladen=T;ST.ladenMs=performance.now()-t0}
 function laufHandel(t0,g){
  if(PH>0&&fragen.length&&(T>=ZIEL||t0-fragen[0].t>WARTE))while(fragen.length){var f=fragen.shift();if(f.ek||f.liste||f.schild||(f.k>=0&&f.k<n))antwortMarkt(f,g);else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
@@ -234,22 +236,78 @@ function hebel(d){if(!HB||!M)return null;var k=d.k|0,R=null,gi=function(id){var 
  else if(h==='sabotage'){if(k>=0&&k<n){if(!H)vor(k);R=HBM.sabotage(HB,MK,MD,M,k,d.a,gi(d.g))}}
  else if(h==='mode'){if(!H||PH>0)R=HBM.mode(HB,A,M,n,d.zelle|0,+d.ruhm||0,gi(d.g),H?T:ZIEL)}
  else if(h==='nachbarn'){if(k>=0&&k<n)R=HBM.nachbarn(HB,A,M,n,k,Math.min(8,d.max|0||5)).map(function(x){return{k:x.k,d:Math.round(x.d*10)/10,name:nameVon(x.k)}})}
- else if(h==='buecher'){if(!H||PH>0)R=HBM.buecher(HB,M,H,(Array.isArray(d.l)?d.l.slice(-16):[]).map(function(e){return{b:String(e.b||'').slice(0,40),k:e.k|0,g:e.g==null?-1:gi(e.g)<0?-2:gi(e.g),plus:Math.max(-0.9,Math.min(2,+e.plus||0)),von:e.von|0,bis:e.bis|0,max:+e.max||0}}),H?T:ZIEL)}   // I16b: Abgleich mit dem Spielstand
+ else if(h==='buecher'){if(!H||PH>0)R=pmBuecher((Array.isArray(d.l)?d.l.slice(-16):[]).map(function(e){return{b:String(e.b||'').slice(0,40),k:e.k|0,g:e.g==null?-1:gi(e.g)<0?-2:gi(e.g),plus:Math.max(-0.9,Math.min(2,+e.plus||0)),von:e.von|0,bis:e.bis|0,max:+e.max||0}}),H?T:ZIEL)}   // I16b: Abgleich mit dem Spielstand
  else if(H&&PH>0){if(h==='geruecht'&&k>=0&&k<n)R=HBM.geruecht(HB,H,k,d.a,gi(d.g),T);else if(h==='geruechte')R=HBM.geruechte(H,k,T);
   else if(h==='ziele'&&s)R=HBM.ziele(HB,A,M,n,s[5],s[6]).map(function(x){return{k:x.k,d:x.d,name:nameVon(x.k)}});
   else if(h==='umleiten'&&s){R=HBM.umleiten(HB,HA,MD,M,H,s,d.ziel|0);if(R)R.zielName=nameVon(R.ziel)}
   else if(h==='umgeleitet'&&s)R=HBM.umgeleitet(HA,H,s)}
  ST.hebel=(ST.hebel|0)+(R?1:0);return R}
+// PM2 Aufträge des Intrigenplaners (komitee/intrigen/buch.js im Weltkern, bote.js im Hauptkern). M.pm = [[Kennung, Antwort als Text]] (Ring), M.pmz = es gibt Orte mit Topf. Je Ziel und Ort steht ein Eintrag
+// {b:'PM:'+Ziel, k, g:-1 (alle Gruppen), max, ad, von, bis, ab, n, je, c} in M.bu; damit rechnen schatten, rest und verbrauche aus hebel-n16c.js wie bei einem Lügenbuch. Alle Einträge eines Ziels teilen sich einen Topf (pmTopf):
+// je Tag Laufzeit je Gold, weniger c (so viel Gewinn darf das Auftragsbuch selbst zurückbuchen). Cassians eigene Geschäfte rechnen mit dem echten Preis und gehen nie in den Schatten. Seine Verstecke und Rechte haben Kennungen unter 0.
+var PMRING=64,PMORTE=48,PMMODE=24,PMO={kauf:1,verkauf:1,flut:1,mangel:1,beute:1,mono:1,maut:1,sperre:1,gpreis:1,gmenge:1,gziel:1,einzug:1},PMH={geruecht:1,sabotage:1,mode:1,umleiten:1},PMKID={mangel:1,beute:1,mono:1,maut:1,sperre:1,gpreis:1,gmenge:1,gziel:1,einzug:1};
+function pmE(e){return typeof e.b==='string'&&e.b.slice(0,3)==='PM:'}
+function pmHeute(){return H?T:ZIEL}
+function pmRabatt(k,g){var R=M.r16||[],r=0;for(var x=0;x<R.length;x+=7)if(R[x]===4&&R[x+1]===k&&R[x+2]===g&&R[x+5]>=0&&M.tag[k]<R[x+4]&&R[x+3]>r)r=R[x+3];return r>0.9?0.9:r}
+// Topf je Ziel: an jedem Ort gleich viel verbraucht, Obergrenze wächst mit den Tagen
+function pmTopf(){if(!M||!M.pmz)return;var A={},t=pmHeute();M.bu.forEach(function(e){if(pmE(e))A[e.b]=Math.max(A[e.b]||0,e.ad)});M.bu.forEach(function(e){if(pmE(e)){e.ad=A[e.b];e.max=Math.max(0,e.je*Math.max(0,Math.min(e.n,t-e.ab+1))-e.c)}})}
+// Schatten für neue Orte anlegen, abgelaufene fallen weg (hebel-n16c.js buecher; Moden und Gerüchte bleiben unberührt)
+function pmSchatten(neu){var mo=M.mo||[];M.mo=[];HBM.buecher(HB,M,{ein:H?H.ein:null,gl:[]},(M.bu||[]).concat(neu),pmHeute());M.mo=mo;HBM.anM(HB,M);M.pmz=M.bu.some(pmE)?1:0;pmHaken()}
+// Was Cassian am Angebot dreht (M.pms) und was aus seinen Verstecken von selbst zurückkommt (M.pmv), sieht der Schatten nicht
+function pmHaken(){var s=M.scha;if(!M.pmz||!s||s.pm)return;M.scha={pm:1,nach:s.nach,vor:function(S,k,t,ab,er){var L=M.pms||[],V=M.pmv||[],a=ab,x;
+  if(ab)for(x=0;x<L.length;x+=5)if(L[x]===k&&t>=L[x+3]&&t<L[x+4]){if(a===ab)a=Float64Array.from(ab);a[L[x+1]]-=L[x+2]}
+  for(x=V.length-1;x>=0;x--)if(V[x][0]===k&&V[x][4]<=t){S.last[V[x][1]]+=V[x][2];V.splice(x,1)}
+  s.vor(S,k,t,a,er)}}}
+function pmBuecher(L,t){var B=M.pmz?M.bu.filter(pmE):[],mo=(M.mo||[]).filter(pmE);if(!B.length&&!mo.length)return HBM.buecher(HB,M,H,L,t);
+ var sch=M.sch;M.mo=M.mo.filter(function(e){return !pmE(e)});var R=HBM.buecher(HB,M,H,L,t);M.bu=M.bu.concat(B);B.forEach(function(e){if(!M.sch.has(e.k))M.sch.set(e.k,sch.get(e.k))});M.mo=M.mo.concat(mo);pmSchatten([]);return R}
+function pmAn(d){var q=d.pm,k=d.k|0,L,i;if(!M||!HB||!N16A||typeof q!=='string'||!/^pm[A-Za-z0-9_.-]{1,38}$/.test(q)||k<0||k>=n)return null;
+ if(!H)vor(k);else if(PH===0||LADE||LADEP||T<ZIEL)return null;if(!M.hat[k])return null;      // vorbereiten, laden, aufholen: später noch einmal fragen, sonst ginge die Wirkung mit dem alten Stand verloren
+ L=M.pm||(M.pm=[]);for(i=0;i<L.length;i++)if(L[i][0]===q){var e=L.splice(i,1)[0];L.push(e);return JSON.parse(e[1])}
+ var a=null;try{a=pmTu(d,k)}catch(x){ST.pmFehler=String(x&&x.message||x)}a=JSON.stringify(a||{nein:1});L.push([q,a]);if(L.length>PMRING)L.splice(0,L.length-PMRING);ST.pm=(ST.pm|0)+1;return JSON.parse(a)}
+function pmTu(d,k){var P=d.pz||{},id='PM:'+String(P.z||''),t=pmHeute(),op=d.op,h=d.h,O=[k],hat={},alt=0,G=M.NG,B24=null,s=null,g=null,a=null;
+ if(h!=null?!eigenPM(PMH,h):!eigenPM(PMO,op))return null;if(h==null&&PMKID[op]&&!(d.kid<0))return null;if(!P.z||!(P.bis>t))return null;
+ if(op==='beute'){var v=null;(M.pmv||[]).forEach(function(e){if(e[3]===d.kid)v=e});if(!v)return null;O=[v[0]]}
+ if(op==='mono'&&HB16)O=O.concat(HB16.gebiet(A,n,k).orte);
+ if(h==='umleiten'){s=Array.isArray(d.schl)?d.schl.map(Number):[];O.push(d.ziel|0,s[6]|0)}
+ if(h==='mode'){var J=Object.assign({},HB.J.mode,{maxOrte:PMMODE,max:99});B24=Object.assign({},HB,{J:Object.assign({},HB.J,{mode:J})});g=MD.gi[d.g];if(g==null)return null;O=O.concat(HBM.erreicht(B24,A,M,n,d.zelle|0,+d.ruhm||0).orte)}
+ if(Array.isArray(d.orte))O=O.concat(d.orte.slice(0,8).map(function(x){return x|0}));
+ (M.bu||[]).forEach(function(e){if(pmE(e)&&e.bis+HBM.NACH>t){alt++;if(e.b===id)hat[e.k]=1}});
+ O=O.filter(function(x){if(hat[x]||!(x>=0&&x<n)||!M.hat[x])return false;hat[x]=1;return true});if(alt+O.length>PMORTE)return{nein:1,grund:'orte'};
+ pmSchatten(O.map(function(x){return{b:id,k:x,g:-1,max:0,von:t,bis:P.bis|0}}));
+ M.bu.forEach(function(e){if(e.b===id){e.ab=P.ab|0;e.n=Math.max(0,Math.min(60,P.n|0));e.je=Math.max(0,Math.min(60,+P.je||0));e.c=Math.max(0,+P.c||0);e.bis=Math.max(e.bis,P.bis|0)}});pmTopf();
+ M.sch.forEach(function(S,x){HBM.schatten(M,x,{g:0})});      // was der Spieler bis eben gehandelt hat, gehört noch in beide Märkte
+ var bu=M.bu,sab=M.sab||[],mo=(M.mo||[]).length,ne;M.bu=[];M.sab=[];
+ try{if(h==='mode'){a=HBM.mode(B24,A,M,n,d.zelle|0,+d.ruhm||0,g,t);if(a)M.mo[M.mo.length-1].b=id}else a=h!=null?hebel(d):hebelAn(d)}
+ finally{M.bu=bu;ne=M.sab;M.sab=sab.concat(ne);if(M.sab.length>1280)M.sab.splice(0,M.sab.length-1280);M.pms=(M.pms||[]).concat(ne);for(var x=0;x<M.pms.length;)if(M.pms[x+4]<=M.tag[M.pms[x]])M.pms.splice(x,5);else x+=5;
+  M.sch.forEach(function(S,x){S.last=Array.prototype.slice.call(M.v,x*G,x*G+G)})}
+ if(a&&op==='mangel'&&a.m>0){var V=M.vst,y=V.length-6;(M.pmv=M.pmv||[]).push([V[y],V[y+1],V[y+2],V[y+4],V[y+3]])}
+ if(a&&op==='beute')M.pmv=M.pmv.filter(function(e){return e[3]!==d.kid});
+ return a}
+function eigenPM(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+// Marktstand: eigenes Feld o.pm {k Ring, b Einträge, s Schatten, m Moden, v Verstecke, a Angebot}; alte Stände ohne, ohne Aufträge fehlt es
+function pmOhne(){if(!M.pmz&&!(M.mo||[]).some(pmE))return M;var V=Object.create(M),da={};V.bu=(M.bu||[]).filter(function(e){return !pmE(e)});V.mo=(M.mo||[]).filter(function(e){return !pmE(e)});V.bu.forEach(function(e){da[e.k]=1});V.sch=new Map();(M.sch||new Map()).forEach(function(S,k){if(da[k])V.sch.set(k,S)});return V}
+function pmSichern(){var o={},B=(M.bu||[]).filter(pmE),da={},mo=(M.mo||[]).filter(pmE);if(M.pm&&M.pm.length)o.k=M.pm.map(function(e){return e.slice()});
+ if(B.length){o.b=B.map(function(e){da[e.k]=1;return[e.b,e.k,e.max,e.ad,e.von,e.bis,e.ab,e.n,e.je,e.c]});o.s=[];M.sch.forEach(function(S,k){if(da[k])o.s.push([k,Array.from(S.C.v),Array.from(S.C.p),Array.from(S.last),S.ein?Array.from(S.ein):[]])})}
+ if(mo.length)o.m=mo.map(function(e){return[e.g,e.plus,e.von,e.bis,Array.from(e.o),e.b]});if(M.pmv&&M.pmv.length)o.v=M.pmv.map(function(e){return e.slice()});if(M.pms&&M.pms.length)o.a=M.pms.slice();return Object.keys(o).length?o:null}
+function pmLaden(o){o=o&&typeof o==='object'?o:{};var Z=function(L,l){return Array.isArray(L)&&(l==null||L.length===l)&&L.every(function(v){return typeof v==='number'&&isFinite(v)})},LI=function(L){return Array.isArray(L)?L:[]},ortOk=function(k){return k===Math.floor(k)&&k>=0&&k<n};
+ M.pm=LI(o.k).filter(function(e){if(!Array.isArray(e)||typeof e[0]!=='string'||typeof e[1]!=='string')return false;try{return !!JSON.parse(e[1])}catch(x){return false}}).slice(-PMRING);
+ M.pms=Z(o.a)&&o.a.length%5===0?o.a.slice(0,1280):[];M.pmv=LI(o.v).filter(function(e){return Z(e,5)});M.pmz=0;
+ var mo=LI(o.m).filter(function(e){return Array.isArray(e)&&e.length===6&&Z(e.slice(0,4),4)&&e[0]>=0&&e[0]<M.NG&&Z(e[4])&&pmE({b:e[5]})}).slice(-16);
+ if(mo.length){M.mo=(M.mo||[]).concat(mo.map(function(e){return{g:e[0],plus:e[1],von:e[2],bis:e[3],o:Int32Array.from(e[4].filter(ortOk)),b:e[5]}}));HBM.anM(HB,M)}
+ var B=LI(o.b).filter(function(e){return Array.isArray(e)&&e.length===10&&pmE({b:e[0]})&&Z(e.slice(1),9)&&ortOk(e[1])}).slice(0,PMORTE);if(!B.length)return;
+ var eig={};(M.bu||[]).forEach(function(e){eig[e.k]=1});M.bu=(M.bu||[]).concat(B.map(function(e){return{b:e[0],k:e[1],g:-1,max:e[2],ad:e[3],von:e[4],bis:e[5],ab:e[6],n:e[7],je:e[8],c:e[9]}}));pmSchatten([]);
+ LI(o.s).forEach(function(e){if(!Array.isArray(e)||eig[e[0]]||!Z(e[1],M.NG)||!Z(e[2],M.NG)||!Z(e[3],M.NG))return;var S=M.sch.get(e[0]);if(!S)return;S.C.v=e[1].slice();S.C.p=e[2].slice();S.last=e[3].slice();if(Z(e[4],M.NG))S.ein=e[4].slice()})}
 function nachricht(d){
  if(d.art==='welt'){if(d.gen===gen&&A&&(d.seed>>>0)===seed)return;gen=d.gen;seed=d.seed>>>0;PXY=null;A=d.ans||G.ansicht(d.buf.buffer);M=null;cur=0;ZK=null;
   daten().then(function(){if(!A)return;n=Math.min(A.orte.length,A.kopf?A.kopf[0]:A.orte.length);M=MK.neu(MD,n);if(HB)HBM.anM(HB,M);stadtNeu();ereNeu();OO=new Array(n);cur=0;handelNeu();weiter()},function(){})}
- else if(d.art==='spieltag'){var t=Math.max(0,d.tag|0);if(t!==ZIEL){if(t<ZIEL&&M){M.hat.fill(0);if(H)handelNeu()}ZIEL=t;cur=0;weiter()}}   // zurück in der Zeit (Probe, älterer Stand): von Tag 0 neu
+ else if(d.art==='spieltag'){var t=Math.max(0,d.tag|0);if(t!==ZIEL){if(t<ZIEL&&M){M.hat.fill(0);if(H)handelNeu()}ZIEL=t;if(M&&M.pmz&&HB&&M.bu.some(function(e){return pmE(e)&&e.bis+HBM.NACH<=pmHeute()}))pmSchatten([]);cur=0;weiter()}}   // zurück in der Zeit (Probe, älterer Stand): von Tag 0 neu
  else if(d.art==='frage'){fragen.push({id:d.id,k:d.k|0,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}
  else if(d.art==='ladung'){fragen.push({id:d.id,k:-1,liste:Array.isArray(d.liste)||ArrayBuffer.isView(d.liste)?Array.prototype.slice.call(d.liste,0,7*64):[],t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N15b2a
  else if(d.art==='raub'){var R=null;if(H&&M&&PH>0&&Array.isArray(d.schl)){R=HA.raub(MD,M,H,d.schl.map(Number));ST.raub=(ST.raub|0)+(R?1:0)}antwort({art:'markt',id:d.id,gen:gen,tag:T,raub:R})}   // N10d2b: Überfall, Ladung weg (handel.raub)
  else if(d.art==='sabotage'){var SR=null;if(M&&d.k>=0&&d.k<n&&Array.isArray(d.l)){if(!H)vor(d.k|0);if(M.hat[d.k|0])SR=sabotageAn(d.k|0,d.l.slice(0,8))}antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,sab:SR})}   // N10d2b2: Sabotage-Folgen (Angebot weniger auf Zeit, Vorrat weg)
+ else if(d.art==='hebel'&&d.pm!=null)antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,pm:pmAn(d)});   // PM2: Auftrag mit Kennung, genau einmal
  else if(d.art==='hebel'&&d.h!=null){var RH=null;try{RH=hebel(d)}catch(x){ST.hebelFehler=String(x&&x.message||x)}antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,hebel:RH})}   // N16c: Hebel mit Feld h (hebel-n16c.js); ohne h weiter N16a/N16b (op)
- else if(d.art==='hebel'){var HR=null;if(N16A&&(!H||PH>0)){try{HR=hebelAn(d)}catch(x){ST.hebFehler=String(x&&x.message||x)}if(HR)ST.heb=(ST.heb|0)+1}antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,heb:HR})}   // N16a
+ else if(d.art==='hebel'){var HR=null;if(N16A&&(!H||PH>0)){pmTopf();try{HR=d.op==='beute'&&d.kid<0?null:hebelAn(d)}catch(x){ST.hebFehler=String(x&&x.message||x)}pmTopf();if(HR)ST.heb=(ST.heb|0)+1}antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,heb:HR})}   // N16a
  else if(d.art==='echt'){if(H&&N15B2C&&d.buf){HA.echt(H,d.buf,T);ST.echt=(ST.echt||0)+1}}   // N15b2c: echte Ankunft und Rast aus dem Weltkern (über den Hauptkern)
  else if(d.art==='sichern'){var g0=gen;sichern().then(function(x){antwort({art:'markt',id:d.id,gen:g0,sicher:x})},function(x){ST.sichernFehler=String(x&&x.message||x);antwort({art:'markt',id:d.id,gen:g0,sicher:null})})}   // N15b2c2
  else if(d.art==='laden'){if(N15B2C2&&N15B&&d.stand&&typeof d.stand==='object'){var P=d.stand;LADEP=P;ausText(P).then(function(o){if(LADEP!==P)return;LADE=o;if(M)weiter()},function(x){if(LADEP===P)LADEP=null;ST.ladenFehler='text '+(x&&x.message||x)})}}   // N15b2c2: entpackt, eingesetzt an der nächsten Tagesgrenze nach dem Vorbereiten

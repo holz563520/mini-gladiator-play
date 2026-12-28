@@ -117,6 +117,8 @@ var TUN_V=false;function TUN(){if(root.AT3SCOUTTUN)return root.AT3SCOUTTUN;if(ty
 var TUN_ARTEN={tsTun:1,tsZurueck:1,tsKette:1,tsKetteAb:1,tsSchnitt:1},TUN_NACH={waffeArt:1,glaTraining:1,glaSorte:1,rangLieb:1,glaKlasse:1,numerius:1,glaEingriff:1};      // TS6: nach diesen Befehlen des Spielers gehört die Stelle ihm
 var KOM_V=false;function KOM(){if(root.AT3KOMITEE)return root.AT3KOMITEE;if(typeof module!=='undefined'&&module.exports)return require('./komitee.js');if(!KOM_V&&typeof root.importScripts==='function'){KOM_V=true;try{root.importScripts('komitee.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3KOMITEE||null}      // KO2: Komitee (z.ko), mit den Gladiatoren
 var KOM_ARTEN={koGesehen:1,koWaehle:1,koAb:1,koLaeute:1};
+var PMB_V=false;function PMB(){if(root.AT3PMBUCH)return root.AT3PMBUCH;if(typeof module!=='undefined'&&module.exports)return require('./komitee/intrigen/buch.js');if(!PMB_V&&typeof root.importScripts==='function'){PMB_V=true;try{root.importScripts('komitee/intrigen/buch.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3PMBUCH||null}      // PM2: Auftragsbuch des Intrigenplaners (z.pm), erst mit dem ersten Auftrag
+var PMB_ARTEN={pmDa:1};
 function TRO(){if(root.AT3TROPHAEEN)return root.AT3TROPHAEEN;if(typeof module!=='undefined'&&module.exports)return require('./trophaeen.js');if(!TRO_V&&typeof root.importScripts==='function'){TRO_V=true;try{root.importScripts('trophaeen.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3TROPHAEEN||null}var TRO_V=false;      // BO1: Trophäen (z.tro), erst mit dem ersten besiegten Berüchtigten
 var TRO_ARTEN={troGib:1};
 var RZ_ARTEN={rzLos:1,rzWahl:1,rzErgebnis:1,rzLaden:1,rzMarkt:1,rzFehlt:1};
@@ -224,6 +226,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.wv=null;                           // WK1: Marktstand für Waffen, erst mit der ersten Ware                          // WS2: Schmied, erst nach der Waffenkammer
  z.mr=null;                           // MV1: Reisende zum Markt am Ludus, erst mit der ersten Ware am Stand
  z.bq=null;                           // BO0: Geschichte der zehn Bosse, erst mit dem ersten eingebauten Boss
+ z.pm=null;                           // PM2: Auftragsbuch und Lage des Intrigenplaners
  z.ko=null;                           // KO2: Komitee, erst mit den Gladiatoren
  z.zi=null;                           // S6: kleine Ziele, erst mit dem Befehl zielStart
  z.bg=null;                           // BG2: Kerkerbuch, erst mit dem ersten Insassen
@@ -271,6 +274,7 @@ BEFEHLSARTEN.push([FIM_ARTEN,FIM]);      // FI7
 BEFEHLSARTEN.push([MAE_ARTEN,MAE]);      // MA6
 BEFEHLSARTEN.push([TUN_ARTEN,TUN]);      // TS6
 BEFEHLSARTEN.push([RST_ARTEN,RST]);      // HR3
+BEFEHLSARTEN.push([PMB_ARTEN,PMB]);      // PM2
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -293,7 +297,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.zi=null;z.kh=null;z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.lh=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.mr=null;z.fu=null;z.tb=null;z.kpf=null;z.ml=null;z.tks=null;z.tr=null;z.ost=null;z.bd=null;z.bg=null;z.tro=null;z.bq=null;z.ko=null;z.fi=null;z.sc=null}}   // neue Welt = Gebautes weg (FI1: auch das Kassenbuch)
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.zi=null;z.kh=null;z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.lh=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.mr=null;z.fu=null;z.tb=null;z.kpf=null;z.ml=null;z.tks=null;z.tr=null;z.ost=null;z.bd=null;z.bg=null;z.tro=null;z.bq=null;z.ko=null;z.pm=null;z.fi=null;z.sc=null}}   // neue Welt = Gebautes weg (FI1: auch das Kassenbuch)
   else if(BAU_ARTEN[b.art]){BAU().befehl(z,b.art,b.wert,b.nr);if(z.ges)GES().merk(z,b.art,b.wert)}      // N12ga: eigene Gestaltung schützen
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -310,6 +314,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(WLG_ARTEN[b.art]){if(z.gla&&WLG())WLG().befehl(z,b.art,b.wert)}      // WL3
   else if(ZIE_ARTEN[b.art]){if(z.gla&&ZIE())ZIE().befehl(z,b.art,b.wert)}      // S6
   else if(KOM_ARTEN[b.art]){if(z.gla&&KOM())KOM().befehl(z,b.art,b.wert)}      // KO2
+  else if(PMB_ARTEN[b.art]){if(z.pm&&PMB())PMB().befehl(z,b.art,b.wert)}      // PM2
   else if(TUN_ARTEN[b.art]){if(z.gla&&TUN())TUN().befehl(z,b.art,b.wert)}      // TS6
   else if(BRD_ARTEN[b.art]){if(BRD())BRD().befehl(z,b.art,b.wert)}      // BD1
   else if(RZ_ARTEN[b.art]){if(z.gla&&RZG())RZG().befehl(z,b.art,b.wert)}      // RZ1
@@ -427,6 +432,7 @@ function schritt(z,holen){
  if(z.gla&&z.tick%100===0&&BRD())BRD().schritt(z);      // BD1: ganz zum Schluss, was es Neues für den Barden gibt
  if(z.gla&&z.ma&&z.tick%100===0&&MAE())MAE().schritt(z);      // MA6: nach Turnier, Heimkehr und Training, was Quintus für seine Pläne zu tun hat
  if(z.gla&&z.tick%100===0&&KOM())KOM().schritt(z);      // KO2: nach allen anderen, die Arbeit einmal je Spieltag
+ if(z.pm&&z.tick%20===0&&PMB())PMB().schritt(z);      // PM2: neue Aufträge gehen auf den Weg
  if(z.gla&&z.tick%100===0&&SCO())SCO().tag(z);      // TS2: Gruppen und Trend, die Arbeit einmal je Spieltag
  if(z.ts&&z.gla&&z.tick%100===0&&TUN())TUN().schritt(z);      // TS6: Wartende einmal je Spieltag, Kette
  if(z.fi&&z.fi.m&&z.tick%500===0&&FIM())FIM().schritt(z);      // FI7: laufende Einfälle, einmal je Spielstunde, vor dem Schluss des Kassenbuchs
@@ -472,6 +478,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.bq&&BQU())BQU().abdruck(z.bq,f);      // BO0
  if(z.zi&&ZIE())ZIE().abdruck(z.zi,f);      // S6
  if(z.ko&&KOM())KOM().abdruck(z.ko,f);      // KO2
+ if(z.pm&&PMB())PMB().abdruck(z.pm,f);      // PM2
  if(z.ts&&SCO())SCO().abdruck(z.ts,f);      // TS2
  if(z.ts&&TUN())TUN().abdruck(z.ts,f);      // TS6
  if(z.tro&&TRO())TRO().abdruck(z.tro,f);      // BO1
@@ -505,7 +512,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{hr:z.hr?RSK('stand')?RST().stand(z.hr):z.hr:undefined/* HR3 */,ma:z.ma?MAE()?MAE().stand(z.ma):z.ma:undefined,/* MA6 */ts:z.ts?SCO()?SCO().stand(z.ts):z.ts:undefined,ko:z.ko?KOM()?KOM().stand(z.ko):z.ko:undefined,fi:z.fi?FIB(1)?FIB(1).stand(z.fi):z.fi:undefined,sc:z.sc?SCH()?SCH().stand(z.sc):z.sc:undefined,zi:z.zi?ZIE()?ZIE().stand(z.zi):z.zi:undefined,tro:z.tro?TRO()?TRO().stand(z.tro):z.tro:undefined,bq:z.bq?BQU()?BQU().stand(z.bq):z.bq:undefined,bg:z.bg?KER()?KER().stand(z.bg):z.bg:undefined,hf:z.hf?HFO()?HFO().stand(z.hf):z.hf:undefined,tr:z.tr?ATR()?ATR().stand(z.tr):z.tr:undefined,tks:z.tks?TKS()?TKS().stand(z.tks):z.tks:undefined,tkt:z.tkt?TKT()?TKT().standVon(z.tkt):z.tkt:undefined,hrt:z.hrt?HRT()?HRT().standVon(z.hrt):z.hrt:undefined,bs:z.bs?BST()?BST().stand(z.bs):z.bs:undefined,bd:z.bd?BRD()?BRD().stand(z.bd):z.bd:undefined,kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,ml:z.ml?MAL()?MAL().stand(z.ml):z.ml:undefined,td:z.td?DIE()?DIE().stand(z.td):z.td:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,lh:z.lh?LHA()?LHA().stand(z.lh):z.lh:undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{hr:z.hr?RSK('stand')?RST().stand(z.hr):z.hr:undefined/* HR3 */,ma:z.ma?MAE()?MAE().stand(z.ma):z.ma:undefined,/* MA6 */ts:z.ts?SCO()?SCO().stand(z.ts):z.ts:undefined,ko:z.ko?KOM()?KOM().stand(z.ko):z.ko:undefined,pm:z.pm?PMB()?PMB().stand(z.pm):z.pm:undefined/* PM2 */,fi:z.fi?FIB(1)?FIB(1).stand(z.fi):z.fi:undefined,sc:z.sc?SCH()?SCH().stand(z.sc):z.sc:undefined,zi:z.zi?ZIE()?ZIE().stand(z.zi):z.zi:undefined,tro:z.tro?TRO()?TRO().stand(z.tro):z.tro:undefined,bq:z.bq?BQU()?BQU().stand(z.bq):z.bq:undefined,bg:z.bg?KER()?KER().stand(z.bg):z.bg:undefined,hf:z.hf?HFO()?HFO().stand(z.hf):z.hf:undefined,tr:z.tr?ATR()?ATR().stand(z.tr):z.tr:undefined,tks:z.tks?TKS()?TKS().stand(z.tks):z.tks:undefined,tkt:z.tkt?TKT()?TKT().standVon(z.tkt):z.tkt:undefined,hrt:z.hrt?HRT()?HRT().standVon(z.hrt):z.hrt:undefined,bs:z.bs?BST()?BST().stand(z.bs):z.bs:undefined,bd:z.bd?BRD()?BRD().stand(z.bd):z.bd:undefined,kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,ml:z.ml?MAL()?MAL().stand(z.ml):z.ml:undefined,td:z.td?DIE()?DIE().stand(z.td):z.td:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,lh:z.lh?LHA()?LHA().stand(z.lh):z.lh:undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined,smi:z.smi&&SMI()?SMI().stand(z.smi):undefined,wv:z.wv&&STD()?STD().stand(z.wv):undefined,tb:z.tb?TOB()?TOB().stand(z.tb):z.tb:undefined}}
@@ -578,6 +585,7 @@ function ausStand(d,version){
  if(d.ts&&d.gla)z.ts=SCO()?SCO().ausStand(d.ts,z):d.ts;      // TS2: unlesbar beginnt still neu; mit ?ts=0 bleibt alles unberührt
  if(z.ts&&TUN())TUN().ausStand(z.ts,z);      // TS6: eigene Felder prüfen; abgeschaltet gelten Fabians Trainingsbefehle und Lieblinge nicht mehr
  if(d.ko&&d.gla)z.ko=KOM()?KOM().ausStand(d.ko,z):d.ko;      // KO2: unlesbar beginnt still neu; mit ?ko=0 bleibt alles unberührt
+ if(d.pm&&d.gla)z.pm=PMB()?PMB().ausStand(d.pm):d.pm;      // PM2: kaputtes Buch beginnt leer; mit ?pm=0 bleibt alles unberührt
  if(d.fi)z.fi=FIB(1)?FIB(1).ausStand(d.fi,z):d.fi;      // FI1: kaputtes Kassenbuch beginnt still neu; mit ?fi=0 kommt nur die Rücklage zurück in die Kasse
  if(d.sc)z.sc=SCH()?SCH().ausStand(d.sc,z):d.sc;      // SC2: kaputtes Feld beginnt still neu; mit ?sc=0 bleibt es unberührt
  if(z.fi&&z.fi.m&&FIM())FIM().geladen(z);      // FI7: kaputte Einfälle beginnen still neu; ohne ?fi=0 weitergespielt: sie haben geruht
