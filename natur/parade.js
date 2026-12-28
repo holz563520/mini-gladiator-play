@@ -136,7 +136,9 @@ function zeit(e){const u=uhr(e.b),d=jetzt()-e.t;if(e.uhr==null||e.uhr>u+.5||Math
 const seit=s=>s.traf?s.nach*1000:-s.bis*1000;
 const gilt=e=>{const d=jetzt()-e.t;return d>-.001&&d<4};
 // Der Kampf darf es sich bis zum Treffer noch anders überlegen (die Blockchance ändert sich). Dann löst sich die Deckung schon vorher
-function bricht(e,ms){if(e.tat!=null||!e.block)return false;if(e.ab!=null)return true;if(ms>35){e.ab=uhr(e.b);return true}const t=jetzt();if(e.ef&&e.ef.blockRoll!=null&&e.gefragt!==t){e.gefragt=t;let c=1;try{c=M.blockChanceNow(e.a,e.b,e.ef.w)||0}catch(q){}if(N.parade.immer)c=1;if(e.ef.blockRoll>=c){e.ab=uhr(e.b);return true}}return false}
+// FS33: Die Frage nach der Blockchance rechnet nebenbei die Hilfe der Kameraden neu aus und merkt sie am Kämpfer (supportFor in sim.js). Beim Zeichnen gefragt, verschob das den Takt dieser Rechnung und konnte einen Kampf ändern. Darum danach alles wie vorher
+function ohneSpur(L,f){const A=L.map(a=>[a,'support'in a,a.support,'supportUntil'in a,a.supportUntil]);try{return f()}finally{for(const[a,d,s,u,t]of A){if(d)a.support=s;else delete a.support;if(u)a.supportUntil=t;else delete a.supportUntil}}}
+function bricht(e,ms){if(e.tat!=null||!e.block)return false;if(e.ab!=null)return true;if(ms>35){e.ab=uhr(e.b);return true}const t=jetzt();if(e.ef&&e.ef.blockRoll!=null&&e.gefragt!==t){e.gefragt=t;let c=1;try{c=ohneSpur([e.a,e.b],()=>M.blockChanceNow(e.a,e.b,e.ef.w)||0)}catch(q){}if(N.parade.immer)c=1;if(e.ef.blockRoll>=c){e.ab=uhr(e.b);return true}}return false}
 const ablauf=(e,ms)=>bricht(e,ms)?1-sanft((uhr(e.b)-e.ab)/.055):1;
 const losVon=e=>e.wie?Math.min(NACH[e.wie].los,EIGEN[M.weapon(e.a).id]&&e.wie!=='kraft'?95:9e9,e.mitten?70:9e9):9e9;
 // 0 bis 1: wie sehr die Waffe durch den Punkt geht. rein = so früh (ms) beginnt es
