@@ -14,7 +14,7 @@ var F=4,W=L4.W,H=L4.H,BW=Math.ceil(W/F),BH=Math.ceil(H/F);
 var HELLER=!/[?&]mvn=0(?![0-9])/.test(root.location&&root.location.search||''),TIEF=HELLER?.56:.66;
 var VERLAUF=[[0,4,8,38,TIEF],[4.6,4,8,38,TIEF],[5.6,20,14,48,HELLER?.44:.5],[6.3,58,26,40,.3],[7.6,90,50,40,0],[17.4,140,56,10,0],[18.6,118,40,16,.2],[19.6,44,14,42,HELLER?.35:.38],[20.6,14,9,40,HELLER?.48:.56],[21.4,4,8,38,TIEF],[24,4,8,38,TIEF]];
 function ton(h){for(var i=1;i<VERLAUF.length;i++){var b=VERLAUF[i];if(h<=b[0]){var a=VERLAUF[i-1],u=(h-a[0])/(b[0]-a[0]||1),o=[];for(var k=1;k<5;k++)o.push(a[k]+(b[k]-a[k])*u);return o}}return VERLAUF[0].slice(1)}
-// Lichter: [Kennung des Teils, Form, x, y, Breite, Höhe, Helligkeit, Farbe, Stärke der Farbe, immer]. Form 'o' = weicher Schein um x, y (halbe Maße), 'r' = Fläche (Fenster, Leuchtschrift) ab x, y
+// Lichter: [Kennung des Teils, Form, x, y, Breite, Höhe, Helligkeit, Farbe, Stärke der Farbe, immer, Bedingung]. Form 'o' = weicher Schein um x, y (halbe Maße), 'r' = Fläche (Fenster, Leuchtschrift) ab x, y
 var WARM='255,170,70',ROT='255,90,50',KALT='120,200,255',GRUEN='150,240,130';
 var LICHT=[
  // Hall of the Dead: Feuerschalen, Kerzen, blaues Tor, Sanduhr
@@ -31,6 +31,8 @@ var LICHT=[
  ['gb5-fackeln','o',1332,546,48,46,1,WARM,.28,1],['gb5-fackel2','o',1465,546,48,46,1,WARM,.28,1],['gb5-tor','o',1398,590,34,32,.7,WARM,.14],['gb5-offen','r',1290,484,66,24,1,WARM,.06],['gb5-visier','o',1398,407,20,10,.9,ROT,.25],
  // Ludus: Zelt des Penthouse, Kochstelle, Kerze im Stall
  ['gb8-licht','o',1480,658,60,44,1,WARM,.22],['gb8-topf','o',1447,732,30,26,.8,WARM,.22],['gb8-licht','o',1247,805,44,36,.95,WARM,.24],
+ // Kellerfenster des Komitees (KO8): nur solange unten jemand sitzt
+ ['gb8-keller','o',1262,848,40,24,1,WARM,.3,1,function(){var K=root.L4KOLEBEN;return !!K&&K.licht(stunde())}],
  // Warehouse: Gold durch die Ritzen, Luke, Laterne
  ['gb10-nacht','o',1000,1016,46,40,1,WARM,.28],['gb10-luke','o',1240,946,28,30,.8,WARM,.24],['gb10-nacht','o',1108,1076,34,40,.7,WARM,.18],
  // Barracks: drei Fackeln, ein Zimmer noch wach
@@ -62,7 +64,7 @@ function leinwand(w,h){MESS.bytes+=w*h*4;return L4._leinwand(w,h)}
 function anlegen(){if(bild)return;loch=leinwand(BW,BH);schein=leinwand(BW,BH);bild=leinwand(BW,BH);stempel={}}
 // Weicher Fleck, einmal je Farbe gemalt und danach nur gestreckt
 function fleck(farbe){var c=stempel[farbe];if(c)return c;c=stempel[farbe]=leinwand(64,64);var g=c.getContext('2d'),v=g.createRadialGradient(32,32,2,32,32,32);v.addColorStop(0,'rgba('+farbe+',1)');v.addColorStop(.35,'rgba('+farbe+',.72)');v.addColorStop(.7,'rgba('+farbe+',.22)');v.addColorStop(1,'rgba('+farbe+',0)');g.fillStyle=v;g.fillRect(0,0,64,64);return c}
-function lichter(n){var da={},L=L4.lebendes(),i,k='';for(i=0;i<L.length;i++)da[L[i].id]=1;var A=LICHT.filter(function(l){return da[l[0]]&&(n||l[9])});A.forEach(function(l){k+=LICHT.indexOf(l)+','});return{A:A,k:k}}
+function lichter(n){var da={},L=L4.lebendes(),i,k='';for(i=0;i<L.length;i++)da[L[i].id]=1;var A=LICHT.filter(function(l){return da[l[0]]&&(n||l[9])&&(!l[10]||l[10]())});A.forEach(function(l){k+=LICHT.indexOf(l)+','});return{A:A,k:k}}
 // Löcher und Schein malen (nur wenn sich die Lichter ändern)
 function lichterMalen(A){var a=loch.getContext('2d'),b=schein.getContext('2d');a.globalAlpha=b.globalAlpha=1;a.clearRect(0,0,BW,BH);b.clearRect(0,0,BW,BH);
  A.forEach(function(l){var x=l[2]/F,y=l[3]/F,w=l[4]/F,h=l[5]/F;a.globalAlpha=l[6];b.globalAlpha=l[8];

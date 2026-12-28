@@ -315,11 +315,13 @@ function wandAn(K){}
 function wandTipp(id){return false}
 function wandAuf(zielId){return false}
 // ╔══════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
-// ║ STELLE LEBEN (KO8): ein Aufruf nach komitee/leben.js. Treppe PUNKTE.foyer, Mäntel PUNKTE.haken, Sitze PUNKTE.sitze (Fußlinie 294), Wege PUNKTE.netz. Bis dahin ist der Saal leer.
+// ║ STELLE LEBEN (KO8): ein Aufruf nach komitee/leben.js. Treppe PUNKTE.foyer, Mäntel PUNKTE.haken, Sitze PUNKTE.sitze (Fußlinie 294), Wege PUNKTE.netz.
 // ║ lebenAn(K): bei jedem Aufbau · lebenAb(): beim Verlassen
 // ╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
-function lebenAn(K){}
-function lebenAb(){}
+// KO8: komitee/leben.js liegt immer bereit, auch für das Kellerfenster oben (L4KOLEBEN.licht); Bilder holt es erst, wenn jemand kommt. Notausschalter ?ko8=0
+function lebenAn(K){if(root.L4KOLEBEN)root.L4KOLEBEN.an(K)}
+function lebenAb(){if(root.L4KOLEBEN)root.L4KOLEBEN.ab()}
+if(D&&!/[?&]ko8=0(?![0-9])/.test(SUCHE))skript('komitee/leben.js','L4KOLEBEN').then(function(){if(da())lebenAn(KK)});
 
 // ══════ Türen, Antippen, Antworten ══════
 var TUERBILD={schatz:['tresor',904,A-90,104,90,tresorMalen],kult:['geheim',136,C-96,74,96,geheimMalen],reserve:['mauer',905,C-92,102,92,mauerMalen]};

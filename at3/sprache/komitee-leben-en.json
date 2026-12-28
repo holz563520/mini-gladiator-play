@@ -1,0 +1,127 @@
+{
+ "_info": "KO8 (KOMITEE_FAHRPLAN.md): englische Texte für das Leben im Saal (at3/komitee/leben.js). wechsel: 40 Wortwechsel, z = Zeilen [Figur, Satz, Ton], je höchstens 60 Zeichen; alle = am Ende springen alle auf. ankunft, abschied, tipp: je Figur. glocke: Antwort der Glocke. Keine Witze über Tote (sie müssten an einem Trauertag schweigen), keine Zahlen über das Spiel, alle Kulte erfunden. Vorschläge (Regel 11).",
+ "wechsel": [
+  {"z":[["voss","Someone moved my chair."],["greasepalm","I rented it out. Half a day. You were not using it."],["voss","I was sitting in it.","zorn"]]},
+  {"z":[["greasepalm","Who ate the last fig?"],["voss","I have three witnesses and a drawing."],["greasepalm","The drawing is not even my good side."]]},
+  {"z":[["greasepalm","What would a small secret cost me?"],["voss","You already paid. Last week. For silence."],["greasepalm","Then I want a discount on the silence."]]},
+  {"z":[["voss","Your slogan has been overheard, Quintus."],["synergus","Splendid. That is what we call reach."],["voss","By the people it is about."]]},
+  {"z":[["synergus","Let us be fully open with one another."],["voss","Of course. You first. Slowly. I write fast."]]},
+  {"z":[["synergus","Who wrote “buffoon” on my agenda?"],["voss","I only sharpened the pencil."],["synergus","Spelled correctly, at least. Growth!"]]},
+  {"z":[["voss","You have been watching the wrong door, Fabian."],["keeneye","I was watching it first."],["voss","It is a cupboard."]]},
+  {"z":[["keeneye","I know that hooded man from somewhere."],["voss","That is my coat."],["keeneye","Good shoulders. Great future."]]},
+  {"z":[["keeneye","I followed you for a day. You never noticed."],["voss","You followed the baker."],["keeneye","He has your walk!","zorn"]]},
+  {"z":[["bliss","The Sand sees everything, brother."],["voss","Then the Sand and I should compare notes."]]},
+  {"z":[["voss","You smile while you sleep, Sandor."],["bliss","And how does my brother know that?"],["voss","Next question."]]},
+  {"z":[["bliss","I forgive you, Cassian."],["voss","For what?"],["bliss","The Sand said to wait and see."]]},
+  {"z":[["synergus","I invested in a motivational bust."],["greasepalm","Of whom?"],["synergus","Of the most motivational person I know."]]},
+  {"z":[["greasepalm","Your laurel still has its price tag on."],["synergus","It shows I am valued."],["greasepalm","It says reduced."]]},
+  {"z":[["synergus","Money is only a mindset."],["greasepalm","Say that again and I leave the room.","zorn"],["synergus","Now that is passion!"]]},
+  {"z":[["keeneye","I found a boy who can lift an ox."],["greasepalm","Can the ox pay?"],["keeneye","The ox is also very good."]]},
+  {"z":[["greasepalm","You owe me for the hat."],["keeneye","I saw this hat first!","zorn"],["greasepalm","You saw it on my shelf."]]},
+  {"z":[["keeneye","Lend me a coin. I need to test an eye."],["greasepalm","Whose eye?"],["keeneye","Yours. You just went pale."]]},
+  {"z":[["bliss","Give, and it shall be returned."],["greasepalm","When? In writing. With a date."],["bliss","The Sand does not do dates."]]},
+  {"z":[["greasepalm","What does your temple earn, brother?"],["bliss","Peace."],["greasepalm","Per week?"]]},
+  {"z":[["bliss","I blessed your purse this morning."],["greasepalm","It is lighter."],["bliss","That is how a blessing feels."]]},
+  {"z":[["synergus","Fabian, define talent in one word."],["keeneye","Me."],["synergus","I would have accepted “synergy”."]]},
+  {"z":[["keeneye","The new one has a champion’s jaw."],["synergus","That was the plasterer."],["keeneye","Then plaster is the future."]]},
+  {"z":[["synergus","Your report is a drawing of a hat."],["keeneye","It is a very detailed hat."],["synergus","Page two is also the hat."]]},
+  {"z":[["synergus","Your halo is off brand, Sandor."],["bliss","It is only wire and hope."],["synergus","Now that I can sell."]]},
+  {"z":[["bliss","Let us sit in silence for a moment."],["synergus","Yes! Loud, proactive silence!","schrei"],["bliss","The Sand is patient. I am trying."]]},
+  {"z":[["synergus","Can the Sand attend our morning meeting?"],["bliss","It is in your sandals already."],["synergus","Then mark it as present."]]},
+  {"z":[["keeneye","Your halo is crooked."],["bliss","It leans towards the generous."],["keeneye","It leans towards the exit."]]},
+  {"z":[["bliss","Close your eyes. What do you see?"],["keeneye","One of them was closed already."],["bliss","Then you are halfway there."]]},
+  {"z":[["keeneye","I once discovered a prophet."],["bliss","How did you know him?"],["keeneye","He said I would."]]},
+  {"z":[["greasepalm","Who is paying for these candles?"],["synergus","We are all paying, in spirit."],["voss","He burns them in his room. At noon."]]},
+  {"z":[["synergus","All in favour of a shorter meeting?"],["keeneye","Aye. I said it first."],["synergus","Wonderful. Let us discuss that at length."]]},
+  {"z":[["voss","One of us is an informer."],["bliss","I forgive him."],["greasepalm","I would like to know his rates."]]},
+  {"z":[["keeneye","That rat has real footwork."],["greasepalm","Sign it before it finds an agent."],["bliss","It has joined us already."]]},
+  {"z":[["synergus","Let us go round. One feeling each."],["voss","Suspicion."],["greasepalm","Hunger. Is there a fee?"]]},
+  {"z":[["bliss","Who will light the evening candle?"],["voss","I prefer the dark. It repeats nothing."],["keeneye","I saw nothing first!"]]},
+  {"z":[["greasepalm","The chair at the end is free. We could let it."],["synergus","That is the owner’s chair."],["greasepalm","By the hour, then."]]},
+  {"z":[["voss","That is my cup."],["greasepalm","Prove it."],["keeneye","I saw that cup first!","schrei"]],"alle":1},
+  {"z":[["synergus","Who is against?"],["bliss","The Sand abstains."],["voss","Then who raised three hands?","zorn"]],"alle":1},
+  {"z":[["keeneye","Something moved under the table!"],["bliss","It is only my foot. It is praying."],["synergus","Order! Order! Who has the order?","schrei"]],"alle":1}
+ ],
+ "ankunft": {
+  "voss": [
+   "I came by the other stairs. There are no other stairs.",
+   "Nobody saw me. I made sure they said so.",
+   "Good evening. I know why you are all here."
+  ],
+  "greasepalm": [
+   "Do not count the pockets. I have.",
+   "The coat is not for sale. Make me an offer.",
+   "I am late. Time is money, so I kept some."
+  ],
+  "synergus": [
+   "Good evening, team! Feel that energy? It is me.",
+   "I ran down the stairs. For the culture.",
+   "Who is ready to be ready?"
+  ],
+  "keeneye": [
+   "First! ...First of the ones who came now.",
+   "I saw this staircase before it was steep.",
+   "I would know that smell anywhere. What is it?"
+  ],
+  "bliss": [
+   "Warmth upon you. The bowl is by the door.",
+   "The Sand walked me here. Twice.",
+   "I felt your sorrow from upstairs. Or the soup."
+  ]
+ },
+ "abschied": {
+  "voss": [
+   "We never met. Same time tomorrow.",
+   "I leave first. In my report, I left last."
+  ],
+  "greasepalm": [
+   "Somebody pay for the candles. Good night!",
+   "I take nothing with me. Do not check."
+  ],
+  "synergus": [
+   "Great session! What did we decide?",
+   "Let us take this offline. Upstairs, I mean."
+  ],
+  "keeneye": [
+   "I spotted the exit. Remember who told you.",
+   "I leave with my eye open. The good one."
+  ],
+  "bliss": [
+   "Sleep warm. Donations also work at night.",
+   "Go in peace. Leave in coins."
+  ]
+ },
+ "tipp": {
+  "voss": [
+   "You were not here. Neither was I.",
+   "Whisper it. The table has ears. I installed them.",
+   "I do not gossip. I archive."
+  ],
+  "greasepalm": [
+   "Partner! You look expensive today.",
+   "Touch the coat and it is yours. So is the bill.",
+   "I love you like a wallet."
+  ],
+  "synergus": [
+   "My door is always open. I sold the door.",
+   "Great question. Let us never answer it.",
+   "I believe in you. It is in my calendar."
+  ],
+  "keeneye": [
+   "I said you would come. Ask anyone. Ask me.",
+   "Stand still. Hm. Yes. No.",
+   "Great posture. Who are you again?"
+  ],
+  "bliss": [
+   "The Sand knows your name. I forgot it.",
+   "Smile. It is free. Everything else is a gift.",
+   "Breathe in. Breathe out. That was two coins."
+  ]
+ },
+ "glocke": {
+  "name": "The Bell",
+  "kommt": "It rings. Upstairs, five chairs scrape. They are coming down, and they will stay until late.",
+  "da": "They are all here already. The bell only made them louder.",
+  "spaet": "Too late. They are looking for their coats."
+ }
+}

@@ -270,7 +270,26 @@ function leben(H){HX=H;TEILE.forEach(function(T){streifen(H,T)});
  teil({id:'nacht',rang:9,fps:1,fy:829.06,rect:{x:1192,y:777,w:342,h:54},male:function(g){if(nacht())g.drawImage(NA,1192,777)}});
  teil({id:'licht',rang:2,fps:5,fy:829.07,rect:{x:1424,y:614,w:112,h:90},male:function(g,t){if(!nacht())return;var k=hs(Math.floor(t*5)),d=vers(642),i;al(g,.2+k*.08,function(){oval(g,1472+d,642,24,17,'#ffc040');oval(g,1472+d,642,15,12,'#ffe890')});
    for(i=0;i<10;i++){var x=1434+i*8+vers(638);R(g,x,636,2,4,'#fff4dc');R(g,x,633+((i+Math.floor(t*5))%3?0:1),2,3,i&1?'#ffd050':'#fff0a0')}al(g,.3,function(){oval(g,1469+vers(676),676,9,9,'#ffb040')})}});
+ // KO8 (KOMITEE_FAHRPLAN.md): Kellerfenster des Komitees im Gras vor dem Strohlager. Bild 0 dunkel, 1 bis 7 Kerzenschein mit Schatten der Streitenden; warmer Schein auf dem Boden. Brennt, solange L4KOLEBEN.licht() es sagt
+ var KE=null,KW=70,KH=36;HT.bau(function(){KE=HT.blatt(KW*8,KH);var g=KE.getContext('2d');for(var k=0;k<8;k++){g.save();g.beginPath();g.rect(k*KW,0,KW,KH);g.clip();g.translate(k*KW,0);kellerfenster(g,k);g.restore()}});
+ teil({id:'keller',rang:1,fps:6,fy:851,rect:{x:1227,y:830,w:KW,h:KH},male:function(g,t){var K=root.L4KOLEBEN,an=!!K&&K.licht(HX.stunde());tempo('keller',an?6:1);g.drawImage(KE,(an?KELLERFOLGE[Math.floor(t*6)%KELLERFOLGE.length]:0)*KW,0,KW,KH,1227,830,KW,KH)}});
  HT.bau(function(){HB.width=0;HB=null;FERTIG=true})}
+// Niedriges Bogenfenster aus Bruchstein, halb im Boden: Gitter, Spinnwebe, Unkraut, ein vergessener Krug
+var KELLERFOLGE=[1,1,2,1,3,3,2,1,4,4,4,2,1,2,5,5,5,1,2,1,6,6,3,1,2,7,7,7,2,1];
+function kellerfenster(g,k){var x,y,i,m=35,b=17,GL=['#b8641c','#e8962c','#ffc654','#fff0ae'],ST=['#8f8878','#7a7365','#a39b88','#67604f'];
+ if(k){for(i=3;i>0;i--)al(g,.1+(k&1)*.02,function(){for(y=0;y<13;y++){var w=(12+y*1.7)*(.5+i*.2);R(g,Math.round(m-w),22+y,Math.round(w*2),1,'#ffb040')}})}
+ al(g,.3,function(){R(g,m-22,21,46,3,'#1c2010')});
+ for(i=0;i<=10;i++){var a=PI*i/10,X=Math.round(m-Math.cos(a)*19),Y=Math.round(20-Math.sin(a)*15);R(g,X-4,Y-3,8,7,O);R(g,X-3,Y-2,6,5,ST[(i*7)%4]);R(g,X-3,Y-2,6,1,'#c2baa4');R(g,X+1,Y+1,1,1,'#565042')}
+ for(y=6;y<21;y++){var h=Math.round(Math.sqrt(Math.max(0,1-Math.pow((20-y)/14,2)))*b);R(g,m-h,y,2*h,1,O);if(h>1)R(g,m-h+1,y,2*h-2,1,k?GL[y<9?0:y<12?1:y<17?2:3]:y<12?'#0b0908':'#15110e')}
+ if(k){R(g,m-9,15,1,5,'#fff');R(g,m+8,16,1,4,'#fff');      // zwei Kerzen
+  // Schatten: Hut mit Feder, erhobene Faust, Heiligenschein, hohe Kragen
+  var S='#4a1e08';if(k===2||k===5){R(g,m-6,13,12,2,S);R(g,m-3,9,6,5,S);R(g,m+2,8,1,3,S);R(g,m-3,15,6,6,S)}if(k===3){R(g,m-13,12,5,5,S);R(g,m-14,17,8,4,S);R(g,m-6,10,2,8,S);R(g,m-7,9,4,3,S)}
+  if(k===4){R(g,m+4,12,5,5,S);R(g,m+2,17,9,4,S);R(g,m+2,9,9,1,S)}if(k===5){R(g,m+9,13,4,4,S);R(g,m+8,17,6,4,S)}if(k===6){R(g,m-4,12,5,5,S);R(g,m-7,11,2,8,S);R(g,m+2,11,2,8,S);R(g,m-5,17,8,4,S)}if(k===7){[-12,-2,7].forEach(function(q,i){R(g,m+q,13-i%2,5,5,S);R(g,m+q-1,18-i%2,7,3,S);R(g,m+q+5,9,2,8,S)})}}
+ else{R(g,m-14,14,5,1,'#5a5a58');R(g,m-12,12,1,5,'#4a4a48');R(g,m-15,17,3,1,'#4a4a48');R(g,m+5,17,1,1,'#c8d040');R(g,m+8,17,1,1,'#c8d040')}      // Spinnwebe, zwei Augen
+ for(i=-12;i<=12;i+=6){R(g,m+i-1,6+Math.abs(i)/3,3,15-Math.abs(i)/3,O);R(g,m+i,7+Math.abs(i)/3,1,13-Math.abs(i)/3,k?'#8a6a44':EISEN[1])}R(g,m-16,13,32,2,O);R(g,m-15,13,30,1,k?'#8a6a44':EISEN[1]);
+ R(g,m-22,20,44,4,O);R(g,m-21,20,42,2,'#a39b88');R(g,m-21,22,42,1,'#67604f');R(g,m-6,20,1,3,'#565042');R(g,m+9,20,1,3,'#565042');if(k)R(g,m-15,20,30,1,'#ffd27a');
+ for(i=0;i<13;i++){var q=i<7?m-27+i*1.5:m+16+(i-7)*2;R(g,q,18+(i*5)%4,1,6-(i*5)%4,i%3?'#5f7a34':'#7c9a44')}
+ R(g,m+23,15,8,9,O);R(g,m+24,16,6,7,'#a85c34');R(g,m+24,16,2,7,'#c87a4a');R(g,m+25,13,4,3,O);R(g,m+26,14,2,2,'#7a3f22');R(g,m+27,18,1,3,O)}
 var SCHILDER=['name','unter1','unter2','meer','ruhig','miete1','miete2','miete3','vermieter1','vermieter2','zahlen1','zahlen2','schritt1','schritt2','eintopf','wer','penthouse','waende','arbeit','korb1','korb2','mehr','lehnen1','lehnen2','lot1','lot2','lot3','schlaeft','passt','gesetz','maus'];
 if(G.melde({id:'ludus',masse:MASSE,raum:raum,vorn:vorn,bilder:bilder,leben:leben,schilder:SCHILDER})){
  // Antippen und Rahmen folgen dem Turm; Grundfläche, Tür und Anker bleiben
