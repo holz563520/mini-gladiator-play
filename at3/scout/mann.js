@@ -1,6 +1,7 @@
 // WAS DIE DATEI TUT: TS1 (TALENTSCOUT_FAHRPLAN.md): die Seite eines Manns bei Fabian (AT3SCOUTUI.mann): lebendes Gesicht, Gruppe mit Begründung, die drei Klassen, was am meisten hilft und was sich nicht lohnt. Braucht scout/kader.js.
 //  AT3SCOUTUI.mann(el, m, o) → {weg()}; m = AT3SCOUT.mann(z, id). o wie in kader.js, dazu nr {i, n, weiter: id des nächsten}. Eingriffe in m.hilft (stuhl, operation …) führen zum Arztplan, hier wird nichts geschnitten.
 //  o.lesen (TS5): Jede Maßnahme und die vier Knöpfe unten führen an ihre Stelle im Gladiatormenü (los 'sprung'), umgesetzt wird hier nichts.
+//  o.tun (TS9, zusammen mit lesen): unter den Maßnahmen steht „Do it, Fabian“ (los 'tun' {id}, öffnet die Liste für ihn; m.tun = ihre Zeilen, die gehen oder warten), darunter, was Fabian an ihm eingestellt hat (m.eigen = [{k, x}]), einzeln zurückzunehmen (los 'zurueck1' {id, e}).
 //  Risiko steht in derselben Größe unter dem Gewinn. Der rote Knopf nennt die Nummern der Maßnahmen, die er ausführt; Eingriffe und Abgeratenes sind nie dabei.
 // Kosten: ein lebendes Bild 320 × 208 über KA.nahbild, höchstens zehn je Sekunde, nur solange es zu sehen ist; bei „Bewegung reduzieren“ ein Standbild.
 (function(root){
@@ -42,7 +43,11 @@ function mann(z,m,o){var N=o.nr,wt=null;if(N&&N.n>1){wt=H.knopf(o,satz(o,'mann.n
   dazu(r,el('b',x>0?'plus':'minus','~'+H.zahl(x)),el('b',h.risiko>0?'minus':'ohne',h.risiko>0?satz(o,'risiko.'+h.art,{p:H.pz(h.risiko)}):h.rat?satz(o,'mann.ohne'):nein));if(med)r.appendChild(el('span','k',satz(o,'mann.knie')));
   dazu(e,el('b','nr',i+1),c,r);if(o.lesen)e.appendChild(el('b','hin','›'));M.appendChild(e)});
  if(!m.hilft.length)M.appendChild(el('p','k',satz(o,'mann.nichts')));
- dazu(R,K,M,H.sagt(P,o,m.gr));
+ dazu(R,K,M);
+ if(o.tun){var W=m.tun||[],tk;if(W.length)M.appendChild(el('p','ts-tunwas',satz(o,'mann.tunwas',{was:W.map(function(x){return satz(o,'art.'+x.art).toLowerCase()+' '+H.wertWort(o,x.art,x.nach)}).join(', ')})));tk=H.knopf(o,satz(o,W.length?'mann.tun':'knopf.nichts'),function(){o.los('tun',{id:m.id})},'rot breit');tk.disabled=!W.length;tk.dataset.id='tun';M.appendChild(tk);
+  if(m.eigen&&m.eigen.length){var E=el('div','ts-pap ts-eigen');E.appendChild(el('h2','',satz(o,'mann.meins')));m.eigen.forEach(function(e){var r=el('div','ei'),c=el('span','c'),kl=e.k==='klasse',b;dazu(c,el('span','a',satz(o,'art.'+e.k)),el('b','',H.wertWort(o,e.k,e.x)));r.appendChild(c);
+   if(e.k!=='lieb'){b=H.knopf(o,satz(o,kl?'sprung.klasse':'mann.zurueck')+(kl?' ›':''),function(){if(kl)sprung(o,m,'klasse');else o.los('zurueck1',{id:m.id,e:e})});b.dataset.id='z'+e.k;r.appendChild(b)}E.appendChild(r)});R.appendChild(E)}}
+ R.appendChild(H.sagt(P,o,m.gr));
  if(o.lesen){wege(P,o,m,['talent','klasse','training','body']);P.male();return{weg:P.weg}}
  P.fuss.appendChild(H.knopf(o,satz(o,'mann.lass'),function(){o.los('lass',m.id)}));
  var b=H.knopf(o,nr.length?satz(o,'mann.tu',{n:nr.join(satz(o,'mann.und'))}):satz(o,'knopf.nichts'),function(){o.los('tun',{id:m.id,hilft:tu})},'rot');b.disabled=!nr.length;P.fuss.appendChild(b);P.male();return{weg:P.weg}}

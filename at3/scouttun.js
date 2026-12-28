@@ -127,11 +127,11 @@ function mache(z,T,r,U){var id=r.id,p,b,w0,w1,vor,e,b0;if(r.art==='kauf')return 
  if(!e&&U)U.push([id,r.art,J(r.nach),vor]);return e}
 
 // ── Vorschläge aus dem Kaderblick ──
-function rat(z,ids){var Sc=SC(),B=Sc?versuch(function(){return Sc.blick(z)},null):null,R=root.AT3SCOUTRAT,Z=[];if(!B)return Z;
+function rat(z,ids){var Sc=SC(),B=Sc?versuch(function(){return Sc.blick(z)},null):null,R=root.AT3SCOUTRAT||Sc&&Sc.rat&&Sc.rat(),Z=[];if(!B)return Z;      // TS9: im Weltkern hängt scoutrat.js nicht global (TS7), ohne diese Zeile käme nie ein Training
  B.leute.forEach(function(m){var p,t,b;if(ids&&ids.indexOf(m.id)<0||m.gr==='offen')return;
   if(m.neu&&m.neu.klasse)Z.push({id:m.id,art:'klasse',nach:m.neu.klasse});
   if(m.neu&&m.neu.waffe)Z.push({id:m.id,art:'waffe',nach:m.neu.waffe});else if(m.zu.indexOf('waffe')>=0&&m.bestWaffe&&m.bestWaffe!==m.waffe)Z.push({id:m.id,art:'waffe',nach:m.bestWaffe});      // steht grau da: locked
-  if(m.gr==='push'&&R&&R.training){p=per(z,m.id);t=p&&versuch(function(){return R.training(p.g,m.klasse,10)},null);b=t&&Array.isArray(t.bereiche)?t.bereiche.slice(0,2):[];if(b.length&&S(b)!==S(order(p)))Z.push({id:m.id,art:'training',nach:b})}
+  if(m.gr==='push'&&R&&R.training){p=per(z,m.id);t=p&&versuch(function(){return R.training(p.g,m.neu&&m.neu.klasse||m.klasse,10)},null);b=t&&Array.isArray(t.bereiche)?t.bereiche.slice(0,2):[];if(b.length&&S(b)!==S(order(p)))Z.push({id:m.id,art:'training',nach:b})}
   if((m.gr==='push'||m.gr==='spend')&&m.zeichen&&m.zeichen.rat&&m.zeichen.rat!==m.zeichen.ist)Z.push({id:m.id,art:'zeichen',nach:m.zeichen.rat})});
  return Z}
 function liste(z,wahl){var T,Z,sim={};if(AUS||!z||!z.gla||!GLA())return[];T=feld(z)||{};Z=Array.isArray(wahl)?wahl.slice(0,MAXZ):rat(z,wahl&&Array.isArray(wahl.ids)?wahl.ids:null);

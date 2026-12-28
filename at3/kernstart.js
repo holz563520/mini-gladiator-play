@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='f6b5fe6a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='ee54a616', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -53,6 +53,7 @@ function starten(opt){opt=opt||{};
   tierstall:function(tier){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'tierstallDaten',id:id,tier:tier||''})})},      // TK8: Tierturniere: alle Tiere, Pläne und letzte Quittung, mit Kennung Plan, Buch und Sperre eines Tiers (null = abgeschaltet)
   turnierDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'turnierDaten',id:id})})},      // TR1: offener Turnierkampf (arenaturnier.js daten), null = keiner
   scoutDaten:function(pid){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'scoutDaten',id:id,pid:pid|0})})},      // TS2: Kaderblick des Talentscouts (talentscout.js blick), mit pid die Seite eines Manns (mann); null = abgeschaltet
+  scoutTun:function(o){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage(Object.assign({},o,{art:'scoutTun',id:id}))})},      // TS9: Umsetzer des Talentscouts fragen: {was:'liste', wahl} | {was:'stand'} | {was:'fabian'} (scouttun.js auskunft)
   bogenDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'bogenDaten',id:id})})},      // BS5: Bogenturnier mit allem, was das Bild braucht (bogenturnier.js daten), null = noch keins
   diebeDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'diebeDaten',id:id})})},      // TD1: Plätze, Griffe, Regal, Sammelbuch, Männer nach Können
   schatz:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'schatzDaten',id:id})})},      // SC2: Bild der Schatzkammer (AT3SCHATZ.bild); null mit ?sc=0. Neu fragen nur beim Ereignis at3:kassenbuch

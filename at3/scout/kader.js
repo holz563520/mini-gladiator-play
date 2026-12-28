@@ -3,7 +3,7 @@
 //  AT3SCOUTUI.kader(el, blick, o) → {weg(), auf(gr)}; blick = AT3SCOUT.blick(z) aus talentscout.js. Zeigt nur an, rechnet nichts, speichert nichts, erfindet keine Zahl (null bleibt ein Fragezeichen).
 //  o = {T Texte (sprache/scout-en.json), S Sprüche (sprache/scout-sprueche-en.json), basis Ordner von at3 mit / am Ende, v Fassung, tag, still 1 = heute ist ein eigener Mann gestorben (keine Witze über Tote),
 //   gesagt {} vom Aufrufer aufgehoben (kein Spruch zweimal), sammler() → AT3GESICHT.sammler, nahbild(w) → KA.nahbild, person(id) → {g (1.0-Mann), alter, cm, kg, talent}, los(was, wert), messer 1 = es gibt einen Arztplan
-//   Für das Spiel (TS5): lesen 1 = nur zum Lesen (keine Knöpfe zum Umsetzen; auf der Seite eines Manns stehen dafür die Sprünge ins Gladiatormenü), bedarf 0 = kein Knopf „Who we need“,
+//   Für das Spiel (TS5): lesen 1 = nur zum Lesen (keine Knöpfe zum Umsetzen; auf der Seite eines Manns stehen dafür die Sprünge ins Gladiatormenü), bedarf 0 = kein Knopf „Who we need“, tun 1 = trotzdem umsetzen (TS9): Do all of it, dazu etwas([n, m]) = so viele Zeilen der Liste gehen und so viele bleiben liegen,
 //   hole(id) → Promise von person, wenn person(id) noch nichts weiß: gefragt wird erst, wenn die Zeile zu sehen ist, höchstens zwei zugleich · offen {} aufgeklappte Gruppen und fest {} gezeigter Spruch, vom Aufrufer aufgehoben (Tageswechsel bei offener Seite)}
 //  los: 'zurueck' · 'zu' · 'mann' id · 'bedarf' · 'messer' [id] · 'alles' blick · 'tun' {id, hilft:[Maßnahme]} · 'lass' id · 'markt' · 'kauf' Platz · 'schnitt' Vorschlag · 'keiner' · 'sprung' {id, seite:'talent'|'gear'|'klasse'|'training'|'body'}
 // Gesichter: nur Nahaufnahmen aus gesicht.js (Standbild in Listen, lebend auf der Seite eines Manns). Fabian: scout/fabian.png, Ausschnitt seines freigegebenen Bogens (tools/ts1-fabian.cjs).
@@ -29,7 +29,8 @@ function knopf(o,t,f,c){var b=el('button','ts-k'+(c?' '+c:''),t);b.type='button'
 // ── kleine Zeichen im Punktraster (2 Bildpunkte je Punkt), einmal gemalt ──
 var BILD={auf:['....#....','...###...','..#####..','.#######.'],ab:['.#######.','..#####..','...###...','....#....'],gleich:['.........','.#######.','.#######.','.........'],
  bed:['#........','#........','#.##.....','#.#######','#########','#.......#'],away:['..###....','..###....','..###....','..####...','..######.','..######.'],goal:['.######..','.#######.','.######..','.#.......','.#.......','.#.......'],
- lieb:['.##.##.','#######','#######','.#####.','..###..','...#...'],zu:['..###..','.#...#.','.#...#.','#######','###.###','###.###','#######']},GEMALT={};
+ lieb:['.##.##.','#######','#######','.#####.','..###..','...#...'],zu:['..###..','.#...#.','.#...#.','#######','###.###','###.###','#######'],
+ haken:['.........##','........##.','.......##..','##....##...','.##..##....','..####.....','...##......'],nein:['##...##','.##.##.','..###..','.##.##.','##...##'],uhr:['#######','.#...#.','..###..','...#...','..###..','.#####.','#######']},GEMALT={};
 function zeichen(n,f){var k=n+f;if(!GEMALT[k]){var B=BILD[n],c=el('canvas'),x;c.width=B[0].length;c.height=B.length;x=c.getContext('2d');x.fillStyle=f;B.forEach(function(z,j){for(var i=0;i<z.length;i++)if(z[i]==='#')x.fillRect(i,j,1,1)});GEMALT[k]=[c.toDataURL(),c.width*2,c.height*2]}
  var g=GEMALT[k],i=el('img');i.src=g[0];i.width=g[1];i.height=g[2];i.alt='';return i}
 function trend(t){var e=el('span','ts-trend'),a=t==null?'–':t>=2?'auf auf':t>=1.2?'auf':t>.4?'gleich':'ab';if(a==='–'){e.textContent=a;return e}a.split(' ').forEach(function(n){e.appendChild(zeichen(n,n==='auf'?'#3b5517':n==='ab'?'#8e1f2a':'#5f3d23'))});return e}
@@ -104,9 +105,9 @@ function kader(z,B,o){var n=B.leute.length,P=seite(z,o,satz(o,'kader.titel'),n==
  if(gepr&&gepr<WENIG)R.appendChild(el('p','ts-hinweis',satz(o,'kader.wenige')));
  if(n<8){R.classList.add('ts-voll');R.appendChild(fabian(P,o,1))}      // kleine Schule: unten bleibt Platz, dort steht er ganz
  if(o.bedarf!==0)P.fuss.appendChild(knopf(o,satz(o,'knopf.bedarf'),function(){o.los('bedarf')}));if(o.messer)P.fuss.appendChild(knopf(o,satz(o,'knopf.messer'),function(){o.los('messer')}));
- if(o.lesen){if(!P.fuss.firstChild)P.fuss.remove();return{weg:P.weg,auf:function(k){offen[k]=1;male()}}}
- var etwas=gepr>0,a=knopf(o,satz(o,etwas?'knopf.alles':'knopf.nichts'),function(){o.los('alles',B)},'rot');a.disabled=!etwas;P.fuss.appendChild(a);
- return{weg:P.weg,auf:function(k){offen[k]=1;male()}}}
+ if(o.lesen&&!o.tun){if(!P.fuss.firstChild)P.fuss.remove();return{weg:P.weg,auf:function(k){offen[k]=1;male()}}}
+ var etwas=gepr>0,a=knopf(o,satz(o,etwas?'knopf.alles':'knopf.nichts'),function(){o.los('alles',B)},'rot');a.disabled=!etwas;a.dataset.id='alles';P.fuss.appendChild(a);
+ return{weg:P.weg,etwas:function(n){a.disabled=!n[0]&&!n[1];a.textContent=satz(o,n[0]?'knopf.alles':n[1]?'liste.grau':'knopf.nichts');a.classList.toggle('rot',!!n[0]||!n[1])},auf:function(k){offen[k]=1;male()}}}
 
 var A=root.AT3SCOUTUI=root.AT3SCOUTUI||{};A.kader=kader;
 A._={el:el,dazu:dazu,satz:satz,vor:vor,ein:ein,waffe:waffe,mitWaffe:mitWaffe,klasse:klasse,zahl:zahl,pz:pz,knopf:knopf,zeichen:zeichen,trend:trend,balken:balken,seite:seite,fabian:fabian,ruhig:ruhig,spruch:spruch,sagt:sagt,grund:grund,zustaende:zustaende,marken:marken,FARBE:FARBE,FAB:FAB};

@@ -234,7 +234,7 @@ function ausStand(d,z){if(AUS)return d;try{if(!d||typeof d!=='object'||Array.isA
 
 // Nach außen wirft nichts: Mit unvollständigen Daten (Probewelten, fremde Stände) gibt es eine leere Liste und keinen Tageswechsel
 function heil(f,sonst){return function(){try{return f.apply(null,arguments)}catch(e){return typeof sonst==='function'?sonst(arguments[0]):sonst}}}
-var P={V:V,SPEC:SPEC,blick:heil(blick,leer),mann:heil(mann,null),eignung:heil(eignung,null),tag:heil(function(z){var n=tag(z);versuch(function(){merke(z)});return n},0),meld:meld,schluessel:schluessel,abdruck:abdruck,stand:stand,ausStand:ausStand,klassenwert:klassenwert,
+var P={V:V,SPEC:SPEC,blick:heil(blick,leer),mann:heil(mann,null),eignung:heil(eignung,null),tag:heil(function(z){var n=tag(z);versuch(function(){merke(z)});return n},0),meld:meld,schluessel:schluessel,rat:heil(MR,null),abdruck:abdruck,stand:stand,ausStand:ausStand,klassenwert:klassenwert,
  ZAHLEN:{PUSH_AB:PUSH_AB,PUSH_BLEIB:PUSH_BLEIB,RE_AB:RE_AB,RE_BLEIB:RE_BLEIB,UEBER:UEBER,MIN_SPEND:MIN_SPEND,RUHE:RUHE,HALT:HALT,SUPER:SUPER,STAR:STAR,MITTE:MITTE},get AUS(){return AUS},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(NODE)module.exports=P;else root.AT3SCOUT=P;
 })(typeof self!=='undefined'?self:this);
