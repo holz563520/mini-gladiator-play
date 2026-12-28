@@ -51,9 +51,12 @@ function arbeite(z,S,M){var L=S.zettel(M.c),n,F,e,c,id;
   if(F.length&&M.r++<RUNDEN){F.every(function(f){return BU.frage(z,['m',S.id,f.n,M.k],f.art,f.d)});if(offen(z,S))return;M.r--;return}      // Buch voll: morgen weiter
   if(n<0){if(S.mehr)M.x=S.mehr.akt(M.c,M.A,M)}else M.c.markt[GM.schluessel(id,c)]=GM.akte(id,c,S.lies?S.lies(id,M.A,M):M.A,z);
   M.A={};M.r=0;M.i++}}
+// Alles geladen? Stadtleute (glied-wort.js) und Häuser der Nachtarbeit (nachtziel.js, kommt nach dem Laden etwas später). Sonst fiele der Weg durch die Nacht still weg
+var HAUS=false;
+function allesDa(z){if(!GW.fertig(z)){GW.bereit();return false}if(!HAUS){var T=root.AT3NACHTZIEL,h;if(!T&&!NODE&&typeof root.importScripts==='function'){try{root.importScripts('nachtziel.js'+Q)}catch(e){}T=root.AT3NACHTZIEL}if(T&&T.haus){h=T.haus(z,0,0);if(h&&h.grund==='loading')return false}HAUS=true}return true}
 function leute(z,c){var L=MA.frei(z,{ziel:c.ziel||''}),n=Math.max(0,MA.daheim(z)-3);return L.slice(0,Math.min(6,n))}
 function mitLeuten(z,M){var c=kopie(M.c),L=leute(z,c);if(L.length)c.ids=L;return c}
-function bewerte(z,S,M){if(!GW.fertig(z)){GW.bereit();return}var c;M.nein=S.taugt(z,M);if(M.nein){weg(z,S,M);return}
+function bewerte(z,S,M){if(!allesDa(z))return;var c;M.nein=S.taugt(z,M);if(M.nein){weg(z,S,M);return}
  S.wege.forEach(function(W){if(W.selten&&M.n[W.id]&&M.n[W.id][0]&&M.tz!==heute(z))return;var K=W.bau(z,M),R;if(!K){M.n[W.id]=[0,'target',0,0];return}c=mitLeuten(z,M);R=KE.pruefe(z,K,c);M.n[W.id]=[R.ok?1:0,R.grund,R.preis,Math.max(W.tage,R.tage),R.maenner]});M.st=1;M.tb=heute(z)}
 function geht(z,M){var n=0,id,w;for(id in M.n){w=M.n[id];if(w[0]&&w[2]<=gold(z)&&w[3]<=30)n++}return n}
 function taeglich(z,S){var M=hat(z,'m',S.id),t=heute(z);if(!M){M=neueMappe(z,S);if(!M)return null}
@@ -73,7 +76,7 @@ function themen(z){var L=[],da={},l=z.pm&&z.pm.l,id,S;KE.schritt(z);MA.nachsehen
 // ── Vortrag ──
 // Gleich nach dem Laden eines Spielstands fehlen die Leute der Städte noch ein paar Sekunden: Dann gelten die Zahlen der letzten Prüfung. Angenommen wird erst, wenn alles da ist
 function gemerkt(z,S,M){return S.wege.filter(function(W){var n=M.n[W.id];return n&&n[0]&&n[2]<=gold(z)&&n[3]<=30}).map(function(W){var n=M.n[W.id];return{W:W,kette:null,preis:n[2],maenner:n[4]|0,tage:n[3]}})}
-function wegeVon(z,S,M){var L=[];if(!GW.fertig(z)){GW.bereit();return gemerkt(z,S,M)}
+function wegeVon(z,S,M){var L=[];if(!allesDa(z))return gemerkt(z,S,M);
  S.wege.forEach(function(W){var K=W.bau(z,M),R=K&&KE.pruefe(z,K,mitLeuten(z,M)),t;if(!R||!R.ok||R.preis>gold(z))return;t=Math.max(W.tage,R.tage);if(t<=30)L.push({W:W,kette:K,preis:R.preis,maenner:R.maenner,tage:t})});return L}
 function vortrag(z,t){var S,M,L,Z;if(t.art==='wahl'){S=vonThema(t.id);M=S&&hat(z,'m',S.id);if(!M)throw new Error('keine Mappe');L=wegeVon(z,S,M);if(L.length<2)throw new Error('weniger als zwei Wege');return S.vortrag(z,M,L)}
  Z=KO.ziel(z,t.ziel);S=Z&&vonThema(Z.thema);if(!S)throw new Error('Ziel fehlt: '+t.ziel);return S.bericht(z,Z,hat(z,'ber',Z.id)||{p:[],x:{}})}
