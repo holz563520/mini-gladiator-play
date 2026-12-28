@@ -381,7 +381,7 @@ function knopf(name,tun,wo){knopfWeg();var b=D.createElement('button'),war=false
 // ║ lebenAn(K): bei jedem Aufbau · lebenAb(): beim Verlassen
 // ╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
 // KO8: komitee/leben.js liegt immer bereit, auch für das Kellerfenster oben (L4KOLEBEN.licht); Bilder holt es erst, wenn jemand kommt. Notausschalter ?ko8=0
-function lebenAn(K){if(root.L4KOLEBEN)root.L4KOLEBEN.an(K)}
+function lebenAn(K){if(root.L4SCHATZWEG)root.L4SCHATZWEG.an(K);if(root.L4KOLEBEN)root.L4KOLEBEN.an(K)}
 function lebenAb(){if(root.L4KOLEBEN)root.L4KOLEBEN.ab()}
 if(D&&!/[?&]ko8=0(?![0-9])/.test(SUCHE))skript('komitee/leben.js','L4KOLEBEN').then(function(){if(da())lebenAn(KK)});
 

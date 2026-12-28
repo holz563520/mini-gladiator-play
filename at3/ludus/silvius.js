@@ -128,6 +128,7 @@ function beginn(o,frisch){var a=o.a,s=o.s;if(!SICHT||o.u>.5&&frisch)return;     
  else if(a==='start'){if(!ruf(o,0))sage(o.x,o.y,TX.start,2400)}else if(a==='umkehr')sage(o.x,o.y,TX.umkehr,1700);else if(a==='zaehlen'){if(!ruf(o,9))sage(1398,1026,P.summe?TX.zaehlen:TX.leer,2600)}
  else if(a==='tuer'){if(!ruf(o,10))sage(o.x,o.y,P.summe?TX.tuer:TX.tuerleer,1700)}else if(a==='herauf'&&P.summe)sage(o.x,o.y,TX.heim,2200)}
 function takt(dt){var t0=jetzt();if(!F){if(!M.bereit||!root.L4FINANZSTAND)return;F=root.L4FINANZSTAND}var T=uhr(dt),k=kern();UHR+=dt;if(T<0){aus();return}
+ var W=root.L4SCHATZWEG;if(W&&(T=W.oben(T))<0){if(FIG)aus();standWeg(true);return}      // FI13: der Rest des Wegs ist unter dem Ludus (finanzen/schatzweg.js)
  var tag=Math.floor((k.zustand.tick|0)/TAG);if(T<AB||T>=HEIM){aus();return}if(PT!==tag||!P){aus();holen(tag);return}
  var tempo=k.zustand.tempo||0;ROLLE=tempo>4;if(ROLLE){aus();return}
  // Aufholen: der Verzug schrumpft, sobald frei ist, und ist um 19 Uhr sicher weg
@@ -248,4 +249,5 @@ root.L4SILVIUS={lage:function(){var o=LETZT;if(!o)return null;var r=lage(P,o.T);
  halt:function(n,f){(HAKEN[n]=HAKEN[n]||[]).push(f);return function(){var i=HAKEN[n].indexOf(f);if(i>=0)HAKEN[n].splice(i,1)}},
  mess:M,rechnung:KERN,texte:TX,plan:function(){return P},trauer:function(){return!!TRAUER},_hindernisse:function(){return HIN},_eng:function(){var o=LETZT;if(!o)return 0;sammle(o.fx,o.fy);return eng(o.fx,o.fy,0,0,o.li,-9)},
  _gang:gang,_hand:function(an){HAND=!!an;if(!an)wach()},_takt:takt,_neu:function(){P=null;PT=-1;WARTET=0;HOLT++;aus()}};      // nur Prüfwerkzeuge
+skript(BASIS+'../finanzen/schatzweg.js','L4SCHATZWEG').catch(function(e){M.fehler=String(e.message)});      // FI13
 })(typeof self!=='undefined'?self:this);

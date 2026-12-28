@@ -1,0 +1,20 @@
+{
+"_info": "FI13 (FINANZEN_FAHRPLAN.md): englische Texte für Silvius' letzten Weg in die Schatzkammer (at3/finanzen/schatzweg.js). Je Stelle eine Liste, Auswahl nach dem Tag, höchstens 80 Zeichen. giessen nach Sackgröße 0 bis 4. trauer: am Todestag eines eigenen Manns statt aller Witze. {n} = Gold im Sack. Vorschläge (Regel 11).",
+"treppe": ["Nine steps. Nine bruises. All of them yours, sack.", "One step at a time, my darlings. Ow. Ow. Ow.", "Whoever built these stairs charged by the step.", "Do not scream. You are money. Money whispers."],
+"ritt": ["No brakes! Brakes cost extra!", "I polished this floor with my own hair!", "Out of the way! Gold has no steering!", "Faster! Interest never sleeps!"],
+"rutsch": ["Greased soles. Tax deductible.", "I polished this floor with my own hair!", "Why walk? Walking wears out money.", "Small sack, big entrance!"],
+"tuer": ["Who goes there? Me. Who is me? Rich. Come in, handsome.", "Password? Money. Correct. It is always money.", "Knock knock. Who is there? Everything you own.", "Is anyone watching? Good. Then look poor.", "Three looks. One for thieves, two for relatives."],
+"giessen": [
+["Even my moths left.", "I brought hope. The hatch does not take hope.", "Nothing today. Pretend you heard a clink."],
+["One for you. One for you. This one I shall miss.", "Go on, little one. The dark is only dark.", "Each of you has a name. Goodbye, Gerald."],
+["Sleep well, my darlings. Daddy counts you at midnight.", "In you go. No talking, no mating. Well, mating.", "Tuck your edges in. It is cold in there."],
+["Listen to that. Better than any choir, and cheaper.", "Down you go! Make friends. Make many friends.", "Sleep well, my darlings. Daddy counts you at midnight."],
+["It fits. It fits! Breathe out, you greedy beauty!", "I have never been so tired of being so happy.", "Push! It is like a birth, but profitable."]
+],
+"zurueck": ["Lighter outside. Emptier inside.", "I hear them settling. They miss me.", "If anyone asks, that was laundry.", "One rolled away. I know where it sleeps."],
+"sitz": ["Mmm. Still smells of all of you.", "Nobody shake my hand. I am saving it.", "Did I miss anything I could charge for?", "Third finger: copper. Thumb: pure joy."],
+"trauer": {"tuer": "Quiet tonight. Just take it.", "giessen": "This does not buy anyone back. I asked.", "sitz": "I closed his account. Myself."},
+"tipp": {"name": "Silvius Greasepalm", "voll": "He is carrying {n} gold. He would like you to look at the ceiling.", "leer": "His hands are empty. He checks them twice, and then yours."},
+"tafel": {"kopf": "DO NOT READ", "haufen": "THE PILE", "weg": "ON ITS WAY", "kasse": "ALL YOURS", "name": "The Honest Slate", "satz": "The pile holds {a}. On its way: {b}. All yours: {c}. You can spend all of it at any hour. The sack just arrives lighter."},
+"worte": {"klopf": "KNOCK", "kling": "CLINK", "stau": "CRUNCH", "rums": "THUD"}
+}
