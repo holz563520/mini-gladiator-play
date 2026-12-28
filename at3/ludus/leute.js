@@ -33,7 +33,7 @@ var SUCHE=root.location&&root.location.search||'';if(/[?&]sf5=0\b/.test(SUCHE))r
 var VOR=root.L4PLAN&&root.L4PLAN.PLAETZE.bankVor||14,MASS=L4.MASS,TEMPO=46,SCHRITT=4.2,BW=36,BH=96,SITZ=17,LB={CW:68,CH:92,AX:34,AY:86};
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var jetzt=function(){return root.performance.now()};
-var UG0=!/[?&](ug|ug0)=0\b/.test(SUCHE),SPR3C=!/[?&]spr(3c)?=0(?![0-9])/.test(SUCHE),MB=1048576,GR={ganz:45*MB,grund:31*MB,uebung:44,frei:8,ruhe:20000};
+var UG0=!/[?&](ug|ug0)=0\b/.test(SUCHE),SPR3C=!/[?&]spr(3c)?=0(?![0-9])/.test(SUCHE),MB=1048576,GR={ganz:45*MB,grund:(/[?&]fs(46)?=0(?![0-9])/.test(SUCHE)?31:27)*MB/* FS46: die Übungsstreifen haben mehr Bilder */,uebung:44,frei:8,ruhe:20000};
 var HIER={schlafen:'is asleep. Allegedly.',medicus:'is with the Medicus. Pray for the Medicus.',keller:'is training in the cellar.',sparren:'is sparring in the yard.',
  schmied:'is watching the smith. Taking notes on what not to touch.',sitzen:'is sitting on a bench, saving his strength for something.',olive:'is loitering under the olive tree.',
  reden:'is chatting. Morale is a rumour.',schlendern:'is strolling about, as if he had somewhere to be.',malen:'is at his easel by the market. Do not look at it yet.'};
@@ -84,6 +84,9 @@ var SM=null;function scheitel(f){var b=f.b,c=f.col,h=c===9?9:c>11?12:8,u=h===12&
  try{if(!SM)SM=L4._leinwand(LB.CW,LB.CH);SM.width=w*2;SM.height=b.ch;var g=SM.getContext('2d',{willReadFrequently:true});g.drawImage(b.bild,c*b.cw+Math.round(b.ax)-w,0,w*2,b.ch,0,0,w*2,b.ch);var d=g.getImageData(0,0,w*2,b.ch).data;
   for(;y<b.ch&&!r;y++){for(n=0,x=0;x<w*2;x++)if(d[(y*w*2+x)*4+3]>120)n++;if(n>=3)r=(b.ay-y)*k}}catch(e){}
  return b.sm[h]=r>24&&r<72?Math.round(r):MASS}
+// FS46: ein Schlag je zwei Sekunden, Bild für Bild wie im Kampffenster (Streifen 'sparren' aus natur/buehne.js). Der andere blockt, taucht ab oder steckt ein, beide lesen dieselbe Uhr
+function sparr46(b,q,an,runde){var D=b.dauer,z=(q-.4)*1000,i,h=0;if(z<0)return 0;if(an){for(i=0;i<D.length;i++){z-=D[i];if(z<0)return i}return 0}
+ for(i=0;i<b.treffer;i++)h+=D[i];z-=h;if(z<0||z>420)return 0;return b.mehr[['block','getroffen','block','duck'][runde&3]][z<110?0:1]}
 function malen(g,b,c,r,x,y){var k=b.k||1;g.drawImage(b.bild,c*b.cw,r*b.ch,b.cw,b.ch,x-b.ax*k,y-b.ay*k,b.cw*k,b.ch*k)}
 // Ein- und Ausblenden ohne L4.figur/L4.entferne (die malen das ganze Feld neu): die Figur bleibt angemeldet und wird nur weit außerhalb geparkt, dort zeichnet der Kern nichts
 function zeigen(f,an){if(!f.an){f.an=true;f.fig.x=f.fig.y=f.fig.fy=-9999;L4.figur(f.fig)}f.will=an;an=an&&!f.zuviel;if(an===f.sicht)return;f.sicht=an;
@@ -179,13 +182,13 @@ function ueOffen(){var n=1;UE.forEach(function(e){if(!e.b&&e.u!=='sparren')n++})
 function uebungFrei(id,fach){if(fach)id=id+'/'+fach;var e=UE.get(id);if(!e)return;UE.delete(id);if(e.b){zu(e.b.bild);e.b.bild=null}}
 // UG3c: fach 1 und 2 = zwei eigene Streifen je Gladiator (einer läuft, der nächste lädt im Voraus). Der zweite kommt nur, solange Zahl und Speicher reichen, sonst false
 function uebung(id,u,dir,fach){if(!UG0||!u)return null;var pid=+id;id=fach?pid+'/'+fach:pid;dir=u==='sparren'?0:dir?1:0;var e=UE.get(id),q=probeQ?probeQ.per:root.AT3SPIEL&&root.AT3SPIEL.glad&&root.AT3SPIEL.glad.per,per=q&&q[pid],t=jetzt();if(!per)return null;
- if(!e||e.u!==u||e.dir!==dir){if(fach&&UE.has(pid+'/'+(3-fach))&&(ueZahl()-(e?1:0)>=GR.uebung-GR.frei||speicher().summe+ueOffen()*.8*MB>GR.ganz-MB)){uebungFrei(id);return false}
+ if(!e||e.u!==u||e.dir!==dir){if(fach&&UE.has(pid+'/'+(3-fach))&&(ueZahl()-(e?1:0)>=GR.uebung-GR.frei||speicher().summe+ueOffen()*1.2/* FS46: mehr Bilder je Schlag */*MB>GR.ganz-2.5*MB)){uebungFrei(id);return false}
   if(u!=='sparren'&&(!e||e.u==='sparren')&&ueZahl()>=GR.uebung){ueRaeumen(t);if(ueZahl()>=GR.uebung)return null}
   uebungFrei(id);e={pid:pid,u:u,dir:dir,key:'',b:null,t:t,holt:0};UE.set(id,e)}
  e.t=t;if(per!==e.per){e.per=per;e.soll=schluessel(per)}if(e.key!==e.soll&&!e.holt)ueAnstoss();return e.b}
 function ueAnstoss(){if(!ueLaeuft&&!ueUhr)ueUhr=setTimeout(ueHolen,0)}
 function ueRaeumen(t){UE.forEach(function(e,id){if(t-e.t>GR.ruhe)uebungFrei(id)})}
-function ueHolen(){ueUhr=0;if(ueLaeuft)return;ueRaeumen(jetzt());var L=[];UE.forEach(function(e,id){if(L.length<4&&e.key!==e.soll)L.push({id:id,e:e,soll:e.soll})});if(!L.length)return;
+function ueHolen(){ueUhr=0;if(ueLaeuft)return;ueRaeumen(jetzt());var L=[];UE.forEach(function(e,id){if(L.length<2/* FS46: kleinere Aufträge, damit ein Kampf nicht lange wartet */&&e.key!==e.soll)L.push({id:id,e:e,soll:e.soll})});if(!L.length)return;
  ueLaeuft=true;L.forEach(function(x){x.e.holt=1});
  function fertig(warte){ueLaeuft=false;L.forEach(function(x){x.e.holt=0});if(warte)ueUhr=setTimeout(ueHolen,warte);else ueAnstoss()}
  daten(L.map(function(x){return x.e.pid})).then(function(gs){var A=[];L.forEach(function(x){var g=gs.filter(function(y){return y&&y.id===x.e.pid})[0];if(g)A.push({id:x.id,g:g.g,uebung:x.e.u,dir:x.e.dir})});
@@ -276,7 +279,7 @@ function schritt(f,dt,t,seed){var AZ=root.L4AUSZUG;if(AZ&&AZ.fuehrt&&AZ.fuehrt(f
   var fr=Math.floor(f.schritt/SCHRITT)&7;f.col=fr;f.bob=G.wipp&&(fr&2)?-Math.ceil(G.wipp/2):0;f.lift=0;return}
  if(f.mode!=='da'||!l)return;f.bob=0;
  if(l.tat==='sitzen'){f.col=9;return}
- if(l.tat==='sparren'){var ph=(t+(l.paar?l.paar.length:0)*.37)%4,an=(ph<2)===(l.seite===0),q=ph%2;f.col=an?(q<.5?12:q<.8?13:q<1.1?14:q<1.4?15:12):12;return}
+ if(l.tat==='sparren'){var ph0=t+(l.paar?l.paar.length:0)*.37,ph=ph0%4,an=(ph<2)===(l.seite===0),q=ph%2,u46=UE.get(f.id);if(u46&&u46.b&&u46.b.fs46){f.col=12+sparr46(u46.b,q,an,Math.floor(ph0/2));return}f.col=an?(q<.5?12:q<.8?13:q<1.1?14:q<1.4?15:12):12;return}
  var h=Math.floor(t/2.3+f.id*.61);f.col=streu(f.id,h,3)%5===0?(h&1?10:11):8;
  if(l.tat==='reden'||l.tat==='olive'||l.tat==='schmied')f.row=l.seite|0}
 function ausweichen(dt){var A=SA,i;A.length=0;for(i=0;i<FA.length;i++)if(FA[i].sicht)A.push(FA[i]);

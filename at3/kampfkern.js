@@ -671,9 +671,21 @@ function attacke(M,e,halb){var g=JSON.parse(JSON.stringify(e.g)),d=e.dir?1:0,P=M
  var z=zuschnitt(c,n,1,ZC.W,ZC.H,d?ZC.W-ZC.AX:ZC.AX,ZC.AY,halb);c.width=c.height=1;
  return Object.assign(z,{id:e.id,uebung:e.uebung,dir:d,treffer:tr[0].i,treffern:tr,folge:S.map(function(s){return s[0]}),dauer:S.map(function(s){return s[1]}),vor:S.map(function(s){return s[2]}),wurf:wurf,zug:zug,ruhe:ruhe,stand:stand,kann:kann,
   combo:Math.round(g.moves&&g.moves.combo||0),waffe:W.id})}
+// FS46 (NATUERLICH_FAHRPLAN.md): Schlagen, Boxen, Schießen und Sparren mit den natürlichen Bewegungen des Kampffensters (natur/buehne.js, erst beim ersten Streifen geladen). null = der bisherige Streifen; aus mit ?fs46=0, ?fs=0 oder nach einem Fehler
+var AUS46=!imWorker||/[?&]fs(46|2|3|33)?=0(?![0-9])/.test(G.location&&G.location.search||'')||KK.wieFenster;
+function natur46(M,e,halb,A){var u=e.uebung,att=/^(att|combo):/.test(u);if(AUS46||e.leute||!att&&!/^(hauen|boxen|bogen|armbrust|sparren)$/.test(u))return null;var wa=M.weaponArt,sa=M.shieldArt,r;
+ try{if(!G.AT3BUEHNE)importScripts('../natur/buehne.js?v='+v);var B=G.AT3BUEHNE;if(!B.an){AUS46=true;return null}M.weaponArt=A.w;M.shieldArt=A.s;var g=JSON.parse(JSON.stringify(e.g)),id=+e.id||0,li=!!e.dir,ge=g.enemyGear||(g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}}),eig=M.gear(g,'weapon'),leer=function(sch){ge.weapon=ge.secondary=null;g.equipment=g.equipment||{};g.equipment.weapon=g.equipment.secondary=null;if(!sch)ge.shield=g.equipment.shield=null};
+  if(!att&&/^(boxen|bogen|armbrust)$/.test(u)){leer();if(u!=='boxen'){var bo=u==='bogen'?'bow':'crossbow';ge.weapon=eig&&eig.def===bo?Object.assign({},eig,{blood:0}):leih(bo);g.role='Fernkämpfer'}}else uebWaffe(M,g);
+  var W=ge.weapon&&M.itemStats(ge.weapon)||{},breit=Math.max(1,M.clamp(.85+g.weight/420,.98,1.18)*(g.statureWide||1)),stand=u==='boxen'?42:Math.round(M.clamp(((W.range||40)+15)*.75,42,90)*.6*breit+8),o={g:g,links:li,stand:stand,Z:ZC,AUS:WUCHT_AUS,zuschnitt:zuschnitt,halb:halb};
+  if(att){var tl=u.split(':'),kann=darf(M,g),geht=function(k){return kann.some(function(x){return x[0]===k})};o.liste=(tl[0]==='combo'?tl[1].split('+').slice(0,4):[tl[1]]).map(function(k){return geht(k)?k:'slash'});o.anl=tl[2]==null?40:Math.max(16,Math.min(60,+tl[2]||40));o.nah=Math.max(0,stand-Math.round(21*breit+8));o.ziele=ZIEL;o.klinge=SPITZ.indexOf(W.id)>=0;
+   r=B.attacke(M,o);r.kann=kann;r.combo=Math.round(g.moves&&g.moves.combo||0);r.waffe=W.id}
+  else{o.u=u;o.art=['spear','trident','dagger'].indexOf(W.id)>=0?'thrust':kl(id,3)===2?'overhead':'slash';o.ziel=null;r=B.uebung(M,o)}
+  r.id=e.id;r.uebung=u;r.dir=u==='sparren'?0:li?1:0;return r}
+ catch(err){KK.fs46Fehler=String(err&&err.stack||err);if(typeof console!=='undefined')console.error('FS46 abgeschaltet:',err);AUS46=true;return null}
+ finally{M.weaponArt=wa;M.shieldArt=sa}}
 KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],P=Math.PI,alt={sm:M.skillMoves,fd:M.figureDecor,wa:M.weaponArt,sa:M.shieldArt,sn:M.shieldNearOff};
  try{var A=holzart(M);(w&&w.gs||[]).slice(0,4).forEach(function(e){if(!e||!e.g||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
-  try{var u=e.uebung;if(u==='sparren'){M.weaponArt=alt.wa;M.shieldArt=alt.sa;var r=KK.ludusbild({gs:[{id:e.id,g:e.g}],nur:'sparren'}).bilder[0];if(r){r.uebung=u;r.dir=0}aus.push(r);return}
+  try{var u=e.uebung,f46=natur46(M,e,!!w.halb,A);if(f46){aus.push(f46);return}/* FS46 */if(u==='sparren'){M.weaponArt=alt.wa;M.shieldArt=alt.sa;var r=KK.ludusbild({gs:[{id:e.id,g:e.g}],nur:'sparren'}).bilder[0];if(r){r.uebung=u;r.dir=0}aus.push(r);return}
    if(u!=='sparren'){M.shieldNearOff=true;M.skillMoves=HINTEN}
    if(/^(att|combo):/.test(u)){M.weaponArt=A.w;M.shieldArt=A.s;aus.push(attacke(M,e,!!w.halb));return}      // UG3c
    var U=UEB[u];if(!U){aus.push(null);return}M.weaponArt=A.w;M.shieldArt=A.s;

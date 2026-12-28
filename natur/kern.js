@@ -53,6 +53,7 @@
 // Nichts steht am Kämpfer außer den Merkern für ebenen.js (fsHand, fsSchlag, fsStoss, fsZiel, nicht aufzählbar), kein Kampfzufall, kein Spielstand. Wirft etwas einen Fehler, ist nur diese Bewegung aus (kern.aus).
 (()=>{
 const M=window.MG;if(!M)return;const N=M.natur=M.natur||{};
+const F46=!/[?&]fs46=0(?![0-9])/.test(typeof location==='undefined'?'':location.search);
 const TEMPO=()=>M.combatStepRate||1.12;                      // die Kampfuhren der Kämpfer laufen so viel schneller als das Bild
 const HALT=4.5,SCHRITT=.15,ARM=26.8,BEIN=31.5,GLEIT=[6,31]/* FS25 */,LUECKE=.25,PLATZ=[32,66];    // Fuß darf so weit neben seinem Ziel stehen · Dauer eines Schritts · Reichweite · so lange ohne Bild gilt als neu
 const HALB={head:5,neck:3,chest:7,belly:7,ls:4,rs:4,lua:3,rua:3,lfa:2.5,rfa:2.5,lh:2,rh:2,lt:4,rt:4,lsh:3,rsh:3,lf:2,rf:2},FAUST=4;
@@ -227,6 +228,7 @@ function schlagVon(a,w,S,V,t){const nah=!w.ammo&&!['shoot','groundFinish','kick'
  if(!s)return null;
  if(!s.traf){if(bis!=null){const d=t+bis-s.tT;if(Math.abs(d)>.034)s.tT+=d;else s.tT+=d*.15}else if(sw||s.phase==='s'){s.traf=true;s.tT=Math.min(s.tT,t)}else return null}      // Ausholen abgebrochen
  if(p&&sw){s.stelle=p.ef&&p.ef.partId||s.stelle;s.wen=p.target&&p.target.id||p.target}
+ /* FS46: Steht der Kampf in der Nahaufnahme oder Zeitlupe still, läuft die Bilduhr weiter. Dann hält auch der Schlag an, sonst wäre er zu Ende, während der Getroffene noch im Treffer steht */if(F46){const bt=M.s.battle?.time,d=t-V.t;if(V.gut&&s.bt===bt&&!M.kinoReplay?.active){if(d>0){s.still=(s.still||0)+d;if(s.still>.05&&s.traf)s.tT+=d}}else s.still=0;s.bt=bt}
  s.phase=wi?'w':sw?'s':'aus';s.uhr=wi?a.wind:sw?a.swing:0;s.bis=s.traf?0:Math.max(.001,s.tT-t);s.nach=s.traf?Math.max(0,t-s.tT):0;s.rest=sw?a.swing/R:0;return s.nach>3?null:s}
 function trefferVon(a,t){const L=TREFFER.get(a);if(!L)return null;const u=M.s.battle?.time||0;for(let i=L.length-1;i>=0;i--){const e=L[i],d=u-e.t;if(d>=-1e-6&&d<2.5)return Object.assign({},e,{seit:Math.max(0,d)})}return null}
 // Wo ist eine Stelle gerade gemalt? Beine kennt gangarten.js nur ungefähr (Mitte des Körpers), darum hier aus den gemerkten Gelenken

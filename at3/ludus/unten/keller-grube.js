@@ -274,7 +274,9 @@ function kampf(c,dt){var a=c.m[0],b=c.m[1],i;c.s.takt(dt);for(i=0;i<2;i++){var m
  var an=c.m[c.an],ab=c.m[1-c.an],grund=function(m,k){hieb(m,(((uhr*1.6+k*.7)|0)&1)?11:0)};
  if(c.z==='lauern'){grund(a,a.id%7);grund(b,b.id%7+1);a.dz=b.dz=0;a.sz=b.sz=0;a.vor=b.vor=0;c.warte-=dt;if(c.warte<=0){c.an=c.gleich!=null?c.gleich:zf()<.5?0:1;c.gleich=null;c.serie=1+(zf()*3|0);angriff(c)}}
  else if(c.z==='angriff'){var e=KE.schlagfolge(an.l,dt),k=an.l.col,r=an.st._r,ziel=c.D-8-r+(c.art===0?-5:c.art===1?3:5);hieb(an,k);an.vor=4;ab.vor=0;an.dz=k<2?0:k<5?-4:k<8?ziel:k<9?ziel*.6:0;
-  if(c.art===0){hieb(ab,k<4?0:k<8?10:k<10?9:11);ab.dz=k===6||k===7?-4:0;ab.sz=k>=5&&k<8?.18:0}      // Parade: Waffe hoch
+  var N46=ab.st.fs46&&ab.st.mehr,w46=N46&&(c.art===0?N46.block:c.art===1?N46.duck:N46.getroffen);      // FS46: wer einsteckt, blockt oder abtaucht, hat dafür eigene Bilder
+  if(N46){hieb(ab,k<6?0:k<9||c.art===1&&k<10?w46[k<7?0:1]:k<11?11:0);ab.sz=0;ab.dz=k<6||k>10?0:c.art===0?-3:c.art===1?-2:-7}
+  else if(c.art===0){hieb(ab,k<4?0:k<8?10:k<10?9:11);ab.dz=k===6||k===7?-4:0;ab.sz=k>=5&&k<8?.18:0}      // Parade: Waffe hoch
   else if(c.art===1){hieb(ab,k<4?11:0);ab.dz=k>=4&&k<9?-14:0;ab.sz=k>=4&&k<8?.42:0}      // ausweichen
   else if(k>=6){hieb(ab,k<9?7:11);ab.dz=k<9?-8:-3;ab.sz=k<9?.28:0}else{hieb(ab,0);ab.dz=0}
   if(e==='treffer'){var sx=an.x+(c.an?-1:1)*(r+ziel-3),ri=c.an?-1:1,o={bereich:'pit',x:sx,y:c.y-34,boden:c.y+5,n:2,richtung:ri,staerke:.6};

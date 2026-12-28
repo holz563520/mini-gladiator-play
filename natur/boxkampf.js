@@ -205,5 +205,5 @@ A.start=function(a,K){tonrechner();var M=G.MG,St=M.s,BX=G.BX,seed=(a.seed>>>0)||
 function altesBild(own,geg,K){var v=D.createElement('div');v.id='bkAlt';v.innerHTML='<canvas width="1280" height="720"></canvas>';D.body.appendChild(v);var boot=D.getElementById('kfBoot');if(boot)boot.remove();var f=G.BX.createFight(kopie(own),kopie(geg),X.seed),s=new G.BXA.Scene(v.firstChild),alt=performance.now(),rest=0;X.alt=f;s.setFight(f,X.namen);s.intro=null;s.showBars=false;leiste();tonAn();K.melde({art:'laeuft'});
  (function bild(t){if(X.fertig)return;var d=Math.min(.05,Math.max(0,(t-alt)/1000));alt=t;rest+=d*(G.MG.s.options.speed||1)*(s.cut?.12:f.slow>0?.45:1);for(var n=0;rest>=DT&&n<8;n++){G.BX.step(f,DT);rest-=DT}X.t=f.t;s.consume(T1()?G.BXS:null);s.render(d);anzeigen();if(f.over&&f.t-f.result.time>1.6)return tafel();requestAnimationFrame(bild)})(alt)}
 A.stand=function(){return X};A.riemen=riemen;A.VOR=VOR;A.HOLT=HOLT;
-G.AT3BOXKAMPF=A;
+A.riemen=riemen;/* FS46: dieselben Riemen im Faustkeller (natur/buehne.js) */G.AT3BOXKAMPF=A;
 })(typeof self!=='undefined'?self:this);
