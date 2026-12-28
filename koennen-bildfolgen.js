@@ -230,7 +230,7 @@ function calm(a){const g=a.g;if(g.dead||a.down||a.fallTimer>0||a.kneeTimer>0)ret
 // innere Verletzung am Bauch, verkohlt, Kehle durchtrennt (arena.js drawGladiatorBody, gangarten.js)
 const LEGS=['lt','lsh','lf','rt','rsh','rf'],FRAC=['lt','lsh','rt','rsh','lua','lfa','ls','rua','rfa','rs'];
 function poseSig(a){const g=a.g,b=g.body,c=M.woundCare?.(a)||{};let s=(c.count>0?1:0)+''+(c.critical?1:0)+(c.holding?(c.hand||'')+(c.part||''):'')+'|'+(M.legImpairment?.(g,'l')||0)+','+(M.legImpairment?.(g,'r')||0)+'|'+(M.limb?M.limb(g,['lt','lsh','lf'])+','+M.limb(g,['rt','rsh','rf']):'')+'|';
- for(const id of FRAC)if(b[id]?.fracture)s+=id;if(b.belly?.internal)s+='i';if(a.charred)s+='c';if(a.throatCut)s+='t';return s;}
+ for(const id of FRAC)if(b[id]?.fracture)s+=id;if(b.belly?.internal)s+='i';if(a.charred)s+='c';if(a.throatCut)s+='t';if((a.flayed||g.flayed)&&M.krRoh?.(a))s+='g';/* KR4 */return s;}
 // KS14: Kennung der Male (Wunden-Ebene), genau aus den Werten, mit denen arena.js figureSurface (und die einfache Figur) sie zeichnet
 function markSig(a){const g=a.g,HC=M.hitContact,scars=g.scars,emb=a.embedded;let s='';
  for(const id in g.body){const p=g.body[id];if(p.missing)continue;const bl=p.bleed||0,dr=a.dressings?.[id],st=a.bloodMarks?.[id],wd=p.hp<90&&p.wounds?.length,hc=HC?.markSig?HC.markSig(a,id):'',sc=scars?.length&&scars.some(x=>x.part===id),ar=emb?.length&&emb.some(v=>v.part===id),r=p.hp/(p.max||100),lv=bl>0?(r<.5?3:2):r<.6?2:r<.85?1:0;

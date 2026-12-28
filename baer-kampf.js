@@ -482,7 +482,7 @@ function drawFlayed(ctx,a){if(!a?.flayed||a.g.body.head?.missing)return;const w=
  if(lie){R(-3,-2,6,4,'#9e2a22');R(-2,-2,2,1,'#c9584a');R(-2,-1,1,1,'#ece6da');R(1,-1,1,1,'#ece6da');R(-1,1,3,1,'#efe6d0');R(3,-1,2,1,'#7a1a14');}
  else{const k=fx;R(-3,-4,6,7,'#9e2a22');R(-2,-4,4,1,'#c9584a');R(k>0?-1:-2,-2,2,2,'#ece6da');R(k>0?2:-3,-2,1,2,'#ece6da');R(k>0?0:-1,-2,1,1,'#3a2a20');R(-2,1,4,1,'#efe6d0');R(-2,2,4,1,'#5a0e0a');R(k>0?2:-3,-4,1,6,'#7a1a14');
   const L=Math.min(9,2+age*3);R(-1,3,1,L,'#8d2219');R(1,3,1,Math.max(1,L-3),'#a3261b');}}
-const baseAfter=M.afterActor;M.afterActor=function(ctx,a){baseAfter?.(ctx,a);if(a?.flayed&&S.battle?.baer)try{drawFlayed(ctx,a);}catch(e){}};
+const baseAfter=M.afterActor;M.afterActor=function(ctx,a){baseAfter?.(ctx,a);if(a?.flayed&&S.battle?.baer&&!M.krRoh?.(a)/* KR4 */)try{drawFlayed(ctx,a);}catch(e){}};
 // Reichweite und Treffpunkt (B3b2, Editor-Reiter Attacken): Zone am Boden, in der ein Gegner getroffen wird; Kreuz = Stelle, auf die gezielt wird;
 // nach dem Treffer: Punkt = wo Krallen oder Maul im Trefferbild waren, Kreuz = die Trefferstelle.
 function drawAim(ctx,a,t){const f=B.facing(a.fig),s=a.P.sz*K.SCALE,x0=Math.round(a.x+f*10),x1=Math.round(a.x+f*K.reach(a)),y=Math.round(a.y),lo=Math.min(x0,x1),w=Math.abs(x1-x0);

@@ -972,12 +972,12 @@ function drawFlap(ctx,x,y,skin,hang){// Hautlappen: hängt im Maul (hang) oder l
  const W=hang?[3,5,6,5,4,3]:[2,5,7,7,6,3],dx=hang?0:-3;for(let j=0;j<W.length;j++){const w=W[j],xs=Math.round(x+dx-(hang?w/2:0));ctx.fillStyle=j%3===1?'#a0281e':skin;ctx.fillRect(xs,Math.round(y+(hang?j:j*.5)),w,1);}
  ctx.fillStyle='#5a0d08';ctx.fillRect(Math.round(x+dx+(hang?-1:1)),Math.round(y+(hang?2:1)),1,1);ctx.fillRect(Math.round(x+dx+(hang?1:3)),Math.round(y+(hang?2:1)),1,1);}// zwei Augenlöcher
 const heldBy=(V,a)=>V.pinnedBy===a.id&&a.victim===V.id&&!a.g.dead;
-{const ov=M.battleOverlay;M.battleOverlay=function(ctx,b){ov?.apply(this,arguments);if(!b?.katze)return;for(const V of b.actors)if(V.g?.flayed&&human(V)&&!V.g.body.head?.missing&&!b.actors.some(a=>a.katze&&heldBy(V,a)))drawFace(ctx,V);};}
+{const ov=M.battleOverlay;M.battleOverlay=function(ctx,b){ov?.apply(this,arguments);if(!b?.katze)return;for(const V of b.actors)if(V.g?.flayed&&human(V)&&!M.krRoh?.(V)/* KR4: runder Kopf malt es selbst */&&!V.g.body.head?.missing&&!b.actors.some(a=>a.katze&&heldBy(V,a)))drawFace(ctx,V);};}
 {const ul=M.battleUnderlay;M.battleUnderlay=function(ctx,b){ul?.apply(this,arguments);if(b?.katze&&b.flaps)for(const f of b.flaps)drawFlap(ctx,f.x,f.y,f.skin,false);};}
 const baseDraw=M.drawRex;
 M.drawRex=function(ctx,a){if(!a?.katze)return baseDraw?.apply(this,arguments);const px=Math.round(a.x),py=Math.round(a.y),t=S.battle?.time||0;
  if(a.pool&&a.pool.r>1){ctx.fillStyle='#4c0f0b';ctx.beginPath();ctx.ellipse(px,py+2,a.pool.r*1.3,a.pool.r*.32,0,0,TAU);ctx.fill();}
- const V=a.victim&&act(a.victim);if(V&&V.g.flayed&&human(V)&&heldBy(V,a))drawFace(ctx,V);
+ const V=a.victim&&act(a.victim);if(V&&V.g.flayed&&human(V)&&heldBy(V,a)&&!M.krRoh?.(V)/* KR4 */)drawFace(ctx,V);
  const t0=performance.now();a.fig._R=C.draw(ctx,a.fig,px,py,K.SCALE,1,{time:t});K.drawMs=(K.drawMs||0)*.95+(performance.now()-t0)*.05;
  if(K.OPT.zeigen&&a.team===0&&!a.g.dead&&!a.fled)drawAim(ctx,a,t);
  if(a.flapOn&&a.mode==='scalp'&&V){const mw=mouthWorld(a);drawFlap(ctx,mw.x,py-mw.z,V.g.appearance?.skin||'#c08a64',true);}

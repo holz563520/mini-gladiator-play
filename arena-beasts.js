@@ -144,7 +144,7 @@ function drawFace(ctx,V){const g=V.g,sc=(g.height||180)/180*1.14,wide=cl(.85+(g.
  for(let j=0;j<FACE.length;j++)for(let i=0;i<11;i++){const k=FACE[j][i];if(!k||k==='.')continue;ctx.fillStyle=FACE_C[k];ctx.fillRect(-4+i,-71+j,1.04,1.04);}
  ctx.fillStyle='#8d1c13';const n=Math.min(3,1+Math.floor(age*2));for(let i=0;i<n;i++)ctx.fillRect(-2+i*3,-56,1,Math.min(5,1+age*2+i)|0);ctx.restore();}
 function drawFlap(ctx,f){const W=[2,5,7,7,6,3];for(let j=0;j<W.length;j++){ctx.fillStyle=j%3===1?'#a0281e':f.skin;ctx.fillRect(Math.round(f.x-3),Math.round(f.y+j*.5),W[j],1);}ctx.fillStyle='#5a0d08';ctx.fillRect(Math.round(f.x-2),Math.round(f.y+1),1,1);ctx.fillRect(Math.round(f.x),Math.round(f.y+1),1,1);}
-{const aa=M.afterActor;M.afterActor=function(ctx,a){aa?.apply(this,arguments);if(a?.flayed&&a.g&&!a.g.body?.head?.missing&&!(M.skalp?.on&&a.g.faceFlayed))try{drawFace(ctx,a);}catch{}};
+{const aa=M.afterActor;M.afterActor=function(ctx,a){aa?.apply(this,arguments);if(a?.flayed&&a.g&&!a.g.body?.head?.missing&&!(M.skalp?.on&&a.g.faceFlayed)&&!M.krRoh?.(a)/* KR4: runder Kopf malt es selbst */)try{drawFace(ctx,a);}catch{}};
  const ul=M.battleUnderlay;M.battleUnderlay=function(ctx,b){ul?.apply(this,arguments);if(b?.loeweFlaps)for(const f of b.loeweFlaps)try{drawFlap(ctx,f);}catch{}};}
 
 // ---------- Ein Schritt der Löwen-KI (aus lion.js, mit Gegnern beider Seiten) ----------
