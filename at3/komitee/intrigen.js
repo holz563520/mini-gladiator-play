@@ -6,12 +6,12 @@
 // Felder einer Strategie S über die feste Schnittstelle hinaus (id, titel, wege, kern):
 //  thema, rang · findet(Ziele aus lage.js, z) → [{c, wert, l}] · zettel(c) → [[Glied, Angaben]] welche Zettel er vom Markt braucht · mehr {frag(c, A, M), akt(c, A, M)} eigene Fragen für die Tafeln
 //  frage(Glied, Frage, M) → Frage: die Vorschau eines Glieds auf die ganze Kette beziehen · lies(Glied, Antworten, M) → Antworten, dasselbe für die Auskunft · weg.bau(z, M) → Kette oder null · weg.selten: teuer zu prüfen, darum nur mit neuen Zetteln und zum Vortrag · taugt(z, M) → '' oder Grund, warum die Stadt nicht taugt · vortrag(z, M, Wege) · stand(z, Z, L, M) → {faeden, wirkung} · taeglich(z, Z, L) auch an Wartetagen · vorTag(z, Z, L) nur an Arbeitstagen · ernte(z, Z, L) → Angaben für den Bericht · bericht(z, Z, B)
-// Freigabe: Bis Thomas das Musterstück freigibt, schweigt Cassian im Spiel. Mit ?pm7=1 redet er. Nach der Freigabe FREI auf true setzen, mehr ist nicht nötig. Laufende Ziele laufen in jedem Fall weiter.
+// Freigabe: von Thomas am 28.12.2026 erteilt, Cassian redet im Spiel (FREI=true). Laufende Ziele laufen auch mit ?pm7=0 weiter.
 // Kosten: themen nur Vergleiche und höchstens ein paar Fragen, geprüft wird erst, wenn die Antworten des Markts da sind. Höchstens zwölf Orte je Spieltag. Notausschalter ?pm=0, ?pm7=0: keine neuen Vorträge.
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',KO=root.AT3KOMITEE;if(!KO)return;
-var FREI=false,REDET=(FREI||NODE||/[?&]pm7=1(?![0-9])/.test(Q))&&!/[?&]pm7=0(?![0-9])/.test(Q);
+var FREI=true,REDET=(FREI||NODE||/[?&]pm7=1(?![0-9])/.test(Q))&&!/[?&]pm7=0(?![0-9])/.test(Q);
 var ID='PM',TAG=12000,SEHEN=3,FRISCH=4,RUHE=20,NEIN=5,JE_TAG=3,VERLAUF=40,HER=10,RUNDEN=5;      // Vorschläge (Regel 11): Tage Beobachtung vor dem Vortrag, Zettel neu nach so vielen Tagen, dieselbe Stadt erst wieder nach so vielen, eine abgelehnte nach NEIN Tagen; so viele Städte prüft er höchstens am Tag
 function teil(g,f){if(NODE)return root[g]=require('./intrigen/'+f);if(!root[g]&&typeof root.importScripts==='function')root.importScripts('komitee/intrigen/'+f+Q);return root[g]||null}
 var BU=teil('AT3PMBUCH','buch.js'),LG=teil('AT3PMLAGE','lage.js'),KE=teil('AT3PMKETTE','kette.js'),GM=teil('AT3PMMARKT','glied-markt.js'),GW=teil('AT3PMWORT','glied-wort.js'),MA=teil('AT3PMMAENNER','glied-maenner.js');

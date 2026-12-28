@@ -5,7 +5,7 @@
 // lade(k) → Versprechen · lieder(k) → Einträge für die Liste · info(k) · namen(k, [Kürzel]) · oeffne(k), nah(Bogen | 'alle') · bild(Zeit in s, lage, kopf)
 (function(){
 'use strict';
-var Q='?v=9484e54e',U='../ludus/unten/';
+var Q='?v=de068e8e',U='../ludus/unten/';
 var BAND={
  keller:{json:'kellerband.json',praefix:'keller-',maler:'keller-band-figuren.js',global:'L4KELLERBANDFIG',hinten:'keller-band-probe.webp',fackel:[241,104],
   wer:{G:'Gravius',R:'Ruptura',T:'Thud',H:'Cordula',B:'Tintina',K:'Ossian',Q:'Quietus',C:'Chor'},spieler:'GRTHBKQ',

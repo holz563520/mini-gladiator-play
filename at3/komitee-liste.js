@@ -9,7 +9,7 @@ var L=[
  {id:'TK',figur:'synergus',kern:'komitee/tierturnier.js',text:'sprache/komitee-tierturnier-en.json',aus:'tk15'},      // TK15: The Beast Question
  {id:'FI',figur:'greasepalm',kern:'komitee/finanzen.js',text:'sprache/komitee-finanzen-en.json',aus:'fi'},      // FI9: The Price of Everything, Lock It Away, Tell the World, The Purse, Counted Twice
  {id:'HR',figur:'synergus',kern:'komitee/hunderennen.js',text:'sprache/komitee-hunderennen-en.json',aus:'hr10'},       // HR10: One Good Boy
- {id:'PM',figur:'voss',kern:'komitee/intrigen.js',text:'sprache/komitee-intrigen-en.json',aus:'pm'}      // PM7: The Price of Bread (wartet auf Freigabe, redet bis dahin nur mit ?pm7=1)
+ {id:'PM',figur:'voss',kern:'komitee/intrigen.js',text:'sprache/komitee-intrigen-en.json',aus:'pm'}      // PM7: The Price of Bread
 ];
 if(typeof module!=='undefined'&&module.exports)module.exports=L;root.AT3KOMITEELISTE=L;
 })(typeof self!=='undefined'?self:globalThis);
