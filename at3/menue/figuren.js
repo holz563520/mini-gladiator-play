@@ -33,7 +33,7 @@ var POSE_LAUF=['gehen','tragen','arbeiten','stehen'];
 function laufBild(t){if(!E.lauf||!E.wahl||!document.body.contains(E.lauf[0].cv)){E.lauft=false;return}var r=E.r,f=E.wahl,Z=3,gras=grasFeld(),pi=Math.floor(t/3000)%4,p=r.posen.filter(function(x){return x.id===POSE_LAUF[pi]})[0],
   bild=p.ab+Math.floor(t/(p.id==='arbeiten'?140:110))%p.n,dir=Math.floor(t/6000)%2;
  E.lauf.forEach(function(L){var x=L.cv.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#e9dcbc';x.fillRect(0,0,L.cv.width,L.cv.height);x.drawImage(gras,0,16*Z,64*Z,32*Z);
-  x.drawImage(f.cv[L.k],bild*r.fw,dir*r.fh,r.fw,r.fh,(32-r.ax)*Z,(32-r.ay)*Z,r.fw*Z,r.fh*Z);x.fillStyle='#3b2a1a';x.font=(10*Z/2|0)+'px sans-serif';x.fillText(POSE_DE[p.id],4,12)});
+  x.drawImage(f.cv[L.k],bild*r.fw,dir*r.fh,r.fw,r.fh,(32-r.ax)*Z,(32-r.ay)*Z,r.fw*Z,r.fh*Z);x.fillStyle='#3b2a1a';x.font=(14*Z/2|0)+'px "AT3 Text",monospace';x.fillText(POSE_DE[p.id],4,12)});
  requestAnimationFrame(laufBild)}
 function liste(z){var r=E.r,h='';[['gladiator','Gladiatoren vom Sklavenmarkt (wie 1.0 gewürfelt)'],['besucher','Besucher: 60 Typen aus 2.0']].forEach(function(gr){
   h+='<h4>'+gr[1]+'</h4><div class="f1Liste">';r.figuren.forEach(function(f,i){if(f.art!==gr[0])return;h+='<button class="f1Kn'+(f===E.wahl?' an':'')+'" data-i="'+i+'" title="'+esc(f.name+(f.stand?' · '+f.stand:''))+'"><canvas width="'+(r.fw*2)+'" height="'+(r.fh*2)+'"></canvas></button>'});h+='</div>'});

@@ -3,12 +3,11 @@
 <!-- WAS DIE DATEI TUT: Probeseite der 3D-Kampfprobe mit Originalfiguren. Der Kampf (kampf3d/sim.js) ist unverändert aus der Vorlage prototypes/kampf-3d; neu sind der Schalter „Alte Würfelfigur / Originalfigur“,
      die Ansicht Original neben 3D und die Messanzeige mit „Ergebnis kopieren“. Das Spiel lädt nichts davon; die Seite schreibt nichts in einen Spielstand (setItem ist hier abgeschaltet). -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&display=swap">
-<style>
+<link rel="stylesheet" href="schrift.css?v=3d030874"><style>
 :root{color-scheme:light;--papier:#f2e6c4;--papier2:#e2d1a4;--tinte:#2a1710;--rand:#43261a;--blut:#8a1f1a;--blau:#23597f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:#2a1c14;color:var(--tinte);font:500 16px/1.4 "Pixelify Sans",ui-monospace,Menlo,monospace;overflow:hidden;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);height:100dvh}
+body{background:#2a1c14;color:var(--tinte);font:500 16px/1.4 "KF Text","AT3 Text",monospace;overflow:hidden;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);height:100dvh}
 #buehne{position:relative;overflow:hidden;touch-action:none;cursor:grab}
 #bild{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 .tafel{position:absolute;top:12px;padding:6px 12px;background:var(--papier);border:3px solid var(--rand);box-shadow:inset 0 0 0 2px var(--papier2)}
@@ -48,10 +47,10 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 <canvas id="arenaCanvas" width="960" height="600" hidden style="display:none"></canvas>
 <script>try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){}}catch(e){}</script>
 <!-- Die Kampffigur des Spiels, unverändert: dieselben Dateien, mit denen das Spiel seine Figuren zeichnet -->
-<script src="../data.js?v=df292fd2"></script><script>if(window.MG)MG.benchmarkActive=true</script><script src="../household.js?v=df292fd2"></script><script src="../sim.js?v=df292fd2"></script><script src="../weapon-art.js?v=df292fd2"></script><script src="../schild-art.js?v=df292fd2"></script><script src="../arena.js?v=df292fd2"></script>
+<script src="../data.js?v=3d030874"></script><script>if(window.MG)MG.benchmarkActive=true</script><script src="../household.js?v=3d030874"></script><script src="../sim.js?v=3d030874"></script><script src="../weapon-art.js?v=3d030874"></script><script src="../schild-art.js?v=3d030874"></script><script src="../arena.js?v=3d030874"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
-<script>window.KAMPF3D={sim:'kampf3d/sim.js?v=df292fd2',art:'original'}</script>
-<script src="kampf3d/sim.js?v=df292fd2"></script><script src="kampf3d/figur.js?v=df292fd2"></script><script src="kampf3d/original.js?v=df292fd2"></script><script src="kampf3d/schlacht.js?v=df292fd2"></script>
+<script>window.KAMPF3D={sim:'kampf3d/sim.js?v=3d030874',art:'original'}</script>
+<script src="kampf3d/sim.js?v=3d030874"></script><script src="kampf3d/figur.js?v=3d030874"></script><script src="kampf3d/original.js?v=3d030874"></script><script src="kampf3d/schlacht.js?v=3d030874"></script>
 <script>
 {
 const T=THREE,$=i=>document.getElementById(i),Q=new URLSearchParams(location.search),STR=SIM3D.STRIDE,ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;

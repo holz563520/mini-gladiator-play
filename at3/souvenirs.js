@@ -147,7 +147,7 @@ function ansicht(o,T){T=T||TX;if(!o||!T)return '';var h='';
 // Zeile je Stück am Stand: wer es trug (Kämpfe, †), und was Fans dafür zahlen würden
 function traegerText(tr,T){T=T||TX;if(!tr||!tr.length||!T)return '';return f_(T,'getragen',{n:tr.map(function(o){return o.n+(o.f!=null?' ('+f_(T,o.f===1?'kampf1':'kaempfe',{n:o.f})+')':'')+(o.tot>=0?' †':'')}).join(', '),f:'',tot:''})+' · '+f_(T,'fanpreis',{n:tr[0].n,x:tr[0].tot>=0?Z.faktor.max:Math.min(Z.faktor.max,Z.faktor.grund+Z.faktor.kaempfe)})}
 function stilEinmal(D){if(!D||D.getElementById('mv6stil'))return;var s=D.createElement('style');s.id='mv6stil';
- s.textContent='.mv6zettel{background:#efe2bf;color:#3a2410;border:1px solid #8a6a3a;padding:6px 8px;margin:4px 0;font-size:.92em;box-shadow:2px 2px 0 #0004;transform:rotate(-.6deg)}.mv6zettel p{margin:2px 0}.mv6kopf{font-weight:bold;text-align:center;letter-spacing:.06em}.mv6schluss{font-style:italic}.mv6unterschrift{text-align:right;font-family:cursive}.mv6sw .mv6schwindel{color:#8a1a1a}.mv6sw{transform:rotate(1.4deg)}.mv6log summary{cursor:pointer}';D.head.appendChild(s)}
+ s.textContent='.mv6zettel{background:#efe2bf;color:#3a2410;border:1px solid #8a6a3a;padding:6px 8px;margin:4px 0;font-size:.92em;box-shadow:2px 2px 0 #0004;transform:rotate(-.6deg)}.mv6zettel p{margin:2px 0}.mv6kopf{font-weight:bold;text-align:center;letter-spacing:.06em}.mv6schluss{font-style:italic}.mv6unterschrift{text-align:right;font-style:italic}.mv6sw .mv6schwindel{color:#8a1a1a}.mv6sw{transform:rotate(1.4deg)}.mv6log summary{cursor:pointer}';D.head.appendChild(s)}
 
 // ── Fingerabdruck und Spielstand ──
 function leer(F){return !F.kk.length&&!F.log.length&&!F.bes.length&&!F.erl&&!F.n}

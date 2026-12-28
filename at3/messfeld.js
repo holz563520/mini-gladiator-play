@@ -35,7 +35,7 @@ function kopieren(b){var s='Arena Theory – measurement '+new Date().toISOStrin
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,function(){alt(s);ok()});else{alt(s);ok()}}
 function alt(s){var a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}
 function bauen(){el=document.createElement('div');el.id='at3Mess';
- el.style.cssText='position:fixed;left:4px;top:4px;z-index:9999;max-width:calc(100vw - 8px);background:rgba(216,196,153,.92);color:#24140a;border:2px solid #412614;border-radius:4px;padding:4px 6px;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;pointer-events:auto';
+ el.style.cssText='position:fixed;left:4px;top:4px;z-index:9999;max-width:calc(100vw - 8px);background:rgba(216,196,153,.92);color:#24140a;border:2px solid #412614;border-radius:4px;padding:4px 6px;font:15px/1.1 "AT3 Text",monospace;white-space:pre-wrap;pointer-events:auto';
  txt=document.createElement('div');var leiste=document.createElement('div');
  leiste.appendChild(knopf('Reset',function(){worst=0;ruck=0;var K=window.AT3SPIEL&&AT3SPIEL.karte&&AT3SPIEL.karte();if(K&&K.messNeu)K.messNeu();zeigen()}));
  leiste.appendChild(knopf('Copy',kopieren));

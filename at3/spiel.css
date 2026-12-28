@@ -1,5 +1,10 @@
 /* AT3 SPIEL · Stil „Rattenpergament“ (Kopie aus editor.css, Schritt G1). Alle Farben aus Palette A (AT3-64), keine Zwischenfarben. Nur die Variablen benutzen. */
 @font-face{font-family:'AT3 Text';src:url(fonts/at3-text-vt323.woff) format('woff');font-display:swap}
+/* Code aus 1.0 nennt „Courier Prime“ und „Georgia“ (auch auf Zeichenflächen): Beide Namen führen hier zur einen Schrift (Regel 29). 1.0 selbst bleibt, wie es ist. */
+@font-face{font-family:'Courier Prime';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:400;font-style:normal;font-display:swap;size-adjust:135%}
+@font-face{font-family:'Courier Prime';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:700 900;font-style:normal;font-display:swap;size-adjust:135%}
+@font-face{font-family:'Georgia';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:400;font-style:normal;font-display:swap;size-adjust:120%}
+@font-face{font-family:'Georgia';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:700 900;font-style:normal;font-display:swap;size-adjust:120%}
 :root{--papier:#d8c499;--papier2:#b49c6c;--tinte:#24140a;--tinte2:#5f3d23;--blut:#5d0b07;--rand:#412614;--knopf:#c09a6c;--knopf-an:#f6ecd0;--nacht:#0e0c0b;--gut:#3b5517;
  --schrift:'AT3 Text',ui-monospace,monospace}
 *{box-sizing:border-box}

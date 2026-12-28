@@ -81,9 +81,9 @@ window.AT3_MASTERPLAN={aufbauen:function(el){
     wa.neu.gebaeude.forEach(function(g){c.strokeRect(g.x*S+.5,g.y*S+.5,g.w*S-1,g.h*S-1)});c.fillStyle='#ffe060';wa.verbindung.wege.forEach(function(f){c.fillRect(f[0]*S+1,f[1]*S+1,S-2,S-2)})}
    if(wa&&wa.gestaltet){var q0=wa.gestaltet;c.strokeStyle='#e03030';c.lineWidth=2;c.setLineDash([5,3]);c.strokeRect(q0.x*S-1,q0.y*S-1,q0.w*S+2,q0.h*S+2);c.setLineDash([])}
    if(wa)(wa.viertel||[]).forEach(function(q,j){c.strokeStyle=['#b02a1a','#2a6a2a','#7a1a5a'][j%3];c.lineWidth=2;c.setLineDash([2,2]);c.strokeRect(q.x*S-2,q.y*S-2,q.w*S+4,q.h*S+4);c.setLineDash([]);
-    c.fillStyle='#1a1008';c.font='bold 11px sans-serif';c.fillText(q.name,q.x*S,q.y*S-4)});
+    c.fillStyle='#1a1008';c.font='16px "AT3 Text",monospace';c.fillText(q.name,q.x*S,q.y*S-4)});
    if(au&&!wa)(au.viertel||[]).forEach(function(q,j){c.strokeStyle=['#b02a1a','#2a6a2a','#7a1a5a'][j%3];c.lineWidth=2;c.setLineDash([2,2]);c.strokeRect(q.x*S-2,q.y*S-2,q.w*S+4,q.h*S+4);c.setLineDash([]);
-    c.fillStyle='#1a1008';c.font='bold 11px sans-serif';c.fillText(q.name,q.x*S,q.y*S-4)});
+    c.fillStyle='#1a1008';c.font='16px "AT3 Text",monospace';c.fillText(q.name,q.x*S,q.y*S-4)});
    if(au&&au.eingang2){c.fillStyle='#fff';c.beginPath();c.arc(au.eingang2[0]*S+S/2,au.eingang2[1]*S+S/2,S*.7,0,7);c.fill()}
    E.stufen.forEach(function(s,j){if(!s.bereich)return;var b=s.bereich;c.strokeStyle=SF[j%SF.length];c.lineWidth=j===si?3:1.5;c.strokeRect(b.x*S+1,b.y*S+1,b.w*S-2,b.h*S-2)});
    if(E.eingang){c.fillStyle='#fff';c.beginPath();c.arc(E.eingang[0]*S+S/2,E.eingang[1]*S+S/2,S*.7,0,7);c.fill()}

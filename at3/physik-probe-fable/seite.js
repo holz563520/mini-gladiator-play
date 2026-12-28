@@ -70,7 +70,7 @@ function anzeige(jetzt){if(jetzt-fenster.t0<1000)return;const b=Math.max(1,fenst
 function bildlauf(jetzt){requestAnimationFrame(bildlauf);const dt=Math.min(.1,(jetzt-letzt)/1000||0);letzt=jetzt;if(!pause)uhr+=dt*lupe;
  if(cv.width!==groesseW()){passe();}
  if(zahl()===0){if(!pause||!fenster.bilder)selbst(uhr)}
- else if(!alleBereit()){if(!fenster.bilder){grund();cx.fillStyle='#2a1710';cx.font=Math.round(cv.width/40)+'px monospace';cx.fillText('Zeichenkerne laden die Figuren …',cv.width*.05,cv.height*.5)}}
+ else if(!alleBereit()){if(!fenster.bilder){grund();cx.fillStyle='#2a1710';cx.font=Math.round(cv.width/40)+'px "AT3 Text",monospace';cx.fillText('Zeichenkerne laden die Figuren …',cv.width*.05,cv.height*.5)}}
  else{if(fertig)setze();if(offen===0&&!fertig&&!pause)sende(uhr)}
  anzeige(jetzt)}
 function groesseW(){const d=Math.min(window.devicePixelRatio||1,3);return Math.max(320,Math.round(cv.clientWidth*d))}

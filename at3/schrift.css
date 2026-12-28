@@ -1,0 +1,9 @@
+/* WAS DIE DATEI TUT: Die eine Schrift von Arena Theory (VT323, alte Pixelschrift) für einzelne Seiten: Probe- und Prüfseiten, Fenster ohne spiel.css. Regel 29 in AT3_FAHRPLAN.md, Test tests/at3-schrift.cjs.
+   Nur einbinden: <link rel="stylesheet" href="schrift.css?v=__BUILD__">. „AT3 Text“ wie im Spiel; „KF Text“ ist dieselbe Schrift, um ein Drittel größer gerechnet, für Seiten mit gewohnten Größen (16 px). */
+@font-face{font-family:'AT3 Text';src:url(fonts/at3-text-vt323.woff) format('woff');font-display:swap}
+@font-face{font-family:'KF Text';src:url(fonts/at3-text-vt323.woff) format('woff');font-display:swap;size-adjust:135%}
+/* Code aus 1.0 nennt „Courier Prime“ und „Georgia“ (auch auf Zeichenflächen): Beide Namen führen hier zur einen Schrift (Regel 29). 1.0 selbst bleibt, wie es ist. */
+@font-face{font-family:'Courier Prime';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:400;font-style:normal;font-display:swap;size-adjust:135%}
+@font-face{font-family:'Courier Prime';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:700 900;font-style:normal;font-display:swap;size-adjust:135%}
+@font-face{font-family:'Georgia';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:400;font-style:normal;font-display:swap;size-adjust:120%}
+@font-face{font-family:'Georgia';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:700 900;font-style:normal;font-display:swap;size-adjust:120%}

@@ -3,6 +3,11 @@
    Alle Regeln beginnen mit body.at3-kampffenster, damit sie auch gegen später geladene Blätter (aufstellung.css) gewinnen. Farben wie spiel.css, nur die Variablen benutzen.
    Schrift: „KF Text“ ist AT3 Text, um ein Drittel größer gerechnet; so passen die Schriftgrößen aus 1.0 und keine Zeile wird breiter als vorher (Courier). */
 @font-face{font-family:'KF Text';src:url(fonts/at3-text-vt323.woff) format('woff');font-display:swap;size-adjust:135%}
+/* Code aus 1.0 nennt „Courier Prime“ und „Georgia“ (auch auf Zeichenflächen): Beide Namen führen hier zur einen Schrift (Regel 29). 1.0 selbst bleibt, wie es ist. */
+@font-face{font-family:'Courier Prime';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:400;font-style:normal;font-display:swap;size-adjust:135%}
+@font-face{font-family:'Courier Prime';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:700 900;font-style:normal;font-display:swap;size-adjust:135%}
+@font-face{font-family:'Georgia';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:400;font-style:normal;font-display:swap;size-adjust:120%}
+@font-face{font-family:'Georgia';src:url(fonts/at3-text-vt323.woff) format('woff');font-weight:700 900;font-style:normal;font-display:swap;size-adjust:120%}
 body.at3-kampffenster{--papier:#d8c499;--papier2:#b49c6c;--hell:#d8c499;--tinte:#24140a;--tinte2:#5f3d23;--blut:#5d0b07;--rand:#412614;--knopf:#c09a6c;--knopf-an:#f6ecd0;--nacht:#0e0c0b;--gut:#3b5517;--rot:#8c1a10;--blau:#224a63;--schrift:'KF Text','AT3 Text',ui-monospace,monospace;
  --kante:inset 0 0 0 2px var(--papier2);--druck:inset -2px -2px 0 var(--tinte2),inset 2px 2px 0 var(--knopf-an);
  --bg:var(--papier);--surface:var(--papier);--raised:var(--hell);--line:var(--rand);--gold:var(--blut);--cream:var(--tinte);--muted:var(--tinte2);--green:var(--gut);--red:var(--rot);
