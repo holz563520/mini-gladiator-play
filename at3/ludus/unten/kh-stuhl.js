@@ -7,7 +7,7 @@
 //    Texte malt 1.0 deutsch: Sie werden abgefangen und im Hauptkern englisch darübergelegt, die Tafel im Raum wird einmal englisch übermalt. Das Ergebnisband aus 1.0 (verriete den Wert) entfällt.
 //    Der Schlag rechnet in 1.0 am Gladiator: hier nur an einer Kopie für das Bild, die danach verfällt.
 //  · Hauptkern: Weg und Sitzen auf der Etage, Fenster über der Karte. Solange es offen ist, ruht die Etage darunter; der Hauptkern legt je Bild nur das fertige Bild hin. Verlässt man die Etage, ist alles weg.
-// Bedienelemente mindestens 44 Punkte. Texte sprache/kh-stuhl-en.json. Nichts im Spielstand. Notausschalter ?kh5=0 (Stuhl nur mit Text wie KH1), ?kh=0, ?kh1=0, ?kh3=0. Test tests/at3-kh5.cjs.
+// Bedienelemente mindestens 44 Punkte. Texte sprache/kh-stuhl-en.json. Nichts im Spielstand. Den Doktor malt at3/doktor-nah.js (?dn=0: wie in 1.0). Notausschalter ?kh5=0 (Stuhl nur mit Text wie KH1), ?kh=0, ?kh1=0, ?kh3=0. Test tests/at3-kh5.cjs.
 (function(root){
 'use strict';
 var BW=220,BH=140;
@@ -21,7 +21,7 @@ if(typeof root.importScripts==='function'){
  var huelle=function(G,f){var M=G.MG,alt=G.DOK;G.MG=Q.M;try{return f()}finally{G.MG=M;if(alt===undefined)delete G.DOK;else G.DOK=alt}};
  var werk=function(G,ladeFS,ladeDOK){if(Q)return Q;var M=G.MG,S=M.s,sd='doktor' in S,H=Object.create(M),leer=function(){};
   H.medic={state:function(){return{stage:'skip',vis:{}}}};H.registerFace=leer;H.persist=function(){return true};H.sound=H.voice=leer;H.talkMouth=function(){return 0};Q={M:H,D:null};
-  try{huelle(G,function(){mitLeinwand(function(){ladeFS();ladeDOK()});Q.D=G.DOK});if(!Q.D||!Q.D.paintChair)throw new Error('doktor.js fehlt')}catch(e){Q=null;throw e}finally{if(!sd)delete S.doktor}
+  try{huelle(G,function(){mitLeinwand(function(){ladeFS();ladeDOK()});Q.D=G.DOK});if(root.AT3DOKNAH)mitLeinwand(function(){Q.nah=root.AT3DOKNAH.neu(function(b,h){var c=root.document.createElement('canvas');c.width=b;c.height=h;return c})});if(!Q.D||!Q.D.paintChair)throw new Error('doktor.js fehlt')}catch(e){Q=null;throw e}finally{if(!sd)delete S.doktor}
   CV=new root.OffscreenCanvas(BW,BH);CX=CV.getContext('2d');CX.fillText=function(s,x,y){if(this.fillStyle==='#17201c')return;LAUT.push([String(s),x,y,parseFloat((/([\d.]+)px/.exec(this.font)||[0,8])[1]),this.fillStyle,this.globalAlpha])};return Q};
  // Raumbilder entstehen in 1.0 beim ersten Zeichnen und bleiben gemerkt: das erste neue Bild ist der Raum. Tafel und Urkunde einmal englisch
  var tafel=function(c){var q=c.getContext('2d'),f='#2b2f2a',k='#d8d4c4';function R(x,y,w,h,c){q.fillStyle=c;q.fillRect(x,y,w,h)}R(50,5,36,5,f);schreib(q,'PATIENTS',50,5,k);R(50,20,34,5,f);schreib(q,'CURED',50,20,'#c9a650');R(74,22,6,1,'#c9a650')};
@@ -30,6 +30,7 @@ if(typeof root.importScripts==='function'){
  root.AT3STUHLKERN={male:function(G,w,ladeFS,ladeDOK){var t0=root.performance.now();if(w.weg){WER.delete(w.id);return{weg:true}}
   if(w.g){WER.clear();WER.set(w.id,{g:frisch(w.g),P:null,nr:0,u:0})}var e=WER.get(w.id);if(!e)return{fehlt:true};
   var q=werk(G,ladeFS,ladeDOK),M=G.MG,S=M.s,mr=Math.random,rng=S.rng,tag=S.day,X=q.D,k=CX,P=null,f=w.film;LAUT=[];
+  if(w.alt||!q.nah)delete q.M.docNah;else q.M.docNah=q.nah;      // neue Großaufnahme des Doktors (at3/doktor-nah.js); ?dn=0: die aus 1.0
   try{huelle(G,function(){mitLeinwand(function(L){
     if(!q.fertig){X.paintChair(k,BW,BH,0,{g:e.g,key:w.key},null,{});tafel(L[0]);var n=L.length;X.closeup(k,BW,BH,0,null,{});urkunde(L[n]);q.fertig=true;LAUT=[]}
     if(f){if(e.nr!==f.nr){e.nr=f.nr;e.u=0;e.P=X.newProc({g:JSON.parse(JSON.stringify(e.g)),key:w.key,from:w.key,outcome:f.ausgang==='fail'?'fail':'ok',variant:f.variante||null})}
@@ -46,6 +47,7 @@ if(/[?&]kh[35]?=0(?![0-9])/.test(root.location&&root.location.search||''))return
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var ID='kh-stuhl',TX=null,K=null,LEUTE=[],GAST=null,F=null,seitNah=9,NR=0,SEITE=40,WAHL={sort:'talent',nur:false,n:SEITE};
 var SITZ={x:371,y:391},TEMPO=46,M={bilder:0,kernMs:0,legeMs:0,legeMax:0,karten:0,filme:0};
+var ALTDOK=/[?&]dn=0(?![0-9])/.test(root.location&&root.location.search||'');
 var RUHIG=root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)');
 function ESC(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function t(k,o){var v=TX;k.split('/').forEach(function(x){v=v&&v[x]});if(Array.isArray(v))v=v[Math.floor(Math.random()*v.length)];return String(v==null?k:v).replace(/\{(\w+)\}/g,function(a,b){return o&&o[b]!=null?o[b]:a})}
@@ -126,7 +128,7 @@ function waehle(pid){var p=per(pid);if(!p)return Promise.resolve(false);if(GAST&
    var P=X.plaetze('shop'),c=K.kamera();K.kamera({x:P.stuhl.x+20,y:380,z:Math.max(c.z,1.5)});X.karte(ID,'<p role="status">'+ESC(t('kommt',{n:vor(p.name)}))+'</p>',[[t('gleich'),gleich]]);bild1();return true})
   .catch(function(e){if(root.console)console.warn('KH5:',e);if(nr===HOLT&&F)meldung(grund(e&&e.message==='timeout'?'timeout':'fehler',p.name));return false})}
 // Erstes Bild schon malen, während er noch geht: der Kern lädt 1.0 dabei
-function bild1(){var G=GAST;anschluss().then(function(A){if(GAST!==G||G.kennt)return;return A.stuhlbild({id:G.pid,g:G.g,t:0,key:G.key},'',S().lf.V).then(function(r){G.kennt=true;if(GAST===G&&!G.vorab&&r.bild)G.vorab=r.bild;else if(r.bild)r.bild.close()})}).catch(function(e){if(root.console)console.warn('KH5:',e)})}
+function bild1(){var G=GAST;anschluss().then(function(A){if(GAST!==G||G.kennt)return;return A.stuhlbild({id:G.pid,g:G.g,t:0,key:G.key,alt:ALTDOK},'',S().lf.V).then(function(r){G.kennt=true;if(GAST===G&&!G.vorab&&r.bild)G.vorab=r.bild;else if(r.bild)r.bild.close()})}).catch(function(e){if(root.console)console.warn('KH5:',e)})}
 function anschluss(){return S().lf.anschluss()}
 
 // ── Der Stuhl: Werte, Rückfrage, Schlag, Ergebnis ──
@@ -163,7 +165,7 @@ function lauf(Z){if(Z!==B)return;var G=Z.G,n=root.performance.now(),dt=Math.min(
  if(!G.film&&root.AT3Kampf&&root.AT3Kampf.dringend&&root.AT3Kampf.dringend()){Z.uhr=setTimeout(function(){lauf(Z)},60);return}      // Buchung, Kämpfe und Heilung zuerst
  G.zeit+=dt;G.aim=Math.min(1,G.aim+dt*1.6);if(G.film)G.film.u+=dt;else{Z.snT-=dt;if(Z.snT<=0&&Z.sn==null){Z.sn=46;Z.snT=10+Math.random()*10}if(Z.sn!=null){Z.sn-=dt*18;if(Z.sn<-10)Z.sn=null}
   G.satzT=(G.satzT||0)+dt;if(G.satzT>9&&!G.laeuft&&F&&F.dataset.seite==='stuhl'){G.satzT=0;G.satz=t('warten');sagt(G.satz)}}
- var w={id:G.pid,t:G.zeit,key:G.key,von:G.von,aim:G.aim,nurse:Z.sn,ruhig:!!(RUHIG&&RUHIG.matches),film:G.film||null};if(!G.kennt)w.g=G.g;
+ var w={id:G.pid,t:G.zeit,key:G.key,von:G.von,aim:G.aim,nurse:Z.sn,ruhig:!!(RUHIG&&RUHIG.matches),film:G.film||null,alt:ALTDOK};if(!G.kennt)w.g=G.g;
  anschluss().then(function(A){return A.stuhlbild(w,'',S().lf.V)}).then(function(r){if(Z!==B){if(r&&r.bild)r.bild.close();return}if(r.fehlt){if(w.g)throw new Error('kein Bild');G.kennt=false;Z.uhr=setTimeout(function(){lauf(Z)},0);return}
    G.kennt=true;G.bilder=(G.bilder||0)+1;var t0=root.performance.now(),i,L=r.laut||[];B0.getContext('2d').drawImage(r.bild,0,0);r.bild.close();
    for(i=0;i<Z.T.length;i++){var e=Z.T[i],l=L[i];if(!l){if(!e.hidden)e.hidden=true;continue}var s=TX.laut[l[0]]||'';if(e.textContent!==s)e.textContent=s;e.style.cssText='left:'+(l[1]/BW*100).toFixed(1)+'%;top:'+Math.max(6,l[2]/BH*100).toFixed(1)+'%;font-size:'+Math.max(12,Math.round(l[3]*Z.w/BW))+'px;color:'+l[4]+';opacity:'+l[5].toFixed(2);e.hidden=!s}

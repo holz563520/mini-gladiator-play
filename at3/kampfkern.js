@@ -854,7 +854,7 @@ KK.nahbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||D
  finally{M.s.rng=rng;}};
 
 // KH5: ein Bild des Behandlungsstuhls (ludus/unten/kh-stuhl.js, dort auch die Beschreibung); doktor.js und face-shots.js kommen erst mit dem ersten Bild dazu
-KK.stuhlbild=function(w){vorbereiten();if(!G.AT3STUHLKERN)importScripts('ludus/unten/kh-stuhl.js?v='+v);return G.AT3STUHLKERN.male(G,w,nahLade,function(){importScripts('../doktor.js?v='+v)});};
+KK.stuhlbild=function(w){vorbereiten();if(!G.AT3STUHLKERN){importScripts('ludus/unten/kh-stuhl.js?v='+v);try{importScripts('doktor-nah.js?v='+v)}catch(e){console.warn('doktor-nah.js',e)}}return G.AT3STUHLKERN.male(G,w,nahLade,function(){importScripts('../doktor.js?v='+v)});};
 // ML2 (malbild.js): ein Gemälde der Maler am Markt. w {bild, gross, fort} → {img, w, h, titel, ms}
 KK.malbild=function(w){vorbereiten();if(!G.AT3TOTENBUCH)importScripts('totenbuch.js?v='+v);if(!G.AT3MALBILD)importScripts('malbild.js?v='+v);return G.AT3MALBILD.imKern(G.MG,G.AT3TOTENBUCH,nahLade,w||{});};
 

@@ -100,7 +100,7 @@ function blankEyes(q,tilt=0){const cs=Math.cos(tilt),sn=Math.sin(tilt),src=q.get
    const i=(y*FW+x)*4,c=row[Math.floor(u)-x0];if(S[i+3]===0||!c)continue;const sh=((v-y0)/h)*6;
    D[i]=Math.max(0,c[0]-sh);D[i+1]=Math.max(0,c[1]-sh);D[i+2]=Math.max(0,c[2]-sh);D[i+3]=255;}}
  q.putImageData(d,0,0);}
-function doctorBuf(t,o={}){const yaw=o.yaw??Math.sin(t*.8)*.25,base=cutFace('doc',{g:docG(),mood:o.mood||'grin',crossEyes:o.cross??true,yaw},t,'head');
+function doctorBuf(t,o={}){if(M.docNah)return M.docNah.kopf(t,o);/* nur AT3-Stuhl (at3/doktor-nah.js), in 1.0 nie gesetzt */const yaw=o.yaw??Math.sin(t*.8)*.25,base=cutFace('doc',{g:docG(),mood:o.mood||'grin',crossEyes:o.cross??true,yaw},t,'head');
  const c=faceBuf('docOut'),q=c.qz;q.clearRect(0,0,FW,FH);const {R,E,L}=tl(q),sx=Math.round(yaw*6),jig=Math.sin(t*9)*.6;
  // Mähne hinter dem Kopf: wild abstehende weiße Büschel rund um den kahlen Schädel
  for(let a=0;a<46;a++){const ang=Math.PI*(.88+a/46*1.24),len=5+hash(a*3.7)*11+(a%5===0?5:0)+jig*hash(a),x0=HEAD.cx+sx*.4+Math.cos(ang)*HEAD.rx*.86,y0=HEAD.cy-4+Math.sin(ang)*HEAD.ry*.86;
@@ -436,7 +436,7 @@ function paintChair(ctx,w,h,t,base,P,o={}){if(P&&P.dist>0&&!P.distDone){paintNur
  const dyaw=ps.look<0?-.75:(!P?Math.sin(t*.5)*.3-.35:-.35);
  q.drawImage(doctorBuf(t,{mood:dmood,yaw:dyaw,look:ps.look<0?-1:-.6,hearts:ps.look<0,blood:fail&&hit}),DXo,DYo);
  for(let y=DYo+FH-2;y<CH;y++){const k=(y-(DYo+FH))/40,x0=DXo+lerp(20,14,k),x1=DXo+lerp(140,146,k);R(x0,y,x1-x0,1,DC.coat);R(x0,y,3,1,DC.coatS);R(x1-3,y,3,1,DC.coatS);}
- R(DXo+68,DYo+FH-2,24,CH-(DYo+FH)+2,'#5a4a3a');for(const [x,y] of [[DXo+40,118],[DXo+118,124],[DXo+30,132]])E(x,y,2,2,DC.blood);
+ R(DXo+68,DYo+FH-2,24,CH-(DYo+FH)+2,'#5a4a3a');for(const [x,y] of [[DXo+40,118],[DXo+118,124],[DXo+30,132]])E(x,y,2,2,DC.blood);if(M.docNah)M.docNah.rumpf(q,DXo,DYo,FH-2,CH-DYo);
  // Patient im Stuhl
  const pm=!P?'nervous':pt<1.2?'nervous':!hit?'scared':fail?(pt<I+.7?'pain':'dumb'):(pt<I+.5?'pain':pt<I+2.2?'relief':'calm');
  const inBed=!P&&bedDays(g)>0,band=0,cross=fail?pt>I+.6:!!g.dokCross;if(inBed&&!o.banner)o={...o,banner:'IM KRANKENBETT · NOCH '+bedDays(g)+(bedDays(g)===1?' TAG':' TAGE')};
