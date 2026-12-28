@@ -6,6 +6,7 @@
 //   zeilen: ab (Schlag ab 0), wer (G Gravius, C Chor mit Gravius), art (growl, gesang, rede), noten „MIDI:Schläge …“, text (mit {name1} … {name6}, dann platz = Schläge statt noten), latein {wort: Lautschrift}, sinn, v = Lautstärke.
 // Heraus wie bei allen Liedern: kopf (dazu kopf.keller = Schläge je Musiker für das Bild, kopf.zeilen = gesungener Text mit Namen), je Zeile ein stueck, fertig. Die Stimmen sind frei gebaute Rollen aus Astra, kein Nachbau eines echten Sängers. Keine Aufnahmen. Gleicher Seed = gleicher Ton.
 // Klarer Gesang (KM12, nur Lieder mit satz statt zeilen): stimmen {Kürzel: Rolle aus SAENGER}, satz [{ab, text, atem (Schläge Luft davor), kraft, teile {Kürzel: [Noten, Lautstärke, wie viele Sänger]}}, …]; alle Teile einer Zeile singen denselben Text im selben Schlag.
+//   KM13: mit: true = weitere Stimmen steigen in die laufende Zeile ein (eigenes stueck, steht nicht in kopf.zeilen). {ab, wer:'T', art:'rede', text, dauer, rein:true} = ein gesprochenes Wort von Thud, unverzerrt.
 // Instrumentalstücke (KM14, art:'spiel', zeilen: []): keine Stimme, je Teil ein stueck. takt {Teil: [Takt, …]} = Schläge von Thud je Takt, „K0 F1 S2:.7“ = Zeichen, Schlag im Takt, Stärke (K Fußtrommel, F Fell, S Stiefel, E Topf, C Kette, B Blech, b kleines Blech, D Dumpf, W Wirbel über einen Schlag).
 //   Teile mit Ziffer am Ende (runde2) nehmen takt und riff vom Namen ohne Ziffer, wenn sie keine eigenen haben. solo kennt zusätzlich orgel (Gravius führt), schelle (kurze Glocke) und kessel (Thuds gestimmte Kessel).
 //   wie: 'name' übernimmt alles Fehlende von einem anderen Lied. luecke = wie tief die Gitarren im Bereich der Worte (um 1.900 Hz) ausweichen. leise: true im Auftrag = nur leise Orgel und Harfe (Probe ohne Band).
@@ -44,7 +45,7 @@ self.AstraKeller=(()=>{
   const x=a.data,{hoch,tief}=AstraWild.klang,h=hoch(art==='G'?60:140),mi=hoch(1700),ob=tief(8200),hu=tief(18);let e=0,c=0;
   for(let i=0;i<x.length;i++){let y=h(x[i]);y+=(art==='G'?3.6:2)*mi(y);const n=hu(Math.abs(y));y/=(.03+n)**.5;x[i]=y;}
   for(const y of x)if(Math.abs(y)>.03){e+=y*y;c++;}const g=c?.16/Math.sqrt(e/c):1;e=0;c=0;
-  for(let i=0;i<x.length;i++){x[i]=ob(Math.tanh((art==='G'?2:1.4)*g*x[i]));if(Math.abs(x[i])>.01){e+=x[i]*x[i];c++;}}
+  for(let i=0;i<x.length;i++){x[i]=ob(z.rein?1.4*g*x[i]:Math.tanh((art==='G'?2:1.4)*g*x[i]));if(Math.abs(x[i])>.01){e+=x[i]*x[i];c++;}}
   a.g=c?.125/Math.sqrt(e/c):1;return a;
  }
 
@@ -242,7 +243,7 @@ self.AstraKeller=(()=>{
 
  // ---------- Lied ----------
  async function singe(d,M,t0){
-  const {id}=d,seed=d.seed>>>0,name=String(d.melodie||d.lied.melodie).replace(/^keller-/,''),A=await hole();let S=Object.hasOwn(A.lieder,name)&&A.lieder[name];if(S?.wie)S={...A.lieder[S.wie],...S};if(S?.satz)S={...S,zeilen:S.satz.map(z=>({...z,wer:Object.keys(z.teile).join(''),noten:Object.values(z.teile)[0][0]}))};if(S&&d.leise&&S.lautLeise)S={...S,laut:S.lautLeise};if(!S||!S.zeilen)throw Error('Unknown cellar song: '+name);
+  const {id}=d,seed=d.seed>>>0,name=String(d.melodie||d.lied.melodie).replace(/^keller-/,''),A=await hole();let S=Object.hasOwn(A.lieder,name)&&A.lieder[name];if(S?.wie)S={...A.lieder[S.wie],...S};if(S?.satz)S={...S,zeilen:S.satz.map(z=>z.teile?{...z,wer:Object.keys(z.teile).join(''),noten:Object.values(z.teile)[0][0]}:z)};if(S&&d.leise&&S.lautLeise)S={...S,laut:S.lautLeise};if(!S||!S.zeilen)throw Error('Unknown cellar song: '+name);
   // Tempo: Stücke mit eigenem Schlag; at() rechnet Schläge in Abtastwerte um
   const TE=S.tempo.map(([k,bpm])=>({b:k*4,bpm,s:0}));for(let i=1;i<TE.length;i++)TE[i].s=TE[i-1].s+(TE[i].b-TE[i-1].b)*60/TE[i-1].bpm;
   const bei=b=>{let t=TE[0];for(const x of TE)if(x.b<=b+1e-6)t=x;return t;},at=b=>{const t=bei(b);return VOR+Math.round((t.s+(b-t.b)*60/t.bpm)*SR);},n=at(S.takte*4)+Math.round(SR*S.ausklang);if(n>SR*SEK)throw Error('Song longer than '+SEK+' s');
@@ -256,11 +257,11 @@ self.AstraKeller=(()=>{
   if(d.spur!=='stimme')band(S,{n,at,mix,raum,spiel,leise:d.leise,platz:i=>P[i>>6],solo:i=>Q[i>>6]},seed+17);await luft();if(weg.delete(id))return;
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.04);for(const w in spiel)spiel[w]=ordne(spiel[w]);
   const grenze=[0,...Z.slice(1).map(z=>at(z.ab-(z.atem||0))-VOR-BLENDE),n];
-  self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.tempo[1][1],tempo:TE.map(t=>[t.s,t.bpm]),melodie:'keller-'+name,titel:S.titel,stimme:'keller',vor:VOR/SR,taktS:240/S.tempo[1][1],schlag:spiel.T.map(([a,v])=>[a,v,0]),start:grenze.slice(0,-1).map(x=>x/SR),zeile0:Z.map(z=>at(z.ab)/SR),bandMs:performance.now()-t0,keller:spiel,teile:S.teile.map(([t,k])=>[t,at(k*4)/SR]),wer:Z.map(z=>[...z.wer]),zeilen:Z.filter(z=>!z.stumm).map(z=>({wer:z.wer,text:z.text,sinn:z.sinn||'',von:at(z.ab)/SR,bis:at(z.ab+z.dauer)/SR}))}});
+  self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.tempo[1][1],tempo:TE.map(t=>[t.s,t.bpm]),melodie:'keller-'+name,titel:S.titel,stimme:'keller',vor:VOR/SR,taktS:240/S.tempo[1][1],schlag:spiel.T.map(([a,v])=>[a,v,0]),start:grenze.slice(0,-1).map(x=>x/SR),zeile0:Z.map(z=>at(z.ab)/SR),bandMs:performance.now()-t0,keller:spiel,teile:S.teile.map(([t,k])=>[t,at(k*4)/SR]),wer:Z.map(z=>[...z.wer]),zeilen:Z.filter(z=>!z.stumm&&!z.mit).map(z=>({wer:z.wer,text:z.text,sinn:z.sinn||'',von:at(z.ab)/SR,bis:at(z.ab+z.dauer)/SR}))}});
   const halle=holeStil('choral').gewoelbe(SR,S.hall.sek,S.hall.dunkel,S.hall.vorlauf),mundN=Math.ceil(n/SR/.02)+2,mund={};let fertig=0;const vorrat=new Map();
   for(let k=0;k<Z.length;k++){
    const t1=performance.now(),z=Z[k],letzte=k===Z.length-1,bis=letzte?n:grenze[k+1]+BLENDE,von=grenze[k],bpm=bei(z.ab).bpm,ab=at(z.ab-(z.atem||0))-VOR;let silben=null;
-   const G=['G','schmied',0,1.12,0],chor=CHOR.map(([r,q,v,s])=>['C',r,q,v*.62,s]),wer=z.art==='growl'?[['X','',0,1.25,0]]:z.wer==='C'?[['X','',-7,.75,0],G,...chor]:[[...G.slice(0,3),1.25,0]];
+   const G=['G','schmied',0,1.12,0],chor=CHOR.map(([r,q,v,s])=>['C',r,q,v*.62,s]),wer=z.art==='growl'?[['X','',0,1.25,0]]:z.wer==='C'?[['X','',-7,.75,0],G,...chor]:z.wer==='T'?[['T','wirt',0,1.25,0]]:[[...G.slice(0,3),1.25,0]];
    // Klarer Gesang: je Kürzel ein bis drei Sänger, die weiteren etwas später und leiser
    if(z.teile&&d.spur!=='band')for(const [w,[noten,v=1,wieviele=1]] of Object.entries(z.teile))for(let q=0;q<wieviele;q++){
     if(d.nur&&!d.nur.includes(w))continue;await luft();if(weg.delete(id))return;
