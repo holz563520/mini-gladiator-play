@@ -1,0 +1,21 @@
+{
+ "_info": "Phase PM (INTRIGENPLANER_FAHRPLAN.md): englische Texte des Intrigenplaners Cassian Voss. Flache Schlüssel, weil das Komitee sie so nachschlägt; jeder Schritt hat einen eigenen Abschnitt mit eigenem Anfang: pm.markt. (PM4), pm.wort. (PM5), pm.maenner. (PM6), pm.s1. (PM7), pm.s2. (PM8), pm.s3. (PM9), pm.klein. (PM10), pm.s4. (PM14). Eigene Zeilen direkt unter die eigene Überschrift, nichts anderes anfassen, beim Push alle Abschnitte behalten. Vorschläge (Regel 11).",
+
+ "_markt": "PM4: Glieder für den Markt, E8 bis E20",
+
+ "_wort": "PM5: Glieder für Bücher, Personen und falsche Flagge, E21 bis E28 und E30 bis E34",
+
+ "_maenner": "PM6: Glieder mit eigenen Männern, E1 bis E7 und E29",
+
+ "_s1": "PM7: The Price of Bread und die Anmeldung",
+
+ "_s2": "PM8: Strategien S2, S4, S5",
+
+ "_s3": "PM9: Strategien S3, S7, S8",
+
+ "_klein": "PM10: Small Favours, Zwischenstände, Berichte",
+
+ "_s4": "PM14: Strategien S6, S9, S10",
+
+ "_ende": ""
+}
