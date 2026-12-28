@@ -6,6 +6,8 @@
 //   zeilen: ab (Schlag ab 0), wer (G Gravius, C Chor mit Gravius), art (growl, gesang, rede), noten „MIDI:Schläge …“, text (mit {name1} … {name6}, dann platz = Schläge statt noten), latein {wort: Lautschrift}, sinn, v = Lautstärke.
 // Heraus wie bei allen Liedern: kopf (dazu kopf.keller = Schläge je Musiker für das Bild, kopf.zeilen = gesungener Text mit Namen), je Zeile ein stueck, fertig. Die Stimmen sind frei gebaute Rollen aus Astra, kein Nachbau eines echten Sängers. Keine Aufnahmen. Gleicher Seed = gleicher Ton.
 // Klarer Gesang (KM12, nur Lieder mit satz statt zeilen): stimmen {Kürzel: Rolle aus SAENGER}, satz [{ab, text, atem (Schläge Luft davor), kraft, teile {Kürzel: [Noten, Lautstärke, wie viele Sänger]}}, …]; alle Teile einer Zeile singen denselben Text im selben Schlag.
+// Instrumentalstücke (KM14, art:'spiel', zeilen: []): keine Stimme, je Teil ein stueck. takt {Teil: [Takt, …]} = Schläge von Thud je Takt, „K0 F1 S2:.7“ = Zeichen, Schlag im Takt, Stärke (K Fußtrommel, F Fell, S Stiefel, E Topf, C Kette, B Blech, b kleines Blech, D Dumpf, W Wirbel über einen Schlag).
+//   Teile mit Ziffer am Ende (runde2) nehmen takt und riff vom Namen ohne Ziffer, wenn sie keine eigenen haben. solo kennt zusätzlich orgel (Gravius führt), schelle (kurze Glocke) und kessel (Thuds gestimmte Kessel).
 //   wie: 'name' übernimmt alles Fehlende von einem anderen Lied. luecke = wie tief die Gitarren im Bereich der Worte (um 1.900 Hz) ausweichen. leise: true im Auftrag = nur leise Orgel und Harfe (Probe ohne Band).
 'use strict';
 self.AstraKeller=(()=>{
@@ -199,13 +201,15 @@ self.AstraKeller=(()=>{
   const brumme=(von,bis,m,v)=>{const a=Math.max(0,at(von)-SR*.2|0),e=Math.min(n,at(bis));[[0,.5],[7,.26],[12,.34]].forEach(([q,g],j)=>{const d=hz(m+q+[0,.03,-.04][j])/SR;let p=z();for(let i=a;i<e;i++){const u=weich((i-a)/(SR*.3))*weich((e-i)/(SR*.18));p+=d*2**(-3*(1-weich((i-a)/(SR*.26)))/12);if(p>=1)p-=1;pf[i]+=.3*v*g*u*(saege(p,d)*.6+.4*Math.sin(TAU*p));}});};
   // Ruptura: Schleifstein auf Klinge. Gestrichen, zieht sich in jeden Ton hinein, kratzt und sprüht
   let vor=0;const stein=(b,len,m,v)=>{const a=at(b),e=Math.min(n,at(b+len)+200),r=zufall(sd()),h=filter(.35),von=vor||m-3;let p=z(),q=z();vor=m;for(let i=a;i<e;i++){const t=(i-a)/SR,d=hz(m+(von-m)*Math.exp(-t/.05)+.32*Math.sin(TAU*5.8*t)*Math.min(1,Math.max(0,(t-.18)/.25)))/SR;p+=d;q+=d*1.4983;if(p>=1)p-=1;if(q>=1)q-=1;const rad=.78+.22*Math.sin(TAU*11*t);leit[i]+=v*Math.min(1,(i-a)/220,(e-i)/260)*rad*(.6*saege(p,d)+.22*saege(q,d*1.5)+.35*h(r()*2-1,3100).b*(.35+.65*Math.exp(-t/.08)));}merk('R',b,v);};
-  const SPIEL={stein,knochen:(b,l,m,v)=>knochen(b,m,v),harfe,klage,pfeife,glocke:(b,l,m,v)=>glocke(b,m,v)};
+  const SPIEL={stein,knochen:(b,l,m,v)=>knochen(b,m,v),harfe,klage,pfeife,glocke:(b,l,m,v)=>glocke(b,m,v),orgel:(b,l,m,v)=>orgeln(b,l,[m,m+12],v),schelle:(b,l,m,v)=>glocke(b,m,v,.4),kessel:(b,l,m,v)=>{kessel(at(b),hz(m),v);merk('T',b,v);}};
+  const SCHLAG={K:(q,v)=>K(q,v),F:(q,v)=>FE(q,v),S:(q,v)=>tritt(q,.5*v),E:(q,v)=>E(q,.5*v),C:(q,v)=>kette(q,.16*v),B:(q,v)=>blech(q,.4*v,.7),b:(q,v)=>blech(q,.14*v,.14),D:(q,v)=>dum(tr,at(q),.4*v,sd()),W:(q,v)=>wirbel(q,1,.9*v)};
 
   if(B.leise){for(const [ab,len,L,v] of S.orgel){orgeln(ab,len,L,v);L.slice(0,4).forEach((m,j)=>harfe(ab+j*.02,len,m<48?m+12:m,.5*v));}}
   else{const T=S.teile,endet=i=>T[i+1]?T[i+1][1]:S.takte;
-  T.forEach(([t,ab],i)=>{const bis=endet(i),R=S.riff[t]||[];for(let k=ab;k<bis;k++){
+  T.forEach(([t,ab],i)=>{const bis=endet(i),t0=t.replace(/\d+$/,''),R=S.riff[t]||S.riff[t0]||[],TK=S.takt&&(S.takt[t]||S.takt[t0]);for(let k=ab;k<bis;k++){
    const b=k*4,rel=k-ab,letzter=k+1===bis,Z=R[rel%(R.length||1)];
    if(Z)riff(b,Z,t==='schwer'?1.05:1);
+   if(TK){const zt=TK[rel%TK.length];if(zt)for(const w of zt.split(' ')){const [p,g]=w.slice(1).split(':');SCHLAG[w[0]](b+ +p,g==null?1:+g);}}   // KM14: Thuds Schläge aus kellerband.json
    // KM12: Auftakt, Schritt (Strophe), Hymne (Refrain), Stand (Schluss)
    if(t==='auftakt'){tritt(b+2,.6);tritt(b+3,.6);for(const q of [2,2.75,3,3.5])FE(b+q,.35+.12*(q-2));kessel(at(b+2),62,.7);}
    else if(t==='schritt'){K(b);K(b+2);K(b+2.75,.7);for(let q=0;q<4;q++){tritt(b+q,.5);kette(b+q+.5,.14);}FE(b+1,.75);FE(b+3,.8);if(!rel)blech(b,.32,.6);if(letzter){wirbel(b+3,1,.7);}}
@@ -243,15 +247,16 @@ self.AstraKeller=(()=>{
   const TE=S.tempo.map(([k,bpm])=>({b:k*4,bpm,s:0}));for(let i=1;i<TE.length;i++)TE[i].s=TE[i-1].s+(TE[i].b-TE[i-1].b)*60/TE[i-1].bpm;
   const bei=b=>{let t=TE[0];for(const x of TE)if(x.b<=b+1e-6)t=x;return t;},at=b=>{const t=bei(b);return VOR+Math.round((t.s+(b-t.b)*60/t.bpm)*SR);},n=at(S.takte*4)+Math.round(SR*S.ausklang);if(n>SR*SEK)throw Error('Song longer than '+SEK+' s');
   const wer6=(d.lied?.namen||S.namen).filter(Boolean).slice(0,6),Z=S.zeilen.map(q=>{const y={...q},m=/^\{name(\d)\}$/.exec(q.text);if(m){const e=namen(wer6.length?wer6[(m[1]-1)%wer6.length]:'',q.platz);y.text=e.text;y.N=e.noten;}else y.N=q.noten&&lies(q.noten);y.dauer=y.N?y.N.reduce((a,x)=>a+x.b,0):q.dauer;return y;});
+  if(!Z.length)for(const [,k] of S.teile)Z.push({ab:k*4,dauer:0,wer:'',text:'',stumm:1});   // Instrumentalstück: je Teil ein Stück ohne Stimme
   const mix=new Float32Array(n),raum=new Float32Array(n),spiel={O:[],R:[],F:[],T:[],S:[],H:[],B:[],K:[],Q:[]};
   // Platz für die Worte und für die Soli: solange jemand vorn steht, geht die Wand zurück
   const huelle=(L)=>{const P=new Float32Array((n>>6)+2).fill(1);for(const [a,e,v] of L)for(let i=Math.max(0,a>>6);i<e>>6&&i<P.length;i++)P[i]=Math.min(P[i],v);for(let i=1;i<P.length;i++)P[i]=P[i-1]+(P[i]-P[i-1])*(P[i]<P[i-1]?.16:.06);return P;};
-  const P=huelle(Z.map(z=>[at(z.ab)-SR*.04,at(z.ab+z.dauer),z.wer==='C'?S.weicht[1]:S.weicht[0]])),Q=huelle(S.solo.map(([w,ab,noten,v,unter=.5])=>[at(ab)-SR*.03,at(ab+lies(noten).reduce((a,q)=>a+q.b,0)),unter]));
+  const P=huelle(Z.filter(z=>!z.stumm).map(z=>[at(z.ab)-SR*.04,at(z.ab+z.dauer),z.wer==='C'?S.weicht[1]:S.weicht[0]])),Q=huelle(S.solo.map(([w,ab,noten,v,unter=.5])=>[at(ab)-SR*.03,at(ab+lies(noten).reduce((a,q)=>a+q.b,0)),unter]));
   await luft();if(weg.delete(id))return;
   if(d.spur!=='stimme')band(S,{n,at,mix,raum,spiel,leise:d.leise,platz:i=>P[i>>6],solo:i=>Q[i>>6]},seed+17);await luft();if(weg.delete(id))return;
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.04);for(const w in spiel)spiel[w]=ordne(spiel[w]);
   const grenze=[0,...Z.slice(1).map(z=>at(z.ab-(z.atem||0))-VOR-BLENDE),n];
-  self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.tempo[1][1],tempo:TE.map(t=>[t.s,t.bpm]),melodie:'keller-'+name,titel:S.titel,stimme:'keller',vor:VOR/SR,taktS:240/S.tempo[1][1],schlag:spiel.T.map(([a,v])=>[a,v,0]),start:grenze.slice(0,-1).map(x=>x/SR),zeile0:Z.map(z=>at(z.ab)/SR),bandMs:performance.now()-t0,keller:spiel,teile:S.teile.map(([t,k])=>[t,at(k*4)/SR]),wer:Z.map(z=>[...z.wer]),zeilen:Z.map(z=>({wer:z.wer,text:z.text,sinn:z.sinn||'',von:at(z.ab)/SR,bis:at(z.ab+z.dauer)/SR}))}});
+  self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.tempo[1][1],tempo:TE.map(t=>[t.s,t.bpm]),melodie:'keller-'+name,titel:S.titel,stimme:'keller',vor:VOR/SR,taktS:240/S.tempo[1][1],schlag:spiel.T.map(([a,v])=>[a,v,0]),start:grenze.slice(0,-1).map(x=>x/SR),zeile0:Z.map(z=>at(z.ab)/SR),bandMs:performance.now()-t0,keller:spiel,teile:S.teile.map(([t,k])=>[t,at(k*4)/SR]),wer:Z.map(z=>[...z.wer]),zeilen:Z.filter(z=>!z.stumm).map(z=>({wer:z.wer,text:z.text,sinn:z.sinn||'',von:at(z.ab)/SR,bis:at(z.ab+z.dauer)/SR}))}});
   const halle=holeStil('choral').gewoelbe(SR,S.hall.sek,S.hall.dunkel,S.hall.vorlauf),mundN=Math.ceil(n/SR/.02)+2,mund={};let fertig=0;const vorrat=new Map();
   for(let k=0;k<Z.length;k++){
    const t1=performance.now(),z=Z[k],letzte=k===Z.length-1,bis=letzte?n:grenze[k+1]+BLENDE,von=grenze[k],bpm=bei(z.ab).bpm,ab=at(z.ab-(z.atem||0))-VOR;let silben=null;
@@ -265,7 +270,7 @@ self.AstraKeller=(()=>{
     if(!q){const X=mund[w]=mund[w]||new Uint8Array(mundN);for(const x of a.mouth){const j=Math.round((x.t+ab/SR)/.02);if(j>=0&&j<mundN)X[j]=Math.max(X[j],Math.round(255*Math.max(0,Math.min(1,x.o))));}}
     if(!silben)silben=a.rows.filter(r=>r.kind==='note').map(r=>[r.t0+ab/SR,r.t1+ab/SR,r.txt,r.note]);
    }
-   else if(d.spur!=='band')for(const [art,rolle,q,v,spaet] of wer){
+   else if(d.spur!=='band'&&!z.stumm)for(const [art,rolle,q,v,spaet] of wer){
     await luft();if(weg.delete(id))return;
     const key=[z.text,z.noten||z.platz,z.art,art,rolle,bpm].join('|');let a=vorrat.get(key);if(!a)vorrat.set(key,a=art==='X'?growl(z,bpm,z.N.map(x=>({...x,midi:x.midi+q})),seed+31):stimme(z.art==='rede'?{...z,rede:1}:z,bpm,art,rolle,q));
     const g=(S.gesang??1)*1.3*a.g*v*(z.v??1),m=Math.min(a.data.length,n-ab-spaet),nass=art==='C'?.9:z.art==='rede'?.3:.4;
@@ -277,7 +282,7 @@ self.AstraKeller=(()=>{
    for(let i=fertig;i<bis;i++)mix[i]=deckel(S.laut*(mix[i]+S.hall.nass*w[i-fertig])*weich((n-1-i)/(SR*Math.min(1.2,S.ausklang*.7))));fertig=bis;
    for(let i=0;i<pcm.length;i++){let x=mix[von+i];if(k&&i<BLENDE)x*=(i+.5)/BLENDE;if(!letzte&&pcm.length-i<=BLENDE)x*=(pcm.length-i-.5)/BLENDE;pcm[i]=Math.round(x*32767);}
    const j0=Math.floor(von/SR/.02),j1=Math.min(mundN,Math.ceil(bis/SR/.02)+1),stimmen={},alle=new Uint8Array(j1-j0);for(const x in mund){const m=mund[x].slice(j0,j1);if(m.some(y=>y)){stimmen[x]=m;m.forEach((y,i)=>{if(y>alle[i])alle[i]=y;});}}
-   self.postMessage({id,stueck:{k,pcm,mund:alle,stimmen,mund0:j0*.02,silben,lage:{},ms:performance.now()-t1}},[pcm.buffer,alle.buffer,...Object.values(stimmen).map(x=>x.buffer)]);
+   self.postMessage({id,stueck:{k,pcm,mund:alle,stimmen,mund0:j0*.02,silben:z.stumm?[]:silben,lage:{},ms:performance.now()-t1}},[pcm.buffer,alle.buffer,...Object.values(stimmen).map(x=>x.buffer)]);
   }
   self.postMessage({id,fertig:true,ms:performance.now()-t0});
  }
