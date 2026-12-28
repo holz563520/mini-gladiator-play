@@ -5,7 +5,7 @@ AT3ED.menue('ton',function(el){
  AT3ED.liste(el,[
   {titel:'Für Arena Theory 3.0',seiten:[
    ['stimmen-labor-en.html','Voice Lab English','Englischer Sprachgenerator, die Stimme des Spiels (Erzähler = Narrator)'],
-   ['at3/barde/editor.html','Lieder-Editor','Alle Lieder der Skeleton Crew abspielen und Tullius, Gluttonius und Dormius dabei zusehen'],
+   ['at3/barde/editor.html','Lieder-Editor','Alle Lieder der drei Bands abspielen und ihnen dabei zusehen: Skeleton Crew, Morale Department, Order of the Open Palm'],
    ['kampfsound-editor.html','Kampfgeräusche','Schläge, Treffer und Schreie']]},
   {titel:'Altbestand (nur 1.0/2.0, deutsch)',seiten:[
    ['stimmen-labor.html','Deutsches Stimmlabor','Stimmen für 1.0/2.0'],
