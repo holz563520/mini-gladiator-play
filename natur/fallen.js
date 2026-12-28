@@ -134,7 +134,7 @@ function male(a,q,s,C){const U=q.stuecke,c=C.ctx,[sc,wide]=masse(a),f=U.R.f,t=s*
   ebene(o.fertig||C.back?'boden':'hinten');c.save();c.translate(a.x+o.x*sc*wide*f,a.y+o.y*sc);c.scale(sc*zw(wide,1,o.dreh)*(o.dreh<1?f:1),sc*Math.max(.07,sy));C.schild(0,0,o.dreh<1?o.w:f>0?o.w:-o.w,um?r:rueck);c.restore()}
  if(U.W&&t>=U.W.ab){const o=U.W.bei(t),x=a.x+o.x*sc*wide*f,y=a.y+o.y*sc,g=Math.max(0,U.R.W.y-o.y);
   ebene('boden');C.ellipse(x+4,a.y+U.R.W.y*sc+2,13-Math.min(6,g*.12),3,'#413c3044');ebene(t>=U.wechsel?'boden':C.back?'hinten':'vorn');
-  c.save();c.translate(x,y);c.rotate(f>0?o.w:Math.PI-o.w);const tw=f>0?1:-Math.cos(Math.PI*sanft(o.dreh));c.scale(1,Math.abs(tw)<.14?(tw<0?-.14:.14):tw);C.waffe(0,0,0,sc);c.restore()}
+  c.save();c.translate(x,y);c.rotate(f>0?o.w:Math.PI-o.w);const tw=f>0?1:-Math.cos(Math.PI*sanft(o.dreh));c.scale(o.lang||1/* FS50: zum Betrachter hin verkürzt */,Math.abs(tw)<.14?(tw<0?-.14:.14):tw);C.waffe(0,0,0,sc);c.restore()}
  ebene(war)}
 
 // ══════ Welche Art? ══════

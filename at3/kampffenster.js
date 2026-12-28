@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='c138ea27';
+var BUILD='ea012069';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -78,7 +78,7 @@ var BUILD='c138ea27';
  // FS (NATUERLICH_FAHRPLAN.md): natürliche Kampfbewegungen, nur Bild. ?fs=0 alles aus, ?fs2=0 usw. je Schritt; auch von der Elternseite gelesen.
  // Eingeschaltet sind nur die Schritte in FS_AN: seit FS10 das Prügeln mit den Fäusten, seit FS19 Fallen, Liegen, Aufstehen, Knien, Gehen und Stehen (FS11 bis FS18) für alle Waffen, seit FS33 alle Waffen und Schilde (FS20 bis FS32), seit FS40 der Ausdruck (FS34 bis FS39, Welle 5).
  // ?fs19=0 nimmt nur Fallen und Gehen zurück, ?fs33=0 nur die Waffen, ?fs40=0 nur den Ausdruck. Mit ?fs19=0&fs33=0 wirken Ebenen und Kern wieder nur bei Faustkämpfern (FSNUR, gelesen in natur/ebenen.js und kern.js).
- const fsQ=(()=>{let q=location.search;try{q+='&'+(eltern?eltern.location.search.slice(1):'');}catch(e){}return s=>new RegExp('[?&]'+s+'(?![0-9])').test(q);})(),FS_AN=[2,3,4,5,6,7,8,9,10].concat(fsQ('fs19=0')?[]:[11,12,13,14,15,16,17,18,55],fsQ('fs33=0')?[]:[20,21,22,23,24,25,26,27,28,29,30,31,32,33],fsQ('fs40=0')?[]:[34,35,38,39,40]),FS=n=>!fsQ('fs=0')&&!fsQ('fs'+n+'=0')&&(FS_AN.includes(n)||fsQ('fs=1'));window.FSNUR=fsQ('fs=1')||!fsQ('fs19=0')||!fsQ('fs33=0')?null:'fist';
+ const fsQ=(()=>{let q=location.search;try{q+='&'+(eltern?eltern.location.search.slice(1):'');}catch(e){}return s=>new RegExp('[?&]'+s+'(?![0-9])').test(q);})(),FS_AN=[2,3,4,5,6,7,8,9,10].concat(fsQ('fs19=0')?[]:[11,12,13,14,15,16,17,18,50,55],fsQ('fs33=0')?[]:[20,21,22,23,24,25,26,27,28,29,30,31,32,33],fsQ('fs40=0')?[]:[34,35,38,39,40]),FS=n=>!fsQ('fs=0')&&!fsQ('fs'+n+'=0')&&(FS_AN.includes(n)||fsQ('fs=1'));window.FSNUR=fsQ('fs=1')||!fsQ('fs19=0')||!fsQ('fs33=0')?null:'fist';
  const JB=n=>FS(2)&&FS(3)&&!['jb','jb1','jb'+n].some(k=>fsQ(k+'=0'));/* JB7: Jubeln eingeschaltet */
  // RN3 (RENNEN_FAHRPLAN.md): natürliches Rennen, nur Bild. Aus bis zur Freigabe (RN_FREI in kampflauf.js), ?rn=1 an, ?rn=0 aus, ?rn3=0 bis ?rn11=0 je Schritt; gelesen auch von der Elternseite, weil L3AUS nur bekannte Schalter durchlässt.
  // Hier werden die Teile geladen und ihre Stellen in arena.js eingesetzt, angeschlossen wird in bereit(), also nach koennen-spiel, kampfansturm und kampfankunft.
@@ -99,7 +99,7 @@ var BUILD='c138ea27';
   if(n==='koennen-spiel'&&FS(11)){const h=document.createElement('script');h.async=false;h.src='../natur/schwerkraft.js?v='+V;h.onerror=()=>console.warn('FS11');document.body.appendChild(h);}/* FS11: Schwerkraft beim Hinfallen */
   if(n==='koennen-spiel'&&FS(11)&&FS(12)){const h=document.createElement('script');h.async=false;h.src='../natur/fallen.js?v='+V;h.onerror=()=>console.warn('FS12');document.body.appendChild(h);}/* FS12: alle Arten zu fallen */
   if(n==='koennen-spiel'&&FS(2)&&FS(11)&&FS(13)){const h=document.createElement('script');h.async=false;h.src='../natur/liegen.js?v='+V;h.onerror=()=>console.warn('FS13');document.body.appendChild(h);}/* FS13: richtig liegen */
-  if(n==='koennen-spiel'&&FS(2)&&FS(11)&&FS(13)&&FS(14)){const h=document.createElement('script');h.async=false;h.src='../natur/aufstehen.js?v='+V;h.onerror=()=>console.warn('FS14');document.body.appendChild(h);}/* FS14: aufstehen */
+  if(n==='koennen-spiel'&&FS(2)&&FS(11)&&FS(13)&&FS(14)){const h=document.createElement('script');h.async=false;h.dataset.fs50=FS(50)?1:0/* FS50 */;h.src='../natur/aufstehen.js?v='+V;h.onerror=()=>console.warn('FS14');document.body.appendChild(h);}/* FS14: aufstehen */
   if(n==='koennen-spiel'&&FS(2)&&FS(11)&&FS(12)&&FS(13)&&FS(55)){const h=document.createElement('script');h.async=false;h.src='../natur/geschleift.js?v='+V;h.onerror=()=>console.warn('FS55');document.body.appendChild(h);}/* FS55: weggeschleift, gepackt, zweigeteilt */
   if(n==='koennen-spiel'&&FS(3)&&FS(20)){const h=document.createElement('script');h.async=false;h.src='../natur/schwert.js?v='+V;h.onerror=()=>console.warn('FS20');document.body.appendChild(h);}/* FS20: Gladius und Langschwert */
   if(n==='koennen-spiel'&&FS(3)&&FS(21)){const h=document.createElement('script');h.async=false;h.src='../natur/kurz.js?v='+V;h.onerror=()=>console.warn('FS21');document.body.appendChild(h);}/* FS21: Dolch und Kurzschwert */
