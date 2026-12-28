@@ -1,15 +1,15 @@
-// WAS DIE DATEI TUT: Der Arztplan des Talentscouts rechnet (AT3 Schritt TS4, TALENTSCOUT_FAHRPLAN.md): Vorhersage für Stuhl, Operation, Annähen und Nachnähen, dazu die Kette „The Perfect Man“. self.AT3SCOUTMED, nur Rechnung.
+// WAS DIE DATEI TUT: Der Arztplan des Talentscouts rechnet (AT3 Schritte TS4 und TS8, TALENTSCOUT_FAHRPLAN.md): Vorhersage für Stuhl, Operation, Annähen, Nachnähen und The Exchange, dazu die Kette „The Perfect Man“. self.AT3SCOUTMED, nur Rechnung.
 // Läuft im Kampfkern, nur auf Anfrage: KK.arztplan({leute:[{pid, g, u?, grund?}], best:{pid:Klasse}, spender:[pid], tag?, spital?}) → [Vorschlag], höchstens 12, bestes zuerst, ändert nichts.
 //   Vorschlag = {art, pid, spender:pid|null, wahl, mass, jetzt, erwartet, von, bis, chance:{gut, gleich, schlecht, schaden}, plus, minus, tage, kosten, rat:'go'|'wait'|'no', satz:['key',{…}]}
-//   mass sagt, was jetzt/erwartet/von/bis messen: 'cap' = Obergrenze des Werts (Stuhl), 'chronic' = Dauerschaden in % (Operation, Nachnähen), 'points' = Punkte Siegchance des Empfängers (Annähen).
+//   mass sagt, was jetzt/erwartet/von/bis messen: 'cap' = Obergrenze des Werts (Stuhl), 'chronic' = Dauerschaden in % (Operation, Nachnähen), 'points' = Punkte Siegchance des Empfängers (Annähen, The Exchange).
 //   von/bis = acht aus zehn. chance zusammen 1: besser, gleich, schlechter, Schaden (Stuhl: Hirnschaden; Operation: verpfuscht, zählt auch als schlechter; Annähen: fällt ab).
 //   plus = Punkte Siegchance des Patienten, minus = die des Spenders: Erwartungswert mit eingerechnetem Risiko, in einem ausgeglichenen Kampf (50 %), ausgelernt und ausgeheilt. So zählt eine Obergrenze schon heute.
 //   Annähen rechnet er nur für die besten drei nach Obergrenze (ZAHL.beste); ob ein Mann PUSH ist, weiß erst der Weltkern.
 //   Leute mit u (Fragezeichen) oder grund (Bett, unterwegs …) bekommen keinen Vorschlag und spenden nicht: nie eine heimlich genaue Zahl (Regel 3).
-//   satz: chair_go {key} · chair_now {key} · chair_wait {key, fights} · chair_no {key} (die Klasse gewinnt zu wenig) · chair_flat {key} (die Klasse gewinnt, der Mann im Kampf nicht) · chair_four · wounds_go {teil} · wounds_no {teil} · spare_go {wurzel} · spare_no {wurzel} · straight_go {wurzel} · straight_no {wurzel};
+//   satz: chair_go {key} · chair_now {key} · chair_wait {key, fights} · chair_no {key} (die Klasse gewinnt zu wenig) · chair_flat {key} (die Klasse gewinnt, der Mann im Kampf nicht) · chair_four · wounds_go {teil} · wounds_no {teil} · spare_go {wurzel} · spare_no {wurzel} · straight_go {wurzel} · straight_no {wurzel} · swap_go {wurzel, waffe} · swap_no {wurzel, waffe} (The Exchange: Das Ziel wurde in echten Kämpfen verfehlt, darum rät er immer offen ab, bis ZAHL.tauschBelegt gesetzt wird; dann ab tauschAb Punkten zu);
 //   dazu immer gewinn (Stuhl: erwartete Punkte Obergrenze der besten Klasse, sonst plus).
 // KK.kette({g, best:Klasse, spender:[{pid, g}], laeufe:200, gear?, ab?, roh?, stufe?}) → [{schritt, mitte, unten, oben, risiko, tage, wahl?, rat?, proben?}]: Siegchance (0–1) allein auf Stufe 5 nach jedem Schritt,
-//   unten/oben = schlechtestes und bestes Zehntel aus laeufe echten Durchläufen. Schritte: heute · gear (Güte 4, oder das Stück-Set gear) · training (ausgelernt) · stuhl (als Veteran) · nachnaehen · operation · annaehen.
+//   unten/oben = schlechtestes und bestes Zehntel aus laeufe echten Durchläufen. Schritte: heute · gear (Güte 4, oder das Stück-Set gear) · training (ausgelernt) · stuhl (als Veteran) · nachnaehen · operation · annaehen · tausch (TS8, nur wer ganz ist).
 //   In Häppchen: laeufe klein und ab = Zahl der schon gerechneten Läufe; mit roh:1 kommen die Einzelwerte (proben, Promille) mit und lassen sich zusammenlegen. Wer Hirnschaden, eine schiefe Naht oder einen schlechteren
 //   Wert hat, bekommt in seinem Durchlauf keinen weiteren Eingriff (die Kette hält dort an).
 // KEINE ZWEITE FASSUNG EINER REGEL: Jede Chance kommt aus KK.eingriffInfo (eingriff.js), jede Größe aus echten Eingriffen über KK.eingriff an Kopien:
@@ -18,7 +18,9 @@
 //   · Operation, Annähen, Nachnähen: 96, 32 und 1 echte Eingriffe mit festen Seeds; gewichtet wird jeder Ausgang mit seiner Chance aus eingriffInfo, nicht mit der gewürfelten Häufigkeit.
 //     Die Operation wird je Höhe des Dauerschadens einmal gewürfelt und gemerkt (was aus 24 % wird, hängt in 1.0 nur an den 24 %).
 //   · Klassenwert = M.scoutScore (1.0), Siegchance = kampfchance.js, Veteran = AT3EINGRIFF.risiko und STUHL.failMin. Wer Spender sein darf, sagt der Weltkern (spender); hier gilt dazu donorOk aus 1.0 und „gesund“.
-// The Exchange (Art tausch) ist vorgesehen, aber leer: TS8 trägt sie in ART ein. Bis dahin kommt sie in keinem Vorschlag und keiner Kette vor.
+// The Exchange (Art tausch, TS8): nur für die besten drei, nur an Ganzen, Spender wie beim Annähen. Welches Glied von wem: je Stück und Spender EIN echter Eingriff, der glatt anwächst (gelenkter Zufall wie beim Stuhl),
+//   die besten zwei werden mit 32 echten Eingriffen durchgerechnet. Die Waffe ist die, die er trägt (wenn der Spender sie besser führt), sonst die mit dem größten Gewinn. In der Kette ist es der letzte Schritt.
+//   Ist die Art abgeschaltet (AT3EINGRIFF.ARTEN.tausch.aus(), ?ts8=0), kommt sie in keinem Vorschlag und keiner Kette vor.
 // Kosten: nichts je Tick und nichts je Bild. Gemessen in Node: tools/ts4-messen.cjs. Notausschalter ?ts=0, ?ts4=0: beide Aufträge geben eine leere Liste.
 (function(root){
 'use strict';
@@ -29,8 +31,11 @@ var ZAHL={stuhlAb:.3,      // Stuhl lohnt ab so vielen erwarteten Punkten Obergr
  stuhlSofort:1,            // ab so vielen rät er auch einem Neuling sofort dazu
  sitzungen:4,              // danach steigt nur noch das Risiko
  opAb:10,                  // Operation ab so viel Dauerschaden in %
- beste:3,                  // Annähen nur für die besten drei
- hoechstens:12,stufe:5,laeufe:200,proben:{operation:96,annaehen:32},wuerfe:400};
+ beste:3,                  // Annähen und The Exchange nur für die besten drei
+ tauschAb:3,               // The Exchange: er rät erst ab so vielen Punkten Siegchance zu (untere Grenze des Ziels aus dem Fahrplan)
+ tauschFein:2,             // so viele Paare rechnet er ganz durch
+ tauschBelegt:false,       // TS8, gemessen 28.12.2026: In 1.200 echten Kämpfen je Seite verliert der Empfänger rund 5 Punkte statt 3 bis 6 zu gewinnen. Solange das so ist, rät Fabian immer offen ab
+ hoechstens:12,stufe:5,laeufe:200,proben:{operation:96,annaehen:32,tausch:32},wuerfe:400};
 var HOCH=.999999,TIEF=0,ORD={go:2,wait:1,no:0};
 function J(x){return JSON.parse(JSON.stringify(x))}
 function r1(x){return Math.round(x*10)/10}
@@ -121,7 +126,25 @@ var ART={
   var r=echt(U,'nachnaehen',[m.g],s.wurzel,saat(U.ab)),nv=Math.max.apply(null,[0].concat(r.nachher.teile.map(function(x){return x[1]}))),pl=punkte(lage(U,fertig(heil(r.gs[0]))),m.z0);
   return{art:'nachnaehen',pid:m.pid,spender:null,wahl:s.wurzel,mass:'chronic',jetzt:s.dauer,erwartet:nv,von:nv,bis:nv,chance:{gut:r3(I.chance.fixed),gleich:r3(1-I.chance.fixed),schlecht:0,schaden:0},
    plus:r1(pl),minus:null,tage:I.tage,kosten:I.kosten,rat:pl>0?'go':'no',satz:[pl>0?'straight_go':'straight_no',{wurzel:s.wurzel,gewinn:r1(pl)}]}},
- tausch:function(){return null}};      // The Exchange: TS8
+ tausch:function(U,m,D){var t=tauschWahl(U,m,D);if(!t)return null;var w=t.wahl.split(':'),rat=ZAHL.tauschBelegt&&t.plus>=ZAHL.tauschAb?'go':'no';
+  return{art:'tausch',pid:m.pid,spender:t.don.pid,wahl:t.wahl,mass:'points',jetzt:0,erwartet:r1(t.plus),von:t.ms.von,bis:t.ms.bis,chance:{gut:r3(t.chance.ok),gleich:0,schlecht:r3(t.chance.crooked),schaden:r3(t.chance.ab)},
+   plus:r1(t.plus),minus:r1(t.minus),tage:t.tage,kosten:t.kosten,rat:rat,satz:[rat==='go'?'swap_go':'swap_no',{wurzel:w[0],waffe:w[1]||null,gewinn:r1(t.plus)}]}}};
+
+// ══════ The Exchange (TS8): welches Glied von wem ══════
+// Die Nahkampfwaffe, die er trägt (nur zum Aussuchen; was eine Nahkampfwaffe ist, sagt die Regel)
+function getragen(U,g){var e=g.enemyGear||{},N=U.E.ARTEN.tausch.nah({M:U.M},g),L=[e.secondary,e.weapon],i;for(i=0;i<2;i++)if(L[i]&&N.indexOf(L[i].def)>=0)return L[i].def;return null}
+// ein echter Eingriff, der glatt anwächst: der erste Wurf (fällt ab, schief, sitzt) hoch, die Naht in der Mitte
+function glatt(U,gs,wahl){var alt=Math.random,n=0,r;Math.random=function(){return n++?.5:HOCH};try{r=echt(U,'tausch',gs,wahl)}finally{Math.random=alt}return r.ausgang==='ok'?r:null}
+// → {wahl, don, chance, tage, kosten, plus, minus, ms} für das beste Paar | null. m = Mann aus mann(), D = Spender {pid, g, z0?}
+function tauschWahl(U,m,D){var A=U.E.ARTEN.tausch;if(!A||A.aus&&A.aus()||!D.length||m.fehlt||m.rang>=ZAHL.beste)return null;
+ var I=info(U,'tausch',[m.g].concat(D.map(function(d){return d.g}))),wf=getragen(U,m.g),K=[],b=null;
+ (I.stuecke||[]).forEach(function(s){s.spender.forEach(function(d){var don=D[d.i-1],wahl=s.wurzel+(wf&&d.bringt.some(function(x){return x.gr==='weapons'&&x.key===wf})?':'+wf:''),r=glatt(U,[m.g,don.g],wahl);
+   if(r)K.push({v:d.chance.ok*punkte(lage(U,fertig(heil(r.gs[0]))),m.z0),wahl:wahl,don:don,chance:d.chance})})});
+ K.sort(function(a,b){return b.v-a.v}).slice(0,ZAHL.tauschFein).forEach(function(k){if(k.v<=0&&b)return;var P=proben(U,'tausch',[m.g,k.don.g],k.wahl,k.chance,ZAHL.proben.tausch),pl=0,mn=0,L=[],z=k.don.z0;
+  if(z==null)z=lage(U,fertig(heil(J(k.don.g))));      // Spender von außen (Kette, Werkzeug): nichts an ihm merken, die Eingabe bleibt, wie sie ist
+  P.forEach(function(x){var a=punkte(lage(U,fertig(heil(x.r.gs[0]))),m.z0);L.push([r1(a),x.w]);pl+=x.w*a;mn+=x.w*punkte(lage(U,fertig(heil(x.r.gs[1]))),z)});
+  if(!b||pl>b.plus)b={wahl:k.wahl,don:k.don,chance:k.chance,tage:I.tage,kosten:I.kosten,plus:pl,minus:mn,ms:mass(L)}});
+ return b}
 
 // n echte Eingriffe mit festen Seeds → [{r, w}]; w = Chance des Ausgangs aus eingriffInfo, geteilt durch die Zahl seiner Proben. Fehlt ein Ausgang noch, wird bis zu achtmal so oft gewürfelt.
 function proben(U,art,gs,wahl,chance,n){var L=[],by={},i,r,k,s=0;
@@ -167,8 +190,10 @@ function kette(KK,G,w){if(AUS||!w||!w.g||w.g.dead)return[];var U=umfeld(KK,G,w),
  var D=(w.spender||[]).map(function(d){return d&&d.g?d:{pid:null,g:d}}).filter(function(d){return d.g&&!d.g.dead&&!d.u&&!d.grund&&(d.g.age==null||d.g.age>=18)&&gesund(U,J(d.g))}),b=null;
  if(D.length){p=info(U,'annaehen',[w.g].concat(D.map(function(d){return d.g})));(p.stuecke||[]).forEach(function(s){s.spender.forEach(function(d){var v=d.wert.punkte*d.chance.ok;if(!b||v>b.v)b={v:v,s:s,d:d}})});
   if(b)schnitt('annaehen',[D[b.d.i-1].g],b.s.wurzel,b.d.chance.ab,p.tage,{wahl:b.s.wurzel,spender:D[b.d.i-1].pid},function(r){return r.ausgang!=='ok'})}
+ // The Exchange (TS8): nur wer ganz ist; gewählt wird am ausgelernten Mann mit seiner Ausrüstung
+ if(D.length&&!b&&(m=mann(U,{pid:0,g:g},w.best))){m.rang=0;v=tauschWahl(U,m,D);if(v)schnitt('tausch',[v.don.g],v.wahl,v.chance.ab,v.tage,{wahl:v.wahl,spender:v.don.pid,plus:r1(v.plus),minus:r1(v.minus)},function(r){return r.ausgang!=='ok'})}
  return K}
 
-var A={ZAHL:ZAHL,ART:ART,arztplan:arztplan,kette:kette,tafel:function(KK,G,g,key){return tafel(umfeld(KK,G,{}),g,key)},heil:heil,fertig:fertig,get AUS(){return AUS},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+var A={ZAHL:ZAHL,ART:ART,tauschWahl:function(KK,G,w,m,D){var U=umfeld(KK,G,w||{}),x=mann(U,m,w&&w.best);if(!x)return null;x.rang=0;return tauschWahl(U,x,D)},arztplan:arztplan,kette:kette,tafel:function(KK,G,g,key){return tafel(umfeld(KK,G,{}),g,key)},heil:heil,fertig:fertig,get AUS(){return AUS},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;root.AT3SCOUTMED=A;
 })(typeof self!=='undefined'?self:this);

@@ -12,6 +12,11 @@
 //   grund: off, gone, bed (Bettruhe), fight (Kampf steht an), away, medicus (Morgenheilung läuft), unknown (Fragezeichen), no_gold, changed (Datenstand), limbs (Gliederzahl stimmt nicht).
 // · Hauptkern: info({art, pid}) und mache({art, pid, spender, wahl}) machen den ganzen Weg über beide Kerne (KH5, KH6). Was neu unbekannt ist, steht dort nicht (nachher = null).
 // Kein Neuladen gegen Pech: Der Zufall kommt aus Weltseed, Person, Spieltag und Zahl der bisherigen Eingriffe. S.day in 1.0 ist hier der AT3-Spieltag, darum stimmt dokUntil.
+// · The Exchange (TS8, TALENTSCOUT_FAHRPLAN.md), Art tausch: die einzige Regel hier, die NICHT aus 1.0 stammt (neu, nicht bestätigt). Ein Gesunder gibt, ein Gesunder bekommt: das eigene Glied kommt ab,
+//   dann wirft das unveränderte Annähen aus 1.0 (odds, operate). Neu sind nur: sauberer Schnitt (wächst es glatt an, sauber[0] bis sauber[1] % statt 5 bis 15), „The hand remembers“ (bringt) und leih.
+//   wahl = Wurzel oder 'Wurzel:Waffe' (lua, rua, lt, rt). Nicht aufzählbar eingetragen: Was über alle Arten läuft (Vergleich mit 1.0 in at3-kh3, Operationsliste), sieht weiter nur die alten vier.
+//   aus() einer Art → sie ist abgeschaltet (Grund off, jeder Kern). Schalter ?ts8=0, ?ts=0. TOR: tor() fragt nur der Hauptkern (info, mache) und der Tisch: Bis Thomas die gemessenen Zahlen freigibt (TS8.frei),
+//   ist die Art dort nur mit ?ts8=1 offen. Der Weltkern bekommt ?ts8=1 nicht; er bucht einen Tausch, wenn der Hauptkern ihn schickt.
 // Kosten: nichts je Tick und nichts je Bild, nur bei einem Eingriff. Notausschalter ?kh=0, ?kh3=0.
 (function(root){
 'use strict';
@@ -51,6 +56,39 @@ var ARTEN={
   info:function(q,gs){var g=gs[0];return{chance:{fixed:1},stuecke:q.T.crookedRoots(g).map(function(w){return{wurzel:w,dauer:Math.max.apply(null,[0].concat(q.M.branches[w].map(function(k){var p=g.body[k];return p.graft&&p.graft.kind==='crooked'?p.chronic||0:0})))}})}},
   rechne:function(q,gs,w){q.M.s.gold=this.kosten;var r=q.T.fixOperate(gs[0],w);if(!r)fehler('Naht '+w);return{ausgang:r.kind,vorher:{wurzel:w,teile:r.parts.map(function(p){return[p.id,p.old]})},nachher:{wurzel:w,teile:r.parts.map(function(p){return[p.id,0]})}}}}};
 
+// ══════ The Exchange (TS8): neue Regel, Zahlen eingemessen mit tools/ts8-messen.cjs ══════
+var SUCHE=root.location&&root.location.search||'',TS8={frei:false,aus:/[?&]ts8?=0(?![0-9])/.test(SUCHE),probe:/[?&]ts8=1(?![0-9])/.test(SUCHE)};
+function dran(g,K){return K.every(function(k){var p=g.body[k];return !!p&&!p.missing})}
+function zahl(v){return typeof v==='number'?v:0}
+Object.defineProperty(ARTEN,'tausch',{enumerable:false,value:{ort:'table',tage:10,kosten:0,leute:2,bekannt:true,
+ wurzeln:['lua','rua','lt','rt'],      // nur ganze Arme und Beine
+ sauber:[0,4],                         // Dauerschaden in %, wenn es glatt anwächst (1.0 beim Annähen: 5 bis 15)
+ bein:['agility','balance'],           // das bringt ein Bein mit; ein Arm bringt die Führung EINER Nahkampfwaffe mit
+ leih:0,                               // „borrowed talent“: so viele Punkte über dem Spender (höchstens 10, einzige Stellschraube beim Einmessen)
+ aus:function(){return TS8.aus},                 // ?ts8=0, ?ts=0: in jedem Kern
+ tor:function(){return TS8.frei||TS8.probe},     // nur der Hauptkern fragt: freigegeben oder zur Probe (?ts8=1) offen
+ nah:function(q,g){return q.M.weaponDefs.filter(function(d){return !d.ammo&&g.mastery&&g.mastery[d.id]!=null}).map(function(d){return d.id})},
+ // Was das Glied mitbringt, nur wo es besser ist: [{gr:'weapons'|'stats', key, ist:[vorher, nachher], soll:[vorher, nachher]}], größter Gewinn zuerst
+ bringt:function(q,rec,don,w){var A=this,L=[],arm=!/^[lr]t$/.test(w),gr=arm?'weapons':'stats',b=arm?A.leih:0,R=arm?rec.mastery:rec.stats,D=arm?don.mastery:don.stats,RC=rec.caps&&rec.caps[gr]||{},DC=don.caps&&don.caps[gr]||{};
+  (arm?A.nah(q,rec):A.bein).forEach(function(k){if(R[k]==null||D[k]==null)return;var s0=RC[k]==null?null:RC[k],s1=s0==null?null:Math.max(s0,Math.min(100,zahl(DC[k]==null?D[k]:DC[k])+b)),i1=Math.max(R[k],Math.min(D[k]+b,s1==null?100:s1));
+   if(i1>R[k]||s1>s0)L.push({gr:gr,key:k,ist:[R[k],i1],soll:[s0,s1]})});
+  return L.sort(function(x,y){return(y.soll[1]-y.soll[0])-(x.soll[1]-x.soll[0])||(y.ist[1]-y.ist[0])-(x.ist[1]-x.ist[0])})},
+ info:function(q,gs){var T=q.T,A=this,rec=gs[0],BR=q.M.branches;return{regel:{sauber:A.sauber.slice(),leih:A.leih},stuecke:A.wurzeln.filter(function(w){return dran(rec,BR[w])}).map(function(w){var L=[],e=T.limbValue(rec,w);
+   gs.forEach(function(d,i){if(!i||!T.donorOk(d,rec,w))return;var o=T.odds(rec,d,w),v=T.limbValue(d,w);
+    L.push({i:i,chance:{ok:o.ok,crooked:o.cr,ab:o.ab},laenge:T.lenDiff(rec,d,w),wert:{kraft:v.s,beweglich:v.a,robust:v.r,punkte:v.score},dauer:v.chronic,bringt:A.bringt(q,rec,d,w)})});
+   return{wurzel:w,teile:BR[w].slice(),eigen:{kraft:e.s,beweglich:e.a,robust:e.r,punkte:e.score,dauer:e.chronic},spender:L}})}},
+ rechne:function(q,gs,wahl){var T=q.T,M=q.M,A=this,rec=gs[0],don=gs[1],t=String(wahl||'').split(':'),w=t[0],K=M.branches[w],arm=!/^[lr]t$/.test(w);
+  if(A.wurzeln.indexOf(w)<0||!dran(rec,K)||!T.donorOk(don,rec,w))fehler('Stück '+wahl);if(t[1]&&(!arm||A.nah(q,rec).indexOf(t[1])<0))fehler('Waffe '+t[1]);
+  var B=A.bringt(q,rec,don,w);if(arm)B=(t[1]?B.filter(function(b){return b.key===t[1]}):B).slice(0,1);      // eine Waffe: die gewählte, sonst die mit dem größten Gewinn
+  K.forEach(function(k){Object.assign(rec.body[k],{missing:true,hp:0,bleed:0,pain:0,grade:5,fracture:null,internal:null,injury:'Abgetrennt'})});      // 1. Das eigene Glied kommt ab und landet im Eimer
+  var r=T.operate(rec,don,w),an=r.kind!=='ab',naht=r.sew;      // 2. Das Glied des Spenders: der unveränderte Wurf aus 1.0. Schief und abgefallen bleiben, wie sie dort sind
+  if(r.kind==='ok'){var RU=T.RULE,f=Math.max(0,Math.min(1,(r.sew-RU.okMin)/(RU.okMax-RU.okMin)));naht=Math.round((A.sauber[0]+(A.sauber[1]-A.sauber[0])*f)*10)/10;      // 3. Sauberer Schnitt: derselbe Wurf, auf die kleinere Spanne gelegt
+   K.forEach(function(k){var p=rec.body[k];p.chronic=Math.min(RU.maxChronic,Math.round((zahl(don.body[k].chronic)+naht)*10)/10);p.hp=Math.max(4,Math.round(100-p.chronic-A.tage*q.jeTag));p.grade=M.injuryGrade(p)})}
+  if(!an){K.forEach(function(k){M.addScar(rec,k,'Amputation')});rec.stump='bandaged'}      // 5. Fällt es ab, fehlt beiden das Glied
+  else B.forEach(function(b){var Z=b.gr==='stats'?rec.stats:rec.mastery,C=rec.caps&&rec.caps[b.gr];Z[b.key]=b.ist[1];if(C&&b.soll[1]!=null)C[b.key]=b.soll[1]});      // 4. The hand remembers
+  return{ausgang:r.kind,vorher:{wurzel:w,teile:K.slice()},nachher:{wurzel:w,teile:an?K.slice():[],laenge:r.len,naht:naht,dauer:an?rec.body[w].chronic:0,bringt:an?B:[]},
+   erbt:an?{pfade:K.map(function(k){return'body:'+k}).concat(B.map(function(b){return b.gr+':'+b.key}))}:null}}}});
+
 // doktor.js und annaehen.js an einer eigenen Hülle um MG: Was sie umhängen (Klicks, Takt, Optionen), landet in der Hülle, der Kampfkern bleibt, wie er ist. Beide zusammen einmal, erst beim ersten Eingriff.
 var Q=null;
 function werk(KK,G){if(Q)return Q;var M=G.MG,S=M.s,H=Object.create(M),alt=G.DOK,sd='doktor' in S,v={stage:'skip',vis:{}};H.faceShot=H.faceShot||function(){};H.medic={state:function(){return v}};H.registerFace=function(){};H.persist=function(){return true};
@@ -76,7 +114,7 @@ function tag(z){return Math.floor(z.tick/TAG)}
 function bisher(g){return(g.dok|0)+(g.dokOps|0)+(g.grafts|0)+(g.refixed|0)+(g.donated|0)}
 function saat(ws,pid,d,n){var h=(ws|0)^0x51ED270B;[pid,d,n].forEach(function(v){h=Math.imul(h^(v|0),0x85EBCA6B);h^=h>>>13;h=Math.imul(h,0xC2B2AE35);h^=h>>>16});return h>>>0}
 // Warum es bei ihm jetzt nicht geht; '' = geht
-function sperre(z,a,pid,art){var r=a.per[pid],T=a.ar&&a.ar.termin,A=ARTEN[art],k;if(AUS||!A||!KH()||KH().AUS)return'off';if(!r||!r.g||r.g.dead||(r.zustand&&r.zustand.tot))return'gone';
+function sperre(z,a,pid,art){var r=a.per[pid],T=a.ar&&a.ar.termin,A=ARTEN[art],k;if(AUS||!A||A.aus&&A.aus()||!KH()||KH().AUS)return'off';if(!r||!r.g||r.g.dead||(r.zustand&&r.zustand.tot))return'gone';
  if(KH().bettruhe(z,pid)>0)return'bed';if(T&&T.ids.indexOf(pid)>=0)return'fight';if(GL().unterwegs(z,pid))return'away';
  if(a.hl>=0&&a.hl<tag(z)&&z.tick%TAG<MORGEN)return'medicus';      // Die Morgenheilung rechnet gerade mit einer Kopie; ihr Tag ginge sonst verloren
  return A.bekannt&&(k=ASS())&&k.unbekannt(z,pid)?'unknown':''}
@@ -108,7 +146,7 @@ function buche(z,a,w){var A=ARTEN[w.art],e=w.ergebnis,R=w.pids.map(function(id){
 
 // ══════ Hauptkern: der ganze Weg ══════
 function S(){return root.AT3SPIEL}
-function offen(art,pids){var s=S(),K=s&&s.kern&&s.kern();if(AUS||!K||!s.lf)return Promise.reject(new Error('off'));return Promise.all([K.glaDaten({eingriff:{art:art,pids:pids}}),s.lf.anschluss()]).then(function(r){if(!r[0])throw new Error('gone');return{K:K,D:r[0],KA:r[1],V:s.lf.V}})}
+function offen(art,pids){var s=S(),K=s&&s.kern&&s.kern(),A=ARTEN[art];if(AUS||!K||!s.lf||A&&(A.aus&&A.aus()||A.tor&&!A.tor()))return Promise.reject(new Error('off'));return Promise.all([K.glaDaten({eingriff:{art:art,pids:pids}}),s.lf.anschluss()]).then(function(r){if(!r[0])throw new Error('gone');return{K:K,D:r[0],KA:r[1],V:s.lf.V}})}
 // → {grund, gold, tage, kosten, ort, …Auskunft der Art}; Spender mit pid statt i, ihre unbekannten Werte null. Gesperrte Spender stehen mit grund dabei.
 function info(o){return offen(o.art,[o.pid]).then(function(x){var L=x.D.liste;return x.KA.eingriffInfo({art:o.art,gs:L.map(function(e){return e.g}),tag:x.D.tag,spital:x.D.spital},'',x.V).then(function(I){var k=root.AT3ASSESS;
   I.grund=L[0].grund;I.gold=x.D.gold;(I.stuecke||[]).forEach(function(s){(s.spender||[]).forEach(function(d){var e=L[d.i];delete d.i;d.pid=e.pid;d.grund=e.grund;if(e.u&&!(k&&s.teile.every(function(t){return k.kennt(e.u,'body:'+t)})))d.wert=null})});return I})})}
@@ -119,6 +157,6 @@ function mache(o){return offen(o.art,o.spender?[o.pid,o.spender]:[o.pid]).then(f
 // Wartet auf die Quittung in der nächsten Übersicht (nur während eines Eingriffs, alle 100 ms ein Vergleich)
 function quittung(n0,w){return new Promise(function(ok,nein){var m=0,t=root.setInterval(function(){var q=S().glad&&S().glad.ei;if(q&&(q.n|0)>n0&&q.pids.join()===w.pids.join()&&q.gvs.join()===w.gvs.join()){root.clearInterval(t);ok(q)}else if(++m>200){root.clearInterval(t);nein(new Error('timeout'))}},100)})}
 
-var A={ARTEN:ARTEN,OP:OP,STUHL:STUHL,risiko:risiko,kern:kern,auskunft:auskunft,saat:saat,bisher:bisher,sperre:sperre,daten:daten,gueltig:gueltig,buche:buche,glieder:glieder,info:info,mache:mache,get AUS(){return AUS},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+var A={ARTEN:ARTEN,TS8:TS8,OP:OP,STUHL:STUHL,risiko:risiko,kern:kern,auskunft:auskunft,saat:saat,bisher:bisher,sperre:sperre,daten:daten,gueltig:gueltig,buche:buche,glieder:glieder,info:info,mache:mache,get AUS(){return AUS},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;root.AT3EINGRIFF=A;
 })(typeof self!=='undefined'?self:this);
