@@ -185,7 +185,7 @@ function kleid(a,P){const c=P.ctx,k=a.fs43,R=P.rect,ch=P.chest,war=c.T&&c.T.n,te
   R(-12,-14,24,1.5,O);R(-10,-15,3,2,'#8d7f63');R(4,-15,4,2,'#8d7f63');const bx=ch.x*.45;R(bx-9.5,-33,19,4,O);R(bx-8.5,-32,17,2,'#6c4a2a');R(bx-8.5,-32,17,.7,'#94683d');R(bx+1,-33,4,4,'#c9a24a');R(bx+2,-32,2,2,O);
   R(bx-6,-29,2,7,O);R(bx-5.6,-29,1.2,6,'#8d653c');R(bx+5,-28,5,6,O);R(bx+5.6,-27.4,3.8,4.8,'#7a5533');R(bx+6.4,-26,1,1,'#efe6cf');/* Beutel für die Zähne */
   // Schulterstück am vorderen Arm
-  teil('armN');const s=P.shoulders.r;R(s.x-5,s.y-4,10,9,O);R(s.x-4,s.y-3,8,7,'#d8ccae');R(s.x-4,s.y-3,8,1,'#efe6cd');R(s.x-4,s.y+2,8,1.4,'#97322a');
+  teil('armN');const s=(M.koerperNeu?.gerade?.F.wurzel/* PK5 */||P.shoulders).r;R(s.x-5,s.y-4,10,9,O);R(s.x-4,s.y-3,8,7,'#d8ccae');R(s.x-4,s.y-3,8,1,'#efe6cd');R(s.x-4,s.y+2,8,1.4,'#97322a');
   teil('kopf');const h=P.head;R(h.x-8,h.y-7,16,3,O);R(h.x-7.5,h.y-6.6,15,2,'#c9a24a');R(h.x-7.5,h.y-6.6,15,.7,'#ecd08a')/* Stirnband */}
  else{const F=k==='blau'?['#2f5b86','#4f86ba','#1f3f60']:['#8f3328','#c2584a','#5f1f17'];
   // Lederschürze mit Flecken

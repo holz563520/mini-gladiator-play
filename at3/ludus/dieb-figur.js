@@ -139,7 +139,9 @@ function eine(M,e,verf,K){
   if(kl===0){var kk=F.k||[0,0,0];X+=kk[1]-kk[0]*8;Y+=kk[2]}var y=[-11,-9.4,-10,-12.4,-13,-12][kl];x.beginPath();x.arc(X-2,Y+y,4.2,P,0);x.closePath();x.fillStyle='#d0605a';x.fill();x.strokeStyle=O;x.lineWidth=1.5;x.stroke();R(X-3.4,Y+y-3,2,1.4,'#f0a090')}
  // ── Ärmel und Hände ──
  var ARM=[null,['#3f7a74','#5fa098','#d9b45a',4.8,.42],['#6b5d45','#857558','#4f4432',5,.62],['#7d6a4c','#97835f','#5e4e36',6,.8],['#2f4a72','#4c6e9e','#e0b84a',5.6,.78],['#b59a6c','#cdb488','#8a7048',4.8,.45]][kl];
- function aermel(seite,s,h,fern){if(!ARM||weg(seite+'s')||weg(seite+'ua'))return;var e2=ellb(s,h),kurz=weg(seite+'fa'),f=fern?hell(ARM[0],-.28):ARM[0],seg=function(p,q,a,c){var dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;poly([[p.x+nx*a,p.y+ny*a],[q.x+nx*c,q.y+ny*c],[q.x-nx*c,q.y-ny*c],[p.x-nx*a,p.y-ny*a]],f)},k=ARM[4],m={x:e2.x+(h.x-e2.x)*k,y:e2.y+(h.y-e2.y)*k};
+ // PK5 (KOERPER_FAHRPLAN.md): auf dem neuen Körper (?pk=1) sitzen Schulter und Ellbogen, wo der Maler sie hat
+ function neuerArm(){var N=M.koerperNeu&&M.koerperNeu.gerade;return N&&N.F.wurzel?N.F:null}
+ function aermel(seite,s,h,fern){if(!ARM||weg(seite+'s')||weg(seite+'ua'))return;var N5=neuerArm();if(N5)s=N5.wurzel[seite];var e2=N5?M.figurTeile.ellbogen({root:s,target:h,seite:seite,winkel:N5.th}):ellb(s,h),kurz=weg(seite+'fa'),f=fern?hell(ARM[0],-.28):ARM[0],seg=function(p,q,a,c){var dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;poly([[p.x+nx*a,p.y+ny*a],[q.x+nx*c,q.y+ny*c],[q.x-nx*c,q.y-ny*c],[p.x-nx*a,p.y-ny*a]],f)},k=ARM[4],m={x:e2.x+(h.x-e2.x)*k,y:e2.y+(h.y-e2.y)*k};
   if(!kurz)seg(e2,m,4.2,kl===3?6.4:4.7);seg(s,e2,ARM[3],4.6);if(kurz){R(e2.x-3,e2.y+1,6,1.8,ARM[2]);return}if(!fern)R(s.x-3,s.y-3,5,2,ARM[1]);
   x.save();x.translate(m.x,m.y);x.rotate(Math.atan2(h.y-e2.y,h.x-e2.x));if(kl===4){R(-1.6,-5.2,3.2,10.4,'#f3ecd8')}else R(-1.6,kl===3?-6:-4.6,2.2,kl===3?12:9.2,ARM[2]);x.restore()}
  function faust(h,fern){R(h.x-3.4,h.y-3,6.8,6,O);R(h.x-2.4,h.y-2,4.8,4,fern?dunkel:haut);R(h.x-2.4,h.y-2,4.8,1.2,'#eac39a');if(kl===4){R(h.x+.8,h.y-2.6,1.8,2,'#f6d873');R(h.x-2,h.y-2.6,1.8,2,'#4fd0c0');R(h.x-.6,h.y+.4,1.7,1.7,'#d8433a')}}
@@ -157,7 +159,7 @@ function eine(M,e,verf,K){
    F.gang!=null?{state:'move',moveSpeed:40,phase:F.gang*2*P}:{state:'guard',practice:true,closeCombat:true,armFront:!!F.v,eyesClosed:!!F.a,facePain:F.w==='weh'?1:0,shoutTimer:F.w==='ruf'?1:0,wut:F.w==='wut'};
   M.skillMoves=liegt||F.gang!=null?null:{active:true,motion:function(a,q,r){r.lean+=F.l;r.tilt+=F.n;return r},evade:function(){return{lift:F.t-1.5,feet:{r:{x:F.r[0]-14,y:F.r[1],toe:F.r[2]||0},l:{x:F.f[0]+13,y:F.f[1],toe:F.f[2]||0}}}},
    pose:function(a,q){var m=F.m.slice(),o=F.o.slice(),h;
-    if(kl===3&&F.segen){if(hand==='r'){o=[-14,-73]}}if(F.ziel&&I&&hand!=='m'){h=zielHand(I.shoulders[hand]);m=[h.x,h.y]}
+    if(kl===3&&F.segen){if(hand==='r'){o=[-14,-73]}}if(F.ziel&&I&&hand!=='m'){h=zielHand(M.koerperNeu&&!M.koerperNeu.aus?{x:I.chest.x,y:I.shoulders[hand].y}/* PK5: er dreht die Schulter zum Beutel vor */:I.shoulders[hand]);m=[h.x,h.y]}
     if(F.halten&&kl!==0)m=[14,-33];if(kl===0&&name==='stehen')m=[24,-30+(nr&1)];if((F.psst||F.mund||F.d==='biss')&&I){m=[I.head.x+7+F.k[1],I.head.y+(F.psst?6:8)+F.k[2]]}
     if(F.rennt&&!verf){if(kl===0)o=[I.chest.x+3,I.chest.y-2];else if(kl===4)m=[I.head.x+7,I.head.y-6]}      // Sack und Federhut hält man beim Rennen fest
     if(hand==='l'){var z=o;o=m;m=z}hR={x:m[0],y:m[1]};hL={x:o[0],y:o[1]};var A={x:hR.x,y:hR.y},B={x:hL.x,y:hL.y};return q.hand==='l'?{main:B,off:A,angle:0}:{main:A,off:B,angle:0}}};
