@@ -8,7 +8,7 @@
 // Leistung: je Bild höchstens drei Streifen, wenige kleine Bewegtbilder, zwei Sandkacheln. Ist ein Streifen noch nicht da, steht der vorige noch einmal da, nie eine Lücke (Regel 20).
 (function(root){
 'use strict';
-var D=root.document,AT3=(D&&D.currentScript&&D.currentScript.src||'').replace(/rennen\/[^/]*$/,'')||'',V='?v=0e287e4a',Q=root.location&&root.location.search||'';
+var D=root.document,AT3=(D&&D.currentScript&&D.currentScript.src||'').replace(/rennen\/[^/]*$/,'')||'',V='?v=71968bc2',Q=root.location&&root.location.search||'';
 var BREIT=1440,HOCH=660,OBEN=20,SAUM=44,LINKS=250,SEIL=652,LEBEN=300000;      // BREIT ohne den ausgefransten Saum rechts; LEBEN: so viele Bytes darf ein einzelnes bewegtes Teil haben
 // Abschnitte je Rennart: jede Liste = Karten, die sich in diesem Teil der Strecke abwechseln. 'gasse:2' = zweite Aufstellung derselben Karte
 var PLAN={dash:[['gasse','gasse:2']],mile:[['gasse','markt']],long:[['markt','gasse'],['dorf','hof'],['grasland','hof:2']],weight:[['friedhof','friedhof:2']]};
