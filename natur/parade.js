@@ -8,7 +8,10 @@
 // Blockt er mitten im eigenen Schlag, behält er ihn, und die fremde Klinge endet an seiner.
 // Mit Schild blockt FS27, mit bloßen Händen FS9. Ausweichen gilt mit und ohne Schild.
 // Liest nur. Kein Kampfzufall, kein Spielstand, keine Merker am Kämpfer.
+// FS56 (aus mit ?fs56=0): Die Klingen berühren sich im ersten Bild auch dann, wenn beide zugleich treffen (haften), einer kniet, taumelt oder ausweicht (hebt), heranstürmt oder sich gerade die Waffe abwischt (trotzdem) oder schon fällt (starr: der andere geht an die gemalte Waffe).
+//   Wer mit bloßen Händen dasteht, geht in den Schlag hinein und fängt Arm oder Stiel (faust-parade). Dreht sich die Klinge nach unten, schwingt sie zum Betrachter hin durch (kurz) statt auf den Gegner zu zeigen.
 (()=>{
+const F56=!(document.currentScript&&document.currentScript.dataset.fs56==='0');
 const M=window.MG,N=M&&M.natur;if(!N||!N.kern||N.parade)return;const{kurve,zug,stelle}=N.kern;
 const kl=(x,a,b)=>x<a?a:x>b?b:x,zw=(a,b,u)=>a+(b-a)*u,sanft=u=>{u=kl(u,0,1);return u*u*(3-2*u)},jetzt=()=>M.s.battle?.time||0;
 const OHNE={stufe:6,s:5/9,offen:.38,zurueck:.96},regler=l=>N.koennen?N.koennen.regler(l):OHNE,stufe=z=>z.koennen?z.koennen.eigen:6,stufeVon=a=>N.koennen?N.koennen.von(a,null)?.eigen||6:6;
@@ -36,6 +39,13 @@ const FORM={
  haengen:{name:'Klinge hängt vor ihm',fd:31,hy:-54,p:D({t:4.5,l:2,m:[17,-69],w:.95,o:[10,-50],k:[.04,-1,1.6],s:2})},
  tief:  {name:'Klinge nach unten',   fd:30,hy:-32,p:D({t:9,l:6,n:.03,m:[21,-46],w:.95,o:[12,-55],k:[-.03,.8,1.8],r:[14,0,0],f:[-13,0,.2]})},
  stich: {name:'Stich zur Seite',     fd:32,hy:-51,p:D({t:5,l:3,n:.01,m:[23,-39],w:-.92,o:[11,-53],k:[.02,-.8,.8],s:2})}};
+// FS56: Mit bloßen Händen fängt er nicht die Schneide, sondern geht hinein: Hand und Unterarm an den Stiel oder dicht vor die Hand des Schlägers. zwei = beide Hände greifen zu
+const FG={t:5,l:3,n:.01,x:0,r:[12,0,0],f:[-11,0,.1],m:[25,-55],o:[18,-61],k:[0,-.6,1.4],s:0},FP=o=>Object.assign({},FG,o);
+const FAUST={
+ aussen:{name:'Waffenarm gestoppt',      fd:32,hy:-60,p:FP({t:7,l:7,n:.025,x:3,m:[31,-60],o:[21,-63],k:[.03,-1.6,3],r:[16,0,0],f:[-13,0,.3],s:3})},
+ dach:  {name:'Stiel über dem Kopf gefangen',zwei:1,fd:25,hy:-80,p:FP({t:10,l:4,x:1,m:[23,-77],o:[16,-75],k:[.05,-2,4.2],r:[14,0,0],f:[-14,0,.1]})},
+ stich: {name:'Stich weggewischt',       fd:30,hy:-52,p:FP({t:5.5,l:0,n:-.02,x:-2,m:[28,-52],o:[15,-63],k:[.02,-1.6,1.2],r:[11,0,0],f:[-13,0,.05],s:5})},
+ tief:  {name:'nach unten gedrückt',     fd:29,hy:-37,p:FP({t:11,l:9,n:.05,m:[28,-40],o:[18,-60],k:[-.05,.8,2.2],r:[15,0,0],f:[-13,0,.3]})}};
 // Was danach kommt: Weg der Berührung [ms, nach vorn, nach unten], beide Waffen lösen sich bei los · V = Bilder des Blockenden, A = des Schlägers, jeweils dazu
 const NACH={
  fest:{name:'Klinge an Klinge',los:165,weg:[[0,0,0],[45,-3.5,2],[110,-2,1.5],[165,0,0]],
@@ -98,6 +108,10 @@ function deckung(form,s,p0,zwei){const F=FORM[form].p,b=1-s,p=Object.assign({},F
 function listeV(e,W,zwei){const r=regler(e.l),s=r.s,b=1-s,F=deckung(e.form,s,W,zwei),N0=NACH[e.wie||'fest'],R=[[-zw(105,155,s),W]];/* dreht sich die Klinge nach unten, geht die Hand dabei zurück, sonst führe sie durch den Gegner */if(F.w>0){const Z=N.kern.mische(W,F,.5);Z.m=[Math.min(W.m[0],F.m[0])-9,zw(W.m[1],F.m[1],.6)];Z.x-=2;Z.vorn=undefined;R.push([-zw(58,96,s),Z])}R.push([-zw(12,45,s),dazu(F,{t:-1,l:.5+s,k:[0,0,-.4]})],[0,F]);const q=e.q*zw(1.35,.72,s);
  if(e.wie==='kraft')return R.concat([[60,F],[9e9,F]]);let n=0;for(const[ms,d]of N0.V){n++;const aktiv=e.wie==='druecken'&&n>2||e.wie==='gleiten'&&n>1,k=aktiv?zw(.7,1.1,s):q;R.push([ms,dazu(F,Object.assign({},d,{oa:[-5*b*(n>1),-3*b*(n>1)]}),k,ms<=N0.los+30?1:.9)])}
  R.push([N0.ende*zw(1.25,.85,s),W]);return R}
+// FS56: dasselbe mit bloßen Händen. Der Tölpel reißt die Arme spät hoch, dreht das Gesicht weg und wird weit zurückgeschoben, die Legende geht hinein und bleibt stehen
+function listeF(e,W){const s=regler(e.l).s,b=1-s,F0=FAUST[e.form],N0=NACH[e.wie||'fest'],q=e.q*zw(1.3,.65,s),p=F0.p,F=Object.assign({},p,{t:p.t*zw(.75,1.1,s),l:p.l-5*b,n:p.n-.04*b,x:p.x-3*b,k:[p.k[0]+.18*b,p.k[1]-1.8*b,p.k[2]+1.6*b],um:0}),R=[[-zw(100,150,s),W],[-zw(12,42,s),ohneW(dazu(F,{t:-1,l:.5+s}))],[0,F]];let n=0;
+ for(const[ms,d]of N0.V){n++;const aktiv=e.wie==='druecken'&&n>2||e.wie==='gleiten'&&n>1,k=aktiv?zw(.7,1.05,s):q;R.push([ms,ohneW(dazu(F,Object.assign({},d,{oa:F0.zwei?d.m:[-4*b,-3*b]}),k,.8))])}R.push([N0.ende*zw(1.2,.85,s),W]);return R}
+const ohneW=p=>{delete p.w;delete p.g;delete p.vorn;return p};
 function listeA(e,W,P0){const r=regler(e.lA),s=r.s,b=1-s,N0=NACH[e.wie],R=[[0,P0]];for(const[ms,d]of N0.A)R.push([ms,dazu(P0,Object.assign({oa:[-7*b,-5*b]},d),zw(1.25,.75,s),zw(1.12,.85,s))]);R.push([N0.endeA*zw(1.2,.85,s),W]);return R}
 function listeW(e,W){const r=regler(e.l),s=r.s,b=1-s,L=WEG[e.wie],R=[],Z=L.K[L.K.length-1][0];for(const[ms,d]of L.K){const T=ms>L.tief?ms+(ms-L.tief)*(r.zurueck-1)*1.1:ms,u=Math.sin(Math.PI*kl(ms/Z,0,1)),p=dazu(W,d,zw(1.16,.92,s),zw(.8,1,s));
   // Der Anfänger vergisst die Waffe, reißt den Kopf herum und stolpert, der Könner macht nur das Nötigste
@@ -117,15 +131,16 @@ const TIEF=/^(belly|[lr](t|sh|f))$/,KOPF=/^(head|neck)$/;
 const vonUnten=a=>{const S=N.kern.von(a)?.nun;if(!S||!S.gut||!/-schlag$/.test(S.zug||''))return null;const w=Math.atan2(Math.sin(S.p[17]),Math.cos(S.p[17]));return w>.35&&w<3?true:false};
 function form(b,art,teil,l,w,a){if(TIEF.test(teil||'')&&art!=='overhead')return art==='thrust'&&teil==='belly'?'stich':'tief';if(art==='overhead')return'dach';if(art==='thrust')return'stich';const x=wuerfel(b,nr),s=regler(l).s,u=vonUnten(a);if(u===true)return'haengen';if(KOPF.test(teil||'')&&x<.45)return'dach';if(u===false)return'aussen';return x>1-zw(.08,.42,s)&&!STANGE[w.id]?'haengen':'aussen'}
 function wucht(a,b,w,art){try{const c=M.blockContact.classify(w.id,['slash','thrust','overhead','spin'].includes(art)?art:'slash',M.weapon(b).id,null,b.g.stats.block||0,'wood',a.g.stats.strength||50,b.g.stats.strength||50);return kl(c.force/Math.max(.5,c.hold),.6,1.6)}catch(e){return.9}}
-function beginn(b,a,art,teil,bis,ef){nr++;const l=stufeVon(b),e={nr,block:true,a,b,art,teil,ef,l,lA:stufeVon(a),wie:null,q:wucht(a,b,M.weapon(a),art),t:jetzt(),bis,tat:null,ab:null,uhr:null,mitten:false};e.form=N.parade.form||form(b,art,teil,l,M.weapon(b),a);e.x=wuerfel(b,nr+7);DA.set(b,e);AN.set(a,e);return e}
+const faust=b=>F56&&!!N.faust&&!!N.faust.deckung&&M.weapon(b).id==='fist'&&!M.usableShield?.(b);
+function beginn(b,a,art,teil,bis,ef){nr++;const l=stufeVon(b),e={nr,block:true,a,b,art,teil,ef,l,lA:stufeVon(a),wie:null,q:wucht(a,b,M.weapon(a),art),t:jetzt(),bis,tat:null,ab:null,uhr:null,mitten:false};e.faust=faust(b);e.form=N.parade.form||form(b,art,teil,l,M.weapon(b),a);if(e.faust&&!FAUST[e.form])e.form='aussen';e.x=wuerfel(b,nr+7);DA.set(b,e);AN.set(a,e);return e}
 // Was folgt auf die Berührung? Abgeglitten, durchschlagen und Kraftprobe sagt der Kampf, sonst entscheidet das Können
 function folge(e){const B=M.blockContact,p=B.planVon&&B.planVon(e.b),o=p&&p.done&&p.res?p.res.outcome:'clean',s=regler(e.l).s,x=e.x;if(B.bindVon&&B.bindVon(e.b))return'kraft';if(N.parade.wie)return N.parade.wie;if(o==='broken')return'durch';if(o==='glance'||e.art==='thrust')return'gleiten';if(e.q>1.15&&s<.7)return'fest';return x<zw(.12,.42,s)?'gleiten':x<zw(.22,.85,s)?'druecken':'fest'}
 function vorbei(b,a,teil,art,wie){nr++;let p=null;try{p=stelle(b,teil||'head')}catch(e){}const l=stufeVon(b),s=regler(l).s,x=wuerfel(b,nr);if(!wie)wie=N.parade.weg||(art==='thrust'?(x<zw(.2,.62,s)?'drehen':TIEF.test(teil||'')||teil==='chest'&&x>.8?'bauch':'lehnen'):TIEF.test(teil||'')?'bauch':art==='overhead'?(x<zw(.35,.8,s)?'drehen':'lehnen'):x<zw(.4,.7,s)?'tauchen':x<zw(.55,.9,s)?'drehen':'lehnen');
  const e={nr,a,b,art,teil,l,wie,schild:mitSchild(b),t:jetzt(),bis:-.03/* der Kampf sagt es erst im Treffer, darum gleich mit Schwung */,uhr:null,pkt:p&&{x:p.x,y:p.y}};DA.set(b,e);AN.set(a,e);return e}
 const schritt=b=>b.dodgeTimer>0?'seit':b.jumpTimer>0?'rueck':null;
 {const B=M.blockContact,C=M.combatResponses,still=f=>{try{f()}catch(e){console.error('FS30 mitlesen:',e)}},R=()=>M.combatStepRate||1.12;
- if(B&&B.plan){const o=B.plan,f=B.plan=function(a,b,ef){const r=o.apply(this,arguments);still(()=>{if(paar(a,b)&&B.planned(b)&&B.schlagVon(a)===B.planVon(b)&&!mitSchild(b)&&bewehrt(a)&&bewehrt(b)&&!['kick','shieldBash','groundFinish'].includes(a.technique))beginn(b,a,a.technique,ef&&ef.partId,(a.pendingStrike?a.pendingStrike.left:.55*(a.swingMax||.3))/R(),ef);else if(AN.has(a))AN.delete(a)});return r};f._sf=o._sf}
- if(C&&C.block){const o=C.block;C.block=function(a,b,fern,w){const r=o.apply(this,arguments);still(()=>{if(fern||!paar(a,b)||mitSchild(b)||!bewehrt(a)||!bewehrt(b)||['kick','shieldBash'].includes(a.swingKind))return;let e=DA.get(b);const t=jetzt();if(!(e&&e.block&&e.a===a&&e.tat==null&&t-e.t<e.bis+.3))e=beginn(b,a,a.swingKind,N.kern.von(a)?.nun.schlag?.stelle,0,null);e.tat=t;e.ab=null;e.bis=t-e.t;e.uhr=null;e.wie=folge(e);e.LV=e.LA=null;
+ if(B&&B.plan){const o=B.plan,f=B.plan=function(a,b,ef){const r=o.apply(this,arguments);still(()=>{if(paar(a,b)&&B.planned(b)&&B.schlagVon(a)===B.planVon(b)&&!mitSchild(b)&&bewehrt(a)&&(bewehrt(b)||faust(b))&&!['kick','shieldBash','groundFinish'].includes(a.technique))beginn(b,a,a.technique,ef&&ef.partId,(a.pendingStrike?a.pendingStrike.left:.55*(a.swingMax||.3))/R(),ef);else if(AN.has(a))AN.delete(a)});return r};f._sf=o._sf}
+ if(C&&C.block){const o=C.block;C.block=function(a,b,fern,w){const r=o.apply(this,arguments);still(()=>{if(fern||!paar(a,b)||mitSchild(b)||!bewehrt(a)||!bewehrt(b)&&!faust(b)||['kick','shieldBash'].includes(a.swingKind))return;let e=DA.get(b);const t=jetzt();if(!(e&&e.block&&e.a===a&&e.tat==null&&t-e.t<e.bis+.3))e=beginn(b,a,a.swingKind,N.kern.von(a)?.nun.schlag?.stelle,0,null);e.tat=t;e.ab=null;e.bis=t-e.t;e.uhr=null;e.wie=folge(e);e.LV=e.LA=null;
    if(e.wie==='kraft'){const q=B.bindVon(b);e.bind=q;e.sieger=q.winner===a.id?a:b;e.lS=e.sieger===a?e.lA:e.l;e.lL=e.sieger===a?e.l:e.lA;DA.set(a,e)}});return r}}
  if(C&&C.evade){const o=C.evade;C.evade=function(a,b,fern){const r=o.apply(this,arguments);still(()=>{if(fern||!paar(a,b)||M.weapon(b).id==='fist')return;const e=DA.get(b),st=a.pendingStrike?.ef?.partId||N.kern.von(a)?.nun.schlag?.stelle;if(e&&e.block&&e.bind&&!e.los)return;const s=schritt(b);if(s&&e&&e.wie===s&&jetzt()-e.t<.4){/* der Ausweichschritt läuft schon: nur merken, wo er stand */try{const p=stelle(b,st||'head');e.pkt=p&&{x:p.x,y:p.y}}catch(q){}e.a=a;AN.set(a,e)}else vorbei(b,a,st,a.swingKind,s)});return r}}}
 
@@ -144,17 +159,31 @@ const losVon=e=>e.wie?Math.min(NACH[e.wie].los,EIGEN[M.weapon(e.a).id]&&e.wie!==
 // 0 bis 1: wie sehr die Waffe durch den Punkt geht. rein = so früh (ms) beginnt es
 function halt(e,ms,rein){if(e.los!=null)return 1-sanft((uhr(e.b)-e.los)/.09);const L=losVon(e);return(ms<0?sanft(1-(-ms-12)/rein):1-sanft((ms-L)/95))*ablauf(e,ms)}
 // Punkt auf der gemalten Waffe. Ist der Mann in diesem Bild noch nicht gemalt, wird sein Schwung ein Bild weiter gerechnet
-function klinge(K,t,u){const S=K.nun,c=K.c,i=c.links?15:13,d=kl(t-S.t,0,.04),g=j=>S.p[j]+kl(S.v[j]*d,-9,9),w=g(17),q=K.zuBoden(g(i)+Math.cos(w)*c.spitze*u,g(i+1)+Math.sin(w)*c.spitze*u);return{x:c.X+q[0]*c.sx,y:c.Y+q[1]*c.sy}}
+// FS56: Die Bilduhr des Kerns und uhr() können verschieden gehen. Darum merkt vor(), wann der Mann zuletzt gemalt wurde
+const GEMALT=new WeakMap();
+function klinge(K,t,u){const S=K.nun,c=K.c,i=c.links?15:13,d=F56?kl(S.da?t-(GEMALT.get(K)??t):S.t-K.vor.t,0,.04):kl(t-S.t,0,.04),g=j=>S.p[j]+kl(S.v[j]*d,-9,9),w=g(17),q=K.zuBoden(g(i)+Math.cos(w)*c.spitze*u,g(i+1)+Math.sin(w)*c.spitze*u);return{x:c.X+q[0]*c.sx,y:c.Y+q[1]*c.sy}}
 // ══════ Der Punkt im Feld, an dem sich die Klingen berühren ══════
-function punkt(e){const A=e.a,B=e.b,KA=N.kern.von(A),KB=N.kern.von(B),c=KB&&KB.c||KA&&KA.c;if(!c)return null;
+// FS56: Wer fällt, kriecht, zutritt oder gepackt ist, dessen Waffe führt das heutige Bild. Dann geht der andere an die Waffe, wie sie gemalt ist
+const STARR={fallen:1,crawl:1,rising:1,grabbed:1,reargrab:1,finishpush:1,piercing:1,bandage:1,mercy:1};
+const starr=a=>F56&&!!(a.down||a.fallTimer>0||a.kickTimer>0||a.grabbedBy||STARR[a.state]||M.weapon(a).id!=='fist'&&armKrank(a));
+function gemalt(a,u,e){const m=a._aK,h=a._handLocal,q=a._tipLocal;if(!m||!h||!q||M.weapon(a).id==='fist')return null;const x=h.x+(q.x-h.x)*u,y=h.y+(q.y-h.y)*u,K=N.kern.von(a),o=K&&K.c?[K.c.X-a.x,K.c.Y-a.y]:[0,0]/* Rückstoß und Schritt nur im Bild */,P={x:a.x+o[0]+m.a*x+m.c*y+m.e,y:a.y+o[1]+m.b*x+m.d*y+m.f},t=uhr(a);const V=e.G;if(!V||V.t!==t){const d=V&&V.a===a&&t-V.t<.05&&t>V.t;e.G={a,t,x:P.x,y:P.y,vx:d?kl(P.x-V.x,-8,8):0,vy:d?kl(P.y-V.y,-8,8):0}}return{x:e.G.x+e.G.vx,y:e.G.y+e.G.vy}}
+// Ist der Waffenarm gebrochen oder ab, malt ihn ebenfalls das heutige Bild
+const armKrank=a=>{const L=M.weapon(a).hand==='l'?['ls','lua','lfa','lh']:['rs','rua','rfa','rh'];return L.some(k=>{const p=a.g.body[k];return p&&(p.missing||p.fracture)})};
+// Wie weit fehlt ihm der Punkt? Schulter, Arm und so viel Waffe, wie er dort haben will. gibt [Schulter x, y, Rest]
+function fehlt(a,P,rolle,e){const K=N.kern.von(a),c=K&&K.c;if(!c)return null;const w=M.weapon(a),T=N.kern.spitze(w);let sx=c.X+9*c.sx,sy=c.Y-47*c.sy;if(K.nun.gut&&K.A){const q=K.zuBoden((K.l||0)+8,-49);sx=c.X+q[0]*c.sx;sy=c.Y+q[1]*c.sy}const m=T?(e.faust?massF(w.id,e.art):mass(w.id,rolle)):{hi:0},weit=24+m.hi*T,f=Math.hypot((P.x-sx)/c.sx,(P.y-sy)/c.sy)-weit;/* die andere Schulter sitzt weiter hinten: hinter der Waffenhand greift sie 9 dahinter, am Speer davor */const zwei=T&&(w.twoHand?9:STANGE[w.id]&&w.hand!=='l'&&!M.usableShield?.(a)?-12:0);if(!zwei)return[sx,sy,f];const h=Math.hypot((P.x-sx)/c.sx+17,(P.y-sy)/c.sy)-weit-(STANGE[w.id]?-12:9);return[sx,sy,Math.max(f,h)]}
+// FS56: Der Punkt liegt so, dass ihn beide erreichen, zuerst der Schläger
+function erreicht(e,P){const o={x:P.x,y:P.y};for(let i=0;i<4;i++){let gut=true;for(const[a,rolle]of[[e.b,'v'],[e.a,'a']]){if(starr(a))continue;const f=fehlt(a,o,rolle,e);if(!f||f[2]<=0)continue;gut=false;const c=N.kern.von(a).c,dx=o.x-f[0],dy=o.y-f[1],d=Math.hypot(dx/c.sx,dy/c.sy)||1,u=Math.min(f[2],22)/d;o.x-=dx*u;o.y-=dy*u}if(gut)break}return o}
+function punkt(e){if(!F56||e.wie==='kraft')return punkt0(e);const t=uhr(e.b),ms=zeit(e);if(e.Q&&e.Q.t===t&&e.Q.wie===e.wie&&e.Q.tat===e.tat)return e.Q.p;let p=punkt0(e);if(p&&ms>-140)p=erreicht(e,p);if(p)e.Q={t,wie:e.wie,tat:e.tat,p};return p}
+function punkt0(e){const A=e.a,B=e.b,KA=N.kern.von(A),KB=N.kern.von(B),c=KB&&KB.c||KA&&KA.c;if(!c)return null;
  // Schlagen beide zugleich aufeinander und blocken beide, gilt für beide derselbe Punkt (der des früheren Schlags), sonst jagte jede Klinge der anderen hinterher
- const g=AN.get(B),zugleich=!!(g&&g.block&&g.b===A&&gilt(g)&&g.ab==null&&zeit(g)<losVon(g)+100);if(zugleich&&g.nr<e.nr)return punkt(g);
+ if(F56&&!e.bind){const sB=!e.faust&&starr(B),q=sB?gemalt(B,.55,e):starr(A)?gemalt(A,e.faust?.4:.75,e):null;/* nur, wenn der andere überhaupt dorthin reicht */if(q){const o=sB?A:B,w=Math.hypot((q.x-o.x)/c.sx,(q.y-o.y)/c.sy+50);if(w<30+(N.kern.spitze(M.weapon(o))||4))return q}}
+ const g=AN.get(B),zugleich=!!(g&&g.block&&g.b===A&&gilt(g)&&g.ab==null&&zeit(g)<losVon(g)+100);if(zugleich&&g.nr<e.nr)return F56?punkt(g):punkt0(g);
  const ms=zeit(e),sx=Math.abs(c.sx),sy=c.sy,dx=A.x-B.x,dy=A.y-B.y,ab=Math.hypot(dx/sx,dy/sy*1.4)||1;
  const S=KB&&KB.nun,schlaegt=!!(S&&/-schlag$/.test(S.zug||'')&&S.schlag&&(!S.schlag.traf||B.swing>0));
  if(e.tat==null||e.wieder!==1){if(e.tat!=null)e.wieder=1;e.mitten=schlaegt&&!zugleich;if(e.mitten&&e.biegt===undefined)e.biegt=Math.abs(ms-seit(S.schlag))>120}
  // Blockt er mitten im eigenen Schlag, bricht er ihn kurz ab und wehrt damit (biegt). Trifft er selbst gerade, bleibt seine Klinge, wo sie ist, und die fremde endet dort
- if(e.mitten&&!e.biegt&&!zugleich&&S&&KB.c.spitze){if(ms<losVon(e)+5||!e.P){e.P=klinge(KB,uhr(B),.62)}return e.P}
- const F=FORM[e.form];let fd=F.fd,hy=F.hy;if(e.form==='dach')hy+=Math.min(16,Math.abs(dy)/sy*.42);/* steht einer deutlich weiter vorn, müssen trotzdem beide hinaufreichen */
+ if(e.mitten&&!e.biegt&&!zugleich&&S&&KB.c.spitze){const t=uhr(B);/* FS56: beide sehen im selben Bild denselben Punkt, auch wenn einer schon gemalt ist */if(!e.P||(F56?e.Pt!==t&&ms<8:ms<losVon(e)+5)){e.P=klinge(KB,t,.62);if(F56&&!starr(A)){let b=1e9;for(const u of[.62,.5,.75,.38,.88,.26]){const q=klinge(KB,t,u),f=fehlt(A,q,'a',e);if(!f)break;if(f[2]<=0){e.P=q;break}if(f[2]<b-3){b=f[2];e.P=q}}}e.Pt=t}return e.P}
+ const F=e.faust?FAUST[e.form]:FORM[e.form];let fd=F.fd,hy=F.hy;if(F56&&KB&&KB.nun.gut)hy+=kl(KB.nun.p[0]-11,0,14)*.8;/* FS56: kniet er, liegt die Berührung tiefer */if(e.form==='dach')hy+=Math.min(16,Math.abs(dy)/sy*.42);/* steht einer deutlich weiter vorn, müssen trotzdem beide hinaufreichen */
  if(e.wie==='kraft'){const u=bindZeit(e),g=sanft(ms/110),v=(e.sieger===B?1:-1)*sanft(u*1.1-.05),t=uhr(B);fd=zw(fd,ab*.5+9*v,g)+Math.sin(t*46)*.45*g;hy=zw(hy,-60,g)+Math.sin(t*31)*.5*g}
  else if(ms>0&&e.wie){const W=NACH[e.wie].weg;let i=0;while(i<W.length-2&&ms>W[i+1][0])i++;const u=sanft((ms-W[i][0])/(W[i+1][0]-W[i][0])),s=regler(e.l).s,q=e.wie==='fest'||i===0?e.q*zw(1.35,.75,s):1;fd+=zw(W[i][1],W[i+1][1],u)*q;hy+=zw(W[i][2],W[i+1][2],u)*(e.form==='dach'&&i===0?1.8:1)}
  // Stehen sie näher oder weiter, teilen sie sich den Weg
@@ -165,29 +194,56 @@ function bindZeit(e){const q=e.bind;if(!q)return 1;const u=uhr(e.b);if(e.b0==nul
 
 // ══════ Hand und Winkel, mit denen die Waffe genau durch p geht ══════ gerufen aus kern.js. So nah wie möglich an der gezeichneten Haltung, nie durch das eigene Gesicht, nie in den Sand
 // lo, hi, am = Anteil der Waffenlänge, an dem die Berührung liegen darf und am liebsten liegt · sup = Schulter der zweiten Hand, vorn = sie greift vor der Waffenhand
+// FS56: Fängt einer den Schlag mit den Händen ab, ragt der Rest der Waffe hinter dem Punkt nicht über seinen Kopf und Körper, sondern steht steil davor oder geht oben vorbei. oben = so hoch über dem Punkt endet er
+function quert(p,x,y,c,s,L,T,oben){let e=0;for(let i=1;i<=3;i++){const l=(L+(1-L)*i/3)*T,dx=x+c*l-p[0]-7,dy=y+s*l-(p[1]-oben);if(dx>0&&dy>0)e+=Math.min(dx,dy+3)**2*4}return e}
 function kreuz(p,root,H,w0,T,Z,sup,kopf){const{lo,hi,am,steif}=Z,w=Z.w==null?w0:w0+Math.atan2(Math.sin(Z.w-w0),Math.cos(Z.w-w0));const alt=Z.spur&&Z.spur.w;if(Z.H)H={x:Z.H[0],y:Z.H[1]};let b=null,W=1e9;const probe=(L,d)=>{if(L<lo||L>hi||Math.abs(d)>1.7)return;const c=Math.cos(w+d),s=Math.sin(w+d),x=p[0]-c*L*T,y=p[1]-s*L*T,r=Math.hypot(x-root.x,y-root.y),zu=r>26?r-26:r<8?8-r:0,q=Z.vorn?-12:9,z2=sup?Math.max(0,Math.hypot(x-q*c-sup.x,y-q*s-sup.y)-26.2):0;
   const kx=kopf[0]-x,ky=kopf[1]-y,v=kl(kx*c+ky*s,-4,T),ke=Math.max(0,11-Math.hypot(kx-c*v,ky-s*v)),bo=Math.max(0,y+s*T+2),vo=sup&&Z.vorn?Math.max(0,sup.x+5-x-12*c):0/* die führende Hand bleibt vor der Schulter, sonst ginge ihr Arm durch den Körper */;
-  const hi2=Math.max(0,root.x+1-x),e=((x-H.x)**2+(y-H.y)**2)*Z.hand+hi2*hi2*1.6+d*d*steif+zu*zu*160+z2*z2*90+vo*vo*9+ke*ke*14+bo*bo*30+(L-am)**2*420+Math.max(0,(1-L)*T*Math.abs(c)-9)**2*(Z.ueber||0)/* die Spitze ragt nicht ins Gesicht des anderen */+(alt==null?0:(1-Math.cos(w+d-alt))*900)/* nicht zwischen zwei Lösungen springen */+(Z.quer==null?0:Math.max(0,1-Math.abs(Math.sin(w+d-Z.quer))/.65)**2*2600)/* die Klingen kreuzen sich, statt aufeinander zu liegen */;if(e<W){W=e;b=[L,d,x,y]}};
+  const hi2=Math.max(0,root.x+1-x),e=((x-H.x)**2+(y-H.y)**2)*Z.hand+hi2*hi2*1.6+d*d*steif+zu*zu*160+z2*z2*90+vo*vo*9+ke*ke*14+bo*bo*30+(L-am)**2*420+Math.max(0,(1-L)*T*Math.abs(c)-9)**2*(Z.ueber||0)/* die Spitze ragt nicht ins Gesicht des anderen */+(alt==null?0:(1-Math.cos(w+d-alt))*(Z.vorbei==null?900:3200))/* nicht zwischen zwei Lösungen springen */+(Z.quer==null?0:Math.max(0,1-Math.abs(Math.sin(w+d-Z.quer))/.65)**2*2600)/* die Klingen kreuzen sich, statt aufeinander zu liegen */+(Z.vorbei==null?0:quert(p,x,y,c,s,L,T,Z.vorbei))/* FS56 */;if(e<W){W=e;b=[L,d,x,y]}};
  for(let i=0;i<=6;i++)for(let j=-8;j<=8;j++)probe(lo+(hi-lo)*i/6,j*.2);for(const f of[.4,.15,.05,.016]){const[l,d]=b;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)probe(l+i*.08*f,d+j*.2*f)}if(Z.spur)Z.spur.w=w+b[1];return[b[2],b[3],w+b[1]]}
 const mass=(id,rolle,kraft)=>kraft?{lo:.24,hi:.7,am:.42,steif:330,hand:.7}:rolle==='v'?STANGE[id]?{lo:.22,hi:.68,am:.42,steif:300,hand:.8}:EIGEN[id]?{lo:.28,hi:.8,am:.5,steif:300,hand:.8}:{lo:.3,hi:.86,am:.52,steif:300,hand:.8}:EIGEN[id]&&!STANGE[id]?{lo:.52,hi:.94,am:.76,steif:560,hand:.3}:STANGE[id]?{lo:.5,hi:.93,am:.78,steif:560,hand:.3}:{lo:.42,hi:.95,am:.82,steif:420,hand:.25,ueber:3};
 // Führt diese Bewegung gerade ihre Waffe an den Punkt? null oder das Ziel für kern.js
-function ereignis(z){const a=z.a,s=z.schlag,x=AN.get(a),v=DA.get(a);if(x&&x.block&&x.a===a&&gilt(x)&&(x.los!=null||x.wie==='kraft'||s&&Math.abs(seit(s)-zeit(x))<(x.tat==null?300:120)))return{e:x,rolle:'a'};if(v&&v.block&&v.b===a&&gilt(v))return{e:v,rolle:'v'};return null}
-const MEIN={'waffen-block':1,'waffen-kraft':1};
-function kreuzung(z,D){const q=z.fs30k!==undefined?z.fs30k:(z.fs30k=ereignis(z));if(!q||!N.kern.spitze(z.w))return null;const{e,rolle}=q,ms=zeit(e);const biegt=rolle==='v'&&!MEIN[D.id];if(biegt){if(!/-schlag$/.test(D.id))return null;punkt(e);if(!e.mitten||!e.biegt)return null}if(rolle==='a'&&!/-schlag$|^waffen-(prall|kraft)$/.test(D.id))return null;
+function ereignis(z,D){const a=z.a,s=z.schlag,x=AN.get(a),v=DA.get(a);const xa=x&&x.block&&x.a===a&&gilt(x)&&(x.los!=null||x.wie==='kraft'||s&&Math.abs(seit(s)-zeit(x))<(x.tat==null?300:120)),vb=v&&v.block&&v.b===a&&gilt(v);
+ // FS56: Wehrt er ab, während sein eigener voriger Schlag noch nachklingt, oder schlagen beide zugleich, gilt die Berührung, die näher am Augenblick liegt. Vorher gewann immer der eigene Schlag, und die abwehrende Klinge zielte auf gar nichts
+ if(F56&&xa&&vb&&x!==v&&v.ab==null&&(x.wie==='kraft'||x.los!=null)&&v.nr>x.nr)return{e:v,rolle:'v'};/* ein längst gelöstes Kräftemessen */
+ if(F56&&xa&&vb&&x!==v&&x.wie!=='kraft'&&x.los==null&&v.ab==null&&(D&&MEIN[D.id]||Math.abs(zeit(v))<=Math.abs(zeit(x))&&!(D&&D.id==='waffen-prall')))return{e:v,rolle:'v'};
+ if(xa)return{e:x,rolle:'a'};if(vb)return{e:v,rolle:'v'};return null}
+const MEIN={'waffen-block':1,'waffen-kraft':1,'faust-parade':1};
+// FS56: Gegen bloße Hände endet der Schlag am Stiel oder dicht vor dem Griff, nicht mit der Schneide auf dem Arm
+const massF=(id,art)=>Object.assign({steif:330,hand:.25,vorbei:26},art==='thrust'?{lo:.72,hi:.98,am:.93}/* der Stich geht nah an der Spitze zur Seite */:STANGE[id]?{lo:.25,hi:.95,am:.6}:EIGEN[id]?{lo:.15,hi:.9,am:.42}:{lo:.1,hi:.9,am:.26});
+// Seine Hand am Stiel. Schlägt er selbst gerade, behält die Schlaghand ihr Ziel, und die freie geht hin (hand2)
+function greift(z,D,e,ms){if(FSCHLAG.test(D.id))return null;/* auch kniend, taumelnd oder mitten im Tritt */const k=halt(e,ms,zw(75,105,regler(e.l).s)),P=k>0&&punkt(e),li=!z.arm.r&&z.arm.l;return P?{x:P.x,y:P.y,k,links:li,dick:0,tief:0,fs56:true}:null}
+const FSCHLAG=/^faust-(gerade|haken|tief|mitten)$/;
+function hand2(z,D){const e=F56&&DA.get(z.a);if(!e||!e.faust||!e.block||e.b!==z.a||!gilt(e)||!z.arm.l||!z.arm.r)return null;const eig=D.id==='faust-parade',schlag=FSCHLAG.test(D.id);if(!eig&&!schlag||eig&&!FAUST[e.form].zwei)return null;const ms=zeit(e),k=halt(e,ms,70)*(schlag&&ms>40?1-sanft((ms-40)/90):1),P=k>0&&punkt(e);if(!P)return null;
+ if(eig){/* die zweite Hand greift eine Handbreit näher an seiner Faust zu */const K=N.kern.von(e.a);if(K&&K.nun.gut&&K.c){const w=K.nun.p[17]+(K.N||0);return{x:P.x-Math.cos(w)*8*K.c.sx,y:P.y-Math.sin(w)*8*K.c.sy,k,links:true}}}
+ return{x:P.x,y:P.y,k,links:z.a.fsHand!=='l'}}
+// FS56: Er wehrt ab, während etwas anderes läuft. Im eigenen Schlag, der gleich auch trifft, haftet die Klinge nur einen Augenblick am Punkt, sonst (Knien, Taumeln, Ausweichen, weit ausgeholt) hebt er die Waffe in die Deckung
+function nebenbei(z,D,e,ms){const P=punkt(e);if(!P)return null;const s=z.schlag,schlag=/-schlag$/.test(D.id)&&!!s,haften=schlag&&Math.abs(ms-seit(s))<=120,k=haften?(ms<0?sanft(1-(-ms-6)/64):1-sanft((ms-20)/70))*ablauf(e,ms):halt(e,ms,zw(75,110,regler(e.l).s));if(!(k>0))return null;
+ const f=Math.cos((z.a.a||0)-(N.kern.von(z.a).wende||0))>=0?1:-1,q=!e.sn||e.sn.f!==f||ms<-60?(e.sn={f,w:null}):e.sn,O=N.kern.von(e.a),quer=O&&O.c&&O.nun.gut&&O.c.facing!==f?Math.PI-O.nun.p[17]:null,F=FORM[e.form].p,sinkt=kl((N.kern.von(z.a).nun.p[0]||0)-9,0,14);
+ return Object.assign({x:P.x,y:P.y,k,spur:q,quer,links:links(z),kreuz:true,dick:0,tief:0,zweiH:z.w.twoHand&&z.arm.l&&z.arm.r||beide(z),vorn:beide(z)},haften?{}:{H:F.m,w:F.w},mass(z.w.id,haften?'a':'v'),haften?{lo:.3,am:.62}:{lo:.24})}
+// FS56: Diese Lagen sperren den Bewegungskern (Sturmangriff, Sandwurf, Waffe abwischen). Für den Augenblick der Berührung gehört ihm die Figur trotzdem. Gerufen aus kern.js
+const LAGE={charge:1,execute:1,sandKick:1,wipeTimer:1,postKickPose:1,dodgeTimer:1,jumpTimer:1,stagger:1};
+function trotzdem(z,q,sperre){if(!F56||!LAGE[sperre])return false;const a=z.a,x=AN.get(a),v=DA.get(a),s=z.schlag;if(x&&x.block&&x.a===a&&x.ab==null&&gilt(x)){const ms=zeit(x);if(ms>-190&&ms<(x.tat==null?35:480)&&s&&Math.abs(seit(s)-ms)<(x.tat==null?300:120)&&/-schlag$|^waffen-(prall|kraft)$/.test(q.id))return true}
+ if(v&&v.block&&v.b===a&&v.ab==null&&gilt(v)){const ms=zeit(v);if(ms>-150&&ms<(v.tat==null?35:480)&&(MEIN[q.id]||s&&/-schlag$/.test(q.id)&&imSchlag(z,v)))return true}return false}
+// FS56: Zeigt die Klinge beim Umdrehen nach unten (oder zurück) nach vorn, schwingt sie zum Betrachter hin durch und wird im Bild kurz. Berührt sie die andere, ist sie so lang wie immer. w = gemalter Winkel, k = wie sehr sie am Punkt liegt
+function kurz(B,w,k){if(!F56||B.nun.zug!=='waffen-block'||!B.c.spitze)return 1;const e=DA.get(B.a);if(!e||!e.block||e.faust||!(FORM[e.form].p.w>0))return 1;const c=Math.cos(w+(B.N||0)),u=sanft((c-.72)/.24)*(1-sanft((k-.8)/.18));return 1-(STANGE[M.weapon(B.a).id]?.45:.7)*u}
+function kreuzung(z,D){const q=z.fs30k!==undefined?z.fs30k:(z.fs30k=ereignis(z,D));if(!q||!N.kern.spitze(z.w)&&!(q.e.faust&&q.rolle==='v'))return null;const{e,rolle}=q,ms=zeit(e);if(e.faust&&rolle==='v')return greift(z,D,e,ms);if(F56&&rolle==='v'&&!MEIN[D.id])return nebenbei(z,D,e,ms);const biegt=rolle==='v'&&!MEIN[D.id];if(biegt){if(!/-schlag$/.test(D.id))return null;punkt(e);if(!e.mitten||!e.biegt)return null}if(rolle==='a'&&!/-schlag$|^waffen-(prall|kraft)$/.test(D.id)&&!(F56&&D.id==='waffen-weichen'))return null;
   const s=z.schlag,k=rolle==='a'&&ms<0&&s&&!s.traf?sanft(1-(s.bis-.012)/Math.min(D.zielt||.13,s.gesamt*.5))*ablauf(e,ms):halt(e,ms,rolle==='v'?zw(75,110,regler(e.l).s):110);if(!(k>0))return null;const P=punkt(e);if(!P)return null;
  if(rolle==='a'&&D.ende&&D.ende(z))return{x:P.x,y:P.y,k,links:links(z),ende:D.ende(z),stich:true,gl:beide(z),dick:0,tief:0};/* Schaftstoß: das hintere Ende zielt wie sonst (FS25), nur auf diesen Punkt */
  // Spur: Winkel der Waffe im vorigen Bild, gilt nur, solange er in dieselbe Richtung schaut
- const f=Math.cos((z.a.a||0)-(N.kern.von(z.a).wende||0))>=0?1:-1,n='s'+rolle;if(!e[n]||e[n].f!==f||ms<-25)e[n]={f,w:null};const O=N.kern.von(rolle==='a'?e.b:e.a),quer=rolle==='a'&&O&&O.c&&O.nun.gut&&O.c.facing!==f&&e.wie!=='kraft'?Math.PI-O.nun.p[17]:null;
+ const f=Math.cos((z.a.a||0)-(N.kern.von(z.a).wende||0))>=0?1:-1,n='s'+rolle;if(!e[n]||e[n].f!==f||ms<(e.faust?-70:-25))e[n]={f,w:null};const O=N.kern.von(rolle==='a'?e.b:e.a),quer=rolle==='a'&&O&&O.c&&O.nun.gut&&O.c.facing!==f&&e.wie!=='kraft'&&!e.faust?Math.PI-O.nun.p[17]:null;
  const zwei=z.w.twoHand&&z.arm.l&&z.arm.r||beide(z);
- return Object.assign({x:P.x,y:P.y,k,spur:e[n],quer,links:links(z),kreuz:true,dick:0,tief:0,zweiH:zwei,vorn:beide(z)},biegt?{H:FORM[e.form].p.m,w:FORM[e.form].p.w}:{},mass(z.w.id,rolle,e.wie==='kraft'))}
+ return Object.assign({x:P.x,y:P.y,k,spur:e[n],quer,links:links(z),kreuz:true,dick:0,tief:0,zweiH:zwei,vorn:beide(z)},biegt?{H:FORM[e.form].p.m,w:FORM[e.form].p.w}:{},e.faust?Object.assign(massF(z.w.id,e.art),{vorbei:Math.max(6,88+FAUST[e.form].hy)}):mass(z.w.id,rolle,e.wie==='kraft'))}
 // Der heutige Zeichner von block-contact.js bekommt denselben Punkt: Waffen ohne neue Schläge (FS21, FS22, FS26) enden dann auch dort, die Funken fliegen dort
-function melde(e,P){const p=M.blockContact.planVon&&M.blockContact.planVon(e.b);if(p&&p.att===e.a.id&&P){p.G={x:P.x,y:P.y};if(!p.K&&e.wie!=='kraft')p.S=p.S||null}if(e.bind&&P&&e.los==null){const B=e.bind,k=kl(B.t/B.dur,0,1),d=(B.winner===e.a.id?Math.sign(e.b.x-e.a.x):Math.sign(e.a.x-e.b.x))||1;B.X={x:P.x-d*k*k*(3-2*k)*6.3,y:P.y};B.Xnow={x:P.x,y:P.y}}}
+function melde(e,P){const p=M.blockContact.planVon&&M.blockContact.planVon(e.b);if(p&&p.att===e.a.id&&P){p.G={x:P.x,y:P.y};if(!p.K&&e.wie!=='kraft')p.S=F56&&!p.shield?{x:P.x,y:P.y}:p.S||null/* FS56: die Funken fliegen dort, wo sich die Waffen im Bild berühren */}if(e.bind&&P&&e.los==null){const B=e.bind,k=kl(B.t/B.dur,0,1),d=(B.winner===e.a.id?Math.sign(e.b.x-e.a.x):Math.sign(e.a.x-e.b.x))||1;B.X={x:P.x-d*k*k*(3-2*k)*6.3,y:P.y};B.Xnow={x:P.x,y:P.y}}}
 
 // ══════ Was gilt für diesen Augenblick? ══════ gerufen aus kern.js, bevor die Bewegungen gefragt werden
-function vor(z){z.fs30k=undefined;z.fs30=null;const a=z.a;for(const e of[DA.get(a),AN.get(a)])if(e&&e.block&&gilt(e)){if(e.bind&&e.los==null&&(M.blockContact.bindVon(e.b)!==e.bind))e.los=uhr(e.b);if(e.tat==null||zeit(e)<300||e.wie==='kraft'&&e.los==null)melde(e,punkt(e))}}
+function vor(z){z.fs30k=undefined;z.fs30=null;const a=z.a;if(F56){const K=N.kern.von(a);if(K)GEMALT.set(K,uhr(a))}for(const e of[DA.get(a),AN.get(a)])if(e&&e.block&&gilt(e)){if(e.bind&&e.los==null&&(M.blockContact.bindVon(e.b)!==e.bind))e.los=uhr(e.b);if(e.tat==null||zeit(e)<300||e.wie==='kraft'&&e.los==null)melde(e,punkt(e))}}
 const imSchlag=(z,e)=>{const s=z.schlag;return!!s&&!(e.bind)&&(!s.traf||s.tT>(e.uhr==null?-9:e.uhr+e.bis)+.02||z.a.swing>0&&s.nach<.3)};
 const fuehrt=z=>z.w.id!=='fist'&&!z.w.ammo&&!z.a.surrendered&&N.kern.spitze(z.w)>0;
 const zweiG=z=>!!z.w.twoHand;
+zug('faust-parade',{rang:26.5,weich:.045,lauf:true,ellbogen:true,ziel:false,ausdruck:false,trotz:['stagger','dodgeTimer','jumpTimer'],
+ gilt:z=>{const e=F56&&DA.get(z.a);if(!e||!e.faust||!e.block||e.b!==z.a||!gilt(e)||!faust(z.a)||z.a.surrendered||!z.arm.r&&!z.arm.l)return false;const ms=zeit(e),s=z.schlag;/* trifft er selbst gleich, schlägt er weiter, und die freie Hand wehrt ab (hand2) */if(s&&Math.abs(seit(s)-ms)<=(z.arm.l&&z.arm.r?130:60)||s&&!s.traf&&ms>120)return false;if(bricht(e,ms)&&uhr(e.b)-e.ab>.05)return false;const L=e.LV||(e.LV=listeF(e,ohneW(Object.assign({s:0,um:0},N.faust.deckung(e.l)))));return ms>=L[L.length-1][0]||ms<L[0][0]?false:{key:'f'+e.nr}},
+ haltung:z=>{const e=DA.get(z.a),p=kurve(e.LV,zeit(e));p.t=Math.min(p.t,18);p.l=weich(p.l,-5.5,-11);p.n=weich(p.n,-.08,-.14);return N.faust.fussfrei?N.faust.fussfrei(p,z.abstand):p}});
 zug('waffen-block',{rang:26,weich:.05,lauf:true,ellbogen:true,griff:zweiG,ziel:false,ausdruck:false,trotz:['stagger','dodgeTimer','jumpTimer'],
  gilt:z=>{const e=DA.get(z.a);if(!e||!e.block||e.b!==z.a||e.wie==='kraft'||!gilt(e)||!fuehrt(z)||imSchlag(z,e))return false;const ms=zeit(e);if(bricht(e,ms)&&uhr(e.b)-e.ab>.05)return false;const L=e.LV||(e.LV=listeV(e,wache(z),beide(z)));if(ms>=L[L.length-1][0]||ms<L[0][0])return false;return{key:'p'+e.nr,links:links(z)}},
  haltung:z=>{const e=DA.get(z.a),p=kurve(e.LV,zeit(e));return fertig(z,p,zeit(e)<0?.5:1)}});
@@ -223,10 +279,11 @@ function ziel(v,a,s,g){const e=AN.get(a);if(!e||e.b!==v||!gilt(e))return g;if(!e
 // Sagt ebenen.js, dass die Klinge auf dem Waffenarm des anderen liegt
 function teil(a,s){const e=AN.get(a);return e&&e.block&&e.b.id===s.wen&&gilt(e)&&e.ab==null&&e.wie!=='durch'?(M.weapon(e.b).hand==='l'?'lfa':'rfa'):null}
 // Gehören die Arme gerade dieser Datei oder dem eigenen Schlag, nicht block-contact.js?
-function eigen(z,D){if(MEIN[D.id]||D.id==='waffen-weichen')return true;const q=z.fs30k!==undefined?z.fs30k:(z.fs30k=ereignis(z));if(!q)return false;return q.rolle==='a'||/-schlag$/.test(D.id)||D.id==='waffen-prall'}
+const q0=(z,D)=>{const q=z.fs30k!==undefined?z.fs30k:(z.fs30k=ereignis(z,D));return!!q&&!(q.e.faust&&FSCHLAG.test(D.id))&&q.rolle==='v'&&q.e.ab==null&&zeit(q.e)>-115&&zeit(q.e)<420};
+function eigen(z,D){if(MEIN[D.id]||D.id==='waffen-weichen')return true;if(F56&&q0(z,D))return true;const q=z.fs30k!==undefined?z.fs30k:(z.fs30k=ereignis(z,D));if(!q)return false;return q.rolle==='a'||/-schlag$/.test(D.id)||D.id==='waffen-prall'}
 // Ein stehengebliebener Stoß am Boden (a.finisher, siehe kern.js) sperrt Klinge an Klinge nicht
 const offen=a=>{for(const e of[DA.get(a),AN.get(a)])if(e&&gilt(e)&&(e.block?e.ab==null&&(e.wie==='kraft'||zeit(e)<420):e.b===a&&zeit(e)<420))return true;return false};
 // Führt er gerade die Waffe in die Bahn? Dann gibt die Antwort auf den vorigen Treffer (treffer.js) den Körper frei
-const deckt=z=>{const e=DA.get(z.a);if(!e||!e.block||e.b!==z.a||!gilt(e)||e.ab!=null)return false;const ms=zeit(e);return ms>-110&&ms<260&&!imSchlag(z,e)&&fuehrt(z)};
-N.parade={offen,deckt,FORM,NACH,WEG,LOESEN,vor,mitten,ziel,teil,eigen,kreuz,kreuzung,punkt,wende,listeV,listeA,listeW,beginn,vorbei,zeit,von:a=>DA.get(a)||null,schlaeger:a=>AN.get(a)||null,vergiss:a=>{DA.delete(a);AN.delete(a)},form:null,wie:null,weg:null,immer:false};
+const deckt=z=>{const e=DA.get(z.a);if(!e||!e.block||e.b!==z.a||!gilt(e)||e.ab!=null)return false;const ms=zeit(e);return ms>-110&&ms<260&&!imSchlag(z,e)&&(fuehrt(z)||e.faust)};
+N.parade={an56:F56,fehlt,FAUST,listeF,hand2,trotzdem,kurz,offen,deckt,FORM,NACH,WEG,LOESEN,vor,mitten,ziel,teil,eigen,kreuz,kreuzung,punkt,wende,listeV,listeA,listeW,beginn,vorbei,zeit,von:a=>DA.get(a)||null,schlaeger:a=>AN.get(a)||null,vergiss:a=>{DA.delete(a);AN.delete(a)},form:null,wie:null,weg:null,immer:false};
 })();
