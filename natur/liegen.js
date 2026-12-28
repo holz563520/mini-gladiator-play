@@ -6,6 +6,7 @@
 //  · Wer ein Bein verloren hat und wirklich kriecht (state 'crawl'), liegt auf dem Bauch, die Hände greifen abwechselnd vor und bleiben am Boden, bis der Körper nachgekommen ist. Schlägt er zu, gelten die bisherigen Arme.
 //  · Aufstehen (sturz-fx.js, später FS14) beginnt genau in der gemalten Haltung: N.liegen.von(a).
 // Übereinander: Wer später fällt, liegt als Ganzes obenauf (ueber, gerufen aus ebenen.js). Schatten, Waffen und Schilde aller Liegenden kommen vorher auf den Boden, auch bei den fertigen Zwischenbildern in arena.js.
+// FS49 (aus mit ?fs49=0): Wer von hinten gesehen auf dem Rücken liegt, zeigt Brust und Gesicht (umgedreht, wende, gerufen aus arena.js) · der Ring der Mannschaft liegt unter dem Körper · wer auf anderen liegt, liegt höher, Rumpf, Kopf, Beine und Hände je so hoch wie das, was darunter liegt (hebe).
 // Vom Kampf vorgegeben und unverändert: wo, wann, wie lange, nach welcher Seite (a.fallSide). Kein Kampfzufall, kein Spielstand, nichts am Kämpfer. Wirft etwas einen Fehler, malt wieder, was vorher malte.
 (()=>{
 const M=window.MG,F0=M&&M.fallFx,N=M&&M.natur,Q=N&&N.schwerkraft;if(!Q||N.liegen||!Q.bild)return;
@@ -41,15 +42,16 @@ const zehe=(q,streck,steht,t)=>zw(-Math.atan2(q.f[0]-q.k[0],q.f[1]-q.k[1])+strec
 const reicht=(x,y,sx)=>{const a=x-sx,b=y+49,d=Math.hypot(a,b);return d>ARM?[sx+a/d*ARM,-49+b/d*ARM]:[x,y]};
 
 // ══════ Eine Haltung ausrechnen ══════ o = {s Seite, lie Neigung, krumm 0 bis 1, atem −1 bis 1, tief Atemstärke, weg Weg in Kopfrichtung, wunde [x, y] oder null, halt 0 bis 1, zug −1 bis 1: Arm vor / nachziehen}
-function stellung(P,o){const s=P.s,K=o.krumm||0,atem=(o.atem||0)*(o.tief||.4),t0=s*((o.lie||LIEGT)+P.dt),H=liegeHuefte(s*(o.lie||LIEGT)).slice();H[0]+=s*(o.weg||0);
- const t=t0-s*(.11*K+.008*atem),X=lage(H[0],H[1],t),X0=lage(H[0],H[1],t0),l=P.l+(s>0?3.5:2.5)*K+atem*.7,k=[P.k[0]+2.5*K+atem*.2,P.k[1]+2*K];
+function stellung(P,o){const s=P.s,K=o.krumm||0,atem=(o.atem||0)*(o.tief||.4),t0=s*((o.lie||LIEGT)+P.dt),H=liegeHuefte(s*(o.lie||LIEGT)).slice();H[0]+=s*(o.weg||0);const X0=lage(H[0],H[1],t0),h=o.hoch||null;if(h)H[1]-=h.h;/* FS49 */
+ const t=t0-s*(.11*K+.008*atem+(h?Math.asin(kl((h.b-h.h)/20,-.5,.5)):0)),X=lage(H[0],H[1],t),l=P.l+(s>0?3.5:2.5)*K+atem*.7,k=[P.k[0]+2.5*K+atem*.2,P.k[1]+2*K];
  // Füße bleiben beim Atmen am Boden liegen: im Feld gerechnet, nicht am Körper
- const fest=p=>rein(X,...raus(X0,p[0],p[1])),b=[['r',P.r,P.R,0],['f',P.f,P.F,1]].map(([n,a,z,i])=>{const q=knie(HUEFT[n],fest(zp(a,z,K))),st=(P.steht||'').includes(n)?1:s<0&&!P.flach?sanft(K*1.6):0;q.w=zehe(q,P.zeh[i],st,t);return q});
- let m=P.m.slice(),h=P.o.slice();if(s>0&&K){m=zp(m,[15+l,-36],K*(o.wunde?0:.8))}
- if(o.zug){const u=Math.max(0,o.zug);m=zp(m,[17,-73],u);h=zp(h,[-6,-70],Math.max(0,-o.zug))}
+ const fest=(p,u)=>{const q=raus(X0,p[0],p[1]);return rein(X,q[0],q[1]-u)},b=[['r',P.r,P.R,0],['f',P.f,P.F,1]].map(([n,a,z,i])=>{const q=knie(HUEFT[n],fest(zp(a,z,K),h?h[n]:0)),st=(P.steht||'').includes(n)?1:s<0&&!P.flach?sanft(K*1.6):0;q.w=zehe(q,P.zeh[i],st,t);return q});
+ let m=P.m.slice(),hh=P.o.slice();if(s>0&&K){m=zp(m,[15+l,-36],K*(o.wunde?0:.8))}
+ if(o.zug){const u=Math.max(0,o.zug);m=zp(m,[17,-73],u);hh=zp(hh,[-6,-70],Math.max(0,-o.zug))}
+ if(h){/* FS49: der Kopf sinkt oder hebt sich mit dem, worauf er liegt, eine Hand neben dem Körper hängt herab */const c=Math.cos(t),n=Math.sin(t),ab=(p,u)=>{const v=(h.h+(h.b-h.h)*kl((-30-p[1])/20,0,1.4)-u)*sanft((Math.max(Math.abs(p[0]-l)-9,-26-p[1],p[1]+60)+4)/9);return[p[0]+n*v,p[1]+c*v]},d=kl(h.h+(h.b-h.h)*1.7-h.k,-3,3);k[0]+=n*d;k[1]+=c*d;m=ab(m,h.m);hh=ab(hh,h.o)}
  if(o.wunde&&o.halt){const w=o.wunde;m=zp(m,[w[0]+l*kl((-w[1]-30)/20,0,1),w[1]],o.halt*(1-Math.abs(o.zug||0)))}
  /* FS38 (angst.js): Kopf heben und umsehen, den Arm um Gnade nach oben strecken */if(o.kopf){k[0]+=(s<0?4.5:-3.5)*o.kopf;k[1]+=(s<0?2:-1)*o.kopf+(o.dreh||0)*1.2}if(o.fleh){const z=o.zitt||[0,0];m=zp(m,s<0?[l+33+z[0],-56+z[1]]:[l-3+z[0],-74+z[1]],o.fleh)}
- return{s,t,X,l,k,r:b[0],f:b[1],m:reicht(m[0]+(o.wunde&&o.halt?0:l),m[1],l+9),o:reicht(h[0]+l,h[1],l-9),H,flach:!!P.flach}}
+ return{s,t,X,l,k,r:b[0],f:b[1],m:reicht(m[0]+(o.wunde&&o.halt?0:l),m[1],l+9),o:reicht(hh[0]+l,hh[1],l-9),H,flach:!!P.flach}}
 
 // ══════ Welche Wunde? ══════ nur was die vordere Hand erreicht
 const ORT={head:[4,-61],neck:[2,-56],chest:[4,-44],belly:[4,-34],ls:[-5,-49],lua:[-6,-44],lt:[2,-24],rt:[11,-25]};
@@ -74,6 +76,38 @@ function lebt(a,R,time,liegt){const dt=kl(time-R.time,0,.15);R.time=time;const g
   if(R.tut==='krumm')R.krumm=sanft(u/.28)*(1-sanft((u-.55)/.4))*(.65+.35*R.z(40+R.zyk))*(1+.05*Math.sin(uhr*11)*(u<.6?1:0));
   else if(R.tut==='kriech'){if(R.s>0){R.zug=sanft(u/.3)*(1-sanft((u-.4)/.5));R.teil=6*sanft((u-.36)/.42)}else{R.krumm=.55*sanft(u/.3)*(1-sanft((u-.42)/.4));R.teil=4.5*sanft((u-.42)/.36)}}}
  o.krumm=R.krumm;o.zug=R.zug;o.weg=R.weg+(R.teil||0);if(N.angst&&a.down)N.angst.lage(a,R,o,time,dt);/* FS38: totstellen, um Gnade flehen */return o}
+
+// ══════ FS49: Auf anderen liegen ══════ Höhe über dem Sand im Maß der Figur: h Hüfte, b Brust, k Kopf, r und f Füße, m und o Hände
+const NEU49=!window.FS49AUS,HT=['h','b','k','r','f','m','o'],DICK=[[10,17],[9,14],[5.5,12],[4,10]]/* Höhe und halbe Breite (mit dem halben Körper darüber): Rumpf, Kopf, Oberschenkel, Unterschenkel */,HOECHST=30;
+const mass=a=>{const sy=(a.g.height||180)/180*1.14;return[sy*kl(.85+(a.g.weight||80)/420,.98,1.18)*(a.g.statureWide||1)*(Math.cos(a.a||0)>=0?1:-1),sy]};
+// Wo liegt er im Feld? Ohne Atmen und Krümmen, damit der Obere ruhig bleibt. Strecken [x, y, Höhe, x, y, Höhe, Art]
+function lager(a,R){const h=R.hoch,k=[a.x,a.y,a.a,R.weg+(R.teil||0),R.P.dt,h?HT.map(n=>h[n].toFixed(1)):''].join();if(R.lk===k)return R.lager;R.lk=k;const V=stellung(R.P,{s:R.s,lie:a.agony?.lie||LIEGT,weg:R.weg+(R.teil||0)}),[sx,sy]=mass(a),p=(x,y)=>{const q=raus(V.X,x,y);return[a.x+q[0]*sx,a.y+q[1]*sy]},H=h||{h:0,b:0,k:0,r:0,f:0,m:0,o:0},b=a.g.body,h0=p(0,-28),b0=p(V.l,-50),L=[],S=(u,v,i,j,n)=>L.push([u[0],u[1],i,v[0],v[1],j,n]);
+ S(h0,b0,H.h,H.b,0);if(!b.head.missing)S(b0,p(V.l+1,-66),H.b,H.k,1);for(const[n,q]of[['r','r'],['f','l']]){if(b[q+'t'].missing)continue;const B=V[n],c=p(...B.k),m=(H.h+H[n])/2;S(p(...HUEFT[n]),c,H.h,m,2);if(!b[q+'sh'].missing)S(c,p(...B.f),m,H[n],3)}
+ R.punkte={h:h0,b:b0,c:p(V.l*.5,-39),k:p(V.l+1,-66),r:p(...V.r.f),f:p(...V.f.f),R:p(...V.r.k),F:p(...V.f.k),m:p(...V.m),o:p(...V.o)};R.wo49=[a.x,a.y];return R.lager=L}
+// Wie hoch muss a liegen? Nur was früher gefallen ist und noch liegt, trägt ihn. null = Sand
+function ziel(a,R){const b=M.s.battle;if(!b||!NR.has(a))return null;const nr=NR.get(a);let U=null;for(const x of b.actors){if(x===a||Math.abs(x.x-a.x)>170||Math.abs(x.y-a.y)>60||!(x.down||x.g&&x.g.dead)||!(NR.get(x)<nr)||fremd(x))continue;const q=VON.get(x);if(!q||!q.lager||q.kriecht||q.sack||Math.abs(q.wo49[0]-x.x)+Math.abs(q.wo49[1]-x.y)>.5)continue;(U||(U=[])).push(q.lager)}
+ if(!U)return null;lager(a,R);const sy=mass(a)[1],P=R.punkte,auf=p=>{let m=0;for(const L of U)for(const s of L){const dx=s[3]-s[0],dy=(s[4]-s[1])*1.5,px=p[0]-s[0],py=(p[1]-s[1])*1.5,u=kl((px*dx+py*dy)/(dx*dx+dy*dy||1),0,1),d=Math.hypot(px-u*dx,py-u*dy)/sy,[D,W]=DICK[s[6]];if(d<W)m=Math.max(m,s[2]+(s[5]-s[2])*u+D*Math.sqrt(1-d*d/W/W))}return Math.min(HOECHST,m)};
+ const Z={};for(const n of HT)Z[n]=auf(P[n]);/* Der Rumpf ist steif: liegt er nur in der Mitte auf, hebt das beide Enden */const c=auf(P.c)-(Z.h+Z.b)/2-1.5;if(c>0){Z.h+=c;Z.b+=c}if(Z.h-Z.b>8)Z.b=Z.h-8;if(Z.b-Z.h>8)Z.h=Z.b-8;for(const[n,K]of[['r','R'],['f','F']])Z[n]=Math.min(HOECHST,Math.max(Z[n],2*auf(P[K])-Z.h));return HT.some(n=>Z[n]>.4)?Z:null}
+// Sinkt oder steigt weich dorthin. sofort: schon beim ersten Bild lag er da
+function hebe(a,R,dt,sofort){if(!NEU49)return null;const Z=ziel(a,R);if(!Z&&!R.hoch){R.hebt=false;lager(a,R);return null}const h=R.hoch||(R.hoch={h:0,b:0,k:0,r:0,f:0,m:0,o:0}),u=sofort?1:1-Math.exp(-dt*9);let rest=0;for(const n of HT){const z=Z?Z[n]:0,d=z-h[n];if(Math.abs(d)<.15)h[n]=z;else{h[n]+=d*u;rest=Math.max(rest,Math.abs(z-h[n]))}}R.hebt=rest>0;if(!rest&&!Z)R.hoch=null;lager(a,R);return R.hoch}
+// Liegt das fertige Zwischenbild noch richtig? Ab und zu nachsehen, ob der darunter noch da ist
+function rutscht(a,R){if(!NEU49)return false;if(R.hebt)return true;if((R.nach=(R.nach||0)+1)%12)return false;const Z=ziel(a,R),h=R.hoch;return R.hebt=!!(Z||h)&&HT.some(n=>Math.abs((Z?Z[n]:0)-(h?h[n]:0))>.3)}
+const kenn=a=>{const h=VON.get(a)?.hoch;return h?'|h'+HT.map(n=>h[n].toFixed(1)).join():''};
+
+// ══════ FS49: Von hinten auf den Rücken ══════ Ab WEND Neigung nach hinten sieht man ihn von vorn. Dazwischen dreht er sich in DREH Sekunden um die Längsachse, im Bild wird er kurz schmal
+const WEND=[.42,.34],DREH=.2,NEIG=new WeakMap(),UM=new WeakMap();
+function umgedreht(a,time){if(!NEU49||aus.fehler)return false;a=a._ich||a;/* FS55: Weggeschleifte malt arena.js als Kopie */const n=NEIG.get(a);let u=UM.get(a);if(!n&&!u)return false;const da=!!n&&Math.abs(time-n.zeit)<.5,liegt=a.down||a.g.dead||a.fallTimer>0||a.state==='fallen'||a.state==='rising';if(!u)UM.set(a,u={um:false,seit:-9});const soll=liegt&&(da||a.down||a.g.dead)&&!!n&&n.t<-WEND[u.um?1:0];if(soll!==u.um){u.um=soll;u.seit=da&&!n.erst?time:-9}
+ const q=(time-u.seit)/DREH;u.q=q>=0&&q<1?q:1;return u.q<.5?!u.um:u.um}
+const wende=a=>{const u=NEU49&&Math.sin(a.a||0)<-.42?UM.get(a._ich||a):null;return!u||!(u.q<1)?1:.58+.42*Math.abs(Math.cos(Math.PI*u.q))};
+// Die gemalte Neigung, gleich wer die Haltung gerechnet hat
+function neigung(a,P){const c=P.ctx,B=c.istEbenen&&c.basis,m=B&&c.st;if(!m)return;a=a._ich||a;const n=NEIG.get(a),t=Math.atan2(-m[2]/B[0]*P.facing,m[3]/B[3]);if(n){n.erst=false;n.t=t;n.zeit=P.time}else NEIG.set(a,{t,zeit:P.time,erst:true})}
+
+// ══════ FS49: Der Ring der Mannschaft unter dem Körper ══════ battle-hud.js malt ihn um die Füße; je flacher er liegt, desto weiter rückt er unter den Körper und wird länglich
+function ring(a){const R=VON.get(a),b=R&&R.bild;if(!b||b.ty==null||b.t==null||a.g.dead||fremd(a)||!(a.fallTimer>0||a.down||a.state==='crawl'||a.state==='fallen'||a.state==='rising'))return null;const u=sanft((Math.min(Math.abs(b.t),1.35)-.65)/.65);if(!(u>0))return null;const[sx,sy]=mass(a),C=Math.cos(b.t),S=Math.sin(b.t),h=R.hoch,p=y=>[(b.tx-S*y)*sx,(b.ty+C*y+(h?h.h+(h.b-h.h)*kl((-30-y)/20,0,1.4):0))*sy],c=p(-34),o=p(-60),f=p(-6);
+ return{x:c[0]*u,y:zw(5,c[1]+3,u),rx:zw(21,45*sy,u),ry:zw(9,15.5*sy,u),w:Math.atan((o[1]-f[1])/(o[0]-f[0]||1))*u*u}}
+// Die Ellipse wird je Zeichenfläche nur einmal umgehängt und bleibt: jedes Bild anhängen und löschen machte alle Zeichenbefehle der Fläche langsamer
+{const u0=M.battleUnderlay,DRAN=new WeakSet();let L=null;const haenge=g=>{DRAN.add(g);const e0=g.ellipse;g.ellipse=function(x,y,rx,ry,w,a,b,c){const q=L&&rx===21&&ry===9&&L.find(q=>q.a.x===x&&q.a.y+5===y);if(q)e0.call(this,x+q.r.x,y-5+q.r.y,q.r.rx,q.r.ry,q.r.w,a,b,c);else e0.call(this,x,y,rx,ry,w,a,b,!!c)}};
+ if(NEU49&&u0)M.battleUnderlay=function(g,b){L=null;if(b&&!aus.fehler)try{for(const a of b.actors){if(!a.g)continue;const r=ring(a);if(r)(L||(L=[])).push({a,r})}if(L&&!DRAN.has(g))haenge(g)}catch(e){ab(e);L=null}try{return u0.apply(this,arguments)}finally{L=null}}}
 
 // ══════ Anschluss an arena.js: ein Paket wie in sturz-fx.js ══════ g = Anteil dieser Haltung, H = was vorher malte (oder null)
 function paket(a,R,V,g,H,extra){const Y=H?Object.create(H):{T:V.X,S:false,C:false,sh:1,hold:false},hw=H?H.w||0:0,mix=(name,ziel)=>x=>{const v=H?H[name](zw(x,ziel,hw)):x;return zw(v,ziel,g)},b=a.g.body;let T=V.t,kipp=null;
@@ -100,38 +134,41 @@ function kriecher(a,R,time){const dt=kl(time-R.time,0,.15);R.time=time;const sc=
 // ══════ Welcher Fall? ══════
 const aus={fehler:null},rufe=F0.pose,ab=e=>{aus.fehler=e;console.error('FS13 abgeschaltet:',e)};
 const fremd=a=>a.fallFxOff||a.rex||a.hahn||a.lion||a.draggedBy||a.grabbedBy||a.splitPiece||a.g.bisected||a.neckFinishTimer>0||a.rearFinish||a.lift||a.lieWarp;
+// Was er tut, und wie hoch er dabei liegt
+function mit(a,R,time,liegt){const vor=R.time,erst=R.erst49===undefined;R.erst49=0;const o=lebt(a,R,time,liegt);o.hoch=hebe(a,R,kl(time-vor,0,.15),erst&&liegt&&!DA.has(a));return o}
 // Liegt ein Toter schon ganz? Vorher gehört er todes-fx.js
 const ruht=a=>{if(a.finishReaction!==undefined&&!(M.rearFollowPose&&M.rearFollowPose(a.finishReaction).fall>=.999))return false;const D=M.deathFx;if(!D||!D.on||!D.rec)return true;const r=D.rec.get(a.id);return!r||r.wasDown||!r.ph||!r.ph.stand&&!r.ph.kneel&&(r.ph.lying||D.fall(a)>=.92)};
 F0.pose=function(a,time){const H=rufe.call(this,a,time);if(aus.fehler||!F0.active||!a||!a.g||!a.g.body)return H;
  try{const st=F0.state(a);let R=VON.get(a);
   /* FS19: Mit nur einem Bein ist er nie aufgestanden. Trifft es ihn im Kriechen oder Hochkommen, sackt er aus dieser Lage zusammen (den Übergang macht aufstehen.js), statt noch einmal aus dem Stand zu fallen */
-  if(a.down||a.g.dead){if(R&&R.bild&&!R.sack&&(R.kriecht||R.kr)&&time-R.zeit<.1&&time>=R.zeit&&!fremd(a)){R.sack=true;R.kriecht=false;R.kr=null;R.ein=1;R.lagSeit=null}if(R&&R.sack&&!fremd(a)){R.p=null;return paket(a,R,stellung(R.P,lebt(a,R,time,true)),1,null)}}
+  if(a.down||a.g.dead){if(R&&R.bild&&!R.sack&&(R.kriecht||R.kr)&&time-R.zeit<.1&&time>=R.zeit&&!fremd(a)){R.sack=true;R.kriecht=false;R.kr=null;R.ein=1;R.lagSeit=null}if(R&&R.sack&&!fremd(a)){R.p=null;return paket(a,R,stellung(R.P,mit(a,R,time,true)),1,null)}}
   if(a.state==='crawl'&&!a.g.dead&&!a.down&&!st){if(fremd(a)||!lahmBein(a.g.body))return H;if(!R||!R.kriecht){const vor=R&&time-R.zeit<.3;R=neu(a,time,'');R.kriecht=true;R.ausLage=!!vor}const V=kriecher(a,R,time);if(!R.k)return H;const Y=paket(a,R,V,sanft(R.k),null,{w:-V.t-.12});Y.hold=true;return Y}
-  if(st&&st.kind==='fall'){if(fremd(a))return H;const alt=R&&!R.kriecht&&R.p!=null&&st.p>=R.p-.05&&time-R.time<.5&&time>=R.time;if(!alt)R=neu(a,time,(N.fallen&&N.fallen.von(a)||{}).art||(st.limp?'schlaff':''));R.p=st.p;const o=lebt(a,R,time,false),V=stellung(R.P,o),g=sanft((st.p-AB)/(1-AB));R.ganz=true;return H?paket(a,R,V,g,H):H}
+  if(st&&st.kind==='fall'){if(fremd(a))return H;const alt=R&&!R.kriecht&&R.p!=null&&st.p>=R.p-.05&&time-R.time<.5&&time>=R.time;if(!alt)R=neu(a,time,(N.fallen&&N.fallen.von(a)||{}).art||(st.limp?'schlaff':''));R.p=st.p;const o=mit(a,R,time,false),V=stellung(R.P,o),g=sanft((st.p-AB)/(1-AB));R.ganz=true;return H?paket(a,R,V,g,H):H}
   if(st&&st.kind==='rise'){// beginnt genau so, wie er zuletzt gemalt wurde
-   if(!R||!R.bild||!H||fremd(a))return H;const b=R.bild;R.p=null;if(lahmBein(a.g.body)){const V=stellung(R.P,lebt(a,R,time,true)),K=kriecher(a,R.kr||(R.kr={time}),time),u=sanft((st.p-.35)/.6),q=(x,y)=>zp(x,y,u);const W=Object.assign({},V,{t:zw(V.t,K.t,u)});{W.X=lage(...q(V.H,K.H),W.t);W.l=zw(V.l,K.l,u);W.k=q(V.k,K.k);W.m=q(V.m,K.m);W.o=q(V.o,K.o);for(const n of['r','f']){W[n]=knie(HUEFT[n],q(V[n].f,K[n].f));W[n].w=zw(V[n].w,K[n].w,u)}}const Y=paket(a,R,W,1,null);Y.hold=st.p>.6;return Y}/* mit einem Bein kommt er nicht hoch, er geht gleich ins Kriechen über */
+   if(!R||!R.bild||!H||fremd(a))return H;const b=R.bild;R.p=null;if(lahmBein(a.g.body)){const V=stellung(R.P,Object.assign(lebt(a,R,time,true),{hoch:R.hoch})),K=kriecher(a,R.kr||(R.kr={time}),time),u=sanft((st.p-.35)/.6),q=(x,y)=>zp(x,y,u);const W=Object.assign({},V,{t:zw(V.t,K.t,u)});{W.X=lage(...q(V.H,K.H),W.t);W.l=zw(V.l,K.l,u);W.k=q(V.k,K.k);W.m=q(V.m,K.m);W.o=q(V.o,K.o);for(const n of['r','f']){W[n]=knie(HUEFT[n],q(V[n].f,K[n].f));W[n].w=zw(V[n].w,K[n].w,u)}}const Y=paket(a,R,W,1,null);Y.hold=st.p>.6;return Y}/* mit einem Bein kommt er nicht hoch, er geht gleich ins Kriechen über */
    const sk=1-sanft(st.p/F0.P.blendIn);R.time=time;if(!(sk>0)||time-R.zeit>1.5||b.ty==null)return H;const Y=Object.create(H),m=(n,z)=>x=>zw(H[n](x),z,sk);Y.lift=m('lift',b.ty);Y.tx=m('tx',b.tx);Y.tilt=m('tilt',b.t);Y.hx=zw(H.hx,b.k[0],sk);Y.hy=zw(H.hy,b.k[1],sk);Y.fs13=sk;return Y}
   const liegt=st&&st.kind==='lie'||!st&&(a.down||a.g.dead);if(!liegt||fremd(a)||a.g.dead&&!ruht(a))return H;
   const zuerst=!R||R.kriecht;if(zuerst||R.s!==seite(a)){R=neu(a,time,'');R.ein=DA.has(a)?0:1}
-  R.p=null;const dt=kl(time-R.time,0,.15),V=stellung(R.P,lebt(a,R,time,true));if(R.ein<1){R.ein=Math.min(1,R.ein+dt/.45)}
+  R.p=null;const dt=kl(time-R.time,0,.15),V=stellung(R.P,mit(a,R,time,true));if(R.ein<1){R.ein=Math.min(1,R.ein+dt/.45)}
   // Beim Liegen im Sturz merkt sich sturz-fx.js die Haltung für das Aufstehen
   return paket(a,R,V,sanft(R.ein),null,H&&H.C?{leg:(s,h,f,k,w)=>H.leg(s,h,f,k,w),hands:o=>{H.lean(R.bild.vor||0);H.hands(o.m,o.o,o.a)}}:null)
  }catch(e){ab(e);return H}};
 
 // ══════ Schatten auf dem Sand ══════ ein Strich unter Rumpf und Kopf, einer unter den Beinen und Händen. Was in der Luft ist (gebeugtes Knie), wirft ihn auf den Boden darunter
 function schatten(a,P){const R=VON.get(a);if(!R||!R.bild||!(R.g>.05)||R.bild.ty==null||!R.bild.r||!R.bild.l||P.time-R.zeit>.3)return;const c=P.ctx,B=c.istEbenen&&c.basis;if(!B||!(a.fallTimer>0||a.down||a.g.dead||a.state==='crawl'))return;const b=R.bild,L=b.l;
- const sy=(a.g.height||180)/180*1.14,sx=sy*kl(.85+(a.g.weight||80)/420,.98,1.18)*(a.g.statureWide||1)*P.facing,C=Math.cos(b.t),S=Math.sin(b.t),hinten=b.t<0,pkt=(p,tief)=>{const x=hinten&&!R.flach?Math.min(p[0],tief):p[0];return[a.x+(b.tx+C*x-S*p[1])*sx,a.y+(b.ty+S*x+C*p[1]+2.6)*sy]};
+ const sy=(a.g.height||180)/180*1.14,sx=sy*kl(.85+(a.g.weight||80)/420,.98,1.18)*(a.g.statureWide||1)*P.facing,C=Math.cos(b.t),S=Math.sin(b.t),hinten=b.t<0,h=R.hoch,am=y=>h?y<-30?h.h+(h.b-h.h)*(-30-y)/20:h.h:0,pkt=(p,tief,u=am(p[1]))=>{const x=hinten&&!R.flach?Math.min(p[0],tief):p[0];return[a.x+(b.tx+C*x-S*p[1])*sx,a.y+(b.ty+S*x+C*p[1]+2.6+u)*sy]},fuss=n=>h?h[n]:0,kn=n=>h?(h.h+h[n])/2:0;
  const strich=(W,breit,farbe)=>{c.beginPath();for(const w of W){c.moveTo(w[0][0],w[0][1]);for(let i=1;i<w.length;i++)c.lineTo(w[i][0],w[i][1])}c.lineWidth=breit*sy;c.strokeStyle=farbe;c.stroke()},war=c.T&&c.T.n,f=a.g.body;
  c.save();c.setTransform(B[0],B[1],B[2],B[3],B[4],B[5]);c.globalAlpha=R.g;c.lineCap='round';c.lineJoin='round';if(war)c.teil('boden');const l=b.vor||0;
- strich([[pkt([0,-28],-1),pkt([l,-48],-1),pkt([l+1,-62],0)]],15,'#1c150c3a');const G=[];if(!f.rt.missing)G.push([pkt(HUEFT.r,-3),pkt(b.r.k,-4),...(f.rsh.missing?[]:[pkt(b.r.f,-2)])]);if(!f.lt.missing)G.push([pkt(HUEFT.f,-6),pkt(L.k,-6),...(f.lsh.missing?[]:[pkt(L.f,-6)])]);if(G.length)strich(G,6.5,'#1c150c3a');
+ strich([[pkt([0,-28],-1),pkt([l,-48],-1),pkt([l+1,-62],0)]],15,'#1c150c3a');const G=[];if(!f.rt.missing)G.push([pkt(HUEFT.r,-3),pkt(b.r.k,-4,kn('r')),...(f.rsh.missing?[]:[pkt(b.r.f,-2,fuss('r'))])]);if(!f.lt.missing)G.push([pkt(HUEFT.f,-6),pkt(L.k,-6,kn('f')),...(f.lsh.missing?[]:[pkt(L.f,-6,fuss('f'))])]);if(G.length)strich(G,6.5,'#1c150c3a');
+ if(h&&war&&Math.max(h.h,h.b)>2){/* FS49: und einer auf dem, der darunter liegt */c.teil('hinten');strich([[pkt([0,-28],-1,1.5),pkt([l,-48],-1,1.5),pkt([l+1,-60],0,1.5)]],17,'#1c150c48')}
  if(war)c.teil(war);c.restore()}
-{const d0=M.figureDecor;M.figureDecor=function(a,P){const r=d0&&d0.apply(this,arguments);if(P&&P.layer==='front'&&!P.portrait&&a&&a.g&&!aus.fehler&&M.s.battle)try{if(a.fallTimer>0||a.down||a.g.dead||a.state==='crawl'){schatten(a,P)}DA.add(a)}catch(e){ab(e)}return r}}
+{const d0=M.figureDecor;M.figureDecor=function(a,P){const r=d0&&d0.apply(this,arguments);if(P&&P.layer==='front'&&!P.portrait&&a&&a.g&&!aus.fehler&&M.s.battle)try{if(a.fallTimer>0||a.down||a.g.dead||a.state==='crawl'){if(NEU49)neigung(a,P);schatten(a,P)}else if(NEIG.has(a)){if(a.state==='rising')neigung(a,P);else NEIG.delete(a)}DA.add(a)}catch(e){ab(e)}return r}}
 
 // ══════ Wer liegt oben? ══════ Der später Gefallene, als Ganzes. +1: a über b
 function ueber(a,b,d){for(const x of d<0?[a,b]:[b,a])if(!NR.has(x))NR.set(x,++zaehler);return NR.get(a)>NR.get(b)?1:-1}
 // Fallen zwei im selben Augenblick, bleibt oben, wer schon vorher vorn lag (v: +1 = a, −1 = b), sonst tauschten sie sichtbar den Platz
 function zugleich(a,b,v){if(!v||!WANN.has(a)||!WANN.has(b)||Math.abs(WANN.get(a)-WANN.get(b))>.05||ueber(a,b,0)===v)return;const n=NR.get(a);NR.set(a,NR.get(b));NR.set(b,n)}
 // Bewegt er sich gerade sichtbar? Dann malt arena.js ihn in jedem Bild, sonst genügt das Zwischenbild achtmal je Sekunde
-const regt=a=>{const R=VON.get(a);return!!R&&!a.g.dead&&!aus.fehler&&(R.krumm>.02||R.zug>.02||R.ein<1||!!N.angst?.regt(a)/* FS38 */)};
-N.liegen={zuletzt:a=>NR.set(a,++zaehler)/* FS14: sackt er beim Aufstehen zusammen, liegt er obenauf */,regt,HALTUNG,NAMEN,WAHL,ORT,KRIECH,waehle,stellung,knie,wunde,ueber,zugleich,aus,wunsch:null,tut:null/* beide nur für tools/fs-liegen.cjs */,von:a=>VON.get(a)};
+const regt=a=>{const R=VON.get(a);return!!R&&!aus.fehler&&!R.kriecht&&rutscht(a,R)/* FS49 */||!!R&&!a.g.dead&&!aus.fehler&&(R.krumm>.02||R.zug>.02||R.ein<1||!!N.angst?.regt(a)/* FS38 */)};
+N.liegen={umgedreht,wende,kenn,ring,hoehe:a=>VON.get(a)?.hoch||null/* FS49 */,zuletzt:a=>NR.set(a,++zaehler)/* FS14: sackt er beim Aufstehen zusammen, liegt er obenauf */,regt,HALTUNG,NAMEN,WAHL,ORT,KRIECH,waehle,stellung,knie,wunde,ueber,zugleich,aus,wunsch:null,tut:null/* beide nur für tools/fs-liegen.cjs */,von:a=>VON.get(a)};
 })();
