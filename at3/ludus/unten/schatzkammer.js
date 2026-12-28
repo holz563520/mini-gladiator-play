@@ -2,10 +2,10 @@
 // Raum, Tor, Läufer, Käfig, Abfluss, Nischen, Schilder, Attrappen, Fackelschein, Goldglanz, Kopfzeile, Wege hinein und hinaus. Alles auf L4U, kein zweiter Kern. NUR ANZEIGE: hier wird nichts gebucht, jede Zahl kommt aus kern.schatz().
 // · KARTENSCHLÜSSEL: Karte 'schatzkammer' am Ort 'schatz', NIE am Ort des Komitees: L4U merkt sich je Ort eine Karte, sonst verdrängt eine die andere. L4U.oeffne räumt die alte Karte ab, bevor die neue entsteht.
 // · Wege: Tür im Komitee (L4KOMITEE.tuer) oder ?schatz=1. Tor und ‹ Back führen dorthin zurück, woher man kam, ▲ Up ins Freie.
-// · L4SCHATZ.auf({von:'komitee'|'buch'}) · platz(name, f) · hoehe(x, y) in Weltpunkten · sag(wer, key, daten) · dazu woerter(json) für die Sprüche späterer Schritte, probe(bild) nur für Werkzeuge
+// · L4SCHATZ.auf({von:'komitee'|'buch'}) · platz(name, f) · hoehe(x, y) in Weltpunkten · sag(wer, key, daten) · dazu woerter(json) für die Sprüche späterer Schritte, probe(bild) und leute(an) nur für Werkzeuge
 // · SECHS STELLEN: 'haufen','zahlen','truhen','leben','tippen','stuecke'. f(K, bild) läuft, sobald Raum und Gold stehen (dann stimmt hoehe), und liefert {neu(bild), ende()}; neu kommt bei jeder neuen Zahl und nach jedem Stufenwechsel.
 //   Zahlen und Truhen melden sich selbst an, sobald ihre Datei geladen ist (SC6: schatz/zahlen.js, schatz/truhen.js). Hat ein Teil dinge(b, s), wird es zugleich mit dem Gold getauscht; f mit frueh: 1 läuft schon beim Öffnen.
-//   Haufen, Zahlen und Truhen haben bis dahin eine Grundfassung aus SC1, eine Anmeldung ersetzt sie. Leben, Tippen und Stücke sind leer. {wo(wer) → {x, y}} an 'leben' sagt, wo Aurelia und Bob den Kopf haben.
+//   Haufen, Zahlen und Truhen haben bis dahin eine Grundfassung aus SC1, eine Anmeldung ersetzt sie. Leben kommt aus schatz/leben.js (SC7), Tippen und Stücke sind leer. {wo(wer) → {x, y}} an 'leben' sagt, wo Aurelia und Bob den Kopf haben.
 // · STUFENWECHSEL (SC3, angeschlossen mit SC7): Das neue Gold entsteht neben dem alten, dann rutschen die Münzen (wechsel, 1,4 bis 2,4 s). Solange steht die Schlange still, hoehe() und schnitt() antworten mit dem Stand dazwischen. Beim Öffnen und bei „Bewegung reduzieren“ sofort.
 // · Für bewegte Teile: schnitt(v, x, y, w, h) = Gold davor (Bildpunkte, Leinwand oder null) · platzVon(f) = Wert aus AT3HAUFEN.ort der sichtbaren Stufe, im Wechsel dazwischen
 // · Maße: ein Punkt der Zeichnung = ein Weltpunkt. Die Bausteine aus schatz/ rechnen in Bildpunkten (780 × 1580), die Karte in Weltpunkten (390 × 790): immer durch zwei.
@@ -16,7 +16,7 @@
 var U=root.L4U,D=root.document,SUCHE=root.location&&root.location.search||'';if(!U||!root.L4UBAU||/[?&](sc|sc2|sc5)=0(?![0-9])/.test(SUCHE))return;
 var W=390,H=790,HAPPEN=4,SKRIPT=D.currentScript&&D.currentScript.src||'',AT3=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'../../',V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',VQ=V?'?v='+V:'';
 var RUHE=!!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches),jetzt=function(){return root.performance.now()};
-var TX=null,K=null,BILD=null,PROBE=null,VON='',NR=0,REG={},DA={},STEHT=false,ARBEIT=[],GRUPPE={},STUFE=0,ZIEL=0,VORN=null,SCHEIN=null,GLANZ=[],LEB=null,UE=null,STEHTDA={},uhr=0,letzt=0,KOPF=null,GESAGT={},M={auf:0,fertigMs:0,haeppchen:0};
+var TX=null,K=null,BILD=null,PROBE=null,VON='',NR=0,REG={},DA={},STEHT=false,ARBEIT=[],GRUPPE={},STUFE=0,ZIEL=0,VORN=null,SCHEIN=null,GLANZ=[],LEB=null,UE=null,STEHTDA={},GLANZAUS=0,OHNE=false,BLASE=null,uhr=0,letzt=0,KOPF=null,GESAGT={},M={auf:0,fertigMs:0,haeppchen:0};
 var LEER={gold:0,haufen:0,unterwegs:0,reserve:0,stufe:1,hoechste:1,tag:1,heute:{ein:0,aus:0,rest:0},verlauf:[],seit:1,truhen:['sand','raubgut','kunst','vieh','eisen','reste','plaene','sonst'].map(function(i){return{id:i,ein:0,voll:0}}),abfluss:0,traene:0,sack:{summe:0,fest:0},trauertag:0,stuecke:[null,null,null,null,null,null],buch:1};
 function kern(){var A=root.AT3SPIEL,k=A&&A.kern&&A.kern();return k&&k.schatz?k:null}
 function ev(n){return Math.round(n/2)*2}
@@ -24,7 +24,7 @@ function warne(w,e){if(root.console)console.warn('SC5 '+w+':',e)}
 
 // ── Bausteine aus schatz/ erst laden, wenn sie gebraucht werden ──
 function skript(d,glob){return new Promise(function(ok,no){if(root[glob])return ok();var s=D.createElement('script');s.src=AT3+'schatz/'+d+'.js'+VQ;s.onload=function(){ok()};s.onerror=function(){no(new Error('Missing file '+d))};D.head.appendChild(s)})}
-var LADEN=null;function laden(){return LADEN||(LADEN=skript('haufen','AT3HAUFEN').then(function(){return D.fonts?D.fonts.load('20px "AT3 Text"').catch(function(){}):0}).then(function(){return skript('zahlen','AT3ZAHLEN')}).then(function(){return skript('truhen','AT3TRUHEN')}).then(function(){return skript('licht','AT3LICHT')}).catch(function(e){LADEN=null;throw e}))}
+var LADEN=null;function laden(){return LADEN||(LADEN=skript('haufen','AT3HAUFEN').then(function(){return D.fonts?D.fonts.load('20px "AT3 Text"').catch(function(){}):0}).then(function(){return skript('zahlen','AT3ZAHLEN')}).then(function(){return skript('truhen','AT3TRUHEN')}).then(function(){return skript('licht','AT3LICHT')}).then(function(){return skript('leben','AT3SCHATZLEBEN').catch(function(e){warne('Leben',e)})}).catch(function(e){LADEN=null;throw e}))}
 // Ganz am Anfang gibt es noch keine Kasse (sie entsteht mit dem ersten Befehl, der Gold braucht): dann antwortet der Weltkern mit null, und die Kammer steht leer da wie überall sonst im Spiel (0 Gold)
 function frage(){if(PROBE)return Promise.resolve(PROBE);var k=kern();return k?k.schatz().then(function(b){return b||Object.assign({},LEER,{tag:Math.floor(k.zustand.tick/12000)})}):Promise.resolve(null)}
 
@@ -41,13 +41,13 @@ function stelle(gr,L){(GRUPPE[gr]||[]).forEach(function(id){K.entferne(id);delet
   K.bild({id:e.id,img:e.b.c,x:q.x,y:q.y,w:q.w,h:q.h,fy:fy,flach:!!(o.flach||o.schild),ebene:o.flach?'hinten':'sortiert',fuss:{x:q.x+2,y:fy-10,w:q.w-4,h:10}});ids.push(e.id);
   if(e.vor){K.bild({id:e.id+'-gold',img:e.vor,x:q.x,y:q.y,w:q.w,h:q.h,fy:fy,flach:true});ids.push(e.id+'-gold')}
   if(o.ort)ort(o.ortId||e.id.slice(3),o.ort,q)})}
-function ort(id,key,q){var t=TX.ding[key],b=Math.max(q.w,44),h=Math.max(q.h,44),x=Math.max(0,Math.min(W-b,q.x-(b-q.w)/2)),y=Math.max(0,q.y-(h-q.h)/2);K.ort({id:'sc-'+id,name:t[0],sub:t[1],platzhalter:false,flach:!!q.flach,rect:{x:x,y:y,w:b,h:h},tuer:{x:x+b/2,y:Math.min(H-4,y+h+6)},anker:{x:q.x+q.w/2,y:q.y}})}
+function ort(id,key,q){var t=BILD&&BILD.trauertag&&TX.trauer[key]||TX.ding[key],b=Math.max(q.w,44),h=Math.max(q.h,44),x=Math.max(0,Math.min(W-b,q.x-(b-q.w)/2)),y=Math.max(0,q.y-(h-q.h)/2);K.ort({id:'sc-'+id,name:t[0],sub:t[1],platzhalter:false,flach:!!q.flach,rect:{x:x,y:y,w:b,h:h},tuer:{x:x+b/2,y:Math.min(H-4,y+h+6)},anker:{x:q.x+q.w/2,y:q.y}})}
 function ortWeg(id){if(K.ortVon('sc-'+id))K.ort({id:'sc-'+id,name:'',platzhalter:false,flach:true,rect:{x:-99,y:-99,w:1,h:1}})}
 function fach(s){return s>=8?10:s>=2?5:1}      // Lage der Schilder und Attrappen: leerer Boden, Haufen, alles unter Gold
 
 // Alles, was zum Raum gehört und auf dem Boden oder im Gold steht
-var RAUM_KEY='';function raumKey(b,s){return s+'|'+(b.reserve>0?b.reserve:0)+'|'+(s===1?Math.min(3,b.haufen):'')}
-function* raumDinge(b,s,stufe){var T=root.AT3TRUHEN,L=root.AT3LICHT,O=root.AT3HAUFEN.ort(s),f=fach(s),voll=f===10,P=TX.pfahl[stufe-1],PO=O.pfahl[0],A=[],tr=[['ding','kaefig',b.reserve],['ding','pfahl',TX.tafel],['ding','pfahl',P],['ding','attrappe',0],['ding','attrappe',1],voll?(DA.truhen&&!DA.truhen.grund?['ding','hocker']:['ding','pfahl',TX.graben]):['ding','abfluss']];
+var RAUM_KEY='';function raumKey(b,s){return s+'|'+(b.reserve>0?b.reserve:0)+'|'+(b.trauertag?1:0)+'|'+(s===1?Math.min(3,b.haufen):'')}
+function* raumDinge(b,s,stufe){var T=root.AT3TRUHEN,L=root.AT3LICHT,O=root.AT3HAUFEN.ort(s),f=fach(s),voll=f===10,P=b.trauertag&&TX.trauer['pfahl'+stufe]||TX.pfahl[stufe-1],PO=O.pfahl[0],A=[],tr=[['ding','kaefig',b.reserve],['ding','pfahl',TX.tafel],['ding','pfahl',P],['ding','attrappe',0],['ding','attrappe',1],voll?(DA.truhen&&!DA.truhen.grund?['ding','hocker']:['ding','pfahl',TX.graben]):['ding','abfluss']];
  if(O.wanne!=null)tr.push(['ding','wanneHinten',O.wanne],['ding','wanneVorn']);if(f!==1)tr.push(['ding','hocker']);yield* T.bereite(tr);
  A.push(ding('tafel',T.ding('pfahl',TX.tafel),122,656,{y:656,ort:'tafel'}));
  if(!voll||!DA.truhen||DA.truhen.grund)A.push(voll?ding('abfluss',T.ding('pfahl',TX.graben),214,1440,{tief:14,ort:'abfluss'}):ding('abfluss',T.ding('abfluss'),250,1432,{y:1444,flach:1,ort:'abfluss'}));
@@ -130,11 +130,11 @@ function truhenGrund(K,b){var N={grund:1,dinge:truhenDinge,neu:function(b){if(!S
 // Einzelne Dinge einer Gruppe auf dem jetzigen Gold neu hinstellen, die anderen bleiben stehen
 function hin(gr,L){arbeit((function*(){if(gr==='truhen')sinken(L,STUFE);yield* richte(L,STUFE,VORN);var ids=GRUPPE[gr]||[];L.forEach(function(e){[e.id,e.id+'-gold'].forEach(function(i){K.entferne(i);delete STEHTDA[i];var n=ids.indexOf(i);if(n>=0)ids.splice(n,1)})});GRUPPE.einzeln=[];stelle('einzeln',L);GRUPPE[gr]=ids.concat(GRUPPE.einzeln);GRUPPE.einzeln=[]})())}
 
-// ══════ STELLE LEBEN (SC7) ══════ frei: Aurelia, Bob, Maus und ihre Szenen
+// ══════ STELLE LEBEN (SC7) ══════ schatz/leben.js meldet sich selbst an: Aurelia, Bob, Maus und ihre Szenen. Am Todestag (trauertag) gelten für Karten und Schild die Sätze aus TX.trauer
 // ══════ STELLE TIPPEN (SC8) ══════ frei: bis dahin zeigt jedes Ding seine kleine Karte (Name und ein Satz)
 // ══════ STELLE STÜCKE (SC9) ══════ frei: die sechs Nischen sind da und leer
 var GRUND={haufen:haufenGrund,zahlen:zahlenGrund,truhen:truhenGrund},NAMEN=['zahlen','truhen','haufen','leben','tippen','stuecke'];
-function anschliessen(n){var f=REG[n]||GRUND[n];DA[n]=null;if(!f||!K)return;try{DA[n]=f(K,BILD)||{}}catch(e){warne('Stelle '+n,e)}}
+function anschliessen(n){var f=n==='leben'&&OHNE?null:REG[n]||GRUND[n];DA[n]=null;if(!f||!K)return;try{DA[n]=f(K,BILD)||{}}catch(e){warne('Stelle '+n,e)}}
 function loesen(n){var d=DA[n];DA[n]=null;if(d&&d.ende)try{d.ende()}catch(e){warne('Stelle '+n,e)}}
 function rufe(n,b){var d=DA[n];if(d&&d.neu)try{d.neu(b)}catch(e){warne('Stelle '+n,e)}}
 function platz(n,f){if(NAMEN.indexOf(n)<0)return false;if(f)REG[n]=f;else delete REG[n];if(K&&STEHT){loesen(n);anschliessen(n);if(n==='haufen'&&!f)ZIEL=0}return true}
@@ -165,7 +165,7 @@ function lebenTakt(){var st=LEB,hs=root.AT3HAUFEN.hs,i,r;if(!st||!st.motte)retur
  r=st.motte.rect;r.x=Math.round(357+Math.cos(uhr*2.3)*16);r.y=Math.round(210+Math.sin(uhr*3.9)*13);
  var tr=uhr%3.1;r=st.tropfen.rect;r.x=tr<.9?260:-99;r.y=tr<.9?Math.round(30+tr*tr*310):-99;
  var ag=uhr%11;r=st.augen.rect;i=ag>7&&ag<10&&fach(STUFE||1)<10;r.x=i?116:-99;r.y=i?705:-99;
- for(i=0;i<12;i++){var l=st['funke'+i],pe=1.7+hs(i)*1.3,ph=uhr+hs(i*3)*pe,w=(ph%pe)/pe,P=GLANZ.length&&w<.42?GLANZ[(Math.floor(ph/pe)*7+i*11)%GLANZ.length]:null;r=l.rect;if(!P){r.x=r.y=-99;continue}l.bild=[0,1,2,1,3,0][Math.min(5,Math.floor(w/.07))];r.x=P[0]/2-7;r.y=P[1]/2-7;l.fy=(P[2]+1)/2}}
+ for(i=0;i<12;i++){var l=st['funke'+i],pe=1.7+hs(i)*1.3,ph=uhr+hs(i*3)*pe,w=(ph%pe)/pe,P=GLANZ.length&&w<.42&&!GLANZAUS?GLANZ[(Math.floor(ph/pe)*7+i*11)%GLANZ.length]:null;r=l.rect;if(!P){r.x=r.y=-99;continue}l.bild=[0,1,2,1,3,0][Math.min(5,Math.floor(w/.07))];r.x=P[0]/2-7;r.y=P[1]/2-7;l.fy=(P[2]+1)/2}}
 
 // ══════ Kopfzeile und Ausschnitt ══════
 function zahl(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,',')}
@@ -185,7 +185,7 @@ function anmelden(k){K=k;BILD=BILD||PROBE||LEER;STEHT=false;ARBEIT=[];GRUPPE={};
  ort('tuer','tuer',{x:128,y:722,w:134,h:66});
  anschliessen('zahlen');arbeit(raumBauen());if(!REG.truhen||REG.truhen.frueh)anschliessen('truhen');anschliessen('haufen');if(REG.haufen)arbeit((function*(){STUFE=zeigbar(BILD.stufe);var A=yield* raumDinge(BILD,STUFE,BILD.stufe);yield* richte(A,STUFE,null);stelle('raum',A);wege();fertig()})());
  U.takt(function(dt){if(!K)return;if(UE)wechselTakt(dt);else schaffen();if(!RUHE)uhr+=dt;letzt+=dt;if(letzt<.1)return;letzt=0;passen();kopfNeu();lebenTakt()})}
-function weg(){if(!K)return;NAMEN.forEach(loesen);ARBEIT=[];if(UE){UE.u.ende();UE.u.frei();UE=null}SCHADEN={};STEHTDA={};KLEIN=null;var HF=root.AT3HAUFEN;if(HF)HF.stufen().forEach(function(s){HF.frei(s)});if(root.AT3TRUHEN)root.AT3TRUHEN.frei();
+function weg(){if(!K)return;GLANZAUS=0;BLASE=null;NAMEN.forEach(loesen);ARBEIT=[];if(UE){UE.u.ende();UE.u.frei();UE=null}SCHADEN={};STEHTDA={};KLEIN=null;var HF=root.AT3HAUFEN;if(HF)HF.stufen().forEach(function(s){HF.frei(s)});if(root.AT3TRUHEN)root.AT3TRUHEN.frei();
  K=null;BILD=null;VORN=SCHEIN=null;GLANZ=[];LEB=null;KOPF=null;GRUPPE={};DA={};STEHT=false}
 function neu(){if(!K)return;var n=++NR;frage().then(function(b){if(n!==NR||!K||!b)return;BILD=b;if(KOPF)KOPF.an=null;NAMEN.forEach(function(k){if(DA[k])rufe(k,b)});if(STEHT&&zeigbar(b.stufe)===STUFE)raumNeu(b)}).catch(function(e){warne('Zahlen',e)})}
 function auf(o){VON=o&&(o.von==='komitee'||o.von==='buch')?o.von:'';var n=++NR;
@@ -193,10 +193,10 @@ function auf(o){VON=o&&(o.von==='komitee'||o.von==='buch')?o.von:'';var n=++NR;
 function zurueck(){var v=VON;if(v==='komitee'&&U.karteVon('ludus')){root.addEventListener('ludus4u:auf',function f(e){root.removeEventListener('ludus4u:auf',f);var k=U.instanz(),p=root.L4KOMITEE&&root.L4KOMITEE.punkte.tueren.schatz;if(e.detail.id==='komitee'&&k&&p)k.fokus({x:p.x,y:p.y+40})});return U.oeffne('komitee')}
  U.zu();if(v==='buch'&&root.L4FINANZEN&&root.L4FINANZEN.auf)setTimeout(function(){root.L4FINANZEN.auf()},400);return true}
 
-// ── Reden: ein Satz aus TX.sprueche[wer][key], keiner kommt wieder, bevor alle passenden dran waren ──
+// ── Reden (die Blase geht mit, wenn jemand läuft, und eine neue löst die alte ab): ein Satz aus TX.sprueche[wer][key], keiner kommt wieder, bevor alle passenden dran waren ──
 function sag(wer,key,daten){if(!K)return null;var L=((TX.sprueche[wer]||{})[key])||[];if(!L.length)return null;var id=wer+'|'+key,G=GESAGT[id]||(GESAGT[id]=[]),F=L.filter(function(s){return G.indexOf(s)<0});if(!F.length){GESAGT[id]=G=[G[G.length-1]];F=L.length>1?L.filter(function(s){return s!==G[0]}):L}
  var s=F[0],p=/^ding:/.test(wer)?K.anker('sc-'+wer.slice(5)):DA.leben&&DA.leben.wo?DA.leben.wo(wer):null;if(!p)return null;G.push(s);var t=s.replace(/\{(\w+)\}/g,function(m,k){return daten&&daten[k]!=null?(typeof daten[k]==='number'?zahl(daten[k]):daten[k]):m});
- if(U.blaseNeu('sc5'))U.ruf({x:p.x,y:p.y},t,{ms:3600});else K.zeige(p,t,{ms:3600});return t}
+ if(U.blaseNeu('sc5')){if(BLASE&&BLASE.zu)try{BLASE.zu()}catch(e){}var lebt=!/^ding:/.test(wer);BLASE=U.ruf(lebt?function(){return DA.leben&&DA.leben.wo?DA.leben.wo(wer):null}:{x:p.x,y:p.y},t,{ms:3600})}else K.zeige(p,t,{ms:3600});return t}
 function woerter(j){for(var w in j){var Z=TX.sprueche[w]||(TX.sprueche[w]={});for(var k in j[w])Z[k]=j[w][k]}}
 
 root.addEventListener('at3:kassenbuch',neu);
@@ -205,7 +205,7 @@ root.addEventListener('ludus4u:auf',function(e){var id=e.detail&&e.detail.id;if(
 // Ohne Namen behält die Tür ihren eigenen aus dem Komitee
 function tuerAn(){if(!root.L4KOMITEE||!root.L4KOMITEE.tuer)return;root.L4KOMITEE.tuer('schatz',{name:'',bereit:function(){return !!kern()},oeffne:function(){auf({von:'komitee'})}})}
 root.L4SCHATZ={auf:auf,platz:platz,hoehe:function(x,y){return UE?UE.u.hoehe(UE.k,x,y):STUFE&&root.AT3HAUFEN?root.AT3HAUFEN.hoehe(STUFE,x,y):0},
- schnitt:function(v,x,y,w,h){return UE?UE.u.schnitt(v,x,y,w,h):VORN?VORN.schnitt(v,x,y,w,h):null},wechselt:function(){return UE?{von:UE.u.von,nach:UE.u.nach,u:UE.k}:null},
+ schnitt:function(v,x,y,w,h){return UE?UE.u.schnitt(v,x,y,w,h):VORN?VORN.schnitt(v,x,y,w,h):null},glanz:function(an){GLANZAUS=an?0:1},leute:function(an){OHNE=!an},wechselt:function(){return UE?{von:UE.u.von,nach:UE.u.nach,u:UE.k}:null},
  platzVon:function(f){var HF=root.AT3HAUFEN;if(!UE)return f(HF.ort(STUFE||1),STUFE||1);var a=f(HF.ort(UE.u.von),UE.u.von),n=f(HF.ort(UE.u.nach),UE.u.nach),k=UE.k;k=k*k*(3-2*k);return a.map?a.map(function(x,i){return x+(n[i]-x)*k}):a+(n-a)*k},sag:sag,woerter:woerter,zurueck:zurueck,laden:laden,arbeit:arbeit,ort:ort,ding:ding,hin:hin,neu:neu,mess:M,
  probe:function(b){PROBE=b||null;if(K)neu();return PROBE},stand:function(){return{offen:!!K,steht:STEHT&&!ARBEIT.length,stufe:STUFE,von:VON,bild:BILD,stellen:NAMEN.map(function(n){return[n,REG[n]?'angemeldet':GRUND[n]?'Grundfassung':'frei']})}},
  bereit:root.fetch(AT3+'sprache/schatz-en.json'+VQ).then(function(r){if(!r.ok)throw new Error('schatz-en.json '+r.status);return r.json()}).then(function(j){TX=j;

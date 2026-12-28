@@ -36,5 +36,16 @@
   "nische": ["An Empty Niche", "Trophies are upstairs. Down here we only keep things that love us."],
   "vorhang": ["The Curtain", "Not for sale. Yet."]
  },
+ "trauer": {
+  "pfahl10": ["NO DIVING", "TODAY"],
+  "sand": ["The Sand", "Not today, dear heart."],
+  "raubgut": ["Theft", "It can wait."],
+  "eisen": ["Iron", "It is locked. Leave it locked."],
+  "reste": ["Leftovers", "Let them be."],
+  "sonst": ["A Boot", "Somebody will come for it."],
+  "attrappe": ["Two of the Three Guards", "They are standing very straight today."],
+  "riss": ["A Crack", "Mind your step."],
+  "stuetze": ["A Prop", "It holds. That is all it has to do today."]
+ },
  "sprueche": {}
 }
