@@ -11,11 +11,11 @@ GK.teil('bedienung', K => {
   let fahrt = null, schwung = null, dreht = !K.still && !K.o.ort, rast = 0, sinn = 0, weit = 0, knoepfe = null, erst = true, anker = null, griff = null, spur = [], finger = null, letzterTipp = null, rad = 0;
   const RUHE = 380, zMin = () => L.zGlobus() * .75, halte = () => { dreht = false; fahrt = null; schwung = null; K.neu = true }, stelle = q => { k.x = q.x; k.y = q.y; k.z = q.z; K.neu = true };
   // Stufen: Globus, halber Weg, 1/4096 …; auf der Kugel frei, auf der Karte rastet es ein
-  const stufen = () => { const g = L.zGlobus(), a = [g]; if (L.rast[0] / g > 2) a.push(L.zHalb()); return a.concat(L.rast.filter(r => r > g * 1.2)) };
+  const stufen = () => { const g = L.zGlobus(), a = [g]; if (L.rast[0] / g > 2) a.push(L.zHalb()); return a.concat(L.stufen().filter(r => r > g * 1.2 && (r <= L.rast[L.rast.length - 1] || r <= L.zMax() * 1.001))) };      // NK2b: mit ?nk=1 weiter bis 4×
   const naechste = (z, n) => { const S = stufen(); return n > 0 ? S.find(s => s > z * 1.03) || S[S.length - 1] : S.filter(s => s < z / 1.03).pop() || S[0] };
 
   // ── Bewegungen ──
-  const fliege = (x, y, z, ms) => { halte(); L.raum(); z = kl(z, zMin(), L.zMax()); const r = L.rand(z), e = { x: um(x), y: kl(y, r, 300 - r), z }; if (K.still) { stelle(e); L.raum(true); return }
+  const fliege = (x, y, z, ms) => { halte(); L.raum(); z = kl(z, zMin(), L.zMax(um(x), y)); const r = L.rand(z), e = { x: um(x), y: kl(y, r, 300 - r), z }; if (K.still) { stelle(e); L.raum(true); return }
     // Weiter Bogen (van Wijk und Nuij): erst so weit hinaus, dass Start und Ziel nah beieinander liegen, dann hinein. So zieht nie eine lange Strecke in voller Größe vorbei.
     const V = Math.hypot(K.B, K.H), dx = um(x - k.x + 300) - 300, dy = e.y - k.y, u1 = Math.hypot(dx, dy), w0 = V / k.z, w1 = V / z, ro = 1.35, q = ro * ro; let S, bei;
     if (u1 < w0 * 1e-3) { S = Math.abs(Math.log(w1 / w0)) / ro; bei = s => [S ? s / S : 1, w0 * (w1 / w0) ** (S ? s / S : 1)] }
@@ -90,11 +90,11 @@ GK.teil('bedienung', K => {
       if (dreht && !F.size) { k.x = um(k.x + dt * .0035); K.neu = true }
       if (fahrt) { const f = fahrt, a = Math.min(1, (n - f.t) / f.ms); K.neu = true;
         if (f.art === 'zoom') { const q = 1 - (1 - a) ** 3; setzeZoom(a >= 1 ? f.z1 : f.z0 * (f.z1 / f.z0) ** q, f.p) }
-        else if (a >= 1) stelle(f.e); else { const [u, w] = f.bei(f.S * GK.weich(0, 1, a)); k.z = kl(f.V / w, Math.min(f.a.z, f.e.z, zMin()), L.zMax()); k.x = f.a.x + f.dx * u; k.y = f.a.y + f.dy * u; L.halt() }
+        else if (a >= 1) stelle(f.e); else { const [u, w] = f.bei(f.S * GK.weich(0, 1, a)); k.z = kl(f.V / w, Math.min(f.a.z, f.e.z, zMin()), Math.max(L.nahAn() ? Math.max(f.a.z, f.e.z) : 0, L.zMax())); k.x = f.a.x + f.dx * u; k.y = f.a.y + f.dy * u; L.halt() }
         if (a >= 1) fahrt = null }
       if (schwung) { const s = schwung, g = Math.exp(-dt / 260); schieben(s[0] * dt, s[1] * dt); s[0] *= g; s[1] *= g; if (Math.hypot(...s) < .02) { schwung = null; if (!rast) rast = n + 60 } K.neu = true }
       // In Ruhe rastet die Karte auf ganze Bildpunkte ein, in die Richtung, in die zuletzt gezoomt wurde
-      if (rast && n > rast && !F.size && !schwung && !fahrt) { rast = 0; if (L.morph() > 0) { const S = L.rast, i = S.findIndex(s => s >= k.z * .999), h = i < 0 ? S[S.length - 1] : S[i], l = i > 0 ? S[i - 1] : S[0], f = h === l ? 1 : Math.log(k.z / l) / Math.log(h / l), z = f > (sinn > 0 ? .25 : sinn < 0 ? .75 : .5) ? h : l; if (Math.abs(z / k.z - 1) > 1e-7) zoomAuf(z, ...(finger || [])) } sinn = 0; finger = null }
+      if (rast && n > rast && !F.size && !schwung && !fahrt) { rast = 0; if (L.morph() > 0) { const S = L.nahAn() ? L.stufen().filter(r => r <= Math.max(L.rast[8], L.zMax()) * 1.001) : L.rast, i = S.findIndex(s => s >= k.z * .999), h = i < 0 ? S[S.length - 1] : S[i], l = i > 0 ? S[i - 1] : S[0], f = h === l ? 1 : Math.log(k.z / l) / Math.log(h / l), z = f > (sinn > 0 ? .25 : sinn < 0 ? .75 : .5) ? h : l; if (Math.abs(z / k.z - 1) > 1e-7) zoomAuf(z, ...(finger || [])) } sinn = 0; finger = null }
       verlaufPruefen();
       const s = L.stufe(); if (s !== gezeigt && !fahrt) { if (knoepfe) for (const b of knoepfe.querySelectorAll('[data-s]')) b.setAttribute('aria-pressed', +b.dataset.s === Math.min(s, 4)); gezeigt = s; zettelAb = n + 700 }
       if (zettelAb && n > zettelAb && !F.size && K.reichdaten?.da?.() !== false) { zettelAb = 0; hinweis(s ? 1 : 0) } },

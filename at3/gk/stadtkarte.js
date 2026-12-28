@@ -2,12 +2,13 @@
 // (½, stadt/karte.js); dort steht „Back to the map“ und fliegt genauso zurück, dorthin, wo man war.
 // Eine Fahrt über zwei Karten: GK (bis 1/16, danach vergrößert) liegt immer unten und ist nie leer. Die Karte des Spiels (weltCv) steht vom ersten Augenblick an unsichtbar am Ziel und lädt 1/8, 1/4 und ½ samt
 // Stadtbild; ab 1/8 blendet sie sich ein, mitgezogen und vergrößert (nur CSS), damit beide Punkt auf Punkt liegen. Ist noch nicht alles da, wird die Fahrt kurz vor 1/8 weich langsamer (höchstens WARTE ms).
+// NK2b: Mit der neuen Nahansicht (?nk=1) gibt es nur noch eine Karte. Dann ist die Fahrt ein gewöhnlicher Flug von bedienung.js, nichts wird übereinandergelegt; der Knopf kommt bei der Ankunft.
 // Anfassen, Mausrad oder Escape hält die Fahrt an; auf dem letzten Stück (rund eine halbe Sekunde) läuft sie zu Ende. „Weniger Bewegung“: Sprung ohne Fahrt. Nichts im Spielstand. Notausschalter ?gk44=0.
 // Schnittstelle: k.stadtkarte.hin(x, y, lod) in Erdzellen (lod wie weltkarte.js, 1 = ½) · zurueck() · faehrt() · mess. Greift nur über öffentliche Stellen zu (AT3SPIEL.karte(), deren gk()). Hauptkern. Besitzer: GK44.
 GK.teil('stadtkarte', K => {
   const karte = () => window.AT3SPIEL?.karte?.(), $ = id => document.getElementById(id); if (!GK.schalter(44) || !$('karte') || !$('weltCv')) return {};
   const { um, kl, weich, ZF } = GK, L = K.lage, k = L.k, cv = $('weltCv'), RUHIG = K.still, NAHT = 32768, TEMPO = 1 / 400, BREMSE = 1 / 900, WARTE = 2600, BLENDE = 240, TOR = 1.32, RO = 1.35;       // Vorschläge (Regel 11)
-  const M = { fahrten: 0, gewartet: 0, spaet: 0 }; let f = null, rett = null, herkunft = null, knopf = null, ort = null, GA = null, stil = null, ab = null;
+  const M = { fahrten: 0, gewartet: 0, spaet: 0 }; let f = null, rett = null, herkunft = null, wartet = 0, knopf = null, ort = null, GA = null, stil = null, ab = null;
   const zu = n => NAHT / 2 ** n * (cv.width ? (cv.clientWidth || cv.width) / cv.width : 1);                              // CSS-Punkte je Erdzelle auf Stufe n der Spielkarte
   const welt = () => !cv.hidden && !(window.AT3VB?.an && AT3VB.ansicht !== 'welt');
 
@@ -38,6 +39,7 @@ GK.teil('stadtkarte', K => {
   function halt(finger) { if (!f || f.fest) return false; if (f.p) setze();      /* zwischen zwei Bildern steht die Kamera auf der Spielkarte */ const inGK = f.inGK, q = { x: k.x, y: k.y, z: k.z }; if (finger) { K.still = false; K.bedienung.fliege(q.x, q.y, Math.min(q.z, L.rast[0]), 9e3); k.x = q.x; k.y = q.y; k.z = q.z } if (!inGK) nachGK(); ende(); K.ob.style.visibility = ''; K.wolken.staerke?.(1); if (!finger) { const z = L.zVon(L.stufe()); setTimeout(() => { if (!f && haken()?.sicht) K.bedienung.fliege(k.x, k.y, z, 260) }, 60) } knopfWeg(); return true }
 
   const hin = (x, y, lod = 1, z = null) => { const KA = karte(), G = haken(); if (!KA || !G || f) return false; const nah = !G.sicht, e = { x: um(x), y, z: z ?? zu(lod) }; knopfWeg(); KA.folgen?.(null); try { KA.suchtrupp?.()?.folgen?.(false) } catch { }
+    if (L.nahAn() && G.sicht) { M.fahrten++; wartet = z == null && lod === 1 ? performance.now() : 0; KA.geh(x * ZF, y * ZF, z == null ? lod : 13 - Math.max(1, L.stBei(z) + 1)); return true }
     if (RUHIG || !G.da || K.kugel.verloren()) { KA.geh(x * ZF, y * ZF, z == null ? lod : 13 - Math.max(1, L.stBei(z) + 1)); return true }
     let a = { x: k.x, y: k.y, z: k.z }; if (nah) { const c = KA.kamera(), r = cv.getBoundingClientRect(), p = KA.punktBei(r.left + 20, r.top + r.height / 2), q = KA.punktBei(r.right - 20, r.top + r.height / 2), d = p && q ? um((q.x - q.y - p.x + p.y) / ZF + 300) - 300 : 0; a = { x: c.x / ZF, y: c.y / ZF, z: d > 0 ? (r.width - 40) / d : zu(c.lod) } }
     M.fahrten++; f = { a, e, lod: z == null ? lod : null, B: bogen(a, e), s: 0, v: 0, t: 0, warte: 0, anker: nah ? { ...a } : null, deck: nah ? 1 : 0, raus: nah, fest: false, frei: false, inGK: false, weg: null }; f.tor = z == null ? stelleBei(f.B, L.rast[L.rast.length - 1] * TOR) : 0; if (z == null) wegStufen(f);
@@ -45,7 +47,7 @@ GK.teil('stadtkarte', K => {
   const zurueck = () => { const h = herkunft; if (!h || f) return false; herkunft = null; return h.lod == null ? hin(h.x, h.y, 1, h.z) : hin(h.x, h.y, h.lod) };
 
   // Vorn in der Bildschleife: ein Schritt auf dem Bogen, bevor kugel.js Kacheln sucht
-  const vorn = (t, dt) => { if (knopf) knopfPruefen(); if (rett) rett = { x: k.x, y: k.y, z: k.z }; if (!f) return; if (!welt() || K.kugel.verloren()) { const e = f.e, l = f.lod; ende(); if (l != null) karte()?.geh(e.x * ZF, e.y * ZF, l); return }
+  const vorn = (t, dt) => { if (knopf) knopfPruefen(); if (wartet && t - wartet > 120 && !K.bedienung.unterwegs()) { const c = karte()?.kamera(), h = ort; wartet = 0; if (herkunft && h && c && !c.globus && c.lod === 1 && Math.hypot(um(c.x / ZF - h.x + 300) - 300, c.y / ZF - h.y) < .25) knopfZeigen(); else herkunft = null } if (rett) rett = { x: k.x, y: k.y, z: k.z }; if (!f) return; if (!welt() || K.kugel.verloren()) { const e = f.e, l = f.lod; ende(); if (l != null) karte()?.geh(e.x * ZF, e.y * ZF, l); return }
     const q = f; if (q.weg) wegWeiter(dt); if (q.stufen && !q.frei) bereit(dt);
     const grenze = q.lod != null && !q.frei ? Math.max(Math.min(q.tor, q.weg?.length > 1 ? q.weg[0].bis || q.tor : q.tor), q.s) : q.B.S, soll = Math.min(TEMPO, Math.max(0, grenze - q.s) * BREMSE * 3.2 + 3e-5); q.v += (soll - q.v) * (soll < q.v ? 1 : 1 - Math.exp(-dt / 170)); q.s = Math.min(q.B.S, q.s + q.v * dt);
     if (q.B.S - q.s < 2e-3) q.s = q.B.S; q.p = q.s >= q.B.S ? { ...q.e } : q.B.ort(q.s); setze();
@@ -71,7 +73,7 @@ GK.teil('stadtkarte', K => {
   { const alt = K.bedienung.ziel; K.bedienung.ziel = () => !f ? alt() : f.lod == null ? f.e : f.weg?.[0]?.ziel || null }
 
   stil = document.createElement('style'); stil.textContent = '#weltCv.gkFahrt{opacity:var(--gkO,0)!important;transform:var(--gkT,none)!important;transform-origin:50% 50%;will-change:transform,opacity}div.gkFahrt{visibility:visible!important}canvas.gk-ob.gkFahrt{visibility:visible!important;opacity:var(--gkO,1)}#gkZurueck{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));min-height:44px;padding:6px 18px;font-size:18px}'; document.head.append(stil);
-  const fang = e => { if (!f || e.type !== 'keydown' && e.target !== cv && e.target !== K.cv || e.type === 'keydown' && e.key !== 'Escape') return; if (e.type === 'pointerdown' && f.inGK) { halt(true); return } if (e.cancelable && e.type !== 'pointerdown') e.preventDefault(); halt(e.type === 'pointerdown'); e.stopImmediatePropagation() };
+  const fang = e => { if (wartet && e.type === 'keydown' && e.key === 'Escape') { K.bedienung.fliege(k.x, k.y, L.stufen().filter(r => r <= k.z).pop() || L.zGlobus(), 260); wartet = 0; e.stopImmediatePropagation(); return } if (!f || e.type !== 'keydown' && e.target !== cv && e.target !== K.cv || e.type === 'keydown' && e.key !== 'Escape') return; if (e.type === 'pointerdown' && f.inGK) { halt(true); return } if (e.cancelable && e.type !== 'pointerdown') e.preventDefault(); halt(e.type === 'pointerdown'); e.stopImmediatePropagation() };
   K.hoere(window, 'pointerdown', fang, true); K.hoere(window, 'wheel', fang, { capture: true, passive: false }); K.hoere(window, 'keydown', fang, true);
 
   K.hoere(window, 'pointerup', e => { if (e.target?.id === 'gkZurueck') e.stopPropagation() }, true);      // vollbild-weltkarten.js hielte das sonst für ein Antippen der Karte und zeigte den Maßstab als Textkarte
@@ -91,4 +93,4 @@ GK.teil('stadtkarte', K => {
   const fensterNeu = () => { const nr = window.AT3SPIEL?.leute?.k, o = K.erde?.orte[nr], z = $('leuteZurueck'); let b = $('gkHinL'); if (!z || !o || hier(o)) { b?.remove(); return } if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'gkHinL'; b.className = 'knopf klein'; b.style.cssText = 'min-height:44px;margin-right:4px'; b.textContent = HIN; z.before(b) } b.onclick = () => gehe(nr) };
   const wache = new MutationObserver(karteNeu), wacheL = new MutationObserver(fensterNeu), wacheF = new MutationObserver(() => { const q = $('leutePfad'); if (q) { wacheF.disconnect(); wacheL.observe(q, { childList: true }); fensterNeu() } });
   wache.observe($('karte'), { childList: true }); if ($('leutePfad')) wacheL.observe($('leutePfad'), { childList: true }); else if ($('feld')) wacheF.observe($('feld').parentNode, { childList: true });
-  return { hin, gehe, zurueck, halt, faehrt: () => !!f, stand: () => f && { s: f.s / f.B.S, z: k.z, deck: f.deck, frei: f.frei, warte: f.warte, lade: f.lade, weg: f.weg?.map(w => w.st).join(), stand: { ...f.stand } }, mess: M, welt() { knopfWeg(); herkunft = null }, aus() { wache.disconnect(); wacheL.disconnect(); wacheF.disconnect(); $('gkHinL')?.remove(); knopfWeg(); ende(); stil.remove(); $('gkHin')?.remove() } } });
+  return { hin, gehe, zurueck, halt, faehrt: () => !!f || !!wartet, stand: () => f && { s: f.s / f.B.S, z: k.z, deck: f.deck, frei: f.frei, warte: f.warte, lade: f.lade, weg: f.weg?.map(w => w.st).join(), stand: { ...f.stand } }, mess: M, welt() { knopfWeg(); herkunft = null }, aus() { wache.disconnect(); wacheL.disconnect(); wacheF.disconnect(); $('gkHinL')?.remove(); knopfWeg(); ende(); stil.remove(); $('gkHin')?.remove() } } });

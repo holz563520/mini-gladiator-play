@@ -11,6 +11,8 @@ GK.teil('lage', K => {
   const rast = K.mp.slice(0, GK.stMax + 1).map(m => m * PIX), grenze = rast.map(z => z * .703), Z512 = K.mp[3] * PIX;
   // Freie Fläche: c = Bildmitte, um die sich alles dreht; ziel = wohin sie nach einer Änderung der Leiste wandert
   const c = { x: 0, y: 0 }, ziel = { x: 0, y: 0 }; let da = false;
+  // NK2b: Raststufen der Nähe (1/8 bis 4×), nur solange k.nah malt; über Städten endet der Zoom früher (K.nahGrenze vom Anschluss, Stufe wie weltkarte.js: 0 = keine Grenze, 1 = ½)
+  const NAHR = [4096, 8192, 16384, 32768, 65536, 131072], rastN = rast.concat(NAHR), nahAn = () => !!K.nah?.da?.();
   const zGlobus = () => Math.min(2 * ziel.x, 2 * ziel.y * .86) / 2 / RAD * .86;
   const hd = () => Math.hypot(Math.max(ziel.x, K.B - ziel.x), Math.max(ziel.y, K.H - ziel.y));                      // weiteste Ecke des Bilds
   const zM0 = () => hd() / RAD * 1.12, zMbei = y => Math.max(zM0(), hd() * 1.1 / Math.max(POL, 150 - Math.abs(y - 150)));   // aufgeklappt wird erst, wenn kein Pol mehr im Bild ist
@@ -23,7 +25,7 @@ GK.teil('lage', K => {
 
   // Eine Ansicht: alle Zahlen einer Kamera. rund: ganze Kartenpunkte, wenn die Karte flach auf einer Raststufe steht (gleichmäßige Pixel, auch für die Schrift)
   const baue = (x, y, z, m0, rund) => { const m = morphBei(y, z), [a, b, C, d, t] = matrix(z), D = a * d - b * C, b0 = (150 - y) / RAD; let vx = 0, vy = 0;
-    if (rund && m === 1 && rast.some(r => Math.abs(z / r - 1) < 1e-6)) { const sx = K.cv.width / K.B, sy = K.cv.height / K.H, X = (m0.x - (a * x + b * y) * z) * sx, Y = (m0.y - (C * x + d * y) * z) * sy; vx = (Math.round(X) - X) / sx; vy = (Math.round(Y) - Y) / sy }
+    if (rund && m === 1 && (nahAn() ? rastN : rast).some(r => Math.abs(z / r - 1) < 1e-6)) { const sx = K.cv.width / K.B, sy = K.cv.height / K.H, X = (m0.x - (a * x + b * y) * z) * sx, Y = (m0.y - (C * x + d * y) * z) * sy; vx = (Math.round(X) - X) / sx; vy = (Math.round(Y) - Y) / sy }
     return { x, y, z, m, t, R: z * RAD, b0, sb: Math.sin(b0), cb: Math.cos(b0), a, b, c: C, d, ia: d / D, ib: -b / D, ic: -C / D, id: a / D, ox: m0.x + vx, oy: m0.y + vy } };
   let gedreht = -1e9;      // Größe gerade geändert: Die Leiste misst sich erst danach, ihr neuer Rand darf die Karte nicht verschieben (sonst wandert sie bei jedem Drehen des Handys ein Stück, GK51)
   let merk = null; const ansicht = () => { const q = merk; if (q && q.x === k.x && q.y === k.y && q.z === k.z && q.cx === c.x && q.cy === c.y && q.B === K.B && q.H === K.H && q.zx === ziel.x && q.zy === ziel.y) return q; merk = baue(k.x, k.y, k.z, c, true); merk.cx = c.x; merk.cy = c.y; merk.zx = ziel.x; merk.zy = ziel.y; merk.B = K.B; merk.H = K.H; return merk };
@@ -55,7 +57,8 @@ GK.teil('lage', K => {
   const st = () => { let s = 0; while (s < rast.length - 1 && k.z >= grenze[s + 1]) s++; return s }, zHalb = () => Math.sqrt(zGlobus() * rast[0]);
   return { k, RAD, rast, POL, zM0, zM: () => zMbei(k.y), morph: () => ansicht().m, schraeg: () => ansicht().t, zGlobus, zHalb, st, stBei: z => { let s = 0; while (s < rast.length - 1 && z >= grenze[s + 1]) s++; return s }, stufe: () => k.z < zHalb() * 1.05 && k.z < rast[0] * .95 ? 0 : st() + 1,
     aufZ, zuZ, ansicht, baue, bilde, bildeD, kameraFuer, rand, halt, raum, mitte: c, ziel, z: () => k.z,
-    zVon: n => n <= 0 ? zGlobus() : rast[Math.min(rast.length, n) - 1], zMax: () => rast[rast.length - 1] * 1.21,
+    zVon: n => n <= 0 ? zGlobus() : nahAn() ? rastN[Math.min(rastN.length, n) - 1] : rast[Math.min(rast.length, n) - 1], zMax: (x = k.x, y = k.y) => nahAn() ? 32768 * (K.nahGrenze?.(x, y) ? .5 ** K.nahGrenze(x, y) : 4) : rast[rast.length - 1] * 1.21,
+    stufen: () => nahAn() ? rastN : rast, nahAn,
     norm: () => k.z * 12.8 / rast[1],                        // Zoom im Maß der Skizze (Kontinent = 12,8): Schwellen für Namen und Schilder
     setze(x, y, n) { raum(true); k.x = x; k.y = y; k.z = this.zVon(n ?? 0); halt(); K.neu = true },
     groesse() { if (da) gedreht = performance.now(); raum(true); halt() },
