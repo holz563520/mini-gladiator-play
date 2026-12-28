@@ -8,7 +8,7 @@ var HAUT=['#fbe6d4','#f5d6bc','#e4bd9d','#c99877'],KLEID=['#ffffff','#f3f0e6','#
 var MERK={},MACH=null;
 function leinwand(w,h){return MACH?MACH(w,h):Object.assign(root.document.createElement('canvas'),{width:w,height:h})}
 // male(P) mit P(x, y, w, h, Farbe) um den Fußpunkt; danach der dunkle Rand ringsum, wie beim Gladiator
-function teil(name,male){if(MERK[name])return MERK[name];var c=leinwand(W,H),g=c.getContext('2d'),m={},k,x,y;
+function teil(name,male){if(MERK[name]&&MERK[name].width)return MERK[name];var c=leinwand(W,H),g=c.getContext('2d'),m={},k,x,y;
  male(function(px,py,w,h,f){for(var j=0;j<h;j++)for(var i=0;i<w;i++)m[(px+i+OX)+','+(py+j+OY)]=f});
  for(k in m){var a=k.split(',');x=+a[0];y=+a[1];g.fillStyle=RAND;g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}
  for(k in m){a=k.split(',');g.fillStyle=m[k];g.fillRect(+a[0],+a[1],1,1)}

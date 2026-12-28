@@ -346,7 +346,10 @@ KK.eingriffInfo=function(w){return eingriffe().auskunft(KK,G,w);};
 function scoutmed(){eingriffe();if(imWorker){if(!G.AT3CHANCE)importScripts('kampfchance.js?v='+v);if(!G.AT3SCOUTMED)importScripts('scoutmed.js?v='+v);}return G.AT3SCOUTMED;}
 KK.arztplan=function(w){return scoutmed().arztplan(KK,G,w);};
 KK.kette=function(w){return scoutmed().kette(KK,G,w);};
-KK.liegebild=function(w){vorbereiten();if(imWorker&&!G.AT3LIEGE)importScripts('liegebild.js?v='+v);return G.AT3LIEGE.male(G.MG,w);};      // KH6a: liegende Figur und abgetrenntes Glied fürs Krankenhaus
+KK.liegebild=function(w){vorbereiten();
+ // KH6d: neuer Pixelstil am Annähtisch (liege-neu.js über den Teilekern); geht dort etwas schief, kommt wie bisher das Bild aus 1.0
+ if(w.neu&&imWorker)try{if(!G.MG.figurRuestung)importScripts('../figur/ruestung.js?v='+v);if(!G.MG.figurTeile)importScripts('../figur/teile.js?v='+v);if(!G.AT3LIEGENEU)importScripts('liege-neu.js?v='+v);return G.AT3LIEGENEU[w.neu==='geht'?'geht':'liegt'](G.MG,w);}catch(e){if(w.neu==='geht')throw e;if(G.console)console.warn('KH6d: '+(e&&e.stack||e));}
+ if(imWorker&&!G.AT3LIEGE)importScripts('liegebild.js?v='+v);return G.AT3LIEGE.male(G.MG,w);};      // KH6a: liegende Figur und abgetrenntes Glied fürs Krankenhaus
 
 // F1a (Thomas 18.11.2026): Kartenfiguren wie 2.0 für das Musterblatt im Master-Editor. figurbild.js und at3-64.js erst beim ersten Auftrag laden.
 // wunsch {seed, n, besucher, palette} → siehe figurbild.js. Verbraucht keinen Spielzufall (MG.s.rng wird zurückgesetzt).
