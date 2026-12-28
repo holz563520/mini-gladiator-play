@@ -36,7 +36,9 @@ const DC={skin:'#e9c5a3',shade:'#b88d6c',hair:'#efece2',hairS:'#bdb8aa',coat:'#e
 const NC={skin:'#f5d6bc',skinS:'#e0b394',blush:'#f2a29a',hair:'#e2b24c',hairL:'#f8dc8c',hairD:'#a8742a',dress:'#f3f0e6',dressS:'#d6d0c0',red:'#b8323a',lip:'#c43a46',lipL:'#e2626c',eye:'#5aa0d8'};
 let docGc=null;
 function docG(){if(docGc)return docGc;const rng=S.rng,g=M.makeGladiator(0);S.rng=rng;g.id='dok-doctor';g.name=DOC;g.age=63;Object.assign(g.appearance,{skin:DC.skin,shade:DC.shade,hair:DC.hair,style:0,beard:0,cloth:DC.coat,silhouette:.95});g.scars=[{part:'head',reason:'Selbstversuch'}];g.kills=0;g.equipment={weapon:null,secondary:null,shield:null,armor:{}};return docGc=g;}
-M.registerFace?.(/hirnhammer|doktor|^medicus$/i,()=>docG());
+// Neue Großaufnahme (at3/doktor-nah.js, Thomas 28.12.2026: überall): einmal beim ersten Bild gebaut. ?dn=0 oder ohne die Datei: das Gesicht wie früher. Der Stuhl in AT3 setzt M.docNah selbst (false = altes Gesicht)
+function nah(){if(M.docNah===undefined){M.docNah=false;if(window.AT3DOKNAH&&!/[?&]dn=0(?![0-9])/.test(typeof location==='undefined'?'':location.search))try{M.docNah=window.AT3DOKNAH.neu(mk,M);}catch(e){console.warn('doktor-nah.js',e);}}return M.docNah;}
+M.registerFace?.(/hirnhammer|doktor|^medicus$/i,()=>docG(),(c,w,h,t)=>{if(nah())closeup(c,w,h,t,doctorBuf(t,{mood:'confident',yaw:.22}));else M.faceShot.paint(c,w,h,{g:docG(),team:0,mood:'calm',yaw:.22,zoom:1.12,talk:M.talkMouth?.(docG())||0,_sprech:true},t);});
 
 // ---------- Hintergrund: Behandlungsraum (für Großaufnahmen 160 × 104 und den Stuhl 220 × 140) ----------
 const roomCache=new Map();
@@ -100,7 +102,7 @@ function blankEyes(q,tilt=0){const cs=Math.cos(tilt),sn=Math.sin(tilt),src=q.get
    const i=(y*FW+x)*4,c=row[Math.floor(u)-x0];if(S[i+3]===0||!c)continue;const sh=((v-y0)/h)*6;
    D[i]=Math.max(0,c[0]-sh);D[i+1]=Math.max(0,c[1]-sh);D[i+2]=Math.max(0,c[2]-sh);D[i+3]=255;}}
  q.putImageData(d,0,0);}
-function doctorBuf(t,o={}){if(M.docNah)return M.docNah.kopf(t,o);/* nur AT3-Stuhl (at3/doktor-nah.js), in 1.0 nie gesetzt */const yaw=o.yaw??Math.sin(t*.8)*.25,base=cutFace('doc',{g:docG(),mood:o.mood||'grin',crossEyes:o.cross??true,yaw},t,'head');
+function doctorBuf(t,o={}){if(nah())return M.docNah.kopf(t,o);const yaw=o.yaw??Math.sin(t*.8)*.25,base=cutFace('doc',{g:docG(),mood:o.mood||'grin',crossEyes:o.cross??true,yaw},t,'head');
  const c=faceBuf('docOut'),q=c.qz;q.clearRect(0,0,FW,FH);const {R,E,L}=tl(q),sx=Math.round(yaw*6),jig=Math.sin(t*9)*.6;
  // Mähne hinter dem Kopf: wild abstehende weiße Büschel rund um den kahlen Schädel
  for(let a=0;a<46;a++){const ang=Math.PI*(.88+a/46*1.24),len=5+hash(a*3.7)*11+(a%5===0?5:0)+jig*hash(a),x0=HEAD.cx+sx*.4+Math.cos(ang)*HEAD.rx*.86,y0=HEAD.cy-4+Math.sin(ang)*HEAD.ry*.86;

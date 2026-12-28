@@ -30,7 +30,7 @@ if(typeof root.importScripts==='function'){
  root.AT3STUHLKERN={male:function(G,w,ladeFS,ladeDOK){var t0=root.performance.now();if(w.weg){WER.delete(w.id);return{weg:true}}
   if(w.g){WER.clear();WER.set(w.id,{g:frisch(w.g),P:null,nr:0,u:0})}var e=WER.get(w.id);if(!e)return{fehlt:true};
   var q=werk(G,ladeFS,ladeDOK),M=G.MG,S=M.s,mr=Math.random,rng=S.rng,tag=S.day,X=q.D,k=CX,P=null,f=w.film;LAUT=[];
-  if(w.alt||!q.nah)delete q.M.docNah;else q.M.docNah=q.nah;      // neue Großaufnahme des Doktors (at3/doktor-nah.js); ?dn=0: die aus 1.0
+  if(w.alt||!q.nah)q.M.docNah=false;else q.M.docNah=q.nah;      // neue Großaufnahme des Doktors (at3/doktor-nah.js); ?dn=0: die aus 1.0
   try{huelle(G,function(){mitLeinwand(function(L){
     if(!q.fertig){X.paintChair(k,BW,BH,0,{g:e.g,key:w.key},null,{});tafel(L[0]);var n=L.length;X.closeup(k,BW,BH,0,null,{});urkunde(L[n]);q.fertig=true;LAUT=[]}
     if(f){if(e.nr!==f.nr){e.nr=f.nr;e.u=0;e.P=X.newProc({g:JSON.parse(JSON.stringify(e.g)),key:w.key,from:w.key,outcome:f.ausgang==='fail'?'fail':'ok',variant:f.variante||null})}

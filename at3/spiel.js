@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='336e3a10', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='50e1d844', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1229,6 +1229,8 @@ if(!/[?&]rz[1358]?=0(?![0-9])/.test(location.search)&&!RZ4_AUS&&!ZIEL_AUS)(funct
 // NA12 Nachtarbeit (nachtlauf.js, NACHTARBEIT_FAHRPLAN.md): Weg, Haus, Kampf, Heimkehr. Gleich geladen, denn mit der Datei ist „Send someone tonight“ im Stadtprofil an; rechnet erst mit dem ersten Trupp. Notausschalter ?na12=0, ?na=0
 if(!/[?&]na(12?|0|2|8|10)?=0(?![0-9])/.test(location.search))(function(){var meld=function(){if(KERN&&window.AT3NACHTLAUF)window.AT3NACHTLAUF.meld(KERN.zustand&&KERN.zustand.nacht,{kern:KERN,karte:function(){return KARTE},json:holeJson,skript:skript,V:V,esc:esc,sprich:sprich,info:function(s){$('weltInfo').textContent=s}})};
  window.addEventListener('at3:nacht',meld);skript('nachtlauf.js','AT3NACHTLAUF').then(meld,function(e){console.warn('Night work:',e)})})();
+// TK13 The Beast Fair (tierring/rat.js, TIERTURNIER_FAHRPLAN.md): Quintus rät zum nächsten Tierturnier, Eingang Missionstafel und Tierkarte; schickt nach dem Ja den Käfigkarren los. Notausschalter ?tk13=0, ?tk=0
+if(!/[?&]tk(13)?=0(?![0-9])/.test(location.search))setTimeout(function(){skript('tierring/rat.js','L4TIERTURNIER').catch(function(e){console.warn('Beast Fair:',e)})},4000);
 // BO3 „The Debt Book“ (ludus/schuldenbuch.js, BOSSE_FAHRPLAN.md): Kontakt, Auftritt, Buchseite, letzte Frage und Folge der zehn Bosse. Geladen erst mit der ersten Meldung des Quest-Kerns (BO0). Notausschalter ?bo3=0, ?bo=0
 if(!/[?&]bo3?=0(?![0-9])/.test(location.search))window.addEventListener('at3:bossquest',function(ev){if(!ev.detail&&!window.AT3SCHULDENBUCH)return;skript('ludus/schuldenbuch.js','AT3SCHULDENBUCH').then(function(){window.AT3SCHULDENBUCH.meld(KERN.zustand.bossquest,{v:V,json:holeJson,skript:skript,anschluss:anschluss,sprich:sprich,
  kern:function(){return KERN},glad:function(){return GLAD},gold:function(){return window.AT3SPIEL.gold()},bereit:function(){return !!GLAD&&!!GLAD.platz&&!fpAn},pause:arenaPause,weiter:arenaWeiter,nah:function(){return nahO('',null,{}).nah()}})}).catch(function(e){console.warn('Debt Book:',e)})});

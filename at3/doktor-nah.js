@@ -3,7 +3,7 @@
 //   Darüber und darunter in derselben Machart (kantige Flächen, Licht von links, keine schwarzen Umrisse): weiße Haarwolken bis auf die Schultern, Glatze mit zwei Haaren, Stirnband mit Spiegel,
 //   Brauen, Schnurrbart, Kragen und zugeknöpfter Kittel mit Blutspritzern, Brusttasche mit Werkzeug und einem Finger, Knöpfe aus Backenzähnen.
 // · Wer sie zeigt: der Behandlungsstuhl (ludus/unten/kh-stuhl.js, Kampfkern) hängt sie als M.docNah an seine eigene Hülle, doktor.js fragt danach; die Sprechblasen der Medicus-Tutorials zeigen
-//   ludus/doktor-kopf.png, einmal aus derselben Zeichnung gemalt (tools/doktor-nah.cjs kopf). 1.0 und 2.0 haben kein docNah und malen wie immer.
+//   ludus/doktor-kopf.png, einmal aus derselben Zeichnung gemalt (tools/doktor-nah.cjs kopf). Seit 28.12.2026 auch 1.0 und 2.0 (Thomas: überall): doktor.js baut sie beim ersten Bild selbst, die Datei steht in den Startlisten vor 'doktor'. Spricht er, bewegt sich der Mund (M.talkMouth).
 // · kopf(t, o) → Leinwand 160 × 104 wie doctorBuf (o: mood, yaw, look, blood, hearts) · rumpf(q, x, y, ab, bis) malt den Kittel darunter weiter.
 // · Leistung: Haare und Kittel einmal vorgezeichnet, je Bild ein Gesicht wie bei jedem Gladiator. Eigene feste Streuung, kein Spielzufall. Notausschalter ?dn=0.
 (function(root){
@@ -12,7 +12,7 @@ var W=160,H=104,RH=160;
 var HAAR=['#fbf9f1','#efece2','#dcd7c9','#bdb8aa','#989284','#726c60'],TUCH=['#f6f2e6','#ece8dc','#d8d2c3','#bfb8a6','#9d9686','#7d7667'],STAHL=['#f4f8f4','#cfd9d8','#a9b2b4','#7d8789','#4d5759'],BLUT=['#a8372f','#8f2a24','#6b2420'],HOLZ=['#7a6450','#5a4a3a','#3d3026'];
 // Züge wie M.faceTraits, Gebiss wie g.teeth
 var ZUEGE={q:0,iris:'#2d6a8a',gap:0,size:2,uneven:1,lid:0,wall:false,brow:0,browLow:false,browArch:true,nose:2,redNose:true,mouth:'line',lipOff:0,chin:1,jaw:0,ears:1,cheek:true,eyeBags:true};
-var MANN={id:'at3-doktor-nah',name:'Doctor Hippolytus Hirnhammer',age:63,potential:60,kills:0,scars:[],body:{},teeth:{missing:[2,5],gold:[6]},equipment:{weapon:null,secondary:null,shield:null,armor:{}},appearance:{skin:'#e0b08a',shade:'#a5744f',hair:'#d9d4c6',style:0,beard:0,cloth:'#ece8dc',faceSeed:'hirnhammer'}};
+var MANN={id:'dok-doctor',name:'Doctor Hippolytus Hirnhammer',age:63,potential:60,kills:0,scars:[],body:{},teeth:{missing:[2,5],gold:[6]},equipment:{weapon:null,secondary:null,shield:null,armor:{}},appearance:{skin:'#e0b08a',shade:'#a5744f',hair:'#d9d4c6',style:0,beard:0,cloth:'#ece8dc',faceSeed:'hirnhammer'}};
 function hs(n){var s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)}
 function R(q,x,y,w,h,c){q.fillStyle=c;q.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
 // Kantige Fläche Zeile für Zeile, wie poly in face-shots.js
@@ -61,7 +61,7 @@ function neu(mk,M){
   var g=schreck?3:Math.min(4,h),px=innen<0?x+1+Math.round(look):x+w-1-g+Math.round(look),py=y+Math.max(0,Math.round((h-g)/2));px=Math.max(x+1,Math.min(x+w-1-g,px));R(q,px,py,g,g,'#2d5a72');R(q,px+(g>2?1:0),py+(g>2?1:0),g>2?g-2:1,g>2?g-2:2,'#1c1a18');R(q,px,py,1,1,'#f5efcf');
   R(q,x+2,y+h,w-4,1,rechts?'#7a4c34':'#8f6244');R(q,x+2,y+h+2,w-4,1,'#8a5a50')}
  // Über dem Gesicht: Mund breit wie bei der kleinen Figur, Farben aus face-shots.js
- function mund(q,m,schreck){if(schreck)return;var w=m==='confident'||m==='nervous'?12:15,a=50,b=m==='roar'?64:m==='confident'||m==='nervous'?55:58,i;poly(q,[[-w,a-1],[w,a-1],[w+1,a+1],[w-2,b-1],[w-6,b+1],[-w+6,b+1],[-w+2,b-1],[-w-1,a+1]],'#5f3d2c');poly(q,[[-w+1,a],[w-1,a],[w-2,b-2],[w-6,b],[-w+6,b],[-w+2,b-2]],'#32191a');
+ function mund(q,m,schreck){if(schreck)return;var spricht=rede>.06;var w=m==='confident'||m==='nervous'?12:15,a=50,b=m==='roar'?64:m==='confident'||m==='nervous'?55:58,i;if(spricht)b=Math.round(54+Math.min(1,rede)*9);poly(q,[[-w,a-1],[w,a-1],[w+1,a+1],[w-2,b-1],[w-6,b+1],[-w+6,b+1],[-w+2,b-1],[-w-1,a+1]],'#5f3d2c');poly(q,[[-w+1,a],[w-1,a],[w-2,b-2],[w-6,b],[-w+6,b],[-w+2,b-2]],'#32191a');
   if(b-a>6){R(q,-w+6,b-3,w*2-12,2,'#854943');R(q,-w+8,b-3,w*2-17,1,'#ac635a')}
   [[-w+2,4,5],[-w+8,4,4],[-w+13,5,5],[w-7,4,4]].forEach(function(z,i){var h=Math.min(z[2],b-a-1);R(q,z[0],a,z[1],h,i===3?'#c8921f':'#cfc09d');R(q,z[0],a,z[1]-1,h-1,i===3?'#e0b02a':'#ece0c0')});if(b-a>6){R(q,-5,b-3,3,2,'#cfc09d');R(q,4,b-3,3,2,'#cfc09d')}
   R(q,-w+6,b+1,w*2-12,1,'#a8604c')}
@@ -101,9 +101,9 @@ if(t%7>.16){R(q,sx-4,6,8,5,'#5f6c6e');R(q,sx-3,7,6,3,'#ece2c8');R(q,sx-1+Math.ro
   q.restore()}
  function unter(q){q.clearRect(0,0,W,H+40);q.drawImage(KITTEL,0,0)}
 
- var AKT={},ZEIL=mk(W,H),z=ZEIL.getContext('2d',{willReadFrequently:false});
- function kopf(t,o){o=o||{};AKT=o;var yaw=o.yaw==null?Math.sin(t*.8)*.25:o.yaw,k=Math.max(0,Math.min(1,t/5)),zoom=1/(1.12*(1+.07*k*k*(3-2*k)));
-  M.faceShot.paint(z,W,H,{g:MANN,mood:o.mood||'grin',crossEyes:true,yaw:yaw,clear:true,zoom:zoom,shake:0,lines:0,team:2,talk:0,scar:false,sink:3,blood:0,under:unter,onHead:oben},t);
+ var AKT={},rede=0,ZEIL=mk(W,H),z=ZEIL.getContext('2d',{willReadFrequently:false});
+ function kopf(t,o){o=o||{};AKT=o;rede=+(o.talk==null?M.talkMouth&&M.talkMouth(MANN):o.talk)||0;var yaw=o.yaw==null?Math.sin(t*.8)*.25:o.yaw,k=Math.max(0,Math.min(1,t/5)),zoom=1/(1.12*(1+.07*k*k*(3-2*k)));
+  M.faceShot.paint(z,W,H,{g:MANN,mood:o.mood||'grin',crossEyes:true,yaw:yaw,clear:true,zoom:zoom,shake:0,lines:0,team:2,talk:rede,scar:false,sink:3,blood:0,under:unter,onHead:oben},t);
   if(o.hearts)for(var i=0;i<3;i++){var n=(t*.6+i/3)%1,x=112+i*9+Math.sin(t*3+i)*3,y=26-n*24;z.globalAlpha=1-n;R(z,x,y,2,2,'#e2626c');R(z,x+3,y,2,2,'#e2626c');R(z,x,y+1,5,2,'#e2626c');R(z,x+1,y+3,3,1,'#e2626c');R(z,x+2,y+4,1,1,'#e2626c')}
   z.globalAlpha=1;return ZEIL}
  function rumpf(q,x,y,ab,bis){q.drawImage(KITTEL,0,ab,W,bis-ab,x,y+ab,W,bis-ab)}
