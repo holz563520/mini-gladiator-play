@@ -1,0 +1,499 @@
+{
+ "_info": "KO3 (KOMITEE_FAHRPLAN.md): englische Texte der Karte unter dem Ludus (at3/ludus/unten/komitee.js). dinge: {name, text:[reihum]}, tuer: Sprüche, solange nichts angemeldet ist. Vorschläge (Regel 11).",
+ "karte": "The Undertaking",
+ "treppe": "Up to the Ludus. Fresh air, fewer plans.",
+ "schild": {
+  "treppe": "Mind Your Words",
+  "saal": "The Committee for Your Own Good",
+  "schatz": "Treasury. Look Poor.",
+  "archiv": "Archive. Nothing Behind the Shelf.",
+  "strategie": "It Seemed Wise at the Time",
+  "reserve": "Not Yours. Yet."
+ },
+ "bild": {
+  "zettel": [
+   "TONIGHT",
+   "SAME AS",
+   "ALWAYS.",
+   "BLAME!"
+  ],
+  "haken": [
+   "C",
+   "S",
+   "Q",
+   "F",
+   "B"
+  ],
+  "matte": "WIPE HERE",
+  "kasten": "IDEAS",
+  "gaeste": "GUESTS",
+  "tafelTitel": "WHOSE FAULT IS IT",
+  "tafelUnten": [
+   "us",
+   "fate",
+   "rats",
+   "YOU"
+  ],
+  "klappe": [
+   "LONG",
+   "SPEECHES"
+  ],
+  "du": "YOU",
+  "urne": "VOTES",
+  "tinte": [
+   "RED",
+   "INK"
+  ],
+  "antraege": "VETOED",
+  "iou": "IOU",
+  "wache": [
+   "GUARD",
+   "IS OUT"
+  ],
+  "pfeil": "NOT HERE",
+  "ruhe": "SHH",
+  "reisswolf": "OOPS",
+  "fertig": "DONE, SOMEHOW",
+  "plaene": [
+   "PLANS",
+   "A TO Y"
+  ],
+  "weit": [
+   "LONG",
+   "VIEW"
+  ],
+  "denken": "THINK HERE",
+  "rechnung": [
+   "1 WALL",
+   "PAID:",
+   "NO."
+  ],
+  "gang": [
+   "DOUBTS:",
+   "BACK UP"
+  ],
+  "schild": {
+   "treppe": [
+    "Mind Your Words"
+   ],
+   "saal": [
+    "The Committee",
+    "for Your Own Good"
+   ],
+   "schatz": [
+    "Treasury",
+    "Look Poor."
+   ],
+   "archiv": [
+    "Archive",
+    "Nothing Behind the Shelf."
+   ],
+   "strategie": [
+    "It Seemed Wise",
+    "at the Time"
+   ],
+   "reserve": [
+    "Not Yours.",
+    "Yet."
+   ]
+  }
+ },
+ "raum": {
+  "treppe": {
+   "name": "The Cloakroom",
+   "text": "Coats, umbrellas and scruples stay out here."
+  },
+  "saal": {
+   "name": "The Committee Room",
+   "text": "Five chairs, one table, no exits marked."
+  },
+  "schatz": {
+   "name": "The Passage",
+   "text": "It leads to the Treasury. Officially it leads to a wall."
+  },
+  "archiv": {
+   "name": "The Archive",
+   "text": "Everything they ever decided, filed under someone else’s name."
+  },
+  "strategie": {
+   "name": "The Strategy Room",
+   "text": "Where plans are made. Then explained. Then blamed."
+  },
+  "reserve": {
+   "name": "The Bricked Arch",
+   "text": "An arch, and a wall where the arch should be."
+  }
+ },
+ "dinge": {
+  "haken": {
+   "name": "Five Hooks",
+   "text": [
+    "Five hooks, five letters. The coats go home with their owners. So does the silver.",
+    "One umbrella stayed behind. It has a hole in it the size of an arrow."
+   ]
+  },
+  "zettel": {
+   "name": "Agenda",
+   "text": [
+    "“Tonight: same as always. Blame!”",
+    "The back lists who was invited. Your name is spelled wrong, twice."
+   ]
+  },
+  "kasten": {
+   "name": "Ideas Box",
+   "text": [
+    "The box has no bottom. The fire bowl below it has no complaints.",
+    "Your idea was received warmly.",
+    "All suggestions are read. By the fire."
+   ]
+  },
+  "schirme": {
+   "name": "Umbrella Stand",
+   "text": [
+    "Two canes, one umbrella, one sword. Weather is unpredictable.",
+    "The sword has a tag: “Forgotten. On purpose.”"
+   ]
+  },
+  "gaeste": {
+   "name": "Guest Book",
+   "text": [
+    "The last guest signed in. There is no column for signing out.",
+    "Someone signed as “Nobody”. The handwriting is Cassian’s."
+   ]
+  },
+  "matte": {
+   "name": "Doormat",
+   "text": [
+    "“Wipe here.” It does not say what.",
+    "Cleaner than most consciences that crossed it."
+   ]
+  },
+  "eimer": {
+   "name": "Bucket",
+   "text": [
+    "The roof has been leaking since the last cost saving.",
+    "Half full, says Quintus. Half gone, says Silvius."
+   ]
+  },
+  "tafel": {
+   "name": "The Board",
+   "text": [
+    "“Whose fault is it.” The red one is you. It is always you.",
+    "Drawn before the facts came in. Saves time."
+   ]
+  },
+  "banner": {
+   "name": "House Banner",
+   "text": [
+    "The moths hold a majority.",
+    "It hides a crack. The crack hides worse."
+   ]
+  },
+  "urkunde": {
+   "name": "Certificate",
+   "text": [
+    "Manager of the Year. Awarded by Q. Synergus, to Q. Synergus.",
+    "The runner-up was also Q. Synergus."
+   ]
+  },
+  "uhr": {
+   "name": "The Clock",
+   "text": [
+    "It has no hands. Meetings end when someone faints.",
+    "It ticks. It just refuses to say why."
+   ]
+  },
+  "striche": {
+   "name": "Chalk Marks",
+   "text": [
+    "Meetings survived. The count stops rather suddenly.",
+    "Someone kept score. Someone else kept the chalk."
+   ]
+  },
+  "klappe": {
+   "name": "Trapdoor",
+   "text": [
+    "For long speeches. The hinges are the best kept thing down here.",
+    "Nobody has ever run over time twice."
+   ]
+  },
+  "sanduhr": {
+   "name": "Hourglass",
+   "text": [
+    "Speaking time. The sand is glued on Quintus’s side.",
+    "It measures patience, not minutes."
+   ]
+  },
+  "urne": {
+   "name": "Ballot Urn",
+   "text": [
+    "Votes are counted before they are cast. Much quicker.",
+    "The padlock is new. The result is not."
+   ]
+  },
+  "tisch": {
+   "name": "The Table",
+   "text": [
+    "Nobody here. The papers are arranged to look busy.",
+    "Half a circle. The other half was cut from the budget.",
+    "Someone carved “I objected” into the wood. Then someone sanded it."
+   ]
+  },
+  "glocke": {
+   "name": "The Bell",
+   "text": [
+    "It rings. Nobody comes. They are at lunch. They are always at lunch.",
+    "A very expensive way to startle a rat."
+   ]
+  },
+  "platz": {
+   "name": "Your Seat",
+   "text": [
+    "Your seat. The only one that pays for the candles.",
+    "Soft, red, and slightly lower than the others."
+   ]
+  },
+  "stuhl0": {
+   "name": "Cassian’s Chair",
+   "text": [
+    "Tall, black, back to the wall. There is a keyhole in it. Do not ask.",
+    "Still warm. He left before you came. He always knows."
+   ]
+  },
+  "stuhl1": {
+   "name": "Silvius’s Chair",
+   "text": [
+    "Padded with receipts. There is a coin slot in the armrest.",
+    "Lamp oil on the headrest. Three layers."
+   ]
+  },
+  "stuhl2": {
+   "name": "Quintus’s Chair",
+   "text": [
+    "The laurel on top still has its price tag.",
+    "He measured the others first. Then he ordered one a hand taller."
+   ]
+  },
+  "stuhl3": {
+   "name": "Fabian’s Chair",
+   "text": [
+    "A folding stool with notches. Every notch is a talent he saw first.",
+    "He says the chair was nothing before he discovered it."
+   ]
+  },
+  "stuhl4": {
+   "name": "Sandor’s Chair",
+   "text": [
+    "The halo is wired to the backrest. In case he slouches.",
+    "Sand on the cushion. Warm, somehow."
+   ]
+  },
+  "leuchter": {
+   "name": "Chandelier",
+   "text": [
+    "Five candles, one for each of them. Yours was never ordered.",
+    "The chain is held by hope and one nail."
+   ]
+  },
+  "tinte": {
+   "name": "Barrel of Ink",
+   "text": [
+    "Red. They buy it by the barrel.",
+    "The black ink ran out. Nobody noticed for a year."
+   ]
+  },
+  "antraege": {
+   "name": "Your Motions",
+   "text": [
+    "Every motion you ever carried. This is where they carried it.",
+    "On top: “Motion to empty this crate.”"
+   ]
+  },
+  "lumpen": {
+   "name": "Dress Code",
+   "text": [
+    "A patched cloak for visitors. The patches are silk.",
+    "Wear this and sigh. The tax man is a sensitive soul."
+   ]
+  },
+  "schale": {
+   "name": "Begging Bowl",
+   "text": [
+    "One coin, nailed to the bottom. For encouragement.",
+    "Look poor. The bowl does half the work."
+   ]
+  },
+  "schloesser": {
+   "name": "Padlocks",
+   "text": [
+    "Seven locks. None of them are on the door.",
+    "The keys are in a safe place. So nobody can find them either."
+   ]
+  },
+  "kisten": {
+   "name": "Crates of IOUs",
+   "text": [
+    "Worth a fortune, if anyone in them is still alive.",
+    "The lower crate holds the promises. It is lighter."
+   ]
+  },
+  "wache": {
+   "name": "Guard Post",
+   "text": [
+    "Guard on break. Since spring.",
+    "The helmet is guarding the stool. It is doing well."
+   ]
+  },
+  "pfeil": {
+   "name": "Helpful Sign",
+   "text": [
+    "“Not here.” It points at the wall with real conviction.",
+    "Thieves respect signage. It is a known weakness."
+   ]
+  },
+  "regal": {
+   "name": "The Shelf",
+   "text": [
+    "Old talks go here. So far nobody has let one finish.",
+    "“Minutes, Vol. I to IX.” Volume VII is a brick.",
+    "One book fell out. It was called “Balance”."
+   ]
+  },
+  "leiter": {
+   "name": "Ladder",
+   "text": [
+    "Leads to the higher lies.",
+    "The third rung is a formality."
+   ]
+  },
+  "pult": {
+   "name": "Archivist’s Desk",
+   "text": [
+    "The archivist was let go. The candle was kept on.",
+    "The ledger is open at “Things We Never Said”."
+   ]
+  },
+  "rollen": {
+   "name": "Scroll Basket",
+   "text": [
+    "Unsigned agreements. Cassian calls them the good ones.",
+    "Tied with ribbon. The ribbon has an alibi."
+   ]
+  },
+  "reisswolf": {
+   "name": "Crate marked Oops",
+   "text": [
+    "Documents that had an accident. With scissors.",
+    "You can piece it together. You will wish you had not."
+   ]
+  },
+  "wand": {
+   "name": "The Big Board",
+   "text": [
+    "Three nails, nothing on them. The committee is between disasters.",
+    "Pale squares where the old plans hung. They ended. Nobody says how."
+   ]
+  },
+  "fertig": {
+   "name": "Done, Somehow",
+   "text": [
+    "Nothing finished yet. That also counts as no failures.",
+    "The space is ready. The excuses too."
+   ]
+  },
+  "kartentisch": {
+   "name": "Map Table",
+   "text": [
+    "The wooden men are ahead of schedule. They do not eat.",
+    "The dagger marks the target. Or the last man who disagreed.",
+    "The wine stain has been promoted to a lake."
+   ]
+  },
+  "rad": {
+   "name": "Decision Wheel",
+   "text": [
+    "The wheel says: blame the weather.",
+    "The wheel says: form a committee.",
+    "The wheel says: again, but louder.",
+    "The wheel says: ask the rat.",
+    "The wheel says: yes. It did not hear the question."
+   ]
+  },
+  "korb": {
+   "name": "Waste Basket",
+   "text": [
+    "Plans A to Y. You are living in Plan Z.",
+    "Still in there: a good idea. Nobody signed for it."
+   ]
+  },
+  "fernrohr": {
+   "name": "Telescope",
+   "text": [
+    "The long view. It faces the wall.",
+    "Through it you can see the bricks in great detail. The future looks solid."
+   ]
+  },
+  "bank": {
+   "name": "Thinking Bench",
+   "text": [
+    "“Think here.” There is dust on it.",
+    "The cushion remembers one person. Briefly."
+   ]
+  },
+  "ziegel": {
+   "name": "Leftover Bricks",
+   "text": [
+    "He ordered eleven too many. Optimist.",
+    "Good bricks. Never convicted of anything."
+   ]
+  },
+  "moertel": {
+   "name": "Bucket of Mortar",
+   "text": [
+    "Set hard around the trowel. Some call it sculpture.",
+    "The mason said he would be right back."
+   ]
+  },
+  "vesper": {
+   "name": "The Mason’s Lunch",
+   "text": [
+    "Bread, cheese, one bite. He left in a hurry, or in the wall.",
+    "The candle burns. Somebody keeps replacing it."
+   ]
+  },
+  "rechnung": {
+   "name": "The Bill",
+   "text": [
+    "“1 wall. Paid: no.” That explains the lunch.",
+    "Silvius disputed the word “wall”."
+   ]
+  }
+ },
+ "tuer": {
+  "schatz": {
+   "name": "Treasury Door",
+   "zu": [
+    "Shut. The hatch at the bottom takes gold. It has never given any.",
+    "You knock. Something heavy pretends to be nothing.",
+    "The wheel turns a little, then thinks better of it."
+   ]
+  },
+  "kult": {
+   "name": "The Shelf that Is Not Quite Shut",
+   "wer": "Sandor Bliss",
+   "zu": [
+    "There is no door here. The Sand would have told you.",
+    "That light? Faith. Also oil. Please step back.",
+    "Knock again when you have less to lose."
+   ]
+  },
+  "reserve": {
+   "name": "The Bricked Arch",
+   "zu": [
+    "A brick wall. It is exactly what it looks like.",
+    "You knock. It is still a wall.",
+    "One brick wobbles. That is all it does."
+   ]
+  }
+ }
+}

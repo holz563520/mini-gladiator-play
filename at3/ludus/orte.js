@@ -18,7 +18,7 @@ var ORTE=[
  ['bowyer','Bowyer','Orontes Arrowhead','Point Away From Face',null,[960,135,1160,290],[1060,300],2.2,{farbe:['#c4ab7e','#a85a36','#6e5a3e']}],
  ['beastrium','Beastrium','Beasts of your own catching','Feeding at Your Own Risk','tierschau',[760,305,970,470],[900,482],2.4,{unten:true,farbe:['#b3a283','#9b4b30','#5a4a38']}],
  ['training-cellar','Training Cellar','Drill & sweat','Promotion Not Guaranteed','training',[1015,325,1205,480],[1095,492],2.0,{unten:true,farbe:['#9e9584','#7d6c58','#4e4538']}],
- ['ludus','Ludus','Living quarters','Temporary Housing','gladiatoren',[930,520,1210,670],[1085,682],2.4,{farbe:['#d8c8a0','#a86e3a','#6e5a3e']}],
+ ['ludus','Ludus','Living quarters','Temporary Housing','gladiatoren',[930,520,1210,670],[1085,682],2.4,{unten:!/[?&](ko|ko3)=0(?![0-9])/.test(root.location&&root.location.search||''),farbe:['#d8c8a0','#a86e3a','#6e5a3e']}],
  ['barracks','Barracks','Your gladiators','Lights Out. Permanently, Eventually.','gladiatoren',[30,345,355,545],[258,557],2.6,{unten:true,farbe:['#a99c7c','#874632','#5e4a33']}],
  ['medicus','Medicus','Healing, sort of','Success Rate: Mixed','heilung',[65,590,410,780],[352,792],2.4,{tafel:'Days Without Deaths: 0',farbe:['#ddcca4','#a44a30','#6e5a3e']}],
  ['courtyard','Courtyard','Heart of the ludus','Loitering Encouraged',null,[380,450,910,775],null,0,{flach:true,anker:[712,520],poly:[[400,470],[620,445],[890,470],[905,700],[760,775],[460,770],[385,640]]}],
