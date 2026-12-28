@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='28ac6572', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='331e8674', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=(/[?&]gk=1(?![0-9])/.test(location.search)||!(/[?&]gk=0(?![0-9])/.test(location.search)||navigator.webdriver));   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16. Seit GK53b Standard (Ja von Thomas, 25.12.2026), ?gk=0 holt die alte zurück, Testbrowser (navigator.webdriver) bekommen die alte, außer mit ?gk=1. Dieselbe Regel in startwahl.js, spiel.js, gk/gk.js; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -149,7 +149,7 @@ function starten(o){
 
  // ── Vom Weltkern (über kernstart.js beiWs): Erde und Kartenstücke weiterreichen ──
  function beiWs(d){if(tot||!bk)return;
-  if(d.art==='wsErde'){gen=d.gen;seed=d.seed;if(GKW)gkErde(d.buf);BRS.clear();BRK=null;bekannt.clear();bilderWeg();fehlt.clear();offen.clear();blickK=-1;M.stuecke=0;sdAn('leeren');
+  if(d.art==='wsErde'){gen=d.gen;seed=d.seed;if(GKW){GKE={seed:seed,welt:d.buf.slice()};gkErde(d.buf)}BRS.clear();BRK=null;bekannt.clear();bilderWeg();fehlt.clear();offen.clear();blickK=-1;M.stuecke=0;sdAn('leeren');
    if(okern)okern.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf.slice()});   // N7a2a: eigene Kopie der Erde für den Ortskern
    if(mkern)mkern.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf.slice()});   // N15a: eigene Kopie für den Marktkern
    if(!TW_AUS){var twe={gen:gen,seed:seed,buf:d.buf.slice()};if(TWELT)TWELT.welt(twe);else TW_ERDE=twe}   // T2: eigene Kopie der Erde für den Tierkern
@@ -940,6 +940,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // Flächen der festen Objekte an den Bildkern; der sucht die Lage, backt das Bild ins Bodenbild und meldet die Lage zurück (LUD). Antippen der Grundfläche
  // oder der Gebäude darüber ruft o.beiLudus. Nichts je Bild außer dem Vergleich beim Antippen. ──
  var LUDQ=null, LUD=null, LUDS='';
+ var GKE=null;      // KO12: Welt für den Globus des Komitees (komitee/globus.js), nur gelesen. erde = fertige Rechnung der Globuskarte, wenn sie schon offen war
  function ludusSenden(){if(!bk||gen<0||!LUDQ)return;var sp=[];FEST.forEach(function(e){var ob=FOBJ&&FOBJ[e.art],fl=ob&&ob.karte&&ob.karte.flaeche,w=fl?fl.w|0:1,h=fl?fl.h|0:1;if(e.art==='leiche')return;sp.push(e.anl?[e.x-(w>>1),e.y-(h>>1),w,h]:[e.x,e.y,w,h])});
   var m={art:'ludus',gen:gen,mx:LUDQ.x|0,my:LUDQ.y|0,flach:!!LUDQ.flach,sperr:LUDQ.fest?[]:sp};if(LUDQ.fest)m.fest=LUDQ.fest;var k=JSON.stringify(m);if(k===LUDS)return;LUDS=k;bk.postMessage(m)}
  function ludusBei(cx,cy){if(!LUD||glob||cam.lod>=STUFEN)return false;var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),Z=zf(),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY=(cam.x+cam.y)*16-cam.z*8+((cy-r.top)*f-cv.height/2)*Z;
@@ -1287,7 +1288,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
        // AR2c1: für First Person (AR2c2)
   besucherListe:function(){var L=[];BESU.forEach(function(e,id){L.push({id:id,st:e.st,typ:e.typ,sitz:e.sitz,pr:e.pr,sp:e.sp,sx:e.sx,sy:e.sy,sitzt:!!e.sitzt,bild:BFIG.has(e.typ)})});return L},figurBlaetter:figurBlaetter,figurVergessen:figurVergessen,figurTest:function(){var L=[];FIG.forEach(function(f){L.push(f.c)});if(FLAST)L.push(FLAST.c);return L},figurHat:function(id,gv){var f=FIG.get(id);GV[id]=gv;return !!f&&(gv==null||f.gv===gv)},nahStufe:nahStufe,nahLastFehlt:function(st){return st===4?!FN4LAST:!FNLAST},nah4Test:function(){var L=[];FN4.forEach(function(f){L.push(f.c)});if(FN4LAST)L.push(FN4LAST.c);return L},nahHat:function(id,gv){var f=(nahStufe()===4?FN4:FN).get(id);return !!f&&(gv==null||f.gv===gv)},nahSichtbar:function(){var L=[];PER.forEach(function(e,id){if(e.sx!=null&&e.sx>-1e8)L.push(id)});return L},nahTest:function(){var L=[];FN.forEach(function(f){L.push(f.c)});if(FNLAST)L.push(FNLAST.c);return L},tiere:tiere,wild:wild,wildListe:function(){return WILD.map(function(e){var B=e.sx>-1e8?wildBild(e):null;return{id:e.id,art:WART[e.art],x:e.x,y:e.y,hp:e.hp,leit:e.leit,sx:e.sx,sy:e.sy,ersatz:B?!!B.ersatz:null}})},bewegte:bewegte,tierwelt:function(){return TWELT},fest:festSetzen,
   geist:function(d){geistSetzen(d)},geistInfo:function(){return geist?{wege:geist.wege.length/3,bauten:geist.bauten.map(function(e){return e.art}),ok:geist.ok,hand:geist.hand,sicht:M.geistSicht|0,bilder:M.geistBilder|0}:null},      // N12fa
-  gk:function(){return GA},ludus:function(d){LUDQ=d&&d.x!=null?d:null;if(GA)GA.ludus(LUDQ);if(!LUDQ){LUD=null;LUDS=''}ludusSenden()},ludusPlatz:function(){return LUD},ludusBei:ludusBei,   // LB6
+  gk:function(){return GA},gkWelt:function(){return GKE&&{seed:GKE.seed,welt:GKE.welt,ludus:LUDQ,erde:GA&&GA.k&&GA.k.erde||null}},ludus:function(d){LUDQ=d&&d.x!=null?d:null;if(GA)GA.ludus(LUDQ);if(!LUDQ){LUD=null;LUDS=''}ludusSenden()},ludusPlatz:function(){return LUD},ludusBei:ludusBei,   // LB6
   festListe:function(){return FEST.map(function(e){return{art:e.art,x:e.x,y:e.y,r:e.r,anl:e.anl,sx:e.sx,sy:e.sy,bild:!!FBILD[e.art+':'+(e.r|0)]}})},
   meute:meute,meuteListe:function(){var tk=plTick(),L=[];MEUTE.forEach(function(m){var p=meLage(m.t,tk);m.h.forEach(function(e){L.push({id:e.d.id,name:e.d.name,q:m.t.q,zu:m.t.zu,x:p[0],y:p[1],geht:p[2],sx:e.sx,sy:e.sy})})});return L},      // N10c2b1
   tiereListe:function(){var t=performance.now(),L=[];TIER.forEach(function(e,id){var p=tierLage(e,t);L.push({id:id,x:p[0],y:p[1],dir:e.dir,zust:e.zust,bild:!!TBILD,sx:e.sx,sy:e.sy})});return L},

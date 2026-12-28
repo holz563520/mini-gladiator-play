@@ -57,7 +57,7 @@ function boden(g,x,y,w,h){platten(g,x,y,w,h);var y1=y+h,i,k;teppich(g,y,y1);
  // Kratzer der Geheimtür, Kreide im Gang
  if(y<C+34&&y1>C)for(k=0;k<3;k++)for(i=0;i<18;i++){var a=.15+i*.075,rr=44+k*7;R(g,Math.round(142+Math.cos(a)*rr),Math.round(C+1+Math.sin(a)*rr*.5),2,1,'rgba(226,216,190,.3)')}
  if(y<470&&y1>400){for(i=0;i<22;i++)R(g,258+(i&1),408+i,1,1,'rgba(226,220,204,.75)');for(i=0;i<6;i++){R(g,258-i,430-i,1,1,'rgba(226,220,204,.75)');R(g,259+i,430-i,1,1,'rgba(226,220,204,.75)')}pt(g,TX.bild.gang[0],259,445,'rgba(226,220,204,.75)');pt(g,TX.bild.gang[1],259,453,'rgba(226,220,204,.75)')}}
-var NETZ={knoten:[['oben',116,150],['t1',118,196],['t2',130,250],['t3',196,300],['s1',340,300],['s2',360,244],['b1',404,236],['m1',540,236],['b2',670,250],['s3',736,262],['s4',742,300],['v1',356,372],['v2',470,386],['v3',610,386],['v4',714,366],['p1',400,192],['p2',462,194],['c1',880,300],['c2',918,250],['c3',940,196],
+var NETZ={knoten:[['oben',116,150],['t1',118,196],['t2',130,250],['t3',196,300],['s1',340,300],['s2',392,262],['b1',408,238],['m1',540,236],['b2',670,250],['s3',736,262],['s4',742,300],['v1',356,372],['v2',470,386],['v3',610,386],['v4',714,366],['p1',400,192],['p2',462,194],['c1',880,300],['c2',918,250],['c3',940,196],
  ['g1',258,356],['g2',258,500],['g3',260,668],['d1',178,672],['d2',176,612],['e1',340,668],['e2',420,630],['e3',540,612],['e4',656,640],['e6',682,668],['e5',800,672],['f1',900,672],['f2',956,618]].map(function(k){return{id:k[0],x:k[1],y:k[2]}}),
  kanten:'oben-t1 t1-t2 t2-t3 t3-s1 s1-s2 s2-b1 b1-m1 m1-b2 b2-s3 s3-s4 s4-c1 c1-c2 c2-c3 s1-v1 v1-v2 v4-s4 v3-v4 b1-p1 p1-p2 t3-g1 g1-g2 g2-g3 g3-d1 d1-d2 g3-e1 e1-e2 e2-e3 e3-e4 e4-e6 e6-e5 e5-f1 f1-f2'.split(' ').map(function(s){return s.split('-')})};
 var SITZE=[['voss',424],['greasepalm',482],['synergus',540],['keeneye',598],['bliss',656]].map(function(s){return{figur:s[0],x:s[1],y:294}});
@@ -161,6 +161,24 @@ function saalAn(){var K=KK,t=TX.bild,i;
  ding('banner',330,66,40,88);ding('urkunde',374,88,40,36);ding('uhr',670,80,30,88);ding('striche',750,118,38,40);ding('klappe',608,A+4,50,28);ding('tafel',488,76,108,102);ding('sanduhr',422,156,26,34);ding('urne',696,184,34,58);ding('tinte',300,336,36,40);ding('antraege',740,338,42,38);ding('leuchter',480,192,120,34);
  ding('tisch',390,296,300,54);ding('glocke',551,288,28,28);ding('platz',508,334,64,64);
  K.ort({id:'ko-banner2',name:TX.dinge.banner.name,sub:TX.dinge.banner.text[1],platzhalter:false,rect:{x:706,y:66,w:42,h:88},tuer:{x:728,y:A+14},anker:{x:728,y:66}})}
+
+// ══════ Der Globus im Saal (KO12): dreht sich, zeigt die echten Klimazonen dieser Welt und öffnet groß (komitee/globus.js). Notausschalter ?ko12=0 ══════
+var GLOBUS=!/[?&]ko12=0(?![0-9])/.test(SUCHE),GX=342,GFY=236,ZF=['1d4560','c9dbe0','e8ecea','a39a83','3d5a3f','5e7a40','8b934a','b39a58','a08a4a','d8b878','c0983f','2f6a3a','4f6440','3f6a55','8b7a68','28597a'].map(function(h){return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4),16)]});
+function weltZonen(){try{var A=root.AT3SPIEL,k=A&&A.karte&&A.karte(),q=k&&k.gkWelt&&k.gkWelt();if(q&&q.welt&&q.welt.length>=1800000)return q.welt.subarray(1620000,1800000)}catch(e){}return null}      // Klimazone je Erdzelle, gleiche Lage wie weltgen.js ansicht().zon
+function kugelMalen(g,f,n,Z){var r=25,d=2*r+1,b=g.createImageData(d,d),x,y,i;for(y=-r;y<=r;y++)for(x=-r;x<=r;x++){var q=x*x+y*y;if(q>r*r+8)continue;i=((y+r)*d+x+r)*4;if(q>(r-1)*(r-1)){b.data[i]=26;b.data[i+1]=18;b.data[i+2]=12;b.data[i+3]=255;continue}
+  var z=Math.sqrt(r*r-q),t=.36,Y=y*Math.cos(t)-x*Math.sin(t),X=x*Math.cos(t)+y*Math.sin(t),la=Math.asin(Math.max(-1,Math.min(1,Y/r))),lo=Math.atan2(X,z)+f/n*6.2832,cx=((Math.floor(lo/6.2832*600)%600)+600)%600,cy=Math.max(0,Math.min(299,Math.floor((la/3.1416+.5)*300))),zo;
+  if(Z)zo=Z[cy*600+cx];else{var h=Math.sin(cx*.0419+2)*Math.cos(cy*.055)+Math.sin(cx*.0733+cy*.05)*.6+Math.sin(cy*.09-cx*.0314)*.5;zo=cy<22||cy>276?1:h<.25?0:cy<60||cy>240?4:Math.abs(cy-150)<30?11:h>1.1?14:cy<120?5:9}
+  var c=ZF[zo]||ZF[0],l=(x+y)*-.012+.95+(z/r-.6)*.35;l=Math.round(l*5)/5;if(zo===0&&(cx+cy)%9===0)l+=.12;b.data[i]=Math.min(255,c[0]*l);b.data[i+1]=Math.min(255,c[1]*l);b.data[i+2]=Math.min(255,c[2]*l);b.data[i+3]=255}return b}
+function globusAn(){if(!GLOBUS)return;var t=TX.bild,Z=weltZonen(),n=30;
+ steht('globus',GX-32,64,90,GFY,10,function(g,w,h){[[8,2],[52,-2]].forEach(function(q){strich(g,q[0],h-4,32+q[1]*4,h-26,4,O);strich(g,q[0]+1,h-4,33+q[1]*4,h-26,2,HO[0])});R(g,4,h-5,10,4,O);R(g,50,h-5,10,4,O);R(g,5,h-5,8,2,ME[2]);R(g,51,h-5,8,2,ME[2]);R(g,28,h-26,8,16,O);R(g,29,h-25,6,14,HO[2]);
+  R(g,12,h-18,40,11,O);R(g,13,h-17,38,9,ME[2]);R(g,13,h-17,38,1,ME[4]);pt(g,t.globus,32,h-12.4,'#24130a')});
+ // Messingbogen hinten, Kugel, Achsknöpfe: ein Ding aus n Bildern
+ var c=U.leinwand(51*n,51),cg=c.getContext('2d'),i;for(i=0;i<n;i++)cg.putImageData(kugelMalen(cg,i,n,Z),i*51,0);
+ var r=U.leinwand(68,68),g=r.getContext('2d');for(i=0;i<150;i++){var a=-1.95+i*.0218;R(g,Math.round(34+Math.cos(a)*30)-2,Math.round(34+Math.sin(a)*30)-2,5,5,O)}for(i=0;i<150;i++){a=-1.95+i*.0218;R(g,Math.round(34+Math.cos(a)*30)-1,Math.round(34+Math.sin(a)*30)-1,3,3,i%12<2?ME[4]:ME[2])}
+ [[-1.93,1],[1.21,-1]].forEach(function(q){var x=Math.round(34+Math.cos(q[0])*28),y=Math.round(34+Math.sin(q[0])*28);scheibe(g,x,y,3,O);scheibe(g,x,y,2,ME[4])});
+ var rect={x:GX-34,y:GFY-90,w:68,h:68};KK.leben({id:'ko-globuskugel',rect:rect,fps:5,ebene:'sortiert',fy:GFY+.2,male:function(z,t){var s=seit('globus'),f=RUHE?4:Math.floor(t*2.5+(s<1.5?s*20:0))%n;z.drawImage(c,f*51,0,51,51,rect.x+9,rect.y+9,51,51);z.drawImage(r,rect.x,rect.y)}});
+ ding('globus',GX-32,GFY-90,64,92)}
+function globusAuf(){var A=root.AT3SPIEL,k=A&&A.karte&&A.karte();if(!GLOBUS||!(k&&k.gkWelt&&k.gkWelt()))return false;teile().then(function(o){if(!da())return;var G=root.L4KOGLOBUS;if(!G||!G.da()){antwort(TX.dinge.globus.name,TX.globus.aus);return}if(KK.karteZu)KK.karteZu();G.seite({titel:TX.globus.titel,satz:reihum('globus-satz',TX.globus.satz),t:function(k){return TX.globus[k]}})});return true}
 
 // ══════ Durchgang zur Schatzkammer ══════
 function bereit(id){var t=TUER[id];try{return !!(t&&typeof t.oeffne==='function'&&(!t.bereit||t.bereit()))}catch(e){return false}}
@@ -278,7 +296,7 @@ function tuerTipp(id){var t=TUER[id],e=TX.tuer[id];if(bereit(id)){try{t.oeffne()
 function tipp(id){var m,e;if((m=/^ko-tuer-(\w+)$/.exec(id))){tuerTipp(m[1]);return true}
  if((m=/^ko-raum-(\w+)$/.exec(id))){e=TX.raum[m[1]];antwort(e.name,e.text,TX.schild[m[1]]);return true}
  if(!(m=/^ko-(\w+)$/.exec(id)))return false;id=m[1]==='banner2'?'banner':m[1];e=TX.dinge[id];if(!e)return false;
- wecke(id);if((id==='tisch'||id==='platz'||id==='glocke')&&tischTipp(id))return true;if((id==='wand'||id==='fertig')&&wandTipp(id))return true;
+ wecke(id);if(id==='globus'&&globusAuf())return true;if((id==='tisch'||id==='platz'||id==='glocke')&&tischTipp(id))return true;if((id==='wand'||id==='fertig')&&wandTipp(id))return true;
  antwort(e.name,reihum(id,e.text));return true}
 
 // ══════ Aufbau ══════
@@ -291,7 +309,7 @@ function anmelden(K){KK=K;SEIT={};IDS=[];WACH={};B.gehkarte(K,G,[{x:102,y:A-58,w
  B.gewoelbe(K,{id:'ko-wand-e',x:290,w:500,fy:C,seed:15,boegen:[290,790],fackeln:[306,774]});
  B.gewoelbe(K,{id:'ko-wand-f',x:850,w:210,fy:C,seed:19,boegen:[850,1060],fackeln:[],loecher:[1050]});
  for(var r in RAEUME){var q=RAEUME[r],e=TX.raum[r];K.ort({id:'ko-raum-'+r,name:e.name,sub:e.text,sign:TX.schild[r],flach:true,platzhalter:false,rect:{x:q[0],y:q[1]-132,w:q[2],h:q[3]+132},tuer:{x:q[0]+q[2]/2,y:q[1]+q[3]-20},anker:{x:q[0]+q[2]/2,y:q[1]-100}})}
- treppeAn();saalAn();schatzAn();archivAn();strategieAn();reserveAn();
+ treppeAn();saalAn();globusAn();schatzAn();archivAn();strategieAn();reserveAn();
  B.ratte(K,{id:'ko-ratte-a',x0:300,x1:398,fy:A+5,seed:4,periode:16});B.ratte(K,{id:'ko-ratte-b',x0:860,x1:1048,fy:C+4,seed:11,periode:21});
  K.gehkarte.setze({x:264,y:456,w:24,h:136},2);K.wegnetz(NETZ);tischAn(K);wandAn(K);lebenAn(K)}
 if(root.addEventListener){
@@ -301,7 +319,7 @@ if(root.addEventListener){
  root.addEventListener('ludus4u:auf',function(e){if(e.detail&&e.detail.id!=='komitee')weg()})}
 
 // ══════ Übrige Teile des Komitees, erst wenn gebraucht ══════
-var TEILE=[['tafel','L4KOTAFEL'],['buehne','L4KOBUEHNE'],['wand','L4KOWAND'],['rufe','L4KORUFE']],LAED=null,BILD={},NAMEN={voss:'Cassian Voss',greasepalm:'Silvius Greasepalm',synergus:'Quintus Synergus',keeneye:'Fabian Keeneye',bliss:'Sandor Bliss',overdraft:'Aurelia Overdraft'};
+var TEILE=[['globus','L4KOGLOBUS'],['tafel','L4KOTAFEL'],['buehne','L4KOBUEHNE'],['wand','L4KOWAND'],['rufe','L4KORUFE']],LAED=null,BILD={},NAMEN={voss:'Cassian Voss',greasepalm:'Silvius Greasepalm',synergus:'Quintus Synergus',keeneye:'Fabian Keeneye',bliss:'Sandor Bliss',overdraft:'Aurelia Overdraft'};
 function skript(pfad,global){return root[global]?Promise.resolve(true):new Promise(function(ja){var s=D.createElement('script');s.src=BASIS+pfad+VQ;s.onload=function(){ja(true)};s.onerror=function(){s.remove();ja(false)};D.head.appendChild(s)})}
 function teile(){if(LAED)return LAED;if(!D.getElementById('koCss')){var l=D.createElement('link');l.id='koCss';l.rel='stylesheet';l.href=BASIS+'komitee/komitee.css'+VQ;D.head.appendChild(l)}      // fehlt eine Datei, geht alles andere weiter
  return LAED=TEILE.reduce(function(p,t){return p.then(function(o){return skript('komitee/'+t[0]+'.js',t[1]).then(function(ok){o[t[0]]=ok;return o})})},Promise.resolve({}))}

@@ -99,3 +99,20 @@
 @media(max-height:700px){.ko-buehne{height:314px}.ko-kopf{height:50px}.ko-satz{font-size:21px;min-height:66px}.ko-kurz{font-size:17px;margin-top:5px}.ko-pap{padding:7px 11px 8px}.ko-wahl .ko-buehne{height:132px}.ko-wahl .ko-raum{transform:translateY(-180px)}.ko-weg{padding:5px 10px 6px}.ko-weg h3{font-size:21px}.ko-weg dl{font-size:17px;grid-template-columns:80px 1fr}.ko-fuss{padding:6px 6px 7px}}
 @media(orientation:landscape) and (max-height:520px){.ko{display:grid;grid-template-columns:390px 1fr;grid-template-rows:auto 1fr auto}.ko-kopf{grid-column:1/3;height:46px}.ko-buehne{grid-row:2/4;height:auto;border-bottom:0;border-right:3px solid #412614}.ko-rede,.ko-wege,.ko-zettel{grid-column:2}.ko-archiv .ko-regal{grid-column:1;grid-row:2/4;height:auto;border-bottom:0;border-right:3px solid #412614}.ko-archiv .ko-akten{grid-row:2/4}.ko-fuss{grid-column:2}.ko-brett{grid-column:1;grid-row:2/4;border-right:3px solid #412614}.ko-fertig{grid-column:2;grid-row:2/4}.ko-wahl .ko-buehne{height:auto}.ko-wahl .ko-raum{transform:none}.ko-voll{grid-column:1/3!important}.ko-satz{font-size:21px;min-height:0}}
 @media(prefers-reduced-motion:reduce){.ko-raum,.ko-balken i{transition:none}.ko-notiz.neu{animation:none}}
+/* KO12: der Globus auf der Schautafel und als ganze Seite (komitee/globus.js) */
+.ko-globus{position:absolute;inset:0;background:#efe0b6;color:#8e1f2a}
+.ko-g-titel{position:absolute;left:6px;right:6px;top:2px;height:20px;font-size:18px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ko-g-feld{position:absolute;left:4px;right:4px;top:24px;bottom:4px;background:#0a0f18;border:2px solid #24140a;overflow:hidden}
+.ko-g-rahmen{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0}.ko-g-rahmen.da{opacity:1}
+.ko-g-warte{position:absolute;left:0;right:0;top:44%;text-align:center;color:#d8c499;font-size:18px;padding:0 10px}
+.ko .ko-g-nah{position:absolute;z-index:3;background:none;border:0;padding:0 0 8px;display:flex;align-items:flex-end;justify-content:flex-end;font-size:17px;color:#24140a}
+.ko-g-nah span{background:#f0dfb0;border:2px solid #24140a;padding:1px 7px 2px;margin-right:5px}
+.ko .ko-g-nah[hidden]{display:none}
+.ko-tafel.gross{position:fixed;left:0;top:0;width:100%;height:100%;z-index:20;pointer-events:auto}
+.ko-tafel.gross .ko-g-titel{display:none}.ko-tafel.gross .ko-g-feld,.ko-globusseite .ko-g-feld{left:0;right:0;top:54px;bottom:0;border:0}
+.ko-g-leiste{position:absolute;inset:0;pointer-events:none;color:#24140a}.ko-g-leiste button{pointer-events:auto}
+.ko-g-zoom{position:absolute;right:8px;top:64px;display:grid;gap:8px}.ko-g-zoom .ko-k{width:48px;height:48px;font-size:28px}
+.ko-g-orte{position:absolute;left:0;right:0;bottom:0;padding:8px 6px calc(10px + env(safe-area-inset-bottom));background:#24140acc}
+.ko-g-reihe{display:flex;gap:7px;overflow-x:auto;pointer-events:auto;scrollbar-width:none}.ko-g-reihe .ko-k{flex:none;min-height:44px;white-space:nowrap}.ko-g-reihe .ko-k[aria-pressed=true]{background:#8e1f2a;color:#fff4d8}
+.ko .ko-g-satz{color:#f6ecd0;font-size:19px;padding:0 6px 8px}
+.ko.ko-globusseite{position:fixed;inset:0;z-index:2147480000;background:#0a0f18}

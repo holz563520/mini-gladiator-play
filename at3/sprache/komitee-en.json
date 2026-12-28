@@ -96,7 +96,8 @@
     "Not Yours.",
     "Yet."
    ]
-  }
+  },
+  "globus": "SOON OURS"
  },
  "raum": {
   "treppe": {
@@ -467,6 +468,13 @@
     "“1 wall. Paid: no.” That explains the lunch.",
     "Silvius disputed the word “wall”."
    ]
+  },
+  "globus": {
+   "name": "The Globe",
+   "text": [
+    "The whole world, slightly squashed. Quintus leaned on it.",
+    "Give it a spin. Wherever it stops, someone owes Silvius money."
+   ]
   }
  },
  "tuer": {
@@ -495,5 +503,15 @@
     "One brick wobbles. That is all it does."
    ]
   }
+ },
+ "globus": {
+  "titel": "The Globe",
+  "satz": [
+   "All of this could be yours. Most of it already hates you.",
+   "Fabian marked every town with talent. The rest is wet.",
+   "It turns by itself. Nobody has dared to ask why."
+  ],
+  "aus": "The globe is stuck. This device cannot turn a whole world.",
+  "ko.g.titel": "The Globe"
  }
 }

@@ -125,5 +125,7 @@ T.zeige=function(el,d,opt){opt=opt||{};opt.t=opt.t||function(k){return k};var L=
  if(art==='verlauf'){var Rn=(d.reihen||[]).map(function(r){return{k:r.k,ehr:r.ehr,p:(r.p||[]).filter(function(p){return p&&gut(p[0])!=null&&gut(p[1])!=null}).map(function(p){return[gut(p[0]),gut(p[1])]}).sort(function(a,b){return a[0]-b[0]}).slice(-31)}}),gz=Rn[opt.zeig|0];Rn=Rn.filter(function(r){return r.p.length});if(Rn.indexOf(gz)>=0)opt.zeig=Rn.indexOf(gz);d={art:art,titel:d.titel,einheit:d.einheit,reihen:Rn};
   // Für einen Verlauf braucht es mindestens drei Tage Werte. Fehlen sie, nimmt der Baukasten von selbst Balken.
   if(!Rn.some(function(r){return r.p.length>=3})){d={titel:d.titel,einheit:d.einheit,werte:Rn.map(function(r){return{k:r.k,n:r.p[r.p.length-1][1],ehr:r.ehr}})};art='balken'}}
+ // KO12: Orte auf dem großen Globus (komitee/globus.js), wenn die Bühne ihn anbietet und das Gerät ihn kann. Die flache Karte bleibt der Ersatz
+ if(art==='karte'&&opt.globus&&!opt.sofort&&self.L4KOGLOBUS&&L4KOGLOBUS.da()){var flach=Object.assign({},opt,{globus:false}),gb=L4KOGLOBUS.tafel(el,d,{t:opt.t,zeig:opt.zeig,ersatz:function(){return T.zeige(el,d,flach)}});if(gb)return gb}
  var B={balken:balken,vergleich:vergleich,verlauf:verlauf,karte:karte,agenda:agenda}[art]||leer,b=B(L,d,opt);b.male(1);T.zeichnungen++;var l=lauf(b.male,opt);return{ziel:b.ziel,dauer:l.dauer,halt:l.halt,art:art}};
 T.STEMPEL=STEMPEL;T.zahl=zahl;T.wert=wert;self.L4KOTAFEL=T})();

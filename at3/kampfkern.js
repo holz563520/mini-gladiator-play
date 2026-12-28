@@ -755,7 +755,7 @@ KK.schrumpfkopf=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performan
  function rs(x,y,s){var n=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177))|0;n=Math.imul(n^n>>>13,1103515245);return((n^n>>>16)>>>0)/4294967296}
  // Der echte Kopf aus 1.0, ein Punkt = ein Punkt, ohne Helm (das Gesicht ist die Ware) und ohne Schatten am Boden
  function roh(g){var c=new G.OffscreenCanvas(W,H),k=c.getContext('2d',{willReadFrequently:true}),e=g.height/180*1.14*.6,q=JSON.parse(JSON.stringify(g)),leer=function(){return{weapon:null,secondary:null,shield:null,armor:{}}};q.enemyGear=leer();q.equipment=leer();
-  k.translate(AX,AY);k.scale(1/e,1/e);k.ellipse=function(){};M.renderForgeEffects(k,[{x:0,y:0,z:0,angle:0,part:'head',seed:0,g:q,kopfAlt:true/* KR2: eckige Vorlage, bis KR5 */}],[]);return k.getImageData(0,0,W,H).data}
+  k.translate(AX,AY);k.scale(1/e,1/e);k.ellipse=function(){};M.renderForgeEffects(k,[{x:0,y:0,z:0,angle:0,part:'head',seed:0,g:q}],[]);return k.getImageData(0,0,W,H).data}
  // Vorlage von vorn in s Bildpunkten je Punkt: Farbe und Art (1 Haut, 2 Haar, 3 genäht oder gemalt) je Bildpunkt, u, v = Lage im 1.0-Kopf
  function vorlage(e,s){var g=e.g,ap=g.appearance,S=saat(e.id+'|'+g.name),D=roh(g),haar=rgb(ap.hair),haut=rgb(ap.skin),schatt=rgb(ap.shade),hd=mi(haar,[18,15,18],.45),hl=mi(haar,[201,163,116],.3),F=M.faceTraits(g),fr=!!e.frisch,x,y,i,j,
    art=new Uint8Array(W*H),far=[],TW=W*s,TH=H*s,C=new Float32Array(TW*TH*3),A=new Uint8Array(TW*TH),eig=function(n){return rs(n,11,S)};
