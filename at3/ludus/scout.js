@@ -84,6 +84,8 @@ function leiste(x,k,f){var e=P&&P.querySelector('.tspu');if(!x){if(e)e.remove();
 function los(was,w){if(SEITE==='liste'&&LI.los(was,w))return;MNR++;if(tun()&&(was==='alles'||was==='tun')){liste(was==='tun'?w.id:0);return}if(was==='zurueck1'){LI.zurueck1(w.id,w.e).catch(warne);return}if(was==='zu')zu();else if(was==='zurueck')zurueck();else if(was==='mann')mann(w);else if(was==='sprung')sprung(w.id,w.seite);else if(wege[was])Promise.resolve(wege[was]({heim:rueckweg(),pid:typeof w==='number'?w:0})).then(function(ok){if(ok!==false&&OFFEN)verdecke()}).catch(warne)}
 function marktLaden(){return skript('ludus/scoutmarkt.js',function(){return root.AT3SCOUTMARKT}).then(function(){return root.AT3SCOUTMARKT})}
 if(!/[?&]ts7=0(?![0-9])/.test(root.location.search||''))wege.bedarf=function(o){return marktLaden().then(function(M){return M.auf(o)})};
+// TS10: Knopf „The knife“. scoutmesser.js hängt sich selbst an wege.messer und meldet sich auf dem Spielfeld, wenn ein Schritt der Kette das Ja braucht. Notausschalter ?ts10=0
+if(!/[?&]ts(4|6|10)=0(?![0-9])/.test(root.location.search||''))BEREIT.then(function(ok){if(ok)return skript('ludus/scoutmesser.js',function(){return root.AT3SCOUTMESSER})}).catch(warne);
 // Fort und genau hierher zurück, an dieselbe Stelle
 function rueckweg(){var h=HEIM,s=SEITE,id=PID,y=rolle().scrollTop,F=FEST,m=MANN;if(s==='kader')WO.y=y;return function(){HEIM=h;zeige();merkeIds();GL=null;FEST=F;if(s==='liste'&&LI.da()){SEITE='liste';PID=id;LI.wieder();rolle().scrollTop=y;neu();return}if(s==='mann'&&per(id)&&m){SEITE='mann';PID=id;mannMalen(m,y);neu()}else{var fort=s==='mann'&&!per(id);SEITE='';kader();if(fort)zeile(t('spiel.fort',{n:vor(NAMEN[id])}));neu()}}}
 function weiter(f){var her=rueckweg();verdecke();if(!f(her))her()}

@@ -85,6 +85,9 @@ KA.behandle=function(wunsch,basis,v){return frage('behandle','wunsch',wunsch,bas
 // KH3: Eingriffe des Medicus (eingriff.js im Kampfkern)
 KA.eingriff=function(wunsch,basis,v){return frage('eingriff','wunsch',wunsch,basis,v);};
 KA.eingriffInfo=function(wunsch,basis,v){return frage('eingriffInfo','wunsch',wunsch,basis,v);};
+// TS10: Arztplan und Kette des Talentscouts (scoutmed.js im Kampfkern). ?ts=0 und ?ts4=0 prüft der Aufrufer (ludus/scoutmesser.js), der Kampfkern bekommt sie nicht
+KA.arztplan=function(wunsch,basis,v){return frage('arztplan','wunsch',wunsch,basis,v);};
+KA.kette=function(wunsch,basis,v){return frage('kette','wunsch',wunsch,basis,v);};
 KA.liegebild=function(wunsch,basis,v){return frage('liegebild','wunsch',wunsch,basis,v);};      // KH6a (liegebild.js)
 // F1a: Kartenfiguren wie 2.0 (Posenblätter, voll und AT3-64) im Kampfkern zeichnen lassen. wunsch {seed, n, besucher, palette}
 KA.figuren=function(wunsch,basis,v){return frage('figuren','wunsch',wunsch,basis,v);};
