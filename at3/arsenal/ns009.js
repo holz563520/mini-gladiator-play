@@ -6,7 +6,8 @@ const klappe=(x,y)=>x>=-10&&x<=-3&&y>=-4&&y<=4&&!(x<=-10&&Math.abs(y)===4);
 const D='#262d33',M='#46525a',L='#6f7f88',H='#a9b9bf',X='#14181b',G='#c8963e',g='#80571f',K='#ffe2a0',W='#a8642e';
 AT3ARSENALBILD.neu('ns009',{
  satz:'Lets them see exactly who is killing them.',
- umriss:(x,y)=>teller(x,y)||kamin(x,y)||klappe(x,y),
+ // Kamin und Klappe gerundet, weil die Nahaufnahme feiner abfragt als in ganzen Bildpunkten
+ umriss:(x,y)=>{const a=Math.round(x),b=Math.round(y);return teller(x,y)||kamin(a,b)||klappe(a,b)},
  vorn(z,q){
   // Kamin aus Messing hinter dem Schild: Haube, Schlitze, Tragring
   for(let y=-13;y<=-5;y++)for(let x=-3;x<=5;x++)if(kamin(x,y))z.pix(x,y,y<=-10?(x<1?K:G):x<1?K:x<2?G:g);
