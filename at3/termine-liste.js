@@ -6,7 +6,8 @@
 'use strict';
 var L=[
  {id:'TR',art:'gladiator',datei:'termine-tr.js',aus:'tr'},      // MA2: Gladiatorenturniere aus turnierkalender.js, dazu die offene Herausforderung als Brief
- {id:'TK',art:'beast',datei:'tierturnier-termine.js',aus:'tk'}      // TK10: Tierturniere an den Tagen 16 und 28
+ {id:'TK',art:'beast',datei:'tierturnier-termine.js',aus:'tk'},      // TK10: Tierturniere an den Tagen 16 und 28
+ {id:'HR',art:'race',datei:'hunderennen-termine.js',aus:'hr'}      // HR2: Hunderennen an den Tagen 3, 14 und 26
 ];
 if(typeof module!=='undefined'&&module.exports)module.exports=L;root.AT3TERMINELISTE=L;
 })(typeof self!=='undefined'?self:globalThis);
