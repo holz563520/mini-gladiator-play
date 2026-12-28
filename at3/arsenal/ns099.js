@@ -3,7 +3,7 @@
  const u=(x,y)=>{x=Math.round(x);y=Math.round(y);const a=Math.abs(x);
   // Giebel, Eckaufsätze, Firstaufsatz, Gebälk, Säulenwand, Stufen
   if(y<=-12&&y>=-20)return a<=(y+20)*1.75+1||y>=-18&&y<=-13&&a>=14&&a<=16;
-  if(y<-20)return y>=-24&&a<=(y===-24?1:2);
+  if(y<-20)return y>=-23&&a<=(y===-23?1:2);
   return y<=-7?a<=16:y<=11?a<=12:y<=14?a<=13:y<=17&&a<=15},
  D='#241509',G=['#d99c2b','#f6d06a','#fff4c0','#a36c1a','#6b430f'],N='#161129';
 AT3ARSENALBILD.neu('ns099',{
@@ -27,7 +27,7 @@ AT3ARSENALBILD.neu('ns099',{
   z.rect(-14,-12,29,1,G[1]);z.rect(1,-12,14,1,G[0]);
   z.kreis(0,-15,2,G[0]);z.pix(-1,-16,G[2]);z.pix(0,-15,'#c22a2a');z.pix(1,-14,G[4]);z.pix(-4,-14,G[1]);z.pix(-5,-14,G[0]);z.pix(-6,-13,G[1]);z.pix(4,-14,G[0]);z.pix(5,-14,G[3]);z.pix(6,-13,G[0]);z.pix(-3,-13,G[0]);z.pix(3,-13,G[3]);
   // Aufsätze: Goldkugel am First, Feuerschalen an den Ecken
-  z.rect(-1,-23,3,4,G[0]);z.rect(-1,-23,2,2,G[1]);z.pix(-1,-23,G[2]);z.pix(1,-21,G[3]);z.rect(-1,-20,3,1,G[4]);
+  z.rect(-1,-22,3,3,G[0]);z.rect(-1,-22,2,1,G[1]);z.pix(-1,-22,G[2]);z.pix(1,-21,G[3]);z.rect(-1,-20,3,1,G[4]);
   for(const s of [-15,15]){z.rect(s-1,-18,3,6,G[0]);z.pix(s-1,-17,G[2]);z.pix(s,-17,G[1]);z.rect(s+1,-17,1,4,G[3])}
   // Stufen, jede heller Tritt, dunkle Stirn; Blut rinnt die Mitte herab
   for(const [y,n,h] of [[12,13,3],[15,15,3]]){z.rect(-n,y,2*n+1,h,G[0]);z.rect(-n,y,2*n+1,1,G[1]);z.rect(-n,y,n,1,G[2]);z.rect(-n,y+h-1,2*n+1,1,G[4]);z.rect(n-3,y+1,4,1,G[3])}
