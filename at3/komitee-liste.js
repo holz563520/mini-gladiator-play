@@ -5,7 +5,8 @@
 (function(root){
 'use strict';
 var L=[
- {id:'MA',figur:'synergus',kern:'komitee/manager.js',text:'sprache/komitee-manager-en.json',aus:'ma'}      // KO6: The Ten-Day Drill
+ {id:'MA',figur:'synergus',kern:'komitee/manager.js',text:'sprache/komitee-manager-en.json',aus:'ma'},     // KO6: The Ten-Day Drill
+ {id:'FI',figur:'greasepalm',kern:'komitee/kasse.js',text:'sprache/komitee-kasse-en.json',aus:'fi'}       // KO10: The Purse, Counted Twice (kleines Beispiel, FI9 ersetzt die Zeile)
 ];
 if(typeof module!=='undefined'&&module.exports)module.exports=L;root.AT3KOMITEELISTE=L;
 })(typeof self!=='undefined'?self:globalThis);

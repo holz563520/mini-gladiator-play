@@ -11,6 +11,9 @@
 //  prognose(z, id, tag, tage) → {hp, stufe, partner} am Morgen von tag; tage = Plan zum Ausprobieren wie bei tkPlan, sonst der gespeicherte. Ändert nichts
 //  buche(z, id, q, {sieg:1|0|-1, hp, tot, lern, gegner, runde, tuch, hahn, kills}) → 1 genau einmal je q und Tier, sonst 0. hahn, kills = a.hahn und a.kills aus dem Ring (TK6): dann bucht der Hahnenhof (huErgebnis, Preis 0)
 //  buch(z, id) → {kaempfe:[höchstens 12 {tag, gegner, runde, sieg, hp, tuch}], kurve:[höchstens 30 [tag, hp, gelernt]], rivalen:{id:[Siege, Niederlagen]}, tot:tag|null}
+//  TK14, Titel: Der Titel (Feld ti) bleibt am Namen. Zum Titel merkt sich der Eintrag Name und Art (nm), denn ein verkauftes oder totes Tier steht in keiner Liste mehr. Ein Champion, der verkauft wird oder
+//  dessen Buch nach 30 Tagen schließt, bleibt als eine Zeile in z.tks.ehre [id, name, art, titel, tag, 's' verkauft | 'x' tot] (höchstens 8). daten(z).ehre = alle Champions, die fort sind;
+//  daten(z, id) dazu wer {Kennung:{name, besitzer}} für bekannte Gegner (tierfeld.js), tier {name, sorte, titel, da, tot, fort …} und vor [[tag, hp]] = Prognose der Plantage (geschätzt, die Oberfläche zeichnet sie gestrichelt).
 // Befehle: tkTag {q, id, tag, was 'spar'|'rest'|''} Tag des Spielers · tkPlan {q, id, tage:[{tag, was}]} ersetzt den Plan, Tage des Spielers bleiben, außer Reise und Kampf fallen darauf · tkFrei {q, id} Plan weg.
 //  Quittung in daten(z).meld {n, q, ok, grund: '' | gone | late (nicht in den nächsten 14 Tagen) | busy | away | full | off, zahl}. Meldung at3:tierstall, Frage kern.tierstall(id)
 //
@@ -23,7 +26,7 @@
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'';
-var AUS=/[?&]tk8?=0(?![0-9])/.test(Q),TAG=12000,STAND=1,VOR=14,MAXE=16,KAEMPFE=12,KURVE=30,RIVALEN=8,MAXQ=64,MAXB=13000,TOTTAGE=30,BEREIT=90,HEIL=15,WEGHEIL=5,WASSER=8,PLATZ=9;
+var AUS=/[?&]tk8?=0(?![0-9])/.test(Q),TAG=12000,STAND=1,VOR=14,MAXE=16,KAEMPFE=12,KURVE=30,RIVALEN=8,MAXQ=64,MAXB=13000,TOTTAGE=30,EHRE=8,BEREIT=90,HEIL=15,WEGHEIL=5,WASSER=8,PLATZ=9;
 var WAS={spar:'s',rest:'r',road:'o',fight:'f',home:'h'},WORT={s:'spar',r:'rest',o:'road',f:'fight',h:'home'},VON={s:'spieler',p:'plan',z:'ziel'},FORT='rofh',TEIL={train:'s',rest:'r',road:'o',fight:'f',home:'h'};
 var NACH={hund:[[65,74,80,86,90,94,96,98,100,100],[50,50,52,54,55,57,57,58,59,60]],katze:[[64,70,76,80,83,87,89,91,94,97],[51,53,54,56,57,57,58,59,59,60]],baer:[[64,72,77,80,84,86,89,93,95,98],[50,52,55,56,57,57,58,59,59,60]],
  rind:[[93,96,97,98,98,98,99,99,99,100],[91,93,94,95,95,96,96,97,97,98]],hahn:[[61,64,67,70,73,76,79,83,88,95],[57,58,58,59,59,59,60,60,61,64]]};
@@ -70,7 +73,16 @@ function anlegen(z,id){var S=z.tks||(z.tks=neu(z)),k;if(!S.t){S.t={};S.q=S.q||[]
  var L=Object.keys(S.t);if(L.length>=MAXE){L=L.filter(function(i){return !S.t[i].p&&S.t[i].alt==null&&!S.t[i].ti}).sort(function(a,b){var A=S.t[a],B=S.t[b];return(B.x!=null)-(A.x!=null)||A.kd-B.kd||(a<b?-1:1)});if(!L.length)return null;delete S.t[L[0]]}
  k=S.t[id]={p:null,alt:null,soll:null,j:0,kd:-1,w:-1,b:[],k:'',r:{},ti:null,x:null};return k}
 function leer(e){return !e.p&&e.alt==null&&!e.b.length&&!e.ti&&e.x==null}
-function aufraeumen(z){var S=z.tks;if(S&&S.t&&!Object.keys(S.t).length&&!S.q.length&&!(S.erben&&Object.keys(S.erben).length))z.tks=null}
+function aufraeumen(z){var S=z.tks;if(S&&S.t&&!Object.keys(S.t).length&&!S.q.length&&!(S.erben&&Object.keys(S.erben).length)&&!(S.ehre&&S.ehre.length))z.tks=null}
+// ── TK14: Titel bleibt am Namen ──
+function merke(e,o){if(e&&e.ti&&o&&!e.nm)e.nm=[String(o.name||'').slice(0,40)||'?',String(o.srt||'').slice(0,12)||'?']}
+function nameAus(z,id){var L=z.tkt&&!z.tkt.roh&&z.tkt.letzt&&z.tkt.letzt.tiere||[];for(var i=0;i<L.length;i++)if(L[i]&&L[i].id===id&&txt(L[i].name,40))return[L[i].name,String(L[i].sorte||'?').slice(0,12)];return null}
+function ehren(z,id,e,wie,tag){var n=e.nm||nameAus(z,id),S=z.tks;if(!e.ti||!n)return;S.ehre=(S.ehre||[]).filter(function(r){return r[0]!==id});S.ehre.push([id,n[0],n[1],e.ti,Math.max(0,tag),wie]);if(S.ehre.length>EHRE)S.ehre.shift()}
+function werVon(b){var F=mod('AT3TIERFELD','tierfeld.js'),W={},L=Object.keys(b.rivalen).concat(b.kaempfe.map(function(k){return k.gegner}));if(!F||!F.wer)return W;      // bekannte fremde Tiere: Name und Besitzer zur Kennung
+ L.forEach(function(g){if(!g||W[g]||g==='men')return;var x=null;try{x=F.wer(g)}catch(e){}if(x&&x.name)W[g]={name:String(x.name),besitzer:String(x.besitzer||'')}});return W}
+function ehre(z){var S=z.tks,R=[],da={},id;if(!S||S.roh||!S.t)return R;(S.ehre||[]).forEach(function(r){R.push({id:r[0],name:r[1],sorte:r[2],titel:r[3],tag:r[4],wie:r[5],buch:0})});
+ var L=null;for(id in S.t){var e=S.t[id];if(!e.ti)continue;if(e.x==null){L=L||alle(z);if(eins(L,id))continue}var n=e.nm||nameAus(z,id);if(n)R.push({id:id,name:n[0],sorte:n[1],titel:e.ti,tag:e.x!=null?e.x:tagVon(z),wie:e.x!=null?'x':'s',buch:1})}
+ return R.sort(function(a,b){return b.tag-a.tag||(a.id<b.id?-1:1)})}
 
 // ── Plan ──
 function zeichen(e,d,nr){var p=e&&e.p,i=p?d-p[0]:-1;return p&&i>=0&&i<p[1].length?p[nr].charAt(i):'.'}
@@ -112,15 +124,15 @@ function stelle(z,e,o,d,E){var ist=lern(z,o).an,c=was(z,o.k,d,E),hat=voraus(z,o.
 function schritt(z){var S=z.tks,E,L,d=tagVon(z);if(!z.gla||S&&S.roh)return;if(AUS){if(S&&S.t)aus(z);return}
  if(S&&S.t&&S.tag>=d)return;E=einsatz(z);if(!S&&!E.length)return;L=alle(z);
  E.forEach(function(x){(x&&x.ids||[]).forEach(function(id){if(!ein(z,id)&&eins(L,id)&&voraus(z,id,d,E))anlegen(z,id)})});S=z.tks;if(!S||!S.t)return;S.tag=d;
- var D=TT().lebt(z);Object.keys(S.t).forEach(function(id){var e=S.t[id],o=eins(L,id);if(e.x!=null){if(d-e.x>TOTTAGE)delete S.t[id];return}
-  if(!o){if(!D['$'+roh(id)])delete S.t[id];else{e.p=null;zurueck(z,id,e)}return}
+ var D=TT().lebt(z);Object.keys(S.t).forEach(function(id){var e=S.t[id],o=eins(L,id);merke(e,o);if(e.x!=null){if(d-e.x>TOTTAGE){ehren(z,id,e,'x',e.x);delete S.t[id]}return}
+  if(!o){if(!D['$'+roh(id)]){ehren(z,id,e,'s',d-1);delete S.t[id]}else{e.p=null;zurueck(z,id,e)}return}
   var M=lies(e,d),f=freiVon(z,o);if(M[d]&&f.grund==='away'&&!turnier(z,id))delete M[d];      // mit der Meute oder einer Fuhre fort: dieser Plantag fällt aus
   schreibe(e,M,d);stelle(z,e,o,d,E);if(leer(e)){delete S.t[id];return}
   e.k=(e.k+zwei(d%1296)+zwei(hpVon(z,o))+zwei(Math.round((1000-restVon(z,o))/10))).slice(-6*KURVE)});
  schlank(S);melden(z);aufraeumen(z)}
 function aus(z){var S=z.tks,L=null;Object.keys(S.t).forEach(function(id){var e=S.t[id];if(e.p||e.alt!=null||e.j){e.p=null;zurueck(z,id,e);if(e.j){L=L||alle(z);joch(e,eins(L,id),0)}}if(leer(e))delete S.t[id]});aufraeumen(z)}
 // Höchstens MAXB Zeichen: zuerst gehen die ältesten Kämpfe der längsten Bücher
-function schlank(S){var n=0;while(JSON.stringify(S.t).length>MAXB&&n++<400){var g=null;for(var id in S.t)if(S.t[id].b.length>1&&(!g||S.t[id].b.length>g.b.length))g=S.t[id];if(!g)break;g.b.shift()}}
+function schlank(S){var n=0;while(JSON.stringify(S.t).length+(S.ehre?JSON.stringify(S.ehre).length:0)>MAXB&&n++<400){var g=null;for(var id in S.t)if(S.t[id].b.length>1&&(!g||S.t[id].b.length>g.b.length))g=S.t[id];if(!g)break;g.b.shift()}}
 
 // ── Befehle ──
 var ARTEN={tkTag:function(w){return !!w&&txt(w.q,40)&&txt(w.id,48)&&ganz(w.tag,0,1e6)&&['spar','rest',''].indexOf(w.was)>=0},
@@ -151,7 +163,7 @@ function sperrt(z,art,w){var a=z.gla,x;if(AUS||!a||!SPERRE[art])return 0;
 
 // ── Buchen ──
 function buche(z,id,q,r){if(AUS||!z||!z.gla||z.tks&&z.tks.roh||!txt(q,80)||!r)return 0;var o=eins(alle(z),id),d=tagVon(z),k=hash(id+'|'+q).toString(36),S,e,hp;if(!o||z.tks&&z.tks.q&&z.tks.q.indexOf(k)>=0)return 0;
- festhalten(z,o);e=anlegen(z,id)||{p:null,alt:null,soll:null,j:0,kd:-1,w:-1,b:[],k:'',r:{},ti:null,x:null};S=z.tks;S.q.push(k);if(S.q.length>MAXQ)S.q.shift();
+ festhalten(z,o);e=anlegen(z,id)||{p:null,alt:null,soll:null,j:0,kd:-1,w:-1,b:[],k:'',r:{},ti:null,x:null};S=z.tks;S.q.push(k);if(S.q.length>MAXQ)S.q.shift();merke(e,o);
  hp=Math.max(0,Math.min(100,Math.round(+r.hp||0)));var s=r.sieg===-1?-1:r.sieg?1:0,g=typeof r.gegner==='string'?r.gegner.slice(0,24):'';
  if(o.h&&r.hahn&&z.gla.hu){var w={q:'tk'+k,k:'tk'+k,sieg:s===1?1:0,preis:0,tag:d,haehne:[{id:o.id,hahn:r.hahn,kills:Math.max(0,Math.min(99,r.kills|0))}]};if(HOF()&&HOF().ARTEN.huErgebnis(w))HOF().befehl(z,'huErgebnis',w)}
  if(r.tot)sterben(z,o);else TT().turnier(z,o.id,{sieg:s,hp:o.h&&r.hahn?null:hp,lern:r.hahn?null:r.lern,wasser:WASSER});
@@ -183,7 +195,9 @@ function prognose(z,id,tag,tage){var L=AUS?[]:alle(z),o=eins(L,id);if(!o)return 
  return{hp:Math.min(100,k),stufe:Math.round(T.stufe({stufe:o.stufe,rest:g.rest})*100)/100,partner:mal?Math.round(summe/mal*100)/100:0}}
 
 // ── Auskunft, Meldung, Spielstand ──
-function daten(z,id){if(AUS||!z||!z.gla)return null;var S=z.tks,P={};if(id)return kopie({tag:tagVon(z),plan:plan(z,id),buch:buch(z,id),frei:frei(z,id)});if(S&&S.t)for(var i in S.t)if(S.t[i].p)P[i]=plan(z,i);return kopie({tag:tagVon(z),tiere:tiere(z),plan:P,meld:z.tksM?z.tksM.m:null})}
+function daten(z,id){if(AUS||!z||!z.gla)return null;var S=z.tks,P={};if(id){var e=ein(z,id),o=tiere(z).filter(function(t){return t.id===id})[0]||null,E=ehre(z),g=E.filter(function(r){return r.id===id})[0]||null,pl=plan(z,id),vor=[];
+  if(o&&pl.length)for(var t=tagVon(z)+1,bis=Math.min(tagVon(z)+VOR,pl[pl.length-1].tag+1);t<=bis;t++){var pr=prognose(z,id,t);if(pr)vor.push([t,Math.round(pr.hp)])}
+  return kopie({tag:tagVon(z),plan:pl,buch:buch(z,id),frei:frei(z,id),tier:o?Object.assign({da:1,tot:null},o):g?{id:id,name:g.name,sorte:g.sorte,titel:g.titel,da:0,tot:g.wie==='x'?g.tag:null,fort:g.wie==='s'?g.tag:null}:e&&e.x!=null?{id:id,name:e.nm?e.nm[0]:'',sorte:e.nm?e.nm[1]:'',titel:null,da:0,tot:e.x,fort:null}:null,vor:vor,ehre:E,wer:werVon(buch(z,id))})}if(S&&S.t)for(var i in S.t)if(S.t[i].p)P[i]=plan(z,i);return kopie({tag:tagVon(z),tiere:tiere(z),plan:P,meld:z.tksM?z.tksM.m:null,ehre:ehre(z)})}
 function kennung(z){return z.tksM?z.tksM.n+':'+tagVon(z)+':'+z.version:''}
 function stand(S){return kopie(S.roh||Object.assign({format:STAND},S))}
 function abdruck(S,f){f(hash(JSON.stringify(stand(S))))}
@@ -191,10 +205,11 @@ function abdruck(S,f){f(hash(JSON.stringify(stand(S))))}
 function ausStand(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;if(ganz(d.format,STAND+1,1e6))return{roh:kopie(d)};
  var S={tag:ganz(d.tag,-1,1e9)?d.tag:-1,t:{},q:[]},id,n=0;if(Array.isArray(d.q))S.q=d.q.filter(function(q){return txt(q,8)}).slice(-MAXQ);
  for(id in d.t||{}){var e=d.t[id],o,p;if(!/^[ht]:./.test(id)||id.length>48||!e||typeof e!=='object'||n>=MAXE)continue;var b01=function(v){return v===0||v===1?v:null},t0=function(v){return ganz(v,-1,1e9)?v:-1};p=e.p;
-  o=S.t[id]={p:null,alt:b01(e.alt),soll:b01(e.soll),j:e.j===1?1:0,kd:t0(e.kd),w:t0(e.w),b:[],k:'',r:{},ti:txt(e.ti,80)?e.ti:null,x:ganz(e.x,0,1e9)?e.x:null};n++;
+  o=S.t[id]={p:null,alt:b01(e.alt),soll:b01(e.soll),j:e.j===1?1:0,kd:t0(e.kd),w:t0(e.w),b:[],k:'',r:{},ti:txt(e.ti,80)?e.ti:null,x:ganz(e.x,0,1e9)?e.x:null};n++;if(o.ti&&Array.isArray(e.nm)&&e.nm.length===2&&txt(e.nm[0],40)&&txt(e.nm[1],12))o.nm=e.nm.slice();
   if(Array.isArray(p)&&p.length===3&&ganz(p[0],0,1e9)&&/^[.srofh]{1,14}$/.test(p[1])&&/^[.spz]{1,14}$/.test(p[2])&&p[1].length===p[2].length)o.p=p.slice();
   if(Array.isArray(e.b))o.b=kopie(e.b.filter(function(b){return Array.isArray(b)&&b.length===6&&ganz(b[0],0,1e9)&&typeof b[1]==='string'&&b[1].length<=24&&ganz(b[2],0,99)&&ganz(b[3],-1,1)&&ganz(b[4],0,100)&&ganz(b[5],0,100)}).slice(-KAEMPFE));
   if(typeof e.k==='string'&&/^([0-9a-z]{6}){0,30}$/.test(e.k))o.k=e.k;var m=0;for(var g in e.r||{}){var r=e.r[g];if(m<RIVALEN&&g.length<=24&&Array.isArray(r)&&r.length===2&&ganz(r[0],0,1e6)&&ganz(r[1],0,1e6)){o.r[g]=r.slice();m++}}}
+ if(Array.isArray(d.ehre)){var H=d.ehre.filter(function(r){return Array.isArray(r)&&r.length===6&&txt(r[0],48)&&txt(r[1],40)&&txt(r[2],12)&&txt(r[3],80)&&ganz(r[4],0,1e9)&&(r[5]==='s'||r[5]==='x')}).slice(-EHRE);if(H.length)S.ehre=kopie(H)}      // TK14
  if(d.erben&&typeof d.erben==='object'){S.erben={};for(id in d.erben)if(id.length<=24&&ganz(d.erben[id],1,1e6))S.erben[id]=d.erben[id]}      // Zähler der Erben gehört tierfeld.js (TK3)
  return S}
 

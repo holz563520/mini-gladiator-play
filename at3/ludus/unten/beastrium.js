@@ -18,6 +18,7 @@
 //   von selbst. Was nicht in die Bildzelle passt, wird etwas kleiner gezeichnet. Alte Tiere ohne Angaben bleiben wie in SL8. Notausschalter ?ce7=0.
 // · HU6b: Hahnenkisten an der freien Wand neben der Treppe kommen aus hahn/kaefige.js (anmelden/abmelden), Notausschalter ?hu=0, ?hu6=0.
 // · BT3: Das Tor am Ende des unteren Gangs (Sandgrube The Nursery) kommt aus unten/tiergrube.js, Notausschalter ?bt=0, ?bt3=0.
+// · TK14: Die Tierkarte hat den Knopf „The Bite Book“ und zeigt den Titel am Namen; ein Tier mit Titel hat statt des Holzbretts eine goldene Plakette (beides aus tierring/buch.js, L4BISSBUCH). Notausschalter ?tk=0, ?tk14=0.
 // · BT4: Ein Tier, das Placida gerade in der Sandgrube hat (L4PLACIDA.fort), fehlt im Käfig; die Karte sagt es.
 // · Gruft der Tiere: AT3 führt keine gefallenen Tiere, darum leere Nischen, leere Täfelchen und „Waiting list: long“ (ehrlich gemeldet).
 // · Kosten: Boden, Wände, Käfige einmal vorgezeichnet, je Bild nur drawImage; Tierbilder im Worker; Daten alle 5 s nur solange die Karte offen ist; alles beim Verlassen frei.
@@ -242,18 +243,20 @@ function ce5Stil(){if(D.getElementById('ce5Css'))return;var c=D.createElement('s
 // BT5: Schalter „Send to training“ und Knopf je Sorte (tierfreigabe.js), geladen beim ersten Öffnen
 var BT5L=0;function bt5(){return root.L4TIERFREIGABE||null}
 function bt5Laden(){if(bt5()){bt5().holen();return}if(BT5L||/[?&]bt[125]?=0(?![0-9])/.test(root.location&&root.location.search||''))return;BT5L=1;var s=D.createElement('script');s.src=BASIS+'tierfreigabe.js'+(V?'?v='+V:'');s.onerror=function(){s.remove();BT5L=0;if(root.console)console.warn('BT5: tierfreigabe.js')};D.head.appendChild(s)}
+var TK14L=0;function bb(){var X=root.L4BISSBUCH;return X&&!X.AUS?X:null}      // TK14: The Bite Book
+function tk14Laden(){if(bb()){bb().holen();return}if(TK14L||/[?&]tk(14)?=0(?![0-9])/.test(root.location&&root.location.search||''))return;TK14L=1;var s=D.createElement('script');s.src=BASIS+'../../tierring/buch.js'+(V?'?v='+V:'');s.onerror=function(){s.remove();TK14L=0;if(root.console)console.warn('TK14: buch.js')};D.head.appendChild(s)}
 function kaefigKarte(c){var t=BELEG[c.id],h='<b>'+ESC(fuell(T('kaefig.name'),{nr:c.nr}))+'</b> <span class="leise">'+ESC(T('kaefig.'+c.klasse))+'</span><br>';
  if(!t){h+=ESC(fuell(T('kaefig.leer'),{nr:c.nr}))+'<br><span class="leise">'+ESC(fuell(T('kaefig.leer2'),{arten:c.arten.map(function(a){return T('art.'+a)}).join(', ')}))+'</span>';zeigen(c.id,h);return true}
  ce5Laden();ce5Stil();var s=steckbrief(t),kv=kartEl(),alt=kv&&!kv.hidden&&kv.dataset.id===c.id&&kv.dataset.tier===t.id,oben=alt?kv.scrollTop:0,fo=alt&&D.activeElement&&kv.contains(D.activeElement)?D.activeElement.getAttribute('data-ce5'):null;
  h='<b>'+ESC(t.name||artName(t))+'</b> <span class="leise">'+ESC(fuell(T('tier.kurz'),{art:s?s.name+(s.g?', '+T('ce5.g.'+s.g):''):artName(t),stufe:t.stufe|0,kaefig:fuell(T('kaefig.name'),{nr:c.nr})}))+'</span><br>';
- var tun=T('tun.'+(t.fort?'fort':t.st));h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>'+(bt5()?bt5().block(t):'')+faktBlock(t,s);
+ var tun=T('tun.'+(t.fort?'fort':t.st));h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>'+(bb()?bb().knopf(t):'')+(bt5()?bt5().block(t):'')+faktBlock(t,s);
  if(t.kb)h+=ESC(fuell(T('tier.kb'),{s:t.kb[0]|0,n:t.kb[1]|0}))+'<br>';
  if(t.quelle==='zwinger'){h+=ESC(fuell(T('tier.hatz'),{h:t.hatz|0,b:t.biss|0}))+'<br><span class="leise">'+ESC(T('tier.zwinger'))+'</span><br><span class="leise">'+ESC(T('tier.hundVerkauf'))+'</span><br>'}
  else{h+='<span class="leise">'+ESC(T(t.raub?'tier.raub.her':'tier.fang'))+'</span><br>'+ESC(fuell(T('tier.wert'),{p:t.wert||t.preis|0}))+' ';
   if(!PROBE&&spielKern())h+='<button class="knopf klein'+(ARMIERT===t.id?' an':'')+'" data-sl8-vk="'+ESC(t.id)+'">'+ESC(ARMIERT===t.id?T('tier.wirklich'):fuell(T('tier.verkaufen'),{p:t.preis|0}))+'</button>';h+='<br>'+(t.raub?'<i>'+ESC(T('tier.raub.'+hh(t.id)%3))+'</i><br>':'')}      // WL13: Rabies sagt, warum er für Geraubtes so wenig zahlt
 
  h+='<span class="leise">'+ESC(T('tier.kampf'))+'</span>';if(!t.streifen&&!t.bildFehler)h+='<br><span class="leise">'+ESC(T('tier.bild'))+'</span>';if(MELD)h+='<br><span class="leise">'+ESC(MELD)+'</span>';
- var k=zeigen(c.id,h);if(!k)return true;k.dataset.tier=t.id;k.scrollTop=oben;if(bt5())bt5().an(k);      // dieselbe Karte neu (alle 5 s): Stelle und Knopf bleiben
+ var k=zeigen(c.id,h);if(!k)return true;k.dataset.tier=t.id;k.scrollTop=oben;if(bt5())bt5().an(k);if(bb())bb().an(k,t);      // dieselbe Karte neu (alle 5 s): Stelle und Knopf bleiben
  [].forEach.call(k.querySelectorAll('[data-ce5]'),function(x){var w=x.getAttribute('data-ce5');if(w===fo)x.focus({preventScroll:true});x.onclick=function(){if(w==='liste'){root.L4ALBUM.auf({art:s.k});return}BLATT[t.id]++;x.focus({preventScroll:true});kaefigKarte(c)}});
  var b=k.querySelector('[data-sl8-vk]');
  if(b)b.onclick=function(){var id=b.getAttribute('data-sl8-vk');if(ARMIERT!==id){ARMIERT=id;kaefigKarte(c);return}ARMIERT='';var kk=spielKern();if(!kk)return;kk.befehl('wfVerkauf',{id:id});MELD=T(t.raub?'tier.raub.verkauft':'tier.verkauft');
@@ -273,7 +276,7 @@ if(root.addEventListener)root.addEventListener('ludus4u:tap',function(e){var d=e
 // ══════ Anmelden (beim Öffnen) ══════
 var NAMENSBRETT={};
 function namensbrettSetzen(c,t){if(!K)return;var id='sl8-brett-'+c.id;K.entferne(id);if(!t)return;var w=Math.min(c.w-12,Math.max(30,String(t.name||'').length*5+10)),x=c.x+Math.round((c.w-w)/2),y=c.fy+c.t-6;
- K.bild({id:id,x:x,y:y-4,w:w,h:16,fy:c.fy+c.t+1,ebene:'sortiert',male:function(g){g.translate(0,4);namensbrett(g,t.name||artName(t),w)}})}
+ K.bild({id:id,x:x,y:y-4,w:w,h:16,fy:c.fy+c.t+1,ebene:'sortiert',male:function(g){g.translate(0,4);if(bb()&&bb().titel(t))bb().plakette(g,t.name||artName(t),w);else namensbrett(g,t.name||artName(t),w)}})}
 function anmelden(Kk){K=Kk;GEN++;UHR=0;TIERE=[];BELEG={};OHNE=[];ERSATZ={};OFFEN_KARTE=null;ARMIERT='';STREIFEN=[];EIGENE=[];WARTE=[];HAUPT=false;
  B.gehkarte(K,G,[{x:TX0+18,y:FA-58,w:28,h:66}]);K.wegnetz(NETZ);artenAusPlaetzen();
  B.gewoelbe(K,{id:'bs-wand-a',x:16,w:1000,fy:FA,seed:41,treppe:{x:TX0,w:TW,hoehe:Math.round(MASS*1.55),stufen:9},fackeln:[255,890],schild:{x:116,text:T('spruch')},loecher:[24,1006]});
@@ -295,7 +298,7 @@ function anmelden(Kk){K=Kk;GEN++;UHR=0;TIERE=[];BELEG={};OHNE=[];ERSATZ={};OFFEN
  K.ort({id:'sl8-gruft',name:T('gruft.name'),sub:T('gruft.sub'),rect:{x:GRUFT.x,y:FC-110,w:GRUFT.w,h:110},tuer:{x:GRUFT.x+40,y:FC+56},platzhalter:false,flach:false});
  if(root.L4TIERGRUBE)root.L4TIERGRUBE.tor(K);      // BT3
  B.ratte(K,{id:'sl8-ratte-a',x0:30,x1:250,fy:FA+1,seed:9});B.ratte(K,{id:'sl8-ratte-c',x0:770,x1:1000,fy:FC+1,seed:4,periode:17});
- U.takt(takt);bt5Laden();
+ U.takt(takt);bt5Laden();tk14Laden();
  if(PROBE)neuBelegen(PROBE.slice());else{neuBelegen([]);LETZT_DATEN=0;holen()}}
 function frei(){if(root.AT3HAHNKAEFIG)root.AT3HAHNKAEFIG.abmelden();GEN++;for(var i=0;i<STREIFEN.length;i++){var b=STREIFEN[i];if(b&&b.close)try{b.close()}catch(x){}}STREIFEN=[];WARTE=[];AUFTRAG={};LAUF=0;
  TIERE.forEach(function(t){t.streifen=null;t.bestellt=0;t.leben=null});TIERE=[];BELEG={};K=null;if(WK){try{WK.terminate()}catch(x){}WK=null}}
@@ -320,7 +323,8 @@ root.L4BEAST={KAEFIGE:KAEFIGE,TAFEL:TAFEL,GRUFT:GRUFT,KL:KL,G:G,NETZ:NETZ,mess:M
  zustand:function(t){var x=TIERE.filter(function(q){return q.id===t})[0];return x},
  setze:function(id,o){var x=TIERE.filter(function(q){return q.id===id})[0];if(!x)return false;for(var k in o)x[k]=o[k];if(x.leben){x.leben.rect.x=Math.round(x.x-x.leben.rect.w/2);x.leben._fi=-1}if(K)K.neuZeichnen();return true},
  bilder:function(){return TIERE.map(function(t){return{name:t.name,streifen:t.streifen,n:BILDER,steht:GEH}})},      // CE7: nur für Tests (at3-ce7)
- karteNeu:karteNeu,holen:holen,speicher:function(){var b=0;TIERE.forEach(function(t){if(t.streifen)b+=t.streifen.cw*BILDER*t.streifen.ch*4});return b},
+ karteNeu:karteNeu,holen:holen,schilder:function(){if(!K)return;KAEFIGE.forEach(function(c){namensbrettSetzen(c,BELEG[c.id]||null)});K.neuZeichnen()},      // TK14: Namensbretter neu, wenn ein Titel dazukommt
+speicher:function(){var b=0;TIERE.forEach(function(t){if(t.streifen)b+=t.streifen.cw*BILDER*t.streifen.ch*4});return b},
  bereit:Promise.all([root.fetch?root.fetch(BASIS+'../../sprache/unten-beastrium-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error('unten-beastrium-en.json '+r.status);return r.json()}):Promise.reject(new Error('fetch')),tsLaden()])
   .then(function(r){TX=r[0];karteAn()}).catch(function(e){M.fehler=String(e);if(root.console)console.warn('SL8 texts:',e)})};
 })(typeof self!=='undefined'?self:this);

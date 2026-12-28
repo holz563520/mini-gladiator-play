@@ -74,6 +74,8 @@ var DIE_ARTEN={diebHin:1,diebWeg:1,diebWie:1};
 var HFO_ARTEN={hfNein:1,hfBrief:1},HFO_V=false;function HFO(){if(root.AT3FORDERUNG)return root.AT3FORDERUNG;if(typeof module!=='undefined'&&module.exports)return require('./herausforderung.js');if(!HFO_V&&typeof root.importScripts==='function'){HFO_V=true;try{root.importScripts('herausforderung.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3FORDERUNG||null}      // AP12: fremde Schulen fordern heraus (z.hf), erst nach dem ersten Arenakampf
 var ATR_V=false;function ATR(){if(root.AT3ARENATURNIER)return root.AT3ARENATURNIER;if(typeof module!=='undefined'&&module.exports)return require('./arenaturnier.js');if(!ATR_V&&typeof root.importScripts==='function'){ATR_V=true;try{root.importScripts('arenaturnier.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3ARENATURNIER||null}      // TR1: Turniere in fremden Arenen (z.tr), erst nach drei Arenakämpfen
 var ATR_ARTEN={trMeld:1,trErgebnis:1,trPflege:1,trAuf:1};
+var MAE_V=false;function MAE(){if(root.AT3EINSATZ)return root.AT3EINSATZ;if(typeof module!=='undefined'&&module.exports)return require('./einsatz.js');if(!MAE_V&&typeof root.importScripts==='function'){MAE_V=true;try{root.importScripts('einsatz.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3EINSATZ||null}      // MA6: Einsatzplaner von Quintus (z.ma), erst mit dem ersten Befehl
+var MAE_ARTEN={maPlan:1,maAb:1,maStill:1,maSchick:1};
 var BST_V=false;function BST(){if(root.AT3BOGENTURNIER)return root.AT3BOGENTURNIER;if(typeof module!=='undefined'&&module.exports)return require('./bogenturnier.js');if(!BST_V&&typeof root.importScripts==='function'){BST_V=true;try{root.importScripts('bogenturnier.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3BOGENTURNIER||null}      // BS5: Bogenturniere (z.bs), erst mit einem eigenen Schützen
 var BST_ARTEN={bsMeld:1,bsSehen:1,bsWeiter:1,bsLeiter:1,bsSchuss:1,bsNimm:1,bsHeim:1};
 function MGR(){if(root.AT3MARKTGEREDE)return root.AT3MARKTGEREDE;if(typeof module!=='undefined'&&module.exports)return require('./marktgerede.js');if(typeof root.importScripts==='function'){try{root.importScripts('marktgerede.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3MARKTGEREDE||null}      // MV8: Bestellungen und Ruf (z.mg)
@@ -225,6 +227,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.tkt=null;z.tktM=null;              // TK10: Tierturnier, erst mit der ersten Anmeldung
  z.tks=null;z.tksM=null;              // TK8: Tierstall, erst mit dem ersten Plan oder Turnierkampf
  z.tr=null;                           // TR1: Turniere in fremden Arenen
+ z.ma=null;                           // MA6: Pläne von Quintus, erst mit dem ersten Befehl
  z.ml=null;                           // ML1: Maler am Markt, erst mit dem ersten Befehl malerHin
  z.td=null;                           // TD1: Taschendiebe, erst mit dem ersten Befehl diebHin
  z.mg=null;                           // MV8: Bestellungen und Ruf, erst mit dem ersten Besucher
@@ -255,6 +258,7 @@ var ARTEN={
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],[LH_ARTEN,LHA],
  [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[RZ_ARTEN,RZG],[KER_ARTEN,KER],[BQU_ARTEN,BQU],[KOM_ARTEN,KOM],[TRO_ARTEN,TRO],[HUH_ARTEN,HUH],[BTT_ARTEN,BTT],[ALB_ARTEN,ALB],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[MAL_ARTEN,MAL],[DIE_ARTEN,DIE],[ATR_ARTEN,ATR],[TKS_ARTEN,TKS],[TKT_ARTEN,TKT],[BST_ARTEN,BST],[HFO_ARTEN,HFO],[OST_ARTEN,OST],[BRD_ARTEN,BRD],[ZIE_ARTEN,ZIE]];
 BEFEHLSARTEN.push([FIM_ARTEN,FIM]);      // FI7
+BEFEHLSARTEN.push([MAE_ARTEN,MAE]);      // MA6
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -308,6 +312,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(TKS_ARTEN[b.art]){if(z.gla&&TKS())TKS().befehl(z,b.art,b.wert)}      // TK8
   else if(TKT_ARTEN[b.art]){if(z.gla&&TKT())TKT().befehl(z,b.art,b.wert)}      // TK10
   else if(ATR_ARTEN[b.art]){if(ATR())ATR().befehl(z,b.art,b.wert)}      // TR1
+  else if(MAE_ARTEN[b.art]){if(z.gla&&MAE())MAE().befehl(z,b.art,b.wert)}      // MA6
   else if(BST_ARTEN[b.art]){if(BST())BST().befehl(z,b.art,b.wert)}      // BS5
   else if(HFO_ARTEN[b.art]){if(HFO())HFO().befehl(z,b.art,b.wert)}      // AP12
   else if(MAL_ARTEN[b.art]){if(MAL())MAL().befehl(z,b.art,b.wert)}      // ML1
@@ -401,6 +406,7 @@ function schritt(z,holen){
  if(z.zi&&z.tick%100===0&&ZIE())ZIE().schritt(z);      // S6: nach allen Ständen, was heute von selbst fertig wurde
  if(z.rei){REI().vorab(z);REI().schritt(z,neuL)}      // N13a: Ereignisse dieses Ticks, dann Routenaufträge
  if(z.gla&&z.tick%100===0&&BRD())BRD().schritt(z);      // BD1: ganz zum Schluss, was es Neues für den Barden gibt
+ if(z.gla&&z.ma&&z.tick%100===0&&MAE())MAE().schritt(z);      // MA6: nach Turnier, Heimkehr und Training, was Quintus für seine Pläne zu tun hat
  if(z.gla&&z.tick%100===0&&KOM())KOM().schritt(z);      // KO2: nach allen anderen, die Arbeit einmal je Spieltag
  if(z.gla&&z.tick%100===0&&SCO())SCO().tag(z);      // TS2: Gruppen und Trend, die Arbeit einmal je Spieltag
  if(z.fi&&z.fi.m&&z.tick%500===0&&FIM())FIM().schritt(z);      // FI7: laufende Einfälle, einmal je Spielstunde, vor dem Schluss des Kassenbuchs
@@ -455,6 +461,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.tks&&TKS())TKS().abdruck(z.tks,f);      // TK8
  if(z.tkt&&TKT())TKT().abdruck(z.tkt,f);      // TK10
  if(z.tr&&ATR())ATR().abdruck(z.tr,f);      // TR1
+ if(z.ma&&MAE())MAE().abdruck(z.ma,f);      // MA6: nur mit Plänen
  if(z.bs&&BST())BST().abdruck(z.bs,f);      // BS5
  if(z.hf&&HFO())HFO().abdruck(z.hf,f);      // AP12
  if(z.ml&&MAL())MAL().abdruck(z,f);      // ML1
@@ -475,7 +482,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{ts:z.ts?SCO()?SCO().stand(z.ts):z.ts:undefined,ko:z.ko?KOM()?KOM().stand(z.ko):z.ko:undefined,fi:z.fi?FIB(1)?FIB(1).stand(z.fi):z.fi:undefined,sc:z.sc?SCH()?SCH().stand(z.sc):z.sc:undefined,zi:z.zi?ZIE()?ZIE().stand(z.zi):z.zi:undefined,tro:z.tro?TRO()?TRO().stand(z.tro):z.tro:undefined,bq:z.bq?BQU()?BQU().stand(z.bq):z.bq:undefined,bg:z.bg?KER()?KER().stand(z.bg):z.bg:undefined,hf:z.hf?HFO()?HFO().stand(z.hf):z.hf:undefined,tr:z.tr?ATR()?ATR().stand(z.tr):z.tr:undefined,tks:z.tks?TKS()?TKS().stand(z.tks):z.tks:undefined,tkt:z.tkt?TKT()?TKT().standVon(z.tkt):z.tkt:undefined,bs:z.bs?BST()?BST().stand(z.bs):z.bs:undefined,bd:z.bd?BRD()?BRD().stand(z.bd):z.bd:undefined,kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,ml:z.ml?MAL()?MAL().stand(z.ml):z.ml:undefined,td:z.td?DIE()?DIE().stand(z.td):z.td:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,lh:z.lh?LHA()?LHA().stand(z.lh):z.lh:undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{ma:z.ma?MAE()?MAE().stand(z.ma):z.ma:undefined,/* MA6 */ts:z.ts?SCO()?SCO().stand(z.ts):z.ts:undefined,ko:z.ko?KOM()?KOM().stand(z.ko):z.ko:undefined,fi:z.fi?FIB(1)?FIB(1).stand(z.fi):z.fi:undefined,sc:z.sc?SCH()?SCH().stand(z.sc):z.sc:undefined,zi:z.zi?ZIE()?ZIE().stand(z.zi):z.zi:undefined,tro:z.tro?TRO()?TRO().stand(z.tro):z.tro:undefined,bq:z.bq?BQU()?BQU().stand(z.bq):z.bq:undefined,bg:z.bg?KER()?KER().stand(z.bg):z.bg:undefined,hf:z.hf?HFO()?HFO().stand(z.hf):z.hf:undefined,tr:z.tr?ATR()?ATR().stand(z.tr):z.tr:undefined,tks:z.tks?TKS()?TKS().stand(z.tks):z.tks:undefined,tkt:z.tkt?TKT()?TKT().standVon(z.tkt):z.tkt:undefined,bs:z.bs?BST()?BST().stand(z.bs):z.bs:undefined,bd:z.bd?BRD()?BRD().stand(z.bd):z.bd:undefined,kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,ml:z.ml?MAL()?MAL().stand(z.ml):z.ml:undefined,td:z.td?DIE()?DIE().stand(z.td):z.td:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,lh:z.lh?LHA()?LHA().stand(z.lh):z.lh:undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined,smi:z.smi&&SMI()?SMI().stand(z.smi):undefined,wv:z.wv&&STD()?STD().stand(z.wv):undefined,tb:z.tb?TOB()?TOB().stand(z.tb):z.tb:undefined}}
@@ -527,6 +534,7 @@ function ausStand(d,version){
  if(d.tks&&d.gla)z.tks=TKS()?TKS().ausStand(d.tks):d.tks;      // TK8: unlesbar beginnt neu, die Tiere sind dann frei
  if(d.tkt&&d.gla)z.tkt=TKT()?TKT().ausStand(d.tkt):d.tkt;      // TK10: unlesbar beginnt neu, wer unterwegs war, ist daheim
  if(d.tr&&d.gla)z.tr=ATR()?ATR().ausStand(d.tr):d.tr;      // TR1: unlesbar beginnt leer
+ if(d.ma&&d.gla)z.ma=MAE()?MAE().ausStand(d.ma):null;      // MA6: unlesbar beginnt still neu
  if(d.bs&&d.gla)z.bs=BST()?BST().ausStand(d.bs):d.bs;      // BS5: unlesbar beginnt leer, wer unterwegs ist, kommt heim
  if(d.hf&&d.gla)z.hf=HFO()?HFO().ausStand(d.hf):d.hf;      // AP12: unlesbar beginnt leer
  if(d.ml&&d.gla)z.ml=MAL()?MAL().ausStand(d.ml):d.ml;      // ML1: unlesbar: leere Staffeleien; ließ sich die Datei nicht laden, bleibt alles unberührt

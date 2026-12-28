@@ -1,0 +1,16 @@
+{
+ "_info": "KO10 (KOMITEE_FAHRPLAN.md): englische Texte von Silvius’ Zwischenstand zur Kasse (at3/komitee/kasse.js). Vorschläge (Regel 11). FI9 ersetzt die Datei.",
+ "fi.kasse.titel": "The Purse, Counted Twice",
+ "fi.kasse.kurz.mehr": "We are {n} gold richer than a week ago. I counted twice. Then once more, for pleasure.",
+ "fi.kasse.kurz.weniger": "We are {n} gold poorer than a week ago. I am not saying who. I am looking at who.",
+ "fi.kasse.kurz.gleich": "The same gold as a week ago, to the coin. Somebody is hiding something.",
+ "fi.kasse.t1": "The purse, day by day",
+ "fi.kasse.s1": "{n} days of purse. Every dip has a name. I keep the names.",
+ "fi.kasse.r1": "I would call that line a journey.",
+ "fi.kasse.t2": "A week ago, today, our best day",
+ "fi.kasse.s2": "The tall bar is the day I was happy. It did not last.",
+ "fi.kasse.gold": "Gold in the purse",
+ "fi.kasse.damals": "A week ago",
+ "fi.kasse.heute": "Today",
+ "fi.kasse.hoch": "Best day"
+}
