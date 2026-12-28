@@ -85,3 +85,9 @@
  .tkr-tafel{left:auto;width:min(360px,calc(100% - 16px))}
 }
 @media(prefers-reduced-motion:no-preference){.tkr-balken i{transition:width .2s steps(4)}.tkr-schub i{transition:left .2s steps(4)}}
+/* TK12, Dinner Theatre: drei Gänge statt des Baums */
+.tkr-gaenge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.tkr-gaenge span{padding:5px 3px;background:#c8a469;border:3px solid var(--tinte2);line-height:1}
+.tkr-gaenge b,.tkr-gaenge i{display:block;font-weight:normal;font-style:normal}.tkr-gaenge i{margin-top:3px;font-size:17px}
+.tkr-gaenge .jetzt{border-color:var(--blut);background:var(--hell)}.tkr-gaenge .da{background:#c9cf94;border-color:#3b5517}
+.tkr-gaenge p{grid-column:1/-1}

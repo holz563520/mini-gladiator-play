@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#120c09"><meta name="robots" content="noindex">
 <title>Arena Theory · Beast ring sample</title>
 <!-- WAS DIE DATEI TUT: Prüfseite für den Tierkampf zum Ansehen (TIERTURNIER_FAHRPLAN.md, Schritt TK1, Musterstück). Vom Spiel nicht geladen und nirgends verlinkt.
-     Feste Kämpfe aus tieruebung.js im Format der Schnittstelle, je Tierart einer, dazu die kleinsten und größten Tiere. Zeigt L4TIERRING.zeige({auftrag, arena, namen}) aus tierring/ansicht.js.
-     Namen, Besitzer, Turnier und Baum sind Beispiele (Gegner und Besitzer aus daten/tiere-fremd.json, TK3). Die Marke im Balken steht bei 60: dort trennt der Übungskampf; die echten Grenzen 45, 35 und 15 kommen mit dem Ring (tierring.js) in TK12.
+     Feste Kämpfe aus tierring.js im Format der Schnittstelle, je Tierart einer, dazu die kleinsten und größten Tiere. Zeigt L4TIERRING.zeige({auftrag, arena, namen}) aus tierring/ansicht.js.
+     Namen, Besitzer, Turnier und Baum sind Beispiele (Gegner und Besitzer aus daten/tiere-fremd.json, TK3). Das Handtuch steht hier für beide bei 45 (Early). Seit TK12 rechnet und zeigt die Seite den echten Ring (tierring.js).
      Adresse: ?kampf=baer|hund|katze|rind|hahn|klein|riese|zwerg startet sofort, &arena=pit|sand|mill|ring|amphi und &stil=holz|stein|lehm wählen den Platz, &baum=0 lässt den Baum weg. -->
 <style>
 @font-face{font-family:"AT3 Text";src:url(../fonts/at3-text-vt323.woff) format("woff");font-display:swap}
@@ -20,11 +20,11 @@ button:disabled{opacity:.55}
 </style></head><body>
 <main>
 <h1>Beast ring, sample</h1>
-<p>One whole beast fight to look at. It is not in the game yet.</p>
+<p>One whole beast fight to look at. The game shows the same ring on tournament days.</p>
 <div class="liste" id="liste"></div>
 <div class="wahl"><label for="arena">Ring</label><select id="arena"><option value="">as drawn</option><option value="pit">Fighting Pit</option><option value="sand">Sand Pit</option><option value="mill">Bone Mill</option><option value="ring">Blood Ring</option><option value="amphi">Great Amphitheatre</option></select>
 <select id="stil" aria-label="Building style"><option value="">as drawn</option><option value="holz">wood</option><option value="stein">stone</option><option value="lehm">clay</option></select></div>
-<p><small>The yellow line sits at 60: that is where a practice fight is stopped. The real towels (45, 35, 15) arrive with the tournament.</small></p>
+<p><small>The yellow line sits at 45: below it the keeper throws in the towel.</small></p>
 <ul id="log" aria-live="polite"></ul>
 </main>
 <script src="../kampfanschluss.js"></script>
@@ -54,9 +54,9 @@ var K={
  riese:{knopf:'Largest beast',unter:'two giant bison',titel:'The Immovable Feast',platz:'amphi',stil:'lehm',baum:0,auftrag:{seed:6,sorte:'rind',a:T('a','rind','latifrons',1,2.5),b:T('b','rind','latifrons',2,2)},namen:['Doorstop','Sunday Roast'],besitzer:['your ludus','Fat Ollo'],kg:[2000,2000]}};
 var Q=new URLSearchParams(location.search),log=document.getElementById('log'),liste=document.getElementById('liste'),BILD={},frei=true;
 function zeile(a,b){var li=document.createElement('li');li.textContent=a;if(b){var s=document.createElement('small');s.textContent=b;li.appendChild(s)}log.insertBefore(li,log.firstChild);return li}
-// Dasselbe Ergebnis ohne Bild: ein Kampfkern, Auftrag „tieruebung“, danach wieder weg
-function rechne(a){return new Promise(function(ja,nein){var k=new Worker('../kampfkern.js');k.onerror=function(e){k.terminate();nein(new Error(e.message))};
-  k.onmessage=function(e){var d=e.data||{};if(d.bereit)k.postMessage({art:'tieruebung',nr:1,wunsch:{seed:a.seed,sorte:a.sorte,a:a.a,b:a.b}});else if(d.nr===1){k.terminate();d.fehler?nein(new Error(d.fehler)):ja(d.ergebnis)}}})}
+// Dasselbe Ergebnis ohne Bild: ein Kampfkern, Auftrag „tierring“, danach wieder weg
+function rechne(a){return L4TIERRING.rechne(voll(a))}
+function voll(a){return Object.assign({form:'tier',tuch:[45,45],halt:null},a)}
 function baum(id){var k=K[id];if(k.baum===0||Q.get('baum')==='0'||!k.feld)return Promise.resolve(null);
  return (BILD[id]||(BILD[id]=L4TIERRING.bilder([k.auftrag].concat(k.feld.map(function(f){return f[2]}))))).then(function(B){
   var P=[{name:k.namen[0],bild:B[0][0],ich:1},{name:k.namen[1],bild:B[0][1]}];k.feld.forEach(function(f,i){P.push({name:f[0],bild:B[i+1][0]},{name:f[1],bild:B[i+1][1]})});
@@ -65,7 +65,7 @@ function baum(id){var k=K[id];if(k.baum===0||Q.get('baum')==='0'||!k.feld)return
 function sag(e){return e.sieger<0?'nobody wins':(e.sieger?'the other one wins':'ours wins')+' after '+e.zeit+' s ('+e.ende+'), health '+e.a.hp+' and '+e.b.hp}
 function starte(id){var k=K[id];if(!k||!frei)return;frei=false;[].forEach.call(liste.children,function(b){b.disabled=true});
  var A=document.getElementById('arena').value||Q.get('arena')||k.platz,S=document.getElementById('stil').value||Q.get('stil')||k.stil,platz=Object.assign({stil:S,spiele:1,seed:k.auftrag.seed+17},PLATZ[A]||PLATZ.sand),
-  auftrag=Object.assign({},k.auftrag,k.auftrag.sorte==='rind'?{}:{tuch:[60,60]}),soll=rechne(k.auftrag).catch(function(e){console.warn(e);return null}),li=zeile(k.namen[0]+' against '+k.namen[1],'getting the beasts …');
+  auftrag=voll(k.auftrag),soll=rechne(k.auftrag).catch(function(e){console.warn(e);return null}),li=zeile(k.namen[0]+' against '+k.namen[1],'getting the beasts …');
  baum(id).then(function(B){return L4TIERRING.zeige({auftrag:auftrag,arena:platz,namen:k.namen,titel:k.titel,runde:B?'round 2':'single bout',besitzer:k.besitzer,kg:k.kg,baum:B})})
  .then(function(r){window.TK1_LETZTES=r;return soll.then(function(s){window.TK1_SOLL=s;
    var t=r.ende==='tuch'?'You threw the towel after '+r.halt+' s.':r.ende==='kampf'?'Watched to the end: '+sag(r.erg)+'.':'Left early.';

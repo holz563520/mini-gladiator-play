@@ -1,5 +1,5 @@
 {
- "_info": "TK1 Tierturniere (TIERTURNIER_FAHRPLAN.md): englische Texte für at3/tierring/ansicht.js, den Tierkampf zum Ansehen. Musterstück, wartet auf Freigabe. Vorschläge (Regel 11), schwarzer Humor ohne Blut. Die Sätze des Ansagers kommen aus sprache/tierfremd-en.json (TK3); ansager hier ist nur der Ersatz, falls die Datei fehlt, und wird von ihr überschrieben.",
+ "_info": "TK1, TK12 Tierturniere (TIERTURNIER_FAHRPLAN.md): englische Texte für at3/tierring/ansicht.js, den Tierkampf zum Ansehen. Von Thomas freigegeben am 28.12.2026. Vorschläge (Regel 11), schwarzer Humor ohne Blut. Die Sätze des Ansagers kommen aus sprache/tierfremd-en.json (TK3); ansager hier ist nur der Ersatz, falls die Datei fehlt, und wird von ihr überschrieben.",
  "titel": "The Beast Fair",
  "laedt": "They are raking the sand …",
  "zu": "Leave, just the result",
@@ -15,7 +15,6 @@
  "remis": "Nobody wins",
  "beide": "Both have had enough. The crowd wants its money back, in principle.",
  "zeit": "Time! Nobody moved anybody. The sand has seen better.",
- "ende.getrennt": "The towel came in for {name}.",
  "ende.tuch": "The towel came in for {name}.",
  "ende.aufgabe": "{name} had enough.",
  "ende.ko": "{name} is asleep.",
@@ -27,6 +26,15 @@
  "gebucht": "This is the fight that went into the book.",
  "anders": "The book disagrees with what you saw. Believe the book, and tell Quintus.",
  "vorlaeufig": "Your towel goes into the book with its exact second.",
+ "hahnLinie": "roosters fight until one is asleep. A towel makes sure he wakes up",
+ "gaenge": "The three courses",
+ "genug": "enough!",
+ "weg": "leaving!",
+ "ende.tot": "{name} died in the ring.",
+ "tot": "dead",
+ "siegViele": "{name} win",
+ "maenner": "{n} of {von} dead",
+ "alle": "all alive",
  "ansager": {
   "auftritt": ["Here comes {a}. Keep your hands inside your sleeves."],
   "start": ["The gate is open. You may stay seated."],
@@ -35,6 +43,7 @@
   "aufgabe": ["{b} has had enough."],
   "schub": ["{b} has been moved."],
   "ko": ["{b} is asleep."],
-  "sieg": ["The winner is {a}."]
+  "sieg": ["The winner is {a}."],
+  "tot": ["{b} is dead."]
  }
 }
