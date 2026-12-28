@@ -57,11 +57,13 @@ function person(id,z){return{id:id,z:z,x:0,y:0,dir:1,pose:'stehen',ph:0,kn:'',W:
 var V=person('valeria',2),DOK=person('doktor',0),GR=person('grom',0);
 V.modus='feld';V.t=0;V.gesehen=-99;V.vonE='';V.Q=[];V.st=null;V.n=0;V.ruf=false;V.da=0;DOK.modus='';DOK.gesehen=-99;DOK.t=0;
 function zelle(p,t){return p.pose==='gehen'?(Math.floor(p.ph)%8+8)%8:p.pose==='hammer'?18+(uhr*6.4|0)%4:p.pose==='winken'?14+(uhr*7.6|0)%4:p.pose==='schauen'?12+(t|0)%2:p===V&&uhr%4.3<.12?18:8+Math.floor(uhr*2)%4}
-function leuteMalen(g,p,t){var b=blatt();if(!b)return;var x=Math.round(p.x),y=Math.round(p.y),s=p.st,tr=p===V&&s&&s.trag||'',c=zelle(p,t)*48,r=(p.z+(p.dir<0?1:0))*94,X0=x-24,Y0=y-86;
+function leuteMalen(g,p,t){if(p===V&&neuV(g,t))return;var b=blatt();if(!b)return;var x=Math.round(p.x),y=Math.round(p.y),s=p.st,tr=p===V&&s&&s.trag||'',c=zelle(p,t)*48,r=(p.z+(p.dir<0?1:0))*94,X0=x-24,Y0=y-86;
  if(!tr){g.drawImage(b,c,r,48,94,X0,Y0,48,94);return}
  if(tr==='sitz'||s.sitzt){var h=52,q=86-h;g.drawImage(b,c,r,48,q+18,X0,Y0+17,48,q+18);g.drawImage(b,c,r+q+18,48,94-q-18,X0,Y0+35+q,48,94-q-35)}      // sitzen wie in KH7: Beine kurz
  else{var l=p.dir<0?18:0;g.drawImage(b,c,r,48,49,X0,Y0,48,49);g.drawImage(b,c+l,r+49,30,16,X0+l,Y0+49,30,16);g.drawImage(b,c,r+65,48,29,X0,Y0+65,48,29)}      // vorderer Arm fehlt, er wird mit dem Ding gemalt
  tragen(g,x,y+(s.sitzt?17:0),p.dir,tr,uhr)}
+// KH6d3: im neuen Pixelstil (valeria-bild.js), was sie hält, sitzt wieder in der Hand
+function neuV(g,t){var B=root.L4VALBILD,s=V.st,tr=s&&s.trag||'',sitz=tr==='sitz'||s&&s.sitzt;return !!B&&B.malt(g,zelle(V,t),V.dir,V.x,V.y,{sitzt:sitz&&tr,trag:tr==='sitz'?'':tr,ding:tr&&tr!=='sitz'?function(x,y){tragen(g,x,y,V.dir,tr,uhr,1)}:null})}
 function einblenden(p,tippen){if(p.fig||!K)return;p.fig=K.figur({id:'khv-'+p.id,x:Math.round(p.x),y:Math.round(p.y),fy:Math.round(p.y),bw:p===V?34:p===GR?50:26,bh:92,tw:16,th:78,male:p===GR?function(g,t){L4.schmiede.grom.male(g,GF,t)}:function(g,t){leuteMalen(g,p,t)},tippen:tippen})}
 function ausblenden(p){if(p.fig&&K)K.entferne(p.fig.id);p.fig=null}
 function setzen(p){var f=p.fig;if(f){f.x=Math.round(p.x);f.y=f.fy=Math.round(p.y)}}
@@ -72,16 +74,16 @@ function gehen(p,v,dt){var r=v*dt,z,d,dx;while(p.W&&p.W.length&&r>0){z=NETZ[p.W[
  var da=!p.W||!p.W.length;p.pose=da?'stehen':'gehen';if(da)p.W=null;setzen(p);return da}
 
 // ══════ Dinge in der Hand ══════ x, y = Fuß, d = Blick; der vordere Arm kommt mit
-function tragen(g,x,y,d,art,t){function q(a,b,w,h,c){R(g,d>0?x+a:x-a-w,y+b,w,h,c)}function k(a,b,w,h,c){q(a-1,b-1,w+2,h+2,O);q(a,b,w,h,c)}
- function arm(b,l){q(4,-38,6,4,RAND);q(5,-37,4,b+38,RAND);q(5,-37,4,3,HAUT);q(5,b-1,l+3,6,RAND);q(5,-35,3,b+37,HAUT);q(6,b,l,4,HAUT);q(6,b+3,l,1,HAUT2);q(5+l,b-1,4,6,RAND);q(5+l,b,3,4,HAUT)}
+function tragen(g,x,y,d,art,t,neu){function q(a,b,w,h,c){R(g,d>0?x+a:x-a-w,y+b,w,h,c)}function k(a,b,w,h,c){q(a-1,b-1,w+2,h+2,O);q(a,b,w,h,c)}
+ function arm(b,l){if(neu)return;q(4,-38,6,4,RAND);q(5,-37,4,b+38,RAND);q(5,-37,4,3,HAUT);q(5,b-1,l+3,6,RAND);q(5,-35,3,b+37,HAUT);q(6,b,l,4,HAUT);q(6,b+3,l,1,HAUT2);q(5+l,b-1,4,6,RAND);q(5+l,b,3,4,HAUT)}
  var i,w;
- if(art==='lack'){arm(-41,7);w=t%1.4<.7?0:1;k(12,-47,5,7,'#c01f2c');q(12,-47,2,5,'#ff7a80');k(13,-51,3,3,'#3a2a2a');for(i=0;i<3;i++)q(11+i*2,-40,1,2,'#e02434');k(-13,-38+w*2,3,3,HAUT);q(-14+w,-39+w*2,1,2,'#e02434');q(-11-w,-40+w*2,1,2,'#e02434')}
+ if(art==='lack'){arm(-41,7);w=t%1.4<.7?0:1;k(12,-47,5,7,'#c01f2c');q(12,-47,2,5,'#ff7a80');k(13,-51,3,3,'#3a2a2a');for(i=0;i<3;i++)q(11+i*2,-40,1,2,'#e02434');if(!neu)k(-13,-38+w*2,3,3,HAUT);q(-14+w,-39+w*2,1,2,'#e02434');q(-11-w,-40+w*2,1,2,'#e02434')}
  else if(art==='spiegel'){arm(-46,6);k(13,-51,2,9,'#6b3a24');k(10,-67,9,16,'#c3d2d8');q(10,-67,2,16,'#eef7fa');q(17,-66,1,14,'#8b9aa2');for(i=0;i<4;i++)q(19,-66+i*4,1,2,'#8b9aa2');w=t%2.6;if(w<.3){q(13,-64,1,7,'#fff');q(10,-61,7,1,'#fff')}q(12,-55,3,2,'#8a1f1a')}
  else if(art==='glocke'){arm(-40,8);w=p5(t);k(12+w,-50,7,3,'#e8cf6a');k(11+w,-47,9,6,'#d9a93a');q(12+w,-46,2,4,'#f7e39a');k(10+w,-41,11,2,'#a87a20');k(14+w,-54,3,3,HOLZ[0])}
  else if(art==='suppe'||art==='essen'){arm(-39,8);k(5,-43,15,6,'#8a5a34');q(5,-43,15,2,'#c98a3a');q(8,-43,4,1,'#f0c060');q(14,-43,2,1,'#7aa04a');q(5,-38,15,1,'#5e3a1e');for(i=0;i<4;i++){w=(t*.7+i*.25)%1;q(7+i*3+Math.round(Math.sin(t*3+i*2)*1.5),-45-Math.round(w*17),2,3,'rgba(236,232,218,'+(.7-w*.6).toFixed(2)+')')}
   if(art==='essen'&&t%1.5<.75){k(4,-61,7,2,'#b9c3c8');q(3,-62,3,3,'#c98a3a')}}
  else if(art==='brief'){arm(-44,6);k(9,-59,13,16,'#f3e6c2');for(i=0;i<5;i++)q(11,-57+i*2+(i>2?1:0),i%2?7:9,1,'#8a7452');q(16,-46,3,2,'#c0263a');q(17,-44,1,1,'#c0263a')}
- else if(art==='kissen'){k(3,-45,19,11,'#f1ecdc');q(3,-45,19,2,'#fffdf2');q(3,-36,19,2,'#cfc7ae');q(8,-42,5,3,'rgba(150,110,40,.55)');q(16,-40,2,2,'#8a1f1a');q(6,-38,7,5,RAND);q(6,-37,6,3,HAUT)}
+ else if(art==='kissen'){k(3,-45,19,11,'#f1ecdc');q(3,-45,19,2,'#fffdf2');q(3,-36,19,2,'#cfc7ae');q(8,-42,5,3,'rgba(150,110,40,.55)');q(16,-40,2,2,'#8a1f1a');if(!neu){q(6,-38,7,5,RAND);q(6,-37,6,3,HAUT)}}
  else if(art==='muenzen'){arm(-39,7);k(9,-45,11,7,'#6b3a24');q(9,-45,11,1,'#94573a');for(i=0;i<4;i++)q(10+i*2,-47-(i&1),3,2,i&1?'#ffe08a':'#e0ac3a');w=t%1.6;if(w<.5)q(14,Math.round(-47-Math.sin(w*6.28)*12),2,2,'#ffe08a')}
  else if(art==='kreide'){w=Math.round(Math.sin(t*11)*2);arm(-53+w,6);q(12,-55+w,4,2,'#f4f0e4')}
  else if(art==='nagel'){arm(-41,6);k(12,-48,2,9,EISEN[1]);k(10,-50,6,2,EISEN[2])}}
@@ -97,7 +99,7 @@ function sag(wer,x,y,t,s){if(!t||!K||fern())return false;var b=BL.filter(functio
  var by=Math.max(2,y-h-5),o=BL[b===BL[0]?1:0];if(o.r.w&&bx<o.r.x+o.r.w&&o.r.x<bx+w&&by<o.r.y+o.r.h&&o.r.y<by+h+5)by=Math.max(2,o.r.y-h-6);      // nie übereinander
  b.r.x=bx;b.r.y=by;b.r.w=w;b.r.h=h+5;b.wer=wer;b.bis=uhr+(s||2+t.length*.05);b.l._fi=-1;LOG.push({t:uhr,satz:t,wer:wer});return true}
 // SPR4b: L4BLASE hängt am Kopf (Valeria sitzt beim Essen tiefer). Im Saal redet der Doktor vom Annähtisch (KH6a), hinter der Kammertür (t) sieht man niemanden: Der Zipfel zeigt oben auf die Tür
-function kopfVon(wer,x,y){var f=wer==='v'?V:wer==='d'?DOK:wer==='g'?GR:null,l,i;if(f&&f.fig)return{x:f.x,y:f.y-(f===GR?REDE.GROM:f.st&&f.st.sitzt?REDE.SITZT:REDE.STEHT)};
+function kopfVon(wer,x,y){var f=wer==='v'?V:wer==='d'?DOK:wer==='g'?GR:null,l,i;if(f&&f.fig)return{x:f.x,y:f.y-(f===GR?REDE.GROM:f===V&&root.L4VALBILD?f.st&&f.st.sitzt?47:51:f.st&&f.st.sitzt?REDE.SITZT:REDE.STEHT)};
  if(wer==='d'&&ETAGE==='hall'){l=K&&K.lebendes().filter(function(q){return/^kh-(tisch|op)-doktor$/.test(q.id)})[0];return l?{x:l.rect.x+24,y:l.fy-REDE.STEHT}:null}
  if(wer==='t')return{x:x,y:72,rx:0,ry:0};if(f)return null;i=+wer.slice(1);l=liegende().filter(function(s){return s.i===i})[0];return l?REDE.bett(i,l.guete):null}
 function neuSag(b,wer,x,y,t,s){if(b.h)stumm(b);var d=s||2+t.length*.05,h=REDE.sag('khv',function(){return kopfVon(wer,x,y)},t,{ms:d*1000});if(!h)return false;b.h=h;b.r.x=x;b.r.y=y;b.r.w=b.r.h=1;b.wer=wer;b.bis=uhr+Math.max(d,h.dauer/1000);LOG.push({t:uhr,satz:t,wer:wer});return true}

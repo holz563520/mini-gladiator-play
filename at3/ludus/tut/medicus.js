@@ -50,7 +50,7 @@ function anziehen(s){var f=U.figur({id:'khi-'+s.id,name:'',x:s.x,fy:s.y});if(!f)
  f.male=function(g){if(!s.sicht)return;var X=Math.round(s.x),Y=Math.round(s.y),geht=s.weg.length&&s.warte<=0,li=s.dir<0;
   if(s.id==='g'){if(!GB)return;var q=(geht?1+Math.floor(s.lauf/7)%8:0)*GC.w;if(li){g.save();g.translate(X,0);g.scale(-1,1);g.drawImage(GB,q,GC.h,GC.w,GC.h,-GC.ax,Y-GC.ay,GC.w,GC.h);g.restore()}else g.drawImage(GB,q,0,GC.w,GC.h,X-GC.ax,Y-GC.ay,GC.w,GC.h);return}
   if(s.id==='r'){var b=LB;if(!b){g.drawImage(ersatz(),X-6,Y-48);return}var k=b.k||1,c=geht?Math.floor(s.lauf/6)%8:s.pose==='schauen'?10+(Math.floor(s.at*1.6)&1):8;g.drawImage(b.bild,c*b.cw,(li?1:0)*b.ch,b.cw,b.ch,X-b.ax*k,Y-b.ay*k,b.cw*k,b.ch*k);return}
-  var B=blatt();if(!B)return;var co=geht?Math.floor(s.lauf/6)%8:s.pose==='hammer'?18+Math.floor(s.at*6.4)%4:s.pose==='winken'?14+Math.floor(s.at*7.6)%4:s.pose==='schauen'?12+(Math.floor(s.at*2)&1):8+Math.floor(s.at*2)%4;
+  var B=blatt(),NV=s.id==='n'&&root.L4VALBILD;if(!B&&!NV)return;var co=geht?Math.floor(s.lauf/6)%8:s.pose==='hammer'?18+Math.floor(s.at*6.4)%4:s.pose==='winken'?14+Math.floor(s.at*7.6)%4:s.pose==='schauen'?12+(Math.floor(s.at*2)&1):8+Math.floor(s.at*2)%4;if(NV&&NV.malt(g,co>17?8:co,li?-1:1,X,Y)||!B)return;      // KH6d3
   g.drawImage(B,co*BLATT.fw,((s.id==='n'?2:0)+(li?1:0))*BLATT.fh,BLATT.fw,BLATT.fh,X-BLATT.ax,Y-BLATT.ay,BLATT.fw,BLATT.fh)};lage(s)}
 function ersatz(){if(A.ers)return A.ers;var c=A.ers=L4._leinwand(12,49),g=c.getContext('2d');g.fillStyle='#7a6a52';g.fillRect(1,14,10,34);g.fillStyle='#b9774f';g.fillRect(2,2,8,12);return c}
 function lage(s){if(s.f){s.f.x=Math.round(s.x);s.f.y=s.f.fy=Math.round(s.y);s.f.aus=!s.sicht}}

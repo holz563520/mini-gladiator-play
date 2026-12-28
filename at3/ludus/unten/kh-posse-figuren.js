@@ -11,6 +11,9 @@ var M=.6,RAND='#33372b',PI=Math.PI,abs=Math.abs,max=Math.max,min=Math.min,rund=M
 var HAUT=['#f6dcc0','#e9c5a3','#c99d7a','#a67a5a'],TUCH=['#fbf8ee','#ece8dc','#d0c9b8','#a59d8b'],HAAR=['#ffffff','#efece2','#cfcabb','#a39d8c'],HOLZ=['#7a6450','#5a4a3a','#3d3026'],STAHL=['#f4f8f4','#cfd9d8','#a9b2b4','#6d777a'],BLUT=['#b8382f','#8f2a24','#5a1712'],ROT=['#ff5a64','#c0202c','#7a0f1a'],DUNKEL='#2a1a14';
 var W=64,H=116,OX=32,OY=110,MERK={},DREH=[],MACH=null;
 function leinwand(w,h){return MACH?MACH(w,h):Object.assign(root.document.createElement('canvas'),{width:w,height:h})}
+// Ausgemusterte kleine Leinwände wiederverwenden, statt laufend neue anzulegen
+var POOL=[];function nimm(w,h){var c=POOL.pop();if(!c)return leinwand(w,h);c.width=w;c.height=h;return c}
+function weg(c){c.width=c.height=0;POOL.push(c)}
 function hs(a,b){var v=Math.sin(a*127.1+(b||0)*311.7)*43758.5453;return v-flo(v)}
 function kl(v,a,b){return v<a?a:v>b?b:v}
 function weich(v){v=kl(v,0,1);return v*v*(3-2*v)}
@@ -72,27 +75,33 @@ function neige(g,c,x,y,ox,oy,fest,k,klein){var m=M,h=c.height,j=0;g.imageSmoothi
 // Punktgenau gedreht um (px, py) in Schritten von 5 Grad, die letzten 36 Bilder gemerkt
 function dreh(name,c,w,px,py){var n=rund(w/(PI/36));n=(n%72+72)%72;var k=name+'|'+n,i,e;for(i=DREH.length-1;i>=0;i--)if(DREH[i].k===k&&DREH[i].q===c&&DREH[i].c.width){e=DREH.splice(i,1)[0];DREH.push(e);return e}
  var R=0,q=c.getContext('2d').getImageData(0,0,c.width,c.height),S=new Uint32Array(q.data.buffer),x,y;for(y=0,i=0;y<c.height;y++)for(x=0;x<c.width;x++,i++)if(S[i])R=max(R,Math.hypot(x+.5-px,y+.5-py));R=Math.ceil(R)+1;
- var b=2*R,z=leinwand(b,b),g=z.getContext('2d'),I=g.createImageData(b,b),D=new Uint32Array(I.data.buffer),co=Math.cos(n*PI/36),si=Math.sin(n*PI/36);for(y=0,i=0;y<b;y++)for(x=0;x<b;x++,i++){var u=x+.5-R,v=y+.5-R,X=flo(u*co+v*si+px),Y=flo(-u*si+v*co+py);if(X>=0&&Y>=0&&X<c.width&&Y<c.height)D[i]=S[Y*c.width+X]}
- g.putImageData(I,0,0);e={k:k,q:c,c:z,r:R};DREH.push(e);while(DREH.length>36){var a=DREH.shift();a.c.width=a.c.height=0}return e}
+ var b=2*R,z=nimm(b,b),g=z.getContext('2d'),I=g.createImageData(b,b),D=new Uint32Array(I.data.buffer),co=Math.cos(n*PI/36),si=Math.sin(n*PI/36);for(y=0,i=0;y<b;y++)for(x=0;x<b;x++,i++){var u=x+.5-R,v=y+.5-R,X=flo(u*co+v*si+px),Y=flo(-u*si+v*co+py);if(X>=0&&Y>=0&&X<c.width&&Y<c.height)D[i]=S[Y*c.width+X]}
+ g.putImageData(I,0,0);e={k:k,q:c,c:z,r:R};DREH.push(e);while(DREH.length>36){var a=DREH.shift();weg(a.c)}return e}
 // Teil c mit Drehpunkt (px, py) an die Stelle x, y (Weltpunkte)
 function setze(g,name,c,x,y,w,px,py){g.imageSmoothingEnabled=false;x=rund(x/M)*M;y=rund(y/M)*M;if(abs(w)<PI/72){g.drawImage(c,x-px*M,y-py*M,c.width*M,c.height*M);return}var d=dreh(name,c,w,px,py);g.drawImage(d.c,x-d.r*M,y-d.r*M,2*d.r*M,2*d.r*M)}
 
 // ══════ Arme ══════
 var AW=150,AFL=null,AG=null,AI=null,AU=null,NR=new Uint8Array(AW*AW),FA=new Uint32Array(AW*AW);
 function flaeche(){if(AFL&&AFL.width)return;AFL=leinwand(AW,AW);AG=AFL.getContext('2d',{willReadFrequently:true});AI=AG.createImageData(AW,AW);AU=new Uint32Array(AI.data.buffer)}
-// Kasten der Rechenfläche mit Umriss versehen und in die Welt setzen. x0, y0 = Weltlage des Punkts 0, 0; weg(i) = innere Kante statt Umriss
-function raus(g,x0,y0,l,o,r,u,rand,innen){var x,y,i,R=zahl(rand);l=max(1,l-1);o=max(1,o-1);r=min(AW-2,r+1);u=min(AW-2,u+1);if(r<l||u<o)return;
+// Fertige Arme und Hände merken (höchstens 70 kleine Bilder): dieselbe Haltung wird nur noch kopiert
+var ALT=new Map();
+function merk(g,key,x0,y0,male){var e=ALT.get(key);if(e&&e.c.width){ALT.delete(key);ALT.set(key,e)}else{e=male();ALT.set(key,e);if(ALT.size>70){var k=ALT.keys().next().value,a=ALT.get(k);weg(a.c);ALT.delete(k)}}
+ g.imageSmoothingEnabled=false;g.drawImage(e.c,x0+e.l*M,y0+e.o*M,e.c.width*M,e.c.height*M);return e}
+// Kasten der Rechenfläche mit Umriss versehen und als kleines Bild zurückgeben {c, l, o}; weg(i) = innere Kante statt Umriss
+function raus(l,o,r,u,rand,innen){var x,y,i,R=zahl(rand);l=max(1,l-1);o=max(1,o-1);r=min(AW-2,r+1);u=min(AW-2,u+1);
  for(y=o;y<=u;y++)for(x=l,i=y*AW+l;x<=r;x++,i++)AU[i]=NR[i]?FA[i]:NR[i-1]||NR[i+1]||NR[i-AW]||NR[i+AW]?innen&&innen(x,y)||R:0;
- AG.putImageData(AI,0,0,l,o,r-l+1,u-o+1);g.imageSmoothingEnabled=false;g.drawImage(AFL,l,o,r-l+1,u-o+1,x0+l*M,y0+o*M,(r-l+1)*M,(u-o+1)*M);
- for(y=o;y<=u;y++)for(x=l,i=y*AW+l;x<=r;x++,i++){NR[i]=0;AU[i]=0}}
+ AG.putImageData(AI,0,0,l,o,r-l+1,u-o+1);var e={c:nimm(r-l+1,u-o+1),l:l,o:o};e.c.getContext('2d').drawImage(AFL,l,o,r-l+1,u-o+1,0,0,r-l+1,u-o+1);
+ for(y=o;y<=u;y++)for(x=l,i=y*AW+l;x<=r;x++,i++){NR[i]=0;AU[i]=0}return e}
 // Der Ellbogen will nach unten außen. Zeigt der Arm selbst dorthin, wird er im Bild gerade und klappt danach stetig auf die andere Seite: nie ein Sprung
 function ellbogen(s,h,l1,l2,seite){var dx=h[0]-s[0],dy=h[1]-s[1],d=Math.hypot(dx,dy)||.01,m=min(d,l1+l2-.01),ux=dx/d,uy=dy/d,a=(l1*l1-l2*l2+m*m)/(2*m),q=Math.sqrt(max(0,l1*l1-a*a)),c=kl((-uy*seite*.55+ux*.85)*2.1,-1,1);if(d<1){a=0;q=l1}return[s[0]+ux*a-uy*q*c,s[1]+uy*a+ux*q*c,c]}
 var FORM={kittel:{l:[23.5,23.5],o:[[3.7,4.2,4,3.6,3.5],[3.8,4.4,3.9,3.7,3.5]],u:[[3.5,3.8,3.5,3.2,3.6],[3.5,3.6,3.4,3.2,3.6]],hand:.84,gelenk:2.2,beuge:.6},
  schwester:{l:[19,19],o:[[2.9,3.2,3,2.6,2.3],[2.9,3.2,2.9,2.6,2.4]],u:[[2.4,2.9,2.6,2.1,1.7],[2.4,2.8,2.4,2,1.7]],aermel:.34,gelenk:1.7,beuge:.45}};
 function lies(A,t){t=kl(t,0,1)*4;var i=min(3,flo(t));return A[i]+(A[i+1]-A[i])*(t-i)}
 // o: {form, seite −1 links | 1 rechts im Bild, haut, tuch, rand}. s, h in Weltpunkten. → {e: Ellbogen in Weltpunkten, w: Richtung des Unterarms}
-function arm(g,s,h,o){flaeche();var F=FORM[o.form],mx=AW>>1,x0=rund(s[0]/M)*M-mx*M,y0=rund(s[1]/M)*M-mx*M,S=[mx+.5,mx+.5],Z=[(h[0]-x0)/M,(h[1]-y0)/M],d=Math.hypot(Z[0]-S[0],Z[1]-S[1]),L=F.l[0]+F.l[1]-.3;if(d>L){Z=[S[0]+(Z[0]-S[0])*L/d,S[1]+(Z[1]-S[1])*L/d]}
- var E=ellbogen(S,Z,F.l[0],F.l[1],o.seite),HA=o.haut.map(zahl),TU=(o.tuch||o.haut).map(zahl),bl=BLUT.map(zahl),kit=o.form==='kittel',x,y,i,k,
+function arm(g,s,h,o){flaeche();var F=FORM[o.form],mx=AW>>1,x0=rund(s[0]/M)*M-mx*M,y0=rund(s[1]/M)*M-mx*M,S=[mx+.5,mx+.5],Z=[(h[0]-x0)/M,(h[1]-y0)/M],d=Math.hypot(Z[0]-S[0],Z[1]-S[1]),L=F.l[0]+F.l[1]-.3;if(d>L){Z=[S[0]+(Z[0]-S[0])*L/d,S[1]+(Z[1]-S[1])*L/d]}Z=[rund(Z[0]*2)/2,rund(Z[1]*2)/2];
+ var e=merk(g,[o.form,o.seite,o.haut[1],Z].join(),x0,y0,function(){return armMalen(S,Z,o)});return{e:[x0+e.E[0]*M,y0+e.E[1]*M],w:e.w,h:[x0+Z[0]*M,y0+Z[1]*M]}}
+function armMalen(S,Z,o){
+ var F=FORM[o.form],E=ellbogen(S,Z,F.l[0],F.l[1],o.seite),HA=o.haut.map(zahl),TU=(o.tuch||o.haut).map(zahl),bl=BLUT.map(zahl),kit=o.form==='kittel',x,y,i,k,
   G=[[S,E],[E,Z]].map(function(q){var a=q[1][0]-q[0][0],b=q[1][1]-q[0][1],l=Math.hypot(a,b)||.01;return{x:q[0][0],y:q[0][1],l:l,ex:a/l,ey:b/l}}),A=G[0],B=G[1],cs=A.ex*B.ex+A.ey*B.ey,flex=kl((1-cs)/1.4,0,1),dr=A.ex*B.ey-A.ey*B.ex>=0?1:-1/* +1: gebeugt zur +n-Seite */;
  var l=AW,t=AW,r=0,u=0;[S,E,Z].forEach(function(p){l=min(l,flo(p[0]-8));t=min(t,flo(p[1]-8));r=max(r,flo(p[0]+8));u=max(u,flo(p[1]+8))});l=max(1,l);t=max(1,t);r=min(AW-2,r);u=min(AW-2,u);
  for(k=0;k<2;k++){var q=G[k],nx=-q.ey,ny=q.ex,lx=nx*.55-ny*.83,W0=k?F.u:F.o,innen=dr>0?0:1/* Tabelle der Innenseite */;
@@ -107,11 +116,11 @@ function arm(g,s,h,o){flaeche();var F=FORM[o.form],mx=AW>>1,x0=rund(s[0]/M)*M-mx
    else{// Haut: Bizeps und Speiche als weiche Wölbung, Falte in der Beuge
     if(!k&&c===1&&abs(v-.55)<.16&&n*dr>.15&&n*dr<.7)c=lx*dr>0?0:2;if(!k&&v>.36&&v<.8&&abs(n*dr-.02)<.13&&flex>.2)c=2;if(k&&U<1.6&&inn&&flex>.25)c=3;if(k&&c===1&&v>.12&&v<.5&&n*dr<-.1&&n*dr>-.6&&lx*dr<0)c=0;if(k&&v>.93)c=2}
    i=y*AW+x;FA[i]=C[c];NR[i]=1}}
- var ka=zahl((o.tuch||o.haut)[3]);raus(g,x0,y0,l,t,r,u,o.rand||RAND,function(X,Y){var a=X-S[0],b=Y-S[1];return a*a+b*b<46&&a*o.seite<2.5&&b>-4?ka:0});
- return{e:[x0+E[0]*M,y0+E[1]*M],w:Math.atan2(B.ey,B.ex),h:[x0+Z[0]*M,y0+Z[1]*M]}}
+ var e,ka=zahl((o.tuch||o.haut)[3]);e=raus(l,t,r,u,o.rand||RAND,function(X,Y){var a=X-S[0],b=Y-S[1];return a*a+b*b<46&&a*o.seite<2.5&&b>-4?ka:0});e.E=E;e.w=Math.atan2(B.ey,B.ex);return e}
 
 // ══════ Hände ══════ o: {haut, rand, nagel, griff: Winkel des Griffs | null, w: Richtung des Unterarms, klein, seite}
-function hand(g,x,y,o){flaeche();var mx=AW>>1,x0=rund(x/M)*M-mx*M,y0=rund(y/M)*M-mx*M,T=o.haut.map(zahl),NA=zahl(o.nagel||'#f2dcc4'),zu=o.griff!=null,w=o.w==null?PI/2:o.w,ax,ay,px,py,K=o.klein?.86:1,X,Y,i,c;
+function hand(g,x,y,o){flaeche();var mx=AW>>1,q=PI/36,zu=o.griff!=null,a=zu?rund(o.griff/q):null,w=rund((o.w==null?PI/2:o.w)/q);merk(g,['h',o.haut[1],o.nagel,o.klein?1:0,o.seite,a,w].join(),rund(x/M)*M-mx*M,rund(y/M)*M-mx*M,function(){return handMalen({haut:o.haut,rand:o.rand,nagel:o.nagel,klein:o.klein,seite:o.seite,griff:zu?a*q:null,w:w*q})})}
+function handMalen(o){var mx=AW>>1,T=o.haut.map(zahl),NA=zahl(o.nagel||'#f2dcc4'),zu=o.griff!=null,w=o.w==null?PI/2:o.w,ax,ay,px,py,K=o.klein?.86:1,X,Y,i,c;
  if(zu){ax=Math.cos(o.griff);ay=Math.sin(o.griff);px=-ay;py=ax;if(px*Math.cos(w)+py*Math.sin(w)<0){px=-px;py=-py}if(ay>0||ay===0&&ax<0){ax=-ax;ay=-ay}}else{px=Math.cos(w);py=Math.sin(w);ax=-py;ay=px}
  var L=4.4*K,B=3.5*K,ds=o.seite>0?-1:1;
  for(Y=-10;Y<=10;Y++)for(X=-10;X<=10;X++){var u=(X*ax+Y*ay)/1,v=X*px+Y*py,q=null;
@@ -121,21 +130,24 @@ function hand(g,x,y,o){flaeche();var mx=AW>>1,x0=rund(x/M)*M-mx*M,y0=rund(y/M)*M
   else{// offene Hand: Ballen, Finger, abgespreizter Daumen
    var e=(v-.6)/3.3/K,n=u/3/K;if(e*e+n*n<=1)q=n*ds>.5?2:e<-.2?1:0;if(v>2&&v<=6.8*K-abs(u)*.45&&abs(u)<=2.9*K){f=(u+2.9*K)/1.95;q=f-flo(f)<.34&&v>3.2&&f>.5?3:v>5.6?9:1}var a=u*ds+3.3*K,b=v-1.4;if(q==null&&abs(a+b*.35)<1.2&&b>-1.6&&b<2.9)q=1}
   if(q!=null){i=(Y+mx)*AW+X+mx;FA[i]=q===9?NA:T[q];NR[i]=1}}
- raus(g,x0,y0,mx-11,mx-11,mx+11,mx+11,o.rand||RAND)}
+ return raus(mx-11,mx-11,mx+11,mx+11,o.rand||RAND)}
 
 // ══════ Großaufnahmen ══════ Punkte der Bühne (232 × 138)
 var O='#1a110b';
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(rund(x),rund(y),max(1,rund(w)),max(1,rund(h)))}
 // Form aus Zeilen: fn(x, y) → Farbe oder null, mit Rand
-function form(g,x0,y0,x1,y1,fn,rand){x0=flo(x0);y0=flo(y0);x1=Math.ceil(x1);y1=Math.ceil(y1);var w=x1-x0+1,h=y1-y0+1,a=[],x,y,c,i;for(y=0;y<h;y++)for(x=0;x<w;x++)a.push(fn(x0+x+.5,y0+y+.5)||null);
- g.fillStyle=rand||O;for(y=0,i=0;y<h;y++)for(x=0;x<w;x++,i++)if(!a[i]&&(x&&a[i-1]||x<w-1&&a[i+1]||y&&a[i-w]||y<h-1&&a[i+w]))g.fillRect(x0+x,y0+y,1,1);
- for(y=0,i=0;y<h;y++){var s=0;for(x=0;x<=w;x++){c=x<w?a[y*w+x]:null;if(x&&(x===w||c!==a[y*w+x-1])){if(a[y*w+x-1]){g.fillStyle=a[y*w+x-1];g.fillRect(x0+s,y0+y,x-s,1)}s=x}}}}
+function form(g,x0,y0,x1,y1,fn,rand){flaeche();x0=flo(x0);y0=flo(y0);var w=min(FW,Math.ceil(x1)-x0+1),h=min(FH,Math.ceil(y1)-y0+1),a=FN,x,y,c,i,o,R=zahl(rand||O);if(!FC2||!FC2.width){FC2=leinwand(FW,FH);FG=FC2.getContext('2d',{willReadFrequently:true});FI=FG.createImageData(FW,FH);FU=new Uint32Array(FI.data.buffer)}
+ for(y=0;y<h;y++)for(x=0,i=y*FW;x<w;x++,i++){c=fn(x0+x+.5,y0+y+.5);a[i]=c?zahl(c):0}
+ for(y=0;y<h;y++)for(x=0,i=y*FW;x<w;x++,i++)FU[i]=a[i]||(x&&a[i-1]||x<w-1&&a[i+1]||y&&a[i-FW]||y<h-1&&a[i+FW]?R:0);
+ FG.putImageData(FI,0,0,0,0,w,h);g.imageSmoothingEnabled=false;g.drawImage(FC2,0,0,w,h,x0,y0,w,h)}
+var FW=340,FH=260,FN=new Uint32Array(FW*FH),FC2=null,FG=null,FI=null,FU=null;
 // Fertige Stücke merken (höchstens 30): male(k) malt mit dem Nullpunkt bei ax, ay in eine Leinwand w × h, danach nur noch kopieren
 var GROSS=[];
 function stueck(g,key,x,y,w,h,ax,ay,male){var i,e=null,k;for(i=GROSS.length-1;i>=0;i--)if(GROSS[i].k===key&&GROSS[i].c.width){e=GROSS.splice(i,1)[0];break}
- if(!e){e={k:key,c:leinwand(w,h)};k=e.c.getContext('2d');k.translate(ax,ay);male(k)}GROSS.push(e);while(GROSS.length>30){var a=GROSS.shift();a.c.width=a.c.height=0}g.drawImage(e.c,rund(x)-ax,rund(y)-ay)}
+ if(!e){e={k:key,c:nimm(w,h)};k=e.c.getContext('2d');k.translate(ax,ay);male(k)}GROSS.push(e);while(GROSS.length>30)weg(GROSS.shift().c);g.drawImage(e.c,rund(x)-ax,rund(y)-ay)}
 // Arm oder Ärmel vom Handgelenk (x, y) nach hinten (x1, y1): Handgelenk schmal, Unterarm gewölbt, bei Stoff Bündchen und Falten. b = Breite wie bisher
-function aermel(g,x,y,x1,y1,b,T){var dx=rund((x1-x)/3)*3,dy=rund((y1-y)/3)*3;stueck(g,['a',dx,dy,b,T[1]].join(),x,y,abs(dx)+2*b+12,abs(dy)+2*b+12,rund(b+6-min(0,dx)),rund(b+6-min(0,dy)),function(k){aermelMalen(k,0,0,dx,dy,b,T)})}
+function aermel(g,x,y,x1,y1,b,T){if(T[0]==='#f6f3ea'){var l=Math.hypot(x1-x,y1-y)||1,k=(l+70)/l;x1=x+(x1-x)*k;y1=y+(y1-y)*k}      // Stoff reicht immer bis aus dem Bild
+ var dx=rund((x1-x)/3)*3,dy=rund((y1-y)/3)*3;stueck(g,['a',dx,dy,b,T[1]].join(),x,y,abs(dx)+2*b+12,abs(dy)+2*b+12,rund(b+6-min(0,dx)),rund(b+6-min(0,dy)),function(k){aermelMalen(k,0,0,dx,dy,b,T)})}
 function aermelMalen(g,x,y,x1,y1,b,T){var dx=x1-x,dy=y1-y,l=Math.hypot(dx,dy)||1,ex=dx/l,ey=dy/l,nx=-ey,ny=ex,li=nx*-.45+ny*-.89,stoff=T[0]==='#f6f3ea'||T===TUCH,r=b*.85+3;
  form(g,min(x,x1)-r,min(y,y1)-r,max(x,x1)+r,max(y,y1)+r,function(X,Y){var a=X-x,c=Y-y,u=a*ex+c*ey,v=a*nx+c*ny,t=u/l;if(u<-2||u>l+3)return null;var h=stoff?b*(.5+.13*weich(t*1.6)+.018*Math.sin(u*.42+(v>0?1:3))):b*(.36+.26*Math.sin(kl(t*1.35+.12,0,1)*PI*.62)+(v>0?.05:0)*Math.sin(t*3.1));if(stoff&&u<6)h=b*.56;if(abs(v)>h)return null;
   var n=v/h,q=n*(li>0?1:-1),k=q<-.66?3:q<-.24?2:q>.28&&q<.82?0:1;
@@ -164,17 +176,19 @@ function feilhand(g,T,nagel){stueck(g,'v',0,0,116,130,0,0,function(k){feilhandMa
 function feilhandMalen(g,T,nagel){[0,3,1,2].forEach(function(i){kugel(g,73+i*6.6,104,71+i*7.4,[88,82,83,90][i],3.4,2.6,T,{gelenk:1});form(g,67+i*7.4,[80,73,74,82][i],75+i*7.4,[90,84,85,92][i],function(X,Y){var a=(X-71-i*7.4)/2.4,b=(Y-[86,80,81,88][i])/5.5;return a*a+b*b>1?null:a<-.1&&b<0?'#f08a90':nagel})});
  form(g,64,98,100,124,function(X,Y){var a=(X-82)/15,b=(Y-111)/12;if(Math.pow(abs(a),2.5)+Math.pow(abs(b),2.5)>1)return null;return b>.55?T[2]:a<-.55?T[0]:abs(a-.1+b*.4)<.07?T[2]:T[1]});kugel(g,93,116,103,101,4.4,3.2,T,{gelenk:1,nagel:nagel})}
 // Glied des Mannes quer durchs Bild, links zum Körper. Gleiche Angaben wie glied() in kh-posse.js: Unterarm mit Muskel und Sehnen oder Schienbein mit Wade, Hand oder Fuß am Ende
-function glied(g,x0,x1,cy,d,T,o){var z=rund(o.zuck||0),h=rund(d*1.3)+6;stueck(g,['l',rund(x1-x0),d,T[1],o.bein?1:0,o.ende?1:0,z].join(),x0,cy,rund(x1-x0)+12,2*h,4,h,function(k){gliedMalen(k,0,rund(x1-x0),0,d,T,{bein:o.bein,ende:o.ende,zuck:z})})}
+function glied(g,x0,x1,cy,d,T,o){var z=rund(o.zuck||0),h=rund(d*1.3)+6,b=rund(x1-x0),k0=[b,d,T[1],o.bein?1:0,o.ende?1:0].join();stueck(g,'l'+k0,x0,cy,b+12,2*h,4,h,function(k){gliedMalen(k,0,b,0,d,T,{bein:o.bein,ende:o.ende,nur:'arm'})});
+ // nur Hand oder Fuß zucken: eigenes Stück
+ if(o.ende)stueck(g,'e'+k0+','+z,x1-64,cy,76,2*h,0,h,function(k){k.translate(64-b,0);gliedMalen(k,0,b,0,d,T,{bein:o.bein,ende:o.ende,zuck:z,nur:'ende'})})}
 function gliedMalen(g,x0,x1,cy,d,T,o){var h=d/2,ende=x1-(o.ende?o.bein?46:52:0),z=o.zuck||0,L=max(1,ende-x0);
- form(g,x0,cy-h*1.2-1,ende+(o.ende?o.bein?18:6:2),cy+h*1.2+1,function(X,Y){var t=(X-x0)/L,v=Y-cy,ob=h*(o.bein?.86+.1*Math.sin(t*3):.9+.14*Math.sin(kl(t*1.25,0,1)*PI)-.1*t),un=h*(o.bein?.82+.3*Math.sin(kl(t*1.3+.1,0,1)*PI)-.12*t:.9+.12*Math.sin(kl(t*1.5+.1,0,1)*PI)-.08*t);var n=v<0?v/ob:v/un;if(abs(n)>1)return null;
+ if(o.nur!=='ende')form(g,x0,cy-h*1.2-1,ende+(o.ende?o.bein?18:6:2),cy+h*1.2+1,function(X,Y){var t=(X-x0)/L,v=Y-cy,ob=h*(o.bein?.86+.1*Math.sin(t*3):.9+.14*Math.sin(kl(t*1.25,0,1)*PI)-.1*t),un=h*(o.bein?.82+.3*Math.sin(kl(t*1.3+.1,0,1)*PI)-.12*t:.9+.12*Math.sin(kl(t*1.5+.1,0,1)*PI)-.08*t);var n=v<0?v/ob:v/un;if(abs(n)>1)return null;
   var k=n>.72?3:n>.34?2:n<-.38&&n>-.84?0:1;if(o.bein){if(abs(n+.2)<.05&&t>.1&&t<.85)k=0;else if(abs(n+.08)<.045&&t<.85)k=2}else if(abs(n-.06-t*.22)<.035&&t>.15&&t<.72||t>.72&&abs(abs(n)-.16)<.03)k=2;
   if(hs(flo(X/2)*1.7,flo(Y/3))>(o.bein?.93:.975)&&n>-.8&&n<.8)k=min(3,k+1);return T[k]})
- if(o.ende&&!o.bein){[3,0,2,1].forEach(function(i){var y=cy-h*.62+i*h*.42;kugel(g,ende+22,y,ende+[42,48,46,38][i]+(i&1?z:-z),y+(i-1.5)*1.6,4.9,3.9,T,{gelenk:1,nagel:'#e8c8a8'})});
+ if(o.nur==='arm')return;if(o.ende&&!o.bein){[3,0,2,1].forEach(function(i){var y=cy-h*.62+i*h*.42;kugel(g,ende+22,y,ende+[42,48,46,38][i]+(i&1?z:-z),y+(i-1.5)*1.6,4.9,3.9,T,{gelenk:1,nagel:'#e8c8a8'})});
   form(g,ende-4,cy-h-2,ende+34,cy+h+2,function(X,Y){var a=(X-ende-13)/17,b=(Y-cy)/(h*.93);if(Math.pow(abs(a),3)+Math.pow(abs(b),2.6)>1)return null;for(var i=0;i<4;i++)if(Math.hypot(X-ende-25,Y-cy+h*.62-i*h*.42)<2.4)return T[0];if(X>ende+4&&X<ende+23&&abs((Y-cy+h*.62+h*.21)%(h*.42)-.8)<.7)return T[2];return b>.66?T[3]:b>.3?T[2]:b<-.5?T[0]:T[1]});kugel(g,ende+4,cy-h*.62,ende+25,cy-h*1.18-z,6,4.4,T,{gelenk:1,nagel:'#e8c8a8'})}
  if(o.ende&&o.bein){var fx=ende+20;[[0,4.6],[1,3.6],[2,3.4],[3,3.1],[4,2.8]].reverse().forEach(function(q){kugel(g,fx-3+q[0]*3.6,cy-h*1.15+q[0]*1.4+z,fx-5+q[0]*4.4,cy-h*1.62+q[0]*2.6+z,q[1]+.4,q[1],T,{nagel:'#e8d8b0'})});
   form(g,ende-6,cy-h*1.4+z-2,ende+44,cy+h+4+z,function(X,Y){var v=(Y-cy-z+h*1.35)/(h*2.3);if(v<0||v>1)return null;var l=fx-9+5*Math.sin(v*PI),w=22-3*Math.sin(v*PI)+(v>.75?4*(1-Math.pow((v-.87)/.13,2)):0),a=(X-l)/w;if(a<0||a>1||v>.9&&Math.pow((a-.5)*2,4)+Math.pow((v-.9)/.1,2)>1)return null;return a>.82?T[3]:a>.6?T[2]:v>.86?T[2]:a<.24?T[0]:abs(a-.42)<.05&&v<.5?T[2]:T[1]})}}
 root.L4POSSEFIG={MASS:M,W:W,H:H,OX:OX,OY:OY,RAND:RAND,HAUT:HAUT,TUCH:TUCH,HALS:-68,SCHULTER:[[-8.5,-61],[8.5,-61]],HUEFTE:-26,MIENEN:['ruhe','auf','schreck','voll','zu'],LANG:{kittel:47*M,schwester:38*M},unten:unten,rumpf:rumpf,kopf:kopf,neige:neige,setze:setze,dreh:dreh,arm:arm,ellbogen:ellbogen,hand:hand,
  gross:gross,aermel:aermel,flach:flach,pinzette:pinzette,feilhand:feilhand,glied:glied,kugel:kugel,
  mit:function(fn){if(MACH!==fn){frei();MACH=fn}},frei:frei};
-function frei(){for(var k in MERK)MERK[k].width=MERK[k].height=0;MERK={};DREH.forEach(function(d){d.c.width=d.c.height=0});DREH=[];GROSS.forEach(function(d){d.c.width=d.c.height=0});GROSS=[];if(AFL){AFL.width=AFL.height=0;AFL=AG=AI=AU=null}}
+function frei(){for(var k in MERK)MERK[k].width=MERK[k].height=0;MERK={};DREH.forEach(function(d){d.c.width=d.c.height=0});DREH=[];GROSS.forEach(function(d){d.c.width=d.c.height=0});GROSS=[];ALT.forEach(function(e){e.c.width=e.c.height=0});ALT.clear();POOL=[];if(FC2){FC2.width=FC2.height=0;FC2=FG=FI=FU=null}if(AFL){AFL.width=AFL.height=0;AFL=AG=AI=AU=null}}
 })(typeof self!=='undefined'?self:this);

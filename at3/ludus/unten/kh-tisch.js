@@ -121,7 +121,7 @@ function sag(x,y,text,sek,mit,kopf,unten){if(BL&&!BL.c){if(text)neuSag(kopf,text
  r.x=Math.round(Math.max(40,Math.min(280-w,x-w/2)));r.y=Math.round(y-h-6);r.w=w;r.h=h+6;
  g.fillStyle='#2a1a10';g.textBaseline='top';g.textAlign='left';z.forEach(function(t,i){g.fillText(t,12,8+i*22)});BL.mit=mit||{x:x};BL.h=h;BL.bis=uhr+(sek||Math.max(2.2,1+String(text).length*.05));K.neuZeichnen()}
 function sagDok(t,s){if(DOK&&t)sag(DOK.x,DOK.fy-68,t,s,DOK,function(){return POSSE&&POSSE.orte()?POSSE.orte().d:DOK?{x:DOK.x,y:DOK.fy-REDE.STEHT}:null})}
-function sagVal(t,s){if(VAL&&t&&!VAL.l.weg)sag(VAL.x,VAL.fy-66,t,s,null,function(){return POSSE&&POSSE.orte()&&POSSE.orte().v||(VAL?{x:VAL.x,y:VAL.fy-REDE.STEHT}:null)})}
+function sagVal(t,s){if(VAL&&t&&!VAL.l.weg)sag(VAL.x,VAL.fy-66,t,s,null,function(){return POSSE&&POSSE.orte()&&POSSE.orte().v||(VAL?{x:VAL.x,y:VAL.fy-(KH6D?51:REDE.STEHT)}:null)})}
 function sagLieg(a,t,s){if(a&&t)sag(a.x-34,AY-24,t,s,null,function(){return SZ?liegKopf(a):null},true)}
 function liegKopf(a){var b=a.zeigt==='nach'?a.nach||a.vor:a.vor||a.nach,k=b&&b.k||1;if(b&&b.kopf)return{x:a.x+b.kopf[0],y:AY+b.kopf[1],rx:5,ry:4,welt:true};return{x:a.x-37*k,y:AY-13*k,rx:8*k,ry:6*k,welt:true}}
 function knall(k,c){wortbild(F&&F.tausch&&TT.wortbild[k]||TX.wortbild[k],c)}

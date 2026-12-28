@@ -131,9 +131,12 @@ function tafel(i,r){var T=TAF[i];if(!T)return;var g=T.c.getContext('2d'),W=r?kur
  W.slice(0,3).forEach(function(w,j){var y=8+j*21;g.fillStyle='#d8d2c4';g.textAlign='left';g.fillText(w.n,11,y);g.textAlign='right';g.fillStyle=w.i==null?'#8f9a8c':w.s>=70?'#a8d68a':w.s>=50?'#f0dfa0':'#e89a80';g.fillText(w.i==null?'?':w.i+'→'+(w.s==null?'–':w.s),158,y)});if(r)T.auf=uhr;T.wer=r?r.id:null;T.l._fi=-1}
 // Valeria: vier Zellen aus dem Bild vom Spielfeld (steht, blinzelt, Hand oben zweimal), nach links gewandt; sitzen wie die Gladiatoren (Beine gestaucht)
 function valeriaHolen(){var nr=LAUFNR,im=new root.Image();im.onload=function(){if(nr!==LAUFNR||!K)return;var c=leinwand(48*4,94),g=c.getContext('2d');[8,18,14,15].forEach(function(s,i){g.drawImage(im,s*48,3*94,48,94,i*48,0,48,94)});PNG=c};im.src=BASIS+'../medicus-leute.png'+(V?'?v='+V:'')}
-function valeriaMalen(g,t){if(!PNG||!VAL)return;var a=ausgang(3),u=(uhr+.9)%2.6,trinkt=u<1&&!(VB&&uhr<VB),c=trinkt?2+(u*4&1):t%3.4<.2?1:0,X0=1150,Y=241,h=52,b=86-h;      // Oberkörper bis zur Hüfte, dann die Beine kurz
+function valeriaMalen(g,t){if(!VAL)return;if(root.L4VALBILD&&teeNeu(g,t)||!PNG)return;var a=ausgang(3),u=(uhr+.9)%2.6,trinkt=u<1&&!(VB&&uhr<VB),c=trinkt?2+(u*4&1):t%3.4<.2?1:0,X0=1150,Y=241,h=52,b=86-h;      // Oberkörper bis zur Hüfte, dann die Beine kurz
  g.drawImage(PNG,c*48,0,48,b+18,X0-24,Y-86+17,48,b+18);g.drawImage(PNG,c*48,b+18,48,94-b-18,X0-24,Y-86+17+b+18,48,94-b-18-17);
  var tx=trinkt?1140:1137,ty=trinkt?191:210;R(g,tx-3,ty,7,5,O);R(g,tx-2,ty+1,5,3,'#f1ecdc');R(g,tx-2,ty+1,5,1,'#8a5a2c');if(!trinkt)for(var i=0;i<3;i++)R(g,tx-2+i*2,ty-3-((t*5+i*3)%6|0),1,2,'rgba(230,230,220,.5)')}
+
+// KH6d3: neuer Pixelstil, Tasse fest in der Hand; Zellen 20 (Schoß) und 19, 20 der zweiten Zeile (Mund, blinzelt)
+function teeNeu(g,t){var B=root.L4VALBILD,u=(uhr+.9)%2.6,trinkt=u<1&&!(VB&&uhr<VB);if(!B.tee(g,trinkt?19:20,1150,241,trinkt||t%3.4<.2?1:0))return false;if(!trinkt)for(var i=0;i<3;i++)R(g,1135+i*2,211-((t*5+i*3)%6|0),1,2,'rgba(230,230,220,.5)');return true}
 
 // ══════ Figuren ══════
 function neu(e,g){var id=e.id,r={id:id,e:e,name:e.name||g.name||'',g:g,st:e.st,alles:e.alles,L:null,x:640,y:172,row:0,c:8,h:null,w:0,slot:-1,platz:-1,weg:null,offen:{},dran:false};r.L=root.AT3ASSESS.lauf(g,id).slice(0,bis());if(e.aus)e.aus.forEach(function(a,i){if(a&&r.L[i])r.L[i]=Object.assign({},r.L[i],{ausgang:a})});e.r=r;

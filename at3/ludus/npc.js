@@ -104,6 +104,7 @@ function spalteBlatt(p){var c=p.bild.col,k;if(p.pose==='gehen')return c.gehen[0]
 function spalte(p){if(p.bild.hieb)return spalteHdl(p);if(p.spec.blatt)return spalteBlatt(p);var B=p.bild,c=B.col,k=c[p.pose]||c.stehen;if(p.pose==='gehen')return k[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='arbeiten'||p.pose==='umschauen'||B.orig)return k[0]+Math.min(k[1]-1,Math.floor(p.t2||0)%k[1]);return k[0]}
 function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.round(p.lift);if(p.beutel&&root.L4TOTFANS)root.L4TOTFANS.beutel(g,x,y,p.dir?-1:1,p.beutel);
  var B=p.bild;if(!B||!B.orig&&!B.schatten)g.drawImage(SCHATTEN,x-11,y-3,22,6);      // NF1, NF3: die Originalfiguren bringen ihren Schatten mit
+ if(B&&p.spec.blatt==='valeria'&&root.L4VALBILD&&L4VALBILD.malt(g,spalte(p),p.dir?-1:1,x,y))B=null;      // KH6d3: Valeria im neuen Pixelstil
  if(B){var c=spalte(p),w=B.fw/B.sk,h=B.fh/B.sk,ax=B.ax/B.sk,ay=B.ay/B.sk;
   if(p.dir&&B.links)L4.zelle(g,B.img,c*B.fw,(B.y0||0)+B.fh,B.fw,B.fh,x-ax,y-ay,w,h);      // NF2: eigenes linkes Bild
   else if(p.dir){g.scale(-1,1);L4.zelle(g,B.img,c*B.fw,0,B.fw,B.fh,-x-ax,y-ay,w,h);g.scale(-1,1)}else L4.zelle(g,B.img,c*B.fw,B.y0||0,B.fw,B.fh,x-ax,y-ay,w,h)}
