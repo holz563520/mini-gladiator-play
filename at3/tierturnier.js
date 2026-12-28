@@ -23,15 +23,19 @@
 // Zwischen den Runden: ein Eimer Wasser, 8 Punkte (nicht für Rinder und Hähne). Nacht bei The Ark: Heilung wie daheim (Tierstall), Fremde ebenso. Wer bis Mitternacht nicht antritt, hat für heute genug: Gewonnenes bleibt.
 // Sind alle Ringe zu Ende, fährt der Karren heim; das Gold kommt mit ihm an, genau einmal. Einladung zu The Ark: seit der letzten ein Last Beast Standing gewonnen oder zweimal im Endkampf gestanden, gilt für das Tier.
 // Titel: Wer The Ark gewinnt, bekommt einen aus TITEL in sein Buch (z.tks, Feld ti), höchstens einen. Der Käfigkarren belegt keinen Arenazug, z.tr und fremdarena.js werden nie angefasst.
-// Dinner Theatre: Leiter über drei Gänge (ablauf form 'leiter', verloren = die Hälfte), Gänge und kleinstes erlaubtes Handtuch (ab, sonst Quittung towel) aus tierring/mann.js (TK7). Der Ring ist noch AUS (TK10b):
-//  Die Männer eines Gangs baut AT3TIERMANN.maenner aus den Schulen der Arena, und die brauchen ihre Texte und das Arsenal (schulen.js laden), die es im Weltkern nicht gibt. Eingeschaltet wird mit
-//  AT3TIERTERMINE.gaengeVon(AT3TIERMANN.gaenge) und maennerVon(f): f(z, {k, stufe, sorte, kg, gang, seed, gaenge}) → b für den Auftrag (fertige Kämpfer). Ohne f trägt der Auftrag nur Verweise [{k, gang, stufe}].
+// Dinner Theatre (TK10b, der Ring ist AN): Leiter über drei Gänge (ablauf form 'leiter', verloren = die Hälfte, Take the gold = tkGenug), Gänge und kleinstes erlaubtes Handtuch (ab, sonst Quittung towel) aus tierring/mann.js (TK7).
+//  Die Männer eines Gangs kommen aus einer Schule der Arena. Gebaut werden sie dort, wo gekämpft wird (Kampfkern, Kampffenster): Der Auftrag trägt als b nur Verweise aus AT3TIERMANN.verweise
+//  [{k, s, nr, stufe, gr, ws, ort}], rund 70 Zeichen je Mann. So lädt der Weltkern weder Texte noch Arsenal noch das Verzeichnis der Schulen, nur mann.js mit seiner Tabelle (bei der ersten Frage nach einem Dinner-Ring)
+//  und schulen.js (beim ersten Gang). Wer aus der Schule schon gefallen ist, steht nicht im Ring: Die Totenliste des Orts wird bei der Anmeldung festgehalten (Ring ft), damit Speichern, Ansehen und Rechnen denselben Gang sehen.
+//  Was im Ring geschieht, bleibt im Ring: Fällt ein Mann, wird er nirgends ausgetragen (fremdarena.js bleibt unberührt). Der letzte Kampf nennt je Mann Gesundheit und Tod (lk.b.maenner), offen() das kleinste Handtuch (ab).
+//  Eingeschaltet wird einmal beim ersten Blick in den Kalender: AT3TIERTERMINE.gaengeVon(AT3TIERMANN.gaenge). maennerVon(f) ersetzt die Verweise (Tests): f(z, {k, stufe, sorte, kg, gang, seed, gaenge, tot}) → b.
+//  Notausschalter ?tk10b=0 (auch ?tk7=0): kein Dinner-Ring, an dem Termin steht wieder nur One Bite offen; ein laufender Dinner-Ring endet beim nächsten Blick mit dem schon Gewonnenen.
 // Kosten: ohne z.tkt nichts. Sonst alle 20 Ticks ein Blick, im Ring alle 200 Ticks eine Frage an den Tierstall (sind alle noch da?), einmal je Spieltag das Schild, je Kampf eine Frage an Tierstall und Tierfeld; nichts wächst mit der Welt. Kein Math.random. Zahlen sind Vorschläge (Regel 11).
 // Notausschalter ?tk10=0 und ?tk=0: kein Termin, kein Befehl; wer unterwegs ist, ist sofort daheim, schon Gewonnenes wird ausgezahlt.
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'';
-var AUS=/[?&]tk(10)?=0(?![0-9])/.test(Q),TAG=12000,STAND=1,WASSER=8,HEIL=15,VORGABE=35,MIN_HP=35,MAXB=8000,WARTE=20000,PAUSE=0,SALZ=0x51ab7e,VON=.85,BIS=1.15;
+var AUS=/[?&]tk(10)?=0(?![0-9])/.test(Q),AUSD=/[?&]tk10b=0(?![0-9])/.test(Q),BLOCK=4096,TAG=12000,STAND=1,WASSER=8,HEIL=15,VORGABE=35,MIN_HP=35,MAXB=8000,MAXFT=36,WARTE=20000,PAUSE=0,SALZ=0x51ab7e,VON=.85,BIS=1.15;
 var TUECHER=[45,35,25,15,0],GEGNER=[0,.5,1.5,2.5,4,5.5],EINZELN={katze:1,baer:1},TROCKEN={rind:1,hahn:1},ZUST=['hin','da','nacht','heim'];
 // Kampf unter Fremden: Gewicht eines Stufenunterschieds je Art (gemessen in TK8) und was dem Sieger an Gesundheit bleibt, in Zehnteln der Kämpfe (Prozent seiner Gesundheit davor; Rinder verlieren nur Puste)
 var VORTEIL={hund:.8,katze:.05,baer:.15,rind:.25,hahn:.1};
@@ -40,7 +44,10 @@ var TITEL=['Terror of the Second Row','Who Ate the Referee','Unbeaten, Largely U
  'Scourge of the Front Bench','Never Asked Back','Bane of the Catering','Still Chewing','Two of Every Kind, Now One'];
 var GEH={};
 function mod(g,f){if(root[g])return root[g];if(NODE){try{var m=require('./'+f);return root[g]||m}catch(e){return null}}if(!GEH[g]&&typeof root.importScripts==='function'){GEH[g]=1;try{root.importScripts(f+Q)}catch(e){}}return root[g]||null}
-function KT(){return mod('AT3TIERTERMINE','tierturnier-termine.js')}
+function TM(){return mod('AT3TIERMANN','tierring/mann.js')}      // TK7: Gänge und Verweise auf die Männer
+// TK10b: Der Ring des Dinner Theatre geht einmal an, sobald der Kalender zum ersten Mal gefragt wird. Danach gilt, was gaengeVon zuletzt gesetzt hat
+var DINNER=0;
+function KT(){var K=mod('AT3TIERTERMINE','tierturnier-termine.js'),M;if(K&&!DINNER){DINNER=1;M=AUS||AUSD?null:TM();if(M&&!M.AUS&&M.verweise)K.gaengeVon(M.gaenge)}return K}
 function ST(){return mod('AT3TIERSTALL','tierstall.js')}
 function TF(){return mod('AT3TIERFELD','tierfeld.js')}
 function AT(){return mod('AT3ARENATURNIER','arenaturnier.js')}
@@ -107,6 +114,13 @@ function regeln(z,T,R){var F=null,K=KT();return AT().ablauf({ART:K.FORMEN,da:fun
  fremdSieg:function(t,a,b){F=F||feld(z,T,R);var A=t.F[a],B=t.F[b],x=F[A.i],y=F[B.i],v=VORTEIL[R.sorte]*(x.stufe-y.stufe)+.03*(rein(R,A,A.hp)-rein(R,B,B.hp))+2*Math.log(x.kg/y.kg),
    c=Math.max(100,Math.min(900,Math.round(1000/(1+Math.exp(-v))))),h=mix(mix(t.seed^SALZ^Math.imul(t.r+1,0x9e3779b1))^Math.imul(a*64+b+1,0x85ebca77)),s=h%1000<c?a:b,W=t.F[s];
   W.hp=Math.max(1,Math.round(rein(R,W,W.hp)*BLEIBT[R.sorte][(h>>>10)%10]/100));W.k++;return s}})}
+// Dinner Theatre: die Männer des Gangs als Verweise (gebaut werden sie beim Kampf, tierring/mann.js). tot = wer aus der Schule bei der Anmeldung schon gefallen war. null = kein Gang (Tabelle oder Schule fehlt)
+var VM={k:'',v:null};
+function maenner(z,T,R){var t=R.t,G=KT().gaenge(R.sorte,R.kg,T.stufe),M=null,tot={},s,k,w;if(!G||!G[t.r])return null;
+ k=[z.wg?z.wg.seed>>>0:0,T.k,T.stufe,R.sorte,R.kg,t.r,t.seed,R.ft?R.ft.join('.'):''].join(':');if(!MAENNER&&VM.k===k)return VM.v;
+ for(s=0;s<3;s++)tot[s]=(R.ft||[]).filter(function(v){return Math.floor(v/BLOCK)===s}).map(function(v){return v%BLOCK});
+ try{if(MAENNER)M=MAENNER(z,{k:T.k,stufe:T.stufe,sorte:R.sorte,kg:R.kg,gang:t.r,seed:t.seed,gaenge:G,tot:tot});else{w=KT().welt(z);M=w&&TM()?TM().verweise(w,T.k,T.stufe,G,t.r,t.seed,tot):null}}catch(e){M=null}
+ M=Array.isArray(M)&&M.length?M:null;if(!MAENNER)VM={k:k,v:M};return M}
 function hahnVon(z,id){var H=HOF(),L=H&&H.trainiert?H.trainiert(z):[],r=id.slice(7),i;for(i=0;i<L.length;i++)if(L[i].id===r)return L[i].form();return null}
 // Der Wunsch für tierring.js: derselbe für Ansehen (TK12) und Rechnen
 function auftrag(z,T,R){var t=R.t,A=t.F[t.a],B=t.F[t.b],L=ST().tiere(z),F=null,d=tagVon(z),o;
@@ -114,12 +128,13 @@ function auftrag(z,T,R){var t=R.t,A=t.F[t.a],B=t.F[t.b],L=ST().tiere(z),F=null,d
   F=F||feld(z,T,R);f=F[S.i];if(!f)return null;s={key:'f:'+(f.id||S.i),klasse:f.klasse,sorte:f.sorte,seed:f.seed,stufe:f.stufe,hp:rein(R,S,S.hp)};if(R.sorte==='hahn')s.hahn=TF().hahn(null,f);return s}
  function tuch(S){if(S.e)return eigen(T.tuch,S.id)?T.tuch[S.id]:VORGABE;F=F||feld(z,T,R);return F[S.i]?F[S.i].tuch|0:VORGABE}
  o={seed:mix(t.seed^Math.imul(t.n+1,0x9E3779B1))||1,sorte:R.sorte,form:'tier',a:seite(A),tuch:[tuch(A),VORGABE],halt:T.w&&T.w.halt!=null?T.w.halt:null};
- if(R.form==='dinner'){var G=KT().gaenge(R.sorte,R.kg,T.stufe)||[],g=G[t.r],m=g&&g.maenner?g.maenner.length:g|0||1,M=null;o.form='mann';o.tuch=[o.tuch[0]];
-  if(MAENNER)try{M=MAENNER(z,{k:T.k,stufe:T.stufe,sorte:R.sorte,kg:R.kg,gang:t.r,seed:t.seed,gaenge:G})}catch(e){M=null}if(!M){M=[];for(var i=0;i<m;i++)M.push({k:T.k,gang:t.r,nr:i,stufe:g&&g.maenner?g.maenner[i]:T.stufe})}o.b=M}
+ if(R.form==='dinner'){o.form='mann';o.tuch=[o.tuch[0]];o.b=maenner(z,T,R)}
  else{o.b=seite(B);o.tuch[1]=tuch(B)}
  if(R.sorte==='hahn')o.tag=d;return o}
 function offen(z){var T=lauf(z),i,t,a;if(AUS||!T||T.st!=='da')return null;for(i=0;i<T.ringe.length;i++){t=T.ringe[i].t;if(T.ringe[i].zu||t.st!==1||t.a<0)continue;a=auftrag(z,T,T.ringe[i]);if(!a.a||!a.b)continue;
-  return{q:T.q,n:i*100+t.n,ring:i,auftrag:a,runde:t.r,bis:T.bis,rechnet:T.w?1:0}}return null}
+  a={q:T.q,n:i*100+t.n,ring:i,auftrag:a,runde:t.r,bis:T.bis,rechnet:T.w?1:0};if(T.ringe[i].form==='dinner')a.ab=abVon(T,T.ringe[i]);return a}return null}
+// kleinstes erlaubtes Handtuch des Gangs (TK7): darunter stürben zu viele
+function abVon(T,R){var G=KT().gaenge(R.sorte,R.kg,T.stufe),g=G&&G[R.t.r];return g?g.ab|0:0}
 
 // ── Ablauf ──
 function ankunft(z,T){var S=ST(),L=S.tiere(z);T.st='da';T.bis=(T.tag+1)*TAG;T.ringe.forEach(function(R){var P=R.pl.map(function(id){var x=eins(L,id);return{e:1,id:id,nm:x?x.name.slice(0,24):'?',kg:x?x.kg:R.kg,k:0,s:0}}),i;
@@ -148,10 +163,14 @@ function buchen(z,T){var o=offen(z),w=T.w,S=ST(),e;if(!o||o.n!==w.n){T.w=null;T.
  eig(A,e.a,sa,B.e?B.nm:f?String(f.id||f.name).slice(0,24):'men',tu[0]);
  if(B.e)eig(B,e.b,sa<0?-1:1-sa,A.nm,tu[1]);else if(f){B.hp=Math.max(0,Math.min(100,Math.round(+e.b.hp||0)));B.k++;if(e.b.tot){B.tot=1;if(f.id)TF().gefallen(z,f.id)}}
  T.lk={n:o.n,ring:o.ring,runde:t.r,tuch:tu,sieger:e.sieger,ende:e.ende||'',zeit:Math.round((+e.zeit||0)*10)/10,a:{id:A.id,hp:Math.round(e.a.hp),tot:e.a.tot?1:0},b:{id:B.e?B.id:null,name:B.e?B.nm:f?f.name:'',hp:Math.round(+e.b.hp||0),tot:e.b.tot?1:0}};
- regeln(z,T,R).ergebnis(t,e.sieger);nach(z,T);quitt(z)}
+ if(Array.isArray(e.b.maenner))T.lk.b.maenner=e.b.maenner.slice(0,6).map(function(m){return{hp:Math.max(0,Math.min(100,Math.round(+m.hp||0))),tot:m.tot?1:0}});
+ // Dinner Theatre: Läuft die Uhr ab, hat keiner gewonnen (TK7). Dann ist Schluss wie bei Take the gold: kein Preis für diesen Gang, das schon Gewonnene bleibt ganz
+ if(R.form==='dinner'&&e.sieger===-1&&!e.a.tot)regeln(z,T,R).auf(t);else regeln(z,T,R).ergebnis(t,e.sieger);nach(z,T);quitt(z)}
 
 // Ist ein eigenes Tier, das gleich dran wäre, nicht mehr im Stall (auf einem Weg verschwunden, den dieser Schritt nicht kennt)?
 function fehlt(z,T){var L=null;return T.ringe.some(function(R){var t=R.t;if(R.zu||t.st!==1||t.a<0)return false;L=L||ST().tiere(z);return[t.F[t.a],t.F[t.b]].some(function(P){return P.e&&!P.tot&&!eins(L,P.id)})})}
+// Dinner-Ring, dessen Gang es nicht mehr gibt (?tk10b=0 oder ?tk7=0 mitten im Turnier): Schluss mit dem schon Gewonnenen, wie Take the gold
+function ohneGang(z,T){var n=0;T.ringe.forEach(function(R){if(R.form==='dinner'&&!R.zu&&R.t.st===1&&!maenner(z,T,R)){regeln(z,T,R).auf(R.t);n=1}});return n}
 // einmal je Spieltag: Schild festhalten, sobald es hängt; Einladungen verfallen, wenn The Ark vorbei ist
 function taeglich(z,T,d){var K=KT(),n=K?K.naechster(d):-1,t,x,a=-1;if(!K)return;
  if(n>0&&(!T.plan||T.plan.tag<n)&&!(T.st&&T.tag===n)){t=termin(z,n,0,1);if(t&&d>=t.ansage){T.plan={tag:n,stufe:schild(z)};T.n++}}
@@ -161,7 +180,7 @@ function schritt(z){var T=z.tkt,d;if(!T||T.roh||!z.gla)return;if(AUS){if(T.st)da
  if(!T.st)return;
  if(T.st==='hin'){if(z.tick>=Math.max(T.an,T.tag*TAG+KT().BEGINN))ankunft(z,T);return}
  if(T.st==='nacht'){if(d>T.tag)morgen(z,T);return}
- if(T.st==='da'){if(T.w)return buchen(z,T);if(z.tick>=T.bis){T.ringe.forEach(function(R){if(!R.zu&&R.t.st===1)regeln(z,T,R).auf(R.t)});nach(z,T);quitt(z)}else if(z.tick%200===0&&fehlt(z,T)){nach(z,T);quitt(z)}return}
+ if(T.st==='da'){if(T.w)return buchen(z,T);if(z.tick>=T.bis){T.ringe.forEach(function(R){if(!R.zu&&R.t.st===1)regeln(z,T,R).auf(R.t)});nach(z,T);quitt(z)}else if(z.tick%200===0&&(fehlt(z,T)|ohneGang(z,T))){nach(z,T);quitt(z)}return}
  if(z.tick>=T.heim)daheim(z,T)}
 
 // ── Befehle ──
@@ -180,7 +199,8 @@ function meld(z,w){var K=KT(),S=ST(),T=z.tkt,d=tagVon(z),tag=+w.termin.slice(3),
  X.forEach(function(x){var r=w.form==='dinner'?null:R.filter(function(r){return r.sorte===x.sorte&&x.kg>=VON*r.kg&&x.kg<=BIS*r.kg})[0];if(r)r.pl.push(x.id);else R.push({sorte:x.sorte,form:w.form,kg:x.kg,nf:0,p:0,pl:[x.id],zu:0,sg:-1,t:null})});
  seed=hash(w.q+'|'+w.termin+'|'+(z.wg.seed>>>0));
  R.forEach(function(r,i){var n=K.FORMEN[w.form].n-r.pl.length,F;r.p=Math.round(K.grund(t.stufe,r.sorte,t.liebling)*100)/100;r.t={art:w.form,seed:mix(seed^Math.imul(i+1,0x9e3779b1))};
-  if(w.form==='dinner')r.nf=(K.gaenge(r.sorte,r.kg,t.stufe)||[]).length;else{F=TF().feld(z,{id:t.id,tag:t.tag,k:t.k,stufe:t.stufe},r.sorte,r.kg,n);r.nf=F.length}if(r.nf<1)g='noring'});
+  if(w.form==='dinner'){r.nf=(K.gaenge(r.sorte,r.kg,t.stufe)||[]).length;F=z.gla.fa&&z.gla.fa.tot&&z.gla.fa.tot[String(t.k)];if(Array.isArray(F)&&F.length)r.ft=F.filter(function(v){return ganz(v,0,3*BLOCK-1)}).slice(0,MAXFT);
+   r.t.r=0;if(r.nf&&!maenner(z,{k:t.k,stufe:t.stufe},r))r.nf=0;delete r.t.r}else{F=TF().feld(z,{id:t.id,tag:t.tag,k:t.k,stufe:t.stufe},r.sorte,r.kg,n);r.nf=F.length}if(r.nf<1)g='noring'});
  if(g)return quitt(z,w,g);
  if(!T)T=z.tkt=neu();
  T.q=w.q;T.termin=t.id;T.form=w.form;T.stufe=t.stufe;T.ws=Math.min(5,(T.plan&&T.plan.tag===tag?T.plan.stufe:schild(z))+(w.hoch?1:0));T.k=t.k;T.st='hin';T.ids=w.ids.slice();T.ringe=R;T.tuch={};T.ochse=w.ochse||'';
@@ -188,7 +208,7 @@ function meld(z,w){var K=KT(),S=ST(),T=z.tkt,d=tagVon(z),tag=+w.termin.slice(3),
 function befehl(z,art,w){if(!z.gla||!z.gla.platz)return;var T=z.tkt,o,R,t,i,j;if(AUS||T&&T.roh)return quitt(z,w,'off');if(art==='tkMeld')return meld(z,w);
  if(!T||!T.st||T.q!==w.q)return quitt(z,w,'gone');if(T.w)return quitt(z,w,'busy');
  if(art==='tkKampf'){o=offen(z);if(!o||o.n!==w.n)return quitt(z,w,'gone');R=T.ringe[o.ring];t=R.t;var A=t.F[t.a],B=t.F[t.b],tu=Array.isArray(w.tuch)?w.tuch:[w.tuch,null];
-  if(R.form==='dinner'){var Gg=KT().gaenge(R.sorte,R.kg,T.stufe),ab=Gg&&Gg[t.r]&&Gg[t.r].ab|0,wahl=tu[0]!=null?tu[0]:eigen(T.tuch,A.id)?T.tuch[A.id]:VORGABE;if(wahl<ab)return quitt(z,w,'towel')}      // TK7: unter ab stürben zu viele
+  if(R.form==='dinner'){var wahl=tu[0]!=null?tu[0]:eigen(T.tuch,A.id)?T.tuch[A.id]:VORGABE;if(wahl<abVon(T,R))return quitt(z,w,'towel')}      // TK7: unter ab stürben zu viele
   if(tu[0]!=null)T.tuch[A.id]=tu[0];if(B.e&&tu[1]!=null)T.tuch[B.id]=tu[1];T.w={n:w.n,halt:w.halt==null?null:Math.round(w.halt*100)/100};T.n++;return quitt(z,w,'')}
  if(art==='tkGenug'){if(T.st==='hin'||T.st==='heim')return quitt(z,w,'early');for(i=0;i<T.ringe.length;i++){R=T.ringe[i];t=R.t;if(R.zu)continue;for(j=0;j<t.F.length;j++)if(t.F[j].e&&t.F[j].id===w.id&&regeln(z,T,R).auf(t,j)){nach(z,T);return quitt(z,w,'')}}return quitt(z,w,'gone')}
  if(art==='tkHeim'){if(T.st==='heim')return quitt(z,w,'gone');if(T.st==='hin'){T.st='heim';T.heim=z.tick+Math.max(0,Math.min(T.weg,z.tick-T.ab));T.n++;return quitt(z,w,'')}
@@ -228,7 +248,7 @@ function okLauf(d){var K=KT(),i;if(!K||ZUST.indexOf(d.st)<0||!txt(d.q,40)||!/^TK
   !d.tuch||typeof d.tuch!=='object'||!Object.keys(d.tuch).every(function(k){return d.ids.indexOf(k)>=0&&okTuch(d.tuch[k])})||!Array.isArray(d.tote)||d.tote.length>2||!Array.isArray(d.ringe)||d.ringe.length<1||d.ringe.length>2)return false;
  if(d.w!=null&&!(d.w&&ganz(d.w.n,0,999)&&(d.w.halt==null||typeof d.w.halt==='number'&&d.w.halt>=0&&d.w.halt<=120)))return false;
  for(i=0;i<d.ringe.length;i++){var R=d.ringe[i];if(!R||K.ARTEN.indexOf(R.sorte)<0||R.form!==d.form||!(R.kg>0)||!ganz(R.nf,1,15)||!(R.p>=0)||!Array.isArray(R.pl)||R.pl.length<1||!R.pl.every(function(x){return d.ids.indexOf(x)>=0})||
-   R.zu!==0&&R.zu!==1||!ganz(R.sg,-1,15)||!okT(R.t,d.form,d.ids)||(d.st!=='hin'&&d.st!=='heim'&&R.t.F===undefined))return false}
+   R.zu!==0&&R.zu!==1||!ganz(R.sg,-1,15)||R.ft!=null&&!(Array.isArray(R.ft)&&R.ft.length>=1&&R.ft.length<=MAXFT&&R.ft.every(function(v){return ganz(v,0,3*BLOCK-1)}))||!okT(R.t,d.form,d.ids)||(d.st!=='hin'&&d.st!=='heim'&&R.t.F===undefined))return false}
  return true}
 function ausStand(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;if(ganz(d.format,STAND+1,1e6))return{roh:kopie(d)};var T=neu(),k,L;try{if(JSON.stringify(d).length>4*MAXB)return null;
   if(ganz(d.n,0,2e9))T.n=d.n;if(ganz(d.d,-1,1e9))T.d=d.d;if(ganz(d.eind,-1,1e9))T.eind=d.eind;if(d.plan&&ganz(d.plan.tag,1,1e7)&&ganz(d.plan.stufe,1,5))T.plan={tag:d.plan.tag,stufe:d.plan.stufe};

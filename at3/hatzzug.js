@@ -49,6 +49,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.hz||(a.
   if(A.zug.length>=MAXZ){melde(a,{tick:z.tick,ok:0,grund:'busy',q:w.q});return}
   if(!z.bau&&BAU())z.bau=BAU().neu();      // wie Befehl dwi: Kasse mit Startgold
   var w0,S0=tor(a),T=ticks(weit(S0,[w.x,w.y])),TS=TST(z),bis=tagVon(z.tick+2*T+40);if(TS&&!(w=TS.hatz(z,w0=w,bis))){melde(a,{tick:z.tick,ok:0,grund:'busy',q:w0.q});return}
+  var RS=z.hr||z.hrt||root.AT3EINSATZ?root.AT3RENNSTALL||(typeof module!=='undefined'&&module.exports?require('./rennstall.js'):null):null;if(RS&&RS.hatz&&!(w=RS.hatz(z,w0=w,bis))){melde(a,{tick:z.tick,ok:0,grund:'busy',q:w0.q});return}      // HR3: Hunde mit Laufplan bleiben daheim (rennstall.js hatz), ohne Rennstall nie gefragt
   if(!z.bau||(z.bau.gold|0)<w.preis){melde(a,{tick:z.tick,ok:0,grund:'gold',q:w.q});return}
   z.bau.gold-=w.preis;z.bau.zaehler=(z.bau.zaehler|0)+1;if(TS)TS.mit(z,w.hunde,bis);
   A.zug.push({q:w.q,k:w.k,ort:w.ort,ziel:{art:w.ziel.art,id:w.ziel.id,name:w.ziel.name||''},x0:S0[0],y0:S0[1],x:w.x,y:w.y,hunde:w.hunde.map(function(e){return e.slice()}),

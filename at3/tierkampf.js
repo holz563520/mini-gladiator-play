@@ -36,7 +36,9 @@ function liste(z){return z&&z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:null}
 function kann(t){return !!t&&t.gefangen===1&&typeof t.id==='string'&&D().kampfart.hasOwnProperty(t.art)&&(t.art!=='katze'||istLoewe(t))}
 // TF3b: Der Kampfkern kennt als Katze nur den Löwen; andere gefangene Raubkatzen kämpfen nicht in der Grube (ohne Artnummer: alter Eintrag, Löwe)
 function istLoewe(t){var T=t.wa==null?null:TI(),s=T&&T.D().arten[t.wa];return !s||s.id==='loewe'||!s.quelle||s.quelle.datei!=='katze.js'}
-function fit(z,t){return kann(t)&&tagVon(z)>=(t.wund|0)&&!ruht(z,t)&&!TKD(z,'t:'+t.id)}
+// HR3: heute im Rad, auf Rennreise oder im Laufplan? Ohne Rennstall nie gefragt, im Weltkern lädt es kern.js
+function HRD(z,id){var S=z.hr||z.hrt||root.AT3EINSATZ?root.AT3RENNSTALL||(typeof module!=='undefined'&&module.exports?require('./rennstall.js'):null):null;return !!(S&&S.belegt&&S.belegt(z,id))}
+function fit(z,t){return kann(t)&&tagVon(z)>=(t.wund|0)&&!ruht(z,t)&&!TKD(z,'t:'+t.id)&&!HRD(z,'t:'+t.id)}
 function stufe(t){var s=t.stufe|0;return s<0?0:s>6?6:s}
 // Kampffähige eigene Tiere (Reihenfolge wie in z.tsc.tiere)
 function faehig(z){var L=liste(z);if(AUS||!L)return[];return L.filter(function(t){return fit(z,t)})}

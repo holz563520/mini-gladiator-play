@@ -90,7 +90,9 @@ function wartet(z){var S=AUS||OHNE7?null:buch(z);if(!S)return false;for(var id i
 function TST(z){return z.tks||z.tkt||root.AT3EINSATZ?mod('AT3TIERSTALL','tierstall.js'):null}
 function imPlan(z,o){var S=TST(z),id=(o.h?'t:hahn:':o.e?'h:':'t:')+o.id;if(!S||!S.fort(z,id))return '';var p=S.plan(z,id)[0];return p&&p.tag===tagVon(z)&&p.was==='rest'?'rest':'away'}
 // Was hält ein Tier heute vom Training ab, außer Gesundheit und Partner?
-function sperre(z,o,e){var d=tagVon(z),x;if(!KANN[o.srt])return 'soon';if(x=imPlan(z,o))return x;if(!e.an)return 'off';
+// HR3: Rennstall (rennstall.js): wer heute im Rad läuft, unterwegs ist oder im Laufplan ruht, übt nicht. Nur gefragt, wenn es einen Rennstall, ein Rennturnier oder Einsätze gibt
+function imRad(z,o){if(o.srt!=='hund'||o.h||!z.hr&&!z.hrt&&!root.AT3EINSATZ)return '';var S=mod('AT3RENNSTALL','rennstall.js');return S&&S.grund?S.grund(z,(o.e?'h:':'t:')+o.id):''}
+function sperre(z,o,e){var d=tagVon(z),x;if(!KANN[o.srt])return 'soon';if(x=imPlan(z,o))return x;if(x=imRad(z,o))return x;if(!e.an)return 'off';
  if(o.srt==='rind'){x=z.ost&&z.ost.t&&z.ost.t[o.id];if(o.t.joch>0||x&&(x.k>0||x.o===1))return 'harness'}
  if(o.h)return o.h.gesund<BEREIT?'pit':'';
  if(e.pit===d||o.t&&(o.t.wund|0)>d)return 'pit';

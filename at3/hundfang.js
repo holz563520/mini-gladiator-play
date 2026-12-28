@@ -93,11 +93,14 @@ function hvPreis(stufe,hatz){var p=HV_GRUND[Math.max(0,Math.min(6,stufe|0))]+HV_
 ARTEN.hundVerkauf=function(w){return !AUS&&!HV_AUS&&!!w&&txt(w.id,24)&&!!w.id&&(w.start===null||(Array.isArray(w.start)&&w.start.length<=MAXH&&w.start.every(zwEintrag)))};
 // TK8: im Turnierplan verplant oder heute schon geübt? Ohne Plan nie gefragt, im Weltkern lädt es kern.js
 function TKD(z,id){var S=z.tks||z.tkt||root.AT3EINSATZ?root.AT3TIERSTALL||(typeof module!=='undefined'&&module.exports?require('./tierstall.js'):null):null;return !!(S&&S.dran(z,id))}
+// HR3: heute im Rad, auf Rennreise oder am Start? Ohne Rennstall nie gefragt, im Weltkern lädt es kern.js
+function HRF(z,id){var S=z.hr||z.hrt||root.AT3EINSATZ?root.AT3RENNSTALL||(typeof module!=='undefined'&&module.exports?require('./rennstall.js'):null):null;return !!(S&&S.fort&&S.fort(z,id))}
 function verkauf(z,w){var a=z.gla;if(AUS||HV_AUS||!a||!a.platz)return;var m={tick:z.tick,hv:1,ok:0,id:w.id};
  if(!a.zg){m.grund='no_kennels';melde(a,m);return}if(a.hz&&a.hz.zug&&a.hz.zug.length){m.grund='pack';melde(a,m);return}
  var Z=zwinger(z)||(w.start||[]).map(function(e){return e.slice()}),i=-1;for(var j=0;j<Z.length;j++)if(Z[j][0]===w.id){i=j;break}
  if(i<0){m.grund='gone';melde(a,m);return}
  if(TKD(z,'h:'+w.id)){m.grund='away';melde(a,m);return}
+ if(HRF(z,'h:'+w.id)){m.grund='away';melde(a,m);return}
  var e=Z[i],p=hvPreis(e[3],e[4]);Z.splice(i,1);
  if(!z.dwi){var DW=root.AT3DWI||(typeof module!=='undefined'&&module.exports?require('./dealwithit.js'):null);z.dwi=DW&&DW.neu?DW.neu():{format:1,o:{},log:[],n:0}}
  z.dwi.zw=Z;if(ALB())ALB().fort(z,e);if(z.bau){z.bau.gold+=p;z.bau.zaehler=(z.bau.zaehler|0)+1}

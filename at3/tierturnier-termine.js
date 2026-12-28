@@ -15,7 +15,7 @@
 //  Für AT3TERMINE.melde (MA2): id 'TK', termin(z, tag), wesen(z, termin), chance(z, termin, ids, plus), ueben(z, termin, id), meldeAn(z, {q, termin, ids}), stand(z, q), tagesrat(z) = null.
 //   Steht MA2 auf main, genügt die Zeile {id:'TK', art:'beast', datei:'tierturnier-termine.js', aus:'tk'} in termine-liste.js: die Datei meldet sich beim Laden selbst an. Ohne MA2 ruft tierturnier.js sie direkt auf.
 //  gaengeVon(f): schaltet den Ring des Dinner Theatre ein. f = AT3TIERMANN.gaenge aus tierring/mann.js (TK7): f(sorte, kg, stufe) → drei Gänge [{maenner:[Stufe je Mann], ab: kleinstes erlaubtes Handtuch, …}] oder null.
-//   Ohne f gibt es keinen Dinner-Ring: an diesem Termin steht für jede Art nur One Bite offen. So ist es im Spiel, bis Schritt TK10b die Männer dort bauen kann, wo gerechnet wird (siehe tierturnier.js).
+//   Ohne f gibt es keinen Dinner-Ring: an diesem Termin steht für jede Art nur One Bite offen. Seit TK10b schaltet tierturnier.js den Ring beim ersten Blick in den Kalender selbst ein (Notausschalter ?tk10b=0).
 //   gaenge(sorte, kg, stufe) fragt f; kg 0 = irgendeine Gewichtsklasse der Art.
 // Ort: alle Arenen in WEIT Tagesreisen (turnierkalender.js umkreis), passend zur Stufe, sonst die nächstniedrigere, sonst höher; reihum in fester Mischung je Heimatort, nie zweimal nacheinander dieselbe, wenn es zwei gibt.
 //  Gibt es so nah keine Arena, wird bis 4 und 8 Tagesreisen gesucht; gar keine = kein Termin.

@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-he
 <div id="al" class="t"><button id="ab" aria-pressed="false">Alt daneben</button><input id="rg" type="range" min="0" max="100" value="50" aria-label="Grenze zwischen neu (links) und alt (rechts)"></div><div id="st" class="t" role="group" aria-label="Stufe"></div>
 <script>
 (() => { 'use strict';
-const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), B = '7e48bc7d', V = B === '__' + 'BUILD__' ? '' : '?v=' + B, c = $('c'), g = c.getContext('2d', { alpha: false }), GR = 256, HOECHST = 90;
+const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), B = 'de899296', V = B === '__' + 'BUILD__' ? '' : '?v=' + B, c = $('c'), g = c.getContext('2d', { alpha: false }), GR = 256, HOECHST = 90;
 const S = [['1/8', 9, 1, 'On the ground', '1-8'], ['1/4', 10, 1, 'On the ground', '1-4'], ['1/2', 11, 1, 'On the ground', '1-2'], ['1×', 12, 1, 'On the ground', '1x'], ['2×', 12, 2, 'Under your nose', '2x'], ['4×', 12, 4, 'Under your nose', '4x']], ALT = new Map(), K = new Map(), W = new Worker('muster.js' + V);
 const zahl = (n, s) => { const v = q.get(n); return v == null || v === '' || !isFinite(+v) ? s : +v }; let st = Math.max(0, Math.min(5, zahl('stufe', 3) | 0)), vor = -1, m = null, M0 = null, unterwegs = 0, nr = 0, dreckig = true, anAlt = q.get('alt') === '1', b = 0, h = 0, fehler = '';
 const mess = { bild: [], kachel: [] };
