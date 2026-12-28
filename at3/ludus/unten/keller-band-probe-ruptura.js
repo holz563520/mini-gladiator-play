@@ -1,0 +1,8 @@
+// WAS DIE DATEI TUT: KM2b (KELLERMUSIK_FAHRPLAN.md): Eintrag für Ruptura auf der Prüfseite der Kellerband: Namen der Folgen, Sprüche, Schatten und der Ablauf vor dem Kellerbild. Silvius steht als Gast daneben: ihn misst sie, und ihm gehört der Verband. Vom Spiel nicht geladen.
+(window.KMWER=window.KMWER||{}).ruptura={titel:'Ruptura Splint',stand:'Musterstück KM2b, wartet auf Freigabe, noch nicht im Spiel.',
+schein:function(f){return f==='spielen'||f==='schleifen'?60:0},gast:{x:514,y:428,dx:134,nur:['messen','linse']},
+namen:{stehen:'Steht und stimmt nach Gehör',nehmen:'Nimmt den Bock, stellt ihn ab',gehen:'Geht und mustert die Leute',spielen:'Spielt The Second Opinion',singen:'Singt, das Schwert gibt den Takt',essen:'Untersucht jeden Bissen',schlafen:'Schläft auf dem Stein',finger:'1. Zählt Finger und nickt',schleifen:'2. Schleift fremde Schwerter',messen:'3. Misst Lebende für die Kiste',funken:'4. Bläst Funken aus dem Kragen',zahn:'5. Zieht einen Zahn auf die Vier',pflaster:'6. Pflaster für Thuds Topf',linse:'7. Putzt mit fremdem Verband',verband:'8. Verbindet, wem nichts fehlt'},
+spruch:{finger:['Five. Lovely.','',2.35,3],messen:['A small one.','',2.1,3],zahn:['Next.','',2.2,3]},
+schatten:function(f){return f==='gehen'?[[4,42]]:f==='nehmen'?[[0,44],[34,24]]:[[-4,42],[48,24]]},
+ablauf:function(A){var da=A.da,geh=A.geh;geh('gehen',121,246,{bo:1});geh('gehen',215,372);geh('gehen',380,430);da('nehmen',0,null,0,{ru:1});da('stehen',2.4);da('spielen',4);da('singen',12/7*2);
+ ['finger','schleifen','messen','funken','zahn','pflaster','linse','verband'].forEach(function(f){da(f,0);da('stehen',.6)});da('essen',14/3);da('schlafen',20/3);da('stehen',1);da('nehmen',0);geh('gehen',240,372,{li:1});geh('gehen',121,246,{li:1});geh('gehen',5,246,{li:1,bo:1})}};

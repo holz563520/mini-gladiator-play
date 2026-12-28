@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../../pruefen/schutz.js?v=559acc6e"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: Kellerband</title>
+<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../../pruefen/schutz.js?v=a82199f2"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: Kellerband</title>
 <!-- WAS DIE DATEI TUT: KM2a (KELLERMUSIK_FAHRPLAN.md): Prüfseite für die Kellerband in Bewegung, je Musiker (?wer=gravius, ?wer=ruptura …) alle Folgen und acht Marotten nacheinander vor einem Ausschnitt des echten Kellers, schwarzer Umriss, Vergleich neben Silvius. Nicht im Spiel. Jeder Musiker trägt sich in seiner Datei keller-band-probe-<name>.js in KMWER ein, hier nur sein Name in ALLE. -->
 <style>
 @font-face{font-family:"AT3 Text";src:url(../../fonts/at3-text-vt323.woff)}
@@ -13,12 +13,13 @@ canvas{display:block;image-rendering:pixelated;margin:0 auto}.feld{border:3px so
 <div class="knopf" id="art"></div><h2>Einzeln ansehen</h2><div class="knopf" id="folgen"></div>
 <h2>Neben Silvius, derselbe Maßstab</h2><div class="feld"><canvas id="neben"></canvas></div>
 </main>
-<script src="keller-band-figuren.js?v=559acc6e"></script>
+<script src="keller-band-figuren.js?v=a82199f2"></script>
 <script>
 (function(){'use strict';var K=L4KELLERBANDFIG,ALLE=[
  'gravius',
  'thud',
-],N=(/[?&]wer=([a-z]+)/.exec(location.search)||[])[1]||'gravius',$=function(i){return document.getElementById(i)},BW=700,BH=640,V='?v=559acc6e';
+ 'ruptura',
+],N=(/[?&]wer=([a-z]+)/.exec(location.search)||[])[1]||'gravius',$=function(i){return document.getElementById(i)},BW=700,BH=640,V='?v=a82199f2';
 var NAMEN,SPRUCH,W;
 // Ablauf: [Folge, Dauer (0 = einmal ganz), x von, y von, x bis, y bis, links, rückwärts, im Bogen]
 var T=[],x=5,y=246,AB=[];
@@ -35,7 +36,8 @@ function male(g,t,o){o=o||{};var z=o.einzeln?{s:{f:o.einzeln,li:0},q:t,k:0,x:370
  g.drawImage(hinten,0,0);if(W.kulisse)W.kulisse(g,z,t); // eigene Dinge auf der Bühne, hinter der Figur
  // sein Feuerschein auf dem Boden, in Stufen
  g.save();if(s.bo){g.beginPath();g.rect(62,150,118,97);g.arc(121,152,59,Math.PI,0);g.clip()}
- schatten(g,s.f,z.x,z.y,s.li);if(W.schein)[[92,.05],[66,.06],[40,.07]].forEach(function(e){var w=e[0]+(Math.floor(t*7)%3)*2;g.fillStyle='rgba(255,130,40,'+e[1]+')';for(var i=-8;i<8;i++){var q=Math.round(w*Math.sqrt(1-i*i/66)/2)*2;g.fillRect(Math.round(z.x)+(s.li?-20:20)-q,Math.round(z.y)+4+i*2,2*q,2)}});
+ if(W.gast&&!s.bo&&(!o.einzeln||W.gast.nur.indexOf(s.f)>=0)){var GS=SI.j.folgen.stehen,gb=SI.j.b[GS.b[Math.floor(t*GS.fps)%GS.b.length]],gx=o.einzeln?z.x+W.gast.dx:W.gast.x,gy=W.gast.y;K.schatten(g,gx,gy,44);g.drawImage(SI.i,gb[0],gb[1],gb[2],gb[3],gx-gb[4],gy-gb[5],gb[2],gb[3])}
+ schatten(g,s.f,z.x,z.y,s.li);var sc=typeof W.schein==='function'?W.schein(s.f):W.schein?20:0;if(sc)[[92,.05],[66,.06],[40,.07]].forEach(function(e){var w=e[0]+(Math.floor(t*7)%3)*2;g.fillStyle='rgba(255,130,40,'+e[1]+')';for(var i=-8;i<8;i++){var q=Math.round(w*Math.sqrt(1-i*i/66)/2)*2;g.fillRect(Math.round(z.x)+(s.li?-sc:sc)-q,Math.round(z.y)+4+i*2,2*q,2)}});
  K.male(g,N,s.f,z.k,z.x,z.y,s.li);g.restore();
  var p=SPRUCH[s.f];if(p&&z.q>=p[2]&&z.q<p[3]){var m=K.punkt(N,s.f,z.k,'mund',s.li);sprech(g,[p[0],p[1]],z.x+m[0]+18,z.y+m[1]-58)}return z}
 function neben(t){var c=$('neben'),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#b99a64';g.fillRect(0,0,c.width,c.height);for(var i=0;i<700;i++){var a=Math.sin(i*127.1)*43758.5453,b=Math.sin(i*311.7)*24634.6345;a-=Math.floor(a);b-=Math.floor(b);g.fillStyle=i%3?'#a88a56':'#c9ad78';g.fillRect(a*c.width&~1,b*c.height&~1,i%5?2:6,2)}
