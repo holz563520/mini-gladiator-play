@@ -84,6 +84,8 @@ function seiten(was,id){var A=root.L4LAGERSEITE;return !!(A&&A[was])&&A[was](id)
 // Die Datei der Seiten kommt mit dem ersten Antippen des Warehouse (spätestens beim Hinabgehen); ?lh7=0: die Halle antwortet weiter selbst
 var SEITEN_P=null;function seitenLaden(){if(SEITEN_P||root.L4LAGERSEITE||/[?&]lh7=0(?![0-9])/.test(root.location&&root.location.search||''))return;SEITEN_P=1;var s=D.createElement('script');s.src=BASIS+'ludus/lagerseite.js'+VQ;s.onerror=function(){SEITEN_P=null;s.remove()};D.head.appendChild(s)}
 // ══════ STELLE TAFEL (LH8) ══════ L4STOCK.auf({}) öffnet die Übersicht über die Tafel IN STOCK
+// Die Datei der Übersicht kommt wie die Seiten mit dem Antippen des Warehouse; ?lh8=0: die Tafel antwortet mit einem Spruch
+var STOCK_P=null;function stockLaden(){if(STOCK_P||root.L4STOCK||/[?&]lh8=0(?![0-9])/.test(root.location&&root.location.search||''))return;STOCK_P=1;var s=D.createElement('script');s.src=BASIS+'ludus/stockpile.js'+VQ;s.onerror=function(){STOCK_P=null;s.remove()};D.head.appendChild(s)}
 function stock(){var A=root.L4STOCK;return !!(A&&A.auf)&&A.auf({})!==false}
 // ══════ STELLE LEBEN (LH9) ══════ L4LAGERLEBEN.an(K, L4LAGERHALLE) übernimmt Modius und alle Szenen (zu() beim Hinaufgehen); bis dahin steht er am Pult
 function lebenAn(){var A=root.L4LAGERLEBEN;if(A&&A.an&&A.an(K,root.L4LAGERHALLE)!==false)return;modiusAn()}
@@ -121,7 +123,7 @@ var EIN={tafel:function(){if(!stock())sage(280,52,satz('ein.tafel'))},klappe:fun
  modius:function(){var u=DATEN||{stueck:0,sorten:0,wert:0};sage(MOD.x+2,MOD.fy-52,satz(T('modius')[ganzeStufe()]),{n:zahl(u.stueck),k:u.sorten,g:zahl(u.wert)})}};
 if(root.addEventListener){
  root.addEventListener('ludus4u:tap',function(e){var d=e.detail||{},m=/^lh-(ein|gew)-(\w+)$/.exec(d.id||'');if(!K||d.karte!=='lagerhalle'||!m)return;if(e.preventDefault)e.preventDefault();if(m[1]==='gew')tippGew(m[2]);else if(EIN[m[2]])EIN[m[2]]()});
- root.addEventListener('ludus4:tap',function(e){if(e.detail&&e.detail.id==='warehouse'){seitenLaden();frage()}});
+ root.addEventListener('ludus4:tap',function(e){if(e.detail&&e.detail.id==='warehouse'){seitenLaden();stockLaden();frage()}});
  root.addEventListener('at3:lager',function(){if(K&&!PROBE){clearTimeout(uhr);uhr=setTimeout(frage,250)}});
  root.addEventListener('ludus4u:zu',function(e){if(e.detail&&e.detail.id==='lagerhalle')ab()})}
 function ab(){var A=root.L4LAGERLEBEN;if(A&&A.zu)A.zu();fahrt++;clearTimeout(uhr);Q.leeren();HF.leeren();K=null;GRUND=null;BE={};MOD.c={};MOD.folge=''}
@@ -144,7 +146,7 @@ function probe(o){PROBE=o||null;if(!o){DATEN=null;return frage()}var u=leer(),T0
 function ruhiger(){var fern=null;L4U.takt(function(){if(!K)return;var f=K.kamera().z<.62;if(f===fern)return;fern=f;K.lebendes().forEach(function(l){if(!l._f0)l._f0=l.fps;l.fps=f?Math.min(l._f0,l.rect.w*l.rect.h>7000?2:4):l._f0})})}
 
 // ══════ Karte ══════
-function anmelden(k){K=k;seitenLaden();if(!DATEN)DATEN=leer();STAND=ganzeStufe();var tr=K.treffer;K.treffer=function(x,y){TIPP={x:x,y:y};return tr(x,y)};
+function anmelden(k){K=k;seitenLaden();stockLaden();if(!DATEN)DATEN=leer();STAND=ganzeStufe();var tr=K.treffer;K.treffer=function(x,y){TIPP={x:x,y:y};return tr(x,y)};
  U.gehkarte(K,G,[{x:134,y:EY-58,w:28,h:66},{x:BX-12,y:480-58,w:24,h:66},{x:BX-12,y:816-58,w:24,h:66}]);
  Object.keys(UEBER).forEach(function(id){var y=ORT[UEBER[id]][1]+182,h=ORT[id][1]+4-y;K.gehkarte.setze({x:BX-46,y:y,w:32,h:h},2);K.gehkarte.setze({x:BX+14,y:y,w:32,h:h},2)});GRUND=K.gehkarte.d.slice();
  IDS.forEach(function(id){var m=masse(id),x=m.x0,fy=m.fy;U.gewoelbe(K,{id:'g-'+id,x:x,w:464,fy:fy,seed:x+fy,boegen:[x,x+232,x+464],hoch:HO,treppe:id==='stairs'?{x:116,w:64,hoehe:84,stufen:9}:m.li?{x:x+14,w:60,hoehe:80,stufen:7}:null,fackeln:id==='stairs'?[70,x+452]:[x+(m.li?84:12),x+452]});

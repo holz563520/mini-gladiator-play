@@ -14,6 +14,9 @@
 //   über der Zeit „MIDI@Schlag …“ (gilt bis zum nächsten Wert), oder fest {L|G|P: Noten} für Zeilen mit immer gleichem Text. Lucrus führt jede Zeile, wer sonst im Auftrag steht, kommt dazu.
 //   Die Silben sucht sich verteile() selbst ihren Platz: Betontes auf starke Schläge, kurze Silben dazwischen, nie unter einem Viertelschlag. So passt jeder Name von ein bis fünf Silben, und das Lied bleibt gleich lang.
 //   Die Glocke setzt sich selbst: leise auf das letzte Geldwort einer Zeile und auf das erste „Da“. Endet die Zeile mit dem Geldwort, klingt sie laut einen Schlag danach, damit die Pointe frei steht. Nie bei ernst.
+// Lieder ohne Gesang (MO9d, Silentium): zeilen leer, dafür melodie [[ab, Schläge, MIDI, Stärke, Wurf], …] und auf Wunsch zweite (gleiches Format) = angestrichene Kelche: weich angehaucht, dann frei ausklingend, damit man das Echo hört.
+//   Wurf = wie viel von diesem Ton ins Echo geht (0 bis 1). echo {schlaege (Abstand), mal (Wiederholungen), erst (Stärke der ersten), faktor (jede weitere), dunkel (Hz, jede Wiederkehr dumpfer)}.
+//   orgelsanft = Sekunden, in denen die Orgel an- und abschwillt (ohne Angabe wie bisher). Das ganze Lied kommt als ein einziges stueck, kopf.zeilen ist leer, der Mund bleibt zu.
 // Heraus wie bei allen Liedern: kopf, je Zeile ein stueck, fertig. Dazu kopf.orden = Einsätze je Instrument {K, O, B: [[Sekunde, Stärke], …]} und kopf.zeilen = [{von, bis, wer, text, sinn}].
 // Die Stimmen sind frei gebaute Rollen aus Astra, kein Nachbau eines echten Sängers oder Chors. Melodie und Satz sind eigene Arbeit. Keine Aufnahmen. Gleicher Seed = gleicher Ton, höchstens 80 s, 32.000 Hz, 16 Bit.
 // Benutzt aus dem Kern: SR, VOR, BLENDE, V, singbar, deckel, luft, weg, holeStil (Gewölbe aus stil/choral.js).
@@ -126,13 +129,28 @@ self.AstraOrden=(()=>{
   }
  }
  // Knochenorgel: gedeckte Holzpfeife. Grundton, dazu vor allem ungerade Obertöne, Luft rauscht im Rohr mit, beim Ansprechen ein kurzes Hauchen. Der Wind schwankt ein wenig.
- function pfeife(x,a,e,m,v,z){
-  const f=hz(m),n=x.length,an=SR*(.1+.04*z()),ab=SR*.22,p0=TAU*z(),bis=Math.min(n,e+Math.round(ab)),k=1-Math.exp(-TAU*f*1.6/SR);let ph=0,r=0,r2=0,r3=0;
+ function pfeife(x,a,e,m,v,z,sanft=0){
+  const f=hz(m),n=x.length,an=SR*(sanft?sanft*(.9+.2*z()):.1+.04*z()),ab=SR*(sanft||.22),p0=TAU*z(),bis=Math.min(n,e+Math.round(ab)),k=1-Math.exp(-TAU*f*1.6/SR);let ph=0,r=0,r2=0,r3=0;
   for(let i=Math.max(0,a);i<bis;i++){
    const t=(i-a)/SR,o=weich((i-a)/an)*weich((bis-i)/ab),wind=1+.03*Math.sin(TAU*.7*t+p0)+.012*Math.sin(TAU*5.3*t+p0);
    ph+=f/SR;ph-=ph|0;const q=TAU*ph;r+=k*(z()-.5-r);r2+=k*(r-r2);r3+=.02*(r2-r3);const hauch=(r2-r3)*(1.1+5*Math.exp(-t/.05));
    x[i]+=v*o*wind*(Math.sin(q)+.08*Math.sin(2*q)+.24*Math.sin(3*q+.4)+.07*Math.sin(5*q+.9)+hauch);
   }
+ }
+ // Angestrichener Kelch (MO9d): derselbe gläserne Ton, aber nur angehaucht. Schwillt in rund einer Viertelsekunde weich an und verklingt dann frei, die hellen Teiltöne zuerst. Kein Anschlag, kein Klick.
+ function hauchkelch(x,a,dauer,m,v,z){
+  const f=hz(m)*2**((z()-.5)*3/1200),an=SR*(.24+.05*z()),halt=an+SR*Math.min(.35,dauer*.25),kreis=3.1+1.1*z(),p0=TAU*z(),p1=TAU*z(),tau=SR*.8,bis=Math.min(x.length,a+Math.round(halt+tau*8)),{sin,exp}=Math,schritt=f/SR,w0=TAU*kreis/SR,w1=TAU*.27/SR,ab=exp(-1/tau),dumpf=exp(-1.3/tau);let ph=0,o1=1,hell=1;
+  for(let i=Math.max(0,a);i<bis;i++){
+   const u=i-a;if(u>halt){o1*=ab;hell*=dumpf;}
+   ph+=schritt*(1+.0005*sin(w1*u+p1));ph-=ph|0;const q=TAU*ph;
+   x[i]+=v*o1*(u<an?weich(u/an):1)*(1+.05*sin(w0*u+p0))*(sin(q)+hell*(.17*sin(2*q+p0)+.07*sin(3*q+p1)));
+  }
+ }
+ // Echo: jede Wiederkehr leiser und dumpfer als die vorige
+ function echo(x,E,bpm){
+  const n=x.length,D=Math.round(E.schlaege*60/bpm*SR),aus=new Float32Array(n);let y=x,g=E.erst;
+  for(let k=1;k<=E.mal;k++){const t=tief(E.dunkel),t2=tief(E.dunkel),w=new Float32Array(n);for(let i=0;i<n;i++)w[i]=t2(t(y[i]));for(let i=k*D;i<n;i++)aus[i]+=g*w[i-k*D];y=w;g*=E.faktor;}
+  return aus;
  }
  // Glocke am Klingelbeutel: klein und hell, Teiltöne einer gegossenen Glocke (Unterton, Schlagton, kleine Terz, Quinte, Oktave …), jeder verklingt für sich
  const TEILE=[[.5,.5,1.5],[1,1,1.1],[1.19,.45,.8],[1.5,.3,.6],[2,.4,.5],[2.51,.2,.32],[3.01,.16,.24],[4.07,.09,.16]];
@@ -145,7 +163,7 @@ self.AstraOrden=(()=>{
  async function singe(d,M,t0){
   const {id}=d,seed=d.seed>>>0,name=String(d.melodie||d.lied.melodie).replace(/^orden-/,''),A=await hole();let S=stueck(A,d.lied?.ernst&&Object.hasOwn(A.lieder,name+'-ernst')?name+'-ernst':name);
   if(S?.vorlage)S=setze(S,d.lied||{});
-  if(!S||!Array.isArray(S.zeilen)||!S.zeilen.length)throw Error('Unknown chant: '+name);
+  if(!S||!Array.isArray(S.zeilen)||!S.zeilen.length&&!S.melodie?.length)throw Error('Unknown chant: '+name);
   const bpm=S.bpm,at=b=>VOR+Math.round(b*60/bpm*SR),n=at(S.schlaege)+Math.round(SR*S.ausklang),P={L:1,G:1,P:1,X:1,kelche:1,orgel:1,glocke:1,...S.pegel},H=S.hall,z=zufall(Math.imul(seed,1540483477)+4201);
   if(n>SR*80)throw Error('Song longer than 80 s');
   const worte=!d.spur||d.spur==='stimme',rest=!d.spur||d.spur==='band',allein=d.nur||'',mix=new Float32Array(n),raum=new Float32Array(n),orden={K:[],O:[],B:[]},VORAUS=Math.round(SR*.05);
@@ -160,8 +178,14 @@ self.AstraOrden=(()=>{
    const platz=platzFuer(S.weichen??1);
    const f=tief(5200);for(let i=0;i<n;i++){const y=f(x[i])*.05*P.kelche*platz[i];mix[i]+=.55*y;raum[i]+=1.2*y;}
    await luft();if(weg.delete(id))return;
-   const o=new Float32Array(n);for(const [von,bis,toene,v=1] of S.orgel||[]){String(toene).split(' ').forEach((m,i)=>pfeife(o,at(von)-800,at(bis),+m,v*(i?.8:1),z));orden.O.push([at(von)/SR,Math.min(1,v)]);}
+   const o=new Float32Array(n);for(const [von,bis,toene,v=1] of S.orgel||[]){String(toene).split(' ').forEach((m,i)=>pfeife(o,at(von)-800,at(bis),+m,v*(i?.8:1),z,S.orgelsanft));orden.O.push([at(von)/SR,Math.min(1,v)]);}
    const og=platzFuer(S.orgelweichen??1),g=tief(2400),g2=tief(3200);for(let i=0;i<n;i++){const y=g2(g(o[i]))*.045*P.orgel*og[i];mix[i]+=.8*y;raum[i]+=.9*y;}
+   if(S.melodie){                                                                          // Kelchmelodie mit Echo (MO9d)
+    const k=new Float32Array(n),wurf=new Float32Array(n);
+    for(const [ab,lang,m,v=1,w=1] of [...S.melodie,...S.zweite||[]]){const a=at(ab),e=new Float32Array(Math.min(n-a,SR*8));hauchkelch(e,0,lang*60/bpm,m,v,z);for(let i=0;i<e.length;i++){k[a+i]+=e[i];wurf[a+i]+=w*e[i];}orden.K.push([a/SR,Math.min(1,v)]);}
+    orden.K.sort((a,b)=>a[0]-b[0]);await luft();if(weg.delete(id))return;
+    const w=S.echo?echo(wurf,S.echo,bpm):wurf.fill(0),g=.11*P.kelche;for(let i=0;i<n;i++){mix[i]+=g*(k[i]+w[i]);raum[i]+=g*(.8*k[i]+1.3*w[i]);}
+   }
    const b=new Float32Array(n);for(const [ab,v=1] of S.glocke||[]){glocke(b,at(ab),S.glockenton||86,v,z);orden.B.push([at(ab)/SR,Math.min(1,v)]);}
    for(let i=0;i<n;i++){const y=b[i]*.035*P.glocke;mix[i]+=.7*y;raum[i]+=1.1*y;}
    await luft();if(weg.delete(id))return;
@@ -182,15 +206,15 @@ self.AstraOrden=(()=>{
    const y=a.rows.filter(r=>r.kind==='note').map(r=>[r.t0+von/SR,r.t1+von/SR,r.txt,r.note]),e=zu.get(p.k)||zu.set(p.k,{lage:{},silben:null}).get(p.k);e.lage[p.w]=y.map(x=>x[3]);if(p.haupt)e.silben=y;
   }
   S.zeilen.forEach((q,k)=>{const L=lies(Object.values(q.teile)[0][0]),lang=L.reduce((s,x)=>s+x.b,0);zeilen.push({von:at(q.ab)/SR,bis:at(q.ab+lang)/SR,wer:Object.keys(q.teile).join(''),text:q.text,...(q.sinn?{sinn:q.sinn}:{})});});
-  const base=S.zeilen.map(q=>at(q.ab)-VOR-(q.atem?Math.round(q.atem*60/bpm*SR):0)),grenze=[0,...base.slice(1).map(b=>Math.max(0,b+VOR-BLENDE)),n];
-  self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm,melodie:'orden-'+name,vor:VOR/SR,taktS:60/bpm,schlag:[],start:grenze.slice(0,-1).map(x=>x/SR),zeile0:S.zeilen.map(q=>at(q.ab)/SR),bandMs:performance.now()-t0,
-   wer:S.zeilen.map(q=>Object.keys(q.teile)),orden,zeilen,rollen:{L:MOENCH.L[0],G:MOENCH.G[0],P:MOENCH.P[0]}}});
+  const base=S.zeilen.map(q=>at(q.ab)-VOR-(q.atem?Math.round(q.atem*60/bpm*SR):0)),anzahl=Math.max(1,S.zeilen.length),grenze=[0,...base.slice(1).map(b=>Math.max(0,b+VOR-BLENDE)),n];
+  self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm,melodie:'orden-'+name,vor:VOR/SR,taktS:60/bpm,schlag:[],start:grenze.slice(0,-1).map(x=>x/SR),zeile0:S.zeilen.length?S.zeilen.map(q=>at(q.ab)/SR):[at(S.melodie[0][0])/SR],bandMs:performance.now()-t0,
+   wer:S.zeilen.length?S.zeilen.map(q=>Object.keys(q.teile)):[[]],orden,zeilen,rollen:{L:MOENCH.L[0],G:MOENCH.G[0],P:MOENCH.P[0]}}});
   // Gewölbe über alles, dann in Stücke je Zeile
   const aus=new Float32Array(n),hall=allein?null:holeStil('choral').gewoelbe(SR,H.sek,H.dunkel??.6,H.vorlauf??.035)(raum),hw=hall&&platzFuer(S.hallweichen??1,q=>!q.laut,.3),ende=SR*Math.min(1.8,S.ausklang*.8);
   for(let i=0;i<n;i++)aus[i]=deckel(S.laut*(mix[i]+(hall?H.nass*hall[i]*hw[i]:0))*weich((n-1-i)/ende));
-  for(let k=0;k<S.zeilen.length;k++){
+  for(let k=0;k<anzahl;k++){
    await luft();if(weg.delete(id))return;
-   const t1=performance.now(),letzte=k===S.zeilen.length-1,von=grenze[k],bis=letzte?n:grenze[k+1]+BLENDE,pcm=new Int16Array(bis-von);
+   const t1=performance.now(),letzte=k===anzahl-1,von=grenze[k],bis=letzte?n:grenze[k+1]+BLENDE,pcm=new Int16Array(bis-von);
    for(let i=0;i<pcm.length;i++){let x=aus[von+i];if(k&&i<BLENDE)x*=(i+.5)/BLENDE;if(!letzte&&pcm.length-i<=BLENDE)x*=(pcm.length-i-.5)/BLENDE;pcm[i]=Math.round(x*32767);}
    const j0=Math.floor((von+(k?BLENDE:0))/SR/.02),j1=Math.min(mundN,Math.ceil(bis/SR/.02)+1),muender={},alle=new Uint8Array(j1-j0);
    for(const w of ['L','G','P','X']){const m=mund[w].slice(j0,j1);if(m.some(y=>y>0)){muender[w]=m;m.forEach((y,i)=>{if(y>alle[i])alle[i]=y;});}}

@@ -135,8 +135,9 @@ function malen(d){var e=kartEl();if(!e)return;var st=MODUS==='stand',h='<button 
     h+='</div>'});h+='</div>'}
   if(KD)h+=KD.platz();
   if(!st)h+='<p class="leise">'+ESC(t('lager.fuss'))+'</p>'}
+ if(!st&&d&&d.an&&root.L4STOCK)h=h.replace('</b>','</b><p><button class="knopf klein" data-lh8 style="min-height:44px">'+ESC(t('knopf.stockpile'))+'</button></p>');      // LH8: Gesamtübersicht der Lagerhalle
  e.innerHTML=h;e.hidden=false;e.dataset.id=st?'market-stall':'warehouse';if(KD)KD.gezeichnet();if(root.AT3SPIEL)root.AT3SPIEL.lager={modus:MODUS,waren:d&&d.waren?d.waren.length:0,gold:d?d.gold:0}}
-function klickAn(e){if(KLICK)return;KLICK=true;e.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-lag]'):null;if(!b||b.disabled||WARTE)return;
+function klickAn(e){if(KLICK)return;KLICK=true;e.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('[data-lh8]')&&root.L4STOCK){root.L4STOCK.auf({});return}var b=ev.target&&ev.target.closest?ev.target.closest('[data-lag]'):null;if(!b||b.disabled||WARTE)return;
  var K=kern();if(!K)return;var id=b.dataset.lag,n=+b.dataset.n|0;WARTE=K.befehl('lagerVerkauf',{id:id,n:n});stat.verkauf++;MELD=t('stand.verkauft');
  setTimeout(function(){WARTE=null;if(kartEl()&&kartEl().dataset.id==='market-stall')K.lagerDaten().then(malen,function(){malen(null)})},400)})}
 if(D&&D.head&&!D.getElementById('lb3Css')){var cs=D.createElement('style');cs.id='lb3Css';

@@ -7,7 +7,7 @@
 // Kein Spielstand: gemerkt wird nur die Aufstellung (localStorage at3-kampfeditor), der Link trägt sie im Anker.
 (function(G){
 'use strict';
-var D=G.document,KA=G.AT3Kampf,V='a4d3db50',MAX=10,N=100,$=function(i){return D.getElementById(i)};
+var D=G.document,KA=G.AT3Kampf,V='49082fb5',MAX=10,N=100,$=function(i){return D.getElementById(i)};
 // ── Regeln und Namen ──
 var KLASSEN={Soldat:'Soldat','Fernkämpfer':'Fernkämpfer',Assassine:'Assassine'},STUFEN=['0 Neuling','1 Erfahren','2 Talentiert','3 Elite','4 Champion','5 Ausnahme','6 Legende'],GUETE=['0 Schrott','1 Gewöhnlich','2 Gut','3 Selten','4 Meisterlich','5 Episch','6 Legendär'];
 var NAH={dagger:'Dolch',short:'Kurzschwert',gladius:'Gladius',long:'Langschwert',axe:'Axt',doubleaxe:'Doppelaxt',club:'Keule',mace:'Streitkolben',hammer:'Hammer',spear:'Speer',trident:'Dreizack',halberd:'Hellebarde',greatsword:'Zweihandschwert'},
