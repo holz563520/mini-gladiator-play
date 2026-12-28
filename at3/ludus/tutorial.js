@@ -20,7 +20,7 @@ var LISTE=[{id:'erste-schritte',ort:'gate'},{id:'sklavenmarkt',ort:'slave-market
  {id:'keller',ort:'training-cellar'},{id:'truppenplatz',ort:'troop-yard'},
  {id:'medicus-haus',ort:'medicus'},{id:'medicus-betten',ort:'medicus'},
  {id:'tor',ort:'gate'},{id:'huehnerfrau',ort:'chicken-woman'},
- {id:'ludus',ort:'ludus'}];      // weitere Tutorials: hier je eine Zeile, sonst nichts an dieser Datei ändern
+ {id:'ludus',ort:'ludus'},{id:'komitee',ort:'ludus'}];root.addEventListener('ludus4u:auf',function(e){if(e.detail&&e.detail.id==='komitee')laden('komitee').catch(function(){})});      // weitere Tutorials: hier je eine Zeile, sonst nichts an dieser Datei ändern. KO9: Der Ort ludus gehört schon SL17, darum hat die Karte unter Tage ihren eigenen Knopf und lädt sich beim Öffnen selbst
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var SELBST=/[?&]vb7=1(?![0-9])/.test(Q)||!(root.navigator&&root.navigator.webdriver);
 if(/[?&]vb8=0(?![0-9])/.test(Q)||root.navigator&&root.navigator.webdriver&&!/[?&]vb8=1(?![0-9])/.test(Q))LISTE.shift();      // VB8 steht vorn, damit sie den Skip am Sklavenmarkt mitbekommt

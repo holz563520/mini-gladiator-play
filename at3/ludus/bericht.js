@@ -167,6 +167,14 @@ if(!AUS&&!(root.location&&/[?&]na(2|13)?=0(?![0-9])/.test(root.location.search||
  html=function(R){var h=h0(R);return(R.na||R.ns)&&NB()?NB().html(h,R,nm):h};
  var d=root.document,c=d&&d.currentScript&&d.currentScript.src;if(c){var s=d.createElement('script');s.src=c.replace(/ludus\/bericht\.js/,'nachtbericht.js');s.onerror=function(){console.warn('NA13: nachtbericht.js')};d.head.appendChild(s)}})()}
 
+// ── KO9: das Komitee im Bericht, Feld ko = 1. Gleiches Muster wie RZ9. Genau eine Zeile ohne Zahl, nur wenn mit diesem Morgen etwas auf den Stapel kam (Tag des Eintrags = Tag nach dem Bericht), das noch niemand geöffnet hat,
+//   und nur, solange unten noch etwas wartet: Wer zugehört hat, sieht sie auch an der Anschlagtafel nicht mehr. ?ko9=0 und ?ko=0 aus ──
+if(!AUS&&!(root.location&&/[?&]ko9?=0(?![0-9])/.test(root.location.search||''))){(function(){var b0=baue,g0=gutBericht,h0=html;
+ function wartet(){var S=root.AT3SPIEL,k=S&&S.kern&&S.kern(),m=k&&k.zustand&&k.zustand.komitee;return !S||!!(m&&m.stapel&&m.stapel.length)}
+ baue=function(z,a,p,E){var R=b0(z,a,p,E);if(z.ko&&Array.isArray(z.ko.stapel)&&z.ko.stapel.some(function(s){return s.tag===p.t+1&&!s.g}))R.ko=1;return R};
+ gutBericht=function(R){if(R&&R.ko!=null&&R.ko!==1)delete R.ko;return g0(R)};
+ html=function(R){var h=h0(R),i=h.indexOf('</p>')+4;return R.ko&&wartet()?h.slice(0,i)+zeile('The committee would like a word. It can wait.')+h.slice(i):h}})()}
+
 // ── NG8: benannte Stücke des Tages (arsenalbuch.js, Feld ng). Gleiches Muster wie RZ9. ?ng8=0 und ?ng=0 aus ──
 if(!AUS&&!(root.location&&/[?&]ng8?=0(?![0-9])/.test(root.location.search||''))){(function(){var b0=baue,g0=gutBericht,h0=html,V=0;
  function NB(){if(!root.AT3ARSENALBUCH&&!V){V=1;if(typeof module!=='undefined'&&module.exports)root.AT3ARSENALBUCH=require('./arsenalbuch.js');else if(typeof root.importScripts==='function')try{root.importScripts('ludus/arsenalbuch.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3ARSENALBUCH||null}

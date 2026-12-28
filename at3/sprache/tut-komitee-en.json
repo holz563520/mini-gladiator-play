@@ -1,0 +1,22 @@
+{
+ "_info": "KO9 (KOMITEE_FAHRPLAN.md): Texte der ersten Sitzung (at3/ludus/tut/komitee.js). Vorschläge (Regel 11). Eine Blase je Schlüssel, höchstens 150 Zeichen, …H = was zu tun ist.",
+ "namen": {
+  "synergus": "Quintus Synergus",
+  "voss": "Cassian Voss",
+  "greasepalm": "Silvius Greasepalm",
+  "keeneye": "Fabian Keeneye",
+  "bliss": "Sandor Bliss",
+  "schild": "The sign on the empty chair"
+ },
+ "zeilen": {
+  "hallo": "You came! Nobody ever comes. This is the committee. We run your ludus. You merely own it.",
+  "voss": "Cassian Voss. I arrange things that nobody did. Sign here. I never sign anything myself.",
+  "greasepalm": "Silvius Greasepalm. I count your gold. Then I count it again, slower, with my eyes shut.",
+  "synergus": "Quintus Synergus. I manage your men. The laurel is real. I awarded it to myself.",
+  "keeneye": "Fabian Keeneye. I find talent. The patch is on my good eye, to give the others a chance.",
+  "bliss": "Sandor Bliss, of the Warm Sand. The halo is a miracle. Please do not touch the wire.",
+  "platz": "YOU. That is your chair. One of them already has a plan, and it needs your gold or your men.",
+  "platzH": "Tap “Take your seat”.",
+  "spaeter": "YOU. That is your chair. Nobody needs you today. When somebody does, a button turns up down here."
+ }
+}
