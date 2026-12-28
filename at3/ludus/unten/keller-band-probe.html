@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../../pruefen/schutz.js?v=3196eba5"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: Gravius Stoker</title>
-<!-- WAS DIE DATEI TUT: KM2a (KELLERMUSIK_FAHRPLAN.md): Prüfseite für die Kellerband in Bewegung, zuerst Gravius Stoker: alle Folgen und acht Marotten nacheinander vor einem Ausschnitt des echten Kellers, schwarzer Umriss, Vergleich neben Silvius. Nicht im Spiel, wartet auf Freigabe. -->
+<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../../pruefen/schutz.js?v=559acc6e"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: Kellerband</title>
+<!-- WAS DIE DATEI TUT: KM2a (KELLERMUSIK_FAHRPLAN.md): Prüfseite für die Kellerband in Bewegung, je Musiker (?wer=gravius, ?wer=ruptura …) alle Folgen und acht Marotten nacheinander vor einem Ausschnitt des echten Kellers, schwarzer Umriss, Vergleich neben Silvius. Nicht im Spiel. Jeder Musiker trägt sich in seiner Datei keller-band-probe-<name>.js in KMWER ein, hier nur sein Name in ALLE. -->
 <style>
 @font-face{font-family:"AT3 Text";src:url(../../fonts/at3-text-vt323.woff)}
 *{box-sizing:border-box}body{margin:0;background:#17120f;color:#e4d8ba;font:21px/1.2 "AT3 Text",monospace;-webkit-font-smoothing:none}main{max-width:1100px;margin:0 auto;padding:12px 10px 60px}
@@ -8,46 +8,49 @@ h1{font:inherit;font-size:32px;margin:0;color:#ff9a3a}h2{font:inherit;font-size:
 canvas{display:block;image-rendering:pixelated;margin:0 auto}.feld{border:3px solid #0e0a08;background:#0e0a08;overflow:hidden}#text{min-height:32px;text-align:center;color:#ffd37a;font-size:26px;padding:4px}
 .knopf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}button{font:inherit;min-height:46px;padding:4px 8px;background:#694129;color:#ffe9c0;border:3px solid;border-color:#a87c4a #2a190e #2a190e #a87c4a;cursor:pointer}button[aria-pressed=true]{background:#93391a}
 </style></head><body><main>
-<h1>Gravius Stoker</h1><p>Musterstück KM2a, wartet auf Freigabe, noch nicht im Spiel.</p>
+<h1 id="titel"></h1><p id="stand"></p><div class="knopf" id="wer"></div>
 <div class="feld"><canvas id="buehne"></canvas></div><div id="text"></div>
 <div class="knopf" id="art"></div><h2>Einzeln ansehen</h2><div class="knopf" id="folgen"></div>
 <h2>Neben Silvius, derselbe Maßstab</h2><div class="feld"><canvas id="neben"></canvas></div>
 </main>
-<script src="keller-band-figuren.js?v=3196eba5"></script>
+<script src="keller-band-figuren.js?v=559acc6e"></script>
 <script>
-(function(){'use strict';var K=L4KELLERBANDFIG,N='gravius',$=function(i){return document.getElementById(i)},BW=700,BH=640,V='?v=3196eba5';
-var NAMEN={stehen:'Steht und atmet',gehen:'Stampft, dass es staubt',spielen:'Spielt The Lower Choir',singen:'Singt',klein:'Klappt die Pfeifen um',kleingehen:'Schleicht durch den Bogen',essen:'Isst, die Schüssel spielt mit',schlafen:'Schläft, die Pfeife schnarcht',tuer:'1. Öffnet zum Reden die Tür',brot:'2. Röstet Brot und teilt es',lob:'3. Lobt und erschrickt',nachlegen:'4. Legt ein Übungsschwert nach',funken:'5. Rollt das R, Funken fliegen',nicken:'6. Nickt einmal im Jahr',weinen:'7. Weint, dann zischt es',socken:'8. Trocknet fremde Socken'};
-var SPRUCH={tuer:['Morale will improve.','Loudly.',1,1.8],lob:['well done.','',.35,1]};
+(function(){'use strict';var K=L4KELLERBANDFIG,ALLE=[
+ 'gravius',
+ 'thud',
+],N=(/[?&]wer=([a-z]+)/.exec(location.search)||[])[1]||'gravius',$=function(i){return document.getElementById(i)},BW=700,BH=640,V='?v=559acc6e';
+var NAMEN,SPRUCH,W;
 // Ablauf: [Folge, Dauer (0 = einmal ganz), x von, y von, x bis, y bis, links, rückwärts, im Bogen]
 var T=[],x=5,y=246,AB=[];
 function da(f,s,x2,y2,o){o=o||{};if(!s)s=K.dauer(N,f);if(x2==null){x2=x;y2=y}AB.push({f:f,a:T.length?T[T.length-1]:0,s:s,x0:x,y0:y,x1:x2,y1:y2,li:!!o.li,ru:!!o.ru,bo:!!o.bo});T.push((T.length?T[T.length-1]:0)+s);x=x2;y=y2}
 function geh(f,x2,y2,o){var F=K.folge(N,f),v=K.schritt(N)*F.fps;da(f,Math.abs(x2-x)/v,x2,y2,o)}
-function ablauf(){geh('kleingehen',121,246,{bo:1});geh('kleingehen',215,372);da('klein',0,null,0,{ru:1});da('stehen',2);geh('gehen',380,430);da('spielen',4);da('singen',12/7*2);
- ['tuer','brot','lob','nachlegen','funken','nicken','weinen','socken'].forEach(function(f){da(f,0);da('stehen',.6)});da('essen',4);da('schlafen',20/3);da('stehen',1);geh('gehen',240,372,{li:1});da('klein',0,null,0,{li:1});geh('kleingehen',121,246,{li:1});geh('kleingehen',5,246,{li:1,bo:1})}
 function wo(t){var L=AB.length;t=((t%T[L-1])+T[L-1])%T[L-1];for(var i=0;i<L-1&&t>=T[i];)i++;var s=AB[i],q=t-s.a,F=K.folge(N,s.f),k=K.nummer(N,s.f,q,s.ru),d=1;if(s.x1!==s.x0||s.y1!==s.y0){d=Math.floor(q*F.fps+1e-6)/(s.s*F.fps)}else d=0;return{s:s,q:q,k:k,x:s.x0+(s.x1-s.x0)*Math.min(1,d),y:s.y0+(s.y1-s.y0)*Math.min(1,d)}}
 var hinten=new Image(),umriss=0,einzeln='',start=0,schwarz=null;
 function sprech(g,L,px,py){g.font='32px "AT3 Text"';g.textAlign='center';g.textBaseline='top';L=L.filter(Boolean);var w=Math.max.apply(0,L.map(function(s){return g.measureText(s).width}))+20|0,h=L.length*28+10;px=Math.round(px);py=Math.round(py-h-12);g.fillStyle='#191512';g.fillRect(px-w/2-3,py-3,w+6,h+6);g.fillRect(px-5,py+h,10,12);g.fillStyle='#f4ebd0';g.fillRect(px-w/2,py,w,h);g.fillRect(px-2,py+h-2,4,10);g.fillStyle='#24140a';L.forEach(function(s,i){g.fillText(s,px,py+3+i*28)})}
 // malt die Bühne zur Zeit t (Sekunden), reine Funktion der Zeit: auch für das Video
+function schatten(g,f,x,y,li){W.schatten(f).forEach(function(q){K.schatten(g,x+(li?-q[0]:q[0]),y,q[1])})}
 function male(g,t,o){o=o||{};var z=o.einzeln?{s:{f:o.einzeln,li:0},q:t,k:0,x:370,y:430}:wo(t),s=z.s;if(o.einzeln){var F=K.folge(N,s.f),D=K.dauer(N,s.f)+(F.einmal?.8:0);z.q=t%D;z.k=K.nummer(N,s.f,z.q)}
  g.imageSmoothingEnabled=false;if(o.umriss){g.fillStyle='#c4b692';g.fillRect(0,0,BW,BH);g.fillStyle='#8d7d5a';g.fillRect(0,z.y+2,BW,2);
   if(!schwarz){schwarz=document.createElement('canvas');schwarz.width=340;schwarz.height=320}var c=schwarz.getContext('2d');c.globalCompositeOperation='source-over';c.clearRect(0,0,340,320);K.male(c,N,s.f,z.k,170,290,s.li);c.globalCompositeOperation='source-in';c.fillStyle='#0e0a09';c.fillRect(0,0,340,320);g.drawImage(schwarz,Math.round(z.x)-170,Math.round(z.y)-290);return z}
- g.drawImage(hinten,0,0);
+ g.drawImage(hinten,0,0);if(W.kulisse)W.kulisse(g,z,t); // eigene Dinge auf der Bühne, hinter der Figur
  // sein Feuerschein auf dem Boden, in Stufen
  g.save();if(s.bo){g.beginPath();g.rect(62,150,118,97);g.arc(121,152,59,Math.PI,0);g.clip()}
- K.schatten(g,z.x,z.y,/^klein/.test(s.f)&&s.f!=='klein'?46:62);[[92,.05],[66,.06],[40,.07]].forEach(function(e){var w=e[0]+(Math.floor(t*7)%3)*2;g.fillStyle='rgba(255,130,40,'+e[1]+')';for(var i=-8;i<8;i++){var q=Math.round(w*Math.sqrt(1-i*i/66)/2)*2;g.fillRect(Math.round(z.x)+(s.li?-20:20)-q,Math.round(z.y)+4+i*2,2*q,2)}});
+ schatten(g,s.f,z.x,z.y,s.li);if(W.schein)[[92,.05],[66,.06],[40,.07]].forEach(function(e){var w=e[0]+(Math.floor(t*7)%3)*2;g.fillStyle='rgba(255,130,40,'+e[1]+')';for(var i=-8;i<8;i++){var q=Math.round(w*Math.sqrt(1-i*i/66)/2)*2;g.fillRect(Math.round(z.x)+(s.li?-20:20)-q,Math.round(z.y)+4+i*2,2*q,2)}});
  K.male(g,N,s.f,z.k,z.x,z.y,s.li);g.restore();
  var p=SPRUCH[s.f];if(p&&z.q>=p[2]&&z.q<p[3]){var m=K.punkt(N,s.f,z.k,'mund',s.li);sprech(g,[p[0],p[1]],z.x+m[0]+18,z.y+m[1]-58)}return z}
 function neben(t){var c=$('neben'),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#b99a64';g.fillRect(0,0,c.width,c.height);for(var i=0;i<700;i++){var a=Math.sin(i*127.1)*43758.5453,b=Math.sin(i*311.7)*24634.6345;a-=Math.floor(a);b-=Math.floor(b);g.fillStyle=i%3?'#a88a56':'#c9ad78';g.fillRect(a*c.width&~1,b*c.height&~1,i%5?2:6,2)}
- var S=SI.j.folgen.stehen,q=SI.j.b[S.b[Math.floor(t*S.fps)%S.b.length]];K.schatten(g,96,222,44);g.drawImage(SI.i,q[0],q[1],q[2],q[3],96-q[4],222-q[5],q[2],q[3]);var k=K.nummer(N,'spielen',t);K.schatten(g,260,222,62);K.male(g,N,'spielen',k,260,222)}
+ var S=SI.j.folgen.stehen,q=SI.j.b[S.b[Math.floor(t*S.fps)%S.b.length]];K.schatten(g,96,222,44);g.drawImage(SI.i,q[0],q[1],q[2],q[3],96-q[4],222-q[5],q[2],q[3]);var k=K.nummer(N,'spielen',t);schatten(g,'spielen',260,222);K.male(g,N,'spielen',k,260,222)}
 var SI={};function passe(c,w,h){var dpr=window.devicePixelRatio||1,b=c.parentNode.clientWidth*dpr,k=Math.max(1,Math.min(Math.floor(b/Math.min(w,460)),Math.floor(innerHeight*dpr*.82/h))),q=Math.min(w,Math.floor(b/k));while(k>1&&q<Math.min(w,400)){k--;q=Math.min(w,Math.floor(b/k))}c.width=q;c.height=h;c.style.width=q*k/dpr+'px';c.style.height=h*k/dpr+'px';return q}
 var voll=document.createElement('canvas');voll.width=BW;voll.height=BH;
 function bild(jetzt){var t=(jetzt-start)/1000,g=voll.getContext('2d'),z=male(g,t,{einzeln:einzeln,umriss:umriss}),c=$('buehne'),kx=Math.round(Math.max(0,Math.min(BW-c.width,z.x-c.width/2)));c.getContext('2d').drawImage(voll,-kx,0);var n=NAMEN[z.s.f];if($('text').textContent!==n)$('text').textContent=n;neben(t)}
 var lauf=0;function takt(j){if(lauf){if(!start)start=j;bild(j)}requestAnimationFrame(takt)}
 function knopf(w,s,fn,an){var b=document.createElement('button');b.textContent=s;b.onclick=function(){fn(b)};if(an!=null)b.setAttribute('aria-pressed',an);$(w).appendChild(b);return b}
 function gross(){passe($('buehne'),BW,BH);passe($('neben'),400,250)}
-Promise.all([K.laden(N),fetch('../../finanzen/silvius.json'+V).then(function(r){return r.json()}).then(function(j){SI.j=j}),new Promise(function(ok,no){SI.i=new Image();SI.i.onload=ok;SI.i.onerror=no;SI.i.src='../../finanzen/silvius.png'+V}),new Promise(function(ok,no){hinten.onload=ok;hinten.onerror=no;hinten.src='keller-band-probe.webp'+V}),document.fonts.load('32px "AT3 Text"')]).then(function(){ablauf();gross();addEventListener('resize',gross);
+if(ALLE.indexOf(N)<0)N='gravius';
+new Promise(function(ok,no){var s=document.createElement('script');s.src='keller-band-probe-'+N+'.js'+V;s.onload=ok;s.onerror=function(){no(Error('Seite '+N))};document.head.appendChild(s)}).then(function(){W=window.KMWER[N];NAMEN=W.namen;SPRUCH=W.spruch||{};$('titel').textContent=W.titel;$('stand').textContent=W.stand;document.title='Musterstück: '+W.titel;ALLE.forEach(function(n){knopf('wer',n.charAt(0).toUpperCase()+n.slice(1),function(){location.search='?wer='+n},n===N)});
+return Promise.all([K.laden(N),fetch('../../finanzen/silvius.json'+V).then(function(r){return r.json()}).then(function(j){SI.j=j}),new Promise(function(ok,no){SI.i=new Image();SI.i.onload=ok;SI.i.onerror=no;SI.i.src='../../finanzen/silvius.png'+V}),new Promise(function(ok,no){hinten.onload=ok;hinten.onerror=no;hinten.src='keller-band-probe.webp'+V}),document.fonts.load('32px "AT3 Text"')]).then(function(){W.ablauf({da:da,geh:geh,K:K,ort:function(a,b){x=a;y=b}});gross();addEventListener('resize',gross);
  var alle=knopf('art','Alles der Reihe nach',function(){einzeln='';start=0;lauf=1;zeig()},true),um=knopf('art','Schwarzer Umriss',function(b){umriss=umriss?0:1;lauf=1;b.setAttribute('aria-pressed',!!umriss)},false),halt=knopf('art','Anhalten',function(){lauf=lauf?0:1;halt.textContent=lauf?'Anhalten':'Weiter'}),F={};
  function zeig(){alle.setAttribute('aria-pressed',!einzeln);for(var k in F)F[k].setAttribute('aria-pressed',k===einzeln);halt.textContent='Anhalten'}
  Object.keys(NAMEN).forEach(function(f){F[f]=knopf('folgen',NAMEN[f],function(){einzeln=f;start=0;lauf=1;zeig();$('buehne').scrollIntoView({block:'center'})},false)});
- lauf=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;bild(0);if(!lauf)halt.textContent='Weiter';window.KMP={bereit:1,male:male,wo:wo,laenge:T[T.length-1],NAMEN:NAMEN,BW:BW,BH:BH,ab:AB,halt:function(){lauf=0},voll:voll};requestAnimationFrame(takt)}).catch(function(e){window.KMP={fehler:String(e)};$('text').textContent='Die Bilder konnten nicht geladen werden. Bitte die Seite neu laden.'})})();
+ lauf=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;bild(0);if(!lauf)halt.textContent='Weiter';window.KMP={bereit:1,male:male,schatten:schatten,wo:wo,laenge:T[T.length-1],NAMEN:NAMEN,BW:BW,BH:BH,ab:AB,halt:function(){lauf=0},voll:voll};requestAnimationFrame(takt)})}).catch(function(e){window.KMP={fehler:String(e)};$('text').textContent='Die Bilder konnten nicht geladen werden. Bitte die Seite neu laden.'})})();
 </script></body></html>

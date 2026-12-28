@@ -1,0 +1,7 @@
+// WAS DIE DATEI TUT: KM2a (KELLERMUSIK_FAHRPLAN.md): Eintrag für Gravius auf der Prüfseite der Kellerband: Namen der Folgen, Sprüche, Schatten und der Ablauf vor dem Kellerbild. Vom Spiel nicht geladen.
+(window.KMWER=window.KMWER||{}).gravius={titel:'Gravius Stoker',stand:'Musterstück KM2a, freigegeben am 28.12.2026, noch nicht im Spiel.',schein:1,
+namen:{stehen:'Steht und atmet',gehen:'Stampft, dass es staubt',spielen:'Spielt The Lower Choir',singen:'Singt',klein:'Klappt die Pfeifen um',kleingehen:'Schleicht durch den Bogen',essen:'Isst, die Schüssel spielt mit',schlafen:'Schläft, die Pfeife schnarcht',tuer:'1. Öffnet zum Reden die Tür',brot:'2. Röstet Brot und teilt es',lob:'3. Lobt und erschrickt',nachlegen:'4. Legt ein Übungsschwert nach',funken:'5. Rollt das R, Funken fliegen',nicken:'6. Nickt einmal im Jahr',weinen:'7. Weint, dann zischt es',socken:'8. Trocknet fremde Socken'},
+spruch:{tuer:['Morale will improve.','Loudly.',1,1.8],lob:['well done.','',.35,1]},
+schatten:function(f){return[[0,f==='kleingehen'?46:62]]},
+ablauf:function(A){var da=A.da,geh=A.geh;geh('kleingehen',121,246,{bo:1});geh('kleingehen',215,372);da('klein',0,null,0,{ru:1});da('stehen',2);geh('gehen',380,430);da('spielen',4);da('singen',12/7*2);
+ ['tuer','brot','lob','nachlegen','funken','nicken','weinen','socken'].forEach(function(f){da(f,0);da('stehen',.6)});da('essen',4);da('schlafen',20/3);da('stehen',1);geh('gehen',240,372,{li:1});da('klein',0,null,0,{li:1});geh('kleingehen',121,246,{li:1});geh('kleingehen',5,246,{li:1,bo:1})}};
