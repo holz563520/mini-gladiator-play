@@ -1,0 +1,4 @@
+// WAS DIE DATEI TUT: Platzhalter (NK2a) für die Schicht aller bewegten Dinge der neuen Nahansicht. Hauptkern, nur mit ?nk=1 geladen. Die Schnittstelle steht fest, gezeichnet wird ab NK6 (Vorlage: Tafel, Umriss, Schatten in probe.html).
+// k.dinge.quelle(name, { liste(sicht, t) → [{ id, bild, sx, sy, sw, sh, x, y, ax, ay, m, umriss }], tipp(d) → bool, rang, hoechst }) · k.dinge.bei(px, py, finger) → d | null · k.dinge.vergiss(bild)
+// malen(gl, sicht, t) ruft bild.js nach den Kacheln auf, der Tiefenspeicher ist dann gefüllt: gl_FragDepth = clamp(.5 − (Fuß v − sicht.v) / 60000, 0, .99), Boden .995. sicht: { u, v, lz, z, ox, oy, b, h, st }. Besitzer: NK6.
+GK.teil('dinge', () => { const Q = new Map(); return { quelle: (name, q) => { q ? Q.set(name, q) : Q.delete(name) }, quellen: () => [...Q.keys()], bei: () => null, vergiss: () => { }, malen: () => 0, neu: () => { } } });

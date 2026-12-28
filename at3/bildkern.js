@@ -68,7 +68,7 @@ function beiGel(d){if(!self.AT3GELM)importScripts('gelaendemodus.js'+self.locati
  if(d.leer){GEL.forEach(function(a,k){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}});GEL.clear()}
  (d.stuecke||[]).forEach(function(e){var k=e[0],b=st.get(k);if(!e[1]){GEL.delete(k);return}GEL.set(k,e[1]);
   if(b){self.AT3GELM.ausPack(e[1],b);if(OFL)OFL.flachen(b,(k/8192)|0,k%8192);ludFlach(b,(k/8192)|0,k%8192);b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}});
- weiter()}
+ nahAlt((d.stuecke||[]).map(function(e){return e[0]}));weiter()}
 function bauFrei(X,Y){return BAUB.frei(holeBau,X,Y)}
 // N7a2a: Natur frei = nicht gebaut und nicht in einer Ortsfläche
 function natFrei0(){var o=OFL&&OFL.orte.size;if(!o)return BAU.size?bauFrei:null;return BAU.size?function(X,Y){return OFL.frei(X,Y)&&bauFrei(X,Y)}:OFL.frei}
@@ -102,7 +102,7 @@ function lebenMelden(){if(!N8B||!OFL)return;var K=[];OFL.orte.forEach(function(o
   var r2=LEB.get(k);if(r2)L.push(r2)});
  self.postMessage({art:'postenLeben',gen:gen,liste:L,ms:LEBST.maxMs,n:LEBST.n})}
 // Betroffene, schon gerechnete Stücke einebnen und dem Hauptkern die neue Kurzauskunft schicken (Orte und Posten)
-function eingeebnet(L){L.forEach(function(k){var b=st.get(k);if(!b)return;var fO=OFL.flachen(b,(k/8192)|0,k%8192),fA=ludFlach(b,(k/8192)|0,k%8192);if(fO||fA){b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}})}   // AP3a: Ludus und Arenen nach den Orten
+function eingeebnet(L){nahAlt(L);L.forEach(function(k){var b=st.get(k);if(!b)return;var fO=OFL.flachen(b,(k/8192)|0,k%8192),fA=ludFlach(b,(k/8192)|0,k%8192);if(fO||fA){b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}})}   // AP3a: Ludus und Arenen nach den Orten
 // Plan eines Orts ist da: aufnehmen, betroffene Stücke einebnen, Kurzauskunft neu, Hauptkern markiert die Bilder als alt
 var ORTMS=[];
 // N7a2b1: echte Böden der Orte in 1× (Thomas 24.11.2026): stadtbild.js samt Teilen erst beim ersten Ort laden (eingebettet sind sie vom Ortskern schon da),
@@ -279,7 +279,7 @@ var SRQ=new Map(),SRL=false,SR_JE=64,BELZ=null;
 function srMeldung(d){for(var i=0;i+1<d.buf.length;i+=2)SRQ.set(d.buf[i],d.buf[i+1]);srDran()}
 function srDran(){if(!SRQ.size||!A||!SN||BELJ&&BELJ.Z)return false;var J=A._n5d;if(!J||!J.fertig||J.seed!==seed)return false;if(!self.AT3STRASSENRANG)try{importScripts('strassenrang.js'+self.location.search)}catch(x){SRQ.clear();return false}
  var t=performance.now(),L=[],it=SRQ.entries(),e;while(L.length<SR_JE*2&&!(e=it.next()).done)L.push(e.value[0],e.value[1]);for(var i=0;i<L.length;i+=2)SRQ.delete(L[i]);
- var r=self.AT3STRASSENRANG.anwenden(J,L,SN,BELZ);if(BELZ&&r.zellen.length){if(N7D4&&r.reich)FB.rangAn({Z:BELZ.Z,ZA:BELZ.ZA,A:A});self.postMessage({art:'wegTeil',gen:gen,fern:N7D4,reich:r.reich,zellen:r.zellen,n:L.length/2,ms:performance.now()-t})}
+ var r=self.AT3STRASSENRANG.anwenden(J,L,SN,BELZ);if(BELZ&&r.zellen.length){if(NAHK)self.postMessage({art:'nahalt',gen:gen,felder:r.zellen.map(function(z){return[(z%G.GW)*G.ZF,((z/G.GW)|0)*G.ZF,G.ZF,G.ZF]})});if(N7D4&&r.reich)FB.rangAn({Z:BELZ.Z,ZA:BELZ.ZA,A:A});self.postMessage({art:'wegTeil',gen:gen,fern:N7D4,reich:r.reich,zellen:r.zellen,n:L.length/2,ms:performance.now()-t})}
  if(SRQ.size&&!SRL){SRL=true;setTimeout(function(){SRL=false;srDran()},0)}return SRQ.size>0}
 function belagStart(){BELZ=null;BELJ=null;BB.strassen(null);FB.rangAn(null);if(!BB.belagAn||!BB.belagAn()||!A||!A.kanten)return;var O=orLaden();if(!O)return;
  if(SN==null){try{importScripts('strassen.js'+self.location.search);SN=self.AT3STRASSEN.AUS?false:self.AT3STRASSEN}catch(x){SN=false}}if(!SN)return;
@@ -334,7 +334,7 @@ function arAn(){AR=null;if(!AR_AN||!LBR||!A||!A.kopf)return;var Q=self.location.
 function arBelegt(l){var P=LUD&&LUD.lage(),i,j;if(P){i=Math.abs(l.x+(l.w>>1)-P.x-(P.w>>1));if(i>BB.WX-i)i=BB.WX-i;if(i<((l.w+P.w)>>1)+12&&l.y<P.y+P.d+12&&l.y+l.h>P.y-12)return true}
  if(BAU.size)for(j=-1;j<=l.h;j++)for(i=-1;i<=l.w;i++)if(!bauFrei((l.x+i+BB.WX)%BB.WX,l.y+j))return true;return false}
 // Ludus gesetzt oder Bau geändert: ausgeblendete oder wieder sichtbare Arenen → Kartenstücke frisch rechnen und Bilder neu holen
-function arNeu(){if(!AR)return;var L=AR.neuBelegt();if(!L.length)return;L.forEach(function(k){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}});self.postMessage({art:'ortNeu',gen:gen,stuecke:L,rast:true});weiter()}
+function arNeu(){if(!AR)return;var L=AR.neuBelegt();if(!L.length)return;nahAlt(L);L.forEach(function(k){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}});self.postMessage({art:'ortNeu',gen:gen,stuecke:L,rast:true});weiter()}
 function arLaden(){if(!AR||!ARK||!ARK.wuensche())return;if(ARL){ARN=true;return}ARL=true;var g=gen;
  ARK.laden().then(function(){ARL=false;if(g===gen&&AR){var L=AR.wartende();if(L.length)self.postMessage({art:'ortNeu',gen:gen,stuecke:L,rast:true})}if(ARN){ARN=false;arLaden()}})}
 // Auskunft fürs Antippen: Texte einmal laden (en.json wie die Ortsnamen, arenapark-en.json), dann Klasse und Besitzer in Worten
@@ -354,7 +354,7 @@ function ludusAn(){if(!LB6||!LBR||!LUDW||LUDW.fertig||!A||!F||LUDW.gen!==gen)ret
  if(!LUD){try{if(!self.AT3LUDUSPLATZ)importScripts('ludusplatz.js'+Q);if(!self.AT3RAST)importScripts('rastplatz.js'+Q);if(!self.AT3KARTEILADER)importScripts('karteilader.js'+Q);if(!self.AT3_64)importScripts('at3-64.js'+Q)}catch(x){LB6=false;return}
   if(!LUDK)LUDK=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){return r.ok?r.json():null})},1048576,{liste:bkListe()});
   LUD=self.AT3LUDUSPLATZ.neu({WX:BB.WX,MEER:BB.MEER,LS:BB.LS,sicht:BB.sicht,stufe:BB.stufe,stueck:rastStueck,bauFrei:function(X,Y){return!BAU.size||bauFrei(X,Y)},kartei:LUDK.hole,ZEICHEN:self.AT3_64.ZEICHEN,malbild:self.AT3RAST.malbild,halb:self.AT3RAST.halb})}
- var r=LUD.setze(LUDW);if(!r)return;RPS.clear();ludKombi();arNeu();
+ var r=LUD.setze(LUDW);if(!r)return;nahAlt(r.stuecke);RPS.clear();ludKombi();arNeu();
  r.stuecke.forEach(function(k){var b=st.get(k);if(b&&LUD.flachen(b,(k/8192)|0,k%8192)){b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}});
  self.postMessage({art:'ludus',gen:gen,x:r.x,y:r.y,w:r.w,d:r.d,h:r.h,stand:LUD.stand()});self.postMessage({art:'ortNeu',gen:gen,stuecke:r.stuecke,rast:true});ludusLaden()}
 function ludusLaden(){if(!LUD||!LUDK||LUDL)return;if(!LUD.stand().echt)LUDK.hole(self.AT3LUDUSPLATZ.ID);if(!LUDK.wuensche())return;LUDL=true;var g=gen;
@@ -508,10 +508,21 @@ function wegplatz(d,m){var t0=performance.now(),g=gen,W=null,j=null,us=0,max=0,z
   var dt=performance.now()-t0,bau=j.ergebnis&&j.ergebnis.dinge.some(function(q){return q.art==='bau'})&&(KL&&(KL.wuensche()||KL.stand().offen)||OFL&&OFL.arbeitOffen&&OFL.arbeitOffen());
   if(dt<WP_WARTE&&(wpOffen()||wpBilder()!==zb)||dt<WP_BAU&&bau){rastLaden();arLaden();nachladen();haeuserAn();j=null;return setTimeout(takt,60)}   // Bilder von Rastplatz, Arena oder Posten kommen noch oder kamen mittendrin: noch einmal
   if(j.fehlt)return weg('stelle');var r=j.ergebnis,tr=[r.bild.buffer,r.wer.buffer,r.nass.d.buffer];for(var k in r)m[k]=r[k];m.us=us;m.maxUs=max;self.postMessage(m,tr)})()}
+// NK2a (28.12.2026): Kacheln der neuen Nahansicht (gk/nah/maler.js mit seinen Teilen), geladen erst mit der ersten Nahnachricht; ohne ?nk=1 schickt niemand eine. Nachrichten nahkachel, nahton, nahweg;
+// nahAlt meldet geänderte Kartenstücke [cx * 8192 + cy], der Hauptkern tauscht dann die Kacheln. Kartenstücke außerhalb des Fensters rechnet nahStueck genauso wie arbeit().
+var NAHK=null;
+function nahStueck(cx,cy){var k=cx*8192+cy,p=G.ausschnitt(A,cx,cy,new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:cx,cy:cy,daten:p});gelAuf(p,k);if(OFL)OFL.flachen(p,cx,cy);ludFlach(p,cx,cy);return p}
+function nahAlt(L){if(NAHK&&L&&L.length)NAHK.alt(L.map(function(k){return k|0}))}
+function nah(d){if(!A||!F||d.gen!==gen){if(d.b)d.b.close();if(d.art==='nahkachel')self.postMessage({art:'nahkachel',id:d.id,gen:d.gen,st:d.st,ku:d.ku,kv:d.kv,fehlt:1});return}
+ if(!NAHK){var Q=self.location.search;if(!self.AT3_64)importScripts('at3-64.js'+Q);importScripts('gk/nah/maler.js'+Q);
+  NAHK=self.AT3NAH.kern({laden:function(f){importScripts(f)},Q:Q,A64:self.AT3_64,NAT:NAT,melde:function(m,t){self.postMessage(m,t||[])},gen:function(){return gen},seed:function(){return seed},zone:function(X,Y){return A.zon?A.zon[(Y>>10)*G.GW+(X>>10)]:5},
+   stueck:hole,rechne:nahStueck,frei:natFrei,ludus:function(){return LUDW&&LUDW.fest||null}})}
+ NAHK.nachricht(d)}
 self.onmessage=function(e){var d=e.data;
+ if(d.art==='nahkachel'||d.art==='nahton'||d.art==='nahweg'){nah(d);return}   // NK2a
  if(d.art==='wegplatz'){wegplatz(d,{art:'wegplatz',id:d.id});return}   // WL1
  if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN.concat(BRB.ARTEN,WZ?WZ.ARTEN:[])})}
- else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;LEB.clear();LEBSIG='';LUD=null;LUDW=null;A=G.ansicht(d.buf.buffer);arAn();if(LBR)ludKombi();   // N8b, LB6, AP3a
+ else if(d.art==='welt'){gen=d.gen;if(NAHK)NAHK.welt();seed=d.seed>>>0;LEB.clear();LEBSIG='';LUD=null;LUDW=null;A=G.ansicht(d.buf.buffer);arAn();if(LBR)ludKombi();   // N8b, LB6, AP3a
 SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}
  else if(d.art==='blick'){kx=d.kx;ky=d.ky;st.forEach(function(b,k){if(ab((k/8192)|0,kx)>HALB||Math.abs(k%8192-ky)>HALB){st.delete(k);if(lager.length<8)lager.push(b)}});ortsBedarf();weiter()}
  else if(d.art==='markt')marktEin(d.m);   // N15a: Marktkern eingebettet (kein eigener Hintergrundkern)
@@ -520,7 +531,7 @@ SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;G
  else if(d.art==='ortskernWeg'){OKP=null;if(OFL)OFL.vergessenAlle();ortsBedarf()}   // Ortskern ausgefallen: ab jetzt eingebettet   // N7a2a: eigener Hintergrundkern für die Ortspläne
  else if(d.art==='natur'){NBILD=NAT.vorbereiten(d.liste,d.grau,d.rand);if(d.bau){var nb=BAUB.ARTEN.length;BBILD=BAUB.vorbereiten(d.bau.slice(0,nb),d.grau,d.rand);BRBILD=BRB.vorbereiten(d.bau.slice(nb,nb+BRB.ARTEN.length),d.grau,d.rand,F&&F.he,F&&F.du);if(WZ)WZB=WZ.vorbereiten(d.bau.slice(nb+BRB.ARTEN.length),d.grau,d.rand)}}   // G4b: Bilder der Naturobjekte (nur übernommene, Rest grau); G5b: Bauteile
  else if(d.art==='gel')beiGel(d)   // N11a1
- else if(d.art==='bau'){if(d.leer){BAU.clear();BRU.clear()}(d.stuecke||[]).forEach(function(e){if(e[1])BAU.set(e[0],e[1]);else BAU.delete(e[0])});(d.bru||[]).forEach(function(e){if(e[1])BRU.set(e[0],e[1]);else BRU.delete(e[0])})
+ else if(d.art==='bau'){if(d.leer){BAU.clear();BRU.clear()}(d.stuecke||[]).forEach(function(e){if(e[1])BAU.set(e[0],e[1]);else BAU.delete(e[0])});(d.bru||[]).forEach(function(e){if(e[1])BRU.set(e[0],e[1]);else BRU.delete(e[0])});nahAlt((d.stuecke||[]).concat(d.bru||[]).map(function(e){return e[0]}))
   if(OFL&&OFL.orte.size){var neuS=[];(d.stuecke||[]).forEach(function(e){var k=e[0];if(bauHat(k)&&OFL.bauGeaendert(k)){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}   // N7a2a: Park gewinnt
      var cx=(k/8192)|0,cy=k%8192;neuS.push(k,um(cx-1)*8192+cy);if(cy>0)neuS.push(cx*8192+cy-1)}});if(neuS.length){self.postMessage({art:'ortNeu',gen:gen,stuecke:neuS});OFL.orte.forEach(function(o){var a=stadtAus(o);if(a)self.postMessage({art:'stadtAus',gen:gen,k:o.k,aus:a})});weiter()}}arNeu()}           // G5b: Bau-Kartenstücke (dünn)
  else if(d.art==='strRang'){if(d.gen===gen)srMeldung(d)}   // N15d3

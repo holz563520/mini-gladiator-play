@@ -69,10 +69,12 @@ GK.teil = (name, bauen) => { TEILE[name] = bauen };
 // ── Laden (Hauptkern). Reihenfolge = Reihenfolge beim Bauen. ──
 GK.DATEIEN = ['nah', 'lage', 'handy', 'sparen', 'kugel', 'wolken', 'licht', 'bedienung', 'schilder', 'wappen', 'reichdaten', 'reiche', 'linsen', 'leiste', 'posten', 'suche', 'besitz', 'reisende', 'stadtkarte', 'wege', 'finden', 'himmel'];
 if (/[?&]hi=0\b/.test(ORTSZEILE)) GK.DATEIEN.pop();               // ?hi=0: Himmel genau wie vor Phase HI (HIMMEL_FAHRPLAN.md)
-GK.laden = async (basis = '', v = '') => { GK.basis = basis; GK.v = v; await Promise.all(GK.DATEIEN.map(d => new Promise((ok, nein) => { const s = document.createElement('script'); s.src = basis + d + '.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = () => nein(new Error('GK: ' + d + '.js lädt nicht')); s.async = false; document.head.append(s) }))); return GK };      // alle zugleich holen, ausgeführt wird in der Reihenfolge der Liste (GK57)
+// NK2a: neue Nahansicht 1/8 bis 4× (NAHANSICHT_FAHRPLAN.md), nur mit ?nk=1 oder wenn die Prüfseite nah/karte.html GK.nk vor dem Laden setzt. Zeigt erst etwas, wenn GK.starten einen Bildkern bekommt (o.nahkern)
+GK.nk = /[?&]nk=1(?![0-9])/.test(ORTSZEILE); GK.NAHDATEIEN = ['dinge', 'leute', 'reise', 'tiere', 'trupps', 'zeichen', 'tippen', 'bild'].map(d => 'nah/' + d);
+GK.laden = async (basis = '', v = '') => { GK.basis = basis; GK.v = v; await Promise.all((GK.nk ? GK.DATEIEN.concat(GK.NAHDATEIEN) : GK.DATEIEN).map(d => new Promise((ok, nein) => { const s = document.createElement('script'); s.src = basis + d + '.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = () => nein(new Error('GK: ' + d + '.js lädt nicht')); s.async = false; document.head.append(s) }))); return GK };      // alle zugleich holen, ausgeführt wird in der Reihenfolge der Liste (GK57)
 
 // o: { seed, erde (fertiges Raster aus gelaende.js, sonst rechnet es der Helferkern), welt (Erdraster des Spiels, Uint8Array, statt es aus dem Seed neu zu rechnen: gleiche Ortsdichte, GK5), rang (Straßenränge nach Verkehr N15d3, [Verbindung, Stufen]*, GK33), ort: {x, y, stufe}, ludus: {x, y}, rahmen (Element für Leiste und Knöpfe; ohne: nur Karte),
-//      vorlauf (Helferkern aus vorlauf.js, der Welt und Globus schon im Ludus gerechnet hat, GK57), schrift, kerne, still (keine Eigenbewegung), hinweis(text), ohneReiche, ohneLeiste, ohneKoepfe, frei ([x0, y0, x1, y1] ohne Schrift), probe: { mp, pal, orte } nur für Tests }
+//      vorlauf (Helferkern aus vorlauf.js, der Welt und Globus schon im Ludus gerechnet hat, GK57), schrift, kerne, still (keine Eigenbewegung), hinweis(text), ohneReiche, ohneLeiste, ohneKoepfe, frei ([x0, y0, x1, y1] ohne Schrift), probe: { mp, pal, orte } nur für Tests, nahkern: { post, hoere, gen, blick } = Bildkern für die Nahansicht (nah/bild.js) }
 GK.starten = (cv, o = {}) => {
   if (!TEILE.kugel) fehler('erst GK.laden(), dann GK.starten()');
   const k = { cv, o, teile: [], neu: true, tot: false, erde: null, zonen: null, bio: null, orte: [], ludus: null, signs: {}, still: !!o.still || matchMedia('(prefers-reduced-motion:reduce)').matches, B: 1, H: 1, dpr: 1 };
@@ -97,7 +99,7 @@ GK.starten = (cv, o = {}) => {
   for (const [n, bauen] of Object.entries(TEILE)) { const t = bauen(k) || {}; k[n] = t; k.teile.push(t) }
   if (o.erde) kerne.hoerer.erde({ erde: o.erde }, null);
   // Zeichenfläche der Kugel: 1 Bildpunkt = 2 CSS-Punkte, in der letzten Sparstufe 3 (GK51)
-  k.flaeche = () => { k.pix = k.sparen.pix(); cv.width = Math.round(k.B / k.pix); cv.height = Math.round(k.H / k.pix) };
+  k.flaeche = () => { k.pix = k.nah?.pix?.() || k.sparen.pix(); cv.width = Math.round(k.B / k.pix); cv.height = Math.round(k.H / k.pix) };
   const groesse = () => { const r = cv.parentElement.getBoundingClientRect(); k.B = Math.max(1, r.width); k.H = Math.max(1, r.height); k.dpr = Math.min(2, devicePixelRatio || 1); ob.width = Math.round(k.B * k.dpr); ob.height = Math.round(k.H * k.dpr); k.flaeche(); k.rufe('groesse'); k.neu = true };
   // Eine neue Größe leert beide Flächen, und der Beobachter meldet sich erst nach requestAnimationFrame: Darum gleich malen, sonst blitzt beim Drehen des Handys ein leeres Bild auf (GK51)
   const RO = new ResizeObserver(() => { groesse(); if (k.erde && !k.tot) malen(performance.now()) }); RO.observe(cv.parentElement); groesse();
@@ -107,7 +109,7 @@ GK.starten = (cv, o = {}) => {
   k.hoere(ob, 'contextrestored', () => k.neu = true); k.hoere(document, 'visibilitychange', () => { if (!document.hidden) k.neu = true });
   // Bildschleife: Eigenbewegung in 10 Schritten je Sekunde, sonst nur, wenn sich etwas ändert; im Hintergrund ruht requestAnimationFrame von selbst
   let letzt = 0, uhrT = 0; k.uhr = 40;
-  const malen = t => { const ganz = k.neu; k.neu = false; k.gemalt = true; k.kugel.malen(t); if (ganz) { const g = k.g; g.setTransform(k.dpr, 0, 0, k.dpr, 0, 0); g.clearRect(0, 0, k.B, k.H); const belegt = k.schilder.anfang(); for (const q of k.teile) q.beschriften?.(g, belegt) }  };
+  const malen = t => { const ganz = k.neu; k.neu = false; k.gemalt = true; k.kugel.malen(t); if (ganz && !k.nah?.stumm?.()) { const g = k.g; g.setTransform(k.dpr, 0, 0, k.dpr, 0, 0); g.clearRect(0, 0, k.B, k.H); const belegt = k.schilder.anfang(); for (const q of k.teile) q.beschriften?.(g, belegt) }  };
   const bild = t => { if (k.tot) return; requestAnimationFrame(bild); const dt = Math.min(60, t - letzt), t0 = performance.now(); letzt = t; k.rufe('bild', t, dt); const zeit = !k.still && t - uhrT > k.sparen.takt(); if (!k.neu && !zeit) return; if (zeit) { k.uhr += Math.min(250, t - uhrT) / 1000; uhrT = t }
     malen(t); M.haupt.push(performance.now() - t0); if (M.haupt.length > 600) M.haupt.shift() };
   requestAnimationFrame(bild);
