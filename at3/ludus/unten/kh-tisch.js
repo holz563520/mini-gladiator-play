@@ -5,6 +5,7 @@
 //   Verlassen, Neuladen oder Skip ändert nie etwas am Ergebnis. Die Liegenden sind die echten 1.0-Figuren (liegebild.js, KA.liegebild), davor und danach aus den echten Daten der Person gezeichnet.
 // · Doktor und Valeria aus medicus-leute.png (NF3), dasselbe Bild wie oben, nicht kopiert. leute(false) räumt sie ab; ist Valeria woanders unterwegs, nimmt KH9a nur sie weg (l.weg). Fertige Szene im selben Raum: kein zweites Bild vom Saal.
 // · oeffne(pid) springt aus der Krankenakte (KH4) direkt zum Empfänger. quelle({...}) ersetzt die Daten für Werkzeuge und Tests, film(o) spielt eine Szene ohne Buchung.
+// · KH6c: Ab dem Hinlegen spielt kh-posse.js die Szene (Betäubung, Säge, Tragen, Nähen, Ausgang in wechselnden Nummern, Großaufnahmen, Geräusche); Stellen „KH6c“. Ohne sie (?kh6c=0, Ladefehler) läuft die Szene von hier wie bisher.
 // Kosten: ohne Szene nur Tisch (Bild) und zwei Figuren mit 2 Bildern je Sekunde; alles Vorgezeichnete in L4U.leinwand, beim Verlassen der Etage frei. Nichts im Spielstand.
 // Texte sprache/kh-tisch-en.json. Notausschalter ?kh6a=0, ?kh=0. Werkzeug tools/kh6a-tisch.cjs, Test tests/at3-kh6a.cjs.
 // · The Exchange (TS8, TALENTSCOUT_FAHRPLAN.md), Stellen „TS8“: dritte Art am selben Tisch. Knopf in der Empfängerliste → Empfänger (wer ganz ist) → Stück → Spender → bei einem Arm: welche Waffe die Hand behält →
@@ -59,10 +60,17 @@ function ding(){// Eimer unter der Gebeseite, Werkzeug an der Wand gehört KH1
 
 // ══════ Doktor und Valeria ══════
 var K=null,LAUF=0,DOK=null,VAL=null,MIT=true,PNG=null,uhr=0,SZ=null,F=null,WARTE=false;
+// KH6c: die Posse. PO() = geladen und bereit; POSSE = spielt gerade (dann sind die stehenden Bilder von Doktor und Valeria ausgeblendet)
+var POSSE=null,PODA=false,RUHT=false;
+function posseLaden(){if(/[?&]kh6c=0(?![0-9])/.test(SUCHE)||PODA)return;function da(){if(root.L4KHPOSSE)root.L4KHPOSSE.bereit.then(function(x){PODA=!!x})}if(root.L4KHPOSSE){da();return}var s=D.createElement('script');s.src=BASIS+'kh-posse.js'+(V?'?v='+V:'');s.onload=da;s.onerror=function(){if(root.console)console.warn('KH6c: kh-posse.js')};D.head.appendChild(s)}
+function posseAn(o){POSSE=null;if(!PODA)return;var KV=root.L4KHVALERIA;if(MIT!==false||KV){if(KV&&!RUHT){RUHT=true;KV.pause(true)}MIT=true;leutAn();if(DOK)DOK.ziel=X0+98}      // KH9a ruht: Beide spielen hier mit, auch wenn sie gerade woanders war
+ var P2=root.L4KHPOSSE,v=VAL&&!VAL.l.weg?{x:VAL.x,fy:VAL.fy}:null;
+ if(P2.start({K:K,X0:X0,FY:FY,OBEN:OBEN,AY:AY,F:F,SZ:SZ,valeria:v,haut:(o.don||o.rec).haut,haut2:o.rec.haut,schnitt:schnitt,einmal:einmal,zeile:zeile,sagDok:sagDok,sagVal:sagVal,sagLieg:sagLieg,wort:wortbild,blut:blut,warte:function(a,k){return warteAuf(a,k,.03)}})){POSSE=P2;if(WBL)K.leben(WBL)}}
+function posseAus(){if(POSSE){POSSE.ende();POSSE=null}if(RUHT){RUHT=false;if(root.L4KHVALERIA)root.L4KHVALERIA.pause(false)}}
 var BLATT={fw:48,fh:94,ax:24,ay:86};
 function blatt(){var N=root.L4NPC,p=N&&N.personen?N.personen().filter(function(x){return x.id==='medicus'&&x.bild&&x.bild.img&&x.spec.blatt})[0]:null;if(p)return p.bild.img;
  if(!PNG){PNG=new root.Image();PNG.onload=function(){PNG.da=1;if(K)K.neuZeichnen()};PNG.src=BASIS+'../medicus-leute.png'+(V?'?v='+V:'')}return PNG.da?PNG:null}
-function leutAn(){if(!MIT||DOK)return;function l(id,x,fy,z){var p={x:x,ziel:x,fy:fy,z:z,dir:1,pose:'stehen',ph:0};p.l=K.leben({id:'kh-tisch-'+id,rect:{x:x-24,y:fy-86,w:48,h:92},fps:2,ebene:'sortiert',fy:fy,male:function(g,t){var b=blatt();if(!b)return;var c=p.pose==='gehen'?Math.floor(p.ph)%8:p.pose==='hammer'?18+(uhr*6.4|0)%4:p.pose==='winken'?14+(uhr*7.6|0)%4:p.pose==='schauen'?12+(t|0)%2:8+Math.floor(t*2)%4;
+function leutAn(){if(!MIT||DOK)return;function l(id,x,fy,z){var p={x:x,ziel:x,fy:fy,z:z,dir:1,pose:'stehen',ph:0};p.l=K.leben({id:'kh-tisch-'+id,rect:{x:x-24,y:fy-86,w:48,h:92},fps:2,ebene:'sortiert',fy:fy,male:function(g,t){if(POSSE)return;var b=blatt();if(!b)return;var c=p.pose==='gehen'?Math.floor(p.ph)%8:p.pose==='hammer'?18+(uhr*6.4|0)%4:p.pose==='winken'?14+(uhr*7.6|0)%4:p.pose==='schauen'?12+(t|0)%2:8+Math.floor(t*2)%4;
   g.drawImage(b,c*BLATT.fw,(p.z+(p.dir<0?1:0))*BLATT.fh,BLATT.fw,BLATT.fh,Math.round(p.x)-BLATT.ax,p.fy-BLATT.ay,BLATT.fw,BLATT.fh)}});return p}
  DOK=l('doktor',X0+96,262,0);VAL=l('valeria',X0+208,300,2);VAL.dir=-1}
 function leutWeg(){[DOK,VAL].forEach(function(p){if(p&&K)K.entferne(p.l.id)});DOK=VAL=null}
@@ -85,32 +93,33 @@ function szeneMalen(g,t){if(!SZ)return;var i,p;SZ.flecken.forEach(function(s){R(
  [SZ.don,SZ.rec].forEach(function(a){if(!a||!a.da||!a.schlaf)return;for(i=0;i<3;i++){var u=(t*.5+i/3)%1,x=a.x-38+u*9,y=AY-22-u*16;if(u>.9)continue;R(g,x-1,y-1,6,6,'rgba(20,12,8,.6)');R(g,x,y,4,1,'#e8dcc0');R(g,x+2,y+1,1,1,'#e8dcc0');R(g,x+1,y+2,1,1,'#e8dcc0');R(g,x,y+3,4,1,'#e8dcc0')}});
  if(SZ.ratte)ratte(g,SZ.ratte,t)}
 function ratte(g,r,t){var d=r.d,s=Math.sin(t*30)>0?1:0,x=r.x,y=r.y;R(g,x-6,y,13,1,'rgba(0,0,0,.4)');R(g,x-4*d-(d<0?2:0)-1,y-4,9,5,O);R(g,x-4*d-(d<0?2:0),y-3,7,3,'#7a7068');R(g,x+(d>0?3:-5),y-4,3,3,'#8a8076');R(g,x+(d>0?5:-6),y-3,1,1,'#e2626c');R(g,x+(d>0?4:-4),y-5,1,1,'#c88a90');linie(g,x-4*d,y-2,x-11*d,y-4+s,1,'#b88a80');R(g,x-2,y,1,1+s,'#3a3430');R(g,x+2,y,1,2-s,'#3a3430')}      // rat() aus 1.0
-function szeneNeu(){szeneWeg();SZ={don:null,rec:null,flecken:[],fx:[],faeden:0};SZ.l=K.leben({id:'kh-tisch-szene',rect:{x:40,y:206,w:228,h:104},fps:3,ebene:'sortiert',fy:FY+.3,male:szeneMalen});return SZ}
+function szeneNeu(){szeneWeg();SZ={don:null,rec:null,flecken:[],fx:[],faeden:0};SZ.l=K.leben({id:'kh-tisch-szene',rect:{x:X0-60,y:190,w:300,h:128},fps:3,ebene:'sortiert',fy:FY+.3,male:szeneMalen});return SZ}
 function szeneWeg(){if(!SZ)return;[SZ.don,SZ.rec].forEach(function(a){if(a){blattFrei(a.vor);blattFrei(a.nach);blattFrei(a.mitte)}});if(K){K.entferne('kh-tisch-szene');K.neuZeichnen()}SZ=null}
 function blut(x,y,n,v){for(var i=0;i<n&&SZ.fx.length<60;i++)SZ.fx.push({x:x,y:y+4,z:3,vx:(Math.random()-.5)*v,vy:Math.random()*8,vz:20+Math.random()*v,l:.7+Math.random()*.5,c:BLUT[1+(i%3)]})}
 function teilchen(dt){var a=SZ.fx;for(var i=a.length-1;i>=0;i--){var p=a[i];p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vz-=140*dt;p.z+=p.vz*dt;if(p.z<=0){p.z=0;p.vx=p.vy=p.vz=0;if(!p.b){p.b=1;if(SZ.flecken.length<40&&p.y>OBEN&&p.y<OBEN+27)SZ.flecken.push([p.x,p.y,2,1])}}if(p.l<=0)a.splice(i,1)}}
 
 // ══════ Sprechblase und Knallwort: je eine Leinwand, immer wieder benutzt ══════
-var BL=null,WB=null;
+var BL=null,WB=null,WBL=null;
 // SPR4b: neue Blase (L4BLASE). BL ist dann nur noch der Merker: h = Blase, bis = so lange steht sie, lese = bis dahin gelesen
 var REDE=Q.rede;
 // Während der Operation steht kein Kasten über Tisch, Doktor und Eimer: Der Doktor redet darüber, wer liegt, darunter
 function zone(){return ZONE}
 function quer(){var c=K.kamera();return c.cw>c.ch}      // Handy quer: Platz ist nur neben dem Tisch
-function neuSag(kopf,text,sek,unten){zu(WB);zu(BL);var d=sek||Math.max(2.2,1+String(text).length*.05),h;if(F)ZONE=[{x:X0-6,y:174,w:210,h:138}];h=REDE.sag('kh-tisch',kopf,text,{ms:d*1000,weit:!!F,unten:!!F&&unten,breit:F&&quer()?196:0,meiden:F?zone:null});if(!h)return;BL.h=h;BL.rect.w=1;BL.bis=uhr+Math.max(d,h.dauer/1000);BL.lese=uhr+h.dauer/1000-.3}
+function neuSag(kopf,text,sek,unten){zu(WB);zu(BL);var d=sek||Math.max(2.2,1+String(text).length*.05),h;if(F)ZONE=[POSSE?{x:X0-20,y:164,w:236,h:148}:{x:X0-6,y:174,w:210,h:138}];h=REDE.sag('kh-tisch',kopf,text,{ms:d*1000,weit:!!F,unten:!!F&&unten,breit:F&&quer()?196:0,meiden:F?zone:null});if(!h)return;BL.h=h;BL.rect.w=1;BL.bis=uhr+Math.max(d,h.dauer/1000);BL.lese=uhr+h.dauer/1000-.3}
 var ZONE=[];
 function blaseAn(){if(REDE.an())BL={rect:{x:-99,y:-99,w:0,h:0},bis:0,h:null,lese:0};else{var c=U.leinwand(340,130);BL={c:c,rect:{x:-99,y:-99,w:0,h:0},bis:0};K.leben({id:'kh-tisch-blase',rect:BL.rect,fps:3,ebene:'oben',male:function(g){var r=BL.rect,i,x,y;if(!r.w)return;g.drawImage(c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h);x=Math.max(r.x+9,Math.min(r.x+r.w-9,Math.round(BL.mit.x)));y=r.y+BL.h;for(i=0;i<6;i++){R(g,x-6+i,y-1+i,12-2*i,1,'#3a2616');if(i<5)R(g,x-4+i,y-1+i,8-2*i,1,'#f3e2b8')}}})}
- var d=U.leinwand(300,64);WB={c:d,rect:{x:-99,y:-99,w:0,h:0},bis:0};K.leben({id:'kh-tisch-wort',rect:WB.rect,fps:3,ebene:'oben',male:function(g){var r=WB.rect;if(r.w)g.drawImage(d,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h)}})}
+ var d=U.leinwand(300,64);WB={c:d,rect:{x:-99,y:-99,w:0,h:0},bis:0};WBL=K.leben({id:'kh-tisch-wort',rect:WB.rect,fps:3,ebene:'oben',male:function(g){var r=WB.rect;if(r.w)g.drawImage(d,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h)}})}
 function sag(x,y,text,sek,mit,kopf,unten){if(BL&&!BL.c){if(text)neuSag(kopf,text,sek,unten);return}zu(WB);if(!BL||!text)return;var g=BL.c.getContext('2d'),z=[''],mx=0,i;g.setTransform(1,0,0,1,0,0);g.font='18px '+SCHR;String(text).split(' ').forEach(function(w){var v=z[z.length-1]?z[z.length-1]+' '+w:w;if(g.measureText(v).width>300&&z[z.length-1])z.push(w);else z[z.length-1]=v});z=z.slice(0,4);z.forEach(function(s){mx=Math.max(mx,g.measureText(s).width)});
  var w=Math.ceil(mx/2)+12,h=z.length*11+8,r=BL.rect;g.clearRect(0,0,340,130);R(g,2,0,w*2-4,h*2,'#3a2616');R(g,0,2,w*2,h*2-4,'#3a2616');R(g,4,2,w*2-8,h*2-4,'#f3e2b8');R(g,2,4,w*2-4,h*2-8,'#f3e2b8');
  r.x=Math.round(Math.max(40,Math.min(280-w,x-w/2)));r.y=Math.round(y-h-6);r.w=w;r.h=h+6;
  g.fillStyle='#2a1a10';g.textBaseline='top';g.textAlign='left';z.forEach(function(t,i){g.fillText(t,12,8+i*22)});BL.mit=mit||{x:x};BL.h=h;BL.bis=uhr+(sek||Math.max(2.2,1+String(text).length*.05));K.neuZeichnen()}
-function sagDok(t,s){if(DOK&&t)sag(DOK.x,DOK.fy-68,t,s,DOK,function(){return DOK?{x:DOK.x,y:DOK.fy-REDE.STEHT}:null})}
-function sagVal(t,s){if(VAL&&t&&!VAL.l.weg)sag(VAL.x,VAL.fy-66,t,s,null,function(){return VAL?{x:VAL.x,y:VAL.fy-REDE.STEHT}:null})}
+function sagDok(t,s){if(DOK&&t)sag(DOK.x,DOK.fy-68,t,s,DOK,function(){return POSSE&&POSSE.orte()?POSSE.orte().d:DOK?{x:DOK.x,y:DOK.fy-REDE.STEHT}:null})}
+function sagVal(t,s){if(VAL&&t&&!VAL.l.weg)sag(VAL.x,VAL.fy-66,t,s,null,function(){return POSSE&&POSSE.orte()&&POSSE.orte().v||(VAL?{x:VAL.x,y:VAL.fy-REDE.STEHT}:null)})}
 function sagLieg(a,t,s){if(a&&t)sag(a.x-34,AY-24,t,s,null,function(){return SZ?liegKopf(a):null},true)}
 function liegKopf(a){var b=a.zeigt==='nach'?a.nach||a.vor:a.vor||a.nach,k=b&&b.k||1;return{x:a.x-37*k,y:AY-13*k,rx:8*k,ry:6*k,welt:true}}
-function knall(k,c){if(!WB)return;zu(BL);var g=WB.c.getContext('2d'),t=F&&F.tausch&&TT.wortbild[k]||TX.wortbild[k];g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,64);g.font='44px '+SCHR;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#120b08';[[-4,0],[4,0],[0,-4],[0,4],[4,6]].forEach(function(o){g.fillText(t,150+o[0],32+o[1])});g.fillStyle=c;g.fillText(t,150,32);
- WB.rect.x=X0+98-75;WB.rect.y=148;WB.rect.w=150;WB.rect.h=32;WB.bis=uhr+1.5;K.neuZeichnen()}
+function knall(k,c){wortbild(F&&F.tausch&&TT.wortbild[k]||TX.wortbild[k],c)}
+function wortbild(t,c){if(!WB)return;if(!POSSE)zu(BL);var g=WB.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,64);g.font='44px '+SCHR;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#120b08';[[-4,0],[4,0],[0,-4],[0,4],[4,6]].forEach(function(o){g.fillText(t,150+o[0],32+o[1])});g.fillStyle=c;g.fillText(t,150,32);
+ WB.rect.x=X0+98-75;WB.rect.y=POSSE?168:148;WB.rect.w=150;WB.rect.h=32;WB.bis=uhr+1.5;K.neuZeichnen()}
 function zu(b){if(b&&b.h){b.h.zu();b.h=null}if(b&&b.rect.w){b.rect.x=b.rect.y=-99;b.rect.w=b.rect.h=0;if(K)K.neuZeichnen()}}
 
 // ══════ Der Ablauf ══════ F = {art, w (Wurzel), r (Ergebnis), t, einmal, geher, namen}. Zeiten in Sekunden nach 1.0
@@ -123,16 +132,16 @@ function film(o){if(!K)return;REDE.still();szeneNeu();F={art:o.art,w:o.w,r:o.r,t
  F.namen={E:vorname(o.rec.name),S:o.don?vorname(o.don.name):'',w:TX.wort[o.w],W:TX.wort[o.w].toUpperCase(),p:TX.stueck[o.w]};
  function lieger(p,x){var a={pid:p.pid,x:x,zeigt:'vor',da:false},s=SZ;['vor','nach'].concat(p.mitte?'mitte':[]).forEach(function(k){Promise.resolve(p[k]).then(function(b){if(SZ===s){a[k]=b;if(k==='vor')a.x=Math.max(a.x,x-60+b.ax)}else blattFrei(b)},function(){a.fehlt=1})});return a}
  SZ.rec=lieger(o.rec,RECHTS+4);F.gr=geher(o.rec.pid,X0+300,RECHTS,o.rec.name);if(o.don){SZ.don=lieger(o.don,LINKS+4);F.gd=geher(o.don.pid,X0+350,LINKS,o.don.name)}
- SZ.l.fps=15;var k=karteEl();if(k)k.hidden=true;var c=K.kamera();K.kamera({x:X0+100,y:226,z:Math.max(c.zmin,Math.min(c.zmax,c.cw/244,c.ch/200))});knopfAn();if(DOK)DOK.ziel=X0+98}
+ SZ.l.fps=PODA?20:15;var k=karteEl();if(k)k.hidden=true;var c=K.kamera();K.kamera({x:X0+100,y:226,z:Math.max(c.zmin,Math.min(c.zmax,c.cw/244,c.ch/200))});knopfAn();if(DOK)DOK.ziel=X0+98;posseAn(o)}
 function knopfAn(){knopfWeg();var f=D.querySelector('#ludus4 .l4u .l4u-feld');if(!f)return;stil();var b=D.createElement('button');b.type='button';b.id='ktSkip';b.className='knopf klein';b.textContent=TX.skip;b.onclick=function(e){e.stopPropagation();skip()};f.appendChild(b)}
 function knopfWeg(){var b=D.getElementById('ktSkip');if(b)b.remove()}
 function skip(){if(F)F.skip=true}
-function ende(){var f=F;F=null;knopfWeg();zu(BL);zu(WB);[f.gr,f.gd].forEach(function(x){if(x&&!x.an)K.entferne(x.id)});if(SZ){SZ.saege=SZ.nadel=SZ.glied=SZ.eigen=SZ.ratte=null;SZ.fx=[];SZ.l.fps=3;[SZ.rec,SZ.don].forEach(function(a){if(a){a.da=true;a.zeigt='nach';a.weh=false;a.schlaf=true}});SZ.bis=uhr+45}
+function ende(){var f=F;posseAus();F=null;knopfWeg();zu(BL);zu(WB);[f.gr,f.gd].forEach(function(x){if(x&&!x.an)K.entferne(x.id)});if(SZ){SZ.saege=SZ.nadel=SZ.glied=SZ.eigen=SZ.ratte=null;SZ.fx=[];SZ.l.fps=3;[SZ.rec,SZ.don].forEach(function(a){if(a){a.da=true;a.zeigt='nach';a.weh=false;a.schlaf=true}});SZ.bis=uhr+45}
  if(DOK){DOK.pose='stehen';DOK.ziel=X0+98}K.neuZeichnen();if(f.fertig)f.fertig()}
 function warteAuf(a,k,dt){if(!a||a[k]||a.fehlt||F.warte>12)return false;F.warte+=dt;return true}      // Bild noch im Hintergrundkern: die Uhr der Szene steht so lange
 function filmSchritt(dt){if(F.skip&&!warteAuf(SZ.rec,'nach',dt)&&!warteAuf(SZ.don,'nach',dt)){ende();return}if(F.skip)return;if(F.pause>0){F.pause-=dt;return}if(F.fix)fixSchritt(dt);else naehSchritt(dt)}
 function hin(a){a.da=true;K.neuZeichnen()}
-function naehSchritt(dt){var t=F.t,r=SZ.rec,d=SZ.don,cd=schnitt(d,F.w),cr=schnitt(r,F.w),aus=F.r.ausgang,G;
+function naehSchritt(dt){var t=F.t,r=SZ.rec,d=SZ.don,cd=schnitt(d,F.w),cr=schnitt(r,F.w),aus=F.r.ausgang,G;if(POSSE&&POSSE.schritt(dt))return;
  if(F.tausch&&t>=12.6){if(t<12.6+EIGEN){if(!eigenSchritt(t-12.6,dt,r,cr)&&!(F.pause>0))F.t+=dt;return}t-=EIGEN}      // TS8: Nach dem Tragen kommt erst das eigene Glied ab; danach läuft die Szene weiter wie beim Annähen
  if(t<4.6){if(geht(F.gr,dt)&&!r.da){if(warteAuf(r,'vor',dt))return;hin(r)}if(geht(F.gd,dt)&&!d.da){if(warteAuf(d,'vor',dt))return;hin(d)}einmal('kommt',function(){sagDok(zeile('kommt'))});if(d.da)einmal('sp',function(){sagLieg(d,zeile('spender'),1.8);F.pause=1.8});if(t>4.4&&(!r.da||!d.da))return}
  else if(t<7){if(DOK)DOK.ziel=cd.x-6;einmal('tz',function(){sagDok(zeile('tock'))});if(t>6&&DOK&&!DOK.geht)DOK.pose='hammer';if(t>6.4)einmal('tock',function(){knall('tock','#f4d37a');d.schlaf=r.schlaf=true})}
@@ -158,7 +167,7 @@ function eigenSchritt(u,dt,r,cr){var G=SZ.glied,E,k;if(G){G.x=lerp(G.x,cr.x+15,M
   E=SZ.eigen;if(E){E.t+=dt;k=Math.min(1,E.t/1.15);E.x=lerp(cr.x,EIMER.x,k);E.y=lerp(cr.y,EIMER.y,k*k)-Math.sin(k*3.14)*30;E.w+=dt*8;if(k>=1){SZ.eigen=null;knall('eimer','#f4d37a');blut(EIMER.x,EIMER.y-8,5,22);r.weh=false;r.schlaf=true}}
   if(u>5.3&&!SZ.eigen)einmal('ee',function(){sagDok(zeile('eimer'),1.9)})}
  return false}
-function fixSchritt(dt){var t=F.t,r=SZ.rec,c=schnitt(r,F.w);
+function fixSchritt(dt){var t=F.t,r=SZ.rec,c=schnitt(r,F.w);if(POSSE&&POSSE.schritt(dt))return;
  if(t<2.6){if(geht(F.gr,dt)&&!r.da){if(warteAuf(r,'vor',dt))return;hin(r)}if(t>2.4&&!r.da)return}
  else if(t<4.8){if(DOK)DOK.ziel=c.x-4;einmal('tz',function(){sagDok(zeile('fixTock'))});if(t>3.9&&DOK&&!DOK.geht)DOK.pose='hammer';if(t>4.3)einmal('tock',function(){knall('tock','#f4d37a');r.schlaf=true})}
  else if(t<8){if(DOK&&!DOK.geht)DOK.pose='stehen';SZ.saege={x:c.x+2,y:c.y};einmal('sz',function(){sagDok(zeile('fixSaege'))});F.bl=(F.bl||0)+dt;if(F.bl>.28){F.bl=0;blut(c.x,c.y,4,28)}if(t>6.7)einmal('w',function(){r.schlaf=false;r.weh=true;sagLieg(r,zeile('fixWach'),1.6)});if(t>7.8&&warteAuf(r,'nach',dt))return}
@@ -168,7 +177,7 @@ function fixSchritt(dt){var t=F.t,r=SZ.rec,c=schnitt(r,F.w);
  if(!(F.pause>0))F.t+=dt}
 var ruheZ=9;
 function takt(dt){if(!K)return;uhr+=dt;gang(DOK,dt);gang(VAL,dt);if(BL&&BL.rect.w&&uhr>BL.bis)zu(BL);if(WB&&WB.rect.w&&uhr>WB.bis)zu(WB);
- if(F){filmSchritt(dt);if(SZ)teilchen(dt);return}if(SZ&&SZ.bis&&uhr>SZ.bis&&!W)szeneWeg();
+ if(F){if(POSSE)POSSE.leben(dt);filmSchritt(dt);if(SZ)teilchen(dt);return}if(SZ&&SZ.bis&&uhr>SZ.bis&&!W)szeneWeg();
  ruheZ-=dt;if(ruheZ<0){ruheZ=16+Math.random()*14;if(!W&&!FERN()){if(Math.random()<.65)sagDok(wahl(TX.z.ruhe));else sagVal(wahl(TX.z.valeria));if(!SZ&&DOK)DOK.ziel=X0+60+Math.random()*80}}}
 function FERN(){return K.kamera().z<.5}
 
@@ -217,7 +226,7 @@ function druck(a){var i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=a.slice(i+1),ts=W.
 function los(){if(WARTE||F||!W)return;WARTE=true;var o={art:W.art,rec:W.rec,don:W.art!=='nachnaehen'?W.don:0,w:W.w,wahl:W.w+(W.art==='tausch'&&W.wf?':'+W.wf:'')},n=namen(),l=LAUF,nR=LISTE[o.rec].name,nD=o.don?LISTE[o.don].name:'',s=stueck(),d=o.don&&s.spender.filter(function(x){return x.pid===o.don})[0],unb=!!(d&&!d.wert),ids=[o.rec].concat(o.don||[]);zeig(kopf(TX.laedt));
  Promise.all(ids.map(function(id){return q().person(id)})).then(function(G){if(l!==LAUF)throw new Error('weg');
   return q().mache({art:o.art,pid:o.rec,spender:o.don||undefined,wahl:o.wahl}).then(function(r){WARTE=false;if(l!==LAUF||!K)return;if(!r.ok){W={art:o.art,sort:'wert'};zeig(kopf(grundText(r.grund,o.rec)),[[TX.wahl.zurueck,function(){oeffnen(0,o.art)}]]);return}
-   W=null;var bild=ids.map(function(id,i){return{pid:id,name:i?nD:nR,vor:liegBild(id,G[i],i||!o.don||o.art==='tausch'?o.w:null),nach:q().person(id).then(function(g){return liegBild(id,g)})}});
+   W=null;var bild=ids.map(function(id,i){return{pid:id,name:i?nD:nR,haut:G[i]&&G[i].appearance&&G[i].appearance.skin,vor:liegBild(id,G[i],i||!o.don||o.art==='tausch'?o.w:null),nach:q().person(id).then(function(g){return liegBild(id,g)})}});
    if(o.art==='tausch'){bild[0].mitte=liegBild(o.rec,ohne(G[0],r.vorher&&r.vorher.teile||[]));bild[0].mitte.catch(stumm)}      // TS8: der Empfänger zwischen altem und neuem Glied
    bild.forEach(function(b){b.vor.catch(stumm);b.nach.catch(stumm)});film({art:o.art,w:o.w,r:r,rec:bild[0],don:bild[1],fertig:function(){ergebnis(o,r,n,unb)}})})}).catch(function(e){WARTE=false;fehl(e)})}
 function stumm(){}
@@ -252,10 +261,10 @@ function ergebnis(o,r,n,unb){var T=o.art==='tausch'?Object.assign({},TX.ergebnis
  h+='<p>'+ESC(fuell(o.don?T.bett2:T.bett1,z))+'</p>';W={art:o.art,sort:'wert'};zeig(h,[[T.weiter,function(){oeffnen(0,o.art)}],[T.fertig,function(){W=null;var k=karteEl();if(k)k.hidden=true}]])}
 
 // ══════ Anschluss ══════
-function aufbau(k){LAUF++;K=k;F=null;SZ=null;DOK=VAL=null;BL=WB=null;W=null;WARTE=false;uhr=0;ruheZ=9;
+function aufbau(k){LAUF++;posseAus();posseLaden();K=k;F=null;SZ=null;DOK=VAL=null;BL=WB=null;W=null;WARTE=false;uhr=0;ruheZ=9;
  K.bild({id:'kh-tisch',x:X0-2,y:OBEN-6,w:200,h:FY-OBEN+9,fy:FY,fuss:{x:X0,y:FY-24,w:194,h:24},male:tischMalen});ding();K.ort({id:ORT,name:TX.ort.name,sub:TX.ort.sub,sign:TX.ort.sign,rect:{x:X0-4,y:OBEN-20,w:204,h:FY-OBEN+22},platzhalter:false,tuer:{x:X0+98,y:316},anker:{x:X0+98,y:OBEN-60}});
  leutAn();blaseAn();U.takt(takt);if(ZIEL){var z=ZIEL;ZIEL=0;oeffnen(z.pid,z.art)}}
-function ab(){LAUF++;NR++;K=null;F=null;SZ=null;DOK=VAL=null;BL=WB=null;W=null;WARTE=false;LISTE=null}
+function ab(){LAUF++;NR++;posseAus();K=null;F=null;SZ=null;DOK=VAL=null;BL=WB=null;W=null;WARTE=false;LISTE=null}
 var ZIEL=0;
 root.addEventListener('kh:etage',function(e){if(e.detail&&e.detail.id!=='hall')ab()});
 root.addEventListener('ludus4u:zu',function(){ab()});
@@ -265,6 +274,7 @@ function oeffne(pid,art){if(!TX)return false;if(K){oeffnen(pid,art);return true}
 function wartende(){var P=per(),n=0;for(var id in P)if(P[id]&&P[id].bett&&P[id].bett.grund==='limb')n++;return n}
 root.L4KHTISCH={oeffne:oeffne,ELTERN:ELTERN,CUT:CUT,fehlend:fehlend,schiefe:schiefe,wartende:wartende,quelle:function(o){QU=o||null},film:function(o){film(o)},liegBild:liegBild,skip:skip,leute:function(an){MIT=!!an;if(K){if(an)leutAn();else leutWeg()}},
  stand:function(){return{an:!!K,film:F?{t:F.t,art:F.art}:null,szene:SZ?{don:SZ.don&&{da:SZ.don.da,zeigt:SZ.don.zeigt,nach:!!SZ.don.nach},rec:SZ.rec&&{da:SZ.rec.da,zeigt:SZ.rec.zeigt,nach:!!SZ.rec.nach}}:null,fenster:W?{art:W.art,rec:W.rec,w:W.w,don:W.don,wf:W.wf||null}:null,tausch:TAN,wartet:WARTE}},
- _vor:function(t){if(!F)return;for(var i=0;i<4000&&F&&F.t<t;i++){var a=F.t;uhr+=.02;gang(DOK,.02);gang(VAL,.02);filmSchritt(.02);if(SZ)teilchen(.02);if(BL.rect.w&&uhr>BL.bis)zu(BL);if(WB.rect.w&&uhr>WB.bis)zu(WB);if(F&&F.t===a&&F.warte&&!(F.pause>-.05))break}},      // Werkzeuge: Szene bis t vorspulen
+ _lauf:function(sek){for(var i=0;i<sek*50&&F;i++)takt(.02)},      // KH6c: Werkzeuge, echte Sekunden samt Lesepausen
+ _vor:function(t){if(!F)return;for(var i=0;i<4000&&F&&F.t<t;i++){var a=F.t;uhr+=.02;gang(DOK,.02);gang(VAL,.02);if(POSSE)POSSE.leben(.02);filmSchritt(.02);if(SZ)teilchen(.02);if(BL.rect.w&&uhr>BL.bis)zu(BL);if(WB.rect.w&&uhr>WB.bis)zu(WB);if(F&&F.t===a&&F.warte&&!(F.pause>-.05))break}},      // Werkzeuge: Szene bis t vorspulen
  bereit:root.fetch(BASIS+'../../sprache/kh-tisch-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error('kh-tisch-en.json '+r.status);return r.json()}).then(function(t){TX=t;return Q.bereit}).then(function(){var x=Q.texte();if(!x)return;x['zahl.titel'].hall=TX.zahl;Q.zahl('hall',wartende);Q.anmelden('hall',aufbau)}).catch(function(e){if(root.console)console.warn('KH6a:',e)})};
 })(typeof self!=='undefined'?self:this);
