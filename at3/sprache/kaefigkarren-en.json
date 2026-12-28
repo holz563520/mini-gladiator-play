@@ -1,0 +1,13 @@
+{
+ "leer": ["Empty. The straw is still warm.", "Room for one bear. Or two opinions with teeth.", "Rental cart. The deposit was a finger.", "It used to give rides. Children still ask. Once.", "Nobody inside. Count again anyway."],
+ "laedt": ["Mind the step, {name}. Mind the ox. Mind everyone.", "{name} goes first. Nobody argued.", "Loading {name}. Please keep your sleeves."],
+ "raus": ["{name} is off to work. Do not wave. It counts as food.", "Next stop: other people’s problems.", "No driver. The ox knows the way. {name} knows the ox."],
+ "rein": ["{name} is back. So is most of the cart.", "Home. {name} brought nothing for you.", "{name} had a lovely time. Ask the other one. You can’t."],
+ "raus2": ["{name} and {name2} share a cart. It has gone well for nine streets.", "{name} wanted the window. {name2} ate the window."],
+ "rein2": ["{name} and {name2} are home, and no longer speaking."],
+ "ochse": ["{ochse}. Pulls bears for hay. Has never asked what is behind him.", "{ochse} has the only job here with a way out. He keeps coming back.", "{ochse} does not look round. It is why he is old."],
+ "tot": "{name} came home under the cloth.",
+ "tot2": "{name} and {name2} came home under the cloth.",
+ "ochse_tot": "{ochse} brought them home slowly.",
+ "rabies": "Punctual"
+}

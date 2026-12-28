@@ -154,7 +154,7 @@ function zunge(g){for(var y=0;y<27;y++){var b=y<16?27:Math.round(27*Math.sqrt(1-
 var PROBE=null,TIERE=0,FRAGT=false;
 function zaehle(){var S=root.AT3SPIEL,z=S&&S.glad,k=S&&S.kern&&S.kern(),zw=z&&Array.isArray(z.zw)?z.zw.filter(function(e){return Array.isArray(e)&&typeof e[0]==='string'&&e[0]}).length:0,wf=z&&z.wf&&z.wf.tiere|0;
  if(!wf||!k||!k.glaDaten){TIERE=zw;return}if(FRAGT)return;FRAGT=true;k.glaDaten({wf:1}).then(function(d){FRAGT=false;var L=d&&(d.wf&&d.wf.tiere||d.tiere)||[];TIERE=zw+L.filter(function(t){return t&&typeof t.id==='string'&&!t.wo}).length},function(){FRAGT=false})}
-function tiere(){return PROBE==null?TIERE:PROBE}
+function tiere(){return PROBE==null?Math.max(0,TIERE-(root.L4KAEFIGKARREN?root.L4KAEFIGKARREN.unterwegs():0)):PROBE}      // TK11: Wer im Käfigkarren unterwegs ist, ist nicht im Haus
 var NAHUHR=0;function zaehlTakt(){var r=MASSE,k=L4.kamera();if((!L4.laeuft||L4.laeuft())&&k.cw&&k.z>=G.NAH&&r.x<k.x+k.cw/k.z/2&&r.x+r.w>k.x-k.cw/k.z/2&&r.y<k.y+k.ch/k.z/2&&r.y+r.h>k.y-k.ch/k.z/2||!NAHUHR++)zaehle();root.setTimeout(zaehlTakt,6000)}
 
 // ══════ Ablauf der Bewegungen ══════ nur aus der Uhr gerechnet, keine zwei gleich lang
