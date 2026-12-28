@@ -125,6 +125,9 @@ function themen(z){var K=z.ko,t=heute(z),W=[],da={},zuletzt={},i,s;
  LISTE.forEach(function(e,nr){var L=ruf(z,e.id,'themen',[],{pruef:gutThemen});if(L===NIX)return;da[e.id]={};
   L.forEach(function(x){var titel=x.titel||e.id.toLowerCase()+'.'+x.id,Z;
    if(x.art==='wahl'){var k=e.id+':'+x.id;da[e.id][k]=1;W.push({id:k,phase:e.id,figur:e.figur,thema:x.id,art:'wahl',ziel:'',titel:titel,tag:t,rang:x.rang,nr:nr});return}
+   // KO10b: Bericht ohne Ziel. Liegt vor allen anderen und räumt bei vollem Stapel selbst das Feld, so verdrängt er nie einen Zwischenstand mit Ziel oder einen Schlussvortrag
+   if(x.art==='stand'&&!x.ziel){var id=e.id+':bericht:'+x.id,B=[],R=[];K.stapel.forEach(function(s){if(s.id!==id)(s.art==='stand'&&!s.ziel?B:R).push(s)});B.push({id:id,phase:e.id,figur:e.figur,thema:x.id,art:'stand',ziel:'',titel:titel,tag:t,rang:x.rang});
+    while(B.length&&B.length+R.filter(function(s){return s.art!=='wahl'}).length>MAX_STAPEL-1)ablegen(z,B.shift(),'ungehoert');K.stapel=B.concat(R);K.n++;return}
    Z=finde(K.ziele,x.ziel);if(!Z||Z.phase!==e.id||x.art!=='stand')return;      // den Schlussvortrag legt beende auf, ein zweiter kommt nie
    stapeln(z,{id:e.id+':stand:'+Z.id,phase:e.id,figur:e.figur,thema:x.id,art:'stand',ziel:Z.id,titel:titel,tag:t,rang:x.rang})})});
  // Die wartende Wahl: nicht mehr genannt = hinfällig, eine Zeile im Archiv. Schweigt oder fehlt ihre Phase, macht sie den Platz frei und meldet sich später selbst wieder
