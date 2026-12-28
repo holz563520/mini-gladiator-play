@@ -133,8 +133,8 @@ const T=N.TYPES=[
  intro:[['L','MUUUH!'],['P','War das eine Drohung oder hast du Hunger?'],['L','Beides! Auf sie! Spießt sie auf!']],
  cry:['MUUUUH!','Auf die Hörner mit euch!'],hurt:['Mein Horn! Ihr habt mein Horn angeknackst!','Ich seh rot! Ich seh nur noch rot!'],
  down:[['L','Muh …'],['P','Zieht ihm die Hörner ab. Daraus wird ein schöner Kleiderhaken.']],
- fig:(a,P)=>{const {rect,head:h}=P,c1='#e6dcc0',c2='#b8a888',c3='#f4ecd8';rect(h.x-8,h.y-8,17,3,'#4a4e50');rect(h.x-8,h.y-8,17,1,'#8a9094');
-  for(const sd of [-1,1]){const bx=sd<0?h.x-7:h.x+7;rect(bx-1,h.y-10,3,3,c2);rect(bx+sd*2-1,h.y-13,3,3,c1);rect(bx+sd*3-1,h.y-16,3,3,c1);rect(bx+sd*3-1,h.y-19,2,3,c2);rect(bx+sd*2-1,h.y-21,2,2,c3);}},
+ fig:(a,P)=>{const {rect,head:h}=P,c1='#e6dcc0',c2='#b8a888',c3='#f4ecd8';const reif=rect=>{rect(h.x-8,h.y-8,17,3,'#4a4e50');rect(h.x-8,h.y-8,17,1,'#8a9094');};P.rund?P.rund(null,reif):reif(rect);/* KR5 */
+  for(const sd of [-1,1]){const bx=(sd<0?h.x-7:h.x+7)-(P.rund?sd:0)/* KR5 */;rect(bx-1,h.y-10,3,3,c2);rect(bx+sd*2-1,h.y-13,3,3,c1);rect(bx+sd*3-1,h.y-16,3,3,c1);rect(bx+sd*3-1,h.y-19,2,3,c2);rect(bx+sd*2-1,h.y-21,2,2,c3);}},
  face:(q)=>{for(const sd of [-1,1])for(let i=0;i<34;i++){const k=i/33,x=sd*(24+k*40),y=-50+k*6-k*k*14,w=9-k*7;q(x-w/2,y-w/2,w,w,k>.86?'#f4ecd8':i%5===0?'#b8a888':'#e6dcc0');q(x-w/2,y+w/2-1,w,1,'#8a7a5a');}
   q(-28,-58,56,7,'#3e4244');q(-28,-58,56,2,'#8a9094');for(const x of [-20,-8,6,18])q(x,-55,2,2,'#c8ccd0');}},
 // 9 ------------------------------------------------------------------------------------------------
@@ -325,7 +325,7 @@ const META={
 for(const t of T){const m=META[t.id];if(m){t.tier=m[0];t.weapon=m[1];t.relic={id:t.id,...m[2]};}}
 // Masken der alten Berüchtigten zeichnet jetzt relic-masks.js (wie bei den Trägern): Schnabel mit Hut, Eisenmaske mit Riemen
 {const RR=()=>window.MGRelics,sch=T.find(t=>t.id==='schnabel'),eis=T.find(t=>t.id==='eisenmaske');
- if(sch){sch.fig=(a,P,t)=>{const {rect,head:h}=P,x=Math.round(h.x),y=Math.round(h.y);rect(x-10,y-10,22,3,'#181616');rect(x-5,y-16,13,7,'#201e1e');rect(x-5,y-11,13,1,'#5a3a2a');RR()?.fig(sch.relic,P,t,{big:true,g:a.g});};
+ if(sch){sch.fig=(a,P,t)=>{const {rect,head:h}=P,x=Math.round(h.x),y=Math.round(h.y),hut=rect=>{rect(x-10,y-10,22,3,'#181616');rect(x-5,y-16,13,7,'#201e1e');rect(x-5,y-11,13,1,'#5a3a2a');};P.rund?P.rund({n:'hut',z:{'-16':1,'-8':1}},hut):hut(rect);/* KR5 */RR()?.fig(sch.relic,P,t,{big:true,g:a.g});};
   sch.face=(q,t,c,fm,g,o)=>{RR()?.face(sch.relic,q,t,{...(o||{}),big:true,g});q(-46,-62,92,5,'#181616');q(-46,-62,92,1,'#3a3636');q(-24,-82,48,21,'#201e1e');q(-24,-65,48,3,'#5a3a2a');};}
  if(eis){eis.fig=(a,P,t)=>{RR()?.fig(eis.relic,P,t,{big:true,g:a.g});};eis.face=(q,t,c,fm,g,o)=>{RR()?.face(eis.relic,q,t,{...(o||{}),big:true,g});};}}
 // weitere Anführer (bosses-1…5.js): Zeichnungen fallen auf die Trophäe in groß zurück, dazu eigene Kennzeichen (extra/extraFace)
@@ -362,7 +362,9 @@ N.typeOf=g=>g&&g.notorious?N.byId[g.notorious]||null:null;
 // Großaufnahmen: Kennzeichen über das Gesicht legen (face-shots.js ruft M.faceOverlays[g.id] auf)
 N.registerFace=function(g){const ty=N.typeOf(g);if(!ty?.face)return;const map=M.faceOverlays??={};map[g.id]=(c,fm,t,o)=>{try{ty.face(Q(c,fm),t,c,fm,g,o);}catch(e){}};};
 N.unregister=g=>{if(g&&M.faceOverlays)delete M.faceOverlays[g.id];};
+/* KR5 (KOEPFE_FAHRPLAN.md): Kennzeichen am runden Kopf (arena.js krSchmuck): null = endet am Kopfrand, {n, z} = Schleier und Bärenkopf werden selbst abgerundet und umrandet */
+const RUND={verbrannt:null,halbe:null,nasenlos:null,bemalt:null,grinse:null,rotbart:null,bleich:null,vogelscheuche:null,witwe:{n:'schleier',z:{'-12':2,'-11':1,'-10':3,'-9':1}},baer:{n:'baer',z:{'-15':1,'-14':2,'-13':1}}};
 // Kampfbild: Haken in arena.js (drawGladiator), Figurenkoordinaten
 const prevDecor=M.figureDecor;
-M.figureDecor=function(a,P){prevDecor?.(a,P);const ty=N.typeOf(a?.g);if(!ty?.fig||(P.layer==='back'&&!ty.back)||(P.layer==='far'?!ty.far:ty.far&&P.farDone))return;/* ARM1: ty.far = hängt an der hinteren Hand, gleich nach dem hinteren Arm */if(a.g.body?.head?.missing&&P.layer==='front')return;try{ty.fig(a,P,P.time||0);}catch(e){}};
+M.figureDecor=function(a,P){prevDecor?.(a,P);const ty=N.typeOf(a?.g);if(!ty?.fig||(P.layer==='back'&&!ty.back)||(P.layer==='far'?!ty.far:ty.far&&P.farDone))return;/* ARM1: ty.far = hängt an der hinteren Hand, gleich nach dem hinteren Arm */if(a.g.body?.head?.missing&&P.layer==='front')return;try{if(P.rund&&ty.id in RUND)P.rund(RUND[ty.id],rect=>ty.fig(a,{...P,rect},P.time||0));else ty.fig(a,P,P.time||0);}catch(e){}};
 })();

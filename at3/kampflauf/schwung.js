@@ -107,18 +107,25 @@ function rock(a,rect,x0,tuch,A,ctx,lod){if(ctx&&A&&gewandAn())return rockNeu(a,c
   for(j=0;j<R;j++){z=j/R;x=Math.round(x0+n*4+s*hoch*lang*z*(.7+.3*z));var y=-28+Math.round(ganz*z),hh=Math.round(ganz*(j+1)/R)-Math.round(ganz*z);if(!gang)rect(x-1,y,3,hh+(j<R-1?1:0),'#51463a');else if(j<R-1)rect(x,y+(j?0:1),1,hh+(j<R-2?1:0),tuch)}}
  return true}
 // Haare: Strähnen hinter Kopf und Hals, oben fest. S.los (gelesen als AT3LAUF.los) = arena.js lässt die starren Strähnen solange weg
-function straehne(rect,T,x,y,lang,breit,farbe,mal,zopf,spitze){for(var j=0;j<lang;j+=2){var u=(j+1)/lang,s=Math.pow(u,1.4),X=x+T.hx*mal*s*Math.min(1,lang/14),Y=y+j*(1-.028*Math.abs(T.hx*mal)*u)+T.hy*s,b=zopf?breit:Math.max(2,breit*(1-.35*u*u));rect(X-b/2,Y,b,3,farbe);if(zopf&&j%4===2)rect(X-b/2,Y,b,1,zopf);if(spitze&&j+2>=lang)rect(X-b/2,Y+2,b,1,spitze)}}
+function straehne(rect,T,x,y,lang,breit,farbe,mal,zopf,spitze){if(rundL){rundL.push([x,y,lang,breit,farbe,mal,zopf,spitze]);return}for(var j=0;j<lang;j+=2){var u=(j+1)/lang,s=Math.pow(u,1.4),X=x+T.hx*mal*s*Math.min(1,lang/14),Y=y+j*(1-.028*Math.abs(T.hx*mal)*u)+T.hy*s,b=zopf?breit:Math.max(2,breit*(1-.35*u*u));rect(X-b/2,Y,b,3,farbe);if(zopf&&j%4===2)rect(X-b/2,Y,b,1,zopf);if(spitze&&j+2>=lang)rect(X-b/2,Y+2,b,1,spitze)}}
+// KR5 (KOEPFE_FAHRPLAN.md, nur mit ?kr=1): am runden Kopf bekommen die Strähnen denselben dunklen Umriss wie das ruhende Haar und laufen spitz aus. Erst alle Umrisse, dann alle Haare, so bleibt es ein Schopf.
+// innen: so viele Punkte liegt der Ansatz noch auf dem Kopf, dort ohne Umriss
+var rundL=null;
+function rundHaar(rect,T,innen,f){rundL=[];try{f()}finally{var L=rundL;rundL=null}for(var gang=0;gang<2;gang++)L.forEach(function(q){var x=q[0],y=q[1],lang=q[2],breit=q[3],mal=q[5],zopf=q[6];
+ for(var j=0;j<lang;j+=2){var u=(j+1)/lang,s=Math.pow(u,1.4),X=x+T.hx*mal*s*Math.min(1,lang/14),Y=Math.round(y+j*(1-.028*Math.abs(T.hx*mal)*u)+T.hy*s),ende=j+2>=lang,b=Math.round(zopf?breit:Math.max(2,breit*(1-.35*u*u))-(ende&&breit>3?1:0)),l=Math.round(X-b/2);
+  if(!gang){if(j>=innen)rect(l-1,Y,b+2,ende?4:3,'#33372b')}else{rect(l,Y,b,3,q[4]);if(zopf&&j%4===2)rect(l,Y,b,1,zopf);if(q[7]&&ende)rect(l,Y+2,b,1,q[7])}}})}
 function dunkel(c){return'#'+[1,3,5].map(function(i){return Math.round((parseInt(String(c).slice(i,i+2),16)||0)*.76).toString(16).padStart(2,'0')}).join('')}
 // Von hinten liegen die Haare über Hals und Rücken: erst nach dem Kopf malen (K.haarNach), von vorn dahinter
 var spaeter=null;
 function haarNach(rect,h){var f=spaeter;K.los=0;spaeter=null;if(f)f(rect,h)}
-function haar(a,rect,h,back,fehlt){K.los=0;spaeter=null;var ap=a.g.appearance,st=ap&&ap.style;if(fehlt||st!==2&&st!==3&&st!==8&&st!==11)return false;var T=stoff(a);if(!T)return false;K.los=1;var c=ap.hair,d=dunkel(c),i;
- if(back){var m=Math.abs(Math.cos(a.a||0)),hr=G.MG?.helmRundAn?.(a.g)/* KR3a: der runde Nackenschutz liegt über dem Haar, es hängt darunter hervor */;spaeter=function(rect,h){if(hr&&st===2)return;if(st===3)for(i=0;i<5;i++)straehne(rect,T,h.x-6+i*3.4,h.y+(hr?9:5),(hr?10:14)-(i&1)*2,4,i&1?d:c,m);else if(st===8)straehne(rect,T,h.x+.5,h.y+(hr?9:8),hr?12:13,3,c,m,0,d);else if(hr&&st===11){straehne(rect,T,h.x-4.5,h.y+9,13,3,c,m,d,'#6b4a2a');straehne(rect,T,h.x+5.5,h.y+9,13,3,c,m,d,'#6b4a2a')}else if(st===11){straehne(rect,T,h.x-4.5,h.y+7,15,3,c,m,d,'#6b4a2a');straehne(rect,T,h.x+5.5,h.y+7,15,3,c,m,d,'#6b4a2a')}else for(i=0;i<4;i++)straehne(rect,T,h.x-6+i*4,h.y+5,7,4,c,m);};return true}
- if(st===3){straehne(rect,T,h.x+6,h.y+2,18,5,d,.8);straehne(rect,T,h.x-3,h.y+3,19,5,d,1);straehne(rect,T,h.x-6.5,h.y-4,26,5,c,1)}
+function haar(a,rect,h,back,fehlt){K.los=0;spaeter=null;var ap=a.g.appearance,st=ap&&ap.style;if(fehlt||st!==2&&st!==3&&st!==8&&st!==11)return false;var T=stoff(a);if(!T)return false;K.los=1;var c=ap.hair,d=dunkel(c),i,rund=G.MG.koepfeRund===true&&!a.charred&&!a.g.faceFlayed;/* KR5 */
+ if(back){var m=Math.abs(Math.cos(a.a||0)),hr=G.MG?.helmRundAn?.(a.g)/* KR3a: der runde Nackenschutz liegt über dem Haar, es hängt darunter hervor */;spaeter=function(rect,h){if(rund)rundHaar(rect,T,hr?0:st===8?2:4,function(){hinten(rect,h)});else hinten(rect,h)};return true}
+ function hinten(rect,h){if(hr&&st===2)return;if(st===3)for(i=0;i<5;i++)straehne(rect,T,h.x-6+i*3.4,h.y+(hr?9:5),(hr?10:14)-(i&1)*2,4,i&1?d:c,m);else if(st===8)straehne(rect,T,h.x+.5,h.y+(hr?9:8),hr?12:13,3,c,m,0,d);else if(hr&&st===11){straehne(rect,T,h.x-4.5,h.y+9,13,3,c,m,d,'#6b4a2a');straehne(rect,T,h.x+5.5,h.y+9,13,3,c,m,d,'#6b4a2a')}else if(st===11){straehne(rect,T,h.x-4.5,h.y+7,15,3,c,m,d,'#6b4a2a');straehne(rect,T,h.x+5.5,h.y+7,15,3,c,m,d,'#6b4a2a')}else for(i=0;i<4;i++)straehne(rect,T,h.x-6+i*4,h.y+5,7,4,c,m);}
+ if(rund)rundHaar(rect,T,0,vorn);else vorn();return true;
+ function vorn(){if(st===3){straehne(rect,T,h.x+6,h.y+2,18,5,d,.8);straehne(rect,T,h.x-3,h.y+3,19,5,d,1);straehne(rect,T,h.x-6.5,h.y-4,26,5,c,1)}
  else if(st===2){straehne(rect,T,h.x+6.5,h.y,8,3,d,.8);straehne(rect,T,h.x-6.5,h.y+1,11,5,c,1)}
  else if(st===8)straehne(rect,T,h.x+8.5+(-15.5)*Math.min(1,T.o*1.5),h.y-4,15,3.4,c,1.25,0,d);
- else{straehne(rect,T,h.x+7,h.y+1,15,3,c,.8,d,'#6b4a2a');straehne(rect,T,h.x-7.5,h.y+1,15,3,c,1,d,'#6b4a2a')}
- return true}
+ else{straehne(rect,T,h.x+7,h.y+1,15,3,c,.8,d,'#6b4a2a');straehne(rect,T,h.x-7.5,h.y+1,15,3,c,1,d,'#6b4a2a')}}}
 // Der Gürtel (guertel-art.js) hat sein eigenes Pendel, er bekommt nur den Takt der neuen Beine
 function takt(a,alt){var T=stoff(a);return T?alt+abstand(T.p,alt/P2)*P2*T.o:alt}
 

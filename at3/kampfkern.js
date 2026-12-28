@@ -759,7 +759,8 @@ KK.schrumpfkopf=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performan
  function rs(x,y,s){var n=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177))|0;n=Math.imul(n^n>>>13,1103515245);return((n^n>>>16)>>>0)/4294967296}
  // Der echte Kopf aus 1.0, ein Punkt = ein Punkt, ohne Helm (das Gesicht ist die Ware) und ohne Schatten am Boden
  function roh(g){var c=new G.OffscreenCanvas(W,H),k=c.getContext('2d',{willReadFrequently:true}),e=g.height/180*1.14*.6,q=JSON.parse(JSON.stringify(g)),leer=function(){return{weapon:null,secondary:null,shield:null,armor:{}}};q.enemyGear=leer();q.equipment=leer();
-  k.translate(AX,AY);k.scale(1/e,1/e);k.ellipse=function(){};M.renderForgeEffects(k,[{x:0,y:0,z:0,angle:0,part:'head',seed:0,g:q,kopfAlt:true/* KR2: eckige Vorlage, bis KR5 */}],[]);return k.getImageData(0,0,W,H).data}
+  k.translate(AX,AY);k.scale(1/e,1/e);k.ellipse=function(){};M.renderForgeEffects(k,[{x:0,y:0,z:0,angle:0,part:'head',seed:0,g:q,trocken:true/* KR5 */}],[]);return k.getImageData(0,0,W,H).data}
+ var RUND=M.koepfeRund===true;
  // Vorlage von vorn in s Bildpunkten je Punkt: Farbe und Art (1 Haut, 2 Haar, 3 genäht oder gemalt) je Bildpunkt, u, v = Lage im 1.0-Kopf
  function vorlage(e,s){var g=e.g,ap=g.appearance,S=saat(e.id+'|'+g.name),D=roh(g),haar=rgb(ap.hair),haut=rgb(ap.skin),schatt=rgb(ap.shade),hd=mi(haar,[18,15,18],.45),hl=mi(haar,[201,163,116],.3),F=M.faceTraits(g),fr=!!e.frisch,x,y,i,j,
    art=new Uint8Array(W*H),far=[],TW=W*s,TH=H*s,C=new Float32Array(TW*TH*3),A=new Uint8Array(TW*TH),eig=function(n){return rs(n,11,S)};
@@ -797,6 +798,7 @@ KK.schrumpfkopf=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performan
   function setz(X,Y,c,li){X|=0;Y|=0;if(X<0||Y<0||X>=cw||Y>=ch)return;var o=(Y*cw+X)*4;B[o]=c[0]*li;B[o+1]=c[1]*li;B[o+2]=c[2]*li;B[o+3]=255}
   function enge(v){return fr?1:v<-3?.97:.97-.2*Math.pow(Math.min(1,(v+3)/14),1.3)}      // Kiefer schmaler als die Stirn
   function quelle(v){return fr||v<-4?v:-4+(v+4)*1.14}      // Gesicht kürzer
+  function weite(v){return !RUND?R:v<-8?4.3:v<-7?6.1:v<-6?6.9:R}      // KR5: oben rund wie der Kopf im Kampf, nur mit ?kr=1
   var tief=fr?11:9.2,lang=[],st=V.ap.style;
   // Strähnen: an jeder Seite, an der er Haar hatte, hängt es weiter herunter, als das Gesicht reicht
   for(i=-9;i<=10;i++){var u=-1e9;for(Y=H-1;Y>=0;Y--)if(V.art[Y*W+Math.max(0,Math.min(W-1,i+AX))]===2){u=Y-AY;break}if(u>-1e9&&u>-6)lang.push([i,u])}
@@ -806,7 +808,7 @@ KK.schrumpfkopf=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performan
   else if(st===0)for(i=0;i<4;i++){straehne(i<2?-7.4+i:6.4+(i-2),2,4+V.eig(40+i)*4,V.haar,i)}
   // Kopf
   for(Y=0;Y<ch;Y++){var v=(Y+.5)/s-KY,qv=quelle(v),e=enge(v);for(X=0;X<cw;X++){var d=((X+.5)/s-KX-.5)/e,u0=d+.5,TY=Math.floor((qv+AY)*s),T0=Math.floor((u0+AX)*s);if(TY<0||TY>=V.TH||T0<0||T0>=V.TW)continue;
-    var a0=V.A[TY*V.TW+T0],kern=Math.abs(d)<R&&qv>=-9&&qv<11;if(!a0&&!(kern&&qv<10&&Math.abs(d)<R-.6-Math.max(0,qv-6)*.5))continue;var c=null,li=1.1-.3*(d+R)/(2*R)-(qv>4?(qv-4)*.012:0);
+    var a0=V.A[TY*V.TW+T0],kern=Math.abs(d)<weite(qv)&&qv>=-9&&qv<11;if(!a0&&!(kern&&qv<10&&Math.abs(d)<R-.6-Math.max(0,qv-6)*.5))continue;var c=null,li=1.1-.3*(d+R)/(2*R)-(qv>4?(qv-4)*.012:0);
     if(kern&&th){var ph=Math.asin(Math.max(-1,Math.min(1,d/R)))-th,o;if(Math.abs(ph)<1.5){o=TY*V.TW+Math.floor((R*Math.sin(ph)+.5+AX)*s);if(V.A[o])c=[V.C[o*3],V.C[o*3+1],V.C[o*3+2]];li*=.86+.14*Math.cos(ph)}
      if(!c){var ohr=Math.abs(Math.abs(ph)-1.72)<.17&&qv>1&&qv<6.5;c=ohr?mal(V.leder(V.schatt),.95):(V.kahl&&!(st===10&&qv>-2)||qv>(st===1?1:7)-(rs(X,9,V.S)*2))?mal(V.leder(V.haut),.86+.1*rs(X,Y,V.S)):mal(rs(X>>1,0,V.S)>.7?V.hd:V.haar,.86+.16*rs(X,Y>>2,V.S))}}
     else if(a0){o=TY*V.TW+T0;c=[V.C[o*3],V.C[o*3+1],V.C[o*3+2]]}else c=mal(V.leder(V.schatt),.9);

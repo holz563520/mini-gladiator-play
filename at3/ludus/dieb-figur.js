@@ -72,6 +72,7 @@ function eine(M,e,verf,K){
  for(bk in b)if(b[bk]){b[bk].fracture=false}
  var weg=function(k){return!!(b[k]&&b[k].missing)},ohneR=weg('rs')||weg('rua')||weg('rfa')||weg('rh'),ohneL=weg('ls')||weg('lua')||weg('lfa')||weg('lh'),hand=!ohneR?'r':!ohneL?'l':'m';
  var ruest=verf&&g.enemyGear&&g.enemyGear.armor||{};g.equipment={weapon:null,secondary:null,shield:null,armor:{}};g.enemyGear={weapon:null,secondary:null,shield:null,armor:ruest};
+ var RUND=M.koepfeRund===true;
  var mantel=/^#[0-9a-f]{6}$/i.test(e.mantel||'')?e.mantel:'#6b4a7a';
  if(!verf)g.appearance=Object.assign({},g.appearance,{cloth:['#6e5a3c','#3f6d6a','#5d5240','#75644a','#26364f','#b59a6c'][kl]});
  var ap=g.appearance,haut=ap.skin||'#b89066',dunkel=ap.shade||'#7a5a3a';
@@ -107,8 +108,10 @@ function eine(M,e,verf,K){
    poly([[c.x-13,c.y-3],[c.x-6,c.y-9],[c.x+7,c.y-9],[c.x+12,c.y-4],[c.x+9,c.y+1],[c.x+3,c.y+2],[c.x-3,c.y+8],[-10,-24],[-14-(F.weh||0)*9,-13-(F.weh||0)*8],[-16-(F.weh||0)*8,-20-(F.weh||0)*7]],mantel);R(c.x-9,c.y-3,2.2,14,hell(mantel,.25));R(c.x+3,c.y-5,5,5,O);R(c.x+3.9,c.y-4.2,3.2,3.2,'#e0b84a')}}
  // Sack über Kopf und Rumpf, zwei Löcher; die Schrift steht immer lesbar
  function sack(){var c=I.chest,h=I.head,k=F&&F.k||[0,0,0],hx=h.x+k[1]+k[0]*-8,hy=h.y+k[2],B=sackB,s=F.rennt?-2:0;
-  poly([[hx-10,hy+9],[hx-11,hy-7],[hx-14,hy-13],[hx-8,hy-11.5],[hx,hy-12.5],[hx+8,hy-11.5],[hx+13,hy-14],[hx+11,hy-7],[hx+11,hy+9],[c.x+B,c.y],[c.x*.6+B+.5,c.y+14],[B-1+s*.3,-20],[-B+1+s,-20],[c.x*.6-B-.5,c.y+14],[c.x-B,c.y]],'#b2965c');
-  R(hx-8.5,hy-8,2.2,15,'#cdb27a');R(c.x-B+1.5,c.y+3,2.2,22,'#cdb27a');for(var i=0;i<20;i++){var v=(i*13%20)/20,u=(i*7%20)/20*2-1;R(c.x*(1-v)+u*(B-3),c.y+1+v*(-24-c.y),1.7,1.7,i%3?'#9c8049':'#cbb078')}for(i=-B+1;i<B-1;i+=3.4)R(i+s*.5,-21,1.7,2+(i*7&3),'#8f7543');strich(hx-9,hy+9.6,hx+10,hy+9.6,'#8f7543',1.5);
+  var oben=RUND?[[hx-10,hy+9],[hx-11,hy-4],[hx-9.4,hy-9.6],[hx-12.4,hy-13],[hx-7,hy-12.6],[hx-3,hy-14.6],[hx+3,hy-14.6],[hx+7,hy-12.6],[hx+12,hy-13.6],[hx+9.4,hy-9.6],[hx+11,hy-4],[hx+11,hy+9]]      // KR5: der Sack sitzt auf dem runden Kopf, die Zipfel bleiben
+   :[[hx-10,hy+9],[hx-11,hy-7],[hx-14,hy-13],[hx-8,hy-11.5],[hx,hy-12.5],[hx+8,hy-11.5],[hx+13,hy-14],[hx+11,hy-7],[hx+11,hy+9]];
+  poly(oben.concat([[c.x+B,c.y],[c.x*.6+B+.5,c.y+14],[B-1+s*.3,-20],[-B+1+s,-20],[c.x*.6-B-.5,c.y+14],[c.x-B,c.y]]),'#b2965c');
+  R(hx-8.5,hy-(RUND?6:8),2.2,RUND?13:15,'#cdb27a');R(c.x-B+1.5,c.y+3,2.2,22,'#cdb27a');for(var i=0;i<20;i++){var v=(i*13%20)/20,u=(i*7%20)/20*2-1;R(c.x*(1-v)+u*(B-3),c.y+1+v*(-24-c.y),1.7,1.7,i%3?'#9c8049':'#cbb078')}for(i=-B+1;i<B-1;i+=3.4)R(i+s*.5,-21,1.7,2+(i*7&3),'#8f7543');strich(hx-9,hy+9.6,hx+10,hy+9.6,'#8f7543',1.5);
   [-3.4,5.6].forEach(function(a,j){var bx=hx+a,by=hy-(j?0:.8);R(bx-3.6,by-3.4,7,7,'#1b120b');if(F.a){R(bx-2.4,by,4.6,1.7,haut)}else{R(bx-2.4,by-2.2,4.8,4.6,'#f8f0dc');var q=F.b<0?-2.2:F.b>1?-.6:.6;R(bx+q,by+(F.b>1?-2.2:-.8),2.2,2.4,'#1b120b')}});
   if(F.w==='weh')R(hx-1,hy+6,5,1.8,'#1b120b')}
  function sackText(){var c=I.chest,y=F.liegt?c.y+4:c.y+4;text('NOT A',c.x*.55-1.5,y,'#4a1c12');text('THIEF',c.x*.4-1.5,y+11,'#4a1c12')}
@@ -118,7 +121,7 @@ function eine(M,e,verf,K){
   if(F.pfeif){R(X+3,Y+6.4,3.4,3,'#7a3a2c');R(X+4,Y+7.2,1.6,1.6,'#2a1210')}
   if(F.zunge){R(X+4,Y+7,4,2.4,'#c8504a')}
   if(kl===1){var s=nr>=0&&['stehen','greifen','rennen','geschlagen','verstecken','ueben'].indexOf(name)>=0?1:-1;if(name==='zaehlen'&&nr>2)s=1;      // hängt mal am einen, mal am anderen Ohr
-   R(X-8.6,Y-9,17.6,5.4,O);R(X-7.6,Y-8.4,15.6,4,'#a8742c');R(X-7,Y-8.4,9,1.6,'#c99648');R(X-1,Y-10.6,3,2.4,'#d9b45a');
+   if(RUND){poly([[X-8,Y-4],[X-7.4,Y-7],[X-4.6,Y-9.6],[X+5.4,Y-9.6],[X+8,Y-7],[X+8.8,Y-4]],'#a8742c');R(X-4.6,Y-8.6,7,1.6,'#c99648')}/* KR5 */else{R(X-8.6,Y-9,17.6,5.4,O);R(X-7.6,Y-8.4,15.6,4,'#a8742c');R(X-7,Y-8.4,9,1.6,'#c99648')}R(X-1,Y-10.6,3,2.4,'#d9b45a');
    var w=F.rennt?-.75:0;x.save();x.translate(X+(s>0?7.5:-6),Y+3);strich(0,-2,0,3,'#e8dcc0',1.4);x.rotate((s>0?-.16:.2)+w*(s>0?1:.8));poly([[-6,1],[-2,3],[3,1],[6.4,3],[7,9],[4,16],[1,20],[-3,16],[-7,9]],'#c8641e');R(-4.4,5,1.7,8,'#e8893a');R(-.6,6,1.7,10,'#e8893a');R(3,5,1.7,7,'#9a4612');R(-2.4,3.4,5,1.7,'#7a3208');x.restore();
    strich(X+(s>0?-7:7.6),Y+4,X+(s>0?-9:10),Y+11,'#e8dcc0',1.3)}
   else if(kl===2){poly([[X-9,Y-2],[X-9.6,Y-7],[X-5,Y-11],[X+3,Y-11.4],[X+8.5,Y-7.5],[X+9,Y-3.4]],'#544a38');R(X-7,Y-9,7,1.7,'#6e624b');R(X+2,Y-9,4,3,'#8f5a3a');poly([[X-9,Y-4],[X-12,Y+7],[X-8,Y+12],[X-5,Y+3]],'#544a38');R(X+1.8,Y-2,6.2,5,O);strich(X+8,Y-1,X-8,Y-5,O,1.5)}      // Augenklappe, auch sie echt nur dienstags

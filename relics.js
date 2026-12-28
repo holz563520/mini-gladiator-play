@@ -109,8 +109,8 @@ ART.strap={fig(P,R,t,o){const {rect,line,chest:c,shoulders:s,back}=P;line(s.l.x,
  face(q,R){QL(q,-40,14,30,60,5,R.c[0]);for(let k=0;k<5;k++){const u=(k+.5)/5,x=-40+70*u,y=14+46*u;QE(q,x,y+5,3.4,5,k%2?R.c[1]:R.c[2]);QE(q,x+.8,y+5,1.6,3,'#00000044');}},
  icon(q,R){QL(q,3,4,29,28,3,R.c[0]);for(let k=0;k<5;k++){const u=(k+.5)/5,x=3+26*u,y=4+24*u;QE(q,x+2,y+3,2.6,3.4,k%2?R.c[1]:R.c[2]);QE(q,x+2.6,y+3,1,2,'#00000044');}}};
 // Hörner / Geweih (auch über dem Helm)
-ART.horns={fig(P,R,t,o){const {rect}=P,h={x:Math.round(P.head.x),y:Math.round(P.head.y)},[c1,c2,c3]=R.c,v=R.v;if(!o.big&&!P.armored){rect(h.x-7,h.y-6,17,2,'#5a3a22');}
-  for(const sd of [-1,1]){const bx=sd<0?h.x-8:h.x+9;
+ART.horns={fig(P,R,t,o){const {rect}=P,h={x:Math.round(P.head.x),y:Math.round(P.head.y)},[c1,c2,c3]=R.c,v=R.v;if(!o.big&&!P.armored){const reif=rect=>rect(h.x-7,h.y-6,17,2,'#5a3a22');P.rund?P.rund(null,reif):reif(rect);}if(P.rund)h.y++;/* KR5: Hörner sitzen auf der Rundung */
+  for(const sd of [-1,1]){const bx=(sd<0?h.x-8:h.x+9)-(P.rund?sd*2:0);
    if(v==='antler'){rect(bx,h.y-10,1,4,c1);rect(bx+sd*1,h.y-13,1,3,c1);rect(bx+sd*2,h.y-15,1,2,c2);rect(bx-sd*1,h.y-14,1,2,c2);if(o.big){rect(bx+sd*3,h.y-18,1,3,c3);rect(bx,h.y-17,1,2,c3);}}
    else if(v==='ram'){rect(bx-1,h.y-9,3,3,c1);rect(bx+sd*2-1,h.y-10,3,3,c1);rect(bx+sd*3-1,h.y-7,2,3,c2);rect(bx+sd*2,h.y-4,2,2,c3);}
    else if(v==='goat'){rect(bx,h.y-10,2,3,c1);rect(bx-sd,h.y-13,2,3,c1);rect(bx-sd*2,h.y-16,1,3,c2);if(o.big)rect(bx-sd*3,h.y-18,1,2,c3);}
@@ -326,7 +326,9 @@ R.weaponName=w=>M.weaponDefs?.find(d=>d.id===w)?.name||w||'';
 // Bonus je Totenkopf des Anführers (Wunsch Thomas 27.10.): 1 Totenkopf +2 … 5 Totenköpfe +10
 R.BONUS=2;R.bonusOf=id=>R.BONUS*Math.max(1,Math.min(5,R.typeOf(id?.type||id)?.tier||1));
 // Zeichnen
-R.fig=(rel,P,t,o={})=>{const A=ART[rel?.art];if(!A)return;if(P.layer==='back'&&!A.back)return;try{A.fig(P,rel,t,o);}catch(e){}};
+/* KR5 (KOEPFE_FAHRPLAN.md): am runden Kopf (arena.js krSchmuck, P.rund) enden Farbe, Riemen und Bärte am Kopfrand; Mütze, Turban, Kapuze, Krone und Fell werden selbst abgerundet und umrandet. Ohne P.rund wie immer */
+const RUND={beard:null,nose:null,eye:null,paint:null,mask:null,hat:null},RUND_HUT={hood:{n:'kapuze',z:{'-9':4,'-8':2,'-7':1,'-6':1}},cap:{n:'muetze',z:{'-10':3,'-9':1}},turban:{n:'turban2',z:{'-12':4,'-11':2,'-10':1,'-6':1}},crown:{n:'krone',z:{}}},RUND_FELL={n:'fell',z:{'-13':[2,0],'-12':[2,0],'-11':[1,0]}};
+R.fig=(rel,P,t,o={})=>{const A=ART[rel?.art];if(!A)return;if(P.layer==='back'&&!A.back)return;try{const f=!P.rund?0:rel.art==='pelt'&&o.big&&!P.armored?RUND_FELL:rel.art in RUND?rel.art!=='hat'?null:rel.v==='feather'||rel.v==='plume'?0:RUND_HUT[rel.v]||null:0;if(f===0)A.fig(P,rel,t,o);else P.rund(f,rect=>A.fig({...P,rect},rel,t,o));}catch(e){}};
 R.face=(rel,q,t,o={})=>{const A=ART[rel?.art];if(!A?.face)return;try{A.face(q,rel,t,o);}catch(e){}};
 R.icon=(cv,typeId,t=0,o={})=>{const rel=R.def(typeId);const c=cv.getContext('2d'),W=cv.width,H=cv.height,s=Math.min(W,H)/36;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;if(!o.keep)c.clearRect(0,0,W,H);
  if(!o.bare){const gr=c.createRadialGradient(W/2,H/2,2,W/2,H/2,Math.max(W,H)*.6);gr.addColorStop(0,'#3a2c44');gr.addColorStop(1,'#140f18');c.fillStyle=gr;c.fillRect(0,0,W,H);}
@@ -394,7 +396,7 @@ ART.paint.fig=(P,R,t,o)=>{const {rect,back}=P,{x,y}=HC(P),[a,b]=R.c,v=R.v;if(bac
  if(v==='skull'){for(const ex of [-5,2]){rect(x+ex,y+2,5,1,a);rect(x+ex,y+4,5,1,a);rect(x+ex,y+3,1,1,a);rect(x+ex+4,y+3,1,1,a);}rect(x+1,y+5,2,1,a);for(let k=-2;k<=4;k+=2)rect(x+k,y+10,1,1,a);return;}
  if(v==='stripes'){rect(x-5,y+5,3,1,a);rect(x-5,y+7,3,1,b);rect(x+6,y+5,3,1,a);rect(x+6,y+7,3,1,b);rect(x+1,y-4,1,4,a);return;}
  rect(x+1,y-4,1,o.big?5:4,a);rect(x-4,y+5,2,1,a);rect(x+4,y+5,2,1,a);rect(x-4,y+6,1,1,b);rect(x+5,y+6,1,1,b);if(o.big){rect(x+7,y-2,1,3,a);rect(x-5,y-2,1,3,b);}};
-ART.earring.fig=(P,R,t,o)=>{const {rect,back}=P,{x,y}=HC(P),px=back?x-8:x+8,py=y+8,sw=Math.round(Math.sin((t||0)*3));rect(px,py,1,1,R.c[0]);
+ART.earring.fig=(P,R,t,o)=>{const {rect,back}=P,{x,y}=HC(P),px=back?x-(P.rund?6:8)/* KR5 */:x+8,py=y+8,sw=Math.round(Math.sin((t||0)*3));rect(px,py,1,1,R.c[0]);
  if(R.v==='bell'){rect(px-1+sw,py+1,3,2,R.c[1]);rect(px+sw,py+3,1,1,R.c[2]);}else if(R.v==='tooth'){rect(px+sw,py+1,1,3,'#f2ead2');}else{rect(px-1,py+1,1,2,R.c[1]);rect(px+1,py+1,1,2,R.c[1]);rect(px,py+3,1,1,R.c[1]);}};
 ART.eye.fig=(P,R,t,o)=>{const {rect,back}=P,{x,y}=HC(P),[m,d,l]=R.c,v=R.v;if(back){rect(x-8,y+2,17,1,d);return;}
  if(v==='patch'){rect(x-7,y+1,3,1,d);rect(x-1,y+2,10,1,d);rect(x-5,y+2,4,3,m);rect(x-5,y+2,1,1,l);rect(x-4,y+4,3,1,d);}
@@ -403,9 +405,9 @@ ART.eye.fig=(P,R,t,o)=>{const {rect,back}=P,{x,y}=HC(P),[m,d,l]=R.c,v=R.v;if(bac
  else{rect(x-6,y+2,16,3,m);rect(x-6,y+2,16,1,l);}};
 ART.hat.fig=(P,R,t,o)=>{const {rect}=P,{x,y}=HC(P),[m,d,l]=R.c,v=R.v,helm=P.armored,big=o.big,top=helm?y-11:y-9;
  if(v==='crown'){rect(x-6,top,15,3,m);rect(x-6,top,15,1,l);for(const xx of [-6,-2,2,6])rect(x+xx,top-2,2,2,m);for(const xx of [-6,-2,2,6])rect(x+xx,top-2,1,1,l);rect(x+1,top+1,2,1,'#c02030');rect(x-4,top+1,1,1,'#3060c0');rect(x+5,top+1,1,1,'#3060c0');return;}
- if(v==='wreath'){for(let xx=-7;xx<=8;xx+=2){const yy=top+1+(Math.abs(xx-.5)>5?1:0);rect(x+xx,yy,2,2,xx%4?m:d);rect(x+xx,yy,1,1,l);}return;}
- if(v==='feather'){if(!helm){rect(x-7,y-6,17,2,d);rect(x-7,y-6,17,1,l);}const bx=x+7,by=helm?y-9:y-6;for(let k=0;k<(big?10:7);k++)rect(bx+Math.round(k*.35),by-1-k,2,1,k%3?m:l);rect(bx,by,2,1,d);return;}
- if(v==='plume'){for(let k=0;k<(big?9:7);k++)rect(x+1-k,top-1+Math.round(k*.55),3,2,k%2?m:l);return;}
+ if(v==='wreath'){for(let xx=-7;xx<=8;xx+=2){const e=Math.abs(xx),yy=top+1+(P.rund?e>6?4:e>4?2:e>2?1:0/* KR5 */:Math.abs(xx-.5)>5?1:0);rect(x+xx,yy,2,2,xx%4?m:d);rect(x+xx,yy,1,1,l);}return;}
+ if(v==='feather'){if(!helm){const reif=rect=>{rect(x-7,y-6,17,2,d);rect(x-7,y-6,17,1,l);};P.rund?P.rund(null,reif):reif(rect);}const bx=x+(P.rund?6:7)/* KR5 */,by=helm?y-9:y-6;for(let k=0;k<(big?10:7);k++)rect(bx+Math.round(k*.35),by-1-k,2,1,k%3?m:l);rect(bx,by,2,1,d);return;}
+ if(v==='plume'){for(let k=0;k<(big?9:7);k++)rect(x+1-k,top-1+Math.round(k*.55)+(P.rund?1+Math.max(0,k-5):0)/* KR5: folgt der Rundung */,3,2,k%2?m:l);return;}
  if(helm)return;
  if(v==='hood'){rect(x-9,y-9,19,5,m);rect(x-9,y-4,3,13,m);rect(x+7,y-4,3,13,m);rect(x-8,y-9,17,1,l);rect(x-9,y-4,1,13,d);rect(x+9,y-4,1,13,d);return;}
  if(v==='bandana'){rect(x-7,y-7,17,3,m);rect(x-7,y-7,17,1,l);rect(x-9,y-5,3,2,m);rect(x-10,y-3,2,3,d);for(let xx=-5;xx<8;xx+=3)rect(x+xx,y-6,1,1,l);return;}
