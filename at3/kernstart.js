@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='9a774dc5', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='a4d3db50', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -141,6 +141,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='bossquest'){Z.bossquest=d.meld;try{window.dispatchEvent(new CustomEvent('at3:bossquest',{detail:d.meld}))}catch(x){}}   // BO0: Geschichte der zehn Bosse, nur bei Änderung (zustand.bossquest)
    else if(d.art==='buecher'){try{window.dispatchEvent(new CustomEvent('at3:buecher',{detail:{tag:d.tag,l:d.l}}))}catch(x){}}   // I16b: Lügenbücher, nur bei Änderung
    else if(d.art==='komitee'){Z.komitee=d.meld;try{window.dispatchEvent(new CustomEvent('at3:komitee',{detail:d.meld}))}catch(x){}}   // KO2: Komitee, nur bei Änderung (zustand.komitee)
+   else if(d.art==='manager'){Z.manager=d.meld;try{window.dispatchEvent(new CustomEvent('at3:manager',{detail:d.meld}))}catch(x){}}   // MA7: Pläne von Quintus, nur bei Änderung (zustand.manager)
    else if(d.art==='pm'){pmBedienen(d.meld);try{window.dispatchEvent(new CustomEvent('at3:pm',{detail:d.meld}))}catch(x){}}   // PM2: Botengänge, nur mit offenen Aufträgen
    else if(d.art==='ziele'){Z.ziele=d.meld;try{window.dispatchEvent(new CustomEvent('at3:ziele',{detail:d.meld}))}catch(x){}}   // S6: kleine Ziele, nur bei Änderung (zustand.ziele)
    else if(d.art==='nacht'){Z.nacht=d.meld;try{window.dispatchEvent(new CustomEvent('at3:nacht',{detail:d.meld}))}catch(x){}}   // NA2: Nachtarbeit, nur bei Änderung

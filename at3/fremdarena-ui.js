@@ -161,8 +161,11 @@ function ansageSeiten(t,D,R,es){var B=D?trupp(D.kader):[],rot=t.schule?tx('f6.ro
   (R&&R.bes||t.bes?'<br><span class="leise">'+es(R&&R.bes||t.bes)+'</span>':'')+'</p><ul>'+(R?R.T:[]).map(function(k){return mannZeile(k.name,k.geburtsort&&k.geburtsort.name,es)}).join('')+'</ul>'}
 function ansageFuellen(d,t,G,o){Promise.all([o.kern.glaDaten({fremd:t.q}),herkunft(t.k,t.gk,t.s,G)]).then(function(r){var D=r[0],H=r[1],a=d.querySelector('.fa-ansage');if(!D||!a)return;if(H)D.her=H.L;
  a.innerHTML=ansageSeiten(t,D,{T:gegner(D,D.kader.length,o.wseed>>>0),bes:H&&H.bes},o.esc)}).catch(function(e){if(root.console)console.warn('Away fixture:',e)})}
+var STILL_NEIN={};function stillAn(o){var m=o.kern&&o.kern.zustand&&o.kern.zustand.manager;return !!(m&&m.still)&&!/[?&]ma[67]?=0(?![0-9])/.test(root.location&&root.location.search||'')}
 // Frage bei der Ankunft; einmal je Zug, solange sie offen ist, steht die Weltuhr
 function melden(G,o){if(!an(G))return;var t=null;(G.fa.zug||[]).forEach(function(x){if(x.zu===1&&!t&&!UI.fertig[x.q])t=x});if(!t||UI.laeuft||frageOffen())return;
+ // MA7 „Just tell me how it went“ (z.ma.still, Schalter in What's On und auf dem Tageszettel): gewöhnliche Kämpfe ohne Frage im Kampfkern ausrechnen. Turniere kommen hier nie an (zu 3). Geht es schief, kommt für diesen Zug die Frage wie immer
+ if(stillAn(o)&&!STILL_NEIN[t.q]){if(!root.document.getElementById('at3Kampffenster'))kampf(o,t.q,'ergebnis').then(function(B){if(!B)STILL_NEIN[t.q]=1});return}
  laden(o.json).then(function(){if(UI.laeuft||frageOffen()||UI.fertig[t.q])return;o.pause();var doc=root.document,d=doc.createElement('div'),es=o.esc;d.id='fremdFrage';d.className='arena-frage';
   if(t.s!=null)stil();d.innerHTML='<div class="arena-frage-box'+(t.s!=null?' fa-park':'')+'">'+(t.s!=null?ansageKopf(t,es):'<b>'+es(tx('fa.frage',{ort:t.ort}))+'</b><br><span class="leise">'+es(tx('fa.frage.leise',{n:t.ids.length}))+'</span><br>')+
    '<button class="knopf" data-wahl="kampf">'+es(tx('fa.ansehen'))+'</button> <button class="knopf" data-wahl="ergebnis">'+es(tx('fa.nurerg'))+'</button></div>';

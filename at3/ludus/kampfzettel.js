@@ -78,6 +78,7 @@ function forderung(){var H=zustand().herausforderung;return H&&H.offen&&!H.offen
 function leute(G){var Z=zustand(),fort={},geb={},B=Z.wegelager,N=Z.nacht,L=[];function weg(I){(I||[]).forEach(function(i){fort[i]=1})}
  if(G.su&&G.su.trupp)weg(G.su.trupp.ids);if(B){if(B.st)weg(B.ids);(B.traeger||[]).forEach(function(q){weg(q.ids)})}if(N&&N.st)weg(N.ids);
  (Z.komitee&&Z.komitee.ziele||[]).forEach(function(z){(z.maenner||[]).forEach(function(i){geb[i]=z.id||1})});
+ vorbereitet().forEach(function(p){p.ids.concat(p.ersatz).forEach(function(w){if(w.charAt(0)==='m')geb[+w.slice(2)]='plan'})});      // MA7: wer für einen Termin übt, steht auf keiner Karte zum Losschicken
  UI().kader(G).forEach(function(k){var p=G.per[k.id]||{};L.push({id:k.id,name:k.name||'?',hp:k.hp,ruht:p.ruht?1:0,ruhe:p.bett&&p.bett.ruhe|0,u:p.u?1:0,gv:p.gv|0,geb:geb[k.id]||0,frei:!k.grund&&!fort[k.id]&&!p.fuhre?1:0})});return L}
 function siegel(G,L){var h=forderung(),b=zustand().bogenturnier;return JSON.stringify([G.heute|0,(G.fa.zug||[]).length,h?h.id:0,b?[b.n,!!b.t]:0,G.fa.tot,L.map(function(m){return[m.id,m.hp,m.ruht,m.ruhe,m.u,m.gv,m.geb,m.frei]})])}
 
@@ -134,21 +135,36 @@ function arena(K){var c=el('canvas'),q=K.klasse+'-'+K.stil,g;c.width=AB;c.height
 function scheibe(){var c=el('canvas'),g,F=['#2a1a10','#efe3c0','#a3241a','#efe3c0','#a3241a','#f0cc5a'],i,x,y,r;c.width=c.height=KB;g=c.getContext('2d');g.fillStyle='#66863e';g.fillRect(0,0,KB,KB);g.fillStyle='#4a3424';g.fillRect(54,150,12,54);g.fillRect(138,150,12,54);
  for(i=0;i<F.length;i++){r=[84,78,62,46,30,12][i];g.fillStyle=F[i];for(y=-r;y<r;y+=6){x=Math.floor(Math.sqrt(Math.max(0,r*r-(y+3)*(y+3)))/6)*6;g.fillRect(102-x,96+y,2*x,6)}}g.fillStyle='#3a2616';g.fillRect(114,42,6,48);g.fillStyle='#e8e2d0';g.fillRect(108,30,18,18);g.fillStyle='#3a2616';g.fillRect(66,114,6,42);g.fillStyle='#e8e2d0';g.fillRect(60,150,18,12);return c}
 
+// ── MA7: Gesicht eines eigenen Manns für What's On (ludus/kalender.js), auch ohne offenen Tageszettel. Ein kleiner Vorrat, eines nach dem anderen ──
+var BIL={},BW=[],BM=0;
+function bildnis(id){var c=el('canvas'),b=BIL[id];c.width=c.height=KB;c.dataset.b=id;male(c,'b'+id);if(b)c.getContext('2d').drawImage(b.c,0,0);var p=lage()&&lage().per[id],st=p?p.gv+'.'+(p.u||0):'';if(p&&(!b||b.st!==st)&&!BW.some(function(x){return x.id===id})){BW.push({id:id,st:st});bildHolen()}return c}
+function bildHolen(){var F,KA,w;if(BM||!BW.length)return;w=BW.shift();BM=1;Promise.all([vorbereiten(),O.o.anschluss()]).then(function(){F=root.AT3GESICHT;KA=root.AT3Kampf;if(!F||F.AUS||!KA||!KA.nahbild)return null;return kern().glaDaten({person:w.id})}).then(function(d){if(!d||!d.g)return null;var kn=F.knapp(d.g);return KA.nahbild({id:'ma7',g:kn,gs4:1,t:0,yaw:0,eng:1,ku:kn.ku,mood:'calm'},'',O.o.v)}).then(function(r){if(!r||!r.bild)return;
+  var c=el('canvas'),k=Object.keys(BIL);c.width=c.height=KB;c.getContext('2d').drawImage(r.bild,36,0,GB,GH,-22,0,GB,GH);r.bild.close();if(k.length>=8)delete BIL[k[0]];BIL[w.id]={c:c,st:w.st};[].forEach.call(D.querySelectorAll('canvas[data-b="'+w.id+'"]'),function(z){z.getContext('2d').drawImage(c,0,0)})}).catch(warn).then(function(){BM=0;root.setTimeout(bildHolen,30)})}
+
+// ── MA7: Pläne von Quintus auf dem Tageszettel ──
+var AUS7=/[?&]ma[67]=0(?![0-9])/.test(Q);
+function meldung(){return !AUS7&&zustand().manager||null}
+function vorbereitet(){var m=meldung();return m?m.plaene.filter(function(p){return p.zu==='vor'&&p.karte!==1&&p.termin}).sort(function(a,b){return a.tag-b.tag}):[]}
+// Keep him home: wer für einen Termin gebraucht wird, steht dort statt der allgemeinen Karte (höchstens drei Karten bleiben es)
+function mitPlan(R){var p=vorbereitet()[0],K,q;if(!p||!R.karten||R.laedt)return R;K=R.karten.filter(function(k){return k.sinn!=='home'});if(K.length>=MAXK)return R;q=(p.teile||[]).filter(function(x){return x.von<=R.tag&&R.tag<=x.bis})[0];
+ return Object.assign({},R,{karten:K.concat([{id:'MA:plan:'+p.q,ph:'MA',sinn:'home',wir:[p.ids[0]],sie:null,arena:null,plan:{termin:p.termin,tag:p.tag,name:(q=(p.teile||[]).filter(function(x){return x.art==='fight'})[0])&&q.k||'',sieg:p.chance&&!p.chance.unbekannt?p.chance.sieg:null},satz:[(p.teile||[]).some(function(x){return x.art==='rest'&&x.von<=R.tag&&R.tag<=x.bis})?'rat.plan.rest':'rat.plan',{}],tat:null}])})}
+
 // ── Seite ──
 var SPRUNG={waffen:function(){return oeffner('armoury')||oeffner('forge')},training:function(){return root.L4&&root.L4.unten?function(){root.L4.unten('training-cellar')}:null},medicus:function(){return oeffner('medicus')},markt:function(){return oeffner('slave-market')}};
 function oeffner(id){var T=root.L4TIPPEN,x=T&&T.oeffner?T.oeffner(id):null;return x&&x.tun?x.tun:null}
 function kalenderDa(){var L=root.L4MISSION;return L&&L.arten?L.arten().filter(function(a){return a.gruppe==='quintus'&&a.id!=='quintus-suggests'&&(!a.zeigt||a.zeigt())})[0]||null:null}      // MA4 hängt What's On in dieselbe Gruppe
-function zO(){return{texte:TX,wurzel:AT3,v:V,kalender:!!kalenderDa(),kann:function(h){return !!(SPRUNG[h]&&SPRUNG[h]())},tu:tu,wer:function(w){var m=R1(w);return{name:m.name,bild:function(){return gesicht('m'+(m.g&&root.AT3GESICHT?root.AT3GESICHT.stempel(m.g,null):w),m.g)}}},
+function zO(){var m=meldung();return{still:AUS7?null:m&&m.still?1:0,texte:TX,wurzel:AT3,v:V,kalender:!!kalenderDa(),kann:function(h){return !!(SPRUNG[h]&&SPRUNG[h]())},tu:tu,wer:function(w){var m=R1(w);return{name:m.name,bild:function(){return gesicht('m'+(m.g&&root.AT3GESICHT?root.AT3GESICHT.stempel(m.g,null):w),m.g)}}},
  gegner:function(b,i){var p=S.R.karten.filter(function(x){return x.sie&&x.sie.bild===b})[0],k=p&&p.geg&&p.geg[i];return k?{name:k.name,bild:function(){return gesicht('f'+p.w.gk+'.'+k.nr,k.g)}}:{name:t('zet.feld',{n:b.n}),bild:scheibe}},
  arena:function(a){var p=a&&S.R.karten.filter(function(x){return x.K&&x.K.k===a.k})[0];return arena(p?p.K:{klasse:1,stil:'holz'})}}}
-function tu(was,p){if(!S||Date.now()<S.sperre)return;if(was==='schick')return schick(p);if(was==='zu')return zu();
+function tu(was,p){if(!S||Date.now()<S.sperre)return;if(was==='schick')return schick(p);if(was==='still'){var m=meldung();kern().befehl('maStill',{q:'ms'+Date.now().toString(36),an:m&&m.still?0:1});return}
+ if(was==='plan'){zu();if(root.L4KALENDER)root.L4KALENDER.auf({termin:p,von:'zettel'});return}if(was==='zu')return zu();
  if(was==='zurueck'){zu();if(root.L4MISSION)root.L4MISSION.tafel('mission-board');return}
  if(was==='kalender'){var k=kalenderDa();zu();if(k)root.L4MISSION.go(k.id);return}
  if(was==='aendern'){if(p.weg)return;if(p.tat.art==='maPlan'){var B=root.AT3BOGENUI;if(B&&B.auf){zu();Promise.resolve(B.auf()).catch(warn)}return}
   var w=p.w;S.wahl=1;return KW().auf(Object.assign({},O.o,{vor:{k:p.K.k,tage:p.tage,ids:p.tat.wahl.ids,s:w.s,gk:w.gk,sp:w.sp,seed:p.seed,hf:w.hf?{id:w.hf,n:w.hn,preis:w.preis,name:w.name,ort:w.ort}:null}})).catch(warn)}
  if(was==='selbst'){zu();return KW().auf(O.o).catch(warn)}
  var f=SPRUNG[was]&&SPRUNG[was]();if(f){zu();f()}}
-function zeichne(){var X=S,y=0,t0=root.performance.now(),alt=X.F.querySelector('.mq-rolle'),fo=D.activeElement&&X.F.contains(D.activeElement);if(alt)y=alt.scrollTop;if(X.blatt)X.blatt.weg();X.will=[];X.blatt=root.AT3ZETTEL.zeige(X.F,X.R||{tag:X.tag,karten:[],hurt:[],leer:null,laedt:1},zO());alt=X.F.querySelector('.mq-rolle');if(alt)alt.scrollTop=y;if(fo||X.neu){X.neu=0;X.F.focus({preventScroll:true})}MESS.bau=root.performance.now()-t0;holen()}
+function zeichne(){var X=S,y=0,t0=root.performance.now(),alt=X.F.querySelector('.mq-rolle'),fo=D.activeElement&&X.F.contains(D.activeElement);if(alt)y=alt.scrollTop;if(X.blatt)X.blatt.weg();X.will=[];X.blatt=root.AT3ZETTEL.zeige(X.F,X.R&&mitPlan(X.R)||{tag:X.tag,karten:[],hurt:[],leer:null,laedt:1},zO());alt=X.F.querySelector('.mq-rolle');if(alt)alt.scrollTop=y;if(fo||X.neu){X.neu=0;X.F.focus({preventScroll:true})}MESS.bau=root.performance.now()-t0;holen()}
 function lade(){var X=S;if(X.laedt)return;X.laedt=1;rat().then(function(R){X.laedt=0;if(S!==X)return;if(!R)return zu();X.R=R;X.fertig=1;X.sperre=Math.max(X.sperre,Date.now()+250);zeichne()},function(e){warn(e);X.laedt=0;if(S!==X)return;if(++FEHLER<3)root.setTimeout(function(){if(S===X)lade()},1500);else{X.R={tag:X.tag,karten:[],hurt:[],leer:'leer.aus'};X.fertig=1;zeichne()}})}
 function verdeckt(an){var L=root.L4;if(L&&L.verdeckt&&!(root.AT3ANKUNFT&&root.AT3ANKUNFT.laeuft&&root.AT3ANKUNFT.laeuft()))L.verdeckt(an?{ms:4,alle:120}:null)}
 function auf(){var G=lage();if(!G||!TX)return false;if(S)zu();stil();var F=el('div');F.id='ma5';F.tabIndex=-1;F.setAttribute('role','presentation');D.body.appendChild(F);S={F:F,R:null,tag:G.heute|0,will:[],malt:false,sperre:Date.now()+300,vor:D.activeElement,neu:1,fertig:0};var X=S;D.addEventListener('keydown',taste,true);verdeckt(true);X.uhr=root.setInterval(takt,400);
@@ -182,6 +198,6 @@ function zeile(){var G=lage(),n;if(!G)return{ja:false,warum:t('taf.nie')};var L=
 function anmelden(){root.L4MISSION.art({id:'quintus-suggests',gruppe:'quintus',gruppenName:t('taf.gruppe'),still:true,zeigt:function(){return !!lage()},name:function(){return t('zet.titel')},text:function(){return t('taf.text')},bereit:zeile,oeffne:function(){return Promise.resolve({ok:auf()})}});haenge();tafelNeu()}
 // o = {kampf() → dasselbe o wie für „Kampf wählen“, datei() lädt kampfwahl.js, skript(src, glob)}
 function an(o){if(O||!root.L4MISSION)return;O={o:null,datei:o.datei,skript:o.skript};O.o=o.kampf();var c=el('link');c.rel='stylesheet';c.href=AT3+'manager/manager.css'+VV;D.head.appendChild(c);
- return Promise.all(['manager-en','kampfzettel-en','kampfwahl-en','bogen-termine-en'].map(function(f){return O.o.json('sprache/'+f+'.json')})).then(function(r){var b=r[3];NEIN=r[2].texte;TX=Object.assign({},b.texte||b,r[0].texte,r[1].texte);anmelden()}).catch(warn)}
-root.L4KAMPFZETTEL={an:an,auf:auf,zu:zu,offen:function(){return S},rat:rat,mess:MESS,zettel:function(){return RAT},mische:mische,TEXTE:function(){return TX}};
+ return Promise.all(['manager-en','kampfzettel-en','kampfwahl-en','bogen-termine-en','manager-plan-en'].map(function(f){return O.o.json('sprache/'+f+'.json')})).then(function(r){var b=r[3];NEIN=r[2].texte;TX=Object.assign({},b.texte||b,r[0].texte,r[1].texte,r[4].texte);anmelden();root.addEventListener('at3:manager',function(){if(S&&S.fertig&&S.R)zeichne()})}).catch(warn)}
+root.L4KAMPFZETTEL={an:an,auf:auf,zu:zu,offen:function(){return S},rat:rat,mess:MESS,zettel:function(){return RAT},mische:mische,bildnis:bildnis,TEXTE:function(){return TX}};
 })(typeof self!=='undefined'?self:this);
