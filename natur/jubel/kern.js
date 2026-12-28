@@ -67,7 +67,7 @@ function waehle(b,a,nr,schon,besetzt){const leute=b.actors.filter(g=>g.team!==a.
  for(const streng of[true,false])for(const q of L){const w=q.id===wunsch;if(q.passt&&!q.passt(a,b)||!w&&q.fuer&&JB.fuer5&&!JB.fuer5(q,a))continue;/* JB5 */if(q.beine&&!beine||streng&&!w&&(schon.has(q.id)||Z.zuletzt.get(a)===q.id||JB.wahl&&JB.wahl.gerade(a,q.id)))continue;if(!q.boden)return{q,ort:freier(b,a),g:null};for(const g of leute.slice(0,3)){if(g.g.dead&&!w&&!toteAuch)continue;const ort=daneben(b,a,g,besetzt,q);if(ort)return{q,ort,g}}}
  return null}
 function plane(b){Z.S=new Map();Z.weiter=false;if(!Z.key||!arten.size||b.actors.length>GROSS)return;const L=jubler(b),tief=b.actors.filter(liegt),nah=a=>tief.reduce((m,g)=>Math.min(m,Math.hypot(g.x-a.x,g.y-a.y)),1e9),schon=new Set(),orte=[];L.sort((p,q)=>nah(p)-nah(q)||(String(p.id)<String(q.id)?-1:1));
- for(const a of L.slice(0,VOLL)){const w=waehle(b,a,Z.S.size,schon,orte);if(!w)continue;schon.add(w.q.id);orte.push(w.ort);Z.zuletzt.set(a,w.q.id);if(JB.wahl)JB.wahl.merke(a,w.q.id,Z.S.size===0);const B=N.kern.von(a),v0=B?[B.vx||0,B.vy||0]:[0,0],dx=w.ort[0]-a.x-v0[0],dy=w.ort[1]-a.y-v0[1],d=Math.hypot(dx,dy),um=!!w.q.kopf&&dx*w.ort[2]<0&&d>30/* JB4: um den Liegenden herum */;
+ for(const a of L.slice(0,N.regie?Math.min(VOLL,N.regie.jubler(b,L)):VOLL)/* FS40 */){const w=waehle(b,a,Z.S.size,schon,orte);if(!w)continue;schon.add(w.q.id);orte.push(w.ort);Z.zuletzt.set(a,w.q.id);if(JB.wahl)JB.wahl.merke(a,w.q.id,Z.S.size===0);const B=N.kern.von(a),v0=B?[B.vx||0,B.vy||0]:[0,0],dx=w.ort[0]-a.x-v0[0],dy=w.ort[1]-a.y-v0[1],d=Math.hypot(dx,dy),um=!!w.q.kopf&&dx*w.ort[2]<0&&d>30/* JB4: um den Liegenden herum */;
   Z.S.set(a,{q:w.q,g:w.g,ab:Z.uhr,v0,dx,dy,d,weg:d>2?Math.max(.3,d/(um?TEMPO*1.35:TEMPO)+.12):0,blick:w.ort[2],um,richtung:um?1:dx*w.ort[2],gross:gross(a),lauf:0,gehK:0,staub:0})}}
 const seit=S=>Z.uhr-S.ab-VOR-S.weg;
 const gilt=a=>Z&&Z.b===M.s.battle&&Z.S.get(a)||null;
@@ -75,7 +75,7 @@ const gilt=a=>Z&&Z.b===M.s.battle&&Z.S.get(a)||null;
 // ══════ Anschlüsse ══════
 // Läuft im Kampf schon der Jubel (oder gleich)? Dann malen Kern und Ebenen alle Leute, auch wenn sonst nur die Fäuste eingeschaltet sind. b.endAt = der letzte Gegner ist gefallen, so beginnt der Jubel aus der letzten Kampfhaltung
 JB.laeuft=a=>{const b=M.s.battle;if(a&&JB.kurz&&JB.kurz.malt(a))return true;/* JB6: nur dieser eine */return !!b&&arten.size>0&&!!(b.finale||b.endAt!=null&&b.time-b.endAt>.75/* der letzte Treffer bleibt, wie er ist */||box(b))&&b.actors.length<=GROSS};
-JB.haelt=()=>{if(!Z||Z.b!==M.s.battle||Z.weiter||!Z.key)return false;for(const S of Z.S.values())if(seit(S)<S.q.dauer+NACH)return true;return false};
+JB.haelt=()=>{if(!Z||Z.b!==M.s.battle||Z.weiter||!Z.key)return false;if(N.regie&&N.regie.haelt())return true;/* FS40 */for(const S of Z.S.values())if(seit(S)<S.q.dauer+NACH)return true;return false};
 // Die Rechnung wartet kurz vor dem Schluss (sim.js: 2,1 s ohne, 2,2 s vor einem Urteil)
 JB.wartet=()=>{const b=M.s.battle,f=b&&b.finale;if(!f||b.result||JB.halten===false||!JB.haelt())return false;const j=f.judgments[f.index];return j?f.stage==='cheer'&&!f.index&&f.elapsed>=2.15&&f.elapsed<2.19:f.elapsed>2.05&&f.elapsed<2.1};
 let meins=null;function huelle(){if(M.fixedStep===meins)return;const innen=M.fixedStep;meins=M.fixedStep=function(){if(JB.wartet())return;return innen.apply(this,arguments)};if(innen.at3)meins.at3=innen.at3}

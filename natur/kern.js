@@ -230,7 +230,7 @@ function schritt10(B,V,S,P,a,v,s,g,li,c,X,Y,dick,an){const t=S.t,d=t-V.t;if(!(d>
 // ══════ Ein Bild vorbereiten, gerufen aus drawGladiatorBody. null = heutiges Bild ══════
 // FS10: Sind nur die Fäuste eingeschaltet (seit FS19 nur noch mit ?fs19=0), läuft der Kern nur, solange im Kampf jemand mit bloßen Händen dabei ist (einmal je Bilduhr nachgesehen). Dann für alle, damit einer, dem die Waffe aus der Hand fällt, weich in die Deckung kommt
 const NUR=window.FSNUR||null;let nurT=-1,nurDa=false;
-const dabei=(t,a)=>{if(!NUR||N.jubel&&N.jubel.laeuft(a)/* JB1: beim Jubeln alle, JB6: mitten im Kampf nur der eine */)return true;if(t!==nurT){nurT=t;nurDa=M.s.battle.actors.some(a=>a.g&&a.g.body&&!a.g.dead&&!a.down&&M.weapon(a).id===NUR)}return nurDa};
+const dabei=(t,a)=>{if(!NUR||N.regie&&N.regie.dabei(a)/* FS40 */||N.jubel&&N.jubel.laeuft(a)/* JB1: beim Jubeln alle, JB6: mitten im Kampf nur der eine */)return true;if(t!==nurT){nurT=t;nurDa=M.s.battle.actors.some(a=>a.g&&a.g.body&&!a.g.dead&&!a.down&&M.weapon(a).id===NUR)}return nurDa};
 function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)||!dabei(t,a))return null;if(kampf!==M.s.battle){kampf=M.s.battle}
  let B=MERK.get(a);if(!B){MERK.set(a,B=new Bild());B.a=a/* FS23 */}
  // Dasselbe Bild noch einmal gemalt: vom vorigen Bild aus neu rechnen. Zeitsprung (Wiederholung, lange nicht gemalt): neu anfangen

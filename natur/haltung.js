@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS34 (NATUERLICH_FAHRPLAN.md): Ausstrahlung aus der Selbstsicherheit (mut.js), stufenlos von Todesangst bis unerschütterlich. Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs34=0.
+// WAS DIE DATEI TUT: FS34 (NATUERLICH_FAHRPLAN.md): Ausstrahlung aus der Selbstsicherheit (mut.js), stufenlos von Todesangst bis unerschütterlich. Nur Bild, nur im Kampffenster von AT3, seit FS40 eingeschaltet, aus mit ?fs34=0.
 // Keine eigene Bewegung, sondern eine Färbung: kern.js legt sie über jede laufende Bewegung und, wo es noch keine gibt, über das heutige Bild. Darum wirkt sie bei allen Waffen, beim Stehen und beim Gehen. Im Treffer ist sie weg, die Waffe trifft genau wie ohne.
 // Selbstsicher: aufrecht, Brust heraus, Waffe und Schild locker unten, ruhiger langsamer Blick, setzt den vorderen Fuß vor. Ängstlich: Schultern hoch, Kopf dazwischen, Gewicht hinten, Waffe weit vorgestreckt, zittert, schluckt, sieht sich nach Kameraden um.
 // Kippt die Selbstsicherheit über die Mitte, sieht man den Augenblick (KIPP): er fährt zusammen und sieht sich um, oder er atmet durch und richtet sich auf. Der Könner zittert weniger und bleibt gefasst.

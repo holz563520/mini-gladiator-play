@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='4d7fba45';
+var BUILD='4dcdb6bf';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -76,9 +76,9 @@ var BUILD='4d7fba45';
   const r=await fetch('../arena.js?v='+V),t=r.ok&&K.einsetzen(await r.text());if(!t)throw Error('Anschluss in arena.js fehlt');ARENA=t;
   blob.arena=URL.createObjectURL(new Blob([t+'\n//# sourceURL=kp/arena.js'],{type:'text/javascript'}));if(!nurRing)KP={w,vor};}
  // FS (NATUERLICH_FAHRPLAN.md): natürliche Kampfbewegungen, nur Bild. ?fs=0 alles aus, ?fs2=0 usw. je Schritt; auch von der Elternseite gelesen.
- // Eingeschaltet sind nur die Schritte in FS_AN: seit FS10 das Prügeln mit den Fäusten, seit FS19 Fallen, Liegen, Aufstehen, Knien, Gehen und Stehen (FS11 bis FS18) für alle Waffen. Alles andere bleibt hinter ?fs=1.
+ // Eingeschaltet sind nur die Schritte in FS_AN: seit FS10 das Prügeln mit den Fäusten, seit FS19 Fallen, Liegen, Aufstehen, Knien, Gehen und Stehen (FS11 bis FS18) für alle Waffen. Seit FS40 auch der Ausdruck (FS34 bis FS39, Welle 5), zurück mit ?fs40=0. Alles andere bleibt hinter ?fs=1.
  // ?fs19=0 nimmt nur Fallen und Gehen zurück. Dann wirken Ebenen und Kern wieder nur bei Faustkämpfern (FSNUR, gelesen in natur/ebenen.js und kern.js).
- const fsQ=(()=>{let q=location.search;try{q+='&'+(eltern?eltern.location.search.slice(1):'');}catch(e){}return s=>new RegExp('[?&]'+s+'(?![0-9])').test(q);})(),FS_AN=[2,3,4,5,6,7,8,9,10].concat(fsQ('fs19=0')?[]:[11,12,13,14,15,16,17,18]),FS=n=>!fsQ('fs=0')&&!fsQ('fs'+n+'=0')&&(FS_AN.includes(n)||fsQ('fs=1'));window.FSNUR=fsQ('fs=1')||!fsQ('fs19=0')?null:'fist';
+ const fsQ=(()=>{let q=location.search;try{q+='&'+(eltern?eltern.location.search.slice(1):'');}catch(e){}return s=>new RegExp('[?&]'+s+'(?![0-9])').test(q);})(),FS_AN=[2,3,4,5,6,7,8,9,10].concat(fsQ('fs19=0')?[]:[11,12,13,14,15,16,17,18]).concat(fsQ('fs40=0')?[]:[34,35,38,39,40]),FS=n=>!fsQ('fs=0')&&!fsQ('fs'+n+'=0')&&(FS_AN.includes(n)||fsQ('fs=1'));window.FSNUR=fsQ('fs=1')||!fsQ('fs19=0')?null:'fist';
  const JB=n=>FS(2)&&FS(3)&&!['jb','jb1','jb'+n].some(k=>fsQ(k+'=0'));/* JB7: Jubeln eingeschaltet */
  // RN3 (RENNEN_FAHRPLAN.md): natürliches Rennen, nur Bild. Aus bis zur Freigabe (RN_FREI in kampflauf.js), ?rn=1 an, ?rn=0 aus, ?rn3=0 bis ?rn11=0 je Schritt; gelesen auch von der Elternseite, weil L3AUS nur bekannte Schalter durchlässt.
  // Hier werden die Teile geladen und ihre Stellen in arena.js eingesetzt, angeschlossen wird in bereit(), also nach koennen-spiel, kampfansturm und kampfankunft.
@@ -131,6 +131,7 @@ var BUILD='4d7fba45';
   if(n==='koennen-spiel'&&JB(7)){const h=document.createElement('script');h.async=false;h.src='../natur/jubel/wahl.js?v='+V;h.onerror=()=>console.warn('JB7');document.body.appendChild(h);}/* JB7: wer jubelt wie, Kamera am Kampfende */
   if(n==='koennen-spiel'&&FS(2)&&FS(3)&&FS(4)&&FS(38)){const h=document.createElement('script');h.async=false;h.src='../natur/angst.js?v='+V;h.onerror=()=>console.warn('FS38');document.body.appendChild(h);}/* FS38: Angst, Aufgeben, Flucht */
   if(n==='koennen-spiel'&&FS(2)&&FS(3)&&FS(39)){const h=document.createElement('script');h.async=false;h.src='../natur/gruppe.js?v='+V;h.onerror=()=>console.warn('FS39');document.body.appendChild(h);}/* FS39: Kameraden und Verlierer */
+  if(n==='koennen-spiel'&&FS(2)&&FS(3)&&FS(4)&&FS(40)){const h=document.createElement('script');h.async=false;h.src='../natur/ausdruck.js?v='+V;h.onerror=()=>console.warn('FS40');document.body.appendChild(h);}/* FS40: Regie, wie oft was vorkommt */
   if(n==='koennen-spiel'){const h=document.createElement('script');h.async=false;h.src='kampfansturm.js?v='+V;document.body.appendChild(h);}/* Ansturm: Waffe schwingt nach hinten, Gebrüll; ?ansturm=0 */
   if(n==='koennen-spiel'&&!/[?&]ankunft=0(?![0-9])/.test(location.search)){const h=document.createElement('script');h.async=false;h.src='kampfankunft.js?v='+V;document.body.appendChild(h);}/* Schlag bei der Ankunft; ?ankunft=0 */}));
 

@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS35 (NATUERLICH_FAHRPLAN.md): zwölf Drohgesten mitten im Kampf, manchmal antwortet der andere. Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs35=0.
+// WAS DIE DATEI TUT: FS35 (NATUERLICH_FAHRPLAN.md): zwölf Drohgesten mitten im Kampf, manchmal antwortet der andere. Nur Bild, nur im Kampffenster von AT3, seit FS40 eingeschaltet, aus mit ?fs35=0.
 // zeige (Waffe auf ihn richten) · hals (Daumen über den Hals) · schild (auf den Schild schlagen) · brust (auf die Brust trommeln) · winke (heranwinken) · spuck (ausspucken) · faeuste (Fäuste ballen) · bruell (brüllen) · boden (auf den Boden zeigen) · leck (Klinge ablecken) · lach (auslachen) · kopf (Kopf schütteln)
 // Nur in Pausen, die der Kampf ohnehin hat (pause): niemand holt aus, keiner greift ihn an, er steht oder geht. Kommt ein Schlag, gilt die Geste im selben Bild nicht mehr und der Bewegungskern blendet von dort weiter.
 // Wer droht: eher der Selbstsichere, nie der Ängstliche. Gewürfelt wird einmal je Pause aus eigenem Darstellungszufall (Kennungen), nie aus dem Kampfzufall. Höchstens VOLL Gesten zugleich, nie zweimal dieselbe hintereinander.
@@ -113,21 +113,23 @@ const rest=(a,d,seit)=>a.cool>.12?Math.max(0,a.cool-(d>150?.35:0))/(M.combatStep
 // ══════ Wer droht, und wie? ══════ LISTE je Kämpfer: [{id, ab, bis}] nach der Uhr der Figur, damit eine Wiederholung dasselbe zeigt
 const WER=new WeakMap(),stand=a=>{let S=WER.get(a);if(!S)WER.set(a,S={L:[],t:-1e9,nr:0,pause:false,zuletzt:-1e9,ende:-1e9,b:M.s.battle});return S};let alle={b:null,t:-1e9};
 const laeuft=(b,t)=>{let n=0;for(const x of b.actors){const S=WER.get(x);if(S&&S.nun&&S.b===b&&Math.abs(S.t-t)<.2)n++}return n};
-function waehle(z,R,m,s,frist,gut){const a=z.a,S=stand(a),alt=S.L.slice(-3).map(e=>e.id);let W=0;const L=[];for(const q of ART.values()){if(gut&&!gut.includes(q.id)||alt.includes(q.id)||!q.geht(R)||!passt(q,R,z.abstand)||q.kern/EILE>frist*1.15)continue;const w=Math.max(0,q.wert(m,s,R));L.push([q,w]);W+=w}if(!L.length)return null;let x=hash(wer(a)+'|droh|'+S.nr)*W;for(const[q,w]of L)if((x-=w)<=0)return q;return L[L.length-1][0]}
+function waehle(z,R,m,s,frist,gut){const a=z.a,S=stand(a),alt=S.L.slice(-3).map(e=>e.id);if(N.regie&&!D.immer)alt.push(...N.regie.gesehen())/* FS40 */;let W=0;const L=[];for(const q of ART.values()){if(gut&&!gut.includes(q.id)||alt.includes(q.id)||!q.geht(R)||!passt(q,R,z.abstand)||q.kern/EILE>frist*1.15)continue;const w=Math.max(0,q.wert(m,s,R));L.push([q,w]);W+=w}if(!L.length)return null;let x=hash(wer(a)+'|droh|'+S.nr)*W;for(const[q,w]of L)if((x-=w)<=0)return q;return L[L.length-1][0]}
 const beginne=(S,q,t,mehr)=>{S.nun=Object.assign({id:q.id,ab:t,bis:t+q.dauer/(mehr&&mehr.eil||1)*uhr(),nr:++S.nr},mehr);S.L.push(S.nun);if(S.L.length>12)S.L.shift();S.zuletzt=t;return S.nun};
 const schluss=(S,t)=>{if(S.nun){S.nun.bis=Math.min(S.nun.bis,t);S.ende=t;S.nun=null}};
 const ANTWORT={hals:['lach','kopf','winke','spuck','faeuste'],lach:['bruell','faeuste','zeige','hals','spuck'],winke:['kopf','lach','winke','bruell','zeige'],default:['kopf','lach','winke','spuck','faeuste','zeige','bruell','schild','brust']};
+// FS40 (ausdruck.js): zugleich höchstens zwei große Gesten im Bild, nicht zu oft, in großen Kämpfen nur nah an der Kamera
+const darf=(a,art,q)=>{const R=N.regie;if(!R||D.immer||D.wunsch)return true;if(!R.darf(a,art))return false;R.nimm(a,art,q.id);return true};
 function frage(z){const a=z.a,b=M.s.battle,t=z.t,S=stand(a);if(S.b!==b){WER.delete(a);return frage(z)}if(alle.b!==b)alle={b,t:-1e9};
  if(t<S.t-1e-6){/* Wiederholung: nur zeigen, was da war */return S.L.find(e=>t>=e.ab&&t<e.bis)||null}
  const luecke=t-S.t>.2;S.t=t;if(luecke)schluss(S,t);const g=pause(z);if(!g){schluss(S,t);S.pause=false;S.pAb=null;return null}if(S.pAb==null)S.pAb=t;
  if(S.nun){if(t<S.nun.bis)return S.nun;schluss(S,t);return null}
  const m0=z.mut,H=N.haltung,m=H?H.sicher(m0):N.mut.sicher(m0),angst=H?H.angst(m0):N.mut.angst(m0),s=z.koennen?z.koennen.r.s:.5,R=rolle(z),frist=rest(a,z.abstand,(t-S.pAb)/uhr()),eil=q=>kl(q.kern/Math.max(.1,frist),1,EILE);
  // Antwort auf eine Geste des Gegners
- const G=WER.get(g),e=G&&G.b===b&&G.nun;if(e&&!e.antwort&&e.beantwortet!==a.id&&zielVon(g)===a&&BEGINN.has(a.state)&&!D.stumm){const x=hash(wer(a)+'|antwort|'+g.id+e.nr);if((G.t-e.ab)/uhr()>zw(P0.wartet[0],P0.wartet[1],x)){e.beantwortet=a.id;if((D.immer||hash(wer(a)+'|ja|'+g.id+e.nr)<P0.antwort*(1+.4*m)*(1-angst))&&t-S.ende>1){const q=waehle(z,R,m,s,Math.max(frist,.75),ANTWORT[e.id]||ANTWORT.default);if(q&&laeuft(b,t)<VOLL)return beginne(S,q,t,{antwort:true,eil:eil(q)})}}}
+ const G=WER.get(g),e=G&&G.b===b&&G.nun;if(e&&!e.antwort&&e.beantwortet!==a.id&&zielVon(g)===a&&BEGINN.has(a.state)&&!D.stumm){const x=hash(wer(a)+'|antwort|'+g.id+e.nr);if((G.t-e.ab)/uhr()>zw(P0.wartet[0],P0.wartet[1],x)){e.beantwortet=a.id;if((D.immer||hash(wer(a)+'|ja|'+g.id+e.nr)<P0.antwort*(1+.4*m)*(1-angst))&&t-S.ende>1){const q=waehle(z,R,m,s,Math.max(frist,.75),ANTWORT[e.id]||ANTWORT.default);if(q&&laeuft(b,t)<VOLL&&darf(a,'antwort',q))return beginne(S,q,t,{antwort:true,eil:eil(q)})}}}
  if(S.pause)return null;if(!BEGINN.has(a.state)||frist<.42)return null;
  S.pause=true;S.wurf=(S.wurf||0)+1;const w=D.wunsch,anfang=b.time<5&&!S.nr;if(!D.immer&&(t-S.zuletzt<P0.ruhe*uhr()||t-alle.t<P0.ruheAlle*uhr()))return null;if(laeuft(b,t)>=(D.immer?VOLL:1))return null;
  const p=D.immer?1:(anfang?P0.anfang*(.45+.55*m+.2*(1-s)):P0.pause[0]+P0.pause[1]*m)*(1-angst);if(hash(wer(a)+'|pause|'+S.wurf)>=p)return null;
- const q=w&&ART.has(w)?(ART.get(w).geht(R)&&passt(ART.get(w),R,z.abstand)?ART.get(w):null):waehle(z,R,m,s,frist);if(!q)return null;alle.t=t;return beginne(S,q,t,{eil:eil(q)})}
+ const q=w&&ART.has(w)?(ART.get(w).geht(R)&&passt(ART.get(w),R,z.abstand)?ART.get(w):null):waehle(z,R,m,s,frist);if(!q||!darf(a,'droh',q))return null;alle.t=t;return beginne(S,q,t,{eil:eil(q)})}
 
 const lauf35=(e,t)=>(t-e.ab)/uhr()*(e.eil||1);
 function haltung(z){const e=z.fs35,q=ART.get(e.id),v=lauf35(e,z.t),R=rolle(z),p=K.kurve(q.K,v*1000),s=z.koennen?z.koennen.r.s:.5,g=zw(1.25,.8,s)/* der Anfänger übertreibt, der Veteran spart */,P={};for(const k in p)P[k]=Array.isArray(p[k])?p[k].slice():p[k];

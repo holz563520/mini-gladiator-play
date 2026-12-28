@@ -216,6 +216,7 @@ function folge(L){const Z=N.eb.zahl;for(const F of L)if(!F.ding){F.gedreht=RUECK
     /* FS30: Zwei ruhende Hände, eine davon greift vorn an den Schaft (foreF): welche oben liegt, ist gleich. Sonst gäbe die Hand nach, die vor das Gesicht des anderen gehört */if(gw===1&&A.w?.id!=='fist'&&B.w?.id!=='fist'&&(S.n==='foreF'&&T.n==='armN'||S.n==='armN'&&T.n==='foreF')&&ia.schlag!==S.n&&ib.schlag!==T.n)gw=.5;
     /* FS10: Die hintere Faust ist noch unterwegs und der andere geduckt: sein Kopf bleibt vor dem Rumpf des Schlägers, die Faust kommt erst im Treffer davor */if(gw===1&&(!sa&&ia.schlag==='armF'&&S.n==='armF'&&w>0&&T.n==='kopf'&&ib.tief||!sb&&ib.schlag==='armF'&&T.n==='armF'&&w<0&&S.n==='kopf'&&ia.tief))gw=.5;
     if(gw===10&&!gg&&!fl&&L.length>2)gw=7;/* FS10: Schlagen mehrere aufeinander ein, gibt eher nach, wer nur danebensteht, als die treffende Faust */
+    if(gw===10&&g!==undefined&&ia.liegt&&ib.liegt)gw=12;/* FS40: Zwei, die schon aufeinander liegen, tauschen nie. Geht es im Kreis nicht auf, gibt eher jemand nach, der steht und sich bewegt */
     NEU.set(k,w*v);(w>0?S:T).unter.push(w>0?T:S,gw,k,w*v);continue}
    (w>0?S:T).unter.push(w>0?T:S,1,null,0)}}
  // Der Reihe nach das Nächste nehmen, unter dem alles schon liegt. Geht nichts mehr, steckt ein Kreis darin: ihn suchen und genau seine leichteste Kante lösen
@@ -233,7 +234,7 @@ function folge(L){const Z=N.eb.zahl;for(const F of L)if(!F.ding){F.gedreht=RUECK
 
 // ══════ Anschlüsse für arena.js ══════
 // FS10, FS19: Mit ?fs19=0 sind nur die Fäuste eingeschaltet (FSNUR aus kampffenster.js), sonst gilt alles hier für jeden. Teil für Teil gemalt wird dann nur, wer mit bloßen Händen kämpft, und wer dicht bei ihm steht; alle anderen Figuren malt arena.js wie bisher
-const NUR=window.FSNUR||null,fuer=a=>!NUR||!!(a.g&&a.g.body)&&(M.weapon(a).id===NUR||!!(N.jubel&&N.jubel.laeuft(a))/* JB1, JB6 */);
+const NUR=window.FSNUR||null,fuer=a=>!NUR||!!(a.g&&a.g.body)&&(M.weapon(a).id===NUR||!!(N.regie&&N.regie.dabei(a))/* FS40 */||!!(N.jubel&&N.jubel.laeuft(a))/* JB1, JB6 */);
 const LEER=[],holen=()=>LEER.pop()||new Blatt(),zurueck=B=>{B.leer();LEER.push(B)};
 // Eine Figur allein (auch in die Zwischenbilder von arena.js)
 function einzeln(a,echt,setze,male){const B=holen();B.auf(echt);const F=B.figur(a);F.y=a.y;const zw=a._paintCtx===echt;if(zw)a._paintCtx=B;/* Zwischenbild: gangarten.js erkennt die Fläche daran und rechnet Waffenspitze und Trefferstelle zurück ins Feld */

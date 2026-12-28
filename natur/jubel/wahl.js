@@ -63,8 +63,8 @@ function reihe(b,a,schon){const L=lage(a,b),key=b.id+'|'+a.id+'|'+J.stand0().key
  return R}
 
 // ══════ Einfacher Jubel ab dem vierten Sieger ══════ Gesten aus kurz.js, je Mann eigener Takt; die Reihe ist versetzt, darum macht der Nachbar etwas anderes
-const EINF=['faust','waffe','schrei','brust','abwink','nick'],platz=new WeakMap();
-function gesten(z){const Q=J.kurz&&J.kurz.arten,j=z.J,von=Math.sin(z.a.a||0)<-.36;if(!Q)return[];return EINF.map(n=>Q.get(n)).filter(q=>q&&(!q.frei||j.frei)&&(!q.nah||j.hand==='nah')&&(!q.waffe||j.waffe&&(j.links?z.arm.l:z.arm.r))&&(!von||q.rueck))}
+const EINF=['faust','waffe','schrei','brust','abwink','nick'],RUHIG=['brust','abwink','nick']/* FS40: zwei jubeln groß, die anderen bleiben ruhig */,platz=new WeakMap();
+function gesten(z){const Q=J.kurz&&J.kurz.arten,j=z.J,von=Math.sin(z.a.a||0)<-.36;if(!Q)return[];return(N.regie?RUHIG:EINF).map(n=>Q.get(n)).filter(q=>q&&(!q.frei||j.frei)&&(!q.nah||j.hand==='nah')&&(!q.waffe||j.waffe&&(j.links?z.arm.l:z.arm.r))&&(!von||q.rueck))}
 function takt4(z){const Z=J.stand0();let p=platz.get(z.a);if(!p||p.Z!==Z){const L=Z.b.actors.filter(x=>x.state==='celebrate'&&!Z.S.has(x));p={Z,nr:Math.max(0,L.indexOf(z.a)),C:1.7+.9*wuerfel(z.a.id+'|takt'),ab:1.3*wuerfel(z.a.id+'|ab')};platz.set(z.a,p)}
  const t=Z.uhr+p.ab,n=Math.floor(t/p.C),v=t-n*p.C-.35,G=gesten(z),q=v>=0&&v<.9&&G.length?G[(n+p.nr)%G.length]:null;return{q,v,n}}
 const einfach={gilt(z){if(!z.arm.r&&!z.arm.l||J.stand0().b.actors.length>24/* Leistung: im großen Kampf bleibt es beim bisherigen */)return false;z.J=J.rolle(z.a,z.w,z.arm);const T=takt4(z);return T.q?'einfach|'+T.q.id+T.n:'einfach'},
