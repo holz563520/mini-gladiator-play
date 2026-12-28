@@ -91,7 +91,7 @@ function frei(z,w,von,bis,ohne){if(AUS)return{ok:1};if(!z||!wesenOk(w))return{ok
   if(n>0?d+n>von:p.ruht)return{ok:0,grund:'hurt',bis:n>0?d+n:null};
   var Z=a.fa&&Array.isArray(a.fa.zug)?a.fa.zug:[];for(i=0;i<Z.length;i++)if(Z[i]&&Array.isArray(Z[i].ids)&&Z[i].ids.indexOf(pid)>=0){h=heimTag(z,Z[i]);if(h==null||h>=von)return{ok:0,grund:'away',bis:h}}
   if(a.ang&&Array.isArray(a.ang.zug)&&a.ang.zug.some(function(t){return t&&Array.isArray(t.ids)&&t.ids.indexOf(pid)>=0}))return{ok:0,grund:'away',bis:null};
-  var KO=root.AT3KOMITEE,g=null;try{g=KO&&KO.gebunden?KO.gebunden(z,pid):null}catch(e){}if(g)return{ok:0,grund:'busy',bis:null}}
+  var KO=root.AT3KOMITEE,g=null;try{g=KO&&KO.gebunden?KO.gebunden(z,pid):null}catch(e){}if(g&&!(ohne&&ohne.ziel===g))return{ok:0,grund:'busy',bis:null}}      // MA8b: für einen Plan seines eigenen Ziels ist ein gebundener Mann frei (Notiz MA6, Punkt 12)
  for(i=0;i<L.length;i++){if(L[i]===ohne)continue;for(j=0;j<L[i].halt.length;j++){h=L[i].halt[j];if(h&&h.w===w&&ganz(h.von,0,1e9)&&ganz(h.bis,h.von,1e9)&&h.von<=bis&&h.bis>=von)return{ok:0,grund:'busy',bis:h.bis}}}
  // Spielerbefehl: was er heute schon für den Mann bestimmt hat (Termin in der eigenen Arena, Hilfe in der Schmiede, unterwegs zum Tor)
  if(pid!=null&&von<=d){var FA=LADE('AT3FREMDARENA','fremdarena.js'),ok=true;try{ok=!FA||!z.per||FA.frei(z,a,pid)}catch(e){}if(!ok)return{ok:0,grund:'busy',bis:d}}

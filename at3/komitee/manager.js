@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: Die großen Entscheidungen von Quintus: „The Ten-Day Drill“ (AT3 Schritt KO6, KOMITEE_FAHRPLAN.md) und „The Season“ (MA8a, eigener Abschnitt unten). Phase MA, Redner Quintus, meldet sich bei AT3KOMITEE an (komitee.js, Schnittstelle Teil 1). Weltkern, nichts zu sehen.
+// WAS DIE DATEI TUT: Die großen Entscheidungen von Quintus: „The Ten-Day Drill“ (AT3 Schritt KO6, KOMITEE_FAHRPLAN.md), „The Season“ (MA8a) und „Make Him Famous“ (MA8b), je ein eigener Abschnitt unten. Phase MA, Redner Quintus, meldet sich bei AT3KOMITEE an (komitee.js, Schnittstelle Teil 1). Weltkern, nichts zu sehen.
 // Drei Wege: shields (Bereich wall), hit (Bereich strength), be (nichts tun, das Thema ruht zehn Tage). Kein eigenes Lernen: Die Männer bekommen den vorhandenen Trainingsbefehl (kellerplan.js befehl, Feld tb), gelernt wird in training.js.
 // Wer: alle lebenden Männer ohne Trainingsbefehl des Spielers, höchstens 64. Wer später einen eigenen Befehl (oder Auto) vom Spieler bekommt, gehört wieder ihm: sein tb wird nie mehr angefasst.
 //  Erkannt wird unser Befehl am Beginn: Er gilt ab dem laufenden Abschnitt (d.ab), ein Befehl des Spielers danach immer erst ab dem nächsten. Darum ist auch derselbe Bereich vom Spieler unterscheidbar.
@@ -158,12 +158,101 @@ function sTag(z,Z){var S=SA(),q=sKenn(Z),s,b;EI();if(!S||S.AUS)throw new Error('
  b=sBlatt(z,Z);return b&&b.urteil!=='off'?'fertig':'hinfaellig'}      // vorbei: Urteil steht im Buch. Vom Spieler anderswo abgebrochen oder verschwunden: hinfällig
 function sEnde(z,Z,wie){var S=SA(),s;if(wie==='fertig'||!S)return;s=S.stand(z);if(s&&s.q===sKenn(Z))S.ab(z,s.q)}      // Take it down: CALLED OFF im Buch, wer noch nicht abgereist ist, ist frei
 
+// ══ MA8b: Make Him Famous (MANAGER_FAHRPLAN.md, „Große Entscheidungen“ 2) ══
+// Ein Mann wird 20 Tage lang zum Star: Er übt auf Befehl, und Quintus meldet ihn zu jedem Turnier an, das zu ihm passt (Aussicht auf den Turniersieg am Abreisetag mindestens PASST). Losgeschickt wird nur über AT3EINSATZ, gekämpft nur im vorhandenen Turnier.
+// Wege: „m<pid>“ der fertige Mann (meistes erwartetes Preisgeld), „m<pid>“ der Lehrling (lernt am meisten, hat aber schon ein passendes Turnier vor sich), „none“ (kein Liebling, das Thema ruht 30 Tage).
+//  Gibt es keinen Lehrling, der wenigstens MEHR stärker wächst als der Fertige, ist es keine Entscheidung, und Quintus fragt nicht. Die Kennung trägt den Mann: Angenommen wird nie ein anderer als der gezeigte.
+// Wann: erst nach der ersten Antwort an Quintus (The Ten-Day Drill bleibt sein erstes Thema), OWN Tage nach der letzten eigenen Wahl, dasselbe nach WIEDER Tagen, nie neben einem anderen seiner Ziele. Ist The Season fällig, tritt der Star zurück.
+// Ehrlich: Der Kalender rechnet Wunden aus früheren Runden nicht ein und verspricht einem Mann zu viel (auf der Leiter gesagt 79 %, gewonnen 39 %). Hier zählt darum die an ganzen Turnieren gemessene Aussicht (WUND): für die Auswahl, das Preisgeld und die Todesgefahr.
+// Üben: Bereich strength, Fernkämpfer range. Gemessen (tools/ma8b-welt.cjs ueben): Bei gleicher Lernmenge gewinnt, wer Gewichte hebt, etwas öfter; die Siegchance des Spiels kennt den Unterschied nicht, die Zahlen im Vortrag rechnen ihn darum nicht ein.
+//  Hat der Spieler ihm selbst etwas befohlen, bleibt das stehen und das Ziel wartet (Stand.spieler), bis er wieder auf Auto ist.
+// Verzicht: Solange das Ziel läuft, lehnen Raubzug (rzLos) und Nachtarbeit (naLos) ihn ab wie jeden Beschäftigten (Hülle um AT3RAUBZUG.befehl und AT3NACHTZUG.befehl). Schickt der Spieler ihn selbst in eine Arena, tritt Quintus von diesem Turnier zurück (einsatz.js).
+//  Termine: Sein Plan liegt, sobald ein passendes Turnier in Sicht ist. Pläne kommen der Reihe nach dran, und es läuft nur ein Turnier zugleich: Später Geplante bekommen, was übrig bleibt.
+// Tod, Verkauf: hinfaellig, an der Wand „failed upwards“. Ist sein letzter Zug noch nicht gebucht, wartet das Ziel darauf, damit die Siege stimmen.
+// ziel.d = {m: pid, b: Bereich, t: letzter Suchtag, z: {k, ort, tag} nächster Auftritt oder null}. Die Tagesarbeit (Suche, Anmelden) läuft einmal je Spieltag in der Hülle um AT3KOMITEE.schritt und schreibt dabei wie KO6 ihr eigenes d; in tag und themen wäre sie zu teuer.
+var F_TAGE=20,F_HALB=10,WIEDER=30,PASST=.3,MEHR=.2,F_KOPF=12,M31=2147483647;
+// gemessen 28.12.2026 (tools/ma8b-welt.cjs eichung, 1.195 ganze Turniere): [vom Kalender gesagte Siegchance, wirklich gewonnen, gestorben, Anteil am ganzen Preis]. leiter = Stay on the Sand (fünf Runden ohne Pflege), baum = die übrigen Gladiatorenturniere
+var WUND={leiter:[[0,0,.35,.1],[.21,.04,.23,.18],[.38,.06,.21,.2],[.52,.13,.21,.27],[.69,.17,.2,.32],[.79,.39,.17,.52],[.89,.77,.08,.85],[.96,.92,.02,.94],[1,1,0,1]],
+ baum:[[0,0,.3,.1],[.2,.04,.26,.16],[.37,.08,.25,.27],[.53,.22,.24,.45],[.67,.53,.14,.67],[.81,.7,.09,.8],[.88,.81,.08,.88],[.96,.96,.01,.98],[1,1,0,1]]};
+function wund(t,c){if(/challenge$/.test(t.name))return{sieg:c.sieg,tod:c.tod||0,gold:c.sieg};var W=/sand$/.test(t.name)?WUND.leiter:WUND.baum,s=c.sieg;for(var i=1;i<W.length-1&&s>W[i][0];i++);var a=W[i-1],b=W[i],f=Math.max(0,Math.min(1,(s-a[0])/(b[0]-a[0])));return{sieg:a[1]+(b[1]-a[1])*f,tod:a[2]+(b[2]-a[2])*f,gold:a[3]+(b[3]-a[3])*f}}
+function EZ(){var E=hol('AT3EINSATZ','einsatz.js');return E&&!E.AUS?E:null}
+function TE(){var X=hol('AT3TERMINE','termine.js');if(!X||X.AUS)return null;if(!X.ma8b&&typeof X.ueben==='function'){var alt=X.ueben;X.ma8b=1;
+  X.ueben=function(z,t,w){var u=alt.apply(X,arguments),Z=u&&fVon(z,+String(w).slice(2));if(Z)u.bereiche=[Z.d.b];return u}}return X}      // der Einsatzplaner übt mit dem Star, was der Star ohnehin übt
+function fOffen(z){return z&&z.ko?z.ko.ziele.filter(function(Z){return Z.phase==='MA'&&Z.thema==='star'&&Z.d}):[]}
+function fVon(z,pid){return fOffen(z).filter(function(Z){return Z.d.m===pid})[0]||null}
+function fPid(weg){var m=/^m(\d+)$/.exec(String(weg));return m?+m[1]:0}
+function fSperre(name,pfad,art){var X=hol(name,pfad);if(!X||X.ma8b||typeof X.befehl!=='function')return;var alt=X.befehl;X.ma8b=1;X.befehl=function(z,a,w){if(a===art&&w&&Array.isArray(w.ids)&&w.ids.some(function(i){return fVon(z,i)}))
+  w=Object.assign({},w,{ids:w.ids.map(function(i){return fVon(z,i)?M31:i})});return alt.call(X,z,a,w)}}      // niemand heißt M31: die Antwort ist die vorhandene für Beschäftigte („nobody“)
+function fName(z,pid,neben){var n=String(mann(z,pid).g.name||'?'),k=n.split(' ')[0].slice(0,14),a=neben&&mann(z,neben);return a&&String(a.g.name||'?').split(' ')[0].slice(0,14)===k?n.slice(0,24):k}
+function fBereich(g){return g.role==='Fernkämpfer'&&!K().ZU.range?'range':'strength'}
+function fWert(b){return b==='range'?'precision':'strength'}
+// Die Stufe eines Turniers richtet sich nach dem besten Mann der Schule am Tag der Ansage. Steigt der bis dahin auf, steigt das Turnier mit: Das wird hier vorhergesagt, sonst säße der Lehrling vor Turnieren, die längst zu schwer sind
+function fSteigt(z,L){var A=hol('AT3ARENATURNIER','arenaturnier.js'),S=hol('AT3ARENASTUFE','arenastufe.js'),R=hol('AT3KAMPFRAT','kampfrat.js'),d=heute(z),best=null,b=-1,C=hol('AT3CHANCE','kampfchance.js'),i,p,s;if(!A||!A.schildStufe||!S||!R||!C)return L;
+ for(i in z.gla.per){p=mann(z,i);if(p&&(s=C.staerke(p.g))>b){b=s;best=p.g}}if(!best)return L;var N={},heuteS=A.schildStufe(best);
+ return L.map(function(t){if(t.art!=='gladiator'||t.fest||!/^TR:\d+$/.test(t.id)||t.ansage<=d)return t;var n=Math.min(F_TAGE,t.ansage-d),st=N[n]||(N[n]=A.schildStufe(R.nach(best,n)));if(st<=heuteS||t.stufe>=st)return t;
+  return Object.assign({},t,{stufe:st,preis:Math.round(t.preis*S.STUFEN[st].preis/S.STUFEN[t.stufe].preis)})})}
+// Passende Gladiatorenturniere für einen Mann bis zum Tag bis (Bogenschießen und Tiere nie: dafür ist WUND nicht gemessen): [{t, c: Aussicht am Abreisetag nach dem Üben}]
+function fAussicht(z,t,pid){var c=TE().chance(z,t,['m:'+pid],Math.max(0,Math.max(t.ansage,t.los-1)-heute(z)));return c.unbekannt||c.skulls===5?null:wund(t,c)}
+function fTermine(z,L,pid,bis){var d=heute(z);return L.filter(function(t){return t.art==='gladiator'&&!t.einlass&&d<=t.los&&t.tag+t.tage-1<=bis}).map(function(t){return{t:t,c:fAussicht(z,t,pid)}}).filter(function(e){return e.c&&e.c.sieg>=PASST})}
+var FM={k:'',e:null,gut:null,wann:''};
+function fKand(z){var k=[z.wg?z.wg.seed:0,z.tick,z.gla?z.gla.zaehler:0,z.ko.n].concat(z.gla?Object.keys(z.gla.per).map(function(i){var p=z.gla.per[i];return i+'.'+p.gv+'.'+p.hp+'.'+(p.g?p.g.name:'')}):[]).join('|');if(FM.k===k)return FM.e;var X=TE(),C=hol('AT3CHANCE','kampfchance.js'),A=hol('AT3ASSESS','assessment.js'),R=hol('AT3KAMPFRAT','kampfrat.js'),e=null,d=heute(z);
+ if(X&&C&&!C.AUS&&R&&EZ()&&z.gla){var M=frei(z).filter(function(i){return !z.gla.per[i].ruht&&(!A||!A.bekannt||A.bekannt(i,'kampfwert',z))}).map(function(i){return{i:i,g:mann(z,i).g,s:C.staerke(mann(z,i).g)}}).sort(function(a,b){return b.s-a.s||a.i-b.i}).slice(0,F_KOPF),
+   T0=M.length>=MIN?fSteigt(z,X.liste(z,d,F_TAGE+1)):[],P=!T0.length?[]:M.map(function(m){m.T=fTermine(z,T0,m.i,d+F_TAGE);m.gold=0;m.tod=1;m.T.forEach(function(e){m.gold+=e.c.gold*e.t.preis;m.tod*=1-e.c.tod});m.tod=1-m.tod;m.nach=R.nach(m.g,F_TAGE);m.mehr=C.staerke(m.nach)-m.s;return m}).filter(function(m){return m.T.length}),
+   a=P.slice().sort(function(x,y){return y.gold-x.gold||x.i-y.i})[0],b=a&&P.filter(function(m){return m!==a&&m.mehr>=a.mehr+MEHR&&m.gold<a.gold}).sort(function(x,y){return y.mehr-x.mehr||x.i-y.i})[0];
+  if(b){var st=Math.min.apply(null,a.T.concat(b.T).map(function(e){return e.t.stufe}));e=[a,b].map(function(m,j){var h=C.schaetze([m.g],st),n=C.schaetze([m.nach],st);return{pid:m.i,voll:m.g.name,name:fName(z,m.i,(j?a:b).i),T:m.T,gold:m.gold,tod:m.tod,heute:h.sieg,nach:n.sieg,stufe:st}})}}
+ var wann=(z.wg?z.wg.seed:0)+'|'+d;if(e)FM.gut=e,FM.wann=wann;else if(FM.wann===wann&&FM.gut&&FM.gut.every(function(m){var p=mann(z,m.pid);return p&&!p.ruht&&!KO.gebunden(z,m.pid)&&p.g.name===m.voll}))e=FM.gut;      // der Kalender lässt eine langsame Frage für den Tag ruhen: dann gilt, was am Morgen stand
+ FM.k=k;FM.e=e;return e}
+function fThema(z,saison){var Ko=z.ko,t=heute(z),w=-1,f=-1;if(saison||KO.offen(z).some(function(Z){return Z.phase==='MA'})||z.ma&&z.ma.saison)return null;
+ Ko.archiv.forEach(function(e){if(e.phase==='MA'&&e.art==='wahl'&&e.wie==='gewaehlt'){w=Math.max(w,e.tag);if(e.thema==='star')f=Math.max(f,e.tag)}});Ko.chronik.forEach(function(e){if(e.phase==='MA'){w=Math.max(w,e.start);if(e.thema==='star')f=Math.max(f,e.start)}});
+ return w<0||t<w+OWN||f>=0&&t<f+WIEDER||!bereit()||!fKand(z)?null:{id:'star',art:'wahl',rang:4,titel:'ma.star.titel'}}
+function fp(k,n,e,ehr){return{k:'ma.star.'+k,n:n,e:e,ehr:ehr}}
+function pz(x){return Math.round(100*x)}
+function fZelle(z,k){var A=z.wg&&z.wg.ans;return A&&A.orte?A.orte[k]&0xffffff:null}
+function fWahl(z){var E=fKand(z);if(!E)throw new Error('Make Him Famous: keine zwei Kandidaten');var A=E[0],B=E[1],O=[],da={};
+ A.T.concat(B.T).map(function(e){return e.t}).sort(function(a,b){return a.tag-b.tag}).forEach(function(t){var c=fZelle(z,t.k);if(!da[t.id]&&c!=null&&O.length<8){da[t.id]=1;if(!O.some(function(o){return o.k===c}))O.push({k:c,name:t.ort||'?'})}});
+ function weg(m,j){var n=m.T.length;return{id:'m'+m.pid,name:m.name,tage:F_TAGE,gewinn:[fp(j?'g.jung':'g.alt',0,'wert','s'),fp(n===1?'g.start.1':'g.start',n,'wert','s'),fp('g.gold',sRund(m.gold),'gold','s'),fp('g.nach',pz(m.nach),'pct','s')],
+   preis:[fp('p.mann',1,'men','w'),fp('p.tod',Math.max(1,pz(m.tod)),'pct','s'),fp('p.ende',0,'wert','w')],verzicht:[fp('v.raub',F_TAGE,'days','w'),fp('v.andere',0,'wert','w')]}}
+ var T0=[{d:{art:'vergleich',titel:'ma.star.t1',einheit:'pct',namen:['ma.star.heute','ma.star.nachher'],paare:E.map(function(m){return{k:m.name,vor:pz(m.heute),nach:pz(m.nach),ehr:'s'}})},satz:['ma.star.s1',{a:A.name,b:B.name,n:A.stufe}],zeig:1,rufe:[['keeneye','ma.star.r1']]},
+  {d:{art:'balken',titel:'ma.star.t2',einheit:'pct',werte:E.map(function(m){return{k:m.name,n:Math.max(1,pz(m.tod)),ehr:'s'}})},satz:['ma.star.s2',{}],zeig:1,rufe:[['bliss','ma.star.r2']]}];
+ if(O.length)T0.push({d:{art:'karte',titel:'ma.star.t3',orte:O,wege:O.slice(1).map(function(o,i){return[i,i+1]})},satz:['ma.star.s3',{}],rufe:[['greasepalm','ma.star.r3']]});
+ return{titel:'ma.star.titel',kurz:['ma.star.kurz',{a:A.name,b:B.name}],tafeln:T0,wege:[weg(A,0),weg(B,1),
+  {id:'none',name:'ma.star.w.none',tage:WIEDER,gewinn:[fp('g.none',0,'wert','w')],preis:[fp('p.none',0,'gold','w')],verzicht:[fp('v.none',WIEDER,'days','w')]}]}}
+function fEigen(p,d){var b=p&&p.tb?Array.isArray(p.tb)?p.tb:p.tb.b||[]:[];return b.length>0&&b.join()!==d.b}      // der Spieler hat ihm selbst etwas anderes befohlen
+function fPlaene(z,Z){var E=EZ();return E?E.liste(z).filter(function(p){return p.ziel===Z.id}):[]}
+function fUebe(z,d){var p=mann(z,d.m);if(p&&!fEigen(p,d)&&!(p.tb&&(p.tb.b||p.tb).length)){setze(z,p,[d.b]);z.gla.zaehler++}}
+// Einmal je Spieltag: üben lassen und das nächste passende Turnier belegen
+function fMorgen(z,Z){var d=Z.d,t=heute(z),E=EZ(),X=TE(),p=mann(z,d.m),P,neu=null,i;d.t=t;if(!E||!X||!p||fEigen(p,d))return;fUebe(z,d);P=fPlaene(z,Z);
+ // Passt das belegte Turnier nicht mehr (Stufe gestiegen, Mann verletzt), sagt er ab und sucht weiter
+ P=P.filter(function(e){var x,c;if(e.zu!=='vor')return true;x=X.termin(z,e.termin);c=x&&fAussicht(z,x,d.m);if(c&&c.sieg>=PASST)return true;return !E.ab(z,e.q).ok});
+ if(P.length)return;d.z=null;var bis=t+Z.tage-Z.n,L=fTermine(z,fSteigt(z,X.liste(z,t,Math.min(30,bis-t+1))).concat(X.briefe(z)),d.m,bis).sort(function(a,b){return a.t.tag-b.t.tag});
+ for(i=0;i<L.length&&!neu;i++){var e=L[i].t;if(e.min===1&&E.start(z,{q:'st'+Z.id+'x'+Z.start+'.'+t+'.'+e.id,termin:e.id,ids:['m:'+d.m],ersatz:[],ziel:Z.id}).ok)neu=e}
+ if(neu)d.z={k:neu.k,ort:String(neu.ort||'').slice(0,40),tag:neu.tag};z.ko.n++}
+function fTakt(z){var L=fOffen(z);if(!L.length)return;TE();fSperre('AT3RAUBZUG','raubzug.js','rzLos');fSperre('AT3NACHTZUG','nachtzug.js','naLos');L.forEach(function(Z){if(Z.d.t!==heute(z))fMorgen(z,Z)})}
+(function(){var alt=KO.schritt;KO.schritt=function(z){var neuerTag=z&&z.ko&&z.ko.d!==heute(z),r;if(neuerTag)try{if(!fOffen(z).length)fThema(z,null)}catch(x){}      // die Kandidaten einmal am Morgen rechnen, themen findet sie fertig
+  r=alt.apply(KO,arguments);try{fTakt(z)}catch(x){if(root.console)root.console.warn('MA8b:',x)}return r}})();
+function fAkte(z,Z){var E=hol('AT3EINSATZ','einsatz.js');return E&&E.akte?E.akte(z,Z.id):{siege:0,gold:0,kaempfe:0,n:0,gew:0}}
+function fStand(z,Z){var pid=Z.d?Z.d.m:fPid(Z.weg),p=mann(z,pid),d=Z.d||{m:pid,b:p?fBereich(p.g):'strength',z:null},a=Z.d?fAkte(z,Z):{siege:0,gold:0},w=fWert(d.b),k='ma.st.'+w,v=p&&typeof p.g.stats[w]==='number'?rund(p.g.stats[w],1):Z.letzt?Z.letzt.wirkung[2].nach:Z.vor[k]||0,r=Math.max(0,Z.tage-Z.n),F=[{art:'wert',id:'wins',k:'ma.star.siege'}],s,q,eig=p&&Z.d&&fEigen(p,d);
+ F.push({art:'person',id:String(pid),k:Z.name});if(d.z&&d.z.ort)F.push({art:'stadt',id:String(d.z.k),k:d.z.ort});
+ q=Z.d&&fPlaene(z,Z).some(function(e){return e.zu==='weg'});s=!Z.d||p&&Z.d.t<0?['ma.star.st.start',{}]:!p?['ma.star.st.tot',{}]:q?['ma.star.st.fort',{a:Z.name,ort:d.z&&d.z.ort||'?'}]:d.z?['ma.star.st.plan',{ort:d.z.ort||'?',n:d.z.tag}]:['ma.star.st.leer',{n:r}];
+ return{teil:Z.tage?Z.n/Z.tage:0,schritt:s,spieler:eig?{k:'ma.star.eigen',wohin:'men:'+pid}:null,faeden:F,
+  wirkung:[{k:'ma.star.siege',vor:0,nach:a.siege,e:'wert',ehr:'w',quelle:'ma.star.q.akte'},{k:'ma.star.gold',vor:0,nach:a.gold,e:'gold',ehr:'w',quelle:'ma.star.q.akte'},{k:k,vor:v,nach:v,e:'wert',ehr:'w',quelle:'ma.star.q.wert'}]}}
+function fBericht(z,Z,ende){var s=ende&&Z.stand?Z.stand:fStand(z,Z),W=s.wirkung,a=fAkte(z,Z),soll=Z.gewinn[2].n,T0=[{d:{art:'balken',titel:'ma.star.b1',einheit:'gold',werte:[{k:'ma.star.gesagt',n:soll,ehr:'s'},{k:'ma.star.gezahlt',n:W[1].nach,ehr:'w'}]},satz:['ma.star.bs1',{}],zeig:1},
+  {d:{art:'vergleich',titel:'ma.star.b2',einheit:'wert',paare:[{k:W[2].k,vor:W[2].vor,nach:W[2].nach,ehr:'w'}]},satz:['ma.star.bs2',{a:Z.name}],zeig:0}];
+ if(Z.lauf&&Z.lauf.p.length>=3&&W[0].nach)T0.push({d:{art:'verlauf',titel:'ma.star.b3',einheit:'wert',reihen:[{k:Z.lauf.k,p:Z.lauf.p,ehr:Z.lauf.ehr}]},satz:['ma.star.bs3',{}],zeig:0});
+ return{titel:'ma.star.titel',kurz:[ende?a.gew?'ma.star.e.titel':W[0].nach?'ma.star.e.siege':'ma.star.e.nichts':W[0].nach?'ma.star.halb':'ma.star.halb.0',{a:Z.name,b:W[0].nach,n:Math.max(0,Z.tage-Z.n)}],tafeln:T0,wege:[]}}
+function fStart(z,weg,Z){if(weg==='none')return{ok:1,ohne:1};var pid=fPid(weg),p=mann(z,pid);if(!p)return{ok:0,grund:'nobody'};if(!bereit()||!EZ()||!TE())return{ok:0,grund:'closed'};if(z.ma&&z.ma.saison)return{ok:0,grund:'season'};
+ if(!KO.binde(z,Z.id,[pid]).length)return{ok:0,grund:'nobody'};Z.d={m:pid,b:fBereich(p.g),t:-1,z:null};fUebe(z,Z.d);return{ok:1}}      // das erste Turnier belegt fTakt beim nächsten Schlag
+function fTag(z,Z){if(!Z.d)return'hinfaellig';if(mann(z,Z.d.m))return;return Z.n+1<Z.tage&&fPlaene(z,Z).some(function(e){return e.zu==='weg'})?undefined:'hinfaellig'}
+function fEnde(z,Z){var d=Z.d,E=EZ(),p;if(!d)return;if(E)fPlaene(z,Z).forEach(function(e){if(e.zu==='vor')E.ab(z,e.q)});p=mann(z,d.m);if(p&&p.tb&&(p.tb.b||p.tb).length&&!fEigen(p,d)){setze(z,p,[]);z.gla.zaehler++}}      // wer schon unterwegs ist, kommt normal heim
+function fHalb(z){return fOffen(z).filter(function(Z){return Z.n===F_HALB&&mann(z,Z.d.m)}).map(function(Z){return{id:'star',art:'stand',rang:1,ziel:Z.id,titel:'ma.star.titel'}})}
+
 // ── Anmelden: je Thema die eigenen Funktionen ──
 function alleThemen(z){var L=themen(z),s;if(sLaeuft(z)){L=L.filter(function(t){return t.art!=='wahl'});KO.offen(z).forEach(function(Z){if(Z.phase==='MA'&&Z.thema==='season'&&Z.n===S_HALB)L.push({id:'season',art:'stand',rang:1,ziel:Z.id,titel:'ma.season.titel'})})}
- else if((s=sThema(z)))L.push(s);return L}
+ else{if((s=sThema(z)))L.push(s);if((s=fThema(z,s)))L.push(s)}return L.concat(fHalb(z))}
 function istS(Z){return !!Z&&Z.thema==='season'}
+function istF(Z){return !!Z&&Z.thema==='star'}
 KO.melde({id:'MA',themen:alleThemen,
- vortrag:function(z,t){if(t.id!=='season')return vortrag(z,t);if(t.art==='wahl')return sWahl(z);var Z=KO.ziel(z,t.ziel);if(!Z)throw new Error('Ziel fehlt: '+t.ziel);return sBericht(z,Z,t.art==='ende')},
- start:function(z,w,Z){return istS(Z)?sStart(z,w,Z):start(z,w,Z)},tag:function(z,Z){return istS(Z)?sTag(z,Z):tag(z,Z)},stand:function(z,Z){return istS(Z)?sStand(z,Z):stand(z,Z)},ende:function(z,Z,wie){return istS(Z)?sEnde(z,Z,wie):ende(z,Z,wie)}});T();
-var P={WEG:WEG,MENGE:MENGE,frei:frei,schaetze:schaetze,unser:unser,zaehle:zaehle,season:{thema:sThema,stark:sStark,plaene:sPlaene,wege:sWege,kenn:sKenn,KOPFE:KOPFE,BESTER:BESTER,OWN:OWN,GEDULD:GEDULD}};if(NODE)module.exports=P;root.AT3KOMA=P;
+ vortrag:function(z,t){if(t.id==='drill')return vortrag(z,t);var f=t.id==='star';if(t.art==='wahl')return f?fWahl(z):sWahl(z);var Z=KO.ziel(z,t.ziel);if(!Z)throw new Error('Ziel fehlt: '+t.ziel);return(f?fBericht:sBericht)(z,Z,t.art==='ende')},
+ start:function(z,w,Z){return(istF(Z)?fStart:istS(Z)?sStart:start)(z,w,Z)},tag:function(z,Z){return(istF(Z)?fTag:istS(Z)?sTag:tag)(z,Z)},stand:function(z,Z){return(istF(Z)?fStand:istS(Z)?sStand:stand)(z,Z)},ende:function(z,Z,wie){return(istF(Z)?fEnde:istS(Z)?sEnde:ende)(z,Z,wie)}});T();
+var P={WEG:WEG,MENGE:MENGE,frei:frei,schaetze:schaetze,unser:unser,zaehle:zaehle,season:{thema:sThema,stark:sStark,plaene:sPlaene,wege:sWege,kenn:sKenn,KOPFE:KOPFE,BESTER:BESTER,OWN:OWN,GEDULD:GEDULD},star:{kandidaten:fKand,thema:fThema,PASST:PASST,wund:wund,WIEDER:WIEDER,TAGE:F_TAGE}};if(NODE)module.exports=P;root.AT3KOMA=P;
 })(typeof self!=='undefined'?self:globalThis);

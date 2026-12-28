@@ -52,7 +52,7 @@ function aufstellen(){S=F.neu({texte:TX.stand,lage:LAGE,saat:20261228});S.stunde
  MESS.bauMs=F.bauzeit();MESS.bauMax=F.bauMax();MESS.bytes=F.bytes();MESS.bereit=true;L4.neuStelle(RECT)}
 var RT=null;function raeteTexte(){return RT||(RT=json(BASIS+'../sprache/finanzen-tipps-en.json').then(function(j){return TX.rat=j})['catch'](function(){RT=null;return null}))}      // FI12
 function bauen(){return new Promise(function(ok){(function weiter(){MESS.stuecke++;if(F.bauStueck(HAEPPCHEN))ok();else root.setTimeout(weiter,16)})()})}
-var BEREIT=skript(FIN+'stand.js','L4FINANZSTAND').then(function(){F=root.L4FINANZSTAND;root.L4FINANZV=V;F.spaeter=true;return Promise.all([F.laden(FIN),json(BASIS+'../sprache/finanzen-en.json'),lageHolen()])})
+var BEREIT=skript(FIN+'stand.js','L4FINANZSTAND').then(function(){return/[?&]fi6=0(?![0-9])/.test(SUCH)?0:skript(FIN+'leben.js','L4SILVIUSLEBEN')['catch'](function(){})}).then(function(){F=root.L4FINANZSTAND;root.L4FINANZV=V;F.spaeter=true;return Promise.all([F.laden(FIN),json(BASIS+'../sprache/finanzen-en.json'),lageHolen()])})
  .then(function(r){TX=r[1];return bauen()}).then(function(){aufstellen();spaeter(function(){seitenTeile()['catch'](function(){});raeteTexte();frage({was:'tipps'})/* FI12: der Weltkern lädt die Räte jetzt, der erste Tipp wartet nicht */});return true})
  ['catch'](function(e){MESS.fehler=String(e&&e.message||e);if(root.console)root.console.warn('FI4:',e);return false});
 root.addEventListener('at3:kassenbuch',function(){if(!OFFEN)lageHolen()});

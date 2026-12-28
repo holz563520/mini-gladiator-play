@@ -1,0 +1,507 @@
+{
+ "format": "at3-finanzen-leben-en",
+ "hinweis": "Texte zu FINANZEN_FAHRPLAN.md, Schritt FI6. halte: Station (0 Aufbruch, 1 Lagerhaus, 2 Tor, 3 Markt, 4 Fundbuero, 5 Staffeleien, 6 Musiker, 7 Halle der Toten, 8 Beastrium, 9 Zaehlen, 10 Ludustuer) > Lage > Wortwechsel. Eine Zeile je Wortwechsel, Blasen mit | getrennt, davor der Sprecher: s Silvius, f Hehler, w Wachstube, g Gaius, d Taschendieb, m Maler, t Tullius, u Gluttonius, o Dormius, r Totengraeber, b Stimme von unten, k Waerter, a Gladiator, x Traeger, c Kraehe, e Ochse. Kreuz am Anfang = Witz ueber Tote, entfaellt am Todestag. Zahlen nur als Platzhalter aus dem Kassenbuch: {g} dieser Halt, {b} bester Tag davor, {w} letzte sieben fertige Tage, {s} im Sack, {k} Kasse, {ein} und {aus} heute. Hoechstens 80 Zeichen je Blase. Der erste Satz muss allein stehen koennen (Nachbar nicht da).",
+ "halte": {
+  "0": {
+   "egal": [
+    "s: One moth. He may stay. He pays rent.",
+    "s: Empty, but ambitious. Like my last partner.",
+    "s: Come, my darling. Tonight we dine on other people's purses.",
+    "s: Hair, rings, teeth. In that order. Off we go.",
+    "s: Smell that, partner? Somebody earned something.",
+    "s: Who has been good today? And who has been lying?",
+    "s: Walk softly. Frightened money hides.",
+    "s: An empty sack and an open heart. Mostly sack.",
+    "s: If I am not back by dark, count without me. No! Do not.",
+    "s: Evening round! Hide nothing. I will only find it.",
+    "s: My knees ache. That means gold. Or knees.",
+    "s: The sack yawned. She is hungry.",
+    "s: {k} in the chest, and all alone. Let us fetch her some friends."
+   ]
+  },
+  "1": {
+   "egal": [
+    "s: Knock knock, darling. It is money. | f: Money has a key.",
+    "s: You smell of other people's silver. | f: You smell of mine.",
+    "s: How is business, my honest friend? | f: Who told you that name?",
+    "s: Is any of this stolen? | f: Only the parts you can see.",
+    "s: Open up. I brought an empty sack. | f: I have an empty promise. Swap?",
+    "s: Smile! I am only here to rob you officially. | f: The others at least wore masks.",
+    "s: Whose candlestick is that? | f: His. He is still looking. | s: Then whisper.",
+    "s: May I see the receipts? | f: You can hear them burning.",
+    "s: That crate just growled. | f: Fresh stock. Sign here. Use a stick.",
+    "s: Lovely ring. Was it a gift? | f: It was attached to one."
+   ],
+   "nichts": [
+    "s: Nothing? The shelves are full! | f: So is my conscience. Come tomorrow.",
+    "s: Not a coin. Did somebody rob you? | f: Professionally? I would be flattered.",
+    "s: Nobody bought anything? | f: One man browsed. We kept his hat."
+   ],
+   "gold": [
+    "s: {g} gold, and not one honest fingerprint. | f: We wipe them. It is called service.",
+    "s: {g} gold. I will not ask. | f: Good. I will not blink.",
+    "s: {g} gold. It still answers to another name. | f: Call it yours. It learns quickly."
+   ],
+   "rekord": [
+    "s: {g} gold! The best day before was {b}! | f: Somebody left a whole house unlocked.",
+    "s: {g} gold! What did you sell, the roof? | f: It was not our roof."
+   ]
+  },
+  "2": {
+   "egal": [
+    "s: Anybody on guard here? | w: At lunch! | s: It is nearly supper. | w: It is a big lunch!",
+    "s: Careful with those teeth, sweetheart. | w: The gate only bites customers.",
+    "†s: Men go out, gold comes in. Beautiful door. | w: It does not count the men.",
+    "s: Is my sack too wide for the gate? | w: The sack is fine. You breathe in.",
+    "s: Did anybody pass without paying? | w: Only the wind. We searched it.",
+    "s: Why is the last guard a sack of sand? | w: He never asks for leave.",
+    "s: Open wide, darling. Daddy has a delivery. | w: Please do not talk to the gate.",
+    "s: I hear dice in there. | w: You hear prayers. Small square ones.",
+    "s: Such a draught. The world leaks, partner. | w: Then shut the world!",
+    "s: Who is winning in there? | w: The soup.",
+    "s: Anything to declare? | w: That is my line. | s: You were at lunch."
+   ],
+   "nichts": [
+    "s: No prize, no loot, no tip? | w: One man came back. Does he count? | s: Is he gold?",
+    "s: Empty? The whole world is out there! | w: It saw you coming.",
+    "s: Nobody robbed anybody today? | w: It is a sad time for family business."
+   ],
+   "gold": [
+    "s: {g} gold. Hold me. No, not the sack. Me. | w: I am at lunch.",
+    "s: {g} gold. Is that blood on it? | w: Gravy. We hope.",
+    "s: {g} gold! The crowd paid to see that? | w: They paid to see it stop.",
+    "s: {g} gold, fresh from outside. | w: Shake it. Sometimes there is a tooth."
+   ],
+   "rekord": [
+    "s: {g} gold! I used to love {b}. I have moved on. | w: Look busy! He is crying again!",
+    "s: {g} gold! No day in my books beats her! | w: Do not kiss it here. People eat."
+   ]
+  },
+  "3": {
+   "egal": [
+    "†s: Your swords look tired, partner. | g: They’ve been through people.",
+    "s: Is the price still on the tag? | g: The tag’s extra.",
+    "s: That helmet has a hole. | g: Ventilation.",
+    "†s: Used once, you say? | g: The owner didn’t need it twice.",
+    "s: Do you give guarantees? | g: Until you turn around.",
+    "s: My hand slipped into your till, partner. | g: Mine was already there. Cold, isn’t it?",
+    "s: Is that rust? | g: That’s autumn colour.",
+    "s: Who haggled you down today? | g: Somebody’s grandmother. She’s still got my thumb.",
+    "s: Honest Gaius! Who gave you that name? | g: I did. Twice.",
+    "s: One of these swords is looking at me. | g: He likes purple.",
+    "s: Sell me something I can believe in. | g: A shield. Stand behind it.",
+    "s: Why is this one so cheap? | g: It hums at night. Mostly your name."
+   ],
+   "nichts": [
+    "s: Not one sword sold? | g: Outbreak of peace. Shocking.",
+    "s: A full table and an empty till. | g: In my dreams it’s the other way round.",
+    "s: Nobody needed a weapon? | g: They’re using words. It won’t last."
+   ],
+   "gold": [
+    "s: {g} gold for sharp things. People are lovely. | g: Lovely people. Terrible neighbours.",
+    "s: {g} gold. Did they read the tag? | g: Nobody who reads buys here.",
+    "s: {g} gold. I could kiss you, partner. | g: That’s extra.",
+    "s: {g} gold. And the stain? | g: Went with the goods. Free of charge."
+   ],
+   "rekord": [
+    "s: {g} gold! {b} was the old record! | g: One man’s neighbour bought a flute. He came to me.",
+    "s: {g} gold! Who started a war? | g: I only sold both sides a map."
+   ],
+   "teurer": [
+    "s: I see the new tags. | g: The paint was cheap. The number isn’t.",
+    "s: Dearer, partner? And they still come? | g: They shout first. Good for the lungs."
+   ],
+   "billiger": [
+    "s: Cheaper, partner? It hurts to look. | g: Then don’t. The rag men did.",
+    "s: Who painted these tiny prices? | g: You did. You were weeping."
+   ]
+  },
+  "4": {
+   "egal": [
+    "s: Turn out your pockets, sweetheart. | d: Which ones? The ones you know about?",
+    "s: You were going to hand that in. | d: I am handing it in slowly.",
+    "s: Where did you find this purse? | d: On a man. He was not using that side.",
+    "s: That is my ring. | d: It was. We have a process.",
+    "s: Shake my hand, boy. | d: Count your fingers. | s: I always do.",
+    "s: Is anything here really lost? | d: The owners, mostly.",
+    "s: You ring like a chapel when you walk. | d: It is nerves. And spoons.",
+    "s: Look me in the eye. | d: I was looking at your buckle. | s: It is gone. Bravo.",
+    "s: They say crime does not pay. | d: It pays late. Like you.",
+    "s: What is the finder's fee today? | d: Running."
+   ],
+   "nichts": [
+    "s: Nothing? With those lovely little hands? | d: The whole market sat on its purse.",
+    "s: Empty pockets. Yours, I mean. | d: Somebody robbed me. There is no decency left.",
+    "s: A whole day and not one purse? | d: I got a turnip. It looked rich."
+   ],
+   "gold": [
+    "s: {g} gold. And how many apologies? | d: None. I was brought up badly.",
+    "s: {g} gold, still warm. | d: He kept it close to his heart. And his trousers.",
+    "s: {g} gold. Both pockets, sweetheart. | d: That was both. This is the sleeve."
+   ],
+   "rekord": [
+    "s: {g} gold! Never had a day like it! | d: There was a wedding. Everybody hugged.",
+    "s: {g} gold! {b} was the old best! | d: Stop hugging me. I count that as work."
+   ],
+   "taschen": [
+    "s: New pockets, I see. Do they itch? | d: Only when they are empty.",
+    "s: How are the extra pockets? | d: Roomy. One has an echo."
+   ]
+  },
+  "5": {
+   "egal": [
+    "s: Art takes time, does it? | m: So does drying. Don’t lean.",
+    "s: Is that a horse? | m: It’s the customer.",
+    "s: Make me thinner. | m: I’d need a smaller brush. And a bigger lie.",
+    "s: How much for one without a face? | m: Depends whose.",
+    "†s: Lovely red. What is it? | m: You don’t want to know. Neither did he.",
+    "s: Does this come in gold? | m: It comes in brown. By evening everything does.",
+    "s: You missed a bit. | m: That’s the signature.",
+    "s: Why does he have so many fingers? | m: Practice. He can keep the best ones.",
+    "s: Paint me with my money. | m: Move closer together. You look like strangers.",
+    "s: Is it finished? | m: It gave up before I did.",
+    "s: Could you sign it with a famous name? | m: I can’t spell any."
+   ],
+   "nichts": [
+    "s: Not one picture sold? | m: One man cried. | s: Did you charge him?",
+    "s: No gold. What do you live on? | m: Varnish and pride. Mostly varnish.",
+    "s: Nobody wants beauty today? | m: They wanted a mirror. I had to say no."
+   ],
+   "gold": [
+    "s: {g} gold for that? Was he blind? | m: In one eye. I stood on that side.",
+    "s: {g} gold. Does he know which way is up? | m: We shook hands quickly.",
+    "s: {g} gold. I see it now. A masterpiece. | m: You’re looking at the easel."
+   ],
+   "rekord": [
+    "s: {g} gold! {b} used to be our best day! | m: I sneezed on one. They called it a style.",
+    "s: {g} gold! Never wash that brush! | m: I never have."
+   ],
+   "schneller": [
+    "s: Faster and uglier, I said. | m: You’ll get both. Stand back.",
+    "s: That one took you a blink. | m: I blinked twice. It shows."
+   ],
+   "rahmen": [
+    "s: Look at that frame. Gold! | m: There’s a picture inside. People forget to check.",
+    "s: Does the golden frame help? | m: They bow to it. Not to me."
+   ]
+  },
+  "6": {
+   "egal": [
+    "s: Sing something cheerful, my darling. | t: I know one. It is about your departure.",
+    "s: Rent is due on silence too, my darlings. | t: Then the audience owes you a fortune.",
+    "s: Is that the lute or the cat? | t: The cat left. She had standards.",
+    "s: Which of you is out of tune? | o: We take turns. It is fairer.",
+    "s: Why the long face? | t: It came with the job. So did the chain.",
+    "s: Let me look into the helmet. | u: I looked. It is not soup.",
+    "s: Play me something expensive. | t: That pause was it. You are welcome.",
+    "s: Do you take requests? | t: Constantly. \"Stop\" is very popular.",
+    "s: What is this song called? | u: Lunch. It has no second verse.",
+    "s: I could sell that chain. | t: Please do. I will help you carry it.",
+    "s: You there. Are you asleep? | o: No. This is my solo.",
+    "s: I love music. It distracts the customers. | t: From what? | s: My hands."
+   ],
+   "nichts": [
+    "s: And where is the rest, my darlings? | t: Somebody threw a turnip. We shared it.",
+    "s: An empty helmet. How modern. | t: So was the audience. It was absent.",
+    "s: A whole day, and nothing? | t: A pigeon stayed to the end. Write that down.",
+    "s: Not a single coin? | o: One rolled past. We sang louder. It rolled faster."
+   ],
+   "gold": [
+    "s: {g} gold. Last week: {w}. | t: Art is not a number. | s: Clearly.",
+    "s: {g} gold. Somebody is deaf and generous. | t: My public. Do not mock him.",
+    "s: {g} gold. Did they pay you to start? | t: To stop. It is the same coin."
+   ],
+   "rekord": [
+    "s: {g} gold! The old best was {b}! | t: I forgot the words. They were moved.",
+    "s: {g} gold! From music! | t: Say it again. Slowly. In front of the others."
+   ],
+   "peitsche": [
+    "s: The feathers were for your own good. | t: They tickled. I have never been so humiliated.",
+    "s: Are we motivated, my darlings? | o: I was dusted. I shone for a while.",
+    "s: Did the feathers help? | u: I thought it was chicken."
+   ],
+   "beleidigt": [
+    "s: Still sulking, my darling? | t: This is not sulking. This is a very long rest.",
+    "s: Say something. Anything. | t: No. And that was your encore.",
+    "s: Are we friends again? | o: He asked me to look away for him."
+   ],
+   "bezahlen": [
+    "s: Wages! Real ones! Touch them gently. | t: It is round. I had forgotten.",
+    "s: You are paid now. Sing like it. | t: Paid men do not hurry.",
+    "s: Where did the wages go? | u: They were delicious."
+   ],
+   "anfeuern": [
+    "s: Bravo! Magnificent! Again! | t: At last, a man with ears. | s: I regret this.",
+    "s: I told everybody you were wonderful. | t: You were sweating. | s: Every lie costs water."
+   ]
+  },
+  "7": {
+   "egal": [
+    "†s: Quiet crowd today. | b: We are a good audience. Nobody leaves.",
+    "†s: How is the rent down there? | b: Final.",
+    "†s: Anybody need change? | b: We have changed enough.",
+    "†s: You dig, I count. We both fill holes. | r: Mine stay filled.",
+    "†s: Do the dead complain? | r: Only when I read them the bill.",
+    "†s: Lovely wreath. Who paid? | r: His brother. He also inherited.",
+    "†s: Is there a discount for couples? | r: If they stop arguing.",
+    "†s: You measure everybody, friend. | r: Not you. You I do by the barrel.",
+    "†s: Knock knock. | b: We are in. We are always in.",
+    "†s: Somebody left a flower in the bowl. | b: Keep it. It clashes with my shroud.",
+    "†s: Any plans for the evening? | b: Dust. Then more dust."
+   ],
+   "nichts": [
+    "†s: No coins in the bowl? | b: They could not see it for tears. | s: I could.",
+    "†s: Nothing. Are they forgetting you? | b: My wife managed it by supper.",
+    "†s: Not one mourner? | r: Grief keeps short hours."
+   ],
+   "gold": [
+    "†s: {g} gold. They wept and they paid. | r: In that order. I check.",
+    "†s: {g} gold. Not one of you haggled. | b: We tried that once. With him upstairs.",
+    "†s: {g} gold, left with love. Taken with love. | b: I felt that."
+   ],
+   "rekord": [
+    "†s: {g} gold! {b} was our best day! | r: They came for the quiet. I sold them some.",
+    "†s: {g} gold! You were never so popular! | b: Bad timing. Story of my life."
+   ],
+   "schale": [
+    "†s: Look how the bowl shines. | b: We saw you. With your sleeve. And our flowers.",
+    "†s: I polished the bowl myself. | r: They see their own faces. They pay to look away."
+   ],
+   "trauer": [
+    "s: I closed his account. Myself.",
+    "s: No counting out loud here today. | r: I left the lamp on for him.",
+    "s: Is he warm enough? | r: I gave him the good blanket.",
+    "s: I owed him a drink. | r: Then leave it here.",
+    "s: Put his name high up. I will pay. | r: It is already there.",
+    "s: He always nodded when I passed. I nod now.",
+    "s: Leave his place at the table. | r: For how long? | s: Leave it.",
+    "s: Whatever he owed, he does not. | r: I will tell him.",
+    "s: I took my rings off. It seemed right.",
+    "s: Somebody should say something. | r: You came. That will do.",
+    "s: I wrote his name slowly. It is a good name.",
+    "s: Just a moment, partner. This one was ours."
+   ]
+  },
+  "8": {
+   "egal": [
+    "s: Good evening! Who is in charge here? | k: That changes at feeding time.",
+    "s: Is it safe to come in? | k: In? Yes.",
+    "s: Something has my sleeve. | k: Good. Then it does not have mine.",
+    "s: What do they eat? | k: What do you weigh?",
+    "s: Lovely teeth! | k: Thank you. | s: I meant the other one.",
+    "s: Do they bite? | k: No. They swallow.",
+    "s: May I stroke one? | k: Which hand do you count with?",
+    "†s: Could one learn to keep my books? | k: He kept the last bookkeeper.",
+    "s: Is that cage locked? | k: From the inside. He wanted some peace.",
+    "s: What is that smell? | k: Courage. It wears off.",
+    "s: Hand me the gold through the bars! | k: You first. The hand, I mean."
+   ],
+   "nichts": [
+    "s: Nothing sold? They have such kind eyes. | k: People count the teeth first.",
+    "s: No gold today? | k: One of them swallowed it. You may wait. | s: How long?",
+    "s: Not even a deposit? | k: Plenty of deposits. Bring a shovel."
+   ],
+   "gold": [
+    "s: {g} gold. Which one left us? | k: The friendly one. He only took a boot.",
+    "s: {g} gold. Why is it sticky? | k: He had it in his mouth. He was saying goodbye.",
+    "s: {g} gold, and nobody screamed? | k: The buyer did. He likes them lively."
+   ],
+   "rekord": [
+    "s: {g} gold! More than {b}, our best! | k: Good. Did anybody shut the cage?",
+    "s: {g} gold! I love animals! | k: They love you too. You smell of ham."
+   ]
+  },
+  "9": {
+   "egal": [
+    "s: Nobody breathe. I lost count once. We do not speak of it.",
+    "s: Lick, count, weep. It is an art.",
+    "s: Hush. The numbers are falling asleep.",
+    "s: This candle costs money. Count faster.",
+    "s: Fingers, do not fail me. All of you.",
+    "s: I count with my eyes closed. It is more intimate.",
+    "s: Heads, tails, heads. They are all beautiful.",
+    "s: Do not watch my thumb. It gets shy."
+   ],
+   "gold": [
+    "s: {s} gold tonight. I kissed every single one.",
+    "s: Shh. This is the good part. {s}.",
+    "s: {s}. Again. {s}. Again, but slower.",
+    "s: {s} gold. The thumb never lies. The rest of me does.",
+    "s: Listen to her. {s}. She purrs.",
+    "s: {s} gold. This one is bent. This one is shy. This one winked."
+   ],
+   "nichts": [
+    "s: Nothing. I counted it twice. It got smaller.",
+    "s: So light. So cruel.",
+    "s: Tonight I count the sack. One.",
+    "s: My thumb is dry. That is how it begins."
+   ]
+  },
+  "10": {
+   "egal": [
+    "s: Mind the step. I mean me.",
+    "s: If you hear a thud, that is bookkeeping.",
+    "s: Nobody saw me. You saw nobody. Good evening.",
+    "s: Darkness, stairs, a damp wall. Home.",
+    "s: I hate this staircase. It knows my knees.",
+    "s: Wipe your feet, little sack. We have standards.",
+    "s: Look poor, everybody. Good. Very convincing."
+   ],
+   "gold": [
+    "s: Breathe in, sweetheart. It is a narrow door.",
+    "s: Down we go. Ladies first. That is you, sack.",
+    "s: {s} gold and one bad railing. Pray for me.",
+    "s: Hold the door. Not you. You have pockets."
+   ],
+   "nichts": [
+    "s: Nothing to carry. My back is fine. My soul is not.",
+    "s: I go down empty. Like a bucket.",
+    "s: Tonight I only visit the others."
+   ]
+  }
+ },
+ "szenen": {
+  "refund": [
+   "s: Refund! Which of us did you rob?",
+   "s: Good boy. Bad conscience. Keep both."
+  ],
+  "kraehe": [
+   "s: Madam! That one was family!",
+   "c: Kraa.",
+   "s: She will be back. They always want another."
+  ],
+  "rechnung": [
+   "s: Hold this bill, big fellow. Hold. Not...",
+   "e: Mmmh.",
+   "s: Paid."
+  ],
+  "beutel": [
+   "s: Fine purse, sweetheart. You may buy it back.",
+   "d: That is my own purse!",
+   "s: Then you know what it is worth."
+  ],
+  "farbe": [
+   "s: You got paint on my good side!",
+   "m: I was aiming for the other one.",
+   "s: There is another one?"
+  ],
+  "leihgabe": [
+   "s: Here, my darling. A coin. For art.",
+   "t: I felt it land. I felt it leave.",
+   "s: It was a loan."
+  ],
+  "verbeugung": [
+   "t: A bow for our patron.",
+   "s: Stay down there. Is anything under the helmet?",
+   "t: My dignity. Leave it."
+  ],
+  "buchhalter": [
+   "s: And who is this gentleman?",
+   "f: Accounts.",
+   "s: Such honest eyes. Watch him."
+  ],
+  "lohn": [
+   "x: Sir! About my wages!",
+   "s: Not so loud. The bear thinks wages are food.",
+   "x: The bear eats better than I do."
+  ],
+  "besuch": [
+   "s: Good evening, madam. Visiting?",
+   "c: Kraa.",
+   "s: She says he owed her bread."
+  ],
+  "wette": [
+   "s: Heads, I take the till. Tails, you give it to me.",
+   "g: And if it lands on its edge?",
+   "s: It never lands."
+  ],
+  "dieb-am-sack": [
+   "s: Away from the sack, madam. Wings where I can see them.",
+   "c: Kraa."
+  ],
+  "kredit": [
+   "s: A loan? And what is your security?",
+   "s: Cheese. At last, an honest man."
+  ],
+  "pfand": [
+   "s: One bone, slightly chewed. I can offer advice.",
+   "s: He walked out. Shrewd. He has done this before."
+  ],
+  "einlage": [
+   "s: You wish to deposit, madam? Here? With me?",
+   "c: Kraa.",
+   "s: She took it back. My cleverest customer."
+  ],
+  "quittung": [
+   "x: You said tomorrow, sir.",
+   "s: And it is always tomorrow. Lovely system.",
+   "x: This paper says I owe you.",
+   "s: Frame it. My signature is worth something."
+  ],
+  "knopfregen": [
+   "s: It is raining gold! Nobody look up!",
+   "s: Buttons. Somebody has lost his trousers."
+  ],
+  "pruefung": [
+   "s: Somebody said audit. I heard it.",
+   "s: I am not here. I was never here. Leave a deposit."
+  ],
+  "zahn": [
+   "s: My tooth! No. Her tooth. The abacus tooth.",
+   "s: Found it. It was in my smile."
+  ],
+  "sonnenuhr": [
+   "s: For you, my friend: a sundial. Needs no feeding.",
+   "s: He fell asleep. I call that a maybe."
+  ],
+  "kindheit": [
+   "s: A pair of thieves, one coin. Like my childhood.",
+   "c: Kraa.",
+   "s: And the bird always wins."
+  ],
+  "mann": [
+   "a: Where does our gold go, Silvius?",
+   "s: Forward, sweetheart. Always forward.",
+   "a: And when does it come back?",
+   "s: It writes."
+  ],
+  "dieb": [
+   "d: Nice scales.",
+   "s: Nice hands. Show me both.",
+   "d: Which both?"
+  ]
+ },
+ "buehne": [
+  "{k} in the chest. I tuck her in at night.",
+  "{ein} in today. I heard every coin land.",
+  "†{aus} out today. I wore black.",
+  "Turn the page slowly. She is shy.",
+  "That column? We do not talk about that column.",
+  "Red ink is cheaper. That is the only good thing about it.",
+  "Read her aloud, partner. I will close my eyes.",
+  "Every number here is true. I was as shocked as you.",
+  "I never cook the books. I only warm them.",
+  "Small print? That is not print. That is a flea.",
+  "The stain is wine. The other stain is also wine.",
+  "You may touch the page. Not the coin.",
+  "If the line goes up, it was me. If not, it was the wind.",
+  "†Do not skip to the end. It spoils the mourning.",
+  "I added it twice. Same answer. I had hoped.",
+  "Sums never lie, partner. That is why nobody invites them.",
+  "Lean closer. Money hates shouting.",
+  "My handwriting is terrible. My heart is worse.",
+  "Some men read poems. Poor men.",
+  "There is a hair in the book. Put it back. I need it.",
+  "I lick my thumb for every page. You are welcome.",
+  "The moth paid no entry. I have his name.",
+  "A good book ends with a bigger number.",
+  "Grom signs with his thumb. It never quite washes off.",
+  "Who drew a face on the total? He is handsome.",
+  "The chest asked after you. I said you were busy.",
+  "Gold does not make you happy. I checked. It does.",
+  "You blinked. I counted that too.",
+  "Close the book gently. They are sleeping.",
+  "Balance, partner! On one leg, if we must.",
+  "The margin is empty. I keep my dreams there."
+ ]
+}
