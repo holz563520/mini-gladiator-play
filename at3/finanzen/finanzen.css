@@ -76,4 +76,9 @@ button.fi-pap:active{background-color:#f8ecca}
 .fi.quer .fi-buehne{height:100%;min-height:100%;border-bottom:0;border-right:3px solid #412614}
 .fi.quer .fi-inhalt{height:100%;overflow-y:auto;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:#8a5c30 #15100d}
 .fi.quer .fi-rolle{align-items:stretch}
+/* FI8: Karten der Einfälle, vorher und nachher */
+.fi-fuss{border-top:2px dotted #a58a58;margin-top:7px;padding-top:5px}
+.fi-vn{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:7px 9px;align-items:center;margin-top:8px}.fi-vn b{text-align:right;font-size:22px;line-height:1}
+.fi-einheit{text-align:right;margin-top:2px}.fi-karte.fi-lauf p,.fi-karte.fi-ergebnis p{margin-top:5px}
+.fi .fi-unter{color:#e8d6a8;padding:7px 12px 0}
 @media (prefers-reduced-motion:reduce){.fi-auf .fi-balken i,.fi-auf .fi-bild .w,.fi-auf .fi-bild .q{animation:none}}

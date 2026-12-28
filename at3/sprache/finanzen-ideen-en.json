@@ -1,0 +1,52 @@
+{
+ "format": "at3-finanzen-ideen-en",
+ "hinweis": "FI8 (FINANZEN_FAHRPLAN.md, What We Could Do): Karten, Ergebnisse und Szenen der zehn Einfälle. Zahlen stehen NIE im Text (nur die Preisschilder der Szenen nennen den Hebel aus massnahmen.json), sonst nur als Platzhalter aus daten/massnahmen.json (gemessen, tools/fi7-messen.cjs) oder aus dem Kassenbuch. Platzhalter der Karten: {g} Nutzen je Tag (ohne Vorzeichen), {o} ohne Einfall, {p} Preis je Tag, {e} Preis einmal oder je Stück, {r} was je Tag übrig bleibt (ohne Vorzeichen), {t} Tage, {n} Tage der Nebenwirkung, {d_x} Unterschied, {o_x} ohne, {s_x} mit dem Einfall, x = Zählung aus neben. verzug = Quellen, deren Gold einen Tag später in der Kasse ist (wie massnahmen.json). Karte: gewinn, preis, neben, knopf. urteil: gut, gleich, schlecht. szenen: satz = Silvius (nicht bei den Musikern, dort ist kein Platz für zwei Blasen), echo = Tullius, laut = Wörter im Bild, oben und preis = Schild.",
+ "verzug": {"musik": 1, "tote": 1},
+ "seite": {
+  "trials": "Tried in 20 runs, each against the same days without it. Give or take {pm} a day.", "before": "Before", "during": "So far", "after": "With it", "aDay": "gold a day", "spent": "gold spent a day",
+  "running": "Running until day {d}.", "firstDay": "First day. Ask me tomorrow.", "slow": "Not one full day in the books yet. Patience, partner.", "costsNow": "Paid so far: {g} gold.", "stopNote": "Stop it and the gain ends today. What is paid stays paid.", "stopNeben": "Stop it and the gain ends today. The sulking starts tonight.", "stop": "Stop it",
+  "neben": "The good part is over. The bill runs until day {d}.", "result": "Day {a} to day {b}", "stopped": "stopped early", "paid": "It cost {g} gold in all.", "paidNone": "It cost nothing.",
+  "more": "{g} gold a day more than before.", "less": "{g} gold a day less than before.", "saved": "{g} gold a day saved.", "wasted": "{g} gold a day more spent than before.", "same": "No difference you could hold in your hand.", "net": "After the cost: {g} a day.", "few": "Your own books, a few days only. Luck is in there too.", "noCount": "Not one full day to count. So I will not lie. Much.",
+  "off": "First we need a chest. Then we can empty it.", "rest": "Leave them alone until day {d}.", "three": "Three ideas at once. I only have two hands.", "gold": "We cannot afford that. I checked. Twice.", "failed": "He forgot. Tap again.",
+  "head": "{n} of 3 ideas running", "headNone": "Nothing running. Suspiciously quiet.", "rowRun": "{q}, until day {d}", "rowNeben": "{q}: they remember", "rowRest": "resting until day {d}"
+ },
+ "karten": {
+  "peitsche": {"name": "Whip them, with feathers", "gewinn": "+{g} gold a day for {t} days. Without: {o}.", "preis": "Nothing. He brings his own whip. Nine feathers.", "neben": "{n} days of sulking: {s_schimpfDanach} insults a day instead of {o_schimpfDanach}, spit {s_spuckeDanach} instead of {o_spuckeDanach}.", "knopf": "Fetch the feathers"},
+  "anfeuern": {"name": "Cheer them on", "gewinn": "+{g} gold a day for {t} days. Without: {o}. You will not notice.", "preis": "No gold. Some dignity.", "neben": "They believe you. Encores until dark. Spit {s_spucke} a day instead of {o_spucke}.", "knopf": "Cheer, but quietly"},
+  "bezahlen": {"name": "Pay them properly", "gewinn": "+{g} gold a day for {t} days. Without: {o}.", "preis": "{e} gold a day. You lose {r} a day. Obviously.", "neben": "Insults {s_schimpf} a day instead of {o_schimpf}. That is what manners cost.", "knopf": "Pay. I will look away"},
+  "teurer": {"name": "Dearer", "gewinn": "+{g} gold a day for {t} days. Without: {o}.", "preis": "Nothing. Red paint, borrowed.", "neben": "No catch found: {s_geplatzt} ruined deals a day, as before. That worries him.", "knopf": "Paint new tags"},
+  "billiger": {"name": "Cheaper", "gewinn": "A warm feeling. {s_kaeufer} buyers a day instead of {o_kaeufer}.", "preis": "{g} gold a day for {t} days. Without: {o}.", "neben": "Nobody came because of it. They just paid less.", "knopf": "Paint smaller tags"},
+  "schneller": {"name": "Faster and uglier", "gewinn": "{s_bilder} pictures a day instead of {o_bilder}, for {t} days.", "preis": "{g} gold a day. Without: {o}.", "neben": "{s_skizzen} sketches a day instead of {o_skizzen}. They hang in your album. All of them.", "knopf": "Hide the good brushes"},
+  "rahmen": {"name": "A golden frame", "gewinn": "+{g} gold a day for {t} days. Without: {o}.", "preis": "{e} gold a picture, {p} a day. You lose {r} a day.", "neben": "{s_bilder} pictures a day instead of {o_bilder}. The poor cannot afford themselves.", "knopf": "Order the frames"},
+  "taschen": {"name": "Two more pockets", "gewinn": "+{g} gold a day for {t} days. Without: {o}.", "preis": "No gold.", "neben": "Caught {s_erwischt} times a day instead of {o_erwischt}. Our good name: {s_ruf} a day instead of {o_ruf}.", "knopf": "Sew the pockets"},
+  "schale": {"name": "Polish the bowl", "gewinn": "+{g} gold a day for {t} days. Without: {o}.", "preis": "{e} gold, once. You lose {r} a day.", "neben": "{n} days later {s_besucherDanach} mourners a day instead of {o_besucherDanach}. They noticed.", "knopf": "Polish it"},
+  "schrank": {"name": "Lock his cupboard", "gewinn": "{g} gold a day not spent, for {t} days. Without: {o} spent.", "preis": "No gold. His friendship, if he had any.", "neben": "{s_kammerAmEnde} pieces in the armoury instead of {o_kammerAmEnde}. And the sighing.", "knopf": "Turn the key"}
+ },
+ "urteil": {
+  "gut": "It worked. I am as surprised as you.", "gleich": "Nothing happened. We were very busy, though.", "schlecht": "It did not work. I regret nothing.", "preis": "It brought less than it cost. That is called culture.",
+  "peitsche": {"gut": "It worked. The feathers want a raise.", "gleich": "Nothing. They enjoyed it.", "schlecht": "It did not work. I blame the feathers."},
+  "anfeuern": {"gleich": "Nothing. But they feel wonderful.", "schlecht": "Applause makes them worse. Science."},
+  "teurer": {"gut": "Same swords, more gold. I may cry.", "schlecht": "They can read. Who taught them?"},
+  "billiger": {"gut": "Luck. Pure luck. I will claim it.", "gleich": "We were nice for nothing.", "schlecht": "We were nice. Never again."},
+  "schneller": {"schlecht": "Uglier, yes. Faster, a little."},
+  "taschen": {"gut": "More pockets, more gold. Fewer teeth.", "schlecht": "More pockets. Emptier ones."},
+  "schrank": {"gut": "He eats less. He sighs more.", "gleich": "He had a second cupboard.", "schlecht": "He found the key. He ate the key."}
+ },
+ "stimmen": {
+  "peitsche": "“This will tickle me more than them.”", "anfeuern": "“Clap. Louder. Think of something nice.”", "bezahlen": "“Hold my hand while I do it.”", "teurer": "“Same sword. Better handwriting.”", "billiger": "“Let me go. I will be brave.”", "schneller": "“Two eyes, one mouth, next!”", "rahmen": "“Gold outside, face inside.”", "taschen": "“Idle hands belong in other pockets.”", "schale": "“Shiny things make people generous.”", "schrank": "“He will thank us. Later. Quietly.”",
+  "fiStopp": "“Fine. Genius is never rushed.”"
+ },
+ "szenen": {
+  "peitsche": {"echo": "“LAAAA! One octave up!”", "haltung": "singen", "laut": ["FWAP", "FWOOSH", "TICKLE", "ACHOO"]},
+  "anfeuern": {"echo": "“They love us! ENCORE!”", "haltung": "verbeugen", "laut": ["RATATATATATA", "BRAVO!"]},
+  "bezahlen": {"echo": "“Real money! Is it sick?”", "haltung": "verbeugen", "laut": ["YOINK", "CLINK"]},
+  "teurer": {"satz": "“Same sword, dear.”", "oben": "SAME SWORD", "preis": "+20%", "laut": ["DEARER!"]},
+  "billiger": {"satz": "“It hurts. Go on.”", "oben": "SAME SWORD", "preis": "-15%", "laut": ["CHEAPER!"]},
+  "schneller": {"satz": "“Next!”", "oben": "", "preis": "DONE.", "laut": ["ART!"]},
+  "rahmen": {"satz": "“Now it is art.”", "oben": "SAME FACE", "preis": "+20%", "laut": ["GOLD!"]},
+  "schrank": {"satz": "“Kitchen is closed!”", "oben": "DIET", "laut": ["SLAM", "CLICK"]},
+  "taschen": {"satz": "“Two more pockets, boys. Fill them.”"},
+  "schale": {"satz": "“See your face in it. Now pay for it.”"}
+ },
+ "zugaben": ["“Encore! Nobody asked!”", "“One more! And one more!”", "“They cheered. We heard it.”", "“This one has forty verses.”"]
+}

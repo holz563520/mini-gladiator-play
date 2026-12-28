@@ -3,7 +3,8 @@
 // · neu(wurzel, D) → {geh(seite, id), zurueck(), zu(), takt()}. D = {kasse, tage, quellen: QUELLEN, rat: AT3FINANZRAT, fehler (Anteile, freiwillig), massnahmen(quelle), laufend, tipps(bild, tage), akte, texte, stand: Bühne aus L4FINANZSTAND.neu, grund(ort) → {c, x, y} (ort = 'chair' für den Stand, sonst die Kennung der Quelle; x, y = Fußpunkt im Bild), los(befehl, daten), zu()}
 // · Gezeichnet wird einmal beim Öffnen (Aufbau höchstens 0,8 s), danach stehen alle Zahlen still. Nur die Bühne lebt weiter, 20 Bilder je Sekunde, und nur solange sie zu sehen ist. „Bewegung reduzieren“ = Standbild.
 // · Farbe nie allein: immer Wort und Vorzeichen, zu jedem Schaubild eine Tabelle für Vorlesehilfen.
-// Noch nicht im Spiel, Prüfseite finanzen/probe.html. Einbau: FI4 (L4FINANZEN).
+// · FI8: Im Spiel lädt diese Datei finanzen/szenen.js nach. Danach kommen die Karten der Einfälle frisch aus dem Weltkern (gemessene Zahlen), der Knopf löst aus, Stop it beendet, und unter der Quelle steht vorher und nachher aus dem
+//   eigenen Kassenbuch (MEASURED). Ohne szenen.js (?fi8=0, Prüfseite finanzen/probe.html) bleibt alles wie in FI2 und FI4.
 (function(root){
 'use strict';
 var D0=root.document,API=root.L4FINANZBUCH={seiten:{}},IN='var(--ein)',OUT='var(--aus)';
@@ -34,7 +35,22 @@ alt:'...oooooo...|..ogGGGGgo..|.ogGooooGgo.|.oGGGGGoGGo.|.oGGGGooGGo.|.oGGGooGGG
 function zeichen(id,sektor){var k=Z[id]?id:ZS[id]||(Z[sektor]?sektor:ZS[sektor]||'alt');if(!ZC[k]){var c=D0.createElement('canvas');c.width=c.height=12;var g=c.getContext('2d');Z[k].split('|').forEach(function(r,y){for(var x=0;x<12;x++)if(FARBE[r[x]]){g.fillStyle=FARBE[r[x]];g.fillRect(x,y,1,1)}});ZC[k]=c.toDataURL()}return'<img class="fi-ic" alt="" src="'+ZC[k]+'">'}
 var FASER='';function faser(){if(FASER)return FASER;var c=D0.createElement('canvas');c.width=c.height=96;var g=c.getContext('2d'),u=11,r=function(){return(u=u*16807%2147483647)/2147483647};for(var i=0;i<130;i++){g.fillStyle=['rgba(110,70,24,.10)','rgba(255,250,220,.30)','rgba(110,70,24,.06)'][i%3];g.fillRect(r()*48*2|0&~1,(r()*48|0)*2,i%4?2:6,2)}return FASER='url('+c.toDataURL()+')'}
 
+// ══════ FI8: Einfälle zum Antippen ══════
+API.ideen=(function(){var s=D0.currentScript,u=s&&s.src||'';if(!root.L4||!u||/[?&]fi8?=0(?![0-9])/.test(root.location&&root.location.search||''))return Promise.resolve(null);
+ return new Promise(function(ok){var e=D0.createElement('script');e.src=u.replace(/buch\.js/,'szenen.js');e.onload=function(){var X=root.L4FINANZSZENEN;if(!X)return ok(null);X.bereit.then(function(b){ok(b?X:null)})};e.onerror=function(){ok(null)};D0.head.appendChild(e)})})();
+// Gold je Tag, ehrlich gerundet: unter 10 zwei Stellen, unter 100 eine, sonst ganz
+function klein(n){var a=Math.abs(n);return a>=100?z(a):String(+a.toFixed(a>=10?1:2))}
+// Platzhalter einer Karte aus den gemessenen Zahlen (liste() in massnahmen.js)
+function kartenZahlen(m){var Z=m.zahlen||{},N=Z.neben||{},o={g:klein(m.gewinn),o:klein(Z.ohne||0),p:klein(Z.preis||0),e:klein(m.preis),r:klein(Z.rest||0),pm:klein(Z.pm||0),t:m.tage,n:m.nebenTage},k;for(k in N){o['d_'+k]=klein(N[k][0]);o['o_'+k]=(N[k][1]<0?'−':'')+klein(N[k][1]);var s=N[k][0]+N[k][1];o['s_'+k]=(s<-.004?'−':'')+klein(s)}return o}
+// Bisher, aus dem Kassenbuch: Mittel der vollen Tage nach dem Befehl. verzug 1 = das Gold kommt erst am nächsten Morgen in die Kasse (Topf, Schalen), dann zählt der heutige Morgen schon mit. Gleiche Tage wie nach in massnahmen.js
+function bisher(tage,q,mass,ab,bis,verzug){var s=0,n=0,h=tage.length?tage[tage.length-1].tag:0;tage.forEach(function(t){if(t.tag<=ab+verzug||(verzug?t.tag>bis+verzug:t.tag>=h||t.tag>=bis))return;var e=t.q[q];s+=e?e[mass]:0;n++});return n?s/n:null}
+// Bezahlt: Tageslohn und Einmalpreis stehen fest, der Preis je Bild ist, was unter 'massnahme' sonst noch gebucht wurde
+function bezahlt(a,E,tage){var P={};E.liste.forEach(function(m){P[m.id]=m});function fest(x){var m=P[x.id];if(!m)return 0;return m.preisJe==='einmal'?m.preis:m.preisJe==='tag'?m.preis*Math.min(m.tage,x.bis-x.ab+(x.stopp?1:0)):0}
+ var m=P[a.id];if(!m||m.preisJe!=='bild')return fest(a);var s=0;tage.forEach(function(t){if(t.tag>=a.ab&&t.tag<=a.bis&&t.q.massnahme)s+=t.q.massnahme[1]});E.akte.concat(E.laufend).forEach(function(x){if(x.id===a.id)return;var y=P[x.id];if(!y)return;if(y.preisJe==='einmal'){if(x.ab>=a.ab&&x.ab<=a.bis)s-=y.preis}else if(y.preisJe==='tag'){var u=Math.min(a.bis,x.bis-1)-Math.max(a.ab,x.ab)+1;if(u>0)s-=u*y.preis}});return Math.max(0,s)}
+API._fi8={klein:klein,kartenZahlen:kartenZahlen,bisher:bisher,bezahlt:bezahlt};
+
 API.neu=function(wurzel,D){
+ var ID=null,X8=null,WART=false,MELD='';      // FI8: Antwort des Weltkerns, Leitung, Befehl unterwegs, Satz unter den Knöpfen
  var T=D.texte.seite,TQ=D.texte.quellen,TS=D.texte.sektoren,B=D0.createElement('div'),pfad=[],offen=true,spanne=7,cache={},wahl=null,ohne={},raf=0,vorher=0,cv=null,cg=null,sicht=true,PLATZ={},ruhig=root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches;
  B.className='fi';B.setAttribute('role','dialog');B.setAttribute('aria-label',T.books);B.style.setProperty('--faser',faser());wurzel.appendChild(B);
  var QS={};D.quellen.forEach(function(q){QS[q.id]=q});
@@ -99,18 +115,49 @@ API.neu=function(wurzel,D){
   quelle:function(id){var b=S.bild(),q=S.quelle(b,id),n=S.gezaehlt(),se=D.texte.sprueche_seite.quelle,aus=q.aus>q.ein,g=aus?q.aus:q.ein,best=null;D.tage.slice(-14).forEach(function(t){var e=t.q[id];if(e&&e[0]&&(!best||e[0]>best[1]))best=[t.tag,e[0]]});
    var L=D.massnahmen?D.massnahmen(id):[],lauf=(D.laufend||[]).filter(function(m){return m.quelle===id})[0],h='',vor=q.vor?q.vor[aus?1:0]:null;
    h+=S.karte('<div class="fi-zeile"><span><b style="font-size:30px">'+(aus?'−':'')+z(g)+' gold</b> '+fuell(T.inDays,{n:n})+'</span>'+S.stempel('booked')+'</div>'+(q.ein&&q.aus?'<div style="margin-top:4px"><i class="fi-farbe" style="background:'+IN+'"></i>'+T['in']+' <b>'+z(q.ein)+'</b> &nbsp; <i class="fi-farbe" style="background:'+OUT+'"></i>'+T.out+' <b>'+z(q.aus)+'</b></div>':'')+S.saeulen(id)+'<div class="fi-klein" style="margin-top:5px">'+[vor!==null?fuell(T.before,{g:z(vor),n:n}):'',best?fuell(T.bestDay,{d:best[0],g:z(best[1])}):''].filter(Boolean).join(' ')+'</div><div style="margin-top:4px">'+S.satz(id)+'</div>');
+   if(ID)h+=ideenTeil(id,L);else
    if(!L.length&&!lauf)h+=S.karte('<p>'+T.noIdeas+'</p>','dunkel')+'<div class="fi-knoepfe"><button class="fi-k" data-zurueck>'+T.back+'</button></div>';
-   if(lauf){var TL=D.texte.massnahmen[lauf.id];h+=S.karte(S.kopf(TL[0],S.stempel('measured'))+'<p>'+fuell(T.running,{d:lauf.bis})+'</p>','dunkel fi-karte')+'<div class="fi-knoepfe"><button class="fi-k rot" data-los="fiStopp" data-id="'+lauf.id+'">'+T.stop+'</button></div>'}
+   if(ID);else if(lauf){var TL=D.texte.massnahmen[lauf.id];h+=S.karte(S.kopf(TL[0],S.stempel('measured'))+'<p>'+fuell(T.running,{d:lauf.bis})+'</p>','dunkel fi-karte')+'<div class="fi-knoepfe"><button class="fi-k rot" data-los="fiStopp" data-id="'+lauf.id+'">'+T.stop+'</button></div>'}
    else if(L.length){if(!wahl||!L.some(function(m){return m.id===wahl}))wahl=L[0].id;L.slice(0,3).forEach(function(m){var M=D.texte.massnahmen[m.id],an=m.id===wahl;h+='<button class="fi-pap fi-karte '+(an?'an':'dunkel')+'" data-wahl="'+m.id+'" aria-pressed="'+an+'"><div class="fi-zeile"><h2>'+M[0]+'</h2><span style="font-size:23px;line-height:1">'+(an?'✓':'')+'</span></div><dl><dt class="g">'+T.gain+'</dt><dd>'+M[1]+'</dd><dt class="r">'+T.costs+'</dt><dd>'+M[2]+'</dd><dt>'+T.then+'</dt><dd>'+M[3]+'</dd></dl></button>'});
     var m=L.filter(function(m){return m.id===wahl})[0];h+='<div class="fi-knoepfe"><button class="fi-k" data-zurueck>'+T.leave+'</button><button class="fi-k rot" data-los="fiMassnahme" data-id="'+m.id+'"'+(m.geht===1?'':' disabled')+'>'+D.texte.massnahmen[m.id][4]+'</button></div>'+(m.geht===1?'':'<p style="color:#e8d6a8;padding:7px 12px 0">'+esc(typeof m.geht==='string'&&T[m.geht]||T.soon)+'</p>')}
    var L2=se[id]||(aus?se._aus:se._);return{t:S.name(id),b:{ort:id,satz:fuell(L2,{g:z(q.ein),a:z(q.aus)}),folge:aus?'stirn':q.ein<20?'reden':'riechen'},h:h}},
   whatif:function(){var b=S.bild(),W=null,P=b.prognose,ids=Object.keys(ohne).filter(function(k){return ohne[k]}),id=ids[0]||null;if(id)W=D.rat.ohne(b,D.tage,id);var pw=W&&(W.prognose||W),d=pw&&P?Math.round(pw.gold-P.gold):0,h='<div class="fi-klebt">'+S.karte(P?S.kopf(id?fuell(T.without,{q:S.name(id)}):T.withAll,S.stempel('guess'))+'<div>'+(id?'<b style="font-size:23px">'+fuell(T.whatifGuess,{g:z(rund(pw.gold))})+'</b>, '+fuell(d<=0?T.whatifLess:T.whatifMore,{g:z(rund(d))}):fuell(T.whatifGuess,{g:z(rund(P.gold))}))+'</div>'+S.verlauf(b,id?pw:null,120):S.kopf(T.noAhead))+'</div>';
    h+=S.karte('<p class="fi-klein" style="padding-bottom:5px">'+T.whatifHead+'</p>'+b.quellen.filter(function(q){return q.ein||q.aus}).sort(function(a,c){return(c.ein+c.aus)-(a.ein+a.aus)}).map(function(q){var a=q.aus>q.ein;return'<button class="fi-reihe" style="grid-template-columns:26px 24px 1fr auto" data-ohne="'+q.id+'" aria-pressed="'+(q.id===id)+'"><span class="fi-haken">'+(q.id===id?'×':'')+'</span>'+zeichen(q.id,S.sektor(q.id))+'<span>'+S.name(q.id)+'</span><b style="color:'+(a?OUT:IN)+'">'+(a?'−':'+')+z(a?q.aus:q.ein)+'</b></button>'}).join(''));
    return{t:T.whatif,b:{ort:'chair',satz:D.texte.sprueche_seite.whatif,folge:'lauschen'},h:h}},
-  ideas:function(){var h='',b=S.bild(7);D.quellen.forEach(function(q){var L=D.massnahmen?D.massnahmen(q.id):[];if(!L.length)return;var e=S.quelle(b,q.id),a=e.aus>e.ein;h+='<button class="fi-pap fi-weg" data-geh="quelle" data-id="'+q.id+'">'+zeichen(q.id,q.sektor)+'<span><b style="color:var(--rot)">'+S.name(q.id)+'</b><br><span class="fi-klein">'+L.map(function(m){return D.texte.massnahmen[m.id][0]}).join(' · ')+'</span></span><b>'+(a?'−':'+')+z(a?e.aus:e.ein)+'</b><span class="fi-klein" style="flex:none">›</span></button>'});
+  ideas:function(){var h='',b=S.bild(7);D.quellen.forEach(function(q){var L=D.massnahmen?D.massnahmen(q.id):[];if(!L.length)return;var e=S.quelle(b,q.id),a=e.aus>e.ein;h+='<button class="fi-pap fi-weg" data-geh="quelle" data-id="'+q.id+'">'+zeichen(q.id,q.sektor)+'<span><b style="color:var(--rot)">'+S.name(q.id)+'</b><br><span class="fi-klein">'+(ID?standVon(q.id)||L.map(function(m){return ID.texte.karten[m.id].name}).join(' · '):L.map(function(m){return D.texte.massnahmen[m.id][0]}).join(' · '))+'</span></span><b>'+(a?'−':'+')+z(a?e.aus:e.ein)+'</b><span class="fi-klein" style="flex:none">›</span></button>'});
+   if(ID&&h){var nl=ID.laufend.filter(function(l){return l.phase==='laeuft'}).length;h=S.karte('<p>'+(nl?fuell(ID.texte.seite.head,{n:nl}):ID.texte.seite.headNone)+'</p>','dunkel')+h}
    return{t:T.ideas,b:{ort:'chair',satz:D.texte.sprueche_seite.ideas,folge:'zwinkern'},h:h||S.karte('<p>'+T.noIdeas+'</p>')}}
  };
  for(var k in API.seiten)SEITEN[k]=API.seiten[k](S);
+
+ // ══════ FI8: eine Quelle mit ihren Einfällen: was läuft oder nachwirkt, was der letzte gebracht hat, die Karten ══════
+ function kt(id){return ID.texte.karten[id]}
+ function massVon(q){return q==='grom'?1:0}
+ function letzter(q){return ID.akte.filter(function(a){return a.quelle===q}).pop()||null}
+ function standVon(q){var t=ID.texte.seite,l=ID.laufend.filter(function(l){return l.quelle===q})[0];if(l)return fuell(l.phase==='laeuft'?t.rowRun:t.rowNeben,{q:kt(l.id).name,d:l.bis});return ID.ruhe[q]?fuell(t.rowRest,{d:ID.ruhe[q]}):''}
+ // Zwei Balken ab null im selben Maßstab, dazu Wort und Zahl
+ function vergleich(q,vor,nach,wort){var a=massVon(q),t=ID.texte.seite,mx=Math.max(vor||0,nach||0,.01),R=function(w,v){return'<span>'+w+'</span><span class="fi-balken" aria-hidden="true">'+(v?'<i class="'+(a?'aus':'')+'" style="width:'+(100*v/mx).toFixed(1)+'%"></i>':'')+'</span><b>'+(v==null?'?':klein(v))+'</b>'};return'<div class="fi-vn">'+R(t.before,vor)+R(wort,nach)+'</div><div class="fi-klein fi-einheit">'+(a?t.spent:t.aDay)+'</div>'}
+ function urteil(id,art){var u=ID.texte.urteil;return'“'+(u[id]&&u[id][art]||u[art])+'”'}
+ function ergebnis(a){var t=ID.texte.seite,aus=massVon(a.quelle),d=a.vor==null||a.nach==null?null:(a.nach-a.vor)*(aus?-1:1),P=bezahlt(a,ID,D.tage),tg=Math.max(1,a.bis-a.ab),netto=d===null?0:d-P/tg,merk=Math.max(.05,.08*(a.vor||0)),art=d===null?'':Math.abs(d)<merk?'gleich':d<0?'schlecht':netto<=0&&P?'preis':'gut',h;
+  h=S.kopf(kt(a.id).name,S.stempel('measured'))+'<div class="fi-klein">'+fuell(t.result,{a:a.ab,b:a.bis})+(a.stopp?', '+t.stopped:'')+'</div>';
+  if(d===null)h+='<p>'+t.noCount+'</p>';else h+=vergleich(a.quelle,a.vor,a.nach,t.after)+'<p>'+(Math.abs(d)<merk?t.same:fuell(aus?(d>0?t.saved:t.wasted):(d>0?t.more:t.less),{g:klein(d)}))+' '+(P?fuell(t.paid,{g:z(P)})+' '+fuell(t.net,{g:(netto<0?'−':'+')+klein(netto)}):t.paidNone)+'</p><p class="fi-urteil">'+urteil(a.id,art)+'</p><div class="fi-klein">'+t.few+'</div>';
+  return S.karte(h,'dunkel fi-karte fi-ergebnis')}
+ function laeuftKarte(l){var t=ID.texte.seite,m=ID.liste.filter(function(m){return m.id===l.id})[0],an=l.phase==='laeuft',a=massVon(l.quelle),n=bisher(D.tage,l.quelle,a,l.ab,l.bis,ID.texte.verzug[l.quelle]||0),Z=kartenZahlen(m),P=bezahlt({id:l.id,ab:l.ab,bis:an?Math.min(l.bis,D.tage[D.tage.length-1].tag+(m.preisJe==='tag'?1:0)):l.bis,stopp:l.stopp},ID,D.tage),h;
+  h=S.kopf(kt(l.id).name,S.stempel('measured'))+'<p>'+fuell(an?t.running:t.neben,{d:an?l.bis:l.neben})+'</p>'+vergleich(l.quelle,l.vor,n,an?t.during:t.after);if(n===null)h+='<p>'+(!an?t.noCount:D.tage[D.tage.length-1].tag<=l.ab?t.firstDay:t.slow)+'</p>';if(m.preis)h+='<p>'+fuell(t.costsNow,{g:z(P)})+'</p>';
+  h+='<dl><dt>'+T.then+'</dt><dd>'+fuell(kt(l.id).neben,Z)+'</dd></dl>';h=S.karte(h,'dunkel fi-karte fi-lauf'+(an?' an':''));
+  if(an)h+='<div class="fi-knoepfe"><button class="fi-k rot" data-los="fiStopp" data-id="'+l.id+'"'+(WART?' disabled':'')+'>'+t.stop+'</button></div><p class="fi-unter">'+(MELD||(m.nebenTage?t.stopNeben:t.stopNote))+'</p>';return h}
+ function ideenTeil(q,L){var t=ID.texte.seite,l=ID.laufend.filter(function(l){return l.quelle===q})[0],h='',a=letzter(q);L=ID.liste.filter(function(m){return m.quelle===q});
+  if(!L.length)return S.karte('<p>'+T.noIdeas+'</p>','dunkel')+'<div class="fi-knoepfe"><button class="fi-k" data-zurueck>'+T.back+'</button></div>';
+  if(l){h+=laeuftKarte(l);if(l.phase==='laeuft')return h}else if(a)h+=ergebnis(a);
+  if(!wahl||!L.some(function(m){return m.id===wahl}))wahl=L[0].id;
+  L.slice(0,3).forEach(function(m){var K=kt(m.id),Z=kartenZahlen(m),an=m.id===wahl;h+='<button class="fi-pap fi-karte '+(an?'an':'dunkel')+'" data-wahl="'+m.id+'" aria-pressed="'+an+'"><div class="fi-zeile"><h2>'+K.name+'</h2>'+S.stempel(m.gemessen?'measured':'guess')+'</div><dl><dt class="g">'+T.gain+'</dt><dd>'+fuell(K.gewinn,Z)+'</dd><dt class="r">'+T.costs+'</dt><dd>'+fuell(K.preis,Z)+'</dd><dt>'+T.then+'</dt><dd>'+fuell(K.neben,Z)+'</dd></dl>'+(an?'<div class="fi-klein fi-fuss">'+fuell(t.trials,Z)+'</div>':'')+'</button>'});
+  var m=L.filter(function(m){return m.id===wahl})[0],ok=m.geht===1&&!WART;
+  return h+'<div class="fi-knoepfe"><button class="fi-k" data-zurueck>'+T.leave+'</button><button class="fi-k rot" data-los="fiMassnahme" data-id="'+m.id+'"'+(ok?'':' disabled')+'>'+kt(m.id).knopf+'</button></div>'+(m.geht===1?MELD?'<p class="fi-unter">'+MELD+'</p>':'':'<p class="fi-unter">'+fuell(t[m.geht]||t.off,{d:m.frei!==undefined?m.frei:ID.ruhe[q]})+'</p>')}
+ function ideenHolen(mitBuch){return Promise.all([X8.frage(),mitBuch?X8.bild():null]).then(function(q){if(!offen||!q[0])return false;ID=q[0];D.massnahmen=function(id){return ID.liste.filter(function(m){return m.quelle===id})};var b=q[1];if(b&&b.tage&&b.tage.length){D.kasse=b.kasse;D.tage=b.tage;if(b.fehler&&b.fehler.length)D.fehler=b.fehler;cache={}}
+   var p=pfad[pfad.length-1];if(p&&(p.s==='quelle'||p.s==='ideas'))zeig(1);return true})}
+ function befehl8(art,id){if(WART||!ID)return;WART=true;MELD='';zeig(1);var S8=ID.texte.stimmen;X8.los(art,id).then(function(ok){WART=false;if(!offen)return;MELD=ok?'':ID.texte.seite.failed;if(ok){if(ORT&&!ORT.stand){ORT.folge=art==='fiStopp'?'stirn':'zwinkern';ORT.t=0}sag(S8[art==='fiStopp'?'fiStopp':id])}return ideenHolen(1)}).then(function(){MELD='';
+   // die neue Karte ins Bild holen
+   var k=B.querySelector('.fi-lauf,.fi-ergebnis');if(offen&&k&&k.scrollIntoView)k.scrollIntoView({block:'nearest'})})}
 
  // ══════ Bühne ══════ ein echter Ausschnitt des Orts: am Stand der ganze Stand, sonst Silvius an der Station
  var ORT=null;
@@ -144,8 +191,8 @@ API.neu=function(wurzel,D){
  var rt=0;function neuMass(){root.clearTimeout(rt);rt=root.setTimeout(function(){if(offen){merke();pfad[pfad.length-1].zur=1;zeig()}},120)}
  B.addEventListener('click',function(e){var t=e.target.closest('button,canvas');if(!t||!B.contains(t))return;var d=t.dataset;
   if(t.tagName==='CANVAS'){if(!ORT)return;var r=t.getBoundingClientRect(),x=(e.clientX-r.left)*t.width/r.width-ORT.X,y=(e.clientY-r.top)*t.height/r.height-ORT.Y;if(ORT.stand){D.stand.tippen(x,y);ORT.bl=D.stand.blase;sag(D.stand.blase.s)}else{var M=L4F().MAROTTEN;ORT.folge=M[Math.floor(ORT.t*7)%M.length];ORT.t=0;var Q=D.texte.stand.marotten[ORT.folge];if(Q)sag(Q[Q.length-1])}if(ruhig)malen();return}
-  if('zurueck'in d)return zurueck();if('zu'in d)return zu();if(d.tage){spanne=+d.tage;return zeig(1)}if(d.wahl){wahl=d.wahl;return zeig(1)}if(d.ohne){var an=ohne[d.ohne];ohne={};if(!an)ohne[d.ohne]=1;return zeig(1)}if(d.geh)return geh(d.geh,d.id);if(d.los&&D.los)D.los(d.los,{id:d.id,sprung:d.sprung})});
+  if('zurueck'in d)return zurueck();if('zu'in d)return zu();if(d.tage){spanne=+d.tage;return zeig(1)}if(d.wahl){wahl=d.wahl;return zeig(1)}if(d.ohne){var an=ohne[d.ohne];ohne={};if(!an)ohne[d.ohne]=1;return zeig(1)}if(d.geh)return geh(d.geh,d.id);if(ID&&(d.los==='fiMassnahme'||d.los==='fiStopp'))return befehl8(d.los,d.id);if(d.los&&D.los)D.los(d.los,{id:d.id,sprung:d.sprung})});
  D0.addEventListener('keydown',taste);root.addEventListener('resize',neuMass);
- geh(D.seite||'books',D.id);raf=root.requestAnimationFrame(uhr);
- return{geh:geh,zurueck:zurueck,zu:zu,takt:takt,el:B,mess:MESS,pfad:function(){return pfad.map(function(p){return p.s+(p.id?':'+p.id:'')})},neu:function(){cache={};zeig(1)}}};
+ geh(D.seite||'books',D.id);if(API.ideen)API.ideen.then(function(X){if(X&&offen){X8=X;return ideenHolen()}});raf=root.requestAnimationFrame(uhr);
+ return{geh:geh,zurueck:zurueck,zu:zu,takt:takt,el:B,mess:MESS,pfad:function(){return pfad.map(function(p){return p.s+(p.id?':'+p.id:'')})},neu:function(){cache={};zeig(1)},ideen:function(){return ID}}};
 })(typeof self!=='undefined'?self:this);
