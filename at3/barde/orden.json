@@ -1,0 +1,35 @@
+{
+"_info":"Lieder des Order of the Open Palm (Phase MO, MOENCHE_FAHRPLAN.md). Format: Kopf von orden.js. Melodie, Satz und Texte sind eigene Arbeit. probe-a bis probe-d = Gesangsprobe MO1 (Refrain und zwei Zeilen von Thirty Candles), Thomas waehlt eine Fassung.",
+"v":1,
+"lieder":{
+ "probe-c":{
+  "titel":"C Three voices, chalices, organ and bell",
+  "bpm":64,"schlaege":28,"ausklang":2.6,"laut":0.62,"glockenton":86,"weichen":0.5,
+  "hall":{"sek":4.4,"nass":0.5,"dunkel":0.55,"stimmen":0.8},
+  "pegel":{"L":1,"G":0.8,"P":0.5,"X":0.7,"kelche":0.75,"orgel":1.35,"glocke":0.7},
+  "zeilen":[
+   {"ab":1,"atem":0.5,"text":"Brutus sleeps, so soft, so deep.","teile":{"L":["62:.5 62:.5 65:1 64:.5 62:.5 60:.5 57:1.5",1]}},
+   {"ab":6.5,"atem":0.4,"text":"Candles, friend, are never cheap.","teile":{"L":["58:.5 60:.5 62:1 60:.5 58:.5 57:.5 55:1.5",1],"G":["43:.5 43:.5 43:1 43:.5 41:.5 41:.5 43:1.5",1]}},
+   {"ab":12.5,"atem":0.5,"text":"Da, da, da, et requiescat.","sinn":"Give, give, give, and he may rest.","laut":{"da":"d'A","et":"'Et","requiescat":"rEkwi'EskAt"},
+    "teile":{"L":["62:1 62:1 64:1 62:.5 60:.5 58:.5 60:1 57:1.5",1],"G":["43:1 43:1 43:1 43:.5 43:.5 43:.5 41:1 45:1.5",1],"P":["67:1 67:1 67:1 65:.5 64:.5 62:.5 65:1 64:1.5",1]}},
+   {"ab":20,"atem":0.4,"text":"Da, da, da, ne nos cantemus.","sinn":"Give, give, give, lest we sing.","laut":{"da":"d'A","ne":"n'e","nos":"n'os","cantemus":"kAnt'EmUs"},
+    "teile":{"L":["62:1 62:1 64:1 62:.5 60:.5 58:.5 57:1 55:2.5",1],"G":["43:1 43:1 43:1 43:.5 43:.5 43:.5 50:1 43:2.5",1],"P":["67:1 67:1 67:1 65:.5 64:.5 62:.5 65:1 62:2.5",1]}}
+  ],
+  "kelche":[[0,17.4,74,1],[0,17.2,79,0.7],[17.3,20.4,81,0.6],[17.5,20.4,76,0.5],[19.7,28.3,74,1],[19.9,28.3,79,0.75],[25.4,28.3,67,0.55]],
+  "orgel":[[0,9,"55 62",1],[9,10,"53 62",0.9],[10,12.3,"55 62",1],[12.5,17,"43 55 62",1],[17,18,"53 60",1],[18,19.5,"57 64",1],[20,24.5,"43 55 62",1],[24.5,25.5,"50 57",1],[25.5,28.2,"43 55 62",1]],
+  "glocke":[[10.75,1],[12.5,0.6],[20,0.6]]
+ },
+ "probe-a":{"wie":"probe-c","titel":"A Three voices, almost alone","kelche":[[0,28.3,74,1]],"pegel":{"kelche":0.55},"orgel":[],"glocke":[]},
+ "probe-b":{"wie":"probe-c","titel":"B Lucrus alone with chalices, the others hum","orgel":[],"glocke":[],
+  "zeilen":[
+   {"ab":1,"atem":0.5,"text":"Brutus sleeps, so soft, so deep.","teile":{"L":["62:.5 62:.5 65:1 64:.5 62:.5 60:.5 57:1.5",1]}},
+   {"ab":6.5,"atem":0.4,"text":"Candles, friend, are never cheap.","teile":{"L":["58:.5 60:.5 62:1 60:.5 58:.5 57:.5 55:1.5",1]}},
+   {"ab":12.5,"atem":0.5,"text":"Da, da, da, et requiescat.","sinn":"Give, give, give, and he may rest.","laut":{"da":"d'A","et":"'Et","requiescat":"rEkwi'EskAt"},"teile":{"L":["62:1 62:1 64:1 62:.5 60:.5 58:.5 60:1 57:1.5",1]}},
+   {"ab":20,"atem":0.4,"text":"Da, da, da, ne nos cantemus.","sinn":"Give, give, give, lest we sing.","laut":{"da":"d'A","ne":"n'e","nos":"n'os","cantemus":"kAnt'EmUs"},"teile":{"L":["62:1 62:1 64:1 62:.5 60:.5 58:.5 57:1 55:2.5",1]}}
+  ],
+  "summen":{"G":[[1,"43:5",1],[6.5,"43:2.5 +41:1 +43:1.5",1],[12.5,"43:4.5 +41:1 +45:1.5",1],[20,"43:4.5 +50:1 +43:2.5",1]],
+            "P":[[12.5,"67:3 +65:.5 +64:.5 +62:.5 +65:1 +64:1.5",1],[20,"67:3 +65:.5 +64:.5 +62:.5 +65:1 +62:2.5",1]]}},
+ "probe-d":{"wie":"probe-c","titel":"D As C, with a distant ghost",
+  "geist":[[18.25,"57:.5 60:.5 64:.75 62:1.25","requiescat",{"requiescat":"rEkwi'EskAt"},1],[26,"62:.5 60:.5 58:.75 55:1.75","requiescat",{"requiescat":"rEkwi'EskAt"},1]]}
+}
+}

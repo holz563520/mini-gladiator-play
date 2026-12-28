@@ -6,13 +6,14 @@
 // Die lauten Lieder (Melodie „wild-…“, Techno, Rock, Heavy Metal und Death Metal) rechnet wild.js, erst bei Bedarf geladen.
 // Den Sprechgesang (Melodie „rap-…“, BD17) rechnet rap.js, ebenso erst bei Bedarf geladen; Schlagzeug und Filter kommen aus wild.js.
 // Die ernsten mehrstimmigen Lieder (Melodie „satz-…“, BD22 bis BD24) rechnet satz.js, ebenso erst bei Bedarf geladen.
+// Die Mönche in der Halle der Toten (Melodie „orden-…“, Phase MO) rechnet orden.js, ebenso erst bei Bedarf geladen.
 // Gast (BG4, GEFAENGNIS_FAHRPLAN.md): mit gast:<Kennung> singt einer der 90 Bosse alles, was sonst Tullius singt, Stimme aus boss-stimmen.json (erst dann geladen). Ohne gast bleibt jeder Weg, wie er war.
 // Rechnet mit der Kopie von Astra in astra/ (G01 bis G06, 32.000 Hz). Gleiches Lied und gleicher Seed ergeben genau denselben Ton.
 // Hinein: {id, lied, seed, stimme?, melodie?, G?, D?, nurT?, gast?}, {weg:id} (Rechnung nach der laufenden Zeile abbrechen) oder {id, ton:Name} (kurzer Ton, sofort).
 // Hinaus: {id, kopf} mit Zeiten, Schlägen und Takten, dann je Zeile {id, stueck}, am Ende {id, fertig}, für Töne {id, tonstueck}, bei Fehlern {id, fehler}.
 'use strict';
 self.window=self;
-const V='01c26f48', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
+const V='fc8c2449', SR=32000, VOR=1920, NACH=3200, BLENDE=320;       // BLENDE: 10 ms Überblendung zwischen zwei Stücken, damit nichts knackt
 importScripts(...['stimme-en-lex','stimme-en','partitur','ausdruck','singen','instrumente','ensemble'].map(n=>'astra/'+n+'.js?v='+V));
 let MEL=null;
 const holeMelodien=()=>MEL?Promise.resolve(MEL):fetch('melodien.json?v='+V).then(r=>{if(!r.ok)throw Error('melodien.json '+r.status);return r.json();}).then(j=>MEL=j);
@@ -173,6 +174,7 @@ async function singe(d){
  if(/^wild-/.test(d.melodie||d.lied?.melodie||'')){if(!self.AstraWild)importScripts('wild.js?v='+V);return AstraWild.singe(d,M,t);}   // Techno und Rock: eigener Weg
  if(/^rap-/.test(d.melodie||d.lied?.melodie||'')){if(!self.AstraWild)importScripts('wild.js?v='+V);if(!self.AstraRap)importScripts('rap.js?v='+V);return AstraRap.singe(d,M,t);}   // Sprechgesang (BD17): eigener Weg
  if(/^keller-/.test(d.melodie||d.lied?.melodie||'')){if(!self.AstraWild)importScripts('wild.js?v='+V);if(!self.AstraKeller)importScripts('kellerband.js?v='+V);return AstraKeller.singe(d,M,t);}   // Band im Trainingskeller (Phase KM): eigener Weg
+ if(/^orden-/.test(d.melodie||d.lied?.melodie||'')){if(!self.AstraOrden)importScripts('orden.js?v='+V);return AstraOrden.singe(d,M,t);}   // Mönche in der Halle der Toten (Phase MO): eigener Weg
  if(/^satz-/.test(d.melodie||d.lied?.melodie||'')){if(!self.AstraSatz)importScripts('satz.js?v='+V);return AstraSatz.singe(d,M,t);}   // Ausgeschriebene mehrstimmige Sätze: eigener Weg
  if((d.melodie||d.lied?.melodie)==='ballade-cold'){if(!self.AT3STIL?.coldballad)importScripts('stil/coldballad.js?v='+V);return AT3STIL.coldballad.singe(d,M,t);}   // „Hold Me (I Am Cold)“: eigener Weg, mit Windspiel und Eule
  const L=bauen(M,d),{score,band,plaene,st}=L;
