@@ -6,6 +6,7 @@
 'use strict';
 var L=[
  {id:'MA',figur:'synergus',kern:'komitee/manager.js',text:'sprache/komitee-manager-en.json',aus:'ma'},     // KO6: The Ten-Day Drill
+ {id:'TK',figur:'synergus',kern:'komitee/tierturnier.js',text:'sprache/komitee-tierturnier-en.json',aus:'tk15'},      // TK15: The Beast Question
  {id:'FI',figur:'greasepalm',kern:'komitee/finanzen.js',text:'sprache/komitee-finanzen-en.json',aus:'fi'}       // FI9: The Price of Everything, Lock It Away, Tell the World, The Purse, Counted Twice
 ];
 if(typeof module!=='undefined'&&module.exports)module.exports=L;root.AT3KOMITEELISTE=L;

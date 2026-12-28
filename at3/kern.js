@@ -189,6 +189,9 @@ function SCH(){if(SC_AUS)return null;if(root.AT3SCHATZ)return root.AT3SCHATZ;if(
 // FI7: Verbesserungen (massnahmen.js). Nur mit Kassenbuch; Notausschalter ?fi=0, ?fi7=0: nicht geladen, hebel in den Quelldateien gibt es dann nicht
 var FIM_AUS=FI_AUS||/[?&]fi7=0(?![0-9])/.test(root.location&&root.location.search||''),FIM_V=false,FIM_ARTEN={fiMassnahme:1,fiStopp:1};
 function FIM(){if(FIM_AUS||!FIB())return null;if(root.AT3MASSNAHMEN)return root.AT3MASSNAHMEN;if(typeof module!=='undefined'&&module.exports)return require('./massnahmen.js');if(!FIM_V&&typeof root.importScripts==='function'){FIM_V=true;try{root.importScripts('massnahmen.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3MASSNAHMEN||null}
+// FI12: Räte von Silvius (finanztipp.js). Nur mit Kassenbuch, ändert nie Gold; Notausschalter ?fi=0, ?fi12=0: nicht geladen, z.fi.t unberührt
+var FIT_AUS=FI_AUS||/[?&]fi12=0(?![0-9])/.test(root.location&&root.location.search||''),FIT_V=false,FIT_ARTEN={fiTipp:1};
+function FIT(){if(FIT_AUS||!FIB())return null;if(root.AT3FINANZTIPP)return root.AT3FINANZTIPP;if(typeof module!=='undefined'&&module.exports)return require('./finanztipp.js');if(!FIT_V&&typeof root.importScripts==='function'){FIT_V=true;try{root.importScripts('finanztipp.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3FINANZTIPP||null}
 function THD(){if(root.AT3TIERHANDEL)return root.AT3TIERHANDEL;if(typeof module!=='undefined'&&module.exports)return require('./tierhandel.js');if(typeof root.importScripts==='function'){try{root.importScripts('tierhandel.js'+(root.location&&root.location.search||''))}catch(e){return null}return root.AT3TIERHANDEL}return null}
 var THD_ARTEN={tierVerkauf:1,tierGeschenk:1,thAuto:1};
 var PRK_ARTEN={parkGruenden:1,parkWechsel:1,parkGold:1,parkReise:1,parkFracht:1,parkTurnier:1,parkTurnierKampf:1,parkGast:1};      // N18c4: parkTurnier, parkTurnierKampf, parkGast      // N18c3: parkFracht      // N18c2a: parkReise      // N10e3b: lupBuch (Folgen von Einladen und Druck aus dem Buch)
@@ -271,6 +274,7 @@ var ARTEN={
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],[LH_ARTEN,LHA],
  [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[RZ_ARTEN,RZG],[KER_ARTEN,KER],[BQU_ARTEN,BQU],[KOM_ARTEN,KOM],[TRO_ARTEN,TRO],[HUH_ARTEN,HUH],[BTT_ARTEN,BTT],[ALB_ARTEN,ALB],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[MAL_ARTEN,MAL],[DIE_ARTEN,DIE],[ATR_ARTEN,ATR],[TKS_ARTEN,TKS],[TKT_ARTEN,TKT],[HRT_ARTEN,HRT],[BST_ARTEN,BST],[HFO_ARTEN,HFO],[OST_ARTEN,OST],[BRD_ARTEN,BRD],[ZIE_ARTEN,ZIE]];
 BEFEHLSARTEN.push([FIM_ARTEN,FIM]);      // FI7
+BEFEHLSARTEN.push([FIT_ARTEN,FIT]);      // FI12
 BEFEHLSARTEN.push([MAE_ARTEN,MAE]);      // MA6
 BEFEHLSARTEN.push([TUN_ARTEN,TUN]);      // TS6
 BEFEHLSARTEN.push([RST_ARTEN,RST]);      // HR3
@@ -351,9 +355,11 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(LH_ARTEN[b.art]){if(LHA())LHA().befehl(z,b.art,b.wert)}      // LH1: Preise des Heimatorts, je Tag einmal
   else if(LAG_ARTEN[b.art])LAG().befehl(z,b.art,b.wert);      // LB3: Lagerhaus (nach dwi in Reihenfolge der Laufnummer)
   else if(FIM_ARTEN[b.art]){if(FIM())FIM().befehl(z,b.art,b.wert)}      // FI7
+  else if(FIT_ARTEN[b.art]){if(FIT())FIT().befehl(z,b.art,b.wert)}      // FI12
   else RW().befehl(z,b.art,b.wert);
   if(z.ts&&TUN_NACH[b.art]&&TUN())TUN().nach(z,b.art,b.wert);      // TS6: was der Spieler anfasst, gehört ihm; Ergebnis eines Eingriffs für die Kette
   if(FK)FK.schluss(z,b.art);      // FI1: Rest dieses Befehls ins Kassenbuch
+  if(b.art==='glaKauf'&&FIT())FIT().gekauft(z);      // FI12: wer wann gekauft wurde
   if(SK)SK.tag(z);      // SC2: Stufe der Schatzkammer nachziehen (liest nur)
   z.angewandt++}
  return jetzt.length}
@@ -436,6 +442,7 @@ function schritt(z,holen){
  if(z.gla&&z.tick%100===0&&SCO())SCO().tag(z);      // TS2: Gruppen und Trend, die Arbeit einmal je Spieltag
  if(z.ts&&z.gla&&z.tick%100===0&&TUN())TUN().schritt(z);      // TS6: Wartende einmal je Spieltag, Kette
  if(z.fi&&z.fi.m&&z.tick%500===0&&FIM())FIM().schritt(z);      // FI7: laufende Einfälle, einmal je Spielstunde, vor dem Schluss des Kassenbuchs
+ if(z.fi&&z.fi.t&&z.tick%500===0&&FIT())FIT().schritt(z);      // FI12: befolgte Räte messen, einmal je Spielstunde
  var FK=FIB();if(FK)FK.schluss(z,'tick');      // FI1: Rest dieses Ticks, Tagesabschluss, Stichzeit
  z.tick++;var SK=SCH();if(SK)SK.tag(z);      // SC2: nach Kassenbuch und Uhr (liest nur); kehrt sofort um, solange sich weder Kasse noch Viertelstunde ändern
  return neuL}
@@ -589,6 +596,7 @@ function ausStand(d,version){
  if(d.fi)z.fi=FIB(1)?FIB(1).ausStand(d.fi,z):d.fi;      // FI1: kaputtes Kassenbuch beginnt still neu; mit ?fi=0 kommt nur die Rücklage zurück in die Kasse
  if(d.sc)z.sc=SCH()?SCH().ausStand(d.sc,z):d.sc;      // SC2: kaputtes Feld beginnt still neu; mit ?sc=0 bleibt es unberührt
  if(z.fi&&z.fi.m&&FIM())FIM().geladen(z);      // FI7: kaputte Einfälle beginnen still neu; ohne ?fi=0 weitergespielt: sie haben geruht
+ if(z.fi&&z.fi.t&&FIT())FIT().geladen(z);      // FI12: kaputte Räte beginnen still neu
  z.geladen=1;
  var auftraege=[];z.offen=d.offen.map(function(o){
   auftraege.push({nr:o[0],version:z.version,vorrang:0,art:'probe',region:o[1],ein:o[3],runden:o[4],faellig:o[2]});
@@ -612,5 +620,6 @@ var K={THD_ARTEN:THD_ARTEN,PRK_ARTEN:PRK_ARTEN,HEB_ARTEN:HEB_ARTEN,KG_ARTEN:KG_A
  neu:neu,zufall:zufall,zufallBis:zufallBis,befehl:befehl,anwenden:anwenden,faellig:faellig,auftragRechnen:auftragRechnen,schritt:schritt,abdruck:abdruck,
  verteiler:verteiler,stand:stand,ausStand:ausStand,STAND:STAND};
 K.einfaelle=function(z,o){var M=FIM();return M&&z?M.daten(z,o):null};      // FI7: Frage kern.kassenbuch({was:'einfaelle'})
+K.tipps=function(z){var M=FIT();return M&&z?M.daten(z):null};      // FI12: Frage kern.kassenbuch({was:'tipps'})
 if(typeof module!=='undefined'&&module.exports)module.exports=K;else root.AT3KERN=K;
 })(typeof self!=='undefined'?self:this);

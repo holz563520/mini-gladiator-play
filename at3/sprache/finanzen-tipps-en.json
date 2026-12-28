@@ -1,0 +1,59 @@
+{
+ "format": "at3-finanzen-tipps-en",
+ "hinweis": "FI12 (28.12.2026): Texte zu Cut or Feed (finanzen/sektoren.js, Rechnung finanztipp.js). raete: Kennung → {t Titel, z Zeichen aus finanzen/buch.js, w was es kostet oder weh tut, k Knopf, r Risiko, s Wort in der Treppe}. warum: Schlüssel aus rat().warum. Zahlen in {…} kommen aus dem Weltkern: Gebuchtes genau, Geschätztes mit ~. buehne: Satz von Silvius je Lage.",
+ "raete": {
+  "schrank": {"t": "Grom’s cupboard", "z": "grom", "w": "Five days of iron on a diet. He will hug the anvil.", "k": "To his cupboard", "r": "Fewer new swords. Our men may have to win with the old holes in them."},
+  "tote": {"t": "Dead before breakfast", "z": "tote", "w": "Time. Train them first, then let somebody hit them.", "k": "To the cellar", "r": "Trained men die too. Just later, and better dressed."},
+  "stopp": {"t": "Stop paying them", "z": "musik", "w": "What is paid stays paid. The insults stay free.", "k": "Go and stop it", "r": "Tomorrow might have been the good day. It never is."},
+  "intrige": {"t": "Persuasion", "z": "plaene", "w": "Some doors close again. Loudly.", "k": "To the map", "r": "Whoever we stop bribing remembers our address."},
+  "mann": {"t": "A new man, trained", "z": "leute", "w": "{preis} gold, and {ueben} days of hearing him snore.", "k": "To the slave market", "r": "If he lives. Trained, about 1 in 100 dies per fight at two skulls. Untrained, 21.", "s": "trains, eats, dreams"},
+  "rahmen": {"t": "A golden frame", "z": "maler", "w": "3 gold a picture, sold or haggled. Five days.", "k": "To the painters", "r": "If they keep selling. Poor people prefer bread to frames."},
+  "eisen": {"t": "Iron for the best", "z": "stand", "w": "~{preis} gold of iron. Grom will hum.", "k": "To the armoury", "r": "If they win. The odds are for an average enemy. Yours has a mother too.", "s": "hammering"},
+  "welt": {"t": "Tell the World", "z": "kram", "w": "{preis} gold a day for men who shout.", "k": "To the committee", "r": "If anybody comes. Measured: the stalls noticed the shouting, the whole chest did not."}
+ },
+ "warum": {
+  "schrank": "He eats {aus}, his stall returns {ein}.",
+  "tote": "{n} of the last five men died within five days. We paid {preis} for them. By the head.",
+  "stopp": "It costs {aus} a day and brings {ein}. {rest} days to go.",
+  "stoppFrei": "It is free, and it still brings {ein} a day. That takes talent.",
+  "intrige": "{aus} of the {ein} we earned went into envelopes.",
+  "intrigeLeer": "{aus} went into envelopes. Nothing came out of them.",
+  "mann": "The Sand leaves the most: {rest} in {t} days. A trained man wins ~{je} a fight.",
+  "mannWenig": "Only {n} men can stand up unaided. A trained one wins ~{je} a fight.",
+  "mannKeiner": "Nobody is left. A trained man wins ~{je} a fight, and somebody has to sweep.",
+  "mannStill": "A trained man wins ~{je} a fight. It does not have to be today.",
+  "rahmen": "{n} pictures in {t} days, {je} gold each. People pay for the edge, too.",
+  "eisen": "The Sand paid {ein} in {t} days, and your best three won it with cutlery. Better swords win ~{pct}% more.",
+  "welt": "The market brings {ein} in {t} days. Imagine if anybody knew.",
+  "lass": "{ein} gold in {t} days, costs nothing. {satz}"
+ },
+ "risiko": {"schrankLeer": "Fewer new swords. Nobody is left to miss them.", "mannAkte": "If he lives. Of the last {akte} I recommended, {toteAkte} did not. Untrained, 21 in 100 die per fight at two skulls. Trained, 1."},
+ "lass": {"musik": "“Like mould.”", "maler": "“Art. It happens to the best families.”", "kram": "“One day somebody will want a second-hand tooth.”", "diebe": "“Small fingers, small coins. They are still growing.”", "stand": "“Rust also needs a home.”", "tote": "“They have stopped spending. I respect that.”"},
+ "seite": {
+  "risk": "Risk",
+  "todayAt": "day {d}",
+  "paysOn": "pays from day ~{d}",
+  "richCut": "You are rich, partner. Saving now is just a hobby.",
+  "okCut": "Nothing to cut. We already look like this.",
+  "poorCut": "Nothing left to cut. I looked at you, but you are load-bearing.",
+  "poorFeed": "Feeding costs gold. We have a smell.",
+  "okFeed": "Nothing worth feeding today. I checked it for a pulse.",
+  "noTips": "Too little to lie about.",
+  "noTipsWhen": "The book has {n} of 5 days. Ask me on day {d}.",
+  "waved": "Fine. Five days of silence.",
+  "back": "Back to Silvius",
+  "until": "day {a}, counting until day {b}",
+  "done": "measured day {b}",
+  "died": "he died",
+  "guess": "Every ~ is a guess of mine. The rest is in the book."
+ },
+ "buehne": {
+  "jung": "“Five days, partner. Even maggots need five days.”",
+  "arm": "“We are not broke. We are slim. Let us become slimmer.”",
+  "mittel": "“Spending is a sin, partner. Investing is a sin with paperwork.”",
+  "reich": "“So much gold, and so few people left to spend it on.”",
+  "keiner": "“Finally quiet. Terribly quiet. Terribly cheap, too.”",
+  "nurAus": "“It only flows one way. Like Grom’s nose.”",
+  "todestag": "“He was one of ours. The numbers can wait. They are good at it.”"
+ }
+}

@@ -2,7 +2,7 @@
 // (Weltpunkt 1385, 1030), lebt mit den Szenen aus finanzen/stand.js und zeigt die echte Kasse: Münztürme, Waage, Rechenbrett, Pflaster. Ein Tipp auf den Stand öffnet The Books mit den Zahlen des Kassenbuchs.
 // · Zahlen: nur aus kern.kassenbuch({was:'bild'}) (AT3KASSENBUCH im Weltkern, FI1), gerechnet von AT3FINANZRAT (FI3), gezeigt von finanzen/buch.js und finanzen/sektoren.js (FI2). Hier wird nichts gezählt und nichts geändert.
 // · Die Weltuhr steht, solange die Seite offen ist (AT3SPIEL.uhrHalt), das Spielfeld darunter ruht. Die Zurück-Taste des Geräts geht eine Seite zurück, auf der ersten Seite schließt sie.
-// · Einfälle (FI7) stehen als Karten da, der Knopf ist noch grau: „He is still sharpening the feathers.“ (Antippen kommt mit FI8). Cut or Feed fehlt, bis es Räte gibt (FI12).
+// · Einfälle (FI7) stehen als Karten da, der Knopf ist noch grau: „He is still sharpening the feathers.“ (Antippen kommt mit FI8). Cut or Feed: Räte aus kern.kassenbuch({was:'tipps'}) (FI12).
 // · Feste Schnittstelle (Teil 4): L4FINANZEN.auf({quelle}) → Promise, L4FINANZEN.zu(). Dazu lage() (was der Stand gerade zeigt), daten() (was die offene Seite zeigt), mess, bereit (Promise: Stand steht).
 // · Leistung: Der Stand wird in Häppchen vorgezeichnet (höchstens 3 ms am Stück je Bild), danach je Bild nur fertige Teile, 20 Bilder je Sekunde und nur, wenn er im Bildausschnitt ist. Seitendateien werden nach dem Stand
 //   im Leerlauf geholt, der erste Tipp wartet nicht auf das Netz. Bühnenbilder der Seite sind echte Ausschnitte des Spielfelds (L4._render), je Ort einmal.
@@ -50,9 +50,10 @@ function aufstellen(){S=F.neu({texte:TX.stand,lage:LAGE,saat:20261228});S.stunde
  // Laterne und Kerze leuchten nachts (ludus/nacht.js), Angaben aus stand.js stehen relativ zum Fußpunkt
  var N=root.L4NACHT;if(N&&N.LICHT&&F.LICHT)F.LICHT.forEach(function(l){var e=l.slice();e[2]+=ORT.x;e[3]+=ORT.y;N.LICHT.push(e)});
  MESS.bauMs=F.bauzeit();MESS.bauMax=F.bauMax();MESS.bytes=F.bytes();MESS.bereit=true;L4.neuStelle(RECT)}
+var RT=null;function raeteTexte(){return RT||(RT=json(BASIS+'../sprache/finanzen-tipps-en.json').then(function(j){return TX.rat=j})['catch'](function(){RT=null;return null}))}      // FI12
 function bauen(){return new Promise(function(ok){(function weiter(){MESS.stuecke++;if(F.bauStueck(HAEPPCHEN))ok();else root.setTimeout(weiter,16)})()})}
 var BEREIT=skript(FIN+'stand.js','L4FINANZSTAND').then(function(){F=root.L4FINANZSTAND;root.L4FINANZV=V;F.spaeter=true;return Promise.all([F.laden(FIN),json(BASIS+'../sprache/finanzen-en.json'),lageHolen()])})
- .then(function(r){TX=r[1];return bauen()}).then(function(){aufstellen();spaeter(function(){seitenTeile()['catch'](function(){})});return true})
+ .then(function(r){TX=r[1];return bauen()}).then(function(){aufstellen();spaeter(function(){seitenTeile()['catch'](function(){});raeteTexte();frage({was:'tipps'})/* FI12: der Weltkern lädt die Räte jetzt, der erste Tipp wartet nicht */});return true})
  ['catch'](function(e){MESS.fehler=String(e&&e.message||e);if(root.console)root.console.warn('FI4:',e);return false});
 root.addEventListener('at3:kassenbuch',function(){if(!OFFEN)lageHolen()});
 // Der Kern startet nach dieser Datei: einmal nachfragen, sobald er da ist
@@ -83,13 +84,16 @@ function einfaelle(E){var O={};if(E&&Array.isArray(E.liste))E.liste.forEach(func
 function auf(o){o=o||{};if(OFFEN)return OFFEN.p;var t0=jetzt(),el=D.createElement('div');el.className='fi4-seite';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','The Books');el.innerHTML='<div class="fi4-rahmen"></div>';
  var X=OFFEN={el:el,buch:null,daten:null,fokus:D.activeElement,ruht:null,p:null};if(BLWO&&L4.zeige){L4.zeige(BLWO,null);BLWO=null}
  uhrHalt(true);ruhe(true);
- X.p=Promise.all([BEREIT,seitenTeile(),frage({was:'bild',tage:60}),frage({was:'einfaelle'})]).then(function(r){if(OFFEN!==X)return false;if(!r[0]||!F||!TX)throw new Error(MESS.fehler||'The Books are not ready');
+ X.p=Promise.all([BEREIT,seitenTeile(),frage({was:'bild',tage:60}),frage({was:'einfaelle'}),frage({was:'tipps'}),raeteTexte()/* FI12 */]).then(function(r){if(OFFEN!==X)return false;if(!r[0]||!F||!TX)throw new Error(MESS.fehler||'The Books are not ready');
   var B=r[2],leer=!B||!B.tage||!B.tage.length,L=lageAus(B),I=einfaelle(r[3]);if(leer){var A=root.AT3SPIEL,k=kern(),tk=k&&k.zustand?k.zustand.tick|0:0,tg=Math.floor(tk/12000);B={kasse:{gold:L.gold,reserve:0,seit:tg,stimmt:false},tage:[{tag:tg,kasse:L.gold,q:{}}],fehler:[]}}
   BUCH=!leer;LAGE=L;if(S)S.lage=L;var S2=F.neu({texte:TX.stand,lage:L,saat:99});S2.stunde=stunde();
   X.daten={kasse:B.kasse,tage:B.tage,buch:!leer,einfaelle:I};
   D.body.appendChild(el);D.documentElement.classList.add('fi4offen');
-  X.buch=root.L4FINANZBUCH.neu(el.firstChild,{kasse:B.kasse,tage:B.tage,quellen:quellen(),rat:root.AT3FINANZRAT,fehler:B.fehler&&B.fehler.length?B.fehler:undefined,massnahmen:function(q){return I[q]||[]},laufend:[],texte:TX,stand:S2,
-   seite:o.quelle?'quelle':o.seite,id:o.quelle||o.id,grund:grund,los:function(){},zu:function(){zu(false,true)}});
+  var DB={kasse:B.kasse,tage:B.tage,quellen:quellen(),rat:root.AT3FINANZRAT,fehler:B.fehler&&B.fehler.length?B.fehler:undefined,massnahmen:function(q){return I[q]||[]},laufend:[],texte:TX,stand:S2,
+   seite:o.quelle?'quelle':o.seite,id:o.quelle||o.id,grund:grund,los:function(){},zu:function(){zu(false,true)}};
+  // FI12: Räte, Akte und Sprünge (finanzen/sektoren.js anRat); ohne Antwort (?fi12=0) fehlt der Knopf Cut or feed
+  if(TX.rat)root.L4FINANZBUCH.anRat(DB,r[4],{frage:frage,kern:kern,buch:function(){return X===OFFEN?X.buch:null},zu:function(){zu()},auf:function(){auf({cutfeed:1})}});
+  X.buch=root.L4FINANZBUCH.neu(el.firstChild,DB);if(o.cutfeed&&DB.tipps)X.buch.geh('cutfeed');
   verlaufAn();var k1=el.querySelector('button');if(k1&&k1.focus)k1.focus({preventScroll:true});
   MESS.auf=jetzt()-t0;if(MESS.auf>MESS.aufMax)MESS.aufMax=MESS.auf;return true})
  ['catch'](function(e){MESS.fehler=String(e&&e.message||e);if(root.console)root.console.warn('FI4:',e);if(OFFEN===X)zu();return false});
