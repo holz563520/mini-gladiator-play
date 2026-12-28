@@ -274,7 +274,7 @@ function kartEl(){return D&&D.querySelector('#ludus4 .l4karte')}
 var ESC=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function karte(id,html){var e=kartEl();if(!e)return false;e.innerHTML='<button class="l4zu" aria-label="Close">×</button>'+html;e.hidden=false;e.dataset.id=id;return true}
 var KLICK=false;function klickAn(){var e=kartEl();if(KLICK||!e)return;KLICK=true;e.addEventListener('click',function(ev){var b=ev.target;if(!b||!b.dataset)return;
- if(b.dataset.l4kauf!=null){b.disabled=true;kaufen(+b.dataset.l4kauf)}else if(b.dataset.l4zeig!=null){MK=+b.dataset.l4zeig;marktKarte()}})}
+ if(b.dataset.l4fab!=null){b.disabled=true;fabian()}else if(b.dataset.l4kauf!=null){b.disabled=true;kaufen(+b.dataset.l4kauf)}else if(b.dataset.l4zeig!=null){MK=+b.dataset.l4zeig;marktKarte()}})}
 function tippePerson(p){klickAn();var s=p.spec;
  if(s.rolle==='haendler'||s.rolle==='kandidat'){if(s.rolle==='kandidat')MK=s.i;marktKarte();return}
  if(s.rolle==='lanista')LAN.halt=5;
@@ -349,15 +349,20 @@ function markt(dt){var h=HAENDLER,a=M.akt,neu=h.bild&&h.bild.hieb;M.quote-=dt;
  a.t+=dt;if(a.art==='gehen'){var od=a.d;a.d+=46*dt;if(gehe(h,a.pf,a.d,od)){h.dir=0;if(a.dann)geste(a.dann);else fertig()}}else{if(a.art==='schauen'||a.hdl)h.t2=a.t;if(a.t>=a.dauer)fertig()}
  function fertig(){M.akt=null;M.ruhe=spanne(.8,3);if(h.pose!=='gehen')h.pose='stehen'}}
 var MK=0;
+// TS7: Knopf „Ask Fabian“ auf der Karte; seine Seite (scoutmarkt.js) lädt erst beim Antippen, Back führt hierher zurück. Notausschalter ?ts7=0, ?ts=0
+var FAB=!/[?&]ts[27]?=0(?![0-9])/.test(root.location&&root.location.search||''),FABL=null;
+function fabKnopf(){var K=FAB&&SKRIPT&&root.AT3SPIEL&&root.AT3SPIEL.kern&&root.AT3SPIEL.kern();return K&&K.scoutDaten&&!(root.L4TUT&&root.L4TUT.laeuft())?' <button class="knopf klein" data-l4fab="1">Ask Fabian</button>':''}
+function fabian(){(root.AT3SCOUTMARKT?Promise.resolve():FABL||(FABL=new Promise(function(ok,nein){var s=D.createElement('script');s.src=SKRIPT.replace(/[^/]*$/,'scoutmarkt.js')+(V?'?v='+V:'');s.onload=function(){ok()};s.onerror=function(){FABL=null;nein(new Error('scoutmarkt.js'))};D.head.appendChild(s)})))
+ .then(function(){return root.AT3SCOUTMARKT.auf({heim:marktKarte})}).then(function(da){if(!da)marktKarte()},function(e){console.warn('TS7:',e);marktKarte()})}
 function marktKarte(){var G=glad(),T=TX.karte,lot=G&&G.lot?G.lot.slice(0,LOT):[],n=lot.filter(Boolean).length;
- if(!n){karte('haendler','<b>'+ESC(TX.haendler.name)+'</b><p class="leise">'+ESC(T.leer)+'</p>');return}
+ if(!n){karte('haendler','<b>'+ESC(TX.haendler.name)+'</b><p class="leise">'+ESC(T.leer)+'</p>'+(fabKnopf()?'<p>'+fabKnopf()+'</p>':''));return}
  if(!lot[MK])MK=lot.findIndex(Boolean);var c=lot[MK],pr=G.preis||100,gold=G.gold!=null?G.gold:0,pk=PERS['kand-'+MK];
  var spruch=pk&&pk.sagt?'':wahl(TX.haendler.pitch);if(spruch&&M.modus==='markt')blase(HAENDLER,spruch,5);
  var h='<b>'+ESC(fuell(T.kandidaten,{d:(G.heute|0)+1}))+'</b><br><span class="leise">'+ESC(fuell(T.preis,{p:pr,g:gold}))+'</span>'+
   '<p>'+lot.map(function(x,j){var r=['I','II','III','IV','V'][j];return x?'<button class="knopf klein" data-l4zeig="'+j+'" aria-pressed="'+(j===MK)+'">'+r+'</button>':'<span class="leise" title="'+ESC(T.weg)+'"> '+r+' </span>'}).join(' ')+'</p>'+
   '<b>'+ESC(c.name)+'</b><br><span class="leise">'+ESC(fuell(T.jahre,{a:c.alter,h:c.groesse,w:c.gewicht}))+(c.her&&c.her.name?' · '+ESC(fuell(T.von,{o:c.her.name})):'')+'</span>'+
   (spruch?'<p class="l4schild"><b>'+ESC(TX.haendler.name)+':</b> “'+ESC(spruch)+'”</p>':'')+'<p class="leise">'+ESC(T.verdeckt)+'</p>'+
-  '<p><button class="knopf klein" data-l4kauf="'+MK+'"'+(gold<pr?' disabled':'')+'>'+ESC(fuell(T.kaufen,{p:pr}))+'</button></p>';
+  '<p><button class="knopf klein" data-l4kauf="'+MK+'"'+(gold<pr?' disabled':'')+'>'+ESC(fuell(T.kaufen,{p:pr}))+'</button>'+fabKnopf()+'</p>';
  karte('haendler',h)}
 function kaufen(i){var S=root.AT3SPIEL,G=glad();if(!G)return;var pr=G.preis||100;
  if((G.gold|0)<pr){blase(HAENDLER,wahl(TX.haendler.broke),4);return}

@@ -1,0 +1,76 @@
+{
+ "_info": "TS7 (TALENTSCOUT_FAHRPLAN.md): was Who We Need am Sklavenmarkt zusätzlich sagt (scout/bedarf.js, ludus/scoutmarkt.js). texte: Sätze, ergänzen scout-en.json. sprueche: ergänzen scout-sprueche-en.json; m.good, m.hard, m.no beim Antippen eines Gesichts, m.kauf nach dem Kauf, m.weg ausverkauft, m.arm ohne Gold. Höchstens 95 Zeichen, nie eine Zahl.",
+ "texte": {
+  "knopf.kauft": "One moment",
+  "knopf.arm": "Not enough gold",
+  "knopf.leer": "Nobody to buy",
+  "lage.markt.weg": "Sold out. The block is empty until tomorrow.",
+  "lage.markt.unterwegs": "The new men are still on the road. Give them a moment.",
+  "lage.markt.zu": "There is no slave market yet. I am early. As always.",
+  "kauf.ok": "{name} is yours. He walks to the Assessment Center by himself.",
+  "kauf.full": "No room left for {name}. He stays on the block, you keep your gold.",
+  "kauf.gone": "{name} is gone. New day, new faces. You keep your gold.",
+  "kauf.no_gold": "Not enough gold for {name}.",
+  "kauf.still": "No answer from the market. Nothing was paid. Try again.",
+  "markt.zuletzt": "Called right lately: {r} of {n}.",
+  "markt.wartet": "{n} more calls wait for the Medicus.",
+  "markt.wartet1": "One more call waits for the Medicus."
+ },
+ "sprueche": {
+  "m.good": [
+   "That jaw has a future. I would like to be invited.",
+   "Look at him stand there. Most of them only lean.",
+   "I felt it in my eye. The other one.",
+   "He smells of victory. Or goat. Both are strong animals.",
+   "This one. If I am wrong, I was never here.",
+   "He looked at the whip and yawned. Wrap him up.",
+   "A face like a closed door. I like doors.",
+   "Somebody is selling him by mistake. Quick, look bored.",
+   "He has the neck of a much more expensive man.",
+   "I would bet my good eye. It is under the flap."
+  ],
+  "m.hard": [
+   "Half hero, half furniture. I cannot see the seam.",
+   "He could go far. He could also just go.",
+   "My eye says yes. My nose has left the market.",
+   "Turn him around. No. Turn me around.",
+   "I have seen worse. I have bought worse.",
+   "He is hiding something. Possibly talent. Possibly bread.",
+   "Ask me again after lunch. His lunch.",
+   "A riddle with sandals. I do not do riddles.",
+   "Good days and bad days, that one. This is one of them.",
+   "I see a champion. He is standing right behind him."
+  ],
+  "m.no": [
+   "Put him back. Gently, he may be load bearing.",
+   "He flinched at a pigeon. The pigeon noticed.",
+   "I have seen more fight in a wet towel.",
+   "Cheap at the price. The price is the problem.",
+   "He asked where the exit is. Before he came in.",
+   "He is asleep. Standing up. That is his best move.",
+   "The seller called him unique. So is a hole in a boat.",
+   "He would make a fine second-to-last man.",
+   "I looked for the talent. I found a biscuit.",
+   "No. And tell the one next to him to stop clapping."
+  ],
+  "m.kauf": [
+   "Paid for. Now we find out how clever I was.",
+   "Yours. I take the credit, you take the receipt.",
+   "Off he goes to the Medicus. Act surprised when I am right.",
+   "A fine purchase. I say that every time, so it must be true.",
+   "Now nobody else can be wrong about him."
+  ],
+  "m.weg": [
+   "Empty. I have picked it clean, like an olive.",
+   "All sold. The block has never looked more honest.",
+   "Nobody left but the seller, and him I would not feed.",
+   "Come back tomorrow. Bad luck needs a night to restock."
+  ],
+  "m.arm": [
+   "I found the man. Now you find the money.",
+   "Our purse looks like my left eye. Nothing in there.",
+   "We can afford to look. Looking is my profession.",
+   "The seller does not take promises. He has a drawer full of ours."
+  ]
+ }
+}

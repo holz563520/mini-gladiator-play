@@ -17,11 +17,17 @@
 //  Beste Waffe: AT3SCOUTRAT.waffe (TS3), wenn geladen, sonst direkt mit kampfchance.js bei gleicher Güte wie die Waffe in der Hand.
 // Spielstand z.ts (freiwillig, höchstens 16 KB): {v, t: letzter gerechneter Tag, tr:{pid:[höchstens 6 Tageswerte, Eignung × 10]}, gr:{pid:[Gruppe, seit, Anwärter, Tage, Merkmal]}}; b, warte, kette, markt, kerben, akte, q gehören TS6 und
 //  bleiben unberührt. Alte Stände beginnen am Tag des Ladens, ein kaputtes Feld beginnt still neu. Fabians eigene Einstellungen (z.ts.b[pid] = {waffe, klasse, tb, so, lieb}) zählen nicht als Schloss des Spielers.
+// TS7 Bedarf und Markt: blick(z).markt = {tag, heute, platz, linie:null, still, b: AT3SCOUTRAT.bedarf, kand:[{wort:'good'|'hard'|'no'}|null] (Platz 0 bis 4, null = verkauft, leer = noch nicht da), treffer:[richtig, geprüft, wartet, voll]}.
+//  Von den Kandidaten verlässt nur das Wort den Weltkern, nie eine Zahl. Das Wort hängt an Name, Alter und Ankunftstag (nicht an der Kennung: die würfelt 1.0 bei jedem Laden neu) und bleibt darum beim Neuladen gleich.
+//  tag(z) merkt sich jeden Kauf am Sklavenmarkt (glaKauf, egal über welche Seite) in z.ts.markt = [[pid, Ankunftstag, 'g'|'n', null|1|0]] (höchstens 20) und rechnet ab, sobald er geprüft ist:
+//  good stimmt ab Obergrenze STAR, no unter der Mitte des Markts (MITTE, gemessen mit tools/ts7-messen.cjs). „hard to say“ ist keine Ansage und zählt nicht. Notausschalter ?ts7=0.
+//  Tote: laufende Saison von Quintus (z.ma.saison, erwartete minus schon Gefallene), sonst die Gefallenen der letzten 30 Tage. scoutrat.js lädt der Weltkern dafür eigens; Gruppen und Waffenrat rechnen weiter wie in TS2.
 // Kosten: einmal je Spieltag und auf Anfrage, je Mann rund 25 kleine Rechnungen, nichts je Bild, nichts wächst mit der Welt. Kerne: Weltkern und Node. Notausschalter ?ts=0, ?ts2=0: alles ruht, z.ts bleibt gespeichert.
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,SUCH=root.location&&root.location.search||'',AUS=/[?&]ts2?=0(?![0-9])/.test(SUCH);
 var V=1,TAG=12000,MAXB=16000,TREND=6;
+var AUS7=/[?&]ts7=0(?![0-9])/.test(SUCH),STAR=74,MITTE=71.8,MAXM=20,LOT=5;      // TS7: künftiger Star, Mitte des Markts (6.000 Männer), gemerkte Urteile, Kandidaten je Tag
 var PUSH_AB=8,PUSH_BLEIB=5,RE_AB=10,RE_BLEIB=7,UEBER=1,MIN_SPEND=6,RUHE=3,HALT=10,SUPER=80,LOHNT=3;      // Vorschläge (Regel 11)
 var R3=['Soldat','Fernkämpfer','Assassine'],ZWEI={doubleaxe:1,hammer:1,halberd:1,greatsword:1},FERN={bow:1,crossbow:1,javelin:1,throwaxe:1};
 // Gewichte und Waffen je Klasse wie MG.classSpecs im laufenden 1.0 (scout.js samt späterer Anpassung der Waffenlisten), Zahl für Zahl. Aus genau diesen Waffen wählt Fabian
@@ -39,6 +45,8 @@ function lib(name,datei,nurNode){if(root[name])return root[name];if(NODE){if(!(n
 function CH(){if(!NODE&&!root.AT3ARSENAL)lib('AT3ARSENAL','arsenal.js');return lib('AT3CHANCE','kampfchance.js')}
 function ASS(){return lib('AT3ASSESS','assessment.js',1)} function GL(){return lib('AT3GLAD','gladiatoren.js',1)} function KH(){return lib('AT3KH','krankenhaus.js',1)}
 function KO(){return lib('AT3KOMITEE','komitee.js',1)} function WAF(){return lib('AT3WAFFEN','waffen.js',1)} function RAT(){return root.AT3SCOUTRAT||null}
+// TS7: eigene Fassung der Vorhersage. Sie wird nach dem Laden wieder abgehängt, sonst rechneten Gruppen (RAT) und Umsetzer anders, sobald jemand den Markt ansieht
+var MRAT=null,MRV=0;function MR(){if(root.AT3SCOUTRAT)return root.AT3SCOUTRAT;if(MRAT)return MRAT;if(NODE)return MRAT=require('./scoutrat.js');if(!MRV&&typeof root.importScripts==='function'){MRV=1;try{root.importScripts('scoutrat.js'+SUCH);MRAT=root.AT3SCOUTRAT;delete root.AT3SCOUTRAT}catch(e){}}return MRAT}
 function tagVon(z){return Math.floor((z.tick|0)/TAG)}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
 function r1(x){return Math.round(x*10)/10}
@@ -154,8 +162,8 @@ function ordne(a,b){var x=a.o,y=b.o;if(ORD[x.gr]!==ORD[y.gr])return ORD[x.gr]-OR
 function sicht(z){var K=kader(z),T=feld(z),R=K.L.map(function(m){return{m:m,o:aussen(m,gilt(m,K.c,T&&T.gr[m.id]),T)}});R.sort(ordne);return{K:K,R:R}}
 
 function leer(z){return{tag:tagVon(z||{tick:0}),leute:[],zahl:{push:0,re:0,keep:0,spend:0,offen:0}}}
-function blick(z){if(AUS||!z||!z.gla||!CH())return leer(z);var S=sicht(z),Z={push:0,re:0,keep:0,spend:0,offen:0};S.R.forEach(function(e){Z[e.o.gr]++});
- return{tag:S.K.c.tag,leute:S.R.map(function(e){return e.o}),zahl:Z}}
+function blick(z){if(AUS||!z||!z.gla||!CH())return leer(z);var S=sicht(z),MK=versuch(function(){return markt(z)},null),Z={push:0,re:0,keep:0,spend:0,offen:0};S.R.forEach(function(e){Z[e.o.gr]++});
+ return{tag:S.K.c.tag,leute:S.R.map(function(e){return e.o}),zahl:Z,markt:MK}}
 
 function mann(z,id){if(AUS||!z||!z.gla||!CH())return null;var S=sicht(z),e=S.R.filter(function(x){return x.o.id===+id})[0];if(!e)return null;
  var o=e.o,m=e.m,g=z.gla.per[id].g,H=[];o.klassen=[];o.hilft=[];if(m.unb)return o;
@@ -193,23 +201,40 @@ function tag(z){if(AUS||!z||!z.gla||!CH())return 0;var d=tagVon(z),T=feld(z);if(
  for(k in T.tr)if(!da[k])delete T.tr[k];
  T.t=d;return n?1:0}
 
+// ── TS7: Bedarf, Blick am Markt, Trefferliste ──
+function bedarf(z){var R=AUS7?null:MR(),S=z.ma&&z.ma.saison,d=tagVon(z),w=null,su=function(o){var n=0,k;for(k in o||{})n+=+o[k]||0;return n};
+ if(S&&S.erw&&S.bis>=d)w={verlust:Math.max(0,su(S.erw)-su(S.tote))};return R?R.bedarf(z,null,w):null}
+// Die feste Schnittstelle AT3SCOUTRAT.blickMarkt, gefragt mit genau dem, was beim Neuladen gleich bleibt
+function wort(z,g,d){var R=MR(),e=R&&R.blickMarkt({seed:z.seed,tick:d*TAG,gla:{lot:[{g:{potential:g.potential,appearance:{faceSeed:g.name+'|'+g.age}}}]}},0);return e?e.wort:'hard'}
+function treffer(z){var M=z.ts&&Array.isArray(z.ts.markt)?z.ts.markt:[],r=0,n=0;M.forEach(function(e){if(e[3]!=null){n++;r+=e[3]}});return[r,n,M.length-n,M.length>=MAXM?1:0]}
+function markt(z){var a=z.gla,b=bedarf(z),d=tagVon(z);if(!b)return null;
+ return{tag:a.tag,heute:d,platz:a.platz?1:0,linie:null,still:z.tb&&Array.isArray(z.tb.t)&&z.tb.t.some(function(e){return e&&e.t===d})?1:0,b:b,
+  kand:a.tag===d&&Array.isArray(a.lot)?a.lot.slice(0,LOT).map(function(r){return r&&r.g?{wort:wort(z,r.g,d)}:null}):[],treffer:treffer(z)}}
+function merke(z){if(AUS7||!z||!z.gla||!z.ts||!MR())return;var a=z.gla,T=z.ts,A=ASS(),M=Array.isArray(T.markt)?T.markt:[],alt=JSON.stringify(M);
+ (a.meld||[]).forEach(function(m){if(!m||m.ok!==1||!m.id||m.tick<z.tick-100||m.q!=null||m.rk||m.bm||m.med||m.arena||!a.per[m.id]||M.some(function(e){return e[0]===m.id}))return;      // nur glaKauf meldet so
+  var w=wort(z,a.per[m.id].g,Math.floor(m.tick/TAG));if(w!=='hard')M.push([m.id,Math.floor(m.tick/TAG),w==='good'?'g':'n',null])});
+ M=M.filter(function(e){return e[3]!=null||a.per[e[0]]&&!a.per[e[0]].g.dead});      // wer vor der Prüfung stirbt, zählt nicht
+ M.forEach(function(e){if(e[3]!=null||A&&A.unbekannt(z,e[0]))return;var g=a.per[e[0]].g,p=Math.max.apply(null,R3.map(function(r){return klassenwert(g,r,true)}));e[3]=(e[2]==='g'?p>=STAR:p<MITTE)?1:0});
+ while(M.length>MAXM)M.shift();if(M.length?JSON.stringify(M)!==alt:T.markt)if(M.length)T.markt=M;else delete T.markt}
+
 // ── Meldung, Fingerabdruck, Spielstand ──
-// Meldung für at3:scout aus dem gemerkten Stand (kein Rechnen): Zahlen je Gruppe, Kette. bedarf füllt TS7. schluessel ändert sich nur, wenn sich daran etwas ändert
+// Meldung für at3:scout aus dem gemerkten Stand (nur Zählen): Zahlen je Gruppe, Kette, bedarf = so viele Neue braucht die Schule, markt = Trefferliste, sobald es eine gibt (TS7). schluessel ändert sich nur, wenn sich daran etwas ändert
 function meld(z){var T=!AUS&&z&&z.gla&&feld(z),Z={push:0,re:0,keep:0,spend:0,offen:0},k;if(!T)return null;for(k in T.gr)if(Z[T.gr[k][0]]!=null)Z[T.gr[k][0]]++;
- return{tag:T.t,zahl:Z,bedarf:0,kette:T.kette?{pid:T.kette.pid,schritt:T.kette.schritt,warte:T.kette.warte}:null}}
-function schluessel(z){var m=meld(z);return m?JSON.stringify([m.zahl,m.bedarf,m.kette]):''}
-function abdruck(T,f){if(AUS||!T||!T.gr)return;var s=JSON.stringify([T.t,T.gr,T.tr]),h=7;for(var i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;f(-2171);f(h);f(s.length)}
+ var b=versuch(function(){return bedarf(z)},null),o={tag:T.t,zahl:Z,bedarf:b?b.neu:0,kette:T.kette?{pid:T.kette.pid,schritt:T.kette.schritt,warte:T.kette.warte}:null};if(T.markt&&!AUS7)o.markt=treffer(z);return o}
+function schluessel(z){var m=meld(z);return m?JSON.stringify([m.zahl,m.bedarf,m.kette,m.markt]):''}
+function abdruck(T,f){if(AUS||!T||!T.gr)return;var s=JSON.stringify(T.markt?[T.t,T.gr,T.tr,T.markt]:[T.t,T.gr,T.tr]),h=7;for(var i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;f(-2171);f(h);f(s.length)}
 function stand(T){if(!T||typeof T!=='object')return undefined;var s=JSON.stringify(T);if(s.length>MAXB){var K=JSON.parse(s);K.tr={};s=JSON.stringify(K);if(s.length>MAXB)return undefined;return K}return JSON.parse(s)}
 function ganz(x){return typeof x==='number'&&x===Math.floor(x)&&x>=-1e9&&x<=1e9}
 function ausStand(d,z){if(AUS)return d;try{if(!d||typeof d!=='object'||Array.isArray(d)||d.v!==V||JSON.stringify(d).length>MAXB)return undefined;var T=JSON.parse(JSON.stringify(d)),k,e,G={},R={};
   if(!ganz(T.t))T.t=-1;
   if(T.gr&&typeof T.gr==='object')for(k in T.gr){e=T.gr[k];if(Array.isArray(e)&&ORD[e[0]]!=null&&ganz(e[1])&&(e[2]===''||ORD[e[2]]!=null)&&ganz(e[3])&&typeof e[4]==='string'&&e[4].length<=40&&+k>=1)G[k]=e.slice(0,5)}
   if(T.tr&&typeof T.tr==='object')for(k in T.tr){e=T.tr[k];if(Array.isArray(e)&&e.length<=TREND&&e.every(ganz)&&+k>=1)R[k]=e}
+  if(T.markt!==undefined){T.markt=Array.isArray(T.markt)?T.markt.filter(function(e,i,L){return Array.isArray(e)&&e.length===4&&ganz(e[0])&&e[0]>=1&&ganz(e[1])&&(e[2]==='g'||e[2]==='n')&&(e[3]===null||e[3]===0||e[3]===1)&&L.findIndex(function(x){return x&&x[0]===e[0]})===i}).slice(-MAXM):[];if(!T.markt.length)delete T.markt}
   T.gr=G;T.tr=R;return T}catch(x){return undefined}}
 
 // Nach außen wirft nichts: Mit unvollständigen Daten (Probewelten, fremde Stände) gibt es eine leere Liste und keinen Tageswechsel
 function heil(f,sonst){return function(){try{return f.apply(null,arguments)}catch(e){return typeof sonst==='function'?sonst(arguments[0]):sonst}}}
-var P={V:V,SPEC:SPEC,blick:heil(blick,leer),mann:heil(mann,null),eignung:heil(eignung,null),tag:heil(tag,0),meld:meld,schluessel:schluessel,abdruck:abdruck,stand:stand,ausStand:ausStand,klassenwert:klassenwert,
- ZAHLEN:{PUSH_AB:PUSH_AB,PUSH_BLEIB:PUSH_BLEIB,RE_AB:RE_AB,RE_BLEIB:RE_BLEIB,UEBER:UEBER,MIN_SPEND:MIN_SPEND,RUHE:RUHE,HALT:HALT,SUPER:SUPER},get AUS(){return AUS},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+var P={V:V,SPEC:SPEC,blick:heil(blick,leer),mann:heil(mann,null),eignung:heil(eignung,null),tag:heil(function(z){var n=tag(z);versuch(function(){merke(z)});return n},0),meld:meld,schluessel:schluessel,abdruck:abdruck,stand:stand,ausStand:ausStand,klassenwert:klassenwert,
+ ZAHLEN:{PUSH_AB:PUSH_AB,PUSH_BLEIB:PUSH_BLEIB,RE_AB:RE_AB,RE_BLEIB:RE_BLEIB,UEBER:UEBER,MIN_SPEND:MIN_SPEND,RUHE:RUHE,HALT:HALT,SUPER:SUPER,STAR:STAR,MITTE:MITTE},get AUS(){return AUS},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(NODE)module.exports=P;else root.AT3SCOUT=P;
 })(typeof self!=='undefined'?self:this);

@@ -1,0 +1,22 @@
+{
+ "hinweis": "MA5 (MANAGER_FAHRPLAN.md): Zeile an der Missionstafel und Zusätze zur Seite Quintus Suggests (ludus/kampfzettel.js). Alles andere steht in manager-en.json. Spiel nur Englisch, Vorschläge (Regel 11).",
+ "texte": {
+  "taf.gruppe": "Your Manager",
+  "taf.text": "Who should fight today, against whom, and who had better stay in bed.",
+  "taf.denkt": "He is counting on his fingers. And on you.",
+  "taf.1": "One fight worth your money",
+  "taf.n": "{n} fights worth your money",
+  "taf.0": "Nothing sensible today",
+  "taf.nie": "No ludus, no fights",
+  "zet.laedt": "One moment. I am counting the men, and what they would fetch.",
+  "zet.weg": "ON THE ROAD",
+  "zet.voll": "All three roads are taken.",
+  "zet.info.1": "{name} is on the road.",
+  "zet.info.n": "{n} men are on the road.",
+  "zet.tod.0": "nobody dies",
+  "zet.schwach": "He has to heal before he can fight.",
+  "zet.unb.1": "Nobody knows what one of your men can do.",
+  "zet.unb": "Nobody knows what {n} of your men can do.",
+  "zet.feld": "Rivals"
+ }
+}

@@ -1,7 +1,9 @@
-// WAS DIE DATEI TUT: Musterstück Quintus Suggests (AT3 Schritt MA1, MANAGER_FAHRPLAN.md): der Tageszettel mit null bis drei Karten. Nur Anzeige, rechnet und befiehlt nichts. window.AT3ZETTEL. Wartet auf Freigabe, vom Spiel noch nicht geladen (MA5).
+// WAS DIE DATEI TUT: Musterstück Quintus Suggests (AT3 Schritt MA1, MANAGER_FAHRPLAN.md): der Tageszettel mit null bis drei Karten. Nur Anzeige, rechnet und befiehlt nichts. window.AT3ZETTEL. Im Spiel seit MA5 (ludus/kampfzettel.js).
 //  zeige(ziel, rat, o) → {weg(), blatt}      rat = AT3KAMPFRAT.rat(z) → {tag, karten:[Paarung], hurt:[{id, naechte}], leer:null|'key'}, genau wie in der Schnittstelle des Fahrplans
 //  o = {texte, wurzel, v, wer(id) → {name, bild()}, gegner(Bild, Nummer) → {name, bild()} (echtes Gesicht des Gegners), arena({k, name}|null) → Element mit dem echten Arenabild, tu(was, wert)}
 //   was: 'zurueck' | 'zu' | 'schick' (Paarung) | 'aendern' (Paarung, Tipp aufs Bild: Kampf wählen mit dieser Auswahl) | 'kalender' | 'selbst' | 'waffen' | 'training' | 'medicus' | 'markt'
+// Seit MA5 (alles freiwillig): rat.laedt (Quintus zählt noch), rat.unb (Zahl der Männer mit unbekannten Werten: Zeile „Nobody knows“ mit Sprung zum Medicus), Paarung.weg (losgeschickt: Stempel statt Knopf),
+//   Paarung.nein (Satz, warum es nicht ging), o.kalender === false (Knopf What's On fehlt, solange es die Seite nicht gibt), o.kann(sprung) → ob es den Sprung gibt.
 // Reihenfolge und Zahl der Karten bestimmt der Rat, hier wird nichts sortiert. Ohne Karten steht Quintus selbst vor einer leeren Arena, darunter der ehrliche Grund und der Sprung, der hilft.
 // Kosten: Aufbau einmal je Seite, danach keine Uhr, keine Bewegung, kein Zeichnen.
 (function(root){
@@ -29,22 +31,24 @@ function kampf(o,R,p){var n=p.wir.length,k=el('article','mq-pap mq-karte '+p.sin
  dazu(a,o.arena(p.arena),dazu(el('div','mq-preis'),gold(o,p.preis*(p.mal||1),18),p.mal>1?el('small','',satz(o,'zet.doppelt')):null));
  dazu(d,wir,bild(pfad(o,'kampfwahl/schwerter.png'),26,26,'mq-z'),sie,a);
  var u=el('div','u'),z=el('div','z'),un=p.sieg==null;dazu(z,dazu(el('div'),toten(o,un?0:p.skulls),el('b','',un?satz(o,'nichtwissen'):satz(o,'zet.sieg',{n:prozent(p.sieg)}))),
-  el('span','blass',(p.tod==null?satz(o,'gefahr.offen'):satz(o,n>1?'zet.tod.n':'zet.tod',{n:prozent(p.tod)}))+', '+satz(o,h<=1?'zet.heim.'+Math.max(0,h):'zet.heim',{n:p.heim})));
- dazu(u,z,knopf('mq-k rot',n>1?satz(o,'zet.los.n',{n:n}):satz(o,'zet.los.1',{name:kurz(o.wer(p.wir[0]).name).toUpperCase()}),function(){o.tu('schick',p)}));
- return dazu(k,oben,d,el('p','spruch','“'+satz(o,n>1&&o.texte[p.satz[0]+'.n']?p.satz[0]+'.n':p.satz[0],p.satz[1],R.tag)+'”'),u)}
+  el('span','blass',(p.tod==null?satz(o,'gefahr.offen'):p.tod===0&&o.texte['zet.tod.0']?satz(o,'zet.tod.0'):satz(o,n>1?'zet.tod.n':'zet.tod',{n:prozent(p.tod)}))+', '+satz(o,h<=1?'zet.heim.'+Math.max(0,h):'zet.heim',{n:p.heim})));
+ dazu(u,z,p.weg?el('div','mq-stempel',satz(o,'zet.weg')):knopf('mq-k rot',n>1?satz(o,'zet.los.n',{n:n}):satz(o,'zet.los.1',{name:kurz(o.wer(p.wir[0]).name).toUpperCase()}),function(){o.tu('schick',p)}));
+ return dazu(k,oben,d,el('p','spruch','“'+satz(o,n>1&&o.texte[p.satz[0]+'.n']?p.satz[0]+'.n':p.satz[0],p.satz[1],R.tag)+'”'),p.nein?el('p','mq-nein',p.nein):null,u)}
 function daheim(o,R,p){var w=p.satz[1]||{},m=el('div','m');dazu(m,el('h2','',satz(o,'sinn.home')),el('p','spruch','“'+satz(o,p.satz[0],w,R.tag)+'”'));if(w.von!=null&&w.auf!=null)dazu(m,el('span','blass',satz(o,'zet.ueben',{n:w.tage,a:'~'+w.von+' %',b:'~'+w.auf+' %'})));
  return dazu(el('article','mq-pap mq-karte home'),plakette(o.wer(p.wir[0]),'blau'),m)}
 var HILFE={'leer.niemand':['markt'],'leer.unbekannt':['medicus'],'leer.drinnen':['waffen','training'],'leer.fort':['medicus'],'leer.arena':['training'],'leer.zuege':['training']};
 function leer(o,R){var b=el('div','mq-buehne hoch'),q=el('i','ganz'),f=el('div','mq-pap mq-leer'),k=el('div','k');q.style.backgroundImage='url('+pfad(o,'manager/quintus.png')+')';
  dazu(b,o.arena(null),q,el('div','blase','“'+satz(o,'zet.leer',null,R.tag)+'”'));dazu(f,el('h2','',satz(o,'leer.titel')),el('p','',satz(o,R.leer||'leer.drinnen')));
- (HILFE[R.leer]||[]).forEach(function(h){dazu(k,knopf('mq-k',satz(o,'tat.'+h),function(){o.tu(h)}))});if(k.firstChild)dazu(f,k);return[b,f]}
+ (HILFE[R.leer]||[]).filter(function(h){return !o.kann||o.kann(h)}).forEach(function(h){dazu(k,knopf('mq-k',satz(o,'tat.'+h),function(){o.tu(h)}))});if(k.firstChild)dazu(f,k);return[b,f]}
 function zeige(ziel,R,o){var B=el('section','mq mq-zet'),W=el('div','mq-rolle'),K=R.karten||[],F=K.filter(function(p){return p.sinn!=='home'}),E;B.setAttribute('role','dialog');B.setAttribute('aria-label',satz(o,'zet.titel'));
  dazu(B,kopf(o,satz(o,'zet.titel'),satz(o,'tag',{n:R.tag})),W);
- if(F.length){E=dazu(el('div','mq-pap mq-sagt'),quintus(o,F.length>1?0:7),dazu(el('div','t'),el('p','s','“'+satz(o,'zet.spruch',null,R.tag)+'”')));dazu(W,E,el('p','mq-hinweis',satz(o,'zet.klein')))}
+ if(R.laedt)dazu(W,dazu(el('div','mq-pap mq-sagt'),quintus(o,7),dazu(el('div','t'),el('p','s','“'+satz(o,'zet.laedt')+'”'))));
+ else if(F.length){E=dazu(el('div','mq-pap mq-sagt'),quintus(o,F.length>1?0:7),dazu(el('div','t'),el('p','s','“'+satz(o,'zet.spruch',null,R.tag)+'”')));dazu(W,E,el('p','mq-hinweis',satz(o,'zet.klein')))}
  else{B.className+=' ohne';leer(o,R).forEach(function(e){W.appendChild(e)})}
  var G=el('div','mq-karten');K.forEach(function(p){dazu(G,p.sinn==='home'?daheim(o,R,p):kampf(o,R,p))});
- (R.hurt||[]).slice(0,3).forEach(function(h){var w=o.wer(h.id);dazu(G,dazu(el('div','mq-pap mq-krank'),dazu(el('div','mq-mini'),w.bild()),dazu(el('p'),el('b','',satz(o,'zet.verletzt',{name:kurz(w.name)})),D.createTextNode(' '+satz(o,h.naechte===1?'zet.naechte.1':'zet.naechte',{n:h.naechte})))))});dazu(W,G);
- dazu(B,dazu(el('div','mq-fuss'),knopf('mq-k',satz(o,'zet.kalender'),function(){o.tu('kalender')}),knopf('mq-k',satz(o,'zet.selbst'),function(){o.tu('selbst')})));ziel.appendChild(B);
+ (R.hurt||[]).slice(0,3).forEach(function(h){var w=o.wer(h.id);dazu(G,dazu(el('div','mq-pap mq-krank'),dazu(el('div','mq-mini'),w.bild()),dazu(el('p'),el('b','',satz(o,'zet.verletzt',{name:kurz(w.name)})),D.createTextNode(' '+satz(o,h.naechte==null?'zet.schwach':h.naechte===1?'zet.naechte.1':'zet.naechte',{n:h.naechte})))))});
+ if(R.unb&&F.length)dazu(G,dazu(el('div','mq-pap mq-krank'),el('p','',satz(o,R.unb===1?'zet.unb.1':'zet.unb',{n:R.unb})),knopf('mq-k',satz(o,'tat.medicus'),function(){o.tu('medicus')})));dazu(W,G);
+ dazu(B,dazu(el('div','mq-fuss'),o.kalender===false?null:knopf('mq-k',satz(o,'zet.kalender'),function(){o.tu('kalender')}),knopf('mq-k',satz(o,'zet.selbst'),function(){o.tu('selbst')})));ziel.appendChild(B);
  return{blatt:B,weg:function(){B.remove()}}}
 root.AT3ZETTEL={zeige:zeige};
 })(window);

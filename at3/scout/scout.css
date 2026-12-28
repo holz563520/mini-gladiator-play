@@ -56,6 +56,10 @@
 .ts .kand{display:flex;align-items:center;gap:10px;width:calc(100% + 12px);margin:0 -6px;padding:4px 6px;background:none;border:0;border-top:2px dotted #a58a5c;text-align:left}.ts-markt .zw{padding-bottom:5px}.kand .n{flex:1;min-width:0}.kand .n>*{display:block}.kand .n b{font-size:21px;line-height:21px}.kand .wort{font-size:20px;white-space:nowrap}.ts .kand[aria-pressed=true]{background:#f3e6c0;box-shadow:inset 0 0 0 3px #d8b04a,inset 0 0 0 4px #24140a}.kand[aria-pressed=true] .ts-ges{border-color:#d8b04a}
 .ts-markt .treffer{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:2px dotted #a58a5c;padding-top:7px;font-size:20px;line-height:20px}
 .ts .stempel{flex:none;border:2px solid #24140a;padding:3px 7px 4px;font-size:17px;line-height:16px;white-space:nowrap}
+/* TS7: Antwort auf den Kauf, leerer Markt; Fabians Blatt behält seine Höhe, wenn er zu einem Gesicht etwas anderes sagt */
+.ts .ts-meld{margin:0 -5px 7px;padding:6px 9px 7px;border:2px solid;font-size:20px;line-height:19px}.ts-meld.gut{color:var(--gut);background:#d9dda6}.ts-meld.nein{color:var(--rot);background:#ebc7a6}.ts .ts-leer{border-top:2px dotted #a58a5c;padding:12px 0 13px;font-size:21px;line-height:21px}
+.ts-fest{min-height:86px}.ts-neu .kopf{justify-content:flex-start}
+.ts-fest~.ts-saal .raum{bottom:min(0px,calc(100% - 344px))}.ts-fest~.ts-saal .mann{bottom:min(56px,calc(100% - 288px))}      /* wenig Platz: lieber die Füße als der Hut */
 /* Arztplan */
 .ts-schnitt .kopf{display:flex;gap:9px;align-items:center}.ts-schnitt .kopf .t{flex:1;min-width:0}.ts-schnitt .kopf .k{font-size:19px;line-height:18px;margin-top:3px}.ts-schnitt .pfeil{font-size:30px;color:var(--rot)}
 .ts-zeilen{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin-top:8px}.ts-zeilen b{text-align:right}

@@ -7,6 +7,8 @@
 // AP8b: Hat die Arena eine Hausregel (K.regel, hausregel.js), steht das Regelbrett über der Siegchance und ihr Zeichen auf dem Arenabild der Reihe; Chance und Befehl (hr) kennen sie.
 // P3 (25.12.2026): Knopf „Bribe“ oben rechts → drei Angebote (kampfkauf.js) mit Preis und Siegchance vorher und nachher. Gekauft wird je Arena, bezahlt erst beim Losschicken im Weltkern (Befehlsfeld kf). Bei unbekannten Leuten keine
 //  Chance, also auch kein Angebot. Reicht das Gold nicht mehr, gilt der Kauf nicht. Notausschalter ?p3=0.
+// MA5 (MANAGER_FAHRPLAN.md): o.vor = {k, tage, ids, s, gk, sp, seed, hf?: {id, n, preis, name, ort}} öffnet die Seite mit genau dieser Auswahl (Tipp auf ein Bild im Tageszettel); danach lässt sich alles ändern. hf = offene
+//  Herausforderung: ihr Preisgeld und das Feld hf im Befehl gelten nur mit genau n Männern. arenaMalen(c, K, json) malt das Arenabild auch für den Zettel.
 // Keine eigene Regel: Chancen kampfchance.js (AW1), Wege, Stufen, Schulen und Spieltage arenakarte.js, Gegner und Herkunft fremdarena-ui.js, Reise und Kampf fremdarena.js (Befehl fremdKampf wie das Fenster
 //  „Choose Opponent“). Nichts im Spielstand. Gesichter: Nahaufnahme als Standbild (gesicht.js knapp, Kampfkern nahbild), eines nach dem anderen, danach so lange Pause, wie der Kern gemalt hat.
 // Kosten: geschlossen nichts, offen nichts je Bild. Arenabilder je Seite einmal klein vorgezeichnet (höchstens fünf), Gesichter einmal, beim Schließen alles frei.
@@ -40,7 +42,7 @@ function kurz(n){var W=String(n||'?').split(' ');return W[0]==='The'&&W[1]?W[1]:
 function tageHeim(tage,warten){return Math.max(1,Math.ceil(2*(tage||0)+(warten||0)))}
 // Befehl fremdKampf, gleiche Felder wie parkBefehl in fremdarena-ui.js
 function befehl(K,w,ids,seed,q,bes,kf){var l=K.lage,b={q:q,k:K.k|0,ort:String(K.ort||'').slice(0,80),gr:K.gr|0,x:K.punkt[0]|0,y:K.punkt[1]|0,ids:ids.slice(0,MAXT),seed:seed>>>0,s:w.s,gk:w.gk,stufe:K.stufe|0};
- if(kf)b.kf=kf;if(K.regel)b.hr=K.regel;if(w.sp!=null)b.spieltag=w.sp;if(l)b.tor=[(((l.x+(l.w>>1))%WX)+WX)%WX,l.y+l.h];
+ if(kf)b.kf=kf;if(K.regel)b.hr=K.regel;if(w.hf&&ids.length===w.hn)b.hf=w.hf;if(w.sp!=null)b.spieltag=w.sp;if(l)b.tor=[(((l.x+(l.w>>1))%WX)+WX)%WX,l.y+l.h];
  b.arena=String(K.name).slice(0,120);b.schule=String(w.name).slice(0,120);b.gort=String(w.ort).slice(0,120);b.bes=String(bes||'').slice(0,120);b.hn=String(K.schulen[0].name).slice(0,120);return b}
 
 // ══ Anzeige ══
@@ -79,9 +81,10 @@ var BODEN={stein:['#8aab4a','#7b9b3d','#9cbd58'],lehm:['#c4a56c','#b7975f','#cfb
 var BB={};function bodenBild(stil){if(!BODEN[stil])stil='stein';if(BB[stil])return BB[stil];var c=BB[stil]=el('canvas'),F=BODEN[stil],x=1234567,i,g;c.width=BW/2;c.height=BH/2;g=c.getContext('2d');g.fillStyle=F[0];g.fillRect(0,0,c.width,c.height);
  for(i=0;i<16000;i++){x=Math.imul(x^x>>>15,0x2c1b3c6d)+i>>>0;g.fillStyle=F[1+(x>>>30&1)];g.fillRect(x%390,(x>>>9)%372,1+(x>>>29&1),1)}return c}
 function boden(c,stil){var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(bodenBild(stil),0,0,c.width,c.height);return g}
+function arenaMalen(c,K,json){return Promise.all([modul('at3-64.js','AT3_64'),json('kartei/obj/arenapark-welt-'+K.klasse+'-'+K.stil+'.json')]).then(function(r){
+ var b=r[1].bild,q=r[0].zuCanvas(b,'A'),k=b.w<480?2:940/b.w,w=Math.round(b.w*k),h=Math.round(b.h*k),g;c.width=BW;c.height=BH;g=boden(c,K.stil);g.imageSmoothingEnabled=b.w>=480;g.imageSmoothingQuality='high';g.drawImage(q,Math.round((BW-w)/2),Math.round(MITTE-h/2),w,h);return c})}
 function arenaBild(a){if(a.bild||!a.K)return;var X=S,K=a.K,c=a.bild=el('canvas');c.width=c.height=0;      // groß wird es erst, wenn es an der Reihe ist; bis dahin zeigt arenaZeigen den Boden
- X.reihe=X.reihe.then(function(){if(S!==X)return;return Promise.all([modul('at3-64.js','AT3_64'),X.o.json('kartei/obj/arenapark-welt-'+K.klasse+'-'+K.stil+'.json')]).then(function(r){if(S!==X)return;
-   var b=r[1].bild,q=r[0].zuCanvas(b,'A'),k=b.w<480?2:940/b.w,w=Math.round(b.w*k),h=Math.round(b.h*k),g;c.width=BW;c.height=BH;g=boden(c,K.stil);g.imageSmoothingEnabled=b.w>=480;g.imageSmoothingQuality='high';g.drawImage(q,Math.round((BW-w)/2),Math.round(MITTE-h/2),w,h);
+ X.reihe=X.reihe.then(function(){if(S!==X)return;return arenaMalen(c,K,X.o.json).then(function(){if(S!==X){c.width=c.height=0;return}
    a.fertig=c.da=true;X.mess.arenen++;arenaZeigen(a);return new Promise(function(ja){root.setTimeout(ja,30)})})}).catch(function(e){console.warn('AW2 picture:',e)})}
 function arenaZeigen(a){if(!S||!a.bild)return;var da=a.bild.da,B=da?a.bild:bodenBild(a.K.stil),k=da?1:.5;if(S.A[S.wahl]===a&&S.E.arena){if(da)S.E.arena.getContext('2d').drawImage(B,0,0);else boden(S.E.arena,a.K.stil)}
  [].forEach.call(S.F.querySelectorAll('.arenen [data-k="'+(a.K?a.K.k:-1)+'"] canvas'),function(c){var g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(B,0,(MITTE-320)*k,BW*k,640*k,0,0,c.width,c.height)})}
@@ -114,10 +117,15 @@ function arenenHolen(o,G){var h=o.heim();if(!h)return Promise.resolve(null);var 
   d.L.forEach(function(a){if(E.length<3&&a.stufe&&a.tage<=WEIT&&!E.some(function(b){return b.k===a.k}))E.push(a)});E.sort(function(a,b){return a.stufe-b.stufe||a.tage-b.tage});
   return Promise.all(E.map(function(a){var ab=ankunft(G,a.tage);return o.frage(Object.assign({was:'karte',k:a.k,tag:ab},F)).then(function(K){return K&&K.schulen&&K.schulen.length?{K:K,stufe:a.stufe,tage:a.tage,ab:ab}:null})}))}).then(function(R){return m.R=R&&R.filter(Boolean)});
  m.p.catch(function(){if(MERK===m)MERK=null});return m.p}
+// MA5: Arena aus o.vor dazuholen, falls sie nicht unter den nächsten ist
+function vorHolen(X,G,R){var V=X.o.vor,h=X.o.heim(),ab;if(!R||!V||R.some(function(a){return a.K.k===V.k}))return R;ab=ankunft(G,V.tage);
+ return X.o.frage({was:'karte',k:V.k,tag:ab,x:h.x,y:h.y,tot:G.fa.tot||null,stufen:1}).then(function(K){return K&&K.schulen&&K.schulen.length?R.concat([{K:K,stufe:K.stufe,tage:V.tage,ab:ab}]):R})}
+function vorGegner(V,a){var H=V.hf;if(a.K.k!==V.k)return;if(H)a.L.unshift({i:'f'+V.gk+'.'+V.s,s:V.s,gk:V.gk,ort:H.ort,name:H.name,sp:null,warten:0,mal:1,hf:H.id,hn:H.n,preis:H.preis});
+ var w=a.L.filter(function(w){return w.s===V.s&&w.gk===V.gk&&(H?w.hf===H.id:(w.sp==null?null:w.sp)===(V.sp==null?null:V.sp))})[0];if(w){a.i=w.i;a.hand=true}}
 function arenenLaden(){var X=S,G=lage();if(!G||!X.o.heim())return Promise.resolve(false);X.heute=G.heute|0;
- return arenenHolen(X.o,G).then(function(R){if(S!==X||!R)return false;
-   var alt=X.A,vor=X.A[X.wahl],fest=X.fest>=0?X.A[X.fest]:null;X.A=R.map(function(a){return{K:a.K,stufe:a.stufe,tage:a.tage,L:gegnerListe(a.K,a.ab)}});X.A.forEach(function(a){var b=alt.filter(function(z){return z.K.k===a.K.k})[0];a.g={};a.i=a.L[0].i;if(b){a.bild=b.bild;a.fertig=b.fertig;if(b.hand&&a.L.some(function(w){return w.i===b.i})){a.i=b.i;a.hand=true}a.kauf=b.kauf}});
-   function wo(b){return b?X.A.findIndex(function(a){return a.K.k===b.K.k}):-1}X.wahl=wo(vor);X.fest=wo(fest);return true})}
+ return arenenHolen(X.o,G).then(function(R){return vorHolen(X,G,R)}).then(function(R){if(S!==X||!R)return false;
+   var alt=X.A,vor=X.A[X.wahl],fest=X.fest>=0?X.A[X.fest]:null;X.A=R.map(function(a){return{K:a.K,stufe:a.stufe,tage:a.tage,L:gegnerListe(a.K,a.ab)}});X.A.forEach(function(a){var b=alt.filter(function(z){return z.K.k===a.K.k})[0];a.g={};a.i=a.L[0].i;if(X.o.vor)vorGegner(X.o.vor,a);if(b){a.bild=b.bild;a.fertig=b.fertig;if(b.hand&&a.L.some(function(w){return w.i===b.i})){a.i=b.i;a.hand=true}a.kauf=b.kauf}});
+   function wo(b){return b?X.A.findIndex(function(a){return a.K.k===b.K.k}):-1}X.wahl=wo(vor);X.fest=wo(fest);if(X.o.vor&&!X.vorDa){X.vorDa=true;X.wahl=X.fest=wo({K:{k:X.o.vor.k}})}return true})}
 function gegner(a){return a.L.filter(function(w){return w.i===a.i})[0]||a.L[0]}
 function figuren(a,w,n){var q=w.i.charAt(0)+w.gk+'.'+w.s+'.'+n;if(a.g[q])return a.g[q];var G=lage(),K=a.K;if(!G)return[];
  return a.g[q]=U().gegner({zug:{seed:S.seed,k:K.k,ort:K.ort,gr:K.gr,s:w.s,gk:w.gk,gort:w.ort,stufe:K.stufe|0},tot:root.AT3FREMDARENA.totVon((G.fa.tot||{})[w.gk],w.s)},n,G.wseed>>>0).map(function(k){return{key:'f'+w.gk+'.'+k.nr,name:k.name,g:k.g}})}
@@ -131,7 +139,7 @@ function kaufPreis(a,nr){return KF().preis(nr,a.stufe,S.sel.length,kaufD(a,gegne
 function kasse(){var g=root.AT3SPIEL&&root.AT3SPIEL.gold&&root.AT3SPIEL.gold();return typeof g==='number'?g:0}
 function kauf(a){if(!a||!a.kauf||!S.sel.length||kaufListe(a).indexOf(a.kauf)<0||kaufPreis(a,a.kauf)>kasse())return 0;var c=chance(a);return c&&!c.unbekannt?a.kauf:0}
 function pz(p){return Math.max(1,Math.min(99,Math.round(100*p)))+'%'}
-function preis(a,w,n){var E=root.AT3ARENASTUFE;return(E?E.preis(a.stufe,1):a.K.gold)*Math.max(1,n)*w.mal}
+function preis(a,w,n){if(w.hf&&n===w.hn)return w.preis;var E=root.AT3ARENASTUFE;return(E?E.preis(a.stufe,1):a.K.gold)*Math.max(1,n)*w.mal}
 
 // ── Seite ──
 function klick(b,f){b.onclick=function(){if(S&&Date.now()>=S.sperre)f()};return b}
@@ -209,6 +217,7 @@ function vorladen(o){if(AUS||!D)return Promise.resolve();function frei(){return 
 // Die Seite deckt den Ludus ganz zu: solange nichts malen, was niemand sieht (L4.verdeckt wie beim Film, ankunft.js)
 function ludus(zu){var L=root.L4;if(L&&L.verdeckt&&!(root.AT3ANKUNFT&&root.AT3ANKUNFT.laeuft&&root.AT3ANKUNFT.laeuft()))L.verdeckt(zu?{ms:4,alle:120}:null)}
 function auf(o){if(AUS||!D)return Promise.resolve({ok:false,warum:'aus'});zu();var X=S={o:o,A:[],leute:[],sel:[],dat:{},bild:{},will:[],her:{},hol:{},drei:[],wahl:-1,fest:-1,phase:'wahl',seed:Math.floor(Math.random()*4294967296)>>>0,sperre:0,frag:false,wort:'',sig:null,reihe:Promise.resolve(),mess:{gesichter:0,arenen:0,ms:0},vorher:D.activeElement,bereit:false,E:{}},t0=root.performance.now();
+ if(o.vor){X.sel=o.vor.ids.slice(0,MAXT);if(o.vor.seed!=null)X.seed=o.vor.seed>>>0}
  return texte(o).then(function(){if(S!==X)return;bau();ludus(true);stand();
   return Promise.all([teile(o),o.anschluss().then(function(){X.ka=root.AT3Kampf})])}).then(function(){if(S!==X)return;if(!lage())throw new Error('closed');
   root.AT3CHANCE.schaetze([{}],1);return Promise.all([leuteLaden(),arenenLaden()])}).then(function(){if(S!==X)return{ok:true,warum:'back'};X.bereit=true;stand();X.mess.ms=root.performance.now()-t0;var a=X.A[X.wahl];return a?{ok:true,ziel:{wahl:true,k:a.K.k}}:{ok:true,ziel:{wahl:true}}},function(e){if(S===X)zu();throw e})}
@@ -218,6 +227,6 @@ function neu(){var X=S;if(!X||!X.bereit)return;var G=lage();if(!G)return zu();
 function zu(){var X=S;if(!X)return;S=null;if(X.F)ludus(false);clearTimeout(X.uhr);clearTimeout(X.wortUhr);D.removeEventListener('keydown',taste,true);if(X.F){[].forEach.call(X.F.querySelectorAll('canvas'),function(c){c.width=c.height=0});X.F.remove()}
  X.A.forEach(function(a){if(a.bild)a.bild.width=a.bild.height=0});for(var k in X.bild)X.bild[k].width=X.bild[k].height=0;if(X.ka&&X.ka.nahbild)X.ka.nahbild({id:'aw2',weg:1},'',X.o.v).catch(function(){});if(X.vorher&&X.vorher.focus)try{X.vorher.focus({preventScroll:true})}catch(e){}}
 
-var P={AUS:AUS,WEIT:WEIT,WARTEN:WARTEN,auf:auf,vorladen:vorladen,zu:zu,neu:neu,drei:drei,gegnerListe:gegnerListe,ordne:ordne,grundVon:grundVon,kurz:kurz,tageHeim:tageHeim,befehl:befehl,zustand:function(){return S}};
+var P={AUS:AUS,WEIT:WEIT,WARTEN:WARTEN,auf:auf,vorladen:vorladen,zu:zu,neu:neu,drei:drei,gegnerListe:gegnerListe,ordne:ordne,grundVon:grundVon,kurz:kurz,tageHeim:tageHeim,befehl:befehl,arenaMalen:arenaMalen,zustand:function(){return S}};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3KAMPFWAHL=P;
 })(typeof self!=='undefined'?self:globalThis);

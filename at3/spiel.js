@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='6895974a', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='e22f88f1', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1235,6 +1235,7 @@ if(!/[?&]na(12?|0|2|8|10)?=0(?![0-9])/.test(location.search))(function(){var mel
 if(!/[?&]tk(13)?=0(?![0-9])/.test(location.search))setTimeout(function(){skript('tierring/rat.js','L4TIERTURNIER').catch(function(e){console.warn('Beast Fair:',e)})},4000);
 // HR8 The Dog Races (rennen/rat.js, HUNDERENNEN_FAHRPLAN.md): Quintus rät zum nächsten Hunderennen, Eingang Missionstafel, Zwinger- und Hundekarte; schickt nach dem Ja den Hund los. Notausschalter ?hr8=0, ?hr=0
 if(!/[?&]hr8?=0(?![0-9])/.test(location.search))setTimeout(function(){skript('rennen/rat.js','L4HUNDERENNEN').catch(function(e){console.warn('Dog Races:',e)})},4000);
+if(!AW2_AUS&&!/[?&](ma5?|sl2)=0(?![0-9])/.test(location.search))setTimeout(function(){skript('ludus/kampfzettel.js','L4KAMPFZETTEL').then(function(){return window.L4KAMPFZETTEL&&window.L4KAMPFZETTEL.an({kampf:kampfO,datei:kampfDatei,skript:skript})}).catch(function(e){console.warn('Quintus suggests:',e)})},4000);      // MA5 Quintus Suggests: Zettel an der Missionstafel (MANAGER_FAHRPLAN.md). Notausschalter ?ma5=0, ?ma=0
 // BO3 „The Debt Book“ (ludus/schuldenbuch.js, BOSSE_FAHRPLAN.md): Kontakt, Auftritt, Buchseite, letzte Frage und Folge der zehn Bosse. Geladen erst mit der ersten Meldung des Quest-Kerns (BO0). Notausschalter ?bo3=0, ?bo=0
 if(!/[?&]bo3?=0(?![0-9])/.test(location.search))window.addEventListener('at3:bossquest',function(ev){if(!ev.detail&&!window.AT3SCHULDENBUCH)return;skript('ludus/schuldenbuch.js','AT3SCHULDENBUCH').then(function(){window.AT3SCHULDENBUCH.meld(KERN.zustand.bossquest,{v:V,json:holeJson,skript:skript,anschluss:anschluss,sprich:sprich,
  kern:function(){return KERN},glad:function(){return GLAD},gold:function(){return window.AT3SPIEL.gold()},bereit:function(){return !!GLAD&&!!GLAD.platz&&!fpAn},pause:arenaPause,weiter:arenaWeiter,nah:function(){return nahO('',null,{}).nah()}})}).catch(function(e){console.warn('Debt Book:',e)})});
