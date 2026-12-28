@@ -18,6 +18,8 @@ AT3ARSENALBILD.neu('nr004',{
   if(hinten){z.rect(-1,1,3,3,R);z.rect(-3,3,2,6,R);z.rect(2,3,2,5,R);z.rect(-3,3,1,5,f.besatz);z.rect(2,3,1,4,f.besatz)}
   else if(z.nah)for(const s of [-8,8]){z.rect(s-1,2,3,8,R);z.rect(s,2,1,8,f.kante)}
   else{z.line(-5,2,-3,7,R);z.line(-4,2,-2,7,f.grund);z.line(-2,8,4,9,f.grund)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.reif(-12,11,-4,1,4);z.ecken(1)},
  brust(z,x,y){const f=z.farben,W=f.stoff,S='#b5a27a',R='#2c1c14';
   z.rect(x-10,y-11,21,21,W);z.rect(x-9,y-10,3,19,S);
   // zwei rote Streifen der Tunika

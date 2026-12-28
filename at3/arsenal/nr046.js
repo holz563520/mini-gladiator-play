@@ -23,6 +23,8 @@ AT3ARSENALBILD.neu('nr046',{
   // Gesichtsklappe: Fuge, Scharnierniet, zwei runde Augenlöcher
   z.line(-3,-2,-3,12,f.dunkel);z.line(-3,-2,9,-2,f.dunkel);z.line(-2,-3,8,-3,H);z.pix(-5,-1,f.niete);z.pix(-5,8,f.niete);
   z.rect(0,1,3,4,N);z.rect(-1,2,5,2,N);z.rect(6,1,3,4,N);z.rect(5,2,5,2,N);z.line(0,5,2,5,H);z.line(6,5,8,5,H);z.line(4,5,4,11,H)},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.ecken(1)},
  brust(z,x,y){const f=z.farben,R='#1f1a16';
   // breiter Eisengürtel über Leder, die Haut bleibt frei; ein schmaler Riemen hält die Manica
   if(z.hinten){z.line(x-8,y-6,x+8,y-9,'#3b2618');z.line(x-8,y-7,x+8,y-10,f.leder)}else{z.line(x-8,y-9,x+8,y-6,'#3b2618');z.line(x-8,y-10,x+8,y-7,f.leder);z.pix(x+1,y-8,f.niete)}

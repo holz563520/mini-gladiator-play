@@ -20,6 +20,8 @@ AT3ARSENALBILD.neu('nr006',{
    z.poly([[-10,1],[-5,1],[-6,8],[-9,11],[-11,8]],R);z.poly([[-9,1],[-6,1],[-7,7],[-9,9],[-10,7]],D);
    if(z.nah){for(const s of [-1,1]){const a=s<0?-9:7;z.poly([[a,1],[a+5,1],[a+5,9],[a+2,13],[a,10]],R);z.poly([[a+1,1],[a+4,1],[a+4,9],[a+2,11],[a+1,9]],A);z.line(a+1,2,a+1,8,H);z.pix(a+2,4,f.niete);z.pix(a+2,7,f.niete)}}
    else{z.poly([[-6,1],[-1,1],[-1,8],[-3,13],[-6,10]],R);z.poly([[-5,1],[-2,1],[-2,8],[-3,11],[-5,9]],A);z.line(-5,2,-5,8,H);z.pix(-3,4,f.niete);z.pix(-3,7,f.niete);}}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.reif(-10,10,-3,1,3);z.ecken(1)},
  brust(z,x,y){const f=z.farben,R='#2a1810',S='#5c351f';
   z.rect(x-10,y-11,21,21,f.grund);z.rect(x-9,y-10,3,17,S);
   if(z.hinten){// Rückennaht mit Stichen, Kragen

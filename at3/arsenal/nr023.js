@@ -17,6 +17,8 @@ AT3ARSENALBILD.neu('nr023',{
    for(const x of [0,7]){z.kreis(x,4,3,G);z.kreis(x,4,2,'#120e0b');for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if((i+j)%2===0&&Math.abs(i)+Math.abs(j)<4)z.pix(x+i,4+j,'#8b999e')}
    z.line(4,2,4,12,R);z.pix(3,9,f.dunkel);z.pix(5,9,f.dunkel);z.pix(3,11,f.dunkel);z.pix(5,11,f.dunkel);z.pix(-4,3,f.niete);
    z.rect(-9,-1,20,3,R);z.rect(-9,-1,21,2,G);z.rect(-8,-1,16,1,f.niete)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){if(!hinten){z.loch(11,-2,3,4);z.rect(11,-1,1,2,'#1f272b')}z.ecken(1)},
  brust(z,x,y){const f=z.farben,R='#2b2015';
   if(z.hinten){// Riemen kreuzen sich auf dem Rücken, in der Mitte ein Ring
    for(const s of [-1,1]){z.line(x+s*7,y-10,x-s*7,y+2,R);z.line(x+s*6,y-10,x-s*8,y+2,'#7c4b2c');z.line(x+s*5,y-10,x-s*9,y+2,'#7c4b2c')}z.kreis(x-1,y-4,2,f.besatz);z.pix(x-1,y-4,R)}

@@ -13,6 +13,8 @@
 //   nah.unter {brust, schulter, arm, bein}: Farbe unter dem Teil oder 'haut' (blanke Haut statt Rüstungsgrund). nah.farben {grund, kante, besatz, dunkel, niete, stoff, metall, leder, stein, holz}: überschreibt die
 //   Farben der Güte, überall. nah.helm/brust/glied/schulter: eigene, feinere Zeichnung für Nahaufnahmen im selben Raster (Brüche erlaubt), sonst wird dieselbe Zeichnung feiner gerastert.
 //   delle [dx,dy]: verschiebt die Schädelwunde, wenn die Helmglocke woanders sitzt.
+//   rund(z,kopf,hinten): KR3b, nur am runden Kopf (?kr=1): malt nach helm über dieselbe Fläche und rundet eckige Stellen ab (z.ecke, z.heb, z.loch). kamm: true = von hinten läuft ein Busch über die Mitte, der Schädelbruch
+//   sitzt daneben. Haar, Haut, Bart und Masken richtet arena.js selbst: über und hinter dem Helm ist nichts davon zu sehen, darunter kommen sie hervor. Der Helm bringt seinen Umriss selbst mit.
 // · lebt(ctx, t, pose): malt über das fertige Bild; pose {teil, hinten, angle} (angle = Drehung des Teils, Hängendes um −angle zurückdrehen).
 // Kein Spielzufall, nichts im Spielstand. Notausschalter ?ng=0, ?ng2=0 (das ganze Bilderladen) und ?ng3=0: überall Grundschild und Grundrüstung.
 (function(G){
@@ -43,7 +45,16 @@ function pinsel(g,kx,ky,ox,oy,F,b){var eins=kx===1&&ky===1;
    for(var i=0,j=P.length-1;i<P.length;j=i++){var a=P[i],q=P[j];if((a[1]>v)!==(q[1]>v)&&u<(q[0]-a[0])*(v-a[1])/(q[1]-a[1])+a[0])s=!s}return s},c)},
   kreis:function(x,y,r,c){flaeche(x-r,y-r,x+r+1,y+r+1,function(u,v){return Math.hypot(u-.5-x,v-.5-y)<=r+.3},c)},
   line:function(x0,y0,x1,y1,c){var n=Math.ceil(Math.max(Math.abs(x1-x0)*kx,Math.abs(y1-y0)*ky)),w=Math.max(1,Math.round(kx)),h=Math.max(1,Math.round(ky));for(var i=0;i<=n;i++){var x=x0+(x1-x0)*i/(n||1),y=y0+(y1-y0)*i/(n||1),a=X(x),o=Y(y);feld(a,o,a+w,o+h,c)}},
-  loch:function(x,y,w,h){var k=kasten(x,y,w,h);g.clearRect(k[0],k[1],k[2]-k[0],k[3]-k[1])}};
+  loch:function(x,y,w,h){var k=kasten(x,y,w,h);g.clearRect(k[0],k[1],k[2]-k[0],k[3]-k[1])},
+  // KR3b, nur für rund: ecke rundet eine Außenecke bei x/y um n Punkte ab (dx, dy zeigen ins Stück hinein), der Umriss läuft in seiner Farbe weiter; ecken macht das im Kasten x0, y0, x1, y1 mit jeder rechtwinkligen
+  // Ecke, an der beide Kanten mindestens n + 2 Punkte gerade laufen; reif hebt beide Enden eines Bands (Zeilen y0…y1, Spalten x0…x1, je b breit) um eine Zeile: es läuft um den Kopf statt als Brett davor;
+  // nacken malt einen gerundeten, unten ausgestellten Nackenschutz (Zeilen o…u, F: Umriss, Fläche, Licht, Schatten, Rand)
+  ecke:function(x,y,dx,dy,n){var p=g.getImageData(x+ox,y+oy,1,1).data,i,j;if(p[3]<128)return;g.fillStyle='rgb('+p[0]+','+p[1]+','+p[2]+')';for(i=0;i<=n;i++)for(j=0;i+j<=n;j++)g[i+j<n?'clearRect':'fillRect'](x+ox+dx*i,y+oy+dy*j,1,1)},
+  ecken:function(n,x0,y0,x1,y1){if(x0===undefined){x0=-26;y0=-36;x1=26;y1=23}var W=g.canvas.width,H=g.canvas.height,D=g.getImageData(0,0,W,H).data,da=function(x,y){x+=ox;y+=oy;return x>=0&&y>=0&&x<W&&y<H&&D[(y*W+x)*4+3]>127},x,y;
+   for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++)if(da(x,y))[[1,1],[-1,1],[1,-1],[-1,-1]].forEach(function(r){for(var i=0;i<n+2;i++)if(!da(x+r[0]*i,y)||da(x+r[0]*i,y-r[1])||!da(x,y+r[1]*i)||da(x-r[0],y+r[1]*i))return;z.ecke(x,y,r[0],r[1],n)})},
+  reif:function(x0,x1,y0,y1,b){[x0,x1-b+1].forEach(function(a){var h=y1-y0+1,q=g.getImageData(a+ox,y0+oy,b,h),u=g.getImageData(a+ox,y1+1+oy,b,1).data,i,k;g.putImageData(q,a+ox,y0+oy-1);
+   for(i=0;i<b;i++){k=((h-1)*b+i)*4;if(u[i*4+3]<128)g.clearRect(a+ox+i,y1+oy,1,1);else{g.fillStyle='rgb('+q.data[k]+','+q.data[k+1]+','+q.data[k+2]+')';g.fillRect(a+ox+i,y1+oy,1,1)}}})},
+  nacken:function(o,u,F){for(var y=o;y<=u+1;y++){var k=u-y,w=k>3?8:k>1?9:k===1?10:11;if(y>u){z.rect(-10,y,22,1,F[0]);break}z.rect(-w,y,2*w+2,1,F[0]);z.rect(-w+1,y,2*w,1,k?F[1]:F[4]);if(k){z.rect(-w+1,y,2,1,F[2]);z.rect(w-3,y,4,1,F[3])}else z.rect(-w+1,y,5,1,F[2])}}};
  return z}
 
 // ══════ Bildspeicher ══════
@@ -97,6 +108,10 @@ Ruestung.prototype={
  bild:function(it,teil,o){o=o||{};var E=this,d=E.d,a=art(teil),kx=o.kx||1,ky=o.ky||kx,nah=!!o.nah,len=o.len||0,br=o.breite||0,key=[E.nr,it.q||0,teil,o.hinten?1:0,len,br,kx.toFixed(3),ky.toFixed(3),nah?1:0,o.spiegel?1:0].join(':'),b=hol(key);if(b)return b;
   var N=nah&&d.nah&&typeof d.nah[a]==='function'?d.nah:d,R=a==='glied'?[-8,-br/2-9,len+8,br/2+9]:PLATZ[a];
   return merke(key,bild(E,it,R,kx,ky,function(z){z.hinten=!!o.hinten;z.teil=teil;if(a==='helm')N.helm(z,{x:0,y:0},!!o.hinten);else if(a==='glied')N.glied(z,teil,len,br);else N[a](z,0,0)},nah,0,o.spiegel))},
+ // KR3b: Helm für den runden Kopf (nur ?kr=1, arena.js krMale): dieselbe Zeichnung, danach die Rundung des Stücks (rund). Bildpunkte statt Bild, weil der Kopf Haar und Umriss danach richtet
+ kopfhelm:function(it,hinten){var E=this,d=E.d,k=['kopf',E.nr,it.q||0,it.material||'',hinten?1:0].join(':'),b=hol(k),l;if(b)return b.leer?null:b;
+  b=bild(E,it,PLATZ.helm,1,1,function(z){z.hinten=!!hinten;z.teil='helm';d.helm(z,{x:0,y:0},!!hinten);if(typeof d.rund==='function')try{d.rund(z,{x:0,y:0},!!hinten)}catch(e){warnen(E.nr,e)}},false,0);
+  if(!b.leer){b.d=b.c.getContext('2d').getImageData(0,0,b.w,b.h).data;b.delle=E.delle||[0,0];b.kamm=!!d.kamm;l=d.lebt;if(l)b.lebt=function(ctx,x,y){if(!E.d.lebt)return;ctx.save();ctx.translate(x,y);lebe(E,ctx,{teil:'helm',hinten:!!hinten,angle:0});ctx.restore()}}merke(k,b);return b.leer?null:b},
  helm:function(ctx,it,head,hinten){var x=Math.round(head.x),y=Math.round(head.y);this.lege(ctx,it,'helm',x,y,hinten)},
  brust:function(ctx,it,x,y,hinten){this.lege(ctx,it,'brust',Math.round(x),Math.round(y),hinten)},
  schulter:function(ctx,it,x,y,hinten){this.lege(ctx,it,TEIL[it.def]||'rs',Math.round(x),Math.round(y),hinten)},

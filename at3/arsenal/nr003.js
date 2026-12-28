@@ -17,6 +17,8 @@ AT3ARSENALBILD.neu('nr003',{
   else{// Nackenlappen und Wangenlappen mit Kinnriemen
    z.poly([[-10,2],[-4,2],[-4,10],[-13,10],[-12,6]],R);z.poly([[-9,2],[-5,2],[-5,9],[-11,9],[-10,6]],f.grund);z.rect(-11,8,6,1,f.besatz);z.line(-8,3,-9,7,f.kante);
    z.poly([[-5,2],[-1,2],[0,6],[-2,9],[-5,8]],R);z.poly([[-4,2],[-1,2],[-1,6],[-2,8],[-4,7]],f.leder);z.line(-2,8,3,8,f.dunkel)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.reif(-11,9,-2,1,3);z.ecken(1)},
  brust(z,x,y){const f=z.farben,R='#2f1d13';
   z.rect(x-10,y-11,21,21,f.grund);z.rect(x-9,y-10,3,17,f.leder);z.rect(x+7,y-10,3,17,f.besatz);
   // Halsausschnitt mit Umschlag, senkrechte Steppnähte

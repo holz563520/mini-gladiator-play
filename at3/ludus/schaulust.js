@@ -111,8 +111,9 @@ function irgend1(){var w=zf(),q;if(w<.45){var S=G0.staende[Math.floor(zf()*G0.st
 // Fremde: alle, die Vorrang haben. pos(t) = Lage in t Sekunden
 var FREMD=[],FT=0,ALT=new Map(),SEHEN=[];
 function fremde(dt){var A=[],K=root.AT3KUNDEN,i,o,N=new Map(),F=L4.figuren();try{A=(K.andere?K.andere(null):[]).map(sicher)}catch(e){}
- for(i=0;i<F.length;i++){var f=F[i];if(f.s_===undefined)f.s_=/^td10-|^td3-|^wk5-|^ml5-|^sf8-|licht|schein|tuch|teile/.test(f.id);if(f.s_||f.fy<1240||f.x<30||f.x>1570)continue;var a=ALT.get(f.id),vx=0,vy=0;if(a&&dt>0){vx=(f.x-a[0])/dt;vy=(f.fy-a[1])/dt;if(Math.abs(vx)+Math.abs(vy)>220)vx=vy=0}N.set(f.id,[f.x,f.fy]);
+ for(i=0;i<F.length;i++){var f=F[i];if(f.s_===undefined)f.s_=/^cg-|^td10-|^td3-|^wk5-|^ml5-|^sf8-|licht|schein|tuch|teile/.test(f.id);if(f.s_||f.fy<1240||f.x<30||f.x>1570)continue;var a=ALT.get(f.id),vx=0,vy=0;if(a&&dt>0){vx=(f.x-a[0])/dt;vy=(f.fy-a[1])/dt;if(Math.abs(vx)+Math.abs(vy)>220)vx=vy=0}N.set(f.id,[f.x,f.fy]);
   if(!vx&&!vy&&zu(GITTER,f.x,f.fy))continue;A.push(gerade(f,vx,vy))}
+ var cg=root.L4CRAPULUS&&L4CRAPULUS.kreis();if(cg)A.push({cg:cg,rx:cg.rx,ry:cg.ry,pos:function(t){return{x:cg.x+cg.vx*t,y:cg.y+cg.vy*t}}});      // CG2: Dunstkreis des Bettlers
  ALT=N;FREMD=A;SEHEN.length=0;(K.leute?K.leute():[]).forEach(function(q){if(q.fig&&(q.st==='schaut'||q.st==='zahlt'))SEHEN.push([q.x,q.fy])});var P=root.L4MALERKUNDEN;if(P&&P.andere)P.andere().map(sicher).forEach(function(o){var p=o.pos(0);if(p&&!zu(GITTER,p.x,p.y+40))SEHEN.push([p.x,p.y])})
  var kf=root.L4KOEPFE&&L4KOEPFE.kaeufer&&L4KOEPFE.kaeufer();if(kf&&kf.fig&&kf.st!=='kommt'&&kf.st!=='geht')SEHEN.push([kf.x,kf.fy])}
 // Die Auskunft gilt 0,2 s; ist eine Karre inzwischen angekommen, gibt es sie nicht mehr
@@ -127,7 +128,7 @@ function eng_(x,y,a,b){var p=(x-a)/25,q=(y-b)/11;return p*p+q*q<1}
 function anstoss(v,x,y){var i,q,a,b,c,d;for(i=0;i<LEUTE.length;i++){q=LEUTE[i];if(q===v)continue;a=(x-q.x)/15;b=(y-q.y)/6.5;if(a*a+b*b<1){c=(v.x-q.x)/15;d=(v.y-q.y)/6.5;if(a*a+b*b<c*c+d*d)return q}}
  for(i=0;i<FREMD.length;i++){q=FREMD[i].pos(0);if(!q)continue;a=(x-q.x)/(FREMD[i].rx-1);b=(y-q.y)/(FREMD[i].ry-.5);if(a*a+b*b<1){c=(v.x-q.x)/(FREMD[i].rx-1);d=(v.y-q.y)/(FREMD[i].ry-.5);if(a*a+b*b<c*c+d*d)return FREMD[i]}}return null}
 var MEHR=new Float32Array(GB*GH);
-function wegFuer(v,x,y){var t0=jetzt();MEHR.fill(0);LEUTE.forEach(function(q){if(q===v||q.geht&&q.col!==8)return;for(var j=-1;j<2;j++)for(var i=-1;i<2;i++){var c=zelle(q.x+i*14,q.y+j*9);if(c>=0)MEHR[c]+=i||j?3:9}});FREMD.forEach(function(o){var p=o.pos(0);if(!p)return;for(var i=-1;i<2;i++){var c=zelle(p.x+i*o.rx,p.y);if(c>=0)MEHR[c]+=8}});
+function wegFuer(v,x,y){var t0=jetzt();MEHR.fill(0);LEUTE.forEach(function(q){if(q===v||q.geht&&q.col!==8)return;for(var j=-1;j<2;j++)for(var i=-1;i<2;i++){var c=zelle(q.x+i*14,q.y+j*9);if(c>=0)MEHR[c]+=i||j?3:9}});FREMD.forEach(function(o){var p=o.pos(0);if(!p)return;if(o.cg){for(var i=-3;i<4;i++)for(var j=-2;j<3;j++){var c=zelle(p.x+i*16,p.y+j*12);if(c>=0)MEHR[c]+=6}return}for(var i=-1;i<2;i++){var c=zelle(p.x+i*o.rx,p.y);if(c>=0)MEHR[c]+=8}});
  SEHEN.forEach(function(q){for(var i=-1;i<2;i++)for(var j=0;j<3;j++){var c=zelle(q[0]+i*16,q[1]+8+j*16);if(c>=0)MEHR[c]+=5}});var P=weg(GITTER,v.x,v.y,x,y,MEHR,v.h%997);M.wege++;M.wegMs+=jetzt()-t0;return P}
 
 // ══════ Abläufe ══════
@@ -153,7 +154,9 @@ var PLATZDA=-99;function* weiche(v,o){M.ausweichen++;still(v);v.ding=v.b=null;va
    // nicht quer durch den hindurch, dem man ausweicht
    var p=o.pos(.3),k=p?((x-v.x)*(p.x-v.x)+(y-v.y)*(p.y-v.y))/r/(Math.hypot(p.x-v.x,p.y-v.y)||1):0,g=r+k*24+(verdeckt(x,y)?20:0);if(g<bw){bw=g;best=[x,y]}}
  if(!best){yield;return}var t=0;while(t<3){var dt=yield,dx=best[0]-v.x,dy=best[1]-v.y,l=Math.hypot(dx,dy),s=66*dt;t+=dt;if(l<1.5)break;if(s>l)s=l;var nx=v.x+dx/l*s,ny=v.y+dy/l*s,a=anstoss(v,nx,ny);if(a&&a.nr)break;v.x=nx;v.y=ny;v.spur+=s;wende(v,dx,s);v.col=Math.floor(v.spur/4.2)&7}
- v.col=8;if(UHR-PLATZDA>25&&sag(v,'platzda',2200))PLATZDA=UHR;yield}
+ v.col=8;if(o.cg){yield* naseZu(v);return}if(UHR-PLATZDA>25&&sag(v,'platzda',2200))PLATZDA=UHR;yield}
+// CG2: in Sicherheit dreht er sich zum Bettler um und hält sich die Nase zu; ab und zu ruft einer etwas
+var DUNST=-99;function* naseZu(v){var c=root.L4CRAPULUS&&L4CRAPULUS.kreis(),t=0,e=zw(.9,2.2);if(!c)return;if(UHR-DUNST>9&&darf(v)&&sagText(v,L4CRAPULUS.zuruf(),2600))DUNST=UHR;while(t<e){c=L4CRAPULUS.kreis();if(!c||gefahr(v.x,v.y,.6,0,true))break;v.dir=c.x<v.x?1:0;v.col=v.gest?BILD.kopf:8;t+=yield}v.col=8}
 // Herumstehen: schauen, sich umsehen, mit den Händen reden. art = Bilder, die dabei vorkommen
 function* tun(v,sek,L){if(!imBild(v.x,v.y,60))sek*=.5;var t=0,u=0,b=BILD.steht;while(t<sek){if(u<=0){b=L[Math.floor(zf()*L.length)];u=zw(.5,1.7);if(b===BILD.schaut&&zf()<.4)u=zw(.4,.8)}v.col=v.gest||b<11?b:8;var dt=yield;t+=dt;u-=dt;if(v.gestoert||!v.soll||v.ruf)return false}v.col=8;return true}
 var STEHT=[8,8,10],GAFFT=[8,10,8,BILD.auf],ZEIGT=[8,BILD.greift,10,BILD.auf],REDET=[BILD.auf,BILD.redet,BILD.winkt,BILD.redet,BILD.auf,BILD.kopf];
@@ -231,7 +234,8 @@ var GESAGT={};      // derselbe Satz frühestens nach 110 s
 function ziehe(k){var A=TX&&TX.spruch[k],s;for(var i=0;A&&i<A.length;i++){s=G0.stapel(SM,k,A,zf);if(GESAGT[s]==null||UHR-GESAGT[s]>110){GESAGT[s]=UHR;return s}}return''}
 function still(v){if(v.bl){if(L4.zeige)L4.zeige(v.bl,null);v.bl=null}}
 // Höchstens zwei Blasen zugleich, nie über eine andere, nur im Bild. Der Stapel wird erst angefasst, wenn wirklich Platz ist
-function darf(v){if(!L4.zeige||KAM.z<.5||v.x<KAM.x0+10||v.x>KAM.x1-10||v.y-70<KAM.y0||v.y>KAM.y1||v.leih)return false;var n=0;LEUTE.forEach(function(q){if(q.bl&&UHR<q.blBis)n++;else if(q.bl)q.bl=null});return n<2}
+function darf(v){if(!L4.zeige||KAM.z<.5||v.x<KAM.x0+10||v.x>KAM.x1-10||v.y-70<KAM.y0||v.y>KAM.y1||v.leih)return false;return blasen()<2}
+function blasen(){var n=root.L4CRAPULUS&&L4CRAPULUS.redet()?1:0;LEUTE.forEach(function(q){if(q.bl&&UHR<q.blBis)n++;else if(q.bl)q.bl=null});return n}      // CG2: der Bettler zählt mit
 function sag(v,k,ms){return darf(v)&&passt(v,TX.spruch[k]?96:0)?sagText(v,ziehe(k),ms):false}
 function passt(v,w){var L=root.L4TIPPEN&&L4TIPPEN.blasen?L4TIPPEN.blasen():[],x=v.x,y=v.y-MASS-8;for(var i=0;i<L.length;i++){var r=L[i].rect;if(x+w>r.x&&x-w<r.x+r.w&&y>r.y-3&&y-48<r.y+r.h)return false}return true}
 function sagText(v,s,ms){if(!s||!darf(v))return false;var w=Math.min(176,s.length*6.4+16)/2+3;if(!passt(v,w))return false;still(v);v.bl={x:Math.round(v.x),y:Math.round(v.y-(v.col===9?40:MASS+8))};v.blBis=UHR+ms/1000;v.wort=s;v.wortT=UHR;L4.zeige(v.bl,s,{ms:ms,breit:162,wer:L4.sprecher&&L4.sprecher(v,function(){return{x:v.x,y:v.y-(v.col===9?40:MASS+8)}})});M.blasen++;if(M.log)M.log.push([UHR,s]);return true}
@@ -276,9 +280,10 @@ var HI=[];
 var API=root.L4SCHAU={BILD:BILD,leute:function(){return LEUTE.filter(function(v){return v.x>0}).map(function(v){return{nr:v.nr,ort:v.e.ort,pid:v.e.pid,x:v.x,y:v.y,tut:v.leih?'leih':v.tut,figur:v.s.f}})},nimm:nimm,gib:gib,hole:hole,
  // Für die Karte (marktgast.js): wo er steht, was er tut, was er zuletzt sagte
  figur:function(nr){var v=von(nr);return v&&v.x>0?{x:v.x,fy:v.y,st:'schau',ml5:1,sw:1,satz:tutText(v),rede:v.wort&&UHR-v.wortT<20?v.wort:TX?ziehLage(TX.spruch.bummelt,v.nr):''}:null},
- hindernisse:function(){HI.length=0;LEUTE.forEach(function(v){if(v.x>0&&v.y>1400)HI.push({x:v.x,y:v.y,rx:14,ry:6,sw:1})});return HI},
+ hindernisse:function(){HI.length=0;LEUTE.forEach(function(v){if(v.x>0&&v.y>1400)HI.push({x:v.x,y:v.y,rx:14,ry:6,sw:1})});var c=root.L4CRAPULUS&&L4CRAPULUS.kreis();if(c)HI.push({x:c.x,y:c.y,rx:28,ry:9,sw:1});return HI},
  imWeg:function(x,y,dx,dy){var l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;for(var i=0;i<LEUTE.length;i++){var v=LEUTE[i],a=v.x-x,b=v.y-y;if(a*dx+b*dy<=0)continue;var p=(x+dx*9-v.x)/16,q=(y+dy*6-v.y)/7;if(p*p+q*q<1)return true}return false},
- gesamt:function(){return GESAMT},mess:M,texte:function(){return TX},bereit:function(){return M.bereit&&!LAEDT&&!LADE.length&&!FRAGT},
+ geo:GEO,blasen:blasen,gesamt:function(){return GESAMT},      // geo und blasen: CG2
+ mess:M,texte:function(){return TX},bereit:function(){return M.bereit&&!LAEDT&&!LADE.length&&!FRAGT},
  // Werkzeuge und Tests
  probe:function(k){PROBE=k;alleWeg();FRAGE=0;if(k&&k.kern&&M.bereit)hole_()},pause:function(an){PAUSE=!!an;if(!an){LETZTE=0;planen(0)}},schritt:function(dt){API.frage+=dt;if(API.frage>1){API.frage=0;hole_()}schritt(dt)},frage:1,_leute:LEUTE,_bogen:BOGEN,_gitter:function(){return GITTER},akte:NAMEN,_hoechstens:function(n){HOECH=Math.min(MAXB,n)},_setze:setze};
 API.start=root.fetch(BASIS+'../sprache/schaulust-en.json'+(VS?'?v='+VS:'')).then(function(r){if(!r.ok)throw Error('schaulust-en.json '+r.status);return r.json()}).then(function(j){TX=j;for(var i=0;i<N;i++)BOGEN.push([L4._leinwand(8*W1,HB),L4._leinwand(3*W1,HB),L4._leinwand(6*W2,HB)]);M.bytes=BREIT*HB*4*N;for(i=0;i<N;i++)platzNeu(i);GITTER=raster(L4.gehkarte.wert);

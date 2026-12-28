@@ -21,6 +21,8 @@ AT3ARSENALBILD.neu('nr024',{
   else{// zweiflügeliges Visier: oben Gitter, unten glatte Wangen
    z.poly([[-8,3],[11,2],[11,8],[7,13],[-1,13],[-7,9]],R);z.poly([[-7,3],[10,3],[10,8],[7,12],[0,12],[-6,8]],f.grund);z.rect(-7,3,1,5,f.kante);
    z.rect(-3,3,13,4,'#140d09');for(let a=-3;a<10;a+=2)z.rect(a,3,1,4,GD);z.rect(-3,5,13,1,G);z.rect(-4,7,14,1,G);z.line(4,8,4,12,R);z.line(-3,9,1,11,f.kante);z.poly([[6,12],[9,8],[9,9],[8,12]],'#7d4224');z.pix(-5,5,f.niete)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){const f=z.farben;if(hinten){z.loch(-9,4,20,7);z.nacken(4,9,['#24160f',f.grund,f.kante,'#7d4224','#e0a94e'])}z.ecken(1)},
  brust(z,x,y){const f=z.farben,R='#24160f',L='#8a5538';
   // Haltegurt der Manica läuft quer über die blanke Brust
   if(z.hinten){z.line(x-8,y-7,x+9,y-4,R);z.line(x-8,y-6,x+9,y-3,L);z.line(x-8,y-5,x+9,y-2,R)}

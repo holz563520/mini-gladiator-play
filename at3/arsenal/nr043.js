@@ -21,6 +21,8 @@ AT3ARSENALBILD.neu('nr043',{
    z.poly([[-10,1],[-5,1],[-6,8],[-9,9],[-14,11],[-14,7],[-11,5]],R);z.poly([[-9,1],[-6,1],[-7,6],[-10,8],[-13,10],[-13,8],[-10,6]],f.grund);z.line(-9,2,-10,6,f.dunkel);z.line(-13,8,-10,7,f.kante);z.line(-13,9,-10,8,M);
    z.poly([[-6,1],[0,1],[-1,4],[1,7],[1,11],[-3,11],[-6,7]],R);z.poly([[-5,1],[-1,1],[-2,4],[0,7],[0,10],[-3,10],[-5,7]],f.grund);z.line(-4,2,-4,6,f.kante);z.pix(-2,8,f.niete);z.rect(-5,1,4,1,M);
    z.rect(3,-4,10,3,R);z.rect(3,-3,9,1,f.kante);z.kreis(-3,0,1,f.niete)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.reif(-10,9,-1,1,3);z.ecken(1)},
  brust(z,x,y){const f=z.farben,R='#1f272c',M=f.besatz;
   // Brustplatten, darunter fünf Reifen, jeder über dem nächsten
   z.rect(x-10,y-11,21,21,R);z.rect(x-9,y-10,19,6,f.grund);z.rect(x-9,y-9,19,1,f.kante);

@@ -27,6 +27,8 @@ AT3ARSENALBILD.neu('nr051',{
   for(const [a,b,c,d] of [[-3,-10,-6,-2],[1,-11,0,-2],[5,-10,6,-2]]){z.line(a,b,c,d,f.kante);z.line(a+1,b,c+1,d,D)}
   // Schlitz, Messingrand, Nietenreihe
   z.rect(1,0,11,2,N);z.line(1,-1,11,-1,f.kante);z.pix(6,0,D);z.line(-13,8,-6,5,G);z.line(-6,5,4,4,G);z.line(4,4,12,3,G);z.line(-11,6,-8,3,f.kante);z.line(-9,6,-5,3,M);z.line(-7,1,-1,0,D);for(const x of [-6,-3])z.pix(x,2,f.niete)},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.ecken(1)},
  brust(z,x,y){const f=z.farben,R='#182025',M='#7f9098',D='#56666f',G=f.besatz,g='#8b6526';
   z.rect(x-10,y-10,21,20,f.grund);
   z.rect(x-5,y-10,11,2,R);z.line(x-5,y-8,x+5,y-8,G);

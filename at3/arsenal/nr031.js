@@ -30,6 +30,8 @@ AT3ARSENALBILD.neu('nr031',{
   if(!hinten){z.rect(5,-7,4,5,R);z.rect(6,-6,2,3,G);z.pix(6,-6,U);
    // Nasenstange: läuft durch eine Klammer, unten verbreitert
    z.rect(9,-6,3,12,R);z.rect(8,4,5,4,R);z.line(10,-5,10,4,L);z.rect(9,5,3,2,M);z.pix(9,5,H);z.pix(10,-6,G);z.rect(9,-3,3,2,G)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.reif(-10,10,-4,-1,3);z.ecken(1)},
  brust(z,x,y){
   kette(z,x-11,y-11,x+11,y+10);
   // Schatten an den Flanken, Halsausschnitt mit Samtborte

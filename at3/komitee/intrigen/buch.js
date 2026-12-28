@@ -11,6 +11,8 @@
 //  zurueck(z, zielId, gold) → {gebucht, behalten}: über AT3KOMITEE.buche, Quelle pm, höchstens bis zum Deckel. deckel(z, zielId) → {preis, zurueck, frei, c, tage}
 //  betrieb(z, zielId, {k, typ, name, ertrag}) → Kennung in z.heb.betr oder null: schon bezahlt, höchstens einer je Ziel und drei zugleich, zusammen höchstens 60 Gold am Tag, zurückgehaltene Ware bringt nichts
 //  gang(z) → Botengang für die Lage: höchstens zwölf Orte (lage.js orte), einmal je Spieltag; die Antwort liest lage.js. AT3PMBUCH.leute = {ort, name} setzt, wer die Leute kennt (PM7)
+//  PM7: frage(z, zu, art, d) → true: eine reine Frage an den Markt ohne laufendes Ziel (vor dem Vortrag), art aus LESEN. Die Antwort geht genau einmal an AT3PMBUCH.antwort(z, zu, antwort), zu = kurze Liste des Fragers.
+//    Kennung pmvor.f.<Nr>, höchstens 12 zugleich, wirkt nie auf den Markt und nie auf ein Ziel. Offene Fragen stehen in z.pm.fr und überleben das Laden.
 // Der Deckel: c = 25 % des Preises. Aus Hebeln kommt höchstens Preis + das Kleinere aus c und 60 Gold je Tag zurück. Was von den 60 am Tag übrig bleibt (60 × Tage − c), ist der Topf im Schattenmarkt (marktkern.js pmTopf) für eigene Verkäufe.
 //  Beides steht von Anfang an getrennt fest, darum kann zusammen nie mehr als 60 je Tag herauskommen, auch wenn Bote und Spieler im selben Augenblick handeln.
 // Befehl pmDa {q, a:[{kennung, antwort}], lage:{tag, a}} (höchstens 16 Antworten). Meldung at3:pm nur mit offenen Botengängen. Endet das Ziel, fallen seine offenen Aufträge weg; was im Markt schon wirkt, läuft von selbst aus.
@@ -19,7 +21,7 @@
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'',AUS=/[?&]pm2?=0(?![0-9])/.test(Q);
-var TAG=12000,M31=2147483647,V=1,MAX_D=1200,MAX_A=2500,MAX_LAGE=150000,JE_MAL=16,MAX_ORTE=12;
+var TAG=12000,M31=2147483647,V=1,MAX_D=1200,MAX_A=2500,MAX_LAGE=150000,JE_MAL=16,MAX_ORTE=12,MAX_FR=12;
 var LESEN={angebot:'op',rinfo:'op',vorschau:'h',nachbarn:'h',ziele:'h',geruechte:'h'},TUN={kauf:'op',verkauf:'op',flut:'op',mangel:'op',beute:'op',mono:'op',maut:'op',sperre:'op',gpreis:'op',gmenge:'op',gziel:'op',einzug:'op',geruecht:'h',sabotage:'h',mode:'h',umleiten:'h'};
 var KID={mangel:1,mono:1,maut:1,sperre:1,gpreis:1,gmenge:1,gziel:1},VON={beute:1,einzug:1};
 var WELT={dwi:['AT3DWI','dealwithit.js'],rzLos:['AT3RAUBZUG','raubzug.js'],rzWahl:['AT3RAUBZUG','raubzug.js'],rzLaden:['AT3RAUBZUG','raubzug.js'],wlLos:['AT3WEGELAGER','wegelager.js'],wlUmzug:['AT3WEGELAGER','wegelager.js'],wlHeim:['AT3WEGELAGER','wegelager.js'],
@@ -97,19 +99,26 @@ function betrieb(z,id,b){var S=ziel(z,id),H=S&&hol('AT3HEBEL','hebel.js'),C=D().
 // ── Botengang für die Lage ──
 function gang(z){if(AUS||!KO())return false;var LG=hol('AT3PMLAGE','komitee/intrigen/lage.js'),t=heute(z),p=P(z);if(!LG||LG.AUS||p.gtag===t)return false;var o=LG.orte(z,t).slice(0,MAX_ORTE);if(!o.length)return false;p.gtag=t;p.gang={tag:t,orte:o};return true}
 
+// ── PM7: Fragen vor dem Vortrag, ohne Ziel und ohne Wirkung ──
+function frage(z,zu,art,d){if(AUS||!KO()||!z||!z.ko||!eigen(LESEN,art)||!obj(d)||!ganz(d.k,0,1048575)||!Array.isArray(zu)||lang(zu)>80||lang(d)>300)return false;var p=P(z),F=p.fr||(p.fr=[]);if(F.length>=MAX_FR)return false;
+ p.fn=(p.fn|0)%9999+1;F.push({q:'pmvor.f.'+p.fn,art:art,d:kopie(d),zu:kopie(zu)});return true}
+function frOk(e){return obj(e)&&kennOk(e.q)&&e.q.indexOf('pmvor.')===0&&eigen(LESEN,e.art)&&obj(e.d)&&ganz(e.d.k,0,1048575)&&Array.isArray(e.zu)}
+function antworte(z,q,a){var F=z.pm.fr,i;if(!Array.isArray(F))return;for(i=0;i<F.length;i++)if(F[i].q===q){var e=F.splice(i,1)[0];if(!F.length)delete z.pm.fr;if(API.antwort)try{API.antwort(z,e.zu,obj(a)||Array.isArray(a)?a:{nein:1})}catch(x){if(root.console)root.console.warn('PM7:',x)}return}}
+
 // ── Alle 20 Ticks: offen → unterwegs; beendete Ziele fallen weg ──
 function schritt(z){if(AUS||!obj(z.pm)||!z.pm.v)return;var K=KO();if(!K||!z.ko)return;var p=z.pm,id,da={};K.offen(z).forEach(function(Z){if(Z.phase==='PM')da[Z.id]=1});
  for(id in p.z){if(!da[id]){delete p.z[id];continue}p.z[id].buch.forEach(function(e){if(e.st===0)e.st=1})}
  if(p.gang&&heute(z)-p.gang.tag>1)delete p.gang}
-var ARTEN={pmDa:function(w){return !AUS&&obj(w)&&txt(w.q,40)&&Array.isArray(w.a)&&w.a.length<=JE_MAL&&w.a.every(function(e){return obj(e)&&kennOk(e.kennung)&&(e.antwort===null||obj(e.antwort)&&lang(e.antwort)<=MAX_A)})&&
+// Antworten sind Objekte, bei nachbarn eine Liste (PM7: vorher wurde damit der ganze Befehl abgewiesen)
+var ARTEN={pmDa:function(w){return !AUS&&obj(w)&&txt(w.q,40)&&Array.isArray(w.a)&&w.a.length<=JE_MAL&&w.a.every(function(e){return obj(e)&&kennOk(e.kennung)&&(e.antwort===null||(obj(e.antwort)||Array.isArray(e.antwort))&&lang(e.antwort)<=MAX_A)})&&
  (w.lage==null||obj(w.lage)&&ganz(w.lage.tag,0,M31)&&Array.isArray(w.lage.a)&&w.lage.a.length<=MAX_ORTE&&lang(w.lage)<=MAX_LAGE)}};
-function befehl(z,art,w){if(AUS||art!=='pmDa'||!obj(z.pm)||!z.pm.v)return;w.a.forEach(function(e){da(z,e.kennung,e.antwort)});
+function befehl(z,art,w){if(AUS||art!=='pmDa'||!obj(z.pm)||!z.pm.v)return;w.a.forEach(function(e){if(e.kennung.indexOf('pmvor.')===0)antworte(z,e.kennung,e.antwort);else da(z,e.kennung,e.antwort)});
  var g=z.pm.gang;if(w.lage&&g&&g.tag===w.lage.tag){delete z.pm.gang;var LG=hol('AT3PMLAGE','komitee/intrigen/lage.js');if(LG)LG.lies(z,w.lage.a.filter(function(i){return obj(i)&&g.orte.indexOf(i.k)>=0}),API.leute)}}
 
 // ── Meldung an den Hauptkern: nur was unterwegs ist ──
-function unterwegs(z){var L=[],p=z.pm;for(var id in p.z)p.z[id].buch.forEach(function(e){if(e.st===1&&e.d&&e.art!=='kampfkauf')L.push([id,e])});return L.slice(0,JE_MAL)}
+function unterwegs(z){var L=[],p=z.pm;for(var id in p.z)p.z[id].buch.forEach(function(e){if(e.st===1&&e.d&&e.art!=='kampfkauf')L.push([id,e])});(p.fr||[]).forEach(function(e){L.push([null,e])});return L.slice(0,JE_MAL)}
 function schluessel(z){if(AUS||!z||!obj(z.pm)||!z.pm.v||!z.ko||!KO())return'';var L=unterwegs(z),g=z.pm.gang;return L.length||g?z.version+':'+L.map(function(e){return e[1].q}).join()+'|'+(g?g.tag:''):''}
-function meld(z){var C=D().deckel,W=D().wirkung,t=heute(z);return{l:unterwegs(z).map(function(x){var S=z.pm.z[x[0]],e=x[1],X=deckel(z,x[0]),r={q:e.q,art:e.art,f:TUN[e.art]||LESEN[e.art],d:kopie(e.d)};
+function meld(z){var C=D().deckel,W=D().wirkung,t=heute(z);return{l:unterwegs(z).map(function(x){var S=x[0]&&z.pm.z[x[0]],e=x[1],X=S&&deckel(z,x[0]),r={q:e.q,art:e.art,f:TUN[e.art]||LESEN[e.art],d:kopie(e.d)};
   if(eigen(TUN,e.art)){r.tun=1;r.pz={z:x[0],ab:S.start,n:S.tage,je:C.jeTag,c:X?X.c:0,bis:Math.max(S.start+S.tage,t+(ganz(e.d.t,1,90)?e.d.t:W[e.art]||W.sonst))+1}}return r}),lage:z.pm.gang?kopie(z.pm.gang):null}}
 
 // ── Spielstand ──
@@ -119,10 +128,10 @@ function zielOk(S,id){var s={},k;if(!obj(S)||!/^ko\d{1,9}$/.test(id)||!ganz(S.st
 function stand(p){return kopie(p)}
 function ausStand(d){if(AUS)return d;if(!obj(d))return null;var p=kopie(d),ok;if(p.v==null)return p;      // nur die Lage (PM1)
  ok=p.v===V&&ganz(p.nr,0,M31)&&Array.isArray(p.betr)&&p.betr.length<=16&&p.betr.every(function(i){return ganz(i,1,M31)})&&obj(p.z)&&Object.keys(p.z).length<=8&&lang(p)<=40000&&Object.keys(p.z).every(function(id){return zielOk(p.z[id],id)});
- if(p.gang!=null&&!(obj(p.gang)&&ganz(p.gang.tag,0,M31)&&Array.isArray(p.gang.orte)&&p.gang.orte.length<=MAX_ORTE&&p.gang.orte.every(function(k){return ganz(k,0,1048575)})))delete p.gang;if(p.gtag!=null&&!ganz(p.gtag,0,M31))delete p.gtag;
+ if(p.gang!=null&&!(obj(p.gang)&&ganz(p.gang.tag,0,M31)&&Array.isArray(p.gang.orte)&&p.gang.orte.length<=MAX_ORTE&&p.gang.orte.every(function(k){return ganz(k,0,1048575)})))delete p.gang;if(p.fr!=null&&!(Array.isArray(p.fr)&&p.fr.length<=MAX_FR&&p.fr.every(frOk)))delete p.fr;if(p.fn!=null&&!ganz(p.fn,0,9999))delete p.fn;if(p.gtag!=null&&!ganz(p.gtag,0,M31))delete p.gtag;
  if(!ok){p.nr=ganz(p.nr,0,M31)?p.nr:1000000;p.v=V;p.z={};p.betr=Array.isArray(p.betr)?p.betr.filter(function(i){return ganz(i,1,M31)}).slice(0,16):[]}return p}      // Kennungen der Rechte nie von vorn: im Markt kann noch etwas laufen
 function abdruck(p,f){if(AUS||!obj(p)||!p.v||!(Object.keys(p.z).length||p.betr.length))return;var s=JSON.stringify([p.nr,p.betr,p.z]),h=7;for(var i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;f(-2102);f(h);f(s.length)}
 
-var API={AUS:AUS,ARTEN:ARTEN,leute:null,auf:auf,da:da,hole:hole,offen:offen,hat:hat,ware:ware,zurueck:zurueck,deckel:deckel,betrieb:betrieb,gang:gang,gilt:gilt,loese:loese,schritt:schritt,befehl:befehl,schluessel:schluessel,meld:meld,stand:stand,ausStand:ausStand,abdruck:abdruck};
+var API={AUS:AUS,ARTEN:ARTEN,leute:null,antwort:null,frage:frage,auf:auf,da:da,hole:hole,offen:offen,hat:hat,ware:ware,zurueck:zurueck,deckel:deckel,betrieb:betrieb,gang:gang,gilt:gilt,loese:loese,schritt:schritt,befehl:befehl,schluessel:schluessel,meld:meld,stand:stand,ausStand:ausStand,abdruck:abdruck};
 if(NODE)module.exports=API;root.AT3PMBUCH=API;
 })(typeof self!=='undefined'?self:globalThis);

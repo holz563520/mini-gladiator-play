@@ -30,6 +30,8 @@ AT3ARSENALBILD.neu('nr011',{
    z.rect(-9,1,19,11,R);for(let x=-8;x<9;x+=4){z.rect(x,2,3,9-(x&4?1:0),f.grund);z.rect(x,2,1,9-(x&4?1:0),f.kante);z.pix(x+1,9,Z2)}}
   else if(z.nah){lappen(-10,-7,2,11);lappen(7,10,2,11)}
   else{lappen(-10,-6,2,10);z.line(-5,8,-2,9,R)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.reif(-10,10,-3,1,3);if(hinten){z.loch(10,2,3,10);z.rect(9,1,1,10,R);z.ecken(3,-10,6,10,14)}z.ecken(1,-13,-24,13,14)},
  brust(z,x,y){const f=z.farben;
   // breite Lederbahnen, in der Mitte durchhängend
   for(let b=-11;b<=10;b++)for(let a=-10;a<=10;a++)z.pix(x+a,y+b,bahn(f,a+20,b+15+Math.round(a*a/34)));

@@ -27,6 +27,8 @@ AT3ARSENALBILD.neu('nr027',{
   z.rect(-10,-3,21,4,R);z.rect(-9,-2,19,2,F);for(let a=-9;a<10;a+=2){z.pix(a,-2,FH);z.pix(a+1,0,a<0||hinten?F:R)}
   if(z.nah&&!hinten){z.rect(-6,-1,15,2,R);z.rect(-5,-1,13,1,N);z.rect(-6,0,2,2,R);z.rect(7,0,2,2,R);z.rect(0,-1,3,6,R);z.rect(.5,-1,2,5.5,M);z.rect(.5,-1,.7,5.5,H)}
   else if(!hinten){z.rect(1,-1,10,3,R);z.rect(2,-1,8,1,N);z.pix(2,0,N);z.pix(9,0,N);z.rect(5,0,2,3,R);z.pix(6,0,H);z.pix(6,1,M)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.reif(-10,10,-3,0,3);z.ecken(1)},
  brust(z,x,y){const N=z.farben.niete;
   z.rect(x-11,y-11,23,22,R);lam(z,x-10,y-9,21,20,0);
   // dunkle Flanken geben die Wölbung

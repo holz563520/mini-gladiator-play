@@ -25,6 +25,8 @@ AT3ARSENALBILD.neu('nr050',{
   // Atemlöcher
   for(let j=0;j<3;j++)for(let i=0;i<3;i++)z.pix((z.nah?3:-2)+i*2,7+j*2,N);
   if(z.nah)for(const y of [7,10])z.pix(-7,y,f.niete)},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.ecken(2);z.ecken(1)},
  brust(z,x,y){const f=z.farben,D='#6d231b',H='#c9604c',G='#d9b45c';
   // Stoffrock über der Kette: senkrecht geteilt in Rot und Sand, Falten, Gurt
   z.rect(x-10,y-10,21,21,f.stoff);z.rect(z.hinten?x-10:x+1,y-10,z.hinten?11:10,21,'#d8c08a');

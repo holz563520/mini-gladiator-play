@@ -19,6 +19,8 @@ AT3ARSENALBILD.neu('nr026',{
   z.rect(0,1,13,3,R);z.rect(1,2,11,1,'#080606');z.rect(0,0,12,1,H);
   z.line(-7,-1,-1,-1,G);z.line(-1,-1,11,-1,G);for(const a of [-6,-3,0,3,6,9])z.pix(a,-1,N);
   z.line(-13,8,-9,7,G);z.line(-9,7,-4,5,G);z.rect(-4,5,16,1,G);z.pix(11,5,N)},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.ecken(1)},
  brust(z,x,y){const f=z.farben,V=f.grund,D='#4d1220',K='#c8485a',G=f.besatz,N=f.niete;
   z.rect(x-11,y-11,23,22,V);
   // Licht im Samt, dunkle Flanken

@@ -21,6 +21,8 @@ AT3ARSENALBILD.neu('nr001',{
   else{// Nackentuch, Henkel vom Eimerohr unters Kinn
    z.poly([[-11,2],[-5,2],[-5,9],[-8,10],[-10,8],[-12,9]],R);z.poly([[-10,2],[-6,2],[-6,8],[-8,8],[-10,7]],f.grund);z.line(-8,3,-8,7,f.besatz);
    z.rect(-5,1,4,3,R);z.rect(-4,1,2,2,H);z.line(-4,4,-3,7,R);z.line(-2,4,-1,7,R);z.line(-3,4,-2,7,f.stoff);z.line(-2,8,4,9,f.stoff);z.pix(-3,5,f.besatz);z.pix(0,8,f.besatz);z.pix(3,9,f.besatz)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.reif(-12,12,-2,1,4);z.ecken(1)},
  brust(z,x,y){const f=z.farben,R='#2b1d10',S='#987a4b';
   z.rect(x-10,y-11,21,21,f.grund);z.rect(x-9,y-10,4,18,S);z.rect(x+5,y-9,2,12,f.kante);
   // grobes Gewebe

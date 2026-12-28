@@ -22,6 +22,8 @@ AT3ARSENALBILD.neu('nr007',{
   if(hinten)lappen(-7,7,2,11,3);
   else if(z.nah){lappen(-10,-7,2,11,3);lappen(7,10,2,11,3)}
   else{lappen(-10,-6,2,10,3);z.line(-5,2,-3,8,R);z.line(-4,2,-2,8,f.leder)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.reif(-10,10,-3,1,3);z.ecken(1);if(hinten)z.ecken(2,-9,6,9,14)},
  brust(z,x,y){const f=z.farben,R='#2a1a10';
   for(let b=-11;b<=10;b++)for(let a=-10;a<=10;a++)z.pix(x+a,y+b,schuppe(f,a+1,b+12,5));
   z.rect(x-10,y-11,2,22,f.dunkel);

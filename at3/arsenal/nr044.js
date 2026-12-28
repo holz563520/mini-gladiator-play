@@ -15,6 +15,8 @@ AT3ARSENALBILD.neu('nr044',{
   else{// Visier: Gitter über dem ganzen Gesicht, Kinnplatte
    z.rect(-8,3,18,11,R);z.rect(-7,3,4,9,f.grund);z.rect(-7,3,1,8,f.kante);z.rect(-2,3,11,6,'#17110c');for(let x=-1;x<9;x+=2)z.rect(x,3,1,6,f.kante);z.rect(-2,6,11,1,f.grund);
    z.poly([[-3,9],[10,9],[8,13],[-1,13]],f.grund);z.rect(-2,9,11,1,f.kante);z.rect(2,10,2,3,f.besatz);z.pix(-5,6,f.niete);z.pix(-5,10,f.niete)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){const f=z.farben;if(hinten){z.loch(-9,4,20,7);z.nacken(4,9,['#2b2015',f.grund,f.kante,f.besatz,f.besatz])}else z.ecken(3,-9,9,10,14);z.ecken(1)},
  brust(z,x,y){const f=z.farben;
   // Schulterriemen und breiter Gürtel mit Platten; die Haut bleibt frei
   if(z.hinten){z.line(x-7,y-10,x+5,y+3,'#3b2618');z.line(x-6,y-10,x+6,y+3,f.leder);z.line(x-5,y-10,x+7,y+3,f.leder)}

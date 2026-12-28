@@ -69,7 +69,7 @@ function figBuf(key,buf){const k='G'+key;let g=BUF.get(k);if(g)return g;g=new Ui
  for(const [X,Y] of edge){const o=((Y-FCY0)*FW+(X-FCX0))*4;for(let k=0;k<3;k++)g[o+k]=g[o+k]*.72;}
  BUF.set(k,g);return g;}
 function blitFig(P,key,buf){const g=figBuf(key,buf),hx=Math.round(P.head.x),hy=Math.round(P.head.y),ctx=P.ctx;const cv=ctx&&typeof ctx.drawImage==='function'?canvasOf('G'+key,g,FW,FH):null;
- if(cv){ctx.drawImage(cv,hx+FCX0,hy+FCY0,FW,FH);return;}
+ if(cv){if(P.unterHelm?.bild('G'+key,cv,hx+FCX0,hy+FCY0,FW,FH))return;/* KR3b: die Maske sitzt unter dem Arsenal-Helm */ctx.drawImage(cv,hx+FCX0,hy+FCY0,FW,FH);return;}
  for(let Y=FCY0;Y<=FCY1;Y++)for(let X=FCX0;X<=FCX1;X++){const o=((Y-FCY0)*FW+(X-FCX0))*4;if(g[o+3])P.rect(hx+X,hy+Y,1,1,`rgb(${g[o]},${g[o+1]},${g[o+2]})`);}}
 
 // ---------- Materialien ----------

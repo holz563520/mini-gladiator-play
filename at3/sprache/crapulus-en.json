@@ -1,0 +1,176 @@
+{
+ "_info": "CG2 (BETTLER_FAHRPLAN.md): englische Texte von Crapulus Gutrot am Markt (at3/ludus/crapulus.js). tafel = Karte beim Antippen, schild = Schild am Karrenplatz, tut = Lage auf der Karte, spruch = Zeilen je Anlass (dunst: Leute, die ihm ausweichen; tor.wache: Stimme am Tor). Höchstens 60 Zeichen, Vorschläge (Regel 11). Verspottet wird seine Bosheit, nie die Armut.",
+ "tafel": [
+  "Crapulus Gutrot",
+  "Beggar. Will not take no. Will take the rest."
+ ],
+ "schild": {
+  "da": [
+   "Today: him.",
+   "Again.",
+   "Upwind"
+  ],
+  "frei": [
+   "Today:",
+   "Fresh air.",
+   "Enjoy"
+  ]
+ },
+ "tut": {
+  "zieht": "Looking for somewhere to be unwelcome.",
+  "wartet": "Being in the way, professionally.",
+  "heim": "Going to bed. The bed has not been told.",
+  "schlaf": "Asleep in the ox’s breakfast.",
+  "wach": "Awake. Sorry.",
+  "mittag": "At lunch. Whose, is still open.",
+  "tor": "Applying at the gate.",
+  "strasse": "Seeing people off.",
+  "fort": "Leaving. Take a deep breath.",
+  "kommt": "Back. Exhale.",
+  "kratzen": "Scratching something. It scratched back.",
+  "topf": "Adjusting the hat. It sloshed.",
+  "bart": "Having a snack from storage.",
+  "zaehlen": "Counting the bowl. Losing.",
+  "ratte": "In a meeting with the rat.",
+  "schnaeuzen": "Doing laundry, in reverse.",
+  "fliege": "Losing to a fly.",
+  "riechen": "Checking that he is still himself.",
+  "schnuppern": "Sniffing the market. It sniffs back.",
+  "lachen": "Laughing. Nobody asked.",
+  "betteln": "Open for donations. And for arguments."
+ },
+ "spruch": {
+  "gehen": [
+   "“Make way. I have no plans.”",
+   "“Don’t get up. Get back.”",
+   "“I walk here. You just stand in it.”",
+   "“Mind the drip.”",
+   "“Coming through. Bits of me first.”"
+  ],
+  "kratzen": [
+   "“Left a bit. No, that one bites.”",
+   "“The nails are for my back. Mostly.”",
+   "“Something moved. Not me.”"
+  ],
+  "topf": [
+   "“It’s not full. It’s settled.”",
+   "“Real silver. Under the rest.”",
+   "“A hat should have a handle.”"
+  ],
+  "bart": [
+   "“Still alive. That’s how you know it’s fresh.”",
+   "“I keep a little something for later.”",
+   "“Tuesday. I’d know that taste anywhere.”"
+  ],
+  "zaehlen": [
+   "“Four, five… who’s stealing from me? Oh.”",
+   "“One for me. One for me.”",
+   "“I never trust the man holding this bowl.”"
+  ],
+  "ratte": [
+   "“He says you owe us both.”",
+   "“Don’t mind him. He’s been dead for days.”",
+   "“Tell them what you told me. Go on.”"
+  ],
+  "schnaeuzen": [
+   "“That’ll hold the hem together.”",
+   "“Finest wool. It drinks like me.”",
+   "“Better out than in. Better on than out.”"
+  ],
+  "fliege": [
+   "“Missed. She’s family anyway.”",
+   "“Ow. She started it.”",
+   "“Hold still, I’m a dangerous man. Ow.”"
+  ],
+  "riechen": [
+   "“Mm. Vintage.”",
+   "“I washed. In spring.”",
+   "“Still me. I had my doubts.”"
+  ],
+  "schnuppern": [
+   "“Somebody here has washed. Disgusting.”",
+   "“I smell money. And soap. Mostly fear.”",
+   "“Is that lavender? Get it off my street.”"
+  ],
+  "lachen": [
+   "“Ha! Look at your shoes. Now look at mine.”",
+   "“I remembered your face. It got funnier.”",
+   "“Ha! No reason. You’ll find it later.”"
+  ],
+  "betteln": [
+   "“Spare a coin? No? Spare a shirt.”",
+   "“I don’t beg. I invoice.”",
+   "“Give now. The price goes up when I hug.”"
+  ],
+  "mittag": [
+   "“Lunch is a journey.”",
+   "“I’ll have what he dropped.”",
+   "“Keep the plate. I’ll have the table.”",
+   "“You weren’t going to finish that. I touched it.”"
+  ],
+  "tor": [
+   "“Let me in. I know the owner’s smell.”",
+   "“I’m expected. By nobody. But still.”",
+   "“One night. One bed. One small fire.”"
+  ],
+  "tor.wache": [
+   "“Even we have standards.”",
+   "“No. And the gate would like an apology.”",
+   "“We’ve got lions. They voted.”"
+  ],
+  "tor.danach": [
+   "“Your loss. And your gate. I leaned on it.”",
+   "“I’ve been thrown out of better.”",
+   "“Fine. I’ll be downwind of nobody.”"
+  ],
+  "strasse": [
+   "“Going home? To WHAT?”",
+   "“Safe journey! I’ve seen your cart.”",
+   "“Leave the purse, take the memories.”",
+   "“Come again! Bring better pockets.”",
+   "“I’ll miss you. I missed twice already.”"
+  ],
+  "gutnacht": [
+   "“Move over, breakfast.”",
+   "“Nobody tuck me in. That’s a threat.”",
+   "“If I snore, clap.”"
+  ],
+  "schlaf": [
+   "“Mine… licked it…”",
+   "“Zzz… put the soap down…”",
+   "“No… not the hens…”",
+   "“Zzz… who said wash…”"
+  ],
+  "wach": [
+   "“Morning. I’ve had worse. I was there.”",
+   "“Who put the sun on?”",
+   "“Up already. The hay asked me to leave.”"
+  ],
+  "fort": [
+   "“A day off. From you.”",
+   "“I’m going where I’m wanted. Four towns.”",
+   "“Don’t cry. It wastes salt.”"
+  ],
+  "antippen": [
+   "“That was a touch. That’s two coins.”",
+   "“Poke me again and it’s a marriage.”",
+   "“Mine. I licked it.”",
+   "“What? I’m working.”",
+   "“You’ll want to wash that finger. I wouldn’t.”",
+   "“I’m the only one here with manners.”",
+   "“Careful. I’m not finished drying.”"
+  ],
+  "dunst": [
+   "“Upwind! Stay upwind!”",
+   "“My eyes! They want to go home!”",
+   "“I can taste him. I can TASTE him.”",
+   "“Hold your breath and think of soap.”",
+   "“Not the coat. I only have one nose.”",
+   "“He’s coming this way. Run casually.”",
+   "“Something died. It’s walking.”",
+   "“Is he upwind? He’s ALWAYS upwind.”",
+   "“I paid him LAST week!”",
+   "“Save the noses first!”"
+  ]
+ }
+}

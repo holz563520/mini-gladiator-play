@@ -26,6 +26,8 @@ AT3ARSENALBILD.neu('nr030',{
    z.poly([[-8,2],[11,2],[11,9],[8,13],[-2,13],[-7,10]],R);z.poly([[-7,2],[10,2],[10,9],[7,12],[-1,12],[-6,9]],f.grund);z.rect(-7,2,1,6,f.kante);z.rect(-7,2,17,1,S);
    for(const a of [-3,4]){z.rect(a,3,5,5,'#120e10');for(let v=3;v<8;v+=2){z.rect(a,v,5,1,G)}z.rect(a+2,3,1,5,GH)}
    z.rect(2,3,2,9,S);z.rect(2,3,1,9,f.kante);z.rect(-3,8,12,1,G);z.pix(-5,5,GH);z.line(-2,10,0,11,f.kante);z.pix(6,10,S);z.pix(7,9,S)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){const f=z.farben;if(hinten){z.loch(-9,3,20,7);z.nacken(3,9,['#1f1a1c',f.grund,f.kante,'#6b777c',f.besatz])}z.ecken(1)},
  brust(z,x,y){const f=z.farben,R='#1f1a1c',L='#8e3a32',H='#c56450';
   // Kreuzgurte über blanker Haut, in der Mitte eine Scheibe
   for(const s of [-1,1]){z.line(x+7*s,y-10,x-7*s,y+3,R);z.line(x+6*s,y-10,x-8*s,y+3,L);z.line(x+5*s,y-10,x-9*s,y+3,R)}

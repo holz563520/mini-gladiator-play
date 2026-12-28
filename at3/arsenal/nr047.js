@@ -28,6 +28,9 @@ AT3ARSENALBILD.neu('nr047',{
   z.rect(m,9,1,6,N);z.pix(m-1,8,N);z.pix(m+1,8,N);z.pix(m-1,12,N);z.rect(m-1,13,3,2,N);z.line(m-2,8,m-2,13,f.kante);z.line(m+2,8,m+2,12,f.besatz);
   // Perlrand an Wange und Nacken
   if(z.nah){for(let x=-7;x<9;x+=2)if(Math.abs(x)>3)z.pix(x,12,f.niete)}else{z.line(-9,9,-5,8,f.kante);for(const [x,y] of [[-3,8],[-1,10],[1,12]])z.pix(x,y,f.niete)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.ecken(1)},
+ kamm:true,
  brust(z,x,y){const f=z.farben,R='#291809',H=f.niete;
   z.rect(x-10,y-10,21,20,f.grund);
   // hoher Kragen

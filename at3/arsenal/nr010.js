@@ -26,6 +26,8 @@ AT3ARSENALBILD.neu('nr010',{
    const a=v?-5:-7,b=v?8:7;let i=0;for(let x=a;x<=b;x+=2)pelz(z,x,-2-(i&1),i++);for(let y=0;y<=8;y+=2)pelz(z,a-(i&1),y,i++);for(let y=0;y<=6;y+=2)pelz(z,b+1+(i&1),y,i++);for(let x=a+1;x<=b;x+=2)pelz(z,x,9+(i&1),i++);
    // Zugriemen mit Knochenknebel
    z.line(1,11,1,13,f.leder);z.rect(0,13,3,1,L)}},
+ // KR3b: am runden Kopf
+ rund(z,k,hinten){z.ecken(1);if(hinten)z.ecken(2,-13,5,13,14)},
  brust(z,x,y){const f=z.farben;
   for(let b=-11;b<=10;b++)for(let a=-10;a<=10;a++)z.pix(x+a,y+b,b<-7?fell(f,a,b):reihe(f,a+30,b+7));
   for(let b=-7;b<=10;b++){z.pix(x-9,y+b,mod(b,6)===4?f.dunkel:U);z.pix(x+9,y+b,mod(b,6)===4?f.dunkel:U)}
