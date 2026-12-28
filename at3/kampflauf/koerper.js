@@ -74,7 +74,7 @@ function hinkenWeg(L,H){var M=G.MG,a=L.a;if(!M||!M.stepPose||!M.gait||!M.gait.st
 // Angst: alle gut zwei Sekunden ein kurzer Blick zurück, jeder zu seiner Zeit
 function eigen(a){var s=String(a.g.id||a.id),h=7,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%997;return h/997}
 K.kopf=function(a){var S=a&&merk.get(a);if(!S||!(S.ist.blick>.5)||!K.bild.hol||!G.MG)return false;var q=K.bild.hol(a,G.MG.weapon(a));return !!q&&q.o>.8&&(S.t/2.3+eigen(a))%1<.3};
-K.hinken=function(X){return !K.aus.koerper&&X.ql>.42&&X.qr>.42&&X.il<.8&&X.ir<.8};
+K.hinken=function(X,a){return !K.aus.koerper&&(K.manier&&K.manier.traegt(a)/* FS52: auch das schwer verletzte Bein */||X.ql>.42&&X.qr>.42&&X.il<.8&&X.ir<.8)};
 K.form=form;K.koerper={art:art,stil:stil};
 K.teil('koerper',{vor:vor,nach:form,stellen:[["M.layerTap?.('head');ctx.save();","M.layerTap?.('head');ctx.save();if(self.AT3LAUF?.kopf?.(a)){ctx.translate(2*head.x-3,0);ctx.scale(-1,1);}"]]});
 })(typeof self!=='undefined'&&self.AT3LAUF||require('../kampflauf.js'));

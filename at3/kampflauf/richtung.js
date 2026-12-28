@@ -52,7 +52,7 @@ function kipp(L){var W=merk.get(L.a),H=L.H;if(!S.an||!W||!H||!(W.dx===W.dx))retu
  if(n>.02){H.lean*=q;H.tilt*=q;var tief=lean*td*(td>0?S.BEUGE[0]:S.BEUGE[1]);H.brust+=tief*.8;H.nick+=tief*1.15;
   // Arme: was nicht mehr zur Seite schwingt, schwingt in die Tiefe
   var m=s*(1-q),o=z*(1-q);H.m.x+=19*m;H.m.y-=9*m*.6+19*s*td*S.ARM*.6;H.o.x-=17*o;H.o.y+=9*o*.6+17*z*td*S.ARM*.6;H.an+=.28*m;
-  H.tilt+=S.WIEGE*n*Math.cos(P2*(L.p-MITTE));
+  H.tilt+=(S.WIEGE+(H.wiege||0)/* FS52: der Dicke watschelt */)*n*Math.cos(P2*(L.p-MITTE));
   H.r[2]*=mix(1,.6,n);H.l[2]*=mix(1,.6,n);heben(H.r,1);heben(H.l,-1)}
  // Steht ein Fuß weit unten im Bild, sähe das Bein zu lang aus: Dort setzt er etwas später auf oder löst sich früher, in der Luft rutscht nichts
  function heben(F,v){var y=(F[0]+1-K.SEITE*v)*W.dy;if(y>S.UNTEN)F[1]-=6.5*sanft(n*1.4)*sanft((y-S.UNTEN)/9)*(1-.7*(F[3]||0)/* FS16 */)}

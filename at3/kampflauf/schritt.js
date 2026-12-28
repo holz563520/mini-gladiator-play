@@ -4,6 +4,7 @@
 //   der andere zieht nach. Darum kreuzen sich die Beine nie, und zur Seite geht es wirklich zur Seite. Rückwärts sucht der Ballen erst den Boden (tastet), dann kommt die Ferse herunter und zuletzt das Gewicht.
 // · Beine (bein): räumlich gerechnet (Ober- und Unterschenkel je 16), weil der Fuß beim Seitschritt vor oder hinter dem Mann steht. tief(): so tief muss der Körper, damit beide Beine reichen.
 // · Antäuschen (finte): kurzes Zucken aus Schulter, Hand und vorderem Fuß, nur in Pausen, aus eigenem Darstellungszufall. Kommt ein Schlag, gehört der Körper sofort wieder diesem.
+// · Gang des Manns (FS52, aus mit ?fs52=0): O.G und haltung() lesen K.manier.schrittart (gang.js). Müde schleifen die Füße und lassen die Waffe sinken, Gepanzerte setzen schwer auf, Dicke wälzen sich breitbeinig, Blutende treten daneben, Lahme ziehen ein Bein nach.
 // Anschluss im Kern: S.tr = Stand der Schritte je Mann (lage), haltung(z, P, tr) färbt die Grundhaltungen. Liest nur. Kein Kampfzufall, kein Feld am Kämpfer, nichts im Spielstand. Alle Zahlen sind Vorschläge (Regel 11).
 (function(K){'use strict';
 // NAH: Abstand zum Gegner (Figur 180 cm), in dem aus dem Gehen der Kampfschritt wird. AB: Tempo, ab dem geschritten wird [an, aus]. SCHWUNG: Dauer eines Schritts [stehend, weniger je Tempo, mindestens]. PAUSE: beide Füße am Boden [nach dem ersten Fuß, nach dem zweiten, weniger je Tempo].
@@ -18,40 +19,43 @@ function zw(a,b,k){return a+(b-a)*k}
 function nah(a){var b=S.an&&M&&N&&M.s&&M.s.battle,i,x,d=1e9;if(!b||!b.actors)return 0;var rs=Math.max(.3,a.renderScale||1);for(i=0;i<b.actors.length;i++){x=b.actors[i];if(x.team===a.team||x.down||x.g&&x.g.dead)continue;d=Math.min(d,Math.hypot(x.x-a.x,x.y-a.y))}return 1-sanft((d/rs-S.NAH[0])/(S.NAH[1]-S.NAH[0]))}
 
 // ── Schritte ── Alles in Feldpunkten. O = {t, dt, X, Y Mitte des Manns, m Punkte je Figurenmaß, r, l: Platz des Fußes neben der Mitte, wo {r, l}: zuletzt gemalt, vor: Blick [x, y], s Könner 0 bis 1}
-function fuss(F){return{x:F.x,y:F.y,hub:F.hub,zehe:F.zehe,seit:F.seit,dauer:F.dauer,vx:F.vx,vy:F.vy}}
-function plan(alt,O){var T,i,n,F,t=O.t,m=O.m;
- if(alt&&alt.r)T={r:fuss(alt.r),l:fuss(alt.l),vx:alt.vx,vy:alt.vy,ruh:alt.ruh};
+function fuss(F){return{x:F.x,y:F.y,hub:F.hub,zehe:F.zehe,seit:F.seit,dauer:F.dauer,vx:F.vx,vy:F.vy,ab:F.ab||null/* FS52: Fehltritt */}}
+function wuerfel(n,s){var x=Math.sin(n*127.1+s*311.7)*43758.5453;return x-Math.floor(x)}
+function plan(alt,O){var T,i,n,F,t=O.t,m=O.m,G=O.G||null/* FS52 */;
+ if(alt&&alt.r)T={r:fuss(alt.r),l:fuss(alt.l),vx:alt.vx,vy:alt.vy,ruh:alt.ruh,tritt:alt.tritt};
  else{T={r:null,l:null,vx:O.vx||0,vy:O.vy||0,ruh:t};['r','l'].forEach(function(n){var w=O.wo[n];T[n]={x:w[0],y:w[1],hub:0,zehe:0,seit:-1,dauer:1,vx:0,vy:0}})}
  if(alt&&alt.r&&O.dt>0){var g=1-Math.exp(-14*O.dt);T.vx+=(O.vx-T.vx)*g;T.vy+=(O.vy-T.vy)*g}
  var v=Math.hypot(T.vx,T.vy),u=v/m,rx=v>.01?T.vx/v:0,ry=v>.01?T.vy/v:0,hin=rx*O.vor[0]+ry*O.vor[1],quer=Math.abs(ry)*(1-Math.abs(hin)*.5),
-  sw=kl(S.SCHWUNG[0]-S.SCHWUNG[1]*u,S.SCHWUNG[2],1)*zw(.92,1.04,O.s)*(1+.18*sanft((-hin-.2)/.5)*sanft((45-u)/25)),p2=Math.max(.01,S.PAUSE[1]-S.PAUSE[2]*u),
-  h=kl(u*(sw+S.PAUSE[0]+p2)/2,S.WEIT[0],S.WEIT[1])*zw(1,S.SEIT,quer)*sanft(u/7),ab=u<5?3.2:Math.max(2.4,.85*h),
+  sw=kl(S.SCHWUNG[0]-S.SCHWUNG[1]*u,S.SCHWUNG[2],1)*zw(.92,1.04,O.s)*(1+.18*sanft((-hin-.2)/.5)*sanft((45-u)/25))*(G?zw(1,G.dauer,sanft((60-u)/30)):1),p2=(G?G.pause:1)*Math.max(.01,S.PAUSE[1]-S.PAUSE[2]*u),
+  h=kl(u*(sw+S.PAUSE[0]+p2)/2,S.WEIT[0],S.WEIT[1])*zw(1,S.SEIT,quer)*sanft(u/7)*(G?zw(1,G.weit,sanft((60-u)/30)):1),ab=u<5?3.2:Math.max(2.4,.85*h),
   erst=O.r[0]*rx+O.r[1]*ry>=O.l[0]*rx+O.l[1]*ry-m?'r':'l';      // dieser Fuß geht voran
- function ziel(n,rest){return[O.X+O[n][0]+T.vx*rest+rx*h*m,O.Y+O[n][1]+T.vy*rest+ry*h*m]}
+ function ziel(n,rest){var q=T[n].ab,f=G?1-.45*G.schlepp*kr(n):1;return[O.X+O[n][0]+T.vx*rest+rx*h*m*f+(q?q[0]*m:0),O.Y+O[n][1]+T.vy*rest+ry*h*m*f+(q?q[1]*m:0)]}
+ // FS52: Ist das der kranke Fuß? Er bleibt kurz am Boden: Das gesunde Bein eilt, das kranke kommt langsam und flach nach
+ function kr(n){return G&&G.lahm&&(G.lahm>0)===(n==='r')?Math.abs(G.lahm):0}
  // Laufende Schritte
  for(i=0;i<2;i++){n=i?'l':'r';F=T[n];F.hub=0;if(F.seit<0){F.zehe=stand(n,F);continue}
-  var p=(t-F.seit)/F.dauer;if(p>=1){var z=ziel(n,0);F.x=z[0];F.y=z[1];F.vx=F.x;F.vy=F.y;F.seit=-1;T.ruh=t+(n===erst?S.PAUSE[0]:p2);F.zehe=stand(n,F)}else schwebt(n,F,p)}
+  var p=(t-F.seit)/F.dauer;if(p>=1){var z=ziel(n,0);F.x=z[0];F.y=z[1];F.vx=F.x;F.vy=F.y;F.seit=-1;T.tritt=t;T.ruh=t+(n===erst?S.PAUSE[0]:p2);F.zehe=stand(n,F)}else schwebt(n,F,p)}
  // Wer ist dran?
  var frei=T.r.seit<0&&T.l.seit<0,best=null,b=0;
- for(i=0;i<2;i++){n=i?'l':'r';F=T[n];if(F.seit>=0)continue;var dx=(F.x-O.X-O[n][0])/m,dy=(F.y-O.Y-O[n][1])/m,rueck=-(dx*rx+dy*ry),q=u<5?Math.hypot(dx,dy):Math.max(rueck,Math.abs(dx*ry-dy*rx)-3),A=T[n==='r'?'l':'r'],muss=q>15&&(A.seit<0||(t-A.seit)/A.dauer>.55);
+ for(i=0;i<2;i++){n=i?'l':'r';F=T[n];if(F.seit>=0)continue;var dx=(F.x-O.X-O[n][0])/m-(F.ab?F.ab[0]:0),dy=(F.y-O.Y-O[n][1])/m-(F.ab?F.ab[1]:0),rueck=-(dx*rx+dy*ry),q=u<5?Math.hypot(dx,dy):Math.max(rueck,Math.abs(dx*ry-dy*rx)-3),A=T[n==='r'?'l':'r'],muss=q>15&&(A.seit<0||(t-A.seit)/A.dauer>.55);
   if((frei&&t>=T.ruh&&q>ab||muss)&&q+(n===erst?.6:0)>b){b=q+(n===erst?.6:0);best=n}}
- if(best){F=T[best];F.seit=t;F.dauer=sw;F.vx=F.x;F.vy=F.y}
+ if(best){F=T[best];F.seit=t;F.dauer=sw;F.ab=null;if(G){var L=Math.abs(G.lahm);if(L)F.dauer=Math.max(S.SCHWUNG[2]*.9,sw*(kr(best)?1+.16*L+.14*G.schlepp:1-.22*L));if(G.blut>.02){var w1=wuerfel(t,G.eigen),w2=wuerfel(t,G.eigen+3);F.ab=[(w1-.5)*5*G.blut,(w2-.5)*3.4*G.blut];F.dauer*=1+.3*G.blut*(w2-.4)}}F.vx=F.x;F.vy=F.y}
  T.u=u;T.hin=hin;T.quer=quer;return T;
  // In der Luft: flach über den Sand. Rückwärts ist er schon früh da, tippt mit dem Ballen auf, rückt noch ein Stück und setzt sich erst dann
- function schwebt(n,F,p){var z=ziel(n,F.dauer*(1-p)),r=sanft((-hin-.15)/.5),k=S.TASTEN,e=sanft(p),e2=p<k?1.07*sanft(p/k):1.07-.07*sanft((p-k)/(1-k)),w=zw(e,e2,r),d=Math.hypot(z[0]-F.vx,z[1]-F.vy)/m,hub=(S.HUB[0]+S.HUB[1]*Math.min(d,16))*zw(2.1,.9,O.s),
+ function schwebt(n,F,p){var z=ziel(n,F.dauer*(1-p)),r=sanft((-hin-.15)/.5),k=S.TASTEN,e=sanft(p),e2=p<k?1.07*sanft(p/k):1.07-.07*sanft((p-k)/(1-k)),w=zw(e,e2,r),d=Math.hypot(z[0]-F.vx,z[1]-F.vy)/m,hub=(S.HUB[0]+S.HUB[1]*Math.min(d,16))*zw(2.1,.9,O.s)*(G?G.hub*(1-.75*G.schlepp*kr(n)):1),
    bogen=Math.sin(Math.PI*p),tast=p<k?Math.sin(Math.PI*p/k):.32*Math.sin(Math.PI*(p-k)/(1-k));F.x=F.vx+(z[0]-F.vx)*w;F.y=F.vy+(z[1]-F.vy)*w;F.hub=hub*zw(bogen,tast,r);
-   F.zehe=zw(zw(.24*(1-p)*bogen*1.6-.12*sanft(p*2-.8)*bogen,.1*bogen,quer),.36*sanft(p*3),r)}
+   F.zehe=zw(zw(.24*(1-p)*bogen*1.6-.12*sanft(p*2-.8)*bogen,.1*bogen,quer),.36*sanft(p*3),r)+(G?(G.toe+.3*G.schlepp*kr(n))*bogen:0)}
  // Am Boden: Ferse kommt nach dem Tasten herunter; kurz vor dem nächsten Schritt löst sie sich, wenn es vorwärts geht
  function stand(n,F){var dx=((F.x-O.X-O[n][0])*rx+(F.y-O.Y-O[n][1])*ry)/m;if(!(u>4)||!(h>.1))return 0;var q=kl((1-dx/h)/2,0,1);return hin<0?zw(0,.36,sanft((-hin-.15)/.5))*(1-sanft(q/.32)):.3*sanft((q-.55)/.45)*sanft((hin-.1)/.5)}}
 
 // ── Stand je Mann ── wird vom Kern in jedem Bild gerufen: V, B = sein voriger und jetziger Stand, c = Maße. Gibt tr zurück: ab geglätteter Abstand, g Gewicht (+1 über dem vorderen Fuß), r und l nur, wenn wirklich geschritten wird
 function lage(V,B,c,z,P,D){var alt=V.gut&&V.tr||null,t=B.t,dt=V.gut?t-V.t:0,a=z.a,rs=Math.max(.3,a.renderScale||1),v=(a.moveSpeed||0)/rs,T=null,s=z.koennen?z.koennen.r.s:.5;
  // Rumpf und Grundhaltung: nur sie; ein Schlag bekommt die Schritte nur, wenn er dabei wirklich geht (sonst stehen die Füße wie in seiner Datei)
- if(P&&P.r&&P.f&&v>(alt&&alt.r?S.AB[1]:S.AB[0])&&((D.rang||0)<=0||B.geht)&&!D.beine&&!P.beine/* FS15 */){var m=c.sy,H=function(q){return[q[0]*c.fx*c.sx,q[0]*c.fy*c.sy]},O={t:t,dt:dt,X:c.X,Y:c.Y,m:m,r:H(P.r),l:H(P.f),vor:[Math.cos(B.ang),Math.sin(B.ang)],s:s,vx:0,vy:0,wo:null};
+ if(P&&P.r&&P.f&&v>(alt&&alt.r?S.AB[1]:S.AB[0])&&((D.rang||0)<=0||B.geht)&&!D.beine&&!P.beine/* FS15 */){var m=c.sy,H=function(q){return[q[0]*c.fx*c.sx,q[0]*c.fy*c.sy]},O={t:t,dt:dt,X:c.X,Y:c.Y,m:m,r:H(P.r),l:H(P.f),vor:[Math.cos(B.ang),Math.sin(B.ang)],s:s,vx:0,vy:0,wo:null,G:K.manier&&K.manier.schrittart?K.manier.schrittart(a,t):null/* FS52 */};
   if(dt>0&&dt<.25){O.vx=(c.X-c.VX)/dt;O.vy=(c.Y-c.VY)/dt;var w=Math.hypot(O.vx,O.vy),x=140*m;if(w>x){O.vx*=x/w;O.vy*=x/w}}
   if(!(alt&&alt.r)){var wo=function(sd,i,h){var F=V.gut&&V.fuss[sd];if(F&&!(F.seit>=0)/* FS19: mitten im Schritt steht dort noch, wo er abgehoben hat; dann gilt der gemalte Fuß */&&V.facing===B.facing)return[F.x,F.y];if(V.gut&&V.da&1<<i&&V.facing===B.facing)return[c.VX+V.p[i]*c.sx,c.VY+V.p[i+1]*c.sy];return[c.X+h[0],c.Y+h[1]]};O.wo={r:wo('r',7,O.r),l:wo('l',10,O.l)}}
   T=plan(alt,O)}
- if(!T)T={r:null,l:null,u:0,hin:0,quer:0};
+ if(!T)T={r:null,l:null,u:0,hin:0,quer:0,tritt:alt?alt.tritt:undefined};
  var soll=T.r?(T.r.seit>=0?-1:T.l.seit>=0?1:.25*T.hin):0,g=1-Math.exp(-13*dt);T.g0=alt?alt.g0+(soll-alt.g0)*g:0;T.g=alt?alt.g+(T.g0-alt.g)*g:0;
  T.k=alt?alt.k+((T.r?1:0)-alt.k)*(1-Math.exp(-7*dt)):T.r?1:0;var ab=Math.min(z.abstand,220);T.ab=alt?alt.ab+(ab-alt.ab)*(1-Math.exp(-11*dt)):ab;T.vor=alt?alt.vor+(T.hin*(1-T.quer)-alt.vor)*(1-Math.exp(-8*dt)):T.hin;return T}
 // Umgedreht: Was der vordere Fuß war, ist jetzt der hintere. Beide bleiben auf ihrem Fleck
@@ -71,6 +75,7 @@ function finte(z){var a=z.a,F=S.FINTE,t=z.t,q=FINTEN.get(a),s=z.koennen?z.koenne
 function plus(a,x,y){return[a[0]+x,a[1]+y].concat(a.slice(2))}
 function haltung(z,P,T){T=T||{k:0,g:0,vor:0,ab:Math.min(z.abstand,220)};var s=z.koennen?z.koennen.r.s:.5,k=T.k,g=T.g*k,p=Object.assign({},P),f,q;
  if(k>.01){p.t=P.t+k*(1.1+.9*s)+.5*Math.abs(g);p.x=(P.x||0)+1.7*g;p.l=(P.l||0)+k*(T.vor>0?1.5*T.vor:zw(2.6,.6,s)*T.vor)+.7*g;p.n=(P.n||0)+.012*g;if(P.k)p.k=[P.k[0]-.012*g,P.k[1]+.4*g,P.k[2]];if(P.m)p.m=plus(P.m,1.1*g+k*T.vor*.8,.5*Math.abs(g));if(P.o)p.o=plus(P.o,.6*g+k*T.vor*.8,.4*Math.abs(g))}
+ if(K.manier&&K.manier.schrittart)art(z,p,T,k,g);/* FS52 */
  if(P.m&&(f=finte(z))){q=f.k;// 0 = Stoß andeuten, 1 = Schulter und Ausfallschritt, 2 = Waffe zuckt hoch
   var L=N.kern.spitze?N.kern.spitze(z.w):0,hd=z.w.hand==='l'&&!z.w.twoHand?p.o:p.m,luft=kl((T.ab-15-(p.x||0)-(hd?hd[0]:0)-Math.cos(p.w||0)*L)/15,0,1);      // ist kein Platz, bleibt die Klinge zurück und nur der Körper zuckt
   if(z.w.id==='fist')luft=kl((T.ab-46)/12,.25,1);
@@ -78,6 +83,13 @@ function haltung(z,P,T){T=T||{k:0,g:0,vor:0,ab:Math.min(z.abstand,220)};var s=z.
   if(p.m&&!z.w.twoHand){p.m=plus(p.m,(f.art===0?13*luft:f.art===1?3*luft:0)*q,(f.art===2?-10:-2.5)*q);if(p.o)p.o=plus(p.o,-2*q,1*q)}else if(p.m&&p.o){var y=(f.art===2?-5:-1)*q,x=(f.art===0?9*luft:2*luft)*q;p.m=plus(p.m,x,y);p.o=plus(p.o,x,y)}
   if(p.w!==undefined&&z.w.id!=='fist')p.w+=(f.art===0?.75*luft*Math.max(0,-p.w):f.art===2?-.3:.08)*q}
  return spitze(z,p,T)}
+// FS52: Der Mann hinter dem Schritt. Er wälzt oder schleppt sein Gewicht, sackt beim Aufsetzen ein, steht breiter, die Hände sinken. Vor einem Schlag und im Treffer ist alles weg (G.frei, wie der Atem in gang.js)
+function art(z,p,T,k,g){var G=K.manier.schrittart(z.a,z.t);if(!G)return;var f=G.frei,x=T.tritt===undefined?9:(z.t-T.tritt)/.26,auf=x<1?Math.sin(Math.PI*Math.sqrt(Math.max(0,x))):0,L=Math.abs(G.lahm),kg=G.lahm>0?Math.max(0,g):Math.max(0,-g);
+ if(p.r)p.r=[p.r[0]*G.breit,p.r[1],p.r[2]];if(p.f)p.f=[p.f[0]*G.breit,p.f[1],p.f[2]];
+ p.t+=f*(k*auf*G.sack+1.4*L*kg*(1-.4*G.schlepp));p.x=(p.x||0)+f*G.wiege*2.1*g;p.n=(p.n||0)+f*(G.wiege*.034*g*(1-.45*G.ruest)+.02*L*kg);p.l=(p.l||0)+f*(G.wiege*.9*g+1.8*L*kg);
+ if(p.k)p.k=[p.k[0]+f*(.03*k*auf*G.ruest+.04*G.muede),p.k[1],p.k[2]+f*(k*auf*.35*G.sack+1.1*L*kg)];
+ if(p.m&&p.o){var q=f*G.sinkt,y=4.2*q,st=p.g!==undefined||z.w.sprite===1||z.w.sprite===5;p.m=plus(p.m,-.8*q,y);p.o=plus(p.o,-.8*q,z.w.twoHand?y:.75*y);
+  if(p.w!==undefined&&z.w.id!=='fist'&&!st){p.w+=.26*q;if(z.w.twoHand)p.o=griff(p.m,p.w)}}}
 // Die Waffe steckt nie im Gegner: Steht er zu nah, zieht er sie erst zurück, dann stellt er sie steiler
 function spitze(z,p,T){if(p.g!==undefined&&z.w.id==='halberd')return N.hellebarde.halte(p,z);/* FS26: Abstand halten mit dem Schaft in den Händen */var L=N.kern.spitze?N.kern.spitze(z.w):0,links=z.w.hand==='l',h=links?p.o:p.m;if(!L||!h||p.w===undefined||!z.ks)return p;var max=T.ab-13-(p.x||0),v=h[0]+Math.cos(p.w)*L-max;if(!(v>0))return p;
  var zu=Math.min(v,Math.max(0,h[0]-5)*(z.w.twoHand?.5:.7)),w=p.w,x=h[0]-zu,c=(max-x)/L;if(Math.cos(w)>c)w=-Math.max(Math.acos(kl(c,.12,1)),Math.abs(Math.min(0,w)));

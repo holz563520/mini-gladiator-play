@@ -177,7 +177,7 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
  function pruefe(a,w){if(!a.g||a.g.dead||a.lion||a.D||!w||!armart(a,w)||a._ksFade!=null||!(M.gait&&M.gait.active)||!(w.ammo?API.schuetzen.frei(a,w):KS.applies(a,w,'step')))return false;
   for(var i=0;i<FEST.length;i++)if(a[FEST[i]]&&(FEST[i]!=='finisher'||sticht(a)))return false;for(i=0;i<HART.length;i++)if(a[HART[i]]>0)return false;
   // Verletztes Bein: eigener Lauf aus koerper.js (RN6); ohne diesen Teil und bei Brüchen das heutige Hinken
-  var X={ql:M.limb(a.g,LB),qr:M.limb(a.g,RB),il:M.legImpairment(a.g,'l'),ir:M.legImpairment(a.g,'r')};return(X.ql>.85&&X.qr>.85&&!(X.il>.15||X.ir>.15)||!!API.hinken&&API.hinken(X))&&X}
+  var X={ql:M.limb(a.g,LB),qr:M.limb(a.g,RB),il:M.legImpairment(a.g,'l'),ir:M.legImpairment(a.g,'r')};return(X.ql>.85&&X.qr>.85&&!(X.il>.15||X.ir>.15)||!!API.hinken&&API.hinken(X,a))&&X}
  // Neuer Lauf: so einsteigen, dass der stehende Fuß dort bleibt, wo ihn der heutige Zeichner hat. Kurz unterbrochen: weiter, wo er war
  API.start=function(a,v,zeit){var S=Z.get(a);if(S&&S.u>0&&zeit>=S.t&&zeit-S.t<.2)return rund(S.p+weit(a,S)/S.weg);
   var G=stil(a);if(!G)return null;var rs=Math.max(.3,a.renderScale||1),bein=(a.g.height||180)/180,u=M.stepPose(a.phase||0,klemm((a.gaitSpeed||a.moveSpeed||0)/80,.2,1.25)/1.25,G.run).support,c=rund((a.phase||0)/P2-u/2+.25),n=c>=.5?.5:0,h=c-n-.25,
@@ -207,9 +207,9 @@ function anschluss(M){var KS=M&&M.skillMoves;if(!KS||!KS.motion||!KS.evade||!KS.
  function koerper(a,r,q){var g=a.g,H=q.H,k=q.k,rs=Math.max(.3,a.renderScale||1),geht=a.moveSpeed>1.5,G=geht&&stil(a)||{run:0,offset:Math.PI,stance:0,bob:1,drop:0},sc=g.height/180*1.14,breit=klemm(.85+g.weight/420,.98,1.18)*(g.statureWide||1),tempo=klemm((a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/80,.2,1.25),vor=a.gaitForward!=null?a.gaitForward:1,td=a.gaitDepth||0,RI=API.richtung&&!aus.richtung?API.richtung.lage(a):null,vn=RI?RI.vor:vor,tn=RI?RI.td:td,      // vn, tn: Laufrichtung für die gemalte Seite (RN8)
    ql=q.B.ql,qr=q.B.qr,il=q.B.il,ir=q.B.ir,hinkt=Math.max(0,1-Math.min(ql,qr)),run=G.run*(1-hinkt),ph=a.phase||0,sr=M.stepPose(ph,tempo/1.25,run),sl=M.stepPose(ph+G.offset,tempo/1.25,run),weg=a.gaitStride||42*rs,
    bob=geht?((sr.landing+sl.landing)*.95-Math.abs(Math.sin(ph))*.35)*(1-hinkt*.55)*G.bob+G.drop:1.5,tief=geht?Math.max(0,sr.x*sr.load*td*(.24+.76*qr),sl.x*sl.load*td*(.24+.76*ql))*weg*sr.support/(2*sc*rs)*.85:0;
-  function fuss(v,st,qu,la,F){var ext=(.24+.76*qu)*(1-la*.3),bx=geht?6*v+st.x*weg*st.support/(2*sc*breit*rs)*ext*vor+G.stance*v:v>0?14:-13,by=geht?st.x*weg*st.support/(2*sc*rs)*ext*td-st.lift*(2.5+tempo*2.5+run*6)*ext*(1-la*.75):0,mitte=-1+SEITE*v,d=(F[0]-mitte)*1.05,f=r&&r.feet&&r.feet[v>0?'r':'l'];
+  function fuss(v,st,qu,la,F){var ext=(.24+.76*qu)*(1-la*.3),bx=geht?6*v+st.x*weg*st.support/(2*sc*breit*rs)*ext*vor+G.stance*v+(qu<.4?4:0)/* FS52: wie in arena.js */:v>0?14:-13,by=geht?st.x*weg*st.support/(2*sc*rs)*ext*td-st.lift*(2.5+tempo*2.5+run*6)*ext*(1-la*.75):0,mitte=-1+SEITE*v,d=(F[0]-mitte)*1.05,f=r&&r.feet&&r.feet[v>0?'r':'l'];
    // Beim Ein- und Ausblenden liegen alter und neuer Fuß auseinander: Er wird umgesetzt (angehoben), nicht über den Boden gezogen
-   var x0=f?f.x:0,y0=f?f.y:0,x1=mitte+d/breit*vn-bx,y1=F[1]+d*tn-by,heb=Math.min(BILD.HEB,.45*Math.hypot(x1-x0,y1-y0))*(1-Math.pow(1-2*k,4));
+   var x0=f?f.x:0,y0=f?f.y:0,x1=mitte+d/breit*vn+(H.spur?H.spur*v*(1-Math.min(1,Math.abs(vn))):0)/* FS52: breitbeinig von vorn */-bx,y1=F[1]+d*tn-by,heb=Math.min(BILD.HEB,.45*Math.hypot(x1-x0,y1-y0))*(1-Math.pow(1-2*k,4));
    var R={x:mix(x0,x1,k),y:mix(y0,y1,k)-heb,toe:mix(f&&f.toe||0,F[2]*vn-(geht?st.toe*vor:0),k)};
    if(F[3]>0){var h=H.huefte;R.ab=k*F[3];R.rx=k*API.gehen.rollX(F)*vn;R.ry=k*API.gehen.rollY(F);R.hx=k*h[0]*v*vn;R.hy=-k*h[1]*v}return R}/* FS16: Knöchel hebt sich beim Abrollen, Hüfte dreht und kippt */
   return Object.assign({},r,H.schulter?{schulter:H.schulter*q.o*q.arm*vn}:null,{lift:mix(r&&r.lift||0,H.t-bob-tief+Math.abs(RI?RI.sink:td)*5,q.o),feet:{r:fuss(1,sr,qr,ir,H.r),l:fuss(-1,sl,ql,il,H.l)}})}
