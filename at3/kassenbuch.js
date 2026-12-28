@@ -7,6 +7,7 @@
 //  m, p, t: gehören FI7, FI3/FI4 und FI12, werden nur durchgereicht}. Nicht im Fingerabdruck, höchstens 20 KB (sonst fallen die ältesten Tage weg). Alte Stände beginnen am Tag des ersten Ladens; ein kaputtes Feld beginnt still neu.
 // Uhr: Tag = 12.000 Ticks, Stunde = 500. Tagesabschluss um Mitternacht, Stichzeit 16:00 Uhr (der Sack friert ein, was seit der letzten Stichzeit je Quelle hereinkam), Abgabe in der Schatzkammer 19:30 Uhr.
 // Notausschalter: ?fi=0 (und ?fi1=0): keine Hüllen, kein Buch, z.fi wird unberührt mitgespeichert; nur eine Rücklage kommt beim Laden vollständig zurück in die Kasse.
+// FI10: frage({was:'waren'}) und waren(z, n) geben Ware hinein und hinaus je Tag aus dem Protokoll des Lagers (nur lesen, Warenwert ist kein Gold). Prüfer gegen doppelt gezähltes Gold: tools/fi-pruef.cjs.
 // Neue Kerndatei, die Gold bucht: eine Zeile in QUELLEN (dateien). Ohne Eintrag landet ihr Gold unter 'boot', pruef().fremd nennt den Dateinamen und tests/at3-fi1.cjs meldet ihn.
 (function(root){
 'use strict';
@@ -127,11 +128,27 @@ function meld(z){var F=z.fi,e=0,a=0,k,Mn=root.AT3MASSNAHMEN,l=[];for(k in F.h){e
  return{gold:kasse(z).gold,reserve:F.r,heute:{tag:F.d,ein:e,aus:a},sack:sack(z),laufend:l}}
 function frage(z,o){o=o||{};if(AUS||!z||!z.fi)return null;var n=o.tage>0?o.tage|0:60;
  if(o.was==='quelle'){var id=String(o.id||''),L=tage(z,n).map(function(d){return{tag:d.tag,ein:d.q[id]?d.q[id][0]:0,aus:d.q[id]?d.q[id][1]:0}});return{id:id,tage:L,summe:summe(z,id,n)}}
- if(o.was==='waren')return null;      // FI10
+ if(o.was==='waren')return waren(z,n);      // FI10
  return{kasse:kasse(z),tage:tage(z,n),sack:sack(z),unterwegs:unterwegs(z),fehler:z.fi.p&&Array.isArray(z.fi.p)?z.fi.p.slice():[]}}
+// FI10: Ware hinein und hinaus je Tag, für die Lagerhalle (LH). Liest nur, aus dem Protokoll des Lagers (z.lag.log: [Tag, Art, Ware, Menge, Wert, Name]) und aus z.lag.w.
+// WARENWERT IST KEIN GOLD: nichts hiervon steht im Buch oder gehört zur Kasse; Gold entsteht erst beim Verkauf und steht dann bei der Quelle, die verkauft (hehler, karren, grom).
+// rein = 'ein' Beute · 'her' unterwegs gekauft · 'zur' unverkauft zurück. raus = 'vk' am Stand verkauft · 'los' auf den Karren, zu Grom oder ins Futter. Je Tag und Ware eine Zeile.
+// Das Protokoll hält nur die letzten 60 Zeilen: Tage vor ab sind unvollständig (teil: 1, lager: null). Steht LH1, kommen Summen und Lagerwert je Tag aus AT3LAGERHALLE.tage (z.lag.t) und reichen 60 Tage weit.
+function waren(z,n){var L=z&&z.lag,t=tagVon(z.tick),wert=0,stueck=0,sorten=0,k,i,T=[],NA={},ab=0,von='protokoll',RE={ein:1,her:1,zur:1},RA={vk:1,los:1};n=n>0?Math.min(60,n|0):60;
+ if(L&&L.w)for(k in L.w){wert+=L.w[k][1];stueck+=L.w[k][0];sorten++}
+ for(i=Math.max(0,t-n+1);i<=t;i++)T.push({tag:i,rein:[],raus:[],ein:0,einWert:0,aus:0,ausWert:0,art:{},lager:null});
+ var log=L&&Array.isArray(L.log)?L.log:[],t0=T[0].tag;if(log.length>=60)ab=log[0][0]+1;
+ function zeile(Li,id,m,g){for(var j=0;j<Li.length;j++)if(Li[j][0]===id){Li[j][1]+=m;Li[j][2]+=g;return}Li.push([id,m,g])}
+ for(i=0;i<log.length;i++){var e=log[i],d=T[e[0]-t0],r=RE[e[1]]?1:RA[e[1]]?0:-1;if(!d||r<0)continue;NA[e[2]]=e[5];zeile(r?d.rein:d.raus,e[2],e[3],e[4]);
+  if(r){d.ein+=e[3];d.einWert+=e[4]}else{d.aus+=e[3];d.ausWert+=e[4]}var a=d.art[e[1]]||(d.art[e[1]]=[0,0]);a[0]+=e[3];a[1]+=e[4]}
+ // Lagerwert am Tagesende: von heute rückwärts, solange das Protokoll lückenlos ist
+ var w=wert;for(i=T.length-1;i>=0;i--){if(T[i].tag<ab){T[i].teil=1;continue}T[i].lager=w;w=w-T[i].einWert+T[i].ausWert}
+ var H=root.AT3LAGERHALLE;if(H&&typeof H.tage==='function')try{var Z=H.tage(z,n)||[];for(i=0;i<Z.length;i++){var x=Z[i],y=Array.isArray(x)?x:x&&[x.tag,x.ein,x.einWert,x.aus,x.ausWert,x.wert],dd=y&&T[y[0]-t0];
+   if(!dd||!ganz(y[1],0)||!ganz(y[2],0)||!ganz(y[3],0)||!ganz(y[4],0)||!ganz(y[5],0))continue;dd.ein=y[1];dd.einWert=y[2];dd.aus=y[3];dd.ausWert=y[4];dd.lager=y[5];von='halle'}}catch(f){}
+ return{wert:wert,stueck:stueck,sorten:sorten,ab:ab,von:von,namen:NA,tage:T}}
 function pruef(f){if(f!==undefined)horch=typeof f==='function'?f:null;return{fremd:kopie(fremd),rufe:rufe,tiefe:st.length}}      // nur für Tests und Werkzeuge: f(quelle, betrag, datei, befehl, z) hört jede Zeile mit
 
 var K={AUS:AUS,TAG:TAG,STICH:STICH,ABGABE:ABGABE,QUELLEN:QUELLEN,an:an,jetzt:jetzt,schluss:schluss,kasse:kasse,tage:tage,summe:summe,sack:sack,unterwegs:unterwegs,reserve:reserve,
- stand:stand,ausStand:ausStand,kennung:kennung,meld:meld,frage:frage,pruef:pruef};
+ stand:stand,ausStand:ausStand,kennung:kennung,meld:meld,frage:frage,waren:waren,pruef:pruef};
 if(NODE)module.exports=K;root.AT3KASSENBUCH=K;
 })(typeof self!=='undefined'?self:typeof globalThis!=='undefined'?globalThis:this);

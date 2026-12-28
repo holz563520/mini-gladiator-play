@@ -1,0 +1,38 @@
+{
+ "_info":"HR5 (HUNDERENNEN_FAHRPLAN.md): die 24 festen fremden Rennhunde und die Lückenfüller für at3/rennfeld.js. Namen, Besitzer und Sätze stehen in sprache/rennhunde-en.json unter derselben id. t, a, k = Schnelligkeit, Ausdauer, Kraft im Maßstab von 1.0 (liegen zwischen stats und caps von DOG.create der Rasse, geprüft von tools/hr5-messen.cjs). w = Hündin (nur für he/she). arten = Rennen, in denen der Hund startet. macke: Größen für AT3RENNFELD.wirke (b Grundtempo, spaet Sekunden später los, teile [von, bis, Faktor] nach Strecke, ereignis kurze Halte oder Antritte, rang Faktor je nach Platz, naehe, gummi, welle, glatt, eben, zug/max/vor = Aufholen zum eigenen Lauf); b und vor sind mit je 2.000 Rennen eingemessen (Siegchance höchstens 3 Punkte anders). fuell: [Rasse, Schnelligkeit minus Ausdauer, dritter Wert]. Alle Zahlen sind Vorschläge (Regel 11).",
+ "format":1,
+ "ligen":[[49,57],[56,64],[63,71],[70,78],[77,86]],
+ "strecke":{"dash":200,"mile":400,"long":800,"weight":150},
+ "hunde":[
+  {"id":"widowmaker","rasse":"whippet","seed":5101,"w":1,"t":86,"a":40,"k":22,"arten":["dash","mile"],"macke":{"id":"widowmaker","b":1,"teile":[[0,0.3,1.06],[0.65,1,0.95]],"je":{"200":{"b":0.997},"400":{"b":1.001}}}},
+  {"id":"baddebt","rasse":"greyhound","seed":5138,"w":0,"t":95,"a":46,"k":28,"arten":["dash","mile"],"macke":{"id":"baddebt","b":1,"rang":[{"von":2,"bis":2,"ab":0.08,"m":1.035}],"je":{"200":{"b":0.992},"400":{"b":0.992}}}},
+  {"id":"taxexempt","rasse":"deerhound","seed":5175,"w":0,"t":72,"a":48,"k":37,"arten":["dash","mile"],"macke":{"id":"taxexempt","b":1,"glatt":1,"bild":"aussen","teile":[[0,0.15,0.965]],"je":{"200":{"b":1.008},"400":{"b":1.006}}}},
+  {"id":"secondhelping","rasse":"foxhound","seed":5212,"w":0,"t":62,"a":80,"k":44,"arten":["mile","long"],"macke":{"id":"secondhelping","b":1,"ereignis":[{"n":1,"q":[0.35,0.65],"len":[0.7,1.1],"m":0.15}],"zug":0.1,"max":0.05,"vor":0,"je":{"400":{"vor":0.284},"800":{"vor":0.009}}}},
+  {"id":"spotless","rasse":"dalmatiner","seed":5249,"w":0,"t":60,"a":68,"k":31,"arten":["mile","long"],"macke":{"id":"spotless","b":1,"eben":0.85,"je":{"400":{"b":1},"800":{"b":1}}}},
+  {"id":"justadog","rasse":"wolf","seed":5286,"w":0,"t":52,"a":80,"k":70,"arten":["mile","long"],"macke":{"id":"justadog","b":1,"spaet":0.5,"teile":[[0.7,1,1.04]],"je":{"400":{"b":1.005},"800":{"b":0.994}}}},
+  {"id":"ankletax","rasse":"jackrussell","seed":5323,"w":0,"t":52,"a":62,"k":14,"arten":["mile","long"],"macke":{"id":"ankletax","b":1,"ereignis":[{"n":[5,8],"q":[0.06,0.94],"len":[0.5,0.8],"m":1.14}],"zug":0.25,"max":0.05,"vor":0,"je":{"400":{"vor":-0.12},"800":{"vor":-0.038}}}},
+  {"id":"reverendmother","rasse":"azawakh","seed":5360,"w":1,"t":88,"a":64,"k":22,"arten":["dash","mile"],"macke":{"id":"reverendmother","b":1,"teile":[[0,0.18,1.05]],"rang":[{"von":2,"bis":8,"ab":0.18,"m":0.985},{"von":1,"bis":1,"ab":0.18,"m":1.008}],"je":{"200":{"b":0.992},"400":{"b":0.993}}}},
+  {"id":"quitedead","rasse":"saluki","seed":5397,"w":0,"t":86,"a":78,"k":22,"arten":["dash","mile","long"],"macke":{"id":"quitedead","b":1,"spaet":1,"zug":0.15,"max":0.09,"vor":0,"je":{"200":{"vor":2.997},"400":{"vor":0.015},"800":{"vor":-0.032}}}},
+  {"id":"misterbiscuit","rasse":"bernhardiner","seed":5434,"w":0,"t":30,"a":44,"k":64,"arten":["weight"],"macke":{"id":"misterbiscuit","b":1,"ereignis":[{"p":0.3,"n":1,"q":[0.93,0.97],"len":[1,1.6],"m":0.05}],"zug":0.1,"max":0.05,"vor":0,"je":{"150":{"vor":0.044}}}},
+  {"id":"exhibitb","rasse":"pointer","seed":5471,"w":0,"t":64,"a":72,"k":34,"arten":["mile","long"],"macke":{"id":"exhibitb","b":1,"ereignis":[{"p":0.6,"n":1,"q":[0.2,0.75],"len":[0.8,1.2],"m":0}],"zug":0.1,"max":0.05,"vor":0,"je":{"400":{"vor":0.19},"800":{"vor":0.009}}}},
+  {"id":"planc","rasse":"lurcher","seed":5508,"w":0,"t":64,"a":52,"k":34,"arten":["dash","mile"],"macke":{"id":"planc","b":1,"ereignis":[{"p":0.75,"n":[1,2],"q":[0.15,0.8],"len":[0.45,0.8],"m":0.25,"st":1}],"zug":0.3,"max":0.07,"vor":0,"je":{"200":{"vor":0.097},"400":{"vor":-0.003}}}},
+  {"id":"probate","rasse":"bluthund","seed":5545,"w":0,"t":45,"a":76,"k":40,"arten":["long"],"macke":{"id":"probate","b":1,"ereignis":[{"n":1,"q":[0.3,0.6],"len":[1.4,2],"m":0.45}],"zug":0.1,"max":0.06,"vor":0,"je":{"800":{"vor":-0.009}}}},
+  {"id":"standingovation","rasse":"afghane","seed":5582,"w":1,"t":72,"a":56,"k":22,"arten":["dash","mile"],"macke":{"id":"standingovation","b":1,"ereignis":[{"n":1,"q":[0.45,0.55],"len":[1,1.4],"m":0.55}],"zug":0.1,"max":0.05,"vor":0,"je":{"200":{"vor":0.612},"400":{"vor":0.167}}}},
+  {"id":"alibi","rasse":"dobermann","seed":5619,"w":0,"t":60,"a":43,"k":46,"arten":["dash","mile"],"macke":{"id":"alibi","b":1,"teile":[[0,0.22,1.04]],"rang":[{"von":1,"bis":1,"ab":0.22,"m":0.96}],"je":{"200":{"b":0.999},"400":{"b":1.008}}}},
+  {"id":"headcount","rasse":"bordercollie","seed":5656,"w":0,"t":72,"a":80,"k":26,"arten":["mile","long"],"macke":{"id":"headcount","b":1,"welle":{"amp":0.1,"per":9},"je":{"400":{"b":0.999},"800":{"b":0.999}}}},
+  {"id":"earlygrave","rasse":"windspiel","seed":5693,"w":1,"t":66,"a":26,"k":12,"arten":["dash"],"macke":{"id":"earlygrave","b":1,"spaet":0.6,"teile":[[0,0.35,1.07]],"je":{"200":{"b":1.018}}}},
+  {"id":"pallbearer","rasse":"mastiff","seed":5730,"w":0,"t":30,"a":36,"k":74,"arten":["weight"],"macke":{"id":"pallbearer","b":1,"ereignis":[{"n":[2,3],"q":[0.1,0.9],"len":[0.9,1.3],"m":1.18}],"je":{"150":{"b":0.947}}}},
+  {"id":"landlord","rasse":"molosser","seed":5767,"w":0,"t":38,"a":42,"k":84,"arten":["weight"],"macke":{"id":"landlord","b":1,"spaet":0.8,"rang":[{"von":2,"bis":8,"ab":0,"m":1.03}],"je":{"150":{"b":1.062}}}},
+  {"id":"bespoke","rasse":"poodle","seed":5804,"w":1,"t":58,"a":66,"k":34,"arten":["mile","long"],"macke":{"id":"bespoke","b":1,"ereignis":[{"n":3,"q":[0.1,0.9],"len":[0.5,0.7],"m":0.6}],"zug":0.12,"max":0.05,"vor":0,"je":{"400":{"vor":0.196},"800":{"vor":0.015}}}},
+  {"id":"hushmoney","rasse":"basenji","seed":5841,"w":0,"t":70,"a":63,"k":22,"arten":["dash","mile"],"macke":{"id":"hushmoney","b":1,"teile":[[0,0.2,0.975],[0.3,0.7,1.03],[0.85,1,0.975]],"je":{"200":{"b":0.999},"400":{"b":0.999}}}},
+  {"id":"looseends","rasse":"komondor","seed":5878,"w":0,"t":50,"a":60,"k":54,"arten":["long","weight"],"macke":{"id":"looseends","b":1,"welle":{"amp":0.07,"per":4},"teile":[[0.6,1,1.02]],"je":{"150":{"b":0.993},"800":{"b":0.991}}}},
+  {"id":"greyarea","rasse":"weimaraner","seed":5915,"w":0,"t":58,"a":66,"k":46,"arten":["mile","long"],"macke":{"id":"greyarea","b":1,"gummi":{"k":0.02,"max":0.06,"bis":0.7},"je":{"400":{"b":1.015},"800":{"b":1.02}}}},
+  {"id":"oldmoney","rasse":"barsoi","seed":5952,"w":0,"t":84,"a":45,"k":37,"arten":["dash","mile"],"macke":{"id":"oldmoney","b":1,"naehe":{"r":2,"nah":0.975,"frei":1.015},"je":{"200":{"b":1.017},"400":{"b":1.012}}}}
+ ],
+ "fuell":{
+  "dash":[["greyhound",40,28],["whippet",34,22],["galgo",36,22],["sloughi",30,22],["podenco",26,22],["pharao",28,22],["cirneco",24,22]],
+  "mile":[["saluki",6,22],["galgo",30,22],["sloughi",25,22],["vizsla",5,32],["taigan",10,31],["podenco",20,22],["afghane",18,22]],
+  "long":[["husky",-25,28],["foxhound",-18,44],["dingo",-10,36],["samoyed",-15,34],["vizsla",-5,32],["elkhound",-20,40],["carolinadog",-8,30]],
+  "weight":[["boerboel",26,30],["kangal",24,34],["rottweiler",22,36],["bordeaux",26,28],["bullmastiff",24,30],["tosa",22,34],["bernese",20,32],["greatpyrenees",18,34]]
+ }
+}

@@ -14,7 +14,7 @@
 // spieltag (dort sein und auf diesen Kampftag warten), tor (Feld vor dem Tor der Arena), stufe (nur 0 zählt: ?ap11=0, sonst rechnet der Weltkern sie selbst), dazu fertige Namen arena,
 // schule, gort (Heimatort), bes (Besitzer), hn (Hausschule). Start und Heimkehr am Tor des Ludus, letzte Meile von der Stadt (x, y) zum Tor der Arena. Erst bei der Ankunft steht fest,
 // ob Kampftag ist (dop: doppeltes Preisgeld); wer die Gastschule verpasst, kämpft gegen die Hausschule. Preis je Stufe (arenastufe.js). Tote stehen bei der Heimat der Schule als
-// s × BLOCK + Nummer (schulen.js), F.td merkt den Todestag dazu, F.rs den Ruf je Schule („gk.s“), F.log die letzten Kämpfe für den Tagesbericht (alle drei optional, alte Stände laden).
+// s × BLOCK + Nummer (schulen.js), F.td merkt den Todestag dazu, F.rs den Ruf je Schule („gk.s“), F.log die letzten Kämpfe für den Tagesbericht (alle drei optional, alte Stände laden). MA2 (28.12.2026): jeder Eintrag in F.log merkt dazu q, die Kennung seines Zugs (fehlt in alten Ständen), damit termine-tr.js das Ergebnis eines Zugs wiederfindet.
 // TR1 (TURNIER_FAHRPLAN.md, 22.12.2026): Zug zu einem Turnier, erkennbar an tr=1. Reise und Heimkehr wie bei AP6, ist er da (zu=1), führt arenaturnier.js das Turnier; fremdErgebnis und daten lassen
 // ihn in Ruhe, und kurz meldet zu=3 statt 1, damit das alte Fenster „Watch the fight“ nicht aufgeht. Dafür nach außen: zugLos (losschicken), buchen (ein Kampf genau einmal in Buch, Halle, Totenlisten und Ruf), zugHeim (Heimreise).
 // AP12 (23.12.2026): Feld hf = Nummer der angenommenen Herausforderung (herausforderung.js prüft sie und schließt sie): Preisgeld × HF_FAKTOR (am Kampftag zusätzlich doppelt), Sieg bringt HF_RUHM Ruhm mehr. Fehlt es, gilt alles wie vorher.
@@ -172,7 +172,7 @@ function befehl(z,art,w,tr){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||
  if(art==='fremdErgebnis'){var t2=null;F.zug.forEach(function(x){if(x.q===w.q&&x.zu===1&&!x.tr&&!x.bs)t2=x});if(!t2)return;
   var b=buchen(z,a,F,t2,w);if(!b)return;var geld=0,r=a.ar;
   if(w.sieger===0){geld=preisZug(t2);if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){z.bau.gold=(z.bau.gold|0)+geld;z.bau.zaehler=(z.bau.zaehler|0)+1}else geld=0}
-  var LG=F.log||(F.log=[]),tg=tagVon(z.tick);LG.push({hf:t2.hf?1:undefined,tag:tg,ort:t2.ort,arena:t2.arena||'',schule:t2.schule||'',gort:t2.gort||'',n:t2.n0,sieger:w.sieger,preis:geld,dop:t2.dop?1:0,tote:b.tote.slice(),gtot:b.gt.length});      // AP6: für den Tagesbericht
+  var LG=F.log||(F.log=[]),tg=tagVon(z.tick);LG.push({q:t2.q,hf:t2.hf?1:undefined,tag:tg,ort:t2.ort,arena:t2.arena||'',schule:t2.schule||'',gort:t2.gort||'',n:t2.n0,sieger:w.sieger,preis:geld,dop:t2.dop?1:0,tote:b.tote.slice(),gtot:b.gt.length});      // AP6: für den Tagesbericht
   while(LG.length>MAX_LOG||LG[0].tag<tg-LOG_TAGE)LG.shift();
   var er={sieger:w.sieger,tote:b.tote,gtot:b.gt.length,preis:geld};if(b.wb)er.wk=b.wb;zugHeim(z,a,t2,er);
   melde(a,{tick:z.tick,ok:1,q:t2.q,ende:1,preis:geld})}}
@@ -216,7 +216,7 @@ function abdruck(F,f){if(!F)return;f(-1855);f(F.n);f(F.zug.length);F.zug.forEach
 function stand(F){return F?JSON.parse(JSON.stringify({format:STAND,n:F.n,zug:F.zug,buch:F.buch,letzt:F.letzt,ruf:F.ruf,ro:F.ro,tot:F.tot,td:F.td,rs:F.rs,log:F.log})):null}
 // AP6: Züge mit Schule brauchen gültige Zusatzfelder; Todestage, Ruf je Schule und Kampfliste sind Beiwerk: was davon kaputt ist, fällt weg, der Stand lädt trotzdem
 function parkOk(t){return t.s==null?t.tr==null&&t.bs==null:(t.tr==null||t.tr===1)&&(t.bs==null||t.bs===1&&t.tr==null)&&zusatz({hf:t.hf,hr:t.hr,kf:t.kf,s:t.s,gk:t.gk,spieltag:t.sp,tor:t.tor,stufe:t.stufe,arena:t.arena,schule:t.schule,gort:t.gort,bes:t.bes,hn:t.hn})&&t.gk!=null&&t.stufe!=null&&ganz(t.dop,0,1)}
-function logOk(e){return !!e&&ganz(e.tag,0,1e9)&&txt(e.ort,80)&&['arena','schule','gort'].every(function(f){return txt(e[f],120)})&&ganz(e.n,1,MAXT)&&ganz(e.sieger,-1,2)&&ganz(e.preis,0,1e9)&&ganz(e.dop,0,1)&&ganz(e.gtot,0,KADER)&&
+function logOk(e){return !!e&&(e.q==null||txt(e.q,40))&&ganz(e.tag,0,1e9)&&txt(e.ort,80)&&['arena','schule','gort'].every(function(f){return txt(e[f],120)})&&ganz(e.n,1,MAXT)&&ganz(e.sieger,-1,2)&&ganz(e.preis,0,1e9)&&ganz(e.dop,0,1)&&ganz(e.gtot,0,KADER)&&
  Array.isArray(e.tote)&&e.tote.length<=MAXT&&e.tote.every(function(s){return txt(s,80)})}
 function dazu(F,d){var k,L;if(d.td&&typeof d.td==='object')for(k in d.td){L=d.td[k];if(F.tot[k]&&Array.isArray(L)&&L.length===F.tot[k].length&&L.every(function(v){return ganz(v,-1,1e9)}))(F.td||(F.td={}))[k]=L.slice()}
  if(d.rs&&typeof d.rs==='object')for(k in d.rs){L=d.rs[k];if(/^\d+\.[0-2]$/.test(k)&&F.ro.indexOf(parseInt(k,10))>=0&&Array.isArray(L)&&L.length===2&&L.every(function(v){return ganz(v,0,M31)}))(F.rs||(F.rs={}))[k]=L.slice()}
