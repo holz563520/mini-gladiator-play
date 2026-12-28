@@ -1,0 +1,15 @@
+// WAS DIE DATEI TUT: Die Kellerband in Bewegung (KM2, KELLERMUSIK_FAHRPLAN.md): self.L4KELLERBANDFIG lädt je Musiker keller-band-<name>.webp und .json (gebacken von tools/km-figuren.cjs) und malt ein Bild einer Folge. Nur Bild, kein Takt, kein Weg. Vom Spiel noch nicht geladen (kommt mit KM4).
+// Folgen: stehen gehen spielen singen klein kleingehen essen schlafen und acht Marotten (Gravius: tuer brot lob nachlegen funken nicken weinen socken). „klein“ läuft einmal und bleibt gebückt, rückwärts richtet er sich auf.
+// laden(name) → Versprechen · folge(name, f) → {fps, b, mund, einmal} · nummer(name, f, sekunde, rueck) → Bild der Folge · mundbild(name, f, mund, ab) → nächstes Bild mit dieser Mundform (für das Mitsingen in KM4)
+// male(g, name, bild, x, y, links) → Fußpunkt x/y in Bildpunkten (2 je Weltpunkt) · schatten(g, x, y, breite) · punkt(name, bild, 'mund'|'hand'|'pfeife') ab Fuß · schritt(name) = Bildpunkte je Bild beim Gehen: so weit muss er wandern, sonst rutschen die Füße
+(function(root){'use strict';var D={},ich=root.document&&document.currentScript&&document.currentScript.src||'',BASIS=ich.replace(/[^\/]*$/,''),Q=(/\?.*$/.exec(ich)||[''])[0];
+function laden(n){if(D[n])return D[n].p;var d=D[n]={};d.p=Promise.all([fetch(BASIS+'keller-band-'+n+'.json'+Q).then(function(r){if(!r.ok)throw Error('Bogen '+n);return r.json()}),new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){no(Error('Bild '+n))};i.src=BASIS+'keller-band-'+n+'.webp'+Q})]).then(function(a){d.j=a[0];d.i=a[1];return d.j});d.p.catch(function(){delete D[n]});return d.p}
+function folge(n,f){var d=D[n];return d&&d.j&&d.j.folgen[f]||null}
+function nummer(n,f,t,rueck){var F=folge(n,f);if(!F)return 0;var m=F.b.length,k=Math.floor(Math.max(0,t)*F.fps+1e-6);k=F.einmal?Math.min(k,m-1):k%m;return rueck?m-1-k:k}
+function dauer(n,f){var F=folge(n,f);return F?F.b.length/F.fps:0}
+function mundbild(n,f,mund,ab){var F=folge(n,f);if(!F)return 0;for(var i=0;i<F.b.length;i++){var k=((ab||0)+i)%F.b.length;if(F.mund[k]===mund)return k}return(ab||0)%F.b.length}
+function kasten(n,f,k){var d=D[n],F=folge(n,f);return F?d.j.b[F.b[k]]:null}
+function male(g,n,f,k,x,y,links){var b=kasten(n,f,k);if(!b)return;x=Math.round(x);y=Math.round(y);if(links){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(D[n].i,b[0],b[1],b[2],b[3],-b[4],y-b[5],b[2],b[3]);g.restore()}else g.drawImage(D[n].i,b[0],b[1],b[2],b[3],x-b[4],y-b[5],b[2],b[3])}
+function schatten(g,x,y,w){g.fillStyle='rgba(10,7,5,.45)';x=Math.round(x);y=Math.round(y);for(var i=-5;i<=5;i++){var q=Math.round((w||62)*Math.sqrt(1-i*i/30));g.fillRect(x-q,y+i*2,2*q,2)}}
+function punkt(n,f,k,was,links){var b=kasten(n,f,k),p=b&&b[{mund:6,hand:7,pfeife:8}[was]];return p?[links?-p[0]:p[0],p[1]]:null}
+root.L4KELLERBANDFIG={laden:laden,folge:folge,nummer:nummer,dauer:dauer,mundbild:mundbild,kasten:kasten,male:male,schatten:schatten,punkt:punkt,schritt:function(n){return D[n]&&D[n].j?D[n].j.schritt:0}}})(typeof self!=='undefined'?self:this);

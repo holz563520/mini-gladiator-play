@@ -252,7 +252,8 @@ var G=[
 {name:'Die Barden',punkte:[
  {id:'lieder',titel:'Neue Lieder anhören',schritte:['BD17','BD18','BD18b','BD21','BD25a','BD27'],seite:'barde/probe.html',achte:'Hör in die neuen Lieder hinein und schreib auf, welche zu laut, zu leise oder nicht lustig sind.',dann:'Neu sind Shantys, Tierlieder, Mönche, Dudelsack und Maultrommel, Hip-Hop und der Rübenprophet.',
   los:function(H,W,D){return H.bis(function(){return D.getElementById('seefahrt')},60).then(function(e){return H.w(800).then(function(){e.scrollIntoView();W.scrollBy(0,-70)})})}},
- {id:'barden',titel:'Barden im Spiel',schritte:['BD7','BD9','BD14','BD25b','BD25c','BD26'],stand:'tag',achte:'Lass sie eine Weile nebenbei spielen und achte darauf, ob etwas nervt, sich wiederholt oder ruckelt.',dann:'Tipp die Barden an und schalt „Voice“ im ☰ ein.',los:function(H,W){return H.ort('bard-pot',1.6)}}
+ {id:'barden',titel:'Barden im Spiel',schritte:['BD7','BD9','BD14','BD25b','BD25c','BD26'],stand:'tag',achte:'Lass sie eine Weile nebenbei spielen und achte darauf, ob etwas nervt, sich wiederholt oder ruckelt.',dann:'Tipp die Barden an und schalt „Voice“ im ☰ ein.',los:function(H,W){return H.ort('bard-pot',1.6)}},
+ {id:'kellerband',titel:'Kellerband: Gravius Stoker',schritte:['KM2a'],halt:'Die nächsten drei Musiker (KM2b bis KM2d) werden erst nach deiner Freigabe gebaut.',seite:'ludus/unten/keller-band-probe.html',achte:'Schau dir alles der Reihe nach an und achte darauf, ob er neben Silvius besteht und ob eine Marotte langweilt.',dann:'Einzelne Folgen und den schwarzen Umriss wählst du unter dem Bild.',los:function(H,W){return H.bis(function(){return W.KMP&&W.KMP.bereit},60)}}
 ]},
 {name:'Welt',punkte:[
  {id:'staedte',titel:'Große Städte auf der Karte',schritte:['SD5b','SD6','SD7','SD9'],stand:'tag',achte:'Achte darauf, wie lange die Stadt zum Zeichnen braucht, ob etwas leer bleibt und ob das Wischen flüssig ist.',dann:'Tipp ein Haus an, dann „Show home“ oder „Show work“.',
