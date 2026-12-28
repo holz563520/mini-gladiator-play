@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS14 (NATUERLICH_FAHRPLAN.md): Aufstehen aus jeder Liegehaltung (M.natur.aufstehen). Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs14=0. Baut auf liegen.js (FS13) auf, löst die Schlüsselbilder zum Aufstehen aus sturz-fx.js ab.
+// WAS DIE DATEI TUT: FS14 (NATUERLICH_FAHRPLAN.md): Aufstehen aus jeder Liegehaltung (M.natur.aufstehen). Nur Bild, nur im Kampffenster von AT3, seit FS19 eingeschaltet, aus mit ?fs14=0. Baut auf liegen.js (FS13) auf, löst die Schlüsselbilder zum Aufstehen aus sturz-fx.js ab.
 // Neun Wege (WEGE): Rücken, Bauch und Seite, je für Anfänger, Geübte und Veteranen; vom Rücken gehen Geübte je nach Liegehaltung und Wunde durchs Sitzen oder über die Seite auf Hände und Knie.
 //  · Anfänger: der erste Versuch misslingt, er rappelt sich hoch, tastet nach seiner Waffe, stützt sich schwer aufs Knie und schwankt oben noch einmal.
 //  · Geübte: aufstützen, ein Knie, Hand aufs Knie, das Gewicht geht über den vorderen Fuß, dann drückt er sich hoch und zieht den hinteren Fuß nach.
@@ -149,11 +149,12 @@ function uebergang(q,H,time,sackt){if(!q.fest&&q.bild&&q.bild.r&&q.bild.l&&q.bil
  Y.leg=(s,hip,foot,k,ft)=>{const w=H?H.leg(s,hip,foot,k,ft):ft,c=b[s];foot.x=zw(foot.x,c.f[0],g);foot.y=zw(foot.y,c.f[1],g);k.x=zw(k.x,c.k[0],g);k.y=zw(k.y,c.k[1],g);const W=w+dreh(c.w-w)*g;J[s]={f:[foot.x,foot.y],k:[k.x,k.y],w:W};return W};
  Y.hands=(m,o,wa,sh)=>{const A=H&&H.hands(m,o,wa,sh)||{m,o,a:wa};const B=Object.assign({},A,{m:{x:zw(A.m.x,b.m[0],g),y:zw(A.m.y,b.m[1],g)},o:{x:zw(A.o.x,b.o[0],g),y:zw(A.o.y,b.o[1],g)},a:A.a+dreh(b.a-A.a)*g});J.m=[B.m.x,B.m.y];J.o=[B.o.x,B.o.y];return B};return Y}
 
-F0.pose=function(a,time){const H=rufe.call(this,a,time);if(aus.fehler||!F0.active||!a||!a.g||!a.g.body)return H;
- try{const st=F0.state(a);let q=VON.get(a);
+F0.pose=function(a,time){/* FS19: Lage des Einbeinigen, bevor liegen.js die neue rechnet */let vor=null;if(!aus.fehler&&a&&a.g&&(a.down||a.g.dead)){const R=L.von(a),b=R&&!R.sack&&(R.kriecht||R.kr)&&R.bild;if(b&&b.r&&b.l&&b.m&&b.o&&b.ty!=null&&time-R.zeit<.1&&time>=R.zeit)vor=Object.assign({dreh:0},b,{r:{f:b.r.f.slice(),k:b.r.k.slice(),w:b.r.w},l:{f:b.l.f.slice(),k:b.l.k.slice(),w:b.l.w},a:b.a||0,zeit:R.zeit})}
+ const H=rufe.call(this,a,time);if(aus.fehler||!F0.active||!a||!a.g||!a.g.body)return H;
+ try{const st=F0.state(a);let q=VON.get(a);if(vor&&(L.von(a)||{}).sack)VON.set(a,q={p:0,zeit:vor.zeit,bild:vor,sackt:true});
   if(st&&st.kind==='rise'){if(fremd(a)||einBein(a.g.body)||!H)return H;if(!q||q.ende||st.p<q.p-.05||time<q.zeit||time-q.zeit>.5)q=neu(a,time,st.p);/* Beim Festhalten auf dem Knie springt die Uhr des Kampfs ein Stück vor: das Bild holt es in ein paar Bildern auf */const v=q.p+Math.max(.001,(time-q.zeit)*1.5/(a.riseDuration||1.25));q.sicht=time-q.zeit>.12||!q.sicht?st.p:Math.min(st.p,Math.max(q.sicht,q.sicht+v-q.p));q.p=st.p;q.zeit=time;return haltung(a,q,q.sicht,time)}
   if(!q||q.ende)return H;if(q.p>.97&&!a.down&&!a.g.dead||time<q.zeit||fremd(a)||a.state==='crawl'){q.ende=true;return H}
-  if(!q.fest&&(a.down||a.g.dead||a.state==='fallen'))L.zuletzt(a);const sackt=!(st&&st.kind==='fall')&&(a.g.dead||a.down||a.state==='fallen'),Y=uebergang(q,H,time,sackt);if(Y===H&&time-q.zeit>=.56)q.ende=true;return Y
+  if(!q.fest&&(a.down||a.g.dead||a.state==='fallen'))L.zuletzt(a);const sackt=q.sackt||!(st&&st.kind==='fall')&&(a.g.dead||a.down||a.state==='fallen'),Y=uebergang(q,H,time,sackt);if(Y===H&&time-q.zeit>=.56)q.ende=true;return Y
  }catch(e){ab(e);return H}};
 N.aufstehen={WEGE,HOCH,KNIE,baue,waehle,versuch,aus,wunsch:null/* nur für tools/fs-aufstehen.cjs */,von:a=>VON.get(a)};
 })();

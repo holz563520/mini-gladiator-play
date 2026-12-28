@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS3 (NATUERLICH_FAHRPLAN.md): Bewegungskern für natürliche Kampfbewegungen (M.natur.kern). Nur Bild, nur im Kampffenster von AT3, seit FS10 für Faustkämpfer eingeschaltet, aus mit ?fs3=0.
+// WAS DIE DATEI TUT: FS3 (NATUERLICH_FAHRPLAN.md): Bewegungskern für natürliche Kampfbewegungen (M.natur.kern). Nur Bild, nur im Kampffenster von AT3, seit FS10 für Faustkämpfer, seit FS19 für alle eingeschaltet, aus mit ?fs3=0.
 // Selbst zeigt der Kern nichts: Jede Bewegung meldet sich aus ihrer eigenen Datei an (dist/natur/*.js). Ohne laufende Bewegung malt arena.js genau wie bisher.
 //
 // M.natur.kern.zug('name',{…}) meldet eine Bewegung an:
@@ -228,7 +228,7 @@ function schritt10(B,V,S,P,a,v,s,g,li,c,X,Y,dick,an){const t=S.t,d=t-V.t;if(!(d>
  B.q10=q;if(q[2]>0&&s.stelle){B.K.t=Math.min(15,B.K.t+q[2]*u);B.K.l+=q[2]*.25*u}return true}
 
 // ══════ Ein Bild vorbereiten, gerufen aus drawGladiatorBody. null = heutiges Bild ══════
-// FS10: Sind nur die Fäuste eingeschaltet, läuft der Kern nur, solange im Kampf jemand mit bloßen Händen dabei ist (einmal je Bilduhr nachgesehen). Dann für alle, damit einer, dem die Waffe aus der Hand fällt, weich in die Deckung kommt
+// FS10: Sind nur die Fäuste eingeschaltet (seit FS19 nur noch mit ?fs19=0), läuft der Kern nur, solange im Kampf jemand mit bloßen Händen dabei ist (einmal je Bilduhr nachgesehen). Dann für alle, damit einer, dem die Waffe aus der Hand fällt, weich in die Deckung kommt
 const NUR=window.FSNUR||null;let nurT=-1,nurDa=false;
 const dabei=(t,a)=>{if(!NUR||N.jubel&&N.jubel.laeuft(a)/* JB1: beim Jubeln alle, JB6: mitten im Kampf nur der eine */)return true;if(t!==nurT){nurT=t;nurDa=M.s.battle.actors.some(a=>a.g&&a.g.body&&!a.g.dead&&!a.down&&M.weapon(a).id===NUR)}return nurDa};
 function bild(a,w,t,c){if(!reihe.length&&!N.kern.ausdruck||!M.s.battle||!(t===t)||!dabei(t,a))return null;if(kampf!==M.s.battle){kampf=M.s.battle}

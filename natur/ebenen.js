@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS2 (NATUERLICH_FAHRPLAN.md): Drunter und drüber als feste Rechnung, in der Figur und zwischen Figuren im Nahkampf. Nur Bild, nur im Kampffenster von AT3, seit FS10 für Faustkämpfer eingeschaltet, aus mit ?fs2=0.
+// WAS DIE DATEI TUT: FS2 (NATUERLICH_FAHRPLAN.md): Drunter und drüber als feste Rechnung, in der Figur und zwischen Figuren im Nahkampf. Nur Bild, nur im Kampffenster von AT3, seit FS10 für Faustkämpfer, seit FS19 für alle eingeschaltet, aus mit ?fs2=0.
 // So geht es: arena.js malt eine Figur nicht mehr auf die Fläche, sondern in den Aufzeichner (Blatt). Der sieht aus wie eine Zeichenfläche und merkt sich jeden Strich bei seinem Körperteil (ctx.teil('kopf')).
 // Danach werden die Teile sortiert und erst dann wirklich gemalt. Stehen Figuren nah beieinander, kommen ihre Teile zusammen in eine Reihe.
 //  · In der Figur gilt die Liste VORN (Blick zum Betrachter) oder HINTEN (Rückansicht). Hand, Waffe und Schild liegen im selben Teil wie ihr Unterarm.
@@ -21,17 +21,18 @@ const EIG=['fillStyle','strokeStyle','lineWidth','globalAlpha','globalCompositeO
 const URFORM=new Map(),urform=g=>{const P=Object.getPrototypeOf(g);let U=URFORM.get(P);if(!U)URFORM.set(P,U={rechteck:P.fillRect,setze:P.setTransform,fuelle:P.fill,farbe:Object.getOwnPropertyDescriptor(P,'fillStyle').set});return U};
 // Zustand: [a,b,c,d,e,f, Eigenschaften…, Strichelung, Ausschnitt, LAGE, ART]; wird kopiert, sobald ein Strich ihn benutzt hat
 // FS10: LAGE und ART sind laufende Nummern. Gleiche Nummer = gleiche Lage bzw. gleiche übrige Eigenschaften (alles außer Füllfarbe), das spart beim Malen das Vergleichen. Die Füllfarbe wechselt am häufigsten und steht darum nicht im Zustand, sondern beim Strich (this.f)
-const DASH=6+NE,CLIP=DASH+1,LAGE=DASH+2,ART=DASH+3;let nummer=1;
+// FS19: SELTEN = dasselbe ohne Strichfarbe und Strichbreite. Die beiden wechseln ständig, alles andere fast nie
+const DASH=6+NE,CLIP=DASH+1,LAGE=DASH+2,ART=DASH+3,SELTEN=DASH+4;let nummer=1;
 class Blatt{
  constructor(){this.istEbenen=true;this.leer()}
  leer(){this.echt=null;this.st=null;this.fest=false;this.stapel=[];this.figuren=[];this.F=null;this.T=null;this.pf=null;this.vorMal=null;this.arm=null;this.f='#000000';this.vorF=null}
- auf(echt){this.leer();this.echt=echt;const m=echt.getTransform(),s=[m.a,m.b,m.c,m.d,m.e,m.f];for(const k of EIG)s.push(echt[k]);s.push(null,null,++nummer,++nummer);this.st=s;this.f=s[6];this.basis=s;this.fest=true}
+ auf(echt){this.leer();this.echt=echt;const m=echt.getTransform(),s=[m.a,m.b,m.c,m.d,m.e,m.f];for(const k of EIG)s.push(echt[k]);s.push(null,null,++nummer,++nummer,++nummer);this.st=s;this.f=s[6];this.basis=s;this.fest=true}
  figur(a){const F={a,i:this.figuren.length,teile:{},reihe:null,info:null,hoch:null,back:false};this.figuren.push(F);this.F=F;this.teil('boden');return F}
  teil(n){if(this.vorMal){this.st=this.vorMal;this.f=this.vorF;this.vorMal=null;this.fest=true}const F=this.F;this.T=F.teile[n]||(F.teile[n]={n,F,op:[],m:null,st:null})}
  // Male, Wunden, Pfeile und Verbände gehen in das Teil, auf dem sie sitzen; an den Armen stimmt es schon (paintArm)
  // JB7: Die Schulter gehört zum Rumpf; was danach kommt (Wunden weiter unten am Arm, Schild), geht zurück auf den Arm. Vorher landete es im Rumpf und damit unter oder über dem Arm
  armZu(){if(this.arm){const n=this.arm;this.arm=null;this.teil(n)}}
- teilVon(p,m){if((p==='ls'||p==='rs')&&this.T&&/^(arm|fore)/.test(this.T.n))this.arm=this.T.n;else if(this.arm&&/^[lr](ua|fa|h)$/.test(p))this.armZu();const n=MAL[p]||(m==='guts'||m==='bruiseHip'?'rock':m==='throat'||m==='mouthBlood'||m==='bruiseHead'?'kopf':null);if(n)this.teil(n);if(n==='kopf'&&this.F.dreh){/* FS3: Wunden drehen sich mit dem Kopf */const[h,w]=this.F.dreh;this.vorMal=this.st;this.vorF=this.f;this.translate(h.x,h.y);this.rotate(w);this.translate(-h.x,-h.y)}}
+ teilVon(p,m){if((p==='ls'||p==='rs')&&this.T&&/^(arm|fore)/.test(this.T.n))this.arm=this.T.n;else if(this.arm&&/^[lr](ua|fa|h)$/.test(p))this.armZu();const n=MAL[p]||(m==='guts'||m==='bruiseHip'?'rock':m==='throat'||m==='mouthBlood'||m==='bruiseHead'?'kopf':null);if(n)this.teil(n);if(n==='kopf'&&this.F.dreh){/* FS3: Wunden drehen sich mit dem Kopf */const[h,w]=this.F.dreh;this.vorMal=this.st;this.vorF=this.f;this.fest=true;/* FS19: sonst drehte sich der gemerkte Zustand mit, danach lagen Waffe, Treffer- und Fußpunkte bis zu 20 Punkte daneben */this.translate(h.x,h.y);this.rotate(w);this.translate(-h.x,-h.y)}}
  kopfLage(h,w){this.F.dreh=[{x:h.x,y:h.y},w]}
  get canvas(){return this.echt.canvas}
  z(){if(this.fest){this.st=this.st.slice();this.fest=false}return this.st}
@@ -54,16 +55,16 @@ class Blatt{
  weg(){const p=this.pf||(this.pf=[]);p.benutzt=true;return p}
  fill(a,b){typeof a==='object'&&a?this.strich([2,this.st,'fill',b?[a,b]:[a],this.f]):this.strich([1,this.st,this.weg(),'fill',a,this.f])}
  stroke(a){a?this.strich([2,this.st,'stroke',[a]]):this.strich([1,this.st,this.weg(),'stroke'])}
- clip(a,b){const o=typeof a==='object'&&a,c={vor:this.st[CLIP],st:this.st,p:o?null:this.weg(),q:o?a:null,r:o?b:a};this.fest=true;const s=this.z();s[CLIP]=c;s[ART]=++nummer}
+ clip(a,b){const o=typeof a==='object'&&a,c={vor:this.st[CLIP],st:this.st,p:o?null:this.weg(),q:o?a:null,r:o?b:a};this.fest=true;const s=this.z();s[CLIP]=c;s[ART]=s[SELTEN]=++nummer}
  fillRect(x,y,w,h){this.strich([0,this.st,x,y,w,h,this.f])}
- setLineDash(d){const s=this.z();s[DASH]=d.length?d.slice():null;s[ART]=++nummer}getLineDash(){return(this.st[DASH]||[]).slice()}
+ setLineDash(d){const s=this.z();s[DASH]=d.length?d.slice():null;s[ART]=s[SELTEN]=++nummer}getLineDash(){return(this.st[DASH]||[]).slice()}
  // ══════ Wirklich malen: Teile in der Reihenfolge L ══════
  // Direkt über die Urform der Zeichenfläche: arena.js hat der Hauptfläche eigene, langsamere Methoden umgehängt. Lage und Farbe werden nur gesetzt, wenn sie sich ändern
  male(L){const g=this.echt,B=this.basis,U=urform(g),{rechteck,setze,fuelle,farbe}=U;let j=B,cl=null,m=B,jf=B[6];g.save();const farb=f=>{if(f!==jf){farbe.call(g,f);jf=f}};
   const lage=s=>{if(s===m||s[LAGE]===m[LAGE])return;if(s[0]!==m[0]||s[3]!==m[3]||s[4]!==m[4]||s[5]!==m[5]||s[1]!==m[1]||s[2]!==m[2])setze.call(g,s[0],s[1],s[2],s[3],s[4],s[5]);m=s};
   const pfad=p=>{g.beginPath();for(let i=0;i<p.length;i+=3){if(p[i]!==m)lage(p[i]);const x=p[i+2];switch(p[i+1]){case'lineTo':g.lineTo(x[0],x[1]);break;case'moveTo':g.moveTo(x[0],x[1]);break;case'closePath':g.closePath();break;default:g[p[i+1]](...x)}}};
   const schnitt=c=>{if(c.vor)schnitt(c.vor);if(c.p){pfad(c.p);lage(c.st);c.r?g.clip(c.r):g.clip()}else{lage(c.st);c.r?g.clip(c.q,c.r):g.clip(c.q)}};
-  const stelle=s=>{if(s===j)return;if(s[ART]===j[ART]){j=s;return}if(s[CLIP]!==cl){g.restore();g.save();j=m=B;jf=B[6];cl=s[CLIP];if(cl)schnitt(cl)}for(let i=7;i<DASH;i++)if(s[i]!==j[i])g[EIG[i-6]]=s[i];if(s[DASH]!==j[DASH])g.setLineDash(s[DASH]||[]);j=s};
+  const stelle=s=>{if(s===j)return;if(s[ART]===j[ART]){j=s;return}if(s[CLIP]!==cl){g.restore();g.save();j=m=B;jf=B[6];cl=s[CLIP];if(cl)schnitt(cl)}if(s[SELTEN]===j[SELTEN]){if(s[7]!==j[7])g.strokeStyle=s[7];if(s[8]!==j[8])g.lineWidth=s[8];j=s;return}for(let i=7;i<DASH;i++)if(s[i]!==j[i])g[EIG[i-6]]=s[i];if(s[DASH]!==j[DASH])g.setLineDash(s[DASH]||[]);j=s};
   // FS10: gleichfarbige Rechtecke gemeinsam füllen, wie „Schritt 1“ in arena.js: eine Farbe bleibt offen, solange sich das neue Rechteck mit keinem später gesammelten anderer Farbe überlappt
   const G=[];let gn=0,voll=false;/* voll: ein alter Pfad liegt noch da, den setTransform sonst jedes Mal mit umrechnete */const leeren=()=>{for(let i=0;i<gn;i++){const q=G[i],R=q.r;farb(q.f);if(q.n===4)rechteck.call(g,R[0],R[1],R[2],R[3]);else{g.beginPath();for(let t=0;t<q.n;t+=4)g.rect(R[t],R[t+1],R[t+2],R[t+3]);fuelle.call(g);voll=true}}gn=0};
   const sammle=(f,x,y,w,h)=>{let k=-1;for(let i=gn-1;i>=0;i--){const q=G[i];if(q.f===f){k=i;break}const R=q.r;let auf=false;for(let t=0;t<q.n;t+=4)if(x<R[t]+R[t+2]&&R[t]<x+w&&y<R[t+1]+R[t+3]&&R[t+1]<y+h){auf=true;break}if(auf)break}
@@ -75,7 +76,7 @@ class Blatt{
    if(s!==j)stelle(s);switch(o[0]){case 0:if(voll){g.beginPath();voll=false}farb(o[6]);lage(s);rechteck.call(g,o[2],o[3],o[4],o[5]);break;case 1:voll=true;pfad(o[2]);lage(s);if(o[3]==='fill')farb(o[5]),o[4]?g.fill(o[4]):fuelle.call(g);else g.stroke();break;default:farb(o[4]??jf);lage(s);g[o[2]](...o[3])}}}finally{g.restore()}}
 }
 Object.defineProperty(Blatt.prototype,'fillStyle',{get(){return this.f},set(v){this.f=v}});
-for(let i=1;i<NE;i++)Object.defineProperty(Blatt.prototype,EIG[i],{get(){return this.st[6+i]},set(v){if(this.st[6+i]!==v){const s=this.z();s[6+i]=v;s[ART]=++nummer}}});
+for(let i=1;i<NE;i++)Object.defineProperty(Blatt.prototype,EIG[i],{get(){return this.st[6+i]},set(v){if(this.st[6+i]!==v){const s=this.z();s[6+i]=v;s[ART]=++nummer;if(i>2)s[SELTEN]=nummer}}});
 for(const k of['drawImage','fillText','strokeText','strokeRect','clearRect'])Blatt.prototype[k]=function(...x){this.strich([2,this.st,k,x,this.f])};
 for(const k of['createLinearGradient','createRadialGradient','createConicGradient','createPattern','measureText'])Blatt.prototype[k]=function(...x){return this.echt[k](...x)};
 
@@ -99,7 +100,7 @@ function umriss(b,x,y,w,h){let M1=UMRISS.get(b);if(!M1)UMRISS.set(b,M1=new Map()
 // FS10: Zuerst nur ein grober Kasten je Strich (nie zu klein). Die genauen Vielecke rechnet erst, wessen Kasten den eines anderen berührt, das sind wenige
 const klar=(s,o)=>{if(s[9]<.5||o[0]===1&&o[3]==='stroke'&&s[8]<=1/* Haarlinien liegen auf dem Glied, das sie zeichnen */)return true;const f=o[0]===0?o[6]:o[0]===1&&o[3]==='fill'?o[5]:null;return typeof f==='string'&&f.length===9&&f.charCodeAt(7)<56};/* Deckkraft unter 80 */                  // Durchscheinendes verdeckt nichts
 const umrissig=cl=>{if(cl.um!==undefined)return cl.um;return cl.um=!!cl.p&&cl.p.length>=24&&cl.p.every((v,i)=>i%3!==1||v==='lineTo'||v==='moveTo'||v==='closePath')};
-function striche(T){if(T.st)return T.st;const R=T.st=[];let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9,zuletzt=null,G=null;
+function striche(T){if(T.st)return T.st;const R=T.st=[];let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9,zuletzt=null,G=null,gross=0;T.gross=null;
  for(const o of T.op){const s=o[1],cl=s[CLIP];let form=null,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,p=null,rand=0,bx=0,by=0,bw=0,bh=0,kasten=false;
   if(o[0]===0&&G&&s[LAGE]===G[1][LAGE]&&o[2]>=G[2]&&o[3]>=G[3]&&o[2]+o[4]<=G[2]+G[4]&&o[3]+o[5]<=G[3]+G[5])continue;/* liegt ganz auf einem größeren Rechteck (Augen, Nase, Falten): ändert den Umriss nicht */
   if(cl&&umrissig(cl)){if(cl===zuletzt)continue;zuletzt=cl;form=p=cl.p}/* Brustpanzer: auf den Rumpf beschnitten, also zählt der Rumpf */
@@ -112,7 +113,7 @@ function striche(T){if(T.st)return T.st;const R=T.st=[];let X0=1e9,Y0=1e9,X1=-1e
   else for(let i=0;i<p.length;i+=3){const k=p[i+1],x=p[i+2],q=p[i];if(k==='lineTo'||k==='moveTo'){const X=q[0]*x[0]+q[2]*x[1]+q[4],Y=q[1]*x[0]+q[3]*x[1]+q[5];if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
    else if(form||k==='closePath')continue;else if(k==='rect')eck(q,x[0],x[1],x[2],x[3]);else if(k==='ellipse'||k==='arc'){const a=x[2],b=k==='arc'?a:x[3];eck(q,x[0]-a,x[1]-b,2*a,2*b)}else for(let j=0;j+1<x.length&&j<6;j+=2)eck(q,x[j],x[j+1],0,0)}
   if(rand){x0-=rand;y0-=rand;x1+=rand;y1+=rand}
-  if(!(x1>x0)||!(y1>y0))continue;if(x0<X0)X0=x0;if(x1>X1)X1=x1;if(y0<Y0)Y0=y0;if(y1>Y1)Y1=y1;if(o[0]===0&&!cl&&(!G||o[4]*o[5]>G[4]*G[5]||s[LAGE]!==G[1][LAGE]))G=o;R.push({x0,y0,x1,y1,o,form,Q:null})}
+  if(!(x1>x0)||!(y1>y0))continue;if(x0<X0)X0=x0;if(x1>X1)X1=x1;if(y0<Y0)Y0=y0;if(y1>Y1)Y1=y1;if(o[0]===0&&!cl&&(!G||o[4]*o[5]>G[4]*G[5]||s[LAGE]!==G[1][LAGE]))G=o;const S={x0,y0,x1,y1,o,form,Q:null},fl=(x1-x0)*(y1-y0);if(fl>gross){gross=fl;T.gross=S}R.push(S)}
  T.box=[X0,Y0,X1,Y1];return R}
 // Die Vielecke eines Strichs. roh: die Hülle steht noch aus (1 = nur ab fünf Ecken, 2 = immer)
 function vielecke(S){if(S.Q)return S.Q;const R=S.Q=[],zu=(P,roh=0)=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<P.length;i+=2){const x=P[i],y=P[i+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1>x0&&y1>y0)R.push({x0,y0,x1,y1,P,roh})},
@@ -129,9 +130,10 @@ const getrennt=(P,Q)=>{for(let i=0,n=P.length;i<n;i+=2){const j=(i+2)%n,nx=P[j+1
 const form0=q=>{if(q.roh){q.P=huelle(q.P,q.roh===2);q.roh=0}return q.P};
 const fern=(a,b)=>a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1],nah=(p,q)=>p.x1>q.x0&&p.x0<q.x1&&p.y1>q.y0&&p.y0<q.y1;
 const LA=[],LB=[];
-function beruehrt(S,T){const A=striche(S),B=striche(T),a=S.box,b=T.box;if(!A.length||!B.length||fern(a,b))return false;const x0=Math.max(a[0],b[0]),y0=Math.max(a[1],b[1]),x1=Math.min(a[2],b[2]),y1=Math.min(a[3],b[3]);let n=0,m=0;
+const trifftSich=(s,t)=>{if(!nah(s,t))return false;for(const p of vielecke(s))if(nah(p,t))for(const q of vielecke(t))if(nah(p,q)&&!getrennt(form0(p),form0(q))&&!getrennt(q.P,p.P))return true;return false};
+function beruehrt(S,T){const A=striche(S),B=striche(T),a=S.box,b=T.box;if(!A.length||!B.length||fern(a,b))return false;if(trifftSich(S.gross,T.gross))return true;/* FS19: meist berühren sich schon die beiden größten Striche */const x0=Math.max(a[0],b[0]),y0=Math.max(a[1],b[1]),x1=Math.min(a[2],b[2]),y1=Math.min(a[3],b[3]);let n=0,m=0;
  for(const s of A)if(s.x1>x0&&s.x0<x1&&s.y1>y0&&s.y0<y1)LA[n++]=s;if(!n)return false;for(const t of B)if(t.x1>x0&&t.x0<x1&&t.y1>y0&&t.y0<y1)LB[m++]=t;
- for(let i=0;i<n;i++)for(let j=0,s=LA[i];j<m;j++){const t=LB[j];if(nah(s,t))for(const p of vielecke(s))if(nah(p,t))for(const q of vielecke(t))if(nah(p,q)&&!getrennt(form0(p),form0(q))&&!getrennt(q.P,p.P))return true}return false}
+ for(let i=0;i<n;i++)for(let j=0,s=LA[i];j<m;j++)if(trifftSich(s,LB[j]))return true;return false}
 // Kasten der ganzen Figur ohne Schatten
 function ganz(F){if(F.box)return F.box;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const T of teileVon(F)){if(T.n==='boden')continue;striche(T);const b=T.box;if(b[0]<x0)x0=b[0];if(b[1]<y0)y0=b[1];if(b[2]>x1)x1=b[2];if(b[3]>y1)y1=b[3]}return F.box=[x0,y0,x1,y1]}
 
@@ -202,8 +204,8 @@ function folge(L){const Z=N.eb.zahl;for(const F of L)if(!F.ding){F.gedreht=RUECK
  const ord=L.map((F,i)=>i).sort((a,b)=>L[a].y-L[b].y||a-b);for(const i of ord)for(const T of R[i])if(T.n!=='boden'){T.unter=[];T.da=false;alle.push(T)}
  for(const r of R)for(let i=0;i<r.length;i++)if(r[i].n!=='boden')for(let j=i+1;j<r.length;j++)if(!(r[i].n==='foreF'&&r[j].n==='kopf'&&r[i].F.a.fsHand==='l'&&!beruehrt(r[i],r[j]))/* FS20: schlägt die hintere Hand und liegt sie nicht am eigenen Kopf, darf die Klinge des Gegners dazwischen liegen: über dem Kopf, unter der Schlaghand */)r[j].unter.push(r[i],1000,null,0);
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],ia=info(A),ib=info(B),fl=ia&&ib&&(ia.liegt!==ib.liegt||ia.liegt&&!!N.liegen/* FS13 */);if(!A.ding&&!B.ding&&fern(ganz(A),ganz(B)))continue;/* FS10 */const na=nummerVon(A.a),nb=nummerVon(B.a),v=na<nb?1:-1,pk=(v>0?na*65536+nb:nb*65536+na)*256;if(fl&&ia.liegt&&ib.liegt){/* FS13: wer lag bisher vorn? */let s=0;for(let k=0;k<256;k++)s+=GEMERKT.get(pk+k)||0;if(s)N.liegen.zugleich(A.a,B.a,Math.sign(s)*v)}for(const S of R[i])for(const T of R[j]){if(S.n==='boden'||T.n==='boden')continue;
-   const ding=A.ding||B.ding;if(!ding&&!beruehrt(S,T))continue;let w=wunsch(A,S.n,B,T.n);
-   if(!ding){const k=v>0?pk+TNR[S.n]*16+TNR[T.n]:pk+TNR[T.n]*16+TNR[S.n],g=A.gedreht||B.gedreht?undefined/* wer sich vom Betrachter weg- oder zu ihm hindreht, wird ganz neu gemalt und neu einsortiert */:GEMERKT.get(k);const gg=ia.gegen===B.a.id||ib.gegen===A.a.id;let gw=g!==undefined||fl?10:gg?1:5;const sa=ia.stoss&&ia.gegen===B.a.id,sb=ib.stoss&&ib.gegen===A.a.id;if(sa&&ia.schlag===S.n&&w>0||sb&&ib.schlag===T.n&&w<0)gw=Math.max(gw,8);if(g!==undefined&&!fl/* wer hinfällt, kommt sofort nach unten und bleibt dort, bis er sich gelöst hat */&&g*v!==w){
+   const ding=A.ding||B.ding;if(!ding){const a=S.box,b=T.box;if(a&&b&&(a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1])/* FS19: drei von vier Paaren sind schon hier erledigt */||!beruehrt(S,T))continue}let w=wunsch(A,S.n,B,T.n);
+   if(!ding){const k=v>0?pk+TNR[S.n]*16+TNR[T.n]:pk+TNR[T.n]*16+TNR[S.n],g=A.gedreht||B.gedreht?undefined/* wer sich vom Betrachter weg- oder zu ihm hindreht, wird ganz neu gemalt und neu einsortiert */:GEMERKT.get(k);const gg=ia.gegen===B.a.id||ib.gegen===A.a.id;let gw=g!==undefined||fl?10:gg?1:5;const sa=ia.stoss&&ia.gegen===B.a.id,sb=ib.stoss&&ib.gegen===A.a.id;if(sa&&ia.schlag===S.n&&w>0||sb&&ib.schlag===T.n&&w<0)gw=Math.max(gw,8);if(g!==undefined&&(!fl/* wer hinfällt, kommt sofort nach unten und bleibt dort, bis er sich gelöst hat */||ia.liegt&&ib.liegt/* FS19: fallen beide im selben Augenblick, bleibt jede Überdeckung, wie sie war */)&&g*v!==w){
      // Zweite Ausnahme: im Augenblick des Stoßes kommt die schlagende Hand vor die Stelle, die sie trifft. Trifft sie den Kopf, ordnet sich der ganze Kopf neu (er fliegt ohnehin zur Seite)
      if(sa&&(ia.schlag===S.n&&w>0||(ia.oben||ia.arm)&&KOPF[T.n])||sb&&(ib.schlag===T.n&&w<0||(ib.oben||ib.arm)&&KOPF[S.n])){gw=8;if(Z)Z.stoss++}else{if(Z)Z.wartet++;w=g*v}}
     // FS20: schlägt der hintere Arm (Linkshänder), liegt er hinter dem eigenen Körper. Mit der ruhenden Hand des Gegners streitet er sich dann nicht: sonst zöge er den eigenen Kopf mit über dessen Klinge
@@ -230,7 +232,7 @@ function folge(L){const Z=N.eb.zahl;for(const F of L)if(!F.ding){F.gedreht=RUECK
  return aus}
 
 // ══════ Anschlüsse für arena.js ══════
-// FS10: Ohne ?fs=1 sind nur die Fäuste eingeschaltet (FSNUR aus kampffenster.js). Teil für Teil gemalt wird dann nur, wer mit bloßen Händen kämpft, und wer dicht bei ihm steht; alle anderen Figuren malt arena.js wie bisher
+// FS10, FS19: Mit ?fs19=0 sind nur die Fäuste eingeschaltet (FSNUR aus kampffenster.js), sonst gilt alles hier für jeden. Teil für Teil gemalt wird dann nur, wer mit bloßen Händen kämpft, und wer dicht bei ihm steht; alle anderen Figuren malt arena.js wie bisher
 const NUR=window.FSNUR||null,fuer=a=>!NUR||!!(a.g&&a.g.body)&&(M.weapon(a).id===NUR||!!(N.jubel&&N.jubel.laeuft(a))/* JB1, JB6 */);
 const LEER=[],holen=()=>LEER.pop()||new Blatt(),zurueck=B=>{B.leer();LEER.push(B)};
 // Eine Figur allein (auch in die Zwischenbilder von arena.js)

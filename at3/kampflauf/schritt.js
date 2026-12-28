@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS17 (NATUERLICH_FAHRPLAN.md): Kampfschritt nah am Gegner: Belauern in kleinen Gleitschritten, echter Seitschritt, Kreisen, rückwärts mit tastendem Fuß, Antäuschen, je Waffe eine eigene Haltung. Nur Bild, nur mit ?fs=1, aus mit ?fs17=0.
+// WAS DIE DATEI TUT: FS17 (NATUERLICH_FAHRPLAN.md): Kampfschritt nah am Gegner: Belauern in kleinen Gleitschritten, echter Seitschritt, Kreisen, rückwärts mit tastendem Fuß, Antäuschen, je Waffe eine eigene Haltung. Nur Bild, seit FS19 eingeschaltet, aus mit ?fs17=0.
 // Weiter weg geht er wie in gehen.js (FS16), ab NAH übernimmt der Bewegungskern (natur/kern.js) mit diesen Schritten. Arme und Rumpf kommen aus der laufenden Bewegung dort (Fäuste FS5, Gladius und Langschwert FS20, Äxte FS23, Speer und Dreizack FS25, Zweihandschwert FS22, Keule, Streitkolben und Hammer FS24), für alle anderen Waffen aus HALTUNG.
 // · Füße (plan): kein Takt nach der Uhr, sondern echte Schritte. Ein stehender Fuß bleibt auf seinem Fleck im Feld. Hängt er weit genug zurück, hebt er sich knapp vom Boden und setzt dort auf, wo der Mann gleich steht. Immer nur einer, der in Laufrichtung zuerst,
 //   der andere zieht nach. Darum kreuzen sich die Beine nie, und zur Seite geht es wirklich zur Seite. Rückwärts sucht der Ballen erst den Boden (tastet), dann kommt die Ferse herunter und zuletzt das Gewicht.
@@ -49,7 +49,7 @@ function lage(V,B,c,z,P,D){var alt=V.gut&&V.tr||null,t=B.t,dt=V.gut?t-V.t:0,a=z.
  // Rumpf und Grundhaltung: nur sie; ein Schlag bekommt die Schritte nur, wenn er dabei wirklich geht (sonst stehen die Füße wie in seiner Datei)
  if(P&&P.r&&P.f&&v>(alt&&alt.r?S.AB[1]:S.AB[0])&&((D.rang||0)<=0||B.geht)&&!D.beine&&!P.beine/* FS15 */){var m=c.sy,H=function(q){return[q[0]*c.fx*c.sx,q[0]*c.fy*c.sy]},O={t:t,dt:dt,X:c.X,Y:c.Y,m:m,r:H(P.r),l:H(P.f),vor:[Math.cos(B.ang),Math.sin(B.ang)],s:s,vx:0,vy:0,wo:null};
   if(dt>0&&dt<.25){O.vx=(c.X-c.VX)/dt;O.vy=(c.Y-c.VY)/dt;var w=Math.hypot(O.vx,O.vy),x=140*m;if(w>x){O.vx*=x/w;O.vy*=x/w}}
-  if(!(alt&&alt.r)){var wo=function(sd,i,h){var F=V.gut&&V.fuss[sd];if(F&&V.facing===B.facing)return[F.x,F.y];if(V.gut&&V.da&1<<i&&V.facing===B.facing)return[c.VX+V.p[i]*c.sx,c.VY+V.p[i+1]*c.sy];return[c.X+h[0],c.Y+h[1]]};O.wo={r:wo('r',7,O.r),l:wo('l',10,O.l)}}
+  if(!(alt&&alt.r)){var wo=function(sd,i,h){var F=V.gut&&V.fuss[sd];if(F&&!(F.seit>=0)/* FS19: mitten im Schritt steht dort noch, wo er abgehoben hat; dann gilt der gemalte Fuß */&&V.facing===B.facing)return[F.x,F.y];if(V.gut&&V.da&1<<i&&V.facing===B.facing)return[c.VX+V.p[i]*c.sx,c.VY+V.p[i+1]*c.sy];return[c.X+h[0],c.Y+h[1]]};O.wo={r:wo('r',7,O.r),l:wo('l',10,O.l)}}
   T=plan(alt,O)}
  if(!T)T={r:null,l:null,u:0,hin:0,quer:0};
  var soll=T.r?(T.r.seit>=0?-1:T.l.seit>=0?1:.25*T.hin):0,g=1-Math.exp(-13*dt);T.g0=alt?alt.g0+(soll-alt.g0)*g:0;T.g=alt?alt.g+(T.g0-alt.g)*g:0;

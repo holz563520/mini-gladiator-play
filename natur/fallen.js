@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS12 (NATUERLICH_FAHRPLAN.md): Alle Arten zu fallen (M.natur.fallen). Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs12=0. Baut auf schwerkraft.js (FS11) auf, das den gewöhnlichen Sturz nach hinten behält.
+// WAS DIE DATEI TUT: FS12 (NATUERLICH_FAHRPLAN.md): Alle Arten zu fallen (M.natur.fallen). Nur Bild, nur im Kampffenster von AT3, seit FS19 eingeschaltet, aus mit ?fs12=0. Baut auf schwerkraft.js (FS11) auf, das den gewöhnlichen Sturz nach hinten behält.
 // Arten nach vorn: brett (steif aufs Gesicht), haende (Knie, Hände, Brust), schild (fängt sich mit dem Schild), schulter (rollt über Brust und Schulter ab), knie (auf ein Knie, dann um), beine (Beine weggezogen), seite (auf die Hüfte), schlaff
 // Arten nach hinten: knie, beine, gehoben (von den Füßen geschlagen), seite, schlaff · dazu beide Richtungen aus dem Knien (kniend)
 // So geht es: Je Sturz entsteht beim ersten Bild eine Bahn (rechne): wenige Haltungen mit Zeiten aus der Schwerkraft (freier Fall der Hüfte, Kippen als umgekehrtes Pendel). Vor jedem Aufprall wird es schneller (Steigung), danach federt es kurz.

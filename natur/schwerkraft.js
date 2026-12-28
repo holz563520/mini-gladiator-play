@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS11 (NATUERLICH_FAHRPLAN.md): Schwerkraft beim Hinfallen (M.natur.schwerkraft). Muster: Sturz nach hinten. Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs11=0.
+// WAS DIE DATEI TUT: FS11 (NATUERLICH_FAHRPLAN.md): Schwerkraft beim Hinfallen (M.natur.schwerkraft). Muster: Sturz nach hinten. Nur Bild, nur im Kampffenster von AT3, seit FS19 eingeschaltet, aus mit ?fs11=0.
 // So geht es: Der Körper ist eine Kette aus Kopf, Brust, Hüfte, zwei Knien, zwei Füßen und zwei Händen, jedes Stück mit eigenem Gewicht, die Knochen mit fester Länge, die Knie beugen nur nach vorn.
 // Beginnt ein Sturz, wird die Bahn einmal vorausgerechnet (rechne, 216 kleine Schritte, höchstens dreimal, bis er am richtigen Ort landet) und danach nur noch abgespielt. Er beginnt genau in der Haltung, in der er zuletzt gemalt wurde.
 //  · Der Stoß kippt ihn vom Schlag weg, die Füße stehen, bis das Gewicht hinter ihnen ist. Dann trägt nichts mehr: Er fällt immer schneller, die Hüfte schlägt auf, Rücken, Schultern und Kopf folgen,
@@ -102,8 +102,8 @@ function bei(B,p){const f=kl(p,0,1)*(B.n-1),i=Math.min(B.n-2,f|0),u=f-i,a=i*KAN,
 const BILD=new WeakMap(),HIEB=new WeakMap(),FALL=new WeakMap();
 const STAND={t:0,h:[0,-29],l:1,k:[2,-65],r:[14,0],f:[-13,0],m:[16,-42],o:[-9,-42],w:-.6};
 // Lage der Zeichnung im Feld, ohne Kamera: Figurenmaß mit den Füßen bei 0, Blick nach rechts
-function merke(a,P){const c=P.ctx,B=c.istEbenen&&c.basis;if(!B)return;const m=c.getTransform(),sy=(a.g.height||180)/180*1.14,sx=sy*kl(.85+(a.g.weight||80)/420,.98,1.18)*(a.g.statureWide||1)*P.facing,A=P.anchors||{};
- let R=BILD.get(a);if(!R)BILD.set(a,R={});const e=1/(B[0]*sx),f=1/(B[3]*sy),q=(x,y)=>[(m.a*x+m.c*y+m.e-B[4])*e-a.x/sx,(m.b*x+m.d*y+m.f-B[5])*f-a.y/sy],l=P.chest.x,o=q(0,-HUEFTE),u=q(0,-HUEFTE-RUECKEN);
+function merke(a,P){const c=P.ctx,B=c.istEbenen&&c.basis;if(!B)return;const[m0,m1,m2,m3,m4,m5]=c.st/* FS19: Lage gleich aus dem Aufzeichner, ohne DOMMatrix */,sy=(a.g.height||180)/180*1.14,sx=sy*kl(.85+(a.g.weight||80)/420,.98,1.18)*(a.g.statureWide||1)*P.facing,A=P.anchors||{};
+ let R=BILD.get(a);if(!R)BILD.set(a,R={});const e=1/(B[0]*sx),f=1/(B[3]*sy),q=(x,y)=>[(m0*x+m2*y+m4-B[4])*e-a.x/sx,(m1*x+m3*y+m5-B[5])*f-a.y/sy],l=P.chest.x,o=q(0,-HUEFTE),u=q(0,-HUEFTE-RUECKEN);
  R.zeit=P.time;R.blick=P.facing;R.t=Math.atan2(u[0]-o[0],o[1]-u[1]);R.h=o;R.l=kl(l,-9,9);R.k=q(P.head.x-R.l,P.head.y);R.r=A.rf?q(A.rf.x,A.rf.y):null;R.f=A.lf?q(A.lf.x,A.lf.y):null;R.m=q(P.mainHand.x-R.l,P.mainHand.y);R.o=q(P.offHand.x-R.l,P.offHand.y);
  const H=a._handLocal,T=a._tipLocal;R.w=H&&T?Math.atan2(T.y-H.y,T.x-H.x)+R.t:-.6}
 {const R=M.combatResponses,i0=R&&R.impact;if(i0)R.impact=function(a,b,dmg,fern,w,teil){const r=i0.apply(this,arguments);try{if(b&&typeof b==='object')HIEB.set(b,{t:M.s.battle?.time||0,schaden:dmg||0,teil:teil||'chest'})}catch(e){}return r}}

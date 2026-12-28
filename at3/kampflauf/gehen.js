@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS16 (NATUERLICH_FAHRPLAN.md): natürliches Gehen im Arena-Kampf, als Teil des Laufs (../kampflauf.js). Nur Bild, nur mit ?fs=1, aus mit ?fs16=0.
+// WAS DIE DATEI TUT: FS16 (NATUERLICH_FAHRPLAN.md): natürliches Gehen im Arena-Kampf, als Teil des Laufs (../kampflauf.js). Nur Bild, seit FS19 eingeschaltet, aus mit ?fs16=0.
 // Der Lauf fängt sonst erst ab Tempo 45 an, darunter malte der alte Zeichner. Mit dieser Datei geht es vom ersten Schritt an in einer einzigen Rechnung weiter: Stehen → Gehen → Laufen → Rennen.
 // · anteil(a, v) → 0 (Lauf, genau wie ohne diese Datei) bis 1 (Gehen). Steht als L.geh in der Lage und geht als letzte, freiwillige Angabe an schritt() und haltung(). Seitwärts und rückwärts bleiben beim heutigen Bild (FS17).
 // · schritt(v): Doppelschritt und Bodenzeit. Beim Gehen ist immer ein Fuß am Boden (über 50 %), beim Wechsel stehen beide.

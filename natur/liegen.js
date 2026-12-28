@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: FS13 (NATUERLICH_FAHRPLAN.md): Richtig liegen (M.natur.liegen). Nur Bild, nur im Kampffenster mit ?fs=1, aus mit ?fs13=0. Baut auf schwerkraft.js (FS11) auf.
+// WAS DIE DATEI TUT: FS13 (NATUERLICH_FAHRPLAN.md): Richtig liegen (M.natur.liegen). Nur Bild, nur im Kampffenster von AT3, seit FS19 eingeschaltet, aus mit ?fs13=0. Baut auf schwerkraft.js (FS11) auf.
 // Zwölf Haltungen (HALTUNG), sechs auf dem Rücken, sechs auf dem Bauch oder der Seite. Jedes Bein liegt am Boden oder steht mit der Sohle darauf, Knie beugen nur nach vorn, unter dem Körper liegt ein Schatten auf dem Sand.
 // So geht es: Beginnt ein Sturz, wird aus Sturzart (FS12), Verletzung und eigenem Darstellungszufall eine Haltung gewählt. Im letzten Teil des Sturzes geht jedes Glied von seiner Bahn in sie über, darum gibt es keinen Sprung.
 //  · Lebende atmen, halten sich die schlimmste Wunde, krümmen sich immer wieder und ziehen sich manchmal ein Stück vom Fleck (nur im Bild, höchstens KRIECH Punkte). Am Kopf Getroffene sind bewusstlos und atmen nur.
@@ -86,7 +86,7 @@ function paket(a,R,V,g,H,extra){const Y=H?Object.create(H):{T:V.X,S:false,C:fals
   if(extra&&extra.leg)extra.leg(side,hip,foot,k,w);(R.bild||(R.bild={}))[side]={f:[foot.x,foot.y],k:[k.x,k.y],w};return w};
  Y.hands=(m,o,wa,sh)=>{const hin=(p,z)=>({x:zw(p.x,z[0],hw),y:zw(p.y,z[1],hw)}),A=H?H.hands(hin(m,V.m),hin(o,V.o),wa,sh)||{m,o,a:wa}:{m,o,a:wa},aus={m:null,o:null,a:extra&&extra.w!=null?A.a+Math.atan2(Math.sin(extra.w-A.a),Math.cos(extra.w-A.a))*g:A.a};
   for(const[n,s,z,h]of[['m','r',V.m,A.m],['o','l',V.o,A.o]]){let x=zw(h.x,z[0],g),y=zw(h.y,z[1],g);const r=sh[s],dx=x-r.x,dy=y-r.y,d=Math.hypot(dx,dy);if(d>ARM){x=r.x+dx/d*ARM;y=r.y+dy/d*ARM}aus[n]={x,y}}
-  const B=R.bild||(R.bild={});B.m=[aus.m.x,aus.m.y];B.o=[aus.o.x,aus.o.y];B.t=Y.neigt;B.vor=Y.vor;B.k=[Y.hx,Y.hy];if(extra&&extra.hands)extra.hands(aus);return aus};
+  const B=R.bild||(R.bild={});B.m=[aus.m.x,aus.m.y];B.o=[aus.o.x,aus.o.y];B.a=aus.a/* FS19 */;B.t=Y.neigt;B.vor=Y.vor;B.k=[Y.hx,Y.hy];if(extra&&extra.hands)extra.hands(aus);return aus};
  {const l0=Y.lift,x0=Y.tx;Y.lift=x=>{const v=l0(x);(R.bild||(R.bild={})).ty=v;return v};Y.tx=x=>{const v=x0(x);(R.bild||(R.bild={})).tx=v;return v}}
  R.g=g;R.zeit=R.time;R.flach=V.flach;return Y}
 
@@ -104,6 +104,8 @@ const fremd=a=>a.fallFxOff||a.rex||a.hahn||a.lion||a.draggedBy||a.grabbedBy||a.s
 const ruht=a=>{if(a.finishReaction!==undefined&&!(M.rearFollowPose&&M.rearFollowPose(a.finishReaction).fall>=.999))return false;const D=M.deathFx;if(!D||!D.on||!D.rec)return true;const r=D.rec.get(a.id);return!r||r.wasDown||!r.ph||!r.ph.stand&&!r.ph.kneel&&(r.ph.lying||D.fall(a)>=.92)};
 F0.pose=function(a,time){const H=rufe.call(this,a,time);if(aus.fehler||!F0.active||!a||!a.g||!a.g.body)return H;
  try{const st=F0.state(a);let R=VON.get(a);
+  /* FS19: Mit nur einem Bein ist er nie aufgestanden. Trifft es ihn im Kriechen oder Hochkommen, sackt er aus dieser Lage zusammen (den Übergang macht aufstehen.js), statt noch einmal aus dem Stand zu fallen */
+  if(a.down||a.g.dead){if(R&&R.bild&&!R.sack&&(R.kriecht||R.kr)&&time-R.zeit<.1&&time>=R.zeit&&!fremd(a)){R.sack=true;R.kriecht=false;R.kr=null;R.ein=1;R.lagSeit=null}if(R&&R.sack&&!fremd(a)){R.p=null;return paket(a,R,stellung(R.P,lebt(a,R,time,true)),1,null)}}
   if(a.state==='crawl'&&!a.g.dead&&!a.down&&!st){if(fremd(a)||!lahmBein(a.g.body))return H;if(!R||!R.kriecht){const vor=R&&time-R.zeit<.3;R=neu(a,time,'');R.kriecht=true;R.ausLage=!!vor}const V=kriecher(a,R,time);if(!R.k)return H;const Y=paket(a,R,V,sanft(R.k),null,{w:-V.t-.12});Y.hold=true;return Y}
   if(st&&st.kind==='fall'){if(fremd(a))return H;const alt=R&&!R.kriecht&&R.p!=null&&st.p>=R.p-.05&&time-R.time<.5&&time>=R.time;if(!alt)R=neu(a,time,(N.fallen&&N.fallen.von(a)||{}).art||(st.limp?'schlaff':''));R.p=st.p;const o=lebt(a,R,time,false),V=stellung(R.P,o),g=sanft((st.p-AB)/(1-AB));R.ganz=true;return H?paket(a,R,V,g,H):H}
   if(st&&st.kind==='rise'){// beginnt genau so, wie er zuletzt gemalt wurde

@@ -12,8 +12,8 @@
 // · anschluss(M): hängt den Lauf an KS.motion, KS.evade und KS.pose (koennen-stufen.js), für Einhandwaffe mit Schild. Alles andere zeichnet der heutige Zeichner.
 //   Andere Waffen bringt der Teil „waffen“ (RN5) mit: gilt(a, w, schild) → ja oder nein, arme(a, w, H, schild) → {m, o:{x, y} von der Brust aus, an, dick} (dick = halbe Breite der Waffe am Kopf vorbei), sturm(w) → ob die Armhaltung aus kampfansturm.js passt.
 //   Bogen, Armbrust und Wurfwaffen (w.ammo) bringt der Teil „schuetzen“ (RN9) mit, gleich gebaut; dazu AT3LAUF.schuetzen {frei, bald, form}. Im Zustand retreat rennen sonst nur Leute, die wirklich rückwärts laufen (RN10, ansturm.js: rueckwaerts, sturmform).
-// · Gehen (FS16, kampflauf/gehen.js, nur mit ?fs=1): letzte, freiwillige Angabe geh an schritt() und haltung(), 0 = Lauf wie bisher, 1 = Gehen; in der Lage L.geh. Fehlt die Datei, ist alles wie ohne sie.
-// · Gangarten (FS18, kampflauf/gang.js, nur mit ?fs=1): K.manier, dazu die letzte, freiwillige Angabe mal an schritt() und haltung() = Schrittlänge des Manns beim Gehen (1 = wie immer); in der Lage L.mal.
+// · Gehen (FS16, kampflauf/gehen.js, seit FS19 an): letzte, freiwillige Angabe geh an schritt() und haltung(), 0 = Lauf wie bisher, 1 = Gehen; in der Lage L.geh. Fehlt die Datei, ist alles wie ohne sie.
+// · Gangarten (FS18, kampflauf/gang.js, seit FS19 an): K.manier, dazu die letzte, freiwillige Angabe mal an schritt() und haltung() = Schrittlänge des Manns beim Gehen (1 = wie immer); in der Lage L.mal.
 // · gangart(a), stil(a), sturmlauf(a), richt(a): Gangart, Körperhaltung des heutigen Zeichners, Ansturm und Laufrichtung eines Manns. In der Arena kommen sie aus gangarten.js (1.0). In Raubzug, Nachtarbeit,
 //   Bosskampf mit Tieren und beim Wiederansehen von „nur Ergebnis“ schweigt gangarten.js im Rechenschritt (kampfmitschrift.js, kern); dort liest gang(a) alles beim Zeichnen aus der Bewegung ab. Die Rechnung merkt davon nichts. Notausschalter ?rn12=0.
 // · einsetzen(text): setzt die stellen der Teile in den Text von arena.js; fehlt eine Stelle, ist nur dieser Teil aus.

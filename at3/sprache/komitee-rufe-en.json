@@ -1,0 +1,75 @@
+{
+ "_info": "KO5 (KOMITEE_FAHRPLAN.md): 60 Zwischenrufe des Komitees, zwölf je Figur, je höchstens 60 Zeichen. a = passende Tafel (any = jede, bars = balken, line = verlauf, pairs = vergleich, map = karte). tot = Witz über Tote, schweigt an einem Tag, an dem ein eigener Mann stirbt. Ausgewählt von komitee/rufe.js. Alle Kulte und Personen sind erfunden.",
+ "rufe": {
+  "voss": [
+   {"a": "any", "s": "I know who wrote that number. He knows I know."},
+   {"a": "any", "s": "Put nothing in writing. I already have a copy."},
+   {"a": "any", "s": "Let us blame the cook. He has already agreed."},
+   {"a": "any", "s": "The last man who asked that is very quiet now.", "tot": 1},
+   {"a": "any", "s": "I have a second opinion. It was overheard."},
+   {"a": "any", "s": "Agreed. Officially, I was never here."},
+   {"a": "any", "s": "Accidents are just plans with good manners.", "tot": 1},
+   {"a": "any", "s": "Everyone here has a price. I keep the list."},
+   {"a": "bars", "s": "The short bar has enemies. I could name one."},
+   {"a": "line", "s": "That dip was me. You are welcome."},
+   {"a": "pairs", "s": "Before and after. I prefer before and alibi."},
+   {"a": "map", "s": "I have a friend in every town. None of them know."}
+  ],
+  "greasepalm": [
+   {"a": "any", "s": "Lovely. Now say it again, but in coins."},
+   {"a": "any", "s": "Is there a fee? I feel there should be a fee."},
+   {"a": "any", "s": "I would sell my mother. Again."},
+   {"a": "any", "s": "The dead pay no rent. It breaks my heart.", "tot": 1},
+   {"a": "any", "s": "Money is not everything. I checked. It is close."},
+   {"a": "any", "s": "I licked the budget. It tastes of copper."},
+   {"a": "any", "s": "A funeral is an expense. A raffle is an income.", "tot": 1},
+   {"a": "any", "s": "My hand was in the till to keep it warm."},
+   {"a": "bars", "s": "Make the bars gold. People trust gold."},
+   {"a": "line", "s": "If it goes up, I did it. If not, the weather."},
+   {"a": "pairs", "s": "I liked the old number. It owed me money."},
+   {"a": "map", "s": "So many roads, so few tolls. It hurts."}
+  ],
+  "synergus": [
+   {"a": "any", "s": "Let us take that offline. Under the floor, ideally."},
+   {"a": "any", "s": "I hear you. I am choosing not to."},
+   {"a": "any", "s": "That was my idea. You just had it first."},
+   {"a": "any", "s": "We do not lose men. We release talent.", "tot": 1},
+   {"a": "any", "s": "There are no problems here. Only survivors.", "tot": 1},
+   {"a": "any", "s": "I have a tablet for that. It is mostly my face."},
+   {"a": "any", "s": "Failure is a team effort. Success was me."},
+   {"a": "any", "s": "My door is always open. The hinge was stolen."},
+   {"a": "bars", "s": "Nobody is at the bottom. Some are pre-top."},
+   {"a": "line", "s": "It is not falling. It is landing."},
+   {"a": "pairs", "s": "Same number, new attitude."},
+   {"a": "map", "s": "I see synergy there. And a swamp. Mostly swamp."}
+  ],
+  "keeneye": [
+   {"a": "any", "s": "I saw that first. Ask anyone I have paid."},
+   {"a": "any", "s": "He has champion’s knees. Shame about the rest."},
+   {"a": "any", "s": "I discovered him. He was behind a door."},
+   {"a": "any", "s": "Great reach, that one. We found the arm later."},
+   {"a": "any", "s": "I measure a man once. Then I measure the box.", "tot": 1},
+   {"a": "any", "s": "My good eye says yes. The other one is honest."},
+   {"a": "any", "s": "Potential is what we call it before the fight."},
+   {"a": "any", "s": "I can smell talent. Or it is the stables."},
+   {"a": "bars", "s": "I have seen taller bars on shorter men."},
+   {"a": "line", "s": "I called that rise. Quietly, and afterwards."},
+   {"a": "pairs", "s": "Before, he had two ears. Look at him now."},
+   {"a": "map", "s": "Fine lads in that town. Fewer since my visit."}
+  ],
+  "bliss": [
+   {"a": "any", "s": "The Sand forgives. The bowl remembers."},
+   {"a": "any", "s": "I prayed on it. The answer was a donation."},
+   {"a": "any", "s": "Smile. It confuses the pain."},
+   {"a": "any", "s": "He is not dead. He is in very deep sand.", "tot": 1},
+   {"a": "any", "s": "My halo is real. The wire is for my neck."},
+   {"a": "any", "s": "Doubt is a sin. Sins are three coins."},
+   {"a": "any", "s": "We buried him twice, to be thorough.", "tot": 1},
+   {"a": "any", "s": "I had a vision. It was this, but shorter."},
+   {"a": "bars", "s": "That bar lacks faith. And possibly lunch."},
+   {"a": "line", "s": "All lines return to the Sand. This one early."},
+   {"a": "pairs", "s": "That is a miracle. I will send the bill."},
+   {"a": "map", "s": "Wherever the road ends, we sell candles."}
+  ]
+ }
+}
