@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='40aedc29', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='938a17c5', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -442,7 +442,7 @@ function hzMeld(){var Z=GLAD&&GLAD.hz;if(KARTE&&KARTE.meute)KARTE.meute(HZ_AUS||
 function hundKarte(h){var e=$('karte'),tip='hund:'+h.hund.id;window.AT3SPIEL.angetippt=tip;var zw=h.zw||null;      // N10c2b2a: aus dem Zwinger mit Hatzen und Bissen
  DWI_O.laden().then(function(){var Z=window.AT3HATZZUG;if(!Z||window.AT3SPIEL.angetippt!==tip)return;e.innerHTML=Z.hundKarte(h,null,zw,esc);window.AT3SPIEL.hund={id:h.hund.id,werte:null};
   return anschluss().then(function(KA){return KA.erzeuge(Z.erzeugeWunsch(h.hund),'',V)}).then(function(T){if(window.AT3SPIEL.angetippt!==tip)return;var k=T&&T.blau&&T.blau[0]&&T.blau[0].kaempfer;
-   e.innerHTML=Z.hundKarte(h,k,zw,esc);window.AT3SPIEL.hund={id:h.hund.id,werte:k&&k.g?k.g.stats:null};sprich(h.zu===3?Z.tx('hz.k.daheim'):Z.tx('hz.k.hin',{name:h.ziel,ort:h.ort}))})})
+   e.innerHTML=Z.hundKarte(h,k,zw,esc);if(zw&&window.L4HUNDERENNEN)window.L4HUNDERENNEN.knopf(e,null,'h:'+h.hund.id);window.AT3SPIEL.hund={id:h.hund.id,werte:k&&k.g?k.g.stats:null};sprich(h.zu===3?Z.tx('hz.k.daheim'):Z.tx('hz.k.hin',{name:h.ziel,ort:h.ort}))})})
  .catch(function(x){console.warn('Hund:',x)})}
 // N10c2b2a: Zwinger am Ludus (The Kennels, Bild kennels, Platz aus gladiatoren.js zgPlatz). Antippen: Hunde des Zwingers (Spielstand, sonst Startmeute aus dem Seed
 // wie dealwithit.js zwinger), wer mit der Meute unterwegs ist, Antippen eines Hunds zeigt die Hundekarte. Bild lädt erst, wenn der Zwinger steht. Notausschalter ?n10c2b2=0
@@ -460,7 +460,7 @@ function zwingerKarte(){var e=$('karte');window.AT3SPIEL.angetippt='kennels';
   Array.prototype.forEach.call(e.querySelectorAll('[data-zw]'),function(b){b.onclick=function(){var d=L[+b.getAttribute('data-zw')];if(!d)return;
    var t=(GLAD&&GLAD.hz?GLAD.hz.zug:[]).filter(function(x){return x.hunde.some(function(y){return y[0]===d.id})})[0];
    hundKarte({hund:{id:d.id,name:d.name,stufe:d.stufe|0,seed:d.seed>>>0},zu:t?t.zu:3,ziel:t?t.ziel.name:'',ort:t?t.ort:'',zw:[d.id,d.name,d.seed,d.stufe,d.hatz|0,d.biss|0]})}});
-  sprich(Z.tx('zw.titel'));fangKnopf();wfKnopf();thKnopf();bmKnopf();futterZeile()},function(err){console.warn('Kennels:',err)})}
+  sprich(Z.tx('zw.titel'));if(window.L4HUNDERENNEN)window.L4HUNDERENNEN.knopf(e,$('zwZu'));fangKnopf();wfKnopf();thKnopf();bmKnopf();futterZeile()},function(err){console.warn('Kennels:',err)})}
 // B9: Futter der Tiere (tierfutter.js, Meldung des Einkaufs WAREN.ek.tf) als Zeile in der Zwingerkarte. Notausschalter ?b9=0
 function futterZeile(){var tf=WAREN&&WAREN.ek&&WAREN.ek.tf;if(!tf||/[?&]b9=0/.test(location.search))return;skript('tierfutter.js','AT3TIERFUTTER').then(function(){var zu=$('zwZu'),s=window.AT3TIERFUTTER.zeile(tf);if(window.AT3SPIEL.angetippt!=='kennels'||!zu||!s||$('zwFutter'))return;
  var p=document.createElement('span');p.className='leise';p.id='zwFutter';p.textContent=s;zu.parentNode.insertBefore(p,zu);zu.parentNode.insertBefore(document.createElement('br'),zu)},function(x){console.warn('Futter:',x)})}
@@ -1231,6 +1231,8 @@ if(!/[?&]na(12?|0|2|8|10)?=0(?![0-9])/.test(location.search))(function(){var mel
  window.addEventListener('at3:nacht',meld);skript('nachtlauf.js','AT3NACHTLAUF').then(meld,function(e){console.warn('Night work:',e)})})();
 // TK13 The Beast Fair (tierring/rat.js, TIERTURNIER_FAHRPLAN.md): Quintus rät zum nächsten Tierturnier, Eingang Missionstafel und Tierkarte; schickt nach dem Ja den Käfigkarren los. Notausschalter ?tk13=0, ?tk=0
 if(!/[?&]tk(13)?=0(?![0-9])/.test(location.search))setTimeout(function(){skript('tierring/rat.js','L4TIERTURNIER').catch(function(e){console.warn('Beast Fair:',e)})},4000);
+// HR8 The Dog Races (rennen/rat.js, HUNDERENNEN_FAHRPLAN.md): Quintus rät zum nächsten Hunderennen, Eingang Missionstafel, Zwinger- und Hundekarte; schickt nach dem Ja den Hund los. Notausschalter ?hr8=0, ?hr=0
+if(!/[?&]hr8?=0(?![0-9])/.test(location.search))setTimeout(function(){skript('rennen/rat.js','L4HUNDERENNEN').catch(function(e){console.warn('Dog Races:',e)})},4000);
 // BO3 „The Debt Book“ (ludus/schuldenbuch.js, BOSSE_FAHRPLAN.md): Kontakt, Auftritt, Buchseite, letzte Frage und Folge der zehn Bosse. Geladen erst mit der ersten Meldung des Quest-Kerns (BO0). Notausschalter ?bo3=0, ?bo=0
 if(!/[?&]bo3?=0(?![0-9])/.test(location.search))window.addEventListener('at3:bossquest',function(ev){if(!ev.detail&&!window.AT3SCHULDENBUCH)return;skript('ludus/schuldenbuch.js','AT3SCHULDENBUCH').then(function(){window.AT3SCHULDENBUCH.meld(KERN.zustand.bossquest,{v:V,json:holeJson,skript:skript,anschluss:anschluss,sprich:sprich,
  kern:function(){return KERN},glad:function(){return GLAD},gold:function(){return window.AT3SPIEL.gold()},bereit:function(){return !!GLAD&&!!GLAD.platz&&!fpAn},pause:arenaPause,weiter:arenaWeiter,nah:function(){return nahO('',null,{}).nah()}})}).catch(function(e){console.warn('Debt Book:',e)})});
