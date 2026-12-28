@@ -87,7 +87,7 @@ var RECHNEN={ortVon:ortVon,sturzZeit:sturzZeit,rangListe:rangListe,ansagen:ansag
 if(NODE){module.exports=RECHNEN;return}
 
 // ══════ 3. Ansicht ══════
-var AT3=(D.currentScript&&D.currentScript.src||'').replace(/rennen\/[^/]*$/,''),V='?v=b60cc031',AUS=/[?&]hr4?=0(&|$)/.test(Q),TX=null,OFFEN=null;
+var AT3=(D.currentScript&&D.currentScript.src||'').replace(/rennen\/[^/]*$/,''),V='?v=60a3769d',AUS=/[?&]hr4?=0(&|$)/.test(Q),TX=null,OFFEN=null;
 function json(f){return root.fetch(AT3+'sprache/'+f+V).then(function(r){if(!r.ok)throw new Error(f);return r.json()})}
 function skript(f,da){return da()?Promise.resolve():new Promise(function(ok,no){var s=D.createElement('script');s.src=AT3+'rennen/'+f+V;s.onload=ok;s.onerror=function(){no(new Error(f))};D.head.appendChild(s)})}
 function texte(){return TX?Promise.resolve(TX):Promise.all([json('rennansage-en.json'),json('rennhunde-en.json').catch(function(){return null})]).then(function(a){return TX={T:a[0],F:a[1]}})}
