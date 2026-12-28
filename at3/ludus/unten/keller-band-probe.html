@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../../pruefen/schutz.js?v=7bdc2d24"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: Kellerband</title>
+<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../../pruefen/schutz.js?v=8c347709"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: Kellerband</title>
 <!-- WAS DIE DATEI TUT: KM2a (KELLERMUSIK_FAHRPLAN.md): Prüfseite für die Kellerband in Bewegung, je Musiker (?wer=gravius, ?wer=ruptura …) alle Folgen und acht Marotten nacheinander vor einem Ausschnitt des echten Kellers, schwarzer Umriss, Vergleich neben Silvius. Nicht im Spiel. Jeder Musiker trägt sich in seiner Datei keller-band-probe-<name>.js in KMWER ein, hier nur sein Name in ALLE. -->
 <style>
 @font-face{font-family:"AT3 Text";src:url(../../fonts/at3-text-vt323.woff)}
@@ -13,14 +13,13 @@ canvas{display:block;image-rendering:pixelated;margin:0 auto}.feld{border:3px so
 <div class="knopf" id="art"></div><h2>Einzeln ansehen</h2><div class="knopf" id="folgen"></div>
 <h2>Neben Silvius, derselbe Maßstab</h2><div class="feld"><canvas id="neben"></canvas></div>
 </main>
-<script src="keller-band-figuren.js?v=7bdc2d24"></script>
+<script src="keller-band-figuren.js?v=8c347709"></script>
 <script>
 (function(){'use strict';var K=L4KELLERBANDFIG,ALLE=[
  'gravius',
  'thud',
  'ruptura',
- 'fistula',
-],N=(/[?&]wer=([a-z]+)/.exec(location.search)||[])[1]||'gravius',$=function(i){return document.getElementById(i)},BW=700,BH=640,V='?v=7bdc2d24';
+],N=(/[?&]wer=([a-z]+)/.exec(location.search)||[])[1]||'gravius',$=function(i){return document.getElementById(i)},BW=700,BH=640,V='?v=8c347709';
 var NAMEN,SPRUCH,W;
 // Ablauf: [Folge, Dauer (0 = einmal ganz), x von, y von, x bis, y bis, links, rückwärts, im Bogen]
 var T=[],x=5,y=246,AB=[];
@@ -30,7 +29,7 @@ function wo(t){var L=AB.length;t=((t%T[L-1])+T[L-1])%T[L-1];for(var i=0;i<L-1&&t
 var hinten=new Image(),umriss=0,einzeln='',start=0,schwarz=null;
 function sprech(g,L,px,py){g.font='32px "AT3 Text"';g.textAlign='center';g.textBaseline='top';L=L.filter(Boolean);var w=Math.max.apply(0,L.map(function(s){return g.measureText(s).width}))+20|0,h=L.length*28+10;px=Math.round(px);py=Math.round(py-h-12);g.fillStyle='#191512';g.fillRect(px-w/2-3,py-3,w+6,h+6);g.fillRect(px-5,py+h,10,12);g.fillStyle='#f4ebd0';g.fillRect(px-w/2,py,w,h);g.fillRect(px-2,py+h-2,4,10);g.fillStyle='#24140a';L.forEach(function(s,i){g.fillText(s,px,py+3+i*28)})}
 // malt die Bühne zur Zeit t (Sekunden), reine Funktion der Zeit: auch für das Video
-// W.dazu (freiwillig): was hinter oder vor der Figur steht, z. B. Fistulas Regal
+// W.dazu (freiwillig): was hinter oder vor der Figur steht
 function dazu(g,l,f,x,y,z){if(W.dazu)W.dazu(g,K,l,f,x,y,z,AB)}
 function schatten(g,f,x,y,li,z){dazu(g,'hinten',f,x,y,z);W.schatten(f).forEach(function(q){K.schatten(g,x+(li?-q[0]:q[0]),y,q[1])})}
 function male(g,t,o){o=o||{};var z=o.einzeln?{s:{f:o.einzeln,li:0},q:t,k:0,x:370,y:430}:wo(t),s=z.s;if(o.einzeln){var F=K.folge(N,s.f),D=K.dauer(N,s.f)+(F.einmal?.8:0);z.q=t%D;z.k=K.nummer(N,s.f,z.q)}

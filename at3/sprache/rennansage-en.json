@@ -1,0 +1,560 @@
+{
+ "_info": "HR4 (HUNDERENNEN_FAHRPLAN.md): Texte der Rennansicht rennen/ansicht.js und rennen/publikum.js. {lead} fuehrender Hund, {own} eigener Hund, {pl} Platz als Wort, {name} betroffener Hund, {owner} sein Besitzer, {m} Meter, {gap} Sekunden. Ansagen sind Paare [laut, leise]. Vorstellungen und Saetze zu den Macken stehen in rennhunde-en.json.",
+ "ui": {
+  "bereit": "ready",
+  "einfach": "Speed 1×",
+  "doppelt": "Speed 2×",
+  "ergebnis": "Just the result",
+  "zu": "Leave",
+  "ton": "Sound",
+  "tonAus": "Muted",
+  "fertig": "Done",
+  "noch": "{m} m to go",
+  "ziel": "finished",
+  "laden": [
+   "The sand is being poured.",
+   "Somebody is counting the dogs. Somebody else is counting that somebody.",
+   "The hare is being nailed back together."
+  ],
+  "fehler": "The race cannot be shown. The result stands anyway.",
+  "abstand": "{m} m",
+  "dein": "YOURS",
+  "spur": "lane {n}",
+  "foto": "PHOTO FINISH",
+  "fotoZeile": "{gap} s. The photo is a man with a good memory.",
+  "zeit": "{s} s",
+  "nicht": "still running",
+  "zurueck": "The result",
+  "hase": "The hare finished first. The hare always does."
+ },
+ "arten": {
+  "dash": [
+   "The Alley Dash",
+   "200 m, one alley, no brakes"
+  ],
+  "mile": [
+   "The Market Mile",
+   "400 m. Not a mile. Nobody has measured it"
+  ],
+  "long": [
+   "The Long Way Home",
+   "800 m. Market, village, field"
+  ],
+  "weight": [
+   "The Dead Weight",
+   "150 m, one cart, one empty coffin each"
+  ]
+ },
+ "platz": [
+  "first",
+  "second",
+  "third",
+  "fourth",
+  "fifth",
+  "sixth",
+  "seventh",
+  "last"
+ ],
+ "kurz": [
+  "1st",
+  "2nd",
+  "3rd",
+  "4th",
+  "5th",
+  "6th",
+  "7th",
+  "8th"
+ ],
+ "bereit": [
+  [
+   "Eight dogs, eight owners, one conscience.",
+   "The hare is wood. The last one was not."
+  ],
+  [
+   "The dogs are ready. The owners are drunk.",
+   "So we may begin."
+  ],
+  [
+   "Quiet, please! That includes the widow.",
+   "Her husband can be loud somewhere else now."
+  ],
+  [
+   "Bets are closed. So is the cash box.",
+   "So is the man who held it."
+  ]
+ ],
+ "bereitWeight": [
+  [
+   "Eight dogs, eight carts, eight coffins.",
+   "All empty. We looked into seven."
+  ],
+  [
+   "The coffins are empty. It says so on the side.",
+   "Whoever is knocking, please stop."
+  ]
+ ],
+ "los": [
+  [
+   "And they are off!",
+   "So is the lid of the sausage stall."
+  ],
+  [
+   "They are away!",
+   "Two owners have left as well. By the back gate."
+  ],
+  [
+   "Off they go!",
+   "The starter has been thanked and will be untied."
+  ]
+ ],
+ "losWeight": [
+  [
+   "And they are off! In a manner of speaking.",
+   "The clock is pulling something too."
+  ],
+  [
+   "They pull! It creaks!",
+   "That was an owner."
+  ]
+ ],
+ "fuehrt": [
+  [
+   "{lead} leads!",
+   "{owner} has started praying. To whom, nobody knows."
+  ],
+  [
+   "{lead} takes the lead!",
+   "{owner} is already spending it."
+  ],
+  [
+   "{lead} in front now!",
+   "{owner} is being hugged by strangers. And searched."
+  ],
+  [
+   "It is {lead}!",
+   "{owner} waves. The bailiff waves back."
+  ],
+  [
+   "{lead} goes past them all!",
+   "The others will say they were pushed."
+  ],
+  [
+   "New leader: {lead}!",
+   "{owner} always believed it. Since just now."
+  ]
+ ],
+ "ichFuehrt": [
+  [
+   "{own} leads! That is yours!",
+   "Try to look as if you expected it."
+  ],
+  [
+   "{own} is in front! Your dog!",
+   "Several people have just become your cousins."
+  ],
+  [
+   "Yours leads! {own}!",
+   "Do not breathe on anything."
+  ]
+ ],
+ "ichVor": [
+  [
+   "{own} moves up to {pl}!",
+   "Something is chasing him. Rent, probably."
+  ],
+  [
+   "{own} is {pl} now!",
+   "He has seen the sausage man."
+  ],
+  [
+   "Up goes {own}! Now {pl}!",
+   "The dog he passed is asking for a refund."
+  ]
+ ],
+ "ichZurueck": [
+  [
+   "{own} drops to {pl}.",
+   "A tactic. We hope."
+  ],
+  [
+   "{own} is {pl} now.",
+   "He is letting them win a little. For the feeling."
+  ],
+  [
+   "{own} falls back to {pl}.",
+   "Nobody is looking at you. Everybody is."
+  ]
+ ],
+ "sturz": [
+  [
+   "{name} stumbles!",
+   "The sand is unhurt."
+  ],
+  [
+   "Oh! {name} trips!",
+   "{owner} trips too, out of solidarity. And wine."
+  ],
+  [
+   "{name} loses his feet!",
+   "He has four. It takes effort."
+  ],
+  [
+   "{name} goes down on his nose!",
+   "The front row holds up a six."
+  ]
+ ],
+ "sturzIch": [
+  [
+   "{own} stumbles!",
+   "Yours, yes. Keep smiling."
+  ],
+  [
+   "Oh no, {own} trips!",
+   "He is up. Your purse is still down."
+  ]
+ ],
+ "halb": {
+  "dash": [
+   [
+    "Halfway down the alley!",
+    "Mind the washing line. The last jockey did not."
+   ],
+   [
+    "Past The Alibi!",
+    "Everybody in there saw nothing."
+   ]
+  ],
+  "mile": [
+   [
+    "Second lap! Same butcher, new sausages.",
+    "Two dogs went by. Count the sausages."
+   ],
+   [
+    "Halfway! Past the meat stall!",
+    "Nobody looks left. It takes character."
+   ]
+  ],
+  "long": [
+   [
+    "Out of the market, into the village!",
+    "The village has shut its doors. It remembers last year."
+   ],
+   [
+    "Halfway home!",
+    "This is where the owners usually stop running along."
+   ]
+  ],
+  "weight": [
+   [
+    "Halfway to the grave!",
+    "The far one. Do not get comfortable."
+   ],
+   [
+    "Seventy-five metres of mourning!",
+    "The mourners are paid by the metre."
+   ]
+  ]
+ },
+ "long": [
+  [
+   "Into the fields!",
+   "No houses, no witnesses, lovely."
+  ],
+  [
+   "The village is behind them.",
+   "It has already locked up the chickens."
+  ],
+  [
+   "Six hundred metres!",
+   "The owners are lying down. It is hard work, watching."
+  ]
+ ],
+ "weightMehr": [
+  [
+   "A wheel squeaks. Or a mourner.",
+   "We oil both on Fridays."
+  ],
+  [
+   "One of the lids moved!",
+   "Wind. We have all agreed on wind."
+  ],
+  [
+   "The gravedigger is timing it.",
+   "He has another one at four."
+  ]
+ ],
+ "ruhig": [
+  [
+   "{lead} leads, {own} is {pl}.",
+   "Two people in the crowd are watching. The rest are betting."
+  ],
+  [
+   "{lead} in front, {own} {pl}.",
+   "The surgeon is here as a guest. He brought the saw anyway."
+  ],
+  [
+   "Still {lead}! {own} is {pl}.",
+   "The judge has woken up."
+  ],
+  [
+   "{lead} sets the pace. {own}: {pl}.",
+   "The hare is made of wood and still looks worried."
+  ],
+  [
+   "{own} is {pl}, {lead} leads.",
+   "Somebody is selling yesterday's result."
+  ],
+  [
+   "Dust, teeth and money!",
+   "{lead} leads. Yours is {pl}."
+  ]
+ ],
+ "ruhigIch": [
+  [
+   "{own} leads, {zwei} is behind.",
+   "That is the right order. Enjoy it."
+  ],
+  [
+   "Still {own}! Yours is first!",
+   "The man beside you has moved closer. So has his hand."
+  ],
+  [
+   "{own} in front. Nobody else is.",
+   "Two people in the crowd are watching. The rest are betting."
+  ],
+  [
+   "{zwei} is chasing {own}!",
+   "So is a bailiff, but he runs badly."
+  ],
+  [
+   "{own} sets the pace.",
+   "Dust, teeth and money, and for once it is yours."
+  ],
+  [
+   "{own} leads by a tail.",
+   "It is a good tail. We measured it for the bill."
+  ]
+ ],
+ "schluss": [
+  [
+   "The last fifty metres!",
+   "Now even the pickpockets are watching."
+  ],
+  [
+   "Here comes the line!",
+   "Lean forward. It helps nobody, but do it."
+  ],
+  [
+   "Fifty to go! {lead} can see it!",
+   "So can {owner}'s creditors."
+  ]
+ ],
+ "schlussWeight": [
+  [
+   "Thirty metres! Heave!",
+   "The coffins can smell home."
+  ]
+ ],
+ "eng": [
+  [
+   "Neck and neck!",
+   "{lead} will not let go. Nor will his owner's debts."
+  ],
+  [
+   "Nose to nose!",
+   "This will come down to who has the longer face."
+  ]
+ ],
+ "siegIch": [
+  [
+   "{own} wins! Yours! Yours!",
+   "Collect the gold before anybody does the sums."
+  ],
+  [
+   "{own}! First! By a very long nose!",
+   "Owners are applauding. With one hand, near the dagger."
+  ],
+  [
+   "Your dog has won! {own}!",
+   "Act surprised. Not that surprised."
+  ]
+ ],
+ "sieg": [
+  [
+   "{lead} wins!",
+   "{owner} kisses the dog. The dog has seen better."
+  ],
+  [
+   "It is {lead}!",
+   "{owner} is counting. Moving the lips helps."
+  ],
+  [
+   "{lead} takes it!",
+   "{owner} thanks nobody, by name."
+  ]
+ ],
+ "foto": [
+  [
+   "Photo finish!",
+   "Nobody move. Except the one with my purse."
+  ],
+  [
+   "Too close to call! Fetch the man!",
+   "He never forgets. He is a terrible guest."
+  ]
+ ],
+ "fazitIch": [
+  "First. Hold the dog up. Not that one, that is the judge.",
+  "Second. The first loser, with silver.",
+  "Third. There is bronze. It is mostly paint.",
+  "Fourth. A place for people with principles.",
+  "Fifth. He was in the middle of things.",
+  "Sixth. He beat two dogs and a goose.",
+  "Seventh. Somebody has to keep the last one company.",
+  "Last. He saw all of it, and from the best angle."
+ ],
+ "fazitFremd": "{lead} won. You may be glad you had no money on it.",
+ "schilder": [
+  [
+   "NO",
+   "REFUNDS"
+  ],
+  [
+   "MY RENT",
+   "RUNS IN 4"
+  ],
+  [
+   "RUN,",
+   "DINNER, RUN"
+  ],
+  [
+   "I BET MY",
+   "BROTHER"
+  ],
+  [
+   "LOST:",
+   "ONE HARE"
+  ],
+  [
+   "LEFT IS",
+   "FASTER"
+  ],
+  [
+   "HE IS",
+   "A WOLF"
+  ],
+  [
+   "FASTER,",
+   "I OWE THEM"
+  ],
+  [
+   "WIFE",
+   "NEEDS SHOES"
+  ],
+  [
+   "THIS SIDE",
+   "UP"
+  ],
+  [
+   "FREE",
+   "UNCLE"
+  ],
+  [
+   "I CAN SEE",
+   "MY HOUSE"
+  ],
+  [
+   "NOT",
+   "MY DOG"
+  ],
+  [
+   "WILL CLAP",
+   "FOR FOOD"
+  ]
+ ],
+ "seil": [
+  "BETS ARE FINAL",
+  "DO NOT FEED OWNERS",
+  "SAND BY GROM",
+  "LOST PAW? ASK BUTCHER",
+  "FRONT ROW IS CHAINED",
+  "NO DOGS ALLOWED",
+  "LEAN HERE, PAY THERE",
+  "LAST YEAR: 9 LANES"
+ ],
+ "ziel": [
+  "F I N I S H",
+  "DEAD OR ALIVE"
+ ],
+ "sarg": [
+  "VACANT",
+  "EMPTY",
+  "TO LET",
+  "RENTED",
+  "SHARED",
+  "LAST SEAT",
+  "STILL WARM",
+  "ASK UNCLE"
+ ],
+ "sprueche": {
+  "warten": [
+   "I'm chained here. You?",
+   "Which one is the horse?",
+   "Best seat I ever stole.",
+   "My doctor said: no excitement.",
+   "He bet the house. Mine.",
+   "Is this the queue for bread?",
+   "I only came for the falls.",
+   "Somebody hold my child. Any child.",
+   "The hare looks tired.",
+   "I sold a tooth for this.",
+   "Move your head. Or sell it.",
+   "That sausage barked."
+  ],
+  "nah": [
+   "RUN, YOU MORTGAGE!",
+   "THAT'S MY RENT!",
+   "FASTER, SOUP!",
+   "GO ON, BITE HIM!",
+   "NOT THE FACE!",
+   "RUN LIKE UNCLE DID!",
+   "LEFT! NO! MY LEFT!",
+   "FOR THE CHILDREN! ANY!",
+   "PASS HIM, HE'S ASLEEP!",
+   "MOVE, BREAKFAST!",
+   "GO, NUMBER... GO!",
+   "I TAKE IT ALL BACK!"
+  ],
+  "nach": [
+   "Was that it?",
+   "I blinked. Again.",
+   "Who won? Who cares? Who has my purse?",
+   "I have sand in my beer.",
+   "Mine was the slow one.",
+   "They smell expensive.",
+   "He looked at me. He knows.",
+   "My wife will hear of this. Not from me."
+  ],
+  "sturz": [
+   "HA! Do it again!",
+   "That's how grandfather went.",
+   "Ten points!",
+   "He tripped on my last hope.",
+   "Saw it coming. Pushed it, too."
+  ],
+  "ziel": [
+   "I'M RICH! Who's holding my coat?",
+   "I'M RUINED! Same as yesterday.",
+   "It was the hare. I had the hare.",
+   "Double or nothing? Nothing, then.",
+   "That dog owes me a cow.",
+   "I demand a slower race!",
+   "Pay me before I sober up.",
+   "I knew it. I bet against it."
+  ]
+ },
+ "tipp": [
+  "That is lane {lane}. {name}, for {owner}.",
+  "{name}. Owner: {owner}. Say it quickly and leave."
+ ]
+}

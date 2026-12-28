@@ -1,19 +1,19 @@
 // WAS DIE DATEI TUT: Die beiden anderen Bands im Lieder-Editor (editor.html): The Morale Department (Trainingskeller, KELLERMUSIK_FAHRPLAN.md) und The Order of the Open Palm (Halle der Toten, MOENCHE_FAHRPLAN.md).
 // self.AT3EDITORBANDS liest ihre Lieder aus kellerband.json und orden.json (neue Lieder stehen von selbst in der Liste) und malt ihre Bühne: fertige Bildbögen vor dem Bild ihrer Prüfseite, Mund und Instrument nach dem Ton. Nur für den Editor, das Spiel lädt nichts davon.
 // Neuer Musiker fertig (KM11, MO2b, MO2c): eine Zeile in „figuren“, mehr nicht. Wer dort fehlt, ist nur zu hören und steht so im Hinweis über der Liste.
-//   figuren: [Bogen, Kürzel beim Singen, Kürzel seiner Schläge im Liedkopf, Fuß x, Fuß y, Schatten [[x, Breite], …]] · alle: Ausschnitt der Gesamtansicht (Mitte x, Unterkante, Breite, Höhe) in Bildpunkten des Hintergrunds
+//   figuren: [Bogen, Kürzel beim Singen, Kürzel seiner Schläge im Liedkopf, Fuß x, Fuß y, Schatten [[x, Breite], …]] · F im Liedkopf = Gerald, der Dudelsack: seit 28.12.2026 spielt ihn Thud · alle: Ausschnitt der Gesamtansicht (Mitte x, Unterkante, Breite, Höhe) in Bildpunkten des Hintergrunds
 // lade(k) → Versprechen · lieder(k) → Einträge für die Liste · info(k) · namen(k, [Kürzel]) · oeffne(k), nah(Bogen | 'alle') · bild(Zeit in s, lage, kopf)
 (function(){
 'use strict';
-var Q='?v=7bdc2d24',U='../ludus/unten/';
+var Q='?v=8c347709',U='../ludus/unten/';
 var BAND={
  keller:{json:'kellerband.json',praefix:'keller-',maler:'keller-band-figuren.js',global:'L4KELLERBANDFIG',hinten:'keller-band-probe.webp',fackel:[241,104],
-  wer:{G:'Gravius',R:'Ruptura',F:'Fistula',T:'Thud',H:'Cordula',B:'Tintina',K:'Ossian',Q:'Quietus',C:'Chor'},spieler:'GRFTHBKQ',
-  figuren:[['gravius','G','O',292,404,[[0,62]]],['ruptura','R','R',520,412,[[-4,42],[48,24]]],['fistula','F','F',160,436,[[2,38]]],['thud','T','TS',414,446,[[4,54]]]],alle:[372,470,540,300],
+  wer:{G:'Gravius',R:'Ruptura',T:'Thud',H:'Cordula',B:'Tintina',K:'Ossian',Q:'Quietus',C:'Chor'},spieler:'GRTHBKQ',
+  figuren:[['gravius','G','O',356,404,[[0,62]]],['ruptura','R','R',502,416,[[-4,42],[48,24]]],['thud','T','TSF',212,440,[[4,54],[-44,30]]]],alle:[350,470,520,300],
   gruppe:function(n){return/^one-more-|-km1b$/.test(n)?'Stimmproben und alte Fassungen':'Lieder'},
-  unter:{onemore:'Motivationshymne, vierstimmig',iterum:'Nur Instrumente, eine Melodie wandert durch alle acht',three:'Nur Instrumente, Thud zählt bis drei','iterum-km1b':'Alte Fassung mit Gebrüll','one-more-a':'Stimmprobe A: Gravius und Männerchor','one-more-b':'Stimmprobe B: Ruptura führt','one-more-c':'Stimmprobe C: Gravius und Tintina','one-more-d':'Stimmprobe D: vierstimmiger Chor'},
-  teile:{iterum:{einzug:'Einzug: Stiefel, Ketten, eine gesprungene Glocke',schritt:'Die Melodie: Fistula und Gerald',wandern:'Sie wandert: Ruptura, Cordula mit Ossian, Tintina über Quietus, Gravius',wucht:'Gitarrenwand, dann eine Klage aus den Krügen',hymne:'Die Melodie, alle acht',schluss:'Drei Schläge, Ossian kommt zu spät'},
-   three:{zaehlen:'Thud zählt ein',runde:'Runde 1: Melodie auf den Kesseln, eins, zwei, drei, vier',runde2:'Runde 2: mit Fistula und Gerald, wieder vier',solo:'Solo: Thud',runde3:'Runde 3: alle acht, jetzt verzählt sich die Band',ende:'Eins, zwei, drei. Fast.'}}},
+  unter:{onemore:'Motivationshymne, vierstimmig',iterum:'Nur Instrumente, eine Melodie wandert durch die ganze Band',three:'Nur Instrumente, Thud zählt bis drei','iterum-km1b':'Alte Fassung mit Gebrüll','one-more-a':'Stimmprobe A: Gravius und Männerchor','one-more-b':'Stimmprobe B: Ruptura führt','one-more-c':'Stimmprobe C: Gravius und Tintina','one-more-d':'Stimmprobe D: vierstimmiger Chor'},
+  teile:{iterum:{einzug:'Einzug: Stiefel, Ketten, eine gesprungene Glocke',schritt:'Die Melodie: Thud und Gerald',wandern:'Sie wandert: Ruptura, Cordula mit Ossian, Tintina über Quietus, Gravius',wucht:'Gitarrenwand, dann eine Klage aus den Krügen',hymne:'Die Melodie, alle sieben',schluss:'Drei Schläge, Ossian kommt zu spät'},
+   three:{zaehlen:'Thud zählt ein',runde:'Runde 1: Melodie auf den Kesseln, eins, zwei, drei, vier',runde2:'Runde 2: mit Gerald, wieder vier',solo:'Solo: Thud',runde3:'Runde 3: alle sieben, jetzt verzählt sich die Band',ende:'Eins, zwei, drei. Fast.'}}},
  orden:{json:'orden.json',praefix:'orden-',maler:'orden-figuren.js',global:'L4ORDENFIG',hinten:'orden-probe.webp',fackel:[329,56],
   wer:{L:'Lucrus',G:'Gravamen',P:'Pius',X:'Geist'},spieler:'LGP',
   figuren:[['lucrus','L','B',236,440,[[-6,58]]]],alle:[292,470,350,290],

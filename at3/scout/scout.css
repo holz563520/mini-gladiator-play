@@ -1,0 +1,69 @@
+/* WAS DIE DATEI TUT: TS1 (TALENTSCOUT_FAHRPLAN.md): Aussehen von Fabians vier Seiten (scout/kader.js, mann.js, bedarf.js, messer.js). Rattenpergament, Handy 390 × 844 zuerst, dazu 360 × 640 und quer. Alles unter .ts, damit nichts nach außen wirkt. Keine Bewegung im Stil. */
+@font-face{font-family:"TS Text";src:url(../fonts/at3-text-vt323.woff)}
+.ts{--tinte:#24140a;--rot:#8e1f2a;--blut:#5d0b07;--blass:#5f3d23;--dunkel:#d8c499;--hell:#e8d9b0;--gut:#3b5517;
+ --faser:repeating-linear-gradient(0deg,#0000 0 3px,#5f3d2312 3px 4px),repeating-linear-gradient(90deg,#0000 0 7px,#fff3 7px 8px);
+ --holz:repeating-linear-gradient(0deg,#0000 0 26px,#0b0705 26px 28px,#4a3220 28px 29px,#0000 29px 58px),repeating-linear-gradient(90deg,#0002 0 2px,#0000 2px 14px,#fff1 14px 15px,#0000 15px 37px);
+ position:absolute;inset:0;display:flex;flex-direction:column;background:#2c1c12;background-image:var(--holz);color:var(--tinte);font:19px/1.08 "AT3 Text","TS Text",monospace;-webkit-font-smoothing:none;overflow:hidden;text-align:left;user-select:none;-webkit-user-select:none}
+.ts *{box-sizing:border-box}.ts h1,.ts h2,.ts p{margin:0;padding:0;font:inherit}.ts b,.ts h1,.ts h2{font-weight:700}.ts i{font-style:normal}
+.ts img,.ts canvas{image-rendering:pixelated;display:block}
+.ts button{font:inherit;color:var(--tinte);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;margin:0;border-radius:0}.ts button:focus-visible{outline:3px solid #f0cc5a;outline-offset:-1px}
+.ts .k{color:var(--blass);font-size:17px;line-height:17px}.ts h2{color:var(--blut);font-size:21px;line-height:21px}
+.ts-leiste{flex:none;display:flex;align-items:center;gap:8px;height:54px;padding:0 6px;background:var(--dunkel);background-image:var(--faser);border:3px solid #412614;box-shadow:inset 0 0 0 2px #b49c6c;position:relative;z-index:3}
+.ts-leiste h1{flex:1;min-width:0;font-size:24px;color:var(--blut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ts-leiste .r{white-space:nowrap;color:var(--blass);font-size:17px}
+.ts .ts-k{min-height:44px;padding:3px 11px;background:#c09a6c;border:3px solid;border-color:#f6ecd0 #5f3d23 #5f3d23 #f6ecd0;text-align:center;white-space:nowrap}.ts .ts-k:active{border-color:#5f3d23 #f6ecd0 #f6ecd0 #5f3d23}
+.ts .ts-k.rot{background:var(--rot);color:#fff4d8;border-color:#d8b04a #5d0b07 #5d0b07 #d8b04a}.ts .ts-k.schmal{min-width:44px;padding:3px 6px}.ts .ts-k.r{color:var(--tinte);font-size:17px;padding:3px 7px}
+.ts .ts-k[disabled]{background:#a8967a;color:#4b3a28;border-color:#cbbd9c #7a6a52 #7a6a52 #cbbd9c;cursor:default}
+.ts .ts-k.doppelt{display:block;width:100%;min-height:58px;margin-top:9px;white-space:normal;line-height:21px;font-size:20px}.ts-k.doppelt b,.ts-k.doppelt span{display:block}
+.ts-rolle{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:4px;scrollbar-width:thin;scrollbar-color:#8a5c30 #15100d}
+.ts-blatt.ts-voll{display:flex;flex-direction:column;min-height:100%}.ts-blatt.ts-voll>*{flex-shrink:0}
+.ts-fuss{flex:none;display:flex;gap:7px;padding:8px 7px max(8px,env(safe-area-inset-bottom));background:#15100d;border-top:3px solid #0b0705}.ts-fuss .ts-k{flex:1 1 auto}.ts-fuss .ts-k.rot{flex:1.7 1 auto}
+.ts-pap{background:var(--dunkel);background-image:var(--faser);border:3px solid #412614;box-shadow:inset 0 0 0 2px #b49c6c,0 3px 0 #0b070599;margin:6px 6px 0;padding:8px 11px 9px}
+.ts .ts-hinweis{color:#e3cf9f;font-size:17px;padding:9px 12px 0}
+.ts-trenner{color:#f0c46a!important;padding:14px 12px 2px!important}
+/* Fabian: vor der Wand des Strategieraums (KO3) */
+.ts-fab{position:relative;flex:none;width:88px;height:64px;overflow:hidden;border:3px solid #8a6a34;box-shadow:0 0 0 1px #24140a;background:#33291f}.ts-fab i,.ts-saal i{position:absolute;background-repeat:no-repeat;image-rendering:pixelated}
+.ts-fab .raum{inset:0;background-position:-388px -572px}.ts-fab .mann{left:-39px;top:-15px;width:132px;height:140px}
+.ts-saal{position:relative;flex:1 0 170px!important;max-height:584px;margin:8px 6px 0;overflow:hidden;border:3px solid #412614;box-shadow:inset 0 0 0 2px #0b0705,0 3px 0 #0b070599;background:#17110d}
+.ts-saal i{transform:scale(2);transform-origin:0 100%}.ts-saal .raum{width:374px;height:292px;left:calc(50% - 340px);bottom:0;background-position:0 -560px}.ts-saal .mann{width:132px;height:140px;left:calc(50% - 76px);bottom:56px}
+.ts-sagt{display:flex;gap:9px;align-items:center;padding:5px 8px 5px}.ts-sagt .t{flex:1;min-width:0}.ts-sagt .s{font-size:20px;line-height:19px}.ts .ts-sagt .k{margin-top:4px;line-height:16px}
+/* Gesichter: Nahaufnahmen aus gesicht.js */
+.ts-ges{width:39px;height:39px;object-fit:cover;object-position:50% 30%;border:3px solid #5f3d23;background:#1c1712;flex:none}.ts-ges.mittel{width:62px;height:62px}
+.ts-nah{width:178px;height:auto;aspect-ratio:320/208;border:3px solid;background:#1c1712;flex:none}
+/* Übersicht */
+.ts-liste{padding:0 6px}.ts-gruppe{display:flex;margin-top:4px;background:var(--dunkel);background-image:var(--faser);box-shadow:0 2px 0 #0b0705aa}
+.ts-gruppe .schild{flex:none;width:25px;position:relative;overflow:hidden;color:#fff4d8;box-shadow:inset 2px 2px 0 #ffffff38,inset -2px -2px 0 #0000004d}.ts-gruppe .schild b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font-size:19px;letter-spacing:2px;text-shadow:1px 1px 0 #0008}
+.ts-gruppe.eins .schild b{letter-spacing:0;font-size:17px}.ts-gruppe.eins.re .m{min-height:58px;display:grid}.ts-gruppe.eins .ts-mann{height:100%;min-height:44px}.ts-gruppe.offen .schild b{transform:translate(-50%,-50%);font-size:24px;letter-spacing:0}
+.ts-gruppe .m{flex:1;min-width:0}
+.ts .ts-mann{display:flex;align-items:center;gap:7px;width:100%;height:44px;padding:0 5px 0 4px;background:none;border:0;border-bottom:2px dotted #a58a5c;text-align:left}.ts-gruppe .m>.ts-mann:last-child{border-bottom:0}.ts .ts-mann:active,.ts .ts-klapp:active,.ts .kand:active,.ts .tat:active{background:#fff3}
+.ts-mann .g{position:relative;flex:none}.ts-mann .n{flex:1;min-width:0;line-height:17px}.ts-mann .n b{white-space:nowrap}.ts-mann .n>b{display:block;font-size:20px;line-height:18px;overflow:hidden;text-overflow:ellipsis}.ts-mann .u{display:block;font-size:17px;line-height:17px;color:var(--blass);white-space:nowrap;overflow:hidden}.ts-mann .u b{color:var(--blut)}.ts-mann .u s{opacity:.85}
+.ts-mann .w{flex:none;width:118px}.ts-mann .q{display:flex;justify-content:space-between;font-size:18px;line-height:15px}.ts-mann .q span{color:var(--blass)}.ts-mann .weiss{flex:none;width:152px;text-align:center;color:var(--blass);font-size:17px}
+.ts-trend{flex:none;width:21px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--blass)}
+.ts-marken{position:absolute;right:-2px;bottom:-1px;display:flex;flex-direction:column;gap:1px}.ts-marken b{display:flex;align-items:center;gap:2px;background:#24140a;color:#fff4d8;padding:2px;font-size:17px;line-height:12px}.ts-marken img{transform:scale(.86)}
+.ts-balken{position:relative;display:block;height:14px;background:#a08a62;border:2px solid #24140a}.ts-balken i{position:absolute;left:0;top:0;bottom:0}.ts-balken .rest{background:repeating-linear-gradient(90deg,#f3e6c0 0 3px,#c9b27e 3px 6px)}.ts-balken .ist{background-image:linear-gradient(#ffffff45 0 2px,#0000 2px calc(100% - 3px),#0000004a calc(100% - 3px))}.ts-balken .strich{top:-4px;bottom:-4px;width:3px;background:#24140a}.ts-balken.dick{height:18px}
+.ts .ts-klapp{display:block;width:100%;min-height:44px;padding:5px 6px 6px;background:none;border:0;text-align:left}.ts-klapp .t{display:flex;justify-content:space-between}.ts-klapp .auf{color:var(--blut)}.ts-klapp .r{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.ts-klapp.zu{color:var(--blut);text-align:center!important}
+/* Ein Mann */
+.ts-wer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 11px;align-items:center}.ts-wer>p{grid-column:1/-1}.ts-schild{display:inline-block;color:#fff4d8;padding:3px 9px 4px;font-size:22px;line-height:20px;box-shadow:inset 2px 2px 0 #ffffff38,inset -2px -2px 0 #0000004d}.ts-wer .k{white-space:pre-line}.ts-wer .h{font-size:20px;line-height:19px;margin:7px 0 6px}.ts-wer .g{font-size:20px;line-height:20px}
+.ts-wer .lage{display:flex;flex-wrap:wrap;gap:3px 14px;color:var(--blut)}.ts-wer .lage span{display:flex;align-items:center;gap:6px}
+.ts-klassen .kl{display:grid;grid-template-columns:86px minmax(0,1fr) 78px;gap:0 9px;align-items:center;margin-top:6px}.ts-klassen .best>span:first-child{font-weight:700}.ts-klassen .v{text-align:right;color:var(--blass)}.ts-klassen .v b{color:var(--tinte);font-size:21px}.ts-klassen .s{grid-column:2/-1;font-size:17px;line-height:17px;text-align:right}.ts-klassen>.k{margin-top:7px}
+.zw{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ts .tat{display:flex;gap:9px;align-items:center;width:100%;min-height:52px;padding:5px 0;background:none;border:0;border-top:2px dotted #a58a5c;text-align:left}.ts-hilft .zw{padding-bottom:5px}.tat .nr{flex:none;width:28px;height:28px;background:var(--rot);color:#fff4d8;text-align:center;font-size:22px;line-height:26px;box-shadow:inset 2px 2px 0 #ffffff38,inset -2px -2px 0 #0000004d}.tat.nein .nr{background:#8a7a5a}
+.tat .c{flex:1;min-width:0}.tat .c>*{display:block}.tat .c>b{font-size:20px;line-height:20px}.tat .n{color:var(--rot);font-size:18px;line-height:18px}.tat .r{flex:none;text-align:right;max-width:46%}.tat .r>*{display:block}.tat .r b{font-size:21px;line-height:21px}
+.tat .r b.ohne{font-size:18px}
+.ts .plus{color:var(--gut)}.ts .minus{color:var(--rot)}.ts .ohne{color:var(--blass)}
+/* Bedarf */
+.ts-neu .kopf{display:flex;gap:14px;align-items:center;padding-bottom:9px}.ts-neu .gross{font-size:66px;line-height:46px;color:var(--blut);white-space:nowrap}.ts-neu .kopf div>b{font-size:21px}.ts-neu .kopf p{margin-top:3px;font-size:19px;line-height:18px}
+.ts-neu .art{display:grid;grid-template-columns:1fr auto;gap:1px 8px;border-top:2px dotted #a58a5c;padding:6px 0 5px}.ts-neu .art b{font-size:20px}.ts-neu .art .u{grid-column:1/-1}
+.ts .kand{display:flex;align-items:center;gap:10px;width:calc(100% + 12px);margin:0 -6px;padding:4px 6px;background:none;border:0;border-top:2px dotted #a58a5c;text-align:left}.ts-markt .zw{padding-bottom:5px}.kand .n{flex:1;min-width:0}.kand .n>*{display:block}.kand .n b{font-size:21px;line-height:21px}.kand .wort{font-size:20px;white-space:nowrap}.ts .kand[aria-pressed=true]{background:#f3e6c0;box-shadow:inset 0 0 0 3px #d8b04a,inset 0 0 0 4px #24140a}.kand[aria-pressed=true] .ts-ges{border-color:#d8b04a}
+.ts-markt .treffer{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:2px dotted #a58a5c;padding-top:7px;font-size:20px;line-height:20px}
+.ts .stempel{flex:none;border:2px solid #24140a;padding:3px 7px 4px;font-size:17px;line-height:16px;white-space:nowrap}
+/* Arztplan */
+.ts-schnitt .kopf{display:flex;gap:9px;align-items:center}.ts-schnitt .kopf .t{flex:1;min-width:0}.ts-schnitt .kopf .k{font-size:19px;line-height:18px;margin-top:3px}.ts-schnitt .pfeil{font-size:30px;color:var(--rot)}
+.ts-zeilen{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin-top:8px}.ts-zeilen b{text-align:right}
+.ts-kacheln{display:flex;gap:6px;margin-top:9px}.ts-kacheln div{flex:1 1 0;min-width:0;border:2px solid;padding:5px 4px 6px;text-align:center;background:var(--hell)}.ts-kacheln b,.ts-kacheln span{display:block}.ts-kacheln b{font-size:30px;line-height:27px;white-space:nowrap}.ts-kacheln span{font-size:18px;line-height:17px}.ts-kacheln .gut{color:var(--gut);background:#d9dda6}.ts-kacheln .schlecht{color:var(--rot);background:#ebc7a6}.ts-kacheln .ruhig{color:var(--blass)}
+.ts .ts-kl{font-size:17px;line-height:16px;color:var(--blass);margin-top:3px}
+.ts-ausgang{display:flex;height:22px;border:2px solid #24140a;margin-top:7px}.ts-ausgang i{flex:0 1 0;min-width:3px;box-shadow:inset 0 3px 0 #ffffff38,inset 0 -3px 0 #00000040}.ts-ausgang i+i{border-left:2px solid #24140a}.ts-ausgang .gut{background:#4d7a2a}.ts-ausgang .gleich,.ts-ausgang .schlecht{background:#b58a2c}.ts-ausgang .schaden{background:var(--rot)}
+.ts-legende{display:flex;justify-content:space-between;gap:8px;font-size:18px;line-height:18px;margin-top:3px}.ts-legende .gut{color:var(--gut)}.ts-legende .gleich,.ts-legende .schlecht{color:#6b4c0c}.ts-legende .schaden{color:var(--rot);font-weight:700}
+.ts-schnitt .folge{margin-top:8px;color:var(--rot);font-size:20px;line-height:19px}.ts-schnitt .urteil{display:flex;gap:10px;align-items:center;margin:8px 0 6px}.ts-k.doppelt:not(.rot) span{color:var(--rot);font-weight:700}.ts .stempel.go{border-color:var(--gut);color:var(--gut)}.ts .stempel.no{border-color:var(--rot);color:var(--rot)}
+@media(max-width:379px){.ts-mann .w{width:98px}.ts .ts-mann{gap:6px}.ts-mann .weiss{width:112px}.ts-nah{width:150px}.ts .ts-k{padding:3px 7px}.ts-fuss{gap:5px}.ts .kand{gap:7px}.kand .wort{font-size:18px}.ts-klassen .kl{grid-template-columns:84px minmax(0,1fr) 76px;gap:0 7px}}
+/* quer: zwei Spalten, nichts wird kleiner */
+@media(min-width:740px) and (max-height:500px){.ts-blatt,.ts-blatt.ts-voll{display:block;min-height:0;columns:2;column-gap:0}.ts-blatt>*{break-inside:avoid}.ts-liste{break-inside:auto!important}.ts-gruppe,.ts-mann{break-inside:avoid}.ts-saal{height:200px}.ts-trenner{break-after:avoid}.ts-fuss{padding:5px 7px}}

@@ -1,0 +1,133 @@
+{
+ "_info": "TS1 (TALENTSCOUT_FAHRPLAN.md): die 100 Sprüche von Fabian Keeneye nach Anlass. Höchstens 95 Zeichen, nie eine Zahl (die steht auf der Seite), höchstens einer je Seite, keiner wieder, bevor alle passenden dran waren (AT3SCOUTUI._.spruch). Am Todestag eines eigenen Manns entfallen die Anlässe spend, stuhl, op und tausch.",
+ "texte": {
+  "kader": [
+   "Some to feed, some to fix, some to stand in front.",
+   "I sorted them by worth. Two of them cried. Good sign.",
+   "A squad is like a stew. Somebody has to be the onion.",
+   "I looked at each of them for a whole breath. Most needed less.",
+   "Gold on top, gravel at the bottom. Same as any river. Same smell.",
+   "I have never been wrong. I have been early, late and elsewhere.",
+   "My good eye is resting. The other one did the list.",
+   "I knew every one of these men before he did.",
+   "Read it from the top. Stop when you get sad.",
+   "Your best man and your worst man eat the same soup. Think about it."
+  ],
+  "wenige": [
+   "That is not a squad. That is a dinner.",
+   "So few? I have had more men in my contract folder.",
+   "I can sort them, but it feels like sorting one shoe.",
+   "Lose one more and we can hold practice in a cupboard."
+  ],
+  "push": [
+   "This one. I felt it in my eye. The other one.",
+   "Feed him. Whatever he wants. Even the good soup.",
+   "I would sell my hat for him. Not the feather.",
+   "He has greatness in him. It is stuck, but it is in there.",
+   "Look at those shoulders. I measured them twice, for pleasure.",
+   "If he fails, I never said this. If he wins, write my name down.",
+   "He will be famous. I have already started telling people we are close.",
+   "Train him until he hates you. Then a little more, for me.",
+   "I saw it first. Before his mother, and she was standing nearer.",
+   "One day they will build him a statue. Keep him out of the rain until then."
+  ],
+  "re": [
+   "Lovely gladius work. Pity about the gladius.",
+   "He is holding it wrong. By which I mean at all.",
+   "Right man, wrong stick.",
+   "His hands want something else. So does everybody who stands near him.",
+   "He fights like a man looking for the handle.",
+   "Take that thing away from him before he learns more of it.",
+   "Somebody gave him that weapon as a joke. He never got it.",
+   "He is a fine fighter hiding behind a poor choice.",
+   "I have seen soup ladles used with more conviction.",
+   "Swap it at night. In the morning tell him he always had it."
+  ],
+  "keep": [
+   "He is a chair. Every house needs chairs.",
+   "Solid. Like bread. Yesterday's bread.",
+   "Nothing wrong with him. I checked twice, out of boredom.",
+   "He wins today. Do not ask him about tomorrow, he worries.",
+   "Not gold, not gravel. A very decent brick.",
+   "He turns up. You would be amazed how far that gets a man.",
+   "I have no complaints about him. I also have no memory of him.",
+   "Keep him. He knows where the buckets are.",
+   "A steady man. Even his smell never changes.",
+   "He will never surprise you. In this trade that is a compliment."
+  ],
+  "spend": [
+   "He has a great future behind him.",
+   "Use him while he is warm.",
+   "Send him first. He walks slowly, it gives the others time.",
+   "A brave man. I assume. Nobody has checked.",
+   "He is not useless. He is wide.",
+   "Every door needs somebody to go through it first.",
+   "Give him the old helmet. The one with the draught.",
+   "He has reached his peak. I nearly missed it. I was tying my boot.",
+   "I would not bet on him. I would bet next to him.",
+   "He gives his best. That is the sad part."
+  ],
+  "offen": [
+   "Could be anything. So could soup.",
+   "Nobody knows what is in there. I have a feeling. Ignore it.",
+   "A closed crate with legs. I love those.",
+   "The Medicus looks inside. I only look convinced.",
+   "He could be a legend. He could be lunch.",
+   "Ask me after the Medicus. Then I will have known all along.",
+   "I have an opinion about him. It is a surprise, also for me.",
+   "Never judge a man before he is weighed, washed and paid for."
+  ],
+  "bedarf": [
+   "One to win, one to stand in front.",
+   "We are short of men. I counted, then I counted the beds.",
+   "Buy now. Good men go early, bad men are still there at supper.",
+   "I need fresh shoulders. Somebody attached to them would be nice.",
+   "There are holes in this squad. I can see daylight and two rats.",
+   "A house without new men is a house with loud echoes.",
+   "Get me bodies. I will find the talent, or a use for the bodies."
+  ],
+  "niemand": [
+   "Nobody. We are full of people.",
+   "No more men. The last one sleeps in the cheese.",
+   "Close your purse. I never thought I would say that.",
+   "We have enough. Some would say more than enough. He is behind you."
+  ],
+  "markt": [
+   "Good bones. I know bones. I was once hit by some.",
+   "Five faces. I trust one of them, and only from the left.",
+   "The seller winked at me. I winked back. Now I own a goat.",
+   "That one looked me in the eye. The wrong one, but still.",
+   "Never buy the smile. Teeth can be borrowed.",
+   "I can read a face from across the street. Up close it blurs.",
+   "If I am wrong, he was a bargain. If I am right, I was here first.",
+   "He has the look. I forget which look, but he has all of it."
+  ],
+  "stuhl": [
+   "One tap. Genius or gardener.",
+   "The Medicus aims. I look away. That is our system.",
+   "It is only a small hammer. I asked for the small one.",
+   "A man is like a jug. Sometimes you tap it and it sings.",
+   "He will feel nothing. Then something. Then very little."
+  ],
+  "op": [
+   "Old wounds are like old friends. They talk when it rains.",
+   "Open him up, tidy up, close him up. I do it with my wardrobe.",
+   "Something rattles in him when he turns. I would like it to stop.",
+   "He creaks. I would like to know which part, and so would he."
+  ],
+  "tausch": [
+   "Two average men make one good man and a lot of leftovers.",
+   "The Medicus calls it surgery. I call it shopping.",
+   "The arm is wasted on him. He only waves with it.",
+   "I asked them both. One nodded. It was not his arm.",
+   "Measure twice, cut once, run if the numbers differ.",
+   "It is a lovely arm. It simply lives at the wrong address."
+  ],
+  "leer": [
+   "Everybody keeps his parts today.",
+   "Nobody needs cutting. The Medicus is sulking.",
+   "I looked for a reason to operate. I even lifted a few hats.",
+   "All parts where they belong. How dull. How rare."
+  ]
+ }
+}
