@@ -5,8 +5,9 @@
 // Rüstung dämpft doppelt: Der Schaden aus dem Kampf ist schon kleiner, und hält sie, bleibt von Klinge und Spitze nur der Stoß (dumpf).
 // Gerechnet wird gegen die Wache, die gerade gilt (basis): gleich welche Waffe und welcher Schild. Neue Waffen (FS21, FS22, FS24, FS26) brauchen hier nichts zu tun, sie melden nur ihre Wache mit Rang 0 an.
 // Faust gegen bloße Hände bleibt in faust-treffer.js (FS8). Schlägt er selbst gerade zu, zuckt nur der Körper (zucken), Hand und Ziel bleiben. Blut malt weiter der Kampf. Liest nur: kein Kampfzufall, kein Spielstand, keine Merker am Kämpfer.
+// FS58 (Nacharbeit, aus mit ?fs58=0): Bricht der Kampf seinen eigenen Schlag ab, antwortet er sofort ganz, die Waffe sackt ihm weg (abbruch); springt er dabei zurück, gibt der Oberkörper trotzdem nach (zucken). Steckende Pfeile zeigen dorthin, woher sie kamen (pfeil, gerufen aus arena.js).
 (()=>{
-const M=window.MG,N=M&&M.natur;if(!N||!N.kern||N.wunde)return;const{kurve,zug,spitze}=N.kern;
+const M=window.MG,N=M&&M.natur,AN58=!window.FS58AUS;if(!N||!N.kern||N.wunde)return;const{kurve,zug,spitze}=N.kern;
 const kl=(x,a,b)=>x<a?a:x>b?b:x,zw=(a,b,u)=>a+(b-a)*u,sanft=u=>{u=kl(u,0,1);return u*u*(3-2*u)},TEMPO=()=>M.combatStepRate||1.12;
 const OHNE={s:5/9,getroffen:.95,rudern:.3,blick:.7},regler=l=>N.koennen?N.koennen.regler(l):OHNE,stufe=z=>z.koennen?z.koennen.eigen:6;
 
@@ -135,14 +136,22 @@ function forme(id,l,g,tausch=false){const j=Math.round(kl(g,.4,1.8)*10),key=id+l
  MERK.set(key,R);return R}
 const ende=K=>K[K.length-1][0]/1000;
 
+// ══════ FS58: War er beim Treffer mitten im eigenen Schlag? ══════ gemerkt, bevor der Kampf den Schlag abbricht (sim.js: tryInterrupt, startBackstep)
+const OFFEN=new WeakMap(),holtAus=a=>(a.wind>0||!!a.pendingStrike)&&!tritt(a),tritt=a=>a.kickTimer>0||a.shieldBashTimer>0/* Tritt und Schildstoß enden ohne Schwung, das ist kein Abbruch */;
+if(AN58){const R=M.combatResponses,i0=R&&R.impact;if(i0)R.impact=function(a,b){if(b&&typeof b==='object')OFFEN.set(b,{t:M.s.battle?.time||0,offen:holtAus(b),liegt:!!(b.down||b.fallTimer>0)});return i0.apply(this,arguments)}}
+// Ausholen oder ausstehender Schlag weg, ohne dass er zugeschlagen hat: abgebrochen. Beginnt er den nächsten, gehört der Körper wieder dem Schlag
+function abbruch(a,q){if(q.ab!=null)return!(holtAus(a)||a.swing>0||tritt(a));if(!q.offen||holtAus(a))return false;q.offen=false;if(a.swing>0||tritt(a)||q.seit>.3)return false;q.ab=q.seit;q.g=Math.max(q.g,.85);return true}
+// Wie sehr ihm die Waffe wegsackt: schnell herunter, der Könner hat sie eher wieder oben
+const sackt=(q,s)=>{if(q.ab==null)return 0;const u=q.seit-q.ab;return sanft(u/.1)*(1-sanft((u-zw(.3,.16,s))/zw(.36,.22,s)))*Math.min(1.1,q.g)*zw(1,.5,s)};
+
 // ══════ Welcher Treffer zählt gerade? ══════
 const LETZT=new WeakMap(),bloss=(z,T)=>z.w.id==='fist'&&(T.waffe==='fist'||T.waffe==='kick'||T.waffe==null);
 function neu(z,T){const a=z.a,schutz=(()=>{try{return M.armorProtection(a.g,T.stelle)||0}catch(e){return 0}})(),k0=klasse(T),hart=k0!=='wucht'&&k0!=='stoss'&&k0!=='pfeil'&&dumpf(T.schaden,schutz),B=N.kern.von(a),facing=B?B.nun.facing:1,v=T.von,hinten=!!v&&(v.x-a.x)*facing<-8,id=art(hart?'wucht':k0,T.stelle,hinten),li=z.w.hand==='l',P=ARM.exec(T.stelle)||SCHULTER.exec(T.stelle),b=BEIN.exec(T.stelle);
- const waffenarm=!!P&&P[1]===(li?'l':'r');return{nr:T.nr,t0:z.t-T.seit,id,klasse:hart?'dumpf':k0,schaden:T.schaden,stelle:T.stelle,g:staerke(T.schaden,a.stagger>0,hart),arm:P?waffenarm?'m':'o':null,tausch:!!(P&&!waffenarm||b&&b[1]==='l'),v:.94+.14*z.wurf(T.nr*5+2)}}
+ const waffenarm=!!P&&P[1]===(li?'l':'r');const O=OFFEN.get(a);return{offen:!!O&&O.offen&&Math.abs(O.t-T.t)<.001,ab:null,nr:T.nr,t0:z.t-T.seit,id,klasse:hart?'dumpf':k0,schaden:T.schaden,stelle:T.stelle,g:staerke(T.schaden,a.stagger>0,hart),arm:P?waffenarm?'m':'o':null,tausch:!!(P&&!waffenarm||b&&b[1]==='l'),v:.94+.14*z.wurf(T.nr*5+2)}}
 function von(z){const a=z.a,T=z.treffer;if(a.surrendered)return null;let q=LETZT.get(a);const taumelt=a.stagger>0;
  if(T&&!T.geblockt&&(!q||q.nr!==T.nr)){if(bloss(z,T)){if(q)LETZT.delete(a);return null}q=neu(z,T);LETZT.set(a,q)}
  if(!q||z.t<q.t0-.02||z.t-q.t0>3)return null;const seit=Math.max(0,z.t-q.t0);if(taumelt&&seit<.06)q.g=Math.max(q.g,1.12);
- if(T&&T.geblockt&&T.nr>q.nr&&!taumelt)return null;q.seit=seit;return q}
+ if(T&&T.geblockt&&T.nr>q.nr&&!taumelt)return null;q.seit=seit;q.brich=abbruch(a,q);return q}
 const kform=(q,z)=>forme(q.id,stufe(z),q.g*q.v,q.tausch);
 
 // ══════ Die Wache, von der aus er zuckt ══════ dieselbe Bewegung, die ohne Treffer liefe
@@ -174,7 +183,7 @@ function frei(z,p){if(!p.m||p.w===undefined)return p;const T=spitze(z.w);if(!T)r
 
 const HAENGT=['sandKick','wipeTimer','jumpTimer','postKickPose','kickTimer','dodgeTimer'];
 zug('waffen-treffer',{rang:31,weich:.07,lauf:true,ellbogen:true,ziel:false,trotz:['stagger'].concat(HAENGT),
- gilt:z=>{const a=z.a;if(!(a.stagger>0)&&HAENGT.some(k=>a[k]>0))return false;const q=von(z);if(!q||eigener(z,q.seit)||q.seit>.12&&N.parade&&N.parade.deckt(z)/* FS30: er blockt schon wieder */)return false;const e=ende(kform(q,z));if(a.stagger>0)return q.seit<e+1?{key:q.nr,links:z.w.hand==='l'}:false;
+ gilt:z=>{const a=z.a;if(!(a.stagger>0)&&HAENGT.some(k=>a[k]>0))return false;const q=von(z);if(!q||!q.brich&&eigener(z,q.seit)||q.seit>.12&&N.parade&&N.parade.deckt(z)/* FS30: er blockt schon wieder */)return false;const e=ende(kform(q,z));if(a.stagger>0)return q.seit<e+1?{key:q.nr,links:z.w.hand==='l'}:false;
   if(q.seit>.3&&(a.block||a.guardTime>0||a.shieldBashTimer>0||a.fullDraw||a.reloadTimer>0))return false;return q.seit<e?{key:q.nr,links:z.w.hand==='l'}:false},
  haltung:z=>{const q=von(z),a=z.a,l=stufe(z),r=regler(l),s=r.s,li=z.w.hand==='l',B=basis(z),K=kform(q,z),A=ANTWORT[q.id],d=kurve(K,q.seit*1000),p=Object.assign({},B),sch=!!z.fs27a;
   p.t=Math.min(15,B.t+d.t);p.l=(B.l||0)+d.l;p.n=(B.n||0)+d.n;p.x=(B.x||0)+d.x;p.s=(B.s||0)+(li?-d.s*.45:d.s);p.um=d.um;p.k=(B.k||[0,0,0]).map((v,i)=>v+d.k[i]);for(const k of['r','f'])p[k]=B[k].map((v,i)=>i===1?Math.min(0,v+d[k][1]):v+d[k][i]);
@@ -190,6 +199,8 @@ zug('waffen-treffer',{rang:31,weich:.07,lauf:true,ellbogen:true,ziel:false,trotz
   // Griff an die Wunde: Zeiten. Der Waffenarm sinkt dabei nach vorn, damit er sie nicht verdeckt
   const G=p.o?greift(q,z,s)*(1-kw*.4):0,e=ende(K)*1000,ms=q.seit*1000,zu=sanft((ms-60)/80),an=sanft((ms-150)/130),ab=1-sanft((ms-(e-330))/130),los=1-sanft((ms-(e-150))/150),halt=an*ab;
   if(G>.05&&p.m&&q.arm!=='m'&&!zwei&&!li){const h=G*halt*(KOPF[q.stelle]?.45:.85);p.m=[zw(p.m[0],p.l+20,h),zw(p.m[1],-31,h)];if(p.w!==undefined)p.w=zw(p.w,.3,h)}
+  // FS58: Der Schlag ist abgebrochen, der Schwung verpufft: Die Waffe sackt weg, er tritt aus dem Schritt zurück
+  {const e=sackt(q,s);if(e>0){if(p.m&&q.arm!=='m'){p.m=[p.m[0]-3*e,p.m[1]+11*e];if(p.w!==undefined)p.w=zw(p.w,.95,.75*Math.min(1,e))}p.t=Math.min(15,p.t+1.6*e);p.x-=2*e;p.f=[p.f[0]-3*e,p.f[1],p.f[2]]}}
   frei(z,p);
   if(zwei){const c=Math.cos(p.w-B.w),n=Math.sin(p.w-B.w),x=B.o[0]-B.m[0],y=B.o[1]-B.m[1];p.o=[p.m[0]+c*x-n*y,p.m[1]+n*x+c*y]}
   // Der hintere Arm schwingt vorn am Körper vorbei nach oben (nur dort wechselt er die Ebene, Regel 6) und legt sich dann auf die Wunde; zurück denselben Weg
@@ -197,8 +208,23 @@ zug('waffen-treffer',{rang:31,weich:.07,lauf:true,ellbogen:true,ziel:false,trotz
    if(W){const S0=15*Math.max(zu*(1-an),an*(1-ab)*los),aus=[p.l+(li?24:22),-68],k=G*zu*los;if(!li)p.s=zw(p.s,zw(Math.max(p.s,S0),-1,halt),G);const Q=[zw(aus[0],W[0],halt),zw(aus[1],W[1],halt)];p.o=[zw(p.o[0],Q[0],k),zw(p.o[1],Q[1],k)];if(!li){p.vorn=k>.2;if(p.vorn)p.o[0]=Math.max(p.o[0],p.l-9+p.s+4)/* sonst zeigte der Ellbogen hinter den Rücken (Regel 3) */}p.e=Object.assign({},p.e,{[li?'r':'l']:zw(1,li?1:.05,k)});if(z.w.twoHand)delete p.g}}
   if(sch&&p.o)p.o[0]=Math.max(p.o[0],p.l+14+Math.max(0,p.s*.5))/* der Schild rutscht nie hinter den Rücken */;return p}});
 
+// ══════ FS58: Der Treffer bricht den Schlag ab, und er springt zurück ══════ Beine und Bahn gehören dem Sprung (parade.js), Rumpf, Kopf und Arme geben dem Treffer nach
+function imSprung(z,p,q){q.wz=true;const s=regler(stufe(z)).s,K=kform(q,z),d=kurve(K,q.seit*1000),k=.85*sanft(q.seit/.03),e=q.ab!=null?sackt(q,s):.7*sanft(q.seit/.1),o=Object.assign({},p),zwei=z.w.twoHand&&p.m&&p.o&&p.w!==undefined,sch=!!z.fs27a;
+ o.t=Math.min(15,p.t+Math.max(0,d.t)*.5*k);o.l=(p.l||0)+d.l*k;o.n=(p.n||0)+d.n*k;o.k=(p.k||[0,0,0]).map((v,i)=>v+d.k[i]*k);o.s=(p.s||0)+(z.w.hand==='l'?-.45:1)*d.s*.6*k;if(d.um)o.um=Math.max(p.um||0,d.um*k);
+ if(p.m){const h=ANTWORT[q.id].haengt&&q.arm==='m'?1:.8;o.m=[p.m[0]+(d.m[0]+d.l*.6)*k-3*e,p.m[1]+Math.max(d.m[1],-4)*k+10*e*h];if(p.w!==undefined)o.w=zw(p.w+d.w*k,.95,.6*Math.min(1,e)*h)}
+ if(p.o)o.o=zwei?p.o:sch?[p.o[0]+d.l*.6*k,p.o[1]+Math.max(0,d.o[1])*.5*k]:[p.o[0]+(d.o[0]+d.l*.6)*k,p.o[1]+d.o[1]*.6*k];frei(z,o);
+ if(zwei){const c=Math.cos(o.w-p.w),n=Math.sin(o.w-p.w),x=p.o[0]-p.m[0],y=p.o[1]-p.m[1];o.o=[o.m[0]+c*x-n*y,o.m[1]+n*x+c*y]}return o}
+
+// ══════ FS58: Steckende Pfeile ══════ Der Schaft zeigt im Bild dorthin, wo der Schütze stand, wie beim Flug. Dreht sich der Getroffene, dreht sich der Pfeil mit; steckt er im Liegenden, bleibt er in dessen Lage fest
+// von = Flugrichtung gegen die Blickrichtung (sim.js embedArrow), ohne Angabe bleibt das heutige Bild. weg = Einstich auf der abgewandten Seite, nur das Heck ragt über den Umriss
+const LIEG=new WeakMap();
+function pfeil(c,a,arrow,back){if(!AN58||arrow.von==null)return null;const w=(a.a||0)+arrow.von+Math.PI,cx=Math.cos(w),cy=Math.sin(w),m=c.getTransform?c.getTransform():null,f=m?(m.a*m.d-m.b*m.c<0?-1:1):Math.cos(a.a||0)<0?-1:1,cv=Math.cos(arrow.von);let kipp=LIEG.get(arrow);
+ if(kipp===undefined){const O=OFFEN.get(a);kipp=m&&O&&O.liegt&&Math.abs((M.s.battle?.time||0)-O.t)<.25?Math.atan2(m.b,m.a*f):0;LIEG.set(arrow,kipp)}
+ let x=cx*f,y=cy*.8-.16*(1-Math.abs(cy)*.6);if(kipp){const k=Math.cos(kipp),n=Math.sin(kipp);[x,y]=[k*x+n*y,-n*x+k*y]}const l=Math.hypot(x,y)||1;x/=l;y/=l;
+ return{dir:x<0?-1:1,w:Math.atan2(y,Math.abs(x)),quer:1-Math.max(Math.abs(x),.1),x,y,weg:Math.abs(cy)>.5?cy<0:(cv<=0)===back/* von der Seite des Betrachters her ist der Einstich immer zu sehen */}}
+
 // ══════ Mitten im eigenen Schlag getroffen ══════ Kopf, Brust und Knie zucken, Hand, Klinge und Ziel bleiben. Fäuste: weiter faust-treffer.js, wenn eine Faust traf
-{const alt=N.kern.zucken;N.kern.zucken=(z,p,id)=>{if(id==='waffen-treffer'||(z.treffer&&bloss(z,z.treffer)))return alt?alt(z,p,id):p;if(/^(faust|waffen|schild)-(treffer|deckung|abwehr|klammern|block)$/.test(id))return p;const q=von(z);if(!q||q.seit>.36||p.t===undefined)return p;const u=q.seit,r=regler(stufe(z)),e=(u<.04?u/.04:1-sanft((u-.04)/.32))*Math.min(1.25,q.g*r.getroffen),A=ANTWORT[q.id],K=A.K[1][1],o=Object.assign({},p);
+{const alt=N.kern.zucken;N.kern.zucken=(z,p,id)=>{if(id==='waffen-treffer'||(z.treffer&&bloss(z,z.treffer)))return alt?alt(z,p,id):p;if(/^(faust|waffen|schild)-(treffer|deckung|abwehr|klammern|block)$/.test(id))return p;const q=von(z);if(q&&AN58&&id==='waffen-weichen'&&p.t!==undefined&&(q.wz||q.brich||q.offen&&z.a.jumpTimer>0))return imSprung(z,p,q);if(!q||q.seit>.36||p.t===undefined)return p;const u=q.seit,r=regler(stufe(z)),e=(u<.04?u/.04:1-sanft((u-.04)/.32))*Math.min(1.25,q.g*r.getroffen),A=ANTWORT[q.id],K=A.K[1][1],o=Object.assign({},p);
  if(p.k)o.k=[p.k[0]+K.k[0]*.8*e,p.k[1]+K.k[1]*.7*e,p.k[2]+K.k[2]*.6*e];o.l=(p.l||0)+kl(K.l,-3,3)*.6*e;o.t=Math.min(15,p.t+(A.bein?5:1.4)*e);if(K.um)o.um=.28*Math.min(1,e);return o}}
-N.wunde={ANTWORT,forme,art,klasse,dumpf,staerke,ende,greift,von:a=>LETZT.get(a)};
+N.wunde={fs58:AN58,pfeil:AN58?pfeil:null,ANTWORT,forme,art,klasse,dumpf,staerke,ende,greift,von:a=>LETZT.get(a)};
 })();

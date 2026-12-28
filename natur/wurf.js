@@ -5,6 +5,7 @@
 // versatz (gerufen aus kern.js): Im Bild läuft er ein paar Punkte an und nach, sein Platz im Kampf bleibt.
 // flug (gerufen aus arena.js): Was fliegt, beginnt im Bild genau in der gemalten Hand und gleitet auf den ersten Punkten in seine wirkliche Bahn. Die Leine des Netzes hängt an der Hand.
 // inHand / gefangen (gerufen aus arena.js): das Netz in der Hand und über dem Gefangenen; die Maschen liegen an seinen wirklich gemalten Händen, am Kopf und am Boden an. Farben aus netz-art.js.
+// FS58 (Nacharbeit, aus mit ?fs58=0): Fällt der Gefangene hin, fällt dasselbe Netz mit und liegt über ihm (faellt), beim Aufstehen kommt es wieder mit hoch.
 // Liest nur. Kein Kampfzufall, kein Spielstand, keine Merker am Kämpfer.
 (()=>{
 const M=window.MG,N=M&&M.natur;if(!N||!N.kern||N.wurf)return;const{mische,kurve,zug}=N.kern;
@@ -149,10 +150,38 @@ function gefangen(c,a,NK,Q){if(!NK||!NK.nun||NK.nun.zug!=='netz-zappeln')return 
  const rechts=[Q.m,Q.o].filter(h=>h.x>Q.kopf.x),links=[Q.m,Q.o].filter(h=>h.x<=Q.kopf.x);
  const dazu=(L,sd)=>L.flatMap(h=>[h,{x:h.x+sd*2,y:(h.y-49)/2+4}]),RE=dazu(rechts,1),LI=dazu(links,-1)/* Hand und Ellbogen */,breit=(y,sd,w)=>{for(const h of sd>0?RE:LI){const d=(y-h.y+1)/11,k=Math.exp(-d*d),n=(h.x-Q.kopf.x)*sd+6;if(n>w)w+=(n-w)*k}return w};
  const G=[];for(let j=0;j<=R;j++){const odd=j%2,n=odd?B:B+1,T=j/R,row=[],fall=Math.pow(T,1.05);for(let i=0;i<n;i++){const f=((i+(odd?.5:0))/B)*2-1,sd=f<0?-1:1,bo=NK.vonBoden(f*27*(1+slide*.25),1+(1-f*f)*3),y=top[1]+(bo[1]-top[1])*fall*(.15+.85*L)+(1-Math.abs(f))*-.5;let w=T<.06?0:(9+17*Math.pow(T,.62))*(1.2-.2*L);w=T<.06?2:L>.7?breit(y,sd,w):w;const jit=(hash(i,j,a.netQ||1)-.5)*1.5,mx=Q.kopf.x+(bo[0]-f*27-Q.kopf.x)*T,x0=mx+f*w,x=T>.8?zw(x0,bo[0],(T-.8)/.2*L):x0;row.push([x+jit,y+jit*.6])}G.push(row)}
- const S=[];for(let j=0;j<R;j++){const odd=j%2;G[j].forEach((p,i)=>{for(const k of odd?[i,i+1]:[i-1,i]){const e=G[j+1][k];if(e&&!(torn&&hash(i,j,k)<torn))S.push([p,e])}})}const Rd=G[R];for(let i=0;i<Rd.length-1;i++)S.push([Rd[i],Rd[i+1]]);
+ const Z=folge58(a,G,Q,false);if(Z){c.save();aufrecht(c,Q);knuepfe(c,Z,torn,C);c.restore()}else knuepfe(c,G,torn,C);return true}
+// Maschen, Rand und Bleigewichte
+function knuepfe(c,G,torn,C){const R=G.length-1;const S=[];for(let j=0;j<R;j++){const odd=j%2;G[j].forEach((p,i)=>{for(const k of odd?[i,i+1]:[i-1,i]){const e=G[j+1][k];if(e&&!(torn&&hash(i,j,k)<torn))S.push([p,e])}})}const Rd=G[R];for(let i=0;i<Rd.length-1;i++)S.push([Rd[i],Rd[i+1]]);
  c.save();c.lineWidth=1;c.strokeStyle=C[1];c.beginPath();for(const[p,e]of S)seg(c,p,e,1);c.stroke();c.lineWidth=DICK;c.strokeStyle=C[0];c.beginPath();for(const[p,e]of S)seg(c,p,e);c.stroke();
- for(const p of Rd){c.fillStyle='#22201c';c.fillRect(Math.round(p[0])-1,Math.round(p[1])-1,4,4);c.fillStyle='#8b867c';c.fillRect(Math.round(p[0]),Math.round(p[1]),2,2)}c.restore();return true}
+ for(const p of Rd){c.fillStyle='#22201c';c.fillRect(Math.round(p[0])-1,Math.round(p[1])-1,4,4);c.fillStyle='#8b867c';c.fillRect(Math.round(p[0]),Math.round(p[1]),2,2)}c.restore()}
+
+// ══════ FS58: Das Netz fällt mit ══════ Fällt, liegt, kniet oder steht ein Gefangener auf, hängt dasselbe Netz an ihm: Die Mitte bleibt am Kopf, die Reihen laufen den Körper entlang bis zu den Füßen, der Rand mit dem Blei liegt am Boden.
+// Jeder Knoten hat Gewicht und wird seinem Platz nachgezogen (folge58): Beim Sturz bleibt das Netz erst zurück, schlägt dann auf und sackt zusammen. Gerechnet im aufrechten Bild der Figur (Füße bei 0), Q = Lage aus arena.js {x, y, w Drehung, f Blickseite, t Uhr, A Gelenke}
+const AN58=!window.FS58AUS,HAENGT58=new WeakMap(),aufrecht=(c,Q)=>{c.rotate(-Q.w);c.translate(-Q.x,-Q.y)};
+function folge58(a,G,Q,liegt){if(!AN58||Q.w===undefined||a.lift)return null;let S=HAENGT58.get(a);const co=Math.cos(Q.w),si=Math.sin(Q.w),auf=liegt?G:G.map(r=>r.map(p=>[Q.x+co*p[0]-si*p[1],Q.y+si*p[0]+co*p[1]])),n=auf.reduce((s,r)=>s+r.length,0),neu=!S||S.n!==n||S.at!==a.netAt||Q.t<S.t||Q.t-S.t>.2;
+ if(neu){if(!liegt&&!S){/* steht nur: Knoten merken, falls er gleich fällt */}HAENGT58.set(a,S={n,at:a.netAt,t:Q.t,f:Q.f,p:new Float32Array(n*2),v:new Float32Array(n*2),k:0});let i=0;for(const r of auf)for(const p of r){S.p[i++]=p[0];S.p[i++]=p[1]}return liegt?auf:null}
+ const dt=Q.t-S.t;if(S.f!==Q.f){S.f=Q.f;for(let i=0;i<n*2;i+=2){S.p[i]=-S.p[i];S.v[i]=-S.v[i]}}S.t=Q.t;S.k=liegt?1:Math.max(0,S.k-dt/.4);
+ if(!liegt&&!(S.k>0)){/* er steht: genau das Netz aus FS29, nur mitgeschrieben */let i=0;for(const r of auf)for(const p of r)for(let k=0;k<2;k++,i++){if(dt>0)S.v[i]=kl((p[k]-S.p[i])/dt,-160,160);S.p[i]=p[k]}return null}
+ const N0=Math.max(dt>0?1:0,Math.ceil(dt*240)),h=dt/Math.max(1,N0);for(let q=0;q<N0;q++){let i=0;for(let j=0;j<auf.length;j++){const T=j/(auf.length-1),o=zw(70,24,Math.sqrt(T)),D=1.7*o/* oben zieht der Kopf mit, der Rand schleift nach */;for(const p of auf[j])for(let k=0;k<2;k++,i++){S.v[i]+=((p[k]-S.p[i])*o*o-S.v[i]*D)*h;S.p[i]+=S.v[i]*h;if(k&&S.p[i]>p[1]+2){S.p[i]=p[1]+2;if(S.v[i]>0)S.v[i]*=-.2}}}}
+ {let i=0;for(let j=0;j<4;j++){const u=1-j/4;for(const p of auf[j])for(let k=0;k<2;k++,i++)S.p[i]=zw(S.p[i],p[k],u)}}/* die Mitte hängt am Kopf */
+ let i=0;const u=liegt?1:sanft(S.k);return auf.map(r=>r.map(p=>{const x=S.p[i++],y=S.p[i++];return[zw(p[0],x,u),zw(p[1],y,u)]}))}
+function faellt(c,a,Q){if(!AN58||a.lift||a.splitPiece||a.g.bisected||a.g.body.head?.missing||!Q.A)return false;const q=netz(a),co=Math.cos(Q.w),si=Math.sin(Q.w),U=p=>[Q.x+co*p.x-si*p.y,Q.y+si*p.x+co*p.y],A=Q.A,R=10,B=8,L=q.land,slide=q.ruck,torn=q.u>.55?(q.u-.55)*.5+slide*.25:0;
+ const mitte=(p,r)=>p&&r?{x:(p.x+r.x)/2,y:(p.y+r.y)/2}:p||r,H=Q.kopf,br=A.chest||{x:H.x,y:H.y+16},hu={x:0,y:-30},kn=mitte(A.r_kn,A.l_kn)||{x:0,y:-15},fu=mitte(A.rf,A.lf)||{x:0,y:0};
+ // Achse vom Scheitel zu den Füßen
+ const hx=H.x-br.x,hy=H.y-br.y,hl=Math.hypot(hx,hy)||1,X=[{x:H.x+hx/hl*13,y:H.y+hy/hl*13},H,{x:br.x,y:br.y-4},hu,kn,fu].map(U),W=[0];for(let i=1;i<X.length;i++)W.push(W[i-1]+Math.max(.5,Math.hypot(X[i][0]-X[i-1][0],X[i][1]-X[i-1][1])));const lang=W[W.length-1];
+ const achse=T=>{const s=kl(T,0,1)*lang;let i=1;while(i<W.length-1&&W[i]<s)i++;const u=(s-W[i-1])/(W[i]-W[i-1]);return[zw(X[i-1][0],X[i][0],u),zw(X[i-1][1],X[i][1],u)]};
+ let dx=X[0][0]-X[5][0],dy=X[0][1]-X[5][1];const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const lie=sanft((Math.abs(dx)-.25)/.6),px=-dy,py=dx*.62;/* quer zum Körper: im Stehen zur Seite, im Liegen in die Tiefe */
+ // Was sich darunter hebt: Hände, Ellbogen, Knie, Füße
+ const T0=slide*.2,st=[];for(const p of[{x:H.x+4,y:H.y-3},{x:H.x-4,y:H.y-3},Q.m,Q.o,A.r_el,A.l_el,A.r_kn,A.l_kn,A.rf,A.lf])if(p){const h=U(p),T=kl(((X[0][0]-h[0])*dx+(X[0][1]-h[1])*dy)/dl,0,1),m=achse(T);st.push([T,m[1]-h[1],(h[0]-m[0])*px+(h[1]-m[1])*py,h[1]])}
+ const sand=Math.max(4,...st.map(q=>q[3]),X[3][1])+2,wach=!a.down&&!a.g.dead?1:0,G=[];
+ for(let j=0;j<=R;j++){const odd=j%2,n=odd?B:B+1,T=j/R,Ta=zw(T0,1.05,T),m=achse(Ta),row=[],rand=kl((T-.8)/.2,0,1);let hoch=9,b0=T<.06?zw(2,7,lie):(9+17*Math.pow(T,.62))*zw(1,.86,lie),br1=b0,bl1=b0;
+  for(const[Th,h,s]of st){const k=Math.exp(-Math.pow((Ta-Th)*lang/11,2));hoch=Math.max(hoch,(h+4)*k);if(T>.06)if(s>0)br1=Math.max(br1,(s+6)*k);else bl1=Math.max(bl1,(6-s)*k)}
+  hoch+=wach*1.3*Math.sin(Q.t*8.5+T*6);
+  for(let i=0;i<n;i++){const f=((i+(odd?.5:0))/B)*2-1,w=f*(f>0?br1:bl1),ru=1-f*f,boden=zw(1+ru*3,sand+4*f*Math.sign(dx||1),lie);let x=m[0]+w*px-dx*lie*rand*ru*9/* der Rand liegt als Bogen um die Füße */,y=m[1]+w*py-lie*Math.sqrt(ru)*hoch;y=zw(y,boden,rand*(1-lie*.6*ru));if(lie>0){/* seitlich fällt es vom Körper bis auf den Sand */const g=Math.pow(Math.abs(f),1.6)*lie;y=zw(y,boden,g*.8)}
+   const jit=(hash(i,j,a.netQ||1)-.5)*zw(1.5,3,lie);row.push([x+jit,Math.min(y+jit*.5,boden+1)-(1-L)*14*(1-T*.6)])}G.push(row)}
+ const Z=folge58(a,G,Q,true);if(!Z)return false;c.save();aufrecht(c,Q);knuepfe(c,Z,torn,COL(a.netQ));c.restore();return true}
 // Für tests/fs29.cjs: Versatz im Bild gegen die Rechnung, null = heutiges Flugbild
 const abstand=p=>{const e=p.snapshot&&FLUG.get(p.snapshot);if(!e||e.aus)return null;const k=1-sanft(((p.travel||0)-e.t0)/e.weg);return{x:p.x+e.x*k,y:p.y-(p.z||0)+e.y*k,k,ab:p.travel-e.t0,weg:e.weg}};
-N.wurf={ART,abstand,LOS,VOR,hand,versatz,flug,inHand,gefangen,von:a=>MERK.get(a)};
+N.wurf={ART,abstand,LOS,VOR,hand,versatz,flug,inHand,gefangen,faellt,fs58:AN58,von:a=>MERK.get(a)};
 })();
