@@ -1,0 +1,218 @@
+{
+ "hinweis": "MA1 (MANAGER_FAHRPLAN.md): Texte für What's On, den Turniertag und Quintus Suggests (manager/kalender.js, manager/zettel.js). Spiel nur Englisch, Vorschläge (Regel 11). Listen sind Sprüche von Quintus: je Seite und Karte einer, höchstens 95 Zeichen, gewählt nach dem Spieltag. Zahlen stehen nie im Spruch, sondern daneben. {name} Mann, {n} Zahl, {tag} Spieltag. Schlüssel tr., hr., tk., bs., rat. und leer. kommen so aus termine.js, kampfrat.js und einsatz.js.",
+ "texte": {
+  "zurueck": "Back",
+  "zu": "Close",
+  "heute": "today",
+  "tag": "day {n}",
+  "quintus": "Quintus Synergus, your manager",
+  "nichtwissen": "Nobody knows",
+  "gefahr.offen": "danger unknown",
+  "gold": "{n} gold",
+
+  "kal.titel": "What’s On",
+  "kal.monat": "30 days",
+  "kal.strich": "Dashed: day is certain, place may still move.",
+  "kal.naechstes": "Next, in {n} days",
+  "kal.naechstes.0": "Today",
+  "kal.naechstes.1": "Tomorrow",
+  "kal.gemerkt": "Pinned: {name}, day {tag}",
+  "kal.brief": "A letter. Answer by day {n}.",
+  "kal.nichts": "Nothing on",
+  "kal.nichts.satz": "No tournament within reach. Everyday fights still go on, ask me about today.",
+  "kal.heute": "What about today?",
+  "kal.leer": [
+   "Nobody is fighting anybody for thirty days. I looked under the beds. Somebody lives there.",
+   "A month of peace. Do not worry, my friend. I have written to people.",
+   "Empty. Like the promises of my competitors, and like my competitors."
+  ],
+  "kal.einer": [
+   "One date, my friend. One. I have washed the toga and sharpened somebody.",
+   "Only one this month. He had better be good. Or cheap to bury."
+  ],
+  "kal.wenige": [
+   "A few good days to make money. The rest of the month I call overheads.",
+   "Between you and me: pace yourself. The men cannot, so somebody has to.",
+   "I only want the best for you. The rest I have put down for Thursday."
+  ],
+  "kal.viele": [
+   "You have never been this popular, my friend. Mostly with undertakers.",
+   "A full calendar keeps a man young. Well. It keeps him from getting old.",
+   "So many dates, so few men. I have started to number them."
+  ],
+  "kal.plan": [
+   "{name} is booked. I told his mother it is a holiday.",
+   "I have a man for the good one. He knows. He took it sitting down.",
+   "{name} trains, I supervise. We are both exhausted. He looks worse."
+  ],
+
+  "art.gladiator": "Gladiators",
+  "art.archer": "Archers",
+  "art.race": "Dog races",
+  "art.beast": "Beasts",
+  "stand.0": "in pencil",
+  "stand.1": "in ink",
+  "stand.lang.0": "In pencil: the place may still move",
+  "stand.lang.1": "In ink: the sign is up",
+  "weg.stunden": "{n} hours on foot",
+  "weg.tag": "1 day on foot",
+  "weg.tage": "{n} days on foot",
+  "fuss.keiner": "nobody fit",
+  "fuss.keiner.race": "no dog fit",
+  "fuss.keiner.beast": "no beast fit",
+  "fuss.keiner.archer": "no archer fit",
+
+  "tr.name.sand": "Stay on the Sand",
+  "tr.name.lastman": "Last Man Walking",
+  "tr.name.coffins": "Three Coffins",
+  "tr.name.funeral": "The Second Funeral",
+  "tr.name.leftovers": "The Emperor’s Leftovers",
+  "tr.name.challenge": "A challenge",
+  "tr.regel.sand": "One man, five opponents, one after another.",
+  "tr.regel.lastman": "Eight men, three rounds, losers leave.",
+  "tr.regel.coffins": "Two rounds. The coffins are included.",
+  "tr.regel.funeral": "Lose once, try again. Lose twice, thank you.",
+  "tr.regel.leftovers": "Two days, four rounds, the best men there are.",
+  "tr.regel.challenge": "Another school wants a word. With weapons.",
+  "tr.einlass.kaempfe": "three arena fights first",
+  "tr.einlass.einladung": "by invitation only",
+  "hr.dash": "The Alley Dash",
+  "hr.mile": "The Market Mile",
+  "hr.long": "The Long Way Home",
+  "hr.weight": "The Dead Weight",
+  "tk.bite": "One Bite",
+  "tk.last": "Last Beast Standing",
+  "tk.dinner": "Dinner Theatre",
+  "tk.ark": "The Ark",
+  "bs.meet": "The Archers’ Meet",
+  "bs.quiver": "The Last Quiver",
+
+  "tt.heute": "Go today",
+  "tt.danach": "After this plan",
+  "tt.jetzt": "If he goes",
+  "tt.sieg": "to win it all",
+  "tt.tod": "{n} he dies",
+  "tt.rat": "wait",
+  "tt.gleich": "More practice would change almost nothing.",
+  "tt.wenn": "What happens if you say yes",
+  "tt.train": "Train",
+  "tt.train.satz": "{n} evenings of practice fights",
+  "tt.train.satz.1": "one evening of practice fights",
+  "tt.rest": "Rest",
+  "tt.rest.satz": "in bed until he can stand up",
+  "tt.road": "Road",
+  "tt.road.satz": "{weg}, one of three trips",
+  "tt.fight": "Fight",
+  "tt.fight.satz": "you watch, or just hear about it",
+  "tt.home": "Home",
+  "tt.home.satz": "free again, or straight to the Medicus",
+  "tt.ersatz": "If {name} gets hurt, {b} goes. If both do, nobody goes and nothing is lost.",
+  "tt.ohne": "If {name} gets hurt, nobody goes and nothing is lost.",
+  "tt.nein": "Not this one",
+  "tt.ja": "Yes, prepare him",
+  "tt.ja.n": "Yes, prepare them",
+  "tt.grund.einlass": "We are not allowed in",
+  "tt.grund.nomen": "Nobody to send",
+  "tt.grund.skulls": "Not this one, my friend",
+  "tt.grund.late": "Too late for this one",
+  "tt.grund.voll": "Two plans are enough",
+  "tt.grund": "Not possible yet",
+  "tt.spruch.wait": [
+   "One yes, my friend. I do the rest and take the credit.",
+   "Give me a few evenings with him. He goes in cheap and comes out invoiced.",
+   "Say yes. I have already told him you did."
+  ],
+  "tt.spruch.now": [
+   "He is as good as he gets. It is not much, but it is ready.",
+   "Say yes. The road is long, and he walks better before the fight."
+  ],
+  "tt.spruch.skip": [
+   "Not this one. I would like to keep something to sell.",
+   "I could promise you a win. I could also promise you my mother."
+  ],
+  "tt.spruch.nein": [
+   "They will not let us in. I offered them my smile. They have seen it.",
+   "Closed doors, my friend. I have a foot in several. Not in this one."
+  ],
+
+  "band.train": "train",
+  "band.rest": "rest",
+  "band.road": "road",
+  "band.fight": "FIGHT",
+  "band.home": "home",
+
+  "zet.titel": "Quintus Suggests",
+  "zet.klein": "Odds are against an average man of that arena.",
+  "zet.sieg": "{n} win",
+  "zet.sieg.alle": "{n} win",
+  "zet.tod": "{n} he dies",
+  "zet.tod.n": "{n} each dies",
+  "zet.heim": "home day {n}",
+  "zet.heim.1": "home tomorrow",
+  "zet.heim.0": "home tonight",
+  "zet.doppelt": "double",
+  "zet.los.1": "SEND {name}",
+  "zet.los.n": "SEND {n} MEN",
+  "zet.selbst": "I’ll pick myself",
+  "zet.kalender": "What’s On",
+  "zet.ueben": "{n} evenings of practice: {a} to {b}.",
+  "zet.verletzt": "{name} is hurt.",
+  "zet.naechte": "{n} more nights with the Medicus.",
+  "zet.naechte.1": "One more night with the Medicus.",
+  "sinn.safe": "Safe money",
+  "sinn.try": "Worth a try",
+  "sinn.home": "Keep him home",
+  "sinn.challenge": "A challenge",
+  "zet.spruch": [
+   "I was up all night choosing these. Not for them. For you.",
+   "Small fights, honest money. I had to look twice for the honest part.",
+   "Trust me. Everyone who didn’t is dead. So are the others, but they died happy."
+  ],
+  "zet.daheim": [
+   "Nobody fights today. They looked so peaceful. I charged them for it."
+  ],
+  "zet.leer": [
+   "Today we win by staying indoors.",
+   "No fight today, my favourite client. Even I have a conscience. It visits.",
+   "I could send somebody. I could also just throw your money in the river."
+  ],
+  "rat.safe": [
+   "He will win. You will be bored. This is called revenue.",
+   "Good teeth, good legs, no questions. My three favourite things.",
+   "I have already spent it. That is how sure I am.",
+   "A quiet little fight. The other man does not know yet."
+  ],
+  "rat.try": [
+   "A coin toss. I have already tossed it. Send him.",
+   "Lovely boy. Say something nice to him. Quickly.",
+   "He may surprise us. I have packed a shovel, in case he does not.",
+   "He fights like he is looking for his arse in the dark. Today there is a moon."
+  ],
+  "rat.try.n": [
+   "A coin toss. I have already tossed it. Send them all.",
+   "Somebody will come back. I have ordered dinner for one.",
+   "Together they are almost dangerous. Alone they are almost mine."
+  ],
+  "rat.challenge": [
+   "They wrote such a rude letter. Let us answer with something sharp.",
+   "They insulted you, my friend. I laughed, but only to be polite."
+  ],
+  "rat.home": [
+   "Let him practise. I would hate to lose him early.",
+   "I tuck this one in myself. He has asked me to stop.",
+   "He stays in. Nobody breathes on him. I have fired the wind."
+  ],
+  "leer.titel": "No fight today",
+  "leer.aus": "Quintus has the day off.",
+  "leer.niemand": "You have nobody who could fight.",
+  "leer.fort": "Everybody is hurt, away or busy.",
+  "leer.unbekannt": "Nobody knows what these men can do. The Medicus can find out.",
+  "leer.zuege": "All three roads are taken. Wait until somebody limps home.",
+  "leer.arena": "No arena within two days has a fight for you.",
+  "leer.drinnen": "Every fight within two days is bad business today. Better weapons or more practice will change that.",
+  "tat.waffen": "To the weapons",
+  "tat.training": "To the training",
+  "tat.medicus": "To the Medicus",
+  "tat.markt": "To the slave market"
+ }
+}
