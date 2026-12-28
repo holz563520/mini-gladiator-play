@@ -19,7 +19,7 @@ var KURVE=[MIO];while(KURVE[KURVE.length-1]>100)KURVE.push(Math.floor(KURVE[KURV
 function ganz(v){return typeof v==='number'&&isFinite(v)&&v>0?Math.floor(v):0}
 function misch(a,b,c,d){var h=Math.imul((a|0)+11,374761393)^Math.imul((b|0)+7,668265263)^Math.imul((c|0)+3,1274126177)^Math.imul((d|0)+5,1597334677);h=Math.imul(h^h>>>13,1103515245);h=Math.imul(h^h>>>16,668265263);return(h^h>>>15)>>>0}
 function lader(name,datei){return function(){if(root[name])return root[name];if(NODE)return require('./'+datei);if(typeof root.importScripts==='function'){try{root.importScripts(datei+((root.location&&root.location.search)||''))}catch(e){}}return root[name]||null}}
-var BAU=lader('AT3BAU','bau.js'),CHR=lader('AT3CHRONIK','kampfchronik.js'),HER=lader('AT3HERRSCHER','herrscher.js');
+var BAU=lader('AT3BAU','bau.js'),CHR=lader('AT3CHRONIK','kampfchronik.js'),HER=lader('AT3HERRSCHER','herrscher.js'),ORD=lader('AT3ORDENKASSE','ordenkasse.js');      // MO8: Aufschlag der Mönche
 
 // ── Andrang ──
 function fanstufe(e){var s=Math.max(1,Math.min(5,e.st|0));return Array.isArray(e.z)?Math.min(s,1+ganz(e.z[0])):s}
@@ -31,23 +31,24 @@ function leeren(e){var g=Math.floor(ganz(e.sch)/100);if(g){e.sch-=g*100;if(!e.sc
 
 // Ein Tageswechsel. Beim allerersten Mal wird nur der Tag gemerkt: rückwirkend gibt es nichts.
 function tag(z){var B=z.tb,T=B&&B.t,d=Math.floor(z.tick/TAG);if(AUS||!T)return false;if(!B.f||B.f.d>d){B.f={d:d,h:0,n:0,g:0,L:B.f&&B.f.L||[]};return false}
- var f=B.f;if(f.d===d)return false;var gold=0,i,e,s,R=[],F=0,V=0;
+ var f=B.f;if(f.d===d)return false;var gold=0,i,e,s,R=[],F=0,V=0,MO=ORD(),mo=MO?MO.andrang(z,d):1000,DK=Math.floor(DECKEL*mo/1000),MZ={};      // MO8: nach verschlossener Tür ein Viertel weniger (mo = 750), sonst 1000 und alles wie zuvor
  for(i=0;i<T.length;i++)gold+=leeren(T[i]);
  buche(z,gold);f.L.push([f.d,gold+f.h,f.n,f.g]);if(f.L.length>MAXL)f.L.splice(0,f.L.length-MAXL);
- for(i=0;i<T.length;i++){e=T[i];s=e.t<d?fanstufe(e):0;R.push(s?(typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'tote.andrang',andrang(s,d-1-e.t)):andrang(s,d-1-e.t)):0);if(s===1)V+=R[i];else F+=R[i]}
+ for(i=0;i<T.length;i++){e=T[i];s=e.t<d?fanstufe(e):0;R.push(s?(typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'tote.andrang',andrang(s,d-1-e.t)):andrang(s,d-1-e.t)):0);if(mo!==1000)R[i]=Math.floor(R[i]*mo/1000);if(s===1)V+=R[i];else F+=R[i]}
  // Deckel: ein paar Plätze am Tag bleiben den Verirrten, sonst käme zu den Namenlosen in einer vollen Halle nie jemand
- var D=DECKEL*1000,fF=Math.min(F,D-Math.min(V,IRR_MIN*1000)),fV=Math.min(V,D-fF),K=[],summe=0,n;
+ var D=DK*1000,fF=Math.min(F,D-Math.min(V,IRR_MIN*1000)),fV=Math.min(V,D-fF),K=[],summe=0,n;
  for(i=0;i<T.length;i++){e=T[i];if(!R[i]){delete e.fh;continue}s=fanstufe(e);if(e.fr==null)e.fr=misch(z.seed,e.nr,1,0)%1000;
   e.fr=ganz(e.fr)+(s===1?V?Math.floor(R[i]*fV/V):0:Math.floor(R[i]*fF/F));n=Math.floor(e.fr/1000);if(n){K.push([e,n,e.fr%1000]);summe+=n}else delete e.fh}
- if(summe>DECKEL){K.sort(function(a,b){return a[2]-b[2]||a[0].nr-b[0].nr});for(i=0;summe>DECKEL;i=(i+1)%K.length)if(K[i][1]){K[i][1]--;summe--}}      // wer nicht mehr hineinpasst, kommt morgen
+ if(summe>DK){K.sort(function(a,b){return a[2]-b[2]||a[0].nr-b[0].nr});for(i=0;summe>DK;i=(i+1)%K.length)if(K[i][1]){K[i][1]--;summe--}}      // wer nicht mehr hineinpasst, kommt morgen
  f.d=d;f.h=0;f.n=summe;f.g=0;
  K.forEach(function(k){var e=k[0],n=k[1],s=fanstufe(e),b=ganz(e.b),zahlt=Array.isArray(e.z)&&e.z[0]<2?Math.max(0,Math.min(n,EINMAL_MAX-b)):n;if(!n){delete e.fh;return}
-  e.fr-=n*1000;e.b=b+n;e.fh=[d,n];f.g++;if(zahlt*MUENZE[s])e.sch=ganz(e.sch)+(typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'tote.muenze',zahlt*MUENZE[s]):zahlt*MUENZE[s])});
+  e.fr-=n*1000;e.b=b+n;e.fh=[d,n];f.g++;if(zahlt*MUENZE[s])e.sch=ganz(e.sch)+(MZ[e.nr]=typeof AT3MASSNAHMEN!=='undefined'?AT3MASSNAHMEN.hebel(z,'tote.muenze',zahlt*MUENZE[s]):zahlt*MUENZE[s])});
+ if(MO)MO.tag(z,d,MZ,function(){var O=orte(z);O.vettern=vettern(T);return gaeste(z.seed>>>0,d,T,O)});      // MO8: Aufschlag an den besungenen Gräbern
  return true}
 function schritt(z){return z.tb&&z.tb.t&&z.tb.t.length?tag(z):false}
-var ARTEN={totenSchale:function(w){return !!w&&typeof w==='object'&&typeof w.nr==='number'&&w.nr===Math.floor(w.nr)&&w.nr>=0&&w.nr<1e7}};
+var ARTEN={totenSchale:function(w){return !!w&&typeof w==='object'&&typeof w.nr==='number'&&w.nr===Math.floor(w.nr)&&w.nr>=0&&w.nr<1e7},ordenTon:function(w){var M=ORD();return !!(M&&M.ARTEN.ordenTon(w))}};      // MO8: Tonart der Predigt
 // Eine Schale sofort leeren; das Gold zählt zum heutigen Tag. Zweimal tippen: beim zweiten Mal ist nichts Ganzes mehr drin.
-function befehl(z,art,w){var B=z.tb,e=!AUS&&B&&B.t&&B.f&&B.t[w.nr],g=e?leeren(e):0;if(!g)return 0;B.f.h+=g;buche(z,g);return g}
+function befehl(z,art,w){if(art==='ordenTon'){var M=ORD();return M?M.befehl(z,art,w):0}var B=z.tb,e=!AUS&&B&&B.t&&B.f&&B.t[w.nr],g=e?leeren(e):0;if(!g)return 0;B.f.h+=g;buche(z,g);return g}
 // Zeile für den Tagesbericht (ludus/bericht.js): [Gold, Besucher, besuchte Gräber] eines Tags oder null
 function fuerBericht(z,t){var f=z&&z.tb&&z.tb.f,x=f&&f.L.filter(function(q){return q[0]===t})[0];return x&&(x[1]||x[2])?[x[1],x[2],x[3]]:null}
 
@@ -79,10 +80,10 @@ function satz(g,T){var L=T&&T.sprueche,k=String(g&&g.spruch||'').split('.'),s=L&
 function orte(z){var a=z.gla,k=function(o){return[o[0],o[4]]},ok=function(o){return o&&o[4]};return{nah:(a&&a.orte||[]).filter(ok).map(k),fern:(a&&a.ar&&a.ar.fern||[]).filter(ok).map(k)}}
 function daten(z,d){var B=z.tb,f=B&&B.f,T=B&&B.t||[],L=[],g=0;if(AUS||!f)return null;T.forEach(function(e){g+=ganz(e.sch)});
  if(d.nr!=null){if(T[d.nr])L=[T[d.nr]]}else if(d.n)L=T.slice(ganz(d.ab),ganz(d.ab)+Math.min(60,ganz(d.n)));
- var O=orte(z);O.vettern=vettern(T);return{tag:f.d,heute:f.n,graeber:f.g,gold:g/100,L:gaeste(z.seed>>>0,f.d,L,O)}}
+ var O=orte(z);O.vettern=vettern(T);var r={tag:f.d,heute:f.n,graeber:f.g,gold:g/100,L:gaeste(z.seed>>>0,f.d,L,O)},M=ORD(),mo=M&&M.daten(z,d);if(mo)r.orden=mo;return r}
 // Beim Laden (totenbuch.js): Kaputtes fällt allein weg
 function pruefe(B,f){(B.t||[]).forEach(function(e){['b','sch','fr'].forEach(function(k){if(e[k]!=null&&!(ganz(e[k])===e[k]&&e[k]<1e12)&&e[k]!==0)delete e[k]});if(e.fh&&!(Array.isArray(e.fh)&&e.fh.length===2&&e.fh.every(function(v){return v===0||ganz(v)===v})&&e.fh[1]<=DECKEL))delete e.fh});
- function g0(v){return v===0||ganz(v)===v}if(f&&typeof f==='object'&&[f.d,f.h,f.n,f.g].every(g0)&&Array.isArray(f.L))B.f={d:f.d,h:f.h,n:f.n,g:f.g,L:f.L.filter(function(x){return Array.isArray(x)&&x.length===4&&x.every(g0)}).slice(-MAXL).map(function(x){return x.slice()})};return B}
+ function g0(v){return v===0||ganz(v)===v}if(f&&typeof f==='object'&&[f.d,f.h,f.n,f.g].every(g0)&&Array.isArray(f.L))B.f={d:f.d,h:f.h,n:f.n,g:f.g,L:f.L.filter(function(x){return Array.isArray(x)&&x.length===4&&x.every(g0)}).slice(-MAXL).map(function(x){return x.slice()})};var M=B.f&&f.o&&ORD(),o=M&&M.pruefe(f.o);if(o)B.f.o=o;return B}
 
 var P={AUS:AUS,DECKEL:DECKEL,FANS:FANS,MUENZE:MUENZE,SCHMUCK:SCHMUCK,EINMAL_MAX:EINMAL_MAX,ARTEN:ARTEN,schritt:schritt,tag:tag,befehl:befehl,fanstufe:fanstufe,andrang:andrang,schmuck:schmuck,fuerBericht:fuerBericht,gaeste:gaeste,satz:satz,daten:daten,pruefe:pruefe,SPR:SPR,ALLG:ALLG};
 if(NODE)module.exports=P;else root.AT3TOTENFANS=P;
@@ -112,6 +113,7 @@ function schaleTipp(nr){var k=kartEl(),H=root.L4TOTE,q=H.geist(nr);if(!k||!q)ret
  k.querySelector('b').textContent=t('schale.name');k.querySelector('.leise').textContent=q.e.n;k.querySelector('.l4schild').textContent='“'+t('schale.schild')+'”';k.hidden=false;leere(nr).then(function(g){if(k.dataset.id!=='th-schale-'+nr)return;k.querySelector('.thSchale').textContent=g?t('genommen',{g:g}):t('nichts')})}
 root.addEventListener('ludus4u:tap',function(ev){var d=ev.detail||{},m=d.karte==='totenhalle'&&/^th-schale-(\d+)$/.exec(d.id);if(!m)return;ev.preventDefault();schaleTipp(+m[1])});
 P.leere=leere;P.schalen=schalen;P.texte=function(){return TX};
+if(!root.AT3ORDENKASSE&&D.head){var mo8=D.createElement('script');mo8.src=BASIS+'ordenkasse.js'+(V?'?v='+V:'');D.head.appendChild(mo8)}      // MO8: Karte des Abts
 root.fetch(BASIS+'sprache/totenfans-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j;var H=root.L4TOTE;if(H&&H.karte)H.karte({id:'totenfans',zeilen:abschnitt});setInterval(schalen,1000)}).catch(function(x){if(root.console)console.warn('TH8 texts:',x)});
 if(D.head){var st=D.createElement('style');st.textContent='#ludus4 .thFans p{margin:4px 0}#ludus4 .thFans .knopf{margin:2px 0 4px}';D.head.appendChild(st)}
 })(typeof self!=='undefined'?self:this);

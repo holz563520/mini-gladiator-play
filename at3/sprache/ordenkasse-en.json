@@ -1,0 +1,29 @@
+{
+  "_info": "MO8 (MOENCHE_FAHRPLAN.md): Karte des Abts mit den drei Tonarten der Predigt (at3/ordenkasse.js). Schwarzer Humor, keine Ausrufezeichen. {n} Gräber, {graves} grave/graves, {b} gesammelt, {g} abgeliefert, {ton} Name der Tonart, {max} Deckel in Gold. Die Zahlen in wirkung.* stehen auch in ordenkasse.js (PROZENT, ZEHNT, MINDER).",
+  "name": "Abbot Lucrus Palm",
+  "sub": "The Order of the Open Palm. Memento solvere.",
+  "schild": [
+    "Grief is a gift. Gifts go in the box.",
+    "We ask for nothing. We ask often.",
+    "The dead cannot give. The living have no such excuse.",
+    "We sing for free. Listening has a price."
+  ],
+  "frage": "How shall we preach tomorrow?",
+  "ton.soft": "Soft Hands",
+  "ton.open": "Open Hands",
+  "ton.locked": "Locked Door",
+  "wirkung.soft": "+25% offerings at the graves we sing about. We keep nothing. It hurts.",
+  "wirkung.open": "+50% offerings at the graves we sing about. A tenth of the extra stays with the Order. For candles.",
+  "wirkung.locked": "+100% offerings at the graves we sing about. Nobody leaves until the bowl is heavy. The day after, a quarter of the visitors stay home.",
+  "stand": "Today, {ton}: {n} {graves} sung, {b} gold extra. All of it is in the bowls. Count it if you must.",
+  "stand.zehnt": "Today, {ton}: {n} {graves} sung, {b} gold extra. {g} of it is in the bowls. The rest is candles.",
+  "stand.leer": "Today, {ton}: we sang. Nobody at those graves had anything to give. We checked.",
+  "stand.nie": "The first sermon is tomorrow. We are warming up our palms.",
+  "stand.minder": "Word of yesterday’s locked door got around. A quarter of them stayed home today.",
+  "stand.deckel": "{max} gold extra is the most a day can bear. Even here.",
+  "morgen": "From tomorrow: {ton}.",
+  "gewaehlt.soft": "As you wish. From tomorrow we ask nicely. Brother Pius will need a moment.",
+  "gewaehlt.open": "As you wish. From tomorrow the palms are open. So is the box.",
+  "gewaehlt.locked": "As you wish. From tomorrow Brother Gravamen stands in the door. He is a wide man.",
+  "zumAbt": "Speak to the Abbot"
+}
