@@ -936,20 +936,49 @@ const KRB=44,KRH=64,KRX=21,KRY=28/* Punkt 0,0 des Kopfs im Malbild */,KR_KINN={5
 const krAlle=new Map(),krZuletzt=new WeakMap(),krZug=new WeakMap(),krStat=M.koepfeRundStat={gemalt:0,groessen:0,kopiert:0,ersatz:0,ms:0,punkte:0,koepfe:()=>krAlle.size};let krMal=null,krGross=null,krZeit=-1,krSeit=0,krNeu=0;
 const krFlaeche=(w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 function kopfRundAn(a){return M.koepfeRund===true&&!a.trader&&!a.charred&&!a.g.faceFlayed&&!M.grom?.is(a.g);}
+/* KR3a Helme aus 1.0 für den runden Kopf (nur mit ?kr=1): dieselben Teile und Farben wie drawHelm, aber jede Zeile folgt der Rundung. p(x,y,b,h,Farbe) setzt Punkte im Malbild, der dunkle Umriss kommt danach
+   aus krMale. Arsenal-Helme (KR3b) kommen hier nicht an. MG.kr3aAus=true zeigt zum Vergleichen den Stand von KR2. */
+const HR_KUPPEL=[5,7,8,8,9,9,9]/* halbe Breite, Zeile -9 bis -3 */,HR_NACKEN=[8,8,8,8,8,8,7,7,6]/* Zeile 0 bis 8 */,HR_BACKE=[9,9,9,9,9,8,7,7]/* Zeile 0 bis 7 */;
+const helmRundAn=helm=>!!helm&&M.kr3aAus!==true&&!armorModel(helm);M.helmRundAn=g=>M.koepfeRund===true&&helmRundAn(M.armorItems(g).find(i=>i.def==='helm'));
+function helmRund(p,it,back){const q=it.q||0,L=M.itemLook(it),soft=it.material==='leather',mixed=it.material==='medium',ton=(c,k)=>hairShade(c,k<0?'#17130f':'#fff6dc',Math.abs(k)),toene=c=>({d:ton(c,-.42),s:ton(c,-.2),g:c,h:hairShade(c,L.edge,.5),l:L.edge}),
+  K=toene(armorBase(it)),E=toene(L.metal),S=soft&&q<5?L.dark:L.trim,Sh=ton(S,.24),Sd=ton(S,-.38),Z=ton(L.trim,-.3),
+  zeile=(y,w,t)=>{p(-w,y,2*w+1,1,t.g);p(-w,y,1,1,t.h);p(-w+1,y,2,1,t.l);p(-w+3,y,1,1,t.h);p(w-3,y,2,1,t.s);p(w-1,y,2,1,t.d);},bogen=(y,x0,x1,ab,c)=>{for(let x=x0;x<=x1;x++)p(x,y-(Math.abs(x)>=ab?1:0),1,1,c);};
+ HR_KUPPEL.forEach((w,i)=>zeile(i-9,w,K));p(-3,-9,5,1,K.h);bogen(-3,-5,8,8,K.s);p(6,-3,3,1,K.d);
+ if(mixed){p(-4,-10,9,1,E.l);p(3,-10,2,1,E.g);p(-6,-9,13,1,E.g);p(-5,-9,3,1,E.l);p(4,-9,3,1,E.s);zeile(-8,7,E);p(-8,-7,17,1,K.d);for(const x of [-6,-2,2,6])p(x,-8,1,1,E.d);}
+ if(q===0){const c=L.cloth,n=ton(c,-.45);for(let x=-7;x<=7;x++){const o=Math.abs(x)>=5?1:0;p(x,-6-o,1,1,ton(c,.14));p(x,-5-o,1,1,c);if(x!==-7&&x!==3)p(x,-4-o,1,1,ton(c,-.18));}for(const x of [-6,-3,0,3,6]){const o=Math.abs(x)>=5?1:0;p(x,-6-o,1,1,n);p(x,-4-o,1,1,n);}}/* Flicken mit Stichen */
+ if(q<=1&&!soft&&!mixed){const r=hairShade(K.g,'#7a4326',.6);p(3,-8,2,1,r);p(4,-7,1,1,r);if(q){p(1,-5,2,1,K.s);p(2,-6,1,1,K.s);}}else if(q<=1){p(3,-7,2,1,K.s);p(1,-4,2,1,K.s);}else if(q===2){p(3,-6,1,1,K.h);p(4,-5,1,1,K.h);}/* Rost, Beulen, Kratzer */
+ if(soft){if(q>=4)p(0,-9,1,6,L.dark);if(q>=2)for(let x=-6;x<=6;x+=3)p(x,-5-(Math.abs(x)>=5?1:0),1,1,L.edge);}
+ if(q>=4){bogen(-5,-6,6,4,L.edge);bogen(-4,-3,6,4,K.s);}
+ /* Stirnband: läuft an den Seiten eine Zeile höher um den Kopf */
+ for(let r=back?9:10,x=-r;x<=r;x++){const o=Math.abs(x)>=8?1:0;p(x,-2-o,1,1,x<5?Sh:S);p(x,-1-o,1,1,x<7?S:Sd);p(x,-o,1,1,Sd);}
+ if(soft&&q>=3)for(const x of [-6,5]){p(x,-2,2,2,L.stud);p(x+1,-1,1,1,ton(L.stud,-.4));}else if(!soft&&q>=1)for(const x of [-6,6])p(x,-1,1,1,ton(S,.55));
+ if(back){HR_NACKEN.forEach((w,y)=>{if(y)zeile(y,w,mixed&&y>6?E:K);});p(-8,0,1,1,K.h);p(8,0,1,1,K.d);bogen(1,-5,7,8,K.s);if(q>=3)bogen(3,-4,5,4,K.s);bogen(6,-7,7,5,q>=2?L.trim:L.dark||Sd);p(5,5,3,1,q>=2?Z:L.dark||Sd);p(-4,8,8,1,(mixed?E:K).s);}
+ else{if(q>=1){const B=mixed?E:K;HR_BACKE.forEach((w,y)=>{p(-w,y,w-5,1,B.g);if(w===9)p(-9,y,1,1,B.h);if(w>7)p(-8,y,1,1,B.l);p(-6,y,1,1,B.s);p(7,y,w-6,1,B.s);if(w>7)p(w,y,1,1,B.d);});p(-7,7,2,1,B.d);p(7,7,1,1,B.d);p(-7,3,1,1,q>=2?L.trim:B.d);p(8,3,1,1,q>=2?Z:B.d);}
+  if(q>=2){p(2,-3,2,7,L.trim);p(2,-3,1,6,ton(L.trim,.28));p(2,3,2,1,Z);}}
+ if(q>=3){/* Kamm: ein Bogen quer über der Kuppel, Borsten fächern auf, der Bügel liegt außen darum */const f=mixed?-11:-10,c=L.cloth,cd=ton(c,-.34),ch=ton(c,.24);
+  for(let y=f-1;y>=-15;y--){const w=y===-15?4:y===-14?6:7;for(let x=-w;x<=w;x++)p(x,y,1,1,(x+(y<-12&&x?Math.sign(x):0))&1?cd:x<0?ch:c);}
+  for(const [x,y,w] of [[-4,-16,9],[-6,-15,2],[5,-15,2],[-7,-14,1],[7,-14,1],[-8,-13,1],[8,-13,1],[-8,-12,1],[8,-12,1],[-8,-11,1],[8,-11,1],[-8,-10,2],[7,-10,2],[-8,-9,2],[7,-9,2],[-9,-8,1],[9,-8,1]])p(x,y,w,1,x>3?Z:x<0&&y<-14?ton(L.trim,.35):L.trim);
+  for(let x=-7;x<=7;x++){const y=f+(Math.abs(x)>=6?1:0);p(x,y,1,1,x>2?Z:x<-3&&x>-7?ton(L.trim,.35):L.trim);}}/* Fuß schmiegt sich an die Kuppel */
+ if(q>=5)for(const s of [-1,1]){/* Hörner wachsen aus der Schulter der Kuppel nach außen */const m=(x,y,b,c)=>p(s<0?-x-b+1:x,y,b,1,c),a=s<0?L.trim:Z,h=s<0?ton(L.trim,.35):L.trim;m(8,-7,2,Z);m(8,-8,3,a);m(8,-9,3,a);m(9,-10,3,a);m(10,-11,3,a);m(11,-12,2,a);m(12,-13,2,a);m(13,-14,1,h);m(8,-9,1,h);m(9,-10,1,h);m(10,-11,1,h);m(11,-12,1,h);}
+ if(q===6){p(-1,-20,3,4,L.edge);p(0,-22,1,2,L.edge);p(1,-20,1,4,hairShade(L.edge,L.trim,.6));p(-2,-17,5,1,L.trim);p(1,-17,2,1,Z);
+  const e=L.gem||'#c06d45';p(-2,-6,5,3,Z);p(-1,-7,3,5,Z);p(-1,-6,3,3,e);p(-1,-6,1,1,ton(e,.6));p(1,-4,1,1,ton(e,-.35));if(soft&&!back){p(0,-1,2,2,e);p(0,-1,1,1,ton(e,.6));}}}
 /* Ein Kopf, ein Bildpunkt je Figurenpunkt, auf seinen Inhalt zugeschnitten. los: bewegliche Haare malt kampflauf/schwung.js selbst; ab: abgetrennter Kopf mit Blut am Kiefer */
-function krMale(g,m,zu,back,skin,skinShade,helm,los,ab){const ap=g.appearance,st=ap.style,b=ap.beard,q=krMal||(krMal=krFlaeche(KRB,KRH).getContext('2d',{willReadFrequently:true})),main=ctx,clip0=rectClip;
+function krMale(g,m,zu,back,skin,skinShade,helm,los,ab){const HR=helmRundAn(helm)/* KR3a */,ap=g.appearance,st=ap.style,b=ap.beard,q=krMal||(krMal=krFlaeche(KRB,KRH).getContext('2d',{willReadFrequently:true})),main=ctx,clip0=rectClip;
  q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,KRB,KRH);q.translate(KRX,KRY);ctx=q;rectClip=null;
  try{const h={x:0,y:0};if(st===3&&!los){rect(-9,-6,5,ab?20:27,ap.hair);rect(6,-6,5,ab?19:25,ap.hair);}rect(-7,-7,15,16,back?skinShade:skin);drawHair(h,ap,back);
-  if(!back){drawFace(h,m,{g,seed:-time*1.6/* kein Blinzeln von selbst */,severed:true/* Schweiß erst nach dem Umriss */,eyesClosed:zu},skin);if(ab){rect(-7,8,3,2,'#853b35');rect(5,8,3,2,'#853b35');rect(-6,6,1,2,'#943e34');}drawBeard(h,ap);}if(helm)drawHelm(h,helm,back);}finally{ctx=main;rectClip=clip0;}
+  if(!back){drawFace(h,m,{g,seed:-time*1.6/* kein Blinzeln von selbst */,severed:true/* Schweiß erst nach dem Umriss */,eyesClosed:zu},skin);if(ab){rect(-7,8,3,2,'#853b35');rect(5,8,3,2,'#853b35');rect(-6,6,1,2,'#943e34');}drawBeard(h,ap);}if(helm&&!HR/* KR3a */)drawHelm(h,helm,back);}finally{ctx=main;rectClip=clip0;}
  const I=q.getImageData(0,0,KRB,KRH),D=I.data,da=(x,y)=>x>=0&&y>=0&&x<KRB&&y<KRH&&D[(y*KRB+x)*4+3]>127,weg=(x,y)=>{D[(y*KRB+x)*4+3]=0;};
  /* nur den Kasten des Kopfs runden: was darüber (Kamm, Knoten, Helmbusch) oder darunter (langes Haar, Langbart) hinausragt, bleibt */
  const reihe=(y,n)=>{let l=-1,r=-1;for(let x=KRX-10;x<=KRX+10;x++)if(da(x,y+KRY)){if(l<0)l=x;r=x;}if(l<0)return;for(let i=0;i<n;i++){weg(l+i,y+KRY);weg(r-i,y+KRY);}};
- const lock=st===9&&!helm,oben=lock?(back?-9:-11):helm?-9:back?(st===0||st===5||st===7||st===10?-7:-8):st===0||st===7||st===10?-7:-9;(lock?[3,2,1,1]:[4,2,1,1]).forEach((n,i)=>reihe(oben+i,n));if(helm)reihe(-10,6);
+ const lock=st===9&&!helm,oben=lock?(back?-9:-11):helm?-9:back?(st===0||st===5||st===7||st===10?-7:-8):st===0||st===7||st===10?-7:-9;if(!HR)(lock?[3,2,1,1]:[4,2,1,1]).forEach((n,i)=>reihe(oben+i,n));if(helm&&!HR)reihe(-10,6);
  /* Kiefer und Nacken: langes Haar (2, 3), Zöpfe (11), Pferdeschwanz (8) und Langbart (7) hängen tiefer und bleiben, dort nur bis zur Zeile „bis“ runden */
- const F=M.faceTraits?.(g)||{},ohr=!back&&(F.ears===2||F.oneEar===-1),lang=st===3,bis=back?(st===2||lang?4:st===11?7:st===8?8:15):lang||st===11?4:st===2||st===8||b===7?8:15;
+ const F=M.faceTraits?.(g)||{},ohr=!back&&(F.ears===2||F.oneEar===-1)&&!(HR&&helm.q>=1)/* KR3a: Wangenklappe liegt über dem Ohr */,lang=st===3,bis=back?(st===2||lang?4:st===11?7:st===8?8:15):lang||st===11?4:st===2||st===8||b===7?8:15;
  for(let y=5;y<=bis;y++){let [l,r]=back?KR_NACKEN[y-5]||[-4,4]:KR_KINN[Math.min(y,11)];if(ohr&&y<8)l=y<7?-9:-8;/* großes Ohr samt Läppchen */if(st===2&&y<7)l=-9;if((st===2&&y<6)||(st===8&&y<=8&&!back))r=11;for(let x=-11;x<=11;x++)if(x<l||x>r)weg(x+KRX,y+KRY);}
  if(!back&&b===6&&bis>9)for(let x=-6;x<=6;x++)weg(x+KRX,10+KRY);/* Backenbart endet am runden Kiefer */
  if(!back&&lang){const v=[1,3,5].map(i=>parseInt(ap.hair.slice(i,i+2),16));for(const [x,y] of [[-7,7],[-7,8],[-6,8]]){const o=((y+KRY)*KRB+x+KRX)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];}}/* hinter dem runden Kiefer liegt das lange Haar */
+ if(HR){/* KR3a: unter dem Helm bleibt nur, was er nicht deckt; langes Haar kommt erst unter Wangenklappe oder Nackenschutz hervor */
+  for(let y=-KRY;y<=10;y++){const w=y<1?-1:back?y<9?HR_NACKEN[y]:st===2?-1:y===9?6:7:y<5?helm.q>=1?HR_BACKE[y]:8:y<7?helm.q>=1?8:9:21;for(let x=-KRX;x<KRB-KRX;x++)if(x<-w||x>w||!back&&st===8&&x>7/* der Zopf hängt hinter dem Helm */)weg(x+KRX,y+KRY);}
+  const F=new Map();helmRund((x,y,b,h,c)=>{let v=F.get(c);if(!v)F.set(c,v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));for(let j=y;j<y+h;j++)for(let i=x;i<x+b;i++){const o=((j+KRY)*KRB+i+KRX)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255;}},helm,back);}
  const nass=[];for(let i=0;i<D.length;i+=4)if(D[i]===0xcf&&D[i+1]===0xe0&&D[i+2]===0xe0){nass.push([i,D[i+3]]);D[i+3]=(i/4/KRB|0)>KRY+9?0:255;}/* Sabber hängt frei, ohne eigenen Umriss */
  const U=[];for(let y=0;y<KRH;y++)for(let x=0;x<KRB;x++)if(!da(x,y)&&(da(x+1,y)||da(x-1,y)||da(x,y+1)||da(x,y-1)))U.push((y*KRB+x)*4);
  for(const o of U){D[o]=0x33;D[o+1]=0x37;D[o+2]=0x2b;D[o+3]=255;}for(const [i,al] of nass){D[i]=0xcf;D[i+1]=D[i+2]=0xe0;D[i+3]=al;}krStat.probe?.(D);/* nur tests/kr2.cjs */
@@ -961,7 +990,7 @@ function krBild(K,R){const W=Math.ceil(K.w*R),H=Math.ceil(K.h*R),c=krFlaeche(W,H
  return {b:c.transferToImageBitmap?c.transferToImageBitmap():c,w:W/R,h:H/R,n:W*H};}
 function kopfRund(a,head,back,skin,skinShade,helm,ab=false){const g=a.g,ap=g.appearance,m=ab?'pain':expression(a),los=typeof self!=='undefined'&&!!self.AT3LAUF?.los,zu=!back&&!!(a.eyesClosed||Math.sin(time*1.6+(a.seed||0))>.997),F=M.faceTraits?.(g)||M.faceTraits.neutral;
  let zug='';if(!back){zug=krZug.get(F);if(zug===undefined)krZug.set(F,zug=JSON.stringify(F));zug+=m+(zu?1:0)+(ab?'ab':'')+(g.nose?JSON.stringify(g.nose):'')+(g.teeth?JSON.stringify(g.teeth):'');}
- const key=(back?'h':'v')+(los?'~':'')+skin+skinShade+ap.shade+ap.hair+ap.style+'|'+ap.beard+'|'+(helm?(helm.id||helm.def)+':'+helm.q+helm.material:'')+'|'+zug,tr=ctx.getTransform?.(),px=tr?Math.hypot(tr.a,tr.b)||1:1,R=px<=1?Math.max(.25,Math.round(px*HEAD_SS*8)/8):Math.min(8,Math.max(2,Math.ceil(px-.01)));
+ const key=(back?'h':'v')+(los?'~':'')+skin+skinShade+ap.shade+ap.hair+ap.style+'|'+ap.beard+'|'+(helm?(helm.id||helm.def)+':'+helm.q+helm.material+(M.kr3aAus?'e':'')/* KR3a */:'')+'|'+zug,tr=ctx.getTransform?.(),px=tr?Math.hypot(tr.a,tr.b)||1:1,R=px<=1?Math.max(.25,Math.round(px*HEAD_SS*8)/8):Math.min(8,Math.max(2,Math.ceil(px-.01)));
   let K=krAlle.get(key),B=K?.bilder.get(R);
  if(!B){const t=performance.now(),alt=save.battle&&!ab?krZuletzt.get(g)?.[back?1:0]:null;
   if(krZeit!==time||t-krSeit>12/* auch bei angehaltenem Kampf */){krZeit=time;krSeit=t;krNeu=0;}
