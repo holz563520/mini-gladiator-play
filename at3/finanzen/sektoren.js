@@ -41,7 +41,7 @@ API.seiten.trades=function(S){return function(){var T=S.T,b=S.bild(),L=S.D.rat.s
  var nl=mn?Math.max(6,Math.min(70,100*mn/(mp+mn))):0,sk=mn?Math.min((100-nl)/mp,nl/mn):100/mp,h=S.karte(S.kopf(S.fuell(T.flow,{n:n}),S.stempel('booked'))+fluss(S,S.D.rat.fluss(b))+'<div class="fi-klein" style="margin-top:4px">'+T.flowNote+'</div>');
  h+='<div class="fi-zwei" style="align-items:center;justify-content:space-between;color:#e8d6a8"><span class="fi-klein" style="color:#c9b483;padding-left:6px">'+(S.D.tage.length<S.spanne()?S.fuell(T.since,{d:b.seit}):S.lang(n))+'</span><div style="flex:none">'+S.seg()+'</div></div>';
  h+=S.karte(S.kopf(T.net,'<span class="fi-klein">'+T.netNote+'</span>')+L.map(function(e){var w=Math.max(.8,Math.abs(e.rest)*sk),neg=e.rest<0;return'<button class="fi-reihe" data-geh="sektor" data-id="'+e.id+'">'+S.zeichen(e.id,e.id)+'<span>'+wer(S,e.id)+'<span class="fi-balken" aria-hidden="true"><i class="'+(neg?'aus':'')+'" style="width:'+w.toFixed(1)+'%;left:'+(neg?nl-w:nl).toFixed(1)+'%;transform-origin:'+(neg?'right':'left')+'"></i>'+(mn?'<u style="left:'+nl.toFixed(1)+'%"></u>':'')+'</span></span><b>'+(neg?'−':'+')+S.knapp(e.rest)+'</b><span class="fi-re">'+S.trend(e.trend,e.gleich)+'</span><span class="fi-klein" aria-hidden="true">›</span></button>'}).join(''));
- h+='<div class="fi-knoepfe"><button class="fi-k rot" data-geh="cutfeed">'+T.cutfeedBtn+' ›</button></div>';
+ if(S.D.tipps)h+='<div class="fi-knoepfe"><button class="fi-k rot" data-geh="cutfeed">'+T.cutfeedBtn+' ›</button></div>';      // FI4: ohne Räte (FI12) kein Knopf
  return{t:T.trades,b:{ort:'chair',satz:S.D.texte.sprueche_seite.trades,folge:'daumen'},h:h}}};
 
 // ── Ein Sektor ──
@@ -52,7 +52,7 @@ API.seiten.sektor=function(S){return function(id){var T=S.T,b=S.bild(),n=S.gezae
  var qs=e.quellen.map(function(q){return S.quelle(b,q)}),mx=1;qs.forEach(function(q){mx=Math.max(mx,q.ein,q.aus)});
  h+=S.karte(S.kopf(T.who)+qs.map(function(q){var a=q.aus>q.ein;return S.reihe({geh:'quelle',id:q.id,name:S.name(q.id),gold:a?q.aus:q.ein,aus:a,max:mx,trend:S.trend(q.trend,q.gleich)})}).join(''));
  h+=S.karte(S.kopf(T.verdict)+'<div class="fi-urteil">'+X[2]+'</div>','dunkel');
- h+='<div class="fi-knoepfe"><button class="fi-k" data-geh="trades">'+T.allTrades+'</button><button class="fi-k rot" data-geh="cutfeed">'+T.cutfeedBtn+' ›</button></div>';
+ h+='<div class="fi-knoepfe"><button class="fi-k" data-geh="trades">'+T.allTrades+'</button>'+(S.D.tipps?'<button class="fi-k rot" data-geh="cutfeed">'+T.cutfeedBtn+' ›</button>':'')+'</div>';
  var ort={sand:'arena',eisen:'stand',raubgut:'diebe',kunst:'maler',reste:'tote',vieh:'tiere'}[id]||'chair';return{t:X[0],b:{ort:ort,satz:X[1],folge:e.rest<0?'stirn':'reden'},h:h}}};
 
 // ── Cut or Feed ── höchstens zwei Cut, zwei Feed, eine Leave alone

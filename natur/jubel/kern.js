@@ -8,6 +8,7 @@
 //   boden:true   geht gegen einen Liegenden: der Sieger tritt neben ihn (ohne in ihm zu stehen) und sieht ihn an. Ohne Liegenden in der Nähe wird ein anderer Jubel gewählt
 //   beine:true   braucht zwei gesunde Beine · miene(v, dauer)  'laugh'|'shout'|'angry'|'happy'|'focused' · finger(v)  null, 'zeig', 'daumen' oder 'offen' (JB4) (an der zeigenden Hand)
 //   blick(v)     freiwillig: 1 oder −1, −1 = er dreht sich zur anderen Seite · hoch(v)  freiwillig: so hoch ist er in der Luft (Schatten) · staub(v)  freiwillig: Liste der Augenblicke [Sekunde, Stärke], in denen Sand aufwirbelt
+//   auf  FS54: {ab, von, T, haltung(z, t)} für Jubel auf den Knien: ab = von da an kniet er, von = Beginn des Aufstehens, T = Dauer. Endet der Jubel vorher (angetippt), steht er trotzdem in Ruhe auf
 //   passt(a, b)  JB5: falsch = geht hier nicht (nur im Ring) · fuer  JB5: für wen, siehe angeben.js; gilt nur bei der Zufallswahl
 //   kopf:true    JB4, mit boden:true: er tritt an den Kopf des Liegenden, wenn nötig vorn um ihn herum (Blick beim Gehen nach vorn) · ab  JB4: Abstand dort (Vorgabe 25) · ruf  JB4: [von, bis] Sekunden der Sprechblase, Texte in at3/sprache/jubel-en.json, gemalt von spotten.js
 // Hilfen: sprung(h) → {v, T} Abstoßtempo und Flugdauer · flug(h, t) Höhe · feder(v0, t) hartes Landen und Nachfedern · huepf(liste) ganze Sprungfolge mit echter Schwerkraft · rollen(z, zeig, rest, P) verteilt zeigende und ruhende Hand auf nah und fern · haengt(z), schulter(z)  Hand und Winkel der Waffe
@@ -21,6 +22,8 @@ const M=window.MG,N=M&&M.natur;if(!N||!N.kern||N.jubel)return;
 const G=412/* Punkte je s², 42 Punkte sind ein Meter */,VOLL=3,NAEHE=95,TEMPO=72,VOR=.12,NACH=.3,GROSS=60;
 const kl=(x,a,b)=>x<a?a:x>b?b:x,sanft=u=>{u=kl(u,0,1);return u*u*(3-2*u)},arten=new Map(),JB={};
 const BEINE=['lt','rt','lsh','rsh','lf','rf'],heil=(g,L)=>L.every(k=>{const p=g.body[k];return !(p&&(p.missing||p.fracture))});
+// FS54 (NATUERLICH_FAHRPLAN.md): Nacharbeit Jubel, aus mit ?fs54=0: hinter dem Liegenden vorbei (umweg), mit Gewicht vom Knie hoch (q.auf), der Anfänger sitzt nach dem Salto nicht still (springen.js), kurzer Jubel ohne Rest im Treffer (kurz.js)
+{let q=location.search;try{q+='&'+window.parent.location.search.slice(1)}catch(e){}JB.fs54=!/[?&]fs54=0/.test(q)}
 const wuerfel=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>13;h=Math.imul(h,0x5bd1e995);return((h^h>>>15)>>>0)/4294967296};
 
 // ══════ Springen mit Schwerkraft ══════
@@ -58,8 +61,16 @@ const gross=a=>(a.g.height||180)/180*1.14*(a.renderScale||1);
 const grenzen=b=>box(b)?[1040-150,1040+150]:[46,(b.width||1040)-46];
 // Platz neben dem Liegenden g, so nah wie möglich am eigenen: [x, y, Blick] oder null
 function daneben(b,a,g,besetzt,q){const[x0,x1]=strecke(g),ab=(q&&q.ab||25)*gross(a),weit=q&&q.kopf?200:NAEHE,kx=q&&q.kopf?N.kern.stelle(g,'head'):null,[l,r]=grenzen(b),y=kl(a.y,g.y+(kx?2:-5),g.y+9),K=[[x0-ab,y,1],[x1+ab,y,-1]].filter(p=>(!kx||(p[2]>0)===(kx.x<(x0+x1)/2))/* JB4: nur am Kopf */&&p[0]>l&&p[0]<r&&Math.hypot(p[0]-a.x,p[1]-a.y)<=weit&&!besetzt.some(q=>Math.hypot(p[0]-q[0],(p[1]-q[1])*1.6)<46)&&!b.actors.some(q=>q!==a&&q!==g&&(liegt(q)?(s=>p[0]>s[0]-10&&p[0]<s[1]+10&&Math.abs(q.y-p[1])<14)(strecke(q)):Math.hypot(p[0]-q.x,(p[1]-q.y)*1.6)<34)));K.sort((p,q)=>Math.abs(p[0]-a.x)-Math.abs(q[0]-a.x));return K[0]||null}
+// FS54: Weg zum Kopf hinter dem Liegenden herum, damit man ihn die ganze Zeit sieht: ab, neben ihm nach hinten, hinten vorbei, wieder heran. [Punkte, Länge] oder null (hinten sind die Seile, oder da steht jemand; dann wie bisher vorn)
+const HINTEN=27;
+function umweg(b,a,g,ort,v0){const[x0,x1]=strecke(g),X=a.x+v0[0],Y=a.y+v0[1],d=Math.sign(ort[0]-X),nah=d>0?x0:x1,y=Math.min(g.y-HINTEN,ort[1]);if(y<(box(b)?714:40)||b.actors.some(q=>q!==a&&q!==g&&q.g&&Math.abs(q.y-y)<(liegt(q)?12:15)&&(liegt(q)?(s=>s[1]>Math.min(X,ort[0])&&s[0]<Math.max(X,ort[0]))(strecke(q)):q.x>Math.min(X,ort[0])-20&&q.x<Math.max(X,ort[0])+20)))return null;
+ const ein=d*(nah-d*8-X)>0?nah-d*8:X/* steht er schon über ihm, geht er gerade nach hinten */,P=[[X,Y],[ein,y],[ort[0]-d*6,y],[ort[0],ort[1]]],L=[0],W=[[0,0]];
+ // Ecken rund: zwischen den Punkten weich weiter (Bezier durch die Seitenmitten)
+ const m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],B=[[P[0],P[0],P[1],m(P[1],P[2])],[m(P[1],P[2]),P[2],P[2],P[3]]];for(const[p,q,r,s]of B)for(let i=1;i<=24;i++){const u=i/24,w=1-u,k=[w*w*w,3*w*w*u,3*w*u*u,u*u*u],z=[0,1].map(j=>k[0]*p[j]+k[1]*q[j]+k[2]*r[j]+k[3]*s[j]-(j?Y:X)),l=W[W.length-1];L.push(L[L.length-1]+Math.hypot(z[0]-l[0],z[1]-l[1]));W.push(z)}
+ return{L,W,lang:L[L.length-1]}}
+const aufWeg=(R,e)=>{const s=R.lang*kl(e,0,1);let i=1;while(i<R.L.length-1&&R.L[i]<s)i++;const u=(s-R.L[i-1])/Math.max(1e-6,R.L[i]-R.L[i-1]);return[0,1].map(j=>R.W[i-1][j]+(R.W[i][j]-R.W[i-1][j])*u)};
 // Freier Platz für alles andere: steht er in einem Liegenden, tritt er heraus
-function freier(b,a){let x=a.x,y=a.y;const w=17*gross(a),[l,r]=grenzen(b);for(const g of b.actors){if(g===a||!liegt(g)||!g.g||g.g.bisected||Math.abs(g.y-y)>15)continue;const[x0,x1]=strecke(g);if(x<x0-w||x>x1+w)continue;const v=g.y+17-y,li=x0-w-x,re=x1+w-x;if(v<=Math.min(Math.abs(li),re))y+=v;else x=kl(Math.abs(li)<re?x+li:x+re,l,r)}return[x,y,Math.cos(a.a||0)>=0?1:-1]}
+function freier(b,a){let x=a.x,y=a.y;const w=17*gross(a),[l,r]=grenzen(b);for(const g of b.actors){if(g===a||!liegt(g)||!g.g||g.g.bisected||Math.abs(g.y-y)>15)continue;const[x0,x1]=strecke(g);if(x<x0-w||x>x1+w)continue;const v=g.y+17-y,li=x0-w-x,re=x1+w-x;if(v<=Math.min(Math.abs(li),re)){const h=g.y-22;/* FS54: lieber hinter ihn als vor ihn, dann bleibt er zu sehen */y=JB.fs54&&h>=(box(b)?716:46)&&!b.actors.some(q=>q!==a&&q!==g&&q.g&&Math.abs(q.y-h)<15&&Math.abs(q.x-x)<(liegt(q)?60:34))?h:y+v}else x=kl(Math.abs(li)<re?x+li:x+re,l,r)}return[x,y,Math.cos(a.a||0)>=0?1:-1]}
 function waehle(b,a,nr,schon,besetzt){const leute=b.actors.filter(g=>g.team!==a.team&&g.g&&liegt(g)&&!g.g.bisected&&mensch(g)).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)),beine=heil(a.g,BEINE),arme=heil(a.g,['rs','rua','rfa','rh'])||heil(a.g,['ls','lua','lfa','lh']);if(!arme)return null;
  const wunsch=JB.wunsch&&arten.has(JB.wunsch)&&!nr?JB.wunsch:null,L=JB.wahl?JB.wahl.reihe(b,a,schon)/* JB7 */:[...arten.values()].map(q=>[q,wuerfel(b.id+'|'+a.id+'|'+Z.key+'|'+q.id)]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);if(wunsch)L.unshift(arten.get(wunsch));
  // Einen Toten verspottet nur, wer böse ist (Regel 6, wahl.js), ohne JB7 keiner von selbst
@@ -67,8 +78,9 @@ function waehle(b,a,nr,schon,besetzt){const leute=b.actors.filter(g=>g.team!==a.
  for(const streng of[true,false])for(const q of L){const w=q.id===wunsch;if(q.passt&&!q.passt(a,b)||!w&&q.fuer&&JB.fuer5&&!JB.fuer5(q,a))continue;/* JB5 */if(q.beine&&!beine||streng&&!w&&(schon.has(q.id)||Z.zuletzt.get(a)===q.id||JB.wahl&&JB.wahl.gerade(a,q.id)))continue;if(!q.boden)return{q,ort:freier(b,a),g:null};for(const g of leute.slice(0,3)){if(g.g.dead&&!w&&!toteAuch)continue;const ort=daneben(b,a,g,besetzt,q);if(ort)return{q,ort,g}}}
  return null}
 function plane(b){Z.S=new Map();Z.weiter=false;if(!Z.key||!arten.size||b.actors.length>GROSS)return;const L=jubler(b),tief=b.actors.filter(liegt),nah=a=>tief.reduce((m,g)=>Math.min(m,Math.hypot(g.x-a.x,g.y-a.y)),1e9),schon=new Set(),orte=[];L.sort((p,q)=>nah(p)-nah(q)||(String(p.id)<String(q.id)?-1:1));
- for(const a of L.slice(0,N.regie?Math.min(VOLL,N.regie.jubler(b,L)):VOLL)/* FS40 */){const w=waehle(b,a,Z.S.size,schon,orte);if(!w)continue;schon.add(w.q.id);orte.push(w.ort);Z.zuletzt.set(a,w.q.id);if(JB.wahl)JB.wahl.merke(a,w.q.id,Z.S.size===0);const B=N.kern.von(a),v0=B?[B.vx||0,B.vy||0]:[0,0],dx=w.ort[0]-a.x-v0[0],dy=w.ort[1]-a.y-v0[1],d=Math.hypot(dx,dy),um=!!w.q.kopf&&dx*w.ort[2]<0&&d>30/* JB4: um den Liegenden herum */;
-  Z.S.set(a,{q:w.q,g:w.g,ab:Z.uhr,v0,dx,dy,d,weg:d>2?Math.max(.3,d/(um?TEMPO*1.35:TEMPO)+.12):0,blick:w.ort[2],um,richtung:um?1:dx*w.ort[2],gross:gross(a),lauf:0,gehK:0,staub:0})}}
+ for(const a of L.slice(0,N.regie?Math.min(VOLL,N.regie.jubler(b,L)):VOLL)/* FS40 */){const w=waehle(b,a,Z.S.size,schon,orte);if(!w)continue;schon.add(w.q.id);orte.push(w.ort);Z.zuletzt.set(a,w.q.id);if(JB.wahl)JB.wahl.merke(a,w.q.id,Z.S.size===0);const B=N.kern.von(a),v0=B?[B.vx||0,B.vy||0]:[0,0],dx=w.ort[0]-a.x-v0[0],dy=w.ort[1]-a.y-v0[1],um=!!w.q.kopf&&dx*w.ort[2]<0&&Math.hypot(dx,dy)>30/* JB4: um den Liegenden herum */,R=um&&JB.fs54?umweg(b,a,w.g,w.ort,v0):null/* FS54 */,d=R?R.lang:Math.hypot(dx,dy);
+  Z.S.set(a,{q:w.q,g:w.g,ab:Z.uhr,v0,dx,dy,d,R,weg:d>2?Math.max(.3,d/(um?TEMPO*1.35:TEMPO)+.12):0,blick:w.ort[2],um,richtung:um?1:dx*w.ort[2],gross:gross(a),lauf:0,gehK:0,staub:0})}}
+const steigt=a=>{const O=Z.auf.get(a);return O&&Z.uhr-O.ab<O.A.T?O:null};/* FS54: drückt sich gerade vom Knie hoch */
 const seit=S=>Z.uhr-S.ab-VOR-S.weg;
 const gilt=a=>Z&&Z.b===M.s.battle&&Z.S.get(a)||null;
 
@@ -79,16 +91,16 @@ JB.haelt=()=>{if(!Z||Z.b!==M.s.battle||Z.weiter||!Z.key)return false;if(N.regie&
 // Die Rechnung wartet kurz vor dem Schluss (sim.js: 2,1 s ohne, 2,2 s vor einem Urteil)
 JB.wartet=()=>{const b=M.s.battle,f=b&&b.finale;if(!f||b.result||JB.halten===false||!JB.haelt())return false;const j=f.judgments[f.index];return j?f.stage==='cheer'&&!f.index&&f.elapsed>=2.15&&f.elapsed<2.19:f.elapsed>2.05&&f.elapsed<2.1};
 let meins=null;function huelle(){if(M.fixedStep===meins)return;const innen=M.fixedStep;meins=M.fixedStep=function(){if(JB.wartet())return;return innen.apply(this,arguments)};if(innen.at3)meins.at3=innen.at3}
-JB.takt=dt=>{const b=M.s.battle;if(!b){Z=null;return}if(!b.finale&&!box(b)){if(Z&&Z.b!==b)Z=null;return}if(!Z||Z.b!==b)Z={b,uhr:0,key:undefined,S:new Map(),zuletzt:new Map(),ort:new Map(),weiter:false,staub:[]};if(b.finale)huelle();
+JB.takt=dt=>{const b=M.s.battle;if(!b){Z=null;return}if(!b.finale&&!box(b)){if(Z&&Z.b!==b)Z=null;return}if(!Z||Z.b!==b)Z={b,uhr:0,key:undefined,S:new Map(),zuletzt:new Map(),ort:new Map(),auf:new Map(),weiter:false,staub:[]};if(b.finale)huelle();
  const kino=M.injuryShots?.frozen||b.paused?0:(M.kinoCam?.slow||1)*(box(b)?M.s.options.speed||1:1);Z.uhr+=kl(dt||0,0,.1)*kino;
- const key=jubler(b).length?auftritt(b):null;if(key!==Z.key){for(const[a,S]of Z.S){const q=JB.versatz(a);Z.ort.set(a,{x:q[0],y:q[1],blick:S.blick})}Z.key=key;plane(b)}
+ const key=jubler(b).length?auftritt(b):null;if(key!==Z.key){for(const[a,S]of Z.S){if(JB.fs54&&S.q.auf&&!liegt(a)){/* FS54: er kniet noch */const v=seit(S),A=S.q.auf;if(v>A.ab&&v<A.von+A.T)Z.auf.set(a,{A,ab:Z.uhr-Math.max(0,v-A.von)})}const q=JB.versatz(a);Z.ort.set(a,{x:q[0],y:q[1],blick:S.blick})}Z.key=key;plane(b)}
  for(const[a,S]of Z.S){const u=Z.uhr-S.ab-VOR;if(S.weg){const v=kl(u/S.weg,0,1),e=v*v*(3-2*v)*.55+v*.45;S.lauf=S.d*e*(S.richtung<0?-1:1);S.gehK=sanft(u/.12)*(1-sanft((u-S.weg+.16)/.2))}
   const L=S.q.staub;if(L){const D=typeof L==='function'?L(S):L,v=seit(S);while(S.staub<D.length&&v>=D[S.staub][0]){const q=N.kern.von(a);if(M.s.options.shake!==false&&v<S.q.dauer)for(let i=0;i<9;i++){const r=wuerfel(a.id+'s'+S.staub+'|'+i),r2=wuerfel(a.id+'t'+S.staub+'|'+i),s=i%2?1:-1;Z.staub.push({x:a.x+(q&&q.vx||0)+s*(5+r*9)*S.gross,y:a.y+(q&&q.vy||0)+1+r2*5,vx:s*(16+r*34)*D[S.staub][1],vy:-(8+r2*20)*D[S.staub][1],g:1.6+r*2.2,t:0,T:.45+r2*.35})}S.staub++}}}
  for(const p of Z.staub){const d=kl(dt||0,0,.05)*kino;p.t+=d;p.x+=p.vx*d;p.y+=p.vy*d;p.vx*=Math.exp(-4*d);p.vy=p.vy*Math.exp(-4*d)+22*d}Z.staub=Z.staub.filter(p=>p.t<p.T)};
 // Nach dem Jubel bleibt er stehen, wo er steht, bis die Rechnung etwas anderes mit ihm vorhat (Urteil vollstrecken)
 const rest=a=>Z&&Z.b===M.s.battle&&a.state==='celebrate'&&!liegt(a)&&Z.ort.get(a)||null;
 JB.wende=a=>{const S=gilt(a),r=S?null:rest(a);if(!S&&!r)return 0;const v=S?seit(S):-1,geht=v<0,b=S&&S.um&&geht?Math.sign(S.dx):(S||r).blick*(geht||!S.q.blick||v>S.q.dauer?1:S.q.blick(v)),soll=b>0?.16:Math.PI-.16;return Math.atan2(Math.sin(soll-(a.a||0)),Math.cos(soll-(a.a||0)))||1e-9};
-JB.versatz=a=>{const S=gilt(a);if(!S){const r=rest(a);return r?[r.x,r.y]:null}const u=Z.uhr-S.ab-VOR,v=S.weg?kl(u/S.weg,0,1):1,e=S.weg?v*v*(3-2*v)*.55+v*.45:1;return[S.v0[0]+S.dx*e,S.v0[1]+S.dy*e+(S.um?22*Math.sin(Math.PI*e):0)]};
+JB.versatz=a=>{const S=gilt(a);if(!S){const r=rest(a);return r?[r.x,r.y]:null}const u=Z.uhr-S.ab-VOR,v=S.weg?kl(u/S.weg,0,1):1,e=S.weg?v*v*(3-2*v)*.55+v*.45:1;if(S.R){const p=aufWeg(S.R,e);return[S.v0[0]+p[0],S.v0[1]+p[1]]}/* FS54 */return[S.v0[0]+S.dx*e,S.v0[1]+S.dy*e+(S.um?22*Math.sin(Math.PI*e):0)]};
 JB.miene=a=>{const S=gilt(a);if(!S){return Z&&Z.b===M.s.battle&&!Z.key&&a.state==='celebrate'?'focused':null}const v=seit(S);return v<0||v>S.q.dauer+.6?'happy':S.q.miene?S.q.miene(v,S.q.dauer):'laugh'};
 JB.schatten=a=>{const k6=JB.kurz&&JB.kurz.von(a);if(k6)return k6.q.hoch?1/(1+.035*Math.max(0,k6.q.hoch(k6.v))):1;/* JB6 */const S=gilt(a);if(!S||!S.q.hoch)return 1;const v=seit(S),h=v<0||v>S.q.dauer?0:S.q.hoch(v);return 1/(1+.035*Math.max(0,h))};
 // Finger: R = rect aus arena.js, e Ellbogen, h Hand. Gleich nach der Hand gerufen, also auf derselben Ebene
@@ -97,16 +109,16 @@ JB.hand=(a,side,R,e,h,haut,fern)=>{const k6=JB.kurz&&JB.kurz.von(a)/* JB6 */,S=k
  else if(f==='offen'){/* JB4: offene Hand, vier Finger */const qx=-uy,qy=ux;for(const[b,c]of[[3.4,'#22150c'],[2,haut]])for(let j=0;j<4;j++)for(let i=0;i<5;i++){const s=(j-1.5)*(1.5+i*.28);R(h.x+ux*(2.4+i)+qx*s-b/2,h.y+uy*(2.4+i)+qy*s-b/2,b,b,c)}}
  else{/* Daumen nach oben am Hals entlang */R(h.x-2.6,h.y-8.4,4,6,'#22150c');R(h.x-1.7,h.y-7.6,2.2,5.4,haut)}};
 N.kern.zug('jubel',{rang:90,weich:.28,platz:false,ziel:false,ausdruck:false,lauf:true,beine:true,trotz:['celebrate','finisher','riseHold','postKickPose','shieldBashTimer','sandKick'],
- gilt(z){if(z.a.state!=='celebrate'||!Z||Z.b!==M.s.battle)return false;const S=Z.S.get(z.a);if(S){const v=seit(S);return S.q.id+(v<0?'|kommt':v>S.q.dauer?'|steht':'')}/* andere Kennung: weicher Übergang */return Z.key?(JB.einfach&&arten.size&&Z.b.actors.length<=GROSS?JB.einfach.gilt(z):false)/* JB7 */:Z.b.actors.length<=GROSS&&arten.size?'ruhig':false},
+ gilt(z){if(z.a.state!=='celebrate'||!Z||Z.b!==M.s.battle)return false;const S=Z.S.get(z.a);if(S){const v=seit(S);return S.q.id+(v<0?'|kommt':v>S.q.dauer?'|steht':'')}/* andere Kennung: weicher Übergang */const O=steigt(z.a);if(O)return'auf';/* FS54 */return Z.key?(JB.einfach&&arten.size&&Z.b.actors.length<=GROSS?JB.einfach.gilt(z):false)/* JB7 */:Z.b.actors.length<=GROSS&&arten.size?'ruhig':false},
  haltung(z){const P=haltung(z);if(P&&z.J.bogen&&P.w!==undefined)P.w=(P.w+1.5)*.5;/* ein Bogen wird aufrecht gehalten, wo eine Klinge nach oben zeigt */return P}});
-function haltung(z){const S=Z.S.get(z.a);z.J=rolle(z.a,z.w,z.arm);z.uhr=Z.uhr;if(!S)return Z.key&&JB.einfach?JB.einfach.haltung(z):stand(z);S.J=z.J;z.g=S.g;z.v=seit(S);z.dauer=S.q.dauer;if(z.v<0)return S.weg?gang(z,S):stand(z);return(z.v>S.q.dauer?S.q.ruhe||stand:S.q.haltung)(z)}
+function haltung(z){const S=Z.S.get(z.a);z.J=rolle(z.a,z.w,z.arm);z.uhr=Z.uhr;const O=!S&&steigt(z.a);if(O)return O.A.haltung(z,Z.uhr-O.ab);/* FS54 */if(!S)return Z.key&&JB.einfach?JB.einfach.haltung(z):stand(z);S.J=z.J;z.g=S.g;z.v=seit(S);z.dauer=S.q.dauer;if(z.v<0)return S.weg?gang(z,S):stand(z);return(z.v>S.q.dauer?S.q.ruhe||stand:S.q.haltung)(z)}
 {const p0=M.presentationStep;M.presentationStep=function(dt){try{JB.takt(dt)}catch(e){console.error('JB1 abgeschaltet:',e);arten.clear();Z=null}return p0&&p0.apply(this,arguments)};if(p0&&p0.at3)M.presentationStep.at3=p0.at3}
 // Sand, der bei harten Landungen aufwirbelt, unter den Figuren
 {const u0=M.battleUnderlay;M.battleUnderlay=function(c){const r=u0&&u0.apply(this,arguments);if(Z&&Z.b===M.s.battle&&Z.staub.length){c.save();for(const p of Z.staub){const k=1-p.t/p.T;c.globalAlpha=.75*k;c.fillStyle='#d8bd8c';const g=p.g*(1+p.t*2.2);c.fillRect(p.x-g/2,p.y-g/2,g,g*.7)}c.restore()}return r}}
 // Wer jubelt, wird in jedem Bild frisch gemalt, nicht 15-mal je Sekunde aus dem Zwischenspeicher
 if(M.fallFx&&M.fallFx.busy){const b0=M.fallFx.busy;M.fallFx.busy=function(a){return !!gilt(a)||b0.apply(this,arguments)}}
 document.addEventListener('pointerdown',e=>{if(JB.haelt()&&!(e.target.closest&&e.target.closest('button,a,input,select')))Z.weiter=true},true);
-Object.assign(JB,{G,rolle/* JB6 */,melde(id,q){arten.set(id,Object.assign({},q,{id}))},arten,gross,sprung,flug,feder,huepf,rollen,haengt,schulter,stand,sanft,stand0:()=>Z,von:gilt,seit,wunsch:null,halten:true,neu(){Z=null}});
+Object.assign(JB,{G,rolle/* JB6 */,melde(id,q){arten.set(id,Object.assign({},q,{id}))},arten,gross,sprung,flug,feder,huepf,umweg,aufWeg,rollen,haengt,schulter,stand,sanft,stand0:()=>Z,von:gilt,seit,wunsch:null,halten:true,neu(){Z=null}});
 {let q=location.search;try{q+='&'+window.parent.location.search.slice(1)}catch(e){}const w=/[?&]jbart=([a-z]+)/.exec(q);if(w)JB.wunsch=w[1]}
 N.jubel=JB;
 })();

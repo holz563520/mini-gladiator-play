@@ -16,6 +16,7 @@ function WAF(){return mod('AT3WAFFEN','waffen.js')}
 function STD(){var s=mod('AT3STAND','waffenstand.js');return s&&!s.AUS?s:null}
 function KAM(){return mod('AT3KAMMER','waffenkammer.js')}
 function GLA(){return mod('AT3GLAD','gladiatoren.js')}
+function TUN(){var t=mod('AT3SCOUTTUN','scouttun.js');return t&&!t.AUS?t:null}      // TS6: was Fabian gesetzt hat
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(v){return typeof v==='string'&&v.length>0&&v.length<=60}
 function gm(wk){return wk.gm||(wk.gm=RANG().neu())}
@@ -55,16 +56,18 @@ function befehl(z,I,w){if(AUS||RANG().AUS)return 'off';if(w.tu==='los')return lo
 
 // ── Auskunft ──
 // {waffen, tw, verkauf (null = kein Marktstand), rest, feuer (null = kein Schalter), stueckZahl, leute:[{pid, name, weg, L:[{k, x, s | p | def | b}], roh}]}; roh = Eintrag für setz
-function daten(z){var wk=z.wk,E,W=WAF(),K=KAM(),M={},lg,id,p;if(AUS||!wk||!z.gla||RANG().AUS)return null;E=wk.gm||RANG().neu();
+// TS6: Zeilen der Art 'art' und 'tr', die der Talentscout gesetzt hat, tragen von:'fabian' (sonst fehlt von: der Spieler). Lösen wie bisher mit los; danach gehört die Stelle dem Spieler.
+//  fabian:[{pid, name, L:[{k:'waffe'|'klasse'|'training'|'zeichen'|'lieb', x}]}] = alles, was Fabian gehört, auch was kein Schloss ist (Zeichen, Liebling, Klasse); fehlt ohne Talentscout.
+function daten(z){var wk=z.wk,E,W=WAF(),K=KAM(),M={},lg,id,p,F=TUN();function fab(e,pid,was){if(F&&F.gehoert(z,+pid,was)==='fabian')e.von='fabian';return e}if(AUS||!wk||!z.gla||RANG().AUS)return null;E=wk.gm||RANG().neu();
  function m(pid){pid=+pid;if(M[pid]!==undefined)return M[pid];var r=W.person(z,pid);return M[pid]=r&&r.g&&!r.g.dead?{pid:pid,name:String(r.g.name||''),weg:W.gesperrt(z,pid)?1:0,L:[],roh:{pid:pid,fest:[],leer:[],art:{},tr:[]}}:null}
  for(id in wk.fest){var e=m(wk.fest[id]),s=W.stueck(z,id);if(!e||!s)continue;e.roh.fest.push(id);e.L.push({k:'stueck',x:id,p:W.platzVon(s),s:K.kurz(s,wk)})}
  for(id in wk.leer||{})for(p in wk.leer[id])if(W.istLeer(z,+id,p)&&m(id)){m(id).roh.leer.push(p);m(id).L.push({k:'leer',x:p,p:p})}
- for(id in E.a)for(p in E.a[id])if(m(id)){m(id).roh.art[p]=E.a[id][p];m(id).L.unshift({k:'art',x:p,p:p,def:E.a[id][p]})}
- var orders=0;for(id in z.gla.per){var b=lebt(z,id)?order(z.gla.per[id]):[];if(b.length&&m(id)){orders++;m(id).roh.tr=b;m(id).L.push({k:'tr',b:b})}}
+ for(id in E.a)for(p in E.a[id])if(m(id)){m(id).roh.art[p]=E.a[id][p];m(id).L.unshift(fab({k:'art',x:p,p:p,def:E.a[id][p]},id,'waffe'))}
+ var orders=0;for(id in z.gla.per){var b=lebt(z,id)?order(z.gla.per[id]):[];if(b.length&&m(id)){orders++;m(id).roh.tr=b;m(id).L.push(fab({k:'tr',b:b},id,'training'))}}
  var R=[];for(id in M)if(M[id]&&M[id].L.length){var L=M[id].L,A=L.filter(function(x){return PL9.indexOf(x.p)>=0&&x.k!=='art'});
   if(A.length>1){M[id].L=L.filter(function(x){return A.indexOf(x)<0});M[id].L.splice(M[id].L.filter(function(x){return x.k!=='tr'}).length,0,{k:'ruest',n:A.length})}R.push(M[id])}      // Rüstung als ein Schloss, wie die Kachel auf Gear
  R.sort(function(a,b){return a.name<b.name?-1:a.name>b.name?1:a.pid-b.pid});
- var N=z.smi&&z.smi.n9,S=STD();return{waffen:E.aus?0:1,tw:E.tw,verkauf:S?E.vk?1:0:null,rest:S?uebrig(z).length:0,feuer:N?N.feuer?1:0:null,orders:orders,leute:R}}
+ var N=z.smi&&z.smi.n9,S=STD(),o={waffen:E.aus?0:1,tw:E.tw,verkauf:S?E.vk?1:0:null,rest:S?uebrig(z).length:0,feuer:N?N.feuer?1:0:null,orders:orders,leute:R};if(F&&z.ts&&z.ts.b)o.fabian=F.fabian(z);return o}
 
 var R={gueltig:gueltig,befehl:befehl,daten:daten,uebrig:uebrig,verkaufen:verkaufen,get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=R;else root.AT3NUMERIUS=R;

@@ -34,7 +34,7 @@
 .fi-zwei{display:flex;gap:7px;margin:7px 6px 0}.fi-zwei>*{flex:1;margin:0;min-width:0}
 button.fi-pap{display:block;text-align:left;width:auto;font:inherit}
 button.fi-pap:active{background-color:#f8ecca}
-.fi-kachel .fi-zeile{margin:2px 0 1px}.fi-kachel b{font-size:22px}.fi-kachel .fi-t{color:var(--rot);display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.fi-kachel .fi-zeile{margin:2px 0 1px;flex-wrap:wrap}.fi-kachel .fi-zeile>b:last-child{margin-left:auto}/* FI4: langer Name und große Zahl (Weapon stall 2,283 bei 360 Punkten) stießen aneinander, die Zahl rückt dann in die nächste Zeile */.fi-kachel b{font-size:22px}.fi-kachel .fi-t{color:var(--rot);display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
 .fi-bild{display:block;width:100%;height:auto;margin-top:6px;shape-rendering:crispEdges;overflow:visible}
 .fi-bild text{font-family:"AT3 Text","FI Text",monospace;font-size:17px;fill:var(--blass)}
 .fi-bild text.d{fill:var(--tinte)}.fi-bild text.f{font-weight:700;fill:var(--tinte)}

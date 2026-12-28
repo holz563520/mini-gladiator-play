@@ -84,7 +84,10 @@ const abstand=(a,g)=>Math.hypot(g.x-a.x,(g.y-a.y)*1.4)/J.gross(a);
 const zielt=(g,a)=>g.target===a.id||g.target===a||g.target&&g.target.id===a.id;
 // Sekunden Kampfzeit, bis ein Schlag von g ankommt; Infinity = er schlägt gerade nicht
 function ankunft(g){const R=M.combatStepRate||1.12;if(g.pendingStrike)return Math.max(0,g.pendingStrike.left||0)/R;if(!(g.wind>0))return Infinity;let T=.3;try{T=M.meleeTiming(g.g,M.weapon(g),g.technique).swing}catch(e){}return(g.wind+.55*T)/R}
-const alarm=(a,b,tempo)=>b.actors.some(g=>g.team!==a.team&&!unten(g)&&(g.wind>0||g.pendingStrike)&&(zielt(g,a)||abstand(a,g)<60)&&abstand(a,g)<150&&ankunft(g)<ALARM*tempo+.1);
+const alarm=(a,b,tempo)=>J.fs54&&!box()&&naht(a,b)<ALARM*tempo+.1||b.actors.some(g=>g.team!==a.team&&!unten(g)&&(g.wind>0||g.pendingStrike)&&(zielt(g,a)||abstand(a,g)<60)&&abstand(a,g)<150&&ankunft(g)<ALARM*tempo+.1);
+// FS54: Sekunden Kampfzeit, bis ihn ein Schlag oder Geschoss trifft, auch eines, das auf den Nebenmann zielt. Ohne ?fs54=0 bricht er danach ab, und der Bewegungskern lässt den Rest genau bis dahin ausklingen (KU.eile), damit im Treffer nichts vom Jubel im Bild ist
+function naht(a,b){let n=9;for(const g of b.actors){if(g===a||g.team===a.team||!g.g||unten(g)||!(g.wind>0||g.pendingStrike))continue;let fern=false;try{fern=!!M.weapon(g).ammo}catch(e){}const p=g.pendingStrike,ihm=p?(p.target&&p.target.id||p.target)===a.id:zielt(g,a),d=abstand(a,g);if(ihm?fern||d<150:d<80&&!fern)n=Math.min(n,ankunft(g))}
+ for(const p of M.shots||[]){if(!p.active||p.team===a.team)continue;const v=Math.hypot(p.vx,p.vy);if(!(v>1))continue;const dx=a.x-p.x,dy=a.y-p.y,l=(dx*p.vx+dy*p.vy)/v;if(l>-20&&Math.abs(dx*p.vy-dy*p.vx)/v<34)n=Math.min(n,Math.max(0,l-22)/v)}return n}
 // So lange (Sekunden Kampfzeit) lässt der Kampf ihn wohl in Ruhe
 function frist(a,b,fiel){const X=box();if(X){const t=X.t,i=b.actors.indexOf(a),ko=X.T.ko;if(ko!=null&&t>ko+.3)return X.jubelt==null&&X.T.f.result.winner===i?ko+1.65-t:0;if(t<.3||ko==null&&t>X.T.ende-.5)return 0;let f=ko!=null?ko+9:X.T.ende-t;
   for(const s of X.T.schlaege){const an=s.t!=null?s.t:s.ab;if(an<t)continue;f=Math.min(f,s.wer===i?s.von-t:s.t!=null?s.t-.3-t:9);if(s.von>t+2)break}return f}
@@ -109,7 +112,12 @@ KU.takt=dt=>{const b=M.s.battle;if(!b){Z=null;return}if(!Z||Z.b!==b)Z={b,uhr:0,S
   if(b.cinematic||stoert(a,b)||alarm(a,b,tempo))return true;const f=frist(a,b,e.fiel)/tempo;if(f<KUERZEST)return true;const q=waehle(a,b,e.fiel,z0);if(!q)return true;if(f+.1<q.dauer[0]&&!KU.wunsch)return true;if(N.regie)N.regie.nimm(a,'kurz',q.id);starte(a,q,Math.min(f+.05,.95),e.fiel);return false})};
 const lebt=a=>Z&&Z.b===M.s.battle&&Z.S.get(a)||null,jetzt=a=>{const S=lebt(a);return S&&S.aus==null&&S.v>=0?S:null};
 // ══════ Anschlüsse ══════ malt: diesen einen malen Kern und Ebenen, auch wenn sonst nur Fäuste eingeschaltet sind
-KU.malt=a=>!!lebt(a);KU.von=jetzt;
+KU.malt=a=>!!lebt(a);
+// FS54: So lange noch (auf t, der Bilduhr des Kerns), bis ein Schlag ihn trifft oder seiner ankommt. In Zeitlupe läuft t langsamer als der Kampf: gerechnet wird mit dem Verhältnis der letzten Bilder. Gilt, bis der Rest des Jubels ausgeklungen ist, sonst 9
+const RESTE=new WeakMap();
+KU.eile=(a,t)=>{if(!J.fs54||KU.still||!Z||Z.b!==M.s.battle||box())return 9;let r=RESTE.get(a);const bt=Z.b.time;if(lebt(a)){if(!r||t<r.t||t-r.t>.3)RESTE.set(a,r={L:[]});r.t=t}else if(!r||!(t-r.t<.17&&t>=r.t))return 9;
+ const L=r.L;if(!L.length||t>L[L.length-1][0])L.push([t,bt]);while(L.length>2&&t-L[1][0]>.09)L.shift();const d=bt-L[0][1],q=d>.03?kl((t-L[0][0])/d,.3,1.05):M.kinoCam?.slow<.9?.5:.9;
+ return Math.min(naht(a,Z.b),a.wind>0||a.pendingStrike?ankunft(a):9)*q};KU.von=jetzt;
 KU.miene=a=>{const S=jetzt(a);return S?S.q.miene?S.q.miene(S.v/S.dauer):'shout':null};
 K.zug('jubel-kurz',{rang:RANG,weich:.11,platz:false,ziel:false,ausdruck:false,lauf:true,trotz:['finisher','postKickPose'],
  gilt(z){const S=jetzt(z.a);return S?S.nr:false},

@@ -16,7 +16,7 @@ const mass=a=>{const B=K.von(a);return B&&B.c?Math.abs(B.c.sx):(a.g.height||180)
 const liegt=a=>!!(a.down||a.g&&a.g.dead),belegt=g=>{let x0=1e9,x1=-1e9;for(const k of['head','chest','belly','lf','rf']){let p=null;try{p=K.stelle(g,k)}catch(e){}if(p&&isFinite(p.x)&&Math.abs(p.x-g.x)<130){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x)}}return x1<x0?[g.x-45,g.x+45]:[x0-5,x1+5]};
 function einrichten(b,a,S){const E=S.q.extra;S.stufe=N.koennen?N.koennen.von(a,null).eigen:KOENNER;S.weite=E.weite||0;S.bereit=true;if(!E.weite)return;const ring=!!b.actors[0].riemen,m=mass(a),[l,r]=ring?[892,1188]:[50,(b.width||1040)-50];
  const X=a.x+S.v0[0]+S.dx,Y=a.y+S.v0[1]+S.dy,wand=d=>d>0?r-X:X-l,frei=(d,y)=>{let w=wand(d);for(const g of b.actors){if(g===a||!g.g)continue;if(liegt(g)){if(Math.abs(g.y-y)>16)continue;const[p,q]=belegt(g),e=(d>0?p-X:X-q)-20*m;if((d>0?q>X:p<X))w=Math.min(w,Math.max(0,e))}else if(Math.abs(g.y-y)<13&&(g.x-X)*d>0)w=Math.min(w,Math.abs(g.x-X)-34)}return w};
- const soll=(E.bis?46:E.weite)*m;let d=S.blick,y=Y;if(frei(d,y)<soll){if(frei(-d,y)>=soll)d=-d;else{/* beide Seiten zu: vor dem Liegenden entlang, liegt er schon dicht an den vorderen Seilen, dann mit Abstand dahinter */const L=b.actors.filter(g=>g!==a&&g.g&&liegt(g)&&Math.abs(g.y-y)<17),vorn=Math.max(y,...L.map(g=>g.y+18));y=ring&&vorn>856?Math.min(y,...L.map(g=>g.y-30)):vorn;if(wand(-d)>wand(d))d=-d}}
+ const soll=(E.bis?46:E.weite)*m;let d=S.blick,y=Y;if(frei(d,y)<soll){if(frei(-d,y)>=soll)d=-d;else{/* beide Seiten zu: vor dem Liegenden entlang, liegt er schon dicht an den vorderen Seilen, dann mit Abstand dahinter */const L=b.actors.filter(g=>g!==a&&g.g&&liegt(g)&&Math.abs(g.y-y)<17),vorn=Math.max(y,...L.map(g=>g.y+18)),hint=Math.min(y,...L.map(g=>g.y-22));y=J.fs54&&hint>=(ring?716:50)?hint/* FS54: hinter ihm entlang, dann verdeckt er ihn nicht */:ring&&vorn>856?Math.min(y,...L.map(g=>g.y-30)):vorn;if(wand(-d)>wand(d))d=-d}}
  if(E.bis)S.weite=kl(frei(d,y)/m-4,40,E.bis);else S.weite=Math.min(E.weite,Math.max(20,wand(d)/m));
  if(y!==Y){S.dy+=y-Y;S.d=Math.hypot(S.dx,S.dy);S.weg=Math.max(.3,S.d/72+.12)}S.blick=d;S.richtung=S.dx*d}
 const zeit=S=>kl(J.seit(S),0,S.q.dauer);
@@ -106,15 +106,15 @@ J.arten.get('rad').blick=v=>v>R1+.3?-1:1;
 
 // ══════ 7. Salto ══════ Könner (ab Stufe 6): Anlauf, vorwärts gehockt, sicherer Stand; ab Stufe 8 gleich noch einer rückwärts. Anfänger: kommt nicht herum und landet auf dem Hintern
 const S0=30,SA=laufT(S0)+.16,SK=huepf([33],SA),SKL=SK.L[0],SR=huepf([31],.62),SRL=SR.L[0],SZ=SKL.auf+.55,SW=34;
-const h7=20,v7=Math.sqrt(2*G*h7),T7=(v7+Math.sqrt(v7*v7+2*G*23.5))/G,P7=SA+T7,A7=P7+1.95,D7=5;
+const h7=20,v7=Math.sqrt(2*G*h7),T7=(v7+Math.sqrt(v7*v7+2*G*23.5))/G,P7=SA+T7,N54=!!J.fs54,A7=P7+(N54?1.42:1.95),D7=5,X7=N54?A7+1.62:A7+.62/* Achselzucken */;
 const fahrt7=(v,S)=>{const s=lauf(v,S0);if(v<SA)return s+(v>laufT(S0)?4*sanft((v-laufT(S0))/.16):0);if(S.stufe>=KOENNER){const u=kl((v-SA)/SKL.T,0,1),r=v-SZ-SRL.ab;return S0+4+SW*u-(S.stufe>=8?16*kl(r/SRL.T,0,1):0)}return S0+4+28*kl((v-SA)/T7,0,1)+14*auf(v,A7+.1,.75)};
 const kreis=u=>2*PI*kl(.3*u+.7*sanft(u),0,1),hocke=u=>sanft((u-.06)/.24)*(1-sanft((u-.66)/.26));
 // Gehockt in der Luft: Füße am Körper, in den Raum gedreht
 function geballt(z,h,th,o,tief=0){const q=dreh([0,-30],th);z.R={th,X:h[0]-q[0],T:h[1]-q[1],base:0};const f=(x0,x1,y1)=>{const p=raus(z,m2([x0,-.5+tief],[x1,y1],o));return[p[0],p[1],th+.55*(1-o)+.2*o]};return{ab:true,h,th,l:2+6*o,k:[.32*o,2*o,3*o],r:f(6,12,-17),f:f(-6,5,-15)}}
 melde('salto','Salto',D7,{weite:88,fahrt:fahrt7,
  hoch:(v,S)=>{if(S.stufe<KOENNER)return v>SA&&v<P7?Math.max(0,flug(h7,v-SA)):0;const e=v-SZ;return SK.lage(v).hoch+(S.stufe>=8&&e>0?SR.lage(e).hoch:0)},
- staub:S=>S.stufe<KOENNER?[[SA,.4],[P7,1.7],[P7+.05,1.2]]:S.stufe>=8?[[SA,.4],[SKL.auf,1.5],[SZ+SRL.auf,1.4]]:[[SA,.4],[SKL.auf,1.5]],
- miene:(v,S)=>S.stufe<KOENNER?v<SA?'happy':v<P7?'shout':v<A7+.6?'pain':'happy':v<SA?'focused':S.stufe>=8?v<SZ+SRL.auf?'focused':'happy':v<SKL.auf?'focused':'laugh'},(z,v)=>{
+ staub:S=>S.stufe<KOENNER?[[SA,.4],[P7,1.7],[P7+.05,1.2],...(N54?[[P7+.34,.5],[P7+.81,.8],[P7+1.19,.8]]:[])]:S.stufe>=8?[[SA,.4],[SKL.auf,1.5],[SZ+SRL.auf,1.4]]:[[SA,.4],[SKL.auf,1.5]],
+ miene:(v,S)=>S.stufe<KOENNER?v<SA?'happy':v<P7?'shout':N54?v<P7+.62?'pain':v<A7+.1?'angry':v<X7?'pain':'happy':v<A7+.6?'pain':'happy':v<SA?'focused':S.stufe>=8?v<SZ+SRL.auf?'focused':'happy':v<SKL.auf?'focused':'laugh'},(z,v)=>{
  const S=z.S,b=fahrt7(v,S),j=z.J,q=ruhW(z),koennen=z.stufe>=KOENNER,packen={w:j.waffe?[5,-38]:[17,-33],a:[14,-34],sch:[12,-40],W:j.lang?-1.62:-2.1},ab=SA-.16;
  if(v<ab){const R=rennen(z,lauf(v,S0),auf(v,.02,.2));return haende(z,leib(z,R.L,b),R.A)}
  const st=SK.lage(v),hocht={w:[13,-74],a:[-11,-74],sch:[-8,-64],W:-1.55};
@@ -131,11 +131,16 @@ melde('salto','Salto',D7,{weite:88,fahrt:fahrt7,
  // Anfänger: zu flach, zu spät gehockt, kommt nur drei Viertel herum
  const E1=S0+4+28,TH=2*PI-.62,sitz=.34;
  if(v<P7){const u=(v-SA)/T7,o=sanft((u-.15)/.3)*(1-.75*sanft((u-.72)/.28)),th=.12*(1-u)+TH*kl(.35*u+.65*sanft(u),0,1),L=geballt(z,[b+2*(1-u),-31-(v7*(v-SA)-G*(v-SA)**2/2)],th,o),rud=Math.sin(u*19)*(1-o);L.r[1]=Math.min(-.6,L.r[1]);L.f[1]=Math.min(-.6,L.f[1]);const A=misch(misch(hocht,{w:[24,-60],a:[-24,-58],sch:[-4,-54],W:-1.3},sanft(u*2)),packen,o*(1-sanft((u-.8)/.2)));A.a=[A.a[0],A.a[1]+7*rud];return haende(z,leib(z,L,b),A)}
- const e=v-P7,hop=e<.24?4.5*Math.sin(PI*e/.24):0,hoch=auf(v,A7,.82),benom=fenster(e,.35,1.7,.25,.3),sch=Math.sin(e*8.5)*benom,klatsch=e<.2?1-e/.2:0,Z1=E1+14;
+ const e=v-P7,hop=e<.24?4.5*Math.sin(PI*e/.24):0,hoch=auf(v,A7,.82),benom=J.fs54?fenster(e,.2,.78,.14,.2):fenster(e,.35,1.7,.25,.3),sch=Math.sin(e*(J.fs54?17:8.5))*benom,klatsch=e<.2?1-e/.2:0,Z1=E1+14;
  // Sitzen, Kopf schütteln, dann Hand auf den Sand, Füße heran und hoch
- const kipp=weg(e,[[0,-.62],[.16,-.1],[.36,-sitz],[A7-P7,-.24],[A7-P7+.35,.42],[A7-P7+.8,.12],[D7-P7,0]]),hy=mix(-7.5-hop,-29,hoch)+(hoch>=1?0:0),hx=E1+mix(0,14,auf(v,A7+.12,.66)),L={h:[hx,hy],th:kipp,l:3-2*hoch,k:[.12+.1*sch+.28*Math.exp(-9*e),1.5+2.4*sch,1.5+2*Math.exp(-8*e)],r:[weg(e,[[0,E1+29],[A7-P7,E1+27],[A7-P7+.28,Z1+8]]),-13*klatsch-(v>A7&&v<A7+.28?3*Math.sin(PI*(v-A7)/.28):0),-.5*klatsch-.12*(1-hoch)],f:[weg(e,[[0,E1+25],[.3,E1+23],[A7-P7+.1,E1+22],[A7-P7+.4,Z1-8]]),-19*klatsch-(v>A7+.1&&v<A7+.4?3*Math.sin(PI*(v-A7-.1)/.3):0),-.5*klatsch-.1*(1-hoch)]};
- const P=leib(z,L,b),boden=rein(z,[hx-17,-2.5]),achsel=fenster(v,A7+.62,D7+.02,.22,.2),vorne=fenster(v,A7,A7+.75,.22,.3),knie=[17+P.l,-40];
- const A={w:m2(m2([16,-43],q.h,hoch),knie,vorne*.8),a:m2(m2(boden,[-13,-36],auf(v,A7+.3,.4)),[-27,-52],achsel),sch:m2([7,-41],[-9,-50],achsel),W:mix(j.lang?-1.5:-1.1,q.w,hoch)-P.n*(1-hoch)};/* ratloses Achselzucken */if(achsel){A.w=m2(A.w,[27,-50],achsel);A.W=mix(A.W,j.lang?-1.4:-.8,achsel)}return haende(z,P,A)});
+ /* FS54: er sitzt keinen Augenblick still: Kopf schütteln und reiben, dann strampelt er und haut in den Sand, steht auf und reibt sich den Hintern */
+ const F7=N54?1:0,wut=F7*fenster(e,.62,1.36,.14,.16),reib=F7*fenster(e,.12,.86,.27,.27),tr=x=>9*wut*Math.max(0,Math.sin(2*PI*2.6*(e-.62)+x)),hieb=wut*(.5+.5*Math.cos(2*PI*2.6*(e-.8)))**1.5,po=F7*fenster(v,A7+.72,X7+.16,.25,.25),rb=po*Math.sin(v*2*PI*3.2);
+ const kipp=weg(e,F7?[[0,-.62],[.16,-.1],[.36,-sitz],[.5,-.14],[.64,-.38],[.8,-.06],[.99,-.38],[1.185,-.06],[1.33,-.26],[A7-P7,-.2],[A7-P7+.35,.42],[A7-P7+.8,.16],[X7-P7,.13],[X7-P7+.35,0]]:[[0,-.62],[.16,-.1],[.36,-sitz],[A7-P7,-.24],[A7-P7+.35,.42],[A7-P7+.8,.12],[D7-P7,0]]),hy=mix(-7.5-hop,-29,hoch)+(hoch>=1?0:0),hx=E1+mix(0,14,auf(v,A7+.12,.66)),L={h:[hx,hy],th:kipp,l:3-2*hoch,k:[.12+.1*sch+.28*Math.exp(-9*e)+.12*hieb-.2*po,1.5+2.4*sch-2*po,1.5+2*Math.exp(-8*e)+1.5*hieb],r:[weg(e,[[0,E1+29],[A7-P7,E1+27],[A7-P7+.28,Z1+8]]),-13*klatsch-tr(0)-(v>A7&&v<A7+.28?3*Math.sin(PI*(v-A7)/.28):0),-.5*klatsch-.12*(1-hoch)],f:[weg(e,[[0,E1+25],[.3,E1+23],[A7-P7+.1,E1+22],[A7-P7+.4,Z1-8]]),-19*klatsch-tr(PI)-(v>A7+.1&&v<A7+.4?3*Math.sin(PI*(v-A7-.1)/.3):0),-.5*klatsch-.1*(1-hoch)]};
+ const P=leib(z,L,b),boden=rein(z,[hx-17,-2.5]),achsel=fenster(v,X7,D7+.02,.22,.2),vorne=fenster(v,A7,A7+.75,.22,.3),knie=[17+P.l,-40];
+ const A={w:m2(m2([16,-43],q.h,hoch),knie,vorne*.8),a:m2(m2(boden,[-13,-36],auf(v,A7+.3,.4)),[-27,-52],achsel),sch:m2([7,-41],[-9,-50],achsel),W:mix(j.lang?-1.5:-1.1,q.w,hoch)-P.n*(1-hoch)};/* ratloses Achselzucken */if(F7){const frei=!j.waffe?'w':j.schild?null:'a';if(frei&&reib)A[frei]=m2(A[frei],[P.l+(frei==='w'?8:-7)+1.6*Math.sin(e*26),-70],reib)/* reibt sich den Kopf */;
+  if(wut){const h=m2([17,-63],rein(z,[hx+17,-3]),hieb);A.w=m2(A.w,h,wut);if(!j.waffe)A.W=0;else A.W=mix(A.W,j.lang?-1.45:-.75+.35*hieb,wut)}
+  if(po&&!j.schild)A.a=m2(A.a,[-13.5,-27+2.2*rb],po)/* und den Hintern */}
+ if(achsel){A.w=m2(A.w,[27,-50],achsel);A.W=mix(A.W,j.lang?-1.4:-.8,achsel)}return haende(z,P,A)});
 
 // ══════ 8. Anlauf und Rutschen auf den Knien ══════ der Sand spritzt, er rutscht aus, Arme weit, Kopf im Nacken, dann wieder auf die Beine
 const RD=42,RA=laufT(RD),TIEF=14.6,RF=Math.sqrt(2*TIEF/G),RK=RA+RF,RS=46,RB=2*RS/V0,RZ=RK+RB,RE=RZ+1.15,RQ=RE+1.0,fahrt8=v=>{if(v<RA)return lauf(v,RD);if(v<RK)return RD+V0*(v-RA);const t=Math.min(v-RK,RB);return RD+V0*RF+V0*t-V0*t*t/2/RB},WEIT8=fahrt8(9);

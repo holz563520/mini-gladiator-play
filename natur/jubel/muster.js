@@ -61,10 +61,16 @@ J.melde('droh',{titel:'Daumen über den Hals und Faust',boden:true,dauer:4.4,mie
   if(z.J.waffe&&!z.J.frei)P.w=weg(v,[[0,-1.2],[D1,-3.0],[D3,-2.95],[D4,-1.3],[D5,-1.2],[4.4,z.J.lang?-1.4:-1]])+wut*.22;else if(z.J.waffe)P.w=ruhW(z);return v<D3+.1?beuge(P,z):P}});
 
 // ══════ 5. Auf die Knie fallen und in den Himmel brüllen ══════
-const TIEF=14.6,KN=.62,KA=KN+Math.sqrt(2*TIEF/J.G),KB=KA+.3,KC=3.35,KE=4.75,knie=t=>[[-9,0,1.15],[-15,0,1.2]].map(q=>q.slice());
+const TIEF=14.6,KN=.62,KA=KN+Math.sqrt(2*TIEF/J.G),KB=KA+.3,N54=!!J.fs54,KC=N54?2.7:3.35,KH=3.3/* FS54: von hier an drückt er sich hoch */,KT=1.57,KE=N54?KH+KT+.13:4.75,knie=t=>[[-9,0,1.15],[-15,0,1.2]].map(q=>q.slice());
 const unten=(z,v)=>{const at=Math.sin(v*2*PI*.85),q=z.J.lang||z.J.bogen?{h:[17,-37],w:-1.45}:{h:[16,-29],w:-.5},P={t:TIEF+.5+.6*at,l:7-.9*at,n:.03,x:0,k:[.3+.03*at,1.5,2.5-.5*at],s:0,r:knie()[0],f:knie()[1],m:q.h,o:z.J.schild?[8,-33]:[3,-28],w:q.w};if(!z.J.schild)P.vorn=true;return P};
-J.melde('knien',{titel:'Auf die Knie und brüllen',beine:true,dauer:KE,miene:v=>v<KN?'focused':v<KB?'happy':v<KC?'shout':'pain',staub:[[KA,1.15]],
- haltung(z){const v=z.v,W=z.J.waffe;if(v>=KC+.45)return unten(z,v);
+// FS54: vom Knie hoch, t = Sekunden seit Beginn. Kopf sinkt, der vordere Fuß wird vorgesetzt, die freie Hand drückt aufs Knie, das Gewicht wandert darüber, erst zäh, dann schneller, oben schwankt er kurz nach und atmet aus
+const hochK=K.kurve&&[[0,{t:TIEF+.5,l:7,n:.03,x:0,k:[.3,1.5,2.5],r:[-9,0,1.15],f:[-15,0,1.2]}],[.17,{t:TIEF-.2,l:9,n:.03,x:-2,k:[.36,1.8,2.8],r:[4,-4.6,.15],f:[-15,0,1.2]}],[.36,{t:TIEF-.4,l:12,n:.06,x:0,k:[.4,2,3],r:[15,0,0],f:[-15,0,1.18]}],[.6,{t:TIEF+.3,l:16,n:.1,x:4,k:[.36,2,3],r:[15,0,0],f:[-15,0,1.1]}],[.9,{t:11.6,l:16,n:.1,x:6,k:[.3,1.6,2.4],r:[15,0,0],f:[-14.5,0,.85]}],[1.18,{t:5.6,l:9,n:.05,x:5,k:[.16,1,1.4],r:[15,0,0],f:[-9,-2.4,.45]}],[1.38,{t:1.7,l:0,n:-.02,x:2,k:[-.06,0,0],r:[14,0,0],f:[-4,0,.05]}],[KT,{t:1.4,l:1,n:0,x:0,k:[0,0,0],r:[14,0,0],f:[-4,0,.03]}]].map(q=>[q[0]*1000,q[1]]);
+const hoch=(z,t)=>{const p=K.kurve(hochK,t*1000),P={};for(const k in p)P[k]=Array.isArray(p[k])?p[k].slice():p[k];const q=J.stand(z),e=unten(z,KH),j=z.J,ho=auf(t,.8,.68),kn=auf(t,.2,.2)*(1-auf(t,.86,.26)),knie=[P.l*.25+13.5,-15.5-P.t*.93];
+  // Füße am Ende dorthin, wo das ruhige Stehen sie haben will
+  P.r=m3(P.r,q.r,auf(t,1.36,.2));P.f=m3(P.f,q.f,auf(t,1.36,.2));
+  P.m=m2(e.m,q.m,ho);P.o=m2(e.o,q.o,ho);P.w=mix(e.w,q.w===undefined?0:q.w,ho);const frei=!j.waffe?'m':j.schild?null:j.links?'m':'o';if(frei)P[frei]=m2(P[frei],knie,kn);if(!j.schild&&t<1.08)P.vorn=true;return P},m3=(a,b,u)=>a.map((x,i)=>mix(x,b[i],u));
+J.melde('knien',{titel:'Auf die Knie und brüllen',beine:true,dauer:KE,miene:v=>v<KN?'focused':v<KB?'happy':v<KC?'shout':'pain',staub:N54?[[KA,1.15],[KH+.36,.35]]:[[KA,1.15]],auf:N54?{ab:KN+.12,von:KH,T:KT,haltung:hoch}:null,
+ haltung(z){const v=z.v,W=z.J.waffe;if(N54&&v>=KH)return hoch(z,v-KH);if(v>=KC+.45)return unten(z,v);
   const f=v<KN?0:v<KA?J.G*(v-KN)*(v-KN)/2:TIEF+Math.max(-2.2,J.feder(46,v-KA)*.6),P={t:v<KN?1+2.2*Math.sin(PI*kl(v/KN,0,1))*sanft(v/KN):f,n:0,x:0,s:0},r0=[8,0,0],f0=[-8,0,.03],[r1,f1]=knie(),u=kl((v-KN)/(KA-KN),0,1);
   P.r=r0.map((x,i)=>mix(x,r1[i],sanft(u)));P.f=f0.map((x,i)=>mix(x,f1[i],sanft(u)));if(u>0&&u<1){P.r[1]=-2.4*Math.sin(PI*u);P.f[1]=-2.4*Math.sin(PI*u)}
   const stoss=v>KA?Math.exp(-7*(v-KA))*Math.sin(kl((v-KA)*9,0,PI)):0,br=auf(v,KB,.28)*(1-auf(v,KC,.35)),gr=auf(v,KB+.9,.5)*(1-auf(v,KC,.3)),zi=br*Math.sin(v*2*PI*11)*(.55+.5*gr),wo=br*Math.sin((v-KB)*2*PI*1.05);
@@ -72,5 +78,5 @@ J.melde('knien',{titel:'Auf die Knie und brüllen',beine:true,dauer:KE,miene:v=>
   P.k=[weg(v,[[0,.05],[KN*.8,-.2],[KA,-.05],[KB,.12],[KB+.28,-.5],[KC,-.62],[KC+.45,.3]])+zi*.02,weg(v,[[KB,0],[KB+.3,-1.5],[KC,-1.5],[KC+.45,1.5]])+zi*.35,2.4*stoss+weg(v,[[KC,0],[KC+.45,2.5]])];
   const hk=[17+P.l+1.5*wo,-66-3*gr+zi*.7],ho=[-19+P.l-1.5*wo,-65-3*gr-zi*.7],e=unten(z,v);P.m=weg(v,[[0,[15,-36]],[KN,[17,-33]],[KA,[19,-42]],[KB,[14,-37]],[KB+.24,hk],[KC,hk],[KC+.42,e.m]]);P.o=weg(v,[[0,z.J.schild?[6,-41]:[-13,-35]],[KN,z.J.schild?[5,-39]:[-16,-32]],[KA,[-19,-43]],[KB,z.J.schild?[4,-40]:[-14,-37]],[KB+.24,ho],[KC,ho],[KC+.42,e.o]]);if(v>KC+.3&&!z.J.schild)P.vorn=true;
   const w0=haengt(z).w;P.w=W?weg(v,[[0,w0],[KN,w0*.8],[KA,z.J.lang?-1.35:-.4],[KB,z.J.lang?-1.35:-.5],[KB+.24,-1.25],[KC,-1.2],[KC+.42,e.w]])+zi*.03:0;return P},
- ruhe:z=>unten(z,z.v)});
+ ruhe:N54?null:z=>unten(z,z.v)});
 })();

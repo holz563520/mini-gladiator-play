@@ -109,6 +109,8 @@ var BQU_ARTEN={bqGesehen:1,bqRuf:1,bqWeg:1,bqTat:1,bqRaetsel:1,bqFalsch:1,bqHilf
 var ZIE_V=false;function ZIE(){if(root.AT3ZIELE)return root.AT3ZIELE;if(typeof module!=='undefined'&&module.exports)return require('./ziele.js');if(!ZIE_V&&typeof root.importScripts==='function'){ZIE_V=true;try{root.importScripts('ziele.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3ZIELE||null}      // S6: kleine Ziele (z.zi), erst mit dem Befehl zielStart
 var ZIE_ARTEN={zielStart:1};
 var SCO_V=false;function SCO(){if(root.AT3SCOUT)return root.AT3SCOUT;if(typeof module!=='undefined'&&module.exports)return require('./talentscout.js');if(!SCO_V&&typeof root.importScripts==='function'){SCO_V=true;try{root.importScripts('talentscout.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3SCOUT||null}      // TS2: Kaderblick des Talentscouts (z.ts)
+var TUN_V=false;function TUN(){if(root.AT3SCOUTTUN)return root.AT3SCOUTTUN;if(typeof module!=='undefined'&&module.exports)return require('./scouttun.js');if(!TUN_V&&typeof root.importScripts==='function'){TUN_V=true;try{root.importScripts('scouttun.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3SCOUTTUN||null}      // TS6: Umsetzer des Talentscouts (z.ts.b, warte, kette)
+var TUN_ARTEN={tsTun:1,tsZurueck:1,tsKette:1,tsKetteAb:1,tsSchnitt:1},TUN_NACH={waffeArt:1,glaTraining:1,glaSorte:1,rangLieb:1,glaKlasse:1,numerius:1,glaEingriff:1};      // TS6: nach diesen Befehlen des Spielers gehört die Stelle ihm
 var KOM_V=false;function KOM(){if(root.AT3KOMITEE)return root.AT3KOMITEE;if(typeof module!=='undefined'&&module.exports)return require('./komitee.js');if(!KOM_V&&typeof root.importScripts==='function'){KOM_V=true;try{root.importScripts('komitee.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3KOMITEE||null}      // KO2: Komitee (z.ko), mit den Gladiatoren
 var KOM_ARTEN={koGesehen:1,koWaehle:1,koAb:1,koLaeute:1};
 function TRO(){if(root.AT3TROPHAEEN)return root.AT3TROPHAEEN;if(typeof module!=='undefined'&&module.exports)return require('./trophaeen.js');if(!TRO_V&&typeof root.importScripts==='function'){TRO_V=true;try{root.importScripts('trophaeen.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3TROPHAEEN||null}var TRO_V=false;      // BO1: Trophäen (z.tro), erst mit dem ersten besiegten Berüchtigten
@@ -262,6 +264,7 @@ var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BA
  [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[WLG_ARTEN,WLG],[NAZ_ARTEN,NAZ],[RZ_ARTEN,RZG],[KER_ARTEN,KER],[BQU_ARTEN,BQU],[KOM_ARTEN,KOM],[TRO_ARTEN,TRO],[HUH_ARTEN,HUH],[BTT_ARTEN,BTT],[ALB_ARTEN,ALB],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[MAL_ARTEN,MAL],[DIE_ARTEN,DIE],[ATR_ARTEN,ATR],[TKS_ARTEN,TKS],[TKT_ARTEN,TKT],[HRT_ARTEN,HRT],[BST_ARTEN,BST],[HFO_ARTEN,HFO],[OST_ARTEN,OST],[BRD_ARTEN,BRD],[ZIE_ARTEN,ZIE]];
 BEFEHLSARTEN.push([FIM_ARTEN,FIM]);      // FI7
 BEFEHLSARTEN.push([MAE_ARTEN,MAE]);      // MA6
+BEFEHLSARTEN.push([TUN_ARTEN,TUN]);      // TS6
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -300,6 +303,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(WLG_ARTEN[b.art]){if(z.gla&&WLG())WLG().befehl(z,b.art,b.wert)}      // WL3
   else if(ZIE_ARTEN[b.art]){if(z.gla&&ZIE())ZIE().befehl(z,b.art,b.wert)}      // S6
   else if(KOM_ARTEN[b.art]){if(z.gla&&KOM())KOM().befehl(z,b.art,b.wert)}      // KO2
+  else if(TUN_ARTEN[b.art]){if(z.gla&&TUN())TUN().befehl(z,b.art,b.wert)}      // TS6
   else if(BRD_ARTEN[b.art]){if(BRD())BRD().befehl(z,b.art,b.wert)}      // BD1
   else if(RZ_ARTEN[b.art]){if(z.gla&&RZG())RZG().befehl(z,b.art,b.wert)}      // RZ1
   else if(NAZ_ARTEN[b.art]){if(z.gla&&NAZ())NAZ().befehl(z,b.art,b.wert)}      // NA2
@@ -335,6 +339,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(LAG_ARTEN[b.art])LAG().befehl(z,b.art,b.wert);      // LB3: Lagerhaus (nach dwi in Reihenfolge der Laufnummer)
   else if(FIM_ARTEN[b.art]){if(FIM())FIM().befehl(z,b.art,b.wert)}      // FI7
   else RW().befehl(z,b.art,b.wert);
+  if(z.ts&&TUN_NACH[b.art]&&TUN())TUN().nach(z,b.art,b.wert);      // TS6: was der Spieler anfasst, gehört ihm; Ergebnis eines Eingriffs für die Kette
   if(FK)FK.schluss(z,b.art);      // FI1: Rest dieses Befehls ins Kassenbuch
   if(SK)SK.tag(z);      // SC2: Stufe der Schatzkammer nachziehen (liest nur)
   z.angewandt++}
@@ -414,6 +419,7 @@ function schritt(z,holen){
  if(z.gla&&z.ma&&z.tick%100===0&&MAE())MAE().schritt(z);      // MA6: nach Turnier, Heimkehr und Training, was Quintus für seine Pläne zu tun hat
  if(z.gla&&z.tick%100===0&&KOM())KOM().schritt(z);      // KO2: nach allen anderen, die Arbeit einmal je Spieltag
  if(z.gla&&z.tick%100===0&&SCO())SCO().tag(z);      // TS2: Gruppen und Trend, die Arbeit einmal je Spieltag
+ if(z.ts&&z.gla&&z.tick%100===0&&TUN())TUN().schritt(z);      // TS6: Wartende einmal je Spieltag, Kette
  if(z.fi&&z.fi.m&&z.tick%500===0&&FIM())FIM().schritt(z);      // FI7: laufende Einfälle, einmal je Spielstunde, vor dem Schluss des Kassenbuchs
  var FK=FIB();if(FK)FK.schluss(z,'tick');      // FI1: Rest dieses Ticks, Tagesabschluss, Stichzeit
  z.tick++;var SK=SCH();if(SK)SK.tag(z);      // SC2: nach Kassenbuch und Uhr (liest nur); kehrt sofort um, solange sich weder Kasse noch Viertelstunde ändern
@@ -458,6 +464,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.zi&&ZIE())ZIE().abdruck(z.zi,f);      // S6
  if(z.ko&&KOM())KOM().abdruck(z.ko,f);      // KO2
  if(z.ts&&SCO())SCO().abdruck(z.ts,f);      // TS2
+ if(z.ts&&TUN())TUN().abdruck(z.ts,f);      // TS6
  if(z.tro&&TRO())TRO().abdruck(z.tro,f);      // BO1
  if(z.tb&&TOB())TOB().abdruck(z.tb,f);      // TH0
  if(z.kh&&KRH())KRH().abdruck(z.kh,f);      // KH0
@@ -558,6 +565,7 @@ function ausStand(d,version){
  if(d.trb){z.trb=TBR()?TBR().ausStand(d.trb):null}      // LB2: kaputte Berichte fallen allein weg
  if(z.wk&&WAF().nachLaden)WAF().nachLaden(z);      // NG10
  if(d.ts&&d.gla)z.ts=SCO()?SCO().ausStand(d.ts,z):d.ts;      // TS2: unlesbar beginnt still neu; mit ?ts=0 bleibt alles unberührt
+ if(z.ts&&TUN())TUN().ausStand(z.ts,z);      // TS6: eigene Felder prüfen; abgeschaltet gelten Fabians Trainingsbefehle und Lieblinge nicht mehr
  if(d.ko&&d.gla)z.ko=KOM()?KOM().ausStand(d.ko,z):d.ko;      // KO2: unlesbar beginnt still neu; mit ?ko=0 bleibt alles unberührt
  if(d.fi)z.fi=FIB(1)?FIB(1).ausStand(d.fi,z):d.fi;      // FI1: kaputtes Kassenbuch beginnt still neu; mit ?fi=0 kommt nur die Rücklage zurück in die Kasse
  if(d.sc)z.sc=SCH()?SCH().ausStand(d.sc,z):d.sc;      // SC2: kaputtes Feld beginnt still neu; mit ?sc=0 bleibt es unberührt
