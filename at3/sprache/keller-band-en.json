@@ -1,0 +1,74 @@
+{
+ "_info": "Texte der Band auf ihrem Stammplatz (KM4, KELLERMUSIK_FAHRPLAN.md, ludus/unten/keller-band.js). tipp = beim Antippen, szene = kleine Auftritte in der Pause ([wer, Folge, Satz], Satz leer = stumm). Liedtexte stehen in barde/kellerband.json und kellerband-en.json.",
+ "name": "The Morale Department",
+ "sub": "Hired instead of healing herbs. There are more injuries now, but they bleed in time.",
+ "schild": ["THE LOUD", "CORNER", "Requests:", "Denied."],
+ "tuer": "PRIVY",
+ "wachs": "WAX",
+ "ort": {
+  "schild": {"name": "The Loud Corner", "sub": "The torch above it used to be a quiet torch."},
+  "schale": {"name": "The Tip Bowl", "sub": "One button. It is the same button every week."},
+  "wachs": {"name": "Ear Wax, for Sale", "sub": "The only honest thing the Department sells. Some of it is new."}
+ },
+ "wer": {
+  "gravius": {"name": "Gravius Stoker", "sub": "Voice and Forge Organ. That is not a mask. That is the door."},
+  "ruptura": {"name": "Ruptura Splint", "sub": "Whetstone Fiddle. Your scream was flat. Again, please."},
+  "thud": {"name": "Corporal Thud and Gerald", "sub": "Two Drums, One Pot, One Goat. Counts to three. Then he is proud."}
+ },
+ "karte": {
+  "spielt": "Now playing: {lied}. This is not optional.",
+  "stimmt": "They are tuning. You will know when they stop, because it gets worse.",
+  "pause": "A short break. Enjoy it. They don’t.",
+  "ruhe": "Silence until tomorrow. You can hear Thud thinking.",
+  "spaet": "Nothing more today. Even the walls asked.",
+  "stumm": "Your voice switch is off. They have not noticed.",
+  "lauter": "Louder",
+  "weg": "Somewhere Else",
+  "still": "Silence",
+  "doch": "Let Them Play",
+  "ton": "Voice is off"
+ },
+ "antwort": {
+  "lauter": ["Requests are denied. Threats are welcome.", "Finally. A man of taste. Or a deaf one.", "There was a louder? There was always a louder."],
+  "lauter.max": ["This is all of it. The rest is structural.", "Any louder and the ludus comes down to listen."],
+  "lauter.nacht": ["At night they only play in your head.", "It is night. Even Gerald has standards."],
+  "weg": ["Somewhere else? This is somewhere else. We were sent here.", "They packed their feelings. The organ stays.", "We asked upstairs. Upstairs said: somewhere else."],
+  "still": ["Silence. Thud gets four more. He was already counting.", "Denied. Then granted. Then four more beats."],
+  "doch": ["Silence is over. It was very well attended.", "They forgive you. Loudly."]
+ },
+ "tipp": {
+  "gravius": ["Morale will improve. Loudly.", "Do not touch the pipes. Do not touch me. Same thing.", "I have two volumes. This is the other one.", "I read the casualty lists. People joined.", "I burn broken practice swords. At last they do some work.", "You look rested. We can fix that.", "I am smiling. The door is closed.", "Practise. Or I sing it slower.", "The ceiling was lower before we met."],
+  "ruptura": ["Scream for me. I need an A.", "That limp is in three-four. Lovely.", "I tune by ear. Not always mine.", "Your pulse drags. The drummer hates that.", "Nothing is wrong with you. Come back tomorrow.", "Careful. The bow is somebody’s sword.", "The stains are references.", "Keep both hands where I can count them."],
+  "thud": ["One. Two. Three. That’s all of them.", "Is it soup?", "I like it here!", "The bull was called Undefeated. Was.", "Somebody is always knocking on my hat.", "I did a four once. By accident.", "It’s dark in here. Is it you?", "Good morning! It’s always good morning.", "This is Gerald. He’s a good listener.", "He is not dead. He is resting his lungs.", "He bites. Only the ones he likes.", "It is not a smell. It is a low note."],
+  "anderer": ["Not now. We are being heard."]
+ },
+ "szene": [
+  [["gravius", "lob", "well done."], ["thud", "topf", "Who said that?"], ["ruptura", "stehen", "He is ill. I’ll get the stone."]],
+  [["gravius", "brot", "Bread. For the weak."], ["thud", "stehen", "I’m weak! Three breads!"], ["gravius", "stehen", "One."]],
+  [["thud", "stehen", "Eat, Gerald. You’re all bone."], ["ruptura", "finger", "It goes straight through him."], ["thud", "stehen", "Slow eater."]],
+  [["ruptura", "zahn", "Next."], ["thud", "stehen", "Was that mine?"], ["ruptura", "stehen", "It is now."]],
+  [["thud", "freunde", "Three!"], ["ruptura", "stehen", "And the goat?"], ["thud", "stehen", "There is no more three left. Sorry, Gerald."]],
+  [["gravius", "socken", ""], ["ruptura", "stehen", "Whose socks are those?"], ["gravius", "stehen", "They came with the smell."]],
+  [["thud", "nacht", "Night already?"], ["ruptura", "stehen", "Other way round, darling."], ["thud", "topf", "Morning!"]],
+  [["thud", "stehen", "Gerald says no."], ["gravius", "stehen", "The goat has a point."], ["thud", "stehen", "He has two. They’re horns."]],
+  [["gravius", "nachlegen", "Another sword gave its best."], ["ruptura", "stehen", "It never drew blood."], ["gravius", "funken", "Rrrregrettable."]],
+  [["ruptura", "pflaster", "Hold still, pot."], ["thud", "stehen", "Did it hurt me?"]],
+  [["thud", "puppe", "She waved back!"], ["ruptura", "stehen", "She is a sack of straw."], ["thud", "stehen", "She is shy."]],
+  [["gravius", "weinen", ""], ["thud", "stehen", "Is he raining?"], ["ruptura", "stehen", "He thought of a lullaby."]],
+  [["thud", "stehen", "Handsome boy, Gerald."], ["ruptura", "stehen", "He has moths."], ["thud", "stehen", "He has guests."]],
+  [["gravius", "tuer", "Has anyone improved?"], ["ruptura", "finger", "Nobody. But they’re all still here."], ["gravius", "nicken", ""]],
+  [["ruptura", "funken", "Pardon. My collar."], ["thud", "stehen", "Mind the goat!"], ["gravius", "stehen", "Mind the socks."]],
+  [["thud", "weiter", "Did we win?"], ["ruptura", "stehen", "We stopped an hour ago."], ["thud", "stehen", "So it was close."]],
+  [["ruptura", "schleifen", "Sharper than its owner."], ["thud", "stehen", "Whose is it?"], ["ruptura", "stehen", "Nobody asked for it back."]],
+  [["thud", "stehen", "He means well."], ["gravius", "stehen", "He bit the organ."], ["thud", "stehen", "The organ started it."]],
+  [["gravius", "stehen", "Eleven complaints this week."], ["ruptura", "stehen", "Ten are from the poet upstairs."], ["thud", "stehen", "Three!"]]
+ ],
+ "vor": [["gravius", "Places. Faces. Noises."], ["thud", "Which one is it? The one with three?"], ["ruptura", "Somebody scream. I need the note."], ["thud", "Breathe in, Gerald."], ["gravius", "This will hurt us more than you. Unlikely."]],
+ "nach": [["gravius", "You are welcome."], ["thud", "Again?"], ["gravius", "Nobody ran. We are losing our touch."], ["ruptura", "Two fainted. A warm house."], ["gravius", "Morale has been improved."]],
+ "glocke": ["The bell? We had one more verse of him.", "Saved by the bell. So is the audience."],
+ "lied": {
+  "ohne": "“{lied}”. No words. They have run out.",
+  "three": {"35": "Thud counts to three. That was four.", "67": "Four again. The band is looking at him.", "123": "Thud stops at three. The band does not."},
+  "iterum": {"8": "Gerald has the tune. Nobody dares to take it back.", "40": "Now everybody wants it.", "88": "All together. The ceiling has been warned."}
+ }
+}

@@ -16,6 +16,7 @@
 // · UG8: Sind mehr unten, als L4LEUTE.andrang erlaubt, bekommen die Hallen nur eine Auswahl (auswahl(): Paare bleiben zusammen, jede Halle behält Leute, zuerst wer auf Befehl übt). Alle anderen üben
 //   „hinten“: Sie stehen weiter in schicht() und auf der Tafel und lernen wie immer, nur gezeichnet werden sie nicht. zuSehen() = die Auswahl, hinten(id), vorziehen(id) holt einen nach vorn.
 // · NA4: links neben der Treppe die verschlossene Tür zur Nachtschule (nachtschule.js, tuer(K)); wer laut Plan dort übt (nlocks, nfloor, nbeds, nroof), fehlt hier.
+// · KM4: zwischen Treppe und Glocke steht das Podest der Kellerband (keller-band.js, podest(g) im Boden); solange sie über einen Mann singt (haelt), wird niemand umverteilt.
 // Texte sprache/unten-keller-en.json. Notausschalter ?ug=0 (alles) und ?ug1=0: Abgang zeigt wieder den Spruch aus SF8.
 (function(root){
 'use strict';
@@ -63,7 +64,7 @@ function umriss(g,x,y,c,pfahl){var p=pfahl?[[0,-26],[6,-22],[6,-15],[3,-12],[22,
 function schrift(g,t,x,y,px,c,al){g.font=px+'px "AT3 Text",monospace';g.textAlign=al||'left';g.textBaseline='top';g.fillStyle=c;g.fillText(t,x,y)}
 var DX=446,DY=206,GX=DX-50;   // Standplatz der Musterpuppe und des Übenden
 var GRUND={
- stairs:function(g,r){fleck(g,r.x+204,r.y+150,9,3,'rgba(0,0,0,.22)')},
+ stairs:function(g,r){if(root.L4KELLERBAND)root.L4KELLERBAND.podest(g);fleck(g,r.x+204,r.y+150,9,3,'rgba(0,0,0,.22)')},
  dummies:function(g,r,b){flaeche(g,DX-96,DY-40,DX+90,DY+42,31,['#5d5140','#665945','#54493a'],oval(DX-6,DY+2,84,34),b);
   var i;for(i=0;i<90;i++){var a=hs(i,1,41)*6.28,q=hs(i,2,41);R(g,Math.round(DX+6+Math.cos(a)*q*78),Math.round(DY+4+Math.sin(a)*q*30),3+(i&3),1,STROH[1+i%3])}
   for(i=0;i<9;i++)R(g,GX-7+i%3*6,DY-3+(i/3|0)*4,5,2,'rgba(30,20,12,.35)');          // ausgetretener Stand
@@ -339,7 +340,7 @@ function auswahl(O,max,wunsch){var A=[],n=0,b,S={},H={};for(b in O)n+=O[b].lengt
    G.push({b:b,L:g,r:g.some(function(x){return x.id===wunsch})?-2:g.some(function(x){return x.befehl===true})?-1:hs(Math.min.apply(null,g.map(function(x){return x.id})),7,194)})});
   G.sort(function(x,y){return x.r-y.r||x.L[0].id-y.L[0].id});G.forEach(function(g,i){g.k=g.r===-2?-9:b==='rest'?9+i:i?(i+.5)/G.length:-1;A.push(g)})}      // jede Halle zuerst eine Gruppe, dann alle anteilig
  A.sort(function(x,y){return x.k-y.k||x.r-y.r||x.L[0].id-y.L[0].id});n=0;A.forEach(function(g){if(n+g.L.length<=max){n+=g.L.length;g.an=true;g.L.forEach(function(e){S[g.b].push(e)})}else g.L.forEach(function(e){H[e.id]=1})});return{S:S,H:H}}
-function verteilen(K,off,sofort){var q=imKeller();if(!q)return;var max=root.L4LEUTE.andrang?root.L4LEUTE.andrang.max():1e9,gleich=max===SCHICHT.max;if(!sofort&&!gleich&&SCHICHT.max>=0&&root.L4KSZENEN&&root.L4KSZENEN.haelt())return;
+function verteilen(K,off,sofort){var q=imKeller();if(!q)return;if(!sofort&&root.L4KELLERBAND&&root.L4KELLERBAND.haelt(q.ruf!==SCHICHT.ruf))return;      /* KM4: wer gerade besungen wird, bleibt bis zum Ende des Lieds am Platz; die Glocke beendet das Lied am Taktende */var max=root.L4LEUTE.andrang?root.L4LEUTE.andrang.max():1e9,gleich=max===SCHICHT.max;if(!sofort&&!gleich&&SCHICHT.max>=0&&root.L4KSZENEN&&root.L4KSZENEN.haelt())return;
  if(!sofort&&gleich&&q.ruf===SCHICHT.ruf&&(q.slot===SCHICHT.slot||uhr-SCHICHT.t<SCHICHT_S||root.L4KSZENEN&&root.L4KSZENEN.haelt()))return;      /* UG6: eine laufende Szene spielt erst zu Ende; die Glocke wartet nicht */SCHICHT.slot=q.slot;SCHICHT.ruf=q.ruf;SCHICHT.t=uhr;SCHICHT.da=true;SCHICHT.max=max;
  var L=q.leute(),O=umsetzen(root.L4KPLAN.verteile(q.seed,q.slot,L),L,q.slot),alt=SICHT,W=auswahl(O,max,WUNSCH);WER=O;O=SICHT=W.S;HINTEN=W.H;
  off.forEach(function(id){var d=DEF[id];if(sofort&&d.leute)d.leute(K,O[id],{sofort:true,alle:O});else if(d.wechsel)d.wechsel(K,O[id],{sofort:!sichtbar(K,rect(id)),alle:O,vorher:alt})});

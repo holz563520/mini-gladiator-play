@@ -143,7 +143,7 @@ function lautJetzt(){var k=L4.kamera(),v=laut(k.x-B.ort.x,k.y-(B.ort.y-26),k.z),
 // Ohne Ton lohnt das Singen nur, wenn man ihn sieht
 function sieht(o){var k=L4.kamera();return Math.abs(k.x-o.x)<k.cw/2/k.z&&Math.abs(k.y-o.y+30)<k.ch/2/k.z+20}
 function imBild(){return sieht(B.ort)||!!GA&&!!GA.da()&&sieht(GA.ort)}
-function hindernis(){var K=root.AT3Kampf,U=root.L4U,cv,r,i,l,n=0;if(D.hidden)return'weg';if(K&&K.offen)return'kampf';if(U&&U.offen&&U.offen())return'unten';if(!L4.laeuft())return'feld';if(stimme()?lautJetzt()<HOER:!imBild())return'fern';if(karteAuf())return'';
+function hindernis(){var K=root.AT3Kampf,U=root.L4U,cv,r,i,l,n=0;if(D.hidden)return'weg';if(K&&K.offen)return'kampf';if(U&&U.offen&&U.offen()||root.L4KELLERBAND&&root.L4KELLERBAND.klingt())return'unten';      /* KM4: auch noch, solange die Kellerband ausklingt */if(!L4.laeuft())return'feld';if(stimme()?lautJetzt()<HOER:!imBild())return'fern';if(karteAuf())return'';
  cv=L4._cv();if(!cv)return'feld';r=cv.getBoundingClientRect();var c={left:Math.max(0,r.left),top:Math.max(0,r.top),right:Math.min(root.innerWidth,r.right),bottom:Math.min(root.innerHeight,r.bottom)},g=Math.max(1,(c.right-c.left)*(c.bottom-c.top));
  l=cv.parentNode&&cv.parentNode.querySelector('.l4karte');if(l&&!l.hidden)return'karte';
  l=D.querySelectorAll('[role=dialog]');for(i=0;i<l.length;i++)if(!l[i].hidden&&l[i].getClientRects().length&&flaeche(l[i].getBoundingClientRect(),c)>g*.08&&root.getComputedStyle(l[i]).visibility!=='hidden')return'fenster';
