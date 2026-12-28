@@ -72,3 +72,9 @@
 #boxIntro .bxi-bubble p{margin:0;font-size:16px;line-height:1.4;flex:1}
 #boxIntro .bxi-bubble button{align-self:flex-end;background:#8f2f2a;border-color:#e0ad4c;color:#fff3d6}
 @media(max-width:560px){#an .bx-me .bx-mebox,#an .bx-reshead{grid-template-columns:1fr}#an .bx-cmp{grid-template-columns:2em 1fr 6em 1fr 2em}}
+@font-face{font-family:"AT3 Text";src:url(at3/fonts/at3-text-vt323.woff) format("woff");font-display:swap}
+/* FS44: Vorhang, bis der neue Ring steht (liegt über dem Kampffenster) */
+#boxLaden{position:fixed;inset:0;z-index:2147483001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;background:#120c09;color:#e8d9b5;font:20px/1.3 "AT3 Text",ui-monospace,monospace;text-align:center}
+#boxLaden b{font-weight:normal;font-size:32px;letter-spacing:.12em;color:#dfb66d}#boxLaden p{margin:0}
+#boxLaden i{width:min(260px,70vw);height:8px;border:2px solid #6b5537;background:linear-gradient(90deg,#b8873f 30%,#1d140e 30%) 0 0/130% 100%;animation:boxLaden 1.4s linear infinite alternate}@keyframes boxLaden{to{background-position:100% 0}}
+#boxLaden button{min-height:44px;padding:8px 16px;border:2px solid #6b5537;background:#2a1d14;color:#e8d9b5;font:inherit}@media (prefers-reduced-motion:reduce){#boxLaden i{animation:none}}

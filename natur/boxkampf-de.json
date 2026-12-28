@@ -1,0 +1,9 @@
+{"_info":"FS44 (NATUERLICH_FAHRPLAN.md): deutsche Knöpfe und Zurufe für den Boxkampf im Menü BOXKÄMPFE von 1.0 (Auftrag mit sprache:'de'). Arena Theory 3.0 zeigt weiter Englisch (at3/sprache/boxkampf-en.json, boxszenen-en.json), gleiche Schlüssel, gleiche Anzahl.",
+"kampf":{"laedt":"Die Riemen werden gebunden … von einem Mann mit drei Fingern.","ton.an":"Ton an","ton.aus":"Ton aus","ende":"Zum Ergebnis"},
+"szenen":{"zahl":["EINS","ZWEI","DREI","VIER","FÜNF","SECHS","SIEBEN","ACHT","NEUN","ZEHN"],"aus":"AUS!","genug":"SCHLUSS!","keiner":"KEINER!",
+"richter":["Kein Beißen. Noch nicht.","Bleibt sauber. Oder auch nicht.","Ich hab nichts gesehen. Vorsorglich.","Zähne kommen in den Eimer.","Ich will einen fairen Kampf. Und eine Villa."],
+"ecke":["Schlag ihn da, wo das Gesicht ist!","Block mit was anderem als der Nase!","Er ist müde! Ich auch!","Denk an den Plan! Es gab einen Plan!","Deine Mutter hat auf ihn gesetzt!","Links! Das andere Links!","Atmen! Kostet nichts!"],
+"zahn":["Der Zahn war nur geliehen!","Den hab ich grad erst gefeilt!","Lass liegen. Wir haben ein Glas.","Jetzt kann er pfeifen."],
+"steh":["Hoch! Ich hab dein Bett verkauft!","Auf! Du liegst auf meinem Handtuch!","Auf! Die Miete steht auch noch!"],
+"liegt":["Ich hol den großen Eimer.","Er denkt nach. Endlich.","Na gut. Dann Suppe."],
+"sieg":["Das hat er von mir!","Das ist mein Abendessen!","Hab ich gesagt! Hört ja keiner!"]}}

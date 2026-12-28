@@ -1,18 +1,21 @@
 'use strict';
 // =====================================================================================================
-// BOXKÄMPFE IM SPIEL · Anschluss von Faustkampf-Modell (box-engine.js), Kampfbild (box-art.js) und Ton (box-sfx.js) an das Hauptspiel
+// BOXKÄMPFE IM SPIEL · Anschluss von Faustkampf-Modell (box-engine.js), Kampfbild (neuer Ring, siehe FS44) und Ton (box-sfx.js) an das Hauptspiel
+// · FS44 (NATUERLICH_FAHRPLAN.md): Den Kampf zeigt der neue Boxring mit echten Arena-Figuren im Kampffenster von AT3 (at3/kampfanschluss.js, Auftrag „box“). Gerechnet und gebucht wird weiter hier, mit demselben Startwert.
+//   Das alte Bild (box-art.js) lädt nur noch auf Verlangen: Notausschalter ?fs44=0 (auch ?fs=0, ?fs41=0, ?fs42=0) oder wenn der Ring nicht laden will. Bild am Menüpunkt: box-ring.webp (tools/fs-boxmenue.cjs bild).
 // · Menü: Arena → HUMAN → ARENAKÄMPFE | BOXKÄMPFE (Bildschirm „kinds“ in arena-ui.js, Boxbildschirme tragen sich über ArenaUI.screens ein).
 // · 1 gegen 1, 15 Gegner von „Prügelknabe“ bis „Mörderisch“, Preisgeld nach Stärke des Gegners, danach Lernwerte (Boxwerte, Stärke, Ausdauer …).
 // · Freigeschaltet nach dem Hühnerkampf; der Schmied erklärt die Boxkämpfe einmal in einer kleinen Szene (S.box.intro).
 // · Neue Speicherwerte: S.box = {intro, fights, wins, lastDay, opts}; am Gladiator g.boxing, g.caps.boxing, g.teeth, g.boxRec.
 //   Verletzungen aus dem Boxkampf (Prellungen, Platzwunde, Nasenbruch, Schädelbruch) werden in den echten Körper des Gladiators geschrieben
 //   und heilen nach den üblichen Heilregeln. Ausgeschlagene Zähne bleiben als Lücke; Veteranen bekommen nach 10 Tagen einen Goldzahn.
-// Entfernen: box-engine/box-art/box-sfx/box-game aus der Skriptliste in boot.js und box-game.css aus index.html streichen,
+// Entfernen: box-engine/box-sfx/box-game aus der Skriptliste in boot.js und box-game.css aus index.html streichen,
 //   den Haken C.boxMenu in arena-ui.js (Bildschirm „kinds“) fällt dann von selbst weg.
 // =====================================================================================================
 (()=>{
 const M=window.MG;if(!M||window.ARENA_NEU_TEST)return;
-const BX=window.BX,BXA=window.BXA,BXS=window.BXS,U=window.ArenaUI,C=window.ArenaCareer;if(!BX||!BXA||!BXS||!U?.api||!C)return;
+const BX=window.BX,BXS=window.BXS,U=window.ArenaUI,C=window.ArenaCareer;if(!BX||!BXS||!U?.api||!C)return;
+const ALT=/[?&]fs(41|42|44)?=0(?![0-9])/.test(location.search),V=typeof BUILD==='string'?BUILD:'';   // FS44
 const A=U.api,esc=A.esc,cl=(v,a,b)=>v<a?a:v>b?b:v;
 const S=()=>M.s;
 const $=id=>document.getElementById(id);
@@ -135,7 +138,7 @@ function sheet(i){const own=ownG(),o=B.opps?.[i];if(!own||!o)return;if(!fit(own)
   <div class="bx-cmps">${SK.map(row).join('')}</div>
   <div class="an-gold2"><span><small>Siegprämie</small><b>${o.gold.win} Gold</b></span><span><small>Antrittsgeld bei Niederlage</small><b>bis ${o.gold.loss} Gold</b></span></div>
   <p class="an-hint bx-risk2">${riskText(o)}</p>
-  <div class="bx-opts"><button data-a="bxopt:intro" class="${op.intro?'on':''}">Drohgebärden ${op.intro?'an':'aus'}</button><button data-a="bxopt:cuts" class="${op.cuts?'on':''}">Nahaufnahmen ${op.cuts?'an':'aus'}</button><button data-a="bxopt:sound" class="${op.sound?'on':''}">Ton ${op.sound?'an':'aus'}</button></div>
+  <div class="bx-opts"><button data-a="bxopt:intro" class="${op.intro?'on':''}">${ALT?'Drohgebärden':'Einmarsch'} ${op.intro?'an':'aus'}</button>${ALT?`<button data-a="bxopt:cuts" class="${op.cuts?'on':''}">Nahaufnahmen ${op.cuts?'an':'aus'}</button>`:''}<button data-a="bxopt:sound" class="${op.sound?'on':''}">Ton ${op.sound?'an':'aus'}</button></div>
   <div class="an-actions"><button data-a="bxclose">Zurück</button><button class="primary" data-a="bxstart">🥊 KAMPF BEGINNEN</button></div></div></div>`;
  face(A.layer.querySelector('#bxvA'),own,'determined',0,200,130);face(A.layer.querySelector('#bxvB'),o.g,moodFor(L),1,200,130);}
 
@@ -144,7 +147,23 @@ let ov=null,scene=null,raf=0,fight=null,acc=0,lastT=0,speed=1,shown=false,overAt
 function startFight(){const own=ownG(),o=B.pend?.o;if(!own||!o)return;if(!fit(own).ok){M.ui?.notify?.('Dieser Kämpfer ist nicht einsatzbereit.');return;}
  A.layer.innerHTML='';A.root.hidden=true;document.body.classList.add('an-fighting');
  const before={};for(const [grp,k] of SK)before[grp+':'+k]=val(own,grp,k);
- B.fight={own,o,before,seed:Math.floor(Math.random()*1e9),i:B.pend.i};
+ B.fight={own,o,before,seed:Math.floor(Math.random()*1e9),i:B.pend.i};if(ALT)altesBild();else ring();}
+// ---------- FS44: der neue Ring ----------
+const skripte={},skript=src=>skripte[src]||(skripte[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js'+(V?'?v='+V:'');s.onload=ok;s.onerror=()=>{delete skripte[src];s.remove();no(Error(src+' fehlt'));};document.head.appendChild(s);}));
+// Der Kampf wird hier ausgerechnet wie bisher (gleicher Startwert, gleiche Schritte), das Fenster zeigt denselben mit Kopien. Nachlauf wie bisher bis zum Augenblick, in dem der Knopf ERGEBNIS kam (die Zeit zählt bei Lernen und Erschöpfung ein wenig mit)
+function rechne(own,g,seed){const f=BX.simulate(own,g,seed),soll=JSON.stringify(f.result);for(let n=0;n<80&&f.t-f.result.time<=.8;n++)BX.step(f,1/60);return {f,soll};}
+function ring(){const F=B.fight,kopie=x=>JSON.parse(JSON.stringify(x)),a={id:'box-'+F.seed,modus:'box',seed:F.seed,stufe:F.o.L.n,own:kopie(F.own),gegner:kopie(F.o.g),platz:{klasse:1,stufe:2,stil:'holz',spiele:0,seed:5,box:1},sprache:'de',direkt:1,kurz:opts().intro?0:1,ton:!!opts().sound};
+ const R=rechne(F.own,F.o.g,F.seed);fight=R.f;let zu=false,spaet=0;
+ // Vorhang, bis der Ring steht. Dauert es zu lange, geht es mit dem alten Bild weiter
+ const v=document.createElement('div');v.id='boxLaden';v.setAttribute('role','status');v.innerHTML='<b>BOXKAMPF</b><p>Der Sand wird geharkt … gestern liegt noch drin.</p><i></i><button type="button" hidden>Nicht warten ›</button>';document.body.appendChild(v);
+ const hoer=e=>{if(e.origin===location.origin&&e.data?.kf&&(e.data.art==='laeuft'||e.data.art==='fehler')){if(e.data.art==='fehler')ersatz(Error(e.data.text));else weg();}};
+ const weg=()=>{clearTimeout(spaet);window.removeEventListener('message',hoer);v.remove();};
+ const ersatz=e=>{if(zu)return;zu=true;weg();console.warn('FS44',e);const h=document.getElementById('at3Kampffenster');if(h){h.remove();window.AT3Kampf.offen=null;}altesBild();};
+ window.addEventListener('message',hoer);spaet=setTimeout(()=>{const b=v.querySelector('button');b.hidden=false;b.onclick=()=>ersatz(Error('dauert zu lange'));},15000);
+ skript('at3/kampfanschluss').then(()=>zu?null:window.AT3Kampf.fenster(a,{basis:'at3/',v:V})).then(r=>{if(zu||!r)return;zu=true;weg();if(JSON.stringify(r.ergebnis)!==R.soll)console.warn('FS44: Bild und Rechnung verschieden');finish();}).catch(ersatz);}
+// ---------- Das alte Bild aus 1.0 (Notausschalter, Ersatz) ----------
+function altesBild(){(window.BXA?Promise.resolve():skript('box-art')).then(altStart).catch(e=>{console.warn('Boxbild:',e);if(!B.fight)return;stopScene();fight=rechne(B.fight.own,B.fight.o.g,B.fight.seed).f;finish();});}
+function altStart(){const {own,o}=B.fight,BXA=window.BXA;
  ov=document.createElement('div');ov.id='boxFight';ov.innerHTML='<canvas width="1280" height="720"></canvas><div class="bxf-ui"><button data-bxf="speed">⏩ 1×</button><button data-bxf="snd">'+(opts().sound?'🔊':'🔇')+'</button><button data-bxf="skip">Gesten überspringen ›</button></div><button class="bxf-next" data-bxf="next" hidden>ERGEBNIS ▸</button>';document.body.appendChild(ov);
  const cv=ov.querySelector('canvas');scene=new BXA.Scene(cv);fight=BX.createFight(own,o.g,B.fight.seed);scene.setFight(fight,[own.name,o.g.name]);
  scene.onIntroEnd=()=>{if(opts().sound)BXS.bell(1);};scene.showBars=false;scene.cutOff=!opts().cuts;if(!opts().intro)scene.intro=null;
@@ -176,7 +195,7 @@ function writeInjuries(g,b,foe){const out=[];
   else if(j.type==='Rippenprellung'){hurt(p,4+j.sev*3,40);try{M.noteInjury(g,'chest','Rippenprellung',foe,'Faust');}catch{}out.push('Rippenprellung');}
   else if(j.type==='Prellung'){hurt(p,1.5+j.sev*1.8,12);out.push('Prellung');}}
  return out;}
-function finish(){if(!ov||!B.fight)return;const F=B.fight,own=F.own,o=F.o,f=fight,R=f.result,won=R.winner===0;const dead=f.b[0].dead;
+function finish(){if(!B.fight||!fight)return;const F=B.fight,own=F.own,o=F.o,f=fight,R=f.result,won=R.winner===0;const dead=f.b[0].dead;
  stopScene();
  const mult=learnMult(o.L.ratio,won),b0=f.b[0],foe=o.g.name;
  const after=BX.applyAftermath(f,{apply:true,learn:(g,grp,key,amt)=>g===own?M.addLearning(g,grp,key,amt*mult*(M.LEARN_SPEED||1)):0});
@@ -214,10 +233,12 @@ U.screens.boxresult=resultScreen;resultScreen.back=go=>{go('box',-1);};
 
 // ---------- Bild für den Menüpunkt (ein eingefrorener Moment aus einem echten Kampf) ----------
 let cardImg=null,cardBusy=false;
-function snapshot(w=640,h=360){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const sc=new BXA.Scene(cv);
+// FS44: gewöhnlich ein festes Bild aus dem neuen Ring, mit den Notausschaltern wie bisher ein Moment aus dem alten
+function bildLaden(){if(ALT)return skript('box-art').then(()=>snapshot());return new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>no(Error('box-ring.webp fehlt'));m.src='box-ring.webp'+(V?'?v='+V:'');});}
+function snapshot(w=640,h=360){const BXA=window.BXA,cv=document.createElement('canvas');cv.width=w;cv.height=h;const sc=new BXA.Scene(cv);
  const list=roster(),a=list.length?prep(list[0]):prep(mk()),b=BX.makeOpponent(a,8,12345,mk);const f=BX.createFight(a,b,4242);sc.setFight(f,[a.name,b.name]);sc.intro=null;sc.cutOff=true;sc.showBars=false;
  for(let i=0;i<60*5;i++)BX.step(f,1/60);for(let i=0;i<4;i++)sc.render(.016);return cv;}
-C.boxCard=(ctx,t,w,h)=>{if(!cardImg&&!cardBusy){cardBusy=true;setTimeout(()=>{try{cardImg=snapshot();}catch(e){console.warn('Boxbild:',e);}cardBusy=false;},20);}
+C.boxCard=(ctx,t,w,h)=>{if(!cardImg&&!cardBusy){cardBusy=true;bildLaden().then(m=>{cardImg=m;cardBusy=false;},e=>console.warn('Boxbild:',e));}   // fehlt es, bleibt das Bild der Arena stehen
  if(!cardImg)return false;const k=Math.max(w/cardImg.width,h/cardImg.height)*(1.02+.02*Math.sin(t*.7)),dw=cardImg.width*k,dh=cardImg.height*k;ctx.drawImage(cardImg,(w-dw)/2,(h-dh)/2,dw,dh);ctx.fillStyle='rgba(20,8,4,.18)';ctx.fillRect(0,0,w,h);return true;};
 
 // ---------- Kleine Szene: Der Schmied erklärt die Boxkämpfe ----------
@@ -237,8 +258,7 @@ const BEATS=[
 let film=null;
 function intro(done){if(film)return;const bg=BG();const v=document.createElement('div');v.id='boxIntro';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','Der Schmied erklärt die Boxkämpfe');
  v.innerHTML='<div class="bxi-box"><div class="bxi-top"><span>NEU · BOXKÄMPFE</span><button type="button" data-bxi="skip">SZENE ÜBERSPRINGEN ›</button></div><canvas width="660" height="420"></canvas><div class="bxi-bubble"><b></b><p></p><button type="button" data-bxi="next">WEITER ▸</button></div></div>';document.body.appendChild(v);
- let ring=null;try{ring=snapshot(660,420);}catch(e){}
- const act=smithActor();film={v,i:-1,t:0,bt:0,shown:0,act,done,ring,raf:0,last:0,typed:0};M.boxGame.introActive=true;
+  const act=smithActor();film={v,i:-1,t:0,bt:0,shown:0,act,done,ring:cardImg,raf:0,last:0,typed:0};if(!cardImg)bildLaden().then(m=>{cardImg=m;if(film)film.ring=m;}).catch(()=>{});M.boxGame.introActive=true;
  const end=()=>{cancelAnimationFrame(film.raf);const d=film.done;v.remove();film=null;M.boxGame.introActive=false;bg.intro=true;try{M.persist();}catch{}d?.();};
  const next=()=>{const f=film;f.i++;f.bt=0;f.typed=0;const b=BEATS[f.i];if(!b){end();return;}f.act.forgePose=b.pose||'';f.act.traderPose=b.gesture||null;f.beat=b;v.querySelector('.bxi-bubble b').textContent=smithName();v.querySelector('.bxi-bubble p').textContent='';v.querySelector('[data-bxi="next"]').textContent=f.i===BEATS.length-1?'LOS GEHT\'S ▸':'WEITER ▸';};
  v.addEventListener('click',e=>{const b=e.target.closest('[data-bxi]');if(!b){if(e.target.closest('canvas,.bxi-bubble')&&film)tap();return;}e.stopPropagation();if(b.dataset.bxi==='skip')end();else tap();},true);
@@ -248,7 +268,7 @@ function intro(done){if(film)return;const bg=BG();const v=document.createElement
   if(b){const txt=b.say,n=Math.min(txt.length,Math.floor(film.bt*46));if(n!==film.typed){film.typed=n;v.querySelector('.bxi-bubble p').textContent=txt.slice(0,n);}}
   const a=film.act;a.phase=film.t*3;a.gest=film.t*3;a.state='idle';
   g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.fillStyle='#0d0907';g.fillRect(0,0,660,420);
-  if(film.ring){g.drawImage(film.ring,0,0,660,420);g.fillStyle='rgba(8,4,2,.5)';g.fillRect(0,0,660,420);}
+  if(film.ring){{const m=film.ring,k=Math.max(660/m.width,420/m.height);g.drawImage(m,(660-m.width*k)/2,(420-m.height*k)/2,m.width*k,m.height*k);}g.fillStyle='rgba(8,4,2,.5)';g.fillRect(0,0,660,420);}
   g.save();g.translate(66,412);g.scale(3.6,3.6);try{M.renderLudusActors(g,[{...a,x:0,y:0}]);}catch(e){}g.restore();
   film.raf=requestAnimationFrame(frame);};
  next();film.raf=requestAnimationFrame(frame);}
