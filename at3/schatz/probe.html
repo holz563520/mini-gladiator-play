@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../pruefen/schutz.js?v=d123c948"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schatzkammer: Musterstück</title>
+<!-- WAS DIE DATEI TUT: Prüfseite für das Musterstück der Schatzkammer (AT3 Schritt SC1, SCHATZKAMMER_FAHRPLAN.md): Stufe 1, 5 und 10, Alltag, Ausschütten, Baden, Weinen. Feste Beispieldaten genau im Format von AT3SCHATZ.bild (SC2). Vom Spiel nicht geladen und nicht verlinkt, wartet auf die Freigabe von Thomas. Aufruf: ?stufe=5&szene=alltag|schuetten|baden|weinen|abend, still=1 hält an. -->
+<style>
+@font-face{font-family:"AT3 Text";src:url(../fonts/at3-text-vt323.woff)}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#1a1410;color:#f0dfb4;font:19px/1.15 "AT3 Text",monospace;-webkit-font-smoothing:none}
+#kammer{position:relative;width:390px;max-width:100%;margin:0 auto;overflow:hidden;background:#0b0807}
+#kopf{height:54px;background:#d8c499;border:3px solid #412614;display:flex;align-items:center;gap:8px;padding:0 6px;color:#24140a}#kopf b{flex:1;font-weight:normal;font-size:24px;color:#5d0b07;white-space:nowrap}
+#kopf span{background:#c09a6c;border:3px solid;border-color:#f6ecd0 #5f3d23 #5f3d23 #f6ecd0;height:44px;padding:0 9px;display:flex;align-items:center;font-size:20px;white-space:nowrap}
+#feld{position:relative}#bild{display:block;width:100%;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+#blase{position:absolute;max-width:230px;background:#f6ecd0;border:2px solid #24140a;box-shadow:3px 3px 0 rgba(0,0,0,.45);color:#24140a;padding:5px 9px 6px;font-size:20px;line-height:1.02;visibility:hidden;pointer-events:none}#blase i{position:absolute;bottom:-12px;border:6px solid transparent;border-top-color:#24140a}
+#pult{width:390px;max-width:100%;margin:0 auto;padding:8px 6px 40px}#pult div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#pult button{font:inherit;min-height:44px;padding:2px 11px;background:#c09a6c;color:#24140a;border:3px solid;border-color:#f6ecd0 #5f3d23 #5f3d23 #f6ecd0;cursor:pointer}#pult button.an{background:#f0c46a}#pult p{margin:4px 0;color:#cbb98e}
+</style></head><body>
+<div id="kammer"><div id="kopf"><span>▲ Up</span><b>The Treasury</b><span>The Books</span></div><div id="feld"><canvas id="bild" width="780" height="1580"></canvas><div id="blase"><em style="font-style:normal"></em><i></i></div></div></div>
+<div id="pult"><div id="stufen"></div><div id="szenen"></div><p>Musterstück SC1, noch nicht im Spiel. Alle Zahlen sind Beispiele. Antippen geht überall.</p></div>
+<script>window.L4={MASS:52,_leinwand:function(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}};window.L4U={typen:{},karte:function(){},leinwand:L4._leinwand};</script>
+<script src="../ludus/unten/bausteine.js?v=d123c948"></script><script src="haufen.js?v=d123c948"></script><script src="zahlen.js?v=d123c948"></script><script src="truhen.js?v=d123c948"></script><script src="licht.js?v=d123c948"></script>
+<script>
+(function(){'use strict';
+var H=AT3HAUFEN,Z=AT3ZAHLEN,T=AT3TRUHEN,L=AT3LICHT,hs=H.hs,Q=new URLSearchParams(location.search),B=780,HH=1580,$=function(i){return document.getElementById(i)},cv=$('bild'),g=cv.getContext('2d'),RUHE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ══════ Beispieldaten: genau das Format von AT3SCHATZ.bild (tests/at3-sc1.cjs vergleicht die Felder) ══════
+function truhen(E){var N=['sand','raubgut','kunst','vieh','eisen','reste','plaene','sonst'];return E.map(function(e,i){return{id:N[i],ein:e,voll:e>=2000?4:e>=500?3:e>=100?2:e>=1?1:0}})}
+function bild(o){return Object.assign({gold:0,haufen:0,unterwegs:0,reserve:0,stufe:1,hoechste:1,tag:1,heute:{ein:0,aus:0,rest:0},verlauf:[],seit:1,truhen:[],abfluss:0,traene:0,sack:{summe:0,fest:0},trauertag:0,stuecke:[null,null,null,null,null,null],buch:1},o)}
+function tage(ab,V){return V.map(function(v,i){return[ab+i,v]})}
+var ST_COIN={id:'coin',tag:1,gold:12,quelle:'sand'},ST_MIS={id:'mistake',tag:4,gold:450,quelle:'markt'},ST_BEST={id:'best',tag:10,gold:612,quelle:null},ST_LOW={id:'low',tag:2,gold:1760,quelle:null};
+var DATEN={
+ 1:{alltag:bild({gold:3,haufen:2,unterwegs:1,stufe:1,hoechste:4,tag:14,seit:1,heute:{ein:1,aus:98,rest:-97},verlauf:tage(1,[2000,1890,1610,1240,1180,760,520,300,190,140,120,100,100,3]),truhen:truhen([0,0,7,0,0,3,0,0]),abfluss:307,sack:{summe:1,fest:0},stuecke:[ST_COIN,{id:'mistake',tag:6,gold:420,quelle:'markt'},null,null,{id:'low',tag:14,gold:3,quelle:null},null]}),
+  weinen:bild({gold:3,haufen:3,stufe:1,hoechste:4,tag:14,seit:1,heute:{ein:0,aus:400,rest:-400},verlauf:tage(1,[2000,1890,1610,1240,1180,1060,920,800,690,540,480,440,403,3]),truhen:truhen([0,0,7,0,0,3,0,0]),abfluss:1067,traene:2,stuecke:[ST_COIN,{id:'mistake',tag:14,gold:400,quelle:'markt'},null,null,{id:'low',tag:14,gold:3,quelle:null},null]})},
+ 5:{alltag:bild({gold:5496,haufen:4884,unterwegs:612,reserve:0,stufe:5,hoechste:5,tag:10,seit:1,heute:{ein:842,aus:230,rest:612},verlauf:tage(1,[1910,1760,2140,2680,3028,3490,3960,4420,4884,5496]),truhen:truhen([1757,1512,98,0,189,77,0,0]),abfluss:965,sack:{summe:612,fest:0},stuecke:[ST_COIN,ST_MIS,null,ST_BEST,ST_LOW,null]}),
+  weinen:bild({gold:4596,haufen:4596,stufe:5,hoechste:5,tag:11,seit:1,heute:{ein:0,aus:900,rest:-900},verlauf:tage(1,[1910,1760,2140,2680,3028,3490,3960,4420,4884,5496,4596]),truhen:truhen([1757,1512,98,0,189,77,0,0]),abfluss:1865,traene:2,stuecke:[ST_COIN,{id:'mistake',tag:11,gold:900,quelle:'markt'},null,ST_BEST,ST_LOW,null]})},
+ 10:{alltag:bild({gold:84210,haufen:83030,unterwegs:1180,reserve:2500,stufe:10,hoechste:10,tag:134,seit:1,heute:{ein:1640,aus:460,rest:1180},verlauf:tage(121,[72840,73400,74160,74100,75320,76010,77240,78130,79060,79900,80870,81760,83030,84210]),truhen:truhen([5120,1240,560,310,2010,205,640,12]),abfluss:2210,sack:{summe:1180,fest:0},stuecke:[ST_COIN,{id:'mistake',tag:88,gold:6200,quelle:'bau'},{id:'tooth',tag:119,gold:70000,quelle:null},{id:'best',tag:97,gold:2840,quelle:null},{id:'low',tag:2,gold:1760,quelle:null},null]}),
+  weinen:bild({gold:71210,haufen:71210,reserve:2500,stufe:10,hoechste:10,tag:135,seit:1,heute:{ein:0,aus:13000,rest:-13000},verlauf:tage(122,[73400,74160,74100,75320,76010,77240,78130,79060,79900,80870,81760,83030,84210,71210]),truhen:truhen([5120,1240,560,310,2010,205,640,12]),abfluss:15210,traene:2,stuecke:[ST_COIN,{id:'mistake',tag:135,gold:13000,quelle:'bau'},{id:'tooth',tag:119,gold:70000,quelle:null},{id:'best',tag:97,gold:2840,quelle:null},{id:'low',tag:2,gold:1760,quelle:null},null]})}};
+[1,5,10].forEach(function(s){var a=DATEN[s].alltag,b=JSON.parse(JSON.stringify(a));b.haufen=b.gold;b.unterwegs=0;b.sack.summe=0;DATEN[s].danach=b});   // nach dem Ausschütten: Der Haufen wächst um genau die Summe im Sack, die Kasse bleibt
+
+// ══════ Texte (Muster für SC7 und SC8, endgültig dort) ══════
+var W={
+ schuetten:{1:['One. He walked a mile for one.','Welcome, dear. Meet the other two.'],5:['Come to mother. Every one of you cost somebody dearly.','Six hundred and twelve. I counted the ringing.'],10:['More? Oh, squeeze in. Breathe out, everybody.','I buried three husbands. None of them this deep.']},
+ leer:['Is that all? Shake the other end.','There was a button in it. We keep the button.','I heard you swallow, Silvius.'],
+ baden:{1:['Three. They have names. The mouse has offered a loan.','I have bathed in worse. I was married to him.','Do not splash. That is a third of everything.'],5:['Warm. That one came straight from a pocket.','Eyes front, Bob. It is a deposit.','It scratches. So did he.'],10:['If I drown, put it on the receipt.','Bob? Bob, are you standing on something?','Pass the duck. The solid one.']},
+ weinen:{1:['Four hundred. Gone. They did not even say goodbye.','You did right, dear heart. I shall never recover.'],5:['Nine hundred for a man. The last one was free and lasted longer.','You did right, dear heart. I shall never recover.'],10:['Thirteen thousand. I knew every one by smell.','You did right, dear heart. I shall never recover.']},
+ bobTrauer:['Was it quick?','Shall I fold the helmet?'],
+ alltag:{kuss:'Mwah. Not you, Bob.',wiegen:'Hush. Somebody nearly spent you.',koepfe:'I count heads. Gold has the nicer ones.',polieren:'My second husband’s veil. He wore it better.',fluestern:'He looks at you. I saw. Stay low.',schnuppern:'One is missing. It smells of tavern.',ringe:'Lead, tin, gold. I married upward.',horchen:'Footsteps. Heavy ones. My favourite kind.',umsehen:'You may look, dear heart. With your eyes.',schlafen:'One eye is on duty.'},
+ bob:['Three of us. Shifts. Do not talk to the other two, they are shy.','He is not dead. He is concentrating.','Who goes there? Bob. Which Bob? Fair point.','Nothing has ever been stolen. Nobody has asked.','I guard the front. He guards the hat.'],bob10:['I can no longer feel my legs. Nobody can find them either.','Promotion, they said. Higher ground, they said.'],
+ ding:{sand:['He is only renting it.','Knock before you take. He does.'],raubgut:['We found it. In somebody.','The label used to be longer.'],kunst:['Seven coins. The case cost forty.','They clapped until he paid them to stop.'],vieh:['The bear eats first. Then we count fingers.','The hay is fresher than the money.'],eisen:['The lock was made by a thief. He is in the wall.','It says no. It means no.'],reste:['Do not shake the middle one.','Half of that is uncle.'],plaene:['If anyone asks, this is a chair.','Please, sit. Nobody ever stands up again.'],sonst:['The other one is still on him.','Left foot. He was not right about much.'],
+  haufen:['Avalanche season.','Every touch wears them thinner. Look at my second husband.','That was a tooth. Put it back.','Careful. The previous treasurer is in there.'],boden:['Mine. It says so. We paid by the letter.','The hall below is a graveyard. It is getting richer.'],wand:['That is all of it. Read it again, slowly.','The hand never opens. We checked the artist.'],brett:['Count it yourself. Everybody does.','One bead is missing. So is the last accountant.'],abfluss:['That noise is Grom.','Expenses. They go down and never write.'],kaefig:['Self-control. We ordered some.','Locked away. From you.'],fackel:['Do not let it near the receipts. Or do.'],nische:['Down here we only keep things that love us.','It was lonely for eleven minutes.'],maus:['She offered a loan. Terrible terms.','Six percent. In cheese.'],wanne:['Liquid assets. Mostly rust.'],amphore:['Vintage. This one was a villa.'],schild:['We had to put it in writing. Twice.']}};
+
+// ══════ Figuren ══════
+var FIG={};function ladeFigur(n,p){return fetch(p+'.json?v=d123c948').then(function(r){return r.json()}).then(function(j){var i=new Image();i.src=p+'.png?v=d123c948';return i.decode().then(function(){FIG[n]={j:j,i:i}})})}
+function zeichneFigur(g,n,k,f,x,y,links){var F=FIG[n],s=F.j.folgen[k],b=F.j.b[s.b[f%s.b.length]];if(links){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(F.i,b[0],b[1],b[2],b[3],-b[4],y-b[5],b[2],b[3]);g.restore()}else g.drawImage(F.i,b[0],b[1],b[2],b[3],x-b[4],y-b[5],b[2],b[3])}
+function punkt(n,k,f,i,links){var F=FIG[n],s=F.j.folgen[k],p=F.j.b[s.b[f%s.b.length]][i];return p?[links?-p[0]:p[0],p[1]]:[0,0]}
+function dauer(n,k){var s=FIG[n].j.folgen[k];return s.b.length/s.fps}
+
+// ══════ Zustand und Dinge ══════
+var stufe=+Q.get('stufe')||5,szene=Q.get('szene')||'alltag',uhr=0,t0=0,raum=null,haufen=null,vorn=null,schein=null,glanz=[],D=[],D0=null,baut=null,blaseBis=0,tipp=0,M={haeppchen:[],bild:[],neu:0},alt=[],voll=1,VIELL=null,zuletzt={};
+if(!DATEN[stufe])stufe=5;if(['alltag','schuetten','baden','weinen','abend'].indexOf(szene)<0)szene='alltag';
+var ORT={1:{alltag:[[250,1290],[470,1296]],kippen:[262,1150],bad:[390,930],amph:[352,1296],wein:[300,1290],maus:[450,1236,0],bob:[556,1436],at:[[640,1434],[708,1442]],pfahl:[[232,1262,['DO NOT','COUNT ALOUD']]]},
+ 5:{alltag:[[250,1290],[470,1296]],kippen:[266,1042],bad:[400,1078],amph:[352,1296],wein:[300,1290],maus:[486,1226,2],bob:[556,1436],at:[[640,1434],[708,1442]],pfahl:[[532,1172,['NO LICKING']]]},
+ 10:{alltag:[[270,1306],[430,1300]],kippen:[286,1140],bad:[398,1140],amph:[356,1326],wein:[304,1320],maus:[330,1424,5],bob:[560,1412],at:[[642,1404],[708,1414]],pfahl:[[534,1262,['NO DIVING','WE LOST TWO']]]}};
+var SINK={bad:{5:62,10:60},bob:{10:74},at:{10:50}};
+function ev(n){return Math.round(n/2)*2}   // alles rastet auf ganzen Weltpunkten ein
+function bo(x,v){return v-H.hoehe(stufe,x/2,v/2)*2}
+function daten(){var s=aktSzene().n;return DATEN[stufe][s==='weinen'?'weinen':verschuettet||s==='baden'?'danach':'alltag']}
+var verschuettet=0;
+// Ding: fest, mit Goldschnitt davor (einmal je Stufe); r = Rechteck, v = Tiefe
+function setze(id,b,x,v,o){o=o||{};var y=ev((o.y==null?bo(x,v):o.y)+(o.tief||0)-b.ay),e={id:id,v:v+(o.dv||0),x:x,r:[ev(x-b.ax),y,b.c.width,b.c.height],c:b.c,ding:o.ding,tief:o.tief};e.vor=o.frei||!vorn?null:vorn.schnitt(e.v,e.r[0],e.r[1],e.r[2],e.r[3]);return e}
+function schild(e,x,v){var s=T.schild(e.name,e.ein),y=ev(bo(x,v)+(stufe===10?12:0))-8;return{id:'s-'+e.id,ding:e.id,v:v+165,x:x,r:[ev(x-s.ax),y,s.c.width,s.c.height],c:s.c,vor:null}}
+var wandC=H.leinwand(Z.WAND.w,Z.WAND.h),brettC=null;
+function maleZahlen(b){for(var it=maleZahlenG(b);!it.next().done;);}
+function* maleZahlenG(b){var t=performance.now(),q=wandC.getContext('2d');q.clearRect(0,0,wandC.width,wandC.height);q.save();q.translate(-Z.WAND.x,-Z.WAND.y);Z.wand(q,b);q.restore();var t1=performance.now()-t;yield;t=performance.now();var w=Z.brettBreite(b);if(!brettC||brettC.width!==w)brettC=H.leinwand(w,Z.BRETT.h+4);q=brettC.getContext('2d');q.clearRect(0,0,w,brettC.height);q.save();q.translate(-ev(390-w/2),-Z.BRETT.y);Z.brett(q,b);q.restore();M.zahl=performance.now()-t+t1}
+function* dinge(){var b=daten(),O=ORT[stufe],A=[],i,VO=[];yield* Z.bereite(b);for(i=0;i<8;i++){VO.push(['kiste',b.truhen[i].id,b.truhen[i].voll],['schild',T.LISTE.find(function(e){return e.id===b.truhen[i].id}).name,b.truhen[i].ein])}
+ VO.push(['ding','kaefig',b.reserve],['ding','pfahl',['THIS WEEK.','IN THE PILE.']],['ding','attrappe',0],['ding','attrappe',1],['ding','motte',0],['ding','motte',1],['ding','amphore',0],['ding','amphore',1],['ding','amphore',2],['ding','amphore',3]);O.pfahl.forEach(function(p){VO.push(['ding','pfahl',p[2]])});for(i=0;i<4;i++)VO.push(['ding','maus',[O.maus[2],i]]);
+ if(stufe<10)VO.push(['ding','abfluss']);else VO.push(['ding','pfahl',['EXPENSES','DIG']]);if(stufe===1)VO.push(['ding','wanneHinten',0],['ding','wanneVorn']);else VO.push(['ding','hocker'],['ding','ente'],['ding','kegel',1],['ding','kegel',2],['ding','kegel',3],['ding','kegel',4]);yield* T.bereite(VO);
+ for(i=0;i<4;i++){L.fackel(i);L.funke(i);L.muenze(i);if(i<3)L.schein(i);yield}yield* maleZahlenG(b);yield;
+ A.push({id:'wand',ding:'wand',v:0,r:[Z.WAND.x,Z.WAND.y,Z.WAND.w,Z.WAND.h],c:wandC},{id:'brett',ding:'brett',v:1,r:[ev(390-brettC.width/2),Z.BRETT.y,brettC.width,brettC.height],c:brettC});
+ for(i=0;i<6;i++){var n=Z.nische(i,b.stuecke[i]);A.push({id:'nische'+i,ding:'nische',v:0,r:[Z.NISCHEN[i][0]-42,Z.NISCHEN[i][1]-52,84,104],c:n});yield}
+ var ab=T.ding('abfluss');if(stufe<10)A.push(setze('abfluss',ab,250,1432,{ding:'abfluss',y:1444,dv:-20}));else A.push(setze('abfluss',T.ding('pfahl',['EXPENSES','DIG']),214,1440,{ding:'abfluss',tief:14}));A.push(setze('kaefig',T.ding('kaefig',b.reserve),110,1436,{ding:'kaefig',tief:stufe===10?16:0}));yield;
+ A.push(setze('tafel',T.ding('pfahl',['THIS WEEK.','IN THE PILE.']),122,656,{ding:'schild',y:656}));
+ for(i=0;i<8;i++){var e=T.LISTE[i],d=b.truhen[i];A.push(setze(e.id,T.bild(e.id,d.voll),e.x,e.v,{ding:e.id,tief:stufe===10?12:0}));yield;A.push(schild({id:e.id,name:e.name,ein:d.ein},e.x,e.v));yield}
+ O.at.forEach(function(p,k){A.push(setze('at'+k,T.ding('attrappe',k),p[0],p[1],{ding:'bobzwei',tief:stufe===10?SINK.at[10]:0}))});yield;
+ O.pfahl.forEach(function(p,k){A.push(setze('pf'+k,T.ding('pfahl',p[2]),p[0],p[1],{ding:'schild',tief:4}))});yield;
+ if(stufe===1){A.push(setze('wanneH',T.ding('wanneHinten',0),O.bad[0],O.bad[1],{ding:'wanne',y:O.bad[1],dv:-6}));A.push(setze('wanneV',T.ding('wanneVorn'),O.bad[0],O.bad[1],{ding:'wanne',dv:2}))}else{A.push(setze('hocker',T.ding('hocker'),stufe===5?200:480,stufe===5?1226:1420,{ding:'brett',tief:stufe===10?6:0}))}
+ return A}
+function aktSzene(){if(szene!=='abend')return{n:szene,t:uhr};var P=[['alltag',7],['schuetten',9],['baden',10],['weinen',10]],t=uhr%36,i=0;while(t>=P[i][1]){t-=P[i][1];i++}return{n:P[i][0],t:t}}
+
+// ══════ Bauen: alles in Häppchen, das alte Bild bleibt stehen ══════
+function* bauen(s,erst){if(!raum)raum=yield* L.raum();if(erst){voll=1}
+ M.teil=[['raum',M.haeppchen.length]];var neu=yield* H.male(s,'hinten');M.teil.push(['hinten',M.haeppchen.length]);var vo=yield* H.male(s,'vorn'),sc=yield* H.male(s,'schein');M.teil.push(['schein',M.haeppchen.length]);var weg=haufen&&haufen.stufe!==s?haufen.stufe:0;neu.stufe=s;
+ stufe=s;vorn=vo;var A=yield* dinge();haufen=neu;schein=sc;glanz=H.glanz(s);D=A;if(weg&&weg!==s)H.frei(weg);D0=daten();uhr=0;verschuettet=0;zuletzt={};voll=1;sag(null)}
+function wechsle(s,erst){M.haeppchen=[];M.start=performance.now();baut=bauen(s,erst);knoepfe(s)}
+function* neueDaten(){var b=daten(),i;D0=b;yield* Z.bereite(b);yield* maleZahlenG(b);yield;D.forEach(function(e){if(e.id==='brett'){e.c=brettC;e.r=[390-(brettC.width/2)|0,Z.BRETT.y,brettC.width,brettC.height]}});for(i=0;i<6;i++){var n=Z.nische(i,b.stuecke[i]);D.forEach(function(e){if(e.id==='nische'+i)e.c=n});yield}voll=1}
+
+// ══════ Regie: reine Rechnung aus der Zeit ══════
+function geh(a,b,t,dauer){var u=Math.max(0,Math.min(1,t/dauer));return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+function bildNr(n,k,t){return Math.floor(Math.max(0,t)*FIG[n].j.folgen[k].fps)}
+var ALLTAG=['kuss','koepfe','polieren','schnuppern','wiegen','fluestern','ringe','horchen','umsehen','schlafen'];
+function aurelia(S){var O=ORT[stufe],t=S.t,r={n:'aurelia',k:'stehen',f:0,links:0,tief:0,p:O.alltag[0]};
+ if(S.n==='alltag'){var L0=7.4,i=Math.floor(t/L0),q=t%L0,k=ALLTAG[i%ALLTAG.length],a=O.alltag[i&1],b=O.alltag[1-(i&1)];
+  if(q<4.4){var da=dauer('aurelia',k),z=Math.max(1,Math.round(3.6/da));r.p=a;r.k=k;r.f=bildNr('aurelia',k,Math.min(q,z*da-.01));r.links=i&1;if(q>z*da){r.k='stehen';r.f=bildNr('aurelia','stehen',q)}r.sag=W.alltag[k];r.sagAb=.5;r.sagBis=4.2}
+  else{r.p=geh(a,b,q-4.4,3);r.k='gehen';r.f=bildNr('aurelia','gehen',q);r.links=i&1}r.nr=i}
+ else if(S.n==='schuetten'){r.p=O.kippen;var w=W.schuetten[stufe];if(t<2){r.k='sack';r.f=bildNr('aurelia','sack',t);r.sag=w[0];r.sagBis=4.9}else if(t<2.57){r.k='heben';r.f=bildNr('aurelia','heben',t-2)}else if(t<5.6){r.k='kippen';r.f=bildNr('aurelia','kippen',t-2.57);r.giess=1;r.sag=w[0];r.sagBis=4.9}else if(t<7){r.k='leer';r.f=Math.min(4,bildNr('aurelia','leer',t-5.6));r.sag=stufe===1?W.leer[1]:W.leer[0]}else{r.k=stufe===1?'wiegen':'kuss';r.f=bildNr('aurelia',r.k,t-7);r.sag=w[1]}r.sagAb=0;r.nr=t<5?0:t<7?1:2}
+ else if(S.n==='baden'){r.p=O.bad;var c=W.baden[stufe],j=Math.floor(t/3.4);if(stufe===1){r.k='wanne';r.tief=-44;r.wanne=1}else{r.k=j%3===1?'schrubben':'baden';r.tief=SINK.bad[stufe]}r.f=bildNr('aurelia',r.k,t);r.sag=c[j%c.length];r.sagAb=.2;r.sagBis=3.2;r.nr=j;r.q=t%3.4}
+ else{r.p=O.wein;var e=W.weinen[stufe];r.k=t%10<1.6?'schniefen':t%10<6.6?'weinen':t%10<8.6?'drama':'schniefen';r.f=bildNr('aurelia',r.k,t%10);r.sag=t%10<5?e[0]:e[1];r.nr=t%10<5?0:1;r.sagAb=0}
+ if(S.n!=='baden'&&stufe===10)r.tief=10;return r}
+function bob(S){var O=ORT[stufe],t=S.t,r={n:'bob',k:'stehen',p:O.bob,links:1,tief:stufe===10?SINK.bob[10]:0};if(S.n==='weinen')r.k='trauer';else if(S.n==='schuetten')r.k=t<1.4?'gruss':'stehen';else{var i=Math.floor((t+2)/6),q=(t+2)%6;r.k=q<2.7?['helm','zaehlen','nicken','reden','stehen'][i%5]:'stehen';if(r.k==='reden')r.sag=W.bob[i%W.bob.length]}r.f=r.k==='gruss'?Math.min(3,bildNr('bob','gruss',t)):bildNr('bob',r.k,t+2);return r}
+function sag(s,x,y){var b=$('blase');if(!s||y<0){b.style.visibility='hidden';b._s='';return}var m=cv.clientWidth/780;if(b._s!==s){b._s=s;b.firstChild.textContent='“'+s+'”';b.style.left='0px'}var w=b.offsetWidth,h=b.offsetHeight,X=x*m,l=Math.max(78*m*2,Math.min(cv.clientWidth-78*m*2-w,X-w/2)),o=Math.max(4,y*m-h-10);b.style.left=l+'px';b.style.top=o+'px';b.lastChild.style.left=Math.max(4,Math.min(w-20,X-l-8))+'px';b.style.visibility='visible'}
+
+// ══════ Ein Bild: nur die bewegten Ausschnitte ══════
+var FK={};function goldvor(id,v,r){var k=r.join()+'|'+v,m=FK[id];if(m&&m.k===k&&m.vo===vorn)return m.c;var c=vorn?vorn.schnitt(v,r[0],r[1],r[2],r[3]):null;FK[id]={k:k,c:c,vo:vorn};return c}
+function figurDing(r){var x=ev(r.p[0]),v=r.p[1],y=ev((r.wanne?v:bo(x,v))+r.tief),R=[x-92,y-196,184,204];return{id:r.n,ding:r.n,v:v,r:R,y:y,x:x,male:function(g){if(r.tief<20&&!r.wanne){g.fillStyle='rgba(8,4,2,.4)';for(var b=-3;b<=3;b++){var w=ev(18*Math.sqrt(1-b*b/14))*2;g.fillRect(x-w,y+b*2,w*2,2)}}else if(!r.wanne){for(b=-9;b<=7;b++){w=ev((r.n==='bob'?17:29)*Math.sqrt(Math.max(0,1-Math.pow((b+1)/9,2))))*2;g.fillStyle='rgba(40,18,4,.62)';g.fillRect(x-w,ev(y-r.tief)+b*2,w*2,2)}}zeichneFigur(g,r.n,r.k,r.f,x,y,r.links)},vor:goldvor(r.n,v,R)}}
+function lebendig(S){var A=[],t=S.t,O=ORT[stufe],au=aurelia(S),bb=bob(S),i;A.push(figurDing(au),figurDing(bb));A.au=au;A.bob=bb;A.auD=A[0];
+ // Fackeln und Glut
+ for(i=0;i<4;i++){var F=L.FACKELN[i],n=L.TAKT[(Math.floor(uhr*8)+i*3)&7];A.push({id:'fackel',ding:'fackel',v:F[2]-1,x:F[0],r:[F[0]-26,F[1]-50,52,96],c:L.fackel(n)});A.push({id:'glut'+i,v:9000,r:[F[0]-168,F[1]-190,336,336],n:n%3,glut:1})}
+ // Maus: sitzt, putzt sich, huscht ab und zu
+ var m=O.maus,p=uhr%9,mx=m[0]+(p>6.5?Math.sin((p-6.5)/2.5*Math.PI)*-120:0),mf=p>6.5?(uhr*8|0)%2:[0,2,0,3,3,0][(uhr*1.6|0)%6],mv=m[1];A.push((function(){var b=T.ding('maus',[m[2],mf]),y=ev(bo(mx,mv)-b.ay)+b.ay,r=[ev(mx-b.ax),y-b.ay,b.c.width,b.c.height],li=p>6.5&&p<7.75;return{id:'maus',ding:'maus',v:mv,r:r,x:mx,male:function(g){g.fillStyle='rgba(8,4,2,.4)';g.fillRect(r[0]+10,y-2,32,4);if(li){g.save();g.translate(r[0]*2+r[2],0);g.scale(-1,1);g.drawImage(b.c,r[0],r[1]);g.restore()}else g.drawImage(b.c,r[0],r[1])},vor:null}})());
+ // Spinne am Faden, Motte um die Fackel, Tropfen, Augen im Abfluss
+ var sy=ev(150+Math.sin(uhr*.7)*46);A.push({id:'spinne',v:1.5,r:[96,30,18,190],male:function(g){g.fillStyle='rgba(200,194,180,.4)';g.fillRect(104,30,2,sy-30);g.fillStyle='#120c08';g.fillRect(100,sy,10,6);g.fillRect(102,sy-2,6,4);var q=((uhr*5|0)%2)*2;g.fillRect(96,sy+q,4,2);g.fillRect(110,sy+2-q,4,2)}});
+ var ma=uhr*2.3,mo=T.ding('motte',(uhr*9|0)%2);A.push({id:'motte',v:8000,r:[ev(714+Math.cos(ma)*32),ev(420+Math.sin(ma*1.7)*26),22,16],c:mo.c});
+ var tr=uhr%3.1;if(tr<.9)A.push({id:'tropfen',v:7000,r:[520,ev(60+tr*tr*620),2,6],male:function(g){g.fillStyle='#83cad2';g.fillRect(this.r[0],this.r[1],2,6)}});
+ var ag=uhr%11;if(ag>7&&ag<10&&stufe<10)A.push({id:'augen',ding:'abfluss',v:1433,r:[230,1412,44,14],male:function(g){var z=ag>8.2&&ag<8.35;[238,256].forEach(function(x){g.fillStyle='#f0e0a0';g.fillRect(x,1416,8,z?2:6);if(!z){g.fillStyle='#120a08';g.fillRect(x+2+(Math.sin(uhr*2)>0?2:0),1418,2,4)}})}});
+ // Baden: Ente, spritzende Münzen, Bobs verdeckte Augen
+ if(S.n==='baden'&&stufe>1){var ex=O.bad[0]+84,evv=O.bad[1]+16,eb=T.ding('ente'),ey=bo(ex,evv)+4+Math.round(Math.sin(uhr*2.4))*2,er=[ev(ex-eb.ax),ev(ey-eb.ay),eb.c.width,eb.c.height];A.push({id:'ente',v:evv,r:er,c:eb.c,vor:goldvor('ente',evv,er)})}
+ if(S.n==='baden'){var u=(t%1.6)/1.6,by=(stufe===1?O.bad[1]-116:bo(O.bad[0],O.bad[1])-70);if(stufe>1&&au.k==='baden')for(i=0;i<9;i++)wurf(A,O.bad[0]+(i%2?44:-44),by+4,(hs(i*3)-.5)*230,-190-hs(i*7)*130,u*1.3-i*.03,i,by+78,O.bad[1]+30)}
+ // Weinen: Amphore füllt sich, Tränen fliegen im Bogen hinein
+ if(S.n==='weinen'){var q3=Math.min(3,Math.floor(t%10/2.4)),am=T.ding('amphore',q3),av=O.amph[1],ay=ev(bo(O.amph[0],av)+(stufe===10?12:0)-am.ay)+am.ay,ar=[ev(O.amph[0]-am.ax),ay-am.ay,am.c.width,am.c.height];A.push({id:'amphore',ding:'amphore',v:av+3,r:ar,c:am.c,vor:goldvor('amphore',av+3,ar)});if(t%10>1.2&&t%10<8.6)for(i=0;i<5;i++){var tz=(uhr*1.25+i/5)%1,ho=punkt('aurelia',au.k,au.f,10),x0=au.p[0]+ho[0]+14,y0=A.auD.y+ho[1]+6;var X=x0+(O.amph[0]-x0)*tz,Y=y0+(ay-am.ay+8-y0)*tz-Math.sin(tz*Math.PI)*26;(function(X,Y,i){A.push({id:'traene',v:av+4,r:[ev(X),ev(Y),4,6],male:function(g){g.fillStyle='#4b9cac';g.fillRect(ev(X),ev(Y),4,6);g.fillStyle='#c8f0f6';g.fillRect(ev(X),ev(Y)+2,2,2)}})})(X,Y,i)}}
+ // Ausschütten: Münzstrom aus der Sacköffnung, Aufprall, wachsender Kegel, bei Stufe 1 eine Münze und eine Motte
+ if(S.n==='schuetten'){var gx=O.kippen[0],gy=A.auD.y,zx=gx+112,zv=O.kippen[1]+(stufe===1?10:26),zy=ev(bo(zx,zv)),anz=stufe===1?1:40;
+  for(i=0;i<anz;i++){var ab=2.75+(stufe===1?1:i*.068),dt=t-ab;if(dt<0||dt>1.5)continue;var sp=punkt('aurelia','kippen',bildNr('aurelia','kippen',ab-2.57),9),sx=gx+sp[0],sy2=gy+sp[1];wurf(A,sx,sy2,(zx-sx)/.62+(hs(i*7)-.5)*70,-40-hs(i*3)*70,dt,i,zy-6-(hs(i*5)*14),zv+4)}
+  if(stufe>1&&t>3.2){var kv=T.ding('kegel',Math.min(4,1+Math.floor((t-3.2)/.8))),kr=[ev(zx-kv.ax),ev(zy-kv.ay+4),kv.c.width,kv.c.height];A.push({id:'kegel',ding:'haufen',v:zv,r:kr,c:kv.c,vor:null})}
+  if(stufe===1&&t>4.45)A.push({id:'eine',v:zv,r:[ev(zx)-8,zy-10,16,16],c:L.muenze(1)});if(stufe===1&&t>5.6&&t<8.8){var f=t-5.6,mt=T.ding('motte',(uhr*10|0)%2);A.push({id:'motte2',v:8000,r:[ev(gx+44+f*34+Math.sin(f*7)*12),ev(gy-118-f*60),22,16],c:mt.c})}}
+ // Stufe 1: genau so viele Münzen, wie im Haufen liegen
+ if(stufe===1){[[352,1108],[414,1132],[440,1086]].slice(0,Math.min(3,(S.n==='schuetten'?DATEN[1].alltag.haufen:D0.haufen))).forEach(function(p,i){A.push({id:'m'+i,v:p[1],r:[p[0]-8,p[1]-10,18,18],male:function(g){g.fillStyle='rgba(8,4,2,.5)';g.fillRect(p[0]-6,p[1]+3,14,3);g.drawImage(L.muenze(1),p[0]-8,p[1]-10)}})})}
+ // Goldglanz: höchstens zwölf zugleich, feste Plätze; auch die erste Münze und der Rahmen der Wand funkeln
+ if(!RUHE)for(i=0;i<12&&glanz.length;i++){var pe=1.7+hs(i)*1.3,ph=(uhr+hs(i*3)*pe),nr=Math.floor(ph/pe),w=(ph%pe)/pe;if(w>.42)continue;var P=glanz[(nr*7+i*11)%glanz.length],fu=[0,1,2,1,3,0][Math.min(5,Math.floor(w/.07))];A.push({id:'funke',v:P[2]+1,r:[P[0]-14,P[1]-14,28,28],c:L.funke(fu)})}
+ var wf=uhr%4;if(wf<.6){var wp=[[139,92],[642,96],[390,84],[300,190],[470,200]][Math.floor(uhr/4)%5];A.push({id:'wf',v:1.2,r:[ev(wp[0])-14,ev(wp[1])-14,28,28],c:L.funke([0,1,2,1,3,0][Math.min(5,wf*10|0)])})}
+ return A}
+function wurf(A,x,y,vx,vy,t,i,boden,v){if(t<0)return;var Y=y+vy*t+520*t*t,X=x+vx*t;if(Y>boden){var tb=t-Math.max(0,(-vy+Math.sqrt(Math.max(0,vy*vy+2080*(boden-y))))/1040);if(tb>.22)return;Y=boden-Math.sin(tb/.22*Math.PI)*9;X+=0}A.push({id:'wurf',v:v+(i%3),r:[ev(X)-8,ev(Y)-8,16,16],c:L.muenze((i+Math.floor(t*14))&3)})}
+function trifft(a,b){return a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3]}
+function maleBild(){if(!raum||!haufen)return;var S=aktSzene(),LE=lebendig(S),i,j,a;
+ if(S.n==='schuetten'&&S.t>5.4&&!verschuettet||S.n!=='schuetten'&&verschuettet&&S.n!=='baden'&&S.n!=='weinen'||zuletzt.n!==S.n&&(S.n==='weinen'||zuletzt.n==='weinen')){if(S.n==='schuetten')verschuettet=1;else if(S.n==='alltag')verschuettet=0;if(!baut)baut=neueDaten()}if(S.n==='schuetten'&&S.t<5&&verschuettet){verschuettet=0;if(!baut)baut=neueDaten()}zuletzt.n=S.n;
+ var R=[],neu=[];LE.forEach(function(e){neu.push(e.r)});g.save();g.imageSmoothingEnabled=false;
+ if(voll){R=[[0,0,B,HH]]}else{R=alt.concat(neu);R=R.map(function(r){var x=Math.max(0,r[0]-2),y=Math.max(0,r[1]-2);return[x,y,Math.min(B,r[0]+r[2]+2)-x,Math.min(HH,r[1]+r[3]+2)-y]}).filter(function(r){return r[2]>0&&r[3]>0});
+  R=buendel(R)}
+ alt=neu;voll=0;var A=D.concat(LE).sort(function(a,b){return a.v-b.v}),w=wackel;
+ // buendel fasst alles zu wenigen, sich nie überlappenden Ausschnitten zusammen; jeder wird in einem Zug von hinten nach vorn gemalt
+ for(j=0;j<R.length;j++){var r=R[j];g.save();g.beginPath();g.rect(r[0],r[1],r[2],r[3]);g.clip();g.drawImage(raum,r[0],r[1],r[2],r[3],r[0],r[1],r[2],r[3]);var haufenDa=0;
+  for(i=0;i<A.length;i++){a=A[i];if(!haufenDa&&a.v>=3){haufenDa=1;if(haufen.bild)g.drawImage(haufen.bild,haufen.x,haufen.y,haufen.w,haufen.h)}if(!trifft(a.r,r))continue;
+   if(a.glut){g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=false;g.drawImage(L.schein(a.n),a.r[0],a.r[1],336,336);if(schein.bilder.length){g.beginPath();g.rect(Math.max(r[0],a.r[0]),Math.max(r[1],a.r[1]),Math.min(r[0]+r[2],a.r[0]+336)-Math.max(r[0],a.r[0]),Math.min(r[1]+r[3],a.r[1]+336)-Math.max(r[1],a.r[1]));g.save();g.clip();g.drawImage(schein.bilder[a.n],schein.x,schein.y,schein.bilder[a.n].width*4,schein.bilder[a.n].height*4);g.restore()}g.globalCompositeOperation='source-over';continue}
+   var dx=w&&w.id===a.ding&&a.c&&uhr-w.t<.5?Math.round(Math.sin((uhr-w.t)*42))*2:0;if(a.male)a.male(g);else g.drawImage(a.c,a.r[0]+dx,a.r[1]);if(a.vor)g.drawImage(a.vor,a.r[0],a.r[1])}
+  if(!haufenDa&&haufen.bild)g.drawImage(haufen.bild,haufen.x,haufen.y,haufen.w,haufen.h);g.restore()}
+ g.restore();if(w&&uhr-w.t<.7)voll=voll||0;
+ if(tippSatz&&uhr<tippSatz.bis)sag(tippSatz.s,tippSatz.x,tippSatz.y);else{var au=LE.au,ko=punkt('aurelia',au.k,au.f,7,au.links),an=au.sag&&(au.q==null&&S.n==='alltag'?S.t%7.4:au.q==null?S.t:au.q)>=(au.sagAb||0)&&(au.sagBis==null||(au.q==null&&S.n==='alltag'?S.t%7.4:au.q==null?S.t:au.q)<au.sagBis);if(an)sag(au.sag,LE.auD.x+ko[0],LE.auD.y+ko[1]-14);else if(LE.bob.sag){var bk=punkt('bob',LE.bob.k,LE.bob.f,7,1);sag(LE.bob.sag,LE[1].x+bk[0],LE[1].y+bk[1]-16)}else sag(null)}}
+// Rechtecke zusammenlegen, bis sich keine mehr überlappen (sonst malte sich eine Glut doppelt)
+function buendel(R){for(var i=0;i<R.length;i++)for(var j=i+1;j<R.length;j++)if(trifft(R[i],R[j])){var a=R[i],b=R[j],x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]);R[i]=[x,y,Math.max(a[0]+a[2],b[0]+b[2])-x,Math.max(a[1]+a[3],b[1]+b[3])-y];R.splice(j,1);i=-1;break}return R}
+
+// ══════ Antippen ══════
+var wackel=null,tippSatz=null,TZ={};
+function sprich(k,x,y){var LI=k==='bob'?(stufe===10?W.bob10.concat(W.bob):W.bob):k==='bobzwei'?[W.bob[1],W.bob[4]]:k==='aurelia'?Object.keys(W.alltag).map(function(q){return W.alltag[q]}):W.ding[k];if(!LI)return;TZ[k]=(TZ[k]||0)+1;var s=LI[(TZ[k]-1)%LI.length];wackel={id:k,t:uhr};tippSatz={s:s,x:x,y:y,bis:uhr+3.6};return s}
+cv.addEventListener('click',function(e){if(!haufen)return;var b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*B,y=(e.clientY-b.top)/b.height*HH,A=D.concat(lebendig(aktSzene())).filter(function(a){return a.ding}).sort(function(a,b){return b.v-a.v}),i;for(i=0;i<A.length;i++){var r=A[i].r,m=A[i].ding==='aurelia'||A[i].ding==='bob'?-46:Math.max(0,(88-Math.min(r[2],r[3]))/2);if(x>r[0]-m&&x<r[0]+r[2]+m&&y>r[1]-m&&y<r[1]+r[3]+(m<0?0:m))return sprich(A[i].ding,r[0]+r[2]/2,r[1]+(m<0?30:0))}
+ var gold=haufen.bild&&x>haufen.x&&x<haufen.x+haufen.w&&y>haufen.y+40&&y<haufen.y+haufen.h;sprich(gold?'haufen':y>470?'boden':'wand',x,y)});
+
+// ══════ Schleife ══════
+function knoepfe(s){[1,5,10].forEach(function(n,i){$('stufen').children[i].className=n===s?'an':''});[].forEach.call($('szenen').children,function(b){b.className=b._s===szene?'an':''})}
+[[1,'Stufe 1'],[5,'Stufe 5'],[10,'Stufe 10']].forEach(function(e){var b=document.createElement('button');b.textContent=e[1];b.onclick=function(){if(e[0]!==stufe||!haufen)wechsle(e[0])};$('stufen').appendChild(b)});
+[['alltag','Alltag'],['schuetten','Ausschütten'],['baden','Baden'],['weinen','Weinen'],['abend','Alles nacheinander']].forEach(function(e){var b=document.createElement('button');b._s=e[0];b.textContent=e[1];b.onclick=function(){SC1.szene(e[0])};$('szenen').appendChild(b)});
+function schritt(){var t=performance.now(),r,d;do{r=baut.next();d=performance.now()-t}while(!r.done&&d<.7);M.haeppchen.push(d);if(r.done){M.dauer=performance.now()-M.start;baut=null}}
+function takt(jetzt){requestAnimationFrame(takt);if(SC1.halt)return;if(baut){schritt();if(baut&&!haufen)return}if(jetzt-t0<100)return;var dt=Math.min(.2,(jetzt-t0)/1000);t0=jetzt;if(!RUHE)uhr+=dt;var t=performance.now();maleBild();M.bild.push(performance.now()-t);if(M.bild.length>600)M.bild.shift()}
+window.SC1={M:M,DATEN:DATEN,W:W,halt:0,szene:function(s,t){szene=s;uhr=t||0;verschuettet=0;tippSatz=null;zuletzt={};voll=1;knoepfe(stufe);if(!baut&&haufen)baut=neueDaten()},stufe:function(s){wechsle(s)},bereit:function(){return !!haufen&&!baut},stufeJetzt:function(){return stufe},uhr:function(){return uhr},
+ zeige:function(t){while(baut)schritt();uhr=t;maleBild();while(baut)schritt();voll=1;maleBild()},vor:function(dt){while(baut)schritt();uhr+=dt;maleBild()},dinge:function(){return D.concat(lebendig(aktSzene())).map(function(e){return{id:e.id,v:e.v,r:e.r,vor:!!e.vor}})},leerlauf:function(){var t=performance.now();g.save();g.drawImage(raum,0,0,10,10,0,0,10,10);g.restore();return performance.now()-t},speicher:function(){return{raum:B*HH*4,haufen:H.speicher(),dinge:T.speicher(),figuren:Object.keys(FIG).reduce(function(s,k){return s+FIG[k].i.width*FIG[k].i.height*4},0)}}};
+Promise.all([document.fonts.load('20px "AT3 Text"'),ladeFigur('aurelia','../komitee/overdraft'),ladeFigur('bob','bob')]).then(function(){wechsle(stufe,1);requestAnimationFrame(takt)}).catch(function(e){$('pult').lastChild.textContent='Laden ging nicht: '+e.message});
+})();
+</script></body></html>
