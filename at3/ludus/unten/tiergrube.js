@@ -5,6 +5,7 @@
 // · Schnittstelle für BT4 bis BT6: PLAETZE {tor, wartenA, wartenB, kampfA, kampfB, matrone, bank} (x, y = Fußpunkt; auf der Bank wird bank.liege Punkte höher gezeichnet, Fußlinie bleibt y), weg(von, nach) = Punkte über das
 //   Wegnetz, anmelden(id, fn(K)) läuft bei jedem Öffnen, abmelden(id), gitter('a'|'b', 0…1) hebt ein Wartegitter, ring(x) = Fußlinien der Wand {hinten, vorn}.
 // · Kreidetafel: Paare des Tages aus kern.tiertraining() (BT2) und der Meldung at3:tiertraining; ohne Freigabe steht „Nobody yet“ da. Neu gemalt nur bei Änderung.
+// · HR6: Rechts neben der Grube steht das Laufrad The Wheel (unten/laufrad.js, von hier geladen, L4LAUFRAD), Notausschalter ?hr=0, ?hr6=0.
 // · Keine gemalten Tiere oder Menschen (Regel 22). Kosten: alles einmal vorgezeichnet, je Bild nur drawImage; bewegt sind nur Fackeln und eine Ratte. Nichts im Spielstand.
 // Texte sprache/unten-tiergrube-en.json. Notausschalter ?bt3=0 und ?bt=0 (kein Tor, Beastrium wie vorher). Werkzeug tools/bt-grube.cjs.
 (function(root){
@@ -51,7 +52,7 @@ function strohMalen(g,x0,y0,w,h){Object.keys(TORE).forEach(function(k,j){var t=T
  for(var i=0;i<170;i++){var x2=BANK.x-10+hs(i,3,250)*(BANK.w+20)|0,y2=BANK.fy-6+hs(i,4,250)*24|0;if(y2>=y0-2&&y2<y0+h+2)R(g,x2,y2,3+(i&3),1,STROH[i&3])}
  for(i=0;i<260;i++){var a=hs(i,5,251)*6.283,q=1.03+hs(i,6,251)*.13,x3=Math.round(CX+Math.cos(a)*q*RX),y3=Math.round(CY+Math.sin(a)*q*(RY+4));if(y3>=y0-2&&y3<y0+h+2)R(g,x3,y3,2,1,SAND[i&3])}}      // hinausgetretener Sand
 function bodenMaler(){var platten=B.bodenMaler(G,{pfuetzen:[[884,560,9],[70,588,7]],licht:[[226,FY+18,44],[446,FY+18,38],[578,FY+18,38],[800,FY+18,44]],stufen:{x:TX0,w:TW,y:FY,n:3},knochen:[[930,470],[300,580]]});
- return function(g,x,y,w,h){platten(g,x,y,w,h);sandMalen(g,x,y,w,h);strohMalen(g,x,y,w,h)}}
+ return function(g,x,y,w,h){platten(g,x,y,w,h);sandMalen(g,x,y,w,h);strohMalen(g,x,y,w,h);if(root.L4LAUFRAD)root.L4LAUFRAD.boden(g,x,y,w,h)}}      // HR6: Spuren und Ziellinie am Laufrad
 
 // ══════ Ringwand ══════ Bretter laufen mit dem Bogen: seitlich werden sie schmaler wie bei einem Fass
 function bogen(x){return Math.acos(Math.max(-1,Math.min(1,(x-CX)/RX)))*205}
@@ -202,4 +203,6 @@ root.L4TIERGRUBE={PLAETZE:PLAETZE,NETZ:NETZ,TOR:TOR,G:G,ring:ring,weg:function(v
  probe:function(o){PROBE=o||null;if(K)holen()},      // für Werkzeuge: {paare:[{nr,a,b,namen:[…],st,erg,aus}]} wie BT2
  bereit:root.fetch(BASIS+'../../sprache/unten-tiergrube-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error('unten-tiergrube-en.json '+r.status);return r.json()}).then(function(t){TX=t;
   U.karte({id:ID,ort:ORT,name:t.karte,sign:t.spruch,w:W,h:H,zoom:.9,fokus:{x:CX,y:330},treppe:null,boden:bodenMaler(),anmelden:aufbau})}).catch(function(e){if(root.console)console.warn('BT3:',e)})};
+// HR6: das Laufrad meldet sich über anmelden() selbst an
+if(!root.L4LAUFRAD&&!/[?&]hr6?=0(?![0-9])/.test(root.location&&root.location.search||'')){var lr=D.createElement('script');lr.src=BASIS+'laufrad.js'+(V?'?v='+V:'');lr.onerror=function(){lr.remove();if(root.console)console.warn('HR6: laufrad.js')};D.head.appendChild(lr)}
 })(typeof self!=='undefined'?self:this);
