@@ -1,0 +1,6 @@
+{
+ "_info": "SC6 (SCHATZKAMMER_FAHRPLAN.md): Beschriftung von Zahlenwand (wand), acht Behältern (truhen) und Tafeln (tafeln) der Schatzkammer, gesetzt mit AT3ZAHLEN.texte und AT3TRUHEN.texte. {d} Tag ab 1, {n} Gold, beides aus AT3SCHATZ.bild. Jede Zeile der Tafel woche höchstens 13 Zeichen.",
+ "wand": {"besitz": "YOU OWN", "tag": "DAY {d}", "heute": "TODAY", "weg": "ON ITS WAY {n}", "seit": "SINCE DAY {d}", "tage14": "14 DAYS", "jetzt": "NOW", "zu": "BOOKS CLOSED", "zu2": "THIS IS ALL WE KNOW"},
+ "truhen": {"sand": "THE SAND", "raubgut": "THEFT", "kunst": "CULTURE", "vieh": "BEASTS", "eisen": "IRON", "reste": "LEFTOVERS", "plaene": "SCHEMES", "sonst": "A BOOT"},
+ "tafeln": {"zu": "SHUT", "woche": ["CAME IN THIS", "WEEK. ALREADY", "IN THE PILE."], "ausgaben": "EXPENSES", "graben": "DIG", "weg": "LOCKED", "leer": "EMPTY"}
+}

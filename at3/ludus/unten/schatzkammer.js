@@ -4,6 +4,7 @@
 // · Wege: Tür im Komitee (L4KOMITEE.tuer) oder ?schatz=1. Tor und ‹ Back führen dorthin zurück, woher man kam, ▲ Up ins Freie.
 // · L4SCHATZ.auf({von:'komitee'|'buch'}) · platz(name, f) · hoehe(x, y) in Weltpunkten · sag(wer, key, daten) · dazu woerter(json) für die Sprüche späterer Schritte, probe(bild) nur für Werkzeuge
 // · SECHS STELLEN: 'haufen','zahlen','truhen','leben','tippen','stuecke'. f(K, bild) läuft, sobald Raum und Gold stehen (dann stimmt hoehe), und liefert {neu(bild), ende()}; neu kommt bei jeder neuen Zahl und nach jedem Stufenwechsel.
+//   Zahlen und Truhen melden sich selbst an, sobald ihre Datei geladen ist (SC6: schatz/zahlen.js, schatz/truhen.js). Hat ein Teil dinge(b, s), wird es zugleich mit dem Gold getauscht; f mit frueh: 1 läuft schon beim Öffnen.
 //   Haufen, Zahlen und Truhen haben bis dahin eine Grundfassung aus SC1, eine Anmeldung ersetzt sie. Leben, Tippen und Stücke sind leer. {wo(wer) → {x, y}} an 'leben' sagt, wo Aurelia und Bob den Kopf haben.
 // · Maße: ein Punkt der Zeichnung = ein Weltpunkt. Die Bausteine aus schatz/ rechnen in Bildpunkten (780 × 1580), die Karte in Weltpunkten (390 × 790): immer durch zwei.
 // · Leistung: alles vorgezeichnet, gemalt in Häppchen (höchstens 4 ms je Bild), Gold nur beim Stufenwechsel; so lange bleibt das alte Bild stehen. Beim Verlassen wird der Haufen und alles Eigene freigegeben.
@@ -14,7 +15,7 @@ var U=root.L4U,D=root.document,SUCHE=root.location&&root.location.search||'';if(
 var W=390,H=790,HAPPEN=4,SKRIPT=D.currentScript&&D.currentScript.src||'',AT3=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'../../',V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',VQ=V?'?v='+V:'';
 var RUHE=!!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches),jetzt=function(){return root.performance.now()};
 var TX=null,K=null,BILD=null,PROBE=null,VON='',NR=0,REG={},DA={},STEHT=false,ARBEIT=[],GRUPPE={},STUFE=0,ZIEL=0,VORN=null,SCHEIN=null,GLANZ=[],LEB=null,uhr=0,letzt=0,KOPF=null,GESAGT={},M={auf:0,fertigMs:0,haeppchen:0};
-var LEER={gold:0,haufen:0,unterwegs:0,reserve:0,stufe:1,hoechste:1,tag:1,heute:{ein:0,aus:0,rest:0},verlauf:[],seit:1,truhen:['sand','raubgut','kunst','vieh','eisen','reste','plaene','sonst'].map(function(i){return{id:i,ein:0,voll:0}}),abfluss:0,traene:0,sack:{summe:0,fest:0},trauertag:0,stuecke:[null,null,null,null,null,null],buch:0};
+var LEER={gold:0,haufen:0,unterwegs:0,reserve:0,stufe:1,hoechste:1,tag:1,heute:{ein:0,aus:0,rest:0},verlauf:[],seit:1,truhen:['sand','raubgut','kunst','vieh','eisen','reste','plaene','sonst'].map(function(i){return{id:i,ein:0,voll:0}}),abfluss:0,traene:0,sack:{summe:0,fest:0},trauertag:0,stuecke:[null,null,null,null,null,null],buch:1};
 function kern(){var A=root.AT3SPIEL,k=A&&A.kern&&A.kern();return k&&k.schatz?k:null}
 function ev(n){return Math.round(n/2)*2}
 function warne(w,e){if(root.console)console.warn('SC5 '+w+':',e)}
@@ -44,11 +45,11 @@ function fach(s){return s>=8?10:s>=2?5:1}      // Lage der Schilder und Attrappe
 
 // Alles, was zum Raum gehört und auf dem Boden oder im Gold steht
 var RAUM_KEY='';function raumKey(b,s){return s+'|'+(b.reserve>0?b.reserve:0)+'|'+(s===1?Math.min(3,b.haufen):'')}
-function* raumDinge(b,s,stufe){var T=root.AT3TRUHEN,L=root.AT3LICHT,f=fach(s),voll=f===10,P=TX.pfahl[stufe-1],A=[],tr=[['ding','kaefig',b.reserve],['ding','pfahl',TX.tafel],['ding','pfahl',P],['ding','attrappe',0],['ding','attrappe',1],voll?['ding','pfahl',TX.graben]:['ding','abfluss']];
+function* raumDinge(b,s,stufe){var T=root.AT3TRUHEN,L=root.AT3LICHT,f=fach(s),voll=f===10,P=TX.pfahl[stufe-1],A=[],tr=[['ding','kaefig',b.reserve],['ding','pfahl',TX.tafel],['ding','pfahl',P],['ding','attrappe',0],['ding','attrappe',1],voll?(DA.truhen&&!DA.truhen.grund?['ding','hocker']:['ding','pfahl',TX.graben]):['ding','abfluss']];
  if(f===1)tr.push(['ding','wanneHinten',0],['ding','wanneVorn']);else tr.push(['ding','hocker']);yield* T.bereite(tr);
  A.push(ding('tafel',T.ding('pfahl',TX.tafel),122,656,{y:656,ort:'tafel'}));
- A.push(voll?ding('abfluss',T.ding('pfahl',TX.graben),214,1440,{tief:14,ort:'abfluss'}):ding('abfluss',T.ding('abfluss'),250,1432,{y:1444,flach:1,ort:'abfluss'}));
- A.push(ding('kaefig',T.ding('kaefig',b.reserve),110,1436,{tief:voll?16:0,ort:'kaefig'}));
+ if(!voll||!DA.truhen||DA.truhen.grund)A.push(voll?ding('abfluss',T.ding('pfahl',TX.graben),214,1440,{tief:14,ort:'abfluss'}):ding('abfluss',T.ding('abfluss'),250,1432,{y:1444,flach:1,ort:'abfluss'}));
+ A.push(ding('kaefig',T.ding('kaefig',b.reserve),86,1436,{tief:voll?16:0,ort:'kaefig'}));
  [[640,voll?1404:1434],[708,voll?1414:1442]].forEach(function(p,k){A.push(ding('attrappe'+k,T.ding('attrappe',k),p[0],p[1],{tief:voll?50:0,ort:'attrappe'}))});
  A.push(ding('pfahl',T.ding('pfahl',P),f===1?282:voll?534:532,f===1?1330:voll?1262:1172,{tief:4,ort:'pfahl'}));
  if(f===1){A.push(ding('wanneH',T.ding('wanneHinten',0),390,930,{y:930,dv:-6}),ding('wanne',T.ding('wanneVorn'),390,930,{dv:2,ort:'wanne'}));L.muenze(1);
@@ -61,7 +62,7 @@ function raumNeu(b){var k=raumKey(b,STUFE);if(k===RAUM_KEY)return;RAUM_KEY=k;var
 function zeigbar(s){var L=root.AT3HAUFEN.stufen();return L.indexOf(s)>=0?s:fach(s)}
 function haufenGrund(K,b){var N={neu:function(b){var s=zeigbar(b.stufe);if(s===ZIEL)return;ZIEL=s;arbeit(bauen(s))},ende:function(){}};N.neu(b);return N}
 function* bauen(s){var HF=root.AT3HAUFEN,hi=yield* HF.male(s,'hinten'),vo=yield* HF.male(s,'vorn'),sc=yield* HF.male(s,'schein'),b=BILD,A=yield* raumDinge(b,s,b.stufe),T=null,alt=STUFE;yield* richte(A,s,vo);
- if(DA.truhen&&DA.truhen.grund){T=yield* truhenDinge(b,s);yield* richte(T,s,vo)}
+ if(DA.truhen&&DA.truhen.dinge){T=yield* DA.truhen.dinge(b,s);yield* richte(T,s,vo)}
  var gl=HF.glanz(s);yield;
  // alles auf einmal tauschen: bis hierher stand das alte Bild
  STUFE=s;VORN=vo;SCHEIN=sc;GLANZ=gl;RAUM_KEY=raumKey(b,s);K.entferne('sc-haufen');K.entferne('sc-umriss');
@@ -89,7 +90,10 @@ var TRUHEN_KEY='';function truhenKey(b){return b.truhen.map(function(t){return t
 function* truhenDinge(b,s){var T=root.AT3TRUHEN,A=[],VO=[],i,voll=fach(s)===10,e,d,k;for(i=0;i<8;i++){e=T.LISTE[i];d=b.truhen.find(function(t){return t.id===e.id});VO.push(['kiste',e.id,d.voll],['schild',e.name,d.ein])}yield* T.bereite(VO);
  for(i=0;i<8;i++){e=T.LISTE[i];d=b.truhen.find(function(t){return t.id===e.id});A.push(ding(e.id,T.bild(e.id,d.voll),e.x,e.v,{tief:voll?12:0,ort:e.id}));k=T.schild(e.name,d.ein);A.push(ding('zettel-'+e.id,k,e.x,e.v,{y:ev(e.v-hoeheB(s,e.x,e.v)+(voll?12:0))-8,dv:165,schild:1}))}
  return A}
-function truhenGrund(K,b){var N={grund:1,neu:function(b){if(!STEHT||truhenKey(b)===TRUHEN_KEY)return;TRUHEN_KEY=truhenKey(b);var s=STUFE;arbeit((function*(){var A=yield* truhenDinge(b,s);yield* richte(A,s,VORN);if(s===STUFE)stelle('truhen',A)})())},ende:function(){(GRUPPE.truhen||[]).forEach(function(i){K.entferne(i)});GRUPPE.truhen=[]}};return N}
+function truhenGrund(K,b){var N={grund:1,dinge:truhenDinge,neu:function(b){if(!STEHT||truhenKey(b)===TRUHEN_KEY)return;TRUHEN_KEY=truhenKey(b);var s=STUFE;arbeit((function*(){var A=yield* truhenDinge(b,s);yield* richte(A,s,VORN);if(s===STUFE)stelle('truhen',A)})())},ende:function(){(GRUPPE.truhen||[]).forEach(function(i){K.entferne(i)});GRUPPE.truhen=[]}};return N}
+
+// Einzelne Dinge einer Gruppe auf dem jetzigen Gold neu hinstellen, die anderen bleiben stehen
+function hin(gr,L){arbeit((function*(){yield* richte(L,STUFE,VORN);var ids=GRUPPE[gr]||[];L.forEach(function(e){[e.id,e.id+'-gold'].forEach(function(i){K.entferne(i);var n=ids.indexOf(i);if(n>=0)ids.splice(n,1)})});GRUPPE.einzeln=[];stelle('einzeln',L);GRUPPE[gr]=ids.concat(GRUPPE.einzeln);GRUPPE.einzeln=[]})())}
 
 // ══════ STELLE LEBEN (SC7) ══════ frei: Aurelia, Bob, Maus und ihre Szenen
 // ══════ STELLE TIPPEN (SC8) ══════ frei: bis dahin zeigt jedes Ding seine kleine Karte (Name und ein Satz)
@@ -144,7 +148,7 @@ var MASS_ALT='';function passen(erst){var c=K.kamera(),k=c.cw+'x'+c.ch,z,oben=c.
 function anmelden(k){K=k;BILD=BILD||PROBE||LEER;STEHT=false;ARBEIT=[];GRUPPE={};DA={};STUFE=ZIEL=0;VORN=SCHEIN=null;GLANZ=[];LEB=null;RAUM_KEY=TRUHEN_KEY=MASS_ALT='';uhr=0;letzt=0;KOPF=null;M.auf=jetzt();M.haeppchen=0;
  K.bodenMaler({id:'sc-grund',z:0,male:grundMaler});K.gehkarte.d.fill(2);kopfBauen();passen(true);
  ort('tuer','tuer',{x:128,y:722,w:134,h:66});
- anschliessen('zahlen');arbeit(raumBauen());DA.truhen=REG.truhen?null:truhenGrund(K,BILD);anschliessen('haufen');if(REG.haufen)arbeit((function*(){STUFE=zeigbar(BILD.stufe);var A=yield* raumDinge(BILD,STUFE,BILD.stufe);yield* richte(A,STUFE,null);stelle('raum',A);wege();fertig()})());
+ anschliessen('zahlen');arbeit(raumBauen());if(!REG.truhen||REG.truhen.frueh)anschliessen('truhen');anschliessen('haufen');if(REG.haufen)arbeit((function*(){STUFE=zeigbar(BILD.stufe);var A=yield* raumDinge(BILD,STUFE,BILD.stufe);yield* richte(A,STUFE,null);stelle('raum',A);wege();fertig()})());
  U.takt(function(dt){if(!K)return;schaffen();if(!RUHE)uhr+=dt;letzt+=dt;if(letzt<.1)return;letzt=0;passen();kopfNeu();lebenTakt()})}
 function weg(){if(!K)return;NAMEN.forEach(loesen);ARBEIT=[];var HF=root.AT3HAUFEN;if(HF)HF.stufen().forEach(function(s){HF.frei(s)});if(root.AT3TRUHEN)root.AT3TRUHEN.frei();
  K=null;BILD=null;VORN=SCHEIN=null;GLANZ=[];LEB=null;KOPF=null;GRUPPE={};DA={};STEHT=false}
@@ -165,7 +169,7 @@ root.addEventListener('ludus4u:tap',function(e){var d=e.detail||{};if(K&&d.karte
 root.addEventListener('ludus4u:auf',function(e){var id=e.detail&&e.detail.id;if(id==='komitee'&&kern())setTimeout(function(){laden().catch(function(){})},1200)});      // wer im Komitee steht, geht vielleicht weiter: Bausteine schon holen
 // Ohne Namen behält die Tür ihren eigenen aus dem Komitee
 function tuerAn(){if(!root.L4KOMITEE||!root.L4KOMITEE.tuer)return;root.L4KOMITEE.tuer('schatz',{name:'',bereit:function(){return !!kern()},oeffne:function(){auf({von:'komitee'})}})}
-root.L4SCHATZ={auf:auf,platz:platz,hoehe:function(x,y){return STUFE&&root.AT3HAUFEN?root.AT3HAUFEN.hoehe(STUFE,x,y):0},sag:sag,woerter:woerter,zurueck:zurueck,laden:laden,neu:neu,mess:M,
+root.L4SCHATZ={auf:auf,platz:platz,hoehe:function(x,y){return STUFE&&root.AT3HAUFEN?root.AT3HAUFEN.hoehe(STUFE,x,y):0},sag:sag,woerter:woerter,zurueck:zurueck,laden:laden,arbeit:arbeit,ort:ort,ding:ding,hin:hin,neu:neu,mess:M,
  probe:function(b){PROBE=b||null;if(K)neu();return PROBE},stand:function(){return{offen:!!K,steht:STEHT&&!ARBEIT.length,stufe:STUFE,von:VON,bild:BILD,stellen:NAMEN.map(function(n){return[n,REG[n]?'angemeldet':GRUND[n]?'Grundfassung':'frei']})}},
  bereit:root.fetch(AT3+'sprache/schatz-en.json'+VQ).then(function(r){if(!r.ok)throw new Error('schatz-en.json '+r.status);return r.json()}).then(function(j){TX=j;
   U.karte({id:'schatzkammer',ort:'schatz',name:TX.karte,sign:TX.schild,w:W,h:H,zoom:1,fokus:{x:W/2,y:0},farben:['#0b0807','#15100d'],bandAb:4,anmelden:function(k){var ende=k.ende;k.ende=function(){weg();return ende.call(k)};anmelden(k)}});tuerAn();

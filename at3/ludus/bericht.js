@@ -22,6 +22,7 @@
 //   Verglichen wird mit dem gemerkten Stand der Haken im laufenden Tag (h.ak, im Spielstand, höchstens rund 4 KB). Alte Spielstände melden nichts, was schon da war. ?ce=0, ?ce1=0 und ?ce5=0 aus.
 // BG6: neue Insassen des Kerkers (kerker.js z.bg) → optionales Feld bo = [Kennung], je Kopf eine Zeile; verglichen mit h.gk (Insassen beim letzten Blick, höchstens 90 Kennungen). ?bg=0 und ?bg6=0 aus.
 // HR7: eigene Hunde beim Hunderennen, aus rennturnier.js z.hrt → optionales Feld hr = {a: Rennart, g: Gold, d: [[Name, 0 Vorlauf | 1 Halbfinale | 3 letzte Runde | 9 daheim, Platz, weiter]]}, eine Zeile; Text in rennen/turnier-ui.js. ?hr7=0 und ?hr=0 aus.
+// LH10: Lager in einer Zeile, aus den Tageswerten z.lag.t (lagerhaus.js) → optionales Feld wz = [Zugang, Abgang, Lagerwert am Tagesende]; ersetzt in der Anzeige die Aufzählung w, alte Berichte ohne wz zeigen ihre weiter. ?lh=0, ?lh1=0 und ?lh10=0: wieder die Aufzählung.
 // UG8: Kam das Training erst nach dem Bericht seines Tags an (langsames Gerät, viele Gladiatoren), wird es dort nachgetragen (nachtrag), damit Tafel und Anschlagtafel nichts auslassen.
 // UG6: Panne des Tages (panne): aus Tag und Feld o ausgelost, wer und welche Szene; nichts gespeichert, gleicher Bericht = gleiche Panne. keller-szenen.js spielt dieselbe am selben Tag unten vor. ?ug6=0 aus.
 // Hauptkern-Teil: Ereignis at3:tagesbericht (kernstart.js) zeigt die Karte, kern().berichtDaten() holt alle Berichte. Texte in sprache/bericht-en.json.
@@ -174,6 +175,16 @@ if(!AUS&&!(root.location&&/[?&]na(2|13)?=0(?![0-9])/.test(root.location.search||
  satz=function(R){return(R.na||R.ns)&&lage(R)==='ruhe'&&NB()&&NB().kopf(R)||z0(R)};
  html=function(R){var h=h0(R);return(R.na||R.ns)&&NB()?NB().html(h,R,nm):h};
  var d=root.document,c=d&&d.currentScript&&d.currentScript.src;if(c){var s=d.createElement('script');s.src=c.replace(/ludus\/bericht\.js/,'nachtbericht.js');s.onerror=function(){console.warn('NA13: nachtbericht.js')};d.head.appendChild(s)}})()}
+
+// ── LH10: eine Zeile für das Lager, Feld wz. Gleiches Muster wie RZ9, steht vor KO9, damit das Komitee darüber bleibt. Nur an Tagen mit Zugang oder Abgang, höchstens 60 Zeichen, ohne Ware, Verlauf und Empfehlung.
+//   Antippen führt in die Halle (LH4), ohne Halle zur Ansicht des Lagers. Die Aufzählung w wird weiter abgelegt und nur gezeigt, wenn wz fehlt (alte Berichte, ?lh=0) oder ?lh10=0 gilt ──
+if(!AUS){(function(){var b0=baue,g0=gutBericht,h0=html,k0=klick,AN=!(root.location&&/[?&]lh(1|10)?=0(?![0-9])/.test(root.location.search||''));
+ function zeileText(v){function z(n){return String(n).replace(/\B(?=(\d{3})+$)/g,',')}function kurzZ(n){return n<1e6?z(n):z(Math.floor(n/1e6))+'M'}
+  var s=t('lager.zeile',{e:z(v[0]),a:z(v[1]),w:z(v[2])});return s.length<=60?s:t('lager.zeile',{e:kurzZ(v[0]),a:kurzZ(v[1]),w:kurzZ(v[2])})}
+ baue=function(z,a,p,E){var R=b0(z,a,p,E),e=(z.lag&&z.lag.t||[]).filter(function(x){return x[0]===p.t})[0];if(e&&(e[1]||e[3]))R.wz=[e[1],e[3],e[5]];return R};
+ gutBericht=function(R){if(R&&R.wz!=null&&!(zahlen([R.wz],3,1)&&R.wz.every(function(v){return v>=0})))delete R.wz;return g0(R)};
+ html=function(R){if(!R.wz||!AN)return h0(R);var h=h0(Object.assign({},R,{w:[]})),i=h.indexOf('</p>')+4;return h.slice(0,i)+'<button class="lb2a" style="min-height:44px" data-lb2="lager">'+ESC(zeileText(R.wz))+'</button>'+h.slice(i)};
+ klick=function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-lb2="lager"]');if(!b)return k0(ev);zu();var U=root.L4U,H=root.L4LAGERHALLE,G=root.AT3LAGER;if(!(H&&U&&U.oeffne('lagerhalle'))&&G)G.zeige('lager')}})()}
 
 // ── KO9: das Komitee im Bericht, Feld ko = 1. Gleiches Muster wie RZ9. Genau eine Zeile ohne Zahl, nur wenn mit diesem Morgen etwas auf den Stapel kam (Tag des Eintrags = Tag nach dem Bericht), das noch niemand geöffnet hat,
 //   und nur, solange unten noch etwas wartet: Wer zugehört hat, sieht sie auch an der Anschlagtafel nicht mehr. ?ko9=0 und ?ko=0 aus ──

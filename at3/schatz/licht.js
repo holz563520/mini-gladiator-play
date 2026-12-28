@@ -1,7 +1,8 @@
-// WAS DIE DATEI TUT: Raum und Licht der Schatzkammer (AT3 Schritt SC1, SCHATZKAMMER_FAHRPLAN.md). self.AT3LICHT, nur Hauptkern, braucht schatz/haufen.js, zahlen.js und die Bausteine der Karten unter Tage (L4UBAU). Vom Spiel noch nicht geladen.
+// WAS DIE DATEI TUT: Raum und Licht der Schatzkammer (AT3 Schritte SC1 und SC3, SCHATZKAMMER_FAHRPLAN.md). self.AT3LICHT, nur Hauptkern, braucht schatz/haufen.js, zahlen.js und die Bausteine der Karten unter Tage (L4UBAU). Vom Spiel noch nicht geladen.
 //  raum() → Erzeuger (Häppchen höchstens 4 ms), Ergebnis: Leinwand 780 × 1580 mit Rückwand, Boden, Mosaik MINE, Läufer und dem ganzen stehenden Fackelschein im Punktraster. Wird einmal beim Öffnen gemalt.
 //  FACKELN = Lage der vier Fackeln [x, y, v] · fackel(bild 0–3) → Leinwand 44 × 84, Anker (22, 50) · TAKT = Folge der Bilder, 8 je Sekunde wie beim Baustein
 //  schein(n 0–2) → Glut auf Wand und Boden in Viertelgröße (addiert), Glut auf dem Gold kommt aus AT3HAUFEN.male(stufe, 'schein') · funke(0–3) Goldglanz · blase, tropfen
+//  schaden(stufe) → Erzeuger: Risse und Stützen ab Stufe 7, Ergebnis {boden:[{c, x, y, w, h}] (halb so groß gespeichert, ohne Glätten auf w × h malen), stuetzen:[{c, ax, ay, x, v, tief}]} in Bildpunkten. boden liegt auf dem Raum unter dem Gold, stuetzen stehen wie jedes andere Ding auf Tiefe v. Bis Stufe 6 leere Listen.
 // Alles Licht ist vorgezeichnet. Im Bild bewegen sich nur kleine fertige Bilder.
 (function(root){
 'use strict';
@@ -57,5 +58,22 @@ var GL=[];function schein(n){if(GL[n])return GL[n];var w=84,I=new ImageData(w,w)
 var FU=[];function funke(n){if(FU[n])return FU[n];var q=new P(28,28),r=[0,1,3,1][n];for(var i=-r;i<=r;i++){var c=Math.abs(i)<2?'#ffffff':'#fff4bc';q.r(12+i*2,12,2,2,c);q.r(12,12+i*2,2,2,c)}return FU[n]=q.bild()}
 // fallende Münze in vier Lagen
 var MU=[];function muenze(n){if(MU[n])return MU[n];var q=new P(16,16),A2=[['.222.','21002','200m2','.mmm.'],['.222.','200mm','.ddd.'],['22','10','0m','dd'],['.222.','200mm','.ddd.']][n],F={2:'#f8da76',1:'#fff4bc',0:'#e6b642',m:'#c88e29',d:'#6f4410'};A2.forEach(function(z,y){for(var x=0;x<z.length;x++)if(F[z[x]])q.r((8-z.length+x*2)+(z.length===2?0:-1),4+y*2,2,2,F[z[x]])});return MU[n]=q.rand().bild()}
-root.AT3LICHT={raum:raum,FACKELN:FACKELN,TAKT:TAKT,fackel:fackel,schein:schein,funke:funke,muenze:muenze};
+// ══════ Schaden: Boden und Stützen halten den Reichtum nicht aus (ab Stufe 7) ══════
+// Riss: gerade Stücke mit harten Knicken wie bei gebrochenem Stein, dunkler Spalt, helle Bruchkante; b = Breite am Anfang, läuft spitz aus, wenige kurze Äste
+function riss(q,x,y,w,n,b,s,ast){for(var i=0,k=0,d=w,L=0,z=1;i<n;i++){if(L--<=0){L=2+(hs(s+i*3.3)*4|0);z=-z;d=w+z*(.25+hs(s+i*1.7)*.75);if(!ast&&k++&&k%3===0)riss(q,x,y,d+z*-1.1,5+hs(s+i)*6|0,Math.max(1,b*.45),s+i*11,1)}var br=Math.max(1,Math.round(b*(1-i/n)));x+=Math.cos(d)*4;y+=Math.sin(d)*4;q.r(x+br*2,y,2,4,L&1?'#8a7760':'#5f5143');q.r(x,y,br*2,4,'#080504');if(br>2)q.r(x,y,2,4,'#1c1512')}}
+var RISSE={7:[[250,200,226,1240,[[96,4,1.9,40,7,3],[150,10,1.2,30,5,9]]],[190,190,470,1236,[[40,6,1.1,38,6,17]]],[190,170,150,604,[[170,164,-2.2,20,4,23]]]],
+ 8:[[300,150,150,1310,[[150,4,1.7,34,9,5],[210,30,.8,24,6,31]]],[240,150,430,1316,[[30,6,.9,40,8,12]]],[200,150,60,600,[[180,146,-2.5,26,5,23]]],[170,150,590,600,[[10,146,-.6,24,5,41]]]],
+ 9:[[180,120,40,520,[[166,116,-2.5,28,5,23]]],[160,120,590,520,[[6,116,-.7,28,5,41]]]],
+ 10:[[180,120,40,500,[[166,116,-2.5,30,6,23]]],[160,120,590,500,[[6,116,-.7,30,6,41]]]]};
+// Verbau: drei Bohlen hinter zwei Pfosten, davor schräge Streben. p 0 hält noch, 1 platzt auf (mit Schenkelknochen geflickt), 2 ist untergegangen
+function verbau(p){var q=new P(160,128),i,H0=RM.holz;[[12,34],[8,58],[14,82]].forEach(function(a,k){if(p&&k===1){q.stoff(8,a[1]+2,56,20,H0,'holz',4);q.viel([[64,a[1]+2],[74,a[1]+6],[66,a[1]+10],[78,a[1]+16],[64,a[1]+22]],H0,function(){return .5});q.stoff(98,a[1]-6,50,20,H0,'holz',9);q.viel([[98,a[1]-6],[88,a[1]],[96,a[1]+4],[86,a[1]+12],[98,a[1]+14]],H0,function(){return .4});
+   for(i=0;i<16;i++){var x=70+hs(i*3)*26,y=a[1]-4+hs(i*7)*56;q.r(x,y,6,2,'#f8da76');q.r(x,y+2,6,2,'#c88e29');q.r(x,y+4,6,2,'#3b200b')}}else q.stoff(a[0],a[1],136-(k%2)*6,20,H0,'holz',k*5+3);[22,130].forEach(function(x){q.r(x,a[1]+8,4,4,'#939aa1')})});
+ [[26,0],[120,1]].forEach(function(a){q.stoff(a[0],18,14,96,H0,'holz',a[1]+6);q.viel([[a[0],18],[a[0]+7,8],[a[0]+14,18]],H0,function(){return .9});q.r(a[0]-2,26,18,4,'#6e757d');q.r(a[0]-2,26,18,2,'#bcc2c7')});
+ [[34,8],[126,146]].forEach(function(a,k){if(p&&k){q.li(a[0],50,a[1],118,'#8f8264',8);q.li(a[0],48,a[1],116,'#e8dfc2',4);q.kugel(a[0],48,8,7,RM.knochen);q.kugel(a[1],118,8,7,RM.knochen);q.r(130,78,14,6,'#701621')}else{q.li(a[0],46,a[1],120,'#38210f',10);q.li(a[0]-2,44,a[1]-2,118,'#86592f',6);q.li(a[0]-2,42,a[1]-2,116,'#bf9054',2)}});
+ if(!p){q.r(60,60,40,18,O);q.r(62,62,36,14,'#e0d3ac');q.li(68,70,72,74,'#4ea56a',2);q.li(72,74,82,64,'#4ea56a',2);q.r(86,68,8,2,'#96222d')}
+ return{c:q.rand().bild(),ax:80,ay:122}}
+var STUETZEN={7:[[236,1262,0,0],[546,1262,0,0]],8:[[236,1388,1,0],[474,1392,0,0]],9:[[196,1310,1,46]],10:[]};
+function* schaden(s){var E={boden:[],stuetzen:[]},i,j;for(i=0;i<(RISSE[s]||[]).length;i++){var R=RISSE[s][i],q=new P(R[0],R[1]);for(j=0;j<R[4].length;j++){var a=R[4][j];riss(q,a[0],a[1],a[2],a[3],a[4],a[5],a[2])}yield;E.boden.push({c:q.klein(),x:R[2],y:R[3],w:R[0],h:R[1]});yield}
+ for(i=0;i<(STUETZEN[s]||[]).length;i++){var e=STUETZEN[s][i],v=verbau(e[2]);v.x=e[0];v.v=e[1];v.tief=e[3];E.stuetzen.push(v);yield}return E}
+root.AT3LICHT={raum:raum,schaden:schaden,FACKELN:FACKELN,TAKT:TAKT,fackel:fackel,schein:schein,funke:funke,muenze:muenze};
 })(self);

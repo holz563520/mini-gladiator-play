@@ -184,6 +184,7 @@
  "album.weg": ["{n}: deceased. Unticked. Bring a fresh one.", "Tick removed: {n}. The list grows longer, the queue at the crypt too.", "{n} is off the list, and off everything else."],
  "album.g": ["", ", male", ", female", ", rooster"],
  "teil.waren": "Into the warehouse",
+ "lager.zeile": "Cellar: {e} in, {a} out. Worth {w} gold.",
  "teil.stand": "Market stall",
  "teil.schmied": "Grom’s bill",
  "schmied": [
