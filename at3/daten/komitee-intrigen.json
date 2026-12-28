@@ -11,5 +11,6 @@
   "tage": {"E25": 1, "E26": 2, "E27": 1, "E28": 2, "E30": 1, "E31": 1, "E32": 1, "E33": 4, "E34": 1, "ueberfall": 1},
   "preis": {"E30": 60, "E31": 40, "E32": 30, "E34": 50},
   "flagge": {"freund": 50, "trauen": -30, "hass": -80, "ruf": -20, "dank": 80, "dankTage": 60, "haltung": 25, "gross": 75, "stadt": {"handel": -20, "stimmung": -10, "tage": 20}}
- }
+ },
+ "maenner": {"hinweis": "PM6 (glied-maenner.js), Vorschläge (Regel 11). daheim = so viele Gesunde bleiben immer daheim; fit = ab so viel Leben geht einer mit; voraus = so viele Tage darf ihn kein Termin brauchen; geduld = so viele Tage wird das Losschicken neu versucht; versuche = so oft geht ein Trupp nachts los, wenn er nie an der Tür war; spaeher = Betriebe je Späher; raub: Mann bei unbekannten Wachen, sonst zwei je Wache zwischen wenig und mann (wie raubwahl.js); strasse: Mann im Graben, Tage bis zum Aufgeben, Tage am neuen Ort; verkauf = so viele Tage wartet der Verkauf auf Ware", "daheim": 3, "fit": 70, "voraus": 3, "geduld": 3, "versuche": 2, "spaeher": 3, "raub": {"wenig": 4, "unbekannt": 6, "mann": 10}, "strasse": {"mann": 6, "tage": 10, "umzug": 3}, "verkauf": 10}
 }
