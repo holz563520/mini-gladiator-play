@@ -68,6 +68,8 @@ var smiLetzt='';function smiSenden(){var S=self.AT3SCHMIED,m=z.smi&&S?S.meld(z):
 // WK1: Waffenstand (waffenstand.js), kurze Meldung nur bei einer Änderung; Ware, Kunden und Protokoll auf Nachfrage (waffenstandDaten)
 var stdLetzt='';function stdSenden(){var S=self.AT3STAND,m=z.wv&&S?S.meld(z):null,k=m?m.z+':'+m.n:'';if(k===stdLetzt)return;stdLetzt=k;self.postMessage({art:'waffenstand',meld:m})}
 // MV2: Fuhren (fuhren.js), Meldung nur bei einer Änderung
+// LH1: Lager (lagerhaus.js), Meldung {n, sorten, wert} nur bei einer Änderung; nichts, solange das Lager nie gebraucht wurde
+var lagG='',lagLetzt='';function lagSenden(){var S=self.AT3LAGER;if(!S||!S.gen||S.lhAus())return;var g=S.gen()+(z.lag?'a':'b');if(g===lagG)return;lagG=g;var m=S.meld(z),k=m.n+':'+m.sorten+':'+m.wert;if(k===lagLetzt)return;lagLetzt=k;self.postMessage({art:'lager',meld:m})}
 var fuLetzt='';function fuSenden(){var S=self.AT3FUHREN,m=z.fu&&S?S.meld(z):null,k=m?String(m.z):'';if(k===fuLetzt)return;fuLetzt=k;self.postMessage({art:'fuhren',meld:m})}
 // MV13a: Köpfe (koepfe.js), Meldung nur bei einer Änderung
 var kpfLetzt='';function kpfSenden(){var S=self.AT3KOEPFE,m=z.kpf&&S?S.meld(z):null,k=m&&(m.v||m.n)?m.v+':'+m.n:'';if(k===kpfLetzt)return;kpfLetzt=k;self.postMessage({art:'koepfe',meld:m})}
@@ -91,6 +93,8 @@ var huLetzt='';function huSenden(){var S=self.AT3HAHNHOF,k=S&&z.gla?S.kennung(z)
 var btLetzt='';function btSenden(){var S=self.AT3TIERTRAINING,k=S&&z.gla?S.kennung(z):'';if(k===btLetzt)return;btLetzt=k;self.postMessage({art:'tiertraining',meld:k?S.daten(z):null,tick:z.tick})}
 // TK8: Tierstall (tierstall.js), Meldung nach jedem Befehl, jeder Buchung und am neuen Tag; ohne Plan nie
 var tksLetzt='';function tksSenden(){var S=self.AT3TIERSTALL,k=S&&z.gla?S.kennung(z):'';if(k===tksLetzt)return;tksLetzt=k;self.postMessage({art:'tierstall',meld:k?S.daten(z):null,tick:z.tick})}
+// TK10: Tierturnier (tierturnier.js), Meldung nach jedem Befehl, jedem Kampf und jedem Wechsel im Ablauf; ohne Anmeldung nie
+var tktLetzt='';function tktSenden(){var S=self.AT3TIERTURNIER,k=S&&z.gla?S.kennung(z):'';if(k===tktLetzt)return;tktLetzt=k;self.postMessage({art:'tierturnier',meld:k?S.stand(z):null,tick:z.tick})}
 // CE1: Tieralbum (tieralbum.js), Meldung nur bei einem neuen Haken
 function ceSenden(){var S=self.AT3TIERALBUM,m=S&&z.gla&&z.gla.ceM?S.meldung(z):null;if(m)self.postMessage({art:'tieralbum',meld:m})}
 // NA2: Einsatz der Nachtarbeit (nachtzug.js), Meldung nur, wenn sich sein Stand ändert
@@ -110,7 +114,7 @@ var koLetzt='';function koSenden(){var S=self.AT3KOMITEE,k=S?S.schluessel(z):'';
 // TS2: Talentscout (talentscout.js), Meldung nur bei einer Änderung der Gruppen oder der Kette
 var tsLetzt='';function tsSenden(){var S=self.AT3SCOUT,k=S&&z.ts?S.schluessel(z):'';if(k===tsLetzt)return;tsLetzt=k;self.postMessage({art:'scout',meld:k?S.meld(z):null})}
 var fiLetzt='';function fiSenden(){var S=self.AT3KASSENBUCH,k=S&&!S.AUS?S.kennung(z):'';if(k===fiLetzt)return;fiLetzt=k;if(k)self.postMessage({art:'kassenbuch',meld:S.meld(z)})}      // FI1: höchstens einmal je Spielstunde und bei jedem Befehl
-var glaLetzt='';function glaSenden(){fiSenden();koSenden();tsSenden();buSenden();kerSenden();bqSenden();ziSenden();suSenden();wlSenden();naSenden();rzSenden();huSenden();btSenden();tksSenden();ceSenden();smiSenden();stdSenden();fuSenden();kpfSenden();malSenden();diebSenden();trSenden();bsSenden();hfSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
+var glaLetzt='';function glaSenden(){fiSenden();koSenden();tsSenden();buSenden();kerSenden();bqSenden();ziSenden();suSenden();wlSenden();naSenden();rzSenden();huSenden();btSenden();tksSenden();tktSenden();ceSenden();smiSenden();stdSenden();fuSenden();lagSenden();kpfSenden();malSenden();diebSenden();trSenden();bsSenden();hfSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
  var gm=self.AT3GLAD.meld(z);self.postMessage({art:'gladiatoren',meld:self.AT3KH?self.AT3KH.meld(z,gm):gm})}      // KH0: Betten dazu
 function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
  if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}
@@ -217,7 +221,8 @@ function fuBereit(){return !z.fu||!self.AT3FUHREN||self.AT3FUHREN.vorab(z,owWach
 function kpfBereit(){return !z.kpf||!self.AT3KOEPFE||self.AT3KOEPFE.vorab(z,owWach)}      // MV13a: ebenso für die Köpfe
 function malBereit(){return !z.ml||!self.AT3MALER||self.AT3MALER.vorab(z,owWach)}      // ML1: ebenso für die Maler
 function btBereit(){return !z.gla||!z.gla.bt||!self.AT3TIERTRAINING||self.AT3TIERTRAINING.vorab(z,owWach)}      // BT2: ebenso, wenn ein Übungskampf zu Ende ist und sein Ergebnis noch gerechnet wird
-function einTick(){anw();version();if(!bereit()||!btBereit()||!mrBereit()||!fuBereit()||!kpfBereit()||!malBereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
+function tktBereit(){return !z.tkt||!z.tkt.w||!self.AT3TIERTURNIER||self.AT3TIERTURNIER.vorab(z,owWach)}      // TK10: ebenso, solange ein Turnierkampf gerechnet wird
+function einTick(){anw();version();if(!bereit()||!btBereit()||!tktBereit()||!mrBereit()||!fuBereit()||!kpfBereit()||!malBereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
  var t=performance.now(),neu=K.schritt(z,V.nimm);version();for(var i=0;i<neu.length;i++){V.auf(neu[i]);if(!OW_AUS&&neu[i].art in OW_ARTEN)ow().vormerken(z,neu[i])}   // N7a4a2: Fenster gleich bestellen
  if(!OW_AUS&&z.war&&z.wg&&z.wg.ans)ow().vorab(z);
  trbSchritt();berichtSchritt();
@@ -343,6 +348,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='leute'){try{if(d.dwi)bauLaden();if(!self.AT3LEUTE)importScripts('stadtleute.js'+self.location.search);if(d.frage==='ledger'&&!self.AT3LEDGER)importScripts('crowdledger.js'+self.location.search);(d.frage==='ledger'?self.AT3LEDGER:self.AT3LEUTE).anfrage(z,d).then(function(r){self.postMessage(r)})}catch(x){self.postMessage({art:'leute',id:d.id,fehler:String(x&&x.message||x)})}}      // N14b1: frage 'ledger' → crowdledger.js. N9a: Leute eines Orts aus dem Seed (stadtleute.js)
  else if(d.art==='wildAn'){if(WILD_AUS)return;wildAn=!!d.an;if(wildAn){wildLaden();wildSenden(true)}}      // T1b: Wildtiere für die Karte an/aus
  else if(d.art==='tierProfil'){var tp=null;if(!WILD_AUS&&z){wildLaden();tp=self.AT3WILD.profil(z,+d.tier,self.AT3WG)}self.postMessage({art:'tierProfil',id:d.id,profil:tp})}      // T1b: Tierprofil auf Nachfrage
+ else if(d.art==='lagerhalleDaten'){var lhd=null;try{if(!self.AT3LAGERHALLE)importScripts('lagerhalle.js'+self.location.search);lhd=z?self.AT3LAGERHALLE.frage(z,d.o):null}catch(x){lhd=null}self.postMessage({art:'lagerhalleDaten',id:d.id,daten:lhd})}      // LH1: Auskunft der Lagerhalle, liest nur
  else if(d.art==='lagerDaten'){var lgd=null;try{if(!self.AT3LAGER)importScripts('lagerhaus.js'+self.location.search);lgd=z?self.AT3LAGER.daten(z):null}catch(x){lgd=null}self.postMessage({art:'lagerDaten',id:d.id,daten:lgd})}      // LB3: Lagerhaus und Marktstand (lagerhaus.js), nur auf Nachfrage
  else if(d.art==='marktBesucher')self.postMessage({art:'marktBesucher',id:d.id,tick:z?z.tick:0,besucher:z&&z.mr&&self.AT3MARKTREISE?self.AT3MARKTREISE.marktBesucher(z):[]});      // MV1
  else if(d.art==='schaulustige')self.postMessage({art:'schaulustige',id:d.id,tick:z?z.tick:0,besucher:z&&z.mr&&self.AT3MARKTREISE?self.AT3MARKTREISE.schaulustige(z):[]});      // TD9
@@ -351,6 +357,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='fuhrZiele'){var zeigZ=function(L){var F3=self.AT3FUHREN;self.postMessage({art:'fuhrZiele',id:d.id,ziele:L&&F3?F3.ziele(z):[],grenzen:F3?F3.grenzen():null})};try{if(!self.AT3FUHREN)importScripts('fuhren.js'+self.location.search);self.AT3FUHREN.laden().then(function(){zeigZ(!!(z&&z.gla&&z.gla.platz))},function(){zeigZ(false)})}catch(x){zeigZ(false)}}      // MV2: wohin ein Karren fahren kann
  else if(d.art==='koepfeFrage'){var KP=self.AT3KOEPFE,zeigK=function(){self.postMessage({art:'koepfeAntwort',id:d.id,tick:z?z.tick:0,koepfe:KP&&z&&d.kopf==null?KP.koepfe(z):[],kopf:KP&&z&&d.kopf!=null?KP.kopf(z,d.kopf):null})};if(KP&&z&&z.kpf&&!KP.AUS)KP.laden().then(zeigK,zeigK);else zeigK()}      // MV13a: alle Köpfe oder die Karte eines Kriegers
  else if(d.art==='waffenstandDaten')self.postMessage({art:'waffenstandDaten',id:d.id,daten:z&&z.wv&&self.AT3STAND?self.AT3STAND.daten(z,d.o||{}):null});      // WK1: Ware, Kunden, Protokoll
+ else if(d.art==='tierturnierDaten'){if(!self.AT3TIERTURNIER)try{importScripts('tierturnier.js'+self.location.search)}catch(e){}self.postMessage({art:'tierturnierDaten',id:d.id,daten:z&&z.gla&&self.AT3TIERTURNIER?self.AT3TIERTURNIER.stand(z):null})}      // TK10: nächster Termin, laufendes Turnier, offener Kampf
  else if(d.art==='tierstallDaten'){if(!self.AT3TIERSTALL)try{importScripts('tierstall.js'+self.location.search)}catch(e){}self.postMessage({art:'tierstallDaten',id:d.id,daten:z&&z.gla&&self.AT3TIERSTALL?self.AT3TIERSTALL.daten(z,d.tier):null})}      // TK8: alle Tiere und Pläne, mit tier Plan, Buch und Sperre eines Tiers
  else if(d.art==='turnierDaten')self.postMessage({art:'turnierDaten',id:d.id,daten:z&&z.tr&&self.AT3ARENATURNIER?self.AT3ARENATURNIER.daten(z):null});      // TR1: offener Turnierkampf mit allen Kämpferdaten
  else if(d.art==='scoutDaten')self.postMessage({art:'scoutDaten',id:d.id,daten:z&&z.gla&&self.AT3SCOUT?(d.pid?self.AT3SCOUT.mann(z,d.pid):self.AT3SCOUT.blick(z)):null});      // TS2: Kaderblick, mit pid die Seite eines Manns

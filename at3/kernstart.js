@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='e531cd74', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='ecd7b2fa', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -37,6 +37,7 @@ function starten(opt){opt=opt||{};
   tiertraining:function(){return H.glaDaten({tiertraining:1})},      // BT2: Tiere mit Freigabe, Gesundheit und Gelerntem, Paare des Tages, letzter Trainingstag (null = abgeschaltet)
   suche:function(o){return H.glaDaten(Object.assign({suche:1},o||{}))},      // TF3a: Suchtrupp mit Fund, Tieren und Kämpfern ({stueck:1} = dazu das Kartenstück des Fundorts)
   suchGebiete:function(klasse,von,bis){return H.glaDaten({gebiete:{klasse:klasse,von:von,bis:bis}})},      // TF3a: bis sechs Vorschläge, der beste zuerst
+  lagerhalle:function(o){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'lagerhalleDaten',id:id,o:o||{}})})},      // LH1: Frage an die Lagerhalle {was:'uebersicht'|'liste'|'ware'|'tage'|'preise', …}; null mit ?lh=0
   lagerDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'lagerDaten',id:id})})},      // LB3
   marktBesucher:function(){return new Promise(function(ok){if(!welt)return ok([]);var id=++frage;wartend[id]=function(d){ok(d.besucher)};welt.postMessage({art:'marktBesucher',id:id})})},      // MV1
   schaulustige:function(){return new Promise(function(ok){if(!welt)return ok([]);var id=++frage;wartend[id]=function(d){ok(d.besucher)};welt.postMessage({art:'schaulustige',id:id})})},      // TD9: Form wie marktBesucher, dazu sw:1
@@ -46,6 +47,7 @@ function starten(opt){opt=opt||{};
   koepfe:function(){return new Promise(function(ok){if(!welt)return ok([]);var id=++frage;wartend[id]=function(d){ok(d.koepfe)};welt.postMessage({art:'koepfeFrage',id:id})})},      // MV13a: Köpfe aus der Arena, die wertvollsten zuerst
   kopf:function(nr){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.kopf)};welt.postMessage({art:'koepfeFrage',id:id,kopf:nr|0})})},      // MV13a: Karte des Kriegers
   waffenstandDaten:function(o){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'waffenstandDaten',id:id,o:o||{}})})},      // WK1
+  tierturnier:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'tierturnierDaten',id:id})})},      // TK10: Tierturnier: nächster Termin, laufendes Turnier mit Ringen, offener Kampf, letztes Ergebnis (null = abgeschaltet)
   tierstall:function(tier){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'tierstallDaten',id:id,tier:tier||''})})},      // TK8: Tierturniere: alle Tiere, Pläne und letzte Quittung, mit Kennung Plan, Buch und Sperre eines Tiers (null = abgeschaltet)
   turnierDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'turnierDaten',id:id})})},      // TR1: offener Turnierkampf (arenaturnier.js daten), null = keiner
   scoutDaten:function(pid){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'scoutDaten',id:id,pid:pid|0})})},      // TS2: Kaderblick des Talentscouts (talentscout.js blick), mit pid die Seite eines Manns (mann); null = abgeschaltet
@@ -125,6 +127,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='bogenturnier'){Z.bogenturnier=d.meld;try{window.dispatchEvent(new CustomEvent('at3:bogenturnier',{detail:d.meld}))}catch(x){}}   // BS5: Bogenturniere, nur bei Änderung
    else if(d.art==='maler'){Z.maler=d.meld;try{window.dispatchEvent(new CustomEvent('at3:maler',{detail:d.meld}))}catch(x){}}   // ML1: Maler am Markt, nur bei Änderung (zustand.maler)
    else if(d.art==='diebe'){Z.diebe=d.meld;try{window.dispatchEvent(new CustomEvent('at3:diebe',{detail:d.meld}))}catch(x){}}   // TD1: Taschendiebe, nur bei Änderung (zustand.diebe)
+   else if(d.art==='lager'){Z.lager=d.meld;try{window.dispatchEvent(new CustomEvent('at3:lager',{detail:d.meld}))}catch(x){}}   // LH1: Lager {n, sorten, wert}, nur bei Änderung
    else if(d.art==='fuhren'){Z.fuhren=d.meld;fuhrBedienen(d.meld);try{window.dispatchEvent(new CustomEvent('at3:fuhren',{detail:d.meld}))}catch(x){}}   // MV2: Karren, nur bei Änderung
    else if(d.art==='wegelager'){Z.wegelager=d.meld;try{window.dispatchEvent(new CustomEvent('at3:wegelager',{detail:d.meld}))}catch(x){}}   // WL3: Bande, nur bei Änderung
    else if(d.art==='raubzug'){Z.raubzug=d.meld;raubBedienen(d.meld);try{window.dispatchEvent(new CustomEvent('at3:raubzug',{detail:d.meld}))}catch(x){}}   // RZ1: Raubzug, nur bei Änderung
@@ -137,6 +140,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='kassenbuch'){Z.kassenbuch=d.meld;try{window.dispatchEvent(new CustomEvent('at3:kassenbuch',{detail:d.meld}))}catch(x){}}   // FI1: Kassenbuch, höchstens einmal je Spielstunde und bei jedem Befehl (zustand.kassenbuch)
    else if(d.art==='haehne'){Z.haehne=d.meld;try{window.dispatchEvent(new CustomEvent('at3:haehne',{detail:d.meld}))}catch(x){}}   // HU2: Hahnenhof, nur bei Änderung
    else if(d.art==='tiertraining'){Z.tiertraining=d.meld;try{window.dispatchEvent(new CustomEvent('at3:tiertraining',{detail:d.meld}))}catch(x){}}   // BT2: Tiertraining, nur bei Änderung (zustand.tiertraining)
+   else if(d.art==='tierturnier'){Z.tierturnier=d.meld;try{window.dispatchEvent(new CustomEvent('at3:tierturnier',{detail:d.meld}))}catch(x){}}   // TK10: Tierturnier, nur bei Änderung (zustand.tierturnier)
    else if(d.art==='tierstall'){Z.tierstall=d.meld;try{window.dispatchEvent(new CustomEvent('at3:tierstall',{detail:d.meld}))}catch(x){}}   // TK8: Tierstall, nur bei Änderung (zustand.tierstall)
    else if(d.art==='tieralbum'){try{window.dispatchEvent(new CustomEvent('at3:tieralbum',{detail:d.meld}))}catch(x){}}   // CE1: neuer Haken im Tieralbum
    else if(d.art==='suche'){Z.suche=d.meld;suchMeldung(d.meld)}   // TF3a: Suchtrupp, nur bei Änderung (zustand.suche)
@@ -153,7 +157,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='rw'){if(opt.beiRw)try{opt.beiRw(d)}catch(x){}if(d.bild&&welt)welt.postMessage({art:'rwBild',buf:d.bild},[d.bild.buffer])}
    else if(d.art==='ws'||d.art==='wsErde'||d.art==='wsStueck'){if(opt.beiWs)try{opt.beiWs(d)}catch(x){}}
    else if(d.art==='standFehler'){ausfall('save not readable: '+d.grund)}
-   else if(d.art==='abdruck'||d.art==='scoutDaten'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='lagerDaten'||d.art==='berichtDaten'||d.art==='schmiedDaten'||d.art==='malerDaten'||d.art==='kassenbuchDaten'||d.art==='schatzDaten'||d.art==='komiteeDaten'||d.art==='termineDaten'||d.art==='diebeDaten'||d.art==='tierstallDaten'||d.art==='turnierDaten'||d.art==='bogenDaten'||d.art==='waffenstandDaten'||d.art==='koepfeAntwort'||d.art==='marktBesucher'||d.art==='schaulustige'||d.art==='fuhrenAntwort'||d.art==='ochsenAntwort'||d.art==='fuhrZiele'||d.art==='reiseInfo'||d.art==='strasseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'||d.art==='pfadsinn'||d.art==='lastpark'||d.art==='komplett'||d.art==='masterpark'||d.art==='einzel'||d.art==='anschluss'||d.art==='versetzPruefen'||d.art==='einflussRand'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
+   else if(d.art==='abdruck'||d.art==='scoutDaten'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='lagerDaten'||d.art==='lagerhalleDaten'||d.art==='berichtDaten'||d.art==='schmiedDaten'||d.art==='malerDaten'||d.art==='kassenbuchDaten'||d.art==='schatzDaten'||d.art==='komiteeDaten'||d.art==='termineDaten'||d.art==='diebeDaten'||d.art==='tierstallDaten'||d.art==='tierturnierDaten'||d.art==='turnierDaten'||d.art==='bogenDaten'||d.art==='waffenstandDaten'||d.art==='koepfeAntwort'||d.art==='marktBesucher'||d.art==='schaulustige'||d.art==='fuhrenAntwort'||d.art==='ochsenAntwort'||d.art==='fuhrZiele'||d.art==='reiseInfo'||d.art==='strasseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'||d.art==='pfadsinn'||d.art==='lastpark'||d.art==='komplett'||d.art==='masterpark'||d.art==='einzel'||d.art==='anschluss'||d.art==='versetzPruefen'||d.art==='einflussRand'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
   welt.postMessage({art:'start',seed:(opt.seed==null?1:opt.seed)>>>0,stand:opt.stand||null,ports:ports,ortsPort:!!opt.ortsPort},ports);   // N7a4a2: ortsPort = Kanal zum Ortskern kommt von der Karte
   document.addEventListener('visibilitychange',sicht);sicht();
  }catch(e){setTimeout(function(){ausfall('no background cores')},0)}

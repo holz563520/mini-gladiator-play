@@ -89,7 +89,7 @@ function material(s){var M=Math.round(grundpreis(s)*MATERIAL/100),A=(s.kind==='a
  A.forEach(function(a,i){var n=Math.min(Math.max(i?0:1,Math.floor(M*a[1]/S/WARE[a[0]])),Math.floor(rest/WARE[a[0]]));rest-=n*WARE[a[0]];if(a[0]==='charcoal')T.push(k=[a[0],n]);else if(n)T.push([a[0],n])});
  var c=Math.floor(rest/WARE.charcoal);if(c){if(!k)T.push(k=['charcoal',0]);k[1]+=c}return{summe:M,teile:T.filter(function(t){return t[1]>0})}}
 // Mit dem Lagerhaus verrechnet: mat = [[Ware, Menge, davon aus dem Lagerhaus]], gold = was er dafür noch ausgeben muss
-function rechnung(z,s){var m=material(s),L=z.lag&&LAGER(),g=m.summe;return{mat:m.teile.map(function(t){var x=L&&z.lag.w[t[0]],n=x?Math.min(t[1],x[0]):0;g-=n*WARE[t[0]];return[t[0],t[1],n]}),gold:g}}
+function rechnung(z,s){var m=material(s),L=z.lag&&LAGER(),g=m.summe;return{mat:m.teile.map(function(t){var x=L&&z.lag.w[t[0]],n=x?Math.min(t[1],L.frei?L.frei(z,t[0]):x[0]):0;g-=n*WARE[t[0]];return[t[0],t[1],n]}),gold:g}}
 function neun(){return{feuer:1,fein:-1,kalt:3,frisch:[],helfer:[],lehre:null}}      // feuer 1 = an · fein = Tag der letzten Verfeinerung · kalt: heute nichts, weil 1 Feuer aus, 2 kein Gold, 3 erster Tag
 function grenze(z,n){return Math.max(0,Math.floor(((z.bau?z.bau.gold:BAU().START_GOLD)-RUECKLAGE)*(ANTEIL+JE_HELFER*(n|0))/100))}      // n = Helfer
 function maenner(z){var L=[];for(var p in z.gla.per){var g=z.gla.per[p]&&z.gla.per[p].g;if(g&&!g.dead)L.push(g)}return L}

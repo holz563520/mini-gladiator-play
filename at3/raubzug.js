@@ -126,7 +126,7 @@ function vorraum(W,nr){return W.voll||(W.voll={nr:nr,w:[],stk:[],gold:0})}
 // Alles, was heimkommt, genau einmal: Gold in die Kasse, Waffen in die Kammer, Ware ins Lager. Was dort nicht hineinpasst, bleibt im Vorraum (auf dem Karren)
 function liefern(z){var W=rz(z),v=W.voll,L=LAG(),n=v.w.length;if(v.gold){if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){z.bau.gold+=v.gold;z.bau.zaehler=(z.bau.zaehler|0)+1;v.gold=0}}
  if(v.stk.length&&BEU()&&WAF()){var A=z.gla.ang||(z.gla.ang=AZ().neu());A.beute=(A.beute||[]).concat(BEU().einraeumen(z,v.stk,v.ort||'')).slice(-3);v.stk=[];z.gla.zaehler++}      // Bericht und Verzeichnis der Berüchtigten wie beim Angriff
- if(L)v.w=v.w.filter(function(e){var x=L.zugang(z,e[0],e[3],e[1],e[2],'ein');if(x){var b=z.lag.b||(z.lag.b={});b[e[0]]=Math.min(z.lag.w[e[0]][0],(b[e[0]]|0)+x)}return !x});
+ if(L)v.w=v.w.filter(function(e){var x=L.zugang(z,e[0],e[3],e[1],e[2],'ein',{art:'r',ort:v.ort||''});if(x){var b=z.lag.b||(z.lag.b={});b[e[0]]=Math.min(z.lag.w[e[0]][0],(b[e[0]]|0)+x)}return !x});
  if(!v.w.length&&!v.stk.length&&!v.gold)W.voll=null;if(!W.voll||v.w.length!==n){karrenNeu(z);anders(z)}}
 function ende(z,b){if((b.boss||b.stue.length)&&KER())KER().heim(z,b,b.stue);      // BG2
  var W=rz(z),v=vorraum(W,b.karren[0].nr);if(b.ids.length)freigeben(z,b.ids);ochsenHeim(z,b);v.ort=b.ziel.name;v.w=v.w.concat(b.w);v.stk=v.stk.concat(b.stue);v.gold+=b.gold;

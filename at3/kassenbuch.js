@@ -30,7 +30,7 @@ var QUELLEN=[
  {id:'tote',name:'Hall of the Dead',dateien:['totenfans'],staendig:1,station:7,sektor:'reste'},
  {id:'hehler',name:'The Fence',dateien:['lagerhaus'],staendig:0,station:1,sektor:'raubgut'},
  {id:'karren',name:'Carts',dateien:['fuhren','marktgerede','marktreise'],staendig:0,station:1,sektor:'vieh'},
- {id:'tiere',name:'Beasts',dateien:['wildfang','suchtrupp','hahnhof','hundfang','jagd','hatzzug','fpjagd','tierhandel','ochsenstall','tiertraining','zugtier','tiere'],staendig:0,station:8,sektor:'vieh'},
+ {id:'tiere',name:'Beasts',dateien:['wildfang','suchtrupp','hahnhof','hundfang','jagd','hatzzug','fpjagd','tierhandel','ochsenstall','tiertraining','zugtier','tiere','tierturnier'],staendig:0,station:8,sektor:'vieh'},
  {id:'boss',name:'The Creditors',dateien:['bossquest','trophaeen','kerker'],staendig:0,station:null,sektor:'plaene'},
  {id:'ziele',name:'Small goals',dateien:['ziele'],staendig:0,station:null,sektor:'plaene'},
  {id:'grom',name:'Grom, material',dateien:['schmied','waffen','ausruestung','waffenkammer'],staendig:0,station:null,sektor:'eisen'},

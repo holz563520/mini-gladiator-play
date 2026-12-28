@@ -74,7 +74,7 @@ function pruefeZieher(z,f){var L=f.ids.filter(function(id){if(f.za)return !OST()
 function last(w,s){var n=0;w.forEach(function(e){n+=e[1]});return n+s.length*(D?D.waffe:1)}
 function standStueck(z,id){var L=z.wv?z.wv.teile:[];for(var i=0;i<L.length;i++)if(L[i].s.id===id)return i;return -1}
 // Alles vom Karren nach Hause. true = leer. Lagerhaus voll (zu viele Sorten) oder Stand voll: der Rest bleibt auf dem Karren
-function abladen(z,f){var L=LAG(),S=STD(),bt=f.art==='beute';f.w=f.w.filter(function(e){var x=L?L.zugang(z,e[0],e[3],e[1],e[2],f.art==='holen'?'her':bt?'ein':'zur'):0;e[1]-=x;
+function abladen(z,f){var L=LAG(),S=STD(),bt=f.art==='beute';f.w=f.w.filter(function(e){var x=L?L.zugang(z,e[0],e[3],e[1],e[2],f.art==='holen'?'her':bt?'ein':'zur',f.art==='holen'?{art:'k',ort:f.ort}:bt?{art:'r',ort:f.ort}:null):0;e[1]-=x;
   if(bt&&x&&z.lag){var b=z.lag.b||(z.lag.b={});b[e[0]]=Math.min(z.lag.w[e[0]][0],(b[e[0]]|0)+x)}return e[1]>0});      // MV9: Beute bleibt Beute (Fenced Goods)
  if(f.s.length&&S){if(!z.wv)z.wv=S.neu();var n=f.s.length;f.s=f.s.filter(function(p){if(z.wv.teile.length>=S.MAX)return true;z.wv.teile.push(p);return false});if(f.s.length<n)z.wv.z++}
  return !f.w.length&&!f.s.length}
@@ -126,7 +126,7 @@ function los(z,w){if(AUS)return 'off';if(!D)return 'not_ready';var bt=w.art==='b
  if(hol&&(S.length||W.some(function(e){return D.nie.indexOf(e.id)>=0})))return 'not_for_sale';
  var n=S.length*D.waffe;W.forEach(function(e){n+=e.m});var cap=ox?T.last:ids.length*D.jeKopf;if(n>cap)return 'heavy';
  if(bt&&!BZ().rest(z.fu.bz,w.bz,z.tick).length)return 'nothing_left';      // MV9: eigene Karren haben schon alles geholt
- if(!hol&&!bt&&(W.some(function(e){return !L||!L.w[e.id]||L.w[e.id][0]<e.m})||S.some(function(e){return standStueck(z,e.stueck)<0})))return 'missing';
+ if(!hol&&!bt&&(W.some(function(e){return !L||!L.w[e.id]||LAG().frei(z,e.id)<e.m})||S.some(function(e){return standStueck(z,e.stueck)<0})))return 'missing';
  var k=heimKnoten(z);if(k<0)return 'no_town';if(w.ort>=RS().netz().nO)return 'no_place';if(MR().haelt(z,k,w.ort,tagVon(z)))return 'blocked';
  var d=strecke(z,k,w.ort);if(!d)return 'no_road';var m=meile(z,k),zf={za:ox?1:0,tf:ox?T.tf:1000},wg=zt(zf,d.t+m);if(wg>D.weit)return 'too_far';var O=MR().ortVon(z,w.ort);if(!O)return 'no_place';
  // ab hier geht alles

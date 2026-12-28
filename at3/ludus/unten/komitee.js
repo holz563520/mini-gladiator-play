@@ -3,9 +3,9 @@
 // Schnittstelle (fest, siehe Fahrplan „Teil 2: Hauptkern“):
 // · tuer('schatz'|'kult'|'reserve', {name, bereit(), oeffne()}): hängt eine eigene Karte an die Tür. Antippen: bereit() → oeffne(), sonst der Spruch. Noch einmal rufen = Aussehen neu bestimmen, null = abmelden.
 // · figur(kennung) → Promise {name, bild, daten} (ganzer Bildbogen aus komitee/<kennung>.png/.json; im Saal nur bis daten.grund ausschneiden, siehe KO4), einmal geladen, beim Verlassen der Karte losgelassen.
-// · vortrag(id), wand(zielId) → true, wenn etwas aufging. Stelle TISCH (KO6), wand leer bis KO7 (Stelle WAND). teile() lädt Schautafel, Bühne, Wand und Zwischenrufe erst, wenn sie gebraucht werden: nur diese Datei steht in spiel.js.
+// · vortrag(id), wand(zielId) → true, wenn etwas aufging. Stelle TISCH (KO6), wand öffnet The Big Board, mit zielId gleich den Zettel (Stelle WAND). teile() lädt Schautafel, Bühne, Wand und Zwischenrufe erst, wenn sie gebraucht werden: nur diese Datei steht in spiel.js.
 // · punkte: Sitze, Haken, Türen, Nägel und Wegnetz in Weltpunkten. antwort(name, text) = Antwort unten in der Karte.
-// DREI FREIE STELLEN, jede mit eigener Überschrift: TISCH (KO6), WAND (KO7), LEBEN (KO8). Jeder Schritt ändert nur seine Stelle.
+// DREI STELLEN, jede mit eigener Überschrift: TISCH (KO6), WAND (KO7), LEBEN (KO8). Jeder Schritt ändert nur seine Stelle.
 // Reihenfolge des Zeichnens: Wandsachen und Podest 'hinten' < Stühle fy 292 < Sitzende fy 293 bis 351 < Tisch 352 < Glocke 352.5 < dein Stuhl 392 < Kronleuchter 'oben'.
 // Alles vorgezeichnet, je Bild nur drawImage. Nichts im Spielstand, kein Spielzufall. Texte sprache/komitee-en.json. Notausschalter ?ko3=0 und ?ko=0: kein Abgang am Ludus (ludus/orte.js), keine Karte.
 (function(root){
@@ -265,7 +265,7 @@ function reserveAn(){var t=TX.bild;
 // ╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
 // KO6: Wartet ein Thema, steht sein Redner auf dem Podest und unten liegt der Streifen „Take your seat“; läuft nur ein Ziel, führt der Streifen zur Wand. Antippen von Tisch, Platz oder Glocke tut dasselbe.
 // Der Vortrag kommt fertig aus dem Weltkern (kern.komiteeDaten), die Wahl geht als koWaehle zurück, danach hängt der Zettel an der Wand. Solange etwas offen ist, steht die Weltuhr und die Karte zeichnet nicht.
-// Hat KO7 seine Wand (wandAuf gibt true), geht alles dorthin; bis dahin zeigt zurWand die Wand aus KO1 mit den echten Zielen. Speicher: nur der Redner ganz, von den Gästen am Tisch nur die sitzenden Bilder (GAST).
+// Alles führt zur Wand aus KO7 (wandZeig); mit ?ko7=0 zeigt zurWand sie wie in KO6, ohne Sprünge und Chronik. Speicher: nur der Redner ganz, von den Gästen am Tisch nur die sitzenden Bilder (GAST).
 var SITZT=null,TXM=null,TXM_V=null,BUEHNE=null,GAST={},GASTDA={};
 function kern(){var S=root.AT3SPIEL;return S&&S.kern&&S.kern()||null}
 function meldung(){var k=kern();return k&&k.zustand&&k.zustand.komitee||null}
@@ -303,17 +303,79 @@ function tischAuf(id){var k=kern(),s;if(!k||!k.komiteeDaten||!meldung())return f
 // Der Weltkern hat gewählt: neues Ziel → Wand, ohne Zettel („Let them be“) oder abgelehnt → ein Satz auf der Karte
 function aufAntwort(q,v,vor){var t0=takt(),B0=BUEHNE;(function warte(){if(B0!==BUEHNE)return;var m=meldung(),a=m&&m.antwort;if(!a||a.q!==q){if(takt()-t0>8)sage(TX.karte,'silent');else setTimeout(warte,60);return}
   var n=m.ziele.filter(function(z){return vor.indexOf(z.id)<0})[0],name=NAMEN[v.figur]||v.figur;if(!a.ok)sage(tz('tisch.nein'),a.grund);else if(n)zurWand(n.id,true);else sage(name,'be')})()}
-function zurWand(id,neu){var k=kern();if(!k||!k.komiteeDaten)return false;if(wandAuf(id)){deckZu();return true}var B0=deckblatt();teilZu();
+function zurWand(id,neu){var k=kern();if(!k||!k.komiteeDaten)return false;if(wandZeig({neu:neu?id:null}))return true;var B0=deckblatt();teilZu();
  Promise.all([teile(),texte(),k.komiteeDaten('stand')]).then(function(a){var d=a[2];if(B0!==BUEHNE)return;if(!d||!root.L4KOWAND||!d.ziele.some(function(e){return e.ziel.id===id&&e.stand}))return deckZu();var L=d.ziele.filter(function(e){return e.stand}).sort(function(x,y){return(y.ziel.id===id)-(x.ziel.id===id)}),w=L[0].ziel.figur;
   return figur(w).then(function(f){if(B0!==BUEHNE)return;delete BILD[w];var F={};F[w]={j:f.daten,img:f.bild};B0.teil=root.L4KOWAND.oeffne(B0.i,{ziele:L,naegel:d.naegel,heute:d.heute,figuren:F,t:tz,neu:neu?id:null,befehl:function(n,x){k.befehl(n,x)},nochmal:function(z){B0.zurueck=z;tischAuf(z)},zu:function(){if(B0===BUEHNE&&B0.teil){B0.teil=null;deckZu()}}})})}).catch(function(e){if(root.console)console.warn('KO6:',e);if(B0===BUEHNE)deckZu()});return true}
 if(root.addEventListener)root.addEventListener('at3:komitee',function(){if(da()&&!BUEHNE)texte().then(function(){if(da()&&!BUEHNE)streifen()})});
 // ╔══════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
-// ║ STELLE WAND (KO7): kleine Zettel an den drei Nägeln (PUNKTE.naegel) und unter „Done, somehow“ (PUNKTE.fertig), The Big Board öffnen. Bis dahin hängt nichts.
+// ║ STELLE WAND (KO7): kleine Zettel an den drei Nägeln (PUNKTE.naegel) und unter „Done, somehow“ (PUNKTE.fertig), The Big Board öffnen, Sprünge zu Männern, Städten und Lager und wieder zurück.
 // ║ wandAn(K): bei jedem Aufbau · wandTipp(id): 'wand' oder 'fertig' angetippt, true = erledigt · wandAuf(zielId): L4KOMITEE.wand(zielId), true = Wand offen
 // ╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
-function wandAn(K){}
-function wandTipp(id){return false}
-function wandAuf(zielId){return false}
+// Klein: ein Bild über dem Kork, neu nur, wenn sich Ziele oder Chronik ändern; Kopf der Figur, Name, Balken, bis zu zwei Kacheln an Fäden, rechts die acht neuesten der Chronik mit Haken, Kreuz oder Pfeil. Nichts je Bild.
+// Groß: komitee/wand.js bekommt komiteeDaten('stand') fertig aus dem Weltkern. Köpfe: 56er Streifen aus dem Bildbogen, der Bogen wird gleich wieder losgelassen; Männer über AT3GESICHT wie in The Men.
+// Sprünge: Die Wand geht ganz zu, die Uhr läuft. Mann → Gladiatormenü (Back führt zurück), Stadt → Weltkarte, Ware → Lagerhaus, beide mit Knopf „The Big Board“ (#koZurueck). Zurück steht man wieder auf derselben Ansicht.
+// spieler.wohin: 'men' oder 'men:<pid>', 'city:<Ortsnummer k>', 'ware:<id>', 'place:<Ort des Spielfelds>'. Fäden: person = pid, stadt = Ortsnummer k wie in stadtKarte und raublauf.js (nicht die Erdzelle der Schautafel), ware, wert (bleibt auf dem Zettel, dort steht der Wert). Notausschalter ?ko7=0 (Wand wie in KO6).
+var KO7=!/[?&]ko7=0(?![0-9])/.test(SUCHE),TXW=null,KOEPFE={},WAND=null,WNR=0,WKLEIN='',WSAM=null;
+var WTXT=KO7&&root.fetch?holen('sprache/komitee-wand-en.json').then(function(j){TXW=j}).catch(function(e){if(root.console)console.warn('KO7 texts:',e)}):Promise.resolve();
+function tw(k,p){var s=TXW&&TXW[k];if(typeof s!=='string')return tz(k,p);return s.replace(/\{(\w+)\}/g,function(m,x){return p&&p[x]!=null?p[x]:m})}
+// Kopfstreifen einer Figur: erst alle Bilder im Stehen, ab „reden“ die mit bewegtem Mund, je 56 × 56, der Kopf bleibt an seinem Platz
+function koepfe(k){return KOEPFE[k]||(KOEPFE[k]=figur(k).then(function(f){var d=f.daten,a=d.folgen.stehen.b,b=d.folgen.reden?d.folgen.reden.b:[],L=a.concat(b),c=D.createElement('canvas'),g;c.width=56*L.length;c.height=56;g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ L.forEach(function(i,n){var q=d.b[i],o=q[10]||[0,-88],x=q[0]+q[4]+o[0]-24,y=q[1]+q[5]+o[1]-30;var l=Math.max(x,q[0]),t=Math.max(y,q[1]),r=Math.min(x+56,q[0]+q[2]),u=Math.min(y+56,q[1]+q[3]);if(r>l&&u>t)g.drawImage(f.bild,l,t,r-l,u-t,n*56+l-x,t-y,r-l,u-t)});
+ if(!SITZT||SITZT.figur!==k)delete BILD[k];return{c:c,n:L.length,reden:a.length}}).catch(function(e){delete KOEPFE[k];throw e}))}
+// Wer er heute ist: null = nicht mehr auf der Liste (verkauft, begraben). Freie Nummern bekommen neue Männer, darum muss auch der Name passen, sonst hinge ein fremdes Gesicht am Faden
+var TOTE={};
+function wmann(pid,k){var S=root.AT3SPIEL,P=S&&S.glad&&S.glad.per,p=P&&P[pid],x=p&&(p.g||p);var n=p&&String(x.name||p.name||'');return p&&!(k&&n&&n.indexOf(String(k).split(' ')[0])<0)?{name:n,tot:!!(TOTE[pid]===n||x.dead||p.tot||p.zustand&&p.zustand.tot)}:null}
+function wgesicht(pid,da,cv){var S=root.AT3SPIEL,G=root.AT3GESICHT,k=kern();if(!S||!G||!G.sammler||!S.lf||!k)return;k.glaDaten({person:pid}).then(function(r){if(!r||!r.g||!WAND)return;if(r.g.dead)TOTE[pid]=String(r.g.name||'');var key=G.stempel(r.g),b=G.merk.get(key);if(b)return da(b);
+ if(!WSAM)WSAM=G.sammler({ka:function(){return S.lf.anschluss()},v:S.lf.V,hoch:1.14,still:function(){return !!WAND}});WSAM.dazu([{cv:cv,key:key,g:r.g,spaet:true,bild:da}]).then(function(){WSAM=null})}).catch(function(){})}
+
+// ── Die kleine Wand auf der Karte ──
+function wandKlein(){var k=kern(),nr=++WNR;if(!KO7||!da()||!meldung()||!k.komiteeDaten)return;Promise.all([k.komiteeDaten('stand'),texte(),WTXT]).then(function(a){var d=a[0];if(!d||nr!==WNR||!da())return;var L=[];d.ziele.concat(d.chronik.slice(0,8)).forEach(function(e){var f=(e.ziel||e).figur;if(e.ziel&&L.indexOf(f)<0)L.push(f)});
+ return Promise.all(L.map(function(f){return koepfe(f).catch(function(){return null})})).then(function(K){if(nr!==WNR||!da())return;var key=JSON.stringify([d.ziele.map(function(e){return[e.ziel.id,e.ziel.n,e.ziel.ruht,e.stand&&e.stand.teil,e.stand&&e.stand.spieler?1:0]}),d.chronik.map(function(c){return c.id+c.wie})]);WKLEIN=key;var B={};L.forEach(function(f,i){B[f]=K[i]});
+  KK.entferne('ko-wandzettel');if(d.ziele.length||d.chronik.length)wand('wandzettel',318,482,444,98,function(g){zettelMalen(g,d,B)});KK.neuZeichnen()})}).catch(function(e){if(root.console)console.warn('KO7 kleine Wand:',e)})}
+function zettelMalen(g,d,B){var S=root.L4KOWAND;
+ d.ziele.slice(0,3).forEach(function(e,i){var z=e.ziel,s=e.stand,p=PUNKTE.naegel[i],x=p.x-318-31,y=p.y-482+3,w=62,h=44,n=B[z.figur],teil=s?s.teil:z.tage?z.n/z.tage:0,F=(s&&s.faeden||[]).slice(0,2),q;
+  // Kacheln rechts daneben, der Faden läuft vom Nagel über die Oberkante des Zettels
+  F.forEach(function(f,j){var kx=x+w+5,ky=y+4+j*20;R(g,kx+1,ky+1,14,14,'rgba(0,0,0,.4)');R(g,kx,ky,14,14,'#24140a');R(g,kx+1,ky+1,12,12,PA[2]);if(f.art==='person'){R(g,kx+4,ky+3,6,3,EI[3]);R(g,kx+4,ky+3,6,1,EI[4]);R(g,kx+4,ky+6,6,4,'#d9a27c');R(g,kx+5,ky+7,1,1,O);R(g,kx+8,ky+7,1,1,O);R(g,kx+3,ky+10,8,3,RO[1])}else if(f.art==='stadt'){R(g,kx+2,ky+7,4,5,'#a8763a');R(g,kx+6,ky+4,6,8,'#8a5a2e');R(g,kx+2,ky+5,4,2,RO[2]);R(g,kx+6,ky+3,6,2,RO[2]);R(g,kx+8,ky+7,1,2,'#f0cc5a')}else if(f.art==='ware'){R(g,kx+3,ky+4,8,8,O);R(g,kx+4,ky+5,6,6,'#8a5a2e');R(g,kx+4,ky+7,6,1,HD[0])}else if(f.id==='gold'){[[3,7],[7,7],[5,3]].forEach(function(q){R(g,kx+q[0],ky+q[1],4,4,O);R(g,kx+q[0]+1,ky+q[1],3,3,ME[3])})}else if(!/^(block|shield)$/.test(f.id)){[[3,8,4],[6,5,7],[9,3,9]].forEach(function(q){R(g,kx+q[0],ky+q[1],2,q[2],'#a8763a')});R(g,kx+2,ky+12,10,1,O)}else{R(g,kx+3,ky+3,8,6,O);R(g,kx+4,ky+4,6,5,RO[2]);R(g,kx+5,ky+9,4,2,RO[2]);R(g,kx+6,ky+5,2,2,ME[3])}});
+  R(g,x+2,y+3,w,h,'rgba(0,0,0,.42)');R(g,x,y,w,h,'#6a5436');R(g,x,y,w-1,h-1,z.ruht?PA[3]:PA[0]);R(g,x,y,w-1,1,'#fff6d8');for(q=0;q<18;q++)R(g,x+2+(hs(q,i,31)*(w-6)|0),y+2+(hs(q,i,32)*(h-5)|0),2,1,PA[1]);R(g,x+w-6,y+h-5,5,4,PA[2]);R(g,x+w-5,y+h-4,4,3,'#6d4a2a');
+  R(g,x+3,y+7,26,26,O);R(g,x+4,y+8,24,24,PA[2]);if(n){g.imageSmoothingEnabled=false;g.drawImage(n.c,4,4,48,48,x+4,y+8,24,24)}
+  // Name in höchstens drei kurzen Zeilen, darunter der Stand
+  var Q=root.L4GEB&&root.L4GEB.werk,br=function(v){return Q&&Q.kleinB?Q.kleinB(v):v.length*4},T=[''];tw(z.name).toUpperCase().split(' ').forEach(function(v){var l=T[T.length-1];if(!l)T[T.length-1]=v;else if(br(l+' '+v)<=29)T[T.length-1]=l+' '+v;else T.push(v)});T.slice(0,3).forEach(function(v,j){while(br(v)>30)v=v.slice(0,-1);pt(g,v,x+31+br(v)/2,y+12+j*7.5,'#5d0b07')});
+  R(g,x+3,y+35,w-8,5,O);R(g,x+4,y+36,w-10,3,'#b49c6c');R(g,x+4,y+36,Math.round((w-10)*Math.max(0,Math.min(1,teil))),3,z.ruht?PA[4]:'#4f7020');if(s&&s.spieler){R(g,x-2,y+4,6,11,O);R(g,x-1,y+5,4,9,PA[0]);R(g,x,y+6,2,4,'#d02a34');R(g,x,y+11,2,2,'#d02a34')}
+  F.forEach(function(f,j){var kx=x+w+8,ky=y+6+j*20;if(!j)bogen(g,x+31,y-1,kx,ky,5);else bogen(g,kx,ky-9,kx,ky,0);R(g,kx-1,ky-1,3,3,O);R(g,kx,ky,1,1,ME[4])});
+  scheibe(g,x+31,y-3,3,O);scheibe(g,x+31,y-3,2,ME[3]);R(g,x+30,y-4,1,1,'#fff')});
+ // Done, somehow: die acht neuesten, dahinter der Stapel
+ var C=d.chronik;C.slice(0,8).forEach(function(c,i){var x=330+(i%4)*27,y=22+(i>>2)*35,j;if(i===7&&C.length>8)for(j=Math.min(3,Math.ceil((C.length-8)/11));j>0;j--){R(g,x+j*2,y-j,20,28,'#6a5436');R(g,x+j*2,y-j,19,27,PA[1+(j&1)])}R(g,x+1,y+2,20,28,'rgba(0,0,0,.4)');R(g,x,y,20,28,'#6a5436');R(g,x,y,19,27,PA[1+(i%3)]);for(j=0;j<3;j++)R(g,x+3,y+6+j*3,13-(hs(i,j,41)*6|0),1,PA[4]);R(g,x+9,y+2,3,3,O);R(g,x+10,y+3,1,1,ME[4]);marke(g,x+10,y+20,c.wie)})}
+function bogen(g,x0,y0,x1,y1,tief){var n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*1.4)||1,mx=(x0+x1)/2,my=Math.min(y0,y1)+tief,i,t;for(i=0;i<=n;i++){t=i/n;R(g,Math.round((1-t)*(1-t)*x0+2*t*(1-t)*mx+t*t*x1),Math.round((1-t)*(1-t)*y0+2*t*(1-t)*my+t*t*y1),1,1,i%6===3?'#d8404a':'#b5222a')}}
+function marke(g,x,y,wie){if(wie==='fertig'){strich(g,x-5,y,x-2,y+3,2,'#3b5517');strich(g,x-2,y+3,x+4,y-4,2,'#3b5517')}else if(wie==='abgenommen'){strich(g,x-4,y-4,x+3,y+3,2,'#a02a1c');strich(g,x+3,y-4,x-4,y+3,2,'#a02a1c')}else{for(var i=0;i<5;i++)R(g,x-i,y-5+i,2*i+1,1,'#7a5208');R(g,x-1,y,3,5,'#7a5208')}}
+
+// ── The Big Board öffnen ── o: {neu, zettel, sicht, sage}
+function wandZeig(o){var k=kern();if(!KO7||!k||!k.komiteeDaten||!meldung())return false;o=o||{};knopfWeg();var B0=deckblatt();teilZu();WAND=B0;
+ Promise.all([teile(),texte(),k.komiteeDaten('stand'),WTXT]).then(function(a){var d=a[2];if(B0!==BUEHNE)return;if(!d||!root.L4KOWAND){WAND=null;return deckZu()}
+  var T=root.L4KOWAND.oeffne(B0.i,{ziele:d.ziele,chronik:d.chronik,naegel:d.naegel,heute:d.heute,t:tw,neu:o.neu||null,zettel:o.zettel||null,sicht:o.sicht||null,koepfe:koepfe,gesicht:wgesicht,wer:wmann,name:function(f){return NAMEN[f]},liste:function(q){return TXW&&TXW[q]},
+   befehl:function(n,x){k.befehl(n,x)},sprung:function(f,wo){return springe(f,wo)},frei:function(){if(!wartet())return tw('ko.nagel'+(d.naegel-(meldung()||d).ziele.length===1?'1':''),{n:d.naegel-(meldung()||d).ziele.length});WAND=null;tischAuf(wartet().id)},
+   nochmal:function(z,alt){return k.komiteeDaten('vortrag',z).then(function(v){if(B0!==BUEHNE||B0.teil!==T)return;if(!v||!v.vortrag)return tw('ko.fort.vortrag');B0.zurueck=z;WAND=null;tischAuf(z)})},
+   zu:function(){if(B0===BUEHNE&&B0.teil===T){B0.teil=null;WAND=null;deckZu();wandKlein()}}});
+  B0.teil=T;if(o.sage)T.hinweis(o.sage)}).catch(function(e){if(root.console)console.warn('KO7:',e);if(B0===BUEHNE){WAND=null;deckZu()}});return true}
+function wandAn(K){WKLEIN='';wandKlein()}
+function wandTipp(id){if(!KO7||!meldung())return false;return wandZeig(id==='fertig'?{sicht:'chronik'}:{})}
+function wandAuf(zielId){return wandZeig({zettel:zielId||null})}
+if(root.addEventListener)root.addEventListener('at3:komitee',function(){if(!KO7)return;if(WAND&&WAND===BUEHNE&&WAND.teil&&WAND.teil.setze){var B0=WAND,T=B0.teil;kern().komiteeDaten('stand').then(function(d){if(d&&B0===BUEHNE&&B0.teil===T)T.setze(d.ziele,d.heute,d.chronik)})}else if(da())wandKlein()});
+
+// ── Sprünge ── Hinweis (Text) = es ging nicht, die Wand bleibt offen
+function springe(f,wo){var w=String(f.art==='spieler'?f.wohin||'':f.art==='person'?'men:'+f.id:f.art==='stadt'?'city:'+f.id:f.art==='ware'?'ware:'+f.id:'').split(':'),A=w[0],id=w.slice(1).join(':'),name=f.k?tw(f.k):'';wo=wo||{};
+ if(A==='men')return zuMann(/^\d+$/.test(id)?+id:null,name,wo);if(A==='city')return zuStadt(+id,name,wo);if(A==='ware')return zuOrt('warehouse',wo);if(A==='place')return zuOrt(id,wo);return tw('ko.fort.weg')}
+function fortGehen(){WAND=null;deckZu();if(KK&&KK.karteZu)KK.karteZu()}
+function heimzu(wo,sage){if(root.L4U.offen()!=='komitee')root.L4U.oeffne('komitee',{sofort:true});wandZeig(wo.sicht==='zettel'?{zettel:wo.id,sage:sage}:{sage:sage})}
+function zuMann(pid,name,wo){var M=root.AT3MANN,L=root.AT3MEN,zur=function(){M&&M.ruhe(false);heimzu(wo)};if(pid==null){if(!L||!L.auf)return tw('ko.fort.weg');fortGehen();if(!L.auf({heim:zur}))heimzu(wo,tw('ko.fort.weg'));return}
+ var m=wmann(pid,name);if(!m)return tw('ko.fort.person',{name:name});if(m.tot)return tw('ko.fort.tot',{name:name});if(!M)return tw('ko.fort.weg');fortGehen();if(!M.auf(pid,{seite:'man',heim:zur}))heimzu(wo,tw('ko.fort.person',{name:name}))}
+function zuStadt(k,name,wo){var S=root.AT3SPIEL,K=S&&S.karte&&S.karte(),V=root.AT3VB;if(!(k>=0&&k===Math.floor(k)))return tw('ko.fort.stadt',{name:name});if(!K||!K.frage||!K.geh)return tw('ko.fort.karte');
+ return Promise.race([K.frage('stadt',{k:k}),new Promise(function(ja){setTimeout(ja,6000,0)})]).then(function(a){if(!a||a.fehlt)return tw('ko.fort.karte');var r=a&&a.ort;if(!r||!r.punkt)return tw('ko.fort.stadt',{name:name});if(!WAND)return;fortGehen();
+  if(V&&V.an){if(V.blatt)V.blatt(false);V.zeige('welt')}else{var e=D.getElementById('welt');if(e&&e.scrollIntoView)e.scrollIntoView({block:'start'})}K.geh(r.punkt[0],r.punkt[1],2);knopf(name,function(){if(V&&V.an)V.zeige('ludus');heimzu(wo)},'welt')},function(){return tw('ko.fort.karte')})}
+function zuOrt(id,wo){var o=root.L4.ortVon&&root.L4.ortVon(id);if(!o)return tw('ko.fort.weg');fortGehen();root.L4U.zu({sofort:true});root.L4.fokus(id,1.2);knopf(o.name,function(){heimzu(wo)},'feld')}
+// Der Weg zurück: ein Knopf über Weltkarte oder Spielfeld. Er geht von selbst weg, wenn man die Weltkarte anders verlässt oder unten schon wieder eine Karte offen ist
+var KN=null;function knopfWeg(){if(!KN)return;clearInterval(KN.uhr);KN.e.remove();KN=null}
+function knopf(name,tun,wo){knopfWeg();var b=D.createElement('button'),war=false;b.id='koZurueck';b.type='button';b.className='knopf';b.textContent=tw('ko.zurwand');b.setAttribute('aria-label','Back to The Big Board'+(name?' from '+name:''));b.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 58px);min-height:48px;margin:0';b.addEventListener('click',function(){knopfWeg();tun()});D.body.appendChild(b);
+ KN={e:b,uhr:setInterval(function(){var V=root.AT3VB;if(wo==='feld'){if(root.L4U.offen()||V&&V.an&&V.ansicht==='welt')knopfWeg();return}if(!V||!V.an)return;if(V.ansicht==='welt')war=true;else if(war)knopfWeg()},300)}}
 // ╔══════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
 // ║ STELLE LEBEN (KO8): ein Aufruf nach komitee/leben.js. Treppe PUNKTE.foyer, Mäntel PUNKTE.haken, Sitze PUNKTE.sitze (Fußlinie 294), Wege PUNKTE.netz.
 // ║ lebenAn(K): bei jedem Aufbau · lebenAb(): beim Verlassen

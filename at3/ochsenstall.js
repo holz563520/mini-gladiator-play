@@ -115,7 +115,7 @@ function tag(z){if(AUS)return;var R=rinder(z);if(!R.length&&!z.ost)return;var u=
  var da={};R.forEach(function(t){da[t.id]=1});for(var id in u.t)if(!da[id])delete u.t[id];      // verkauft, gestorben: der Eintrag geht mit
  var L=LAG(),lag=z.lag;R.slice().sort(function(a,b){return ist(z,b.id).o-ist(z,a.id).o}).forEach(function(t){var o=eintrag(z,t.id);if(o.k)return;      // unterwegs: frisst am Wegrand
   var w=zug(t,o),n=Math.max(1,Math.ceil((w?w.heu:15)/Z.heuKg)),x=lag&&lag.w&&lag.w[HAY];
-  if(x&&x[0]>=n&&L){L.abgang(z,HAY,n);o.h=0}else o.h=Math.min(99,o.h+1);
+  if(x&&L&&L.frei(z,HAY)>=n){L.abgang(z,HAY,n);o.h=0}else o.h=Math.min(99,o.h+1);
   o.m=Math.max(0,Math.round(o.m-(o.o===1?Z.ruheStall:Z.ruheBeast)*(o.h?.5:1)))});u.q++}
 
 // ── Auskunft ──

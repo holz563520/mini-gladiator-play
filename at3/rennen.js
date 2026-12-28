@@ -47,7 +47,7 @@ function gauss(r){var u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*
 var FORM_SD=.07, WIND=.008;
 function runner(s,health){var h=cl((health==null?100:health)/100,.3,1);return{vmax:(7+s.tempo*.12)*(.72+.28*h),acc:1.15+s.tempo/110,s0:60+s.ausdauer*3,tire:.0012*(1-s.ausdauer/140)}}
 function simulate(dogs,dist,seed){var r=mulberry(seed),dt=1/FPS;
- var L=dogs.map(function(x){var R=runner(x,100),o={vmax:R.vmax,acc:R.acc,s0:R.s0,tire:R.tire,form:1+gauss(r)*FORM_SD,react:.05+r()*.35,ph:[r()*6.3,r()*6.3,r()*6.3],fq:[.7+r()*.6,1.6+r()*.8,3+r()*1.5]};
+ var L=dogs.map(function(x){var R=runner(x,x.hp==null?100:x.hp),o={vmax:R.vmax,acc:R.acc,s0:R.s0,tire:R.tire,form:1+gauss(r)*FORM_SD,react:.05+r()*.35,ph:[r()*6.3,r()*6.3,r()*6.3],fq:[.7+r()*.6,1.6+r()*.8,3+r()*1.5]};
   o.stumble=r()<.08?{at:dist*(.15+r()*.7),len:.45+r()*.4}:null;o.s=0;o.v=0;o.t=null;o.trace=[];o.kick=gauss(r)*0.07;var ns=3+Math.floor(r()*3);o.surge=[];
   for(var j=0;j<ns;j++)o.surge.push({at:.08+r()*.88,len:1+r()*1.8,amp:(r()<.62?1:-.75)*(0.06+r()*0.06)});return o});
  var t=0,end=null,i,l;

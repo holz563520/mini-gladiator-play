@@ -26,8 +26,8 @@ function istLeer(v){return !v.waren.length&&!v.gold&&!v.stuecke.length&&!v.ochse
 
 // ── Waren und Karren ins Lagerhaus: ganz oder gar nicht je Sorte ──
 function waren(z,v,R){var L=LAG(),p=D().hehlerProzent/100;if(!L)return;
- v.waren=v.waren.filter(function(e){var g=Math.round(e[3]*p);if(!L.beuteRein(z,e[0],String(e[1]||e[0]).slice(0,40),e[2],g))return true;R.waren+=e[2];R.wert+=g;return false});
- if(v.karren&&L.beuteRein(z,'carts','Carts',v.karren,Math.round(v.karren*D().karrenWert*p))){R.karren+=v.karren;v.karren=0}}
+ v.waren=v.waren.filter(function(e){var g=Math.round(e[3]*p);if(!L.beuteRein(z,e[0],String(e[1]||e[0]).slice(0,40),e[2],g,{art:'w',ort:''}))return true;R.waren+=e[2];R.wert+=g;return false});
+ if(v.karren&&L.beuteRein(z,'carts','Carts',v.karren,Math.round(v.karren*D().karrenWert*p),{art:'w',ort:''})){R.karren+=v.karren;v.karren=0}}
 function gold(z,v,R){if(!v.gold)return;if(!z.bau){if(!BAU())return;z.bau=BAU().neu()}z.bau.gold+=v.gold;z.bau.zaehler=(z.bau.zaehler|0)+1;R.gold+=v.gold;v.gold=0}
 function stuecke(z,v,R){var B=BEU(),W=WAF();if(!v.stuecke.length||!z.wk||!B||!W||W.AUS)return;while(v.stuecke.length){var T=v.stuecke.splice(0,JE);B.einraeumen(z,T,'');R.stuecke+=T.length}}
 

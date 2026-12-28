@@ -30,7 +30,7 @@ function ersatz(d){var mx=100+(d.q|0)*10,s={id:d.id,kind:d.kind,def:d.def,q:d.q|
 function raeume(z,W){var v=W&&W.depot;if(AUS||!v||!z.gla||!z.gla.platz)return null;var R={gold:0,waren:0,wert:0,stuecke:[],rest:0},L=mod('AT3LAGER','lagerhaus.js'),WF=mod('AT3WAFFEN','waffen.js'),ST=mod('AT3STAND','waffenstand.js'),B=mod('AT3BAU','bau.js');
  if(v.gold&&(z.bau||B)){if(!z.bau)z.bau=B.neu();z.bau.gold+=v.gold;z.bau.zaehler=(z.bau.zaehler|0)+1;R.gold=v.gold;v.gold=0}
  if(v.waren.length&&L){var P=null;try{P=preise()}catch(e){if(root.console)console.warn('Night work goods:',e)}
-  if(P)v.waren=v.waren.filter(function(e){var p=P[e[0]]||[L.huebsch(e[0]),1],g=Math.round(e[1]*p[1]*HEHLER/100);if(!L.beuteRein(z,e[0],String(p[0]).slice(0,40),e[1],g))return true;R.waren+=e[1];R.wert+=g;return false})}
+  if(P)v.waren=v.waren.filter(function(e){var p=P[e[0]]||[L.huebsch(e[0]),1],g=Math.round(e[1]*p[1]*HEHLER/100);if(!L.beuteRein(z,e[0],String(p[0]).slice(0,40),e[1],g,{art:'n',ort:''}))return true;R.waren+=e[1];R.wert+=g;return false})}
  if(v.stuecke.length&&z.wk&&WF&&!WF.AUS)v.stuecke=v.stuecke.filter(function(d){if(z.wk.teile.length>=WF.MAX)return true;var s=ST&&ST.aufgehoben(z,d.id)||ersatz(d),id=WF.rein(z,s);if(!id)return true;if(ST)ST.vergiss(z,d.id);var h=s.story||{};
   R.stuecke.push({id:id,def:s.def,kind:s.kind,q:s.q,name:h.name||'',kills:h.kills|0});return false});
  if(!v.gold&&!v.waren.length&&!v.stuecke.length)W.depot=null;else R.rest=1;
