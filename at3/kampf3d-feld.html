@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e0c0b"><meta name="robots" content="noindex"><title>Arena Theory · 3D-Kampf</title>
 <!-- WAS DIE DATEI TUT: Kampfeditor 3D: hier läuft der Kampf. Lädt den neuesten 3D-Stand aus figur3d-stand/ (kommt bei jedem Veröffentlichen frisch aus prototypes/figur3d/, tools/kampf3d-stand.cjs). Ablauf in kampf3d-feld.js. Die Aufstellung steht im Anker der Adresse. -->
-<link rel="stylesheet" href="spiel.css?v=0fd084a9"><style>
+<link rel="stylesheet" href="spiel.css?v=63b804a6"><style>
 html,body{height:100%;overflow:hidden;background:#17110c}body{display:block;padding:0;min-height:0}
 #buehne{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:#17110c}#bild,#marken{position:absolute;left:0;top:0;image-rendering:pixelated}#marken{pointer-events:none}
 #oben{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:max(8px,env(safe-area-inset-top)) 8px 0;pointer-events:none}
@@ -11,4 +11,4 @@ html,body{height:100%;overflow:hidden;background:#17110c}body{display:block;padd
 <div id="buehne"><canvas id="bild"></canvas><canvas id="marken"></canvas></div>
 <div id="oben"><div class="schild" id="zaehler">…</div><div class="schild" id="mess"></div></div><div id="ansage" role="status">Das Tor klemmt noch …</div>
 <div id="pult"><button class="knopf" id="zurueck">Zurück</button><button class="knopf" id="noch">Noch einmal</button><button class="knopf" id="anders">Neu würfeln</button><button class="knopf" data-tempo="0">Pause</button><button class="knopf" data-tempo="0.25">Zeitlupe</button><button class="knopf" data-tempo="1" aria-pressed="true">Normal</button><button class="knopf" id="minus" aria-label="Weiter weg">−</button><button class="knopf" id="plus" aria-label="Näher heran">+</button><button class="knopf" id="folgt" aria-pressed="true">Kamera folgt</button><button class="knopf" id="kopie">Ergebnis kopieren</button></div>
-<script src="kampf3d-feld.js?v=0fd084a9"></script></body></html>
+<script src="kampf3d-wahl.js?v=63b804a6"></script><script src="kampf3d-feld.js?v=63b804a6"></script></body></html>
