@@ -17,7 +17,7 @@ function teil(g,f){if(NODE)return root[g]=require('./intrigen/'+f);if(!root[g]&&
 var BU=teil('AT3PMBUCH','buch.js'),LG=teil('AT3PMLAGE','lage.js'),KE=teil('AT3PMKETTE','kette.js'),GM=teil('AT3PMMARKT','glied-markt.js'),GW=teil('AT3PMWORT','glied-wort.js'),MA=teil('AT3PMMAENNER','glied-maenner.js');
 teil('AT3PMS1','strategie-1.js');      // PM7: S1 The Price of Bread
 teil('AT3PMS2','strategie-2.js');      // PM8: S2, S4, S5
-// teil('AT3PMS3','strategie-3.js');   // PM9: S3, S7, S8
+teil('AT3PMS3','strategie-3.js');      // PM9: S3, S7, S8
 teil('AT3PMKLEIN','klein.js');      // PM10: Small Favours, Zwischenstände, Berichte
 teil('AT3PMIDEEN','ideen.js');         // PM12: The White Book
 // teil('AT3PMS4','strategie-4.js');   // PM14: S6, S9, S10
