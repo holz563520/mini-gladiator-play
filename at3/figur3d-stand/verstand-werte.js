@@ -40,6 +40,15 @@ const V={
  lassZeit:6,                     // so viele Sekunden lässt der Mutige dem anderen, sein Schwert aufzuheben
  reicht:14,                      // nach so vielen Sekunden Kampf wird der Geduldige ungeduldig mit Liegenden
  setztNach:{eile:1.9,ab:26,pause:[.9,.12]}, // Gegner am Boden: Tempo hin, ab welcher Entfernung er zustößt, Pause zwischen zwei Stichen (Sekunden)
+ // Mit dem ganzen Körper (KD4e1-3), wenn das Schwert weg ist. ab, bis: aus dieser Entfernung passt es (Punkte, Becken zu Becken) · streng: so viele Punkte daneben kosten eine ganze Note · dauert: so gefährlich ist es, wenn der andere gerade kann · ziele: Gewicht je Stelle
+ koerper:{
+  'faust-rechts':{wert:1,ab:22,bis:40,streng:14,dauert:.1,luecke:0,ziele:{kopf:3,brust:1,bauch:1.4}},
+  'faust-links':{wert:1,ab:22,bis:39,streng:14,dauert:.1,luecke:0,ziele:{kopf:3,brust:1,bauch:1.4}},
+  tritt:{wert:1.15,ab:38,bis:50,streng:9,dauert:.75,luecke:.3,ziele:{bauch:3,beinL:1,brust:.6}},
+  kopfstoss:{wert:1.2,ab:0,bis:31,streng:9,dauert:.45,luecke:.3,ziele:{kopf:1}}},
+ koerperAbstand:32,koerperWeit:52,koerperAb:[.2,.1], // so nah geht er heran, ab hier schlägt er, so gut muss die beste Möglichkeit sein
+ koerperGleich:.22,koerperEilt:1.2,koerperLernt:1.3, // luecke: so viel mehr wert, wenn der andere nicht wegkann · Lernt: so stark zählt, was gegen diesen Mann schon getroffen hat; so viel weniger gern dasselbe noch einmal; so sehr scheut er Langsames, wenn der andere schon ausholt
+ tritt:{nah:58,oft:[.06,.8],pause:7,ab:.3,nackt:.7}, // mit Schwert: näher als das, so oft je Überlegung, danach so viele Sekunden nicht mehr. Der Könner wartet, bis der andere eher nicht wegkann (ab, 0 bis 1) oder ohne Schwert auf ihn losgeht (das zählt nackt), der Tölpel tritt einfach
  // Eigenschaften aus 1.0 (data.js). Jede Zahl wird dazugezählt: angriff, vorsicht, geduld, mut, atem, finte, irrt, gnade (über 0 verschont er), hart (Schmerz zählt weniger), steht (gibt später auf), dranbleiben (Serien), boden (schlägt auf Liegende)
  wesen:{
   Mutig:{mut:20,angriff:.1,gnade:.5,steht:8,boden:-.6},
