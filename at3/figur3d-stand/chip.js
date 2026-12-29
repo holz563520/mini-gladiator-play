@@ -5,7 +5,7 @@
 (function(){'use strict';const{TB,BREIT}=F3,TAFEL=2048/* KD9a0: Verwundete haben eigene Zeilen */;
 const VS1=`#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 uv;layout(location=3)in vec3 f;layout(location=4)in vec3 k;layout(location=5)in vec3 t;
-uniform float weite;uniform mat4 K[24];uniform highp sampler2D RK;uniform int rock;uniform float deckt;uniform vec4 G[60];uniform vec2 gr;uniform vec3 U7[63];/* KD8g0 */out vec3 N;out vec2 U;out float tief,ho;flat out ivec4 T;
+uniform float weite;uniform mat4 K[24];uniform highp sampler2D RK;uniform int rock;uniform float deckt;uniform vec4 G[60];uniform vec2 gr;uniform vec3 U7[63];/* KD8g0 */out vec3 N;out vec2 U;out float tief,ho;/* ho: Schenkel = Weg unter dem Saum (< 0 darüber). KD8a0-3: Rock 200 + Zeile, Deckel unten 208 bis 308, oben 200 bis 100, Unterleib 150, sonst 99 */flat out ivec4 T;
 vec3 rockOrt(int j,int z){return texelFetch(RK,ivec2(j,rock+z),0).xyz;}
 /* KD8f0: Behang am Gürtel. Zwölf Ketten zu fünf Punkten, dazwischen weich gebogen; c = Kette, r = Glied */
 vec3 kette(int i,int r,float f){i=(i+24)%12;return mix(G[i*5+r].xyz,G[i*5+r+1].xyz,f);}
@@ -16,16 +16,21 @@ void tuch(){int i=int(min(p.x,5.)),j=int(min(p.y,7.));float x=p.x-float(i),y=p.y
 void main(){if(int(k.x)==41){tuch();return;}if(int(k.x)==45){int i=int(floor(p.x)),r=int(clamp(floor(p.y),0.,3.));float u=p.x-float(i),f1=p.y-float(r),g=G[0].w;vec3 a=kette(i-1,r,f1),b=kette(i,r,f1),c=kette(i+1,r,f1),d=kette(i+2,r,f1);
   vec3 o=b+.5*u*(c-a+u*(2.*a-5.*b+4.*c-d+u*(3.*(b-c)+d-a))),l=normalize(mix(kette(i,r,1.)-kette(i,r,0.),kette(i+1,r,1.)-kette(i+1,r,0.),u)+vec3(0,1e-4,0)),q=mix(c-a,d-b,u);q=normalize(q-l*dot(q,l)+vec3(1e-4,0,0));vec3 m=cross(q,l),P=o+(q*f.x+m*p.z)*g;
   N=q*n.x+l*n.y+m*n.z;U=uv;tief=P.z;ho=99.;T=ivec4(int(t.x),int(t.y),int(mod(t.z,16.)),0);gl_Position=vec4(P.x/gr.x*2.-1.,P.y/gr.y*2.-1.,-(P.z+floor(t.z/16.)*.6)/(2.*weite),1);return;}
- int a=int(k.x),b=int(k.y);vec3 q=p,m=n;if(a==40){/* KD8a0-2: Rock. Das Tuch liegt fertig gerechnet in RK (F3.knochen), hier nur noch lesen und die Richtung aus den Nachbarn */
+ int a=int(k.x),b=int(k.y);vec3 q=p,m=n;float hr=a==40?200.+p.y+(p.y>4.?100.:-100.)*p.x:a==0&&int(t.y)==1&&p.y>-27.?150.:99.;if(a==40){/* KD8a0-2: Rock. Das Tuch liegt fertig gerechnet in RK (F3.knochen), hier nur noch lesen und die Richtung aus den Nachbarn */
   int z=int(p.y);q=rockOrt(p.x>.5?48:b,z);m=cross(rockOrt(b,min(z+1,8))-rockOrt(b,max(z-1,0)),rockOrt((b+1)%48,z)-rockOrt((b+47)%48,z));if(p.x>.5)m=vec3(0,-1,0);a=0;b=0;}
  else if(a==42){/* KD8g3: was vor dem Rock hängt. p = Spalte, Zeile (auch dazwischen und darunter), Abstand vom Tuch */
   int j=int(floor(p.x)),z=clamp(int(floor(p.y)),0,7);float u=p.x-float(j),h=p.y-float(z);j=(j+96)%48;int i=(j+1)%48;vec3 A=rockOrt(j,z),B=rockOrt(i,z),C=rockOrt(j,z+1),D=rockOrt(i,z+1);vec3 o=normalize(cross(mix(C,D,u)-mix(A,B,u),mix(B,D,.5)-mix(A,C,.5)));q=mix(mix(A,B,u),mix(C,D,u),h)+o*p.z;m=n;a=0;b=0;}
  q+=f*K[a][1].w;vec3 A=mat3(K[a])*q+K[a][3].xyz,B=mat3(K[b])*q+K[b][3].xyz,P=mix(A,B,k.z);N=mix(mat3(K[a])*m,mat3(K[b])*m,k.z);U=uv;tief=P.z;
- float art=mod(t.z,16.),heb=floor(t.z/16.);ho=(a==11||a==12)?q.y-deckt:99.;T=ivec4(int(t.x),int(t.y),int(art),int(K[a][0].w));
+ float art=mod(t.z,16.),heb=floor(t.z/16.);ho=(a==11||a==12)?q.y-deckt:hr;T=ivec4(int(t.x),int(t.y),int(art),int(K[a][0].w));
  gl_Position=vec4(P.x/gr.x*2.-1.,P.y/gr.y*2.-1.,-(P.z+heb*.6)/(2.*weite),1);}`;
 const FS1=`#version 300 es
-precision highp float;precision highp int;in vec3 N;in vec2 U;in float tief,ho;flat in ivec4 T;uniform sampler2D tb;uniform vec3 L;uniform float weite;uniform int basis,figur,streifen;layout(location=0)out vec4 a;layout(location=1)out vec4 b;
-void main(){if(ho<0.)discard;ivec4 q=ivec4(texelFetch(tb,ivec2(U),0)*255.+.5);if(q.a==0)discard;int t,k=q.g;
+precision highp float;precision highp int;in vec3 N;in vec2 U;in float tief,ho;flat in ivec4 T;uniform sampler2D tb;uniform vec3 L;uniform float weite;uniform vec3 saum[48];uniform vec4 wo;/* Rechteck um die Öffnung */uniform int basis,figur,streifen,offen;uniform ivec3 innenS;/* Stoff des Rocks, Lendenschurz, tiefer Schatten */layout(location=0)out vec4 a;layout(location=1)out vec4 b;
+// KD8a0-3: Liegt dieser Punkt in der Öffnung unten im Rock, von unten gesehen? Umlaufzahl des Saums im Bild. Nur für Schenkel und Unterleib, und nur, wenn die Öffnung überhaupt zu sehen ist
+bool hinein(){vec2 p=gl_FragCoord.xy;if(offen==0||any(lessThan(p,wo.xy))||any(greaterThan(p,wo.zw)))return false;vec2 l=vec2(-1e4,0),r=vec2(1e4,0);vec3 a=saum[47];int w=0;float d=9.;for(int j=0;j<48;j++){vec3 b=saum[j];if((a.y<=p.y)!=(b.y<=p.y)){vec2 c=mix(a.xz,b.xz,(p.y-a.y)/(b.y-a.y))-vec2(p.x,0);if(c.x>0.){w+=b.y>a.y?1:-1;if(c.x<r.x)r=c;}else if(c.x>l.x)l=c;}vec2 e=b.xy-a.xy,f=p-a.xy;f-=e*clamp(dot(f,e)/max(dot(e,e),1e-6),0.,1.);d=min(d,dot(f,f));a=b;}
+ return w<0&&(d>2.25||tief<mix(l.y,r.y,-l.x/(r.x-l.x))-.6);}/* Am Rand der Öffnung muss der Schenkel hinter dem Saum liegen, sonst käme er dort außen durch den Stoff */
+void main(){bool rk=(T.y&127)==10&&ho>=100.,wand=rk&&ho>=200.&&ho<=208.,dunkel=false;float dh=0.;if(rk){dh=fwidth(ho);if(ho>208.&&offen==1&&gl_FrontFacing)discard;/* der Rock ist unten offen */}
+ else if(ho<0.||ho==150.){dunkel=hinein();if(ho<0.&&!dunkel)discard;}
+ ivec4 q=ivec4(texelFetch(tb,ivec2(U),0)*255.+.5);if(q.a==0){if(wand&&!gl_FrontFacing||rk&&ho>208.&&(dh>40.||ho-208.>2.*dh)/* Kerben am Umriss bleiben, tiefer hinein nicht */)q=ivec4(innenS.x,0,0,255);/* hinter Fransen und Schlitzen liegt Schatten, nie Boden */else discard;}int t,k=q.g;
  if((q.b&2)==2){if((streifen>>k&1)==0)q.r=q.b>>2;k=0;}/* KD8a0: Tuchstreifen am Rock, zu schmal für ein ganzes Band: Leder statt Lücken */
  vec3 n=normalize(N);if(n.z<0.)n=T.z>=3?-n:n;float l=dot(n,L);
  if((q.b&1)==1){float s=max(abs(dFdx(U.x)),abs(dFdy(U.y))*.8);if(s>5.)k=0;else if(s>3.6&&k==2)k=1;}
@@ -34,6 +39,10 @@ void main(){if(ho<0.)discard;ivec4 q=ivec4(texelFetch(tb,ivec2(U),0)*255.+.5);if
  else if(T.z==3){t=l>.975?0:l>.87?1:l>.64?2:l>.38?3:l>.08?4:l>-.2?5:6;t=clamp(t+(k==1?1:k==2?2:k==3?-1:0),0,6);}
  else{vec3 g=T.z==0?vec3(.08,.31,.88):T.z==1?vec3(-.24,-.04,2.):T.z==2?vec3(-.36,-.24,2.):vec3(-.1,.2,.9);t=l<g.x?3:l<g.y?2:l>g.z?0:1;if(k==3){if(t==1)t=0;}else t=max(t,k==2?3:k==1?2:0);}
  if(T.w>0&&k<16)t=t==0?1+T.w:t+T.w;
+ // KD8a0-3: im Rock nach oben hin immer dunkler, der Saum hinten als dünner heller Rand. Ton 7 = der tiefe Schatten, ein eigener Stoff mit einem Ton
+ if(wand&&offen==1&&!gl_FrontFacing){float r=ho-200.;t=8.-r<min(dh,1.3)?1:r>6.2?3:r>4.6?4:r>3.?5:7;q.r=innenS.x;}
+ if(dunkel){if(ho<0.)t=max(t,ho>-1.6?3:ho>-3.2?4:ho>-4.8?5:7);else{t=l>.3?4:5;q.r=innenS.y;if(q.r==innenS.x)t=7;}}
+ if(t==7&&(dunkel||wand)){q.r=innenS.z;t=0;}
  int m=basis+q.r;float z=clamp((tief+weite)/(2.*weite),0.,1.)*65535.;a=vec4(float(m&255),float(t|((m>>8)<<4)),float(T.x),float(T.y))/255.;b=vec4(floor(z/256.),floor(mod(z,256.)),float(figur),255.)/255.;}`;
 const VS2=`#version 300 es
 layout(location=0)in vec4 p;layout(location=1)in vec4 m;layout(location=2)in vec2 z;uniform vec2 gr;out vec2 q;flat out vec4 M;flat out vec2 Z;void main(){q=p.zw;M=m;Z=z;gl_Position=vec4(p.xy/gr*2.-1.,0,1);}`;
@@ -82,7 +91,7 @@ window.F3CHIP=(cv=document.createElement('canvas'))=>{const g=cv.getContext('web
  const tx=(i,t,l)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);g.uniform1i(l,i)},LICHT=F3.norm([-.62,-.52,.59])/* von links oben */;
  const rechne=({b,h,leute,licht=LICHT,weite=200,vorher})=>{const z=ziel(b,h),L=leute.map(l=>({q:mann(l.m),k:F3.knochen(l.m,l.P,{dreh:l.dreh||0,hoch:l.hoch||0,x:l.x,y:l.y,z:l.z||0})}));leute.forEach((l,i)=>l.P.nurHelm||haut(l.m,L[i].q,l.P.leben?.haut||0));g.viewport(0,0,b,h);g.disable(g.BLEND);g.disable(g.DITHER);
   g.bindFramebuffer(g.FRAMEBUFFER,z.f1);g.clearColor(0,0,0,0);g.clearDepth(1);g.enable(g.DEPTH_TEST);g.depthFunc(g.LESS);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);if(vorher)vorher();g.useProgram(P1.p);g.uniform1f(P1.u.weite,weite);g.uniform2f(P1.u.gr,b,h);g.uniform3fv(P1.u.L,F3.norm(licht));roecke(L);
-  L.forEach(({q,k},i)=>{const N=leute[i].m.netz,wn=N.zeilen&&!leute[i].P.nurHelm?wunden(q,N):0;/* KD9a0 */tx(0,q.tb,P1.u.tb);g.uniform1i(P1.u.basis,q.basis);g.uniform1i(P1.u.figur,i+1);g.uniformMatrix4fv(P1.u.K,false,k.D);g.uniform1i(P1.u.rock,i*9);if(k.umhang)g.uniform3fv(P1.u.U7,k.umhang);/* KD8g0 */if(k.behang)g.uniform4fv(P1.u.G,k.behang);g.uniform1f(P1.u.deckt,k.deckt-(N.saumHoch||0)*(k.knie<.35?1:k.knie<.7?(.7-k.knie)/.35:0));g.uniform1i(P1.u.streifen,k.streifen);g.bindVertexArray(q.v);const[i0,i1]=F3.helmSpanne?F3.helmSpanne(q,leute[i].P):[0,q.n];/* KD8b0 */g.drawElements(g.TRIANGLES,i1-i0,g.UNSIGNED_SHORT,i0*2);if(wn){g.bindVertexArray(q.wv);g.drawElements(g.TRIANGLES,wn,g.UNSIGNED_SHORT,0)}});
+  L.forEach(({q,k},i)=>{const N=leute[i].m.netz,wn=N.zeilen&&!leute[i].P.nurHelm?wunden(q,N):0;/* KD9a0 */tx(0,q.tb,P1.u.tb);g.uniform1i(P1.u.basis,q.basis);g.uniform1i(P1.u.figur,i+1);g.uniformMatrix4fv(P1.u.K,false,k.D);g.uniform1i(P1.u.rock,i*9);g.uniform1i(P1.u.offen,k.offen?1:0);if(k.offen){g.uniform3fv(P1.u.saum,k.offen.saum);g.uniform4fv(P1.u.wo,k.offen.wo)}{const B=leute[i].m.B;g.uniform3i(P1.u.innenS,B?.rock?.stoff||0,B?.LE||0,B?.rock?.tief||0)}/* KD8a0-3 */if(k.umhang)g.uniform3fv(P1.u.U7,k.umhang);/* KD8g0 */if(k.behang)g.uniform4fv(P1.u.G,k.behang);g.uniform1f(P1.u.deckt,k.deckt-(N.saumHoch||0)*(k.knie<.35?1:k.knie<.7?(.7-k.knie)/.35:0));g.uniform1i(P1.u.streifen,k.streifen);g.bindVertexArray(q.v);const[i0,i1]=F3.helmSpanne?F3.helmSpanne(q,leute[i].P):[0,q.n];/* KD8b0 */g.drawElements(g.TRIANGLES,i1-i0,g.UNSIGNED_SHORT,i0*2);if(wn){g.bindVertexArray(q.wv);g.drawElements(g.TRIANGLES,wn,g.UNSIGNED_SHORT,0)}});
   g.disable(g.DEPTH_TEST);g.bindFramebuffer(g.FRAMEBUFFER,z.f2);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(P2.p);g.uniform1f(P2.u.weite,weite);g.uniform2f(P2.u.gr,b,h);tx(1,z.A,P2.u.A);tx(2,z.B,P2.u.B);g.bindVertexArray(fv);g.bindBuffer(g.ARRAY_BUFFER,fb);
   L.forEach(({q,k},i)=>{if(!k.flecken.length)return;tx(0,q.tb,P2.u.tb);g.uniform1i(P2.u.basis,q.basis);g.uniform1i(P2.u.figur,i+1);g.bufferData(g.ARRAY_BUFFER,k.flecken,g.STREAM_DRAW);g.drawArrays(g.TRIANGLES,0,k.flecken.length/10)});
   z.L=L;g.useProgram(P3.p);g.uniform1f(P3.u.weite,weite);g.uniform2i(P3.u.gr,b,h);tx(0,z.A,P3.u.A);tx(1,z.B,P3.u.B);tx(2,z.C,P3.u.C);tx(3,TAF,P3.u.F);g.bindVertexArray(leer);return z};
