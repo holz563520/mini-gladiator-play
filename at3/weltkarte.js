@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='7868574a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='b0038b21', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=(/[?&]gk=1(?![0-9])/.test(location.search)||!(/[?&]gk=0(?![0-9])/.test(location.search)||navigator.webdriver));   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16. Seit GK53b Standard (Ja von Thomas, 25.12.2026), ?gk=0 holt die alte zurück, Testbrowser (navigator.webdriver) bekommen die alte, außer mit ?gk=1. Dieselbe Regel in startwahl.js, spiel.js, gk/gk.js; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 var NKW=GKW&&/[?&]nk=1(?![0-9])/.test(location.search);   // NK2b: eine Kamera bis 4× (NAHANSICHT_FAHRPLAN.md), nur mit ?nk=1. GK zeigt dann auch ⅛ bis 4×, zeichnen() malt nur noch das Bewegliche und noch nicht Übertragene darüber (nkFlach: Höhe 0). Ohne Schalter läuft kein Zeichen davon
@@ -257,18 +257,19 @@ function starten(o){
    offen.set(c.key,lod<STUFEN?(stV.get(stk(c.x0,c.y0))||0):0);M.anfragen++;bk.postMessage({art:'bild',gen:gen,nv:NV,key:c.key,x0:c.x0,y0:c.y0,lod:lod,offen:c.offen||null})}}
 
  var LISTE=[],NEBEN=[],GRUND=[],gemaltB=new Set();
- // NK2b: Was die neue Nahansicht noch nicht malt (Außenposten, fremde Arenen, Haltepunkte, Gebautes aus alten Spielständen; NK10 und NK11), kommt als Ausschnitt aus den alten Bodenbildern: je Platz ein Umriss mit
+ // NK2b: Was die neue Nahansicht noch nicht malt (Gebautes aus alten Spielständen, NK11; mit ?nk10=0 auch Außenposten, fremde Arenen und Haltepunkte), kommt als Ausschnitt aus den alten Bodenbildern: je Platz ein Umriss mit
  // ausgefranstem Rand, auf Höhe 0 gerückt. Geholt werden nur die Bilder unter diesen Plätzen, nie die ganze Karte. nkG = Plätze um die Kamera [{key, x, y, w, h (Felder), auf (Bildpunkte bei 1× nach oben), maske}], alle halbe Sekunde neu.
 
  // Auf der festen Startkarte malt gk/nah/bauten.js Zwinger, Marktstand und Ludus schon selbst, mit Bäumen davor (gleiche Bedingung wie dort)
  function nkStartplatz(x,y){return nkFlach()&&seed===2&&!/[?&]nk8=0(?!\d)/.test(location.search)&&!!LUD&&LUD.x===182782&&LUD.y===128498&&Math.abs(x-182778)<14&&Math.abs(y-128512)<8}
  var nkG=[], nkGT=-1e9, nkGK='', nkPf=new Map(), nkR=new Map(), nkRL=false, nkBau=new Map(), nkBauE=new Map();
  function nkUm(x){return x+Math.round((cam.x-x)/WX)*WX}
- function nkGebiete(){var L=[],k=GA.k,N=520,da=function(x,y){return Math.abs(nkUm(x)-cam.x)<N&&Math.abs(y-cam.y)<N},echt=PLEB.filter(function(r){return da(r.x0,r.y0)});
-  if(k.posten&&k.posten.alle)k.posten.alle.forEach(function(e){if(!da(e.x,e.y))return;var r=null;echt.forEach(function(q){if(Math.abs(nkUm(q.x0)+q.W/2-nkUm(e.x))<q.W/2&&Math.abs(q.y0+q.W/2-e.y)<q.W/2)r=q});if(!r)L.push({key:'p'+e.key,x:e.x-8,y:e.y-8,w:16,h:16,auf:24,rand:1.5})});
+ var NK10=!/[?&]nk10=0(?!\d)/.test(location.search);      // NK10: Außenposten, fremde Arenen und Haltepunkte malt gk/nah/umland.js, dann braucht es dafür keine Ausschnitte
+ function nkGebiete(){var L=[],k=GA.k,N=520,da=function(x,y){return Math.abs(nkUm(x)-cam.x)<N&&Math.abs(y-cam.y)<N},echt=NK10?[]:PLEB.filter(function(r){return da(r.x0,r.y0)});
+  if(!NK10&&k.posten&&k.posten.alle)k.posten.alle.forEach(function(e){if(!da(e.x,e.y))return;var r=null;echt.forEach(function(q){if(Math.abs(nkUm(q.x0)+q.W/2-nkUm(e.x))<q.W/2&&Math.abs(q.y0+q.W/2-e.y)<q.W/2)r=q});if(!r)L.push({key:'p'+e.key,x:e.x-8,y:e.y-8,w:16,h:16,auf:24,rand:1.5})});
   echt.forEach(function(r){L.push({key:'q'+r.k,x:r.x0,y:r.y0,w:r.W,h:r.W,auf:24,rand:1.5})});
-  if(k.besitz&&k.besitz.alle)k.besitz.alle().forEach(function(a){var l=a.lage;if(l&&da(l[0],l[1]))L.push({key:'a'+a.k,x:l[0],y:l[1],w:l[2],h:l[3],auf:l[2]+l[3]+10,rand:-.25})});
-  if(k.wege&&k.wege.zellen)for(var v=-1;v<2;v++)for(var u=-1;u<2;u++){var z=k.wege.zellen.get((Math.floor(cam.y/1024)+v)*600+modu(Math.floor(cam.x/1024)+u,600));if(z)z[3].forEach(function(e,i){if(!/^(rest|toll|well|caravanserai|inn|fort|watchtower|signpost|ferry)$/.test(e[0]))return;var x=e[2]*1024,y=e[3]*1024;if(!da(x,y))return;
+  if(!NK10&&k.besitz&&k.besitz.alle)k.besitz.alle().forEach(function(a){var l=a.lage;if(l&&da(l[0],l[1]))L.push({key:'a'+a.k,x:l[0],y:l[1],w:l[2],h:l[3],auf:l[2]+l[3]+10,rand:-.25})});
+  if(!NK10&&k.wege&&k.wege.zellen)for(var v=-1;v<2;v++)for(var u=-1;u<2;u++){var z=k.wege.zellen.get((Math.floor(cam.y/1024)+v)*600+modu(Math.floor(cam.x/1024)+u,600));if(z)z[3].forEach(function(e,i){if(!/^(rest|toll|well|caravanserai|inn|fort|watchtower|signpost|ferry)$/.test(e[0]))return;var x=e[2]*1024,y=e[3]*1024;if(!da(x,y))return;
     var q='r'+z[0]+'/'+i,r=nkR.get(q);if(!r)nkR.set(q,r={x:x,y:y,n:0,ab:0});if(r.da)L.push({key:q,x:r.da.x,y:r.da.y,w:r.da.w,h:r.da.w,auf:70,rand:-.4});else if(r.n<4&&performance.now()>r.ab)nkSuche(r)})}
   if(LUD&&da(LUD.x,LUD.y)&&!nkStartplatz(LUD.x-4,LUD.y+15))L.push({key:'l'+LUD.x+'/'+LUD.y,x:LUD.x,y:LUD.y,w:LUD.w,h:LUD.d,auf:16,rand:0});      // LB6: das Ludusbild; auf der festen Startkarte malen es die neuen Kacheln
   nkBau.forEach(function(m,q){if(da(m.x,m.y))L.push(m)});
@@ -293,7 +294,7 @@ function starten(o){
    for(i=r;i<w-r;i+=.5)ecke(i,r+los(i,1),1);for(j=r;j<h-r;j+=.5)ecke(w-r+los(j,2),j,0);for(i=w-r;i>r;i-=.5)ecke(i,h-r+los(i,3),0);for(j=h-r;j>r;j-=.5)ecke(r+los(j,4),j,1);
    p.moveTo(P[0],P[1]);for(i=2;i<P.length;i+=2)p.lineTo(P[i],P[i+1]);p.closePath()}
   nkPf.set(m.key,p);return p}
- function nkAltbau(CX,CY,Z,W,H,ruht){var t=performance.now(),key=(cam.x>>6)+':'+(cam.y>>6),lod=cam.lod,n=TEIL<<lod,L=[],N=0;if(key!==nkGK||t-nkGT>500){nkGK=key;nkGT=t;nkG=nkGebiete()}if(!nkG.length){M.nkPlaetze=0;if(bytes>SPEICHER*.25)verdraengen();return}offenSetzen();
+ function nkAltbau(CX,CY,Z,W,H,ruht){var t=performance.now(),key=(cam.x>>6)+':'+(cam.y>>6),lod=cam.lod,n=TEIL<<lod,L=[],N=0;if(key!==nkGK||t-nkGT>500){nkGK=key;nkGT=t;nkG=nkGebiete()}if(!nkG.length){M.nkPlaetze=M.nkFehlt=0;if(bytes>SPEICHER*.25)verdraengen();return}offenSetzen();
   for(var i=0;i<nkG.length;i++){var m=nkG[i],xu=nkUm(m.x+m.w/2)-m.w/2,sx=((xu-m.y)*32-CX)/Z+W/2,sy=((xu+m.y)*16-CY)/Z+H/2;if(sx+m.w*32/Z<0||sx-m.h*32/Z>W||sy+(m.w+m.h)*16/Z<0||sy-m.auf/Z>H)continue;
    var h0=hoeheBei(umX(Math.floor(m.x+m.w/2)),Math.min(WY-1,Math.floor(m.y+m.h/2)),true);if(h0==null)continue;N++;var auf=false;
    for(var by=Math.floor(m.y/n)*n;by<m.y+m.h;by+=n)for(var bx=Math.floor(xu/n)*n;bx<xu+m.w;bx+=n){if(by<0||by>=WY)continue;var x0=umX(bx),basis=lod+':'+x0+':'+by,of=lod?null:offenBei(x0,by),k=of?basis+'|o'+of.join(','):basis,b=bilder.get(k)||bilder.get(basis);
@@ -1260,7 +1261,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   bk.postMessage({art:'feld',id:id,offen:OFFEN,lod:cam.lod,px:(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,py:(cam.x+cam.y)*16-cam.z*8+((cy-r.top)*f-cv.height/2)*Z})})}
  // NK2b: Die neue Nahansicht ist flach, der Bildkern sucht das Feld im gehobenen Gelände. Darum fragt die Karte nach der Stelle, an der das Feld unter dem Finger dort läge, und rückt nach, bis genau dieses Feld antwortet
  function nkFeld(cx,cy){if(!bk)return Promise.resolve(null);var r=cv.getBoundingClientRect(),Z=zf(),f=cv.width/(r.width||1),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY=(cam.x+cam.y)*16+((cy-r.top)*f-cv.height/2)*Z,x=(PX/32+PY/16)/2,y=(PY/16-PX/32)/2,h=hoeheAn(x,y,true),X=Math.floor(umX(x)),Y=Math.floor(y),n=0;if(h==null)h=0;
-  function hin(h){return new Promise(function(ok){var id=++feldNr;feldOk[id]=ok;bk.postMessage({art:'feld',id:id,offen:OFFEN,lod:cam.lod,px:PX,py:PY-h*8})}).then(function(a){if(!a||a.x==null)return a;var dx=a.x-X;dx-=Math.round(dx/WX)*WX;var d=dx+a.y-Y;if(!d&&!dx||++n>7)return a;return hin(h+(d>0?1:-1)*(n>3?.5:1)*Math.min(3,Math.max(1,Math.abs(d))))})}return hin(h)}
+  function hin(h){return new Promise(function(ok){var id=++feldNr;feldOk[id]=ok;bk.postMessage({art:'feld',id:id,offen:OFFEN,lod:cam.lod,px:PX,py:PY-h*8,flach:NK10?[PX,PY]:null})}).then(function(a){if(!a||a.x==null)return a;var dx=a.x-X;dx-=Math.round(dx/WX)*WX;var d=dx+a.y-Y;if(!d&&!dx||++n>7)return a;return hin(h+(d>0?1:-1)*(n>3?.5:1)*Math.min(3,Math.max(1,Math.abs(d))))})}return hin(h)}
  function tipp(cx,cy,pt,ohneAr){if(FAUST&&FAUST.tipp(cx,cy,pt))return;      // N14b2: Faust setzt ab
  if(WEGK&&!wahl&&WEGK.tipp(cx,cy))return;      // WL6
  if(geist&&geist.hand&&geist.tipp&&cam.lod<STUFEN&&!glob&&!wahl){var gp=bodenPos(cx,cy);geist.tipp(Math.floor(gp.x),Math.floor(gp.y),pt==='mouse');return}      // N12fa: Geist von Hand setzen

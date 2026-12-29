@@ -1,0 +1,48 @@
+{
+ "_info": "SK28 (SEKTE_FAHRPLAN.md): alles, was am Boot Unsinkable I gesprochen wird. sprueche: s Sandor, b Bung, i Bilge, g Gäste an Bord, n nachts. gast: Einsteigen, je Gast ein Wortwechsel [Gast, Bung, Gast, Bung, Gast mit Hut, Sandor]. szenen: Texte der kleinen Szenen der Reihe nach. fahrt, heim, tipp.",
+ "sprueche": {
+  "s": ["To glory! Or the ditch. Same direction.", "Breathe in. That is sea air. Mostly ox.", "We are ahead of schedule. There is no schedule.", "Nobody has ever drowned on this ship.", "I was shown the way. I sold the map.", "The lid stays on. That is the whole teaching.", "Sit closer. Faith needs body heat.", "The first lesson is free. So is the hat. Mostly.", "Doubt is allowed on the left side of the boat.", "I had a vision. It wanted a deposit.", "Bless your purse. I can feel it from here."],
+  "b": ["Mind the step. It minds you.", "I had a job once. Then I had a hat.", "He says I am the rudder. I thought I was Bung.", "Deep thoughts today. Lunch.", "I carried the boat here. Nobody told me about the wheels.", "The knot is holy. I can't undo it.", "Next, please. Anyone. You, tree."],
+  "i": ["Fresh waves! Still warm!", "I can't see a thing. I have never been so sure.", "One more bucket and we're at high tide.", "I used to be a waiter. The sea tips better.", "This robe was a tent. It still has a family in it.", "Is it me or is the sea getting smaller?", "Wave? One gold. Two for a storm."],
+  "g": ["Are we there yet?", "My cousin went to sea. He came back with a fish. I have a lid.", "Which one is the front?", "I only came to buy onions.", "I feel lighter. Oh. My purse.", "Somebody is breathing on my hat.", "Is the ham part of it?", "I told my wife ten minutes. In spring.", "Honestly, best boat I've ever sat in on grass.", "Do we get soup?", "I think I can see land. All of it."],
+  "n": ["Shh. The sea is asleep.", "The lid is warm. Don't ask.", "Night shift. Same waves, darker.", "I count sheep. They want hats.", "Somebody in there said goodnight."]
+ },
+ "gast": [
+  ["Is this the queue for spoons?", "Get on board.", "Of what?", "Hat first. Questions never.", "It is a lid.", "It is a BLESSED lid!"],
+  ["What does it cost?", "Nothing. Until you ask.", "I asked.", "Then sit at the back.", "Does it come in silver?", "It comes in Tuesday!"],
+  ["Where does it sail?", "There.", "That's a puddle.", "So was the ocean. Once.", "That's... actually deep.", "Ankle deep! Welcome!"],
+  ["I get seasick.", "No sea.", "Oh. Then why a boat?", "No reason.", "Finally. Honest people.", "Quick, before he thinks!"],
+  ["Is this a religion?", "It's a boat.", "And if I say no?", "You get the hat anyway.", "Well. Now I have the hat.", "They always have the hat!"],
+  ["Are you the captain?", "I'm the wind.", "The wind?", "I push.", "Safest ship I ever saw.", "Eleven trips! No survivors complained!"],
+  ["My friend is in there.", "Which one?", "I lost him Monday.", "Pick one. They're all friends.", "Hello, new Gaius.", "Embrace him! Not that hard!"],
+  ["What's in the pot?", "We don't lift the lid.", "What if I lift it?", "Then you know. Nobody wants that.", "I believe already.", "He believes! Write that down!"]
+ ],
+ "szenen": {
+  "welle": ["Storm! A small one, but a storm!", "Is it raining from below?", "That was wave forty. Ten more and you may lie down."],
+  "deckel": ["Nobody move. It moved.", "Soup?", "Never say soup.", "It stopped. It heard us. Same time tomorrow."],
+  "schnarchen": ["He is praying. Loudly.", "He is asleep.", "LAND! LAND! ...oh. Grass.", "The sea wakes us all."],
+  "steuer": ["The Wheel turns!", "New teaching: everything I said. But louder.", "Do we have to do anything?", "Nod."],
+  "polieren": ["There is a man in this lid.", "That is you, Bung.", "Handsome.", "Vanity is a sin. A small one. Three gold."],
+  "stolpern": ["Man overboard!", "I'm on land!", "That's what they all say!"],
+  "trinken": ["It says DO NOT DRINK.", "I can't read.", "And?", "I can now."],
+  "frage": ["Are we moving?", "We are always moving. Some of us inward.", "So, no.", "He's ready. Give him an oar."],
+  "kraehe": ["The anchor! They're weighing the anchor!", "That's a crow.", "That's a CUSTOMER."],
+  "hund": ["He's drinking the sea!", "Low tide! Everybody lean back!", "Good dog. Bad ocean."],
+  "gluehen": ["Are you awake?", "...", "It said no."],
+  "schlaf": ["Quiet waves only.", "Shhhplash.", "Five gold for the lullaby. It was the snoring."]
+ },
+ "fahrt": {"voll": ["Six souls! Raise the bucket!", "Full boat! Somebody push the ocean!"], "abend": ["Evening tide! Whoever is on, is on!"], "ruck": ["One!", "Two!", "Three!", "Four! That's all of them!"], "see": ["Feel the ocean!", "Behold! Wet!"], "gast": ["That was four paces.", "We could have walked. Twice."], "zurueck": ["Reverse is also forward. Have faith!", "And home! On the same wave!"], "ende": ["Now go home and tell everyone. Loudly. Wear the lid."]},
+ "heim": ["I've been abroad.", "The sea was smaller than they say.", "Nobody will believe me. Good. That's how it starts.", "I'm a sailor now. Tell my goat.", "Same grass over there. Different me.", "I kept the hat."],
+ "tipp": {
+  "sandor": ["You! Yes! You have a face like a member!", "Touch me again. That one was free.", "I see great things in you. Also breakfast."],
+  "bung": ["Hello. Hat?", "I am not allowed to lift people. Again.", "Bung. Like the thing in the barrel."],
+  "bilge": ["Who's there? Under the lid it's always evening.", "Careful, I'm loaded.", "Is that a customer or a tree?"],
+  "topf": ["Don't.", "It's just a pot. That is what it wants you to think.", "Lid stays on."],
+  "steuer": ["Eight directions. All of them up.", "Please don't touch the truth."],
+  "anker": ["It's a ham. It's an anchor. It's Thursday's.", "Fresh anchor every morning."],
+  "see": ["The Sea. One finger deep. Two in winter.", "There is a shark. He's a spoon."],
+  "fass": ["Waves, one gold. No returns. They come back anyway."],
+  "kiste": ["Halos, budget line. The good ones have handles."],
+  "rumpf": ["Built to last. Then built again.", "Eleven trips. Never wet."]
+ }
+}

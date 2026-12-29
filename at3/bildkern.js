@@ -547,6 +547,9 @@ SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;G
   if(WZ&&BAU.size&&fd&&fd.x!=null&&!fd.bau&&!(d.lod>1)){var kz=WZ.bei(holeBau,fd.x,fd.y,BB.WX);if(kz&&(!ob||kz.selbst)){var ki=WZ.ARTEN.indexOf(kz.id);ob={id:kz.id,ersatz:!!(WZB&&WZB[ki]&&WZB[ki].ersatz),klein:1,x:kz.x,y:kz.y}}}   // N12c2b2b: Kleinzeug am Weg antippen
   if(N7B2&&fd&&fd.x!=null&&!fd.bau&&OFL&&OFL.ortBei){var sk=OFL.ortBei(fd.x,fd.y);if(sk!=null){fd.stadt=stadtInfo(sk);var oh=fd.stadt&&woL()?OFL.orte.get(sk):null,hb=oh?WO.hausBei(oh,fd.x,fd.y,BB.WX):null;if(hb)fd.haus=hb}}   // N9a2: Wohnhaus unter dem Finger   // N7b2: Feld in einem Ort → Stadtkarte
   if(N7E3&&fd&&fd.stadt&&OFL&&OFL.orte){var hf=hafenBei(OFL.orte.get(fd.stadt.k),fd.x,fd.y);if(hf)fd.hafen=hf}   // N7e3: Hafen (Kai, Mole, Steg, Hafenbau) → Umschlag
+  var nu=d.flach&&self.NKUMLAND?self.NKUMLAND.treffer(d.flach[0],d.flach[1]):null;   // NK10: Haltepunkt oder Arena im flachen Bild der neuen Nahansicht
+  if(nu&&!(fd&&fd.bau)){if(ob&&(ob.x==null||Math.abs(ob.x-nu.x)>12||Math.abs(ob.y-nu.y)>12||nu.tief>=ob.x+ob.y))ob=null;if(!ob){fd=fd&&fd.x!=null?fd:{};fd.x=((nu.x%BB.WX)+BB.WX)%BB.WX;fd.y=nu.y;delete fd.stadt;if(nu.rast)fd.obj=nu.rast;
+    if(nu.arena){arInfo(nu.arena).then(function(i){fd.arena=i;self.postMessage({art:'feld',id:d.id,feld:fd})},function(){self.postMessage({art:'feld',id:d.id,feld:fd})});return}self.postMessage({art:'feld',id:d.id,feld:fd});return}}
   if(N7E1&&fd&&fd.x!=null&&!fd.bau){rastAn();if(RP){var rt=RP.treffer(d.px,d.py,fd.xu,fd.y);if(rt&&(!ob||ob.tief==null&&rt.tief>=ob.x+ob.y))ob=rt}}   // N7e1: Rastplatz vor der Natur?
   if(AR&&fd&&fd.x!=null&&!fd.bau){var at=AR.treffer(d.px,d.py,fd.xu,fd.y);   // AP3a: Arena-Park vor der Natur?
    if(at&&(!ob||at.tief>=(ob.tief!=null?ob.tief:ob.x+ob.y))){arInfo(at.l).then(function(i){fd.arena=i;self.postMessage({art:'feld',id:d.id,feld:fd})},function(){self.postMessage({art:'feld',id:d.id,feld:fd})});return}}
