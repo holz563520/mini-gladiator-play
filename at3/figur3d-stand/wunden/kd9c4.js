@@ -6,6 +6,7 @@
 // ── Für KD9c2 (Bein) und KD9c3 (Kopf): nur anmelden ──
 //   KD9STUECK.melde('t',{koerper:[['schenkel',[],8],['wade',[],3.5],['fuss',[],1.1]],gelenk:['knie','knoechel']})   Name wie in I.ab ohne Seite · je Körper [Teil, Knochen, die fest daran hängen, Kilo] · Gelenke dazwischen aus physik.js
 //   Mehr ist nicht nötig, wenn W.trenne9 mit den Maßen aus KD9STUMPF.TEILE das Glied wegnimmt. Wer anders trennt (Hals), ruft KD9STUECK.loese(W,kurz,S,()=>{…hier Haut wegnehmen…}). Dazu gehen raeume:[…] (welche Körperräume verlieren Haut) und deckel:(W2,s,S,w)=>true (eigene Schnittfläche statt des gespiegelten Stumpfs)
+//   Braucht der deckel viel Zeit, schiebt er mit W2.spaeter9.push(()=>{…}) auf, was man im ersten Bild nicht vermisst
 //   W.stuecke = [{kurz, W: eigene Wunden des Stücks, ruht, K: Körper}]
 (function(){'use strict';const{K,KN,BREIT,TB,CY,add,sub,dot,kreuz,len,norm,mal,cl,RAD}=F3,PH=KD3PHYSIK,{T,GELENK,G:GNR,qR,Rq,qm,qk,qn,qr,erlaubt}=PH,{Wunden,KOPF,hash}=KD9WUNDEN,P=Wunden.prototype,WE=KD3WERTE;
 // ══════ Zahlen ══════ Vorschläge, in Figurenpunkten, Sekunden und Kilo
@@ -17,11 +18,21 @@ melde('h',{koerper:[['unterarm',['hand'],.6]],gelenk:[]});melde('fa',{koerper:[[
 const boden=WE.welt.boden,G0=WE.welt.schwere,JE=WE.welt.meter,EINS=[[1,0,0],[0,1,0],[0,0,1]],WEIT=[0,-1e5,0],um=(R,v)=>[dot(R[0],v),dot(R[1],v),dot(R[2],v)],flip=p=>[p[0],-p[1],p[2]];
 // Achsenkreuz B in Achsen von A, und zurück
 const inA=(A,B)=>B.map(v=>um(A,v)),ausA=(A,B)=>B.map(v=>mal(A,v));
-const RICHT=[...Array(180)].map((_,i)=>{const y=1-2*(i+.5)/180,r=Math.sqrt(1-y*y),a=i*2.399963;return[r*Math.cos(a),y,r*Math.sin(a)]});
+const richtungen=n=>[...Array(n)].map((_,i)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.399963;return[r*Math.cos(a),y,r*Math.sin(a)]}),RICHT=richtungen(180),RICHTKOPF=richtungen(420)/* Zöpfe, Helmrand und Busch sind eckiger als ein Glied */;
+// KD9c4-3: äußerste Punkte in alle Richtungen. A = Zahlen x,y,z hintereinander, nur Ecken des Netzes und der Schnittrand: ein paar Hundert statt aller rund 21.000 Hautpunkte
+const aussen=(A,RI)=>{const n=A.length,da=new Set(),L=[];for(const[x,y,z]of RI){let b=-1,w=-1e9;for(let i=0;i<n;i+=3){const v=A[i]*x+A[i+1]*y+A[i+2]*z;if(v>w){w=v;b=i}}if(b>=0&&!da.has(b)){da.add(b);L.push([A[b],A[b+1],A[b+2]])}}return L};
 
 // ══════ Der Schild am Mann ══════ seine Dreiecke und Flächen im Tonbild
-const flaechen=(V,I)=>{const F=new Map();for(const i of I){const o=i*BREIT,t=V[o+14],u=V[o+6],v=V[o+7],f=F.get(t);if(!f)F.set(t,[u,v,u,v]);else{if(u<f[0])f[0]=u;if(v<f[1])f[1]=v;if(u>f[2])f[2]=u;if(v>f[3])f[3]=v}}const Q=new Set();for(const[a,b,c,d]of F.values())for(let y=Math.floor(b);y<=Math.min(TB-1,Math.ceil(d));y++)for(let x=Math.floor(a);x<Math.min(TB,Math.ceil(c));x++)Q.add(y*TB+x);return Q};
+const kisten=(V,I)=>{const F=new Map();for(const i of I){const o=i*BREIT,t=V[o+14],u=V[o+6],v=V[o+7],f=F.get(t);if(!f)F.set(t,[u,v,u,v]);else{if(u<f[0])f[0]=u;if(v<f[1])f[1]=v;if(u>f[2])f[2]=u;if(v>f[3])f[3]=v}}return F.values()};
+const flaechen=(V,I)=>{const Q=new Set();for(const[a,b,c,d]of kisten(V,I))for(let y=Math.floor(b);y<=Math.min(TB-1,Math.ceil(d));y++)for(let x=Math.floor(a);x<Math.min(TB,Math.ceil(c));x++)Q.add(y*TB+x);return Q};
+// Bis zu welcher Zeile ist jede Spalte des Tonbilds belegt?
+const belege=(H,V,I)=>{for(const[a,b,c,d]of kisten(V,I)){const y=Math.min(TB-1,Math.ceil(d))+1;if(y>Math.floor(b))for(let x=Math.floor(a);x<Math.min(TB,Math.ceil(c));x++)if(y>H[x])H[x]=y}};
 const schildVon=m=>{const{V,I}=m.netz,L=[];for(let i=0;i<I.length;i+=3)if(V[I[i]*BREIT+11]===K.schild)L.push(I[i],I[i+1],I[i+2]);return L};
+
+// Kleine Schleifen über alle Hautpunkte, jede für sich (KD9c4-3): So übersetzt der Browser sie schon beim ersten Kopf schnell
+const nurMit=(L,tb,aus)=>{for(let i=0;i<L.length;i++)if(tb[L[i].q*4+3])aus.push(L[i])},nurOhne=(L,tb)=>{const aus=[];for(let i=0;i<L.length;i++)if(!tb[L[i].q*4+3])aus.push(L[i]);return aus},merke=(L,F)=>{for(let i=0;i<L.length;i++)F[L[i].q]=1};
+const abmal=(L,von,nach,auf,stoff,tb,n)=>{for(let j=0;j<L.length;j++){const i=L[j].q*4,s=von[i],t=tb[i];nach[i]=auf[s]||stoff(s);nach[i+1]=von[i+1];nach[i+2]=von[i+2]&1;nach[i+3]=255;if(t&&t<=n&&!auf[t])stoff(t)/* KD9c4-2: Dellen und Kerben im Blech gehen mit */}};
+const kasten=(L,r,KO)=>{let a=KO[0],b=KO[1],c=KO[2],d=KO[3],e=KO[4],f=KO[5];for(let i=0;i<L.length;i++){if(L[i].r!==r)continue;const p=L[i].p,x=p[0],y=p[1],z=p[2];if(x<a)a=x;if(y<b)b=y;if(z<c)c=z;if(x>d)d=x;if(y>e)e=y;if(z>f)f=z}KO[0]=a;KO[1]=b;KO[2]=c;KO[3]=d;KO[4]=e;KO[5]=f};
 
 // ══════ Aus dem, was am Mann verschwindet, wird ein eigenes Stück ══════
 const standVon=(W,mitTon)=>({V:W.n.V.slice(),I:W.n.I.slice(),L:W.L.map(w=>({...w})),weg:W.weg?.slice()||[],nass:new Map(W.nass),haengt:(W.haengt||[]).slice(),tb:mitTon?W.n.tb.slice():null});
@@ -29,27 +40,29 @@ function loese(W,kurz,S,trennen){const d=GLIED[kurz.slice(1)]||GLIED[kurz],L=W.l
  const g=d.ohneSeite?'':kurz[0]==='l'?'L':'R',raum=n=>n==='kopf'?KOPF:T[n+g],RA=d.raeume||d.koerper.map(q=>raum(q[0])),m=W.m,H=W.haut,tb=W.n.tb;
  // Vorher merken, danach vergleichen: Das Stück ist genau der Unterschied
  // Hing es schon halb ab (KD9c1-2), liegt seine Haut zum Teil an anderer Stelle im Tonbild (HG.kopie), und kd9c1-2 hat es gerade weggeräumt: Dann gilt der Stand davor
- const alt=W.stand9||standVon(W),tbv=alt.tb||tb,HG=alt.haengt.find(q=>q.kurz[0]===kurz[0]),quelle=q=>{const k=HG?.kopie.get(q);return k!=null&&tbv[k*4+3]?k:q},jenseits=e=>S.q&&(S.q.dazu.some(n=>T[n+g]===e.r)||e.r===S.t&&(S.q.hand&&H.V[e.a+11]===K['hand'+g]||e.p[1]>S.kante(e.p)-.12)),da=[];for(const r of RA)for(const e of H.punkte(r).L){const k=quelle(e.q);da.push([e,tbv[k*4+3]>0||HG?.k==='h'&&H.V[e.a+11]===K['hand'+g]/* den Rand der Faust am Handgelenk hat kd9c1-2 schon weggenommen */,k])}trennen();
- const lebt=[];for(const[e,a,k]of da)if(a&&(k===e.q?!tb[e.q*4+3]:jenseits(e)))lebt.push(e);
- if(!lebt.length)return null;const fort=new Set(lebt.map(e=>e.q)),noch=new Set(W.weg||[]),loch=alt.weg.filter(q=>!noch.has(q));
+ const alt=W.stand9||standVon(W),tbv=alt.tb||tb,HG=alt.haengt.find(q=>q.kurz[0]===kurz[0]),quelle=q=>{const k=HG?.kopie.get(q);return k!=null&&tbv[k*4+3]?k:q},jenseits=e=>S.q&&(S.q.dazu.some(n=>T[n+g]===e.r)||e.r===S.t&&(S.q.hand&&H.V[e.a+11]===K['hand'+g]||e.p[1]>S.kante(e.p)-.12)),da=[];let lebt=[];if(!HG)for(const r of RA)nurMit(H.punkte(r).L,tbv,da);else for(const r of RA)for(const e of H.punkte(r).L)if(tbv[quelle(e.q)*4+3]>0||HG?.k==='h'&&H.V[e.a+11]===K['hand'+g]/* den Rand der Faust am Handgelenk hat kd9c1-2 schon weggenommen */)da.push(e);trennen();
+ if(!HG)lebt=nurOhne(da,tb);else for(const e of da)if(quelle(e.q)===e.q?!tb[e.q*4+3]:jenseits(e))lebt.push(e);
+ if(!lebt.length)return null;const fort=new Uint8Array(TB*TB);merke(lebt,fort);const noch=new Set(W.weg||[]),loch=alt.weg.filter(q=>!noch.has(q));
  const mitSchild=g==='L'&&!!m.schild&&d.koerper.some(q=>q[0]==='unterarm'),SI=mitSchild?schildVon(m):[],ST=flaechen(m.netz.V,SI);
  // ── Netz: nur die Dreiecke dieses Glieds, eng gepackt ──
- const I=[],V=[],neu=new Map(),nimm=(A,N)=>{for(const i of A){let j=neu.get(i);if(j==null){neu.set(i,j=V.length/BREIT);for(let k=0;k<BREIT;k++)V.push(N[i*BREIT+k])}I.push(j)}};for(const r of RA)nimm(H.D[r]||[],m.netz.V);nimm(SI,m.netz.V);
+ const I=[],V=new Float32Array(m.netz.V.length),neu=new Int32Array(V.length/BREIT).fill(-1);let vn=0;const nimm=(A,N)=>{for(const i of A){let j=neu[i];if(j<0){neu[i]=j=vn++;for(let k=0;k<BREIT;k++)V[j*BREIT+k]=N[i*BREIT+k]}I.push(j)}};for(const r of RA)nimm(H.D[r]||[],m.netz.V);nimm(SI,m.netz.V);
  // ── Nur die Stoffe, die daran vorkommen: Die Farbtafel ist knapp ──
  const o0=m.netz.tb,NA=Object.entries(m.netz.namen),namen={haut:1},farb=[m.netz.farben[m.netz.namen.haut-1]],auf=[],stoff=i=>{if(auf[i])return auf[i];const n=NA.find(q=>q[1]===i)?.[0]||'x'+i;if(namen[n]==null){farb.push(m.netz.farben[i-1]);namen[n]=farb.length}return auf[i]=namen[n]},roh=new Uint8Array(TB*TB*4),hin=q=>{const i=q*4;roh[i]=stoff(o0[i]);roh[i+1]=o0[i+1];roh[i+2]=o0[i+2]&1;roh[i+3]=255};
- for(const q of fort){hin(q);const t=tbv[quelle(q)*4];if(t&&t<=m.netz.farben.length)stoff(t)/* KD9c4-2: Dellen und Kerben im Blech gehen mit */}for(const q of ST)if(o0[q*4+3])hin(q);
- const m9={...m,vorlage:undefined,helm:null,netz:{V:new Float32Array(V),I:new Uint16Array(I),tb:roh,farben:farb,namen,teile:m.netz.teile}},X=KD9WUNDEN(m9);X.oeffne();X.zeit=W.zeit;
+ if(!HG)abmal(lebt,o0,roh,auf,stoff,tbv,m.netz.farben.length);else for(const{q}of lebt){hin(q);const t=tbv[quelle(q)*4];if(t&&t<=m.netz.farben.length)stoff(t)/* KD9c4-2: Dellen und Kerben im Blech gehen mit */}for(const q of ST)if(o0[q*4+3])hin(q);
+ const m9={...m,vorlage:undefined,helm:null,netz:{V:V.slice(0,vn*BREIT),I:new Uint16Array(I),tb:roh,farben:farb,namen,teile:m.netz.teile}},X=KD9WUNDEN(m9);X.oeffne();X.zeit=W.zeit;X.spaeter9=[];/* was ein eigener deckel erst im nächsten Bild malen will */
  // ── Blut und ältere Wunden wandern mit ──
- const nach=new Map(Object.entries(W.n.namen).map(([n,i])=>[i,X.n.namen[n]])),t2=X.n.tb,hole=(q,k=q)=>{const i=q*4,j=k*4;t2[i]=nach.get(tbv[j])||1;t2[i+1]=tbv[j+1];t2[i+2]=tbv[j+2]&1;t2[i+3]=255};for(const q of fort)hole(q,quelle(q));
+ // Ihre Hautpunkte hat der Mann schon: übernehmen statt neu suchen (KD9c4-3). Die Fächer G, in denen laufendes Blut sucht, erst wenn sie gebraucht werden
+ {const HX=X.haut,da2={};X.haut={...HX,punkte:r=>{if(!HX.D[r]||!RA.includes(+r))return HX.punkte(r);if(da2[r])return da2[r];const Hr=H.punkte(r),L=[];for(const e of Hr.L)if(fort[e.q])L.push({q:e.q,p:e.p,r:e.r,a:neu[e.a/BREIT]*BREIT});let G;return da2[r]={L,get G(){if(!G){G=new Map();const M=new Map();for(const e of L)M.set(e.q,e);for(const[z,A]of Hr.G){const B=[];for(const e of A){const n=M.get(e.q);if(n)B.push(n)}if(B.length)G.set(z,B)}}return G}}}}}
+ const nach=[];for(const n in W.n.namen)nach[W.n.namen[n]]=X.n.namen[n];const t2=X.n.tb,hole=(q,k=q)=>{const i=q*4,j=k*4;t2[i]=nach[tbv[j]]||1;t2[i+1]=tbv[j+1];t2[i+2]=tbv[j+2]&1;t2[i+3]=255};for(const{q}of lebt)hole(q,quelle(q));
  // freier Platz im Tonbild beginnt unter allem, was zum Stück gehört
- const alle=I.slice(),HH=X.n.H.fill(0),belegt=Q=>{for(const q of Q){const x=q%TB,y=(q/TB|0)+1;if(y>HH[x])HH[x]=y}};belegt(flaechen(m9.netz.V,alle));
- const e2=new Map();for(const r of RA)for(const e of X.haut.punkte(r).L)e2.set(e.q,e);const zu2=A=>(A||[]).map(e=>e2.get(e.q)).filter(Boolean);
- alt.L.forEach((w,i)=>{if(!W.L[i].fort||w.fort||!w.v9||w===HG?.w||w.haengt)return;const[a,b]=w.v9.map(v=>v/BREIT),von=X.n.V.length,n0=von/BREIT,A=alt.I.filter(j=>j>=a&&j<b);for(let j=w.v9[0];j<w.v9[1];j++)X.n.V.push(alt.V[j]);/* am hängenden Oberarm saß die Wunde am Knochen der Hand */if(HG?.k==='ua'&&w.amStueck&&W.ort(w.s).ra===HG.t)for(let j=von;j<X.n.V.length;j+=BREIT)if(X.n.V[j+11]===K['hand'+g]){X.n.V[j+11]=X.n.V[j+12]=K['oberarm'+g];X.n.V[j+1]+=14}for(const j of A)X.n.I.push(j-a+n0);const Q=flaechen(alt.V,A);for(const q of Q)if(tbv[q*4+3])hole(q);belegt(Q);
-  X.L.push({...w,nr:X.L.length,rand:zu2(w.rand),rand9:zu2(w.rand9),quellen:zu2(w.quellen),innen:w.innen.map(e=>({...e,c:[nach.get(e.c[0])||1,e.c[1]]})),rock:null,g:null,fluss:0,voll:0,v9:[von,X.n.V.length]})});
- for(const q of fort){const t=alt.nass.get(quelle(q));if(t!=null)X.nass.set(q,t)}
+ const HH=X.n.H.fill(0);belege(HH,m9.netz.V,I);
+ let E2;const e2=()=>{if(!E2){E2=new Map();for(const r of RA)for(const e of X.haut.punkte(r).L)E2.set(e.q,e)}return E2},zu2=A=>A?.length?A.map(e=>e2().get(e.q)).filter(Boolean):[];
+ alt.L.forEach((w,i)=>{if(!W.L[i].fort||w.fort||!w.v9||w===HG?.w||w.haengt)return;const[a,b]=w.v9.map(v=>v/BREIT),von=X.n.V.length,n0=von/BREIT,A=alt.I.filter(j=>j>=a&&j<b);for(let j=w.v9[0];j<w.v9[1];j++)X.n.V.push(alt.V[j]);/* am hängenden Oberarm saß die Wunde am Knochen der Hand */if(HG?.k==='ua'&&w.amStueck&&W.ort(w.s).ra===HG.t)for(let j=von;j<X.n.V.length;j+=BREIT)if(X.n.V[j+11]===K['hand'+g]){X.n.V[j+11]=X.n.V[j+12]=K['oberarm'+g];X.n.V[j+1]+=14}for(const j of A)X.n.I.push(j-a+n0);const Q=flaechen(alt.V,A);for(const q of Q)if(tbv[q*4+3])hole(q);belege(HH,alt.V,A);
+  X.L.push({...w,nr:X.L.length,rand:zu2(w.rand),rand9:zu2(w.rand9),quellen:zu2(w.quellen),innen:w.innen.map(e=>({...e,c:[nach[e.c[0]]||1,e.c[1]]})),rock:null,g:null,fluss:0,voll:0,v9:[von,X.n.V.length]})});
+ if(alt.nass.size)for(const{q}of lebt){const t=alt.nass.get(quelle(q));if(t!=null)X.nass.set(q,t)}
  // Ging es weiter oben ab, als es schon halb durch war, bleibt der alte Schnitt als Kerbe rundum
  if(HG&&HG.k!==kurz.slice(1))for(const e of lebt)if(e.r===HG.t&&Math.abs(e.p[1]-HG.S.kante(e.p))<.75&&t2[e.q*4+3])X.malt(e.q,X.S.tief,0);
- X.weg=loch.filter(q=>e2.has(q)||!t2[q*4+3]);X.gelesen=1e9;
+ X.weg=loch.filter(q=>!t2[q*4+3]||e2().has(q));X.gelesen=1e9;
  // ── Schnittfläche: derselbe Stumpf, am Schnitt gespiegelt ──
  const w={s:S.s,innen:[],rand:[],gefuellt:0,voll:0,menge:0,g:null,quellen:[],fluss:0,an:X.zeit,nr:X.L.length};X.L.push(w);const v0=X.n.V.length,i0=X.n.I.length;try{w.echt=!!(d.deckel||deckel)(X,S.s,S,w)}catch(e){if(e.message!=='Tonbild voll')throw e;X.n.V.length=v0;X.n.I.length=i0}w.v9=[v0,X.n.V.length];if(!w.echt)w.O??=X.ort(S.s).O;
  X.netz.wund={V:new Float32Array(X.n.V),I:new Uint16Array(X.n.I),stand:1};X.stuempfe=[{s:S.s,w,kurz,S}];
@@ -66,11 +79,13 @@ class Stueck{constructor(W,X,m9,kurz,S,d,g,L,lebt,SI,HG){this.von=W;this.W=X;thi
  // Alle Knochen im Augenblick des Hiebs, auch Schild, Hals und Gesicht
  const k=F3.knochen(W.m,L.Q,{dreh:0,hoch:0}),gr=W.m.gross||1,R={},O={};for(const n in k.VR)if(k.VR[n].map&&k.VO[n]){const f=/kopf|waffe|schild/.test(n)?1:gr;R[n]=k.VR[n].map(a=>a.map(v=>v/f));O[n]=k.VO[n].map(v=>v/gr)}for(const n in L.R)if(R[n]&&!/becken|brust/.test(n)){R[n]=L.R[n];O[n]=L.O[n]}
  const V0=W.vor9,dt=W.dt9||1/60,fest=n=>n==='gesicht'?'kopf':n;
- this.K=d.koerper.map(([n0,mit,kilo],i)=>{const n=n0+g,RB=R[n],OB=O[n],r=n0==='kopf'?KOPF:T[n],P0=[];for(const e of lebt)if(e.r===r||!i&&!d.koerper.some(q=>(q[0]==='kopf'?KOPF:T[q[0]+g])===e.r))P0.push(um(RB,sub(W.wo(L,e),OB)));
+ this.K=d.koerper.map(([n0,mit,kilo],i)=>{const n=n0+g,RB=R[n],OB=O[n],r=n0==='kopf'?KOPF:T[n],KO=[1e9,1e9,1e9,-1e9,-1e9,-1e9],P0=[],dazu=(x,y,z)=>{if(x<KO[0])KO[0]=x;if(y<KO[1])KO[1]=y;if(z<KO[2])KO[2]=z;if(x>KO[3])KO[3]=x;if(y>KO[4])KO[4]=y;if(z>KO[5])KO[5]=z};
+  // Ausmaße aus allen Hautpunkten (in den Achsen ihres Knochens liegen sie schon richtig), zum Auflegen nur die Ecken des Netzes jenseits des Schnitts und die Haut dicht am Schnittrand
+  const nah=S.q&&r===S.t;kasten(lebt,r,KO);if(nah||!i&&d.raeume)for(const e of lebt){const p=e.p;if(e.r===r){if(nah&&p[1]-S.kante(p)<.5)P0.push(p[0],p[1],p[2])}else if(!i&&!d.koerper.some(q=>(q[0]==='kopf'?KOPF:T[q[0]+g])===e.r)){const x=um(RB,sub(W.wo(L,e),OB));dazu(...x);P0.push(...x)}}
+  {const H=W.haut,da=new Uint8Array(H.P.length/3);for(const j of H.D[r]||[])if(!da[j]){da[j]=1;const p=[H.P[j*3],H.P[j*3+1],H.P[j*3+2]];if(!S.q||r!==S.t||(S.q.hand&&H.V[j*BREIT+11]===K['hand'+g])||p[1]>S.kante(p))P0.push(p[0],p[1],p[2])}}
   const kn={},an=x=>{const y=R[x+g]?x+g:x;if(R[y])kn[y]={R:inA(RB,R[fest(y)]),o:um(RB,sub(O[y],OB))}};mit.forEach(an);const PS=[];if(n0==='unterarm'&&SI.length){kn.schild={R:inA(RB,R.schild),o:um(RB,sub(O.schild,OB))};for(const j of new Set(SI)){const v=W.m.netz.V,p=j*BREIT;PS.push(add(mal(kn.schild.R,[v[p],v[p+1],v[p+2]]),kn.schild.o))}}
   const mitte=A=>{const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const p of A)for(let c=0;c<3;c++){a[c]=Math.min(a[c],p[c]);b[c]=Math.max(b[c],p[c])}return[a.map((v,c)=>(v+b[c])/2),a.map((v,c)=>(b[c]-v)/2)]};
-  const[c1,h1]=mitte(P0.length?P0:[[0,0,0]]),sk=PS.length?KD4SCHADENWERTE.WAFFEN[W.m.schild.def]?.kilo||M.schildKilo:0,ma=kilo+sk,c=PS.length?add(c1.map(v=>v*kilo/ma),mitte(PS)[0],sk/ma):c1,h=PS.length?mitte([...P0,...PS])[1]:h1,A=[...P0,...PS],pk=[];
-  for(const ri of RICHT){let b=null,w=-1e9;for(const p of A){const x=dot(p,ri);if(x>w){w=x;b=p}}if(b&&!pk.includes(b))pk.push(b)}
+  const leer=KO[0]>KO[3],c1=[0,1,2].map(j=>leer?0:(KO[j]+KO[j+3])/2),h1=[0,1,2].map(j=>leer?0:(KO[j+3]-KO[j])/2),sk=PS.length?KD4SCHADENWERTE.WAFFEN[W.m.schild.def]?.kilo||M.schildKilo:0,ma=kilo+sk,c=PS.length?add(c1.map(v=>v*kilo/ma),mitte(PS)[0],sk/ma):c1,h=PS.length?(PS.forEach(p=>dazu(...p)),[0,1,2].map(j=>(KO[j+3]-KO[j])/2)):h1,pk=aussen([...P0,...PS.flat()],r===KOPF?RICHTKOPF:RICHT);if(!pk.length)pk.push([0,0,0]);
   const Ib=[h[1]**2+h[2]**2,h[0]**2+h[2]**2,h[0]**2+h[1]**2].map(v=>1/(ma*Math.max(v,5)/3*1.25)),X0=add(OB,mal(RB,c)),b={n,n0,kn,c,im:1/ma,ii:Ib,pk:pk.map(p=>sub(p,c)),X:X0,Q:qR(RB),R:RB,v:[0,0,0],w:[0,0,0],a:sub([c1[0],c1[1]-h1[1],c1[2]],c),e:sub([c1[0],c1[1]+h1[1],c1[2]],c),r:Math.min(h1[0],h1[2]),weit:Math.max(...pk.map(p=>len(sub(p,c)))),trifft:false};
   // Schwung, den das Glied schon hatte
   if(V0?.R[n]){const x1=add(V0.O[n],mal(V0.R[n],c));b.v=sub(X0,x1).map(v=>v/dt);b.w=qr(qm(b.Q,qk(qR(V0.R[n])))).map(v=>v/dt);const l=len(b.v),lw=len(b.w);if(l>220)b.v=b.v.map(v=>v*220/l);if(lw>M.dreh)b.w=b.w.map(v=>v*M.dreh/lw)}return b});
@@ -83,7 +98,7 @@ class Stueck{constructor(W,X,m9,kurz,S,d,g,L,lebt,SI,HG){this.von=W;this.W=X;thi
   const Rt=L.R[PH.TEIL[S.s.t]]||b.R,ri=mal(Rt,norm(S.s.ri)),ma=this.K.reduce((s,q)=>s+1/q.im,0),v=cl(Math.sqrt(2*M.schwung*Math.max(4,S.s.wucht||30)/Math.min(ma,3))*JE,...M.tempo),z=norm([ri[0],Math.min(0,ri[1])*.5-M.hoch,ri[2]+M.vor]),C=add(b.X,mal(b.R,Cl));
   for(const q of this.K)q.v=add(q.v.map(x=>x*.6),z,v);const w=this.traege(b,kreuz(sub(C,b.X),z.map(x=>x*v/b.im*.55)));b.w=add(b.w,w);const l=len(b.w);if(l>M.dreh)b.w=b.w.map(x=>x*M.dreh/l)}
  this.L={R:{},O:{},Q:{stueck9:this},tuch:false};for(const n of KN){this.L.R[n]=EINS;this.L.O[n]=WEIT}this.stelle();this.P={stueck9:1,miene:'dead',leben:{haut:0}}}
- mitteCut(S,lebt){let b=lebt[0],w=1e9;const C=S.C||[0,0,0];for(const e of lebt){if(S.t!=null&&e.r!==S.t)continue;const d=len(sub(e.p,C));if(d<w){w=d;b=e}}return b}
+ mitteCut(S,lebt){let b=lebt[0],w=1e18;const[x,y,z]=S.C||[0,0,0];for(const e of lebt){if(S.t!=null&&e.r!==S.t)continue;const p=e.p,d=(p[0]-x)**2+(p[1]-y)**2+(p[2]-z)**2;if(d<w){w=d;b=e}}return b}
  traege(b,v){const u=um(b.R,v);return mal(b.R,[u[0]*b.ii[0],u[1]*b.ii[1],u[2]*b.ii[2]])}
  dreh(b,v){const q=b.Q,[x,y,z]=v;b.Q=qn([q[0]+.5*(x*q[3]+y*q[2]-z*q[1]),q[1]+.5*(y*q[3]+z*q[0]-x*q[2]),q[2]+.5*(z*q[3]+x*q[1]-y*q[0]),q[3]-.5*(x*q[0]+y*q[1]+z*q[2])]);b.R=Rq(b.Q)}
  // Stelle ra an b (und rb an c) um d verschieben, höchstens hoechst. Gibt zurück, wie viel
@@ -98,11 +113,14 @@ class Stueck{constructor(W,X,m9,kurz,S,d,g,L,lebt,SI,HG){this.von=W;this.W=X;thi
     for(let j=0;j<this.G.length;j++){const b=this.K[j],c=this.K[j+1],f=1-Math.exp(-h*M.gelenk),d=sub(c.w,b.w),s=b.ii[0]+c.ii[0];b.w=add(b.w,d,f*b.ii[0]/s);c.w=add(c.w,d,-f*c.ii[0]/s)}}
    this.weiche(dt);for(const b of this.K){if(this.von.wand)for(const p of[b.a,b.e]){const x=add(b.X,mal(b.R,p)),c=this.von.wand(x[0],x[1],x[2],b.r);if(c){b.X=[b.X[0]+c[0],b.X[1],b.X[2]+c[1]];const l=Math.hypot(...c)||1,vn=(b.v[0]*c[0]+b.v[2]*c[1])/l;if(vn<0){b.v[0]-=c[0]/l*vn*1.15;b.v[2]-=c[1]/l*vn*1.15}}}if(b.X.some(v=>!Number.isFinite(v)))throw Error('Stück entgleist')}
    const ruhig=auf&&this.K.every(b=>len(b.v)<M.ruhe[0]&&len(b.w)<M.ruhe[1]);this.still=ruhig?this.still+dt:0;if(this.still>M.ruhe[2]){this.ruht=true;this.tief0=null;for(const b of this.K){b.v=[0,0,0];b.w=[0,0,0]}}this.stelle()}
+  // Was der deckel aufgeschoben hat, kommt im Bild nach dem Hieb. Der erste Schritt läuft noch im selben Bild wie das Abtrennen, so lange wartet auch das Blut
+  if(this.W.spaeter9.length){if(!this.warte){this.warte=dt;return}this.W.offen=false;for(const f of this.W.spaeter9.splice(0))f();dt+=this.warte}
   this.blute(dt)}
  boden(b){if(b.X[1]+b.weit<boden)return;for(const p of b.pk){let r=mal(b.R,p);const y=b.X[1]+r[1]-boden;if(y<=0)continue;const no=this.zieh(b,r,[0,-y,0]);b.an+=no;r=mal(b.R,p);const v=sub(add(b.X0,mal(b.R0,p)),add(b.X,r));v[1]=0;this.zieh(b,r,v,null,null,no*M.reibung)}}
  // Männer: wer darauf tritt oder fällt, schiebt es zur Seite. Nur waagerecht, mit begrenztem Tempo
  stoesse(f){for(const W of this.von.alle||[this.von]){const L=W.lage9;if(!L||W===this.von&&this.zeit<M.frei)continue;const B=L.O.becken,z=this.K[0].X,m=add(B,mal(L.R.becken,[0,-30,0]));if(Math.hypot(m[0]-z[0],m[2]-z[2])>75)continue;for(const[a,e,r]of glieder(W,L))for(const b of this.K){const p=add(b.X,mal(b.R,b.a)),q=add(b.X,mal(b.R,b.e)),[d,x,y]=nah(a,e,p,q),t=r+b.r-d;if(t>0)f(b,t,x,y)}}}
- weiche(dt){this.stoesse((b,t,x,y)=>{let n=[y[0]-x[0],0,y[2]-x[2]];if(Math.hypot(n[0],n[2])<.5)n=[b.X[0]-x[0]+.01,0,b.X[2]-x[2]];n=norm(n);const soll=Math.min(M.schieb,t*14),v=dot(b.v,n);if(v<soll){b.v=add(b.v,n,soll-v)}})}
+ weiche(dt){const S=[];this.stoesse((b,t,x,y)=>{let n=[y[0]-x[0],0,y[2]-x[2]];if(Math.hypot(n[0],n[2])<.5)n=[b.X[0]-x[0]+.01,0,b.X[2]-x[2]];S.push([b,t,norm(n)])});
+  for(const[b,t,n]of S){if(b.trifft&&S.some(q=>q[0]===b&&dot(q[2],n)<-.3)){/* eingeklemmt, etwa zwischen den Beinen eines Liegenden: Beide Seiten schöben es sonst endlos hin und her (KD9c4-3) */b.v[0]*=.8;b.v[2]*=.8;continue}const soll=Math.min(M.schieb,t*14),v=dot(b.v,n);if(v<soll)b.v=add(b.v,n,soll-v)}}
  weckt(){if((this.takt=(this.takt||0)+1)%3)return;let t0=0;this.stoesse((b,t)=>{t0=Math.max(t0,t)});if(this.tief0==null)this.tief0=t0;else if(t0>this.tief0+.7){this.ruht=false;this.still=0}else this.tief0=Math.min(this.tief0,t0)}
  // Kein Herz schiebt mehr: Es läuft aus, wird bleich und trocknet
  blute(dt){const X=this.W,t=this.zeit,b=M.blutet[0]*this.voll*Math.exp(-t/M.blutet[1]);let d=dt;if(this.ruht&&t>14&&!X.laeufer.length){/* kaum noch etwas zu tun */if((this.faul=(this.faul||0)+1)%15)return;d=dt*15;X.tn=14}X.schritt(d,this.L,null,X.L.map((_,i)=>i===X.L.length-1&&b>.02?b:0));
