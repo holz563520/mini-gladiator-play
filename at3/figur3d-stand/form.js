@@ -166,7 +166,7 @@ function knochen(m,P,sicht){const g0=m.gross||1,R={},O={},setz=(n,r,p)=>{R[n]=r;
  if(P.skelett){const K3=P.skelett;Object.assign(R,K3.R);Object.assign(O,K3.O);Object.assign(A,K3.A);Object.assign(beuge,K3.beuge);const b=O.becken,c=O.brust;be.splice(0,3,...b);Rb.splice(0,3,...R.becken);O.becken=add(b,mal(Rb,[0,30,0]));O.brust=add(c,mal(R.brust,[0,-CY,0]));const a=add(c,mal(R.brust,[0,-3,-.6])),k=add(O.kopf,mal(R.kopf,[0,5,-.8])),d=sub(k,a),E=norm(d),X=norm(kreuz(E,R.brust[2]));setz('hals',[X,E.map(v=>v*len(d)/12),norm(kreuz(X,E))],a)}
  const quer=(E,b)=>{const B=Math.abs(dot(E,b))<.95?b:[0,1,0];return norm(kreuz(E,B))};
  if(m.waffe){const w=P.waffe||{},E=norm(w.ri||[0,.95,.3]),N=quer(E,w.flach||[1,0,0]);setz('waffe',[N,E,kreuz(N,E)],w.ort/* KD4d: liegt sie im Sand oder kommt sie aus der Physik, steht hier ihr Ort */||A['hand'+(w.hand||'r').toUpperCase()])}
- if(m.schild){const r=lage(...(P.schild?.dreh||[0,0,0]));setz('schild',r,add(A.handL,r[2],2.6))}
+ if(m.schild){const r=P.schild?.R||lage(...(P.schild?.dreh||[0,0,0]));setz('schild',r,add(A.handL,r[2],2.6))}
  const TUCH=tuch(m,P,R,A,be,Rb);
  // Welt und Betrachter
  const W=lage(...(P.ganz?.dreh||[])),wo=P.ganz?.p||[0,0,0],s=Math.sin(sicht.dreh*RAD),c=Math.cos(sicht.dreh*RAD),Sh=Math.sin((sicht.hoch||0)*RAD),Ch=Math.cos((sicht.hoch||0)*RAD),dir=v=>{const x=v[0]*c+v[2]*s,d=v[2]*c-v[0]*s;return[x,v[1]*Ch+d*Sh,d*Ch-v[1]*Sh]},ort=p=>{const q=dir(add(mal(W,p),wo));return[q[0]*g0+(sicht.x||0),q[1]*g0+(sicht.y||0),q[2]*g0+(sicht.z||0)]};

@@ -31,11 +31,11 @@ const WAFFEN={
  // ohne Waffe
  faust:    {kilo:0,sp:0,hand:1,laenge:0,st:{faust:stumpf('Knöchel der Faust',0,11,{schlag:[2.1,8.2]/* bewegte Masse und Tempo bei Kraft 50 */,weich:.8/* die Hand gibt nach */})}},
  // Schildstoß: der ganze Mann schiebt, das Schild ist nur die Fläche
- buckler:    {kilo:1.2,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,16,{schlag:[4.2,6],nach:12,weich:.7})}},
- smallshield:{kilo:2.4,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,26,{schlag:[6.5,5.1],nach:18,weich:.6}),rand:stumpf('Schildrand',0,5,{schlag:[3,6]})}},
- roundshield:{kilo:4,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,32,{schlag:[9.5,4.4],nach:26,weich:.55}),rand:stumpf('Schildrand',0,6,{schlag:[4.4,5.3]})}},
- scutum:     {kilo:6.8,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,45,{schlag:[15,3.6],nach:36,weich:.5}),rand:stumpf('Schildrand',0,7,{schlag:[7,4.3]})}},
- tower:      {kilo:10,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildfläche',0,90,{schlag:[20,3],nach:44,weich:.45}),rand:stumpf('Schildrand',0,9,{schlag:[10,3.4]})}}};
+ buckler:    {kilo:1.2,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,16,{schlag:[4.2,6],nach:12,weich:.7}),rand:stumpf('Schildrand',0,4,{schlag:[2,7]}),flaeche:stumpf('Schildfläche',0,45,{schlag:[4.2,5.6],nach:12,weich:.55})}},
+ smallshield:{kilo:2.4,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,26,{schlag:[6.5,5.1],nach:18,weich:.6}),rand:stumpf('Schildrand',0,5,{schlag:[3,6]}),flaeche:stumpf('Schildfläche',0,75,{schlag:[6.5,4.8],nach:18,weich:.5})}},
+ roundshield:{kilo:4,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,32,{schlag:[9.5,4.4],nach:26,weich:.55}),rand:stumpf('Schildrand',0,6,{schlag:[4.4,5.3]}),flaeche:stumpf('Schildfläche',0,110,{schlag:[9.5,4.1],nach:26,weich:.45})}},
+ scutum:     {kilo:6.8,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,45,{schlag:[15,3.6],nach:36,weich:.5}),rand:stumpf('Schildrand',0,7,{schlag:[7,4.3]}),flaeche:stumpf('Schildfläche',0,130,{schlag:[15,3.4],nach:36,weich:.42})}},
+ tower:      {kilo:10,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,90,{schlag:[20,3],nach:44,weich:.45}),rand:stumpf('Schildrand',0,9,{schlag:[10,3.4]}),flaeche:stumpf('Schildfläche',0,170,{schlag:[20,2.9],nach:44,weich:.38})}}};
 
 // Je Stoff drei Widerstände. stich, schnitt: so viel Joule hält er gegen die Normspitze (0,1 cm²) und die Normschneide (10 cm, scharf) auf.
 // wucht: [schluckt so viel Joule, davon kommt dieser Anteil durch] · breit: auf so viel cm² verteilt er den Schlag · delle: ab so viel Joule je cm² beult er ein und verteilt schlechter · gleitet: ab diesem Winkel rutscht die Waffe ab
