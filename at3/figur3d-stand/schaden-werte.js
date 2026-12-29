@@ -16,7 +16,7 @@ const WAFFEN={
  long:     {...klinge(1.25,20,76),     st:{spitze:spitze('Spitze',76,.24,4,55,{stoss:.9,dreht:1,rest:.6}),schneide:schneide('Schneide',58,12,1,12,{rest:1,kante:.3}),flach:stumpf('flache Seite',58,24),knauf:stumpf('Knauf',-9,4.5,{nah:1})}},
  greatsword:{...klinge(2.3,30,108,{hand:2}),st:{spitze:spitze('Spitze',108,.32,4.6,60,{stoss:.85,dreht:1,rest:.6}),schneide:schneide('Schneide',84,14,.95,16,{rest:1,kante:.3}),flach:stumpf('flache Seite',84,28),knauf:stumpf('Knauf',-14,6,{nah:1})}},
  axe:      {kilo:1.2,sp:40,hand:1,laenge:56,st:{schneide:schneide('Schneide',51,8.5,.8,9),ruecken:stumpf('Rücken des Beils',50,8),stiel:stumpf('Stiel',28,14,{matt:.4})}},
- doubleaxe:{kilo:2.5,sp:58,hand:2,laenge:88,st:{schneide:schneide('Schneide',80,13,.75,14),stiel:stumpf('Stiel',42,18,{matt:.4})}},
+ doubleaxe:{kilo:2.5,sp:58,hand:2,laenge:88,st:{schneide:schneide('Schneide',80,13,.75,14),kopf:stumpf('Stirn der Axt, gestoßen',86,9,{matt:.5})/* BF2-3c */,stiel:stumpf('Stiel',42,18,{matt:.4})}},
  club:     {kilo:1.5,sp:36,hand:1,laenge:62,st:{kopf:stumpf('dickes Ende',50,14),stiel:stumpf('Stiel',24,14,{matt:.4})}},
  mace:     {kilo:1.7,sp:43,hand:1,laenge:56,st:{kopf:stumpf('Kopf mit Rippen',51,3),stiel:stumpf('Stiel',28,12,{matt:.4})}},
  hammer:   {kilo:2.4,sp:62,hand:2,laenge:86,st:{kopf:stumpf('Hammerkopf',78,12),stiel:stumpf('Stiel',45,18,{matt:.4})}},
