@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='008375b7', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='5d2931b2', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=(/[?&]gk=1(?![0-9])/.test(location.search)||!(/[?&]gk=0(?![0-9])/.test(location.search)||navigator.webdriver));   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16. Seit GK53b Standard (Ja von Thomas, 25.12.2026), ?gk=0 holt die alte zurück, Testbrowser (navigator.webdriver) bekommen die alte, außer mit ?gk=1. Dieselbe Regel in startwahl.js, spiel.js, gk/gk.js; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 var NKW=GKW&&/[?&]nk=1(?![0-9])/.test(location.search);   // NK2b: eine Kamera bis 4× (NAHANSICHT_FAHRPLAN.md), nur mit ?nk=1. GK zeigt dann auch ⅛ bis 4×, zeichnen() malt nur noch das Bewegliche und noch nicht Übertragene darüber (nkFlach: Höhe 0). Ohne Schalter läuft kein Zeichen davon
@@ -143,7 +143,7 @@ function starten(o){
      gezogen:function(){if(SUK)SUK.ziehen();if(NWEG)NWEG.ziehen();if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},
      fertig:function(){if(!M.bereit&&SB19){M.bereit=true;M.sb19.bereitMs=Math.round(performance.now())}if(wahl&&wahl.bereit){var f=wahl.bereit;wahl.bereit=null;f()}},
      ausfall:function(w){GA=null;console.warn('GK:',w);zFest=false;blickK=-1;blick();melden();plan()}})})
-   .then(function(a){if(!a)return;if(tot||nr!==gkNr)a.ende();else{GA=a;GA.ludus(LUDQ);GA.reiche(gkRe);if(NKW&&GA.k.dinge&&GA.k.dinge.an)GA.k.dinge.quelle('arbeiter',{rang:100,liste:nkArbeiter,tipp:function(d){var e=PER.get(d.id);return!!e&&!!o.beiPerson&&o.beiPerson(perInfo(d.id,e))!==false}});plan()}},function(e){console.warn('GK:',e&&e.message||e)})})()}
+   .then(function(a){if(!a)return;if(tot||nr!==gkNr)a.ende();else{GA=a;GA.ludus(LUDQ);GA.reiche(gkRe);if(NKW&&GA.k.dinge&&GA.k.dinge.an)GA.k.dinge.quelle('arbeiter',{rang:100,liste:nkArbeiter,tipp:function(d){var e=PER.get(d.id);return!!e&&!!o.beiPerson&&o.beiPerson(perInfo(d.id,e))!==false}});if(NKW&&GA.k.nahTiere&&GA.k.nahTiere.start)GA.k.nahTiere.start(NKTIER);plan()}},function(e){console.warn('GK:',e&&e.message||e)})})()}
  // Auf die durchsichtige Karte über GK: was GK noch nicht selbst zeichnet, solange die Lage übereinstimmt (⅟16 bis ⅟128), dazu das Kreuz der Startplatz-Wahl
  function gkMalen(eben,W,H,bei){g.imageSmoothingEnabled=false;var lod=cam.lod;var R=gkReis();if(SUK)SUK.folge();if(NWEG)NWEG.folge();if(FOLGE&&R&&!(NKW&&lod<STUFEN))gkFolge(R);else if(FOLGE)folgeKamera();      // NK2b: Geht der Flug in die Nähe, gilt schon unterwegs die Lage von dort
   M.verkehrSichtbar=0;
@@ -349,6 +349,7 @@ var t0=performance.now(),WG=0;
   besGeht=false;if(BESU.size&&lod<STUFEN){var tb=performance.now();besucherMalen(CX,CY,Z,W,H);M.besucherMs=performance.now()-tb;if(M.besucherMs>(M.maxBesucherMs||0))M.maxBesucherMs=M.besucherMs;if(besGeht){weiter=true;WG|=16}}      // AR2b: Zuschauer
   if(LASTMAL&&lod<STUFEN){var tl=performance.now();if(LASTMAL(LMAPI,CX,CY,Z,W,H)){weiter=true;WG|=32}M.lastMalMs=performance.now()-tl;if(M.lastMalMs>(M.maxLastMalMs||0))M.maxLastMalMs=M.lastMalMs}      // N12e0b: Lasttest-Besucher (lastbesucher.js)
   if(FAUST&&lod<STUFEN){if(FAUST.malen(FAPI,CX,CY,Z,W,H)){weiter=true;WG|=64}}      // N14b2: Faust des Lanista (faust.js)
+  if(NF&&nkTiere())nkKaesten(performance.now());      // NK14
   tierGeht=false;if(TIER.size&&lod<STUFEN){tiereMalen(CX,CY,Z,W,H);if(tierGeht){weiter=true;WG|=128}}      // G8: Rehe
   if(MEUTE.length&&lod<STUFEN){var tm=performance.now();meuteMalen(CX,CY,Z,W,H);M.meuteMs=performance.now()-tm}      // N10c2b1: Meute der Hatz
   if(RENNH&&lod<STUFEN){var tr=performance.now();if(RENNH.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=256}M.rennhundeMs=performance.now()-tr}      // N12k2c1: Hunderennen (rennhunde.js)
@@ -748,6 +749,13 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function nkBild(D,id,c,sx,sy,K,m,x,y,ax,ay,zu){var n=D.length,d=nkTopf[n]||(nkTopf[n]={id:0,bild:null,sx:0,sy:0,sw:0,sh:0,x:0,y:0,ax:0,ay:0,m:1,umriss:1,zu:0,fu:0,fv:0,k:0,bx:0,by:0,bw:0,bh:0,quelle:'',nr:0,ord:0});      // dieselben Objekte in jedem Bild
   d.id=id;d.bild=c;d.sx=sx;d.sy=sy;d.sw=K.w;d.sh=K.h;d.x=x;d.y=y;d.ax=ax;d.ay=ay;d.m=m;d.umriss=zu?0:1;d.zu=zu?1:0;D.push(d)}
  var nkTopf=[], nkListe=[];
+ // NK14: Wildtiere, Rehe und Meute zeigt gk/nah/tiere.js in derselben Schicht. nkTier(e,x,y): gehört das Tier dorthin (true) oder noch auf weltCv, weil daneben ein Bild auf weltCv liegt (wie nkFrei6)? Beim Wechsel malen beide neu. Notausschalter ?nk14=0
+ function nkTiere(){return nkDinge()&&!!GA.k.nahTiere&&!!GA.k.nahTiere.an&&GA.k.nahTiere.an()}
+ function nkTier(e,x,y){if(!NKW)return false;var f=nkTiere()&&nkFrei6(x,y);if(f!==e.f14){e.f14=f;plan();nkNeu()}return f}
+ function nkTierTipp(cx,cy,finger){if(!nkTiere()||WZ_AKTIV())return false;var r=cv.getBoundingClientRect(),d=GA.k.dinge.bei(cx-r.left,cy-r.top,finger);return !!d&&GA.k.nahTiere.tipp(d)}
+ var NKTIER={frei:nkTier,kaesten:function(t){nkKaesten(t)},sicht:function(){return !tot&&!cv.hidden&&cam.lod<STUFEN&&!glob},um:nkUm,tick:function(){return plTick()},rehe:function(){return TIER},rehLage:function(e,t){return tierLage(e,t)},rehBild:function(e){return TBILD&&TBILD[e.dir&3]},
+  meute:function(){return MEUTE},meuteLage:function(t,tk){return meLage(t,tk)},meuteBild:function(){return meuteBild()},wild:function(){return WILD},wildBild:function(e){return wildBild(e)},welt:function(){return TWELT&&TWELT.nah?TWELT:null},
+  bei:{tier:function(id,e){return !!o.beiTier&&o.beiTier({id:id,zust:e.zust})},hund:function(d,t){return !!o.beiMeute&&o.beiMeute({hund:d,q:t.q,zu:t.zu,ort:t.ort,ziel:t.ziel})},wild:function(e){return !!o.beiWild&&o.beiWild(wildInfo(e))}}};
  function personenMalen(CX,CY,Z,W,H,D){var ND=nkDinge(),GA=gang(),gl=null,t=performance.now(),n=0,geht=false,nah=cam.nah&&!F1CAUS,fehlt=0,ruht=t-zoomZeit>RUHE_MS;
   if(ND)nkKaesten(t);
   PER.forEach(function(e,id){var L=perLage(e,t),x=L[0],y=L[1];x+=Math.round((cam.x-x)/WX)*WX;var h=ND?0:hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;if(e.ob)h=figH(e,x,y,h);   // N11b4b
@@ -783,14 +791,14 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   for(var i=0;i<n;i++){var o2=1+i*5,id=a[o2],e=TIER.get(id),px=a[o2+1],py=a[o2+2];
    if(e){var L=tierLage(e,t);e.px0=L[0]*256;e.py0=L[1]*256}else{e={px0:px,py0:py};neuB=true}
    if(e.px!==px||e.py!==py||e.dir!==a[o2+3])neuB=true;e.px=px;e.py=py;e.dir=a[o2+3];e.zust=a[o2+4];neuM.set(id,e)}
-  if(neuM.size!==TIER.size)neuB=true;TIER=neuM;tierT=t;M.tiere=n;if(neuB&&cam.lod<STUFEN&&!glob)plan()}
+  if(neuM.size!==TIER.size)neuB=true;TIER=neuM;tierT=t;M.tiere=n;if(neuB&&cam.lod<STUFEN&&!glob){plan();nkNeu()}}
  function tierBilder(objekte){var ob=objekte&&objekte['tier-reh'];TBILD=null;if(!ob||!ob.bild)return;TBILD=[];
   for(var r=0;r<4;r++){var b=S.richtungsBild(ob,r)||ob.bild,c=S.zuCanvas(b,S.PALETTE);TBILD.push({c:c,p:punktBild(c),w:b.w,h:b.h,ax:b.ax,ay:b.ay})}}
  function tierBei(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=22*f*f*22;
   TIER.forEach(function(e,id){if(e.sx==null||e.sx<-1e8)return;var dx=e.sx-px,dy=e.sy-8*f/(zf())-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best={id:id,zust:e.zust}}});return best}
  function tiereMalen(CX,CY,Z,W,H){var t=performance.now(),n=0,geht=false;
   TIER.forEach(function(e){var L=tierLage(e,t),x=L[0],y=L[1];x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;
-   var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;e.sx=-1e9;if(sx<-32||sy<-32||sx>W+32||sy>H+48)return;n++;if(L[2])geht=true;e.sx=sx;e.sy=sy;
+   var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;e.sx=-1e9;if(sx<-32||sy<-32||sx>W+32||sy>H+48)return;n++;e.sx=sx;e.sy=sy;if(TBILD&&nkTier(e,x,y))return;if(L[2])geht=true;
    var B=TBILD&&TBILD[e.dir&3],vd=verdeckt(x,y,B?B.ay:14);
    if(B)g.drawImage(vd?B.p:B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)));
    else{g.fillStyle=ERSATZ;g.fillRect(Math.round(sx-6/Z),Math.round(sy-10/Z),Math.max(2,Math.round(12/Z)),Math.max(2,Math.round(10/Z)))}});
@@ -804,7 +812,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // (grasen, wandern, fliehen, jagen, Rudel folgt Leittier), auch in First Person. Bis zum Laden und ohne Tierkern stehen sie still wie in T1b. Notausschalter ?t2=0. ──
  var TWELT=null, TW_LADE=false, TW_ERDE=null, TW_AUS=WILD_AUS||/[?&]t2=0/.test(location.search||''), TWAPI=null;
  function twLaden(){if(TW_AUS||TW_LADE||tot)return;TW_LADE=true;
-  TWAPI={g:g,cv:cv,WX:WX,umX:umX,S:S,BASIS:BASIS,V:V,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},verdeckt:function(x,y,a){return verdeckt(x,y,a)},
+  TWAPI={nk:function(e,x,y){return nkTier(e,x,y)},neu:function(){nkNeu()},um:nkUm,g:g,cv:cv,WX:WX,umX:umX,S:S,BASIS:BASIS,V:V,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},verdeckt:function(x,y,a){return verdeckt(x,y,a)},
    punkt:function(c){return punktBild(c)},plan:function(){plan()},objekte:function(){return FOBJ||NOBJ||{}},blatt:function(art){return WBL[art]||null},
    stoerer:function(){var t=performance.now(),tk=plTick(),L=[];PER.forEach(function(e){var p=perLage(e,t);L.push({x:p[0],y:p[1],a:-1})});MEUTE.forEach(function(m){var q=meLage(m.t,tk);L.push({x:q[0],y:q[1],a:-1})});return L}};
   var s2=document.createElement('script');s2.src=BASIS+'tierwelt-karte.js?v='+V;s2.onerror=function(){};
@@ -813,7 +821,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var WGR={reh:[13,10,'#9a6a3c'],wildschwein:[14,10,'#4a3a2c'],hase:[9,7,'#b8a282'],wolf:[14,10,'#8d8a84'],baer:[19,15,'#5a3c24'],hund:[12,9,'#9a7a54'],meute:[12,9,'#6a4a2c'],loewe:[22,13,'#b08a50']};   // Breite, Höhe, Grundfarbe (Vorschlag)
  function wild(d){if(tot||WILD_AUS)return;var a=d.buf,n=a[0]|0,L=new Array(n);if(d.arten)WART=d.arten;
   for(var i=0;i<n;i++){var o2=1+i*6,id=a[o2],h=(id%65521)*2654435761>>>0;L[i]={id:id,x:a[o2+1]+.5+((h&7)-3.5)*.09,y:a[o2+2]+.5+(((h>>3)&7)-3.5)*.09,art:a[o2+3]|0,hp:a[o2+4],leit:a[o2+5]===1,dir:(h>>6)&3,sx:-1e9,sy:0}}
-  L.sort(function(p,q){return(p.x+p.y)-(q.x+q.y)});WILD=L;M.wild=n;M.wildMs=d.ms||0;if(TWELT)TWELT.wild(WILD,WART);else if(n)twLaden();if(cam.lod<STUFEN&&!glob)plan()}
+  L.sort(function(p,q){return(p.x+p.y)-(q.x+q.y)});WILD=L;M.wild=n;M.wildMs=d.ms||0;if(TWELT)TWELT.wild(WILD,WART);else if(n)twLaden();if(cam.lod<STUFEN&&!glob){plan();nkNeu()}}
  function wildErsatz(id){if(WERS[id])return WERS[id];var g0=WGR[id]||[10,8,'#6e6258'],P=S.PALETTEN[S.PALETTE].farben,want=[parseInt(g0[2].slice(1,3),16),parseInt(g0[2].slice(3,5),16),parseInt(g0[2].slice(5,7),16)],bi=0,bd=1e9;
   for(var i=0;i<P.length;i++){var c=S.farbe(P[i]),dd=(c[0]-want[0])*(c[0]-want[0])+(c[1]-want[1])*(c[1]-want[1])+(c[2]-want[2])*(c[2]-want[2]);if(dd<bd){bd=dd;bi=i}}
   var hell=S.farbe(P[bi]),dunk=S.farbe(P[S.dunkler(bi)]),w=g0[0],h=g0[1],cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;var q=cv2.getContext('2d');
@@ -827,15 +835,16 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var WBL={};function wildBlatt(art,L){if(!L||!L.length){delete WBL[art];return}var pal=S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)});
   WBL[art]=L.map(function(B){var c=document.createElement('canvas');c.width=B.w;c.height=B.h;var q=c.getContext('2d'),im=q.createImageData(B.w,B.h),d=im.data;
    for(var i=0;i<B.p64.length;i++){var n=B.p64[i];if(n===255||!pal[n])continue;d[i*4]=pal[n][0];d[i*4+1]=pal[n][1];d[i*4+2]=pal[n][2];d[i*4+3]=255}q.putImageData(im,0,0);
-   return{c:c,p:punktBild(c),w:B.w,h:B.h,ax:B.ax,ay:B.ay,p64:B.p64}});if(cam.lod<STUFEN&&!glob)plan()}      // L3b: p64 bleibt für das First-Person-Bild (tierwelt-karte.js fpBlatt)
+   return{c:c,p:punktBild(c),w:B.w,h:B.h,ax:B.ax,ay:B.ay,p64:B.p64}});if(cam.lod<STUFEN&&!glob){plan();nkNeu()}}      // L3b: p64 bleibt für das First-Person-Bild (tierwelt-karte.js fpBlatt)
  function wildBild(e){var id=WART[e.art],V=WBL[id];if(V)return V[(e.leit||V.length<3?0:2)+(e.dir&1)]||V[0];return id==='reh'&&TBILD?TBILD[e.dir]:wildErsatz(id)}
  function wildMalen(CX,CY,Z,W,H){var n=0;for(var i=0;i<WILD.length;i++){var e=WILD[i],x=e.x,y=e.y;x+=Math.round((cam.x-x)/WX)*WX;e.sx=-1e9;
    var sx0=((x-y)*32-CX)/Z+W/2;if(sx0<-40||sx0>W+40)continue;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)continue;
-   var sx=sx0,sy=((x+y)*16-h*8-CY)/Z+H/2;if(sy<-40||sy>H+48)continue;n++;e.sx=sx;e.sy=sy;
+   var sx=sx0,sy=((x+y)*16-h*8-CY)/Z+H/2;if(sy<-40||sy>H+48)continue;n++;e.sx=sx;e.sy=sy;if(nkTier(e,x,y))continue;
    var B=wildBild(e),vd=verdeckt(x,y,B.ay);g.drawImage(vd?B.p:B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)))}
   M.wildSichtbar=n}
  function wildBei(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=22*f*f*22;
-  for(var i=0;i<WILD.length;i++){var e=WILD[i];if(e.sx<-1e8)continue;var dx=e.sx-px,dy=e.sy-6*f/(zf())-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best={id:e.id,art:WART[e.art],x:Math.floor(e.wx!=null?e.wx:e.x),y:Math.floor(e.wy!=null?e.wy:e.y)}}}return best}
+  for(var i=0;i<WILD.length;i++){var e=WILD[i];if(e.sx<-1e8)continue;var dx=e.sx-px,dy=e.sy-6*f/(zf())-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=wildInfo(e)}}return best}
+ function wildInfo(e){return{id:e.id,art:WART[e.art],x:Math.floor(e.wx!=null?e.wx:e.x),y:Math.floor(e.wy!=null?e.wy:e.y)}}
  // ── N10c2b1 Meute der Hatz (hatzzug.js, 29.11.2026): meute(L) bekommt die laufenden Hatzen (Start = Ludus, Ziel = Ort, Zeiten). Die Lage jedes Hunds rechnet die Karte
  // aus der Weltuhr (plTick, wie die Arbeiter der Außenposten), querfeldein in gerader Linie, die Meute leicht gefächert; am Ziel stehen sie, bis der Kampf gebucht ist.
  // Bild: Ersatzbild der Art „hund“ (wie die Wildhunde, T1b) dunkler und mit rotem Halsband (eigene Hunde), bis T4 die Tierbilder bringt. Nur Hunde im Bild werden
@@ -863,7 +872,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
     folgeAus:function(){if(SUK)SUK.folgen(false);if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},blick:function(x,y){if(glob||wahl)return;cam.x=umX(x);cam.y=halteY(y);blick()}});NWEG.meld(NWM)};
   s.onerror=function(){setTimeout(function(){NWL=false;nachtweg(NWM)},5000)};document.head.appendChild(s)}
  addEventListener('at3:nacht',function(e){nachtweg(e.detail)});setTimeout(function(){if(!NWM&&kern&&kern.zustand&&kern.zustand.nacht)nachtweg(kern.zustand.nacht)},0);
- function meute(L){if(tot)return;MEUTE=(L||[]).map(function(t){return{t:t,h:t.hunde.map(function(d,i){return{d:d,i:i,sx:-1e9,sy:0}})}});M.meute=MEUTE.reduce(function(n,m){return n+m.h.length},0);if(cam.lod<STUFEN&&!glob)plan()}
+ function meute(L){if(tot)return;MEUTE=(L||[]).map(function(t){return{t:t,h:t.hunde.map(function(d,i){return{d:d,i:i,sx:-1e9,sy:0}})}});M.meute=MEUTE.reduce(function(n,m){return n+m.h.length},0);if(cam.lod<STUFEN&&!glob){plan();nkNeu()}}
  function meLage(t,tk){var HL=window.AT3HATZZUG;if(HL&&HL.lage){var q=HL.lage(t,tk);return[q[0],q[1],!!q[2]]}var x0=t.x0+.5,y0=t.y0+.5,x1=t.x+.5,y1=t.y+.5,f,d=x1-x0;if(d>WX/2)d-=WX;else if(d<-WX/2)d+=WX;
   if(t.zu===0)f=(tk-t.ab)/Math.max(1,t.an-t.ab);else if(t.zu===1)f=1;else f=1-(tk-(t.heim-t.t))/Math.max(1,t.t);f=Math.max(0,Math.min(1,f));
   return[x0+d*f,y0+(y1-y0)*f,t.zu!==1&&f>0&&f<1]}
@@ -875,9 +884,9 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   for(var a=0;a<MEUTE.length;a++){var m=MEUTE[a],L=meLage(m.t,tk);
    for(var i=0;i<m.h.length;i++){var e=m.h[i],j=e.i,x=L[0]+((j%3)-1)*.7+(L[2]?Math.sin(t/90+j*1.7)*.12:0),y=L[1]+(Math.floor(j/3)-.5)*.7;e.sx=-1e9;
     x+=Math.round((cam.x-x)/WX)*WX;var sx=((x-y)*32-CX)/Z+W/2,sy0=((x+y)*16-cam.z*8-CY)/Z+H/2;if(L[2]&&sx>-W&&sx<2*W&&sy0>-H&&sy0<2*H)nah=true;if(sx<-40||sx>W+40)continue;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)continue;
-    var sy=((x+y)*16-h*8-CY)/Z+H/2-(L[2]&&((Math.floor(t/120)+j)&1)?1:0);if(sy<-40||sy>H+48)continue;n++;e.sx=sx;e.sy=sy;if(L[2])geht=true;
+    var sy=((x+y)*16-h*8-CY)/Z+H/2-(L[2]&&((Math.floor(t/120)+j)&1)?1:0);if(sy<-40||sy>H+48)continue;n++;e.sx=sx;e.sy=sy;if(nkTier(e,x,y))continue;if(L[2])geht=true;
     var vd=verdeckt(x,y,B.ay);g.drawImage(vd?B.p:B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)))}}
-  M.meuteSichtbar=n;if((geht||nah)&&!meT)meT=setTimeout(function(){meT=0;plan()},geht?ME_MS:ME_MS*6)}   // laufen Hunde aufs Bild zu: seltener nachzeichnen, damit sie nicht plötzlich auftauchen
+  M.meuteSichtbar=n;if((geht||nah)&&!meT)meT=setTimeout(function(){meT=0;plan();nkNeu()},geht?ME_MS:ME_MS*6)}   // laufen Hunde aufs Bild zu: seltener nachzeichnen, damit sie nicht plötzlich auftauchen
  function meuteBei(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=22*f*f*22;
   for(var a=0;a<MEUTE.length;a++){var m=MEUTE[a];for(var i=0;i<m.h.length;i++){var e=m.h[i];if(e.sx<-1e8)continue;var dx=e.sx-px,dy=e.sy-6*f/(zf())-py,d=dx*dx+dy*dy;
    if(d<bd){bd=d;best={hund:e.d,q:m.t.q,zu:m.t.zu,ort:m.t.ort,ziel:m.t.ziel}}}}return best}
@@ -1268,11 +1277,13 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(cam.lod>=STUFEN&&ARZ&&o.beiArena&&!ohneAr){var wa=weltBei(cx,cy);frage('',{art:'arenaBei',x:wa.x,y:wa.y,lod:cam.lod,T:tippT(cv.width/(cv.getBoundingClientRect().width||1))}).then(function(a){if(!(a&&a.arena&&arenaAuf(a.arena.k)))tipp(cx,cy,pt,true)});return}   // AP9: Arenazeichen unter dem Finger → Arenakarte, sonst weiter wie bisher
   if(cam.lod>=STUFEN&&N7B2&&o.beiStadt){var ws=weltBei(cx,cy),fs=cv.width/(cv.getBoundingClientRect().width||1);if(ws)frage('stadt',{x:ws.x,y:ws.y,Z:zf(),T:tippT(fs),mini:cam.lod<=9}).then(function(a){if(a&&a.ort)o.beiStadt(a.ort)})}   // N7b2: Ortssymbol unter dem Finger → Stadtkarte
   if(cam.lod>=STUFEN){var wr=o.beiReich?weltBei(cx,cy):null;if(wr){frage('reich',{x:wr.x,y:wr.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse,wr.x,wr.y,cam.lod<=6?Math.max(10,Math.pow(2,cam.lod)*.9):0)});return}if(o.beiFeld)o.beiFeld(null);return}   // N4c1: Fernansicht: wem gehört das Land
+  if(nkTierTipp(cx,cy,0))return;      // NK14: Tier genau unter dem Finger, das vorderste
   if(o.beiPerson&&!WZ_AKTIV()){var pp=personBei(cx,cy);if(pp&&o.beiPerson(pp)!==false)return}      // G7: Arbeiter zuerst (stehen vor dem Karren)
   if(o.beiBesucher&&!WZ_AKTIV()){var bb=besucherBei(cx,cy);if(bb&&o.beiBesucher(bb)!==false)return}      // AR2b: Zuschauer
   if(SLEB&&!WZ_AKTIV()&&SLEB.bei(RHAPI,cx,cy))return;      // LW6: Stadtbewohner → Profil
   if(NAHV&&VERKEHR&&!WZ_AKTIV()&&NAHV.bei(RHAPI,cx,cy))return;      // LW2b: Leute im Umland → Profil
   if(o.beiKarren&&!WZ_AKTIV()){var kk=karrenBei(cx,cy);if(kk&&o.beiKarren(kk)!==false)return}
+  if(nkTierTipp(cx,cy,22))return;      // NK14: Tier in der Nähe des Fingers
   if(o.beiTier&&!WZ_AKTIV()){var tt=tierBei(cx,cy);if(tt&&o.beiTier(tt)!==false)return}      // G8
   if(o.beiMeute&&!WZ_AKTIV()){var mh=meuteBei(cx,cy);if(mh&&o.beiMeute(mh)!==false)return}
   if(TSCH&&o.beiTierschau&&!WZ_AKTIV()){var ts2=TSCH.bei(RHAPI,cx,cy);if(ts2&&o.beiTierschau(ts2)!==false)return}      // N12k3c2: Tier im Käfig

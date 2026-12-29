@@ -85,17 +85,22 @@ function wecken(){if(!tm)tm=setTimeout(takt,TAKT)}
 function welt(d){kernStart();if(K)K.postMessage({art:'welt',gen:d.gen,seed:d.seed,buf:d.buf},[d.buf.buffer]);LG.clear()}
 function wild(L,arten){WILD=L;if(arten)WART=arten;liste();kernStart();wildSenden();wecken()}
 // zeichnen (weltkarte.js je Bild, statt wildMalen): true = ein Tier im Bild bewegt sich (weiterzeichnen)
-function malen(A,CX,CY,Z,W,H){var t0=performance.now(),cam=A.cam(),n=0,geht=false;BLICK={x:cam.x,y:cam.y,Z:Z,W:W,H:H,t:t0};MAL.length=0;
+function malen(A,CX,CY,Z,W,H){var t0=performance.now(),cam=A.cam(),n=0,nk=0,geht=false;BLICK={x:cam.x,y:cam.y,Z:Z,W:W,H:H,t:t0};MAL.length=0;
  for(var i=0;i<LISTE.length;i++){var e=LISTE[i],g=LG.get(e.id),x,y,w=0,dir=e.dir||0,pose=0,mv=false;
   if(g){var L=lage(g,t0);x=L[0];y=L[1];w=L[2];mv=L[3];dir=g.dir;pose=g.pose}else{x=e.x;y=e.y}
   e.wx=x;e.wy=y;x+=Math.round((cam.x-x)/A.WX)*A.WX;e.sx=-1e9;
   var sx=((x-y)*32-CX)/Z+W/2;if(sx<-40||sx>W+40)continue;var h=A.hoeheBei(A.umX(Math.floor(x)),Math.floor(y));if(h==null)continue;
-  var sy=((x+y)*16-h*8-CY)/Z+H/2;if(sy<-40||sy>H+48)continue;e.sx=sx;e.sy=sy;if(mv)geht=true;
+  var sy=((x+y)*16-h*8-CY)/Z+H/2;if(sy<-40||sy>H+48)continue;e.sx=sx;e.sy=sy;if(A.nk&&A.nk(e,x,y)){nk++;if(mv||e.nkP!==pose||e.nkD!==dir){e.nkP=pose;e.nkD=dir;A.neu()}continue}if(mv)geht=true;      // NK14: zeigt gk/nah/tiere.js
   MAL.push({e:e,x:x,y:y,sx:sx,sy:sy,dir:dir,pose:mv?(pose||1):pose===1||pose===2?0:pose,w:w})}
  MAL.sort(function(p,q){return(p.x+p.y)-(q.x+q.y)});
  for(i=0;i<MAL.length;i++){var m=MAL[i],art=artId(m.e.art),B=bild(m.e,art,m.pose,m.dir,m.w),vd=A.verdeckt(m.x,m.y,B.ay),hop=B.ersatz&&(m.pose===1||m.pose===2)&&(Math.floor(m.w/SCHRITT_W)&1)?1:0;
   m.e.ersatz=!!B.ersatz;A.g.drawImage(vd?B.p:B.c,Math.round(m.sx-B.ax/Z),Math.round(m.sy-B.ay/Z-hop),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)));n++}
- M.sicht=n;M.geht=geht?1:0;M.malMs=performance.now()-t0;if(M.malMs>M.maxMalMs)M.maxMalMs=M.malMs;if(PR)PR.mal.push(M.malMs);wecken();return geht}
+ M.sicht=n+nk;M.geht=geht?1:0;M.malMs=performance.now()-t0;if(M.malMs>M.maxMalMs)M.maxMalMs=M.malMs;if(PR)PR.mal.push(M.malMs);wecken();return geht}
+// NK14: dieselben Tiere mit derselben Lage, Pose und demselben Bild für die neue Nahansicht (gk/nah/tiere.js, S = sicht aus gk/nah/dinge.js). zeig(e,x,y,Bild,Sprung,geht) statt drawImage; verdeckt wird dort
+function nah(S,t,zeig){var cam=O.cam(),z=S.z;BLICK={x:cam.x,y:cam.y,Z:1/z,W:S.b,H:S.h,t:t};
+ for(var i=0;i<LISTE.length;i++){var e=LISTE[i],g=LG.get(e.id),x=e.x,y=e.y,w=0,dir=e.dir||0,pose=0,mv=false;if(g){var L=lage(g,t);x=L[0];y=L[1];w=L[2];mv=L[3];dir=g.dir;pose=g.pose}
+  e.wx=x;e.wy=y;x=O.um(x);e.sx=-1e9;var sx=((x-y)*32-S.u)*z+S.ox,sy=((x+y)*16-S.v)*z+S.oy;if(sx<-120||sx>S.b+120||sy<-120||sy>S.h+120||O.hoeheBei(O.umX(Math.floor(x)),Math.floor(y))==null)continue;e.sx=sx;e.sy=sy;if(!O.nk(e,x,y))continue;
+  pose=mv?(pose||1):pose===1||pose===2?0:pose;var B=bild(e,artId(e.art),pose,dir,w);e.ersatz=!!B.ersatz;zeig(e,x,y,B,B.ersatz&&(pose===1||pose===2)&&(Math.floor(w/SCHRITT_W)&1)?1:0,mv)}wecken()}
 // First Person (weltkarte.js bewegte): Tiere als bewegte Objekte, Lage wie auf der Karte; Kartei-Bild mit Pose (Grasen, Liegen als eigenes Objekt), sonst Ersatz als Farbnummern
 function fp(L,opt){if(opt&&opt.fp){FPP={x:opt.fp.x,y:opt.fp.y,r:opt.fp.r||28};fpT=performance.now();wecken()}var t=performance.now();
  for(var i=0;i<LISTE.length;i++){var e=LISTE[i],g=LG.get(e.id),x=e.x,y=e.y,dir=e.dir||0,pose=0,mv=false;if(g){var q=lage(g,t);x=q[0];y=q[1];dir=g.dir;pose=g.pose;mv=q[3]}
@@ -124,6 +129,6 @@ function katalog(){if(/[?&]t4=0/.test(location.search))return Promise.resolve(nu
  return fetch(O.BASIS+'daten/tierkatalog.json?v='+O.V).then(function(r){return r.json()}).then(function(k){K.setzeKatalog(k);return K})}).catch(function(){return null})}
 function start(o){O=o;var u=O.BASIS+'daten/tierwelt.json?v='+O.V;return Promise.all([fetch(u).then(function(r){return r.json()}),katalog()]).then(function(x){var j=x[0];if(x[1])try{j=x[1].mischeWelt(j)}catch(e){console.warn('T4',e)}TWJ=j;PRO=Object.keys((j.probe&&j.probe.arten)||{});
   var m=/[?&]nosave\b/.test(location.search)&&/[?&]tierprobe(?:=(\d+))?/.exec(location.search);if(m)setTimeout(function(){probe(Math.min(4096,+(m[1]||400)))},1500);return TW})}
-var TW={start:start,welt:welt,wild:wild,malen:malen,fp:fp,mess:M,lagen:function(){return LG},probe:function(n){probe(n)},bild:function(art,pose,dir){return bild(null,art,pose,dir,0)},liste:function(){return LISTE}};
+var TW={start:start,welt:welt,wild:wild,malen:malen,nah:nah,fp:fp,mess:M,lagen:function(){return LG},probe:function(n){probe(n)},bild:function(art,pose,dir){return bild(null,art,pose,dir,0)},liste:function(){return LISTE}};
 root.AT3TIERWELT=TW;
 })(typeof window!=='undefined'?window:this);
