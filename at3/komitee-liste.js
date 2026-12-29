@@ -11,7 +11,8 @@ var L=[
  {id:'HR',figur:'synergus',kern:'komitee/hunderennen.js',text:'sprache/komitee-hunderennen-en.json',aus:'hr10'},       // HR10: One Good Boy
  {id:'PM',figur:'voss',kern:'komitee/intrigen.js',text:'sprache/komitee-intrigen-en.json',aus:'pm'},      // PM7: The Price of Bread
  {id:'SC',figur:'overdraft',kern:'komitee/schatz.js',text:'sprache/komitee-schatz-en.json',aus:'sc'},      // SC10: It Has Moved Up in the World, A Moment of Silence
- {id:'LH',figur:'overdraft',kern:'komitee/lager.js',text:'sprache/komitee-lager-en.json',aus:'lh'}      // LH11: Sit on It, What the Barrels Did
+ {id:'LH',figur:'overdraft',kern:'komitee/lager.js',text:'sprache/komitee-lager-en.json',aus:'lh'},      // LH11: Sit on It, What the Barrels Did
+ {id:'TS',figur:'keeneye',kern:'komitee/talentscout.js',text:'sprache/komitee-talentscout-en.json',aus:'ts'}      // TS11: What Are We?
 ];
 if(typeof module!=='undefined'&&module.exports)module.exports=L;root.AT3KOMITEELISTE=L;
 })(typeof self!=='undefined'?self:globalThis);
