@@ -4,6 +4,7 @@
 // Maßstab wie der Löwe aus L3b3 (loewenblatt.js, 8,2 cm je Bildpunkt). Muster und Rechenweg: loewenblatt.js und hundblatt.js.
 // Läuft im Kampfkern (die 1.0-Zeichner liegen dort); der Hauptkern bekommt nur fertige Farbnummern und legt sie mit weltkarte.js wildBlatt ab (wie den Löwen).
 // wunsch {arten:[{id, datei, sorte}] (höchstens 8), palette} → {blaetter:[{id, bilder:[rechts, links]}|{id, fehler}], ms}; je Bild {w, h, ax, ay, p64}.
+// NK12c5: arten[].fein (1, 2 oder 4) = so viele Bildpunkte je Punkt der Karte, für das gefangene Tier im Käfigwagen auf 2× und 4×; ohne Angabe wie immer.
 // Gleicher Wunsch = gleiche Bilder (fester Seed je Art). Kosten: einmal je Art beim ersten Sichten, 5–25 ms im Kampfkern, im Hauptkern nichts außer dem Ablegen.
 'use strict';
 (function(G){
@@ -22,7 +23,7 @@ var ART={
    mouthBlood:0,energy:100,hit:0,z:0,spray:[],a:0,down:false,raceStretch:1}},sz:function(){return 1},cm:function(){return 180/81},      // wie hundblatt.js; 81 Einheiten = 180 cm wie Bär und Katze
   male:function(g,D,a,x,y,k,face){G.DOG.draw(g,a,x,y,k,face,{time:0,noShadow:true,pool:false})}}};
 // ein Bild: groß malen (F-fach), weich verkleinern, Palette; Anker = Mitte der Körperbreite am Boden
-function bild(Z,D,a,face,pal,nah){var k=F/CMPX*Z.cm(),sz=Z.sz(D,a),RW=Math.ceil(200*sz*k/F)*F+28,RH=Math.ceil(110*sz*k/F)*F+16,
+function bild(Z,D,a,face,pal,nah,fein){var k=F/CMPX*(fein||1)*Z.cm(),sz=Z.sz(D,a),RW=Math.ceil(200*sz*k/F)*F+28,RH=Math.ceil(110*sz*k/F)*F+16,
   c=new G.OffscreenCanvas(RW,RH),g=c.getContext('2d'),qw=Math.ceil(RW/F),qh=Math.ceil(RH/F),q=new G.OffscreenCanvas(qw,qh),kq=q.getContext('2d',{willReadFrequently:true}),FX=RW/2,FY=RH-8;
  Z.male(g,D,a,FX,FY,k,face);
  kq.imageSmoothingEnabled=true;kq.imageSmoothingQuality='high';kq.drawImage(c,0,0,RW,RH,0,0,qw,qh);
@@ -35,7 +36,7 @@ function bild(Z,D,a,face,pal,nah){var k=F/CMPX*Z.cm(),sz=Z.sz(D,a),RW=Math.ceil(
 function blatt(S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Error('OffscreenCanvas fehlt');
  var t0=G.performance.now(),palName=(w&&w.palette)||S64.PALETTE,pal=function(r,g,b){return S64.naechste(r,g,b,palName)},nah={},aus=[];
  ((w&&w.arten)||[]).slice(0,8).forEach(function(e){try{var Z=ART[e.datei];if(!Z)throw new Error('Grundform '+e.datei);if(!Z.da())throw new Error(e.datei+' fehlt (1.0)');
-   var D=Z.tier(String(e.sorte),hz(String(e.id))),a=Z.akteur(D),B=[1,-1].map(function(face){var b=bild(Z,D,a,face,pal,nah);if(!b)throw new Error('leer');return b});
+   var D=Z.tier(String(e.sorte),hz(String(e.id))),a=Z.akteur(D),B=[1,-1].map(function(face){var b=bild(Z,D,a,face,pal,nah,e.fein);if(!b)throw new Error('leer');return b});
    aus.push({id:String(e.id),bilder:B})}catch(x){aus.push({id:String(e&&e.id),fehler:String(x&&x.message||x)})}});
  return{blaetter:aus,ms:Math.round(G.performance.now()-t0)}}
 G.AT3Wildblatt={blatt:blatt,CMPX:CMPX,ART:Object.keys(ART)};

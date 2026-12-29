@@ -6,7 +6,7 @@
 // Lage: genau die Rechnung aus suchtrupp.js lage() (x0, y0, ab → zx, zy, an), nur mit Kommazahlen, aus der Weltuhr. Der Weltkern meldet nur den Wechsel des Stands; ist eine Teilstrecke zu
 //   Ende (beim Suchen alle 300 Ticks), fragt die Karte höchstens einmal je FRAGE_MS nach (kern.suche()). Beim Fund hält der Zug HALT Felder vor dem Tier, statt auf ihm zu stehen.
 // Bilder (Regel 17, 22, Originalfiguren): Gladiatoren = ihre eigenen Kartenblätter (figurbild.js), Rabies = Originalfigur aus 1.0 (daten/suchkarte-rabies.json, tools/tf5-rabies.cjs), Karren von
-//   Rabies = karren-ochse, eigenes Rind = stier-<rasse>-<bull|ox>-gespann, Tiere = Blätter der Wildtiere (wildblatt.js) und Rinder der Kartei. Neu ist nur der Käfig (Palette A, einmal je Ladung).
+//   Rabies = karren-ochse, eigenes Rind = stier-<rasse>-<bull|ox>-gespann, Tiere = Blätter der Wildtiere (wildblatt.js) und Rinder der Kartei. Neu ist nur der Käfig (Palette A, einmal je Ladung). In der neuen Nahansicht seit NK12c5 neue Figuren und Käfigwagen (malenNeu, ?nk12c5=0).
 // Kosten (Regel 14, 20): ein Trupp, höchstens rund 20 Bilder und 130 Spurpunkte je Bild, nichts wächst mit der Welt. Eigener Zeitgeber (BILD_MS, nur wenn der Trupp nahe am Bild ist oder
 //   verfolgt wird und die Uhr läuft, sonst RUHE_MS ohne Zeichnen); „fertig“ der Karte bleibt unberührt. Kein Spielstand. Notausschalter ?tf5=0, ?tf=0 (weltkarte.js lädt die Datei nicht).
 (function(root){
@@ -158,7 +158,25 @@ function start(A){
   lauf(T.x0,T.y0,L[0],L[1],raeder(0));ALT.forEach(function(a){lauf(a[0],a[1],a[2],a[3],raeder(1))});
   // vom Tier aus rückwärts gelegt: Die Tritte liegen fest, der Karren rollt darüber
   var art=T.klasse==='rind'?'huf':'pfote';lauf(L[0]+U[0]*2.2,L[1]+U[1]*2.2,T.zx,T.zy,function(x,y,u,d){for(var s=2.4,i=0;s<=d&&i<400;s+=2.4,i++)setz(art,x+u[0]*(d-s),y+u[1]*(d-s),u,2.4,i?i&3:4,0)});M.spuren=n;M.bodenMs=performance.now()-t0}
- function malenNah(p){if(!schicht())return;PI=p;try{malen(p.CX,p.CY,p.Z,p.W,p.H,0,true);if(p.D.length&&(faehrt()||jetzt()[0]||jetzt()[1]))root.AT3TRUPPS.neu();if(p.f!==1)TEILE.forEach(function(q){q[0]*=p.f;q[1]*=p.f})}finally{PI=null}}
+ // NK12c5: derselbe Zug mit den neuen Figuren, dem neuen Ochsen und dem Käfigwagen (gk/nah/kaefig.js). Reihenfolge und Abstände wie in plaetze(), nur steht der Ochse jetzt als eigenes Ding vor dem Wagen; bis 1× strecken sich die Abstände (N.strecke()). Auf der Straße steht jeder für sich auf dem Lauf, der Zug biegt also mit
+ var OX_AB=.575;
+ function malenNeu(p,N){TEILE.length=0;M.teile=0;M.fern=0;if(!T)return;var t0=performance.now(),G=N.strecke(),Z=p.Z,L=hier(),R=T.ladung.filter(function(e){return e.klasse==='rind'}).slice(0,2),geht=faehrt(),w=strasse(),v=w&&w.b<w.a?-1:1,k=G*(N.fern()?.85:1);
+  function platz(a,q){var x,y,ux=U[0],uy=U[1];a*=k;if(w&&w.s!=null){var s=Math.max(0,Math.min(w.l.len,w.s+v*a/1024)),e=w.s+v*a/1024-s,b=w.R.punkt(w.l,s),b1=w.R.punkt(w.l,Math.max(0,s-WEICH)),b2=w.R.punkt(w.l,Math.min(w.l.len,s+WEICH)),dx=b2[0]-b1[0],dy=b2[1]-b1[1],d=Math.hypot(dx,dy);if(a&&d>1e-7&&d<1){ux=dx/d*v;uy=dy/d*v}var o=w.R.punkt(w.l,w.s),jx=dxW(o[0]*1024,b[0]*1024,WX),jy=(b[1]-o[1])*1024;if(Math.hypot(jx,jy)<Math.abs(a)*2+2){x=L[0]+jx+ux*e*1024*v;y=L[1]+jy+uy*e*1024*v}}
+   if(x==null){x=L[0]+U[0]*a;y=L[1]+U[1]*a;ux=U[0];uy=U[1]}var qx=-uy,qy=ux;if(qx+qy<0){qx=-qx;qy=-qy}q*=N.fern()?k*.7:k;var h=punkt(x+qx*q,y+qy*q,p.CX,p.CY,Z,p.W,p.H,true);return{sx:h[0],sy:h[1],ux:ux,uy:uy}}
+  var ka=platz(0,0);if(!p.drin(ka.sx,ka.sy,260*k/Z))return;PI=p;try{
+  function teil(o){TEILE.push([o.sx,o.sy-10*G/Z])}
+  function mann(id,i,a,q){var o=platz(a,q);teil(o);if(N.mann(p,id,{i:i,ux:o.ux,uy:o.uy,geht:geht},o.sx,o.sy))return;var F=A.fig(id),K=A.FK,re=bildRicht([o.ux,o.uy]);if(F)p.ding(id,F.c,(geht?K.gehen+(Math.floor(t0/110)+i*3)%8:K.stehen)*K.w,(re===0||re===2?0:1)*K.h,K.w,K.h,o.sx,o.sy,K.ax,K.ay,G)}
+  var tiere=T.klasse==='rind'?[]:T.ladung.filter(function(e){return e.klasse!=='rind'&&DATEI[e.klasse]&&e.sorte}).slice(0,3).map(function(e){var t={id:A.arten()[e.art]||'su-'+e.sorte,datei:DATEI[e.klasse],sorte:e.sorte};N.tier(t);return t});
+  var weg=w&&w.s!=null?w.s*1024:Math.hypot(dxW(T.x0,L[0],WX),L[1]-T.y0),ox=platz(OX_AB,0),hoch=N.gespann(p,'karren',{ux:ka.ux,uy:ka.uy,oux:ox.ux,ouy:ox.uy,takt:N.schritt('suche',weg,t0),faehrt:geht,fell:T.ochse&&OCHSE?N.fell(OCHSE.rasse):0,ware:T.klasse==='rind'?6:'cage',tiere:tiere},[ox.sx,ox.sy],[ka.sx,ka.sy]);teil(ka);teil(ox);
+  // Rabies führt den Ochsen auf der Seite zum Betrachter, ein Stück vor ihm, die Kämpfer gehen vor ihm, damit alle zu sehen sind
+  var ra=platz(OX_AB+.72,.24);teil(ra);N.rabies(p,{ux:ra.ux,uy:ra.uy,geht:geht},ra.sx,ra.sy);
+  var ids=T.ids.filter(function(i){return i!==T.bait}),ab=NACH;if(T.ids.indexOf(T.bait)>=0)mann(T.bait,0,VORN+.55,0);ids.slice(0,2).forEach(function(id,i){mann(id,i+1,VORN-REIHE+.55,i?-SEITE:SEITE)});
+  R.forEach(function(e,r){var a=-(RIND_AB+r*RIND_JE),o=platz(a,0),O=rind(e.sorte),f=Math.floor(t0/110),sf=[0,1,0,2][(f>>1)+r&3];teil(o);seilNah({id:r,sx:o.sx,sy:o.sy},ka,Z,G);if(O){var d=bildRicht([o.ux,o.uy]),b=geht&&O.schritt&&sf?O.schritt[sf-1][d]:O.stand[d];p.ding('rind'+r,b.c,0,0,b.w,b.h,o.sx,o.sy,b.ax,b.ay,G,{schatten:30*G})}});
+  if(R.length)ab=RIND_AB+R.length*RIND_JE;ids.slice(2).forEach(function(id,i){mann(id,i+3,-(ab+Math.floor(i/2)*REIHE),i&1?-SEITE:SEITE)});
+  hoch=hoch||20*G/Z;var w2=klein('wimpel');oben(w2,Math.round(ka.sx),Math.round(ka.sy-hoch-w2.height+2));if(T.st===FUND||T.st===KAMPF){var r=klein(T.st===FUND?'ruf':'kampf');oben(r,Math.round(ka.sx-4),Math.round(ka.sy-hoch-r.height-14))}
+  }finally{PI=null}M.teile=TEILE.length;M.ms=performance.now()-t0;if(M.ms>M.maxMs)M.maxMs=M.ms;
+  if(p.D.length&&(geht||jetzt()[0]||jetzt()[1]))root.AT3TRUPPS.neu();if(p.f!==1)TEILE.forEach(function(q){q[0]*=p.f;q[1]*=p.f})}
+ function malenNah(p){if(!schicht())return;var N=root.AT3TRUPPS.neue(p);if(N){malenNeu(p,N);return}PI=p;try{malen(p.CX,p.CY,p.Z,p.W,p.H,0,true);if(p.D.length&&(faehrt()||jetzt()[0]||jetzt()[1]))root.AT3TRUPPS.neu();if(p.f!==1)TEILE.forEach(function(q){q[0]*=p.f;q[1]*=p.f})}finally{PI=null}}
  function malen(CX,CY,Z,W,H,lod,nah){if(nah&&!PI&&schicht())return;TEILE.length=0;M.teile=0;M.fern=0;if(!T)return;var t0=performance.now(),L=hier(),m=punkt(L[0],L[1],CX,CY,Z,W,H,nah);
   if(!nah){if(KARTE&&T.st!==FUND&&T.st!==KAMPF)strecke(L,CX,CY,Z,W,H);if(m[0]<-20||m[1]<-20||m[0]>W+20||m[1]>H+20)return;var P=klein('punkt'),w=klein('wimpel'),px=Math.round(m[0]),py=Math.round(m[1]);g.drawImage(P,px-4,py-3);g.drawImage(w,px,py-3-w.height);
    if(T.st===FUND||T.st===KAMPF)g.drawImage(klein(T.st===FUND?'ruf':'kampf'),px-13,py-16);TEILE.push([m[0],m[1]-4]);M.fern=1;M.ms=performance.now()-t0;return}
@@ -177,10 +195,10 @@ function start(A){
  // Wer steht, sieht sich ab und zu um
  function blickt(t,nr){return !root.AT3TRUPPS.still()&&Math.floor(t/1300+nr*1.7)%5===0}
  // Strick vom Karren zum Rind als kleines Bild, je Richtung (48) und Rind einmal
- function seilNah(p,ka,Z){var wi=Math.round(Math.atan2(U[1],U[0])/Math.PI*24),k='seil'+wi+':'+p.id,b=STK.get(k),a=wi*Math.PI/24,ux=Math.cos(a),uy=Math.sin(a),dx=(ux-uy)*32,dy=(ux+uy)*16,n=Math.hypot(dx,dy)||1,l=RIND_AB+p.id*RIND_JE;
+ function seilNah(p,ka,Z,G){G=G||1;var wi=Math.round(Math.atan2(U[1],U[0])/Math.PI*24),k='seil'+wi+':'+p.id,b=STK.get(k),a=wi*Math.PI/24,ux=Math.cos(a),uy=Math.sin(a),dx=(ux-uy)*32,dy=(ux+uy)*16,n=Math.hypot(dx,dy)||1,l=RIND_AB+p.id*RIND_JE;
   if(!b){var x0=-dx*.4,y0=-dy*.4-9,x1=-dx*l+dx/n*12,y1=-dy*l+dy/n*12-13,xm=-dx*l/2,ym=-dy*l/2-5,li=Math.floor(Math.min(x0,x1,xm))-2,ob=Math.floor(Math.min(y0,y1,ym))-2,q=leinen(Math.ceil(Math.max(x0,x1,xm))-li+3,Math.ceil(Math.max(y0,y1,ym))-ob+3);q.fillStyle=rgb(150,104,58);for(var i=0;i<=80;i++){var e=i/80,h=1-e;q.fillRect(Math.round(h*h*x0+2*h*e*xm+e*e*x1-li),Math.round(h*h*y0+2*h*e*ym+e*e*y1-ob),1,1)}
    b={c:q.canvas,ax:-li,ay:-ob};STK.set(k,b)}
-  var vorn=Math.max(ka.sy,p.sy)+1/Z;PI.ding('seil',b.c,0,0,b.c.width,b.c.height,ka.sx,vorn,b.ax,b.ay+(vorn-ka.sy)*Z,1,{umriss:0,rand:0,schatten:0,zu:1})}
+  var vorn=Math.max(ka.sy,p.sy)+1/Z;PI.ding('seil',b.c,0,0,b.c.width,b.c.height,ka.sx,vorn,b.ax,b.ay+(vorn-ka.sy)*Z/G,G,{umriss:0,rand:0,schatten:0,zu:1})}
  // GK42: auf der neuen Karte von 1/512 bis 1/16: der vorhandene Karren mit Käfig als ein Bild, vorn der Lockvogel, darüber der Wimpel. K = Anzeige der Globuskarte
  var KB={};
  function malenGK(K,W,H){TEILE.length=0;M.teile=0;M.fern=0;if(!T)return;var t0=performance.now(),R=K.reisende,L=hier(),f=(A.cv.clientWidth||W)/W,p=K.lage.aufZ(L[0]/1024,L[1]/1024);if(KARTE&&(T.st===HIN||T.st===HEIM))streckeGK(K,f);if(!p||p[0]<-30||p[1]<-30||p[0]>K.B+30||p[1]>K.H+40)return;

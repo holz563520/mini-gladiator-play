@@ -2,6 +2,7 @@
 // Gemalt wird mit der Originalfigur (M.renderLudusActors) und den Körpern aus dist/figur/, nichts ist neu erfunden. Jede Feinheit wird ausgezählt statt weichgezeichnet: auf 1× je Bildpunkt 8 × 8 Proben, das häufigste Material gewinnt, darin der mittlere Ton; die Waffe zählt doppelt, damit eine Klinge nicht verschwindet.
 // AT3LEUTE.stueck(M, S64, g, m, pose) → { m, pose, fw, fh, ax, ay, n, w, h, p64, kopf } = eine Haltung in einer Feinheit, auf den gebrauchten Ausschnitt geschnitten, ringsum ein freier Punkt für den Rand. kopf (Int16, Zeile · n + Bild) = Höhe des Scheitels über dem Fuß in Bildpunkten, für Lasten auf der Schulter · kasten (nur m 4: x, y, b, h je Bild) = gebrauchter Teil des Bilds, damit die Tafel der Grafikkarte reicht
 //   m 4, 2, 1 = Punkte je Punkt von 1× · m .7 = kleines Bild für 1/8 und 1/4 (rund 15 Punkte hoch, fester dunkler Umriss) · pose gehen 8, stehen 4 (0 ruhig, 1 atmet, 2 schaut sich um, 3 schaut und atmet), arbeiten 6 Bilder mit Axt
+// NK12c5: stueck(…, mantel) mantel 1–5 = derselbe Mann unter Kapuze und Umhang (Nachttrupp, fünf Stoffe): Gesicht im Schatten, Falten, Flicken, Knochenspange, zerfetzter Saum, der beim Gehen schwingt; Beine und was seitlich herausragt (Klingen, Schildrand) bleiben zu sehen. Rechnet nur auf den fertigen Farbnummern
 // Zeilen = Richtung wie dirVon in gk/reisende.js und dir in personen.js: 0 vorn rechts, 1 vorn links, 2 hinten rechts, 3 hinten links. blatt() ist die Fassung des Musters. Besitzer: NK12c1.
 'use strict';
 (function(G){
@@ -45,7 +46,26 @@ function blatt0(M,S,g,o){var m=o.m||1,q=m<=1?8:m===2?4:2,sc=EIN*m*q,w=Math.round
  return{fw:w,fh:h,ax:Math.round(FX*EIN*m),ay:Math.round(FY*EIN*m),n:n,w:W,h:H,p64:p64,m:m}}
 // Eine Haltung, geschnitten: gemeinsamer Ausschnitt aller Bilder und Richtungen, ein Punkt frei ringsum. Das kleine Bild bekommt darin seinen festen Umriss (Farbe 0)
 function scheitel(b,s,r){var ax=b.ax,br=Math.max(3,Math.ceil(4*b.m)),O=r*b.fh*b.w+s*b.fw,g=function(x,y){return y<b.fh&&b.p64[O+y*b.w+x]<255};for(var y=0;y<b.ay;y++){var z=0;for(var x=ax-br;x<=ax+br;x++)if(g(x,y)&&g(x,y+1)&&g(x,y+3))z++;if(z>=Math.max(2,2*b.m))return b.ay-y}return Math.round(17*b.m)}
-function stueck(M,S,g,m,pose){var P=POSEN.filter(function(p){return p.id===pose});if(!P.length)throw Error('Haltung '+pose);var b=blatt(M,S,g,{m:m,posen:P}),n=b.n,x0=b.fw,y0=b.fh,x1=0,y1=0,x,y,r,s,i;
+var STOFF=[[1,2,3,4,5],[21,21,22,23,24],[54,54,54,55,56],[7,7,8,9,10],[38,38,39,39,40]];      // dunkel → hell, Nummern der Palette A: grau, braun, purpur, ocker, blau
+function umhang(S,b,nr,pose){var m=b.m,ax=b.ax,W=b.w,fw=b.fw,P=b.p64,T=STOFF[(nr-1)%5],R=reihen(S),knochen=S.naechste(228,218,190,S.PALETTE),faden=S.naechste(150,120,80,S.PALETTE),rand=S.naechste(20,16,24,S.PALETTE);
+ function ha(x,y){var h=Math.abs(Math.sin(x*12.9898+y*78.233+nr*37.7)*43758.5453);return h-Math.floor(h)}
+ for(var r=0;r<4;r++)for(var s=0;s<b.n;s++){var O=r*b.fh*W+s*fw,links=r&1?-1:1,hinten=r>1,top=b.ay-scheitel(b,s,r),H=b.ay-top,hals=top+H*.33,saum=top+H*.8,ph=pose==='gehen'?s/b.n*TAU:0,weht=pose==='gehen'?1:0,alt=new Uint8Array(fw*b.fh),x,y;
+  for(y=0;y<b.fh;y++)for(x=0;x<fw;x++)alt[y*fw+x]=P[O+y*W+x];
+  // Helmbusch und Haar über und neben der Kapuze weg, Waffen weiter außen bleiben
+  for(y=0;y<hals;y++)for(x=Math.max(0,Math.floor(ax-6*m));x<=Math.min(fw-1,ax+6*m);x++)P[O+y*W+x]=255;
+  for(y=Math.max(0,Math.floor(top-m));y<=Math.min(b.fh-1,saum+1.6*m);y++){var v=(y-top)/m,mx,br,k=y<hals;
+   if(k){var q=(y-top+m)/(hals-top+m);br=(q<.5?Math.sqrt(1-(1-q*2)*(1-q*2))*3.9:3.9-.5*(q-.5)*2)*m;mx=ax-links*(1-q)*(1-q)*1.3*m}      // Kapuze, der Zipfel hängt nach hinten
+   else{var e=(y-hals)/(saum-hals);br=(4.1+Math.min(1,e*4)*1.1+e*1.7)*m;mx=ax-links*weht*e*e*(1.1+.7*Math.sin(ph*2))*m}
+   var x0=Math.round(mx-br),x1=Math.round(mx+br-1);for(x=Math.max(0,x0);x<=Math.min(fw-1,x1);x++){var u=(x-mx)/m,a=x-x0,z=x1-x,c;
+    if(!k&&y>saum-1.4*m+Math.round((ha(Math.floor((x-mx)/(m<1?1.4:m*1.1)),3)*2.6+(weht?.5*Math.sin(ph*2+u):0))*m))continue;      // zerfetzter Saum
+    if(k){var g=(u-links*.9)/2.5,f=(v-H/m*.2)/(H/m*.125);if(!hinten&&g*g+f*f<1){var o=alt[y*fw+x];if(o<255&&f>-.45&&R[o]!==0){var o1=o-1;P[O+y*W+x]=o1>=0&&R[o1]===R[o]?o1:o}else P[O+y*W+x]=rand;continue}      // Gesicht im Schatten der Kapuze
+     if(!hinten&&g*g+f*f<1.7)c=u*links>0?1:3;else c=u<-1.6?3:u>1.8?1:2}
+    else{var fa=Math.sin(u*1.55+Math.sin(v*.22+nr)*.7+(weht?Math.sin(ph*2)*.5:0));c=fa>.55?3:fa<-.45?1:2;if(u<-br/m*.62&&c<4)c++;if(u>br/m*.62)c=Math.max(0,c-1);if(y<hals+1.2*m)c=1;
+     // Flicken mit Stichen, Spange am Hals, vorn der Schlitz
+     var fx=(u-(nr&1?-2.1:1.9))/1.5,fy=(v-H/m*(.55+nr%3*.05))/1.7;if(m>=1&&Math.abs(fx)<1&&Math.abs(fy)<1){if(m>1&&Math.max(Math.abs(fx),Math.abs(fy))>.72&&(Math.floor(u*2)+Math.floor(v*2)&1)){P[O+y*W+x]=faden;continue}c=fa>0?1:0}
+     if(!hinten&&Math.abs(u-links*1.1)<.5&&v>H/m*.42)c=0;if(!hinten&&m>=1&&Math.abs(u-links*1)<.85&&Math.abs(y-hals-.6*m)<.75*m){P[O+y*W+x]=knochen;continue}}
+    if(m>=2&&(a<m*.45||z<m*.45))c=0;P[O+y*W+x]=T[c]}}}}
+function stueck(M,S,g,m,pose,mantel){var P=POSEN.filter(function(p){return p.id===pose});if(!P.length)throw Error('Haltung '+pose);var b=blatt(M,S,g,{m:m,posen:P});if(mantel>0)umhang(S,b,mantel,pose);var n=b.n,x0=b.fw,y0=b.fh,x1=0,y1=0,x,y,r,s,i;
  for(y=0;y<b.h;y++)for(x=0;x<b.w;x++)if(b.p64[y*b.w+x]<255){var u=x%b.fw,v=y%b.fh;if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}if(x1<x0)throw Error('leeres Blatt');
  var fw=x1-x0+3,fh=y1-y0+3,w=fw*n,h=fh*4,p=new Uint8Array(w*h).fill(255),kopf=new Int16Array(4*n);
  for(r=0;r<4;r++)for(s=0;s<n;s++){kopf[r*n+s]=scheitel(b,s,r);for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++)p[(r*fh+y-y0+1)*w+s*fw+x-x0+1]=b.p64[(r*b.fh+y)*b.w+s*b.fw+x]}
