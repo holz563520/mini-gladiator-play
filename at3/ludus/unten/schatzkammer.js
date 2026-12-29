@@ -5,7 +5,7 @@
 // · L4SCHATZ.auf({von:'komitee'|'buch'}) · platz(name, f) · hoehe(x, y) in Weltpunkten · sag(wer, key, daten) · dazu woerter(json) für die Sprüche späterer Schritte, probe(bild) und leute(an) nur für Werkzeuge
 // · SECHS STELLEN: 'haufen','zahlen','truhen','leben','tippen','stuecke'. f(K, bild) läuft, sobald Raum und Gold stehen (dann stimmt hoehe), und liefert {neu(bild), ende()}; neu kommt bei jeder neuen Zahl und nach jedem Stufenwechsel.
 //   Zahlen und Truhen melden sich selbst an, sobald ihre Datei geladen ist (SC6: schatz/zahlen.js, schatz/truhen.js). Hat ein Teil dinge(b, s), wird es zugleich mit dem Gold getauscht; f mit frueh: 1 läuft schon beim Öffnen.
-//   Haufen, Zahlen und Truhen haben bis dahin eine Grundfassung aus SC1, eine Anmeldung ersetzt sie. Leben kommt aus schatz/leben.js (SC7), Tippen und Stücke sind leer. {wo(wer) → {x, y}} an 'leben' sagt, wo Aurelia und Bob den Kopf haben.
+//   Haufen, Zahlen und Truhen haben bis dahin eine Grundfassung aus SC1, eine Anmeldung ersetzt sie. Leben kommt aus schatz/leben.js (SC7), die Stücke aus schatz/stuecke.js (SC9), das Antippen aus schatz/tippen.js (SC8, eigener Anschluss). {wo(wer) → {x, y}} an 'leben' sagt, wo Aurelia und Bob den Kopf haben.
 // · STUFENWECHSEL (SC3, angeschlossen mit SC7): Das neue Gold entsteht neben dem alten, dann rutschen die Münzen (wechsel, 1,4 bis 2,4 s). Solange steht die Schlange still, hoehe() und schnitt() antworten mit dem Stand dazwischen. Beim Öffnen und bei „Bewegung reduzieren“ sofort.
 // · Für bewegte Teile: schnitt(v, x, y, w, h) = Gold davor (Bildpunkte, Leinwand oder null) · platzVon(f) = Wert aus AT3HAUFEN.ort der sichtbaren Stufe, im Wechsel dazwischen
 // · Maße: ein Punkt der Zeichnung = ein Weltpunkt. Die Bausteine aus schatz/ rechnen in Bildpunkten (780 × 1580), die Karte in Weltpunkten (390 × 790): immer durch zwei.
@@ -24,7 +24,7 @@ function warne(w,e){if(root.console)console.warn('SC5 '+w+':',e)}
 
 // ── Bausteine aus schatz/ erst laden, wenn sie gebraucht werden ──
 function skript(d,glob){return new Promise(function(ok,no){if(root[glob])return ok();var s=D.createElement('script');s.src=AT3+'schatz/'+d+'.js'+VQ;s.onload=function(){ok()};s.onerror=function(){no(new Error('Missing file '+d))};D.head.appendChild(s)})}
-var LADEN=null;function laden(){return LADEN||(LADEN=skript('haufen','AT3HAUFEN').then(function(){return D.fonts?D.fonts.load('20px "AT3 Text"').catch(function(){}):0}).then(function(){return skript('zahlen','AT3ZAHLEN')}).then(function(){return skript('truhen','AT3TRUHEN')}).then(function(){return skript('licht','AT3LICHT')}).then(function(){return skript('leben','AT3SCHATZLEBEN').catch(function(e){warne('Leben',e)})}).catch(function(e){LADEN=null;throw e}))}
+var LADEN=null;function laden(){return LADEN||(LADEN=skript('haufen','AT3HAUFEN').then(function(){return D.fonts?D.fonts.load('20px "AT3 Text"').catch(function(){}):0}).then(function(){return skript('zahlen','AT3ZAHLEN')}).then(function(){return skript('truhen','AT3TRUHEN')}).then(function(){return skript('licht','AT3LICHT')}).then(function(){return skript('leben','AT3SCHATZLEBEN').catch(function(e){warne('Leben',e)})}).then(function(){return skript('stuecke','AT3SCHATZSTUECKE').catch(function(e){warne('Stücke',e)})}).catch(function(e){LADEN=null;throw e}))}
 // Ganz am Anfang gibt es noch keine Kasse (sie entsteht mit dem ersten Befehl, der Gold braucht): dann antwortet der Weltkern mit null, und die Kammer steht leer da wie überall sonst im Spiel (0 Gold)
 function frage(){if(PROBE)return Promise.resolve(PROBE);var k=kern();return k?k.schatz().then(function(b){return b||Object.assign({},LEER,{tag:Math.floor(k.zustand.tick/12000)})}):Promise.resolve(null)}
 
@@ -134,7 +134,7 @@ function hin(gr,L){arbeit((function*(){if(gr==='truhen')sinken(L,STUFE);yield* r
 // ══════ STELLE TIPPEN (SC8) ══════ schatz/tippen.js (L4SCHATZTIPP), geholt beim Öffnen; mit ?sc8=0 zeigt jedes Ding seine kleine Karte (Name und ein Satz). Es fragt die Stellen Leben und Stücke nach wo, tipp und leihen (Kopf von tippen.js)
 root.addEventListener('ludus4u:auf',function(e){if(!e.detail||e.detail.id!=='schatzkammer'||root.L4SCHATZTIPP||/[?&]sc8=0(?![0-9])/.test(SUCHE))return;
  skript('tippen','L4SCHATZTIPP').then(function(){return root.L4SCHATZTIPP.anschluss({stelle:function(n){return DA[n]},leben:function(){return DA.leben},texte:function(){return TX},blase:function(){return BLASE}})}).catch(function(x){warne('Tippen',x)})});
-// ══════ STELLE STÜCKE (SC9) ══════ frei: die sechs Nischen sind da und leer
+// ══════ STELLE STÜCKE (SC9) ══════ schatz/stuecke.js meldet sich selbst an: fünf Stücke, der Vorhang und ihre Karten. Ohne die Datei (?sc9=0) sind die sechs Nischen da und leer
 var GRUND={haufen:haufenGrund,zahlen:zahlenGrund,truhen:truhenGrund},NAMEN=['zahlen','truhen','haufen','leben','tippen','stuecke'];
 function anschliessen(n){var f=n==='leben'&&OHNE?null:REG[n]||GRUND[n];DA[n]=null;if(!f||!K)return;try{DA[n]=f(K,BILD)||{}}catch(e){warne('Stelle '+n,e)}}
 function loesen(n){var d=DA[n];DA[n]=null;if(d&&d.ende)try{d.ende()}catch(e){warne('Stelle '+n,e)}}

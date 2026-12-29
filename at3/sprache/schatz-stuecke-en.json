@@ -1,0 +1,22 @@
+{
+ "tag": "Day {d}",
+ "heute": "today",
+ "gestern": "yesterday",
+ "zu": "Close",
+ "reihe": "Things Money Did",
+ "stueck": {
+  "coin": {"name": "The First Coin", "satz": "It was lonely for eleven minutes.", "zahl": "{g} gold came in", "klein": "The first gold through the door since somebody put up this shelf. The bite is ours. We had to be sure.", "still": "It can wait."},
+  "mistake": {"name": "The Dearest Mistake", "satz": "Framed, so it cannot happen again.", "zahl": "{g} gold went out", "klein": "The most one trade ever swallowed in a single day. The frame was extra.", "still": "We can look at this tomorrow."},
+  "tooth": {"name": "The Golden Tooth", "satz": "Nobody has asked for it back.", "zahl": "The pile passed {g} gold", "klein": ["A milk tooth. It is still growing. We do not know into whom.", "It has grown. The ribbon is to make it look like a present.", "It asked for a crown. Every dentist we know has left town.", "The shelf has cracked. The dentist says this is where the jaw begins."], "still": "It keeps."},
+  "best": {"name": "The Best Day", "satz": "We do not discuss how.", "zahl": "{g} gold left after expenses", "klein": "Anything better knocks it over and takes its place. So would you.", "still": "There will be others."},
+  "low": {"name": "Low Tide", "satz": "We ate the rest of the candle.", "zahl": "{g} gold in the chest", "minus": "{g} gold in the chest. It echoed.", "klein": "The least there ever was. The teeth marks have been compared. No names.", "still": "It was dark. It passed."}
+ },
+ "leer": {
+  "name": "An Empty Niche",
+  "satz": "Trophies are upstairs. Down here we only keep things that love us.",
+  "klein": "This shelf went up late. Whatever came before it was spent.",
+  "still": "Nothing here today.",
+  "wartet": {"coin": "Reserved for the first coin that walks in.", "mistake": "Reserved for one expensive day. Midnight decides.", "tooth": "Reserved for whatever a very large pile grows first.", "best": "Reserved for one good day. Midnight decides.", "low": "Reserved for the worst of it."}
+ },
+ "vorhang": {"name": "The Curtain", "satz": "Not for sale. Yet.", "klein": "We looked behind it. There is a wall. It would not name a price either.", "still": "Leave it closed today."}
+}
