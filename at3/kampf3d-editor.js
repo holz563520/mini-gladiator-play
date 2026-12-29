@@ -3,7 +3,7 @@
 // Kein Spielstand: gemerkt wird nur die Aufstellung (localStorage at3-kampfeditor3d), der Link trägt sie im Anker.
 (function(G){
 'use strict';
-var D=G.document,V='55f6cced',ORT='figur3d-stand/',X=G.K3DWAHL,MAX=X.MAX,TRUPPS=X.TRUPPS,zahl=X.zahl,$=function(i){return D.getElementById(i)};
+var D=G.document,V='898662c3',ORT='figur3d-stand/',X=G.K3DWAHL,MAX=X.MAX,TRUPPS=X.TRUPPS,zahl=X.zahl,$=function(i){return D.getElementById(i)};
 var AN=null,MIX={h:'misch',b:'misch',u:'misch'};// AN = Angebotsliste
 // Vorlagen: [Name, Blau, Rot], je Trupp [Typ, Anzahl, Können, Rüstung, mehr]
 var VORLAGEN=[['1 gegen 1',[['titus',1,5]],[['felix',1,5]]],['3 gegen 3',[['titus',2,5,'leather'],['brutus',1,6]],[['rufus',2,5,'leather'],['varro',1,6]]],['5 gegen 5',[['brutus',2,6],['cassia',3,5,'leather']],[['rufus',3,6],['bullo',2,4,'leather']]],['10 gegen 10',[['titus',6,5,'medium'],['cassia',4,6,'leather']],[['felix',6,5,'medium'],['varro',4,6,'leather']]],['10 gegen 10 gemischt',[['titus',4,5,'misch',MIX],['cassia',3,5,'misch',MIX],['brutus',3,5,'misch',MIX]],[['felix',4,5,'misch',MIX],['varro',3,5,'misch',MIX],['bullo',3,5,'misch',MIX]]],['Legende gegen 10',[['varro',1,10,'metal']],[['milo',5,1],['felix',5,2]]],['20 gegen 20',[['titus',12,5,'medium'],['cassia',8,6]],[['rufus',12,5],['varro',8,6,'metal']]],['50 gegen 50',[['titus',30,4,'medium'],['brutus',20,6]],[['felix',30,4],['varro',20,6,'metal']]],['100 gegen 100',[['titus',40,5,'medium'],['cassia',30,5,'leather'],['brutus',30,6]],[['felix',40,4],['rufus',30,6],['varro',30,5,'metal']]]];
