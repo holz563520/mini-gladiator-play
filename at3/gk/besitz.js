@@ -5,6 +5,7 @@
 // Ludus auf jeder Stufe, auch auf dem Globus. Weitere Parks und Außenposten kommen aus „My Places“ (meineorte.js liste(), Arten park und posten), auf der Probeseite aus o.eigen = [{ a, x, y, name, zeile }]. Alles Eigene trägt die goldene Fahne.
 // Antippen (Rang 120, vor Posten und Spiel): Ludus → Spielfeld (Weg des Spiels), Arena → vorhandene Arenakarte und Schild am Zeichen, Park und Außenposten → Schild, zweiter Tipp fährt hin. Näher an Stadt oder Posten als am Zeichen: Die gewinnen.
 // Für andere: k.besitz.vorNamen(g) malt die Bilder unter den Namen (schilder.js ruft es zuerst) → { belegt, ort, hoch } für das Ludusschild · sichtbar() · bei(px, py) · waehle(e) · alle() Arenen (GK45 Suche) · zeige(an) Schalter (GK45 Filter). Knopf „Arenas“ des Spiels gilt mit.
+// NK8 (nur ?nk=1): Ab 1/32 lädt diese Datei nah/bauten.js (eigene Gebäude der Nahansicht, Hunde, Fahne, Rauch); k.besitz.gemalt(art, x, y) sagt weltkarte.js, was dort schon steht. Auf 1/16 stehen Zwinger, Marktstand, Bauhütte und Medicus als kleine Bilder um den Ludus, so weit auseinandergerückt, wie er zu groß ist; ein Tipp öffnet ihre Karte. ?nk8=0 aus.
 // Notausschalter ?gk41=0 (alles wie vorher), ?ap=0, ?ap0=0, ?ap9=0 (keine Arenazeichen), ?ap3=0 (Arenen immer neben der Stadt). Besitzer: GK41.
 (root => {
 'use strict';
@@ -49,6 +50,9 @@ const GK = root.GK; GK.teil('besitz', K => {
   const lege = (id, e, x, y) => { const r = J[id]; if (!r) return null; const l = Math.round(x) - r[4] * 2, o = Math.round(y) - r[5] * 2; return [l + r[2], o + r[3], r[2] * 2, r[3] * 2, e, r, l, o] }, drin = t => t && t[6] < K.B && t[7] < K.H && t[6] + t[2] > 0 && t[7] + t[3] > 0;
   const HF = [0, 0, 26, 30, 36, 42, 52, 64];                                                                         // halbes Ortsbild in Feldern (Vorschlag): so weit rechts daneben steht eine Arena ohne eigenen Platz
   // R: Die Arena steht irgendwo in der Erdzelle ihrer Stadt, darum wird nach der Lage auch gefragt, wenn die Stadt selbst schon aus dem Bild ist
+  const NK8 = GK.nk && !!K.o.nahkern && !/[?&]nk8=0(?!\d)/.test(zeile), AUSEINANDER = 2.3; let hof = null, hofL = false, bauE = new Map();
+  const hofLaden = () => { hofL = true; const s = document.createElement('script'); s.src = GK.basis + 'nah/bauten.js' + V; s.onload = () => { if (!tot) hof = GK.nahBauten(K) }; s.onerror = () => console.warn('GK: nah/bauten.js lädt nicht'); document.head.append(s) };
+  const bauten = (A, o) => { for (const [art, q] of hof.orte()) { if (art === 'ludus' || !J['bau-' + art]) continue; let e = bauE.get(art); if (!e) bauE.set(art, e = { art: 'bau', id: art }); e.fest = q[4]; let x = q[2], y = q[3]; if (o) { const dx = ((x - o[0] * ZF) % 614400 + 921600) % 614400 - 307200, dy = y - o[1] * ZF; if (Math.hypot(dx, dy) < 40) { x = o[0] * ZF + dx * AUSEINANDER; y = o[1] * ZF + dy * AUSEINANDER } } const p = L.aufZ(um(x / ZF), y / ZF), t = p && lege('bau-' + art, e, ...p); if (drin(t)) A.push(t) } };
   const LUDUS = { art: 'ludus' }, sicht = () => { const st = L.stufe(), A = [], fehlt = [], z = kl(L.norm(), 6, 80), R = 200 + L.k.z * .8; if (!J) return A;
     if (AN && an && spielAn && st) { let n = 0; for (const a of arenen) { if (st < AB[a.klasse] || n >= HOECHST) continue; let p, y; const o = a.ort, echt = st >= NAH && a.platz; if (echt) { p = L.aufZ(a.platz[0], a.platz[1]); if (!p) continue; y = p[1] } else { p = L.aufZ(o[3], o[4]); if (!p) continue; if (st > 3 && a.lage === undefined && !gefragt.has(a.k) && p[0] > -R && p[1] > -R && p[0] < K.B + R && p[1] < K.H + R) { gefragt.add(a.k); fehlt.push(a.k) } if (p[0] < -300 || p[1] < -200 || p[0] > K.B + 200 || p[1] > K.H + 200) continue; y = p[1] }
         const id = `a${a.klasse}${a.stil}-${AB_ARENA[st]}`, r = J[id]; if (!r) continue; let x = p[0]; const c = echt ? L.aufZ(o[3], o[4]) : p;
@@ -58,7 +62,7 @@ const GK = root.GK; GK.teil('besitz', K => {
         const t = lege(id, a, x, y); if (drin(t)) { A.push(t); n++ } } if (fehlt.length && PLATZ) frage({ art: 'lage', ks: fehlt }) }
     A.sort((a, b) => a[7] + a[3] - b[7] - b[3]);
     for (const e of eigen) { const p = L.aufZ(e.x, e.y), t = p && lege(`${e.art}-${AB_LUDUS[st]}`, e, ...p); if (drin(t)) A.push(t) }
-    const o = ludusOrt(), p = o && L.aufZ(...o), t = p && (J['ludus-' + SCHRAEG[st]] && lege('ludus-' + SCHRAEG[st], LUDUS, ...p) || lege('ludus-' + AB_LUDUS[st], LUDUS, ...p)); if (drin(t)) A.push(t); return A };
+    const o = ludusOrt(), p = o && L.aufZ(...o), t = p && (J['ludus-' + SCHRAEG[st]] && lege('ludus-' + SCHRAEG[st], LUDUS, ...p) || lege('ludus-' + AB_LUDUS[st], LUDUS, ...p)); if (drin(t)) A.push(t); if (hof && st === 9) bauten(A, o); return A };
 
   const schrift = (g, n) => { g.font = n + 'px ' + K.schrift; g.textAlign = 'center'; g.textBaseline = 'middle' };
   // Straße als Satz: höchste Verbindung am Ausgang q der Stadtzelle (Ränge und Namen wie GK33)
@@ -79,14 +83,16 @@ const GK = root.GK; GK.teil('besitz', K => {
   const bei = (px, py) => { for (let i = treff.length - 1; i >= 0; i--) { const t = treff[i]; if (px >= t[6] && py >= t[7] && px <= t[6] + t[2] && py <= t[7] + t[3]) return t[4] } const t = K.bedienung.treffer(treff, px, py); if (!t) return null; if (K.posten?.bei?.(px, py)) return null; const s = K.schilder.nahe(px, py); return s && s[3] && Math.hypot(s[0] - px, s[1] - py) < Math.hypot(t[0] - px, t[1] - py) ? null : t[4] };
   GK.tipp('besitz', 120, (k, px, py, w) => { if (k !== K || besetzt()) return false; const e = bei(px, py); if (!e) { if (wahl) { wahl = null; K.neu = true } return false }
     if (e.art === 'ludus') { const s = spiel(), o = K.ludus && L.aufZ(...(ludusOrt())); if (s && o) { wahl = null; K.neu = true; s.fn(K, o[0], o[1] - 18, w) } else waehle(e); return true }
+    if (e.art === 'bau') { wahl = null; K.neu = true; const F = root.AT3SPIEL?.festKarte; if (F && e.fest) F(e.fest); return true }
     if (e.art === 'arena') { waehle(e); karte()?.arenaAuf?.(e.k); for (const ms of [250, 900]) setTimeout(() => { K.neu = true }, ms); return true }
     if (e !== wahl) { waehle(e); return true } wahl = null; K.neu = true; const KA = karte(); if (e.oeffne) e.oeffne(); if (KA?.geh) KA.geh(e.x * ZF, e.y * ZF, e.art === 'park' ? 0 : 1); else K.bedienung.fliege(e.x, e.y, L.zMax() / 1.21); return true });
 
   return { arenen: AN, mess: M, alle: () => arenen, eigen: () => eigen, sichtbar: () => treff.map(t => t[4]), kasten: () => treff, bei, waehle, wahl: () => wahl, zeige: q => { an = !!q; K.neu = true }, schlaeft: () => !kern,
     welt() { je.clear(); gefragt.clear(); wahl = null; arenen = AN ? K.erde.orte.flatMap((o, k) => o[1] < 4 ? [] : [{ art: 'arena', k, ort: o, klasse: o[1] - 3, stil: 's', name: '', lage: undefined, platz: null }]).sort((a, b) => b.klasse - a.klasse || a.k - b.k) : []; for (const a of arenen) je.set(a.k, a); kern?.terminate(); kern = null; wecke(false); letzt = 0 },
-    bild(t) { if (t - letzt > 1500 && !document.hidden) { letzt = t; holeEigenes(); if (kern && performance.now() - schlaf > 20000) { kern.terminate(); kern = null } } },
+    gemalt: (art, x, y) => !!hof && hof.gemalt(art, x, y), hof: () => hof,
+    bild(t) { if (NK8) { if (!hofL && L.k.z > 700) hofLaden(); hof?.bild(t) } if (t - letzt > 1500 && !document.hidden) { letzt = t; holeEigenes(); if (kern && performance.now() - schlaf > 20000) { kern.terminate(); kern = null } } },
     vorNamen(g) { treff = sicht(); g.imageSmoothingEnabled = false; let hoch = 0; for (const t of treff) { const r = t[5]; g.drawImage(blatt, r[0], r[1], r[2], r[3], t[6], t[7], t[2], t[3]); if (t[4] === LUDUS) hoch = r[5] * 2 } return { belegt: treff.map(t => [t[6], t[7], t[6] + t[2], t[7] + t[3]]), ort: J && ludusOrt(), hoch: hoch || (J ? AB_LUDUS[L.stufe()] * 10 + 26 : 0) } },
     beschriften(g) { const st = L.stufe(); schrift(g, 16); for (const t of treff) { const e = t[4]; if (e === wahl || e === LUDUS || !e.name || st < (e.art === 'arena' ? NAMEN : 3)) continue; const w = g.measureText(e.name).width / 2 + 6, U = t[7] + t[3] + 11; for (const y of [U, t[7] - 11]) { const q = [t[0] - w, y - 11, t[0] + w, y + 11]; if (treff.some(o => o !== t && q[2] > o[6] && q[0] < o[6] + o[2] && q[3] > o[7] && q[1] < o[7] + o[3]) || !K.schilder.platz(q)) continue; if (e.art === 'arena') { g.fillStyle = '#2e1c0edd'; g.fillRect(Math.round(t[0] - w), Math.round(y - 9), Math.round(w * 2), 18); g.fillStyle = '#f3e3b9'; g.fillText(e.name, t[0], y + 1) } else K.schilder.schild(t[0], y, e.name, 16, true); schrift(g, 16); break } }
       if (wahl) { const t = treff.find(q => q[4] === wahl); if (t) tafel(g, t) } },
-    aus() { tot = true; kern?.terminate(); kern = null; blatt?.close?.() } } });
+    aus() { tot = true; hof?.aus(); kern?.terminate(); kern = null; blatt?.close?.() } } });
 })(typeof self !== 'undefined' ? self : globalThis);

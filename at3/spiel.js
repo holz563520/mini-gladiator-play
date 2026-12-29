@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='5567f694', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='c9ddd584', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -448,6 +448,9 @@ function hundKarte(h){var e=$('karte'),tip='hund:'+h.hund.id;window.AT3SPIEL.ang
 // wie dealwithit.js zwinger), wer mit der Meute unterwegs ist, Antippen eines Hunds zeigt die Hundekarte. Bild lädt erst, wenn der Zwinger steht. Notausschalter ?n10c2b2=0
 var ZW_AUS=HZ_AUS||DWI_AUS||/[?&]n10c2b2=0/.test(location.search);
 function zwFest(){if(ZW_AUS||!GLAD||!GLAD.zwinger)return[];SPAET.kennels=1;spaetObjekt('kennels');return[{art:'kennels',x:GLAD.zwinger.x+2,y:GLAD.zwinger.y+2,anl:1}]}
+// NK8 (NAHANSICHT_FAHRPLAN.md): die Hunde, die gerade wirklich im Zwinger sind (ohne die mit der Meute unterwegs), für den Hof der Nahansicht (gk/nah/bauten.js). platz = Stelle in der ganzen Liste
+function zwingerDa(){return DWI_O.laden().then(function(){var weg={};(GLAD&&GLAD.hz?GLAD.hz.zug:[]).forEach(function(t){t.hunde.forEach(function(d){weg[d[0]]=1})});
+ return zwListe().map(function(d,i){return{id:d.id,name:d.name,seed:d.seed>>>0,stufe:d.stufe|0,platz:i}}).filter(function(d){return!weg[d.id]})})}
 function zwingerKarte(){var e=$('karte');window.AT3SPIEL.angetippt='kennels';
  DWI_O.laden().then(function(){var Z=window.AT3HATZZUG,DW=window.AT3DWI,H=DW&&DW._ui.H;if(!Z||window.AT3SPIEL.angetippt!=='kennels')return;
   var L=zwListe(),weg={};
@@ -955,7 +958,13 @@ function ruhmHalle(){var n=Date.now();if(RUHM.l||n-RUHM.t<15000||!KERN||!KERN.le
  KERN.leute({frage:'halle'}).then(function(d){var g=d&&d.halle&&d.halle.ges;if(g&&typeof g.ruhm==='number')RUHM.h=g.ruhm;RUHM.l=false},function(){RUHM.l=false})}
 function sb17Ruhm(){if(SB17_AUS)return 0;ruhmHalle();return Math.min(150,Math.max(0,RUHM.s)+Math.max(0,RUHM.h|0))}
 function sb17Huette(){if(SB17_AUS)return 1;var p=KB_M&&KB_M.bauten&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0;return Math.max(1,Math.min(3,p))}
-function ptFest(){return !PT_AUS&&PT_O&&GLAD&&GLAD.bauhuette?window.AT3PLANTISCH.fest(GLAD.bauhuette):[]}
+// NK8: Ohne Park stand auf dem gesperrten Platz der Bauhütte nichts. In der neuen Nahansicht (?nk=1) steht sie da, mit einer Auskunft statt dem Plantisch (Texte: sprache/nah-bauten-en.json). Notausschalter ?nk8=0
+var NKH_AN=/[?&]nk=1(?![0-9])/.test(location.search)&&!/[?&](nk8|gk)=0(?![0-9])/.test(location.search), NKH_T=null, NKH_N=0;
+function ptFest(){if(!PT_AUS&&PT_O&&GLAD&&GLAD.bauhuette)return window.AT3PLANTISCH.fest(GLAD.bauhuette);
+ if(!NKH_AN||PT_AUS||!GLAD||!GLAD.bauhuette)return[];SPAET['drafting-shed']=1;spaetObjekt('drafting-shed');return[{art:'drafting-shed',x:GLAD.bauhuette[0]+2,y:GLAD.bauhuette[1]+2,anl:1}]}
+function huetteKarte(){window.AT3SPIEL.angetippt='bauhuette';(NKH_T?Promise.resolve(NKH_T):holeJson('sprache/nah-bauten-en.json').then(function(d){return NKH_T=d.texte})).then(function(T){if(window.AT3SPIEL.angetippt!=='bauhuette')return;
+ var e=$('karte'),S1=T['huette.spruch'],s=S1[NKH_N++%S1.length];e.innerHTML='<b>'+esc(T['huette.titel'])+'</b><br><span class="leise">'+esc(T['huette.info'])+'</span><br>'+esc(s)+'<br><button class="knopf klein" id="nkhZu">'+esc(T['huette.zu'])+'</button>';
+ $('nkhZu').onclick=function(){window.AT3SPIEL.angetippt=null;e.textContent=''};sprich(T['huette.titel']+'. '+s)},function(x){console.warn('NK8:',x)})}
 function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFest(),LP_FEST,KB_FEST,LUP_FEST,apkFest()))}      // N10e2b: LUP_FEST      // N15f: Apotheker neben der Bude
 function apkFest(){return window.AT3APKUI&&KB_M?window.AT3APKUI.fest(KB_M,{S:S,V:V,kampf:anschluss,objekte:function(){return geladen.objekte},karte:function(){return KARTE},sprich:sprich,festNeu:function(){festAlle(FEST_BASIS)}}):[]}      // N15f
 function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L||(PT_L=skript('plantisch.js','AT3PLANTISCH').then(function(){return window.AT3PLANTISCH.laden({V:V,S:S,seed:WSEED,stand:PT_STAND,
@@ -1652,7 +1661,9 @@ if(budenKarte(e))return true;      // B8: Bude des Parks
 if(!N12K3C_AUS&&e.info&&e.info.kb&&(e.info.id==='menagerie'||e.info.id==='beastrium')&&!e.info.haus){objektKarte(e.art);return true}      // N12k3c2: Tierschau des Parks (auch First Person)
 if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12K4C_AUS&&e.info&&e.info.kb&&(e.info.id==='arena-bath'||e.info.id==='massage')&&!e.info.haus){objektKarte(e.art);return true}if(!N12K6_AUS&&e.info&&e.info.kb&&e.info.id==='slave-market'&&!e.info.haus){marktKarte();return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K2C_AUS&&e.info&&e.info.kb&&e.info.id==='racetrack'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K1C_AUS&&e.info&&e.info.kb&&e.info.id==='fighting-pit'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K5C_AUS&&e.info&&e.info.kb&&e.info.id==='hall-of-dead'&&!e.info.haus){objektKarte(e.art);return true}      // N12k5c      // N12k2c1, N12k1c      // N12i2a: Theater des Parks → Objektkarte mit Show      // N12k6: Sklavenmarkt des Parks = Marktfenster aus G9c1 · N12k4c1: Bad und Massage mit eigener Objektkarte
 if(e.info&&e.info.lup){lupKarte();return true}      // N10e2b      // N12e0a: Bild im Lasttest-Park → Objektkarte
- if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='kennels'){zwingerKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
+ if(e.art==='drafting-shed'&&!PT_O&&LB4&&!hatPark()){huetteKarte();return true}      // NK8: Bauhütte ohne Park
+ if(e.art==='kennels'){zwingerKarte();return true}      // NK8: vor der Frage nach e.anl, der Zwinger ist auch eine große Anlage (sonst ging die Arena-Karte auf)
+ if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
 function leicheKarte(l){var e=$('karte');window.AT3SPIEL.angetippt='leiche';
  e.innerHTML='<b>'+esc(t('leiche.titel',{n:l.name}))+'</b>'+(l.her?'<br><span class="leise">'+esc(t('leiche.her',{o:l.her}))+'</span>':'')+(l.ursache?'<br>'+esc(t('leiche.ursache',{u:urs(l.ursache)})):'')+'<br><span class="leise">'+esc(t('leiche.info'))+'</span>';
  sprich(t('leiche.titel',{n:l.name}))}
@@ -1913,7 +1924,8 @@ function texteSetzen(){document.title=t('spiel.titel');$('titel').textContent=t(
  $('weltTitel').textContent=t('welt.titel');$('bodenTitel').textContent=t('spiel.boden');$('bodenInfo').textContent=t('spiel.bodenInfo');$('karte').textContent=t('spiel.tippen');
  $('messTitel').textContent=t('mess.titel');$('messZu').textContent=t('mess.schliessen');$('messKopie').textContent=t('mess.kopieren');$('messAuf').textContent=t('mess.oeffnen');$('stimmeKnopf').textContent=t('stimme.aus');$('fpKnopf').textContent=t('fp.knopf');
  $('status').textContent=t('spiel.laedt');uhrKnoepfe()[0].textContent=t('uhr.pause');$('uhrZeit').textContent=t('uhr.zeit',{t:'–'})}
-window.AT3SPIEL={sprich:sprich,stimme:stimmeAn,ton:function(){return tonCtx},gold:function(){return bauStand&&bauStand.gold!=null?bauStand.gold|0:null},uhrHalt:function(an){if(!KERN||!KERN.zustand)return;if(an)arenaPause();else{arenaWeiter();setTimeout(function(){if(SPIELSTAND&&SPIELSTAND.platz&&KERN.zustand.tempo)SPIELSTAND.speichern()},400)}},      // danach gleich sichern: ein Stand aus der Pause lüde sonst mit stehender Uhr
+window.AT3SPIEL={sprich:sprich,zwingerDa:zwingerDa,hundeblatt:function(w){return anschluss().then(function(KA){return KA.hblatt(w,'',V)})},festKarte:festKarte,      // NK8
+ stimme:stimmeAn,ton:function(){return tonCtx},gold:function(){return bauStand&&bauStand.gold!=null?bauStand.gold|0:null},uhrHalt:function(an){if(!KERN||!KERN.zustand)return;if(an)arenaPause();else{arenaWeiter();setTimeout(function(){if(SPIELSTAND&&SPIELSTAND.platz&&KERN.zustand.tempo)SPIELSTAND.speichern()},400)}},      // danach gleich sichern: ein Stand aus der Pause lüde sonst mit stehender Uhr
        // Groms Rückblende (ludus/grom.js): Weltuhr steht wie beim Ansehen eines Kampfs
  lb4:function(){return{an:LB4,park:hatPark()}},lb5:function(){return{an:LB5,wahl:lb5Wahl}},lwWild:function(d){lwWild(d)},t4Wild:function(d){t4Wild(d)},t4:function(){return{blaetter:T4B,fertig:T4L,gefragt:Object.keys(T4F)}},      // L3b3: nur für Tests (eingespielte Wildtiere)
  lf:{anschluss:function(){return anschluss()},V:V},      // L3b4: Kampfkern für die Käfigbilder gefangener Löwen (loewe-kaefig.js)

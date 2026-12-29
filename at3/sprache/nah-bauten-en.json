@@ -1,0 +1,16 @@
+{
+"hinweis": "NK8: Auskunft der Bauhütte ohne Park (spiel.js huetteKarte). Schwarzer Humor, nichts Neues zu tun.",
+"texte": {
+"huette.titel": "The Drafting Shed",
+"huette.info": "Built first, so that everything after it could be planned. Then the money left, and the planner went looking for it.",
+"huette.spruch": [
+"Nothing is under construction. It is the safest this place has ever been.",
+"The board counts the days since the last collapse. Nobody has ever needed the second digit.",
+"The tower on the plan leans. The builder says the paper was crooked. The paper disagrees.",
+"One helmet on the hook, never worn. That is how it stayed in such good condition.",
+"The roof leaks exactly over the drawing of a roof that does not.",
+"The last apprentice measured once. He is part of the foundation now."
+],
+"huette.zu": "Close"
+}
+}

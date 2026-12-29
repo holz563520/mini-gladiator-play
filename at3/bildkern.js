@@ -519,7 +519,7 @@ function nah(d){if(!A||!F||d.gen!==gen){if(d.b)d.b.close();if(d.art==='nahkachel
    stueck:hole,rechne:nahStueck,frei:natFrei,ludus:function(){return LUDW&&LUDW.fest||null}})}
  NAHK.nachricht(d)}
 self.onmessage=function(e){var d=e.data;
- if(d.art==='nahkachel'||d.art==='nahton'||d.art==='nahweg'){nah(d);return}   // NK2a
+ if(d.art==='nahkachel'||d.art==='nahton'||d.art==='nahweg'||d.art==='nahdaten'){nah(d);return}   // NK2a, NK8 (nahdaten: Spieldaten für einen Teil des Malers)
  if(d.art==='wegplatz'){wegplatz(d,{art:'wegplatz',id:d.id});return}   // WL1
  if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN.concat(BRB.ARTEN,WZ?WZ.ARTEN:[])})}
  else if(d.art==='welt'){gen=d.gen;if(NAHK)NAHK.welt();seed=d.seed>>>0;LEB.clear();LEBSIG='';LUD=null;LUDW=null;A=G.ansicht(d.buf.buffer);arAn();if(LBR)ludKombi();   // N8b, LB6, AP3a
