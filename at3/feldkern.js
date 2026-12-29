@@ -28,7 +28,9 @@ LEUTE.forEach(function(n){var f=KK[n];KK[n]=function(){var t=this,a=arguments;re
 // NK12c1: Blätter der eigenen Gladiatoren für die neue Nahansicht (kartenleute.js, erst beim ersten Auftrag geladen). Ein eigener Auftrag vor denen des Kampfkerns, damit kampfkern.js unverändert bleibt. wunsch {g, m, pose} → ein Stück
 var alt=G.onmessage;G.onmessage=function(e){var d=e.data;
  // TH6b: der Freiwillige der Halle der Toten, geteilt (opferbild.js). wunsch {g} → {bild, cw, ch, ax, ay, n}
- if(d&&d.art==='opferbild'){try{if(!G.AT3OPFERBILD)importScripts('opferbild.js?v='+v);var o=API.mit(function(){return G.AT3OPFERBILD(G.MG,d.wunsch.g)});if(API.aus)throw Error('neue Körper fehlen: '+API.fehler);G.postMessage({nr:d.nr,ergebnis:o},[o.bild])}
+ if(d&&d.art==='opferbild'){try{if(!G.AT3OPFERBILD)importScripts('opferbild.js?v='+v);var o=API.mit(function(){return G.AT3OPFERBILD(G.MG,d.wunsch.g)});if(API.aus)throw Error('neue Körper fehlen: '+API.fehler);
+   // Sein Geist sieht aus wie die Geister der Halle: im neuen Körper erst, wenn auch sie umgestellt sind (PK8b: geisterbild in LEUTE)
+   var gf=function(){return G.AT3OPFERBILD.geist(G.MG,d.wunsch.g)};o.geist=LEUTE.indexOf('geisterbild')<0?gf():API.mit(gf);G.postMessage({nr:d.nr,ergebnis:o},[o.bild,o.geist.bild])}
   catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)})}return}
  if(!d||d.art!=='kartenblatt')return alt.apply(this,arguments);
  try{var w=d.wunsch,t=G.performance.now();if(!G.AT3LEUTE){KK.kfiguren({gs:[],lasten:false})/* lädt at3-64.js */;importScripts('kartenleute.js?v='+v)}

@@ -10,7 +10,7 @@
 // · Kosten: nur solange das Intro läuft, je Bild höchstens drei drawImage und eine Textblase im DOM; danach wird alles freigegeben.
 // · SPR3a (SPRECHBLASEN_FAHRPLAN.md): die Sätze stehen als L4BLASE (../sprechblase.js) in der Deckschicht, der Geist flüstert; erster Tipp = ganzer Satz, zweiter = weiter. Alte Blase mit ?spr3a=0, ?spr=0.
 // · TH6b (29.12.2026, Rückmeldung Thomas): Szene 3 wie das Tutorial in 1.0 (smith-wrath.js tutPlan). Grom will jemanden holen, da kommt der Freiwillige von selbst die Treppe herunter. Er wird vor aller Augen geteilt
-//   (grom-klinge.png, Werkzeug tools/th-klinge-bogen.cjs; Hälften aus ../../opferbild.js), kriecht, ihm wird kalt, der Geist ploppt auf und schleift seine zwei Hälften selbst ins Grab.
+//   (grom-klinge.png, Werkzeug tools/th-klinge-bogen.cjs; Hälften aus ../../opferbild.js), kriecht, ihm wird kalt, der Geist ploppt auf. TH6c: Er muss selbst aufräumen und flucht dabei: wirft die Beine ins Grab, zerrt den Oberkörper an den Därmen hinterher, wirft ihn, der passt nicht, er tritt nach.
 //   Geräusche aus L4KHKLANG (unten/kh-klang.js). Fehlt ein Bild oder mit ?th6b=0: wie bisher rot, schwarz, „Shhk.“.
 // Texte sprache/tut-totenhalle-en.json. Notausschalter ?th6=0 (auch ?th=0). Werkzeug tools/th-intro.cjs, Test tests/at3-th6.cjs.
 (function(root){
@@ -48,7 +48,7 @@ function skript(u,glob){if(root[glob])return Promise.resolve(root[glob]);return 
 function klingeLaden(){if(KB||!TH6B||!(root.AT3FELDFIGUR&&root.AT3FELDFIGUR.an))return Promise.resolve(KB);return new Promise(function(ok){var i=new root.Image();i.onload=function(){KB=i;ok(i)};i.onerror=function(){ok(null)};i.src=BASIS+'grom-klinge.png'+(V?'?v='+V:'')})}
 // Der Freiwillige in zwei Hälften (feldkern.js, Auftrag opferbild) und sein Geist (derselbe Zeichner wie die Geister der Halle)
 function opferLaden(){if(OB&&GS||!TH6B||!(root.AT3FELDFIGUR&&root.AT3FELDFIGUR.an))return Promise.resolve();
- return skript(AT3+'totenbuch.js','AT3TOTENBUCH').then(function(B){var g=B.freiwilliger(saat());return anschluss().then(function(a){var k=a.k.starteKern(a.b,V);return k.bereit.then(function(){return Promise.all([new Promise(function(ok,no){var n=++a.k.nr;a.k.warte[n]={ok:ok,nein:no};k.w.postMessage({art:'opferbild',nr:n,wunsch:{g:g}})}),H().frage([{id:'th-fw',art:'geist',g:g}])])})})}).then(function(r){OB=r[0];GS=r[1]&&r[1].bilder&&r[1].bilder[0]||null},function(e){P.mess.fehler='Opferbild: '+(e&&e.message||e);if(root.console)console.warn('TH6b:',e)})}
+ return skript(AT3+'totenbuch.js','AT3TOTENBUCH').then(function(B){var g=B.freiwilliger(saat());return anschluss().then(function(a){var k=a.k.starteKern(a.b,V);return k.bereit.then(function(){return Promise.all([new Promise(function(ok,no){var n=++a.k.nr;a.k.warte[n]={ok:ok,nein:no};k.w.postMessage({art:'opferbild',nr:n,wunsch:{g:g}})})])})})}).then(function(r){OB=r[0];GS=OB&&OB.geist||null},function(e){P.mess.fehler='Opferbild: '+(e&&e.message||e);if(root.console)console.warn('TH6b:',e)})}
 function gromLaden(){if(GB)return Promise.resolve(GB);return new Promise(function(ok){var i=new root.Image();i.onload=function(){var c=L4._leinwand?L4._leinwand(i.width,i.height):D.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);GB=c;ok(c)};i.onerror=function(){ok(null)};i.src=pk7(BASIS+'../grom-schmied.png'+(V?'?v='+V:''))})}
 var KAp=null;function anschluss(){if(KAp)return KAp;var S=root.AT3SPIEL,Af=S&&(S.anschluss||S.lf&&S.lf.anschluss);if(Af)return KAp=Af().then(function(k){return{k:k,b:''}});
  if(root.AT3Kampf)return KAp=Promise.resolve({k:root.AT3Kampf,b:AT3});return KAp=skript(AT3+'kampfanschluss.js','AT3Kampf').then(function(k){return{k:k,b:AT3}},function(e){KAp=null;throw e})}
@@ -150,7 +150,10 @@ function szene(n){var e=ersterEintrag(),fw=!!(e&&e.fw),T0=T(),S=TS(),L=[];A.szen
   L=L.concat(KB&&OB&&GS?[{tu:zieh,dauer:.6,zeile:z('g',S.klinge)},{blick:{v:-1},dauer:.35},{zeile:z('v',S.flucht),max:9},
    {tu:hieb,warte:function(){return A.mord&&A.mord.t>3.1}},{zeile:z('o',S.beine)},{tu:function(){kriech();steckWeg()},zeile:z('g',S.warten)},{warte:function(){return !A.kriech}},
    {zeile:z('o',S.kalt),tu:function(){A.ak.o.zeile=0;A.ak.o.bild=10;klang('stoehn',.5)}},{tu:function(){A.ak.o.bild=11;kamZiel(A.ak.o.x+20,VOR[1]-24,null,1.2)},dauer:1.7},{zeile:z('g',S.gleich)},{dauer:.7},
-   {tu:geistAuf,dauer:1.5},{zeile:z('g',S.voila)},{zeile:z('g',S.mit)},{tu:schleif,warte:function(){return A.tot&&!A.schleif},max:16},{zeile:z('g',S.fertig),dauer:.4,warte:function(){return !!ersterEintrag()},max:8}]
+   {tu:geistAuf,dauer:1.5},{zeile:z('g',S.voila)},{zeile:z('g',S.mit)},
+   {tu:function(){A.ak.s.pose=GP.wut;kamZiel(VOR[0]-22,VOR[1]-26,null,1)},zeile:z('s',S.ernst)},{tu:function(){A.ak.s.pose=GP.hand},zeile:z('s',S.plaene)},{tu:wurfBeine,warte:CHF},{zeile:z('s',S.beine2)},
+   {tu:zerr,zeile:z('s',S.wuerde),warte:CHF},{zeile:z('s',S.halb)},{tu:wurfOben,warte:CHF},{tu:function(){A.ak.s.pose=GP.wut},zeile:z('s',S.passt)},{zeile:z('g',S.druecken),tu:function(){A.ak.s.pose=GP.ruhe}},{tu:tritt,warte:CHF},
+   {tu:function(){A.ak.s.pose=GP.wut},zeile:z('s',S.scheisse)},{tu:heim,warte:function(){return A.tot},max:16},{zeile:z('g',S.fertig),dauer:.4,warte:function(){return !!ersterEintrag()},max:8}]
   :[{tu:schlag,warte:function(){return A.tot},dauer:.2},{zeile:z('g',S.fertig),blick:{g:-1},dauer:.4,warte:function(){return !!ersterEintrag()},max:8}])}
  else if(n===4){var p=H().stelle(0),alt=!fw&&e;L=[{tu:function(){stellen(NEBEN,1);kamZiel(p.x+18,p.y+10,zoomNah(),.9);H().dreh(0,1)},dauer:.5}].concat((alt?T0.s4alt:T0.s4).map(function(s){return{zeile:z('g',fuell(s,{name:e?e.n:''})),blick:{g:-1}}}))}
  else if(n===5)L=karte(e,fw);
@@ -180,14 +183,18 @@ function kamFolge(w){A.folge=w}
 function schlag(){var g=A.ak.g,v=A.ak.v;A.tot=false;g.anim='hammer';g.at=0;g.dir=-1;setTimeout(function(){if(!A)return;blende(true,true)},520);
  setTimeout(function(){if(!A)return;blende(true,false,TS().laut);v.sicht=false;lage(v);blut();var t0=Date.now();toeten().then(function(){return nachziehen()}).then(function(){setTimeout(function(){if(!A)return;g.anim='';blende(false);A.tot=true},Math.max(0,1300-(Date.now()-t0)))},function(e){P.mess.fehler='Freiwilliger: '+(e&&e.message||e);if(A){g.anim='';blende(false);A.tot=true}})},760)}
 // ── TH6b: der Hieb, das Kriechen, der Geist ──
+var CHF=function(){return !A.ch};
 var HOCH=.75,HALT=.4,HIEB=.25,SCHNITT=28;
 function klang(n,l,h){var X=root.L4KHKLANG;if(X&&X.spiel&&!TEST)try{X.spiel(n,{laut:l||.7,hoch:h||1})}catch(e){}}
+// Angefasst oder geworfen (s.frei): Mitte fx/fy, Winkel fw; s.kl = Grabkante, darunter ist nichts mehr zu sehen
 function teilMalen(g,s,X,Y){if(!OB)return;var t=s.tief||0;g.save();
+ if(s.frei){var mi=s.art==='oben'?OB.mo:OB.mu;if(s.kl){g.beginPath();g.rect(s.fx-90,s.kl-140,180,140);g.clip()}g.translate(Math.round(s.fx),Math.round(s.fy));g.rotate(s.fw||0);g.drawImage(OB.bild,s.bild*OB.cw,s.zeile*OB.ch,OB.cw,OB.ch,Math.round(-OB.ax-mi[0]),Math.round(-OB.ay-mi[1]),OB.cw,OB.ch);g.restore();return}
  if(s.liegt){g.fillStyle='rgba(0,0,0,.28)';if(s.art==='oben')g.fillRect(X-62,Y-1,40,3);else g.fillRect(X-32,Y-1,34,3)}
  if(t){g.beginPath();g.rect(X-90,Y-90,140,92);g.clip()}
  g.drawImage(OB.bild,s.bild*OB.cw,s.zeile*OB.ch,OB.cw,OB.ch,X-OB.ax+(s.rutsch||0),Y-OB.ay+t,OB.cw,OB.ch);g.restore()}
-function geistMalen(g,s,X,Y){if(!GS)return;var b=GS,u=Math.min(1,s.at/.55),a=s.at<.55?1-Math.pow(1-u,3)*1+Math.sin(u*Math.PI)*.18:1,h=Math.max(1,Math.round(b.ch*a)),w=Math.round(b.cw*(2-a)),c=Math.floor(s.at*5)%(b.n||1);g.save();g.globalAlpha=Math.min(1,s.at*3);
- g.translate(X,0);if(s.dir<0)g.scale(-1,1);g.drawImage(b.bild,c*b.cw,0,b.cw,b.ch,-Math.round(b.ax*w/b.cw),Math.round(Y-b.ay*a-s.hoch),w,h);g.restore()}
+function geistMalen(g,s,X,Y){if(!GS)return;var b=GS,u=Math.min(1,s.at/.55),a=s.at<.55?1-Math.pow(1-u,3)+Math.sin(u*Math.PI)*.18:1,c=Math.floor(s.at*5)%3;g.save();g.globalAlpha=Math.min(1,s.at*3);
+ g.translate(X+(s.pose===GP.wut&&Math.sin(s.at*30)>0?1:0),Math.round(Y-s.hoch));g.scale((s.dir<0?-1:1)*(2-a),Math.max(.02,a));g.drawImage(b.bild,s.pose*b.cw,c*b.ch,b.cw,b.ch,-b.ax,-b.ay,b.cw,b.ch);g.restore()}
+var GP={ruhe:0,zug:1,greif:2,hol:3,wurf:7,zeig:14,wut:15,tritt:16,hand:20};
 // Schwert ziehen (beltPlan aus 1.0), ausholen = der Hieb rückwärts, kurz halten, zuschlagen
 function zieh(){var g=A.ak.g;g.anim='klinge';g.kz=1;g.ki=0;A.zieh={t:0,ri:1};klang('kreisch',.25,1.5)}
 function steckWeg(){A.zieh={t:0,ri:-1}}
@@ -202,28 +209,50 @@ function mordTakt(dt){var m=A.mord,g=A.ak.g,o=A.ak.o,u=A.ak.u;if(A.zieh){var q=A
  var r=A.kriech;if(r){r.t+=dt;var PZ=.6,n=Math.floor(r.t/PZ),v=(r.t%PZ)/PZ,z=v<.45?0:Math.min(1,(v-.45)/.35);z=z*z*(3-2*z);var x=VOR[0]-(n+z)*r.zug;   // Zug für Zug wie in 1.0: Arm vor, Pause, Ruck
   o.zeile=1;o.bild=(Math.floor(r.t/PZ*6))%12;o.x=Math.max(r.ziel,x);lage(o);if(Math.abs(o.x-r.letzt)>2){r.letzt=o.x;tropfe(o.x-SCHNITT+4,o.y)}if(n!==r.n){r.n=n;klang('matsch',.22,.8)}if(o.x<=r.ziel){A.kriech=null;o.zeile=0;o.bild=10}}
  if(A.ak.s.sicht){var s=A.ak.s;s.at+=dt;s.hoch=6+Math.round(3*Math.sin(s.at*2.4))}
- var f=A.schleif;if(f){f.t+=dt;var p=f.ziel,e=Math.min(1,f.t/2.4),y=e*e*(3-2*e);
-  [[A.ak.s,0,0,0],[o,.12,38,1],[u,.12,22,1]].forEach(function(q,i){var s=q[0],b=f.von[i],w=Math.max(0,Math.min(1,(f.t/2.4-q[1])/(1-q[1])));w=w*w*(3-2*w);s.x=b[0]+(p.x+(i?q[2]:f.gx)-b[0])*w;s.y=b[1]+(p.y+(i?18:5)-b[1])*w;if(q[3]&&w>=1)s.tief=Math.min(60,(s.tief||0)+dt*70);lage(s)});
-  if(e>=1&&!f.plumps){f.plumps=1;klang('aufprall',.6,.8);klang('platsch',.4)}
-  if(f.t>3.2&&f.da&&!f.zu){f.zu=1;nachziehen().then(function(){if(!A||A.schleif!==f)return;['o','u','s'].forEach(function(k){A.ak[k].sicht=false;lage(A.ak[k])});A.tot=true;A.schleif=null})}}
+ var ch=A.ch;if(ch){var P1=ch.L[ch.i];ch.t+=dt;var e=Math.min(1,ch.t/P1[0]);P1[1](e,!ch.an,dt);ch.an=1;if(e>=1&&A){ch.i++;ch.t=0;ch.an=0;if(ch.i>=ch.L.length)A.ch=null}}
  for(var i=A.sp.length-1;i>=0;i--){var d=A.sp[i];d.vz-=190*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;if(d.z<=0){A.sp.splice(i,1);if(A.fl.length<260)A.fl.push([Math.round(d.x),Math.round(d.y),d.g+(d.g&1),i%4])}}}
-function getroffen(){var v=A.ak.v,o=A.ak.o,u=A.ak.u;v.sicht=false;lage(v);[o,u].forEach(function(s,i){s.x=VOR[0];s.y=VOR[1]+(i?0:.4);s.bild=0;s.zeile=i?2:0;s.tief=0;s.liegt=false;s.sicht=true;lage(s)});blutAn();spritz(VOR[0],VOR[1],34,SCHNITT-6);
+function getroffen(){var v=A.ak.v,o=A.ak.o,u=A.ak.u;v.sicht=false;lage(v);[o,u].forEach(function(s,i){s.x=VOR[0];s.y=VOR[1]+(i?0:.4);s.bild=0;s.zeile=i?2:0;s.tief=0;s.frei=false;s.liegt=false;s.sicht=true;lage(s)});blutAn();spritz(VOR[0],VOR[1],34,SCHNITT-6);
  klang('matsch',.9);klang('knochen',.6);klang('schreikurz',.55);blende(true,true);setTimeout(function(){if(A)blende(false,true)},90)}
 function spritz(x,y,n,z){for(var i=0;i<n;i++)A.sp.push({x:x,y:y+(Math.random()*4-2),z:z+Math.random()*8,vx:(Math.random()-.62)*85,vy:(Math.random()-.4)*26,vz:15+Math.random()*60,g:1+(Math.random()*3|0)})}
 function tropfe(x,y){var i=A.fl.length;A.fl.push([Math.round(x+Math.random()*3-1),Math.round(y+Math.random()*3-1),2+(i%3),i%4])}
 var ROT=['#5a0d08','#6e120b','#8c1a10','#7c2e28'];
 // Lachen, Spur und Gedärm liegen flach unter den Figuren, fliegende Tropfen davor
 function blutAn(){var K=U.instanz(),x=VOR[0],y=VOR[1];A.fl=[];A.sp=[];A.lache=0;
- K.leben({id:'thi-blut',rect:{x:x-130,y:y-26,w:200,h:70},fps:30,ebene:'sortiert',fy:y-30,male:function(g){if(!A||!A.fl)return;var l=A.lache=Math.min(1,A.lache+.006),i;function f(X,Y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(X),Math.round(Y),Math.round(w),Math.round(h))}
+ K.leben({id:'thi-blut',rect:{x:x-130,y:y-50,w:200,h:94},fps:30,ebene:'sortiert',fy:y-30,male:function(g){if(!A||!A.fl)return;var l=A.lache=Math.min(1,A.lache+.006),i;function f(X,Y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(X),Math.round(Y),Math.round(w),Math.round(h))}
   [[x-26,1,A.ak.o.liegt||A.o1],[x-4,.8,1]].forEach(function(q,nr){if(!q[2])return;if(!nr)A.o1=1;var r=(5+17*l)*q[1],n=l<.12?1:l<.35?2:3;for(i=-n;i<=n;i++){var w=r*Math.sqrt(1-i*i/(n*n+3))*(1+.14*Math.sin(i*2.3+q[0]));f(q[0]-w,y+2+i*1.5,2*w,2,i===n?ROT[0]:ROT[1])}f(q[0]-r*.5,y,r*.6,1,ROT[2])});
-  A.fl.forEach(function(d){f(d[0],d[1],d[2],d[2]>2?2:1,ROT[d[3]])});var o=A.ak.o;var zug=A.schleif?1-A.schleif.t/.6:1;if(o.sicht&&o.liegt&&zug>0){var x0=o.x-SCHNITT+4,len=Math.min(44,8+(x-o.x)*.75)*zug,b=A.kriech?A.t*1.3:0;
-   for(i=0;i<len;i++){var h=Math.sin(i*.38+b)*2.2+Math.sin(i*.9)*.8;f(x0+i,y+h+2,3,2,'#5e1f22');f(x0+i,y+h,3,3,i%6<3?'#e3a1a3':'#c06a74')}for(i=0;i<3;i++){var j=len*(.3+i*.25);f(x0+j-1,y+Math.sin(j*.38+b)*2.2-1,4,4,'#d98a90')}}}});
+  A.fl.forEach(function(d){f(d[0],d[1],d[2],d[2]>2?2:1,ROT[d[3]])});var o=A.ak.o;if(o.sicht&&o.liegt&&!o.frei){var gs=A.ak.s,x0=o.x-SCHNITT+4,y0=y+1,len=Math.min(44,8+(x-o.x)*.75),b=A.kriech||A.seil?A.t*1.3:0,x1=x0+len,y1=y0;
+   if(A.seil){x1=gs.x-HANDX;y1=gs.y-gs.hoch-(gs.pose===GP.greif?11:23)}else if(A.lose!=null)len*=A.lose;var N=Math.max(1,Math.round(Math.max(len,Math.hypot(x1-x0,y1-y0)))),st=A.seil?Math.max(0,1-(x1-x0-20)/14):1;
+   for(i=0;i<N&&len>1;i++){var u=i/N,X=A.seil?x0+(x1-x0)*u:x0+i,Y=(A.seil?y0+(y1-y0)*u+Math.sin(u*Math.PI)*7*st:y0)+(Math.sin(i*.38+b)*2.2+Math.sin(i*.9)*.8)*(A.seil?.35+.4*st:1);f(X,Y+2,3,2,'#5e1f22');f(X,Y,3,3,i%6<3?'#e3a1a3':'#c06a74')}
+   if(!A.seil&&len>12)for(i=0;i<3;i++){var j=len*(.3+i*.25);f(x0+j-1,y+Math.sin(j*.38+b)*2.2-1,4,4,'#d98a90')}}}});
  K.leben({id:'thi-spritz',rect:{x:x-110,y:y-110,w:210,h:150},fps:30,ebene:'oben',male:function(g){if(A&&A.sp)A.sp.forEach(function(d){g.fillStyle=d.g&1?'#aa3c36':'#87352e';g.fillRect(Math.round(d.x),Math.round(d.y-d.z),d.g,d.g)})}})}
 function kriech(){A.kriech={t:0,n:0,zug:7.5,ziel:VOR[0]-52,letzt:VOR[0]};kamZiel(VOR[0]-14,VOR[1]-20,null,2.5)}
-function geistAuf(){var s=A.ak.s,o=A.ak.o;s.x=o.x-38;s.y=o.y+1;s.at=0;s.hoch=6;s.dir=1;s.sicht=true;lage(s);klang('plopp',.9)}
-// Der Geist nimmt seine zwei Hälften selbst mit; ins Totenbuch kommt der Mann erst hier (die Halle zeigt sonst schon seinen Geist am Grab)
-function schleif(){var p=H().stelle(0),f=A.schleif={t:0,ziel:{x:p.x,y:p.y},gx:18,da:false,von:['s','o','u'].map(function(k){return[A.ak[k].x,A.ak[k].y]})};kamZiel(p.x-6,p.y+6,null,1.8);
- toeten().then(function(){f.da=true},function(e){P.mess.fehler='Freiwilliger: '+(e&&e.message||e);f.da=true})}
+// ── TH6c: Der Geist räumt auf. Ein Ablauf ist eine Liste [Sekunden, f(0…1, erstes Mal)], ein Teil nach dem anderen ──
+function ablauf(L){A.ch={L:L,i:0,t:0,an:0}}
+function weich(u){return u*u*(3-2*u)}
+function setzG(x,y){var s=A.ak.s;s.x=x;s.y=y;lage(s)}
+function schweb(x,y,d,dir){var a;return[d,function(u,neu){var s=A.ak.s;if(neu){a=[s.x,s.y];s.pose=GP.ruhe;s.dir=x>s.x?1:-1}u=weich(u);setzG(a[0]+(x-a[0])*u,a[1]+(y-a[1])*u);if(u>=1)s.dir=dir}]}
+function haltung(p,d,dir){return[d,function(u,neu){var s=A.ak.s;if(neu){s.pose=p;if(dir)s.dir=dir}}]}
+function rand(){return H().stelle(0).y+17}
+// Bücken, packen, über den Kopf heben, werfen: das Stück hängt die ganze Zeit an seinen Händen und fliegt erst los, wenn der Arm vorn ist
+function wirf(k,ziel){var s=A.ak.s,q=A.ak[k],mi=k==='o'?OB.mo:OB.mu,a,b,w0;
+ return[[.4,function(u,neu){if(neu){s.pose=GP.greif;s.dir=1;klang('matsch',.4,1.1)}}],
+ [.75,function(u,neu){if(neu){q.frei=true;q.kl=0;a=[q.x+mi[0],q.y+mi[1]];q.fw=0;q.liegt=false}s.pose=u<.35?GP.greif:u<.6?GP.zug:GP.hol;u=weich(u);q.fx=a[0]+(s.x+1-a[0])*u;q.fy=a[1]+(s.y-s.hoch-52-a[1])*u;q.fw=-.25*Math.sin(u*Math.PI);lage(q);if(Math.random()<.35)spritz(q.fx,s.y,1,s.y-q.fy)}],
+ [.5,function(u,neu){if(neu)klang('stoehn',.4,1.3);s.pose=GP.hol+Math.min(3,Math.floor(u*4));q.fx=s.x+1-6*weich(u);q.fy=s.y-s.hoch-52+2*weich(u);q.fw=-.3*weich(u)}],
+ [.1,function(u,neu){if(neu)klang('schwung',.8);s.pose=GP.wurf+Math.min(3,Math.floor(u*4));q.fx=s.x-5+17*u;q.fy=s.y-s.hoch-50+8*u;q.fw=-.3+.5*u}],
+ [.5,function(u,neu){if(neu){b=[q.fx,q.fy];w0=q.fw}s.pose=GP.wurf+3+Math.min(3,Math.floor(u*5));q.fx=b[0]+(ziel.x-b[0])*u;q.fy=b[1]+(ziel.y-b[1])*u*u-20*u*(1-u);q.fw=w0+(ziel.w-w0)*u;q.y=s.y;lage(q);if(u>=1){q.kl=rand();klang('aufprall',.9,k==='o'?.8:1.1);klang('matsch',.6);spritz(ziel.x,rand(),k==='o'?14:8,6);s.pose=GP.ruhe}}]]}
+function sink(k,d){var a;return[d,function(u,neu){var q=A.ak[k];if(neu)a=q.fy;q.fy=a+44*u*u;if(u>=1){q.sicht=false;lage(q);klang('platsch',.4);klang('aufprall',.5,.7)}}]}
+function wurfBeine(){var p=H().stelle(0),u=A.ak.u;ablauf([schweb(u.x+OB.mu[0]-15,u.y+1,1.5,1)].concat(wirf('u',{x:p.x+1,y:p.y+6,w:6.6}),[sink('u',.3)]))}
+// Er zerrt den Oberkörper an den Därmen: erst strafft sich der Strang, dann kommt der Körper mit einem Ruck nach
+var SEIL=26,HANDX=19;
+function zerr(){var o=A.ak.o,s=A.ak.s,x0,n=5,W=(VOR[0]-8-o.x)/n,L=[schweb(o.x-SCHNITT+SEIL+HANDX,o.y+1,1.3,-1),[.45,function(u,neu){if(neu){s.pose=GP.greif;klang('matsch',.5)}if(u>=1)A.seil=1}],haltung(GP.zug,.25)];
+ for(var i=0;i<n;i++)L.push([.8,function(u,neu){if(neu){x0=[s.x,o.x];klang('stoehn',.3,1.2+Math.random()*.3)}s.x=x0[0]+W*weich(Math.min(1,u/.5));var v=weich(Math.max(0,Math.min(1,(u-.22)/.45)));if(v>0&&o.x===x0[1])klang('matsch',.45,.8);o.x=x0[1]+W*v;lage(s);lage(o);if(Math.random()<.4)tropfe(o.x-SCHNITT-10,o.y+1)}]);ablauf(L)}
+function wurfOben(){var p=H().stelle(0),o=A.ak.o;ablauf([[.3,function(u,neu){if(neu){A.seil=0;A.lose=1;A.ak.s.pose=GP.wut}A.lose=1-u}],schweb(o.x+OB.mo[0]-15,o.y+1,1.1,1)].concat(wirf('o',{x:p.x-2,y:p.y+2,w:7.6})))}
+function tritt(){var p=H().stelle(0),s=A.ak.s,q=A.ak.o,f=function(stark){var a;return[.48,function(u,neu){if(neu)a=q.fy;s.pose=GP.tritt+Math.min(3,Math.floor(u*4));if(u>=.5&&!neu&&a!=null){klang('aufprall',.7,1.2);spritz(q.fx,q.fy+4,6,4);a=null;if(!stark)q.fy+=5}if(u>=1)s.pose=GP.ruhe}]};
+ ablauf([schweb(p.x-26,p.y+16,.8,1),f(0),haltung(GP.ruhe,.2),f(0),haltung(GP.ruhe,.35),f(1),sink('o',.35)])}
+// Erst jetzt kommt der Mann ins Totenbuch (die Halle zeigt sonst schon seinen Geist am Grab); sein Geist nimmt derweil den Platz am Grab ein
+function heim(){var p=H().stelle(0),da=false,zu=false;ablauf([schweb(p.x+18,p.y+5,1.3,-1),[12,function(){}]]);A.warte=function(){if(!da||zu||A.ch&&A.ch.i<1)return;zu=true;nachziehen().then(function(){if(!A)return;['o','u','s'].forEach(function(k){A.ak[k].sicht=false;lage(A.ak[k])});A.ch=null;A.warte=null;A.tot=true})};
+ toeten().then(function(){da=true},function(e){P.mess.fehler='Freiwilliger: '+(e&&e.message||e);da=true})}
+function geistAuf(){var s=A.ak.s,o=A.ak.o;s.x=o.x-38;s.y=o.y+1;s.at=0;s.hoch=6;s.dir=1;s.pose=0;s.sicht=true;lage(s);klang('plopp',.9)}
 function blut(){var K=U.instanz(),x=VOR[0],y=VOR[1],P0=[];for(var i=0;i<46;i++){var a=i*2.4,r=3+(i*37%17);P0.push([Math.round(x+Math.cos(a)*r*1.4),Math.round(y+Math.sin(a)*r*.5),1+(i%3)])}
  K.leben({id:'thi-blut',rect:{x:x-34,y:y-14,w:70,h:28},fps:1,ebene:'hinten',male:function(g){g.fillStyle='#5a0d08';g.fillRect(x-14,y-3,30,6);g.fillRect(x-10,y-5,20,10);P0.forEach(function(p,i){g.fillStyle=i%4?'#6e120b':'#8c1a10';g.fillRect(p[0],p[1],p[2],p[2])})}});A.blut=true}
 function muenze(){var f=A.ak.f,p=H().stelle(0),K=U.instanz(),x0=f.x+6,y0=f.y-30,x1=p.x+2,y1=FANP[1]-4;A.muenze=0.001;
@@ -240,10 +269,10 @@ function takt(dt){if(!A)return;var K=U.instanz();if(!K||U.offen()!=='totenhalle'
  Object.keys(A.ak).forEach(function(k){var s=A.ak[k];if(bewege(s,dt))lauf=true;if(s.anim){s.at+=dt;if(s.anim==='hammer'&&s.at>1.25)s.anim=''}});
  if(A.kam){var q=A.kam;q.t+=dt/q.d;var u=Math.min(1,q.t),w=u*u*(3-2*u);K.kamera({x:q.x0+(q.x1-q.x0)*w,y:q.y0+(q.y1-q.y0)*w,z:q.z0+(q.z1-q.z0)*w});if(u>=1)A.kam=null}
  else if(A.folge){var s=A.ak[A.folge];if(s&&s.weg.length){var c=K.kamera();K.kamera({x:c.x+(s.x-c.x)*Math.min(1,dt*3),y:c.y+(s.y-40-c.y)*Math.min(1,dt*3)})}else A.folge=null}
- if(A.sp)mordTakt(dt);if(A.muenze)A.muenze+=dt;K.neuZeichnen();blase();if(!b)return;
+ if(A.sp){mordTakt(dt);if(A.warte)A.warte()}if(A.muenze)A.muenze+=dt;K.neuZeichnen();blase();if(!b)return;
  if(A.zeile)A.gezeigt+=dt;var gelesen=!A.zeile||A.gelesen||A.gezeigt>=brauche(A.zeile.text),steht=!lauf||b.warte||b.frei;
  if(gelesen&&steht&&A.bt>=(b.dauer||0)&&(!b.warte||b.warte()||A.bt>(b.max||30))&&!(b.zu&&lauf))weiter()}
-function figurenAn(){A.ak={g:darsteller('g','grom',STAIRS[0],STAIRS[1],1),v:darsteller('v','fw',-999,-999,1),f:darsteller('f','fan',-999,-999,1),o:darsteller('o','oben',-999,-999,-1),u:darsteller('u','unten',-999,-999,-1),s:darsteller('s','geist',-999,-999,1)};['o','u','s'].forEach(function(k){var s=A.ak[k];s.sicht=false;s.bild=s.zeile=s.hoch=0;s.f.bw=k==='s'?70:170;lage(s)});A.ak.v.sicht=false;A.ak.f.sicht=false;lage(A.ak.v);lage(A.ak.f)}
+function figurenAn(){A.ak={g:darsteller('g','grom',STAIRS[0],STAIRS[1],1),v:darsteller('v','fw',-999,-999,1),f:darsteller('f','fan',-999,-999,1),o:darsteller('o','oben',-999,-999,-1),u:darsteller('u','unten',-999,-999,-1),s:darsteller('s','geist',-999,-999,1)};['o','u','s'].forEach(function(k){var s=A.ak[k];s.sicht=false;s.bild=s.zeile=s.hoch=s.pose=0;s.frei=false;s.f.bw=k==='s'?70:170;lage(s)});A.ak.v.sicht=false;A.ak.f.sicht=false;lage(A.ak.v);lage(A.ak.f)}
 // Bilder freigeben: Grom-Bogen und Bildstreifen werden beim nächsten Intro neu geholt
 function frei(){if(GB){GB.width=GB.height=0;GB=null}(LB||[]).forEach(function(b){if(b&&b.bild&&b.bild.close)try{b.bild.close()}catch(e){}});LB=null;[OB,GS].forEach(function(b){if(b&&b.bild&&b.bild.close)try{b.bild.close()}catch(e){}});OB=GS=KB=null}
 function figurenAb(){var K=U.instanz();if(!K||!A)return;['g','v','f','o','u','s'].forEach(function(k){K.entferne('thi-'+k)});['thi-muenze','thi-blut','thi-spritz'].forEach(function(i){K.entferne(i)});K.neuZeichnen()}
