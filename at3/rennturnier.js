@@ -15,9 +15,10 @@
 //  stand(z) → für Oberfläche und Kalender: {tag, naechster:Termin, lauf:{q, termin, tag, art, liga, k, st, ids, hunde, runde, ab, an, heim, gold, rechnet, tafel}|null, offen, letzt, meld}
 //   tafel = alle gerechneten Läufe mit Namen, Zeiten, Platz und Weiterkommen (tafel(z, T) auch für letzt).
 //  termin(z, tag) → Termin mit Liga und Ort, fest = Ort und Liga sind angesagt · liga(z, art) → Liga des besten freien Hunds · standFuer(z, q) → {zu, heim, erg} für AT3TERMINE.stand
-//  Befehle: hrMeld {q, termin:'HR:<tag>', ids} · hrLauf {q, n, tempo:0|1 oder [a, b] bei zwei eigenen im selben Lauf} rechnet und bucht genau einmal · hrAuf {q} gibt auf, alle laufen heim. hrWette gehört HR9.
+//  Befehle: hrMeld {q, termin:'HR:<tag>', ids} · hrLauf {q, n, tempo:0|1 oder [a, b] bei zwei eigenen im selben Lauf} rechnet und bucht genau einmal · hrAuf {q} gibt auf, alle laufen heim.
+//   hrWette {q, gold} (HR9, Quote aus rennwette.js): einmal je Turnier, am Start vor dem ersten Lauf; der Einsatz geht sofort ab, der Gewinn kommt mit den Hunden heim. stand().wett = Angebot, letzt.wette = {gold, quote, aus: zurückgezahlt}
 //  Quittung stand().meld {n, q, ok, grund}: off · busy (Turnier läuft schon, oder ein Lauf wird gerade gerechnet) · invalid · norace · early (noch nicht angesagt) · late (käme zu spät) · count · gone (Hund fehlt) · unfit (Liga nicht erlaubt)
-//   · hurt, away, busy (vom Rennstall) · stale (dieser Lauf ist nicht der offene: doppelter oder alter Befehl) · nothing (nichts aufzugeben). Meldung at3:hunderennen nur bei Änderung, Frage kern.hunderennen().
+//   · hurt, away, busy (vom Rennstall) · bet (schon gewettet) · odds (Septimus nimmt keine an) · much (über dem Höchsteinsatz) · poor (zu wenig Gold) · stale (dieser Lauf ist nicht der offene: doppelter oder alter Befehl) · nothing (nichts aufzugeben). Meldung at3:hunderennen nur bei Änderung, Frage kern.hunderennen().
 //
 // Ablauf: Mit hrMeld läuft der Hund sofort los (hin), wartet vor Ort und steht ab 8 Uhr des Renntags am Start (da). Läufe ohne eigenen Hund rechnet der Weltkern selbst, einer je Blick (alle 20 Ticks). Vor jedem Lauf mit
 // eigenem Hund hält er an und wartet auf hrLauf. Kommt bis 20 Uhr keiner, läuft der Hund mit Quintus' Vorgabe (rat) von selbst los: keine Frist, keine Strafe, das Turnier bleibt nie hängen. Im Finale immer All out.
@@ -40,6 +41,7 @@ function KT(){return mod('AT3RENNTERMINE','hunderennen-termine.js')}
 function RS(){return mod('AT3RENNSTALL','rennstall.js')}      // HR3
 function RW(){return mod('AT3RENNWERTE','rennwerte.js')}      // HR1
 function RF(){return mod('AT3RENNFELD','rennfeld.js')}        // HR5
+function WE(){return mod('AT3RENNWETTE','rennwette.js')}      // HR9
 function BAU(){return mod('AT3BAUEN','bauen.js')}
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length<=n}
@@ -120,6 +122,11 @@ function offen(z){var T=lauf(z),o,F,R;if(AUS||!T||T.st!=='da'||T.w)return null;o
  R=[];var B=[];F.forEach(function(e,b){if(e.eigen){B.push(b);R.push(rat(T,F,b))}});
  return{q:T.q,n:o.n,feld:F,art:T.art,seed:seedVon(z,T,o.n),frage:letzte(T)?0:1,rat:R,eigene:B,runde:T.runde,lauf:T.lf,auto:Math.max(beginnRunde(T),(Math.floor(beginnRunde(T)/TAG))*TAG+SPAET)}}
 
+// ── Wette (HR9): Lucky Septimus steht am Start, solange noch kein Lauf begonnen hat ──
+function wett(z,T){var M=WE(),W=RW(),S=RS(),L,H,a;if(!M||M.AUS||!W||T.st!=='da'||T.runde||T.erg.length||T.w||T.wette||T.fertig)return null;L=hunde(z);
+ H=T.ids.map(function(id){var x=eins(L,id),b=null;if(!x)return null;try{b=S.buch&&S.buch(z,id)}catch(e){}return{rasse:x.rasse,hp:hpVon(x),liga:W.liga(werte(x),T.art),rennen:b&&b.rennen||[]}}).filter(Boolean);if(!H.length)return null;
+ a=M.angebot({hunde:H,art:T.art,form:T.form,liga:T.liga});a.gold=z.bau?Math.max(0,z.bau.gold|0):0;return a}
+
 // ── Rechnen und buchen ──
 var CACHE={k:'',R:null};
 function rechne1(z,T){var o=naechster(T),F,s,k;if(!o||o.n!==T.w.n)return null;F=feldVon(z,T,o,T.w.t);if(F.some(function(e){return!e}))return null;s=seedVon(z,T,o.n);k=(z.seed>>>0)+':'+s+':'+JSON.stringify(T.w.t)+':'+F.map(function(e){return e.id+e.hp}).join();
@@ -142,14 +149,16 @@ function bilanz(T){return T.eig.map(function(id,nr){var k=0,best=0;T.erg.forEach
 function daheim(z,T,grund){var g=T.gold|0,sieg=0,k,r,w=T.wette;for(k in T.pl||{})if(T.pl[k]===1)sieg=1;r=sieg?RUHM[T.form]|0:0;
  // Wette (HR9) zurück, wenn es zu keinem Finale mit eigenem Hund kam und nicht aufgegeben wurde: Notausschalter, Hund verkauft oder tot, Rennen fiel aus
  if(w&&w.gold>0&&!T.fertig&&grund!=='auf'&&!(T.pl&&Object.keys(T.pl).length))g+=w.gold|0;
- zahle(z,g);ruhm(z,r);
- T.letzt={q:T.q,termin:T.termin,tag:T.tag,k:T.k,art:T.art,liga:T.liga,form:T.form,eig:T.eig.slice(),nm:T.nm.slice(),gold:g,ruhm:r,sieg:sieg,heim:tagVon(z),hunde:bilanz(T),erg:T.erg};if(grund)T.letzt.aus=grund;
+ else if(w&&w.gold>0&&sieg&&WE())g+=WE().zahlt(w.gold,w.quote);      // gewonnen: Einsatz mal Quote, mit den Hunden heim
+ var wz=g-(T.gold|0);zahle(z,g);ruhm(z,r);
+ T.letzt={q:T.q,termin:T.termin,tag:T.tag,k:T.k,art:T.art,liga:T.liga,form:T.form,eig:T.eig.slice(),nm:T.nm.slice(),gold:g,ruhm:r,sieg:sieg,heim:tagVon(z),hunde:bilanz(T),erg:T.erg};if(grund)T.letzt.aus=grund;if(w&&w.gold>0)T.letzt.wette={gold:w.gold,quote:w.quote,aus:wz};
  if(T.erg.length||T.st==='da')T.vk=[T.tag,T.k];leeren(T);aend(T);quitt(z)}
 // Sind alle noch da? Wer verkauft wurde oder gestorben ist, fällt aus. Fehlen alle, endet das Turnier still
 function fehlt(z,T){var L=hunde(z),weg=T.ids.filter(function(id){return!eins(L,id)});if(!weg.length)return false;T.ids=T.ids.filter(function(id){return weg.indexOf(id)<0});weg.forEach(function(id){if(T.raus.indexOf(id)<0)T.raus.push(id)});
  if(T.w)T.w=null;aend(T);if(!T.ids.length){daheim(z,T,'gone');return true}return false}
 
 function schritt(z){var T,d,o,x;if(!z||!z.gla||z.hrt&&z.hrt.roh)return;T=lauf(z);if(AUS){if(T&&T.st)daheim(z,T,'off');return}d=tagVon(z);if(!T||T.d!==d){taeglich(z,d);T=lauf(z)}if(!T||!T.st)return;
+ if(T.wette&&WE()&&WE().AUS){zahle(z,T.wette.gold|0);T.wette=null;aend(T)}      // ?hr9=0: der Einsatz kommt sofort zurück
  if(T.w){if(fehlt(z,T))return;if(!T.w)return;x=RW()?rechne1(z,T):null;if(!x){T.w=null;aend(T);return}if(T.w.ph===0){T.w.ph=1;return}buche(z,T,x);return}
  if(z.tick%200===0&&fehlt(z,T))return;
  if(T.st==='hin'){if(z.tick>=T.an&&z.tick>=T.tag*TAG+KT().BEGINN){if(fehlt(z,T))return;if(!RW()||!KT().platz(T.tag)){daheim(z,T,'off');return}T.st='da';T.runde=0;T.lf=0;T.feld=ersteRunde(z,T);aend(T)}return}
@@ -180,10 +189,12 @@ function befehl(z,art,w){if(!z.gla)return;var T=lauf(z),o,t,ne;if(AUS||z.hrt&&z.
  if(art==='hrLauf'){if(T.w)return quitt(z,w,'busy');o=offen(z);if(!o||!ganz(w.n,0,99)||w.n!==o.n)return quitt(z,w,'stale');ne=o.eigene.length;t=Array.isArray(w.tempo)?w.tempo:[w.tempo];
   if(t.length===1&&ne===2)t=[t[0],t[0]];if(t.length!==ne||!t.every(function(v){return v===0||v===1}))return quitt(z,w,'invalid');if(!o.frage)t=t.map(function(){return 1});      // im Finale immer All out
   T.w={n:o.n,t:t,ph:0};aend(T);return quitt(z,w)}
+ if(art==='hrWette'){if(T.wette)return quitt(z,w,'bet');o=wett(z,T);if(!o)return quitt(z,w,'stale');if(!o.ok)return quitt(z,w,'odds');if(!ganz(w.gold,1,1e6))return quitt(z,w,'invalid');if(w.gold>o.max)return quitt(z,w,'much');if(w.gold>o.gold)return quitt(z,w,'poor');
+  z.bau.gold-=w.gold;z.bau.zaehler=(z.bau.zaehler|0)+1;T.wette={gold:w.gold,quote:o.quote};aend(T);return quitt(z,w)}
  return quitt(z,w,'invalid')}
 // Prüfer für kern.js (befehlFehler): nur die grobe Form, damit nichts Riesiges in die Befehlsliste kommt. Alles Weitere beantwortet die Quittung
 function grob(w){if(!w||typeof w!=='object'||Array.isArray(w)||!txt(w.q,40))return false;try{return JSON.stringify(w).length<=400}catch(e){return false}}
-var ARTEN={hrMeld:grob,hrLauf:grob,hrAuf:grob};
+var ARTEN={hrMeld:grob,hrLauf:grob,hrAuf:grob,hrWette:grob};
 // Für AT3TERMINE: anmelden über den Kalender, Stand eines Zugs
 function meldeAn(z,o){if(AUS)return{ok:0,grund:'off'};var m=meld(z,o||{});return m&&m.ok?{ok:1}:{ok:0,grund:m&&m.grund||'invalid'}}
 function standFuer(z,q){var T=lauf(z),l=T&&T.letzt,b=0;if(T&&T.st&&T.q===q)return{zu:T.st,heim:Math.ceil(T.heim/TAG),erg:null};if(!l||l.q!==q)return null;
@@ -197,7 +208,7 @@ function tafel(z,o){if(!o||!Array.isArray(o.erg)||!o.eig)return[];var ne=o.eig.l
 function stand(z){if(AUS||!z||!z.gla)return null;var T=lauf(z),K=KT(),d=tagVon(z),n=K?K.naechster(d):-1,L,r={tag:d,naechster:n>0?termin(z,n):null,lauf:null,offen:null,letzt:null,meld:z.hrtM?z.hrtM.m:null};
  if(T&&T.letzt){r.letzt=kopie(T.letzt);r.letzt.tafel=tafel(z,T.letzt);delete r.letzt.erg}
  if(T&&T.st){L=hunde(z);r.lauf={q:T.q,termin:T.termin,tag:T.tag,form:T.form,art:T.art,liga:T.liga,k:T.k,st:T.st,ids:T.ids.slice(),runde:T.runde,ab:T.ab,an:T.an,heim:T.heim,gold:T.gold,fertig:T.fertig?1:0,rechnet:T.w?1:0,wette:T.wette,
-   hunde:T.eig.map(function(id,nr){var x=eins(L,id);return{id:id,name:T.nm[nr],da:T.ids.indexOf(id)>=0?1:0,hp:x?hpVon(x):0,rasse:x?x.rasse:'',seed:x?x.seed:0,platz:T.pl&&T.pl[nr]||0}}),tafel:tafel(z,T)};r.offen=offen(z)}
+   hunde:T.eig.map(function(id,nr){var x=eins(L,id);return{id:id,name:T.nm[nr],da:T.ids.indexOf(id)>=0?1:0,hp:x?hpVon(x):0,rasse:x?x.rasse:'',seed:x?x.seed:0,platz:T.pl&&T.pl[nr]||0}}),tafel:tafel(z,T)};r.offen=offen(z);r.wett=wett(z,T)}
  return kopie(r)}
 function kennung(z){var M=z.hrtM,T=lauf(z);return M||T?(M?M.n:0)+':'+(T?T.n:0)+':'+tagVon(z)+':'+z.version:''}
 // Felder in fester Reihenfolge, damit der Fingerabdruck nach dem Laden derselbe ist
@@ -223,7 +234,7 @@ function okLauf(d){var K=KT(),p,ne,ro;if(!K||ZUST.indexOf(d.st)<0||!txt(d.q,40)|
  if(d.w!=null&&!(d.w&&ganz(d.w.n,0,99)&&d.w.n===d.erg.length&&Array.isArray(d.w.t)&&d.w.t.length<=2&&d.w.t.every(function(v){return v===0||v===1})&&(d.w.ph===0||d.w.ph===1)&&d.st==='da'))return false;
  return true}
 function okLetzt(l){var K=KT(),p=l&&K&&ganz(l.tag,1,1e7)?K.platz(l.tag):null;return!!p&&txt(l.q,40)&&l.termin==='HR:'+l.tag&&ganz(l.k,0,16777215)&&l.art===p.art&&l.form===p.form&&ganz(l.liga,1,5)&&okIds(l.eig)&&Array.isArray(l.nm)&&l.nm.length===l.eig.length&&
- l.nm.every(function(x){return txt(x,40)})&&ganz(l.gold,0,2e9)&&ganz(l.ruhm,0,99)&&(l.sieg===0||l.sieg===1)&&ganz(l.heim,0,1e9)&&(l.aus===undefined||txt(l.aus,8))&&okErg(l.erg,p.n,7)&&Array.isArray(l.hunde)&&l.hunde.length===l.eig.length&&
+ l.nm.every(function(x){return txt(x,40)})&&ganz(l.gold,0,2e9)&&ganz(l.ruhm,0,99)&&(l.sieg===0||l.sieg===1)&&ganz(l.heim,0,1e9)&&(l.aus===undefined||txt(l.aus,8))&&okErg(l.erg,p.n,7)&&(l.wette===undefined||!!l.wette&&ganz(l.wette.gold,1,1e6)&&typeof l.wette.quote==='number'&&l.wette.quote>=0&&l.wette.quote<=1000&&ganz(l.wette.aus,0,1e9)&&Object.keys(l.wette).length===3)&&Array.isArray(l.hunde)&&l.hunde.length===l.eig.length&&
  l.hunde.every(function(h,i){return h&&h.id===l.eig[i]&&txt(h.name,40)&&ganz(h.laeufe,0,3)&&ganz(h.platz,0,8)&&(h.raus===0||h.raus===1)})&&JSON.stringify(l).length<2600}
 function ausStand(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;if(ganz(d.format,STAND+1,1e6))return{roh:kopie(d)};var T=neu(),k,n,L,K=KT();try{if(JSON.stringify(d).length>4*MAXB)return null;
   if(ganz(d.n,0,2e9))T.n=d.n;if(ganz(d.d,-1,1e9))T.d=d.d;

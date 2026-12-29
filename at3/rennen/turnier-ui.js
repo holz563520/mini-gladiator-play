@@ -8,12 +8,13 @@
 // Uhr: Vorstellung, Rennen und Tafel halten sie an (AT3SPIEL.uhrHalt), nur zum Buchen und für die Läufe der anderen geht sie weiter; eine selbst gewählte Pause kommt danach zurück.
 // Merkzettel localStorage at3hr7 = {q, m: ''|'alle'|'finale'|'ergebnis', F: {Lauf: Feld zum Ansehen}, T: {Lauf: gewähltes Tempo}, ort, zu, ab, mg, heim} für genau ein Turnier, rund 6 KB. Fehlt er, geht alles außer dem zweiten Ansehen.
 // Schnittstelle: meld(stand) · zettel(stand, G) → welcher Zettel (reine Rechnung, Node) · bericht(feld, tag) → Zeile für ludus/bericht.js · offen() · probe(kern) für Tests. Texte sprache/rennturnier-en.json, dazu rennhunde-en.json (Vorstellung, Bilanz, Quintus).
+// HR9: vor dem ersten Lauf steht auf dem Zettel ein ruhiger Knopf zum Stand von Lucky Septimus (rennen/wettstand.js, Texte rennwette-en.json); wie die Wette ausging, steht als eine Zeile auf der Tafel. Kein Hinweis, wenn man es lässt.
 // Kosten: ohne Turnier nichts; Zettel und Tafel malen acht Bilder je Sekunde ein kleines Bild. Notausschalter ?hr7=0, ?hr=0 (dann läuft alles wie vorher von selbst). ?hr4=0: nur Ergebnisse. Zahlen sind Vorschläge (Regel 11).
 (function(root){
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,D=root.document,Q=root.location&&root.location.search||'',AUS=/[?&]hr7?=0(?![0-9])/.test(Q),TAG=12000,HR4AUS=/[?&]hr4=0(?![0-9])/.test(Q);
 var SRC=D&&D.currentScript&&D.currentScript.src||'',V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'',VV=V?'?v='+V:'',AT3=SRC.replace(/rennen\/[^/]*([?#].*)?$/,'');
-var TX=null,TF=null,S=null,G=leer(''),PROBE=null,O=null,VO=null,SENDET=null,WARTET=[],HALT=false,EIGEN=false,TIPP=false,BILD={},UHR=0,TAKT=0,NICHT='',LAEUFT=false,NAMEN=null;
+var TX=null,TF=null,TW=null,WO=null,S=null,G=leer(''),PROBE=null,O=null,VO=null,SENDET=null,WARTET=[],HALT=false,EIGEN=false,TIPP=false,BILD={},UHR=0,TAKT=0,NICHT='',LAEUFT=false,NAMEN=null;
 var JACK=['#c8302a','#2f7fc0','#efe9da','#2a2a2a','#e2781e','#7a3f8a','#2e8a3e','#e6c23a'];
 
 // ══════ Rechnung (auch Node) ══════
@@ -77,7 +78,7 @@ function halt(an){if(an===HALT)return;HALT=an;var A=root.AT3SPIEL;if(A&&A.uhrHal
 // Uhr geht, bis fn(S) stimmt, dann steht sie wieder. Hatte der Spieler selbst angehalten, läuft sie nur so lange
 function weiterBis(fn){if(fn(S))return Promise.resolve(true);var fertig=false;LAEUFT=true;halt(false);
  return new Promise(function(ok){var w={fn:fn,ok:function(){fertig=true;ok(true)}};WARTET.push(w);var n=0;(function frag(){if(fertig)return;var k=kern();if(n===1&&k&&!tempo()){EIGEN=true;k.befehl('tempo',1)}if(n++>60){WARTET=WARTET.filter(function(x){return x!==w});fertig=true;ok(false);return}
-   if(k)Promise.resolve(k.hunderennen()).then(meld,function(){});root.setTimeout(frag,500)})()}).then(function(r){return(EIGEN?Promise.resolve(EIGEN=false,kern()&&kern().befehl('tempo',0)).then(function(){return bisTempo(false,1500)}):bisTempo(true,1500)).then(function(){LAEUFT=false;if(O||VO)halt(true);return r})})}
+   if(k)Promise.resolve(k.hunderennen()).then(meld,function(){});root.setTimeout(frag,500)})()}).then(function(r){return(EIGEN?Promise.resolve(EIGEN=false,kern()&&kern().befehl('tempo',0)).then(function(){return bisTempo(false,1500)}):bisTempo(true,1500)).then(function(){LAEUFT=false;if(O||VO||WO)halt(true);return r})})}
 
 // ══════ Meldungen des Weltkerns ══════
 function meld(d){if(AUS||!TX)return;S=d||null;var l=lauf(S),z=S&&S.letzt;
@@ -91,18 +92,24 @@ function sende(n,te){var k=kern(),q=G.q;SENDET=n;k.befehl('hrLauf',{q:q,n:n,temp
 function ortHolen(l){if(G.ort&&G.ort.k===l.k)return;var N=S.naechster,A=root.AT3SPIEL;G.ort={k:l.k,name:N&&N.tag===l.tag&&N.arena||'',klima:''};var g=G;
  try{var K=A&&A.karte&&A.karte();if(K&&K.frage)K.frage('stadt',{k:l.k}).then(function(a){var r=a&&a.ort;if(r){g.ort.klima=klima(r);if(!g.ort.name)g.ort.name=r.name||'';if(G===g)merke()}},function(){})}catch(e){}}
 
+// ══════ Wette bei Lucky Septimus (HR9) ══════
+function wetten(){var l=lauf(S);if(WO||!l||!TW||!S.wett&&!l.wette)return;halt(true);WO=1;zettelMalen();var s=root.L4WETTSTAND?Promise.resolve():new Promise(function(ok,no){var e=D.createElement('script');e.src=AT3+'rennen/wettstand.js'+VV;e.onload=ok;e.onerror=no;D.head.appendChild(e)});
+ s.then(function(){hunde();return root.L4WETTSTAND.auf({wett:S.wett,T:l,texte:TW,und:t('und'),art:l.art,seed:zahl(G.q),ort:ortFuer({z:tageszeit()}),grund:grund,hund:function(g,x,y,n){var T=turnier(S,G);if(!T)return;g.setTransform(2,0,0,2,0,0);T.hunde.map(function(h){return BILD[h.id]}).filter(function(b){return b&&b.w}).slice(0,2).forEach(function(b,i){schatten(g,x-i*58,y,b.w*.36);hundBild(g,b,x-i*58,y,false,n+i*3)});g.setTransform(1,0,0,1,0,0)},
+  setze:function(gold){var n0=S.meld&&S.meld.n;kern().befehl('hrWette',{q:G.q,gold:gold});var fn=function(S){var T=turnier(S,G);return !!(T&&T.wette)||!!(S&&S.meld&&S.meld.n!==n0)};return weiterBis(fn).then(function(){var T=lauf(S);if(T&&T.wette)root.L4WETTSTAND.neu(null,T);return !!(T&&T.wette)})}})}).catch(function(e){if(root.console)console.warn('HR9:',e&&e.message||e)}).then(function(){WO=null;halt(false);zettelMalen()})}
+function wettZeile(T){var w=T&&T.wette,f=function(k,o){return String(TW[k]).replace(/\{(\w)\}/g,function(m,a){return o[a]})};if(!w||!TW)return'';if(w.aus!=null)return w.aus?f(T.sieg?'zeile.sieg':'zeile.zurueck',{a:w.aus,g:w.gold}):f('zeile.weg',{g:w.gold});if(!T.fertig)return'';return T.hunde.some(function(h){return h.platz===1})?f('zeile.sieg0',{a:Math.round(w.gold*w.quote)}):f('zeile.weg',{g:w.gold})}
+
 // ══════ Zettel am Spielfeld ══════
-function belegt(){var K=root.AT3VB&&root.AT3VB.karten,U=root.L4U,T=root.L4TUT;try{return !!(O||VO||D.getElementById('hr4')||D.getElementById('hr8')||K&&K.offen&&K.offen().length||U&&U.offen&&U.offen()||T&&T.laeuft&&T.laeuft()||D.querySelector('#ludus4 .l4rahmen > .l4karte:not([hidden])'))}catch(e){return false}}
+function belegt(){var K=root.AT3VB&&root.AT3VB.karten,U=root.L4U,T=root.L4TUT;try{return !!(O||VO||WO||D.getElementById('hr4')||D.getElementById('hr8')||K&&K.offen&&K.offen().length||U&&U.offen&&U.offen()||T&&T.laeuft&&T.laeuft()||D.querySelector('#ludus4 .l4rahmen > .l4karte:not([hidden])'))}catch(e){return false}}
 var ZEIGT='';
 function zettelMalen(){if(!TX)return;var art=zettel(S,G),e=D.getElementById('hr7z'),T=turnier(S,G);
  if(art==='ergebnis'&&TIPP&&!belegt()){TIPP=false;tafel();return}
  if(art==='morgen')TIPP=false;
  if(!art||belegt()){if(e)e.hidden=true;return}
- var klein=(art==='wahl'||art==='naechster')&&G.zu===S.offen.n,of=S&&S.offen,ich=(T.hunde||[]).filter(function(h){if(h.raus||h.da===0)return false;var w=art==='morgen'?weit(T,h.id):null;return art==='morgen'?!!(w&&w.w):art==='naechster'?of.eigene.some(function(i){return of.feld[i].id===h.id}):true});if(!ich.length)ich=T.hunde;var namen=und(ich.map(function(h){return h.name})),MZ=ich.length>1,ist=t(MZ?'sind':'ist'),k=art+'|'+G.q+'|'+(S.offen?S.offen.n:'')+'|'+klein+'|'+(T.gold|0);if(e&&ZEIGT===k){e.hidden=false;return}ZEIGT=k;
+ var klein=(art==='wahl'||art==='naechster')&&G.zu===S.offen.n,of=S&&S.offen,ich=(T.hunde||[]).filter(function(h){if(h.raus||h.da===0)return false;var w=art==='morgen'?weit(T,h.id):null;return art==='morgen'?!!(w&&w.w):art==='naechster'?of.eigene.some(function(i){return of.feld[i].id===h.id}):true});if(!ich.length)ich=T.hunde;var namen=und(ich.map(function(h){return h.name})),MZ=ich.length>1,ist=t(MZ?'sind':'ist'),k=art+'|'+G.q+'|'+(S.offen?S.offen.n:'')+'|'+klein+'|'+(T.gold|0)+'|'+(S.wett?1:T.wette?2:0);if(e&&ZEIGT===k){e.hidden=false;return}ZEIGT=k;
  if(!e){stil();e=D.createElement('div');e.id='hr7z';e.setAttribute('role','status');D.body.appendChild(e);e.addEventListener('click',zettelTipp)}e.hidden=false;e.className=klein?'klein':'';
  if(klein){e.innerHTML='<button type="button" class="mk" data-tu="auf" aria-label="'+esc(t('z.auf',{name:namen}))+'"><canvas width="64" height="46"></canvas></button>';hunde();return}
  var o=S&&S.offen,s1,s2='',kn='',R=runden(T.form),n=zahl(G.q);
- if(art==='wahl'){s1=t('z.da',{name:namen,hat:t(MZ?'haben':'hat'),ort:G.ort&&G.ort.name||t('ort')});s2=t(MZ?'z.warten2':'z.warten');kn=(HR4AUS?'':b('ansehen',t(R>1?'k.alle':'k.sehen'),1)+(R>1?b('finale',t('k.finale')):''))+b('ergebnis',t('k.ergebnis'))}
+ if(art==='wahl'){s1=t('z.da',{name:namen,hat:t(MZ?'haben':'hat'),ort:G.ort&&G.ort.name||t('ort')});s2=t(MZ?'z.warten2':'z.warten');kn=(HR4AUS?'':b('ansehen',t(R>1?'k.alle':'k.sehen'),1)+(R>1?b('finale',t('k.finale')):''))+b('ergebnis',t('k.ergebnis'));if(TW&&(S.wett||T.wette))kn+='</div><div class="kn">'+b('wetten',TW[T.wette?'schein':'stand'])}
  else if(art==='naechster'){s1=t(o.frage?'z.weiter':'z.finale',{name:namen,ist:ist,runde:rundeName(T.form,o.runde,o.lauf)});s2=t(MZ?'z.warten2':'z.warten');kn=(HR4AUS?'':b('ansehen',t('k.sehen'),1))+b('ergebnis',t('k.ergebnis'))}
  else if(art==='rechnet')s1=t('z.rechnet',null,n);
  else if(art==='morgen'){s1=t('z.morgen',{name:namen,ist:ist});s2=t('z.morgen2',null,n);root.setTimeout(function(){if(G.q===T.q&&!G.mg){G.mg=1;merke();zettelMalen()}},9000)}
@@ -114,6 +121,7 @@ function zettelTipp(ev){var x=ev.target.closest('[data-tu]'),tu=x&&x.getAttribut
  if(tu==='weg'){if(art==='wahl'||art==='naechster')G.zu=S.offen.n;else if(art==='morgen')G.mg=1;else if(art==='heim')G.heim=1;else G.ab=1;merke();zettelMalen()}
  else if(tu==='auf'){G.zu=-1;merke();zettelMalen()}
  else if(tu==='tafel')tafel();
+ else if(tu==='wetten')wetten();
  else if(tu==='ergebnis'){G.m='ergebnis';TIPP=true;merke();meld(S)}
  else if(tu==='finale'){G.m='finale';merke();tafel()}
  else if(tu==='ansehen'&&S.offen)vorstellung(S.offen.n)}
@@ -190,7 +198,7 @@ function tafelMalen(){var T=turnier(S,G);if(!O||!T)return;var l=lauf(S),o=S.offe
  for(var r=R3-1;r>=0;r--)T.tafel.filter(function(x){return x.runde===r}).sort(function(a,b){var e=function(x){return x.bahnen.some(function(b){return b.eigen})?0:1};return e(a)-e(b)||a.lauf-b.lauf}).forEach(function(x){h+=karte(T,x)});
  fu=wartet?'':noch&&o&&!selbst(o,G)?(HR4AUS?'':b('ansehen',t('t.los',{runde:rundeName(T.form,o.runde,o.lauf)}),1))+b('ergebnis',t('k.ergebnis')):b('zu',t('t.fertig'),1);
  var wo=G.ort&&G.ort.name||'';O.el.setAttribute('aria-label',t('art.'+T.art));
- O.el.innerHTML='<div class="bl"><header><h1>'+esc(t('art.'+T.art))+'</h1><span>'+esc(t('t.tag',{n:T.tag}))+' · '+esc(t('t.liga',{n:T.liga}))+'</span><button type="button" class="k x" data-tu="zu" aria-label="'+esc(t('t.fertig'))+'">×</button></header><canvas class="bu7" role="img" aria-label="'+esc(t('t.bild'))+'"></canvas><div class="in"><div class="ks">'+kopf+'<p'+(wartet?' class="wart" role="status"':'')+'>'+esc(unten)+'</p>'+(wo?'<small>'+esc(wo)+'</small>':'')+'</div>'+h+'</div><div class="fu">'+fu+'</div></div>';
+ O.el.innerHTML='<div class="bl"><header><h1>'+esc(t('art.'+T.art))+'</h1><span>'+esc(t('t.tag',{n:T.tag}))+' · '+esc(t('t.liga',{n:T.liga}))+'</span><button type="button" class="k x" data-tu="zu" aria-label="'+esc(t('t.fertig'))+'">×</button></header><canvas class="bu7" role="img" aria-label="'+esc(t('t.bild'))+'"></canvas><div class="in"><div class="ks">'+kopf+'<p'+(wartet?' class="wart" role="status"':'')+'>'+esc(unten)+'</p>'+(wettZeile(T)?'<p>'+esc(wettZeile(T))+'</p>':'')+(wo?'<small>'+esc(wo)+'</small>':'')+'</div>'+h+'</div><div class="fu">'+fu+'</div></div>';
  O.el.querySelector('.in').scrollTop=y;var c=O.el.querySelector('.bu7');c.width=c.clientWidth*2;c.height=c.clientHeight*2;O.buehne=c;schilderHolen();takt()}
 function tafelTipp(ev){var x=ev.target.closest('[data-tu]');if(!x){if(ev.target.className==='bu7')buehneTipp(ev);return}var tu=x.getAttribute('data-tu'),n=+x.getAttribute('data-n');if(tu==='zu')tafelZu();else if(tu==='alle'){O.auf[n]=1;tafelMalen()}else if(tu==='nochmal')nochmal(n);
  else if(tu==='ansehen'&&S.offen)vorstellung(S.offen.n);else if(tu==='ergebnis'){G.m='ergebnis';merke();O.k='';rest();tafelMalen();if(S.offen&&SENDET==null)meld(S)}}
@@ -237,8 +245,8 @@ var KERNALT=null,FRAGT=0;
 function wache(){var k=!PROBE&&TX&&kern();if(k&&k.zustand&&k.zustand.tick>0&&k!==KERNALT){KERNALT=k;Promise.resolve(k.hunderennen()).then(meld,function(){KERNALT=null})}
  // Um 8 Uhr am zweiten Tag öffnet das Finale, ohne dass der Weltkern sich meldet (nichts ist gebucht): dann nachfragen, höchstens alle zwei Sekunden
  var l=lauf(S);if(k&&l&&morgen(S)&&tick()>=(l.tag+1)*TAG+4000&&Date.now()-FRAGT>2000){FRAGT=Date.now();Promise.resolve(k.hunderennen()).then(meld,function(){})}zettelMalen()}
-root.L4RENNTURNIER={AUS:AUS,meld:meld,bericht:bericht,rechnung:RECHNUNG,offen:function(){return{zettel:TX?zettel(S,G):'',tafel:!!O,wartet:!!(O&&O.rest),vor:VO?{n:VO.n,te:VO.te,wartet:!!VO.wartet}:null,G:G,S:S,halt:HALT,nicht:NICHT}},tafel:function(){tafel()},zu:function(){tafelZu()},bild:function(){takt()},
+root.L4RENNTURNIER={AUS:AUS,meld:meld,bericht:bericht,rechnung:RECHNUNG,offen:function(){return{zettel:TX?zettel(S,G):'',tafel:!!O,wartet:!!(O&&O.rest),vor:VO?{n:VO.n,te:VO.te,wartet:!!VO.wartet}:null,wette:!!WO,G:G,S:S,halt:HALT,nicht:NICHT}},tafel:function(){tafel()},zu:function(){tafelZu()},bild:function(){takt()},
  probe:function(k){PROBE=k||null;S=null;G=leer('');KERNALT=null},
- bereit:AUS?Promise.resolve():Promise.all(['rennturnier-en.json','rennhunde-en.json'].map(function(f){return root.fetch(AT3+'sprache/'+f+VV).then(function(r){if(!r.ok)throw new Error(f);return r.json()})})).then(function(a){TX=a[0];TF=a[1];if(!UHR)UHR=root.setInterval(wache,700)}).catch(function(e){if(root.console)console.warn('HR7 texts:',e)})};
+ bereit:AUS?Promise.resolve():Promise.all(['rennturnier-en.json','rennhunde-en.json','rennwette-en.json'].map(function(f){return root.fetch(AT3+'sprache/'+f+VV).then(function(r){if(!r.ok)throw new Error(f);return r.json()})})).then(function(a){TX=a[0];TF=a[1];TW=a[2];if(!UHR)UHR=root.setInterval(wache,700)}).catch(function(e){if(root.console)console.warn('HR7 texts:',e)})};
 if(!AUS){root.addEventListener('at3:hunderennen',function(e){if(!PROBE)meld(e.detail)});root.addEventListener('resize',function(){if(O){O.k='';tafelMalen()}})}
 })(typeof self!=='undefined'?self:this);

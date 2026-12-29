@@ -97,7 +97,7 @@ var TKS_ARTEN={tkTag:1,tkPlan:1,tkFrei:1};
 var TKT_V=false;function TKT(){if(root.AT3TIERTURNIER)return root.AT3TIERTURNIER;if(typeof module!=='undefined'&&module.exports)return require('./tierturnier.js');if(!TKT_V&&typeof root.importScripts==='function'){TKT_V=true;try{root.importScripts('tierturnier.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3TIERTURNIER||null}      // TK10: Tierturnier (z.tkt), Anmeldung, Ringe, Preis, Heimreise
 var TKT_ARTEN={tkMeld:1,tkKampf:1,tkGenug:1,tkHeim:1};
 var HRT_V=false;function HRT(){if(root.AT3RENNTURNIER)return root.AT3RENNTURNIER;if(typeof module!=='undefined'&&module.exports)return require('./rennturnier.js');if(!HRT_V&&typeof root.importScripts==='function'){HRT_V=true;try{root.importScripts('rennturnier.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3RENNTURNIER||null}      // HR2: Hunderennen als Turnier (z.hrt), Ansage, Anmeldung, Läufe, Preis, Heimreise
-var HRT_ARTEN={hrMeld:1,hrLauf:1,hrAuf:1};
+var HRT_ARTEN={hrMeld:1,hrLauf:1,hrAuf:1,hrWette:1};      // hrWette: HR9
 // HR3: Rennstall (z.hr), Frische, Lauftraining, Pläne und Buch der Hunderennen. RSK(f) = der Rennstall, wenn er f kann (ein Ersatz im Test kann weniger)
 var RST_V=false;function RST(){if(root.AT3RENNSTALL)return root.AT3RENNSTALL;if(typeof module!=='undefined'&&module.exports)return require('./rennstall.js');if(!RST_V&&typeof root.importScripts==='function'){RST_V=true;try{root.importScripts('rennstall.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3RENNSTALL||null}
 function RSK(f){var S=RST();return S&&typeof S[f]==='function'?S:null}
