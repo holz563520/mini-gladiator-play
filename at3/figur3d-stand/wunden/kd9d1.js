@@ -1,0 +1,90 @@
+// WAS DIE DATEI TUT: KD9d1 (KAMPF3D_FAHRPLAN.md, W5 bis W7): Blut sickert und läuft von jeder Wunde an jedem Körperteil nach unten, über Haut, Haar, Stoff, Leder und Blech, auch wenn er geht, kniet oder liegt. Ersetzt in KD9WUNDEN die Teile austritt, quellen, netze, tropfe, laufe und trockne aus grundlage.js.
+// So geht es: Ein Tropfen sitzt immer auf einem Punkt der äußersten Schicht und geht zum tiefsten Nachbarn, nasse Wege zuerst. Taucht sein Weg unter ein anderes Körperteil (Kinn, Schulter, Gurt, Knie), wechselt er auf dessen Oberfläche. Geht es nicht weiter: in eine Wunde, die im Weg liegt, auf ein Teil, das ihn berührt, oder er fällt, auf den eigenen Körper oder in den Sand.
+// Nichts davon kennt eine bestimmte Stelle: Neue Wunden (KD9ART) brauchen nur w.rand. Keine Uhr, kein Zufall, kein Schaden, nur Bild.
+// ── Für KD9d4 (Blut an Waffe, Rüstung, Gegner) und KD9d5 (Trocknen, Verschmieren) ──
+//   W.blutAuf(L,p,{dick,menge}) = Blut trifft den Mann am Ort p der Welt (L aus W.lage): bleibt an der nächsten Oberfläche haften und läuft los. Öffnet auch einen Unverletzten. Gibt den Punkt zurück oder null
+//   W.nass = Map(Punkt des Tonbilds → Zeitpunkt zuletzt nass) · W.klasse(q) = haut | haar | tuch | leder | blech · W.wo(L,e) = wo dieser Punkt gerade in der Welt ist · W.zu(e) = verdeckt von einer Schicht darüber
+//   KD9BLUT.ton=(W,q,alter,klasse)=>[Stoff,Ton] entscheidet allein über die Farbe: KD9d5 ersetzt nur diese eine Stelle · W.tropfen = was in den Sand fällt (KD9d3), {p Ort in der Welt, r Körperteil, m Zahl der Tropfen}
+(function(){'use strict';const{K,BREIT,TB,CY,add,sub,dot,len,norm,lerp,mal,mix,cl,glatt,rockSpalte}=F3,{T,TEIL}=KD3PHYSIK,{RUMPF,KOPF,ROCK,hash,Wunden}=KD9WUNDEN,P=Wunden.prototype,Z=KD9WERTE;
+// ══════ Zahlen ══════ Vorschläge, in Figurenpunkten und Sekunden. eil: so schnell, zehrt: so viel verliert ein Tropfen auf trockenem Grund, breit: Weite der Spur
+const B=window.KD9BLUT={GRUND:{haut:{eil:1,zehrt:1,breit:1},haar:{eil:.5,zehrt:1.5,breit:1.1},tuch:{eil:.4,zehrt:1.7,breit:1.25},leder:{eil:1.1,zehrt:.85,breit:.9},blech:{eil:1.7,zehrt:.6,breit:.9}},zugleich:14,weg:6,fleckAb:.12/* so viel Blut, bis eine Wunde ohne Mulde überläuft */,fall:410/* Punkte je Sekunde² */,
+ ton:(W,q,alter,k)=>{const i=q*4,o=W.m.netz.tb,s=W.S['voll'+o[i]];if(s)return[s,alter>Z.trocken[1]?Math.max(2,o[i+1]&15):o[i+1]];return alter>Z.trocken[1]?[W.S.blutalt,0]:alter>Z.trocken[0]*(.8+.5*hash(q,4))?[W.S.blut,2]:[W.S.blut,1]}};
+// ══════ Woraus ist die Oberfläche? ══════
+const SAUGT=/^(tuch|lende|band|haarband|haar|umhang)/,klassen=new WeakMap(),klassenVon=m=>{let L=klassen.get(m);if(L)return L;L=['haut'];const N=m.netz;for(const n in N.namen){const i=N.namen[n],f=N.farben[i-1],[r,,b]=[1,3,5].map(j=>parseInt((f[1]||f[0]).slice(j,j+2),16));L[i]=/^haar$/.test(n)?'haar':SAUGT.test(n)?'tuch':/^(haut|stoppel|gesicht)/.test(n)?'haut':r>b*1.2?'leder':'blech'}klassen.set(m,L);return L};
+KD9FARBE.push((m,fuer)=>{const N=m.netz;for(const n in N.namen)if(SAUGT.test(n)){const h=n==='haar';fuer('voll'+N.namen[n],N.farben[N.namen[n]-1].map((c,i)=>mix(c,i<2?'#6a1713':i<4?'#4c1110':'#380d0d',h?.6:.74)))}});
+// ══════ Der Körper als eine Oberfläche ══════ welche Teile aneinander liegen
+const ANR={[KOPF]:[RUMPF],[RUMPF]:[KOPF,T.oberarmR,T.oberarmL],[ROCK]:[]};for(const s of['R','L']){const o=T['oberarm'+s],u=T['unterarm'+s],c=T['schenkel'+s],w=T['wade'+s],f=T['fuss'+s];ANR[o]=[RUMPF,u];ANR[u]=[o];ANR[c]=[w];ANR[w]=[f,c];ANR[f]=[w]}
+const ALLE=Object.keys(ANR).map(Number),HALS=[0,CY-3,-.6];
+const G=new WeakMap(),geo=H=>{let q=G.get(H);if(q)return q;q={box:{},aussen:{},rk:null};G.set(H,q);return q};
+const kiste=(H,r)=>geo(H).box[r]??=(()=>{const D=H.D[r],a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];if(!D)return[a,b];for(const v of D)for(let i=0;i<3;i++){const x=H.P[v*3+i];if(x<a[i])a[i]=x;if(x>b[i])b[i]=x}return[a,b]})(),drin=(k,p,d)=>{for(let i=0;i<3;i++)if(p[i]<k[0][i]-d||p[i]>k[1][i]+d)return false;return true};
+// Welche Punkte verdeckt eine Schicht darüber (Ärmel über Haut, Gurt über Hemd, Helm über Haar)? Einmal je Körperteil
+const fach=(r,p)=>{const w=Math.floor((Math.atan2(p[0],p[2])/Math.PI+1)*(r<RUMPF?15.99:31.99)/* am Rumpf feiner, er ist oval */);return r===KOPF?w*64+Math.floor((p[1]/(Math.hypot(...p)||1)+1)*12):w*64+Math.floor((p[1]+66)/1.1)%64},weite=(r,p)=>r===KOPF?Math.hypot(...p):Math.hypot(p[0],p[2]);
+const decke=(W,r)=>{const H=W.haut,g=geo(H);if(g.aussen[r])return;g.aussen[r]=1;const L=H.punkte(r).L,F=new Map();if(r===ROCK){for(const e of L)e.zu=Math.hypot(e.p[0],e.p[2])<.5;return}for(const e of L){const k=fach(r,e.p),t=H.V[e.a+14],d=weite(r,e.p);let f=F.get(k);if(!f)F.set(k,f=new Map());if(!(f.get(t)>=d))f.set(t,d)}
+ const saum=W.m.B.rock.oben+(W.m.nackt?.6:3);for(const e of L){const t=H.V[e.a+14],d=weite(r,e.p);e.zu=false;for(const[u,x]of F.get(fach(r,e.p)))if(u!==t&&x>d+(r<RUMPF?.25:.4)&&x<d+4)e.zu=true;if(r===RUMPF&&e.p[1]>saum)e.zu=true}};
+P.zu=function(e){if(e.zu===undefined)decke(this,e.r);return e.zu};P.klasse=function(q){return klassenVon(this.m)[this.m.netz.tb[q*4]]||'haut'};
+const richtung=(H,e)=>{const V=H.V,o=e.a;return V[o+11]===K.hals?[V[o+3],-V[o+4],V[o+5]]:[V[o+3],V[o+4],V[o+5]]};
+// ══════ Lage ══════ wie grundlage.js, dazu Hals und Rock, beide erst, wenn Blut dort ist
+const lage0=P.lage;P.lage=function(Q){const L=lage0.call(this,Q);L.Q=Q;return L};
+const halsVon=L=>L.hals??=(()=>{const a=add(L.O.brust,mal(L.R.brust,HALS)),b=add(L.O.kopf,mal(L.R.kopf,[0,5,-.8])),d=sub(b,a),E=norm(d),X=norm(F3.kreuz(E,L.R.brust[2]));return[[X,E.map(v=>v*len(d)/12),norm(F3.kreuz(X,E))],a]})();
+// Das Tuch kostet am meisten. Blut geht langsam, darum genügt jeder sechste Schritt
+const tuchVon=(W,L)=>L.tuch??=W.tuch9&&W.zeit-W.tuch9.t<.095&&W.zeit>=W.tuch9.t?W.tuch9.T:(W.tuch9={t:W.zeit,T:F3.knochen(W.m,L.Q,{dreh:0,hoch:0}).rock}).T;
+const rk=W=>{const g=geo(W.haut);if(g.rk)return g.rk;const L=W.haut.punkte(ROCK).L,M=new Map(),R=W.m.B.rock,S=new Map();let x0=1e9,x1=-1,y0=1e9;for(const e of L){const x=e.q%TB,y=e.q/TB|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;M.set(e.q,e);if(Math.hypot(e.p[0],e.p[2])<.5)continue;if(!S.has(x))S.set(x,rockSpalte(R.UM,e.p[0],e.p[2]));e.s=(S.get(x)+48)%48;e.z=cl((e.p[1]-R.oben)/(R.bis-R.oben)*(R.ST-1),0,R.ST-1.001)}return g.rk={M,x0,b:x1-x0+1,y0,je:(R.bis-R.ab)*2/(R.ST-1)}};
+const tuchOrt=(A,s,z)=>{const j=s|0,f=s-j,i=Math.min(7,z|0),g=z-i,o=(i*49+j%48)*4,p=(i*49+(j+1)%48)*4,r=[0,0,0];for(let c=0;c<3;c++)r[c]=(A[o+c]*(1-f)+A[p+c]*f)*(1-g)+(A[o+196+c]*(1-f)+A[p+196+c]*f)*g;return r};
+// Punkt der Haut → Welt
+P.wo=function(L,e){if(e.r===RUMPF){if(this.haut.V[e.a+11]===K.hals){const[R,O]=halsVon(L),p=e.p;return add(mal(R,[p[0],CY-3-p[1],p[2]+.6]),O)}const w=glatt((-31-e.p[1])/11),a=w<1?add(mal(L.R.becken,e.p),L.O.becken):null,b=w>0?add(mal(L.R.brust,e.p),L.O.brust):null;return!a?b:!b?a:lerp(a,b,w)}
+ if(e.r===ROCK){rk(this);return add(mal(L.R.becken,tuchOrt(tuchVon(this,L),e.s||0,e.z||0)),L.O.becken)}const n=e.r===KOPF?'kopf':TEIL[e.r];return add(mal(L.R[n],e.p),L.O[n])};
+const inR=(L,n,w)=>{const d=sub(w,L.O[n]);return L.R[n].map(a=>dot(a,d))};
+// Welt → ruhender Körperteil, und wohin es dort nach unten geht
+const heim=(L,r,w)=>{if(r===KOPF)return inR(L,'kopf',w);if(r===ROCK)return inR(L,'becken',w);if(r!==RUMPF)return inR(L,TEIL[r],w);const b=inR(L,'brust',w),k=glatt((-31-b[1])/11);return k>=1?b:lerp(inR(L,'becken',w),b,k)};
+const unten=(L,r,p)=>{const y=n=>L.R[n].map(a=>a[1]);if(r!==RUMPF)return y(r===KOPF?'kopf':r===ROCK?'becken':TEIL[r]);const k=glatt((-31-p[1])/11);return k>=1?y('brust'):k<=0?y('becken'):norm(lerp(y('becken'),y('brust'),k))};
+P.offenBei=function(q){return this.n.tb[q*4+3]!==0&&!this.schutz?.has(q)};
+// Nächster sichtbarer Punkt eines Teils
+P.dran=function(r,p,weit,rand=weit){if(!drin(kiste(this.haut,r),p,rand))return null;let b=null,bd=1e9;for(const e of this.nah(r,p,weit)){if(this.zu(e)||!this.offenBei(e.q))continue;const d=len(sub(e.p,p));if(d<bd){bd=d;b=e}}return b};
+P.tuchBei=function(s,z){const k=rk(this),x=k.x0+((Math.floor(s/48*k.b)%k.b)+k.b)%k.b,y=k.y0+Math.max(0,Math.round(z*k.je));for(const[a,c]of[[0,0],[1,0],[-1,0],[0,-1],[0,1],[2,0],[-2,0],[0,-2],[0,-4],[3,-2],[-3,-2]]){const e=k.M.get((y+c)*TB+k.x0+(x+a-k.x0+k.b)%k.b);if(e&&!this.zu(e)&&this.offenBei(e.q))return e}return null};
+// Tuch an einem Ort in Achsen des Beckens
+P.dranTuch=function(L,p,weit){const A=tuchVon(this,L);if(!A)return null;let b=-1,bd=weit*weit;for(let i=0;i<9;i++)for(let j=0;j<48;j++){const o=(i*49+j)*4,x=A[o]-p[0],y=A[o+1]-p[1],z=A[o+2]-p[2],d=x*x+y*y+z*z;if(d<bd){bd=d;b=i*48+j}}return b<0?null:this.tuchBei(b%48,b/48|0)};
+
+// ══════ Wo tritt es aus? ══════ an den tiefsten Stellen des Rands. Der übrige Rand bleibt frei von Blut, sonst sieht man die Vertiefung nicht mehr
+P.quellen=function(w){if(!w.r9){w.r9=true;const o=this.ort(w.s);w.raum=o.ra;let R=w.rand.filter(e=>!this.zu(e)&&this.n.tb[e.q*4+3]);if(!w.echt){w.eigen=[];for(const e of this.haut.punkte(o.ra).L)if(this.n.tb[e.q*4]===this.S.tief&&len(sub(e.p,o.O))<o.hl+3)w.eigen.push(e.q)}
+  if(!R.length){/* Platzwunde ohne Rand, oder alles liegt unter Stoff: die sichtbaren Punkte rundum */const L=this.haut.punkte(o.ra).L.filter(e=>!this.zu(e)&&this.n.tb[e.q*4+3]).map(e=>[len(sub(e.p,w.O)),e]).sort((a,b)=>a[0]-b[0]),d=(L[0]?.[0]||0)+1.8;R=L.filter(q=>q[0]<d).map(q=>q[1])}w.rand9=R}
+ const c=w.O,L=w.rand9.map(e=>[dot(sub(e.p,c),w.g)+.5*hash(e.q,3),e]).sort((a,b)=>b[0]-a[0]),Q=[];for(const[,e]of L){if(Q.every(q=>len(sub(q.p,e.p))>1.7))Q.push(e);if(Q.length>2)break}w.quellen=Q;
+ this.schutz=new Set();for(const v of this.L){for(const q of v.eigen||[])this.schutz.add(q);if(v.echt)for(const e of v.rand9||[])if(v.quellen.every((q,i)=>len(sub(q.p,e.p))>1.5-.4*i))this.schutz.add(e.q)}};
+// Die Mulde läuft vom Grund her voll und nur in einer schmalen Rinne über die Lippe. Fett, Fleisch und der dunkle Grund daneben bleiben zu sehen, auch bei starker Blutung
+P.fuelle=function(w){if(!w.innen.length)return;const c=w.O,g=w.g,seit=norm(F3.kreuz(g,this.ort(w.s).r)),A=w.quellen.slice(0,w.fluss>.5?2:1).map(q=>dot(sub(q.p,c),seit)),T=w.innen.filter(e=>e.tiefe!=null),L=T.map(e=>[dot(sub(e.p,c),g)*.55+e.tiefe*2.4+.35*hash(e.q,9),e]).sort((a,b)=>b[0]-a[0]),n=Math.round(L.length*.14*w.gefuellt),voll=new Set(L.slice(0,n).map(q=>q[1])),ueber=w.gefuellt>=.3;
+ for(const e of w.innen){const d=sub(e.p,c),rinne=ueber&&dot(d,g)>0&&A.some((a,i)=>Math.abs(dot(d,seit)-a*(e.tiefe!=null?1-.5*e.tiefe:1))<.62-.17*i);rinne||voll.has(e)?this.malt(e.q,this.S.blut,rinne&&!voll.has(e)?1:0):this.malt(e.q,e.c[0],e.c[1])}};
+P.austritt=function(w,L,f){while(w.voll>Z.tropfen){w.voll-=Z.tropfen;if(w.echt?f<.35:w.menge<B.fleckAb)continue;if(!w.quellen.length)continue;const u=hash(++this.nr,5)*(w.fluss>.35?1:.84),e=w.quellen[u<.84?0:u<.98?Math.min(1,w.quellen.length-1):w.quellen.length-1];
+  if(this.laeufer.length>=B.zugleich){/* mehr Tropfen zugleich zeigt niemand: Sie fallen gesammelt */if((w.mehr=(w.mehr||0)+1)%4===0)this.tropfe(L,e,4);continue}const stark=cl(w.fluss/.6,0,1);this.starte(e,B.weg*(.8+.5*hash(this.nr,6))*cl(320/(this.nass.size+1),.3,1),(this.nass.size>900?.5:u<.84?.6+.15*stark:.56),w)}};
+P.starte=function(e,rest,dick,w=null){this.laeufer.push({e,rest,dick,w,s:0,von:-1,weg:0});this.netze(e,Math.min(.8,dick+.2))};
+// ══════ Nass machen ══════
+P.netze=function(e,r){const k=this.klasse(e.q),g=B.GRUND[k];r*=g.breit;if(k==='tuch'){/* Stoff saugt: je öfter Blut hier ankommt, desto breiter der Fleck */const f=e.r*4096+Math.floor((e.r===ROCK?e.s*.7:e.p[0]+20)/3)*64+Math.floor((e.p[1]+70)/3),n=(this.satt??=new Map()).get(f)||0;this.satt.set(f,n+1);r=Math.min(1.45,r+.1*Math.sqrt(n))}
+ const nass=q=>{if(!this.offenBei(q))return;if(k==='blech'&&!this.nass.has(q)&&hash(q>>1,7)<.06)return;/* auf Blech perlt es */this.nass.set(q,this.zeit);this.malt(q,...B.ton(this,q,0,k))};
+ if(e.r===ROCK){const c=rk(this),R=Math.ceil(r*2),x=e.q%TB-c.x0,y=e.q/TB|0;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const q=(y+j)*TB+c.x0+(x+i+c.b)%c.b;if(Math.hypot(i,j)>r*2*(.6+.5*hash((q%TB)>>1,(q/TB|0)>>3)))continue;const a=c.M.get(q);if(a&&!this.zu(a))nass(q)}return}
+ for(const a of this.nah(e.r,e.p,r))if(!this.zu(a)&&(k!=='tuch'||len(sub(a.p,e.p))<r*(.6+.5*hash(Math.floor(a.p[0]*1.1+a.p[2]*.6+60),Math.floor(a.p[1]/4+20)))))nass(a.q)};
+P.blutAuf=function(L,p,{dick=.8,menge=4}={}){this.oeffne();this.offen=false;let b=null,bd=3.2;for(const r of ALLE){if(r===ROCK)continue;const e=this.dran(r,heim(L,r,p),bd);if(e){const d=len(sub(this.wo(L,e),p));if(d<bd){bd=d;b=e}}}const t=this.dranTuch(L,heim(L,ROCK,p),bd);if(t)b=t;if(b)this.starte(b,menge,dick);return b};
+// ══════ Fallen ══════ vom Kinn auf die Brust, vom Ellbogen aufs Knie, sonst in den Sand
+P.tropfe=function(L,e,m=1){if(!e)return;const da=(this.fallweg??=new Map()).get(e.q);/* dieselbe Stelle tropft oft: kurz merken, wohin */if(da&&this.zeit-da.t<.4){if(da.ziel)(this.faellt??=[]).push({e:da.ziel,t:this.zeit+da.d});else if(this.tropfen.length<60)this.tropfen.push({p:this.wo(L,e),r:e.r,m});return}const w=this.wo(L,e),h=-w[1];let ziel=null,zd=h;if(h>4)for(const r of ALLE){if(r===ROCK){const A=tuchVon(this,L);if(!A)continue;for(let i=1;i<9;i++)for(let j=0;j<48;j++){const o=(i*49+j)*4,p=add(mal(L.R.becken,[A[o],A[o+1],A[o+2]]),L.O.becken),d=p[1]-w[1];if(d>2.5&&d<zd&&Math.hypot(p[0]-w[0],p[2]-w[2])<1.3){const t=this.tuchBei(j,i);if(t&&t.r!==e.r){ziel=t;zd=d}}}continue}
+   const p=heim(L,r,w),g=unten(L,r,p),k=kiste(this.haut,r);let t0=2.5,t1=zd,ok=true;for(let i=0;i<3;i++){if(Math.abs(g[i])<1e-6){if(p[i]<k[0][i]-1||p[i]>k[1][i]+1)ok=false;continue}const a=(k[0][i]-1-p[i])/g[i],b=(k[1][i]+1-p[i])/g[i];t0=Math.max(t0,Math.min(a,b));t1=Math.min(t1,Math.max(a,b))}if(!ok)continue;
+   for(let d=t0;d<t1;d+=1){const q=add(p,g,d);let b=null;for(const a of this.nah(r,q,1.1))if(!this.zu(a)&&this.offenBei(a.q)&&dot(richtung(this.haut,a),g)<-.15){b=a;break}if(b){ziel=b;zd=d;break}}}
+ if(this.fallweg.size>200)this.fallweg.clear();this.fallweg.set(e.q,{ziel,d:Math.sqrt(2*zd/B.fall),t:this.zeit});if(ziel)(this.faellt??=[]).push({e:ziel,t:this.zeit+Math.sqrt(2*zd/B.fall)});else if(this.tropfen.length<60)this.tropfen.push({p:w,r:e.r,m})};
+
+// ══════ Laufen ══════
+// tiefster Nachbar auf demselben Teil
+P.tiefer=function(L,l){const e=l.e,g=unten(L,e.r,e.p),M=this.pfad??=new Map(),k=M.get(e.q);/* auf nassen Wegen weiß man den nächsten Punkt schon, solange sich das Teil kaum dreht */if(k&&this.zeit-k.t<.5&&dot(k.g,g)>.995&&this.offenBei(k.b.q))return k.b;const b=this.suche(L,e,g,1.15,.18)||this.suche(L,e,g,2.3,.06);if(b&&this.nass.has(b.q)){if(M.size>1500)M.clear();M.set(e.q,{b,g,t:this.zeit})}return b};
+P.suche=function(L,e,g,weit,ab){let b=null,bw=-1;if(e.r===ROCK){const c=rk(this),A=tuchVon(this,L),R=L.R.becken,y=p=>R[0][1]*p[0]+R[1][1]*p[1]+R[2][1]*p[2],p0=tuchOrt(A,e.s,e.z),x0=e.q%TB-c.x0,z0=e.q/TB|0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){if(!i&&!j)continue;const a=c.M.get((z0+j)*TB+c.x0+(x0+i+c.b)%c.b);if(!a||this.zu(a)||!this.offenBei(a.q))continue;const p=tuchOrt(A,a.s,a.z),n=len(sub(p,p0));if(n<.05)continue;const f=(y(p)-y(p0))/n;if(f<ab)continue;const v=f+(this.nass.has(a.q)?.4:0)+.2*hash(a.q,1);if(v>bw){bw=v;b=a}}return b}
+ for(const a of this.nah(e.r,e.p,weit)){if(a===e||this.zu(a)||!this.offenBei(a.q))continue;const d=sub(a.p,e.p),n=len(d);if(n<.3)continue;const f=dot(d,g)/n;if(f<ab)continue;const v=f+(this.nass.has(a.q)?.55:0)+.16*hash(a.q,1)-(weit>2?n*.2:0);if(v>bw){bw=v;b=a}}return b};
+// Liegt dieser Punkt unter der Oberfläche eines anderen Teils, geht es dort weiter
+P.wechsel=function(L,l,e){const w=this.wo(L,e);for(const r of ANR[e.r]){if(r===l.von&&l.weg<3)continue;const p=heim(L,r,w),a=this.dran(r,p,2.4,.3);if(a&&dot(sub(p,a.p),richtung(this.haut,a))<.1)return a}
+ if(e.r===RUMPF&&e.p[1]>this.m.B.rock.oben+(this.m.nackt?0:1.8)&&unten(L,RUMPF,e.p)[1]>0)return this.dranTuch(L,inR(L,'becken',w),4.5);return null};
+P.laufe=function(dt,L){const F=this.faellt;if(F)for(let i=F.length-1;i>=0;i--)if(F[i].t<=this.zeit){const e=F[i].e;F.splice(i,1);if(this.laeufer.length<B.zugleich)this.starte(e,2.5,.55);else this.netze(e,.7)}
+ const A=this.laeufer;for(let i=A.length-1;i>=0;i--){const l=A[i],g=B.GRUND[this.klasse(l.e.q)];l.s+=dt*g.eil*(this.nass.has(l.e.q)?Z.schnell[1]:Z.schnell[0])*(l.rest<1?.6:1);let ab=false,noch=6;while(l.s>.5&&!ab&&noch--){
+   let b=this.tiefer(L,l),neu=null;if(b){if((l.pr=(l.pr||0)+1)&1)neu=this.wechsel(L,l,b)}
+   else{// Eine Wunde im Weg: hinein und am tiefsten Rand wieder heraus
+    for(const w of this.L)if(w!==l.w&&w.raum===l.e.r&&w.quellen.length&&len(sub(w.O,l.e.p))<this.ort(w.s).hl+3){l.w=w;neu=w.quellen[0];break}
+    if(!neu&&!l.aus){const w=this.wo(L,l.e);for(const r of ALLE){if(r===l.e.r||r===l.von&&l.weg<3)continue;const p=heim(L,r,w),a=r===ROCK?this.dranTuch(L,p,2.2):this.dran(r,p,2.2);if(a&&this.wo(L,a)[1]>w[1]-.4){neu=a;break}}}
+    if(!neu){ab=true;/* Hängt der Tropfen frei, fällt er. Liegt die Stelle oben, bleibt eine kleine Pfütze stehen */if(l.aus)break;const n=l.e.r===ROCK?1:dot(richtung(this.haut,l.e),unten(L,l.e.r,l.e.p));if(n>-.25)this.tropfe(L,l.e);else this.netze(l.e,1.2);break}}
+   if(neu){if(b&&!l.aus&&neu.r!==ROCK)A.push({...l,e:b,rest:2.2,aus:true,s:0});/* auf dem alten Teil ein Stück weiter, sonst klafft am Gelenk eine Lücke */else if(l.aus){ab=true;break}l.von=l.e.r;l.weg=0;l.e=neu;l.s-=.5;this.netze(neu,l.dick);continue}
+   const d=e2(l.e,b),k=B.GRUND[this.klasse(b.q)];l.s-=d;l.weg+=d;l.rest-=d*(this.nass.has(b.q)?.07:k.zehrt);if(d>.55&&!this.nass.has(b.q)&&b.r!==ROCK){/* keine Lücken in der Spur */const m=this.dran(b.r,lerp(l.e.p,b.p,.5),.8);if(m)this.netze(m,l.dick)}if(!this.nass.has(b.q)||this.zeit-this.nass.get(b.q)>.2)this.netze(b,l.dick);l.e=b;if(l.rest<=0)ab=true}if(ab)A.splice(i,1)}};
+const e2=(a,b)=>a.r===ROCK?.5*Math.hypot(((a.q%TB)-(b.q%TB))%3,(a.q/TB|0)-(b.q/TB|0)):len(sub(a.p,b.p));
+// ══════ Älter werden ══════ die Farbe bestimmt allein KD9BLUT.ton
+P.trockne=function(){if((this.tn=(this.tn||0)+1)%15)return;for(const[q,t]of this.nass){const a=this.zeit-t;if(a>Z.trocken[0]*.8)this.malt(q,...B.ton(this,q,a,this.klasse(q)))}};
+})();

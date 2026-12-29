@@ -38,10 +38,12 @@ weich:2.5e-7,mit:.07,uebernahme:.4,kopf:.15,wweich:2e-9,hoechst:5,dreher:8,fussK
   rueckt:[2.5,7],weg:17,stuerzt:[2,2.5]},                                             // ab so viel Abweichung rückt der Plan nach, ab da ist er aus dem Tritt; ab so viel Wucht wirft es ihn um
  // BF3 Nachgeben unter Treffer, Stoß und Hindernis (bewegung/nachgeben.js)
  nachgeben:{voll:1.25,steigt:1.7,                       // Stärke der Antwort je Wucht: voll·(1−e^(−steigt·Wucht))
-  stark:[1.3,.88],dauer:[1.12,.74],findet:[.62,.34],        // so groß und so lang antwortet er, so lange, bis die Muskeln wieder fest sind (s)
-  zuck:[[.08,.13],.03,.3],krumm:[.05,.31,.12,.46],              // Zuck: steigt, bleibt, klingt aus; Krumm: beginnt, steigt, bleibt, klingt aus (s)
-  versetzt:[54,30],arm:.3,hand:.35,bein:.6,schluckt:34,                  // Tempo, mit dem es ihn wegschiebt (Punkte je s); Restkraft von Arm, Handgelenk und Bein, solange sie weich sind
-  prall:[55,110],schub:38,wirftUm:[52,74]},                  // Zusammenprall: ab diesem Tempo, so viel mehr = Wucht 1; Stoß: Punkte je s für Wucht 1, ab hier trägt ihn die Führung nicht mehr
+  stark:[1.3,.88],dauer:[1.04,.74],findet:[.62,.34],        // so groß und so lang antwortet er, so lange, bis die Muskeln wieder fest sind (s)
+  zuck:[[.08,.13],.03,.3],krumm:[.05,.28,.05,.55],              // Zuck: steigt, bleibt, klingt aus; Krumm: beginnt, steigt, bleibt, klingt aus (s)
+  versetzt:[54,30],arm:.3,hand:.35,bein:.6,schluckt:55,                  // Tempo, mit dem es ihn wegschiebt (Punkte je s); Restkraft von Arm, Handgelenk und Bein, solange sie weich sind
+  je:{kopf:[1,1.05],bauch:[1.05,1.15],bein:[1,1.35],arm:[1.1,1.8],schulter:[1,1.3]},sinkt:[1.05,.85],beugt:1.05,tief:[6,9.2],eng:[44,18,.5,4],ferse:[4,4,.1,.6],  // so viel mehr oder weniger je Stelle (Stufe 1, 10); so tief geht er in die Knie; so weit klappt er höchstens vor (Bogenmaß); Ferse hebt sich ab dieser Tiefe, voll nach so viel mehr, vorderer und hinterer Fuß
+   prall:[55,110],schub:38,wirftUm:[52,74],
+   wand:{ab:32,voll:80,fern:46,halt:17,sieht:.32,bremst:210,federt:.2}},                  // Zusammenprall: ab diesem Tempo, so viel mehr = Wucht 1; Stoß: Punkte je s für Wucht 1, ab hier trägt ihn die Führung nicht mehr. Wand: ab diesem Tempo fängt er sich ab, volle Antwort, so weit sieht er sie, so weit davor hält das Becken, so lange vorher hebt er die Hände (s), so hart bremst er, so viel vom Tempo federt zurück
  // Abwehr
  abwehr:{sieht:[330,150]/* Reaktion */,blockt:[.26,.6],weicht:[.12,.34],stark:15/* mit dieser Stelle der Klinge fängt er */,folgt:[.25,.95]/* so genau folgt seine Klinge der fremden */,daneben:[9,1.2],haelt:360,dach:[0,14,.6],fliegt:[120,220]/* Punkte je Sekunde: ab da gilt die fremde Klinge als unterwegs, so viel später ganz */,liegtNoch:.1,traegt:.6/* Sekunden: so lange gilt eine Klinge noch als aufliegend, so lange hält er höchstens dagegen */,verpufft:.5,verpufftAuf:.3/* so lange (Sekunden) und so weit fehlt dem aufgefangenen Schlagarm die Kraft */,zurueck:14/* so weit gibt er dabei nach; der Verstand wählt selbst */,zurueckSprung:30,weit:27,seite:16/* so weit tritt er einem Stich aus der Bahn */,durch:[.55,.15]/* so viel Schwung kommt durch die Deckung */,kontert:[.08,.8]},
  // Zielen

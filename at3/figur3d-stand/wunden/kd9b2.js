@@ -1,0 +1,50 @@
+// WAS DIE DATEI TUT: KD9b2 (KAMPF3D_FAHRPLAN.md, „Echte Wunden“ W1 bis W9): Offener Bruch an Oberarm, Unterarm, Oberschenkel und Schienbein. Die Haut ist aufgeplatzt, das obere Stück des Knochens steht mit gezacktem Ende und Mark heraus, das untere steckt in der Tiefe der Wunde.
+// Ort und Stufe kommen aus der Rechnung (innen.js): die Stelle der Knochenachse, die dem Schlag am nächsten liegt, und nur, wenn der Knochen dort wirklich gebrochen ist. Kein Schaden, kein Zufall, keine Uhr, nur Bild. Das Abknicken des Glieds macht KD9b1.
+// ── Für KD9b1 und KD9b3 ── KD9BRUCH(W,s,L) → null oder {n Knochen, t Teil, stufe 1 angebrochen | 2 gebrochen | 3 zertrümmert, a,b,r Knochen, m Weg vom oberen Ende, len, u Richtung des Glieds, q Bruchstelle in der Mitte des Knochens, aus Seite, zu der er heraussteht}
+//   Dorthin (aus) zeigt auch die Spitze des Knicks, sonst passen Glied und Knochen nicht zusammen. W.L[i].bruch = dasselbe an der fertigen Wunde. Trümmerbrüche (Stufe 3) zeigt diese Datei mit, bis KD9b3 eine eigene Form dafür einträgt.
+(function(){'use strict';const{add,sub,dot,kreuz,len,norm,lerp,mal,mix,dunkel,reihe,cl}=F3,{T,TEIL}=KD3PHYSIK,{hash,Wunden,ROCK}=KD9WUNDEN,P=Wunden.prototype;
+// ══════ Zahlen ══════ Vorschläge, in Figurenpunkten und Sekunden
+const Z=window.KD9BRUCHWERTE={KNOCHEN:{/* weit: halbe Öffnung quer, lang: halbe Öffnung längs, steht: so weit ragt er heraus */oberarm:{weit:1.35,lang:2.9,steht:5.6},unterarm:{weit:1.15,lang:2.6,steht:5.2},schenkel:{weit:1.7,lang:3.5,steht:6.4},wade:{weit:1.35,lang:3,steht:6}},
+ stufe:2/* ab hier offen */,ende:2/* so weit bleibt der Bruch vom Gelenk weg */,dick:1.22/* etwas kräftiger als in der Rechnung, sonst bleibt im Punktraster nichts übrig */,schaft:4.4/* so weit oben liegt er noch an seiner Stelle */,zacken:2.2,blau:[2.3,3.9]/* Bluterguss: innen dunkel, außen rot */,
+ blutet:[.24,26]/* nur im Bild: Prozent je Sekunde am Anfang, Sekunden bis ein Drittel. Die Rechnung kennt am Bruch fast nur Blut nach innen */};
+KD9FARBE.push((m,fuer)=>{fuer('bruchrot',reihe(mix(m.skin,'#a8483f',.36),mix(m.shade,'#6e2a2c',.42),.08));fuer('mark',['#a8352b','#8f2a22','#74201b','#5c1916','#481311','#380e0d'])});
+// ══════ Wo bricht er? ══════
+window.KD9BRUCH=(W,s,L)=>{const I=W.innen9;if(!I)return null;const nr=I.spuren.indexOf(s);let b=null;for(const w of I.wunden){if(w.spur!==nr||!w.struktur)continue;const t=T[w.struktur],n=w.struktur.slice(0,-1);if(t==null||!Z.KNOCHEN[n]||b&&b.stufe>=w.x)continue;b={n,t,stufe:w.x}}if(!b)return null;
+ const k=W.knochen(b.t).find(q=>q.n===b.n),l=len(sub(k.b,k.a)),u=norm(sub(k.b,k.a)),o=W.ort(s);let O=o.O,r=o.r;if(s.t!==b.t){/* der Schlag kam über dem Nachbarteil an */if(!L)return null;const A=TEIL[s.t],B=TEIL[b.t],heim=v=>L.R[B].map(a=>dot(a,v));O=heim(sub(add(mal(L.R[A],O),L.O[A]),L.O[B]));r=heim(mal(L.R[A],r))}
+ // dieselbe Rechnung wie in innen.js: zwölf Orte auf dem Weg des Schlags, der nächste zur Knochenachse zählt
+ let m=0,d=1e9;for(let i=0;i<12;i++){const p=add(O,r,i*.5),t=cl(dot(sub(p,k.a),u),0,l),x=len(sub(p,add(k.a,u,t)));if(x<d-1e-9){d=x;m=t}}m=cl(m,Z.ende,l-Z.ende);
+ const q=add(k.a,u,m);let aus=r.map(v=>-v);aus=add(aus,u,-dot(aus,u));if(len(aus)<.25){aus=sub(O,q);aus=add(aus,u,-dot(aus,u))}if(len(aus)<.05)aus=[0,0,1];return{...b,a:k.a,b:k.b,r:k.r,len:l,m,u,q,aus:norm(aus)}};
+// ══════ Die Wunde ══════
+function baue(W,s,w){const B=KD9BRUCH(W,s,w.rockL),S=W.S,M=Z.KNOCHEN[B.n],{u,q,aus,t}=B,h=W.strahl(t,add(q,aus,10),aus.map(v=>-v));if(!h||h.t>9.5)return false;w.bruch=B;
+ const haut=W.nah(t,h.p,1.2).filter(e=>!W.zu(e)),st=haut.length?W.klasse(haut[0].q):'haut';if(st==='blech'||st==='leder')return unterRuestung(W,s,w,B,h);
+ // Der Riss: längs am Glied, leicht schief, so tief wie der Knochen liegt
+ const schief=(hash(s.nr|0,31)-.5)*.7,quer=kreuz(u,aus),tief=dot(sub(h.p,q),aus)+B.r*.3,s2={art:'schnitt',t,p:h.p,ri:aus.map(v=>-v),tief,kante:add(u,quer,schief).map(v=>v*M.lang),nr:s.nr,folgt:s.folgt,teil:s.teil};
+ let ok;W.knochen=()=>[];/* der heile Knochen mit Kerbe gehört zum Schnitt, hier ist er durch */const L=w.rockL;w.rockL=null;/* den Rock macht rock() unten */try{ok=KD9SCHNITT(W,s2,w,{weit:M.weit,wulst:.5})}finally{delete W.knochen;w.rockL=L}if(!ok)return false;w.s=s2;
+ kuppe(W,t,h.p,B,M);stueck(W,w,add(q,u,3.6),add(q,u,.5),B.r*.96,.7,s.nr|0,null);
+ // Das obere Stück schiebt sich über das untere und kommt durch die Haut. Bei einem Bruch weit unten kommt das untere und zeigt nach oben, sonst stäche die Spitze in Fuß oder Unterarm
+ const v=B.m>B.len*.62?-1:1,a=add(q,u,-v*Math.min(Z.schaft,v>0?B.m+1:B.len-B.m+1)),ri=norm(sub(h.p,a)),e=add(h.p,ri,M.steht);w.knochen={a,e,ri,v};stueck(W,w,a,e,B.r*Z.dick,Z.zacken,(s.nr|0)+3,h.p);
+ {/* dicht am Gelenk liegt der untere Rand schon im nächsten Teil: Es läuft dort heraus, wo man es sieht */const g=NACH[t]?NACH[t][1]-(/^wade/.test(TEIL[t])?1.6:1.2):99,R=w.rand.filter(x=>x.p[1]<g);if(R.length>2)w.rand=R}
+ bluterguss(W,w,t,h.p);if(/^schenkel/.test(TEIL[t])&&L)rock(W,w,L,t,h.p,a,e,B);return true}
+// Der Schnitt malt die Kuppe des nächsten Teils als Fleisch, weil sie in seiner Mulde liegen kann. Der Riss läuft längs und ist schmal: Was daneben liegt, bleibt Haut
+const NACH={};for(const v of['R','L']){NACH[T['schenkel'+v]]=[T['wade'+v],15.2];NACH[T['wade'+v]]=[T['fuss'+v],14];NACH[T['oberarm'+v]]=[T['unterarm'+v],14]}
+function kuppe(W,t,H,B,M){const N=NACH[t];if(!N)return;const quer=kreuz(B.u,B.aus),alt=W.m.netz.tb;for(const{q,p}of W.haut.punkte(N[0]).L){const i=q*4;if(W.n.tb[i]!==W.S.fleisch)continue;const d=sub(add(p,[0,N[1],0]),H);if(Math.abs(dot(d,quer))>M.weit||dot(d,B.u)>M.lang||dot(d,B.aus)>.3)W.malt(q,alt[i],alt[i+1])}}
+// Ein Stück Knochen von a bis e, bei e gebrochen: schräge Kante mit Zacken, darin das Mark
+function stueck(W,w,a,e,r,zack,nr,H){const S=W.S,Y=norm(sub(e,a)),X=norm(kreuz(Y,Math.abs(Y[2])<.9?[0,0,1]:[1,0,0])),Q=kreuz(X,Y),l=len(sub(e,a)),N=12,dreh=hash(nr,5)*6.283,R=[],jag=j=>{const f=(j%N)/N*6.283;return zack*(.5+.5*Math.cos(f+dreh))+zack*.5*(j%N%3===1?1:0)*(.5+hash(j%N,nr))},ring=(y,k)=>[...Array(N+1)].map((_,j)=>{const f=(j%N)/N*6.283;return{p:add(add(add(a,Y,y(j)),X,Math.cos(f)*r*k),Q,Math.sin(f)*r*k)}});
+ const G=6,bis=l-zack*1.6;R.push(ring(()=>0,.05));for(let i=0;i<=G;i++)R.push(ring(()=>bis*i/G,1));R.push(ring(j=>l-jag(j)*.5-(l-bis)*.2,1));R.push(ring(j=>l-jag(j),.9));R.push(ring(j=>l-jag(j)*.9-.15,.55));R.push(ring(()=>l-zack*.95-.5,.05));
+ const n0=w.innen.length,y0=H?dot(sub(H,a),Y):0;W.mulde(w,R,(z,b,p)=>{if(z>9.8)return[S.mark,z>10.5?3:1];if(z>8.6)return[S.knochen,0];const y=dot(sub(p,a),Y),k=Math.floor(b*7);if(H){/* blutig, wo er aus dem Fleisch kommt, mit Fetzen daran */const d=y-y0;if(d<.15+.7*hash(k,nr))return[S.fleisch,hash(k,nr+1)<.4?2:1];if(d<.8+1.6*hash(k,nr+2)&&k%3===1)return[S.blut,1]}else if(hash(k,Math.floor(y))<.35)return[S.fleisch,2];return[S.knochen,hash(k,Math.floor(y*.7)+9)<.16?1:0]});w.innen.length=n0/* der Knochen läuft nicht voll */}
+// Rundum läuft es blau an: weich gewellter Rand, nur auf Haut
+function bluterguss(W,w,t,c){const S=W.S,[i,a]=Z.blau,o=W.ort(w.s),well=d=>{const f=Math.atan2(dot(d,o.B),dot(d,o.E));return 1+.16*Math.sin(f*3+1)+.1*Math.sin(f*5+2)},ton=p=>{const d=sub(p,c),l=len(add(d,o.E,-dot(d,o.E)*.35))/well(d);return l<i?S.blau:l<a?S.bruchrot:0};
+ for(const e of W.haut.punkte(t).L){const x=ton(e.p);if(!x||W.klasse(e.q)!=='haut'||!W.n.tb[e.q*4+3])continue;const alt=W.n.tb[e.q*4];if(alt===W.m.netz.tb[e.q*4])W.malt(e.q,x,W.n.tb[e.q*4+1]&15)}
+ const HA=new Set(W.haut.punkte(t).L.filter(e=>W.klasse(e.q)==='haut').map(e=>W.m.netz.tb[e.q*4]));for(const e of w.innen)if(HA.has(e.c[0])){e.c=[S.blau,e.c[1]&15];W.malt(e.q,...e.c)}}
+// Unter Leder und Blech kommt der Knochen nicht heraus. Dort sickert das Blut am unteren Rand der Rüstung hervor
+function unterRuestung(W,s,w,B,h){const L=W.haut.punkte(B.t).L.filter(e=>!W.zu(e)&&W.klasse(e.q)==='haut'&&dot(sub(e.p,h.p),B.u)>0);w.O=h.p;w.h=h;w.s={...s,t:B.t,p:h.p,ri:B.aus.map(v=>-v),kante:null};if(!L.length){/* ganz gepanzert: aus den Ritzen dicht unter der Trefferstelle */w.rand=W.haut.punkte(B.t).L.filter(e=>!W.zu(e)&&len(sub(e.p,h.p))<2.2);w.verdeckt=true;return w.rand.length>0}const d=e=>dot(sub(e.p,h.p),B.u)+.6*len(add(sub(e.p,h.p),B.u,-dot(sub(e.p,h.p),B.u))),m=Math.min(...L.map(d));w.rand=L.filter(e=>d(e)<m+2);w.verdeckt=true;return true}
+// Der Knochen sticht durch den Rock: Loch genau dort, wo er durch das Tuch geht, wie es beim Treffer hing. Rundum saugt es sich voll
+function rock(W,w,L,t,H,a,e,B){const n=TEIL[t],heim=v=>{const d=sub(v,L.O[n]);return L.R[n].map(x=>dot(x,d))},Y=norm(sub(e,a)),g=norm(L.R[n].map(x=>x[1])),R=B.r*Z.dick,LI=[];let hoch=1e9;
+ for(const q of W.haut.punkte(ROCK).L){if(Math.hypot(q.p[0],q.p[2])<.5)continue;const p=heim(W.wo(L,q)),d=sub(p,a),y=dot(d,Y),ab=len(add(d,Y,-y)),f=sub(p,H);if(dot(f,B.aus)<-2)continue;const unten=dot(f,g);LI.push([Math.max(0,len(add(f,g,-unten*(unten>0?.45:0)))-1.2),q]);if(y>0&&y<len(sub(e,a))+.6&&ab<R+.35+.5*hash(q.q>>1,5)){W.n.tb[q.q*4+3]=0;W.merk(q.q)}}
+ if(!LI.some(([x])=>x<3))return;w.rock={L:LI,R:0};
+ // wie im Schnitt: chip.js lässt den Schenkel über dem Saum weg, durch das Loch muss man ihn aber sehen
+ const saum=W.m.B.rock.bis-(W.m.nackt?.4:.9)-W.m.B.rock.schlitz,frei=H[1]-29.4-Z.KNOCHEN[B.n].lang-1.4;if(frei<saum){W.netz.saumHoch=Math.max(W.netz.saumHoch||0,saum-frei);W.figur.rockWeit=1}}
+KD9ART.push({n:'offenerBruch',passt:(s,W)=>{if(s.art!=='stumpf')return false;const B=KD9BRUCH(W,s,W.lage9);return!!B&&B.stufe>=Z.stufe&&!W.L.some(w=>w.bruch&&w.bruch.t===B.t&&w.echt)},baue});
+// ══════ Anschluss ══════ der Bruch steht im Innenleben, darum merkt sich der Mann, wer er innen ist. Geblutet wird am offenen Bruch nur im Bild mehr
+const schritt0=P.schritt;P.schritt=function(dt,L,I,fluss){this.lage9=L;if(I){this.innen9=I;if(this.L.some(w=>w.bruch)&&!fluss){fluss=new Array(this.L.length+I.spuren.length-this.gelesen).fill(0);for(const w of this.L)if(w.bruch)fluss[w.nr]=Z.blutet[0]*(w.verdeckt?.4:1)*Math.exp(-(this.zeit-w.an)/Z.blutet[1])*I.druck}}return schritt0.call(this,dt,L,I,fluss)};
+})();

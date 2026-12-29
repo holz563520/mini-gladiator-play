@@ -3,7 +3,7 @@
 // Kein Spielstand: gemerkt wird nur die Aufstellung (localStorage at3-kampfeditor3d), der Link trägt sie im Anker.
 (function(G){
 'use strict';
-var D=G.document,V='656cd55b',ORT='figur3d-stand/',MAX=100,TRUPPS=8,$=function(i){return D.getElementById(i)};
+var D=G.document,V='bbab84e6',ORT='figur3d-stand/',MAX=100,TRUPPS=8,$=function(i){return D.getElementById(i)};
 var RUEST={keine:'Keine',leather:'Leder',medium:'Verstärkt',metal:'Metall'},TYPEN={},WESEN=[];
 var VORLAGEN=[['1 gegen 1',[['titus',1,5]],[['felix',1,5]]],['Legende gegen 10',[['varro',1,10,'metal']],[['milo',5,1],['felix',5,2]]],['5 gegen 5',[['brutus',2,6],['cassia',3,5,'leather']],[['rufus',3,6],['bullo',2,4,'leather']]],['20 gegen 20',[['titus',12,5,'medium'],['cassia',8,6]],[['rufus',12,5],['varro',8,6,'metal']]],['50 gegen 50',[['titus',30,4,'medium'],['brutus',20,6]],[['felix',30,4],['varro',20,6,'metal']]],['100 gegen 100',[['titus',40,5,'medium'],['cassia',30,5,'leather'],['brutus',30,6]],[['felix',40,4],['rufus',30,6],['varro',30,5,'metal']]]];
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
@@ -40,7 +40,7 @@ function klick(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
  else if(d.vor){var v=VORLAGEN[+d.vor],m=function(L){return L.map(function(q){return{t:q[0],n:q[1],k:q[2],r:q[3]}})};A=ordne({s:[m(v[1]),m(v[2])],p:'auto',nr:wurf()});male()}
  else if(b.id==='wurf'){A.nr=wurf();$('nummer').value=A.nr;merke()}
  else if(b.id==='link'){var u=G.location.href.replace(/#.*$/,'')+anker();G.navigator.clipboard.writeText(u).then(function(){b.textContent='Kopiert'},function(){G.prompt('Link zu dieser Aufstellung',u)});setTimeout(function(){b.textContent='Link kopieren'},1800)}
- else if(b.id==='los'){merke();var r=D.createElement('iframe');r.id='kampf';r.title='3D-Kampf';r.src='kampf3d-feld.html'+anker();D.body.appendChild(r);r.focus()}}
+ else if(b.id==='los'){merke();var r=D.createElement('iframe');r.id='kampf';r.title='3D-Kampf';r.src='kampf3d-feld.html'+G.location.search+anker();D.body.appendChild(r);r.focus()}}
 G.addEventListener('message',function(e){if(e.origin!==G.location.origin||!e.data||e.data.at3!=='kampf3d')return;var r=$('kampf');if(e.data.zu&&r){r.remove();$('los').focus()}});
 function holen(u,art){return G.fetch(u).then(function(r){if(!r.ok)throw Error(u+' '+r.status);return r[art]()})}
 holen(ORT+'stand.json?t='+Date.now(),'json').then(function(s){$('stand').textContent='Stand vom '+new Date(s.datum).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})+' ('+s.commit+').';

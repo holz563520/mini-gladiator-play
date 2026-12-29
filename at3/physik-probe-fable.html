@@ -9,7 +9,7 @@ Die Physik aus prototypes/kampf-3d/ kommt mit Schritt b dazu. -->
 <script>window.PP_ERR=[];function ppErr(t){PP_ERR.push(String(t).slice(0,300));var m=document.getElementById('fehler');if(m)m.textContent='Fehler: '+PP_ERR.slice(0,3).join(' · ');}
 addEventListener('error',function(e){ppErr((e.message||'Ladefehler')+(e.filename?' ('+e.filename.split('/').pop().split('?')[0]+':'+e.lineno+')':e.target&&e.target.src?' ('+e.target.src.split('/').pop()+')':''))},true);addEventListener('unhandledrejection',function(e){ppErr(e.reason&&e.reason.message||e.reason)});</script>
 <script>try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){};Storage.prototype.getItem=function(){return null;};}catch(e){}</script>
-<link rel="stylesheet" href="schrift.css?v=656cd55b"><style>
+<link rel="stylesheet" href="schrift.css?v=bbab84e6"><style>
 :root{--line:#4b3434;--gold:#dfb66d;--cream:#eae4cd;--muted:#a99f97;--panel:#2a1c1c;--panel2:#1e1414;--blood:#b8372e;--ok:#8fc28a;--bad:#e0705f;--mid:#d9b25e}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#3a1612,#120807 60%);color:var(--cream);font-family:'KF Text','AT3 Text',monospace;min-height:100vh}
@@ -45,7 +45,7 @@ table.res{border-collapse:collapse;font-size:12px;width:100%;min-width:640px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.mid{color:var(--mid)}
 </style></head>
 <body>
-<header><small>ARENA THEORY · KAMPF-WERKSTATT · STAND 656cd55b</small><h1>PHYSIK-PROBE (FABLE)</h1>
+<header><small>ARENA THEORY · KAMPF-WERKSTATT · STAND bbab84e6</small><h1>PHYSIK-PROBE (FABLE)</h1>
 <p>Schritt a, die Messung: die alten Figuren des Spiels, einmal wie heute auf einem Kern gezeichnet und einmal auf mehrere Kerne verteilt. Die Figuren stehen hier nur in Übungshaltungen (Stehen, Gehen, Deckung, Schlag). Der echte Kampf mit der neuen Physik kommt mit Schritt b. Am Spiel und an Spielständen ändert die Seite nichts.</p></header>
 <main>
 <div id="fehler"></div>
@@ -74,14 +74,14 @@ table.res{border-collapse:collapse;font-size:12px;width:100%;min-width:640px}
 <p class="note"><b style="color:var(--gold)">Bilder/s</b>: fertige Bilder je Sekunde (60 = ganz flüssig). <b style="color:var(--gold)">Zeichnen</b>: so lange malen alle Kerne zusammen an einem Bild. <b style="color:var(--gold)">längster Kern</b>: so lange braucht der langsamste Zeichenkern, darauf wartet das Bild. <b style="color:var(--gold)">Setzen</b>: so lange braucht der Hauptkern, um die fertigen Teile zusammenzusetzen. <b style="color:var(--gold)">Umlauf</b>: vom Abschicken bis alle Teile zurück sind. Der Browser malt zum Teil erst nach dem Messen fertig; darum zählt am Ende vor allem die Zahl der Bilder je Sekunde. Große Kämpfe mit vollen Figuren dauern je Bild sehr lange; die Messung nimmt dann wenige Bilder und bricht nach 20 Sekunden ab.</p>
 </main>
 <canvas id="arenaCanvas" width="1040" height="720" style="display:none"></canvas>
-<script src="../data.js?v=656cd55b"></script>
-<script src="../household.js?v=656cd55b"></script>
-<script src="../management.js?v=656cd55b"></script>
-<script src="../scout.js?v=656cd55b"></script>
-<script src="../sim.js?v=656cd55b"></script>
-<script src="../benchmark.js?v=656cd55b"></script>
-<script src="../school.js?v=656cd55b"></script>
-<script src="../weapon-art.js?v=656cd55b"></script>
-<script src="../arena.js?v=656cd55b"></script>
-<script src="physik-probe-fable/seite.js?v=656cd55b"></script>
+<script src="../data.js?v=bbab84e6"></script>
+<script src="../household.js?v=bbab84e6"></script>
+<script src="../management.js?v=bbab84e6"></script>
+<script src="../scout.js?v=bbab84e6"></script>
+<script src="../sim.js?v=bbab84e6"></script>
+<script src="../benchmark.js?v=bbab84e6"></script>
+<script src="../school.js?v=bbab84e6"></script>
+<script src="../weapon-art.js?v=bbab84e6"></script>
+<script src="../arena.js?v=bbab84e6"></script>
+<script src="physik-probe-fable/seite.js?v=bbab84e6"></script>
 </body></html>
