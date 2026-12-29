@@ -138,7 +138,7 @@ const kn0=F3.knochen;F3.knochen=function(m,Q,sicht){const k=kn0(m,Q,sicht);if(m.
   if(D.bein){if(D.unten&&rel.B){setz('wade'+G.g,rel.B,[0,0,0]);if(k.A&&G.FB){k.A['knie'+G.g]=G.OB;k.A['fuss'+G.g]=add(G.OB,mal(G.FB,[0,HD,0]))}setz(hd,rel.A,[0,HD,0])}else if(D.unten)setz(hd,rel.A,[0,HD,0]);else{setz(hd,rel.A,[0,HD,0],G.fr);if(k.A&&G.FA)k.A['fuss'+G.g]=add(G.OA,mal(G.FA,[0,HD,0]))}continue}
   const alt=[k.VR[hd],k.VO[hd]];if(G.k==='ua'&&rel.B){setz('unterarm'+G.g,rel.B,[0,0,0]);k.VR['unterarm'+G.g]&&trag(k,m,Q,G,alt,k.VR['unterarm'+G.g],add(k.VO['unterarm'+G.g],mal(k.VR['unterarm'+G.g],[0,HD,0])));setz(hd,rel.A,[0,HD,0])}else{setz(hd,rel.A,[0,HD,0]);if(G.k!=='ua')trag(k,m,Q,G,alt,k.VR[hd],k.VO[hd])}}return k};
 // Schild am linken Arm und eine Waffe, die keine eigene Lage aus der Physik hat, gehen mit der Hand
-function trag(k,m,Q,G,[R0,O0],R1,O1){const n=G.g==='L'?m.schild&&'schild':m.waffe&&!Q.waffe?.ort&&(Q.waffe?.hand||'r')==='r'&&'waffe';if(!n||!k.VR[n])return;const g=dot(R0[0],R0[0]),um=v=>mal(R1,R0.map(a=>dot(a,v)/g)),i=K[n]*16,V=k.VR[n].map(um),o=add(O1,um(sub(k.VO[n],O0)));for(let c=0;c<3;c++)for(let j=0;j<3;j++)k.D[i+c*4+j]=V[c][j];k.D.set(o,i+12);k.VR[n]=V;k.VO[n]=o}
+function trag(k,m,Q,G,[R0,O0],R1,O1){const n=G.g==='L'?m.schild&&!Q.schild?.ort&&'schild':m.waffe&&!Q.waffe?.ort&&(Q.waffe?.hand||'r')==='r'&&'waffe';if(!n||!k.VR[n])return;const g=dot(R0[0],R0[0]),um=v=>mal(R1,R0.map(a=>dot(a,v)/g)),i=K[n]*16,V=k.VR[n].map(um),o=add(O1,um(sub(k.VO[n],O0)));for(let c=0;c<3;c++)for(let j=0;j<3;j++)k.D[i+c*4+j]=V[c][j];k.D.set(o,i+12);k.VR[n]=V;k.VO[n]=o}
 const ART={n:'haengt',passt:(s,W)=>W.neu9?.[0]===s,baue};KD9ART.push(ART);
 Object.assign(M,{halb9:halb,dicke,selbes,zurueck,RANG});
 })();

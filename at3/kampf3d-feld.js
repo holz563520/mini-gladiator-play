@@ -1,4 +1,5 @@
-// WAS DIE DATEI TUT: Kampfeditor 3D: lässt den Kampf aus dem Anker der Adresse laufen (#a={s:[[{t Typ,n Anzahl,k Können,w Wesen,r Rüstung,g Güte,h Helm,b Gürtel,u Umhang}],[…]],p Platz,nr Kampfnummer}, Regeln in kampf3d-wahl.js).
+// WAS DIE DATEI TUT: Kampfeditor 3D: lässt den Kampf aus dem Anker der Adresse laufen (#a={s:[[{t Typ,n Anzahl,k Können,w Wesen,r Rüstung,g Güte,h Helm,b Gürtel,u Umhang,a Waffe,s Schild}],[…]],p Platz,nr Kampfnummer}, Regeln in kampf3d-wahl.js).
+// · Waffe und Schild (KE2) stehen am Mann (p.waffe, p.schild) für den Rechenkern und an der Figur (m.waffe, m.schild) für das Bild. Wo der Schild ist, sagt der Rechenkern, auch wenn er im Sand liegt.
 // · Gemischte Trupps (KE1): Wer was trägt, rechnet kampf3d-wahl.js aus der Kampfnummer. Große Kämpfe haben höchstens MISCHBILD verschiedene Figuren aus gemischten Trupps, danach wiederholt sich die Ausrüstung. Der Umhang ist nur Bild und wird hier gerechnet, der Kampf merkt nichts davon.
 // · Lädt Figur, Bewegung, Verstand, Wunden und Arena aus figur3d-stand/ (neuester Stand von prototypes/figur3d/, nichts davon ist hier noch einmal gebaut).
 // · Gerechnet wird auf mehreren Kernen (schlacht.js): Das Feld ist in Streifen geteilt, je Kern einer. Ist ein Streifen entschieden, ziehen die Übrigen dorthin, wo noch gekämpft wird.
@@ -22,7 +23,7 @@ const ZAHL=AN.s.map(L=>L.reduce((a,q)=>a+q.n,0)),GES=ZAHL[0]+ZAHL[1],GROSS=Math.
 if(!GRUBE)window.FELD={x:Math.min(960,Math.max(420,spalten*44+350)),z:Math.min(540,Math.max(240,reihen*26+95))};
 let s0=(AN.nr*48271+11)>>>0;const wurf=()=>{s0=(s0+0x6D2B79F5)|0;let t=Math.imul(s0^s0>>>15,1|s0);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 await skript(url(GRUBE?'arena/welt':'arena/feld'));
-await Promise.all(['../data.js','../guertel-art.js','../figur/ruestung.js','../figur/teile.js'].map(f=>skript(f+'?v=b3e9d04f')).concat([...ST.seite,...(ECHT?ST.wunden:[])].map(f=>skript(url(f)))));
+await Promise.all(['../data.js','../guertel-art.js','../figur/ruestung.js','../figur/teile.js'].map(f=>skript(f+'?v=d2c2d52a')).concat([...ST.seite,...(ECHT?ST.wunden:[])].map(f=>skript(url(f)))));
 const A=ARENA,B=KD4SCHLACHT,N=B.ZAHLEN,OB=B.GL.length*9;
 // ── Arena auf eigenem Kern bauen ──
 const kern=(L,rest)=>{const w=new Worker(URL.createObjectURL(new Blob(['self.FELD='+JSON.stringify(window.FELD||null)+';importScripts('+L.map(u=>JSON.stringify(u)).join(',')+');\n'+rest],{type:'text/javascript'})));return w};
@@ -36,7 +37,7 @@ const KERNEDA=alle(k=>frage(k,{start:{saat:AN.nr+k*977,genau:KLEIN,leib:ECHT,pla
 KERNEDA.catch(()=>{});/* gemeldet wird es unten beim Warten */
 // ── Figuren ── je Trupp höchstens drei Fassungen, in kleinen Kämpfen jeder sein eigener Mann (dann wechselt auch die Hautfarbe mit Anstrengung und Blutverlust)
 const FARBE=['#4a78a8','#a5443a'],NACKT={brutus:1,rufus:1},TEILE=Object.keys(KD4SCHADENWERTE.RUESTUNG.teile),WESEN=Object.keys(KD4VERSTANDWERTE.wesen),netze=new Map(),MANN=[];
-const figur=(q,T,team,v,eigen)=>{const k=[q.t,T.r&&T.r.id,T.h&&T.h.id,T.b&&T.b.id,T.u&&T.u.id,team,v,eigen].join();if(!netze.has(k)){const a=structuredClone((LEUTE.typen[q.t]||Object.values(LEUTE.typen)[0]).f[v]);a.cloth=FARBE[team];if(T.r)a.panzer=X.bild(T.r);else a.nackt=!!NACKT[q.t];if(T.h)a.helm=X.bild(T.h);if(T.b)a.guertel=X.bild(T.b);if(T.u)a.umhang=MG.mantles[T.u.stufe-1];const m=F3.baue(a),NA=m.netz.namen;/* Rock, Schurz und Helmbusch in der Farbe der Seite, sonst gleichen sich zwei Reihen in Metall */for(const n of['rock','lende','busch'])if(NA&&NA[n]){const F=m.netz.farben,i=NA[n]-1;F[i]=F3.reihe(FARBE[team],F3.dunkel(FARBE[team],.3),.12)}netze.set(k,{m,masse:KD3MASSE(T.u?ohneTuch(m):m)})}return netze.get(k)};
+const figur=(q,T,team,v,eigen)=>{const k=[q.t,T.r&&T.r.id,T.h&&T.h.id,T.b&&T.b.id,T.u&&T.u.id,T.a&&T.a.id,T.s&&T.s.id,team,v,eigen].join();if(!netze.has(k)){const a=structuredClone((LEUTE.typen[q.t]||Object.values(LEUTE.typen)[0]).f[v]);a.cloth=FARBE[team];if(T.r)a.panzer=X.bild(T.r);else a.nackt=!!NACKT[q.t];if(T.h)a.helm=X.bild(T.h);if(T.b)a.guertel=X.bild(T.b);if(T.u)a.umhang=MG.mantles[T.u.stufe-1];if(T.a&&T.a.id!=='gladius')a.waffe=T.a.id;if(T.s)a.schild={def:T.s.id,q:2,team};const m=F3.baue(a),NA=m.netz.namen;/* Rock, Schurz und Helmbusch in der Farbe der Seite, sonst gleichen sich zwei Reihen in Metall */for(const n of['rock','lende','busch'])if(NA&&NA[n]){const F=m.netz.farben,i=NA[n]-1;F[i]=F3.reihe(FARBE[team],F3.dunkel(FARBE[team],.3),.12)}netze.set(k,{m,masse:KD3MASSE(T.u?ohneTuch(m):m)})}return netze.get(k)};
 // Der Umhang (Gruppe 11 in umhang.js) zählt nicht zum Körper, sonst wäre ein Mann mit Umhang für die Physik dicker
 const ohneTuch=m=>{const V=m.netz.V,B=F3.BREIT,W=[];for(let i=0;i<V.length;i+=B)if(V[i+15]!==11)for(let j=0;j<B;j++)W.push(V[i+j]);return{...m,netz:{...m.netz,V:W}}};
 // Wer trägt was? In großen Kämpfen teilen sich die gemischten Trupps MISCHBILD Figuren nach ihrer Größe: Jede kostet den Grafikchip rund 2 MB
@@ -44,7 +45,7 @@ const MISCHBILD=40,GEMISCHT=AN.s.flat().filter(X.gemischt).reduce((a,q)=>a+q.n,0
 const pause=()=>new Promise(r=>setTimeout(r));let fertig=0;
 for(let t=0;t<2;t++){const L=[];AN.s[t].forEach((q,k)=>{const Z=TRAGEN[t][k];for(let i=0;i<q.n;i++)L.push([q,i,Z[i%Z.length],X.gemischt(q)?i%Z.length:i])});/* mischen, damit die Trupps nicht in Blöcken stehen */for(let i=L.length-1;i>0;i--){const j=Math.floor(wurf()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
  const R=Math.min(reihen,L.length);for(let i=0;i<L.length;i++){const[q,,T,j]=L[i],f=figur(q,T,t,j%3,KLEIN?t+'-'+i:0),sp=Math.floor(i/R),inR=Math.min(R,L.length-sp*R),z=(i%R-(inR-1)/2)*(GRUBE?50:52)+(sp&1?14:0)+(wurf()-.5)*10,x=(GRUBE?46:95)+sp*(GRUBE?40:44)+(wurf()-.5)*10,nr=t*100+i;
-  MANN.push({nr,team:t,m:f.m,L:null,p:{nr,team:t,mann:f.masse,stufe:q.k,ruestung:X.schutz(T,TEILE),verstand:{wesen:q.w==='zufall'||!WESEN.includes(q.w)?[WESEN[Math.floor(wurf()*WESEN.length)]]:[q.w]},x:t?x:-x,z:z+(GRUBE?222:0),blick:t?-Math.PI/2:Math.PI/2,saat:1+Math.floor(wurf()*1e6),haengt:(f.m.B.haengt||[]).map(h=>({...h}))}});
+  MANN.push({nr,team:t,m:f.m,L:null,p:{nr,team:t,mann:f.masse,stufe:q.k,ruestung:X.schutz(T,TEILE),...X.haende(T),verstand:{wesen:q.w==='zufall'||!WESEN.includes(q.w)?[WESEN[Math.floor(wurf()*WESEN.length)]]:[q.w]},x:t?x:-x,z:z+(GRUBE?222:0),blick:t?-Math.PI/2:Math.PI/2,saat:1+Math.floor(wurf()*1e6),haengt:(f.m.B.haengt||[]).map(h=>({...h}))}});
   if(++fertig%8===0){sage('Sie ziehen sich an …',fertig+' von '+GES);await pause()}}}
 const M=new Map(MANN.map(q=>[q.nr,q]));
 // ── Umhänge ── nur Bild: je gerechnetem Schritt ein Schritt Tuch. Wer nicht mehr gerechnet wird, dessen Tuch bleibt liegen
@@ -106,7 +107,7 @@ const misch=new Float32Array(N);
 function bild(){const leute=[],orte=[],liegt=[];blut();
  const ka=K;for(const q of MANN){if(!q.b)continue;const b=q.b,a=q.a,x=b.w[b.o+OB],y=b.w[b.o+OB+1],z=b.w[b.o+OB+2],p=A.bild(x,y,z);q.px=p;if(q.W&&q.W.stuecke)liegt.push(...stuecke(q,u));if(!q.L.raus&&!q.L.fest)if(q.L.was!=='flieht')orte.push([x,-30,z]);q.sichtbar=!ka||p[0]>ka.kx-70&&p[0]<ka.kx+ka.b+70&&p[1]>ka.ky-60&&p[1]<ka.ky+ka.h+90;if(!q.sichtbar)continue;
   let w=b.w,o=b.o;if(!q.zurRuhe&&u<1&&a.w!==b.w){for(let i=0;i<N;i++)misch[i]=a.w[a.o+i]+(b.w[b.o+i]-a.w[a.o+i])*u;w=misch;o=0}const f=B.auf(w,o);q.kopf=f.skelett.O.kopf;
-  leute.push({m:q.W?q.W.figur:q.blut||q.spur||q.m,P:{skelett:f.skelett,waffe:f.waffe,miene:q.L.miene,leben:{...q.L.leben,...(KLEIN?{}:{haut:0}),...(q.tuch?{umhang:tuchBild(q)}:{})},weg:q.W?KD9STUMPF.weg(q.W,q.L.weg):q.L.weg},dreh:0,welt:null})}
+  leute.push({m:q.W?q.W.figur:q.blut||q.spur||q.m,P:{skelett:f.skelett,waffe:f.waffe,...(f.schild?{schild:f.schild}:{}),miene:q.L.miene,leben:{...q.L.leben,...(KLEIN?{}:{haut:0}),...(q.tuch?{umhang:tuchBild(q)}:{})},weg:q.W?KD9STUMPF.weg(q.W,q.L.weg):q.L.weg},dreh:0,welt:null})}
  leute.push(...liegt);
  if(!KLEIN&&orte.length>8)for(const c of[0,2]){/* ein paar Ausreißer ziehen die Kamera nicht weg */const L=orte.map(p=>p[c]).sort((a,b)=>a-b),k=Math.floor(L.length*.08);for(const p of orte)p[c]=Math.max(L[k],Math.min(L[L.length-1-k],p[c]))}
  return{leute,orte}}
