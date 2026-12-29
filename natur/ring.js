@@ -135,12 +135,13 @@ var FESTE=[{n:'tafel',x:952,y:MASS.y0-32,m:function(){tafel(952,MASS.y0-32)}},{n
  {n:'fackel links',x:MASS.x0-62,y:MASS.y1-22,m:function(){fackelstange(MASS.x0-62,MASS.y1-22,3)}},{n:'fackel rechts',x:MASS.x1+66,y:CY+34,m:function(){fackelstange(MASS.x1+66,CY+34,4)}}];
 function dinge(b,flaeche){if(!S||!S.an||!M.arenaPlaetze||M.arenaPlaetze.key!==S.key||M.kinoCam&&M.kinoCam.hideScenery)return[];
  var t=N.ring.uhr?N.ring.uhr():b.time||0,dt=S.t==null?0:Math.max(0,Math.min(.05,t-S.t)),A=b.actors.filter(function(a){return!(a.g&&a.g.gone)&&innen(a)});S.t=t;S.jetzt=performance.now()/1000;S.leute=A;rechne(b,dt);
- var y0=MASS.y0,y1=MASS.y1,ya=y0,yb=y1,L=[],i;for(i=0;i<A.length;i++){ya=Math.min(ya,A[i].y);yb=Math.max(yb,A[i].y)}
+ /* FS47: Rückt der Bewegungskern einen im Bild zur Seite (FS10, FS57), teilt sich das Seil dort, wo er gemalt ist. Sonst lag in der Ecke ein Stück Seil vor ihm, das dahinter gehört */var wo=function(a,k){var q=N.kern&&N.kern.von&&N.kern.von(a);return q&&q[k]||0};
+ var y0=MASS.y0,y1=MASS.y1,ya=y0,yb=y1,L=[],i;for(i=0;i<A.length;i++){var yi=A[i].y+wo(A[i],'vy');ya=Math.min(ya,yi,A[i].y);yb=Math.max(yb,yi,A[i].y)}
  function dazu(n,y,x,m,von,bis){L.push({y:y,x:x,ring:n,von:von==null?y:von,bis:bis==null?y:bis,render:function(){ctx=flaeche();ctx.save();if(N.ring.pruef)PR=N.ring.pruef(this);try{m()}finally{PR=null;ctx.restore();ctx=null}}})}
  for(i=0;i<FESTE.length;i++)dazu(FESTE[i].n,FESTE[i].y,FESTE[i].x,FESTE[i].m);
  dazu('hinten',ya-2,null,function(){for(var k=0;k<3;k++)seil(S.seile[k],0,S.seile[k].l);tropfen(0);fackelarm(0,1);fackelarm(1,2);pfosten(0);pfosten(1)});
  // Seiten: an jedem Kämpfer geteilt, der bis an dieses Seil reichen kann
- [3,1].forEach(function(s){var X=s===3?MASS.x0:MASS.x1,Y=A.concat(b.actors.filter(function(a){return a.ringAussen})/* FS43: auch wer draußen dicht am Seil steht */).map(function(a){var js=N.jubel&&N.jubel.amSeil&&N.jubel.amSeil(a);return js?{a:a,x:a.x+js.x,y:a.y+js.y}:{a:a,x:a.x,y:a.y}}/* JB5 */).filter(function(q){return Math.abs(q.x-X)<(liegt(q.a)?120:95)}).map(function(q){return q.y}).filter(function(y){return y>y0&&y<y1}).sort(function(p,q){return p-q}),K=[y0].concat(Y,[y1]);
+ [3,1].forEach(function(s){var X=s===3?MASS.x0:MASS.x1,Y=A.concat(b.actors.filter(function(a){return a.ringAussen})/* FS43: auch wer draußen dicht am Seil steht */).reduce(function(l,a){var js=N.jubel&&N.jubel.amSeil&&N.jubel.amSeil(a);if(js)l.push({a:a,x:a.x+js.x,y:a.y+js.y});/* JB5 */l.push({a:a,x:a.x+wo(a,'vx'),y:a.y+wo(a,'vy')});return l},[]).filter(function(q){return Math.abs(q.x-X)<(liegt(q.a)?120:95)}).map(function(q){return q.y}).filter(function(y){return y>y0&&y<y1}).sort(function(p,q){return p-q}),K=[y0].concat(Y,[y1]);
   for(var j=0;j<K.length-1;j++){if(K[j+1]-K[j]<.01)continue;(function(von,bis,erstes){dazu(s===3?'links':'rechts',(von+bis)/2,X,function(){for(var k=0;k<3;k++)seil(S.seile[s*3+k],von-y0+(erstes?3:0),bis-y0)},von,bis)})(K[j],K[j+1],!j)}});
  dazu('vorn',yb+2,null,function(){for(var k=0;k<3;k++)seil(S.seile[6+k],0,S.seile[6+k].l);tropfen(2);pfosten(3);pfosten(2)});
  return L}

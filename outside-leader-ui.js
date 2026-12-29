@@ -32,7 +32,7 @@ function drawCover(ctx,o){const b=S.battle,c=BUSH[b?.L?.biome]||BUSH.wald,x=Math
    ctx.beginPath();ctx.ellipse(lx+side*len*.8,ly+1,len,3.2,side*.6+lean,0,Math.PI*2);ctx.fill();}}
  ctx.restore();}
 function hookDraw(){if(M.drawSprite?.__lead)return;M.drawSprite=(ctx,o)=>{if(o.leadCover){drawCover(ctx,o);return;}A.drawSprite(ctx,o);};M.drawSprite.__lead=1;
- const prevU=M.battleUnderlay;M.battleUnderlay=(ctx,b)=>{prevU?.(ctx,b);const a=leaderA(b);if(!a||a.down||a.g.dead)return;ctx.save();ctx.strokeStyle='#f4d37a';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.beginPath();ctx.ellipse(a.x,a.y+5,24,10,0,0,Math.PI*2);ctx.stroke();ctx.restore();};}
+ const prevU=M.battleUnderlay;M.battleUnderlay=(ctx,b)=>{prevU?.(ctx,b);const a=leaderA(b);if(!a||a.down||a.g.dead)return;ctx.save();ctx.strokeStyle='#f4d37a';ctx.lineWidth=2;ctx.setLineDash([6,4]);const q=M.natur?.kern?.von(a);/* FS47: tritt er im Bild zur Seite (Jubel, Kameraden), geht der gelbe Ring mit */ctx.beginPath();ctx.ellipse(a.x+(q&&q.vx||0),a.y+(q&&q.vy||0)+5,24,10,0,0,Math.PI*2);ctx.stroke();ctx.restore();};}
 
 // ---------- Fernglas ----------
 // ---------- Nahaufnahme: Griff von hinten und Ellbogen ----------
