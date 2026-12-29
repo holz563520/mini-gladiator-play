@@ -1,2 +1,74 @@
-// WAS DIE DATEI TUT: Platzhalter (NK2a) für Reisende, Karren und Schiffe in der neuen Nahansicht. Hauptkern, nur mit ?nk=1 geladen, tut noch nichts. Besitzer: NK13.
-GK.teil('nahReise', () => ({}));
+// WAS DIE DATEI TUT: Reisende, Karren, Karawanen, Truppen, eigene Angriffstrupps und Schiffe in der neuen Nahansicht (1/8 bis 4×), dazu die Kamera, die einer Reise folgt (Phase NK, NK13, NAHANSICHT_FAHRPLAN.md). Hauptkern, nur mit ?nk=1 geladen.
+// Wer wo ist, rechnet gk/reisende.js (R.nah): dieselbe Lage auf demselben Lauf wie in 1/16, darum steht eine Reise beim Hineinzoomen an derselben Stelle. Hier wird daraus je Mann, Wagen und Schiff ein Ding für dinge.js; Bäume und Häuser verdecken sie von selbst.
+// Jedes Glied eines Zugs steht für sich auf dem Lauf, der Zug biegt also mit der Straße. Bis 1× behalten alle ihre Originalgröße wie in 1/16 (sonst wäre ein Mann in 1/8 drei Punkte hoch), danach wachsen sie mit; die Abstände strecken sich längs der Straße entsprechend, nie quer.
+// Quer bleibt jeder auf dem Belag: höchstens .6 Felder neben der Mitte, auf dem Trail (1,2 Felder breit, stellenweise zugewachsen) .21. Schiffe fahren in der Fahrrinne von R.nah; in Lücken ohne Wasser und in Orten ist niemand zu sehen.
+// Folgen: bild(t) schiebt die Kamera (k.lage.k) in jedem Bild um den Schritt der Reise weiter, auch während eines Flugs oder beim Zoomen; der Anschluss zieht cam nach. Gilt mit ?nk=1 auf jeder Stufe. Ziehen beendet es (weltkarte.js).
+// Anschluss (weltkarte.js nkReiseStart): start(H) mit H = { an(), nah(), h() Angaben wie für R.malen, folge(), tipp(reise), gemalt(zahl, schiffe), gefolgt(x, y), masse() } · an() übernimmt das Zeichnen und Folgen · bei(px, py) Reise unter dem Finger | null · sicht() für Tests
+// Zeichnet nichts Neues: figur-reise-*, figur-truppe-*, karren-ochse, schiff.js, Banner und Rahmen aus weltkarte.js. Kosten: je Bild nur Rechnen für höchstens MAX Reisen und TEILE Bilder, nichts hängt an der Weltgröße. Zahlen sind Vorschläge (Regel 11). Notausschalter ?nk13=0. Besitzer: NK13.
+GK.teil('nahReise', K => {
+  if (/[?&]nk13=0(?!\d)/.test(globalThis.location?.search || '')) return {};
+  const { ZF, um, kl } = GK, L = K.lage, R = K.reisende?.nah, dw = d => um(d + 300) - 300, MAX = 40, TEILE = 100, KOPF = 1.25, WAGEN = 1.35, REIHE = .5, PAAR = .24, SEITE = .35, SPUR = .25;
+  const M = { ms: [], folge: [], im: 0, teile: 0, ab: -1e9 }; let H = null, topf = [], liste = [], n = 0, bewegt = false, gezeigt = [];
+  const an = () => !!(R && H), marke = f => f ? f.platz + ':' + f.kenn : '';
+
+  // ── Bilder ── bis 1/4 mit hellem Saum wie in 1/16 (einmal je Bild gebaut), näher das Bild selbst; den dunklen Rand malt dinge.js
+  const SAUM = new WeakMap(), saum = b => { let s = SAUM.get(b); if (!s) SAUM.set(b, s = K.reisende.klein([{ b, x: 0, y: 0 }]) || b); return s };
+  const dazu = (z, b, x, y, o) => { if (n >= TEILE) return null; let d = topf[n]; if (!d) d = topf[n] = { id: '', z: null, bild: null, sx: 0, sy: 0, sw: 0, sh: 0, x: 0, y: 0, ax: 0, ay: 0, m: 1, umriss: 1, rand: 1, schatten: 0, leuchtet: 0, zu: 0 }; n++;
+    d.id = z.id; d.z = z; d.bild = b.c; d.sw = b.w; d.sh = b.h; d.x = x; d.y = y; d.ax = b.ax - (o.dx || 0); d.ay = b.ay + (o.hoch || 0); d.m = o.m; d.umriss = o.zu ? 0 : 1; d.rand = o.rand; d.schatten = (o.schatten || 0) * o.m; d.leuchtet = o.leuchtet || 0; d.zu = o.zu ? 1 : 0; liste.push(d); return d };
+
+  // ── Je Bild ──
+  const eck = {}, gang = (z, i, x, y, t, geht) => { const G = window.AT3GANG; if (!G || K.still) return null; eck.x = x * ZF; eck.y = y * ZF; eck.eng = 1; eck.ga = (z.e.m >>> 27 & 15) - 1; if (eck.ga < 0 && z.e.m & 4) eck.ga = 9; return G.lage(eck, 0x60000000 + (z.e.platz + i * 7919 & 0xffffff), t, geht) };
+  const zug = (z, S, t, h) => { const e = z.e, m = e.m, art = m & 3, sold = m & 4, l = z.l, gr = Math.max(1, S.z), q = gr / S.z / ZF, fern = S.lz < -1.5, stand = z.s, vor = z.b >= z.a ? 1 : -1, FB = h.blatt(m), fo = z.id === marke(h.folge), i0 = n;
+    const o = { m: gr / S.z, rand: fern ? 0 : 1 }, lane = z.k >= 0 && !z.schiff && (K.erde.wege.er[z.k] & 15) !== 1 ? SPUR : 0, D = z.dirs ||= [];
+    // Glied i: ab Felder hinter der Spitze (gestreckt), quer Felder neben der Mitte (+ = zum Betrachter hin, sonst auf der rechten Spur)
+    const glied = (i, b, ab, quer, wie = {}) => { const s = stand - vor * ab * q; if (s < (l.s0 || 0) || s > (l.s1 ?? l.len) || !b) return null; const p = R.punkt(l, s); if (ab && z.k !== -2 && R.imRing(p[0], p[1])) return null; const g = Math.hypot(p[2], p[3]) || 1, ux = p[2] / g * vor, uy = p[3] / g * vor, r = D[i] = K.reisende.dirVon(ux - uy, (ux + uy) / 2, D[i] ?? -1); let B = b(r); if (!B) return null; const w0 = B.w; if (fern) B = saum(B);
+      let a = -uy, c = ux; const spur = lane; if (!lane) quer *= .6; if (quer && a + c < 0) { a = -a; c = -c } const x = p[0] + (-uy * spur + a * quer) / ZF, y = p[1] + (ux * spur + c * quer) / ZF; o.hoch = o.dx = 0;
+      if (wie.mann) { const G = gang(z, i, x, y, t, z.faehrt); if (G) { o.hoch = G.bob; o.dx = G.schl } } else if (z.schiff && !K.still) o.hoch = -(Math.floor(t / 420) + z.los & 1); o.schatten = z.schiff ? 0 : Math.min(wie.mann ? 14 : 34, w0 * .8); return dazu(z, B, x * ZF, y * ZF, o) };
+    if (fo) { const c = h.ring(), p = R.punkt(l, stand); dazu(z, { c, w: c.width, h: c.height, ax: c.width / 2, ay: c.height / 2 + 6 - 8 / o.m }, p[0] * ZF - .5, p[1] * ZF - .5, { m: o.m * 2, rand: 0, leuchtet: 1 }).umriss = 0; if (z.imOrt) return true }      // im Ort bleibt nur der Rahmen
+    const mann = i => FB && (r => FB[(e.kenn + i) % FB.length][r]), wagen = r => h.karren(r), gross = S.lz > -1.5; let kopf = null;
+    if (z.schiff) kopf = glied(0, r => h.schiff(r), 0, 0);
+    else if (sold) { const zahl = Math.max(1, Math.min(gross ? 6 : fern && S.lz < -2.5 ? 3 : 4, m >> 8 & 127)), nW = e.hinter ? Math.round((e.hinter - 1.35) / .95) : 0, ab = e.hinter ? (nW > 0 ? Math.min(nW, grenze(S)) * WAGEN + .8 : .9) : 0; for (let i = 0; i < zahl; i++) { const reihe = Math.ceil(i / 2), d = glied(i, mann(i), ab + reihe * REIHE, !i || i === zahl - 1 && i & 1 ? 0 : i & 1 ? -PAAR : PAAR, { mann: 1 }); if (!i) kopf = d } }
+    else if (art === 3) { const zahl = Math.min(grenze(S), m >> 8 & 7 || 2); kopf = glied(0, mann(0), -KOPF, 0, { mann: 1 }); for (let i = 0; i < zahl; i++) { const w = glied(1 + i * 2, wagen, i * WAGEN, 0); kopf ||= w; if (gross || !i) glied(2 + i * 2, mann(i + 1), i * WAGEN + .1, SEITE, { mann: 1 }) } }
+    else if (art === 1) { kopf = glied(0, wagen, 0, 0); glied(1, mann(0), .1, SEITE, { mann: 1 }) }
+    else kopf = glied(0, mann(0), 0, 0, { mann: 1 });
+    // Banner an der Spitze: gehört zum Ding davor, darum gleich hinter der Spitze in der Liste
+    const f = kopf && (z.schiff || sold ? h.banner(m, e) : art === 3 ? h.fahne(m, e) : null); if (f) { const d = dazu(z, { c: f, w: f.width, h: f.height, ax: 0, ay: kopf.ay + f.height - (z.schiff ? 2 : 1) }, kopf.x, kopf.y, { m: o.m, rand: 0, zu: 1 }); if (d) { liste.splice(liste.indexOf(d), 1); liste.splice(liste.indexOf(kopf) + 1, 0, d) } }
+    return n > i0 };
+  const ort2 = (e, z, f) => { e.x = um(z.x) * ZF; e.y = z.y * ZF; e.sx = z.px * f; e.sy = z.py * f };
+  const grenze = S => S.lz < -2.5 ? 2 : S.lz < -1.5 ? 3 : 7;
+  // Quelle für dinge.js
+  const dinge = (S, t) => { const t0 = performance.now(); if (!(t - M.t < 400)) M.ab = t; liste.length = n = 0; bewegt = false; for (const z of gezeigt) z.e.sx = z.e2 ? z.e2.sx = -1e9 : -1e9; gezeigt = []; if (!an() || !H.an() || !K.reisende.bereit()) return liste; const h = H.h(), fo = marke(h.folge), cx = (S.u / 32 + S.v / 16) / 2 / ZF, Z = []; let fein = 0, schiffe = 0;
+    for (const z of R.ZU.values()) { if (z.id !== fo && t - z.t0 > (z.schiff || z.eigen ? 16000 : 4000)) continue; let s = R.stelle(z, t, h.tempo), p = R.punkt(z.l, s); const ort = () => { const x = cx + dw(p[0] - cx), u = (x - p[1]) * 32 * ZF, v = (x + p[1]) * 16 * ZF; z.px = (u - S.u) * S.z + S.ox; z.py = (v - S.v) * S.z + S.oy; return z.px > -260 && z.py > -200 && z.px < S.b + 260 && z.py < S.h + 200 }; if (!ort()) continue;
+      if (!z.l.fein && !z.eigen && z.k >= 0) { if (fein && performance.now() - t0 > 3) continue; R.verfeinern(z); fein++; s = R.stelle(z, t, h.tempo); p = R.punkt(z.l, s) ; ort() }      // höchstens rund 3 ms je Bild für neue Läufe, der Rest einen Augenblick später
+      z.s = s; z.x = p[0]; z.y = p[1]; if (z.l.luecken?.some(q => s > q[0] && s < q[1])) continue; if (z.schiff && !(z.l.s1 > z.l.s0)) continue; z.imOrt = z.k !== -2 && !z.eigen && R.imRing(p[0], p[1], z.schiff ? -24 : 0); if (z.imOrt && z.id !== fo) continue;
+      z.faehrt = h.tempo > 0 && z.b !== z.a && (t - z.t0) * .02 * h.tempo < z.rest; z.rang = z.id === fo ? 0 : z.eigen ? 1 : 2; Z.push(z) }
+    Z.sort((a, b) => a.rang - b.rang || a.los - b.los); if (Z.length > MAX) Z.length = MAX; const f = H.masse();
+    for (const z of Z) { if (!zug(z, S, t, h)) continue; if (z.faehrt) bewegt = true; if (z.schiff) schiffe++; ort2(z.e, z, f); z.e2 = z.schiff || z.eigen ? h.liste.find(e => e !== z.e && e.kenn === z.e.kenn && e.platz === z.e.platz) : null; if (z.e2) ort2(z.e2, z, f);      // Schiffe kommen aus einer eigenen, weiteren Anfrage: Auch der Eintrag der Karte (verkehrListe) erfährt, wo sie stehen
+      gezeigt.push(z) }
+    H.gemalt(gezeigt.length, schiffe); M.im = gezeigt.length; M.teile = n; M.t = t; if (bewegt) K.neu = true; M.ms.push(performance.now() - t0); if (M.ms.length > 2000) M.ms.shift(); return liste };
+
+  // ── Folgen ── g = { id, kx, ky (Kamera nach unserem letzten Schritt), x, y (Reise im letzten Bild), sx, sy (Weg der Reise, seit Flug oder Zoom läuft) }
+  let g = null; const folgen = (t, dt) => { const f = H.folge(), id = marke(f); if (!f) { g = null; return } const h = H.h(), p = K.reisende.ort(f.platz, f.kenn, h.tempo, t), k = L.k; if (!p || K.bedienung.zieht()) { g = null; return } const x = p[0] / ZF, y = p[1] / ZF; if (!g || g.id !== id) g = { id, x, y, kx: k.x, ky: k.y, sx: 0, sy: 0, flug: false };
+    const dx = dw(x - g.x), dy = y - g.y, flug = K.bedienung.unterwegs(), fremd = k.x !== g.kx || k.y !== g.ky; g.x = x; g.y = y;
+    // Ein Flug und ein Zoom setzen die Kamera in jedem Bild neu, ausgehend von der Stelle bei ihrem Beginn: Darauf kommt der ganze Weg, den die Reise seither gemacht hat. Sonst nur der letzte Schritt
+    const zieht = fremd && (flug || g.flug); if (zieht) { g.sx += dx; g.sy += dy; k.x += g.sx; k.y += g.sy } else { g.sx = flug ? dx : 0; g.sy = flug ? dy : 0; k.x += dx; k.y += dy } g.flug = flug;
+    // Restabstand zur Mitte der freien Fläche läuft weich aus
+    const ex = dw(x - um(k.x)), ey = y - k.y, weit = Math.hypot(ex, ey) * k.z; if (!flug && weit > Math.max(K.B, K.H) * 1.5) { K.bedienung.fliege(x, y, k.z); g.kx = NaN; return } const a = K.still || weit < .4 && !flug ? 1 : 1 - Math.exp(-dt / 160); k.x += ex * a; k.y += ey * a; if (zieht) { g.sx += ex * a; g.sy += ey * a }
+    L.halt(); if (k.x !== g.kx || k.y !== g.ky) K.neu = true; g.kx = k.x; g.ky = k.y; H.gefolgt(x * ZF, y * ZF); M.folge.push([t, weit]); if (M.folge.length > 4000) M.folge.shift() };
+
+  // ── Voraus ── In 1/2 und näher zieht das Land beim Folgen schneller vorbei, als der Bildkern Kacheln dieser Stufe malt. Darum bestellt die Verfolgung die Kacheln von 1/4 (Schnelles: 1/8) entlang des Laufs im Voraus, immer nur eine zugleich: Sie sind sechzehnmal seltener,
+  // bild.js zeigt sie, solange die feine Stufe fehlt. Ohne sie läge dort nur der grobe Globus. DA: bestellt oder da, Kennung → Zeit
+  const DA = new Map(), NK = K.o.nahkern; let offen = null, offenT = 0; const voraus = t => { if (!NK || offen && t - offenT < 1500 || !(Math.log2(L.k.z / 32768) > -1.6)) return; const f = H.folge(), z = f && R.ZU.get(marke(f)), h = z && H.h(); if (!z || !(h.tempo > 0) || !z.faehrt || !K.nah?.an?.()) return; const v0 = Math.abs(z.b - z.a) / (z.h || 1) * 20 * h.tempo * 40 * ZF, st = v0 < 3800 ? 10 : 9, T = 256 << 12 - st, S = L.k.z / 32768, WU = 614400 * 32 / T, WV = WU / 2;
+    for (let i = 0; i < 12; i++) { const p = R.punkt(z.l, R.stelle(z, t + i * 260, h.tempo)), u = (p[0] - p[1]) * 32 * ZF, v = (p[0] + p[1]) * 16 * ZF; for (let b = Math.floor((v - L.mitte.y / S) / T); b <= Math.floor((v + (K.H - L.mitte.y) / S) / T); b++) for (let a = Math.floor((u - L.mitte.x / S) / T); a <= Math.floor((u + (K.B - L.mitte.x) / S) / T); a++) { const n = Math.floor(((a + .5) * T / 32 + (b + .5) * T / 16) / 2 / 614400), ku = a - n * WU, kv = b - n * WV, id = st + '/' + ku + '/' + kv; if (t - (DA.get(id) ?? -1e9) < 6000) continue; DA.set(id, t); if (DA.size > 200) DA.delete(DA.keys().next().value); offen = id; offenT = t; M.voraus = (M.voraus || 0) + 1; post0({ art: 'nahkachel', id, gen: NK.gen(), st, ku, kv }); return } } };
+  // Drossel, nur beim Folgen: bild.js lädt in Bewegung eine Kachel je Bild hoch, bestellt aber ohne Rücksicht auf die Fertigen, die noch warten. Bei schneller Fahrt wüchse diese Schlange ohne Ende, und zu sehen wären nur noch Kacheln von vorhin.
+  // Darum bleiben Bestellungen hier liegen, solange mehr als zwei fertige warten; bild.js zählt sie als unterwegs und bestellt so lange nichts Neues. Ohne Folgen geht alles sofort durch
+  const HALT = [], post0 = NK?.post; let rueck = 0; if (NK) NK.post = (m, mit) => { if (g && m.art === 'nahkachel' && rueck > 2) HALT.push([m, mit]); else post0(m, mit) }; const fluss = () => { if (K.nah?.ruhig?.()) rueck = 0; else if (K.nah?.an?.()) rueck = Math.max(0, rueck - 1); let n = g ? 3 - rueck : 9; while (HALT.length && n-- > 0) post0(...HALT.shift()) };
+  NK?.hoere(d => { if (d.art === 'nahkachel' && d.bild) rueck++; if (d.art !== 'nahkachel' || d.id !== offen) return; offen = null; if (!d.bild) DA.set(d.id, performance.now() - 5850) });
+
+  if (R && K.dinge?.quelle) K.dinge.quelle('reise', { rang: 60, hoechst: TEILE, liste: dinge, tipp: d => H.tipp(wer(d.z)) });
+  const wer = z => ({ platz: z.e.platz, kenn: z.e.kenn, m: z.e.m, x: Math.floor(um(z.x) * ZF), y: Math.floor(z.y * ZF) });
+  let ersatz = false;      // Liegt noch keine einzige Kachel der Nähe, malt dinge.js nicht: Dann zeigt reisende.js dieselben Reisen wie in 1/16, auch solange die Nähe einblendet (ab)
+  return { start: h => { H = h; K.neu = true }, an: () => an() && !!K.dinge?.an?.(), mess: M,
+    bild(t, dt) { fluss(); if (!H || !this.an() || !H.an() || !K.reisende.bereit()) { g = null; return } if (H.nah()) { if (R.takt(H.h(), t)) K.neu = true; folgen(t, dt); if (g) voraus(t); const leer = t - (M.t ?? -1e9) > 150 || t - M.ab < 280; if (leer) { K.reisende.malen(H.h()); K.neu = true } else if (ersatz) K.reisende.leer(1); ersatz = leer; if (leer) M.ersatz = (M.ersatz || 0) + 1 } else { ersatz = false; folgen(t, dt) } },
+    bei(px, py) { const d = K.dinge.bei(px, py, 24); return d && d.quelle === 'reise' ? wer(d.z) : null },
+    sicht: () => gezeigt.map(z => ({ id: z.id, x: z.x, y: z.y, k: z.k, s: z.s, schiff: !!z.schiff, eigen: !!z.eigen, meile: !!z.meile, fein: !!z.l.fein, m: z.e.m, px: z.px, py: z.py })), dinge: () => liste, welt() { g = null; liste.length = n = 0; gezeigt = [] } } });
