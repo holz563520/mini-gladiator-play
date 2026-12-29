@@ -57,9 +57,10 @@ void figur(ivec2 i){if(!voll(i)){bool r=false;for(int d=0;d<4;d++)if(voll(i+D[d]
  if(gl==0&&k>1)for(int d=0;d<4;d++)for(int e=d+1;e<4;e++)if(N[d].x==q.x&&N[e].x==q.x&&(N[d].y&15)==(N[e].y&15))b=N[d].y&15;if(b>=0)t=b;
  bool kante=false,aussen=false;for(int d=0;d<4;d++){ivec2 j=i+D[d];if(!voll(j))continue;float dz=z(j)-zi;int h=N[d].w&127,fj=int(texelFetch(B,j,0).z*255.+.5);
   if(fj!=fi){if(dz>1.3&&h!=11)aussen=true;continue;}if(g==1&&t<3&&(h==2||h==3)&&abs(dz)<=1.3)t=3;
+  if(h==120&&g!=120&&dz>2.2)aussen=true;/* Haar hängt davor: feine Linie wie am Umriss */
   if(N[d].z!=q.z&&dz>(h==g?3.2:1.3)&&N[d].w<128)kante=true;}
  if(aussen){o=vec4(U,1);return;}vec3 c=fl.w>0?farbe(fl.x+((fl.y>>4)<<8),fl.y&15):farbe(m,t);
- if(kante)c=floor(c*255.*(c.r>c.b*1.2?vec3(.64,.6,.56):vec3(.56))+.5)/255.;o=vec4(c,1);}`,FS3M='\nvoid main(){figur(ivec2(gl_FragCoord.xy));}';
+ if(kante&&distance(c,U)>.01)c=floor(c*255.*(c.r>c.b*1.2?vec3(.64,.6,.56):vec3(.56))+.5)/255.;o=vec4(c,1);}`,FS3M='\nvoid main(){figur(ivec2(gl_FragCoord.xy));}';
 window.F3CHIP=(cv=document.createElement('canvas'))=>{const g=cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true});if(!g)throw Error('kein WebGL2');
  const prog=(v,f)=>{const p=g.createProgram();for(const[a,s]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const h=g.createShader(a);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));g.attachShader(p,h)}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));const u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const k=g.getActiveUniform(p,i).name.replace('[0]','');u[k]=g.getUniformLocation(p,k)}return{p,u}};
  const P1=prog(VS1,FS1),P2=prog(VS2,FS2),P3=prog(VS3,FS3+FS3M),tex=(b,h,d)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,b,h,0,g.RGBA,g.UNSIGNED_BYTE,d||null);for(const k of[g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.NEAREST);for(const k of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE);return t};
