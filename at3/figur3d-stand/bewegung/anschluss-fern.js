@@ -7,6 +7,7 @@
 //   Geworfenes startet in der Hand, wie sie gerade steht. Tempo kommt noch aus schaden-werte.js, die Richtung aus zielt: Der grobe Arm wirft zu langsam. t.vonHand=true an KA.tat nimmt Tempo und Richtung aus der wirklichen Hand.
 //   KA.fern = {spann 0..1 Zug der Sehne, liegt Geschoss auf der Sehne, gespannt (Armbrust), koecher}, zum Malen: P.waffe.spann, P.geschoss. Geschoss mit g.stumpf: ohne Eisenspitze malen, sie steckt im Mann (Vorlage: pfeil in bf2-3e-bogen.js).
 //   D.geschosse = [{art 'arrow'|'bolt'|'javelin'|'throwaxe'|'net', x Schwerpunkt, q Lage (y = Flugrichtung), hinten = so weit liegt das Ende hinter dem Schwerpunkt, offen (Netz), wer, lage 'fliegt'|'prallt'|'steckt'|'boden'|'faengt'}]
+//   KD6l: g.pfeil {spitze, gramm} = so sieht er aus, beim Malen P.pfeil={...g.pfeil,stumpf:g.lage==='steckt'&&g.stumpf}, auf der Sehne P.pfeil=KA.pfeil.
 //   KD6j: KA.pfeil = {pfund, gramm, spitze:'duenn'|'normal'|'breit', kraft} (im Mann als pfeil:{…} angeben, jederzeit änderbar). Tempo, Gewicht, Streuung, Zieh- und Spannzeit kommen dann aus ../pfeil.js, die Stelle heißt z. B. 'pfeil-duenn'. Fehlt eine Angabe, gilt die übliche (50 Pfund, 62 g, 175 Pfund, 80 g, normal, Kraft des Mannes). Ohne KA.pfeil bleibt jeder Schuss wie vor KD6j.
 //   KA.netz = {bis} solange er im Netz hängt: kein Schlag, kein Block, kein Ausweichen, kleine Schritte.
 //   Ereignisse: 'los' {wer, art, tempo, hand = so schnell war die Hand wirklich (m/s)} · 'treffer' wie sonst, dazu geschoss, steckt, imBlech (steckt nur in der Rüstung, darunter keine tiefe Wunde) · 'prallt' {an} · 'boden' · 'faengt' · 'frei'
@@ -96,6 +97,7 @@ function Geschosse(D,H){const L=D.geschosse=[],{WE,melde,schlage,tempo,strecken,
   let r=SEHNE(k)?qd(kq,[0,1,0]):wurfbahn(x,KA.gegner?zielPunkt(KA,t,x):add(x,[Math.sin(q.M.blick),0,Math.cos(q.M.blick)],200),v,g0,ZAHL.luft[ART[k]]),vv=mal(r,v);if(t.vonHand&&len(hv)>40)vv=hv.slice();
   const pf=schussVon(KA,k);if(t.zugZeit){t.tempo*=t.zugZeit;t.zugZeit=0}
   const g={nr:nr++,art:ART[k],waffe:k,stelle:pf?pf.stelle:STELLE[k]||'wurf',schlag:t.schlag,wer:q,x,q:kq,v:vv,o:[0,0,0],...m,lage:'fliegt',alter:0,offen:0,K:null,weite:0};
+  if(pf)g.pfeil={spitze:KA.pfeil.spitze,gramm:KA.pfeil.gramm};/* KD6l: fürs Bild */
   if(SEHNE(k)){F.koecher--;F.liegt=false;F.gespannt=k==='bow';F.spann=0;g.q=richte(kq,qd(kq,[0,1,0]),r)}
   else{K.waffe.greift=false;g.K=K;KA.fliegt=g;
    if(k==='throwaxe'){/* Er wirft so, dass die Schneide vorn ankommt: ganze Drehungen, je nach Entfernung ein wenig schneller oder langsamer */const z=KA.gegner?len(sub(KA.ziel(t.ziel),x))/v:.4,s=norm(kr([0,1,0],r)),steht=Math.atan2(dot(qd(kq,[1,0,0]),r),-qd(kq,[1,0,0])[1]),fehlt=Math.PI/2-steht/* Winkel, bis die Schneide in Flugrichtung zeigt */,n=Math.max(0,Math.round((ZAHL.axt*2*Math.PI*z-fehlt)/(2*Math.PI))),fe=(KA.wurf()+KA.wurf()-1)*zw(ZAHL.axtFehl[0],ZAHL.axtFehl[1],KA.u)*RAD;
