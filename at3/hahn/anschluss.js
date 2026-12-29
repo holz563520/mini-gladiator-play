@@ -39,8 +39,8 @@ function json(url){return geholt[url]||(geholt[url]=fetch(url+'?v='+V).then(func
 function still(e){if(G.console)console.warn('HU3',e&&e.message||e)}
 AN.bereit=function(fenster,haehne){
  if(!AN.an)return Promise.resolve(false);var W=fenster||G,Z=/[?&]hu1=0(?![0-9])/.test(Q);
- return hole(HIER+'rassen.js').catch(still).then(function(){return Z?0:hole(HIER+'zeichner.js').catch(still)}).then(function(){
-  var B=G.AT3HAHNBILD,A=G.AT3HAHN;if(Z||!B)return false;if(W.CF)B.haken(W.CF);
+ return hole(HIER+'rassen.js').catch(still).then(function(){return Z?0:hole(HIER+'zeichner.js').catch(still)}).then(function(){return !Z&&/[?&]pk9f=1(?![0-9])/.test(Q)?hole(HIER+'raster.js').catch(still):0/* PK9f: Fassung A, noch ausgeschaltet */}).then(function(){
+  var B=G.AT3HAHNBILD,A=G.AT3HAHN;if(Z||!B)return false;if(W.CF)B.haken(W.CF);if(W.CF&&G.AT3HAHNRASTER)G.AT3HAHNRASTER.haken(W.CF);
   var nach=A&&A.nach||{},L={};(haehne||[]).forEach(function(R){var r=R&&R.rasse&&nach[R.rasse];if(r)L[r.grp]=1});
   if(!haehne&&A)A.RASSEN.forEach(function(r){L[r.grp]=1});var grp=Object.keys(L);
   return Promise.all(grp.map(function(g){return Promise.resolve().then(function(){return B.laden(HIER,g)}).catch(still)})).then(function(){return true})})};

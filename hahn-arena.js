@@ -317,17 +317,18 @@ function drawRooster(ctx,a){
  const sw=R.height/MODEL_UNITS/CM_PER_UNIT*(portrait?2.6*Math.max(1,58/R.height)**.5:1);   // Welteinheiten je Modelleinheit
  const ps=cl(sw*zoom/2,.5,4);                                   // Sprite-Pixel je Modelleinheit (doppelt so grob wie der Bildschirm → Pixelstil)
  const w=Math.ceil(80*ps),h=Math.ceil(70*ps),ox=Math.round(w/2),oy=Math.round(h*.86);
- const sp=spriteFor(a,w,h);sp.grid.clear();
+ const FELD=!portrait&&CF.hahnFeld;/* PK9f (at3/hahn/raster.js, nur mit ?pk9f=1): fertige Bilder im Raster der Männer */
+ const sp=FELD?null:spriteFor(a,w,h);if(sp)sp.grid.clear();
  const dead=a.g.dead||a.state==='dead',down=a.down||a.state==='fallen'&&a.fallTimer>0;
  const pose=Object.assign({},a.hpose||{});pose.glow=R.quality.tier>=7&&!dead;pose.blink=pose.blink||dead||((performance.now()/1000+(a.seed||0))%3)<.1;if(dead){pose.dead=true;pose.wing=.25;pose.crouch=.6;}
  if(!pose.stepN&&!dead)pose.bob=Math.sin(performance.now()/160+(a.seed||0))*.3;
  const face=Math.cos(a.a||0)>=0?1:-1,rk=a.react&&a.react.heavy?Math.sin(Math.min(1,a.react.t/.75)*Math.PI):0,roll=dead?1.45*face:down?.5*face:-.9*rk*face;
- sp.painter.setT(ox,oy+(dead?Math.round(6*ps):0),ps,face,roll,0,-14);
+ if(sp){sp.painter.setT(ox,oy+(dead?Math.round(6*ps):0),ps,face,roll,0,-14);
  CF.drawRoosterSide(sp.painter,R,pose,performance.now());
- sp.img.data.set(sp.view);sp.c.putImageData(sp.img,0,0);
+ sp.img.data.set(sp.view);sp.c.putImageData(sp.img,0,0);}
  ctx.save();
  if(!portrait){ctx.translate(Math.round(a.x),Math.round(a.y));ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,1,R.height/CM_PER_UNIT*.36*cl(1-(a.z||0)/60,.4,1),R.height/CM_PER_UNIT*.09,0,0,7);ctx.fill();ctx.translate(0,-(a.z||0));}
- const k=sw/ps;ctx.imageSmoothingEnabled=false;ctx.scale(k,k);ctx.drawImage(sp.cv,-ox,-oy);
+ if(FELD)FELD(ctx,R,pose,face,roll,dead,performance.now());else{const k=sw/ps;ctx.imageSmoothingEnabled=false;ctx.scale(k,k);ctx.drawImage(sp.cv,-ox,-oy);}
  ctx.restore();
  if(!portrait&&FLYING.length)drawFlyingFeathers(ctx);
 }
