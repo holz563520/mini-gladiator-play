@@ -47,15 +47,16 @@ const FS3=`#version 300 es
 precision highp float;precision highp int;uniform sampler2D A,B,C,F;uniform ivec2 gr;uniform float weite;out vec4 o;
 const ivec2 D[4]=ivec2[4](ivec2(-1,0),ivec2(1,0),ivec2(0,-1),ivec2(0,1));const vec3 U=vec3(51,55,43)/255.;
 ivec4 a(ivec2 i){return ivec4(texelFetch(A,i,0)*255.+.5);}bool da(ivec2 i){return i.x>=0&&i.y>=0&&i.x<gr.x&&i.y<gr.y&&texelFetch(B,i,0).a>.5;}
-bool voll(ivec2 i){if(!da(i))return false;int g=a(i).w&127;if(g==8||g==9)return true;int n=0;for(int d=0;d<4;d++)if(da(i+D[d]))n++;return n>1;}
+bool voll(ivec2 i){if(!da(i))return false;int g=a(i).w&127;if(g==8||g==9||g==11)return true;int n=0;for(int d=0;d<4;d++)if(da(i+D[d]))n++;return n>1;}
+bool faden(ivec2 i){return(a(i).w&127)==11;}/* KD6h-2: Bogensehne, ein Punkt dünn, bekommt keinen Umriss */
 float z(ivec2 i){vec4 b=floor(texelFetch(B,i,0)*255.+.5);return(b.x*256.+b.y)/65535.*(2.*weite)-weite;}
 vec3 farbe(int m,int t){return texelFetch(F,ivec2(t,m),0).rgb;}
-void figur(ivec2 i){if(!voll(i)){bool r=false;for(int d=0;d<4;d++)if(voll(i+D[d]))r=true;o=r?vec4(U,1):vec4(0);return;}
+void figur(ivec2 i){if(!voll(i)){bool r=false;for(int d=0;d<4;d++)if(voll(i+D[d])&&!faden(i+D[d]))r=true;o=r?vec4(U,1):vec4(0);return;}
  ivec4 q=a(i),fl=ivec4(texelFetch(C,i,0)*255.+.5);int m=q.x+((q.y>>4)<<8),t=q.y&15,g=q.w&127;float zi=z(i);int fi=int(texelFetch(B,i,0).z*255.+.5);
  int gl=0,k=0,b=-1;ivec4 N[4];for(int d=0;d<4;d++){N[d]=da(i+D[d])?a(i+D[d]):ivec4(-1);if(N[d].x==q.x&&(N[d].y>>4)==(q.y>>4)){k++;if((N[d].y&15)==t)gl++;}}
  if(gl==0&&k>1)for(int d=0;d<4;d++)for(int e=d+1;e<4;e++)if(N[d].x==q.x&&N[e].x==q.x&&(N[d].y&15)==(N[e].y&15))b=N[d].y&15;if(b>=0)t=b;
  bool kante=false,aussen=false;for(int d=0;d<4;d++){ivec2 j=i+D[d];if(!voll(j))continue;float dz=z(j)-zi;int h=N[d].w&127,fj=int(texelFetch(B,j,0).z*255.+.5);
-  if(fj!=fi){if(dz>1.3)aussen=true;continue;}if(g==1&&t<3&&(h==2||h==3)&&abs(dz)<=1.3)t=3;
+  if(fj!=fi){if(dz>1.3&&h!=11)aussen=true;continue;}if(g==1&&t<3&&(h==2||h==3)&&abs(dz)<=1.3)t=3;
   if(N[d].z!=q.z&&dz>(h==g?3.2:1.3)&&N[d].w<128)kante=true;}
  if(aussen){o=vec4(U,1);return;}vec3 c=fl.w>0?farbe(fl.x+((fl.y>>4)<<8),fl.y&15):farbe(m,t);
  if(kante)c=floor(c*255.*(c.r>c.b*1.2?vec3(.64,.6,.56):vec3(.56))+.5)/255.;o=vec4(c,1);}`,FS3M='\nvoid main(){figur(ivec2(gl_FragCoord.xy));}';
