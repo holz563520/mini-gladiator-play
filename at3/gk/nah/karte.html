@@ -12,9 +12,9 @@ button{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-he
 #st{bottom:calc(16px + env(safe-area-inset-bottom))}#st button{padding:0 3px}#ze{bottom:calc(76px + env(safe-area-inset-bottom))}#tx{left:10px;transform:none;top:calc(10px + env(safe-area-inset-top));padding:6px 10px;white-space:pre}body.film .t{display:none}
 </style></head><body><div id="welt"><canvas></canvas></div><div id="hand" tabindex="0" role="application" aria-label="Karte: ziehen oder Pfeiltasten verschieben, Mausrad, zwei Finger oder + und − zoomen"></div><div id="tx" class="t" role="status">Lädt</div>
 <div id="ze" class="t" role="group" aria-label="Tageszeit, Fahrt und Ort"></div><div id="st" class="t" role="group" aria-label="Stufe"></div>
-<script src="../gk.js?v=c8de3064"></script><script src="../../at3-64.js?v=c8de3064"></script><script>
+<script src="../gk.js?v=665f4fd5"></script><script src="../../at3-64.js?v=665f4fd5"></script><script>
 (async () => { 'use strict';
-const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), B = 'c8de3064', VN = B === '__' + 'BUILD__' ? '' : B, zahl = (n, s) => { const v = q.get(n); return v == null || v === '' || !isFinite(+v) ? s : +v }, { kl, weich } = GK, F = 1024;
+const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), B = '665f4fd5', VN = B === '__' + 'BUILD__' ? '' : B, zahl = (n, s) => { const v = q.get(n); return v == null || v === '' || !isFinite(+v) ? s : +v }, { kl, weich } = GK, F = 1024;
 // Prüfstellen auf der festen Startkarte
 const ORTE = [['Zwinger', 182776, 128515], ['Waldsee', 178660, 125476], ['Wüstensee', 189914, 121882], ['Gebirge', 181728, 129568], ['Strand', 195424, 141216], ['Sumpf', 182752, 126752], ['Savanne', 182752, 131104], ['Regenwald', 186592, 124704], ['Tundra', 179424, 130208], ['Naht', 0, 50688], ['Nordpol', 182774, 500], ['Südpol', 182774, 306700]], S = [['Globus', null], ['1/16', -4], ['1/8', -3], ['1/4', -2], ['1/2', -1], ['1×', 0], ['2×', 1], ['4×', 2]], ZEITEN = [['Tag', 12], ['Abend', 19.1], ['Nacht', 22]], text = t => { if ($('tx').textContent !== t) $('tx').textContent = t };
 GK.nk = true; const [SK] = await Promise.all([fetch('../../daten/startkarte.json?v=' + B).then(r => r.json()), GK.laden('../', VN)]);
