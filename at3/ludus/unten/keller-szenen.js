@@ -8,6 +8,7 @@
 // · Drillmeister: eine echte 1.0-Figur aus festen Werten (Kampfkern-Auftrag ludusbild). Er geht über das Wegnetz von Halle zu Halle, am liebsten dorthin, wo man hinsieht, und kommentiert.
 // · Panne des Tages: AT3BERICHT.panne sucht Gladiator und Szene aus dem Trainingsplan des Tages. Dieselbe Rechnung läuft hier; ist er gerade dort, kommt diese Szene zuerst. Der Bericht erzählt sie am nächsten Morgen.
 // · Kosten: je Darsteller ein drawImage, Dinge in kleinen Kästen, nichts bleibt stehen. Ganz herausgezoomt (unter GROB) beginnt keine Szene.
+// · KM7: Szenen der Kellerband (keller-band-szenen.js, am Ende geladen) laufen auf derselben Bühne: bau = Bausteine für ihre Drehbücher. Spielt die Band oder redet sie im Bild, zählt sie als eine der zwei Szenen (bandZaehlt).
 // Texte sprache/unten-keller-szenen-en.json. Notausschalter ?ug6=0 (auch ?ug=0).
 (function(root){
 'use strict';
@@ -126,7 +127,7 @@ function andere(L,x,y){var r=KE.rect(L.def.b==='alle'?L.b:L.def.b),best=null,bd=
 var LAUF=[],LETZT={},naechste=ERSTE,GEWARTET=false,WUNSCH=null,SZ=[],M={gespielt:{},zahl:0,max:0,fehler:''};
 function szene(d){SZ.push(d);KE.szene({id:d.id,bereich:d.b,braucht:d.n||1,dauer:d.dauer||6,spiele:d.spiele,spruch:function(){return TX&&TX.szenen[d.id]||[]}})}
 function starte(d,wer){var L={def:d,id:d.id,b:wer.b||d.b,akt:[],dinge:[],neben:[],t:0,wer:wer.l||wer,z:null};
- L.wahl=wer;L.niest=wer.m||null;L.z=nimmSpruch(TX.szenen[d.id])||[];
+ L.wahl=wer;L.niest=wer.m||null;L.z=nimmSpruch(d.texte?d.texte():TX.szenen[d.id])||[];
  L.wer.forEach(function(c){if(!c.nimm)return;c.nimm();var s=figur('m',c.name,c.id);s.c=c;s.x=c.x;s.y=c.y;s.hoch=c.hoch||0;s.row=c.seite||0;if(c.sitzt){s.col=9;s.sitzend=true}s.heim=[c.x,c.y];s.f.tippen=function(){U.hinweis(c.name+' '+T('tipp')[c.id%T('tipp').length])};L.akt.push(s);zeig(s)});
  L.sag=function(i,w,sek){var t=L.z[i];if(!t||!w)return 0;var ko=w.f?kopf(w):[w.x,w.y-(w.hoch||0)-MASS+2];return blase(ko[0],ko[1]-8,t,sek,w.f?wo(w):w.fig?woFig(w.fig):null)};
  L.ding=function(r,fy,male,ebene){var l=K.leben({id:'ug6-ding-'+(fn++),rect:r,fps:30,ebene:ebene||'sortiert',fy:fy,male:male});L.dinge.push(l.id);return l};
@@ -138,9 +139,11 @@ function abbruch(){while(LAUF.length)ende(LAUF[0])}
 function haelt(){if(!K)return false;GEWARTET=LAUF.length>0;return GEWARTET}
 function versuche(d){if(LAUF.some(function(L){return L.b===d.b||L.def===d})||uhr<HALL.bis&&inHalle(d.b,HALL.x,HALL.y))return null;var w;try{w=d.besetze(d.b==='alle'?null:cand(d.b))}catch(e){M.fehler=d.id+': '+(e&&e.message||e);return null}if(!w)return null;var l=w.l||w;if(WUNSCH!=null&&(!l[0]||l[0].id!==WUNSCH))return null;return w}
 function zu(b){var r=KE.rect(b),a=K.welt(0,0),c=K.kamera(),e=K.welt(c.cw,c.ch),w=Math.min(r.x+r.w,e.x)-Math.max(r.x,a.x),h=Math.min(r.y+r.h,e.y)-Math.max(r.y,a.y);return w>110&&h>70}
+// KM7: Die Band im Bild ist selbst schon eine Szene, solange sie spielt oder untereinander redet
+function bandZaehlt(){var b=root.L4KELLERBAND;return b&&zu(b.ort())&&(b.lied()||b.stand().akt)?1:0}
 function regie(){if(GEWARTET||LAUF.length>=MAX||K.kamera().z<GROB)return;var P=panneHeute();
  if(P&&!P.da&&uhr>2){var d=SZ.filter(function(q){return q.id===P.szene})[0];if(d&&zu(d.b)){WUNSCH=P.pid;var w=versuche(d);WUNSCH=null;if(w){P.da=true;starte(d,w);naechste=uhr+von(6,11);return}}}
- if(uhr<naechste)return;var l=SZ.filter(function(d){return(LETZT[d.id]==null||uhr-LETZT[d.id]>PAUSE)&&(d.b==='alle'||zu(d.b))});if(!l.length){naechste=uhr+2;return}
+ if(uhr<naechste)return;if(LAUF.length+bandZaehlt()>=MAX){naechste=uhr+1;return}var l=SZ.filter(function(d){return(LETZT[d.id]==null||uhr-LETZT[d.id]>PAUSE)&&(d.b==='alle'||zu(d.b))});if(!l.length){naechste=uhr+2;return}
  l=mischen(l).sort(function(a,b){return(LETZT[a.id]||-1e4)-(LETZT[b.id]||-1e4)});
  for(var i=0;i<l.length;i++){w=versuche(l[i]);if(w){starte(l[i],w);naechste=uhr+von(8,15);return}}naechste=uhr+.2}
 
@@ -278,7 +281,7 @@ function T(k){return TX&&TX[k]!=null?TX[k]:k}
 function sitzHoehe(s){var b=s.f.b;return Math.max(0,18-(b&&b.sitz||10))}
 function takt(dt,t){if(!K)return;DT=dt;uhr+=dt;blasenTakt();var i,j,L;
  for(i=LAUF.length-1;i>=0;i--){L=LAUF[i];L.t+=dt;var fertig=false;try{for(j=L.neben.length-1;j>=0;j--)if(L.neben[j]())L.neben.splice(j,1);fertig=L.lauf.next().done}catch(e){fertig=true;M.fehler=L.id+': '+(e&&e.stack||e);if(root.console)console.warn('UG6:',e)}
-  if(L.t>26){fertig=true;M.fehler=L.id+': zu lang'}
+  if(L.t>(L.def.lang||26)){fertig=true;M.fehler=L.id+': zu lang'}
   if(fertig){ende(L);continue}
   for(j=0;j<L.akt.length;j++){var s=L.akt[j];if(s.frei)continue;if(s.lade)LU()&&LU().uebung&&LU().uebung(s.id,s.lade,s.row);if(s.sitzend){s.col=9;s.hoch=s.c.hoch?s.hoch:sitzHoehe(s)}zeig(s)}}
  drillTakt();if(TX)regie()}
@@ -289,9 +292,13 @@ function an(k){K=k;uhr=0;LAUF=[];naechste=ERSTE;GEWARTET=false;D0={s:null};HALL.
 function aus(){K=null;LAUF=[];BL=[];D0={s:null}}
 if(root.addEventListener){root.addEventListener('ludus4u:auf',function(e){if(e.detail&&e.detail.id==='keller')an(U.instanz());else aus()});root.addEventListener('ludus4u:zu',aus)}
 
-root.L4KSZENEN={szenen:SZ,haelt:haelt,abbruch:abbruch,mess:M,PAUSE:PAUSE,laeuft:function(){return LAUF.map(function(L){return{id:L.id,b:L.b,t:L.t,akt:L.akt.map(function(s){return s.id})}})},
+root.L4KSZENEN={bau:{warte:warte,alle:alle,geh:geh,sitz:sitz,hopp:hopp,kipp:kipp,auf:auf,wurf:wurf,schau:schau,blitz:blitz,klinge:klinge,pfeil:pfeil,note:note,wirf:wirf,figur:figur,wo:wo,cand:cand,starte:starte,dt:function(){return DT},laeuft:function(L){return LAUF.indexOf(L)>=0},      // KM7
+  frei:function(b){return !!K&&!GEWARTET&&LAUF.length<MAX&&K.kamera().z>=GROB&&!LAUF.some(function(L){return L.b===b})},drillmeister:function(){return D0.s&&DB&&!D0.spielt&&D0.z==='steht'?D0:null}},
+ szenen:SZ,haelt:haelt,abbruch:abbruch,mess:M,PAUSE:PAUSE,laeuft:function(){return LAUF.map(function(L){return{id:L.id,b:L.b,t:L.t,akt:L.akt.map(function(s){return s.id})}})},
  drill:function(){return D0},drillG:drillG,nimmSpruch:nimmSpruch,gesagt:gesagt,merke:merke,gedaechtnis:function(){return SAGT},panne:panneHeute,blasen:function(){return BL},darsteller:function(){return LAUF.reduce(function(a,L){return a.concat(L.akt)},[])},
  // Werkzeuge: eine Szene sofort spielen (null, wenn gerade niemand passt), Regie anhalten
- spiele:function(id){var d=SZ.filter(function(q){return q.id===id})[0];if(!d||!K||!TX)return null;var w=versuche(d);return w?starte(d,w):null},ruhe:function(v){naechste=v===false?uhr:1e9;if(v!==false)PT={tag:tagJetzt(),seed:LU()&&LU().quelle&&LU().quelle()?LU().quelle().seed:null,p:null}},drillNach:function(b){var p=posten(b),s=D0.s;if(!s)return false;s.x=p[0];s.y=p[1];D0.hier=b;D0.z='steht';D0.t=1e9;D0.rede=0;return true},
+ spiele:function(id){var d=SZ.filter(function(q){return q.id===id})[0];if(!d||!K||!TX)return null;var w=versuche(d);return w?starte(d,w):null},ruhe:function(v){if(root.L4KBANDSZENEN)root.L4KBANDSZENEN.ruhe(v);naechste=v===false?uhr:1e9;if(v!==false)PT={tag:tagJetzt(),seed:LU()&&LU().quelle&&LU().quelle()?LU().quelle().seed:null,p:null}},drillNach:function(b){var p=posten(b),s=D0.s;if(!s)return false;s.x=p[0];s.y=p[1];D0.hier=b;D0.z='steht';D0.t=1e9;D0.rede=0;return true},
  bereit:(root.fetch?root.fetch(BASIS+'../../sprache/unten-keller-szenen-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j}):Promise.reject(new Error('fetch'))).catch(function(e){if(root.console)console.warn('UG6 texts:',e)})};
+// KM7: die Szenen der Kellerband gehören dazu, vor dem ersten Besuch geladen
+if(D&&D.createElement&&D.head&&!/[?&](km|km4|km5|km7)=0(?![0-9])/.test(root.location&&root.location.search||'')){var km7=D.createElement('script');km7.src=BASIS+'keller-band-szenen.js'+(V?'?v='+V:'');D.head.appendChild(km7)}
 })(typeof self!=='undefined'?self:this);

@@ -1,0 +1,135 @@
+{
+ "_info": "Szenen der Band (KM7, KELLERMUSIK_FAHRPLAN.md, ludus/unten/keller-band-szenen.js): je Szene Gespräche, die Sätze mit | getrennt. Wer welchen Satz sagt, steht im Drehbuch der Szene (dort „rollen“). Jedes Gespräch kommt höchstens einmal am Tag. voll = Antwort beim Antippen eines Besuchers.",
+ "szenen": {
+  "petition": [
+   "Sign here. It is against the band.|Oh good. I can’t stand them.|He signed. So did the goat.",
+   "We have eleven names already.|That’s a three and another three!|Ten of them are one poet.",
+   "All we ask for is one quiet day.|Me too! I’ll drum for it.|Granted. It was yesterday.",
+   "Just your name, Corporal.|It’s long. Do you have more board?|Put me down as well. I have ears."
+  ],
+  "wachs": [
+   "Two for the ears. One for the soul.|What?|It works.",
+   "Slightly used. He didn’t need them any more.|Pardon?|Exactly.",
+   "Push until you stop thinking.|Is it meant to be warm?|It was in somebody a minute ago.",
+   "No refunds. No returns. No hearing.|Did somebody say soup?|Another satisfied customer."
+  ],
+  "drill": [
+   "You call that a march? That’s a landslide!|A landslide has rhythm.|He’s tapping his foot!",
+   "My men can’t hear me shouting!|Then the first half worked.|Your boot likes us, sir!",
+   "Who gave you permission to be this loud?|Nobody could be heard refusing.|Look! The foot’s doing it again!",
+   "I want discipline, not drums!|We have both. They hate each other.|One, two, three! He’s good!"
+  ],
+  "medicus": [
+   "Doctor, Gerald has a cough.|This goat is dead.|Not in front of him!",
+   "He won’t eat his hay.|He has no stomach.|He’s always been delicate.",
+   "Is it serious, Doctor?|He is mostly holes.|That’s where the music gets out.",
+   "Say aah, Gerald.|Time of death: some years ago.|So he’s stable!"
+  ],
+  "schleifen": [
+   "Can you put an edge on it?|It was all edge. Now it’s all gone.|That’s a spoon.",
+   "Careful. It was my father’s.|Then he’ll recognise the handle.|Where is the rest?",
+   "Just a touch. For the arena.|There. A perfect high C.|I said sharp.",
+   "It’s a bit blunt.|So am I. Hold this.|It was longer when I came in."
+  ],
+  "tullius": [
+   "I sing about the dead! With feeling!|We supply them. With feeling.|Philistines!",
+   "I am chained up here, and I rhyme!|I am free down here, and I don’t.|That was nearly a couplet. I hate you.",
+   "Your drummer has ruined my elegy!|He has improved the ending.|It had no ending! That was the point!",
+   "I wrote you a poem. It’s an insult.|We shall play it. That is worse.|Give it back!"
+  ],
+  "saeule": [
+   "Good morning, pillar.|I am not a pillar.|That’s what the last one said.",
+   "Sorry, pillar!|I was only standing here.|And very well, too!",
+   "Strong work. Holding up the roof?|I’m on my break.|Don’t stop! We’d all be flat!",
+   "Gerald, say hello to the pillar.|It licked me.|He only does that to salt."
+  ],
+  "verband": [
+   "Hold still. Nothing is wrong with you.|Then why the bandage?|Preparation.",
+   "Arm or leg?|Neither of them hurts!|Both, then. Lucky you.",
+   "Breathe out. Further.|I can’t breathe in.|Good. It’s holding.",
+   "This one has only been used twice.|By whom?|He walked out of here. Mostly."
+  ],
+  "messen": [
+   "Six feet. And a bit for the pride.|What is it for?|A surprise. You’ll be the last to know.",
+   "Lie down. Just to see.|It’s rather comfortable.|Nobody has ever complained.",
+   "Shoulders like that cost extra wood.|Is it a wardrobe?|In a way. One suit. Long term.",
+   "Arms folded, please.|Like this?|A natural talent."
+  ],
+  "linse": [
+   "That bandage is still in use!|Yes. I can see that now.|My leg is cold.",
+   "Excuse me. I’m on the other end.|So that’s what was dragging.|I was the patient!",
+   "Don’t pull! Please don’t…|There. Spotless.|And I can see the ceiling.",
+   "I need that for the bleeding.|One moment. I can’t see any bleeding.|It’s the red part."
+  ],
+  "brot": [
+   "Bread. Hold out your hands.|Hot! Hot! Hot!|Everything good down here is.",
+   "Baked on the premises. On me.|It tastes of rust!|That is the crust.",
+   "You look hungry. I can hear it.|It’s burning a hole in me!|Then there is room for more.",
+   "Eat. This is the quiet part of the show.|Is it done?|It was done yesterday. This is justice."
+  ],
+  "socken": [
+   "Has anyone seen my sock?|Left pipe. Medium rare.|It’s got a crust.",
+   "I only wanted it dry.|It was dry. Then it went on.|It just snapped.",
+   "Is that my sock singing?|Tenor pipe. It gives the tone body.|It gives the tone feet.",
+   "That one’s mine. The brown one.|It was white when it joined.|We’ve both been through a lot."
+  ],
+  "traumgang": [
+   "He’s asleep. Don’t wake him, he’ll drum.|…one… two… home…|Wrong way, big man. Round we go.",
+   "Is he sleepwalking?|…left… left… soup…|He does it better than awake.",
+   "Stop! That’s the wall, that is!|…morning… pillar…|Back to bed. Mind the goat.",
+   "The goat’s awake. He’s steering!|…three… three… three…|There’s a good boy. Both of you."
+  ],
+  "schale": [
+   "Thief! That’s our button!|There’s only one in there.|There is only ever one. Put it back.",
+   "He’s got the money, Gerald!|It’s a button!|It is the whole year’s money.",
+   "Somebody’s tipping us!|I’m taking it out, actually.|A review. Our first honest one.",
+   "Hands off the takings!|I need it. My tunic’s open.|So do we. It holds us together."
+  ],
+  "lob": [
+   "You did not die today. Well done.|He praised one! Get a bucket!|Tell my mother… he said it…",
+   "That was almost a swing.|Gravius, no! He’s only little!|It’s so warm… is this pride?",
+   "I have seen worse. Once.|He’s gone all pale!|Nobody’s ever… been that kind…",
+   "Adequate.|He said the A word!|I can hear trumpets…"
+  ],
+  "gerald": [
+   "Is he stuffed?|He can hear you.|He likes you! He stopped at the finger.",
+   "What a funny little dead goat.|He’s not little.|Now he’s got a taste for you.",
+   "Can I stroke him?|Of course! Quickly!|Count them. You should have three.",
+   "Does he bite?|Only ever once a person.|That was your once!"
+  ],
+  "nicken": [
+   "Quiet! He’s going to do it!|He nodded! I was there!|Next year, then.",
+   "Everybody watch his chin!|Worth the wait!|Do not get used to it.",
+   "It’s the day! It’s the actual day!|I felt the draught of it!|That concludes the encouragement.",
+   "Gerald, look! The nod!|I’ll tell my children. If I get any.|Tell them to stand up straight."
+  ],
+  "holz": [
+   "It broke. On a cushion.|At last it will do some work.|It never burned like that for me.",
+   "Do you take broken swords?|I take nothing else.|Goodbye, Splinter.",
+   "He hit my head and it snapped.|Good wood. Poor aim. Fine head.|Thank you. What day is it?",
+   "Is there a deposit on these?|Yes. Warmth. Stand closer.|My eyebrows!"
+  ],
+  "ziel": [
+   "Come in!|Sorry! I was aiming at the wall.|It’s open!",
+   "Somebody’s at the hat!|It was straight when it left!|Leave it by the candles, please.",
+   "Ooh. Post!|Don’t move! Is it deep?|It’s from you! How kind.",
+   "I applied for this job once.|Are you all right in there?|They said I was over-qualified."
+  ],
+  "puppe": [
+   "She’s waving back!|That’s only the draught.|The draught likes me too!",
+   "Hello, miss! Lovely straw!|He does this every day.|She has never missed one.",
+   "Gerald, wave. It’s polite.|It’s a sack on a stick!|So is Gerald. Don’t judge.",
+   "I think she’s smiling.|I drew that on.|You’ve made her very happy."
+  ]
+ },
+ "doktor": {
+  "name": "The Doctor",
+  "sub": "He was only passing. So was the patient."
+ },
+ "tipp": [
+  "came about the noise.",
+  "was told there would be bread.",
+  "is here of his own free will. Nearly.",
+  "has a complaint. It got lost in the chorus."
+ ]
+}
