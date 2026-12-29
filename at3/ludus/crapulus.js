@@ -5,7 +5,7 @@
 //   gibt immer er nach: Ihre Lage wird vorausgerechnet (sammle), aus Richtungen und zwei Geschwindigkeiten wählt er die beste (lenke). Vor einem Käufer am Stand bleibt er nie stehen (verdeckt).
 // · Wege: Raster und Suche der Schaulustigen (L4SCHAU.geo), ohne das Tor. Bilder: crapulus-figur.js (CG1a). Dunst und Fliegen sind hier noch Ersatz: Die Bilder aus CG1b (L4CRAPULUSFIG.dunst, fliegen) kommen mit CG4, sobald Thomas sie freigegeben hat.
 // · Schnittstelle: lage() → {x, y, tut} oder null · kreis() → {x, y, rx, ry, vx, vy} oder null · flecken() → [] (CG4) · verlauf() → was er zuletzt tat · starte(name) (Folge, Ort oder Szene) · beende() ·
-//   szene(name, {wann, ende}, ablauf): ablauf(W) ist ein function*, W = {geh, tue, warte, sag, ich}; frühestens alle 40 s eine, nie zweimal dieselbe hintereinander, ende() läuft auch bei Abbruch (CG3 bis CG6).
+//   szene(name, {wann, ende, ruhe}, ablauf): ablauf(W) ist ein function*, W = {geh, tue, warte, sag, ich}; frühestens alle 40 s eine, nie zweimal dieselbe hintereinander, dieselbe erst nach ruhe Sekunden, ende() läuft auch bei Abbruch (CG3 bis CG6).
 // · Leistung: eine Figur, höchstens 8 lose Teile, außerhalb des Bilds vier Schritte je Sekunde und keine Zeichnung. „Bewegung reduzieren“: keine Fliegen, der Dunst steht.
 // Notausschalter ?cg=0 und ?cg2=0 (Datei wird nicht geladen). Texte sprache/crapulus-en.json. Werkzeug tools/cg2-markt.cjs, Test tests/at3-cg2.cjs.
 (function(root){
@@ -45,10 +45,12 @@ function imBild(x,y){return x>KAM.x0-60&&x<KAM.x1+60&&y>KAM.y0-10&&y-110<KAM.y1}
 function merke(t){C.tut=t;PROT.push({t:+UHR.toFixed(1),h:+stunde().toFixed(2),tut:t,x:Math.round(C.x),y:Math.round(C.y)});if(PROT.length>400)PROT.shift()}
 
 // ── Wer hat Vorrang? ── zehn Lagen voraus, wie in schaulust.js aus denselben Quellen
-var HIN=[],HT=0,ALT=new Map(),VOR=[0,.35,.8,1.3,1.9,2.6,3.4],WERT=[14,12,9,6,4,2.5,1.5];
+var OPFER={};      // CG3: wen er gerade selbst ausgeliehen hat, vor dem weicht er nicht zurück
+var HIN=[],STAND={},HT=0,ALT=new Map(),VOR=[0,.35,.8,1.3,1.9,2.6,3.4],WERT=[14,12,9,6,4,2.5,1.5];
 function dazu(rx,ry,pos,g){var h={rx:rx,ry:ry,g:g||1,x:[],y:[]};for(var i=0;i<VOR.length;i++){var p=null;try{p=pos(VOR[i])}catch(e){}h.x.push(p?p.x:-9999);h.y.push(p?p.y:-9999)}if(Math.min.apply(null,h.x.map(function(x,i){return Math.abs(x-C.x)+Math.abs(h.y[i]-C.y)}))<330)HIN.push(h)}
 function sammle(dt){HIN.length=0;var K=root.AT3KUNDEN,A=[],nah=new Map(),F=L4.figuren(),i;try{A=K&&K.andere?K.andere(null):root.L4KARREN?L4KARREN.andere():[]}catch(e){}
- A.forEach(function(o){dazu(o.rx||17,o.ry||8,o.pos)});
+ // CG3: Wer für einen Karren hält, sagt weiter „ich gehe“. Stand er schon beim letzten Mal genau hier, gilt er als stehend
+ var hier={};A.forEach(function(o){var p=null;try{p=o.pos(0)}catch(e){}var k=p&&p.x.toFixed(1)+','+p.y.toFixed(1);if(k)hier[k]=1;dazu(o.rx||17,o.ry||8,k&&STAND[k]?function(){return p}:o.pos)});if(dt>0)STAND=hier;
  for(i=0;i<F.length;i++){var f=F[i];if(f.cg_===undefined)f.cg_=/^cg-|^td10-|^td3-|^wk5-|^ml5-|^sf8-|^mv11-|licht|schein|tuch|teile|tipp/.test(f.id);if(f.cg_||f.fy<1240||f.x<20||f.x>1580)continue;
   var a=ALT.get(f.id),vx=0,vy=0;if(a&&dt>0){vx=(f.x-a[0])/dt;vy=(f.fy-a[1])/dt;if(Math.abs(vx)+Math.abs(vy)>240)vx=vy=0}nah.set(f.id,[f.x,f.fy]);if(!vx&&!vy&&zu(f.x,f.fy))continue;
   (function(f,vx,vy){var br=f.bw>48?Math.min(60,f.bw*.75):16;dazu(br,br>16?12:7,function(t){return{x:f.x+vx*t,y:f.fy+vy*t}})})(f,vx,vy)}
@@ -56,12 +58,12 @@ function sammle(dt){HIN.length=0;var K=root.AT3KUNDEN,A=[],nah=new Map(),F=L4.fi
  // Käufer am Stand (und die, die gleich dort stehen): der Platz vor ihnen bleibt frei
  (K&&K.leute?K.leute():[]).forEach(function(q){if(q.fig&&(q.st==='schaut'||q.st==='zahlt'))dazu(26,22,function(){return{x:q.x,y:q.fy+28}},.8)});
  // Wer gerade in einer Szene steckt (ausgeliehen), wird nicht gestört
- N._leute.forEach(function(v){if(v.leih)dazu(40,18,function(){return{x:v.s.f.x,y:v.s.f.fy}},.8);else if(UHR<C.eng&&v.x>0&&Math.abs(v.x-C.x)<70&&Math.abs(v.y-C.y)<30)dazu(10,5,function(){return{x:v.x,y:v.y}},.9)})}      // kommt jemand nicht weg, geht er um ihn herum
+ N._leute.forEach(function(v){if(OPFER[v.nr])return;if(v.leih)dazu(40,18,function(){return{x:v.s.f.x,y:v.s.f.fy}},.8);else if(UHR<C.eng&&v.x>0&&Math.abs(v.x-C.x)<70&&Math.abs(v.y-C.y)<30)dazu(10,5,function(){return{x:v.x,y:v.y}},.9)})}      // kommt jemand nicht weg, geht er um ihn herum
 function eng(x,y,j){for(var i=0,m=0;i<HIN.length;i++){var h=HIN[i],a=(x-h.x[j])/(h.rx+23),b=(y-h.y[j])/(h.ry+8),r=a*a+b*b;if(r<1)m=Math.max(m,(1-r*.8)*h.g)}return m}
 // Wie schlecht ist es, von hier mit (vx, vy) loszugehen? Nach bis Sekunden (nächste Ecke des Wegs, sonst 1,6 s) darf er stehen bleiben
 function last(vx,vy,bis){for(var j=0,s=0;j<VOR.length;j++){var t=Math.min(VOR[j],bis||1.6),x=C.x+vx*t,y=C.y+vy*t;if((vx||vy)&&j&&!bis&&t<1&&zu(x,y))return 90;s+=eng(x,y,j)*WERT[j]}return s}
 // Schaulustige gehen ihm selbst aus dem Weg. Solange noch jemand direkt vor ihm steht, wartet er
-function koerper(x,y){for(var L=N._leute,i=0;i<L.length;i++){var v=L[i];if(v.x<0)continue;var a=(x-v.x)/23,b=(y-v.y)/8;if(a*a+b*b<1){var c=(C.x-v.x)/23,d=(C.y-v.y)/8;if(a*a+b*b<c*c+d*d)return true}}return false}
+function koerper(x,y){for(var L=N._leute,i=0;i<L.length;i++){var v=L[i];if(v.x<0)continue;var e=OPFER[v.nr]?.8:1,a=(x-v.x)/23/e,b=(y-v.y)/8/e;if(a*a+b*b<1){var c=(C.x-v.x)/23/e,d=(C.y-v.y)/8/e;if(a*a+b*b<c*c+d*d)return true}}return false}
 var WAHL={t:-1,a:0,v:0,w:null,ab:false};
 // Richtung w (Bogenmaß) oder null = stehen bleiben. → {a, v}, v = 0: stehen
 function lenke(w,l){if(UHR<WAHL.t&&(WAHL.w===null)===(w===null))return WAHL;var steh=last(0,0),b={a:w||0,v:0,ab:false},g=steh+(w===null?0:.7),i,k;
@@ -107,7 +109,8 @@ function sag(k,ms,gleich){if(!L4.zeige||KAM.z<.5||C.x<KAM.x0+10||C.x>KAM.x1-10||
 function torStimme(){if(imBild(800,1340)&&KAM.z>=.5&&N.blasen()<2&&L4.zeige)L4.zeige({x:800,y:1312},ziehe('tor.wache'),{ms:3400,breit:162})}
 
 // ══════ Sein Tag ══════
-function platzFrei(x,y){if(zu(x,y)||Math.hypot(x-C.x,y-C.y)<60)return false;var ax=C.x,ay=C.y,H=HIN,g;C.x=x;C.y=y;HIN=[];sammle(0);g=last(0,0);C.x=ax;C.y=ay;HIN=H;return g<.3}
+function platzFrei(x,y){return !zu(x,y)&&Math.hypot(x-C.x,y-C.y)>=60&&ruhig(x,y)}
+function ruhig(x,y){var ax=C.x,ay=C.y,H=HIN,g;C.x=x;C.y=y;HIN=[];sammle(0);g=last(0,0);C.x=ax;C.y=ay;HIN=H;return g<.3}
 function waehle(L,gegend){var A=L.filter(function(p){return !gegend||p[3]===gegend}).map(function(p){var k=p[0]+','+p[1];return[p,(ZEIT[k]==null?-500:ZEIT[k])+zf()*90+Math.hypot(p[0]-C.x,p[1]-C.y)*.16]}).sort(function(a,b){return a[1]-b[1]});
  for(var i=0;i<A.length;i++)if(platzFrei(A[i][0][0],A[i][0][1])){ZEIT[A[i][0][0]+','+A[i][0][1]]=UHR;return A[i][0]}return null}
 function marotte(){var A=KF.marotten().filter(function(m){return m!==LMAR}).map(function(m){return[m,(ZEIT[m]==null?-900:ZEIT[m])+zf()*60]}).sort(function(a,b){return a[1]-b[1]});LMAR=A[0][0];ZEIT[LMAR]=UHR;return LMAR}
@@ -146,9 +149,11 @@ function* tag(){for(;;){yield;if(ERST){ERST=false;einstieg()}
   var p=phase(stunde());if(p==='schlaf')yield* schlafe();else if(p==='mittag')yield* mittag();else if(p==='strasse')yield* strasse();
   else if(LTOR!==seinTag(tick())&&stunde()>14)yield* tor();else yield* zieht()}}
 // ── Szenen (CG3 bis CG6 hängen sich ein) ──
-function naechsteSzene(){if(UHR-LSZ<SZENE||phase(stunde())==='schlaf')return null;var A=Object.keys(SZ).filter(function(n){if(n===LSZN)return false;try{return !SZ[n].wann||SZ[n].wann(ICHW)}catch(e){fehler(e);return false}});if(!A.length)return null;A.sort(function(a,b){return(SZ[a].t==null?-1e6+zf():SZ[a].t)-(SZ[b].t==null?-1e6+zf():SZ[b].t)});return A[Math.floor(zf()*Math.min(3,A.length))]}
-function* spiele(n){var s=SZ[n];LSZ=UHR;LSZN=n;s.t=UHR;M.szenen++;merke('szene:'+n);try{yield* s.f(ICHW)}catch(e){fehler(e)}finally{if(s.ende)try{s.ende()}catch(e){fehler(e)}LSZ=UHR}}
-var ICHW={geh:geh,tue:tue,warte:warte,sag:sag,ich:C,bedroht:bedroht,zufall:zf};
+function naechsteSzene(){if(UHR-LSZ<SZENE||phase(stunde())==='schlaf')return null;var A=Object.keys(SZ).filter(function(n){if(n===LSZN||SZ[n].t!=null&&UHR-SZ[n].t<(SZ[n].ruhe||0))return false;try{return !SZ[n].wann||SZ[n].wann(ICHW)}catch(e){fehler(e);return false}});if(!A.length)return null;A.sort(function(a,b){return(SZ[a].t==null?-1e6+zf():SZ[a].t)-(SZ[b].t==null?-1e6+zf():SZ[b].t)});return A[Math.floor(zf()*Math.min(3,A.length))]}
+var SPIELT='',ABGEB=false;function* spiele(n){var s=SZ[n];SPIELT=n;ABGEB=false;LSZ=UHR;LSZN=n;s.t=UHR;M.szenen++;merke('szene:'+n);try{yield* s.f(ICHW)}catch(e){fehler(e)}finally{if(s.ende)try{s.ende()}catch(e){fehler(e)}LSZ=UHR-(ABGEB?SZENE-14:0);SPIELT=''}}
+var ICHW={geh:geh,tue:tue,warte:warte,sag:sag,ich:C,bedroht:bedroht,zufall:zf,
+ // CG3: Ausgeliehene (nr → 1), Sperrfläche, Platz zum Stehen für ihn, Gefahr für jemand anderen an (x, y) in den nächsten 1,3 s, Uhr, Ausschnitt, sofort still
+ opfer:OPFER,zu:zu,frei:platzFrei,ruhig:ruhig,gefahr:function(x,y){for(var i=0;i<HIN.length;i++)for(var j=0;j<4;j++){var h=HIN[i],a=(x-h.x[j])/(h.rx+6),b=(y-h.y[j])/(h.ry+4);if(a*a+b*b<1)return true}return false},uhr:function(){return UHR},imBild:imBild,still:still,sammle:function(){sammle(0)},gitter:function(){return GITTER}};
 function* wunsch(n){if(SZ[n])return yield* spiele(n);if(n==='tor')return yield* tor();if(n==='mittag'||n==='strasse')return yield* (n==='mittag'?mittag:strasse)();merke(n);yield* tue(n,2,TX.spruch[n]?n:null)}
 
 // ══════ Zeichnen ══════ Bildpunkte: 2 je Weltpunkt
@@ -192,17 +197,18 @@ function takt(){RAF=TO=0;if(PAUSE)return;var n=jetzt();if(!L4.laeuft()||!BEREIT|
  if(LETZTE&&n-LETZTE>4000){neuAnfang();LETZTE=n}kamera();if(!C.an&&LAUF){schritt(Math.min(.5,LETZTE?(n-LETZTE)/1000:.1));LETZTE=n;return planen(500)}
  var ab=!imBild(C.x,C.y)?250:KAM.z>=1?30:KAM.z>=.6?60:180;if(LETZTE&&n-LETZTE<ab)return ab>200?planen(ab):planen();var dt=LETZTE?Math.min(.5,(n-LETZTE)/1000):.03;LETZTE=n;schritt(dt);planen()}
 
-root.L4CRAPULUS={geo:GEO,mess:M,lage:function(){return C.an?{x:C.x,y:C.y,tut:C.tut,folge:C.f,li:C.li}:null},kreis:function(){return C.an?{x:C.x,y:C.y,rx:RX,ry:RY,vx:C.vx,vy:C.vy}:null},flecken:function(){return[]},verlauf:function(){return PROT},redet:function(){return !!BLA&&UHR<BLBIS},
+root.L4CRAPULUS={geo:GEO,mess:M,lage:function(){return C.an?{x:C.x,y:C.y,tut:C.tut,folge:C.f,li:C.li}:null},kreis:function(){return C.an?{x:C.x,y:C.y,rx:RX,ry:RY,vx:C.vx,vy:C.vy}:null},flecken:function(){return[]},spielt:function(){return SPIELT},abgebrochen:function(){ABGEB=true},      // CG3: Name der laufenden Szene oder '' · nach einem Abbruch kommt die nächste schon nach 14 s
+ verlauf:function(){return PROT},redet:function(){return !!BLA&&UHR<BLBIS},
  // Spruch für jemanden, der ihm gerade ausweicht (schaulust.js); selten
  zuruf:function(){return TX?ziehe('dunst'):''},
  starte:function(n){if(!KF||!(SZ[n]||KF.folge(n)||/^(tor|mittag|strasse)$/.test(n)))return false;if(LAUF&&LAUF['return'])LAUF['return']();LAUF=null;ERST=false;WUNSCH=n;if(!C.an)einstieg();return true},
  beende:function(){if(LAUF&&LAUF['return'])LAUF['return']();LAUF=null;WUNSCH=null;still();halt();C.f='stehen';C.ft=0;C.r=1},
- szene:function(n,o,f){SZ[n]=Object.assign({},o,{f:f,t:null})},saat:function(f){SEED=f;return true},texte:function(){return TX},bereit:function(){return BEREIT},frei:heuteFrei,
+ szene:function(n,o,f){SZ[n]=Object.assign({},o,{f:f,t:null})},saat:function(f){SEED=f;return true},texte:function(){return TX},bereit:function(){return BEREIT},werk:function(){return ICHW},frei:heuteFrei,
  // Werkzeuge und Tests
  probe:function(k){PROBE=k;neuAnfang()},pause:function(an){PAUSE=!!an;if(!an){LETZTE=0;planen(0)}},schritt:schritt,_setz:function(x,y,li){setzHin([x,y,li]);ERST=false;zeige()},_ich:C,_hin:function(){return HIN},_gitter:function(){return GITTER},_tippen:tippen};
 function holen(){if(GEHOLT)return GEHOLT;return GEHOLT=Promise.all([root.L4CRAPULUSFIG?1:new Promise(function(ok,no){var s=D.createElement('script');s.src=BASIS+'crapulus-figur.js'+VQ;s.onload=ok;s.onerror=function(){no(Error('crapulus-figur.js'))};D.head.appendChild(s)}),root.fetch(BASIS+'../sprache/crapulus-en.json'+VQ).then(function(r){if(!r.ok)throw Error('crapulus-en.json '+r.status);return r.json()})]).then(function(r){TX=r[1];return root.L4CRAPULUSFIG.laden()})}
 // Erst wenn die Schaulustigen bereit sind und die Welt läuft; ohne sie (?td10=0) gibt es weder Wege noch Dunstkreis, dann bleibt er weg
 var VERS=0;(function warten(){N=root.L4SCHAU;if(!N||!N.geo||!N.mess.bereit||!root.L4MARKT||!kern())return root.setTimeout(warten,500);
- holen().then(function(J){KF=root.L4CRAPULUSFIG;if(!KF.marotten)KF.marotten=function(){return J.marotten};FIG=L4.figur({id:'cg-crapulus',art:'npc',x:-9000,y:-9000,fy:-9000,bw:52,bh:118,unten:10,tw:26,th:84,male:male,tippen:tippen});
+ holen().then(function(J){KF=root.L4CRAPULUSFIG;if(!KF.marotten)KF.marotten=function(){return J.marotten};FIG=L4.figur({id:'cg-crapulus',art:'npc',x:-9000,y:-9000,fy:-9000,bw:60,bh:118,unten:10,tw:26,th:84,male:male,tippen:tippen});
   SB=L4.bild({id:'cg-schild',x:674,y:1946,w:58,h:48,fy:1992,img:L4._leinwand(58,48)})||L4.bilder().filter(function(b){return b.id==='cg-schild'})[0];L4.gehkarte.setze({x:676,y:1984,w:54,h:10},2);BEREIT=true;planen(0)}).catch(function(e){fehler(e);GEHOLT=null;if(++VERS<3)root.setTimeout(warten,4000)})})();
 })(typeof self!=='undefined'?self:this);

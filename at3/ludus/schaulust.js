@@ -234,11 +234,13 @@ var GESAGT={};      // derselbe Satz frühestens nach 110 s
 function ziehe(k){var A=TX&&TX.spruch[k],s;for(var i=0;A&&i<A.length;i++){s=G0.stapel(SM,k,A,zf);if(GESAGT[s]==null||UHR-GESAGT[s]>110){GESAGT[s]=UHR;return s}}return''}
 function still(v){if(v.bl){if(L4.zeige)L4.zeige(v.bl,null);v.bl=null}}
 // Höchstens zwei Blasen zugleich, nie über eine andere, nur im Bild. Der Stapel wird erst angefasst, wenn wirklich Platz ist
-function darf(v){if(!L4.zeige||KAM.z<.5||v.x<KAM.x0+10||v.x>KAM.x1-10||v.y-70<KAM.y0||v.y>KAM.y1||v.leih)return false;return blasen()<2}
+function darf(v){if(!L4.zeige||KAM.z<.5||v.x<KAM.x0+10||v.x>KAM.x1-10||v.y-70<KAM.y0||v.y>KAM.y1||v.leih||stoert(v))return false;return blasen()<2}
+// CG3: Solange Crapulus dicht dabei jemanden piesackt, reden die anderen nicht dazwischen
+function stoert(v){var c=root.L4CRAPULUS,l=c&&c.spielt&&c.spielt()&&c.lage();return !!l&&Math.abs(v.x-l.x)<230}
 function blasen(){var n=root.L4CRAPULUS&&L4CRAPULUS.redet()?1:0;LEUTE.forEach(function(q){if(q.bl&&UHR<q.blBis)n++;else if(q.bl)q.bl=null});return n}      // CG2: der Bettler zählt mit
 function sag(v,k,ms){return darf(v)&&passt(v,TX.spruch[k]?96:0)?sagText(v,ziehe(k),ms):false}
 function passt(v,w){var L=root.L4TIPPEN&&L4TIPPEN.blasen?L4TIPPEN.blasen():[],x=v.x,y=v.y-MASS-8;for(var i=0;i<L.length;i++){var r=L[i].rect;if(x+w>r.x&&x-w<r.x+r.w&&y>r.y-3&&y-48<r.y+r.h)return false}return true}
-function sagText(v,s,ms){if(!s||!darf(v))return false;var w=Math.min(176,s.length*6.4+16)/2+3;if(!passt(v,w))return false;still(v);v.bl={x:Math.round(v.x),y:Math.round(v.y-(v.col===9?40:MASS+8))};v.blBis=UHR+ms/1000;v.wort=s;v.wortT=UHR;L4.zeige(v.bl,s,{ms:ms,breit:162,wer:L4.sprecher&&L4.sprecher(v,function(){return{x:v.x,y:v.y-(v.col===9?40:MASS+8)}})});M.blasen++;if(M.log)M.log.push([UHR,s]);return true}
+function sagText(v,s,ms,vor){if(!s||!vor&&!darf(v))return false;var w=Math.min(176,s.length*6.4+16)/2+3;if(!vor&&!passt(v,w))return false;still(v);v.bl={x:Math.round(v.x),y:Math.round(v.y-(v.col===9?40:MASS+8))};v.blBis=UHR+ms/1000;v.wort=s;v.wortT=UHR;L4.zeige(v.bl,s,{ms:ms,breit:162,wer:L4.sprecher&&L4.sprecher(v,function(){return{x:v.x,y:v.y-(v.col===9?40:MASS+8)}})});M.blasen++;if(M.log)M.log.push([UHR,s]);return true}
 
 // ══════ Schild an der Straße ══════
 var SB=null,SN=-1;function schildNeu(){if(!SB||!TX||SN===GESAMT)return;SN=GESAMT;var g=SB.img.getContext('2d');g.clearRect(0,0,SB.w,SB.h);R(g,8,22,4,26,O);R(g,9,22,2,25,'#6b4a2c');R(g,60,22,4,26,O);R(g,61,22,2,25,'#5a3e24');R(g,0,2,72,25,O);R(g,1,3,70,23,'#7a5632');R(g,1,3,70,1,'#a07a4c');R(g,1,14,70,1,'#5a3e24');R(g,3,5,1,1,'#22150c');R(g,68,23,1,1,'#22150c');
@@ -269,7 +271,7 @@ function takt(){RAF=TO=0;if(PAUSE)return;var n=jetzt();if(!L4.laeuft()||!M.berei
 
 // ══════ Schnittstelle ══════
 function von(nr){for(var i=0;i<LEUTE.length;i++)if(LEUTE[i].nr===nr)return LEUTE[i];return null}
-function nimm(nr){var v=von(nr);if(!v||v.leih||!v.da||v.x<0)return null;if(v.lauf['return'])v.lauf['return']();austragen(v);still(v);v.flucht=null;v.geht=false;v.ziel=null;v.leih=true;var f=v.s.f,r=v.s.l.rect;f.bw=34;f.bh=66;f.unten=8;f.x=Math.round(v.x);f.y=f.fy=Math.round(v.y);f.dir=v.dir;f.col=v.col=8;r.x=r.y=-900;r.w=r.h=8;L4.neuZeichnen();return f}
+function nimm(nr){var v=von(nr);if(v&&v.leih&&v.hergeben)v.hergeben();if(!v||v.leih||!v.da||v.x<0)return null;if(v.lauf['return'])v.lauf['return']();austragen(v);still(v);v.flucht=null;v.geht=false;v.ziel=null;v.leih=true;var f=v.s.f,r=v.s.l.rect;f.bw=34;f.bh=66;f.unten=8;f.x=Math.round(v.x);f.y=f.fy=Math.round(v.y);f.dir=v.dir;f.col=v.col=8;r.x=r.y=-900;r.w=r.h=8;L4.neuZeichnen();return f}
 function gib(nr){var v=von(nr);if(!v||!v.leih)return false;var f=v.s.f;v.x=f.x;v.y=f.fy;v.dir=f.dir|0;v.col=8;v.leih=false;v.kk=-1;f.bw=.01;f.bh=WEIT;f.unten=0;v.mitten=true;v.t=0;v.gestoert=false;v.lauf=dasein(v);setze(v);L4.neuZeichnen();return true}
 // true = er ist im Bild oder kommt gleich; false = er ist gerade nicht am Markt
 function hole(nr){if(von(nr))return true;var e=DA.filter(function(e){return e.nr===nr})[0];if(!e||e.stand!==1)return false;if(WUNSCH.indexOf(nr)<0)WUNSCH.push(nr);if(!FREIE.length){var L=LEUTE.filter(function(v){return !v.leih&&v.soll}).sort(function(a,b){return a.e.an-b.e.an});if(!L.length)return false;L[0].macht=true;L[0].soll=false}FRAGE=0;return true}
@@ -282,6 +284,8 @@ var API=root.L4SCHAU={BILD:BILD,leute:function(){return LEUTE.filter(function(v)
  figur:function(nr){var v=von(nr);return v&&v.x>0?{x:v.x,fy:v.y,st:'schau',ml5:1,sw:1,satz:tutText(v),rede:v.wort&&UHR-v.wortT<20?v.wort:TX?ziehLage(TX.spruch.bummelt,v.nr):''}:null},
  hindernisse:function(){HI.length=0;LEUTE.forEach(function(v){if(v.x>0&&v.y>1400)HI.push({x:v.x,y:v.y,rx:14,ry:6,sw:1})});var c=root.L4CRAPULUS&&L4CRAPULUS.kreis();if(c)HI.push({x:c.x,y:c.y,rx:28,ry:9,sw:1});return HI},
  imWeg:function(x,y,dx,dy){var l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;for(var i=0;i<LEUTE.length;i++){var v=LEUTE[i],a=v.x-x,b=v.y-y;if(a*dx+b*dy<=0)continue;var p=(x+dx*9-v.x)/16,q=(y+dy*6-v.y)/7;if(p*p+q*q<1)return true}return false},
+ // CG3: ein Ausgeliehener sagt etwas. Wer v.hergeben setzt (Crapulus), gibt ihn sofort zurück, sobald eine andere Szene denselben braucht
+ ruf:function(nr,s,ms){var v=von(nr);return !!v&&KAM.z>=.5&&v.x>KAM.x0+10&&v.x<KAM.x1-10&&v.y-70>KAM.y0&&v.y<KAM.y1&&blasen()<2&&sagText(v,s,ms,true)},
  geo:GEO,blasen:blasen,gesamt:function(){return GESAMT},      // geo und blasen: CG2
  mess:M,texte:function(){return TX},bereit:function(){return M.bereit&&!LAEDT&&!LADE.length&&!FRAGT},
  // Werkzeuge und Tests

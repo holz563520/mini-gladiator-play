@@ -1,0 +1,121 @@
+{
+ "_info": "CG3 (BETTLER_FAHRPLAN.md): englische Sprüche der acht Szenen mit Schaulustigen (at3/ludus/crapulus-leute.js). spruch: name, name.2, name.3 und name.dank sagt Crapulus, name.opfer sagt der andere. tut = Lage auf der Karte. Höchstens 60 Zeichen, 50 Sprüche, Vorschläge (Regel 11). Verspottet wird seine Bosheit, nie die Armut; nie anzüglich.",
+ "tut": {
+  "szene:haar": "Smelling somebody. They are not for sale.",
+  "szene:schale": "Presenting the bowl. From every side.",
+  "szene:schritt": "Going for a walk. Somebody else’s.",
+  "szene:umhang": "Standing on principle. And on a cloak.",
+  "szene:topf": "Lending out his hat.",
+  "szene:picknick": "Dining out.",
+  "szene:schlange": "First in line. Always has been.",
+  "szene:keule": "Negotiating."
+ },
+ "spruch": {
+  "haar": [
+   "“Mm. Rosemary. Are you a person or a roast?”",
+   "“Hold still. I’m reading your week.”"
+  ],
+  "haar.2": [
+   "“Walk all you like. I’ve got the scent.”",
+   "“You moved. It’s better from this side.”"
+  ],
+  "haar.opfer": [
+   "“Is he… is he breathing me IN?”",
+   "“I only washed it for the wedding!”"
+  ],
+  "schale": [
+   "“Look who’s here. Your money. And you.”",
+   "“It’s empty. Does that not upset you?”"
+  ],
+  "schale.2": [
+   "“Hello again. Small world. Smaller purse.”",
+   "“I’ve got all day. It’s stuck to me.”"
+  ],
+  "schale.3": [
+   "“Other side now. We can do this till supper.”"
+  ],
+  "schale.dank": [
+   "“One. I’ve been insulted by richer men.”",
+   "“ONE? Here, you need it more. No. Mine.”"
+  ],
+  "schale.opfer": [
+   "“Take it! Take it and be somewhere else!”",
+   "“How many of him ARE there?”"
+  ],
+  "schritt": [
+   "“Don’t mind me. I’m your shadow’s worse half.”",
+   "“Me? I’m admiring the… that. Over there.”"
+  ],
+  "schritt.2": [
+   "“You swing your arms funny. I’ve got it now.”"
+  ],
+  "schritt.3": [
+   "“Slow down! We haven’t got to your house yet!”"
+  ],
+  "schritt.opfer": [
+   "“There’s an echo. It smells.”",
+   "“Nobody’s behind me. Nobody. Oh gods.”"
+  ],
+  "umhang": [
+   "“Nice cloak. I’m standing on it.”",
+   "“Go on, then. Walk. I’ll wait.”"
+  ],
+  "umhang.2": [
+   "“It came off. They do that when they’re mine.”",
+   "“Good wool. It’s had my foot now. Keep it.”"
+  ],
+  "umhang.opfer": [
+   "“Why is the street holding on to me?”",
+   "“That’s my GOOD one! It WAS my good one!”"
+  ],
+  "topf": [
+   "“You look cold. Here. It’s nearly empty.”",
+   "“Try it on. Everyone should. Once.”"
+  ],
+  "topf.2": [
+   "“It suits you! Ask anyone who can’t see it.”",
+   "“Don’t shake it! That’s how it gets out!”"
+  ],
+  "topf.3": [
+   "“Give it here. I’ve got nothing else to wear.”",
+   "“That’s enough. You’ll wear the smell off.”"
+  ],
+  "topf.opfer": [
+   "“Who put the night on? Why is it WET?”",
+   "“Something in here is still warm!”"
+  ],
+  "picknick": [
+   "“Don’t get up. I’ve only come for all of it.”",
+   "“Are you eating that? Not any more.”"
+  ],
+  "picknick.2": [
+   "“Needs salt. Cry a bit closer.”",
+   "“I’d say grace, but my mouth’s full.”"
+  ],
+  "picknick.opfer": [
+   "“That was for four people!”",
+   "“He licked the blanket. He licked the BLANKET.”"
+  ],
+  "schlange": [
+   "“It starts here. It always did.”",
+   "“I was here first. In spirit. Now in person.”"
+  ],
+  "schlange.2": [
+   "“What’s at the front? Me. That’ll be one coin.”"
+  ],
+  "schlange.opfer": [
+   "“There’s a queue! … Never mind. There isn’t.”"
+  ],
+  "keule": [
+   "“Coins or teeth. I take both.”",
+   "“I’ll count to three. I’ve never got there.”"
+  ],
+  "keule.2": [
+   "“He forgot his teeth.”",
+   "“See? Nobody got hurt. It’s early, though.”"
+  ],
+  "keule.opfer": [
+   "“Take the purse! It’s mostly buttons!”"
+  ]
+ }
+}
