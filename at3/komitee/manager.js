@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: Die großen Entscheidungen von Quintus: „The Ten-Day Drill“ (AT3 Schritt KO6, KOMITEE_FAHRPLAN.md), „The Season“ (MA8a) und „Make Him Famous“ (MA8b), je ein eigener Abschnitt unten. Phase MA, Redner Quintus, meldet sich bei AT3KOMITEE an (komitee.js, Schnittstelle Teil 1). Weltkern, nichts zu sehen.
+// WAS DIE DATEI TUT: Die großen Entscheidungen von Quintus: „The Ten-Day Drill“ (AT3 Schritt KO6, KOMITEE_FAHRPLAN.md), „The Season“ (MA8a), „Make Him Famous“ (MA8b), „Hunt the Title“ und „Pick a Sport“ (MA8c), je ein eigener Abschnitt unten. Phase MA, Redner Quintus, meldet sich bei AT3KOMITEE an (komitee.js, Schnittstelle Teil 1). Weltkern, nichts zu sehen.
 // Drei Wege: shields (Bereich wall), hit (Bereich strength), be (nichts tun, das Thema ruht zehn Tage). Kein eigenes Lernen: Die Männer bekommen den vorhandenen Trainingsbefehl (kellerplan.js befehl, Feld tb), gelernt wird in training.js.
 // Wer: alle lebenden Männer ohne Trainingsbefehl des Spielers, höchstens 64. Wer später einen eigenen Befehl (oder Auto) vom Spieler bekommt, gehört wieder ihm: sein tb wird nie mehr angefasst.
 //  Erkannt wird unser Befehl am Beginn: Er gilt ab dem laufenden Abschnitt (d.ab), ein Befehl des Spielers danach immer erst ab dem nächsten. Darum ist auch derselbe Bereich vom Spieler unterscheidbar.
@@ -96,7 +96,7 @@ function EI(){var E=hol('AT3EINSATZ','einsatz.js');if(E&&!E.ma8&&typeof E.schrit
 function sMorgen(z){var S=SA(),s=S&&!S.AUS&&z.ma&&z.ma.saison;if(s&&s.tagM!==heute(z))S.morgen(z)}
 function sBereit(){var E=EI();if(!E||E.AUS||E.KARTE!==1)return false;var S=SA();return !!S&&!S.AUS}
 function sKenn(Z){return'sz'+Z.id+'t'+Z.start}
-function sLaeuft(z){return KO.offen(z).some(function(Z){return Z.phase==='MA'&&Z.thema==='season'})}
+function sLaeuft(z){return !!z.ko&&z.ko.ziele.some(function(Z){return Z.phase==='MA'&&Z.thema==='season'})}
 // die drei mit den höchsten Grundwerten fragen reicht: alle zu wiegen kostete mit vielen Männern zu viel für themen
 function sStark(z){var C=hol('AT3CHANCE','kampfchance.js'),A=hol('AT3ASSESS','assessment.js'),L=[],i,p,s,k;if(!C||C.AUS||!z.gla)return false;
  for(i in z.gla.per){p=mann(z,i);if(!p||(A&&A.bekannt&&!A.bekannt(+i,'kampfwert',z)))continue;s=0;for(k in p.g.stats)if(k!=='morale')s+=+p.g.stats[k]||0;L.push([s,+i,p.g])}
@@ -177,12 +177,13 @@ var WUND={leiter:[[0,0,.35,.1],[.21,.04,.23,.18],[.38,.06,.21,.2],[.52,.13,.21,.
 function wund(t,c){if(/challenge$/.test(t.name))return{sieg:c.sieg,tod:c.tod||0,gold:c.sieg};var W=/sand$/.test(t.name)?WUND.leiter:WUND.baum,s=c.sieg;for(var i=1;i<W.length-1&&s>W[i][0];i++);var a=W[i-1],b=W[i],f=Math.max(0,Math.min(1,(s-a[0])/(b[0]-a[0])));return{sieg:a[1]+(b[1]-a[1])*f,tod:a[2]+(b[2]-a[2])*f,gold:a[3]+(b[3]-a[3])*f}}
 function EZ(){var E=hol('AT3EINSATZ','einsatz.js');return E&&!E.AUS?E:null}
 function TE(){var X=hol('AT3TERMINE','termine.js');if(!X||X.AUS)return null;if(!X.ma8b&&typeof X.ueben==='function'){var alt=X.ueben;X.ma8b=1;
-  X.ueben=function(z,t,w){var u=alt.apply(X,arguments),Z=u&&fVon(z,+String(w).slice(2));if(Z)u.bereiche=[Z.d.b];return u}}return X}      // der Einsatzplaner übt mit dem Star, was der Star ohnehin übt
+  X.ueben=function(z,t,w){var u=alt.apply(X,arguments),Z=u&&gVon(z,+String(w).slice(2));if(Z)u.bereiche=[Z.d.b];return u}}return X}      // der Einsatzplaner übt mit dem Star, was der Star ohnehin übt
 function fOffen(z){return z&&z.ko?z.ko.ziele.filter(function(Z){return Z.phase==='MA'&&Z.thema==='star'&&Z.d}):[]}
 function fVon(z,pid){return fOffen(z).filter(function(Z){return Z.d.m===pid})[0]||null}
+function gVon(z,pid){return fVon(z,pid)||hVon(z,pid)}      // der Star oder ein Mann auf der Titeljagd (MA8c)
 function fPid(weg){var m=/^m(\d+)$/.exec(String(weg));return m?+m[1]:0}
-function fSperre(name,pfad,art){var X=hol(name,pfad);if(!X||X.ma8b||typeof X.befehl!=='function')return;var alt=X.befehl;X.ma8b=1;X.befehl=function(z,a,w){if(a===art&&w&&Array.isArray(w.ids)&&w.ids.some(function(i){return fVon(z,i)}))
-  w=Object.assign({},w,{ids:w.ids.map(function(i){return fVon(z,i)?M31:i})});return alt.call(X,z,a,w)}}      // niemand heißt M31: die Antwort ist die vorhandene für Beschäftigte („nobody“)
+function fSperre(name,pfad,art){var X=hol(name,pfad);if(!X||X.ma8b||typeof X.befehl!=='function')return;var alt=X.befehl;X.ma8b=1;X.befehl=function(z,a,w){if(a===art&&w&&Array.isArray(w.ids)&&w.ids.some(function(i){return gVon(z,i)}))
+  w=Object.assign({},w,{ids:w.ids.map(function(i){return gVon(z,i)?M31:i})});return alt.call(X,z,a,w)}}      // niemand heißt M31: die Antwort ist die vorhandene für Beschäftigte („nobody“)
 function fName(z,pid,neben){var n=String(mann(z,pid).g.name||'?'),k=n.split(' ')[0].slice(0,14),a=neben&&mann(z,neben);return a&&String(a.g.name||'?').split(' ')[0].slice(0,14)===k?n.slice(0,24):k}
 function fBereich(g){return g.role==='Fernkämpfer'&&!K().ZU.range?'range':'strength'}
 function fWert(b){return b==='range'?'precision':'strength'}
@@ -227,7 +228,8 @@ function fMorgen(z,Z){var d=Z.d,t=heute(z),E=EZ(),X=TE(),p=mann(z,d.m),P,neu=nul
  if(P.length)return;d.z=null;var bis=t+Z.tage-Z.n,L=fTermine(z,fSteigt(z,X.liste(z,t,Math.min(30,bis-t+1))).concat(X.briefe(z)),d.m,bis).sort(function(a,b){return a.t.tag-b.t.tag});
  for(i=0;i<L.length&&!neu;i++){var e=L[i].t;if(e.min===1&&E.start(z,{q:'st'+Z.id+'x'+Z.start+'.'+t+'.'+e.id,termin:e.id,ids:['m:'+d.m],ersatz:[],ziel:Z.id}).ok)neu=e}
  if(neu)d.z={k:neu.k,ort:String(neu.ort||'').slice(0,40),tag:neu.tag};z.ko.n++}
-function fTakt(z){var L=fOffen(z);if(!L.length)return;TE();fSperre('AT3RAUBZUG','raubzug.js','rzLos');fSperre('AT3NACHTZUG','nachtzug.js','naLos');L.forEach(function(Z){if(Z.d.t!==heute(z))fMorgen(z,Z)})}
+function fSperren(){fSperre('AT3RAUBZUG','raubzug.js','rzLos');fSperre('AT3NACHTZUG','nachtzug.js','naLos')}
+function fTakt(z){var L=fOffen(z);if(!L.length)return;TE();fSperren();L.forEach(function(Z){if(Z.d.t!==heute(z))fMorgen(z,Z)})}
 (function(){var alt=KO.schritt;KO.schritt=function(z){var neuerTag=z&&z.ko&&z.ko.d!==heute(z),r;if(neuerTag)try{if(!fOffen(z).length)fThema(z,null)}catch(x){}      // die Kandidaten einmal am Morgen rechnen, themen findet sie fertig
   r=alt.apply(KO,arguments);try{fTakt(z)}catch(x){if(root.console)root.console.warn('MA8b:',x)}return r}})();
 function fAkte(z,Z){var E=hol('AT3EINSATZ','einsatz.js');return E&&E.akte?E.akte(z,Z.id):{siege:0,gold:0,kaempfe:0,n:0,gew:0}}
@@ -246,13 +248,156 @@ function fTag(z,Z){if(!Z.d)return'hinfaellig';if(mann(z,Z.d.m))return;return Z.n
 function fEnde(z,Z){var d=Z.d,E=EZ(),p;if(!d)return;if(E)fPlaene(z,Z).forEach(function(e){if(e.zu==='vor')E.ab(z,e.q)});p=mann(z,d.m);if(p&&p.tb&&(p.tb.b||p.tb).length&&!fEigen(p,d)){setze(z,p,[]);z.gla.zaehler++}}      // wer schon unterwegs ist, kommt normal heim
 function fHalb(z){return fOffen(z).filter(function(Z){return Z.n===F_HALB&&mann(z,Z.d.m)}).map(function(Z){return{id:'star',art:'stand',rang:1,ziel:Z.id,titel:'ma.star.titel'}})}
 
+// ══ MA8c: Hunt the Title (MANAGER_FAHRPLAN.md, „Große Entscheidungen“ 4) ══
+// Ziel ist The Emperor's Leftovers. Eine Einladung hat die Schule nur, wenn sie seit dem letzten großen Turnier ein anderes gewonnen hat (arenaturnier.js geladen). Darum erst ein kleines, dann das große. Losgeschickt wird nur über AT3EINSATZ.
+// Wege: „one-<pid>“ ein Mann, „two-<pid>-<pid>“ zwei, „no“ (dieses Jahr nicht, ruht 30 Tage). Die Kennung trägt die Männer: Angenommen wird nie ein anderer als der gezeigte. „two“ steht nur da, wenn es mindestens H_PAAR mehr Aussicht oder H_MEHR mal so viel Gold bringt.
+// Aussicht = Einladung mal Turniersieg, gerechnet mit der an ganzen Turnieren gemessenen Tafel WUND.gross (tools/ma8c-welt.cjs jagd): Der Kalender rechnet Wunden nicht ein und verspricht hier noch viel mehr als bei den kleinen.
+//  Unter H_MIN legt Quintus die Wahl nicht vor. Dann sagt er einmal je WIEDER Tage in einem Bericht ohne Ziel, was fehlt.
+// Wann: wie Make Him Famous (erst nach der ersten Antwort, OWN Tage nach seiner letzten Wahl, dasselbe nach WIEDER, nie neben einem anderen seiner Ziele) und nur, solange die Reise ganz in 30 Tage passt. Rang 5, vor The Season und dem Star:
+//  Der Tag des großen Turniers steht fest, die anderen können zehn Tage warten. An beiden ist nichts geändert.
+// Dauer: bis zum Tag nach der Heimkehr vom großen Turnier. Kommt keine Einladung oder ist alles vorbei, endet das Ziel früher. Alle tot = hinfaellig („failed upwards“), erst wenn der letzte Zug gebucht ist.
+// Verzicht: Die Männer sind gebunden (Raub, Nacht, Tageskämpfe und jedes andere Turnier lehnen sie ab). Nach der Einladung gehen sie zu keinem kleinen Turnier mehr, sie üben.
+// ziel.d = {m:[pid], b:[Bereich], t: letzter Suchtag, g: Kennung und los: letzter Losschicktag des großen Turniers, inv: Tag der Einladung (0 keine), q: Plan des großen, e:[Turniersieg, Gold, Siege] des großen, z:{k, ort, tag} nächster Auftritt, aus: 1 = kein kleines mehr erreichbar, r: Füllung (fest)}
+var H_MIN=.05,H_PAAR=.02,H_MEHR=1.1,H_KOPF=5,H_VOLL=30;
+// gemessen 29.12.2026 (tools/ma8c-welt.cjs jagd, Mittel aus zwei Läufen: die Besten von 360 Schulen nach gezieltem Üben, zuletzt 1.410 ganze Turniere allein, 690 zu zweit): [vom Kalender am Tag der Wahl gesagt, gewonnen, gestorben (je Mann), Anteil am ganzen Preis]
+// paar: gesagt = Mittel der beiden. Bei sehr guten Männern bringt der zweite keine Aussicht mehr (sie treffen aufeinander und teilen sich die eine Pflege), aber mehr Gold. Über .87 nicht gemessen, darum flach
+WUND.gross=[[0,0,.32,.1],[.26,0,.3,.17],[.37,.02,.3,.22],[.54,.09,.24,.28],[.64,.25,.21,.45],[.73,.43,.15,.62],[.84,.54,.15,.68],[.87,.56,.15,.69],[1,.56,.15,.69]];
+WUND.paar=[[0,0,.35,.2],[.26,.01,.34,.3],[.36,.09,.28,.43],[.54,.15,.33,.52],[.65,.3,.28,.66],[.72,.39,.25,.77],[.86,.55,.25,.88],[1,.55,.25,.88]];
+function eich(W,s){for(var i=1;i<W.length-1&&s>W[i][0];i++);var a=W[i-1],b=W[i],f=Math.max(0,Math.min(1,(s-a[0])/(b[0]-a[0])));return{sieg:a[1]+(b[1]-a[1])*f,tod:a[2]+(b[2]-a[2])*f,gold:a[3]+(b[3]-a[3])*f}}
+function istGross(t){return/leftovers$/.test(t.name)}
+function heimT(t){return t.tag+t.tage-1+Math.ceil(t.weg/TAG)}
+function abT(t){return Math.max(t.ansage,t.los-1)}
+function hOffen(z){return z&&z.ko?z.ko.ziele.filter(function(Z){return Z.phase==='MA'&&Z.thema==='title'&&Z.d}):[]}
+function hVon(z,pid){var r=null;hOffen(z).forEach(function(Z){var i=Z.d.m.indexOf(pid);if(i>=0)r={d:{b:Z.d.b[i]}}});return r}
+function hPids(weg){var m=/^(?:one-(\d+)|two-(\d+)-(\d+))$/.exec(String(weg));return !m?[]:m[1]?[+m[1]]:[+m[2],+m[3]]}
+function hGeladen(z,tag){var A=hol('AT3ARENATURNIER','arenaturnier.js');return !!(z.tr&&A&&A.geladen&&A.geladen(z.tr,tag))}
+// Kleine Turniere, die eine Einladung bringen und nach denen die Männer rechtzeitig wieder daheim sind. Three Coffins nie: dort kämpfen drei
+function hKleine(L,B,d){return L.filter(function(t){return t.art==='gladiator'&&/^TR:\d+$/.test(t.id)&&!istGross(t)&&!/coffins$/.test(t.name)&&!t.einlass&&d<=t.los&&heimT(t)<B.los})}
+// Einmal am Tag gerechnet (kenn = Tag und Männer): die übrigen Fragen des Tags finden es fertig
+function hKenn(z){return[z.wg?z.wg.seed:0,heute(z),z.tr?z.tr.ein:-1].concat(z.gla?Object.keys(z.gla.per).map(function(i){var p=z.gla.per[i];return i+'.'+(p.g?p.g.name+(p.g.dead?'x':''):'')+'.'+(p.ruht|0)+'.'+(p.gv|0)+'.'+(KO.gebunden(z,i)||'')+(p.tb&&(p.tb.b||p.tb).length?'t':'')}):[]).join('|')}
+var HM={k:'',e:null},PM={k:'',e:null};
+function hLeute(z,n){var C=hol('AT3CHANCE','kampfchance.js'),A=hol('AT3ASSESS','assessment.js');return frei(z).filter(function(i){return !z.gla.per[i].ruht&&(!A||!A.bekannt||A.bekannt(i,'kampfwert',z))}).map(function(i){return{i:i,g:mann(z,i).g,s:C.staerke(mann(z,i).g)}}).sort(function(a,b){return b.s-a.s||a.i-b.i}).slice(0,n)}
+function hLage(z){var k=hKenn(z);if(HM.k===k)return HM.e;var e=hRechne(z);HM={k:k,e:e};return e}
+function hRechne(z){var X=TE(),C=hol('AT3CHANCE','kampfchance.js'),d=heute(z),L,B,S,M,ge,tage,ein=null,zwei=null;if(!X||!C||C.AUS||!EZ()||!z.gla)return null;L=X.liste(z,d,30);B=L.filter(istGross)[0];if(!B||B.einlass&&B.einlass!=='tr.einlass.einladung')return null;
+ ge=!B.einlass;tage=heimT(B)-d+2;if(tage>H_VOLL||tage<5||d>=abT(B))return null;S=ge?[]:fSteigt(z,hKleine(L,B,d));if(!ge&&!S.length)return null;M=hLeute(z,H_KOPF);if(!M.length)return null;
+ M.forEach(function(m){var c=X.chance(z,B,['m:'+m.i],Math.max(0,abT(B)-d-(ge?0:3)));m.sagt=c.unbekannt?0:c.sieg;m.c=c.unbekannt||c.skulls===5?null:eich(WUND.gross,c.sieg);m.K=S.map(function(t){return{t:t,c:fAussicht(z,t,m.i)}}).filter(function(e){return e.c&&e.c.sieg>=PASST})});
+ function weg(P){var w={m:P,inv:ge?1:0,gold:0,fort:0,T:[]},rest=ge?0:1,lebt=P.map(function(){return 1}),x=0,g=0;
+  S.forEach(function(t){var W=P.map(function(m){return m.K.filter(function(e){return e.t===t})[0]}),wer=hWer(W.map(function(e){return e&&e.c}),t),s=1,pre=rest;if(!wer.length)return;w.T.push(t);wer.forEach(function(j){s*=1-W[j].c.sieg;w.gold+=pre*W[j].c.gold*t.preis;lebt[j]*=1-pre*W[j].c.tod});w.inv+=pre*(1-s);rest*=s;w.fort+=pre*(heimT(t)-abT(t)+1)});
+  var Q=P[0].c,q=P.length>1&&P[1].c?eich(WUND.paar,(P[0].sagt+P[1].sagt)/2):null;if(Q){x=q?Math.max(q.sieg,Q.sieg):Q.sieg;g=q?Math.max(q.gold,Q.gold):Q.gold}w.sieg=w.inv*x;w.gold+=w.inv*g*B.preis;w.tod=0;P.forEach(function(m,j){w.tod+=(1-lebt[j]*(1-w.inv*(q?q.tod:m.c?m.c.tod:0)))/P.length});w.fort+=w.inv*(heimT(B)-abT(B)+1);return w}
+ M.forEach(function(m){var w=weg([m]);if(!ein||w.sieg>ein.sieg)ein=w});M.forEach(function(m){if(m===ein.m[0]||!m.c)return;var w=weg([ein.m[0],m]);if(!zwei||w.sieg>zwei.sieg||w.sieg===zwei.sieg&&w.gold>zwei.gold)zwei=w});if(zwei&&zwei.sieg<ein.sieg+H_PAAR&&zwei.gold<ein.gold*H_MEHR)zwei=null;
+ return{B:B,ge:ge,tage:tage,ein:ein,zwei:zwei,best:M.slice().sort(function(a,b){return b.sagt-a.sagt||a.i-b.i})[0],zeig:ein.sieg>=H_MIN}}
+// Wer geht zu diesem kleinen Turnier? Alle, die passen, höchstens so viele, wie es nimmt; die besseren zuerst. C = Aussicht je Mann oder null
+function hWer(C,t){return C.map(function(c,j){return c&&c.sieg>=PASST?j:-1}).filter(function(j){return j>=0}).sort(function(a,b){return C[b].sieg-C[a].sieg||a-b}).slice(0,t.max)}
+// Darf Quintus heute überhaupt fragen? Gilt für alle seine Themen aus MA8c; f = letzter Tag dieses Themas
+function hTakt(z,thema){var Ko=z.ko,t=heute(z),w=-1,f=-1;if(Ko.ziele.some(function(Z){return Z.phase==='MA'})||z.ma&&z.ma.saison)return false;
+ Ko.archiv.forEach(function(e){if(e.phase==='MA'&&e.art==='wahl'&&e.wie==='gewaehlt'){w=Math.max(w,e.tag);if(e.thema===thema)f=Math.max(f,e.tag)}});Ko.chronik.forEach(function(e){if(e.phase==='MA'){w=Math.max(w,e.start);if(e.thema===thema)f=Math.max(f,thema==='sport'?e.ende:e.start)}});return w>=0&&t>=w+OWN&&!(f>=0&&t<f+WIEDER)&&bereit()}
+function hThema(z){if(!hTakt(z,'title'))return null;var e=hLage(z),t=heute(z),da=-1;if(!e)return null;if(e.zeig)return{id:'title',art:'wahl',rang:5,titel:'ma.title.titel'};
+ z.ko.archiv.concat(z.ko.stapel).forEach(function(a){if(a.phase==='MA'&&a.thema==='title'&&a.art==='stand'&&!a.ziel)da=Math.max(da,a.tag)});return da>=0&&t<da+WIEDER?null:{id:'title',art:'stand',rang:1,titel:'ma.title.titel'}}
+function hp(k,n,e,ehr){return{k:'ma.title.'+k,n:n,e:e,ehr:ehr}}
+function hWahl(z){var E=hLage(z);if(!E||!E.zeig)throw new Error('Hunt the Title: keine Aussicht');var W=E.zwei?[E.ein,E.zwei]:[E.ein],B=E.B,A=E.ein.m[0],Zw=E.zwei&&E.zwei.m[1],na=fName(z,A.i,Zw&&Zw.i),nb=Zw&&fName(z,Zw.i,A.i),O=[],St=hol('AT3ARENASTUFE','arenastufe.js').STUFEN[B.stufe],R=hol('AT3ARENATURNIER','arenaturnier.js').ARTEN_T.leftovers;
+ E.ein.T.concat(B).forEach(function(t){var c=fZelle(z,t.k);if(c!=null&&O.length<8&&!O.some(function(o){return o.k===c}))O.push({k:c,name:t.ort||'?'})});
+ function pc(x){return Math.max(1,pz(x))}
+ // sicher ist die Einladung erst, wenn sie da ist
+ function ps(w,k){return k==='inv'&&!E.ge?Math.min(99,pz(w.inv)):pz(w[k])}
+ var ZE=E.ge?['sieg','tod']:['inv','sieg','tod'];
+ function weg(w,zwei){return{id:zwei?'two-'+A.i+'-'+Zw.i:'one-'+A.i,name:zwei?'ma.title.w.two':'ma.title.w.one',tage:E.tage,gewinn:[hp('g.titel',0,'wert','s'),hp(zwei?'g.sieg.two':'g.sieg',pc(w.sieg),'pct','s'),hp('g.gold',sRund(w.gold),'gold','s'),hp('g.voll',B.preis,'gold','w')],
+   preis:[hp(zwei?'p.two':'p.one',w.m.length,'men','w'),hp(zwei?'p.tod.two':'p.tod',pc(w.tod),'pct','s'),hp('p.fort',Math.max(1,Math.round(w.fort)),'days','s')],verzicht:[hp(zwei?'v.two':'v.one',E.tage,'days','w'),hp('v.raub',0,'wert','w'),hp('v.plan',0,'wert','w')]}}
+ var T0=[{d:W.length>1?{art:'vergleich',titel:'ma.title.t1',einheit:'pct',namen:['ma.title.w.one','ma.title.w.two'],paare:ZE.map(function(k){return{k:'ma.title.k.'+k,vor:ps(W[0],k),nach:ps(W[1],k),ehr:'s'}})}:
+   {art:'balken',titel:'ma.title.t1',einheit:'pct',werte:ZE.map(function(k){return{k:'ma.title.k.'+k,n:ps(W[0],k),ehr:'s'}})},satz:['ma.title.s1',{}],zeig:ZE.indexOf('sieg'),rufe:[['bliss','ma.title.r1']]},
+  {d:{art:'balken',titel:'ma.title.t2',einheit:'gold',werte:R.preis.map(function(p,i){return{k:'ma.title.runde'+(i+1),n:Math.round(p*St.preis),ehr:'w'}})},satz:['ma.title.s2',{}],zeig:3,rufe:[['greasepalm','ma.title.r2']]}];
+ if(O.length>1)T0.push({d:{art:'karte',titel:'ma.title.t3',orte:O,wege:O.slice(1).map(function(o,i){return[i,i+1]})},satz:['ma.title.s3',{ort:B.ort||'?',n:B.tag}],rufe:[['keeneye','ma.title.r3']]});
+ return{titel:'ma.title.titel',kurz:['ma.title.kurz.'+(E.ge?'brief':'ohne')+(Zw?'':'.one'),{a:na,b:nb||'',n:B.tag,ort:B.ort||'?'}],tafeln:T0,wege:W.map(function(w,i){return weg(w,i===1)}).concat({id:'no',name:'ma.title.w.no',tage:WIEDER,gewinn:[hp('g.no',0,'wert','w')],preis:[hp('p.no',0,'gold','w')],verzicht:[hp('v.no',WIEDER,'days','w')]})}}
+// Was fehlt: der beste Mann gegen einen Gegner der ersten und der letzten zwei Runden, daneben, was er je Kampf bräuchte, damit am Ende H_MIN herauskommt
+function hFehlt(z){var E=hLage(z),C=hol('AT3CHANCE','kampfchance.js'),m=E?E.best:hLeute(z,1)[0],W=WUND.gross,s=0;if(!m)throw new Error('Hunt the Title: niemand da');while(s<1&&eich(W,s).sieg<H_MIN)s+=.01;var soll=pz(Math.pow(s,.25)),L=E&&E.B||(TE().liste(z,heute(z),30).filter(istGross)[0]),R=hol('AT3ARENATURNIER','arenaturnier.js').ARTEN_T.leftovers.stufen;
+ function p(st){return pz(C.schaetze([m.g],st).sieg||0)}
+ return{titel:'ma.title.titel',kurz:['ma.title.fehlt',{a:fName(z,m.i),n:L?L.tag:heute(z)}],tafeln:[{d:{art:'vergleich',titel:'ma.title.f1',einheit:'pct',namen:['ma.title.hat','ma.title.soll'],paare:[{k:'ma.title.frueh',vor:p(R[0]),nach:soll,ehr:'s'},{k:'ma.title.spaet',vor:p(R[3]),nach:soll,ehr:'s'}]},satz:['ma.title.fs1',{a:R[0],b:R[3]}],zeig:1,rufe:[['keeneye','ma.title.fr1']]}],wege:[]}}
+function hStart(z,weg,Z){if(weg==='no')return{ok:1,ohne:1};var L=hPids(weg),E=hLage(z);if(!L.length||!L.every(function(i){return mann(z,i)}))return{ok:0,grund:'nobody'};if(!bereit()||!E||!TE())return{ok:0,grund:'closed'};if(z.ma&&z.ma.saison)return{ok:0,grund:'season'};
+ if(KO.binde(z,Z.id,L).length<L.length)return{ok:0,grund:'nobody'};Z.d={m:L,b:L.map(function(i){return fBereich(mann(z,i).g)}),t:-1,g:E.B.id,los:E.B.los,inv:E.ge?heute(z):0,q:null,e:null,z:null};fest(Z.d);hUebe(z,Z.d);return{ok:1}}
+// Die Tagesarbeit läuft nach dem Aufräumen des Komitees (40 KB). Darum belegt ziel.d von Anfang an so viel, wie es höchstens braucht, und wächst dabei nie
+function fest(d){d.r='';d.r=new Array(Math.max(0,330-JSON.stringify(d).length)+1).join('.')}
+function hUebe(z,d){d.m.forEach(function(i,j){fUebe(z,{m:i,b:d.b[j]})})}
+function hFrei(z,d){return d.m.filter(function(i,j){var p=mann(z,i);return p&&!fEigen(p,{b:d.b[j]})})}      // lebt und folgt Quintus
+function hGesund(z,L){return L.filter(function(i){return !z.gla.per[i].ruht})}
+// Einmal je Spieltag: üben lassen und das nächste Turnier belegen, erst ein kleines, mit der Einladung das große
+function hMorgen(z,Z){var d=Z.d,t=heute(z),E=EZ(),X=TE(),L=hFrei(z,d),tag=+d.g.split(':')[1],P,B,K,G,r;d.t=t;if(!E||!X)return;
+ fPlaene(z,Z).forEach(function(e){if(e.zu==='vor'&&e.ids.some(function(w){return L.indexOf(+w.slice(2))<0})){E.ab(z,e.q);d.z=null}});      // wer jetzt einem Befehl des Spielers folgt, wird nicht losgeschickt
+ if(!L.length)return;hUebe(z,d);if(!d.inv&&hGeladen(z,tag))d.inv=t;P=fPlaene(z,Z);
+ // Mit der Einladung geht keiner mehr zu einem kleinen, und zu einem, das nicht mehr passt, auch nicht
+ P=P.filter(function(e){if(e.zu!=='vor'||e.termin===d.g)return true;var x=X.termin(z,e.termin);if(!d.inv&&x&&e.ids.some(function(w){var c=fAussicht(z,x,+w.slice(2));return c&&c.sieg>=PASST}))return true;return !E.ab(z,e.q).ok});if(P.length||d.e)return;d.z=null;z.ko.n++;G=hGesund(z,L);
+ function los(e,ids){var q='ti'+Z.id+'x'+Z.start+'.'+t+'.'+e.id,s=E.start(z,{q:q,termin:e.id,ids:ids.map(function(i){return'm:'+i}),ersatz:[],ziel:Z.id});if(s.ok)d.z={k:e.k,ort:String(e.ort||'').slice(0,40),tag:e.tag};return s.ok?q:''}
+ if(d.inv){B=t<=d.los&&X.termin(z,d.g);if(!B||B.einlass)return;if(G.length<L.length&&t<abT(B))return;      // liegt einer, wartet der Eintrag bis zum Abreisetag
+  G=G.map(function(i){var c=X.chance(z,B,['m:'+i],Math.max(0,abT(B)-t));return[i,c.unbekannt||c.skulls===5?-1:c.sieg]}).sort(function(a,b){return b[1]-a[1]||a[0]-b[0]});r=G.map(function(e){return e[0]});d.q=r.length?los(B,r)||(r.length>1?los(B,r.slice(0,1)):'')||null:null;return}
+ K=hKleine(X.liste(z,t,30),{los:d.los},t);if(!K.length){d.aus=1;return}K=fSteigt(z,K);for(r=0;r<K.length;r++){var W=hWer(G.map(function(i){return fAussicht(z,K[r],i)}),K[r]).map(function(j){return G[j]});if(W.length&&(los(K[r],W)||W.length>1&&los(K[r],W.slice(0,1))))return}}
+function hTag(z,Z){var d=Z.d,t=heute(z),P,e;if(!d)return'hinfaellig';if(!d.inv&&hGeladen(z,+d.g.split(':')[1]))d.inv=t;if(d.q&&!d.e){e=TE()&&TE().ergebnis(z,d.q);if(e)d.e=[e.sieg,e.gold,e.siege]}P=fPlaene(z,Z);
+ if(!d.m.some(function(i){return mann(z,i)}))return Z.n+1<Z.tage&&P.some(function(p){return p.zu==='weg'})?undefined:'hinfaellig';if(P.length)return;if(d.e||t>d.los||d.aus&&!d.inv)return'fertig'}
+function hEnde(z,Z){var d=Z.d,E=EZ();if(!d)return;if(E)fPlaene(z,Z).forEach(function(e){if(e.zu==='vor')E.ab(z,e.q)});d.m.forEach(function(i,j){var p=mann(z,i);if(p&&p.tb&&(p.tb.b||p.tb).length&&!fEigen(p,{b:d.b[j]})){setze(z,p,[]);z.gla.zaehler++}})}
+function hStand(z,Z){var d=Z.d,L=d?d.m:hPids(Z.weg),da=L.filter(function(i){return mann(z,i)}),a=d?fAkte(z,Z):{siege:0,gold:0},t=heute(z),r=Math.max(0,Z.tage-Z.n),F=[{art:'wert',id:'wins',k:'ma.title.siege'}],P=d?fPlaene(z,Z):[],weg=P.some(function(e){return e.zu==='weg'}),eig=d&&!d.e&&t<=d.los&&da.length&&!weg&&!hFrei(z,d).length,s;
+ da.forEach(function(i){F.push({art:'person',id:String(i),k:fName(z,i,L.filter(function(x){return x!==i})[0])})});if(d&&d.z&&d.z.ort)F.push({art:'stadt',id:String(d.z.k),k:d.z.ort});
+ s=!d||da.length&&d.t<0?['ma.title.st.start',{}]:!da.length?['ma.title.st.tot',{}]:weg?[d.q?'ma.title.st.gross':'ma.title.st.fort',{ort:d.z&&d.z.ort||'?'}]:d.inv&&!d.e?['ma.title.st.brief',{n:+d.g.split(':')[1]}]:d.e?['ma.title.st.heim',{}]:d.z?['ma.title.st.klein',{ort:d.z.ort||'?',n:d.z.tag}]:['ma.title.st.leer',{n:r}];
+ return{teil:Z.tage?Z.n/Z.tage:0,schritt:s,spieler:eig?{k:'ma.title.eigen',wohin:'men:'+da[0]}:null,faeden:F,
+  wirkung:[{k:'ma.title.siege',vor:0,nach:a.siege,e:'wert',ehr:'w',quelle:'ma.star.q.akte'},{k:'ma.title.gold',vor:0,nach:a.gold,e:'gold',ehr:'w',quelle:'ma.star.q.akte'},{k:'ma.title.titelZahl',vor:0,nach:d&&d.e&&d.e[0]?1:0,e:'wert',ehr:'w',quelle:'ma.title.q.titel'},{k:'ma.title.leute',vor:L.length,nach:da.length,e:'men',ehr:'w',quelle:'ma.title.q.leute'}]}}
+// Zwischenstand: am Tag, an dem die Einladung kommt; war sie schon da oder kommt sie nicht, zur Halbzeit
+function hHalb(z){return hOffen(z).filter(function(Z){return Z.n>0&&!Z.d.e&&(Z.d.inv>Z.start?Z.d.inv===heute(z):Z.n===Math.floor(Z.tage/2))}).map(function(Z){return{id:'title',art:'stand',rang:1,ziel:Z.id,titel:'ma.title.titel'}})}
+function hBericht(z,Z,ende){var W=(ende&&Z.stand?Z.stand:hStand(z,Z)).wirkung,gesagt=Z.gewinn[1].n,soll=Z.gewinn[2].n,gold=W[1].nach,war=!!W[2].nach,brief=ende?hWarDort(Z):Z.d&&Z.d.inv,T0=[{d:{art:'balken',titel:'ma.title.b1',einheit:'gold',werte:[{k:'ma.star.gesagt',n:soll,ehr:'s'},{k:'ma.star.gezahlt',n:gold,ehr:'w'}]},satz:['ma.title.bs1',{}],zeig:1}];
+ if(ende)T0.push({d:{art:'balken',titel:'ma.title.b2',einheit:'men',werte:[{k:'ma.title.hin',n:W[3].vor,ehr:'w'},{k:'ma.title.her',n:W[3].nach,ehr:'w'}]},satz:[W[3].nach<W[3].vor?'ma.title.bs2.tot':'ma.title.bs2',{}],zeig:1});
+ if(Z.lauf&&Z.lauf.p.length>=3&&W[0].nach)T0.push({d:{art:'verlauf',titel:'ma.title.b3',einheit:'fights',reihen:[{k:Z.lauf.k,p:Z.lauf.p,ehr:Z.lauf.ehr}]},satz:['ma.title.bs3',{}],zeig:0});
+ return{titel:'ma.title.titel',kurz:[ende?war?'ma.title.e.titel':brief?'ma.title.e.'+brief:'ma.title.e.keine':brief?'ma.title.halb.brief':'ma.title.halb.ohne',{a:gesagt,b:W[0].nach,n:Math.max(0,Z.tage-Z.n)}],tafeln:T0,wege:[]}}
+function hWarDort(Z){var k=Z.stand&&Z.stand.schritt&&Z.stand.schritt[0]||'';return/st\.(heim|gross)$/.test(k)?'fast':/st\.brief$/.test(k)?'nicht':''}      // in der Chronik steht d nicht mehr, der letzte Stand schon
+
+// ══ MA8c: Pick a Sport (MANAGER_FAHRPLAN.md, „Große Entscheidungen“ 3) ══
+// 30 Tage nur eine Turnierart: Quintus meldet zu jedem Termin dieser Art den Besten an, der gerade frei ist (Aussicht mindestens PASST). Üben, Anmelden, Losschicken macht AT3EINSATZ, jede Phase mit ihren eigenen Regeln. Hier steht keine Art beim Namen, was sie kann.
+// Still, bis zwei Arten in den nächsten 30 Tagen je einen Termin haben, zu dem jemand antreten kann. Wege: die Art mit dem meisten erwarteten Preisgeld, daneben die übrige mit den wenigsten erwarteten Toten, dazu „none“ (30 Tage Ruhe).
+// Nach dem Ende ruht das Thema noch einmal WIEDER Tage: Es dauert so lange wie die Pause und reihte sich sonst lückenlos an sich selbst, nichts anderes käme mehr dran.
+// Steht hinter The Season, Make Him Famous und Hunt the Title zurück. Solange es läuft, schweigt The Ten-Day Drill als Wahl, sonst bände er die Männer.
+// Verzicht: Zu den anderen Arten schickt Quintus 30 Tage niemanden. „Yes, prepare him“ im Kalender beantwortet er dort mit „aus“ (Hülle um AT3EINSATZ.befehl). Der Spieler selbst darf überall hin.
+// ziel.d = {a: Art, t: letzter Suchtag, z:{k, ort, tag}}. Niemand wird fest gebunden, die Pläne halten ihre Leute selbst, frühestens P_VOR Tage vor der Abreise und ohne Ersatzmann: Wer wochenlang wartet, verdient nichts (gemessen, tools/ma8c-welt.cjs sport).
+var P_TAGE=30,P_HALB=15,P_KOPF=6,P_PLAENE=2,P_VOR=6,P_ARTEN=['gladiator','archery','beast','race'],P_PH={TR:0,BS:1,TK:2,HR:3};
+function pArt(t){return P_ARTEN[P_PH[t.ph]]||''}
+function pOffen(z){return z&&z.ko?z.ko.ziele.filter(function(Z){return Z.phase==='MA'&&Z.thema==='sport'&&Z.d}):[]}
+// Die Besten für einen Termin: [{id, c}], höchstens P_KOPF gefragt (Männer nach Stärke, Tiere wie die Phase sie nennt)
+function pBeste(z,t){var X=TE(),C=hol('AT3CHANCE','kampfchance.js'),n=Math.max(0,abT(t)-heute(z));return X.wesen(z,t).filter(function(e){return e.ok}).map(function(e){var m=/^m:/.test(e.id)&&mann(z,+e.id.slice(2));return{id:e.id,s:m?C.staerke(m.g):0}}).sort(function(a,b){return b.s-a.s||(a.id<b.id?-1:1)}).slice(0,P_KOPF)
+ .map(function(e){var c=X.chance(z,t,[e.id],n);if(c.unbekannt||c.skulls===5)return null;c=t.ph==='TR'?wund(t,c):{sieg:c.sieg,tod:c.tod||0,gold:c.sieg};return c.sieg>=PASST?{id:e.id,c:c}:null}).filter(Boolean).sort(function(a,b){return b.c.sieg-a.c.sieg||(a.id<b.id?-1:1)})}
+function pPasst(t,d,bis){return !t.einlass&&t.min===1&&d<=t.los&&heimT(t)<=bis&&!/coffins$/.test(t.name)&&!!pArt(t)}
+function pLage(z){var k=hKenn(z);if(PM.k===k)return PM.e;var X=TE(),C=hol('AT3CHANCE','kampfchance.js'),d=heute(z),A={},L=[],a,b,e=null;if(X&&C&&!C.AUS&&EZ()&&z.gla){X.liste(z,d,30).filter(function(t){return pPasst(t,d,d+P_TAGE)}).forEach(function(t){var w=pBeste(z,t)[0],o;if(!w)return;o=A[pArt(t)]||(A[pArt(t)]={a:pArt(t),n:0,gold:0,tod:0});o.n++;o.gold+=w.c.gold*t.preis;o.tod+=w.c.tod});
+  L=P_ARTEN.map(function(x){return A[x]}).filter(Boolean);a=L.slice().sort(function(x,y){return y.gold-x.gold})[0];b=L.filter(function(x){return x!==a}).sort(function(x,y){return x.tod-y.tod||y.gold-x.gold})[0];if(b)e={L:L,W:[a,b]}}PM={k:k,e:e};return e}
+function pThema(z){return hTakt(z,'sport')&&pLage(z)?{id:'sport',art:'wahl',rang:4,titel:'ma.sport.titel'}:null}
+function pp(k,n,e,ehr){return{k:'ma.sport.'+k,n:n,e:e,ehr:ehr}}
+function pWahl(z){var E=pLage(z);if(!E)throw new Error('Pick a Sport: keine zwei Arten');var L=E.L,idx=function(f){var m=0;L.forEach(function(x,i){if(f(x)>f(L[m]))m=i});return m},n=function(x){return'ma.sport.art.'+x.a};
+ function balken(t,e,f,s,ruf,ehr){return{d:{art:'balken',titel:'ma.sport.'+t,einheit:e,werte:L.map(function(x){return{k:n(x),n:f(x),ehr:ehr||'s'}})},satz:['ma.sport.'+s,{}],zeig:idx(f),rufe:[ruf]}}
+ return{titel:'ma.sport.titel',kurz:['ma.sport.kurz',{n:L.length}],tafeln:[balken('t1','dates',function(x){return x.n},'s1',['keeneye','ma.sport.r1']),balken('t2','gold',function(x){return sRund(x.gold)},'s2',['greasepalm','ma.sport.r2'])].concat(L.some(function(x){return x.tod>=.05})?balken('t3','graves',function(x){return rund(x.tod,1)},'s3',['bliss','ma.sport.r3']):[]),
+  wege:E.W.map(function(x){var tod=rund(x.tod,1);return{id:x.a,name:n(x),tage:P_TAGE,gewinn:[pp('g.'+x.a,0,'wert','s'),pp(x.n===1?'g.start.1':'g.start',x.n,'wert','s'),pp('g.gold',sRund(x.gold),'gold','s')],preis:[tod?pp('p.tod',tod,'wert','s'):pp('p.tod.0',0,'wert','s'),pp('p.wer',0,'wert','w')],verzicht:[pp('v.andere',P_TAGE,'days','w'),pp('v.plan',0,'wert','w')]}})
+   .concat({id:'none',name:'ma.sport.w.none',tage:WIEDER,gewinn:[pp('g.none',0,'wert','w')],preis:[pp('p.none',0,'gold','w')],verzicht:[pp('v.none',WIEDER,'days','w')]})}}
+function pStart(z,weg,Z){if(weg==='none')return{ok:1,ohne:1};if(P_ARTEN.indexOf(weg)<0||!bereit()||!EZ()||!TE())return{ok:0,grund:'closed'};if(z.ma&&z.ma.saison)return{ok:0,grund:'season'};Z.d={a:weg,t:-1,z:null};fest(Z.d);return{ok:1}}
+function pMorgen(z,Z){var d=Z.d,t=heute(z),E=EZ(),X=TE(),P,da={},n,bis=t+Z.tage-Z.n;d.t=t;if(!E||!X)return;E.liste(z).forEach(function(p){if(p.termin)da[p.termin]=1});P=fPlaene(z,Z);n=P.filter(function(p){return p.zu==='vor'}).length;
+ X.liste(z,t,Math.min(30,bis-t+1)).forEach(function(e){if(n>=P_PLAENE||pArt(e)!==d.a||da[e.id]||!pPasst(e,t,bis)||abT(e)-t>P_VOR)return;var L=pBeste(z,e);if(L.length&&E.start(z,{q:'sp'+Z.id+'x'+Z.start+'.'+t+'.'+e.id,termin:e.id,ids:[L[0].id],ersatz:[],ziel:Z.id}).ok)n++});
+ P=fPlaene(z,Z).sort(function(a,b){return a.tag-b.tag})[0];P=P?P.termin&&X.termin(z,P.termin):X.liste(z,t,Math.min(30,bis-t+1)).filter(function(e){return pArt(e)===d.a&&pPasst(e,t,bis)&&pBeste(z,e).length})[0];d.z=P?{k:P.k,ort:String(P.ort||'').slice(0,40),tag:P.tag}:null;z.ko.n++}
+function pHuelle(){var E=EZ();if(!E||E.ma8c||typeof E.befehl!=='function')return;var alt=E.befehl;E.ma8c=1;E.befehl=function(z,art,w){var Z=pOffen(z)[0],t=Z&&art==='maPlan'&&w&&w.ziel==null&&TE()&&TE().termin(z,w.termin);if(!t||pArt(t)===Z.d.a)return alt.apply(E,arguments);
+  alt.call(E,z,art,Object.assign({},w,{termin:'TR:0'}));if(z.ma&&z.ma.meld&&z.ma.meld.q===w.q)z.ma.meld.grund='aus'}}      // Tag 0 gibt es nicht: abgelehnt wird auf dem vorhandenen Weg, der Grund heißt „Quintus has the day off“
+function pStand(z,Z){var d=Z.d,a=d?fAkte(z,Z):{n:0,siege:0,gold:0,tot:0},P=d?fPlaene(z,Z):[],F=[{art:'wert',id:'gold',k:'ma.sport.gold'}],weg=P.some(function(p){return p.zu==='weg'}),r=Math.max(0,Z.tage-Z.n);if(d&&d.z&&d.z.ort)F.push({art:'stadt',id:String(d.z.k),k:d.z.ort});
+ return{teil:Z.tage?Z.n/Z.tage:0,schritt:!d||d.t<0?['ma.sport.st.start',{}]:weg&&d.z?['ma.sport.st.fort',{ort:d.z.ort||'?'}]:d.z?['ma.sport.st.plan',{ort:d.z.ort||'?',n:d.z.tag}]:['ma.sport.st.leer',{n:r}],spieler:null,faeden:F,
+  wirkung:[{k:'ma.sport.gold',vor:0,nach:a.gold,e:'gold',ehr:'w',quelle:'ma.star.q.akte'},{k:'ma.sport.starts',vor:0,nach:a.n,e:'wert',ehr:'w',quelle:'ma.star.q.akte'},{k:'ma.sport.siege',vor:0,nach:a.gew||0,e:'wert',ehr:'w',quelle:'ma.star.q.akte'},{k:'ma.sport.tote',vor:0,nach:a.tot,e:'wert',ehr:'w',quelle:'ma.star.q.akte'}]}}
+function pBericht(z,Z,ende){var W=(ende&&Z.stand?Z.stand:pStand(z,Z)).wirkung,T0=[{d:{art:'balken',titel:'ma.title.b1',einheit:'gold',werte:[{k:'ma.star.gesagt',n:Z.gewinn[2].n,ehr:'s'},{k:'ma.star.gezahlt',n:W[0].nach,ehr:'w'}]},satz:['ma.sport.bs1',{}],zeig:1},
+  {d:{art:'balken',titel:'ma.sport.b2',einheit:'dates',werte:[{k:'ma.sport.starts',n:W[1].nach,ehr:'w'},{k:'ma.sport.siege',n:W[2].nach,ehr:'w'},{k:'ma.sport.tote',n:W[3].nach,ehr:'w'}]},satz:[W[3].nach?'ma.sport.bs2.tot':'ma.sport.bs2',{}],zeig:W[3].nach?2:1}];
+ return{titel:'ma.sport.titel',kurz:[ende?W[1].nach?'ma.sport.e':'ma.sport.e.leer':W[1].nach?'ma.sport.halb':'ma.sport.halb.leer',{a:W[1].nach,b:W[2].nach,n:Math.max(0,Z.tage-Z.n)}],tafeln:T0,wege:[]}}
+function pEnde(z,Z){var E=EZ();if(Z.d&&E)fPlaene(z,Z).forEach(function(e){if(e.zu==='vor')E.ab(z,e.q)})}
+function pHalb(z){return pOffen(z).filter(function(Z){return Z.n===P_HALB}).map(function(Z){return{id:'sport',art:'stand',rang:1,ziel:Z.id,titel:'ma.sport.titel'}})}
+// Was am Morgen herauskam, gilt in themen einen Augenblick später, wenn sich am Tisch nichts getan hat
+var MT={k:'',h:null,p:null};
+function mKenn(z){var K=z.ko,A=K.archiv,C=K.chronik;return(z.wg?z.wg.seed:0)+'|'+z.tick+'|'+K.seit+'|'+K.ziele.length+'|'+A.length+'|'+(A.length?A[A.length-1].id:'')+'|'+(C.length?C[C.length-1].id:'')}
+// Der Takt beider Themen: am Morgen die Lage rechnen (themen findet sie fertig), danach einmal je Spieltag die Tagesarbeit
+(function(){var alt=KO.schritt;KO.schritt=function(z){var neu=z&&z.ko&&z.ko.d!==heute(z),r;if(neu)try{var s=sThema(z),h=hThema(z);MT={k:mKenn(z),h:h,p:!s&&!(h&&h.art==='wahl')&&!fThema(z,null)?pThema(z):null}}catch(x){}
+  r=alt.apply(KO,arguments);try{var H=hOffen(z),S=pOffen(z);if(H.length||S.length){TE();fSperren()}if(S.length)pHuelle();H.forEach(function(Z){if(Z.d.t!==heute(z)){hMorgen(z,Z);fest(Z.d)}});S.forEach(function(Z){if(Z.d.t!==heute(z)){pMorgen(z,Z);fest(Z.d)}})}catch(x){if(root.console)root.console.warn('MA8c:',x)}return r}})();
+
 // ── Anmelden: je Thema die eigenen Funktionen ──
-function alleThemen(z){var L=themen(z),s;if(sLaeuft(z)){L=L.filter(function(t){return t.art!=='wahl'});KO.offen(z).forEach(function(Z){if(Z.phase==='MA'&&Z.thema==='season'&&Z.n===S_HALB)L.push({id:'season',art:'stand',rang:1,ziel:Z.id,titel:'ma.season.titel'})})}
- else{if((s=sThema(z)))L.push(s);if((s=fThema(z,s)))L.push(s)}return L.concat(fHalb(z))}
-function istS(Z){return !!Z&&Z.thema==='season'}
-function istF(Z){return !!Z&&Z.thema==='star'}
+function alleThemen(z){var L=themen(z),s,h,f;if(sLaeuft(z)){L=L.filter(function(t){return t.art!=='wahl'});KO.offen(z).forEach(function(Z){if(Z.phase==='MA'&&Z.thema==='season'&&Z.n===S_HALB)L.push({id:'season',art:'stand',rang:1,ziel:Z.id,titel:'ma.season.titel'})})}
+ else{if(pOffen(z).length)L=L.filter(function(t){return t.art!=='wahl'});if(z.ko.ziele.some(function(Z){return Z.phase==='MA'}))return L.concat(fHalb(z),hHalb(z),pHalb(z));      // neben einem eigenen Ziel fragt er nichts Großes
+  var fertig=MT.k===mKenn(z);if((s=sThema(z)))L.push(s);if((h=fertig?MT.h:hThema(z)))L.push(h);if((f=fThema(z,s)))L.push(f);if(!s&&!f&&!(h&&h.art==='wahl')&&(f=fertig?MT.p:pThema(z)))L.push(f)}return L.concat(fHalb(z),hHalb(z),pHalb(z))}
+var TH={drill:{start:start,tag:tag,stand:stand,ende:ende},season:{wahl:sWahl,bericht:sBericht,start:sStart,tag:sTag,stand:sStand,ende:sEnde},star:{wahl:fWahl,bericht:fBericht,start:fStart,tag:fTag,stand:fStand,ende:fEnde},
+ title:{wahl:hWahl,bericht:hBericht,start:hStart,tag:hTag,stand:hStand,ende:hEnde},sport:{wahl:pWahl,bericht:pBericht,start:pStart,tag:function(z,Z){if(!Z.d)return'hinfaellig'},stand:pStand,ende:pEnde}};
+function von(Z){return TH[Z&&Z.thema]||TH.drill}
 KO.melde({id:'MA',themen:alleThemen,
- vortrag:function(z,t){if(t.id==='drill')return vortrag(z,t);var f=t.id==='star';if(t.art==='wahl')return f?fWahl(z):sWahl(z);var Z=KO.ziel(z,t.ziel);if(!Z)throw new Error('Ziel fehlt: '+t.ziel);return(f?fBericht:sBericht)(z,Z,t.art==='ende')},
- start:function(z,w,Z){return(istF(Z)?fStart:istS(Z)?sStart:start)(z,w,Z)},tag:function(z,Z){return(istF(Z)?fTag:istS(Z)?sTag:tag)(z,Z)},stand:function(z,Z){return(istF(Z)?fStand:istS(Z)?sStand:stand)(z,Z)},ende:function(z,Z,wie){return(istF(Z)?fEnde:istS(Z)?sEnde:ende)(z,Z,wie)}});T();
-var P={WEG:WEG,MENGE:MENGE,frei:frei,schaetze:schaetze,unser:unser,zaehle:zaehle,season:{thema:sThema,stark:sStark,plaene:sPlaene,wege:sWege,kenn:sKenn,KOPFE:KOPFE,BESTER:BESTER,OWN:OWN,GEDULD:GEDULD},star:{kandidaten:fKand,thema:fThema,PASST:PASST,wund:wund,WIEDER:WIEDER,TAGE:F_TAGE}};if(NODE)module.exports=P;root.AT3KOMA=P;
+ vortrag:function(z,t){if(t.id==='drill')return vortrag(z,t);var H=TH[t.id];if(t.art==='wahl')return H.wahl(z);if(t.id==='title'&&!t.ziel)return hFehlt(z);var Z=KO.ziel(z,t.ziel);if(!Z)throw new Error('Ziel fehlt: '+t.ziel);return H.bericht(z,Z,t.art==='ende')},
+ start:function(z,w,Z){return von(Z).start(z,w,Z)},tag:function(z,Z){return von(Z).tag(z,Z)},stand:function(z,Z){return von(Z).stand(z,Z)},ende:function(z,Z,wie){return von(Z).ende(z,Z,wie)}});T();
+var P={WEG:WEG,MENGE:MENGE,frei:frei,schaetze:schaetze,unser:unser,zaehle:zaehle,season:{thema:sThema,stark:sStark,plaene:sPlaene,wege:sWege,kenn:sKenn,KOPFE:KOPFE,BESTER:BESTER,OWN:OWN,GEDULD:GEDULD},star:{kandidaten:fKand,thema:fThema,PASST:PASST,wund:wund,WIEDER:WIEDER,TAGE:F_TAGE},
+ title:{lage:hLage,thema:hThema,eich:function(x){return eich(WUND.gross,x)},H_MIN:H_MIN},sport:{lage:pLage,thema:pThema}};if(NODE)module.exports=P;root.AT3KOMA=P;
 })(typeof self!=='undefined'?self:globalThis);
