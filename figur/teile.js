@@ -148,6 +148,7 @@ const RU=(typeof module==='object'&&module.exports?require('./ruestung.js'):W.MG
 
 const PIX=new WeakMap(),pixel=b=>b.c.getContext('2d').getImageData(0,0,b.w,b.h).data;
 // ════════ Eine Figur ════════
+const BREITKOPF=/^(axe|mace|club|hammer)$/;
 class Figur{
  constructor(a,Q){this.a=a;this.Q=Q;this.th=this.th0=basis(a);this.spin=null;this.lang=1/* Waffe zeigt auf den Betrachter zu: im Bild kürzer */;this.lagen=[];this.gelenke={};this.beine={};this.beinM={};this.radius={l:10,r:10.5};this.zeichen=null;this.zl=null;this.um=null;this.wartet=true;this.einmal=false/* true: Felder gleich zurückgeben, rumpfM gilt dann nicht */}
  stoffe(it){return stoffe(it,this.Q)}waffeHinten(){return!!this.a.umdrehen&&!vonHinten(this.a)&&cosG(this.th)<-.09}
@@ -174,7 +175,7 @@ class Figur{
   const wo=()=>['r','l'].map(s=>this.schulter(s,s0(s),chest)),aktiv=a.wind>0||a.swing>0||a.block||a.guardTime>0||a.shieldBashTimer>0||a.practiceResponse||o.fest/* PK5: Hand am Amboss, am Beutel, an der Peitsche */;let[R,L]=wo();const S=frei?voll(sinG(this.th0)):1;
   if(!spin){const r0=s0('r'),l0=s0('l'),k=(h,g)=>aktiv&&!frei?glatt(Math.hypot(h.x-g.x,h.y-g.y)/14):0,km=1-k(main,gait0.m),ko=1-k(off,gait0.o),dr=R.x-r0.x-1.5*(R.x>chest.x?1:-1),dl=L.x-l0.x-(L.x>chest.x?1:-1);
    if(beide){const d=(dr+dl)/2;main.x+=d;off.x+=d;if(Math.abs(S)<1||S<0)for(const h of[main,off])h.x=chest.x+(h.x-chest.x)*S}
-   else{const zu=(h,r,d,m)=>{h.x+=d*m;const v=h.x-r.x;h.x+=v*(S-1)*(aktiv&&!frei?0:1)};zu(main,R,dr,km);zu(off,L,dl*(schild&&dl>0?.45:1),ko);const c=voll(cosG(this.th0)),v=(a.state==='move'?1.6:3.6)*Math.max(0,c)*S;/* halb vorn hängt der hintere Arm etwas weiter vor */if(S>0&&!schild)off.x+=v*ko;else if(S<0)main.x+=v*km}
+   else{const zu=(h,r,d,m)=>{h.x+=d*m;const v=h.x-r.x;h.x+=v*(S-1)*(aktiv&&!frei?0:1)};zu(main,R,dr*(schild&&dr<0&&BREITKOPF.test(w.id)?.35:1)/* PK7a: sonst liegt der breite Waffenkopf im Stehen und Gehen genau auf dem Schild */,km);zu(off,L,dl*(schild&&dl>0?.45:1),ko);const c=voll(cosG(this.th0)),v=(a.state==='move'?1.6:3.6)*Math.max(0,c)*S;/* halb vorn hängt der hintere Arm etwas weiter vor */if(S>0&&!schild)off.x+=v*ko;else if(S<0)main.x+=v*km}
    if(S<1&&w.id!=='fist'){const x=Math.cos(winkel)*S,y=Math.sin(winkel);this.lang=Math.max(.3,Math.hypot(x,y));winkel=Math.atan2(y,x)}
    if(!frei&&this.th0===45&&aktiv){let t=45;const weit=()=>Math.hypot(main.x-R.x,main.y-R.y)>R0;while(t<88&&weit()){this.th=++t;[R,L]=wo()}}}
   if(!spin)this.haengen(o,main,off,R,L,aktiv);
