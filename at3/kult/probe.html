@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../pruefen/schutz.js?v=b6bc0c58"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Der Kult: Musterstück</title>
+<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../pruefen/schutz.js?v=8491ea96"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Der Kult: Musterstück</title>
 <!-- WAS DIE DATEI TUT: SK10 (SEKTE_FAHRPLAN.md): Prüfseite für das Musterstück des Kults: Andachtssaal, die Szene „The lame shall walk“, die Seite des Vorhabens und das Ereignis „That Was Not Us“. Alle Zahlen sind Beispiele. Nicht im Spiel verlinkt.
      Adresse: ?zeig=szene|saal|vorhaben|ereignis öffnet gleich, &nur=1 ohne Handyrahmen, &still=1 Standbild (wie „Bewegung reduzieren“), &t=Sekunde hält dort an, &wahl=a|b beim Ereignis. -->
-<link rel="stylesheet" href="../schrift.css?v=b6bc0c58"><link rel="stylesheet" href="../komitee/komitee.css?v=b6bc0c58">
+<link rel="stylesheet" href="../schrift.css?v=8491ea96"><link rel="stylesheet" href="../komitee/komitee.css?v=8491ea96">
 <style>
 html,body{height:100%}body{margin:0;background:#2b2118;color:#f0dfb4;font:21px/1.2 "AT3 Text",monospace;-webkit-font-smoothing:none}main{max-width:900px;margin:0 auto;padding:14px 12px 60px}
 h1{font-size:32px;margin:0;color:#f0c46a;font-weight:400}h2{font-size:25px;margin:24px 0 4px;color:#f0c46a;font-weight:400}p{margin:4px 0}
@@ -16,7 +16,7 @@ h1{font-size:32px;margin:0;color:#f0c46a;font-weight:400}h2{font-size:25px;margi
 <h2>Kleine Szenen im Saal</h2><div class="knopf" id="leben"></div><h2>Die Leute</h2><div id="leute"></div>
 </main><div id="handy"><div id="rahmen"></div><button id="raus">Schließen</button></div>
 <script>self.L4={MASS:52,RAND:16,ZELLE:8};self.L4U={typen:{},karte:function(){},leinwand:function(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}};</script>
-<script src="../ludus/unten/bausteine.js?v=b6bc0c58"></script><script src="muster.js?v=b6bc0c58"></script>
+<script src="../ludus/unten/bausteine.js?v=8491ea96"></script><script src="muster.js?v=8491ea96"></script>
 <script>
 (function(){'use strict';var Q=new URLSearchParams(location.search),$=function(i){return document.getElementById(i)},M=L4KULTMUSTER,rahmen=$('rahmen'),handy=$('handy');if(Q.get('nur'))document.body.className='nur';
 var P=self.SK_PROBE={bereit:false};
@@ -24,7 +24,7 @@ function auf(was,breit,o){o=Object.assign({still:!!Q.get('still')},o||{});handy.
 $('raus').onclick=function(){M.weg();handy.className=''};document.addEventListener('keydown',function(e){if(e.key==='Escape')$('raus').onclick()});
 function knopf(wo,t,f){var b=document.createElement('button');b.textContent=t;b.onclick=f;$(wo).appendChild(b)}
 var N={szene:'Die Szene',saal:'Der Saal',vorhaben:'Das Vorhaben',ereignis:'Das Ereignis'};
-M.laden('../','b6bc0c58').then(function(){['handyknoepfe','breitknoepfe'].forEach(function(z,i){Object.keys(N).forEach(function(k){knopf(z,N[k],function(){auf(k,i===1)})})});
+M.laden('../','8491ea96').then(function(){['handyknoepfe','breitknoepfe'].forEach(function(z,i){Object.keys(N).forEach(function(k){knopf(z,N[k],function(){auf(k,i===1)})})});
  M.LEBEN.forEach(function(l,i){knopf('leben',l.n,function(){auf('saal',innerWidth>700,{erste:i})})});
  Object.keys(M.figuren).forEach(function(k){var F=M.figuren[k],f=document.createElement('figure'),c=document.createElement('canvas'),n=Object.keys(F.d.folgen),t=0;c.width=190;c.height=150;f.appendChild(c);var p=document.createElement('figcaption');f.appendChild(p);$('leute').appendChild(f);
   setInterval(function(){if(handy.className==='an'||document.hidden)return;t+=.12;var g=c.getContext('2d'),w=n[Math.floor(t/3)%n.length];p.textContent=k+': '+w;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,190,150);g.imageSmoothingEnabled=false;g.setTransform(2,0,0,2,0,0);M.figur(g,{wer:k,f:w,t:t%3,x:46,y:68,r:1})},120)});
