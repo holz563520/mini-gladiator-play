@@ -18,6 +18,11 @@
 // Befehle: hrUebung {q, id, tag, was 'sprint'|'distance'|'both'|'weight'|'rest'|''} Tag des Spielers · hrPlan {q, id, tage:[{tag, was}], ziel} ersetzt den Plan, Tage des Spielers bleiben, außer Reise und Rennen
 //  fallen darauf (ziel 1 = Herkunft 'ziel') · hrFrei {q, id} Plan weg. Quittung in daten(z).meld {n, q, ok, grund: '' | gone | late (nicht in den nächsten 14 Tagen) | busy | away | hurt (heute verwundet, kein Rad) | full | off, zahl}.
 //  Meldung at3:rennstall, Frage kern.rennstall(id)
+// HR11, Titel und The Form Book: Wer an Tag 26 in Liga 5 das Finale gewinnt (gelaufen am Tag danach), bekommt einen Namen aus TITEL (Feld ti, höchstens einer je Hund). Zum Titel merkt sich der Eintrag Name und Rasse (nm);
+//  ist der Hund nicht mehr da, bleibt eine Zeile in z.hr.ehre [id, name, rasse, titel, tag, 's' verkauft | 'x' tot | 'f' fort, höchstens 8]. Alte Bekannte je Hund: Feld rv {fremder Hund: [davor, dahinter]}, höchstens RIV,
+//  gezählt aus den gebuchten Läufen in z.hrt (rennturnier.js), rm = [Tag, Läufe] merkt, bis wohin. Was heute gelaufen wurde, zählt buch() sofort mit.
+//  daten(z, id) dazu tier {id, name, rasse, seed, titel, da, fort, wie, frische, gesund, werte}, form [[tag, frische, tempo, ausdauer]] aus der Kurve, vor [[tag, frische, tempo, ausdauer]] = Prognose der Plantage (geschätzt),
+//  rivalen, wer {Kennung:{name, besitzer}}, orte {k:Name}, ehre. daten(z).ehre = alle Champions, die fort sind. Notausschalter der Seite ?hr11=0: Titel und Buch bleiben liegen, neue Titel gibt es keine.
 //
 // Tageslauf: einmal je Spieltag, gleich am Morgen (kern.js, nach dem Training, das zuvor heilt): Frische +NACHT je Nacht, dann der Plantag: Übung im Rad (lernt über AT3RENNWERTE.lerne, Frische −LAUF),
 //  Reise oder Heimreise (−REISE; auch ohne Planzeichen, wenn der Hund im Turnier z.hrt mit st hin oder heim steht). Wer morgens verwundet, auf der Hatz, im Tierturnier oder schon in der Sandgrube ist, läuft nicht: der Tag fällt aus.
@@ -30,6 +35,7 @@
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.location.search||'';
 var AUS=/[?&]hr3?=0(?![0-9])/.test(Q),TAG=12000,STAND=1,VOR=14,MAXE=18,RENNEN=12,KURVE=30,MAXQ=64,MAXB=10800,NACHT=15,LAUF=20,REISE=5,EASY=15,ALLOUT=30,WUND=50,HEIL=15,PFOTE=25;
+var AUS11=/[?&]hr11=0(?![0-9])/.test(Q),EHRE=8,RIV=6,TITEL=['Terror of the Postman','Faster Than the Rent','The Reason Hares Pray','Seen Only from Behind','Undefeated by Sausages','Quicker Than Justice','First to Every Funeral','Late for Nothing','Pride of Several Gamblers','Chased by Creditors','Scourge of the Slow','Gone Before the Bill'];
 var WAS={sprint:'s',distance:'d',both:'b',weight:'w',rest:'r',road:'o',race:'c',home:'h'},WORT={s:'sprint',d:'distance',b:'both',w:'weight',r:'rest',o:'road',c:'race',h:'home'},VON={s:'spieler',p:'plan',z:'ziel'};
 var RAD='sdbw',WEG='och',FORT=RAD+WEG,TEIL={rest:'r',road:'o',fight:'c',race:'c',home:'h'},NACHART={dash:'s',mile:'b',long:'d',weight:'w'},ARTEN=['dash','mile','long','weight'];
 var GEH={};
@@ -67,7 +73,28 @@ function neu(z){return{tag:tagVon(z),t:{},q:[]}}
 function ein(z,id){var S=z&&z.hr;return S&&S.t&&eigen(S.t,id)?S.t[id]:null}
 function anlegen(z,id){var S=z.hr||(z.hr=neu(z));if(eigen(S.t,id))return S.t[id];if(Object.keys(S.t).length>=MAXE)return null;return S.t[id]={f:100,r:[1000,1000,1000],p:null,u:-1,kd:-1,x:-1,g:0,b:[],bz:[0,0,0,0],k:'',ti:null,ma:null}}
 function leer(e,d){return !e.p&&e.f>=100&&!e.g&&e.r[0]===1000&&e.r[1]===1000&&e.r[2]===1000&&!e.b.length&&!e.ti&&e.u<d&&e.kd<d}
-function aufraeumen(z){var S=z.hr;if(S&&S.t&&!Object.keys(S.t).length&&!S.q.length){z.hr=null}}
+function aufraeumen(z){var S=z.hr;if(S&&S.t&&!Object.keys(S.t).length&&!S.q.length&&!(S.ehre&&S.ehre.length)){z.hr=null}}
+
+// ── HR11: Titel, Erinnerung, alte Bekannte ──
+// Gewonnenes Finale von Tag 26 in Liga 5? Das Finale läuft immer am zweiten Tag des Turniers, Vorlauf und Halbfinale am ersten
+function champion(b){var K=mod('AT3RENNTERMINE','hunderennen-termine.js'),p;if(!K||!b||b[2]!==5||b[3]!==1)return false;p=K.platz(b[0]-1);return !!(p&&p.form==='gross'&&p.art===ARTEN[b[1]])}
+function betiteln(z,id,e,o){if(AUS11||e.ti||!e.b.some(champion))return;var S=z.hr,hat={},k,L;for(k in S.t)if(S.t[k].ti)hat[S.t[k].ti]=1;(S.ehre||[]).forEach(function(r){hat[r[3]]=1});
+ L=TITEL.filter(function(x){return !hat[x]});if(!L.length)L=TITEL;e.ti=L[hash((z.seed>>>0)+':'+id+':'+tagVon(z))%L.length];merke(e,o)}
+function merke(e,o){if(e&&e.ti&&o&&!e.nm)e.nm=[String(o.name||'').slice(0,40)||'?',String(o.rasse||'').slice(0,24)||'?']}
+// Wie ist er gegangen? Aus dem Spielstand, damit nach dem Laden dasselbe dasteht: tot weiß der Tierstall, aus dem Zwinger kommt ein Hund sonst nur durch Verkauf (Hatz tötet nie), Gefangene stehen in den Büchern von Wildfang und Tierhandel; sonst nur: fort
+function wieFort(z,id,name){var S=z.tks,x=S&&S.t&&S.t[id],W=z.gla&&z.gla.wf&&z.gla.wf.log||[],d=tagVon(z);if(x&&x.x!=null||(S&&S.ehre||[]).some(function(r){return r[0]===id&&r[5]==='x'}))return 'x';if(id.charAt(0)==='h')return 's';
+ return W.some(function(l){return l.vk&&l.ok&&l.name===name&&l.tag>=d-1})||(z.thd&&z.thd.log||[]).some(function(l){return l.was==='vk'&&l.ok&&l.id===id.slice(2)})?'s':'f'}
+function ehren(z,id,e,tag){if(!e.ti||!e.nm)return;var S=z.hr;S.ehre=(S.ehre||[]).filter(function(r){return r[0]!==id});S.ehre.push([id,e.nm[0],e.nm[1],e.ti,Math.max(0,tag),wieFort(z,id,e.nm[0])]);if(S.ehre.length>EHRE)S.ehre.shift()}
+function ehre(z){var S=z.hr,R=[],L=null,D=null,id;if(!S||S.roh||!S.t)return R;(S.ehre||[]).forEach(function(r){R.push({id:r[0],name:r[1],rasse:r[2],titel:r[3],tag:r[4],wie:r[5]})});
+ for(id in S.t){var e=S.t[id];if(!e.ti||!e.nm)continue;L=L||alle(z);if(eins(L,id))continue;D=D||TT().lebt(z);if(!D['$'+id.slice(2)])R.push({id:id,name:e.nm[0],rasse:e.nm[1],titel:e.ti,tag:tagVon(z),wie:wieFort(z,id,e.nm[0])})}
+ return R.sort(function(a,b){return b.tag-a.tag})}
+// Läufe aus z.hrt, die noch in keinem Buch bei den Bekannten stehen: [[eigene Kennung, fremde Kennung, 1 = wir waren davor]], dazu die neue Marke
+function begegnungen(z){var T=z.hrt,S=z.hr,m=S&&S.rm||[-1,0],R=[],TU;if(!T||T.roh)return{L:R,m:m};TU=mod('AT3RENNTURNIER','rennturnier.js');if(!TU||!TU.tafel)return{L:R,m:m};
+ [T.letzt,T.st?T:null].forEach(function(O){if(!O||!Array.isArray(O.erg)||!O.erg.length||O.tag<m[0])return;var ab=O.tag===m[0]?m[1]:0;if(O.erg.length<=ab)return;
+  TU.tafel(z,O).slice(ab).forEach(function(l){l.bahnen.forEach(function(a){if(!a.eigen)return;l.bahnen.forEach(function(b){if(/^f:/.test(b.id))R.push([a.id,b.id.slice(2),a.platz<b.platz?1:0])})})});m=[O.tag,O.erg.length]});return{L:R,m:m}}
+function bekannte(rv,L,id){var r=kopie(rv||{});L.forEach(function(x){if(x[0]!==id)return;var e=eigen(r,x[1])?r[x[1]]:(r[x[1]]=[0,0]);e[x[2]?0:1]=Math.min(99,e[x[2]?0:1]+1)});
+ var K=Object.keys(r).sort(function(a,b){return r[b][0]+r[b][1]-r[a][0]-r[a][1]||(a<b?-1:1)}).slice(0,RIV),o={};K.forEach(function(k){o[k]=r[k]});return o}
+function zaehleBekannte(z){var S=z.hr,B;if(!z.hrt||!S)return;B=begegnungen(z);if(!B.L.length&&(!S.rm||S.rm[0]===B.m[0]&&S.rm[1]===B.m[1]))return;for(var id in S.t)if(B.L.some(function(x){return x[0]===id}))S.t[id].rv=bekannte(S.t[id].rv,B.L,id);S.rm=B.m}
 
 // ── Plan ──
 function zeichen(e,d,nr){var p=e&&e.p,i=p?d-p[0]:-1;return p&&i>=0&&i<p[1].length?p[nr].charAt(i):'.'}
@@ -110,17 +137,17 @@ function schritt(z){var S=z.hr,E,L,d=tagVon(z);if(!z.gla||S&&S.roh)return;if(AUS
  if(S&&S.tag>=d)return;if(!S&&z.tick%TAG>=20)return;E=einsatz(z);if(!S&&!E.length&&!z.hrt)return;L=alle(z);      // ohne Stand nur ein Blick am Morgen
  E.forEach(function(x){x.ids.forEach(function(id){if(!ein(z,id)&&eins(L,id)&&voraus(z,id,d,E))anlegen(z,id)})});
  if(z.hrt&&Array.isArray(z.hrt.ids))z.hrt.ids.forEach(function(id){if(turnier(z,id)&&!ein(z,id)&&eins(L,id))anlegen(z,id)});
- S=z.hr;if(!S)return;var n=Math.max(1,d-S.tag),D=null,H=TT().horn(z);S.tag=d;
+ S=z.hr;if(!S)return;zaehleBekannte(z);var n=Math.max(1,d-S.tag),D=null,H=TT().horn(z);S.tag=d;
  Object.keys(S.t).forEach(function(id){var e=S.t[id],o=eins(L,id);
-  if(!o){D=D||TT().lebt(z);if(!D['$'+id.slice(2)])delete S.t[id];else e.p=null;return}      // verkauft oder tot: vergessen · auf Reise zwischen eigenen Parks: nur der Plan endet
-  e.f=Math.min(100,e.f+NACHT*n);if(e.g)e.g=H?0:Math.max(0,e.g-HEIL*n);var M=lies(e,d),c=was(z,id,d,E);
+  if(!o){D=D||TT().lebt(z);if(!D['$'+id.slice(2)]){ehren(z,id,e,d-1);delete S.t[id]}else e.p=null;return}      // verkauft oder tot: vergessen · auf Reise zwischen eigenen Parks: nur der Plan endet
+  betiteln(z,id,e,o);merke(e,o);e.f=Math.min(100,e.f+NACHT*n);if(e.g)e.g=H?0:Math.max(0,e.g-HEIL*n);var M=lies(e,d),c=was(z,id,d,E);
   if(RAD.indexOf(c)>=0){if(e.u!==d&&!haelt(z,o))laufe(e,c,d);else if(e.u!==d){e.x=d;delete M[d]}}
   else if(c==='o'||c==='h'||c==='.'&&reist(z,id))e.f=Math.max(0,e.f-REISE);
   schreibe(e,M,d);if(leer(e,d)){delete S.t[id];return}punkt(e,d)});
  schlank(S);melden(z);aufraeumen(z)}
 function aus(z){var S=z.hr,d=tagVon(z);Object.keys(S.t).forEach(function(id){var e=S.t[id];e.p=null;if(leer(e,d))delete S.t[id]});aufraeumen(z)}
 // Höchstens MAXB Zeichen: zuerst gehen die ältesten Rennen der längsten Bücher, dann die ältesten Punkte der längsten Kurven
-function schlank(S){var n=0;while(JSON.stringify(S.t).length>MAXB&&n++<600){var g=null,id;for(id in S.t)if(S.t[id].b.length>1&&(!g||S.t[id].b.length>g.b.length))g=S.t[id];if(g){g.b.shift();continue}
+function schlank(S){var n=0;while(JSON.stringify(S.t).length+(S.ehre?JSON.stringify(S.ehre).length:0)>MAXB&&n++<600){var g=null,id;for(id in S.t)if(S.t[id].b.length>1&&(!g||S.t[id].b.length>g.b.length))g=S.t[id];if(g){g.b.shift();continue}
   for(id in S.t)if(S.t[id].k.length>8&&(!g||S.t[id].k.length>g.k.length))g=S.t[id];if(!g)break;g.k=g.k.slice(8)}}
 
 // ── Befehle ──
@@ -162,7 +189,7 @@ function eintrag(z,id,r){if(AUS||!z||!z.gla||z.hr&&z.hr.roh||!r||!ganz(r.tag,0,1
  e=anlegen(z,id);if(!e)return 0;S=z.hr;S.q.push(key);if(S.q.length>MAXQ)S.q.shift();
  var ab=r.tempo===0?EASY:r.tempo===1?ALLOUT:r.frische===EASY?EASY:ALLOUT,n=RW().lerne({rt:e.r[0],ra:e.r[1],rk:e.r[2]},r.sieg?'win':'race');
  e.r=[n.rt,n.ra,n.rk];e.f=Math.max(0,e.f-ab);e.kd=r.tag;if(r.pfote)e.g=Math.min(100,(e.g||0)+PFOTE);e.b.push([r.tag,ai,Math.max(1,Math.min(5,r.liga|0)),Math.max(0,Math.min(99,r.platz|0)),zeit,k]);if(e.b.length>RENNEN)e.b.shift();
- if(zeit>0&&(!e.bz[ai]||zeit<e.bz[ai]))e.bz[ai]=zeit;punkt(e,d);schlank(S);melden(z);z.gla.zaehler=(z.gla.zaehler|0)+1;return 1}
+ if(zeit>0&&(!e.bz[ai]||zeit<e.bz[ai]))e.bz[ai]=zeit;betiteln(z,id,e,o);punkt(e,d);schlank(S);melden(z);z.gla.zaehler=(z.gla.zaehler|0)+1;return 1}
 function best(e){var B={};ARTEN.forEach(function(a,i){if(e.bz[i])B[a]=e.bz[i]});return B}
 function buch(z,id){var e=ein(z,id),d=tagVon(z),K=[],i;if(!e)return{rennen:[],best:{},kurve:[]};
  for(i=0;i<e.k.length;i+=8){var t=parseInt(e.k.substr(i,2),36);K.push([d-((d-t)%1296+1296)%1296,parseInt(e.k.substr(i+2,2),36),parseInt(e.k.substr(i+4,2),36),parseInt(e.k.substr(i+6,2),36)])}
@@ -181,9 +208,20 @@ function prognose(z,id,tag,tage){var o=AUS?null:eins(alle(z),id);if(!o)return nu
  g=Math.max(0,g-pf);return{hp:Math.min(f,g),frische:f,gesund:g,rt:r.rt,ra:r.ra,rk:r.rk,werte:R.werte({rasse:o.rasse,seed:o.seed,rt:r.rt,ra:r.ra,rk:r.rk})}}
 
 // ── Auskunft, Meldung, Spielstand ──
-function daten(z,id){if(AUS||!z||!z.gla)return null;var S=z.hr,P={},i;if(id)return kopie({tag:tagVon(z),plan:plan(z,id),buch:buch(z,id),frei:frei(z,id),fort:fort(z,id)});if(S&&S.t)for(i in S.t)if(S.t[i].p)P[i]=plan(z,i);return kopie({tag:tagVon(z),hunde:hunde(z),plan:P,meld:z.hrM?z.hrM.m:null})}
+function rund(v){return Math.round(v*10)/10}
+function formVon(o,L){var R=RW();return L.map(function(p){var w=R.werte({rasse:o.rasse,seed:o.seed,rt:p[2],ra:p[3],rk:1000});return[p[0],p[1],rund(w.tempo),rund(w.ausdauer)]})}
+function vorschau(z,id,o,P){var R=[],d=tagVon(z),l=P.length?P[P.length-1].tag:-1,t,p;for(t=d+1;t<=Math.min(l+1,d+VOR);t++){p=prognose(z,id,t);if(p)R.push([t,p.frische,rund(p.werte.tempo),rund(p.werte.ausdauer)])}return R}
+function ortsnamen(z,L){var o={},w=z.wg&&z.wg.ans&&z.wg.ans.orte?z.wg.ans:null,N;if(!w||!w.kopf||!L.length)return o;N=mod('AT3ORTSNAMEN','ortsnamen.js');
+ if(N)L.forEach(function(r){if(!ganz(r.k,0,w.kopf[0]-1)||o[r.k])return;try{var c=w.orte[r.k];o[r.k]=N.name(z.wg.seed>>>0,c&0xffffff,c>>>24,w.vk)}catch(x){}});return o}
+function werVon(R){var o={},F=null,k,h;for(k in R){F=F||mod('AT3RENNFELD','rennfeld.js');h=F&&F.hund(k);if(h)o[k]={name:h.name,besitzer:h.besitzer}}return o}
+function blatt(z,id){var o=eins(alle(z),id),e=ein(z,id),B=buch(z,id),P=plan(z,id),E=ehre(z),g=o?null:E.filter(function(r){return r.id===id})[0]||null,rv=bekannte(e&&e.rv,z.hrt?begegnungen(z).L:[],id),x=e||LEER,w=o?RW().werte({rasse:o.rasse,seed:o.seed,rt:x.r[0],ra:x.r[1],rk:x.r[2]}):null;
+ return{tag:tagVon(z),plan:P,buch:B,frei:frei(z,id),fort:fort(z,id),form:o?formVon(o,B.kurve):[],vor:o?vorschau(z,id,o,P):[],rivalen:rv,wer:werVon(rv),orte:ortsnamen(z,B.rennen),ehre:E,
+  tier:o?{id:id,name:o.name,rasse:o.rasse,seed:o.seed,titel:x.ti||null,da:1,fort:null,wie:'',frische:x.f,gesund:gesund(z,o,e),werte:{tempo:rund(w.tempo),ausdauer:rund(w.ausdauer),kg:w.kg}}:g?{id:id,name:g.name,rasse:g.rasse,titel:g.titel,da:0,fort:g.tag,wie:g.wie}:null}}
+function daten(z,id){if(AUS||!z||!z.gla)return null;var S=z.hr,P={},i;if(id)return kopie(blatt(z,id));if(S&&S.t)for(i in S.t)if(S.t[i].p)P[i]=plan(z,i);return kopie({tag:tagVon(z),hunde:hunde(z),plan:P,meld:z.hrM?z.hrM.m:null,ehre:ehre(z)})}
 function kennung(z){return z.hrM?z.hrM.n+':'+tagVon(z)+':'+z.version:''}
-function stand(S){return kopie(S.roh||Object.assign({format:STAND},S))}
+// Felder in fester Reihenfolge, damit der Fingerabdruck nach dem Laden derselbe ist (nm, rv, ehre, rm kommen erst später dazu)
+var FEST=['f','r','p','u','kd','x','g','b','bz','k','ti','ma','nm','rv'];
+function stand(S){if(S.roh)return kopie(S.roh);var o={format:STAND,tag:S.tag,t:{},q:S.q};for(var id in S.t){var e=S.t[id],x=o.t[id]={};FEST.forEach(function(k){if(e[k]!==undefined)x[k]=e[k]})}if(S.ehre)o.ehre=S.ehre;if(S.rm)o.rm=S.rm;return kopie(o)}
 function abdruck(S,f){f(hash(JSON.stringify(stand(S))))}
 // Verhindert nie das Laden: Kaputtes fällt einzeln weg, eine neuere Fassung bleibt unangetastet liegen
 function ausStand(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;if(ganz(d.format,STAND+1,1e6))return{roh:kopie(d)};
@@ -194,10 +232,14 @@ function ausStand(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;if
   if(Array.isArray(p)&&p.length===3&&ganz(p[0],0,1e9)&&/^[.sdbwroch]{1,14}$/.test(p[1])&&/^[.spz]{1,14}$/.test(p[2])&&p[1].length===p[2].length)o.p=p.slice();
   if(Array.isArray(e.b))o.b=kopie(e.b.filter(function(b){return Array.isArray(b)&&b.length===6&&ganz(b[0],0,1e9)&&ganz(b[1],0,3)&&ganz(b[2],1,5)&&ganz(b[3],0,99)&&typeof b[4]==='number'&&b[4]>=0&&b[4]<=9999&&(b[5]===''||txt(b[5],24)||ganz(b[5],0,1e9))}).slice(-RENNEN));
   if(Array.isArray(e.bz))ARTEN.forEach(function(a,i){var v=e.bz[i];if(typeof v==='number'&&v>0&&v<=9999)o.bz[i]=v});
-  if(typeof e.k==='string'&&/^([0-9a-z]{8}){0,30}$/.test(e.k))o.k=e.k}
+  if(typeof e.k==='string'&&/^([0-9a-z]{8}){0,30}$/.test(e.k))o.k=e.k;
+  if(o.ti&&Array.isArray(e.nm)&&e.nm.length===2&&txt(e.nm[0],40)&&txt(e.nm[1],24))o.nm=e.nm.slice();
+  if(e.rv&&typeof e.rv==='object'&&!Array.isArray(e.rv)){var rv={},c=0;for(var k in e.rv){var v=e.rv[k];if(c<RIV&&/^[a-z0-9]{1,24}$/.test(k)&&Array.isArray(v)&&v.length===2&&ganz(v[0],0,99)&&ganz(v[1],0,99)){rv[k]=v.slice();c++}}if(c)o.rv=rv}}
+ if(Array.isArray(d.ehre)){var H=d.ehre.filter(function(r){return Array.isArray(r)&&r.length===6&&txt(r[0],48)&&txt(r[1],40)&&txt(r[2],24)&&txt(r[3],80)&&ganz(r[4],0,1e9)&&/^[sxf]$/.test(r[5])}).slice(-EHRE);if(H.length)S.ehre=kopie(H)}
+ if(Array.isArray(d.rm)&&d.rm.length===2&&ganz(d.rm[0],-1,1e9)&&ganz(d.rm[1],0,99))S.rm=d.rm.slice();
  return S}
 
-var A={AUS:AUS,VOR:VOR,ARTEN:BEFEHLE,SPERRE:SPERRE,ZAHLEN:{NACHT:NACHT,LAUF:LAUF,REISE:REISE,EASY:EASY,ALLOUT:ALLOUT,WUND:WUND},hunde:hunde,frei:frei,fort:fort,belegt:belegt,grund:grund,plan:plan,prognose:prognose,buch:buch,eintrag:eintrag,
+var A={AUS:AUS,VOR:VOR,TITEL:TITEL,ARTEN:BEFEHLE,SPERRE:SPERRE,ZAHLEN:{NACHT:NACHT,LAUF:LAUF,REISE:REISE,EASY:EASY,ALLOUT:ALLOUT,WUND:WUND},hunde:hunde,frei:frei,fort:fort,belegt:belegt,grund:grund,plan:plan,prognose:prognose,buch:buch,eintrag:eintrag,
  hatz:hatz,sperrt:sperrt,befehl:befehl,schritt:schritt,daten:daten,kennung:kennung,stand:stand,ausStand:ausStand,abdruck:abdruck};
 if(NODE)module.exports=A;else root.AT3RENNSTALL=A;
 })(typeof self!=='undefined'?self:this);

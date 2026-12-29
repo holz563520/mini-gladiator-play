@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='b0502c8b', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='152eed67', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -442,7 +442,7 @@ function hzMeld(){var Z=GLAD&&GLAD.hz;if(KARTE&&KARTE.meute)KARTE.meute(HZ_AUS||
 function hundKarte(h){var e=$('karte'),tip='hund:'+h.hund.id;window.AT3SPIEL.angetippt=tip;var zw=h.zw||null;      // N10c2b2a: aus dem Zwinger mit Hatzen und Bissen
  DWI_O.laden().then(function(){var Z=window.AT3HATZZUG;if(!Z||window.AT3SPIEL.angetippt!==tip)return;e.innerHTML=Z.hundKarte(h,null,zw,esc);window.AT3SPIEL.hund={id:h.hund.id,werte:null};
   return anschluss().then(function(KA){return KA.erzeuge(Z.erzeugeWunsch(h.hund),'',V)}).then(function(T){if(window.AT3SPIEL.angetippt!==tip)return;var k=T&&T.blau&&T.blau[0]&&T.blau[0].kaempfer;
-   e.innerHTML=Z.hundKarte(h,k,zw,esc);if(zw&&window.L4HUNDERENNEN)window.L4HUNDERENNEN.knopf(e,null,'h:'+h.hund.id);window.AT3SPIEL.hund={id:h.hund.id,werte:k&&k.g?k.g.stats:null};sprich(h.zu===3?Z.tx('hz.k.daheim'):Z.tx('hz.k.hin',{name:h.ziel,ort:h.ort}))})})
+   e.innerHTML=Z.hundKarte(h,k,zw,esc);if(zw&&window.L4HUNDERENNEN)window.L4HUNDERENNEN.knopf(e,null,'h:'+h.hund.id);if(zw&&window.L4FORMBUCH)window.L4FORMBUCH.karte(e,'h:'+h.hund.id);window.AT3SPIEL.hund={id:h.hund.id,werte:k&&k.g?k.g.stats:null};sprich(h.zu===3?Z.tx('hz.k.daheim'):Z.tx('hz.k.hin',{name:h.ziel,ort:h.ort}))})})
  .catch(function(x){console.warn('Hund:',x)})}
 // N10c2b2a: Zwinger am Ludus (The Kennels, Bild kennels, Platz aus gladiatoren.js zgPlatz). Antippen: Hunde des Zwingers (Spielstand, sonst Startmeute aus dem Seed
 // wie dealwithit.js zwinger), wer mit der Meute unterwegs ist, Antippen eines Hunds zeigt die Hundekarte. Bild lädt erst, wenn der Zwinger steht. Notausschalter ?n10c2b2=0
@@ -1239,6 +1239,7 @@ if(!/[?&]na(12?|0|2|8|10)?=0(?![0-9])/.test(location.search))(function(){var mel
 if(!/[?&]tk(13)?=0(?![0-9])/.test(location.search))setTimeout(function(){skript('tierring/rat.js','L4TIERTURNIER').catch(function(e){console.warn('Beast Fair:',e)})},4000);
 // HR8 The Dog Races (rennen/rat.js, HUNDERENNEN_FAHRPLAN.md): Quintus rät zum nächsten Hunderennen, Eingang Missionstafel, Zwinger- und Hundekarte; schickt nach dem Ja den Hund los. Notausschalter ?hr8=0, ?hr=0
 if(!/[?&]hr8?=0(?![0-9])/.test(location.search))setTimeout(function(){skript('rennen/rat.js','L4HUNDERENNEN').catch(function(e){console.warn('Dog Races:',e)})},4000);
+if(!/[?&]hr(11)?=0(?![0-9])/.test(location.search))setTimeout(function(){skript('rennen/formbuch.js','L4FORMBUCH').catch(function(e){console.warn('Form Book:',e)})},4100);      // HR11 The Form Book (HUNDERENNEN_FAHRPLAN.md): Knopf auf der Hundekarte hier und auf der Tierkarte im Beastrium, goldenes Halsband. Notausschalter ?hr11=0, ?hr=0
 if(!AW2_AUS&&!/[?&](ma5?|sl2)=0(?![0-9])/.test(location.search))setTimeout(function(){skript('ludus/kampfzettel.js','L4KAMPFZETTEL').then(function(){return window.L4KAMPFZETTEL&&window.L4KAMPFZETTEL.an({kampf:kampfO,datei:kampfDatei,skript:skript})}).catch(function(e){console.warn('Quintus suggests:',e)})},4000);      // MA5 Quintus Suggests: Zettel an der Missionstafel (MANAGER_FAHRPLAN.md). Notausschalter ?ma5=0, ?ma=0
 if(!/[?&]tk(12)?=0(?![0-9])/.test(location.search))setTimeout(function(){skript('tierring/turnier-ui.js','L4TIERSPIEL').catch(function(e){console.warn('Beast tournament:',e)})},4300);      // TK12 Das Tierturnier im Spiel: Zettel, Handtuchwahl, Zusehen, Baum oder drei Gänge (TIERTURNIER_FAHRPLAN.md). Notausschalter ?tk12=0, ?tk=0
 if(!/[?&]hr7?=0(?![0-9])/.test(location.search))setTimeout(function(){skript('rennen/turnier-ui.js','L4RENNTURNIER').catch(function(e){console.warn('Dog race:',e)})},4200);      // HR7 Das Rennen im Spiel: Zettel, Vorstellung, Zusehen, Tafel (HUNDERENNEN_FAHRPLAN.md). Notausschalter ?hr7=0, ?hr=0

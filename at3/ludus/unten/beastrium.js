@@ -23,6 +23,7 @@
 // · BT4: Ein Tier, das Placida gerade in der Sandgrube hat (L4PLACIDA.fort), fehlt im Käfig; die Karte sagt es.
 // · HR6: Ein Hund, der gerade im Laufrad ist (L4LAUFRAD.fort), fehlt im Käfig; auf seiner Karte steht der Block „Send to the Wheel“ (unten/laufrad.js). Die Startmeute hat ihre Käfige von Anfang an. Notausschalter ?hr=0, ?hr6=0.
 // · Gruft der Tiere: AT3 führt keine gefallenen Tiere, darum leere Nischen, leere Täfelchen und „Waiting list: long“ (ehrlich gemeldet).
+// · HR11: Auf der Karte eines Hunds der Knopf „The Form Book“ mit dem Renntitel (rennen/formbuch.js, L4FORMBUCH); den Hund mit Titel malt dieselbe Datei mit goldenem Halsband. Notausschalter ?hr=0, ?hr11=0.
 // · Kosten: Boden, Wände, Käfige einmal vorgezeichnet, je Bild nur drawImage; Tierbilder im Worker; Daten alle 5 s nur solange die Karte offen ist; alles beim Verlassen frei.
 // Texte sprache/unten-beastrium-en.json. Notausschalter ?sl8=0 (Abgang zeigt wieder den Spruch aus SF8). Werkzeug tools/sl8-beastrium.cjs.
 (function(root){
@@ -254,20 +255,21 @@ function ce5Stil(){if(D.getElementById('ce5Css'))return;var c=D.createElement('s
 var BT5L=0;function bt5(){return root.L4TIERFREIGABE||null}
 function bt5Laden(){if(bt5()){bt5().holen();return}if(BT5L||/[?&]bt[125]?=0(?![0-9])/.test(root.location&&root.location.search||''))return;BT5L=1;var s=D.createElement('script');s.src=BASIS+'tierfreigabe.js'+(V?'?v='+V:'');s.onerror=function(){s.remove();BT5L=0;if(root.console)console.warn('BT5: tierfreigabe.js')};D.head.appendChild(s)}
 var TK14L=0;function bb(){var X=root.L4BISSBUCH;return X&&!X.AUS?X:null}      // TK14: The Bite Book
+function hr11(){var X=root.L4FORMBUCH;return X&&!X.AUS?X:null}      // HR11: The Form Book, geladen von spiel.js
 function bf(){var X=root.L4TIERTURNIER;return X&&!X.AUS?X:null}      // TK13: The Beast Fair, geladen von spiel.js
 function tk14Laden(){if(bb()){bb().holen();return}if(TK14L||/[?&]tk(14)?=0(?![0-9])/.test(root.location&&root.location.search||''))return;TK14L=1;var s=D.createElement('script');s.src=BASIS+'../../tierring/buch.js'+(V?'?v='+V:'');s.onerror=function(){s.remove();TK14L=0;if(root.console)console.warn('TK14: buch.js')};D.head.appendChild(s)}
 function kaefigKarte(c){var t=BELEG[c.id],h='<b>'+ESC(fuell(T('kaefig.name'),{nr:c.nr}))+'</b> <span class="leise">'+ESC(T('kaefig.'+c.klasse))+'</span><br>';
  if(!t){h+=ESC(fuell(T('kaefig.leer'),{nr:c.nr}))+'<br><span class="leise">'+ESC(fuell(T('kaefig.leer2'),{arten:c.arten.map(function(a){return T('art.'+a)}).join(', ')}))+'</span>';zeigen(c.id,h);return true}
  ce5Laden();ce5Stil();var s=steckbrief(t),kv=kartEl(),alt=kv&&!kv.hidden&&kv.dataset.id===c.id&&kv.dataset.tier===t.id,oben=alt?kv.scrollTop:0,fo=alt&&D.activeElement&&kv.contains(D.activeElement)?D.activeElement.getAttribute('data-ce5'):null;
  h='<b>'+ESC(t.name||artName(t))+'</b> <span class="leise">'+ESC(fuell(T('tier.kurz'),{art:s?s.name+(s.g?', '+T('ce5.g.'+s.g):''):artName(t),stufe:t.stufe|0,kaefig:fuell(T('kaefig.name'),{nr:c.nr})}))+'</span><br>';
- var hr6=root.L4LAUFRAD,tun=t.fort===2&&hr6?hr6.text('tun'):T('tun.'+(t.fort?'fort':t.st));h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>'+(bb()?bb().knopf(t):'')+(bf()?bf().knopf(t):'')+(bt5()?hr6?hr6.lage5(bt5().block(t),t):bt5().block(t):'')+(hr6?hr6.block(t):'')+faktBlock(t,s);
+ var hr6=root.L4LAUFRAD,tun=t.fort===2&&hr6?hr6.text('tun'):T('tun.'+(t.fort?'fort':t.st));h+=ESC(tun.charAt(0).toUpperCase()+tun.slice(1))+'.<br>'+(hr11()&&hr11().titel(t)?hr11().knopf(t)+(bb()?bb().knopf(t):''):(bb()?bb().knopf(t):'')+(hr11()?hr11().knopf(t):''))+(bf()?bf().knopf(t):'')+(bt5()?hr6?hr6.lage5(bt5().block(t),t):bt5().block(t):'')+(hr6?hr6.block(t):'')+faktBlock(t,s);
  if(t.kb)h+=ESC(fuell(T('tier.kb'),{s:t.kb[0]|0,n:t.kb[1]|0}))+'<br>';
  if(t.quelle==='zwinger'){h+=ESC(fuell(T('tier.hatz'),{h:t.hatz|0,b:t.biss|0}))+'<br><span class="leise">'+ESC(T('tier.zwinger'))+'</span><br><span class="leise">'+ESC(T('tier.hundVerkauf'))+'</span><br>'}
  else{h+='<span class="leise">'+ESC(T(t.raub?'tier.raub.her':'tier.fang'))+'</span><br>'+ESC(fuell(T('tier.wert'),{p:t.wert||t.preis|0}))+' ';
   if(!PROBE&&spielKern())h+='<button class="knopf klein'+(ARMIERT===t.id?' an':'')+'" data-sl8-vk="'+ESC(t.id)+'">'+ESC(ARMIERT===t.id?T('tier.wirklich'):fuell(T('tier.verkaufen'),{p:t.preis|0}))+'</button>';h+='<br>'+(t.raub?'<i>'+ESC(T('tier.raub.'+hh(t.id)%3))+'</i><br>':'')}      // WL13: Rabies sagt, warum er für Geraubtes so wenig zahlt
 
  h+='<span class="leise">'+ESC(T('tier.kampf'))+'</span>';if(!t.streifen&&!t.bildFehler)h+='<br><span class="leise">'+ESC(T('tier.bild'))+'</span>';if(MELD)h+='<br><span class="leise">'+ESC(MELD)+'</span>';
- var k=zeigen(c.id,h);if(!k)return true;k.dataset.tier=t.id;k.scrollTop=oben;if(bt5())bt5().an(k);if(hr6)hr6.an(k);if(bb())bb().an(k,t);if(bf())bf().an(k);      // dieselbe Karte neu (alle 5 s): Stelle und Knopf bleiben
+ var k=zeigen(c.id,h);if(!k)return true;k.dataset.tier=t.id;k.scrollTop=oben;if(bt5())bt5().an(k);if(hr6)hr6.an(k);if(bb())bb().an(k,t);if(hr11())hr11().an(k);if(bf())bf().an(k);      // dieselbe Karte neu (alle 5 s): Stelle und Knopf bleiben
  [].forEach.call(k.querySelectorAll('[data-ce5]'),function(x){var w=x.getAttribute('data-ce5');if(w===fo)x.focus({preventScroll:true});x.onclick=function(){if(w==='liste'){root.L4ALBUM.auf({art:s.k});return}BLATT[t.id]++;x.focus({preventScroll:true});kaefigKarte(c)}});
  var b=k.querySelector('[data-sl8-vk]');
  if(b)b.onclick=function(){var id=b.getAttribute('data-sl8-vk');if(ARMIERT!==id){ARMIERT=id;kaefigKarte(c);return}ARMIERT='';var kk=spielKern();if(!kk)return;kk.befehl('wfVerkauf',{id:id});MELD=T(t.raub?'tier.raub.verkauft':'tier.verkauft');
