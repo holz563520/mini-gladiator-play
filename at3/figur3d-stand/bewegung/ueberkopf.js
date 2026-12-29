@@ -8,12 +8,13 @@ const SCHRAUBEN={
  gehoben:[290,262,240],      // Ausholen: dann ist die Hand vor der Stirn
  oben:[405,385,365],         // Ausholen: dann ist er ganz gestreckt
  umkehr:[420,440,420],       // so lange bleibt er oben. Der Anfänger zögert, der Könner lädt nur kurz
+ schwung:[510,515,510],     // dann ist der Arm schon vorn, die Klinge liegt noch hinter der Hand: Erst kommt der Unterarm, dann die Klinge
  durch:[680,675,670],        // dann ist die Klinge unter der Hüfte des Gegners
  unten:[830,790,740],        // dann ist sie am tiefsten
  haengt:.45,                 // bleibt die Klinge nach dem Treffer so weit hinter dem Schwung zurück (Bogenmaß), liegt sie auf oder steckt …
  loestNach:.07,              // … dann merkt er es nach so viel Sekunden
  loestTempo:1.7,             // … und zieht sie so viel schneller zurück
- sitzt:{hand:[-8,0,13],klinge:1.13,dauer:[.26,.22,.19],zurueck:[.5,.44,.38]}, // hat der Schlag gesessen oder wurde er aufgefangen, drückt er nicht weiter: In „dauer“ Sekunden zieht er Hand und Klinge (Winkel) dorthin und in „zurueck“ Sekunden in die Deckung. Sonst löst sich die Klinge ruckartig und peitscht durch das eigene Bein
+ sitzt:{hand:[-6,23,11],klinge:1.4,dauer:[.2,.15,.15],zurueck:[.5,.44,.38]}, // hat der Schlag gesessen oder wurde er aufgefangen, drückt er nicht weiter: In „dauer“ Sekunden zieht er Hand und Klinge (Winkel) dorthin und in „zurueck“ Sekunden in die Deckung. Sonst löst sich die Klinge ruckartig und peitscht durch das eigene Bein
  ende:[1330,1200,1060],      // Rückweg: dann steht er wieder in der Deckung
  rumpfEnde:[1000,980,940], // … und so früh steht der Rumpf schon wieder gerade
  vorhalt:70,                 // so viel eher bekommt der Arm sein Ziel, weil Arm und Klinge Masse haben
@@ -66,19 +67,21 @@ const SCHRAUBEN={
  arm:[{g:.8,d:.04,hoechst:.5},{g:.6,d:.03,hoechst:.5}],
  fuehrtArm:[.5,0,.25],          // so sehr beim Ausholen, im Schlag, danach (0 = frei, nur die Muskeln)
  schneide:[8,.5,3.5],          // die Hand dreht die Schneide in die Flugrichtung: so schnell (je Sekunde), höchstens so weit (Bogenmaß), voll ab so viel Tempo (m/s)
+ // ── Fester Griff (BF17-4) ── Die Klinge bleibt auf der Daumenseite der Faust. Gerechnet am wirklichen Unterarm, denn kern.js und physik.js kennen keine Grenze für das Handgelenk. Alle Werte als Anteil der Klingenlänge
+ griff:{ueber:.15,quer:[-.04,.02],ab:.4,knick:-.1,voraus:1}, // so weit darf die Spitze über den gestreckten Arm hinaus (gerade / seitlich abgewinkelt vor und nach dem Treffer, dazwischen gleitend bis ab), so weit darf sie zurückknicken (Kosinus: −.1 = 96 Grad), so viele Bilder schaut die Hand voraus
  // ── Weg der Waffenhand und Klinge je Ausführung ── [Zeit, Hand [links, unten, vorn] von der Brustmitte, Winkel der Klinge (0 vorn, -1.57 oben, -2.5 hinten oben, 1.57 unten), Ellbogen, eigene Schräge der Ebene]
  kippt:[.14,.105,.17],       // so schräg liegt die Schlagebene je Ausführung (0 = senkrecht)
  // Der Oberarm bleibt vorn oben und der Ellbogen zeigt nach vorn, nur so bleibt die Schulter in ihrer Grenze. Hinter den Kopf fällt die Klinge aus dem Handgelenk, nie die Hand
  wege:[
-  [['gehoben',[-10,-14,14],-1.6,[-.4,.5,.8]],['oben',[-9,-23,12],[-2.42,-2.3,-2.05],[-.25,.2,.95]],['umkehr',[-8,-24,12],[-2.65,-2.5,-2.25],[-.25,.2,.95]],['treffer',[-6,-4,22],-.35,[-.35,.9,.1]],['durch',[-3,9,21],[1.2,1.05,.8],[-.4,.9,-.2]],['unten',[-2,13,18],[1.3,1.2,.9],[-.5,.5,-.7]]],
-  [['gehoben',[-10,-12,14],-1.4,[-.4,.5,.8]],['oben',[-9,-23,12],[-2.35,-2.25,-2],[-.25,.2,.95]],['umkehr',[-8,-24,12],[-2.6,-2.45,-2.2],[-.25,.2,.95]],['treffer',[-6,-4,22],-.3,[-.35,.9,.1]],['durch',[-3,9,21],[1.2,1.05,.8],[-.4,.9,-.2]],['unten',[-2,13,18],[1.3,1.2,.9],[-.5,.5,-.7]]],
-  [[.47,[-17,10,9],1.3,[-.4,.7,-.6],-.3],[.8,[-21,0,6],2.4,[-.2,.9,-.2],-.25],[1.15,[-16,-15,6],3.1,[-.25,.7,.6],-.05],['oben',[-9,-24,11],[3.5,3.6,3.8],[-.25,.35,.9]],['umkehr',[-8,-24,12],[3.6,3.75,4],[-.25,.2,.95]],['treffer',[-6,-4,22],5.933,[-.35,.9,.1]],['durch',[-3,9,21],[7.45,7.3,7.05],[-.4,.9,-.2]],['unten',[-2,13,18],[7.5,7.4,7.1],[-.5,.5,-.7]]]]};
+  [['gehoben',[-10,-14,14],-1.6,[-.4,.5,.8]],['oben',[-9,-23,12],[-2.42,-2.3,-2.05],[-.25,.2,.95]],['umkehr',[-8,-24,12],[-2.65,-2.5,-2.25],[-.25,.2,.95]],['schwung',[-8,-15,17.7],[-1.75,-1.85,-1.95],[-.35,.4,.85]],['treffer',[-7,-1,23.7],-.45,[-.4,.9,.1]],['durch',[-6,12,20.7],[.95,.95,.85],[-.9,.5,0]],['unten',[-5,19,17],[1.25,1.2,1.05],[-1,.2,-.2]]],
+  [['gehoben',[-10,-12,14],-1.4,[-.4,.5,.8]],['oben',[-9,-23,12],[-2.35,-2.25,-2],[-.25,.2,.95]],['umkehr',[-8,-24,12],[-2.6,-2.45,-2.2],[-.25,.2,.95]],['schwung',[-8,-15,17.7],[-1.75,-1.85,-1.95],[-.35,.4,.85]],['treffer',[-7,-1,23.7],-.45,[-.4,.9,.1]],['durch',[-6,12,20.7],[.95,.95,.85],[-.9,.5,0]],['unten',[-5,19,17],[1.25,1.2,1.05],[-1,.2,-.2]]],
+  [[.4,[-14,1,16],.7,[-.6,.7,-.2],-2.1],[.7,[-16,-7,14],1.6,[-.5,.7,.3],-2.1],[1,[-14,-17,12],2.5,[-.3,.5,.8],-2.1],['oben',[-9,-24,11],[3.5,3.6,3.8],[-.25,.35,.9]],['umkehr',[-8,-24,12],[3.6,3.75,4],[-.25,.2,.95]],['schwung',[-8,-15,17.7],[4.53,4.43,4.33],[-.35,.4,.85]],['treffer',[-7,-1,23.7],5.833,[-.4,.9,.1]],['durch',[-6,12,20.7],[7.23,7.23,7.13],[-.9,.5,0]],['unten',[-5,19,17],[7.53,7.48,7.33],[-1,.2,-.2]]]]};
 // ══════ Ab hier keine Zahl, die das Aussehen bestimmt ══════
 const S=SCHRAUBEN,TREFFER=600,sanft=x=>{x=cl(x,0,1);return x*x*(3-2*x)},misch=(a,b,u)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*u):a+(b-a)*u;
 const je=(w,st)=>Array.isArray(w)?st<=5?misch(w[0],w[1],(st-1)/4):misch(w[1],w[2],(st-5)/5):w;
 const lage=(w,tau)=>qm(qa(0,0,1,-tau),qm(qa(1,0,0,Math.PI/2-w),qa(0,1,0,Math.PI/2)));/* wie KD4KAMPF.lageKlinge */
 // Baut einmal je Schlag die Schlüsselbilder: erst der Körper, dann der Arm. G0 = Grundstellung, aus der er kommt
-function plane(i,st,G0){const v=k=>je(S[k],st),t={gehoben:v('gehoben'),oben:v('oben'),umkehr:v('umkehr'),treffer:TREFFER,durch:v('durch'),unten:v('unten'),ende:v('ende')};t.halt=TREFFER*.54/* so lange er ausholt, steht die Schlaguhr hier: erst danach zählt er für kampf.js und die Messung als im Schlag */;t.start=t.umkehr-S.vorhalt/* der Arm bekommt sein Ziel so viel eher: Hier beginnt der Schlag wirklich */;const n0=G0.becken[1]+G0.brust[1],auf=v('drehtAuf')*S.rumpfMehr[i],zu=v('drehtZu')*S.rumpfMehr[i],bb=S.beckenBeugt;
+function plane(i,st,G0){const v=k=>je(S[k],st),t={gehoben:v('gehoben'),oben:v('oben'),umkehr:v('umkehr'),schwung:v('schwung'),treffer:TREFFER,durch:v('durch'),unten:v('unten'),ende:v('ende')};t.halt=TREFFER*.54/* so lange er ausholt, steht die Schlaguhr hier: erst danach zählt er für kampf.js und die Messung als im Schlag */;t.start=t.umkehr-S.vorhalt/* der Arm bekommt sein Ziel so viel eher: Hier beginnt der Schlag wirklich */;const n0=G0.becken[1]+G0.brust[1],auf=v('drehtAuf')*S.rumpfMehr[i],zu=v('drehtZu')*S.rumpfMehr[i],bb=S.beckenBeugt;
  const koerper=(n,dreh,tief,gewicht,z,frei)=>{const be=[dreh*.45,n*bb,0],br=[dreh*.55,n*(1-bb),0],k=v('blick');return{tief,gewicht,huefte:[0,z],becken:be,brust:br,kopf:[-dreh*k,-n*k,0],handL:frei}};
  const oben=koerper(v('lehnt'),auf,v('streckt'),v('gewichtOben'),v('huefteZurueck'),v('freiOben')),treff=koerper(v('beugt'),zu,v('setztSich'),v('gewichtVorn'),v('huefteVorn'),v('freiUnten')),nach=koerper(v('beugtNach'),zu,v('setztNach'),v('gewichtVorn'),v('huefteVorn'),v('freiUnten')),nur=h=>Object.fromEntries(['tief','gewicht','huefte','becken','brust','kopf','handL'].map(k=>[k,h[k]]));
  const L=[[0,nur(G0)],[t.oben,oben],[t.umkehr,oben],[TREFFER,treff],[t.unten,nach],[v('rumpfEnde'),nur(G0)]];
@@ -112,6 +115,11 @@ const fuehre=(z,S1,s,o,e)=>{const n=s?'L':'R',fu=S.arm[s],M=z.M,K=M.K,qb=lies.q(
 // Die Hand dreht die Schneide dorthin, wohin die Klinge wirklich fliegt (N11)
 const richteSchneide=(z,s,h)=>{const K=z.M.K,q=lies.q(K,13),Y=qd(q,[0,1,0]),X=qd(q,[1,0,0]),r=Y.map(v=>v*(z.KA.klinge.schlag-z.KA.klinge.sp)),v=add([0,1,2].map(c=>K.V[39+c]),kreuz([0,1,2].map(c=>K.O[39+c]),r)),w=sub(v,Y.map(c=>c*dot(v,Y))),n=len(w),[ra,hoch,voll]=S.schneide,a=Math.atan2(dot(kreuz(X,w),Y),dot(X,w)),da=(s.los||s.i===2&&s.ms>s.p.t.gehoben*.5)&&s.ms<TREFFER&&Math.abs(a)<2.2?sanft(n/42.3/voll-.4):0;
  s.roll=cl((s.roll||0)*(da?1:Math.exp(-14*z.dt))+cl(a,-1,1)*da*ra*z.dt,-hoch,hoch);if(s.roll)h.klinge=qm(h.klinge,qa(0,1,0,s.roll))};
+// Fester Griff: begrenzt das Ziel der Klinge auf das, was die Hand am wirklichen Unterarm kann. Der Ellbogen beugt nach +z des Unterarms, dort ist der Daumen
+const festerGriff=(z,k,nach=1)=>{const G=S.griff,K=z.M.K,U=TE.unterarmR,w=[0,1,2].map(c=>K.O[3*U+c]*z.dt*G.voraus),u=qm(qv(w),lies.q(K,U)),b=qm(qk(u),qm(qa(0,1,0,z.M.blick),k)),r=qd(b,[0,1,0]);let[x,y,t]=r;
+ const quer=misch(G.quer[0],G.quer[1],nach),tief=-(quer+(G.ueber-quer)*cl(1-Math.abs(x)/G.ab,0,1));if(t<tief){/* knapp daneben: zur Seite. Nach dem Treffer weit daneben: Die Klinge streckt sich in den Arm, sonst klappt sie quer weg */const f=nach*sanft((-t/Math.hypot(x,t)-.3)/.5),q=1-tief*tief,seit=cl(x,-Math.sqrt(q),Math.sqrt(q)),grad=x*Math.min(0,tief)/t,m=(a,b)=>a+(b-a)*f;y=m((y<0?-1:1)*Math.sqrt(Math.max(0,q-seit*seit)),Math.sqrt(Math.max(0,q-grad*grad)));x=m(seit,grad);t=tief;const n=Math.hypot(x,y,t);x/=n;y/=n;t/=n}
+ if(y<G.knick){const n=Math.hypot(x,t)||1,f=Math.sqrt(1-G.knick*G.knick)/n;x*=f;t*=f;y=G.knick}
+ const n=[x,y,t],a=kreuz(r,n),l=len(a);return l<1e-6?k:qm(qk(qa(0,1,0,z.M.blick)),qm(u,qm(qa(a[0]/l,a[1]/l,a[2]/l,Math.atan2(l,dot(r,n))),b)))};
 const gilt=z=>{const KA=z.KA,s=KA.ueberkopf;if(z.schlag)return z.schlag.art==='overhead'?z.tat.nr:false;/* Der Rückweg gehört noch dazu, wenn kampf.js den Schlag schon abgehakt hat */return!z.tat&&s&&!s.fertig&&s.ms>=TREFFER/* wer den Schlag abbricht (Finte), schlägt nicht in die Luft */&&z.M.zeit-s.zeit<.05?s.nr:false};
 function haltung(z,g){const{M,KA,F,dt}=z,t=z.schlag;let s=KA.ueberkopf;if(t&&(!s||s.nr!==z.tat.nr)){richteEin(M,KA,F);s=KA.ueberkopf={nr:z.tat.nr,i:t.i,p:plane(t.i,M.stufe,g),ms:0,ab:M.zeit,tempo:t.tempo,arm:1,frei:1,haelt:1,fertig:false}}s.zeit=M.zeit;
  if(t&&t.ms<=TREFFER){if(!s.los)holtAus(z,s,z.tat);if(s.los)s.ms=z.tat.ms}else s.ms=Math.max(TREFFER,s.ms+dt*1000*s.tempo);
@@ -123,8 +131,8 @@ function haltung(z,g){const{M,KA,F,dt}=z,t=z.schlag;let s=KA.ueberkopf;if(t&&(!s
  if(t&&z.tat.aus&&!s.sitzt){const K=M.K,q=qk(qa(0,1,0,M.blick));s.sitzt={zeit:0,handR:qd(q,sub(lies.punkt(K,TE.unterarmR,[0,14,0]),lies.bezug(K,TE.brust))),klinge:qm(q,lies.q(K,13))}}
  if(s.sitzt){const Z=S.sitzt,a=s.sitzt,d=je(Z.dauer,M.stufe),G=s.p.A.at(-1)[1];a.zeit+=dt;const r=B.mische(B.mische({handR:a.handR,klinge:a.klinge},{handR:Z.hand,klinge:lage(Z.klinge,S.kippt[t?t.i:s.i])},sanft(a.zeit/d)),{handR:G.handR,klinge:G.klinge},sanft((a.zeit-d*.8)/je(Z.zurueck,M.stufe))),f=sanft(a.zeit/.05);h.handR=misch(h.handR,r.handR,f);h.klinge=P.qs(h.klinge,r.klinge,f)}
  else if(z.zielt){const L=S.zielt,k=s.p.hand;h.handR=h.handR.map((v,i)=>v+cl(z.zielt.hand[i]-k[i],-L[i],i===2?L[3]:L[i])*z.zielt.e)}
- richteSchneide(z,s,h);s.soll=h.klinge;
- /* Erst wenn kampf.js den Schlag abgehakt hat, ist g die echte Deckung */if(!t){s.m=Math.min(1,(s.m||0)+dt/.2);const m=B.mische(h,g,sanft(Math.min(s.m,(ms-T.unten)/(T.ende-T.unten))));if(ms>=T.ende&&s.m>=1)s.fertig=true;const e=s.fuehrt*(1-s.m);fuehre(z,s,0,m,e);fuehre(z,s,1,m,1-s.m);return m}
+ h.klinge=festerGriff(z,h.klinge,sanft((ms-TREFFER+40)/40));richteSchneide(z,s,h);s.soll=h.klinge;
+ /* Erst wenn kampf.js den Schlag abgehakt hat, ist g die echte Deckung */if(!t){s.m=Math.min(1,(s.m||0)+dt/.2);const m=B.mische(h,g,sanft(Math.min(s.m,(ms-T.unten)/(T.ende-T.unten))));if(ms>=T.ende&&s.m>=1)s.fertig=true;const e=s.fuehrt*(1-s.m);fuehre(z,s,0,m,e);fuehre(z,s,1,m,1-s.m);m.klinge=festerGriff(z,m.klinge);return m}
  h.polL=g.polL;fuehre(z,s,0,h,s.fuehrt);fuehre(z,s,1,h,sanft(ms/80));return h}
 // Fuß weich vom Boden weg und weich auf, sonst ruckt er im ersten Bild (dasselbe macht pruef/bf4c-kern.patch im Kern für alle Schritte)
 const weich=(q,hoch,z)=>{q.hub=hoch*Math.sin(Math.PI*Math.pow(cl((q.t+z.dt)/q.d,0,1),paar([1.25,.85],z.KA.u)))};
