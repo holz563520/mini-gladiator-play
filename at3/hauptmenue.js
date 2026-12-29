@@ -6,6 +6,7 @@
 // · Knöpfe: fünf Kamerafahrten (New game → Tor, Load → Headquarters, Options → Arms, Credits → Hall of the Dead, Quit → Wegweiser). New game und Load tippen die vorhandenen Knöpfe im Startbild von spielstand.js an
 //   (dort stand(…) und ende()); wie es nach New game weitergeht, baut VB6 hinter platzWaehlen() in spiel.js. Die Anzeige „Gold“ ist nur ein Witz und hat mit dem Spielstand nichts zu tun.
 // · Schonen: 30 Bilder je Sekunde, Stillstand bei verborgener Seite. Schwaches Gerät (bis 2 GB Speicher, Datensparmodus oder gemessen unter 14 Bilder je Sekunde): Es bleibt beim Standbild, Lied und Knöpfe gehen weiter.
+//   Gemessen wird erst, wenn das Feld fertig vorgezeichnet ist (laedtNoch, höchstens LADEFRIST); vorher ist jedes Handy langsam. Nach einer Pause von ERHOLUNG kommt der Platz von selbst wieder, höchstens NOCHMAL Mal.
 // · „Canis Cantor“ (nacht, hund): Es wird Nacht über dem Platz, in der Pause davor kommt ein Hund, jault mit und geht danach wieder (ludus/hundelied.js, erst dann geladen). ?hmlied=canis beginnt mit diesem Lied, das geht mit jeder Kennung.
 // · Leben (HM6b1, hauptmenue-leben.js, geladen, sobald das Feld steht): Leute vor dem Pfahl und auf dem Platz, die neun Szenen aus HM3 und die Fahrten der Kamera dorthin. ende() räumt alles weg. ?hmleben=0 = leerer Platz wie vorher.
 // · Geräusche (HM6b2, hauptmenue-klang.js, geladen mit dem ersten Antippen): der Platz als kleine fertige Klänge, in jeder gesungenen Zeile deutlich leiser als der Gesang. Regler und Tonknopf gelten für beides. ?hmklang=0 = nur Lieder.
@@ -14,7 +15,7 @@
 // Gemerkt im Browser (localStorage at3.menue, erst wenn man etwas ändert): Lautstärke, Untertitel, Bild. Nichts im Spielstand.
 // Notausschalter ?hm=0 (Startbild wie bisher), auch ?vb=0 und ?ludus4=0. ?hm=still erzwingt das Standbild, ?hm=live das Spielfeld. Testbrowser (navigator.webdriver) bekommen das alte Startbild, außer mit ?hm=1, still oder live.
 (function(root){'use strict';
-var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='69f8377c',ORDNER='hauptmenue/';
+var D=root.document,H=D.documentElement,Q=root.location.search,HM=(Q.match(/[?&]hm=(\w+)/)||[])[1]||'',V='139de0f1',ORDNER='hauptmenue/';
 if(HM==='0'||/[?&](vb|ludus4)=0(?![0-9])/.test(Q)||/[?&]nosave\b/.test(Q)||(root.navigator.webdriver&&!/^(1|still|live)$/.test(HM)))return;
 var LIEDER=[{id:'salutem',titel:'Ad nostram salutem',T:'leier'},{id:'canis',titel:'Canis Cantor',T:'leier',hund:true,nacht:true},{id:'famous',titel:"He Said He'd Make Us Famous",T:'leier'},{id:'panis',titel:'Panis nullus',T:'drehleier'},{id:'master',titel:'Be a Better Master',T:'leier'}];
 var NAME={T:'Tullius',G:'Gluttonius',D:'Dormius'},PAUSE=7,RUNDEN=3,FAHRT=1700,ROEM=['I','II','III'];
@@ -66,9 +67,11 @@ var UNTEN=null,UNTENLAD=false;
 function untenHolen(){if(UNTENLAD||still||ruhig||!LEBEN||!LEBENDA||/[?&]hmunten=0(?![0-9])/.test(Q)||!/^(famous|panis)$/.test(LIEDER[U.nr].id))return;UNTENLAD=true;var s=D.createElement('script');s.src='hauptmenue-unten.js?v='+V;
  s.onload=function(){if(ENDE||!root.AT3MENUEUNTEN)return;UNTEN=root.AT3MENUEUNTEN;UNTEN.lade({L4:function(){return L4},el:el,flaeche:function(){return PFL||(PFL=flaeche('pfahl'))},pfahl:function(){return ZIEL.pfahl},zurueck:function(){fahre('pfahl')},klang:function(n,x,y,st){if(KLANG)KLANG.spiele(n,x,y,st)}}).catch(function(e){M.fehler='unten '+(e&&e.message||e)})};s.onerror=function(){M.fehler='hauptmenue-unten.js'};D.head.appendChild(s)}
 function untenTakt(dt){untenHolen();if(!UNTEN)return false;var da=UNTEN.takt(dt,U.ruht?'':LIEDER[U.nr].id,liedT(),!fahrt&&!schlecht&&!(M.abstand>50)&&LEBEN.schnell());if(da){KZ='';WEGK=[0,0,0,'unten']}return da}
-function hebe(){if(LIVE||still||ENDE)return;LIVE=M.live=true;M.liveMs=Math.round(jetzt());poster.classList.add('weg');setTimeout(function(){if(LIVE)poster.hidden=true},600);messAb=jetzt()+5000;if(ort!=='pfahl')fahre(ort)}      // Blatt schon offen: erst jetzt hinfahren
-function aufStill(grund){if(still)return;still=M.still=true;M.grund=grund;LIVE=M.live=false;if(UNTEN)UNTEN.zu(false);if(LEBEN)LEBEN.anhalten(true);fahrt=null;poster.hidden=false;poster.classList.remove('weg');posterLage();if(HUND)HUND.weg();if(L4)setTimeout(function(){if(still&&!ENDE)L4.ruhe(true)},600)}
-function aufLive(){if(!still)return;still=M.still=false;M.grund='';mess=[];if(L4){L4.ruhe(false);L4.kamera(blick('pfahl'));instrumente(true);bereitT=0;if(LEBEN)LEBEN.anhalten(false);else lebenHolen()}}
+function hebe(){if(LIVE||still||ENDE)return;LIVE=M.live=true;M.liveMs=Math.round(jetzt());poster.classList.add('weg');setTimeout(function(){if(LIVE)poster.hidden=true},600);messAb=jetzt()+5000;liveAb=jetzt();schlecht=0;mess=[];if(ort!=='pfahl')fahre(ort)}      // Blatt schon offen: erst jetzt hinfahren
+var LADEFRIST=120000,ERHOLUNG=15000,NOCHMAL=2,liveAb=0,stillAb=0,versuche=0;
+function laedtNoch(t){return !!(L4&&L4._offen&&L4._offen()>0&&t-liveAb<LADEFRIST)}
+function aufStill(grund){if(still)return;stillAb=0;still=M.still=true;M.grund=grund;LIVE=M.live=false;if(UNTEN)UNTEN.zu(false);if(LEBEN)LEBEN.anhalten(true);fahrt=null;poster.hidden=false;poster.classList.remove('weg');posterLage();if(HUND)HUND.weg();if(L4)setTimeout(function(){if(still&&!ENDE)L4.ruhe(true)},600)}
+function aufLive(){if(!still)return;still=M.still=false;stillAb=0;M.grund='';mess=[];messAb=1e18;if(L4){L4.ruhe(false);L4.kamera(blick('pfahl'));instrumente(true);bereitT=0;if(LEBEN)LEBEN.anhalten(false);else lebenHolen()}}
 function fahre(m){if(UNTEN)UNTEN.zu(true);ort=m;FL=null;if(m!=='pfahl')zu=false;if(LEBEN)LEBEN.blatt(m);if(!L4||still)return;var a=L4.kamera(),b=blick(m);if(m==='pfahl')b=programmBlick();if(ruhig||!LIVE){fahrt=null;L4.kamera(b);return}var weit=Math.hypot(a.x-b.x,a.y-b.y);fahrt={a:a,b:b,t:jetzt(),d:FAHRT*(weit>500?1.35:1),h:Math.min(.45,weit/1400+.08)}}
 function kamera(t){if(!fahrt)return;var u=Math.min(1,(t-fahrt.t)/fahrt.d),a=fahrt.a,b=ort==='pfahl'?programmBlick():fahrt.b,w=u*u*u*(u*(u*6-15)+10);L4.kamera({x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w,z:a.z*Math.pow(b.z/a.z,w)*(1-fahrt.h*Math.sin(Math.PI*w))});if(u>=1)fahrt=null}
 
@@ -153,7 +156,8 @@ function takt(ts){raf=0;if(ENDE)return;raf=root.requestAnimationFrame(takt);var 
  if(!L4&&feldDa())uebernimm();
  if(L4&&!LIVE&&!still){if(!bereitT)bereitT=t;if(LEBENDA&&hatNr===U.nr&&t-bereitT>400&&(L4._offenSicht?!L4._offenSicht():!L4._offen())||t-bereitT>9000)hebe()}
  uhr(dt);if(LIVE&&LEBEN){LEBEN.takt(dt,LIEDER[U.nr].id,liedT(),U.ruht);if(ort==='pfahl'&&!untenTakt(dt)&&!fahrt)folge()}if(!still&&L4&&!U.pause)stelle(U.t);if(L4)hund();nacht();zeile();klang(dt);
- if(mess.length&&t-messAb>5000){var a=mess.slice().sort(function(x,y){return x-y}),m=a[a.length>>1];M.abstand=m;mess=[];messAb=t;schlecht=m>70?schlecht+1:0;if(schlecht>1&&LEBEN&&LEBEN.sparen())schlecht=0;else if(schlecht>1&&!HM&&!MERK.bild)aufStill('zu langsam: '+Math.round(m)+' ms je Bild')}
+ if(still&&stillAb&&t-stillAb>ERHOLUNG&&ort==='pfahl'){versuche++;aufLive()}
+ if(mess.length&&t-messAb>5000){var a=mess.slice().sort(function(x,y){return x-y}),m=a[a.length>>1];M.abstand=m;mess=[];messAb=t;schlecht=m>70&&!laedtNoch(t)?schlecht+1:0;/* Vorzeichnen läuft noch: kein Urteil über das Gerät */if(schlecht>1&&LEBEN&&LEBEN.sparen())schlecht=0;else if(schlecht>1&&!HM&&!MERK.bild){aufStill('zu langsam: '+Math.round(m)+' ms je Bild');if(versuche<NOCHMAL)stillAb=t}}
  t=jetzt()-t;M.bilder++;M.ms+=(t-M.ms)/Math.min(M.bilder,200);if(t>M.max)M.max=t}
 function los(){if(!raf&&!ENDE&&!D.hidden){vorT=jetzt();rT=0;raf=root.requestAnimationFrame(takt)}}
 
