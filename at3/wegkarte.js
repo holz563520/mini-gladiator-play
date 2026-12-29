@@ -81,7 +81,7 @@ var arbeit=false,uhr=0,kasten=null;
 function wecken(ms){if(uhr||!P)return;uhr=setTimeout(function(){uhr=0;arbeiten()},ms==null?FRAGE_MS:ms)}
 function ausschnitt(){var c=A.cam(),Z=A.zf(),hb=A.cv.width/2*Z,hh=A.cv.height/2*Z,r=(hb/32+hh/16)/2;return{x0:Math.floor(c.x-r),w:Math.ceil(2*r),y0:Math.floor(c.y-r),y1:Math.ceil(c.y+r)}}
 // nur was wirklich im Bild ist (der Kasten ist eine Raute größer)
-function imBild(k){var c=A.cam(),Z=A.zf(),W=A.cv.width/2*Z+64,H=A.cv.height/2*Z+64,ox=dw(k.l[0]-c.x),L=k.l;for(var i=0;i<L.length;i+=2){var x=ox+L[i]-L[0],y=L[i+1]-c.y;if(Math.abs((x-y)*32)<W&&Math.abs((x+y)*16)<H)return true}return false}
+function imBild(k){var G=kipp();if(G)return k.l.some(function(x,i){if(i&1)return false;var p=G.p(x,k.l[i+1]);return p[0]>-64&&p[1]>-64&&p[0]<A.cv.width+64&&p[1]<A.cv.height+64});var c=A.cam(),Z=A.zf(),W=A.cv.width/2*Z+64,H=A.cv.height/2*Z+64,ox=dw(k.l[0]-c.x),L=k.l;for(var i=0;i<L.length;i+=2){var x=ox+L[i]-L[0],y=L[i+1]-c.y;if(Math.abs((x-y)*32)<W&&Math.abs((x+y)*16)<H)return true}return false}
 function arbeiten(){if(!P||arbeit)return;if(A.hand()||A.glob()||document.hidden){wecken(200);return}var c=A.cam();if(c.lod>LOD_MAX){SICHT=[];kasten=null;tafelZeile();wecken(300);return}
  var r=ausschnitt(),key=[c.lod,Math.round(r.x0/16),Math.round(r.y0/16),r.w].join(':'),p=P;
  if(!kasten||kasten.key!==key||kasten.rest){arbeit=true;var hat=Array.from(KANTEN.keys());
@@ -96,7 +96,8 @@ function arbeiten(){if(!P||arbeit)return;if(A.hand()||A.glob()||document.hidden)
 
 // ── Malen ──
 function hoehe(x,y,lod){if(lod>=LOD_MIN)return 0;var h=A.hoeheAn(x,y);return h==null?A.cam().z:h}
-function ort(V,x,y){var c=A.cam();x+=Math.round((c.x-x)/WX)*WX;return[((x-y)*32-V.CX)/V.Z+V.W/2,((x+y)*16-hoehe(um(x),y,V.lod)*8-V.CY)/V.Z+V.H/2]}
+function kipp(){return A.lage&&A.lage()||null}      // NK15: Lage auf 1/256 und 1/512 der neuen Karte (Draufsicht), sonst null
+function ort(V,x,y){if(V.gk)return V.gk.p(x,y);var c=A.cam();x+=Math.round((c.x-x)/WX)*WX;return[((x-y)*32-V.CX)/V.Z+V.W/2,((x+y)*16-hoehe(um(x),y,V.lod)*8-V.CY)/V.Z+V.H/2]}
 function pfad(k,lod){var p=k.pfad[lod];if(p)return p;var L=k.l,min=3*(1<<lod),q=new Path2D(),lx=0,ly=0,n=L.length;q.moveTo(0,0);for(var i=2;i<n;i+=2){var dx=L[i]-L[0],dy=L[i+1]-L[1],x=(dx-dy)*32,y=(dx+dy)*16;if(i<n-2&&Math.abs(x-lx)+Math.abs(y-ly)<min)continue;q.lineTo(x,y);lx=x;ly=y}return k.pfad[lod]=q}
 function linieNah(g,V,k){var L=k.l,c=A.cam(),v=Math.round((c.x-L[0])/WX)*WX,an=false,rand=60;function p(x,y){return[((x-y)*32-V.CX)/V.Z+V.W/2,((x+y)*16-hoehe(um(x),y,V.lod)*8-V.CY)/V.Z+V.H/2]}
  g.beginPath();for(var i=2;i<L.length;i+=2){var x0=L[i-2]+v,y0=L[i-1],x1=L[i]+v,y1=L[i+1],a0=((x0-y0)*32-V.CX)/V.Z+V.W/2,a1=((x1-y1)*32-V.CX)/V.Z+V.W/2,b0=((x0+y0)*16-V.CY)/V.Z+V.H/2,b1=((x1+y1)*16-V.CY)/V.Z+V.H/2;
@@ -107,12 +108,15 @@ var FARB=null;
 function farben(){return FARB||(FARB=[[farbe(214,196,150),1.5,.4,0],[farbe(226,210,170),2,.75,0],[farbe(240,200,70),3.5,1,6.5],[farbe(170,24,16),3.5,1,6.5]])}
 // Reihenfolge: blasse zuerst, je Art erst der dunkle Rand, dann die Farbe: [Art, 0 Rand | 1 Farbe, Straße]
 function auftraege(){var O=[[],[],[],[]],L=[];SICHT.forEach(function(k){O[klasse(k)].push(k)});O.forEach(function(K,i){for(var d=farben()[i][3]?0:1;d<2;d++)K.forEach(function(k){L.push([i,d,k])})});return L}
+// NK15: dieselbe Linie in der Draufsicht: der fertige Lauf (schräge Punkte), umgerechnet auf die Lage der Karte
+function strichGK(g,V,a){var s=farben()[a[0]],k=a[2],G=V.gk,o=ort(V,k.l[0],k.l[1]),q=new Path2D();q.addPath(pfad(k,V.lod),new DOMMatrix([(G.a-G.b)/64,(G.c-G.d)/64,(G.a+G.b)/32,(G.c+G.d)/32,o[0],o[1]]));g.lineCap=g.lineJoin='round';g.strokeStyle=a[1]?s[0]:farbe(36,20,10);g.globalAlpha=a[1]?s[2]:.85;g.lineWidth=a[1]?s[1]:s[3];g.stroke(q);g.globalAlpha=1}
 function strich(g,V,a,nah){var s=farben()[a[0]],w=a[1]?s[1]:s[3],k=a[2];g.lineCap='round';g.lineJoin='round';g.strokeStyle=a[1]?s[0]:farbe(36,20,10);g.globalAlpha=a[1]?s[2]:.85;if(nah){g.lineWidth=w;linieNah(g,V,k)}
  else{var o=ort(V,k.l[0],k.l[1]);g.setTransform(1/V.Z,0,0,1/V.Z,o[0],o[1]);g.lineWidth=w*V.Z;g.stroke(pfad(k,V.lod));g.setTransform(1,0,0,1,0,0)}g.globalAlpha=1}
 // Fernstufen: Straßen auf einer etwas größeren Folie, beim Wischen nur die Folie verschoben. Neu erst, wenn sich etwas ändert oder der Rand naht, dann in Häppchen auf einer zweiten Folie; die alte bleibt solange stehen
 var FOLIE=null,NEU=null,FREI=null,FRAND=192,FOL_N=3;
 function versatz(F,V){var u=WX*32/V.Z,dx=(F.CX-V.CX)/V.Z,dy=(F.CY-V.CY)/V.Z,v=Math.round(dx/u);return[dx-v*u,dy-v*u/2]}      // Weltnaht: eine Umrundung verschiebt x um WX·32 und y um WX·16
 function strassenMalen(V){if(V.lod<LOD_MIN){FOLIE=NEU=null;auftraege().forEach(function(a){strich(A.g,V,a,true)});return}if(!SICHT.length)return;
+ if(V.gk){FOLIE=NEU=null;auftraege().forEach(function(a){strichGK(A.g,V,a)});return}
  var sig=V.lod+':'+V.W+':'+V.H+':'+SICHT.length+':'+SICHT.reduce(function(n,k){return Math.imul(n,31)+k.e*4+klasse(k)|0},7),lage=V.lod+':'+V.W+':'+V.H,d,weit;if(FOLIE&&FOLIE.lage!==lage){FREI=FOLIE.c;FOLIE=null}
  d=FOLIE?versatz(FOLIE,V):null;weit=d?Math.max(Math.abs(d[0]),Math.abs(d[1])):1e9;
  if(NEU&&(NEU.lage!==lage||Math.max.apply(null,versatz(NEU,V).map(Math.abs))>FRAND)){FREI=NEU.c;NEU=null}
@@ -126,18 +130,20 @@ function nadel(V,p,ok){var o=ort(V,p.x,p.y),x=Math.round(o[0]),y=Math.round(o[1]
  g.fillStyle=r;g.fillRect(x+3,y-46,24,17);g.fillStyle=f;g.fillRect(x+3,y-44,22,13);g.fillStyle=r;g.fillRect(x+21,y-40,4,5);g.fillStyle=h;g.fillRect(x+8,y-42,8,6);g.fillRect(x+10,y-36,4,3);g.fillStyle=r;g.fillRect(x+9,y-40,2,2);g.fillRect(x+13,y-40,2,2)}
 // Schild unter einem Zeichen; weicht nach unten aus, wenn dort schon eines steht
 function schild(x,y,s,rot){var key=(rot?'!':'')+s,c=CHIP.get(key),g=A.g;if(!c){c=document.createElement('canvas');var q=c.getContext('2d'),F="16px 'AT3 Text',monospace";q.font=F;c.width=Math.ceil(q.measureText(s).width)+12;c.height=20;q.font=F;q.fillStyle=farbe(36,20,10);q.fillRect(0,0,c.width,20);q.fillStyle=rot?farbe(110,14,8):farbe(216,196,153);q.fillRect(2,2,c.width-4,16);q.fillStyle=rot?farbe(240,220,170):farbe(36,20,10);q.textBaseline='middle';q.fillText(s,6,10.5);if(CHIP.size>60)CHIP.clear();CHIP.set(key,c)}
- x=Math.round(x-c.width/2);y=Math.round(y);for(var i=0;i<6;i++){var b=CHIPS.filter(function(r){return x<r[2]&&x+c.width>r[0]&&y<r[3]&&y+20>r[1]})[0];if(!b)break;y=b[3]+1}CHIPS.push([x,y,x+c.width,y+20]);g.drawImage(c,x,y)}
+ x=Math.round(x-c.width/2);y=Math.round(y);for(var i=0;i<6;i++){var b=CHIPS.filter(function(r){return x<r[2]&&x+c.width>r[0]&&y<r[3]&&y+20>r[1]})[0];if(!b)break;y=b[3]+1}CHIPS.push([x,y,x+c.width,y+20]);if(PI)PI.oben('schild',c,x,y);else g.drawImage(c,x,y)}
 var CHIPS=[];
 // Zeichen der Fernstufen: Zelt, Trupp (braun = Bande, Stahl mit rotem Helmbusch = Soldaten), Zeuge
 function zeichen(art,x,y){var b=BILD[art];if(!b){b=BILD[art]=document.createElement('canvas');b.width=21;b.height=19;var q=b.getContext('2d'),r=farbe(36,20,10),R=function(c,L){q.fillStyle=c;L.forEach(function(e){q.fillRect(e[0],e[1],e[2],e[3])})};
   if(art==='zelt'){for(var i=0;i<9;i++){R(r,[[9-i,2+i*1.6|0,3+2*i,3]])}for(i=1;i<8;i++)R(i<4?farbe(196,160,104):farbe(168,130,80),[[10-i,4+i*1.5|0,2*i-1,2]]);R(r,[[8,10,5,7],[1,16,19,2]]);R(farbe(214,90,30),[[9,13,3,3]])}
   else{var S=art==='soldaten',f=art==='zeuge'?farbe(240,200,70):S?farbe(196,196,190):farbe(150,104,56),h=S?farbe(170,24,16):farbe(222,180,140);(art==='zeuge'?[8]:[2,8,14]).forEach(function(X,i){var Y=i===1?4:2;R(r,[[X-1,Y,7,13]]);R(h,[[X+1,Y+1,3,3]]);R(f,[[X,Y+4,5,5]]);R(farbe(90,60,36),[[X,Y+9,2,3],[X+3,Y+9,2,3]])})}}
- A.g.drawImage(b,Math.round(x-10),Math.round(y-16))}
+ if(PI)PI.oben('zeichen',b,Math.round(x-10),Math.round(y-16));else A.g.drawImage(b,Math.round(x-10),Math.round(y-16))}
 // Versteck der nahen Stufen: Flickenzelt mit ausgefranstem Rand, Feuerstelle, Speere, Schädel. Einmal vorgezeichnet, keine Figuren im Bild (Regel 22). Fußpunkt (LX, LY)
 var LX=48,LY=42;
-function lagerBild(){if(BILD.lager)return BILD.lager;var c=BILD.lager=document.createElement('canvas');c.width=100;c.height=64;var q=c.getContext('2d'),r=farbe(36,20,10),holz=farbe(120,86,50),i,k,s=7;function rnd(){s=(s*16807)%2147483647;return s/2147483647}
+// NK15: BILD.lagerB = nur der zertretene Boden, BILD.lagerS = nur, was steht (für die Schicht der neuen Nahansicht); beide übereinander sind das ganze Bild
+function lagerBild(){if(BILD.lager)return BILD.lager;function neu(){var c=document.createElement('canvas');c.width=100;c.height=64;return c}var c=neu(),b0=BILD.lagerB=neu(),q=b0.getContext('2d'),r=farbe(36,20,10),holz=farbe(120,86,50),i,k,s=7;function rnd(){s=(s*16807)%2147483647;return s/2147483647}
  function R(f,x,y,w,h){q.fillStyle=f;q.fillRect(x|0,y|0,w,h)}
  for(i=-16;i<=16;i++){var w=Math.round(46*Math.sqrt(1-i*i/280)-rnd()*7);for(k=-w;k<w;k+=2)if(Math.abs(k)<w-8||rnd()>.5)R(rnd()>.25?farbe(112,84,54):rnd()>.5?farbe(94,68,42):farbe(134,104,68),46+k,45+i,2,1)}      // zertretener Boden, Rand ausgefranst
+ q=(BILD.lagerS=neu()).getContext('2d');
  for(i=0;i<3;i++){R(r,13+i*4,13-i,3,27+i*2);R(farbe(140,104,60),14+i*4,14-i,1,25+i*2);R(r,13+i*4,8-i,3,7);R(farbe(196,196,190),14+i*4,9-i,1,5)}      // Speere am Zelt
  // Giebel rechts mit dunklem Eingang, davor die Dachfläche (First von (35,5) nach (63,19), Traufe von (24,31) nach (52,45))
  for(i=0;i<=22;i++){var o=i<=11?45-i*2.45:18+(i-11)*1.45,u=45-i*.5,t=i>5&&i<17&&i!==11;R(r,52+i,o-1,1,u-o+3);R(t?farbe(48,30,18):farbe(150,116,72),52+i,o+(t?6:0),1,u-o-(t?6:0));if(t)R(farbe(150,116,72),52+i,o,1,6)}
@@ -145,14 +151,30 @@ function lagerBild(){if(BILD.lager)return BILD.lager;var c=BILD.lager=document.c
  R(farbe(150,16,10),40,19,7,6);R(farbe(120,12,8),41,25,6,3);R(r,46,27,1,1);R(farbe(112,84,48),30,24,5,5);R(farbe(112,84,48),53,30,4,5);      // Flicken
  R(r,34,2,3,4);R(holz,35,2,1,4);R(r,62,16,3,4);R(holz,63,16,1,4);
  R(r,13,50,17,7);R(farbe(120,116,110),14,51,15,5);R(farbe(150,146,138),14,51,4,2);R(farbe(150,146,138),24,54,4,2);R(r,17,50,9,5);R(holz,16,53,11,1);R(farbe(214,90,30),18,47,7,6);R(farbe(244,196,70),20,48,3,5);R(farbe(214,90,30),20,44,2,3);R(farbe(244,196,70),23,45,1,2);      // Feuer
- R(r,87,34,3,19);R(holz,88,38,1,14);R(r,84,29,9,8);R(farbe(228,218,190),85,30,7,5);R(farbe(200,188,156),86,35,5,1);R(r,86,32,2,2);R(r,89,32,2,2);return c}
-function figur(id,dir,i,x,y,Z){var F=A.figur(id,dir,i);if(F)A.g.drawImage(F.c,Math.round(x-F.ax/Z),Math.round(y-F.ay/Z),Math.max(1,Math.round(F.w/Z)),Math.max(1,Math.round(F.h/Z)));return !!F}
+ R(r,87,34,3,19);R(holz,88,38,1,14);R(r,84,29,9,8);R(farbe(228,218,190),85,30,7,5);R(farbe(200,188,156),86,35,5,1);R(r,86,32,2,2);R(r,89,32,2,2);q=c.getContext('2d');q.drawImage(b0,0,0);q.drawImage(BILD.lagerS,0,0);return BILD.lager=c}
+// ── NK15: neue Nahansicht (?nk=1) ── Bande, Versteck, Träger, Zeuge und Soldaten gehen in ihre Schicht (gk/nah/trupps.js), PI = Pinsel, solange dafür gemalt wird. Auf weltCv bleiben nur das Platzieren und, was neben Stadtbildern und alten Ausschnitten steht (dran)
+// Die eigenen Leute (Bande, Träger) tragen dort ihr eigenes Blatt mit Gang, Zeuge und Soldaten die vorhandenen Bilder mit einem Schritt auf und ab
+var PI=null,ZN=[],CN=[],SN=[],LICHTK='';
+function schicht(){var N=root.AT3TRUPPS;return N&&N.an()?N:null}
+function dran(x,y){var N=schicht();return N?N.frei(um(x),y)===!!PI:true}
+function malenNah(p){var za=ZIELE,ca=CHIPS,sa=mess.zuSehen,tk=A.tick(),t0=performance.now(),lauf,V;ZIELE=ZN=[];CHIPS=CN=[];mess.zuSehen=SN=[];LICHT_DA=false;if(B&&B.st||LAGE&&LAGE.l.length||B&&B.traeger&&B.traeger.length){V={CX:p.CX,CY:p.CY,Z:p.Z,W:p.W,H:p.H,lod:Math.min(3,A.cam().lod)};PI=p;
+ try{lauf=B&&bandeMalen(V,0,!A.hand(),tk);lauf=B&&bandeMalen(V,1,!A.hand(),tk)||lauf;lauf=B&&traegerMalen(V,tk)||lauf;lauf=alarmMalen(V,tk)||lauf}finally{PI=null}if(lauf&&p.D.length&&A.laeuft())root.AT3TRUPPS.neu();if(p.f!==1)ZN.forEach(function(z){z.x*=p.f;z.y*=p.f})}
+ if(!LICHT_DA&&LICHTK){LICHTK='';root.AT3TRUPPS.lichtAus('hinterhalt')}ZIELE=za;CHIPS=ca;mess.zuSehen=sa;mess.nahMs=performance.now()-t0}
+var LICHT_DA=false;
+// Eigener Mann mit seinem Blatt: geht, oder steht und sieht sich ab und zu um. false = Blatt fehlt noch
+function mann(id,dir,i,x,y,geht){var F=A.mann&&A.mann(id),K=A.FK,t=performance.now(),re=dir===0||dir===2?0:1;if(!F||!K)return false;if(!geht&&!root.AT3TRUPPS.still()&&Math.floor(t/1300+i*1.7)%5===0)re=1-re;PI.ding(id,F.c,(geht?K.gehen+((Math.floor(t/110)+i*3)&7):K.stehen)*K.w,re*K.h,K.w,K.h,x,y,K.ax,K.ay,1);return true}
+// Lagerfeuer: drei Flammen im Wechsel, Rauch in vier Bildern; leuchtet nachts
+function feuer(x,y,Z){var t=performance.now(),i,b,q,k,N=root.AT3TRUPPS;if(!BILD.flamme){BILD.flamme=[0,1,2].map(function(n){b=document.createElement('canvas');b.width=11;b.height=16;q=b.getContext('2d');[[farbe(150,16,10),1,9,9,7],[farbe(214,90,30),1,10,8,5],[farbe(214,90,30),2+n,4-(n&1),3,7],[farbe(214,90,30),7-n,7,2,4],[farbe(244,196,70),3,10,5,5],[farbe(244,196,70),3+n,6,1,5],[farbe(236,226,198),4+(n&1),12,2,3],[farbe(244,196,70),2+n*3,1+n,1,1]].forEach(function(e){q.fillStyle=e[0];q.fillRect(e[1],e[2],e[3],e[4])});return b});
+  BILD.rauch=[0,1,2,3].map(function(n){b=document.createElement('canvas');b.width=20;b.height=44;q=b.getContext('2d');for(k=0;k<4;k++){var h=(k+n/4)/4,X=9+Math.sin(h*6)*3,Y=42-h*38,R=1.5+h*3.5;for(var v=-5;v<=5;v++)for(var u=-5;u<=5;u++)if(u*u+v*v*1.6<R*R&&((X+u|0)+(Y+v|0)&1)===0&&(h<.6||(X+u|0)&1)){q.fillStyle=farbe(h<.5?120:150,h<.5?116:146,h<.5?110:138);q.fillRect(X+u|0,Y+v|0,1,1)}}return b})}
+ var fy=y+15/Z,o={umriss:0,rand:0,schatten:0,leuchtet:1};PI.ding('feuer',BILD.flamme[Math.floor(t/130)%3],0,0,11,16,x-26/Z,fy,5,18,1,o);PI.ding('rauch',BILD.rauch[Math.floor(t/210)&3],0,0,20,44,x-26/Z,fy,9,60,1,{umriss:0,rand:0,schatten:0});
+ var u=(B.x+.5+LAGER.dx-B.y-.5-LAGER.dy)*32-26,w=(B.x+B.y+1+LAGER.dx+LAGER.dy)*16+14;k=Math.round(u)+':'+Math.round(w);LICHT_DA=true;if(k!==LICHTK){LICHTK=k;N.licht('hinterhalt',[[u,w,8,150,1]])}}
+function figur(id,dir,i,x,y,Z,geht){var F=A.figur(id,dir,i);if(PI){if(F)PI.ding(id+i,F.c,0,0,F.w,F.h,x,y,F.ax,F.ay+(geht&&(Math.floor(performance.now()/190)+i)&1),1);return !!F}if(F)A.g.drawImage(F.c,Math.round(x-F.ax/Z),Math.round(y-F.ay/Z),Math.max(1,Math.round(F.w/Z)),Math.max(1,Math.round(F.h/Z)));return !!F}
 var REIHE=[[0,0],[-.42,.24],[-.42,-.24],[-.84,.24],[-.84,-.24],[-1.26,0]];
-function trupp(V,x,y,vx,vy,n,id){var dir=Math.abs(vx)>=Math.abs(vy)?(vx<0?3:0):(vy<0?2:1),L=Math.hypot(vx,vy)||1,ux=vx/L,uy=vy/L,G=REIHE.slice(0,Math.min(6,n)).map(function(p,i){return[x+ux*p[0]-uy*p[1],y+uy*p[0]+ux*p[1],i]}).sort(function(a,b){return a[0]+a[1]-b[0]-b[1]}),ok=true;
- G.forEach(function(p){var o=ort(V,p[0],p[1]);ok=figur(id,dir,p[2],o[0],o[1],V.Z)&&ok});return ok}
+function trupp(V,x,y,vx,vy,n,id,ids,geht){var dir=Math.abs(vx)>=Math.abs(vy)?(vx<0?3:0):(vy<0?2:1),L=Math.hypot(vx,vy)||1,ux=vx/L,uy=vy/L,G=REIHE.slice(0,Math.min(6,n)).map(function(p,i){return[x+ux*p[0]-uy*p[1],y+uy*p[0]+ux*p[1],i]}).sort(function(a,b){return a[0]+a[1]-b[0]-b[1]}),ok=true;
+ G.forEach(function(p){var o=ort(V,p[0],p[1]);if(PI&&ids&&mann(ids[p[2]],dir,p[2],o[0],o[1],geht))return;ok=figur(id,dir,p[2],o[0],o[1],V.Z,geht)&&ok});return ok}
 function drin(V,o){return o[0]>-60&&o[1]>-60&&o[0]<V.W+60&&o[1]<V.H+60}
-function laufLage(t,tk){var d=Math.max(1,t.an-t.ab),e=Math.max(0,Math.min(d,tk-t.ab));if(tk>=t.an)return[t.x,t.y];return[um(t.x0+Math.trunc(dw(t.x-t.x0)*e/d)),t.y0+Math.trunc((t.y-t.y0)*e/d)]}
-function bandeLage(tk){return laufLage(B,tk)}
+function laufLage(t,tk){var d=Math.max(1,t.an-t.ab),e=Math.max(0,Math.min(d,tk-t.ab));if(tk>=t.an)return[t.x,t.y];if(PI)return[um(t.x0+dw(t.x-t.x0)*e/d),t.y0+(t.y-t.y0)*e/d];return[um(t.x0+Math.trunc(dw(t.x-t.x0)*e/d)),t.y0+Math.trunc((t.y-t.y0)*e/d)]}
+function bandeLage(tk){return PI&&FEST?FEST:laufLage(B,tk)}
 function alarmLage(a,tk){var i=(tk-LAGE.tick)/LAGE.schritt,n=a.p.length/2-1;i=Math.max(0,Math.min(n,i));var j=Math.min(n,Math.floor(i)),k=Math.min(n,j+1),f=i-j;return[um(a.p[j*2]+dw(a.p[k*2]-a.p[j*2])*f),a.p[j*2+1]+(a.p[k*2+1]-a.p[j*2+1])*f,dw(a.p[k*2]-a.p[j*2]),a.p[k*2+1]-a.p[j*2+1]]}
 // Platz des Verstecks am Straßenrand: Seite und Abstand, an denen auf dem Kartenstück (WL1) kein Baum, Fels und Wasser steht. Bis die Antwort da ist, die Seite zum Betrachter
 var SEITEN=[56,-56,70,-70,86,-86,104,-104];
@@ -163,26 +185,26 @@ function lagerPlatz(ruht){var key=B.e+':'+B.f+':'+B.x;if(!LAGER||LAGER.key!==key
 function quer(L){var sx=(L.rx-L.ry)*32,sy=(L.rx+L.ry)*16,h=Math.hypot(sx,sy)||1,q=[-sy/h,sx/h];return q[1]<0?[-q[0],-q[1]]:q}      // quer zur Straße im Bild, + = zum Betrachter
 function setze(L,s){var q=quer(L),X=q[0]*s,Y=q[1]*s*.8;L.dx=(X/32+Y/16)/2;L.dy=(Y/16-X/32)/2;L.vorn=s>0}
 function bandeMalen(V,phase,ruht,tk){var st=B.st;if(!st)return false;
- if(st===1||st===5||st===6){if(!phase)return false;var p=bandeLage(tk),o=ort(V,p[0]+.5,p[1]+.5);ZIELE.push({art:'bande',x:o[0],y:o[1]});if(!drin(V,o))return true;
-  if(V.lod>=LOD_MIN||!trupp(V,p[0]+.5,p[1]+.5,dw(B.x-B.x0),B.y-B.y0,B.ids.length,'truppe-gang'))zeichen('bande',o[0],o[1]);schild(o[0],o[1]+6,t(st===1?'marke.hin':st===5?'marke.umzug':'marke.heim',{h:dauer(B.an-tk)}));mess.zuSehen.push('bande');return true}
- var L=lagerPlatz(ruht),nah=V.lod<LOD_MIN,q=nah?ort(V,B.x+.5+L.dx,B.y+.5+L.dy):ort(V,B.x+.5,B.y+.5);if(nah&&phase!==(L.vorn?1:0))return false;if(!nah&&!phase)return false;ZIELE.push({art:'lager',x:q[0],y:q[1]-(nah?14/V.Z:4)});if(!drin(V,q))return false;mess.zuSehen.push('lager');
- if(nah){var b=lagerBild(),z=V.Z,x=q[0],y=q[1];A.g.drawImage(b,Math.round(x-LX/z),Math.round(y-LY/z),Math.round(b.width/z),Math.round(b.height/z));
-  if(B.versteck&&B.versteck.last>0){var K=A.objekt('lager-platz');if(K)A.g.drawImage(K.c,Math.round(x+(34-K.ax)/z),Math.round(y+(4-K.ay)/z),Math.round(K.w/z),Math.round(K.h/z))}
-  [[-48,10,0],[-10,14,3],[-16,22,2],[-41,-4,1]].slice(0,Math.min(4,B.ids.length)).sort(function(a,c){return a[1]-c[1]}).forEach(function(p,i){figur('truppe-gang',p[2],i,x+p[0]/z,y+p[1]/z,z)})}
+ if(st===1||st===5||st===6){if(!phase)return false;var p=bandeLage(tk);if(!dran(p[0],p[1]))return false;var o=ort(V,p[0]+.5,p[1]+.5);ZIELE.push({art:'bande',x:o[0],y:o[1]});if(!drin(V,o))return true;
+  if(V.lod>=LOD_MIN||!trupp(V,p[0]+.5,p[1]+.5,dw(B.x-B.x0),B.y-B.y0,B.ids.length,'truppe-gang',B.ids,true))zeichen('bande',o[0],o[1]);schild(o[0],o[1]+6+(PI?26/V.Z:0),t(st===1?'marke.hin':st===5?'marke.umzug':'marke.heim',{h:dauer(B.an-tk)}));mess.zuSehen.push('bande');return true}
+ if(!dran(B.x,B.y))return false;var L=lagerPlatz(ruht),nah=V.lod<LOD_MIN,q=nah?ort(V,B.x+.5+L.dx,B.y+.5+L.dy):ort(V,B.x+.5,B.y+.5);if(nah&&phase!==(L.vorn?1:0))return false;if(!nah&&!phase)return false;ZIELE.push({art:'lager',x:q[0],y:q[1]-(nah?14/V.Z:4)});if(!drin(V,q))return false;mess.zuSehen.push('lager');
+ if(nah){var b=lagerBild(),z=V.Z,x=q[0],y=q[1];if(PI){PI.unten('lagerB',BILD.lagerB,x,y,LX,LY);PI.ding('lager',BILD.lagerS,0,0,100,64,x,y,LX,LY,1,{rand:0,schatten:0});feuer(x,y,z)}else A.g.drawImage(b,Math.round(x-LX/z),Math.round(y-LY/z),Math.round(b.width/z),Math.round(b.height/z));
+  if(B.versteck&&B.versteck.last>0){var K=A.objekt('lager-platz');if(K&&PI)PI.ding('last',K.c,0,0,K.w,K.h,x+34/z,y+4/z,K.ax,K.ay,1);else if(K)A.g.drawImage(K.c,Math.round(x+(34-K.ax)/z),Math.round(y+(4-K.ay)/z),Math.round(K.w/z),Math.round(K.h/z))}
+  [[-48,10,0],[-10,14,3],[-16,22,2],[-41,-4,1]].slice(0,Math.min(4,B.ids.length)).sort(function(a,c){return a[1]-c[1]}).forEach(function(p,i){if(!PI||!mann(B.ids[i],p[2],i,x+p[0]/z,y+p[1]/z,false))figur('truppe-gang',p[2],i,x+p[0]/z,y+p[1]/z,z)})}
  else zeichen('zelt',q[0],q[1]);
  schild(q[0],q[1]+(nah?24/V.Z+4:6),t(st===3?'marke.fund':st===4?'marke.kampf':'marke.lager'),st===3);return false}
 // WL9 Träger: einer vorn, dahinter die Ochsenkarren (dieselben wie bei der Karawane), neben jedem Ochsen einer, der Rest hinterdrein; nach Tiefe sortiert, hinten zuerst
-function zugMalen(V,x,y,vx,vy,n,karren){var L=Math.hypot(vx,vy),ux=L?vx/L:1,uy=L?vy/L:0,qx=-uy,qy=ux,dir=Math.abs(ux)>=Math.abs(uy)?(ux<0?3:0):(uy<0?2:1),K=A.karre&&A.karre(dir),T=[[0,0,0]],i,b,ok=true;if(!karren||!K)return trupp(V,x,y,ux,uy,n,'truppe-gang');
+function zugMalen(V,x,y,vx,vy,n,karren,ids){var L=Math.hypot(vx,vy),ux=L?vx/L:1,uy=L?vy/L:0,qx=-uy,qy=ux,dir=Math.abs(ux)>=Math.abs(uy)?(ux<0?3:0):(uy<0?2:1),K=A.karre&&A.karre(dir),T=[[0,0,0]],i,b,ok=true;if(!karren||!K)return trupp(V,x,y,ux,uy,n,'truppe-gang',ids,true);
  if(qx+qy<0){qx=-qx;qy=-qy}for(i=0;i<karren;i++){b=1+i*.95;T.push([-ux*b,-uy*b,-1]);if(i+1<n)T.push([-ux*(b-.55)+qx*.42,-uy*(b-.55)+qy*.42,i+1])}for(i=karren+1;i<Math.min(n,karren+4);i++){b=1.2+karren*.95+(i-karren-1)*.42;T.push([-ux*b,-uy*b,i])}
- T.sort(function(a,c){return a[0]+a[1]-c[0]-c[1]}).forEach(function(p){var o=ort(V,x+p[0],y+p[1]);if(p[2]<0)A.g.drawImage(K.c,Math.round(o[0]-K.ax/V.Z),Math.round(o[1]-K.ay/V.Z),Math.max(1,Math.round(K.w/V.Z)),Math.max(1,Math.round(K.h/V.Z)));else ok=figur('truppe-gang',dir,p[2],o[0],o[1],V.Z)&&ok});return ok}
-function traegerMalen(V,tk){var lauf=false;if(WL9_AUS||!B.traeger)return false;B.traeger.forEach(function(t9,i){var p=laufLage(t9,tk),o=ort(V,p[0]+.5,p[1]+.5);if(tk<t9.an)lauf=true;ZIELE.push({art:'traeger',i:i,x:o[0],y:o[1]});if(!drin(V,o))return;mess.zuSehen.push('traeger');
-  if(V.lod>=LOD_MIN||!zugMalen(V,p[0]+.5,p[1]+.5,dw(t9.x-t9.x0),t9.y-t9.y0,t9.ids.length,t9.karren|0))zeichen('bande',o[0],o[1]);schild(o[0],o[1]+6+(t9.karren&&V.lod<LOD_MIN?16/V.Z:0),t(t9.st===1?'marke.traeger':'marke.rueck',{h:dauer(t9.an-tk)}))});return lauf}
-function alarmMalen(V,tk){var lauf=false;if(!LAGE)return false;LAGE.l.forEach(function(a){var p=alarmLage(a,tk),geht=a.st===1||a.st===3,o=ort(V,p[0]+.5,p[1]+.5),n=a.n;if(geht)lauf=true;ZIELE.push({art:'alarm',nr:a.nr,x:o[0],y:o[1]-4});if(!drin(V,o))return;mess.zuSehen.push('alarm'+a.st);
-  var W=a.st<2,nah=V.lod<LOD_MIN;if(!nah||!trupp(V,p[0]+.5,p[1]+.5,geht?p[2]:1,geht?p[3]:0,W?1:n,W?'reise-village':'truppe-'+a.truppe))zeichen(W?'zeuge':'soldaten',o[0],o[1]);
-  schild(o[0],o[1]+6,t(['marke.zeuge0','marke.zeuge','marke.sammeln','marke.marsch','marke.suche','marke.wache'][a.st],{n:n,o:a.ort,h:dauer((a.st===5?a.frei:a.bis)-tk)}),a.st===3||a.st===4)});return lauf}
+ T.sort(function(a,c){return a[0]+a[1]-c[0]-c[1]}).forEach(function(p){var o=ort(V,x+p[0],y+p[1]);if(p[2]<0&&PI)PI.ding('karren',K.c,0,0,K.w,K.h,o[0],o[1],K.ax,K.ay,1,{schatten:46});else if(PI&&p[2]>=0&&ids&&mann(ids[p[2]],dir,p[2],o[0],o[1],true))return;else if(p[2]<0)A.g.drawImage(K.c,Math.round(o[0]-K.ax/V.Z),Math.round(o[1]-K.ay/V.Z),Math.max(1,Math.round(K.w/V.Z)),Math.max(1,Math.round(K.h/V.Z)));else ok=figur('truppe-gang',dir,p[2],o[0],o[1],V.Z,true)&&ok});return ok}
+function traegerMalen(V,tk){var lauf=false;if(WL9_AUS||!B.traeger)return false;B.traeger.forEach(function(t9,i){var p=laufLage(t9,tk);if(!dran(p[0],p[1]))return;var o=ort(V,p[0]+.5,p[1]+.5);if(tk<t9.an)lauf=true;ZIELE.push({art:'traeger',i:i,x:o[0],y:o[1]});if(!drin(V,o))return;mess.zuSehen.push('traeger');
+  if(V.lod>=LOD_MIN||!zugMalen(V,p[0]+.5,p[1]+.5,dw(t9.x-t9.x0),t9.y-t9.y0,t9.ids.length,t9.karren|0,t9.ids))zeichen('bande',o[0],o[1]);schild(o[0],o[1]+6+(PI?26/V.Z:t9.karren&&V.lod<LOD_MIN?16/V.Z:0),t(t9.st===1?'marke.traeger':'marke.rueck',{h:dauer(t9.an-tk)}))});return lauf}
+function alarmMalen(V,tk){var lauf=false;if(!LAGE)return false;LAGE.l.forEach(function(a){var p=alarmLage(a,tk);if(!dran(p[0],p[1]))return;var geht=a.st===1||a.st===3,o=ort(V,p[0]+.5,p[1]+.5),n=a.n;if(geht)lauf=true;ZIELE.push({art:'alarm',nr:a.nr,x:o[0],y:o[1]-4});if(!drin(V,o))return;mess.zuSehen.push('alarm'+a.st);
+  var W=a.st<2,nah=V.lod<LOD_MIN;if(!nah||!trupp(V,p[0]+.5,p[1]+.5,geht?p[2]:1,geht?p[3]:0,W?1:n,W?'reise-village':'truppe-'+a.truppe,null,geht))zeichen(W?'zeuge':'soldaten',o[0],o[1]);
+  schild(o[0],o[1]+6+(PI&&!W?26/V.Z:0),t(['marke.zeuge0','marke.zeuge','marke.sammeln','marke.marsch','marke.suche','marke.wache'][a.st],{n:n,o:a.ort,h:dauer((a.st===5?a.frei:a.bis)-tk)}),a.st===3||a.st===4)});return lauf}
 // weltkarte.js ruft vor dem Verkehr (phase 0) und danach (phase 1). true gibt es nie: wer läuft, bekommt einen eigenen Takt, „fertig“ der Karte bleibt unberührt
 var takt=0;
-function malen(phase,CX,CY,Z,W,H,lod,ruht){if(!P&&!(B&&(B.st||LAGE&&LAGE.l.length||B.traeger&&B.traeger.length)))return;var t0=performance.now(),V={CX:CX,CY:CY,Z:Z,W:W,H:H,lod:lod},tk=A.tick(),lauf=false;
+function malen(phase,CX,CY,Z,W,H,lod,ruht){if(!P&&!(B&&(B.st||LAGE&&LAGE.l.length||B.traeger&&B.traeger.length)))return;var t0=performance.now(),V={CX:CX,CY:CY,Z:Z,W:W,H:H,lod:lod,gk:lod>=LOD_MIN?kipp():null},tk=A.tick(),lauf=false;
  if(!phase){ZIELE=[];CHIPS=[];mess.zuSehen=[];mess.teil=0}
  if(phase&&P&&lod<=LOD_MAX){strassenMalen(V);wecken()}
  if(B){lauf=bandeMalen(V,phase,ruht,tk);if(phase){lauf=traegerMalen(V,tk)||lauf;lauf=alarmMalen(V,tk)||lauf}}
@@ -192,8 +214,8 @@ function malen(phase,CX,CY,Z,W,H,lod,ruht){if(!P&&!(B&&(B.st||LAGE&&LAGE.l.lengt
 
 // ── Finger ──
 // nächste Straße zum Finger: {k, x, y (Welt), d (Bildschirmpunkte)}; eine goldene höchstens GOLD_VOR weiter weg gewinnt
-function schnapp(px,py,f){var c=A.cam(),Z=A.zf(),CX=(c.x-c.y)*32,CY=(c.x+c.y)*16-c.z*8,V={CX:CX,CY:CY,Z:Z,W:A.cv.width,H:A.cv.height,lod:c.lod},best=null,gold=null;
- SICHT.forEach(function(k){var L=k.l,v=Math.round((c.x-L[0])/WX)*WX,R=null,bd=1e18;for(var i=2;i<L.length;i+=2){var ax=((L[i-2]+v-L[i-1])*32-CX)/Z+V.W/2,ay=((L[i-2]+v+L[i-1])*16-V.CY)/Z+V.H/2,bx=((L[i]+v-L[i+1])*32-CX)/Z+V.W/2,by=((L[i]+v+L[i+1])*16-V.CY)/Z+V.H/2,rand=c.lod<LOD_MIN?400:80;
+function schnapp(px,py,f){var c=A.cam(),Z=A.zf(),CX=(c.x-c.y)*32,CY=(c.x+c.y)*16-c.z*8,V={CX:CX,CY:CY,Z:Z,W:A.cv.width,H:A.cv.height,lod:c.lod,gk:kipp()},best=null,gold=null;
+ SICHT.forEach(function(k){var L=k.l,v=Math.round((c.x-L[0])/WX)*WX,R=null,bd=1e18;for(var i=2;i<L.length;i+=2){var ax=((L[i-2]+v-L[i-1])*32-CX)/Z+V.W/2,ay=((L[i-2]+v+L[i-1])*16-V.CY)/Z+V.H/2,bx=((L[i]+v-L[i+1])*32-CX)/Z+V.W/2,by=((L[i]+v+L[i+1])*16-V.CY)/Z+V.H/2,rand=c.lod<LOD_MIN?400:80;if(V.gk){var g0=V.gk.p(L[i-2],L[i-1]),g1=V.gk.p(L[i],L[i+1]);ax=g0[0];ay=g0[1];bx=g1[0];by=g1[1];if(Math.abs(bx-ax)>2e4)continue}
    if(Math.max(ax,bx)<px-rand||Math.min(ax,bx)>px+rand||Math.max(ay,by)<py-rand||Math.min(ay,by)>py+rand)continue;var n=1;if(c.lod<LOD_MIN)n=Math.max(1,Math.min(32,Math.ceil(Math.hypot(L[i]-L[i-2],L[i+1]-L[i-1])/6)));
    for(var j=0;j<n;j++){var u0=j/n,u1=(j+1)/n,A0=[ax+(bx-ax)*u0,ay+(by-ay)*u0],A1=[ax+(bx-ax)*u1,ay+(by-ay)*u1];if(c.lod<LOD_MIN){A0=ort(V,L[i-2]+(L[i]-L[i-2])*u0,L[i-1]+(L[i+1]-L[i-1])*u0);A1=ort(V,L[i-2]+(L[i]-L[i-2])*u1,L[i-1]+(L[i+1]-L[i-1])*u1)}
     var dx=A1[0]-A0[0],dy=A1[1]-A0[1],q=dx*dx+dy*dy,s=q?((px-A0[0])*dx+(py-A0[1])*dy)/q:0;s=s<0?0:s>1?1:s;var ex=A0[0]+dx*s-px,ey=A0[1]+dy*s-py,d=ex*ex+ey*ey;if(d<bd){bd=d;var w=u0+(u1-u0)*s;R={k:k,x:um(Math.round(L[i-2]+(L[i]-L[i-2])*w)),y:Math.round(L[i-1]+(L[i+1]-L[i-1])*w)}}}}
@@ -201,8 +223,9 @@ function schnapp(px,py,f){var c=A.cam(),Z=A.zf(),CX=(c.x-c.y)*32,CY=(c.x+c.y)*16
  if(!best||best.d>FINGER)return null;return gold&&gold.d<=FINGER&&gold.d<=best.d+GOLD_VOR?gold:best}
 function tipp(cx,cy){if(!A||A.glob())return false;var s=skala(),px=(cx-s.r.left)*s.f,py=(cy-s.r.top)*s.f;
  if(P){tippPlatz(px,py,s.f,cx,cy);return true}
- if(!B||A.werkzeug())return false;var b=null,bd=26*s.f;ZIELE.forEach(function(z){var d=Math.hypot(z.x-px,z.y-py);if(d<bd){bd=d;b=z}});if(!b)return false;
- if(b.art==='lager')versteckAuf();else if(b.art==='bande')karteBande();else if(b.art==='traeger')karteTraeger(B.traeger[b.i]);else karteAlarm(b.nr);return true}
+ if(!B||A.werkzeug())return false;var b=null,bd=26*s.f;ziele().forEach(function(z){var d=Math.hypot(z.x-px,z.y-py);if(d<bd){bd=d;b=z}});if(!b)return false;return antwort(b)}
+function ziele(){return schicht()?ZIELE.concat(ZN):ZIELE}
+function antwort(b){if(b.art==='lager')versteckAuf();else if(b.art==='bande')karteBande();else if(b.art==='traeger')karteTraeger(B.traeger[b.i]);else karteAlarm(b.nr);return true}
 // Fenster von WL8 (wegversteck.js, erst beim ersten Antippen geladen); ohne es die kleine Karte hier. Move camp wählt die Straße wieder auf dieser Karte
 var VL=null;
 function versteckAuf(){if(root.AT3WEGLAUF&&root.AT3WEGLAUF.oeffne()){tafelWeg();return}      // WL10: jemand kommt oder der Kampf wartet
@@ -216,7 +239,7 @@ function waehle(q){var p=P,nr=++p.nr;p.stufe='pruef';p.punkt={x:q.x,y:q.y};p.gru
  frage({was:'pruefe',x:q.x,y:q.y,e:q.e,umzug:p.umzug?1:0}).then(function(a){if(P!==p||p.nr!==nr)return;if(!a||a.grund){p.stufe='absage';p.grund=a&&a.grund||'not_ready';tafel();A.plan();wecken();return}
   p.info=a;p.punkt={x:a.x,y:a.y};p.stufe='vorschau';tafel();frei();A.plan();(function weiter(){frage({was:'verkehr',e:a.e,f:a.f}).then(function(v){if(P!==p||p.nr!==nr)return;if(v&&v.v){p.verkehr=v.v;var k=KANTEN.get(a.e);if(k&&v.v.karren+v.v.karawane===0)k.kar=0;if(p.stufe==='vorschau')tafel();A.plan();wecken();return}setTimeout(weiter,20)})})()})}
 // Nadel nicht hinter der Tafel: Karte so weit schieben, dass sie frei steht
-function frei(){if(!P||!P.punkt||!TA)return;var s=skala(),c=A.cam(),Z=A.zf(),V={CX:(c.x-c.y)*32,CY:(c.x+c.y)*16-c.z*8,Z:Z,W:A.cv.width,H:A.cv.height,lod:c.lod},o=ort(V,P.punkt.x,P.punkt.y),x=s.r.left+o[0]/s.f,y=s.r.top+o[1]/s.f,r=TA.getBoundingClientRect(),dx=0,dy=0;
+function frei(){if(!P||!P.punkt||!TA)return;var s=skala(),c=A.cam(),Z=A.zf(),V={CX:(c.x-c.y)*32,CY:(c.x+c.y)*16-c.z*8,Z:Z,W:A.cv.width,H:A.cv.height,lod:c.lod,gk:kipp()},o=ort(V,P.punkt.x,P.punkt.y),x=s.r.left+o[0]/s.f,y=s.r.top+o[1]/s.f,r=TA.getBoundingClientRect(),dx=0,dy=0;
  if(r.width>innerWidth*.7){if(y>r.top-24)dy=r.top-60-y}else if(x>r.left-40&&y>r.top-10)dx=r.left-70-x;if(y+dy<110)dy=110-y;if(dx||dy)A.schieben(dx,dy)}
 
 // ── Tafel und Knopf ──
@@ -281,7 +304,14 @@ function sichtbar(){return !document.hidden&&(!root.AT3VB||!root.AT3VB.an||!root
 function lageHolen(){clearTimeout(lageT);if(!B||!B.alarm||!B.alarm.length){if(LAGE){LAGE=null;A.plan()}return}if(lageLaeuft)return;if(!sichtbar()){lageT=setTimeout(lageHolen,1000);return}lageLaeuft=true;var n=B.n;
  frage({was:'lage'}).then(function(a){lageLaeuft=false;if(a&&a.l){LAGE=a;LAGEN++;A.plan()}if(B&&B.n!==n){lageHolen();return}lageT=setTimeout(lageHolen,LAGE&&LAGE.l.some(function(q){return q.st===1||q.st===3})?1500:10000)},function(){lageLaeuft=false;lageT=setTimeout(lageHolen,3000)})}
 function hinzeigen(){tafelWeg();var st=B.st,p=st===1||st===5||st===6?bandeLage(A.tick()):[B.x,B.y],c=A.cam();springe(p[0],p[1],A.glob()||c.lod>LOD_MAX?LOD_START:c.lod);A.plan()}
-function karteBande(){var h=dauer(B.an-A.tick()),v=B.versteck||{},L=[t('karte.'+B.st,{n:B.ids.length,h:h})];if(v.last||v.gold||v.ochsen&&v.ochsen.length)L.push(t('karte.beute',{w:v.last|0,g:v.gold|0,o:v.ochsen?v.ochsen.length:0}));if(LAGE)LAGE.l.forEach(function(a){if(a.st<4)L.push(alarmText(a))});meldung(t('karte.titel'),L,[kn(t('karte.hin'),hinzeigen,'an')])}
+// NK15 Folgen: Die Karte rückt je Bild auf die Bande (unterwegs) oder ihr Versteck, Ziehen beendet es. In der neuen Nahansicht rückt sie vor jedem Bild (gk/nah/trupps.js), die Bande steht darin genau dort (FEST)
+var FOLGT=false,FEST=null;
+function laeuftWeg(){return !!B&&(B.st===1||B.st===5||B.st===6)}
+function folgen(an){FOLGT=!!an&&!!(B&&B.st);if(FOLGT){A.folgeAus();var c=A.cam(),p=laeuftWeg()?bandeLage(A.tick()):[B.x,B.y];if(A.glob()||c.lod>LOD_MAX)springe(p[0],p[1],LOD_START);folgeTakt()}if(A)A.plan();return FOLGT}
+function folgeTakt(){if(!FOLGT)return;if(!schicht()&&A.laeuft())A.plan();setTimeout(folgeTakt,TAKT_MS/2)}
+function folge(nah){if(!nah&&schicht())return;FEST=null;if(!FOLGT)return;if(!B||!B.st){FOLGT=false;return}var tk=A.tick(),d=Math.max(1,B.an-B.ab),e=Math.max(0,Math.min(1,(tk-B.ab)/d)),p=laeuftWeg()?[um(B.x0+dw(B.x-B.x0)*e),B.y0+(B.y-B.y0)*e]:[B.x,B.y];A.blick(p[0]+.5,p[1]+.5);if(nah&&laeuftWeg())FEST=p}
+function ziehen(){FOLGT=false}
+function karteBande(){var h=dauer(B.an-A.tick()),v=B.versteck||{},L=[t('karte.'+B.st,{n:B.ids.length,h:h})];if(v.last||v.gold||v.ochsen&&v.ochsen.length)L.push(t('karte.beute',{w:v.last|0,g:v.gold|0,o:v.ochsen?v.ochsen.length:0}));if(LAGE)LAGE.l.forEach(function(a){if(a.st<4)L.push(alarmText(a))});meldung(t('karte.titel'),L,[kn(t('karte.hin'),hinzeigen,'an'),kn(t(FOLGT?'karte.nichtfolgen':'karte.folgen'),function(){tafelWeg();folgen(!FOLGT)})])}
 function karteTraeger(q){if(q)meldung('',[t(q.st===2?'karte.rueck':q.karren?'karte.traeger.karren':'karte.traeger',{n:q.ids.length,h:dauer(q.an-A.tick()),k:q.karren|0,w:q.last|0})])}      // WL9
 function alarmText(a){var tk=A.tick(),h=dauer((a.st===5?a.frei:a.bis)-tk);if(a.st===0)return t('karte.zeuge0',{h:h});if(a.st===1)return t('karte.zeuge',{o:a.ort,h:h});return t('karte.soldaten',{n:a.n,o:a.ort})+' '+t('karte.soldaten.'+a.st,{h:h})}
 function karteAlarm(nr){var a=LAGE&&LAGE.l.filter(function(q){return q.nr===nr})[0];if(a)meldung('',[alarmText(a)])}
@@ -291,9 +321,9 @@ function start(api){A=api;if(AUS||!A.kern||!A.kern.glaDaten)return null;BASIS=ap
   var V2=root.AT3VB&&root.AT3VB.an&&root.AT3VB.vb2,rk=document.getElementById('reicheKnopf');if(!V2&&rk){KN.style.cssText='position:static;max-width:none';KN.className='knopf klein';rk.parentNode.insertBefore(KN,rk.nextSibling)}else document.body.appendChild(KN);
   root.addEventListener('at3:wegelager',function(e){beiMeldung(e.detail)});B=A.kern.zustand&&A.kern.zustand.wegelager||null;if(B)lageHolen();knopfNeu();setInterval(function(){if(sichtbar())knopfNeu()},1000);
   if(root.MutationObserver)new MutationObserver(function(){if(P&&!sichtbar()&&root.AT3VB.ansicht!=null&&!root.AT3VB.blende)abbrechen();else if(TA&&!P&&!sichtbar())tafelWeg()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-vbsicht']});
-  document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(P)abbrechen();else if(TA)tafelWeg()});WK.bereit=true;A.plan()},function(e){console.warn('Ambush map:',e)});return WK}
-var WK={AUS:AUS,daten:daten,start:start,malen:malen,tipp:tipp,platzieren:platzieren,abbrechen:abbrechen,mess:mess,bereit:false,
- zustand:function(){return{an:!!P,stufe:P?P.stufe:TA?'karte':'',grund:P?P.grund:'',punkt:P&&P.punkt,info:P&&P.info,verkehr:P&&P.verkehr,sicht:SICHT.map(function(k){return{e:k.e,kar:k.kar}}),rest:kasten?kasten.rest:-1,lager:LAGER,lage:LAGE,wo:LAGE?LAGE.l.map(function(a){return alarmLage(a,A.tick())}):[],ziele:ZIELE,bande:B&&B.st?bandeLage(A.tick()):null}},
- lauf:function(e){var k=KANTEN.get(e);return k&&k.l},bildschirm:function(x,y){var s=skala(),c=A.cam(),o=ort({CX:(c.x-c.y)*32,CY:(c.x+c.y)*16-c.z*8,Z:A.zf(),W:A.cv.width,H:A.cv.height,lod:c.lod},x,y);return[s.r.left+o[0]/s.f,s.r.top+o[1]/s.f]},lagerBild:function(){return lagerBild()}};
+  document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(P)abbrechen();else if(TA)tafelWeg()});WK.bereit=true;(root.AT3TRUPPQ=root.AT3TRUPPQ||{}).hinterhalt={nah:malenNah,folge:folge,folgt:function(){return FOLGT},tipp:function(d){var b=null,m=1e9;ZN.forEach(function(z){var e=Math.hypot(z.x-d.bx-d.bw/2,z.y-d.by-d.bh/2);if(e<m){m=e;b=z}});return !!b&&antwort(b)}};A.plan()},function(e){console.warn('Ambush map:',e)});return WK}
+var WK={AUS:AUS,daten:daten,start:start,malen:malen,tipp:tipp,folgen:folgen,folge:folge,ziehen:ziehen,folgt:function(){return FOLGT},platzieren:platzieren,abbrechen:abbrechen,mess:mess,bereit:false,
+ zustand:function(){return{an:!!P,stufe:P?P.stufe:TA?'karte':'',grund:P?P.grund:'',punkt:P&&P.punkt,info:P&&P.info,verkehr:P&&P.verkehr,sicht:SICHT.map(function(k){return{e:k.e,kar:k.kar}}),rest:kasten?kasten.rest:-1,lager:LAGER,lage:LAGE,wo:LAGE?LAGE.l.map(function(a){return alarmLage(a,A.tick())}):[],ziele:ziele(),bande:B&&B.st?bandeLage(A.tick()):null}},
+ lauf:function(e){var k=KANTEN.get(e);return k&&k.l},bildschirm:function(x,y){var s=skala(),c=A.cam(),o=ort({CX:(c.x-c.y)*32,CY:(c.x+c.y)*16-c.z*8,Z:A.zf(),W:A.cv.width,H:A.cv.height,lod:c.lod,gk:kipp()},x,y);return[s.r.left+o[0]/s.f,s.r.top+o[1]/s.f]},lagerBild:function(){return lagerBild()}};
 if(NODE)module.exports=WK;else root.AT3WEGKARTE=WK;
 })(typeof self!=='undefined'?self:this);

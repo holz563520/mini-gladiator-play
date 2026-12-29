@@ -85,6 +85,7 @@ GK.teil('bedienung', K => {
 
   let gezeigt = -1;
   return { fliege, hier, zoom, schieben, stufeWeiter, heim, merke, zurueck, schliesse, tippe, treffer, beiSchliessen: f => zu.push(f), stapel, zieht: () => F.size > 0, unterwegs: () => !!(fahrt || schwung || rast && L.morph() > 0), ziel: () => fahrt?.art === 'flug' ? fahrt.e : null,
+    mit: (dx, dy) => { if (fahrt?.art === 'flug') for (const q of [fahrt.a, fahrt.e]) { q.x += dx; q.y += dy } },      // NK15: Wem man folgt, der geht während des Flugs weiter: der ganze Flug rückt mit
     aus: () => { hinweisWeg(); knoepfe?.remove(); if (wache) { wache = false; history.back() } },
     bild(t, dt) { const n = jetzt();
       if (dreht && !F.size) { k.x = um(k.x + dt * .0035); K.neu = true }

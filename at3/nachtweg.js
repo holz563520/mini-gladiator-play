@@ -48,6 +48,10 @@ function zurueckGeht(b){return b.st>0&&b.st<=TUER&&!(b.N&&b.N.n>0)}
 function start(A){
  var S=A.S,g=A.g,WX=A.WX,T=null,TX=null,tot=false,uhrN=0,letztT=-1,FOLGT=false,KARTE='',HTML='',FRAGT=0,TEILE=[],AUS=[0,0],ausT=0,LETZT=null,P=null,Pkey='',Pda=true,Pt=0,ZUL=null,ZWO='',imB=false,kT=0,RICHT=[],NEU=0,HAUSD=false;
  var M={ms:0,maxMs:0,teile:0,fern:0,dunkel:0,schleier:0,pfad:0,boot:0,verdeckt:0};
+ // NK15: Zeigt die neue Nahansicht (?nk=1), geht alles in ihre Schicht (gk/nah/trupps.js) statt auf weltCv: PI = Pinsel, solange gemalt wird. Neben Stadtbildern, die noch auf weltCv liegen, bleibt der alte Weg
+ var PI=null,FEST=null,SCHWAR=false;
+ function schicht(){var N=root.AT3TRUPPS;if(!N||!N.an()||!T)return null;var l=hier(),j=N.frei(l[0],l[1]);if(j!==SCHWAR){SCHWAR=j;N.neu();A.plan()}return j?N:null}
+ function malenNah(p){if(!schicht())return;PI=p;try{malen(p.CX,p.CY,p.Z,p.W,p.H,0,true);if(p.D.length&&(T.st===HIN||T.st===HEIM||jetzt()[0]||jetzt()[1]))root.AT3TRUPPS.neu();if(p.f!==1)TEILE.forEach(function(q){q[0]*=p.f;q[1]*=p.f})}finally{PI=null}}
  function tx(k,w){var s=TX&&TX[k];if(s==null)return k;return s.replace(/\{(\w+)\}/g,function(a,b){return w&&w[b]!=null?w[b]:a})}
  fetch(A.BASIS+'sprache/nachtweg-en.json?v='+A.V).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j;karte()}).catch(function(e){console.warn('NA9',e)});
  var PAL=A.pal();function rgb(r,gg,b){return'rgb('+PAL[S.naechste(r,gg,b,S.PALETTE)].slice(0,3).join(',')+')'}
@@ -94,39 +98,46 @@ function start(A){
  function jetzt(){var f=1-(performance.now()-ausT)/GLEIT_MS;return f>0?[AUS[0]*f*f*(3-2*f),AUS[1]*f*f*(3-2*f)]:[0,0]}
  function L0(){return lage(T,A.tick(),WX,P)}
  // Wo ist er gerade zu sehen? [x, y, Lage]. Wechselt die Strecke oder der Ort (Straße, Stadt), gleitet er in GLEIT_MS hinüber statt zu springen
- function hier(){if(!Pda){if(performance.now()-Pt>WARTE_MS)Pda=true;else if(ZUL)return ZUL;else{var L9=L0();return[L9.x,L9.y,L9,[0,0]]}}
+ function hier(){if(PI&&FEST)return FEST;if(!Pda){if(performance.now()-Pt>WARTE_MS)Pda=true;else if(ZUL)return ZUL;else{var L9=L0();return[L9.x,L9.y,L9,[0,0]]}}
   var L=L0(),k=Pkey+L.wo+(P?1:0),a;if(k!==ZWO){if(ZUL){var dx=dxW(L.x,ZUL[0],WX),dy=ZUL[1]-L.y,d=Math.hypot(dx,dy);AUS=d<GLEIT_WEIT?[dx,dy]:[0,0];ausT=performance.now()}ZWO=k}
   a=jetzt();return ZUL=[((L.x+a[0])%WX+WX)%WX,L.y+a[1],L,a]}
  // Eigener Zeitgeber: nahe am Bild (oder verfolgt) wird nachgezeichnet, wenn die Uhr läuft
  function wecken(){if(!uhrN&&!tot)uhrN=setTimeout(uhr,BILD_MS)}
- function uhr(){uhrN=0;if(tot||!T)return;var ms=RUHE_MS;if(!document.hidden&&!A.cv.hidden){var tk=A.tick(),nah=FOLGT||imB||imBild();if(nah&&(tk!==letztT&&A.laeuft()&&(T.st===HIN||T.st===HEIM)||jetzt()[0]||jetzt()[1])){A.plan();ms=BILD_MS}letztT=tk;if(KARTE&&performance.now()-kT>1000)karte()}
+ function uhr(){uhrN=0;if(tot||!T)return;var ms=RUHE_MS;if(!document.hidden&&!A.cv.hidden){var tk=A.tick(),nah=FOLGT||imB||imBild();if(nah&&(tk!==letztT&&A.laeuft()&&(T.st===HIN||T.st===HEIM)||jetzt()[0]||jetzt()[1])){if(!FOLGT&&schicht())root.AT3TRUPPS.neu();else A.plan();ms=BILD_MS}letztT=tk;if(KARTE&&performance.now()-kT>1000)karte()}
   uhrN=setTimeout(uhr,ms)}
  function imBild(){if(A.globus())return false;var c=A.cam(),l=hier(),dx=dxW(c.x,l[0],WX),dy=l[1]-c.y,Z=A.zf();return Math.abs((dx-dy)*32)/Z<A.cv.width/2+200&&Math.abs((dx+dy)*16)/Z<A.cv.height/2+500/Z+160}
 
  // ── Zeichnen ──
- function punkt(x,y,CX,CY,Z,W,H,nah){var c=A.cam(),h=0;x+=Math.round((c.x-x)/WX)*WX;if(nah){h=A.hoeheBei(A.umX(Math.floor(x)),Math.floor(y));if(h==null)h=c.z}return[((x-y)*32-CX)/Z+W/2,((x+y)*16-h*8-CY)/Z+H/2]}
- function malen(CX,CY,Z,W,H,lod,nah){TEILE.length=0;M.teile=M.fern=M.schleier=M.verdeckt=M.boot=0;imB=false;if(!T||!Pda&&!ZUL&&performance.now()-Pt<=WARTE_MS)return;var t0=performance.now(),l=hier(),L=l[2],m=punkt(l[0],l[1],CX,CY,Z,W,H,nah),w=klein('wimpel');
+ function punkt(x,y,CX,CY,Z,W,H,nah){var c=A.cam(),h=0;var V=!nah&&A.lage&&A.lage();if(V)return V.p(x,y);x+=Math.round((c.x-x)/WX)*WX;if(nah){h=A.hoeheBei(A.umX(Math.floor(x)),Math.floor(y));if(h==null)h=c.z}return[((x-y)*32-CX)/Z+W/2,((x+y)*16-h*8-CY)/Z+H/2]}
+ function malen(CX,CY,Z,W,H,lod,nah){if(nah&&!PI&&schicht())return;TEILE.length=0;M.teile=M.fern=M.schleier=M.verdeckt=M.boot=0;imB=false;if(!T||!Pda&&!ZUL&&performance.now()-Pt<=WARTE_MS)return;var t0=performance.now(),l=hier(),L=l[2],m=punkt(l[0],l[1],CX,CY,Z,W,H,nah),w=klein('wimpel');
   if(!nah){if(m[0]<-20||m[1]<-20||m[0]>W+20||m[1]>H+20)return;var B=klein('punkt'),px=Math.round(m[0]),py=Math.round(m[1]);g.drawImage(B,px-4,py-3);g.drawImage(w,px,py-3-w.height);TEILE.push([m[0],m[1]-5]);M.fern=1;imB=true;M.ms=performance.now()-t0;return}
   var c=A.cam(),ab=Math.hypot(dxW(c.x,l[0],WX),l[1]-c.y),D=dunkel(A.tick());M.dunkel=D;var sl=D*klemm((FERN-ab)/(FERN-NAH));
-  if(sl>.01){schleier(sl,W,H);M.schleier=sl}
+  if(sl>.01&&!(root.AT3TRUPPS&&root.AT3TRUPPS.an())){schleier(sl,W,H);M.schleier=sl}
   imB=m[0]>-120&&m[1]>-120&&m[0]<W+120&&m[1]<H+160;
-  if(imB){if(L.wo==='stadt'){var hy=m[1]-64/Z,f=Z<1.5?2:1;g.drawImage(w,Math.round(m[0]),Math.round(hy-w.height*f),w.width*f,w.height*f);TEILE.push([m[0]+5*f,hy-8*f],[m[0],m[1]])}else leute(l,L,CX,CY,Z,W,H,D)}
+  if(imB){if(L.wo==='stadt'){var hy=m[1]-64/Z,f=Z<1.5?2:1;if(PI)PI.oben('wimpel',root.AT3TRUPPS.wehe(w,t0),Math.round(m[0]),Math.round(hy-w.height*f),{k:f});else g.drawImage(w,Math.round(m[0]),Math.round(hy-w.height*f),w.width*f,w.height*f);TEILE.push([m[0]+5*f,hy-8*f],[m[0],m[1]])}else leute(l,L,CX,CY,Z,W,H,D)}
   M.ms=performance.now()-t0;if(M.ms>M.maxMs)M.maxMs=M.ms}
  // Nacht über allem, was schon gemalt ist. Liegt die Globuskarte darunter (?gk=1, Kartenstücke fehlen noch), ist die Fläche durchsichtig: dort deckend statt malnehmend
  function schleier(a,W,H){g.save();if(A.unter()){g.fillStyle='rgba(12,18,48,'+(.5*a).toFixed(3)+')'}else{g.globalCompositeOperation='multiply';g.fillStyle='rgb('+[104,120,182].map(function(v){return Math.round(255-(255-v)*a)}).join(',')+')'}g.fillRect(0,0,W,H);g.restore()}
  function leute(l,L,CX,CY,Z,W,H,D){var ids=T.ids,n=ids.length,t=performance.now(),PL=[],i,K=A.FK,w=klein('wimpel'),a=l[3]||[0,0];if(!n)return;
-  if(D>0){var mp=punkt(l[0],l[1],CX,CY,Z,W,H,true),mb=klein('mond');g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.55*D;g.drawImage(mb,Math.round(mp[0]-120/Z),Math.round(mp[1]-72/Z),Math.round(240/Z),Math.round(130/Z));g.restore()}
+  if(D>0&&PI){if(D>.15){var mk=mondNah(D),m0=punkt(l[0]-L.r[0]*(n-1)*ABST/2,l[1]-L.r[1]*(n-1)*ABST/2,CX,CY,Z,W,H,true);PI.unten('mond',mk,m0[0],m0[1],mk.width/2,mk.height/2,{leuchtet:1})}}
+  else if(D>0){var mp=punkt(l[0],l[1],CX,CY,Z,W,H,true),mb=klein('mond');g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.55*D;g.drawImage(mb,Math.round(mp[0]-120/Z),Math.round(mp[1]-72/Z),Math.round(240/Z),Math.round(130/Z));g.restore()}
   // Übers Meer: das Boot, kein Fußgänger
-  if(A.schiff&&(L.see&&(!P||P.nass.length&&P.nass.some(function(q){return L.s>=q[0]&&L.s<=q[1]})||A.meerBei(A.umX(Math.floor(l[0])),Math.floor(l[1])))||!P&&A.meerBei(A.umX(Math.floor(l[0])),Math.floor(l[1])))){var SH=A.schiff(),b0=SH&&SH.bild(Math.abs(L.r[0])>=Math.abs(L.r[1])?L.r[0]>0?0:3:L.r[1]>0?1:2,A.schiffFarbe),sp0=punkt(l[0],l[1],CX,CY,Z,W,H,true);TEILE.push([sp0[0],sp0[1]-10/Z]);if(b0){M.boot=1;M.teile=n;g.drawImage(b0.c,Math.round(sp0[0]-b0.ax/Z),Math.round(sp0[1]-b0.ay/Z),Math.round(b0.w/Z),Math.round(b0.h/Z));g.drawImage(w,Math.round(sp0[0]),Math.round(sp0[1]-(b0.ay-2)/Z-w.height))}return}
-  for(i=0;i<n;i++){var x,y,u=L.r,al=1;if(P&&L.s>=0){var s=L.s-L.v*i*ABST,q;if(s<0)continue;if(s>P.len)continue;q=stelle(P,s);u=[q[2]*L.v,q[3]*L.v];x=q[0]+a[0];y=q[1]+a[1];if(P.len>4*RAND)al=klemm((P.len-s)/RAND+.05)}      // am Stadtrand verschwindet einer nach dem anderen
+  if(A.schiff&&(L.see&&(!P||P.nass.length&&P.nass.some(function(q){return L.s>=q[0]&&L.s<=q[1]})||A.meerBei(A.umX(Math.floor(l[0])),Math.floor(l[1])))||!P&&A.meerBei(A.umX(Math.floor(l[0])),Math.floor(l[1])))){var SH=A.schiff(),b0=SH&&SH.bild(Math.abs(L.r[0])>=Math.abs(L.r[1])?L.r[0]>0?0:3:L.r[1]>0?1:2,A.schiffFarbe),sp0=punkt(l[0],l[1],CX,CY,Z,W,H,true);TEILE.push([sp0[0],sp0[1]-10/Z]);if(b0&&PI){M.boot=1;M.teile=n;PI.ding('boot',b0.c,0,0,b0.w,b0.h,sp0[0],sp0[1],b0.ax,b0.ay,1,{schatten:0});PI.oben('wimpel',root.AT3TRUPPS.wehe(w,t),Math.round(sp0[0]),Math.round(sp0[1]-(b0.ay-2)/Z-w.height));return}if(b0){M.boot=1;M.teile=n;g.drawImage(b0.c,Math.round(sp0[0]-b0.ax/Z),Math.round(sp0[1]-b0.ay/Z),Math.round(b0.w/Z),Math.round(b0.h/Z));g.drawImage(w,Math.round(sp0[0]),Math.round(sp0[1]-(b0.ay-2)/Z-w.height))}return}
+  for(i=0;i<n;i++){var x,y,u=L.r,al=1;if(P&&L.s>=0){var s=L.s-L.v*i*ABST,q;if(s<0)continue;if(s>P.len)continue;q=stelle(P,s);if(PI){var q1=stelle(P,s-5),q2=stelle(P,s+5),qd=Math.hypot(q2[0]-q1[0],q2[1]-q1[1])||1;q[2]=(q2[0]-q1[0])/qd;q[3]=(q2[1]-q1[1])/qd}u=[q[2]*L.v,q[3]*L.v];if(PI)u=weich(i,u,t);x=q[0]+a[0];y=q[1]+a[1];if(P.len>4*RAND)al=klemm((P.len-s)/RAND+.05)}      // am Stadtrand verschwindet einer nach dem anderen
    else{x=l[0]-u[0]*ABST*i;y=l[1]-u[1]*ABST*i}
    var ve=.2*(i&1?1:-1);x-=u[1]*ve;y+=u[0]*ve;var r=Math.abs(u[0]-u[1])<.12&&RICHT[i]!=null?RICHT[i]:u[0]-u[1]>=0?0:1;RICHT[i]=r;PL.push({x:x,y:y,r:r,g:L.geht,id:ids[i],i:i,al:al})}
   PL.sort(function(a,b){return dxW(b.x,a.x,WX)+a.y-b.y});NEU=0;var f=Math.floor(t/105);
-  PL.forEach(function(e){var p=punkt(e.x,e.y,CX,CY,Z,W,H,true),F=A.fig(e.id),vd=A.verdeckt(A.umX(e.x),e.y,22),x=Math.round(p[0]),y=Math.round(p[1]);TEILE.push([p[0],p[1]-10/Z]);if(vd)M.verdeckt++;if(e.al<1)g.globalAlpha=e.al;
+  PL.forEach(function(e){if(PI){mannNah(e,punkt(e.x,e.y,CX,CY,Z,W,H,true),K,f,Z);return}var p=punkt(e.x,e.y,CX,CY,Z,W,H,true),F=A.fig(e.id),vd=A.verdeckt(A.umX(e.x),e.y,22),x=Math.round(p[0]),y=Math.round(p[1]);TEILE.push([p[0],p[1]-10/Z]);if(vd)M.verdeckt++;if(e.al<1)g.globalAlpha=e.al;
    var sb=Math.max(2,Math.round(10/Z));g.fillStyle='rgba(8,8,20,.35)';g.fillRect(x-(sb>>1),y-Math.max(1,Math.round(1/Z)),sb,Math.max(1,Math.round(3/Z)));
    if(F){var B=mantel(F,e.id,e.i),sp=e.g?K.gehen+((f+e.i*3)&7):K.stehen;g.drawImage(vd?B.p:B.c,sp*K.w,e.r*K.h,K.w,K.h,Math.round(p[0]-K.ax/Z),Math.round(p[1]-K.ay/Z),Math.max(1,Math.round(K.w/Z)),Math.max(1,Math.round(K.h/Z)))}
    else{g.fillStyle='#2c283a';g.fillRect(x-Math.round(4/Z),y-Math.round(18/Z),Math.max(2,Math.round(8/Z)),Math.max(3,Math.round(18/Z)))}g.globalAlpha=1});
-  M.teile=PL.length;var vp=punkt(l[0],l[1],CX,CY,Z,W,H,true);TEILE.push([vp[0],vp[1]-10/Z]);g.drawImage(w,Math.round(vp[0]),Math.round(vp[1]-26/Z-w.height))}
+  M.teile=PL.length;var vp=punkt(l[0],l[1],CX,CY,Z,W,H,true);TEILE.push([vp[0],vp[1]-10/Z]);if(PI){PI.oben('wimpel',root.AT3TRUPPS.wehe(w,t),Math.round(vp[0]),Math.round(vp[1]-26/Z-w.height));return}g.drawImage(w,Math.round(vp[0]),Math.round(vp[1]-26/Z-w.height))}
+ // NK15: Richtung je Mann, die sich über rund 0,2 Sekunden dreht: In Spitzkehren wechselte er sonst in einem Bild die Straßenseite
+ var DREH=[];function weich(i,u,t){var e=DREH[i],f,x,y,l;if(!e||t-e[2]>500||t<e[2]){DREH[i]=[u[0],u[1],t];return u}f=Math.min(1,(t-e[2])/200);x=e[0]+(u[0]-e[0])*f;y=e[1]+(u[1]-e[1])*f;e[0]=x;e[1]=y;e[2]=t;l=Math.hypot(x,y);return[x,y,l]}
+ // NK15: ein Mann in der Schicht; am Stadtrand löst er sich Punkt für Punkt auf
+ function mannNah(e,p,K,f,Z){var F=A.fig(e.id),s=e.al>=.99?4:Math.floor(e.al*4),B,sp;TEILE.push([p[0],p[1]-10/Z]);if(!F||s<1)return;B=mantel(F,e.id,e.i);sp=e.g?K.gehen+((f+e.i*3)&7):K.stehen;PI.ding(e.id,s<4?root.AT3TRUPPS.koernig(B.c,s):B.c,sp*K.w,e.r*K.h,K.w,K.h,p[0],p[1],K.ax,K.ay,1,s<4?{rand:0,umriss:0,schatten:0}:null)}
+ // Mondlicht am Boden, gepunktet, in drei Stärken; gemalt in Farben der Palette
+ var MOND=[];function mondNah(D){var s=D>.8?2:D>.45?1:0;if(MOND[s])return MOND[s];var q=leinen(176,88),a=[rgb(64,84,140),rgb(104,132,190)],x,y;for(y=0;y<88;y++)for(x=0;x<176;x++){var d=Math.hypot((x-87.5)/88,(y-43.5)/44),b=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5][(y&3)*4+(x&3)]/16;if((1-d)*(.22+.14*s)>b+.02){q.fillStyle=a[d<.5&&(x^y)&4?1:0];q.fillRect(x,y,1,1)}}return MOND[s]=q.canvas}
 
  // ── Antippen und Karte (wie suchkarte.js) ──
  function bei(cx,cy){if(!T||!TEILE.length)return false;var r=A.cv.getBoundingClientRect(),f=A.cv.width/(r.width||1),x=(cx-r.left)*f,y=(cy-r.top)*f,w=20*f;if(!TEILE.some(function(p){return Math.hypot(p[0]-x,p[1]-y)<w}))return false;zeige();return true}
@@ -141,8 +152,9 @@ function start(A){
   if(h===HTML&&mein())return;HTML=h;e.innerHTML=h;e.querySelectorAll('[data-nw]').forEach(function(b){b.onclick=function(){if(b.dataset.nw==='folgen'){folgen(!FOLGT);return}if(!T||!zurueckGeht(T)||FRAGT===2)return;if(!FRAGT){FRAGT=1;karte();return}FRAGT=2;A.kern.befehl('naHeim',{q:T.q});karte()}})}
  function daheim(){if(!mein()){KARTE='';return}KARTE='';HTML='';var e=el();if(e)e.innerHTML='<b>'+esc(tx(LETZT&&LETZT.heim===0?'daheim.leer':'daheim'))+'</b>'}
  function folgen(an){FOLGT=!!an&&!!T;if(FOLGT){A.folgeAus();letztT=-1;wecken();imHaus()}karte();A.plan();return FOLGT}
- function folge(){if(FOLGT&&T){var l=hier();A.blick(l[0],l[1])}}
+ function folge(nah){var N=root.AT3TRUPPS;if(!nah&&N&&N.an())return;FEST=null;if(FOLGT&&T){var l=hier();A.blick(l[0],l[1]);if(nah)FEST=l}}      // NK15: wie in suchkarte.js
  function ziehen(){if(FOLGT){FOLGT=false;karte()}}
+ (root.AT3TRUPPQ=root.AT3TRUPPQ||{}).nacht={nah:malenNah,tipp:zeige,folge:folge,folgt:function(){return FOLGT}};
  return{meld:meld,malen:malen,bei:bei,folge:folge,ziehen:ziehen,folgen:folgen,folgt:function(){return FOLGT},zeige:zeige,trupp:function(){return T},ort:function(){return T?hier().slice(0,2):null},wo:function(){return T?L0():null},pfad:function(){return P},bereit:function(){return Pda},
   liste:function(){return TEILE.map(function(p){return p.slice()})},ende:function(){tot=true;clearTimeout(uhrN)},mess:M}}
 

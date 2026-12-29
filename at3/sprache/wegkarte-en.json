@@ -107,6 +107,8 @@
  "karte.rueck": "Carriers: {n}, on their way back to the camp with empty hands. {h} to go.",
  "karte.beute": "In the camp: {w} pieces of loot, {g} gold, {o} oxen.",
  "karte.hin": "Show them",
+"karte.folgen": "Follow",
+"karte.nichtfolgen": "Stop following",
  "karte.zeuge": "A witness is running to {o}. {h} left. After that, soldiers.",
  "karte.soldaten": "{n} soldiers from {o}.",
  "karte.soldaten.2": "They are gathering. They march in {h}.",
