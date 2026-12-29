@@ -25,8 +25,8 @@ const WAFFEN={
  halberd:  {kilo:2.4,sp:70,hand:2,laenge:140,st:{schneide:schneide('Beilblatt',118,12,.75,12),spitze:spitze('Spitze',140,.24,3.4,26),schaft:stumpf('Schaft',70,16,{matt:.4})}},
  javelin:  {kilo:.95,sp:20,hand:1,laenge:95,st:{wurf:spitze('Spitze, geworfen',95,.15,2.4,55,{flug:16.5,steckt:'Speer'}),spitze:spitze('Spitze, gestoßen',95,.15,2.4,40),schaft:stumpf('Schaft',55,12,{matt:.4})}},
  throwaxe: {kilo:.75,sp:26,hand:1,laenge:36,st:{wurf:schneide('Schneide, geworfen',33,6.5,.85,7,{flug:14.5,steckt:'Axt'}),schneide:schneide('Schneide, geschlagen',33,6.5,.85,7)}},
- bow:      {kilo:.8,sp:0,hand:2,laenge:70,st:{pfeil:spitze('Pfeil',0,.06,2,60,{flug:43,geschoss:.062,steckt:'Pfeil'}),holz:stumpf('Bogenholz',50,14,{matt:.4})}},
- crossbow: {kilo:3.2,sp:28,hand:2,laenge:55,st:{bolzen:spitze('Bolzen',0,.085,1.7,32,{flug:47,geschoss:.08,steckt:'Bolzen'}),schaft:stumpf('Schaft der Armbrust',45,20,{matt:.4})}},
+ bow:      {kilo:.8,sp:0,hand:2,laenge:70,st:{pfeil:spitze('Pfeil',0,.06,2,60,{flug:43,geschoss:.062,steckt:'Pfeil'}),/* KD6j: dünn = viel Durchschlag, wenig Wunde, breit umgekehrt. sorte = nur auf ausdrückliche Wahl, Zahlen wie in pfeil-werte.js */'pfeil-duenn':spitze('Pfeil, dünne Spitze',0,.045,1.4,60,{flug:43,geschoss:.062,steckt:'Pfeil',sorte:'duenn'}),'pfeil-breit':spitze('Pfeil, breite Spitze',0,.16,4,60,{flug:43,geschoss:.062,steckt:'Pfeil',sorte:'breit'}),holz:stumpf('Bogenholz',50,14,{matt:.4})}},
+ crossbow: {kilo:3.2,sp:28,hand:2,laenge:55,st:{bolzen:spitze('Bolzen',0,.085,1.7,32,{flug:47,geschoss:.08,steckt:'Bolzen'}),'bolzen-duenn':spitze('Bolzen, dünne Spitze',0,.064,1.2,32,{flug:47,geschoss:.08,steckt:'Bolzen',sorte:'duenn'}),'bolzen-breit':spitze('Bolzen, breite Spitze',0,.227,3.4,32,{flug:47,geschoss:.08,steckt:'Bolzen',sorte:'breit'}),schaft:stumpf('Schaft der Armbrust',45,20,{matt:.4})}},
  net:      {kilo:2,sp:80,hand:1,laenge:150,st:{wurf:stumpf('Netz mit Bleikugeln',150,400,{flug:8,umwickelt:1,weich:.35})}},
  // ohne Waffe
  faust:    {kilo:0,sp:0,hand:1,laenge:0,st:{faust:stumpf('Knöchel der Faust',0,11,{schlag:[2.1,8.2]/* bewegte Masse und Tempo bei Kraft 50 */,weich:.8/* die Hand gibt nach */})}},

@@ -1,0 +1,35 @@
+// WAS DIE DATEI TUT: KD6j (KAMPF3D_FAHRPLAN.md): ALLE ZAHLEN der Pfeilrechnung: Zuggewicht, Pfeilgewicht, Spitzen, Kraft, Ampel, Empfehlung. Hier drehen, sonst nirgends. Die Rechnung steht in pfeil.js. Dieselben zwei Dateien nutzt später das Spiel (KQ1a): kein Bild, kein Zufall, nichts aus dem 3D-Kampf.
+// Pfund, Gramm, Meter je Sekunde, Joule, Millisekunden. Alle Zahlen sind Vorschläge. tests/kd6j.cjs prüft, dass Spitzen, Rüstung und Haut dieselben sind wie in schaden-werte.js und die Pfundgrenzen dieselben wie DRAW in dist/data.js.
+(function(W){'use strict';
+const A={
+ waffen:{
+  bow:     {pfund:{min:30,max:100,schritt:5,normal:50},gramm:62,tempo:43,arme:20/* so viele Gramm der Wurfarme fliegen mit */,gewichte:[45,62,80,100],hoechstens:60/* cm tief */},
+  crossbow:{pfund:{min:100,max:400,schritt:25,normal:175},gramm:80,tempo:47,arme:40,gewichte:[55,80,115,145],hoechstens:32}},
+ gewichtNamen:[['leicht','light'],['mittel','medium'],['schwer','heavy'],['sehr schwer','siege']],
+ empfohlen:.7,                       // passendes Gewicht wächst mit Pfund hoch dies
+ energie:.8,                         // Energie der Waffe wächst mit Pfund hoch dies
+ passt:.22,                          // so weit (ln) darf das Gewicht daneben liegen, rund 20 %
+ fehl:{schwer:.9,leicht:.25/* ein zu leichter Pfeil flattert, bleibt aber der schnellste */,hoechstens:.45,streuung:2.5},
+ kraftBogen:{fest:30,dazu:70,voll:60,hoch:.85},          // hält so viel Pfund, wie drawComfort in data.js
+ zittern:[1.2,70],                                       // Streuung bei zu starkem Bogen, wie drawAim
+ zugZeit:{dazu:.5,voll:70,normal:50},                    // Ziehen dauert länger, wie drawReload. normal: bei dieser Kraft und 50 Pfund ist der Faktor 1
+ spannen:{ms:2600/* 175 Pfund bei Kraft 50 */,normal:50,muehelos:[100,300,70]/* Pfund ohne Kraft, dazu bis Kraft 70 */,dazu:.55,hoch:1.5},
+ // Spitzen: stelle = Name in schaden-werte.js, [Fläche cm², Wundbreite cm]
+ spitzen:{
+  duenn: {name:['dünn','thin'],bow:['pfeil-duenn',.045,1.4],crossbow:['bolzen-duenn',.064,1.2]},
+  normal:{name:['normal','normal'],bow:['pfeil',.06,2],crossbow:['bolzen',.085,1.7]},
+  breit: {name:['breit','broad'],bow:['pfeil-breit',.16,4],crossbow:['bolzen-breit',.227,3.4]}},
+ // Stufe 1 und 10: so viele Meter daneben auf einen Meter Entfernung (kampf-werte.js, zielt.daneben auf 120 Punkte)
+ daneben:[8/120,1.4/120],
+ // ══════ Nur für den Rat ══════ Wie gut ist ein Schuss gegen diese Rüstung? Angepasst an schaden.js (Mittel über 24 Orte und drei Winkel)
+ rat:{
+  weite:10/* Meter */,mann:.22/* halbe Breite, m */,streut:.5/* mittlere Abweichung als Anteil von daneben */,laeuft:.35/* m je s Flugzeit, die er sich bewegt */,
+  zyklus:{bow:[500,1600],crossbow:[1250,0]}/* ms: fest, mal Zugzeit; Armbrust dazu das Spannen */,
+  winkel:[.1,.3,.5,.7,.9],rund:.8/* Orte und Winkel im Mittel */,
+  ruestung:{nackt:null,leather:[18,62],medium:[36,50],metal:[92,38]}/* Joule gegen die Normspitze (0,1 cm²), ab diesem Winkel gleitet er ab */,
+  guete:[.66,.8,.9,1,1.12,1.25,1.4],dick:.95,norm:[.1,.6],dreh:.85,doppelt:2.2/* so viel mehr Energie, dann gleitet er nicht ab */,haut:2.2,
+  wirkung:{hoechst:42.5,breite:.345,joule:41.4/* was hinter Rüstung und Haut noch übrig ist */,hoch:1.155,prall:.03/* je Joule, wenn er nicht durchkommt */},
+  knapp:{fehl:.06,pfund:2}/* so knapp daneben gilt noch als passend */,
+  gruen:.85,gelb:.6}/* Ampel: Anteil am besten Nutzen */};
+W.KDPFEILWERTE=A;if(typeof module==='object'&&module.exports)module.exports=A;
+})(typeof self!=='undefined'?self:globalThis);
