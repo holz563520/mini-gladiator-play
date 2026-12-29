@@ -8,7 +8,7 @@
 //   KA.fern = {spann 0..1 Zug der Sehne, liegt Geschoss auf der Sehne, gespannt (Armbrust), koecher}, zum Malen: P.waffe.spann, P.geschoss.
 //   D.geschosse = [{art 'arrow'|'bolt'|'javelin'|'throwaxe'|'net', x Schwerpunkt, q Lage (y = Flugrichtung), hinten = so weit liegt das Ende hinter dem Schwerpunkt, offen (Netz), wer, lage 'fliegt'|'prallt'|'steckt'|'boden'|'faengt'}]
 //   KA.netz = {bis} solange er im Netz hängt: kein Schlag, kein Block, kein Ausweichen, kleine Schritte.
-//   Ereignisse: 'los' {wer, art, tempo, hand = so schnell war die Hand wirklich (m/s)} · 'treffer' wie sonst, dazu geschoss, steckt · 'prallt' {an} · 'boden' · 'faengt' · 'frei'
+//   Ereignisse: 'los' {wer, art, tempo, hand = so schnell war die Hand wirklich (m/s)} · 'treffer' wie sonst, dazu geschoss, steckt, imBlech (steckt nur in der Rüstung, darunter keine tiefe Wunde) · 'prallt' {an} · 'boden' · 'faengt' · 'frei'
 (function(W){'use strict';
 const node=typeof module==='object'&&module.exports,B=node?require('./kern.js'):W.KD_BEWEGUNG;W.KD_BEWEGUNG=B;
 const P=node?require('../physik.js'):W.KD3PHYSIK,SD=node?require('../schaden.js'):W.KD4SCHADEN;
@@ -24,7 +24,9 @@ const ZAHL={
  fahne:{arrow:38,bolt:38,javelin:12}/* so schnell dreht die Spitze in die Flugrichtung */,
  axt:2.1/* Umdrehungen je Sekunde ungefähr */,axtFehl:[34,6]/* Grad, so schlecht passt die Drehung zur Entfernung */,
  netz:{oeffnet:.2,weit:15,ueber:.12/* so offen hängt es über ihm */,dauer:q=>2.25+.63*q/* Sekunden, wie in 1.0 */,guete:3,schritt:.3,kraft:.55},
- prall:.28/* so viel Tempo bleibt beim Abprallen */,hoechstens:80};
+ prall:.28/* so viel Tempo bleibt beim Abprallen */,
+ // BF2-12: Pfeil und Bolzen bleiben in der Rüstung stecken, wenn sie nicht durchkommen. schraeg = ab diesem Winkel gleiten sie ab (0 = genau senkrecht), prallt = so oft trotzdem an Eisen dieser Güte, tief = so weit steckt die Spitze hinter der Haut des Treffermodells (das Blech liegt davor), wipp = der Schaft schwingt nach: Grad, Schwünge je Sekunde, Sekunden bis auf ein Drittel, Ende
+ blech:{schraeg:65,prallt:{5:.1,6:.2},tief:1.2,wipp:[6,7,.16,.9]},hoechstens:80};
 const ART={bow:'arrow',crossbow:'bolt',javelin:'javelin',throwaxe:'throwaxe',net:'net'},STELLE={bow:'pfeil',crossbow:'bolzen'},NAME={'schuss-bogen':'bow','schuss-armbrust':'crossbow','wurf-speer':'javelin','wurf-axt':'throwaxe','wurf-netz':'net'},SEHNE=k=>k==='bow'||k==='crossbow';
 const fernArt=t=>t&&t.art==='schlag'&&NAME[t.schlag]||null;
 // Bogen und Armbrust als „Klinge“ für Physik und Nahkampf, Zahlen aus kampf-werte.js (fern)
@@ -101,14 +103,18 @@ function Geschosse(D,H){const L=D.geschosse=[],{WE,melde,schlage,tempo,strecken,
  function trifft(g,C,p,ob,i,lp,hb,st,gut){const c=C.M.K,A=g.wer,rc=sub(p,lies.ort(c,i)),vp=add(g.v,kr(g.o,sub(p,g.x))),vr=sub(vp,tempo(c,i,rc)),v=len(vr);if(v<1)return false;const r0=mal(vr,1/v),ms=v/METER,axt=g.art==='throwaxe',n=norm(qd(lies.q(c,i),grad(lp,hb)));if(dot(r0,n)>.35)return false;/* geht schon wieder hinaus */
   let kipp=0,quer=null;if(axt){const kante=qd(g.q,[1,0,0]),lang=ri(g),qu=sub(r0,mal(lang,dot(r0,lang)));kipp=gut?Math.acos(cl(dot(norm(qu),kante),-1,1))/RAD:90;quer=lang}else if(st==='schaft')quer=null;
   const tot=C.I.tot,r=SD.treffer(C.I,C.ziel,{waffe:g.waffe,stelle:st,tempo:ms,masse:g.kilo,nach:0,welt:true,p:add(p,r0,-3),ri:r0,...(quer?{quer}:{}),kipp});if(!r)return false;
-  const drin=gut&&!!r.fleisch&&!!SD.WERTE.WAFFEN[g.waffe].st[st].steckt&&!r.ab;
-  if(!tot){A.KA.stat.treffer++;const e={was:'treffer',wer:A.nr,auf:C.nr,p,ri:r0,joule:r.joule,tempo:ms,winkel:r.winkel||0,kipp,stelle:st,waffe:g.waffe,wie:r.wie,teil:r.teil,ab:r.ab,wunden:r.wunden.map(w=>[w.kind,w.teil]),durchstich:r.durchstich,tiefe:r.tiefe||0,masse:g.kilo,schlag:g.schlag,geschoss:g.art,steckt:drin,tot:C.I.tot,r};melde(e);D.wunden.push(e);A.KA.traf=e;C.KA.bekam=e;
+  const fleisch=gut&&!!r.fleisch&&!!SD.WERTE.WAFFEN[g.waffe].st[st].steckt&&!r.ab,imBlech=!fleisch&&gut&&(g.art==='arrow'||g.art==='bolt')&&haelt(g,C,r),drin=fleisch||imBlech;
+  if(!tot){A.KA.stat.treffer++;const e={was:'treffer',wer:A.nr,auf:C.nr,p,ri:r0,joule:r.joule,tempo:ms,winkel:r.winkel||0,kipp,stelle:st,waffe:g.waffe,wie:r.wie,teil:r.teil,ab:r.ab,wunden:r.wunden.map(w=>[w.kind,w.teil]),durchstich:r.durchstich,tiefe:r.tiefe||0,masse:g.kilo,schlag:g.schlag,geschoss:g.art,steckt:drin,imBlech,tot:C.I.tot,r};melde(e);D.wunden.push(e);A.KA.traf=e;C.KA.bekam=e;
    const w=r.joule*(r.wunden.length?1:.4)/60;C.KA.benommen=Math.max(C.KA.benommen,cl(.12+.45*w*(1.3-.7*C.KA.u),0,.8));if(C.KA.tat&&C.KA.tat.art==='schlag'&&C.KA.tat.ms<C.KA.tat.hit*.9&&w*(1.25-.8*C.KA.u)>.45)C.KA.tat=null;C.KA.pause=Math.max(C.KA.pause,300);/* gestoßen wird er mit dem Schwung, den das Geschoss wirklich hat: Ein Pfeil sticht tief, schiebt aber kaum */C.KA.getroffen(r0,Math.min(w,g.kilo*ms/12),i,r.joule,r.teil,p)}
   schlage(c,i,rc,mal(r0,g.kilo*v*(drin?1:1.25)));
-  if(drin){const tief=cl((r.tiefe||2)/CM,1,axt?6:(g.vorn+g.hinten)*.55),qi=lies.q(c,i),x=add(add(g.x,sub(p,add(g.x,qd(g.q,ob)))),r0,tief);g.lage='steckt';g.in={C,i,p:qd(qk(qi),sub(x,lies.ort(c,i))),q:qm(qk(qi),g.q)};g.v=[0,0,0];g.o=[0,0,0];folge(g)}
+  if(drin){const tief=imBlech?ZAHL.blech.tief:cl((r.tiefe||2)/CM,1,axt?6:(g.vorn+g.hinten)*.55),qi=lies.q(c,i),x=add(add(g.x,sub(p,add(g.x,qd(g.q,ob)))),r0,tief);g.lage='steckt';g.in={C,i,p:qd(qk(qi),sub(x,lies.ort(c,i))),q:qm(qk(qi),g.q)};if(imBlech){/* er wippt um die Stelle, an der er steckt, auf und ab */const y=ri(g),a=kr(y,[0,1,0]);g.in.wipp={t:0,um:qd(qk(qi),sub(p,lies.ort(c,i))),achse:qd(qk(qi),len(a)>.1?norm(a):[1,0,0])}}g.v=[0,0,0];g.o=[0,0,0];folge(g)}
   else{g.x=add(g.x,n,1);pralle(g,n,ZAHL.prall,'leib')}return true}
+ // BF2-12: Kommt er nicht durch, hält ihn die Rüstung fest, außer er trifft sehr schräg oder (manchmal) auf Eisen der besten Güte
+ const haelt=(g,C,r)=>{const Z=ZAHL.blech,b=r.blech&&r.blech[0];if(!b||r.winkel>Z.schraeg)return false;const R=C.ziel.ruestung[b.id],w=(R.stoff||'metal')==='metal'&&Z.prallt[R.q??3]||0;return!w||g.wer.KA.wurf()>=w};
  // Steckt: geht mit dem Körperteil mit
- const folge=g=>{const c=g.in.C.M.K,qi=lies.q(c,g.in.i);g.x=add(lies.ort(c,g.in.i),qd(qi,g.in.p));g.q=qn(qm(qi,g.in.q))};
+ const folge=(g,h=0)=>{const n=g.in,c=n.C.M.K,qi=lies.q(c,n.i),w=n.wipp;let p=n.p,q=n.q;
+  if(w){const[grad0,takt,ab,ende]=ZAHL.blech.wipp;w.t+=h;if(w.t>=ende)n.wipp=null;else{const d=qa(...w.achse,grad0*RAD*Math.exp(-w.t/ab)*Math.sin(w.t*takt*2*Math.PI));p=add(w.um,qd(d,sub(p,w.um)));q=qm(d,q)}}
+  g.x=add(lies.ort(c,n.i),qd(qi,p));g.q=qn(qm(qi,q))};
  const ueber=g=>{/* Netz über dem Gefangenen: oben am Kopf, hängt nach unten */const c=g.in.C.M.K,k=lies.punkt(c,T.kopf,[0,-15,0]),u=norm(sub(lies.bezug(c,T.becken),k)),sp=WE.klinge.net.sp;g.x=add(k,u,sp);g.q=qs(g.q,richte(g.q,ri(g),u),.12)};
  // ── ein kleiner Schritt ──
  function fliege(g,h){const w0=g.wer.M.K.WE.welt,vorher=g.x,qv=g.q;g.alter+=h;g.v[1]+=w0.schwere*h;const l=1-ZAHL.luft[g.art]*h;g.v=mal(g.v,l);
@@ -132,7 +138,7 @@ function Geschosse(D,H){const L=D.geschosse=[],{WE,melde,schlage,tempo,strecken,
     
     if(KA.netz&&(D.zeit>KA.netz.bis||q.I.tot||KA.netz.g.K.waffe.greift))befreie(q,KA.netz.g);if(KA.fliegt&&q.M.K.waffe.greift){/* er hat es wieder in der Hand */const g=KA.fliegt;KA.fliegt=null;g.weg=true}}
    for(let i=L.length-1;i>=0;i--)if(L[i].weg)L.splice(i,1)},
-  klein(h){if(!aktiv)return;for(const g of L){if(g.weg)continue;if(g.lage==='fliegt'||g.lage==='prallt')fliege(g,h);else if(g.lage==='steckt'&&g.in)folge(g);else if(g.lage==='faengt'){ueber(g);g.offen+=(ZAHL.netz.ueber-g.offen)*Math.min(1,9*h)}if(!g.weg)schreibe(g)}},
+  klein(h){if(!aktiv)return;for(const g of L){if(g.weg)continue;if(g.lage==='fliegt'||g.lage==='prallt')fliege(g,h);else if(g.lage==='steckt'&&g.in)folge(g,h);else if(g.lage==='faengt'){ueber(g);g.offen+=(ZAHL.netz.ueber-g.offen)*Math.min(1,9*h)}if(!g.weg)schreibe(g)}},
   nach(){}}}
 (B.dazu||(B.dazu=[])).push(Geschosse);
 // Armbrust spannen und neuen Bolzen auflegen: BF38d macht die Bewegung schön
