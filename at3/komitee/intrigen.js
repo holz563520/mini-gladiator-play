@@ -20,7 +20,7 @@ teil('AT3PMS2','strategie-2.js');      // PM8: S2, S4, S5
 teil('AT3PMS3','strategie-3.js');      // PM9: S3, S7, S8
 teil('AT3PMKLEIN','klein.js');      // PM10: Small Favours, Zwischenstände, Berichte
 teil('AT3PMIDEEN','ideen.js');         // PM12: The White Book
-// teil('AT3PMS4','strategie-4.js');   // PM14: S6, S9, S10
+teil('AT3PMS4','strategie-4.js');      // PM14: S6, S9, S10
 if(!BU||!LG||!KE||!GM||!GW||!MA)return;
 
 function obj(o){return !!o&&typeof o==='object'&&!Array.isArray(o)}
