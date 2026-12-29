@@ -109,7 +109,7 @@ if (GK.schalter(40)) GK.teil('schilder', K => {
 
   const letzter = { beschriften() { sprueche(); merkAlt = true; if (!leicht) for (const [s, m] of merk) if (m.nr !== nr) merk.delete(s); vormerk = vormerkNeu; vormerkNeu = []; if (blendet || spaeter.length) K.neu = true; alt = belegt; if (A.m < 1) for (const a of alt) a[8] = L.zuZ((a[0] + a[2]) / 2, (a[1] + a[3]) / 2); ruhte = false; vor = { x: k.x, y: k.y, z: k.z, ox: A.ox, oy: A.oy, B: K.B, H: K.H, d: K.dpr } } };
   const schild = (x, y, text, gr, rot) => { const w = breite(text, gr) + 14, h = gr + 4; g.font = gr + 'px ' + K.schrift; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2e1c0e'; g.fillRect(x - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4); g.fillStyle = rot ? '#a3271f' : '#e6cf9c'; g.fillRect(x - w / 2, y - h / 2, w, h); g.fillStyle = rot ? '#fff3d6' : '#2e1c0e'; g.fillText(text, x, y + 1); return [x - w / 2 - 6, y - h / 2 - 5, x + w / 2 + 6, y + h / 2 + 5] };
-  return { RANG, platz, frei, schild, holz, nahe,
+  return { RANG, platz, frei, schild, holz, nahe, marktBild,
     // Für Tests: alles, was gerade Platz hat: { r, rang, was, da (im Bild) }
     liste: () => belegt.map(q => ({ r: q.slice(0, 4), rang: q[4], was: q[5], da: imBild(q) })), maerkte: () => maerkte.map(m => ({ x: m[0], y: m[1], k: m[4], ort: m[5] })), zustand: () => ({ zieht, zoomt, eben, merk: merk.size, bilder: bilder.size }),
     welt() { nummer = new Map(K.erde.orte.map((o, i) => [o, i])); merk.clear(); vor = null; alt = []; merkAlt = false },
