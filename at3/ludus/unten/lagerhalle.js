@@ -1,7 +1,7 @@
 // WAS DIE DATEI TUT: Die Lagerhalle „The Stockpile“ unter dem Warehouse (LAGERHALLE_FAHRPLAN.md, Schritt LH4): self.L4LAGERHALLE. Karte 'lagerhalle' am Ort warehouse, 46 × 32 Felder, neun Räume: Eingang und acht Gewölbe mit festen Plätzen für alle 207 Waren.
 // · Zeigt nur den echten Bestand: kern.lagerhalle({was:'uebersicht'}) aus LH1, gefragt beim Antippen des Warehouse, beim Hinabgehen und nach jeder Meldung at3:lager, solange die Karte offen ist. daten(u) malt nur Bretter, Haufen und Tafeln neu, die sich ändern.
 // · Regale malt lager-regale.js (je Brett ein Bild), Wahrzeichen, Haufen und Schilder lager-haufen.js. Hier: Grundriss, Wände, Eingang (Tafel IN STOCK, Klappe zum Stand, Pult mit zwei Büchern, Lastkran mit der Kiste von oben), Antippen, Kamera, Wegnetz und Sperrflächen.
-// · Drei Stellen, unten beschriftet: STELLE SEITEN (LH7, L4LAGERSEITE, lädt ludus/lagerseite.js), STELLE TAFEL (LH8, L4STOCK), STELLE LEBEN (LH9, L4LAGERLEBEN; bis dahin steht Modius am Pult).
+// · Drei Stellen, unten beschriftet: STELLE SEITEN (LH7, L4LAGERSEITE, lädt ludus/lagerseite.js), STELLE TAFEL (LH8, L4STOCK), STELLE LEBEN (LH9, L4LAGERLEBEN, lädt lager-leben.js; ohne sie steht Modius am Pult).
 // · Leistung: je Bild nur drawImage und kleine Rechtecke; Wandstücke hinter den Regalen werden abgeschnitten, Vorlagen nach jedem Brett freigegeben, beim Hinaufgehen alles. probe({st, sorten}) nur zum Messen.
 // Notausschalter ?lh=0 (einzeln ?lh4=0, auch ?lh1=0): kein Abgang, das Warehouse bleibt wie vorher. Texte sprache/unten-lager-en.json. Werkzeug tools/lh4-halle.cjs, Test tests/at3-lh4.cjs.
 (function(root){
@@ -87,14 +87,16 @@ var SEITEN_P=null;function seitenLaden(){if(SEITEN_P||root.L4LAGERSEITE||/[?&]lh
 // Die Datei der Übersicht kommt wie die Seiten mit dem Antippen des Warehouse; ?lh8=0: die Tafel antwortet mit einem Spruch
 var STOCK_P=null;function stockLaden(){if(STOCK_P||root.L4STOCK||/[?&]lh8=0(?![0-9])/.test(root.location&&root.location.search||''))return;STOCK_P=1;var s=D.createElement('script');s.src=BASIS+'ludus/stockpile.js'+VQ;s.onerror=function(){STOCK_P=null;s.remove()};D.head.appendChild(s)}
 function stock(){var A=root.L4STOCK;return !!(A&&A.auf)&&A.auf({})!==false}
-// ══════ STELLE LEBEN (LH9) ══════ L4LAGERLEBEN.an(K, L4LAGERHALLE) übernimmt Modius und alle Szenen (zu() beim Hinaufgehen); bis dahin steht er am Pult
-function lebenAn(){var A=root.L4LAGERLEBEN;if(A&&A.an&&A.an(K,root.L4LAGERHALLE)!==false)return;modiusAn()}
+// ══════ STELLE LEBEN (LH9) ══════ L4LAGERLEBEN.an(K, L4LAGERHALLE) übernimmt Modius und alle Szenen (zu() beim Hinaufgehen); ohne die Datei, bei ?lh9=0 und bei „Bewegung reduzieren“ steht er am Pult
+var LEBT=false,LEBEN_P=null;
+function lebenAn(){var A=root.L4LAGERLEBEN;LEBT=!!(A&&A.an&&A.an(K,root.L4LAGERHALLE)!==false);if(LEBT){K.entferne('lh-modius');for(var k in MOD.c)MOD.c[k].c.width=MOD.c[k].c.height=1;MOD.c={};MOD.folge=''}else if(!K.lebendes().some(function(l){return l.id==='lh-modius'}))modiusAn()}
+function lebenLaden(){if(LEBEN_P||root.L4LAGERLEBEN||/[?&]lh9=0(?![0-9])/.test(root.location&&root.location.search||''))return;LEBEN_P=1;var s=D.createElement('script');s.src=BASIS+'ludus/unten/lager-leben.js'+VQ;s.onload=function(){if(K&&!LEBT)lebenAn()};s.onerror=function(){LEBEN_P=null;s.remove()};D.head.appendChild(s)}
 
 // Modius am Pult: Haltung nach der Füllung der ganzen Halle, aus dem Bildbogen von LH2. Nur die zwei gebrauchten Folgen liegen im Speicher
 var MOD={x:372,fy:236,j:null,c:{},folge:''},POSE=['weinen','wiegen','zaehlen','wurst'];
 function modiusAn(){var ich=K;K.leben({id:'lh-modius',rect:{x:MOD.x-32,y:MOD.fy-60,w:64,h:66},fps:LEISE?.2:8,ebene:'sortiert',fy:MOD.fy,male:modiusMalen});
  lade('lagerhalle/modius.json').then(function(j){MOD.j=j;if(K===ich)modiusHolen()}).catch(function(e){if(root.console)console.warn('LH4 Modius:',e)})}
-function modiusHolen(){var p=POSE[ganzeStufe()],ich=K;if(!K||!MOD.j||MOD.folge===p)return;MOD.folge=p;var im=new root.Image();im.src=BASIS+'lagerhalle/modius.png'+VQ;im.decode().then(function(){if(K!==ich||MOD.folge!==p)return;['stehen',p].forEach(function(f){if(MOD.c[f])return;var L=MOD.j.folgen[f].b,N=f==='stehen'?L.filter(function(q,i){return !(i&1)}):L,c=L4U.leinwand(N.length*103,113),g=c.getContext('2d');N.forEach(function(q,i){var b=MOD.j.b[q];g.drawImage(im,b[0],b[1],b[2],b[3],i*103,0,b[2],b[3])});MOD.c[f]={c:c,b:N.map(function(q){return MOD.j.b[q]}),fps:MOD.j.folgen[f].fps/(f==='stehen'?2:1)}});
+function modiusHolen(){var p=POSE[ganzeStufe()],ich=K;if(!K||LEBT||!MOD.j||MOD.folge===p)return;MOD.folge=p;var im=new root.Image();im.src=BASIS+'lagerhalle/modius.png'+VQ;im.decode().then(function(){if(K!==ich||LEBT||MOD.folge!==p)return;['stehen',p].forEach(function(f){if(MOD.c[f])return;var L=MOD.j.folgen[f].b,N=f==='stehen'?L.filter(function(q,i){return !(i&1)}):L,c=L4U.leinwand(N.length*103,113),g=c.getContext('2d');N.forEach(function(q,i){var b=MOD.j.b[q];g.drawImage(im,b[0],b[1],b[2],b[3],i*103,0,b[2],b[3])});MOD.c[f]={c:c,b:N.map(function(q){return MOD.j.b[q]}),fps:MOD.j.folgen[f].fps/(f==='stehen'?2:1)}});
   for(var k in MOD.c)if(k!=='stehen'&&k!==p){MOD.c[k].c.width=MOD.c[k].c.height=1;delete MOD.c[k]}im.src='';if(K)K.neuZeichnen()}).catch(function(){})}
 function modiusMalen(g,t){var A=MOD.c[t%11<7?MOD.folge:'stehen'];al(g,.45,function(){R(g,MOD.x-26,MOD.fy-1,54,3,'#0c0705');R(g,MOD.x-20,MOD.fy+2,42,2,'#0c0705')});if(!A)return;var i=LEISE?0:Math.floor(t*A.fps)%A.b.length,b=A.b[i];g.drawImage(A.c,i*103,0,b[2],b[3],MOD.x-b[4]/2,MOD.fy-b[5]/2,b[2]/2,b[3]/2)}
 
@@ -123,10 +125,10 @@ var EIN={tafel:function(){if(!stock())sage(280,52,satz('ein.tafel'))},klappe:fun
  modius:function(){var u=DATEN||{stueck:0,sorten:0,wert:0};sage(MOD.x+2,MOD.fy-52,satz(T('modius')[ganzeStufe()]),{n:zahl(u.stueck),k:u.sorten,g:zahl(u.wert)})}};
 if(root.addEventListener){
  root.addEventListener('ludus4u:tap',function(e){var d=e.detail||{},m=/^lh-(ein|gew)-(\w+)$/.exec(d.id||'');if(!K||d.karte!=='lagerhalle'||!m)return;if(e.preventDefault)e.preventDefault();if(m[1]==='gew')tippGew(m[2]);else if(EIN[m[2]])EIN[m[2]]()});
- root.addEventListener('ludus4:tap',function(e){if(e.detail&&e.detail.id==='warehouse'){seitenLaden();stockLaden();frage()}});
+ root.addEventListener('ludus4:tap',function(e){if(e.detail&&e.detail.id==='warehouse'){seitenLaden();stockLaden();lebenLaden();frage()}});
  root.addEventListener('at3:lager',function(){if(K&&!PROBE){clearTimeout(uhr);uhr=setTimeout(frage,250)}});
  root.addEventListener('ludus4u:zu',function(e){if(e.detail&&e.detail.id==='lagerhalle')ab()})}
-function ab(){var A=root.L4LAGERLEBEN;if(A&&A.zu)A.zu();fahrt++;clearTimeout(uhr);Q.leeren();HF.leeren();K=null;GRUND=null;BE={};MOD.c={};MOD.folge=''}
+function ab(){var A=root.L4LAGERLEBEN;if(A&&A.zu)A.zu();LEBT=false;fahrt++;clearTimeout(uhr);Q.leeren();HF.leeren();K=null;GRUND=null;BE={};MOD.c={};MOD.folge=''}
 
 // ══════ Daten ══════
 var uhr=0;
@@ -134,7 +136,7 @@ function leer(){var g={};DAT.gewoelbe.forEach(function(e){g[e.id]={n:0,stueck:0,
 function frage(){var s=root.AT3SPIEL,k=s&&s.kern&&s.kern();if(PROBE||!k||!k.lagerhalle)return Promise.resolve(null);M.fragen++;return k.lagerhalle({was:'uebersicht'}).then(function(u){if(u&&u.gew&&!PROBE)daten(u);return u}).catch(function(){return null})}
 // Neuer Bestand im Format von uebersicht(): malt nur, was sich geändert hat. Rückgabe: Zahl der neu gemalten Bretter
 function daten(u){var alt=DATEN,n=0;DATEN=u;if(!K)return 0;GEW.forEach(function(id){n+=Q.daten(id,u.gew[id]);HF.daten(id,u.gew[id])});
- function a(o){return o?o.sorten+'|'+o.stueck+'|'+o.wert:''}if(a(alt)!==a(u)&&BE.tafel){Q.neu(K,BE.tafel);var e=function(o){return o?(o.sorten?1:0)+'|'+o.gew.unlabelled.n+'|'+o.gew.unlabelled.stueck:''};if(e(alt)!==e(u))Q.neu(K,BE.ecke);var st=ganzeStufe();if(st!==STAND){STAND=st;Q.neu(K,BE.pult);Q.neu(K,BE.frei);if(!root.L4LAGERLEBEN)modiusHolen()}}
+ function a(o){return o?o.sorten+'|'+o.stueck+'|'+o.wert:''}if(a(alt)!==a(u)&&BE.tafel){Q.neu(K,BE.tafel);var e=function(o){return o?(o.sorten?1:0)+'|'+o.gew.unlabelled.n+'|'+o.gew.unlabelled.stueck:''};if(e(alt)!==e(u))Q.neu(K,BE.ecke);var st=ganzeStufe();if(st!==STAND){STAND=st;Q.neu(K,BE.pult);Q.neu(K,BE.frei);modiusHolen()}}
  sperren();M.neu+=n;return n}
 var STAND=0;
 // Nur zum Messen und für Bilder: st 0 bis 3 = wie voll die Gewölbe sind, sorten = genau so viele Sorten (ohne st: große Bestände). null = wieder echt
@@ -146,7 +148,7 @@ function probe(o){PROBE=o||null;if(!o){DATEN=null;return frage()}var u=leer(),T0
 function ruhiger(){var fern=null;L4U.takt(function(){if(!K)return;var f=K.kamera().z<.62;if(f===fern)return;fern=f;K.lebendes().forEach(function(l){if(!l._f0)l._f0=l.fps;l.fps=f?Math.min(l._f0,l.rect.w*l.rect.h>7000?2:4):l._f0})})}
 
 // ══════ Karte ══════
-function anmelden(k){K=k;seitenLaden();stockLaden();if(!DATEN)DATEN=leer();STAND=ganzeStufe();var tr=K.treffer;K.treffer=function(x,y){TIPP={x:x,y:y};return tr(x,y)};
+function anmelden(k){K=k;seitenLaden();stockLaden();lebenLaden();if(!DATEN)DATEN=leer();STAND=ganzeStufe();var tr=K.treffer;K.treffer=function(x,y){TIPP={x:x,y:y};return tr(x,y)};
  U.gehkarte(K,G,[{x:134,y:EY-58,w:28,h:66},{x:BX-12,y:480-58,w:24,h:66},{x:BX-12,y:816-58,w:24,h:66}]);
  Object.keys(UEBER).forEach(function(id){var y=ORT[UEBER[id]][1]+182,h=ORT[id][1]+4-y;K.gehkarte.setze({x:BX-46,y:y,w:32,h:h},2);K.gehkarte.setze({x:BX+14,y:y,w:32,h:h},2)});GRUND=K.gehkarte.d.slice();
  IDS.forEach(function(id){var m=masse(id),x=m.x0,fy=m.fy;U.gewoelbe(K,{id:'g-'+id,x:x,w:464,fy:fy,seed:x+fy,boegen:[x,x+232,x+464],hoch:HO,treppe:id==='stairs'?{x:116,w:64,hoehe:84,stufen:9}:m.li?{x:x+14,w:60,hoehe:80,stufen:7}:null,fackeln:id==='stairs'?[70,x+452]:[x+(m.li?84:12),x+452]});
@@ -164,6 +166,6 @@ function karteAn(){var L=[];IDS.forEach(function(id){var m=masse(id);L.push([m.x
 function lade(p){return root.fetch(BASIS+p+VQ).then(function(r){if(!r.ok)throw new Error(p+' '+r.status);return r.json()})}
 
 root.L4LAGERHALLE={gew:gew,fahre:fahre,daten:daten,probe:probe,frage:frage,stand:function(){return DATEN},offen:function(){return !!K},masse:masse,ORT:ORT,NETZ:NETZ,G:G,mess:M,sage:sage,name:name,text:T,sperren:sperren,ganzeStufe:ganzeStufe,modius:MOD,
- fertig:function(){return !!K&&!K._offen()&&!Q.offen()&&(!!root.L4LAGERLEBEN||!!MOD.c.stehen)},
+ fertig:function(){return !!K&&!K._offen()&&!Q.offen()&&(LEBT||!!MOD.c.stehen)},
  bereit:Promise.all([lade('sprache/unten-lager-en.json'),lade('daten/lagerhalle.json')]).then(function(a){TX=a[0];DAT=a[1];Q.kurznamen(TX.kurz);HF.texte(TX.raum);karteAn();frage()}).catch(function(e){if(root.console)console.warn('LH4 texts:',e)})};
 })(typeof self!=='undefined'?self:this);
