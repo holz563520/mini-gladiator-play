@@ -1,6 +1,6 @@
 // WAS DIE DATEI TUT: BF8b (BEWEGUNG3D_FAHRPLAN.md): der gleichmäßige Lauf geradeaus mit dem Gladius. Der Fuß setzt fast unter dem Körper auf, das Knie federt, Becken und Schultern drehen gegeneinander, der freie Arm schwingt, der Waffenarm trägt die Klinge ruhig mit. Vorlage: dist/at3/kampflauf.js und kampflauf/waffen.js (Phase RN), gleiches Tempo. Vorabfassung vor BF4.
 // Aufruf: KA.laufe={ziel:[x,z] weit voraus, tempo? Punkte je Sekunde}, null = auslaufen. Von selbst passiert nichts, im normalen Kampf ruft das niemand (das macht erst BF8). Schlag, Block, Treffer und Sturz unterbrechen ihn jederzeit.
-// Die Füße, die Flugphase und die Höhe führt der Kern (F.rennt, BF2-13). Hier stehen die Haltung und die Zahlen dafür. Anfang und Ende kommen aus der Haltung g, die der Kern übergibt. Anlaufen, Kurve und Abbremsen sind eigene Schritte (BF8a, BF8d, BF8e).
+// Die Füße, die Flugphase und die Höhe führt der Kern (F.rennt, BF2-13). Hier stehen die Haltung und die Zahlen dafür. Die Arme stehen als Winkel da und hängen an der Brust (BF8b-3, Regel N12), nicht als Ort der Hand: Ein Ort dicht vor der Schulter drückt den Ellbogen nach außen. Anfang und Ende kommen aus der Haltung g, die der Kern übergibt. Anlaufen, Kurve und Abbremsen sind eigene Schritte (BF8a, BF8d, BF8e).
 // Takt: phase 0 = der rechte Fuß setzt auf, .5 = der linke. c = 1, wenn das rechte Bein vorn ist: dann ist die rechte Hüfte vorn, die rechte Schulter und der Waffenarm hinten, der freie linke Arm vorn.
 (function(W){'use strict';
 const node=typeof module==='object'&&module.exports,B=node?require('../kern.js'):W.KD_BEWEGUNG,P=node?require('../../physik.js'):W.KD3PHYSIK,{qm,qa,qd,qk,qr,qv,qR,cl,lies,T,G,RAD}=P;W.KD_BEWEGUNG=B;
@@ -29,18 +29,17 @@ const SCHRAUBEN={
  nickt:[.09,.09,.069],           // so weit nickt der Oberkörper beim Aufkommen nach vorn (Gewicht)
  nicktSpaet:.09,                 // … so viel später als der Fuß (Anteil eines Doppelschritts)
  kopfRuhig:[.45,.88,.95],        // so viel der Drehung und Vorlage gleicht der Kopf aus
- // Freier (linker) Arm: Hand von der Mitte der Brust aus, ganz vorn, in der Mitte, ganz hinten
- frei:{vorn:[[13.2,-6.1,16.2],[4.8,2.5,16.5],[4.4,4.3,14.8]],mitte:[[21,4,5],[11,13,6],[10,14,8.5]],hinten:[[22.1,-0.4,-6],[12.7,10.3,-5.4],[11.6,11.5,-4.4]]},
- freiPol:[[1,.2,-.5],[.6,.3,-.85],[.5,.3,-.9]], // dorthin zeigt sein Ellbogen
- freiSpaet:0,                    // so viel hinkt die Hand der Schulter nach (Anteil eines Doppelschritts)
- // Waffenarm: trägt die Klinge ruhig
- waffe:[[-15,5,13],[-9,8,13],[-8.5,9,12.5]], // Platz der Hand
- waffeSchwingt:[[2.75,2.75,3.45],[0.47,0.95,2.49],[0.59,1.17,3.21]], // so weit geht sie im Takt mit
- waffePol:[[-1,.2,-.4],[-.75,.35,-.7],[-.7,.4,-.75]],
+ // Arme (BF8b-3, Regel N12): Der Arm schwingt aus der Schulter vor und zurück am Rumpf vorbei. Je [Oberarm vor dem Lot (minus = Ellbogen hinten), Ellbogen gebeugt, Oberarm seitlich vom Rumpf weg, Faust nach innen], alles in Grad, ganz vorn und ganz hinten
+ frei:{vorn:[[16.3,82.8,19.8,26.6],[24.4,104.3,10.9,36.9],[20.9,110,13.6,30.9]],hinten:[[-35.2,87.9,23.7,5],[-46.2,89.2,11.2,3],[-62.5,83.3,10.8,8.6]]},
+ waffe:{vorn:[[11.8,100,21.5,14.2],[9.6,98,11.1,11.7],[13,111,8.3,11.1]],hinten:[[-18.4,93.4,23.2,9.6],[-19.4,105.2,16.2,4.8],[-21.9,95.8,11.7,11.7]]}, // dasselbe kleiner, die Klinge bleibt ruhig und weg vom Körper
+ rudert:{frei:[42,0,0],waffe:[12,0,0],oft:.3}, // der Tölpel reißt den Arm ab und zu so viel Grad zur Seite, in so vielen von allen Doppelschritten
+ bauch:{ab:8,innen:32,tief:[6.5,11]}, // ein dicker Bauch drückt den Unterarm samt Ellbogen nach außen. Darum schwingt der Dicke um so viel Grad gerader daran vorbei (tief = halbe Tiefe des Bauchs: ab hier, ganz)
+ anders:{weite:[.22,.13,.08],beuge:[9,5,3],eigen:[.12,.1,.08]}, // N13: so verschieden sind Weite und Ellbogen von Schritt zu Schritt und (eigen) von Mann zu Mann
  klingeHoch:[.34,.2,.16],        // so viel steiler als in der Wache steht die Klinge
  klingeWippt:[.12,.05,.03],      // so weit wippt sie im Takt
- last:[1.095,1.292,1.078],       // so tief sacken beide Hände beim Aufkommen nach
- lastSpaet:.13,                  // … so viel später als der Fuß
+ last:{waffe:[-1.8,4.7,0.4],frei:[2.6,5.7,4.5]}, // so viel Grad geben die Ellbogen beim Aufkommen nach
+ lastSpaet:{waffe:[0.21,0.142,0.144],frei:[0.326,0.247,0.269]}, // … so viel später als der Fuß (Anteil eines Doppelschritts)
+ spaet:{waffe:[0.013,0.012,-0.039],frei:[0.066,-0.036,-0.006]}, // so viel hinkt der Arm den Beinen nach
  // Übergang und Führung
  weich:.3,                       // Sekunden zum Überblenden am Anfang und Ende
  folgt:7,                        // so schnell wächst die Laufhaltung mit dem Tempo (je s)
@@ -50,6 +49,8 @@ const MITTE=4/9,zw=(a,b,u)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*u):a+(b-a)*
 // ══════ Geführter Arm ══════ aus muster-kreis.js (BF4c-2, BF4d)
 const add=(a,b,f=1)=>a.map((v,i)=>v+b[i]*f),sub=(a,b)=>add(a,b,-1),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],kurz=(v,m)=>{const l=Math.hypot(...v);return l>m?v.map(x=>x*m/l):v};
 const ARM=14,gelenke=(p,pol)=>{const d=cl(Math.hypot(...p),ARM*.55,2*ARM-.05),e=norm(p);p=e.map(v=>v*d);const n=norm(sub(pol,e.map(v=>v*dot(pol,e)))),m=add(p.map(v=>v/2),n,Math.sqrt(ARM*ARM-d*d/4)),E=norm(m),z=norm(sub(p.map(v=>v/2),m)),Z=norm(sub(z,E.map(v=>v*dot(z,E))));return{q:qR([kreuz(E,Z),E,Z]),b:Math.acos(cl(dot(E,norm(sub(p,m))),-1,1))}},
+ // Winkel in Grad (s. SCHRAUBEN.frei) → Hand von der Schulter aus und Richtung des Ellbogens, beides in den Achsen der Brust. lehnt = so weit ist die Brust vorgeneigt
+ arm=(s,[vor,beuge,ab,innen],lehnt)=>{const x=s?1:-1,o=vor*RAD+lehnt,u=o+beuge*RAD,a=ab*RAD,i=innen*RAD,E=[x*Math.sin(a),Math.cos(a)*Math.cos(o),Math.cos(a)*Math.sin(o)],f=[-x*Math.sin(i),Math.cos(i)*Math.cos(u),Math.cos(i)*Math.sin(u)];return{p:add(E,f).map(v=>v*ARM),pol:norm(sub(E,f))}},
  ort=(q,b)=>({p:add(qd(q,[0,ARM,0]),qd(qm(q,qa(1,0,0,b)),[0,ARM,0])),pol:qd(q,[0,0,-1])});
 function fuehre(z,S,s,o,e){const n=s?'L':'R',fu=SCHRAUBEN.arm[s],M=z.M,K=M.K,qb=lies.q(K,T.brust),br=lies.bezug(K,T.brust),sc=lies.punkt(K,T.brust,[(s?1:-1)*K.sw,1,-.4]),FR=qa(0,1,0,M.blick),soll=gelenke(qd(qk(qb),sub(add(br,qd(FR,o['hand'+n])),sc)),o['pol'+n]),a=S['arm'+n],qo=lies.q(K,T['oberarm'+n]),qi=qm(qk(qb),qo),bi=lies.winkel(K,G['ellbogen'+n]).beuge*RAD;S['arm'+n]=soll;if(!a||e<=0)return;
  const O=i=>[K.O[3*i],K.O[3*i+1],K.O[3*i+2]],wi=qd(qk(qb),sub(O(T['oberarm'+n]),O(T.brust))),ws=qr(qm(soll.q,qk(a.q))).map(v=>v/z.dt),wb=dot(qd(qk(qo),sub(O(T['unterarm'+n]),O(T['oberarm'+n]))),[1,0,0]),wbs=(soll.b-a.b)/z.dt,
@@ -59,14 +60,19 @@ function fuehre(z,S,s,o,e){const n=s?'L':'R',fu=SCHRAUBEN.arm[s],M=z.M,K=M.K,qb=
 // ══════ Haltung ══════
 // Weicher Stoß beim Aufkommen, zweimal je Doppelschritt: 1 am tiefsten, Mitte 0
 const stoss=(ph,spaet)=>Math.cos(2*P2*(ph-spaet));
-// Freie Hand: s 1 vorn, 0 Mitte, −1 hinten, durch alle drei Punkte ohne Knick
-const pendel=(F,u,s)=>{const v=st(F.vorn,u),m=st(F.mitte,u),h=st(F.hinten,u);return m.map((x,i)=>x+(v[i]-h[i])/2*s+((v[i]+h[i])/2-x)*s*s)};
-function haltung(z,g){const Z=SCHRAUBEN,{KA,F,u,dt}=z,r=F.renntGerade;let S=KA.bf8b;if(!S||z.M.zeit-S.zeit>.05)S=KA.bf8b={k:0,ph:0,e:0,armR:null,armL:null};S.zeit=z.M.zeit;haelt(z,true);if(r)S.ph=r.phase;
+// N13: ruhiger Zufall über die Doppelschritte, aus dem Startwert des Kampfs. n = Nummer der Reihe, t = Doppelschritte seit Beginn, −1 bis 1
+const wuerfel=(S,n,i)=>{let t=Math.imul((S.saat^Math.imul(i+1,0x9E3779B1)^Math.imul(n+1,0x85EBCA6B))|0,0x6D2B79F5);t^=t>>>15;t=Math.imul(t,0x2C1B3C6D);t^=t>>>12;return((t^t>>>14)>>>0)/2147483648-1},welle=(S,n,t)=>{const i=Math.floor(t);return zw(wuerfel(S,n,i),wuerfel(S,n,i+1),sanft(t-i))};
+// Winkel eines Arms: c 1 vorn, −1 hinten
+function schwung(S,s,u,ph,dick){const Z=SCHRAUBEN,n=s?'frei':'waffe',A=Z[n],c=(s?1:-1)*Math.cos(P2*(ph-.03-st(Z.spaet[n],u))),N=Z.anders,t=S.runde+ph+(s?.5:0)/* gewechselt wird, wenn der Arm hinten ist */,v=st(A.vorn,u),h=st(A.hinten,u),w=c*(1+st(N.weite,u)*welle(S,s,t)+st(N.eigen,u)*wuerfel(S,2+s,-9)),W=v.map((x,i)=>(x+h[i])/2+(x-h[i])/2*w);
+ W[1]+=st(N.beuge,u)*(.6*welle(S,4+s,t)+.4*wuerfel(S,6+s,-9))-st(Z.last[n],u)*stoss(ph,st(Z.lastSpaet[n],u));
+ W[2]-=Z.bauch.ab*dick;W[3]-=Z.bauch.innen*dick*(1+c)/2;/* hinten ist kein Bauch im Weg, dort spreizt sonst der Unterarm ab */
+ const r=st(Z.rudert[n],u),i=Math.floor(t);if(r>0&&(wuerfel(S,8+s,i)+1)/2<Z.rudert.oft){const e=Math.sin(Math.PI*(t-i))**2*(.8+.2*wuerfel(S,10+s,i));W[2]+=r*e;W[1]-=r*.5*e;W[3]*=1-e}return W}
+function haltung(z,g){const Z=SCHRAUBEN,{KA,F,u,dt}=z,r=F.renntGerade;let S=KA.bf8b;if(!S||z.M.zeit-S.zeit>.05)S=KA.bf8b={k:0,ph:0,runde:0,saat:Math.floor(z.wurf()*2**31),e:0,armR:null,armL:null};S.zeit=z.M.zeit;haelt(z,true);if(r){if(r.phase<S.ph-.5)S.runde++;S.ph=r.phase}
  S.k+=((r?cl((r.tempo-15)/70,0,1):0)-S.k)*(1-Math.exp(-Z.folgt*dt));const k=S.k,ph=S.ph,c=Math.cos(P2*(ph-.03)),w=n=>st(Z[n],u);
- const no=w('nickt')*stoss(ph,Z.nicktSpaet),la=w('last')*stoss(ph,Z.lastSpaet),quer=Math.sin(P2*ph);/* 1 = mitten im Stand rechts … der Oberkörper kippt über dieses Bein */
+ const no=w('nickt')*stoss(ph,Z.nicktSpaet),quer=Math.sin(P2*ph);/* 1 = mitten im Stand rechts … der Oberkörper kippt über dieses Bein */
  const bk=[c*w('huefte'),st(Z.vorlage.becken,u),quer*w('huefteSinkt')],br=[-c*w('schulter'),st(Z.vorlage.brust,u)+no,-quer*(w('wiegt')+w('huefteSinkt'))],ru=w('kopfRuhig'),ko=[-(bk[0]+br[0])*ru,-(bk[1]+br[1]-.04)*ru,-(bk[2]+br[2])*ru];
- const fs=Math.cos(P2*(ph-.03-Z.freiSpaet)),L=pendel(Z.frei,u,fs),R=st(Z.waffe,u).slice(),sw=st(Z.waffeSchwingt,u);R[0]+=c*sw[0]*.5;R[1]+=c*sw[1]*.5+la;R[2]-=c*sw[2];L[1]+=la*.7;
- const h={becken:zw(g.becken,bk,k),brust:zw(g.brust,br,k),kopf:zw(g.kopf,ko,k),handR:zw(g.handR,R,k),handL:zw(g.handL,L,k),polR:zw(g.polR,st(Z.waffePol,u),k),polL:zw(g.polL,st(Z.freiPol,u),k),klinge:qm(qa(1,0,0,k*(w('klingeHoch')+c*w('klingeWippt'))),g.klinge)};
+ const K=z.M.K,rf=K.mann.rumpf,dick=rf?cl((rf.bt-Z.bauch.tief[0])/(Z.bauch.tief[1]-Z.bauch.tief[0]),0,1):0,qb=lies.q(K,T.brust),mb=lies.bezug(K,T.brust),FR=qa(0,1,0,z.M.blick),lehnt=st(Z.vorlage.becken,u)+st(Z.vorlage.brust,u),A=[0,1].map(s=>{const a=arm(s,schwung(S,s,u,ph,dick),lehnt);return{hand:qd(qk(FR),sub(add(lies.punkt(K,T.brust,[(s?1:-1)*K.sw,1,-.4]),qd(qb,a.p)),mb)),pol:a.pol}});
+ const h={becken:zw(g.becken,bk,k),brust:zw(g.brust,br,k),kopf:zw(g.kopf,ko,k),handR:zw(g.handR,A[0].hand,k),handL:zw(g.handL,A[1].hand,k),polR:zw(g.polR,A[0].pol,k),polL:zw(g.polL,A[1].pol,k),klinge:qm(qa(1,0,0,k*(w('klingeHoch')+c*w('klingeWippt'))),g.klinge)};
  S.e=Math.min(1,S.e+dt/Z.fuehrt);const e=sanft(S.e);fuehre(z,S,0,h,e);fuehre(z,S,1,h,e);return h}
 // Gelöst wird am Ende, bei jeder Unterbrechung und, wenn er fällt, über kanal.leer, das kampf.js dann in jedem Bild ruft (wie muster-kreis.js)
 function haelt(z,an){const L=z.M.K.locker,n=z.KA.kanal,f=SCHRAUBEN.fussHaelt;if(an&&!n.bf8b){const leer=n.leer;n.bf8b=true;n.leer=()=>{if(z.KA.bf8b)haelt(z,false);leer()}}if(L)for(const s of['R','L']){L[G['knoechel'+s]]=an?f[0]:1;L[G['knie'+s]]=an?f[1]:1}if(!an)z.KA.bf8b=null}
