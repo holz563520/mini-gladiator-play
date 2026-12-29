@@ -3,6 +3,7 @@
 //   hieb: {waffe, stelle, tempo (m/s), masse (kg, wirksam), nach (Joule Nachdrücken), p, ri, teil | welt:true, quer (Richtung der Schneide), kipp (Grad, Klinge verdreht), schild:{def,q,zustand}, parade:{masse}, mindest (cm, so tief geht ein Pfeil wenigstens, wenn er durch die Rüstung ist)}
 //   ziel: {ruestung:{helm:{stoff,q,zustand}, chestplate …, belt}, muskel: 0..100 oder {Körperteil:0..100}, fett}
 //   zurück: {weg: Schicht für Schicht mit Energie, wie:'durch'|'abgeglitten'|'aufgehalten'|'stumpf', winkel, stoss (kg·m/s für M.stoss), ab, durchstich, steckt, netz, schildarm, wunden}
+// KD4SCHADEN.zieht(I, ziel, {waffe,p,ri,druck,weg,…}) = eine angesetzte Klinge wird gezogen (BF2-23), Anleitung bei der Funktion.
 // KD4SCHADEN.schwung(waffe, stelle, {kraft, stufe, schnell:0..1}) = Tempo, wirksame Masse, Nachdrücken. Ab KD4d kommt das Tempo aus der Bewegung selbst.
 (function(W){'use strict';
 const node=typeof module==='object'&&module.exports,P=node?require('./physik.js'):W.KD3PHYSIK,IN=node?require('./innen.js'):W.KD4INNEN,IW=node?require('./innen-werte.js'):W.KD4INNENWERTE,SW=node?require('./schaden-werte.js'):W.KD4SCHADENWERTE,{T,TEIL,qd,qk,cl,lies}=P;
@@ -62,8 +63,26 @@ function treffer(I,ziel,h,Q=SW){
  aus.wie=s.art==='stumpf'?'stumpf':wie;aus.stoss=stoss;
  if(q){const r=I.treffer({...q,welt:true,p:von,ri});if(r){aus.wunden=aus.wunden.concat(r.wunden);aus.spur=r.spur;aus.durchstich=!!r.spur.durch;if(s.steckt&&aus.wie==='durch'&&!aus.durchstich)aus.steckt=s.steckt}if(aus.ab){aus.wunden=aus.wunden.concat(I.trenne(aus.ab,k.t,k.p))}}
  return aus}
+// ══════ Gezogener Schnitt (BF2-23) ══════ Die Klinge liegt an und wird hin und her gezogen. Tiefe wächst mit Druck mal Weg mal Schärfe, Schicht für Schicht. Ein zweiter Zug am selben Ort vertieft dieselbe Wunde (I.schnitte)
+//   o: {waffe, p, ri, quer (Richtung der Schneide), teil | welt:true, druck (Newton), weg (cm, so viel rutschte die Schneide über die Stelle), schaerfe (sonst aus SCHNITT.waffen), schnitt (freiwillig: genau diesen Schnitt aus einem früheren Ergebnis weiterziehen)}
+//   zurück: {wie:'schneidet'|'ruestung'|'schuerft'|'knochen'|'stumpf'|'ohneDruck', tiefe (cm unter der Haut), dazu (cm in diesem Zug), schicht (worin sie gerade steckt), teil, luecke, ruestung:[{name, durch 0..1}], neu (neue Wunden), sehne, ader (die schlimmste, auch Venen), luftroehre (Anteil 0..1), stellen {halsader: 0..1, handsehne: …}, schnitt} oder null = da ist niemand
+const TIER={sehne:'sehne',ader:'ader',luftroehre:'luftroehre',organ:'organ'},SCHNAME={haut:'Haut',fett:'Fett',muskel:'Muskel',innen:'innen',sehne:'Sehne',ader:'Ader',luftroehre:'Luftröhre',organ:'Organ'};
+function zieht(I,ziel,o,Q=SW){const S=Q.SCHNITT,KO=Q.KOERPER,sw=S.waffen[o.waffe],sch=o.schaerfe??(sw&&sw.zieht),K=I.M.K,aus={wie:'stumpf',tiefe:0,dazu:0,schicht:null,teil:null,luecke:null,ruestung:[],neu:[],sehne:0,ader:0,luftroehre:0,stellen:{},schnitt:null};if(!(sch>0)||!sw&&o.schaerfe==null)return aus;const druck=(o.druck||0)-S.leer;if(!(druck>0)){aus.wie='ohneDruck';return aus}
+ const t0=o.welt?-1:T[o.teil],welt=v=>o.welt?v:qd(lies.q(K,t0),v),ri=norm(welt(o.ri)),von=o.welt?o.p:I.welt(t0,o.p),k=o.schnitt?{t:o.schnitt.t,p:o.schnitt.p}:I.haut(von,ri);if(!k)return null;const h=qk(lies.q(K,k.t)),lr=qd(h,ri);let e=qd(h,o.quer?norm(welt(o.quer)):norm(kreuz(ri,Math.abs(ri[1])>.8?[1,0,0]:[0,1,0])));e=norm(e.map((v,i)=>v-lr[i]*dot(e,lr)));
+ const L=I.schnitte||(I.schnitte=[]);let C=o.schnitt||L.find(c=>c.t===k.t&&Math.hypot(...c.p.map((v,i)=>v-k.p[i]))<S.ort&&Math.abs(dot(c.e,e))>.75);
+ if(!C){const teil=IN.spielTeil(k.t,k.p),g=gross(teil),kl=Object.values(Q.WAFFEN[o.waffe]?.st||{}).find(s=>s.art==='schnitt'),lang=Math.min((kl?kl.lang:6)*1.5,S.rund[g]*1.7),R=ruestungHier(I,ziel,k.t,k.p,k.welt,teil,{...Q,RUESTUNG:{...Q.RUESTUNG,luecken:Q.RUESTUNG.luecken.concat(S.luecken)}}),stoff=id=>(ziel.ruestung[id]||{}).stoff||'metal',mu=typeof ziel.muskel==='object'?ziel.muskel[teil]??50:ziel.muskel??50;
+  C={t:k.t,p:k.p,ri:lr,e,lang,kante:e.map(v=>v*lang/2/KO.punkt),teil,g,mu,luecke:R.luecke,ruest:R.L.map(q=>({name:q.name,braucht:S.ruestung[stoff(q.id)]*q.f||Infinity,getan:0})),cm:0,zuege:0,fett:(ziel.fett??14)*KO.fett.je*(/chest|belly/.test(g)?1:/head|hand|fuss/.test(g)?0:.33),muskel:KO.muskel.dick[g]*(KO.muskel.waechst[0]+KO.muskel.waechst[1]*mu/100),zaeh:KO.muskel.zaeh[0]+KO.muskel.zaeh[1]*mu/100};C.schichten=I.schichten(C).map(q=>({...q,ab:q.ab*KO.punkt,bis:q.bis*KO.punkt}));L.push(C)}
+ C.zuege++;aus.schnitt=C;aus.teil=C.teil;aus.luecke=C.luecke;let A=druck*Math.max(o.weg||0,C.zuege===1?S.ritzt:0)*sch;const vorher=C.cm;
+ for(const r of C.ruest){const n=Math.min(A,r.braucht-r.getan);r.getan+=n;A-=n;aus.ruestung.push({name:r.name,durch:r.braucht===Infinity?0:r.getan/r.braucht})}
+ // Schicht für Schicht in kleinen Stücken. Je tiefer sie im runden Glied sitzt, desto mehr Schneide liegt an
+ const DZ=.04,wo=d=>{const s=C.schichten.find(q=>d>=q.ab&&d<q.bis);if(s)return s.art==='knochen'?'knochen':TIER[s.grund]||TIER[s.art];return d<S.haut?'haut':d<S.haut+C.fett?'fett':d<S.haut+C.fett+C.muskel?'muskel':'innen'},r=S.rund[C.g];let n='haut';
+ while(A>0){n=wo(C.cm);if(n==='knochen'||C.cm>=S.tief)break;const an=cl(2*Math.sqrt(2*r*C.cm),S.anliegt,C.lang),kost=S.zaeh[n]*(n==='muskel'?C.zaeh:1)*an,d=Math.min(DZ,A/kost);C.cm+=d;A-=d*kost;if(d<1e-9)break}
+ aus.tiefe=C.cm;aus.dazu=C.cm-vorher;n=wo(C.cm);aus.schicht=n==='knochen'?'Knochen':SCHNAME[n];if(C.cm<=0){aus.wie='ruestung';return aus}aus.wie=C.cm<S.haut?'schuerft':n==='knochen'?'knochen':'schneidet';
+ if(aus.dazu>0||!C.w){const q=I.schneide(C,Math.max(C.cm,.02)/KO.punkt,S.schmerz);if(q)aus.neu=q.neu}
+ if(C.w)for(const[i,w]of C.w){if(i==='haut')continue;const b=I.B.L[i];aus.stellen[b.grund]=Math.max(aus.stellen[b.grund]||0,w.x);const m=b.art==='organ'?b.grund==='luftroehre'?'luftroehre':null:b.art;if(m)aus[m]=Math.max(aus[m],w.x)}
+ return aus}
 // Eine Zahl zum Vergleichen (0 nichts, 100 tot), nur für Prüftafeln und Tests
 function wirkung(I,aus,Q=SW){if(I.tot)return 100;const G=Q.WIRKUNG;let blut=0,frei=1,organ=0;for(const w of I.wunden){blut+=w.rate;frei*=1-Math.min(.9,w.schmerz);if(['lung','heart','liver','spleen','kidney','gut','larynx'].includes(w.kind))organ=Math.max(organ,w.x)}
  const x=[1-Math.exp(-blut*G.blut*2.2),(1-frei)*G.schmerz,organ*G.organ,Math.max(I.lahm[0],I.lahm[1])*G.bein,(1-Math.min(I.arm[0],I.arm[1]))*G.arm,cl(I.ko/G.ko[0],0,1)*G.ko[1],aus?.ab?G.ab:0,cl(((aus?.stoss||0)-G.stoss[0])/G.stoss[1],0,1)*G.stoss[2]];return 100*(1-x.reduce((a,v)=>a*(1-cl(v,0,.98)),1))}
-const A={treffer,schwung,wirkung,ruestungHier,WERTE:SW};W.KD4SCHADEN=A;if(node)module.exports=A;
+const A={treffer,zieht,schwung,wirkung,ruestungHier,WERTE:SW};W.KD4SCHADEN=A;if(node)module.exports=A;
 })(typeof self!=='undefined'?self:globalThis);

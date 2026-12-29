@@ -103,5 +103,19 @@ const SCHWUNG={
 
 // So wird aus Verletzungen die eine Zahl der Prüftafel: 0 = nichts, 100 = sofort tot. Nur zum Vergleichen, der Kampf benutzt sie nicht
 const WIRKUNG={blut:.16,schmerz:.55,organ:.5,bein:.45,arm:.35,ko:[10,.8],ab:.7,stoss:[14,60,.3]};
-const A={TOEDLICH,WAFFEN,RUESTUNG,SCHILDE,SCHILDARM,KOERPER,WINKEL,SCHWUNG,WIRKUNG};W.KD4SCHADENWERTE=A;if(typeof module==='object'&&module.exports)module.exports=A;
+// ══════ Gezogener Schnitt (BF2-23, Wunsch von Thomas, 29.12.2026) ══════ Klinge ansetzen und hin und her ziehen. Hier zählt kein Tempo, nur Druck (Newton) mal gezogener Weg (cm) mal Schärfe
+const SCHNITT={
+ // zieht = Schärfe beim Ziehen · hub = so viel cm rutscht je Zug über dieselbe Stelle · druck = so viel vom Druck kommt an (lange Klingen haben einen schlechten Hebel) · abstand = Becken zu Becken (Figurenpunkte), platz = näher dran geht es nicht; ohne abstand kann er sie im Kampf nicht ansetzen (Waffen für zwei Hände, Speer). Was hier fehlt, schneidet gezogen gar nicht
+ waffen:{dagger:{zieht:1,hub:14,druck:1,abstand:32},short:{zieht:.92,hub:17,druck:.78,abstand:33},gladius:{zieht:.9,hub:18,druck:.7,abstand:33},long:{zieht:.85,hub:20,druck:.52,abstand:38,platz:34},greatsword:{zieht:.7,hub:20,druck:.42},
+  axe:{zieht:.4,hub:6,druck:.6,abstand:33},throwaxe:{zieht:.42,hub:5,druck:.65,abstand:32},doubleaxe:{zieht:.35,hub:8,druck:.5},halberd:{zieht:.35,hub:8,druck:.4},spear:{zieht:.3,hub:6,druck:.35}},
+ druck:[34,.52],                         // Newton: fest, je Kraftpunkt (Kraft 50 = 60 N, rund sechs Kilo)
+ leer:4,ritzt:.15,                       // so viel Druck geht verloren, bevor die Haut überhaupt nachgibt; bloßes Aufdrücken wirkt wie so viel cm Zug
+ zaeh:{haut:420,fett:75,muskel:135,innen:95,sehne:430,ader:170,luftroehre:330,organ:80}, // Newton mal cm Zug je cm² Schnittfläche
+ haut:.2,anliegt:1.4,                    // Dicke der Haut; so viel cm Schneide liegen mindestens an
+ rund:{neck:8,hand:5.5,arm:6.8,bein:10,fuss:5.5,schulter:9,head:15,chest:18,belly:18}, // Halbmesser in cm: Je dicker das Glied, desto mehr Schneide liegt an und desto weniger Druck bleibt je cm
+ ruestung:{leather:7000,medium:70000,metal:0}, // Newton mal cm, bis die Schicht durch ist (Güte 3). 0 = nie. Kettengeflecht zählt als Metall
+ luecken:[['unterarm',[0,12.3,0],3.7,'Handgelenk'],['brust',[0,-8.4,0],4.4,'Hals']], // hier findet die angesetzte Klinge zusätzlich offene Haut (Schläge kennen diese beiden nicht)
+ ort:1.5,tief:9,                         // so nah (Figurenpunkte) ist es noch derselbe Schnitt; tiefer als so viel cm kommt keine
+ schmerz:[.07,.012]};                    // langsames Schneiden tut weh: fest, je Punkt Länge in der Haut
+const A={SCHNITT,TOEDLICH,WAFFEN,RUESTUNG,SCHILDE,SCHILDARM,KOERPER,WINKEL,SCHWUNG,WIRKUNG};W.KD4SCHADENWERTE=A;if(typeof module==='object'&&module.exports)module.exports=A;
 })(typeof self!=='undefined'?self:globalThis);
