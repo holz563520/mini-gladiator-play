@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../../pruefen/schutz.js?v=cc22a54c"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: The Order of the Open Palm</title>
+<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../../pruefen/schutz.js?v=748352d2"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: The Order of the Open Palm</title>
 <!-- WAS DIE DATEI TUT: MO2 (MOENCHE_FAHRPLAN.md): Prüfseite für die drei Mönche in Bewegung (?wer=lucrus): alle Folgen und acht Marotten nacheinander vor einem Ausschnitt der echten Halle der Toten, schwarzer Umriss, Vergleich neben Silvius. Nicht im Spiel. Jeder Mönch trägt sich in orden-probe-<name>.js in MOWER ein, hier nur sein Name in ALLE. -->
 <style>
 @font-face{font-family:"AT3 Text";src:url(../../fonts/at3-text-vt323.woff)}
@@ -13,13 +13,13 @@ canvas{display:block;image-rendering:pixelated;margin:0 auto}.feld{border:3px so
 <div class="knopf" id="art"></div><h2>Einzeln ansehen</h2><div class="knopf" id="folgen"></div>
 <h2>Neben Silvius, derselbe Maßstab</h2><div class="feld"><canvas id="neben"></canvas></div>
 </main>
-<script src="orden-figuren.js?v=cc22a54c"></script>
+<script src="orden-figuren.js?v=748352d2"></script>
 <script>
 (function(){'use strict';var K=L4ORDENFIG,ALLE=[
  'lucrus',
  'gravamen',
  'pilfer',
-],N=(/[?&]wer=([a-z]+)/.exec(location.search)||[])[1]||ALLE[0],$=function(i){return document.getElementById(i)},BW=700,BH=640,V='?v=cc22a54c',W;if(ALLE.indexOf(N)<0)N=ALLE[0];
+],N=(/[?&]wer=([a-z]+)/.exec(location.search)||[])[1]||ALLE[0],$=function(i){return document.getElementById(i)},BW=700,BH=640,V='?v=748352d2',W;if(ALLE.indexOf(N)<0)N=ALLE[0];
 // Ablauf: je Stück Folge, Beginn, Dauer, Weg, links, rückwärts
 var AB=[],ende=0,x=0,y=0,SI={},hinten=new Image(),umriss=0,einzeln='',start=0,lauf=0,schwarz=null;
 function da(f,mal,o){o=o||{};AB.push({f:f,a:ende,s:K.dauer(N,f)*(mal||1),x0:x,x1:x,y:y,li:!!o.li,ru:!!o.ru});ende+=AB[AB.length-1].s}
