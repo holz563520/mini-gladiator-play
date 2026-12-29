@@ -4,8 +4,8 @@
  Eigener Rahmen, weil GK seine Teile, Tipps und Auflagen je Seite nur einmal hält: So bleibt die Weltkarte des Spiels unberührt, und mit dem Rahmen sind Kern, Kacheln und Grafik sofort wieder frei. -->
 <style>@font-face{font-family:'AT3 Text';src:url(../fonts/at3-text-vt323.woff) format('woff')}*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0a0f18;user-select:none;-webkit-user-select:none}#w{position:absolute;inset:0}#w canvas:first-child{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:grab;outline:0}#n{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:grab;opacity:0;pointer-events:none;transition:opacity .4s}#n.an{opacity:1;pointer-events:auto}#p{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}</style></head>
 <body><div id="w"><canvas tabindex="0" aria-label="Globe: drag to turn, pinch or wheel to zoom"></canvas></div>
-<script src="../gk/gk.js?v=f73d5275"></script><script>
-(function(){'use strict';var G=null,K=null,O=[],W=[],AN=null,laed=null,VB='f73d5275',ROT='#b5222a',T='#24140a';
+<script src="../gk/gk.js?v=656cd55b"></script><script>
+(function(){'use strict';var G=null,K=null,O=[],W=[],AN=null,laed=null,VB='656cd55b',ROT='#b5222a',T='#24140a';
 function lade(){return laed||(laed=GK.laden('../gk/',VB==='__'+'BUILD__'?'':VB).then(function(){      // ohne rahmen und ohne Spiel bauen Leiste, Suche und Linsen von selbst nichts auf
  GK.teil('komitee',function(k){return{welt:function(){orten()},beschriften:function(g){malen(g,k)}}})}))}
 // Ein Ort des Vortrags kennt nur seine Erdzelle. Steht dort ein echter Ort, gilt dessen genaue Lage, sonst die Mitte der Zelle
