@@ -1,0 +1,47 @@
+{
+ "_info": "SK10 (SEKTE_FAHRPLAN.md): texts of the sample page for the cult: hall, miracle scene, project page, event page. Later steps take over what they need.",
+ "name": "The Keepers of the Lid",
+ "ui": {"skip": "Skip", "again": "Again", "plan": "Plan", "plantitel": "A Plan", "close": "Close", "still": "The lame shall walk. Then sit."},
+ "bild": {
+  "altar": "Do Not Lift the Lid.", "altar2": "It Is Watching.", "give": "GIVE", "kruecken": "CRUTCHES", "kruecken2": "used once", "deckel": "ONE LID", "deckel2": "PER HEAD",
+  "tafel": ["MIRACLES", "Tue lame man", "Wed same man", "Thu new hat"], "laden": "Gift Shop.", "laden2": "No Way Round.", "platz": "HUMBLE ONLY", "brett": "NOT A PLANK", "eimer": "HOLY LEAK"
+ },
+ "szene": {
+  "ruf": "Bring forth the lame man!", "pfeif": "♪ ♫", "hink": "The LIMP!", "ach": "Oh. Right.", "bein": "Other leg.", "seufz": "...", "sand": "Behold! Sacred sand!", "nies": "TCHOO!", "geh": "Now WALK!",
+  "klonk": "CLONK", "eifer": "I felt nothing. Glorious.", "tanz": "I walk! I dance!", "rums": "CRACK", "still": "...", "weh": "My REAL leg!", "sitz": "And lo... he SITS!", "jubel": "HE SITS!", "fein": "He walked in fine.", "schwer": "That was the difficult part."
+ },
+ "leben": {
+  "deckel": "Nobody saw anything.", "deckel2": "It blinked first.", "schlaf": "I was praying. Loudly.", "muenze": "One coin. I want a receipt.", "ratte": "Even the rat has a lid.", "wurst": "It is a holy sausage.", "wurst2": "It was.",
+  "schweben": "I float! Do not look at my toes!", "draht": "It bends when I doubt. Or lean.", "kerze": "A sign!", "kerze2": "A draught.", "strick": "It is for the pot. It gets cold.", "topf": "Oh. We are indoors.", "klatsch": "Too early?", "welle": "Everybody up! For the Lid!"
+ },
+ "tippen": {
+  "sandor": ["You see a halo. I see an investment.", "The wire is symbolic. And load-bearing.", "Faith is free. The chair is two gold.", "I had a vision. It came with a budget.", "Kneel or don't. The floor is wet either way.", "We never lie. We rehearse.", "I bless you. That will be nothing. For now.", "Doubt is welcome. Doubt pays double.", "The miracle starts when the coins stop.", "I once healed a man of his savings."],
+  "maud": ["I came for the soup. I stayed for the soup.", "There is no soup. That is the mystery.", "I stirred it once. We do not talk about it.", "My husband thinks I am at the market. For six years."],
+  "elder": ["I have seen three gods come and go. This one has a handle.", "My lid is from a teapot. I am a humble man.", "At my age every chair is holy.", "Wake me when it is the end of the world."],
+  "zealot": ["I have not blinked since Tuesday.", "Hit me again. For the Lid.", "I believe everything. Try me.", "I sold my house. I live in the feeling now."],
+  "topf": ["Is this the queue for bread?", "They ran out of lids. I got the rest.", "I have never seen the place. I hear it is lovely.", "Who is talking? Is it the god?"],
+  "strick": ["Purl one, doubt one.", "The pot has no neck. It is a difficult scarf.", "I joined for the quiet. Look at this.", "I keep the books too. We own a rat."],
+  "rund": ["The plate is a hat. The hat is lunch.", "I fast between meals.", "The robe shrank. In fear.", "I gave the Lid my heart. Not my sausage."],
+  "topfgott": ["Do not lift it. The last man lifted it. He is fine. That is the worst part.", "It is warm. Nobody lit anything.", "Something inside is also listening."],
+  "opfer": ["Clink. Somewhere, Sandor smiles in his sleep.", "The slot takes gold, rings and most of a sandwich.", "It burped. That means thank you."],
+  "banner": ["The holy Lid, embroidered by the lowest bidder.", "Moths have eaten the second commandment."],
+  "kruecken": ["Used once. Some of them only during the interval.", "Three gold a pair. Limp not included."],
+  "deckel": ["One lid per head. Two-headed members pay extra.", "The dents are from faith."],
+  "tafel": ["Wednesday's man is Tuesday's man in a different hat.", "On Friday the hall is closed for a real plumber."],
+  "brett": ["This is not a plank. Sandor stands on it when he floats. Unrelated.", "Not a plank. It says so."],
+  "eimer": ["The roof leaks. So it is a spring now.", "Holy water. Mostly from the pigs upstairs."],
+  "laden": ["Faith leaves through the shop.", "Buy two lids, get a third neck ache."],
+  "kerzen": ["The candles are eternal. We change them on Mondays.", "Wax from very devout bees."],
+  "teppich": ["The stain is wine. The other stain is a long story.", "Purple hides nothing. We learned that."]
+ },
+ "vorhaben": {
+  "art": "A bad idea, fully costed", "titel": "Miracle: the lame shall walk", "satz": "He walked in fine. That was the difficult part.", "wo": "Where", "ort": "Lionukral market", "preis": "Price", "gold": "50 gold", "wofuer": "One man, two crutches, sand", "dauer": "Takes", "tage": "2 days", "probe": "He keeps forgetting which leg", "wirkung": "You get", "wuchs": "Followers there grow twice as fast, for 4 days", "leiste": ["Train", "Train", "Twice", "Twice", "Twice", "Twice"], "tag": "Day", "ja": "Let it be so", "nein": "Not today",
+  "rede": ["Left leg. LEFT.", "That is my left.", "Then whose is this?", "Suffer more. From the knee.", "I am paid by the limp.", "Less face. More leg."]
+ },
+ "ereignis": {
+  "art": "Something happened", "titel": "That Was Not Us", "text": "Our lame man broke his leg for the show. This morning it is whole again, and nobody can say how. Sandor is under the altar.", "frage": "What do we tell people?",
+  "a": {"name": "Take credit", "folge": "10 % more followers in Lionukral", "satz": "Obviously us. We were very nearly in the room.", "ende": "Lionukral believes. Sandor nearly does.", "rede": "I MEANT to do that!"},
+  "b": {"name": "Take notes", "folge": "The next miracle costs nothing", "satz": "Ask him what he ate. Write it down.", "ende": "Eleven pages. Ten are about soup.", "rede": "Slowly. What did you DO?"},
+  "zurueck": "Back to the hall", "unter": ["Is it gone?", "I only do the other kind!", "Tell it we are closed.", "I am not here. Bless you."], "huepf": ["It BENDS!", "Both ways!", "Who do I thank?"]
+ }
+}
