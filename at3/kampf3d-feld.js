@@ -3,7 +3,7 @@
 // · Lädt Figur, Bewegung, Verstand, Wunden und Arena aus figur3d-stand/ (neuester Stand von prototypes/figur3d/, nichts davon ist hier noch einmal gebaut).
 // · Gerechnet wird auf mehreren Kernen (schlacht.js): Das Feld ist in Streifen geteilt, je Kern einer. Ist ein Streifen entschieden, ziehen die Übrigen dorthin, wo noch gekämpft wird.
 // · Schafft das Gerät die Rechnung nicht in echtem Tempo, läuft der Kampf langsamer, aber flüssig: Zwischen zwei gerechneten Schritten wird weich überblendet. Kein Schritt wird ausgelassen.
-// · Echte Wunden (kleine Kämpfe bis 12 Leute): Jeder Mann hat seine KD9WUNDEN, gefüttert aus dem Rechenkern (Feld L.leib). Schnitte, Stümpfe und liegende Stücke kommen aus dem Ordner der Wunden, neue von selbst. Große Kämpfe behalten die Flecken. Aus mit ?wunden=0.
+// · Echte Wunden (kleine Kämpfe bis 12 Leute): Jeder Mann hat seine KD9WUNDEN, gefüttert aus dem Rechenkern (Feld L.leib). Schnitte, Stümpfe und liegende Stücke kommen aus dem Ordner der Wunden, neue von selbst. Große Kämpfe behalten die Flecken. Aus mit ?wunden=0. Vorarbeit gegen den Ruck beim ersten Kopf (KD9c4-4) aus mit ?vorarbeit=0.
 (async function(){
 'use strict';
 const D=document,$=i=>D.getElementById(i),ORT=new URL('figur3d-stand/',location.href).href,Q=new URLSearchParams(location.search),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,HANDY=matchMedia('(pointer:coarse)').matches;
@@ -22,11 +22,18 @@ const ZAHL=AN.s.map(L=>L.reduce((a,q)=>a+q.n,0)),GES=ZAHL[0]+ZAHL[1],GROSS=Math.
 if(!GRUBE)window.FELD={x:Math.min(960,Math.max(420,spalten*44+350)),z:Math.min(540,Math.max(240,reihen*26+95))};
 let s0=(AN.nr*48271+11)>>>0;const wurf=()=>{s0=(s0+0x6D2B79F5)|0;let t=Math.imul(s0^s0>>>15,1|s0);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 await skript(url(GRUBE?'arena/welt':'arena/feld'));
-await Promise.all(['../data.js','../guertel-art.js','../figur/ruestung.js','../figur/teile.js'].map(f=>skript(f+'?v=2724a628')).concat([...ST.seite,...(ECHT?ST.wunden:[])].map(f=>skript(url(f)))));
+await Promise.all(['../data.js','../guertel-art.js','../figur/ruestung.js','../figur/teile.js'].map(f=>skript(f+'?v=45bd9237')).concat([...ST.seite,...(ECHT?ST.wunden:[])].map(f=>skript(url(f)))));
 const A=ARENA,B=KD4SCHLACHT,N=B.ZAHLEN,OB=B.GL.length*9;
 // ── Arena auf eigenem Kern bauen ──
 const kern=(L,rest)=>{const w=new Worker(URL.createObjectURL(new Blob(['self.FELD='+JSON.stringify(window.FELD||null)+';importScripts('+L.map(u=>JSON.stringify(u)).join(',')+');\n'+rest],{type:'text/javascript'})));return w};
 const bau=new Promise((ok,nein)=>{const w=kern([GRUBE?'arena/welt':'arena/feld',...ST.bau].map(url),'onmessage=()=>postMessage('+(GRUBE?'AR_BAU':'AR_FELD')+'())');w.onmessage=e=>{ok(e.data);w.terminate()};w.onerror=e=>nein(Error(e.message));w.postMessage(0)});
+// ══════ Kerne ══════ starten, während die Seite noch lädt (KD9c4-4)
+const wunsch=+Q.get('kerne')||0,KERNE=Math.max(1,Math.min(wunsch||Math.min(6,(navigator.hardwareConcurrency||4)-1),...ZAHL,Math.ceil(GES/6))),W=[];
+const CODE=`let S=null;onmessage=e=>{const d=e.data;try{if(d.start){S=KD4SCHLACHT(d.start);postMessage({ok:1})}else if(d.nimm){S.nimm(d.nimm);postMessage({ok:1})}else if(d.gib)postMessage({pakete:S.gib(d.gib)});else if(d.jubel){S.jubel();postMessage({ok:1})}else{const t=performance.now(),b=S.schritt(d.fremd);b.ms=performance.now()-t;b.entgleist=S.entgleist||0;postMessage(b,[b.nr.buffer,b.w.buffer])}}catch(x){postMessage({fehler:String(x&&x.message||x)})}}`;
+const frage=(k,d)=>new Promise((ok,nein)=>{const w=W[k];w.onmessage=e=>e.data.fehler?nein(Error('Kern '+(k+1)+': '+e.data.fehler)):ok(e.data);w.onerror=e=>nein(Error('Kern '+(k+1)+': '+e.message));w.postMessage(d)}),alle=f=>Promise.all(W.map((_,k)=>f(k)));
+for(let k=0;k<KERNE;k++)W.push(kern([GRUBE?'arena/welt':'arena/feld',...ST.kern].map(url),CODE));
+const KERNEDA=alle(k=>frage(k,{start:{saat:AN.nr+k*977,genau:KLEIN,leib:ECHT,platz:GRUBE?{}:{tor:[[-A.XB+18,0],[A.XB-18,0]],rand:1}}}));
+KERNEDA.catch(()=>{});/* gemeldet wird es unten beim Warten */
 // ── Figuren ── je Trupp höchstens drei Fassungen, in kleinen Kämpfen jeder sein eigener Mann (dann wechselt auch die Hautfarbe mit Anstrengung und Blutverlust)
 const FARBE=['#4a78a8','#a5443a'],NACKT={brutus:1,rufus:1},TEILE=Object.keys(KD4SCHADENWERTE.RUESTUNG.teile),WESEN=Object.keys(KD4VERSTANDWERTE.wesen),netze=new Map(),MANN=[];
 const figur=(q,T,team,v,eigen)=>{const k=[q.t,T.r&&T.r.id,T.h&&T.h.id,T.b&&T.b.id,T.u&&T.u.id,team,v,eigen].join();if(!netze.has(k)){const a=structuredClone((LEUTE.typen[q.t]||Object.values(LEUTE.typen)[0]).f[v]);a.cloth=FARBE[team];if(T.r)a.panzer=X.bild(T.r);else a.nackt=!!NACKT[q.t];if(T.h)a.helm=X.bild(T.h);if(T.b)a.guertel=X.bild(T.b);if(T.u)a.umhang=MG.mantles[T.u.stufe-1];const m=F3.baue(a),NA=m.netz.namen;/* Rock, Schurz und Helmbusch in der Farbe der Seite, sonst gleichen sich zwei Reihen in Metall */for(const n of['rock','lende','busch'])if(NA&&NA[n]){const F=m.netz.farben,i=NA[n]-1;F[i]=F3.reihe(FARBE[team],F3.dunkel(FARBE[team],.3),.12)}netze.set(k,{m,masse:KD3MASSE(T.u?ohneTuch(m):m)})}return netze.get(k)};
@@ -45,7 +52,7 @@ const TUCH=MANN.filter(q=>q.m.B.umhang);for(const q of TUCH)q.tuch=new F3.Umhang
 const wehe=b=>{if(!TUCH.length)return;const t0=performance.now(),WE=KD3WERTE,t=b.nr/60;for(const q of TUCH){const d=b.men.get(q.nr);if(!d)continue;const s0=(q.nr+3)*1.317%6.283,w=d.L.raus==='tot'?0:WE.leben.wind*(.6+.4*Math.sin(t*.53+s0*.2))*(1+.7*Math.sin(t*1.9+s0)*Math.sin(t*3.7+s0*.5));q.tuchA=q.tuchB;q.tuchB=q.tuch.schritt({...B.auf(d.w,d.o).skelett,rock:d.L.leben.rock},1/60,[w*.9,-w*.12,w*.45],WE.welt.boden);q.tuchA||=q.tuchB}tuchMs+=(performance.now()-t0-tuchMs)*.08};
 const tuchBild=q=>{const a=q.tuchA,b=q.tuchB;if(q.zurRuhe||u>=1||a===b)return b;const z=new Float32Array(b.length);for(let i=0;i<z.length;i++)z[i]=a[i]+(b[i]-a[i])*u;return z};
 // ── Echte Wunden ── nur Bild. Geht bei einem Mann etwas schief, bekommt er wieder Flecken, der Kampf läuft weiter
-const ALLEW=[];if(ECHT)for(const q of MANN){const W=q.W=KD9WUNDEN(q.m),malt=W.malt;/* blaue Flecken nur auf Haut, nicht auf Blech und Haar. Löcher und Risse in der Rüstung bleiben unter laufendem Blut zu sehen */W.malt=function(k,s,...x){if(s===this.S.blau&&this.klasse(k)!=='haut'||q.gemalt&&this.nass.has(k)&&q.spur.netz.maske[k]>2)return;malt.call(this,k,s,...x)};q.W.alle=ALLEW;q.W.wand=A.kontakt;ALLEW.push(q.W)}
+const ALLEW=[],neuW=(q,m)=>{const W=KD9WUNDEN(m),malt=W.malt;/* blaue Flecken nur auf Haut, nicht auf Blech und Haar. Löcher und Risse in der Rüstung bleiben unter laufendem Blut zu sehen */W.malt=function(k,s,...x){if(s===this.S.blau&&this.klasse(k)!=='haut'||q.gemalt&&this.nass.has(k)&&q.spur.netz.maske[k]>2)return;malt.call(this,k,s,...x)};W.alle=ALLEW;W.wand=A.kontakt;return W};if(ECHT)for(const q of MANN)ALLEW.push(q.W=neuW(q,q.m));
 const ohneW=(q,e)=>{console.warn('Wunden von '+q.nr+': '+(e&&e.message||e));const i=ALLEW.indexOf(q.W);if(i>=0)ALLEW.splice(i,1);q.W=null;q.wFehler=String(e&&e.message||e)};
 const wunden=b=>{if(!ALLEW.length)return;const t0=performance.now();for(const q of MANN){if(!q.W||!q.b)continue;const d=b.men.get(q.nr),W=q.W;try{
   if(d){q.lage=W.lage(B.auf(d.w,d.o));if(d.L.leib)q.I=B.leib(q.I,d.L.leib,q.p.mann)}else if(q.I)for(const w of q.I.wunden)w.alter+=1/60;/* wer nicht mehr gerechnet wird, blutet trotzdem aus */
@@ -59,6 +66,10 @@ const delle=q=>{const s=q.spur;if(!s||!s.narben||!q.W)return;const W=q.W;try{W.o
   Object.assign(W.netz,{V:s.netz.V,maske:MA,stand:s.netz.stand})}catch(e){ohneW(q,e)}};
 // Fliegende Stücke zwischen zwei Schritten weich überblenden, wie die Männer
 const stuecke=(q,f)=>{for(const s of q.W.stuecke||[]){let z=s;if(s.vor&&f<1){const R={...s.L.R},O={...s.L.O};for(const b of s.K)for(const n of[b.n,...Object.keys(b.kn)]){const r=s.vor.R[n],o=s.vor.O[n];if(!r||!o)continue;R[n]=R[n].map((a,i)=>F3.lerp(r[i],a,f));O[n]=F3.lerp(o,O[n],f)}z=Object.create(s,{L:{value:{...s.L,R,O}}})}s.W.figur.stueck9=z}return KD9STUECK.leute(q.W)};
+// ── Vorarbeit (KD9c4-4) ── sonst ruckt der erste abgetrennte Kopf: Während der Kampf lädt, trennt sie unsichtbar an einer Wegwerf-Fassung Kopf und Arm ab. Danach sammelt sie je Mann die Hautpunkte des Kopfs, im Kampf nur in Bildern, in denen Zeit übrig ist. Nur mit echten Wunden
+const VOR={fertig:!ECHT||!window.KD9VORARBEIT||Q.get('vorarbeit')==='0',probe:0,laengste:0,ms:0},VORG=VOR.fertig?null:(function*(){yield*KD9VORARBEIT.probe(MANN[0].m,m=>neuW({},m));VOR.probe=1;for(const q of MANN)if(q.W){yield*KD9VORARBEIT.haut(q.m);if(q.W)q.W.oeffne();yield}VOR.haut=1;for(const q of[MANN[GES-1],MANN[0]])yield*KD9VORARBEIT.uebe(q.m,m=>neuW({},m))})();
+const vorarbeit=ms=>{if(VOR.fertig)return;const t0=performance.now();let t=t0;try{do{VOR.fertig=!!VORG.next().done;const t1=performance.now();if(VOR.probe)VOR.laengsteImKampf=Math.max(VOR.laengsteImKampf||0,t1-t);VOR.laengste=Math.max(VOR.laengste,t1-t);t=t1}while(!VOR.fertig&&t-t0<ms)}catch(e){VOR.fertig=true;console.warn('Vorarbeit: '+(e&&e.stack||e))}VOR.ms+=t-t0};
+const probe=(async()=>{while(!VOR.fertig&&!VOR.probe){vorarbeit(8);await pause()}})();
 // ── Bild ──
 const cv=$('bild'),MK=$('marken'),mk=MK.getContext('2d'),C0=F3CHIP(cv);let VOLK={b:48,h:88,ax:24,ay:83,bilder:[],stoffe:[]};
 if(GRUBE){sage('Die Ränge füllen sich …');await pause();let i=0;window.kd2Mann=()=>F3.baue(structuredClone(LEUTE.volk[i++%LEUTE.volk.length]));VOLK=AR_LEUTE()}
@@ -66,12 +77,7 @@ sage('Der Sand wird geharkt …');const BAU=await bau,C=ARCHIP(C0),NR=C.lade(BAU
 const dpr=Math.min(3,devicePixelRatio||1),KW=KD4KAMPFWERTE,stufen=GRUBE?KW.kamera.stufen:[1,2,3,4,5],bueh=$('buehne');let BB=0,HB=0,R=null;const groesse=()=>{BB=Math.round(bueh.clientWidth*dpr);HB=Math.round(bueh.clientHeight*dpr);R=KD4REGIE({b:BB,h:HB,ruhig:ruhig||!KLEIN,WERTE:{kamera:{...KW.kamera,stufen:GRUBE?stufen:stufen.filter(z=>z>=Math.max(1,Math.min(3,Math.round(HB*.5/A.H))))/* hochkant nicht als schmaler Streifen */,viele:GRUBE?KW.kamera.viele:1e9},wucht:KW.wucht}});if(hand)R.hand(hand)};
 let hand=null,K=null;addEventListener('resize',groesse);groesse();
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();aus=true;sage('Dem Grafikchip ging die Luft aus','Weniger Leute oder „Noch einmal“')});
-// ══════ Kerne ══════
-const wunsch=+Q.get('kerne')||0,KERNE=Math.max(1,Math.min(wunsch||Math.min(6,(navigator.hardwareConcurrency||4)-1),...ZAHL,Math.ceil(GES/6))),W=[];
-const CODE=`let S=null;onmessage=e=>{const d=e.data;try{if(d.start){S=KD4SCHLACHT(d.start);postMessage({ok:1})}else if(d.nimm){S.nimm(d.nimm);postMessage({ok:1})}else if(d.gib)postMessage({pakete:S.gib(d.gib)});else if(d.jubel){S.jubel();postMessage({ok:1})}else{const t=performance.now(),b=S.schritt(d.fremd);b.ms=performance.now()-t;b.entgleist=S.entgleist||0;postMessage(b,[b.nr.buffer,b.w.buffer])}}catch(x){postMessage({fehler:String(x&&x.message||x)})}}`;
-const frage=(k,d)=>new Promise((ok,nein)=>{const w=W[k];w.onmessage=e=>e.data.fehler?nein(Error('Kern '+(k+1)+': '+e.data.fehler)):ok(e.data);w.onerror=e=>nein(Error('Kern '+(k+1)+': '+e.message));w.postMessage(d)}),alle=f=>Promise.all(W.map((_,k)=>f(k)));
-for(let k=0;k<KERNE;k++)W.push(kern([GRUBE?'arena/welt':'arena/feld',...ST.kern].map(url),CODE));
-await alle(k=>frage(k,{start:{saat:AN.nr+k*977,genau:KLEIN,leib:ECHT,platz:GRUBE?{}:{tor:[[-A.XB+18,0],[A.XB-18,0]],rand:1}}}));
+await KERNEDA;
 {const P=W.map(()=>[]);for(let t=0;t<2;t++){const L=MANN.filter(q=>q.team===t).sort((a,b)=>a.p.z-b.p.z||a.nr-b.nr);L.forEach((q,i)=>P[Math.floor(i*KERNE/L.length)].push(q.p))}await alle(k=>frage(k,{nimm:P[k]}))}
 // ══════ Rechnen ══════ immer ein paar Schritte voraus, alle Kerne im Gleichschritt
 const bilder=[];let aus=false,ende=null,schrittNr=0,rate=30,rechenMs=0,tempo=+Q.get('tempo')||1,wechsel=0,entgleist=0;const ORTE=new Map(),VORAUS=4;
@@ -107,7 +113,7 @@ function zeige(dt){let ev=[];zeit+=dt;
  const auf=(v,m)=>Math.min(m,Math.ceil(v/32)*32),b=auf(q.b,A.B),h=auf(q.h,A.H),kx=Math.max(0,Math.min(A.B-b,q.kx)),ky=Math.max(0,Math.min(A.H-h,q.ky)),zs=q.zoom/dpr;
  if(cv.width!==b||cv.height!==h){cv.width=MK.width=b;cv.height=MK.height=h}const l=Math.max(0,Math.round((BB/dpr-b*zs)/2)),o=Math.max(0,Math.round((HB/dpr-h*zs)/2));for(const c of[cv,MK]){c.style.width=b*zs+'px';c.style.height=h*zs+'px';c.style.transform='translate('+(l||-(q.kx-kx)*zs)+'px,'+(o||-(q.ky-ky)*zs)+'px)'}K={kx,ky,b,h,zoom:q.zoom};
  C.sand(S.geaendert());let n=V?V.bild(zeit,1,AUS):0;n=S.teile(AUS,n);C.male({b,h,kx,ky,leute,teile:AUS,anzahl:n,t:zeit,zeigen:true});marken();return leute.length}
-let gemalt=0,messT=0;function schleife(t){if(aus)return;const roh=(t-letzt)/1000,dt=Math.min(.1,Math.max(.001,roh));letzt=t;fps+=(1/dt-fps)*.05;const t0=performance.now();try{gemalt=zeige(dt)}catch(e){fehler(e);return}malMs+=(performance.now()-t0-malMs)*.05;
+let gemalt=0,messT=0;function schleife(t){if(aus)return;const roh=(t-letzt)/1000,dt=Math.min(.1,Math.max(.001,roh));letzt=t;fps+=(1/dt-fps)*.05;const t0=performance.now();try{gemalt=zeige(dt)}catch(e){fehler(e);return}const mal=performance.now()-t0;malMs+=(mal-malMs)*.05;if(!VOR.fertig)vorarbeit(mal<9?3:.5);
  if(t-messT>400){messT=t;$('mess').textContent=(tempo?'Tempo '+Math.round(Math.min(tempo,rate*.96/60)*100)+' %':'Pause')+' · '+Math.round(fps)+' Bilder/s · '+Math.round(lauf)+' s'}requestAnimationFrame(schleife)}
 const fehler=e=>{aus=true;console.error(e);sage('Das ging nicht',String(e&&e.message||e))};
 // ══════ Bedienung ══════
@@ -119,7 +125,7 @@ bueh.addEventListener('pointermove',e=>{const a=F.get(e.pointerId);if(!a||!K)ret
 for(const n of['pointerup','pointercancel'])bueh.addEventListener(n,e=>{F.delete(e.pointerId);weit=0});let radT=0;bueh.addEventListener('wheel',e=>{e.preventDefault();if(e.timeStamp-radT<120)return;radT=e.timeStamp;naher(e.deltaY<0?1:-1)},{passive:false});
 const ergebnis=()=>['3D-Kampf '+ZAHL.join(' gegen ')+', Kampfnummer '+AN.nr,'Stand '+ST.commit+' vom '+ST.datum.slice(0,16).replace('T',' '),ende?(ende.sieger<0?'Keiner':['Blau','Rot'][ende.sieger])+' gewinnt nach '+Math.round(ende.zeit)+' s, '+ende.da.join(' zu ')+' stehen':'läuft noch, '+Math.round(lauf)+' s',Math.round(fps)+' Bilder/s, Zeichnen '+malMs.toFixed(1)+' ms, Rechnen '+rechenMs.toFixed(1)+' ms je Schritt auf '+KERNE+(KERNE===1?' Kern':' Kernen')+(ALLEW.length?', Wunden '+wundMs.toFixed(1)+' ms':'')+(TUCH.length?', Umhänge '+tuchMs.toFixed(1)+' ms':'')+', Tempo '+Math.round(Math.min(1,rate*.96/60)*100)+' %',navigator.userAgent].join('\n');
 $('kopie').onclick=()=>{navigator.clipboard.writeText(ergebnis()).then(()=>{$('kopie').textContent='Kopiert'},()=>prompt('Ergebnis',ergebnis()));setTimeout(()=>{$('kopie').textContent='Ergebnis kopieren'},1800)};
-window.PROBE={get stand(){return{ende,schrittNr,fps,malMs,rechenMs,wundMs,tuchMs,farbZeilen,figuren:netze.size,rate,KERNE,wechsel,entgleist,gemalt,blutN,da:MANN.filter(q=>q.L&&!q.L.raus).length,K}},hand:q=>q?setzHand(q):$('folgt').onclick(),ergebnis,M};
-rechne().catch(fehler);while(bilder.length<2&&!aus)await warte();if(!aus){sage('');requestAnimationFrame(t=>{letzt=t;schleife(t)})}
+window.PROBE={vorarbeit:VOR,get stand(){return{ende,schrittNr,fps,malMs,rechenMs,wundMs,tuchMs,farbZeilen,figuren:netze.size,rate,KERNE,wechsel,entgleist,gemalt,blutN,da:MANN.filter(q=>q.L&&!q.L.raus).length,K}},hand:q=>q?setzHand(q):$('folgt').onclick(),ergebnis,M};
+rechne().catch(fehler);while(bilder.length<2&&!aus)await warte();await probe;if(!aus){sage('');PROBE.start=performance.now();requestAnimationFrame(t=>{letzt=t;schleife(t)})}
 }catch(e){console.error(e);sage('Das ging nicht',String(e&&e.message||e))}
 })();
