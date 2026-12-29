@@ -131,7 +131,9 @@ function truhenGrund(K,b){var N={grund:1,dinge:truhenDinge,neu:function(b){if(!S
 function hin(gr,L){arbeit((function*(){if(gr==='truhen')sinken(L,STUFE);yield* richte(L,STUFE,VORN);var ids=GRUPPE[gr]||[];L.forEach(function(e){[e.id,e.id+'-gold'].forEach(function(i){K.entferne(i);delete STEHTDA[i];var n=ids.indexOf(i);if(n>=0)ids.splice(n,1)})});GRUPPE.einzeln=[];stelle('einzeln',L);GRUPPE[gr]=ids.concat(GRUPPE.einzeln);GRUPPE.einzeln=[]})())}
 
 // ══════ STELLE LEBEN (SC7) ══════ schatz/leben.js meldet sich selbst an: Aurelia, Bob, Maus und ihre Szenen. Am Todestag (trauertag) gelten für Karten und Schild die Sätze aus TX.trauer
-// ══════ STELLE TIPPEN (SC8) ══════ frei: bis dahin zeigt jedes Ding seine kleine Karte (Name und ein Satz)
+// ══════ STELLE TIPPEN (SC8) ══════ schatz/tippen.js (L4SCHATZTIPP), geholt beim Öffnen; mit ?sc8=0 zeigt jedes Ding seine kleine Karte (Name und ein Satz). Es fragt die Stellen Leben und Stücke nach wo, tipp und leihen (Kopf von tippen.js)
+root.addEventListener('ludus4u:auf',function(e){if(!e.detail||e.detail.id!=='schatzkammer'||root.L4SCHATZTIPP||/[?&]sc8=0(?![0-9])/.test(SUCHE))return;
+ skript('tippen','L4SCHATZTIPP').then(function(){return root.L4SCHATZTIPP.anschluss({stelle:function(n){return DA[n]},leben:function(){return DA.leben},texte:function(){return TX},blase:function(){return BLASE}})}).catch(function(x){warne('Tippen',x)})});
 // ══════ STELLE STÜCKE (SC9) ══════ frei: die sechs Nischen sind da und leer
 var GRUND={haufen:haufenGrund,zahlen:zahlenGrund,truhen:truhenGrund},NAMEN=['zahlen','truhen','haufen','leben','tippen','stuecke'];
 function anschliessen(n){var f=n==='leben'&&OHNE?null:REG[n]||GRUND[n];DA[n]=null;if(!f||!K)return;try{DA[n]=f(K,BILD)||{}}catch(e){warne('Stelle '+n,e)}}

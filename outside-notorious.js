@@ -366,5 +366,6 @@ N.unregister=g=>{if(g&&M.faceOverlays)delete M.faceOverlays[g.id];};
 const RUND={verbrannt:null,halbe:null,nasenlos:null,bemalt:null,grinse:null,rotbart:null,bleich:null,vogelscheuche:null,witwe:{n:'schleier',z:{'-12':2,'-11':1,'-10':3,'-9':1}},baer:{n:'baer',z:{'-15':1,'-14':2,'-13':1}}};
 // Kampfbild: Haken in arena.js (drawGladiator), Figurenkoordinaten
 const prevDecor=M.figureDecor;
-M.figureDecor=function(a,P){prevDecor?.(a,P);const ty=N.typeOf(a?.g);if(!ty?.fig||(P.layer==='back'&&!ty.back)||(P.layer==='far'?!ty.far:ty.far&&P.farDone))return;/* ARM1: ty.far = hängt an der hinteren Hand, gleich nach dem hinteren Arm */if(a.g.body?.head?.missing&&P.layer==='front')return;try{if(P.rund&&ty.id in RUND)P.rund(RUND[ty.id],rect=>ty.fig(a,{...P,rect},P.time||0));else ty.fig(a,P,P.time||0);}catch(e){}};
+M.figureDecor=function(a,P){prevDecor?.(a,P);N.decor(a,P.pk3c||P);};
+N.decor=function(a,P){/* PK3c: auch von figur/maler.js gerufen */const ty=N.typeOf(a?.g);if(!ty?.fig||(P.layer==='back'&&!ty.back)||(P.layer==='far'?!ty.far:ty.far&&P.farDone))return;/* ARM1: ty.far = hängt an der hinteren Hand, gleich nach dem hinteren Arm */if(a.g.body?.head?.missing&&P.layer==='front')return;try{if(P.rund&&ty.id in RUND)P.rund(RUND[ty.id],rect=>ty.fig(a,{...P,rect},P.time||0));else ty.fig(a,P,P.time||0);}catch(e){}};
 })();

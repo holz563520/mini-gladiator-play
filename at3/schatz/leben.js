@@ -104,7 +104,7 @@ if(NODE){module.exports=R;if(!root.document)return}
 var SKRIPT=root.document.currentScript&&root.document.currentScript.src||'',HIER=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',VQ=V?'?v='+V:'',SUCHE=root.location&&root.location.search||'';
 if(/[?&]sc7=0(?![0-9])/.test(SUCHE)||!root.L4SCHATZ||!root.L4U)return;
 var U=root.L4U,S4=root.L4SCHATZ,RUHE=!!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches),TX=null,K=null,B=null,FIG={},LADT=null,SEIT=0,M={n:0,takt:0,max:0,bogenMb:0,ladeMs:0,fehler:null};
-var T=0,UHR=0,PAUSE=0,JETZT=null,AKT={},GESPROCHEN='',LETZT='',WE=null,HEIM=null,GESEHEN={tag:-1,grad:0},VORHER=null,DB={},TUCH=null,TEILE={},DECKEL=0,POS={x:390,v:1300},ABG=0;
+var T=0,UHR=0,PAUSE=0,JETZT=null,AKT={},GESPROCHEN='',LETZT='',WE=null,HEIM=null,GESEHEN={tag:-1,grad:0},VORHER=null,DB={},TUCH=null,TEILE={},DECKEL=0,POS={x:390,v:1300},ABG=0,LEIH=0;
 function ev(n){return Math.round(n/2)*2}
 function kern(){var A=root.AT3SPIEL,k=A&&A.kern&&A.kern();return k&&k.zustand?k:null}
 function abgabe(){return root.AT3KASSENBUCH&&root.AT3KASSENBUCH.ABGABE}
@@ -241,7 +241,7 @@ function schritt(dt){var k=kern(),st=S4.stand();if(!k||!B||!st.stufe||!FIG.aurel
  POS={x:au.p[0],v:au.p[1]};var h=S4.hoehe(au.p[0]/2,au.p[1]/2);
  if(au.nass!=null){var sb=zahl(function(O){return O.sinkBad});if(wanne){au.o.wanne=1;au.o.tief=-44*au.nass}else au.o.tief=ev(sb*au.nass)}else au.o.tief=au.k==='schlafen'&&h>3?14:h>3?8:0;
  if(RUHE){au.nr=0}
- figur('aurelia','aurelia',au.k,au.nr,au.p,au.o);bob(bo,p.q+PAUSE);maus(ma,p.q,p.u);
+ if(LEIH)weg('aurelia');else figur('aurelia','aurelia',au.k,au.nr,au.p,au.o);bob(bo,p.q+PAUSE);maus(ma,p.q,p.u);
  JETZT={ph:WE?'weinen':p.ph,id:WE?'grad'+WE.g:p.id,t:t,dt:p.dt,q:p.q,n:n,weint:WE?WE.g:0,k:au.k,nr:au.nr}}
 function rolle(q){var a=zahl(function(O){return O.kippen[0]})+96,m=platz('mausSitzt'),u=klemm(q/3.2),v0=1150,x=a+(m[0]-24-a)*u,v=v0+(m[1]-6-v0)*u,y=boden(x,v)-Math.abs(Math.sin(u*14))*7*(1-u);if(u>=1){weg('rolle');return}ding('rolle',{c:root.AT3LICHT.muenze(Math.floor(q*9)&3),ax:8,ay:12,z:2},'r'+(Math.floor(q*9)&3),x,v,{y:y,dv:2})}
 // Todestag: der Deckel auf The Sand ist zu. SC6 stellt die Behälter bei neuen Zahlen selbst neu hin, darum hier nachsehen
@@ -253,7 +253,10 @@ function an(k,b){K=k;B=b;TEILE={};DB={};FIG={};AKT={};UHR=0;LETZT='';WE=HEIM=JET
  Promise.all([texte(),skriptBuch(),bogen('aurelia','../komitee/overdraft',nr),bogen('bob','bob',nr)]).then(function(){if(nr!==SEIT||!K)return;ABG=abgabe()||9750;M.ladeMs=performance.now()-t0},function(e){M.fehler=String(e&&e.message||e);if(root.console)console.warn('SC7:',e)});
  S4.arbeit((function*(){for(var i=0;i<4;i++){klein('maus',[Math.round(zahl(function(O){return O.maus[2]})),i]);yield}mal('kleider');yield;klein('ente');yield})());
  U.takt(function(dt){if(nr!==SEIT||!K)return;rest+=dt;if(rest<.1)return;var d=Math.min(rest,.5),t1=performance.now();rest=0;try{schritt(d);deckel()}catch(e){if(!M.fehler){M.fehler=String(e&&e.stack||e);if(root.console)console.warn('SC7:',e)}}var e2=performance.now()-t1;M.n++;M.takt+=e2;if(e2>M.max)M.max=e2});
- return{neu:function(b){B=b},ende:ab,wo:function(w){if(w==='silvius')return{x:214,y:778};var l=TEILE[w];if(!l||!l.an)return null;return w==='maus'?{x:l.rect.x+l.rect.w/2,y:l.rect.y}:{x:l.kopf.x,y:l.kopf.y-6}}}}
+ LEIH=0;return{neu:function(b){B=b},ende:ab,
+  // SC8: Aurelia ausleihen (sie legt sich vor den Haufen). leihen(1) → [x, v] ihrer Füße in Weltpunkten, null = gerade nicht zu haben; leihen(0, x, v): Sie steht dort und geht heim
+  leihen:function(a,x,v){if(a){if(LEIH||WE||!JETZT||!/^(frueh|tag|tuer|warte)$/.test(JETZT.ph)||!TEILE.aurelia.an)return null;LEIH=1;weg('aurelia');return[POS.x/2,POS.v/2]}LEIH=0;if(x!=null)HEIM={t:0,von:[x*2,v*2]};return null},
+  wo:function(w){if(w==='silvius')return{x:214,y:778};var l=TEILE[w];if(!l||!l.an)return null;return w==='maus'?{x:l.rect.x+l.rect.w/2,y:l.rect.y}:{x:l.kopf.x,y:l.kopf.y-6}}}}
 function ab(){SEIT++;glanzAus(false);for(var id in TEILE)if(K)K.entferne('sc-'+id);TEILE={};for(var n in FIG)FIG[n].c.width=FIG[n].c.height=0;FIG={};DB={};tuchWeg();K=B=null;WE=HEIM=null;M.bogenMb=0}
 S4.platz('leben',an);
 root.AT3SCHATZLEBEN=Object.assign({mess:M,stand:function(){var o=Object.assign({},JETZT);['aurelia','bob','maus'].forEach(function(n){var l=TEILE[n];o[n]=l&&l.an?{x:l.rect.x,y:l.rect.y,w:l.rect.w,h:l.rect.h,fy:l.fy}:null});return o},teile:function(){return Object.keys(TEILE).filter(function(n){return TEILE[n].an})},vergiss:function(){GESEHEN={tag:-1,grad:0};WE=HEIM=null}},R);

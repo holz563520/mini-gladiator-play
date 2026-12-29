@@ -140,7 +140,7 @@ function einfach(lod){return!!(lod||K.menge&&K.menge.viele&&K.menge.viele())}
 function gewandAn(){return S.an&&S.gewand&&!!G.MG}
 function mantel(a){return gewandAn()&&!!a.g&&!!G.MG.mantle(a.g)}
 function tempo(a){return Math.max(0,a.gaitSpeed!=null?a.gaitSpeed:a.moveSpeed||0)/Math.max(.3,a.renderScale||1)}
-function akte(a){var t=uhr(kampf(),0),k=a.g||a,W=GEW.get(k);if(!W||t<W.t||t-W.t>.6){var h=2166136261,s=String(a.id||k.id||''),i;for(i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
+/* PK3c: Zeit, wenn kein Kampf läuft */var ZEIT=0;function akte(a){var t=uhr(kampf(),ZEIT),k=a.g||a,W=GEW.get(k);if(!W||t<W.t||t-W.t>.6){var h=2166136261,s=String(a.id||k.id||''),i;for(i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
   W={t:t,tm:-9,tr:-9,gew:kl(((k.weight||80)-62)/46,0,1),saat:((h>>>0)%1000)/1000,w:[0,0,0,0],v:[0,0,0,0],ph:((h>>>0)%628)/100,cx:null,cy:0,vx:0,vy:0,sturm:0,s:[0,0,0,0,0],sv:[0,0,0,0,0]};GEW.set(k,W)}W.t=t;return W}
 // Winkel der vier Glieder weiterrechnen. cx, cy = Brust im Bild des Körpers, hub = Körper tiefer, kipp = Neigung des ganzen Körpers
 function schwinge(a,W,cx,cy,hub,kipp,ruhig,lang){var neu=W.cx===null,dt=neu?0:kl(W.t-W.tm,0,.1),v=tempo(a),r=kl(v/125,0,1.45),quer=vorwaerts(a)*(.3+.7*Math.abs(Math.cos(a.a||0))),steht=1-kl((Math.abs(kipp)-.5)/.5,0,1),y=cy+hub,i;
@@ -164,6 +164,10 @@ function bahnen(W,back,cx,cy,hub,kipp,lang,ruhig){var r=Math.min(1.15,W.r),rueck
    if(W.steht>.5&&y>boden){y=Math.max(boden,y1-L*.5);x=x1+falte*Math.sqrt(L*L-(y-y1)*(y-y1));if(hub>10)falte=-falte}      // am Boden schleift er nach, beim Knien legt er sich in Falten
    GX[o+j]=x;GY[o+j]=y}}}
 function punkt(s,u){var c=kl((s+1)*2,0,SP-1),i=Math.min(SP-2,c|0),f=c-i,q=Math.max(0,u*RE),j=Math.min(RE-1,q|0),g=q-j,o=i*(RE+1)+j,n=o+RE+1,a=(1-f)*(1-g),b=(1-f)*g,d=f*(1-g),e=f*g;PX=GX[o]*a+GX[o+1]*b+GX[n]*d+GX[n+1]*e;PY=GY[o]*a+GY[o+1]*b+GY[n]*d+GY[n+1]*e}
+// PK3c (figur/zierrat.js, nur mit ?pk=1): dieselben Bahnen, nur gerechnet. Der neue Körper malt sie in Punkten. breit = halbe Breite des Rückens gegen den alten Körper
+var TU={x:GX,y:GY,zahl:SP,reihen:RE,lang:0};
+function tuch(a,back,cx,cy,hub,kipp,lod,zeit,breit){var m=G.MG&&G.MG.mantle(a.g);if(!m||!S.an||!S.gewand)return null;ZEIT=zeit||0;var W=akte(a),ruhig=einfach(lod),lang=m.length*.45+18,c,j,o;schwinge(a,W,cx,cy,hub,kipp,ruhig,lang);bahnen(W,back,cx,cy,hub,kipp,lang,ruhig);
+ if(breit!==1)for(j=0;j<=RE;j++){var mx=GX[2*(RE+1)+j],my=GY[2*(RE+1)+j];for(c=0;c<SP;c++){o=c*(RE+1)+j;GX[o]=mx+(GX[o]-mx)*breit;GY[o]=my+(GY[o]-my)*breit}}TU.lang=lang;return TU}
 // Saum: drei Faltenbögen und feste Fransen. e = Zugabe zur Länge in Punkten
 var BOGEN=[.8,-.6,-.8,.6,.9,-.3,-.9,.2,.9,.1,-.8],ZACK=[.2,-.9,.8,-.5,1,-1,.6,-.7,.9,-.8,.1];
 function saum(j,W){return BOGEN[j]+ZACK[(j+(W.saat*7|0))%11]*.85}
@@ -222,7 +226,7 @@ function rockNeu(a,ctx,x0,tuch,A,lod){if(!A.l_kn||!A.r_kn||!A.l_hp||!A.r_hp)retu
 function streif(ctx,q){ctx.moveTo(q[0],-28.5);ctx.lineTo(q[2],q[3]);ctx.lineTo(q[6],q[7]);ctx.lineTo(q[8]+(q[4]-q[8])*.14,q[9]+(q[5]-q[9])*.14);ctx.lineTo(q[4],q[5]);ctx.lineTo(q[1],-28.5)}
 function kante(ctx,q){ctx.moveTo(q[0],-28.5);ctx.lineTo(q[2],q[3]);ctx.lineTo(q[6],q[7]);ctx.lineTo(q[6]*.66+q[8]*.34,q[7]*.66+q[9]*.34);ctx.lineTo(q[2]*.68+q[4]*.32,q[3]*.68+q[5]*.32)}
 
-K.los=0;S.bahn={x:GX,y:GY,zahl:SP,reihen:RE};S.streifen=Q;S.akte=function(g){return GEW.get(g)};K.mantel=mantel;K.umhang=umhang;K.schulter=schulter;K.nachform=nachform;K.stoff=stoff;K.rock=rock;K.haar=haar;K.haarNach=haarNach;K.takt=takt;K.schwung=S;S.eigen=eigen;S.wolken=wolken;S.von=function(a){return wer.get(a)};S.abstand=abstand;
+K.los=0;S.bahn={x:GX,y:GY,zahl:SP,reihen:RE};S.streifen=Q;S.akte=function(g){return GEW.get(g)};K.mantel=mantel;K.umhang=umhang;K.schulter=schulter;K.nachform=nachform;K.stoff=stoff;K.rock=rock;K.haar=haar;K.haarNach=haarNach;K.takt=takt;K.schwung=S;S.tuch=tuch;S.eigen=eigen;S.wolken=wolken;S.von=function(a){return wer.get(a)};S.abstand=abstand;
 var AL='self.AT3LAUF';
 K.teil('schwung',{vor:vor,nach:nach,stellen:[
  ['objects.sort((a,b)=>a.y-b.y);objects.forEach(',AL+'?.staub?.(ctx,b,objects);objects.sort((a,b)=>a.y-b.y);objects.forEach('],

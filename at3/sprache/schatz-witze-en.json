@@ -1,0 +1,192 @@
+{
+"_info": "SC8 (SCHATZKAMMER_FAHRPLAN.md): die 150 Sprüche beim Antippen in der Schatzkammer (at3/schatz/tippen.js). Aurelia 60, Bob 25, acht Behälter je 5, Haufen 15, Nebensachen 10. Höchstens 80 Zeichen, nie eine Zahl aus der Kasse (die steht auf dem Schild). s = [von, bis] Füllstufe, tod 1 = nicht am Todestag eines eigenen Manns, wenn = 'reserve' nur mit Rücklage im Käfig, fund = was am Rand des Haufens auftaucht. arm 1 bis 3, mittel 4 bis 7, reich 8 bis 10. zu = Aurelia über ein Ding. Vorschläge (Regel 11).",
+"namen": {"aurelia": "Aurelia", "bob": "Bob"},
+"buecher": "The Books ›",
+"stellen": [["ONE", "ONES"], ["TEN", "TENS"], ["HUNDRED", "HUNDREDS"], ["THOUSAND", "THOUSANDS"], ["TEN THOUSAND", "TEN THOUSANDS"], ["HUNDRED THOUSAND", "HUNDRED THOUSANDS"], ["MILLION", "MILLIONS"]],
+"aurelia": {
+ "immer": [
+  "Look all you like, dear heart. Breathing costs extra.",
+  {"t": "Three husbands came and went. The gold stayed for supper.", "tod": 1},
+  "I raised every one of them by hand. The hand still itches.",
+  "Do not poke me, dear heart. I am fully invested.",
+  "Love fades. Gold only needs a cloth.",
+  "My first husband counted sheep. I counted his sheep. Then I had sheep.",
+  "I do not have a favourite. It is the third from the left.",
+  "Children ask for bread. Coins only ask to be together.",
+  {"t": "My second husband said it was him or the gold. I still have his hat.", "tod": 1},
+  "I talk to the coins. They are better listeners than Bob.",
+  "That is not dust on my dress. That is profit.",
+  "I was asked to smile once. I sent an invoice."],
+ "arm": [
+  "The mouse and I share a budget. The mouse handles the cheese.",
+  "We are not poor, dear heart. We are easy to dust.",
+  "I sing to the empty space. It needs the encouragement.",
+  "This is not a hole in the budget. This is seating.",
+  "When you whisper in here, it echoes. That is the poverty.",
+  "One day this floor will be ashamed it was ever seen.",
+  "I have knitted it a blanket to grow into."],
+ "mittel": [
+  "Look at them. Plump, shiny, and not one honest day of work.",
+  "It snores, you know. A healthy pile snores.",
+  {"t": "We have outgrown the bathtub. I wept, then I jumped.", "s": [5, 7]},
+  "It has reached my hips. My hips have never been happier.",
+  "It started talking. So far only about itself. I am so proud.",
+  "A proper heap, dear heart. You can hear the neighbours grind their teeth.",
+  "I tried to hug all of it. The physician called it ambition."],
+ "reich": [
+  "I lost a shoe in there last spring. The shoe is rich now.",
+  "The ceiling is getting closer. I have told it to wait its turn.",
+  "I no longer walk to work. I am dug out.",
+  "People say there is such a thing as too much. Nobody says it in here.",
+  "I ran out of names for them. Half of them are called Later.",
+  "It has its own weather now. Mostly greed, clearing by noon.",
+  {"t": "If it slides, run. I shall not. I have waited my whole life for this.", "tod": 1}],
+ "nacht": [
+  "I am asleep. Kindly be a dream and leave.",
+  "Shh. You will wake the small change.",
+  "Come back at six. Bring nothing. Touch nothing.",
+  "I was dreaming of this exact room. With a better lock."],
+ "bad": [
+  "Eyes on the ceiling. The ceiling is paid for.",
+  "I am doing the accounts. From the inside.",
+  "My physician forbade water. He said nothing about this.",
+  "Do not stare, dear heart. The duck is shy."],
+ "zu": {
+  "wand": ["I dust the big number first. It sulks otherwise."],
+  "brett": ["Count along, dear heart. Not with the finger you lick."],
+  "kaefig": [{"t": "They are not prisoners. They are boarders with a strict aunt.", "wenn": "reserve"}],
+  "abfluss": ["I wave at each one that goes down there. Every time."],
+  "wanne": ["The tub is for bathing, weeping, and one very long lawsuit."],
+  "hocker": ["The clerk sat there. He rounded up. We do not say his name."],
+  "tafel": ["Read it twice, dear heart. People cry less the second time."]},
+ "schimpf": [
+  "Stop patting it! It is not a horse!",
+  "Hands off! You are leaving fingerprints on my children.",
+  "That is enough! They bruise!",
+  "Once is love. Twice is checking. This is a symptom."],
+ "schimpfDing": [
+  "It heard you the first time, dear heart.",
+  "Knock again and I shall charge you for the echo."],
+ "davor": [
+  {"t": "Over my body, dear heart. It is well upholstered.", "tod": 1},
+  {"t": "Every touch wears them thinner. Look at my second husband.", "tod": 1},
+  "I am a blanket now. Blankets do not negotiate.",
+  "You will have to climb. I am wider than I look."],
+ "trauer": [
+  "Not today, dear heart.",
+  "Softly today, dear heart. The gold can wait."]},
+"bob": {
+ "immer": [
+  "There are three of us. I am the talkative one.",
+  "I guard the gold. The gold guards my job. It works.",
+  "Halt! Who goes there? Sorry. Force of habit. Go there.",
+  "Nobody gets past me. Nobody has tried. I take full credit.",
+  {"t": "I was trained to die for this. They skipped the part about when.", "tod": 1},
+  "The spear is for show. So am I, mostly.",
+  "She lets me look at one coin a week. I picked that one.",
+  "If I blink twice, that is not a signal. That is the dust.",
+  "I asked for a chair. They sent a helmet on a stick."],
+ "arm": [
+  "I am guarding a floor. It is a good floor. It has not moved.",
+  "Somebody looked in, sighed, and closed the door. Gently.",
+  "Quiet post. Me, the mouse, and what we owe the mouse."],
+ "mittel": [
+  "I used to have a view of the wall. I miss her.",
+  "She makes me salute the small ones too. My arm is tired.",
+  "I counted it once. I got as far as Bob and had to start again."],
+ "reich": [
+  "I asked for a raise. The pile obliged.",
+  "If I stand still, I count as treasure. My mother was right.",
+  "My left boot has been promoted to foundation."],
+ "nacht": [
+  "Halt! Oh. It is you. I was only resting the spear.",
+  "The other two are asleep standing up. Professionals.",
+  "Something moved! It was my stomach. Stand down, Bob."],
+ "attrappe": [
+  "He never blinks. That is how you know he is serious.",
+  "Do not lean on him. He has a wooden leg. All the way up.",
+  "That one has never missed a day. Or eaten. Or moved.",
+  "He took an oath of silence. He is very good at it."]},
+"ding": {
+ "sand": [
+  {"t": "He is only renting it.", "tod": 1},
+  {"t": "Blood washes off. The smell of profit does not.", "tod": 1},
+  {"t": "The crowd paid to see the lid close. Twice.", "tod": 1},
+  {"t": "Front row, splash zone, no refunds.", "tod": 1},
+  {"t": "The tenant knocks on feast days. We knock back.", "tod": 1}],
+ "raubgut": [
+  {"t": "We found it. In somebody.", "tod": 1},
+  {"t": "The owner may collect it. He knows where we live. Knew.", "tod": 1},
+  {"t": "It was already loose. His hand, I mean.", "tod": 1},
+  "Borrowed, with enthusiasm.",
+  "It fell off a cart. We tipped the cart."],
+ "kunst": [
+  "The case cost more than the music ever will.",
+  "They paid him to play. Then they paid him to stop.",
+  "The string snapped. It was the best note of the evening.",
+  "Art feeds the soul. The artist also asked for bread.",
+  "The velvet is real. The talent is on order."],
+ "vieh": [
+  "The bear eats first. Then we count fingers.",
+  {"t": "The ox pulled the cart. The cart pulled the driver. Tragic.", "tod": 1},
+  "Smells like money. And ox. Mostly ox.",
+  "The goat ate the receipt. We are waiting for the receipt.",
+  "Someone bit the trough. It was nobody with hooves."],
+ "eisen": [
+  {"t": "The lock was made by a thief. He is in the wall.", "tod": 1},
+  "Swords sell best to people who have just lost one.",
+  {"t": "Good steel outlives three owners. We sell to the fourth.", "tod": 1},
+  {"t": "Every blade is guaranteed for life. Nobody ever came back.", "tod": 1},
+  "The key is inside. It was cheaper than a guard."],
+ "reste": [
+  {"t": "Do not shake the middle one.", "tod": 1},
+  {"t": "Someone's everything. Our small change.", "tod": 1},
+  {"t": "The left one is Uncle. The right one is also Uncle.", "tod": 1},
+  {"t": "Buttons, boots, a wooden nose. People leave so much behind.", "tod": 1},
+  "Slightly used. The stain is included."],
+ "plaene": [
+  "If anyone asks, this is a chair.",
+  "You saw nothing. There is a form for that.",
+  "The chair has a slot. The slot has a lawyer.",
+  "We do not call it a bribe. We call it punctual friendship.",
+  "Sit down, by all means. Everyone who sat down signed."],
+ "sonst": [
+  {"t": "The other one is still on him.", "tod": 1},
+  "Nobody knows where this comes from. The boot knows.",
+  "It walked in by itself. We admired the initiative.",
+  {"t": "Left foot, good leather, hardly any screaming.", "tod": 1},
+  "Money has no smell. The boot disagrees."]},
+"haufen": {
+ "gipfel": [
+  "Avalanche season.",
+  "The summit. Thin air, thick wallets.",
+  "Rolling downhill. Like every good family fortune.",
+  {"t": "Every mountain claims its victims. Ours are mostly accountants.", "tod": 1},
+  "Do not shout up there. It starts landslides."],
+ "mitte": [
+  "Kling. That one was somebody's dowry.",
+  "It purrs if you find the right spot.",
+  "Warm in the middle. We do not ask why.",
+  "Kling. A small voice said thank you. Ignore it.",
+  "That hollow sound is not the pile. It is a conscience."],
+ "rand": [
+  {"t": "A spoon. Someone tried to eat his way in.", "fund": "loeffel"},
+  {"t": "Teeth. They were biting the coins. The coins won.", "fund": "gebiss"},
+  {"t": "A receipt. It only says sorry.", "fund": "quittung"},
+  {"t": "The previous treasurer. She refused to leave.", "fund": "hand", "tod": 1},
+  {"t": "Loaded dice. So that is how we got the east corner.", "fund": "wuerfel"}]},
+"neben": {
+ "fackel": [
+  {"t": "The moth is in love. It will end the usual way.", "tod": 1},
+  "It burns money. Only figuratively. We checked."],
+ "nische": [
+  "A spider lives up here. It pays its rent in flies."],
+ "riss": ["It goes all the way down. The coins have started leaning in."],
+ "kreide": ["The last owner wrote that. He meant the coins. And the teeth."],
+ "umriss": [{"t": "Here lay a fortune. No witnesses. One new hat.", "tod": 1}],
+ "boden": [
+  "Paving. We looked underneath for more. Twice.",
+  {"t": "That stain is old wine. Old wine with a pulse.", "tod": 1}],
+ "maus": ["She counts too. She just does not tell Aurelia."],
+ "mauer": ["The wall listens. We had its ears bricked over."]}
+}

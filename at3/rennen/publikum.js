@@ -9,7 +9,7 @@
 // Leistung: rund zwanzig fertige Bilder je Bild, Seil und Schilder einmal vorgezeichnet, höchstens zwei Sprechblasen.
 (function(root){
 'use strict';
-var D=root.document,AT3=(D&&D.currentScript&&D.currentScript.src||'').replace(/rennen\/[^/]*$/,'')||'',V='?v=860f402e',S=root.L4RENNSTADT,hash=S.hash,leinwand=S.leinwand,SEIL=S.SEIL,O='#24140a';
+var D=root.document,AT3=(D&&D.currentScript&&D.currentScript.src||'').replace(/rennen\/[^/]*$/,'')||'',V='?v=ad14fcca',S=root.L4RENNSTADT,hash=S.hash,leinwand=S.leinwand,SEIL=S.SEIL,O='#24140a';
 var JACK=['#c8302a','#2f7fc0','#efe9da','#2a2a2a','#e2781e','#7a3f8a','#2e8a3e','#e6c23a'];
 // Wer am Rand steht: Leute in Menschengröße aus den Bögen (Riesen, Trolle und Geister bleiben im Kerker)
 var GAESTE=['glasauge','witwe','zahnlos','ohren','wirtin','rotbart','nasenlos','bleich','geselle','holzfaeller','halbe','jongleur','vogelfaenger','landsknecht','amazone','erbe','fuechsin','hirte','nachtwaechter','pirat','puppenmacher','zoellner','schlachter','haken','falschspieler','hoehlenmensch','giftmischerin','rattenfaenger','wilderer','bemalt'];
