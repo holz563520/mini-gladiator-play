@@ -13,6 +13,7 @@
 //   Texte sprache/kh-tausch-en.json, erst geladen, wenn die Art offen ist (AT3EINGRIFF.ARTEN.tausch: aus(), tor()). Notausschalter ?ts8=0, ?ts=0. Werkzeug tools/ts8-tisch.cjs, Test tests/at3-ts8-browser.cjs.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var D=root.document,U=root.L4U,B=root.L4UBAU,Q=root.L4KRANKENHAUS,L4=root.L4;if(!U||!B||!Q||!L4)return;
 var SUCHE=root.location&&root.location.search||'';if(/[?&](kh|kh1|kh3|kh6a)=0(?![0-9])/.test(SUCHE))return;
 var TAUS=/[?&]ts8?=0(?![0-9])/.test(SUCHE),TT=null,TAN=false;      // TS8
@@ -69,7 +70,7 @@ function posseAn(o){POSSE=null;if(!PODA)return;var KV=root.L4KHVALERIA;if(MIT!==
 function posseAus(){if(POSSE){POSSE.ende();POSSE=null}if(RUHT){RUHT=false;if(root.L4KHVALERIA)root.L4KHVALERIA.pause(false)}}
 var BLATT={fw:48,fh:94,ax:24,ay:86};
 function blatt(){var N=root.L4NPC,p=N&&N.personen?N.personen().filter(function(x){return x.id==='medicus'&&x.bild&&x.bild.img&&x.spec.blatt})[0]:null;if(p)return p.bild.img;
- if(!PNG){PNG=new root.Image();PNG.onload=function(){PNG.da=1;if(K)K.neuZeichnen()};PNG.src=BASIS+'../medicus-leute.png'+(V?'?v='+V:'')}return PNG.da?PNG:null}
+ if(!PNG){PNG=new root.Image();PNG.onload=function(){PNG.da=1;if(K)K.neuZeichnen()};PNG.src=pk7(BASIS+'../medicus-leute.png'+(V?'?v='+V:''))}return PNG.da?PNG:null}
 function leutAn(){if(!MIT||DOK)return;function l(id,x,fy,z){var p={x:x,ziel:x,fy:fy,z:z,dir:1,pose:'stehen',ph:0};p.l=K.leben({id:'kh-tisch-'+id,rect:{x:x-24,y:fy-86,w:48,h:92},fps:2,ebene:'sortiert',fy:fy,male:function(g,t){if(POSSE)return;if(KH6D&&PODA&&root.L4KHPOSSE.neu()){root.L4KHPOSSE.steht(g,id,p,uhr);return}var b=blatt();if(!b)return;var c=p.pose==='gehen'?Math.floor(p.ph)%8:p.pose==='hammer'?18+(uhr*6.4|0)%4:p.pose==='winken'?14+(uhr*7.6|0)%4:p.pose==='schauen'?12+(t|0)%2:8+Math.floor(t*2)%4;
   g.drawImage(b,c*BLATT.fw,(p.z+(p.dir<0?1:0))*BLATT.fh,BLATT.fw,BLATT.fh,Math.round(p.x)-BLATT.ax,p.fy-BLATT.ay,BLATT.fw,BLATT.fh)}});return p}
  DOK=l('doktor',X0+96,262,0);VAL=l('valeria',X0+208,300,2);VAL.dir=-1;DOK.hoch=-7}

@@ -11,6 +11,7 @@
 // · Schnittstelle: fort(), plan(p, n), szene(t), stand(), probe({tick, tempo, paare}|null), zeit(t) für Werkzeuge. Texte sprache/unten-placida-en.json. Notausschalter ?bt4=0, ?bt=0. Werkzeug tools/bt-placida-szene.cjs.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var D=root.document,LOC=root.location&&root.location.search||'';if(/[?&]bt4?=0(?![0-9])/.test(LOC)||!D)return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),VS=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',G=null,U=null,TX=null,P=null,PB=null,K=null;
 var V=2.8,HOLEN=240,LOS=306,RP=1.15,CX=512,MITTE=333.8,TIEF=256.8,GY=440;      // V = Weltpunkte je Tick; MITTE, TIEF = Mitte der Arena in Weltpunkten (uebungsfilm.js)
@@ -168,10 +169,10 @@ function an(Kk){K=Kk;S=null;FIG={};GITTER={a:0,b:0};GESAGT={};BLASE=null;T=zusta
  var k=spielKern();if(k&&!PROBE)Promise.resolve(k.tiertraining()).then(function(d){DATEN=d},function(){});U.takt(takt);takt(0)}
 function frei(){K=null;S=null;FIG={};kernAus();filmFrei();HOLT=FEHL='';}
 var Q=VS?'?v='+VS:'';
-function bildHolen(){if(PB)return;var i=new root.Image();i.onload=function(){PB=i;if(K)K.neuZeichnen()};i.src=BASIS+'placida.png'+Q}
+function bildHolen(){if(PB)return;var i=new root.Image();i.onload=function(){PB=i;if(K)K.neuZeichnen()};i.src=pk7(BASIS+'placida.png'+Q)}
 root.addEventListener('at3:tiertraining',function(e){DATEN=e.detail||null});
 root.addEventListener('ludus4u:zu',function(){if(K)frei()});root.addEventListener('ludus4u:auf',function(e){if(K&&e.detail&&e.detail.id!=='tiergrube')frei()});
-function json(u){return root.fetch(u+Q).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.json()})}
+function json(u){return root.fetch(pk7(u+Q)).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.json()})}
 root.L4PLACIDA={plan:plan,szene:szene,fort:fort,mess:M,V:V,LOS:LOS,
  stand:function(){return{t:T,s:S,film:FILM&&{n:FILM.d.n,erg:FILM.d.erg,nach:!!FILM.nach,h:FILM.h.map(function(h){return h.i})},seile:[seilOrt(0),seilOrt(1)],kern:!!WK}},film:function(){return FILM},text:function(k){return TX[k]},
  zeit:function(t){if(PROBE)PROBE.tick=t;takt(0)},probe:function(o){PROBE=o?Object.assign({tick:0,tempo:0,paare:[],tiere:[]},o):null;return PROBE},

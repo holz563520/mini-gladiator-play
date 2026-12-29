@@ -9,13 +9,14 @@
 // Leistung: rund zwanzig fertige Bilder je Bild, Seil und Schilder einmal vorgezeichnet, höchstens zwei Sprechblasen.
 (function(root){
 'use strict';
-var D=root.document,AT3=(D&&D.currentScript&&D.currentScript.src||'').replace(/rennen\/[^/]*$/,'')||'',V='?v=b0038b21',S=root.L4RENNSTADT,hash=S.hash,leinwand=S.leinwand,SEIL=S.SEIL,O='#24140a';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
+var D=root.document,AT3=(D&&D.currentScript&&D.currentScript.src||'').replace(/rennen\/[^/]*$/,'')||'',V='?v=cc22a54c',S=root.L4RENNSTADT,hash=S.hash,leinwand=S.leinwand,SEIL=S.SEIL,O='#24140a';
 var JACK=['#c8302a','#2f7fc0','#efe9da','#2a2a2a','#e2781e','#7a3f8a','#2e8a3e','#e6c23a'];
 // Wer am Rand steht: Leute in Menschengröße aus den Bögen (Riesen, Trolle und Geister bleiben im Kerker)
 var GAESTE=['glasauge','witwe','zahnlos','ohren','wirtin','rotbart','nasenlos','bleich','geselle','holzfaeller','halbe','jongleur','vogelfaenger','landsknecht','amazone','erbe','fuechsin','hirte','nachtwaechter','pirat','puppenmacher','zoellner','schlachter','haken','falschspieler','hoehlenmensch','giftmischerin','rattenfaenger','wilderer','bemalt'];
 var POSEN=[0,2,4,6,13,18,24];      // Bogen 7 × 4: drei ruhige, Faust, beide Arme, Arm hoch, vornübergebeugt (lacht oder schläft)
 function lade(u){return new Promise(function(ok,no){var i=new root.Image();i.onload=function(){(i.decode?i.decode():Promise.resolve()).then(function(){ok(i)},function(){ok(i)})};i.onerror=function(){no(new Error(u))};i.src=u})}
-function gast(n,licht){return lade(AT3+'ludus/gast/'+n+'.webp'+V).then(function(im){var cw=im.width/7,ch=im.height/4,h=leinwand(cw*POSEN.length,ch),g=h.getContext('2d',{willReadFrequently:true}),x0=cw,x1=0,y0=ch,y1=0,x,y,k,d;
+function gast(n,licht){return lade(pk7(AT3+'ludus/gast/'+n+'.webp'+V)).then(function(im){var cw=im.width/7,ch=im.height/4,h=leinwand(cw*POSEN.length,ch),g=h.getContext('2d',{willReadFrequently:true}),x0=cw,x1=0,y0=ch,y1=0,x,y,k,d;
   POSEN.forEach(function(p,i){g.drawImage(im,(p%7)*cw,Math.floor(p/7)*ch,cw,ch,i*cw,0,cw,ch)});im.src='';d=g.getImageData(0,0,h.width,ch).data;
   for(y=0;y<ch;y++)for(x=0;x<h.width;x++)if(d[(y*h.width+x)*4+3]>40){k=x%cw;if(k<x0)x0=k;if(k>x1)x1=k;if(y<y0)y0=y;if(y>y1)y1=y}
   var w=x1-x0+1,hh=y1-y0+1,c=leinwand(w*POSEN.length,hh),q=c.getContext('2d');POSEN.forEach(function(p,i){q.drawImage(h,i*cw+x0,y0,w,hh,i*w,0,w,hh)});h.width=1;S.faerbe(c,licht);return{c:c,w:w,h:hh,ax:Math.round(cw/2-x0)}})}

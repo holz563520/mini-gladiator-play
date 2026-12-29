@@ -11,6 +11,7 @@
 // Leistung: ohne Gast nichts als ein Blick alle 250 ms; Figuren laufen nur beim Tauschen. Nichts im Spielstand, kein Spielzufall. Notausschalter ?bg9=0, ?bg=0 (dann steht er nur da wie in BG8); mit ?bg4=0 singt Tullius weiter selbst.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var NAMEN=/\b(tullius|offkey|gluttonius|dormius)\b/i,TEMPO=46,PFAD=[{x:746,y:1421},{x:784,y:1411},{x:798,y:1386},{x:798,y:1304}];      // hinter der Torfront ist man auf y 1304 ganz verdeckt
 // ── Reine Rechnung (auch in Node) ──
 function darf(l){return !!l&&!l.medicus&&!NAMEN.test(l.titel||'')&&!l.zeilen.some(function(z){return NAMEN.test(z.text)})}
@@ -78,7 +79,7 @@ function pruefe(){if(!TX||!G.mess.bereit)return;var s=soll(),i=ist();if(ZU&&ZU.i
    H.stumm();G.setze(null).then(function(){if(b)AB.push(laeufer(i,b,0,1));MESS.wechsel++;pruefe()})});return}
  if(!s||ZU)return;if(LAED==='+'+s)return;LAED='+'+s;blatt(s);streifen(s).then(function(b){if(LAED!=='+'+s||soll()!==s||ZU||ist()){if(b)root.L4KERKERLEUTE.los(b);if(LAED==='+'+s)LAED=null;pruefe();return}LAED=null;
   if(!b){G.setze(s).then(function(ok){if(ok)da(s);else defekt(s)});return}ZU=laeufer(s,b,WEG,-1)})}
-function blatt(id){var im=new root.Image();im.src=AT3+'ludus/gast/'+id+'.webp'+Q}      // schon holen, während er noch geht
+function blatt(id){var im=new root.Image();im.src=pk7(AT3+'ludus/gast/'+id+'.webp'+Q)}      // schon holen, während er noch geht
 
 // ── Reden ──
 function lage(){return{saat:GEHABT.length}}

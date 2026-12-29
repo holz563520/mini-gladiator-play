@@ -10,6 +10,7 @@
 // Texte sprache/kh-stationen-2-en.json. Notausschalter ?kh8=0 (es bleibt bei vier Stationen wie in KH7), auch ?kh7=0, ?kh=0. Werkzeug tools/kh-stationen-2.cjs, Test tests/at3-kh8.cjs.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var X=root.L4KRANKENHAUS,U=root.L4U,L4=root.L4,S1=root.L4KHSTATIONEN,D=root.document;if(!X||!U||!S1||!S1.werk||!D)return;
 if(/[?&]kh8=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
@@ -179,7 +180,7 @@ function auf(k){K=k;LAUFNR++;var nr=LAUFNR,i;LT=[];SLOT=[null,null,null,null];DR
  K.bild({id:'khs-waffenwand',x:432,y:440,w:92,h:42,fy:481,male:function(g){R(g,0,14,92,6,O);R(g,1,15,90,4,HOLZ[0]);R(g,1,15,90,1,HOLZ[3]);[8,22,37,52,68,83].forEach(function(x,n){g.save();g.translate(x,30);g.scale(.72,.72);waffeMalen(g,{n:n,a:0});g.restore();R(g,x-1,17,3,3,EISEN[2])})}});
  for(i=0;i<3;i++)(function(j){WU.push(K.figur({id:'khs-wurf-'+j,x:-999,y:-999,fy:-999,bw:13,bh:24,unten:12,tw:1,th:1,male:function(g){var f=WU[j],o=f&&f.o;if(!o)return;if(!o.fuss&&o.x>FX-60)R(g,Math.round(o.x)-6,FY+4,12,2,'rgba(0,0,0,.22)');g.save();g.translate(Math.round(o.x),Math.round(o.y)-(o.fuss?3:0));wurfMalen(g,j,o.d||0);g.restore()}}))})(i);
  TORT.forEach(function(p,i){var T={p:p,c:U.leinwand(p[2]*2,p[3]*2),auf:-9,l:null};T.l=W.leben('tafel-'+(4+i),{x:p[0],y:p[1],w:p[2],h:p[3]},.2,481,function(g){var u=uhr-T.auf,s=u<.34?Math.abs(Math.cos(u/.34*Math.PI)):1,h=Math.max(1,Math.round(p[3]*s));g.drawImage(T.c,p[0],p[1]+((p[3]-h)>>1),p[2],h)});TAF.push(T);tafel(i,null)});
- var im=new root.Image();im.onload=function(){if(nr!==LAUFNR||!K)return;var c=U.leinwand(48*14,94),g=c.getContext('2d');g.drawImage(im,8*48,0,48*14,94,0,0,48*14,94);PNG=c;L.doktor._fi=-1};im.src=BASIS+'../medicus-leute.png'+(V?'?v='+V:'');
+ var im=new root.Image();im.onload=function(){if(nr!==LAUFNR||!K)return;var c=U.leinwand(48*14,94),g=c.getContext('2d');g.drawImage(im,8*48,0,48*14,94,0,0,48*14,94);PNG=c;L.doktor._fi=-1};im.src=pk7(BASIS+'../medicus-leute.png'+(V?'?v='+V:''));
  [5,6,7,8].forEach(function(n){var o=K.ortVon('kh-station-'+n);if(o)o.sub=TX.orte[n-5]});strichText();
  [['nachbar',{x:984,y:512,w:32,h:58}],['puppe',{x:366,y:502,w:60,h:66}]].forEach(function(q){var t=TX[q[0]],r=q[1];K.ort({id:'khs-'+q[0],name:t.name,sub:t.sub[LAUFNR%t.sub.length],rect:r,platzhalter:false,tuer:{x:r.x+r.w/2,y:r.y+r.h+6},anker:{x:r.x+r.w/2,y:r.y-4}})})}
 function zu(){LAUFNR++;K=null;LT=[];SLOT=[null,null,null,null];DR=null;SEIL=null;WL=null;WU=[];TAF=[];L={};PNG=null;BUCH=null}

@@ -48,7 +48,7 @@ KA.auftrag=function(id,seed,teams,titel,wild){
 // kern.laden (G9b): {ms: vom Start bis bereit auf dem Hauptkern gemessen, kernMs, dateien, bytes, entpackt: vom Kampfkern selbst gemeldet}
 KA.starteKern=function(basis,v){
  if(KA.kern)return KA.kern;
- var t0=(G.performance||Date).now(),w=new Worker((basis||'')+'kampfkern.js?v='+(v||'')+L3AUS()),k={w:w,laden:null};
+ var t0=(G.performance||Date).now(),w=new Worker((basis||'')+(G.AT3FELDFIGUR?G.AT3FELDFIGUR.kern:'kampfkern.js')/* PK7a: feldkern.js malt die Leute auf dem Spielfeld im neuen Körper, Kämpfe rechnet er genauso */+'?v='+(v||'')+L3AUS()),k={w:w,laden:null};
  k.bereit=new Promise(function(ok,nein){w.onerror=function(e){nein(new Error('Kampfkern ausgefallen: '+(e.message||e)));};
   w.onmessage=function(e){var d=e.data;if(d.bereit){k.laden={ms:Math.round((G.performance||Date).now()-t0),kernMs:d.ladeMs,dateien:d.dateien,bytes:d.bytes,entpackt:d.entpackt};ok(k.laden);return;}
    var p=KA.warte[d.nr];if(!p)return;delete KA.warte[d.nr];d.fehler?p.nein(new Error(d.fehler)):p.ok(d.ergebnis);};});

@@ -5,10 +5,11 @@
 // Benutzer: npc.js (Spielfeld), kh-tisch.js, kh-op.js, kh-valeria.js, kh-stationen.js, tut/medicus.js. KOPF = Scheitel über der Fußlinie.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var D=root.document;if(!D||/[?&]kh6[cd]=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var S=D.currentScript&&D.currentScript.src||'',BASIS=S.replace(/[^/?#]*([?#].*)?$/,''),VQ=(S.match(/\?v=[^&#]+/)||[''])[0],M=.6,W=64,H=96,FX=32,FY=92,HUEFTE=64,KURZ=6,DY=5;
 var ARTEN=['lack','spiegel','glocke','suppe','brief','kissen','muenzen','kreide','nagel'],BILD=null,laedt=0,FROH=[];
-function laden(){if(laedt)return;laedt=1;var i=new root.Image();i.onload=function(){BILD=i;FROH.splice(0).forEach(function(f){f()})};i.onerror=function(){laedt=0;if(root.console)console.warn('KH6d: valeria-neu.png')};i.src=BASIS+'valeria-neu.png'+VQ}
+function laden(){if(laedt)return;laedt=1;var i=new root.Image();i.onload=function(){BILD=i;FROH.splice(0).forEach(function(f){f()})};i.onerror=function(){laedt=0;if(root.console)console.warn('KH6d: valeria-neu.png')};i.src=pk7(BASIS+'valeria-neu.png'+VQ)}
 function zelle(g,c,r,x,y,sitzt){var X=x-FX*M,Y=y-FY*M,sx=c*W,sy=r*H;if(!sitzt){g.drawImage(BILD,sx,sy,W,H,X,Y,W*M,H*M);return}
  g.drawImage(BILD,sx,sy+HUEFTE+KURZ,W,H-HUEFTE-KURZ,X,Y+(HUEFTE+KURZ)*M,W*M,(H-HUEFTE-KURZ)*M);g.drawImage(BILD,sx,sy,W,HUEFTE,X,Y+KURZ*M,W*M,HUEFTE*M)}
 function malt(g,c,dir,x,y,o){if(!BILD){laden();return false}o=o||{};var a=o.trag?ARTEN.indexOf(o.trag==='essen'?'suppe':o.trag):-1,s=g.imageSmoothingEnabled;x=Math.round(x);y=Math.round(y);g.save();g.imageSmoothingEnabled=false;if(dir<0){g.translate(x,0);g.scale(-1,1);g.translate(-x,0)}

@@ -24,6 +24,7 @@
 // Notausschalter: ?sf6=0, nur Orontes wie vorher: ?nf2=0, alter Medicus: ?nf3=0, ohne Lanista: ?nf5=0, Hühnerfrau und Wagen wie vor NF1: ?nf1=0. Werkzeuge: tools/sf6-npc.cjs, tools/nf1-huhn.cjs, tools/nf2-orontes.cjs, tools/nf3-doktor.cjs, tools/nf5-lanista.cjs.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var L4=root.L4;if(!L4)return;
 var LOC=root.location&&root.location.search||'';if(/[?&]sf6=0\b/.test(LOC))return;
 var NF1=!/[?&]nf1=0\b/.test(LOC),NF2=!/[?&]nf2=0\b/.test(LOC),NF3=!/[?&]nf3=0\b/.test(LOC),NF5=!/[?&]nf5=0\b/.test(LOC),NF4=!/[?&]nf4=0\b/.test(LOC);
@@ -117,7 +118,7 @@ function brauche(p){if(p.bild||p.frage)return;if(NF1&&p.spec.huhn){p.frage=1;ori
 // NF3: fertiger Bildstreifen, einmal geladen und entpackt (ein Bild für beide); bis dahin steht wie immer nur der Schatten. Aufbau wie tools/nf3-leute.cjs
 var BLATT={fw:48,fh:94,ax:24,ay:86,doktor:{zeile:0,col:{gehen:[0,8],stehen:[8,4],umschauen:[12,2],winken:[14,4],hammer:[18,4]}},valeria:{zeile:2,col:{gehen:[0,8],stehen:[8,4],umschauen:[12,2],winken:[14,4],blinzeln:[18,1]}}},PNG=null;
 function ausPng(p){if(!PNG)PNG=new Promise(function(ok,nein){var im=new root.Image();im.onload=function(){var c=leinwand(im.width,im.height);c.getContext('2d').drawImage(im,0,0);ok(c)};im.onerror=function(){PNG=null;nein(new Error('medicus-leute.png'))};
-  im.src=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'medicus-leute.png'+(V?'?v='+V:'')});
+  im.src=pk7(SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'medicus-leute.png'+(V?'?v='+V:''))});
  PNG.then(function(c){var b=BLATT[p.spec.blatt];p.bild={img:c,fw:BLATT.fw,fh:BLATT.fh,ax:BLATT.ax,ay:BLATT.ay,y0:b.zeile*BLATT.fh,sk:1,col:b.col,links:true,schatten:true};if(p.an)L4.neuZeichnen()},
   function(e){if((p.versuch=(p.versuch||0)+1)<4)setTimeout(function(){p.frage=0;brauche(p)},3000*p.versuch);else console.warn('NF3 Figur:',e)})}
 function weiterHolen(){if(LAEUFT||!SCHLANGE.length)return;var q=QUELLE||spielQuelle();if(!q)return;var p=SCHLANGE.shift();LAEUFT=1;

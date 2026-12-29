@@ -7,6 +7,7 @@
 // Kosten: nichts, bis jemand zusieht; dann eine Kulisse (rund 1,2 MB) und je Bild eine Figur mehr. Texte sprache/uebungsschau-en.json. Notausschalter ?bt6=0, ?bt=0 (kein Knopf).
 (function(G){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var D=G.document,A={VERSION:1},TX,PJ,PB,X=null;
 var S=52/81,B=668,H=722,OBEN=110,FELD=720*52/81,CX=334,CY=257,RX=315,RY=183,HOCH=44,VORN=19;      // Kulisse in Weltpunkten wie die Sandgrube, S = Weltpunkte je Bildpunkt des Kampfs; der Ring umschließt das ganze Kampffeld, OBEN = Rand über dem Feld (am Handy ist das Bild höher als das Feld)
 var ANFANG=1.6,TEMPO=105,O='#1a110b',HOLZ=['#7a5a34','#5e4426','#3a2616','#94703f'],EISEN=['#3a3a3e','#6a6b71','#a3a5ac'],SAND=['#a08a5e','#97815a','#aa9468','#8e7952'],STROH=['#a08c52','#8a7a4a','#b59f60','#6f6138'];
@@ -114,7 +115,7 @@ function dateien(w,hole){var F,U,da=function(n){return hole('../'+n)};
    return reihe(U.klassen(w),function(k){var n=F.NAME[k];return hole('fangtier/'+F.DATEI[n]).then(function(){var d=G.AT3FANGART[n].dateien;return reihe(d.kern.concat(d.bild.filter(function(x){return/-(sound|mini|nahkopf)$/.test(x)})),da)})})})
  .then(function(){if(w.sorte!=='hahn')return reihe(U.dateien(w.sorte),da);return hole('hahn/anschluss').then(function(){return G.AT3HAHNAN.bereit(G,[w.a,w.b].map(function(t){return{rasse:t.hahn.r}}))}).then(function(){if(!G.AT3HAHN)return hole('hahn/rassen')})})}
 A.start=function(a,K){var M=G.MG,St=M.s,boot=D.getElementById('kfBoot'),em=boot&&boot.querySelector('em');
- return Promise.all([holeJson('sprache/uebungsschau-en.json?v='+K.v),holeJson('ludus/unten/placida.json?v='+K.v),new Promise(function(ja,nein){PB=new Image();PB.onload=ja;PB.onerror=function(){nein(new Error('placida.png'))};PB.src='ludus/unten/placida.png?v='+K.v})])
+ return Promise.all([holeJson('sprache/uebungsschau-en.json?v='+K.v),holeJson(pk7('ludus/unten/placida.json?v='+K.v)),new Promise(function(ja,nein){PB=new Image();PB.onload=ja;PB.onerror=function(){nein(new Error('placida.png'))};PB.src=pk7('ludus/unten/placida.png?v='+K.v)})])
  .then(function(r){TX=r[0];PJ=r[1];if(em)em.textContent=TX.laedt;var st=D.createElement('style');st.textContent=CSS;D.head.appendChild(st);return Promise.all([dateien(a.uebung,K.hole),D.fonts?D.fonts.load('18px "AT3 Text"').catch(function(){}):0])})
  .then(function(){St.battle=null;St.roster=[];try{M.ui.click('nav:home')}catch(e){console.warn(e)}M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;[].concat(M.fx||[],M.shots||[]).forEach(function(p){p.active=false});
    Object.assign(St.options,{closeups:'off',speed:1});if(G.CF)G.CF.RoosterShot=null;if(G.DOG)G.DOG.shotNote=function(){};var L=G.AT3TIERUEBUNG.lauf(a.uebung),b=L.b;b.league=0;b.lesson=true;b.opponent=TX['ecke.b'];

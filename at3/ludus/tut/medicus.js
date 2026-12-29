@@ -10,6 +10,7 @@
 // Texte sprache/tut-medicus-en.json. Notausschalter ?kh10=0 (auch ?kh=0, ?kh1=0, ?khh=0). Werkzeug tools/kh-intro.cjs, Test tests/at3-kh10.cjs.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var D=root.document;if(!D||/[?&](kh|kh1|khh|kh10)=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var U=root.L4U,L4=root.L4,Q=root.L4KRANKENHAUS;if(!U||!L4||!Q)return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',AT3=BASIS+'../../';
@@ -29,7 +30,7 @@ function merke(n){if(A&&A.wieder)return;MEM=n;var S=lager();if(S)S.untenLage(SPU
 
 // ── Laden ──
 function skript(u,glob){if(root[glob])return Promise.resolve(root[glob]);return new Promise(function(ok,no){var s=D.createElement('script');s.src=u+(V?'?v='+V:'');s.onload=function(){ok(root[glob])};s.onerror=function(){no(new Error(u))};D.head.appendChild(s)})}
-function bildLaden(u,fn){return new Promise(function(ok){var i=new root.Image();i.onload=function(){fn(i);ok()};i.onerror=function(){P.mess.fehler=u;ok()};i.src=BASIS+'../'+u+(V?'?v='+V:'')})}
+function bildLaden(u,fn){return new Promise(function(ok){var i=new root.Image();i.onload=function(){fn(i);ok()};i.onerror=function(){P.mess.fehler=u;ok()};i.src=pk7(BASIS+'../'+u+(V?'?v='+V:''))})}
 function gromLaden(){return GB?Promise.resolve():bildLaden('grom-schmied.png',function(i){if(GB)return;var c=L4._leinwand(GC.w*9,GC.h*2),g=c.getContext('2d');[0,7].forEach(function(z,r){for(var k=0;k<9;k++)g.drawImage(i,(k?k-1:0)*GC.CW+GC.x,(z+(k?1:0))*GC.CH+GC.y,GC.w,GC.h,k*GC.w,r*GC.h,GC.w,GC.h)});GB=c})}
 function geteilt(){var N=root.L4NPC,p=N&&N.personen?N.personen().filter(function(x){return x.id==='medicus'&&x.bild&&x.bild.img&&x.spec.blatt})[0]:null;return p?p.bild.img:null}
 function blatt(){return geteilt()||PNG}

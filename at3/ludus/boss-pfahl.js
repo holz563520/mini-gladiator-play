@@ -15,6 +15,7 @@
 // Nichts im Spielstand, kein Spielzufall. Notausschalter ?bg8=0, ?bg=0. Texte: sprache/boss-pfahl-en.json, seine Sätze aus bossrede.js (erst beim ersten Antippen geladen).
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var ORT={x:746,y:1421},PFOSTEN={x:706,y:1419,h:45},RING={x:710,y:1405},GLIEDER=13,GLIED=3.4,SPERRE={x:696,y:1402,w:78,h:24};
 var DAUER={stehen:0,singen:0,meckern:4200,schmollen:0,schlafen:0},TAKT=600;
 // Sammelplätze, die dem Pfosten weichen: [alt x, y, neu x, y], alle am Straßenrand, keiner näher als 24 Punkte an einem anderen
@@ -37,7 +38,7 @@ function nacht(){if(NACHT!=null)return NACHT;var G=root.L4GEB;return!!(G&&G.nach
 var zn=(Math.random()*1e6)|1;function zf(){zn=(zn*16807)%2147483647;return zn/2147483647}      // nur Darstellung, kein Spielzufall
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 function bild(w,h,s,f){var c=L4._leinwand(w*s,h*s),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(s,s);f(g);return c}
-function json(u){return root.fetch(u+Q).then(function(r){if(!r.ok)throw Error(u+' '+r.status);return r.json()})}
+function json(u){return root.fetch(pk7(u+Q)).then(function(r){if(!r.ok)throw Error(u+' '+r.status);return r.json()})}
 
 // ── Pfosten mit Schild und Zettel (ein Bild, hinter ihm); Zettel je nach Gast ──
 var PB={x:640,y:1372,w:74,h:50};
@@ -116,7 +117,7 @@ function zettel(){return GAST?weiblich(GAST.id)?'sie':'er':'leer'}
 function verstecken(){if(!DA)return;DA=false;['bg8-pfosten','bg8-brett','bg8-gast'].forEach(function(i){L4.entferne(i)});ALT.forEach(function(a){L4.gehkarte.setze({x:Math.floor(a[0]/8)*8,y:Math.floor(a[1]/8)*8,w:7,h:7},a[2])});plaetze(false);L4.neuZeichnen()}
 function stehtDa(g){if(GAST&&L4.zeige&&jetzt()<SPRICHT/.8)L4.zeige(wo(),null);if(GAST&&GAST!==g)GAST.bogen.width=GAST.bogen.height=1;GAST=g;GEHABT=[];SPRICHT=MT=ST=-1e9;AUSSEN=-1e9;NAECHST=0;if(DA){ketteEnde();if(BILD){BILD.img=pfostenMalen(zettel());BILD._zi=null;BILD._zq=null;L4.neuStelle('bg8-pfosten');L4.neuStelle({x:PB.x,y:PB.y,w:PB.w,h:PB.h})}}else zeigen();stelle(grund(),0);
  MESS.bytes=(PB.w*PB.h+96*56+80*10+24*24+(g?g.bogen.width*g.bogen.height:0))*4}
-function blatt(id){return new Promise(function(ok,nein){var im=new root.Image();im.onload=function(){var c=L4._leinwand(im.width,im.height);c.getContext('2d').drawImage(im,0,0);ok(c)};im.onerror=function(){nein(Error('gast/'+id))};im.src=BASIS+'gast/'+id+'.webp'+Q})}
+function blatt(id){return new Promise(function(ok,nein){var im=new root.Image();im.onload=function(){var c=L4._leinwand(im.width,im.height);c.getContext('2d').drawImage(im,0,0);ok(c)};im.onerror=function(){nein(Error('gast/'+id))};im.src=pk7(BASIS+'gast/'+id+'.webp'+Q)})}
 // Der bisherige Gast bleibt stehen, bis der neue geladen ist; schnelle Wechsel: nur der letzte zählt. → true, wenn genau dieser jetzt dort steht
 function setze(id){id=id==null?null:String(id);var nr=++RUF;WILL=id;return API.bereit.then(function(b){if(!b||nr!==RUF)return false;if(id&&!DATEN.b.hasOwnProperty(id)){WILL=GAST&&GAST.id;return false}
   if(!id){if(GAST||!DA)stehtDa(null);return true}if(GAST&&GAST.id===id)return true;

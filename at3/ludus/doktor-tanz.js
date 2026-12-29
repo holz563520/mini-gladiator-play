@@ -4,14 +4,15 @@
 // geh() = aufstehen, falls er liegt, und zurück. weg() = sofort. blase(text, ms, o), kopf {x, y} für die Sprechblase, lage() → {da, wo, figur, bild}. Eigene Schleife nur, solange er da ist. Nichts im Spielstand. Notausschalter ?bd25=0.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var L4=root.L4,D=root.document;if(!L4||root.L4DOKTANZ||/[?&]bd(25)?=0(?![0-9])/.test(root.location.search||''))return;
 var S=D.currentScript&&D.currentScript.src||'',HIER=S.replace(/[^/?#]*([?#].*)?$/,''),Q=(S.match(/\?v=[^&#]+/)||[''])[0];
 var ORT={x:862,y:1560},KOPF={x:ORT.x,y:ORT.y-74},B=null,ALT=null,ALTM={fw:48,fh:94,ax:24,ay:86,gehen:[0,8],stehen:[8,4]};
 // Bilder je Schlag. Was hier fehlt, hat unten einen eigenen Takt
 var TEMPO={horchen:1,wippen:2,toprock:4,drehung:6,kick:2,sechsschritt:4,windmuehle:7,kopfkreisel:9,einfrieren:1,schwindel:2},UNTEN={sechsschritt:1,windmuehle:1,kopfkreisel:1,einfrieren:1};
 var Z={da:false,wo:'weg',x:0,y:0,weg:0,fig:'stehen',nr:0,auf:0,li:false,t:0,hieb:-1e9,vorHieb:0,staub:[],liegt:false,geht:0},RAF=0,F=null,LETZT=0;
-function bild(n){return new Promise(function(ok,no){var i=new root.Image();i.onload=function(){ok(i)};i.onerror=function(){no(new Error(n))};i.src=HIER+n+Q})}
-var LAD=null;function laden(){return LAD||(LAD=Promise.all([bild('doktor-tanz.png'),bild('medicus-leute.png'),root.fetch(HIER+'doktor-tanz.json'+Q).then(function(r){if(!r.ok)throw new Error('doktor-tanz.json '+r.status);return r.json()})]).then(function(a){B=a[2];B.img=a[0];ALT=a[1];return true}).catch(function(e){LAD=null;if(root.console)console.warn('BD25 Medicus:',e);return false}))}
+function bild(n){return new Promise(function(ok,no){var i=new root.Image();i.onload=function(){ok(i)};i.onerror=function(){no(new Error(n))};i.src=pk7(HIER+n+Q)})}
+var LAD=null;function laden(){return LAD||(LAD=Promise.all([bild('doktor-tanz.png'),bild('medicus-leute.png'),root.fetch(pk7(HIER+'doktor-tanz.json'+Q)).then(function(r){if(!r.ok)throw new Error('doktor-tanz.json '+r.status);return r.json()})]).then(function(a){B=a[2];B.img=a[0];ALT=a[1];return true}).catch(function(e){LAD=null;if(root.console)console.warn('BD25 Medicus:',e);return false}))}
 var ZEIT=null;function jetzt(){return ZEIT!=null?ZEIT:root.performance.now()}
 function leihe(an){var N=root.L4NPC;if(N&&N.leihe)N.leihe('medicus',an)}
 // Er kommt am linken Bildrand herein, höchstens so weit weg, dass er rechtzeitig da ist

@@ -20,6 +20,7 @@
 // Notausschalter: ?sf4=0 (dann bleibt der Schmiedehof leer). Test: ?sf4zufall=N stellt die Teile zufällig (Seed N) auf freie Plätze.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var L4=root.L4;if(!L4||!L4.ortVon||L4.schmiede)return;
 var Q=root.location&&root.location.search||'';
 if(/[?&]sf4=0\b/.test(Q))return;
@@ -225,8 +226,8 @@ function figurMalen(g,p,tt){var x=Math.round(p.x),fy=Math.round(p.fy);
  if(p.dir<0){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(BOGEN,i*CW,z*CH,CW,CH,-AX,fy-AY,CW,CH);g.restore()}
  else g.drawImage(BOGEN,i*CW,z*CH,CW,CH,x-AX,fy-AY,CW,CH)}
 // KH9a: Schürze falsch herum: vorn nackte Brust, gekreuzte Bänder und die Schleife, der Lederlatz hängt hinten
-function schuerze(g,x,fy,d){function q(a,y,w,h,c){R(g,d>0?x+a:x-a-w,fy+y,w,h,c)}
- q(-11,-34,4,23,'#2b2620');q(-10,-33,2,21,'#51463a');q(-6,-34,8,11,'#a5694a');q(-6,-34,2,11,'#8a5439');q(-3,-30,3,1,'#8a5439');q(-6,-23,9,12,'#3f5b59');q(-6,-23,2,12,'#33494a');q(-6,-12,9,1,'#263638');
+function schuerze(g,x,fy,d){var neu=self.AT3FELDFIGUR&&self.AT3FELDFIGUR.an?4:0;/* PK7a: im neuen Bogen liegt links im Bild der vordere Arm, die Brust daneben */function q(a,y,w,h,c){a+=neu;R(g,d>0?x+a:x-a-w,fy+y,w,h,c)}
+ if(!neu){q(-11,-34,4,23,'#2b2620');q(-10,-33,2,21,'#51463a')}q(-6,-34,8,11,'#a5694a');q(-6,-34,2,11,'#8a5439');q(-3,-30,3,1,'#8a5439');q(-6,-23,9,12,'#3f5b59');q(-6,-23,2,12,'#33494a');q(-6,-12,9,1,'#263638');
  for(var i=0;i<8;i++){q(-6+i,-34+i,1,2,'#d8c79a');q(1-i,-34+i,1,2,'#d8c79a')}q(-6,-24,8,2,'#d8c79a');q(-6,-27,3,3,'#efe2bb');q(0,-27,3,3,'#efe2bb');q(-5,-26,1,1,'#8a7a55');q(1,-26,1,1,'#8a7a55');q(-3,-26,3,3,'#b8a676');q(-5,-22,1,5,'#efe2bb');q(0,-22,1,6,'#efe2bb')}
 function schmied(){return LEUTE[0]}
 GAPI.da=function(){return!!GBOGEN&&LEUTE.length>1&&!greif};GAPI.redet=function(){return gromHalt};
@@ -235,9 +236,9 @@ GAPI.daheim=function(){var p=schmied();p.fremd=false;p.verkehrt=false;p.job=0;if
 GAPI.zeig=function(an){var p=schmied(),da=L4.figuren().indexOf(p)>=0;if(an&&!da)L4.figur(p);else if(!an&&da)L4.entferne(p.id)};
 GAPI.hofweg=function(x,y){return route(x,y,TUER.x,TUER.y+4)};GAPI.lehrling=function(){return LEUTE[1]};GAPI.schritt=SCHRITT;GAPI.male=function(g,p,t){figurMalen(g,p,t)};
 function bogenLaden(){var src=(root.document&&root.document.currentScript&&root.document.currentScript.src)||SKRIPT;if(!src||!root.Image)return;
- var v=(src.match(/[?&]v=([^&#]+)/)||[])[1];if(GROM){var gm=new root.Image();gm.onload=function(){var c=leinwand(gm.width,gm.height);c.getContext('2d').drawImage(gm,0,0);GBOGEN=c;L4.neuZeichnen()};gm.src=src.replace(/[^/?#]*([?#].*)?$/,'')+'grom-schmied.png'+(v?'?v='+v:'')}
+ var v=(src.match(/[?&]v=([^&#]+)/)||[])[1];if(GROM){var gm=new root.Image();gm.onload=function(){var c=leinwand(gm.width,gm.height);c.getContext('2d').drawImage(gm,0,0);GBOGEN=c;L4.neuZeichnen()};gm.src=pk7(src.replace(/[^/?#]*([?#].*)?$/,'')+'grom-schmied.png'+(v?'?v='+v:''))}
  var im=new root.Image();im.onload=function(){var c=leinwand(im.width,im.height);c.getContext('2d').drawImage(im,0,0);BOGEN=c;L4.neuZeichnen()};   // als Leinwand (Regel aus SF0: keine Image-Daten je Bild)
- im.src=src.replace(/[^/?#]*([?#].*)?$/,'')+'schmiede-leute.png'+((src.match(/[?&]v=([^&#]+)/)||[])[0]?'?v='+src.match(/[?&]v=([^&#]+)/)[1]:'')}
+ im.src=pk7(src.replace(/[^/?#]*([?#].*)?$/,'')+'schmiede-leute.png'+((src.match(/[?&]v=([^&#]+)/)||[])[0]?'?v='+src.match(/[?&]v=([^&#]+)/)[1]:''))}
 var SKRIPT=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
 
 // ── Takt: Lage der Leute, Bildraten der Leben (fast 0 = ruht, kein Neumalen) ──

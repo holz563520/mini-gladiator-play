@@ -10,6 +10,7 @@
 // Texte sprache/kh-op-en.json. Notausschalter ?kh6b=0, ?kh=0. Werkzeug tools/kh6b-op.cjs, Test tests/at3-kh6b.cjs.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var D=root.document,U=root.L4U,B=root.L4UBAU,Q=root.L4KRANKENHAUS,L4=root.L4;if(!U||!B||!Q||!L4)return;
 if(/[?&](kh|kh1|kh3|kh6b)=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
@@ -75,7 +76,7 @@ function tischAn(p){var A=artenAn(p.id),t=T(A[0]||'operation');if(p.id!=='other'
 var K=null,LAUF=0,DOK=null,VAL=null,MIT=true,LEIH=false,PNG=null,uhr=0,SZ=null,F=null,WARTE=false;
 var BLATT={fw:48,fh:94,ax:24,ay:86};
 function blatt(){var N=root.L4NPC,p=N&&N.personen?N.personen().filter(function(x){return x.id==='medicus'&&x.bild&&x.bild.img&&x.spec.blatt})[0]:null;if(p)return p.bild.img;
- if(!PNG){PNG=new root.Image();PNG.onload=function(){PNG.da=1;if(K)K.neuZeichnen()};PNG.src=BASIS+'../medicus-leute.png'+(V?'?v='+V:'')}return PNG.da?PNG:null}
+ if(!PNG){PNG=new root.Image();PNG.onload=function(){PNG.da=1;if(K)K.neuZeichnen()};PNG.src=pk7(BASIS+'../medicus-leute.png'+(V?'?v='+V:''))}return PNG.da?PNG:null}
 function mensch(id,x,fy,z){var p={x:x,ziel:x,fy:fy,z:z,dir:1,pose:'stehen',ph:0,v:80};p.l=K.leben({id:'kh-op-'+id,rect:{x:Math.round(x)-24,y:fy-86,w:48,h:92},fps:2,ebene:'sortiert',fy:fy,male:function(g,t){var b=blatt(),n=z===2&&root.L4VALBILD;if(!b&&!n)return;var c=p.pose==='gehen'?Math.floor(p.ph)%8:p.pose==='hammer'?18+(uhr*6.4|0)%4:p.pose==='winken'?14+(uhr*7.6|0)%4:p.pose==='schauen'?12+(t|0)%2:8+Math.floor(t*2)%4;if(n&&n.malt(g,c>17?8:c,p.dir,p.x,p.fy)||!b)return;      // KH6d3
   g.drawImage(b,c*BLATT.fw,(p.z+(p.dir<0?1:0))*BLATT.fh,BLATT.fw,BLATT.fh,Math.round(p.x)-BLATT.ax,p.fy-BLATT.ay,BLATT.fw,BLATT.fh)}});return p}
 function stelle(id){var l=K.lebendes().filter(function(l){return l.id===id})[0];return l?l.rect.x+24:null}

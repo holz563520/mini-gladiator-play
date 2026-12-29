@@ -12,6 +12,7 @@
 // Texte sprache/tut-totenhalle-en.json. Notausschalter ?th6=0 (auch ?th=0). Werkzeug tools/th-intro.cjs, Test tests/at3-th6.cjs.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var D=root.document,SU=root.location&&root.location.search||'';if(/[?&](th|th1|th6)=0\b/.test(SU))return;
 var U=root.L4U,L4=root.L4;if(!U||!L4||!D)return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',AT3=BASIS+'../../';
@@ -40,7 +41,7 @@ function ersterEintrag(){var q=H().geist(0);return q&&q.e||null}
 // ── Laden: Texte, Grom-Bogen, Bildstreifen des Freiwilligen und des Trauernden ──
 function json(u){return root.fetch(u+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.json()})}
 function skript(u,glob){if(root[glob])return Promise.resolve(root[glob]);return new Promise(function(ok,no){var s=D.createElement('script');s.src=u+(V?'?v='+V:'');s.onload=function(){ok(root[glob])};s.onerror=function(){no(new Error(u))};D.head.appendChild(s)})}
-function gromLaden(){if(GB)return Promise.resolve(GB);return new Promise(function(ok){var i=new root.Image();i.onload=function(){var c=L4._leinwand?L4._leinwand(i.width,i.height):D.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);GB=c;ok(c)};i.onerror=function(){ok(null)};i.src=BASIS+'../grom-schmied.png'+(V?'?v='+V:'')})}
+function gromLaden(){if(GB)return Promise.resolve(GB);return new Promise(function(ok){var i=new root.Image();i.onload=function(){var c=L4._leinwand?L4._leinwand(i.width,i.height):D.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);GB=c;ok(c)};i.onerror=function(){ok(null)};i.src=pk7(BASIS+'../grom-schmied.png'+(V?'?v='+V:''))})}
 var KAp=null;function anschluss(){if(KAp)return KAp;var S=root.AT3SPIEL,Af=S&&(S.anschluss||S.lf&&S.lf.anschluss);if(Af)return KAp=Af().then(function(k){return{k:k,b:''}});
  if(root.AT3Kampf)return KAp=Promise.resolve({k:root.AT3Kampf,b:AT3});return KAp=skript(AT3+'kampfanschluss.js','AT3Kampf').then(function(k){return{k:k,b:AT3}},function(e){KAp=null;throw e})}
 function fanG(B){var g=B.freiwilliger((saat()*7+13)%2147483646+1);g.id='th-trauernder';g.age=52;g.fat=22;g.muscle=12;g.appearance.cloth='#4d3b52';g.appearance.hair='#8e8a80';g.appearance.beard=1;g.appearance.style=2;return g}

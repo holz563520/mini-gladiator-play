@@ -8,6 +8,7 @@
 // Nichts im Spielstand, niemand zahlt etwas. Notausschalter ?bd27=0 (dann kommt das Lied nicht), ?bd=0.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var ORT={x:850,y:1567},KOPF={x:ORT.x,y:ORT.y-66},J=[{x:819,y:1553},{x:815,y:1580}],EIMER={x:884,y:1563},LIEGT={x:867,y:1577},RING={x:888,y:1470};
 function mundBild(v){return v<.15?0:v<.55?1:2}
 function vier(b,je){return((Math.floor(b/je)%4)+4)%4}
@@ -68,8 +69,8 @@ var SK=D.currentScript&&D.currentScript.src||'',HIER=SK.replace(/[^/?#]*([?#].*)
 var P={da:false,wo:'weg',x:0,weg:0,fig:'stehen',nr:0,li:false,mund:0,mT:0,mG:0,mD:0},F={},JB=[['gehen',0],['gehen',0]],RAF=0,LETZT=0,ZEIT=null,PF=null,TF=null;
 function jetzt(){return ZEIT!=null?ZEIT:root.performance.now()}
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
-function bild(n){return new Promise(function(ok,no){var i=new root.Image();i.onload=function(){var c=L4._leinwand(i.width,i.height);c.getContext('2d').drawImage(i,0,0);ok(c)};i.onerror=function(){no(new Error(n))};i.src=HIER+n+Q})}
-function json(n){return root.fetch(HIER+n+Q).then(function(r){if(!r.ok)throw new Error(n+' '+r.status);return r.json()})}
+function bild(n){return new Promise(function(ok,no){var i=new root.Image();i.onload=function(){var c=L4._leinwand(i.width,i.height);c.getContext('2d').drawImage(i,0,0);ok(c)};i.onerror=function(){no(new Error(n))};i.src=pk7(HIER+n+Q)})}
+function json(n){return root.fetch(pk7(HIER+n+Q)).then(function(r){if(!r.ok)throw new Error(n+' '+r.status);return r.json()})}
 function laden(){return LAD||(LAD=Promise.all([json('barde-prophet.json'),json('barde-battle.json'),bild('barde-prophet-gast.png'),bild('barde-prophet-juenger.png'),bild('barde-battle-tullius.png'),bild('barde-battle-gluttonius.png'),bild('barde-battle-dormius.png')]).then(function(a){B={gast:a[0].gast,juenger:a[0].juenger,tullius:a[1].tullius,gluttonius:a[1].gluttonius,dormius:a[1].dormius};B.gast.bogen=a[2];B.juenger.bogen=a[3];B.tullius.bogen=a[4];B.gluttonius.bogen=a[5];B.dormius.bogen=a[6];GB=Object.assign({dy:0,boden:0},B.gluttonius);return true}).catch(function(e){LAD=null;if(root.console)console.warn('BD27 Prophet:',e);return false}))}
 
 // ── Pfahl und Helm ── Solange das Lied läuft, hängen beide Schilder als eigene Bilder am Pfahl, damit sie hüpfen können

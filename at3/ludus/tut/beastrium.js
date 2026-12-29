@@ -5,6 +5,7 @@
 //   einem Paar in der Sandgrube, spricht sie nur. Texte sprache/tut-beastrium-en.json. Notausschalter ?sl12=0 (kein Selbststart), ?vb7=0 (alles).
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var T=root.L4TUT;if(!T)return;
 var ID='beastrium',ORT='beastrium',D=root.document,SK=D&&D.currentScript&&D.currentScript.src||'',Q=root.location&&root.location.search||'';
 var teil=0,KAEFIG='k1',BUEHNE='k1',PB=null,KARTE='dom:.l4karte';
@@ -32,7 +33,7 @@ function buehne(){var l=loewe(),c,x,y,G=root.L4&&root.L4.schmiede&&root.L4.schmi
  (LL&&LL.liste?LL.liste():[]).filter(function(m){return !!LL.bild(m.id)}).slice(0,2).forEach(function(m,i){var f=U().figur({id:'sl12-r'+i,x:x+18+i*32,fy:y-4+i*9,name:m.name,bild:LL.bild(m.id)});if(f)f.row=1})}      // Reihe 1: schaut nach links zu Grom
 function szene(){var c=kaefig(BUEHNE);return{x:c.x-12,y:c.fy-c.h,w:c.w+24,h:c.h+c.t+52}}
 function ort(o){return function(){return{x:o.x-26,y:o.y-54,w:56,h:60}}}
-function bildLaden(){if(PB||!SK||!root.Image)return;var i=new root.Image(),v=(SK.match(/[?&]v=([^&#]+)/)||[])[1];i.onload=function(){PB=i;if(unten()&&T.laeuft()===ID)placida(teil?P2:P1)};i.src=SK.replace(/tut\/[^/]*$/,'')+'unten/placida.png'+(v?'?v='+v:'')}
+function bildLaden(){if(PB||!SK||!root.Image)return;var i=new root.Image(),v=(SK.match(/[?&]v=([^&#]+)/)||[])[1];i.onload=function(){PB=i;if(unten()&&T.laeuft()===ID)placida(teil?P2:P1)};i.src=pk7(SK.replace(/tut\/[^/]*$/,'')+'unten/placida.png'+(v?'?v='+v:''))}
 
 function u(n,s){s.wenn=s.wenn||im(n);s.braucht=s.braucht||unten;s.zurueck=s.zurueck||'tuer';return s}      // Schritt unter Tage: wer hinaufgeht, steht wieder am Eingang
 function rede(name,wer,mehr){return u(2,Object.assign({name:name,wer:wer,hell:szene,zoom:1.5,zeige:name},mehr))}

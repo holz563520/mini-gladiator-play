@@ -13,6 +13,7 @@
 // Texte sprache/kh-stationen-en.json und assessment-en.json. Notausschalter ?kh7=0 (auch ?kh=0, ?kh1=0, ?kh2=0).
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var X=root.L4KRANKENHAUS,U=root.L4U,L4=root.L4,B=root.L4UBAU,D=root.document;if(!X||!U||!B||!D)return;
 if(/[?&]kh[27]?=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
@@ -130,7 +131,7 @@ function haken(g,x,y){R(g,x-1,y,3,5,O);R(g,x,y,1,5,EISEN[2]);[[0,5],[1,6],[2,7],
 function tafel(i,r){var T=TAF[i];if(!T)return;var g=T.c.getContext('2d'),W=r?kurz(r.g,i):[0,1,2].map(function(j){return{n:i?TX.werte[Object.keys(TX.werte)[(i-1)*3+j]]:TX.koerper[j],i:null}});g.setTransform(1,0,0,1,0,0);R(g,0,0,168,76,O);R(g,2,2,164,72,HOLZ[0]);R(g,6,6,156,64,'#27332d');g.font='16px "AT3 Text",monospace';g.textBaseline='top';
  W.slice(0,3).forEach(function(w,j){var y=8+j*21;g.fillStyle='#d8d2c4';g.textAlign='left';g.fillText(w.n,11,y);g.textAlign='right';g.fillStyle=w.i==null?'#8f9a8c':w.s>=70?'#a8d68a':w.s>=50?'#f0dfa0':'#e89a80';g.fillText(w.i==null?'?':w.i+'→'+(w.s==null?'–':w.s),158,y)});if(r)T.auf=uhr;T.wer=r?r.id:null;T.l._fi=-1}
 // Valeria: vier Zellen aus dem Bild vom Spielfeld (steht, blinzelt, Hand oben zweimal), nach links gewandt; sitzen wie die Gladiatoren (Beine gestaucht)
-function valeriaHolen(){var nr=LAUFNR,im=new root.Image();im.onload=function(){if(nr!==LAUFNR||!K)return;var c=leinwand(48*4,94),g=c.getContext('2d');[8,18,14,15].forEach(function(s,i){g.drawImage(im,s*48,3*94,48,94,i*48,0,48,94)});PNG=c};im.src=BASIS+'../medicus-leute.png'+(V?'?v='+V:'')}
+function valeriaHolen(){var nr=LAUFNR,im=new root.Image();im.onload=function(){if(nr!==LAUFNR||!K)return;var c=leinwand(48*4,94),g=c.getContext('2d');[8,18,14,15].forEach(function(s,i){g.drawImage(im,s*48,3*94,48,94,i*48,0,48,94)});PNG=c};im.src=pk7(BASIS+'../medicus-leute.png'+(V?'?v='+V:''))}
 function valeriaMalen(g,t){if(!VAL)return;if(root.L4VALBILD&&teeNeu(g,t)||!PNG)return;var a=ausgang(3),u=(uhr+.9)%2.6,trinkt=u<1&&!(VB&&uhr<VB),c=trinkt?2+(u*4&1):t%3.4<.2?1:0,X0=1150,Y=241,h=52,b=86-h;      // Oberkörper bis zur Hüfte, dann die Beine kurz
  g.drawImage(PNG,c*48,0,48,b+18,X0-24,Y-86+17,48,b+18);g.drawImage(PNG,c*48,b+18,48,94-b-18,X0-24,Y-86+17+b+18,48,94-b-18-17);
  var tx=trinkt?1140:1137,ty=trinkt?191:210;R(g,tx-3,ty,7,5,O);R(g,tx-2,ty+1,5,3,'#f1ecdc');R(g,tx-2,ty+1,5,1,'#8a5a2c');if(!trinkt)for(var i=0;i<3;i++)R(g,tx-2+i*2,ty-3-((t*5+i*3)%6|0),1,2,'rgba(230,230,220,.5)')}

@@ -11,6 +11,7 @@
 // Schnittstelle: szenen · laeuft() · spiele(id) (Werkzeuge) · ruhe(an) · mess · stand(). Texte sprache/keller-band-szenen-en.json. Notausschalter ?km7=0, ?km=0, ?ug6=0.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var KE=root.L4KELLER,U=root.L4U,X=root.L4KSZENEN,D=root.document;if(!KE||!U||!X||!X.bau||!D)return;
 if(/[?&](ug|ug1|ug6|km|km4|km5|km7)=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',VQ=V?'?v='+V:'';
@@ -115,7 +116,7 @@ function herz(g,x,y){R(g,x,y,2,2,'#c0202c');R(g,x+3,y,2,2,'#c0202c');R(g,x,y+1,5
 function blase(s,x,y){B.blitz(A.L,x,y,s||6)}
 
 // ══════ Der Doktor ══════
-function doktorBild(){if(PNG)return PNG.p;var i=new root.Image();PNG={i:i};PNG.p=new Promise(function(ok,no){i.onload=function(){ok()};i.onerror=function(){PNG=null;no(new Error('medicus-leute.png'))};i.src=BASIS+'../medicus-leute.png'+VQ});return PNG.p}
+function doktorBild(){if(PNG)return PNG.p;var i=new root.Image();PNG={i:i};PNG.p=new Promise(function(ok,no){i.onload=function(){ok()};i.onerror=function(){PNG=null;no(new Error('medicus-leute.png'))};i.src=pk7(BASIS+'../medicus-leute.png'+VQ)});return PNG.p}
 function doktor(L){var s=B.figur('doktor',TX.doktor.name,null);s.c={gib:function(){},oben:true};s.x=128;s.y=104;s.oben=true;s.heim=[128,104];s.hammer=0;s.deko=function(){};s.wo=function(){return s.f.aus?null:{x:s.f.x,y:s.f.yy-66}};
  s.f.male=function(g,t){if(s.f.aus||!PNG)return;var c=s.hammer?14+(Math.floor(t*9)&3):s.col<8?s.col:s.col===10||s.col===11?s.col+2:8+(Math.floor(t*2)&3);g.drawImage(PNG.i,c*48,s.row?94:0,48,94,s.f.x-24,s.f.yy-86,48,94)};s.f.tippen=function(){U.hinweis(TX.doktor.name+'. '+TX.doktor.sub)};L.akt.push(s);return s}
 

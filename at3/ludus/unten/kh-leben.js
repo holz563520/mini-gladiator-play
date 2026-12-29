@@ -11,6 +11,7 @@
 // Texte sprache/kh-leben-en.json. Notausschalter ?kh9b=0, ?kh=0, ?kh1=0. Werkzeug tools/kh-leben.cjs, Test tests/at3-kh9b.cjs.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var L4=root.L4,U=root.L4U,X=root.L4KRANKENHAUS,B=root.L4UBAU,H=root.L4MEDHAUS,D=root.document;if(!L4||!U||!X||!B||!H||!D)return;
 if(/[?&]kh9b=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V0=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
@@ -108,7 +109,7 @@ function gehen(p,v,dt){var r=v*dt,z,d,dx;while(p.W.length&&r>0){z=NETZ[p.W[0]];d
 // ══════ Der Doktor bei der Visite ══════
 var PNG=null,DOK={modus:'weg',t:9,x:0,y:0,dir:1,ph:0,kn:'',W:[],pose:'stehen',fig:null,s:null,da:{},n:0,u:0,st:0};
 function blatt(){var Q=root.L4NPC,p=Q&&Q.personen?Q.personen().filter(function(x){return x.bild&&x.spec.blatt&&(x.id==='medicus'||x.id==='valeria')})[0]:null;if(p)return p.bild.img;
- if(!PNG){PNG=new root.Image();PNG.onload=function(){PNG.da=1;if(K)K.neuZeichnen()};PNG.src=BASIS+'../medicus-leute.png'+(V0?'?v='+V0:'')}return PNG.da?PNG:null}
+ if(!PNG){PNG=new root.Image();PNG.onload=function(){PNG.da=1;if(K)K.neuZeichnen()};PNG.src=pk7(BASIS+'../medicus-leute.png'+(V0?'?v='+V0:''))}return PNG.da?PNG:null}
 function dokMalen(g,t){var b=blatt(),p=DOK,c;if(!b)return;c=p.pose==='gehen'?(p.ph/4.2|0)%8:p.pose==='reden'?14+((uhr*3.4|0)%5===4?1:(uhr*3.4|0)&1):p.pose==='schauen'?12+((uhr*.8|0)&1):8+(uhr*2|0)%4;g.drawImage(b,c*48,p.dir<0?94:0,48,94,Math.round(p.x)-24,Math.round(p.y)-86,48,94)}      // reden: der Hammer auf Augenhöhe
 function dokFrei(){var Q=root.L4KHVALERIA,s=Q&&Q.stand();return !s||!s.d.da&&!(s.g&&s.g.art==='lauscher'&&s.g.i<7)}
 function dokSetzen(){var f=DOK.fig;if(f){f.x=Math.round(DOK.x);f.y=f.fy=Math.round(DOK.y)}}

@@ -11,6 +11,7 @@
 // Texte sprache/kh-valeria-en.json. Notausschalter ?kh9a=0, ?kh=0, ?kh1=0. Werkzeug tools/kh-valeria.cjs, Test tests/at3-kh9a.cjs.
 (function(root){
 'use strict';
+function pk7(u){var F=self.AT3FELDFIGUR;return F?F.pfad(u):u}/* PK7a (feldfigur.js): neue Köpfe und Körper */
 var L4=root.L4,U=root.L4U,X=root.L4KRANKENHAUS,B=root.L4UBAU,D=root.document;if(!L4||!U||!X||!B||!D)return;
 if(/[?&]kh9a=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V0=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
@@ -52,7 +53,7 @@ function weg(a,b){var W={},vor={},zu={},k,c,d;if(!NETZ[a]||!NETZ[b])return null;
 // ══════ Figuren ══════
 var PNG=null,BLATT={fw:48,fh:94,ax:24,ay:86};
 function blatt(){var N=root.L4NPC,p=N&&N.personen?N.personen().filter(function(x){return x.id==='valeria'&&x.bild&&x.spec.blatt})[0]:null;if(p)return p.bild.img;
- if(!PNG){PNG=new root.Image();PNG.onload=function(){PNG.da=1;if(K)K.neuZeichnen()};PNG.src=BASIS+'../medicus-leute.png'+(V0?'?v='+V0:'')}return PNG.da?PNG:null}
+ if(!PNG){PNG=new root.Image();PNG.onload=function(){PNG.da=1;if(K)K.neuZeichnen()};PNG.src=pk7(BASIS+'../medicus-leute.png'+(V0?'?v='+V0:''))}return PNG.da?PNG:null}
 function person(id,z){return{id:id,z:z,x:0,y:0,dir:1,pose:'stehen',ph:0,kn:'',W:null,fig:null}}
 var V=person('valeria',2),DOK=person('doktor',0),GR=person('grom',0);
 V.modus='feld';V.t=0;V.gesehen=-99;V.vonE='';V.Q=[];V.st=null;V.n=0;V.ruf=false;V.da=0;DOK.modus='';DOK.gesehen=-99;DOK.t=0;

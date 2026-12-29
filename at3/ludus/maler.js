@@ -93,7 +93,9 @@ function eine(M,e,gang,K){
   if(kl>=2&&kl<4){x.save();x.translate(X-5,Y-1);x.rotate(-.5);R(-7,-1.2,13,2.4,O);R(-6.4,-.6,9,1.3,'#d8b06a');R(3,-1.4,4,2.8,'#2f5f9a');x.restore()}}
  // ── Ärmel ── über den ganzen Arm oder bis zum Ellbogen; fehlt der Unterarm, ist der Ärmel hochgesteckt
  var ARM=[null,null,['#ddd2b0','#f0e8cc','#b9ac86'],['#6d8fab','#8fb0c8','#4f6f8a'],['#563078','#7d50a4','#d8ac3c'],['#8e2028','#b83a3c','#7a5a3c']][kl];
- function aermel(seite,s,h,fern){if(!ARM||weg(seite+'s')||weg(seite+'ua'))return;var e=ellb(s,h),kurz=weg(seite+'fa'),seg=function(p,q,w0,w1,f){var dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;poly([[p.x+nx*w0,p.y+ny*w0],[q.x+nx*w1,q.y+ny*w1],[q.x-nx*w1,q.y-ny*w1],[p.x-nx*w0,p.y-ny*w0]],f)};
+ // PK7a: auf dem neuen Körper sitzen Schulter und Ellbogen, wo figur/maler.js sie hat (wie dieb-figur.js), sonst hätte er drei Arme
+ function neuerArm(){var N=M.koerperNeu&&M.koerperNeu.gerade;return N&&N.F.wurzel?N.F:null}
+ function aermel(seite,s,h,fern){if(!ARM||weg(seite+'s')||weg(seite+'ua'))return;var N7=neuerArm();if(N7)s=N7.wurzel[seite];var e=N7?M.figurTeile.ellbogen({root:s,target:h,seite:seite,winkel:N7.th}):ellb(s,h),kurz=weg(seite+'fa'),seg=function(p,q,w0,w1,f){var dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;poly([[p.x+nx*w0,p.y+ny*w0],[q.x+nx*w1,q.y+ny*w1],[q.x-nx*w1,q.y-ny*w1],[p.x-nx*w0,p.y-ny*w0]],f)};
   var f=fern?ARM[2]:ARM[0],weit=kl===4?6.4:5,k=kl===2?.45:.78,m={x:e.x+(h.x-e.x)*k,y:e.y+(h.y-e.y)*k};if(fern&&(kl>=4))f=kl===4?'#3a2050':'#5e141b';
   if(!kurz)seg(e,m,4.2,kl===5?6:kl===4?3.4:4.8,f);if(!fern||kl<6)seg(s,e,weit,4.6,f);if(kurz){R(e.x-3,e.y+1,6,1.7,ARM[2]);R(e.x,e.y,4,1.4,'#e8e8e0');return}
   if(!fern){R(s.x-3,s.y-3,5,2,ARM[1]);if(kl===4)[.25,.6].forEach(function(t){R(s.x+(e.x-s.x)*t-3,s.y+(e.y-s.y)*t-1,6,1.7,'#f3ecd8')})}
