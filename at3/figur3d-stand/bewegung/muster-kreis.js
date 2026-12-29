@@ -22,9 +22,11 @@ const Z={
  zurueckWeich:7,tief:{kreis:[1.6,1.1],wende:[1.6,.8]},zurueck:{rechts:[-1.3,-3.3],wende:[0,-1]},  // tiefer in den Knien, Becken etwas zurück über den hinteren Fuß
  vorher:{kreis:[.2,.18],wende:[.2,.2]},verlagert:{kreis:[2,1.7],wende:[1.4,1.2]},verlagertWeich:10,bleibt:0,neigt:.012, // N4: so lange (s) wandert vor dem ersten Schritt nur das Gewicht, so weit (Punkte) aufs Standbein, so weich; dieser Teil davon bleibt bei den weiteren Schritten; so viel neigt sich der Körper mit
  arm:[{g:.3,d:.02,hoechst:.55},{g:.4,d:.03,hoechst:.55}],nach:.6,armZieht:.6,holt:3, // Waffenarm, anderer Arm: g zieht zurück auf die Bahn, d bremst das Pendeln, mehr als hoechst (Bogenmaß) bringt keine Kraft mehr; nach = so lange auch noch nach dem Drehen; armZieht = so lange (s) braucht der Zug der Waffenhand beim Losdrehen bis zur vollen Stärke; holt = so gemächlich kommt sie von dort, wo sie wirklich ist, in die Deckung
+ // Schwert beim Drehen (Rückmeldung zu BF4c-3): Mit gestreckter Klinge dreht man langsamer. Darum nimmt er sie erst an den Körper, dreht sich und streckt sie zum Schluss wieder vor. Der Tölpel lässt sie sinken, wer es kann, nimmt sie steil hoch
+ nah:{ab:.25,hand:[[-14,13,10],[-11,7,10],[-11,5,8.5]],kippt:[-24,32,45],weich:8,anlauf:7,streckt:[.5,.68],gestreckt:.7,ganz:80}, // ab dieser Könnerstufe (0 bis 1) hoch statt tief; Hand (von der Brust aus) und um so viel Grad kippt die Klinge hoch, je Tölpel, Stufe 5, Stufe 10; so weich und mit so viel Anlauf; ab diesem Teil der Drehung streckt er sie wieder; so schnell dreht er mit gestreckter Klinge (1 = wie mit angezogener); ab so viel Grad Drehung zieht er sie ganz heran
  takt:4,schwingt:0};                                     // Schultern gegen Hüfte im Takt der Schritte
 const feder=(s,k,kv,ziel,w,dt)=>{s[kv]+=((ziel-s[k])*w*w-2*w*s[kv])*dt;s[k]+=s[kv]*dt};
-const neu=(art,M,F)=>({art,koerper:M.blick,v:0,blick:M.blick,vor:0,vv:0,kopf:0,seite:0,los:0,warte:0,aus:0,seitAus:0,fertig:0,links:0,t:0,zu:null,r:F.r.slice(),geht:0,takt:0,tv:0,quer:0,qv:0,fl:null,zur:0,zurv:0,hR:null,hL:null,g:0,gv:0,erst:0,nach:0,fuehrt:0,armR:null,armL:null,peil:null,rate:0,lauf:0});
+const neu=(art,M,F)=>({art,koerper:M.blick,v:0,blick:M.blick,vor:0,vv:0,kopf:0,seite:0,los:0,warte:0,aus:0,seitAus:0,fertig:0,links:0,t:0,zu:null,r:F.r.slice(),geht:0,takt:0,tv:0,quer:0,qv:0,fl:null,zur:0,zurv:0,hR:null,hL:null,g:0,gv:0,erst:0,nach:0,fuehrt:0,x:0,zieht:0,will:0,zug:0,zugv:0,armR:null,armL:null,peil:null,rate:0,lauf:0});
 // Geführter Arm, übernommen aus muster-hieb.js (BF4d): Der Arm hängt an weichen Muskeln, kommt beim Drehen zu spät und pendelt nach. Darum schaut er in jedem Bild, wie Schulter und Ellbogen stehen und wie schnell sie sich drehen, und spannt entsprechend mehr oder weniger an. Die Höchstkraft bleibt
 const add=(a,b,f=1)=>a.map((v,i)=>v+b[i]*f),sub=(a,b)=>add(a,b,-1),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],kurz=(v,m)=>{const l=Math.hypot(...v);return l>m?v.map(x=>x*m/l):v};
 // Hand p von der Schulter aus und Ellbogenrichtung → Drehung des Oberarms und Beugung, und zurück
@@ -54,10 +56,13 @@ function ersterFuss(z,s,ri){const{M,KA,F,u}=z,A=KA.werte.fuehrung,w0=s.koerper+r
 const kappe=(a,b,w)=>{const h=Math.max(w-Math.abs(a-b),0)/w;return Math.max(0,Math.min(a,b)-h*h*w/4)};
 // Welcher Fuß hebt sich im nächsten Bild? Wieder die Regel des Schrittplans, jetzt mit der Richtung, die er gleich hat. -1 = keiner
 function hebtGleich(z,s){const{M,KA,F,u}=z,A=KA.werte.fuehrung;let wer=-1,w=1;for(const f of[0,1]){const a=M.K.anker[f];if(!a)continue;const p=F.platz(f,F.r,s.blick),n=Math.max(Math.hypot(p[0]-a.ort[0],p[2]-a.ort[2])/zw(A.duldet,u),Math.abs(ein(s.blick+KA.werte.stand.dreh[f]*RAD-a.dreh))/zw(A.dreh.fuss,u)/RAD)*(f===s.fl?.55:1);if(n>w){w=n;wer=f}}return wer}
+// Das Schwert heranziehen und wieder strecken: weich beginnen und weich enden, sonst zuckt die Hand
+const ziehe=(s,ziel,dt)=>{s.will+=(ziel-s.will)*(1-Math.exp(-Z.nah.anlauf*dt));feder(s,'zug','zugv',s.will,Z.nah.weich,dt)};
 function planeWende(s,z){const{KA,F,dt,u}=z;
- if(s.zu!==KA.wende){s.zu=KA.wende;s.t=0;s.b0=s.koerper;s.weit=ein(KA.wende-s.koerper);s.vorher=F.luft[0]||F.luft[1]?0:zw(Z.vorher.wende,u);s.d=Math.max(.55,Math.abs(s.weit)/RAD/zw(Z.dreht,u)*1.3)}
- s.t+=dt;const t=Math.max(0,s.t-s.vorher),x=Math.max(0,t-Z.wartet)/s.d,ri=Math.sign(s.weit),weg=s.weit*fahrt(x),/* Die Füße eilen voraus, aber nie über das Ziel: Dort bleiben sie, und der Körper kommt nach. So muss kein Schritt den Vorsprung zurückholen (BF4c-3) */vor=ri*kappe(Math.abs(s.weit-weg),zw(Z.drehVor,u)*RAD*Math.min(1,Math.abs(s.weit)/1.2)*sanft(t/.14),Z.kappt*RAD);
+ if(s.zu!==KA.wende){s.zu=KA.wende;s.t=0;s.x=0;s.b0=s.koerper;s.weit=ein(KA.wende-s.koerper);s.vorher=F.luft[0]||F.luft[1]?0:zw(Z.vorher.wende,u);s.d=Math.max(.55,Math.abs(s.weit)/RAD/zw(Z.dreht,u)*1.3)}
+ s.t+=dt;const t=Math.max(0,s.t-s.vorher),x=s.x+=t>Z.wartet?dt/s.d*zw([Z.nah.gestreckt,1],s.zieht?cl(s.zug/s.zieht,0,1):1):0,ri=Math.sign(s.weit),weg=s.weit*fahrt(x),/* Die Füße eilen voraus, aber nie über das Ziel: Dort bleiben sie, und der Körper kommt nach. So muss kein Schritt den Vorsprung zurückholen (BF4c-3) */vor=ri*kappe(Math.abs(s.weit-weg),zw(Z.drehVor,u)*RAD*Math.min(1,Math.abs(s.weit)/1.2)*sanft(t/.14),Z.kappt*RAD);
  s.koerper=ein(s.b0+weg);s.blick=ein(s.koerper+vor);s.kopf=ein(KA.wende-s.koerper);s.wartet=t<=0;if(s.wartet)s.erst=ersterFuss(z,s,ri);
+ s.zieht=sanft(Math.abs(s.weit)/RAD/Z.nah.ganz);ziehe(s,x<zw(Z.nah.streckt,u)?s.zieht:0,dt);
  F.ziel=s.r;F.tempo=20;F.zieht=80;F.eile=1;fussdreh(KA,ri<0?Z.links.wende*sanft(t/.1)*(1-sanft((x-Z.linksAus[0])/(Z.linksAus[1]-Z.linksAus[0]))):0);
  if(x>1+.15/s.d&&F.fest()){KA.wende=null;s.nach=Z.nach}}
 
@@ -76,7 +81,7 @@ function planeKreis(s,z){const{M,KA,F,dt,u}=z,r=F.r,g=ortVon(KA),aus=!KA.kreise,
  if(aus&&(s.seitAus>.25&&!F.luft[0]&&!F.luft[1]&&F.lauf<2&&Math.abs(s.vor)<.03||s.seitAus>1.2))s.fertig=1}
 
 function haltung(z,g){const{M,KA,F,dt,u}=z,art=KA.wende!=null||KA.mk&&KA.mk.nach>0&&!KA.kreise?'wende':'kreis';let s=KA.mk;if(!s||s.art!==art||M.zeit-s.zeit>.05/* er lag oder taumelte dazwischen: neu beginnen, wo er wirklich steht */){if(s&&s.WE)KA.werte=s.WE;s=KA.mk=neu(art,M,F)}s.zeit=M.zeit;beine(z,true);
- const wie=art==='wende'?'wende':s.seite<0?'rechts':'links';uhr(F,zw(Z.dauer[wie],u),dt);if(KA.wende!=null)planeWende(s,z);else if(art==='wende'){/* steht schon wieder, nur die Hände werden noch ruhig */s.nach-=dt;s.aus=1;s.koerper=s.blick=M.blick;s.kopf=0;fussdreh(KA,0)}else planeKreis(s,z);
+ const wie=art==='wende'?'wende':s.seite<0?'rechts':'links';uhr(F,zw(Z.dauer[wie],u),dt);if(KA.wende!=null)planeWende(s,z);else if(art==='wende'){ziehe(s,0,dt);/* steht schon wieder, nur die Hände werden noch ruhig */s.nach-=dt;s.aus=1;s.koerper=s.blick=M.blick;s.kopf=0;fussdreh(KA,0)}else planeKreis(s,z);
  // Hände und Klinge rechnet kampf.js mit dem Blick von eben, das Becken mit dem neuen
  const d=ein(s.koerper-M.blick),db=ein(s.koerper-s.blick),um=p=>qd(qa(0,1,0,d),p),h={...g};
  s.geht+=((s.aus?0:1)-s.geht)*Math.min(1,6*dt);h.tief=g.tief+zw(Z.tief[art],u)*sanft(s.geht);h.gewicht=.5;
@@ -86,7 +91,8 @@ function haltung(z,g){const{M,KA,F,dt,u}=z,art=KA.wende!=null||KA.mk&&KA.mk.nach
   const k=zw(Z.kopfVor,u)*RAD;h.kopf=[g.kopf[0]+w*.046+cl(s.kopf,-k,k),g.kopf[1],g.kopf[2]-w*zw([.024,.0144],u)]}
  // Die Hände halten die Deckung ruhig
  if(!s.hR){s.hR=g.handR.slice();s.hL=g.handL.slice();if(art==='wende')s.hR=wirklich(M,0)}s.lauf+=dt;const fL=1-Math.exp(-3*dt),fR=1-Math.exp(-(art==='wende'&&s.lauf<1?Z.holt:12)*dt);for(const c of[0,1,2]){s.hR[c]+=(g.handR[c]-s.hR[c])*fR;s.hL[c]+=(g.handL[c]-s.hL[c])*fL}
- h.handR=um([s.hR[0]+s.takt*.8,s.hR[1],s.hR[2]]);h.handL=um([s.hL[0]-s.takt*1.2,s.hL[1],s.hL[2]-s.takt]);h.klinge=qm(qa(0,1,0,d),g.klinge);
+ const N=Z.nah,hoch=u>=N.ab,v=cl((u-.444)/.556,0,1),nahHand=hoch?N.hand[1].map((c,i)=>zw([c,N.hand[2][i]],v)):N.hand[0],kippt=(hoch?zw([N.kippt[1],N.kippt[2]],v):N.kippt[0])*RAD*s.zug;
+ h.handR=um([s.hR[0]+s.takt*.8,s.hR[1],s.hR[2]].map((c,i)=>zw([c,nahHand[i]],s.zug)));h.handL=um([s.hL[0]-s.takt*1.2,s.hL[1],s.hL[2]-s.takt]);h.klinge=qm(qa(0,1,0,d),qm(qa(1,0,0,kippt),g.klinge));
  // Der Kern wiegt das Becken bei jedem Fußwechsel ruckartig auf den Standfuß. Beim Kreisen trägt ihn schon der Weg dorthin, beim Drehen auf der Stelle wippte er damit nur hin und her (BF4c-3): beides wird ganz herausgerechnet. Er rechnet erst nach der Haltung, darum vorausschauen, wer jetzt landet und wer sich hebt
  {const A=KA.werte.fuehrung,fl=F.luft[0]?0:F.luft[1]?1:-1;if(fl>=0)s.fl=fl;const landet=fl>=0&&F.luft[fl].t+dt>=F.luft[fl].d-1e-9,wer=landet?-1:fl>=0?fl:art==='kreis'?s.fl!=null?1-s.fl:-1:KA.wende!=null&&!s.wartet?hebtGleich(z,s):-1,st=wer===0?1:wer===1?-1:0;
   s.qv+=((st*zw(A.wiegt,u)-s.quer)*A.wiegtFeder[0]-s.qv*A.wiegtFeder[1])*dt;s.quer+=s.qv*dt;feder(s,'zur','zurv',s.aus||!Z.zurueck[wie]?0:zw(Z.zurueck[wie],u),Z.zurueckWeich,dt);
