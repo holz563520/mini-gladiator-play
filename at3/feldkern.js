@@ -1,7 +1,7 @@
 // WAS DIE DATEI TUT: PK7a (KOERPER_FAHRPLAN.md): der Kampfkern, der die Leute auf dem Spielfeld und im Ludus im neuen Körper mit rundem Kopf malt. Startet kampfkern.js unverändert (seine Prüfsumme bleibt, aufgezeichnete Kämpfe laufen weiter) und hüllt nur die Aufträge aus LEUTE ein.
 // Der Kern rechnet auch echte Kämpfe („nur Ergebnis“). Darum ist alles nur geliehen, wie in natur/buehne.js: lade() merkt sich, was die Dateien aus dist/figur/ an self und MG ändern, und nimmt es sofort zurück; mit(f) setzt es nur für die Dauer eines Bildauftrags ein.
 //   Ein Kampf sieht davon nie etwas (tests/pk7a.cjs gleich). Geladen wird erst beim ersten Bildauftrag.
-// Nicht dabei: Geister, Gräber und Kerker (PK8b), Bogenturnier und Weltkarte (PK8c), Porträts und Menüs (PK8d), Körperansicht. Geht etwas schief, malt der Kern wie bisher (AT3FELDKERN.fehler).
+// Nicht dabei: Geister, Gräber und Kerker (PK8b), Bogenturnier und Weltkarte (PK8c; eigene Gladiatoren in der neuen Nahansicht seit NK12c1, unten), Porträts und Menüs (PK8d), Körperansicht. Geht etwas schief, malt der Kern wie bisher (AT3FELDKERN.fehler).
 importScripts('kampfkern.js'+self.location.search);
 (function(G){'use strict';
 var KK=G.AT3Kampfkern,v=(G.location.search.match(/[?&]v=([^&]*)/)||[])[1]||'';
@@ -25,4 +25,9 @@ API.mit=function(f){if(tief||API.aus)return f();if(!L)try{lade()}catch(e){API.fe
  tief=1;L.forEach(function(x){x[2]=Object.getOwnPropertyDescriptor(x[0],x[1])||null;stelle(x[0],x[1],x[3])});
  try{return f()}finally{L.forEach(function(x){x[3]=Object.getOwnPropertyDescriptor(x[0],x[1])||null;stelle(x[0],x[1],x[2])});tief=0}};
 LEUTE.forEach(function(n){var f=KK[n];KK[n]=function(){var t=this,a=arguments;return API.mit(function(){return f.apply(t,a)})}});
+// NK12c1: Blätter der eigenen Gladiatoren für die neue Nahansicht (kartenleute.js, erst beim ersten Auftrag geladen). Ein eigener Auftrag vor denen des Kampfkerns, damit kampfkern.js unverändert bleibt. wunsch {g, m, pose} → ein Stück
+var alt=G.onmessage;G.onmessage=function(e){var d=e.data;if(!d||d.art!=='kartenblatt')return alt.apply(this,arguments);
+ try{var w=d.wunsch,t=G.performance.now();if(!G.AT3LEUTE){KK.kfiguren({gs:[],lasten:false})/* lädt at3-64.js */;importScripts('kartenleute.js?v='+v)}
+  var s=G.MG.s,rng=s.rng,b;try{b=G.AT3LEUTE.stueck(G.MG,G.AT3_64,w.g,w.m,w.pose)}finally{s.rng=rng}if(API.aus)throw Error('neue Körper fehlen: '+API.fehler);
+  b.ms=G.performance.now()-t;G.postMessage({nr:d.nr,ergebnis:b},[b.p64.buffer])}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)})}};
 })(self);

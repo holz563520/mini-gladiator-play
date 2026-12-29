@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='a3fe5a9a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='cc4566dc', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=(/[?&]gk=1(?![0-9])/.test(location.search)||!(/[?&]gk=0(?![0-9])/.test(location.search)||navigator.webdriver));   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16. Seit GK53b Standard (Ja von Thomas, 25.12.2026), ?gk=0 holt die alte zurück, Testbrowser (navigator.webdriver) bekommen die alte, außer mit ?gk=1. Dieselbe Regel in startwahl.js, spiel.js, gk/gk.js; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 var NKW=GKW&&/[?&]nk=1(?![0-9])/.test(location.search);   // NK2b: eine Kamera bis 4× (NAHANSICHT_FAHRPLAN.md), nur mit ?nk=1. GK zeigt dann auch ⅛ bis 4×, zeichnen() malt nur noch das Bewegliche und noch nicht Übertragene darüber (nkFlach: Höhe 0). Ohne Schalter läuft kein Zeichen davon
@@ -153,7 +153,7 @@ function starten(o){
      gezogen:function(){if(SUK)SUK.ziehen();if(NWEG)NWEG.ziehen();if(WEGK)WEGK.ziehen();if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},
      fertig:function(){if(!M.bereit&&SB19){M.bereit=true;M.sb19.bereitMs=Math.round(performance.now())}if(wahl&&wahl.bereit){var f=wahl.bereit;wahl.bereit=null;f()}},
      ausfall:function(w){GA=null;console.warn('GK:',w);zFest=false;blickK=-1;blick();melden();plan()}})})
-   .then(function(a){if(!a)return;if(tot||nr!==gkNr)a.ende();else{GA=a;GA.ludus(LUDQ);GA.reiche(gkRe);if(NKW)GA.k.spielNah={an:nkFlach,cam:function(){return cam},breite:function(){return cv.width},frei:function(x,y){nkKaesten(performance.now());return nkFrei6(nkUm(x),y)}};      /* NK15 */
+   .then(function(a){if(!a)return;if(tot||nr!==gkNr)a.ende();else{GA=a;GA.ludus(LUDQ);GA.reiche(gkRe);if(NKW)GA.k.spielNah={an:nkFlach,cam:function(){return cam},breite:function(){return cv.width},frei:function(x,y){nkKaesten(performance.now());return nkFrei6(nkUm(x),y)},gv:function(id){return GV[id]},mann:o.nahMann,kern:o.nahKern,neu:function(){plan()}/* NK12c1 */};      /* NK15 */
     if(NKW&&GA.k.dinge&&GA.k.dinge.an)GA.k.dinge.quelle('arbeiter',{rang:100,liste:nkArbeiter,tipp:function(d){var e=PER.get(d.id);return!!e&&!!o.beiPerson&&o.beiPerson(perInfo(d.id,e))!==false}});if(NKW&&GA.k.dinge&&GA.k.dinge.an)GA.k.dinge.quelle('zuschauer',{rang:40,hoechst:80,liste:nkZuschauer,tipp:function(){return false}});if(NKW&&GA.k.nahTiere&&GA.k.nahTiere.start)GA.k.nahTiere.start(NKTIER);nkReiseStart();plan()}},function(e){console.warn('GK:',e&&e.message||e)})})()}
  // Auf die durchsichtige Karte über GK: was GK noch nicht selbst zeichnet, solange die Lage übereinstimmt (⅟16 bis ⅟128), dazu das Kreuz der Startplatz-Wahl
  function gkMalen(eben,W,H,bei){g.imageSmoothingEnabled=false;var lod=cam.lod;var R=gkReis();if(SUK)SUK.folge();if(NWEG)NWEG.folge();if(WEGK)WEGK.folge();if(nkReise());else if(FOLGE&&R&&!(NKW&&lod<STUFEN))gkFolge(R);else if(FOLGE)folgeKamera();      // NK2b: Geht der Flug in die Nähe, gilt schon unterwegs die Lage von dort
@@ -757,11 +757,20 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function figurBlaetter(r){if(!r)return;if(r.nah)return nahBlaetter(r);var rgb=f1Rgb(),t=performance.now();if(r.posen)r.posen.forEach(function(p){FK[p.id]=p.ab});if(r.n)FK.n=r.n;if(r.fw){FK.w=r.fw;FK.h=r.fh;FK.ax=r.ax;FK.ay=r.ay}
   (r.blaetter||[]).forEach(function(b){var c=f1Canvas(b.w,b.h,b.p64,rgb);FIG.set(b.pid,{c:c,p:punktBild(c),dy:b.dy,gv:b.gv})});
   if(r.lasten){var c=f1Canvas(r.lasten.w,r.lasten.h,r.lasten.p64,rgb);FLAST={c:c,p:punktBild(c)}}M.figurenMs=(M.figurenMs||0)+performance.now()-t;M.figuren=FIG.size;plan();nkNeu()}
- function figurVergessen(da){FIG.forEach(function(v,id){if(!da[id])FIG.delete(id)});FN.forEach(function(v,id){if(!da[id])FN.delete(id)});FN4.forEach(function(v,id){if(!da[id])FN4.delete(id)});M.figuren=FIG.size}
+ function figurVergessen(da){FIG.forEach(function(v,id){if(!da[id])FIG.delete(id)});FN.forEach(function(v,id){if(!da[id])FN.delete(id)});FN4.forEach(function(v,id){if(!da[id])FN4.delete(id)});M.figuren=FIG.size;var ng=NKW&&GA&&GA.k&&GA.k.nahGlad;if(ng&&ng.vergiss)ng.vergiss(da)}
  // NK6: In der neuen Nahansicht zeigt gk/nah/dinge.js die Arbeiter, damit Bäume und Häuser sie verdecken. Gerechnet wird weiter hier, mit derselben Lage, demselben Gang und demselben Bild; nur statt zu malen legt personenMalen(…, D) die Bilder in die Liste D.
  // Hier auf weltCv bleiben: wen die Faust hält, und wer an etwas steht, das selbst noch auf weltCv liegt (alte Ausschnitte, Stadtbilder, feste Gebäude), sonst läge es über ihm. Notausschalter ?nk6=0
  function nkDinge(){return nkFlach()&&!!GA.k.dinge&&!!GA.k.dinge.an&&GA.k.dinge.an()}
  function nkNeu(){if(nkFlach())GA.k.neu=true}
+ // NK12c1: neue Pixelfigur mit rundem Kopf für die eigenen Gladiatoren (gk/nah/gladiatoren.js), solange ihr Blatt fehlt steht die alte da. Notausschalter ?nk12c=0
+ function nkGlad(){var n=nkDinge()&&GA.k.nahGlad;return n&&n.an&&n.an()?n:null}
+ // Last (letzte Ware) von den vorhandenen Blättern, so weit verschoben, dass sie auf dem neuen Scheitel liegt; hl = Scheitel der alten Figur über dem Fuß in Punkten von 1×. Auf 2× und 4× kommt das feine Lastblatt einmal nach
+ var NGL={1:{K:FK,f:1,hl:16.3},2:{K:null,f:2,hl:18.6},4:{K:null,f:4,hl:18.6}}, nglF={};
+ function nkGladLast(Z){var s=Z>.667?1:Z>.334?2:4,B=NGL[s];if(s>1){B.b=s===4?FN4LAST:FNLAST;B.K=s===4?FN4K:FNK;if(!B.b){if(!nglF[s]&&o.nahLast){nglF[s]=1;setTimeout(function(){o.nahLast(s)},0)}B=NGL[1]}}if(B===NGL[1])B.b=FLAST;return B.b?B:null}
+ function nkGladMalen(r,e,id,D,x,y,x6,y6,s6,b6,sx,sy,Z,arbeitet){var wl=(e.last&15)-1,re=e.dir&1,B=wl<0||arbeitet?null:nkGladLast(Z),K=B&&B.K,ay=B?K.ay-(B.hl-r.kopf)*B.f:0,d,k,vd;
+  if(D){d=nkBild(D,id,r.c,r.sx,r.sy,r,r.m,x6,y6,r.ax-s6*r.f,r.ay+b6*r.f);d.rand=r.rand;d.schatten=r.schatten;e.verdeckt=false;if(B)nkBild(D,id,B.b.c,wl*K.w,re*K.h,K,r.gr/B.f,x6,y6,K.ax-s6*B.f,ay+b6*B.f,1);return}
+  k=r.m/Z;vd=verdeckt(x,y,Math.round(r.ay*r.m));e.verdeckt=vd;var c=GA.k.nahGlad.flach(r);if(vd)c=r.b.p||(r.b.p=punktBild(c));g.drawImage(c,r.sx,r.sy,r.w,r.h,Math.round(sx-r.ax*k),Math.round(sy-r.ay*k),Math.max(1,Math.round(r.w*k)),Math.max(1,Math.round(r.h*k)));
+  if(B){k=r.gr/B.f/Z;g.drawImage(vd?B.b.p:B.b.c,wl*K.w,re*K.h,K.w,K.h,Math.round(sx-K.ax*k),Math.round(sy-ay*k),Math.max(1,Math.round(K.w*k)),Math.max(1,Math.round(K.h*k)))}}
  // Kästen (u0, u1, v0, v1 in Punkten von 1×) um alles in der Nähe, was noch auf weltCv liegt; meist keiner. Neu höchstens alle 300 ms oder wenn die Karte weiterrückt
  var nkKA=[], nkKT=-1e9, nkKK='';
  function nkKaesten(t){var key=(cam.x>>3)+':'+(cam.y>>3)+':'+cam.lod+':'+FSICHT.length+':'+nkG.length;if(key===nkKK&&t-nkKT<300)return;var neu=t-nkKT>=300||!nkSt;nkKK=key;nkKT=t;nkKA.length=0;var R=Math.max(cv.width,cv.height)*zf()+400,CU=(cam.x-cam.y)*32,CV=(cam.x+cam.y)*16,i,m,X,dazu=function(a,b,c,d){if(b>CU-R&&a<CU+R&&d>CV-R&&c<CV+R)nkKA.push(a,b,c,d)};
@@ -773,7 +782,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var nkSt=null;
  function nkArbeiter(){var D=nkListe;D.length=0;if(tot||cv.hidden||!PER.size||cam.lod>=STUFEN)return D;var t=performance.now();personenMalen((cam.x-cam.y)*32,(cam.x+cam.y)*16,zf(),cv.width,cv.height,D);if(M.nkArbeiterGeht&&!GA.k.verdeckt)GA.k.neu=true;/* NK11: nicht vor dem ersten Zeigen, sonst wird die Karte mit einem gehenden Arbeiter nie fertig */M.nkArbeiterMs=performance.now()-t;return D}
  function nkBild(D,id,c,sx,sy,K,m,x,y,ax,ay,zu){var n=D.length,d=nkTopf[n]||(nkTopf[n]={id:0,bild:null,sx:0,sy:0,sw:0,sh:0,x:0,y:0,ax:0,ay:0,m:1,umriss:1,zu:0,fu:0,fv:0,k:0,bx:0,by:0,bw:0,bh:0,quelle:'',nr:0,ord:0});      // dieselben Objekte in jedem Bild
-  d.id=id;d.bild=c;d.sx=sx;d.sy=sy;d.sw=K.w;d.sh=K.h;d.x=x;d.y=y;d.ax=ax;d.ay=ay;d.m=m;d.umriss=zu?0:1;d.zu=zu?1:0;D.push(d)}
+  d.id=id;d.bild=c;d.sx=sx;d.sy=sy;d.sw=K.w;d.sh=K.h;d.x=x;d.y=y;d.ax=ax;d.ay=ay;d.m=m;d.umriss=zu?0:1;d.zu=zu?1:0;d.rand=d.schatten=undefined;D.push(d);return d}
  var nkTopf=[], nkListe=[];
  // NK14: Wildtiere, Rehe und Meute zeigt gk/nah/tiere.js in derselben Schicht. nkTier(e,x,y): gehört das Tier dorthin (true) oder noch auf weltCv, weil daneben ein Bild auf weltCv liegt (wie nkFrei6)? Beim Wechsel malen beide neu. Notausschalter ?nk14=0
  function nkTiere(){return nkDinge()&&!!GA.k.nahTiere&&!!GA.k.nahTiere.an&&GA.k.nahTiere.an()}
@@ -782,7 +791,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var NKTIER={frei:nkTier,kaesten:function(t){nkKaesten(t)},sicht:function(){return !tot&&!cv.hidden&&cam.lod<STUFEN&&!glob},um:nkUm,tick:function(){return plTick()},rehe:function(){return TIER},rehLage:function(e,t){return tierLage(e,t)},rehBild:function(e){return TBILD&&TBILD[(e.dirN==null?e.dir:e.dirN)&3]},
   meute:function(){return MEUTE},meuteLage:function(t,tk){return meLage(t,tk)},meuteOrt:meOrt,meuteBild:function(){return meuteBild()},wild:function(){return twWartet()?[]:WILD},wildBild:function(e){return wildBild(e)},welt:function(){return TWELT&&TWELT.nah?TWELT:null},
   bei:{tier:function(id,e){return !!o.beiTier&&o.beiTier({id:id,zust:e.zust})},hund:function(d,t){return !!o.beiMeute&&o.beiMeute({hund:d,q:t.q,zu:t.zu,ort:t.ort,ziel:t.ziel})},wild:function(e){return !!o.beiWild&&o.beiWild(wildInfo(e))}}};
- function personenMalen(CX,CY,Z,W,H,D){var ND=nkDinge(),GA=gang(),gl=null,t=performance.now(),n=0,geht=false,nah=cam.nah&&!F1CAUS,fehlt=0,ruht=t-zoomZeit>RUHE_MS;
+ function personenMalen(CX,CY,Z,W,H,D){var ND=nkDinge(),GA=gang(),gl=null,t=performance.now(),n=0,geht=false,nah=cam.nah&&!F1CAUS,fehlt=0,ruht=t-zoomZeit>RUHE_MS,NG=nkGlad();
   if(ND)nkKaesten(t);
   PER.forEach(function(e,id){var L=perLage(e,t),x=L[0],y=L[1];x+=Math.round((cam.x-x)/WX)*WX;var h=ND?0:hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;if(e.ob)h=figH(e,x,y,h);   // N11b4b
    var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2,vx=e.sx,vy=e.sy;e.sx=-1e9;gl=null;var fz=null;if(FAUST){fz=FAUST.ort('p',id,sx,sy);if(fz===0)return;if(fz){sx=fz[0];sy=fz[1]}}var rm=Z<.5?2:1;if(sx<-32*rm||sy<-32*rm||sx>W+32*rm||sy>H+50*rm)return;
@@ -790,8 +799,9 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    if(GA&&!fz){e.x=L[0];e.y=L[1];gl=GA.lage(e,0x20000000+id,t,L[2]);sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}      // BW0
    if(L[2])geht=true;e.sx=sx;e.sy=sy;      // N14b2: in der Faust / gerade abgesetzt
    var x6=x+(gl?gl.ox:0),y6=y+(gl?gl.oy:0),s6=gl?gl.schl:0,b6=gl?gl.bob:0;
+   if(NG){var aN=e.zust===3&&(e.auf===3||(e.auf>=5&&e.auf!==11&&e.auf!==12)),rN=NG.mann(id,e,gl,L[2],aN&&!L[2],Z,t);if(rN){if(rN.bewegt)geht=true;nkGladMalen(rN,e,id,D,x,y,x6,y6,s6,b6,sx,sy,Z,aN);return}}      // NK12c1
    var Q=null,QK=FNK,QL=FNLAST,qs=1,vier=nah&&cam.nah===2&&!Z4AUS;if(nah){if(vier){Q=FN4.get(id);if(Q){QK=FN4K;QL=FN4LAST}else{Q=FN.get(id);qs=2}}else Q=FN.get(id);qs*=nkMass(Z)}   // Z4a: 4× eigenes Blatt, sonst 2×-Blatt doppelt
-   var QW=!F1CAUS&&cam.lod===0&&ruht?(vier?FN4.get(id):nah?Q:FN.get(id)):null;if(!F1CAUS&&cam.lod===0&&ruht&&(!QW||(GV[id]!=null&&QW.gv!==GV[id])))fehlt++;
+   var QW=!F1CAUS&&cam.lod===0&&ruht?(vier?FN4.get(id):nah?Q:FN.get(id)):null;if(!NG&&!F1CAUS&&cam.lod===0&&ruht&&(!QW||(GV[id]!=null&&QW.gv!==GV[id])))fehlt++;
    if(Q){var vq=verdeckt(x,y,Math.round(QK.ay*qs*Z));e.verdeckt=vq;var rq=(e.dir&3)===0||(e.dir&3)===2?0:1,aq=e.zust===3&&(e.auf===3||(e.auf>=5&&e.auf!==11&&e.auf!==12)),
      fq=gl&&(L[2]||!aq)?gangBild(QK,gl,Q.c):L[2]?QK.gehen+(Math.floor(t/110)%8):aq?QK.arbeiten+(Math.floor(t/170)%4):QK.stehen;if(aq)geht=true;var qx=Math.round(sx-QK.ax*qs),qy=Math.round(sy-QK.ay*qs);
      if(D){var mq=qs*Z,wd=(e.last&15)-1;e.verdeckt=false;nkBild(D,id,Q.c,fq*QK.w,rq*QK.h,QK,mq,x6,y6,QK.ax-s6/mq,QK.ay+b6/mq);if(wd>=0&&!aq&&QL)nkBild(D,id,QL.c,wd*QK.w,rq*QK.h,QK,mq,x6,y6,QK.ax-s6/mq,QK.ay+b6/mq-(Q.dy?Q.dy[rq*QK.n+fq]|0:0),1);return}

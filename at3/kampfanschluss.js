@@ -55,7 +55,7 @@ KA.starteKern=function(basis,v){
  KA.kern=k;return k;};
 // GS4: KA.dringend() = Zahl der offenen Aufträge, die keine Gesichter sind (Kämpfe, Heilung, Karten …). Gesichter warten, bis sie fertig sind.
 var DRINGEND=0;KA.dringend=function(){return DRINGEND;};
-function frage(art,feld,wert,basis,v){if(art==='nahbild'||art==='gesichter'||art==='stuhlbild'||art==='malbild')return frage0(art,feld,wert,basis,v);DRINGEND++;var p=frage0(art,feld,wert,basis,v),ab=function(){DRINGEND=Math.max(0,DRINGEND-1);};p.then(ab,ab);return p;}
+function frage(art,feld,wert,basis,v){if(art==='kartenblatt'||art==='nahbild'||art==='gesichter'||art==='stuhlbild'||art==='malbild')return frage0(art,feld,wert,basis,v);DRINGEND++;var p=frage0(art,feld,wert,basis,v),ab=function(){DRINGEND=Math.max(0,DRINGEND-1);};p.then(ab,ab);return p;}
 function frage0(art,feld,wert,basis,v){
  var k=KA.starteKern(basis,v),nr=++KA.nr;
  return k.bereit.then(function(){return new Promise(function(ok,nein){KA.warte[nr]={ok:ok,nein:nein};var m={art:art,nr:nr};m[feld]=wert;k.w.postMessage(m);});});}
@@ -95,6 +95,7 @@ KA.figuren=function(wunsch,basis,v){return frage('figuren','wunsch',wunsch,basis
 KA.kfiguren=function(wunsch,basis,v){return frage('kfiguren','wunsch',wunsch,basis,v);};
 // F1c: Nahblätter (volle 1.0-Figur, AT3-64) für die Zoomstufe 2×. wunsch wie kfiguren
 KA.knah=function(wunsch,basis,v){return frage('knah','wunsch',wunsch,basis,v);};
+KA.kartenblatt=function(wunsch,basis,v){return G.AT3FELDFIGUR&&G.AT3FELDFIGUR.an?frage('kartenblatt','wunsch',wunsch,basis,v):Promise.reject(new Error('kartenblatt braucht feldkern.js'));};      // NK12c1: eine Haltung eines Gladiators für die Karte (kartenleute.js). wunsch {g, m, pose}. Wartet wie Gesichter: vorher KA.dringend() fragen
 KA.lanista=function(wunsch,basis,v){return frage('lanista','wunsch',wunsch,basis,v);};      // NF5: Lanista aus 1.0 für das Spielfeld 4.0 (kampfkern.js KK.lanista). wunsch {seed}
 KA.haendler=function(wunsch,basis,v){return frage('haendler','wunsch',wunsch,basis,v);};      // NF4: Sklavenhändler aus 1.0 für das Spielfeld 4.0 (kampfkern.js KK.haendler). wunsch {person}
 KA.ksitz=function(wunsch,basis,v){return frage('ksitz','wunsch',wunsch,basis,v);};      // N12i1c2: Sitzbilder (sitzbild.js) fürs Spiel

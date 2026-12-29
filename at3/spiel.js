@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='a3fe5a9a', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='cc4566dc', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -705,6 +705,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,marktStand:w.daten&&w.daten.markt||null,waehlen:waehlen,beiErde:startWaehlen,
   beiAusfall:function(g){if(g)$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:(typeof AT3KLAR==='function'?AT3KLAR(g):g)}))+'</span>'},
   beiNahFehlt:function(){figurenNahPflegen()},
+  nahMann:function(id){return KERN.glaDaten({person:id})},nahKern:function(){return anschluss()},nahLast:function(st){anschluss().then(function(KA){return KA.knah({gs:[],stufe:st,lasten:true},'',V)}).then(function(R){if(KARTE)KARTE.figurBlaetter(R)}).catch(function(e){console.warn('Lasten:',e)})},      // NK12c1: echte Daten samt Waffe und Rüstung für gk/nah/gladiatoren.js
   beiZoom:function(l,z){if(!(window.AT3VB&&AT3VB.weltkarten&&AT3VB.weltkarten.haelt()))/* VB3b */$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4);var hk=$('hwegeKnopf');if(hk)hk.hidden=!(l>=4);var sk=$('suchtKnopf');if(sk)sk.hidden=$('maerkteKnopf').hidden;if(window.AT3PREISE)window.AT3PREISE.sicht($('maerkteKnopf').hidden);var vk=$('verkehrKnopf');if(vk)vk.hidden=!!vk.dataset.aus||l<0||l>(KARTE&&KARTE.VK_BIS!=null?KARTE.VK_BIS:9)},   // N13d1: „Traffic“ bis ⅟512, nicht am Globus   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
     // N4c1: Knopf „Realms“ nur in den Fernstufen und am Globus
   beiReich:function(L,hat,ort,str,x,y,r){reichTipp(L,hat,ort,str);if(raubAn()&&!BAUW)raubTipp(x,y,r)},      // RZ4: Betrieb unter dem Finger
