@@ -58,7 +58,7 @@ const WERTE={
   blick:{ruhig:[1.6,4.2],angst:[.28,.95]},                            // so lange bleibt der Blick an einer Stelle
   wanken:3.8,                                                         // Schwanken bei Blutverlust
   versuch:[1,.55],bricht:{ruecken:.45,bauch:.36},                     // misslungener erster Versuch beim Aufstehen: Wahrscheinlichkeit bei Stufe 1 und 3, Stelle im Ablauf, an der er zusammensackt
-  schwung:{haar:[62,5.2],zopf:[70,4.6],bart:[95,7],busch:[210,7.5],rock:[120,8.5],/* KD8f0: Behang am Gürtel, weit = größter Ausschlag */riemen:[125,8.5],netz:[80,7],weit:.36},// Federn: Härte, Dämpfung
+  schwung:{haar:[62,5.2],zopf:[70,4.6],bart:[95,7],busch:[210,7.5],rock:[120,8.5],/* KD8f0: Behang am Gürtel, weit = größter Ausschlag */riemen:[125,8.5],netz:[80,7],weit:.36,/* KD6k */koecher:[420,15],koecherWeit:.1},// Federn: Härte, Dämpfung
   wind:16}};                                                          // leichter Wind in der Arena, 0 = aus
 W.KD3WERTE=WERTE;if(typeof module==='object'&&module.exports)module.exports=WERTE;
 })(typeof self!=='undefined'?self:globalThis);
