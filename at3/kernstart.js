@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='5c51a0d9', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='a3fe5a9a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -119,6 +119,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='personen'){if(opt.beiPersonen)try{opt.beiPersonen(d)}catch(x){}}   // G7: Arbeiter nach jedem Takt
    else if(d.art==='besucher'){if(opt.beiBesucher)try{opt.beiBesucher(d)}catch(x){}}   // AR2b: Zuschauer der großen Arena nach jedem Takt (solange es welche gibt)
    else if(d.art==='wild'){if(opt.beiWild)try{opt.beiWild(d)}catch(x){}}   // T1b: Wildtiere der sichtbaren Kartenstücke (nur bei Änderung)
+   else if(d.art==='tiersperre'){if(opt.beiTiersperre)try{opt.beiTiersperre(d)}catch(x){}}   // NK14b1: gesperrte Felder für den Tierkern (nur bei Änderung)
    else if(d.art==='tiere'){if(opt.beiTiere)try{opt.beiTiere(d)}catch(x){}}   // G8: Rehe nach jedem Takt (solange es welche gibt)
    else if(d.art==='waren'){if(opt.beiWaren)try{opt.beiWaren(d)}catch(x){}}   // G7: Bestände und Aufträge, nur bei Änderung
    else if(d.art==='hebel'){if(opt.beiHebel)try{opt.beiHebel(d)}catch(x){}}   // N16a: Wirtschaftshebel, nur bei Änderung

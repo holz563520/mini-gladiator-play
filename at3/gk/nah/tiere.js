@@ -12,11 +12,11 @@ GK.teil('nahTiere', K => {
   const uhr = (name, f) => (S, t) => { const t0 = performance.now(), L = f(S, 1 / S.z, performance.now()); M[name] = L.length; if (name === 'meute') M.ms.push(0); M.ms[M.ms.length - 1] += performance.now() - t0; if (M.ms.length > 2000) M.ms.shift(); return L };      // die Meute hat den höchsten Rang, mit ihr beginnt das Bild
 
   const meute = (S, Z, t) => { const L = P.neu(); if (!H.sicht() || !H.meute().length) return L; H.kaesten(t); const B = H.meuteBild(), tk = H.tick();
-    for (const m of H.meute()) { const q = H.meuteLage(m.t, tk), lauf = q[2]; for (const e of m.h) { const j = e.i, x = H.um(q[0] + (j % 3 - 1) * .7 + (lauf ? Math.sin(t / 90 + j * 1.7) * .12 : 0)), y = q[1] + (Math.floor(j / 3) - .5) * .7; e.sx = -1e9; if (!drin(S, x, y)) continue; const hop = lauf && Math.floor(t / 120) + j & 1 ? 1 : 0; e.sx = ort[0]; e.sy = ort[1] - hop;
+    for (const m of H.meute()) { const q = H.meuteLage(m.t, tk), lauf = q[2]; for (const e of m.h) { const j = e.i, o = H.meuteOrt(m.t, q, j, (j % 3 - 1) * .7 + (lauf ? Math.sin(t / 90 + j * 1.7) * .12 : 0), (Math.floor(j / 3) - .5) * .7), x = H.um(o[0]), y = o[1]; e.sx = -1e9; if (!drin(S, x, y)) continue; const hop = lauf && Math.floor(t / 120) + j & 1 ? 1 : 0; e.sx = ort[0]; e.sy = ort[1] - hop;
       if (!H.frei(e, x, y)) continue; e.t = m.t; if (lauf) K.neu = true; P.lege(m.t.q + ':' + j, B, x, y, hop, Z, e) } } return L };
   const rehe = (S, Z, t) => { const L = R.neu(); if (!H.sicht() || !H.rehe().size) return L; H.kaesten(t);
     H.rehe().forEach((e, id) => { const q = H.rehLage(e, t), x = H.um(q[0]), y = q[1], B = H.rehBild(e); e.sx = -1e9; if (!drin(S, x, y)) return; e.sx = ort[0]; e.sy = ort[1]; if (!B || !H.frei(e, x, y)) return; if (q[2]) K.neu = true; R.lege(id, B, x, y, 0, Z, e) }); return L };
-  const wild = (S, Z, t) => { const L = W.neu(); if (!H.sicht() || !H.wild().length) return L; H.kaesten(t); const T = H.welt(), zeig = (e, x, y, B, hop, geht) => { if (geht) K.neu = true; W.lege(e.id, B, x, y, hop, Z, e) };
+  const wild = (S, Z, t) => { const L = W.neu(); if (!H.sicht() || !H.wild().length && !H.welt()) return L; H.kaesten(t); const T = H.welt(), zeig = (e, x, y, B, hop, geht) => { if (geht) K.neu = true; W.lege(e.id, B, x, y, hop, Z, e) };
     if (T) { T.nah(S, t, zeig); return L }      // mit Tierkern: Verhalten und Pose
     for (const e of H.wild()) { const x = H.um(e.x), y = e.y; e.sx = -1e9; if (!drin(S, x, y)) continue; e.sx = ort[0]; e.sy = ort[1]; if (H.frei(e, x, y)) zeig(e, x, y, H.wildBild(e), 0, false) } return L };      // ohne ihn stehen sie still wie bisher
 

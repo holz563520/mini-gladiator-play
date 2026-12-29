@@ -49,7 +49,7 @@ function neu(opt){opt=opt||{};var MAXB=opt.max||MAX;   // opt.max nur für Tests
   if(o.length){a.orte=o;st.angehaengt++}return a}
  // Antwort des Ortskerns: Karten merken (höchstens MAX Byte), Fensterliste merken
  function aufnehmen(m){if(m.gen!==gen)return;var b0=bestellt.get(m.id),t=b0&&b0[0];bestellt.delete(m.id);st.antworten++;if(t){var d=Date.now()-t;if(d>st.maxAntwortMs)st.maxAntwortMs=d}
-  var L=[];if(m.fehler){st.fehler++}else for(var i=0;i<m.liste.length;i++){var e=m.liste[i],ek=kk(e);L.push(ek);if(K.has(ek)){var a=K.get(ek);K.delete(ek);K.set(ek,a);continue}K.set(ek,{x0:e.x0,y0:e.y0,W:e.W,m:e.m,h0:e.h0,R:e.R,RS:e.RS,ww:e.ww,sk:e.sk,D:e.D,ap:e.ap});bytes+=e.m.length}
+  var L=[];if(m.fehler){st.fehler++}else for(var i=0;i<m.liste.length;i++){var e=m.liste[i],ek=kk(e);L.push(ek);if(K.has(ek)){var a=K.get(ek);K.delete(ek);K.set(ek,a);continue}K.set(ek,{k:e.k,sig:e.sig,x0:e.x0,y0:e.y0,W:e.W,m:e.m,h0:e.h0,R:e.R,RS:e.RS,ww:e.ww,sk:e.sk,D:e.D,ap:e.ap});bytes+=e.m.length}
   F.set(m.id,L);while(F.size>256)F.delete(F.keys().next().value);
   // Grenze: älteste Karten fallen heraus, nie die gerade gelieferten
   var neuS=new Set(L);if(bytes>MAXB){var it=K.keys(),q;while(bytes>MAXB&&!(q=it.next()).done){if(neuS.has(q.value))continue;bytes-=K.get(q.value).m.length;K.delete(q.value)}}
@@ -59,6 +59,8 @@ function neu(opt){opt=opt||{};var MAXB=opt.max||MAX;   // opt.max nur für Tests
  // Vorab 3 × 3 Fenster um die Parkmitte (einmal je Welt und Parkmitte)
  function vorab(z){if(aus||!z||!z.war||!welt(z.wg))return;var sx=z.war.sx,sy=z.war.sy,ep=epo(z.tick),k=gen+':'+sx+':'+sy+(ep?':'+ep:'');if(k===vorabSchl)return;vorabSchl=k;
   var c0=(sx>>6)-HALB,r0=(sy>>6)-HALB;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var cy=r0+dy*FEN;if(cy+FEN<=0||cy>=4800)continue;if(!liste(schl(c0+dx*FEN,cy,ep)))bestellen(c0+dx*FEN,cy,ep)}}
+ // NK14b1: alle Karten eines Fensters für die Wildtiere (tiersperre.js), nur gelesen; null = bestellt, noch nicht da. Merkt sich nichts, was die Wegsuche ändert
+ function karten(z,cx0,cy0){if(aus)return[];if(!z||!welt(z.wg))return null;var ep=epo(z.tick),L=liste(schl(cx0,cy0,ep));if(!L){bestellen(cx0,cy0,ep);return null}return L.map(function(k){return K.get(k)})}
  // Kanal zum Ortskern der Karte (port) oder null = eingebettet; Ortskern ausgefallen: eingebettet und alles Offene neu bestellen
  function kanal(p){var war=modus;if(p){port=p;modus='port';st.ortskern='own';port.onmessage=function(e){var d=e.data;if(d&&d.art==='sperre')aufnehmen(d)}}else{port=null;einbetten()}
   var q=schlange;schlange=[];warteSeit=0;q.forEach(senden);
@@ -67,7 +69,7 @@ function neu(opt){opt=opt||{};var MAXB=opt.max||MAX;   // opt.max nur für Tests
  function pruefen(){if(modus==='warte'&&warteSeit&&Date.now()-warteSeit>WARTE_PORT)kanal(null)}
  function warte(an){if(an){if(!wartAb){wartAb=Date.now();st.warteMal++}}else if(wartAb){st.warteMs+=Date.now()-wartAb;wartAb=0}}
  function stand(){var o={karten:K.size,bytes:bytes,fenster:F.size,offen:bestellt.size,modus:modus,an:!aus};for(var k in st)o[k]=st[k];return o}
- return{bereit:bereit,anhaengen:anhaengen,aufnehmen:aufnehmen,vormerken:vormerken,vorab:vorab,kanal:kanal,pruefen:pruefen,warte:warte,welt:welt,stand:stand,
+ return{bereit:bereit,anhaengen:anhaengen,aufnehmen:aufnehmen,vormerken:vormerken,vorab:vorab,karten:karten,kanal:kanal,pruefen:pruefen,warte:warte,welt:welt,stand:stand,
   get aus(){return aus},braucht:function(a){return !aus&&!!a&&!!ARTEN[a.art]}}}
 var OW={neu:neu,ARTEN:ARTEN,MAX:MAX};
 if(typeof module!=='undefined'&&module.exports)module.exports=OW;else root.AT3ORTSWEG=OW;

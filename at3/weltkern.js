@@ -152,7 +152,13 @@ function bogKauf(nr,w){if(/[?&]sl3=0\b/.test(self.location.search))return 'sl3=0
  try{if(!self.L4BOGNER)importScripts('ludus/bogner-laden.js'+self.location.search)}catch(e){return 'no_shop'}var B=self.L4BOGNER;if(!B||!B.gueltig(w))return 'bad';
  return R.bogKauf(z,a,w,B.preis(w.art,w.q,w.lb),B.wurf(nr,z.tick),nr)}
 function wildLaden(){tieLaden();if(!self.AT3WILD)importScripts('wildsicht.js'+self.location.search);if(!WILD)WILD=self.AT3WILD.neu()}
-function wildSenden(immer){if(!wildAn||!z||!z.wg)return;var a=self.AT3WILD.sammeln(WILD,z,immer);if(!a)return;self.postMessage({art:'wild',tick:z.tick,arten:self.AT3WILD.arten(),ms:WILD.ms,buf:a},[a.buffer])}
+// NK14b1: Wo Wildtiere nicht hindürfen (tiersperre.js: Orte, Posten, Ludus, Gebautes im Fenster der Wildtiere), über den Hauptkern an den Tierkern. Nur bei Änderung, geprüft höchstens 2× je Sekunde. Notausschalter ?nk14b=0
+var TS=null, TS_AUS=WILD_AUS||/[?&]nk14b1?=0/.test(self.location.search), tsZeit=-1e9, tsUhr=null;
+function tsSpaeter(){if(tsUhr==null)tsUhr=setTimeout(function(){tsUhr=null;if(!wildAn||!z||!z.wg)return;if(OW)OW.pruefen();tsSenden()},510)}      // auch bei angehaltener Zeit (dort läuft kein Takt)
+function tsSenden(immer){if(TS_AUS)return;var t=performance.now();if(!immer&&t-tsZeit<500){tsSpaeter();return}tsZeit=t;if(!TS){if(!self.AT3TIERSPERRE)importScripts('tiersperre.js'+self.location.search);TS=self.AT3TIERSPERRE.neu()}if(immer)TS.sig='';
+ var l=z.gla&&z.gla.lud&&self.AT3GLAD&&self.AT3GLAD.ludLage?self.AT3GLAD.ludLage(z):null;if(l&&!self.AT3LUDUSPLATZ)importScripts('ludusplatz.js'+self.location.search);
+ var a=self.AT3TIERSPERRE.sammeln(TS,z,{K:OW_AUS?null:ow(),ludus:l?self.AT3LUDUSPLATZ.karte(l,false):null,tag:Math.floor(z.tick/12000)});if(TS.offen)tsSpaeter();if(a)self.postMessage({art:'tiersperre',gen:a.gen,keys:a.keys,buf:a.buf,ms:a.ms},[a.keys.buffer,a.buf.buffer])}
+function wildSenden(immer){if(!wildAn||!z||!z.wg)return;tsSenden(immer);var a=self.AT3WILD.sammeln(WILD,z,immer);if(!a)return;self.postMessage({art:'wild',tick:z.tick,arten:self.AT3WILD.arten(),ms:WILD.ms,buf:a},[a.buffer])}
 // N15d3: geänderte Straßenränge an die Karte (über den Hauptkern): nach Start und Laden einmal alle Abweichungen, danach nur neue, höchstens alle SR_TAKT Ticks (30 s bei 1×; gesammelt, damit Fernbilder selten neu entstehen)
 var srVon=null,srLetzt=0,SR_TAKT=600;function srSenden(){var s=z&&z.rei&&z.rei.sr,R=self.AT3STRASSENRANG;if(!s||!R||R.AUS||!R.bereit(z))return;s=z.rei.sr;var voll=s!==srVon;if(!voll&&(!s.neu.length||(z.tick-srLetzt<SR_TAKT&&z.tick>=srLetzt)))return;srVon=s;srLetzt=z.tick;var b=R.meld(s,voll);self.postMessage({art:'strassenRang',voll:voll,buf:b},[b.buffer])}
 function reiSenden(){if(!z||!z.rei||(z.tick-reiLetzt<20&&z.tick>=reiLetzt))return;reiLetzt=z.tick;srSenden();self.postMessage({art:'reisen',tick:z.tick,st:self.AT3REISEN.zaehler(z)})
@@ -178,7 +184,7 @@ function owDran(a){if(OW&&OW.braucht(a))OW.anhaengen(a,ludVon(a));return ludDran
 function ludVon(a){var G=self.AT3GLAD,P=a&&(a.art in OW_ARTEN)&&z&&z.gla&&z.gla.lud&&G&&G.ludLage?G.ludLage(z):null;return P&&a.nr>=P.ab?P:null}
 function ludDran(a){var P=ludVon(a);if(!P)return a;if(!self.AT3LUDUSPLATZ)importScripts('ludusplatz.js'+self.location.search);
  var e=self.AT3LUDUSPLATZ.fuerAuftrag(P,a);if(e){if(!self.AT3ORTSSPERRE)importScripts('ortssperre.js'+self.location.search);var o=a.orte||[];a.orte=o.some(function(q){return q.ap})?self.AT3ARENAPLATZ.sortiert(o,e):o.concat([e])}return a}
-function owWach(){verteilen();if(wartet){if(modus==='lauf')laufen();else{if(timer!=null){clearTimeout(timer);timer=null}takt()}}}
+function owWach(){if(wildAn&&!TS_AUS){tsZeit=-1e9;tsSenden()}verteilen();if(wartet){if(modus==='lauf')laufen();else{if(timer!=null){clearTimeout(timer);timer=null}takt()}}}
 function owSenden(){if(!OW||(z.tick-owLetzt<20&&z.tick>=owLetzt))return;owLetzt=z.tick;self.postMessage({art:'ortsweg',st:OW.stand()})}
 var kbLetzt='',kbFort='';function kbSenden(){var k=z.kb;if(!k){if(kbLetzt){kbLetzt='';self.postMessage({art:'komplettbau',meld:null})}return}if(!(z.tick%20))kbFort=self.AT3KOMPLETT.fortKey?self.AT3KOMPLETT.fortKey(z):'';var key=k.zaehler+':'+k.stufe+':'+kbFort;if(key===kbLetzt)return;kbLetzt=key;self.postMessage({art:'komplettbau',meld:self.AT3KOMPLETT.meld(z)})}   // N12e1: nur bei Änderung
 function bauSenden(){kbSenden();if(self.AT3HEBEL)self.AT3HEBEL.weltkern(function(){return z},function(m){self.postMessage(m)});      // N16a: Wirtschaftshebel, Spieltage abrechnen, Meldung nur bei Änderung

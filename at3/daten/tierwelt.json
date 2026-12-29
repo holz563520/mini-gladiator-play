@@ -1,6 +1,7 @@
 {
  "fassung": 1,
  "info": "AT3 T2 Tiere in der Welt: Verhalten im Sichtbereich (tierwelt.js). Alle Zahlen sind Vorschläge (Regel 11). Tempo in Feldern je Sekunde bei Tempo 1×, Weiten in Feldern, Zeiten in Sekunden Spielzeit. flieht: Arten, vor denen das Tier wegläuft ('mensch' = Personen, Spieler in First Person, eigene Hunde). jagt: Beute (Jagd nur als Bild, das Erlegen kommt mit T3/T6). anteil: Gewicht der Ruhebeschäftigungen grasen, wandern, stehen, liegen. bild: Kartei-Objekte (Stand mit Schrittposen, -grasen, -liegen wie ST6); fehlt eins, zeichnet die Karte ein Ersatzbild mit derselben Pose.",
+ "gaeste": {"_info": "NK14b1: streunende Köter und Bullen in Orten. anteil = Anteil der Spieltage je Ort, arten = höchstens so viele Tiere, weite = so viele Kartenstücke entfernt lebt ihr Rudel, versuche = so viele Stücke werden abgesucht. Vorschläge (Regel 11).", "anteil": 0.25, "arten": {"hunderudel": 3, "ungarnrind": 1, "maremmana": 1}, "weite": [5, 16], "versuche": 60},
  "arten": {
   "reh":         {"gehen": 0.8, "rennen": 5.0, "radius": 6,  "flucht": 6,   "flieht": ["mensch","wolf","hund","baer","loewe","hunderudel","schneehunde","wilddoggen"], "jagt": [], "anteil": [5,3,2,1], "bild": {"stand": "tier-reh"}},
   "wildschwein": {"gehen": 0.6, "rennen": 3.5, "radius": 6,  "flucht": 4,   "flieht": ["mensch","baer","loewe","wilddoggen"], "jagt": [], "anteil": [6,3,1,2], "bild": {}},
