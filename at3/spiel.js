@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='cc4566dc', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='dd67d9dd', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -267,7 +267,9 @@ function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // 
   else if(a.probe){L.push('<b>'+esc(t('verkehr.p.'+a.p))+'</b>');L.push(esc(t('verkehr.hin2',{nach:a.nachName,von:a.vonName}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('verkehr.probe'))+'</span>')}
   else{L.push('<b>'+esc(t('verkehr.titel',{wer:a.schiff&&!/[?&]b12=0/.test(location.search)?t('schiff.wer.'+(a.p===3?'h':'p')):t('verkehr.p.'+a.p),heim:a.heimName}))+'</b>');   // B12: auf See Händler bzw. Fahrgast
    L.push(esc(t(a.rueck?'verkehr.heim':'verkehr.hin',{nach:a.nachName,von:a.vonName,grund:t('reise.grund.'+a.grund)}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('reise.witz.'+a.grund))+'</span>')}
-  if(a.schiff&&!/[?&]b12=0/.test(location.search))L.splice(2,0,esc(t(a.soldaten?'schiff.truppe':'schiff.an'))+' <span class="leise">'+esc(t('schiff.witz.'+(a.kenn&3)))+'</span>');   // B12: an Bord eines Schiffs
+  var sNeu=a.schiff&&/[?&]nk13b=1(?!\d)/.test(location.search)&&!/[?&]b12=0/.test(location.search)&&window.AT3SCHIFF&&AT3SCHIFF.hol?AT3SCHIFF.ARTEN[AT3SCHIFF.art(a.kenn,v.m)]:null;   // NK13b: Name und Spruch zur Schiffsart
+  if(sNeu){var sW=(a.kenn>>>5)%8;L.splice(2,0,esc(t('schiff.bord.'+sNeu,{name:t('schiff.name.'+sNeu+'.'+((a.kenn>>>2)%6))}))+' <span class="leise">'+esc(t(sW<4?'schiff.witz.'+sNeu+'.'+sW:'schiff.witz.'+(sW&3)))+'</span>')}
+  else if(a.schiff&&!/[?&]b12=0/.test(location.search))L.splice(2,0,esc(t(a.soldaten?'schiff.truppe':'schiff.an'))+' <span class="leise">'+esc(t('schiff.witz.'+(a.kenn&3)))+'</span>');   // B12: an Bord eines Schiffs
   var R=redeReise(v,a),rs=redeHtml(R),nk=nahReise(v,a,R);if(rs){L.push(rs);R.L=L;window.AT3SPIEL.rede=R.s;if(!nk)sprich(R.s)}      // GS3b: Nahaufnahme spricht      // N14a: Reisende reden
   var fk=folgeKnopf(a,L[0].replace(/<[^>]+>/g,''));if(fk)L.push(fk);   // N13d2a: „Follow“
   if(!ZIEL_AUS&&a.p===3&&!a.soldaten&&!a.probe&&a.heim!=null){ZIEL_TIP={art:'karawane',x:a};L.push('<button type="button" class="knopf klein" id="zielKnopf">Deal with it</button>')}   // N10b2b1: Karawane als Ziel

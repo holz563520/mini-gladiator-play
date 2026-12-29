@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='cc4566dc', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='dd67d9dd', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=(/[?&]gk=1(?![0-9])/.test(location.search)||!(/[?&]gk=0(?![0-9])/.test(location.search)||navigator.webdriver));   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16. Seit GK53b Standard (Ja von Thomas, 25.12.2026), ?gk=0 holt die alte zurück, Testbrowser (navigator.webdriver) bekommen die alte, außer mit ?gk=1. Dieselbe Regel in startwahl.js, spiel.js, gk/gk.js; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 var NKW=GKW&&/[?&]nk=1(?![0-9])/.test(location.search);   // NK2b: eine Kamera bis 4× (NAHANSICHT_FAHRPLAN.md), nur mit ?nk=1. GK zeigt dann auch ⅛ bis 4×, zeichnen() malt nur noch das Bewegliche und noch nicht Übertragene darüber (nkFlach: Höhe 0). Ohne Schalter läuft kein Zeichen davon
@@ -126,7 +126,7 @@ function starten(o){
   vkTimer=setTimeout(function(){vkTimer=0;plan()},ms||VK_NEU)}
  // NK13: dieselben Angaben für gk/reisende.js (bis 1/16) und gk/nah/reise.js (1/8 bis 4×)
  function vkH(){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}return{liste:VKL,zeit:vkT,tempo:vkTempo,frage:o.verkehrFrage,daten:vkDaten,blatt:vkBlatt,banner:function(m,e){return N13D2?gkBanner(m,e)||vkBanner(m,true):null},fahne:function(m,e){return N13D2?gkBanner(m,e)||vkZugFahne(m,true):null},bannerNr:function(m,e){return N13D2?gkFarbe(e)||(m>>16)&255:0},
-   karren:function(d){return KBILD&&KBILD[d]},schiff:function(d){var s=schiff();return s&&s.bild(d,schiffFarbe)},folge:FOLGE,ring:vkRing,plan:plan,ruht:performance.now()-zoomZeit>RUHE_MS}}
+   karren:function(d){return KBILD&&KBILD[d]},schiff:function(d){var s=schiff();return s&&s.bild(d,schiffFarbe)},schiffe:NK13B?schiffNeu:null,schiffsLicht:function(r){return window.AT3SCHIFF.schein(r)},folge:FOLGE,ring:vkRing,plan:plan,ruht:performance.now()-zoomZeit>RUHE_MS}}
  // NK13: In der neuen Nahansicht zeichnet und folgt gk/nah/reise.js (Läufe aus gk/reisende.js); verkehrMalen, verkehrFrage und folgeKamera ruhen dann. Notausschalter ?nk13=0
  function nkReise(){var r=NKW&&GA&&GA.k&&GA.k.nahReise;return r&&r.an&&r.an()?r:null}
  function nkReiseStart(){var r=NKW&&GA.k.nahReise;if(r&&r.start&&gkReis())r.start({an:function(){return!tot&&!cv.hidden&&VERKEHR&&!glob&&cam.lod<=VK_BIS},nah:nkFlach,h:vkH,folge:function(){return FOLGE},
@@ -615,7 +615,7 @@ var t0=performance.now(),WG=0;
    var sx0=sx,sy0=sy;if(GA&&!SCH){e.ga=((e.m>>>27)&15)-1;if(e.ga<0&&e.m&4)e.ga=9;var gl=GA.lage(e,0x60000000+e.platz,t,vkTempo>0&&d<e.rest&&!!(e.vx||e.vy));sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}      // BW0
    e.sx=sx;e.sy=sy;n++;var p=e.m&3,sold=e.m&4;
    if(FOLGE&&e.platz===FOLGE.platz&&e.kenn===FOLGE.kenn){var rk=vkRing();g.drawImage(rk,Math.round(sx-rk.width/2),Math.round(sy-rk.height/2))}   // N13d2a: Rahmen unter der verfolgten Reise
-   if(SCH){var sd=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,SB=SCH.bild(sd,schiffFarbe);M.verkehrSchiffe=(M.verkehrSchiffe|0)+1;if(SB)vkFigur(SB,sx,sy,Z);var bs=N13D2?vkBanner(e.m,false):null;if(bs&&SB)g.drawImage(bs,Math.round(sx),Math.round(sy-(SB.ay-2)/Z-bs.height))}   // B12: Schiff mit Banner am Mast
+   if(SCH){var sd=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,SB=NK13B?null:SCH.bild(sd,schiffFarbe);M.verkehrSchiffe=(M.verkehrSchiffe|0)+1;if(NK13B)schiffAlt(e,sd,sx,sy,Z,t,vkTempo>0&&d<e.rest&&!!(e.vx||e.vy));if(SB)vkFigur(SB,sx,sy,Z);var bs=N13D2?vkBanner(e.m,false):null;if(bs&&SB)g.drawImage(bs,Math.round(sx),Math.round(sy-(SB.ay-2)/Z-bs.height))}   // B12: Schiff mit Banner am Mast
    else if(nah){var dir=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,B=(p===1||p===3)&&!sold?(KBILD&&KBILD[dir]):(PBILD&&PBILD[dir]),FB=N13D2B?vkBlatt(e.m):null;
     if(FB&&vkIstZug(e.m)&&KBILD&&nG<VK_GR_BILD){B=vkZug(e,sx,sy,sx0,sy0,x,y,h,Z,FB);nG+=2*vkZugN(e.m)}   // LW3b
     else if(FB){var art=sold?0:p===3?2:p===1?1:0,nn=sold?Math.max(1,Math.min(VK_GR_MAX,(e.m>>8)&127)):1;if(nG>=VK_GR_BILD)nn=1;var GL=vkGruppe(dir,art,art?3:nn),KB=KBILD&&KBILD[dir];
@@ -706,7 +706,11 @@ var t0=performance.now(),WG=0;
    geh:function(x,y,l){folgen(null);if(SUK)SUK.folgen(false);if(NWEG)NWEG.folgen(false);glob=null;cam.nah=false;cam.x=umX(x);cam.y=halteY(y);cam.lod=l;hatKam=true;zFest=false;blickK=-1;blick();zoomZeit=performance.now();plan();setTimeout(plan,RUHE_MS+20);melden()},
    figur:function(id,dir,i){var F=FIGB&&FIGB[id];return F?F[i%F.length][dir]:null},karre:function(dir){return KBILD&&KBILD[dir]||null},objekt:function(id){return festBild(id,0)},FK:FK,mann:function(id){return FIG.get(id)||null},      // NK15
    lage:gkLage,folgeAus:function(){if(SUK)SUK.folgen(false);if(NWEG)NWEG.folgen(false);if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},blick:function(x,y){if(glob||wahl)return;cam.x=umX(x);cam.y=halteY(y);blick()}})};document.head.appendChild(s)},0);
- function schiffFarbe(r,gg,b){var P=S.PALETTEN[S.PALETTE].farben;return P[S.naechste(r,gg,b,S.PALETTE)]}
+ // NK13b: sechs Schiffsarten (schiff.js hol), eingeschaltet mit ?nk13b=1 (danach Standard, dann ist ?nk13b=0 der Notausschalter). schiffAlt: dieselben Schiffe in der alten Nahansicht ohne ?nk=1, dort ohne Banner
+var NK13B=B12&&/[?&]nk13b=1(?!\d)/.test(location.search);
+function schiffNeu(e,d,q){var s=schiff();if(!s||!s.hol)return null;s.beiFertig(function(){var k=GA&&GA.k;if(k)k.neu=true;plan()});return s.hol(e.kenn,e.m,d,q,schiffFarbe)}
+function schiffAlt(e,d,sx,sy,Z,t,geht){var still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),B=schiffNeu(e,d,{lz:-Math.log2(Z),x:(e.x-e.y)*32%65536,y:(e.x+e.y)*16%65536,T:t/1000,t:t,id:e.platz+':'+e.kenn,los:e.kenn,still:still,faehrt:geht});if(!B)return;var k=B.g===3?.5/Z:Math.max(1,1/Z);[B.wasser,B.schiff,B.riemen].forEach(function(b){if(b)g.drawImage(b.c,Math.round(sx-b.ax*k),Math.round(sy-b.ay*k),Math.round(b.w*k),Math.round(b.h*k))})}
+function schiffFarbe(r,gg,b){var P=S.PALETTEN[S.PALETTE].farben;return P[S.naechste(r,gg,b,S.PALETTE)]}
  var BW0=!/[?&]bw0=0/.test(location.search), gangL=false;
  function gang(){if(!BW0||window.AT3_BW0_AUS)return null;if(window.AT3GANG)return window.AT3GANG;if(!gangL){gangL=true;setTimeout(function(){var s=document.createElement('script'),q=document.querySelector('script[src*="weltkarte.js"]'),v=q&&q.src.indexOf('?')>=0?q.src.slice(q.src.indexOf('?')):'';s.src='gang.js'+v;s.onload=function(){plan()};document.head.appendChild(s)},0)}return null}
  function gangWort(e,w){if(e.gw===w)return false;e.gw=w;e.gm=w&7;e.pz=(w>>3)&7;e.ga=((w>>6)&15)-1;e.tat=(w>>10)&15;return true}
