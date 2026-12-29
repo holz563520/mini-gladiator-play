@@ -21,14 +21,19 @@ const A={
   breit: {name:['breit','broad'],bow:['pfeil-breit',.16,4],crossbow:['bolzen-breit',.227,3.4]}},
  // Stufe 1 und 10: so viele Meter daneben auf einen Meter Entfernung (kampf-werte.js, zielt.daneben auf 120 Punkte)
  daneben:[8/120,1.4/120],
- // ══════ Nur für den Rat ══════ Wie gut ist ein Schuss gegen diese Rüstung? Angepasst an schaden.js (Mittel über 24 Orte und drei Winkel)
+ // ══════ Nur für den Rat ══════ Wie gut ist ein Schuss gegen diese Rüstung? Angepasst an echte Läufe mit schaden.js und innen.js (schaden-pruef.js: 24 Orte, drei Winkel, zwei Minuten)
  rat:{
   weite:10/* Meter */,mann:.22/* halbe Breite, m */,streut:.5/* mittlere Abweichung als Anteil von daneben */,laeuft:.35/* m je s Flugzeit, die er sich bewegt */,
   zyklus:{bow:[500,1600],crossbow:[1250,0]}/* ms: fest, mal Zugzeit; Armbrust dazu das Spannen */,
-  winkel:[.1,.3,.5,.7,.9],rund:.8/* Orte und Winkel im Mittel */,
+  // Die 24 Orte aus schaden-pruef.js: [Gewicht, Dicke der Rüstung dort, 1 = Lücke, Auftreffwinkel bei Schlag gerade, 28 und 48 Grad schräg]
+  orte:[[1.2,1.15,1,.8,27.5,47.2],[1.2,1.15,0,3.9,27.7,47.3],[1.2,1.15,0,3.7,27.7,47.7],[.5,1.15,0,0,26.9,46.2],[1.4,1,0,20.5,48.4,68.4],[1.4,1,0,17.1,11.1,31.2],[1,1,0,0,27.7,47.6],[1,1,0,8.4,80.1,72.7],[1,1,0,9.8,17.9,37.7],[1.3,1,0,11.3,39.5,58.4],[1.1,1,0,11.3,16.9,37],[.9,1.05,0,2.8,24.4,43.9],
+   [1,.8,0,2.8,26.8,46.2],[1,.8,0,2.8,26.8,46.2],[1,.8,0,16.8,24.8,42.7],[1,.8,0,16.8,24.8,42.7],[.6,.8,0,22.3,28.3,44.4],[1,.88,0,25.2,32.4,46.8],[1,.88,0,12.5,30.6,74.1],[.8,.88,0,22.3,27.5,42.6],[.7,.88,0,8.3,28.9,46.5],[.8,.88,0,24.2,31,45.4],[.6,.88,0,5.8,24.2,43.4],[.3,.88,0,26.3,53,67.3]],
   ruestung:{nackt:null,leather:[18,62],medium:[36,50],metal:[92,38]}/* Joule gegen die Normspitze (0,1 cm²), ab diesem Winkel gleitet er ab */,
-  guete:[.66,.8,.9,1,1.12,1.25,1.4],dick:.95,norm:[.1,.6],dreh:.85,doppelt:2.2/* so viel mehr Energie, dann gleitet er nicht ab */,haut:2.2,
-  wirkung:{hoechst:42.5,breite:.345,joule:41.4/* was hinter Rüstung und Haut noch übrig ist */,hoch:1.155,prall:.03/* je Joule, wenn er nicht durchkommt */},
+  guete:[.66,.8,.9,1,1.12,1.25,1.4],norm:[.1,.6],dreh:.85,doppelt:2.2/* so viel mehr Energie, dann gleitet er nicht ab */,haut:2.2,hautWinkel:78,
+  // Was er im Körper anrichtet: [höchstens bei 2 cm Breite, wächst mit Breite hoch, Joule hinter Rüstung und Haut, Form]. tot10, tot2, aus = Anteil der Treffer, blut = Prozent Blut je Sekunde
+  folgen:{tot10:[.171,.453,82.9,1.846],tot2:[.343,.632,45.7,2.286],aus:[.475,.306,96.7,1.545],blut:[1.522,.831,37.3,1.676]},
+  gesicht:{gerade:41.3,schraeg:61.9/* Joule durch den Schädel */,sofort:1.3/* ab dieser Breite gleich tot */,blut:[.1,.75]}/* Lücke im Helm */,nie:{metal:'breit'}/* feste Regel von Thomas */,
+  gewicht:{tot10:30,tot2:40,aus:30,blut:4},prall:.002/* je Joule, wenn er nicht durchkommt: nur damit mehr Wucht dann noch vorgeht */,
   knapp:{fehl:.06,pfund:2}/* so knapp daneben gilt noch als passend */,
   gruen:.85,gelb:.6}/* Ampel: Anteil am besten Nutzen */};
 W.KDPFEILWERTE=A;if(typeof module==='object'&&module.exports)module.exports=A;
