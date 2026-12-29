@@ -3,7 +3,7 @@
 <!-- WAS DIE DATEI TUT: Prüfseite für Thomas: alles, was in den Fahrplänen auf Freigabe, Abnahme oder Handytest wartet. Je Punkt ein Satz, ein Knopf direkt an die Stelle (pruefen/los.html, eigener Probespielstand hinter pruefen/schutz.js) und „Passt“ oder „Passt nicht“ mit Textfeld.
      Unten kopiert ein Knopf alle Antworten für den Chat. Punkte: pruefen/punkte.js. Die Antworten merkt sich nur dieser Browser unter „at3-pruefen-antworten“; Spielstände werden hier weder gelesen noch beschrieben. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#f3f1ea"><title>Prüfseite für Thomas</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="schrift.css?v=7b995ac3"><style>
+<link rel="stylesheet" href="schrift.css?v=2243f73f"><style>
 :root{--grund:#f3f1ea;--blatt:#fff;--text:#1f1c17;--leise:#5f584c;--rand:#c9c2b2;--rot:#8b1a10;--gut:#1d5c34;--gutHell:#e2efe4;--rotHell:#f8e4e0;--knopf:#1f1c17;--knopfText:#fff}
 @media(prefers-color-scheme:dark){:root{--grund:#191613;--blatt:#24201b;--text:#f0ebe0;--leise:#b5ac9b;--rand:#4a4338;--rot:#f09a8d;--gut:#93d3a6;--gutHell:#1e3526;--rotHell:#43231f;--knopf:#f0ebe0;--knopfText:#191613}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:12px;scroll-padding-bottom:110px}
@@ -31,7 +31,7 @@ label{display:block;margin-top:12px;font-weight:600}[hidden]{display:none!import
 <section id="ende"><h2>Fertig?</h2><p>Kopiere alle Antworten und füge sie im Chat ein. Du musst nicht alles auf einmal prüfen, die Antworten bleiben hier gespeichert.</p><button id="kopf2" type="button">Alle Antworten kopieren</button><div id="zumKopieren" hidden><label>Bitte von Hand kopieren<textarea id="kopie" readonly rows="8"></textarea></label></div><button id="leer" type="button">Antworten löschen</button></section>
 </main>
 <div class="leiste"><div><span id="stand" role="status"></span><button id="kopf1" type="button">Kopieren</button></div></div>
-<script src="pruefen/punkte.js?v=7b995ac3"></script>
+<script src="pruefen/punkte.js?v=2243f73f"></script>
 <script>
 (function(){'use strict';
 var P=window.AT3PRUEFPUNKTE,K='at3-pruefen-antworten',D=document,$=function(i){return D.getElementById(i)},A={};
@@ -53,7 +53,7 @@ P.GRUPPEN.forEach(function(g){var s=mach('section');s.appendChild(mach('h2','',g
 P.PAPIER.forEach(function(e){D.querySelector('#papier ul').appendChild(mach('li','',e.text))});
 var pt=$('papierText');pt.value=A.papier&&A.papier.t||'';pt.oninput=function(){if(pt.value.trim())A.papier={t:pt.value};else delete A.papier;merk();stand()};
 function stand(){var n=P.L.filter(function(e){return A[e.id]&&A[e.id].w}).length;$('stand').textContent=n+' von '+P.L.length+' beantwortet'}
-function text(){var ja=[],nein=[],Z=['Antworten von der Prüfseite ('+new Date().toLocaleDateString('de-DE')+', Fassung 7b995ac3)'];P.L.forEach(function(e){var r=A[e.id];if(!r||!r.w)return;var n=e.titel+(e.schritte.length?' ('+e.schritte.join(', ')+')':'');if(r.w==='ja')ja.push('- '+n);else nein.push('- '+n+': '+(String(r.t||'').trim()||'ohne Begründung'))});
+function text(){var ja=[],nein=[],Z=['Antworten von der Prüfseite ('+new Date().toLocaleDateString('de-DE')+', Fassung 2243f73f)'];P.L.forEach(function(e){var r=A[e.id];if(!r||!r.w)return;var n=e.titel+(e.schritte.length?' ('+e.schritte.join(', ')+')':'');if(r.w==='ja')ja.push('- '+n);else nein.push('- '+n+': '+(String(r.t||'').trim()||'ohne Begründung'))});
  if(nein.length)Z.push('','Passt nicht:',nein.join('\n'));if(ja.length)Z.push('','Passt, freigegeben:',ja.join('\n'));if(A.papier&&A.papier.t.trim())Z.push('','Zu den Entscheidungen:',A.papier.t.trim());
  var o=P.L.filter(function(e){return!(A[e.id]&&A[e.id].w)&&!e.frei}).map(function(e){return e.titel});if(o.length)Z.push('','Noch nicht geprüft: '+o.join(', '));return Z.join('\n')}
 function kopieren(q){var b=q.currentTarget,s=b.textContent,t=text(),gut=function(){$('zumKopieren').hidden=true;b.textContent='Kopiert';setTimeout(function(){b.textContent=s},2000)},hand=function(){$('zumKopieren').hidden=false;var k=$('kopie');k.value=t;k.focus();k.select();try{if(D.execCommand('copy'))gut()}catch(e){}};

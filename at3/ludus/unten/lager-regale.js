@@ -4,6 +4,7 @@
 // · LH4: Fremde Waren werden einmal ausgemessen (Umriss von wareMalen mit 1 und mit 7 Stück): daraus folgen Breite, Höhe, Versatz, ob man sie stapeln kann (flach) und ob sie ein Behälter sind (Korb, Kiste: gleicher Umriss bei mehr Inhalt). Mit LH3 (warenbild.js) kommen Maße und Stücke fertig von dort, ausgemessen wird nur noch mit ?lh3=0.
 // · Füllstufen 0 bis 5 genau aus uebersicht().gew.<id>.plaetze [[id, Menge, Stufe]]: 1 = so viele Stücke, wie da sind (höchstens drei), 2 = Grüppchen, 3 = voller Platz, 4 und 5 = zweite Reihe dahinter; was davor steht, malt lager-haufen.js.
 // · baue(K, {id, x0, fy, n, schild}) legt die Bilder an, daten(id, G) malt nur geänderte Bretter neu: in Häppchen von höchstens 4 ms auf eine neue Leinwand, die am Ende getauscht wird (kein Flackern).
+// · LH11: Was Aurelia im Komitee sperrt (z.lh.s), steht auf einem Samtpodest hinter rotem Seil mit Schild HIS LORDSHIP IS WAITING. Fragt beim Aufbau und nach at3:komitee, at3:lager: laufende Ziele der Phase LH, dann die Ware (m und frei). Malt nur das betroffene Brett neu. Notausschalter ?lh11=0.
 // · Leistung: je Bild nur drawImage; Stücke liegen beim Malen als kleine Vorlagen bereit und werden danach freigegeben. Texte auf der Karte englisch, Kleinschrift aus markt.js.
 (function(root){
 'use strict';
@@ -110,6 +111,15 @@ function zahl(n){return n<10000?String(n).replace(/\B(?=(\d{3})+$)/g,','):Math.f
 function zettel(G,x,y,w,name,m,s,leer){leer=leer||LEER;var c=m?'#eedfb6':'#94896c',j=(s*7)%3-1;x=Math.round(x-w/2);y+=j===1?1:0;R(G,x+1,y+1,w+1,15,'rgba(8,5,3,.55)');R(G,x-1,y-1,w+2,15,'#2a1b10');R(G,x,y,w,13,c);R(G,x,y,w,1,shade(c,1.1));R(G,x,y+12,w,1,shade(c,.84));
  if(s%3===0){R(G,x+w-3,y+10,3,3,shade(c,.7));R(G,x+w-1,y+12,1,1,'#2a1b10')}if(s%4===1&&m){R(G,x+2,y+8,3,2,'#c98a7a');R(G,x+3,y+9,3,2,'#c98a7a')}      // Eselsohr, Weinfleck
  R(G,x+w/2-1,y-2,2,2,'#8d8a80');R(G,x+w/2-1,y-2,1,1,'#d8d4c6');kl(G,name,x+w/2,y+1,m?'#2a1a10':'#4c402e');kl(G,m?zahl(m):leer[s%leer.length],x+w/2,y+7,m?'#a02418':'#665942')}
+// LH11: Gesperrtes steht auf einem Samtpodest (PODEST Punkte hoch) hinter rotem Seil. x = Mitte, b = Standlinie des Bretts, w = Breite, h = Höhe der Pfosten. Das Schild steht flach davor, damit man die Ware sieht
+var PODEST=9;
+function podest(G,x,b,w){var l=Math.round(x-w/2)+2,k=w-4,i;R(G,l-1,b-PODEST-1,k+2,PODEST+1,O);R(G,l,b-PODEST,k,3,'#b82a36');R(G,l,b-PODEST,k,1,'#e8505a');for(i=0;i<k;i++)R(G,l+i,b-PODEST+3,1,PODEST-3,i%5===0?'#5c0c18':i%5===2?'#a81e2c':'#7c1420');for(i=1;i<k;i+=4){R(G,l+i,b-PODEST+3,2,1,'#e8bc4a');R(G,l+i,b-PODEST+4,1,1,'#a87a24')}}
+function pfosten(G,x,b,h){oval(G,x,b-1,3,1.2,O);R(G,x-1,b-h,3,h,O);R(G,x,b-h+1,1,h-2,'#d8a83a');R(G,x-1,b-Math.round(h/2),1,3,'#fff0a8');oval(G,x,b-h-1,3,3,O);oval(G,x,b-h-1,2,2,'#e8bc4a');R(G,x-1,b-h-3,2,1,'#fff6c4')}
+function samt(G,x0,y0,x1,y1,hang){var n=Math.max(8,Math.round(x1-x0)),i;function y(i){return Math.round(y0+(y1-y0)*i/n+hang*4*(i/n)*(1-i/n))}for(i=0;i<=n;i++)R(G,x0+(x1-x0)*i/n-1,y(i)-1,3,5,O);for(i=0;i<=n;i++){var x=x0+(x1-x0)*i/n,q=y(i);R(G,x,q,1,3,'#a81e2c');R(G,x,q,1,1,i%4<2?'#e8505a':'#cc3442');R(G,x,q+2,1,1,i%4===3?'#5c0c18':'#7c1420')}}
+function seil(G,x,b,w,h,schild){var l=Math.round(x-w/2),r=Math.round(x+w/2),y=b-h+2,i;samt(G,l,y,r,y,3);pfosten(G,l,b,h);pfosten(G,r,b,h);R(G,r-1,y+3,4,8,O);R(G,r,y+4,2,2,'#e8bc4a');for(i=0;i<2;i++)R(G,r+i,y+6,1,4+i%2,i?'#a81e2c':'#e8505a');      // Quaste
+ if(schild)tafelchen(G,x,b-14,schild)}
+function tafelchen(G,x,y,L){var w=0,i,h=L.length*6+2,l;L.forEach(function(s){w=Math.max(w,kb(s))});w+=3;l=Math.round(x-w/2);R(G,l-1,y-1,w+2,h+2,O);R(G,l,y,w,h,'#eedfb6');for(i=0;i<w/6;i++)R(G,l+1+hs(i+x)*(w-4),y+1+hs(i*3+x)*(h-3),2,1,'#dccb9c');R(G,l,y,w,1,'#cc3442');R(G,l,y+h-1,w,1,'#7c1420');L.forEach(function(s,i){kl(G,s,l+w/2,y+1+i*6,'#7c1420')})}
+var SCHILD=['HIS LORDSHIP','IS WAITING'],SPERR={};
 function web(G,x,y,sx,gr){var i,r,n=gr||24;al(G,.55,function(){for(i=0;i<5;i++)linie(G,x,y,x+sx*n*(.25+i*.19),y+n*(1-i*.2),'#cfcac0',1);for(r=5;r<n;r+=5)for(i=0;i<=8;i++){var u=i/8,q=r*(1-.16*Math.sin(u*Math.PI*4)*Math.sin(u*Math.PI*4));R(G,x+sx*q*(.25+u*.76),y+q*(1-u*.8),1,1,'#dcd8ce')}})}
 function staub(G,x,b,w,s){al(G,.5,function(){oval(G,x,b-1,w,1.8,'#a4957a');oval(G,x,b-1,w-3,1,'#3a281a');for(var i=0;i<5;i++)R(G,x-w-3+hs(i+s)*(2*w+6),b-1-hs(i*3+s)*2,1,1,'#b8aa8c')})}
 
@@ -122,17 +132,19 @@ function brettMaler(B,z){return function*(G){var q,y,i,x0=B.xs,bw=B.bw,b=B.b[z],
  R(G,x0-6,oben-2,bw+12,b-oben+8,O);for(y=oben;y<b;y+=9){for(q=-5;q<bw+5;q+=46){if(q>150&&q<197)yield;planke(G,x0+q,y,Math.min(45,bw+5-q),Math.min(8,b-y),shade('#573a24',.62+.26*hs(y+q*3)+.16*Math.abs(q/bw-.5)),y+q+B.x0)}yield}
  al(G,.5,function(){R(G,x0-5,oben,bw+10,5,'#0c0705')});al(G,.28,function(){R(G,x0-5,oben+5,bw+10,4,'#0c0705')});
  for(i=0;i<B.n;i++){var P=B.G.plaetze[z*B.n+i];if(!P)continue;var X=Math.round(x0+B.dx*(i+.5)),s=z*B.n+i;if(!P[1]){if(hs(s*3+B.x0)>.5)web(G,X-B.dx/2+3,oben+1,1,20+hs(s)*8);else if(hs(s*5)>.7)web(G,X+B.dx/2-4,oben+1,-1,16);if(s%6===2){R(G,X-6,b-3,3,2,'#c9b690');R(G,X+5,b-2,2,1,'#c9b690')}staub(G,X,b,11,s)}
-  else{al(G,.5,function(){R(G,X-19,b-3,39,3,'#0c0705')});for(var A=anordnung(P[0],P[1],P[2],b-oben-2,B.dx-1),j=0;j<A.length;j++){setze(G,P[0],X+A[j][0],b+A[j][1],A[j][2],s+j,A[j][3]);yield}}yield}
+  else{var ho=SPERR[P[0]]?PODEST:0;al(G,.5,function(){R(G,X-19,b-3,39,3,'#0c0705')});if(ho)podest(G,X,b,Math.round(B.dx)-7);for(var A=anordnung(P[0],P[1],P[2],b-oben-2-ho,B.dx-1),j=0;j<A.length;j++){setze(G,P[0],X+A[j][0],b-ho+A[j][1],A[j][2],s+j,A[j][3]);yield}}yield}
  // Pfosten vor der Ware, dann das Brett mit Zetteln
  B.pf.forEach(function(q){R(G,x0+q,oben-2,6,b-oben+9,O);for(var y=oben-2;y<b+7;y++)R(G,x0+q+1,y,4,1,shade('#82592f',.94+hs(y*1.3+q)*.2));R(G,x0+q+1,oben-2,1,b-oben+9,'#b98a52');R(G,x0+q+4,oben-2,1,b-oben+9,'#533618');R(G,x0+q+2,b+2,1,1,'#1d1a17')});
+ for(i=0;i<B.n;i++){P=B.G.plaetze[z*B.n+i];if(P&&P[1]&&SPERR[P[0]])seil(G,Math.round(x0+B.dx*(i+.5)),b-1,Math.round(B.dx)-7,26,SCHILD)}
  yield;R(G,x0-6,b,bw+12,7,O);planke(G,x0-5,b,bw+10,5,'#9c6d3e',b+7);R(G,x0-5,b,bw+10,1,'#d6a664');for(i=0;i<14;i++){R(G,x0+hs(i+z*9)*bw,b,2+hs(i)*4,1,'#7a5230')}
  for(i=0;i<B.n;i++){P=B.G.plaetze[z*B.n+i];if(P){zettel(G,Math.round(x0+B.dx*(i+.5)),b+2,2*Math.floor((B.dx-4)/2),kurz(B.name(P[0]),P[0],B.dx-6),P[1],z*B.n+i,B.leer);if(i%3===2)yield}}genug()}}
 function pritscheMaler(B){return function*(G){var V=B.G.plaetze.slice(2*B.n),b=B.bild[2],dx=B.vdx,vx=b.x+8,vb=V.length*dx+6,vy=B.fy+66,i;G.translate(-b.x,-b.y);al(G,.42,function(){R(G,vx-5,vy+4,vb+10,6,'#0c0705')});
  for(i=0;i<=V.length;i+=2){var fx=vx+Math.min(i*dx,vb-7);R(G,fx-1,vy-3,7,10,O);R(G,fx,vy-3,5,9,'#6a4628');R(G,fx,vy-3,1,9,'#96683c')}
  R(G,vx-4,vy-9,vb+8,8,O);planke(G,vx-3,vy-8,vb+6,6,'#96683c',B.x0+3);R(G,vx-3,vy-8,vb+6,1,'#d6a664');yield;
- for(i=0;i<V.length;i++){var P=V[i],X=Math.round(vx+3+dx*(i+.5));if(!P[1])staub(G,X,vy-7,11,i+40);else{al(G,.4,function(){R(G,X-dx/2+3,vy-8,dx-5,2,'#0c0705')});for(var A=anordnung(P[0],P[1],P[2],38,dx+1),j=0;j<A.length;j++){setze(G,P[0],X+A[j][0],vy-7+A[j][1],A[j][2],i+j,A[j][3]);yield}}yield}
+ for(i=0;i<V.length;i++){var P=V[i],X=Math.round(vx+3+dx*(i+.5));if(!P[1])staub(G,X,vy-7,11,i+40);else{var ho=SPERR[P[0]]?PODEST:0;al(G,.4,function(){R(G,X-dx/2+3,vy-8,dx-5,2,'#0c0705')});if(ho)podest(G,X,vy-7,dx-5);for(var A=anordnung(P[0],P[1],P[2],38-ho,dx+1),j=0;j<A.length;j++){setze(G,P[0],X+A[j][0],vy-7-ho+A[j][1],A[j][2],i+j,A[j][3]);yield}}yield}
+ for(i=0;i<V.length;i++)if(V[i][1]&&SPERR[V[i][0]])seil(G,Math.round(vx+3+dx*(i+.5)),vy-7,dx-5,26,SCHILD);
  for(i=0;i<V.length;i++){zettel(G,vx+3+dx*(i+.5),vy-5,dx-4,kurz(B.name(V[i][0]),V[i][0],dx-6),V[i][1],i+30,B.leer);if(i%3===2)yield}genug()}}
-function kennung(P){return P.map(function(e){return e[1]}).join(',')}
+function kennung(P){return P.map(function(e){return e[1]+(SPERR[e[0]]?'!'+SPERR[e[0]]:'')}).join(',')}
 
 // o: {id, x0 (linke Raumkante), fy (Wandfuß), xs (Beginn des Regals), bw (Breite), n (Plätze je Brett), name(id), G (Eintrag aus uebersicht().gew)}
 function baue(K,o){var B=BAU[o.id]={K:K,id:o.id,x0:o.x0,fy:o.fy,xs:o.xs,bw:o.bw,n:o.n,dx:o.bw/o.n,name:o.name||function(i){return i},G:o.G,b:[o.fy-58,o.fy-10],leer:o.leer,vx:o.vx==null?o.x0+22:o.vx,vdx:o.vdx||42,pf:[-6,Math.round(o.bw/o.n*(o.n===8?3:o.n/3))-2,Math.round(o.bw/o.n*(o.n===8?6:o.n*2/3))-2,o.bw+1]};
@@ -140,7 +152,7 @@ function baue(K,o){var B=BAU[o.id]={K:K,id:o.id,x0:o.x0,fy:o.fy,xs:o.xs,bw:o.bw,
  B.bild=[{x:o.xs-8,y:o.fy-96,w:o.bw+18,h:55,fy:o.fy},{x:o.xs-8,y:o.fy-56,w:o.bw+18,h:64,fy:o.fy}];if(nv)B.bild.push({x:B.vx-8,y:o.fy+18,w:nv*B.vdx+24,h:62,fy:o.fy+66});
  B.k=B.bild.map(function(b,z){return kennung(teil(B,z))});
  // das untere Brett zuerst: die Zettel des oberen hängen darüber
- [1,0,2].forEach(function(z){var b=B.bild[z];if(!b)return;b.id='lh-'+o.id+'-'+z;b.ebene=z<2?'hinten':'sortiert';if(z===2)b.fuss={x:b.x+8,y:b.fy-6,w:b.w-16,h:8};b.male=z<2?brettMaler(B,z):pritscheMaler(B);K.bild(b)});return B}
+ [1,0,2].forEach(function(z){var b=B.bild[z];if(!b)return;b.id='lh-'+o.id+'-'+z;b.ebene=z<2?'hinten':'sortiert';if(z===2)b.fuss={x:b.x+8,y:b.fy-6,w:b.w-16,h:8};b.male=z<2?brettMaler(B,z):pritscheMaler(B);K.bild(b)});clearTimeout(baue.uhr);baue.uhr=setTimeout(sperren,0);return B}
 function teil(B,z){return z<2?B.G.plaetze.slice(z*B.n,(z+1)*B.n):B.G.plaetze.slice(2*B.n)}
 // Neuer Bestand: nur geänderte Bretter, eines nach dem anderen
 function daten(id,G){var B=BAU[id],n=0;if(!B)return 0;B.G=G;B.bild.forEach(function(b,z){var k=kennung(teil(B,z));if(k===B.k[z])return;B.k[z]=k;neu(B.K,b);n++});return n}
@@ -151,8 +163,15 @@ function vorab(K,L){L.forEach(function(b){WART.push({K:K,b:b,vor:1})});if(!lauf&
 function weiter(){lauf=0;var bis=jetzt()+M.ms,A;while((A=WART[0])&&jetzt()<bis){if(A.vor&&A.b.img){WART.shift();continue}if(!A.c){A.c=L4._leinwand(A.b.w,A.b.h);A.g=A.c.getContext('2d');A.g.imageSmoothingEnabled=false;A.it=A.b.male(A.g)}
   var q,t=jetzt();do{q=A.it&&A.it.next?A.it.next():{done:true};M.max=Math.max(M.max,jetzt()-t);t=jetzt()}while(!q.done&&t<bis);if(q.done){WART.shift();var alt=A.b.img;A.b.img=A.c;A.b._eigen=1;if(alt&&alt!==A.c)alt.width=alt.height=0;M.neu++;A.K.neuStelle(A.b)}}
  if(WART.length)lauf=root.requestAnimationFrame(weiter);else frei()}
+// ══════ LH11: Was ist gesperrt? ══════ Der Weltkern nennt laufende Ziele (komiteeDaten stand) mit der Ware als Faden, das Lager dazu Menge und freien Rest
+var LH11=!/[?&](lh|lh11|ko)=0(?![0-9])/.test(root.location&&root.location.search||''),FRAGT=0;
+function kernDa(){var S=root.AT3SPIEL,k=S&&S.kern&&S.kern();return k&&k.lagerhalle&&k.komiteeDaten?k:null}
+function sperren(){var k=kernDa(),nr=++FRAGT;if(!LH11||!k)return;Promise.resolve(k.komiteeDaten('stand')).then(function(d){var W=[];(d&&d.ziele||[]).forEach(function(e){if(e.ziel.phase==='LH')(e.stand&&e.stand.faeden||[]).forEach(function(f){if(f.art==='ware'&&W.indexOf(f.id)<0)W.push(f.id)})});
+  return Promise.all(W.map(function(id){return Promise.resolve(k.lagerhalle({was:'ware',id:id})).then(function(w){return w&&w.m>w.frei?[id,w.m-w.frei]:null})}))}).then(function(L){if(nr!==FRAGT)return;var S={};L.forEach(function(e){if(e)S[e[0]]=e[1]});setzeSperren(S)}).catch(function(e){if(root.console)console.warn('LH11 rope:',e)})}
+function setzeSperren(S){if(JSON.stringify(S)===JSON.stringify(SPERR))return;SPERR=S;for(var id in BAU)daten(id,BAU[id].G)}
+if(root.addEventListener)['at3:komitee','at3:lager'].forEach(function(n){root.addEventListener(n,function(){for(var id in BAU){sperren();return}})});
 var M={ms:4,max:0,neu:0};
-root.L4LAGERREGAL={STK:STK,art:art,setze:setze,anordnung:anordnung,baue:baue,daten:daten,neu:neu,vorab:vorab,offen:function(){return WART.length},frei:frei,genug:genug,web:web,planke:planke,zahl:zahl,kurz:kurz,mess:M,
+root.L4LAGERREGAL={sperren:setzeSperren,seil:seil,STK:STK,art:art,setze:setze,anordnung:anordnung,baue:baue,daten:daten,neu:neu,vorab:vorab,offen:function(){return WART.length},frei:frei,genug:genug,web:web,planke:planke,zahl:zahl,kurz:kurz,mess:M,
  bildchen:function(id,m,st,w,h){var c=L4._leinwand(w||46,h||36),G=c.getContext('2d');anordnung(id,m,Math.min(3,st||3),(h||36)-4).forEach(function(e,j){setze(G,id,c.width/2+e[0],c.height-2+e[1],e[2],j,e[3])});return c},
  koerper:function(G,x,y,h,w,c,o){var a=g,t=T;g=G;T=1;koerper(x,y,h,w,c,o);g=a;T=t},fass:function(G,x,b,w,h,c,s){var a=g,t=T;g=G;T=1;fass(x,b,w,h,c,s);g=a;T=t},
  kurznamen:function(o){for(var k in o)KURZ[k]=o[k]},zettel:zettel,bau:BAU,platz:function(id,i){var B=BAU[id],V=B.vx+3+B.vdx*(i-2*B.n+.5);return i<2*B.n?{x:B.xs+B.dx*(i%B.n+.5),b:B.b[i<B.n?0:1]}:{x:V,b:B.fy+59}},
