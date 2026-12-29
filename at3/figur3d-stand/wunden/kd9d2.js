@@ -1,4 +1,5 @@
 // WAS DIE DATEI TUT: KD9d2 (KAMPF3D_FAHRPLAN.md, W5 und W6): Ist eine Schlagader offen (Hals, Achsel, Arm, Leiste, Kniekehle oder ein Stumpf), spritzt es im Takt des Herzens. Druck, Puls und Menge kommen aus innen.js: Mit dem Blutverlust werden die Stöße niedriger und schneller, zuletzt quillt es nur noch. Liegt die eigene Hand darauf, bricht der Strahl zusammen und es drückt zwischen den Fingern durch.
+// KD4c1-3: Aus einer Vene (Drosselvene, Hohlvene) spritzt nichts, ihr Blut läuft dunkler. Aus der Hauptschlagader kommt nur ein Teil heraus, der Rest bleibt innen.
 // Jeder Tropfen fliegt für sich: Druckhöhe → Tempo, dazu das Tempo des Körpers, dann nur noch Schwerkraft. Er landet im Sand oder auf dem eigenen Körper und läuft dort weiter (kd9d1.js). Was spritzt, läuft nicht auch noch aus der Wunde. Keine Uhr, kein Zufall, kein Schaden, nur Bild.
 // Läuft von selbst mit W.schritt(dt,L,I). Ohne I (nur fluss) gibt es keinen Strahl, denn ob eine Ader offen ist, weiß nur innen.js.
 // ── Für KD9d3 (Sand), KD9d4 (Gegner) und alle, die malen ──
@@ -9,12 +10,12 @@
 (function(){'use strict';const{CY,add,sub,dot,len,norm,lerp,mal,cl,glatt}=F3,{T,TEIL}=KD3PHYSIK,{RUMPF,KOPF,hash,Wunden}=KD9WUNDEN,P=Wunden.prototype;
 // ══════ Zahlen ══════ Vorschläge, in Figurenpunkten und Sekunden
 const Z=window.KD9SPRITZ={
- hoehe:{halsader:34,achselader:27,armader:23,leistenader:33,kniekehle:20,ua:27,fa:20,h:14,t:32,sh:21,f:14,neck:36}/* so hoch stiege der Strahl bei vollem Druck senkrecht */,
+ hoehe:{halsader:34,hauptschlagader:26,bauchschlagader:26,pulsader:15,achselader:27,armader:23,leistenader:33,kniekehle:20,ua:27,fa:20,h:14,t:32,sh:21,f:14,neck:36}/* so hoch stiege der Strahl bei vollem Druck senkrecht */,
  grund:.2/* Druck zwischen zwei Schlägen, Anteil am Stoß */,kippt:2.4/* darunter ist es kein Strahl mehr, es quillt */,anteil:.72/* so viel vom Aderblut spritzt, der Rest läuft */,
  dichte:[55,9,150]/* Tropfen je Sekunde: fest, je Prozent Blut, höchstens */,streut:[.035,.11]/* seitliches Tempo, Anteil: voller und schwacher Druck */,zugleich:130,
  hand:[4.2,8.5]/* Abstand der Hand: liegt auf, wirkt nicht mehr */,durch:.3/* so viel Höhe bleibt unter der Hand */,sickert:.22/* so viel spritzt dann noch */,koerper:6/* so viele Tropfen je Schritt dürfen den eigenen Körper treffen */};
 // Wohin das Blut in der Ader fließt: Der Strahl kippt mit. In der Halsader hinauf, sonst vom Rumpf weg
-const FLUSS={halsader:-1},SEVER=/^[lr]?(ua|fa|h|t|sh|f|neck)$/;
+const FLUSS={halsader:-1},VENE=/vene/,SEVER=/^[lr]?(ua|fa|h|t|sh|f|neck)$/;
 // Druckwelle eines Herzschlags, u = 0..1: steil hinauf, langsam ab
 const welle=u=>u<.16?glatt(u/.16):Math.exp(-(u-.16)*4.2);
 let MITTEL=0;for(let i=0;i<200;i++)MITTEL+=Math.sqrt(Z.grund+(1-Z.grund)*welle(i/200))/200;
@@ -33,8 +34,9 @@ const KAPSEL=[['kopf',[0,-4,0],[0,2,0],7],['brust',[0,CY-3,0],[0,CY+7,0],7],['be
 const kapseln=L=>L.kapsel9??=KAPSEL.map(([n,a,b,r])=>{const A=add(mal(L.R[n],a),L.O[n]),u=sub(add(mal(L.R[n],b),L.O[n]),A);return[A,u,dot(u,u),r]}),drin=(L,p)=>{for(const[a,u,uu,r]of kapseln(L)){const x=p[0]-a[0],y=p[1]-a[1],z=p[2]-a[2],f=cl((x*u[0]+y*u[1]+z*u[2])/uu,0,1),i=x-u[0]*f,j=y-u[1]*f,k=z-u[2]*f;if(i*i+j*j+k*k<r*r)return true}return false};
 
 // ══════ Je Schritt ══════
-const schritt0=P.schritt;P.schritt=function(dt,L,I,fluss){this.flug??=[];if(I&&I.wunden.length){/* wie viel Aderblut fließt gerade je Wunde? Dieselbe Rechnung wie in grundlage.js */const KR=I.WERTE.kreislauf,eil=1+KR.pulsBlutung*(I.puls-KR.puls[0])/120,M=this.adern9=new Map();
-  for(const q of I.wunden){const sv=q.kind==='sever';if(!sv&&!/ader|kniekehle/.test(q.struktur||''))continue;const f=q.rate*q.aussen*Math.exp(-q.alter/q.gerinnt)*I.druck*eil*(q.verband?KR.verband:I.halt&&I.halt.teil===q.teil?KR.zudruecken:1),a=M.get(q.spur);if(!a||f>a.f)M.set(q.spur,{f:f+(a?.f||0),q});else a.f+=f}}else this.adern9=null;
+const schritt0=P.schritt;P.schritt=function(dt,L,I,fluss){this.flug??=[];if(I&&I.wunden.length){/* wie viel Aderblut fließt gerade je Wunde? Dieselbe Rechnung wie in grundlage.js */const KR=I.WERTE.kreislauf,eil=1+KR.pulsBlutung*(I.puls-KR.puls[0])/120,M=this.adern9=new Map(),VE=new Map();
+  for(const q of I.wunden){if(VENE.test(q.struktur||'')&&q.rate)VE.set(q.spur,(VE.get(q.spur)||0)+q.rate*q.aussen*Math.exp(-q.alter/q.gerinnt));const sv=q.kind==='sever';if(!sv&&!/ader|kniekehle/.test(q.struktur||''))continue;const f=q.rate*q.aussen*Math.exp(-q.alter/q.gerinnt)*I.druck*eil*(q.verband?KR.verband:I.halt&&I.halt.teil===q.teil?KR.zudruecken:1),a=M.get(q.spur);if(!a||f>a.f)M.set(q.spur,{f:f+(a?.f||0),q});else a.f+=f}
+  this.venen9=null;for(const[n,f]of VE){let a=0;for(const q of I.wunden)if(q.spur===n&&/ader|kniekehle/.test(q.struktur||''))a+=q.rate*q.aussen*Math.exp(-q.alter/q.gerinnt);if(f>a)(this.venen9??=new Set()).add(n)}/* mehr Vene als Schlagader: diese Wunde läuft dunkel */}else this.adern9=this.venen9=null;
  this.I9=I;schritt0.call(this,dt,L,I,fluss);if(this.adern9)for(const w of this.L)this.spritze(dt,L,I,w);if(this.flug.length)this.fliege(dt,L)};
 P.spritze=function(dt,L,I,w){const A=this.adern9.get(w.nr);w.strahl=null;if(!A||w.fort||A.q.verband||I.druck<.02)return;const q=A.q,grund=(q.struktur||'').replace(/[RL]$/,'')||q.teil.replace(/^[lr](?=ua|fa|h|t|sh|f)/,''),S=w.quelle9&&w.quelle9.q===q?w.quelle9:(w.quelle9={q,...stelle(this,w,I,q),nr:w.nr*31+7,z:0,rest:0}),p=ort(L,S.ra,S.p),v0=S.alt?sub(p,S.alt).map(x=>x/dt):[0,0,0],tempo=len(v0);S.alt=p;
  const u=((this.ph/6.283)%1+1)%1;if(u<(S.u??1))S.schlag=(S.schlag||0)+1;S.u=u;
@@ -55,6 +57,9 @@ P.fliege=function(dt,L){const F=this.flug,g=KD9BLUT.fall;let noch=Z.koerper;for(
    if(q.p[1]>=0){const f=q.p[1]>y0?cl(-y0/(q.p[1]-y0),0,1):1,b=1-f;if(this.tropfen.length<60)this.tropfen.push({p:[q.p[0]-q.v[0]*dt*b,0,q.p[2]-q.v[2]*dt*b],r:q.r,m:q.m/KD9WERTE.tropfen,v:q.v,da:true});weg=true}
    else if(q.t>.09&&noch&&drin(L,q.p)&&this.laeufer.length<KD9BLUT.zugleich){noch--;if(this.blutAuf(L,q.p,{dick:.45,menge:1.2}))weg=true}}
   if(weg){F[i]=F[F.length-1];F.pop()}}};
+// ══════ Dunkles Blut aus Venen ══════ gemerkt wird je Punkt der Haut, woher das Blut kam. Stoff und Trocknen bleiben wie in kd9d1.js
+const starte0=P.starte,ton0=KD9BLUT.ton;P.starte=function(e,rest,dick,w=null){this.von9=w;return starte0.call(this,e,rest,dick,w)};
+KD9BLUT.ton=(W,q,alter,k)=>{const t=ton0(W,q,alter,k);if(!alter){if(W.venen9&&W.von9&&W.venen9.has(W.von9.nr))(W.dunkel9??=new Set()).add(q);else if(W.dunkel9)W.dunkel9.delete(q)}return W.dunkel9&&W.dunkel9.has(q)&&t[0]===W.S.blut?[t[0],3]:t};
 // ══════ Malen ══════ ein Tropfen ist ein Punkt, schnelle ziehen einen kurzen Strich nach
 P.flugpunkte=function(f){for(const q of this.flug||[]){const l=len(q.v),dick=q.grob||q.t<.1/* an der Wunde ist der Strahl noch ein Stück */,n=dick?l>95?3:2:l>120?2:1;for(let i=0;i<n;i++){const s=Math.min(i*.95/l,q.t),x=q.p[0]-q.v[0]*s,y=q.p[1]-q.v[1]*s,z=q.p[2]-q.v[2]*s;f(x,y,z,q.grob&&i?0:1);if(dick&&i<2)f(x,y+1,z,0)}}};
 // Wer den Mann abräumt oder neu zeigt: alles, was in der Luft ist, weg

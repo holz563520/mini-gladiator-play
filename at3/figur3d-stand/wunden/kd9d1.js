@@ -77,7 +77,7 @@ P.suche=function(L,e,g,weit,ab){let b=null,bw=-1;if(e.r===ROCK){const c=rk(this)
 P.wechsel=function(L,l,e){const w=this.wo(L,e);for(const r of ANR[e.r]){if(r===l.von&&l.weg<3)continue;const p=heim(L,r,w),a=this.dran(r,p,2.4,.3);if(a&&dot(sub(p,a.p),richtung(this.haut,a))<.1)return a}
  if(e.r===RUMPF&&e.p[1]>this.m.B.rock.oben+(this.m.nackt?0:1.8)&&unten(L,RUMPF,e.p)[1]>0)return this.dranTuch(L,inR(L,'becken',w),4.5);return null};
 P.laufe=function(dt,L){const F=this.faellt;if(F)for(let i=F.length-1;i>=0;i--)if(F[i].t<=this.zeit){const e=F[i].e;F.splice(i,1);if(this.laeufer.length<B.zugleich)this.starte(e,2.5,.55);else this.netze(e,.7)}
- const A=this.laeufer;for(let i=A.length-1;i>=0;i--){const l=A[i],g=B.GRUND[this.klasse(l.e.q)];l.s+=dt*g.eil*(this.nass.has(l.e.q)?Z.schnell[1]:Z.schnell[0])*(l.rest<1?.6:1);let ab=false,noch=6;while(l.s>.5&&!ab&&noch--){
+ const A=this.laeufer;for(let i=A.length-1;i>=0;i--){const l=A[i],g=B.GRUND[this.klasse(l.e.q)];this.von9=l.w;/* aus welcher Wunde (kd9d2.js) */l.s+=dt*g.eil*(this.nass.has(l.e.q)?Z.schnell[1]:Z.schnell[0])*(l.rest<1?.6:1);let ab=false,noch=6;while(l.s>.5&&!ab&&noch--){
    let b=this.tiefer(L,l),neu=null;if(b){if((l.pr=(l.pr||0)+1)&1)neu=this.wechsel(L,l,b)}
    else{// Eine Wunde im Weg: hinein und am tiefsten Rand wieder heraus
     for(const w of this.L)if(w!==l.w&&w.raum===l.e.r&&w.quellen.length&&len(sub(w.O,l.e.p))<this.ort(w.s).hl+3){l.w=w;neu=w.quellen[0];break}
