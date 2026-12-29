@@ -10,6 +10,7 @@
 // (Straßenstücke, Flusspunkte, Zeitfenster und Plätze der Leute). Hauptkern: Auswahl im Ausschnitt (alle SEL_MS), Obergrenze CAP (Handy kleiner), Lage aus der Uhr, Malen
 // mit den Besucherblättern nach Stand (figurbild.js über den Kampfkern, wie stadtleben.js), Antippen öffnet die echte Person (stadtleute.js) mit „Doing now“.
 // Nichts wird gespeichert: kein Spielstand, kein Fingerabdruck, keine Reise im Weltkern. Kosten hängen nur am Ausschnitt und an den Orten darin, nie an der Welt (Regel 14).
+// NK12a (NAHANSICHT_FAHRPLAN.md): malen(…, N) legt die Figuren in den Korb N von gk/nah/leute.js (neue Nahansicht) statt zu malen; mit A.frei und ohne N malt es nur, wer dort nicht hineingehört.
 // Nur in den Nahstufen und nur mit „Traffic“ an (weltkarte.js nahverkehr(f)). Zahlen sind Vorschläge (Regel 11). Notausschalter ?lw2b=0.
 (function(root){
 'use strict';
@@ -127,7 +128,7 @@ function lage(P,i,m){var a=P.an[i],b=P.w[i];if(!(m>=a&&m<b))return null;var R=P.
  return{x:P.x+x,y:P.y+y,gehe:gehe,zurueck:zur,art:P.art[i],tun:tu||(gehe?'unterwegs':''),txt:txt}}
 
 // ══ Hauptkern ══
-var O=null,LA=null,ORTE=new Map(),VIS=[],VKEY='',VZEIT=0,VFRAGT=false,PFRAGT=false,SEL=null,LISTE=[],HANDY=false,CAP=CAP_PC,S64=null,MASS=null,BL=new Map(),WUNSCH=new Map(),WART=false,FEHLER=0,ANZ=null;
+var O=null,LA=null,ORTE=new Map(),VIS=[],VKEY='',VZEIT=0,VFRAGT=false,PFRAGT=false,SEL=null,LISTE=[],LISTEN=[],HANDY=false,CAP=CAP_PC,S64=null,MASS=null,BL=new Map(),WUNSCH=new Map(),WART=false,FEHLER=0,ANZ=null;
 var M={gezeigt:0,aktiv:0,kandidaten:0,cap:0,orte:0,pakete:0,paketMs:0,paketMaxMs:0,selMs:0,selMaxMs:0,ms:0,maxMs:0,woVersteckt:0,anfragen:0,blaetter:0};
 function handy(){try{return !!(root.matchMedia&&root.matchMedia('(pointer:coarse)').matches)&&Math.min(root.screen.width,root.screen.height)<900}catch(x){return false}}
 function rechteck(CX,CY,Z,W,H){var hb=W/2*Z,hh=H/2*Z,R=6,uu=[],vv=[];[[CX-hb,CY-hh],[CX+hb,CY-hh],[CX-hb,CY+hh+64],[CX+hb,CY+hh+64]].forEach(function(p){uu.push((p[0]/32+p[1]/16)/2);vv.push((p[1]/16-p[0]/32)/2)});
@@ -164,7 +165,7 @@ function bestellen(){if(WART||FEHLER>=3||!O||!O.anschluss||!WUNSCH.size)return;v
   R.blaetter.forEach(function(b){BL.set(b.pid,{c:leinwand(b.w,b.h,b.p64,R.palette)})});ty.forEach(function(x){WUNSCH.delete(x)});M.blaetter=BL.size;FEHLER=0},function(e){FEHLER++;console.warn('Nahverkehr, Blätter:',e)})
   .then(function(){WART=false;if(LA)LA.plan()})}
 // Malen: A = RHAPI aus weltkarte.js {g, cam(), tick(), hoeheBei(x,y), umX, zf(), plan(), cv}
-function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];var cam=A.cam();if(AUS||!O||cam.lod>=4){M.gezeigt=0;return false}
+function malen(A,CX,CY,Z,W,H,N){LA=A;if(N)LISTEN=[];else{LISTE=[];if(!A.frei)LISTEN=[]}var cam=A.cam();if(AUS||!O||cam.lod>=4){M.gezeigt=0;return false}
  var t0=jetzt(),g=A.g,tk=A.tick(),tag=Math.floor(tk/TAG),m=(tk-tag*TAG)*MIN/TAG,R=rechteck(CX,CY,Z,W,H),mu=cam.x,geht=false,n=0;
  M.minute=Math.round(m);M.tag=tag;holen(R,tag);var cap=Math.round(CAP*LODF[Math.min(3,cam.lod)]);M.cap=cap;M.aktiv=VIS.filter(function(o){var e=ORTE.get(o.k);return e&&e.pk}).length;
  if(!SEL||SEL.key!==R.key||Date.now()-SEL.t>=SEL_MS||Math.abs(SEL.m-m)>2)SEL=auswahl(R,m,tk,cap,mu);
@@ -172,22 +173,26 @@ function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];var cam=A.cam();if(AUS||!O||cam.lod>
   if(L.gehe){var L2=lage(P,i,m+.3);if(L2){var ddx=L2.x-L.x,ddy=L2.y-L.y;if(ddx||ddy)dir=ddx-ddy}geht=true}
   else{X+=(((P.hs[i]>>>8)&255)/255-.5)*.8;}      // kleine feste Streuung am Platz
   D.push({P:P,i:i,X:X,Y:L.y+(L.gehe?0:(((P.hs[i]>>>16)&255)/255-.5)*.8),q:X+L.y,L:L,d:dir})});
- D.sort(function(a,b){return a.q-b.q});var tt=jetzt();
+ if(!N)D.sort(function(a,b){return a.q-b.q});else if(D.length>N.max)D.sort(function(a,b){return a.P.hs[a.i]-b.P.hs[b.i]});var tt=jetzt();
  for(var j=0;j<D.length;j++){var e=D[j],h=A.hoeheBei(A.umX?A.umX(Math.floor(e.X)):Math.floor(e.X),Math.floor(e.Y));if(h==null)h=cam.z;
-  var sx=((e.X-e.Y)*32-CX)/Z+W/2,sy=((e.X+e.Y)*16-h*8-CY)/Z+H/2;if(sx<-56||sy<-72||sx>W+56||sy>H+104)continue;
-  var P=e.P,i=e.i,hs=P.hs[i],B=typBlatt(typVon(P.st[i],hs));n++;LISTE.push({k:P.k,nr:P.nr[i],name:P.name,sx:sx,sy:sy,P:P,i:i});
-  if(!B||!MASS){g.fillStyle='#4a3f30';g.fillRect(Math.round(sx-3/Z),Math.round(sy-20/Z),Math.max(2,Math.round(6/Z)),Math.max(2,Math.round(20/Z)));continue}
+  var sx=((e.X-e.Y)*32-CX)/Z+W/2,sy=((e.X+e.Y)*16-h*8-CY)/Z+H/2;if(sx<-56||sy<-72||sx>W+56||sy>H+104)continue;if(A.frei&&A.frei(e.X,e.Y)!==!!N){if(N)N.rest++;continue}if(N&&N.L.length>=N.max)continue;
+  var P=e.P,i=e.i,hs=P.hs[i],B=typBlatt(typVon(P.st[i],hs));n++;var wer={k:P.k,nr:P.nr[i],name:P.name,sx:sx,sy:sy,P:P,i:i};(N?LISTEN:LISTE).push(wer);
+  if(!B||!MASS){if(N){N.lege(wer,null,0,0,0,0,e.X,e.Y,0,0);continue}g.fillStyle='#4a3f30';g.fillRect(Math.round(sx-3/Z),Math.round(sy-20/Z),Math.max(2,Math.round(6/Z)),Math.max(2,Math.round(20/Z)));continue}
   var Pm=MASS.P,col=Pm.stehen,tun=e.L.tun,re=e.d==null?((hs>>>3)&1):e.d>=0?0:1;
   if(e.L.gehe)col=Pm.gehen+((Math.floor(tt/110)+P.nr[i])&7);
   else if(tun==='feldarbeit'&&Pm.arbeiten!=null&&P.art[i]!==1)col=Pm.arbeiten+(Math.floor((tt+(hs&1023))/220)&3);
   else if((tun==='betteln'||tun==='pause')&&Pm.ausruhen!=null)col=Pm.ausruhen;
   else if(Pm.umschauen!=null&&(P.art[i]===1||P.art[i]===7))col=Pm.umschauen+((Math.floor((tt+(hs&4095))/900))&1);
+  if(N){N.lege(wer,B.c,col*MASS.w,re*MASS.h,MASS.w,MASS.h,e.X,e.Y,MASS.ax,MASS.ay);continue}
   var kz=1/Z;g.drawImage(B.c,col*MASS.w,re*MASS.h,MASS.w,MASS.h,Math.round(sx-MASS.ax*kz),Math.round(sy-MASS.ay*kz),Math.max(1,Math.round(MASS.w*kz)),Math.max(1,Math.round(MASS.h*kz)))}
- M.gezeigt=n;bestellen();M.ms=jetzt()-t0;if(M.ms>M.maxMs)M.maxMs=M.ms;
+ M.gezeigt=A.frei?LISTE.length+LISTEN.length:n;bestellen();M.ms=jetzt()-t0;if(M.ms>M.maxMs)M.maxMs=M.ms;
  return geht||WART||VFRAGT||PFRAGT}
 // Antippen: nächste gezeigte Figur → Profil der echten Person (stadtleute.js) mit „Doing now“
-function bei(A,cx,cy){if(AUS||!LISTE.length||!O||!O.oeffnen||A.cam().lod>=4)return false;var cv=A.cv,r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=(14*f)*(14*f),Z=A.zf?A.zf():1;
- for(var i=0;i<LISTE.length;i++){var e=LISTE[i],dx=e.sx-px,dy=e.sy-10/Z-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}if(!best)return false;
+function bei(A,cx,cy){if(AUS||!LISTE.length&&!LISTEN.length||!O||!O.oeffnen||A.cam().lod>=4)return false;var cv=A.cv,r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=(14*f)*(14*f),Z=A.zf?A.zf():1;
+ for(var i=0;i<LISTE.length;i++){var e=LISTE[i],dx=e.sx-px,dy=e.sy-10/Z-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}
+ for(i=0;i<LISTEN.length;i++){e=LISTEN[i];if(e.d&&!e.d.nr)continue;dx=e.sx-px;dy=e.sy-10/Z-py;d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}
+ return best?zeig(best):false}
+function zeig(best){if(!best||!O||!O.oeffnen)return false;
  ANZ=best;O.oeffnen({k:best.k,name:best.name,nr:best.nr});tunStart();return true}
 var TUN={el:null,uhr:0};
 function tunText(a,tick){var tg=Math.floor(tick/TAG),m=(tick-tg*TAG)*MIN/TAG,e=ORTE.get(a.k),P=e&&e.pk;if(!P||P.tag!==tg)return'';
@@ -201,11 +206,11 @@ function tunZu(){ANZ=null;if(TUN.el)TUN.el.hidden=true}
 // Anschluss im Spiel (spiel.js nvStart). o = {karte (AT3KARTE), umland(d) → Promise Antwort des Weltkerns, anschluss() → Promise KA, seed() → Zahl, V, oeffnen({k, name, nr})}
 // LW8: Obergrenze aus dem Master-Editor (localStorage at3.lw8.obergrenzen umlandPc/umlandHandy, Regler in „Tagesablauf“), sofort im offenen Spiel (Ereignis 'storage'); ?lw8=0 nur Grundzahl
 function grenze(){var c=HANDY?CAP_HANDY:CAP_PC;if(/[?&]lw8=0\b/.test(Q))return c;try{var g=JSON.parse(root.localStorage.getItem('at3.lw8.obergrenzen')||'null'),v=g?+(HANDY?g.umlandHandy:g.umlandPc):NaN;if(isFinite(v))c=Math.max(0,Math.min(2000,Math.round(v)))}catch(x){}return c}
-function start(o){if(AUS||O)return false;O=o;HANDY=handy();CAP=grenze();try{root.addEventListener('storage',function(e){if(e.key==='at3.lw8.obergrenzen'){CAP=grenze();SEL=null;if(LA&&LA.plan)LA.plan()}})}catch(x){}S64=root.AT3_64||null;if(o.karte&&o.karte.nahverkehr)o.karte.nahverkehr({malen:malen,bei:bei});
+function start(o){if(AUS||O)return false;O=o;HANDY=handy();CAP=grenze();try{root.addEventListener('storage',function(e){if(e.key==='at3.lw8.obergrenzen'){CAP=grenze();SEL=null;if(LA&&LA.plan)LA.plan()}})}catch(x){}S64=root.AT3_64||null;if(o.karte&&o.karte.nahverkehr)o.karte.nahverkehr({malen:malen,bei:bei,zeig:zeig});
  if(typeof document!=='undefined')document.addEventListener('click',function(e){var x=e.target;if(ANZ&&x&&x.closest&&x.closest('#leutePfad,#leuteZurueck,#leuteZu,#leuteInhalt'))tunZu()},true);return true}
 function zustand(){var o={};for(var k in M)o[k]=M[k];o.aus=AUS;o.handy=HANDY;o.capGrund=CAP;o.pakete=ORTE.size;o.vis=VIS.map(function(v){var e=ORTE.get(v.k);return{k:v.k,n:e&&e.pk?e.pk.n:-1}});return o}
 
 var NV={AUS:AUS,TEMPO:TEMPO,R_UM:R_UM,HALB:HALB,ART:ART,CAP_PC:CAP_PC,CAP_HANDY:CAP_HANDY,LODF:LODF,orte:orte,paket:paket,torP:torP,zusammen:zusammen,TEIL:TEIL,lage:lage,dauer:dauer,punkt:punkt,torS:torS,auswahl:auswahl,
- start:start,malen:malen,bei:bei,tunText:tunText,tunZu:tunZu,zustand:zustand,liste:function(){return LISTE.slice()},_orte:ORTE,_vis:function(v){if(v)VIS=v;return VIS},_setzeO:function(o){O=o},_cap:function(){return CAP}};
+ start:start,malen:malen,bei:bei,tunText:tunText,tunZu:tunZu,zustand:zustand,liste:function(){return LISTE.concat(LISTEN)},_orte:ORTE,_vis:function(v){if(v)VIS=v;return VIS},_setzeO:function(o){O=o},_cap:function(){return CAP}};
 if(typeof module!=='undefined'&&module.exports)module.exports=NV;else root.AT3NAHVERKEHR=NV;
 })(typeof self!=='undefined'?self:this);

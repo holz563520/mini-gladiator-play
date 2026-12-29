@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../../pruefen/schutz.js?v=533f6017"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: Kellerband</title>
+<html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><script id="pruefschutz">var AT3PRUEFAN=/[?&]pruef=/.test(location.search);try{AT3PRUEFAN=AT3PRUEFAN||parent!==window&&!!parent.AT3PRUEF}catch(e){}if(AT3PRUEFAN)document.write('<script src="../../pruefen/schutz.js?v=c5b7b047"><\/script>')</script><script>if(AT3PRUEFAN&&!window.AT3PRUEF){window.stop();location.replace("../../pruefen.html#schutz");throw Error("Prüfseite: ohne Schutz kein Start")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musterstück: Kellerband</title>
 <!-- WAS DIE DATEI TUT: KM2a (KELLERMUSIK_FAHRPLAN.md): Prüfseite für die Kellerband in Bewegung, je Musiker (?wer=gravius, ?wer=ruptura …) alle Folgen und acht Marotten nacheinander vor einem Ausschnitt des echten Kellers, schwarzer Umriss, Vergleich neben Silvius. Nicht im Spiel. Jeder Musiker trägt sich in seiner Datei keller-band-probe-<name>.js in KMWER ein, hier nur sein Name in ALLE. -->
 <style>
 @font-face{font-family:"AT3 Text";src:url(../../fonts/at3-text-vt323.woff)}
@@ -13,13 +13,13 @@ canvas{display:block;image-rendering:pixelated;margin:0 auto}.feld{border:3px so
 <div class="knopf" id="art"></div><h2>Einzeln ansehen</h2><div class="knopf" id="folgen"></div>
 <h2>Neben Silvius, derselbe Maßstab</h2><div class="feld"><canvas id="neben"></canvas></div>
 </main>
-<script src="keller-band-figuren.js?v=533f6017"></script>
+<script src="keller-band-figuren.js?v=c5b7b047"></script>
 <script>
 (function(){'use strict';var K=L4KELLERBANDFIG,ALLE=[
  'gravius',
  'thud',
  'ruptura',
-],N=(/[?&]wer=([a-z]+)/.exec(location.search)||[])[1]||'gravius',$=function(i){return document.getElementById(i)},BW=700,BH=640,V='?v=533f6017';
+],N=(/[?&]wer=([a-z]+)/.exec(location.search)||[])[1]||'gravius',$=function(i){return document.getElementById(i)},BW=700,BH=640,V='?v=c5b7b047';
 var NAMEN,SPRUCH,W;
 // Ablauf: [Folge, Dauer (0 = einmal ganz), x von, y von, x bis, y bis, links, rückwärts, im Bogen]
 var T=[],x=5,y=246,AB=[];
