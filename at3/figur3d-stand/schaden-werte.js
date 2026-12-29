@@ -30,6 +30,8 @@ const WAFFEN={
  net:      {kilo:2,sp:80,hand:1,laenge:150,st:{wurf:stumpf('Netz mit Bleikugeln',150,400,{flug:8,umwickelt:1,weich:.35})}},
  // ohne Waffe
  faust:    {kilo:0,sp:0,hand:1,laenge:0,st:{faust:stumpf('Knöchel der Faust',0,11,{schlag:[2.1,8.2]/* bewegte Masse und Tempo bei Kraft 50 */,weich:.8/* die Hand gibt nach */})}},
+ /* BF2-3b */fuss:{kilo:0,sp:0,hand:1,laenge:0,st:{sohle:stumpf('Fußsohle',0,45,{schlag:[7,6.2]/* das Bein und ein Teil des Beckens */,nach:14,weich:.75})}},
+ stirn:{kilo:0,sp:0,hand:1,laenge:0,st:{stirn:stumpf('Stirn',0,14,{schlag:[5,4.6]/* Kopf und Hals, die Schultern schieben mit */,weich:.85})}},
  // Schildstoß: der ganze Mann schiebt, das Schild ist nur die Fläche
  buckler:    {kilo:1.2,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,16,{schlag:[4.2,6],nach:12,weich:.7}),rand:stumpf('Schildrand',0,4,{schlag:[2,7]}),flaeche:stumpf('Schildfläche',0,45,{schlag:[4.2,5.6],nach:12,weich:.55})}},
  smallshield:{kilo:2.4,sp:0,hand:1,laenge:0,schild:1,st:{buckel:stumpf('Schildbuckel',0,26,{schlag:[6.5,5.1],nach:18,weich:.6}),rand:stumpf('Schildrand',0,5,{schlag:[3,6]}),flaeche:stumpf('Schildfläche',0,75,{schlag:[6.5,4.8],nach:18,weich:.5})}},

@@ -57,7 +57,7 @@ function Kanaele(){const C={},Q={ist:null,vq:null,rest:[0,0,0],rv:[0,0,0],war:nu
   if(h.klinge){const z=h.klinge;if(neu&&Q.ist){Q.rest=qr(qm(Q.ist,qk(z)));Q.rv=[0,0,0]}else for(let i=0;i<3;i++)[Q.rest[i],Q.rv[i]]=klingt(Q.rest[i],Q.rv[i],dt);Q.ist=qn(qm(qv(Q.rest),z));o.klinge=Q.ist}return o},
   leer(){quelle=null;for(const k in C)delete C[k];Q.ist=null;Q.rest=[0,0,0]}}}
 // Wählt für diesen Augenblick die Bewegung mit dem höchsten Rang. grund = Haltung aus kampf.js (Wache, Schlag, Block, Ausweichen), gq = ihr Schlüssel
-function waehle(KA,z,grund,gq,gweich){const n=KA.kanal;let q=null,key=null;for(const d of reihe){const k=d.gilt(z);if(k!==false&&k!=null){q=d;key=k===true?0:k;break}}const id=q?q.id+'|'+key:gq;if(KA.zugId!==id){KA.zugId=id;KA.zugSeit=0}else KA.zugSeit+=z.dt;KA.zug=q;if(!q)return n.lauf(id,gweich,grund,z.dt);z.seit=KA.zugSeit;const h=q.haltung(z,grund);const hz=z.zielt&&z.zielt.s?'handL':'handR';/* BF2-3a: die Hand, die schlägt */if(h&&h[hz]&&z.zielt&&q.zielt!==false){/* kurz vor dem Treffer führt kampf.js die Hand so, dass die Klinge die Stelle wirklich erreicht */const e=z.zielt.e;h[hz]=h[hz].map((v,i)=>v+cl(z.zielt.hand[i]-v,-26,26)*e)}return n.lauf(id,q.weich??.16,h?mische(grund,h,1):grund,z.dt)}
+function waehle(KA,z,grund,gq,gweich){const n=KA.kanal;let q=null,key=null;for(const d of reihe){const k=d.gilt(z);if(k!==false&&k!=null){q=d;key=k===true?0:k;break}}const id=q?q.id+'|'+key:gq;if(KA.zugId!==id){KA.zugId=id;KA.zugSeit=0}else KA.zugSeit+=z.dt;KA.zug=q;if(!q)return n.lauf(id,gweich,grund,z.dt);z.seit=KA.zugSeit;const h=q.haltung(z,grund);const hz=z.zielt&&z.zielt.s?'handL':'handR';/* BF2-3a: die Hand, die schlägt */if(h&&h[hz]&&z.zielt&&q.zielt!==false){/* kurz vor dem Treffer führt kampf.js die Hand so, dass die Klinge die Stelle wirklich erreicht */const e=z.zielt.e;h[hz]=h[hz].map((v,i)=>v+cl(z.zielt.hand[i]-v,-26,26)*e)}if(h&&z.richte&&q.zielt!==false){const g=mische(grund,h,1);z.richte(g);return n.lauf(id,q.weich??.16,g,z.dt)}/* BF2-3b: Kopf, Schild */return n.lauf(id,q.weich??.16,h?mische(grund,h,1):grund,z.dt)}
 
 // ══════ Führung ══════ der Plan von Becken, Gewicht, Höhe, Drehung und Füßen
 function Fuehrung(M,KA){const K=M.K,WK=M.werk,A=KA.werte.fuehrung,u=KA.u,st=L=>zw(L[0],L[1],u),b=1-u,quint=x=>{x=cl(x,0,1);return x*x*x*(10+x*(-15+6*x))};
@@ -81,6 +81,7 @@ function Fuehrung(M,KA){const K=M.K,WK=M.werk,A=KA.werte.fuehrung,u=KA.u,st=L=>z
  const NG=(node?require('./nachgeben.js'):W.KD_NACHGEBEN).Nachgeben(M,KA,F);F.nach=NG;F.stoss=NG.stoss;F.bricht=()=>{ease=null};
  F.sackt=v=>{hv+=v};
  const hebe=(s,zu,d,o={})=>{const ab=WK.abdruck(s);F.luft[s]={roll:ab.neig,von:ab.p,zu,t:0,d,g0:WK.gier(s),g1:o.dreh??dreh(s),hub:o.hub??st(A.hub),...o};K.anker[s]=null;letzt=s;seitTritt=0;F.schritte++};
+ /* BF2-3b: Ein Fuß tritt. weg(q)=>{p:[x,y,z] Knöchel in der Welt, dreh, neig, hoechst} oder null: dann setzt er ihn wieder unter sich. false = geht gerade nicht, ein Fuß ist schon in der Luft */F.tritt=(s,weg)=>{if(F.luft[0]||F.luft[1]||!K.anker[1-s])return false;hebe(s,WK.knoechel(s),9,{tritt:weg});if(ease)ease.fuss=true;return true};
  F.schritt=(dt,I)=>{if(!F.da)F.an();
   const be=lies.bezug(K,T.becken),v=vor(),l=li(),t=KA.tat,lahm=I.lahm;seitAuf+=dt;seitTritt+=dt;F.taumelt=Math.max(0,F.taumelt-dt);
   NG.schritt(dt);
@@ -102,6 +103,7 @@ function Fuehrung(M,KA){const K=M.K,WK=M.werk,A=KA.werte.fuehrung,u=KA.u,st=L=>z
    /* nie weiter, als das Bein reicht, und nie auf den anderen Fuß */const a=fuss(1-s),dx=z[0]-a[0],dz=z[2]-a[2],n=Math.hypot(dx,dz);if(n>sp){z[0]=a[0]+dx*sp/n;z[2]=a[2]+dz*sp/n}const qu=((z[0]-a[0])*l[0]+(z[2]-a[2])*l[1])*SV[s];if(qu<A.neben){z[0]+=l[0]*SV[s]*(A.neben-qu);z[2]+=l[1]*SV[s]*(A.neben-qu)}return z};
   const D=F.eile?st(A.dauer)*.72:zw(st(A.dauer),st(A.dauer)*1.12,F.geht)*(1+.45*Math.max(lahm[0],lahm[1])),eilig=cl((F.tempo-38)/40,0,1)*sanft(rest/22),L=zw(zw(st(A.lang),st(A.lang)*1.25,eilig),A.gehtLang,F.geht)*(1-.35*Math.max(lahm[0],lahm[1]));
   if(KA.wirbel){/* Drehschlag: auf dem Ballen des vorderen Fußes herum, der hintere schwingt im Bogen mit */const a=K.anker[0];if(a){const w=M.blick+KA.werte.stand.dreh[0]*RAD;/* Er dreht um den Ballen, nicht um den Knöchel: der Ballen bleibt, wo er ist, die Ferse läuft herum (BF2-2) */a.ort=[a.ort[0]+4.6*(Math.sin(a.dreh)-Math.sin(w)),0,a.ort[2]+4.6*(Math.cos(a.dreh)-Math.cos(w))];a.dreh=w;a.sinkt=0;F.angel=a.ort;if(!F.luft[1])hebe(1,[0,0,0],9,{kreis:true,hub:2.4});const q=F.luft[1],w2=M.blick+.35,z=[a.ort[0]-Math.sin(w2)*17+Math.cos(w2)*8,0,a.ort[2]-Math.cos(w2)*17-Math.sin(w2)*8];q.zu=z;q.g1=dreh(1);const m=[(a.ort[0]+z[0])/2,(a.ort[2]+z[2])/2];for(const c of[0,1])F.r[c]+=(m[c]-F.r[c])*Math.min(1,9*dt)}}
+  else if(F.luft[0]&&F.luft[0].tritt||F.luft[1]&&F.luft[1].tritt){/* er steht auf einem Bein, geführt wird unten */}
   else if(F.luft[1]&&F.luft[1].kreis){const q=F.luft[1],k=WK.knoechel(1);F.luft[1]={...q,kreis:false,von:k,zu:platz(1,F.r),t:0,d:.13,g0:WK.gier(1),g1:dreh(1),hub:1}}
   else{const frei=F.luft[0]||F.luft[1];
    if(!frei&&seitAuf>=(F.eile||F.taumelt>0?0:st(A.beide)*(1-.6*F.geht)*(1-.85*eilig))){let best=-1,bw=1,bz=null,bd=D;
@@ -116,7 +118,7 @@ T1=ease&&!s?Math.max(.1,ease.d-ease.t):F.taumelt>0?D*.8:D,jetzt=platz(s,F.r),e=[
    for(let s=0;s<2;s++){const q=F.luft[s];if(q&&!q.kreis&&!q.hakt&&q.t<q.d*.6){/* solange der Fuß steigt, folgt sein Ziel dem Willen */const z=lande(s,q.d-q.t);for(const c of[0,2])q.zu[c]+=(z[c]-q.zu[c])*.3;q.g1=dreh(s)}}}
   F.stolper=Math.max(0,F.stolper-dt);
   // Füße führen
-  let traegt=0;for(let s=0;s<2;s++){const q=F.luft[s];if(q){q.t+=dt;const x=cl(q.t/q.d,0,1);if(q.kreis){const k=WK.knoechel(s),p=[zw(k[0],q.zu[0],.5),-q.hub,zw(k[2],q.zu[2],.5)];K.fuehre[s]=WK.fussZiel(reicht(s,p),q.g1,.35,{hoechst:A.fussKraft,weich:2e-7});continue}
+  let traegt=0;for(let s=0;s<2;s++){const q=F.luft[s];if(q){q.t+=dt;const x=cl(q.t/q.d,0,1);if(q.tritt){const e=q.tritt(q),k=WK.knoechel(s);if(e)K.fuehre[s]=WK.fussZiel(reicht(s,e.p),e.dreh,e.neig,{hoechst:e.hoechst||A.fussKraft,weich:2e-7});else F.luft[s]={roll:0,von:k,zu:platz(s,F.r),t:0,d:st(A.dauer),g0:WK.gier(s),g1:dreh(s),hub:0};continue}if(q.kreis){const k=WK.knoechel(s),p=[zw(k[0],q.zu[0],.5),-q.hub,zw(k[2],q.zu[2],.5)];K.fuehre[s]=WK.fussZiel(reicht(s,p),q.g1,.35,{hoechst:A.fussKraft,weich:2e-7});continue}
      const w=quint(x*.72+.28*sanft(x)),weit=Math.hypot(q.zu[0]-q.von[0],q.zu[2]-q.von[2]),nk=cl(weit/12,.25,1),
       // Könner gleiten flach, Anfänger heben spät hoch und stampfen
       y=Math.sin(Math.PI*Math.pow(x,zw(1.25,.85,u)))**2*q.hub*nk,p=[zw(q.von[0],q.zu[0],w),Math.min(0,-y+Math.min(0,q.von[1])*(1-sanft(x*1.6))),zw(q.von[2],q.zu[2],w)],

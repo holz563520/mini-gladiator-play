@@ -86,7 +86,7 @@ function tragen(g,x,y,d,art,t,neu){function q(a,b,w,h,c){R(g,d>0?x+a:x-a-w,y+b,w
  else if(art==='brief'){arm(-44,6);k(9,-59,13,16,'#f3e6c2');for(i=0;i<5;i++)q(11,-57+i*2+(i>2?1:0),i%2?7:9,1,'#8a7452');q(16,-46,3,2,'#c0263a');q(17,-44,1,1,'#c0263a')}
  else if(art==='kissen'){k(3,-45,19,11,'#f1ecdc');q(3,-45,19,2,'#fffdf2');q(3,-36,19,2,'#cfc7ae');q(8,-42,5,3,'rgba(150,110,40,.55)');q(16,-40,2,2,'#8a1f1a');if(!neu){q(6,-38,7,5,RAND);q(6,-37,6,3,HAUT)}}
  else if(art==='muenzen'){arm(-39,7);k(9,-45,11,7,'#6b3a24');q(9,-45,11,1,'#94573a');for(i=0;i<4;i++)q(10+i*2,-47-(i&1),3,2,i&1?'#ffe08a':'#e0ac3a');w=t%1.6;if(w<.5)q(14,Math.round(-47-Math.sin(w*6.28)*12),2,2,'#ffe08a')}
- else if(art==='kreide'){w=Math.round(Math.sin(t*11)*2);arm(-53+w,6);q(12,-55+w,4,2,'#f4f0e4')}
+ else if(art==='kreide'){w=Math.round(Math.sin(t*11)*2);arm(-53+w,6);q(neu?11:12,(neu?-52:-55)+w,4,2,'#f4f0e4')}
  else if(art==='nagel'){arm(-41,6);k(12,-48,2,9,EISEN[1]);k(10,-50,6,2,EISEN[2])}}
 function p5(t){return Math.round(Math.sin(t*14))}
 

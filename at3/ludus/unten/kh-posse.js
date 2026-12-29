@@ -96,7 +96,7 @@ var STEHT={};
 function steht(g,wer,p,t){if(!FIG)return false;var dok=wer==='doktor',A=root.L4VALERIA2,q=STEHT[wer]||(STEHT[wer]=puppe(0,0)),geht=p.pose==='gehen',s=geht?sin(p.ph):0,i,H=null,G=[null,null];if(!A._mit){A._mit=1;A.mit(U.leinwand);FIG.mit(U.leinwand)}
  q.x=p.x;q.fy=p.fy;q.hoch=p.hoch||0;q.vx=q.vy=q.senk=q.kx=q.ky=0;q.kw=0;q.neig=0;q.geht=geht;q.ph=p.ph/1.1;q.blut=[];q.mi=p.mi||'ruhe';var x=p.x,y=p.fy+q.hoch,d=p.dir<0?-1:1;
  if(dok){q.h=[[x-11+s*3,y-14],[x+11+s*2,y-26]];if(p.pose==='hammer'||p.pose==='winken'){var w=sin(t*(p.pose==='hammer'?10:12));q.h[1]=[x+13+w*2,y-54-w*2];G[1]=-1.4+w*.2;H=[q.h[1],.15+w*.25];q.mi='auf'}else{G[1]=-1.2;H=[q.h[1],.45+s*.05]}if(p.pose==='schauen')q.kw=.12*d}
- else{q.h=[[x-8,y-18],[x+8,y-18]];if(geht)q.h=[[x-9-s*3,y-16],[x+9-s*3,y-16]];if(p.pose==='winken')q.h[1]=[x+13+sin(t*12)*2,y-46];if(p.pose==='schauen'){q.mi='rollen'}}
+ else{q.h=[[x-8,y-18.7],[x+7.5,y-18.7]];if(geht)q.h=[[x-7.5-s*2.6,y-19],[x+7-s*2.6,y-19]];if(p.pose==='winken')q.h[1]=[x+12+sin(t*12)*1.6,y-42];if(p.pose==='schauen'){q.mi='rollen'}}
  g.imageSmoothingEnabled=false;if(dok)koerperD(g,q,t,0);else koerperV(g,q,t);if(H)setz(g,W.hammer(),H[0][0],H[0][1],H[1]);armeNeu(g,q,dok);if(q.nach){q.nach(g);q.nach=null}haendeNeu(g,q,dok,G);return true}
 function kopfOben(p){return p===Z.V?p.fy-51+p.senk:p.fy-62+p.senk}
 function doktorHinten(g){if(FIG)return koerperD(g,Z.D,Z.uhr,Z.voll);var d=Z.D,sw=Z.voll?sin(Z.uhr*2.1)*1.6:0,x=d.x+sw,y=d.fy+d.senk+(d.geht?-abs(sin(d.ph))*1.4:sin(Z.uhr*2)*.4),t=DAT,i;g.imageSmoothingEnabled=false;

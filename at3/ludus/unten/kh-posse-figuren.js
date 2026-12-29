@@ -95,7 +95,8 @@ function raus(l,o,r,u,rand,innen){var x,y,i,R=zahl(rand);l=max(1,l-1);o=max(1,o-
 // Der Ellbogen will nach unten außen. Zeigt der Arm selbst dorthin, wird er im Bild gerade und klappt danach stetig auf die andere Seite: nie ein Sprung
 function ellbogen(s,h,l1,l2,seite){var dx=h[0]-s[0],dy=h[1]-s[1],d=Math.hypot(dx,dy)||.01,m=min(d,l1+l2-.01),ux=dx/d,uy=dy/d,a=(l1*l1-l2*l2+m*m)/(2*m),q=Math.sqrt(max(0,l1*l1-a*a)),c=kl((-uy*seite*.55+ux*.85)*2.1,-1,1);if(d<1){a=0;q=l1}return[s[0]+ux*a-uy*q*c,s[1]+uy*a+ux*q*c,c]}
 var FORM={kittel:{l:[23.5,23.5],o:[[3.7,4.2,4,3.6,3.5],[3.8,4.4,3.9,3.7,3.5]],u:[[3.5,3.8,3.5,3.2,3.6],[3.5,3.6,3.4,3.2,3.6]],hand:.84,gelenk:2.2,beuge:.6},
- schwester:{l:[19,19],o:[[2.9,3.2,3,2.6,2.3],[2.9,3.2,2.9,2.6,2.4]],u:[[2.4,2.9,2.6,2.1,1.7],[2.4,2.8,2.4,2,1.7]],aermel:.34,gelenk:1.7,beuge:.45}};
+ // Valeria (Thomas 29.12.2026): schlanke, glatte Arme, hängend liegt das Handgelenk auf Höhe des Schritts. Vorher 19 + 19 Punkte lang und mit Bizeps
+ schwester:{l:[12,11.5],o:[[2.3,2.4,2.2,2,1.9],[2.3,2.4,2.2,2,1.9]],u:[[1.9,2,1.8,1.6,1.4],[1.9,2,1.8,1.6,1.4]],aermel:.42,gelenk:1.4,beuge:0,glatt:1}};
 function lies(A,t){t=kl(t,0,1)*4;var i=min(3,flo(t));return A[i]+(A[i+1]-A[i])*(t-i)}
 // o: {form, seite −1 links | 1 rechts im Bild, haut, tuch, rand}. s, h in Weltpunkten. → {e: Ellbogen in Weltpunkten, w: Richtung des Unterarms}
 function arm(g,s,h,o){flaeche();var F=FORM[o.form],mx=AW>>1,x0=rund(s[0]/M)*M-mx*M,y0=rund(s[1]/M)*M-mx*M,S=[mx+.5,mx+.5],Z=[(h[0]-x0)/M,(h[1]-y0)/M],d=Math.hypot(Z[0]-S[0],Z[1]-S[1]),L=F.l[0]+F.l[1]-.3;if(d>L){Z=[S[0]+(Z[0]-S[0])*L/d,S[1]+(Z[1]-S[1])*L/d]}Z=[rund(Z[0]*2)/2,rund(Z[1]*2)/2];
@@ -113,14 +114,14 @@ function armMalen(S,Z,o){
     if(k){if(v>F.hand-.1)c=v>F.hand-.045?3:c===0?1:c;else if(U<9&&inn){var f=(U-n*dr*2.2+20)%3.4;if(f<1)c=3;else if(f<2)c=0}else if(abs(n*dr+.25)<.12&&v>.3&&v<.7)c=2}else{if(q.l-U<8&&inn){f=(q.l-U-n*dr*2.2+20)%3.4;if(f<1)c=3;else if(f<2)c=0}else if(abs(n*dr+.1+v*.5)<.11&&v>.16&&v<.62)c=2;if(U<2&&c===1)c=0}
     if(k&&v>.3&&hs(flo(U/2),flo(V/2)+9)>.86){FA[i=y*AW+x]=bl[hs(flo(U/2),3)>.5?0:1];NR[i]=1;continue}}
    else if(st){if(v>F.aermel-.06)c=3;else if(c===1&&v<.12)c=0}
-   else{// Haut: Bizeps und Speiche als weiche Wölbung, Falte in der Beuge
+   else if(!F.glatt){// Haut: Bizeps und Speiche als weiche Wölbung, Falte in der Beuge
     if(!k&&c===1&&abs(v-.55)<.16&&n*dr>.15&&n*dr<.7)c=lx*dr>0?0:2;if(!k&&v>.36&&v<.8&&abs(n*dr-.02)<.13&&flex>.2)c=2;if(k&&U<1.6&&inn&&flex>.25)c=3;if(k&&c===1&&v>.12&&v<.5&&n*dr<-.1&&n*dr>-.6&&lx*dr<0)c=0;if(k&&v>.93)c=2}
    i=y*AW+x;FA[i]=C[c];NR[i]=1}}
  var e,ka=zahl((o.tuch||o.haut)[3]);e=raus(l,t,r,u,o.rand||RAND,function(X,Y){var a=X-S[0],b=Y-S[1];return a*a+b*b<46&&a*o.seite<2.5&&b>-4?ka:0});e.E=E;e.w=Math.atan2(B.ey,B.ex);return e}
 
 // ══════ Hände ══════ o: {haut, rand, nagel, griff: Winkel des Griffs | null, w: Richtung des Unterarms, klein, seite}
 function hand(g,x,y,o){flaeche();var mx=AW>>1,q=PI/36,zu=o.griff!=null,a=zu?rund(o.griff/q):null,w=rund((o.w==null?PI/2:o.w)/q);merk(g,['h',o.haut[1],o.nagel,o.klein?1:0,o.seite,a,w].join(),rund(x/M)*M-mx*M,rund(y/M)*M-mx*M,function(){return handMalen({haut:o.haut,rand:o.rand,nagel:o.nagel,klein:o.klein,seite:o.seite,griff:zu?a*q:null,w:w*q})})}
-function handMalen(o){var mx=AW>>1,T=o.haut.map(zahl),NA=zahl(o.nagel||'#f2dcc4'),zu=o.griff!=null,w=o.w==null?PI/2:o.w,ax,ay,px,py,K=o.klein?.86:1,X,Y,i,c;
+function handMalen(o){var mx=AW>>1,T=o.haut.map(zahl),NA=zahl(o.nagel||'#f2dcc4'),zu=o.griff!=null,w=o.w==null?PI/2:o.w,ax,ay,px,py,K=o.klein?.7:1,X,Y,i,c;
  if(zu){ax=Math.cos(o.griff);ay=Math.sin(o.griff);px=-ay;py=ax;if(px*Math.cos(w)+py*Math.sin(w)<0){px=-px;py=-py}if(ay>0||ay===0&&ax<0){ax=-ax;ay=-ay}}else{px=Math.cos(w);py=Math.sin(w);ax=-py;ay=px}
  var L=4.4*K,B=3.5*K,ds=o.seite>0?-1:1;
  for(Y=-10;Y<=10;Y++)for(X=-10;X<=10;X++){var u=(X*ax+Y*ay)/1,v=X*px+Y*py,q=null;
@@ -187,7 +188,7 @@ function gliedMalen(g,x0,x1,cy,d,T,o){var h=d/2,ende=x1-(o.ende?o.bein?46:52:0),
   form(g,ende-4,cy-h-2,ende+34,cy+h+2,function(X,Y){var a=(X-ende-13)/17,b=(Y-cy)/(h*.93);if(Math.pow(abs(a),3)+Math.pow(abs(b),2.6)>1)return null;for(var i=0;i<4;i++)if(Math.hypot(X-ende-25,Y-cy+h*.62-i*h*.42)<2.4)return T[0];if(X>ende+4&&X<ende+23&&abs((Y-cy+h*.62+h*.21)%(h*.42)-.8)<.7)return T[2];return b>.66?T[3]:b>.3?T[2]:b<-.5?T[0]:T[1]});kugel(g,ende+4,cy-h*.62,ende+25,cy-h*1.18-z,6,4.4,T,{gelenk:1,nagel:'#e8c8a8'})}
  if(o.ende&&o.bein){var fx=ende+20;[[0,4.6],[1,3.6],[2,3.4],[3,3.1],[4,2.8]].reverse().forEach(function(q){kugel(g,fx-3+q[0]*3.6,cy-h*1.15+q[0]*1.4+z,fx-5+q[0]*4.4,cy-h*1.62+q[0]*2.6+z,q[1]+.4,q[1],T,{nagel:'#e8d8b0'})});
   form(g,ende-6,cy-h*1.4+z-2,ende+44,cy+h+4+z,function(X,Y){var v=(Y-cy-z+h*1.35)/(h*2.3);if(v<0||v>1)return null;var l=fx-9+5*Math.sin(v*PI),w=22-3*Math.sin(v*PI)+(v>.75?4*(1-Math.pow((v-.87)/.13,2)):0),a=(X-l)/w;if(a<0||a>1||v>.9&&Math.pow((a-.5)*2,4)+Math.pow((v-.9)/.1,2)>1)return null;return a>.82?T[3]:a>.6?T[2]:v>.86?T[2]:a<.24?T[0]:abs(a-.42)<.05&&v<.5?T[2]:T[1]})}}
-root.L4POSSEFIG={MASS:M,W:W,H:H,OX:OX,OY:OY,RAND:RAND,HAUT:HAUT,TUCH:TUCH,HALS:-68,SCHULTER:[[-8.5,-61],[8.5,-61]],HUEFTE:-26,MIENEN:['ruhe','auf','schreck','voll','zu'],LANG:{kittel:47*M,schwester:38*M},unten:unten,rumpf:rumpf,kopf:kopf,neige:neige,setze:setze,dreh:dreh,arm:arm,ellbogen:ellbogen,hand:hand,
+root.L4POSSEFIG={MASS:M,W:W,H:H,OX:OX,OY:OY,RAND:RAND,HAUT:HAUT,TUCH:TUCH,HALS:-68,SCHULTER:[[-8.5,-61],[8.5,-61]],HUEFTE:-26,MIENEN:['ruhe','auf','schreck','voll','zu'],LANG:{kittel:47*M,schwester:(FORM.schwester.l[0]+FORM.schwester.l[1])*M},unten:unten,rumpf:rumpf,kopf:kopf,neige:neige,setze:setze,dreh:dreh,arm:arm,ellbogen:ellbogen,FORM:FORM,hand:hand,
  gross:gross,aermel:aermel,flach:flach,pinzette:pinzette,feilhand:feilhand,glied:glied,kugel:kugel,
  mit:function(fn){if(MACH!==fn){frei();MACH=fn}},frei:frei};
 function frei(){for(var k in MERK)MERK[k].width=MERK[k].height=0;MERK={};DREH.forEach(function(d){d.c.width=d.c.height=0});DREH=[];GROSS.forEach(function(d){d.c.width=d.c.height=0});GROSS=[];ALT.forEach(function(e){e.c.width=e.c.height=0});ALT.clear();POOL=[];if(FC2){FC2.width=FC2.height=0;FC2=FG=FI=FU=null}if(AFL){AFL.width=AFL.height=0;AFL=AG=AI=AU=null}}
