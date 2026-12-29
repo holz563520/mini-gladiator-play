@@ -33,7 +33,7 @@ const A={
   zieht:{lauert:[120,190],kommt:[420,760],loest:[220,420],weicht:2200,wehrt:1200},       // … und wie schnell er darauf kommt
   ausfall:{slash:15,thrust:17,overhead:14,spin:10,boden:9,faust:15},anlauf:.62,legtFest:5,sieht:[.34,.22],hueftweit:36,loesen:190,                           // so weit trägt der Ausfallschritt; ms nach dem Treffpunkt löst er sich
   ruhe:[[.9,2.4],[1.2,2.5]],weit:34,eng:14,bogen:[12,24],stich:9,                                       // Lauern: so lange bleibt er stehen [von, bis], Weg beim Umkreisen, kleiner Schritt vor oder zurück
-weich:2.5e-7,mit:.07,uebernahme:.4,kopf:.15,wweich:2e-9,hoechst:5,dreher:8,fussKraft:2.4e5,fussDreh:200,hoehe:[330,34],   // wie eng die Physik dem Plan folgt: Nachgiebigkeit für Ort und Drehung, Höchstkraft (mal Gewicht, mal Aufrichtkraft); Feder der Höhe
+weich:2.5e-7,mit:.07,uebernahme:.4,kopf:.15,wweich:2e-9,hoechst:5,dreher:8,fussKraft:2.4e5,flugWeich:1/* BF2-13: im Flug hält er den Oberkörper so viel nachgiebiger */,fussDreh:200,hoehe:[330,34],   // wie eng die Physik dem Plan folgt: Nachgiebigkeit für Ort und Drehung, Höchstkraft (mal Gewicht, mal Aufrichtkraft); Feder der Höhe
   huefteVor:85,setztSich:1.6,zurueckIn:.3,                                            // Schlag: so viel eher als die Hand dreht die Hüfte (ms, Legende), so tief setzt er sich hinein; so lange blendet er zurück in die Wache
   rueckt:[2.5,7],weg:17,stuerzt:[2,2.5]},                                             // ab so viel Abweichung rückt der Plan nach, ab da ist er aus dem Tritt; ab so viel Wucht wirft es ihn um
  // BF3 Nachgeben unter Treffer, Stoß und Hindernis (bewegung/nachgeben.js)
