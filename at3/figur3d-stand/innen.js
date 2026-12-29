@@ -48,6 +48,8 @@ function Innen(M,o={}){const K=M.K,Q=o.WERTE||ST.WERTE,B=bauplan(K,o.PLAN),{L,N,
  // Gehirn und Genick wirken im selben Augenblick. oben = ganz oben am Schädel durchtrennt
  I.schlagartig=oben=>{const g=sch('gehirn'),KQ=Q.kopf;if(g>=KQ.hirn)return sterbe('Tödliche Schädelverletzung');if(oben&&sch('halswirbel')>=2)return sterbe('Genickbruch');if(g>0){I.hirnblut=Math.max(I.hirnblut||0,KQ.blut[0]*Math.pow(g,KQ.blut[1]));I.ko=Math.max(I.ko,g>=KQ.aus?1e6:KQ.stich);I.dumpf=Math.max(I.dumpf,KQ.stich*3);I.wach=0}folgen()};
  // ══════ Treffer ══════
+ // BF2-14: welche Knochen liegen auf dieser Geraden? Verletzt nichts. [[Name, Stücklänge]]
+ I.knochenAuf=(von,ri)=>{const s=strahl(von,ri,1e4,0,1e6);return s?[...s.weg].filter(([i])=>L[i].art==='knochen').map(([i,w])=>[L[i].grund,w.lang]):[]};
  I.treffer=q=>{const t=q.welt?-1:T[q.teil],ri=norm(q.welt?q.ri:qd(lies.q(K,t),q.ri)),von=q.welt?q.p:welt(t,q.p),breite=q.breite??2,tiefe=q.tiefe??0,wucht=q.wucht??0,neu=[],teile=new Map(),br=new Map(),fl=new Map();let kopf=null;
   const merke=(m,k,v)=>{const a=m.get(k);if(!a||a.x<v.x)m.set(k,v)};
   if(q.art==='stumpf'){// die Wucht läuft in den Körper hinein und wird mit dem Abstand kleiner

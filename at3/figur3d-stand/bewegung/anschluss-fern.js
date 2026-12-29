@@ -10,7 +10,7 @@
 //   KD6l: g.pfeil {spitze, gramm} = so sieht er aus, beim Malen P.pfeil={...g.pfeil,stumpf:g.lage==='steckt'&&g.stumpf}, auf der Sehne P.pfeil=KA.pfeil.
 //   KD6j: KA.pfeil = {pfund, gramm, spitze:'duenn'|'normal'|'breit', kraft} (im Mann als pfeil:{…} angeben, jederzeit änderbar). Tempo, Gewicht, Streuung, Zieh- und Spannzeit kommen dann aus ../pfeil.js, die Stelle heißt z. B. 'pfeil-duenn'. Fehlt eine Angabe, gilt die übliche (50 Pfund, 62 g, 175 Pfund, 80 g, normal, Kraft des Mannes). Ohne KA.pfeil bleibt jeder Schuss wie vor KD6j.
 //   KA.netz = {bis} solange er im Netz hängt: kein Schlag, kein Block, kein Ausweichen, kleine Schritte.
-//   Ereignisse: 'los' {wer, art, tempo, hand = so schnell war die Hand wirklich (m/s)} · 'treffer' wie sonst, dazu geschoss, steckt, imBlech (steckt nur in der Rüstung, darunter keine tiefe Wunde) · 'prallt' {an} · 'boden' · 'faengt' · 'frei'
+//   Ereignisse: 'los' {wer, art, tempo, hand = so schnell war die Hand wirklich (m/s)} · 'treffer' wie sonst, dazu geschoss, steckt, imBlech (Spitze durch, der Schaft hängt in der Rüstung, darunter 1 bis 4 cm tief), druck (BF2-14: Wucht geteilt durch das, was die Rüstung dort aushält, null ohne Rüstung), tiefe (cm) · 'prallt' {an} · 'boden' · 'faengt' · 'frei'
 (function(W){'use strict';
 const node=typeof module==='object'&&module.exports,B=node?require('./kern.js'):W.KD_BEWEGUNG;W.KD_BEWEGUNG=B;
 const P=node?require('../physik.js'):W.KD3PHYSIK,SD=node?require('../schaden.js'):W.KD4SCHADEN,PF=node?require('../pfeil.js'):W.KDPFEIL;
@@ -23,14 +23,16 @@ const ZAHL={
  javelin:{hit:620,dauer:1150},throwaxe:{hit:560,dauer:1100},net:{hit:640,dauer:1200},
  streut:120/* daneben aus kampf-werte.js gilt auf diese Weite, doppelt so weit streut es doppelt */,
  luft:{arrow:.12,bolt:.12,javelin:.05,throwaxe:.05,net:.9}/* so viel Tempo nimmt die Luft je Sekunde */,
- // Rückmeldung von Thomas (29.12.2026): Man sieht nie die Spitze, sie sitzt immer ganz drin (spitze = ihre Länge samt Rand der Rüstung), darüber hinaus so tief, wie der Schuss durchschlägt. blech: so viel weiter bei wenig und bei viel Wucht (bis joule), fleisch: Anteil der gerechneten Tiefe
- sitzt:{spitze:{arrow:8.2,bolt:7.8},blech:[0,2.4],joule:100,fleisch:.6},
+ // Rückmeldung von Thomas (29.12.2026): Man sieht nie die Spitze, sie sitzt immer ganz drin (spitze = ihre Länge samt Rand der Rüstung). BF2-14: darüber hinaus so tief, wie die Wunde ist: [cm, Punkte weiter], dazwischen gerade
+ sitzt:{spitze:{arrow:8.2,bolt:7.8},weiter:[[1,0],[4,1.4],[8,3],[15,5],[30,8],[60,12]],
+  // Hinten heraus (Wunsch von Thomas, 29.12.2026): Was nach dem Körper an Joule übrig ist, muss noch durch die Haut und die Rüstung hinten. rippe = so viel kostet eine Rippe, knochen = so viel kostet es, genau mittig durch Wirbel, Brustbein oder Schenkelknochen zu gehen: Das schafft nur, wem danach noch etwas übrig bleibt, und auch der nur so oft wie selten (Vorgabe von Thomas), mitte = so lang muss der Weg im Knochen sein, raus = so weit schaut er heraus [knapp, viel] bis joule, wunde = cm tief am Rücken
+  hinaus:{echt:.75/* die Figur ist dicker als ein echter Mann, so viel davon zählt */,rippe:14,knochen:{arrow:50,bolt:100},selten:.15,mitte:1,raus:[1,9],joule:60,wunde:3}},
  fahne:{arrow:38,bolt:38,javelin:12}/* so schnell dreht die Spitze in die Flugrichtung */,
  axt:2.1/* Umdrehungen je Sekunde ungefähr */,axtFehl:[34,6]/* Grad, so schlecht passt die Drehung zur Entfernung */,
  netz:{oeffnet:.2,weit:15,ueber:.12/* so offen hängt es über ihm */,dauer:q=>2.25+.63*q/* Sekunden, wie in 1.0 */,guete:3,schritt:.3,kraft:.55},
  prall:.28/* so viel Tempo bleibt beim Abprallen */,
- // BF2-12: Pfeil und Bolzen bleiben in der Rüstung stecken, wenn sie nicht durchkommen. schraeg = ab diesem Winkel gleiten sie ab (0 = genau senkrecht), prallt = so oft trotzdem an Eisen dieser Güte, wipp = der Schaft schwingt nach: Grad, Schwünge je Sekunde, Sekunden bis auf ein Drittel, Ende
- blech:{schraeg:65,prallt:{5:.1,6:.2},wipp:[6,7,.16,.9]},hoechstens:80};
+ // BF2-14: Maß ist druck = Wucht geteilt durch das, was die Rüstung dort gegen diese Spitze aushält. Unter prallt: Er prallt ab und beult das Blech. Von dort bis 1: Er hängt in der Rüstung, die Spitze ist haengt[0] bis haengt[1] cm im Fleisch. Darüber geht er durch, wenigstens haengt[1] cm. schraeg = ab diesem Winkel gleitet er ab (0 = genau senkrecht), delle = Fläche der Beule in cm², wipp = der Schaft schwingt nach: Grad, Schwünge je Sekunde, Sekunden bis auf ein Drittel, Ende
+ blech:{schraeg:65,prallt:.45,haengt:[1,4],delle:1.5,wipp:[6,7,.16,.9]},hoechstens:80};
 const ART={bow:'arrow',crossbow:'bolt',javelin:'javelin',throwaxe:'throwaxe',net:'net'},STELLE={bow:'pfeil',crossbow:'bolzen'},NAME={'schuss-bogen':'bow','schuss-armbrust':'crossbow','wurf-speer':'javelin','wurf-axt':'throwaxe','wurf-netz':'net'},SEHNE=k=>k==='bow'||k==='crossbow';
 const fernArt=t=>t&&t.art==='schlag'&&NAME[t.schlag]||null;
 // Bogen und Armbrust als „Klinge“ für Physik und Nahkampf, Zahlen aus kampf-werte.js (fern)
@@ -116,18 +118,31 @@ function Geschosse(D,H){const L=D.geschosse=[],{WE,melde,schlage,tempo,strecken,
   else{g.x=add(g.x,n,1);pralle(g,n,netz?.15:ZAHL.prall,'schild')}}
  function trifft(g,C,p,ob,i,lp,hb,st,gut){const c=C.M.K,A=g.wer,rc=sub(p,lies.ort(c,i)),vp=add(g.v,kr(g.o,sub(p,g.x))),vr=sub(vp,tempo(c,i,rc)),v=len(vr);if(v<1)return false;const r0=mal(vr,1/v),ms=v/METER,axt=g.art==='throwaxe',n=norm(qd(lies.q(c,i),grad(lp,hb)));if(dot(r0,n)>.35)return false;/* geht schon wieder hinaus */
   let kipp=0,quer=null;if(axt){const kante=qd(g.q,[1,0,0]),lang=ri(g),qu=sub(r0,mal(lang,dot(r0,lang)));kipp=gut?Math.acos(cl(dot(norm(qu),kante),-1,1))/RAD:90;quer=lang}else if(st==='schaft')quer=null;
-  const tot=C.I.tot,r=SD.treffer(C.I,C.ziel,{waffe:g.waffe,stelle:st,tempo:ms,masse:g.kilo,nach:0,welt:true,p:add(p,r0,-3),ri:r0,...(quer?{quer}:{}),kipp});if(!r)return false;
-  const fleisch=gut&&!!r.fleisch&&!!SD.WERTE.WAFFEN[g.waffe].st[st].steckt&&!r.ab,imBlech=!fleisch&&gut&&(g.art==='arrow'||g.art==='bolt')&&haelt(g,C,r),drin=fleisch||imBlech;
-  if(!tot){A.KA.stat.treffer++;const e={was:'treffer',wer:A.nr,auf:C.nr,p,ri:r0,joule:r.joule,tempo:ms,winkel:r.winkel||0,kipp,stelle:st,waffe:g.waffe,wie:r.wie,teil:r.teil,ab:r.ab,wunden:r.wunden.map(w=>[w.kind,w.teil]),durchstich:r.durchstich,tiefe:r.tiefe||0,masse:g.kilo,schlag:g.schlag,geschoss:g.art,steckt:drin,imBlech,tot:C.I.tot,r};melde(e);D.wunden.push(e);A.KA.traf=e;C.KA.bekam=e;
+  const tot=C.I.tot,r=SD.treffer(C.I,C.ziel,{waffe:g.waffe,stelle:st,tempo:ms,masse:g.kilo,nach:0,welt:true,p:add(p,r0,-3),ri:r0,...(quer?{quer}:{}),kipp,...(ZAHL.sitzt.spitze[g.art]?{mindest:ZAHL.blech.haengt[1]}:{})});if(!r)return false;
+  if(ZAHL.sitzt.spitze[g.art]&&gut)r.druck=druck(r);
+  const fleisch=gut&&!!r.fleisch&&!!SD.WERTE.WAFFEN[g.waffe].st[st].steckt&&!r.ab,hin=fleisch&&ZAHL.sitzt.spitze[g.art]?hinaus(g,C,i,p,r0,r):0,imBlech=!fleisch&&gut&&!!ZAHL.sitzt.spitze[g.art]&&haelt(g,C,r,p,r0),drin=fleisch||imBlech;
+  if(!tot){A.KA.stat.treffer++;const e={was:'treffer',wer:A.nr,auf:C.nr,p,ri:r0,joule:r.joule,tempo:ms,winkel:r.winkel||0,kipp,stelle:st,waffe:g.waffe,wie:r.wie,teil:r.teil,ab:r.ab,wunden:r.wunden.map(w=>[w.kind,w.teil]),durchstich:r.durchstich,tiefe:r.tiefe||0,masse:g.kilo,schlag:g.schlag,geschoss:g.art,steckt:drin,imBlech,druck:r.druck??null,tot:C.I.tot,r};melde(e);D.wunden.push(e);A.KA.traf=e;C.KA.bekam=e;
    const w=r.joule*(r.wunden.length?1:.4)/60;C.KA.benommen=Math.max(C.KA.benommen,cl(.12+.45*w*(1.3-.7*C.KA.u),0,.8));if(C.KA.tat&&C.KA.tat.art==='schlag'&&C.KA.tat.ms<C.KA.tat.hit*.9&&w*(1.25-.8*C.KA.u)>.45)C.KA.tat=null;C.KA.pause=Math.max(C.KA.pause,300);/* gestoßen wird er mit dem Schwung, den das Geschoss wirklich hat: Ein Pfeil sticht tief, schiebt aber kaum */C.KA.getroffen(r0,Math.min(w,g.kilo*ms/12),i,r.joule,r.teil,p)}
   schlage(c,i,rc,mal(r0,g.kilo*v*(drin?1:1.25)));
-  if(drin){const tief=g.art==='arrow'||g.art==='bolt'?sitzt(g,C,i,p,r0,r,imBlech):cl((r.tiefe||2)/CM,1,axt?6:(g.vorn+g.hinten)*.55),qi=lies.q(c,i),x=add(add(g.x,sub(p,add(g.x,qd(g.q,ob)))),r0,tief);g.lage='steckt';g.in={C,i,p:qd(qk(qi),sub(x,lies.ort(c,i))),q:qm(qk(qi),g.q)};if(imBlech){/* er wippt um die Stelle, an der er steckt, auf und ab */const y=ri(g),a=kr(y,[0,1,0]);g.in.wipp={t:0,um:qd(qk(qi),sub(p,lies.ort(c,i))),achse:qd(qk(qi),len(a)>.1?norm(a):[1,0,0])}}g.v=[0,0,0];g.o=[0,0,0];folge(g)}
+  if(drin){const tief=g.art==='arrow'||g.art==='bolt'?sitzt(g,C,i,p,r0,r,hin):cl((r.tiefe||2)/CM,1,axt?6:(g.vorn+g.hinten)*.55),qi=lies.q(c,i),x=add(add(g.x,sub(p,add(g.x,qd(g.q,ob)))),r0,tief);g.lage='steckt';g.in={C,i,p:qd(qk(qi),sub(x,lies.ort(c,i))),q:qm(qk(qi),g.q)};if(imBlech){/* er wippt um die Stelle, an der er steckt, auf und ab */const y=ri(g),a=kr(y,[0,1,0]);g.in.wipp={t:0,um:qd(qk(qi),sub(p,lies.ort(c,i))),achse:qd(qk(qi),len(a)>.1?norm(a):[1,0,0])}}g.v=[0,0,0];g.o=[0,0,0];folge(g)}
   else{g.x=add(g.x,n,1);pralle(g,n,ZAHL.prall,'leib')}return true}
  // Wie tief steckt er (Punkte, Spitze ab der Haut)? Ist er nicht durch, endet der Schaft im Körperteil und g.stumpf sagt dem Bild: keine Spitze malen. Ist er durch, schaut sie hinten heraus
- const sitzt=(g,C,i,p,r0,r,imBlech)=>{const S=ZAHL.sitzt,sp=S.spitze[g.art],in1=d=>{const l=C.I.ort(i,add(p,r0,d));return C.I.B.H[i].some(z=>haut(l,z)<0)};let dick=0;for(let d=.5;d<30;d+=.5)if(in1(d))dick=d;g.stumpf=!r.durchstich;
-  const t=sp+(imBlech?zw(...S.blech,cl(r.joule/S.joule,0,1)):S.fleisch*(r.tiefe||2)/CM);return Math.min(r.durchstich?Math.max(t,dick+sp):Math.min(t,Math.max(sp,dick+sp-3)),(g.vorn+g.hinten)*.8)};
- // BF2-12: Kommt er nicht durch, hält ihn die Rüstung fest, außer er trifft sehr schräg oder (manchmal) auf Eisen der besten Güte
- const haelt=(g,C,r)=>{const Z=ZAHL.blech,b=r.blech&&r.blech[0];if(!b||r.winkel>Z.schraeg)return false;const R=C.ziel.ruestung[b.id],w=(R.stoff||'metal')==='metal'&&Z.prallt[R.q??3]||0;return!w||g.wer.KA.wurf()>=w};
+ const weiter=cm=>{const L=ZAHL.sitzt.weiter;for(let i=1;i<L.length;i++)if(cm<=L[i][0])return zw(L[i-1][1],L[i][1],cl((cm-L[i-1][0])/(L[i][0]-L[i-1][0]),0,1));return L[L.length-1][1]};
+ const dicke=(C,i,p,r0)=>{let d1=0;for(let d=.5;d<30;d+=.5){const l=C.I.ort(i,add(p,r0,d));if(C.I.B.H[i].some(z=>haut(l,z)<0))d1=d}return d1};
+ const sitzt=(g,C,i,p,r0,r,hin)=>{const S=ZAHL.sitzt,sp=S.spitze[g.art],dick=dicke(C,i,p,r0),t=sp+weiter(r.tiefe||0);g.stumpf=!r.durchstich;return Math.min(r.durchstich?Math.max(t,dick+sp+zw(...S.hinaus.raus,cl(hin/S.hinaus.joule,0,1))):Math.min(t,Math.max(sp,dick+sp-3)),(g.vorn+g.hinten)*.8)};
+ // Kommt er hinten wieder heraus? Gibt die Joule, die dann noch übrig sind, und macht dort die zweite Wunde. Den Kopf entscheidet weiter innen.js allein (BF2-20)
+ const hinaus=(g,C,i,p,r0,r)=>{const Z=ZAHL.sitzt.hinaus,s=SD.WERTE.WAFFEN[g.waffe].st[g.stelle],KO=SD.WERTE.KOERPER,dick=dicke(C,i,p,r0),cm=dick*KO.punkt*Z.echt,x=add(p,r0,dick),gross=r.teil==='chest'||r.teil==='belly'?r.teil:/^.(h|f)$/.test(r.teil)?'hand':/^.s$/.test(r.teil)?'schulter':/a$/.test(r.teil)?'arm':'bein',mu=Math.min(cm,2*(KO.muskel.dick[gross]||1)),f=Math.pow(s.flaeche/.1,.6);
+  let E=r.fleisch-(mu*KO.muskel.stich+(cm-mu)*KO.innen.stich)*s.breite-KO.haut.stich*f;if(!r.durchstich){if(r.teil==='head'||cm>s.tief)return 0;const K=C.I.knochenAuf(add(p,r0,-3),r0);if(K.some(([n])=>n==='rippen'))E-=Z.rippe;if(K.some(([n,l])=>n!=='rippen'&&l>=Z.mitte)){E-=Z.knochen[g.art];if(E<=0||g.wer.KA.wurf()>Z.selten)return 0}
+   for(const q of SD.ruestungHier(C.I,C.ziel,i,C.I.ort(i,x),x,r.teil).L)E-=q.s.stich*f*q.f;if(E<=0)return 0;
+   const w=C.I.treffer({art:'stich',welt:true,p:add(x,r0,3),ri:mal(r0,-1),tiefe:Z.wunde/KO.punkt,breite:s.breite/KO.punkt*1.6,wucht:KO.muskel.stich*s.breite*Z.wunde});if(w)r.wunden=r.wunden.concat(w.wunden);r.durchstich=true}
+  return Math.max(0,E)};
+ // BF2-14: Wucht geteilt durch das, was die Rüstung dort aushält, bei mehreren Schichten durch das, was er für alle zusammen bräuchte. null = keine Rüstung an dieser Stelle
+ const druck=r=>{const L=r.blech||[];if(!L.length||!(L[0].haelt>0))return null;let n=0;for(let k=L.length-1;k>=0;k--)n=Math.max(L[k].haelt,n+(n?SD.WERTE.WINKEL.dreh*L[k].haelt:0));return L[0].joule/n};
+ // Hält ihn die Rüstung auf, entscheidet druck. Hängt er, kommt die flache Stichwunde darunter dazu, sonst beult er das Blech
+ const haelt=(g,C,r,p,r0)=>{const Z=ZAHL.blech,L=r.blech||[],d=r.druck;if(d==null)return false;
+  if(r.winkel>Z.schraeg||d<Z.prallt){if(r.winkel<=Z.schraeg)for(const b of L)if(b.wie==='haelt'&&b.delle)Object.assign(b,{wie:'wucht',flaeche:Z.delle});return false}
+  const s=SD.WERTE.WAFFEN[g.waffe].st[g.stelle],KO=SD.WERTE.KOERPER,cm=zw(...Z.haengt,cl((d-Z.prallt)/(1-Z.prallt),0,1)),w=C.I.treffer({art:'stich',welt:true,p:add(p,r0,-3),ri:r0,tiefe:cm/KO.punkt,breite:s.breite/KO.punkt*1.6,wucht:KO.muskel.stich*s.breite*cm});
+  if(w){r.wunden=r.wunden.concat(w.wunden);r.spur=w.spur}r.tiefe=cm;for(const b of L)b.wie='durch';return true};
  // Steckt: geht mit dem Körperteil mit
  const folge=(g,h=0)=>{if(g.in.schild){const S=g.in.schild;if(g.in.C.KA.schild!==S){/* der Schild ist weg: es fällt */g.in=null;g.stumpf=false;g.lage='prallt';if(g.K)gibZurueck(g);return}g.x=B.schild.ausSchild(g.in.C.KA,g.in.p);g.q=qn(qm(S.Q,g.in.q));return}const n=g.in,c=n.C.M.K,qi=lies.q(c,n.i),w=n.wipp;let p=n.p,q=n.q;
   if(w){const[grad0,takt,ab,ende]=ZAHL.blech.wipp;w.t+=h;if(w.t>=ende)n.wipp=null;else{const d=qa(...w.achse,grad0*RAD*Math.exp(-w.t/ab)*Math.sin(w.t*takt*2*Math.PI));p=add(w.um,qd(d,sub(p,w.um)));q=qm(d,q)}}
