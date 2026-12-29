@@ -31,8 +31,8 @@ const A={
   ruestung:{nackt:null,leather:[18,62],medium:[36,50],metal:[92,38]}/* Joule gegen die Normspitze (0,1 cm²), ab diesem Winkel gleitet er ab */,
   guete:[.66,.8,.9,1,1.12,1.25,1.4],norm:[.1,.6],dreh:.85,doppelt:2.2/* so viel mehr Energie, dann gleitet er nicht ab */,haut:2.2,hautWinkel:78,
   // Was er im Körper anrichtet: [höchstens bei 2 cm Breite, wächst mit Breite hoch, Joule hinter Rüstung und Haut, Form]. tot10, tot2, aus = Anteil der Treffer, blut = Prozent Blut je Sekunde
-  folgen:{tot10:[.171,.453,82.9,1.846],tot2:[.343,.632,45.7,2.286],aus:[.475,.306,96.7,1.545],blut:[1.522,.831,37.3,1.676]},
-  gesicht:{gerade:41.3,schraeg:61.9/* Joule durch den Schädel */,sofort:1.3/* ab dieser Breite gleich tot */,blut:[.1,.75]}/* Lücke im Helm */,nie:{metal:'breit'}/* feste Regel von Thomas */,
+  folgen:{tot10:[0.017,1.44,38.266,7.913],tot2:[0.231,0.19,49.84,2.466],aus:[0.255,0.373,47.264,4.034],blut:[0.802,0.907,33.657,1.305]},
+  gesicht:{gerade:41.3,schraeg:61.9/* Joule durch den Schädel */,tot10:0,aus:1/* seit KD4c1-2: gerade durch den Schädel fällt er sofort, tot nach 15 bis 60 Sekunden */,blut:[.1,.6]}/* Lücke im Helm */,nie:{metal:'breit'}/* feste Regel von Thomas */,
   gewicht:{tot10:30,tot2:40,aus:30,blut:4},prall:.002/* je Joule, wenn er nicht durchkommt: nur damit mehr Wucht dann noch vorgeht */,
   knapp:{fehl:.06,pfund:2}/* so knapp daneben gilt noch als passend */,
   gruen:.85,gelb:.6}/* Ampel: Anteil am besten Nutzen */};

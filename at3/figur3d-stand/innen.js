@@ -25,7 +25,7 @@ const spielTeil=(t,p)=>{const n=TEIL[t],s=/L$/.test(n)?'l':'r';if(n==='kopf')ret
 
 function Innen(M,o={}){const K=M.K,Q=o.WERTE||ST.WERTE,B=bauplan(K,o.PLAN),{L,N,korb}=B,wille=cl((o.wille??50)/100,0,1),erf=(M.stufe-1)/9,festK=Q.bruch.robust[0]+Q.bruch.robust[1]*(o.robust??50),KR=Q.kreislauf,AT=Q.atem;
  // schaden: Organ, Ader, Sehne 0..1 · Knochen 0 heil, 1 angebrochen, 2 gebrochen, 3 zertrümmert
- const I={M,B,WERTE:Q,krumm:0,schaden:new Float64Array(L.length),muskel:new Float64Array(P.N)/* durchtrennte Fläche je Teil */,wunden:[],spuren:[],blut:100,druck:1,puls:KR.puls[0],luft:1,kollaps:[0,0],schmerz:0,ko:0,dumpf:0,hirndruck:0,versorgt:1,wach:1,tot:false,ursache:'',ohneLuft:0,
+ const I={M,B,WERTE:Q,krumm:0,schaden:new Float64Array(L.length),muskel:new Float64Array(P.N)/* durchtrennte Fläche je Teil */,wunden:[],spuren:[],blut:100,druck:1,puls:KR.puls[0],luft:1/* wie viel Luft die Muskeln haben: Ausdauer */,sauer:1/* Sauerstoff im Blut: davon leben Kopf und Herz */,beutel:0/* Blut im Herzbeutel */,muskeln:1,kollaps:[0,0],schmerz:0,ko:0,dumpf:0,hirndruck:0,versorgt:1,wach:1,tot:false,ursache:'',ohneLuft:0,
   gelenk:new Float64Array(P.NG).fill(1),bein:[1,1],lahm:[0,0],arm:[1,1],kraft:1,tempo:1,schwindel:0,atem:{takt:AT.zug[0],tiefe:.3,phase:0},stuerze:0,halt:null,verlust:0,aussen:0,innenBlut:0,ereignis:[],zug:0,ab:[]/* abgetrennte Körperteile */};
  const sch=n=>I.schaden[N[n]],melde=(was,x)=>{I.ereignis.push([+M.zeit.toFixed(2),was,x]);M.ereignis.push([M.nr,was,x])},welt=(t,p)=>lies.punkt(K,t,p),ort=(t,p)=>{const v=qd(qk(lies.q(K,t)),[p[0]-K.X[3*t],p[1]-K.X[3*t+1],p[2]-K.X[3*t+2]]);return add(v,MITTE[t])};
  I.welt=welt;I.ort=ort;
@@ -33,12 +33,20 @@ function Innen(M,o={}){const K=M.K,Q=o.WERTE||ST.WERTE,B=bauplan(K,o.PLAN),{L,N,
  const FEIN=.22;
  function strahl(von,ri,tiefe,breite,wucht,nurHaut){let p=von,drin=-1,q=null;for(let i=0;i<260&&drin<0;i++){for(let t=0;t<P.N&&drin<0;t++){const l=ort(t,p);if(B.H[t].some(h=>haut(l,h)<0)){drin=t;q=l}}if(drin<0)p=add(p,ri,FEIN)}if(drin<0)return null;const aus={welt:p,t:drin,p:q,tief:0,weg:new Map(),fleisch:new Map(),knochen:null};if(nurHaut)return aus;
   let rest=tiefe,W0=wucht;const treffe=(i,x)=>{const w=aus.weg.get(i);if(!w)aus.weg.set(i,{ab:aus.tief,x,lang:FEIN});else{w.x=Math.max(w.x,x);w.lang+=FEIN}};
-  const hart=(i,p0)=>{/* Knochen im Weg: kommt sie durch? */if(aus.weg.has(i)){aus.weg.get(i).lang+=FEIN;return true}const f=L[i].fest*festK*Q.bruch.spitze*(1-.25*I.schaden[i]);aus.weg.set(i,{ab:aus.tief,x:W0/f,lang:FEIN});if(W0<f){aus.knochen=i;return false}W0-=f*.7;rest*=Q.bruch.rest;return true};
+  const hart=(i,p0)=>{/* Knochen im Weg: kommt sie durch? */if(aus.weg.has(i)){aus.weg.get(i).lang+=FEIN;return true}const f=L[i].fest*festK*Q.bruch.spitze*(1-.25*I.schaden[i]);aus.weg.set(i,{ab:aus.tief,x:W0/f,lang:FEIN,p:p0});if(W0<f){aus.knochen=i;return false}W0-=f*.7;rest*=Q.bruch.rest;return true};
   while(rest>0){let innen=false;for(let t=0;t<P.N;t++){const l=ort(t,p);if(!B.H[t].some(h=>haut(l,h)<0))continue;innen=true;aus.fleisch.set(t,(aus.fleisch.get(t)||0)+FEIN);
     if(t===T.brust){const k=imKorb(l,korb);if(k&&k.rippe&&!hart(N['rippen'+S[k.s]],p)){rest=0;break}}
     for(let i=0;i<L.length;i++){const s=L[i];if(s.t!==t||!s.a)continue;const d=amStab(l,s.a,s.b);if(s.art==='knochen'){/* der Schädel ist hohl: hart ist nur die Schale */if(d<s.r&&(s.grund!=='schaedel'||d>s.r-1.1)&&!hart(i,p)){rest=0;break}}else{const z=s.r+breite/2*(s.art==='organ'?.6:1);if(d<z)treffe(i,s.art==='organ'?cl((z-d)/s.r,0,1):cl((z-d)/(s.r*1.3),0,1))}}if(rest<=0)break}
    if(rest<=0)break;if(!innen){aus.durch=true;break}p=add(p,ri,FEIN);aus.tief+=FEIN;rest-=FEIN}aus.ende=p;return aus}
  I.haut=(von,ri)=>strahl(von,ri,0,0,0,true);// wo trifft diese Gerade die Haut? {t Teil, p Ort am Teil}
+ // ══════ Eine Verletzung eintragen ══════ gemeinsam für Treffer und Messung (tools/innen-organe.cjs)
+ const BL=Q.blutung,S0=Q.schmerz,wunde0=(kind,teil,rate,aussen,gerinnt,schmerz,i,x)=>{const w={kind,teil,rate,aussen,gerinnt,schmerz,alter:0,struktur:i==null?null:L[i].n,txt:i==null?null:L[i].txt,x,spur:I.spuren.length,verband:false};I.wunden.push(w);return w};
+ // Organ, Ader oder Sehne i mit Schaden x (0..1)
+ I.verletze=(i,x)=>{const s=L[i],b=BL[s.grund];I.schaden[i]=Math.min(1,I.schaden[i]+x);if(s.art==='sehne')return wunde0('sinew',spielTeil(s.t,s.a),.05,1,40,S0.sehne*x,i,x);const rate=b[0]*Math.pow(x,b[3]||Q.klein);
+  if(s.art==='ader')return wunde0('deepcut',s.grund==='halsader'?'neck':s.grund==='achselader'?(s.s?'ls':'rs'):spielTeil(s.t,s.a),rate,b[1],b[2],S0.ader,i,x);
+  return wunde0(({lunge:'lung',herz:'heart',leber:'liver',milz:'spleen',niere:'kidney',darm:'gut',luftroehre:'larynx',gehirn:'skullfracture'})[s.grund],s.grund==='gehirn'?'head':s.grund==='luftroehre'?'neck':s.grund==='herz'||s.grund==='lunge'?'chest':'belly',rate,b[1],b[2],S0.organ*(.5+.5*x),i,x)};
+ // Gehirn und Genick wirken im selben Augenblick. oben = ganz oben am Schädel durchtrennt
+ I.schlagartig=oben=>{const g=sch('gehirn'),KQ=Q.kopf;if(g>=KQ.hirn)return sterbe('Tödliche Schädelverletzung');if(oben&&sch('halswirbel')>=2)return sterbe('Genickbruch');if(g>0){I.hirnblut=Math.max(I.hirnblut||0,KQ.blut[0]*Math.pow(g,KQ.blut[1]));I.ko=Math.max(I.ko,g>=KQ.aus?1e6:KQ.stich);I.dumpf=Math.max(I.dumpf,KQ.stich*3);I.wach=0}folgen()};
  // ══════ Treffer ══════
  I.treffer=q=>{const t=q.welt?-1:T[q.teil],ri=norm(q.welt?q.ri:qd(lies.q(K,t),q.ri)),von=q.welt?q.p:welt(t,q.p),breite=q.breite??2,tiefe=q.tiefe??0,wucht=q.wucht??0,neu=[],teile=new Map(),br=new Map(),fl=new Map();let kopf=null;
   const merke=(m,k,v)=>{const a=m.get(k);if(!a||a.x<v.x)m.set(k,v)};
@@ -55,19 +63,15 @@ function Innen(M,o={}){const K=M.K,Q=o.WERTE||ST.WERTE,B=bauplan(K,o.PLAN),{L,N,
    // Länge des Schadens in Organen zählt mit
    for(const[i,w]of teile)if(L[i].art==='organ')w.x=cl(w.x*(.35+.65*cl((w.lang||0)/(L[i].r*1.6),0,1))*(.55+breite*.18),0,1)}
   const haupt=spielTeil(kopf.t,kopf.p),spur={art:q.art,t:kopf.t,p:kopf.p,ri:qd(qk(lies.q(K,kopf.t)),ri),tief:kopf.tief||0,durch:!!kopf.durch,kante:q.kante&&qd(qk(lies.q(K,kopf.t)),q.welt?q.kante:qd(lies.q(K,t),q.kante)),teil:haupt,wucht,nr:M.nr,folgt:[]};
-  const wunde=(kind,teil,rate,aussen,gerinnt,schmerz,i,x)=>{const w={kind,teil,rate,aussen,gerinnt,schmerz,alter:0,struktur:i==null?null:L[i].n,txt:i==null?null:L[i].txt,x,spur:I.spuren.length,verband:false};I.wunden.push(w);neu.push(w);return w},S0=Q.schmerz,BL=Q.blutung;
+  const wunde=(...a)=>{const w=wunde0(...a);neu.push(w);return w};
   // Knochen
   for(const[i,{x}]of br){const s=L[i],b=Q.bruch.stufen,g=x>=b[2]?3:x>=b[1]?2:x>=b[0]?1:0;if(!g||g<=I.schaden[i])continue;if(q.art!=='stumpf'&&g>2&&!['hand','fuss','kiefer'].includes(s.grund))I.schaden[i]=s.grund==='rippen'&&q.art==='stich'?1/* eine Spitze bricht eine Rippe, nicht die ganze Reihe */:2;else I.schaden[i]=s.grund==='rippen'&&q.art==='stich'?1:g;const h=I.schaden[i],mitte=add(s.a||[(s.s?1:-1)*6,2,2],s.b?sub(s.b,s.a):[0,0,0],.5),pt=s.grund==='rippen'?'chest':s.grund==='becken'||s.grund==='lendenwirbel'?'belly':s.grund==='halswirbel'?'neck':s.grund==='schluesselbein'?(s.s?'ls':'rs'):s.grund==='schaedel'||s.grund==='kiefer'?'head':spielTeil(s.t,mitte);
    const kind=s.grund==='rippen'?(h>1?'ribseries':'ribs'):s.grund==='schaedel'?(h>1?'skullfracture':'concussion'):({brustbein:'sternum',becken:'pelvis',schluesselbein:'collarbone',halswirbel:'neckbreak'})[s.grund]||['','fracture','badfracture','shatter'][h];wunde(kind,pt,BL.knochen[0]*h*(s.r>1.2?1.6:1),BL.knochen[1],BL.knochen[2],S0.bruch[h-1]*(s.grund==='rippen'?S0.rippen:1),i,h);spur.folgt.push(s.n);if(s.grund==='schaedel'&&h>1)I.hirnblut=h>2?2:1}
   // Organe, Adern, Sehnen
-  for(const[i,{x}]of teile){const s=L[i];if(x<.12)continue;I.schaden[i]=Math.min(1,I.schaden[i]+x);const b=BL[s.grund];spur.folgt.push(s.n);
-   if(s.art==='sehne')wunde('sinew',spielTeil(s.t,s.a),.05,1,40,S0.sehne*x,i,x);
-   else if(s.art==='ader')wunde('deepcut',s.grund==='halsader'?'neck':s.grund==='achselader'?(s.s?'ls':'rs'):spielTeil(s.t,s.a),b[0]*x,b[1],b[2],S0.ader,i,x);
-   else wunde(({lunge:'lung',herz:'heart',leber:'liver',milz:'spleen',niere:'kidney',darm:'gut',luftroehre:'larynx',gehirn:'skullfracture'})[s.grund],s.grund==='gehirn'?'head':s.grund==='luftroehre'?'neck':s.grund==='herz'||s.grund==='lunge'?'chest':'belly',b[0]*x,b[1],b[2],S0.organ*(.5+.5*x),i,x)}
+  for(const[i,{x}]of teile){const s=L[i];if(x<.12)continue;neu.push(I.verletze(i,x));spur.folgt.push(s.n)}
   // Fleisch und Haut
   for(const[t1,f]of fl){I.muskel[t1]+=q.art==='stumpf'?f*.5:f;if(t1===kopf.t){const tief=q.art==='schnitt'?tiefe:kopf.tief,k=q.art==='stumpf'?(haupt==='head'&&wucht>35?'concussion':q.gelenk&&wucht>q.gelenk&&amGelenk(t1,kopf.p)?'joint':'bruise'):q.art==='stich'?(tief>5?'deepstab':'stab'):tief>2.2?'deepcut':tief>.8?'cut':'scrape';if(!(q.art==='stumpf'&&neu.some(w=>w.teil===haupt)))wunde(k,haupt,q.art==='stumpf'?0:BL.fleisch[0]*f,1,BL.fleisch[2],Math.min(.3,S0.fleisch*f*(q.art==='stumpf'?6:1)+.05),null,f)}}
-  I.spuren.push(spur);neu.sort((a,b)=>b.rate+b.schmerz*2-a.rate-a.schmerz*2);I.zeigt=neu.length?spur:I.zeigt;melde('getroffen',neu.map(w=>w.kind+' '+w.teil).join(', '));folgen();
-  if(sch('gehirn')>=Q.kopf.hirn)sterbe('Tödliche Schädelverletzung');else if(sch('halswirbel')>=2)sterbe('Genickbruch');
+  I.spuren.push(spur);neu.sort((a,b)=>b.rate+b.schmerz*2-a.rate-a.schmerz*2);I.zeigt=neu.length?spur:I.zeigt;melde('getroffen',neu.map(w=>w.kind+' '+w.teil).join(', '));{const h=br.get(N.halswirbel),p=h&&(h.p||kopf.welt);I.schlagartig(!!p&&I.schaden[N.halswirbel]>=2&&ort(T.brust,p)[1]<Q.kopf.oben)}
   return{spur,wunden:neu}};
  // ══════ Abgetrennt (KD4c2) ══════ was: hals, oberarm, unterarm, hand, schenkel, wade, fuss; t, p = wo der Schnitt sitzt
  I.trenne=(was,t,p)=>{if(was==='hals'){I.ab.push('neck','head');sterbe('Enthauptung');return[]}const s=/L$/.test(TEIL[t])?1:0,v=s?'l':'r',arm=['oberarm','unterarm','hand'],bein=['schenkel','wade','fuss'],R=arm.includes(was)?arm:bein,ab=R.slice(R.indexOf(was)),teile=ab.map(n=>v+({oberarm:'ua',unterarm:'fa',hand:'h',schenkel:'t',wade:'sh',fuss:'f'})[n]);if(I.ab.includes(teile[0]))return[];for(const n of ab)I.schaden[N[n+S[s]]]=3;if(was!=='fuss'&&was!=='hand'&&R===bein)I.schaden[N['knie'+S[s]]]=3;I.ab.push(...teile.filter(x=>!I.ab.includes(x)));const b=Q.blutung.stumpf[was],w={kind:'sever',teil:teile[0],rate:b[0],aussen:b[1],gerinnt:b[2],schmerz:Q.schmerz.bruch[2],alter:0,struktur:null,txt:null,x:1,spur:I.spuren.length-1,verband:false};I.wunden.push(w);melde('abgetrennt',teile[0]);folgen();return[w]};
@@ -75,15 +79,15 @@ function Innen(M,o={}){const K=M.K,Q=o.WERTE||ST.WERTE,B=bauplan(K,o.PLAN),{L,N,
 
  // ══════ Folgen für Muskeln, Beine, Arme ══════
  const FO=Q.folge,kn=(n,s)=>{const g=I.schaden[N[n+S[s]]]|0;return g?FO[n][g-1]:1},se=(n,s)=>1-FO.sehne[n]*sch(n+S[s]),mu=t=>Math.max(FO.muskelMin,1-FO.muskel*I.muskel[t]);
- function folgen(){const sw=I.tot?0:stufe(I.versorgt,FO.schwach)*(.72+.28*I.luft)*(1-Q.schmerz.kraft*I.schmerz);I.kraft=sw;const lende=sch('lendenwirbel')>=2||sch('brustwirbel')>=2?0:1,rueck=1-.2*Math.max(sch('lendenwirbel'),sch('brustwirbel')),bk=sch('becken')?FO.becken[sch('becken')-1]:1,ri=Math.min(kn('rippen',0),kn('rippen',1)),g=I.gelenk;
+ function folgen(){const hw=sch('halswirbel'),taub=hw>=1?FO.hals:1,sw=I.tot||hw>=2/* Halsmark durch: nichts gehorcht mehr */?0:stufe(Math.min(I.versorgt,I.muskeln),FO.schwach)*(.72+.28*I.luft)*(1-Q.schmerz.kraft*I.schmerz);I.kraft=sw;const mark=Math.max(sch('lendenwirbel'),sch('brustwirbel')),lende=mark>=2?0:mark>=1?FO.mark:1,rueck=1-.2*Math.max(sch('lendenwirbel'),sch('brustwirbel')),bk=sch('becken')?FO.becken[sch('becken')-1]:1,ri=Math.min(kn('rippen',0),kn('rippen',1)),g=I.gelenk;
   g[G.taille]=sw*ri*rueck*mu(T.becken)*mu(T.brust);g[G.hals]=sw*(1-.2*sch('halswirbel'));
   for(const s of[0,1]){const n=S[s],ob=kn('oberarm',s),un=kn('unterarm',s),sc=kn('schenkel',s),kk=kn('knie',s),wa=kn('wade',s),fu=kn('fuss',s),mS=mu(T['schenkel'+n]),mW=mu(T['wade'+n]),ks=se('kniesehne',s),fs=se('fersensehne',s);
-   g[G['schulter'+n]]=sw*kn('schluesselbein',s)*mu(T['oberarm'+n])*ri*ob;g[G['ellbogen'+n]]=sw*se('ellbogensehne',s)*mu(T['oberarm'+n])*Math.min(ob,un);I.arm[s]=Math.min(g[G['schulter'+n]],g[G['ellbogen'+n]])*un*kn('hand',s)*se('handsehne',s);
+   g[G['schulter'+n]]=sw*taub*kn('schluesselbein',s)*mu(T['oberarm'+n])*ri*ob;g[G['ellbogen'+n]]=sw*taub*se('ellbogensehne',s)*mu(T['oberarm'+n])*Math.min(ob,un);I.arm[s]=Math.min(g[G['schulter'+n]],g[G['ellbogen'+n]])*un*kn('hand',s)*se('handsehne',s);
    g[G['huefte'+n]]=sw*lende*bk*sc*Math.max(.5,mS);g[G['knie'+n]]=sw*lende*sc*kk*ks*mS;g[G['knoechel'+n]]=sw*lende*wa*fs*mW*fu;
    const nur=lende*bk*sc*kk*wa*fu*ks*fs*mS*mW;I.bein[s]=nur*sw;I.lahm[s]=1-nur}
   const schl=Math.min(I.bein[0],I.bein[1]),lahm=Math.max(I.lahm[0],I.lahm[1]);
   // so schnell will er noch: Luft, Kreislauf, Schmerz, Beine
-  I.tempo=I.tot?0:cl((.25+.75*I.luft)*stufe(I.versorgt,[.3,.9])*(1-Q.schmerz.tempo*I.schmerz)*(1-.62*lahm)*(schl<.3?.75:1)*(1-.45*cl(I.dumpf/30,0,1)-.5*I.hirndruck),0,1);if(I.tempo<.2||schl<Q.bein.traegt&&I.stuerze>=Q.bein.versuche)I.tempo=0;
+  I.tempo=I.tot?0:cl((.25+.75*I.luft)*stufe(Math.min(I.versorgt,I.muskeln),[.3,.9])*(1-Q.schmerz.tempo*I.schmerz)*(1-.62*lahm)*(schl<.3?.75:1)*(1-.45*cl(I.dumpf/30,0,1)-.5*I.hirndruck),0,1);if(I.tempo<.2||schl<Q.bein.traegt&&I.stuerze>=Q.bein.versuche)I.tempo=0;
   I.schwindel=cl(1.15*(1-stufe(I.versorgt,[.3,.85]))+cl(I.dumpf/22,0,.8)+I.hirndruck*.8,0,1);
   // vornübergebeugt: Luftnot, Schmerz, Schwäche. Der Atem hebt und senkt ihn
   I.gebeugt=I.tot?0:cl(.32*(1-I.luft)+.3*I.schmerz+.3*(1-stufe(I.versorgt,[.35,.9])),0,.45);
@@ -94,7 +98,7 @@ function Innen(M,o={}){const K=M.K,Q=o.WERTE||ST.WERTE,B=bauplan(K,o.PLAN),{L,N,
  I.steht=(r,l)=>(r?I.bein[0]:0)+(l?I.bein[1]:0)>=Q.bein.traegt;
  function sterbe(u){if(I.tot)return;I.tot=true;if(M.leben)M.leben.z.tot=true;/* sofort, nicht erst im nächsten Bild (BF2-2) */I.ursache=u;I.wach=0;folgen();melde('tot',u);if(!M.ohne)M.bewusstlos()}
  // Woran? Die Verletzung, die am meisten dazu beigetragen hat
- const woran=()=>{if(sch('herz')>.3)return'Tödlicher Stich: Brust';if(I.hirndruck>.6)return'Tödliche Schädelverletzung';if(I.luft<.35&&I.blut>45)return'Tödlicher Stich: Brust';return I.innenBlut>I.aussen?'Innere Verletzungen':'Massive Blutung'};
+ const woran=()=>{if(I.hirndruck>.6||sch('gehirn')>=Q.kopf.aus)return'Tödliche Schädelverletzung';if(sch('halswirbel')>=2)return'Genickbruch';if(I.beutel>.3||sch('herz')>.3)return'Tödlicher Stich: Brust';if(I.sauer<.35&&I.blut>45)return'Tödlicher Stich: '+(1-I.rohr>(I.kollaps[0]+I.kollaps[1])/2?'Hals':'Brust');return I.innenBlut>I.aussen?'Innere Verletzungen':'Massive Blutung'};
 
  // ══════ Kreislauf ══════ zehnmal je Sekunde
  function kreislauf(dt){const liegt=M.modus==='liegt'||M.modus==='faellt',v=liegt||M.modus==='steht'?0:Math.hypot(K.V[0],K.V[2])/44,last=cl(v+(M.modus==='faengt'||M.modus==='stehtAuf'?.6:0),0,1.6);
@@ -102,16 +106,19 @@ function Innen(M,o={}){const K=M.K,Q=o.WERTE||ST.WERTE,B=bauplan(K,o.PLAN),{L,N,
   let frei=1,auss=0,inn=0;const eil=1+KR.pulsBlutung*(I.puls-KR.puls[0])/120;for(const w of I.wunden){w.alter+=dt;frei*=1-w.schmerz*(Q.schmerz.bleibt+(1-Q.schmerz.bleibt)*Math.exp(-w.alter/Q.schmerz.akut));if(!w.rate||I.tot&&I.druck<.02)continue;const zu=w.verband?KR.verband:I.halt&&I.halt.teil===w.teil?KR.zudruecken:1,f=w.rate*Math.exp(-w.alter/w.gerinnt)*I.druck*eil*(liegt?KR.boden:1);auss+=f*w.aussen*zu;inn+=f*(1-w.aussen)}
   I.aussen+=auss*dt;I.innenBlut+=inn*dt;I.verlust=auss+inn;I.fliesst=auss;I.blut=Math.max(0,I.blut-(auss+inn)*dt);
   const roh=1-frei;I.schmerz+=(roh*(1-Q.schmerz.wille*wille)*(1-Q.schmerz.erfahrung*erf)-I.schmerz)*(1-Math.exp(-dt*6));
-  const herz=I.tot?0:cl(1-1.35*sch('herz'),0,1),fuell=stufe(I.blut+(liegt?KR.liegt:0),KR.druck),ziel=fuell*herz;I.druck+=(ziel-I.druck)*(1-Math.exp(-dt/(I.tot?.8:1.1)));
+  const hd=sch('herz'),genick=sch('halswirbel')>=2,herz=I.tot?0:(1-KR.herz*hd)*(1-I.beutel)*stufe(I.sauer,AT.herz)*(genick?KR.genick:1),fuell=stufe(I.blut+(liegt?KR.liegt:0),KR.druck),ziel=fuell*herz;if(hd)/* je mehr Druck, desto mehr läuft in den Herzbeutel */I.beutel+=(1-I.beutel)*dt*KR.beutel*Math.pow(hd,Q.klein);I.druck+=(ziel-I.druck)*(1-Math.exp(-dt/(I.tot?.8:1.1)));
   const pz=I.tot?0:I.druck<.12?35:Math.min(KR.puls[4],KR.puls[0]+KR.puls[1]*last+KR.puls[2]*(1-fuell)+KR.puls[3]*I.schmerz+30*(1-I.luft));I.puls+=(pz-I.puls)*(1-Math.exp(-dt/2.2));
   // Lungen: eine angestochene fällt zusammen, dann drückt die Luft auch auf die andere
-  for(const s of[0,1]){const d=sch('lunge'+S[s]);if(d>0)I.kollaps[s]=Math.min(1,I.kollaps[s]+dt*(.35+.65*d)/AT.kollaps);if(I.kollaps[1-s]>=.98&&!d)I.kollaps[s]=Math.min(.9,I.kollaps[s]+dt/AT.andere)}
-  const brust=Math.min(1,(sch('rippenR')?AT.rippen[sch('rippenR')-1]:1)*(sch('rippenL')?AT.rippen[sch('rippenL')-1]:1)),kann=(I.tot||sch('halswirbel')>=2?0:1)*AT.kraft*(1-(I.kollaps[0]+I.kollaps[1])/2)*brust*(1-.75*sch('luftroehre'))*(.3+.7*I.druck),braucht=AT.ruhe+AT.gehen*last,lz=cl(kann/braucht,0,1);
+  for(const s of[0,1]){const d=sch('lunge'+S[s]);if(!d)continue;const ganz=1-Math.pow(1-d,AT.loch);if(I.kollaps[s]<ganz)I.kollaps[s]=Math.min(ganz,I.kollaps[s]+dt*(.35+.65*d)/AT.kollaps);const o=1-s,hoch=AT.drueckt*d;if(I.kollaps[s]>=ganz*.98&&I.kollaps[o]<hoch)I.kollaps[o]=Math.min(hoch,I.kollaps[o]+dt*d/AT.andere)}
+  I.rohr=Math.max(AT.rohr[1],1-AT.rohr[0]*sch('luftroehre'));
+  const brust=Math.min(1,(sch('rippenR')?AT.rippen[sch('rippenR')-1]:1)*(sch('rippenL')?AT.rippen[sch('rippenL')-1]:1)),kann=(I.tot||genick?0:1)*AT.kraft*(1-(I.kollaps[0]+I.kollaps[1])/2)*brust*I.rohr*(.3+.7*I.druck),braucht=AT.ruhe+AT.gehen*last,lz=cl(kann*(1-AT.stich*Math.max(sch('lungeR')&&I.kollaps[0],sch('lungeL')&&I.kollaps[1]))/braucht,0,1),bilanz=kann/(AT.ruhe+AT.denkt*last)-1;
+  // Sauerstoff im Blut: Reicht der Atem nicht einmal für die Ruhe, geht er zur Neige, je weniger da ist, desto sparsamer
+  I.sauer=cl(I.sauer+(bilanz<0?bilanz*dt/AT.vorrat*(AT.spar+(1-AT.spar)*I.sauer):(1-I.sauer)*Math.min(1,bilanz*2)*(1-Math.exp(-dt/AT.traege[1]))),0,1);
   I.kannAtmen=kann;I.luft+=(lz-I.luft)*(1-Math.exp(-dt/AT.traege[lz<I.luft?0:1]));const not=cl(1-I.luft+.55*last+.5*(1-fuell)+(brust<1?.25:0),0,1);I.atem.takt+=((I.tot?0:AT.zug[0]+AT.zug[1]*not)-I.atem.takt)*(1-Math.exp(-dt/1.5));I.atem.tiefe=I.tot?0:(.3+.7*not)*(brust<1?.45:1)*(I.kollaps[0]+I.kollaps[1]>.6?.7:1);
   // Kopf
   I.ko=Math.max(0,I.ko-dt);I.dumpf=Math.max(0,I.dumpf-dt);if(I.hirnblut)I.hirndruck=Math.min(1,I.hirndruck+dt*I.hirnblut/Q.kopf.druck);
-  I.versorgt=I.druck*(.3+.7*stufe(I.luft,[.12,.7]));const w=I.tot?0:stufe(I.versorgt,Q.wach.versorgt)*(I.ko>0?0:1)*(1-stufe(I.hirndruck,[.6,.95]));I.wach+=(w-I.wach)*(1-Math.exp(-dt/(w<I.wach?.5:1.4)));
-  I.ohneLuft=I.versorgt<Q.tod.versorgt||I.hirndruck>=1?I.ohneLuft+dt:Math.max(0,I.ohneLuft-dt);if(!I.tot&&(I.ohneLuft>Q.tod.nach||herz===0&&I.druck<.05))sterbe(woran());
+  I.versorgt=I.druck*(.3+.7*stufe(I.sauer,AT.kopf));I.muskeln=I.druck*(.3+.7*stufe(I.luft,[.12,.7]));const w=I.tot?0:stufe(I.versorgt,Q.wach.versorgt)*(I.ko>0?0:1)*(1-stufe(I.hirndruck,[.6,.95]));I.wach+=(w-I.wach)*(1-Math.exp(-dt/(w<I.wach?.5:1.4)));
+  I.ohneLuft=I.versorgt<Q.tod.versorgt||I.hirndruck>=1?I.ohneLuft+dt:Math.max(0,I.ohneLuft-dt);if(!I.tot&&I.ohneLuft>Q.tod.nach/(1+Q.kopf.eil*sch('gehirn')))sterbe(woran());
   folgen();
   if(!I.tot){if(!M.ohne&&I.wach<Q.wach.um){melde('verliert das Bewusstsein');M.bewusstlos()}else if(M.ohne&&I.wach>Q.wach.auf){melde('kommt zu sich');M.wach()}}
   halten()}

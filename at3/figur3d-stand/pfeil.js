@@ -30,7 +30,7 @@ function folgen(waffe,spitze,joule,ru){const R=Z.rat,[,flaeche,breite]=Z.spitzen
  for(const o of ORTE){G+=o.g;for(let k=0;k<3;k++){let E=joule*o.c2[k];
   if(r&&!o.frei){const n=n0*o.dick;if(E<=n||o.win[k]>r[1]&&E<n*R.doppelt){A.wert+=o.g*R.prall*joule;continue}E-=n*R.dreh}
   if(E<=nh||o.win[k]>R.hautWinkel)continue;E-=nh*R.dreh;A.durch[k]+=o.g;
-  if(r&&o.frei){/* das offene Gesicht: ab dieser Wucht geht er durch den Schädel. Die Spitze aus der festen Regel (gegen Eisen nie breit) gewinnt dadurch nie */const q=R.gesicht,tot=E>(k?q.schraeg:q.gerade)?1:0,A1=[!k&&breite>=q.sofort?tot:0,tot,!k&&breite>=q.sofort?tot:0,q.blut[tot]*breite/2];for(let j=0;j<4;j++){A[FOLGEN[j]]+=A1[j]*o.g;if(R.nie[ru.stoff]!==spitze)A.wert+=A1[j]*o.g*R.gewicht[FOLGEN[j]]}continue}
+  if(r&&o.frei){/* das offene Gesicht: ab dieser Wucht geht er durch den Schädel. Die Spitze aus der festen Regel (gegen Eisen nie breit) gewinnt dadurch nie */const q=R.gesicht,tot=E>(k?q.schraeg:q.gerade)?1:0,A1=[k?0:tot*q.tot10,tot,k?0:tot*q.aus,q.blut[tot]*breite/2];for(let j=0;j<4;j++){A[FOLGEN[j]]+=A1[j]*o.g;if(R.nie[ru.stoff]!==spitze)A.wert+=A1[j]*o.g*R.gewicht[FOLGEN[j]]}continue}
   const x=Math.min(400,E)/2,i=x|0,u=x-i;for(let j=0;j<4;j++){const v=(T[j][i]*(1-u)+T[j][i+1]*u)*o.g,n=FOLGEN[j];A[n]+=v;A.wert+=v*R.gewicht[n]}}}
  for(let k=0;k<3;k++)A.durch[k]/=G;for(const n of[...FOLGEN,'wert'])A[n]/=3*G;return A}
 const ALLE=Object.keys(Z.rat.ruestung).map(stoff=>({stoff})),gegen=o=>o.ruestung?[o.ruestung]:ALLE;

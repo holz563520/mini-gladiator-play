@@ -28,25 +28,31 @@ const WERTE={
  // ── Brüche ── Wucht geteilt durch Festigkeit: ab hier angebrochen, gebrochen, zertrümmert
  bruch:{stufen:[1,1.5,2.6],robust:[.75,.005],vorher:.25,/* je Stufe, die er schon gebrochen ist, so viel schwächer */spitze:.55/* eine Klinge braucht nur diesen Anteil der Wucht, um durch den Knochen zu kommen */,rest:.55},
  // ── Blut ── Verlust in Prozent je Sekunde bei vollem Druck und ganz durchtrennter Ader; aussen = Anteil, den man sieht; gerinnt = Sekunden, bis die Blutung auf ein Drittel sinkt
- blutung:{halsader:[10.5,1,400],achselader:[4.2,.9,400],armader:[1.9,1,180],leistenader:[5,.9,400],kniekehle:[2.1,1,180],herz:[17,.3,900],lunge:[.95,.25,240],leber:[1.9,.1,600],milz:[2.1,.08,600],niere:[1,.1,400],darm:[.5,.3,300],luftroehre:[.35,.6,120],gehirn:[.4,.6,200],fleisch:[.034,1,40]/* je Punkt Schnittfläche */,stumpf:{hand:[1.2,1,120],unterarm:[1.9,1,160],oberarm:[3,1,220],fuss:[1.3,1,120],wade:[2.4,1,180],schenkel:[5.4,1,300]}/* abgetrennt */,knochen:[.045,.1,120]/* je Bruchstufe, große Knochen mehr */},
+ // KD4c1-2: Zielzeiten in der Organtabelle (KAMPF3D_FAHRPLAN.md), geprüft in tests/kd4c1-2.cjs. Die Zeiten folgen aus Blut, Druck und Luft, keine Uhr je Organ
+ klein:1.25,                             // Blutung wächst mit Schaden hoch dies: Angeritztes blutet viel weniger als Zerrissenes
+ blutung:{halsader:[7.6,1,400],achselader:[2.05,.9,900],armader:[.46,1,700],leistenader:[2.4,.9,1200],kniekehle:[.54,1,700],herz:[10,.3,900,2.2]/* ein kleines Loch blutet in den Herzbeutel statt heraus */,lunge:[.1,.25,240],leber:[.42,.1,600],milz:[.36,.08,600],niere:[.2,.1,900],darm:[.13,.3,300],luftroehre:[.1,.6,120],gehirn:[.4,.6,200],fleisch:[.034,1,40]/* je Punkt Schnittfläche */,stumpf:{hand:[1.2,1,120],unterarm:[1.9,1,160],oberarm:[3,1,220],fuss:[1.3,1,120],wade:[2.4,1,180],schenkel:[5.4,1,300]}/* abgetrennt */,knochen:[.045,.1,120]/* je Bruchstufe, große Knochen mehr */},
  kreislauf:{
   druck:[29,74],                         // Blut in Prozent: darunter kein Druck, darüber voller Druck
   liegt:7,                               // im Liegen reicht weniger
   puls:[64,62,85,24,185],                // ruhig, dazu Anstrengung, Blutmangel, Schmerz, höchstens
   pulsBlutung:.55,                       // so viel stärker blutet es bei schnellstem Puls
   zudruecken:.62,verband:.12,            // was trotz Hand oder Verband noch läuft
-  boden:.75},                            // wer still liegt, verliert langsamer
+  boden:.75,
+  herz:.45,                              // so viel Schlagkraft kostet ein ganz zerrissenes Herz
+  beutel:.05,                            // Blut im Herzbeutel drückt das Herz ab: Anteil je Sekunde bei ganz offener Herzwand
+  genick:.85},                            // wer still liegt, verliert langsamer
  // ── Atem ── Bedarf in Ruhe, dazu beim Gehen (Tempo 44); traege = Sekunden, bis sich die Luft ändert
- atem:{ruhe:.24,gehen:.36,kraft:1.12,traege:[5,7],zug:[14,30]/* Atemzüge je Minute ruhig, dazu bei Luftnot */,rippen:[.8,.5,.34]/* so tief atmet er noch, je Bruchstufe */,kollaps:13,/* Sekunden, bis eine getroffene Lunge zusammenfällt */andere:52/* danach drückt es auf die andere */},
+ atem:{ruhe:.24,gehen:.36,kraft:1.12,traege:[5,7],zug:[14,30]/* Atemzüge je Minute ruhig, dazu bei Luftnot */,rippen:[.8,.5,.34]/* so tief atmet er noch, je Bruchstufe */,kollaps:13,loch:3,/* so weit fällt sie zusammen: 1 - (1 - Schaden) hoch dies *//* Sekunden, bis eine getroffene Lunge zusammenfällt */andere:420,drueckt:.82,/* danach drückt es langsam auf die andere, höchstens so weit (mal Schaden) */stich:.24,/* eine kaputte Lunge sticht: so viel flacher atmet er sofort (nur Ausdauer) */
+  rohr:[1.68,.1],/* Luftröhre: so viel enger je Schaden, das bleibt immer offen */vorrat:75,/* Sekunden, die der Sauerstoff im Blut ganz ohne Atem reicht, in Ruhe */spar:.06,kopf:[.4,.85],/* Sauerstoff im Blut: ohne Bewusstsein, satt */denkt:.03,/* Kopf und Herz brauchen bei Anstrengung kaum mehr, die Muskeln schon (luft) */herz:[0,.15]/* so wenig Sauerstoff, dann bleibt das Herz stehen */},
  // ── Schmerz ── je Verletzung; Wille und Erfahrung halten dagegen
  schmerz:{fleisch:.004,bruch:[.22,.42,.6],rippen:1.5,/* tut bei jedem Atemzug weh */organ:.35,ader:.12,sehne:.3,wille:.45,erfahrung:.25,akut:5,/* Sekunden */bleibt:.55,kraft:.35,tempo:.45},
  // ── Bewusstsein ──
- kopf:{ko:[.55,1.7],/* Wucht durch Schädelfestigkeit: benommen, bewusstlos */dauer:15,druck:75,/* Sekunden, bis eine Hirnblutung ihn wieder umwirft (Schädel zertrümmert: halb so lang) */hirn:.3/* ab diesem Schaden am Gehirn tot */},
+ kopf:{ko:[.55,1.7],/* Wucht durch Schädelfestigkeit: benommen, bewusstlos */dauer:15,druck:75,/* Sekunden, bis eine Hirnblutung ihn wieder umwirft (Schädel zertrümmert: halb so lang) */hirn:.8,/* ab diesem Schaden am Gehirn sofort tot */aus:.3,/* ab hier fällt er wie abgeschaltet und wacht nicht mehr auf */stich:20,/* Sekunden bewusstlos bei weniger */blut:[75,3]/* Hirnblutung: mal Schaden hoch */,eil:6/* ein verletztes Gehirn hält Mangel kürzer aus */,oben:-9.4/* so hoch am Hals durchtrennt: sofort tot */},
  wach:{um:.34,auf:.62,versorgt:[.2,.5]},  // darunter bewusstlos, darüber wieder wach; versorgt: Gehirn ohne Blut und Luft, Gehirn satt
- tod:{versorgt:.17,nach:11},             // so wenig Blut und Luft im Gehirn, so viele Sekunden
+ tod:{versorgt:.17,nach:40},             // so wenig Blut und Luft im Gehirn, so viele Sekunden
  // ── Folgen ── Kraft, die bleibt: angebrochen, gebrochen, zertrümmert
- folge:{schenkel:[.6,.12,0],knie:[.5,.2,.08],wade:[.62,.22,.05],fuss:[.8,.55,.4],becken:[.7,.35,.2],oberarm:[.6,.15,.05],unterarm:[.65,.25,.1],hand:[.7,.35,.12],schluesselbein:[.7,.35,.25],rippen:[.9,.75,.62],
-  sehne:{kniesehne:.85,fersensehne:.62,handsehne:.9,ellbogensehne:.85},muskel:.024/* je Punkt Schnittfläche */,muskelMin:.3,schwach:[.2,.72]/* Versorgung: ganz kraftlos, volle Kraft */},
+ folge:{hals:.5/* angebrochener Halswirbel: Arme schwach und taub */,schenkel:[.6,.12,0],knie:[.5,.2,.08],wade:[.62,.22,.05],fuss:[.8,.55,.4],becken:[.7,.35,.2],oberarm:[.6,.15,.05],unterarm:[.65,.25,.1],hand:[.7,.35,.12],schluesselbein:[.7,.35,.25],rippen:[.9,.75,.62],
+  mark:.6,/* angebrochener Wirbel: Beine schwach */sehne:{kniesehne:.85,fersensehne:.62,handsehne:.9,ellbogensehne:.85},muskel:.024/* je Punkt Schnittfläche */,muskelMin:.3,schwach:[.2,.72]/* Versorgung: ganz kraftlos, volle Kraft */},
  bein:{traegt:.45,/* darunter knickt das Bein unter seinem Gewicht ein */hoppeln:.55,schief:.2,absacken:3.4,entlasten:.85,hoch:.5,versuche:2},
  // ── Übersetzt in das Spiel ── Art: [Name im Spiel, Gesundheit des Körperteils höchstens, Blutung im Spiel]. Namen und Werte aus gangarten.js und sim.js
  spiel:{scrape:['Schürfwunde',86,.5],cut:['Schnittwunde',72,1],deepcut:['Tiefe Schnittwunde',45,3],stab:['Stichverletzung',66,1],deepstab:['Tiefe Stichverletzung',42,3],sinew:['Sehnenverletzung',36,2],joint:['Gelenkverletzung',60,0],bruise:['Prellung',82,0],concussion:['Gehirnerschütterung',48,0],fracture:['Knochenbruch',45,0],badfracture:['Schwerer Knochenbruch',30,0],shatter:['Trümmerbruch',15,0],skullfracture:['Schädelbruch',20,3],ribs:['Rippenbruch',58,0],ribseries:['Rippenserienfraktur',38,0],sternum:['Brustbeinbruch',45,0],collarbone:['Schlüsselbeinbruch',45,0],pelvis:['Beckenbruch',30,0],neckbreak:['Genickbruch',4,0],larynx:['Kehlkopfbruch',35,1],lung:['Lungendurchstich',28,3],heart:['Herzstich',3,8],liver:['Leberriss',30,4],spleen:['Milzriss',30,4],kidney:['Nierenverletzung',34,4],gut:['Tiefe Bauchwunde',30,4],sever:['Abgetrennt',0,18]}};
