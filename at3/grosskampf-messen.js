@@ -1,7 +1,7 @@
 // WAS DIE DATEI TUT: FS45 (NATUERLICH_FAHRPLAN.md): Ablauf der Messseite grosskampf-messen.html. Derselbe Kampf viermal: ohne natürliche Bewegungen (?fs=0), mit, mit, ohne; so gleicht sich aus, dass das Handy warm wird.
 // Gemessen werden je Lauf 12 Sekunden ab Kampfsekunde 3: Abstand der gemalten Bilder und Rechenzeit des Malens (Haken M.renderCache). Standbilder der Nahaufnahmen zählen nicht. Kein Spielcode, nur diese Seite lädt es.
 (()=>{
-const $=id=>document.getElementById(id),warte=ms=>new Promise(r=>setTimeout(r,ms)),AUS=$('aus'),DAUER=+(/[?&]dauer=(\d+)/.exec(location.search)||[])[1]||12,V='bcf35438';let text='';
+const $=id=>document.getElementById(id),warte=ms=>new Promise(r=>setTimeout(r,ms)),AUS=$('aus'),DAUER=+(/[?&]dauer=(\d+)/.exec(location.search)||[])[1]||12,V='b6bc0c58';let text='';
 const sage=t=>{AUS.textContent=t};
 // Aufstellung: je Seite n Kämpfer mittlerer Güte, immer dieselben
 async function auftrag(n){const seite=async(art,je)=>{const L=[];for(let i=0;L.length<je;i++){const T=await AT3Kampf.erzeuge({seed:2200+i*31+(art==='rot'?7000:0),teams:{blau:{art:'human',n:Math.min(10,je-L.length),stufe:3},rot:{art:'human',n:1,stufe:3}}},'',V);for(const e of T.blau){const k=art[0]+(L.length+1),g=e.kaempfer.g;g.id='mess-'+k;L.push({kind:'human',key:k,row:e.reihe,g})}}return L};return{id:'mess'+n,seed:2200,titel:'x',spec:{title:'x',blue:await seite('blau',n/2),red:await seite('rot',n/2)}}}

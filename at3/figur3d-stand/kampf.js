@@ -179,7 +179,7 @@ function Kaempfer(M,I,o,WE){if(KE.waffen)WE=KE.waffen.werte(WE,o.waffe);/* BF2-3
   const z={M,KA,tat:t,schlag:t&&t.art==='schlag'?{art:t.A&&t.A.leiht&&!KE.zuege.has(t.schlag)?t.wie/* BF2-3c: leiht sich die fertige Bewegung des Gladius, bis eine eigene da ist */:t.schlag,i:t.i,ms:t.ms,hit:t.hit,tempo:t.tempo}:null,block:!!t&&t.art==='block',weg:t&&t.art==='weg'?t.weg:null,dt,seit:0,stufe:M.stufe,u,weite:g?weite():1e3,F:FU,wurf,zielt:art&&t.zielt&&t.ms<=t.hit+190?t.zielt:null};if(t&&t.A&&t.A.fuehrt)z.richte=t.A.fuehrt(z,FU);/* BF2-3b */
   const R=KA.haltung=FU.nach.haltung(KE.waehle(KA,z,P3,t?t.art+t.nr:'wache',t?(t.art==='schlag'?.12:.07):WF1.zurueckIn),dt)/* BF3: unter einem Treffer gibt die Haltung nach, gleich welche Bewegung läuft */;if(KA.zug&&KA.zug.weg)KA.zug.weg(z,FU);
   KA.tief=R.tief;KA.gewicht=R.gewicht;KA.huefte=R.huefte;WA.q=qm(FR,R.klinge);const dq=(w)=>qm(qm(gier(w[0]),neig(w[1])),kipp(w[2]));KA.q={be:qm(gier(M.blick),dq(R.becken)),ta:dq(R.brust),ha:dq(R.kopf)};if(KA.zweite)KE.waffen.haltung(KA,R,z);
-  KA.br=br;KA.FR=FR};
+  KA.br=br;KA.FR=FR;if(KA.schild)KE.schild.frei(KA,R,z)/* SU2: Schild aus der Bahn der eigenen Waffe */};
  // Hand s: von der Schulter aus im Achsenkreuz der Brust, so wie muskeln.js es braucht
  KA.hand=s=>{if(s&&KA.zweite)KE.waffen.griff(KA);const R=KA.haltung,q=qk(lies.q(K,T.brust)),sc=lies.punkt(K,T.brust,[SV[s]*K.sw,1,-.4]);let p=qd(q,sub(add(KA.br,qd(KA.FR,s?R.handL:R.handR)),sc));const l=len(p);if(l>27.6)p=p.map(v=>v*27.6/l);if(!s)KA.hoch=sanft((-1-p[1])/9);return{p,pol:s?R.polL:R.polR,r:KA.tat?60:30}};
  KA.becken=()=>KA.q.be;KA.oben=()=>[KA.q.ta,KA.q.ha];

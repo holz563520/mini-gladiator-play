@@ -15,9 +15,9 @@ button{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-he
 #rg{width:230px;height:44px;margin:0 10px;accent-color:#a3271f}#tx{left:10px;transform:none;top:calc(10px + env(safe-area-inset-top));padding:6px 10px;white-space:pre}body.film .t{display:none}
 </style></head><body><div id="welt"><canvas id="fern"></canvas><canvas id="c" tabindex="0" aria-label="Karte: ziehen oder Pfeiltasten verschieben, Mausrad, zwei Finger oder + und − zoomen"></canvas></div><img id="alt" alt=""><div id="gr"></div><div id="tx" class="t" role="status">Lädt</div>
 <div id="sl" class="t"><input id="rg" type="range" min="0" max="100" value="50" aria-label="Grenze zwischen neu (links) und alt (rechts)"></div><div id="ze" class="t" role="group" aria-label="Tageszeit und Fahrt"></div><div id="st" class="t" role="group" aria-label="Stufe"></div>
-<script src="../gk.js?v=bcf35438"></script><script>
+<script src="../gk.js?v=b6bc0c58"></script><script>
 (() => { 'use strict';
-const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), B = 'bcf35438', VN = B === '__' + 'BUILD__' ? '' : B, V = VN && '?v=' + VN, c = $('c'), GR = 256;
+const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), B = 'b6bc0c58', VN = B === '__' + 'BUILD__' ? '' : B, V = VN && '?v=' + VN, c = $('c'), GR = 256;
 const S = [['1/8', -3, '1-8'], ['1/4', -2, '1-4'], ['1/2', -1, '1-2'], ['1×', 0, '1x'], ['2×', 1, '2x'], ['4×', 2, '4x']], ZEITEN = [['Tag', 12], ['Abend', 19.1], ['Nacht', 22]];
 const zahl = (n, s) => { const v = q.get(n); return v == null || v === '' || !isFinite(+v) ? s : +v }, kl = (v, a, b) => v < a ? a : v > b ? b : v, weich = t => { t = kl(t, 0, 1); return t * t * (3 - 2 * t) };
 const still = q.get('still') === '1' || matchMedia('(prefers-reduced-motion:reduce)').matches;
