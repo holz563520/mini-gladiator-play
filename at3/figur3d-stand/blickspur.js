@@ -38,9 +38,10 @@ function Spur(leute){let nr=null,an=null,X={};
    else if(!gesicht)v={an:'kamera',grad:0,warum:NAME.kamera};else if(!da)v={an:'miene',grad:0,warum:NAME.miene+' ('+mi+')'};else if(lid===2)v={an:'lid',grad:0,warum:NAME.lid};
    else if(soll[0]!==zeigt[0]||soll[1]!==zeigt[1])v=will==='Gegner'?{an:'augen',grad:rund(Math.max(...[0,1].map(c=>soll[c]===zeigt[c]?0:Math.abs(rest[c]-zeigt[c]*15)))),warum:'Augen ziehen nach'}:{an:'augen',grad:rund(zwischen([Math.sin(zl[0]),Math.tan(zl[1]),Math.cos(zl[0])],[Math.sin(rest[0]/GR),Math.tan(rest[1]/GR),Math.cos(rest[0]/GR)])),warum:NAME.augen+' folgen: '+(will||'nichts')};
    const t=KA.tat,qu=FU.da?FU.v[0]*Math.cos(M.blick)-FU.v[1]*Math.sin(M.blick):0,vo=FU.da?FU.v[0]*Math.sin(M.blick)+FU.v[1]*Math.cos(M.blick):0;
+   const vA=z=>qd(Q,qd(qm(qa(0,1,0,z[0]*.35),qa(1,0,0,z[1]*.3)),[0,0,1])).map(a=>Math.round(a*1e3)/1e3),vor=f.L.leben.blickVor;
    return{nr:q.nr,takt:M.nr,modus:M.modus,wen:wen?wen.nr:null,woher:KA.blickZu!=null?'eigene Richtung (blickZu)':KA.geht&&KA.geht.blick!=null?'Befehl':g?'Gegner':'bleibt',tut:t?t.art+(t.wie?' '+t.wie:t.weg?' '+t.weg:''):Math.abs(qu)>GRENZE.seit&&Math.abs(qu)>Math.abs(vo)?'Seitwärtsschritt':Math.abs(vo)>GRENZE.seit?'Schritt':'steht',quer:rund(qu),zug:x.zug||'',plan,
     ziel:dir&&zuWinkel(dir).map(rund),stufen:St,ueber,auge:{soll,wunsch:will==='Gegner'&&rest?rest.map(rund):[rund(zl[0]*GR),rund(zl[1]*GR)],rest:rest&&rest.map(rund),muster:zeigt.slice(),will,lid,sichtbar:gesicht&&da&&lid<2,kamera:rund(kam)},
     miene:{leben:f.miene0,bild:mi,grund:mi===f.miene0?'mieneVon':KA.benommen>.2&&mi==='pain'?'zeigt: benommen':'zeigt: Schlag'},verloren:v,
-    /* für die Linien im Bild */ort:h.map(rund),zielOrt:zi&&zi.map(rund),vK:vK.map(a=>Math.round(a*1e3)/1e3),vA:qd(Q,qd(qm(qa(0,1,0,zeigt[0]*.35),qa(1,0,0,zeigt[1]*.3)),[0,0,1])).map(a=>Math.round(a*1e3)/1e3)}}}}
+    /* für die Linien im Bild */ort:h.map(rund),zielOrt:zi&&zi.map(rund),vK:vK.map(a=>Math.round(a*1e3)/1e3),vA:vA(zeigt),/* KF04: dasselbe für die Augen von vorher */...(vor&&{vor:{muster:vor.slice(),vA:vA(vor),verloren:v&&v.an!=='augen'?v:soll&&(soll[0]!==vor[0]||soll[1]!==vor[1])?{an:'augen',warum:'Augen folgen dem Zufall'}:null}})}}}}
 Spur.GRENZE=GRENZE;Spur.NAME=NAME;W.KD4BLICK=Spur;if(node)module.exports=Spur;
 })(typeof self!=='undefined'?self:globalThis);
