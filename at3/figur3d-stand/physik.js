@@ -103,6 +103,9 @@ function felder(K){const N=K.N;K._f={N,paare:K.paare.length,punkte:K.punkte,PX:n
 // Gelenkgrenzen
 function grenzen(K,h){const LG=K.LG;for(let k=0;k<NG;k++){const G0=GELENK[k],a=G0[2],b=G0[3],L=LG[k];_g[0]=0;_g[1]=Infinity;if(L.bis){/* Scharnier: quer gibt es keine Bewegung */gegen(a,b);const u=Math.atan2(_q[0],_q[3]),s=Math.sin(u),c=Math.cos(u),x=_q[0],y=_q[1],z=_q[2],w=_q[3];achse(s*w-c*x,s*z-c*y,-(c*z)-s*y,c*w+s*x);welt(a);wende(a,b)}
   gegen(a,b);const beugt=_q[0],wq=_q[3];if(darf(k,L)){fehlt(_z,_q,0);const e=hyp3(_r[0],_r[1],_r[2]);if(e<5e-8)continue;const F=K.fehl[k],d=Math.max(0,e-F)+Math.min(F,Math.max(2.5*h,(k===8||k===11?.25:k===7||k===10?.1:.03)*F)),streckt=L.bis&&ein(2*Math.atan2(beugt,wq))*(G0[1]==='knie'?-1:1)/RAD<L.von/* nie über die Streckung hinaus: volle Härte */,f=streckt?1:e>1e-9?Math.min(1,d/e):0;_r[0]*=f;_r[1]*=f;_r[2]*=f;welt(a);wende(a,b)}}}
+// Klinge gegen Unterarm: Der Ellbogen beugt nach +z, dort ist der Daumen, dort kommt die Klinge heraus
+function anschlag(g,A){gegen(g,13);const a=_q[0],b=_q[1],c=_q[2],d=_q[3],x=2*(a*b-c*d),y=1-2*(a*a+c*c),z=2*(b*c+a*d);let u=x,v=y,w=z;const tief=-Math.max(A.quer+(A.ueber-A.quer)*cl(1-Math.abs(x)/A.ab,0,1),A.breit*Math.abs(x));if(w<tief){const m=Math.sqrt(1-tief*tief)/(hyp2(u,v)||1);u*=m;v*=m;w=tief}if(v<A.knick){const n=Math.sqrt(1-A.knick*A.knick)/(hyp2(u,w)||1);u*=n;w*=n;v=A.knick}
+ const p=y*w-z*v,q=z*u-x*w,r=x*v-y*u,l=hyp3(p,q,r);if(l<1e-6)return;const f=Math.atan2(l,x*u+y*v+z*w)/l*A.weich;_r[0]=p*f;_r[1]=q*f;_r[2]=r*f;welt(g);_g[0]=0;_g[1]=Infinity;wende(g,13)}
 // Knochen halten zusammen
 function knochen(K,ANK){_g[0]=0;_g[1]=Infinity;for(let k=0;k<NG;k++){const a=GELENK[k][2],b=GELENK[k][3],A=3*a,B=3*b;stelle(a,ANK,6*k,_b);stelle(b,ANK,6*k+3,_a);_d[0]=X[A]+_b[0]-X[B]-_a[0];_d[1]=X[A+1]+_b[1]-X[B+1]-_a[1];_d[2]=X[A+2]+_b[2]-X[B+2]-_a[2];zieh(b,a)}const WA=K.waffe;if(WA&&WA.greift){stelle(13,WA.griff,0,_a);const g=WA.glied,g3=3*g;stelle(g,HAND,0,_b);_d[0]=X[g3]+_b[0]-X[39]-_a[0];_d[1]=X[g3+1]+_b[1]-X[40]-_a[1];_d[2]=X[g3+2]+_b[2]-X[41]-_a[2];zieh(13,g)}}
 const _p=new Float64Array(3),_s=new Float64Array(3),_p1=new Float64Array(3),_s1=new Float64Array(3);let LIEGT=0;
@@ -123,6 +126,8 @@ function teil0(K,h){const{V,O,WE,F,M,ziel,kraft,LG,hoch,hart,beruehrt}=K,g=WE.we
  for(let k=0;k<NG;k++){const f=kraft[k];if(f>.001){const a=GELENK[k][2],b=GELENK[k][3];gegen(a,b);fehlt(ziel[k],_q,0);welt(a);_g[0]=hart[k]/f/hh;_g[1]=hoch[k]*f*h*h;wende(a,b)}}
  // ── Handgelenk (KD4d) ── es stellt die Waffe mit begrenzter Kraft in ihre Lage, der Unterarm spürt den Gegendruck. Darum zieht eine schwere Klinge nach und schwingt über
  if(WA&&WA.greift&&WA.kraft>.001){fehlt(WA.q,Q,52);_g[0]=WA.hart/WA.kraft/hh;_g[1]=WA.hoch*WA.kraft*h*h;wende(WA.glied,13)}
+ // ── Anschlag des Handgelenks (BF2-10) ── WA.grenze = {ueber, quer, ab, breit, knick, weich}: Weiter dreht sich die Klinge nicht in der Faust. Will die Bewegung mehr, drückt der Anschlag Unterarm, Ellbogen und Schulter mit
+ if(WA&&WA.greift&&WA.grenze)anschlag(WA.glied,WA.grenze);
  grenzen(K,h);knochen(K,ANK);
  // ── Geführter Rumpf (BF2) ── Becken und Brust ziehen mit begrenzter Kraft an ihren geplanten Platz. Senkrecht zählt, was die Beine tragen
  if(K.rumpf)for(const R of K.rumpf){const i=R.i,j=3*i;_a[0]=_a[1]=_a[2]=0;_g[0]=R.weich/hh;_g[1]=R.hoechst*h*h;_d[0]=R.p[0]-X[j];_d[1]=0;_d[2]=R.p[2]-X[j+2];zieh(i,-1);_d[0]=0;_d[1]=R.p[1]-X[j+1];_d[2]=0;_g[1]=R.hoch*h*h;zieh(i,-1);fehlt(R.q,Q,4*i);_g[0]=R.wweich/hh;_g[1]=R.whoechst*h*h;wende(-1,i)}
