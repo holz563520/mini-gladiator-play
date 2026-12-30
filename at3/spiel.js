@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='5c83b8a3', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='ed556b8a', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -964,8 +964,8 @@ function ruhmHalle(){var n=Date.now();if(RUHM.l||n-RUHM.t<15000||!KERN||!KERN.le
  KERN.leute({frage:'halle'}).then(function(d){var g=d&&d.halle&&d.halle.ges;if(g&&typeof g.ruhm==='number')RUHM.h=g.ruhm;RUHM.l=false},function(){RUHM.l=false})}
 function sb17Ruhm(){if(SB17_AUS)return 0;ruhmHalle();return Math.min(150,Math.max(0,RUHM.s)+Math.max(0,RUHM.h|0))}
 function sb17Huette(){if(SB17_AUS)return 1;var p=KB_M&&KB_M.bauten&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0;return Math.max(1,Math.min(3,p))}
-// NK8: Ohne Park stand auf dem gesperrten Platz der Bauhütte nichts. In der neuen Nahansicht (?nk=1) steht sie da, mit einer Auskunft statt dem Plantisch (Texte: sprache/nah-bauten-en.json). Notausschalter ?nk8=0
-var NKH_AN=/[?&]nk=1(?![0-9])/.test(location.search)&&!/[?&](nk8|gk)=0(?![0-9])/.test(location.search), NKH_T=null, NKH_N=0;
+// NK8: Ohne Park stand auf dem gesperrten Platz der Bauhütte nichts. In der neuen Nahansicht (seit NK21 Standard, ?nk=0 aus) steht sie da, mit einer Auskunft statt dem Plantisch (Texte: sprache/nah-bauten-en.json). Notausschalter ?nk8=0
+var NKH_AN=(/[?&]nk=1(?![0-9])/.test(location.search)||!(/[?&]nk=0(?![0-9])/.test(location.search)||navigator.webdriver))&&!/[?&](nk8|gk)=0(?![0-9])/.test(location.search), NKH_T=null, NKH_N=0;
 function ptFest(){if(!PT_AUS&&PT_O&&GLAD&&GLAD.bauhuette)return window.AT3PLANTISCH.fest(GLAD.bauhuette);
  if(!NKH_AN||PT_AUS||!GLAD||!GLAD.bauhuette)return[];SPAET['drafting-shed']=1;spaetObjekt('drafting-shed');return[{art:'drafting-shed',x:GLAD.bauhuette[0]+2,y:GLAD.bauhuette[1]+2,anl:1}]}
 function huetteKarte(){window.AT3SPIEL.angetippt='bauhuette';(NKH_T?Promise.resolve(NKH_T):holeJson('sprache/nah-bauten-en.json').then(function(d){return NKH_T=d.texte})).then(function(T){if(window.AT3SPIEL.angetippt!=='bauhuette')return;

@@ -69,8 +69,9 @@ GK.teil = (name, bauen) => { TEILE[name] = bauen };
 // ── Laden (Hauptkern). Reihenfolge = Reihenfolge beim Bauen. ──
 GK.DATEIEN = ['nah', 'lage', 'handy', 'sparen', 'kugel', 'wolken', 'licht', 'bedienung', 'schilder', 'wappen', 'reichdaten', 'reiche', 'linsen', 'leiste', 'posten', 'suche', 'besitz', 'reisende', 'stadtkarte', 'wege', 'finden', 'himmel'];
 if (/[?&]hi=0\b/.test(ORTSZEILE)) GK.DATEIEN.pop();               // ?hi=0: Himmel genau wie vor Phase HI (HIMMEL_FAHRPLAN.md)
-// NK2a: neue Nahansicht 1/8 bis 4× (NAHANSICHT_FAHRPLAN.md), nur mit ?nk=1 oder wenn die Prüfseite nah/karte.html GK.nk vor dem Laden setzt. Zeigt erst etwas, wenn GK.starten einen Bildkern bekommt (o.nahkern)
-GK.nk = /[?&]nk=1(?![0-9])/.test(ORTSZEILE); GK.NAHDATEIEN = ['dinge', 'leute', 'gladiatoren', 'zug', 'weichen', 'reise', 'tiere', 'kaefig', 'trupps', 'zeichen', 'tippen', 'bild'].map(d => 'nah/' + d);
+// NK2a: neue Nahansicht 1/8 bis 4× (NAHANSICHT_FAHRPLAN.md), seit NK21 Standard (Ja von Thomas, 30.12.2026), ?nk=0 holt die alte zurück, Testbrowser nur mit ?nk=1; die Prüfseite nah/karte.html setzt GK.nk vor dem Laden. kernzeile() sagt es den Bildkernen (kern.js), auch vorlauf.js macht es so. Zeigt erst etwas, wenn GK.starten einen Bildkern bekommt (o.nahkern)
+GK.nk = /[?&]nk=1(?![0-9])/.test(ORTSZEILE) || !(/[?&]nk=0(?![0-9])/.test(ORTSZEILE) || navigator.webdriver); GK.NAHDATEIEN = ['dinge', 'leute', 'gladiatoren', 'zug', 'weichen', 'reise', 'tiere', 'kaefig', 'trupps', 'zeichen', 'tippen', 'bild'].map(d => 'nah/' + d);
+GK.kernzeile = z => { z = z.replace(/^\?/, '&').replace(/&v=[^&]*/g, ''); return GK.nk && !/&nk=1(?![0-9])/.test(z) ? z + '&nk=1' : z };
 GK.laden = async (basis = '', v = '') => { GK.basis = basis; GK.v = v; await Promise.all((GK.nk ? GK.DATEIEN.concat(GK.NAHDATEIEN) : GK.DATEIEN).map(d => new Promise((ok, nein) => { const s = document.createElement('script'); s.src = basis + d + '.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = () => nein(new Error('GK: ' + d + '.js lädt nicht')); s.async = false; document.head.append(s) }))); return GK };      // alle zugleich holen, ausgeführt wird in der Reihenfolge der Liste (GK57)
 
 // o: { seed, erde (fertiges Raster aus gelaende.js, sonst rechnet es der Helferkern), welt (Erdraster des Spiels, Uint8Array, statt es aus dem Seed neu zu rechnen: gleiche Ortsdichte, GK5), rang (Straßenränge nach Verkehr N15d3, [Verbindung, Stufen]*, GK33), ort: {x, y, stufe}, ludus: {x, y}, rahmen (Element für Leiste und Knöpfe; ohne: nur Karte),
@@ -85,7 +86,7 @@ GK.starten = (cv, o = {}) => {
   const ob = k.ob = document.createElement('canvas'); ob.className = 'gk-ob'; ob.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; cv.after(ob); k.g = ob.getContext('2d');
   // Helferkerne: nur Aufträge und Antworten, gemalt wird in kern.js
   const M = { kacheln: [], haupt: [], fehlt: 0, texturen: 0, start: performance.now(), globus: 0, erde: 0, hinweise: [] }, zahl = GK.kl(o.kerne || (navigator.hardwareConcurrency || 2) - 1, 1, navigator.deviceMemory <= 2 ? 1 : 3), kerne = k.kerne = { frei: [], alle: [], hoerer: {} };
-  const zeile = ORTSZEILE.replace(/^\?/, '&').replace(/&v=[^&]*/g, '');
+  const zeile = GK.kernzeile(ORTSZEILE);
   // GK51: nur noch ein Helferkern. Der erste bleibt (er kennt die Welt), die anderen enden, sobald sie nichts mehr zu tun haben; ein Kern belegt über 100 MB
   let einer = false; const beenden = () => { if (einer) for (const w of kerne.frei.slice()) if (w !== kerne.alle[0]) { w.terminate(); kerne.frei.splice(kerne.frei.indexOf(w), 1); kerne.alle.splice(kerne.alle.indexOf(w), 1) } }; kerne.einer = () => { einer = true; beenden() }; kerne.ruht = beenden;
   kerne.auf = (art, fn) => { kerne.hoerer[art] = fn };

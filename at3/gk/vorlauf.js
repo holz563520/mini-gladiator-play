@@ -7,7 +7,7 @@
 const RUHE = 2000;      // so lange muss der Ludus schon ruhig dastehen: In den ersten Sekunden lädt er selbst noch
 let kern = null, saat = 0, nr = 0, warten = false;
 const ende = () => { nr++; warten = false; if (kern) kern.terminate(); kern = null };
-const zeile = location.search.replace(/^\?/, '&').replace(/&v=[^&]*/g, '');      // dieselben Schalter wie in GK.starten
+const S = location.search, NK = /[?&]nk=1(?![0-9])/.test(S) || !(/[?&]nk=0(?![0-9])/.test(S) || navigator.webdriver), roh = S.replace(/^\?/, '&').replace(/&v=[^&]*/g, ''), zeile = NK && !/&nk=1(?![0-9])/.test(roh) ? roh + '&nk=1' : roh;      // dieselben Schalter wie in GK.starten (GK.kernzeile, NK21: neue Nahansicht ist Standard)
 const starten = o => { ende(); if (navigator.deviceMemory <= 2) return; const n = nr, t0 = performance.now(); let seit = 0; warten = true;
   const ruhig = () => { const B = window.AT3VB; return !document.hidden && B && B.an && B.ansicht === 'ludus' && !(window.L4 && L4.eile && L4.eile()) && !(window.AT3ANKUNFT && AT3ANKUNFT.beschaeftigt()) && (o.steht() || performance.now() - t0 > 6000) };
   (function schau() { if (n !== nr) return; if (!ruhig()) { seit = 0; setTimeout(schau, 250); return } seit ||= performance.now(); if (performance.now() - seit < RUHE) { setTimeout(schau, 250); return } warten = false; const q = o.ort(), w = new Worker(o.basis + 'gk/kern.js?v=' + o.v + zeile); kern = w; saat = o.seed >>> 0;
