@@ -20,15 +20,28 @@ const Z={
  rast:[[.45,.9],[.02,.25]],klein:[7.5,5],heim:5,/* unter so vielen Punkten lohnt kein Schritt; so schief (Grad) zählt wie so weit */lohnt:2.8,schief:[19,15],/* so oft geht der Fuß zuerst, der gerade nachgezogen hat (0 bis 1) */gleicher:.75,
  // Die Arme halten dagegen: Der Arm hängt federnd an der Schulter und schwingt nach jedem Schritt rund viermal je Sekunde nach. So viele Sekunden seines Schwungs fängt er ab
  /* so viel fester bremsen Schulter und Ellbogen, rechts und links (BF4a-3) */armRuhe:[2.8,2.8],
- /* rechts, links */haelt:[.065,.045],/* Vorgriff der Waffenhand, höher schaukelt sich beim Anfänger auf */eilt:[1,1.7],handL:[[8,8.8],[6,8.2],[8,13]]};
+ /* rechts, links */haelt:[.065,.045],/* Vorgriff der Waffenhand, höher schaukelt sich beim Anfänger auf */eilt:[1,1.7],/* freie Hand: offen vor dem Leib, nicht weiter vor, sonst steht sie in der Klinge (ein Punkt weiter vorn und höher: Der Drehschlag traf sie in 12 statt 1 von 12, BF4a-4) */handL:[[4.5,4.5],[13,12],[10.5,11.5]],
+ // ── Arme (BF4a-4, Regel N12) ── Wohin die Ellbogen zeigen (zur Seite, nach unten, nach hinten; Stufe 1 und 10): nach unten vor die Rippen, nicht wie ein Flügel nach außen
+ /* Der Anfänger hielt ihn schon nah genug. Beim Könner höchstens so weit nach innen, sonst knickt im Überkopfschlag das Handgelenk (.1: 115 statt 106 Grad) */ellR:[[.75,.2],[.45,.95],[-.6,-.2]],ellL:[[.15,.25],[.9,.92],[-.45,-.2]],
+ // Die freie Hand sucht sich ab und zu einen neuen Platz (Punkte zur Seite, nach unten, nach vorn, Ellbogen nach außen): bereit · höher, wehrt ab · tiefer und offen · vor, will greifen · vor den Leib
+ platz:[[0,0,0,0],[-.8,-2.8,.3,.03],[2.4,1.8,.2,.05],[.8,-.8,1.3,0],[-1.6,.8,-.2,.02]],/* so lange bleibt sie dort (s, von bis) */bleibt:[[1.4,3.6],[2.2,5.5]],/* so weich geht sie hin */gehtHin:[3.6,3],/* so viel davon */platzWeit:[1.15,.8],
+ // Jeder hält die Arme ein wenig anders (Punkte, Ellbogen), und beim Einatmen heben sich die Ellbogen mit den Schultern
+ eigen:[1.3,.9],/* Wer einen Bauch hat, hält die freie Hand weiter vor (ab diesem Körperfett in Prozent, Punkte je Prozent), sonst drückt ihm der Bauch den Arm zur Seite */bauch:[18,.2],/* so viel dreht der Könner die Klinge um ihre Längsachse, damit die Schneide auch mit dem Ellbogen an den Rippen zum Gegner zeigt (N11) */rolle:-.05,eigenEll:.04,atemEll:[.025,.03]};
 const GE={knoechel:[G.knoechelR,G.knoechelL],knie:[G.knieR,G.knieL]},TAU=Math.PI*2,zw=(a,b,u)=>a+(b-a)*u,sanft=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x)},SV=[-1,1];
 const mal=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]],um=(x,y,z,w)=>[x*Math.sin(w/2),y*Math.sin(w/2),z*Math.sin(w/2),Math.cos(w/2)];
 // Klinge in den Achsen des Mannes, wie lageKlinge in kampf.js: w Winkel aus FS20, tau Neigung zur Seite
 const klinge=(w,tau)=>mal(um(0,0,1,-tau),mal(um(1,0,0,Math.PI/2-w),um(0,1,0,Math.PI/2)));
 const TAUW=.12;
+const ell=(E,vz,u,mehr)=>{const v=[vz*(zw(E[0][0],E[0][1],u)+mehr),zw(E[1][0],E[1][1],u),zw(E[2][0],E[2][1],u)],l=Math.hypot(...v);return v.map(x=>x/l)};
 function grund(u,H){const st=L=>zw(L[0],L[1],u),b=1-u,auf=st(Z.beckenAuf),ba=st(Z.brustAuf),bv=st(Z.beckenVor),vo=st(Z.brustVor)+(H[1]-3)/19.6*.55+H[2]*.8+zw(-.045,.03,u);
  return{tief:st(Z.tief),gewicht:.5,huefte:[0,-st(Z.zurueck)],/* er lehnt sich zum Gegner, nicht dorthin, wohin Becken und Brust aufgedreht sind */becken:[auf,bv*Math.cos(auf),-bv*Math.sin(auf)],brust:[ba,vo*Math.cos(auf+ba),-vo*Math.sin(auf+ba)],kopf:[-(auf+ba)*.96,-(bv+vo)*.75-H[14]*.6,(bv*Math.sin(auf)+vo*Math.sin(auf+ba))*.8],
-  handR:[-7+(H[11]+50)*Math.sin(TAUW)*1.05,H[11]+49+3*b,H[10]-H[1]+3],handL:Z.handL.map(L=>st(L)),polR:[-.75,.45,-.6],polL:[.75,.25,-.6],klinge:klinge(H[17],TAUW)}}
+  handR:[-7+(H[11]+50)*Math.sin(TAUW)*1.05,H[11]+49+3*b,H[10]-H[1]+3],handL:Z.handL.map(L=>st(L)),polR:ell(Z.ellR,-1,u,0),polL:ell(Z.ellL,1,u,0),klinge:mal(klinge(H[17],TAUW),um(0,1,0,Z.rolle*u))}}
+// Arme, die leben (BF4a-4): eigene Haltung je Mann und der Platz der freien Hand. Eigener Zähler, damit die Schritte gleich bleiben
+const streu=(n,i)=>{const x=Math.sin(i*12.9898+n*78.233+3.7)*43758.5453;return(x-Math.floor(x))*2-1};
+function armLeben(z,h,m,e,atem){const u=z.u,n=z.KA.nr0||0,st=L=>zw(L[0],L[1],u),a=m.arm||(m.arm={nr:100,rest:0,ziel:Z.platz[0],x:[0,0,0,0],v:[0,0,0,0]});
+ if((a.rest-=z.dt)<=0){const nr=++a.nr,b=zw(Z.bleibt[0][0],Z.bleibt[1][0],u),c=zw(Z.bleibt[0][1],Z.bleibt[1][1],u);a.rest=b+(c-b)*(streu(n,nr)*.5+.5);/* nie zweimal derselbe Platz, und nie ganz gleich weit */const i=Z.platz.indexOf(a.von??Z.platz[0]),j=(i+1+Math.floor((streu(n,nr+.37)*.5+.5)*(Z.platz.length-1)*.999))%Z.platz.length,w=st(Z.platzWeit)*(1+.25*streu(n,nr+.71));a.von=Z.platz[j];a.ziel=a.von.map(x=>x*w)}
+ const w=st(Z.gehtHin);for(let i=0;i<4;i++){a.v[i]+=((a.ziel[i]*e-a.x[i])*w*w-a.v[i]*2*w)*z.dt;a.x[i]+=a.v[i]*z.dt}
+ const g=st(Z.eigen),k=st(Z.atemEll)*atem/st(Z.atem);h.handL=h.handL.map((x,i)=>x+a.x[i]+g*streu(n,i+1));h.handL[2]+=Math.max(0,(z.M.mann.fett||0)-Z.bauch[0])*Z.bauch[1];h.polR=ell(Z.ellR,-1,u,Z.eigenEll*streu(n,5)+k);h.polL=ell(Z.ellL,1,u,Z.eigenEll*streu(n,6)+a.x[3]+k)}
 // Gedächtnis je Mann: Gewicht verlagern und Mitgehen der Hüfte als ruhige, gedämpfte Feder. Beides folgt dem Schritt, statt bei jedem Aufsetzen umzuschlagen
 const MERK=new WeakMap(),merk=(KA,neu)=>{let m=neu?null:MERK.get(KA);if(!m)MERK.set(KA,m={q:0,qv:0,z:0,zv:0,t:0,tv:0,o:0,ov:0,k:0,kv:0,d:0,dv:0,y:0,yv:0,l:0,lv:0,lehnt:null,nach:null,ez:null,rast:null,seit:0,s:-1,zuletzt:1,los:false,faehrt:false});return m};
 const feder=(m,k,ziel,w,dt)=>{const v=k+'v';m[v]+=((ziel-m[k])*w*w-m[v]*2*w)*dt;m[k]+=m[v]*dt};
@@ -62,7 +75,7 @@ function haltung(z,g){const{M,KA,F,u,dt}=z,I=KA.I,H=KA.H,st=L=>zw(L[0],L[1],u),h
  h.brust=[h.brust[0]-offen-m.d*st(Z.huefteMit)*1.6,h.brust[1]-atem+krumm+.24*stolp,h.brust[2]-m.q*.011];
  h.kopf=[-(h.becken[0]+h.brust[0])*.96,h.kopf[1]+atem*.8-(krumm+.24*stolp)*.6,-(h.becken[2]+h.brust[2])*.8];
  h.handR=[h.handR[0]+such*14,h.handR[1]-atem*22+knie*.25+arm-stolp*7,h.handR[2]+such2*12+stolp*8];h.handL=[h.handL[0]+stolp*9,h.handL[1]-atem*26+knie*.3-stolp*13,h.handL[2]+atem*8];
- h.klinge=klinge(H[17]+such2+atem*.6,TAUW+such*1.3);haelt(z,h,m,Z.haelt.map((k,i)=>k*sanft((z.seit-.1)/.4)*sanft(((I.arm[i]??1)-.6)/.35)/* ein verletzter Arm kann nicht gegenhalten, er schaukelt sich nur auf */));return h}
+ armLeben(z,h,m,e,atem);h.klinge=mal(klinge(H[17]+such2+atem*.6,TAUW+such*1.3),um(0,1,0,Z.rolle*u));haelt(z,h,m,Z.haelt.map((k,i)=>k*sanft((z.seit-.1)/.4)*sanft(((I.arm[i]??1)-.6)/.35)/* ein verletzter Arm kann nicht gegenhalten, er schaukelt sich nur auf */));return h}
 // Gegenhalten: Gemessen wird, wie schnell die Faust an ihrem Plan vorbeischwingt, die Hand zieht genau dagegen. Der Plan selbst bleibt unverändert. eilt: muskeln.js zieht die Hand mit 30 je Sekunde nach, das wird vorweggenommen
 const eilt=1/(Math.exp(.5)-1);
 function haelt(z,h,m,kk){const K=z.M.K,br=lies.bezug(K,T.brust),R=qk(qa(0,1,0,z.M.blick));['R','L'].forEach((s,i)=>{const p=lies.punkt(K,T['unterarm'+s],[0,14,0]),o=qd(R,p.map((v,c)=>v-br[c])),n=h['hand'+s],a=m['a'+s],r=[0,0,0];if(a&&z.seit>0)for(let c=0;c<3;c++)r[c]=-Math.max(-30,Math.min(30,((o[c]-a.o[c])-(n[c]-a.n[c]))/z.dt))*kk[i];m['a'+s]={o,n:n.slice(),r};if(a)h['hand'+s]=n.map((x,c)=>x+r[c]+(r[c]-a.r[c])*eilt*(i?1:zw(Z.eilt[0],Z.eilt[1],z.u)))})}
