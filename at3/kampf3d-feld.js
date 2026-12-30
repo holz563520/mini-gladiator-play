@@ -9,10 +9,12 @@
 'use strict';
 const D=document,$=i=>D.getElementById(i),ORT=new URL('figur3d-stand/',location.href).href,Q=new URLSearchParams(location.search),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,HANDY=matchMedia('(pointer:coarse)').matches;
 const sage=(t,k)=>{$('ansage').innerHTML='';$('ansage').append(t);if(k){const s=D.createElement('small');s.textContent=k;$('ansage').append(s)}};
-const zu=()=>{if(parent!==window)parent.postMessage({at3:'kampf3d',zu:1},location.origin);else location.href='kampf3d-editor.html'+location.search+location.hash};
+// Referenzkämpfe für die Köpfe (KF01, kampf3d-referenz.js): ?referenz=duell|drei|zehn, dazu &messen=<Läufe>
+const REF=window.K3DREF&&K3DREF.szenen[Q.get('referenz')],MESSEN=REF?Math.min(9,Math.floor(+Q.get('messen'))||0):0,ohneRef=()=>{const q=new URLSearchParams(location.search);for(const n of['referenz','messen','id'])q.delete(n);return q.size?'?'+q:''};
+const zu=()=>{if(parent!==window)parent.postMessage({at3:'kampf3d',zu:1},location.origin);else location.href='kampf3d-editor.html'+ohneRef()+location.hash};
 $('zurueck').onclick=zu;addEventListener('keydown',e=>{if(e.key==='Escape')zu()});
-let AN;try{AN=JSON.parse(decodeURIComponent(location.hash.slice(3)));if(!AN.s[0].length||!AN.s[1].length)throw 0}catch(e){sage('Keine Aufstellung','Zurück zum Editor');return}
-const neu=nr=>{history.replaceState(null,'',location.pathname+location.search+'#a='+encodeURIComponent(JSON.stringify({...AN,nr})));location.reload()};
+let AN;if(REF)AN=structuredClone(REF.a);else try{AN=JSON.parse(decodeURIComponent(location.hash.slice(3)));if(!AN.s[0].length||!AN.s[1].length)throw 0}catch(e){sage('Keine Aufstellung','Zurück zum Editor');return}
+const neu=nr=>{history.replaceState(null,'',location.pathname+(REF&&nr===AN.nr?location.search:ohneRef())+'#a='+encodeURIComponent(JSON.stringify({...AN,nr})));location.reload()};
 $('noch').onclick=()=>neu(AN.nr);$('anders').onclick=()=>neu(1+Math.floor(Math.random()*999999));
 try{
 const ST=await(await fetch(ORT+'stand.json?t='+Date.now())).json(),url=f=>ORT+f+'.js?v='+ST.hash,skript=u=>new Promise((ok,nein)=>{const s=D.createElement('script');s.src=u;s.async=false;s.onload=ok;s.onerror=()=>nein(Error(u+' fehlt'));D.head.appendChild(s)});
@@ -23,13 +25,13 @@ const ZAHL=AN.s.map(L=>L.reduce((a,q)=>a+q.n,0)),GES=ZAHL[0]+ZAHL[1],GROSS=Math.
 if(!GRUBE)window.FELD={x:Math.min(960,Math.max(420,spalten*44+350)),z:Math.min(540,Math.max(240,reihen*26+95))};
 let s0=(AN.nr*48271+11)>>>0;const wurf=()=>{s0=(s0+0x6D2B79F5)|0;let t=Math.imul(s0^s0>>>15,1|s0);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 await skript(url(GRUBE?'arena/welt':'arena/feld'));
-await Promise.all(['../data.js','../guertel-art.js','../figur/ruestung.js','../figur/teile.js'].map(f=>skript(f+'?v=27617ef0')).concat([...ST.seite,...(ECHT?ST.wunden:[])].map(f=>skript(url(f)))));
+await Promise.all(['../data.js','../guertel-art.js','../figur/ruestung.js','../figur/teile.js'].map(f=>skript(f+'?v=6ba70d80')).concat([...ST.seite,...(ECHT?ST.wunden:[])].map(f=>skript(url(f)))));
 const A=ARENA,B=KD4SCHLACHT,N=B.ZAHLEN,OB=B.GL.length*9;
 // ── Arena auf eigenem Kern bauen ──
 const kern=(L,rest)=>{const w=new Worker(URL.createObjectURL(new Blob(['self.FELD='+JSON.stringify(window.FELD||null)+';importScripts('+L.map(u=>JSON.stringify(u)).join(',')+');\n'+rest],{type:'text/javascript'})));return w};
 const bau=new Promise((ok,nein)=>{const w=kern([GRUBE?'arena/welt':'arena/feld',...ST.bau].map(url),'onmessage=()=>postMessage('+(GRUBE?'AR_BAU':'AR_FELD')+'())');w.onmessage=e=>{ok(e.data);w.terminate()};w.onerror=e=>nein(Error(e.message));w.postMessage(0)});
 // ══════ Kerne ══════ starten, während die Seite noch lädt (KD9c4-4)
-const wunsch=+Q.get('kerne')||0,KERNE=Math.max(1,Math.min(wunsch||Math.min(6,(navigator.hardwareConcurrency||4)-1),...ZAHL,Math.ceil(GES/6))),W=[];
+const wunsch=+Q.get('kerne')||(REF?REF.kerne:0)/* Die Teilung auf Kerne entscheidet mit, wie der Kampf ausgeht */,KERNE=Math.max(1,Math.min(wunsch||Math.min(6,(navigator.hardwareConcurrency||4)-1),...ZAHL,Math.ceil(GES/6))),W=[];
 const CODE=`let S=null;onmessage=e=>{const d=e.data;try{if(d.start){S=KD4SCHLACHT(d.start);postMessage({ok:1})}else if(d.nimm){S.nimm(d.nimm);postMessage({ok:1})}else if(d.gib)postMessage({pakete:S.gib(d.gib)});else if(d.jubel){S.jubel();postMessage({ok:1})}else{const t=performance.now(),b=S.schritt(d.fremd,d.liegt);b.ms=performance.now()-t;b.entgleist=S.entgleist||0;postMessage(b,[b.nr.buffer,b.w.buffer])}}catch(x){postMessage({fehler:String(x&&x.message||x)})}}`;
 const frage=(k,d)=>new Promise((ok,nein)=>{const w=W[k];w.onmessage=e=>e.data.fehler?nein(Error('Kern '+(k+1)+': '+e.data.fehler)):ok(e.data);w.onerror=e=>nein(Error('Kern '+(k+1)+': '+e.message));w.postMessage(d)}),alle=f=>Promise.all(W.map((_,k)=>f(k)));
 for(let k=0;k<KERNE;k++)W.push(kern([GRUBE?'arena/welt':'arena/feld',...ST.kern].map(url),CODE));
@@ -77,11 +79,12 @@ const VOR={fertig:!ECHT||!window.KD9VORARBEIT||Q.get('vorarbeit')==='0',probe:0,
 const vorarbeit=ms=>{if(VOR.fertig)return;const t0=performance.now();let t=t0;try{do{VOR.fertig=!!VORG.next().done;const t1=performance.now();if(VOR.probe)VOR.laengsteImKampf=Math.max(VOR.laengsteImKampf||0,t1-t);VOR.laengste=Math.max(VOR.laengste,t1-t);t=t1}while(!VOR.fertig&&t-t0<ms)}catch(e){VOR.fertig=true;console.warn('Vorarbeit: '+(e&&e.stack||e))}VOR.ms+=t-t0};
 const probe=(async()=>{while(!VOR.fertig&&!VOR.probe){vorarbeit(8);await pause()}})();
 // ── Bild ──
+if(MESSEN)await skript('kampf3d-messen.js?v=6ba70d80');const MESS=MESSEN?K3DMESSEN({szene:Q.get('referenz'),laeufe:MESSEN,id:Q.get('id')||'',stand:ST.commit+' '+ST.hash,kerne:KERNE,zahlen:N}):null;
 const cv=$('bild'),MK=$('marken'),mk=MK.getContext('2d'),C0=F3CHIP(cv);let VOLK={b:48,h:88,ax:24,ay:83,bilder:[],stoffe:[]};
 if(GRUBE){sage('Die Ränge füllen sich …');await pause();let i=0;window.kd2Mann=()=>F3.baue(structuredClone(LEUTE.volk[i++%LEUTE.volk.length]));VOLK=AR_LEUTE()}
 sage('Der Sand wird geharkt …');const BAU=await bau,C=ARCHIP(C0),NR=C.lade(BAU,VOLK),S=AR_SANDKERN(BAU,NR),V=GRUBE?AR_VOLK(NR):null,AUS=new Float32Array(6*(ECHT?12500:4000));
 const dpr=Math.min(3,devicePixelRatio||1),KW=KD4KAMPFWERTE,stufen=GRUBE?KW.kamera.stufen:[1,2,3,4,5],bueh=$('buehne');let BB=0,HB=0,R=null;const groesse=()=>{BB=Math.round(bueh.clientWidth*dpr);HB=Math.round(bueh.clientHeight*dpr);R=KD4REGIE({b:BB,h:HB,ruhig:ruhig||!KLEIN,WERTE:{kamera:{...KW.kamera,stufen:GRUBE?stufen:stufen.filter(z=>z>=Math.max(1,Math.min(3,Math.round(HB*.5/A.H))))/* hochkant nicht als schmaler Streifen */,viele:GRUBE?KW.kamera.viele:1e9},wucht:KW.wucht}});if(hand)R.hand(hand)};
-let hand=null,K=null;addEventListener('resize',groesse);groesse();
+let hand=null,K=null;addEventListener('resize',groesse);groesse();if(MESS){hand={x:A.B/2,y:A.H/2,zoom:GRUBE?stufen[0]:Math.max(1,Math.min(3,Math.round(HB*.5/A.H)))/* feste Kamera, weiteste Stufe: überall gleich viel zu malen */};R.hand(hand);bueh.style.pointerEvents='none';for(const b of D.querySelectorAll('#pult .knopf'))b.hidden=b.id!=='zurueck'}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();aus=true;sage('Dem Grafikchip ging die Luft aus','Weniger Leute oder „Noch einmal“')});
 await KERNEDA;
 {const P=W.map(()=>[]);for(let t=0;t<2;t++){const L=MANN.filter(q=>q.team===t).sort((a,b)=>a.p.z-b.p.z||a.nr-b.nr);L.forEach((q,i)=>P[Math.floor(i*KERNE/L.length)].push(q.p))}await alle(k=>frage(k,{nimm:P[k]}))}
@@ -90,7 +93,7 @@ const bilder=[];let aus=false,ende=null,schrittNr=0,rate=30,rechenMs=0,tempo=+Q.
 const warte=()=>new Promise(r=>setTimeout(r,4));
 async function rechne(){let nachher=0;while(!aus){if(bilder.length>=VORAUS){await warte();continue}const t0=performance.now();let fremd=null;if(KERNE>1){const f=[];for(const[n,p]of ORTE)f.push(n,p[0],p[1]);fremd=Float32Array.from(f)}
   const li=LIEGT;LIEGT={liegt:[],schub:[]};const T=await alle(k=>frage(k,{fremd,liegt:li.liegt.length||li.schub.length?li:null}));if(KERNE>1)for(const t of T){LIEGT.liegt.push(...t.liegt);LIEGT.schub.push(...t.schub)}schrittNr++;const b={men:new Map(),taten:[],ev:[],da:[0,0],nr:schrittNr};let ms=0;for(const t of T){ms=Math.max(ms,t.ms);for(let i=0;i<t.nr.length;i++){const o=i*N,n=t.nr[i];b.men.set(n,{w:t.w,o,L:t.L[i]});if(t.L[i].fest||t.L[i].raus)ORTE.delete(n);else ORTE.set(n,[t.w[o+OB],t.w[o+OB+2]])}b.taten.push(...t.taten);b.ev.push(...t.ev);b.da[0]+=t.da[0];b.da[1]+=t.da[1]}
-  entgleist=T.reduce((a,t)=>a+t.entgleist,0);bilder.push(b);rechenMs+=(ms-rechenMs)*.08;const d=performance.now()-t0;rate+=(1000/Math.max(d,1)-rate)*.06;
+  entgleist=T.reduce((a,t)=>a+t.entgleist,0);bilder.push(b);rechenMs+=(ms-rechenMs)*.08;const d=performance.now()-t0;if(MESS)MESS.takt(schrittNr,ms,T.reduce((a,t)=>a+t.ms,0),d,T);rate+=(1000/Math.max(d,1)-rate)*.06;
   if(!ende&&(!b.da[0]||!b.da[1])){ende=b.ende={sieger:!b.da[0]&&!b.da[1]?-1:b.da[0]?0:1,zeit:schrittNr/60,da:b.da};if(ende.sieger>=0)await alle(k=>frage(k,{jubel:1}))}
   if(ende&&++nachher>420)return;
   // Wer in seinem Streifen fertig ist, hilft, wo der eigenen Seite am meisten fehlt
@@ -113,14 +116,16 @@ function bild(){const leute=[],orte=[],liegt=[];blut();
  return{leute,orte}}
 function marken(){const z=K.zoom,b=MK.width,h=MK.height;mk.clearRect(0,0,b,h);if(GES<=2)return;for(const q of MANN){if(!q.sichtbar||!q.kopf||q.L.raus)continue;const p=A.bild(...q.kopf),x=Math.round(p[0]-K.kx),y=Math.round(p[1]-K.ky)-21;mk.fillStyle='#17110c';mk.fillRect(x-3,y-1,7,3);mk.fillRect(x-2,y+2,5,1);mk.fillRect(x-1,y+3,3,1);mk.fillStyle=q.team?'#e2604a':'#6fb0e2';mk.fillRect(x-2,y,5,1);mk.fillRect(x-1,y+1,3,1);mk.fillRect(x,y+2,1,1)}}
 C.sand([{x:0,y:0,b:A.B,h:A.H,d:(()=>{const n=A.B*A.H,d=new Uint8Array(n*4);for(let i=0;i<n;i++){d[i*4]=S.M[i];d[i*4+1]=S.G[i];d[i*4+2]=S.F[i];d[i*4+3]=255}return d})()}]);
-function zeige(dt){let ev=[];zeit+=dt;
- if(tempo>0&&!(KLEIN&&R.stockt())){const v=Math.min(60*tempo,Math.max(1,rate*.96));u+=dt*v*(bilder.length>=VORAUS-1?1.04:bilder.length?1:.9);while(u>=1&&bilder.length){u-=1;ev.push(...einspielen(bilder.shift()))}if(u>1)u=1}
+let stockt=false;function zeige(dt){let ev=[];zeit+=dt;stockt=KLEIN&&tempo>0&&R.stockt();
+ if(tempo>0&&!stockt){const v=Math.min(60*tempo,Math.max(1,rate*.96));u+=dt*v*(bilder.length>=VORAUS-1?1.04:bilder.length?1:.9);while(u>=1&&bilder.length){u-=1;ev.push(...einspielen(bilder.shift()))}if(u>1)u=1}
  const{leute,orte}=bild();if(hand)R.hand(hand);const q=R.schritt(dt,orte.length?orte:MANN.filter(m=>m.b).map(m=>[m.b.w[m.b.o+OB],-30,m.b.w[m.b.o+OB+2]]),ev);
  const auf=(v,m)=>Math.min(m,Math.ceil(v/32)*32),b=auf(q.b,A.B),h=auf(q.h,A.H),kx=Math.max(0,Math.min(A.B-b,q.kx)),ky=Math.max(0,Math.min(A.H-h,q.ky)),zs=q.zoom/dpr;
  if(cv.width!==b||cv.height!==h){cv.width=MK.width=b;cv.height=MK.height=h}const l=Math.max(0,Math.round((BB/dpr-b*zs)/2)),o=Math.max(0,Math.round((HB/dpr-h*zs)/2));for(const c of[cv,MK]){c.style.width=b*zs+'px';c.style.height=h*zs+'px';c.style.transform='translate('+(l||-(q.kx-kx)*zs)+'px,'+(o||-(q.ky-ky)*zs)+'px)'}K={kx,ky,b,h,zoom:q.zoom};
  C.sand(S.geaendert());let n=V?V.bild(zeit,1,AUS):0;n=spritzt(S.teile(AUS,n));C.male({b,h,kx,ky,leute,teile:AUS,anzahl:n,t:zeit,zeigen:true});marken();return leute.length}
-let gemalt=0,messT=0;function schleife(t){if(aus)return;const roh=(t-letzt)/1000,dt=Math.min(.1,Math.max(.001,roh));letzt=t;fps+=(1/dt-fps)*.05;const t0=performance.now();try{gemalt=zeige(dt)}catch(e){fehler(e);return}const mal=performance.now()-t0;malMs+=(mal-malMs)*.05;if(!VOR.fertig)vorarbeit(mal<9?3:.5);
- if(t-messT>400){messT=t;$('mess').textContent=(tempo?'Tempo '+Math.round(Math.min(tempo,rate*.96/60)*100)+' %':'Pause')+' · '+Math.round(fps)+' Bilder/s · '+Math.round(lauf)+' s'}requestAnimationFrame(schleife)}
+let gemalt=0,messT=0;function schleife(t){if(aus)return;const roh=(t-letzt)/1000,dt=Math.min(.1,Math.max(.001,roh));letzt=t;fps+=(1/dt-fps)*.05;const t0=performance.now();try{gemalt=zeige(dt)}catch(e){fehler(e);return}const mal=performance.now()-t0;malMs+=(mal-malMs)*.05;if(!VOR.fertig)vorarbeit(mal<9?3:.5);if(MESS&&MESS.bild(roh*1000,performance.now()-t0,Math.round(lauf*60),stockt,K.b+' × '+K.h)){gemessen();return}
+ if(t-messT>400){messT=t;$('mess').textContent=(tempo?'Tempo '+Math.round(Math.min(tempo,rate*.96/60)*100)+' %':'Pause')+' · '+Math.round(fps)+' Bilder/s · '+Math.round(lauf)+' s'+(MESS?' · Lauf '+MESS.nr+' von '+MESSEN:'')}requestAnimationFrame(schleife)}
+// Ein Lauf ist gemessen: derselbe Kampf noch einmal, bis alle Läufe da sind
+const gemessen=()=>{aus=true;for(const w of W)w.terminate();const q=MESS.fertig(MANN.filter(q=>q.L&&!q.L.raus).length);if(q.weiter){sage('Lauf '+MESS.nr+' von '+MESSEN+' ist fertig','Gleich noch einmal derselbe Kampf');setTimeout(()=>location.reload(),1200);return}PROBE.messung=q.alle;const s=q.alle.map(q=>q.bilderJeSekunde).sort((a,b)=>a-b);$('kopie').hidden=false;sage('Gemessen: '+Math.round(s[s.length>>1])+' Bilder/s','„Ergebnis kopieren“ und im Chat einfügen')};
 const fehler=e=>{aus=true;console.error(e);sage('Das ging nicht',String(e&&e.message||e))};
 // ══════ Bedienung ══════
 D.querySelectorAll('[data-tempo]').forEach(b=>b.onclick=()=>{tempo=+b.dataset.tempo;D.querySelectorAll('[data-tempo]').forEach(q=>q.setAttribute('aria-pressed',q===b))});
@@ -129,9 +134,9 @@ $('plus').onclick=()=>naher(1);$('minus').onclick=()=>naher(-1);$('folgt').oncli
 const F=new Map();let weit=0;bueh.addEventListener('pointerdown',e=>{F.set(e.pointerId,[e.clientX,e.clientY]);bueh.setPointerCapture(e.pointerId);weit=0});
 bueh.addEventListener('pointermove',e=>{const a=F.get(e.pointerId);if(!a||!K)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];if(F.size===1&&!hand&&Math.hypot(dx,dy)<6)return;F.set(e.pointerId,[e.clientX,e.clientY]);if(F.size===1){const q=mitte();setzHand({...q,x:q.x-dx*dpr/q.zoom,y:q.y-dy*dpr/q.zoom})}else{const[p,q]=[...F.values()],w=Math.hypot(p[0]-q[0],p[1]-q[1]);if(!weit)weit=w;if(w>weit*1.3){naher(1);weit=w}else if(w<weit/1.3){naher(-1);weit=w}}});
 for(const n of['pointerup','pointercancel'])bueh.addEventListener(n,e=>{F.delete(e.pointerId);weit=0});let radT=0;bueh.addEventListener('wheel',e=>{e.preventDefault();if(e.timeStamp-radT<120)return;radT=e.timeStamp;naher(e.deltaY<0?1:-1)},{passive:false});
-const ergebnis=()=>['3D-Kampf '+ZAHL.join(' gegen ')+', Kampfnummer '+AN.nr,'Stand '+ST.commit+' vom '+ST.datum.slice(0,16).replace('T',' '),ende?(ende.sieger<0?'Keiner':['Blau','Rot'][ende.sieger])+' gewinnt nach '+Math.round(ende.zeit)+' s, '+ende.da.join(' zu ')+' stehen':'läuft noch, '+Math.round(lauf)+' s',Math.round(fps)+' Bilder/s, Zeichnen '+malMs.toFixed(1)+' ms, Rechnen '+rechenMs.toFixed(1)+' ms je Schritt auf '+KERNE+(KERNE===1?' Kern':' Kernen')+(ALLEW.length?', Wunden '+wundMs.toFixed(1)+' ms':'')+(TUCH.length?', Umhänge '+tuchMs.toFixed(1)+' ms':'')+', Tempo '+Math.round(Math.min(1,rate*.96/60)*100)+' %',navigator.userAgent].join('\n');
+const ergebnis=()=>PROBE.messung?MESS.text():['3D-Kampf '+ZAHL.join(' gegen ')+', Kampfnummer '+AN.nr,'Stand '+ST.commit+' vom '+ST.datum.slice(0,16).replace('T',' '),ende?(ende.sieger<0?'Keiner':['Blau','Rot'][ende.sieger])+' gewinnt nach '+Math.round(ende.zeit)+' s, '+ende.da.join(' zu ')+' stehen':'läuft noch, '+Math.round(lauf)+' s',Math.round(fps)+' Bilder/s, Zeichnen '+malMs.toFixed(1)+' ms, Rechnen '+rechenMs.toFixed(1)+' ms je Schritt auf '+KERNE+(KERNE===1?' Kern':' Kernen')+(ALLEW.length?', Wunden '+wundMs.toFixed(1)+' ms':'')+(TUCH.length?', Umhänge '+tuchMs.toFixed(1)+' ms':'')+', Tempo '+Math.round(Math.min(1,rate*.96/60)*100)+' %',navigator.userAgent].join('\n');
 $('kopie').onclick=()=>{navigator.clipboard.writeText(ergebnis()).then(()=>{$('kopie').textContent='Kopiert'},()=>prompt('Ergebnis',ergebnis()));setTimeout(()=>{$('kopie').textContent='Ergebnis kopieren'},1800)};
-window.PROBE={vorarbeit:VOR,get stand(){return{ende,schrittNr,fps,malMs,rechenMs,wundMs,tuchMs,farbZeilen,figuren:netze.size,rate,KERNE,wechsel,entgleist,gemalt,blutN,da:MANN.filter(q=>q.L&&!q.L.raus).length,K}},hand:q=>q?setzHand(q):$('folgt').onclick(),ergebnis,M};
+window.PROBE={vorarbeit:VOR,mess:MESS,leere:()=>bilder.splice(0),get stand(){return{ende,schrittNr,voraus:bilder.length,lauf,fps,malMs,rechenMs,wundMs,tuchMs,farbZeilen,figuren:netze.size,rate,KERNE,wechsel,entgleist,gemalt,blutN,da:MANN.filter(q=>q.L&&!q.L.raus).length,K}},hand:q=>q?setzHand(q):$('folgt').onclick(),ergebnis,M};
 rechne().catch(fehler);while(bilder.length<2&&!aus)await warte();await probe;if(!aus){sage('');PROBE.start=performance.now();requestAnimationFrame(t=>{letzt=t;schleife(t)})}
 }catch(e){console.error(e);sage('Das ging nicht',String(e&&e.message||e))}
 })();

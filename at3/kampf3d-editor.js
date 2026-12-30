@@ -3,7 +3,7 @@
 // Kein Spielstand: gemerkt wird nur die Aufstellung (localStorage at3-kampfeditor3d), der Link trägt sie im Anker.
 (function(G){
 'use strict';
-var D=G.document,V='27617ef0',ORT='figur3d-stand/',X=G.K3DWAHL,MAX=X.MAX,TRUPPS=X.TRUPPS,zahl=X.zahl,$=function(i){return D.getElementById(i)};
+var D=G.document,V='6ba70d80',ORT='figur3d-stand/',X=G.K3DWAHL,MAX=X.MAX,TRUPPS=X.TRUPPS,zahl=X.zahl,$=function(i){return D.getElementById(i)};
 var AN=null,MIX={h:'misch',b:'misch',u:'misch',a:'misch',s:'misch'};// AN = Angebotsliste
 // Vorlagen: [Name, Blau, Rot], je Trupp [Typ, Anzahl, Können, Rüstung, mehr]
 var VORLAGEN=[['1 gegen 1',[['titus',1,5]],[['felix',1,5]]],['3 gegen 3',[['titus',2,5,'leather'],['brutus',1,6]],[['rufus',2,5,'leather'],['varro',1,6]]],['5 gegen 5',[['brutus',2,6],['cassia',3,5,'leather']],[['rufus',3,6],['bullo',2,4,'leather']]],['10 gegen 10',[['titus',6,5,'medium'],['cassia',4,6,'leather']],[['felix',6,5,'medium'],['varro',4,6,'leather']]],['10 gegen 10 gemischt',[['titus',4,5,'misch',MIX],['cassia',3,5,'misch',MIX],['brutus',3,5,'misch',MIX]],[['felix',4,5,'misch',MIX],['varro',3,5,'misch',MIX],['bullo',3,5,'misch',MIX]]],['Legende gegen 10',[['varro',1,10,'metal']],[['milo',5,1],['felix',5,2]]],['20 gegen 20',[['titus',12,5,'medium'],['cassia',8,6]],[['rufus',12,5],['varro',8,6,'metal']]],['50 gegen 50',[['titus',30,4,'medium'],['brutus',20,6]],[['felix',30,4],['varro',20,6,'metal']]],['100 gegen 100',[['titus',40,5,'medium'],['cassia',30,5,'leather'],['brutus',30,6]],[['felix',40,4],['rufus',30,6],['varro',30,5,'metal']]]];
@@ -46,13 +46,16 @@ function klick(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
  else if(b.id==='wuerfeln')wuerfle()
  else if(b.id==='wurf'){A.nr=wurf();$('nummer').value=A.nr;merke()}
  else if(b.id==='link'){var u=G.location.href.replace(/#.*$/,'')+anker();G.navigator.clipboard.writeText(u).then(function(){b.textContent='Kopiert'},function(){G.prompt('Link zu dieser Aufstellung',u)});setTimeout(function(){b.textContent='Link kopieren'},1800)}
- else if(b.id==='los'){merke();var r=D.createElement('iframe');r.id='kampf';r.title='3D-Kampf';r.src='kampf3d-feld.html'+G.location.search+anker();D.body.appendChild(r);r.focus()}}
+ else if(d.ref)zeigeKampf('?referenz='+d.ref+(d.messen?'&messen=1&id='+Date.now():''))
+ else if(b.id==='los'){merke();zeigeKampf(G.location.search+anker())}}
+function zeigeKampf(q){var r=D.createElement('iframe');r.id='kampf';r.title='3D-Kampf';r.allow='screen-wake-lock; clipboard-write';r.src='kampf3d-feld.html'+q;D.body.appendChild(r);r.focus()}
 G.addEventListener('message',function(e){if(e.origin!==G.location.origin||!e.data||e.data.at3!=='kampf3d')return;var r=$('kampf');if(e.data.zu&&r){r.remove();$('los').focus()}});
 function holen(u,art){return G.fetch(u).then(function(r){if(!r.ok)throw Error(u+' '+r.status);return r[art]()})}
 holen(ORT+'stand.json?t='+Date.now(),'json').then(function(s){$('stand').textContent='Stand vom '+new Date(s.datum).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})+' ('+s.commit+').';
  return holen(ORT+'angebot.json?v='+s.hash,'json')}).then(function(r){
  AN=r;A=lies();
- $('vorlagen').innerHTML=VORLAGEN.map(function(v,i){return'<button class="knopf klein" data-vor="'+i+'">'+v[0]+'</button>'}).join('')+'<button class="knopf klein rotknopf" id="wuerfeln">Alles würfeln</button>';male();
+ $('vorlagen').innerHTML=VORLAGEN.map(function(v,i){return'<button class="knopf klein" data-vor="'+i+'">'+v[0]+'</button>'}).join('')+'<button class="knopf klein rotknopf" id="wuerfeln">Alles würfeln</button>';
+ $('referenz').innerHTML=Object.keys(G.K3DREF.szenen).map(function(k){var n=esc(G.K3DREF.szenen[k].name);return'<button class="knopf klein" data-ref="'+k+'">'+n+' ansehen</button><button class="knopf klein" data-ref="'+k+'" data-messen="1">'+n+' messen</button>'}).join('');male();
  D.addEventListener('input',setze);D.addEventListener('change',function(e){if(/^zahl[01]$/.test(e.target.id))viele(+e.target.id.slice(4),e.target);else if(e.target.id==='platz'){A.p=e.target.value;merke()}else if(e.target.id==='nummer'){A.nr=zahl(e.target.value,1,999999,A.nr);e.target.value=A.nr;merke()}else setze(e)});D.addEventListener('click',klick)
 }).catch(function(e){$('stand').textContent='Der 3D-Stand ließ sich nicht laden: '+(e&&e.message||e)});
 })(window);
