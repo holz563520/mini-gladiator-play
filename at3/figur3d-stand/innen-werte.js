@@ -32,7 +32,7 @@ const PLAN={
 const WERTE={
  takt:6,                                 // Kreislauf alle 6 Schritte = zehnmal je Sekunde
  // ── Brüche ── Wucht geteilt durch Festigkeit: ab hier angebrochen, gebrochen, zertrümmert
- bruch:{stufen:[1,1.5,2.6],robust:[.75,.005],vorher:.25,/* je Stufe, die er schon gebrochen ist, so viel schwächer */spitze:.55/* eine Klinge braucht nur diesen Anteil der Wucht, um durch den Knochen zu kommen */,rest:.55},
+ bruch:{stufen:[1,1.5,2.6],robust:[.75,.005],vorher:.25,/* je Stufe, die er schon gebrochen ist, so viel schwächer */spitze:.55/* eine Klinge braucht nur diesen Anteil der Wucht, um durch den Knochen zu kommen */,rest:.55/* so viel Tiefe bleibt hinter dem Knochen; bei Hieben mehr, wenn mehr Wucht übrig ist (KD4c1-4) */},
  // ── Blut ── Verlust in Prozent je Sekunde bei vollem Druck und ganz durchtrennter Ader; aussen = Anteil, den man sieht; gerinnt = Sekunden, bis die Blutung auf ein Drittel sinkt
  // KD4c1-2: Zielzeiten in der Organtabelle (KAMPF3D_FAHRPLAN.md), geprüft in tests/kd4c1-2.cjs. Die Zeiten folgen aus Blut, Druck und Luft, keine Uhr je Organ
  klein:1.25,                             // Blutung wächst mit Schaden hoch dies: Angeritztes blutet viel weniger als Zerrissenes
