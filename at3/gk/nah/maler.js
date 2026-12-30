@@ -18,7 +18,7 @@ const rausch = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let a = x
 const NASS = Uint8Array.from({ length: 256 }, (_, b) => b < 2 || b === 10 || b === 11 ? 1 : 0);
 // Biom des Kartenstücks → Datei in biome/ (Wald je nach Klimazone Laub oder Nadel)
 const NAMEN = { 2: 'wueste', 3: 'wueste', 4: 'steppe', 6: 'sumpf', 7: 'tundra', 8: 'gebirge', 9: 'schnee', 12: 'eis', 13: 'grasland', 14: 'savanne', 15: 'buschland', 16: 'regenwald', 17: 'mangroven' };
-const DATEIEN = ['boden', 'bewuchs', 'wege', 'bauten', 'orte', 'umland', 'altbau'], BIOMDATEIEN = ['laubwald', 'nadelwald', 'gebirge', 'tundra', 'schnee', 'eis', 'grasland', 'steppe', 'savanne', 'buschland', 'wueste', 'regenwald', 'sumpf', 'mangroven'], SCHRITT = { boden: 3, bewuchs: 4, wege: 5, bauten: 8, orte: 9, umland: 10, altbau: 11 };
+const DATEIEN = ['boden', 'bewuchs', 'wege', 'bauten', 'orte', 'umland', 'altbau', 'rand'], BIOMDATEIEN = ['laubwald', 'nadelwald', 'gebirge', 'tundra', 'schnee', 'eis', 'grasland', 'steppe', 'savanne', 'buschland', 'wueste', 'regenwald', 'sumpf', 'mangroven'], SCHRITT = { boden: 3, bewuchs: 4, wege: 5, bauten: 8, orte: 9, umland: 10, altbau: 11, rand: 12 };
 
 // D: { A: at3-64, N: natur, farben, klein, kartei(id) → Objekt, zeile, welt: { seed, zone(X, Y), stueck(cx, cy) → Puffer (gerechnet, wenn nötig), da(cx, cy), frei(X, Y), rodung(X, Y), ludus() }, melde(m) }
 function neu(D) {
