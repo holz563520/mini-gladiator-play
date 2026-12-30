@@ -28,9 +28,10 @@ precision highp float;precision highp int;in vec3 N;in vec2 U;in float tief,ho;f
 // KD8a0-3: Liegt dieser Punkt in der Öffnung unten im Rock, von unten gesehen? Umlaufzahl des Saums im Bild. Nur für Schenkel und Unterleib, und nur, wenn die Öffnung überhaupt zu sehen ist
 bool hinein(){vec2 p=gl_FragCoord.xy;if(offen==0||any(lessThan(p,wo.xy))||any(greaterThan(p,wo.zw)))return false;vec2 l=vec2(-1e4,0),r=vec2(1e4,0);vec3 a=saum[47];int w=0;float d=9.;for(int j=0;j<48;j++){vec3 b=saum[j];if((a.y<=p.y)!=(b.y<=p.y)){vec2 c=mix(a.xz,b.xz,(p.y-a.y)/(b.y-a.y))-vec2(p.x,0);if(c.x>0.){w+=b.y>a.y?1:-1;if(c.x<r.x)r=c;}else if(c.x>l.x)l=c;}vec2 e=b.xy-a.xy,f=p-a.xy;f-=e*clamp(dot(f,e)/max(dot(e,e),1e-6),0.,1.);d=min(d,dot(f,f));a=b;}
  return w<0&&(d>2.25||tief<mix(l.y,r.y,-l.x/(r.x-l.x))-.6);}/* Am Rand der Öffnung muss der Schenkel hinter dem Saum liegen, sonst käme er dort außen durch den Stoff */
-void main(){bool rk=(T.y&127)==10&&ho>=100.,wand=rk&&ho>=200.&&ho<=208.,dunkel=false;float dh=0.;if(rk){dh=fwidth(ho);if(ho>208.&&offen==1&&gl_FrontFacing)discard;/* der Rock ist unten offen */}
+void main(){bool rk=(T.y&127)==10&&ho>=100.,wand=rk&&ho>=200.&&ho<=208.,dunkel=false;float dh=0.,du=0.;if(rk){dh=fwidth(ho);du=fwidth(U.x);if(ho>208.&&offen==1&&gl_FrontFacing)discard;/* der Rock ist unten offen */}
  else if(ho<0.||ho==150.){dunkel=hinein();if(ho<0.&&!dunkel)discard;}
  ivec4 q=ivec4(texelFetch(tb,ivec2(U),0)*255.+.5);if(q.a==0){if(wand&&!gl_FrontFacing||rk&&ho>208.&&(dh>40.||ho-208.>2.*dh)/* Kerben am Umriss bleiben, tiefer hinein nicht */)q=ivec4(innenS.x,0,0,255);/* hinter Fransen und Schlitzen liegt Schatten, nie Boden */else discard;}int t,k=q.g;
+ if(wand&&gl_FrontFacing&&du>2.8){/* KD8a0-4: Falten und Tuchstreifen sind im Bild immer mindestens einen Punkt breit und hängen auch schräg zusammen, sonst zerfallen sie in einzelne Punkte. du = Tonbildpunkte je Bildpunkt */if((q.b&6)==0&&q.r==innenS.x&&(q.g==0||q.g==2)/* Spuren und Wunden nie übermalen */){for(int i=0;i<4;i++){int f=i<2?4:2;float d=du*.52-(f==4?1.5:2.);if(d<=0.)continue;ivec4 e=ivec4(texelFetch(tb,ivec2(vec2(U.x+((i&1)==0?d:-d),U.y)),0)*255.+.5);if(e.a>0&&(e.b&3)==(f&3)&&(e.b&f)==f&&(f==2||e.b==4)){q=e;break;}}k=q.g;}if(q.b==4&&du>4.6)k=0;}
  if((q.b&2)==2){if((streifen>>k&1)==0)q.r=q.b>>2;k=0;}/* KD8a0: Tuchstreifen am Rock, zu schmal für ein ganzes Band: Leder statt Lücken */
  vec3 n=normalize(N);if(n.z<0.)n=T.z>=3?-n:n;float l=dot(n,L);
  if((q.b&1)==1){float s=max(abs(dFdx(U.x)),abs(dFdy(U.y))*.8);if(s>5.)k=0;else if(s>3.6&&k==2)k=1;}
@@ -64,6 +65,7 @@ void figur(ivec2 i){if(!voll(i)){bool r=false;for(int d=0;d<4;d++)if(voll(i+D[d]
  ivec4 q=a(i),fl=ivec4(texelFetch(C,i,0)*255.+.5);int m=q.x+((q.y>>4)<<8),t=q.y&15,g=q.w&127;float zi=z(i);int fi=int(texelFetch(B,i,0).z*255.+.5);
  int gl=0,k=0,b=-1;ivec4 N[4];for(int d=0;d<4;d++){N[d]=da(i+D[d])?a(i+D[d]):ivec4(-1);if(N[d].x==q.x&&(N[d].y>>4)==(q.y>>4)){k++;if((N[d].y&15)==t)gl++;}}
  if(gl==0&&k>1)for(int d=0;d<4;d++)for(int e=d+1;e<4;e++)if(N[d].x==q.x&&N[e].x==q.x&&(N[d].y&15)==(N[e].y&15))b=N[d].y&15;if(b>=0)t=b;
+ if(g==10&&k==1&&N[2].w==q.w&&N[3].w==q.w&&N[2].x==N[3].x&&(N[2].y>>4)==(N[3].y>>4)&&(N[2].x!=q.x||(N[2].y>>4)!=(q.y>>4))){q=N[2];m=q.x+((q.y>>4)<<8);t=q.y&15;}/* KD8a0-4: ein einzelner Punkt Leder mitten in einem Tuchstreifen */
  bool kante=false,aussen=false;for(int d=0;d<4;d++){ivec2 j=i+D[d];if(!voll(j))continue;float dz=z(j)-zi;int h=N[d].w&127,fj=int(texelFetch(B,j,0).z*255.+.5);
   if(fj!=fi){if(dz>1.3&&h!=11)aussen=true;continue;}if(g==1&&t<3&&(h==2||h==3)&&abs(dz)<=1.3)t=3;
   if(h==120&&g!=120&&dz>2.2)aussen=true;/* Haar hängt davor: feine Linie wie am Umriss */
