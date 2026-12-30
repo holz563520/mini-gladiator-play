@@ -19,7 +19,7 @@ const{T,G,lies,qd,qk,qm,qa,qn,qs,cl}=P,METER=42.3,CM=2.36,WF=13,RAD=Math.PI/180;
 const add=(a,b,f=1)=>[a[0]+b[0]*f,a[1]+b[1]*f,a[2]+b[2]*f],sub=(a,b)=>add(a,b,-1),mal=(a,f)=>a.map(v=>v*f),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(a[0],a[1],a[2]),norm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]},kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],zw=(a,b,u)=>a+(b-a)*u,sanft=u=>{u=cl(u,0,1);return u*u*(3-2*u)},drei=(a,b,u)=>a.map((v,i)=>zw(v,b[i],u));
 // ══════ ZAHLEN ══════ Punkte (42,3 = ein Meter), Millisekunden. Vorschläge
 const ZAHL={
- bow:{hit:1050,dauer:1600,auf:300/* bis hier liegt der Pfeil auf */,zug:800/* bis hier ist er gespannt */,koecher:12},
+ bow:{hit:1050,dauer:1600,auf:300/* bis hier liegt der Pfeil auf */,zug:800/* bis hier ist er gespannt */,koecher:18/* wie im 2D-Kampf und so viele Plätze hat der Köcher. Gemessen: gegen Nackte und Leder 2 bis 11 Schüsse, gegen volles Eisen oft über 30 */},
  crossbow:{hit:700,dauer:1250,spannt:2600,koecher:12},
  javelin:{hit:620,dauer:1150},throwaxe:{hit:560,dauer:1100},net:{hit:640,dauer:1200},
  streut:120/* daneben aus kampf-werte.js gilt auf diese Weite, doppelt so weit streut es doppelt */,
@@ -58,8 +58,10 @@ const lage=w=>qm(qa(1,0,0,Math.PI/2-w*RAD),qa(0,1,0,Math.PI/2));
 const weit=()=>1e5,OBEN={kopf:.7,brust:2.4,bauch:1.6,bein:.5};
 const beide=KA=>KA.I.arm[1]>.3&&!KA.I.ab.some(x=>/^l(h|fa|ua)$/.test(x));
 // So weit fliegt es höchstens (Punkte). Das Netz ist langsam und schwer, es reicht nur rund drei bis vier Meter
+// Ist der Zug „bogen-holen“ (BF38a) geladen? Ohne ihn legt niemand auf, dann gilt die Regel nicht
+const holtSelbst=()=>B.zuege.has('bogen-holen');
 const reichweite=KA=>{const v=tempoVon(KA,KA.waffe)*(KA.waffe==='net'?.86:1);return v*v/KA.M.K.WE.welt.schwere+20};
-B.schlagart('schuss-bogen',{wie:'thrust',waffen:['bow'],trifft:{stelle:'holz'},abstand:weit,ausfall:2,ziele:OBEN,bahn:[{name:'Schuss mit dem Bogen',hit:ZAHL.bow.hit,dauer:ZAHL.bow.dauer}],kann:KA=>beide(KA)&&fern(KA).koecher>0});
+B.schlagart('schuss-bogen',{wie:'thrust',waffen:['bow'],trifft:{stelle:'holz'},abstand:weit,ausfall:2,ziele:OBEN,bahn:[{name:'Schuss mit dem Bogen',hit:ZAHL.bow.hit,dauer:ZAHL.bow.dauer}],kann:KA=>beide(KA)&&fern(KA).koecher>0&&(fern(KA).auf||KA.holtNicht||!holtSelbst())/* BF38a, Thomas 30.12.2026: erst schießen, wenn der Pfeil aufliegt */});
 B.schlagart('schuss-armbrust',{wie:'thrust',waffen:['crossbow'],trifft:{stelle:'schaft'},abstand:weit,ausfall:2,ziele:OBEN,bahn:[{name:'Schuss mit der Armbrust',hit:ZAHL.crossbow.hit,dauer:ZAHL.crossbow.dauer}],kann:KA=>beide(KA)&&fern(KA).gespannt});
 B.schlagart('wurf-speer',{wie:'thrust',waffen:['javelin'],trifft:{stelle:'wurf'},abstand:weit,ausfall:2,ziele:OBEN,bahn:[{name:'Speerwurf',hit:ZAHL.javelin.hit,dauer:ZAHL.javelin.dauer}]});
 B.schlagart('wurf-axt',{wie:'thrust',waffen:['throwaxe'],trifft:{stelle:'wurf'},abstand:weit,ausfall:2,ziele:OBEN,bahn:[{name:'Axtwurf',hit:ZAHL.throwaxe.hit,dauer:ZAHL.throwaxe.dauer}]});

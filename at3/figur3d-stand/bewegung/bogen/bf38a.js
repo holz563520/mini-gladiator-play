@@ -31,6 +31,7 @@ const SCHRAUBEN={
 const GLEICH={
  zeigtSpitze:8,                 // die Eisenspitze wird erst gemalt, wenn sie nur noch so tief steckt: Der Köcher ist kürzer als ein Pfeil, sonst schaut sie unten heraus
  kerbe:1.5,                     // so weit vor der Kerbe fasst die Hand (wie griff in koecher.js)
+ steht:.4,                        // so lange (s) sackt er am Anfang des Kampfs erst in seinen Stand, vorher träfe die Hand die Kerbe nicht genau
  nah:1.9,wartet:420,            // erst so nah an der Griffstelle (Punkte) fasst sie zu, sucht höchstens so lange (ms)
  frei:.6,                       // so weit (Punkte) muss die Spitze aus der Öffnung sein
  // Der Arm beim Greifen und Ziehen in Gelenkwinkeln (Schulter vor, nach außen, um sich selbst, Ellbogen gebeugt). So bleibt jedes Zwischenbild in den Grenzen eines Menschen. Gesucht mit: Abstand zu Kopf und Schulter, möglichst wenig Kippen des Köchers
@@ -56,10 +57,8 @@ const GLEICH={
  erbt:.3,                      // höchstens so viel davon (Bogenmaß) nimmt er am Anfang aus der Haltung davor mit
  wechselt:.05,                   // in so vielen Sekunden geht die eine Führung in die andere über
  zielt:[-.8,3.5,-4.3,-1.5],      // so viel Grad daneben hält er den Arm beim Greifen (Reihenfolge wie arm), weil Schulter und Bündel die Hand wegdrücken. Sonst sucht sie dort eine halbe Sekunde
- eilig:[2.8,.055],              // … in Eile fester (g, d)
  fuehrt:.12,weich:.2,
  schwer:[62,.0022,1.25],        // KD6j: ab so viel Gramm dauert es länger, je Gramm so viel, höchstens das
- bisZug:[330,540],flott:1.7,eilt:3.4,// Schuss befohlen, bevor der Pfeil liegt: Zu dieser Zeit des Schusses (ms) soll er liegen, müsste er dafür mehr als „flott“ mal so schnell sein, spätestens zur zweiten. Schneller als eilt holt er ihn nie
  gleitet:[130,2.6],             // losgelassen, solange die Spitze steckt: so schnell rutscht er zurück (Punkte je s) und richtet sich auf (Grad je Bild)
  leer:[520,700,500]             // leerer Köcher: hingreifen, ins Leere tasten, Hand und Bogen sinken lassen (ms)
 };
@@ -100,13 +99,13 @@ const bogenLage=(E,schraeg)=>{const e=norm(E),k=B.fern.bogenLage(e);return qm(k,
 const legeAuf=(z,o,schraeg=GLEICH.schraeg)=>{const kl=bogenLage(GLEICH.ziel,schraeg),hL=GLEICH.bogenhand.slice();const R=add(hL,qd(kl,[-3.5,-10,0])),n=istVon(z,sehne(z.KA).ort),t=GLEICH.traegt;return{...o,polL:norm(GLEICH.pol.bogen),klinge:kl,handL:add(hL,t[1]),/* die Hand bleibt an der wirklichen Sehne, auch wenn der Bogen ein wenig neben seinem Platz ist */handR:add(drei(R,len(sub(n,R))<9?n:R,.35),t[0]),polR:norm(GLEICH.pol.auf)}};
 // ══════ Bewegung ══════
 const schuss=t=>t&&t.art==='schlag'&&t.schlag==='schuss-bogen';
-const gilt=z=>{const{KA,tat:t}=z,F=B.fern.stand(KA);if(KA.waffe!=='bow'||!z.M.K.waffe.greift||z.M.modus!=='steht'||KA.netz||F.auf||KA.holtNicht||!KA.lebt()||KA.I.arm[0]<=.3||KA.I.arm[1]<=.3)return false;if(t&&!schuss(t))return false;
+const gilt=z=>{const{KA,tat:t}=z,F=B.fern.stand(KA);if(z.M.zeit<GLEICH.steht||KA.waffe!=='bow'||!z.M.K.waffe.greift||z.M.modus!=='steht'||KA.netz||F.auf||KA.holtNicht||!KA.lebt()||KA.I.arm[0]<=.3||KA.I.arm[1]<=.3)return false;if(t&&!schuss(t))return false;
  BO.b.stand(z);const m=BO.c&&BO.c.MANN.get(KA),q=von(KA);if(t&&t.los3&&!m)return false;if(m){const n=(z.M.zeit-m.ab)*1000;if(n<(m.schaut??BO.c.werte(z.M.stufe).schaut))return false}
  if(F.koecher<1){if(!q.geschossen||q.leer)return false;return'leer'}return'holt'+q.mal};
 const kopfZu=(o,g,n=0,k=0)=>{o.kopf=[-(o.becken[0]+o.brust[0])+g,-(o.becken[1]+o.brust[1])*.9+n,-(o.brust[2])*.8+k];return o};
 // ── Geführter Arm ── wie in bf38b.js, aber der Plan kommt als Gelenkwinkel, und die Schulter bleibt immer diesseits ihrer Grenze (über 172 Grad schlüge der Arm sonst andersherum)
 const kurz=(v,m)=>{const l=len(v);return l>m?v.map(x=>x*m/l):v};
-const fuehre=(z,S,soll,o,e)=>{const ei=cl(((S.tempo||1)-1)/.6,0,1),vo=S.vorn=cl((S.vorn||0)+(S.teil>2?1:-1)*z.dt/GLEICH.wechselt,0,1),F1=GLEICH.fuehre,F2=GLEICH.fuehreVorn,f0={...F1,g:zw(F1.g,F2.g,vo),d:zw(F1.d,F2.d,vo),i:zw(F1.i,F2.i,vo)},fu=ei?{...f0,g:zw(f0.g,GLEICH.eilig[0],ei),d:zw(f0.d,GLEICH.eilig[1],ei)}:f0,M=z.M,K=M.K,qb=lies.q(K,T.brust),br=lies.bezug(K,T.brust),FR=qa(0,1,0,M.blick),a=S.armR,qo=lies.q(K,T.oberarmR),qi=qm(qk(qb),qo),bi=lies.winkel(K,G.ellbogenR).beuge*RAD;S.armR=soll;let q=soll.q,b=soll.b;
+const fuehre=(z,S,soll,o,e)=>{const vo=S.vorn=cl((S.vorn||0)+(S.teil>2?1:-1)*z.dt/GLEICH.wechselt,0,1),F1=GLEICH.fuehre,F2=GLEICH.fuehreVorn,f0={...F1,g:zw(F1.g,F2.g,vo),d:zw(F1.d,F2.d,vo),i:zw(F1.i,F2.i,vo)},fu=f0,M=z.M,K=M.K,qb=lies.q(K,T.brust),br=lies.bezug(K,T.brust),FR=qa(0,1,0,M.blick),a=S.armR,qo=lies.q(K,T.oberarmR),qi=qm(qk(qb),qo),bi=lies.winkel(K,G.ellbogenR).beuge*RAD;S.armR=soll;let q=soll.q,b=soll.b;
  if(!a){/* Er übernimmt die Anspannung, mit der der Arm eben noch gehalten wurde, sonst sackt er im ersten Augenblick ab */const v0=kurz(qr(qm(K.ziel[G.schulterR],qk(qi))),fu.bis),b0=cl(qr(K.ziel[G.ellbogenR])[0]-bi,-fu.bis,fu.bis);q=qm(qv(v0),qi);b=cl(bi+b0,.06,2.5);S.fein=kurz(v0,GLEICH.erbt);S.feinB=cl(b0,-GLEICH.erbt,GLEICH.erbt)}
  if(a){const Wi=i=>[K.O[3*i],K.O[3*i+1],K.O[3*i+2]],wi=qd(qk(qb),sub(Wi(T.oberarmR),Wi(T.brust))),ws=qr(qm(soll.q,qk(a.q))).map(v=>v/z.dt),wb=dot(qd(qk(qo),sub(Wi(T.unterarmR),Wi(T.oberarmR))),[1,0,0]),wbs=(soll.b-a.b)/z.dt,f=qr(qm(soll.q,qk(qi))),fb=soll.b-bi,ki=fu.i*z.dt;
   S.fein=kurz(add(S.fein,f,ki),fu.bis);S.feinB=cl(S.feinB+fb*ki,-fu.bis,fu.bis);let zq=kurz(add(add(f.map(v=>v*fu.g),sub(ws,wi),fu.d),S.fein),fu.hoechst).map(v=>v*e);b=cl(bi+(soll.b-bi)*(1-e)+cl(fb*fu.g+(wbs-wb)*fu.d+S.feinB,-fu.hoechst,fu.hoechst)*e,.06,2.5);
@@ -114,15 +113,15 @@ const fuehre=(z,S,soll,o,e)=>{const ei=cl(((S.tempo||1)-1)/.6,0,1),vo=S.vorn=cl(
  const p=add(qd(q,[0,ARM,0]),qd(qm(q,qa(1,0,0,b)),[0,ARM,0])),pol=qd(q,[0,0,-1]),f=1-Math.exp(-(z.tat?60:30)*z.dt),Z=M.Z,p1=add(Z.hand[0],sub(p,Z.hand[0]),1/f);
  o.handR=qd(qk(FR),sub(add(lies.punkt(K,T.brust,schulter(K)),qd(qb,p1)),br));o.polR=add(Z.pol[0],sub(pol,Z.pol[0]),1/f)};
 const holt=(z,g)=>{const{KA,M}=z,K=M.K,S=werte(z.stufe),F=B.fern.stand(KA),q=von(KA),St=stelle(K),G=GLEICH,FR=qa(0,1,0,M.blick),brM=lies.bezug(K,T.brust),qb=lies.q(K,T.brust),r=S.anders,h=hand(K);
- // Uhr: schwerer Pfeil langsamer, ist der Schuss schon befohlen, beeilt er sich. Die Zeit des Schusses bleibt
+ // Uhr: schwerer Pfeil langsamer. Geschossen wird erst, wenn er aufliegt (anschluss-fern.js), er muss sich also nie beeilen
  if(M.zeit-(q.zeit??-9)>z.dt*2.5){q.start=armIst(K);q.seit=0;q.fein=[0,0,0];q.feinB=0;q.armR=q.armL=null;if(q.h==='frei'){q.teil=3;q.t=0;q.ri0=pfeilOrt(KA,q).ri;q.ab0=h;q.haelt=null}else{q.teil=0;q.t=0}}q.zeit=M.zeit;q.seit+=z.dt;
  const D=TEILE.map((n,i)=>S[n]*(1+r*wurf(q,KA,i))*(KA.pfeil?cl(1+((KA.pfeil.gramm??G.schwer[0])-G.schwer[0])*G.schwer[1],.95,G.schwer[2]):1));
- let tempo=1;if(schuss(z.tat)&&!z.tat.los3){const rest=D.slice(q.teil).reduce((a,v)=>a+v,0)-q.t,bis=ms=>Math.max(30,(ms-z.tat.ms)/(z.tat.tempo||1)),da=Math.min(Math.max(bis(G.bisZug[0]),rest/G.flott),bis(G.bisZug[1]));tempo=cl(rest/da,1,G.eilt)}q.tempo=tempo;q.t+=z.dt*1000*tempo;
+ q.t+=z.dt*1000;
  const weiter=()=>{q.t=Math.max(0,q.t-D[q.teil]);q.teil++},u=()=>cl(q.t/D[q.teil],0,1);
  // Griffstelle in der Welt, der Anfänger tastet erst daneben
  const P0=ziehPlan(K,St,0),griff=inWelt(K,P0.H);q.P0=P0;
  if(q.teil===0&&q.t>=D[0])weiter();
- if(q.teil===1&&q.h==='koecher'){const nah=len(sub(h,griff));if(nah<=G.nah||q.t>D[1]*.4+G.wartet/tempo**1.5){q.h='steckt';q.i=F.koecher-1;q.bund=0;q.O=P0.O;q.t=0;F.hand=HAND(KA);q.nah=nah}else if(q.t>D[1]*.4)q.t=Math.min(q.t,D[1]*.4+G.wartet+1)}
+ if(q.teil===1&&q.h==='koecher'){const nah=len(sub(h,griff));if(nah<=G.nah||q.t>D[1]*.4+G.wartet){q.h='steckt';q.i=F.koecher-1;q.bund=0;q.O=P0.O;q.t=0;F.hand=HAND(KA);q.nah=nah}else if(q.t>D[1]*.4)q.t=Math.min(q.t,D[1]*.4+G.wartet+1)}
  if(q.teil===1&&q.h==='steckt'){q.bund=u();if(q.t>=D[1]){weiter();q.bund=1}}
  if(q.teil===2){const p=pfeilOrt(KA,q),O=inWelt(K,q.O),raus=len(sub(p.ort,O));if(raus>=LANG+G.frei){q.h='frei';q.ri=q.ri0=p.ri;q.ab0B=handVon(K,q.armR);/* weiter von dort, wohin sie gerade geführt wird, nicht wo sie ist, sonst stockt sie */q.t=0;q.teil=3}else if(q.t>D[2]*.96){/* der Arm kommt nicht ganz hin: das letzte Stück geht der Köcher zurück */q.nach=(q.nach||0)+z.dt*20}}
  if(q.teil===3&&q.t>=D[3])weiter();
@@ -136,7 +135,7 @@ const holt=(z,g)=>{const{KA,M}=z,K=M.K,S=werte(z.stufe),F=B.fern.stand(KA),q=von
   H=durch([[0,inWelt(K,q.ab0B)],[k.hand[0],add(brM,ax(G.nebenKopf))],[k.hand[1],hinter],[k.hand[2],sn.ort],[1,sn.ort]],v);q.ri=norm(durch([[0,q.ri0],[k.pfeil[0],steil],[k.pfeil[1],oben],[k.pfeil[2],sn.ri],[1,sn.ri]],v));
   const x=sanft(v/k.hand[1]);ell=drei(q.polAb||(q.polAb=qd(armVon(G.arm[2]).q,[0,0,-1])),G.pol.auf,x);wz=1-x;wa=x;schr=1;bo=x;q.an=sanft((v-k.an)/(.98-k.an));
   {if(v>=1||q.an>=1){const d=len(sub(pfeilOrt(KA,q).ort,sn.ort));if(d<=G.auflege||q.t>D[4]+200)fertig=true}}}
- if(q.teil>=3&&q.kw>0)q.kw=Math.max(0,q.kw-z.dt*1000*tempo/G.kipptAus);if(q.teil<=2&&(q.teil||D[0]-q.t<G.kipptEin))q.kw=Math.min(1,q.kw+z.dt*1000*tempo/G.kipptEin);
+ if(q.teil>=3&&q.kw>0)q.kw=Math.max(0,q.kw-z.dt*1000/G.kipptAus);if(q.teil<=2&&(q.teil||D[0]-q.t<G.kipptEin))q.kw=Math.min(1,q.kw+z.dt*1000/G.kipptEin);
  // ── Körper ──
  const o={...g},f=RAD;o.becken=[g.becken[0]+3*f*wz-2*f*wr,g.becken[1],g.becken[2]];o.brust=[g.brust[0]+(S.brustHin*wr+S.brustZieht*wz)*f,g.brust[1]+S.lehnt*f*wr-.02*wz,(g.brust[2]||0)+S.neigt*f*wr];
  kopfZu(o,-S.schautHin*f*wr+6*f*wa,S.schautAuf*f*wa,0);o.gewicht=zw(zw(g.gewicht??.5,S.gewicht,wr),.47,wz);o.tief=(g.tief||2)+S.tief*wz;
@@ -157,8 +156,8 @@ B.zug('bogen-holen',{rang:RANG,weich:GLEICH.weich,zielt:false,gilt,haltung:(z,g)
 // ══════ Jedes Bild ══════ Köcherlage rechnen, unterbrochen: Steckt die Spitze noch, rutscht der Pfeil zurück, sonst hält ihn die Faust fest. Stürzt er oder lässt er den Bogen los, fällt der Pfeil (anschluss-fern.js)
 (B.dazu||(B.dazu=[])).push(D=>({vor(){for(const l of D.leute){const KA=l.KA;if(KA.waffe!=='bow')continue;const F=B.fern.stand(KA),q=von(KA),K=l.M.K,St=stelle(K);if(!F.lage)F.lage=()=>lage(KA);if(KA.tat&&KA.tat.los3)q.geschossen=true;
   const aktiv=l.M.zeit-(q.zeit??-9)<.03;if(!F.hand&&q.h!=='koecher'){q.h='koecher';q.teil=0;q.t=0;q.haelt=null;q.an=0;q.ab0B=null}
-  if(!aktiv){if(q.h==='steckt'){const O=inWelt(K,q.O),h=hand(K);q.h='gleitet';q.e=inBrust(K,add(lies.bezug(K,T.brust),norm(sub(h,O))));q.raus=len(sub(h,O))+GLEICH.kerbe;q.bund=1}
-   if(q.h==='gleitet'){const r0=norm(St.raus),w=Math.acos(cl(dot(q.e,r0),-1,1)),gl=GLEICH.gleitet;/* er richtet sich auf und sinkt dabei, nie beides in einem Bild */q.e=bogenweg(q.e,r0,Math.min(1,gl[1]*RAD/Math.max(w,1e-3)));q.raus=Math.max(16,q.raus-gl[0]/60);q.O=drei(q.O,St.oeffnung,.12);if(q.raus<=16&&w<.02){q.h='koecher';F.hand=null}}
+  if(!aktiv){if(q.h==='steckt'){const O=inWelt(K,q.O),h=hand(K);q.h='gleitet';q.e=inBrust(K,add(lies.bezug(K,T.brust),norm(sub(h,O))));q.raus=len(sub(h,O))+GLEICH.kerbe}
+   if(q.h==='gleitet'){const r0=norm(St.raus),w=Math.acos(cl(dot(q.e,r0),-1,1)),gl=GLEICH.gleitet;/* er richtet sich auf und sinkt dabei, nie beides in einem Bild */q.e=bogenweg(q.e,r0,Math.min(1,gl[1]*RAD/Math.max(w,1e-3)));q.raus=Math.max(16,q.raus-gl[0]/60);q.O=drei(q.O,St.oeffnung,.12);/* und findet dabei an seinen eigenen Platz im Bündel zurück */q.bund=Math.max(0,q.bund-1/18);if(q.raus<=16&&w<.02&&!q.bund){q.h='koecher';F.hand=null}}
    if(q.h==='frei'&&!q.haelt){q.haelt=qd(qk(lies.q(K,T.unterarmR)),q.ri);q.an=0;q.ab0B=null}if(q.h!=='gleitet'&&q.kw>0)q.kw=Math.max(0,q.kw-1000/60/GLEICH.kipptAus)}}},
   klein(){},nach(){for(const l of D.leute){const KA=l.KA;if(KA.waffe!=='bow')continue;const q=von(KA),St=stelle(l.M.K),r0=norm(St.raus);if(!(q.kw>0)){q.KT=q.KY=null;continue}let T0=St.oeffnung,Y0=r0;
    if(q.h==='steckt'||q.h==='gleitet'){const K=l.M.K,d=sub(inBrust(K,hand(K)),q.O),e=q.h==='steckt'?norm(d):q.e,p=q.h==='steckt'?len(d)+GLEICH.kerbe:q.raus,k=kippt(St,q.O,e,LANG-p,q.teil<2?0:q.los||0);T0=k.T;Y0=k.Y}
@@ -167,7 +166,7 @@ B.zug('bogen-holen',{rang:RANG,weich:GLEICH.weich,zielt:false,gilt,haltung:(z,g)
 
 W.KD_BOGEN38A=BO.a={SCHRAUBEN,GLEICH,werte,MANN,dauer,legeAuf,stelle,sehne,hand,inBrust};
 // ══════ Prüfstand ══════ zwei Schüsse, dazwischen holt er den nächsten Pfeil
-const LOS=2.5,EIN=40,PRUEF={'bogen-holen':{schritt:'BF38a',titel:'Bogen: Pfeil aus dem Köcher, auflegen',art:'schuss',dauer:4.4,zwei:{d:300,waffe:'bow',tut:[{was:'schuss',los:LOS+1.3}]},drei:(Q,o)=>{const LE=node?require('../../leute.json'):W.BFLEUTE,D=node?require('../../kampf.js').Duell:W.KD4DUELL,wand=(node?require('../../arena/welt.js'):W.ARENA).kontakt,d=o.d||150,a=Q.ort(o,-d/2),b=Q.ort(o,d/2),saat=o.saat||3,q=D([{mann:LE[o.statur||'normal'],stufe:o.stufe,saat,...a,waffe:'bow',...(o.pfeil?{pfeil:o.pfeil}:{})},{mann:LE.normal,stufe:5,saat:saat+40,x:b.x,z:b.z,blick:b.blick+Math.PI}],{saat,wand,hirn:false}),A=q.leute[0];A.traegt={waffe:'bow',...(o.kleid?{kleid:o.kleid}:{})};for(const l of q.leute)l.KA.steh=1;q.schlag=()=>A.KA.tat;let i=-EIN,da=0;const s0=q.schritt,erst=o.befehl??LOS+1.3-1.05;q.schritt=()=>{A.KA.holtNicht=i<0&&!o.sofort;/* fürs Bild: das Greifen beginnt mit dem ersten Bild */if(!da&&i/60>=erst){da=1;A.KA.greife('schuss-bogen',{ziel:'brust',genau:1})}i++;s0()};return q}}};
+const LOS=2.5,EIN=40,PRUEF={'bogen-holen':{schritt:'BF38a',titel:'Bogen: Pfeil aus dem Köcher, auflegen',art:'schuss',dauer:4.4,zwei:{d:300,waffe:'bow',tut:[{was:'schuss',los:LOS+1.3}]},drei:(Q,o)=>{const LE=node?require('../../leute.json'):W.BFLEUTE,D=node?require('../../kampf.js').Duell:W.KD4DUELL,wand=(node?require('../../arena/welt.js'):W.ARENA).kontakt,d=o.d||150,a=Q.ort(o,-d/2),b=Q.ort(o,d/2),saat=o.saat||3,q=D([{mann:LE[o.statur||'normal'],stufe:o.stufe,saat,...a,waffe:'bow',...(o.pfeil?{pfeil:o.pfeil}:{})},{mann:LE.normal,stufe:5,saat:saat+40,x:b.x,z:b.z,blick:b.blick+Math.PI}],{saat,wand,hirn:false}),A=q.leute[0];A.traegt={waffe:'bow',...(o.kleid?{kleid:o.kleid}:{})};if(o.koecher)B.fern.stand(A.KA).koecher=o.koecher;for(const l of q.leute)l.KA.steh=1;q.schlag=()=>A.KA.tat;let i=-EIN,da=0;const s0=q.schritt,erst=o.befehl??LOS+1.3-1.05;q.schritt=()=>{A.KA.holtNicht=i<0&&!o.sofort;/* fürs Bild: das Greifen beginnt mit dem ersten Bild */if(!da&&i/60>=erst)da=A.KA.greife('schuss-bogen',{ziel:'brust',genau:1});i++;s0()};return q}}};
 W.KD_BOGEN38A.pruef=PRUEF;
 if(node){module.exports=W.KD_BOGEN38A;require('./bf38b.js');require('./bf38c.js')}else if(W.BFPRUEF)W.BFPRUEF.dazu(PRUEF);
 })(typeof self!=='undefined'?self:globalThis);
