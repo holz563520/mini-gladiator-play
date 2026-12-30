@@ -2,7 +2,7 @@
 // Ob und wo etwas abgeht, entscheidet allein die Rechnung (schaden.js → innen.js I.trenne, Wunde „sever“). Trennen, Schnittebene und Anschluss macht kd9c1.js, das Stück im Sand kd9c4.js. Hier stehen nur die Maße (KD9STUMPF.TEILE t, sh, f), der Beinstumpf und das Anmelden der Stücke. Kein Schaden, kein Zufall, keine Uhr.
 // Läuft von selbst mit W.schritt(dt,L,I). Ohne Innenleben: W.abtrennen(I) vor W.neu(Spur,L).
 // Trifft der Hieb den Fuß oder das Knie, meldet die Rechnung den Ort am Nachbarteil: zuGlied rechnet ihn mit der Lage beim Treffer an das Glied um, an dem der Stumpf sitzt.
-// Der Sturz: Mit einem Bein steht niemand. Im Augenblick des Hiebs verliert der Fuß dieser Seite den Halt und das Gewicht kippt dorthin, sonst fiele er oft zur falschen Seite. Das gilt für jeden Kampf (KD4DUELL), ob die Wunden gemalt werden oder nicht; ohne abgetrenntes Bein ändert sich nichts.
+// Der Sturz und der eine Versuch aufzustehen stehen seit KD9c2-3 in der Rechnung selbst (innen.js beinAus, muskeln.js M.beinWeg), gelten also auch auf einem eigenen Kern und im Kampfeditor.
 // ── Für KD9c2-2 ── KD9BEIN.baue(W,s,w) = Beinstumpf wie ART „stumpf“ in kd9c1.js (W.schnitt9 muss gesetzt sein) · KD9BEIN.zuGlied(s,kurz,L)
 (function(){'use strict';const{K,TB,BREIT,add,sub,dot,kreuz,len,norm,lerp,mal,cl}=F3,{T,TEIL}=KD3PHYSIK,{hash,Wunden,ROCK,RUMPF}=KD9WUNDEN,P=Wunden.prototype,ST=KD9STUMPF,TE=ST.TEILE,BEIN=/^[lr](t|sh|f)$/;
 // ══════ Zahlen ══════ Vorschläge, in Figurenpunkten. Felder wie in kd9c1.js, bei den Knochen zeigt x nach außen. Dazu: ader, nerv [x,z,Halbmesser] · buendel = Muskelköpfe rundum · quillt = so weit wölben sie sich vor
@@ -10,7 +10,7 @@ Object.assign(TE,{
  t:{teil:'schenkel',hoehe:[6,12.4],dazu:['wade','fuss'],knochen:[[.1,.45,1.4,3]],ader:[-1.6,.5,.42],nerv:[-.1,-1.5,.4],buendel:6,quillt:.95},
  sh:{teil:'wade',hoehe:[3.4,11],dazu:['fuss'],knochen:[[-.45,.7,1.25,2.9],[1.35,-.5,.8,1.9]],ader:[-.45,-.95,.36],buendel:4,quillt:.7},
  f:{teil:'wade',hoehe:[12.4,13],dazu:['fuss'],knochen:[[-.35,.25,1.12,2.2],[1.15,-.25,.74,1.5]],ader:[-1.15,-.75,.3],nerv:[0,-1.45,.5],buendel:5,quillt:.3}});
-const M={zeilen:30,splitter:[2.1,.42]/* Länge, Dicke am Grund */,blutet:[1.4,6]/* so weit ist die Haut gleich voll Blut */,rock:-.4/* so weit unter dem Hautrand reißt der Stoff, darüber: Man sieht den Stumpf */,rockRot:4.5,zaeh:[40,10]/* so schnell bremsen Sprunggelenk und Knie am Stück, je Sekunde */,zappelt:6/* am Boden höchstens so schnell, Bogenmaß je Sekunde */,sturz:{kippt:65/* Punkte je Sekunde zur fehlenden Seite */,in:8/* über so viele Schritte verteilt, kein Ruck */,ohneHalt:90/* so viele Schritte trägt der Fuß dort nichts */}};
+const M={zeilen:30,splitter:[2.1,.42]/* Länge, Dicke am Grund */,blutet:[1.4,6]/* so weit ist die Haut gleich voll Blut */,rock:-.4/* so weit unter dem Hautrand reißt der Stoff, darüber: Man sieht den Stumpf */,rockRot:4.5,zaeh:[40,10]/* so schnell bremsen Sprunggelenk und Knie am Stück, je Sekunde */,zappelt:6/* am Boden höchstens so schnell, Bogenmaß je Sekunde */};
 // ══════ Der Treffer am Nachbarteil ══════
 const zuGlied=(s,kurz,L)=>{const n=TE[kurz.slice(1)].teil+(kurz[0]==='l'?'L':'R'),a=TEIL[s.t];if(a===n||!L)return s;const A=L.R[a],N=L.R[n],d=v=>N.map(x=>dot(x,mal(A,v)));return{...s,t:T[n],p:N.map(x=>dot(x,sub(add(mal(A,s.p),L.O[a]),L.O[n]))),ri:d(s.ri),kante:s.kante&&d(s.kante)}};
 const neu0=P.neu;P.neu=function(s,L){const k=this.ab9?.get(s);if(!k||!BEIN.test(k))return neu0.call(this,s,L);const s2=zuGlied(s,k,L);if(s2!==s)this.ab9.set(s2,k);return neu0.call(this,s2,L)};
@@ -56,9 +56,5 @@ const melde=()=>{const m=KD9STUECK.melde;m('t',{koerper:[['schenkel',[],8],['wad
 if(window.KD9STUECK)melde();else{let q;Object.defineProperty(window,'KD9STUECK',{configurable:true,enumerable:true,get:()=>q,set(x){Object.defineProperty(window,'KD9STUECK',{value:x,writable:true,configurable:true,enumerable:true});q=x;melde()}})}
 // P.weg der alten Kampfszene würde sonst auch den Beinstumpf wegschrumpfen
 {const weg=ST.weg,BILD={t:['schenkel','wade','fuss'],sh:['wade','fuss'],f:['fuss']};ST.weg=(W,L)=>{const da=new Set();for(const{kurz}of W.stuempfe||[])for(const n of BILD[kurz.slice(1)]||[])da.add(n+(kurz[0]==='l'?'L':'R'));return weg(W,L).filter(([n])=>!da.has(n))}}
-// ══════ Der Sturz ══════
-const stuerze=(D,Z)=>{for(const q of D.leute){const K=q.M.K;for(const s of[0,1]){const v=s?'l':'r',k=q.nr*2+s;if(Z[k]==null){if(!q.I.ab.length||!['t','sh','f'].some(n=>q.I.ab.includes(v+n)))continue;Z[k]=0;if(!q.I.tot&&!q.M.ohne&&/steht|geht|faengt/.test(q.M.modus))q.M.falle()}
-  const n=Z[k]++;if(n>=M.sturz.ohneHalt)continue;K.anker[s]=null;if(n<M.sturz.in&&q.M.modus==='faellt'){const l=KD3PHYSIK.qd(KD3PHYSIK.lies.q(K,0),[s?1:-1,0,0]),w=Math.hypot(l[0],l[2])||1;for(const[t,f]of[[0,.55],[1,1],[2,1.15]])for(const c of[0,2])K.V[3*t+c]+=l[c]/w*f*M.sturz.kippt/M.sturz.in}}}};
-const D0=window.KD4DUELL;window.KD4DUELL=Object.assign(function(...a){const D=D0.apply(this,a),s0=D.schritt,Z={};D.schritt=function(...b){const r=s0.apply(D,b);stuerze(D,Z);return r};return D},D0);
-window.KD9BEIN={duell0:D0/* ohne den Sturz, für den Vergleich im Test */,baue,zuGlied,WERTE:M};
+window.KD9BEIN={baue,zuGlied,WERTE:M};
 })();
