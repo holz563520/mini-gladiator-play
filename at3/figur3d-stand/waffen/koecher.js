@@ -13,13 +13,19 @@
 // ══════ BENUTZEN ══════
 //   P.koecher = Zahl aus KD_BEWEGUNG.fern.stand(KA).koecher. Fehlt sie, ist er voll. P.leben.koecher = Schwung aus leben.js.
 //   Der Köcher ist ein eigenes kleines Netz, das sich alle Schützen teilen, chip.js malt es nach dem Mann. Nur der Riemen gehört zum Netz des Mannes, weil er sich um Brust und Rüstung legt. Die Physik weiß nichts davon (masse.js lässt den Riemen aus).
+//   P.koecherLage={T,Y,w} (BF38a) = beim Ziehen kippt er am Riemen mit, siehe unten in lage(). KDKOECHER.platz(art,i) = wo genau Pfeil i steckt.
 //   EINE NEUE GÜTE ODER FORM (KQ20): Funktion in FORM.arrow oder FORM.bolt anhängen. Achsen: y = 0 Boden bis L Öffnung, x quer, z vom Körper weg. Halbe Breite b und Tiefe d aus MASS einhalten, dann stimmt der Sitz.
 (function(W){'use strict';
 const ORTE={arrow:{teil:'brust',griff:[-14.96,-17.72,-12.18],oeffnung:[-8.4,-4.8,-11.62],raus:[-.45,-.89,-.04],frei:32},bolt:{teil:'becken',griff:[-13.04,-6.55,1.42],oeffnung:[-13.11,-.4,-3.7],raus:[.01,-.77,.64],frei:19}};
-const PUR=W.KDKOECHER={ORTE};if(typeof module==='object'&&module.exports)module.exports=PUR;if(!W.F3)return;
-const{K,CY,add,sub,mal,dot,norm,kreuz,cl,glatt,weich,fest,sieben,mix,RAD,BREIT}=F3,EX=2/2.25,RIEM=89/* Gruppe des Riemens, masse.js kennt sie */,GK=90,TEIL=226;
 // ══════ Zahlen ══════ L Länge, b/d halbe Breite und Tiefe, voll = Plätze, ragt = so weit schaut das Ende heraus, r = Abstand der Mitte vom Körper
-const MASS=F3.KOECHERMASS={arrow:{def:'bow',teil:'brust',L:29,b:4.9,d:3.3,voll:18,lang:44},bolt:{def:'crossbow',teil:'becken',L:17.5,b:5.5,d:3.7,voll:12,lang:26}};
+const MASS={arrow:{def:'bow',teil:'brust',L:29,b:4.9,d:3.3,voll:18,lang:44},bolt:{def:'crossbow',teil:'becken',L:17.5,b:5.5,d:3.7,voll:12,lang:26}},HOCH={arrow:-3,bolt:-1.5};
+// Plätze: drei Reihen versetzt, gemischt, damit auch ein halb leerer Köcher überall Pfeile hat. Der letzte wird zuerst gezogen
+const PLATZ={};const plaetze=art=>PLATZ[art]??=(()=>{const M=MASS[art],je=M.voll/3,L=[];for(let r=0;r<3;r++)for(let i=0;i<je;i++)L.push([(i-(je-1)/2+(r-1)*.3)*(M.b-(art==='arrow'?1.15:1.75))*2/(je-.4),(r-1)*(M.d-1.8),r===1?2:i%2,((i+r)%2)*.7+((i*3+r)%4)*.1]);const O=[];for(let i=0;i<L.length;i++)O.push(L[(i*7+3)%L.length]);return O.map(([x,z,f,h],i)=>({x,z,f,h:h*(art==='arrow'?5:3),w:((i*47)%120)-60}))})();
+// BF38a: genau dort steckt Pfeil Nummer i (0 bis voll−1), Kerbe und Richtung zur Spitze in den Achsen des Köchers (y = 0 Boden bis L Öffnung)
+const platz=(art,i)=>{const M=MASS[art],p=plaetze(art)[Math.max(0,Math.min(M.voll-1,i))],f=art==='arrow'?.052:.045,o=y=>{const a=1+(y-M.L)*f;return[p.x*a,y,p.z*a]},k=o(M.lang+HOCH[art]+p.h),s=o(HOCH[art]+p.h),d=k.map((v,c)=>s[c]-v),l=Math.hypot(...d);return{kerbe:k,ri:d.map(v=>v/l)}};
+const PUR=W.KDKOECHER={ORTE,MASS,platz};if(typeof module==='object'&&module.exports)module.exports=PUR;/* Bild nur einmal und erst nach waffen/bogen.js. Der Kampf lädt diese Datei schon vorher, nur wegen der Zahlen */if(!W.F3||!F3.fernArt||F3.KOECHERMASS)return;
+const{K,CY,add,sub,mal,dot,norm,kreuz,cl,glatt,weich,fest,sieben,mix,RAD,BREIT}=F3,EX=2/2.25,RIEM=89/* Gruppe des Riemens, masse.js kennt sie */,GK=90,TEIL=226;
+F3.KOECHERMASS=MASS;
 const LUFT=.5,TUCH=2.7/* Platz für den Umhang darunter */,BEHANG=1.7,RUTSCH=1.8/* höchstens so weit je Bild */;
 const T=(name,o={})=>({name,gruppe:GK,licht:4,kn:K.schild,...o});
 // ══════ Farben ══════ Leder wie Gürtel und Bogen, je Stoff vier und mehr Töne
@@ -82,10 +88,8 @@ const laschen=(n,f,q,M)=>{const s=[f.seil,f.braun,f.wein][q];for(const y of[M.L-
 // ══════ Netze ══════ je Art und Güte einmal, je Art ein Bündel, alle Schützen teilen sie
 const fertig=(n,I=n.I)=>({netz:{V:new Float32Array(n.V),I:new Uint16Array(I),tb:n.tb,farben:n.farben,teile:n.teil,namen:n.namen}}),NETZ={};
 const koerper=(art,q)=>NETZ[art+q]??=(()=>{const n=new F3.Netz(),f=F(n);n.teil=TEIL-28;FORM[art][q](n,f,MASS[art]);if(art==='bolt')laschen(n,f,q,MASS[art]);return fertig(n)})();
-// Plätze: drei Reihen versetzt, gemischt, damit auch ein halb leerer Köcher überall Pfeile hat. Der letzte wird zuerst gezogen
-const PLATZ={};const plaetze=art=>PLATZ[art]??=(()=>{const M=MASS[art],je=M.voll/3,L=[];for(let r=0;r<3;r++)for(let i=0;i<je;i++)L.push([(i-(je-1)/2+(r-1)*.3)*(M.b-(art==='arrow'?1.15:1.75))*2/(je-.4),(r-1)*(M.d-1.8),r===1?2:i%2,((i+r)%2)*.7+((i*3+r)%4)*.1]);const O=[];for(let i=0;i<L.length;i++)O.push(L[(i*7+3)%L.length]);return O.map(([x,z,f,h],i)=>({x,z,f,h:h*(art==='arrow'?5:3),w:((i*47)%120)-60}))})();
 const FREI={arrow:ORTE.arrow.frei,bolt:ORTE.bolt.frei}/* der tiefste steckt 32 und 19 Punkte tief */,RAGT={arrow:44+1-MASS.arrow.L,bolt:26+1-MASS.bolt.L};
-const buendel=art=>NETZ['b'+art]??=(()=>{const n=new F3.Netz(),M=MASS[art],I=[],hoch=art==='arrow'?-3:-1.5;let je=0;
+const buendel=art=>NETZ['b'+art]??=(()=>{const n=new F3.Netz(),M=MASS[art],I=[],hoch=HOCH[art];let je=0;
  // Im Köcher ruhige Töne: je Pfeil eine Federfarbe aus drei Gänsen, wenig Schatten, die Kante dazwischen zieht chip.js. Kein Rot: neben dem Kopf sähe es aus wie eine Wunde (Lehre KD6h-2)
  n.stoff('pfeilholz',['#b88a50','#99703d','#75542d','#513a20']);/* der helle Schaft im Schatten der anderen, sonst wird das Bündel weiß */n.stoff('bindung',['#6f5236','#5a4129','#46321f','#332417']);const FE=[['#f7efd8','#ece2c6','#d2c5a2','#a99b7a'],['#c9b48e','#b8a27c','#9b8764','#77664a'],['#9a8468','#86715a','#6c5a47','#4e4133']].map((c,i)=>n.stoff('kofeder'+i,c));
  plaetze(art).forEach((p,i)=>{const v0=n.V.length;n.I=[];n.teil=0;n.namen.feder=n.namen.fluegel=n.namen.leitfeder=n.namen.gansfeder=FE[p.f];const[a,b]=F3.geschoss(n,art,{spitze:'normal'}),c=Math.cos(p.w*RAD),s=Math.sin(p.w*RAD);
@@ -128,6 +132,8 @@ function lage(m,P,k,S){const M=MASS[S.art],g=m.gross||1,g2=g*g,R=k.VR[M.teil],O=
  for(let l=0;l<3;l++){for(const t of[0,1,(M.L+RAGT[S.art])/M.L]){const Q=add(B1,sub(T1,B1),t),h=dot(gw,Q)+(t>1?1.2:M.d)-grund;if(h>0)boden=Math.max(boden,h),schieb(t,-gw[0]*h,-gw[1]*h,-gw[2]*h)}lang()}
  // Klemmt ihn der Arm oder der Boden plötzlich ein, rutscht er in ein paar Bildern hin, statt zu springen (Gedächtnis aus leben.js, gestellte Haltungen haben keins)
  const tr=P.leben?.koecherTraege;if(tr){const G=tr.S,n=tr.nr-G.nr;if(G.T&&n===0){for(let i=0;i<3;i++){T1[i]=G.T[i];B1[i]=G.B[i]}}else{if(G.T&&n>0&&n<12){for(const[a,b]of[[T1,G.T],[B1,G.B]]){const d=sub(a,b),l=F3.len(d),f=l>RUTSCH*n?RUTSCH*n/l:1;for(let i=0;i<3;i++)a[i]=b[i]+d[i]*f}lang()}G.nr=tr.nr;G.T=T1.slice();G.B=B1.slice()}}
+ // BF38a: Die Hand führt den Köcher. P.koecherLage={T Öffnung ab der Mitte des Teils, Y Richtung, w 0..1 wie sehr}
+ const KL=P.koecherLage;if(KL&&KL.w>0){const U=add(KL.T,S.null0),V=add(U,KL.Y,-M.L);for(let i=0;i<3;i++){T1[i]+=(U[i]-T1[i])*KL.w;B1[i]+=(V[i]-B1[i])*KL.w}lang()}
  const Y=norm(sub(T1,B1));let Z=S.Z.slice();{/* kleinste Drehung von der Ruhelage */const a=S.Y,c=dot(a,Y),v=kreuz(a,Y),d=dot(v,Z),e=kreuz(v,Z);if(c>-.99)Z=[0,1,2].map(i=>Z[i]*c+e[i]+v[i]*d/(1+c));Z=norm(add(Z,Y,-dot(Z,Y)))}
  const X=kreuz(Y,Z),D=new Float32Array(16),im=v=>[0,1,2].map(i=>R[0][i]*v[0]+R[1][i]*v[1]+R[2][i]*v[2]),o=add(O,im(B1));[X,Y,Z].forEach((v,i)=>D.set(im(v),i*4));D.set([...o,1],12);
  return{D,X,Y,Z,B1,T1,hin,im,boden,stelle:stelle(S,T1,Y)}}

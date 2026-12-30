@@ -6,6 +6,7 @@
 //   Bogen und Armbrust schießen dorthin, wohin die Waffe in diesem Augenblick wirklich zeigt. zielt(z) = Richtung in den Achsen des Mannes, die er dafür halten muss (Fallen eingerechnet), bogenLage(E) und armbrustLage(E) = klinge dazu. Die Hand am Bogen ist handL (glied 6), klinge gilt trotzdem.
 //   Geworfenes startet in der Hand, wie sie gerade steht. Tempo kommt noch aus schaden-werte.js, die Richtung aus zielt: Der grobe Arm wirft zu langsam. t.vonHand=true an KA.tat nimmt Tempo und Richtung aus der wirklichen Hand.
 //   KA.fern = {spann 0..1 Zug der Sehne, liegt Geschoss auf der Sehne, gespannt (Armbrust), koecher}, zum Malen: P.waffe.spann, P.geschoss. Geschoss mit g.stumpf: ohne Eisenspitze malen, sie steckt im Mann (Vorlage: pfeil in bf2-3e-bogen.js).
+//   BF38a: Geschoss „in der Hand“: KA.fern.hand={wo:()=>({ort Kerbe, ri zur Spitze, flach, stumpf = Spitze steckt tief im Köcher, nicht malen})} in der Welt, wer es holt, setzt es beim Zufassen und löscht es, wenn die Kerbe auf der Sehne sitzt (dann KA.fern.auf=true, er liegt bis zum Lösen auf). Malen immer mit KD_BEWEGUNG.fern.geschoss(KA) → null | 'sehne' | {ort,ri,flach} und P.koecherLage=KD_BEWEGUNG.fern.koecherLage(KA) (gekippter Köcher). Die Zahl im Köcher sinkt beim Lösen oder wenn es fällt: Stürzt er oder lässt er die Waffe los, fällt das Geschoss aus Hand oder von der Sehne in den Sand.
 //   D.geschosse = [{art 'arrow'|'bolt'|'javelin'|'throwaxe'|'net', x Schwerpunkt, q Lage (y = Flugrichtung), hinten = so weit liegt das Ende hinter dem Schwerpunkt, offen (Netz), wer, lage 'fliegt'|'prallt'|'steckt'|'boden'|'faengt'}]
 //   KD6l: g.pfeil {spitze, gramm} = so sieht er aus, beim Malen P.pfeil={...g.pfeil,stumpf:g.lage==='steckt'&&g.stumpf}, auf der Sehne P.pfeil=KA.pfeil.
 //   KD6j: KA.pfeil = {pfund, gramm, spitze:'duenn'|'normal'|'breit', kraft} (im Mann als pfeil:{…} angeben, jederzeit änderbar). Tempo, Gewicht, Streuung, Zieh- und Spannzeit kommen dann aus ../pfeil.js, die Stelle heißt z. B. 'pfeil-duenn'. Fehlt eine Angabe, gilt die übliche (50 Pfund, 62 g, 175 Pfund, 80 g, normal, Kraft des Mannes). Ohne KA.pfeil bleibt jeder Schuss wie vor KD6j.
@@ -100,12 +101,14 @@ function Geschosse(D,H){const L=D.geschosse=[],{WE,melde,schlage,tempo,strecken,
   const pf=schussVon(KA,k);if(t.zugZeit){t.tempo*=t.zugZeit;t.zugZeit=0}
   const g={nr:nr++,art:ART[k],waffe:k,stelle:pf?pf.stelle:STELLE[k]||'wurf',schlag:t.schlag,wer:q,x,q:kq,v:vv,o:[0,0,0],...m,lage:'fliegt',alter:0,offen:0,K:null,weite:0};
   if(pf)g.pfeil={spitze:KA.pfeil.spitze,gramm:KA.pfeil.gramm};/* KD6l: fürs Bild */
-  if(SEHNE(k)){F.koecher--;F.liegt=false;F.gespannt=k==='bow';F.spann=0;g.q=richte(kq,qd(kq,[0,1,0]),r)}
+  if(SEHNE(k)){F.koecher--;F.liegt=false;F.auf=false;F.hand=null;F.gespannt=k==='bow';F.spann=0;g.q=richte(kq,qd(kq,[0,1,0]),r)}
   else{K.waffe.greift=false;g.K=K;KA.fliegt=g;
    if(k==='throwaxe'){/* Er wirft so, dass die Schneide vorn ankommt: ganze Drehungen, je nach Entfernung ein wenig schneller oder langsamer */const z=KA.gegner?len(sub(KA.ziel(t.ziel),x))/v:.4,s=norm(kr([0,1,0],r)),steht=Math.atan2(dot(qd(kq,[1,0,0]),r),-qd(kq,[1,0,0])[1]),fehlt=Math.PI/2-steht/* Winkel, bis die Schneide in Flugrichtung zeigt */,n=Math.max(0,Math.round((ZAHL.axt*2*Math.PI*z-fehlt)/(2*Math.PI))),fe=(KA.wurf()+KA.wurf()-1)*zw(ZAHL.axtFehl[0],ZAHL.axtFehl[1],KA.u)*RAD;
     /* in die Ebene des Wurfs stellen, sonst käme sie verkantet an */const ax=qd(kq,[0,0,1]),wunsch=dot(ax,s)<0?mal(s,-1):s;g.q=richte(kq,ax,wunsch);g.o=mal(s,(fehlt+n*2*Math.PI+fe)/Math.max(.05,z))}
    schreibe(g)}
   L.push(g);while(L.length>ZAHL.hoechstens){const i=L.findIndex(q=>!q.K&&q.lage!=='fliegt');if(i<0)break;L.splice(i,1)}melde({was:'los',wer:q.nr,art:g.art,schlag:t.schlag,p:x.slice(),ri:norm(g.v),tempo:len(g.v)/METER,hand:len(hv)/METER})}
+ // BF38a: Das Geschoss fällt aus der Hand oder von der Sehne. Steckt die Spitze noch im Köcher, rutscht es nur zurück
+ function faellt(q){const KA=q.KA,F=fern(KA),k=KA.waffe,K=q.M.K,o=F.hand?F.hand.wo():{ort:add(griffOrt(KA),qd(lies.q(K,WF),[-3.5,-10,0])),ri:qd(lies.q(K,WF),[0,1,0])},drin=F.hand&&F.hand.steckt&&F.hand.steckt();F.auf=false;F.hand=null;F.liegt=false;if(drin||F.koecher<1)return;F.koecher--;const m=mass(KA,k),pf=schussVon(KA,k),y=norm(o.ri),g={nr:nr++,art:ART[k],waffe:k,stelle:pf?pf.stelle:STELLE[k],schlag:null,wer:q,x:add(o.ort,y,m.hinten),q:richte([0,0,0,1],[0,1,0],y),v:[K.V[3],K.V[4],K.V[5]],o:[0,0,0],...m,lage:'prallt',alter:0,offen:0,K:null,weite:0};if(pf)g.pfeil={spitze:KA.pfeil.spitze,gramm:KA.pfeil.gramm};L.push(g);aktiv++;melde({was:'faelltPfeil',art:g.art,wer:q.nr,p:g.x.slice()})}
  // ── Abprallen ── n zeigt weg vom Hindernis
  const pralle=(g,n,rest,an)=>{const vn=dot(g.v,n);if(vn<0)g.v=add(g.v,n,-vn*1.35);g.v=mal(g.v,rest);const a=norm(kr(n,ri(g)));g.o=add(mal(a,7+6*g.wer.KA.wurf()),n,3*(g.wer.KA.wurf()-.5));g.lage='prallt';melde({was:'prallt',art:g.art,wer:g.wer.nr,an,p:g.x.slice()});if(g.K&&g.art!=='net')gibZurueck(g)};
  // Trefferstellen am Geschoss, in seinen Achsen vom Schwerpunkt aus: [Ort, Stelle, ist es die gute?]
@@ -168,7 +171,7 @@ function Geschosse(D,H){const L=D.geschosse=[],{WE,melde,schlage,tempo,strecken,
  return{
   vor(){aktiv=L.length;for(const q of D.leute){const KA=q.KA,t=KA.tat,k=fernArt(t);if(k||KA.netz||KA.klinge.fern){/* Er führt den Arm, er schwingt keine Klinge: die Gelenke halten ruhig */const K=q.M.K;if(q.M.modus==='steht')for(const j of[G.schulterR,G.ellbogenR,G.schulterL,G.ellbogenL])K.locker[j]=Math.max(K.locker[j],WE.fuehrung.armHaelt);if(KA.netz)for(const j of[G.schulterR,G.ellbogenR,G.schulterL,G.ellbogenL])K.kraft[j]*=ZAHL.netz.kraft}
     if(k==='bow'&&KA.pfeil&&!t.los3&&t.zugZeit==null){/* schwerer Bogen, schwacher Mann: Er zieht langsamer, nach dem Lösen geht es normal weiter */t.zugZeit=schussVon(KA,k).zug;t.tempo/=t.zugZeit}
-    if(k&&!t.los3&&!t.finte&&t.ms>=t.hit&&q.M.modus==='steht'&&KA.lebt()){los(q);aktiv++}if(KA.klinge.fern){const F=fern(KA);if(KA.waffe==='bow'){if(!k)F.spann=0,F.liegt=false}else{if(t&&t.spannt&&t.ms>t.dauer*.85)F.gespannt=true;F.liegt=F.gespannt;if(F.gespannt)F.spann=1;else if(!(t&&t.spannt))F.spann=0}}
+    if(k&&!t.los3&&!t.finte&&t.ms>=t.hit&&q.M.modus==='steht'&&KA.lebt()){los(q);aktiv++}if(KA.klinge.fern){const F=fern(KA);if((F.auf||F.hand)&&(q.M.modus!=='steht'||!KA.lebt()||!q.M.K.waffe.greift))faellt(q);if(KA.waffe==='bow'){if(!k)F.spann=0,F.liegt=!!F.auf}else{if(t&&t.spannt&&t.ms>t.dauer*.85)F.gespannt=true;F.liegt=F.gespannt;if(F.gespannt)F.spann=1;else if(!(t&&t.spannt))F.spann=0}}
     
     if(KA.netz&&(D.zeit>KA.netz.bis||q.I.tot||KA.netz.g.K.waffe.greift))befreie(q,KA.netz.g);if(KA.fliegt&&q.M.K.waffe.greift){/* er hat es wieder in der Hand */const g=KA.fliegt;KA.fliegt=null;g.weg=true}}
    for(let i=L.length-1;i>=0;i--)if(L[i].weg)L.splice(i,1)},
@@ -177,5 +180,5 @@ function Geschosse(D,H){const L=D.geschosse=[],{WE,melde,schlage,tempo,strecken,
 (B.dazu||(B.dazu=[])).push(Geschosse);
 // Armbrust spannen und neuen Bolzen auflegen: BF38d macht die Bewegung schön
 const spanne=KA=>{const F=fern(KA);if(KA.waffe!=='crossbow'||F.gespannt||F.koecher<1||!KA.kann()||!beide(KA)||KA.tat)return false;if(!KA.pose('spannt',KA.pfeil?schussVon(KA,'crossbow').spannMs:ZAHL.crossbow.spannt))return false;KA.tat.spannt=F;F.nr=KA.tat.nr;return true};
-B.fern={ZAHL,ART,NAME,reichweite,zielt,wurfbahn,bogenLage,armbrustLage,spanne,stand:fern};
+B.fern={ZAHL,ART,NAME,reichweite,zielt,wurfbahn,bogenLage,armbrustLage,spanne,stand:fern,geschoss:KA=>{const F=KA.fern;return!F?null:F.hand?F.hand.wo():F.liegt?'sehne':null},pfeil:(KA,g)=>g&&g.stumpf?{...KA.pfeil,stumpf:true}:KA.pfeil/* so kommt er nach P.pfeil */,koecherLage:KA=>KA.fern&&KA.fern.lage?KA.fern.lage():null};
 })(typeof self!=='undefined'?self:globalThis);
