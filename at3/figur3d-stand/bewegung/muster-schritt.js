@@ -30,11 +30,13 @@ const fuss=(z,s,v)=>{const a=z.M.K.anker[s];return laengs(a?a.ort:z.M.werk.knoec
 
 // ── Will er vor oder zurück? ── kampf.js hat F.ziel schon gesetzt: ein Schritt beim Lauern, ein Befehl (KA.geht) oder der Abstand
 function will(z){const F=z.F,v=achse(z.M),d=[F.ziel[0]-F.r[0],F.ziel[1]-F.r[1]],n=Math.hypot(d[0],d[1]),a=d[0]*v[0]+d[1]*v[1];return{n,a,gerade:n>.01&&Math.abs(a)/n>ZAHL.schraeg}}
+// Steht in dieser Richtung eine Wand, ein Brunnen oder ein Fremder? Sein Plan eilt dem Körper im Schritt voraus, das hielte nachgeben.js für einen Aufprall
+const wandNah=(z,x,s)=>{const K=z.M.K,F=z.F;if(!K.wand)return false;const v=achse(z.M);return[0,s*x].some(q=>K.wand(F.r[0]+v[0]*q,-30,F.r[1]+v[1]*q,20))};
 const frei=z=>!z.tat&&z.F.da&&z.M.modus==='steht'&&z.F.halt>.85&&!(z.F.taumelt>0)&&!z.KA.wirbel&&!z.F.eile&&z.F.geht<.2;
-function gilt(z){const KA=z.KA,S=KA.schrittvor;if(!KA.kampfschritt||!frei(z)){KA.schrittvor=null;return false}const w=will(z);
- if(S){S.w=w;if(w.n>ZAHL.ab&&!w.gerade&&!z.F.luft[0]&&!z.F.luft[1]||w.n>ZAHL.fern*1.3||S.aus){KA.schrittvor=null;return false}return S.nr}
+function gilt(z){const KA=z.KA;let S=KA.schrittvor;if(S&&S.lief!=null&&z.M.zeit-S.lief>z.dt*1.5)S=KA.schrittvor=null;/* eine wichtigere Bewegung war dazwischen: der alte Plan gilt nicht mehr, sonst springt das Becken an den alten Ort */if(!KA.kampfschritt||!frei(z)||z.F.imAusfall()&&!(S&&S.aus1)/* kampf.js wirft ihn gerade selbst woandershin */){KA.schrittvor=null;return false}const w=will(z);
+ if(S){S.w=w;if(S.wand||(S.wand=wandNah(z,8,S.s)))w.n=0;/* ausrollen und stehen bleiben, nah an der Wand geht er wie bisher */if(w.n>ZAHL.ab&&!w.gerade&&!z.F.luft[0]&&!z.F.luft[1]||w.n>ZAHL.fern*1.3||S.aus){KA.schrittvor=null;return false}return S.nr}
  if(w.n<ZAHL.ab||!w.gerade||w.n>ZAHL.fern||z.F.luft[0]||z.F.luft[1])return false;
- if(Math.abs(PH.ein(z.F.blick-z.M.blick))>.3)return false;/* erst drehen */KA.schrittvor={o:z.F.r.slice(),nr:(KA.schrittnr=(KA.schrittnr||0)+1),w,s:Math.sign(w.a),ph:'neu',t:0};return KA.schrittnr}
+ if(Math.abs(PH.ein(z.F.blick-z.M.blick))>.3)return false;/* erst drehen */if(wandNah(z,34,Math.sign(w.a)))return false;KA.schrittvor={o:z.F.r.slice(),nr:(KA.schrittnr=(KA.schrittnr||0)+1),w,s:Math.sign(w.a),ph:'neu',t:0};return KA.schrittnr}
 
 // ── Der Plan ──
 const weit=s=>s>0?ZAHL.weit.vor:ZAHL.weit.zurueck,eng=s=>s>0?ZAHL.eng.vor:ZAHL.eng.zurueck,tief=(z,S)=>zw(st(z,ZAHL.tief.zurueck),st(z,ZAHL.tief.vor),cl((S.neigt||0)*.5+.5,0,1));/* Umschalten läuft weich mit der Neigung */
@@ -82,7 +84,7 @@ function gleich(z,S,r,vr){const A=S.aus1;S.tritt=false;if(!A&&S.ph==='wartet'&&!
  vm*=1-.92*sanft((fe-A1.haengt[0]*(hebtGleich(z,S)?1.3:1))/(A1.haengt[1]-A1.haengt[0]));const q=Math.sign(d)*vm-vr,m=ZAHL.zieht*z.dt;return r+(vr+cl(q,-m,m))*z.dt}
 const plan=(z,S,r)=>(S.ph==='wartet'||S.ph==='flug')&&S.f!=null?S.f:S.ph==='ende'?S.m:r;
 const bahn=A=>{const x=cl(A.t/A.d,0,1),f=quint(x*.5+.5*sanft(x));return zw(A.a,A.b,f)+A.v0*A.t*(1-x)*(1-x)};
-function haltung(z,g){const KA=z.KA,S=KA.schrittvor,F=z.F,v=achse(z.M,S),dt=z.dt;versetze(S,F,v);if(S.hz0==null)S.hz0=g.huefte[1];S.t+=dt;S.auf=F.luft[0]||F.luft[1]?-dt:(S.auf??9)+dt;S.quer||quer(z,S);/* Hob er sich doch nicht (kern.js lässt denselben Fuß nicht gleich noch einmal los), wird nicht weiter geraten */if(F.luft[0]||F.luft[1])S.irrt=S.erwartet=false;else if(S.erwartet)S.irrt=true;plane(z,S,v);S.erwartet=hebtGleich(z,S);if(S.weg)fahre(S,dt);const qu=quer(z,S);
+function haltung(z,g){const KA=z.KA,S=KA.schrittvor,F=z.F,v=achse(z.M,S),dt=z.dt;versetze(S,F,v);S.lief=z.M.zeit;if(S.hz0==null)S.hz0=g.huefte[1];S.t+=dt;S.auf=F.luft[0]||F.luft[1]?-dt:(S.auf??9)+dt;S.quer||quer(z,S);/* Hob er sich doch nicht (kern.js lässt denselben Fuß nicht gleich noch einmal los), wird nicht weiter geraten */if(F.luft[0]||F.luft[1])S.irrt=S.erwartet=false;else if(S.erwartet)S.irrt=true;plane(z,S,v);S.erwartet=hebtGleich(z,S);if(S.weg)fahre(S,dt);const qu=quer(z,S);
  const r=gleich(z,S,laengs(F.r,v),tempoL(F.v,v));return{gewicht:.5,huefte:[qu,S.b-r],...deckung(z,g,S)}}
 // Deckung im Schritt: dieselbe Haltung wie im Stand, aber ohne das, was kampf.js je Schritt neu an Hüfte, Schultern und Händen anstößt. Klinge und Blick bleiben ruhig auf dem Gegner.
 // Dazu der Mann selbst: Er legt sich in den Weg, Hüfte und Schultern drehen mit den Beinen gegeneinander. Der Tölpel steht steif, sackt in jeden Schritt und nickt, die Legende gleitet auf einer Höhe
