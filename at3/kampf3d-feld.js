@@ -26,7 +26,7 @@ const ZAHL=AN.s.map(L=>L.reduce((a,q)=>a+q.n,0)),GES=ZAHL[0]+ZAHL[1],GROSS=Math.
 if(!GRUBE)window.FELD={x:Math.min(960,Math.max(420,spalten*44+350)),z:Math.min(540,Math.max(240,reihen*26+95))};
 let s0=(AN.nr*48271+11)>>>0;const wurf=()=>{s0=(s0+0x6D2B79F5)|0;let t=Math.imul(s0^s0>>>15,1|s0);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 await skript(url(GRUBE?'arena/welt':'arena/feld'));
-await Promise.all(['../data.js','../guertel-art.js','../figur/ruestung.js','../figur/teile.js'].map(f=>skript(f+'?v=44984b81')).concat([...ST.seite,...(ECHT?ST.wunden:[])].map(f=>skript(url(f)))));
+await Promise.all(['../data.js','../guertel-art.js','../figur/ruestung.js','../figur/teile.js'].map(f=>skript(f+'?v=27e4052b')).concat([...ST.seite,...(ECHT?ST.wunden:[])].map(f=>skript(url(f)))));
 const A=ARENA,B=KD4SCHLACHT,N=B.ZAHLEN,OB=B.GL.length*9;
 // ── Arena auf eigenem Kern bauen ──
 const kern=(L,rest)=>{const w=new Worker(URL.createObjectURL(new Blob(['self.FELD='+JSON.stringify(window.FELD||null)+';importScripts('+L.map(u=>JSON.stringify(u)).join(',')+');\n'+rest],{type:'text/javascript'})));return w};
@@ -80,7 +80,7 @@ const VOR={fertig:!ECHT||!window.KD9VORARBEIT||Q.get('vorarbeit')==='0',probe:0,
 const vorarbeit=ms=>{if(VOR.fertig)return;const t0=performance.now();let t=t0;try{do{VOR.fertig=!!VORG.next().done;const t1=performance.now();if(VOR.probe)VOR.laengsteImKampf=Math.max(VOR.laengsteImKampf||0,t1-t);VOR.laengste=Math.max(VOR.laengste,t1-t);t=t1}while(!VOR.fertig&&t-t0<ms)}catch(e){VOR.fertig=true;console.warn('Vorarbeit: '+(e&&e.stack||e))}VOR.ms+=t-t0};
 const probe=(async()=>{while(!VOR.fertig&&!VOR.probe){vorarbeit(8);await pause()}})();
 // ── Bild ──
-if(MESSEN)await skript('kampf3d-messen.js?v=44984b81');const MESS=MESSEN?K3DMESSEN({szene:Q.get('referenz'),laeufe:MESSEN,id:Q.get('id')||'',stand:ST.commit+' '+ST.hash,kerne:KERNE,zahlen:N}):null;
+if(MESSEN)await skript('kampf3d-messen.js?v=27e4052b');const MESS=MESSEN?K3DMESSEN({szene:Q.get('referenz'),laeufe:MESSEN,id:Q.get('id')||'',stand:ST.commit+' '+ST.hash,kerne:KERNE,zahlen:N}):null;
 const cv=$('bild'),MK=$('marken'),mk=MK.getContext('2d'),C0=F3CHIP(cv);let VOLK={b:48,h:88,ax:24,ay:83,bilder:[],stoffe:[]};
 if(GRUBE){sage('Die Ränge füllen sich …');await pause();let i=0;window.kd2Mann=()=>F3.baue(structuredClone(LEUTE.volk[i++%LEUTE.volk.length]));VOLK=AR_LEUTE()}
 sage('Der Sand wird geharkt …');const BAU=await bau,C=ARCHIP(C0),NR=C.lade(BAU,VOLK),S=AR_SANDKERN(BAU,NR),V=GRUBE?AR_VOLK(NR):null,AUS=new Float32Array(6*(ECHT?12500:4000));

@@ -56,6 +56,7 @@ const WERTE={
   tief:[-.2,1.6],                                                     // so tief steht er in den Knien
   lid:{pause:[2.2,5.2],zu:.12,schwer:.3,doppelt:.18},                 // Blinzeln: Abstand, Dauer, Dauer bei Müden, Anteil doppelt
   blick:{ruhig:[1.6,4.2],angst:[.28,.95]},                            // so lange bleibt der Blick an einer Stelle
+  augen:{an:.19,ab:.09,tief:.04,ruhe:.2,rasch:.08,weit:.3,hinten:1.75},// KF03, Blick zum Gegner: Winkel zum erreichten Kopf (Bogenmaß), ab dem die Augen zur Seite gehen und wieder geradeaus, nach oben etwas später; so lange muss er gelten (Sekunden), rasch bei großer Abweichung; hinten = nicht mehr zu sehen
   wanken:3.8,                                                         // Schwanken bei Blutverlust
   versuch:[1,.55],bricht:{ruecken:.45,bauch:.36},                     // misslungener erster Versuch beim Aufstehen: Wahrscheinlichkeit bei Stufe 1 und 3, Stelle im Ablauf, an der er zusammensackt
   schwung:{haar:[62,5.2],zopf:[70,4.6],bart:[95,7],busch:[210,7.5],rock:[120,8.5],/* KD8f0: Behang am Gürtel, weit = größter Ausschlag */riemen:[125,8.5],netz:[80,7],weit:.36,/* KD6k */koecher:[420,15],koecherWeit:.1},// Federn: Härte, Dämpfung

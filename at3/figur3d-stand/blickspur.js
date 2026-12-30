@@ -28,7 +28,7 @@ function Spur(leute){let nr=null,an=null,X={};
    const Q=lies.q(K,T.kopf),vK=qd(Q,[0,0,1]);stufe('kopf',vK);
    // Augen: was sie müssten, gemessen am wirklichen Kopf, und was sie zeigen
    const au=L&&L.auge||[0,0],zl=L&&L.ziel||[0,0],muster=(a,b)=>[a>GRENZE.x?1:a<-GRENZE.x?-1:0,b>GRENZE.unten?1:b<GRENZE.oben?-1:0],lo=dir&&qd(qk(Q),dir),rest=lo&&zuWinkel(lo),soll=rest&&muster(rest[0]/GR,rest[1]/GR),zeigt=f.L.leben.blick,lid=f.L.leben.lid,mi=f.L.miene,da=AUGEN.has(mi);
-   const will=!L||I.tot||M.ohne?'':L.z.schau?'Vorgabe schau':L.ding&&/^(umsehen|wunde|wischen)$/.test(L.ding.n)?L.ding.n:'Zufall';
+   const will=!L||I.tot||M.ohne?'':L.z.schau?'Vorgabe schau':L.sieht?'Gegner':L.ding&&/^(umsehen|wunde|wischen)$/.test(L.ding.n)?L.ding.n:'Zufall';
    // Kamera: 30 Grad von oben, wie form.js
    const kam=Math.atan2(vK[0],vK[2]*Math.cos(Math.PI/6)-vK[1]*Math.sin(Math.PI/6))*GR,gesicht=Math.abs(kam)<=GRENZE.weg,daneben=St.at(-1)[3];
    // Wer hat den Kopf zuletzt verstellt, und wo ging am meisten verloren?
@@ -36,10 +36,10 @@ function Spur(leute){let nr=null,an=null,X={};
    const wach=!I.tot&&!M.ohne;let v=null;if(!wach)v={an:'',warum:I.tot?'tot':'bewusstlos'};else if(!dir)v={an:'',warum:'kein Gegner'};
    else if(daneben>GRENZE.auge){if(plan){let m=-1;St.forEach((s,i)=>{const d=s[3]-(i?St[i-1][3]:0);if(d>m){m=d;ab=s}});v={an:ab[0],grad:rund(m),warum:(ab[0]==='hals'&&imRest?'Übergang aus Sturz oder Stoß':NAME[ab[0]])+(ab[0]==='bewegung'?' '+(x.zug||'Übergang zur Wache'):'')}}else v={an:'kopf',grad:daneben,warum:M.modus==='steht'?'Stand ohne Kampfplan':'Körper am Boden oder im Fall ('+M.modus+')'}}
    else if(!gesicht)v={an:'kamera',grad:0,warum:NAME.kamera};else if(!da)v={an:'miene',grad:0,warum:NAME.miene+' ('+mi+')'};else if(lid===2)v={an:'lid',grad:0,warum:NAME.lid};
-   else if(soll[0]!==zeigt[0]||soll[1]!==zeigt[1])v={an:'augen',grad:rund(zwischen([Math.sin(zl[0]),Math.tan(zl[1]),Math.cos(zl[0])],[Math.sin(rest[0]/GR),Math.tan(rest[1]/GR),Math.cos(rest[0]/GR)])),warum:NAME.augen+' folgen: '+(will||'nichts')};
+   else if(soll[0]!==zeigt[0]||soll[1]!==zeigt[1])v=will==='Gegner'?{an:'augen',grad:rund(Math.max(...[0,1].map(c=>soll[c]===zeigt[c]?0:Math.abs(rest[c]-zeigt[c]*15)))),warum:'Augen ziehen nach'}:{an:'augen',grad:rund(zwischen([Math.sin(zl[0]),Math.tan(zl[1]),Math.cos(zl[0])],[Math.sin(rest[0]/GR),Math.tan(rest[1]/GR),Math.cos(rest[0]/GR)])),warum:NAME.augen+' folgen: '+(will||'nichts')};
    const t=KA.tat,qu=FU.da?FU.v[0]*Math.cos(M.blick)-FU.v[1]*Math.sin(M.blick):0,vo=FU.da?FU.v[0]*Math.sin(M.blick)+FU.v[1]*Math.cos(M.blick):0;
    return{nr:q.nr,takt:M.nr,modus:M.modus,wen:wen?wen.nr:null,woher:KA.blickZu!=null?'eigene Richtung (blickZu)':KA.geht&&KA.geht.blick!=null?'Befehl':g?'Gegner':'bleibt',tut:t?t.art+(t.wie?' '+t.wie:t.weg?' '+t.weg:''):Math.abs(qu)>GRENZE.seit&&Math.abs(qu)>Math.abs(vo)?'Seitwärtsschritt':Math.abs(vo)>GRENZE.seit?'Schritt':'steht',quer:rund(qu),zug:x.zug||'',plan,
-    ziel:dir&&zuWinkel(dir).map(rund),stufen:St,ueber,auge:{soll,wunsch:[rund(zl[0]*GR),rund(zl[1]*GR)],rest:rest&&rest.map(rund),muster:zeigt.slice(),will,lid,sichtbar:gesicht&&da&&lid<2,kamera:rund(kam)},
+    ziel:dir&&zuWinkel(dir).map(rund),stufen:St,ueber,auge:{soll,wunsch:will==='Gegner'&&rest?rest.map(rund):[rund(zl[0]*GR),rund(zl[1]*GR)],rest:rest&&rest.map(rund),muster:zeigt.slice(),will,lid,sichtbar:gesicht&&da&&lid<2,kamera:rund(kam)},
     miene:{leben:f.miene0,bild:mi,grund:mi===f.miene0?'mieneVon':KA.benommen>.2&&mi==='pain'?'zeigt: benommen':'zeigt: Schlag'},verloren:v,
     /* für die Linien im Bild */ort:h.map(rund),zielOrt:zi&&zi.map(rund),vK:vK.map(a=>Math.round(a*1e3)/1e3),vA:qd(Q,qd(qm(qa(0,1,0,zeigt[0]*.35),qa(1,0,0,zeigt[1]*.3)),[0,0,1])).map(a=>Math.round(a*1e3)/1e3)}}}}
 Spur.GRENZE=GRENZE;Spur.NAME=NAME;W.KD4BLICK=Spur;if(node)module.exports=Spur;
