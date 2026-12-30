@@ -8,45 +8,54 @@ const node=typeof module==='object'&&module.exports,B=node?require('../kern.js')
 // ══════ SCHRAUBEN ══════ je Zeile [Stufe 1, Stufe 5, Stufe 10], dazwischen wird gemischt. Punkte (42,3 = ein Meter), Grad, Sekunden
 const SCHRAUBEN={
  // Schritt
- tempo:        [163,158.623,160.884],                        // gewollt, Punkte je Sekunde. Gelaufen werden rund 150, so schnell wie in 2D (dort 170 im Maßstab 1,127)
- takt:         [.358,.36,.393],                              // Sekunden von Fuß zu Fuß: Der Tölpel trippelt hastiger, die Legende macht weite Schritte (Weite = Tempo mal Takt). Beim Laufen (B.rennwerte) sind es .375 bei viel kleinerem Tempo
- flug:         [.181,.191,.2],                               // davon ganz in der Luft
- vorn:         [.45,.404,.306],                              // Anteil des Bodenwegs vor dem Becken: Der Tölpel tritt zu weit vorn auf und bremst sich
- steigt:       [.408,.402,.383],                             // Anteil der Flugzeit nach oben: Der Tölpel hüpft mehr
- federt:       [.418,.2,.453],                               // Einsinken beim Aufsetzen
- frueh:        [.32,.24,.24],                                // tiefster Punkt als Anteil der Zeit am Boden
- tiefer:       [-1,-1,-.559],                                // Becken tiefer (minus = höher)
- ferse:        [10.67,11.1,11.6],                            // so hoch schwingt der Fuß hinten, die Ferse geht zum Gesäß. Ab 11 beugt das Knie beim Aufsetzen des anderen Fußes über 142 Grad (Grenze im Kern, BF2-25)
- reicht:       [14.3,16.29,14.43],                           // so weit greift das Bein nach vorn und hinten: hohes Knie
- breit:        [3.56,5.37,4.7],                              // Fuß neben der Mitte: im Sprint laufen die Füße fast auf einer Linie
- rollt:        [1.64,1.764,1.609],                           // so weit rollt er über den Ballen ab, bevor er abdrückt
- haeltKnoechel:[51.06,42.13,60.46],                          // so viel fester bremst der Knöchel, sonst flattert der Fuß (aus BF8b)
- haeltKnie:    [47.17,36.32,71.91],                          // … und das Knie
+ tempo:        [162,159.9,159.6],                            // gewollt, Punkte je Sekunde. Gelaufen werden rund 150, so schnell wie in 2D (dort 170 im Maßstab 1,127)
+ takt:         [.3562,.3675,.4011],                          // Sekunden von Fuß zu Fuß: Der Tölpel trippelt hastiger, die Legende macht weite Schritte (Weite = Tempo mal Takt). Beim Laufen (B.rennwerte) sind es .375 bei viel kleinerem Tempo
+ flug:         [.1855,.1849,.1956],                          // davon ganz in der Luft
+ vorn:         [.4463,.42,.3216],                            // Anteil des Bodenwegs vor dem Becken: Der Tölpel tritt zu weit vorn auf und bremst sich
+ steigt:       [.43,.392,.3951],                             // Anteil der Flugzeit nach oben: Der Tölpel hüpft mehr
+ federt:       [.4318,.4521,.3726],                          // Einsinken beim Aufsetzen
+ frueh:        [.328,.2334,.2963],                           // tiefster Punkt als Anteil der Zeit am Boden
+ tiefer:       [-1.3,-1.048,-.6338],                         // Becken tiefer (minus = höher)
+ ferse:        [9.517,10.57,11.04],                          // so hoch schwingt der Fuß hinten, die Ferse geht zum Gesäß. Ab 11 beugt das Knie beim Aufsetzen des anderen Fußes über 142 Grad (Grenze im Kern, BF2-25)
+ reicht:       [15.07,14.75,15.52],                          // so weit greift das Bein nach vorn und hinten: hohes Knie
+ breit:        [4.421,5.819,5.992],                          // Fuß neben der Mitte: im Sprint laufen die Füße fast auf einer Linie
+ rollt:        [1.672,1.726,1.916],                          // so weit rollt er über den Ballen ab, bevor er abdrückt
+ haeltKnoechel:[80,67.84,67.84],                             // so viel fester bremst der Knöchel, sonst flattert der Fuß (aus BF8b)
+ haeltKnie:    [41.76,28.02,53.36],                          // … und das Knie
  // Oberkörper
  lehntBecken:  [12,20,23],                                   // Vorlage des Beckens
  lehntBrust:   [16,26,28],                                   // … dazu die Brust gegen das Becken
  kopfHoch:     [.7,.92,.95],                                 // so viel der Vorlage nimmt der Kopf zurück: Er schaut nach vorn, der Tölpel auf den Boden
- dreht:        [7.13,8.27,5.46],                             // Becken dreht mit dem Bein nach vorn
- schulter:     [16.21,12,14.03],                             // Brust dreht dagegen, mit den Armen
+ dreht:        [5.246,4.255,4.042],                          // Becken dreht mit dem Bein nach vorn
+ schulter:     [15.4,15.54,10.02],                           // Brust dreht dagegen, mit den Armen
  wiegt:        [2.85,0,0],                                   // Oberkörper kippt zur Seite des stehenden Fußes
- // Arme: Mitte und Weg der Faust von der Mitte der Brust aus. vorn = Umkehr vorn, hinten = Umkehr hinten [zur Seite, nach unten, nach vorn]
- rechtsVorn:   [[-13,9,11],[-12,6.499,10.051],[-11,6.763,16.268]],
- rechtsHinten: [[-16,14.247,3.48],[-15,12.33,3.773],[-13,8.872,1.433]],
- linksVorn:    [[10,0,15],[7,-3.526,20],[5,-1.526,17]],
- linksHinten:  [[17,12,-6],[14,12.369,-12],[12,11.761,-8]],
- beugt:        [2.297,5.558,5.836],                          // so weit hängt die Faust in der Mitte des Wegs durch (Bogen um den Ellbogen)
- wipptR:       [[.691,-.583],[.574,.117],[1.589,.764]],      // Gegenschwung der Waffenhand im Takt der Schritte [cos, sin], Punkte nach unten: fängt ab, was das Aufsetzen in den Arm schüttelt
- wipptL:       [[1.266,.936],[1.49,1.416],[2.114,2.731]],    // … der leeren Hand
- eilt:         [-.071,-.018,-.106],                          // die Arme sind dem Schritt so viel voraus, minus = hinterher (Anteil eines Doppelschritts)
- ellbogen:     [.05,-.287,-.314],                            // so weit zeigt der Ellbogen zur Seite, minus = an den Rumpf (N12: Oberarm in der Mitte höchstens 18 Grad ab)
- ellbogenTief: [.646,.845,1.675],                            // … und zeigen nach unten, wenn die Faust vorn ist, sonst stünde der Arm waagrecht zur Seite
+ // Arme (BF8c-3, aus BF8b-3): Der Arm schwingt aus der Schulter vor und zurück am Rumpf vorbei. Je [Oberarm vor dem Lot (minus = Ellbogen hinten), Ellbogen gebeugt, Oberarm seitlich vom Rumpf weg, Faust nach innen], alles in Grad, ganz vorn und ganz hinten
+ frei:         {vorn:[[11.54,80.82,16.81,8.075],[30,102.3,12.47,27.55],[26.87,106.6,11.31,30.32]],hinten:[[-71.79,100.8,22,1.81],[-57.08,104.3,13.76,3.535],[-51.87,91.79,8.554,7.419]]},
+ waffe:        {vorn:[[-10.07,115,17.36,14.24],[5.495,111.9,8.725,2.27],[-13.48,115,18.8,2]],hinten:[[-32.46,109.8,15.23,9.936],[-20,105.1,17.6,4.439],[-34.33,111.4,14.26,5.979]]},             // dasselbe kleiner, die Klinge bleibt ruhig und weg vom Körper
+ waffeRuhig:   [.5,.5,.5],                                   // so viel der Abwechslung von Schritt zu Schritt macht der Waffenarm mit, sonst bebt die Klinge
+ bauch:        {ab:8,innen:32,tief:[6.5,11]},                // ein dicker Bauch drückt den Unterarm nach außen, darum schwingt der Dicke gerader daran vorbei (wie in bf8b.js)
+ last:         {waffe:[-3.81,1.294,-.7989],frei:[4.311,-.3691,4.735]},    // so viel Grad geben die Ellbogen beim Aufkommen nach
+ lastSpaet:    {waffe:[.3173,.467,.2961],frei:[.2695,.5,.1879]},      // … so viel später als der Fuß (Anteil eines Doppelschritts)
+ wippt:        {waffe:[[6.584,4.998],[-3.822,8],[2.613,8]],frei:[[5.409,5.201],[-7.952,8],[6.328,-5.711]]},               // Gegenschwung des Oberarms im Takt der Schritte [cos, sin], Grad: fängt ab, was das Aufsetzen in den Arm schüttelt
+ spaet:        {waffe:[-.05372,-.07622,-.0798],frei:[.01185,-.07978,-.08]},    // so viel hinkt der Arm den Beinen nach
+ // Jeder auf seine Art (N13, BF8c-3), je [Stufe 1, 5, 10]. eigen: so weit weicht der Mann von den Zahlen oben ab, sein Leben lang gleich, aus seinem Startwert. schritt: dazu jeder Doppelschritt, weich übergeblendet. Immer nach beiden Seiten
+ eigen:        {takt:[.028,.026,.024],                       // Schritte kürzer und schneller oder länger und langsamer, das Tempo bleibt. Mit schritt zusammen höchstens 4 Prozent, wie in 2D (kampflauf/schwung.js)
+                vorlage:[6,5.5,4],                           // Oberkörper steiler oder flacher, Grad
+                schulter:[.3,.3,.25],                        // Schultern drehen mehr oder weniger, Anteil
+                weite:[.28,.26,.2],                          // Armschwung weiter oder enger, jeder Arm für sich, Anteil
+                beuge:[15,14,11],                            // Ellbogen spitzer oder offener, Grad
+                traegt:[9,8,7],                              // Arme weiter vorn oder hinten getragen, Grad
+                nickt:[8,7,5],neigt:[7,6,4],schaut:[6,5,4],  // Kopf: hebt oder senkt ihn, legt ihn schief, schaut etwas zur Seite, Grad
+                klinge:[14,13,10]},                          // Klinge steiler oder flacher, Grad
+ reagiert:     .32,                                          // so viele Sekunden braucht der Langsamste, bis er losrennt, jeder seine eigene Zeit: So laufen zwei, die zugleich losrennen, nicht im Gleichschritt
+ schritt:      {takt:[.012,.01,.008],vorlage:[1.5,1,.6],schulter:[.12,.1,.08],weite:[.16,.12,.08],beuge:[6,4,3],traegt:[0,0,0],nickt:[2.5,1.5,1],neigt:[1.5,1,.7],schaut:[2,1.2,.8],klinge:[3,2,1.5]},
  // Klinge, Winkel wie in 2D: −90 = steil nach oben, 0 = waagrecht nach vorn
  klingeVorn:   [-58,-60,-62],                                // wenn die Faust vorn ist
  klingeHinten: [-34,-36,-38],                                // wenn sie hinten ist
  klingeAussen: [16,14,14],                                   // so weit kippt die Spitze vom Körper weg
  // Führung der Arme [zieht zum Ziel, bremst (Sekunden)]
- armRechts:    [[.349,.019],[.153,.028],[.379,.014]],
- armLinks:     [[.058,.027],[.266,.012],[.219,.007]],
+ armRechts:    [[.3618,.02208],[.438,.01947],[.379,.007936]],
+ armLinks:     [[.3177,.01006],[.383,.005132],[.3072,.004]],
  uebergang:    [.445,.772,.516]                              // Sekunden, in denen er aus der Wache in den Sprint und zurück findet
 };
 const{T,G,lies,qm,qk,qv,qr,qd,qa,qR,RAD}=PH,cl=(v,a,b)=>v<a?a:v>b?b:v,zw=(a,b,u)=>a+(b-a)*u,M5=4/9,sanft=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
@@ -63,20 +72,31 @@ const fuehre=(z,S,s,o,e)=>{const n=s?'L':'R',[fg,fd]=st(SCHRAUBEN[s?'armLinks':'
  const v=ort(qm(qv(zq),qi),cl(bi+zb,.15,2.4)),f=1-Math.exp(-30*z.dt)/* muskeln.js zieht die Hand nur ein Stück je Bild nach, das wird hier vorweggenommen */,Z=M.Z,p=add(Z.hand[s],sub(v.p,Z.hand[s]),1/f),pol=add(Z.pol[s],sub(v.pol,Z.pol[s]),1/f),h=qd(qk(FR),sub(add(sc,qd(qb,p)),br));
  o['hand'+n]=o['hand'+n].map((x,i)=>zw(x,h[i],e));o['pol'+n]=o['pol'+n].map((x,i)=>zw(x,pol[i],e))};
 
+// ══════ Arme als Winkel und eigene Art ══════ arm, schwung, wuerfel und welle aus bf8b.js (BF8b-3)
+const P2=Math.PI*2,arm=(s,[vor,beuge,ab,innen],lehnt)=>{const x=s?1:-1,o=vor*RAD+lehnt,u=o+beuge*RAD,a=ab*RAD,i=innen*RAD,E=[x*Math.sin(a),Math.cos(a)*Math.cos(o),Math.cos(a)*Math.sin(o)],f=[-x*Math.sin(i),Math.cos(i)*Math.cos(u),Math.cos(i)*Math.sin(u)];return{p:add(E,f).map(v=>v*ARM),pol:norm(sub(E,f))}};
+// ruhiger Zufall aus dem Startwert, −1 bis 1. n = Nummer der Reihe, i = Doppelschritt, t = Doppelschritte seit Beginn
+const wuerfel=(saat,n,i)=>{let t=Math.imul((saat^Math.imul(i+1,0x9E3779B1)^Math.imul(n+1,0x85EBCA6B))|0,0x6D2B79F5);t^=t>>>15;t=Math.imul(t,0x2C1B3C6D);t^=t>>>12;return((t^t>>>14)>>>0)/2147483648-1},welle=(saat,n,t)=>{const i=Math.floor(t);return zw(wuerfel(saat,n,i),wuerfel(saat,n,i+1),sanft(t-i))};
+// Der Startwert des Manns: nr0 zieht kampf.js einmal, wenn er entsteht. So wird hier nichts gewürfelt, und er rennt immer auf dieselbe Art, auch beim zweiten Mal
+const startwert=KA=>Math.floor((KA.nr0||0)/6*2**31),REIHE={takt:0,vorlage:1,schulter:2,weite:3,beuge:5,traegt:7,nickt:9,neigt:10,schaut:11,klinge:12};
+// Abweichung von den SCHRAUBEN: eigene Art und dieser Doppelschritt. s = 1 für den freien Arm, damit die Arme verschieden sind
+const art=(S,n)=>{const x=wuerfel(S.saat,n,-9);return Math.sign(x)*Math.sqrt(Math.abs(x))/* selten Mittelmaß */},anders=(S,n,u,t,s=0,m=1)=>st(SCHRAUBEN.eigen[n],u)*art(S,REIHE[n]+s)+m*st(SCHRAUBEN.schritt[n],u)*welle(S.saat,20+REIHE[n]+s,t);
+// Winkel eines Arms im Takt ph
+function schwung(S,s,u,ph,dick){const Z=SCHRAUBEN,n=s?'frei':'waffe',A=Z[n],c=(s?1:-1)*Math.cos(P2*(ph-st(Z.spaet[n],u))),m=s?1:st(Z.waffeRuhig,u),t=S.runde+ph+(s?.5:0)/* gewechselt wird, wenn der Arm hinten ist */,v=st(A.vorn,u),h=st(A.hinten,u),w=c*(1+anders(S,'weite',u,t,s,m)),W=v.map((x,i)=>(x+h[i])/2+(x-h[i])/2*(i?c:w));
+ const q=st(Z.wippt[n],u);W[0]+=anders(S,'traegt',u,t,s,m)+q[0]*Math.cos(2*P2*ph)+q[1]*Math.sin(2*P2*ph);W[1]+=anders(S,'beuge',u,t,s,m)-st(Z.last[n],u)*Math.cos(2*P2*(ph-st(Z.lastSpaet[n],u)));W[2]-=Z.bauch.ab*dick;W[3]-=Z.bauch.innen*dick*(1+c)/2;return W}
+
 // ══════ Die Bewegung ══════
 const LAUF=new WeakMap();
 // Knöchel und Knie bremsen im Sprint fester (wie haelt in bf8b.js). Gelöst wird am Ende, bei jeder Unterbrechung und beim Sturz (kanal.leer)
 function haelt(z,an){const L=z.M.K.locker,n=z.KA.kanal,w=k=>an?st(SCHRAUBEN[k],z.u):1;if(an&&!n.bf8c){const leer=n.leer;n.bf8c=true;n.leer=()=>{if(LAUF.has(z.KA))haelt(z,false);leer()}}if(L)for(const s of['R','L']){L[G['knoechel'+s]]=w('haeltKnoechel');L[G['knie'+s]]=w('haeltKnie')}if(!an)LAUF.delete(z.KA)}
-const gilt=z=>{const KA=z.KA;let S=LAUF.get(KA);if(S&&z.M.zeit-S.zeit>.05){haelt(z,false);S=null}if(z.tat||!KA.sprint&&!(S&&z.F.renntGerade)){if(S)haelt(z,false);return false}if(!S)LAUF.set(KA,S={k:0,ph:0});S.zeit=z.M.zeit;return 1};
-// Haltung im vollen Sprint. ph = 0 rechter Fuß setzt auf, .5 linker
-function bild(u,ph){const w=n=>st(SCHRAUBEN[n],u),c=Math.cos(2*Math.PI*(ph+w('eilt'))),c1=Math.cos(2*Math.PI*ph),s1=Math.sin(2*Math.PI*ph),b=w('beugt'),el=w('ellbogen');
- // c = 1: rechtes Bein vorn, also rechter Arm hinten, linker vorn
- const arm=(v,h,k)=>v.map((x,i)=>zw(h[i],x,.5+.5*k)+(i===1?b*(1-k*k):0)),R=arm(w('rechtsVorn'),w('rechtsHinten'),-c),L=arm(w('linksVorn'),w('linksHinten'),c),c2=Math.cos(4*Math.PI*ph),s2=Math.sin(4*Math.PI*ph),lb=w('lehntBecken')*RAD,lr=w('lehntBrust')*RAD,db=w('dreht')*RAD*c1,ds=w('schulter')*RAD*c,wi=w('wiegt')*RAD*s1;
- for(const[H,n]of[[R,'wipptR'],[L,'wipptL']]){const q=w(n);H[1]+=q[0]*c2+q[1]*s2}
- return{becken:[db,lb,0],brust:[-db-ds,lr,-wi],kopf:[ds,-(lb+lr)*w('kopfHoch'),wi],handR:R,handL:L,polR:[-el,w('ellbogenTief'),-1],polL:[el,w('ellbogenTief'),-1],klinge:lage(zw(w('klingeHinten'),w('klingeVorn'),.5-.5*c)*RAD,-w('klingeAussen')*RAD)}}
-function haltung(z,g){const S=LAUF.get(z.KA),r=z.F.renntGerade;if(!S)return null;haelt(z,true);/* wie sehr sprintet er schon: aus dem Tempo, weich */const v=r?sanft((r.tempo-15)/85):0;S.k+=(v-S.k)*(1-Math.exp(-z.dt/st(SCHRAUBEN.uebergang,z.u)*3));if(r)S.ph=r.phase;
- const o=B.mische(g,bild(z.u,S.ph),S.k),e=S.k*sanft(z.seit/.2);fuehre(z,S,0,o,e);fuehre(z,S,1,o,e);return o}
-const weg=(z,F)=>{const q=z.KA.sprint;if(!q)return;const w=n=>st(SCHRAUBEN[n],z.u),takt=w('takt');F.ziel=q.ziel;F.rennt={takt,flug:w('flug'),weite:w('tempo')*takt,vorn:w('vorn'),steigt:w('steigt'),federt:w('federt'),frueh:w('frueh'),tiefer:w('tiefer'),ferse:w('ferse'),reicht:w('reicht'),breit:w('breit'),rollt:w('rollt')}};
+const gilt=z=>{const KA=z.KA;let S=LAUF.get(KA);if(S&&z.M.zeit-S.zeit>.05){haelt(z,false);S=null}if(z.tat||!KA.sprint&&!(S&&z.F.renntGerade)){if(S)haelt(z,false);return false}if(!S)LAUF.set(KA,S={k:0,ph:0,runde:0,wartet:0,saat:startwert(KA)});S.zeit=z.M.zeit;return 1};
+// Haltung im vollen Sprint ohne die Arme. ph = 0 rechter Fuß setzt auf, .5 linker. c = 1: rechtes Bein vorn, also rechter Arm hinten, linker vorn
+function bild(S,u,ph){const w=n=>st(SCHRAUBEN[n],u),t=S.runde+ph,a=n=>anders(S,n,u,t),c=Math.cos(P2*(ph-.03)),c1=Math.cos(P2*ph),s1=Math.sin(P2*ph),v=a('vorlage')*RAD,lb=w('lehntBecken')*RAD+v*.35,lr=w('lehntBrust')*RAD+v*.65,db=w('dreht')*RAD*c1,ds=w('schulter')*(1+a('schulter'))*RAD*c,wi=w('wiegt')*RAD*s1;
+ return{becken:[db,lb,0],brust:[-db-ds,lr,-wi],kopf:[ds+a('schaut')*RAD,-(lb+lr)*w('kopfHoch')+a('nickt')*RAD,wi+a('neigt')*RAD],lehnt:lb+lr,klinge:lage((zw(w('klingeHinten'),w('klingeVorn'),.5-.5*c)+a('klinge'))*RAD,-w('klingeAussen')*RAD)}}
+function haltung(z,g){const S=LAUF.get(z.KA),r=z.F.renntGerade;if(!S)return null;haelt(z,true);/* wie sehr sprintet er schon: aus dem Tempo, weich */const v=r?sanft((r.tempo-15)/85):0;S.k+=(v-S.k)*(1-Math.exp(-z.dt/st(SCHRAUBEN.uebergang,z.u)*3));if(r){if(r.phase<S.ph-.5)S.runde++;S.ph=r.phase}
+ const h=bild(S,z.u,S.ph),K=z.M.K,rf=K.mann.rumpf,BA=SCHRAUBEN.bauch.tief,dick=rf?cl((rf.bt-BA[0])/(BA[1]-BA[0]),0,1):0,qb=lies.q(K,T.brust),mb=lies.bezug(K,T.brust),FR=qa(0,1,0,z.M.blick);
+ /* die Arme hängen an der wirklichen Brust */for(const s of[0,1]){const n=s?'L':'R',a=arm(s,schwung(S,s,z.u,S.ph,dick),h.lehnt);h['hand'+n]=qd(qk(FR),sub(add(lies.punkt(K,T.brust,[(s?1:-1)*K.sw,1,-.4]),qd(qb,a.p)),mb));h['pol'+n]=a.pol}delete h.lehnt;
+ const o=B.mische(g,h,S.k),e=S.k*sanft(z.seit/.2);fuehre(z,S,0,o,e);fuehre(z,S,1,o,e);return o}
+const weg=(z,F)=>{const q=z.KA.sprint,S=LAUF.get(z.KA);if(!q||!S||!z.F.renntGerade&&(S.wartet+=z.dt)<SCHRAUBEN.reagiert*(wuerfel(S.saat,13,-9)+1)/2)return;const w=n=>st(SCHRAUBEN[n],z.u),f=1+anders(S,'takt',z.u,S.runde+S.ph),takt=w('takt')*f;/* Takt, Flug und Weite wachsen miteinander, das Tempo bleibt */F.ziel=q.ziel;F.rennt={takt,flug:w('flug')*f,weite:w('tempo')*takt,vorn:w('vorn'),steigt:w('steigt'),federt:w('federt'),frueh:w('frueh'),tiefer:w('tiefer'),ferse:w('ferse'),reicht:w('reicht'),breit:w('breit'),rollt:w('rollt')}};
 W.KD_BEWEGUNG.zug('sprinten',{rang:10,weich:.2,gilt,haltung,weg});
 // ══════ Prüfstand ══════ sprintGerade: nur der Sprint in voller Fahrt, beide Seiten laufen sich ungesehen ein. sprinten: aus dem Stand los und auslaufen, das zeigt den Übergang, gehört aber BF8a und BF8e. Der Gegner steht weit weg und tut nichts
 const KAMERA="const w=(R.o.w||0)*Math.PI/180;R.cx=A.x+30*Math.cos(w);R.cy=A.y+30*Math.sin(w);return 0"/* die Kamera schaut voraus, sonst liefe er aus dem Bild */,
@@ -84,5 +104,5 @@ const KAMERA="const w=(R.o.w||0)*Math.PI/180;R.cx=A.x+30*Math.cos(w);R.cy=A.y+30
 const PRUEF={sprintGerade:{schritt:'BF8c',titel:'Sprinten, in voller Fahrt',art:'geht',dauer:2.2,voraus:34,zwei:{bahn:'sprint8c',fern:1,skript:"(()=>{const V=170,EIN=54;BF2D.BAHN.sprint8c=t=>[(t<.4?V*t*t/.8:V*(t-.2))-170,0,'move',1,0,'lauf'];let da=0;return (R,A)=>{if(!da){da=1;for(let i=0;i<EIN;i++)R.takt()}"+KAMERA+"}})()"},
   drei:(Q,o)=>{const q=lauf(Q,o,300,()=>true);for(let i=0;i<24;i++)q.schritt();return q}},
  sprinten:{schritt:'BF8a BF8e',titel:'Aus dem Stand sprinten und auslaufen',art:'geht',dauer:3.8,voraus:34,zwei:{bahn:'sprinten',fern:1,skript:"function(R,A){"+KAMERA+"}"},drei:(Q,o)=>lauf(Q,o,380,t=>t>=.4&&t<(o.bis||2.35))}};
-const API={SCHRAUBEN,bild,pruef:PRUEF};W.KD_SPRINT=API;if(node)module.exports=API;else if(W.BFPRUEF)W.BFPRUEF.dazu(PRUEF);
+const API={SCHRAUBEN,pruef:PRUEF};W.KD_SPRINT=API;if(node)module.exports=API;else if(W.BFPRUEF)W.BFPRUEF.dazu(PRUEF);
 })(typeof self!=='undefined'?self:globalThis);
