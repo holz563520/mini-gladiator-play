@@ -23,17 +23,17 @@ const ZAHL=AN.s.map(L=>L.reduce((a,q)=>a+q.n,0)),GES=ZAHL[0]+ZAHL[1],GROSS=Math.
 if(!GRUBE)window.FELD={x:Math.min(960,Math.max(420,spalten*44+350)),z:Math.min(540,Math.max(240,reihen*26+95))};
 let s0=(AN.nr*48271+11)>>>0;const wurf=()=>{s0=(s0+0x6D2B79F5)|0;let t=Math.imul(s0^s0>>>15,1|s0);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 await skript(url(GRUBE?'arena/welt':'arena/feld'));
-await Promise.all(['../data.js','../guertel-art.js','../figur/ruestung.js','../figur/teile.js'].map(f=>skript(f+'?v=a212099a')).concat([...ST.seite,...(ECHT?ST.wunden:[])].map(f=>skript(url(f)))));
+await Promise.all(['../data.js','../guertel-art.js','../figur/ruestung.js','../figur/teile.js'].map(f=>skript(f+'?v=6a25a88f')).concat([...ST.seite,...(ECHT?ST.wunden:[])].map(f=>skript(url(f)))));
 const A=ARENA,B=KD4SCHLACHT,N=B.ZAHLEN,OB=B.GL.length*9;
 // ── Arena auf eigenem Kern bauen ──
 const kern=(L,rest)=>{const w=new Worker(URL.createObjectURL(new Blob(['self.FELD='+JSON.stringify(window.FELD||null)+';importScripts('+L.map(u=>JSON.stringify(u)).join(',')+');\n'+rest],{type:'text/javascript'})));return w};
 const bau=new Promise((ok,nein)=>{const w=kern([GRUBE?'arena/welt':'arena/feld',...ST.bau].map(url),'onmessage=()=>postMessage('+(GRUBE?'AR_BAU':'AR_FELD')+'())');w.onmessage=e=>{ok(e.data);w.terminate()};w.onerror=e=>nein(Error(e.message));w.postMessage(0)});
 // ══════ Kerne ══════ starten, während die Seite noch lädt (KD9c4-4)
 const wunsch=+Q.get('kerne')||0,KERNE=Math.max(1,Math.min(wunsch||Math.min(6,(navigator.hardwareConcurrency||4)-1),...ZAHL,Math.ceil(GES/6))),W=[];
-const CODE=`let S=null;onmessage=e=>{const d=e.data;try{if(d.start){S=KD4SCHLACHT(d.start);postMessage({ok:1})}else if(d.nimm){S.nimm(d.nimm);postMessage({ok:1})}else if(d.gib)postMessage({pakete:S.gib(d.gib)});else if(d.jubel){S.jubel();postMessage({ok:1})}else{const t=performance.now(),b=S.schritt(d.fremd);b.ms=performance.now()-t;b.entgleist=S.entgleist||0;postMessage(b,[b.nr.buffer,b.w.buffer])}}catch(x){postMessage({fehler:String(x&&x.message||x)})}}`;
+const CODE=`let S=null;onmessage=e=>{const d=e.data;try{if(d.start){S=KD4SCHLACHT(d.start);postMessage({ok:1})}else if(d.nimm){S.nimm(d.nimm);postMessage({ok:1})}else if(d.gib)postMessage({pakete:S.gib(d.gib)});else if(d.jubel){S.jubel();postMessage({ok:1})}else{const t=performance.now(),b=S.schritt(d.fremd,d.liegt);b.ms=performance.now()-t;b.entgleist=S.entgleist||0;postMessage(b,[b.nr.buffer,b.w.buffer])}}catch(x){postMessage({fehler:String(x&&x.message||x)})}}`;
 const frage=(k,d)=>new Promise((ok,nein)=>{const w=W[k];w.onmessage=e=>e.data.fehler?nein(Error('Kern '+(k+1)+': '+e.data.fehler)):ok(e.data);w.onerror=e=>nein(Error('Kern '+(k+1)+': '+e.message));w.postMessage(d)}),alle=f=>Promise.all(W.map((_,k)=>f(k)));
 for(let k=0;k<KERNE;k++)W.push(kern([GRUBE?'arena/welt':'arena/feld',...ST.kern].map(url),CODE));
-const KERNEDA=alle(k=>frage(k,{start:{saat:AN.nr+k*977,genau:KLEIN,leib:ECHT,platz:GRUBE?{}:{tor:[[-A.XB+18,0],[A.XB-18,0]],rand:1}}}));
+const KERNEDA=alle(k=>frage(k,{start:{saat:AN.nr+k*977,kerne:KERNE,genau:KLEIN,leib:ECHT,platz:GRUBE?{}:{tor:[[-A.XB+18,0],[A.XB-18,0]],rand:1}}}));
 KERNEDA.catch(()=>{});/* gemeldet wird es unten beim Warten */
 // ── Figuren ── je Trupp höchstens drei Fassungen, in kleinen Kämpfen jeder sein eigener Mann (dann wechselt auch die Hautfarbe mit Anstrengung und Blutverlust)
 const FARBE=['#4a78a8','#a5443a'],NACKT={brutus:1,rufus:1},TEILE=Object.keys(KD4SCHADENWERTE.RUESTUNG.teile),WESEN=Object.keys(KD4VERSTANDWERTE.wesen),netze=new Map(),MANN=[];
@@ -86,10 +86,10 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();aus=true;sage('Dem
 await KERNEDA;
 {const P=W.map(()=>[]);for(let t=0;t<2;t++){const L=MANN.filter(q=>q.team===t).sort((a,b)=>a.p.z-b.p.z||a.nr-b.nr);L.forEach((q,i)=>P[Math.floor(i*KERNE/L.length)].push(q.p))}await alle(k=>frage(k,{nimm:P[k]}))}
 // ══════ Rechnen ══════ immer ein paar Schritte voraus, alle Kerne im Gleichschritt
-const bilder=[];let aus=false,ende=null,schrittNr=0,rate=30,rechenMs=0,tempo=+Q.get('tempo')||1,wechsel=0,entgleist=0;const ORTE=new Map(),VORAUS=4;
+const bilder=[];let aus=false,ende=null,schrittNr=0,rate=30,rechenMs=0,tempo=+Q.get('tempo')||1,wechsel=0,entgleist=0;const ORTE=new Map(),VORAUS=4;let LIEGT={liegt:[],schub:[]};/* BF2-21: Liegende sind auch für die Männer der anderen Kerne feste Körper. Jeder Kern bekommt, wessen Lage sich geändert hat und wer geschoben wurde */
 const warte=()=>new Promise(r=>setTimeout(r,4));
 async function rechne(){let nachher=0;while(!aus){if(bilder.length>=VORAUS){await warte();continue}const t0=performance.now();let fremd=null;if(KERNE>1){const f=[];for(const[n,p]of ORTE)f.push(n,p[0],p[1]);fremd=Float32Array.from(f)}
-  const T=await alle(k=>frage(k,{fremd}));schrittNr++;const b={men:new Map(),taten:[],ev:[],da:[0,0],nr:schrittNr};let ms=0;for(const t of T){ms=Math.max(ms,t.ms);for(let i=0;i<t.nr.length;i++){const o=i*N,n=t.nr[i];b.men.set(n,{w:t.w,o,L:t.L[i]});if(t.L[i].fest||t.L[i].raus)ORTE.delete(n);else ORTE.set(n,[t.w[o+OB],t.w[o+OB+2]])}b.taten.push(...t.taten);b.ev.push(...t.ev);b.da[0]+=t.da[0];b.da[1]+=t.da[1]}
+  const li=LIEGT;LIEGT={liegt:[],schub:[]};const T=await alle(k=>frage(k,{fremd,liegt:li.liegt.length||li.schub.length?li:null}));if(KERNE>1)for(const t of T){LIEGT.liegt.push(...t.liegt);LIEGT.schub.push(...t.schub)}schrittNr++;const b={men:new Map(),taten:[],ev:[],da:[0,0],nr:schrittNr};let ms=0;for(const t of T){ms=Math.max(ms,t.ms);for(let i=0;i<t.nr.length;i++){const o=i*N,n=t.nr[i];b.men.set(n,{w:t.w,o,L:t.L[i]});if(t.L[i].fest||t.L[i].raus)ORTE.delete(n);else ORTE.set(n,[t.w[o+OB],t.w[o+OB+2]])}b.taten.push(...t.taten);b.ev.push(...t.ev);b.da[0]+=t.da[0];b.da[1]+=t.da[1]}
   entgleist=T.reduce((a,t)=>a+t.entgleist,0);bilder.push(b);rechenMs+=(ms-rechenMs)*.08;const d=performance.now()-t0;rate+=(1000/Math.max(d,1)-rate)*.06;
   if(!ende&&(!b.da[0]||!b.da[1])){ende=b.ende={sieger:!b.da[0]&&!b.da[1]?-1:b.da[0]?0:1,zeit:schrittNr/60,da:b.da};if(ende.sieger>=0)await alle(k=>frage(k,{jubel:1}))}
   if(ende&&++nachher>420)return;
@@ -97,7 +97,7 @@ async function rechne(){let nachher=0;while(!aus){if(bilder.length>=VORAUS){awai
   if(!ende&&KERNE>1&&schrittNr%20===0)for(let k=0;k<KERNE;k++){const t=T[k];if(!t.frei.length)continue;const team=t.da[0]?0:1;let z=-1,zw=-1e9;T.forEach((q,j)=>{if(j===k||!q.da[1-team])return;const w=q.da[1-team]-q.da[team]-Math.abs(j-k)*.5;if(w>zw){zw=w;z=j}});if(z<0)continue;const{pakete}=await frage(k,{gib:t.frei.slice(0,12)});if(pakete.length){wechsel+=pakete.length;T[z].da[team]+=pakete.length;await frage(z,{nimm:pakete})}}}}
 // ══════ Zeigen ══════
 let zeit=0,u=1,wundMs=0,letzt=performance.now(),fps=60,malMs=0,lauf=0,blutN=0;const MAXBLUT=KLEIN?99:HANDY?30:80;
-const einspielen=b=>{lauf=b.nr/60;for(const[n,q]of b.men){const m=M.get(n);m.a=m.b?{w:m.b.w,o:m.b.o}:q;m.b=q;if(q.L.spuren)m.spuren=q.L.spuren;m.L=q.L;if(q.L.fest)m.zurRuhe=1}wehe(b);wunden(b);for(const[n,...w]of b.taten){if(w.length>7&&M.get(w[7])?.W)continue;/* tropft und spritzt schon aus der echten Wunde */S[n](...w)}
+const einspielen=b=>{lauf=b.nr/60;for(const[n,q]of b.men){const m=M.get(n);m.a=m.b?{w:m.b.w,o:m.b.o}:q;m.b=q;if(q.L.spuren)m.spuren=q.L.spuren;m.L=q.L;m.zurRuhe=q.L.fest?1:0/* geschoben wacht er wieder auf (BF2-21) */}wehe(b);wunden(b);for(const[n,...w]of b.taten){if(w.length>7&&M.get(w[7])?.W)continue;/* tropft und spritzt schon aus der echten Wunde */S[n](...w)}
  for(const e of b.ev){if(e.r&&F3.getroffen){const m=M.get(e.auf);if(!m.W||Object.keys(m.p.ruestung).length)/* ohne Rüstung schneidet die echte Wunde selbst in den Stoff */try{m.spur=F3.getroffen(m.spur||m.m,e.r);delle(m)}catch(x){}}if(V&&e.was==='treffer'&&e.joule>25)V.ruf({t:zeit,x:e.p[0],z:e.p[2],stark:Math.min(1.2,.3+e.joule/90),art:e.ab||e.tot?'schreck':'jubel'})}S.schritt(1/60);
  $('zaehler').innerHTML='<span class="bl">'+b.da[0]+'</span> gegen <span class="ro">'+b.da[1]+'</span>';if(b.ende)schluss(b.ende);return b.ev};
 const schluss=e=>{const n=['Blau','Rot'];sage(e.sieger<0?'Keiner steht mehr':n[e.sieger]+' gewinnt','nach '+Math.round(e.zeit)+' Sekunden, '+(e.sieger<0?'alle liegen':e.da[e.sieger]+' von '+ZAHL[e.sieger]+(e.da[e.sieger]===1?' steht noch':' stehen noch')))};
