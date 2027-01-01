@@ -263,6 +263,17 @@ self.AstraKeller=(()=>{
 
  // Nur Partituren mit farben verwenden diese Register. [Spur, Register, Schlag, Noten, Pegel, Änderungen].
  // an/aus in ms, vib/cent in Cent, versatz in Halbtönen. Ausklang läuft beim Wechsel weiter.
+ // Punktiertes Echo, je Reflexion ein weiterer Tiefpass. Kein zusätzlicher Liedpuffer.
+ function reflexion(at,b,g,mix,raum){
+  const d=at(b+.75)-at(b),{hoch,tief}=AstraWild.klang,h=hoch(164),t=[2400,1520,960,630,440,340].map(tief);
+  return (j,x)=>{
+   let y=h(x)*g;
+   for(let k=0;k<t.length;k++){
+    j+=d;if(j>=mix.length)break;
+    y=t[k](y);mix[j]+=y;raum[j]+=.51*y;y*=.61;
+   }
+  };
+ }
  function farbband(S,bank,B,seed,wahl){
   const {mix,raum,spiel,at,n,platz}=B,{zufall,tief}=AstraWild.klang;
   const spektren={
@@ -293,12 +304,19 @@ self.AstraKeller=(()=>{
     const ratio=({metal:4.71,bone:2.73,bell:1.192,drum:1.51,jar:2.02})[art]||(schweb?1.004:0);
     const noise=({kick:.4,drum:.66,skin:1.2,metal:.38,bone:.44,pluck:.18,bow:.046,jar:.072})[art]||0;
     const fall=exp(-1/(SR*(art==='skin'?.046:.014))),decay=exp(-(dr?5:3.2)/max(1,l));
+    const refl=p.reflex&&reflexion(at,ab,p.reflex,mix,raum);
+    let farbe=0;
     let ph=0,mod=0,sweep=art==='kick'?3.2:art==='drum'?.88:0,h=1,e=1;
     spiel[w].push([a/SR,min(1,st*v*3)]);
     for(let i=0;i<l;i++){
      const dt=f*N/SR*(1+sweep+(p.vib?.000578*p.vib*sin(i*TAU*5.13/SR)*min(1,i/9000):0));
      ph+=dt;mod+=dt*ratio;sweep*=fall;
      let y=wave[ph&4095]+(ratio?.43*sinus[mod&4095]:0);
+     if(p.flug){
+      const u=weich(i/(SR*.26)),a=.063+p.flug*(.13+.47*u)*(.48+.52*e);
+      y=(y+.32*wave[(ph*1.005)&4095]+.28*wave[(ph*.996)&4095])*.73;
+      farbe+=a*(y-farbe);y=farbe;e*=decay;
+     }
      if(noise)y+=noise*(rnd()*2-1)*(art==='bow'||art==='jar'?1:h);
      h*=fall;
      if(satt)y=y*(1+satt)/(1+satt*Math.abs(y));
@@ -307,6 +325,7 @@ self.AstraKeller=(()=>{
      if(p.puls)env*=.68+.32*sin(TAU*p.puls*i/(at(ab+1)-at(ab))+1.57);
      const j=a+i,x=lp(y)*env*g*platz(j);
      mix[j]+=x;raum[j]+=x*p.hall;
+     if(refl)refl(j,x);
      if(p.echo&&j+delay<n)mix[j+delay]+=p.echo*x;
     }
    }
@@ -340,7 +359,7 @@ self.AstraKeller=(()=>{
   const mix=new Float32Array(n),raum=new Float32Array(n),spiel={O:[],R:[],F:[],T:[],S:[],H:[],B:[],K:[],Q:[]};
   // Platz für die Worte und für die Soli: solange jemand vorn steht, geht die Wand zurück
   const huelle=(L)=>{const P=new Float32Array((n>>6)+2).fill(1);for(const [a,e,v] of L)for(let i=Math.max(0,a>>6);i<e>>6&&i<P.length;i++)P[i]=Math.min(P[i],v);for(let i=1;i<P.length;i++)P[i]=P[i-1]+(P[i]-P[i-1])*(P[i]<P[i-1]?.16:.06);return P;};
-  const P=huelle(Z.filter(z=>!z.stumm).map(z=>[at(z.ab)-SR*.04,at(z.ab+z.dauer),S.farben&&z.summen?(z.offen?.51:.53):z.wer==='C'?S.weicht[1]:S.weicht[0]])),Q=huelle(S.solo.map(([w,ab,noten,v,unter=.5])=>[at(ab)-SR*.03,at(ab+lies(noten).reduce((a,q)=>a+q.b,0)),unter]));
+  const P=huelle(Z.filter(z=>!z.stumm).map(z=>[at(z.ab)-SR*.04,at(z.ab+z.dauer),S.farben&&z.summen?(S.platz??(z.offen?.51:.53)):z.wer==='C'?S.weicht[1]:S.weicht[0]])),Q=huelle(S.solo.map(([w,ab,noten,v,unter=.5])=>[at(ab)-SR*.03,at(ab+lies(noten).reduce((a,q)=>a+q.b,0)),unter]));
   await luft();if(weg.delete(id))return;
   const wahl=S.farben?d.klang||{}:{};
   if(S.farben&&d.spur!=='stimme')farbband(S,A.register,{at,n,mix,raum,spiel,platz:i=>(d.leise?.16:1)*P[i>>6]},seed+17,wahl);
@@ -348,6 +367,7 @@ self.AstraKeller=(()=>{
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.04);for(const w in spiel)spiel[w]=ordne(spiel[w]);
   const grenze=[0,...Z.slice(1).map(z=>at(z.ab-(z.atem||0))-VOR-BLENDE),n];
   self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.tempo[1][1],tempo:TE.map(t=>[t.s,t.bpm]),melodie:'keller-'+name,titel:S.titel,stimme:'keller',vor:VOR/SR,taktS:240/S.tempo[1][1],schlag:spiel.T.map(([a,v])=>[a,v,0]),start:grenze.slice(0,-1).map(x=>x/SR),zeile0:Z.map(z=>at(z.ab)/SR),bandMs:performance.now()-t0,keller:spiel,teile:S.teile.map(([t,k])=>[t,at(k*4)/SR]),wer:Z.map(z=>[...z.wer]),zeilen:Z.filter(z=>!z.stumm&&!z.mit).map(z=>({wer:z.wer,text:z.text,sinn:z.sinn||'',von:at(z.ab)/SR,bis:at(z.ab+z.dauer)/SR}))}});
+  const pause=S.stille?.map(at);
   const halle=holeStil('choral').gewoelbe(SR,S.hall.sek,S.hall.dunkel,S.hall.vorlauf),mundN=Math.ceil(n/SR/.02)+2,mund={};let fertig=0;const vorrat=new Map();
   for(let k=0;k<Z.length;k++){
    const t1=performance.now(),z=Z[k],letzte=k===Z.length-1,bis=letzte?n:grenze[k+1]+BLENDE,von=grenze[k],bpm=bei(z.ab).bpm,ab=at(z.ab-(z.atem||0))-VOR;let silben=null;
@@ -357,8 +377,9 @@ self.AstraKeller=(()=>{
     const vol=S.farben?pegel(wahl,z.summen?'M':'V'):1;
     if(!vol||d.nur&&!d.nur.includes(w))continue;await luft();if(weg.delete(id))return;
     const key=[z.text,!!z.summen,z.offen,z.hauch,z.teilung,noten,z.kraft,z.atem,w,q,bpm].join('|');let a=vorrat.get(key);if(!a){a=klar(z,bpm,w,noten,q);if(S.farben&&vorrat.size>=4)vorrat.delete(vorrat.keys().next().value);vorrat.set(key,a);}
-    const start=ab+q*430+(S.farben?Object.keys(z.teile).indexOf(w)*823:0),g=vol*(S.gesang??1)*1.3*a.g*v*(z.v??1)*(q?.62:1),m=Math.min(a.data.length,n-start),nass=z.teile&&(q||v<.7)?.6:.34;
-    for(let i=Math.max(0,-start);i<m;i++){const x=g*a.data[i];mix[start+i]+=x;raum[start+i]+=x*nass;}
+    const start=ab+q*430+(S.farben?Object.keys(z.teile).indexOf(w)*823:0),g=vol*(S.gesang??1)*1.3*a.g*v*(z.v??1)*(q?.62:1),m=Math.min(a.data.length,n-start),nass=z.raum??(z.teile&&(q||v<.7)?.6:.34);
+    const refl=z.reflex&&reflexion(at,z.ab,z.reflex,mix,raum);
+    for(let i=Math.max(0,-start);i<m;i++){const x=g*a.data[i];mix[start+i]+=x;raum[start+i]+=x*nass;if(refl)refl(start+i,x);}
     if(!q){const X=mund[w]=mund[w]||new Uint8Array(mundN);for(const x of a.mouth){const j=Math.round((x.t+start/SR)/.02);if(j>=0&&j<mundN)X[j]=Math.max(X[j],Math.round(255*Math.max(0,Math.min(1,x.o))));}}
     if(!silben)silben=a.rows.filter(r=>r.kind==='note').map(r=>[r.t0+ab/SR,r.t1+ab/SR,r.txt,r.note]);
    }
@@ -371,7 +392,11 @@ self.AstraKeller=(()=>{
     if(!silben)silben=a.rows.filter(r=>r.kind==='note').map(r=>[r.t0+ab/SR,r.t1+ab/SR,r.txt,r.note]);
    }
    const w=halle(raum.slice(fertig,bis)),pcm=new Int16Array(bis-von);
-   for(let i=fertig;i<bis;i++)mix[i]=deckel(S.laut*(mix[i]+S.hall.nass*w[i-fertig])*weich((n-1-i)/(SR*Math.min(1.2,S.ausklang*.7))));fertig=bis;
+   for(let i=fertig;i<bis;i++)mix[i]=deckel(S.laut*(mix[i]+S.hall.nass*w[i-fertig])*weich((n-1-i)/(SR*Math.min(1.2,S.ausklang*.7))));if(pause){
+    const [a,b,c,d]=pause;
+    for(let i=Math.max(fertig,a);i<Math.min(bis,d);i++)mix[i]*=weich((b-i)/(b-a))+weich((i-c)/(d-c));
+   }
+   fertig=bis;
    for(let i=0;i<pcm.length;i++){let x=mix[von+i];if(k&&i<BLENDE)x*=(i+.5)/BLENDE;if(!letzte&&pcm.length-i<=BLENDE)x*=(pcm.length-i-.5)/BLENDE;pcm[i]=Math.round(x*32767);}
    const j0=Math.floor(von/SR/.02),j1=Math.min(mundN,Math.ceil(bis/SR/.02)+1),stimmen={},alle=new Uint8Array(j1-j0);for(const x in mund){const m=mund[x].slice(j0,j1);if(m.some(y=>y)){stimmen[x]=m;m.forEach((y,i)=>{if(y>alle[i])alle[i]=y;});}}
    self.postMessage({id,stueck:{k,pcm,mund:alle,stimmen,mund0:j0*.02,silben:z.stumm?[]:silben||[],lage:{},ms:performance.now()-t1}},[pcm.buffer,alle.buffer,...Object.values(stimmen).map(x=>x.buffer)]);

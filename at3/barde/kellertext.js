@@ -20,7 +20,7 @@ var LIEDER={onemore:{art:'mut'},tomorrow:{art:'mut'},slowly:{art:'mut',ruhig:1,v
  middle:{art:'mann'},six:{art:'mann',bereich:'wall',nur:['wand']},pride:{art:'mann',bereich:'strength',nur:KRAFT},
  iterum:{art:'spiel'},three:{art:'spiel'},
  ashiron:{art:'spiel'},ninthbell:{art:'spiel'},shakestone:{art:'mut'},undersand:{art:'spiel'},
- beneath:{art:'mut'},norest:{art:'mut'},vigil:{art:'mut'},ironbell:{art:'mut'},current:{art:'mut'},fjord:{art:'mut'},deep:{art:'mut'},
+ beneath:{art:'mut'},norest:{art:'mut'},vigil:{art:'mut'},ironbell:{art:'mut'},current:{art:'mut'},fjord:{art:'mut'},deep:{art:'mut'},giants:{art:'mut'},
  lament:{art:'spiel',ruhig:1},goodbye:{art:'spiel',ruhig:1},requies:{art:'mut',anlass:'gefallen'}};
 function in_(b,von,bis){return function(p){return p.bereich===b&&!p.zuschauer&&(von==null||p.platz!=null&&p.platz>=von&&p.platz<=bis)}}
 function ab(f,n){return function(p){return typeof p[f]==='number'&&p[f]>=n}}
