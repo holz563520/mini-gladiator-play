@@ -140,5 +140,9 @@ reihe([H+'kern.js',H+'orte.js',H+'boden.js',H+'markt.js',H+'grund.js',H+'gesprae
  return reihe([H+'nacht.js',H+'barde.js',H+'barde-trio.js',H+'barde-haende.js','dichter.js','repertoire.js'])}).then(function(){return Promise.all([L4BARDE.bereit,L4BARDETRIO.bereit,AT3REPERTOIRE.lade('../'),AT3DICHTER.lade('../'),fetch('melodien.json'+Q).then(function(r){return r.json()}).then(function(j){MEL=j.melodien}),
   fetch('../daten/beruechtigte.json'+Q).then(function(r){return r.json()}).then(function(j){j.liste.forEach(function(b){$('gast').add(new Option(b.name,b.id))})}).catch(function(e){console.warn('Bosse',e)})])}).then(function(a){
  if(!a[0]||!a[1])throw new Error('Die Figuren fehlen.');L4BARDE._nacht(false);L4BARDETRIO._nacht(false);L4BARDE.fuellung(80);return skript('auftritt.js')}).then(function(){AT3AUFTRITT.schweig();bauen();CREW=L;document.querySelectorAll('#bands button').forEach(function(b){b.disabled=false});kamera();sag('');waehle(0);anzeige();
- self.AT3LIEDEREDITOR={band:band,liste:function(){return L},waehle:waehle,lied:function(){return LIED},start:start,still:still,zustand:function(){return{band:BAND,lauft:LAUFT,nr:AKT,fehler:FEHLER}}}}).catch(function(e){console.error(e);sag('Der Editor konnte nicht laden: '+(e&&e.message||e))});
+ self.AT3LIEDEREDITOR={band:band,liste:function(){return L},waehle:waehle,lied:function(){return LIED},start:start,still:still,zustand:function(){return{band:BAND,lauft:LAUFT,nr:AKT,fehler:FEHLER}}};
+ // Direktlink zur Kellerprobe. Der Ton startet erst beim Antippen.
+ var ziel=new URLSearchParams(location.search).get('keller');
+ if(ziel)band('keller').then(function(){if(BAND!=='keller'||LAEDT)return;var i=L.findIndex(function(e){return e.id===ziel});if(i>=0)waehle(i)})
+ }).catch(function(e){console.error(e);sag('Der Editor konnte nicht laden: '+(e&&e.message||e))});
 })();
