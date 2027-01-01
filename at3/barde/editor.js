@@ -4,7 +4,7 @@
 // Gerechnet wird vor dem Auftritt (AT3GESANG.bereite), solange warten die drei. Kein Spielstand, kein Weltkern.
 (function(){
 'use strict';
-var V='ffe7a587',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius',M:'Medicus',P:'Passant'};
+var V='884ca2d1',Q='?v='+V,$=function(i){return document.getElementById(i)},SEED=7,W={T:'Tullius',G:'Gluttonius',D:'Dormius',M:'Medicus',P:'Passant'};
 var THEMA={lanista:'Über den Lanista',freiheit:'Freiheit',hunger:'Hunger',schlaf:'Schlaf',pfahl:'Der Pfahl',geist:'Geisterballaden',arena:'Arena'};
 var KLANG={spott:'Spottlied',trauer:'Trauerlied',marsch:'Siegesmarsch',klage:'Klage',freiheit:'Freiheitslied',wiege:'Schlaflied',seemann:'Shanty, flott','seemann-blau':'Shanty, betrunken','see-helm':'Shanty, Pfütze','see-wal':'Shanty, Waljagd','see-nixe':'Shanty, verliebt und betrunken','see-muschel':'Shanty, ruhig und ernst','see-tau':'Shanty, schwerer Zug',vogel:'Heldenlied mit Vogel',bowlblues:'Blues mit Mastino und Rabe',poleswing:'Swing mit Husky und Specht',sausagetango:'Tango mit Barsoi und Pfau','ballade-cold':'Rockballade mit Windspiel und Eule',western:'Western, langsam',westerngalopp:'Western, Galopp',choral:'Mönchsgesang mit Beat','choral-still':'Mönchsgesang ohne Beat','choral-loeffel':'Mönchslied, Klage','choral-gebote':'Mönchslied, prächtig','choral-fasten':'Mönchslied, düster','choral-wunder':'Mönchslied, ganz leise','choral-beichte':'Mönchslied, Prozession',
  'wild-techno':'Techno, hart','wild-techno-albern':'Techno, albern','wild-rock':'Rock','wild-metal':'Heavy Metal, hymnisch','wild-metal-hound':'Heavy Metal mit sehr dicker Bulldogge','wild-death':'Death Metal, gegrollt','wild-punk':'Punk','rap-battle':'Rap-Battle, lässig','rap-battle-albern':'Rap-Battle, albern','rap-star':'Hip-Hop, tiefer Bass','rap-tully':'Skandal-Rap, kaputte Spieluhr','rap-freestyle':'Freestyle des Medicus mit Breakdance','rap-gasse':'Rap-Battle auf dem Marktplatz, mit Beatbox','rap-prophet':'Der Rübenprophet, harter Rap mit Megabass','rap-crew':'Rauer Crew-Rap, dreckig und schwer','rap-sieg':'Hip-Hop, Sieg','rap-niederlage':'Hip-Hop, Niederlage','rap-alltag':'Hip-Hop, Alltag',blase:'Dudelsack aus einer Schweineblase',maul:'Maultrommel',fidel:'Klage mit einer Saite',wunsch:'Wunschlied, alle drei neuen Instrumente',tausch:'Tauschtanz',vinum:'Tavernenlied, lateinisch',quid:'Pompöser Marsch, lateinisch',via:'Ballade, lateinisch','satz-nord-wolves':'Nordisch, düster, dreistimmig','satz-nord-brother':'Nordisch, mit heulendem Wolf','satz-geist-lantern':'Geisterballade, dreistimmig','satz-luna':'Nachtlied, voller Klang','satz-luna-still':'Nachtlied, schlicht','satz-vox':'Chor, nur Stimmen','satz-vox-bordun':'Chor mit Bordun','satz-cras':'Tanzlied, sanfter Beginn','satz-cras-tanz':'Tanzlied, gleich voller Tanz','satz-synth-torchlight':'Synthesizer, träumerische Nachtfahrt','satz-reggae-nohurry':'Reggae, dreistimmig, mit Löwe'};
@@ -79,7 +79,40 @@ function lied(e){var l,m,s;if(e.band)return e.lied;if(e.kampf!=null){m=MELDUNG[e
 function name(k){return k==='P'&&LIED&&LIED.passantName||(k==='T'&&LIED&&LIED.gast?$('gast').selectedOptions[0].text:W[k])}
 // Kampflieder haben schon Sänger: Zeilen eines Fehlenden übernimmt der Erste
 function besetze(l,w){l=kopie(l);l.zeilen=l.zeilen.map(function(z){z=kopie(z);z.wer=z.wer.filter(function(k){return w.indexOf(k)>=0});if(!z.wer.length)z.wer=[w[0]];if(z.wer.length<2&&z.art==='zusammen')z.art='solo';return z});return l}
-function waehle(i){var dok=!!(LIED&&LIED.medicus),vor=LIED&&LIED.id;AKT=i;LIED=lied(L[i]);if(dok!==!!(LIED&&LIED.medicus)){document.querySelector('[data-nah=M]').hidden=dok;kamera(KAM==='M'?'alle':KAM)}else if(KAM==='alle'&&vor!==(LIED&&LIED.id)&&(SZENE[vor]||LIED&&SZENE[LIED.id]))kamera();ZEILE=-9;$('titel').textContent=LIED?LIED.titel+' · '+L[i].unter:'Dieses Lied gibt es gerade nicht.';$('jetzt').textContent='';$('lauf').firstChild.style.width=0;var T=$('text');T.textContent='';
+// Vorschaumix lebt nur im Editor. Erst beim Start geht ein Schnappschuss an den Worker.
+var mischung={},bank=null;
+var spuren={O:'Gravius · Schmiedeorgel',R:'Ruptura · Klinge',T:'Thud · Trommeln',F:'Gerald · Dudelsack',H:'Cordula · Harfe',B:'Tintina · Glocken',K:'Ossian · Rippen',Q:'Quietus · Krüge',M:'Summen & Vokale',V:'Wortgesang'};
+function zeigeSpur(){
+ var w=$('spur').value,p=mischung[w]||{},farben=bank[w],f=$('farbe');
+ $('register').hidden=!farben;f.replaceChildren(new Option('Wie komponiert',''));
+ Object.keys(farben||{}).forEach(function(n){f.add(new Option(n,n))});
+ f.value=p.farbe||'';$('pegel').value=p.laut==null?100:Math.round(p.laut*100);
+ $('prozent').textContent=$('pegel').value+' %';$('solo').checked=!!p.solo;$('stumm').checked=!!p.stumm;
+ zeigeMix()
+}
+function zeigeMix(){
+ $('auswahl').textContent=Object.keys(mischung).map(function(w){
+  var p=mischung[w];return spuren[w].split(' · ')[0]+' '+(p.stumm?'stumm':(p.solo?'solo ':'')+(p.farbe||'')+' '+Math.round(p.laut*100)+' %')
+ }).join(' / ')||'Originalkomposition'
+}
+function original(){mischung={};zeigeSpur()}
+function mischer(e){
+ $('mischer').hidden=!e.register;
+ if(bank===e.register&&LIED&&e.id===LIED.id)return;
+ bank=e.register;mischung={};if(!bank)return;
+ $('spur').replaceChildren();Object.keys(spuren).forEach(function(w){if(bank[w]||w==='M'||w==='V')$('spur').add(new Option(spuren[w],w))});zeigeSpur()
+}
+$('spur').onchange=zeigeSpur;
+['stumm','solo','pegel','farbe'].forEach(function(id){$(id).oninput=function(){
+ if(this.checked&&id==='solo')$('stumm').checked=false;
+ if(this.checked&&id==='stumm')$('solo').checked=false;
+ var w=$('spur').value;
+ mischung[w]={farbe:$('farbe').value,laut:+$('pegel').value/100,stumm:$('stumm').checked,solo:$('solo').checked};
+ $('prozent').textContent=$('pegel').value+' %';zeigeMix()
+}});
+$('original').onclick=function(){var war=LAUFT;original();if(war)start()};
+$('probeKlang').onclick=function(){start()};
+function waehle(i){mischer(L[i]);var dok=!!(LIED&&LIED.medicus),vor=LIED&&LIED.id;AKT=i;LIED=lied(L[i]);if(dok!==!!(LIED&&LIED.medicus)){document.querySelector('[data-nah=M]').hidden=dok;kamera(KAM==='M'?'alle':KAM)}else if(KAM==='alle'&&vor!==(LIED&&LIED.id)&&(SZENE[vor]||LIED&&SZENE[LIED.id]))kamera();ZEILE=-9;$('titel').textContent=LIED?LIED.titel+' · '+L[i].unter:'Dieses Lied gibt es gerade nicht.';$('jetzt').textContent='';$('lauf').firstChild.style.width=0;var T=$('text');T.textContent='';
  if(LIED)LIED.zeilen.forEach(function(z,n){var b=document.createElement('button'),k=document.createElement('b');k.textContent=BAND==='crew'?z.wer.join('+'):AT3EDITORBANDS.namen(BAND,z.wer).join(', ');b.append(k,z.text);if(z.sinn){var s=document.createElement('i');s.textContent=z.sinn;b.append(s)}b.onclick=function(){start(n)};T.append(b)});
  document.querySelectorAll('.lied').forEach(function(b){b.classList.toggle('an',+b.dataset.nr===i)});knopf()}
 function knopf(){var b=$('spielen');b.disabled=!self.AT3AUFTRITT||!LIED;b.textContent=LAUFT?'■ Aufhören':'▶ Abspielen'}
@@ -99,7 +132,7 @@ function start(ab){if(!LIED||!self.AT3AUFTRITT)return;ctx=ctx||new (window.Audio
 // Die beiden anderen Bands: nur der Ton, das Bild folgt ihm in editor-bands.js. Vor einem anderen Lied wird der Gesangskern geleert, zwei ihrer langen Lieder passen nicht zugleich in seinen Speicher
 function startBand(ab){var nr=++NR,l=LIED,t0=performance.now(),G=self.AT3GESANG,u=setInterval(function(){if(nr!==NR||LAUFT!==1){clearInterval(u);return}sag('Das Lied wird gerechnet … '+Math.round((performance.now()-t0)/1000)+' s (kann eine Minute dauern)')},250);LAUFT=1;knopf();
  (G?Promise.resolve():skript('gesang.js')).then(function(){if(nr!==NR)return;G=self.AT3GESANG;G.stopp(true);if(GERECHNET!==l.melodie)G.aus();GERECHNET=l.melodie;G.ein(ctx);G.laut(1);
-  return G.bereite(l,SEED).then(function(){return(function los(){if(nr!==NR)return;if(!G.spiele(ab?l.zeilen[ab].stueck:0))return warte(200).then(los);LAUFT=2;sag('');knopf()})()})
+  return G.bereite(l,SEED,bank?{klang:JSON.parse(JSON.stringify(mischung))}:{}).then(function(){return(function los(){if(nr!==NR)return;if(!G.spiele(ab?l.zeilen[ab].stueck:0))return warte(200).then(los);LAUFT=2;sag('');knopf()})()})
  }).catch(function(e){if(nr!==NR)return;LAUFT=0;GERECHNET='';sag('Kein Ton: '+({langsam:'Dieses Gerät rechnet zu langsam.',aus:'Der Gesang ist ausgeschaltet.'}[e&&e.grund]||e&&e.message||e));knopf()})}
 document.addEventListener('visibilitychange',function(){if(document.hidden&&BAND!=='crew'&&LAUFT)still()});
 function anzeigeBand(){var l=LAUFT===2?AT3GESANG.lage():null,s=l&&AT3GESANG._stuecke(),z=-1;

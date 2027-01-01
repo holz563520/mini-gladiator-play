@@ -5,7 +5,7 @@
 // lade(k) → Versprechen · lieder(k) → Einträge für die Liste · info(k) · namen(k, [Kürzel]) · oeffne(k), nah(Bogen | 'alle') · bild(Zeit in s, lage, kopf)
 (function(){
 'use strict';
-var Q='?v=ffe7a587',U='../ludus/unten/';
+var Q='?v=884ca2d1',U='../ludus/unten/';
 var BAND={
  keller:{json:'kellerband.json',praefix:'keller-',maler:'keller-band-figuren.js',global:'L4KELLERBANDFIG',hinten:'keller-band-probe.webp',fackel:[241,104],
   wer:{G:'Gravius',R:'Ruptura',T:'Thud',H:'Cordula',B:'Tintina',K:'Ossian',Q:'Quietus',C:'Chor'},spieler:'GRTHBKQ',
@@ -37,7 +37,7 @@ function lieder(k){var B=BAND[k],L=B.j.lieder,E=Object.keys(L).sort(function(a,b
    Z.push({text:z.text.replace(/\{name(\d)\}/,function(_,j){return(S.namen||[])[j-1]+'!'}),sinn:z.sinn,wer:w,stueck:i})});
   if(!quelle.length)(S.teile||[]).forEach(function(t,i){Z.push({text:(B.teile[n]||{})[t[0]]||(S.ablauf||{})[t[0]]||t[0],wer:[],stueck:i})});
   var titel=(B.titel||{})[n]||S.titel||n;
-  return{band:k,id:n,titel:titel,unter:B.unter[n]||(quelle.length?'Gesungen':'Nur Instrumente'),gruppe:B.gruppe(n),genre:'',wer:Object.keys(B.wer).filter(function(x){return alle[x]}),lied:{id:n,titel:titel,melodie:B.praefix+n,zeilen:Z}}});
+  return{register:S.farben?B.j.register:null,band:k,id:n,titel:titel,unter:B.unter[n]||(quelle.length?'Gesungen':'Nur Instrumente'),gruppe:B.gruppe(n),genre:'',wer:Object.keys(B.wer).filter(function(x){return alle[x]}),lied:{id:n,titel:titel,melodie:B.praefix+n,zeilen:Z}}});
  return E.filter(function(e){return e.gruppe==='Lieder'}).concat(E.filter(function(e){return e.gruppe!=='Lieder'}))}
 function info(k){var B=BAND[k],da=B.figuren.map(function(f){return f[1]}),fehlt=B.spieler.split('').filter(function(x){return da.indexOf(x)<0});
  return fehlt.length?'Zu sehen: '+namen(k,da).join(', ')+'. Nur zu hören, weil die Figuren noch nicht gebaut sind: '+namen(k,fehlt).join(', ')+'.':''}

@@ -23,7 +23,7 @@
 // Zu langsam: rechnet das Gerät länger als es singt, lehnt bereite() ab und bleibt für diese Sitzung dabei. Notausschalter ?bd=0, ?bd4=0. Nur ohne Gäste: ?bg=0, ?bg4=0 (dann singt Tullius selbst).
 (function(){
 'use strict';
-var V='ffe7a587', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
+var V='884ca2d1', MAX_B=10*1048576, RUHE=90000, VORLAUF=1.5, SICHER=1.5, BLENDE=.01;
 var hier=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
 var AUS=/[?&]bd4?=0(&|$)/.test(location.search||'');
 var OHNE=/[?&]bg4?=0(&|$)/.test(location.search||'');
@@ -31,7 +31,7 @@ var worker=null, ctx=null, regler=null, pegel=1, seq=0, lieder=[], jetzt=null, n
 var Z={aus:AUS,langsam:false,nurTullius:false,ganzMs:0,fehler:null,lieder:0,aussetzer:0,zeilenMs:0,bandMs:0,startMs:0,verhaeltnis:0,speicher:0,kern:false};
 
 function fehler(grund,text){var e=new Error(text||grund);e.grund=grund;return e}
-function schluessel(l,seed,o){return JSON.stringify([l.titel,l.melodie,seed>>>0,o.stimme||'',o.melodie||'',o.G||'',o.D||'',gast(l,o),l.spielt||0,l.stueck||0,l.zeilen.map(function(z){return[z.text,z.teil,z.schlag,z.wer,z.art]})])}
+function schluessel(l,seed,o){return JSON.stringify([o.klang,l.titel,l.melodie,seed>>>0,o.stimme||'',o.melodie||'',o.G||'',o.D||'',gast(l,o),l.spielt||0,l.stueck||0,l.zeilen.map(function(z){return[z.text,z.teil,z.schlag,z.wer,z.art]})])}
 function gast(l,o){return OHNE?'':String(o.gast||l.gast||'')}
 function speicher(){var b=0,n;for(n in toene)if(toene[n].pcm)b+=toene[n].pcm.byteLength;lieder.forEach(function(L){L.stuecke.forEach(function(s){b+=s.pcm.byteLength})});return Z.speicher=b}
 
@@ -73,7 +73,7 @@ function pruefeMehr(L){var K=L.kopf,f=L.ms.length,i,z=0,m=0,rest=0,bis=performan
  Z.nurTullius=true;worker.postMessage({weg:L.id});L.id=++seq;L.kopf=null;L.stuecke=[];L.ms=[];L.fertig=false;schicke(L)}
 function schicke(L){var l=L.lied,o=L.o;
  starte().postMessage({id:L.id,lied:{melodie:l.melodie,spielt:l.spielt,stueck:l.stueck,zeilen:l.zeilen.map(function(z){return{text:z.text,teil:z.teil,schlag:z.schlag,teilung:z.teilung,wer:z.wer,art:z.art,laut:z.laut}})},
-  seed:L.seed,stimme:o.stimme,melodie:o.melodie,G:o.G,D:o.D,gast:gast(l,o)||undefined,nurT:Z.nurTullius})}
+  seed:L.seed,klang:o.klang,stimme:o.stimme,melodie:o.melodie,G:o.G,D:o.D,gast:gast(l,o)||undefined,nurT:Z.nurTullius})}
 function info(L){return{titel:L.lied.titel||'',dauer:L.kopf.dauer,melodie:L.kopf.melodie,stimme:L.kopf.stimme,zeilen:L.kopf.start.length,gast:gast(L.lied,L.o)||undefined}}
 
 // o: {gast}, dazu nur für Hörprobe und Tests {stimme, melodie, G, D}
