@@ -372,6 +372,23 @@ self.AstraKeller=(()=>{
   }
  }
 
+ // Frühe Reflexionen und zwei gedämpfte Rückwege, nur im Hintergrundkern.
+ function werkhalle(at,send){
+  const ring=new Float32Array(32768),mask=ring.length-1;
+  const {hoch,tief}=AstraWild.klang,hp=hoch(194),lp=tief(4840),nah=tief(2700),fern=tief(1530);
+  const a=at(.75)-at(0),b=at(1.25)-at(0);
+  let p=0;
+  return (mix,raum,von,bis)=>{
+   for(let j=von;j<bis;j++){
+    const x=lp(hp(raum[j]));
+    const A=nah(ring[(p-a)&mask]),B=fern(ring[(p-b)&mask]);
+    const e=.49*ring[(p-1193)&mask]-.35*ring[(p-1969)&mask]+.28*ring[(p-3167)&mask]-.2*ring[(p-5221)&mask];
+    ring[p]=x+.39*A-.23*B;p=(p+1)&mask;
+    const y=send*(e+.47*A+.33*B);
+    mix[j]+=y;raum[j]+=.28*y;
+   }
+  };
+ }
  // ---------- Lied ----------
  async function singe(d,M,t0){
   const {id}=d,seed=d.seed>>>0,name=String(d.melodie||d.lied.melodie).replace(/^keller-/,''),A=await hole();let S=Object.hasOwn(A.lieder,name)&&A.lieder[name];if(S?.wie)S={...A.lieder[S.wie],...S};if(S?.satz)S={...S,zeilen:S.satz.map(z=>z.teile?{...z,wer:Object.keys(z.teile).join(''),noten:Object.values(z.teile)[0][0]}:z)};if(S&&d.leise&&S.lautLeise)S={...S,laut:S.lautLeise};if(!S||!S.zeilen)throw Error('Unknown cellar song: '+name);
@@ -391,7 +408,7 @@ self.AstraKeller=(()=>{
   const ordne=a=>a.sort((x,y)=>x[0]-y[0]).filter((h,i,b)=>!i||h[0]-b[i-1][0]>.04);for(const w in spiel)spiel[w]=ordne(spiel[w]);
   const grenze=[0,...Z.slice(1).map(z=>at(z.ab-(z.atem||0))-VOR-BLENDE),n];
   self.postMessage({id,kopf:{sr:SR,dauer:n/SR,bpm:S.tempo[1][1],tempo:TE.map(t=>[t.s,t.bpm]),melodie:'keller-'+name,titel:S.titel,stimme:'keller',vor:VOR/SR,taktS:240/S.tempo[1][1],schlag:spiel.T.map(([a,v])=>[a,v,0]),start:grenze.slice(0,-1).map(x=>x/SR),zeile0:Z.map(z=>at(z.ab)/SR),bandMs:performance.now()-t0,keller:spiel,teile:S.teile.map(([t,k])=>[t,at(k*4)/SR]),wer:Z.map(z=>[...z.wer]),zeilen:Z.filter(z=>!z.stumm&&!z.mit).map(z=>({wer:z.wer,text:z.text,sinn:z.sinn||'',von:at(z.ab)/SR,bis:at(z.ab+z.dauer)/SR}))}});
-  const pause=S.stille?.map(at);
+  const pause=S.stille?.map(at),werk=S.hall.werk&&werkhalle(at,S.hall.werk);
   const halle=holeStil('choral').gewoelbe(SR,S.hall.sek,S.hall.dunkel,S.hall.vorlauf),mundN=Math.ceil(n/SR/.02)+2,mund={};let fertig=0;const vorrat=new Map();
   for(let k=0;k<Z.length;k++){
    const t1=performance.now(),z=Z[k],letzte=k===Z.length-1,bis=letzte?n:grenze[k+1]+BLENDE,von=grenze[k],bpm=bei(z.ab).bpm,ab=at(z.ab-(z.atem||0))-VOR;let silben=null;
@@ -420,6 +437,7 @@ self.AstraKeller=(()=>{
     const w=art==='X'?'G':art;if(art!=='X'||z.art==='growl'){const X=mund[w]=mund[w]||new Uint8Array(mundN);for(const x of a.mouth){const j=Math.round((x.t+ab/SR)/.02);if(j>=0&&j<mundN)X[j]=Math.max(X[j],Math.round(255*Math.max(0,Math.min(1,x.o))));}}
     if(!silben)silben=a.rows.filter(r=>r.kind==='note').map(r=>[r.t0+ab/SR,r.t1+ab/SR,r.txt,r.note]);
    }
+   if(werk)werk(mix,raum,fertig,bis);
    const w=halle(raum.slice(fertig,bis)),pcm=new Int16Array(bis-von);
    for(let i=fertig;i<bis;i++)mix[i]=deckel(S.laut*(mix[i]+S.hall.nass*w[i-fertig])*weich((n-1-i)/(SR*Math.min(1.2,S.ausklang*.7))));if(pause){
     const [a,b,c,d]=pause;
