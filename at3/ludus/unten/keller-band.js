@@ -16,7 +16,7 @@
 var KE=root.L4KELLER,U=root.L4U,L4=root.L4,D=root.document;if(!KE||!U||!KE.malen||!D)return;
 if(/[?&](ug|ug1|km|km4)=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',WEG=null,WTX=null,OHNEWEG=/[?&]km5=0(?![0-9])/.test(root.location&&root.location.search||''),BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'',VQ=V?'?v='+V:'';
-var Z=KE.malen,R=Z.R,hs=Z.hs,O='#191512',GEBAUT=['iterum','three','ashiron','ninthbell','shakestone','undersand','beneath','norest','vigil','ironbell','current'];      // „onemore“ kommt dazu, sobald Thomas KM13 dafür freigibt
+var Z=KE.malen,R=Z.R,hs=Z.hs,O='#191512',GEBAUT=['iterum','three','ashiron','ninthbell','shakestone','undersand','beneath','norest','vigil','ironbell','current','fjord','deep'];      // „onemore“ kommt dazu, sobald Thomas KM13 dafür freigibt
 var PLATZ=[{id:'hinten',x:186,y:214,wer:['gravius','quietus']},{id:'rechts',x:232,y:250,wer:['ruptura','cordula']},{id:'vorn',x:178,y:251,wer:['ossian']},{id:'links',x:78,y:255,wer:['thud','tintina']}];
 var FERTIG={gravius:1,ruptura:1,thud:1};
 // stimme und spiel = Kürzel im Lied (Thud bewegt sich zu Trommel, Stiefel und Gerald, dem Dudelsack F), kopf = Scheitel für Sprechblasen, tw/th = Antippfläche, marotten = was ohne Mitspieler und ohne Möbel geht
