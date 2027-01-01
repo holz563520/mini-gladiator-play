@@ -129,6 +129,7 @@ self.AstraKeller=(()=>{
   return{text:t+'!',noten};
  }
 
+ // satz: summen=true hält den Mund geschlossen. Eine Mmm-Silbe je Ton, auch bei mehrstimmigen Phrasen.
  // ---------- Klarer Gesang (KM12) ----------
  // Frei erfundene Rollen aus Astra, geglättet: kein Knurren, kein Knarren, kein Übersteuern. halb = Vibrato in Cent
  const SAENGER={G:['schmied',{pitch:94,size:1.15,oq:.5,tilt:.56,breath:.05,presence:.85}],K:['spaeher',{size:1.05,oq:.5,tilt:.62,breath:.05,presence:.8}],T:['wirt',{size:1.12,oq:.5,breath:.05,presence:.75}],C:['krassus',{pitch:80,size:1.19,oq:.49,tilt:.55,breath:.05,presence:.75}],
@@ -139,6 +140,13 @@ self.AstraKeller=(()=>{
   E.PRESETS.keller={...E.PRESETS[rolle],...GLATT,...werte,role:rolle};E.ORDER.push('keller');E.setAccent('uk');let a;
   X.shape=(T,rows,segs,f,voice)=>{
    form(T,rows,segs,{...f,vibrato:false},voice);
+   // Resonanzen und nasale Kopplung des /m/ aus StimmeEN, mit ruhigem An- und Abschwellen.
+   if(z.summen)for(let i=0;i<T.n;i++){
+    const scale=1/(werte.size||1),u=i/T.n;
+    T.F1[i]=260*scale;T.F2[i]=1050*scale;T.F3[i]=2100*scale;T.F4[i]=3300*scale;
+    T.NZ[i]=430;T.MO[i]=0;if(T.jaw)T.jaw[i]=0;
+    T.AV[i]*=(.78+.22*Math.sin(Math.PI*u))*weich(i/125)*weich((T.n-i)/180);
+   }
    for(const [j,q] of rows.entries())if(q.hz){
     const d=q.v1-q.v0,erst=!rows[j-1]?.hz,letzt=!rows[j+1]?.hz,a=Math.max(0,Math.floor(q.t0*1000)),e=Math.min(T.n,Math.ceil(q.t1*1000)),ein=q.v0+Math.max(.3,d*.46),takt=5.2+.1*(seed%4);
     for(let i=a;i<e;i++){const t=i/1000,u=(t-q.v0)/d;
@@ -148,14 +156,18 @@ self.AstraKeller=(()=>{
      T.F1[i]=Math.max(T.F1[i],1.03*T.f0[i]);}                                                                                                              // hohe Töne: der Mund geht weiter auf
    }};
   try{
-   const p=AstraGesang.analyse({text:z.text,split:z.teilung||''},singer),t=b=>Math.round(b*480),N=lies(noten);
+   const text=z.summen?z.text.replace(/mmm/gi,"moo"):z.text,p=AstraGesang.analyse({text,split:z.teilung||''},singer),t=b=>Math.round(b*480),N=lies(noten);
    if(p.groups.length!==N.filter(q=>q.kind==='note').length)throw Error('Notes do not fit: '+z.text+' ('+p.split+')');
    const ev=N.map(q=>({kind:q.kind,midi:q.midi,ticks:t(q.b)}));if(z.atem)ev.unshift({kind:'breath',midi:45,ticks:t(z.atem)});
-   a=AstraGesang.phrase({bpm,transpose:0,singer},{text:z.text,split:p.split,chords:'',events:ev},p,0,{...X.defaults,person:{seed,i:vorn?1:nr,first:ev[0].kind==='note'?0:1,rand:E.core.rng(seed)}},false);
+   a=AstraGesang.phrase({bpm,transpose:0,singer},{text,split:p.split,chords:'',events:ev},p,0,{...X.defaults,person:{seed,i:vorn?1:nr,first:ev[0].kind==='note'?0:1,rand:E.core.rng(seed)}},false);
   }finally{X.shape=form;delete E.PRESETS.keller;E.ORDER.splice(E.ORDER.indexOf('keller'),1);}
   // Nur Klangfarbe und Ausgleich, keine Verzerrung
   const x=a.data,{hoch,tief}=AstraWild.klang,mann='GKTC'.includes(wer),h=hoch(mann?70:140),mi=hoch(1900),ob=tief(9500),hu=tief(12);let e=0,c=0;
   for(let i=0;i<x.length;i++){let y=h(x[i]);y=ob(y+(mann?2.3:.9)*mi(y));const n=hu(Math.abs(y));x[i]=y/(.04+n)**.4;}
+  if(z.summen){
+   const f=tief(640),g=tief(1050);a.mouth=[];
+   for(let i=0;i<x.length;i++)x[i]=g(f(x[i]));
+  }
   for(const y of x)if(Math.abs(y)>.02){e+=y*y;c++;}a.g=c?.125/Math.sqrt(e/c):1;return a;
  }
 
@@ -265,7 +277,7 @@ self.AstraKeller=(()=>{
    // Klarer Gesang: je Kürzel ein bis drei Sänger, die weiteren etwas später und leiser
    if(z.teile&&d.spur!=='band')for(const [w,[noten,v=1,wieviele=1]] of Object.entries(z.teile))for(let q=0;q<wieviele;q++){
     if(d.nur&&!d.nur.includes(w))continue;await luft();if(weg.delete(id))return;
-    const key=[z.text,noten,z.kraft,z.atem,w,q,bpm].join('|');let a=vorrat.get(key);if(!a)vorrat.set(key,a=klar(z,bpm,w,noten,q));
+    const key=[z.text,!!z.summen,noten,z.kraft,z.atem,w,q,bpm].join('|');let a=vorrat.get(key);if(!a)vorrat.set(key,a=klar(z,bpm,w,noten,q));
     const start=ab+q*430,g=(S.gesang??1)*1.3*a.g*v*(z.v??1)*(q?.62:1),m=Math.min(a.data.length,n-start),nass=z.teile&&(q||v<.7)?.6:.34;
     for(let i=Math.max(0,-start);i<m;i++){const x=g*a.data[i];mix[start+i]+=x;raum[start+i]+=x*nass;}
     if(!q){const X=mund[w]=mund[w]||new Uint8Array(mundN);for(const x of a.mouth){const j=Math.round((x.t+ab/SR)/.02);if(j>=0&&j<mundN)X[j]=Math.max(X[j],Math.round(255*Math.max(0,Math.min(1,x.o))));}}
