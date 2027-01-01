@@ -293,7 +293,7 @@ self.AstraKeller=(()=>{
    spektren[art].forEach((g,j)=>{for(let i=0;i<N;i++)a[i]+=g*sin(TAU*i*(j+1)/N)});
    tab.set(art,a);return a;
   }
-  let nr=0;
+  let satzklang,nr=0;
   for(const [w,name,b,noten,v,option] of S.farben){
    const rnd=zufall(seed+7919*++nr),reg=bank[w],neu=wahl[w]?.farbe;
    const p={...(Object.hasOwn(reg,neu)?reg[neu]:reg[name]),...option},gain=pegel(wahl,w)*v;
@@ -303,6 +303,12 @@ self.AstraKeller=(()=>{
     const a=max(0,at(ab)+round((rnd()-.5)*SR*(dr?.008:.017))),f=hz(m+(p.versatz||0)+12*(p.oktave||0)+((p.cent||0)+rnd()*6-3)/100);
     const halt=dr?0:min(at(ab+len)-at(ab),SR*(p.kurz||20)),ende=round(SR*p.aus/1000),l=min(n-a,halt+ende);
     const attack=1/max(1,p.an*SR/1000),lp=tief(p.filter),delay=round(.28125*SR),g=gain*st*(.94+.08*rnd());
+    if(p.satzklang){
+     if(!self.AstraSatzklang)importScripts('orchester.js?v='+V);
+     satzklang??=self.AstraSatzklang(SR);
+     spiel[w].push([a/SR,min(1,st*v*3)]);
+     return satzklang({p,f,l,halt,ende,attack,g,a,rnd,mix,raum,platz,refl:p.reflex&&reflexion(at,ab,p.reflex,mix,raum)});
+    }
     const wave=welle(art),sinus=welle('sub'),satt=p.satt||0,schweb=art==='pad'||art==='bow';
     const ratio=({metal:4.71,bone:2.73,bell:1.192,drum:1.51,jar:2.02})[art]||(schweb?1.004:0);
     const noise=({kick:.4,drum:.66,skin:1.2,metal:.38,bone:.44,pluck:.18,bow:.046,jar:.072})[art]||0;
