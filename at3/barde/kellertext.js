@@ -18,7 +18,9 @@ var TX=null,ARTEN=['mut','mann','spiel'],ANTEIL=[3,3,4],KRAFT=['stein','stange',
 // nur: Strophen, die in dieses Lied passen; ruhig: auch abends; verlierer: tagsüber nur, wenn jemand da ist, der gerade verloren hat
 var LIEDER={onemore:{art:'mut'},tomorrow:{art:'mut'},slowly:{art:'mut',ruhig:1,verlierer:1},
  middle:{art:'mann'},six:{art:'mann',bereich:'wall',nur:['wand']},pride:{art:'mann',bereich:'strength',nur:KRAFT},
- iterum:{art:'spiel'},three:{art:'spiel'},lament:{art:'spiel',ruhig:1},goodbye:{art:'spiel',ruhig:1},requies:{art:'mut',anlass:'gefallen'}};
+ iterum:{art:'spiel'},three:{art:'spiel'},
+ ashiron:{art:'spiel'},ninthbell:{art:'spiel'},shakestone:{art:'mut'},undersand:{art:'spiel'},
+ lament:{art:'spiel',ruhig:1},goodbye:{art:'spiel',ruhig:1},requies:{art:'mut',anlass:'gefallen'}};
 function in_(b,von,bis){return function(p){return p.bereich===b&&!p.zuschauer&&(von==null||p.platz!=null&&p.platz>=von&&p.platz<=bis)}}
 function ab(f,n){return function(p){return typeof p[f]==='number'&&p[f]>=n}}
 function kampf(s){return function(p){return !!p.kampf&&p.kampf.sieg===s}}
