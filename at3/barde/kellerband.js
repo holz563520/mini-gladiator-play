@@ -277,6 +277,7 @@ self.AstraKeller=(()=>{
  function farbband(S,bank,B,seed,wahl){
   const {mix,raum,spiel,at,n,platz}=B,{zufall,tief}=AstraWild.klang;
   const spektren={
+   prisma:[1,.38,.28,.13,.18,.083,.061,.038],
    organ:[1,.62,.21,.33,0,.1,0,.09],pad:[1,.42,.3,.16,.12,.06],saw:[1,.55,.34,.25,.2,.17,.14,.12,.11,.1,.09,.08],
    sub:[1,.46,.16],bow:[1,.74,.48,.21,.28,.16,.12,.11,.05],reed:[.84,.22,.61,.09,.37,.1,.21,.05,.09],
    jar:[.63,.88,.12,.28,.05,.13],pluck:[1,.58,.33,.23,.12,.08],glass:[.36,1,.04,.48,.06,.12,.03,.19],
@@ -305,14 +306,20 @@ self.AstraKeller=(()=>{
     const noise=({kick:.4,drum:.66,skin:1.2,metal:.38,bone:.44,pluck:.18,bow:.046,jar:.072})[art]||0;
     const fall=exp(-1/(SR*(art==='skin'?.046:.014))),decay=exp(-(dr?5:3.2)/max(1,l));
     const refl=p.reflex&&reflexion(at,ab,p.reflex,mix,raum);
-    let farbe=0;
+    // Prisma: zwei leicht verstimmte Seitenstimmen, kurzer gläserner Anschlag.
+    const prism=art==='prisma',glanz=prism?exp(-1/(SR*.096)):0;
+    let farbe=0,licht=1;
     let ph=0,mod=0,sweep=art==='kick'?3.2:art==='drum'?.88:0,h=1,e=1;
     spiel[w].push([a/SR,min(1,st*v*3)]);
     for(let i=0;i<l;i++){
      const dt=f*N/SR*(1+sweep+(p.vib?.000578*p.vib*sin(i*TAU*5.13/SR)*min(1,i/9000):0));
      ph+=dt;mod+=dt*ratio;sweep*=fall;
      let y=wave[ph&4095]+(ratio?.43*sinus[mod&4095]:0);
-     if(p.flug){
+     if(prism){
+      const funke=sinus[(ph*2.013)&4095]*licht;
+      y=.61*wave[(ph+funke*168)&4095]+.23*wave[(ph*1.0036+255)&4095]+.23*wave[(ph*.9961-223)&4095]+.13*funke;
+      licht*=glanz;
+     }else if(p.flug){
       const u=weich(i/(SR*.26)),a=.063+p.flug*(.13+.47*u)*(.48+.52*e);
       y=(y+.32*wave[(ph*1.005)&4095]+.28*wave[(ph*.996)&4095])*.73;
       farbe+=a*(y-farbe);y=farbe;e*=decay;
@@ -348,13 +355,30 @@ self.AstraKeller=(()=>{
   return p?.stumm||Object.values(wahl).some(x=>x.solo)&&!p?.solo?0:Math.min(1.5,Math.max(0,p?.laut??1));
  }
 
+ // Schnitte aus der einmal erzeugten Vokalphrase. Pro Schnitt: Schlag, Länge,
+ // Halbtonversatz, Pegel, Quellposition in Sekunden und optional rückwärts.
+ function schnitte(z,a,start,g,at,mix,raum,nass,mund){
+  const echo=z.reflex&&reflexion(at,z.ab,z.reflex,mix,raum);
+  for(const [b,d,h,v,quelle,rueck] of z.chops){
+   const j=start+VOR+at(z.ab+b)-at(z.ab),rate=2**(h/12),q=Math.round(quelle*SR);
+   const l=Math.min(at(z.ab+b+d)-at(z.ab+b),mix.length-j,Math.floor((a.data.length-1-q)/rate));
+   for(let i=0;i<l;i++){
+    const u=q+(rueck?l-1-i:i)*rate,k=Math.floor(u);
+    const env=weich(i/192)*weich((l-i)/508);
+    const x=(a.data[k]+(a.data[k+1]-a.data[k])*(u-k))*g*v*env;
+    mix[j+i]+=x;raum[j+i]+=nass*x;if(echo)echo(j+i,x);
+   }
+   if(mund)for(let k=Math.ceil(j/(.02*SR));k<(j+l)/(.02*SR)&&k<mund.length;k++)mund[k]=Math.max(mund[k],Math.min(240,Math.round(v*215)));
+  }
+ }
+
  // ---------- Lied ----------
  async function singe(d,M,t0){
   const {id}=d,seed=d.seed>>>0,name=String(d.melodie||d.lied.melodie).replace(/^keller-/,''),A=await hole();let S=Object.hasOwn(A.lieder,name)&&A.lieder[name];if(S?.wie)S={...A.lieder[S.wie],...S};if(S?.satz)S={...S,zeilen:S.satz.map(z=>z.teile?{...z,wer:Object.keys(z.teile).join(''),noten:Object.values(z.teile)[0][0]}:z)};if(S&&d.leise&&S.lautLeise)S={...S,laut:S.lautLeise};if(!S||!S.zeilen)throw Error('Unknown cellar song: '+name);
   // Tempo: Stücke mit eigenem Schlag; at() rechnet Schläge in Abtastwerte um
   const TE=S.tempo.map(([k,bpm])=>({b:k*4,bpm,s:0}));for(let i=1;i<TE.length;i++)TE[i].s=TE[i-1].s+(TE[i].b-TE[i-1].b)*60/TE[i-1].bpm;
   const bei=b=>{let t=TE[0];for(const x of TE)if(x.b<=b+1e-6)t=x;return t;},at=b=>{const t=bei(b);return VOR+Math.round((t.s+(b-t.b)*60/t.bpm)*SR);},n=at(S.takte*4)+Math.round(SR*S.ausklang);if(n>SR*SEK)throw Error('Song longer than '+SEK+' s');
-  const wer6=(d.lied?.namen||S.namen).filter(Boolean).slice(0,6),Z=S.zeilen.map(q=>{const y={...q},m=/^\{name(\d)\}$/.exec(q.text);if(m){const e=namen(wer6.length?wer6[(m[1]-1)%wer6.length]:'',q.platz);y.text=e.text;y.N=e.noten;}else y.N=q.noten&&lies(q.noten);y.dauer=y.N?y.N.reduce((a,x)=>a+x.b,0):q.dauer;return y;});
+  const wer6=(d.lied?.namen||S.namen).filter(Boolean).slice(0,6),Z=S.zeilen.map(q=>{const y={...q},m=/^\{name(\d)\}$/.exec(q.text);if(m){const e=namen(wer6.length?wer6[(m[1]-1)%wer6.length]:'',q.platz);y.text=e.text;y.N=e.noten;}else y.N=q.noten&&lies(q.noten);y.dauer=q.chops?q.dauer:y.N?y.N.reduce((a,x)=>a+x.b,0):q.dauer;return y;});
   if(!Z.length)for(const [,k] of S.teile)Z.push({ab:k*4,dauer:0,wer:'',text:'',stumm:1});   // Instrumentalstück: je Teil ein Stück ohne Stimme
   const mix=new Float32Array(n),raum=new Float32Array(n),spiel={O:[],R:[],F:[],T:[],S:[],H:[],B:[],K:[],Q:[]};
   // Platz für die Worte und für die Soli: solange jemand vorn steht, geht die Wand zurück
@@ -378,6 +402,11 @@ self.AstraKeller=(()=>{
     if(!vol||d.nur&&!d.nur.includes(w))continue;await luft();if(weg.delete(id))return;
     const key=[z.text,!!z.summen,z.offen,z.hauch,z.teilung,noten,z.kraft,z.atem,w,q,bpm].join('|');let a=vorrat.get(key);if(!a){a=klar(z,bpm,w,noten,q);if(S.farben&&vorrat.size>=4)vorrat.delete(vorrat.keys().next().value);vorrat.set(key,a);}
     const start=ab+q*430+(S.farben?Object.keys(z.teile).indexOf(w)*823:0),g=vol*(S.gesang??1)*1.3*a.g*v*(z.v??1)*(q?.62:1),m=Math.min(a.data.length,n-start),nass=z.raum??(z.teile&&(q||v<.7)?.6:.34);
+    if(z.chops){
+     schnitte(z,a,start,g,at,mix,raum,nass,q?null:(mund[w]??=new Uint8Array(mundN)));
+     if(!silben)silben=z.chops.map(([b,d])=>[at(z.ab+b)/SR,at(z.ab+b+d)/SR,z.text,'']);
+     continue;
+    }
     const refl=z.reflex&&reflexion(at,z.ab,z.reflex,mix,raum);
     for(let i=Math.max(0,-start);i<m;i++){const x=g*a.data[i];mix[start+i]+=x;raum[start+i]+=x*nass;if(refl)refl(start+i,x);}
     if(!q){const X=mund[w]=mund[w]||new Uint8Array(mundN);for(const x of a.mouth){const j=Math.round((x.t+start/SR)/.02);if(j>=0&&j<mundN)X[j]=Math.max(X[j],Math.round(255*Math.max(0,Math.min(1,x.o))));}}
