@@ -277,6 +277,8 @@ self.AstraKeller=(()=>{
  function farbband(S,bank,B,seed,wahl){
   const {mix,raum,spiel,at,n,platz}=B,{zufall,tief}=AstraWild.klang;
   const spektren={
+   arc:[1,.19,.1,.07,.03],piston:[1,.24,.13],turbine:[1,.28,.18,.065],foil:[1,.18,.51,.22,.11,.21,.07,.11],
+   reedpipe:[1,.12,.58,.046,.16,.03,.063],tine:[1,.49,.06,.12],rail:[.81,.16,.26,.05],vent:[.12],ratchet:[.44,.17,.13],tank:[1,.33,.13],
    prisma:[1,.38,.28,.13,.18,.083,.061,.038],
    organ:[1,.62,.21,.33,0,.1,0,.09],pad:[1,.42,.3,.16,.12,.06],saw:[1,.55,.34,.25,.2,.17,.14,.12,.11,.1,.09,.08],
    sub:[1,.46,.16],bow:[1,.74,.48,.21,.28,.16,.12,.11,.05],reed:[.84,.22,.61,.09,.37,.1,.21,.05,.09],
@@ -296,7 +298,7 @@ self.AstraKeller=(()=>{
    const rnd=zufall(seed+7919*++nr),reg=bank[w],neu=wahl[w]?.farbe;
    const p={...(Object.hasOwn(reg,neu)?reg[neu]:reg[name]),...option},gain=pegel(wahl,w)*v;
    if(!gain)continue;
-   const art=p.art,dr=w==='T',schlag=p.schlag,kurz=/^(pluck|bell|metal|bone|glass)$/.test(art);
+   const art=p.art,dr=w==='T',schlag=p.schlag,kurz=/^(pluck|bell|metal|bone|glass|rail|tine|ratchet|tank)$/.test(art);
    function ton(ab,len,m,st){
     const a=max(0,at(ab)+round((rnd()-.5)*SR*(dr?.008:.017))),f=hz(m+(p.versatz||0)+12*(p.oktave||0)+((p.cent||0)+rnd()*6-3)/100);
     const halt=dr?0:min(at(ab+len)-at(ab),SR*(p.kurz||20)),ende=round(SR*p.aus/1000),l=min(n-a,halt+ende);
@@ -308,14 +310,30 @@ self.AstraKeller=(()=>{
     const refl=p.reflex&&reflexion(at,ab,p.reflex,mix,raum);
     // Prisma: zwei leicht verstimmte Seitenstimmen, kurzer gläserner Anschlag.
     const prism=art==='prisma',glanz=prism?exp(-1/(SR*.096)):0;
-    let farbe=0,licht=1;
-    let ph=0,mod=0,sweep=art==='kick'?3.2:art==='drum'?.88:0,h=1,e=1;
+    // Nur bei gewähltem Register: FM mit abklingendem Modulator oder inharmonische Teiltöne.
+    const extra=p.neu,abfall=extra?exp(-1/(SR*p.tau)):0;
+    let farbe=0,licht=1,vor=0;
+    let ph=0,mod=0,sweep=art==='piston'?4.1:art==='kick'?3.2:art==='drum'?.88:0,h=1,e=1;
     spiel[w].push([a/SR,min(1,st*v*3)]);
     for(let i=0;i<l;i++){
      const dt=f*N/SR*(1+sweep+(p.vib?.000578*p.vib*sin(i*TAU*5.13/SR)*min(1,i/9000):0));
      ph+=dt;mod+=dt*ratio;sweep*=fall;
      let y=wave[ph&4095]+(ratio?.43*sinus[mod&4095]:0);
-     if(prism){
+     if(extra){
+      const z=wave[(ph*p.ratio)&4095];
+      if(art==='arc')y=.73*wave[(ph+(85+licht*573)*z)&4095]+.28*wave[(ph*1.003+214)&4095]+.18*wave[(ph*.996-83)&4095];
+      if(art==='piston')y+=licht*(.45*z+.29*(rnd()*2-1));
+      if(art==='turbine')y=wave[(ph+z*(70+235*licht))&4095]+.21*wave[(ph*2.005)&4095];
+      if(art==='foil')y=.66*y+.35*z+.22*wave[(ph*.994)&4095]+.18*licht*wave[(ph*5.28)&4095];
+      if(art==='reedpipe')y=.76*y+.25*z+.12*wave[(ph*3.007)&4095];
+      if(art==='tine')y+=licht*(.48*z+.24*wave[(ph*6.79)&4095]);
+      if(art==='rail')y+=.61*z+.51*wave[(ph*3.82)&4095]+licht*.6*wave[(ph*6.41)&4095];
+      if(art==='vent'||art==='ratchet'){
+       const r=rnd()*2-1;y+=(r-vor)*(art==='vent'?.91:.28)+z*licht;vor=r;
+      }
+      if(art==='tank')y+=.44*z+licht*.37*wave[(ph*3.58)&4095];
+      licht*=abfall;
+     }else if(prism){
       const funke=sinus[(ph*2.013)&4095]*licht;
       y=.61*wave[(ph+funke*168)&4095]+.23*wave[(ph*1.0036+255)&4095]+.23*wave[(ph*.9961-223)&4095]+.13*funke;
       licht*=glanz;
