@@ -1,0 +1,9 @@
+Arena Theory · Neural Audio Studio 3.0 test 1
+LibriSpeech (c) 2014 Vassil Panayotov, with Daniel Povey, LibriVox.
+https://www.openslr.org/12/ (dev-clean and partial train-clean-100)
+VocalSet: A Singing Voice Dataset. Wilkins, J., Seetharaman, P., Wahl, A., & Pardo, B. (2018), ISMIR 2018. https://zenodo.org/records/1442513
+Isolated sustained vowels via https://github.com/mblackman/vocalset-vowel-voicebanks/tree/main/source/vocalset
+Both sources CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Changes: normalized acoustic features, timing alignment (speech), energy curves (singing), MLP training, INT8 quantization. No recordings or transcripts included. Retain these credits. No endorsement.
+Musical dynamics from Arena Theory's own kellerband.json.
+Existing speech and Astra components retain their notices. See CMUdict-reference.txt and THIRD_PARTY_NOTICES.md in this directory.

@@ -1,0 +1,17 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><script id="altersabfrage">(function(l){if(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(l.hostname)&&!/[?&]alter=1(?!\d)/.test(l.search))return;try{if(localStorage.getItem('arena-theory-alter')==='18')return}catch(e){}window.stop();l.replace('../../alter.html?z='+encodeURIComponent(l.pathname+l.search+l.hash))})(location)</script><meta name="robots" content="noindex"><link rel="stylesheet" href="../editor.css"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arena Theory · Neural Audio Studio 3.0</title>
+<link rel="stylesheet" href="studio.css">
+<body><header><a href="../editor.html">‹ Master-Editor</a><strong>ARENA THEORY</strong><span>TEST 3.0</span></header>
+<main><div class="papier" id="desk">
+<h1>Neural Audio Studio 3.0</h1>
+<nav id="tabs"></nav>
+<section id="edit"></section></div>
+<aside id="monitor"><div class="bar"><button id="play">▶ Anhören</button><button id="stop">■ Stopp</button><button id="wav" disabled>WAV</button></div>
+<output id="status" role="status">Bereit · Ton nur im Studio</output>
+<canvas id="wave" width="900" height="190"></canvas>
+<small>Tonhöhe / Noten · Mundöffnung · Angst</small>
+<div class="bar"><button id="undo">↶ Zurück</button><button id="redo">↷ Vor</button><button id="reset">Neu</button></div>
+<details><summary>Wörter und Silben einzeln hören</summary><div id="times"></div></details><details><summary>Messwerte und Ereignisse</summary><pre id="info"></pre></details>
+<details><summary>Auftrag an den Worker</summary><pre id="request"></pre></details>
+<p>Englisch · Lokale Sicherung · Kein Spielzugriff</p>
+<div class="credits"><a href="notice.txt">Datenquellen</a> · <a href="CMUdict-reference.txt">CMUdict</a> · <a href="THIRD_PARTY_NOTICES.md">Astra</a></div></aside></main>
+<script src="state.js"></script><script src="engine.js"></script><script src="io.js"></script><script src="band.js"></script><script src="studio.js"></script></body></html>
