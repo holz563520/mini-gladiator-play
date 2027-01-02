@@ -5,6 +5,7 @@ AT3ED.menue('ton',function(el){
  AT3ED.liste(el,[
   {titel:'Für Arena Theory 3.0',seiten:[
    ['stimmen-labor-en.html','Voice Lab English','Englischer Sprachgenerator, die Stimme des Spiels (Erzähler = Narrator)'],
+   ['at3/neural-voice-editor.html','Neural Organic Voice 1.0 · Test','Erzähler direkt vergleichen · Original, Regeln, Netz und Stimmphysik. Keine Änderung der Spielstimme.'],
    ['at3/barde/editor.html','Lieder-Editor','Alle Lieder der drei Bands abspielen und ihnen dabei zusehen: Skeleton Crew, Morale Department, Order of the Open Palm'],
    ['kampfsound-editor.html','Kampfgeräusche','Schläge, Treffer und Schreie']]},
   {titel:'Altbestand (nur 1.0/2.0, deutsch)',seiten:[
